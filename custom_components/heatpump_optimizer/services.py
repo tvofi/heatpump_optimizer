@@ -17,7 +17,7 @@ import json
 import logging
 from collections.abc import Mapping
 from datetime import timedelta
-from functools import partial
+from functools import cache, partial
 from pathlib import Path
 from typing import Any
 
@@ -25,6 +25,7 @@ import voluptuous as vol
 
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse
+from homeassistant.data_entry_flow import AbortFlow
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.service import async_register_admin_service
@@ -36,17 +37,15 @@ from . import boost
 from . import comfort_band
 from . import debugger
 from . import mixing_valve
-from . import quiet_windows
+from . import quiet_windows, room_source
 from . import settings_index
 from . import setup_slots
 from . import topology, valve_store
-from .accuracy import REFIT_SETTLED_DAYS
+from .currency import MAX_MONEY_SCALE
 from .drift import utc_shift
 from .const import (
     DOMAIN,
     CONF_COMFORT_TEMP_DAY,
-    CONF_COMFORT_TEMP_NIGHT,
-    CONF_COMFORT_WEIGHT,
     CONF_DAY_END_HOUR,
     CONF_DAY_START_HOUR,
     CONF_DHW_ENABLED,
@@ -130,54 +129,55 @@ def _float_range(minimum: float, maximum: float) -> vol.All:
     return vol.All(vol.Coerce(float), vol.Range(min=minimum, max=maximum))
 
 
-# One validator per setting, shared by the service that saves it and the
-# what-if that prices it, so a what-if prices exactly what its save would
-# store. The card saves its what-if draft through apply_schedule; a field
-# only the options flow writes takes that flow's own selector range.
-_COMFORT_TEMP_C = _float_range(5, 30)
-_DHW_SETPOINT_C = _float_range(30, 75)
-# The coarse range matches the options flow; apply_schedule checks the real
-# ceiling, which depends on the entry's own ``dhw_setpoint``, per entry.
-_DHW_MIN_TEMP_C = _float_range(35, 55)
+# One validator per setting, shared by every service that takes it, over the
+# range the options flow offers: a what-if prices, and a service saves, exactly
+# what the options pages could hold. A number outside it is refused before it
+# reaches the model, where a zero mass or a fraction above 1 has no meaning.
+@cache
+def _option_number(key: str) -> vol.All:
+    return _float_range(*option_range(key))
 
-# What-if simulator (item 21). Every field is optional: the card sends only the
-# one the user is dragging, and anything absent keeps its configured value.
+
+@cache
+def _option_hour(key: str) -> vol.All:
+    return vol.All(vol.Coerce(int), vol.Range(*option_range(key)))
+
+
+def _option_numbers(*keys: str) -> dict[Any, Any]:
+    """The schema rows of the number fields a service names by their option key."""
+    return {vol.Optional(key): _option_number(key) for key in keys}
+
+
+# What-if simulator (item 21). Every field is optional, and anything absent
+# keeps its configured value. The card sends only the fields the user changed
+# (plus ``target_temp`` alongside ``comfort_temp_day``, and any valid
+# ``wood_slots``).
 SERVICE_SCHEMA_SIMULATE_PLAN = vol.Schema(
     {
-        vol.Optional("target_temp"): _COMFORT_TEMP_C,
-        vol.Optional("min_temp"): _float_range(*option_range(CONF_MIN_TEMP)),
-        vol.Optional("max_temp"): _float_range(*option_range(CONF_MAX_TEMP)),
-        vol.Optional("comfort_temp_day"): _COMFORT_TEMP_C,
-        vol.Optional("comfort_temp_night"): _float_range(
-            *option_range(CONF_COMFORT_TEMP_NIGHT)
+        vol.Optional("target_temp"): _option_number(CONF_TARGET_TEMP),
+        vol.Optional("min_temp"): _option_number(CONF_MIN_TEMP),
+        vol.Optional("max_temp"): _option_number(CONF_MAX_TEMP),
+        **_option_numbers(
+            "comfort_temp_day", "comfort_temp_night", "comfort_weight", "dhw_setpoint", "dhw_min_temperature",
+            "silent_mode_power_fraction", "wood_furnace_efficiency",
         ),
-        vol.Optional("comfort_weight"): _float_range(*option_range(CONF_COMFORT_WEIGHT)),
         # The heating schedule: which hours get the day comfort temperature.
-        vol.Optional("day_start_hour"): vol.All(
-            vol.Coerce(int), vol.Range(min=0, max=23)
-        ),
-        vol.Optional("day_end_hour"): vol.All(
-            vol.Coerce(int), vol.Range(min=0, max=24)
-        ),
-        vol.Optional("dhw_setpoint"): _DHW_SETPOINT_C,
-        vol.Optional("dhw_min_temperature"): _DHW_MIN_TEMP_C,
+        vol.Optional("day_start_hour"): _option_hour(CONF_DAY_START_HOUR),
+        vol.Optional("day_end_hour"): _option_hour(CONF_DAY_END_HOUR),
         # An empty string is meaningful here: it simulates having no demand
         # windows at all, so it must survive the "drop empty values" filter in
         # the handler below.
         vol.Optional("dhw_windows"): cv.string,
         # #1910 (SW-1): the quiet windows price into the what-if too, with
         # the same empty-string-is-a-value rule (it simulates removing the
-        # rows), and the fraction a silent row keeps.
+        # rows).
         vol.Optional("quiet_silent_windows"): cv.string,
         vol.Optional("quiet_off_windows"): cv.string,
-        vol.Optional("silent_mode_power_fraction"): vol.All(
-            vol.Coerce(float), vol.Range(min=0.0, max=1.0)
-        ),
         vol.Optional("wood_slots"): [dict],
         vol.Optional("wood_type"): vol.In(WOOD_TYPES),
         vol.Optional("wood_packing"): vol.In(WOOD_PACKINGS),
-        vol.Optional("wood_price_sek_m3"): vol.Coerce(float),
-        vol.Optional("wood_furnace_efficiency"): vol.Coerce(float),
+        # The options page's money bound follows the home's currency; the schema takes the widest.
+        vol.Optional("wood_price_sek_m3"): _float_range(0, 10000 * MAX_MONEY_SCALE),
     }
 )
 
@@ -225,11 +225,13 @@ SERVICE_SCHEMA_SET_BOOST = vol.Schema(
 
 # Assign one optional sensor from the card's setup diagram (item 32).
 #
-# One of two services that write to the config entry, and deliberately the
-# narrower: one key, one entity, both checked against the same slot table the
-# diagram is drawn from. ``entity_id`` may be an empty string, which clears
-# the slot -- unassigning has to be possible from the same place assigning is,
-# or the diagram becomes a one-way door.
+# One of three services in this module that write to the config entry (with
+# ``apply_topology`` and ``apply_schedule``; other modules write it too).
+# Deliberately narrow: one slot key and entity (plus ``mixing_valve_target``
+# when ``manual_setpoint`` is given), checked against the same slot table the
+# diagram draws from. ``entity_id`` may be an empty string, which clears the
+# slot -- unassigning has to be possible from the same place assigning is, or
+# the diagram becomes a one-way door.
 SERVICE_SCHEMA_ASSIGN_ENTITY = vol.Schema(
     {
         vol.Required("key"): vol.In(sorted(setup_slots.ASSIGNABLE_KEYS)),
@@ -237,25 +239,23 @@ SERVICE_SCHEMA_ASSIGN_ENTITY = vol.Schema(
         vol.Optional("entry_id"): cv.string,
         # Indoor °C the valve holds when no target entity is assigned.
         # Same range as the config-flow field. Ignored on any other slot.
-        vol.Optional("manual_setpoint"): vol.All(
-            vol.Coerce(float), vol.Range(min=0, max=30)
-        ),
+        vol.Optional("manual_setpoint"): _option_number(CONF_MIXING_VALVE_TARGET),
     }
 )
 
 # Store the layout the card's editor snapped to (v3.16.0). The schema only
 # admits selectable catalog keys — an unmodelled layout (slab_shunt) is
-# impossible by construction, not by handler vigilance. Positions are
-# cosmetic box coordinates, {place: [x, y]}, keyed by the places the diagram
-# can draw a box for — `topology.POSITION_PLACES`, derived from the slot
-# table, because keying them off a label map is what made a dragged Outside
-# box unsaveable (#546). Free-form edges are never accepted anywhere, which
-# is the whole design.
+# impossible by construction, not by handler vigilance. Positions are cosmetic
+# box coordinates, {place: [x, y]}, keyed by `topology.POSITION_PLACES`. That
+# set comes from the slot table, because keying off a label map once made a
+# dragged Outside box unsaveable (#546). Free-form edges are never accepted
+# anywhere, which is the whole design.
 _PLUMBING_ANSWERS = {**valve_store.PLUMBING_ANSWERS, **process_plant.DHW_ANSWERS}
 _PLUMBING_FIELDS: dict[Any, Any] = {vol.Optional(k): vol.In(v) for k, v in _PLUMBING_ANSWERS.items()}
 SERVICE_SCHEMA_APPLY_TOPOLOGY = vol.Schema(
     {
-        vol.Required("layout"): vol.In(
+        # Omitted keeps the stored choice, as the card's tank bar does (#4453).
+        vol.Optional("layout"): vol.In(
             sorted(k for k, v in topology.LAYOUTS.items() if v.selectable)
         ),
         vol.Optional("positions"): vol.Schema(
@@ -279,30 +279,21 @@ SERVICE_SCHEMA_APPLY_TOPOLOGY = vol.Schema(
 # rejected before it can touch stored configuration.
 SERVICE_SCHEMA_APPLY_SCHEDULE = vol.Schema(
     {
-        vol.Optional("day_start_hour"): vol.All(
-            vol.Coerce(int), vol.Range(min=0, max=23)
-        ),
-        vol.Optional("day_end_hour"): vol.All(
-            vol.Coerce(int), vol.Range(min=0, max=24)
-        ),
+        vol.Optional("day_start_hour"): _option_hour(CONF_DAY_START_HOUR),
+        vol.Optional("day_end_hour"): _option_hour(CONF_DAY_END_HOUR),
         # An empty string is meaningful: it means "no guaranteed hot water
         # windows at all", so it must not be filtered out as a blank.
         vol.Optional("dhw_windows"): cv.string,
-        # #1910 (SW-1): the quiet windows, one spec per action, and the
-        # fraction a silent row keeps. Same empty-string rule as above: ""
-        # removes the rows.
+        # #1910 (SW-1): the quiet windows, one spec per action. Same
+        # empty-string rule as above: "" removes the rows.
         vol.Optional("quiet_silent_windows"): cv.string,
         vol.Optional("quiet_off_windows"): cv.string,
-        vol.Optional("silent_mode_power_fraction"): vol.All(
-            vol.Coerce(float), vol.Range(min=0.0, max=1.0)
+        # What the inbox Apply and the what-if save write. All are options keys,
+        # so a reload keeps them; set_thermal_parameters writes some of the same
+        # keys but the card's Apply goes through this service.
+        **_option_numbers(
+            "silent_mode_power_fraction", "comfort_temp_day", CONF_DHW_SETPOINT, CONF_TARGET_TEMP, "dhw_min_temperature",
         ),
-        vol.Optional("comfort_temp_day"): _COMFORT_TEMP_C,
-        # The inbox Apply and the what-if save. Both are options keys, so a
-        # reload keeps them; set_thermal_parameters writes the same keys but
-        # the card's Apply goes through this service.
-        vol.Optional(CONF_DHW_SETPOINT): _DHW_SETPOINT_C,
-        vol.Optional(CONF_TARGET_TEMP): _COMFORT_TEMP_C,
-        vol.Optional("dhw_min_temperature"): _DHW_MIN_TEMP_C,
         # Restrict the write to one config entry. Omitted means every entry,
         # which matches how simulate_plan behaves and is what the card wants
         # on a single-heat-pump install.
@@ -333,8 +324,8 @@ def _entry_id_schema() -> vol.Schema:
 
 SERVICE_SCHEMA_CLEAR_MANUAL_PLAN = _entry_id_schema()
 
-# Same shape, own name: reusing the clear-manual-plan constant for the
-# snapshot restore read as if the two services were related.
+# Kept separate from ``SERVICE_SCHEMA_CLEAR_MANUAL_PLAN`` (which only takes
+# ``entry_id``): this schema also accepts ``source``.
 SERVICE_SCHEMA_RESTORE_SNAPSHOT = vol.Schema(
     {
         vol.Optional("entry_id"): cv.string,
@@ -379,17 +370,6 @@ SERVICE_SCHEMA_SUGGEST_SETTINGS = vol.Schema(
     }
 )
 
-# Ranges guard the physics, not just the UI: services.yaml selectors only
-# constrain the Developer Tools form, and an automation calling with a zero
-# thermal mass or a power fraction above 1 would otherwise flow straight into
-# the model as a division by zero or a heat flow with the wrong sign. The
-# floor is POSITIVE_PARAM_FLOOR (D6-03, #274), shared with config_flow.py's
-# NumberSelector minimums and ThermalParameters.clamp() so the same "not
-# zero" line holds on every path a value can arrive by.
-def _positive(upper: float) -> vol.All:
-    return _float_range(POSITIVE_PARAM_FLOOR, upper)
-
-
 # #1910 (SW-1): one canonicalisation and one cross-spec rule for the quiet
 # windows, shared by every service that accepts them, so a what-if, a saved
 # schedule and a parameter write cannot disagree about what a quiet row may
@@ -400,7 +380,8 @@ def _canonical_quiet_spec(raw: str) -> str:
 
     Weekly specs keep their day selectors through their own round trip; the
     flat formatter would silently drop them -- the same reason the hot-water
-    canonicalisation above branches the way it does.
+    canonicalisation below (in :func:`handle_apply_schedule`) branches the way
+    it does.
     """
     weekly = parse_weekly_windows(raw)
     if weekly is not None:
@@ -426,7 +407,8 @@ def _quiet_schedule_fields(data: dict[str, Any]) -> dict[str, Any]:
     the rows, and is a real value — plus the silent power fraction as
     given. Refuses an unparseable spec with the apply-schedule error key.
     """
-    out: dict[str, Any] = _refuse_quiet(data, "", "", "")
+    out: dict[str, Any] = _refuse_quiet(
+        {k: data.get(k) for k in (CONF_QUIET_SILENT_WINDOWS, CONF_QUIET_OFF_WINDOWS)}, {})
     # A fraction the call names is stored as named, the default included:
     # an explicit 1.0 resets a stored lower fraction (carry 56724b85), and
     # only an absent field leaves the stored one alone.
@@ -435,34 +417,12 @@ def _quiet_schedule_fields(data: dict[str, Any]) -> dict[str, Any]:
     return out
 
 
-def _refuse_quiet_conflicts(
-    updates: dict[str, Any], targets: list[Any]
-) -> None:
-    """Refuse quiet/hot-water overlaps against every entry's stored specs.
-
-    The call's quiet rows over each entry's stored ones, and the hot-water
-    spec the call may itself be changing — checked on every target before
-    any write, like the deadband rule, so a refused call leaves every
-    entry untouched.
-    """
-    if not any(
-        k in updates for k in (CONF_QUIET_SILENT_WINDOWS, CONF_QUIET_OFF_WINDOWS)
-    ):
-        return
-    for entry in targets:
-        stored = {**entry.data, **entry.options}
-        _refuse_quiet(
-            updates,
-            str(stored.get(CONF_QUIET_SILENT_WINDOWS) or ""),
-            str(stored.get(CONF_QUIET_OFF_WINDOWS) or ""),
-            str(stored.get(CONF_DHW_WINDOWS) or ""),
-            dhw_override=updates.get(CONF_DHW_WINDOWS),
-        )
-
-
 #: The English exception catalogue Home Assistant itself translates from,
-#: read once at import (outside the event loop): the untranslated fallback of
-#: a refusal whose key is chosen at run time is its catalogue message.
+#: read once at import (outside the event loop). Used as the untranslated
+#: fallback by :func:`_windows_refused`, :func:`_refused` and
+#: :func:`handle_apply_manual_plan` (other run-time-keyed refusals such as
+#: :func:`_refuse_quiet` and :func:`_refuse_hot_water_without_tank` format
+#: their own strings).
 _ENGLISH_EXCEPTIONS: dict[str, dict[str, str]] = json.loads(
     (Path(__file__).parent / "translations" / "en.json").read_text(encoding="utf-8")
 )["exceptions"]
@@ -495,78 +455,62 @@ def _windows_refused(reason: str, token: str) -> ServiceValidationError:
     )
 
 
-def _simulate_refused(entry_ids: str, answer: dict[str, Any]) -> HomeAssistantError:
-    """The refusal of a what-if whose first failing entry answered ``answer``.
+def _simulate_refused(errors: Mapping[str, dict[str, Any]]) -> HomeAssistantError:
+    """The refusal of a what-if, from each failing entry's answer.
 
     Every error code is a translation key of its own (#3798). It is filled
     with the entry ids or, for a window spec, the part of the user's text that
     broke it. A solve's failure, whose English the coordinator has logged, is
-    ``simulate_plan_failed``.
+    ``simulate_plan_failed``, and so are entries that failed for different
+    causes: a cause is named only when it is every listed entry's.
     """
-    error = answer["error"]
+    entry_ids = ", ".join(errors)
+    answer = next(iter(errors.values()))
+    error = answer["error"] if len({a["error"] for a in errors.values()}) == 1 else ""
     if error.startswith("invalid_windows:"):
         return _windows_refused(answer["error_reason"], answer["error_token"])
-    if error == "no_plan":
-        return HomeAssistantError(
-            f"The what-if simulation could not run for {entry_ids}: "
-            "no plan exists yet, so there is nothing to compare "
-            "against; wait for the first optimization to complete",
-            translation_domain=DOMAIN,
-            translation_key="simulate_plan_no_plan",
-            translation_placeholders={"entry_ids": entry_ids},
-        )
-    if error == "no_prices":
-        return HomeAssistantError(
-            f"The what-if simulation could not run for {entry_ids}: "
-            "fewer than four electricity price steps were available",
-            translation_domain=DOMAIN,
-            translation_key="simulate_plan_no_prices",
-            translation_placeholders={"entry_ids": entry_ids},
-        )
+    known = ("no_plan", "no_prices", *WOOD_SLOT_ERRORS)
+    return _refused(f"simulate_plan_{error if error in known else 'failed'}", entry_ids)
+
+
+#: Each reason ``async_optimize_now`` answers that has a text of its own.
+_NOT_RUN = ("no_prices", "sign_in_refused", "solve_failed")
+
+
+def not_run_error(not_run: Mapping[str, str]) -> HomeAssistantError:
+    """The refusal for entries whose run did not happen, by entry id and reason.
+
+    The one wording of the action and the Optimize Now button. A cause is named
+    only when it is every listed entry's; entries that differ, and a reason
+    with no text, get the one naming none.
+    """
+    reasons = set(not_run.values())
+    reason = reasons.pop() if len(reasons) == 1 else ""
+    return _refused(f"run_optimization_{reason if reason in _NOT_RUN else 'refresh_failed'}", ", ".join(not_run))
+
+
+def _refused(key: str, entry_ids: str) -> HomeAssistantError:
+    """The failure ``key`` of the named entries, its fallback the catalogue's own English."""
+    named = {"entry_ids": entry_ids}
     return HomeAssistantError(
-        f"The what-if simulation could not run for {entry_ids}",
-        translation_domain=DOMAIN,
-        translation_key=(
-            f"simulate_plan_{error}" if error in WOOD_SLOT_ERRORS else "simulate_plan_failed"
-        ),
-        translation_placeholders={"entry_ids": entry_ids},
-    )
+        _english(key, named), translation_domain=DOMAIN, translation_key=key, translation_placeholders=named)
 
 
-def _refuse_quiet(
-    data: dict[str, Any],
-    stored_silent: str,
-    stored_off: str,
-    stored_dhw: str,
-    dhw_override: str | None = None,
-) -> dict[str, str]:
+def _refuse_quiet(data: dict[str, Any], stored: Mapping[str, Any]) -> dict[str, str]:
     """Canonical quiet updates, refusing an unparseable or overlapping spec.
 
-    The overlap is judged against the EFFECTIVE specs (call over stored,
-    hot-water override included), because a call may update one half of a
-    conflicting pair -- the same effective-value rule the comfort band
-    check applies for the same reason.
+    The overlap is judged on the EFFECTIVE specs, the call over the stored
+    ones (``quiet_windows.save_overlap``): a call may update either half of a
+    conflicting pair. The comfort band check has the same rule. An entry
+    without hot water keeps no windows of the call's (``_hot_water_kept``),
+    so none can clash there.
     """
     try:
         updates = _canonical_quiet_updates(data)
     except DHWWindowError as err:
         raise _windows_refused(err.reason, err.token) from err
-    effective = {
-        CONF_QUIET_SILENT_WINDOWS: str(
-            updates.get(CONF_QUIET_SILENT_WINDOWS, stored_silent) or ""
-        ),
-        CONF_QUIET_OFF_WINDOWS: str(
-            updates.get(CONF_QUIET_OFF_WINDOWS, stored_off) or ""
-        ),
-        CONF_DHW_WINDOWS: str(
-            dhw_override if dhw_override is not None else stored_dhw or ""
-        ),
-    }
-    overlap = quiet_windows.overlap_problem(
-        effective[CONF_QUIET_SILENT_WINDOWS],
-        effective[CONF_QUIET_OFF_WINDOWS],
-        effective[CONF_DHW_WINDOWS],
-    )
+    overlap = quiet_windows.save_overlap(
+        stored, {**_hot_water_kept(data, stored, _HOT_WATER_SCHEDULE_KEYS), **updates})
     if overlap is not None:
         raise ServiceValidationError(
             f"Overlapping quiet windows: {overlap}",
@@ -581,68 +525,25 @@ def _refuse_quiet(
 
 SERVICE_SCHEMA_SET_THERMAL_PARAMS = vol.Schema(
     {
-        vol.Optional("house_thermal_mass"): _positive(200),
-        vol.Optional("house_heat_loss_coefficient"): _positive(10),
-        vol.Optional("slab_thermal_mass"): _positive(200),
-        vol.Optional("slab_heat_transfer"): _positive(50),
-        vol.Optional("heat_pump_cop_nominal"): vol.All(
-            vol.Coerce(float), vol.Range(min=1.0, max=8.0)
+        **_option_numbers(
+            "house_thermal_mass", "house_heat_loss_coefficient", "slab_thermal_mass", "slab_heat_transfer",
+            "heat_pump_cop_nominal", "upper_floor_thermal_mass", "lower_floor_thermal_mass",
+            "inter_zone_heat_transfer", "radiator_power_fraction", "window_area", "solar_heat_gain_coefficient",
+            "dhw_tank_volume", "dhw_setpoint", "dhw_min_temperature", "dhw_daily_consumption", "dhw_cooling_rate",
+            "dhw_idle_min_temperature", "dhw_legionella_temperature", "dhw_legionella_interval_days",
+            # #1910 (SW-1): the silent fraction and, below, the quiet windows,
+            # writable here so an automation can schedule them without the card.
+            "silent_mode_power_fraction", "wind_sensitivity_factor", "rain_heat_loss_multiplier",
+            # ECL110 dynamics and displace limits, which the coordinator mirrors.
+            "ecl110_pid_time_constant_hours", "ecl110_displace_min", "ecl110_displace_max",
         ),
-        vol.Optional("upper_floor_thermal_mass"): _positive(200),
-        vol.Optional("lower_floor_thermal_mass"): _positive(200),
-        vol.Optional("inter_zone_heat_transfer"): _positive(50),
-        vol.Optional("radiator_power_fraction"): vol.All(
-            vol.Coerce(float), vol.Range(min=0.0, max=1.0)
-        ),
-        vol.Optional("window_area"): _positive(500),
-        vol.Optional("solar_heat_gain_coefficient"): vol.All(
-            vol.Coerce(float), vol.Range(min=0.0, max=1.0)
-        ),
-        # DHW parameters
-        vol.Optional("dhw_tank_volume"): _positive(2000),
-        vol.Optional("dhw_setpoint"): _DHW_SETPOINT_C,
-        vol.Optional("dhw_min_temperature"): vol.All(
-            vol.Coerce(float), vol.Range(min=10, max=70)
-        ),
-        vol.Optional("dhw_daily_consumption"): _positive(2000),
-        vol.Optional("dhw_cooling_rate"): _positive(5),
-        vol.Optional("buffer_cooling_rate"): _positive(50),
+        # No options field owns this one: the rate is derived from the tank's size.
+        vol.Optional("buffer_cooling_rate"): _float_range(POSITIVE_PARAM_FLOOR, 50),
         vol.Optional("dhw_schedule_enabled"): cv.boolean,
         vol.Optional("dhw_windows"): cv.string,
-        # #1910 (SW-1): the quiet windows and the silent fraction, writable
-        # here so an automation can schedule them without the card.
         vol.Optional("quiet_silent_windows"): cv.string,
         vol.Optional("quiet_off_windows"): cv.string,
-        vol.Optional("silent_mode_power_fraction"): vol.All(
-            vol.Coerce(float), vol.Range(min=0.0, max=1.0)
-        ),
-        vol.Optional("dhw_idle_min_temperature"): vol.All(
-            vol.Coerce(float), vol.Range(min=5, max=60)
-        ),
         vol.Optional("dhw_legionella_enabled"): cv.boolean,
-        # Tops out at the 70 °C hard maximum every cycle is capped to
-        # (`ThermalParameters.dhw_hard_max_temp`), as the config flow does.
-        vol.Optional("dhw_legionella_temperature"): vol.All(
-            vol.Coerce(float), vol.Range(min=55, max=70)
-        ),
-        vol.Optional("dhw_legionella_interval_days"): _positive(60),
-        # Weather sensitivity parameters
-        vol.Optional("wind_sensitivity_factor"): vol.All(
-            vol.Coerce(float), vol.Range(min=0.0, max=1.0)
-        ),
-        vol.Optional("rain_heat_loss_multiplier"): vol.All(
-            vol.Coerce(float), vol.Range(min=1.0, max=2.0)
-        ),
-        # ECL110 dynamics and displace limits. The coordinator has handled the
-        # two limit keys since the mirrors were added, but the schema never
-        # admitted them, so the handling was unreachable from the service.
-        vol.Optional("ecl110_pid_time_constant_hours"): _positive(24),
-        vol.Optional("ecl110_displace_min"): vol.All(
-            vol.Coerce(float), vol.Range(min=-30, max=0)
-        ),
-        vol.Optional("ecl110_displace_max"): vol.All(
-            vol.Coerce(float), vol.Range(min=0, max=30)
-        ),
         vol.Optional("entry_id"): cv.string,
     }
 )
@@ -709,12 +610,10 @@ async def handle_run_optimization(hass: HomeAssistant, call: ServiceCall) -> Non
 
     One refresh per entry, the Optimize Now button's path: prices and weather
     are fetched, then the plan is solved, actuated and published (D17-s3-01).
-    The coordinator reports a reason code when the solve could not run
-    rather than raising — its own ``except Exception`` fence (which feeds
-    the repair issue) would swallow one — so a run that quietly did not
-    happen is refused here instead of being acknowledged as success
-    (#294, action-exceptions: an automation calling this used to see its
-    call succeed behind a dead price feed).
+    The coordinator returns a reason code when the solve could not run rather
+    than raising (its ``except Exception`` fence feeds the repair issue). A run
+    that did not happen is refused here instead of succeeding silently (#294,
+    action-exceptions: an automation used to succeed behind a dead price feed).
     """
     _LOGGER.info("Manual optimization triggered via service call")
     not_run: dict[str, str] = {}
@@ -723,22 +622,7 @@ async def handle_run_optimization(hass: HomeAssistant, call: ServiceCall) -> Non
         if reason is not None:
             not_run[entry_id] = reason
     if not_run:
-        entry_ids = ", ".join(not_run)
-        if "no_prices" in not_run.values():
-            raise HomeAssistantError(
-                f"The optimization did not run for {entry_ids}: fewer "
-                "than four electricity price steps were available",
-                translation_domain=DOMAIN,
-                translation_key="run_optimization_no_prices",
-                translation_placeholders={"entry_ids": entry_ids},
-            )
-        raise HomeAssistantError(
-            f"The optimization did not run for {entry_ids}: the solve "
-            "failed; the error is in the integration's log",
-            translation_domain=DOMAIN,
-            translation_key="run_optimization_solve_failed",
-            translation_placeholders={"entry_ids": entry_ids},
-        )
+        raise not_run_error(not_run)
 
 async def handle_set_away(hass: HomeAssistant, call: ServiceCall) -> None:
     """Write the Plan-page away override through the coordinator store."""
@@ -862,7 +746,8 @@ def _refuse_zone_fields_on_one_zone(
     """Refuse a floor's mass, the inter-zone transfer or the radiator share
     for a one-zone model (R11-LATE-P2-ZONE-GATE), the mirror of the rule below.
 
-    Only a two-zone model reads them (``TWO_ZONE_FIELDS``). It is judged on
+    Of ``TWO_ZONE_FIELDS`` one zone reads only the solar orientation, which this
+    action does not take. The others need a two-zone model. It is judged on
     the config the call leaves. Under "auto" these keys are the presence that
     turns the model two-zone, so there the call is the switch and is taken.
     Only an install whose mode keeps it one zone would acknowledge a write
@@ -937,17 +822,13 @@ async def handle_set_thermal_params(hass: HomeAssistant, call: ServiceCall) -> N
     targets = _loaded_coordinators(hass, params.pop("entry_id", None))
 
     # The hot water windows are parsed before anything is written. The
-    # coordinator used to log a WARNING and silently drop an unparseable
-    # spec while the call reported success — the same swallow class as
-    # #294, found by the handler sweep — and apply_schedule already
-    # refuses the identical input, so this service now does too.
-    # Both parsers, flat one first: that is exactly the pair, in that
-    # order, the write path (async_update_thermal_params) runs, and it
-    # drops the whole write when either raises. Gating a weekly spec on
-    # the weekly parser alone let "Sa,Su 08:00-09:30" through — the
-    # weekly chunker reassembles a selector's comma, the flat parser
-    # splits on it — so the call was acknowledged and the write dropped
-    # with a WARNING (#321).
+    # coordinator used to log a WARNING and silently drop an unparseable spec
+    # while the call succeeded (the same swallow class as #294). Because
+    # ``apply_schedule`` already refuses that input, this service does too.
+    # Both parsers run (flat first), matching ``_thermal_param_changes``, which
+    # ignores invalid windows with a warning while keeping other fields. Both
+    # parsers now share ``dhw_schedule._segments``, so selector commas such as
+    # "Sa,Su 08:00-09:30" stay intact (#321).
     if params.get(CONF_DHW_WINDOWS) is not None:
         raw_windows = params[CONF_DHW_WINDOWS]
         try:
@@ -963,26 +844,14 @@ async def handle_set_thermal_params(hass: HomeAssistant, call: ServiceCall) -> N
     # cross-spec overlap rule judged against each coordinator's effective
     # hot-water spec. The stored quiet rows come from the published
     # config view (#1739), the same interface the deadband pair below uses.
-    if any(
-        params.get(k) is not None
-        for k in (CONF_QUIET_SILENT_WINDOWS, CONF_QUIET_OFF_WINDOWS)
-    ):
-        for _entry_id, coord in targets:
-            stored = coord.effective_config
-            _refuse_quiet(
-                params,
-                str(stored.get(CONF_QUIET_SILENT_WINDOWS) or ""),
-                str(stored.get(CONF_QUIET_OFF_WINDOWS) or ""),
-                coord.configured_dhw_windows(),
-                dhw_override=params.get(CONF_DHW_WINDOWS),
-            )
-        params = {**params, **_canonical_quiet_updates(params)}
+    for _entry_id, coord in targets:
+        _refuse_quiet(params, coord.effective_config)
+    params = {**params, **_canonical_quiet_updates(params)}
 
-    # Same deadband rule apply_schedule enforces, checked against the
-    # *effective* pair per coordinator before anything is written — the
-    # schema cannot express a cross-field rule, and a minimum at or above
-    # the setpoint is the one configuration the solver silently cannot
-    # satisfy.
+    # Same deadband rule apply_schedule enforces, checked against each
+    # coordinator's *effective* pair before writing. The schema cannot express
+    # a cross-field rule, and a minimum at or above the setpoint is the one
+    # configuration the solver silently cannot satisfy.
     wanted_min = params.get("dhw_min_temperature")
     wanted_set = params.get("dhw_setpoint")
     if wanted_min is not None or wanted_set is not None:
@@ -1031,14 +900,13 @@ async def handle_simulate_plan(hass: HomeAssistant, call: ServiceCall) -> dict[s
     coordinator rate-limits the underlying solve so that dragging a slider
     cannot trigger one solve per pixel.
 
-    ``async_simulate`` reports a what-if that could not run as an
-    ``{"error": ...}`` entry in its response — a contract its internal
-    callers (the fuse advisor, the price tiles) consume — so the raise
-    the action-exceptions rule wants (#294) happens here, where the only
-    consumer is a user. Every answer carrying an ``error`` key is refused,
-    an empty text too, so the card renders the refusal's translation from
-    its except branch and never the coordinator's English (#3798); Home
-    Assistant surfaces the failed call as a toast.
+    ``async_simulate`` returns ``{"error": ...}`` when a what-if cannot run, a
+    contract internal callers (the fuse advisor, the price tiles) consume. The
+    action-exceptions rule (#294) raises here instead, where the caller is a
+    user. Every answer carrying an ``error`` key is refused, an empty text too,
+    so the card renders the refusal's translation from its except branch and
+    never the coordinator's English (#3798); Home Assistant surfaces the failed
+    call as a toast.
     """
     # ``None`` means "not supplied"; an empty string is a real value that
     # simulates removing the hot water demand windows entirely.
@@ -1049,17 +917,7 @@ async def handle_simulate_plan(hass: HomeAssistant, call: ServiceCall) -> dict[s
         # the save path refuses it, before the solve runs -- judged against
         # the coordinator's published config view (#1739) with the call's
         # rows folded in.
-        if any(
-            k in overrides for k in (CONF_QUIET_SILENT_WINDOWS, CONF_QUIET_OFF_WINDOWS)
-        ):
-            stored = coord.effective_config
-            overrides = {**overrides, **_refuse_quiet(
-                overrides,
-                str(stored.get(CONF_QUIET_SILENT_WINDOWS) or ""),
-                str(stored.get(CONF_QUIET_OFF_WINDOWS) or ""),
-                coord.configured_dhw_windows(),
-                dhw_override=overrides.get(CONF_DHW_WINDOWS),
-            )}
+        overrides = {**overrides, **_refuse_quiet(overrides, coord.effective_config)}
         results[entry_id] = await coord.async_simulate(overrides, steady=True)
     errors = {
         entry_id: answer
@@ -1067,8 +925,30 @@ async def handle_simulate_plan(hass: HomeAssistant, call: ServiceCall) -> dict[s
         if isinstance(answer, dict) and "error" in answer  # an empty text too (#3798)
     }
     if errors:
-        raise _simulate_refused(", ".join(errors), next(iter(errors.values())))
+        raise _simulate_refused(errors)
     return {"results": results}
+
+def _refuse_shared_entity(targets: list[HeatPumpOptimizerConfigEntry], key: str, entity_id: str) -> None:
+    """Refuse an entity the options' room heat source rule calls shared (``room_source.refusal``).
+
+    Only a sharing this assignment introduces: one already stored on another
+    slot does not refuse an unrelated assignment.
+    """
+    def shared(config: dict[str, Any]) -> set[str]:
+        return {k for k, code in room_source.refusal(config).items() if code == "room_source_entity_shared"}
+
+    for entry in targets:
+        stored = {**entry.data, **entry.options}
+        if shared({**stored, key: entity_id}) - shared(stored):
+            other = next((k for k, v in stored.items() if v == entity_id and k != key), key)
+            raise ServiceValidationError(
+                f"{entity_id} is already assigned to another heat source ({other}); pick a separate "
+                "entity or clear that slot first",
+                translation_domain=DOMAIN,
+                translation_key="assign_entity_shared",
+                translation_placeholders={"entity_id": entity_id, "key": other},
+            )
+
 
 async def handle_assign_entity(hass: HomeAssistant, call: ServiceCall) -> dict[str, Any]:
     """Assign or clear one optional sensor from the setup diagram.
@@ -1122,15 +1002,34 @@ async def handle_assign_entity(hass: HomeAssistant, call: ServiceCall) -> dict[s
     write_setpoint = (
         setpoint is not None and key == CONF_MIXING_VALVE_TARGET_ENTITY
     )
+    if raw:
+        _refuse_shared_entity(targets, key, raw)
+    # A slot can be an identity slot: re-derive the unique id with it, as the
+    # options flow does (D10-s1-01). Every entry is judged before one is
+    # written, so a refusal leaves them all as they were (#4465).
+    writes = []
+    taken: set[str] = set()
     for entry in targets:
         options = {**dict(entry.options), key: value}
         if write_setpoint:
             options[CONF_MIXING_VALVE_TARGET] = float(setpoint)
-        # A slot can be an identity slot: re-derive the unique id with it,
-        # as the options flow does (D10-s1-01).
-        hass.config_entries.async_update_entry(
-            entry, options=options, **identity_update(hass, entry, options=options)
-        )
+        try:
+            identity = identity_update(hass, entry, options=options)
+            unique_id = identity.get("unique_id")
+            if unique_id in taken:
+                raise AbortFlow("already_configured")
+        except AbortFlow as err:
+            raise ServiceValidationError(
+                f"With this value for {key}, two entries would describe the same heat pump. Nothing was changed",
+                translation_domain=DOMAIN,
+                translation_key="assign_entity_duplicate",
+                translation_placeholders={"key": key},
+            ) from err
+        if unique_id is not None:
+            taken.add(unique_id)
+        writes.append((entry, options, identity))
+    for entry, options, identity in writes:
+        hass.config_entries.async_update_entry(entry, options=options, **identity)
 
     _LOGGER.info(
         "Assigned %s = %s on %d entry(ies)", key, value, len(targets)
@@ -1140,16 +1039,18 @@ async def handle_assign_entity(hass: HomeAssistant, call: ServiceCall) -> dict[s
         result["manual_setpoint"] = float(setpoint)
     return result
 
-def _refuse_plumbing(layout: str, answers: Mapping[str, Any], config: Mapping[str, Any], dhw: bool | None) -> None:
+def _refuse_plumbing(hass: HomeAssistant, layout: str, answers: Mapping[str, Any], config: Mapping[str, Any],
+                     dhw: bool | None) -> None:
     """Refuse a plumbing answer the layout or the hot-water tank, as this write leaves them, has no pipe for."""
     if answers.keys() & valve_store.PLUMBING_ANSWERS.keys() and layout != valve_store.PLUMBING_LAYOUT:
         # The joining pipes exist only between the two tanks of two_tank_4way.
         raise ServiceValidationError(
-            f"How the tanks are joined applies only to the "
-            f"{topology.LAYOUTS[valve_store.PLUMBING_LAYOUT].label} layout",
+            "How the tanks are joined applies only to the "
+            f"{topology.layout_words(valve_store.PLUMBING_LAYOUT, config, 'en')[0]} layout",
             translation_domain=DOMAIN,
             translation_key="apply_topology_plumbing_layout",
-            translation_placeholders={"layout": topology.LAYOUTS[valve_store.PLUMBING_LAYOUT].label},
+            translation_placeholders={
+                "layout": topology.layout_words(valve_store.PLUMBING_LAYOUT, config, hass.config.language)[0]},
         )
     if process_plant.dhw_answers_refused(answers, config, dhw):
         raise ServiceValidationError(
@@ -1157,67 +1058,75 @@ def _refuse_plumbing(layout: str, answers: Mapping[str, Any], config: Mapping[st
             translation_domain=DOMAIN, translation_key="apply_topology_exchanger_tank")
 
 
+def _layout_in_force(hass: HomeAssistant, layout: str | None, config: Mapping[str, Any]) -> str:
+    """The layout ``config`` runs: the one named, refused when it cannot honor it, else the model's own."""
+    p = ThermalParameters.from_config(dict(config))
+    if layout is None:
+        return p.topology_layout
+    if topology_layout_valid(
+        layout,
+        two_zone=p.two_zone_enabled,
+        throttling=mixing_valve.is_throttling(p.mixing_valve_mode),
+        wood_probe=p.wood_tank_configured,
+    ):
+        return layout
+    english, words = (topology.layout_words(layout, config, code) for code in ("en", hass.config.language))
+    raise ServiceValidationError(
+        f"This system cannot use the {english[0]} layout: it needs {english[1]}",
+        translation_domain=DOMAIN,
+        translation_key="apply_topology_unsupported",
+        translation_placeholders={"layout": words[0], "requirement": words[1]},
+    )
+
+
 async def handle_apply_topology(hass: HomeAssistant, call: ServiceCall) -> dict[str, Any]:
     """Store the layout the card's editor snapped to (v3.16.0).
 
     Mirrors assign_entity's discipline: server-side validation, an
-    options write, the ordinary reload. The schema already restricts
-    the key to selectable catalog entries; what it cannot know is
-    whether THIS configuration can honor it — a two-tank layout needs
-    a wood probe, a valved layout needs a valve — so that is checked
-    per entry here, and the rejection names the requirement so the
-    editor can show it verbatim.
+    options write, the ordinary reload. The schema restricts the key to
+    selectable catalog entries, but cannot tell whether THIS configuration can
+    honor it (a two-tank layout needs a wood probe; a valved layout needs a
+    valve). Each entry is checked here, and the rejection names the
+    requirement so the editor can show it verbatim.
+
+    A call that names no layout leaves the stored choice alone: the model
+    falls back while a tank it needs is off, and returns to it afterwards.
     """
-    key = call.data["layout"]
+    layout = call.data.get("layout")
     positions = call.data.get("positions")
     target_entry = call.data.get("entry_id")
 
     targets = _loaded_entries(hass, target_entry)
 
     plumbing = {k: call.data[k] for k in _PLUMBING_ANSWERS if k in call.data}
+    toggles = {
+        opt: bool(call.data[field])
+        for field, opt in (
+            ("dhw", CONF_DHW_ENABLED),
+            ("wood", CONF_WOOD_FURNACE_ENABLED),
+        )
+        if field in call.data
+    }
+    written = {**({CONF_TOPOLOGY_LAYOUT: layout} if layout else {}), **plumbing, **toggles}
+    if not written and positions is None:
+        return {"layout": None, "reason": "nothing to apply"}
     for entry in targets:
-        merged = {**entry.data, **entry.options}
-        _refuse_plumbing(key, plumbing, merged, call.data.get("dhw"))
-        p = ThermalParameters.from_config(merged)
-        if not topology_layout_valid(
-            key,
-            two_zone=p.two_zone_enabled,
-            throttling=mixing_valve.is_throttling(p.mixing_valve_mode),
-            wood_probe=p.wood_tank_configured,
-        ):
-            raise ServiceValidationError(
-                f"This system cannot use the "
-                f"{topology.LAYOUTS[key].label} layout: it needs "
-                f"{topology.LAYOUTS[key].requirement}",
-                translation_domain=DOMAIN,
-                translation_key="apply_topology_unsupported",
-                translation_placeholders={
-                    "layout": topology.LAYOUTS[key].label,
-                    "requirement": topology.LAYOUTS[key].requirement,
-                },
-            )
+        merged = {**entry.data, **entry.options, **toggles}
+        _refuse_plumbing(hass, _layout_in_force(hass, layout, merged), plumbing, merged, call.data.get("dhw"))
 
     for entry in targets:
-        options = {**dict(entry.options), CONF_TOPOLOGY_LAYOUT: key, **plumbing}
+        options = {**dict(entry.options), **written}
         if positions is not None:
             options[CONF_TOPOLOGY_POSITIONS] = {
                 place: [float(x), float(y)]
                 for place, (x, y) in positions.items()
             }
-        if "dhw" in call.data:
-            options[CONF_DHW_ENABLED] = bool(call.data["dhw"])
-            if call.data["dhw"] and options.get(CONF_DHW_TANK_VOLUME) is None:
-                merged = {**entry.data, **options}
-                if merged.get(CONF_DHW_TANK_VOLUME) is None:
-                    options[CONF_DHW_TANK_VOLUME] = DEFAULT_DHW_TANK_VOLUME
-        if "wood" in call.data:
-            options[CONF_WOOD_FURNACE_ENABLED] = bool(call.data["wood"])
+        if toggles.get(CONF_DHW_ENABLED) and {**entry.data, **options}.get(CONF_DHW_TANK_VOLUME) is None:
+            options[CONF_DHW_TANK_VOLUME] = DEFAULT_DHW_TANK_VOLUME
         hass.config_entries.async_update_entry(entry, options=options)
 
-    _LOGGER.info(
-        "Topology layout %s stored on %d entry(ies)", key, len(targets)
-    )
-    return {"layout": key}
+    _LOGGER.info("Topology %s stored on %d entry(ies)", written, len(targets))
+    return {"layout": layout}
 
 async def handle_apply_schedule(hass: HomeAssistant, call: ServiceCall) -> dict[str, Any]:
     """Persist a schedule the user built in the what-if simulator.
@@ -1275,24 +1184,22 @@ async def handle_apply_schedule(hass: HomeAssistant, call: ServiceCall) -> dict[
         return {"updated": {}, "reason": "nothing to apply"}
 
     # The comfort band's cross-field rules, the same ones the config flow
-    # runs. This service writes `comfort_temp_day` and the day window
-    # straight into the entry options, and the only thing standing between
-    # a call and stored configuration was the schema's 5-30 range: a
-    # daytime temperature below the stored night one, or a day window that
-    # never opens, went in unremarked and left the plan in a contradiction
-    # nothing downstream reports.
+    # runs. This service writes `comfort_temp_day` and the day window straight
+    # into the entry options, where only the schema's own range stood guard.
+    # A daytime temperature below the night one, or a day window that never
+    # opens, went in unremarked and left a contradiction nothing downstream
+    # reports.
     #
-    # Only violations this call INTRODUCES may refuse it. Judging the
-    # merged result outright would make the service fail on a
-    # contradiction already sitting in the entry's options and untouched
-    # by the call -- and one is genuinely out there, because until v5.1.7
-    # the thermostat slider ran to `max_temp + 1` and wrote it unchecked,
-    # so a single tap on its top notch stored `target 24` against a
-    # `max 23` ceiling. A nightly `dhw_windows` automation would then have
-    # started throwing at 03:00 about a ceiling it never mentioned. The
-    # stored contradiction is real and worth telling the user about, but
-    # a repair issue is where that belongs (`_audit_comfort_band` in the
-    # coordinator), not an unrelated service call's exception.
+    # Only violations this call INTRODUCES may refuse it. Judging the merged
+    # result outright would fail on an untouched contradiction already stored
+    # in the entry's options. One is genuinely out there: until v5.1.7 the
+    # thermostat slider ran to `max_temp + 1` unchecked, so tapping its top
+    # notch stored `target 24` against a `max 23` ceiling. A nightly
+    # `dhw_windows` automation would then have started throwing at 03:00 about
+    # a ceiling it never mentioned. The stored contradiction is real and worth
+    # telling the user about, but a repair issue is where that belongs
+    # (`_audit_comfort_band` in the coordinator), not an unrelated service
+    # call's exception.
     #
     # The call may still update one half of a pair and collide with the
     # stored other half, so both sides are evaluated against the
@@ -1341,7 +1248,9 @@ async def handle_apply_schedule(hass: HomeAssistant, call: ServiceCall) -> dict[
                     },
                 )
 
-    _refuse_quiet_conflicts(updates, targets)  # #1910: overlaps, per entry
+    # #1910: every target before any write, so a refused call leaves every entry untouched.
+    for entry in targets:
+        _refuse_quiet(updates, {**entry.data, **entry.options})
 
     updated: dict[str, Any] = {}
     for entry in targets:
@@ -1396,7 +1305,7 @@ async def handle_apply_manual_plan(hass: HomeAssistant, call: ServiceCall) -> di
 
     Unlike apply_schedule, which only shifts the envelope the optimizer
     keeps re-deciding inside, this fixes the actual run slots until
-    ``expires_at`` (20 hours from now by default). The pins are validated
+    ``expires_at`` (20 hours from now by default, and at most). The pins are validated
     in full *before* any coordinator is touched, so a rejected call leaves an
     existing override completely untouched. Safety still wins: the optimizer
     releases a forced-off slot if the house or tank would breach a hard
@@ -1427,13 +1336,11 @@ async def handle_apply_manual_plan(hass: HomeAssistant, call: ServiceCall) -> di
 
     # Validate once, up front. build_override raises for a past expiry, an
     # unparseable slot, an end at or before its start, or overlapping slots.
+    build = partial(
+        build_override, dhw_slots=data.get("dhw_slots"), space_slots=data.get("space_slots"),
+        expires_at=expires_at, now=now)
     try:
-        override = build_override(
-            dhw_slots=data.get("dhw_slots"),
-            space_slots=data.get("space_slots"),
-            expires_at=expires_at,
-            now=now,
-        )
+        override = build()
     except ManualPlanError as err:
         raise ServiceValidationError(
             _english(f"manual_plan_{err.reason}", err.placeholders),
@@ -1442,18 +1349,21 @@ async def handle_apply_manual_plan(hass: HomeAssistant, call: ServiceCall) -> di
             translation_placeholders=err.placeholders,
         ) from err
 
+    targets = _manual_targets(hass, target_entry)
+    if data.get("dhw_slots"):  # an empty list pins nothing on
+        _refuse_hot_water_without_tank(targets, "manual_plan_no_hot_water", "there is no tank to run the slots on")
+    if override.requested_expires_at is not None:
+        _LOGGER.warning(
+            "apply_manual_plan: expires_at %s is past the %d-hour window; the plan is pinned until %s",
+            override.requested_expires_at.isoformat(), MANUAL_PLAN_WINDOW_HOURS, override.expires_at.isoformat())
+
     applied: dict[str, Any] = {}
     first = True
-    for entry_id, coord in _manual_targets(hass, target_entry):
+    for entry_id, coord in targets:
         # Reuse the already-validated override for the first (usually only)
         # entry; give any further entries their own copy so the transient
         # safety-release annotations of one never bleed into another.
-        this_override = override if first else build_override(
-            dhw_slots=data.get("dhw_slots"),
-            space_slots=data.get("space_slots"),
-            expires_at=expires_at,
-            now=now,
-        )
+        this_override = override if first else build()
         first = False
         applied[entry_id] = await coord.async_apply_manual_plan(this_override)
 
@@ -1487,8 +1397,8 @@ async def handle_factory_reset(hass: HomeAssistant, call: ServiceCall) -> dict[s
         if not await async_factory_reset(coord, data["scope"]):
             raise HomeAssistantError(
                 f"The factory reset of {data['entry_id']} was not applied: Home "
-                "Assistant refused to unload the entry; settings and learned state are "
-                "unchanged, and only the undo snapshot the reset takes first was saved",
+                "Assistant refused to unload the entry, or a learned store could not be read "
+                "(the log names it); settings and learned state are unchanged",
                 translation_domain=DOMAIN,
                 translation_key="factory_reset_not_applied",
                 translation_placeholders={"entry_id": data["entry_id"]},
@@ -1514,42 +1424,30 @@ async def handle_restore_snapshot(hass: HomeAssistant, call: ServiceCall) -> dic
     from_refit = data.get("source") == "refit"
     restored: list[str] = []
     unqualified: list[str] = []
+    undo_refused: HomeAssistantError | None = None
     for entry_id, coord in _manual_targets(hass, target_entry):
-        if await (
-            async_adopt_heat_loss_refit(coord)
-            if from_refit
-            else coord.async_restore_learned_snapshot()
-        ):
-            restored.append(entry_id)
-        else:
-            unqualified.append(entry_id)
-    if unqualified and from_refit:
-        entry_ids = ", ".join(unqualified)
-        raise HomeAssistantError(
-            f"No heat-loss refit is on offer for {entry_ids}: a refit needs "
-            f"an active drift alarm and {REFIT_SETTLED_DAYS:g} settled days "
-            "of evidence",
-            translation_domain=DOMAIN,
-            translation_key="restore_learned_snapshot_no_refit",
-            translation_placeholders={"entry_ids": entry_ids},
-        )
+        try:
+            applied = await (
+                async_adopt_heat_loss_refit(coord)
+                if from_refit
+                else coord.async_restore_learned_snapshot()
+            )
+        except HomeAssistantError as err:  # kept until every entry had its turn
+            undo_refused = undo_refused or err
+            continue
+        (restored if applied else unqualified).append(entry_id)
+    if undo_refused is not None:
+        raise undo_refused
     if unqualified:
-        entry_ids = ", ".join(unqualified)
-        raise HomeAssistantError(
-            f"No learner snapshot qualifies for restore for {entry_ids}: "
-            "a snapshot needs healthy inputs and in-band accuracy at its "
-            "capture time",
-            translation_domain=DOMAIN,
-            translation_key="restore_learned_snapshot_no_snapshot",
-            translation_placeholders={"entry_ids": entry_ids},
-        )
+        raise _refused(
+            f"restore_learned_snapshot_no_{'refit' if from_refit else 'snapshot'}", ", ".join(unqualified))
     return {"restored": restored}
 
 async def handle_diagnose_interval(hass: HomeAssistant, call: ServiceCall) -> dict[str, Any]:
     """Attribute the last settled interval's residual (T6 #52)."""
     target_entry = dict(call.data).get("entry_id")
     reports: dict[str, Any] = {}
-    failed: dict[str, str] = {}
+    failed: dict[str, ProcessWorkerUnavailable] = {}
     for entry_id, coord in _manual_targets(hass, target_entry):
         # The button's snapshot path; a bound method on the executor read
         # live coordinator state off the loop (#1529).
@@ -1559,18 +1457,18 @@ async def handle_diagnose_interval(hass: HomeAssistant, call: ServiceCall) -> di
             # A worker that timed out or could not run the job: the service
             # call failed, so it says so in the shape the other services use,
             # not as the worker's own RuntimeError.
-            failed[entry_id] = str(err)
+            failed[entry_id] = err
     if failed:
         entry_ids = ", ".join(failed)
         error = next(iter(failed.values()))
-        # The worker's own text is for the log, not the user's language.
-        _LOGGER.warning("The interval diagnosis could not run for %s: %s", entry_ids, error)
+        # The worker's own text is for the debug log, not the user's language (#3798, #4467).
+        _LOGGER.debug("The interval diagnosis could not run for %s: %s", entry_ids, error)
         raise HomeAssistantError(
             f"The interval diagnosis could not run for {entry_ids}",
             translation_domain=DOMAIN,
             translation_key="diagnose_interval_failed",
             translation_placeholders={"entry_ids": entry_ids},
-        )
+        ) from error
     return {"diagnosis": reports}
 
 
@@ -1671,7 +1569,7 @@ async def handle_suggest_settings(hass: HomeAssistant, call: ServiceCall) -> dic
     staged_slot = None
     if data.get("stage") and parsed.accepted:
         staged_slot = assistant_flow.stage_proposal(
-            hass, entry.entry_id, parsed.accepted, parsed.refused
+            entry, parsed.accepted, parsed.refused
         )
 
     return {

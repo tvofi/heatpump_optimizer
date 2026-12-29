@@ -21,6 +21,8 @@ An online estimator absorbs the error of an unmodelled or mis-modelled covariate
 
 ## Process Cause (5 Whys)
 
+Process state: (c) followed and did not produce the intended result.
+
 1. `#2563` fixed the four `R10` sites by value and proposed—but did not ship—a static enumerator in `tests/`, leaving `barrier_refusal` open in `dev/audit/config/bugclasses.json`.
 2. `#3835` added `HeatEnergyMeter.unplanned_charge` and tested its direct callers in `tests/features.py`, without an AST enumerator linking every learner, fold, and `space_heat_kw`/`ran_hot_water`/`learner_newton_step` consumer to its guard tokens and probe anchors.
 3. Because `coordinator._interval_measured_heat_kw`, `_propagated_slab`, and `_record_accuracy` were outside that checklist, all three kept accepting unplanned DHW charges across `origin/main`.

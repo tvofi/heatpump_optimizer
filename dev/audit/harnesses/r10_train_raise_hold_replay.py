@@ -11,6 +11,7 @@ was 176851e950), prints two readings of "is this a budget raise":
   path     the defect's rule, as merge_train.py's approve and
            queue_pre_flight.py applied it before the fix: any changed path
            ending `_budgets.json` is a raise;
+
   gate     `Train.raise_hold`, the fix: budget_raise_gate's own
            `raises_between` from the merge base, then -- on a raise only --
            the owner's approval at the head with the body's justification and
@@ -18,12 +19,12 @@ was 176851e950), prints two readings of "is this a budget raise":
 
 Read-only: it fetches the head and calls `gh` read APIs; it never pushes,
 approves, comments or merges. A read that fails prints the train's own Stop
-and the exit status is 1: every read here (`gh pr view`, `git fetch`, `git
+and the exit status is 1. Every read here (`gh pr view`, `git fetch`, `git
 merge-base`, `git diff`) is checked on its return code, and the head and the
 base must each be a 40-hex object name before anything is read from them. The
 reading used to take `t.out`'s text for the value, so an unauthenticated gh
-(HTTP 403) became the "head", the diff became error words, `raise_hold` took
-its cheap no-budget-file exit and a real raise (#2368) printed
+(HTTP 403) became the "head" and the diff became error words. Call `raise_hold`
+thus took its cheap no-budget-file exit and a real raise (#2368) printed
 "0 raise(s), HOLDS" -- the fail-open shape this PR closes in the train.
 `--self-test` plants each failing read and a healthy control.
 """

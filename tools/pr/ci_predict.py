@@ -2,89 +2,112 @@
 """Predict, from the three-dot diff alone, the CI reds a fixer's head will meet.
 
 WHY THIS EXISTS. Round 9's fix heads went to review and were then reddened by
-two jobs whose repair a static read of the tree could have named first:
+two jobs whose repair a static read of the tree could have named first. One was
 `closures` (a file no closure lists, a new import an existing closure does not
-list, a new harness the INERT-read table does not list) and `mutation` (a site
-the diff adds with no pin). The autofix jobs meant to repair them repaired
-none of the twenty runs measured on this round's eight fix pull requests
-(R9-RO-11's pre-study, in its PR body), so the red reached a reviewer's head
-every time. That premise no longer holds for INERT READS: since #2049
-(R9-CI-1) `closures-autofix` merges them, and since #2129 a scoped run
-re-records the reading script, so the bot repairs one after the push
-(run 38296697023: scoped, `AUTOFIX: changed`). It still refuses before the
-push, because that repair costs a red `closures` run and a bot commit on the
-reviewer's head; `--apply-inert` writes the entry the recording would, which
-for a child process's read (harness_headers' scan) is the one repair a Darwin
+list, a new harness the INERT-read table does not list). The other was
+`mutation` (a site the diff adds with no pin). The autofix jobs meant to repair
+them repaired none of the twenty runs measured on this round's eight fix pull
+requests (R9-RO-11's pre-study, in its PR body), so the red reached a
+reviewer's head every time. That premise no longer holds for INERT READS: since
+#2049 (R9-CI-1) `closures-autofix` merges them, and since #2129 a scoped run
+re-records the reading script, so the bot repairs one after the push (run
+38296697023: scoped, `AUTOFIX: changed`). It still refuses before the push,
+because that repair costs a red `closures` run and a bot commit on the
+reviewer's head. `--apply-inert` writes the entry the recording would. For a
+child process's read (harness_headers' scan) that is the one repair a Darwin
 seat can make, since only Linux `strace` sees it
-(dev/audit/rca/R10-RCA-INERT-PREDICT.md). Four arms call CI's own functions: UNCLASSIFIED
-(`closure.orphan_files`), the INERT test inside both closure arms
-(`closure.is_inert`), ADDED UNPINNED (`mutation_table`'s source-only
-ratchet), and LAYOUT (`layout.guard`, the guard `fast` runs, which refuses a
-diff re-adding a moved path or citing one: #2554's forward-carry, since
-`prepr.sh` ran it and `body_push.sh`, which runs only this, did not). Two
-more run CI's own command where no local path ran it the way CI does
-(dev/audit/rca/R10-RCA-2671-WAVE-SCRIPT.md): REF PRIVACY
-(`ref_privacy.py --check`, `instrument-self-tests`, which no local path ran),
-WIRING (`selftest_wiring.py --check`, the same job, which a diff adding a
-self-testing tool to `tools/` left to CI: #2870's `review_packet.py`) and
-AGREEMENT (`wave-script`'s agreement lane under the base's copy, as the
-pull request is graded, where `prepr.sh` step 3f4 runs the head's) and
-GRADER (every program a job that restores its check source from the base
-runs, on CI's tree, when the diff changes a path that job restores:
-dev/audit/rca/R10-RCA-PREPR-HEAD-GRADERS.md). One is this predictor's own model, because CI learns the answer by
-running: the import arm resolves imports statically where CI records them at
-run time. (A fourth arm, NO RECORDING, read the `rec tests/...` lines of
-`tests/derive_closures.sh`; round-9 C1 derived the full arm's recording set
-from the tree and the class stopped being expressible -- `no_recording` below
-says so where it stood.) Every arm is
-scoped to what the three-dot diff adds or changes, so a red main already
-carries is never charged to a branch. Nothing here runs a test, a recording
-or a mutant: seconds, never a heavy script, but for AGREEMENT, which runs the
-lane in a throwaway clone (about 10 s) and only on a diff to a path its job
-restores, and four opt-in by `--record-self-tests` (prepr's 6d passes it):
-GRADER, minutes where keyed (its slowest restoring job bounds it, the jobs
-running side by side; `dev/audit/rca/open_prepr_6d.sh` times a head), STEP
-REPLAY (below, held to `STEP_REPLAY_BUDGET`), SELFTEST SCOPE (main's
-drift step over the gated self-tests whose own script the diff changes,
-traced in a scratch clone: `selftest_scope_preds`), and SELF-TEST READS,
-a changed file's own `--self-test`, recorded by `closure._exec_record` and
-graded as its host's record by `closure.check`, for each gate script whose
-source runs that self-test (0.5 s to 29 s a file, measured;
-dev/audit/rca/R10-RCA-CLOSURE-ARGV.md).
+(dev/audit/rca/R10-RCA-INERT-PREDICT.md). Several arms call CI's own functions:
+UNCLASSIFIED (`closure.orphan_files`), the INERT test inside the closure arms
+(`closure.is_inert`), ADDED UNPINNED (`mutation_table`'s source-only ratchet),
+REF PRIVACY and LAYOUT. LAYOUT is `layout.guard`, the guard `fast` runs, which
+refuses a diff re-adding a moved path or citing one. It is #2554's
+forward-carry, since `prepr.sh` ran it and `body_push.sh`, which ran
+the predictor alone, did not. REF PRIVACY makes the registry and content checks of
+`ref_privacy.py --check` (`instrument-self-tests`), which no local path ran
+(dev/audit/rca/R10-RCA-2671-WAVE-SCRIPT.md). Its identity is the runner's
+home alone, which CI's own run drops as public. CI's run judges by the uid, host
+names and owner-only ids as well. The path shapes are judged in both.
+Others run what CI runs: WIRING (`selftest_wiring.py --check`, the same job),
+AGREEMENT, GRADER, the seat mutant drivers' `--self-test` and STEP REPLAY (a
+step's run text). SELFTEST SCOPE does not: it runs `selftest_scope.py precheck`,
+a seat-side command no workflow runs, where CI runs `check --traces`. No local
+path ran WIRING the way CI does, so a diff adding a self-testing tool to
+`tools/` left it to CI (#2870's `review_packet.py`). AGREEMENT is
+`wave-script`'s agreement lane under the base's copy, as the pull request is
+graded, where `prepr.sh` step 3f4 runs the head's. GRADER is each program a
+job that restores its check source from the base runs, on CI's tree, when the
+diff changes a path the base holds and that job restores. AGREEMENT's runs and
+`GRADER_EXEMPT`'s are left out, and body-reading ones without `--body`
+(dev/audit/rca/R10-RCA-PREPR-HEAD-GRADERS.md). The import arm is this
+predictor's own model, because CI learns the answer by running: it resolves
+imports statically where CI records them at run time. (Another arm, NO
+RECORDING, read the `rec tests/...` lines of `tests/derive_closures.sh`.
+Round-9 C1 derived the full arm's recording set from the tree and the class
+stopped being expressible -- `no_recording` below says so where it stood.)
+Whether a red main already carries can be charged to the branch differs by arm.
+It can where the diff only starts the arm, which then grades more than the diff:
+the mutant drivers, AGREEMENT, GRADER, CLASS RATCHET and SELF-TEST READS. So it
+can for any file out of INERT that a closure omits, on a diff to
+`tests/closure.py`. REF PRIVACY's
+registry check reads HEAD's `tools/` and workflows on every diff; its content check reads only
+what the branch adds. The other arms keep to what the diff adds or changes, or
+leave out what the base shares. An arm is a static read of
+seconds, never a heavy script, apart from the arms named next.
+`mutants` runs the seat mutant drivers' `--self-test` on a diff to a file they
+plant into. AGREEMENT runs the lane in a throwaway clone (about 10 s), and only
+on a diff to a path its job restores. Both run on a default call. Five more
+arms are opt-in by `--record-self-tests` (prepr's 6d passes it):
+- GRADER, minutes where keyed. Its slowest restoring job bounds it, the jobs
+  running side by side; `dev/audit/rca/open_prepr_6d.sh` times a head.
+- STEP REPLAY (below; it starts no new head replay past `STEP_REPLAY_BUDGET`).
+- SELFTEST SCOPE: main's drift check over the gated self-tests whose own script
+  the diff changes, or whose table entry is missing or has other run text, traced in a scratch clone (`selftest_scope_preds`).
+- CLASS RATCHET: `tests/class_ratchet.py`'s enumerators whose read scope the
+  diff touches, and all of them on some diffs (`class_ratchet_select`).
+- SELF-TEST READS: a changed file's own `--self-test`, recorded by
+  `closure._exec_record` and graded as its host's record by `closure.check`.
+  It runs for each gate script whose source runs that self-test and whose closure lists
+  the file (0.5 s to 29 s a file,
+  measured; dev/audit/rca/R10-RCA-CLOSURE-ARGV.md).
 
     python3 tools/pr/ci_predict.py [--base origin/main] [--apply-inert] [--body FILE] [--record-self-tests]
     python3 -I tools/pr/ci_predict.py --self-test
+    python3 tools/pr/ci_predict.py --class-reads    (after an edit to a class's `reads` or its enumerator)
 
 Prints one `PREDICT <job> ...` line per predicted red and a last line
-`CI PREDICT: ...`. rc 1 when any red but `mutation`'s is predicted, 0 when
-none is, 2 when the base does not resolve. ADDED UNPINNED sites print but never
-set the rc: `mutation-autofix` may pin them after the push (`ci-autofix.md`),
-so `prepr.sh` step 6d warns and the body owes each one a disposition.
+`CI PREDICT: ...`. The rc is 1 when any red is predicted, the diff's own
+STALE PIN and NO NULL CONTROL among them. `mutation`'s ADDED UNPINNED, STALE PIN
+ON MAIN and BASE UNREADABLE lines are warnings. The rc is 0 when none is,
+2 when the base does not resolve. ADDED UNPINNED sites print but never set the
+rc: `mutation-autofix` may pin them after the push (`ci-autofix.md`), so
+`prepr.sh` step 6d warns and the body owes each one a disposition.
 `--apply-inert` adds every predicted INERT READS entry to `tests/closures.json`
 through `closure.write_closures`, then predicts again; the entry it writes is
 an over-approximation at worst, the direction `_fold_inert_reads` keeps.
 
-STEP REPLAY, opt-in with SELF-TEST READS, runs each `instrument-self-tests`
-step whose run text names a changed file as the runner does, and predicts a
-red the base's step of that name does not share (#3245: a self-test summary
-line removed while governance.yml still grepped it). Those steps are ones CI
+STEP REPLAY, opt-in with SELF-TEST READS, runs `instrument-self-tests` steps as
+the runner does. It takes a step whose run text names a changed file, or a tool
+naming one, or whose recorded closure reads one. It predicts a red the base's step of that name does not share (#3245: a self-test summary line
+removed while governance.yml still grepped it). Those steps are ones CI
 runs on the pull request anyway, one after another: past `STEP_REPLAY_BUDGET`
 seconds (`HPO_STEP_REPLAY_BUDGET_S`) the rest are left to CI in one `LEFT TO
 CI` note naming them, the steps naming a changed file replayed first.
 
-`--body FILE` adds a fifth arm, the carry check `pr-contract` runs on the body
-(R10-CI-LAYOUT-P2 carry 6): `tools/audit/carry_audit.py`'s own `audit`, imported
-from the checkout under test and never restated, so a finding item routed to a
-destination the roster lacks is predicted as `PREDICT pr-contract / pr-contract
-CARRY ...` and sets the rc. It runs only when a body is given.
+`--body FILE` adds the carry arm, the item-routing part of the check
+`pr-contract` runs on the body, without its fold answers or the branch's group
+(R10-CI-LAYOUT-P2 carry 6). It is `tools/audit/carry_audit.py`'s own `audit`,
+imported from the checkout under test and never restated. So a finding item
+routed to a destination the roster lacks is predicted as
+`PREDICT pr-contract / pr-contract CARRY ...` and sets the rc. It runs only when
+a body is given.
 
 Job names are the check names of `ci.yml`'s units (`tests / closures`, ...,
 `JOB` below); `ledger` is no check, only the file a stale pin leaves behind.
 
-What it cannot see, said so the quiet line is not over-read: a data file a
-script opens by name (#1987's `services.yaml`) outside a changed file's own
-self-test, a read behind a dynamic path,
-and a closure whose recording a merge from `main` alone moves. Those stay
+What it cannot see is said here, so the quiet line is not over-read. It misses a
+data file a script opens by name (#1987's `services.yaml`) outside a changed
+file's own self-test, a read behind a dynamic path, and a closure whose
+recording a merge from `main` alone moves. Those stay
 `closures`'s, and `ci-autofix.md` says who repairs them. What it does see it
 names the repair for, per arm, on a `CI PREDICT:` line: before a PR exists no
 bot runs, so a predicted red is the fixer's (R10-HANDOFF-PREPR-BOUNCE M3).
@@ -101,7 +124,8 @@ from pathlib import Path
 
 
 # The check name each internal arm key is CI's after the layout cut-over
-# (DESIGN-P2 section 9); gate.REQUIRED pins every value but `ledger`.
+# (DESIGN-P2 section 9). Every value but `instrument`'s is in some gate.REQUIRED
+# class; `ledger` predictions have no entry here.
 JOB = {"closures": "tests / closures", "fast": "tests / fast (3.14)",
        "mutation": "tests / mutation", "carry": "pr-contract / pr-contract",
        "wave-script": "governance / wave-script", "instrument": "governance / instrument-self-tests",
@@ -255,8 +279,8 @@ def under_scoped(root, base, changed, tracked, closures, inert_reads, closure,
     An INERT target is UNDER-SCOPED INERT, never INERT READS: the import runs
     in the recording's process, so `sys.modules` files the module in the
     closure, where CI's `check` names it UNDER-SCOPED and closures-autofix
-    refuses the merge as INERT and read (#357; #3345's topic_grammar.py, job
-    128825445404). It is no `--apply-inert` pair. A child process's read of an
+    refuses the merge as INERT and read. See #357, and #3345's topic_grammar.py
+    (job 128825445404). It is no `--apply-inert` pair. A child process's read of an
     INERT file is `inert_siblings`' and the SELF-TEST READS arm's. `inert_reads`
     is unread: an INERT file listed there is still missing from the closure.
     """
@@ -290,7 +314,7 @@ def inert_siblings(changed, inert_reads, closure, pairs=None, imported=frozenset
     listed siblings of the same suffix, so the one file `entities.py` names
     in `tools/audit/seat/` is not mistaken for a glob. A pair in `imported`
     (`inert_imports`) is the import arm's UNDER-SCOPED INERT, not a glob's read. A sibling counts only
-    while it is INERT: a glob files nothing else under `inert_reads`, and an
+    while it is INERT: a glob files nothing else under `inert_reads`. An
     entry whose file later left the list stays listed -- `entities.py`'s five
     in `tools/audit/seat/` (R10-CI-LAYOUT-P1: CI's FULL closures run was green
     at e93de866 with `orchestrator_tick.py` changed and unlisted).
@@ -319,9 +343,9 @@ def left_inert(changed, closures, inert_reads, closure, scripts=None):
     The committed table files a Python child's read of an INERT file under
     `inert_reads` alone (`closure.strace_files` splits by the classifier that
     recorded it). Once `tests/closure.py` excepts the file, a recording at
-    this head files the read in the closure, so a closure that omits it is
+    this head files the read in the closure. A closure that omits it is then
     CI's UNDER-SCOPED: probe B2's harness_headers.py on r10_ci_layout_u5's
-    run_part.py and unitcheck.py (job 120398407061), which 6b never records
+    run_part.py and unitcheck.py (job 120398407061). 6b never records those,
     because a closure.py edit makes the case FULL. Charged only to a diff
     that edits tests/closure.py, so main's own table is never a branch's red.
     """
@@ -347,7 +371,7 @@ def no_recording(root, base, changed, closure):
     and predicted `NO recording this run` for a selectable script the diff
     added that no lane named, or whose name a lane edit dropped. The full
     arm's recording set is now derived from the tree (``lane-plan
-    --all-scripts``: every runnable test script but the SLOW_GATED ones), so
+    --all-scripts``: every runnable test script but the SLOW_GATED ones). So
     there is no lane file a new selectable script has to be added to and no
     line whose deletion could drop a recording -- the class cannot fire.
     The job's own missing-recording check holds the derive against the same
@@ -358,18 +382,18 @@ def no_recording(root, base, changed, closure):
 
 
 # SELF-TEST READS (dev/audit/rca/R10-RCA-CLOSURE-ARGV.md). A gate script that
-# RUNS a tool's self-test files every read that run makes, and the recorder
+# RUNS a tool's self-test files every read that run makes. The recorder also
 # counts more than opens: `closure._exec_record` files every subprocess argv
 # token naming a repo file. #2883 went red on `closures` twice that way, both
-# times through tests/entities.py, and the static arms above saw neither: a
-# path handed to `git ls-tree` in roster_lib's self-test, and a generator
+# times through tests/entities.py, and the static arms above saw neither. One
+# was a path handed to `git ls-tree` in roster_lib's self-test, the other a generator
 # state_docs.py spawns. Recording the changed file's own self-test with CI's
 # recorder, then grading that record as its host's with CI's own `check`,
 # took 4.7 s and named both pairs CI named. A host counts only when its source
-# names the file within SELF_TEST_WINDOW lines of a run of its self-test, by
-# the `--self-test` flag or the quoted `"self-test"` subcommand (tests/entities.py
-# runs tests/lane_skip.py that way): a script that lists a file as text
-# (harness_headers' scan) does not run it, and neither does one whose comment
+# names the file within SELF_TEST_WINDOW lines of a run of its self-test. A run
+# is the `--self-test` flag or the quoted `"self-test"` subcommand (tests/entities.py
+# runs tests/lane_skip.py that way). A script that lists a file as text
+# (harness_headers' scan) does not run it. Neither does one whose comment
 # nearby only says "self-test" (tests/entities.py spells a fixture `ledger.py
 # landed` twelve lines under such a comment).
 SELF_TEST_WINDOW = 12
@@ -509,11 +533,11 @@ def layout_preds(root: Path, base: str) -> list[tuple[str, str]]:
 def wiring_preds(root: Path, changed: set[str]) -> list[tuple[str, str]]:
     """`instrument-self-tests`'s `selftest_wiring.py --check`: a self-testing
     file under `tools/` that no workflow `run:` line names (UNWIRED), and every
-    index gap (MISMATCH, UNINDEXED, DUPLICATE, MISSING) naming a changed file
+    index gap (MISMATCH, UNINDEXED, DUPLICATE, MISSING) naming a changed file.
     (#3004 round 3: a MISMATCH on the page the PR adds went red unpredicted).
 
     The second arm of the class `privacy_preds` closed, in the same CI job and
-    by the same shape of gap: the check runs in CI and no local path runs it,
+    by the same shape of gap. The check runs in CI and no local path runs it,
     so a new instrument lands unwired under a prediction of no red (#2870:
     `review_packet.py`, `98 self-testing, 97 wired, 1 unwired`). Scoped to the
     diff, so a file main already carries unwired is never charged to a branch.
@@ -614,7 +638,7 @@ TIMED_OUT = -124  # never a bash rc: bash exits 0..255
 
 # The arm's whole budget (R10-RCA-OPEN-PREPR-SLOW, C4). Every step it replays
 # is one `instrument-self-tests` runs on the pull request anyway, a context no
-# merge requires, so past the budget the rest is left to CI, noted by name,
+# merge requires. So past the budget the rest is left to CI, noted by name,
 # never predicted: a diff keying most of the job's steps replayed them one by
 # one for longer than the rest of prepr together.
 STEP_REPLAY_BUDGET_ENV = "HPO_STEP_REPLAY_BUDGET_S"
@@ -655,9 +679,9 @@ def step_replay_preds(root: Path, base: str, changed: set[str],
                       notes: list | None = None) -> list[tuple[str, str]]:
     """Each instrument-self-tests step whose run text names a changed file, or
     whose recorded closure reads one (`recorded_readers`), replayed at the
-    head; one red there is replayed again, as the base's step of
-    that name, in a detached worktree of the base, and predicted only where the
-    base's is green -- so a step this container cannot run (a missing binary,
+    head. One red there is replayed again, as the base's step of
+    that name, in a detached worktree of the base, and predicted unless the
+    base's is red too. So a step this container cannot run (a missing binary,
     an unset variable: red at both ends) is a note left to CI, never the branch's."""
     import tempfile
     import time
@@ -717,7 +741,7 @@ def selftest_scope_preds(root: Path, base: str, notes: list | None = None,
     gated self-test a new read turned main red after its merge, ten hotfixes in
     round 10). `selftest_scope.py precheck` traces the gated steps whose own
     script the diff changes, in a scratch clone, and grades them as
-    that step does: each read the table misses is a predicted red naming its
+    that step does. Each read the table misses is a predicted red naming its
     repair; rc 3 (no strace here) is a note, main's step staying the detector."""
     if not (root / SCOPE_TOOL).is_file():
         return []
@@ -982,10 +1006,9 @@ def privacy_preds(root: Path) -> list[tuple[str, str]]:
     """`instrument-self-tests`'s `ref_privacy.py --check`, which no local path
     ran (dev/audit/rca/R10-RCA-2671-WAVE-SCRIPT.md, countermeasure B): its own
     registry and content checks over the commit HEAD, judged with the
-    runner's identity as CI's run is. Its run on a seat adds the seat's home
-    and name, which CI never judges by, and matches the home as a substring:
-    the root account's home is inside the path of the root-cause role
-    contract, which 28 tracked files cite.
+    runner's home (its name, `runner`, is public and dropped). The tool's own run
+    on a seat adds the seat's home and name, which CI never judges by. CI's run
+    also judges owner-only ids, the uid and host names, which this arm does not.
     """
     seat = root / "tools" / "audit" / "seat"
     if not (seat / "ref_privacy.py").is_file():
@@ -1098,8 +1121,8 @@ GRADER_EXEMPT = {
 
 
 # What a pull-request run reads off the event or the API, which the predictor
-# stands in for: tokens it can name, files it can write, and the inputs it
-# cannot (a run line naming one is PARTIAL, and its result is never a pass).
+# stands in for. These are tokens it can name, files it can write, and the
+# inputs it cannot (a run line naming one is PARTIAL, and its result is never a pass).
 PR_BODY = "/tmp/pr-body.md"
 PR_FILES = {"/tmp/pr-commits.tsv": "empty", "/tmp/pr-files.txt": "names", "/tmp/pr-existing.txt": "added"}
 PR_DROPPED = {"${RED_ARGS[@]}", "${CS_BASE_REPEATS:+--base-repeats}", "$INTENDED", "<"}
@@ -1166,8 +1189,8 @@ def main_line_tip(root: Path, tip: str) -> str:
 def ci_tree_run(root: Path, tip: str, job: str, steps, workflow: str | None = None) -> tuple[str, subprocess.CompletedProcess | None]:
     """Run `steps` (each a function of the tree, its runner and a scratch
     directory) where CI's pull-request run of `job` runs them: the merge of
-    HEAD into the base tip (base first), the job's restore pathspecs checked
-    out from that tip, in a clone whose origin/main is the tip (a live
+    HEAD into the base tip (base first). The job's restore pathspecs are checked
+    out from that tip, in a clone whose origin/main is `main_line_tip` (a live
     origin/main past the PR moves the merge-subject walk onto its own merges).
     Returns ("unmerged", None) on a conflict, else ("ran", the first failing
     step's process or the last)."""
@@ -1233,7 +1256,7 @@ def agreement_preds(root: Path, base_ref: str) -> list[tuple[str, str]]:
     """`wave-script`'s agreement lane as CI runs it on the pull request
     (`ci_tree_run`).
 
-    prepr.sh step 3f4 runs the head's copy, push-to-main's direction; the two
+    prepr.sh step 3f4 runs the head's copy, push-to-main's direction. The two
     differ only where the diff edits a path the job restores, so that diff is
     the key (`restored_hit`; dev/audit/rca/R10-RCA-2671-WAVE-SCRIPT.md,
     countermeasure A: #2671's registration passed 3f4 and was UNREGISTERED
@@ -1295,7 +1318,7 @@ def grader_preds(root: Path, base_ref: str, body: str | None = None,
                  notes: list | None = None) -> list[tuple[str, str]]:
     """Each run of each restoring job the diff keys (`restored_hit`), in every
     workflow `restoring_jobs` enumerates, as CI runs it on the pull request
-    (`ci_tree_run`): every `grader_runs` program, restored or the head's own,
+    (`ci_tree_run`). That is every `grader_runs` program, restored or the head's own,
     since a head copy that loads a restored file grades with the base's copy of
     it too. The jobs run side by side, one CI tree each; a refusal names the run
     and the restored paths that keyed it. A run reading the event or the API
@@ -1448,18 +1471,205 @@ def unpinned(base):
                              for k, s in keyed]
 
 
+# --- diff-scoped class ratchet (R12-OWNER-CLASS-RATCHET-PACKET) -------------
+CLASS_RATCHET_CONFIG = "dev/audit/config/class_ratchet.json"
+_CLASS_PKG = "custom_components/heatpump_optimizer"
+_RATCHET_HELPER = "tools/audit/classes/ratchet.py"
+_CLASS_MANIFEST = f"{_CLASS_PKG}/manifest.json"  # an existence test finds the tree by it, so no open shows it
+
+# The scope vocabulary of a class's `reads` in CLASS_RATCHET_CONFIG, what its enumerator reads:
+#   "pkg_py"    top-level custom_components/heatpump_optimizer/*.py
+#   "pkg_py_r"  recursive custom_components/heatpump_optimizer/**/*.py
+#   "any_py"    any tracked *.py (git ls-files -z "*.py")
+#   "any_js"    any tracked JavaScript file (.js, .mjs, .cjs)
+#   other       exact repo-relative path, or prefix ending in "/*" or "/**/*.py";
+#               a "*" path segment matches any one segment, so a round directory
+#               is named "dev/audit/rounds/*/..." and no round is hardcoded
+
+
+def _scope_matches(path: str, spec: str) -> bool:
+    if "/*/" in spec:
+        head, _, tail = spec.partition("/*/")
+        if not path.startswith(head + "/"):
+            return False
+        seg, sep, rest = path[len(head) + 1:].partition("/")
+        return bool(seg and sep) and _scope_matches(f"{head}/{seg}/{rest}", f"{head}/{seg}/{tail}")
+    if spec == "any_py":
+        return path.endswith(".py")
+    if spec == "any_js":
+        return path.endswith((".js", ".mjs", ".cjs"))
+    if spec == "pkg_py_r":
+        return path.startswith(_CLASS_PKG + "/") and path.endswith(".py")
+    if spec == "pkg_py":
+        return (path.startswith(_CLASS_PKG + "/") and path.endswith(".py")
+                and "/" not in path[len(_CLASS_PKG) + 1:])
+    if spec.endswith("/**/*.py"):
+        return path.startswith(spec[:-len("**/*.py")]) and path.endswith(".py")
+    if spec.endswith("/*"):
+        return path.startswith(spec[:-1])
+    return path == spec
+
+
+def class_ratchet_select(classes: dict, changed: set[str]) -> list[str]:
+    """Sorted class IDs whose enumerator reads any path in `changed` (or is itself changed)."""
+    if not changed:
+        return []
+    selected: list[str] = []
+    # The driver reads every class, and the config holds every class's recorded count.
+    ratchet_touched = bool({_RATCHET_HELPER, CLASS_RATCHET_CONFIG} & changed)
+    for cid in sorted(classes):
+        entry = classes[cid]
+        if ratchet_touched or entry.get("enumerator") in changed:
+            selected.append(cid)
+            continue
+        specs = entry.get("reads")
+        if not isinstance(specs, list) or not specs:
+            # Fail closed; tests/class_ratchet.py refuses the entry by name (`ratchet.undeclared_reads`).
+            selected.append(cid)
+            continue
+        extra = (f"{_CLASS_PKG}/www/heatpump-optimizer-card.js",) if (
+            cid == "N-step-grid" and "--no-card" not in entry.get("args", ())) else ()
+        if any(_scope_matches(p, s) for p in changed for s in (*specs, *extra)):
+            selected.append(cid)
+    return selected
+
+
+def _load_ratchet_module(root: Path):
+    """Load tools/audit/classes/ratchet.py from `root`, else beside this tool."""
+    import importlib.util
+    cand = root / _RATCHET_HELPER
+    if not cand.is_file():
+        cand = Path(__file__).resolve().parents[2] / _RATCHET_HELPER
+    spec = importlib.util.spec_from_file_location("_hpo_class_ratchet_driver", cand)
+    if spec is None or spec.loader is None:
+        raise RuntimeError(f"cannot load {cand}")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+# The third-party packages an enumerator imports. One missing from this interpreter is
+# the seat's environment, reported unavailable; any other failed import is the diff's.
+_RATCHET_DEPS = ("numpy", "voluptuous")
+
+
+def _missing_dep(out: str) -> str | None:
+    """The `_RATCHET_DEPS` package a silent enumerator's output says is not installed."""
+    m = re.search(r"^ModuleNotFoundError: No module named '([\w.]+)'", out, re.M)
+    return m[1] if m and m[1] in _RATCHET_DEPS else None
+
+
+def _run_enumerator(root: Path, entry: dict, timeout_s: int, trace: Path | None = None) -> tuple[str, int]:
+    """One enumerator's output and rc; `trace` is a directory whose sitecustomize
+    records its reads (`class_reads`)."""
+    import os
+    env = {**os.environ, "PYTHONPATH": os.pathsep.join(
+        [*([str(trace)] if trace else []), str(root / "tests" / "hastub"), str(root / "custom_components")])}
+    if trace:
+        env["PYTHONPYCACHEPREFIX"] = str(trace / "pyc")
+    for pin in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
+        env.setdefault(pin, "1")
+    try:
+        p = subprocess.run([sys.executable, str(root / entry["enumerator"]), *entry.get("args", [])],
+                           cwd=root, env=env, capture_output=True, text=True, timeout=timeout_s)
+        return p.stdout + p.stderr, p.returncode
+    except subprocess.TimeoutExpired:
+        return f"timed out after {timeout_s}s", -124
+
+
+def eval_class_ratchet(root: Path, changed: set[str], runner=None) -> dict:
+    """Evaluate diff-selected class_ratchet enumerators in `root` deterministically."""
+    cfg_path = root / CLASS_RATCHET_CONFIG
+    if not cfg_path.is_file():
+        gone = [f"{CLASS_RATCHET_CONFIG} is deleted by this diff"] if CLASS_RATCHET_CONFIG in changed else []
+        return {"selected": [], "refusals": gone, "drops": [], "unavailable": [],
+                "summary": [f"FAIL {g}" for g in gone]}
+    try:
+        classes = json.loads(cfg_path.read_text())["classes"]
+        if not isinstance(classes, dict):
+            raise TypeError("classes is not a mapping")
+    except (OSError, ValueError, KeyError, TypeError) as e:
+        msg = f"UNREADABLE {type(e).__name__}: {e}"
+        return {"selected": [], "refusals": [msg], "drops": [], "unavailable": [], "summary": [f"FAIL {msg}"]}
+    selected = class_ratchet_select(classes, changed)
+    if not selected:
+        return {"selected": [], "refusals": [], "drops": [], "unavailable": [], "summary": []}
+    ratchet = _load_ratchet_module(root)
+
+    def one(cid: str) -> tuple[str, int | None, int, int, str]:
+        entry = classes[cid]
+        if runner is not None:
+            out, rc = runner(root, cid, entry)
+        elif not (root / entry["enumerator"]).is_file():
+            return cid, None, 0, -1, f"enumerator {entry['enumerator']} is missing"
+        else:
+            out, rc = _run_enumerator(root, entry, ratchet.TIMEOUT_S)
+        got = ratchet.read_key(out, entry["key"])
+        seam_rx = entry.get("seam")
+        n_seams = len(re.findall(seam_rx, out, re.M)) if seam_rx else (got or 0)
+        return cid, got, n_seams, rc, out
+
+    from concurrent.futures import ThreadPoolExecutor
+    workers = max(1, min(4, len(selected)))
+    if workers == 1:
+        results = [one(selected[0])]
+    else:
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            results = list(pool.map(one, selected))
+    refusals: list[str] = []
+    drops: list[str] = []
+    unavailable: list[str] = []
+    summary: list[str] = []
+    for cid, got, n_seams, rc, out in results:
+        entry = classes[cid]
+        key, rec, issue = entry["key"], entry["count"], entry.get("issue", 0)
+        dep = _missing_dep(out) if got is None else None
+        if dep:
+            unavailable.append(f"{cid}: not measured, this python3 has no {dep}; CI's `fast` measures it")
+            summary.append(f"UNAVAILABLE {unavailable[-1]}")
+        elif got is None:
+            why = out.strip() if rc == -1 else (
+                "timed out" if rc == -124 else f"enumerator printed no {key}= line (silent enumerator, rc={rc})")
+            refusals.append(f"{cid}: {why}")
+            summary.append(f"SILENT {cid}: {why}")
+        elif got > rec:
+            refusals.append(f"{cid}: {key}={got} above recorded {rec} (#{issue}) -- "
+                            f"close the new seam, or name why it is not one")
+            summary.append(f"RISE {cid}: {key}={got} above recorded {rec} (+{got - rec}, #{issue})")
+        elif entry.get("seam") and n_seams != got:
+            refusals.append(f"{cid}: {n_seams} seam line(s) named for {key}={got}: "
+                            f"the seam regex and the count disagree")
+            summary.append(f"MISMATCH {cid}: {n_seams} seam line(s) for {key}={got}")
+        elif got < rec:
+            drops.append(f"{cid}: {key}={got} below recorded {rec}: re-record count={got} in {CLASS_RATCHET_CONFIG}")
+            summary.append(f"DROP {cid}: {key}={got} below recorded {rec} (-{rec - got}; re-record count={got})")
+        else:
+            summary.append(f"ok {cid}: {key}={got} (recorded {rec})")
+    return {"selected": selected, "refusals": refusals, "drops": drops, "unavailable": unavailable, "summary": summary}
+
+
+def class_ratchet_preds(root: Path, changed: set[str], notes: list | None = None,
+                        runner=None) -> list[tuple[str, str]]:
+    """Diff-scoped class_ratchet arm: refuse rises/silent enumerators, note drops and unmeasured classes."""
+    res = eval_class_ratchet(root, changed, runner=runner)
+    if notes is not None:
+        notes += [f"CLASS RATCHET DROP {d}" for d in res["drops"]]
+        notes += [f"CLASS RATCHET UNAVAILABLE {u}" for u in res["unavailable"]]
+    return [("fast", f"CLASS RATCHET {r}") for r in res["refusals"]]
+
+
 # The arms, in the order they run. `--only` selects one where a caller needs a
-# single question answered: `prepr.sh --fill-red` derives the `mutation` red
+# single question answered. `prepr.sh --fill-red` derives the `mutation` red
 # alone, and reaching it by running every other arm cost 6.5 s of CPU against
 # the 5 s budget the seat's checks meet (eight others then; R10-FLOW-JIDOKA's
 # review, 2026-10-26).
 ARMS = ("orphans", "layout", "privacy", "wiring", "mutants", "agreement", "graders", "no-recording",
         "under-scoped", "inert-siblings", "left-inert", "mutation", "self-test-reads",
-        "step-replay", "selftest-scope")
+        "step-replay", "selftest-scope", "class-ratchet")
 # The arms that run a gate's programs, minutes where they are keyed: run on
 # --record-self-tests (prepr 6d) or by name, never on a default call, so
 # body_push.sh's seconds-budget run leaves them to prepr (R10-RCA-PREPR-HEAD-GRADERS).
-GATED_ARMS = ("self-test-reads", "graders", "step-replay", "selftest-scope")
+GATED_ARMS = ("self-test-reads", "graders", "step-replay", "selftest-scope", "class-ratchet")
 
 
 def arm_runs(name: str, only: str | None, record: bool) -> bool:
@@ -1500,7 +1710,8 @@ def predict(root: Path, base_ref: str, pairs: set | None = None,
     import closure
     names = git(root, "diff", "--name-only", "--no-renames", f"{base}...HEAD") or ""
     tracked = set((git(root, "ls-files") or "").split())
-    changed = {p for p in names.split() if p in tracked}
+    diff_all = set(names.split())
+    changed = {p for p in diff_all if p in tracked}
     table = json.loads((root / "tests" / "closures.json").read_text())
     closures, inert_reads = table["closures"], table.get("inert_reads", {})
     arms = (
@@ -1523,6 +1734,7 @@ def predict(root: Path, base_ref: str, pairs: set | None = None,
                                                     closure, scripts, notes=notes)),
         ("step-replay", lambda: step_replay_preds(root, base, changed, notes)),
         ("selftest-scope", lambda: selftest_scope_preds(root, base, notes)),
+        ("class-ratchet", lambda: class_ratchet_preds(root, diff_all, notes)),
     )
     preds = run_arms(arms, only, record)
     if body:
@@ -1554,35 +1766,115 @@ def apply_inert(root: Path, pairs: set) -> list[tuple[str, str]]:
     return added
 
 
+def _script_seconds(entry: dict) -> float:
+    raw = entry.get("seconds")
+    if isinstance(raw, bool) or not isinstance(raw, (int, float)):
+        return 0.0
+    return float(raw)
+
+
+def _partition_closure_scripts(
+    root: Path, scripts: set[str]
+) -> tuple[list[tuple[str, float]], list[tuple[str, float]], int]:
+    """Split scripts into (local, oversized, lease_seconds) by recorded duration.
+
+    A script whose recorded duration exceeds `gate_lock.LEASE_SECONDS` cannot
+    finish `--single` inside one gate lease, so callers direct seats to wait
+    for CI `closures-autofix` instead of running `--single` locally.
+    """
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tests"))
+    import closure  # noqa: PLC0415  (tests/closure.py owns the recordings)
+    import gate_lock  # noqa: PLC0415  (tests/gate_lock.py owns LEASE_SECONDS)
+    lease = gate_lock.LEASE_SECONDS
+    rec = closure.recorded_table(root / "tests" / "closures.json")
+    local: list[tuple[str, float]] = []
+    oversized: list[tuple[str, float]] = []
+    for s in sorted(scripts):
+        secs = _script_seconds(rec.get(s, {}))
+        if secs > lease:
+            oversized.append((s, secs))
+        else:
+            local.append((s, secs))
+    return local, oversized, lease
+
+
+def closure_remedy(root: Path, check_output: str) -> str:
+    """One-line remedy for `prepr.sh`'s `closures_verdict` from `closure.py check` output."""
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tests"))
+    import closure  # noqa: PLC0415  (tests/closure.py owns stale_scripts)
+    scripts = closure.stale_scripts(check_output)
+    if not scripts:
+        return ("run `./tests/derive_closures.sh --single <script>` for each UNDER-SCOPED "
+                "script and commit tests/closures.json, the commit closures-autofix would push")
+    local, oversized, lease = _partition_closure_scripts(root, scripts)
+    parts = []
+    if local:
+        cmds = "; ".join(f"./tests/derive_closures.sh --single {s}" for s, _ in local)
+        parts.append(f"run `{cmds}` and commit tests/closures.json, the commit closures-autofix would push")
+    if oversized:
+        names = ", ".join(f"{s} ({sec:.0f} s)" for s, sec in oversized)
+        parts.append(f"wait for CI `closures-autofix` for {names} (exceeds {lease} s gate lease)")
+    return "; ".join(parts)
+
+
 def repairs(root: Path, preds, scripts: set) -> list[str]:
     """The repair line for each refusing closures/fast arm, before the handoff.
 
     Before a PR exists no bot runs, so the arm's repair is the fixer's
-    (dev/audit/rca/R10-HANDOFF-PREPR-BOUNCE.md, countermeasure M3): a closure
-    is re-recorded with `--single` per script, whose cost is what CI's last
-    recording of it took (one took five times that on a Darwin seat, the RCA's
-    section 1), and a file in no closure is classified in the same diff.
+    (dev/audit/rca/R10-HANDOFF-PREPR-BOUNCE.md, countermeasure M3). A closure
+    is re-recorded with `--single` per script whose recorded duration fits
+    within `gate_lock.LEASE_SECONDS` (one took five times that on a Darwin seat,
+    the RCA's section 1); a script exceeding `LEASE_SECONDS` is directed to CI
+    `closures-autofix`. A file in no closure is classified in the same diff.
     """
     out = []
+    local: list[tuple[str, float]] = []
+    oversized: list[tuple[str, float]] = []
     if scripts:
-        sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tests"))
-        import closure  # noqa: PLC0415  (tests/closure.py owns the recordings)
-        rec = closure.recorded_table(root / "tests" / "closures.json")
-        secs = sum(float(rec.get(s, {}).get("seconds") or 0) for s in scripts)
-        many = len(scripts) > 3
-        out.append(f"an UNDER-SCOPED closure is re-recorded in the diff, one script at a time: "
-                   f"{'; '.join(f'tests/derive_closures.sh --single {s}' for s in sorted(scripts))} "
-                   f"(CI's last recordings of the {len(scripts)} took {secs:.0f} s in all)"
-                   + ("; that many is the orchestrator's to record on Linux, asked for before the handoff"
-                      if many else ""))
+        local, oversized, lease = _partition_closure_scripts(root, scripts)
+        if local:
+            secs = sum(sec for _, sec in local)
+            many = len(local) > 3
+            out.append(f"an UNDER-SCOPED closure is re-recorded in the diff, one script at a time: "
+                       f"{'; '.join(f'tests/derive_closures.sh --single {s}' for s, _ in local)} "
+                       f"(CI's last recordings of the {len(local)} took {secs:.0f} s in all)"
+                       + ("; that many is the orchestrator's to record on Linux, asked for before the handoff"
+                          if many else ""))
+        if oversized:
+            names = ", ".join(f"{s} ({sec:.0f} s)" for s, sec in oversized)
+            out.append(f"an UNDER-SCOPED closure above the {lease} s gate lease is left to CI "
+                       f"`closures-autofix`: {names}")
+    local_names = {s for s, _ in local}
+    oversized_names = {s for s, _ in oversized}
+
+    def _via_for(prefix: str) -> str:
+        if not (local and oversized):
+            return "CI `closures-autofix` above" if oversized else "the --single above"
+        hit_local = False
+        hit_over = False
+        for j, ln in preds:
+            if j == "closures" and ln.startswith(prefix):
+                found = set(re.findall(r"tests/[A-Za-z0-9_./-]+\.py", ln[len(prefix):]))
+                if found & local_names:
+                    hit_local = True
+                if found & oversized_names:
+                    hit_over = True
+        if hit_over and not hit_local:
+            return "CI `closures-autofix` above"
+        if hit_local and not hit_over:
+            return "the --single above"
+        return "the --single above (within lease) or CI `closures-autofix` above (oversized)"
+
     if any(j == "closures" and l.startswith("UNDER-SCOPED INERT") for j, l in preds):
+        via = _via_for("UNDER-SCOPED INERT")
         out.append("an UNDER-SCOPED INERT module is one a closure's process imports, so `--apply-inert` "
                    "cannot clear it: it leaves INERT through INERT_EXCEPT in tests/closure.py and joins "
-                   "the closure by the --single above, the route #3345's topic_grammar.py took")
+                   f"the closure by {via}, the route #3345's topic_grammar.py took")
     if any(j == "closures" and l.startswith("SELF-TEST READS INERT") for j, l in preds):
+        via = _via_for("SELF-TEST READS INERT")
         out.append("a SELF-TEST READS INERT file is one the host really records, so `--apply-inert` "
                    "cannot clear it: it leaves INERT through INERT_EXCEPT in tests/closure.py and "
-                   "joins the host's closure by the --single above, the route #2883 took "
+                   f"joins the host's closure by {via}, the route #2883 took "
                    "(dev/audit/rca/R10-RCA-CLOSURE-ARGV.md)")
     if any(j == "fast" and l.startswith("LAYOUT") for j, l in preds):
         out.append("a LAYOUT refusal is repaired in the diff as `python3 -I tests/layout.py --guard` "
@@ -1610,16 +1902,20 @@ def repairs(root: Path, preds, scripts: set) -> list[str]:
         out.append("an UNCLASSIFIED file is classified in the diff (CLAUDE.md): one a test script reads joins "
                    "that script's closure through tests/derive_closures.sh --single <script>; one no script "
                    "reads goes on INERT in tests/closure.py")
+    if any(j == "fast" and l.startswith("CLASS RATCHET ") for j, l in preds):
+        out.append("a CLASS RATCHET refusal is repaired by closing the new seam (or verifying why "
+                   "the enumerator flagged it): `PYTHONPATH=tests/hastub python3 tests/class_ratchet.py <CLASS>`")
     return out
 
 
 # --- re-keying `## Unpinned sites` after a main merge (P70, P125) -----------
-# open_pr.sh and update_pr.sh merge origin/main into a handoff, and a main commit that inserts a line
-# above a disposed site shifts its `file:line KIND` key: prepr step 7d then refuses a body whose
+# open_pr.sh and update_pr.sh merge origin/main into a handoff. A main commit that inserts a line
+# above a disposed site shifts its `file:line KIND` key. Step 7d of prepr then refuses a body whose
 # every disposition still holds (2026-10-25: 19 sites on R10-PARAMS-OWNER, 15 on R10-ARCH-SHAPES,
 # each a fixer round trip). A key is rewritten only when its line, mapped through
-# `git diff -U0 <from> HEAD -- <file>`, lands outside every hunk on a line whose text is identical
-# and occurs once in the file at HEAD, and the mutation inventory still holds that KIND there. A
+# `git diff -U0 <from> HEAD -- <file>`, lands outside every hunk on a line whose text is identical.
+# That text must also occur once in the file at HEAD, and the mutation
+# inventory must still hold that KIND there. A
 # changed, removed, ambiguous or new site is left as it is, so 7d still refuses it; no disposition
 # is ever written. The rewrite is recorded as one `## Head` note (head_note.py).
 SITE_KEY = re.compile(r"(?<![A-Za-z0-9_./-])([A-Za-z0-9_./-]+\.py):(\d+) ([A-Z][A-Z_]*)(?![A-Za-z0-9_])")
@@ -1716,16 +2012,25 @@ def main(argv: list[str] | None = None) -> int:
                          "the diff keys (GRADER: minutes where keyed) and the instrument-self-tests steps it keys "
                          "(STEP REPLAY, within STEP_REPLAY_BUDGET), so prepr's 6d passes it")
     ap.add_argument("--self-test", action="store_true")
+    ap.add_argument("--class-reads", action="store_true",
+                    help="measure what each class-ratchet enumerator opens against its class's `reads`")
     ap.add_argument("--rekey-body", metavar="BODY", help="re-key BODY's moved `## Unpinned sites` lines in place")
     ap.add_argument("--from", dest="frm", metavar="SHA", help="with --rekey-body: the code sha the keys were taken at")
+    ap.add_argument("--closure-remedy", action="store_true",
+                    help="read `closure.py check` output on stdin and print one remedy line")
     args = ap.parse_args(argv)
     if args.self_test:
         return self_test()
     root = Path((git(Path.cwd(), "rev-parse", "--show-toplevel") or ".").strip())
+    if args.class_reads:
+        return class_reads_main(root)
     if args.rekey_body:
         if not args.frm:
             ap.error("--rekey-body needs --from <code-sha>")
         return rekey_main(root, args.rekey_body, args.frm)
+    if args.closure_remedy:
+        print(closure_remedy(root, sys.stdin.read()))
+        return 0
     pairs: set[tuple[str, str]] = set()
     scripts: set[str] = set()
     notes: list[str] = []
@@ -1922,27 +2227,457 @@ def null_control_self_test(root: Path) -> int:
     return bad
 
 
-def recorded_repair_self_test() -> int:
+def recorded_repair_self_test(repo_root: Path) -> int:
     """The --single repair line prices its scripts from the per-script recordings
-    (tests/closures_recorded/, closure.recorded_table), never a closures.json table."""
+    (tests/closures_recorded/, closure.recorded_table), never a closures.json table,
+    and routes scripts exceeding gate_lock.LEASE_SECONDS to CI closures-autofix."""
     import tempfile
+    sys.path.insert(0, str(repo_root / "tests"))
+    import gate_lock  # noqa: PLC0415
+    lease = gate_lock.LEASE_SECONDS
+    checks: list[tuple[str, bool, object]] = []
     with tempfile.TemporaryDirectory() as td:
         root = Path(td)
         d = root / "tests" / "closures_recorded" / "tests"
         d.mkdir(parents=True)
         (d / "a.py.json").write_text('{"rc": 0, "seconds": 12.0}\n')
         (d / "b.py.json").write_text('{"rc": 0, "seconds": 30.0}\n')
+        (d / "at.py.json").write_text(f'{{"rc": 0, "seconds": {float(lease)}}}\n')
+        (d / "over.py.json").write_text(f'{{"rc": 0, "seconds": {lease + 0.1}}}\n')
+        (d / "big.py.json").write_text('{"rc": 0, "seconds": 4064.8}\n')
+        (d / "bad_bool.py.json").write_text('{"rc": 0, "seconds": true}\n')
+        (d / "bad_str.py.json").write_text('{"rc": 0, "seconds": "9999"}\n')
+        (d / "bad_null.py.json").write_text('{"rc": 0, "seconds": null}\n')
+        (d / "x1.py.json").write_text('{"rc": 0, "seconds": 1.0}\n')
+        (d / "x2.py.json").write_text('{"rc": 0, "seconds": 2.0}\n')
+        (d / "x3.py.json").write_text('{"rc": 0, "seconds": 3.0}\n')
+        (d / "x4.py.json").write_text('{"rc": 0, "seconds": 4.0}\n')
         (root / "tests" / "closures.json").write_text(
             '{"closures": {}, "recorded": {"tests/a.py": {"rc": 0, "seconds": 999.0}}}\n')
         got = repairs(root, [], {"tests/a.py", "tests/b.py"})
         none = repairs(root, [], {"tests/c.py"})
-    ok = bool(got) and "took 42 s in all" in got[0]
-    print(f"  {'ok  ' if ok else 'FAIL'} the --single repair line sums the scripts' per-script recordings "
-          f"(42 s), not a legacy table's{'' if ok else ' -- ' + repr(got)}")
-    nul = bool(none) and "took 0 s in all" in none[0]
-    print(f"  {'ok  ' if nul else 'FAIL'} null control: a script with no recording adds 0 s"
-          f"{'' if nul else ' -- ' + repr(none)}")
-    return (not ok) + (not nul)
+        at_got = repairs(root, [], {"tests/at.py"})
+        over_got = repairs(root, [], {"tests/over.py"})
+        mixed = repairs(root, [], {"tests/a.py", "tests/big.py"})
+        inert_over = repairs(root, [
+            ("closures", "UNDER-SCOPED INERT tests/big.py: x"),
+            ("closures", "SELF-TEST READS INERT tests/big.py: y"),
+        ], {"tests/big.py"})
+        inert_mixed_over = repairs(root, [
+            ("closures", "UNDER-SCOPED INERT tests/big.py: x"),
+        ], {"tests/a.py", "tests/big.py"})
+        inert_mixed_both = repairs(root, [
+            ("closures", "UNDER-SCOPED INERT mod.py: read by 2 script(s) (tests/a.py, tests/big.py)"),
+        ], {"tests/a.py", "tests/big.py"})
+        inert_mixed_local = repairs(root, [
+            ("closures", "UNDER-SCOPED INERT mod.py: read by 1 script(s) (tests/a.py)"),
+        ], {"tests/a.py", "tests/big.py"})
+        bad_got = repairs(root, [], {"tests/bad_bool.py", "tests/bad_str.py", "tests/bad_null.py"})
+        three_plus_big = repairs(root, [], {"tests/x1.py", "tests/x2.py", "tests/x3.py", "tests/big.py"})
+        four_local = repairs(root, [], {"tests/x1.py", "tests/x2.py", "tests/x3.py", "tests/x4.py"})
+        rem_at = closure_remedy(root, "UNDER-SCOPED: tests/at.py really reads 1 file(s)\n")
+        rem_over = closure_remedy(root, "UNDER-SCOPED: tests/over.py really reads 1 file(s)\n")
+        rem_mixed = closure_remedy(root, "UNDER-SCOPED: tests/a.py really reads 1 file(s)\n"
+                                         "UNDER-SCOPED: tests/big.py really reads 1 file(s)\n")
+        rem_inert = closure_remedy(root, "INERT READS UNDER-APPROXIMATED: x\n    tests/big.py: docs/x.md\n")
+        rem_fallback = closure_remedy(root, "NOT A FILE: bad entry\n")
+    live_big = repairs(repo_root, [], {"tests/entities.py"})
+    live_fast = repairs(repo_root, [], {"tests/golden.py"})
+    live_rem_big = closure_remedy(repo_root, "UNDER-SCOPED: tests/entities.py really reads 1 file(s)\n")
+    live_rem_fast = closure_remedy(repo_root, "UNDER-SCOPED: tests/golden.py really reads 1 file(s)\n")
+    checks.extend([
+        ("the --single repair line sums the scripts' per-script recordings (42 s), not a legacy table's",
+         bool(got) and "took 42 s in all" in got[0], got),
+        ("null control: a script with no recording adds 0 s",
+         bool(none) and "took 0 s in all" in none[0], none),
+        (f"boundary: seconds == LEASE_SECONDS ({lease}) still gets --single only",
+         len(at_got) == 1 and "tests/derive_closures.sh --single tests/at.py" in at_got[0]
+         and "closures-autofix" not in at_got[0], at_got),
+        (f"boundary: seconds == LEASE_SECONDS + 0.1 ({lease + 0.1}) gets closures-autofix only",
+         len(over_got) == 1 and "closures-autofix" in over_got[0]
+         and "tests/over.py" in over_got[0] and "--single" not in over_got[0]
+         and "derive_closures.sh" not in over_got[0], over_got),
+        ("mixed set splits fast (--single) and oversized (closures-autofix) into separate lines",
+         len(mixed) == 2
+         and "tests/derive_closures.sh --single tests/a.py" in mixed[0]
+         and "tests/big.py" not in mixed[0] and "took 12 s in all" in mixed[0]
+         and "closures-autofix" in mixed[1] and "tests/big.py" in mixed[1]
+         and "4065 s" in mixed[1] and "--single" not in mixed[1], mixed),
+        ("oversized script with INERT warnings names closures-autofix and never --single",
+         bool(inert_over) and all("--single" not in ln and "derive_closures.sh" not in ln for ln in inert_over)
+         and any("closures-autofix" in ln for ln in inert_over), inert_over),
+        ("mixed set with INERT warning for oversized script routes INERT line to closures-autofix only",
+         len(inert_mixed_over) == 3
+         and "by CI `closures-autofix` above" in inert_mixed_over[2]
+         and "the --single above" not in inert_mixed_over[2], inert_mixed_over),
+        ("mixed set with INERT warning touching both scripts names both --single and closures-autofix",
+         len(inert_mixed_both) == 3
+         and "the --single above (within lease) or CI `closures-autofix` above (oversized)" in inert_mixed_both[2],
+         inert_mixed_both),
+        ("mixed set with INERT warning for local script only keeps the --single above",
+         len(inert_mixed_local) == 3
+         and "by the --single above," in inert_mixed_local[2], inert_mixed_local),
+        ("malformed seconds (bool/str/null) fall back safely to 0 s (--single)",
+         len(bad_got) == 1 and "took 0 s in all" in bad_got[0]
+         and "closures-autofix" not in bad_got[0], bad_got),
+        ("3 local + 1 oversized does not trigger >3 local orchestrator warning",
+         len(three_plus_big) == 2
+         and "asked for before the handoff" not in three_plus_big[0]
+         and "closures-autofix" in three_plus_big[1], three_plus_big),
+        ("4 local scripts still trigger >3 local orchestrator warning",
+         len(four_local) == 1 and "asked for before the handoff" in four_local[0], four_local),
+        ("live control: tests/entities.py (> LEASE_SECONDS) names closures-autofix only",
+         len(live_big) == 1 and "closures-autofix" in live_big[0]
+         and "tests/entities.py" in live_big[0] and "--single" not in live_big[0]
+         and "derive_closures.sh" not in live_big[0], live_big),
+        ("live null control: tests/golden.py (<= LEASE_SECONDS) names --single only",
+         len(live_fast) == 1 and "tests/derive_closures.sh --single tests/golden.py" in live_fast[0]
+         and "closures-autofix" not in live_fast[0], live_fast),
+        ("closure_remedy boundary: == LEASE_SECONDS keeps --single",
+         "./tests/derive_closures.sh --single tests/at.py" in rem_at and "wait for CI" not in rem_at, rem_at),
+        ("closure_remedy boundary: > LEASE_SECONDS directs to closures-autofix only",
+         "closures-autofix" in rem_over and "tests/over.py" in rem_over
+         and "--single" not in rem_over and "derive_closures.sh" not in rem_over, rem_over),
+        ("closure_remedy mixed: splits fast (--single) and oversized (closures-autofix)",
+         "./tests/derive_closures.sh --single tests/a.py" in rem_mixed
+         and "--single tests/big.py" not in rem_mixed
+         and "wait for CI `closures-autofix` for tests/big.py" in rem_mixed, rem_mixed),
+        ("closure_remedy handles INERT READS heading for oversized scripts",
+         "closures-autofix" in rem_inert and "tests/big.py" in rem_inert
+         and "--single" not in rem_inert, rem_inert),
+        ("closure_remedy NOT A FILE fallback keeps generic --single <script>",
+         "./tests/derive_closures.sh --single <script>" in rem_fallback, rem_fallback),
+        ("closure_remedy live control: tests/entities.py names closures-autofix only",
+         "closures-autofix" in live_rem_big and "tests/entities.py" in live_rem_big
+         and "--single" not in live_rem_big and "derive_closures.sh" not in live_rem_big, live_rem_big),
+        ("closure_remedy live null control: tests/golden.py keeps --single",
+         "./tests/derive_closures.sh --single tests/golden.py" in live_rem_fast
+         and "wait for CI" not in live_rem_fast, live_rem_fast),
+    ])
+    bad = 0
+    for label, ok, val in checks:
+        print(f"  {'ok  ' if ok else 'FAIL'} {label}{'' if ok else ' -- ' + repr(val)}")
+        bad += not ok
+    return bad
+
+
+# Records every `open` of a python process and of its python children: a child given a
+# PYTHONPATH of its own (N-leaf-imports-solver, N-step-grid) would otherwise run unhooked.
+_READS_HOOK = """import os, sys
+_dir = os.path.dirname(os.path.abspath(__file__))
+_fd = os.open(os.path.join(_dir, "reads"), os.O_WRONLY | os.O_CREAT | os.O_APPEND)
+def _hook(ev, a):
+    if ev == "open" and isinstance(a[0], (str, bytes)):
+        os.write(_fd, os.fsencode(os.path.abspath(a[0])) + b"\\n")
+    elif ev == "subprocess.Popen" and isinstance(a[3], dict):
+        if _dir not in a[3].get("PYTHONPATH", ""):
+            a[3]["PYTHONPATH"] = _dir + os.pathsep + a[3].get("PYTHONPATH", "")
+sys.addaudithook(_hook)
+"""
+
+
+def class_reads(root: Path, classes: dict) -> dict[str, tuple[set[str], str | None]]:
+    """Per class, the tracked files its enumerator opens, and the package it lacked, if any."""
+    import tempfile
+    from concurrent.futures import ThreadPoolExecutor
+    root = root.resolve()
+    timeout_s = _load_ratchet_module(root).TIMEOUT_S
+    tracked = set((git(root, "ls-files") or "").splitlines())
+
+    def one(cid: str) -> tuple[set[str], str | None]:
+        with tempfile.TemporaryDirectory(prefix="hpo-class-reads-") as td:
+            trace = Path(td).resolve()
+            (trace / "sitecustomize.py").write_text(_READS_HOOK)
+            (trace / "reads").touch()
+            out, _rc = _run_enumerator(root, classes[cid], timeout_s, trace)
+            seen = (trace / "reads").read_text(errors="replace").splitlines()
+        return {ln[len(f"{root}/"):] for ln in seen if ln.startswith(f"{root}/")} & tracked, _missing_dep(out)
+
+    order = sorted(classes, key=lambda c: (bool(classes[c].get("gate_self_test")), c))  # slow classes first
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        return dict(zip(order, pool.map(one, order)))
+
+
+def unselected_reads(classes: dict, reads: dict) -> list[str]:
+    """Each measured read whose change `class_ratchet_select` would not run its class for."""
+    return [f"{cid} reads {p}" for cid, (opened, _dep) in sorted(reads.items())
+            for p in sorted(opened) if cid not in class_ratchet_select(classes, {p})
+            ] + [f"{cid} opened no tracked file: the hook read nothing" for cid, (o, _d) in sorted(reads.items()) if not o]
+
+
+def class_reads_main(root: Path) -> int:
+    """`--class-reads`: each class's `reads` against what its enumerator opens in this tree."""
+    classes = json.loads((root / CLASS_RATCHET_CONFIG).read_text())["classes"]
+    reads = class_reads(root, classes)
+    for cid, (opened, dep) in sorted(reads.items()):
+        print(f"{cid}: {len(opened)} tracked file(s) opened{f', stopped: no {dep}' if dep else ''}")
+    miss = unselected_reads(classes, reads)
+    for m in miss:
+        print(f"UNSELECTED {m}")
+    partial = sum(dep is not None for _o, dep in reads.values())
+    print(f"CLASS READS: {len(reads)} class(es), {len(miss)} unselected read(s), {partial} stopped early")
+    return 1 if miss else 2 if partial else 0
+
+
+def class_ratchet_self_test(root: Path) -> int:
+    """Diff-scoped class-ratchet arm over a real throwaway git repo and real enumerators."""
+    import shutil
+    import tempfile
+    sys.path.insert(0, str(root / "tests"))
+    from throwaway_git import throwaway_git_init
+    bad = 0
+
+    def ck(label: str, ok: bool, detail: str = "") -> None:
+        nonlocal bad
+        print(f"  {'ok  ' if ok else 'FAIL'} class-ratchet: {label}{' -- ' + detail if not ok and detail else ''}")
+        bad += not ok
+
+    real_classes = json.loads((root / CLASS_RATCHET_CONFIG).read_text())["classes"]
+    missing = _load_ratchet_module(root).undeclared_reads(real_classes)
+    ck("every class in class_ratchet.json declares its `reads`", not missing, str(missing))
+    # The exact selections below are written for these classes, so a class added later breaks none of them.
+    known = {c: real_classes[c] for c in (
+        "N-dropped-refresh", "N-finally-return", "N-leaf-imports-solver", "N-mode-coupled-write",
+        "N-order-coupling", "N-record-before-send", "N-restore-race", "N-silent-zero", "N-solve-recompute",
+        "N-stale-step-actuation", "N-staleness", "N-step-grid", "N-swallowed-failure",
+        "N-unbudgeted-background", "N-uncleared-issue", "P1", "P11", "P2") if c in real_classes}
+    ck("class-ratchet runs under --record-self-tests and by name, never on a default call",
+       (arm_runs("class-ratchet", None, True), arm_runs("class-ratchet", "class-ratchet", False),
+        arm_runs("class-ratchet", None, False)) == (True, True, False))
+    ck("select: the config selects every ratcheted class",
+       class_ratchet_select(real_classes, {CLASS_RATCHET_CONFIG}) == sorted(real_classes))
+    ck("select: a tests/hastub module selects the three classes that import the package, and N-finally-return",
+       class_ratchet_select(known, {"tests/hastub/homeassistant/util/dt.py"})
+       == ["N-finally-return", "N-leaf-imports-solver", "N-staleness", "N-step-grid"])
+    ck("select: a translation selects only N-leaf-imports-solver",
+       class_ratchet_select(known, {f"{_CLASS_PKG}/translations/en.json"}) == ["N-leaf-imports-solver"])
+    ck("select: tools/audit/enumerate.py and a round's D1/s3/out file select N-swallowed-failure",
+       class_ratchet_select(known, {"tools/audit/enumerate.py"}) == ["N-finally-return", "N-swallowed-failure"]
+       and class_ratchet_select(known, {"dev/audit/rounds/x/D1/s3/out/a.txt"}) == ["N-swallowed-failure"])
+    ck("select: manifest.json selects the three classes that find the tree by it",
+       class_ratchet_select(known, {_CLASS_MANIFEST}) == ["N-solve-recompute", "N-stale-step-actuation", "P2"])
+    nested = class_ratchet_select(known, {f"{_CLASS_PKG}/sub/x.py"})
+    ck("select: a nested package .py selects the recursive classes and no top-level-only one",
+       "P1" in nested and not {"P2", "P11", "N-staleness"} & set(nested), str(nested))
+    # The slow classes (`gate_self_test` false) are read by `--class-reads`, which runs all.
+    quick = {c: e for c, e in real_classes.items() if e.get("gate_self_test")}
+    reads = class_reads(root, quick)
+    unselected = unselected_reads(real_classes, reads)
+    ck(f"domain: every tracked file the {len(quick)} quick enumerators open selects its class",
+       not unselected, str(unselected[:9]))
+    for cid, (_opened, dep) in sorted(reads.items()):
+        if dep:
+            print(f"  note class-ratchet: domain: {cid} stopped at a missing {dep}, its later reads unmeasured")
+    ck("domain null: a read outside every scope, and a class the hook read nothing for, are named",
+       unselected_reads(real_classes, {"P11": ({"docs/x.md"}, None), "P2": (set(), None)})
+       == ["P11 reads docs/x.md", "P2 opened no tracked file: the hook read nothing"])
+    ck("domain: the hook follows a child process given a PYTHONPATH of its own",
+       bool(reads["N-step-grid"][1]) or any(p.startswith("tests/hastub/") for p in reads["N-step-grid"][0]))
+    ck("select: empty and non-py docs diffs select no class",
+       class_ratchet_select(known, set()) == []
+       and class_ratchet_select(known, {"docs/guide.md"}) == [])
+    ck("select: www JS selects N-finally-return, and N-step-grid only without --no-card",
+       class_ratchet_select(known, {f"{_CLASS_PKG}/www/heatpump-optimizer-card.js"}) == ["N-finally-return"]
+       and "N-step-grid" in class_ratchet_select(
+           {"N-step-grid": {**real_classes["N-step-grid"], "args": []}},
+           {f"{_CLASS_PKG}/www/heatpump-optimizer-card.js"}))
+    ck("select: tools/other.py selects only N-finally-return",
+       class_ratchet_select(known, {"tools/other.py"}) == ["N-finally-return"])
+    ck("select: tools/replay/export.py selects N-finally-return and N-silent-zero",
+       class_ratchet_select(known, {"tools/replay/export.py"}) == ["N-finally-return", "N-silent-zero"])
+    ck("select: services.yaml selects only N-step-grid",
+       class_ratchet_select(known, {f"{_CLASS_PKG}/services.yaml"}) == ["N-step-grid"])
+    ck("select: top-level package .py selects every known class",
+       class_ratchet_select(known, {f"{_CLASS_PKG}/coordinator.py"}) == sorted(known))
+    ck("select: touching an enumerator selects that class and N-finally-return",
+       class_ratchet_select(known, {"tools/audit/classes/p11_write_record.py"})
+       == ["N-finally-return", "P11"])
+    ck("select: touching ratchet.py selects every known class",
+       class_ratchet_select(known, {_RATCHET_HELPER}) == sorted(known))
+    round_reads = sorted(str(q.relative_to(root)) for q in root.glob("dev/audit/rounds/*/D14/s1/step_grid.py"))
+    ck("select: a round-directory read selects its class with no round hardcoded",
+       bool(round_reads) and all(class_ratchet_select(known, {r}) == ["N-finally-return", "N-step-grid"]
+                                 for r in round_reads)
+       and class_ratchet_select(known, {"dev/audit/rounds/x/D14/s2/step_grid.py"}) == ["N-finally-return"])
+    ck("select: a class with no `reads`, or one that is no list, fails closed on any non-empty diff",
+       all(class_ratchet_select({"N-future": {"enumerator": "x.py", **e}}, {"docs/x.md"}) == ["N-future"]
+           for e in ({}, {"reads": []}, {"reads": "pkg_py"})))
+
+    clean_coord = (
+        "class HeatPumpOptimizerCoordinator(DataUpdateCoordinator):\n"
+        "    async def async_request_refresh(self):\n"
+        "        if solve_gate.absorb_request(solve_gate.gate_for(self), self._refresh_task is not None):\n"
+        "            return\n"
+        "        await super().async_request_refresh()\n\n"
+        "def _noop():\n"
+        "    try:\n"
+        "        pass\n"
+        "    finally:\n"
+        "        pass\n\n"
+        "async def set_mode(coordinator, mode):\n"
+        "    coordinator.mode = mode\n"
+        "    await coordinator.async_request_refresh()\n"
+    )
+    planted_coord = clean_coord.replace(
+        "        if solve_gate.absorb_request(solve_gate.gate_for(self), self._refresh_task is not None):\n"
+        "            return\n",
+        "",
+    )
+    fixture_cfg = {
+        "classes": {
+            "N-dropped-refresh": real_classes["N-dropped-refresh"],
+            "N-finally-return": {**real_classes["N-finally-return"], "count": 0},
+        }
+    }
+    with tempfile.TemporaryDirectory(prefix="hpo-ci-predict-ratchet-") as td:
+        r = Path(td)
+        env = throwaway_git_init(r, "-q", "-b", "main")
+
+        def g(*a: str) -> str:
+            return subprocess.run(["git", *a], cwd=r, env=env, capture_output=True, text=True, check=True).stdout.strip()
+
+        for rel in ("tools/audit/classes/ratchet.py",
+                    "tools/audit/classes/n_dropped_refresh.py",
+                    "tools/audit/classes/n_finally_return.py"):
+            dst = r / rel
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(root / rel, dst)
+        (r / "dev/audit/config").mkdir(parents=True)
+        (r / CLASS_RATCHET_CONFIG).write_text(json.dumps(fixture_cfg))
+        (r / "tests").mkdir()
+        (r / "tests/closure.py").write_text("")
+        (r / "tests/closures.json").write_text('{"closures": {}, "inert_reads": {}}')
+        (r / "docs").mkdir()
+        (r / "docs/note.md").write_text("base\n")
+        coord = r / _CLASS_PKG / "coordinator.py"
+        coord.parent.mkdir(parents=True)
+        # Null control 1 base carries a planted seam with count=0 so a non-matching diff
+        # would refuse if it failed to skip the enumerators.
+        coord.write_text(planted_coord)
+        g("add", "-A")
+        g("commit", "-qm", "base-with-seam")
+        b_seam = g("rev-parse", "HEAD")
+        (r / "docs/note.md").write_text("non-production edit\n")
+        g("commit", "-qam", "non-prod")
+        n1: list[str] = []
+        rc1, p1, _ = predict(r, b_seam, only="class-ratchet", notes=n1)
+        ck("null control 1 (non-production diff) skips enumerators even when tree holds a seam",
+           rc1 == 0 and p1 == [] and n1 == [], str((rc1, p1, n1)))
+
+        # Clean base for null control 2, positive +1 control, drop control, and deletion control.
+        g("checkout", "-q", "-B", "clean", b_seam)
+        coord.write_text(clean_coord)
+        g("commit", "-qam", "clean-base")
+        base = g("rev-parse", "HEAD")
+        coord.write_text(clean_coord + "# harmless comment\n")
+        g("commit", "-qam", "clean-prod")
+        n2: list[str] = []
+        rc2, p2, _ = predict(r, base, only="class-ratchet", notes=n2)
+        ck("null control 2 (clean production diff) runs selected classes and passes",
+           rc2 == 0 and p2 == [] and n2 == [], str((rc2, p2, n2)))
+
+        g("checkout", "-q", "-B", "pos", base)
+        coord.write_text(planted_coord)
+        g("commit", "-qam", "plant-seam")
+        n3: list[str] = []
+        rc3, p3, _ = predict(r, base, only="class-ratchet", notes=n3)
+        ck("positive control (planted +1 seam) predicts fast refusal",
+           rc3 == 1 and any(j == "fast" and l.startswith("CLASS RATCHET N-dropped-refresh: open=1 above recorded 0")
+                            for j, l in p3), str((rc3, p3, n3)))
+        ck("repairs() names tests/class_ratchet.py on a CLASS RATCHET prediction only",
+           any("tests/class_ratchet.py" in ln for ln in repairs(r, p3, set()))
+           and not any("tests/class_ratchet.py" in ln for ln in repairs(r, [], set())))
+
+        # Drop control: recorded count 1 while tree reads 0 -> advisory note, rc=0.
+        g("checkout", "-q", "-B", "drop", base)
+        drop_cfg = {"classes": {**fixture_cfg["classes"],
+                                "N-dropped-refresh": {**fixture_cfg["classes"]["N-dropped-refresh"], "count": 1}}}
+        (r / CLASS_RATCHET_CONFIG).write_text(json.dumps(drop_cfg))
+        coord.write_text(clean_coord + "# drop check\n")
+        g("commit", "-qam", "drop")
+        n4: list[str] = []
+        rc4, p4, _ = predict(r, base, only="class-ratchet", notes=n4)
+        ck("drop control emits advisory note and keeps rc=0",
+           rc4 == 0 and p4 == [] and any("CLASS RATCHET DROP N-dropped-refresh: open=0 below recorded 1" in x for x in n4),
+           str((rc4, p4, n4)))
+
+        # Pure deletion of a production file must still trigger selection in predict()
+        # (kills the mutant passing tracked-only `changed` instead of `diff_all`).
+        g("checkout", "-q", "-B", "del", base)
+        extra = r / _CLASS_PKG / "extra.py"
+        extra.write_text(
+            "class HeatPumpOptimizerCoordinator(DataUpdateCoordinator):\n"
+            "    async def async_request_refresh(self):\n"
+            "        if solve_gate.absorb_request(solve_gate.gate_for(self), self._refresh_task is not None):\n"
+            "            return\n"
+            "        await super().async_request_refresh()\n"
+        )
+        coord.write_text(
+            "def _noop():\n    try:\n        pass\n    finally:\n        pass\n\n"
+            "async def set_mode(coordinator, mode):\n"
+            "    coordinator.mode = mode\n"
+            "    await coordinator.async_request_refresh()\n"
+        )
+        g("add", "-A")
+        g("commit", "-qm", "override-in-extra")
+        base_del = g("rev-parse", "HEAD")
+        extra.unlink()
+        g("add", "-A")
+        g("commit", "-qm", "pure-del-extra")
+        rc_d, p_d, _ = predict(r, base_del, only="class-ratchet")
+        ck("pure deletion of a production file is selected by predict() (not dropped by tracked filter)",
+           rc_d == 1 and any(j == "fast" and "N-dropped-refresh: open=1 above recorded 0" in l for j, l in p_d),
+           str((rc_d, p_d)))
+
+        # Silent enumerator and unreadable config fail closed.
+        silent = class_ratchet_preds(r, {f"{_CLASS_PKG}/coordinator.py"},
+                                     runner=lambda _r, cid, _e: ("no key here\n", 0) if cid == "N-dropped-refresh" else ("RESULT seams=0\n", 0))
+        ck("silent enumerator predicts refusal",
+           any(j == "fast" and "N-dropped-refresh" in l and "silent enumerator" in l for j, l in silent),
+           str(silent))
+        dropped = fixture_cfg["classes"]["N-dropped-refresh"]
+        one_cfg = {"classes": {"N-dropped-refresh": dropped}}
+        (r / CLASS_RATCHET_CONFIG).write_text(json.dumps(one_cfg))
+        touched = {f"{_CLASS_PKG}/coordinator.py"}
+        mism = class_ratchet_preds(r, touched, runner=lambda *_: ("open=0\nOPEN a\n", 0))
+        ck("a seam line the count does not hold predicts refusal",
+           len(mism) == 1 and "the seam regex and the count disagree" in mism[0][1], str(mism))
+        slow = r / "slow.py"
+        slow.write_text("import time\ntime.sleep(60)\n")
+        ck("a timed-out enumerator is silent, never a count",
+           _run_enumerator(r, {"enumerator": "slow.py"}, 1) == ("timed out after 1s", -124))
+        late = class_ratchet_preds(r, touched, runner=lambda *_: ("timed out after 1s", -124))
+        ck("a timed-out enumerator predicts refusal", len(late) == 1 and late[0][1].endswith(": timed out"), str(late))
+        for mod, want in (("voluptuous", "note"), ("heatpump_optimizer.gone", "refusal")):
+            ns: list[str] = []
+            text = f"Traceback (most recent call last):\nModuleNotFoundError: No module named '{mod}'\n"
+            ps = class_ratchet_preds(r, touched, ns, runner=lambda *_: (text, 1))
+            ck(f"an enumerator failing on `import {mod}` is a {want}",
+               (len(ps), len(ns)) == ((0, 1) if want == "note" else (1, 0)), str((ps, ns)))
+        (r / CLASS_RATCHET_CONFIG).write_text(json.dumps(
+            {"classes": {"N-dropped-refresh": {**dropped, "enumerator": "tools/audit/classes/gone.py"}}}))
+        gone = class_ratchet_preds(r, touched)
+        ck("a missing enumerator is named missing",
+           len(gone) == 1 and gone[0][1].endswith("enumerator tools/audit/classes/gone.py is missing"), str(gone))
+        (r / CLASS_RATCHET_CONFIG).unlink()
+        ck("a diff deleting the config predicts refusal; a tree without one, untouched, does not",
+           len(class_ratchet_preds(r, {CLASS_RATCHET_CONFIG})) == 1 and class_ratchet_preds(r, touched) == [])
+
+        # The recorded count alone re-recorded below the tree: the config is the whole diff.
+        g("checkout", "-q", "-f", "-B", "cfg", "drop")
+        coord.write_text(planted_coord)
+        g("commit", "-qam", "seam recorded")
+        base_cfg = g("rev-parse", "HEAD")
+        (r / CLASS_RATCHET_CONFIG).write_text(json.dumps(fixture_cfg))
+        g("commit", "-qam", "wrong re-record")
+        rc_c, p_c, _ = predict(r, base_cfg, only="class-ratchet")
+        ck("a config-only diff recording a count below the tree predicts refusal",
+           rc_c == 1 and any("N-dropped-refresh: open=1 above recorded 0" in l for _, l in p_c), str((rc_c, p_c)))
+        (r / CLASS_RATCHET_CONFIG).write_text("{bad json")
+        unr = class_ratchet_preds(r, {f"{_CLASS_PKG}/coordinator.py"})
+        ck("unreadable class_ratchet.json predicts refusal",
+           len(unr) == 1 and "CLASS RATCHET UNREADABLE" in unr[0][1], str(unr))
+    return bad
 
 
 def self_test() -> int:
@@ -1978,7 +2713,8 @@ def self_test() -> int:
     bad += roundref_self_test(root)
     bad += stackbase_self_test(root)
     bad += import_arm_self_test()
-    bad += recorded_repair_self_test()
+    bad += recorded_repair_self_test(root)
+    bad += class_ratchet_self_test(root)
     gate = root / "tools" / "ci" / "gate.py"
     if gate.exists():
         sys.path.insert(0, str(root / "tools" / "ci"))
@@ -1996,12 +2732,12 @@ def self_test() -> int:
 def import_arm_self_test() -> int:
     """`under_scoped` and `inert_siblings` over a throwaway repository: an
     INERT module newly imported, by bare name from its own directory, by a
-    file a closure executes (#3345's `import topic_grammar` from roster_sync.py,
-    loaded in process by tests/entities.py; and the `from m import n` and
-    `from d import m` spellings) is UNDER-SCOPED INERT and never an
-    `--apply-inert` pair, under either arm (fail-before: unresolved, the
-    sibling arm read it INERT READS); a new INERT sibling nothing imports
-    stays INERT READS and paired (null control), as does a non-INERT target's
+    file a closure executes is UNDER-SCOPED INERT. The cases are #3345's
+    `import topic_grammar` from roster_sync.py, loaded in process by
+    tests/entities.py, and the `from m import n` and `from d import m`
+    spellings. Such a module is never an `--apply-inert` pair, under either arm
+    (fail-before: unresolved, the sibling arm read it INERT READS). A new INERT
+    sibling nothing imports stays INERT READS and paired (null control), as does a non-INERT target's
     UNDER-SCOPED (the arm's prior shape)."""
     import shutil
     import tempfile
@@ -2110,10 +2846,10 @@ def gated_arms_self_test() -> int:
     only = [line for _, line in run_arms(arms, "selftest-scope", False)]
     # Named here, not read from GATED_ARMS: an expected value derived from the
     # tuple under test holds for any membership, so a dropped arm went unseen.
-    gated = ("self-test-reads", "graders", "step-replay", "selftest-scope")
-    cases = [("gated arms: GATED_ARMS is exactly self-test-reads, graders, step-replay and selftest-scope",
+    gated = ("self-test-reads", "graders", "step-replay", "selftest-scope", "class-ratchet")
+    cases = [("gated arms: GATED_ARMS is exactly self-test-reads, graders, step-replay, selftest-scope and class-ratchet",
               sorted(GATED_ARMS) == sorted(gated)),
-             ("gated arms: a default call runs every ungated arm and none of the four named gated ones",
+             ("gated arms: a default call runs every ungated arm and none of the five named gated ones",
               default == ran_default == [a for a in ARMS if a not in gated]),
              ("gated arms: null: --record-self-tests runs every arm, in order", recorded == list(ARMS)),
              ("gated arms: --only selftest-scope runs that arm alone", only == ran == ["selftest-scope"])]
@@ -2125,7 +2861,7 @@ def gated_arms_self_test() -> int:
 def stackbase_self_test(root: Path) -> int:
     """A stacked base's own merge is off the merge-subject walk once the clone's
     origin/main is `main_line_tip` (fail-before: with the base itself as main
-    it is on it); a base on main's line is its own tip (null), as is any base
+    it is on it). A base on main's line is its own tip (null), as is any base
     with no origin/main; and the call line in ci_tree_run is pinned."""
     import inspect
     import shutil
@@ -2302,11 +3038,11 @@ def graders_self_test(root: Path) -> int:
     Key: on this tree's governance.yml, the two files review rounds 2 and 3
     found outside every load-grammar key -- the vendored parser
     `render_md.mjs` requires and the gate `policy_lint.mjs` spawns -- key all
-    three restoring jobs, and the data file #2916's repair moved its entry to
+    three restoring jobs. The data file #2916's repair moved its entry to
     keys none. Population: every run line is runnable as CI runs it and every
     exemption still matches one, each perturbed once. Run: a throwaway repo
     whose one restoring job grades a corpus through a required vendored file
-    and a spawned Python gate, each plant committed on the base; the nulls are
+    and a spawned Python gate, each plant committed on the base. The nulls are
     the repair in an unrestored data file, a corpus-only diff (not keyed) and a
     plant staged but not committed. Last, `predict` reaches the arm by name.
     """
@@ -2676,26 +3412,27 @@ SEAT_HOME = "/opt/hpo-ci-predict-seat"
 
 
 def plant_self_test(root: Path) -> int:
-    """The layout, REF PRIVACY and AGREEMENT arms end to end: the predictor as
-    a process over a throwaway clone of this head, each plant a commit (or
+    """The layout, REF PRIVACY, AGREEMENT and WIRING arms end to end. It runs the
+    predictor as a process over a throwaway clone of this head, each plant a commit (or
     two) on a base holding this file, each arm's repair line beside its red.
 
     LAYOUT plants are the guard's own refusals of a landed move, read from
-    this tree's tests/layout.json: the file re-added at its old path, then
-    under a second commit (the guard reads the merge base, not HEAD's parent),
-    then with that entry dropped from the manifest, staged and not
-    committed (HEAD's manifest is the one pushed), a citation of it, and a
+    this tree's tests/layout.json. They are the file re-added at its old path,
+    then under a second commit (the guard reads the merge base, not HEAD's
+    parent). Next is that entry dropped from the manifest, staged and not
+    committed (HEAD's manifest is the one pushed). Last are a citation of it and a
     manifest that does not parse. REF PRIVACY's are an unregistered push site
     and a guarded pusher's guard dropped in HEAD but restored in the index.
     AGREEMENT's is #2671's shape, a grammar in two files registered only in
     the head's agreement.mjs, which the base's copy finds UNREGISTERED. The
-    nulls: a line that cites, pushes and registers nothing, each red plant
-    staged and not committed (what is pushed is HEAD), a line naming the
-    seat's home (CI judges with the runner's identity), a head copy of
-    agreement.mjs that exits 1 at once (CI never runs it), a grammar the base
-    tip registers and shares (CI grades HEAD merged into the tip, not HEAD
-    alone), and an unregistered grammar in files the lane does not load (the
-    key: prepr step 3f4 refuses that under either copy, so the arm need not).
+    nulls are a line that cites, pushes and registers nothing, and the re-added
+    path, the push site and the registration each staged and not committed (what
+    is pushed is HEAD). A line naming the
+    seat's home is one (CI judges with the runner's identity), as is a head copy
+    of agreement.mjs that exits 1 at once (CI never runs it). So is a grammar the
+    base tip registers and shares (CI grades HEAD merged into the tip, not HEAD
+    alone). The last is an unregistered grammar in files the lane does not load
+    (the key: prepr step 3f4 refuses that under either copy, so the arm need not).
     """
     import shutil
     import tempfile

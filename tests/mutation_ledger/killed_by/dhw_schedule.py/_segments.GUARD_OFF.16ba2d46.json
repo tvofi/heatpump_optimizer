@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_schedule.py:_segments GUARD_OFF 16ba2d46",
+  "killed_by": "tests/features_dhw.py",
+  "old": "        if not chunk:",
+  "reason": "1 of 1 mutants under this anchor turned a check of the ledgered-survivors span red, the script run from its first line through that span: `no spec and an empty one are no windows; an empty segment is skipped, touching windows join, a window to midnight is one`."
+}

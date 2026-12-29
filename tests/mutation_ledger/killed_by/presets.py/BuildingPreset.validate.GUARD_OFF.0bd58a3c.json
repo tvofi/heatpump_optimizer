@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/presets.py:BuildingPreset.validate GUARD_OFF 0bd58a3c",
+  "killed_by": "tests/features_model.py",
+  "old": "        if self.era not in _ERA_LOSS_W_PER_M2K:",
+  "reason": "1 of 1 mutants under this anchor turned a check of the ledgered-survivors span red, the script run from its first line through that span: `an unknown era and an unknown emitter derive the house the defaults do; null: a known other era does not`."
+}

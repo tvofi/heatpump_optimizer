@@ -1,6 +1,6 @@
 # Rot fixture: counts
 
-The ratchet measures 22 budgets, and a change to the optimizer reaches
+The ratchet measures 999 budgets, and a change to the optimizer reaches
 fourteen of sixteen scripts.
 
 Ten stated caps: one per shape the cap rule reads, one for the number-first

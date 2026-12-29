@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/room_source.py:fold_coefficient RETURN_DEL da9e8e97",
+  "old": "    return None",
+  "reason": "Equivalent (RETURN_DEL, `return None` -> `pass`): the statement is the last one in fold_coefficient, after a loop whose arm returns, so deleting it lets the function fall off its own end and return None -- the same value, on every input, to every reader.",
+  "verdict": "equivalent"
+}

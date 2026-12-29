@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/away.py:solve_bands CLAMP_DROP 691db57d",
+  "killed_by": "tests/features_actuation.py",
+  "old": "        dhw = {**{n: min(v, floor) for n, v in floors.items()},",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`dhw = {**{n: (v) for n, v in floors.items()},`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=2."
+}

@@ -7,11 +7,12 @@
 Synthetic; no private data. Survey gap G5 of the round-11 D12 survey. One
 install per row of the combination matrix: control surface x idle draw x
 power meter. Each folds a day of 48 half-hour intervals through
-``draw_range.fold``: 24 the plan asked nothing of, metered at the idle draw,
-then 24 the plan asked 1.5 kW of space whose meter still read the idle draw
-(the pump's own controller holding the compressor off). The flow-set-point
-surface holds its command at the gate while nothing is asked and at mid range
-while space is asked; every other surface has no flow command. Each surface is
+``draw_range.fold``: 24 the plan asked nothing of, metered at the idle draw.
+The other 24 are intervals where the plan asked 1.5 kW of space whose meter
+still read the idle draw (the pump's own controller holding the compressor off).
+The flow-set-point surface holds its command at the gate while nothing is asked
+and at mid range while space is asked; every other surface has no flow command.
+Each surface is
 an entry configuration, and where ``Span`` carries ``plan_idle`` it is the
 coordinator's own reading, ``not thermal_model.flow_setpoint_driven(config)``;
 a tree without it takes the gate rule alone. ``power``: a flow set-point the

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/scenario_savings.py:_resolve_template_price BOOLOP 9651f341",
+  "killed_by": "tests/features_surface.py",
+  "old": "        return (val, \"ok\") if math.isfinite(val) and val >= 0.0 else (None, \"ok\")",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return (val, \"ok\") if math.isfinite(val) or val >= 0.0 else (None, \"ok\")`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
+}

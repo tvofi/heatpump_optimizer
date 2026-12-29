@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/wood_fuel.py:simulate_wood_slots GUARD_OFF 42b62f4f",
+  "killed_by": "tests/features_inputs.py",
+  "old": "    if not math.isfinite(wood_sek) or not all(math.isfinite(v) for v in kw):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
+}

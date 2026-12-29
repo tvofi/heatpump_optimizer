@@ -17,4 +17,8 @@
   one configuration, as rows `enumerate.py d12-cells --pairs --ledger`
   reads. Refusal: exit 2 on a missing or empty universe or ledger, or a
   row naming no item. `--self-test` plants a fake tree with each planted
-  and null control of the design at `design/R11-PRE-PRODUCT-READS`.
+  and null control of the design at `design/R11-PRE-PRODUCT-READS`, plus
+  `operation_runner.py`'s symbol-keyed lifecycle, perturbation, and migration
+  controls. For `operation`, symbol-keyed rows
+  (`<kind> <module>::<qualname>[ domain=<d>] | <state>\t<script>::<check>`)
+  are accepted alongside legacy `file:line` rows and survive line shifts.

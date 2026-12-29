@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/currency.py:adopted_currency RETURN_DEL 36d9d0d1",
+  "killed_by": "tests/features_surface.py",
+  "old": "    return getattr(getattr(entry, \"runtime_data\", None), \"currency\", None)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=11."
+}

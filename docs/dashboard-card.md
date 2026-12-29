@@ -70,8 +70,9 @@ precedence:
 | Pill | When |
 |---|---|
 | **Manual plan until HH:MM** | You applied a plan by hand; it holds until the time shown. |
-| **Fallback: pump's own curve** | Neither plan sensor has a plan, so the optimizer actuates nothing and the pump follows its own heating curve. |
-| **Planning…** | Setup has finished and the first plan is still being calculated, for at most one optimization interval. Without that wait the pill would read Fallback. |
+| **Comfort** or **Boost: running without a plan** | Neither plan sensor has a plan, but a supply switch is assigned, and comfort mode, boost mode or a running boost still switches the pump on. |
+| **Fallback: pump's own curve** | Neither plan sensor has a plan and nothing above applies, so the optimizer actuates nothing and the pump follows its own heating curve. |
+| **Planning…** | Setup has finished and the first plan is still being calculated, for at most one optimization interval. Without that wait the pill would treat it as having no plan. |
 | **Plan stale** | No new plan for longer than three solve intervals, and never less than 90 minutes: the same rule the integration uses to stop acting on an old plan. |
 | **External heat detected** | The External Heat Source sensor is on: something other than the heat pump, such as a stove, is warming the tanks, and planned heating is held back while they stay warm enough. |
 | **Heating space**, **Heating DHW** or **Heating space+DHW** | A space heating step, a hot water step, or both, is heating right now. |
@@ -151,7 +152,7 @@ price. Turn one on with its chip, or with `series` in the config. The COP is
 the one the plan itself prices with, whichever COP source you configured (the
 nameplate curve, a performance map, the learned scale), at the start of the
 step: behind a mixing valve it reads the planned tank temperature as the flow.
-Where *Heat pump COP loss at max power* is set, the COP carries that part-load loss at the step's own draw: the planned space-heating power for heating, the hot-water power for hot water. At 0 it is the bare COP. Space heating and hot water get a series each
+Where *Heat pump COP loss at max power* is set, the COP carries that part-load loss at the step's planned draw, space heating and hot water together where both run, and never falls below 1. At 0 it is the bare COP. Space heating and hot water get a series each
 because they run at different COPs in the same hour; a step the pump is not
 planned to run still has a value, what heat would cost there.
 
@@ -241,10 +242,10 @@ two sections that start folded:
   leaves idle. The lines are the narrative sensor's own, already in Home
   Assistant's language. Folded, its header shows the total kWh and cost of
   those rows, or the first line when the sensor publishes no figures to add.
-- **Why now** lists the reasons weighing on the current hour's plan — price
-  rank, comfort floor, forecast, mold guard, away — each with an arrow for
-  whether it pushes the heat pump to run or to idle and its share of the
-  push. Folded, its header shows the reason pushing hardest.
+- **Why now** says why the heat pump heats now, for example *Heating now so
+  the upper floor stays above 18 °C at 15:00 tomorrow*, and lists what the
+  plan would lose or save without the run going on. Folded, its header shows
+  the reason alone.
 
 Click a header, or focus it and press Enter or Space, to open or fold that
 section; each opens on its own, and screen readers hear whether it is
@@ -255,7 +256,7 @@ Clicking the score opens its breakdown: one row per part of the score, each
 followed by the drivers that moved it, in points — for the heat pump, a COP
 below its own history, or *matches its own COP history*; for the driving,
 energy bought below or above that day's mean price, or *bought at the day's
-flat mean price*; for the house, its configured heat loss against what is
+mean price or above*; for the house, its configured heat loss against what is
 typical for its type and era, and the learned heat loss against the
 configured one. A heat pump part that has no grade yet shows its evidence
 instead: the COP samples per outdoor temperature band against the number
@@ -265,17 +266,23 @@ its line and says what that part measures. The drivers come from the score
 sensor's `machine_drivers`, `operation_drivers` and `envelope_drivers`
 attributes, and the evidence from `machine_evidence`.
 
-The row also carries **Why now**: the reasons weighing on the current hour's
-plan, one line each, largest first, read from the space-heating plan
-sensor's `why_now` attribute. Each line names the reason — **Price rank**,
-**Comfort floor**, **Room lift** (when a room below its target lifts the
-comfort floor), **Mold guard**, **Away** or **Forecast** — with an arrow
-(↑ pushes the heat pump toward running, ↓ toward idle, · no effect now) and its
-share of the hour's total push in percent; hovering a line explains the
-reason. The plan weighs the whole day's hours together, so the heat pump can
-still do the opposite of the strongest push this hour. *No data* means the
-optimizer has no plan for this hour yet, before the first solve or while the
-price forecast is missing.
+The row also carries **Why now**, read from the space-heating plan sensor's
+`why_now` attribute. After each solve the optimizer takes the run going on (or
+the next one) out of the plan, plays the rest again without solving, and
+compares the two on every point the plan is judged by. Room heating and hot
+water are judged apart, each with its own reason. Where the run keeps a zone or
+the tank above its lowest allowed temperature, a line says how cold it would
+get without the run and when; where the plan itself misses that temperature,
+as a pump too small for the coldest day does, the reason says the zone or tank
+falls less far below it, not that it stays above. Then one line per point, largest first: **Minimum
+temperature** (one per zone, and one for the hot water), **Closeness to the
+target**, **Too warm**, **Heat left at the end**, **Starts and peaks** and
+**Energy cost**. The arrow is ↑ where the plan would be worse off without the
+run, ↓ where it would save, and · where nothing changes; the percentage is that
+line's share of all the differences; hovering a line explains it. A circuit at
+rest shows its reason and no lines. *No data* means the optimizer has no plan
+for this hour yet, before the first solve or while the price forecast is
+missing.
 
 Every part is optional, because every source sensor is. The score has no
 value until enough history exists, the savings sensors go blank between
@@ -303,7 +310,8 @@ it costs the chart no axis width. Hovering gives its value in W/m².
 ### Reason codes and estimated prices
 
 Hovering a planned slot shows why it was chosen: cheapest hours, holding the
-minimum temperature, pre-heating before colder weather, using solar surplus, the
+minimum temperature, heating ahead of a later minimum temperature,
+pre-heating before colder weather, using solar surplus, the
 anti-legionella cycle, and so on — or simply keeping the house at target, which
 is what an ordinary slot says; it never borrows the weather pre-heat label. Without this an unexpected slot is indistinguishable from a
 bug.
@@ -320,9 +328,10 @@ idle. A channel counts as heating only on a step where the plan runs the pump,
 space heating and hot water together above 0.1 kW, and that channel's own
 share is above 0.05 kW; a smaller planned draw is idle, not a slow run. When the plan publishes an exact reason for that step the heading says
 *Because* and the list is that reason: the other channel has the capacity,
-the fuse limit caps heating, the plan is waiting for solar, the hour is
-more expensive than the hours used, or the temperature is above the floor
-and the plan is coasting. Otherwise the heading says *Likely because*, and each line
+the fuse limit caps heating, silent mode caps heating, learned capacity caps
+heating, the plan is waiting for solar, the hour is more expensive than the
+hours used, or the temperature is above the floor and the plan is coasting.
+Otherwise the heading says *Likely because*, and each line
 comes from what the plan sensors publish for that step and nothing else:
 
 - the step's price, when it is among the more expensive half of the plan's
@@ -341,7 +350,9 @@ last line rather than clipping it. The inferred list says the price once.
 A step none of these fits gets no explanation rather than a guessed one.
 
 The tooltip stays inside the chart: past the middle of the chart it opens to
-the left of the crosshair, and it is never taller than the chart. On a small
+the left of the crosshair, and it is never taller than the chart. Where the box
+is too wide for that side, its labels wrap and each value stays on one line with
+its unit, so the crosshair stays in view. On a small
 dashboard card the list is shortened, last reason first, to what fits; the
 enlarged view has room for all of it.
 
@@ -410,9 +421,10 @@ overlay, and the visibility state is shared with the card underneath. Close it w
 The chart and the chrome around it scale differently, because they are
 different kinds of thing.
 
-The chart is drawn in a fixed 900x380 coordinate system and stretched to fill
-whatever space it is given, so its text grows with it for free — the same label
-renders around 6px in a dashboard column and around 20px in a dialog. Its size
+The chart is drawn in a fixed 900x380 coordinate system and scaled to fill
+whatever space it is given, with its text boosted at narrow widths so labels
+stay readable — the same label renders around 8px in a 540 px dashboard column
+(not the raw 6px stretching alone would give) and around 20px in a dialog. Its size
 is *not* a free preference, though: the margins, tick spacing and legend rows
 are authored in those same units against a font of about 10, so raising the
 font without moving everything else makes labels collide.
@@ -430,7 +442,9 @@ Pinch to zoom, or hold Ctrl and scroll. Swipe sideways with two fingers to pan,
 hold Shift and scroll, or drag the chart background.
 
 A small row of buttons overlays the top of the chart: zoom out, zoom in, and
-back to the whole plan. There is no pan button — panning is a drag or a
+back to the whole plan. Where the chart is drawn too small for the buttons to
+clear the *now* label (touch screens, and narrower charts with a mouse), they
+sit in a row of their own above it and are always shown. There is no pan button — panning is a drag or a
 sideways gesture only — and the reset button stays disabled until the view has
 actually been changed. The row fades in when you hover the chart or focus one
 of its buttons, and is permanently visible on touch devices, where there is no
@@ -473,7 +487,8 @@ per stretch you pan into, so a quick glance back costs one small request
 rather than the whole span. If the recorder answers nothing — it is off, or
 the past was never recorded — the card says so in a notice above the chart
 and snaps the window back to now rather than show a past it has no evidence
-for. Panning back needs the recorder's history API, so a frontend without it
+for. If a request is refused instead, the same notice and snap-back last a
+minute, after which panning back asks again. Panning back needs the recorder's history API, so a frontend without it
 keeps the forward-only pan.
 
 Zooming changes the axis the lanes are drawn against, not just their appearance,
@@ -570,7 +585,9 @@ seven, whichever day you ask on), less what one holding the current schedule
 would, at the average of the day's prices. It **leaves out the optimiser's load shifting**: the optimiser buys
 that energy in cheaper hours than the average, so the line shows a range
 whenever the two differ, from the same energy priced at the simulated plan's
-own average purchase price to the average-price figure. On a day of sharp
+own average purchase price to the average-price figure. When one of the two is
+a saving and the other a cost, the line reads *between so much less and so much
+more per month*. On a day of sharp
 price peaks the two ends can be a factor of two to three apart. Where the
 lowest allowed temperature stops the plan following a cooler schedule, the
 saving is smaller than either end. Solar surplus is not in the average price:
@@ -620,8 +637,9 @@ temperature the tank may fall to inside a demand window. They are grouped becaus
 a lone temperature slider inside a section about scheduling reads as a stray
 control with no context. The hot water minimum is capped a few degrees below your
 setpoint so the tank keeps a band to work in — the cap moves on its own when you
-change the setpoint, and a saved value above it is lowered with a visible note
-rather than silently.
+change the setpoint, and a saved value above it is shown lowered, with a visible
+note; the saved value itself changes only if you move the slider. A value you
+chose that the cap has since dropped below is lowered with a note as well.
 
 Each hot water window carries a day selector — *Every day*, *Weekdays* or
 *Weekend* — so a household whose mornings differ can say so from the card, in
@@ -642,7 +660,8 @@ Directly under those hot-water rows sits a **Silent windows** list. Each row
 is the same day selector, start, end and remove, plus an action: **Silent**
 or **Off**. Silent caps the compressor in those hours at the power-fraction
 slider that appears under the list whenever any row is Silent (the existing
-`silent_mode_power_fraction`, 0.6 to 1.0, pre-filled from the plan sensor).
+`silent_mode_power_fraction`, 0.6 to 1.0, pre-filled from the plan sensor; a
+lower stored value runs at 0.6 and is shown as 0.6).
 Off means the plan schedules no space heating and no hot water in the window;
 nothing extra is written, and those steps are ordinary idle. An Off row may
 not overlap a hot-water window on the same day; Silent may. Silent and Off
@@ -657,7 +676,11 @@ along the top of the panel, from the plan sensor's `quiet_actions`.
 Editing only builds a draft inside the card. Two buttons act on it: **Simulate
 these slots** prices the draft against the plan currently in force, and **Save
 as my schedule** writes it into the configuration through `apply_schedule`,
-after a confirming second press. On an install whose setup says it has no hot
+after a confirming second press. Both send only the settings you changed, so a
+save leaves every other stored value as it is, and with nothing changed it
+saves nothing. A day that ends at 00:00 is saved as hour 24; a stored end of 0,
+which gives no hour the day temperature, is shown as an empty field with a
+note. On an install whose setup says it has no hot
 water, the hot-water lane, the hot-water windows and the hot-water minimum are
 not shown, and neither button sends them.
 
@@ -697,7 +720,8 @@ while its flag is on, or an immersion heater you have declared), and
 compressor wear in starts. The total adds those lines and nothing else; a
 note under it says which lines it covers and what the savings figure
 compares: the plan and the thermostat baseline are both priced at spot
-plus the per-kWh grid fee. Wear reads "not priced" until you set a
+plus the per-kWh grid fee, and with solar panels the kWh your own surplus
+covered at the export compensation. Wear reads "not priced" until you set a
 compressor replacement cost. Beside it, **Where the money went** splits the
 spot line by the plan's reason for each kWh, largest first; the bars add up
 to the spot line. Every receipt the integration keeps (24 months) is on the
@@ -708,9 +732,12 @@ first plan it solves after midnight as that day's promise. The next day the
 page draws that promise dashed and the measurement solid on a shared time
 axis: indoor temperature in the house colour, and cumulative cost in the
 price colour. One sentence gives the average gap and the cost against what
-was promised. Without a power meter the cost is not measured, and the page
+was promised for the same intervals, and says how many of the 24 hours were
+measured when some are missing. On the first day after an update, when some
+intervals have no recorded length, it states the measured cost alone.
+Without a power meter the cost is not measured, and the page
 says so. An interval the accuracy record skipped, such as an open window,
-is missing from the measured lines. A restart that misses the midnight hour
+leaves a gap in the measured lines. A restart that misses the midnight hour
 leaves that day without a promise, so the next day shows no replay.
 
 Under both, the table settles the months so far: for each
@@ -718,7 +745,7 @@ month the conventional baseline, what the metered energy cost, the difference
 and its percentage — the same `savings_months` rows the **Plan Monthly Savings**
 sensor publishes, so the page can never disagree with the entity. Every column
 is on one basis: the intervals a plan covered, at spot price plus the grid
-energy fee. The baseline is a plain thermostat over the same prices, hot water
+energy fee, and with solar panels the covered kWh at the export compensation. The baseline is a plain thermostat over the same prices, hot water
 kept hot around the clock, run at the power levels your heat pump's meter
 recorded rather than the model's; capacity and wear are the receipt's, in
 neither column. At one flat price the difference is energy alone. The savings column
@@ -782,7 +809,8 @@ own advisor sensors, not from the card.*
   not move it. **Assign sensor** opens the Setup page's assign picker for that
   exact slot.
 - **The hot-water setpoint.** The cheapest setpoint that still covers your
-  heaviest draw, priced against the setpoint you run, at the same recent kWh
+  heaviest draw (when none in the range does, the closest one, and the row says
+  so), priced against the setpoint you run, at the same recent kWh
   price as the missing-sensor row (a fresh install, with none yet, uses the
   price list it has). The advisor sweeps
   setpoints two degrees apart, so a setpoint between two of them (the default
@@ -826,12 +854,19 @@ Home Assistant hides an entity's attributes while it is unavailable, so that
 row has no reason to show. While the first plan is still being calculated, this
 row, the empty advisor text, the Health tab's Plan and Still learning rows and
 the savings page's empty text all read "Waiting for the first plan." When there is nothing to do, the page says "Nothing
-to do: the plan is already as cheap as your settings allow."
+to do: the plan is already as cheap as your settings allow." While
+the monthly savings sensor is unavailable, the savings page says that.
+
+On a device too slow to calculate the price of a degree after every plan, the row says
+when its figure was calculated, or that it is being calculated.
 
 **More advice, once turned on** offers the price of a degree (while its tiles are off), wood-stove timing,
 fuse size and compressor frequency. These advisors are off by default, so the card never
-reads them. Home Assistant has no link into one step of an options flow, so each
-row names the step that turns it on (for example Configure → Savings vs comfort
+reads their advice. A row goes once its advisor is there (for the fuse size,
+once the monthly peak sensor publishes its advice), and a wood furnace or
+compressor frequency sensor that is already configured is asked only to turn
+the sensor on. Home Assistant has no link into one step of an options flow, so each
+row names the step that turns it on (for example Configure → Savings, grid & solar → Savings vs comfort
 for the price of a degree), and **Open settings** opens this integration's entry,
 whose **Configure** starts the flow.
 
@@ -853,9 +888,9 @@ configured, the way it did before:
   that exact slot, pre-opened — the one editing lane the card already owns.
   Adding the sensor is still your choice; the picker can be closed empty.
 
-When every optional temperature sensor is already configured, that part of the
-page says exactly that; the integration publishes no ranking at all, and no
-empty table is drawn.
+With no ranking to show, that part of the page says so, and that the ranking is
+left out when every optional temperature sensor is configured; no empty table
+is drawn.
 
 ## The health page
 
@@ -868,7 +903,7 @@ on the Health page names which. The pill appears once that sensor has a state.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="img/card/health-dark.png">
-  <img alt="The Health tab: a Plan column solved 12 minutes ago with the next solve, its 96 steps and the solve time, and a Still learning column with savings waiting for the first month with a booked saving; an Inputs row with a stale outdoor temperature sensor (its age and its limit) and fresh indoor and hot-water sensors; a What the model has learned block whose rows each carry a value, their evidence in words and a bar: house heat loss 142 W/K, not observable without a power meter, solar gain at a window scale of 1.15 and still learning, hot-water tank cooling at 0.9 °C per hour, heat pump efficiency normal at a COP scale of 0.97, and a 24-bar internal-gains strip peaking around 18:00; a Something looks wrong? row with a Download diagnostics button, a Debug collection row with a Start button, and the six-item first-plan checklist, three ticked, with Assign on the power meter and Show on the insight sensors" src="img/card/health-light.png">
+  <img alt="The Health tab: a Plan column solved 12 minutes ago with the next solve, its 96 steps and the solve time, and a Still learning column with savings waiting for the first month with a booked saving; an Inputs row with a stale outdoor temperature sensor (its age and its limit) and fresh indoor and hot-water sensors; a What the model has learned block whose rows each carry a value, their evidence in words and a bar: house heat loss 142 W/K, not observable without a power or heat meter, solar gain at a window scale of 1.15 and still learning, hot-water tank cooling at 0.9 °C per hour, heat pump efficiency normal at a COP scale of 0.97, and a 24-bar internal-gains strip peaking around 18:00; a Something looks wrong? row with a Download diagnostics button, a Debug collection row with a Start button, and the six-item first-plan checklist, three ticked, with Assign on the power meter and Show on the insight sensors" src="img/card/health-light.png">
 </picture>
 
 *Everything here is read from the integration's sensors; the card computes no
@@ -899,11 +934,12 @@ figure of its own.* The page shows, top to bottom:
   words and a bar:
   - **House heat loss** in W/K and how much faster or slower the house loses
     heat than the settings estimated. Without a power meter on the heat pump
-    the row says *Not observable without a power meter.* and its bar stays
-    empty.
+    or a heat meter the row says *Not observable without a power or heat
+    meter.* and its bar stays empty.
   - **Solar gain** as a window scale, with where its learning stands until
     the learner has the evidence it needs.
-  - **Lower floor**, once learned.
+  - **Lower floor**, once learned: its share of the house-wide estimate, and
+    how its own loss compares with the settings.
   - **Hot-water tank cooling** in °C per hour, on a plant with a tank.
   - **Heat pump efficiency**: *Normal* with its COP scale and *No sign of
     degradation.* while the COP health watch is quiet, with *Measured by the
@@ -941,7 +977,8 @@ figure of its own.* The page shows, top to bottom:
   download the diagnostics first, then press it again.
 - **First-plan checklist.** Price source connected, weather forecast
   available (from the Optimization Status sensor's counts), an indoor
-  temperature sensor, and heat pump control connected are ticked from what the
+  temperature sensor, and heat pump control connected (a switch, a set-point
+  entity or frequency control) are ticked from what the
   card can read; **Assign** on the power meter opens the Setup page's picker
   for that slot. The insight sensors that are off by default are mentioned
   without a count, because the card cannot see which are disabled; **Show**
@@ -969,12 +1006,14 @@ and *no hot-water coil* otherwise. The coil's pipe — mains water on its way
 into the hot water tank, not heating water — is the one pipe drawn in the
 accent colour.
 
-Every card ends with a **Configure** button naming the options page that
-owns its inputs, for example *Heating system and heat storage*. Home
-Assistant has no link into a single options page, so the button opens this
-integration in **Settings → Devices & services**, where **Configure →
-Find a setting** (or the matching group) leads to the page the button names; the line above the
-drawing says so once.
+Every card ends with a **Configure** button naming a primary options page for
+its inputs, for example *Heating system and heat storage*. Some sensor slots on
+a box live on a different options page (for example *Sensors and entities* or
+*Power and solar sensors*). Home Assistant has no link into a single options
+page, so the button opens this integration in **Settings → Devices & services**,
+where **Configure → Find a setting** (or the matching group) reaches both the
+named page and any slot living elsewhere; the line above the drawing says so
+once.
 
 These are three real layouts, drawn by the card's own renderer rather than by
 hand — `HPO_QA_OUTDIR=docs/img/model HPO_QA_PREFIX=hydronic- node tests/setup_qa_render.mjs`,
@@ -1015,9 +1054,14 @@ light and dark mode.
 
 ### The process view
 
+**BETA:** The Process (Process Flow) schematic view is currently **BETA**:
+its drawing can still change between releases. The same drawing can also be
+placed on a dashboard, see
+[The process view as its own card](#the-process-view-as-its-own-card).
+
 A **Setup | Process** switch sits at the top of the Setup tab; Setup is the
 default and unchanged. **Process** draws the same configured plant as a
-process mimic: tanks as domed vessels with temperature bands, the heat pump,
+process mimic: tanks as domed vessels tinted by temperature, the heat pump,
 the wood boiler and its charging pump, the 3-way and 4-way valves and the
 diverter as valve symbols, the pumps, and the house on the right with one
 floor per zone and its radiators or underfloor loop. The drawing is derived
@@ -1025,22 +1069,70 @@ from your configuration, so it fits any supported installation: a missing
 buffer is drawn as one dashed header captioned "no buffer configured", two tanks
 joined by a top and a bottom pipe are drawn joined only when you set that
 plumbing, and while any plumbing answer is unset and drawn in its typical
-form the legend adds "typical plumbing (not configured)".
+form the legend adds "typical plumbing (not configured)". On two-tank layouts
+the card offers up to four plumbing controls under the drawing: **How the tanks are
+joined** (`separate` or `joined top and bottom`), **Heat pump inlet**
+(`buffer bottom` or `bottom joining pipe`), **Hot-water exchanger** (`coil` or
+`jacket`), and **Save plumbing**.
 
-Pipes are coloured by the temperature their sensor reads (grey without one).
-A solid pipe is measured by a flow meter; a dashed pipe is estimated: from the heat pump's thermal power, its electrical
-power and nominal COP, by balancing the flows at each junction, or, where
-nothing measures it, from a design flow, the radiators' share of the heat or
-the valve's mixing share. Moving dots show the flow direction and
-speed and stop when nothing flows; with reduced motion turned on in your
-system they stay still. A strip of figures above the plant shows outdoor
-temperature, heat output, the COP right now (only where heat output is not a
-guess), the heat stored above the house return, hot water with its set-point,
-and indoor temperature. A sensor you have not assigned shows "—" and "not
-configured", never a made-up value; the stored-heat tile is left out without
-a house return sensor or a store with a volume, and the COP tile without an
-electrical power sensor. On a phone the plant keeps its size and
-scrolls sideways.
+Every tank is drawn at one scale from its configured volume, printed at its
+foot: two 750 L tanks are the same size, and a 300 L tank is visibly smaller.
+Below 200 L and above 1000 L the drawing stops at the smallest and largest
+readable size; the legend names those two volumes. An external hot-water station stores nothing, so it has no
+litres. The column inside a tank is a gauge of its
+temperature, the mean of the top and bottom sensors where it has both.
+
+The figure on the heat pump is the same heat output as in the strip above the
+plant, and its electricity is written under it as `electric`. When the heat
+pump's operating mode reads as cooling, its status says `cooling`, the Cooling
+box is marked as running and the strip names the figure "Cooling output". A mode
+the integration cannot read is never shown as cooling.
+
+A house circulation pump with no sensor of its own (neither a pump entity nor a
+house flow meter) is taken as always on: it draws as running and its flow is
+marked `assumed`. A pump you monitor keeps its reading: the flow meter's where
+there is one, else the state its entity reports.
+
+Pipes are drawn as thin solid cased lines coloured by the temperature their
+sensor reads (neutral grey without one, except the cold mains, which is blue), with rounded elbows, tee dots at
+connecting junctions, and localized bridge cutouts at non-connecting crossings.
+Each valve is drawn as one triangle per way, meeting in the middle: three for a
+3-way valve or a diverter, four for a 4-way valve. A **filled** triangle is a way
+that is open, in the colour of the pipe that meets it, so a mixing valve shows a
+warm inlet, a cooler one and the mix between them; without a temperature the
+pipe and the way are both neutral grey. An **outlined** triangle is closed or has
+no water moving through it. The valve and its pipes are read from the same flow, so a filled way always has a
+moving pipe on it. A mixing valve that is part-way open has both inlets filled;
+an inlet that carries less than 0.6 L/min counts as closed. The line under the
+drawing says the same in words, for example `Diverter: Open AB + A`, with
+`(assumed)` where no sensor confirms the flow or the valve's position. So a
+mixing valve that no sensor places is still filled while water is taken to move
+through it, and marked. A valve at rest reads `no flow`, and one whose pump's
+sensors give nothing reads `no reading` or `not configured`, with every way
+outlined.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="img/card/process-valves-dark.png">
+  <img src="img/card/process-valves-light.png" alt="Four close-ups of valves from the process view. The diverter while heating: the ways AB and A are filled in their pipes' colours, B is an outline. The diverter while charging hot water: AB and B are filled, A is an outline. The 4-way valve on the wood tank: A, C and AB are filled, B is an outline. The 4-way valve with the pumps stopped: all four ways are outlines.">
+</picture>
+
+Subtle animated dashes and static arrowheads show flow direction and speed and
+stop when nothing flows, and a standing pipe is pale with a thin outline; an open ring marks where cold water enters and hot
+water leaves the drawing; with reduced motion turned on in your system
+the dashes stay still. A strip of figures above the plant shows outdoor
+temperature, heat output, the COP right now (from a direct COP sensor when
+assigned, or calculated where heat output is not assumed), the heat stored
+in the buffer and the wood tank above the house return, hot water with its set-point, and indoor temperature.
+A temperature ramp bar and compact mass-balance readout strip below the diagram
+show the flow provenance (`measured`, `set`, `assumed`, or `calculated`) and
+confirm tee conservation. A sensor you have not assigned shows "—" and "not
+configured", and an assigned one that gives no value shows "—" and "no reading",
+never a made-up value; the stored-heat tile is left out without a
+house return sensor or a store with a volume, and the COP tile without a COP
+or electrical power sensor. No COP is calculated while cooling or while the heat
+pump gives no heat, as in a defrost. On desktop the diagram scales cleanly to fit the
+dialog; on tablet and phone viewports it keeps a legible minimum width and
+scrolls sideways, with a hint above the drawing while it does.
 
 Administrators also see an **AI setup assistant** section below the diagram:
 **Show what is sent** previews the redacted tuning brief and prompt (`export_tuning_brief`),
@@ -1051,6 +1143,69 @@ review form (single-use; proposals not opened within five minutes or opened
 elsewhere must be applied again). Suggestions may be wrong, you review every
 value before saving, and comfort and hot-water temperatures are never proposed.
 **Ask**, shown when an AI Task entity can generate data, sends the brief to the entity picked beside it; while a call runs every button is disabled, and the status line then shows the number of suggestions or why none was usable.
+
+## The process view as its own card
+
+This card is optional: it puts the process view on a dashboard in addition to
+its place on the [Setup tab](#the-process-view), which stays as it is. You have
+the card only if you add it. Like the view on the Setup tab it is **BETA**.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="img/card/process-card-dark.png">
+  <img src="img/card/process-card-light.png" alt="The process card on a dashboard. A strip of six figures shows outdoor temperature, heat output, COP, stored heat, hot water and indoor temperature. Under it the plant is drawn from left to right: wood boiler, wood tank, 4-way valve, buffer tank, heat pump, diverter, hot-water tank and a house with two floors. Below are the temperature ramp, the flow figures and the legend.">
+</picture>
+
+It shows a title with the BETA mark, the strip of figures, the drawing, the
+temperature ramp, the flow figures and the legend. It is the same drawing as on
+the Setup tab, so everything in [The process view](#the-process-view) holds here
+too.
+
+### Adding it
+
+1. Open the dashboard and choose **Edit dashboard**.
+2. Choose **Add card**, open the **By card** tab and type `heat pump` in the
+   search box.
+3. Pick **Heat Pump Optimizer Process Card**.
+4. Change the title or the figures if you like, then choose **Save**.
+
+![Home Assistant's card picker with "heat pump" in the search box. It lists two cards, Heat Pump Optimizer Card and Heat Pump Optimizer Process Card, each with a preview.](img/card/process-card-picker.png)
+
+There is nothing more to install: the card comes in the same file as the main
+card. If the picker does not list it, reload the browser without its cache.
+
+In YAML:
+
+```yaml
+type: custom:heatpump-optimizer-process-card
+title: Boiler room      # optional
+show_stats: true        # optional
+```
+
+| Option | Type | Default | Description |
+|---|---|---|---|
+| `type` | string | — | Must be `custom:heatpump-optimizer-process-card`. |
+| `title` | string | localized | Header text. Left out, it reads `Process` in the language of your Home Assistant. An empty string shows no text. |
+| `space_entity` | string | found by itself | The space-heating plan sensor, which carries the description of your system. Set it only if you run the integration for more than one heat pump. |
+| `show_stats` | boolean | `true` | Show the strip of figures above the drawing. |
+
+### Size
+
+In a **sections** view the card takes a full section and is as tall as the
+drawing. You can make it narrower in the card's **Layout** tab, down to half a
+section, or wider by giving its section more columns. In a **panel** view it
+uses the whole width. Where the card is narrower than the drawing can be read,
+as on a phone, the drawing keeps its size and scrolls sideways, with a hint above it.
+
+### What it does not do
+
+The card only shows. It changes no setting, starts nothing and has no
+buttons. Assigning sensors, the plumbing answers and the AI setup assistant stay on
+the Setup tab of the main card. It redraws when a value it shows has changed.
+The flow dashes stand still while the card is scrolled out of sight, and always
+when your system asks for reduced motion.
+
+Until the integration has published a description of your system, the card says so
+and names the sensor it is waiting for.
 
 ## Keyboard and screen readers
 
@@ -1067,14 +1222,18 @@ editor are labelled the same way.
 The overlay is a native `<dialog>` opened with `showModal()`, so the browser
 itself keeps focus inside it and closes it on Escape; it is labelled with the
 card's title, and its five pages — Plan, Setup, Savings, Advisor, Health — are a
-`role="tablist"` whose current tab carries `aria-selected`.
+`role="tablist"` whose current tab carries `aria-selected`. An open slot menu
+or sensor picker takes the first Escape itself and leaves the view open.
 
 The plan's editable slots and the setup page's assignment rows are covered
 above, under [Editing without a pointer](#editing-without-a-pointer) and
 [The setup page](#the-setup-page).
 
-The card's one animation — the zoom controls fading in — is dropped entirely
-when the browser reports `prefers-reduced-motion: reduce`.
+The process view's drawing carries one spoken label, which names the open ways of
+each valve.
+
+The zoom controls' fade-in and the process view's moving dashes are dropped
+entirely when the browser reports `prefers-reduced-motion: reduce`.
 
 ## Installation
 
@@ -1169,7 +1328,9 @@ The form offers every documented option:
 - **Series shown by default**, as an expandable group of one toggle per
   series, labelled with the same names the legend uses.
 
-Field labels follow the frontend language, like the rest of the card.
+Field labels follow the frontend language, like the rest of the card. An
+**Hours to show** or **Currency** value the card would refuse stays in the form
+with the error under it, and is not saved.
 
 What it writes back is deliberately the leanest config that means what you
 chose. The form shows every default filled in, so a toggle reads as its
@@ -1217,13 +1378,13 @@ series:                                  # optional, initial per-series visibili
 |----------------|---------|--------------------------------|-------------|
 | `type`         | string  | —                              | Must be `custom:heatpump-optimizer-card`. |
 | `title`        | string  | localized                      | Card header text. Left out, it is the built-in default for the frontend language (`Heat pump plan`, `Värmepumpsplan`, `Wärmepumpenplan`). An explicit empty string renders no header text. |
-| `space_entity` | string  | `sensor.heat_pump_optimizer_plan_space_heating`, else auto-detected | Entity id of the space-heating plan sensor (its `forecast` attribute supplies `price`, `outdoor`, `space_power`, `room`, `upper`, `lower`, `heat_price`, `heat_source_price`). |
-| `dhw_entity`   | string  | `sensor.heat_pump_optimizer_plan_dhw_heating`, else auto-detected | Entity id of the DHW plan sensor (its `forecast` attribute supplies `dhw_power`, `dhw_temp`, the `dhw_temp_lo`/`dhw_temp_hi` expected-error band, its own `heat_price`, and `price`/`outdoor` fallbacks). |
-| `solar_entity` | string  | `sensor.heat_pump_optimizer_solar_irradiance`, else auto-detected | Entity id of the solar irradiance sensor (its `forecast` attribute supplies `ghi`). |
+| `space_entity` | string  | `sensor.heat_pump_optimizer_plan_space_heating`, else auto-detected | Entity id of the space-heating plan sensor (its `forecast` attribute supplies `price`, `outdoor`, `space_power`, `room`, `upper`, `lower`, `heat_price`, `heat_source_price`). If set to an existing sensor that is not a space plan sensor, the card warns naming `space_entity` and falls back to discovery when available. |
+| `dhw_entity`   | string  | `sensor.heat_pump_optimizer_plan_dhw_heating`, else auto-detected | Entity id of the DHW plan sensor (its `forecast` attribute supplies `dhw_power`, `dhw_temp`, the `dhw_temp_lo`/`dhw_temp_hi` expected-error band, its own `heat_price`, and `price`/`outdoor` fallbacks). If set to an existing sensor that is not a DHW plan sensor, the card warns naming `dhw_entity` and falls back to discovery when available. |
+| `solar_entity` | string  | `sensor.heat_pump_optimizer_solar_irradiance`, else auto-detected | Entity id of the solar irradiance sensor (its `forecast` attribute supplies `ghi`). If set to an existing sensor that is not a solar plan sensor, the card warns naming `solar_entity` and falls back to discovery when available. |
 | `hours`        | number  | `24`                           | How many hours forward to plot. Must be from `1` to `168`: the visual editor's box steps whole hours from that same floor, and a YAML value below or above the range is refused rather than plotted. |
 | `what_if`      | boolean | `true`                         | Show the slot lanes and schedule editor in the enlarged view. Editing is local to the card; only the Simulate, Save and Apply buttons reach Home Assistant. |
-| `currency`     | string  | plan sensor's, else HA's, else `SEK` | Unit shown on the price axis and cost figures. The card first uses the currency the integration publishes on the plan sensors, then this key, then Home Assistant's configured currency, then `SEK`. This key fills in only where the plan sensors publish no currency, before Home Assistant's and `SEK`. It relabels rather than converts, and it does not relabel a savings figure: the headline and the savings page keep the unit their own sensor declares. |
-| `show_stats`   | boolean | `true`                         | Show the headline row (projected savings, optimization score, plan narrative) under the card header. It hides itself, entirely, when the backend publishes none of those sensors. |
+| `currency`     | string  | plan sensor's, else HA's, else `SEK` | Three-letter ISO-4217 currency code (case-insensitive, normalized to uppercase; invalid values are refused by `setConfig`). Unit shown on the price axis and cost figures. The card first uses the currency the integration publishes on the plan sensors, then this key, then Home Assistant's configured currency, then `SEK`. This key fills in only where the plan sensors publish no currency, before Home Assistant's and `SEK`. It relabels rather than converts, and it does not relabel a savings figure: the headline and the savings page keep the unit their own sensor declares. |
+| `show_stats`   | boolean | `true`                         | Show the stat tiles strip above the drawing and the headline row (projected savings, optimization score, plan narrative) under the card header. It hides itself, entirely, when the backend publishes none of those sensors. |
 | `show_boost`   | boolean | `true`                         | Show the boost row under the tiles and on the Plan page. It is drawn only for the boost switches of this card's heat pump. |
 | `show_scenario_savings` | boolean | `true` (when scenario enabled) | Default visibility of the optional **Scenario savings** column on the Savings page; omitted from the visual editor unless scenario savings is active or explicitly configured. |
 | `series`       | map     | all `true` but `heat_space`, `heat_dhw`, and `heat_source` | Initial visibility per series key. Keys: `price`, `dhw_slots`, `space_slots`, `actioned`, `quiet_silent`, `quiet_off`, `outdoor`, `dhw_temp`, `house_temp`, `solar`, `heat_space`, `heat_dhw`, `heat_source`. The three heat price series start hidden. |

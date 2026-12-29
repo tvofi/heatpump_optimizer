@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/valve_store.py:_zone_balance RETURN_DEL c8356856",
+  "killed_by": "tests/typing_ruler.py",
+  "old": "    return own[..., None] * np.eye(own.shape[-1]) - zones.conductance, series",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+}

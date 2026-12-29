@@ -1,25 +1,24 @@
 #!/usr/bin/env python3
 """#1935: two days of repeated space-boost use against the real learners.
 
-The R9-DIAG-1 pre-study measured the defect this pins: the interval
-learners replay the elapsed interval through a plant state propagated
-open-loop from the PLAN's trajectory, so heat a boost overlay added -- real
-in the house's slab, absent from the model's -- leaves every replay
-residual warm-side, and two boost days walked a converged, persisted
-``house_heat_loss_scale`` from 1.04 to the 0.5 trust-region floor, with a
-~4-day recovery walk at the learner's designed pace. The harness moved
-in-tree with the fix (the pre-study ran it from a branch); this is the
-same scenario, shortened to what the assertions need.
+The R9-DIAG-1 pre-study measured the defect this pins. Interval learners
+replay the elapsed interval through a plant state propagated open-loop from
+the PLAN's trajectory. Heat a boost overlay added -- real in the house's slab,
+absent from the model's -- leaves every replay residual warm-side. Two boost
+days walked a converged ``house_heat_loss_scale`` from 1.04 to the 0.5
+trust-region floor, with a ~4-day recovery walk at the learner's designed
+pace. The harness moved in-tree with the fix (the pre-study ran it from a
+branch); this is the same scenario, shortened to what the assertions need.
 
-Per 30-minute cycle, in ``_async_update_data``'s production order minus
-the network fetches: frozen clock -> fake-bus sensor states reading what
-the true house did -> ``_update_current_state`` (every interval learner
-runs here) -> a real ``HeatPumpOptimizer.optimize`` solve on the
-coordinator's own live model, adopted through ``boost.adopt_plan`` -> the
-boost channel driven through the switch's own ``set_channel``/``apply``
-path -> the true house (a second ``ThermalModel`` with the true heat loss)
-advancing one step under the actuated action with a thermostat cap ->
-``_record_accuracy`` -> once per calendar day ``_async_watch_learning_drift``.
+Per 30-minute cycle, the replay runs in ``_async_update_data``'s production
+order minus the network fetches: frozen clock -> fake-bus sensor states reading
+what the true house did -> ``_update_current_state`` (every interval learner
+runs here). Next comes a real ``HeatPumpOptimizer.optimize`` solve on the
+coordinator's live model, adopted through ``boost.adopt_plan``. Then the boost channel drives through the
+switch's ``set_channel``/``apply`` path. The true house (a second
+``ThermalModel`` with the true heat loss) advances one step under the actuated
+action with a thermostat cap, followed by ``_record_accuracy`` and once per
+calendar day ``_async_watch_learning_drift``.
 
 Arms (argv selects; default runs all three):
 
@@ -45,10 +44,11 @@ from datetime import timedelta, timezone
 import numpy as np
 
 import homeassistant.util.dt as dt_mod
-from harness import FakeEntry, FakeHass, FakeState, Results
+from harness import copied, learners_of, FakeEntry, FakeHass, FakeState, Results
 from profiles import solve_inputs
 
 from heatpump_optimizer import boost as boost_mod
+import solve_state  # noqa: E402,F401  (setters for the pipeline's read-only names)
 from heatpump_optimizer.accuracy import AccuracySample
 from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator
 from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
@@ -91,11 +91,10 @@ FROZEN_SPAN = (boost_mod.BOOST_HOURS
 # Press surfaces, driven only by dev/audit/harnesses/boost_press_tail_walk.py
 # (not the gate): ``press:<minutes>:<count>`` presses the space overlay
 # through the channel switch at each window start, held ``minutes`` and then
-# cancelled (a press of two hours or more is pressed for its length and
-# expires instead; the gate's own surfaces press two hours), ``count`` presses
-# one cycle apart; ``freeze:<minutes>:<count>`` runs the same presses with the
-# true house driven by the plan throughout, so the freeze has no boost heat
-# behind it.
+# cancelled. A press of two hours or more runs for its length and expires
+# instead; the gate's own surfaces press two hours, ``count`` presses one cycle
+# apart. ``freeze:<minutes>:<count>`` runs the same presses with the true house
+# driven by the plan throughout, so the freeze has no boost heat behind it.
 def press_windows(surface: str, day_index: int) -> list[tuple[float, float]]:
     """The ``(start, end)`` local hours a ``press:`` surface boosts on this day."""
     _kind, minutes, count = surface.split(":")
@@ -180,10 +179,10 @@ def fork_cycle() -> int:
     """The first cycle any boost surface acts on: day ``BOOST_DAYS[0]`` at
     the earliest window start.
 
-    Before it the three surfaces run one code path -- the channel switch is
-    entered only on a boosting cycle, the mode select is driven only when
-    its wanted mode differs from auto, which only a boosting cycle makes it
-    -- so every arm's state there is one state, solved once and copied
+    Before it the three surfaces run one code path. The channel switch is
+    entered only on a boosting cycle, and the mode select is driven only when
+    its wanted mode differs from auto, which only a boosting cycle causes. So
+    every arm's state there is one state, solved once and copied
     (``replay``). Each cycle's solve is a full production multi-start and
     the solves are the script's cost, so the pre-boost days are paid once
     rather than once per arm. ``check_fork`` asserts the precondition."""
@@ -271,11 +270,11 @@ def cycle(st: dict, i: int, surface: str) -> None:
         FakeState(f"{solar_now:.2f}", last_updated=t, unit="W/m²"),
     )
     # -- learners replay the elapsed interval ------------------------------
-    n0 = coord._house_heat_loss_samples
+    n0 = learners_of(coord).house_heat_loss_samples
     asyncio.run(coord._update_current_state())
     # Read after the cycle: the live state is published whole, not mutated.
     ctx = getattr(coord, "_ctx", coord)
-    if coord._house_heat_loss_samples > n0:
+    if learners_of(coord).house_heat_loss_samples > n0:
         if window_frozen(day_index, h_now):
             st["folds_frozen"] += 1
         else:
@@ -380,7 +379,7 @@ def cycle(st: dict, i: int, surface: str) -> None:
     # -- the daily heartbeat, once per calendar day ------------------------
     if t.hour == 3 and t.minute == 0:
         asyncio.run(coord._async_watch_learning_drift())
-        st["daily"][day_index] = round(coord._house_heat_loss_scale, 4)
+        st["daily"][day_index] = round(learners_of(coord).house_heat_loss_scale, 4)
         bias = coord._accuracy.temperature_bias()
         st["daily_bias"][day_index] = (
             round(bias, 4) if bias is not None else None)
@@ -407,7 +406,7 @@ def arm_summary(arm: str, st: dict) -> dict:
         "tagged": [s for s in samples if getattr(s, "boost_space", False)],
         "untagged": [s for s in samples
                      if not getattr(s, "boost_space", False)],
-        "hh_final": round(coord._house_heat_loss_scale, 4),
+        "hh_final": round(learners_of(coord).house_heat_loss_scale, 4),
         "daily_bias": st["daily_bias"],
         "alarmed": st["alarmed"],
     }
@@ -418,9 +417,9 @@ def replay(arms: dict, two_zone: bool = False,
     """Each arm's replay summary, ``arms`` mapping its name to its surface.
 
     The cycles before ``fork`` (default ``fork_cycle()``) are surface-free,
-    so they run once and every arm continues from a deep copy of that one
-    state; ``fork=0`` replays every arm from its own fresh start, which is
-    the unshared replay the shared one must equal
+    so they run once and every arm continues from a deep copy of that state.
+    ``fork=0`` replays every arm from its own fresh start, which is the unshared
+    replay the shared one must equal
     (``dev/audit/harnesses/boost_replay_fork_parity.py``)."""
     import copy
 
@@ -438,6 +437,7 @@ def replay(arms: dict, two_zone: bool = False,
     outs = {}
     for arm, surface in arms.items():
         st = copy.deepcopy(shared)
+        copied(st["coord"])
         for i in range(fork, n_cycles):
             cycle(st, i, surface)
         outs[arm] = arm_summary(arm, st)
@@ -468,7 +468,7 @@ def prefix_trace(st: dict, i: int) -> tuple:
         i, repr(sorted(coord._current_action.items())), coord._mode,
         repr(sorted(held.until.items())), repr(held.space_settle_until),
         coord._learning_frozen("sensor.indoor"),
-        coord._house_heat_loss_samples, coord._house_heat_loss_scale,
+        learners_of(coord).house_heat_loss_samples, learners_of(coord).house_heat_loss_scale,
         st["house_state"].room_temperature, st["draw"],
         st["folds_frozen"], st["folds_outside"], st["mode_is_boost"],
         len(samples), repr(samples[-1].as_dict()) if samples else None,
@@ -481,9 +481,9 @@ def check_fork() -> None:
     Two halves. The arithmetic: ``fork_cycle`` is exactly the first cycle
     ``boosting_at`` opens. The behaviour: every surface's arm, driven
     through ``cycle`` itself over the cycles before the fork, leaves the
-    same trace as the surface-free arm -- so an action or input planted on
-    one surface ahead of its window (which the arithmetic cannot see, and
-    which the shared prefix would silently erase) fails here."""
+    same trace as the surface-free arm. An action or input planted on one
+    surface ahead of its window (which the arithmetic cannot see, and which the
+    shared prefix would silently erase) fails here."""
     R.section("shared pre-boost prefix")
     fork = fork_cycle()
     first = None
@@ -644,13 +644,13 @@ def check_freeze_units() -> None:
         coord._mode == "auto"
         and coord._predicted_next_room_temp() is None,
     )
-    coord._vent_cusum.tripped = True
+    learners_of(coord).vent_cusum.tripped = True
     R.check(
         "ventilation still outranks the boost reason, so the heat-loss "
         "learner's pass-through keeps feeding the window CUSUM",
         coord._learning_frozen("sensor.indoor") == "ventilation",
     )
-    coord._vent_cusum.tripped = False
+    learners_of(coord).vent_cusum.tripped = False
     asyncio.run(boost_mod.set_channel(
         coord, boost_mod.CHANNEL_DHW, True, refresh=False))
     held = boost_mod.held_for(coord)
@@ -758,10 +758,10 @@ def check_freeze_units() -> None:
 def check_vent_feed() -> None:
     """The ventilation pass-through still feeds its detector under boost.
 
-    The one behavioural consequence of ranking boost below ventilation:
-    with the window detector tripped AND an overlay live, the heat-loss
-    learner must still replay the interval and feed the CUSUM (so the
-    detector can see the window close), while folding nothing.
+    The one behavioural consequence of ranking boost below ventilation: with
+    the window detector tripped AND an overlay live, the heat-loss learner must
+    still replay the interval. It feeds the CUSUM (so the detector can see the
+    window close) while folding nothing.
     """
     import asyncio
 
@@ -771,32 +771,32 @@ def check_vent_feed() -> None:
     dt_mod.freeze(now)
     asyncio.run(boost_mod.set_channel(
         coord, boost_mod.CHANNEL_SPACE, True, refresh=False))
-    coord._vent_cusum.tripped = True
+    learners_of(coord).vent_cusum.tripped = True
     coord._current_action = {"power": 3.0, "mode": "auto"}
     coord._measured_power = 3.0
     previous = ThermalState(room_temperature=20.0, outdoor_temperature=-6.0)
-    coord._last_house_sample = previous
-    coord._last_house_sample_time = now - timedelta(minutes=30)
+    learners_of(coord)._last_house_sample = previous
+    learners_of(coord)._last_house_sample_time = now - timedelta(minutes=30)
     getattr(coord, "_ctx", coord)._current_state.room_temperature = 20.0
-    fed0 = coord._vent_cusum.last_fed
-    stat0 = coord._vent_cusum.stat
-    scale0 = coord._house_heat_loss_scale
-    asyncio.run(coord._async_learn_house_heat_loss(coord._close_fabric_interval()))
+    fed0 = learners_of(coord).vent_cusum.last_fed
+    stat0 = learners_of(coord).vent_cusum.stat
+    scale0 = learners_of(coord).house_heat_loss_scale
+    asyncio.run(learners_of(coord)._async_learn_house(learners_of(coord)._close_interval()))
     R.check(
         "vent tripped + overlay live: the learner reports the ventilation "
         "reason and stays folded (no scale move)",
         coord._learner_freezes.last == "ventilation"
-        and coord._house_heat_loss_scale == scale0,
+        and learners_of(coord).house_heat_loss_scale == scale0,
         f"reason={coord._learner_freezes.last} "
-        f"scale={coord._house_heat_loss_scale}",
+        f"scale={learners_of(coord).house_heat_loss_scale}",
     )
     R.check(
         "the CUSUM was fed on that pass-through interval (the detector "
         "keeps its feed through a boost window)",
-        coord._vent_cusum.last_fed is not None
-        and coord._vent_cusum.last_fed != fed0,
-        f"last_fed {fed0} -> {coord._vent_cusum.last_fed}, stat {stat0} -> "
-        f"{coord._vent_cusum.stat}",
+        learners_of(coord).vent_cusum.last_fed is not None
+        and learners_of(coord).vent_cusum.last_fed != fed0,
+        f"last_fed {fed0} -> {learners_of(coord).vent_cusum.last_fed}, stat {stat0} -> "
+        f"{learners_of(coord).vent_cusum.stat}",
     )
 
 

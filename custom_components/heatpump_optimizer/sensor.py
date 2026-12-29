@@ -22,16 +22,12 @@ from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.entity import EntityCategory
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from . import duty_ledger, duty_switch, hybrid_source, narrative, pump_arbiter, room_history, room_record, solve_gate
+from . import duty_ledger, duty_switch, hybrid_source, narrative, plan_breach, pump_arbiter, room_history, room_record, solve_gate
 from . import topology
 from .accuracy import COP_ESTIMATED, COP_NOT_MEASURABLE, COP_REFUSED_LEARNING_OFF
 from .const import (
     CONF_BUFFER_TANK_TEMP_ENTITY,
     CONF_DHW_TEMP_ENTITY,
-    CONF_ECL110_COMMAND_TOPIC,
-    CONF_ECL110_DISPLACE_SET_TOPIC,
-    CONF_ECL110_STATE_TOPIC,
-    CONF_HEAT_CURVE_DISPLACE_ENTITY,
     CONF_FLOOR_RETURN_TEMP_ENTITY,
     CONF_LOWER_FLOOR_TEMP_ENTITY,
     DEFAULT_DHW_MIN_TEMP,
@@ -50,29 +46,23 @@ from .coordinator import (
 )
 from .entity import ConfiguredInputMixin as _ConfiguredInputMixin
 from .entity import DHWEntityMixin as _DHWEntityMixin
-from .entity import HeatPumpOptimizerEntity, commanded_power_kw
+from .entity import HeatPumpOptimizerEntity, action_mode, commanded_power_kw
 from .entity import effective_outdoor, payload_number, zone_setpoint_attributes
+from .entity import ECL110_COMMAND_SLOTS, ECL110_TOPIC_SLOTS, published_displace
 from .entity import PayloadFlagMixin, dhw_split_attributes
 from .entry_config import EntryConfig
-from .payload import Payload
+from . import plan_rows
+from .payload import Payload, PlanHorizon
+from .silent_mode import held_fraction
 from .ledger import savings_wait_reason
 from .mixing_valve import is_throttling
-from .thermal_model import dhw_enabled_from_config, feedback_gaps
+from .thermal_model import dhw_enabled_from_config, feedback_gaps, probe_install
 from .wood_fuel import saving_includes_wood, saving_wood_cost
 
 if TYPE_CHECKING:
     _SensorMixinBase = HeatPumpOptimizerEntity
 else:
     _SensorMixinBase = object
-
-#: The heat-curve outputs: any one stored means the displace is commanded --
-#: the ECL110 MQTT topics, or the heat-curve entity (R10-GENERIC-HEAT-CURVE).
-ECL110_TOPIC_SLOTS = (
-    CONF_ECL110_DISPLACE_SET_TOPIC,
-    CONF_ECL110_COMMAND_TOPIC,
-    CONF_ECL110_STATE_TOPIC,
-    CONF_HEAT_CURVE_DISPLACE_ENTITY,
-)
 
 #: A temperature DIFFERENCE in K/degC (D10-s2-04): TEMPERATURE would convert it
 #: as an absolute for a Fahrenheit user. Home Assistant 2025.11.0 added this class,
@@ -115,12 +105,11 @@ def _resolved_dhw_attribute(resolved_spec: Any) -> dict[str, str]:
 def _quiet_windows_attributes(coordinator: Any, data: Any) -> dict[str, Any]:
     """The #1910 quiet-window attributes, published only when rows exist.
 
-    The two configured specs (with their not-enforced marker when a silent
-    spec has no control that can hold it), so the card's editor works
-    before a solve; and the resolved per-step action the last solve
-    actually assumed, out of the plan's predictive info. Absent -- not
-    null -- whenever no row is configured, so an unchanged install
-    publishes exactly the attributes it did before the feature.
+    The configured specs, so the card's editor works before a solve; the
+    not-enforced marker of a silent spec that no control can hold; the
+    fraction a silent row runs at, never a lower stored one; and the per-step
+    action the last solve assumed. Absent, not null, while no row is
+    configured.
     """
     specs = coordinator.configured_quiet_windows()
     if not (
@@ -131,8 +120,8 @@ def _quiet_windows_attributes(coordinator: Any, data: Any) -> dict[str, Any]:
     out: dict[str, Any] = dict(specs)
     if specs.get("quiet_silent_not_enforced"):
         out["quiet_silent_not_enforced"] = True
-    cfg = coordinator.effective_config
-    out["silent_mode_power_fraction"] = cfg.silent_mode_power_fraction
+    fraction = coordinator.effective_config.silent_mode_power_fraction
+    out["silent_mode_power_fraction"] = None if fraction is None else held_fraction(fraction)
     actions = (data.get("predictive_info") or {}).get("quiet_actions")
     if actions:
         out["quiet_actions"] = actions
@@ -465,9 +454,7 @@ class OptimizationModeSensor(HeatPumpOptimizerSensorBase):
 
     @property
     def native_value(self) -> str | None:
-        if self.coordinator.data:
-            return _as_str(self.coordinator.data.get("mode", "unknown"), "unknown")
-        return "unknown"
+        return (_as_str(self.coordinator.data.get("mode")) or None) if self.coordinator.data else None
 
 
 class OptimizationStatusSensor(HeatPumpOptimizerSensorBase):
@@ -479,25 +466,20 @@ class OptimizationStatusSensor(HeatPumpOptimizerSensorBase):
 
     @property
     def native_value(self) -> str | None:
-        if self.coordinator.data:
-            return _as_str(
-                self.coordinator.data.get("optimization_status", "not_run"),
-                "not_run",
-            )
-        return "not_run"
+        return _as_str(self._data().get("optimization_status", "not_run"), "not_run")
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
-        if self.coordinator.data:
-            return {
-                "solve_time_ms": self.coordinator.data.get("solve_time_ms", 0),
-                "prices_available": self.coordinator.data.get("prices_available", 0),
-                "weather_forecast_available": self.coordinator.data.get(
-                    "weather_forecast_available", 0
-                ),
-                "two_zone_enabled": self.coordinator.data.get("two_zone_enabled", False),
-            }
-        return {}
+        if not (data := self._data()):
+            return {}
+        return {
+            "solve_time_ms": data.get("solve_time_ms", 0),
+            "prices_available": data.get("prices_available", 0),
+            "weather_forecast_available": data.get("weather_forecast_available", 0),
+            "two_zone_enabled": data.get("two_zone_enabled", False),
+            # The card cannot see every control slot, set-point among them.
+            "control_connected": bool(probe_install(self.coordinator.effective_config).writes),
+        }
 
 
 class PredictedSavingsSensor(_PayloadNumberMixin, HeatPumpOptimizerSensorBase):
@@ -794,11 +776,10 @@ class RoomSeparabilitySensor(HeatPumpOptimizerSensorBase):
 class RoomSpreadSensor(_PayloadNumberMixin, HeatPumpOptimizerSensorBase):
     """The warmest readable room less the coldest, K (#3616).
 
-    A temperature difference: no temperature device class, which Home
-    Assistant would convert as a temperature. Unknown under the quorum.
-    ``lift`` is the floor lift the last solve was given (``rooms.HeldLift``).
+    Unknown under the quorum; ``lift`` is the last solve's floor lift (``rooms.HeldLift``).
     """
 
+    _attr_device_class = _TEMPERATURE_DELTA
     _attr_state_class = SensorStateClass.MEASUREMENT
     _attr_native_unit_of_measurement = "K"
     _attr_suggested_display_precision = 1
@@ -934,18 +915,13 @@ class LastOptimizationSensor(HeatPumpOptimizerSensorBase):
 
 
 class HeatPumpActionSensor(HeatPumpOptimizerSensorBase):
-    # See OptimizationModeSensor; the four producers are named on
-    # HEAT_PUMP_ACTION_STATES (#558 D3).
     _attr_device_class = SensorDeviceClass.ENUM
     _attr_options = list(HEAT_PUMP_ACTION_STATES)
     _key, _attr_translation_key = "heat_pump_action", "heat_pump_action"
 
     @property
     def native_value(self) -> str | None:
-        if self.coordinator.data:
-            action = _mapping(self.coordinator.data.get("current_action", {}))
-            return _as_str(action.get("mode", "unknown"), "unknown")
-        return "unknown"
+        return (_as_str(action_mode(_mapping(self.coordinator.data.get("current_action", {})))) or None) if self.coordinator.data else None
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
@@ -959,7 +935,7 @@ class HeatPumpActionSensor(HeatPumpOptimizerSensorBase):
                 "price": action.get("price"),
                 "power_normalized": action.get("power_normalized"),
                 "heat_pump_on": action.get("heat_pump_on"),
-                "ecl110_displace": action.get("displace_value"),
+                "ecl110_displace": published_displace(self.coordinator.data, self.coordinator.effective_config),
             }
             attrs.update(zone_setpoint_attributes(action))
             if "solar_gain_kw" in action:
@@ -1052,15 +1028,15 @@ class ScheduleSensor(HeatPumpOptimizerSensorBase):
     @property
     def native_value(self) -> str | None:
         if self.coordinator.data:
-            schedule = self.coordinator.data.get("schedule", [])
-            return f"{len(schedule)} steps" if schedule else "no schedule"
+            steps = plan_rows.horizon_of(self.coordinator.data).get("schedule_steps")
+            return f"{steps} steps" if steps else "no schedule"
         return "no schedule"
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
         if self.coordinator.data:
             return {
-                "schedule": self.coordinator.data.get("schedule", []),
+                "schedule": plan_rows.schedule_rows(plan_rows.horizon_of(self.coordinator.data)),
             }
         return {}
 
@@ -1086,7 +1062,7 @@ class ScheduleStepsSensor(HeatPumpOptimizerSensorBase):
     def native_value(self) -> int | None:
         if self.coordinator.data is None:
             return None
-        return len(self.coordinator.data.get("schedule") or [])
+        return plan_rows.horizon_of(self.coordinator.data).get("schedule_steps", 0)
 
 
 # ---------------------------------------------------------------------------
@@ -1175,10 +1151,8 @@ class FloorReturnTempSensor(
 ):
     """The floor heating return temperature, straight from the sensor.
 
-    ``_floor_return_temp`` holds the last good reading and is never cleared,
-    so a sensor that dies mid-winter left this entity publishing the last
-    temperature it ever saw, indefinitely and without a mark. The state is
-    the same either way; only availability can tell the two apart.
+    ``_floor_return_temp`` clears with the reading, so a sensor that dies
+    mid-winter leaves this entity unavailable, never on its last temperature.
     """
 
     _reading_key = "floor_return_temperature"
@@ -1276,8 +1250,7 @@ class DHWTemperatureSensor(
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
-        if self.coordinator.data:
-            data = self.coordinator.data
+        if data := self.coordinator.data:
             info = data.get("predictive_info", {})
             return {
                 "dhw_setpoint": data.get("dhw_setpoint"),
@@ -1291,9 +1264,8 @@ class DHWTemperatureSensor(
                     "dhw_required_temperature_now", data.get("dhw_min_temperature")
                 ),
                 "dhw_idle_min_temperature": data.get("dhw_idle_min_temperature"),
-                "dhw_legionella_due_in_hours": data.get(
-                    "dhw_legionella_due_in_hours"
-                ),
+                "dhw_legionella_due_in_hours": data.get("dhw_legionella_due_in_hours"),
+                "dhw_legionella_last_confirmed": data.get("dhw_legionella_last_confirmed"),
                 "dhw_cooling_rate": data.get("dhw_cooling_rate"),
                 "dhw_cooling_rate_learned": data.get("dhw_cooling_rate_learned"),
                 "dhw_cooling_samples": data.get("dhw_cooling_samples"),
@@ -1312,8 +1284,7 @@ class DHWScheduleSensor(_DHWEntityMixin, HeatPumpOptimizerSensorBase):
     @property
     def native_value(self) -> str | None:
         if self.coordinator.data:
-            schedule = self.coordinator.data.get("dhw_schedule", [])
-            if schedule:
+            if plan_rows.dhw_schedule_rows(plan_rows.horizon_of(self.coordinator.data)):
                 # #1644 (D8-s1-02): a period is one of the plan's own slots
                 # (plan_slots.plan_slots, merged on channel_heating_steps),
                 # so this count is DHW Heating Plan's slot count. The
@@ -1335,7 +1306,7 @@ class DHWScheduleSensor(_DHWEntityMixin, HeatPumpOptimizerSensorBase):
             data = self.coordinator.data
             info = data.get("predictive_info", {})
             return {
-                "dhw_schedule": data.get("dhw_schedule", []),
+                "dhw_schedule": plan_rows.dhw_schedule_rows(plan_rows.horizon_of(data)),
                 "dhw_windows": data.get("dhw_windows"),
                 "dhw_schedule_enabled": data.get("dhw_schedule_enabled"),
                 "dhw_in_demand_window": data.get("dhw_in_demand_window"),
@@ -1379,6 +1350,9 @@ class DHWHeatingCostSensor(_PayloadNumberMixin, _DHWEntityMixin, HeatPumpOptimiz
 # ---------------------------------------------------------------------------
 
 
+PREDICTIVE_INSIGHT_STATES = ("no_forecast", "solar_anticipation", "pre_heating", "normal")
+
+
 class PredictiveInsightSensor(HeatPumpOptimizerSensorBase):
     """Sensor showing predictive optimization insights.
 
@@ -1389,6 +1363,8 @@ class PredictiveInsightSensor(HeatPumpOptimizerSensorBase):
     """
 
     # The forecast analysis's internal factors, not a plan quantity (#179).
+    _attr_device_class = SensorDeviceClass.ENUM
+    _attr_options = list(PREDICTIVE_INSIGHT_STATES)
     _attr_entity_category = EntityCategory.DIAGNOSTIC
     # The per-hour usage profile is series-shaped, read by the card from the
     # live coordinator; the recorder gains nothing from writing it each cycle.
@@ -1400,7 +1376,7 @@ class PredictiveInsightSensor(HeatPumpOptimizerSensorBase):
         if self.coordinator.data:
             info = self.coordinator.data.get("predictive_info", {})
             if not info:
-                return "no forecast"
+                return "no_forecast"
 
             urgency = info.get("pre_heat_urgency", 0)
             solar_red = info.get("solar_reduction_factor", 1.0)
@@ -1411,7 +1387,7 @@ class PredictiveInsightSensor(HeatPumpOptimizerSensorBase):
                 return "pre_heating"
             else:
                 return "normal"
-        return "unknown"
+        return None
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
@@ -1451,10 +1427,8 @@ class ECL110DisplaceSensor(_PayloadNumberMixin, _ConfiguredInputMixin, HeatPumpO
     _attr_device_class = _TEMPERATURE_DELTA
     _attr_native_unit_of_measurement = UnitOfTemperature.CELSIUS
     _attr_suggested_display_precision = 1
-    # ECL110 hardware is a per-install opt-in (its MQTT topics live on the
-    # heat-curve options page): with no topic stored nothing is commanded or
-    # read, so the readout is off and unavailable; with one, on (#1302).
-    _input_slots = ECL110_TOPIC_SLOTS
+    # Opt-in output: unavailable unless a command topic or curve entity is configured (#1302, #4589).
+    _input_slots = ECL110_COMMAND_SLOTS
     # Diagnostic like every other opt-in hardware advisory here (the
     # frequency advisor, the valve target): an opt-in path's readout belongs
     # with the machinery, not the headline (#177).
@@ -1499,9 +1473,9 @@ def _dhw_min_ceiling(setpoint: Any) -> float | None:
     return None if value is None else round(value - DHW_MIN_TEMP_SETPOINT_MARGIN, 1)
 
 
-def _next_slot_start(plan: dict[str, Any], slots: list[Any]) -> str | None:
+def _next_slot_start(horizon: PlanHorizon, slots: list[Any]) -> str | None:
     """The slot after one opening the plan at its first step: a plan fact, never the action's ``active_now``."""
-    opens = bool(slots) and slots[0].get("start") == (plan.get("forecast") or [{}])[0].get("t")
+    opens = bool(slots) and horizon.get("t", [])[:1] == [slots[0].get("start")]
     return slots[1 if opens else 0].get("start") if len(slots) > opens else None
 
 
@@ -1512,6 +1486,11 @@ _PROJECTION = (
     "planned for the optimization horizon ahead; recomputed on "
     "every replan. Not a measurement and not accumulated."
 )
+
+
+# Payload keys a plan sensor of one kind also publishes, merged last and only
+# while truthy (R10-WHY-NOW-WIDGET: absent while none, the card's "no data").
+_EXTRA_KEYS = {"space": ("why_now", "hybrid_source")}
 
 
 class _PlanSensorBase(HeatPumpOptimizerSensorBase):
@@ -1628,10 +1607,12 @@ class _PlanSensorBase(HeatPumpOptimizerSensorBase):
                 "wood_fuel": (self._data()).get("wood_fuel"),
                 # The card's "calculating the first plan", only while the payload carries it.
                 **{key: v for key in solve_gate.FIRST_SOLVE_PENDING_KEYS if (v := self._data().get(key)) is not None},
+                **{k: v for k in _EXTRA_KEYS.get(self._plan_kind, ()) if (v := self._data().get(k))},
             }
         slots = plan.get("slots", [])
-        next_slot = _next_slot_start(plan, slots)
         data = self._data()
+        horizon = plan_rows.horizon_of(data)
+        next_slot = _next_slot_start(horizon, slots)
         # The resolved per-day schedule the plan was made against (#1260),
         # straight from the optimizer's predictive info -- None whenever no
         # override is in force, which is what keeps the attribute absent
@@ -1642,13 +1623,14 @@ class _PlanSensorBase(HeatPumpOptimizerSensorBase):
         return {
             "plan_kind": self._plan_kind,
             "space_blocked": bool(data.get("heat_pump_signals", {}).get("space_blocked")),
-            "forecast": plan.get("forecast", []),
+            **(plan_breach.breach_of(data, self._plan_kind) or {}),
+            "forecast": plan_rows.FORECASTS[self._plan_key](horizon),
             "slots": slots,
             "slot_count": len(slots),
             "projection": _PROJECTION,
             "horizon_hours": float((self._data()).get("horizon_hours", 24.0)),
             "total_energy_kwh": plan.get("total_energy_kwh", 0.0),
-            "total_cost": plan.get("total_cost", 0.0),
+            "total_cost": plan.get("total_cost", 0.0), **{k: plan[k] for k in ("pv_export_price",) if k in plan},  # PV only
             "active_now": plan.get("active_now", False),
             "next_slot_start": next_slot,
             # The schedule this plan was made against, so the card's what-if
@@ -1712,6 +1694,7 @@ class _PlanSensorBase(HeatPumpOptimizerSensorBase):
             # The currency the plan's costs are in (see the no-plan branch).
             "currency": self.coordinator.currency,
             "wood_fuel": data.get("wood_fuel"),
+            **{k: v for k in _EXTRA_KEYS.get(self._plan_kind, ()) if (v := data.get(k))},
         }
 
 
@@ -1721,15 +1704,6 @@ class SpaceHeatingPlanSensor(_PlanSensorBase):
     _plan_key = "space_plan"
     _plan_kind = "space"
     _key, _attr_translation_key = "space_heating_plan", "plan_space_heating"
-
-    @property
-    def extra_state_attributes(self) -> dict[str, Any]:
-        """The plan's attributes, and the current step's why-now drivers
-        (R10-WHY-NOW-WIDGET): absent while the plan has none, the card's
-        "no data"."""
-        attrs, d = super().extra_state_attributes, self._data()
-        extra = {k: v for k in ("why_now", "hybrid_source") if (v := d.get(k))}
-        return {**attrs, **extra} if extra else attrs
 
 
 class DHWHeatingPlanSensor(_DHWEntityMixin, _PlanSensorBase):
@@ -2043,8 +2017,7 @@ class PredictedIndoorTempSensor(_WaitsForEvidenceMixin, HeatPumpOptimizerSensorB
         if self.native_value is not None:
             return None
         # No plan yet, or a plan that is not what runs the room this interval.
-        plan = _mapping(self._data().get("space_plan"))
-        return "plan_not_in_control" if plan.get("forecast") else "first_plan"
+        return "plan_not_in_control" if plan_rows.horizon_of(self._data()) else "first_plan"
 
     @property
     def native_value(self) -> float | None:
@@ -2103,10 +2076,15 @@ class ModelStatusSensor(HeatPumpOptimizerSensorBase):
         data = self._data()
         effective = _as_float(data.get("house_heat_loss_effective"))
         cop_health = _mapping(data.get("cop_health"))
+        install = probe_install(self.coordinator.effective_config)
         return {
             # The view publishes kW/°C; W/K is the unit a house is described in.
             "heat_loss_w_per_k": None if effective is None else round(effective * 1000.0, 1),
-            "heat_loss": _learner_row(data, "house_heat_loss_scale", "scale", "house_heat_loss"),
+            "heat_loss": {
+                **_learner_row(data, "house_heat_loss_scale", "scale", "house_heat_loss"),
+                # False: the scale cannot be told from the pump's output (#2499).
+                "observable": install.measured_power or install.measured_heat,
+            },
             "lower_floor": _learner_row(data, "lower_floor_loss_ratio", "ratio", "lower_floor_loss"),
             "solar_aperture": {
                 **_mapping(data.get("solar_aperture")),

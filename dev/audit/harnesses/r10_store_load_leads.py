@@ -6,7 +6,7 @@ Metric:   per lead, lost = 1 when the writer's increment is absent after the
           load resolves, 0 when it survives. Only meaningful where the writer
           writes at all (writer_wrote=1, read off the null arm); a writer that
           wrote nothing is reported as such, never as lost=0.
-Count key: one probe per lead = one (load task, writer task) pair. null is the
+Count key: one probe per lead = one (load task, writer task) pair. Null is the
           same writer run after the load resolved: the increment must be
           present, so null=0 means the probe can see an increment at all;
           null=1 is a broken probe, not a finding.
@@ -17,10 +17,10 @@ Null control: for every probed lead, a fresh coordinator whose load resolved
           first and whose writer ran second.
 Perturbation: the tree under test (make the writer await the store's
           async_wait_for_read, or move the load ahead of the writer, and the
-          lost figure must move), and the in-harness gate opener: a lead that
-          is closed by reading is also run with the baseline the first cycle
-          lacks (previous sample, pending prediction, boosted state), printed
-          as <lead>_gate_open_*, so a "closed" lead is shown closed by exactly
+          lost figure must move). The in-harness gate opener runs a lead that
+          is closed by reading with the baseline the first cycle lacks
+          (previous sample, pending prediction, boosted state), printed as
+          <lead>_gate_open_*. A "closed" lead is thus shown closed by exactly
           that gate and not by a dead probe.
 
 Line kinds:
@@ -30,10 +30,11 @@ Line kinds:
         coordinator moves nothing the load replaces: must be 0) and the
         first_refresh_* / baseline_assignments_* lines.
   RESULT <lead>_lost=<0|1> null=<0|1>   the race probe, where the writer runs.
-  lost gives the writer five loop turns before the read lands;
+  Field lost gives the writer five loop turns before the read lands;
         concurrent_lost the recipe's ordering (writer as a task, one yield,
-        then the event, both awaited); wrote_before_read whether the writer
-        moved the reading before the read landed (0 for a writer that waits).
+        then the event, both awaited). Field wrote_before_read tells whether
+        the writer moved the reading before the read landed (0 for a writer
+        that waits).
 
 Expected at baseline de794b537 (origin/main), macOS seat venv 3.14:
           price_shape_lost=1 null=0 and extra_legionella_observer_lost=1 null=0
@@ -67,10 +68,33 @@ sys.path.insert(0, str(ROOT / "custom_components"))
 
 from harness import FakeEntry, FakeHass  # noqa: E402
 from heatpump_optimizer import coordinator as coord_mod  # noqa: E402
+import solve_state  # noqa: E402,F401  (setters for the pipeline's read-only names)
 from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator  # noqa: E402
 from homeassistant.util import dt as dt_util  # noqa: E402
 
 PKG = ROOT / "custom_components" / "heatpump_optimizer"
+
+
+#: each member's name on the coordinator, where not ``_`` + its own
+_BEFORE = {"_buffer_heating_since_sample": "_buffer_heating_since_sample", "_last_buffer_sample_time": "_last_buffer_sample_time", "_last_buffer_temp_sample": "_last_buffer_temp_sample", "async_learn_buffer": "_async_learn_buffer_cooling", "async_load": "_async_load_thermal_learning", "store": "_thermal_learning_store"}
+
+
+class _LearnersBefore:
+    """The learners' members on a tree where the coordinator holds them itself."""
+
+    def __init__(self, coord):
+        object.__setattr__(self, "_coord", coord)
+
+    def __getattr__(self, name):
+        return getattr(self._coord, _BEFORE.get(name, "_" + name))
+
+    def __setattr__(self, name, value):
+        setattr(self._coord, _BEFORE.get(name, "_" + name), value)
+
+
+def learners_of(coord):
+    """``coord._learned``, or ``coord``'s own members on a tree without ``thermal_learning``."""
+    return getattr(coord, "_learned", None) or _LearnersBefore(coord)
 
 
 class GatedStore:
@@ -132,17 +156,17 @@ class Lead:
 class BufferCooling(Lead):
     name = "buffer_cooling"
 
-    def setup(self, c, store): c._thermal_learning_store = store
-    def loader(self, c): return c._async_load_thermal_learning
+    def setup(self, c, store): learners_of(c).store = store
+    def loader(self, c): return learners_of(c).async_load
     def payload(self): return {"buffer_cooling_rate": 1.0, "buffer_cooling_samples": 5}
 
     def open_gate(self, c):
-        c._last_buffer_temp_sample = 55.0
-        c._last_buffer_sample_time = dt_util.now() - timedelta(hours=1.0)
-        c._buffer_heating_since_sample = False
+        learners_of(c)._last_buffer_temp_sample = 55.0
+        learners_of(c)._last_buffer_sample_time = dt_util.now() - timedelta(hours=1.0)
+        learners_of(c)._buffer_heating_since_sample = False
 
-    def writer(self, c): return lambda: c._async_learn_buffer_cooling(54.0)
-    def reading(self, c): return c._buffer_cooling_samples
+    def writer(self, c): return lambda: learners_of(c).async_learn_buffer(54.0)
+    def reading(self, c): return learners_of(c).buffer_cooling_samples
     def stored_reading(self): return 5
 
 
@@ -181,7 +205,10 @@ class LegionellaCycle(Lead):
         lg._params.dhw_legionella_enabled = True
         lg.boost_active = True
         lg.boost_started = dt_util.now() - timedelta(hours=1.0)
-        lg.boost_peak = 50.0
+        if getattr(lg, "cycle", None) is not None:
+            lg.cycle.peak = 50.0
+        else:  # a tree whose guard holds the peak itself
+            lg.boost_peak = 50.0
         c._current_action = {"dhw_reason": "untagged"}
 
     def writer(self, c): return lambda: c._legionella.async_track_cycle(50.0)
@@ -370,12 +397,13 @@ async def fresh_call_writes(lead: Lead) -> int:
 
 def static_facts() -> list[str]:
     src = inspect.getsource(coord_mod.HeatPumpOptimizerCoordinator._async_first_refresh_light)
-    writers = ["_async_learn_buffer_cooling", "async_learn_dynamics", "async_track_cycle",
+    writers = ["_async_learn_buffer_cooling", "async_learn_buffer", "async_learn_dynamics", "async_track_cycle",
                "_async_learn_price_shape", "_accumulate_energy", "_record_accuracy",
                "_ledger.add", "_accuracy.record"]
     called = [w for w in writers if w in src]
     init_src = (PKG / "__init__.py").read_text(encoding="utf-8")
-    coord_src = (PKG / "coordinator.py").read_text(encoding="utf-8")
+    coord_src = "".join((PKG / name).read_text(encoding="utf-8")
+                        for name in ("coordinator.py", "thermal_learning.py") if (PKG / name).exists())
     dhw_src = (PKG / "dhw_learning.py").read_text(encoding="utf-8")
     skip = int(bool(re.search(r"skip_first_solve\s*=\s*True", init_src)))
     return [

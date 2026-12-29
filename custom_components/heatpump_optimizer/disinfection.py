@@ -29,6 +29,10 @@ never on memory:
   wait -- and then dropped into ``lost``, which the guard turns into a repair
   saying the switch may still be on. A stale record never blocks the
   configured switch: ON to it proceeds while older records resolve.
+* **Recovery.** ``lost`` is persisted with ``owned`` and read every cycle for
+  as long as its repair stands. Once one reads a state again the repair goes
+  (``recover``): read off, the record ends; read on, it was never seen off, so
+  it is owned again and released.
 * **Unload.** ``release_blind`` writes OFF without waiting for a cycle's
   reading and drops each record whose OFF landed, so a program the user
   starts while the integration is unloaded is not switched off at the next
@@ -50,16 +54,19 @@ from __future__ import annotations
 import asyncio
 import logging
 from collections.abc import Awaitable, Callable, Mapping
-from datetime import datetime, timedelta
+from datetime import datetime
+from functools import partial
 from typing import Any
 
 from .const import (
     CONF_DHW_DISINFECTION_SWITCH_ENTITY,
     DHW_DISINFECTION_LOST_MINUTES,
 )
+from .drift import utc_elapsed_seconds
 from .entry_config import EntryConfig
 from .freq_control import FREQ_MODE_CONTROL
 from .inputs import UNBOUNDED, parse_bool
+from .log_latch import log_held
 from .payload import DisinfectionView
 
 _LOGGER = logging.getLogger(__name__)
@@ -81,6 +88,16 @@ WRITE_TIMEOUT_S: float = 10.0
 ON_ATTEMPTS_PER_BOOST: int = 2
 
 
+def _entity_ids(stored: Any, current: list[str]) -> list[str]:
+    """A stored list of entity ids without its non-text entries; ``current`` when it is no list."""
+    return [e for e in stored if isinstance(e, str) and e] if isinstance(stored, list) else current
+
+
+async def _unguarded(write: Callable[[], Awaitable[bool]]) -> bool:
+    """The default guard: the write runs."""
+    return await write()
+
+
 async def _no_persist() -> None:
     """The default persistence hook: nothing to save to."""
 
@@ -89,8 +106,11 @@ class DisinfectionSwitch:
     """Reads, and in control mode writes, the pump's disinfection switch."""
 
     def __init__(
-        self, config: Mapping[str, Any], service: ServiceCall, read_state: ReadState
+        self, config: Mapping[str, Any], service: ServiceCall, read_state: ReadState,
+        guard: Callable[[Callable[[], Awaitable[bool]]], Awaitable[bool]] = _unguarded,
     ) -> None:
+        #: Runs a cycle's write where an unload waits for it, or refuses it unstarted.
+        self._guard = guard
         #: The live effective configuration, read on every call.
         self._config = config
         self._service = service
@@ -112,7 +132,8 @@ class DisinfectionSwitch:
         self.observed: bool | None = None
         #: The switches this integration turned ON and has not yet read OFF.
         self.owned: list[str] = []
-        #: Records dropped as unreadable, for the owner to report and drain.
+        #: Records dropped as unreadable, each until it reads a state again:
+        #: the owner's repair stands for exactly these.
         self.lost: list[str] = []
         self._readings: dict[str, tuple[bool | None, str | None]] = {}
         self._unreadable_since: dict[str, datetime] = {}
@@ -161,6 +182,10 @@ class DisinfectionSwitch:
             return True
         if self.on_attempts >= ON_ATTEMPTS_PER_BOOST:
             return False
+        return await self._guard(lambda: self._claim_on(entity_id))
+
+    async def _claim_on(self, entity_id: str) -> bool:
+        """The ON, its record saved first and withdrawn if the write fails."""
         self.on_attempts += 1
         claimed = entity_id not in self.owned
         if claimed:
@@ -200,25 +225,52 @@ class DisinfectionSwitch:
             if flag is not None:
                 self._unreadable_since.pop(owned, None)
                 if flag:
-                    await self._write(owned, "turn_off")
+                    if await self._guard(partial(self._write, owned, "turn_off")):
+                        self.owned.remove(owned)
                     continue
                 self.owned.remove(owned)
+                log_held(self, f"disinfection_write:{owned}", False)
                 continue
             if owned == self.entity_id and problem != "missing_entity":
                 # The configured switch, unavailable: wait for it.
                 continue
             since = self._unreadable_since.setdefault(owned, now)
-            if now - since < timedelta(minutes=DHW_DISINFECTION_LOST_MINUTES):
+            if utc_elapsed_seconds(now, since) < DHW_DISINFECTION_LOST_MINUTES * 60.0:
                 continue
             self._unreadable_since.pop(owned, None)
             self.owned.remove(owned)
-            self.lost.append(owned)
+            log_held(self, f"disinfection_write:{owned}", False)
+            if owned not in self.lost:
+                self.lost.append(owned)
             _LOGGER.warning(
                 "Disinfection switch %s has been unreadable for %.0f min; the "
                 "optimizer can no longer turn it off, and it may still be on",
                 owned,
                 DHW_DISINFECTION_LOST_MINUTES,
             )
+
+    def recover(self) -> list[str]:
+        """End the ``lost`` records that read a state again, and return them.
+
+        One that reads on was never seen off, so it is owned again and the
+        next ``release`` turns it off.
+        """
+        back = [e for e in self.lost if self._readings.get(e, (None, None))[0] is not None]
+        for entity_id in back:
+            self.lost.remove(entity_id)
+            if self._readings[entity_id][0] and entity_id not in self.owned:
+                self.owned.append(entity_id)
+        return back
+
+    def load(self, stored: Mapping[str, Any]) -> None:
+        """Restore the record ``dump`` saved; anything malformed is dropped."""
+        self.owned = _entity_ids(stored.get("disinfection_owned"), self.owned)
+        self.lost = _entity_ids(stored.get("disinfection_lost"), self.lost)
+
+    def dump(self) -> dict[str, list[str]]:
+        """The record for the owner's store: a copy of each list that is not empty."""
+        record = {"disinfection_owned": self.owned, "disinfection_lost": self.lost}
+        return {key: list(ids) for key, ids in record.items() if ids}
 
     async def release_blind(self) -> None:
         """On unload: OFF to every owned switch unread; drop what landed."""
@@ -234,6 +286,7 @@ class DisinfectionSwitch:
 
     async def _write(self, entity_id: str, service: str) -> bool:
         want = service == "turn_on"
+        key = f"disinfection_write:{entity_id}"
         if self._flag_now(entity_id) is None:
             # Nothing to act on: a call to an id with no usable state returns
             # without raising and changes nothing. Not a failed write -- the
@@ -247,28 +300,27 @@ class DisinfectionSwitch:
         except Exception as err:  # noqa: BLE001 - a switch must never kill the cycle
             self.failed = True
             self.failed_entity = entity_id
-            _LOGGER.warning(
-                "Could not %s the disinfection switch %s: %s", service, entity_id, err
-            )
+            log_held(self, key, True, "Could not %s the disinfection switch %s: %s", service, entity_id, err)
             return False
         if self._flag_now(entity_id) is not want:
             self.failed = True
             self.failed_entity = entity_id
-            _LOGGER.warning(
+            log_held(
+                self, key, True,
                 "The disinfection switch %s did not read back %s after %s",
-                entity_id,
-                "on" if want else "off",
-                service,
+                entity_id, "on" if want else "off", service,
             )
             return False
+        self._readings[entity_id] = (want, None)
+        log_held(self, key, False)
         self.failed = False
         _LOGGER.info("Disinfection switch %s → %s", entity_id, service)
         return True
 
     def observe(self, reader: Any) -> None:
-        """Read the configured switch and every owned one through the reader."""
+        """Read the configured switch, every owned one and every lost one through the reader."""
         self._readings = {}
-        for target in dict.fromkeys([*self.owned, self.entity_id]):
+        for target in dict.fromkeys([*self.owned, *self.lost, self.entity_id]):
             if target is None:
                 continue
             reading = reader.read_bool(

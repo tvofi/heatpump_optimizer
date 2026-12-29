@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:OptimizationConfig.get_temp_bounds BOOLOP 4d16fd5d",
+  "killed_by": "tests/plan_view.py",
+  "old": "        if not day and self.unwidened_min_temp is not None:  # widened night floor stops at 15 C (#4430)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if not day or self.unwidened_min_temp is not None:  # widened night floor stops at 15 C (#4430)`) took tests/plan_view.py from rc=0 failed=0 to rc=1 failed=1."
+}

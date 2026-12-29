@@ -15,12 +15,14 @@ a plain ``input_boolean``, and the return time from a ``datetime`` helper or
 the end of the calendar event.
 
 **A wrong return time is a comfort failure the user will notice**, so recovery
-is deliberately early: the ramp starts a full estimated recovery duration plus
-a margin before the stated return, and the estimate itself is rounded up.
+is deliberately early: the plan holds the configured band from a margin before
+the stated return, and picks the cheapest hours before that to get there. A
+return past the end of the plan is served by a ramp that starts a full
+estimated recovery plus the margin ahead, the estimate itself rounded up.
 """
 from __future__ import annotations
 
-from collections.abc import Awaitable, Callable, Mapping
+from collections.abc import Awaitable, Callable, Coroutine, Mapping
 from dataclasses import dataclass, replace
 from datetime import date, datetime, timedelta
 from typing import TYPE_CHECKING, Any, Protocol
@@ -31,26 +33,25 @@ from homeassistant.helpers.event import async_track_state_change_event
 from homeassistant.util import dt as dt_util
 
 from .accuracy import utc_elapsed_seconds
-from .drift import stored_instant
+from .drift import stored_instant, utc_shift, utc_step_starts
 from .entry_config import EntryConfig
-from .const import finite_float
+from .inputs import parse_bool
 from .payload import AwayView
 from .store import QuarantiningStore, load_mapping, save_held
+from .zone_solver import own_figures, widened_floor, zone_configs
 
 if TYPE_CHECKING:
+    from .coordinator import HeatPumpOptimizerConfigEntry
     from .optimizer import OptimizationConfig
 
 from .const import (
-    CONF_AWAY_DHW_MIN_TEMP,
     CONF_AWAY_ENABLED,
     CONF_AWAY_PRESENCE_ENTITY,
     CONF_AWAY_RETURN_ENTITY,
-    CONF_AWAY_TEMPERATURE,
     DEFAULT_AWAY_DHW_MIN_TEMP,
     DEFAULT_AWAY_ENABLED,
     DEFAULT_AWAY_TEMPERATURE,
     DOMAIN,
-    ECONOMY_ABSOLUTE_FLOOR,
 )
 
 AWAY_STORE_VERSION = 1
@@ -89,6 +90,8 @@ class AwayState:
     recovery_active: bool = False
     recovery_hours: float | None = None
     target_temperature: float | None = None
+    #: The away target itself; recovery overwrites ``target_temperature``.
+    setback_temperature: float | None = None
     dhw_min_temperature: float | None = None
     override_active: bool = False
     override_return_iso: str | None = None
@@ -120,6 +123,7 @@ class AwayState:
 
 
 class _SetbackConfig(Protocol):
+    horizon_hours: float
     target_temp: float
     min_temp: float
     comfort_temp_day: float
@@ -150,12 +154,6 @@ EntityReader = Callable[[str | None], tuple[str | None, dict[str, Any]]]
 #: model steps and the resolve sits inline in the update cycle.
 RecoveryEstimate = Callable[[float], Awaitable[float]]
 
-
-# States that switch a toggle-style away entity OFF and ON respectively. Named
-# for the *toggle*, not the person: "on" for an ``input_boolean.away_mode``
-# means the house is empty.
-_TOGGLE_OFF_STATES = ("off", "false", "no")
-_TOGGLE_ON_STATES = ("on", "true", "yes")
 
 # Binary sensor device classes whose ON means "somebody is home" — the inverse
 # of a toggle. Motion is deliberately absent: a momentary motion sensor going
@@ -200,23 +198,16 @@ def interpret_presence(
         device_class = str((attributes or {}).get("device_class", "")).lower()
         if device_class in _PRESENCE_DEVICE_CLASSES:
             # Presence semantics: on = detected = home.
-            if value in _TOGGLE_ON_STATES:
-                return False
-            if value in _TOGGLE_OFF_STATES:
-                return True
-            return None
+            parsed = parse_bool(value, strict=True)
+            return None if parsed is None else not parsed
 
-    if value in _TOGGLE_ON_STATES:
-        # An input_boolean called "away mode" is on when away.
-        return True
-    if value in _TOGGLE_OFF_STATES:
-        return False
     # A textual sensor may speak the person vocabulary instead.
     if value in ("not_home", "away"):
         return True
     if value == "home":
         return False
-    return None
+    # An input_boolean called "away mode" is on when away.
+    return parse_bool(value, strict=True)
 
 
 def _away_of(entity_id: str, state: Any) -> bool:
@@ -226,7 +217,7 @@ def _away_of(entity_id: str, state: Any) -> bool:
 
 
 def watch_away_inputs(
-    hass: Any, entry: Any, config: EntryConfig, refresh: Callable[[], Awaitable[None]]
+    hass: Any, entry: HeatPumpOptimizerConfigEntry, config: EntryConfig, refresh: Callable[[], Coroutine[Any, Any, None]]
 ) -> None:
     """Replan as soon as the presence entity or the holiday calendar changes what it means.
 
@@ -250,8 +241,8 @@ def watch_away_inputs(
 
 
 def _watch(
-    hass: Any, entry: Any, entity_id: str, read: Callable[[str, Any], object],
-    refresh: Callable[[], Awaitable[None]],
+    hass: Any, entry: HeatPumpOptimizerConfigEntry, entity_id: str, read: Callable[[str, Any], object],
+    refresh: Callable[[], Coroutine[Any, Any, None]],
 ) -> Callable[[], None]:
     @callback
     def _changed(event: Any) -> None:
@@ -335,14 +326,11 @@ def empty_override() -> dict[str, Any]:
 
 
 def config_from_mapping(config: Mapping[str, Any]) -> AwayConfig:
+    parsed = EntryConfig.from_mapping(config)
     return AwayConfig(
         presence_entity=config.get(CONF_AWAY_PRESENCE_ENTITY),
-        away_temperature=finite_float(
-            config.get(CONF_AWAY_TEMPERATURE), DEFAULT_AWAY_TEMPERATURE
-        ),
-        away_dhw_min_temperature=finite_float(
-            config.get(CONF_AWAY_DHW_MIN_TEMP), DEFAULT_AWAY_DHW_MIN_TEMP
-        ),
+        away_temperature=parsed.away_temperature,
+        away_dhw_min_temperature=parsed.away_dhw_min_temperature,
     )
 
 
@@ -358,18 +346,32 @@ _OPT_FIELDS = (
 _DHW_FIELDS = ("dhw_min_temp", "dhw_idle_min_temp")
 
 
-def _setback_target(state: AwayState | None) -> float | None:
-    """The comfort target a setback solves at, or None while none is in force."""
-    if state is None or not state.active or state.recovery_active:
+def _planned_end(opt_config: _SetbackConfig, state: AwayState) -> datetime | None:
+    """When the setback ends inside the plan: ``RECOVERY_MARGIN_HOURS`` before
+    the return, or None where the plan does not reach it or it has passed."""
+    if state.return_time is None or state.hours_until_return is None:
         return None
-    return state.target_temperature or DEFAULT_AWAY_TEMPERATURE
+    hours = state.hours_until_return - RECOVERY_MARGIN_HOURS
+    if not 0.0 < hours <= opt_config.horizon_hours:
+        return None
+    return utc_shift(state.return_time, timedelta(hours=-RECOVERY_MARGIN_HOURS))
 
 
-def floor_drop_c(opt_config: _SetbackConfig, state: AwayState | None) -> float | None:
-    """How far the setback lowers the configured floor, °C (``solve_bands``'
-    arithmetic); None when away is inactive or recovering."""
-    target = _setback_target(state)
-    return None if target is None else max(0.0, opt_config.min_temp - target)
+def _setback_target(opt_config: _SetbackConfig, state: AwayState | None) -> float | None:
+    """The comfort target the setback holds now, or None while none is in
+    force. Recovery ends it at once only where the plan cannot see the return."""
+    if state is None or not state.active:
+        return None
+    if state.recovery_active and _planned_end(opt_config, state) is None:
+        return None
+    return state.setback_temperature or state.target_temperature or DEFAULT_AWAY_TEMPERATURE
+
+
+def setback_floor_c(opt_config: _SetbackConfig, state: AwayState | None) -> float | None:
+    """The floor ``solve_bands`` holds now for the setback, °C, before any
+    widening; None when no setback is in force."""
+    target = _setback_target(opt_config, state)
+    return None if target is None else min(opt_config.min_temp, target)
 
 
 def _setback_fields(opt_config: _SetbackConfig, state: AwayState | None) -> dict[str, float]:
@@ -377,13 +379,25 @@ def _setback_fields(opt_config: _SetbackConfig, state: AwayState | None) -> dict
     config = {
         n: v for n in _OPT_FIELDS if (v := getattr(opt_config, n)) is not None
     }
-    if (target := _setback_target(state)) is None:
+    if (target := _setback_target(opt_config, state)) is None:
         return config
     return {
         **dict.fromkeys(config, target),
         "target_temp": min(config["target_temp"], target),
         "min_temp": min(config["min_temp"], target),
     }
+
+
+def delivered_floors_c(
+    opt_config: OptimizationConfig, state: AwayState | None, when: datetime,
+    holidays: frozenset[date], outdoor_c: float | None,
+    mold_series: Callable[[np.ndarray], np.ndarray | None],
+) -> tuple[float, ...]:
+    """``delivered_floor_c`` for each zone group, on its own figures; the house's one without groups."""
+    if not opt_config.zones:
+        return (delivered_floor_c(opt_config, state, when, holidays, outdoor_c, mold_series),)
+    banded = replace(opt_config, zone_bands=tuple(own_figures(opt_config, zone, None, ()) for zone in opt_config.zones))
+    return tuple(delivered_floor_c(own, state, when, holidays, outdoor_c, mold_series) for own in zone_configs(banded))
 
 
 def delivered_floor_c(
@@ -411,28 +425,81 @@ def delivered_floor_c(
     return min(floor, opt_config.min_temp)
 
 
+def _widened(config: dict[str, float], widen_by: tuple[float, ...]) -> dict[str, float]:
+    """``config`` with its floor lowered by each of ``widen_by`` (``solve_bands``)."""
+    if not widen_by:
+        return config
+    floor = config["min_temp"]
+    return {**config, "unwidened_min_temp": floor, "min_temp": widened_floor(floor, widen_by)}
+
+
+def _solve_fields(opt_config: OptimizationConfig, state: AwayState | None, widen_by: tuple[float, ...]) -> dict[str, Any]:
+    """``solve_bands``' comfort fields under ``state``: the house's, and with zone
+    groups ``zone_bands``, per group the fields its own figures decide under the
+    same rules (``zone_solver.own_figures``)."""
+    config: dict[str, Any] = _widened(_setback_fields(opt_config, state), widen_by)
+    if zones := getattr(opt_config, "zones", ()):
+        target = _setback_target(opt_config, state)
+        config["zone_bands"] = tuple(own_figures(opt_config, zone, target, widen_by) for zone in zones)
+    return config
+
+
+def _planned_fields(
+    opt_config: OptimizationConfig, state: AwayState | None, widen_by: tuple[float, ...],
+) -> dict[str, Any]:
+    """:func:`solve_bands`'s config fields over the whole plan: a return it reaches ends the setback inside it."""
+    fields: dict[str, Any] = _solve_fields(opt_config, state, widen_by)
+    if state is None or not state.active or (until := _planned_end(opt_config, state)) is None:
+        return fields
+    return {**_solve_fields(opt_config, None, widen_by), "away_until": until, "away_band": fields}
+
+
+def delivered_band(
+    opt_config: OptimizationConfig, state: AwayState | None, now: datetime, holidays: frozenset[date],
+) -> tuple[float, float]:
+    """The band's top and the highest comfort target of the 24 h from ``now``, °C, as the solve
+    holds them: set back while away, the configured ones from the planned end of it."""
+    config = replace(opt_config, holiday_dates=holidays, **_planned_fields(opt_config, state, ()))
+    return config.max_temp, max(
+        config.in_force_at(when).get_comfort_temp(when.hour + when.minute / 60.0, when)
+        for when in utc_step_starts(now, 96, timedelta(minutes=15)))
+
+
 def solve_bands(
-    opt_config: _SetbackConfig,
+    opt_config: OptimizationConfig,
     thermal_params: _SetbackThermal,
     state: AwayState | None = None,
     widen_by: tuple[float, ...] = (),
-) -> tuple[dict[str, float], dict[str, float]]:
+) -> tuple[dict[str, Any], dict[str, float | None]]:
     """The comfort fields one solve plans with, as values (#1736).
 
-    The configured ones, set back while away (never during recovery), then
-    the floor widened by each of ``widen_by`` in turn -- economy, an open
-    window -- and never below ``ECONOMY_ABSOLUTE_FLOOR``. Returned as the
-    configuration's fields and the thermal parameters'; nothing is written
-    into the objects they were read from, so nothing is unwound after the
-    solve and a write landing while it runs survives (#1517).
+    The configured ones, set back while away. A return the plan reaches ends
+    the setback inside it. The fields are then the configured ones, with the
+    set-back ones as ``away_band`` for the steps before ``away_until``. The
+    solve buys the recovery heat in the cheapest hours before the return.
+    A return it does not reach leaves one band for the whole plan, the
+    configured one once recovery is active. Hot water has one band per plan
+    and gets its configured minimum back when recovery starts.
+    A set-back solve also plans no hot-water draws, learned target or margin.
+    Each of ``widen_by`` -- economy, an open window -- then lowers the
+    floor, never below ``ECONOMY_ABSOLUTE_FLOOR`` and never raising one
+    already under it (#4430). The pre-widening floor rides along as
+    ``unwidened_min_temp`` so ``get_temp_bounds`` stops widened night
+    floors at the absolute one. With zone groups both the fields and
+    ``away_band`` carry the groups' own. Returned as the configuration's fields and
+    the thermal parameters'; nothing is written into the objects they were
+    read from, so nothing is unwound after the solve and a write landing
+    while it runs survives (#1517).
     """
-    config = _setback_fields(opt_config, state)
-    dhw = {n: getattr(thermal_params, n) for n in _DHW_FIELDS}
-    if _setback_target(state) is not None and state is not None:
+    config = _planned_fields(opt_config, state, widen_by)
+    floors = dict(zip(_DHW_FIELDS, (thermal_params.dhw_min_temp, thermal_params.dhw_idle_min_temp)))
+    dhw: dict[str, float | None] = {**floors}
+    if state is None or not state.active:
+        return config, dhw
+    if not state.recovery_active:
         floor = state.dhw_min_temperature or DEFAULT_AWAY_DHW_MIN_TEMP
-        dhw = {n: min(v, floor) for n, v in dhw.items()}
-    for by in widen_by:
-        config["min_temp"] = max(ECONOMY_ABSOLUTE_FLOOR, config["min_temp"] - by)
+        dhw = {**{n: min(v, floor) for n, v in floors.items()},
+               "dhw_daily_consumption": 0.0, "dhw_window_ready_energy": None, "dhw_ready_margin_c": 0.0}
     return config, dhw
 
 
@@ -538,25 +605,43 @@ async def _migrate_helpers(
     return payload
 
 
+def comfort_lookup(
+    opt_config: OptimizationConfig,
+    hass: Any,
+    holiday_entity: str | None,
+    now: datetime,
+) -> Callable[[datetime], float]:
+    """Comfort target in force at an instant, including holiday overrides."""
+    opt = replace(opt_config, holiday_dates=holiday_dates(hass, holiday_entity, now))
+
+    def _at(when: datetime) -> float:
+        local = dt_util.as_local(when) if when.tzinfo is not None else when
+        return opt.get_comfort_temp(local.hour + local.minute / 60.0, when=local)
+
+    return _at
+
+
 async def _apply_return(
     state: AwayState,
     return_time: datetime | None,
     now: datetime,
     comfort_temp: float,
     estimate_recovery: RecoveryEstimate,
+    comfort_at: Callable[[datetime], float] | None = None,
 ) -> None:
     if return_time is None:
         return
     if return_time.tzinfo is None and now.tzinfo is not None:
         return_time = return_time.replace(tzinfo=now.tzinfo)
     state.return_time = return_time
+    target = comfort_temp if comfort_at is None else comfort_at(return_time)
     hours_left = utc_elapsed_seconds(return_time, now) / 3600.0
     state.hours_until_return = hours_left
-    recovery_hours = await estimate_recovery(comfort_temp)
+    recovery_hours = await estimate_recovery(target)
     state.recovery_hours = recovery_hours
     if hours_left <= recovery_hours + RECOVERY_MARGIN_HOURS:
         state.recovery_active = True
-        state.target_temperature = comfort_temp
+        state.target_temperature = target
 
 
 async def resolve(
@@ -570,6 +655,7 @@ async def resolve(
     estimate_recovery: RecoveryEstimate,
     override_active: bool = False,
     override_return_time: datetime | None = None,
+    comfort_at: Callable[[datetime], float] | None = None,
 ) -> AwayState:
     """Work out whether we are away, and whether recovery should start."""
     state = AwayState(
@@ -581,10 +667,10 @@ async def resolve(
     if override_active:
         state.active = True
         state.source = "service"
-        state.target_temperature = config.away_temperature
+        state.target_temperature = state.setback_temperature = config.away_temperature
         state.dhw_min_temperature = config.away_dhw_min_temperature
         await _apply_return(
-            state, override_return_time, now, comfort_temp, estimate_recovery
+            state, override_return_time, now, comfort_temp, estimate_recovery, comfort_at
         )
         return state
 
@@ -596,7 +682,7 @@ async def resolve(
 
     state.active = True
     state.source = config.presence_entity or "manual"
-    state.target_temperature = config.away_temperature
+    state.target_temperature = state.setback_temperature = config.away_temperature
     state.dhw_min_temperature = config.away_dhw_min_temperature
 
     return_time = parse_return_time(return_raw)
@@ -611,7 +697,9 @@ async def resolve(
                     break
     if return_time is None:
         return_time = override_return_time
-    await _apply_return(state, return_time, now, comfort_temp, estimate_recovery)
+    await _apply_return(
+        state, return_time, now, comfort_temp, estimate_recovery, comfort_at
+    )
     return state
 
 

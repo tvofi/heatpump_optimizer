@@ -31,6 +31,7 @@ from typing import Any
 
 import numpy as np
 
+from .const import finite_float
 from .drift import utc_elapsed_seconds
 from .drift import stored_instant
 from .payload import ComfortLearning
@@ -70,6 +71,27 @@ class OverrideEvent:
     #: Price at the time, relative to the horizon mean. Above 1 means the plan
     #: was coasting through an expensive period, which is the informative case.
     relative_price: float = 1.0
+
+    @classmethod
+    def from_setpoint(
+        cls, requested: float, *, planned_setpoint: float, prices: list[dict[str, Any]],
+        spot: float | None, indoor_temp: float, when: datetime,
+    ) -> "OverrideEvent":
+        """The override a user's ``requested`` target makes against the plan.
+
+        Spot on BOTH sides of the price ratio: the denominator is a mean over
+        raw price entries, so a fee-inclusive numerator would inflate every
+        override's weight by the fee regardless of hour. No spot (#2229), or a
+        near-zero or negative mean, gives no relative price, so the event is
+        recorded neutral. A negative denominator would flip the sign, filing an
+        expensive-hour override as a cheap-hour complaint. A tiny one would let
+        a single override swamp the learner.
+        """
+        totals = [p.get("total", 0.0) for p in prices] or [1.0]
+        mean_price = float(np.mean([finite_float(p, 0.0) for p in totals]))
+        relative = spot / mean_price if spot is not None and mean_price > 1e-6 else 1.0
+        return cls(when=when, delta_c=float(requested) - planned_setpoint, indoor_temp=indoor_temp,
+                   planned_setpoint=planned_setpoint, relative_price=relative)
 
     def evidence(self) -> float:
         """Signed evidence contribution.
@@ -151,6 +173,27 @@ class ComfortLearner:
         # single clear complaint.
         self.evidence -= 0.35 * min(days, 7.0)
         self._maybe_adjust(now)
+
+    def observe_quiet_period(
+        self, now: datetime, *, prices: Any, power_schedule: Any, trajectory: Any,
+        dt_hours: float, comfort_temp_day: float, min_temp: float, days: float,
+    ) -> None:
+        """Record a quiet interval only when swinging would have paid for itself."""
+        arr = np.asarray(prices, dtype=float) if prices else None
+        if arr is None or arr.size == 0:
+            return
+        mean_price = float(np.mean(arr))
+        if mean_price <= 1e-6:
+            return
+        if float(np.max(arr) - np.min(arr)) / mean_price < 0.15:
+            return
+        heating_kwh = float(np.sum(np.asarray(power_schedule, dtype=float)) * dt_hours)
+        if heating_kwh < 1.0:
+            return
+        temps = np.asarray(trajectory, dtype=float)
+        span = float(np.max(temps) - np.min(temps))
+        band = max(0.5, comfort_temp_day - min_temp)
+        self.record_quiet_period(now, span, band, days=days)
 
     # -- adjustment ---------------------------------------------------------
 

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/supply_hold.py:_ends_soon CMP_BOUND b9d4bab8",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    if utc_elapsed_seconds(nxt, now) >= MIN_RUN.total_seconds() or step_supply(inp, boosts, nxt) is not False:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if utc_elapsed_seconds(nxt, now) > MIN_RUN.total_seconds() or step_supply(inp, boosts, nxt) is not False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

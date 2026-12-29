@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/price_tiles.py:<module> CONST 8ee18651",
+  "killed_by": "tests/features_plan.py",
+  "old": "PRICE_PERIOD_HOURS = 24.0",
+  "reason": "Recorded by the R12-CLASS-CLOSE-PRODUCT part 2 fixer (tests/features_plan.py, its header and the R12-CLASS-CLOSE-PRODUCT section, to the first red): CONST (`PRICE_PERIOD_HOURS = 48.0`) took it from rc=0 to rc=1."
+}

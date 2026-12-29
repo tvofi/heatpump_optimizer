@@ -12,22 +12,23 @@ backlog is explicit that this needs no new options. The derived facts
 ``ThermalParameters.from_config`` itself, so a picture can never disagree
 with what the model actually believes.
 
-**A slot that is empty is shown empty.** A diagram that silently omits an
-unconfigured sensor looks complete, and "looks complete" is worse than no
-diagram — the whole point is to reveal what is missing.
+**A slot included by ``slot_driven`` that is empty is shown empty.** Empty
+``ASSIGNED_ONLY`` rows are omitted until configured; other unconfigured sensors
+are shown so the diagram reveals what is missing.
 
 Kept free of Home Assistant imports so it can be unit-tested directly, like
 `manual_plan`, `mixing_valve` and `external_heat`.
 """
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, replace as dataclass_replace
 from typing import Any, Final
 
 import numpy as np
 
 from . import hybrid_source, mixing_valve, room_source
+from .entry_config import EntryConfig
 from .process_plant import describe_plant
 from .presets import EMITTER_FLOOR, EMITTER_RADIATORS, EMITTERS
 from .payload import SensorAdvisor, SensorAdvisorRow
@@ -48,28 +49,25 @@ from .const import (
     CONF_INDOOR_TEMP_ENTITY,
     CONF_LOWER_EMITTER,
     CONF_LOWER_FLOOR_TEMP_ENTITY,
-    CONF_MIXING_VALVE_TARGET,
     CONF_MIXING_VALVE_TARGET_ENTITY,
     CONF_OUTDOOR_TEMP_ENTITY,
     CONF_UPPER_EMITTER,
-    CONF_WOOD_TANK_VOLUME,
-    DEFAULT_WOOD_TANK_VOLUME,
     HOUSE_HEAT_LOSS_SCALE_MAX,
     HOUSE_HEAT_LOSS_SCALE_MIN,
     LOWER_FLOOR_LOSS_RATIO_MAX,
     LOWER_FLOOR_LOSS_RATIO_MIN,
     buffer_cooling_rate_bounds,
-    finite_float,
 )
 from .setup_slots import SLOTS as _SLOTS, slot_driven
-from .thermal_model import ThermalModel, ThermalParameters, ThermalState
+from .thermal_model import ThermalModel, ThermalParameters, ThermalState, dhw_enabled_from_config
+from .zone_groups import ZoneGroupSpec, zone_place
 
 
 #: Swedish text for everything ``describe_setup`` and ``render_text_summary``
 #: publish, keyed by the English string (D4-s2-81): the setup page and the
 #: diagram showed English on a Swedish install because the producers took no
-#: language. English is the key and the fallback, so an unlisted string, or any
-#: other language, reads as it always did. The card's own text is its own table.
+#: language. English is the key and the fallback, while ``_TRANSLATIONS``
+#: maps sv, de, fi, nb and da. The card's own text is its own table.
 _SV: dict[str, str] = {
     "Outdoor temperature": "Utetemperatur",
     "Solar radiation": "Solinstrålning",
@@ -130,6 +128,7 @@ _SV: dict[str, str] = {
     "Mixing valve": "Blandningsventil",
     "Hot water tank": "Varmvattentank",
     "Wood furnace tank": "Vedpannans tank",
+    "Also assigned": "Också tilldelat",
     "Outside": "Ute",
     "not configured": "inte konfigurerad",
     "used as a store up to": "används som lager upp till",
@@ -296,6 +295,7 @@ _DE: dict[str, str] = {
         "Warmwasserspeicher",
     "Wood furnace tank":
         "Holzkesselspeicher",
+    "Also assigned": "Außerdem zugewiesen",
     "Outside":
         "Außen",
     "not configured":
@@ -415,6 +415,7 @@ _FI: dict[str, str] = {
     "Mixing valve": "Sekoitusventtiili",
     "Hot water tank": "Käyttövesivaraaja",
     "Wood furnace tank": "Puukattilan varaaja",
+    "Also assigned": "Lisäksi määritetty",
     "Outside": "Ulkona",
     "not configured": "ei määritetty",
     "used as a store up to": "käytetään varastona enintään",
@@ -519,6 +520,7 @@ _NB: dict[str, str] = {
     "Mixing valve": "Shuntventil",
     "Hot water tank": "Varmtvannsbereder",
     "Wood furnace tank": "Vedkjeltank",
+    "Also assigned": "Også tildelt",
     "Outside": "Ute",
     "not configured": "ikke konfigurert",
     "used as a store up to": "brukes som lager opp til",
@@ -624,6 +626,7 @@ _DA: dict[str, str] = {
     "Mixing valve": "Blandeventil",
     "Hot water tank": "Varmtvandsbeholder",
     "Wood furnace tank": "Brændekedeltank",
+    "Also assigned": "Også tildelt",
     "Outside": "Ude",
     "not configured": "ikke konfigureret",
     "used as a store up to": "bruges som lager op til",
@@ -752,7 +755,7 @@ def _slot_extras(key: str, config: dict[str, Any]) -> dict[str, Any]:
     if key != CONF_MIXING_VALVE_TARGET_ENTITY:
         return {}
     return {
-        "manual_setpoint": finite_float(config.get(CONF_MIXING_VALVE_TARGET)) or 0.0
+        "manual_setpoint": EntryConfig.from_mapping(config).mixing_valve_target
     }
 
 
@@ -902,6 +905,12 @@ def _layouts_for(config: Mapping[str, Any]) -> list[Layout]:
     ]
 
 
+def layout_words(key: str, config: Mapping[str, Any], language: str) -> tuple[str, str]:
+    """Layout ``key``'s label and requirement as the setup page words them for this install."""
+    layout = next(one for one in _layouts_for(config) if one.key == key)
+    return _tr(layout.label, language), _tr(layout.requirement, language)
+
+
 def _positional(layout: Layout) -> Layout:
     """``layout`` with its text naming each floor by position."""
     label, description, requirement = _LAYOUT_TEXT_POSITIONAL[layout.key]
@@ -911,19 +920,36 @@ def _positional(layout: Layout) -> Layout:
 def _slot_labels(p: ThermalParameters, zone_emitters: Mapping[str, str | None]) -> dict[str, str]:
     """Every slot's title on this install, by what its probe measures.
 
-    The one table each published row naming a slot reads: the setup
-    diagram's slots and the sensor advisor's candidates. The floor-loop
-    return probe is drawn in the lower-zone box and sits on that zone's
+    Setup-diagram slot titles (``rank_sensor_gaps`` reads ``_SLOTS``
+    directly). The floor-loop return probe is drawn in the lower-zone box and sits on that zone's
     emitter loop, so a radiator answer names it as such. A buffer the model
     does not run as a store is the system's water, and its probe is titled
     by that role, as the card titles the box (R11 D12 G6).
     """
     labels = {key: label for key, _place, label, _domains, _class in _SLOTS}
-    if zone_emitters["lower_zone"] == "radiators":
+    if zone_emitters.get("lower_zone") == "radiators":
         labels[CONF_FLOOR_RETURN_TEMP_ENTITY] = "Radiator loop return"
     if not p.buffer_is_store:
         labels[CONF_BUFFER_TANK_TEMP_ENTITY] = "System water temperature"
     return labels
+
+
+def _zone_places(
+    two_zone: bool, zone_groups: Sequence[ZoneGroupSpec],
+) -> tuple[list[str], list[str], list[str], list[str]]:
+    """The zones' places: the ones this house has, every one a layout draws,
+    those behind its valve, and those a layout with a way around the valve feeds
+    there. The groups by their own answer, else the upper and the lower floor."""
+    if zone_groups:
+        places = [zone_place(group.group_id) for group in zone_groups]
+        around = [zone_place(group.group_id) for group in zone_groups if group.bypasses_valve]
+        return places, places, [place for place in places if place not in around], around
+    floors = ["upper_zone", "lower_zone"]
+    return floors if two_zone else floors[:1], floors, floors[:1], floors[1:]
+
+
+def _feeding(source: str, places: Sequence[str]) -> list[tuple[str, str]]:
+    return [(source, place) for place in places]
 
 
 def layout_edges(
@@ -934,6 +960,7 @@ def layout_edges(
     dhw_coil: bool = False,
     dhw: bool = False,
     combi: bool = False,
+    zone_groups: Sequence[ZoneGroupSpec] = (),
 ) -> list[tuple[str, str]]:
     """The drawn edge set of a layout under this configuration's flags.
 
@@ -942,26 +969,26 @@ def layout_edges(
     lower-floor edge, a house without a furnace has no wood chain — and
     both the drawing and the editor's matching must agree on the composed
     set, so it is composed here, once.
+
+    ``zone_groups`` are drawn in place of the floors where a house has them,
+    each at its own ``zone_place``. A layout that feeds one floor around the
+    valve feeds the groups that bypass it that way.
     """
+    drawn, every, valved, around = _zone_places(two_zone, zone_groups)
     edges: list[tuple[str, str]] = [("heat_pump", "buffer_tank")]
     # The single-tank wood chain: the furnace tank's heat folded into the HP
     # tank. Drawn tank-to-tank since v4.0.0 — the wood-side blending valve
     # used to be a box of its own, which modelled nothing, could not be
-    # removed, and drew a device nobody owns (#40 feedback, item 3). Only
-    # two_tank_4way replaces this chain.
+    # removed, and drew a device nobody owns (#40 feedback, item 3).
+    # ``two_tank_4way`` and ``slab_shunt`` omit this chain.
     wood_chain = [("wood_tank", "buffer_tank")]
     if key == TOPOLOGY_NO_VALVE:
-        edges.append(("buffer_tank", "upper_zone"))
-        if two_zone:
-            edges.append(("buffer_tank", "lower_zone"))
+        edges.extend(_feeding("buffer_tank", drawn))
         if wood:
             edges.extend(wood_chain)
     elif key == TOPOLOGY_SINGLE_TANK_VALVE:
-        edges.extend(
-            [("buffer_tank", "mixing_valve"), ("mixing_valve", "upper_zone")]
-        )
-        if two_zone:
-            edges.append(("mixing_valve", "lower_zone"))
+        edges.append(("buffer_tank", "mixing_valve"))
+        edges.extend(_feeding("mixing_valve", drawn))
         if wood:
             edges.extend(wood_chain)
     elif key == TOPOLOGY_TWO_TANK_4WAY:
@@ -969,8 +996,7 @@ def layout_edges(
             [
                 ("buffer_tank", "mixing_valve"),
                 ("wood_tank", "mixing_valve"),
-                ("mixing_valve", "upper_zone"),
-                ("mixing_valve", "lower_zone"),
+                *_feeding("mixing_valve", every),
             ]
         )
         if dhw_coil:
@@ -979,8 +1005,8 @@ def layout_edges(
         edges.extend(
             [
                 ("buffer_tank", "mixing_valve"),
-                ("mixing_valve", "upper_zone"),
-                ("buffer_tank", "lower_zone"),
+                *_feeding("mixing_valve", valved),
+                *_feeding("buffer_tank", around),
             ]
         )
         if wood:
@@ -989,9 +1015,9 @@ def layout_edges(
         edges.extend(
             [
                 ("buffer_tank", "mixing_valve"),
-                ("mixing_valve", "upper_zone"),
+                *_feeding("mixing_valve", valved),
                 ("buffer_tank", "slab_shunt"),
-                ("slab_shunt", "lower_zone"),
+                *_feeding("slab_shunt", around),
             ]
         )
     else:
@@ -1011,15 +1037,21 @@ def layout_edges(
 
 
 def _zone_emitters(
-    config: Mapping[str, Any], *, two_zone: bool
+    config: Mapping[str, Any], *, two_zone: bool, zone_groups: Sequence[ZoneGroupSpec] = (),
 ) -> dict[str, str | None]:
     """Each drawn zone's emitter answer, by place (R11 D12 P2-G4).
 
     The model puts the emitter loop on the lower answer whether or not there
     are two zones (``presets.derive``), so the single-zone house, drawn at
     ``upper_zone``, is the lower answer. An answer not given, or not one of
-    ``EMITTERS``, is None, and the card draws the box's positional type.
+    ``EMITTERS``, is None, and the card draws the box's positional type. A
+    zone group states its own.
     """
+    if zone_groups:
+        return {
+            zone_place(group.group_id): EMITTER_FLOOR if group.emitter_kind == "slab" else EMITTER_RADIATORS
+            for group in zone_groups
+        }
 
     def answer(key: str) -> str | None:
         value = config.get(key)
@@ -1047,7 +1079,7 @@ def describe_setup(
     """
     p = ThermalParameters.from_config(config)
     valve = mixing_valve.is_throttling(p.mixing_valve_mode)
-    zone_emitters = _zone_emitters(config, two_zone=p.two_zone_enabled)
+    zone_emitters = _zone_emitters(config, two_zone=p.two_zone_enabled, zone_groups=p.zone_groups)
     labels = _slot_labels(p, zone_emitters)
     # Whether the wood tank is simulated as its own store, or folded into the
     # heat-pump tank. Both read from the model, never re-derived here, so a
@@ -1098,6 +1130,7 @@ def describe_setup(
         dhw_coil=p.dhw_coil_active,
         dhw=p.dhw_enabled,
         combi=p.combi_tank_active,
+        zone_groups=p.zone_groups,
     )
     catalog = [
         {
@@ -1114,7 +1147,7 @@ def describe_setup(
             "valid": layout.selectable
             and topology_layout_valid(
                 layout.key,
-                two_zone=p.two_zone_enabled,
+                two_zone=p.several_zones,
                 throttling=valve,
                 wood_probe=p.wood_tank_configured,
             ),
@@ -1125,6 +1158,7 @@ def describe_setup(
                 dhw_coil=p.dhw_coil_active,
                 dhw=p.dhw_enabled,
                 combi=p.combi_tank_active,
+                zone_groups=p.zone_groups,
             )],
         }
         for layout in _layouts_for(config)
@@ -1165,8 +1199,7 @@ def describe_setup(
         },
         "wood": {
             "present": wood,
-            "volume_l": finite_float(config.get(CONF_WOOD_TANK_VOLUME))
-            or DEFAULT_WOOD_TANK_VOLUME,
+            "volume_l": EntryConfig.from_mapping(config).wood_tank_volume,
         },
         "slots": slots,
         "sensor_gaps": rank_sensor_gaps(config, language=language),
@@ -1230,7 +1263,12 @@ def _hybrid_summary(hy: dict[str, Any], t: Any) -> list[str]:
     return lines
 
 
-def render_text_summary(setup: dict[str, Any]) -> str:
+def _undrawn_section(undrawn: Iterable[tuple[str, str | list[str]]], t: Any) -> list[str]:
+    rows = [f"  * {label}: {value if isinstance(value, str) else ', '.join(value)}" for label, value in undrawn]
+    return ["\n".join([t("Also assigned"), *rows])] if rows else []
+
+
+def render_text_summary(setup: dict[str, Any], undrawn: Iterable[tuple[str, str | list[str]]] = ()) -> str:
     """The read-only overview for the config flow, as monospaced markdown.
 
     Item 32's recommended staging: a picture of what is configured so far,
@@ -1238,6 +1276,9 @@ def render_text_summary(setup: dict[str, Any]) -> str:
     as markdown, and a fenced block is the one drawing surface that needs no
     endpoint, no authentication story and no frontend support beyond what
     every install already has.
+
+    ``undrawn`` is the label and entities of each setting ``setup`` draws no
+    slot for; they close the list under their own heading.
     """
     valve = mixing_valve.is_throttling(setup["valve_mode"])
     # Absent on descriptions captured before issue #40, and false is the
@@ -1315,6 +1356,8 @@ def render_text_summary(setup: dict[str, Any]) -> str:
     outside = [t("Outside")]
     outside += _slot_lines(setup, "outdoor")
     parts.append("\n".join(outside))
+
+    parts += _undrawn_section(undrawn, t)
 
     gap_lines = _sensor_gap_lines(setup)
     if gap_lines:
@@ -1402,10 +1445,6 @@ def rank_sensor_gaps(
 
     A configured slot ranks 0. Peak costs come from ``metering_windows``.
     """
-    labels = {
-        key: _tr(label, language)
-        for key, _place, label, _domains, _class in _SLOTS
-    }
     rows = (
         (
             CONF_HOUSE_POWER_ENTITY,
@@ -1434,6 +1473,11 @@ def rank_sensor_gaps(
             else dhw_coast_miss_sek(dhw_extra_kwh, dhw_price),
         ),
     )
+    asked = {key for key, _sek in rows}
+    labels = {
+        key: _tr(label, language)
+        for key, _place, label, _domains, _class in _SLOTS if key in asked
+    }
     ranked: list[dict[str, Any]] = [
         {
             "key": key,
@@ -1524,13 +1568,14 @@ _ADVISOR_UNPRICED: dict[str, str] = {
     # Feeds ``update_slab_from_return_temp`` -- a state estimate, not a
     # learned parameter with a clamp band.
     CONF_FLOOR_RETURN_TEMP_ENTITY: "state_estimate",
-    # The DHW learners fit the draw profile and coast hours, neither of
-    # which is a ``ThermalParameters`` scalar with a published band.
+    # The DHW learners fit the draw profile, coast hours, and ``dhw_cooling_rate``
+    # (which has ``DHW_COOLING_RATE_MIN``/``MAX`` on ``ThermalParameters``).
     CONF_DHW_TEMP_ENTITY: "no_clamped_parameter",
 }
 
 #: One replay's shape. 48 steps at the learner's own 0.25 h interval is a
-#: 12 h window -- two of the learner's maximum sample intervals, long enough
+#: 12 h window -- eight times ``HOUSE_LOSS_MAX_SAMPLE_HOURS`` (1.5 h) and
+#: twice ``DHW_COOLING_MAX_SAMPLE_HOURS`` (6 h), long enough
 #: that every band below has visibly separated the trajectories. The power
 #: is the install's own measured mean where history exists, and half the
 #: configured maximum otherwise: the duty a plan actually holds over an
@@ -1538,8 +1583,8 @@ _ADVISOR_UNPRICED: dict[str, str] = {
 _ADVISOR_REPLAY_STEPS: Final = 48
 _ADVISOR_DUTY_FRACTION: Final = 0.5
 
-#: The state variables the spread is measured over: every temperature the
-#: model predicts about this install. The max over them is the candidate's
+#: The state variables the spread is measured over (excludes
+#: ``wood_tank_temperature``). The max over them is the candidate's
 #: weight -- "how far apart the model's own predictions sit across the band
 #: this sensor would pin down" -- one number in one unit, comparable across
 #: lanes because every lane's parameter multiplies one of these terms.
@@ -1607,6 +1652,22 @@ def _advisor_spread_c(
     )
 
 
+def _advisor_candidates(config: Mapping[str, Any], params: ThermalParameters) -> list[str]:
+    """Unconfigured advisor slots admitted by the configured plant (#4585).
+
+    ``CONF_DHW_TEMP_ENTITY`` is excluded when asking DHW presence so an empty
+    string cannot self-enable it. ``buffer_tank_temp_entity`` stays admitted
+    because ``describe_setup`` models ``buffer_tank`` on every plant.
+    """
+    raw = [key for key in _ADVISOR_CANDIDATES if not config.get(key)]
+    without_dhw = {k: v for k, v in config.items() if k != CONF_DHW_TEMP_ENTITY}
+    admitted = {
+        CONF_LOWER_FLOOR_TEMP_ENTITY: params.two_zone_enabled,
+        CONF_DHW_TEMP_ENTITY: dhw_enabled_from_config(without_dhw),
+    }
+    return [key for key in raw if admitted.get(key, True)]
+
+
 def rank_sensor_advisor(
     config: Mapping[str, Any],
     hp_kw: Sequence[float] = (),
@@ -1614,8 +1675,8 @@ def rank_sensor_advisor(
 ) -> SensorAdvisor | None:
     """Rank unconfigured optional temperature sensors by model spread (#1269).
 
-    The inverse of `rank_sensor_gaps`: that prices what the absence of a
-    CONFIGURED sensor costs per month; this says how much the thermal
+    The inverse of `rank_sensor_gaps`: that prices what the absence of an
+    UNCONFIGURED sensor costs per month; this says how much the thermal
     model's own predictions would tighten if each UNCONFIGURED optional
     temperature sensor were added. The proxy is structural, and honest
     about being a prior rather than a measurement: for every candidate
@@ -1630,10 +1691,10 @@ def rank_sensor_advisor(
     slot configured), so a fully wired install publishes no attribute at
     all -- the #1260 absence pattern.
     """
-    candidates = [key for key in _ADVISOR_CANDIDATES if not config.get(key)]
+    params = ThermalParameters.from_config(dict(config))
+    candidates = _advisor_candidates(config, params)
     if not candidates:
         return None
-    params = ThermalParameters.from_config(dict(config))
     samples = [float(v) for v in hp_kw if isinstance(v, (int, float))]
     power = (
         sum(samples) / len(samples)
@@ -1644,7 +1705,7 @@ def rank_sensor_advisor(
     # band it may move within; the gates are the learners' own preconditions
     # in the coordinator, cited per row.
     lanes: dict[str, tuple[str, float, float]] = {
-        # ``_async_learn_house_heat_loss`` needs the OBSERVED indoor
+        # ``ThermalLearning._async_learn_house`` needs the OBSERVED indoor
         # temperature; without the entity no independent measurement
         # exists and the scale sits at its prior.
         CONF_INDOOR_TEMP_ENTITY: (
@@ -1659,7 +1720,7 @@ def rank_sensor_advisor(
             LOWER_FLOOR_LOSS_RATIO_MIN,
             LOWER_FLOOR_LOSS_RATIO_MAX,
         ),
-        # ``_async_learn_buffer_cooling`` runs only on a live buffer
+        # ``ThermalLearning.async_learn_buffer`` runs only on a live buffer
         # reading; the band is the tank's own insulation bounds.
         CONF_BUFFER_TANK_TEMP_ENTITY: (
             "buffer_cooling_rate",

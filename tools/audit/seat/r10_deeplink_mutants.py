@@ -3,20 +3,26 @@
 
 Metric, one line per plant: `RESULT mutant=<name> rc=<rc> fails=<n>`, then the
 failing check names. Each plant is a set of exact one-occurrence replacements
-in the card (or, for M3, in tests/card.mjs); the driver applies one plant, runs
-`node tests/card.mjs`, restores the file byte for byte, and refuses to start on
-a dirty tree. Expected: every plant rc=1 with fails>=1 -- a FAIL line, not a
-crash; a plant that kills only by crashing the run prints its tail.
+in the card (or, for the X lines, in tests/card.mjs). The driver applies one
+plant, runs `node tests/card.mjs`, restores the file byte for byte, and refuses
+to start on a dirty tree or an unplanted run that is not green. Expected: every
+plant rc=1 with fails>=1 -- a FAIL line, not a crash -- except the GREEN ones
+below (`GREEN`: rc=0 fails=0) and paired X plants whose name names a line as
+what closes a plant (expected green unless listed in `X_CLOSES_RED`; standalone
+`X<n>_...` plants are reported and not graded). The run exits 1 and names each
+plant that reads ERR (stale anchor), gets the wrong verdict or crashes without a
+FAIL line.
 
 Plants:
-  M1-M6    the fixer's round-1 mutants (haLink routes, PENDING, reach, focus,
-           stale row).
-  R4-R7d   the review's round-1 to round-3 plants and the fixer's variants
+  M1,M2,   the fixer's #2283 mutants (haLink routes, reach, focus). M3 and
+  M4,M5    M6 (a PENDING row and its stale refusal) are retired: the card has
+           no unconverted link left and PENDING is empty.
+  R4-R7d   the #2283 reviews' plants and the fixer's variants
            (registry lookup ignored, anchor, hass-more-info, setAttribute).
-  N1-N5,   the round-3 review's mut3.py, verbatim: replaceState, open and
+  N1-N5,   a #2283 review's plants, verbatim: replaceState, open and
   H1-H10   location navigations, in and out of try; href in eight spellings,
            on a selector the stub resolves (".zz") and one it cannot ("a.zz").
-  K*       the round-4 review's mut4.py (#2317), and this fix's isolating
+  K*       a #2283 review's plants (#2317), verbatim, and this fix's isolating
            variants of them: a bare open() on a row nothing rendered, the
            Navigation API under three spellings, a form's action, and an
            Event-built more-info. K5r and K3c are the review's own controls:
@@ -24,18 +30,18 @@ Plants:
   W*       two seams this fix found for itself: a global the census cannot see
            the use of, read behind a feature test, and the history object's own
            back step behind a name built at run time.
-  Z2, Z3   the round-5 review's two written spellings in the chart's undriven
-           keydown handler -- an indirect open (`globalThis.open.call(...)`)
-           and `navigateTo ("...")` with a space before the paren -- plus the
+  Z2, Z3   a #2345 review's two written spellings in the chart's undriven
+           keydown handler. They are an indirect open (`globalThis.open.call(...)`) and
+           `navigateTo ("...")` with a space before the paren. Also here are the
            other written invocation forms the name rules must catch (`.apply`,
            a computed key, `Reflect.apply`, `.call` on the reach side, a
            newline before the paren). Z3c is the control: the standard spelling
            in the same position is red on reach.
-  V1-V13   the round-7 review's written programmatic form (#2345) and its
-           isolating variants: createElement("form") (V2, V13 upper case), an
+  V1-V13   the #2345 review's written programmatic form and its
+           isolating variants. They are createElement("form") (V2, V13 upper case), an
            action written through setAttribute (V3), createAttribute (V9),
            setAttributeNS (V12), Reflect.set (V7), Object.assign (V8) or a
-           computed key (V11), and a submit by name (V4), computed key (V5),
+           computed key (V11). They also include a submit by name (V4), computed key (V5),
            requestSubmit (V6) or .call (V10). Since R10-DEEPLINK-HANDLERS the
            keydown they sit in is driven, so each is the dynamic arm's except
            the submits, which the bare `submit` / `requestSubmit` names
@@ -44,7 +50,7 @@ Plants:
            refused it.
   T1c,T2c  a press that throws, or rejects, only inside the census. The card
            tells the census by the selector-list shim it alone installs: since
-           round 3 the navigation surface is the same object everywhere, so
+           #2452 the navigation surface is the same object everywhere, so
            the census's one-parameter `open` is no longer a tell.
   Y1       the residual's witness, expected GREEN: a run-time name written
            through a selector the stub DOM cannot resolve (see the census's
@@ -56,28 +62,28 @@ Plants:
            beside it: if the mutant alone leaves the plant green, the plant's
            catch DEPENDS on that line. Read each alone and paired; the body
            of the pull request that added a line records both verdicts.
-  RV1-RV7  the round-8 review's written spellings in the chart's keydown
+  RV1-RV7  the #2345 review's written spellings in the chart's keydown
            handler, which R10-DEEPLINK-HANDLERS drives: expected RED. RV1-RV3
-           and RV5-RV7 are red on the drive; RV4 is a form appended to
+           and RV5-RV7 are red on the drive. RV4 is a form appended to
            document.body and submitted by a button's click(), the same shape
-           as RD4, so it is red on the document-level read, not on the drive
-           -- RD4's entry below states that read. RV1c and RV5c, their
+           as RD4, so it is red on the document-level read, not on
+           the drive. `RD4-RD6c` below states that read. RV1c and RV5c, their
            controls, stay red.
   RD4-RD6c markup appended outside the shadow root inside a driven press
-           (rounds 9 and 10): RD4 a form submitted by click(), RD6 an anchor
-           with a run-time-built href, click()ed -- expected RED under the
-           document-level read; RD5 and RD6c, the same elements in the shadow
+           (the #2345 reviews): RD4 a form submitted by click(), RD6 an anchor
+           with a run-time-built href, click()ed. Each is expected RED under the
+           document-level read. RD5 and RD6c, the same elements in the shadow
            root, stay red.
   RD7      a detached anchor, never appended, built href, click()ed: RED, the
            read covers every element the document made.
-  RD8      the residual's stub-fidelity witness, expected GREEN: markup with a
-           built name inserted through insertAdjacentHTML, which the stub does
-           not implement.
+  RD8      markup with a built name inserted through insertAdjacentHTML in an
+           unlisted function: expected RED since #4935 added 'every place
+           that builds markup is listed' (still misses the stub's read).
   AL1,KD1, navigation reached only with every modifier held (AL1), under one
   FT1,ON1  key literal (KD1), in a handler a drive registers (FT1, the slot
            menu's Escape), and a handler wired as an `on<event>` property
            (ON1): each RED, and each green beside the X line that closes it.
-  OWN1-3   the #2452 round-1 review's plants (its own_plants.py, verbatim) in
+  OWN1-3   a #2452 review's plants (verbatim) in
            the driven chart keydown: a head meta refresh, and the location
            object's pathname and search setters under a built name. OWN2c,
            its href control, stays red.
@@ -85,8 +91,8 @@ Plants:
   I*,MR*,  member, alias, interface or element through which a browser leaves
   B*,UQ*,  the page": each URL part of the location object (hash, host,
   TM*      hostname, port, protocol), its reload, a write through
-           Object.assign, the location assigned whole on the global, the
-           window and the document, the location reached through every alias
+           Object.assign, the location assigned whole on the global, the window and
+           the document, the location reached through every alias
            of the window (top, parent, frames, window.self, defaultView), the
            history and Navigation members reached through their interface's
            prototype, the document's open / write / writeln, the refresh
@@ -96,38 +102,52 @@ Plants:
            timer the handler starts. Each RED. LRc, MRc and TMc are their
            controls, GREEN: a location read, a meta that is no pragma, and a
            timer that does nothing.
-  REV_*,   the round-2 review's plants (its rev_plants.py, verbatim): a
+  REV_*,   a #2452 review's plants (verbatim): a
   CAP*,    reference to the surface taken when the card LOADS (REV_CAP1-4),
   TMX      deferred work five timers deep, an svg anchor's xlink:href in
-           markup, and its other probes; and the captured-at-load class beyond
-           them -- document.write, the element factory, CustomEvent,
+           markup, and its other probes. Beyond them is the
+           captured-at-load class: document.write, the element factory, CustomEvent,
            setTimeout, the registration method, the Navigation API, the
            History prototype, the location's own descriptor and a window
-           alias, each taken at load (CAP5-CAP13) -- and a timer chain 80 deep
+           alias, each taken at load (CAP5-CAP13). Last is a timer chain 80 deep
            (TMX), past the settle cap, refused as unsettled. Each RED;
            REV_CAP4c and REV_XL1c, the review's controls, stay red.
 
     python3 tools/audit/seat/r10_deeplink_mutants.py [plant ...]
+    python3 tools/audit/seat/r10_deeplink_mutants.py --null
+    python3 tools/audit/seat/r10_deeplink_mutants.py --self-test
 
-Run from the worktree root after `PYTHONPATH=tests/hastub python3
-tests/plan_view.py` (card.mjs reads its payload). Null control: run with no
-plant applied (`--null`), which must print rc=0 fails=0. Each plant's node
+Run after `PYTHONPATH=tests/hastub python3 tests/plan_view.py` (card.mjs reads
+its payload). Null control: run with no plant applied (`--null`), which must
+print rc=0 fails=0. `--self-test` runs no plant: it checks every anchor still
+applies. Each plant's node
 runs with `--max-old-space-size=4096`, because the census's live set is past
 node's default old space (`run()` records the measurement).
 """
+import contextlib
+import io
+import re
 import subprocess
 import sys
+import tempfile
+from pathlib import Path
+from unittest import mock
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "dev" / "audit" / "harnesses"))
+import mutant_guard  # noqa: E402 -- restores on a kill and refuses a leftover mutant
+
+ROOT = Path(__file__).resolve().parents[3]
 
 CARD = "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js"
 TEST = "tests/card.mjs"
 P = "/config/integrations/integration/heatpump_optimizer"
 # A navigation in a pressed act branch: the Health page's Show, which R10-UX-HEALTH
 # converted from the bare `navigateTo(SETTINGS_PATH)` this anchor first named.
-NAV = '        openHaLink(host, "entities", null);\n        return;\n      } else if (act === "diagnostics")'
+NAV = '      openHaLink(host, "entities", null);\n      return;\n    } else if (act === "diagnostics")'
 DIAG = '<button type="button" class="fact-act" data-act="diagnostics">'
-LOOP = '  for (const btn of root.querySelectorAll(".fact-act")) {\n    btn.addEventListener("click", async (ev) => {'
-DISMISS = "        dismissFeedback();\n        host._render();\n        return;"
-STOP = "      stop(ev);\n      const act = btn.dataset.act;"
+LOOP = '  onButton(root, ".fact-act", async (btn, ev) => {'
+DISMISS = "      dismissFeedback();\n      host._render();\n      return;"
+ACT = "    const act = btn.dataset.act;"
 EVENT = 'host.dispatchEvent(new CustomEvent(%s, { detail: { entityId: "sensor.x" }, bubbles: true, composed: true }));'
 RUNTIME_MORE_INFO = '["hass", "more", "info"].join("-")'
 
@@ -154,7 +174,7 @@ def test(old, new):
     return [(TEST, old, new)]
 
 
-# The four nav-less spellings the round-4 review planted, and this fix's
+# The four nav-less spellings a #2283 review planted, and this fix's
 # isolating variants of them.
 K5 = card(DISMISS, '        open("/config/entities", "_self");\n' + DISMISS)
 K5B = card(DISMISS, '        globalThis["open"]("/config/entities", "_self");\n' + DISMISS)
@@ -163,15 +183,15 @@ K2B = after_nav('{ const f = document.createElement("form"); f.setAttribute("act
 K3T = after_nav('try { const ev = new Event(%s, { bubbles: true, composed: true }); ev.detail = { entityId: "sensor.x" }; globalThis.dispatchEvent(ev); } catch (_e) { /* no router */ }' % RUNTIME_MORE_INFO)
 KEYDOWN = '      const wantsRemove = key === "Delete" || key === "Backspace";'
 Z_KEYDOWN = card(KEYDOWN, '      open("/config/entities", "_self");\n' + KEYDOWN)
-# The round-5 review's two written spellings that passed both arms in that same
+# A #2345 review's two written spellings that passed both arms in that same
 # unreached handler: an indirect `open` (`open.call(` names the member without
 # matching a `open(` token) and `navigateTo` split from its `(` by a space. Z3c
 # is the control: the standard spelling in the same position is red on reach,
 # so the space alone is what hid the call.
 Z2_KEYDOWN_OPEN_CALL = card(
     KEYDOWN, '      globalThis.open.call(globalThis, "/config/entities", "_self");\n' + KEYDOWN)
-# The other written ways to invoke the member by name, so the round closes the
-# CLASS the review's spelling belongs to rather than that one spelling: an
+# The other written ways to invoke the member by name, so the list closes the
+# CLASS the review's spelling belongs to rather than that one spelling. They are an
 # `.apply`, a computed string key, a function value handed to `Reflect.apply`,
 # and the same on the reach side. Each must be refused by the census's name
 # rules in that unreached handler.
@@ -185,14 +205,14 @@ Z3_KEYDOWN_NAV_SPACE = card(KEYDOWN, '      navigateTo ("/config/entities");\n' 
 Z3B_KEYDOWN_NAV_CALL = card(KEYDOWN, '      navigateTo.call(globalThis, "/config/entities");\n' + KEYDOWN)
 Z3D_KEYDOWN_NAV_NEWLINE = card(KEYDOWN, '      navigateTo\n        ("/config/entities");\n' + KEYDOWN)
 Z3C_KEYDOWN_NAV_SPACE_CONTROL = card(KEYDOWN, '      navigateTo("/config/entities");\n' + KEYDOWN)
-# The round-7 review's plant (#2345): a form built, given an action and
+# A #2345 review's plant: a form built, given an action and
 # submitted entirely by name, in that same undriven keydown handler. The
 # written `"form"` and `"action"` strings matched neither markup row
 # (`/<form\b/`, `action\s*=`) and `submit` was on no list, so it passed both
 # arms. V2-V10 isolate each written spelling the class admits -- creating the
 # form by name, writing its action through an attribute, a member, a
 # computed key or a setter, and submitting it by name directly, indirectly or
-# through a computed key -- so the surface closes the CLASS rather than this
+# through a computed key. So the surface closes the CLASS rather than this
 # one plant. Every one is a written spelling; a name BUILT at run time stays
 # the residual the census states.
 V1_KEYDOWN_PROGRAMMATIC_FORM = card(
@@ -292,11 +312,11 @@ X21 = test('        const keys = base.has("key") || base.has("code") ? [undefine
 X22 = test('      for (let j = 0; j < (first.has("target") ? nt : 1); j++) {', '      for (let j = 0; j < 1; j++) {')
 X23 = test('      if (f.type === "click" || !(isDoc(f.on) || madeNow.has(f.on))) continue;', '      continue;')
 X24 = test('    inline.size === 0, [...inline].join(", "));', '    true, [...inline].join(", "));')
-X25 = test('    .filter(([l]) => /\\baddEventListener\\s*\\(/.test(l)).map(([, i]) => i + 1);',
-           '    .filter(([l]) => /\\baddEventListener\\s*\\(/.test(l)).map(([, i]) => i + 1).filter((i) => driven.has(i));')
-# #2452 round 1: the location object's every member, its aliases, the
+X25 = test('&& !inOwner(i + 1))\n    .map(([, i]) => i + 1);',
+           '&& !inOwner(i + 1))\n    .map(([, i]) => i + 1).filter((i) => driven.has(i));')
+# #2452: these plants cover the location object's every member, its aliases, the
 # interfaces, the document's page-replacing members, the refresh pragma and
-# markup the stub's parser drops, and deferred work -- each in the driven
+# markup the stub's parser drops, and deferred work. Each is in the driven
 # chart keydown, each name built so the static arm cannot see it.
 LOC = 'globalThis[["loc", "ation"].join("")]'
 BUILT_LOC = '[["loc", "ation"].join("")]'
@@ -319,10 +339,10 @@ IH = kd('try { globalThis[["Hist", "ory"].join("")].prototype[["push", "State"].
 DW = kd('try { document[["wri", "te"].join("")]("<p>x</p>"); } catch (_e) {}')
 UQ1 = kd('try { document.body.innerHTML += `<a ${%s}=/config/integrations>x</a>`; } catch (_e) {}' % HREF)
 TM1 = kd('setTimeout(() => { try { globalThis.history.back(); } catch (_e) {} }, 50);')
-# #2452 round 3: a reference to the surface taken when the card LOADS, before
-# the census switches its recorders on (the round-2 review's rev_plants.py,
-# verbatim, and the class it belongs to: every member, factory, timer, event
-# class and registration method the census records through, captured at load).
+# #2452: a reference to the surface taken when the card LOADS, before
+# the census switches its recorders on (a #2452 review's plants,
+# verbatim, and the class they belong to). That is every member, factory, timer, event
+# class and registration method the census records through, captured at load.
 TOP = "function navigateTo("
 def at_load(stmt, use):
     return card(TOP, stmt + "\n" + TOP) + kd(use)
@@ -336,10 +356,10 @@ CAP9 = at_load('const __capAdd = HTMLElement.prototype.addEventListener;',
                'try { const el = document.createElement("div"); __capAdd.call(el, "keyup", () => { try { globalThis.history.back(); } catch (_e) {} }); } catch (_e) {}')
 TMX = kd('{ const go = (n) => setTimeout(() => { if (n) go(n - 1); else { try { globalThis.history.back(); } catch (_e) {} } }); go(80); }')
 XL1 = kd('try { document.body.innerHTML += `<svg><a xlink:${%s}="%s"><text>x</text></a></svg>`; } catch (_e) {}' % (HREF, P))
-X34 = [(TEST, 'const cardSrc = fs.readFileSync("custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js","utf8");\nvm.runInContext(cardSrc, ctx);\n',
-        'const cardSrc = fs.readFileSync("custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js","utf8");\n'),
-       (TEST, '// --- A browser\'s navigation surface, live before the card loads (R10-DEEPLINK) --\n',
-        'vm.runInContext(fs.readFileSync("custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js","utf8"), ctx);\n// --- A browser\'s navigation surface, live before the card loads (R10-DEEPLINK) --\n')]
+CARD_LOAD = 'vm.runInContext(cardSrc, ctx);\n'
+SURFACE = '// --- A browser\'s navigation surface, live before the card loads (R10-DEEPLINK) --\n'
+X34 = [(TEST, CARD_LOAD, ''),
+       (TEST, SURFACE, 'vm.runInContext(fs.readFileSync("%s","utf8"), ctx);\n' % CARD + SURFACE)]
 X35 = test("      threw.push(`${key}: deferred work had not settled after ${SETTLE_CAP} rounds`);\n", '')
 X36 = [(TEST, '      for (const at of ["href", "xlink:href", "action", "formaction"]) {', '      for (const at of ["href", "action", "formaction"]) {'),
        (TEST, '  const MARKUP_WAY_OUT = /\\s(?:xlink:)?(href|action|formaction)', '  const MARKUP_WAY_OUT = /\\s(href|action|formaction)')]
@@ -351,22 +371,20 @@ PLANTS = {
     # Round 1 (fixer).
     "M1_options_drops_entry": card('`${SETTINGS_PATH}#${q("config_entry", entryId)}`', "SETTINGS_PATH"),
     "M2_entity_drops_settings_view": card('}&${q("more-info-view", "settings")}`', "}`"),
-    "M3_delete_advisor_pending_row": [(TEST, '    "advisor:settings": { group: "R10-ADVISOR", path: BARE },\n', "")],
     "M4_unreached_link_site": card("function healthPageHtml(host) {",
                                    'function unreachedLink(host) { openHaLink(host, "entities"); }\n\nfunction healthPageHtml(host) {'),
     "M5_openPicker_no_focus": card("    this.pickerFocus = !!viaKeyboard;", "    this.pickerFocus = false;"),
-    "M6_convert_advisor_settings": card("        navigateTo(SETTINGS_PATH);", '        await openHaLink(host, "options");'),
     # Rounds 1-3 (review) and the fixer's variants.
     "R4_entry_ignored": card("    return (reg && reg.config_entry_id) || null;", "    return null;"),
     "R5_anchor_href": card(DIAG, f'<a href="{P}">open</a>' + DIAG),
-    "R6_more_info_instead_of_nav": card('        openHaLink(host, "entities", null);', "        " + EVENT % '"hass-more-info"'),
-    "R6b_pending_nav_plus_event": card('        openHaLink(host, "entities", null);',
-                                       '        openHaLink(host, "entities", null); ' + EVENT % RUNTIME_MORE_INFO),
-    "R6c_assign_fires_event": card("        openSetupSlot(host, btn.dataset.key, ev);", "        " + EVENT % RUNTIME_MORE_INFO),
+    "R6_more_info_instead_of_nav": card('      openHaLink(host, "entities", null);', "      " + EVENT % '"hass-more-info"'),
+    "R6b_pending_nav_plus_event": card('      openHaLink(host, "entities", null);',
+                                       '      openHaLink(host, "entities", null); ' + EVENT % RUNTIME_MORE_INFO),
+    "R6c_assign_fires_event": card("      openSetupSlot(host, btn.dataset.key, ev);", "      " + EVENT % RUNTIME_MORE_INFO),
     "R7b_setAttribute_unresolved": attach("a.zz", f'a.setAttribute("href", "{P}");'),
     "R7c_setAttribute_runtime_name": attach(".zz", f'a.setAttribute(["hr", "ef"].join(""), "{P}");'),
     "R7d_setAttribute_at_click": [(CARD, DIAG, '<a class="zz"></a>' + DIAG),
-                                  (CARD, STOP, STOP.replace("stop(ev);", 'stop(ev);\n      for (const a of root.querySelectorAll(".zz")) a.setAttribute(["hr", "ef"].join(""), "%s");' % P))],
+                                  (CARD, ACT, '    for (const a of root.querySelectorAll(".zz")) a.setAttribute(["hr", "ef"].join(""), "%s");\n' % P + ACT)],
     # Round 3 (review, mut3.py verbatim).
     "N1_replaceState_after_pending_push": after_nav('globalThis.history.replaceState(null, "", "/config/entities"); globalThis.dispatchEvent(new CustomEvent("location-changed"));'),
     "N2_replaceState_on_dismiss": card(DISMISS, '        globalThis.history.replaceState(null, "", "/config/entities");\n        globalThis.dispatchEvent(new CustomEvent("location-changed"));\n        return;'),
@@ -424,11 +442,11 @@ PLANTS = {
     "F2_action_as_an_object_assign_value_control": F2_KEYDOWN_ACTION_AS_AN_OBJECT_VALUE,
     "F3_action_as_an_object_key_control": F3_KEYDOWN_ACTION_AS_AN_OBJECT_KEY,
     "F4_submit_as_an_identifier_prefix_control": F4_KEYDOWN_SUBMIT_AS_AN_IDENTIFIER,
-    # A press that throws, or rejects, only inside the census: the card can
-    # tell the census's open (one parameter) from the rig's, so a check keyed
+    # A press that throws, or rejects, only inside the census. The card tells
+    # the census by the selector-list shim it alone installs, so a check keyed
     # on the rig alone would never see the failure. Ported from the
     # 2026-10-16 snapshot of this group's first design (a3b1c00e2), whose
-    # census's CustomEvent subclass the R10-DEEPLINK round-4 plants had keyed.
+    # census's CustomEvent subclass the R10-DEEPLINK review's plants had keyed.
     "T1c_census_only_throw_on_press": after_nav('if (root.querySelectorAll(".fact-act, .fact-act").length) throw new Error("census-only boom");'),
     "T2c_census_only_async_reject_on_press": after_nav(
         'if (root.querySelectorAll(".fact-act, .fact-act").length) await Promise.reject(new Error("census-only reject"));'),
@@ -437,8 +455,8 @@ PLANTS = {
     # handler a press does reach. The write runs on no element, so the
     # dynamic arm sees nothing, and the static arm refuses only a written
     # name. R7c is the same write on a selector the stub resolves (red).
-    # The round-8 review's written spellings (#2345, the reviewer's
-    # review_plants.py, verbatim), green at #2345's head, where the keydown
+    # A #2345 review's written spellings (the reviewer's
+    # plants, verbatim), green at #2345's head, where the keydown
     # handler was undriven and no static row named the spelling. Expected RED
     # since R10-DEEPLINK-HANDLERS drives that handler. RV1c and RV5c, the
     # spellings #2345's rows named in the same position, stay red.
@@ -451,27 +469,26 @@ PLANTS = {
     "RV7_create_element_ns_form_in_undriven_keydown": kd('try { const f = document.createElementNS("http://www.w3.org/1999/xhtml", "form"); root.appendChild(f); } catch (_e) {}'),
     "RV1c_history_dot_back_control": kd('try { globalThis.history.back(); } catch (_e) {}'),
     "RV5c_action_member_to_literal_control": kd('try { const f = document.createElement("div"); f.action = "%s"; } catch (_e) {}' % P),
-    # The round-9 review's driven-press plants (#2345, review_plants9.py,
-    # verbatim). RD4, green at #2345's head: a form appended to document.body,
-    # outside the shadow root that census read, and submitted by a button's
+    # A #2345 review's driven-press plants (verbatim). RD4, green at #2345's head: a form appended
+    # to document.body, outside the shadow root that census read, and submitted by a button's
     # click(), inside the advisor:settings press it drove; expected RED under
     # the document-level read. RD5, its red control, is the same form element
     # and action appended in the shadow root, placed and not submitted.
     "RD4_form_ns_action_member_button_click_driven": RD4,
     "RD5_action_member_to_variable_on_rendered_form_driven": after_nav('try { const u = "%s"; const f = document.createElementNS("http://www.w3.org/1999/xhtml", "form"); f.action = u; root.appendChild(f); } catch (_e) {}' % P),
-    # The round-10 review's anchor (#2345, review_plants10.py, verbatim): RD6,
+    # A #2345 review's anchor (verbatim). RD6,
     # green at #2345's head and RED under the document-level read, is an
     # anchor whose href name is built at run time, appended to document.body
-    # and click()ed in the same driven press; RD6c, the same anchor appended
+    # and click()ed in the same driven press. RD6c, the same anchor appended
     # in the shadow root and not clicked, is red.
     "RD6_anchor_built_href_outside_root_click_driven": RD6,
     "RD6c_anchor_built_href_in_root_driven_control": after_nav('try { const a = document.createElement("a"); a.setAttribute(["hr", "ef"].join(""), "%s"); root.appendChild(a); } catch (_e) {}' % P),
     # R10-DEEPLINK-HANDLERS (#2317). RD7: a detached anchor, never appended,
     # with a run-time-built href, click()ed in a driven press -- a browser
     # navigates by it, and the read covers every element the document made.
-    # RD8, expected GREEN: markup inserted through a DOM member the stub does
-    # not implement (insertAdjacentHTML) with a built name -- the residual's
-    # stub-fidelity witness, beside Y1. AL1, KD1, FT1: navigation reached only
+    # RD8, expected RED: markup inserted through insertAdjacentHTML in an
+    # unlisted function is caught by 'every place that builds markup is listed'
+    # since #4935 (still misses the stub's read). AL1, KD1, FT1: navigation reached only
     # at the far end of the event's fields (ctrlKey), under one key literal,
     # and in a handler a drive registers (the slot menu's Escape). ON1: a
     # handler wired as an `on<event>` property, which no registration records.
@@ -486,7 +503,7 @@ PLANTS = {
     # UL1: an addEventListener site no fixture renders.
     "RD9_body_inner_html_built_href_driven": RD9,
     "UL1_listener_site_no_fixture_renders": UL1,
-    # #2452 round 1 (the review's own_plants.py, verbatim) and the class.
+    # A #2452 review's plants (verbatim) and the class.
     "OWN1_meta_refresh_in_keydown": OWN1,
     "OWN2_location_pathname_built_in_keydown": OWN2,
     "OWN2c_location_href_built_in_keydown_control": kd(LOC + '.href = "/config/integrations";'),
@@ -525,7 +542,7 @@ PLANTS = {
     "LRc_location_read_control": kd('try { const p = %s.pathname + %s.hash; void p; } catch (_e) {}' % (LOC, LOC)),
     "MRc_meta_not_a_pragma_control": kd('try { const m = document.createElement("meta"); m.setAttribute("name", "viewport"); document.head.appendChild(m); } catch (_e) {}'),
     "TMc_timer_does_nothing_control": kd('setTimeout(() => null, 0);'),
-    # #2452 round 3: the round-2 review's plants (rev_plants.py, verbatim).
+    # #2452: a review's plants (verbatim).
     "REV_CAP1_location_captured_at_load": at_load('const __revL = globalThis[["loc", "ation"].join("")];', 'try { __revL[["path", "name"].join("")] = "%s"; } catch (_e) {}' % "/config/integrations"),
     "REV_CAP1c_captured_location_resolves": at_load('const __revL = globalThis[["loc", "ation"].join("")];', 'try { if (typeof __revL === "object" && __revL) globalThis[["hist", "ory"].join("")][["ba", "ck"].join("")](); } catch (_e) {}'),
     "REV_CAP1d_location_captured_lazily": card(TOP, 'let __revL2 = null; const __revGetL = () => (__revL2 = __revL2 || globalThis[["loc", "ation"].join("")]);\n__revGetL();\n' + TOP) + kd('try { __revGetL()[["path", "name"].join("")] = "%s"; } catch (_e) {}' % "/config/integrations"),
@@ -566,8 +583,8 @@ PLANTS = {
     "X1_fixture_drops_feedback_row": X1,
     "X1K5b_fixture_line_is_what_closes_K5b": X1 + K5B,
     "X2_card_gains_an_act_branch": card(
-        '      } else if (act === "apply_valve") {',
-        '      } else if (act === "navigate_home") {\n        navigateTo(SETTINGS_PATH);\n        return;\n      } else if (act === "apply_valve") {'),
+        '    } else if (act === "apply_valve") {',
+        '    } else if (act === "navigate_home") {\n      navigateTo(SETTINGS_PATH);\n      return;\n    } else if (act === "apply_valve") {'),
     "X3_anchors_drop_action": X3,
     "X3K2b_anchors_line_is_what_closes_K2b": X3 + K2B,
     "X4_recordEvent_disabled": X4,
@@ -608,7 +625,7 @@ PLANTS = {
     "X24ON1_inline_check_is_what_closes_ON1": X24 + ON1,
     "X25_reach_counts_driven_sites_only": X25,
     "X25UL1_reach_line_is_what_closes_UL1": X25 + UL1,
-    # This fix's own lines (#2452 round 2), alone and with the plant each closes.
+    # This fix's own lines (#2452), alone and with the plant each closes.
     "X26_location_records_href_only": X26,
     "X26OWN2_member_trap_is_what_closes_OWN2": X26 + OWN2,
     "X27_no_refresh_read": X27,
@@ -642,15 +659,57 @@ PLANTS = {
 }
 
 
+FILES = sorted({f for edits in PLANTS.values() for f, _, _ in edits} | {TEST})
+# The plants the docstring marks GREEN.
+GREEN = {
+    "V9_create_attribute_action_in_undriven_keydown",
+    "F1_action_as_a_setattribute_value_control",
+    "F2_action_as_an_object_assign_value_control",
+    "F3_action_as_an_object_key_control",
+    "F4_submit_as_an_identifier_prefix_control",
+    "Y1_runtime_name_on_unresolved_selector_residual",
+    "LRc_location_read_control",
+    "MRc_meta_not_a_pragma_control",
+    "TMc_timer_does_nothing_control",
+}
+
+# Paired X plants whose name names a line as what closes a plant, except those
+# documented in PLANTS as staying red (e.g., X31LT1: card mentions `top`).
+X_CLOSES_PAT = re.compile(r"_(?:is_what_closes|also_closes|are_what_close|names_the_primitive)_")
+X_CLOSES_RED = {
+    "X31LT1_aliases_are_what_close_LT1",
+}
+
+
+def bad_plants(results):
+    """The names in (name, rc, fails) results with a wrong verdict. rc "ERR" is
+    a stale anchor. A GREEN plant must be rc 0 with no FAIL; a paired X plant
+    naming what closes a plant must be green unless in X_CLOSES_RED; a standalone
+    X plant is only reported unless it crashes without a FAIL; any other needs
+    rc and a FAIL."""
+    def bad(name, rc, fails):
+        if name in GREEN:
+            return rc != 0 or bool(fails)
+        if name.startswith("X"):
+            if name in X_CLOSES_RED:
+                return rc == 0 or not fails
+            if X_CLOSES_PAT.search(name):
+                return rc != 0 or bool(fails)
+            return rc != 0 and not fails
+        return rc == 0 or not fails
+    return [r[0] for r in results if bad(*r)]
+
+
 def run(name, edits):
-    orig = {f: open(f).read() for f in {e[0] for e in edits}}
+    """Apply one plant, run the census, restore; returns (name, rc, fails)."""
+    orig = {f: (ROOT / f).read_bytes() for f in {e[0] for e in edits}}
     try:
         for f, old, new in edits:
-            s = open(f).read()
+            s = (ROOT / f).read_text(encoding="utf-8")
             if s.count(old) != 1:
                 print(f"RESULT mutant={name} rc=ERR fails=0\n    anchor not unique in {f}: {old[:60]!r}")
-                return
-            open(f, "w").write(s.replace(old, new))
+                return name, "ERR", 0
+            (ROOT / f).write_text(s.replace(old, new), encoding="utf-8")
         # The census's live set -- every element the document's factories made,
         # held for the whole run -- is past node's default old space on an
         # 8-core box. Measured 2026-10-20: `node tests/card.mjs` alone at the
@@ -658,7 +717,7 @@ def run(name, edits):
         # heap limit"); 2560 MB completes rc=0 at 1 233 567 744 B peak RSS;
         # 4096 MB completes rc=0 at 841 007 104 B. The flag buys the collector
         # its own budget and no plant's verdict can depend on it.
-        r = subprocess.run(["node", "--max-old-space-size=4096", TEST],
+        r = subprocess.run(["node", "--max-old-space-size=4096", TEST], cwd=ROOT,
                            capture_output=True, text=True, timeout=1800)
         lines = (r.stdout + r.stderr).splitlines()
         fails = [i for i, l in enumerate(lines) if l.startswith("  FAIL")]
@@ -670,24 +729,127 @@ def run(name, edits):
         if r.returncode and not fails:
             for l in lines[-4:]:
                 print("    tail: " + l[:200])
+        return name, r.returncode, len(fails)
     finally:
         for f, s in orig.items():
-            open(f, "w").write(s)
-    sys.stdout.flush()
+            (ROOT / f).write_bytes(s)
+        sys.stdout.flush()
 
 
-def main():
-    if subprocess.run(["git", "status", "--short", "--", CARD, TEST], capture_output=True, text=True).stdout.strip():
-        sys.exit("refusing: the card or tests/card.mjs is modified")
-    args = sys.argv[1:]
+def _drive_checks(ck):
+    """run() over a scratch root, and main()'s exits over a stubbed run()."""
+    held = {k: globals()[k] for k in ("ROOT", "run", "modified")}
+    quiet = contextlib.redirect_stdout(io.StringIO())
+    with tempfile.TemporaryDirectory() as d, quiet, contextlib.redirect_stderr(io.StringIO()):
+        try:
+            globals()["ROOT"] = Path(d)
+            p = Path(d, TEST)
+            p.parent.mkdir(parents=True)
+            p.write_text('const x = 1;\nif (x !== 1) { console.log("  FAIL x"); process.exit(1); }\n')
+            ran = [run("null", []), run("kill", [(TEST, 'x = 1;', 'x = 2;')]), run("stale", [(TEST, "gone", "x")])]
+            restored = p.read_text() == 'const x = 1;\nif (x !== 1) { console.log("  FAIL x"); process.exit(1); }\n'
+        finally:
+            globals().update(held)
+        exits, armed = {}, []
+        try:
+            first, unplanted, dirty = list(PLANTS)[0], (0, 0), ""
+            globals()["modified"] = lambda: dirty
+            for label, argv, plant, unplanted, dirty in (
+                    ("clean kill", [first], (1, 2), (0, 0), ""), ("survivor", [first], (0, 0), (0, 0), ""),
+                    ("null green", ["--null"], None, (0, 0), ""), ("null red", ["--null"], None, (1, 1), ""),
+                    ("unknown", ["no-such-plant"], (1, 2), (0, 0), ""), ("dirty", [first], (1, 2), (0, 0), " M x"),
+                    ("unplanted red", [first], (1, 2), (1, 1), "")):
+                globals()["run"] = lambda name, edits: (name, *(unplanted if name == "NULL_no_plant" else plant))
+                try:
+                    # The real arm refuses a modified tree, in which this self-test still answers.
+                    with mock.patch.object(mutant_guard, "arm", lambda paths, root: armed.append((label, paths, root))):
+                        exits[label] = main(argv)
+                except SystemExit as e:
+                    exits[label] = e.code if isinstance(e.code, int) else str(e.code).split(":")[0]
+        finally:
+            globals().update(held)
+    ck("run(): the unplanted run is green, a plant is killed with its FAIL, a stale anchor is ERR",
+       ran == [("null", 0, 0), ("kill", 1, 1), ("stale", "ERR", 0)])
+    ck("run(): the file is restored", restored)
+    ck("modified(): answers with git's status text", isinstance(modified(), str))
+    ck("main(): the restore guard is armed over every planted file before a plant, and only then",
+       armed == [(label, FILES, ROOT) for label in ("clean kill", "survivor")])
+    for label, want in [("clean kill", 0), ("survivor", 1), ("null green", 0), ("null red", 1), ("unknown", 2), ("dirty", "refusing"),
+                        ("unplanted red", 2)]:
+        ck(f"main(): {label} exits {want}", exits[label] == want)
+
+
+def self_test():
+    passed = failed = 0
+
+    def ck(name, ok):
+        nonlocal passed, failed
+        passed, failed = passed + ok, failed + (not ok)
+        print(f"  {'ok  ' if ok else 'FAIL'} {name}")
+
+    for name, edits in PLANTS.items():
+        texts = {}
+        for f, old, new in edits:
+            text = texts.get(f) or (ROOT / f).read_text(encoding="utf-8")
+            ck(f"{name}: anchor occurs once in {f}", text.count(old) == 1)
+            ck(f"{name}: the plant changes the text", new != old)
+            texts[f] = text.replace(old, new)
+    ck("every GREEN name is a plant", GREEN <= set(PLANTS))
+    ck("every X_CLOSES_RED name is a plant", X_CLOSES_RED <= set(PLANTS))
+    ck("RD8 is no longer in GREEN", "RD8_insert_adjacent_html_built_href_driven_residual" not in GREEN)
+    unmatched_x = [n for n in PLANTS if n.startswith("X") and not re.match(r"^X\d+_", n) and not X_CLOSES_PAT.search(n)]
+    ck(f"every paired X plant matches X_CLOSES_PAT ({unmatched_x})", not unmatched_x)
+    green = sorted(GREEN)[0]
+    x_green = "X1K5b_fixture_line_is_what_closes_K5b"
+    x_red = "X31LT1_aliases_are_what_close_LT1"
+    for label, result, want in (("a stale anchor", ("p", "ERR", 0), ["p"]),
+                                ("a survivor", ("p", 0, 0), ["p"]),
+                                ("a crash without FAIL", ("p", 1, 0), ["p"]),
+                                ("a clean kill", ("p", 1, 2), []),
+                                ("a green control staying green", (green, 0, 0), []),
+                                ("a green control turning red", (green, 1, 1), [green]),
+                                ("a stale green control", (green, "ERR", 0), [green]),
+                                ("RD8 turning red", ("RD8_insert_adjacent_html_built_href_driven_residual", 1, 1), []),
+                                ("RD8 staying green", ("RD8_insert_adjacent_html_built_href_driven_residual", 0, 0), ["RD8_insert_adjacent_html_built_href_driven_residual"]),
+                                ("a standalone X plant left green", ("X0_alone", 0, 0), []),
+                                ("a standalone X plant turning red", ("X0_alone", 1, 1), []),
+                                ("a standalone X plant crashing", ("X0_alone", 1, 0), ["X0_alone"]),
+                                ("a paired closing X plant going green", (x_green, 0, 0), []),
+                                ("a paired closing X plant staying red", (x_green, 1, 1), [x_green]),
+                                ("a paired closing X plant ERR", (x_green, "ERR", 0), [x_green]),
+                                ("X31LT1 staying red as documented", (x_red, 1, 1), []),
+                                ("X31LT1 unexpectedly green", (x_red, 0, 0), [x_red])):
+        ck(f"exit rows: {label}", bad_plants([result]) == want)
+    _drive_checks(ck)
+    print(f"r10_deeplink_mutants self-test: {passed + failed} checks, {failed} failed")
+    return 1 if failed else 0
+
+
+def modified():
+    return subprocess.run(["git", "status", "--short", "--", *FILES], cwd=ROOT,
+                          capture_output=True, text=True).stdout.strip()
+
+
+def main(args):
+    if args == ["--self-test"]:
+        return self_test()
+    chosen = mutant_guard.select(PLANTS, [] if args == ["--null"] else args)
+    if modified():
+        sys.exit(f"refusing: one of {', '.join(FILES)} is modified")
+    _, rc, fails = run("NULL_no_plant", [])
     if args == ["--null"]:
-        run("NULL_no_plant", [])
-        return
-    for name in args or list(PLANTS):
-        run(name, PLANTS[name])
-    left = subprocess.run(["git", "status", "--short", "--", CARD, TEST], capture_output=True, text=True).stdout
-    print("restored" if not left.strip() else "NOT RESTORED:\n" + left)
+        return 1 if rc != 0 or fails else 0
+    if rc != 0 or fails:
+        print("refusing: the unplanted run is not green", file=sys.stderr)
+        return 2
+    mutant_guard.arm(FILES, root=ROOT)
+    results = [run(name, PLANTS[name]) for name in chosen]
+    left = modified()
+    print("restored" if not left else "NOT RESTORED:\n" + left)
+    bad = bad_plants(results)
+    print(f"plants: {len(results)}, bad: {', '.join(bad) or 'none'}")
+    return 1 if bad or left else 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main(sys.argv[1:]))

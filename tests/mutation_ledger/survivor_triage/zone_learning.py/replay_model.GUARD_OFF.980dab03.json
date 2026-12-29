@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/zone_learning.py:replay_model GUARD_OFF 980dab03",
+  "old": "    if model.params.nzone_active:",
+  "reason": "Equivalent (`if True`). Without zone groups `watch_of` answers an empty watch, whose `over` gives no callings, and `replay_params` returns the parameters it was handed when the number of callings equals the number of groups and no share is above 0: both are 0 here. The guard saves the call. Measured: the zone-group sections of tests/features_model.py are green under the mutant.",
+  "verdict": "equivalent"
+}

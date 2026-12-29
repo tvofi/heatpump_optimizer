@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/plan_breach.py:_held_by GUARD_OFF 763125aa",
+  "killed_by": "tests/features_surface.py",
+  "old": "    if limits.off_steps is not None and limits.off_steps[step]:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=4."
+}

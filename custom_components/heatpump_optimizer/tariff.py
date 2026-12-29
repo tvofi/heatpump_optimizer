@@ -39,6 +39,7 @@ import numpy as np
 from .batchmath import row_sums
 from .const import HISTORY_LENGTH
 from .dhw_schedule import DHWWindowError, Window, hour_in_windows, parse_windows
+from .drift import utc_elapsed_seconds
 from .grid_fee import GridFeeError, parse_month_range
 from .payload import PeakTariff
 
@@ -340,7 +341,7 @@ class PeakTracker:
         window = max(1, int(tariff.window_minutes))
         slot = _window_slot(when, window)
         key = f"{slot.isoformat()}|{window}"
-        elapsed = (when - slot).total_seconds() / 60.0
+        elapsed = utc_elapsed_seconds(when, slot) / 60.0
         mean = self._window_mean() if key == self._window_key else None
         return key, mean, elapsed, tariff.sample_factor(slot)
 
@@ -390,42 +391,35 @@ class PeakTracker:
             )
         return statements
 
-    def threshold_kw(self, tariff: CapacityTariff) -> float:
+    def threshold_kw(self, tariff: CapacityTariff, when: datetime | None = None) -> float:
         """Above what level a new hour would raise the bill, in kW.
 
         Once the month has ``peaks_averaged`` peaks recorded, this is the
         lowest of them: anything under it displaces nothing and is free.
-        Under ``distinct_days`` a peak is a day's highest window (#1512), so
-        this is the k-th highest DAY. It is deliberately not raised to the
-        current day's own maximum, below which a window today is also free:
-        the plan this feeds runs past midnight, and tomorrow has no maximum.
+        Under ``distinct_days`` (#1512) it is the k-th highest DAY. With
+        ``when`` passed it is raised to that day's billed peak (#4663);
+        cross-midnight planners omit ``when`` and pass :meth:`today_peak`.
 
-        Before that there is no reference, and the honest answer is *not*
-        zero. Treating every kW as a brand-new peak makes the capacity term
-        dwarf the entire energy cost — measured at roughly nine times it for a
-        normal 6 kW day — so a fresh install, or the first days of any month,
-        would contort the plan to avoid a peak the house sets on any ordinary
-        day regardless.
-
-        So with too little history the threshold is the lowest peak actually
-        seen, and with none at all the term is disabled entirely by returning
-        infinity. The tariff starts biting once there is something real to
-        compare against, which is also when its answer starts being right.
-
-        That infinity is a *decision sentinel* for the solver, never a number
-        to publish. It is what this returns on the 1st of every month, for
-        every install with a capacity tariff, because the tracker starts each
-        month with no peaks. Two consumers have to know that: the entity
-        base maps non-finite to ``None`` at the publication boundary
-        (``entity._finite``), and ``_power_headroom`` reads it as "the bill is
-        set from zero", not as "draw what you like".
+        With fewer peaks than ``peaks_averaged`` it is the lowest peak seen;
+        with none it returns ``+inf`` rather than zero (treating every kW as
+        a new peak dwarfs energy cost ~9x on a 6 kW day). That ``+inf`` is a
+        solver sentinel, never a figure to publish: ``entity._finite`` maps
+        non-finite to ``None`` and ``_power_headroom`` treats it as 0 free kW.
         """
         if not self.peaks:
             return float("inf")
         n = max(1, tariff.peaks_averaged)
-        if len(self.peaks) < n:
-            return float(self.peaks[-1])
-        return float(self.peaks[n - 1])
+        base = float(self.peaks[min(n, len(self.peaks)) - 1])
+        today = self.today_peak(tariff, when) if when is not None else None
+        return max(base, today[1]) if today is not None else base
+
+    def today_peak(self, tariff: CapacityTariff, when: datetime) -> tuple[int, float] | None:
+        """``(when.toordinal(), kw)`` when ``when`` already holds a billed peak under ``distinct_days`` (#4663)."""
+        if not tariff.distinct_days:
+            return None
+        day_key = when.date().isoformat()
+        best = max((kw for kw, d in zip(self.peaks, self.peak_days) if d == day_key), default=0.0)
+        return (when.toordinal(), float(best)) if best > 0.0 else None
 
     def as_dict(self) -> dict[str, Any]:
         return {
@@ -669,7 +663,7 @@ def _window_starts(
     #
     # So for an off-grid length this walk REDISTRIBUTES the disagreement rather
     # than leaving a residual, and not only downwards. Both ends are driven at
-    # both transitions by ``tools/audit/round3/D2/window_size_sweep.py``, which
+    # both transitions by ``dev/audit/rounds/round3/D2/window_size_sweep.py``, which
     # prints a pre/post pair per day and size: summed over the two transition
     # days, 90 minutes is one window WORSE after this change than before it (its
     # spring arm alone accounts for two of sixteen), and 120 is unchanged. The
@@ -770,6 +764,46 @@ _PEAK_TIE_BAND = 1e-3
 DESCENT_HINGE_KW = 0.002
 
 
+def _logistic_weights(
+    x: np.ndarray, mid: float | np.ndarray, scale: float | np.ndarray
+) -> np.ndarray:
+    """Soft top-k weight of each value at threshold ``mid`` (#4692).
+
+    Shared by the scalar bisection and its batch twin: scalar passes floats,
+    batch passes per-row columns, so elementwise ops agree to the bit. One
+    array holds every step of ``1 / (1 + exp(-clip(z)))``: a bisection calls
+    this some twenty times a charge.
+    """
+    w: np.ndarray = x - mid
+    w /= scale
+    np.maximum(w, -60.0, out=w)
+    np.minimum(w, 60.0, out=w)
+    np.negative(w, out=w)
+    np.exp(w, out=w)
+    w += 1.0
+    np.divide(1.0, w, out=w)
+    return w
+
+
+def _rows_with_positive(matrix: np.ndarray) -> np.ndarray:
+    """Indices of rows holding any value above zero (#4692)."""
+    return np.flatnonzero(np.any(matrix > 0, axis=1))
+
+
+def _tie_blend(gap: Any, largest: Callable[..., Any] = max, smallest: Callable[..., Any] = min) -> Any:
+    """C^1 smoothstep weight in [0, 1] across ``[_PEAK_TIE_BAND / 2, _PEAK_TIE_BAND]`` (#4659).
+
+    0.0 at or above ``_PEAK_TIE_BAND`` (exact top-k untouched), 1.0 at or below
+    half the band (pure smooth top-k, keeping a 1e-4 kW downward FD probe on a
+    bound-pinned tie inside the smooth arm). A row of gaps passes numpy's
+    ``maximum`` and ``minimum``; one gap keeps the builtins, since the solver's
+    scalar objective calls this once per day.
+    """
+    half = 0.5 * _PEAK_TIE_BAND
+    t = smallest(largest((_PEAK_TIE_BAND - gap) / half, 0.0), 1.0)
+    return t * t * (3.0 - 2.0 * t)
+
+
 def _smooth_topk_sum(values: np.ndarray, k: int, tau: float) -> float:
     """Differentiable approximation to ``sum(sort(values)[-k:])``.
 
@@ -787,20 +821,12 @@ def _smooth_topk_sum(values: np.ndarray, k: int, tau: float) -> float:
         return 0.0
     peak = float(np.max(x))
     scale = max(tau * peak, 1e-9)
-    # The tie root sits at peak + scale*ln((n-k)/k), which moves with the
-    # peak's own magnitude: a bracket padded by a constant 1 kW stops
-    # containing it once the plateau is high enough, the bisection parks on
-    # the bracket end, and every tied window keeps weight sigmoid(-1/scale)
-    # -- charging a multiple of the billed top-k instead of approximating
-    # it (#925). Pad by the temperature itself; ln((n-k)/k) is under 5.25
-    # for any horizon this optimizer plans, so 40*scale holds the root with
-    # an order of magnitude to spare.
+    # Pad bracket by 40*scale so the tie root peak + scale*ln((n-k)/k) stays inside (#925).
     pad = 40.0 * scale
     lo, hi = float(np.min(x)) - 1.0 - pad, peak + 1.0 + pad
     mid = 0.5 * (lo + hi)
     for _ in range(64):
-        z = np.clip((x - mid) / scale, -60.0, 60.0)
-        w = 1.0 / (1.0 + np.exp(-z))
+        w = _logistic_weights(x, mid, scale)
         count = float(np.sum(w))
         if abs(count - k) < 1e-6:
             break
@@ -809,9 +835,34 @@ def _smooth_topk_sum(values: np.ndarray, k: int, tau: float) -> float:
         else:
             hi = mid
         mid = 0.5 * (lo + hi)
-    z = np.clip((x - mid) / scale, -60.0, 60.0)
-    w = 1.0 / (1.0 + np.exp(-z))
+    w = _logistic_weights(x, mid, scale)
     return float(np.sum(w * x))
+
+
+def _checked_bracket(
+    first: np.ndarray, k: int, scale: np.ndarray, lo: float, hi: float,
+    surplus: Callable[[np.ndarray], np.ndarray],
+) -> tuple[np.ndarray, np.ndarray]:
+    """Two levels per row between which its bisection has to read the weight sum.
+
+    The sum falls as the level rises, so where an end reads clear of the
+    bisection's stop, every midpoint past it takes the same side unread. The
+    rows of a gradient have their roots beside the first row's, which a grid
+    finds roughly; an end that does not read clear is no end (infinite). At
+    ``k`` equal to the row's width the bisection stops within a few rounds.
+    """
+    if k == first.shape[1]:
+        return np.full(scale.size, -np.inf), np.full(scale.size, np.inf)
+    root, step = float(lo), float(hi - lo) / 64.0
+    for _ in range(3):
+        levels = root + step * np.arange(65.0)
+        sums = row_sums(_logistic_weights(first, levels[:, None], scale[0])) - k
+        cell = min(max(int(np.count_nonzero(sums > 0)) - 1, 0), 63)
+        root, step = float(levels[cell]), step / 64.0
+    root += 64.0 * step * float(sums[cell]) / max(float(sums[cell] - sums[cell + 1]), 1e-12)
+    below, above = root - 2e-4 * scale, root + 2e-4 * scale
+    return (np.where(surplus(below) > 2e-6, below, -np.inf),
+            np.where(surplus(above) < -2e-6, above, np.inf))
 
 
 def _smooth_topk_sum_batch(values: np.ndarray, k: int, tau: float) -> np.ndarray:
@@ -830,47 +881,52 @@ def _smooth_topk_sum_batch(values: np.ndarray, k: int, tau: float) -> np.ndarray
     scalar bisection (``_smooth_topk_sum``) on that row's values to the bit.
     A row whose root is found early is frozen (``np.where`` keeps its
     ``mid``), which is where the scalar ``break`` leaves it. Rows with
-    nothing positive return 0.0, as the scalar guard does.
+    nothing positive return 0.0, as the scalar guard does. A row equal to the
+    first takes its answer: a gradient's probe moves one window of one day,
+    so on every other day its row is the plan's own.
     """
     n_rows, m = values.shape
     out = np.zeros(n_rows)
     if m == 0 or k <= 0:
         return out
     k = max(1, min(int(k), m))
-    positive = np.flatnonzero(np.any(values > 0, axis=1))
+    positive = _rows_with_positive(values)
     if positive.size == 0:
         return out
     x = values[positive]
+    own = np.any(x != x[0], axis=1)
+    own[0] = True
+    x = x[own]
     peak = np.max(x, axis=1)
     scale = np.maximum(tau * peak, 1e-9)
-    # The tie root sits at peak + scale*ln((n-k)/k), which moves with the
-    # peak's own magnitude: a bracket padded by a constant 1 kW stops
-    # containing it once the plateau is high enough, the bisection parks on
-    # the bracket end, and every tied window keeps weight sigmoid(-1/scale)
-    # -- charging a multiple of the billed top-k instead of approximating
-    # it (#925). Pad by the temperature itself; ln((n-k)/k) is under 5.25
-    # for any horizon this optimizer plans, so 40*scale holds the root with
-    # an order of magnitude to spare.
-    pad = 40.0 * scale
+    pad = 40.0 * scale  # the scalar's bracket
     lo = np.min(x, axis=1) - 1.0 - pad
     hi = peak + 1.0 + pad
     mid = 0.5 * (lo + hi)
-    done = np.zeros(positive.size, dtype=bool)
+
+    def surplus(level: np.ndarray) -> np.ndarray:
+        """Each row's weight sum at its ``level``, less ``k``."""
+        return row_sums(_logistic_weights(x, level[:, None], scale[:, None])) - k
+
+    below, above = _checked_bracket(x[:1], k, scale, lo[0], hi[0], surplus)
+    done = np.zeros(x.shape[0], dtype=bool)
     for _ in range(64):
-        z = np.clip((x - mid[:, None]) / scale[:, None], -60.0, 60.0)
-        w = 1.0 / (1.0 + np.exp(-z))
-        count = row_sums(w)
-        close = np.abs(count - k) < 1e-6
-        done = done | close
-        if done.all():
-            break
-        over = count > k
-        lo = np.where(done | ~over, lo, mid)
-        hi = np.where(done | over, hi, mid)
+        if (mid <= below).all():
+            lo = mid
+        elif (mid >= above).all():
+            hi = mid
+        else:
+            count = surplus(mid)
+            done = done | (np.abs(count) < 1e-6)
+            if done.all():
+                break
+            lo = np.where(done | ~(count > 0), lo, mid)
+            hi = np.where(done | (count > 0), hi, mid)
         mid = np.where(done, mid, 0.5 * (lo + hi))
-    z = np.clip((x - mid[:, None]) / scale[:, None], -60.0, 60.0)
-    w = 1.0 / (1.0 + np.exp(-z))
-    out[positive] = row_sums(w * x)
+    w = _logistic_weights(x, mid[:, None], scale[:, None])
+    sums = row_sums(w * x)
+    out[positive] = sums[0]
+    out[positive[own]] = sums
     return out
 
 
@@ -895,6 +951,18 @@ class PeakBilling:
     window_factors: np.ndarray | None = None
     window_days: np.ndarray | None = None
     distinct_days: bool = True
+    today_peak: tuple[int, float] | None = None
+
+
+def _window_thresholds(bill: PeakBilling, n_windows: int) -> float | np.ndarray:
+    """Per-window threshold: ``max(threshold_kw, today_kw)`` on today under ``distinct_days`` (#4663)."""
+    if not bill.distinct_days or bill.today_peak is None or bill.window_days is None:
+        return bill.threshold_kw
+    day_ord, day_kw = bill.today_peak
+    days = np.asarray(bill.window_days)
+    # A window past the last recorded day belongs to that day.
+    today = days[np.minimum(np.arange(n_windows), days.size - 1)] == day_ord
+    return np.where(today, np.maximum(day_kw, bill.threshold_kw), bill.threshold_kw)
 
 
 def billed_windows(
@@ -920,7 +988,7 @@ def billed_windows(
 
 
 def threshold_excess(
-    windows: np.ndarray, threshold_kw: float, hinge_kw: float | None = None
+    windows: np.ndarray, threshold_kw: float | np.ndarray, hinge_kw: float | None = None
 ) -> np.ndarray:
     """Each window's excess over the threshold: the hard hinge, or its softplus.
 
@@ -939,6 +1007,23 @@ def threshold_excess(
     return soft
 
 
+def _bills_nothing(bill: PeakBilling) -> bool:
+    """A disabled tariff: no price, or no finite threshold."""
+    return bool(bill.price_per_kw <= 0 or not np.isfinite(bill.threshold_kw))
+
+
+def _billed_excess(
+    windows: np.ndarray, bill: PeakBilling, hinge_kw: float | None
+) -> np.ndarray:
+    """Window means to excess: billed-equivalent kW (#13), over each window's threshold.
+
+    Each window's average counts at its hour's factor, against a threshold the
+    tracker keeps in the same terms. One plan or a [B, W] batch.
+    """
+    windows = billed_windows(windows, bill.window_factors)
+    return threshold_excess(windows, _window_thresholds(bill, windows.shape[-1]), hinge_kw)
+
+
 def _peak_excess(
     total_power_kw: np.ndarray,
     baseline_load_kw: np.ndarray,
@@ -947,16 +1032,14 @@ def _peak_excess(
 ) -> np.ndarray | None:
     """The per-window excess above the threshold both peak charges share.
 
-    One helper so the exact and the smooth charge (and only those two --
-    the batch twin replicates this scaffolding columnwise, #948/R9 F2.5)
-    cannot drift on the
-    scaffolding: same guards, same window means, same billed-equivalent
-    factors (#13), same order of operations, so both scalars are bit-for-bit
-    what they were when each carried its own copy. ``None`` is the shared
+    One helper so the exact and the smooth charge cannot drift on the
+    scaffolding: same guards, same window means, same order of operations.
+    The guard and the billing of the window means are shared with the batch
+    twin (``_bills_nothing``, ``_billed_excess``). ``None`` is the shared
     "nothing is chargeable" answer (disabled tariff, empty plan, no window
     above the threshold).
     """
-    if bill.price_per_kw <= 0 or not np.isfinite(bill.threshold_kw):
+    if _bills_nothing(bill):
         return None
     house = np.asarray(total_power_kw, dtype=float) + np.asarray(
         baseline_load_kw, dtype=float
@@ -964,10 +1047,7 @@ def _peak_excess(
     if house.size == 0:
         return None
     windows = metering_windows(house, bill.window_minutes, bill.dt_hours, bill.offset_steps)
-    # Billed-equivalent kW (#13): each window's average counts at its hour's
-    # factor, against a threshold the tracker keeps in the same terms.
-    windows = billed_windows(windows, bill.window_factors)
-    excess = threshold_excess(windows, bill.threshold_kw, hinge_kw)
+    excess = _billed_excess(windows, bill, hinge_kw)
     if not np.any(excess > 0):
         return None
     return excess
@@ -979,29 +1059,27 @@ def _exact_topk_sum(excess: np.ndarray, k: int) -> float:
 
 
 def _plateau_aware_topk_sum_batch(x: np.ndarray, k: int) -> np.ndarray:
-    """Each row's top-k sum: exact while at most k windows sit at the peak, smooth above that.
+    """Each row's top-k sum: exact outside ``_PEAK_TIE_BAND``, smooth inside half of it, C^1 blended between (#4659).
 
     The solver's rule (#232): a hard top-k has no finite-difference gradient
     at a bound-pinned plateau -- the probe points downward and the top-k just
-    swaps in another tied window -- so once more than ``k`` windows tie at
-    the peak the smooth sum spreads the descent signal across them. ``k`` is
-    already clamped to ``1..m``. The exact arm is the row's max for k = 1 and
-    ``row_sums`` over the sorted tail otherwise: ``np.sort`` along a row is
-    value-exact and ``row_sums`` is numpy's scalar summation order, so a row
-    is the scalar top-k on that row to the bit.
+    swaps in another tied window -- so once the (k+1)-th window approaches the
+    peak within ``_PEAK_TIE_BAND`` the smooth sum is blended in continuously.
+    ``k`` is already clamped to ``1..m``. Rows with NaN keep the exact sum (NaN).
     """
-    peak = np.max(x, axis=1)
-    n_at_peak = np.sum(x >= peak[:, None] - _PEAK_TIE_BAND, axis=1)
-    out = np.empty(x.shape[0])
-    smooth = np.flatnonzero(n_at_peak > k)
-    if smooth.size:
-        out[smooth] = _smooth_topk_sum_batch(x[smooth], k, _PEAK_SMOOTH_TAU)
-    exact = np.flatnonzero(n_at_peak <= k)
-    if exact.size:
-        out[exact] = (
-            peak[exact] if k == 1
-            else row_sums(np.sort(x[exact], axis=1)[:, -k:])
-        )
+    s = np.sort(x, axis=1)
+    peak = s[:, -1]
+    exact = peak if k == 1 else row_sums(s[:, -k:])
+    if x.shape[1] <= k:
+        return exact
+    gap = peak - s[:, -k - 1]
+    out = exact.copy()
+    weight = _tie_blend(gap, np.maximum, np.minimum)
+    need = np.flatnonzero(weight)
+    if need.size:
+        w = weight[need]
+        smooth = _smooth_topk_sum_batch(x[need], k, _PEAK_SMOOTH_TAU)
+        out[need] = (1.0 - w) * exact[need] + w * smooth
     return out
 
 
@@ -1012,10 +1090,42 @@ def _plateau_aware_topk_sum(excess: np.ndarray, k: int) -> float:
     scalar objective calls this once per day, and a one-row batch costs
     several times the scalar's ufunc overhead there.
     """
-    peak = float(np.max(excess))
-    if int(np.sum(excess >= peak - _PEAK_TIE_BAND)) > k:
-        return _smooth_topk_sum(excess, k, _PEAK_SMOOTH_TAU)
-    return peak if k == 1 else _exact_topk_sum(excess, k)
+    s = np.sort(excess)
+    peak = float(s[-1])
+    exact = peak if k == 1 else float(np.sum(s[-k:]))
+    if s.size <= k:
+        return exact
+    w: float = _tie_blend(peak - float(s[-k - 1]))
+    if w:
+        return (1.0 - w) * exact + w * _smooth_topk_sum(excess, k, _PEAK_SMOOTH_TAU)
+    return exact
+
+
+_DESCENT_MAX_TAU = 0.03
+
+
+def _descent_topk_sum(excess: np.ndarray, k: int) -> float:
+    """The top-k a descent prices: closed-form LogSumExp for k = 1, smooth top-k above."""
+    x = np.asarray(excess, dtype=float)
+    return float(_descent_topk_sum_batch(x.reshape(1, -1), 1)[0]) if k == 1 else _smooth_topk_sum(x, k, _PEAK_SMOOTH_TAU)
+
+
+def _descent_topk_sum_batch(x: np.ndarray, k: int) -> np.ndarray:
+    """:func:`_descent_topk_sum` for each row: C^inf convex LogSumExp for k = 1, else smooth top-k."""
+    if k != 1:
+        return _smooth_topk_sum_batch(x, k, _PEAK_SMOOTH_TAU)
+    n_rows, m = x.shape
+    out = np.zeros(n_rows)
+    if m == 0 or (pos := _rows_with_positive(x)).size == 0:
+        return out
+    px = x[pos]
+    if m == 1:
+        out[pos] = px[:, 0]
+        return out
+    peak = np.max(px, axis=1)
+    scale = np.maximum(_DESCENT_MAX_TAU * peak, 1e-9)
+    out[pos] = peak + scale * np.log(row_sums(np.exp(np.clip((px - peak[:, None]) / scale[:, None], -60.0, 0.0))))
+    return out
 
 
 def _peak_charge(
@@ -1083,9 +1193,9 @@ def peak_cost(
     highest window's, before the top-k: k high windows on one morning are
     billed once, as the DSO bills them, not k times. ``window_days`` dates
     each window (``plan_window_days``); without it a plan is taken to start
-    at local midnight. A plan day that is today is still charged against the
-    month's threshold, not against today's recorded maximum -- the
-    conservative side again, and the tracker's threshold docstring says why.
+    at local midnight. When ``today_peak`` is supplied (#4663), that day's
+    windows are priced against ``max(threshold_kw, today_kw)`` while later
+    days stay at the month's k-th day peak.
 
     Only the excess above the threshold is charged: if the month already has a
     9 kW peak recorded, an 8 kW hour changes nothing and costs nothing.
@@ -1127,12 +1237,12 @@ def peak_cost_smooth(
     and every billed or published figure goes through ``peak_cost``, which
     is exact everywhere.
 
-    ``hinge_kw`` softens the threshold hinge (``threshold_excess``); only a
-    descent passes one, never the objective a plan is scored by.
+    ``hinge_kw`` softens the threshold hinge (``threshold_excess``) and takes
+    the top-k smooth throughout (:func:`_descent_topk_sum`); only a descent
+    passes one, never the objective a plan is scored by.
     """
-    return _peak_charge(
-        total_power_kw, baseline_load_kw, bill, _plateau_aware_topk_sum, hinge_kw
-    )
+    top_sum_of = _plateau_aware_topk_sum if hinge_kw is None else _descent_topk_sum
+    return _peak_charge(total_power_kw, baseline_load_kw, bill, top_sum_of, hinge_kw)
 
 
 def _block_means_batch(block: np.ndarray) -> np.ndarray:
@@ -1195,13 +1305,12 @@ def _day_peaks_batch(
     excess: np.ndarray,
     window_days: np.ndarray | None,
     window_minutes: int,
+    top_sum_of: Callable[[np.ndarray, int], np.ndarray],
 ) -> np.ndarray:
-    """``_day_peaks`` under the solver's top-k rule, for a [B, W] batch.
+    """``_day_peaks`` for a [B, W] batch.
 
     A day's run is the same contiguous slice of windows for every row, so
-    each day is one pass of ``_plateau_aware_topk_sum_batch`` at k = 1: the
-    max and the tie count are exact (no rounding to differ by), and only the
-    rows whose windows tie at the day's peak take the smooth top-1.
+    each day is one pass of ``top_sum_of``, the charge's own rule, at k = 1.
     """
     size = excess.shape[1]
     if window_days is None:
@@ -1212,7 +1321,7 @@ def _day_peaks_batch(
     bounds = [0, *(edges.tolist()), size]
     out = np.empty((excess.shape[0], len(bounds) - 1))
     for d, (s, e) in enumerate(zip(bounds, bounds[1:])):
-        out[:, d] = _plateau_aware_topk_sum_batch(excess[:, s:e], 1)
+        out[:, d] = top_sum_of(excess[:, s:e], 1)
     return out
 
 
@@ -1249,26 +1358,26 @@ def peak_cost_batch(
     """
     matrix = np.asarray(total_power_kw, dtype=float)
     n_rows = matrix.shape[0]
-    if bill.price_per_kw <= 0 or not np.isfinite(bill.threshold_kw):
+    if _bills_nothing(bill):
         return np.zeros(n_rows)
     baseline = np.asarray(baseline_load_kw, dtype=float)
     houses = matrix + baseline
     windows = _window_means_batch(
         houses, bill.window_minutes, bill.dt_hours, bill.offset_steps
     )
-    windows = billed_windows(windows, bill.window_factors)  # #13; see ``peak_cost``
-    excess = threshold_excess(windows, bill.threshold_kw, hinge_kw)
+    excess = _billed_excess(windows, bill, hinge_kw)
     out = np.zeros(n_rows)
-    above = np.flatnonzero(np.any(excess > 0, axis=1))
+    above = _rows_with_positive(excess)
     if above.size == 0:
         return out
     chargeable = excess[above]
+    top_sum_of = _plateau_aware_topk_sum_batch if hinge_kw is None else _descent_topk_sum_batch
     if bill.distinct_days:
         chargeable = _day_peaks_batch(
-            chargeable, bill.window_days, bill.window_minutes
+            chargeable, bill.window_days, bill.window_minutes, top_sum_of
         )
     k = max(1, min(int(bill.peaks_averaged), chargeable.shape[1]))
-    out[above] = bill.price_per_kw * _plateau_aware_topk_sum_batch(chargeable, k)
+    out[above] = bill.price_per_kw * top_sum_of(chargeable, k)
     return out
 
 

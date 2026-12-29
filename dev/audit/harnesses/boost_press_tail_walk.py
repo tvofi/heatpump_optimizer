@@ -1,12 +1,12 @@
 """The house heat-loss scale's walk under each settling-tail policy, per press arm.
 
 R10-OUTSIDE-LEARNER-ROBUSTNESS-P2's measurement, on tests/boost_drift_replay.py's
-own replay: every arm forks from one shared pre-boost state; on each boost day a
-space press at each window start, held ``minutes`` and cancelled (a press of
+own replay: every arm forks from one shared pre-boost state. On each boost day a
+space press runs at each window start, held ``minutes`` and cancelled (a press of
 two hours or more is pressed for its length through ``set_channel``'s
-``duration`` and expires instead), ``count`` presses one cycle apart. ``press`` arms drive
-the true house with the boost for the share of each cycle the press held it;
-``freeze`` arms run the same presses and tails with the house on the plan, the
+``duration`` and expires instead), for ``count`` presses one cycle apart. Arm ``press``
+drives the true house with the boost for the share of each cycle the press held it.
+Arm ``freeze`` runs the same presses and tails with the house on the plan, the
 freeze with no boost heat behind it.
 
 A policy replaces ``BoostState.settle`` for the arm's run, except
@@ -26,12 +26,12 @@ R10-OUTSIDE-LEARNER-ROBUSTNESS-P3, owner ruling 2026-11-12, continued to
   priced at no less than 10 minutes (commit 36f10fd3ba), continued alike.
 
 Each arm prints ``worst`` (the largest signed excursion of a later 03:00 daily
-row from the one before the first boost day) and ``final``. ``worst`` is
+row from the one before the first boost day) and ``final``. Metric ``worst`` is
 dominated by the sample selection a freeze makes, not by boost heat: a freeze
 arm, which carries no boost heat, walks as far, and ``null_no_boost`` walks
 further than any bound on it would allow. So each press arm also prints ``C``,
 the largest-magnitude ``(press_d - freeze_d) / pre`` over the same 03:00 rows,
-against the same policy's freeze twin: the selection is held fixed and only
+against the same policy's freeze twin. The selection is held fixed and only
 the boost heat remains (design review, R11-OWNER-BOOST-DURATION round 3).
 Every comparison is within one run, never against a stored number, because
 the solve's floats differ across BLAS builds. The verdicts:
@@ -49,16 +49,16 @@ the solve's floats differ across BLAS builds. The verdicts:
   handoff and fix review.
 - ``PERTURBATION`` (``none`` and ``full`` run): ``none`` on ``240x1``, the
   tail under test removed on an arm remedy A reaches, must FAIL the same
-  bound, or the bound would pass a four-hour boost with no tail at all
+  bound. Otherwise the bound would pass a four-hour boost with no tail at all
   (exit 1; orchestrator ruling under mandate 6893738184, option (a)).
 - ``BASECAP`` (``basecap`` and ``full`` run): informational, never a gate.
   On every arm whose boosted sum reaches two hours the round-10 cap gives the
-  full tail, so ``basecap`` equals ``full`` there, and which of two ``full``
-  arms leaks more is a property of the solve's floats, which differ across
-  BLAS builds. The line prints whether ``press_240x1_basecap`` equals its
-  ``full`` twin, and its C.
+  full tail, so ``basecap`` equals ``full`` there. Which of two ``full`` arms
+  leaks more depends on the solve's floats, which differ across BLAS builds.
+  The line prints whether ``press_240x1_basecap`` equals its ``full`` twin,
+  and its C.
 
-    PYTHONPATH=tests/hastub:tests:custom_components \\
+    PYTHONPATH=tests/hastub:tests:custom_components \
         python3 dev/audit/harnesses/boost_press_tail_walk.py [--flat] [policy ...]
 
 ``--flat``: the flat-price null control. Every day's price is one constant,
@@ -94,15 +94,15 @@ formula meets the precondition. The round-10 carry is dismissed on this record.
   0.14 to 0.91 of their size. The rest is the steps the kept folds take from
   a different scale.
 - The precondition, on this file's own C metric: no formula meets it.
-  ``production`` leaves the arms the floor prices (10x1, 30x1) above the bound
-  (priced 30x1 +0.0079 vs 0.0052; flat 10x1 +0.0085 vs 0.0062). ``slope3h``
-  holds every press arm at the scenario's hours (priced max |C| 0.0037 vs
-  0.0052; flat 0.0046 vs 0.0062). With ``--shift 1`` it fails (priced 120x1
-  0.0037 vs 0.0034; flat, five arms over a bound of 0.0002). The bound itself,
-  |C(press_120x1_full)|, ranges 0.0002 to 0.0062 over those four runs, and
-  ``full``'s own 30x1 arm reaches 0.0104 at ``--flat --shift 1``. A bound of
-  that size sits inside the selection's scatter, so a formula judged against
-  it is judged against the hours.
+  Policy ``production`` leaves the arms the floor prices (10x1, 30x1) above
+  the bound (priced 30x1 +0.0079 vs 0.0052; flat 10x1 +0.0085 vs 0.0062).
+  Policy ``slope3h`` holds every press arm at the scenario's hours (priced max
+  |C| 0.0037 vs 0.0052; flat 0.0046 vs 0.0062). With ``--shift 1`` it fails
+  (priced 120x1 0.0037 vs 0.0034; flat, five arms over a bound of 0.0002).
+  The bound itself, |C(press_120x1_full)|, ranges 0.0002 to 0.0062 over those
+  four runs, and ``full``'s own 30x1 arm reaches 0.0104 at ``--flat --shift 1``.
+  A bound of that size sits inside the selection's scatter, so a formula judged
+  against it is judged against the hours.
 - Removing the walk lies outside the freeze's sample selection. It needs either
   a learner that folds a day's hours in balance, or a replay with no
   hour-structured residual. Either one is a design, not a build.

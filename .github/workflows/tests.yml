@@ -878,9 +878,10 @@ jobs:
         || github.event_name == 'workflow_dispatch'
       ) && needs.closure-scope.outputs.coverage_skip != 'skip'
     runs-on: ubuntu-latest
-    # The instrumented `fast` stage is the whole default gate minus the four
-    # end-to-end scripts, run under a tracer that costs roughly a third again.
-    timeout-minutes: 90
+    # Outer ceiling for slow EPYC 7763 runners (~40-45s host probe); the
+    # active Measure the tree step enforces a tighter wall-clock deadline
+    # scaled by tests/host_probe.py from PROBE_REFERENCE_S (60m base .. 130m cap).
+    timeout-minutes: 135
     # A light diff that reaches no script, the tracer or its tools (#3885,
     # tools/ci/prelude.py) measures nothing: a push carries its range base's
     # trusted entry forward under this commit's key instead, so the next
@@ -981,9 +982,9 @@ jobs:
           --build-constraint tests/requirements-build.txt
           -r tests/requirements-ci.txt
 
-      # The runner's speed probe: see the `fast` job's.
+      # The runner's speed probe: see the `fast` job's (attempt-1 PR/dispatch runs probe once in SLOW_RUNNER below).
       - name: Probe the runner's speed (python 3.13)
-        if: env.STAND_DOWN != 'true'
+        if: env.STAND_DOWN != 'true' && !(github.run_attempt == 1 && github.event_name != 'push' && github.event_name != 'merge_group')
         run: python3 tests/host_probe.py
 
       # Deliberately NOT added to tests/requirements-ci.txt. env_drift's cache
@@ -1009,6 +1010,49 @@ jobs:
       # tracer removes the stall the check exists to see -- and that pair is
       # `fast`'s to judge, on an uninstrumented run, where it is honest. What
       # this job judges is the JSON.
+      # Capped slow-runner fast-fail guard (R12-OWNER-MERGE-METHODS): on
+      # attempt 1 of a full 31-script PR/dispatch coverage run, measure
+      # host_probe.py's own perf_counter() duration and fail this named step
+      # when > 35.0s. tools/ci/sweep.py (gate-sweep.yml, workflow_run:
+      # completed) detects this step failure on run_attempt == 1 and re-runs
+      # failed jobs once; attempt >= 2 skips this step and runs to completion.
+      - name: "SLOW_RUNNER: fail fast for single retry"
+        if: >-
+          env.STAND_DOWN != 'true'
+          && github.run_attempt == 1
+          && github.event_name != 'push'
+          && github.event_name != 'merge_group'
+        run: |
+          probe_out=$(python3 tests/host_probe.py)
+          printf '%s\n' "$probe_out"
+          FULL_RUN=0
+          if [ "${{ steps.covtrust.outputs.trusted }}" != "true" ]; then
+            FULL_RUN=1
+          else
+            PYTHONPATH=tests/hastub python tests/closure.py select \
+              --diff "${{ steps.covkey.outputs.restore_base }}" \
+              --workdir "$RUNNER_TEMP/coverage-scope"
+            if [ -s "$RUNNER_TEMP/coverage-scope/scope.json" ] && python3 -I -c '
+          import json, sys
+          d = json.load(open(sys.argv[1]))
+          sys.exit(0 if d.get("mode") == "full" or len(d.get("run") or []) >= 31 else 1)
+          ' "$RUNNER_TEMP/coverage-scope/scope.json"; then
+              FULL_RUN=1
+            fi
+          fi
+          if [ "$FULL_RUN" = "1" ]; then
+            dt=$(printf '%s\n' "$probe_out" | python3 -I -c '
+          import re, sys
+          m = re.search(r"host_probe:\s+([0-9.]+)\s+s\b", sys.stdin.read())
+          print(m.group(1) if m else "")
+          ')
+            if [ -n "$dt" ] && python3 -I -c 'import sys; sys.exit(0 if float(sys.argv[1]) > 35.0 else 1)' "$dt"; then
+              echo "::error::SLOW_RUNNER: host_probe=${dt}s (>35.0s) on attempt 1 of full 31-script coverage run; failing fast for sweep single retry"
+              echo "SLOW_RUNNER: host_probe=${dt}s (>35.0s) on attempt 1 of full coverage run; gate-sweep.yml re-queues failed jobs once (attempt >= 2 runs to completion)." >> "$GITHUB_STEP_SUMMARY"
+              exit 1
+            fi
+          fi
+
       - name: Measure the tree
         if: env.STAND_DOWN != 'true'
         env:
@@ -1018,8 +1062,8 @@ jobs:
         run: |
           # EXPORTED, not merely set: coverage_tree.sh reads W5P_WORK from the
           # environment and refuses without it, and the refusal is a one-line
-          # message the `|| true` below would otherwise swallow into an empty
-          # `out/` and a confusing "produced no coverage.json".
+          # message the non-timeout `|| cov_rc=$?` capture below would otherwise
+          # swallow into an empty `out/` and a confusing "produced no coverage.json".
           export W5P_WORK
           W5P_WORK=$(mktemp -d)
           echo "W5P_WORK=$W5P_WORK" >> "$GITHUB_ENV"
@@ -1031,18 +1075,23 @@ jobs:
           # no closure mentions). Only on a hit the marker check trusted; a
           # miss or a discarded entry measures everything.
           if [ "${{ steps.covtrust.outputs.trusted }}" = "true" ]; then
-            PYTHONPATH=tests/hastub python tests/closure.py select \
-              --diff "${{ steps.covkey.outputs.restore_base }}" \
-              --workdir "$RUNNER_TEMP/coverage-scope"
+            if [ ! -s "$RUNNER_TEMP/coverage-scope/scope.json" ]; then
+              PYTHONPATH=tests/hastub python tests/closure.py select \
+                --diff "${{ steps.covkey.outputs.restore_base }}" \
+                --workdir "$RUNNER_TEMP/coverage-scope"
+            fi
             export W5P_SCOPE="$RUNNER_TEMP/coverage-scope/scope.json"
             export W5P_REUSE="$RUNNER_TEMP/coverage-base"
           else
             echo "No per-script coverage for ${{ steps.covkey.outputs.base }}: measuring every script."
           fi
-          if test -f tools/audit/w5-partition/coverage_tree.sh; then
-            tools/audit/w5-partition/coverage_tree.sh fast || true
-          else
-            tools/coverage/coverage_tree.sh fast || true
+          COV_DEADLINE_MIN=$(python3 tests/host_probe.py --deadline-minutes --base 60 --ceiling 130 --fallback 90 --py 3.13)
+          echo "coverage active step deadline: ${COV_DEADLINE_MIN}m (HPO_PROBE_S=${HPO_PROBE_S:-unset})"
+          cov_rc=0
+          timeout --kill-after=30s "${COV_DEADLINE_MIN}m" tools/coverage/coverage_tree.sh fast || cov_rc=$?
+          if [ "$cov_rc" -eq 124 ] || [ "$cov_rc" -eq 137 ]; then
+            echo "Coverage measurement hit its ${COV_DEADLINE_MIN}m runner-calibrated deadline (HPO_PROBE_S=${HPO_PROBE_S:-unset})."
+            exit "$cov_rc"
           fi
           test -s "$W5P_WORK/out/coverage.json" || {
             echo "The instrument produced no coverage.json. That is this job"
@@ -1563,6 +1612,68 @@ jobs:
           PYTHONPATH: tests/hastub
         run: python3 tests/replay.py
 
+      - name: Refuse the install replay's planted faults
+        env:
+          PYTHONPATH: tests/hastub
+        run: python3 tools/replay/install_replay.py --self-test
+
+  # Whole-house setup outcomes PR selector (R12-OWNER-SETUP-TESTS, p2): reads
+  # the nightly `setup-outcomes-reach` v2 artifact via the Actions API (job-level
+  # `actions: read` only; `fast` keeps the workflow's `contents: read` floor),
+  # runs Pass 0 probes and the 4-pass selector (curated realistic, Axis A/B
+  # cover, breadth rows, budget fill) within 5 minutes, and falls back directly
+  # to curated houses + Pass 0 probes when no valid artifact is readable.
+  setup-outcomes:
+    needs: [closure-scope]
+    if: >-
+      !cancelled()
+      && github.event_name == 'pull_request'
+      && needs.closure-scope.outputs.setup_outcomes == 'true'
+    permissions:
+      contents: read
+      actions: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      HPO_JOB_GRADES: nothing
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: tests/requirements-*.txt
+
+      - name: Install pinned test dependencies
+        run: >-
+          pip install --require-hashes
+          --build-constraint tests/requirements-build.txt
+          -r tests/requirements-ci.txt
+
+      - name: Fetch latest nightly reach-map artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/reach"
+          ART_URL=$(gh api "repos/$REPO/actions/artifacts?name=setup-outcomes-reach&per_page=10" \
+            --jq '[.artifacts[] | select(.expired == false)][0].archive_download_url // empty' 2>/dev/null || true)
+          if [ -n "$ART_URL" ]; then
+            gh api "$ART_URL" > "$RUNNER_TEMP/reach.zip" 2>/dev/null && \
+              python3 -m zipfile -e "$RUNNER_TEMP/reach.zip" "$RUNNER_TEMP/reach" || true
+          fi
+
+      - name: Select and run diff-reached houses (5-minute budget)
+        env:
+          PYTHONPATH: tests/hastub
+        run: |
+          python3 tests/setup_outcomes.py --select \
+            --reach-map "$RUNNER_TEMP/reach/setup-outcomes-reach.json" \
+            --diff "origin/${{ github.base_ref }}"
+
   # The telling. `nightly-ha` and `slow` run on nightly.yml's `schedule` (and
   # dispatch), never on a pull request but for nightly-ha's driver arm above,
   # and are not required contexts -- so a
@@ -1672,7 +1783,7 @@ jobs:
     # cannot redden this job on a missing artifact.
     if: ${{ !cancelled() && github.event_name == 'pull_request' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     env:
       HPO_JOB_GRADES: nothing
     steps:
@@ -1908,6 +2019,7 @@ jobs:
       scripts: ${{ steps.decide.outputs.scripts }}
       nightly_ha: ${{ steps.decide.outputs.nightly_ha }}
       replay: ${{ steps.decide.outputs.replay }}
+      setup_outcomes: ${{ steps.decide.outputs.setup_outcomes }}
       # R9-CI-SKIP: the heavy lanes' skip decisions and the state a green
       # run of each would record. Empty on every event the skip arm does not
       # cover (push above all), which every lane's `if:` reads as RUN.
@@ -2091,6 +2203,7 @@ jobs:
             # timed replay is a pull-request decision too.
             echo "nightly_ha=false" >> "$GITHUB_OUTPUT"
             echo "replay=false" >> "$GITHUB_OUTPUT"
+            echo "setup_outcomes=false" >> "$GITHUB_OUTPUT"
           else
             python tests/closure.py changed --base "$BASE" --head "$HEAD" > "$RUNNER_TEMP/changed.txt"
             # `nightly-ha` on this pull request: what tests/nightly_ha.py reads
@@ -2114,6 +2227,9 @@ jobs:
             # The timed replay (R10-REPLAY-SCOPED): the rule and its reach
             # are tests/closure.py's `replay_reach`, which prints its reason.
             python tests/closure.py replay-reach --files-from "$RUNNER_TEMP/changed.txt" >> "$GITHUB_OUTPUT"
+            # Whole-house setup outcomes (R12-OWNER-SETUP-TESTS, p1): scoped
+            # selector with module-constant rule and nightly reach artifact.
+            python tests/closure.py setup-outcomes-reach --files-from "$RUNNER_TEMP/changed.txt" >> "$GITHUB_OUTPUT"
           fi
           python tests/closure.py affected \
             --files-from "$RUNNER_TEMP/changed.txt" \
@@ -2160,7 +2276,10 @@ jobs:
     # re-derived case says, and its derivation fails closed to `full`.
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
-    timeout-minutes: 100
+    # A full re-record finishes in up to 99.0 min (job 157209464706), and six
+    # were cut at 100 on 2026-12-22/23, 5 to 11 min short by their unrecorded
+    # scripts: 111 min projected, and 39 min over it for a slower runner.
+    timeout-minutes: 150
     # actions: read for the C2 consume step's artifact lookup below (the
     # batch proof's recordings are found BY NAME through the API); contents
     # stays at the workflow floor.
@@ -2360,11 +2479,20 @@ jobs:
           HPO_CI_METRICS: ${{ runner.temp }}/ci-metrics-closures.tsv
           HPO_CI_SCOPE: ${{ needs.closure-scope.outputs.case == 'scoped' && 'scoped' || 'full' }}
         run: |
+          # Never replace Linux recordings with partial non-Linux (e.g. Darwin) traces.
+          if [ "$(uname -s)" != "Linux" ]; then
+            echo "::error::closures recording requires Linux strace; refusing $(uname -s)"
+            exit 1
+          fi
           REF=$(git rev-parse --verify --quiet 'HEAD^1^{commit}') || REF=HEAD
           # --record-only, on both paths: merging here would overwrite the
           # committed tests/closures.json with what this run just measured, and
           # the check below would then compare the file against itself.
           if [ "$SCOPE_CASE" = "scoped" ]; then
+            if [ -z "${SCOPE_SCRIPTS//[[:space:]]/}" ]; then
+              echo "::error::closure-scope reported 'scoped' with no scripts; refusing vacuous derivation"
+              exit 1
+            fi
             printf '%s\n' "$SCOPE_SCRIPTS" > "$RUNNER_TEMP/rederive.txt"
             echo "Scoped re-derive; every other closure is left as committed:"
             cat "$RUNNER_TEMP/rederive.txt"

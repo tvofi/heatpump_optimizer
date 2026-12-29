@@ -70,6 +70,7 @@ from typing import Any, TypeVar
 
 from homeassistant.util import dt as dt_util
 
+from .const import DEFROST_STORE_VERSION, DERATE_MAX, DERATE_MIN
 from .payload import DefrostBucket
 
 _LOGGER = logging.getLogger(__name__)
@@ -110,16 +111,7 @@ def in_frost_band(outdoor_temp: float) -> bool:
     """Whether under-delivery at this outdoor temperature reads as frost."""
     return FROST_BAND_MIN_C <= float(outdoor_temp) < FROST_BAND_MAX_C
 
-# Derate is bounded. A unit that appears to deliver less than DERATE_MIN of its
-# rated output is telling us about a broken sensor, not about frost.
-DERATE_MIN = 0.55
-# v5.3.0: 1.0, previously 1.05. This module models a LOSS; a derate above 1
-# says frost makes the pump exceed its own curve, which is not a thing that
-# happens. The old bound let the fallback estimator's optimistic bias (see the
-# module docstring) park at "5% better than modelled" in precisely the band
-# that exists to make plans more careful. Lowering it can only ever make a
-# frost-band plan more conservative.
-DERATE_MAX = 1.0
+
 # Slow, because each sample is a single noisy interval.
 DERATE_ALPHA = 0.05
 # Until a bucket has this many samples the derate is blended towards 1.0, so a
@@ -144,10 +136,6 @@ DEFROST_DUTY_MAX = 0.30
 #: inference from two noisy power figures, so it deserves more weight per
 #: sample.
 DUTY_ALPHA = 0.10
-
-#: Persisted schema version. v1 stored only ``factors``/``counts`` from the
-#: fallback estimator.
-STORE_VERSION = 2
 
 #: Ceiling on :attr:`DefrostDerate._factor_memo`. Between learns the answer
 #: for one exact ``(temperature, humidity)`` pair cannot change -- the grids
@@ -468,7 +456,7 @@ class DefrostDerate:
         keys it does not know.
         """
         return {
-            "version": STORE_VERSION,
+            "version": DEFROST_STORE_VERSION,
             "factors": self.factors,
             "counts": self.counts,
             "duty": self.duty,
@@ -507,22 +495,23 @@ class DefrostDerate:
             return instance
         n_t = len(TEMP_EDGES) - 1
         n_h = len(HUMIDITY_EDGES) - 1
+        reset = 0
 
         def _grid_of(
             key: str, cast: Callable[[Any], _T], ok: Callable[[_T], bool]
         ) -> list[list[_T | None]] | None:
             """The grid under ``key`` cell by cell, ``None`` where a cell is
             not a value its own update path could have written (D1-s4-01,
-            D1-s4-03): one bad cell costs its bucket, never the grid."""
+            D1-s4-03): one bad cell costs its bucket, never the grid. A grid
+            stored but unreadable as a whole is counted lost (#4486)."""
+            nonlocal reset
             raw = data.get(key)
-            if not (
-                isinstance(raw, list)
-                and len(raw) == n_t
-                and all(isinstance(row, list) and len(row) == n_h for row in raw)
-            ):
+            rows = raw if isinstance(raw, list) else []
+            if [isinstance(row, list) and len(row) for row in rows] != [n_h] * n_t:
+                reset += n_t * n_h if key in data else 0
                 return None
             grid: list[list[_T | None]] = []
-            for row in raw:
+            for row in rows:
                 cells: list[_T | None] = []
                 for v in row:
                     try:
@@ -539,10 +528,11 @@ class DefrostDerate:
         def _count(v: int) -> bool:
             return v >= 0
 
-        reset = 0
         duty = _grid_of("duty", float, _unit)
         duty_counts = _grid_of("duty_counts", int, _count)
         events = _grid_of("duty_events", int, _count)
+        factors = _grid_of("factors", float, math.isfinite)
+        counts = _grid_of("counts", int, _count)
         if duty is not None and duty_counts is not None:
             for t in range(n_t):
                 for h in range(n_h):
@@ -554,15 +544,14 @@ class DefrostDerate:
                         continue
                     instance.duty[t][h] = d
                     instance.duty_counts[t][h] = n
-                    e = events[t][h] if events is not None else None
-                    instance.duty_events[t][h] = e if e is not None else 0
+                    instance.duty_events[t][h] = (events[t][h] if events is not None else None) or 0
         elif any(k in data for k in ("duty", "duty_counts")):
             # A v2 store whose measured half is unreadable as a whole. It is
             # not an upgrade, and saying so would misname a corrupt store.
-            reset = n_t * n_h
+            reset = reset or n_t * n_h
         else:
             # v1: no measured evidence to keep; the inferred half below still is.
-            instance.migrated = isinstance(data.get("factors"), list)
+            instance.migrated = factors is not None
             if instance.migrated:
                 _LOGGER.info(
                     "Defrost derate: a pre-v5.3.0 store was upgraded. Its "
@@ -572,8 +561,6 @@ class DefrostDerate:
                     "bucket as it is counted"
                 )
 
-        factors = _grid_of("factors", float, math.isfinite)
-        counts = _grid_of("counts", int, _count)
         if factors is not None:
             for t in range(n_t):
                 for h in range(n_h):
@@ -591,7 +578,7 @@ class DefrostDerate:
         if reset:
             _LOGGER.warning(
                 "Defrost derate: %d stored bucket value(s) were unreadable or "
-                "outside what the learner writes; those buckets restart "
+                "outside what the learner writes; those restart "
                 "unlearned and the rest are kept",
                 reset,
             )
@@ -761,7 +748,7 @@ class DefrostWindow:
         legible read used to mark the whole of it observed, so a flag that
         was readable at the boundary and dark for the twenty-five minutes
         after it still reported a confident duty of zero. A real defrost in
-        that dark stretch then went unseen twice over — ``_learn_measured_cop``
+        that dark stretch then went unseen twice over — ``ThermalLearning._learn_cop``
         admitted a frost-band sample whose electricity went into melting ice,
         and ``_settle_defrost`` folded a measured zero into the bucket. Both
         are exactly what :attr:`DefrostObservation.observed` exists to
@@ -788,7 +775,7 @@ class DefrostWindow:
     def peek(self, now: Any) -> DefrostObservation:
         """What the open interval looks like right now, without closing it.
 
-        ``_learn_measured_cop`` runs earlier in the cycle than the settlement
+        ``ThermalLearning._learn_cop`` runs earlier in the cycle than the settlement
         that closes the window, and it needs the same answer: did the elapsed
         interval contain a defrost?
         """

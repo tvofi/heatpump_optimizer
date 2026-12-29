@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/manual_plan.py:apply_fixed_pin GUARD_OFF e2429337",
+  "killed_by": "tests/manual_plan.py",
+  "old": "    elif pins.space == PIN_ON:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`elif False:`) took tests/manual_plan.py from rc=0 failed=0 to rc=1 failed=2."
+}

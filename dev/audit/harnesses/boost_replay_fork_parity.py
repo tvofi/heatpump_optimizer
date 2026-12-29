@@ -2,11 +2,10 @@
 
 The replay solves the cycles before the first boost window once and continues
 every arm from a deep copy of that state (``replay``'s default fork). This
-harness replays a shortened schedule both ways -- ``fork=0``, every arm from
-its own fresh start, against the default fork -- and requires each arm's
-summary to be identical: the daily scale rows, the fold counts, the final
-scale, and every accuracy sample's stored form (actual and predicted
-temperature per cycle, so the true house's trajectory is in the comparison).
+harness replays a shortened schedule both ways (``fork=0``, every arm from its
+own fresh start, against the default fork) and requires identical arm summaries.
+Matched fields are daily scale rows, fold counts, final scale, and every stored
+accuracy sample (actual and predicted temperature per cycle).
 
 Its null control breaks the precondition the fork rests on: the first window
 opens one cycle before the forced fork, so the channel and mode arms lose

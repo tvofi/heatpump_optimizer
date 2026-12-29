@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/valve_store.py:combi_net_floored_kw CLAMP_DROP 2e3fac36",
+  "killed_by": "tests/features_model.py",
+  "old": "    return np.maximum(net_kw, np.minimum(loss - held / max(dt_hours, 1e-6), 0.0))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`return (net_kw)`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=8. Each of the 3 sites under this anchor was killed."
+}

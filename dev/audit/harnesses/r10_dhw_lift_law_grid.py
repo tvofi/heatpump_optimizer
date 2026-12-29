@@ -3,7 +3,7 @@
 `ThermalModel.compute_cop_dhw` prices one kWh into the DHW tank. Until this
 finding it chose between two laws on `cop_flow_carnot`, a SPACE-circuit flag:
 behind a valve, `_cop_law` at the tank's own water temperature (the buffer's
-Carnot lift); without one, the plain curve times a linear 0.008/K penalty from
+Carnot lift). Without one, it uses the plain curve times a linear 0.008/K penalty from
 35 C, floored at 0.5. The ruling on #201 (comment 6240984157) accepted one law
 on every plant; this census is the judge's two grids from that ruling, landed
 so a later seat can re-run them.
@@ -13,10 +13,12 @@ Metrics, over a 41-outdoor (-25..15 C) x 51-tank (20..70 C) grid, 1 K steps:
                     differently (ratio above 1 + 1e-12). 0 when one law prices
                     both plants.
   `worst_ratio`  -- the largest valve/direct ratio on the grid, and its cell.
+
   `within_ratio` -- ONE direct install (no valve, flow-curve COP on): the
                     tank's price against the space curve's own lift at the same
                     water temperature, at 7 C outdoor / 55 C water. 1.0000 when
                     the tank and the space side pay one lift.
+
   `below_ref_boost` -- the largest direct-plant tank price over the plain
                     curve's, for a tank below the reference flow. 1.0000 when
                     a cold tank earns no boost.

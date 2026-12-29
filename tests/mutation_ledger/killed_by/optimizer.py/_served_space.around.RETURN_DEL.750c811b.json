@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:_served_space.around RETURN_DEL 750c811b",
+  "killed_by": "tests/features_surface.py",
+  "old": "            return served if solved is None else solved[1]",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/wood_fuel.py:wood_fuel_ready CMP_BOUND 48a9d7af",
+  "killed_by": "tests/features_inputs.py",
+  "old": "        and 10.0 <= cfg.wood_furnace_efficiency <= 95.0",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`and 10.0 < cfg.wood_furnace_efficiency <= 95.0`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1. Each of the 2 sites under this anchor was killed."
+}

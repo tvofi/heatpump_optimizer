@@ -114,14 +114,14 @@ def curve_supply_temp(
     re-derived: that is already the conversion ``_simulate_step_two_zone``
     bounds a dumb valve's delivery with, and it follows the learned heat-loss
     scale, so the curve tracks the house the model has learned rather than the
-    one it was configured with.
+    one it was configured with. On the nameplate emitters: the evidence moves neither the pump's fallback nor its bias.
 
     ``None`` for an unusable input rather than a number: a non-finite outdoor
     temperature must produce no sample, not a sample the clamp then absorbs.
     """
     if not np.isfinite(outdoor_temp) or not np.isfinite(indoor_target):
         return None
-    curve = float(model.flow_target_for_indoor(indoor_target, outdoor_temp))
+    curve = float(model.flow_target_for_indoor(indoor_target, outdoor_temp, nameplate=True))
     return curve if np.isfinite(curve) else None
 
 
@@ -144,16 +144,29 @@ CHARGE_CEILING_BAND_K = 2.0
 CHARGE_OFFSET_WINDOW = 96
 
 
-def charge_offset_priors(supply: bool, combi: bool, ceiling_c: float | None) -> tuple[float, float]:
+def _stored_window(data: Any, high: float) -> list[float]:
+    """A stored sample window; empty unless it is a list of finite numbers in [0, ``high``].
+
+    Text is refused as a list and as a sample: a string iterates as its
+    characters, so ``"12"`` would read as the samples 1 and 2.
+    """
+    if not isinstance(data, list) or not all(
+            isinstance(x, (int, float)) and not isinstance(x, bool) and 0.0 <= x <= high for x in data):
+        return []
+    return [float(x) for x in data[-CHARGE_OFFSET_WINDOW:]]
+
+
+def charge_offset_priors(supply: bool, p: ThermalParameters) -> tuple[float, float]:
     """``(space, hot water)`` charging offsets, K, before any sample, for an
-    install with (``supply``) or without a supply probe and a combi store or not.
+    install with (``supply``) or without a supply probe. The ACTIVE combi store
+    takes the store's own prior; a combi switch the plant cannot use does not.
 
     Both 0 with no supply probe, but a configured pump ceiling opts the hot
     water into the taper at its documented default."""
     space = CHARGE_OFFSET_SPACE_PRIOR_K if supply else 0.0
-    if not supply and ceiling_c is None:
+    if not supply and p.pump_max_outlet_c is None:
         return space, 0.0
-    return space, CHARGE_OFFSET_SPACE_PRIOR_K if combi else CHARGE_OFFSET_COIL_PRIOR_K
+    return space, CHARGE_OFFSET_SPACE_PRIOR_K if p.combi_tank_active else CHARGE_OFFSET_COIL_PRIOR_K
 
 
 @dataclass
@@ -168,15 +181,18 @@ class ChargeOffset:
     def observe(self, supply: float | None, store: float | None, returned: float | None = None,
                 ceiling_c: float | None = None) -> None:
         """Fold one charging sample. Dropped: a missing or non-finite reading,
-        a supply not above the return (the pump is not delivering), and a
-        supply within CHARGE_CEILING_BAND_K of the pump's ceiling."""
+        a supply not above the return (the pump is not delivering), a
+        supply within CHARGE_CEILING_BAND_K of the pump's ceiling, and a
+        lead outside [0, FLOW_SUPPLY_MAX_C], which :meth:`restore` refuses."""
         if supply is None or store is None or not np.isfinite(supply) or not np.isfinite(store):
             return
         if returned is not None and not supply > returned:
             return
         if ceiling_c is not None and supply >= ceiling_c - CHARGE_CEILING_BAND_K:
             return
-        self.samples = (self.samples + [float(supply) - float(store)])[-CHARGE_OFFSET_WINDOW:]
+        lead = float(supply) - float(store)
+        if 0.0 <= lead <= FLOW_SUPPLY_MAX_C:
+            self.samples = (self.samples + [lead])[-CHARGE_OFFSET_WINDOW:]
 
     def offset_k(self, prior_k: float) -> float:
         """The learned median, clipped to [0, max_k]; ``prior_k`` until enough samples."""
@@ -189,14 +205,8 @@ class ChargeOffset:
         return [round(x, 3) for x in self.samples]
 
     def restore(self, data: Any) -> None:
-        """Load a stored window whole; one sample non-finite or outside
-        [0, FLOW_SUPPLY_MAX_C] leaves the learner empty, at its prior."""
-        try:
-            got = [float(x) for x in data][-CHARGE_OFFSET_WINDOW:]
-        except (TypeError, ValueError):
-            return
-        if all(0.0 <= x <= FLOW_SUPPLY_MAX_C for x in got):
-            self.samples = got
+        """Load a stored window whole, or leave the learner empty, at its prior."""
+        self.samples = _stored_window(data, FLOW_SUPPLY_MAX_C)
 
 
 def coupling_phi_sample(c_w_kwh_k: float, d_wood_k_per_h: float, q_wood_loss_kw: float, wood_draw_kw: float,
@@ -249,7 +259,7 @@ class CouplingShare:
     #: The closing interval's ``(dt hours, wood K per hour)``, or None; not persisted.
     rate: tuple[float, float] | None = None
 
-    def advance_wood(self, ts: float, wood_c: float | None) -> tuple[float, float] | None:
+    def advance_wood(self, ts: float, wood_c: float | None, max_h: float = COUPLING_ANCHOR_MAX_H) -> tuple[float, float] | None:
         """Move the anchor to this reading; ``(dt hours, K per hour)`` since the
         last, or None with no usable pair (a missing reading or a gap past the horizon drops it)."""
         self.rate = None
@@ -257,7 +267,7 @@ class CouplingShare:
         if prev is None or self._anchor is None:
             return None
         dt_h = (ts - prev[0]) / 3600.0
-        if not 0.0 < dt_h <= COUPLING_ANCHOR_MAX_H:
+        if not 0.0 < dt_h <= max_h:
             return None
         self.rate = (dt_h, (self._anchor[1] - prev[1]) / dt_h)
         return self.rate
@@ -278,13 +288,8 @@ class CouplingShare:
         return [round(x, 4) for x in self.samples]
 
     def restore(self, data: Any) -> None:
-        """Load a stored window whole; one sample non-finite or outside [0, 1] leaves it empty."""
-        try:
-            got = [float(x) for x in data][-CHARGE_OFFSET_WINDOW:]
-        except (TypeError, ValueError):
-            return
-        if all(0.0 <= x <= 1.0 for x in got):
-            self.samples = got
+        """Load a stored window whole, or leave it empty."""
+        self.samples = _stored_window(data, 1.0)
 
 
 @dataclass
@@ -430,9 +435,9 @@ class FlowCurveBias:
         elif dhw_share >= 1.0 - share_limit and tank_c is not None and supply > tank_c:
             self.charge_dhw.observe(supply, tank_c, ceiling_c=ceiling_c)
 
-    def advance_coupling(self, now: datetime, wood_c: float | None) -> None:
+    def advance_coupling(self, now: datetime, wood_c: float | None, max_h: float = COUPLING_ANCHOR_MAX_H) -> None:
         """Move the coupling share's wood-tank anchor: every closing interval, whatever the gates."""
-        self.coupling.advance_wood(now.timestamp(), wood_c)
+        self.coupling.advance_wood(now.timestamp(), wood_c, max_h)
 
     def fold_coupling(self, dhw_share: float, share_limit: float, plant: tuple[ThermalParameters, ThermalModel],
                       state: ThermalState, power_kw: float | None, heat_kw: float | None,

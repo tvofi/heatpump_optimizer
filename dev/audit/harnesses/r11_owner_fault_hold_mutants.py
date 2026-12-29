@@ -4,10 +4,10 @@
 Each mutant deletes or weakens one line of the fault hold (``fault_hold.py``,
 its consults in ``pump_arbiter.py``, ``duty_ledger.py``, ``heat_curve.py``,
 ``early_cutoff.py`` and ``coordinator.py``) in a ``git archive`` copy of the
-tree at REF, then runs the fault-hold block of ``tests/features.py`` (through
+tree at REF. It runs the fault-hold block of ``tests/features.py`` (through
 ``tools/audit/seat/features_block.py``, its prelude emitted in the copy) and
-``tests/block_duty.py``, and ``tests/features_plan.py`` for a mutant marked
-``PLAN`` and for the baseline. Printed per mutant: KILLED with the failing check
+``tests/block_duty.py``. For a mutant marked ``PLAN`` and for the baseline, it
+also runs ``tests/features_plan.py``. Printed per mutant: KILLED with the failing check
 names, or SURVIVED. The baseline line is the unmutated copy: 0 failing, or
 the run measures nothing. A mutant whose text no longer matches exactly once
 exits 2 rather than run a vacuous mutant.

@@ -10,8 +10,8 @@
 `bus.sh dispatch` renders it (owner ruling tvofi 2026-10-24, card 8) and names
 its path in the reviewer's brief. The packet holds the three-dot diff against
 the merge base, a digest of the head's check runs AS READ (pending, green, red
-or none, with each run's id: the owner rejected waiting for the gate, card 5, so
-the reviewer re-reads the live state before a verdict), `carry_audit.py` and
+or none, with each run's id). The owner rejected waiting for the gate (card 5), so the reviewer
+re-reads the live state before a verdict. The packet also holds `carry_audit.py` and
 `figure_lint.mjs` at the head, the finder's harness output at the base and at
 the head when one is named (`none named` and `not run` otherwise), and the
 mutation-ledger diff. Nothing in it reads a clock, so a second render over the
@@ -20,18 +20,18 @@ same facts is byte-identical.
 A LATER ROUND IS ITS DELTA (tvofi, 2026-11-09; fix-review.md step 12). With
 `--reviewed-head <rh>` (`bus.sh dispatch` passes its own), the packet holds
 `git diff <rh> <head>` and the VERDICT.md of the latest verdict/<pr> commit
-(else the verdict.md of the newest probe/rev-<pr>-* ref) whose first line names <rh>, in place of the three-dot diff. A first round, an
-<rh> that is not an ancestor of the head, or one no verdict names keeps the
-three-dot diff and says which (`review_scope`).
+whose first line names <rh> (else the verdict.md of the newest probe/rev-<pr>-* ref naming it). These come in
+place of the three-dot diff. A first round, an <rh> that is not an ancestor of the head, or one no
+verdict names keeps the three-dot diff and says which (`review_scope`).
 
 WHICH CHECKOUT. Every git read runs in the checkout the WORKING DIRECTORY is in,
-never in the directory this module is installed under: `bus.sh dispatch` runs
+never in the directory this module is installed under. `bus.sh dispatch` runs
 the renderer where it dispatches (a cloud dispatch does so in a throwaway
-clone), and reading the install resolves the head in the wrong repository. A
+clone). Reading the install resolves the head in the wrong repository. A
 working directory outside a checkout is refused, never silently redirected.
 
-INDEPENDENCE. The harness run is the finder's: a path present at the merge base
-and untouched by the diff, run from the base's bytes at both ends, or a file
+INDEPENDENCE. The harness run is the finder's. It is a path present at the merge base and untouched
+by the diff, run from the base's bytes at both ends. Or it is a file
 outside the tree cited by its sha1 (`fixer.md` step 3's baseline export). A
 harness the diff adds or edits is the fixer's, and the render refuses it.
 
@@ -61,21 +61,21 @@ A pending check never refuses. Every other finding prints as an advisory.
 
 AT THE HANDOFF (P256). `body_push.sh` runs `handoff` at the code head before
 the body is pushed, so a fixer answers before the open what dispatch would
-refuse after it: `structure` and `hot-file` as above, and `brief-carries`, each
-carry on the group's roster entry (the round roster, `group_for_branch` of
+refuse after it. These are `structure` and `hot-file` as above, and `brief-carries`. The last refuses
+each carry on the group's roster entry (the round roster, `group_for_branch` of
 `handoff/<topic>`) not named `Carry N` in the body. Same exit codes as `render`.
 
 EVIDENCE IS NEVER WITHHELD. A refusal that leaves the packet truthful still
-WRITES it and then exits 1, so whoever holds a refused dispatch reads the same
+WRITES it and then exits 1. So whoever holds a refused dispatch reads the same
 facts the reviewer would have: `bus.sh dispatch` dies on the rc and records
 nothing, which is the dispatch gate. `host-path` alone writes nothing -- the
 packet carries the three-dot diff, so writing it copies the host path into a
 file that travels to a reviewer.
 
 UNAVAILABLE (rc 3, nothing written). A seat that cannot READ the packet's
-inputs -- its working directory is not a checkout, `git` cannot resolve the
-base or the head, `gh` is absent or has no token, a tool the packet runs is
-missing, `--out` is unwritable -- is not refusing the head. It prints one
+inputs is not refusing the head. Examples: its working directory is not a checkout, `git` cannot
+resolve the base or the head, `gh` is absent or has no token, a tool the packet runs is missing,
+or `--out` is unwritable. It prints one
 `review_packet: UNAVAILABLE: <why>` line and exits 3, and `bus.sh dispatch`
 names no packet, says why, and dispatches anyway. A dispatch must never be
 blocked by an aid it could not produce.
@@ -147,6 +147,10 @@ HOT_FILES = ("tools/audit/seat/pr_args.sh", "tools/audit/seat/update_pr.sh",
              "dev/audit/harnesses/r10_seat_selftests_mutants.py")
 RED = {"failure", "cancelled", "timed_out", "action_required", "startup_failure"}
 LEDGER = "tests/mutation_ledger"
+# Packet-only non-verdict signals (9): carry-audit, figure-lint, moved-head, head-note,
+# structure, host-path, hot-file, handoff-not-applied, carry-landed.
+# Verdict-class signals (3) must stay within VERDICT_CLASSES ∪ keys(VERDICT_ALIASES) (N-vocabulary-drift).
+VERDICT_SIGNALS = ("red-unanswered", "required-red", "introduced-red")
 SIGNALS = ("carry-audit", "figure-lint", "moved-head", "head-note", "structure", "red-unanswered", "required-red", "host-path", "hot-file",
            "handoff-not-applied", "carry-landed", "introduced-red")
 
@@ -203,9 +207,9 @@ CLASSIFY_WORD = {0: "GREEN", 1: "RED", 3: "WAIT", 4: "APPROVAL-OWED"}
 
 
 def required_reading(pr: int, head: str) -> tuple[str, str]:
-    """(verdict, rest of the line) of `merge_train.py classify <head> --pr <pr>`,
-    the one owner of whether a required red is red (P436: a provisional gate
-    red, or one beside a re-running unit, it reads WAIT) and of K15 (d)'s raise
+    """(verdict, rest of the line) of `merge_train.py classify <head> --pr <pr>`. That is the
+    one owner of whether a required red is red (P436: a provisional gate red,
+    or one beside a re-running unit, it reads WAIT). It also owns K15 (d)'s raise
     exception (P345). The packet's own latest-run-per-name digest never decides
     alone: bus.sh dispatches on this same answer, and the two disagreeing is
     #3379's deadlock. Asked at head_ready's review stage (R11-INSTR-head-readiness
@@ -257,9 +261,11 @@ def stage_refusal(read: "tuple[str, str] | None", head: str) -> "str | None":
 def introduced_reading(head: str, base: str, read=None, git_read=None) -> tuple[list[str], str]:
     """(INTRODUCED step names, how read) of the head's instrument-self-tests job,
     scoped by the diff <base>...<head> (merge_train.selftest_unreached, CI-4), by
-    merge_train.introduced_at: the one rule, which `classify --pr` reads too: one
+    merge_train.introduced_at. That is the one rule, which `classify --pr` reads too. It takes one
     filtered check-run read and one job-step read of the head through `gh`, and
-    only the listing when its job is not red; no merge-base job is read. A scope
+    only the listing when its job is not red; no merge-base job is read. A red the
+    scope reaches is read against main's latest concluded job too, and one red at
+    the same step there is main's (merge_train.main_selftest_job, D13-s2-01). A scope
     git cannot read counts every red. A job still running is ([], "pending: ..."),
     which dispatches marked pending (PC-1113-15): the reviewer's bounded CI wait
     and `classify --pr`'s WAIT carry the fail-closed read. A head input with no
@@ -288,18 +294,62 @@ def introduced_reading(head: str, base: str, read=None, git_read=None) -> tuple[
         got = get(f"repos/{REPO}/actions/jobs/{job}")
         return got.get("steps") if isinstance(got, dict) and isinstance(got.get("steps"), list) else None
 
+    def main_job():
+        got = get(f"repos/{REPO}/{merge_train.MAIN_PUSHES}")
+        pushes = got.get("workflow_runs") if isinstance(got, dict) else None
+        return merge_train.main_selftest_job([r["head_sha"] for r in pushes or ()], selftest_runs)
+
     runs = selftest_runs(head)
     if runs is None:
         return [], "unreadable: the head's instrument-self-tests check runs: an introduced red cannot be ruled out (fail closed)"
     try:
         names, how = merge_train.introduced_at(
-            runs, lambda: merge_train.selftest_unreached(git_read or git_out, base, head), job_steps)
+            runs, lambda: merge_train.selftest_unreached(git_read or git_out, base, head), job_steps, main_job)
     except ValueError as e:
         return [], f"unreadable: {e}: an introduced red cannot be ruled out (fail closed)"
     if names is None:
         return [], (f"pending: {how} has not concluded: the reviewer's bounded CI wait reads it "
                     "before a merge verdict, and classify --pr reads WAIT until it concludes")
     return names, how
+
+
+def read_check_runs(read, head: str) -> list[dict]:
+    """Paginate REST check-runs (>100 safe) using explicit page=N (no Link header follow)."""
+    out: list[dict] = []
+    seen_ids: set = set()
+    page = 1
+    while page <= 20:
+        data = read(f"repos/{REPO}/commits/{head}/check-runs?per_page=100&page={page}")
+        if not isinstance(data, dict):
+            raise Unavailable(f"check-runs page {page} for {head[:12]} returned non-object ({type(data).__name__})")
+        batch = data.get("check_runs") or []
+        if not batch:
+            break
+        added = 0
+        for r in batch:
+            rid = r.get("id")
+            if rid is not None and rid in seen_ids:
+                continue
+            if rid is not None:
+                seen_ids.add(rid)
+            out.append(r)
+            added += 1
+        total = data.get("total_count")
+        if added == 0 or len(batch) < 100 or (isinstance(total, int) and len(out) >= total):
+            break
+        page += 1
+    return out
+
+
+def ensure_commit_fetched(head: str, pr: int) -> None:
+    """Ensure <head> is present in the local object database before carry_audit --extra-ref."""
+    r = subprocess.run(["git", "cat-file", "-e", f"{head}^{{commit}}"], cwd=repo(), capture_output=True)
+    if r.returncode == 0:
+        return
+    r1 = subprocess.run(["git", "fetch", "--no-tags", "-q", "origin", head], cwd=repo(), capture_output=True)
+    if r1.returncode == 0:
+        return
+    subprocess.run(["git", "fetch", "--no-tags", "-q", "origin", f"refs/pull/{pr}/head"], cwd=repo(), capture_output=True)
 
 
 def ci_facts(pr: int, head: str, base: str, read=None, git_read=None, state: Path | None = None,
@@ -312,7 +362,7 @@ def ci_facts(pr: int, head: str, base: str, read=None, git_read=None, state: Pat
     unread count on <pr> (unread.tally), which `build` reads; without it, none,
     and an unreadable read refuses at once."""
     read = read or gh
-    gate = gate_digest(read(f"repos/{REPO}/commits/{head}/check-runs?per_page=100").get("check_runs", []))
+    gate = gate_digest(read_check_runs(read, head))
     intro = introduced_reading(head, base, read, git_read)
     facts = {"gate": gate, "required_read": (classify or required_reading)(pr, head),
              "introduced": intro}
@@ -323,7 +373,7 @@ def ci_facts(pr: int, head: str, base: str, read=None, git_read=None, state: Pat
 
 def unread_state() -> Path:
     """The clone's unread counts (unread.tally), in its git directory: never tracked."""
-    return Path(git("rev-parse", "--path-format=absolute", "--git-common-dir")) / "hpo-unread.json"
+    return Path(git("rev-parse", "--path-format=absolute", "--git-common-dir").strip()) / "hpo-unread.json"
 
 
 def head_named(body: str, head: str, base: str) -> bool:
@@ -471,8 +521,8 @@ def handoff_not_applied(branch: str, head: str, tip_of, is_ancestor, body: str =
     is `handoff/<topic>`'s tip on origin or None; the first topic with a ref
     decides. A branch of another shape, or no handoff ref, is never refused.
     For `round_topic` alone (the round roster branch, which takes a commit a
-    minute while a landing takes ten) a head holding the snapshot sha its `## Head`
-    names is accepted when that sha is an ancestor of the tip; `behind(sha, tip)`
+    minute while a landing takes ten), a head holding the snapshot sha its `## Head`
+    names is accepted when that sha is an ancestor of the tip. `behind(sha, tip)`
     counts the commits it trails (S14)."""
     for t in handoff_topics(branch):
         tip = tip_of(t)
@@ -529,9 +579,9 @@ def verdict_text(sha: str, show) -> str:
 
 def previous_verdict(pr: int, rh: str, shas=None, read=None) -> str | None:
     """The verdict text of the newest verdict/<pr> commit whose first line names
-    <rh>, else of the newest review probe ref (probe/rev-<pr>-*) naming it -- a
-    handoff review's or a round whose verdict was never relayed to verdict/<pr>
-    (PR 3602's rounds 2 and 3) -- parsed by `proof_watch.parse_verdict`; None
+    <rh>, else of the newest review probe ref (probe/rev-<pr>-*) naming it. That is a handoff
+    review's or a round whose verdict was never relayed to verdict/<pr> (PR
+    3602's rounds 2 and 3). It is parsed by `proof_watch.parse_verdict`; None
     when none names it. An unreadable ref is UNAVAILABLE, never read as no verdict."""
     if shas is None:
         r = subprocess.run(["git", "ls-remote", "origin", f"refs/heads/verdict/{pr}",
@@ -672,7 +722,7 @@ def unanswered_reds(body: str, head: str, base: str, reds: list[str],
 
 def diff_paths(base: str, head: str) -> tuple[set[str], set[str]]:
     """(touched, existing): the three-dot diff's paths, and those of them the
-    base already had (`--diff-filter=a`), which `unanswered_reds` hands
+    base already had (`--diff-filter=a`). `unanswered_reds` hands those to
     policy_lint as `--existing-file`, so a delivery row the diff adds is read as
     the pull request's own and not as an input of main's reporter."""
     span = f"{base}...{head}"
@@ -710,8 +760,8 @@ def prompt_carries(prompt: str | None) -> list[int] | None:
 
 def part_carries(prompt: str | None) -> list[int] | None:
     """The indexes a split part is assigned, or None when the prompt has no part
-    line. Three spellings: the hand line `This part: Carries 25, 24, 10 (0-based
-    roster indexes`, the generated `Part k of N: build carries 15-17+19-20`
+    line. Three spellings. One is the hand line `This part: Carries 25, 24, 10 (0-based roster
+    indexes`. The others are the generated `Part k of N: build carries 15-17+19-20`
     (`cloud_dispatch.part_split`'s runs) and `Part k of N (<label>): build carries
     10 14 15` (`cloud_dispatch.block_part_line`, a design's parts block). The prompt holds every roster carry
     under the generated line, so the part line, not the `Carry N:` count, scopes it."""
@@ -756,13 +806,143 @@ def dispatch_prompt(topic: str) -> str | None:
     return r.stdout if r.returncode == 0 else None
 
 
+BUGCLASSES_CONFIG = "dev/audit/config/bugclasses.json"
+OPEN_CLASS_DIGEST_MAX_BYTES = 1200
+
+
+def _ci_predict():
+    """Load sibling tools/pr/ci_predict.py (single owner for diff-scoped class_ratchet)."""
+    pr_dir = str(ROOT / "tools" / "pr")
+    if pr_dir not in sys.path:
+        sys.path.insert(0, pr_dir)
+    import ci_predict  # noqa: PLC0415
+    return ci_predict
+
+
+def _head_matches_worktree(root: Path, head: str | None) -> bool:
+    if not head:
+        return True
+    r = subprocess.run(["git", "rev-parse", "HEAD"], cwd=root, capture_output=True, text=True)
+    return r.returncode == 0 and r.stdout.strip() == head
+
+
+def class_ratchet_at(root: Path, touched: set[str], head: str | None = None) -> dict:
+    """Evaluate diff-selected class_ratchet enumerators against `head` (or the worktree)."""
+    cp = _ci_predict()
+    if _head_matches_worktree(root, head):
+        return cp.eval_class_ratchet(root, touched)
+    with tempfile.TemporaryDirectory() as d:
+        tree = Path(d) / "tree"
+        tree.mkdir()
+        try:
+            a = subprocess.run(["git", "archive", head], cwd=root, capture_output=True, check=True)
+            subprocess.run(["tar", "-x", "-C", str(tree)], input=a.stdout, check=True)
+        except (OSError, subprocess.CalledProcessError) as e:
+            raise Unavailable(f"cannot export {head} for class_ratchet: {e}")
+        return cp.eval_class_ratchet(tree, touched)
+
+
+def _trim_utf8(text: str, max_bytes: int) -> str:
+    """Trim `text` to at most `max_bytes` UTF-8 bytes without splitting a character."""
+    raw = text.encode("utf-8")
+    if len(raw) <= max_bytes:
+        return text
+    if max_bytes <= 0:
+        return ""
+    return raw[:max_bytes].decode("utf-8", errors="ignore")
+
+
+def open_class_digest(touched: "set[str] | list[str]", bugclasses: dict,
+                      max_bytes: int = OPEN_CLASS_DIGEST_MAX_BYTES) -> str:
+    """Advisory shadow-pilot top-8 open-production-class digest, strictly <= `max_bytes` bytes.
+
+    Emits "" unless `touched` contains at least one path under `custom_components/`.
+    """
+    cc = sorted(p for p in touched if p.startswith("custom_components/"))
+    if not cc:
+        return ""
+    basenames = {Path(p).name for p in cc if Path(p).name != "__init__.py"}
+    rows: list[tuple[bool, int, int, str, str]] = []
+    for cid, entry in bugclasses.items():
+        if cid.startswith("_") or not isinstance(entry, dict):
+            continue
+        if entry.get("kind") != "production" or entry.get("status") != "open":
+            continue
+        total = int(entry.get("total") or 0)
+        mx = int(entry.get("max_per_round") or 0)
+        mech = " ".join(str(entry.get("mechanism") or "").split())
+        hay = " ".join(str(entry.get(k) or "") for k in ("mechanism", "detector_idea", "instances", "barrier_refusal"))
+        hit = any(re.search(rf"\b{re.escape(name)}\b", hay) for name in basenames)
+        rows.append((not hit, -total, -mx, cid, mech))
+    rows.sort()
+    top = rows[:8]
+    if not top:
+        return ""
+    header = (
+        "## Advisory shadow-pilot: touched-seam open production classes\n"
+        f"advisory shadow-pilot (non-blocking): top {len(top)} open production classes "
+        f"for custom_components/ diff ({len(cc)} touched path(s))\n"
+    )
+    if len(header.encode("utf-8")) >= max_bytes:
+        return _trim_utf8(header.rstrip("\n"), max_bytes)
+    lines = [header.rstrip("\n")]
+    used = len(lines[0].encode("utf-8"))
+    for not_hit, neg_total, neg_mx, cid, mech in top:
+        tag = "*" if not not_hit else ""
+        prefix = f"- {cid}{tag} (t={-neg_total} m={-neg_mx}): "
+        budget_rem = max_bytes - used - 1  # +1 for joining newline
+        if budget_rem <= len(prefix.encode("utf-8")):
+            break
+        desc_budget = min(72, budget_rem - len(prefix.encode("utf-8")))
+        desc = mech
+        if len(desc.encode("utf-8")) > desc_budget:
+            desc = _trim_utf8(desc, max(0, desc_budget - 3)) + ("..." if desc_budget >= 3 else "")
+        line = prefix + desc
+        lines.append(line)
+        used += 1 + len(line.encode("utf-8"))
+    return "\n".join(lines)
+
+
+def open_class_digest_at(root: Path, touched: set[str], head: str | None = None) -> str:
+    """Read bugclasses.json at `head` (or worktree) and render `open_class_digest`."""
+    if not any(p.startswith("custom_components/") for p in touched):
+        return ""
+    raw: str | None = None
+    if not _head_matches_worktree(root, head):
+        r = subprocess.run(["git", "show", f"{head}:{BUGCLASSES_CONFIG}"],
+                           cwd=root, capture_output=True, text=True)
+        if r.returncode == 0:
+            raw = r.stdout
+    else:
+        p = root / BUGCLASSES_CONFIG
+        if p.is_file():
+            raw = p.read_text()
+    if raw is None:
+        return ""
+    try:
+        data = json.loads(raw)
+    except ValueError:
+        return ""
+    if not isinstance(data, dict):
+        return ""
+    return open_class_digest(touched, data)
+
+
+def class_facts(root: Path, touched: set[str], head: str | None = None) -> dict:
+    """The two class sections `build` renders, read at `head`."""
+    return {"class_ratchet": class_ratchet_at(root, touched, head=head)["summary"],
+            "open_class_digest": open_class_digest_at(root, touched, head=head)}
+
+
 def handoff_refusals(structure: str | None, hot: list[str], unnamed: list[int],
-                     unlanded: list[str] | None = None, base: str = "") -> list[str]:
+                     unlanded: list[str] | None = None, base: str = "",
+                     cr_refusals: list[str] | None = None) -> list[str]:
     """The refusals that need no CI run: the packet's `structure` and `hot-file`,
-    and the handoff's `brief-carries` count (P256). One spelling for both callers."""
+    and the handoff's `brief-carries` count (P256) and diff-scoped `class-ratchet`."""
     out = [f"structure: tests/structure.py refuses the head merged with main: {structure}"] if structure else []
     out += [f"hot-file: {w}" for w in hot]
     out += [f"brief-carries: carry {i} is not named in the body (`Carry N`){base}" for i in unnamed]
+    out += [f"class-ratchet: {r}" for r in (cr_refusals or ())]
     return out + (unlanded or [])
 
 
@@ -836,6 +1016,9 @@ def build(facts: dict) -> tuple[list[str], list[str], str]:
         f"## Finder's harness: {facts['harness_label']}",
         "### at the base", facts["harness_base"], "### at the head", facts["harness_head"], "",
         "## Mutation-ledger diff", facts["ledger_diff"] or "none", "",
+        "## Class ratchet (diff-scoped)",
+        *(facts.get("class_ratchet") or ["none (0 diff-selected classes)"]), "",
+        *([facts["open_class_digest"].rstrip("\n"), ""] if facts.get("open_class_digest") else []),
         *scope_parts(facts),
         "## Before you return the verdict (P275)",
         f"Run `{SELF_AUDIT}`. Give every reported item its own `Carry: <GROUP> | #<issue> | O<n> | dismissed: <reason>`;",
@@ -883,7 +1066,8 @@ def gather(a) -> dict:
         unlanded, roster_adv = landed_reading(cites, carries_at, on_roster)
     ci = ci_facts(a.pr, head, base, state=unread_state())
     gate = ci["gate"]
-    crc, cout = tool([sys.executable, "-I", "tools/audit/carry_audit.py", "check", "--body", "{BODY}"], body)
+    ensure_commit_fetched(head, a.pr)
+    crc, cout = tool([sys.executable, "-I", "tools/audit/carry_audit.py", "check", "--body", "{BODY}", "--extra-ref", head], body)
     frc, fout = tool(["node", "tools/policy/figure_lint.mjs", "--pr-body", "{BODY}", "--at", head], body)
     red_unanswered = unanswered_reds(body, head, base, gate[2], touched, existing)
     named = head_named(body, head, base)
@@ -904,6 +1088,7 @@ def gather(a) -> dict:
         "harness_base": run_harness(data, base, a.harness_arg) if data else "not run",
         "harness_head": run_harness(data, head, a.harness_arg) if data else "not run",
         "ledger_diff": git("diff", f"{base}...{head}", "--", LEDGER),
+        **class_facts(repo(), touched, head),
         **scope_facts(a.pr, getattr(a, "reviewed_head", None), base, head),
     }
 
@@ -957,8 +1142,13 @@ def handoff(a) -> int:
         ["git", "merge-base", "--is-ancestor", sha, head], cwd=repo(), capture_output=True).returncode == 0
     hot, hot_adv = hot_reading(handoff_hot(touched, open_prs, boarded or set(), a.topic, anc), boarded)
     unlanded, roster_adv = landed_reading(landed_cites(body), *reversed(roster_carry_reader([a.topic], ref)))
-    refusals = handoff_refusals(structure_at_merge(a.main, head), hot, unnamed, unlanded, base)
-    for x in hot_adv + roster_adv:
+    # The one place the handoff runs the diff's class enumerators (`GATED_ARMS` keeps them out of
+    # body_push.sh's predictor call): four at a time, each held to ratchet.py's TIMEOUT_S.
+    cr = class_ratchet_at(repo(), touched)
+    refusals = handoff_refusals(structure_at_merge(a.main, head), hot, unnamed, unlanded, base, cr["refusals"])
+    cr_adv = [f"class-ratchet: {d}" for d in cr["drops"]]
+    cr_adv += [f"class-ratchet: {u}" for u in cr["unavailable"]]
+    for x in hot_adv + roster_adv + cr_adv:
         print(f"review_packet: ADVISORY {x}", file=sys.stderr)
     for x in refusals:
         print(f"review_packet: REFUSE {x}", file=sys.stderr)
@@ -969,7 +1159,7 @@ def handoff(a) -> int:
 def hot_reading(lines: list[str], boarded: "set[int] | None") -> tuple[list[str], list[str]]:
     """(refusals, advisories) of the hot-file rule's lines: with the boarded
     fact unread (`train_boarded` None, a cloud seat's unset train state) a
-    shared hot file is an advisory, never a refusal read off an empty train;
+    shared hot file is an advisory. It is never a refusal read off an empty train;
     an `own-pr` note refuses either way."""
     if boarded is not None:
         return lines, []
@@ -1092,7 +1282,7 @@ def _self_test() -> int:
           r_o == [] and len(adv_o) == 1 and adv_o[0].startswith("approval-owed: required context `gate`")
           and "1 budget raise(s), planted" in t_o)
     # #3379 at 71b95e42, 00:03Z on 11-10: the gate's latest run concluded failure while the
-    # budget-raise-gate re-run was in progress, so classify --pr read WAIT (rc 3) and bus.sh
+    # budget-raise-gate re-run was in progress. So classify --pr read WAIT (rc 3) and bus.sh
     # dispatched it, but the packet asked only "is it APPROVAL-OWED?" and refused required-red.
     raise_rerun = [*redgate, {"id": 3, "name": "budget-raise-gate / budget-raise-gate",
                               "status": "in_progress", "conclusion": None}]
@@ -1389,7 +1579,7 @@ def _self_test() -> int:
     # red-unanswered, through policy_lint itself. ONLY A REQUIRED RED IS OWED
     # (owner ruling tvofi 2026-11-07): with the train's set given, main's
     # `nightly-status` red goes unnamed even on a diff touching the reporter's
-    # own script, and so does a non-required check (a cancelled run is RED and
+    # own script. So does a non-required check (a cancelled run is RED and
     # reaches here by name), while a required unit beside them is owed (the arm). The mutant treating every concluded
     # red as required owes all three. `req` is the train's set at the recorded
     # ruleset ([gate]): merge_train's judged(gating_names([gate])).
@@ -1404,8 +1594,8 @@ def _self_test() -> int:
           unanswered_reds(unanswering.replace("none", "\n".join(f"- `{n}`: answered" for n in mixed)),
                           H, B, mixed, rs, rs, req) == [])
     # Where the set cannot be read (an empty --required-file), the rule as it
-    # stood (P282): main's `nightly-status` red is owed no answer by a diff
-    # that leaves its inputs alone, `typing` beside it is (the arm); a diff
+    # stood (P282). Main's `nightly-status` red is owed no answer by a diff
+    # that leaves its inputs alone, `typing` beside it is (the arm). A diff
     # touching the reporter's own script owes both, and so does #2954's,
     # which touched the workflow that schedules it.
     both = ["tests / nightly-status", "typing"]
@@ -1526,7 +1716,7 @@ def _self_test() -> int:
         # WHICH CHECKOUT, pinned by a read, not by a comment: every git read
         # goes through `repo()`, and `repo()` is the working directory's
         # checkout. Read from this self-test's own checkout instead and the
-        # red is the one #2870's first head carried -- `git merge-base
+        # red is the one #2870's first head carried. That was `git merge-base
         # origin/main <head>` dying with `Not a valid commit name <head>` on a
         # dispatch from a clone while `origin/main` was there all along.
         global _REPO_ROOT
@@ -1626,7 +1816,7 @@ def _self_test() -> int:
     check("UNAVAILABLE: a git read that cannot resolve is unavailable, never a refusal", ok)
 
     # R10-INTRODUCED-REDS-BARRIER, read by scope (CI-4): an instrument-self-tests
-    # step red at the head that the diff's scope reaches refuses as INTRODUCED; a
+    # step red at the head that the diff's scope reaches refuses as INTRODUCED. A
     # red on an unreached step is inherited, a scope git cannot read counts every
     # red, and an unreadable head job refuses. No merge-base job is read.
     import merge_train
@@ -1670,6 +1860,26 @@ def _self_test() -> int:
         got = introduced_reading(H, B, reader(hs, broken=broken)[0], census)
         check(f"fail closed: {why} unreadable refuses introduced-red, never reads clean",
               got[0] == [] and refused("introduced-red", introduced=got))
+    M = "d" * 40
+
+    def with_main(main_steps, broken=()):
+        """reader(hs), with main's one push at M holding job 2 of <main_steps>."""
+        base_read, reads = reader(hs)
+
+        def read(path):
+            if any(b in path for b in broken):
+                raise Unavailable(f"gh api {path}: HTTP 502")
+            if "/actions/workflows/ci.yml/runs?" in path:
+                return {"workflow_runs": [{"head_sha": M}]}
+            if path.endswith(f"commits/{M}/{merge_train.SELFTESTS_RUNS}"):
+                return {"check_runs": [{"name": merge_train.SELFTESTS, "id": 2, "status": "completed",
+                                        "conclusion": "failure"}]}
+            return {"steps": main_steps} if path.endswith("/jobs/2") else base_read(path)
+        return introduced_reading(H, B, read, census)[0]
+    check("D13-s2-01: a reached step red in main's latest concluded job too is inherited; null: red there at another "
+          "step, or main's listing, check runs or job unreadable, stays INTRODUCED",
+          with_main(hs) == [] and with_main([{"name": "render", "conclusion": "failure"}]) == ["census"]
+          and all(with_main(hs, (b,)) == ["census"] for b in ("ci.yml/runs", f"commits/{M}/", "/jobs/2")))
     r_i = build({**clean, "introduced": (["census"], "head job 1 scope leaves 3 step(s) out")})[0]
     check("build: an INTRODUCED step is an introduced-red refusal naming the step",
           len(r_i) == 1 and r_i[0].startswith("introduced-red: INTRODUCED `census`"))
@@ -1737,6 +1947,9 @@ def _self_test() -> int:
         counts.append(ci_facts(7, H, B, bad, census, state=st, classify=asked).get("introduced_unread"))
         check("L3: ci_facts counts one pull request's consecutive unread reads; another PR is apart; a read resets",
               counts == [1, 2, 1, 0, 1])
+    ust = unread_state()
+    check("unread_state strips the trailing newline from git rev-parse",
+          "\n" not in str(ust) and "\r" not in str(ust) and ust.name == "hpo-unread.json")
     asks.clear()
     facts = ci_facts(7, H, B, reader(hs)[0], census, classify=asked)
     check("gather's ci_facts carries the INTRODUCED reading build refuses (M9: its wiring), and asks classify "
@@ -1811,7 +2024,260 @@ def _self_test() -> int:
           unset_boarded is None and "landed_reading(cites, carries_at, on_roster)" in g_src
           and "unlanded, roster_adv = [], []" in g_src
           and "hot_reading(hot_file_refusals(" in g_src and "landed_reading(landed_cites(body)" in h_src
-          and "hot_reading(handoff_hot(" in h_src)
+          and "hot_reading(handoff_hot(" in h_src
+          and "--extra-ref" in g_src and "ensure_commit_fetched(head, a.pr)" in g_src)
+    # R12-DESIGN-REVIEW-READINESS: >100 check-runs pagination + N-vocabulary-drift over VERDICT_SIGNALS
+    pages_seen: list[str] = []
+
+    def fake_pages(path: str):
+        pages_seen.append(path)
+        if "&page=1" in path:
+            return {"total_count": 105, "check_runs": [{"id": i, "name": f"c{i}", "status": "completed", "conclusion": "success"} for i in range(1, 101)]}
+        if "&page=2" in path:
+            return {"total_count": 105, "check_runs": [{"id": i, "name": f"c{i}", "status": "completed", "conclusion": "success"} for i in range(101, 106)]}
+        return {"total_count": 105, "check_runs": []}
+
+    got_runs = read_check_runs(fake_pages, H)
+    def bad_page2(path: str):
+        if "&page=1" in path:
+            return {"total_count": 150, "check_runs": [{"id": i, "name": f"c{i}", "status": "completed", "conclusion": "success"} for i in range(1, 101)]}
+        return None
+    bad_page_raised = False
+    try:
+        read_check_runs(bad_page2, H)
+    except Unavailable:
+        bad_page_raised = True
+    check("R2 read_check_runs: non-dict page raises Unavailable", bad_page_raised)
+    check("review_packet read_check_runs paginates past 100 check-runs",
+          len(got_runs) == 105 and len(pages_seen) == 2 and "&page=1" in pages_seen[0] and "&page=2" in pages_seen[1])
+    wave_text = (ROOT / ".claude/workflows/web-fix-wave.js").read_text()
+    import review_strength as _rs
+    vc_words = set(_rs.verdict_classes(wave_text))
+    alias_keys = set(_rs.verdict_aliases())
+    check("N-vocabulary-drift: every VERDICT_SIGNALS entry is in VERDICT_CLASSES union keys(VERDICT_ALIASES)",
+          len(VERDICT_SIGNALS) == 3 and bool(vc_words) and bool(alias_keys)
+          and set(VERDICT_SIGNALS) <= (vc_words | alias_keys)
+          and "required-red" in alias_keys)
+
+    # R12-OWNER-CLASS-RATCHET-PACKET: diff-scoped class_ratchet in handoff/gather/build
+    # and advisory shadow-pilot top-8 open-production-class digest (<= 1,200 UTF-8 bytes).
+    # A FIXED class list: the live register's order moves whenever a class is barriered or counted.
+    def sample_class(total: int, mx: int, mech: str = "a sample mechanism", **over) -> dict:
+        return {"kind": "production", "status": "open", "total": total, "max_per_round": mx, "mechanism": mech, **over}
+
+    sample_bc = {
+        "_comment": "not a class",
+        "N-low": sample_class(1, 1),
+        "N-tie-b": sample_class(5, 2),
+        "N-tie-a": sample_class(5, 2),
+        "N-tie-max": sample_class(5, 4),
+        "N-seam": sample_class(2, 1, "a hold pump_arbiter.py never releases"),
+        "N-barriered": sample_class(99, 9, "in pump_arbiter.py", status="barriered"),
+        "N-process": sample_class(98, 9, "in pump_arbiter.py", kind="process"),
+        "P-second": sample_class(8, 3),
+        "P-first": sample_class(9, 3),
+        "P-c": sample_class(4, 2),
+        "P-d": sample_class(3, 2),
+        "P-e": sample_class(2, 2),
+    }
+    by_count = ["P-first", "P-second", "N-tie-max", "N-tie-a", "N-tie-b", "P-c", "P-d", "P-e"]
+
+    def digest_ids(digest: str) -> list[str]:
+        return [ln.split()[1] for ln in digest.splitlines() if ln.startswith("- ")]
+
+    check("open_class_digest null: non-custom_components diff emits nothing",
+          open_class_digest({"tools/pr/ci_predict.py", "docs/x.md"}, sample_bc) == "")
+    d_hit = open_class_digest({"custom_components/heatpump_optimizer/pump_arbiter.py"}, sample_bc)
+    d_miss = open_class_digest({"custom_components/heatpump_optimizer/zz_new_module.py"}, sample_bc)
+    check("open_class_digest: custom_components diff emits advisory shadow-pilot <=1200B, top 8, seam hit first",
+          "advisory shadow-pilot" in d_hit and len(d_hit.encode("utf-8")) <= OPEN_CLASS_DIGEST_MAX_BYTES
+          and digest_ids(d_hit) == ["N-seam*", *by_count[:7]]
+          and d_hit == open_class_digest(["custom_components/heatpump_optimizer/pump_arbiter.py"], sample_bc))
+    check("open_class_digest: unmatched custom_components module falls back to top-8 by total/max/id",
+          "advisory shadow-pilot" in d_miss and len(d_miss.encode("utf-8")) <= OPEN_CLASS_DIGEST_MAX_BYTES
+          and digest_ids(d_miss) == by_count)
+    swapped_bc = {**sample_bc, "P-first": sample_bc["P-second"], "P-second": sample_bc["P-first"]}
+    d_swapped = open_class_digest({"custom_components/heatpump_optimizer/zz_new_module.py"}, swapped_bc)
+    check("open_class_digest control: the same classes in a wrong order are refused",
+          digest_ids(d_swapped) != by_count and sorted(digest_ids(d_swapped)) == sorted(by_count))
+    huge_bc = {
+        f"N-big-{i}": {"kind": "production", "status": "open", "total": 20 - i, "max_per_round": 5,
+                       "mechanism": "\u00e9" * 400 + " " + "x" * 200}
+        for i in range(10)
+    }
+    d_huge = open_class_digest({f"custom_components/heatpump_optimizer/f{i}.py" for i in range(20)}, huge_bc)
+    check("open_class_digest: huge multibyte entries still strictly <= 1200 UTF-8 bytes and valid UTF-8",
+          "advisory shadow-pilot" in d_huge and len(d_huge.encode("utf-8")) <= OPEN_CLASS_DIGEST_MAX_BYTES
+          and d_huge.encode("utf-8").decode("utf-8") == d_huge)
+    r_oc, _, t_oc = build({**clean, "class_ratchet": ["ok N-dropped-refresh: open=0 (recorded 0)"],
+                           "open_class_digest": d_hit})
+    check("build: non-cc clean packet omits advisory shadow-pilot; cc packet includes digest and summary deterministically",
+          "advisory shadow-pilot" not in t0 and "none (0 diff-selected classes)" in t0
+          and r_oc == [] and "advisory shadow-pilot" in t_oc
+          and "ok N-dropped-refresh: open=0 (recorded 0)" in t_oc
+          and t_oc == build({**clean, "class_ratchet": ["ok N-dropped-refresh: open=0 (recorded 0)"],
+                             "open_class_digest": d_hit})[2])
+    check("gather splats class_facts and writes neither of its keys itself",
+          "**class_facts(repo(), touched, head)," in g_src
+          and '"class_ratchet":' not in g_src and '"open_class_digest":' not in g_src)
+    tight = [open_class_digest({"custom_components/heatpump_optimizer/f.py"}, huge_bc, n) for n in range(1, 700)]
+    check("open_class_digest: every cap from 1 to 699 bytes holds, and one long enough drops whole rows",
+          all(len(d.encode("utf-8")) <= n for n, d in enumerate(tight, 1))
+          and 0 < sum(ln.startswith("- ") for ln in tight[-1].splitlines()) < 8)
+    init_bc = {"N-init": {"kind": "production", "status": "open", "total": 1, "mechanism": "in __init__.py"}}
+    check("open_class_digest: a touched __init__.py is no seam hit",
+          "- N-init (" in open_class_digest({"custom_components/heatpump_optimizer/__init__.py"}, init_bc))
+
+    # Real throwaway git repo covering null control 1 (non-prod), null control 2 (clean prod),
+    # positive control (planted +1 seam), drop advisory, and head != checked-out HEAD.
+    import contextlib
+    import io
+    import shutil
+    import types
+    import roster_lib
+    real_cr = json.loads((ROOT / "dev/audit/config/class_ratchet.json").read_text())["classes"]
+    cr_fixture = {"classes": {"N-dropped-refresh": real_cr["N-dropped-refresh"]}}
+    clean_coord = (
+        "class HeatPumpOptimizerCoordinator(DataUpdateCoordinator):\n"
+        "    async def async_request_refresh(self):\n"
+        "        if solve_gate.absorb_request(solve_gate.gate_for(self), self._refresh_task is not None):\n"
+        "            return\n"
+        "        await super().async_request_refresh()\n\n"
+        "async def set_mode(coordinator, mode):\n"
+        "    coordinator.mode = mode\n"
+        "    await coordinator.async_request_refresh()\n"
+    )
+    planted_coord = clean_coord.replace(
+        "        if solve_gate.absorb_request(solve_gate.gate_for(self), self._refresh_task is not None):\n"
+        "            return\n",
+        "",
+    )
+    pkg_rel = "custom_components/heatpump_optimizer"
+
+    def run_handoff_in(wt: Path, body_text: str) -> tuple[int, str]:
+        global _REPO_ROOT
+        g = globals()
+        saved = {k: g[k] for k in ("fetch_roster_ref", "dispatch_prompt", "hot_prs",
+                                   "structure_at_merge", "roster_carry_reader")}
+        rl = {k: getattr(roster_lib, k) for k in ("show_roster", "group_for_branch", "groups_of")}
+        g.update(fetch_roster_ref=lambda r: "R", dispatch_prompt=lambda t: None,
+                 hot_prs=lambda t: ([], set()), structure_at_merge=lambda m, h: None,
+                 roster_carry_reader=lambda t, r: (lambda sha: True, lambda sha: 0))
+        roster_lib.show_roster = lambda r, ref, path=None: {}
+        roster_lib.group_for_branch = lambda r, b: "G"
+        roster_lib.groups_of = lambda r: {"G": {"carry": []}}
+        here, _REPO_ROOT = os.getcwd(), None
+        err = io.StringIO()
+        bf = tempfile.NamedTemporaryFile("w", suffix=".md", delete=False)
+        bf.write(body_text)
+        bf.close()
+        try:
+            os.chdir(wt)
+            ns = types.SimpleNamespace(body=bf.name, main="main", roster_ref=None, topic="t")
+            with contextlib.redirect_stderr(err), contextlib.redirect_stdout(io.StringIO()):
+                rc = handoff(ns)
+        finally:
+            os.chdir(here)
+            _REPO_ROOT = None
+            g.update(saved)
+            for k, v in rl.items():
+                setattr(roster_lib, k, v)
+            os.unlink(bf.name)
+        return rc, err.getvalue()
+
+    with tempfile.TemporaryDirectory(prefix="hpo-rp-ratchet-") as td:
+        t = Path(td).resolve()
+        import throwaway_git as _tg
+        denv = _tg.throwaway_git_init(t, "-q", "-b", "main")
+
+        def rg(*a: str) -> str:
+            return subprocess.run(["git", *a], cwd=t, env=denv, capture_output=True, text=True, check=True).stdout.strip()
+
+        for rel in ("tools/audit/classes/ratchet.py", "tools/audit/classes/n_dropped_refresh.py"):
+            dst = t / rel
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(ROOT / rel, dst)
+        (t / "dev/audit/config").mkdir(parents=True)
+        (t / "dev/audit/config/class_ratchet.json").write_text(json.dumps(cr_fixture))
+        (t / BUGCLASSES_CONFIG).write_text(json.dumps(sample_bc))
+        (t / "docs").mkdir()
+        (t / "docs/note.md").write_text("base\n")
+        coord = t / pkg_rel / "coordinator.py"
+        coord.parent.mkdir(parents=True)
+        coord.write_text(planted_coord)
+        rg("add", "-A")
+        rg("commit", "-qm", "base-with-seam")
+        rg("update-ref", "refs/heads/main", "HEAD")
+        b_seam = rg("rev-parse", "HEAD")
+        (t / "docs/note.md").write_text("non-prod\n")
+        rg("commit", "-qam", "non-prod")
+        rc1, e1 = run_handoff_in(t, "## Head\n\n" + H + "\n")
+        check("handoff null control 1 (non-prod diff) skips class_ratchet even when tree holds a seam",
+              rc1 == 0 and "class-ratchet" not in e1
+              and class_ratchet_at(t, {"docs/note.md"})["summary"] == []
+              and open_class_digest_at(t, {"docs/note.md"}) == "")
+
+        rg("checkout", "-q", "-B", "clean-base", b_seam)
+        coord.write_text(clean_coord)
+        rg("commit", "-qam", "clean-base")
+        rg("update-ref", "refs/heads/main", "HEAD")
+        coord.write_text(clean_coord + "# harmless\n")
+        rg("commit", "-qam", "clean-prod")
+        clean_head = rg("rev-parse", "HEAD")
+        rc2, e2 = run_handoff_in(t, "## Head\n\n" + clean_head + "\n")
+        cr2 = class_ratchet_at(t, {f"{pkg_rel}/coordinator.py"})
+        oc2 = open_class_digest_at(t, {f"{pkg_rel}/coordinator.py"})
+        check("handoff null control 2 (clean prod diff) passes with summary and advisory shadow-pilot <=1200B",
+              rc2 == 0 and "class-ratchet" not in e2
+              and cr2["summary"] == ["ok N-dropped-refresh: open=0 (recorded 0)"]
+              and "advisory shadow-pilot" in oc2 and len(oc2.encode("utf-8")) <= OPEN_CLASS_DIGEST_MAX_BYTES)
+
+        rg("checkout", "-q", "-B", "pos", "main")
+        coord.write_text(planted_coord)
+        pos_bc = {**sample_bc, "N-fixture-only": {"kind": "production", "status": "open", "total": 99,
+                                                   "max_per_round": 99, "mechanism": "only on pos head"}}
+        (t / BUGCLASSES_CONFIG).write_text(json.dumps(pos_bc))
+        rg("commit", "-qam", "plant-seam")
+        pos_head = rg("rev-parse", "HEAD")
+        rc3, e3 = run_handoff_in(t, "## Head\n\n" + pos_head + "\n")
+        cr3 = class_ratchet_at(t, {f"{pkg_rel}/coordinator.py"})
+        check("handoff positive control (planted +1 seam) refuses class-ratchet",
+              rc3 == 1 and "REFUSE class-ratchet: N-dropped-refresh: open=1 above recorded 0" in e3
+              and any(ln.startswith("RISE N-dropped-refresh: open=1 above recorded 0") for ln in cr3["summary"]))
+
+        rg("checkout", "-q", "-B", "drop", "main")
+        drop_cfg = {"classes": {"N-dropped-refresh": {**real_cr["N-dropped-refresh"], "count": 1}}}
+        (t / "dev/audit/config/class_ratchet.json").write_text(json.dumps(drop_cfg))
+        coord.write_text(clean_coord + "# drop\n")
+        rg("commit", "-qam", "drop")
+        drop_head = rg("rev-parse", "HEAD")
+        rc4, e4 = run_handoff_in(t, "## Head\n\n" + drop_head + "\n")
+        cr4 = class_ratchet_at(t, {f"{pkg_rel}/coordinator.py"})
+        check("handoff drop control prints ADVISORY class-ratchet and exits 0",
+              rc4 == 0 and "ADVISORY class-ratchet: N-dropped-refresh: open=0 below recorded 1" in e4
+              and any(ln.startswith("DROP N-dropped-refresh: open=0 below recorded 1") for ln in cr4["summary"]))
+
+        rg("checkout", "-q", "-B", "nodep", "main")
+        (t / "tools/audit/classes/n_dropped_refresh.py").write_text(
+            "raise ModuleNotFoundError(\"No module named 'voluptuous'\")\n")
+        rg("commit", "-qam", "an interpreter without voluptuous")
+        rc5, e5 = run_handoff_in(t, "## Head\n\n" + rg("rev-parse", "HEAD") + "\n")
+        check("handoff under a python3 without voluptuous prints ADVISORY class-ratchet and exits 0",
+              rc5 == 0 and "ADVISORY class-ratchet: N-dropped-refresh: not measured, this python3 has no voluptuous" in e5
+              and "REFUSE" not in e5)
+
+        # Head != checked-out HEAD: while on clean_head, inspecting pos_head still reads pos_head.
+        rg("checkout", "-q", clean_head)
+        cr_arch = class_ratchet_at(t, {f"{pkg_rel}/coordinator.py"}, head=pos_head)
+        oc_arch = open_class_digest_at(t, {f"{pkg_rel}/coordinator.py"}, head=pos_head)
+        check("gather helpers archive target head when HEAD != --head",
+              any(ln.startswith("RISE N-dropped-refresh: open=1 above recorded 0") for ln in cr_arch["summary"])
+              and "N-fixture-only" in oc_arch)
+        facts_arch = class_facts(t, {f"{pkg_rel}/coordinator.py"}, pos_head)
+        check("class_facts carries the summary and the digest of the named head",
+              facts_arch == {"class_ratchet": cr_arch["summary"], "open_class_digest": oc_arch}
+              and bool(cr_arch["summary"] and oc_arch))
+
     print(f"review_packet self-test: {passed + failed} checks, {failed} failed")
     return 1 if failed else 0
 

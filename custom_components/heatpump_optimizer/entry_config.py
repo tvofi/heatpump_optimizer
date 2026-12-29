@@ -15,6 +15,7 @@ schedule, the topology).
 """
 from __future__ import annotations
 
+import logging
 from collections.abc import Callable, Container, Iterator, Mapping
 from dataclasses import dataclass, field, fields
 from types import MappingProxyType
@@ -24,6 +25,9 @@ from . import mixing_valve
 from . import const
 from .const import FREQ_MODE_CONTROL, FREQ_MODE_OBSERVE, finite_float
 from .plan_step import PLAN_STEP_MINUTES
+from .zone_groups import ZoneGroupSpec, is_valid_group_id, validate_zone_groups_payload
+
+_LOGGER = logging.getLogger(__name__)
 
 Parse = Callable[[Any, Any], Any]
 
@@ -93,6 +97,33 @@ def _entities(value: Any, default: tuple[str, ...]) -> tuple[str, ...]:
     return tuple(str(item) for item in value if item) if isinstance(value, (list, tuple)) else ()
 
 
+def _read_zone_groups(value: Any) -> tuple[tuple[ZoneGroupSpec, ...], str]:
+    """The stored zone groups and why they are refused: () and "" where none is stored."""
+    if value in (None, [], ()):
+        return (), ""
+    try:
+        return validate_zone_groups_payload(value), ""
+    except ValueError as err:
+        return (), str(err)
+
+
+def _zone_groups(value: Any, default: tuple[ZoneGroupSpec, ...]) -> tuple[ZoneGroupSpec, ...]:
+    """The stored zone groups; () where none is stored, or where the list is refused.
+
+    () is the house its other settings describe, one zone or two floors. The
+    refused list stays in ``raw`` as stored, and setup names it
+    (``warn_refused_zone_groups``): a parse runs far more often than that.
+    """
+    return _read_zone_groups(value)[0]
+
+
+def warn_refused_zone_groups(stored: Mapping[str, Any]) -> None:
+    """Log why ``stored``'s zone groups are not used, if they are refused. Setup calls it once."""
+    reason = _read_zone_groups(stored.get(const.CONF_ZONE_GROUPS))[1]
+    if reason:
+        _LOGGER.warning("The stored zone groups are not used, the house is read from its other settings: %s", reason)
+
+
 def _spec(value: Any, default: str) -> str:
     """A window spec as text, "" where none is stored: blank is unset."""
     return str(value) if value else ""
@@ -112,8 +143,13 @@ def _leg_minutes(value: Any, default: float) -> float:
     return minutes if minutes is not None and 0.0 <= minutes <= PLAN_STEP_MINUTES else default
 
 
-def _one_of(allowed: Container[str]) -> Parse:
-    return lambda value, default: value if value in allowed else default
+@dataclass(frozen=True)
+class _OneOf:
+    """The parse of a choice: one of ``allowed``, else the default."""
+    allowed: Container[str]
+
+    def __call__(self, value: Any, default: Any) -> Any:
+        return value if isinstance(value, str) and value in self.allowed else default
 
 
 def _key(default: Any, parse: Parse) -> Any:
@@ -126,11 +162,29 @@ def _entity_slot() -> Any:
 
 
 def _rs_kind_slot() -> Any:
-    return _key(const.ROOM_SOURCE_KIND_NONE, _one_of(frozenset(const.ROOM_SOURCE_KINDS)))
+    return _key(const.ROOM_SOURCE_KIND_NONE, _OneOf(frozenset(const.ROOM_SOURCE_KINDS)))
+
+
+class _GroupIds:
+    """Every well-formed zone name: any group's id, the floors' names and ``both`` among them."""
+
+    def __contains__(self, value: object) -> bool:
+        return is_valid_group_id(value)
+
+
+_ZONE_NAME = _OneOf(_GroupIds())
 
 
 def _rs_zone_slot() -> Any:
-    return _key(const.ROOM_SOURCE_ZONE_BOTH, _one_of(frozenset(const.ROOM_SOURCE_ZONES)))
+    return _key(const.ROOM_SOURCE_ZONE_BOTH, _ZONE_NAME)
+
+
+def _known_zones(parsed: dict[str, Any]) -> dict[str, Any]:
+    """``parsed`` with each room source on a zone the entry has: a name no stored group carries is ``both``."""
+    known = {*const.ROOM_SOURCE_ZONES, *(group.group_id for group in parsed.get("zone_groups", ()))}
+    gone = [f.name for f in fields(EntryConfig)
+            if f.metadata.get("parse") is _ZONE_NAME and parsed.get(f.name, f.default) not in known]
+    return parsed | dict.fromkeys(gone, const.ROOM_SOURCE_ZONE_BOTH)
 
 
 @dataclass(frozen=True, eq=False)
@@ -152,6 +206,7 @@ class EntryConfig(Mapping[str, Any]):
     grid_fee_entity: str | None = _entity_slot()
     heat_pump_capacity_limited_entity: str | None = _entity_slot()
     heat_pump_defrost_entity: str | None = _entity_slot()
+    heat_pump_dhw_booster_entity: str | None = _entity_slot()
     heat_pump_energy_entity: str | None = _entity_slot()
     heat_pump_fault_entity: str | None = _entity_slot()
     heat_pump_mode_entity: str | None = _entity_slot()
@@ -165,6 +220,7 @@ class EntryConfig(Mapping[str, Any]):
     lower_floor_temp_entity: str | None = _entity_slot()
     mixing_valve_write_entity: str | None = _entity_slot()
     outdoor_temp_entity: str | None = _entity_slot()
+    external_heat_entity: str | None = _entity_slot()
     heat_curve_displace_entity: str | None = _entity_slot()
     price_entity: str | None = _entity_slot()
     pv_export_price_entity: str | None = _entity_slot()
@@ -173,6 +229,8 @@ class EntryConfig(Mapping[str, Any]):
     space_circulation_pump_entity: str | None = _entity_slot()
     space_hysteresis_entity: str | None = _entity_slot()
     space_setpoint_entity: str | None = _entity_slot()
+    floor_return_temp_entity: str | None = _entity_slot()
+    heat_pump_return_temp_entity: str | None = _entity_slot()
     vvc_pump_entity: str | None = _entity_slot()
     weather_entity: str | None = _entity_slot()
     room_source_a_surface_entity: str | None = _entity_slot()
@@ -187,6 +245,7 @@ class EntryConfig(Mapping[str, Any]):
     heat_pump_fault_text_entities: tuple[str, ...] = _key((), _entities)
     # User PV production forecast sensors (R11-OUTSIDE-SOLAR-FORECAST-SENSOR).
     pv_forecast_entities: tuple[str, ...] = _key((), _entities)
+    zone_groups: tuple[ZoneGroupSpec, ...] = _key((), _zone_groups)
 
     # Switches.
     capacity_curve_enabled: bool = _key(const.DEFAULT_CAPACITY_CURVE_ENABLED, _flag)
@@ -251,6 +310,7 @@ class EntryConfig(Mapping[str, Any]):
     main_fuse_phases: float = _key(const.DEFAULT_MAIN_FUSE_PHASES, finite_float)
     max_temperature: float = _key(const.DEFAULT_MAX_TEMP, finite_float)
     min_temperature: float = _key(const.DEFAULT_MIN_TEMP, finite_float)
+    night_min_offset: float = _key(const.DEFAULT_NIGHT_MIN_OFFSET, finite_float)
     mixing_valve_target: float = _key(const.DEFAULT_MIXING_VALVE_TARGET, finite_float)
     mold_floor_breach_margin: float = _key(const.DEFAULT_MOLD_FLOOR_BREACH_MARGIN, finite_float)
     optimization_interval: float = _key(const.DEFAULT_OPTIMIZATION_INTERVAL, _interval_minutes)
@@ -272,12 +332,10 @@ class EntryConfig(Mapping[str, Any]):
     thermal_bridge_frsi: float = _key(const.DEFAULT_THERMAL_BRIDGE_FRSI, finite_float)
     vvc_lead_minutes: float = _key(const.DEFAULT_VVC_LEAD_MINUTES, finite_float)
     wood_lighting_lead_minutes: float = _key(const.DEFAULT_WOOD_LIGHTING_LEAD_MINUTES, _lead_minutes)
-    wood_tank_volume: float = _key(const.DEFAULT_WOOD_TANK_VOLUME, finite_float)
+    wood_tank_volume: float = _key(const.DEFAULT_WOOD_TANK_VOLUME, _nonzero_number)
 
-    # Numbers read off the stored mapping rather than this parse: the thermal
-    # table, the options flow's other number fields, the questionnaire's area.
-    # Declared so each has one parse and the migration repairs a non-number an
-    # earlier release stored under it (D1-s2-05).
+    # Numbers other readers take off the stored mapping. Declared so each has one parse,
+    # and the migration repairs a non-number stored under it (D1-s2-05).
     away_dhw_min_temperature: float = _key(const.DEFAULT_AWAY_DHW_MIN_TEMP, finite_float)
     away_temperature: float = _key(const.DEFAULT_AWAY_TEMPERATURE, finite_float)
     buffer_cooling_rate: float = _key(const.DEFAULT_BUFFER_COOLING_RATE, finite_float)
@@ -302,7 +360,7 @@ class EntryConfig(Mapping[str, Any]):
     flow_min_lift_k: float = _key(const.DEFAULT_FLOW_MIN_LIFT_K, finite_float)
     greywater_recovery_effectiveness: float = _key(const.DEFAULT_GREYWATER_RECOVERY, finite_float)
     grid_fee_fixed: float = _key(const.DEFAULT_GRID_FEE_FIXED, finite_float)
-    heat_pump_cop_nominal: float = _key(const.DEFAULT_HEAT_PUMP_COP_NOMINAL, finite_float)
+    heat_pump_cop_nominal: float = _key(const.DEFAULT_HEAT_PUMP_COP_NOMINAL, _nonzero_number)
     heat_pump_cop_partload_derate: float = _key(const.DEFAULT_HEAT_PUMP_COP_PARTLOAD_DERATE, finite_float)
     heat_pump_max_power: float = _key(const.DEFAULT_HEAT_PUMP_MAX_POWER, finite_float)
     heat_pump_max_outlet_temp: float | None = _key(None, finite_float)
@@ -316,7 +374,7 @@ class EntryConfig(Mapping[str, Any]):
     lower_floor_loss_ratio: float = _key(const.DEFAULT_LOWER_FLOOR_LOSS_RATIO, finite_float)
     lower_floor_thermal_mass: float = _key(const.DEFAULT_LOWER_FLOOR_THERMAL_MASS, finite_float)
     price_surcharge: float = _key(const.DEFAULT_PRICE_SURCHARGE, finite_float)
-    price_vat: float = _key(const.DEFAULT_PRICE_VAT, finite_float)
+    price_vat: float = _key(const.DEFAULT_PRICE_VAT, _nonzero_number)
     radiator_power_fraction: float = _key(const.DEFAULT_RADIATOR_POWER_FRACTION, finite_float)
     rain_heat_loss_multiplier: float = _key(const.DEFAULT_RAIN_HEAT_LOSS_MULTIPLIER, finite_float)
     slab_heat_transfer: float = _key(const.DEFAULT_SLAB_HEAT_TRANSFER, finite_float)
@@ -334,7 +392,7 @@ class EntryConfig(Mapping[str, Any]):
     hybrid_source_cost: float | None = _key(None, finite_float)
     hybrid_source_capacity_kw: float = _key(0.0, finite_float)
     hybrid_source_hold_temp: float = _key(0.0, finite_float)
-    hybrid_source_design_spread: float = _key(const.DEFAULT_HYBRID_SOURCE_DESIGN_SPREAD_K, finite_float)
+    hybrid_source_design_spread: float = _key(const.DEFAULT_HYBRID_SOURCE_DESIGN_SPREAD_K, _nonzero_number)
     room_source_a_surface_coeff: float | None = _key(None, finite_float)
     room_source_a_firing_kwh: float | None = _key(None, finite_float)
     room_source_a_burn_hours: float | None = _key(None, finite_float)
@@ -377,31 +435,31 @@ class EntryConfig(Mapping[str, Any]):
     ecl110_displace_set_topic: str = _key("", _text)
     ecl110_state_topic: str = _key("", _text)
     dhw_disinfection_mode: str = _key(
-        const.DEFAULT_DHW_DISINFECTION_MODE, _one_of(frozenset((FREQ_MODE_OBSERVE, FREQ_MODE_CONTROL))))
+        const.DEFAULT_DHW_DISINFECTION_MODE, _OneOf(frozenset((FREQ_MODE_OBSERVE, FREQ_MODE_CONTROL))))
     freq_control_mode: str = _key(const.DEFAULT_FREQ_CONTROL_MODE, _text)
     mixing_valve_write_target_kind: str = _key(
-        const.DEFAULT_MIXING_VALVE_WRITE_TARGET_KIND, _one_of(mixing_valve.WRITE_TARGET_KINDS))
+        const.DEFAULT_MIXING_VALVE_WRITE_TARGET_KIND, _OneOf(mixing_valve.WRITE_TARGET_KINDS))
     # A kind this version does not know falls back to offset.
     heat_curve_target_kind: str = _key(
-        const.DEFAULT_HEAT_CURVE_TARGET_KIND, _one_of(frozenset(const.HEAT_CURVE_TARGET_KINDS)))
+        const.DEFAULT_HEAT_CURVE_TARGET_KIND, _OneOf(frozenset(const.HEAT_CURVE_TARGET_KINDS)))
     peak_tariff_hours: str = _key(const.DEFAULT_PEAK_TARIFF_HOURS, _text)
     peak_tariff_months: str = _key(const.DEFAULT_PEAK_TARIFF_MONTHS, _text)
     price_source: str = _key(const.DEFAULT_PRICE_SOURCE, _text)
     quiet_off_windows: str = _key("", _spec)
     quiet_silent_windows: str = _key("", _spec)
-    pump_duty_mode: str = _key(const.DEFAULT_PUMP_DUTY_MODE, _one_of(frozenset(const.PUMP_DUTY_MODES)))
+    pump_duty_mode: str = _key(const.DEFAULT_PUMP_DUTY_MODE, _OneOf(frozenset(const.PUMP_DUTY_MODES)))
     mode_leg_heat_min_minutes: float = _key(const.DEFAULT_MODE_LEG_MIN_MINUTES, _leg_minutes)
     mode_leg_dhw_min_minutes: float = _key(const.DEFAULT_MODE_LEG_MIN_MINUTES, _leg_minutes)
     silent_mode_windows: Any = _key(const.DEFAULT_SILENT_MODE_WINDOWS, _or_default)
     solar_forecast_source: str = _key(const.DEFAULT_SOLAR_FORECAST_SOURCE, _text)
     solar_location: Any = _key(None, _as_stored)
-    space_setpoint_unit: str = _key(const.DEFAULT_SPACE_SETPOINT_UNIT, _one_of(frozenset(const.SPACE_SETPOINT_UNITS)))
+    space_setpoint_unit: str = _key(const.DEFAULT_SPACE_SETPOINT_UNIT, _OneOf(frozenset(const.SPACE_SETPOINT_UNITS)))
     room_source_a_kind: str = _rs_kind_slot()
     room_source_a_zone: str = _rs_zone_slot()
     room_source_b_kind: str = _rs_kind_slot()
     room_source_b_zone: str = _rs_zone_slot()
-    scenario_source: str = _key(const.DEFAULT_SCENARIO_SOURCE, _one_of(frozenset(const.SCENARIO_SOURCES)))
-    scenario_template: str = _key(const.DEFAULT_SCENARIO_TEMPLATE, _one_of(frozenset(const.SCENARIO_TEMPLATES)))
+    scenario_source: str = _key(const.DEFAULT_SCENARIO_SOURCE, _OneOf(frozenset(const.SCENARIO_SOURCES)))
+    scenario_template: str = _key(const.DEFAULT_SCENARIO_TEMPLATE, _OneOf(frozenset(const.SCENARIO_TEMPLATES)))
     @classmethod
     def from_mapping(cls, merged: Mapping[str, Any]) -> EntryConfig:
         """Parse ``merged``: an absent key is its default, a present one its parse.
@@ -415,7 +473,7 @@ class EntryConfig(Mapping[str, Any]):
             for f in fields(cls)
             if f.metadata and f.name in merged
         }
-        return cls(raw=MappingProxyType(dict(merged)), **parsed)
+        return cls(raw=MappingProxyType(dict(merged)), **_known_zones(parsed))
 
     def fuse_kw_at(self, amps: float) -> float:
         """A main fuse of ``amps`` A: its continuous capacity, kW, over the configured phases."""
@@ -475,7 +533,19 @@ def number_repairs(stored: Mapping[str, Any]) -> dict[str, float | int | None]:
     }
 
 
-def repaired_numbers(stored: Mapping[str, Any], repairs: Mapping[str, float | int | None]) -> dict[str, Any]:
+def choice_repairs(stored: Mapping[str, Any]) -> dict[str, str | None]:
+    """Each choice key ``stored`` holds a non-string for: None drops None, else its default."""
+    return {
+        f.name: None if value is None else f.metadata["parse"](value, f.default)
+        for f in fields(EntryConfig)
+        if f.metadata
+        and isinstance(f.metadata["parse"], _OneOf)
+        and f.name in stored
+        and not isinstance(value := stored[f.name], str)
+    }
+
+
+def repaired_numbers(stored: Mapping[str, Any], repairs: Mapping[str, float | int | str | None]) -> dict[str, Any]:
     """``stored`` with ``repairs`` applied: a number replaces its non-number, None drops the key."""
     return {
         key: repairs.get(key, value)
@@ -496,8 +566,7 @@ def _restore(raw: dict[str, Any], parsed: dict[str, Any]) -> EntryConfig:
 _WIRING: dict[str, str] = {
     "name": "the entry's name (Home Assistant's CONF_NAME), not a setting",
     const.CONF_COMPRESSOR_FREQ_SENSOR: "an entity assignment",
-    const.CONF_ROOM_TEMPERATURE_ENTITIES: "entity assignments: the room thermometers",
-    const.CONF_PV_FORECAST_ENTITIES: "entity assignments: PV production forecast sensors",
+    const.CONF_ZONE_GROUPS: "zone topology: which rooms, emitter and sensor each group is",
     const.CONF_PRICE_SOURCE: "the price source",
     const.CONF_TIBBER_TOKEN: "the price source's credential",
     const.CONF_SOLAR_FORECAST_SOURCE: "the solar feed, the price source's sibling: "
@@ -506,8 +575,18 @@ _WIRING: dict[str, str] = {
     const.CONF_UPPER_EMITTER: "emitter topology",
     const.CONF_LOWER_EMITTER: "emitter topology",
     const.CONF_DHW_ENABLED: "tank topology, written as the settings in force derive it",
+    const.CONF_DHW_COMBI_TANK_ENABLED: "tank plumbing: hot water drawn from the buffer store",
+    const.CONF_DHW_COMBI_TANK_TYPE: "tank plumbing: the combi tank's construction",
+    const.CONF_BUFFER_TANK_VOLUME: "tank plumbing: a combi store needs its buffer volume to stay active",
+    const.CONF_TANK_COUPLING: "tank plumbing: whether the two tanks are joined",
+    const.CONF_PUMP_INLET: "tank plumbing: where the pump draws from",
+    const.CONF_DHW_EXCHANGER: "tank plumbing: the separate hot-water tank's coil or jacket",
     const.CONF_WOOD_FURNACE_ENABLED: "furnace topology, written as the settings in force derive it",
     const.CONF_DHW_WOOD_COIL_ENABLED: "tank plumbing: a coil the furnace heats",
+    const.CONF_ROOM_SOURCE_A_KIND: "what room source A's assigned entities are",
+    const.CONF_ROOM_SOURCE_A_ZONE: "which zone room source A heats",
+    const.CONF_ROOM_SOURCE_B_KIND: "what room source B's assigned entities are",
+    const.CONF_ROOM_SOURCE_B_ZONE: "which zone room source B heats",
     const.CONF_MIXING_VALVE_MODE: "valve topology",
     const.CONF_MIXING_VALVE_WRITE_TARGET_KIND: "what the valve's write entity is",
     const.CONF_SPACE_SETPOINT_UNIT: "what the setpoint entity's number means",
@@ -530,7 +609,7 @@ FACTORY_KEPT: Mapping[str, str] = MappingProxyType({
     **{
         key: "an entity assignment"
         for name, key in vars(const).items()
-        if name.startswith("CONF_") and isinstance(key, str) and key.endswith("_entity")
+        if name.startswith("CONF_") and isinstance(key, str) and key.endswith(("_entity", "_entities"))
     },
     **_WIRING,
 })
@@ -540,9 +619,14 @@ Settings = tuple[Mapping[str, Any], Mapping[str, Any]]
 #: The keys ``entry.data`` stores: the first-screen answers no options page
 #: edits. Every other key is stored in ``entry.options``, so a key has one
 #: place and every writer agrees with the reader, ``{**data, **options}``
-#: (R11-SEAM-config). ``tests/config_flow_steps.py`` derives the set from the
-#: first screen and the options registry and fails when it moves.
-DATA_ONLY: frozenset[str] = frozenset({"name"})
+#: (R11-SEAM-config, #4505). ``tests/config_flow_steps.py`` derives the set from
+#: the first screen and the options registry and fails when it moves.
+DATA_ONLY: frozenset[str] = frozenset({
+    "name",
+    const.CONF_PRICE_SOURCE,
+    const.CONF_TIBBER_TOKEN,
+    const.CONF_WEATHER_ENTITY,
+})
 
 
 def placed(effective: Mapping[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:

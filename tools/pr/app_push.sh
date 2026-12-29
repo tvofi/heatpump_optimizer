@@ -103,11 +103,14 @@
 #   (c) the body file, before the note, is the live body modulo trailing
 #       newlines -- so the only body change is the note this script writes.
 # Anything else runs prepr exactly as without the flag, so the flag carries no
-# fix-branch change and no body edit past prepr. One `app_push: RECARRY:`
-# line names the path taken and why. The verdict judges one HEAD sha, which
-# the push must still be. The branch's own diff and body passed
-# prepr and review, main's commits passed on main, and CI's pr-contract and
-# suite run at the new head before the train merges.
+# fix-branch change and no body edit past prepr. A skip is still graded on the
+# merged tree before anything is minted (#4553: clean parts can merge red): the
+# tree's `tests/structure.py` runs, and its `prepr.sh --self-test` when its
+# `prepr.sh --selftest-owed` says the `<p2>...<head>` paths owe it.
+# A failing grade refuses; an undecidable one (no such mode, unreadable diff)
+# runs prepr. One `app_push: RECARRY:` line names the path taken and why. The
+# verdict judges one HEAD sha, which the push must still be. CI's pr-contract
+# and suite run at the new head before the train merges.
 #
 # --row-only is update_pr.sh's push of a pull request's own delivery row onto
 # its live head (R10-ROW-ONLY-UPDATE: on a loaded box the full prepr held a
@@ -247,6 +250,47 @@ j = b.find("\n\n", i) if i >= 0 else -1
 sys.exit(not (j > i and prefix(live, b[i:j]).rstrip("\n") == b.rstrip("\n")))' "$body" "$(dirname -- "$0")" 2>/dev/null \
     || { _rv_no "the body file is not the live pull-request body under one new \`## Head\` note"; return 1; }
   _rv_no "HEAD ${RV_HEAD:0:8} is the live head ${live:0:8} plus one commit adding or editing only $row, one open row for #$num, and the body is the live one under one new \`## Head\` note"
+}
+
+# Which grade a skipped recarry's merged tree owes (the header's --recarry).
+# prepr.sh owns the rule. Its dispatch line is looked for first: a prepr.sh
+# without the mode would take the flag for a body and run whole. The answer line
+# is required with the rc, since a crash also exits 1.
+merged_grade_kind() { # worktree p2 head -> any of `structure self-test`, or none; rc 2 and the reason: undecidable
+  local wt=$1 paths out ratchet=""
+  grep -q '^if \[ "${1:-}" = "--selftest-owed" \]; then$' "$wt/tools/pr/prepr.sh" 2>/dev/null \
+    || { echo "the worktree's prepr.sh has no --selftest-owed mode"; return 2; }
+  paths=$(mktemp "${TMPDIR:-/tmp}/app_push-paths.XXXXXXXX") || { echo "no temporary file"; return 2; }
+  git -C "$wt" diff --no-renames --name-only "$2...$3" > "$paths" 2>/dev/null \
+    || { rm -f "$paths"; echo "the diff $2...$3 could not be read"; return 2; }
+  out=$(cd "$wt" && bash tools/pr/prepr.sh --selftest-owed "$paths" 2>/dev/null)
+  out="$?:$out"; rm -f "$paths"
+  [ ! -f "$wt/tests/structure.py" ] || ratchet=structure
+  case $out in
+    '0:selftest-owed: yes') echo "${ratchet:+$ratchet }self-test" ;;
+    '1:selftest-owed: no') echo "${ratchet:-none}" ;;
+    *) echo "prepr.sh --selftest-owed did not answer"; return 2 ;;
+  esac
+}
+
+# Run that grade in the worktree; dies on a failure, keeping the log. Its lines
+# are reworded where remerge_main.sh or merge_train.py key on the word.
+merged_grade() { # worktree self-test|structure|none
+  local wt=$1 log rc=0 cmd
+  case $2 in
+    self-test) cmd=(bash tools/pr/prepr.sh --self-test) ;;
+    structure) cmd=(python3 tests/structure.py) ;;
+    *) return 0 ;;
+  esac
+  log=$(mktemp "${TMPDIR:-/tmp}/app_push-grade.XXXXXXXX") || die "--recarry: no log file for the merged tree's grade; nothing was minted or pushed"
+  # Asynchronous, as prepr below, so a stop signal interrupts the `wait`.
+  ( cd "$wt" && ${cmd[@]+"${cmd[@]}"} ) > "$log" 2>&1 &
+  wait $! || rc=$?
+  [ "$rc" != 0 ] || { rm -f "$log"; return 0; }
+  { grep '^ *FAIL ' "$log" || tail -5 "$log"; } \
+    | sed 's/PUSHED/pushed/g; s/MERGE CONFLICT/merge conflict/g; s/REMERGE FAILED/remerge failed/g; s/RECARRY:/recarry:/g'
+  printf 'app_push: full log: %s\n' "$log"
+  die "--recarry: the merged tree failed ${cmd[*]} (rc=$rc), so NOTHING was minted, pushed or posted"
 }
 
 # What --row-only runs in prepr's place: two of the body checks pr-contract runs,
@@ -456,12 +500,21 @@ push_and_open() {
 
   # --recarry: the verdict reads the live head and body from that listing,
   # then the note is written in both paths, naming the head the verdict judged.
-  # Only the skip path's note says the merge took no resolution: on the other,
-  # the verdict has just found it is not that merge, and prepr checks the head.
+  # A clean merge's note says it took no resolution: on the other, the verdict has
+  # just found it is not that merge (no RV_P2), and prepr checks the head.
+  local grade=""
   local skip=0 RV_HEAD="" RV_P2="" RV_WHY="" RV_TITLE="" flag=recarry
   if [ "$recarry" = 1 ]; then
     recarry_verdict "$wt" "$listing" "$body" >/dev/null && skip=1
-    if [ "$skip" = 1 ]; then echo "app_push: RECARRY: prepr SKIPPED: $RV_WHY"; else echo "app_push: RECARRY: prepr RUNS: $RV_WHY"; fi
+    if [ "$skip" = 0 ]; then
+      echo "app_push: RECARRY: prepr RUNS: $RV_WHY"
+    elif grade=$(merged_grade_kind "$wt" "$RV_P2" "$RV_HEAD"); then
+      echo "app_push: RECARRY: prepr SKIPPED: $RV_WHY; merged tree graded by: $grade"
+    else
+      skip=0
+      echo "app_push: RECARRY: prepr RUNS: the merged tree's grade is undecidable ($grade)"
+      grade=""
+    fi
     [ -n "$RV_HEAD" ] || die "--recarry: HEAD in $wt does not read back"
     # The note goes under the `## Head` HEADING pr-contract reads, never the
     # first substring `## Head`: prose quoting it took both of #2400's notes.
@@ -496,6 +549,7 @@ push_and_open() {
   local prepr prepr_pid="" prepr_rc=0
   prepr="$(cd "$(dirname -- "$0")" && pwd)/prepr.sh"
   [ -f "$prepr" ] || die "no prepr.sh beside this script at $prepr"
+  local g; for g in $grade; do merged_grade "$wt" "$g"; done # words: cheapest first
   if [ "$bonly" = 0 ] && [ "$skip" = 0 ]; then
     ( cd "$wt" && PREPR_CALLER=app_push:$flag PREPR_RECEIPT_ROW=$row bash "$prepr" "$body" "$@" ) & prepr_pid=$!
     wait "$prepr_pid" || prepr_rc=$?
@@ -616,7 +670,7 @@ cp "$(dirname -- "$SELF")/app_mint.sh" "$W/tool/"
 cp "$(dirname -- "$SELF")/prepr_receipt.py" "$W/tool/"
 # The real guard, at the path the copy resolves it by (../audit/seat/), and the
 # signal reap it sources from there.
-mkdir -p "$W/audit/seat" && cp "$(dirname -- "$SELF")/../audit/seat/ref_privacy.py" "$W/audit/seat/" \
+mkdir -p "$W/audit/seat" && cp "$(dirname -- "$SELF")/../audit/seat/ref_privacy.py" "$(dirname -- "$SELF")/../audit/seat/content_guard.py" "$W/audit/seat/" \
   && cp "$(dirname -- "$SELF")/../audit/seat/pr_args.sh" "$W/audit/seat/" \
   && cp "$(dirname -- "$SELF")/../audit/seat/gh_read.py" "$W/audit/seat/"
 FAILS=0; N=0
@@ -667,23 +721,30 @@ printf 'git %s\n' "$*" >> "$STUB/log"
 case "$*" in
   *"diff --no-renames --name-status "*) cat "$STUB/namestatus" ;;
   *"show "*":dev/programme/delivery/"*) cat "$STUB/row" ;;
-  *"merge-base origin/main HEAD") echo 8888888888888888888888888888888888888888 ;;
-  *"diff --no-renames --name-only"*) [[ $* == *--diff-filter=a* ]] || echo dev/programme/delivery/7.md ;;
+  *"merge-base origin/main HEAD") [ -f "$STUB/no-base" ] && exit 1; echo 8888888888888888888888888888888888888888 ;;
+  *"diff --no-renames --name-only"*) [ -f "$STUB/diff-fails" ] && exit 128
+    [[ $* == *--diff-filter=a* ]] || echo dev/programme/delivery/7.md ;;
   *"rev-parse HEAD")    # head-moves: the first read (the verdict's) is head.sha, every later one OTHER
+    [ -f "$STUB/no-head" ] && exit 128
     if [ -f "$STUB/head-moves" ] && [ -f "$STUB/head-read" ]; then printf '%s\n' "$OTHER_SHA_STUB"
     else : > "$STUB/head-read"; cat "$STUB/../head.sha"; fi ;;
   *"^@")  if [ -f "$STUB/parents" ]; then cat "$STUB/parents"; else printf '%s\n%s\n' "$P1_STUB" "$P2_STUB"; fi ;;
   *"^{tree}") if [ -f "$STUB/tree-differs" ]; then echo 4444; else echo 3333; fi ;;
-  *"fetch -q origin main") ;;
+  *"fetch -q origin main") [ -f "$STUB/fetch-fails" ] && exit 1
+    if [ -f "$STUB/fetch-flaky" ]; then rm -f "$STUB/fetch-flaky"; exit 1; fi ;;
+  *"rev-parse --verify --quiet refs/remotes/origin/main^{commit}") ;;  # content_guard.py: main is there, and
+  *"rev-list --objects "*|*"cat-file --batch") ;;                       # the commits hold no blob main lacks,
+  *"rev-list --stdin"|*"diff-tree --stdin "*) ;;                        # and add no file name to judge
   *"rev-list --first-parent refs/remotes/origin/main")
     printf '7777777777777777777777777777777777777777\n'; [ -f "$STUB/p2-off-main" ] || printf '%s\n' "$P2_STUB" ;;
   *"merge-tree --write-tree $P1_STUB $P2_STUB")
     if [ -f "$STUB/conflict" ]; then printf '3333\n\nCONFLICT (content): Merge conflict in x\n'; exit 1; fi
     echo 3333 ;;
   *"rev-parse --verify"*)
+    [ -f "$STUB/no-branch" ] && exit 128
     if [ -f "$STUB/tip-moved" ]; then printf '%s\n' "$OTHER_SHA_STUB"; else cat "$STUB/../head.sha"; fi ;;
   *"status --porcelain") [ -f "$STUB/dirty" ] && printf ' M tools/audit/x.sh'; true ;;
-  *"log -1 --format=%s") printf 'fix: the stub subject' ;;
+  *"log -1 --format=%s") [ -f "$STUB/no-subject" ] && exit 128; printf 'fix: the stub subject' ;;
   *"--not refs/remotes/origin/main")  # ref_privacy.py's read of the commits the PR adds: sha, emails, message
     if [ -f "$STUB/leaky-log" ]; then printf 'a\0371+t@users.noreply.github.com\0371+t@users.noreply.github.com\037fix: notes in /%s/exampleuser/x\036' Users
     else printf 'a\0371+t@users.noreply.github.com\0371+t@users.noreply.github.com\037fix: the stub subject\036'; fi ;;
@@ -726,6 +787,7 @@ case "$url" in
   */repos/o/r/pulls)
     [ -n "$data" ] || exit 9            # a bare GET here is not a call this script makes
     cp "$hdr" "$STUB/tokencopy"; ls -l "$hdr" | cut -c1-10 > "$STUB/tokenmode"
+    [ -f "$STUB/refuse-post" ] && { echo "curl: (22) error: 422" >&2; exit 22; }
     python3 "$STUB/../prjson.py" store "$data" "$STUB/live-body" "$STUB/../head.sha" ;;
   */repos/o/r/pulls/[0-9]*)
     cp "$hdr" "$STUB/tokencopy"; ls -l "$hdr" | cut -c1-10 > "$STUB/tokenmode"
@@ -787,7 +849,15 @@ case "$1" in
   *) exit 9 ;;
 esac
 STUB
-chmod +x "$W/tool/prepr.sh" "$W/bin/gh" "$W/bin/git" "$W/bin/curl" "$W/bin/openssl"
+# The stub mktemp: the real one; on `block-payload`, a directory where the payload file must go.
+cat > "$W/bin/mktemp" <<'STUB'
+#!/bin/bash
+d=$("$REAL_MKTEMP" "$@") || exit
+case "$*" in *app_push.X*) [ ! -f "$STUB/block-payload" ] || mkdir "$d/pr.json" ;; esac
+echo "$d"
+STUB
+REAL_MKTEMP=$(command -v mktemp); export REAL_MKTEMP
+chmod +x "$W/tool/prepr.sh" "$W/bin/gh" "$W/bin/git" "$W/bin/curl" "$W/bin/openssl" "$W/bin/mktemp"
 
 mkcase() { # name -> a stub dir with its own log and TMPDIR
   local d="$W/$1"; mkdir -p "$d/tmp"; : > "$d/log"
@@ -795,6 +865,7 @@ mkcase() { # name -> a stub dir with its own log and TMPDIR
 run() { # name args... -> rc; out/err captured in the case dir
   local d="$W/$1"; shift
   ( export STUB="$d" PATH="$W/bin:$PATH" TMPDIR="$d/tmp" HPO_IDENTITY_DIR="${IDDIR:-$W/id}"
+    [ -z "${NOGH:-}" ] || PATH=$NOGH
     bash "$W/tool/app_push.sh" "$@" > "$d/out" 2> "$d/err" )
 }
 calls() { grep -c "^$2" "$W/$1/log"; }
@@ -804,6 +875,9 @@ firstline() { grep -n "$2" "$W/$1/log" | head -1 | cut -d: -f1; }
 # The settles the bounded read-back printed: the budget a case spent (0 = the
 # first read confirmed, R9-RC-RECARRY-READBACK).
 settles() { grep -c '^app_push: read-back ' "$W/$1/out"; }
+# Call straight after run: exit 1, this REFUSE: line, and no push, POST or PATCH.
+refused() { local rc=$?
+  st "$rc:$(grep '^app_push: REFUSE: ' "$W/$1/err" | grep -cF -- "$2"):$(grep -c '^git .* push https://\|^curl \(POST\|PATCH\) ' "$W/$1/log")" 1:1:0 "REFUSE ($1): $2"; }
 
 # The happy path: no pull request open, so push, then create, then read back.
 mkcase ok
@@ -836,9 +910,7 @@ st "$(grep -c "$TOKEN" "$W/prexist/live-body" 2>/dev/null)" 0 "the PATCHed body 
 
 # Refusals, each before anything is minted.
 mkcase preprfail; : > "$W/preprfail/prepr-fails"
-run preprfail o/r "$W/tool-wt" "$BR" "$W/body.md"; st $? 1 "REFUSE: prepr fails, so nothing is minted, pushed or posted"
-st "$(calls preprfail curl)" 0 "no curl call at all: the refusal precedes the mint"
-st "$(grep -c '^git .*push' "$W/preprfail/log")" 0 "and no push either (the ok case above is the healthy arm: it pushes exactly once)"
+run preprfail o/r "$W/tool-wt" "$BR" "$W/body.md"; refused preprfail 'the body did not pass tools/pr/prepr.sh'
 
 # R10-PUSHER-REAP: app_push TERMed while prepr runs ends prepr's whole tree.
 # Its own pid, not a wrapping subshell's, gets the signal; every pid is
@@ -888,41 +960,35 @@ for sig in TERM INT; do
 done
 
 mkcase leaky; : > "$W/leaky/leaky-log"
-run leaky o/r "$W/tool-wt" "$BR" "$W/body.md"; st $? 1 "REFUSE: a commit message naming a host path (#2310)"
-st "$(grep -c 'would publish this host (#2310)' "$W/leaky/err")" 1 "naming the reason"
-st "$(calls leaky curl)$(grep -c '^git .*push' "$W/leaky/log")" 00 "and nothing was minted or pushed"
+run leaky o/r "$W/tool-wt" "$BR" "$W/body.md"; refused leaky 'would publish this host (#2310)'
 mkcase dirty; : > "$W/dirty/dirty"
-run dirty o/r "$W/tool-wt" "$BR" "$W/body.md"; st $? 1 "REFUSE: a dirty worktree, prepr passed"
-st "$(grep -c 'dirty; only a committed tip' "$W/dirty/err")" 1 "naming the dirty worktree"
+run dirty o/r "$W/tool-wt" "$BR" "$W/body.md"; refused dirty 'dirty; only a committed tip'
 st "$(calls dirty curl)" 0 "and nothing was minted"
 
 mkcase tipmoved; : > "$W/tipmoved/tip-moved"
-run tipmoved o/r "$W/tool-wt" "$BR" "$W/body.md"; st $? 1 "REFUSE: HEAD is not the branch's committed tip"
-st "$(grep -c 'is not the committed tip' "$W/tipmoved/err")" 1 "naming the mismatch"
+run tipmoved o/r "$W/tool-wt" "$BR" "$W/body.md"; refused tipmoved 'is not the committed tip'
 st "$(calls tipmoved curl)" 0 "and nothing was minted"
 
 mkcase nokey
-IDDIR="$W/nokey" run nokey o/r "$W/tool-wt" "$BR" "$W/body.md"; st $? 1 "REFUSE: the App private key is missing"
+IDDIR="$W/nokey" run nokey o/r "$W/tool-wt" "$BR" "$W/body.md"; refused nokey 'App private key missing or empty'
 st "$(wc -l < "$W/nokey/log" | tr -d ' ')" 0 "before any prepr, gh, git, openssl or curl call"
 
 mkcase badid
-IDDIR="$W/badid" run badid o/r "$W/tool-wt" "$BR" "$W/body.md"; st $? 1 "REFUSE: an App id with a non-digit in it"
-st "$(grep -c 'digits only' "$W/badid/err")" 1 "refused as malformed, not stripped to digits"
+IDDIR="$W/badid" run badid o/r "$W/tool-wt" "$BR" "$W/body.md"; refused badid 'App id file must hold digits only'
 st "$(wc -l < "$W/badid/log" | tr -d ' ')" 0 "before any prepr, gh, git, openssl or curl call"
 
 mkcase ghfail; : > "$W/ghfail/gh-fails"
-run ghfail o/r "$W/tool-wt" "$BR" "$W/body.md"; st $? 1 "REFUSE: the open-pull-request query did not answer"
+run ghfail o/r "$W/tool-wt" "$BR" "$W/body.md"; refused ghfail 'could not ask whether a pull request is open on'
 st "$(calls ghfail curl)" 0 "no answer, no mint: nothing was minted or pushed"
 mkcase ghunknown; printf 'GraphQL: Could not resolve to a Repository' > "$W/ghunknown/listing.json"
-run ghunknown o/r "$W/tool-wt" "$BR" "$W/body.md"; st $? 1 "REFUSE: prose is not a listing (the fail-open shape push.sh refuses)"
+run ghunknown o/r "$W/tool-wt" "$BR" "$W/body.md"; refused ghunknown 'names no pull request and states none is open'
 
 mkcase mainbr
-run mainbr o/r "$W/tool-wt" main "$W/body.md"; st $? 1 "REFUSE: pushing main is not this tool's job"
+run mainbr o/r "$W/tool-wt" main "$W/body.md"; refused mainbr 'refusing to push main'
 mkcase usage
-run usage o/r "$W/tool-wt" "$BR"; st $? 1 "REFUSE: four arguments are required"
+run usage o/r "$W/tool-wt" "$BR"; refused usage 'usage: app_push.sh [--dry-run]'
 mkcase nobody
-run nobody o/r "$W/tool-wt" "$BR" "$W/nobody/missing/body.md"; st $? 1 "REFUSE: a body path that does not resolve"
-st "$(grep -c '^app_push: REFUSE: no body at ' "$W/nobody/err")" 1 "naming the body path itself, not the pre-shift \$4 that set -u trips on after shift 4"
+run nobody o/r "$W/tool-wt" "$BR" "$W/nobody/missing/body.md"; refused nobody 'no body at '
 
 # After the mint: the push and the pull request can still fail, and the trap
 # still revokes and removes.
@@ -954,7 +1020,7 @@ st "$(calls dry openssl)" 0 "and signs nothing"
 st "$(grep -c '^git .*push' "$W/dry/log")" 0 "and pushes nothing"
 st "$(grep -c '^app_push: DRY-RUN' "$W/dry/out")" 1 "reporting what it would do"
 mkcase dryfail; : > "$W/dryfail/prepr-fails"
-run dryfail --dry-run o/r "$W/tool-wt" "$BR" "$W/body.md"; st $? 1 "--dry-run still refuses what a real run would"
+run dryfail --dry-run o/r "$W/tool-wt" "$BR" "$W/body.md"; refused dryfail 'the body did not pass tools/pr/prepr.sh'
 
 # --branch-only: merge_train.py's batch proof. It pushes a batch/ branch and
 # nothing else; prepr-fails is set, so a prepr call would refuse it.
@@ -969,10 +1035,10 @@ run bstand --branch-only o/r "$W/tool-wt" handoff/selftest-absorb; st $? 0 "--br
 st "$(grep -c ' push https://github.com/o/r.git +handoff/selftest-absorb$' "$W/bstand/log")$(grep -c ' push https://github.com/o/r.git +batch/' "$W/bonly/log")" 10 "force-pushed, it alone (a batch/ branch is not forced)"
 st "$(grep -c '^curl \(POST\|PATCH\|GET\) repos/o/r/pulls' "$W/bstand/log")$(calls bstand prepr)" 00 "and opens no pull request and runs no prepr"
 mkcase bhand
-run bhand --branch-only o/r "$W/tool-wt" handoff/selftest-absorb-x; st $? 1 "REFUSE: --branch-only on any other handoff ref (null control: one character more)"
+run bhand --branch-only o/r "$W/tool-wt" handoff/selftest-absorb-x; refused bhand '--branch-only pushes a batch/ branch or'
 st "$(wc -l < "$W/bhand/log" | tr -d ' ')" 0 "before any call"
 mkcase bonlyfix
-run bonlyfix --branch-only o/r "$W/tool-wt" "$BR"; st $? 1 "REFUSE: --branch-only on a fix branch, which would skip its prepr"
+run bonlyfix --branch-only o/r "$W/tool-wt" "$BR"; refused bonlyfix '--branch-only pushes a batch/ branch or'
 st "$(wc -l < "$W/bonlyfix/log" | tr -d ' ')" 0 "before any call (null control for the pair above: same flag, another branch)"
 
 # --recarry (decision on #201, comment 6070202495). Every case has its own
@@ -987,6 +1053,26 @@ print(json.dumps([{"number": 7, "head": {"sha": sys.argv[1]}, "body": open(sys.a
 noted() { grep -c "^\`$SHA\` merges main \`6666666\` into the previous head: an automatic merge" "$W/$1/live-body" 2>/dev/null; }
 runs_noted() { # the RUNS note: no "no resolution" claim, and the verdict's reason
   grep -c "^\`$SHA\` is the orchestrator's recarry of main into the previous head\. It is not a clean merge of the live head and main ($2.*), so prepr checked this head\.$" "$W/$1/live-body" 2>/dev/null; }
+# The merged tree's own graders, in the worktree: a prepr.sh with the
+# --selftest-owed mode and a structure ratchet, each answering from a marker.
+mkdir -p "$W/tool-wt/tools/pr" "$W/tool-wt/tests" "$W/old-wt/tools/pr"
+cat > "$W/tool-wt/tools/pr/prepr.sh" <<'STUB'
+#!/bin/bash
+printf 'wt-prepr %s\n' "$1" >> "$STUB/log"
+if [ "${1:-}" = "--selftest-owed" ]; then
+  [ -f "$STUB/owed-crash" ] && exit 1
+  [ -f "$STUB/owed" ] && { echo "selftest-owed: yes"; exit 0; }; echo "selftest-owed: no"; exit 1
+fi
+[ -f "$STUB/selftest-fails" ] && { echo "  FAIL a row the merged tree fails, PUSHED in its name"; exit 1; }
+exit 0
+STUB
+printf '#!/bin/bash\nprintf "old-prepr %%s\\n" "$*" >> "$STUB/log"\n' > "$W/old-wt/tools/pr/prepr.sh"
+cat > "$W/tool-wt/tests/structure.py" <<'STUB'
+import os, sys
+open(os.environ["STUB"] + "/log", "a").write("structure\n")
+if os.path.exists(os.environ["STUB"] + "/structure-fails"):
+    print("  FAIL seam_cut_total 2 <= 1"); sys.exit(1)
+STUB
 recase rok; : > "$W/rok/prepr-fails"
 run rok --recarry o/r "$W/tool-wt" "$BR" "$W/rok/body.md"; st $? 0 "--recarry: a clean 2-parent merge of the live head and main, live body: pushed (prepr-fails set, so a prepr call would refuse it)"
 st "$(calls rok prepr)" 0 "and prepr was skipped"
@@ -995,20 +1081,49 @@ st "$(noted rok)" 1 "the PATCHed body names the new head, and main by parent 2's
 st "$(python3 -c 'import sys; a, b = (open(f).read() for f in sys.argv[1:]); print(a.replace(a[a.index("`"):a.index("unchanged.") + 12], "", 1) == b)' "$W/rok/live-body" "$W/body.md")" True "and nothing else in it moved: less the note, it is the live body"
 st "$(grep -c '^curl PATCH repos/o/r/pulls/7$' "$W/rok/log")" 1 "and the open pull request is re-bodied, not duplicated"
 st "$(settles rok)$(cat "$W/rok/get-n" 2>/dev/null)" 01 "(null control: a --recarry whose head is already current confirms on the FIRST read and prints no settle)"
-refused() { # name want-reason -- each refusal arm runs prepr once, exactly as without the flag
+graded() { grep -c "^app_push: RECARRY: prepr SKIPPED: .*; merged tree graded by: $2\$" "$W/$1/out"; }
+ran() { echo "$(calls "$1" 'wt-prepr --self-test')$(calls "$1" structure)$(calls "$1" 'prepr ')"; }
+recarry_in() { run "$1" --recarry o/r "${2:-$W/tool-wt}" "$BR" "$W/$1/body.md"; }
+untouched() { echo "$(grep -c '^git .*push' "$W/$1/log")$(calls "$1" curl)$(calls "$1" openssl)"; }
+recase mowed; : > "$W/mowed/owed"; : > "$W/mowed/prepr-fails"
+recarry_in mowed; st $? 0 "--recarry, the diff owes the self-test and it passes on the merged tree: pushed"
+st "$(ran mowed)$(graded mowed 'structure self-test')$(leftover mowed)" 11010 "... the worktree's prepr --self-test and structure ran once each, full prepr not, the one line names the grade, no log left"
+recase mred; : > "$W/mred/owed"; : > "$W/mred/selftest-fails"
+recarry_in mred; refused mred 'the merged tree failed bash tools/pr/prepr.sh --self-test'
+st "$(untouched mred)" 000 "... and nothing was minted or pushed"
+st "$(grep -c '^  FAIL a row the merged tree fails, pushed in its name$' "$W/mred/out")$(grep -c PUSHED "$W/mred/out" "$W/mred/err" | grep -c ':0$')" 12 "... naming the failing arm, reworded so no caller reads it as a push"
+st "$(grep -c FAIL "$(sed -n 's/^app_push: full log: //p' "$W/mred/out")")" 1 "... and the kept log"
+recase mnot; : > "$W/mnot/prepr-fails"
+recarry_in mnot; st $? 0 "--recarry, the diff owes no self-test: pushed (null control)"
+st "$(ran mnot)$(graded mnot structure)" 0101 "... without the self-test, with the structure ratchet run on the merged tree"
+recase mstruct; : > "$W/mstruct/structure-fails"
+recarry_in mstruct; refused mstruct 'the merged tree failed python3 tests/structure.py'
+recase mboth; : > "$W/mboth/owed"; : > "$W/mboth/structure-fails"
+recarry_in mboth; refused mboth 'the merged tree failed python3 tests/structure.py'
+st $(calls mboth 'wt-prepr --self-test')$(untouched mboth) 0000 "--recarry REFUSES on the ratchet when the self-test is owed too, before running it"
+st "$(untouched mstruct)$(grep -c '^  FAIL seam_cut_total' "$W/mstruct/out")" 0001 "... nothing minted or pushed, the failing metric named"
+undecidable() { # name [wt] -- the grade cannot be decided: the ordinary full prepr runs
+  recarry_in "$1" "${2:-}"; st $? 0 "--recarry ($1): an undecidable grade falls to the full prepr, which passes"
+  st "$(ran "$1")$(grep -c "^app_push: RECARRY: prepr RUNS: the merged tree's grade is undecidable" "$W/$1/out")$(noted "$1")" 00111 "... prepr ran once, the line says why, and the note still reads as the clean merge it is"
+}
+recase mold; undecidable mold "$W/old-wt"
+st "$(calls mold old-prepr)" 0 "... and a prepr.sh without the mode was never invoked for it"
+recase mdiff; : > "$W/mdiff/diff-fails"; undecidable mdiff
+recase mcrash; : > "$W/mcrash/owed-crash"; undecidable mcrash
+unskipped() { # name want-reason -- each refusal arm runs prepr once, exactly as without the flag
   run "$1" --recarry o/r "$W/tool-wt" "$BR" "$W/$1/body.md"; st $? 0 "--recarry REFUSES the skip ($1): prepr runs and passes, so it pushes"
   st "$(calls "$1" prepr)$(grep -c "^app_push: RECARRY: prepr RUNS: $2" "$W/$1/out")$(runs_noted "$1" "$2")$(noted "$1")" 1110 "... prepr ran once, the one line names why ($2), and the note names the head without claiming no resolution"
 }
-recase rp1 "$OTHER";        refused rp1 "parent 1 55555555 is not the live pull-request head 22222222"
-recase rone; printf '%s\n' "$P1_STUB" > "$W/rone/parents"; refused rone "HEAD has 1 parent(s), not a 2-parent merge"
-recase rp2; : > "$W/rp2/p2-off-main"; refused rp2 "parent 2 66666666 is not on the freshly fetched origin/main's first-parent chain"
-recase rtree; : > "$W/rtree/tree-differs"; refused rtree "HEAD's tree is not the clean merge of its parents"
-recase rconf; : > "$W/rconf/conflict"; refused rconf "parent 1 and parent 2 do not merge cleanly"
+recase rp1 "$OTHER";        unskipped rp1 "parent 1 55555555 is not the live pull-request head 22222222"
+recase rone; printf '%s\n' "$P1_STUB" > "$W/rone/parents"; unskipped rone "HEAD has 1 parent(s), not a 2-parent merge"
+recase rp2; : > "$W/rp2/p2-off-main"; unskipped rp2 "parent 2 66666666 is not on the freshly fetched origin/main's first-parent chain"
+recase rtree; : > "$W/rtree/tree-differs"; unskipped rtree "HEAD's tree is not the clean merge of its parents"
+recase rconf; : > "$W/rconf/conflict"; unskipped rconf "parent 1 and parent 2 do not merge cleanly"
 printf 'an edited body\n' > "$W/edited.md"
-recase rbody "" "$W/edited.md"; refused rbody "the body file is not the live pull-request body"
-mkcase rnone; cp "$W/body.md" "$W/rnone/body.md"; refused rnone "no open pull request whose live head reads back"
+recase rbody "" "$W/edited.md"; unskipped rbody "the body file is not the live pull-request body"
+mkcase rnone; cp "$W/body.md" "$W/rnone/body.md"; unskipped rnone "no open pull request whose live head reads back"
 recase rbodyfail "" "$W/edited.md"; : > "$W/rbodyfail/prepr-fails"
-run rbodyfail --recarry o/r "$W/tool-wt" "$BR" "$W/rbodyfail/body.md"; st $? 1 "--recarry: a body edit goes to prepr, and prepr's refusal stands"
+run rbodyfail --recarry o/r "$W/tool-wt" "$BR" "$W/rbodyfail/body.md"; refused rbodyfail 'the body did not pass tools/pr/prepr.sh'
 st "$(grep -c '^git .*push' "$W/rbodyfail/log")$(calls rbodyfail curl)" 00 "and nothing was minted or pushed"
 # The stubs above encode what git prints; this drives the production
 # recarry_verdict, extracted from this file, against REAL git: a bare origin,
@@ -1063,11 +1178,11 @@ st "$(jc)$(jrc)" 00 "real git: a clean commit first published on ci-probe/*, ove
 st "$(jc)$(jrc)" 13 "real git: a trailer commit first published on ci-probe/* is refused when the PR carries it"
 
 recase rmoved; : > "$W/rmoved/head-moves"; : > "$W/rmoved/tip-moved"; : > "$W/rmoved/prepr-fails"
-run rmoved --recarry o/r "$W/tool-wt" "$BR" "$W/rmoved/body.md"; st $? 1 "REFUSE: HEAD moved after the --recarry verdict judged it (the tip check agrees with the moved HEAD)"
-st "$(grep -c 'HEAD moved to 2222222222222222222222222222222222222222 after the verdict judged 1111111111111111111111111111111111111111' "$W/rmoved/err")$(grep -c '^git .*push' "$W/rmoved/log")$(calls rmoved curl)" 100 "naming both shas, and nothing was minted or pushed"
+run rmoved --recarry o/r "$W/tool-wt" "$BR" "$W/rmoved/body.md"; refused rmoved '--recarry: HEAD moved to 2222222222222222222222222222222222222222 after the verdict judged 1111111111111111111111111111111111111111'
+st $(calls rmoved curl) 0 "and nothing was minted"
 
 mkcase rbonly
-run rbonly --recarry --branch-only o/r "$W/tool-wt" batch/proof-1; st $? 1 "REFUSE: --recarry does not combine with --branch-only"
+run rbonly --recarry --branch-only o/r "$W/tool-wt" batch/proof-1; refused rbonly '--recarry and --branch-only do not combine'
 
 # --row-only (R10-ROW-ONLY-UPDATE): update_pr.sh's push of the pull request's
 # own delivery row onto its live head. The stubbed arms drive the wiring: the
@@ -1126,10 +1241,10 @@ rocase orow; printf -- '- [#8](https://github.com/o/r/pull/8) — **open**, t\n'
 rocase obody "$W/edited.md"; rorefused obody "the body file is not the live pull-request body under one new"
 mkcase onone; cp "$W/body.md" "$W/onone/body.md"; rorefused onone "no open pull request whose live head reads back"
 rocase ofail; : > "$W/ofail/node-fails"
-run ofail --row-only o/r "$W/tool-wt" "$BR" "$W/ofail/body.md"; st $? 1 "--row-only: a body the contract refuses refuses, though prepr was skipped"
+run ofail --row-only o/r "$W/tool-wt" "$BR" "$W/ofail/body.md"; refused ofail '--row-only: the body contract'
 st "$(calls ofail prepr)$(grep -c '^git .*push' "$W/ofail/log")$(calls ofail curl)" 000 "and nothing was minted or pushed"
 rocase ocarry; : > "$W/ocarry/carry-fails"
-run ocarry --row-only o/r "$W/tool-wt" "$BR" "$W/ocarry/body.md"; st $? 1 "--row-only: a body whose finding names no destination refuses (carry_audit.py), though the contract passed"
+run ocarry --row-only o/r "$W/tool-wt" "$BR" "$W/ocarry/body.md"; refused ocarry '--row-only: the body contract'
 st "$(calls ocarry prepr)$(grep -c '^git .*push' "$W/ocarry/log")$(calls ocarry curl)" 000 "and nothing was minted or pushed"
 # prepr step 7c reads the ancestry reds with gh_credential's token; the contract's
 # red-history walk reads the same check runs, but only from GITHUB_TOKEN/GH_TOKEN.
@@ -1144,11 +1259,59 @@ rorefused oclosed "dev/programme/delivery/7.md is not one open row anchored on #
 rocase omulti; printf '%s\n- [#9](https://github.com/o/r/pull/9) — **open**, t\n' "$ROW" > "$W/omulti/row"
 rorefused omulti "dev/programme/delivery/7.md is not one open row anchored on #7"
 rocase romoved; : > "$W/romoved/head-moves"; : > "$W/romoved/tip-moved"; : > "$W/romoved/prepr-fails"
-run romoved --row-only o/r "$W/tool-wt" "$BR" "$W/romoved/body.md"; st $? 1 "REFUSE: HEAD moved after the --row-only verdict judged it (the tip check agrees with the moved HEAD)"
-st "$(grep -c -- '--row-only: HEAD moved to 2222222222222222222222222222222222222222 after the verdict judged 1111111111111111111111111111111111111111' "$W/romoved/err")$(grep -c '^git .*push' "$W/romoved/log")$(calls romoved curl)" 100 "naming both shas, and nothing was minted or pushed"
+run romoved --row-only o/r "$W/tool-wt" "$BR" "$W/romoved/body.md"; refused romoved '--row-only: HEAD moved to 2222222222222222222222222222222222222222 after the verdict judged 1111111111111111111111111111111111111111'
+st $(calls romoved curl) 0 "and nothing was minted"
 mkcase orecarry
-run orecarry --recarry --row-only o/r "$W/tool-wt" "$BR" "$W/body.md"; st $? 1 "REFUSE: --recarry does not combine with --row-only"
+run orecarry --recarry --row-only o/r "$W/tool-wt" "$BR" "$W/body.md"; refused orecarry '--recarry and --row-only do not combine'
 st "$(wc -l < "$W/orecarry/log" | tr -d ' ')" 0 "before any call"
+# One row per remaining refusal; the argument ones exit before any call.
+argrow() { mkcase "$1"; run "$@"; }  # case args...
+argrow abonly --branch-only o/r "$W/tool-wt"; refused abonly 'usage: app_push.sh --branch-only'
+argrow arowb --row-only --branch-only o/r "$W/tool-wt" batch/proof-1; refused arowb '--row-only and --branch-only do not combine'
+argrow arepo 'o r' "$W/tool-wt" "$BR" "$W/body.md"; refused arepo "repo 'o r' is not owner/repo"
+argrow abranch o/r "$W/tool-wt" -x "$W/body.md"; refused abranch "branch name '-x' is not a plain ref name"
+argrow aissue o/r "$W/tool-wt" "$BR" "$W/body.md" 12a; refused aissue "issue number '12a' is not a number"
+argrow abody o/r "$W/tool-wt" "$BR" "$W/absent.md"; refused abody 'no body file at '
+argrow awt o/r "$W/absent" "$BR" "$W/body.md"; refused awt 'cannot enter worktree'
+mkdir -p "$W/nogh" && for c in bash dirname basename cat sed; do ln -s "$(command -v "$c")" "$W/nogh/$c"; done
+NOGH="$W/nogh" argrow anogh o/r "$W/tool-wt" "$BR" "$W/body.md"; refused anogh 'no gh on PATH'
+mkcase anohead; : > "$W/anohead/no-head"
+run anohead o/r "$W/tool-wt" "$BR" "$W/body.md"; refused anohead 'is not a git worktree'
+mkcase anobranch; : > "$W/anobranch/no-branch"
+run anobranch o/r "$W/tool-wt" "$BR" "$W/body.md"; refused anobranch "no local branch '$BR' in "
+mkcase asubject; : > "$W/asubject/no-subject"
+run asubject o/r "$W/tool-wt" "$BR" "$W/body.md"; refused asubject "could not read the tip commit's subject"
+mkcase afetch; : > "$W/afetch/fetch-fails"
+run afetch o/r "$W/tool-wt" "$BR" "$W/body.md"; refused afetch 'would publish this host (#2310)'
+st "$(grep -c '^app_push: origin/main could not be fetched$' "$W/afetch/err")" 1 "naming the failed fetch"
+recase rfetch; : > "$W/rfetch/fetch-flaky"; unskipped rfetch "origin/main could not be fetched"
+rocase onobase; : > "$W/onobase/no-base"
+run onobase --row-only o/r "$W/tool-wt" "$BR" "$W/onobase/body.md"; refused onobase '--row-only: the body contract'
+st "$(grep -c '^no merge base with origin/main$' "$W/onobase/err")$(calls onobase node)" 10 "naming the missing merge base, before the contract"
+rocase onodiff; : > "$W/onodiff/diff-fails"
+run onodiff --row-only o/r "$W/tool-wt" "$BR" "$W/onodiff/body.md"; refused onodiff '--row-only: the body contract'
+st "$(grep -c '^the changed-path list did not derive from ' "$W/onodiff/err")$(calls onodiff node)" 10 "naming the underived list, before the contract"
+# A missing sibling: --branch-only skips every later check that would notice.
+mv "$W/tool/prepr.sh" "$W/prepr.away"
+argrow anoprepr --branch-only o/r "$W/tool-wt" batch/proof-1; refused anoprepr 'no prepr.sh beside this script'
+mv "$W/prepr.away" "$W/tool/prepr.sh"
+mv "$W/audit/seat/pr_args.sh" "$W/pr_args.away"
+argrow anoargs --branch-only o/r "$W/tool-wt" batch/proof-1; refused anoargs 'no pr_args.sh beside this script'
+mv "$W/pr_args.away" "$W/audit/seat/pr_args.sh"
+# After the push: an unwritable payload, or a refused POST or PATCH; pushed once, never read back.
+mkcase apost; : > "$W/apost/refuse-post"
+mkcase apatch; : > "$W/apatch/refuse-patch"; printf '[{"number": 7}]' > "$W/apatch/listing.json"
+after() { # case want-POST-PATCH-GET substring
+  local rc; run "$1" o/r "$W/tool-wt" "$BR" "$W/body.md"; rc=$?
+  st "$rc:$(grep '^app_push: REFUSE: ' "$W/$1/err" | grep -cF -- "$3")" 1:1 "REFUSE ($1): $3"
+  st "$(grep -c '^git .* push https://' "$W/$1/log"):$(grep -c '^curl POST repos/o/r/pulls$' "$W/$1/log")$(grep -c '^curl PATCH ' "$W/$1/log")$(grep -c '^curl GET repos/o/r/pulls' "$W/$1/log")" "1:$2" "one push, at most the one refused call, no read-back"
+}
+after apost 100 'the pull-request POST was refused'
+after apatch 010 'the body PATCH on #7 was refused'
+mkcase apayload; : > "$W/apayload/block-payload"
+after apayload 000 'could not write the pull-request payload'
+mkcase abodyload; : > "$W/abodyload/block-payload"; printf '[{"number": 7}]' > "$W/abodyload/listing.json"
+after abodyload 000 'could not write the body payload'
 # The production row_only_verdict, extracted from this file, against REAL git:
 # a fix branch (the live head) and the row commit update_pr.sh's ensure_row
 # writes on it, then each perturbation of that commit. The null control of the
@@ -1241,7 +1404,8 @@ st "$(head -1 "$W/dq2/c/live-body")" 'Round 2: update_pr.sh takes its output to 
 recarry_at dp1/c "$H1" "$W/body.md"; st "$?$(hnamed "$W/dp1/c/live-body" "$H1")$(hnamed "$W/dp1/c/live-body" "$SHA")" 0namednamed \
   "(null control: a single recarry of a body with no prose \`## Head\` names its head, and the body's own)"
 printf 'only prose quotes `## Head`\n' > "$W/nohead.md"
-recarry_at dn1/c "$H1" "$W/nohead.md"; st "$?$(grep -c 'head_note: REFUSE: .*no `## Head` heading' "$W/dn1/c/err")$(grep -c '^git .*push' "$W/dn1/c/log")$(calls dn1/c curl)" 1100 \
+recarry_at dn1/c "$H1" "$W/nohead.md"; refused dn1/c '--recarry: head_note.py named no new head'
+st "$(grep -c 'head_note: REFUSE: .*no `## Head` heading' "$W/dn1/c/err")$(grep -c '^git .*push' "$W/dn1/c/log")$(calls dn1/c curl)" 100 \
   "REFUSE: a body with no \`## Head\` heading, only prose quoting it: nothing was minted or pushed"
 st "$(python3 "$W/tool/head_note.py" --self-test | grep -c '^head_note self-test: [1-9][0-9]* checks, 0 failed$')" 1 "head_note.py's own arms: fence, \`### Head\`, CRLF, end of body, no heading"
 
@@ -1316,7 +1480,7 @@ run unorcpt --reuse o/r "$W/tool-wt" "$BR" "$W/body.md"; st $? 0 "--reuse with n
 st "$(calls unorcpt 'prepr ')$(grep -c '^prepr PREPR_SKIP_CODE=' "$W/unorcpt/log")" 10 "and that prepr ran once, with no PREPR_SKIP_CODE: the fail-closed arm (b)"
 st "$(grep -c '^app_push: REUSE:' "$W/unorcpt/out")" 0 "and app_push judges no coverage of its own: prepr's receipt_cover does"
 mkcase ucombo
-run ucombo --row-only --reuse o/r "$W/tool-wt" "$BR" "$W/body.md"; st $? 1 "REFUSE: --reuse with --row-only"
+run ucombo --row-only --reuse o/r "$W/tool-wt" "$BR" "$W/body.md"; refused ucombo '--reuse combines with none of'
 st "$(wc -l < "$W/ucombo/log" | tr -d ' ')" 0 "before any prepr, gh, git, openssl or curl call"
 
 # --reuse wiring: coverage is prepr's own (`receipt_cover`), and the App's push goes through

@@ -1,6 +1,396 @@
+## v11.3.3
+
+**Configurable night-minimum setback, confirmed DHW disinfection cycles, editable learned parameters, and cleaner learner/actuation internals.**
+
+**Do first:** nothing is required. No setting is renamed or removed.
+
+**Improved:** learned thermal parameters can be inspected and edited directly (#4971), night-minimum setback is configurable per household (#4964), DHW disinfection tracks confirmed cycles with clearer guard handling (#4970), learner state and actuation feedback transitions are cleaner across cycles (#4966, #4972), shortfall handling is simplified (#4977), the dashboard card splits into focused modules (#4973), and product strings and setup guides are clearer (#4965, #4968).
+
+### Integration changes
+
+- #4964 Adds configurable night-minimum setback and extracts the solve-frame data boundary (Batch L).
+- #4970 Adds confirmed DHW disinfection cycle tracking and simplifies disinfection/guard paths (Batch M).
+- #4966 Consolidates learner state readiness checks across startup and runtime paths.
+- #4971 Adds direct editing of learned model values and simplifies tariff/model handling (Batch N).
+- #4972 Improves actuation feedback across hold and release transitions.
+- #4973 Splits dashboard card responsibilities into focused modules.
+- #4977 Simplifies shortfall handling and moves stateless documentation assets (Batch O).
+- #4965 Refines user-facing product strings and setup documentation (Batch 8).
+- #4968 Aligns dashboard card comments, mechanics documentation, and production code comments (Batch 9).
+
+### Development and tests
+
+- #4991 Pins `homeassistant==2026.12.4` in `tests/requirements-typing.txt` to match the current upstream stable release.
+- #4988 Fixes `tests/closure.py` selftest matching of `closure.py select --diff` lines after #4983.
+- #4987 Calibrates runner-specific stress and timeout limits and hardens harness regexes.
+- #4985 Lands Round 12 round-end proposal triage and permanent planner/CI-ratchet updates.
+- #4983 Adds batch-aware merge instruments and batch swimlane rendering on the plan page.
+- #4955 Lands the stateless round playbook and governance class-closure checks (Tools Batch 4).
+- #4963 Lands governance class-closure part 2, closeout tooling part 1, Round 13 n-zone design notes, and proposal triage framework (Tools Batch 6).
+- #4961 Lands independent twin-finder pairing and seat/gate prediction helpers (Tools Batch 7).
+- #4982 Expands install-replay testing across registered houses and diagnostics bundles and aligns test documentation (Batch U).
+- #4959 Tags all 992 plant test cells with regime, validity, and capability metadata.
+- #4974 Updates developer documentation to match current repository tooling.
+- #4956 Updates nine pinned test-environment Python dependencies.
+- #4975 Records which files the tools' own tests read.
+- #4981 Records which files the tools' own tests read.
+
+- Delivery record: the rows flushed for this release (#4976, #4984).
+
+## v11.3.2
+
+**Planning uses less CPU on slower machines by cutting repeated solver loop work.**
+
+**Do first:** nothing is required. No setting is renamed or removed.
+
+**Improved:** on slower machines such as a Raspberry Pi, the planner now makes far fewer redundant internal loop calls during optimization, reducing planning CPU time without changing heating or hot-water decisions.
+
+### Integration changes
+
+- #4947 Cuts repeated solver loop calls on slower machines and ports the fuse advisor onto the updated plan seam.
+- #4957 Updates internal code comments across eight integration modules; no change in behaviour.
+
+### Development and tests
+
+- #4943 Records which files the tools' own tests read.
+- #4944 Audit and planning tooling updates (batch 1).
+- #4945 Audit and planning tooling updates (batch 2).
+- #4946 Records which files the tools' own tests read.
+- #4948 Records merged changes.
+- #4954 Adds install-replay, finder-pair, and setup-test tooling plus documentation and test comment updates (batch 3).
+- #4960 Records which files the tools' own tests read.
+
+- Delivery record: the rows the stamp flushed before tagging (#4969).
+
+## v11.3.1
+
+**Why now tells the real reason the house is being heated, and a delayed switch of the heat pump no longer stops the learning for longer than needed.**
+
+**Do first:** nothing is required. No setting is renamed or removed. If the card looks unchanged after the update, reload the browser without its cache.
+
+**Fixed:** *Why now* could say "Keeping the house at target" while the house was heated early for the next day. It now names the zone, the temperature and the time the heating run is for, for example "Heating now so the upper floor stays above 18 °C at 14:00 tomorrow". Reported by an outside user.
+
+**Fixed:** when the heat pump's minimum run or pause time delayed a switch, all learning paused until two plan intervals after the last attempt. Now only the measurements that overlap the delay are left out. Reported by an outside user.
+
+**Fixed:** the learned internal gains no longer climb to their highest value in hours that were never measured.
+
+**Changed behaviour:** a repair notice appears when the heat pump's return and the floor loop's return are set to the same sensor in a house with a buffer tank or a mixing valve, where the two temperatures differ. Nothing is blocked; check which sensor belongs where.
+
+### Integration changes
+
+- #4937 This merge holds the changes below.
+  - Why now: the reason of a heating run is read from the plan itself, for each zone and for hot water apart, in all six languages.
+  - Learning: a measurement is left out only where a delayed switch overlaps it.
+  - Setup: the help text of the combi tank option says which kind of tank it is for.
+- #4940 This merge holds the changes below.
+  - Learning: a clock set back no longer teaches a wrong heat output; a zone group beside one with an unread thermometer now learns; a hot-water charge is settled 30 minutes after it ends.
+  - Hot water: a disinfection stamped ahead of the clock no longer holds off the next one.
+  - Prices: a price row that is plausible after the currency factor is kept, and the what-if preview refuses a wood price that is not a number in the allowed range.
+  - Internal: special cases that gave no measured benefit are removed from the learners, the grid fee and the experiment.
+
+## v11.3.0
+
+**A heat pump the optimizer has switched off is switched on again when Home Assistant stops, and learning and costs read the power meter over the whole interval.**
+
+**Do first:** nothing is required. No setting is renamed or removed. If the card looks unchanged after the update, reload the browser without its cache.
+
+**Changed behaviour:** when Home Assistant stops or restarts while the optimizer has the heat pump's power switch off, the switch is now turned back on. Before, the pump stayed off for as long as Home Assistant was down. If you turned the switch off yourself, it is left alone. A power cut or a hard kill cannot do this. The pump then runs on its own control until Home Assistant is back, which can cost a little more when the stop falls in expensive hours.
+
+**Fixed:** learning and the cost figures used the one power reading at the end of each interval. They now use the meter's mean over the interval.
+
+**Fixed:** a planned hot-water run that the pump cannot start no longer takes that time from heating, and a compressor frequency target now matches the planned power.
+
+### Integration changes
+
+- #4935 This merge holds the changes below.
+  - Devices: the power switch is handed back when Home Assistant stops; a frequency target between two learned points matches the planned power.
+  - Learning and costs: the slab estimate, the heat-loss learning and the settled cost read the power meter's mean over the interval.
+  - Planning: a hot-water run the pump cannot start leaves its time to heating; the price tiles and the fuse advice are calculated after the plan is shown and acted on.
+  - Internal: the solve steps and the card's code are split into smaller parts; nothing looks or works differently.
+
+### Development and tests
+
+- #4898 Records which files the tools' own tests read.
+- #4921 Corrects the architecture score used during development.
+- #4924 Tests and development tools that stayed green although something was wrong.
+- #4925 Records decisions.
+- #4933 Records merged changes.
+- #4936 Records decisions and the development plan.
+
+## v11.2.0
+
+**Held devices are handed back when the optimizer lets go, setup pages keep your answers, and sensors that stop working are reported.**
+
+**Do first:** nothing is required. No setting is renamed and no published attribute changes.
+
+**Handing back:** when the optimizer stops steering a switch, pump or number, it now puts back your own value once, and no longer switches a pump on from a value it could not read. Stopping Home Assistant still writes nothing.
+
+**Setup pages:** a page saves only the fields it showed, "Continue setup" keeps the answers from Quick setup and the pre-fill, and saving the grid-fee page again no longer overwrites your edited fee rules with the catalogue's.
+
+**Sensors:** a secondary sensor that stops reporting is now listed as an input problem.
+
+### Integration changes
+
+- #4923 This merge holds the changes below.
+  - Devices: every held device is returned to its own value when the optimizer lets go; a repair or notice goes away when its cause ends; a compressor frequency range that is empty or reversed is refused.
+  - Setup: each price source asks its own required field on its own page; Quick setup suggests the wood furnace that runs; the card sends only the settings you changed.
+  - Inputs: secondary sensors join the input health check; a lost floor return clears; setting the clock back no longer stretches how old a plan may be.
+  - Planning: a "what if" run while away keeps the mold floor the live plan uses.
+  - Lighter: the plan is held once instead of four times; the sensors show the same rows as before.
+  - Groundwork for more than two heating zones, including what each zone learns. No form writes it yet, so nothing changes.
+
+## v11.1.1
+
+**The plan is shown and acted on as soon as it is ready after a restart.**
+
+**Do first:** nothing is required.
+
+**Fixed:** after a restart the card could show "Fallback: pump's own curve" for half an hour or more although a plan was ready. The plan now shows and acts as soon as it is ready, the extra price calculations wait their turn, and a calculation that fails says so again instead of giving a plan without heating.
+
+### Integration changes
+
+- #4922 A finished plan is published and acted on at once after a restart; the extra price calculations no longer hold it back; a failed calculation is reported as failed.
+
+## v11.1.0
+
+**A dashboard card that states what it knows, the process view as a card of its own, and fixes to away recovery, cost and savings figures, learning and hot-water planning.**
+
+**Do first:** nothing is required. No setting is renamed or removed. If a card or the card picker looks unchanged after the update, reload the browser without its cache.
+
+**New card:** the process view can now be placed on a dashboard, as the card type `custom:heatpump-optimizer-process-card` ("Heat Pump Optimizer Process Card" in the picker). It is optional, has no controls, and like the view on the Setup tab it is BETA.
+
+**Away with a return time:** the house stays set back longer and can be cooler at the return than before. It is planned to be at the minimum temperature an hour before the return.
+
+**Changed sensors:** choosing another outdoor, supply, buffer, hot-water or wood tank sensor empties what was learned from the old one; a restart or an unavailable sensor empties nothing. Measurement experiments now recalculate at least every 30 minutes, whatever *Recalculate every* says.
+
+**Restart and reload:** unloading now waits for a command that is still on its way before the pump is handed back, so a slow switch can make a reload take longer.
+
+**Known issue:** a combi tank can still plan too little hot water when it is cold. The repair comes in the next releases.
+
+### Integration changes
+
+- #4919 This merge holds the changes below.
+  - Away, manual plan and failed solves: heat for a return is bought in the cheap hours before it; a pinned step that could not run and a shortened expiry are said; a failed plan never replaces one that solved.
+  - Cost and savings: a settled interval is priced quarter by quarter and booked in its own month; a kWh taken from a solar surplus costs the export compensation it gave up, in the bill lines, the savings, the plan cost and the summary text; the savings percentage is unknown when the thermostat cost is 0.01 or less, and is no longer clipped.
+  - Hot water: where the integration commands the pump's duty, the plan no longer books a heating draw that no leg ran; while away, no hot-water draws are planned, and the legionella cycle stays; a hot-water block runs at 0.8 of nameplate or at the pump's minimum, whichever is higher.
+  - Learning: heat loss and internal gains are fitted per hour of day, and each sample limit follows the update interval.
+  - Inputs and clock: after the clock is set back, the external-heat fade and the early cut-off's hold no longer outlast their windows.
+  - Unload and reload: every write in flight lands, the entry's other work ends, and only then is the pump handed back.
+  - Groundwork for any number of heating zones. No form writes it yet, so nothing changes.
+- #4920 The dashboard card states what it knows: the what-if money range has its signs, a missing minimum prints nothing instead of 0.0 °C, yesterday's replay compares cost and promise over the same intervals and says how much of the day was measured, a failed history request is retried, and the card editor does not save a refused value. In the process view the valves show which ways are open, each in the colour of its pipe, and water is no longer drawn running backwards through the hot-water coil or out of a mixing valve's inlet. The process view can be placed on a dashboard as its own card.
+
+### CI, governance, and tooling
+
+- #4862 Six blind spots of the architecture score are closed.
+
+## v11.0.9
+
+**Price and grid-fee handling, setup forms that check what they store, repair notices that say what happened, and corrected texts.**
+
+**Do first:** nothing is required. Two changes can show up after the update: saving options, re-authenticating or assigning an entity is now refused when it would copy another entry's heat pump; and with frequency control on a compressor declared on/off, or with the older "clamp planned levels" option on, the integration stops writing a compressor frequency and the pump goes on under its own control. If your compressor is an inverter and you want frequency control back, set "Compressor runs below min power" (options, thermal model) to "Yes: modulating".
+
+**Planning with a cost per compressor start:** every candidate plan is now compared with its starts counted, so the chosen plan can differ. With a capacity tariff as well, planning took between 0.6 and 1.5 times as many calculations as before in our tests.
+
+### Integration changes
+
+- #4918 This merge holds the four changes below and these. Setup and options: each price source is read the way the planning cycle reads it, and an unreadable one is a form error; an entry that duplicates another's plant is refused; refused values are named by label and accepted range in all six languages; hot-water windows kept from device pre-fill switch hot-water planning on. Repairs and services: with two entries, one no longer clears the other's repair notices; a repair states the temperature it actually writes, and warns when the set-point entity's maximum is too low; refusals name the cause in your language; overlapping hot-water and quiet windows are refused by every way of writing them; manual hot-water slots are refused without hot water; a refused Tibber sign-in is reported as that; repeated publish and write failures log once.
+- #4809 Money, tariffs and prices: the capacity peak is charged against the right peak of the month, the capacity estimate no longer jumps with the number of peaks, the learned capacity limit is compared at the efficiency it was measured at, grid fees are priced across their boundaries and rate lines are read separately, and a price reply that does not cover the present, or holds absurd values, is no longer used.
+- #4912 Twelve texts that could lead you to act on a wrong fact are corrected, in all languages: among them what Off and Observe write, what a factory reset keeps, the disinfection interval, and that the main-fuse amperes cap nothing until the guard is on.
+- #4910 Groundwork for more than two heating zones. No form writes it and no model reads it yet, so nothing changes.
+
+### CI, governance, and tooling
+
+- #4858 The structure checks count every spelling their descriptions claim.
+
+## v11.0.8
+
+**What the pump is told and shows, comfort warnings, learner input checks, and joined tanks.**
+
+**Do first:** if you left the two-zone model on Automatic and have saved only a floor-area share or a solar orientation, your house is planned as two zones after this update. To stay on one zone, set two-zone to Off.
+
+**Grid fee entity:** if you use one and it is unavailable, stale or out of range, no price is formed until it reads again, and no fee or savings figure is booked for that time.
+
+**Disinfection with a combined tank:** the planned temperature on a disinfection day can now stop at 58.7 to 59.5 °C instead of 60 °C, because the plan now shows the heat the house draws in the same step. The heat delivered is the same.
+
+### Integration changes
+
+- #4855 Every live value is checked for age, unit and range before it is used. A source that is lost is shown as missing instead of held or replaced: no solar irradiance reading, no weather forecast (no invented 5 °C rows), an unreadable grid fee, export price, compressor frequency, heat meter or hot-water inlet.
+- #4907 A command counts as done only once its entity can take it, and is retried otherwise. Whatever the integration has taken over is handed back when it stops writing, including after a failed update or an out-of-date plan. The heat-curve displacement sensor is unavailable when no heat-curve output is configured.
+- #4845 Hot-water events are recorded when they happen: charging is judged from the end of the heating, short runs of the tank's electric booster are counted, the threshold for an unplanned charge follows the tank size, no COP is learned from a period with an unobserved mode change, and contradicting hot-water ceiling samples are reported instead of used.
+- #4908 Joined tanks and coils: the model moves only the heat the pump can actually deliver into the other tank. Saving any value of the two-zone page on Automatic turns two zones on.
+- #4911 The Driving grade splits prices correctly, and the first setup checks the currency of its scenario.
+- #4915 Every learner takes a sample only when the same freeze rule allows it, and learned values follow their sensor when it is replaced. A refused reset leaves no undo point, and a settings reset keeps the fault texts. This merge also holds the five changes below.
+- #4914 Each step's writes are delivered and reported, and nothing is learned from a pump that has just been switched on.
+- #4879 A plan that has to break the comfort floor says so.
+- #4880 The climate entity shows what the pump delivers now.
+- #4913 A saved time without a time zone is read in the zone of its store.
+- #4909 Debug bundles carry the forecasts each plan was solved with.
+
+### CI, governance, and tooling
+
+- #4888 Record formats are enforced and merge records are posted automatically.
+- #4899 What a push publishes is read on every path.
+- #4916 The push checks cover more cases.
+- #4885 Merge and mandate checks refuse what their rules do not accept.
+- #4849 A pull request's own structure rows are judged by their own change.
+- #4917 Delivery records for the changes above.
+
+## v11.0.7
+
+**One set of plant physics, learned values that survive a restart, plans from one snapshot of the inputs, and a redrawn process view.**
+
+**COP map:** a map with a value above the theoretical (Carnot) limit for its temperatures is now refused and the modelled curve is used instead. Correct that value to use your map again.
+
+**Known issue:** a combi tank can plan too little hot water when the room temperature ceiling is low. The repair is being built.
+
+Nothing else needs doing.
+
+### Integration changes
+
+- #4859 The plant model uses one version of each physical rule everywhere. A derated heat pump's COP never goes below 1, a circuit without a mixing valve takes no more heat than the supply limit allows, and a combi tank or wood coil gives no more heat than it holds. A fixed-speed heat pump with a derate no longer fails to plan.
+- #4843 What the integration has learned is handled the same way everywhere: system identification and the learned room heat source survive a restart, a factory reset also clears the room heat source (and can be undone), a changed target temperature is recorded once and kept across a reload, and learning pauses when another source owns hot water.
+- #4872 A plan and a what-if are each calculated from one consistent snapshot of the inputs. With fewer than four published price quarters, planning is refused as having no prices.
+- #4905 When a drawing in the layout editor matches no layout, the suggested closest layout is one your setup can actually use.
+- #4867 Process view: tanks are drawn to scale, a house circulation pump with no sensor is shown running and labelled as assumed, cooling is shown as cooling, and the stored-energy figure now counts the wood tank.
+
+### CI, governance, and tooling
+
+- #4870 Instrument fixes and tighter checks for known classes of fault.
+- #4876 A check for background tasks that nothing owns.
+- #4878 Closed gaps in the recurring-fault checks.
+- #4887 Each documented refusal of the CI scripts has a test that triggers it.
+- #4892 Usage and yield counts are collected from automated runs.
+- #4901 Delivery records.
+- #4903 Recorded owner rulings.
+- #4904 Recorded why one recurring-fault check refused.
+- #4906 Delivery records.
+
+## v11.0.6
+
+**Fixes for how your plant settings, times, modes, prices and sensors are read.**
+
+**If an automation or template compares these sensor values, update it.** Predictive Optimization Insight reports "no_forecast" instead of "no forecast". Second Heat Source Status reports "availability_unknown" instead of "unknown". Pump Duty Step reports "unmeasured" instead of "unknown".
+
+**The price source, Tibber token and weather forecast are now changed under Reconfigure**, not on the Sensors and entities page. Your stored settings are moved there automatically when the integration starts (config entry 1.2 to 1.3); you do not need to enter them again.
+
+Nothing else needs doing.
+
+### Integration changes
+
+- #4852 Plant setup: features, weather curves, learning and sensor suggestions now follow the plant you have configured, for example two heating zones, hot water, or a pump that can only be switched on and off.
+- #4808 Times and dates: stored and incoming times are read the same way everywhere, including across the summer-time changes, and absurd values no longer cause errors.
+- #4853 Settings: each stored setting is read in one way everywhere, a damaged choice no longer stops the integration from starting, a settings reset keeps your sensor choices and tank set-up, and a climate entity used as the on/off switch is read and restored correctly around a block.
+- #4842 Money and second heat source: savings scenarios use the right units and flag a currency mismatch, and the comparison with a second heat source prices the pump the same way the rest of the plan does.
+- #4857 Modes: away, holiday, comfort and manual each keep their own temperature limits, the return from away aims at the comfort level for the time you come home, and manual pins now act in comfort and boost modes too.
+- #4851 Sensors: names, icons, categories and values match what each entity reports, and the device is named after your setup's name. Entity IDs do not change.
+- #4897 Saved learning: a stored file that cannot be read is no longer overwritten, damaged entries are dropped with a warning instead of stopping setup, and a factory reset is refused while stored learning cannot be read.
+
+### CI, governance, and tooling
+
+- Tooling, audit and record work with no change to the integration: #4779, #4780, #4782, #4814, #4830, #4831, #4834, #4839, #4840, #4841, #4844, #4846, #4848, #4850, #4856, #4861, #4863, #4864, #4865, #4866, #4868, #4869, #4873, #4874, #4875, #4877, #4881, #4882, #4883, #4884, #4886, #4889, #4890, #4891, #4893, #4894, #4895, #4900.
+
+## v11.0.5
+
+**Fixes for notifications, services, repairs and unusable input values (12 merges since v11.0.4).**
+
+**One step if you use the blueprints.** Home Assistant does not update a blueprint you have already imported. To get the fixes below, open Settings, Automations & scenes, Blueprints, and choose Re-import blueprint for each one you use: notifications, notify when a manual plan takes over, charge an EV from grid headroom, economy mode through the evening price peak, and notify when wood beats the heat pump today. Your automations and their settings are kept.
+
+Nothing else needs doing. Option keys and setup page ids are unchanged, so stored settings carry over.
+
+### Integration changes
+
+- #4847 Notifications and blueprints: the manual-plan notification is sent once per manual plan and no longer repeats each time a slot is released (#4459). The monthly receipt now says when wood could not be counted because it has no price; that sentence could never appear before (#4460). The stale-input notification handles a sensor whose time stamp is ahead of the clock (#4461). The blueprints' sensor pickers list only this integration's sensors (#4428).
+- #4860 Services and repairs: a failed service call or a failed update is reported once in the log instead of twice (#4467, #4468). The setup tab's tank buttons keep the stored plumbing layout, and `apply_topology` accepts a call without `layout` (#4453). Number settings share one range check, so the limits read the same everywhere (#4694). Debug snapshots no longer contain values that are not valid JSON (#4466). The repair shown when a learned accuracy correction was undone now says what to check (#4470).
+- #4811 Input values: a reading that overflows when its unit is converted is treated as missing instead of being passed on as infinity (#4501). The wood what-if refuses prices and amounts that give no finite answer (#4503). Tests now cover a set-point step of 0 and a missing mode sensor (#4720, #4723).
+
+### CI, governance, and tooling
+
+- #4825 `R12-INSTR-PREPR-SIMPLIFY`: opening or updating a pull request runs the scoped checks by default.
+- #4827 Absorbed `main` measured self-test reads.
+- #4829 `R12-INSTR-OWED-LINES`: a bookkeeping step after each merge and one contract for owed lines.
+- #4832 `R12-OWNER-GENERALITY-MATRIX`: a deterministic all-pairs runner for setup combinations.
+- #4833 Replay: declared the #3147 cost shift and widened the level-shift checks.
+- #4835 A seeded suite of physical invariants for the thermal model, run in its own process.
+- #4836 `R12-EVAL-CONVERGENCE-FIELDS`: a round cannot close while a group's convergence fields are missing.
+- #4837 Delivery rows for #4826 and #4828.
+- #4838 A mechanical verdict class for a red class ratchet.
+
+## v11.0.4
+
+**Process Flow overhaul PR 2 and the 0018 definition trim (2 merges since v11.0.3).**
+
+No action is needed to update. Option keys and setup page ids are unchanged, so stored settings carry over.
+
+### Integration changes
+
+- #4828 Process Flow overhaul PR 2: the dark-mode model bar keeps its background, process-view and boost-pill colours follow the active card theme with readable contrast in light and dark mode, and the process diagram keeps its drawn size instead of shrinking to the card width (BETA badge from #4799 retained).
+
+### CI, governance, and tooling
+
+- #4826 `R12-0018-TRIM-DEFINITIONS`: amended decision 0018 escapes and coverage definitions, and added `reporting_pass` to `escapes.py`.
+
+## v11.0.3
+
+**Process Flow overhaul PR 1, test gates, and design-review-readiness PR 2 (4 merges since v11.0.2).**
+
+No action is needed to update. Option keys and setup page ids are unchanged, so stored settings carry over.
+
+### Integration changes
+
+- #4821 Process Flow overhaul PR 1: D-2 Option B two-tank pipework and D-3 DHW pump parity (BETA badge from #4799 retained).
+
+### CI, governance, and tooling
+
+- #4817 `R12-SEAM-test-gates`: retention slope, full profile, warm stress, and replay invariants.
+- #4818 Absorbed `main` measured self-test reads.
+- #4824 `R12-DESIGN-REVIEW-READINESS` PR 2 (`ciproxy`, `head_ready`, shadow-first, mint-check).
+
+## v11.0.2
+
+**Main test-gate fixes, Round 12 evaluation, and design-review-readiness PR 1 (6 merges since v11.0.1).**
+
+No action is needed to update. Option keys and setup page ids are unchanged, so stored settings carry over.
+
+### CI, governance, and tooling
+
+- #4801 Finalised Round 12 start evaluation (`EVALUATION.json`) at `v11.0.0`.
+- #4816 Recorded autofix delivery rows for recent merges.
+- #4819 Restored `tests / fast (3/4, 4/4)` checks after #4807 and #4812.
+- #4820 Restored `tests / fast (1/4)` `features.py` freeze and registered #4812 fabric folds in the R11 barrier.
+- #4822 Landed `R12-DESIGN-REVIEW-READINESS` PR 1 (`introduced-red`, `VERDICT_ALIASES`, `--verdict-aliases`, `--extra-ref`, and 2026-12-22 rulings).
+
+- Delivery record: the rows the stamp flushed before tagging (#4823).
+
+## v11.0.1
+
+**Process Flow BETA badge & Round 12 seam fixes (15 merges since v11.0.0).**
+
+No action is needed to update. Option keys and setup page ids are unchanged, so stored settings carry over.
+
+### Integration changes
+
+- #4799 Mark the Process Flow schematic view as BETA pending the Round 12 hydraulic and visual overhaul.
+- #4806 Card visual seam: paint from integration tokens, separate labels, row-major Tab order, and editor help.
+- #4805 Card data seam: align manual setpoint grid, validate currency, report wrong plan entities, and convert advisor temperature units.
+- #4807 Solver publish seam: align published plan outputs with solved arrays and fix single-zone valved combi DHW accounting.
+- #4810 Dead-state seam: remove unreachable dead state and keep `claims.py` aligned with `_OPTION_PAGES`.
+- #4812 Learners/sysid seam fixes across admission, drift, and held-state learning.
+
+### CI, governance, and tooling
+
+- #4795 Pinned two mutation-nightly survivors (`0ce0b9e4`, `ea16c6a8`).
+- #4797 Recorded Process Flow v11.0.0 shipped-defect RCA.
+- #4798 Required rendered screenshot review across supported setup combinations on new or reshaped card/SVG views.
+- #4800 Absorbed measured instrument self-test reads from `main`.
+- #4802 Scrubbed scratch-root and host paths in Round 12 finder-cut artifacts.
+- #4803 Spread D11.M4/M5 scopes over all three D11 seats by tool family.
+- #4804 Updated plan HTML rendering for 3-fix/1-feature stamp cadence, zero SVG overlaps, and round-scoped phases.
+- #4813 Autofix delivery rows for #4796, #4797, #4802, #4804, and #4806.
+- #4815 Autofix delivery rows for #4799, #4805, #4807, and #4812.
+
 ## v11.0.0
 
-**Round 11 closeout stamp: 30 merges since v10.4.22 (major version per audit-round numbering).**
+**Round 11 closeout stamp: 31 merges since v10.4.22 (major version per audit-round numbering).**
 
 No action is needed to update. Option keys and setup page ids are unchanged, so stored settings carry over.
 
@@ -199,7 +589,7 @@ No action is needed to update.
 
 ## v10.4.11
 
-**Patch stamp: 8 merges since v10.4.10: user solar forecast sensor option (`#4294`), two-zone lower-zone learner at rest (`#4290`), refreshed setup screenshots and docs (`#4304`), and Antigravity seat tooling (`#4300`, `#4299`, `#4306`).**
+**Patch stamp: 9 merges since v10.4.10: user solar forecast sensor option (`#4294`), two-zone lower-zone learner at rest (`#4290`), refreshed setup screenshots and docs (`#4304`), and Antigravity seat tooling (`#4300`, `#4299`, `#4306`).**
 
 No action is needed to update. To use your own PV production forecast, pick one or more forecast sensors under the solar PV options page (`pv_forecast_entities`); the built-in PV model remains the fallback for any step the forecast does not cover.
 
@@ -359,13 +749,13 @@ No action is needed to update.
 
 ## v10.4.2
 
-**Patch stamp: 6 merges since v10.4.1: the hot-water leg minimum is raised by an approach time learned per install, and failure messages are translated into the user's language instead of splicing English text.**
+**Patch stamp: 6 merges since v10.4.1: the hot-water leg minimum is raised to at least an approach time learned per install (up to 15 min), and failure messages are translated into the user's language instead of splicing English text.**
 
 No action is needed to update.
 
 ### Integration changes
 
-- #4224 The optimizer learns, per install, how long the pump takes to bring the supply temperature up to the tank at the start of a hot-water charge, and raises the hot-water leg minimum by that approach so a short charge is not cut before it delivers heat (#3529). It rides the existing hot-water leg minimum: with *mode_leg_dhw_min_minutes* at 0 it stays off, and there is no new setting. An install that never learns an approach behaves as before.
+- #4224 The optimizer learns, per install, how long the pump takes to bring the supply temperature up to the tank at the start of a hot-water charge, and raises the hot-water leg minimum to at least that approach (capped at 15 min) so a short charge is not cut before it delivers heat (#3529). It rides the existing hot-water leg minimum: with *mode_leg_dhw_min_minutes* at 0 it stays off, and there is no new setting. An install that never learns an approach behaves as before.
 - #4222 Known failure causes (update failed, Tibber sign-in and fetch failures and the like) are shown as a sentence in the user's language (en, sv, de, da, fi, nb) with the numbers or entity ids filled in, instead of splicing the English cause into a translated message. An unrecognised cause keeps its English text behind a fixed "technical detail" mark (#3798).
 
 ### Evidence, tests and tooling
@@ -476,7 +866,7 @@ No change to the integration's behaviour.
 
 ## v10.2.6
 
-**Patch stamp: 12 merges since v10.2.5: `set_thermal_parameters` refuses hot-water keys on an install without hot water and takes an optional `entry_id`, setup and health text follows the install's layout, and two catalogue descriptions name the wood-mix probe; the rest is the plan page, CI and tooling.**
+**Patch stamp: 11 merges since v10.2.5: `set_thermal_parameters` refuses hot-water keys on an install without hot water and takes an optional `entry_id`, setup and health text follows the install's layout, and two catalogue descriptions name the wood-mix probe; the rest is the plan page, CI and tooling.**
 
 No action is needed to update.
 
@@ -495,11 +885,11 @@ No change to the integration's behaviour.
 - #4178 train throughput, part 1: post-merge bookkeeping off the merge path, proof push before pre-approval.
 - #4197 solver basins: the per-seed basin harness; no production line changes.
 - #4199 `codescan_wait` reads an earlier-attempt codeql job as carried over.
-- #4110, #4204, #4207 record: delivery rows.
+- #4110, #4204 record: delivery rows.
 
 ## v10.2.5
 
-**Patch stamp: 13 merges since v10.2.4: fixes for installs without indoor learners, the DHW-path space solve and the card's charge slots, and a store seam move; the rest is CI and tooling.**
+**Patch stamp: 13 merges since v10.2.4: fixes for installs without indoor learners, the DHW-path space solve and the card's charge slots, and store cell-loader contract tightening; the rest is CI and tooling.**
 
 No action is needed to update.
 
@@ -508,7 +898,7 @@ No action is needed to update.
 - #4136 Installs without indoor learners (R11 D12 no-indoor learners).
 - #4174 The DHW-path space solve seeds are anchored on thermostat demand.
 - #4169 The card's charge slots are floored on the re-intake seeds.
-- #4170 The store's cell loaders move into their own seam.
+- #4170 Store cell-loader hardening: tighten night-register bounds, pair-integrity domains, and floor comments.
 
 ### Evidence, tests and tooling
 
@@ -765,7 +1155,7 @@ Nothing asks you to act. A boost started the old way, from the switch's `turn_on
 
 ### #3998 Boost duration: pick a length for each boost (R11-OWNER-BOOST-DURATION)
 
-In the card, an off boost channel shows the pills `2 h 4 h 6 h 8 h`; a running channel shows a countdown, a depleting bar, `+1 h` and `Stop`. The new `heatpump_optimizer.set_boost` service takes `entry_id`, `channel`, `duration` or `extend` (15 to 480 minutes) and `active`. While a boost switch is on it publishes `started_at`, `finishes_at` and `duration`. A length other than two hours is kept across a restart, and a restored boost is held to two hours before any cycle runs. The strip names a block or the global boost mode on its channel. A refused call clears the card's starting state and shows its reason. The learner's settling tail follows the boost's real length.
+In the card, an off boost channel shows the pills `2 h 4 h 6 h 8 h`; a running channel shows a countdown, a depleting bar, `+1 h` and `Stop`. The new `heatpump_optimizer.set_boost` service takes `entry_id`, `channel`, `duration` or `extend` (15 to 480 minutes) and `active`. While a boost switch is on it publishes `started_at`, `finishes_at` and `duration`. A length other than two hours is kept across a restart, and a restored block is held to two hours before any cycle runs. The strip names a block or the global boost mode on its channel. A refused call clears the card's starting state and shows its reason. The learner's settling tail follows the boost's real length.
 
 ### #4009 Learners: reading-noise term and closed-loop harness (R11-SEAM-learners part 1)
 

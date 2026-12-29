@@ -20,9 +20,10 @@
 #     the full log; --verbose or PREPR_VERBOSE=1 prints the full log there instead
 #   tools/pr/prepr.sh --body-check <abs body.md>   # step 7 alone (body_push.sh)
 #
-# Self-test (used by the `pr-contract` job, and by anyone changing this file):
+# Self-test (used by governance.yml's `instrument-self-tests` job, and by anyone
+# changing this file):
 #
-#   tools/audit/prepr.sh --self-test
+#   tools/pr/prepr.sh --self-test
 #
 set -uo pipefail
 # This file. A seat runs `bash tools/pr/prepr.sh`; CI may restore the base
@@ -299,13 +300,15 @@ privacy_line() { # -> one line; rc 0 nothing refused, 1 refused
 
 # Step 3f8's whole body: the added lines of tools/**/*.sh judged by `shell_hazard.py`
 # (a raw `wc -l` string compare, a stub over the host's padded `wc`, an early-exit
-# reader on a pipe under pipefail), which Linux CI cannot see and the macOS seat
+# reader on a pipe under pipefail, a suffixless `sed -i`, a planted HOME), then every
+# tracked line of them for the host-dependent rules (`--check --all`), which Linux CI cannot see and the macOS seat
 # and a large producer found three and three times (R10-RCA-PREPR-DARWIN-SELFTEST,
-# R10-RCA-FAMILY-PIPEFAIL-SIGPIPE). Under 0.1 s; it reads the diff from the merge base.
+# R10-RCA-FAMILY-PIPEFAIL-SIGPIPE). About a second; the added lines are read from the merge base.
 hazard_line() { # -> one line; rc 0 nothing refused, 1 refused
   local out
-  out=$(python3 -I tools/audit/seat/shell_hazard.py --check --base origin/main 2>&1) \
-    && { printf 'no shell hazard on an added tools/**/*.sh line'; return 0; }
+  out=$({ python3 -I tools/audit/seat/shell_hazard.py --check --base origin/main \
+    && python3 -I tools/audit/seat/shell_hazard.py --check --all; } 2>&1) \
+    && { printf 'no shell hazard on an added tools/**/*.sh line, no host hazard on any'; return 0; }
   printf '%s' "$(grep -m3 . <<<"$out" | cut -c1-220 | tr '\n' ';')"
   return 1
 }
@@ -320,6 +323,226 @@ inline_walk_line() { # [root] -> one line; rc 0 every walk matches, 1 one differ
     && { printf 'every inlined repo_root walk matches the canonical helper'; return 0; }
   printf '%s' "$(grep -m3 . <<<"$out" | cut -c1-220 | tr '\n' ';')"
   return 1
+}
+
+# Step 3f10's whole body (P806): check_scopes.py's D5/D6 ledger.max_units cap,
+# run only when $base...$head touches a D5 or D6 ledger file (or scopes.json,
+# check_scopes.py, text_ledger.py). Reuses check_scopes.py's resolver, ledger_units
+# and text_ledger.units_of, batch-reading blobs at $head with git cat-file --batch.
+# Only affected seat(s) are counted. rc 0 within max_units, 1 over/error, 3 skipped.
+scopes_ledger_line() { # base, [head]
+  local base=$1 head=${2:-HEAD} cs_dir out r
+  cs_dir="$PWD/tools/audit"
+  [ -f "$cs_dir/check_scopes.py" ] || cs_dir="$(cd "$(dirname -- "$PREPR_PATH")/../audit" 2>/dev/null && pwd || true)"
+  [ -f "$cs_dir/check_scopes.py" ] || { echo "tools/audit/check_scopes.py is not available"; return 3; }
+  out=$(python3 -I - "$PWD" "$base" "$head" "$cs_dir" <<'PY' 2>&1
+import json, subprocess, sys
+repo, base, head, cs_dir = sys.argv[1:5]
+sys.path.insert(0, cs_dir)
+import check_scopes
+
+def git_out(*args):
+    return subprocess.run(["git", "-C", repo, *args], capture_output=True, text=True, check=True).stdout
+
+def git_show(ref, path):
+    r = subprocess.run(["git", "-C", repo, "show", f"{ref}:{path}"], capture_output=True, text=True)
+    return r.stdout if r.returncode == 0 else None
+
+try:
+    tree_head = set(git_out("ls-tree", "-r", "--name-only", head).splitlines())
+except subprocess.CalledProcessError as e:
+    print(f"could not list tree at {head}: {e.stderr.strip()}")
+    sys.exit(1)
+if "dev/audit/config/scopes.json" not in tree_head:
+    print(f"no dev/audit/config/scopes.json at {head}")
+    sys.exit(3)
+try:
+    changed = set(git_out("diff", "--no-renames", "--name-only", f"{base}...{head}").splitlines())
+except subprocess.CalledProcessError as e:
+    print(f"could not diff {base}...{head}: {e.stderr.strip()}")
+    sys.exit(1)
+if not changed:
+    print("no changed files")
+    sys.exit(3)
+try:
+    scopes_head = json.loads(git_show(head, "dev/audit/config/scopes.json") or "")
+except Exception as e:
+    print(f"could not parse scopes.json at {head}: {e}")
+    sys.exit(1)
+dims = {k: v for k, v in scopes_head.items() if k in ("D5", "D6") and isinstance(v, dict) and "ledger" in v}
+if not dims:
+    print("no D5 or D6 ledger configured")
+    sys.exit(3)
+
+def seat_files(dim_cfg, tree):
+    _, files_of = check_scopes.resolver(dim_cfg, tree)
+    step = dim_cfg["ledger"]["step"]
+    return {
+        seat: set().union(*[files_of(b) for b in blocks if step in b["steps"]] or [set()])
+        for seat, blocks in dim_cfg["seats"].items()
+    }
+
+head_map = {dim: seat_files(d, tree_head) for dim, d in sorted(dims.items())}
+base_raw = git_show(base, "dev/audit/config/scopes.json")
+scopes_base = {}
+base_map = {}
+if base_raw is not None:
+    try:
+        scopes_base = json.loads(base_raw)
+        tree_base = set(git_out("ls-tree", "-r", "--name-only", base).splitlines())
+        base_map = {
+            dim: seat_files(scopes_base[dim], tree_base)
+            for dim in head_map
+            if dim in scopes_base and isinstance(scopes_base[dim], dict) and "ledger" in scopes_base[dim]
+        }
+    except Exception:
+        scopes_base = {}
+        base_map = {}
+
+cfg_changed = "dev/audit/config/scopes.json" in changed
+tool_changed = bool(changed & {"tools/audit/check_scopes.py", "tools/audit/text_ledger.py"})
+selected = {}
+for dim, seats in head_map.items():
+    base_dim = scopes_base.get(dim) if isinstance(scopes_base, dict) else None
+    ledger_changed = cfg_changed and (
+        not isinstance(base_dim, dict) or base_dim.get("ledger") != scopes_head[dim].get("ledger")
+    )
+    for seat, files in sorted(seats.items()):
+        bfiles = base_map.get(dim, {}).get(seat)
+        if tool_changed or ledger_changed or (cfg_changed and (bfiles is None or bfiles != files)) or (files & changed) or (bfiles and (bfiles & changed)):
+            selected.setdefault(dim, {})[seat] = files
+if not selected:
+    print("no D5 or D6 ledger file changed")
+    sys.exit(3)
+
+needed = sorted(f for seats in selected.values() for files in seats.values() for f in files if f in tree_head)
+blobs = {}
+if needed:
+    proc = subprocess.run(
+        ["git", "-C", repo, "cat-file", "--batch"],
+        input="".join(f"{head}:{f}\n" for f in needed).encode(),
+        capture_output=True, check=True,
+    )
+    buf, pos = proc.stdout, 0
+    for f in needed:
+        nl = buf.index(b"\n", pos)
+        parts = buf[pos:nl].decode().split()
+        pos = nl + 1
+        if len(parts) >= 3 and parts[1] == "blob":
+            sz = int(parts[2])
+            data = buf[pos:pos + sz]
+            pos += sz + 1
+            try:
+                blobs[f] = data.decode("utf-8")
+            except UnicodeDecodeError:
+                blobs[f] = ""
+        else:
+            blobs[f] = ""
+cache = {}
+def units(dim, f):
+    k = (dim, f)
+    if k not in cache:
+        cache[k] = len(check_scopes.text_ledger.units_of(f, blobs.get(f, ""), dim))
+    return cache[k]
+
+over, summary = [], []
+for dim in sorted(selected):
+    d = dims[dim]
+    mx = d["ledger"]["max_units"]
+    sub = dict(d, seats={s: d["seats"][s] for s in sorted(selected[dim])})
+    _, files_of = check_scopes.resolver(d, tree_head)
+    per_seat = check_scopes.ledger_units(dim, sub, files_of, units)
+    for s, n in sorted(per_seat.items()):
+        summary.append(f"{dim}:{s}={n}")
+        if n > mx:
+            over.append(f"{dim} {s} holds {n} units (max {mx})")
+if over:
+    print("; ".join(over))
+    sys.exit(1)
+print(f"D5/D6 ledger seat(s) within max_units ({', '.join(summary)})")
+PY
+); r=$?
+  printf '%s' "$(tail -1 <<<"$out")"
+  return "$r"
+}
+
+# Step 3f11's whole body (P841, advisory -- never gates): run tools/pr/lang_subsets.py
+# on $base...$head. rc 0 none found, 2 advisory SUBSET hit(s) printed to stderr, 3 skipped.
+lang_subsets_line() { # base, [head]
+  local base=$1 head=${2:-HEAD} tool out r n
+  tool="$PWD/tools/pr/lang_subsets.py"
+  [ -f "$tool" ] || tool="$(dirname -- "$PREPR_PATH")/lang_subsets.py"
+  [ -f "$tool" ] || { echo "tools/pr/lang_subsets.py is not in this tree"; return 3; }
+  n=$(git ls-tree --name-only "$head:custom_components/heatpump_optimizer/translations" 2>/dev/null | grep -c '\.json$' || true)
+  [ "${n:-0}" -ge 2 ] || { echo "fewer than two shipped translation catalogues at $head"; return 3; }
+  out=$(python3 -I "$tool" --diff "$base...$head" "$PWD" 2>&1); r=$?
+  if [ "$r" -ne 0 ]; then
+    echo "lang_subsets.py exited $r: $(tail -1 <<<"$out") (advisory)"
+    return 2
+  fi
+  if grep -q '^SUBSET ' <<<"$out"; then
+    grep '^SUBSET ' <<<"$out" | sed 's/^/           /' >&2
+    printf '%s (answer each as a precondition or widen; advisory)' "$(tail -1 <<<"$out")"
+    return 2
+  fi
+  echo "no added literal names a strict subset of shipped languages"
+  return 0
+}
+
+# Step 7d advisory rule C (P839, never gates): for each LINE_REVERT mutant
+# mutant_run.py --diff $base...$head --list draws, warn if the body names no
+# result beside <file>:<line> (or <basename>:<line>). rc 0 all named, 2 advisory
+# line(s) printed to stderr, 3 skipped / no LINE_REVERT drawn.
+line_revert_advisory() { # body, base, [head]
+  local body=$1 base=$2 head=${3:-HEAD} mr listf out r
+  mr="$PWD/tools/audit/seat/mutant_run.py"
+  [ -f "$mr" ] || mr="$(cd "$(dirname -- "$PREPR_PATH")/../audit/seat" 2>/dev/null && pwd || true)/mutant_run.py"
+  [ -f "$mr" ] || { echo "tools/audit/seat/mutant_run.py is not in this tree"; return 3; }
+  [ -f "$body" ] || { echo "no body file"; return 3; }
+  listf=$(mktemp) || return 3
+  python3 -I "$mr" --root "$PWD" --diff "$base...$head" --list >"$listf" 2>&1; r=$?
+  if [ "$r" -ne 0 ]; then
+    echo "mutant_run.py --list exited $r: $(tail -1 "$listf") (advisory)"
+    rm -f "$listf"; return 3
+  fi
+  out=$(python3 -I - "$body" "$listf" <<'PY'
+import os, re, sys
+body_lines = open(sys.argv[1], encoding="utf-8", errors="replace").read().splitlines()
+outcome = re.compile(
+    r"(?<!\bno )(?<!\bnot )(?<!\bwithout )(?<!\bpending )(?<!\bmissing )\b(proof|killed|survived|vacuous|forkcap|hand-owed|equivalent)\b",
+    re.I,
+)
+sites = []
+with open(sys.argv[2], encoding="utf-8", errors="replace") as fh:
+    for ln in fh:
+        parts = ln.split()
+        if len(parts) >= 3 and parts[0] in ("MUTANT", "HAND-OWED") and parts[2] == "LINE_REVERT":
+            if ":" in parts[1]:
+                sites.append(parts[1])
+if not sites:
+    sys.exit(3)
+missing = []
+for site in sites:
+    rel, line = site.rsplit(":", 1)
+    base = os.path.basename(rel)
+    names = sorted({re.escape(rel), re.escape(base)}, key=len, reverse=True)
+    pat = re.compile(rf"(?:^|[^A-Za-z0-9_./-])(?:{'|'.join(names)}):{re.escape(line)}(?![0-9])")
+    if not any(pat.search(bl) and outcome.search(" ".join(bl.split())) for bl in body_lines):
+        missing.append(site)
+for s in missing:
+    print(f"ADVISORY rule C: {s} LINE_REVERT has no result named in the body")
+if missing:
+    print(f"{len(missing)} of {len(sites)} LINE_REVERT site(s) have no result named in the body (advisory)")
+    sys.exit(2)
+print(f"all {len(sites)} LINE_REVERT site(s) have a result named in the body")
+PY
+); r=$?
+  rm -f "$listf"
+  if [ "$r" -eq 2 ]; then
+    grep '^ADVISORY ' <<<"$out" | sed 's/^/           /' >&2
+  fi
+  printf '%s' "$(tail -1 <<<"$out")"
+  return "$r"
 }
 
 # Step 4's trigger: what check-wave-script.mjs reads, as `pinned_touched` globs.
@@ -628,7 +851,7 @@ PY
   fi
   out=$(PYTHONPATH=tests/hastub python3 tests/closure.py check --in-dir "$1" --partial 2>&1) && {
     echo "scoped recordings are covered"; return 0; }
-  echo "$(printf '%s\n' "$out" | grep -m1 'UNDER-SCOPED\|NOT A FILE') -- run \`./tests/derive_closures.sh --single <script>\` for each UNDER-SCOPED script and commit tests/closures.json, the commit closures-autofix would push"
+  echo "$(grep -m1 'UNDER-SCOPED\|NOT A FILE' <<< "$out") -- $(python3 tools/pr/ci_predict.py --closure-remedy <<< "$out")"
   return 1
 }
 
@@ -1250,7 +1473,7 @@ moved_line() { # tree root, merge base -> one line; rc 0 clean, 1 refused, 3 ski
 }
 
 # THE DIFF'S ADDED LINES MUTATED (R10-MUTANT-RUN-DRIVER, card 4; fixer.md step 2
-# makes running it the fixer's). `mutant_run.py --diff` applies its five
+# makes running it the fixer's). `mutant_run.py --diff` applies its
 # operators to each added Python line outside tests/ and dev/, the first
 # MUTANT_MAX (40) in file order, and runs MUTANT_CMD once per mutant. A run that
 # measured nothing -- the command failing on the unedited tree, a killed NULL, a
@@ -1925,7 +2148,27 @@ merged_steps() { # body, unpinned-site key file -> step lines
 hotfix_class() { # branch -> 1 when the roster classes its group a hotfix, else 0
   python3 tools/pr/gate_priority.py --hotfix --branch "$1" 2>/dev/null
 }
+# P806: scoped prepr is the default for app_push/open_pr/update_pr/cloud_relay;
+# a full run requires PREPR_FULL='<reason>'. Blank PREPR_FULL refuses (exit 2).
+full_optin_check() {
+  if [ -n "${PREPR_FULL+x}" ]; then
+    if [ -z "${PREPR_FULL//[[:space:]]/}" ]; then
+      say REFUSE "full opt-in" "PREPR_FULL is set without a reason -- pass PREPR_FULL='<reason>'"
+      exit 2
+    fi
+    unset PREPR_SKIP_CODE PREPR_SKIP_CLOSURES
+    say ok "full opt-in" "$PREPR_FULL"
+    return 0
+  fi
+  case "${PREPR_CALLER:-}" in
+    app_push:*)
+      [ -n "${PREPR_SKIP_CODE+x}" ] || { PREPR_SKIP_CODE=1; SCOPED_DEFAULT=1; }
+      [ -n "${PREPR_SKIP_CLOSURES+x}" ] || PREPR_SKIP_CLOSURES=1
+      ;;
+  esac
+}
 hotfix_scope() { # branch -> sets the unset skips (this shell's, never exported); prints one line when it scoped
+  [ -z "${PREPR_FULL+x}" ] || return 0
   if [ -n "${PREPR_SKIP_CODE+x}" ] && [ -n "${PREPR_SKIP_CLOSURES+x}" ]; then return 0; fi
   [ "$(hotfix_class "$1")" = 1 ] || return 0
   HOTFIX_SCOPED=1
@@ -1934,8 +2177,9 @@ hotfix_scope() { # branch -> sets the unset skips (this shell's, never exported)
   say ok "hotfix scope" "$1 is a hotfix group's branch: code and closure steps skipped; merged structure, ci predict, body and contract checks run (a caller's PREPR_SKIP_CODE / PREPR_SKIP_CLOSURES, set empty included, wins)"
 }
 
-code_steps_line() { # REUSE -> the main flow's code-steps line; HOTFIX_SCOPED names the roster's default
+code_steps_line() { # REUSE -> the main flow's code-steps line; HOTFIX_SCOPED / SCOPED_DEFAULT name the defaults
   if [ -n "${HOTFIX_SCOPED:-}" ] && [ "$1" = hotfix ]; then say ok "code steps" "hotfix scope: no heavy slot, and the steps keyed to the code alone are dropped"
+  elif [ -n "${SCOPED_DEFAULT:-}" ] || [ "$1" = 1 ]; then say ok "code steps" "scoped default (PREPR_SKIP_CODE=$1): no heavy slot, and the steps keyed to the code alone are dropped (set PREPR_FULL='<reason>' for a full run)"
   elif [ -n "$1" ]; then say ok "code steps" "reused from the receipt at ${1:0:12}: no heavy slot, and the steps keyed to the code alone are dropped"; fi
 }
 
@@ -1945,6 +2189,15 @@ selftest_owed() { # changed-paths file -> 0 when a changed path is a self-test i
        { for (p in d) if (index($0, p) == 1) { hit=1; exit } }
        END { exit !hit }' <(selftest_inputs) "$1"
 }
+
+# app_push.sh --recarry's question about a merged tree (#4553), so selftest_owed
+# keeps one owner: rc 0 owed, 1 not owed, 2 unreadable.
+if [ "${1:-}" = "--selftest-owed" ]; then
+  [ -f "${2:-}" ] && [ -r "$2" ] || { echo "selftest-owed: unreadable ${2:-}" >&2; exit 2; }
+  selftest_owed "$2"; so=$?
+  case $so in 0) echo "selftest-owed: yes" ;; 1) echo "selftest-owed: no" ;; *) exit 2 ;; esac
+  exit "$so"
+fi
 
 # `pr-contract`'s entry point: `prepr.sh --version-edit <main ref> <head>`. It
 # exits before anything below, which needs a body, node and the closures.
@@ -2100,7 +2353,7 @@ if [ "${1:-}" = "--self-test" ]; then
   # export MUTANT_IN_PLACE=1, which `mutants_line` reads, and the archive-copy
   # row then ran in place: 552 passed, 1 failed) must not reach a row, nor a
   # fixture child shell, where an assignment to an exported name keeps it exported.
-  scrub_caller_env() { unset PREPR_SKIP_CODE PREPR_SKIP_CLOSURES MUTANT_IN_PLACE MUTANT_MAX; }
+  scrub_caller_env() { unset PREPR_SKIP_CODE PREPR_SKIP_CLOSURES PREPR_FULL MUTANT_IN_PLACE MUTANT_MAX; }
   scrub_caller_env
   # Every throwaway repository below takes the shared helper: auto-maintenance
   # off and no inherited git config (R9-RCA-stamp-race). The cwd is the top level.
@@ -2730,8 +2983,8 @@ for p in glob.glob(os.path.join(sys.argv[1], "prepr-ancestry", "*")): os.utime(p
   printf '#!/bin/sh\nn=$(/usr/bin/wc "$@" | tr -d " ")\nprintf "%%8s\\n" "$n"\n' > "$PW/wc"
   printf '#!/bin/sh\n/usr/bin/wc "$@" | tr -d " "\n' > "$PN/wc"
   chmod +x "$PW/wc" "$PN/wc"
-  st "$(PATH="$PW:$PATH"; printf 'x\n' | wc -l)" "       1" "the padding wc stub pads its count, so the next comparison is measured under it (null control)"
-  st "$(PATH="$PN:$PATH"; printf 'x\n' | wc -l)" "1" "the non-padding wc stub does not pad its count (null control)"
+  st "$(PATH="$PW:$PATH"; printf 'x\n' | wc -l)" "       1" "the padding wc stub pads its count, so the next comparison is measured under it (null control)"  # wc-raw: asserts the stub's own padding
+  st "$(PATH="$PN:$PATH"; printf 'x\n' | wc -l)" "1" "the non-padding wc stub does not pad its count (null control)"  # wc-raw: asserts the stub's own padding
   st "$(PATH="$PW:$PATH"; mg status --porcelain | wc -l | tr -d ' ')" 0 "and the in-place run leaves the work tree clean, under a wc that pads its count"
   st "$(PATH="$PN:$PATH"; mg status --porcelain | wc -l | tr -d ' ')" 0 "and the in-place run leaves the work tree clean, under a wc that does not pad"
   rm -rf "${PW:?}" "${PN:?}"
@@ -2948,7 +3201,7 @@ for p in glob.glob(os.path.join(sys.argv[1], "prepr-ancestry", "*")): os.utime(p
   shared_root /tmp/body.md; st $? 0 "a body directly in /tmp is refused"
   TMPDIR="$SRD/t" shared_root "$SRD/t/body.md"; st $? 0 "a body directly in \$TMPDIR is refused"
   MKF=$(mktemp); shared_root "$MKF"; st $? 0 "a plain mktemp file is refused (the stated choice)"; rm -f "$MKF"
-  HOME="$SRD/h" shared_root "$SRD/h/body.md"; st $? 0 "a body directly in \$HOME is refused"
+  HOME="$SRD/h" shared_root "$SRD/h/body.md"; st $? 0 "a body directly in \$HOME is refused"  # home-ok: shared_root runs path tools only, no python
   shared_root "$SRD/claude-501/body.md"; st $? 0 "a body directly in a claude-<uid> root is refused"
   : > "$SRD/scratchpad/real.md"; ln -s "$SRD/scratchpad/real.md" "$SRD/scratchpad/seat/link.md"
   shared_root "$SRD/scratchpad/seat/link.md"; st $? 0 "a link in a seat directory to a root file is refused"
@@ -3154,17 +3407,23 @@ for p in glob.glob(os.path.join(sys.argv[1], "prepr-ancestry", "*")): os.utime(p
   st "$(row_red rowedit rowadd "$CLM/req-unread")" 1 "and still owes it when the diff edits a row the base had (null control)"
   st "$(row_red rowedit rowadd "$CLM/req-gate")" 0 "under a read required set, delivery-status is owed nothing even on an edited base row (tvofi 2026-11-07)"
 
-  mkdir "$CLM/ok" "$CLM/under" "$CLM/dead"
+  mkdir "$CLM/ok" "$CLM/under" "$CLM/dead" "$CLM/over" "$CLM/fast" "$CLM/mixed"
   python3 - "$CLM" <<'PY'
 import json, pathlib, subprocess, sys
 d = pathlib.Path(sys.argv[1])
+cl = json.loads(pathlib.Path("tests/closures.json").read_text())["closures"]
+tracked = subprocess.run(["git", "ls-files"], capture_output=True, text=True).stdout.split()
+def make_rec(s, over=None):
+    files = cl[s]
+    extra = next(f for f in tracked if f not in files and f.endswith(".md"))
+    rec = {"script": s, "rc": 0, "seconds": 0.1, "files": files, "spawned": [], "how": "audithook+sys.modules", "argv": [s]}
+    return dict(rec, **({"files": files + [extra]} if over is None else over))
 s = "tests/wood_advisor.py"
-files = json.loads(pathlib.Path("tests/closures.json").read_text())["closures"][s]
-extra = next(f for f in subprocess.run(["git", "ls-files"], capture_output=True, text=True).stdout.split()
-             if f not in files and f.endswith(".md"))
-rec = {"script": s, "rc": 0, "seconds": 0.1, "files": files, "spawned": [], "how": "audithook+sys.modules", "argv": [s]}
-for sub, over in (("ok", {}), ("under", {"files": files + [extra]}), ("dead", {"rc": 3, "files": files + [extra]})):
-    (d / sub / "wood_advisor.py.json").write_text(json.dumps(dict(rec, **over)))
+for sub, over in (("ok", {}), ("under", None), ("dead", {"rc": 3, "files": make_rec(s)["files"]})):
+    (d / sub / "wood_advisor.py.json").write_text(json.dumps(make_rec(s, over)))
+for sub, sc in (("over", "tests/entities.py"), ("fast", "tests/golden.py")):
+    (d / sub / (pathlib.Path(sc).name + ".json")).write_text(json.dumps(make_rec(sc)))
+    (d / "mixed" / (pathlib.Path(sc).name + ".json")).write_text(json.dumps(make_rec(sc)))
 PY
   printf '#!/bin/bash\n[ -n "${CALLLOG:-}" ] && printf '"'"'%%s\\n'"'"' "$1" >> "$CALLLOG"\nmkdir -p "$5"\nif [ "$1" = "--scripts-from" ]; then\n  while read -r s; do\n    [ -n "$s" ] || continue\n    cp "$FIXTURE_REC/$(basename "$s").json" "$5/"\n    [ -n "${PYLOG:-}" ] && printf '"'"'%%s\\n'"'"' "${PYTHON-}" >> "$PYLOG"\n  done < "$2"\nelse\n  cp "$FIXTURE_REC/$(basename "$2").json" "$5/"\n  [ -n "${PYLOG:-}" ] && printf '"'"'%%s\\n'"'"' "${PYTHON-}" >> "$PYLOG"\nfi\nexit 0\n' > "$CLM/rec.sh"; chmod +x "$CLM/rec.sh"
   # The recording arms below drive the recorder, so they name the off-Linux
@@ -3174,6 +3433,25 @@ PY
   got=$(closures_at cl ok); st "$got" '0:scoped recordings are covered' "6b passes a scoped script its committed closure covers (null control)"
   got=$(closures_at cl under); st "$got" '1:UNDER-SCOPED' "6b refuses a scoped script that reads an unlisted file as UNDER-SCOPED"
   got=$(closures_at cl dead); st "$got" '1:failed while being recorded' "6b refuses a recording that exited non-zero as failed, not UNDER-SCOPED"
+  # P849: closures_verdict delegates to ci_predict.py --closure-remedy so a
+  # script above gate_lock.LEASE_SECONDS names closures-autofix instead of --single.
+  cp "$CLM/r/tools/pr/ci_predict.py" "$CLM/ci_predict.bak"
+  cp tools/pr/ci_predict.py "$CLM/r/tools/pr/ci_predict.py"
+  got=$(cd "$CLM/r" && closures_verdict "$CLM/over" 2>&1); r=$?
+  st "$r" 1 "6b verdict refuses an oversized UNDER-SCOPED recording (tests/entities.py)"
+  case "$got" in *closures-autofix*) r=0 ;; *) r=1 ;; esac
+  case "$got" in *--single*|*derive_closures.sh*) r=1 ;; esac
+  st "$r" 0 "6b verdict directs tests/entities.py (> LEASE_SECONDS) to closures-autofix only, never --single ($got)"
+  got=$(cd "$CLM/r" && closures_verdict "$CLM/fast" 2>&1); r=$?
+  st "$r" 1 "6b verdict refuses a fast UNDER-SCOPED recording (tests/golden.py)"
+  case "$got" in *'derive_closures.sh --single tests/golden.py'*) r=0 ;; *) r=1 ;; esac
+  case "$got" in *'wait for CI'*) r=1 ;; esac
+  st "$r" 0 "6b verdict keeps --single for tests/golden.py (<= LEASE_SECONDS, null control) ($got)"
+  got=$(cd "$CLM/r" && closures_verdict "$CLM/mixed" 2>&1); r=$?
+  case "$got" in *'derive_closures.sh --single tests/golden.py'*'closures-autofix'*) r=0 ;; *) r=1 ;; esac
+  case "$got" in *'--single tests/entities.py'*) r=1 ;; esac
+  st "$r" 0 "6b verdict splits mixed fast+oversized scripts ($got)"
+  mv "$CLM/ci_predict.bak" "$CLM/r/tools/pr/ci_predict.py"
   # `sk`, not `rec`: the inert_reads rule (#2109's fix) makes a NEW file
   # under docs/ reach tests/doc_claims.py's recorded read (docs/site/ is one
   # level below its parent), so `rec` -- a delivery row under docs/, kept for
@@ -3351,7 +3629,7 @@ EOF
     && $G checkout -q -b pfunc origin/main && echo "X = 1" > custom_components/heatpump_optimizer/zz_planted.py \
     && printf '\n\ndef _zz_planted():\n    from . import zz_planted\n    return zz_planted.X\n' >> custom_components/heatpump_optimizer/away.py \
     && $G add -A && $G commit -qm pfunc \
-    && $G checkout -q -b pinert origin/main && echo "# planted" > dev/audit/harnesses/zz_planted.py \
+    && $G checkout -q -b pinert origin/main && echo "# planted" > dev/audit/harnesses/zz_planted.mjs \
     && $G add -A && $G commit -qm pinert \
     && $G checkout -q -b pexsib origin/main && echo "# planted" >> tools/audit/seat/ci_critpath.py \
     && PYTHONPATH=tests/hastub python3 -c "import sys,json;sys.path[:0]=['tests'];import closure as c;p=json.loads(c.CLOSURES.read_text());p['inert_reads']['tests/zz_reader.py']=['tools/audit/seat/'+n+'.py' for n in ('record_row','roster_lib','tmp_paths')];c.write_closures(c.CLOSURES,p)" \
@@ -3390,11 +3668,11 @@ EOF
   st $? 0 "6d predicts UNDER-SCOPED for a new import from a file a closure lists"
   got=$(predict_at pfunc); grep -q 'PREDICT tests / closures .*UNDER-SCOPED' <<<"$got"
   st $? 1 "6d predicts no UNDER-SCOPED for an import inside a function, which runs only when called (null control)"
-  got=$(predict_at pinert); grep -q 'PREDICT tests / closures .*INERT READS tests/harness_headers.py: dev/audit/harnesses/zz_planted.py' <<<"$got"
+  got=$(predict_at pinert); grep -q 'PREDICT tests / closures .*INERT READS tests/harness_headers.py: dev/audit/harnesses/zz_planted.mjs' <<<"$got"
   st $? 0 "6d predicts INERT READS for a new harness beside the ones a glob-reading script lists"
   got=$(cd "$PDX/r" && git checkout -q pinert \
     && PYTHONPATH=tests/hastub python3 tools/pr/ci_predict.py --base origin/main --apply-inert 2>&1; echo "rc=$?")
-  grep -q '^APPLIED inert_reads tests/harness_headers.py: dev/audit/harnesses/zz_planted.py$' <<<"$got" \
+  grep -q '^APPLIED inert_reads tests/harness_headers.py: dev/audit/harnesses/zz_planted.mjs$' <<<"$got" \
     && grep -q '^rc=0$' <<<"$got"
   st $? 0 "--apply-inert writes the predicted entry, and the prediction then clears"
   (cd "$PDX/r" && PYTHONPATH=tests/hastub python3 -c "import sys,json;sys.path[:0]=['tests'];import closure;p=closure.CLOSURES;sys.exit(len(closure.layout_errors(json.loads(p.read_text()),p.read_text())))")
@@ -3445,7 +3723,7 @@ EOF
   printf 'body\n' > "$PDX/BODY.md"
   bpush() { (cd "$PDX/r" && git checkout -q -f "$1" && bash "$OLDPWD/tools/audit/seat/body_push.sh" "zz-$1" "$PDX/BODY.md" 2>&1; echo "rc=$?"; git --git-dir="$PDX/bodies.git" for-each-ref --format='ref %(refname)' "refs/heads/handoff-body/zz-$1"); }
   got=$(bpush pinert)
-  grep -q 'PREDICT tests / closures .*INERT READS tests/harness_headers.py: dev/audit/harnesses/zz_planted.py' <<<"$got" && grep -q '^rc=1$' <<<"$got" && ! grep -q '^ref ' <<<"$got"
+  grep -q 'PREDICT tests / closures .*INERT READS tests/harness_headers.py: dev/audit/harnesses/zz_planted.mjs' <<<"$got" && grep -q '^rc=1$' <<<"$got" && ! grep -q '^ref ' <<<"$got"
   st $? 0 "body_push refuses the probe head (a new harness, no inert_reads line) and pushes no body (M2)"
   (cd "$PDX/r" && PYTHONPATH=tests/hastub python3 tools/pr/ci_predict.py --base origin/main --apply-inert >/dev/null 2>&1 && git commit -qam 'closures: the probe harness (inert read)')
   got=$(cd "$PDX/r" && bash "$OLDPWD/tools/audit/seat/body_push.sh" zz-pinert "$PDX/BODY.md" 2>&1; echo "rc=$?")
@@ -3671,6 +3949,11 @@ https://claude.ai/code/session_011aqzm4YL9jLhU4jLvbkLYE'; got=$(lpush)
   case "$got" in *'tools/q/z.sh:3: early-pipe'*'tools/q/z.sh:4: wc-compare'*) r=0 ;; *) r=1 ;; esac
   st "$r" 0 "and names each file, line and rule"
   (cd "$PDX/r" && git checkout -q hzok && hazard_line >/dev/null); st $? 0 "the here-string and the stripped count pass (null control)"
+  # Tracked but in no commit's diff: only `--check --all` can name it.
+  got=$(cd "$PDX/r" && mkdir -p tools/q && printf 'sed -i s/a/b/ f\n' > tools/q/old.sh && git add tools/q/old.sh && hazard_line); r=$?
+  case "$r $got" in '1 '*'tools/q/old.sh:1: sed-inplace'*) r=0 ;; *) r=1 ;; esac
+  st "$r" 0 "hazard_line refuses a host hazard on a line the diff does not add"
+  (cd "$PDX/r" && git rm -q -f tools/q/old.sh)
   case "$(sed -n '/^# --- 3f8\./,/^step "shell hazard"/p' "$PREPR_PATH")" in *'HAZARD_LINE=$(hazard_line)'*) r=0 ;; *) r=1 ;; esac
   st "$r" 0 "step 3f8 calls hazard_line, the function the rows above drive"
   # Step 3f9: the scan over a scratch tree holding the canonical helpers, `inline_scan`'s own
@@ -4022,6 +4305,11 @@ STUB
     grep -qxF "$p" "$SO.in"; st $? 0 "the derived inputs name $p"
   done
   rm -f "$SO.in"
+  # The same rule through its mode, app_push.sh --recarry's reader.
+  so() { got=$(bash "$PREPR_PATH" --selftest-owed "$1" 2>/dev/null); echo "$?:$got"; }
+  printf '%s\n' "$PREPR_PATH" > "$SO"; st "$(so "$SO")" '0:selftest-owed: yes' "--selftest-owed answers owed, rc 0"
+  printf '%s\n' README.md > "$SO"; st "$(so "$SO")" '1:selftest-owed: no' "--selftest-owed answers not owed, rc 1 (null control)"
+  st "$(so "$SO.absent")" '2:' "--selftest-owed over an unreadable file is rc 2, never not-owed"
   rm -f "$SO"
 
   # THE SELF-TEST'S OWN ENVIRONMENT (R9-RCA-prepr-tmp). Three ways a busy,
@@ -4455,15 +4743,16 @@ step "ref privacy" $? "$PRIVACY_LINE"'*) r=0 ;; *) r=1 ;; esac
   # before it, and the result line carries the run's.
   out=$(TMPDIR="$SM" bash -c "$sfn"'
     rc=0 digest="" ORDER="" PREPR_LOG="" LOG_MARK=0 STEP_MARK=$SECONDS; summary_start
-    sleep 2; step "slow" 0 "slept"; step "noop" 0 "did nothing"; SECONDS=1000; summary_end deadbeef')
+    sleep 2; step "slow" 0 "slept"; step "noop" 0 "did nothing"; SECONDS=1000; summary_end deadbeef; printf "AFTER=%s\n" "$SECONDS" >&3')
   t=$(sed -nE 's/^  ok +slow +\[([0-9]+)s\] slept$/\1/p' <<<"$out")
   [ "${t:-0}" -ge 2 ]; st $? 0 "a step stubbed to sleep 2 s prints an elapsed of at least 2 (C3)"
   t=$(sed -nE 's/^  ok +noop +\[([0-9]+)s\] did nothing$/\1/p' <<<"$out")
   case "$t" in 0|1) r=0 ;; *) r=1 ;; esac
   st "$r" 0 "and a no-op step after it prints 0 or 1, so the field times the step, not the run (C3's null control)"
   t=$(sed -nE 's/^PRE-PR: deadbeef 00 rc=0 elapsed=([0-9]+)s; .*/\1/p' <<<"$out")
-  case "$t" in 1000|1001) r=0 ;; *) r=1 ;; esac
-  st "$r" 0 "and the result line carries the run's elapsed read from the clock: SECONDS set to 1000 before summary_end prints 1000 or 1001, so a constant fails"
+  after=$(sed -nE 's/^AFTER=([0-9]+)$/\1/p' <<<"$out")
+  if [ -n "$t" ] && [ -n "$after" ] && [ "$t" -ge 1000 ] && [ "$t" -le "$after" ]; then r=0; else r=1; fi
+  st "$r" 0 "and the result line carries the run's elapsed read from the clock: SECONDS set to 1000 before summary_end prints between 1000 and SECONDS after it, so a constant fails"
   # The main flow's own stdout result line, run with the clock driven and git
   # stubbed: its elapsed is the clock read, neither a constant nor absent.
   pl=$(sed -n '/^echo "PRE-PR: /p' <<<"$flow")
@@ -4617,6 +4906,90 @@ exit $rc'*) r=0 ;; *) r=1 ;; esac
   st "$(awk '/^hotfix_scope "\$\(git rev-parse --abbrev-ref HEAD/{a=NR} /^REUSE=/{b=NR} END{print (a>0 && b>a) ? "ok" : "late"}' "$PREPR_PATH")" ok "(hotfix) the main flow decides the scope once, before REUSE is read from PREPR_SKIP_CODE"
   rm -rf "$RQ"
 
+  # R12-INSTR-PREPR-SIMPLIFY: P806 (full_optin_check, code_steps_line, scopes_ledger_line),
+  # P841 (tools/pr/hunks.py, tools/pr/lang_subsets.py, lang_subsets_line), P839 (line_revert_advisory).
+  st "$( (unset PREPR_FULL PREPR_SKIP_CODE PREPR_SKIP_CLOSURES PREPR_CALLER; PREPR_CALLER=app_push:reuse; say() { :; }; full_optin_check; printf '%s|%s|%s' "${PREPR_SKIP_CODE-u}" "${PREPR_SKIP_CLOSURES-u}" "${SCOPED_DEFAULT-u}") )" "1|1|1" "(P806) app_push:* caller defaults to PREPR_SKIP_CODE=1 PREPR_SKIP_CLOSURES=1"
+  st "$( (unset PREPR_FULL PREPR_SKIP_CODE PREPR_SKIP_CLOSURES PREPR_CALLER; say() { :; }; full_optin_check; printf '%s|%s|%s' "${PREPR_SKIP_CODE-u}" "${PREPR_SKIP_CLOSURES-u}" "${SCOPED_DEFAULT-u}") )" "u|u|u" "(P806) null control: non-app_push caller leaves skips unset"
+  st "$( (PREPR_CALLER=app_push:reuse; PREPR_FULL='audit'; say() { printf '%s:%s;' "$2" "$3"; }; full_optin_check; hotfix_class() { echo 1; }; hotfix_scope fix/x; printf '|%s|%s' "${PREPR_SKIP_CODE-u}" "${PREPR_SKIP_CLOSURES-u}") )" "full opt-in:audit;|u|u" "(P806) PREPR_FULL='<reason>' skips both app_push and hotfix scoping"
+  st "$( (export PREPR_SKIP_CODE=1 PREPR_SKIP_CLOSURES=1 PREPR_CALLER=app_push:reuse PREPR_FULL='release check'; say() { printf '%s:%s;' "$2" "$3"; }; full_optin_check; hotfix_class() { echo 1; }; hotfix_scope fix/x; printf '|%s|%s|%s' "${PREPR_SKIP_CODE-u}" "${PREPR_SKIP_CLOSURES-u}" "$(bash -c 'printf "%s,%s" "${PREPR_SKIP_CODE-u}" "${PREPR_SKIP_CLOSURES-u}"')") )" "full opt-in:release check;|u|u|u,u" "(P806) PREPR_FULL clears inherited PREPR_SKIP_CODE and PREPR_SKIP_CLOSURES"
+  st "$(awk '/^if \[ -z "\$\{PREPR_SKIP_CODE\+x\}" \]/{print; exit}' "$PREPR_PATH" | grep -c 'PREPR_FULL+x')" "1" "(P806) receipt_cover is skipped when PREPR_FULL is set"
+  st "$( (PREPR_FULL='  '; say() { :; }; full_optin_check) >/dev/null 2>&1; echo $? )" "2" "(P806) blank PREPR_FULL refuses (exit 2)"
+  st "$( (say() { printf '%s:%s' "$2" "${3%%:*}"; }; SCOPED_DEFAULT=1 code_steps_line 1) )" "code steps:scoped default (PREPR_SKIP_CODE=1)" "(P806) code_steps_line names scoped default rather than a receipt"
+  R12_PREPR_ABS=$(cd "$(dirname -- "$PREPR_PATH")" && pwd)/$(basename -- "$PREPR_PATH")
+  # scopes_ledger_line (P806): throwaway repo with a D5 ledger cap of 2 comment units.
+  SL=$(mktemp -d)
+  ( set -e; throwaway_git_env; cd "$SL"; throwaway_git_init . -q -b main
+    export GIT_AUTHOR_NAME=st GIT_AUTHOR_EMAIL=st@st GIT_COMMITTER_NAME=st GIT_COMMITTER_EMAIL=st@st
+    mkdir -p dev/audit/config tests
+    printf '{"D5":{"mode":"cells","universe":["tests/*.py"],"steps":["M4"],"ledger":{"step":"M4","max_units":2},"classify":["**.py"],"static":{},"seats":{"s1":[{"files":["tests/a.py"],"steps":["M4"]}],"s2":[{"files":["tests/b.py"],"steps":["M4"]}]}}}\n' > dev/audit/config/scopes.json
+    printf '# one\nx = 1\n' > tests/a.py
+    printf '# two\ny = 2\n' > tests/b.py
+    printf 'ok\n' > unrelated.txt
+    git add -A; git commit -qm base
+    git checkout -q -b over; printf '# one\nx = 1\n# two\ny = 2\n# three\nz = 3\n' > tests/a.py; git add tests/a.py; git commit -qm over
+    git checkout -q -b fixed over
+    printf '{"D5":{"mode":"cells","universe":["tests/*.py"],"steps":["M4"],"ledger":{"step":"M4","max_units":2},"classify":["**.py"],"static":{},"seats":{"s1":[{"files":["tests/a.py"],"steps":["M4"]}],"s2":[{"files":["tests/b.py"],"steps":["M4"]}]}}}\n' | sed 's/"max_units":2/"max_units":3/' > dev/audit/config/scopes.json
+    git add dev/audit/config/scopes.json; git commit -qm recut
+    git checkout -q -b lowered main
+    sed 's/"max_units":2/"max_units":0/' dev/audit/config/scopes.json > dev/audit/config/scopes.json.tmp && mv dev/audit/config/scopes.json.tmp dev/audit/config/scopes.json
+    git add dev/audit/config/scopes.json; git commit -qm lower
+    git checkout -q -b unrel main; printf 'changed\n' > unrelated.txt; git add unrelated.txt; git commit -qm unrel
+  ) >/dev/null 2>&1
+  got=$(cd "$SL" && PREPR_PATH="$R12_PREPR_ABS" scopes_ledger_line main over); r=$?
+  st "$r|$(grep -c 'D5 s1 holds 3 units (max 2)' <<<"$got")" "1|1" "(P806) scopes_ledger_line refuses a D5 ledger seat over max_units"
+  got=$(cd "$SL" && PREPR_PATH="$R12_PREPR_ABS" scopes_ledger_line main lowered); r=$?
+  st "$r|$(grep -c 'D5 s1 holds 1 units (max 0); D5 s2 holds 1 units (max 0)' <<<"$got")" "1|1" "(P806) scopes_ledger_line checks all seats of a dim when ledger.max_units changes"
+  got=$(cd "$SL" && PREPR_PATH="$R12_PREPR_ABS" scopes_ledger_line main fixed); r=$?
+  st "$r|$(grep -c 'within max_units' <<<"$got")" "0|1" "(P806) scopes_ledger_line passes once scopes.json raises/recuts the seat (null control)"
+  got=$(cd "$SL" && PREPR_PATH="$R12_PREPR_ABS" scopes_ledger_line main unrel); r=$?
+  st "$r" "3" "(P806) scopes_ledger_line skips when no D5/D6 ledger file changed"
+  rm -rf "$SL"
+  # lang_subsets.py + hunks.py + lang_subsets_line (P841): advisory, never gates.
+  python3 -I tools/pr/hunks.py >/dev/null 2>&1; st $? 0 "(P841) tools/pr/hunks.py self-test passes"
+  LS=$(mktemp -d)
+  ( set -e; throwaway_git_env; cd "$LS"; throwaway_git_init . -q -b main
+    export GIT_AUTHOR_NAME=st GIT_AUTHOR_EMAIL=st@st GIT_COMMITTER_NAME=st GIT_COMMITTER_EMAIL=st@st
+    mkdir -p custom_components/heatpump_optimizer/translations tests
+    for l in en sv de; do printf '{}\n' > "custom_components/heatpump_optimizer/translations/$l.json"; done
+    printf 'X = 1\n' > tests/f.py
+    git add -A; git commit -qm base
+    git checkout -q -b sub; printf 'L = ("sv.json", "de.json")\n' >> tests/f.py; git add tests/f.py; git commit -qm sub
+    git checkout -q -b ok main; printf 'OK = [x for x in items if x != "en.json"]\n' >> tests/f.py; git add tests/f.py; git commit -qm ok
+  ) >/dev/null 2>&1
+  got=$(cd "$LS" && PREPR_PATH="$R12_PREPR_ABS" lang_subsets_line main sub 2>&1); r=$?
+  st "$r|$(grep -c 'SUBSET tests/f.py:2 missing=en' <<<"$got")" "2|1" "(P841) lang_subsets_line prints advisory SUBSET line for strict language subset"
+  got=$(cd "$LS" && PREPR_PATH="$R12_PREPR_ABS" lang_subsets_line main ok 2>&1); r=$?
+  st "$r" "0" "(P841) lang_subsets_line stays silent when no subset literal is added (null control)"
+  rm -rf "$LS"
+  # line_revert_advisory (P839 rule C): advisory, never gates.
+  LR=$(mktemp -d)
+  ( set -e; throwaway_git_env; cd "$LR"; throwaway_git_init . -q -b main
+    export GIT_AUTHOR_NAME=st GIT_AUTHOR_EMAIL=st@st GIT_COMMITTER_NAME=st GIT_COMMITTER_EMAIL=st@st
+    printf 'def f(x):\n    return x > 0\n' > m.py
+    printf 'base\n' > n.txt
+    git add -A; git commit -qm base
+    git checkout -q -b mod; printf 'def f(x):\n    return x >= 0\n' > m.py; git add m.py; git commit -qm mod
+    git checkout -q -b clean main; printf 'ok\n' > n.txt; git add n.txt; git commit -qm clean
+    printf '## Summary\n\nNo proof.\n' > b_miss.md
+    printf '## Summary\n\nChanged m.py:2 to use >=.\n' > b_prose.md
+    printf '## Summary\n\nNo proof for m.py:2 yet.\n' > b_noproof.md
+    printf '## Summary\n\nPENDING m.py:2 LINE_REVERT\n' > b_pending.md
+    printf '## Mutation proof\n\nPROOF m.py:2 LINE_REVERT\n' > b_ok.md
+  ) >/dev/null 2>&1
+  got=$(cd "$LR" && PREPR_PATH="$R12_PREPR_ABS" line_revert_advisory b_miss.md main mod 2>&1); r=$?
+  st "$r|$(grep -c 'ADVISORY rule C: m.py:2 LINE_REVERT' <<<"$got")" "2|1" "(P839) rule C advises when body omits a drawn LINE_REVERT site"
+  got=$(cd "$LR" && PREPR_PATH="$R12_PREPR_ABS" line_revert_advisory b_prose.md main mod 2>&1); r=$?
+  st "$r|$(grep -c 'ADVISORY rule C: m.py:2 LINE_REVERT' <<<"$got")" "2|1" "(P839) rule C still advises when body names the line with no outcome word"
+  got=$(cd "$LR" && PREPR_PATH="$R12_PREPR_ABS" line_revert_advisory b_noproof.md main mod 2>&1); r=$?
+  st "$r|$(grep -c 'ADVISORY rule C: m.py:2 LINE_REVERT' <<<"$got")" "2|1" "(P839) rule C still advises on 'No proof for m.py:2 yet.'"
+  got=$(cd "$LR" && PREPR_PATH="$R12_PREPR_ABS" line_revert_advisory b_pending.md main mod 2>&1); r=$?
+  st "$r|$(grep -c 'ADVISORY rule C: m.py:2 LINE_REVERT' <<<"$got")" "2|1" "(P839) rule C still advises on 'PENDING m.py:2 LINE_REVERT'"
+  got=$(cd "$LR" && PREPR_PATH="$R12_PREPR_ABS" line_revert_advisory b_ok.md main mod 2>&1); r=$?
+  st "$r" "0" "(P839) rule C is silent when body names PROOF for the LINE_REVERT site (null control)"
+  got=$(cd "$LR" && PREPR_PATH="$R12_PREPR_ABS" line_revert_advisory b_miss.md main clean 2>&1); r=$?
+  st "$r" "3" "(P839) rule C skips when no LINE_REVERT is drawn (null control)"
+  rm -rf "$LR"
+
   printf '\n%s passed, %s failed\n' "$st_pass" "$st_fail"
   [ "$st_fail" -eq 0 ] || exit 2
   exit 0
@@ -4693,9 +5066,11 @@ summary_start
 # to the code alone are dropped and no heavy slot is taken; the steps keyed to main,
 # the body or the merge still run (`merged_steps`). A caller's value wins.
 HOTFIX_SCOPED=""
+SCOPED_DEFAULT=""
+full_optin_check
 hotfix_scope "$(git rev-parse --abbrev-ref HEAD 2>/dev/null)"
 RECEIPT_U=/tmp/prepr-u.$$; : > "$RECEIPT_U"; RECEIPT_RC=2
-if [ -z "${PREPR_SKIP_CODE+x}" ]; then  # a caller's or the roster's scope wins over a receipt
+if [ -z "${PREPR_SKIP_CODE+x}" ] && [ -z "${PREPR_FULL+x}" ]; then  # a caller's, full opt-in's, or the roster's scope wins over a receipt
   RECEIPT_LINE=$(receipt_cover "$RECEIPT_U"); RECEIPT_RC=$?
   say ok "receipt" "$RECEIPT_LINE"
   [ "$RECEIPT_RC" != 0 ] || PREPR_SKIP_CODE=$(awk '{print $4}' <<<"$RECEIPT_LINE")  # mut:covered
@@ -4856,7 +5231,7 @@ if test -f .claude/workflows/rules_sync.mjs; then heavy_run /tmp/prepr-rules.$$ 
 step "rules_sync" $? "$(tail -1 /tmp/prepr-rules.$$)"
 rm -f /tmp/prepr-rules.$$
 
-# --- 3c. the five copies of the shared prompt block are the canonical text.
+# --- 3c. the web-*.js copies of the shared prompt block are the canonical text.
 if test -f .claude/workflows/fragments_sync.mjs; then heavy_run /tmp/prepr-frag.$$ node .claude/workflows/fragments_sync.mjs; else heavy_run /tmp/prepr-frag.$$ node tools/policy/fragments_sync.mjs; fi
 step "fragments" $? "$(tail -1 /tmp/prepr-frag.$$)"
 rm -f /tmp/prepr-frag.$$
@@ -4963,13 +5338,29 @@ rm -f /tmp/prepr-tp.$$
 PRIVACY_LINE=$(privacy_line)
 step "ref privacy" $? "$PRIVACY_LINE"
 
-# --- 3f8. no shell hazard on a line this branch adds to tools/**/*.sh (`hazard_line` above).
+# --- 3f8. no shell hazard added to tools/**/*.sh, no host hazard anywhere in them (`hazard_line` above).
 HAZARD_LINE=$(hazard_line)
 step "shell hazard" $? "$HAZARD_LINE"
 
 # --- 3f9. the inlined repo_root walks match the canonical helper (`inline_walk_line` above).
 WALK_LINE=$(inline_walk_line)
 step "inline walks" $? "$WALK_LINE"
+
+# --- 3f10. D5/D6 ledger seat unit caps (P806), only when a D5/D6 ledger file changed.
+SCOPES_LINE=$(scopes_ledger_line "$BASE" HEAD)
+case $? in
+  3) say skip "check scopes" "$SCOPES_LINE" ;;
+  0) step "check scopes" 0 "$SCOPES_LINE" ;;
+  *) step "check scopes" 1 "$SCOPES_LINE" ;;
+esac
+
+# --- 3f11. added language-subset literals (P841), advisory: never gates.
+LANG_SUB_LINE=$(lang_subsets_line "$BASE" HEAD)
+case $? in
+  3) say skip "lang subsets" "$LANG_SUB_LINE" ;;
+  0) say ok "lang subsets" "$LANG_SUB_LINE" ;;
+  *) say WARN "lang subsets" "$LANG_SUB_LINE" ;;
+esac
 
 if [ -n "$REUSE" ]; then
   say skip "code-keyed steps" "PREPR_SKIP_CODE: pinned graders, self-test, wave-script"
@@ -5180,7 +5571,7 @@ if [ -n "$BODY" ] && [ "$BODY" != "--self-test" ]; then
   # THE INTENDED ISSUES ARE FORWARDED, and before they were, this step refused
   # every body that closed one. `preflight.sh` refuses a closing keyword whose
   # number is not in the list it was given, and this script gave it none -- so
-  # `Closes #N`, which `tools/audit/briefs/fixer.md` step 7 REQUIRES of a fix
+  # `Closes #N`, which `dev/governance/roles/fixer.md` step 7 REQUIRES of a fix
   # body, made the pre-PR gate exit non-zero with nothing wrong. CI does not
   # catch that in either direction: `pr-contract` runs the same script as
   # `preflight.sh ... || true`, so the check binds nowhere. Found by the first
@@ -5237,6 +5628,13 @@ if [ -n "$BODY" ] && [ "$BODY" != "--self-test" ]; then
     3) say skip "unpinned sites" "$UNPINNED_LINE" ;;
     0) step "unpinned sites" 0 "$UNPINNED_LINE" ;;
     *) step "unpinned sites" 1 "$UNPINNED_LINE" ;;
+  esac
+  # Advisory rule C (P839): never gates, runs even when no unpinned site is owed.
+  LR_LINE=$(line_revert_advisory "$BODY" "$BASE" HEAD)
+  case $? in
+    3) say skip "mutation rule C" "$LR_LINE" ;;
+    0) say ok "mutation rule C" "$LR_LINE" ;;
+    *) say WARN "mutation rule C" "$LR_LINE" ;;
   esac
 
   # --- 7b. and is the head it names one the REMOTE already has? push_order above

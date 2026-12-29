@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/valve_store.py:dhw_coil_debit CLAMP_DROP c176f17c",
+  "killed_by": "tests/features_model.py",
+  "old": "    return wood - served / mass, (asked - served) / max(scale * dt_hours, 1e-9)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`return wood - served / mass, (asked - served) / (scale * dt_hours)`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
+}

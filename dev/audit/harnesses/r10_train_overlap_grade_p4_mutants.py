@@ -10,7 +10,7 @@ self-test.
 
 Run from the branch's worktree. Each mutant replaces exactly one source span of
 tools/audit/seat/merge_train.py (the span must occur exactly once, or the
-mutant is reported STALE, never silently skipped), writes the result beside the
+mutant is reported STALE, never silently skipped). It writes the result beside the
 original as `_mutant_<id>.py` (so ROOT, gh_read and the tool table resolve as
 for the real file), runs its `--self-test`, and prints the FAIL lines. M0 is
 the unmutated file and must pass; every other mutant must fail at least one
@@ -38,6 +38,8 @@ def repo_root(start):
 
 ROOT = repo_root(__file__)
 SRC = ROOT / "tools/audit/seat/merge_train.py"
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import mutant_guard  # noqa: E402 -- removes the mutant copies on a kill
 
 # (id, arm, the span, its replacement)
 MUTANTS = [
@@ -97,7 +99,8 @@ def main(argv: list[str]) -> int:
         for mid, arm, _o, _n in MUTANTS:
             print(f"{mid}\t{arm}")
         return 0
-    todo = [m for m in MUTANTS if not argv or m[0] in argv]
+    todo = mutant_guard.select(MUTANTS, argv, name=lambda m: m[0])
+    mutant_guard.arm([], scratch=[SRC.parent / f"_mutant_{m[0]}.py" for m in MUTANTS])
     bad = 0
     with concurrent.futures.ThreadPoolExecutor(max_workers=4) as ex:
         for mid, state, fails in ex.map(one, todo):

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:ThermalModel.simulate_trajectory_batch CMP_BOUND 6e013de5",
+  "killed_by": "tests/features_model.py",
+  "old": "                exo_sub = exo_i if exo_i >= 0.0 else combi_net_floored_kw(store, T_buf, exo_i, dt)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`exo_sub = exo_i if exo_i > 0.0 else combi_net_floored_kw(store, T_buf, exo_i, dt)`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
+}

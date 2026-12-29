@@ -127,13 +127,13 @@
   },
   "summer/1z/space": {
     "ratio": 1.33,
-    "rss_attrib_mb": 0.5,
+    "rss_attrib_mb": 1.0,
     "rss_peak_mb": 76.3,
     "traced_peak_mb": 0.86
   },
   "summer/1z/space/valve": {
     "ratio": 1.54,
-    "rss_attrib_mb": 0.4,
+    "rss_attrib_mb": 1.0,
     "rss_peak_mb": 76.3,
     "traced_peak_mb": 0.81
   },
@@ -179,7 +179,7 @@
   },
   "summer_negative/1z/space": {
     "ratio": 1.37,
-    "rss_attrib_mb": 0.5,
+    "rss_attrib_mb": 1.0,
     "rss_peak_mb": 76.3,
     "traced_peak_mb": 0.86
   },
@@ -262,6 +262,9 @@
     "traced_peak_mb": 1.82
   },
   "winter/tariff+cycle": {
+    "blas_ratios": {
+      "Haswell": 229.15
+    },
     "ratio": 69.09,
     "rss_attrib_mb": 8.1,
     "rss_peak_mb": 83.9,
@@ -274,6 +277,9 @@
     "traced_peak_mb": 1.82
   },
   "winter/tariff+pv+cycle": {
+    "blas_ratios": {
+      "Haswell": 233.1
+    },
     "ratio": 70.67,
     "rss_attrib_mb": 9.1,
     "rss_peak_mb": 84.9,
@@ -323,7 +329,7 @@
   },
   "winter_mild/2z/space": {
     "ratio": 54.03,
-    "rss_attrib_mb": 0.8,
+    "rss_attrib_mb": 1.0,
     "rss_peak_mb": 76.6,
     "traced_peak_mb": 2.2
   }

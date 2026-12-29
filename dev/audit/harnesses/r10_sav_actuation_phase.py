@@ -5,7 +5,7 @@ WHY IT EXISTS. The carry's owed control: a synthetic install with the cycle
 phase at 0 and at 14 min must book identical duty verdicts. This drives the
 REAL coordinator's ``_apply_action`` once per 30-minute cycle at each phase,
 fires every one-minute interval timer ``pump_arbiter`` arms, applies each
-switch write to the switch's state and lets the meter follow the switch; the
+switch write to the switch's state and lets the meter follow the switch. The
 cycle's own power sample is taken at the cycle, as ``_update_current_state``
 takes it. It uses no symbol the fix added, so it runs at the merge base (the
 null) and at the head alike. ``tests/features.py`` (section "supply switch at
@@ -24,6 +24,7 @@ from types import SimpleNamespace
 from harness import FakeEntry, FakeHass, FakeState
 from homeassistant.util import dt as dt_util
 from heatpump_optimizer import boost
+import solve_state  # noqa: E402,F401  (setters for the pipeline's read-only names)
 from heatpump_optimizer import pump_arbiter as pa
 from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator
 

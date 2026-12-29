@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/slot_drivers.py:_missed_floor CLAMP_DROP 6e428a62",
+  "killed_by": "tests/features_surface.py",
+  "old": "    short = floor - without_c - np.maximum(floor - with_c, 0.0)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`short = floor - without_c - (floor - with_c)`) took tests/features_surface.py from rc=0 failed=0 to a failed check, at which the run was ended. Measured on a86ca348; the site's module is the same at e27af03c."
+}

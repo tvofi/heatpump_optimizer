@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/entry_tasks.py:<module> GUARD_OFF e1433e05",
+  "killed_by": "tests/structure.py",
+  "old": "if TYPE_CHECKING:",
+  "reason": "Measured by hand: GUARD_OFF (`if False:`) on tests/structure.py adds the failed check `import_cycle_modules 13 > 0`, which is absent from the run without the mutant."
+}

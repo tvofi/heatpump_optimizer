@@ -12,8 +12,8 @@ improvement is free. The ceiling exists because the last few per cent are not
 worth what they cost -- see the pragma row, which is the reason.
 
 The floor is recorded a tenth of a point below the measurement and compared
-against the raw one, so it is always a number the recording run cleared with
-room to spare -- see ``TOLERANCE``, which is why this is not the exact-equality
+against the raw one. So it is always a number the recording run cleared with
+room to spare (see ``TOLERANCE``). That is why this is not the exact-equality
 ratchet ``tests/structure.py`` uses.
 
 **The pragma count only falls.** A coverage floor creates exactly one cheap
@@ -24,26 +24,24 @@ coverage floor is not a floor at all, it is an invitation.
 
 **The module floor is per-MODULE, and the package floor cannot stand in for
 it.** The Silver quality-scale rule ``test-coverage`` asks for "above 95 %
-test coverage for all integration modules" -- a bar over every module, not
-over the package average. ``package_percent_floor`` alone could not see the
-difference (#1401, R6-D10-01): a module small enough to barely move the
-average can fall all the way to zero -- most of this package's own modules
-could, on the baseline -- while the package check stayed green, because the
-floor is a ratio. This row records the LOWEST module percentage the same
-instrument measured and refuses any module below it, so a single module
+test coverage for all integration modules". That is a bar over every module,
+not over the package average. ``package_percent_floor`` alone could not see
+the difference (#1401, R6-D10-01): a tiny module can fall to zero (most
+package modules could, on the baseline) while the package check stayed green,
+because the floor is a ratio. This row records the LOWEST module percentage the
+same instrument measured and refuses any module below it, so a single module
 dropping is caught where the ratio was blind. It is one-sided like the others:
 the record only rises, and a fall needs ``--allow-regression`` with its
-reason. The bar is the rule's own 95 %, so a tree already under it records
-the value it has and the register row (``tests/entities.py``) flips to todo
-rather than the check orphaning -- the #951 keying, extended from the package
-floor to the module floor.
+reason. The bar is the rule's own 95 %. So a tree already under it records
+the value it has, and the register row (``tests/entities.py``) flips to todo
+rather than orphaning -- the #951 keying, extended to the module floor.
 
 **The config flow is pinned at full coverage, exactly.** The quality-scale
 rule (register row ``config-flow-test-coverage``, Bronze) asks for FULL
-statement coverage of the config flow -- not a bar to sit above but a
-property to hold -- so this row records the raw module percentage with no
-tolerance subtracted and no headroom: anything below the record refuses,
-and the record cannot exceed the property. This is the standing record
+statement coverage of the config flow -- not a bar to sit above, but a
+property to hold. So this row records the raw module percentage with no
+tolerance subtracted and no headroom: anything below the record refuses, and
+the record cannot exceed the property. This is the standing record
 ``tests/entities.py`` keys that register row to (the #951 pin shape), which
 is why it lives here rather than as a figure in a comment: the register's
 row rotted once exactly because nothing executed against it. The escapes
@@ -99,7 +97,7 @@ PRAGMA = re.compile(r"#\s*pragma:\s*no\s?cover", re.IGNORECASE)
 #: had a quarter of a statement of margin.
 #:
 #: Both uses are the same number on purpose. Recording leaves this much room
-#: below, so the next run has it; the improvement arm stays quiet until the
+#: below, so the next run has it. The improvement arm stays quiet until the
 #: measurement clears the floor by this much PLUS a recordable step, so the
 #: room it just left cannot immediately read as an unrecorded improvement.
 TOLERANCE = 0.1
@@ -134,10 +132,9 @@ def read_coverage(path: Path) -> tuple[float, int, int]:
 CONFIG_FLOW = "config_flow.py"
 
 #: The Silver rule ``test-coverage``'s per-module bar, in percent: "above 95 %
-#: for all integration modules". It is the top of the recorded
-#: ``module_percent_floor`` -- a tree that clears it records the bar, a tree
-#: under it records what it measured -- so the record's top and the register
-#: row's key are the same number as the rule's.
+#: for all integration modules". It caps ``module_percent_floor``: a tree that
+#: clears it records the bar, while one under it records what it measured. So
+#: the record's top and the register row's key match the rule's bar.
 MODULE_BAR = 95.0
 
 
@@ -183,10 +180,9 @@ def modules_below(path: Path, floor: float) -> list[tuple[str, float]]:
 
 # A VERBATIM copy of tests/structure.py's cap_problem, the recorded-number
 # barrier every ratchet shares (#1583's review). This grader is a single
-# standard-library file on purpose -- a job may restore it from the base
-# and run it under `python3 -I`, where a sibling import neither resolves
-# nor stays the base's -- so it carries the copy, and tests/entities.py
-# refuses any copy that differs from the original by one character.
+# standard-library file on purpose: a job may restore it from the base and run
+# it under `python3 -I`, where a sibling import neither resolves nor stays the
+# base's. So it carries the copy, and tests/entities.py refuses any divergence.
 def cap_problem(where: str, table: object, key: str, *, integer: bool = False,
                 low: float = 0.0, low_open: bool = False,
                 high: float | None = None) -> str | None:
@@ -194,8 +190,8 @@ def cap_problem(where: str, table: object, key: str, *, integer: bool = False,
 
     The class this closes (#1583's review): Python's json reads ``NaN``,
     ``Infinity``, ``-Infinity`` and ``1e999`` as floats without complaint, and
-    every comparison against NaN is False -- ``current > nan`` never fires and
-    ``raw < nan`` never fires -- so a cap edited to NaN was an unlimited raise
+    every comparison against NaN is False. Neither ``current > nan`` nor
+    ``raw < nan`` ever fires, so a cap edited to NaN was an unlimited raise
     that this script printed as ``ok cut_views 110 <= nan``. Infinity passes
     by arithmetic. The other spellings fail differently per script and none of
     them says why: a string crashed one comparison and ``float()``-coerced in
@@ -395,11 +391,10 @@ def main() -> int:
     if args.record:
         # A recorder that writes whatever it measured is not a ratchet, it is a
         # transcript. Every row may only move one way without a stated reason,
-        # and this refusal is the one that matters most: `--record` is what a
-        # seat reaches for after a merge, and the merge is exactly where a cap
-        # rises for somebody else's reason. Measured: this branch's own record
-        # took the pragma cap 10 -> 11 in silence, on a pragma #875 added to
-        # `optimizer.py` on `main`.
+        # and this refusal is the one that matters most. `--record` is what a
+        # seat reaches for after a merge, where a cap rises for someone else's
+        # reason. Measured: this branch's own record took the pragma cap
+        # 10 -> 11 in silence, on a pragma #875 added to `optimizer.py` on `main`.
         backwards: list[str] = []
         new_floor = floor
         new_cf_floor = budgets.get("config_flow_percent_floor")
@@ -429,10 +424,9 @@ def main() -> int:
                     f"{new_cf_floor:.2f} %"
                 )
             # The module floor holds the LOWEST module percentage, capped at
-            # the rule's own bar (MODULE_BAR): a tree clearing the bar records
-            # the bar, a tree under it records the value it has -- the same
-            # "record the property's top" shape as the config-flow row, and it
-            # is one-sided like every row here.
+            # the rule's own bar (MODULE_BAR). A tree clearing the bar records
+            # the bar, and one under it records its measured value. This matches
+            # the config-flow row's shape and is one-sided like every row here.
             new_module_floor = min(
                 round(min(module_percentages(Path(args.coverage)).values()), 2),
                 MODULE_BAR,

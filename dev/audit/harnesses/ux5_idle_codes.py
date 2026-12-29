@@ -112,7 +112,7 @@ def equivalence(old, new, seed: int, rounds: int) -> tuple[int, int]:
             a = old.classify_space_steps(power, prices, level, floor, np.ones(n), surplus, n,
                                          thr, other=other, caps=caps)
             b = new.classify_space_steps(power, prices, level, floor, np.ones(n), surplus, n,
-                                         thr, other=other, caps=caps)
+                                         thr, idle=new.IdleContext(other=other, caps=caps))
             cases += 1
             mismatches += a != b or [type(x) for x in a] != [type(x) for x in b]
         ctx = dict(prices=prices, level=level, floor=floor, surplus=surplus, other=other, caps=caps)

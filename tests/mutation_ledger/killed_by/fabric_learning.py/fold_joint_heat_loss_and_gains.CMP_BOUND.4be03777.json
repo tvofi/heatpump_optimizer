@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/fabric_learning.py:fold_joint_heat_loss_and_gains CMP_BOUND 4be03777",
+  "killed_by": "tests/features_model.py",
+  "old": "    target = np.where(weight > 0.0, held, old + level - float(np.average(old, weights=weight)))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`target = np.where(weight >= 0.0, held, old + level - float(np.average(old, weights=weight)))`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=6."
+}

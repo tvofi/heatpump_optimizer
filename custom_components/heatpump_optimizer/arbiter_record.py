@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import asyncio
 from collections import deque
-from collections.abc import Callable
+from collections.abc import Awaitable, Callable, Iterable
 from dataclasses import dataclass, field
 from datetime import datetime
 from typing import TYPE_CHECKING, Any
@@ -52,8 +52,9 @@ class FeedbackRun:
     start: datetime
     w_c: float
     seen: datetime
-    #: (when, measured kW) over :data:`FEEDBACK_WINDOW`.
-    samples: deque[tuple[datetime, float]] = field(default_factory=deque)
+    #: The draw at the last pass, kW, and how far under or over the controlled temperature its target asked, K.
+    draw_kw: float = 0.0
+    ask_k: float | None = None
     running: bool = False
     #: The last value the loop sent that differs from today's target, and
     #: the record it replaced: the bracket ``hold`` reads a clamp cut in.
@@ -62,8 +63,6 @@ class FeedbackRun:
     #: Where the controller cut a loop write: the target never passes it.
     cut_lo_c: float | None = None
     cut_hi_c: float | None = None
-    #: When the compressor stopped under this run (:func:`_kept`).
-    stopped: datetime | None = None
 
 
 @dataclass
@@ -96,20 +95,29 @@ class ArbiterState:
     #: the cycle's switch write and moved by :func:`supply_tick` (#2492).
     supply: tuple[datetime, bool] | None = None
     #: The step tick's listener and wiring; dropped only at unload, never by duty mode.
+    #: The wiring is the coordinator's bound methods and :data:`STATES` is weak-keyed
+    #: by it: until ``pump_arbiter.release`` drops it the record pins its key (#4462).
     supply_unsub: Callable[[], None] | None = None
     wiring: "SupplyWiring | None" = None
     #: The space set-point's reading when the arbiter last armed a write to
     #: it; ``None`` unknown (a restart, or the power switch read off since).
     #: A later reading that is neither this nor the write is a person's edit.
     space_before: float | None = None
-    #: The power-feedback loop's live run, and the inlet-to-target gap at
-    #: which a loop-lowered target stopped the compressor (:func:`_feedback`).
+    #: The space set-point read while the power switch last read off: the pump's number while off, which the
+    #: entity may still show as it wakes (:func:`_arm_space`). Never persisted.
+    space_off: float | None = None
+    #: The last space write went out before the pump settled, so ``space_before`` is unknown until the settled
+    #: entity shows it (``pump_arbiter.hold``). Never persisted.
+    space_waking: bool = False
+    #: The power-feedback loop's live run, and what the sensor and the pump's own reading differ by, K
+    #: (``pump_arbiter._learn_offset``): it belongs to the sensors, so it outlives the run; never persisted.
     feedback: FeedbackRun | None = None
-    stop_gap_k: float | None = None
+    offset_k: float = 0.0
     #: A supply write ``supply_hold`` held back; the step tick retries it.
     supply_held: bool = False
-    #: Until when (UTC) the learners freeze after ``supply_hold`` held a write.
-    held_until: datetime | None = None
+    held_at: datetime | None = None  # the last instant (UTC) a write was held (:meth:`end_hold`); never persisted
+    #: Where the interval the fabric learners last closed opened (``coordinator._learning_frozen``); never persisted.
+    interval_from: datetime | None = None
     #: A switch-on was refused in this cooling episode (the step tick retries
     #: it); ``supply_hold.ISSUE_COOLING`` is raised for it with the return off.
     cooling_asked: bool = False
@@ -128,14 +136,72 @@ class ArbiterState:
     #: The duty last served, the swap it read (:func:`flow_anchor.note`), the passes it settled; never persisted.
     served: flow_anchor.Served | None = None
     swaps: flow_anchor.SwapLog = field(default_factory=flow_anchor.SwapLog)
-    #: The step the action was last cut or refused for, and whether a rate
-    #: limit refused its target (:func:`_step_writes`).
+    #: The step the action was last cut or refused for, and whether its tail
+    #: still owes a write (:meth:`run_tail`).
     step_cut: datetime | None = None
     step_pending: bool = False
     #: Held around one re-cut and its tail, by cycle and tick alike.
     tail_lock: asyncio.Lock = field(default_factory=asyncio.Lock)
-    #: GCHV night register -> its reading before the first write; persisted.
-    night_before: dict[str, int] = field(default_factory=dict)
+    #: :data:`OWN_VALUE_SLOTS` slot -> its reading before the first write; persisted.
+    night_before: dict[str, Any] = field(default_factory=dict)
+
+    def end_hold(self, now: datetime | None = None) -> None:
+        """No supply write is held any more, landed or dead: one that was, was held until ``now``."""
+        if self.supply_held:
+            self.held_at, self.supply_held = dt_util.as_utc(now or dt_util.now()), False
+
+    def departed(self) -> datetime | None:
+        """The last instant a write was held: now while one is."""
+        return dt_util.utcnow() if self.supply_held else self.held_at
+
+    def keep_own(self, slot: str, reading: Any) -> None:
+        """Before the first write to one of :data:`OWN_VALUE_SLOTS`: keep what it reads, for the release to return
+        (D16-s3-01, D16-s3-05). An unread silent switch is kept as not silent, an unread register not at all."""
+        if slot in OWN_VALUE_SLOTS and slot not in self.written and slot not in self.night_before:
+            reading = False if reading is None and slot == "silent" else reading
+            if reading is not None:
+                self.night_before[slot] = reading
+
+    def returned(self, slot: str) -> None:
+        """``slot`` has its own value back: nothing is owed there and nothing held."""
+        del self.night_before[slot]
+        self.drop((slot,))
+
+    def drop(self, slots: Iterable[str]) -> None:
+        """Stop holding ``slots``: their write records go."""
+        for slot in slots:
+            self.written.pop(slot, None)
+
+    def miss(self, slot: str) -> int:
+        """The pump does not hold ``slot``: its record goes, to be written again; the misses in a row."""
+        del self.written[slot]
+        self.misses[slot] = self.misses.get(slot, 0) + 1
+        return self.misses[slot]
+
+    def own_space_write(self) -> Any:
+        """The arbiter's own last space write, or ``None``: its record, else the one a loop move dropped to be sent
+        (``pump_arbiter._note_sent``), which ``dropped`` keeps across the run's end and an Off (:meth:`forget`)."""
+        record = self.written.get("space_setpoint")
+        return record[0] if record is not None else self.dropped.get("space_setpoint")
+
+    def forget(self) -> None:
+        """Let go of the pump: every record goes, the hot-water lease too, but the arbiter's own last space write.
+
+        That value stays on ``dropped`` until a restore replaces it on the
+        entity (``pump_arbiter._space_restored``). With no baseline armed, Off
+        writes nothing there, so the entity still reads the optimizer's number.
+        The arm after On must not take it as the person's (``pump_arbiter._arm_space``).
+        """
+        own = self.own_space_write()
+        self.written, self.misses, self.retry, self.space_before, self.dhw_since = {}, {}, {}, None, None
+        self.dropped = {} if own is None else {"space_setpoint": own}
+
+    async def run_tail(self, tail: Callable[..., Awaitable[bool]] | None, **kwargs: Any) -> None:
+        """Under ``tail_lock``: run the step tail (``None``: refused, nothing owed) and
+        keep its own answer, whether a frequency or valve write is still owed (#4409)."""
+        self.step_pending = tail is not None and await tail(**kwargs)
+
+
 STATES: WeakKeyDictionary[Any, ArbiterState] = WeakKeyDictionary()
 OWN_MODES = frozenset((pump_mode.MODE_HEAT, pump_mode.MODE_DHW, pump_mode.MODE_HEAT_DHW))
 SLOTS = ("mode", "dhw_setpoint", "space_setpoint", "silent")
@@ -148,6 +214,8 @@ NIGHT_KEYS = {
     "night_end_hour": "end_hour",
     "night_end_minute": "end_minute",
 }
+#: The slots a release returns to what each read before the first write (``ArbiterState.night_before``).
+OWN_VALUE_SLOTS = ("silent", *NIGHT_KEYS)
 
 
 def state_for(coord: Any) -> ArbiterState:
@@ -203,7 +271,9 @@ async def load_record(
         if at is not None and writable(slot, value):
             held.written[slot] = (value, at)
     held.dropped = _restored_slots(raw.get("dropped"), (*SLOTS, *NIGHT_KEYS))
-    held.night_before = _restored_slots(raw.get("night_before"), NIGHT_KEYS)
+    held.night_before = _restored_slots(raw.get("night_before"), OWN_VALUE_SLOTS)
+    if "silent" in held.written:  # an earlier release wrote it and kept no own value: returned not silent
+        held.night_before.setdefault("silent", False)
     log = raw.get("log")
     rows = (duty_ledger.restored_row(r, f"log/{i}", store.bounded, dt_util.DEFAULT_TIME_ZONE)
             for i, r in enumerate(log if isinstance(log, list) else ()))

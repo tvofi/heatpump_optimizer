@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/process_plant.py:_add_pipes CMP_BOUND 400391be",
+  "killed_by": "tests/features_surface.py",
+  "old": "        if is_zone_place(dst) and fed[src] > 1:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if is_zone_place(dst) and fed[src] >= 1:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=3."
+}

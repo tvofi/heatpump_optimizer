@@ -6,8 +6,10 @@
 # It reads the step's own pathspec from the workflow at the ref given (default
 # HEAD) and runs the step's own predicate,
 # `git diff --quiet "$SINCE" HEAD -- <pathspec>`, in a throwaway repository
-# over one-file commits. rc 1 from the predicate means "an input changed: run".
+# over one-file commits. Exit code rc 1 from the predicate means "an input changed: run".
+#
 #   bash dev/audit/harnesses/r10_field_coverage_paths.sh [<ref>]
+#
 # Prints one line per probe file, `RUN` or `SKIPPED`, and exits 1 unless every
 # census input reads RUN and the unrelated file (the null control) SKIPPED.
 set -uo pipefail

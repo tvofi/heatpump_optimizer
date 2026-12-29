@@ -15,7 +15,7 @@ prints one RESULT line per zone; it exits 1 when any zone is red.
 
 ``--suite`` runs every script ``tests/run.sh`` invokes (its ``run`` and
 ``run_always`` lines, the rule run.sh's own wiring check reads), each under
-every zone, and prints one ``RESULT <script>.<zone>`` line per pair and a
+every zone. It prints one ``RESULT <script>.<zone>`` line per pair and a
 ``RESULT zone.<zone>=<passed>/<total>`` count per zone. The ``gate`` row is
 the gate's own environment (``TZ=UTC``, ``HASTUB_TZ`` unset), the null row.
 A script ``tests/gate_lock.py needs-lease`` names ``lease`` measures the
@@ -23,17 +23,17 @@ machine, so it runs alone after the pool; no script runs beside itself.
 
 A zone written ``Zone@YYYY-MM-DDTHH:MM:SS`` also starts the process clock
 at that local wall-clock time under ``faketime`` (libfaketime, on ``PATH`` or
-``FAKETIME_BIN``), and lets it run: ``Europe/Stockholm@2026-03-29T01:59:30``
+``FAKETIME_BIN``), and lets it run. Zone ``Europe/Stockholm@2026-03-29T01:59:30``
 crosses the spring transition thirty seconds into every script, so a check
 that reads the host's day or offset meets a transition date, not only an
 offset.
 
 ``--golden-zones`` captures every golden payload (``env_drift.py --all``'s
 set) under each zone and compares it with the gate row's capture, printing
-one ``RESULT null.golden_zones.<zone>`` line per zone: golden.py's own drift
-check compares against a baseline captured in the same zone, so it cannot
-see a payload that moves with the zone. A ``tests/golden.py`` mutant is read
-this way.
+one ``RESULT null.golden_zones.<zone>`` line per zone. Script golden.py's own
+drift check compares against a baseline captured in the same zone, so it
+cannot see a payload that moves with the zone. A ``tests/golden.py`` mutant is
+read this way.
 
 ``--mutant NAME`` (or ``all``) runs a detached worktree of ``HEAD``
 with one fixed site restored to its host-zone read, and reports each mutant
@@ -73,8 +73,8 @@ ROOT = repo_root(__file__)
 ZONES = ("UTC", "America/New_York", "Asia/Tokyo", "Europe/Stockholm")
 # The suite sweep: the gate's own environment, four whole-hour zones, a
 # half-hour one, and Europe/London, a DST zone whose 2026 transitions fall on
-# the EU dates the suite's own instants read (2026-03-29, 2026-10-25), with a
-# winter offset of zero, so a leak shows only across the transition.
+# the EU dates the suite's own instants read (2026-03-29, 2026-10-25). Its
+# winter offset is zero, so a leak shows only across the transition.
 SUITE_ZONES = ("gate", "UTC", "America/New_York", "Asia/Tokyo", "Europe/Stockholm",
                "Asia/Kolkata", "Europe/London")
 SUMMARY = re.compile(r"(ALL (\d+)|(\d+) of (\d+)) FEATURE CHECKS (PASSED|FAILED)")
@@ -145,10 +145,10 @@ MUTANTS = {
 }
 
 
-#: ``both`` sets the host zone (``TZ``) and Home Assistant's configured zone
-#: (``HASTUB_TZ``) together; ``tz`` sets the host zone alone, leaving the
-#: configured zone at the stub's default, which isolates a host-time read
-#: from a check whose expectation is a function of the configured zone.
+#: Mode ``both`` sets the host zone (``TZ``) and Home Assistant's configured
+#: zone (``HASTUB_TZ``) together. Mode ``tz`` sets the host zone alone, leaving
+#: the configured zone at the stub's default, isolating a host-time read from a
+#: check whose expectation is a function of the configured zone.
 AXIS = os.environ.get("HOST_ZONE_AXIS", "both")
 
 

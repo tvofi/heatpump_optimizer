@@ -2,9 +2,9 @@
 """R10-SAV-BASELINE (#2255): the savings month table, measured through the production symbols.
 
 WHY IT EXISTS. The owner's screenshot (2026-10-14) showed three defects in the
-Savings tab: September saved 81 % against a plain thermostat, October's
-estimate was negative with a baseline below the actual, and the closed month's
-receipt total disagreed with the table's Actual for the same month. The
+Savings tab: September saved 81 % against a plain thermostat, and October's
+estimate was negative with a baseline below the actual. The closed month's
+receipt total also disagreed with the table's Actual for the same month. The
 screenshot is the finding's only evidence; this harness is the instrument that
 reproduces each arm on the tree it runs against, so a later seat can re-take
 it at its own merge base.
@@ -17,15 +17,18 @@ Arms (each prints one line per figure, then its verdict):
              a counterfactual that is a thermostat running all along does not
              depend on where the optimiser left the house, so the spread of
              step 0 across start states is the defect's size (0 when sound).
+
   cost       A closed month with every billed line plus one interval no plan
              covered: the row's ``actual_sek`` against the receipt's
              ``total_sek`` (equal when sound).
+
   coverage   An install that settled 24 hours of a 672-hour month: the open
              row's scale against month hours over settled hours.
+
   null       The flat-price null control (owner-required): a closed loop on a
              plant that matches the model, every interval booked through
              ``MonthlyLedger.observe_spot_and_settle_savings`` exactly as the
-             coordinator books it; the published savings percentage should
+             coordinator books it. The published savings percentage should
              read about 0 at a flat price.
 
     PYTHONPATH=tests/hastub:tests:custom_components python3 dev/audit/harnesses/r10_sav_baseline.py [arm ...]

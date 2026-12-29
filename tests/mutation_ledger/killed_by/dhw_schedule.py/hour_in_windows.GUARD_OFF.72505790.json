@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_schedule.py:hour_in_windows GUARD_OFF 72505790",
+  "killed_by": "tests/features_dhw.py",
+  "old": "        if end >= 24.0 and h >= start:",
+  "reason": "1 of 1 mutants under this anchor turned a check of the ledgered-survivors span red, the script run from its first line through that span: `an hour a rounding below midnight reads as 24:00 and is in the window ending there`."
+}

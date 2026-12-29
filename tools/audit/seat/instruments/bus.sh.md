@@ -5,7 +5,10 @@
   channel, or an orchestrator collecting several lanes' verdicts at once.
   `orphans` discharges a handoff by name only when that `fix/<t>` or
   `fix/<t>-pr` head carries the tip; a named head behind it is
-  `repair=update`.
+  `repair=update`. A topic whose return is a seat or state ref
+  (`topic_grammar.py`'s `owes_pr`) is skipped and counted, and a further attempt
+  whose base's pull request merged at or after its tip prints `ATTEMPT`,
+  uncounted as stranded.
   With `HPO_BUS_TRAIN_STATE` set, each merge verdict it posts is added to
   the merge train there (`merge_train.py add --auto`, one `BUS train-add`
   line; the output in `train-add.log`); a refused add never fails the post.
@@ -14,7 +17,13 @@
   `reviewer-fire <pr> <head>` in the ledger (`$HPO_BUS_LEDGER`, else
   `ledger.py`'s default log), `--nonce` re-records a relay-minted nonce for the
   seat fired with it, and from a fourth round it needs the body's `## Re-cut`
-  note or `--past-three <reason>` (logged in `past-three`). `confirm` grades
+  note or `--past-three <reason>` (logged in `past-three`). `dispatch`
+  refuses (mints no nonce, records nothing) an open same-repo
+  `handoff/selftest-absorb` -> `main` pull request authored by
+  `hpo-author[bot]` (id `331381602`) at the dispatched head changing only
+  `tools/ci/selftest_closures.json` in place, reusing `selftest_absorb.py`'s
+  `automerge_refusals`; any API error or mismatch fails closed to full review
+  (P850). `confirm` grades
   card C8 at the pull request's live head when `review_carry.py` answers CARRY
   from the verdict's head to it (a main merge, a bot commit inside its paths),
   so a red that commit cured no longer refuses and a head still red does;
@@ -71,14 +80,13 @@ under the review is refused, and so is a topic with no design ref.
   one whose finding items name no valid `Carry:` (`carry_audit.py check` at
   origin/main and the round's roster branch, as the train's pre-flight reads
   them); its push carries a 500 MB `http.postBuffer` (#2563's HTTP 400).
-  `dispatch` reads a head's own delivery row, except a head whose every
-  commit over origin/main is `dependabot[bot]`'s: its row is read on
-  origin/main (a row commit on the bot's head reddens `pr-contract`).
+  `dispatch` no longer reads delivery rows or special-cases `dependabot[bot]`
+  (card C5).
   `watch` holds `<state>/watch.lock` (a directory naming its pid): a second
   watcher refuses naming the holder; a dead pid's lock is taken over.
   `dispatch-handoff <topic> <tip> <reviewer>` (R10-DISPATCH-AT-HANDOFF Carry 0) starts a
   reviewer before the pull request exists: it records `topic:<topic> <tip> ...` in the
-  registry (no reader keys on it), refuses a tip that is not `handoff/<topic>`'s or a second
+  registry (`cloud_relay.sh` `topic_verdict` and `bus.sh` `rekey`/`handoffdup` read it), refuses a tip that is not `handoff/<topic>`'s or a second
   reviewer at one tip, and reads no row, packet or CI. `rekey <topic> <pr>`, run by
   `open_pr.sh`, appends the record under the PR (rc 3: no handoff dispatch; idempotent).
   `adopt <pr> <comment id>` (decision 0017) adopts an allowlisted outside

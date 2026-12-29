@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/zone_groups.py:_reanchored_level RETURN_DEL fc334750",
+  "killed_by": "tests/features_surface.py",
+  "old": "    return (root - lin) / (2.0 * prior) if lin <= 0 else -2.0 * const / (lin + root)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1. Run with only the leading batch sections of that script."
+}

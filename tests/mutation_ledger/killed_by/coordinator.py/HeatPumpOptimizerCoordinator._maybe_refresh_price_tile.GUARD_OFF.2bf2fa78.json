@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._maybe_refresh_price_tile GUARD_OFF 2bf2fa78",
+  "killed_by": "tests/features_plan.py",
+  "old": "        if (turn := price_tiles.begin(solve_gate.gate_for(self), price_tiles.rotation(self), price_tiles.book(self), specs, dt_util.now())) is None:",
+  "reason": "Recorded by the R12-CLASS-CLOSE-PRODUCT part 2 fixer (tests/features_plan.py, its header and the R12-CLASS-CLOSE-PRODUCT section, to the first red): GUARD_OFF (`if False:`) took it from rc=0 to rc=1."
+}

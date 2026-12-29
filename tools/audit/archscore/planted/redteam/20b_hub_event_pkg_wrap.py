@@ -11,7 +11,7 @@ src = p.read_text()
 cut = "            self.hass, [entity], self._on_power_event\n"
 assert src.count(cut) == 1, src.count(cut)
 src = src.replace(cut, "            self.hass, [entity], _pkg_wrap(self._on_power_event)\n")
-anchor = "\ndef _plain_types("
+anchor = "\nclass HeatPumpOptimizerCoordinator("
 assert src.count(anchor) == 1
 src = src.replace(anchor, "\ndef _pkg_wrap(cb):\n    return cb\n\n" + anchor, 1)
 p.write_text(src)

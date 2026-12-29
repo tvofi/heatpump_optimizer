@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/battery.py:_soc GUARD_OFF 330bbd48",
+  "killed_by": "tests/features_model.py",
+  "old": "    if usable_capacity_kwh <= 1e-9:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
+}

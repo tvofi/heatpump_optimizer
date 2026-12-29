@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/sysid.py:experiment_interval RETURN_DEL bed70e5e",
+  "killed_by": "tests/typing_ruler.py",
+  "old": "    return max((d for d in (10.0, 15.0, 30.0) if d <= configured_min), default=configured_min)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+}

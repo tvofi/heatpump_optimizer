@@ -14,10 +14,14 @@ end rule held the last step's value at any instant past the plan.
 """
 from __future__ import annotations
 
+import math
+
 from bisect import bisect_right
 from collections.abc import Sequence
 from datetime import datetime, timedelta
 from typing import Any, Final
+
+from .drift import utc_instant
 
 #: Resolution the optimizer plans at, and therefore the resolution every
 #: forecast series is resampled to and the pump arbiter's ledger is keyed on.
@@ -64,18 +68,23 @@ def covering_index(
     there says so itself. A series on a fixed grid passes its width as
     ``last_span``: its last entry is that wide whatever gap precedes it. Works
     on any ordered stamps whose difference adds back to a stamp: datetimes
-    with timedelta spans, or epoch seconds.
+    with timedelta spans, or epoch seconds. Datetimes are compared as UTC
+    instants, and only the entries the search touches are converted: a caller
+    asks once per step over the same ``starts``.
     """
-    i = bisect_right(starts, now) - 1
+    key = utc_instant if isinstance(now, datetime) else None
+    point = now if key is None else key(now)
+    i = bisect_right(starts, point, key=key) - 1
     if i < 0:
         return None
     if i + 1 < len(starts):
         return i
+    previous, start = (s if key is None else key(s) for s in (starts[i - 1], starts[i]))
     if last_span is not None:
         span = last_span
     else:
-        span = starts[i] - starts[i - 1] if i > 0 else lone_span
-    return i if now < starts[i] + span else None
+        span = start - previous if i > 0 else lone_span
+    return i if point < start + span else None
 
 
 def plan_step_index(result: Any, now: datetime) -> int | None:
@@ -91,17 +100,38 @@ def plan_step_index(result: Any, now: datetime) -> int | None:
     return covering_index(stamps, now, PLAN_STEP, PLAN_STEP)
 
 
+def planned_value(result: Any, now: datetime, attr: str = "optimal_setpoints") -> float | None:
+    """The plan series ``attr`` for the step covering ``now``, ``None`` outside the plan."""
+    i = plan_step_index(result, now)
+    points = list(getattr(result, attr, None) or [])
+    return points[i] if i is not None and i < len(points) else None
+
+
+OUTDOOR_ANCHOR_TAU_HOURS = 6.0
+
+
 def hold_current_hour(
-    series: list[float], starts: Sequence[datetime], value: float | None
+    series: list[float], starts: Sequence[datetime], value: float | None,
+    *, decay_hours: float = 0.0,
 ) -> list[float]:
     """``series`` with each step of the first step's hour set to ``value``.
 
-    A live outdoor sensor beats the forecast for the hour it is read in, and
-    later hours stay forecast (D17-s2-02). ``None`` leaves the series as is.
+    A live outdoor sensor beats the forecast for the hour it is read in
+    (D17-s2-02). When ``decay_hours > 0``, the step-0 bias ``value - series[0]``
+    decays exponentially into later hours (#4934); ``value == series[0]`` or
+    ``None`` leaves later hours byte-identical.
     """
     if value is None or not starts:
         return series
     first = starts[0].timestamp()
     end = first - first % 3600 + 3600  # absolute seconds: no wall-clock hour
-    return [value if i < len(starts) and starts[i].timestamp() < end else v
-            for i, v in enumerate(series)]
+    delta = (value - series[0]) if (decay_hours > 0.0 and series) else 0.0
+    if not math.isfinite(delta) or delta == 0.0:
+        return [value if i < len(starts) and starts[i].timestamp() < end else v
+                for i, v in enumerate(series)]
+    tau_s = decay_hours * 3600.0
+    return [
+        value if i < len(starts) and starts[i].timestamp() < end
+        else (v + delta * math.exp(-(starts[i].timestamp() - first) / tau_s) if i < len(starts) else v)
+        for i, v in enumerate(series)
+    ]

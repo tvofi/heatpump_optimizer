@@ -7,18 +7,18 @@
 `tools/audit/seat/mutant_run.py --diff` runs its mutants one after another; over
 a self-test that takes a minute that is hours (R10-HOTFIX-MUTANT-RUN-DARWIN: 123
 mutants). This calls the driver's own `added_lines`, `diff_mutants`,
-`Workspace` and `run_cmd` and runs the mutants whose index in `diff_mutants`'
-list is I modulo N, in a `git archive` copy of HEAD, so N of these side by side
-cover the list the serial pass covers. '<argv>' defaults to the driver's own
-self-test.
+`Workspace` and `run_cmd`, running mutants whose index in `diff_mutants` is
+I modulo N in a `git archive` copy of HEAD. Running N side by side covers
+the same list as the serial pass. Argument '<argv>' defaults to the driver's
+own self-test.
 
 Prints `shard I/N: <mine> of <all>`, then one line per mutant, KILLED included
 (the serial pass prints none for a kill): `KILLED|SURVIVED|FORKCAP file:line
-OPERATOR  <mutated line>  [#index rc=N]`, then `DONE`. `BASELINE FAILS`, exit 3,
-when the command fails on the unedited copy. Timing-bound checks can fail under
-N-fold load: a KILLED here whose `rc` is the command's and not a timeout is
-still that command failing, so re-run one shard alone before reading a kill
-that matters.
+OPERATOR  <mutated line>  [#index rc=N]`, then `DONE`. Status `BASELINE FAILS`,
+exit 3, prints when the command fails on the unedited copy. Timing-bound checks
+can fail under N-fold load: a KILLED here whose `rc` is the command's and not
+a timeout is still that command failing, so re-run one shard alone before
+reading a kill that matters.
 """
 from __future__ import annotations
 

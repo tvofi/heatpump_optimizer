@@ -9,14 +9,14 @@ Written by the R11-PRE-OWNER-CRITERIA fixer. Run from a worktree root:
 
 ``gaps``: for each ref, a scratch commit (never a branch) whose
 ``dev/audit/yardstick/round11/EVALUATION.json`` marks every ``E11-T-*`` and
-``E11-K-*`` card accepted, then ``tools/audit/check_scopes.py --round 11``
-at it; prints each "still leaves unset" and "unset and no card" gap. Pass
+``E11-K-*`` card accepted, then runs ``tools/audit/check_scopes.py --round 11``
+at it. It prints each "still leaves unset" and "unset and no card" gap. Pass
 ``<eval-ref>`` as eval/r11's tip and ``<head-ref>`` as a merge of the head
 with it: the eval ref is the null control, printing the gaps the head's
 ``objective.json`` must close.
 
 ``plants``: one met and one unmet plant per criteria file under
-``dev/governance/dimensions/criteria/``, each applying the statement's own
+``dev/governance/dimensions/criteria/``. Each applies the statement's own
 rule (D10 Q1's command over a planted copy of ``quality_scale.yaml``, D4
 P2's WCAG ratio, D5 C5's word count, D9 B1's 60 s budget times F = 5).
 Each line prints the plant, the measured value and FAILS or PASSES; a met

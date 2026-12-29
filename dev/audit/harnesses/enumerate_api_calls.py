@@ -11,11 +11,11 @@ this one the second reader of the same GITHUB_TOKEN bucket on every push to
 main. It runs `record_row.enumerate_merges` over SINCE..HEAD with `_api`
 replaced by a stub that logs each path and answers from the merge commits'
 own "Merge pull request #N" subjects (both `/commits/<sha>/pulls` and
-`/pulls/<n>`, so either shape of the function completes); no request leaves
-the host. It REFUSES (rc 1) a window holding merges that it read nothing for,
-and a merge whose subject names no pull request, rather than print a count
-that measured nothing. A null control is an empty window: SINCE=HEAD reads 0.
-`count(since, cwd)` is the same reading at the HEAD of any checkout, so
+`/pulls/<n>`, so either shape completes). No request leaves the host.
+It REFUSES (rc 1) a window holding merges that it read nothing for, and a
+merge whose subject names no pull request, rather than print a count that
+measured nothing. A null control is an empty window: SINCE=HEAD reads 0.
+Function `count(since, cwd)` reads the same at the HEAD of any checkout, so
 record_burst_replay.py reads each push's tip through it (a no-checkout
 worktree) rather than a formula of its own.
 """

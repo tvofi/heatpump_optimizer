@@ -269,7 +269,7 @@ else {
   // resolving ref over an empty window, rc=0, unmarked -- would be
   // unsatisfiable offline. The value is a fixture, not a credential; the
   // windows below reach no network, the bad one because it does not resolve and
-  // the null control because HEAD..origin/main is empty in this clone.
+  // the null control because origin/main..origin/main is empty by construction.
   const recEnv = { ...process.env, GITHUB_TOKEN: 'envmatrix-fixture-not-a-credential' }
   const rec = sh('node', [program(badref.dir, 'policy_lint.mjs'), '--record', '--since', BAD_REF], { cwd: badref.dir, env: recEnv })
   add('since-ref / --record refuses an underivable window instead of counting zero errors over it',
@@ -283,12 +283,15 @@ else {
       st.rc === 2 && marked(st.out) && !/WOULD OPEN/.test(st.out),
       `rc=${st.rc} (want 2) marker=${marked(st.out)} wouldOpen=${/WOULD OPEN/.test(st.out)}; ${why(st.out)}`)
   // THE NULL CONTROL, and the row that separates this guard from an over-fire.
-  // `HEAD` resolves and, in this clone, names a window with nothing in it: the
-  // same zero, the opposite verdict. A guard that refused here would have
-  // converted a silent zero into a noisy lie.
-  const okRef = sh('node', [program(badref.dir, 'policy_lint.mjs'), '--record', '--since', 'HEAD'], { cwd: badref.dir, env: recEnv })
+  // `origin/main` resolves and names an empty window by construction
+  // (`origin/main..origin/main`), even when `HEAD` lags `origin/main` across
+  // unrecorded merges (matching `policy_lint.mjs`'s `emptyWindow = mainRef()`).
+  // A guard that refused here would have converted a silent zero into a noisy
+  // lie; passing `HEAD` instead falsely failed whenever `origin/main` held
+  // merges without `dev/programme/delivery/<N>.md` rows ahead of `HEAD`.
+  const okRef = sh('node', [program(badref.dir, 'policy_lint.mjs'), '--record', '--since', 'origin/main'], { cwd: badref.dir, env: recEnv })
   add('since-ref / a ref that DOES resolve over an empty window still measures, unmarked',
-      okRef.rc === 0 && !marked(okRef.out) && /RECORD: \d+ merged pull request/.test(okRef.out),
+      okRef.rc === 0 && !marked(okRef.out) && /RECORD: 0 merged pull request/.test(okRef.out),
       `rc=${okRef.rc} (want 0) marker=${marked(okRef.out)}; ${why(okRef.out)}`)
 }
 
@@ -296,7 +299,7 @@ else {
 //
 // THE ROW ROSTER, named one by one. A count is satisfied by a duplicate and by
 // a swap -- #614's round 3 measured exactly that on another check -- so the
-// thirteen outcomes this matrix declares are listed, and a run whose row set is
+// outcomes this matrix declares are listed, and a run whose row set is
 // not this set fails whichever way it differs. Deleting an `add(...)` call
 // leaves its name here with nothing to satisfy it, which is the point: the
 // roster cannot be maintained by the same edit that removes the row.
@@ -326,7 +329,7 @@ const bad = rows.filter((r) => !r.ok)
 const seen = new Set(rows.map((r) => r.name))
 const missing = DECLARED_ROWS.filter((n) => !seen.has(n))
 // A SET loses duplicates, so a row added twice satisfies both lists below while
-// the run reports fourteen outcomes against a thirteen-name roster -- the one
+// the run reports more outcomes than the roster names -- the one
 // case a plain count would have caught, missed by the check whose comment says a
 // count is satisfied by a duplicate. #659's round 1 drove it. The length check
 // is what makes the pair complete: names for a swap, count for a duplicate.

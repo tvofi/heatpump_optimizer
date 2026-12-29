@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/rooms.py:_resolve_groups BOOLOP 4d3a3948",
+  "killed_by": "tests/features_cycle.py",
+  "old": "    before = previous.groups if previous is not None and previous.groups else [None] * k",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`before = previous.groups if previous is not None or previous.groups else [None] * k`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=1."
+}

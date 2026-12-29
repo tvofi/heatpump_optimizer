@@ -8,23 +8,23 @@ division whose divisor is COP-shaped (heat to power) or a product with a
 COP-shaped factor (power to heat), as a ``BinOp`` or an augmented
 assignment. COP-shaped: a name, attribute, call or subscript whose
 identifier contains ``cop`` (any case), but not ``copy`` or ``scope`` and not
-one of the conversion helpers themselves; a product of such terms
-(``cop * dt``); or a ``max``/``min``/``float``/``abs`` wrapping one
+one of the conversion helpers themselves. Also COP-shaped: a product of such
+terms (``cop * dt``), or a ``max``/``min``/``float``/``abs`` wrapping one
 (``max(dt * cop_j, 1e-6)``). Only the outermost hit of a nested pair is
 printed, so ``take / (cop * dt)`` is one hit, not two. Each line is
 ``file:line:function:DIV|MUL:ROUTED|PLAIN: expression``; the function
-anchors the hit when a line shifts. ``ROUTED`` marks a hit that goes through
-a helper: an argument of one, or an expression with a helper call in an
-operand (``cop * heat_per_cop_kw(...)``). Every call of a helper is printed
+anchors the hit when a line shifts. Tag ``ROUTED`` marks a hit that goes
+through a helper: an argument of one, or an expression with a helper call in
+an operand (``cop * heat_per_cop_kw(...)``). Every call of a helper is printed
 too, as ``CALL:ROUTED``, so a conversion written as one call
 (``delivered_heat_kw(params, cop, p)``) is still a listed seam. The last two
 lines count the hits, and the PLAIN ones among them.
 
 The rule is lexical by design: it over-fires on COP-named constants that are
 not a coefficient of performance (``COP_HEALTH_THRESHOLD``), which a
-disposition answers, and it cannot see a COP that was renamed before the
-conversion (a ``heat_per_kwh`` variable), which is why the heat-per-COP
-helpers in ``thermal_model.py`` are the only sanctioned conversion route.
+disposition answers. It cannot see a COP renamed before conversion (a
+``heat_per_kwh`` variable), which is why the heat-per-COP helpers in
+``thermal_model.py`` are the only sanctioned conversion route.
 """
 from __future__ import annotations
 

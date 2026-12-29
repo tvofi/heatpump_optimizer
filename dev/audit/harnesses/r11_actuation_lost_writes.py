@@ -88,7 +88,7 @@ async def arm_frequency(ha):
     c._ctx = SimpleNamespace(_config=SimpleNamespace(compressor_freq_entity=eid))
     c._freq_mode = lambda: co_mod.FREQ_MODE_CONTROL
     c._freq_entity_reading = lambda: (None, 20.0, 90.0, "probe")
-    c._freq_map = SimpleNamespace(recommend=lambda *_: 55.0)
+    c._learned = SimpleNamespace(freq_map=SimpleNamespace(recommend=lambda *_: 55.0))
     c._commanded_power = lambda: 3.0
     c._freq_last_write, c._freq_watchdog = None, FrequencyWatchdog()
     t0, orig_now, orig_arm = dt_util.now(), dt_util.now, co_mod.off_restore.async_arm
@@ -111,7 +111,8 @@ async def arm_valve(ha):
                              comfort_ceiling=22.0, two_zone_enabled=False)
     cfg = SimpleNamespace(mixing_valve_write_entity=eid, mixing_valve_write_target_kind="indoor")
     c._ctx = SimpleNamespace(_thermal_params=params, _config=cfg)
-    c._current_action, c._valve_target = None, mixing_valve.ValveTarget(0.1)
+    c._pipeline.hub.run_action(None)
+    c._valve_target = mixing_valve.ValveTarget(0.1)
     orig_arm = co_mod.off_restore.async_arm
     c.hass.states.s[eid] = "unavailable"
     try:

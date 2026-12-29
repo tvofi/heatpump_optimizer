@@ -203,6 +203,34 @@ def git_cases(m, tests: Path, r: dict) -> None:
             lambda: side() and m.round_baselines(repo, 2) == ([rows[0]["sha"]], []))
         r["plan history: a register first added on a branch is no register"] = chk(
             lambda: side() and m.plan_history(repo, 3, {})["register"] is None)
+        # round_baselines POSIX ERE check (on round5 so round2 assertions stay unchanged)
+        r5 = repo / rounds.format(5) / "LEADS.json"
+        r5.parent.mkdir(parents=True, exist_ok=True)
+        r5.write_text('{"baseline_sha": "111111111111"}\n'
+                      '{"baseline_sha":\t"222222222222"}\n'
+                      '{"baseline_sha":"333333333333"}\n'
+                      '{"baseline_sha":s"444444444444"}\n')
+        subprocess.run(["git", "add", "-A"], cwd=repo, env=env, check=True)
+        subprocess.run(["git", "commit", "-q", "-m", "round5 posix baselines"],
+                       cwd=repo, env=dict(env, GIT_COMMITTER_DATE=f"{T0 + 31 * H} +0000",
+                                          GIT_AUTHOR_DATE=f"{T0 + 31 * H} +0000"), check=True)
+        subprocess.run(["git", "update-ref", "refs/remotes/origin/main", "HEAD"], cwd=repo, env=env, check=True)
+        seen_cmds, real_run = [], m.subprocess.run
+
+        def spy_run(cmd, *a, **kw):
+            seen_cmds.append(list(cmd))
+            return real_run(cmd, *a, **kw)
+
+        m.subprocess.run = spy_run
+        try:
+            _, bad5 = m.round_baselines(repo, 5)
+        finally:
+            m.subprocess.run = real_run
+        grep_cmd = next((c for c in seen_cmds if c[:2] == ["git", "grep"]), [])
+        grep_pat = grep_cmd[grep_cmd.index("-E") + 1] if "-E" in grep_cmd else ""
+        r["round_baselines: git grep -E receives a POSIX pattern matching space, tab and empty but not s"] = chk(
+            lambda: r"\s" not in grep_pat and "[[:space:]]" in grep_pat
+            and bad5 == ["111111111111", "222222222222", "333333333333"])
 
 
 def producer_cases(m, tests: Path, repo: Path, td: Path, r: dict) -> None:
@@ -226,22 +254,154 @@ def producer_cases(m, tests: Path, repo: Path, td: Path, r: dict) -> None:
     obj = repo / "dev/audit/config/objective.json"
     obj.parent.mkdir(parents=True, exist_ok=True)
 
-    def report(value) -> list[str]:
+    def report(value, *more, read="closure_slip ") -> list[str]:
         obj.write_text(json.dumps({"thresholds": {"closure_slip_ceiling": {"value": value, "proposed": 0.2}}}))
         out, clock = io.StringIO(), m.time
         m.time = type("Clock", (), {"time": staticmethod(lambda: T0 + 40 * D)})  # round 2 stays open to T0 + 40 days
         try:
             with contextlib.redirect_stdout(out):
-                rc = m.main(["report", "--round", "2", "--dir", str(d), "--repo", str(repo)])
+                rc = m.main(["report", "--round", "2", "--dir", str(d), "--repo", str(repo), *more])
         finally:
             m.time = clock
-        return [ln for ln in out.getvalue().splitlines() if rc == 0 and ln.startswith("closure_slip ")]
+        return [ln for ln in out.getvalue().splitlines() if rc == 0 and ln.startswith(read)]
     slip = ("closure_slip 0.92 days per day (1.00 days later over 1.08 days of plan history after the register, "
             "2 daily samples of 3 pages; net +1.00 days; 1 pages without a forecast; {}; round start to closure "
             "5.9 days (forecast); 1 groups deferred out)")
     r["report --round: a set ceiling is read from objective.json's value"] = chk(
         lambda: report(0.5) == [slip.format("over the ceiling 0.5")])
     r["report --round: a null ceiling is undecided"] = chk(lambda: report(None) == [slip.format("ceiling unset, undecided")])
+    r["report: coverage prints once, with the round's window and never per week"] = chk(
+        lambda: [ln.split()[:2] for ln in report(None, "--weeks", read=("coverage ", "== "))][:3] ==
+        [["==", "window"], ["coverage", "unread"], ["==", "week"]]
+        and len(report(None, "--weeks", read="coverage ")) == 1)
+
+
+def coverage_cases(m, tests: Path, r: dict) -> None:
+    """The coverage read over a throwaway origin/main: planted reports, one edit of one row at a time."""
+    sys.path.insert(0, str(tests))
+    from throwaway_git import throwaway_git_init
+    rd = "dev/audit/rounds/round2/"
+    with tempfile.TemporaryDirectory() as td:
+        repo = Path(td) / "repo"
+        repo.mkdir()
+        env = throwaway_git_init(repo, "-q", "-b", "main")
+        sh = lambda *a: subprocess.run(["git", *a], cwd=repo, env=env, check=True, capture_output=True, text=True).stdout.strip()
+
+        def commit(files: dict) -> str:
+            for f, text in files.items():
+                (repo / f).parent.mkdir(parents=True, exist_ok=True)
+                (repo / f).unlink(missing_ok=True) if text is None else (repo / f).write_text(text)
+            sh("add", "-A")
+            sh("commit", "-q", "--allow-empty", "-m", "c")
+            sh("update-ref", "refs/remotes/origin/main", "HEAD")
+            return sh("rev-parse", "HEAD")
+
+        old = commit({"dev/audit/config/rotation.json": json.dumps({"_rule": "x", "D1": {"steps": ["M1", "M2"]}, "D2": {"steps": ["M1"]}}),
+                      "tests/closures.json": json.dumps({"closures": {"tests/t.py": ["src/moved.py"], "tests/u.py": ["src/a.py"], "tests/v.py": ["src/a.py"]}}),
+                      **{f: "1\n" for f in ("src/a.py", "src/moved.py", "src/gone.py", "x/same.py", "y/same.py", "top.py", "x/top.py", "tests/t.py", "tests/u.py", "tests/v.py", "NOTICE", "tools/git")}})
+        base = commit({"src/moved.py": "2\n", "src/gone.py": None, "NOTICE": "2\n", "tests/closures.json": json.dumps(
+            {"closures": {"tests/t.py": ["src/moved.py"], "tests/u.py": ["src/a.py"], "tests/v.py": ["src/moved.py"]}})})
+        row = lambda step, ex, un, left=(): {"step": step, "examined": ex, "universe": un, "not_reached": list(left)}
+        whole = {"D1-s1": [row("D1.M1", 4, 4), row("D1.M2", 3, 3)], "D2-s1": [row("D2.M1", 5, 5)]}
+
+        def read(seats: dict, more: dict | None = None, missing=(), sweep=None, base=base) -> list[str]:
+            """The lines over reports-B1.json holding `seats`, any further report file, and a sweep ledger."""
+            doc = lambda s, miss=(): json.dumps({"missing": list(miss), "reports": {k: v and {"baseline_sha": base, "coverage": v}
+                                                                                    for k, v in s.items()}})
+            files = {rd + "reports-B1.json": doc(seats, missing), rd + "reports-X.json": doc(more) if more else None,
+                     rd + "sweep_coverage.json": json.dumps(sweep) if sweep else None}
+            commit(files)
+            return m.coverage_lines({"n": 2, "repo": repo})
+
+        head = lambda k, n, x="": (f"coverage {k}/2 dimensions at 1 (round 2: the least examined/universe over each dimension's steps; "
+                                   f"{n} step rows on origin/main{x})")
+        one = "coverage D2 1.000 (1 steps)"
+        r["coverage null: a report set whose every row examined its universe reads 1 in every dimension"] = chk(
+            lambda: read(whole) == [head(2, 3), "coverage D1 1.000 (2 steps)", one])
+        r["coverage null: dropping one step's row reads 0 for that dimension alone"] = chk(
+            lambda: read(dict(whole, **{"D1-s1": whole["D1-s1"][:1]})) ==
+            [head(1, 2), "coverage D1 0.000 (2 steps; below 1: D1.M2 no row)", one])
+        r["coverage: a dimension no seat ran reads 0"] = chk(
+            lambda: read({"D1-s1": whole["D1-s1"]})[2] == "coverage D2 0.000 (1 steps; below 1: D2.M1 no row)")
+        r["coverage: the least step, floored so a share below 1 never prints 1"] = chk(
+            lambda: read(dict(whole, **{"D1-s1": [row("D1.M1", 2999, 3000), row("D1.M2", 9999, 10000)]}))[1] ==
+            "coverage D1 0.999 (2 steps; below 1: D1.M1 2999/3000, D1.M2 9999/10000)")
+        r["coverage: two seats of a step sum; a seat with nothing to examine adds nothing"] = chk(
+            lambda: read(dict(whole, **{"D2-s2": [row("D2.M1", 0, 5)], "D2-s3": [row("D2.M1", 0, 0)]}))[2] ==
+            "coverage D2 0.500 (1 steps; below 1: D2.M1 5/10)")
+        r["coverage: a step every seat found empty reads 0, and no sweep makes it narrower"] = chk(
+            lambda: read(dict(whole, **{"D2-s1": [row("D2.M1", 0, 0)]}))[2] == "coverage D2 0.000 (1 steps; below 1: D2.M1 0/0)")
+        r["coverage: one seat reported by two boxes counts its fullest row, never both"] = chk(
+            lambda: read(dict(whole, **{"D2-s1": [row("D2.M1", 1, 5)]}), more={"D2-s1": [row("D2.M1", 4, 5)]})[2] ==
+            "coverage D2 0.800 (1 steps; below 1: D2.M1 4/5)"
+            and read(dict(whole, **{"D2-s1": [row("D2.M1", 4, 5)]}), more={"D2-s1": [row("D2.M1", 1, 5)]})[2] ==
+            "coverage D2 0.800 (1 steps; below 1: D2.M1 4/5)")
+        r["coverage: a row whose counts do not close examines nothing"] = chk(
+            lambda: [read(dict(whole, **{"D2-s1": [row("D2.M1", ex, 5)]}))[2] for ex in (6, None, -1)] ==
+            ["coverage D2 0.000 (1 steps; below 1: D2.M1 0/5)"] * 3)
+        r["coverage: a row of no step rotation.json lists is beside"] = chk(
+            lambda: read(dict(whole, **{"D1-s2": [row("D1.M9", 0, 5)]}))[:2] ==
+            [head(2, 4, "; 1 name no step of dev/audit/config/rotation.json"), "coverage D1 1.000 (2 steps)"])
+        r["coverage: a seat missing from every report leaves its dimension unread; one another box reported does not"] = chk(
+            lambda: read(whole, missing=["D1-s2", "D2-s1"])[:3] ==
+            [head(1, 3), "coverage D1 unread (no report from D1-s2)", one])
+        r["coverage: a report with no coverage rows adds none; rows that state no universe (rounds 9 and 10) leave the read unread"] = chk(
+            lambda: read(whole, more={"D1-s3": None, "D2-s4": []})[0] == head(2, 3)
+            and read(dict(whole, **{"D1-s3": [{"step": "D1.M1", "depth": "deep"}]})) == ["coverage unread (round 2: 1 step rows state no universe)"])
+        r["coverage: a round with no report, and no round, are unread"] = chk(
+            lambda: [x.split(" (")[0] for rnd in ({"n": 7, "repo": repo}, None) for x in m.coverage_lines(rnd)] == ["coverage unread"] * 2)
+
+        # the intake sweep's carry (0018 section 2, the trimmed round's amendment)
+        items = ["src/a.py:3 f", "a.py: g", "src/moved.py:1", "src/gone.py", "tests/t.py", "tests/u.py::x", "same.py", "level no_file"]
+        trim = {"D1-s1": [row("D1.M1", 2, 10, items), row("D1.M2", 3, 3)], "D2-s1": whole["D2-s1"]}
+        led = lambda ex=10, un=10, **k: dict({"from": old, "whole_scope": ["D2"], "steps": {"D1.M1": {"universe": un, "examined": ex},
+                                                                                          "D2.M1": {"universe": 5, "examined": 5}}}, **k)
+        r["coverage carry: only a cell whose file and closure reads are unchanged since the sweep counts"] = chk(
+            lambda: read(trim, sweep=led())[1] == "coverage D1 0.500 (2 steps; below 1: D1.M1 5/10; carried from the sweep: D1.M1 3)")
+        # each item is a cell of its own in one row, so the count carried is the count of items credited
+        def credited(its: list) -> int:
+            n = len(its)
+            line = read(dict(trim, **{"D1-s1": [row("D1.M1", 0, n, its), row("D1.M2", 3, 3)]}), sweep=led(ex=n, un=n))[1]
+            return int(line.split("D1.M1 ")[-1].rstrip(")")) if "carried" in line else 0
+        r["coverage carry: a cell naming a changed file beside an unchanged one is not credited, whichever comes first"] = chk(
+            lambda: credited(["src/a.py and src/moved.py", "src/moved.py and src/a.py", "a.py, moved.py", "src/a.py, NOTICE"]) == 0)
+        marks = ["{}.", "{}...", "./{}", "(see {}.)", "`{}`", "**{}**", "_{}_", "{}'s", "{}-", "{}:3-5", "{}@abc1", "b/{}", "../{}", "/w/{}", "{}/"]
+        names = ["src/moved.py", "moved.py", "src/gone.py", "NOTICE", "src/Moved.PY", "src\\moved.py", "src/moved", "src/mov-\ned.py",
+                 "src/{a,moved}.py", "src/*.py", "src/", "*.py", "src/a.py+src/moved.py", "a.py-moved.py"]
+        r["coverage carry: no spelling of a changed file is credited beside an unchanged one"] = chk(
+            lambda: credited([pair for k in marks for x in names for w in [k.replace("{}", x)]
+                              for pair in (f"src/a.py and {w}", f"{w} and src/a.py")]) == 0)
+        plain = ["src/a.py.", "./src/a.py", "(see src/a.py.)", "`a.py`: level 0.5, e.g. the read-only half", "src/a.py: git blame"]
+        r["coverage carry null: an unchanged file is credited in the same punctuation and beside plain words"] = chk(
+            lambda: credited(plain) == len(plain))
+        r["coverage carry: a word that is also an extensionless file's name names no file by itself"] = chk(
+            lambda: credited(["the git history"]) == 0)
+        r["coverage carry: the closure is the baseline's, not the sweep's"] = chk(lambda: credited(["tests/v.py"]) == 0)
+        r["coverage carry null: without the sweep's ledger nothing is carried"] = chk(
+            lambda: read(trim)[1] == "coverage D1 0.200 (2 steps; below 1: D1.M1 2/10)")
+        r["coverage carry null: a step the sweep did not finish or did not run carries nothing"] = chk(
+            lambda: [read(trim, sweep=x)[1] for x in (led(ex=9), led(ex=0, un=0), led(steps={}))] ==
+            ["coverage D1 0.200 (2 steps; below 1: D1.M1 2/10)"] * 3)
+        r["coverage carry: a step of one cell carries it"] = chk(
+            lambda: read(dict(trim, **{"D1-s1": [row("D1.M1", 0, 1, ["src/a.py"]), row("D1.M2", 3, 3)]}), sweep=led(ex=1, un=1))[1] ==
+            "coverage D1 1.000 (2 steps; carried from the sweep: D1.M1 1)")
+        r["coverage carry null: a whole-scope dimension carries nothing"] = chk(
+            lambda: read(dict(whole, **{"D2-s1": [row("D2.M1", 4, 5, ["src/a.py"])]}), sweep=led())[2] ==
+            "coverage D2 0.800 (1 steps; below 1: D2.M1 4/5)")
+        r["coverage carry: a grouped item counts its cells, and a list that does not close carries nothing"] = chk(
+            lambda: [read(dict(trim, **{"D1-s1": [row("D1.M1", 2, 10, left), row("D1.M2", 3, 3)]}), sweep=led())[1] for left in
+                     (["src/a.py (6 units)", "src/moved.py (2 units)"], ["src/a.py (6 units)", "src/moved.py (1 units)"])] ==
+            ["coverage D1 0.800 (2 steps; below 1: D1.M1 8/10; carried from the sweep: D1.M1 6)",
+             "coverage D1 0.200 (2 steps; below 1: D1.M1 2/10)"])
+        r["coverage carry: a full path names its own file, whatever others share its name"] = chk(
+            lambda: read(dict(trim, **{"D1-s1": [row("D1.M1", 9, 10, ["top.py"]), row("D1.M2", 3, 3)]}), sweep=led())[1] ==
+            "coverage D1 1.000 (2 steps; carried from the sweep: D1.M1 1)")
+        r["coverage carry: a step reported over fewer cells than the sweep's says so"] = chk(
+            lambda: read(trim, sweep=led(ex=12, un=12))[1].endswith("; fewer cells than the sweep's: D1.M1 10 of 12)"))
+        r["coverage carry: a baseline or sweep commit this clone does not hold leaves the read unread"] = chk(
+            lambda: [read(trim, sweep=led(**k), base=b) for k, b in (({"from": "0" * 40}, base), ({}, "1" * 40))] ==
+            [[f"coverage unread (round 2: the sweep's carry needs {x} in this clone)"]
+             for x in (f"{'0' * 10} and {base[:10]}", f"{old[:10]} and {'1' * 10}")])
 
 
 def cases(m, tests: Path) -> dict[str, bool]:
@@ -348,6 +508,8 @@ def cases(m, tests: Path) -> dict[str, bool]:
         m.fetch_runs(out, "o/r", T0, fake)
         r["producer: a listing cached at the run's latest attempt is not fetched again"] = len(calls) == 1
     slip_cases(m, r)
+    coverage_cases(m, tests, r)
+    resume_cases(m, tests, r)
     git_cases(m, tests, r)
     return r
 
@@ -390,13 +552,234 @@ def slip_cases(m, r: dict) -> None:
             == ["closure_slip unread"] * 4)
 
 
+def resume_cases(m, tests: Path, r: dict) -> None:
+    ci_dir = str(tests.parent / "tools/ci")
+    if ci_dir not in sys.path:
+        sys.path.insert(0, ci_dir)
+    import ghapi
+
+    def run_row(rid: int, offset_s: float, event="pull_request", branch="feat", concl="success"):
+        t = m.datetime.fromtimestamp(T0 + offset_s, m.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        return {"id": rid, "created_at": t, "conclusion": concl, "run_attempt": 1, "event": event, "head_branch": branch}
+
+    job_ok = [{"name": "gate", "conclusion": "success", "run_attempt": 1, "started_at": None, "completed_at": None}]
+
+    with tempfile.TemporaryDirectory() as td:
+        td_p = Path(td)
+        # 1. >400 uncached runs fetched in one pass, concluded main push runs first, then other main push runs, then PR runs
+        rows = [run_row(i, i) for i in range(1, 403)] + [
+            run_row(500, 500, event="push", branch="main", concl="cancelled"),
+            run_row(501, 501, event="push", branch="main", concl="success"),
+            run_row(502, 502, event="push", branch="main", concl="failure"),
+        ]
+        order: list[int] = []
+
+        def fake_many(path, params):
+            if path.endswith("/runs"):
+                return rows
+            order.append(int(path.split("/")[-2]))
+            return job_ok
+
+        d1 = td_p / "many"
+        order_box: list[list[int]] = []
+
+        def run_many():
+            order.clear()
+            order_box.append(m.fetch_runs(d1, "o/r", T0, fake_many))
+            return order_box[-1] == [] and len(order) == 405 and all(
+                (d1 / "jobs" / f"jobs_{x['id']}.json").exists() for x in rows)
+
+        r["producer: fetches past 400 uncached job listings in one pass"] = chk(run_many)
+        r["producer: concluded main push runs fetch before cancelled main and PR runs"] = chk(
+            lambda: order[:3] == [501, 502, 500])
+
+        # 2. Transient ApiError on first run skips to the rest and succeeds on retry
+        trio = [run_row(1, 1), run_row(2, 2), run_row(3, 3)]
+        t_calls: list[int] = []
+
+        def fake_transient(path, params):
+            if path.endswith("/runs"):
+                return trio
+            rid = int(path.split("/")[-2])
+            t_calls.append(rid)
+            if rid == 1 and t_calls.count(1) == 1:
+                raise ghapi.ApiError(path, 502, "Server Error")
+            return job_ok
+
+        d2 = td_p / "transient"
+
+        def run_transient():
+            t_calls.clear()
+            notes2 = m.fetch_runs(d2, "o/r", T0, fake_transient)
+            return notes2 == [] and t_calls == [1, 2, 3, 1] and all(
+                (d2 / "jobs" / f"jobs_{i}.json").exists() for i in (1, 2, 3))
+
+        r["producer: transient job-listing ApiError skips to the rest and succeeds on retry"] = chk(run_transient)
+
+        # 3. Persistent ApiError and transport error cache the rest, leave failed runs uncached, and report them
+        p_calls: list[int] = []
+
+        def fake_persist(path, params):
+            if path.endswith("/runs"):
+                return trio
+            rid = int(path.split("/")[-2])
+            p_calls.append(rid)
+            if rid == 1:
+                raise ghapi.ApiError(path, 502, "Server Error")
+            if rid == 2:
+                raise TimeoutError("timed out")
+            return job_ok
+
+        d3 = td_p / "persist"
+
+        def run_persist():
+            p_calls.clear()
+            notes3 = m.fetch_runs(d3, "o/r", T0, fake_persist)
+            return (p_calls == [1, 2, 3, 1, 2]
+                    and (d3 / "jobs" / "jobs_3.json").exists()
+                    and not (d3 / "jobs" / "jobs_1.json").exists()
+                    and not (d3 / "jobs" / "jobs_2.json").exists()
+                    and len(notes3) == 1 and "2 job listing(s) failed" in notes3[0] and "1, 2" in notes3[0])
+
+        r["producer: persistent job-listing failure caches the rest, leaves failed runs uncached, and reports them"] = chk(run_persist)
+
+        # 4. RateLimited stops fetching immediately after saving earlier runs
+        rl_calls: list[int] = []
+
+        def fake_rl(path, params):
+            if path.endswith("/runs"):
+                return trio
+            rid = int(path.split("/")[-2])
+            rl_calls.append(rid)
+            if rid == 2:
+                raise ghapi.RateLimited(path, 1800000999, "limit")
+            return job_ok
+
+        d4 = td_p / "rl"
+
+        def run_rl():
+            rl_calls.clear()
+            notes4 = m.fetch_runs(d4, "o/r", T0, fake_rl)
+            return (rl_calls == [1, 2]
+                    and (d4 / "jobs" / "jobs_1.json").exists()
+                    and not (d4 / "jobs" / "jobs_2.json").exists()
+                    and not (d4 / "jobs" / "jobs_3.json").exists()
+                    and len(notes4) == 1 and "1800000999" in notes4[0] and "2 job listing(s) left" in notes4[0])
+
+        r["producer: RateLimited stops fetching after saving earlier runs and reports remaining"] = chk(run_rl)
+
+        # 5. RUN_LIST_CAP splitting & guards (using cap=3; burst at 10,11,12,12 exercises inner high-half split at mid+1)
+        burst = [run_row(10 + i, s) for i, s in enumerate((0, 1, 2, 3, 4, 5, 6, 10, 11, 12, 12))]
+        old_cap = m.RUN_LIST_CAP if hasattr(m, "RUN_LIST_CAP") else None
+
+        def fake_capped(path, params):
+            if path.endswith("/runs"):
+                c = params["created"]
+                if c.startswith(">="):
+                    lo = m.epoch(c[2:])
+                    hit = [x for x in burst if m.epoch(x["created_at"]) >= lo]
+                else:
+                    a_s, b_s = c.split("..")
+                    hit = [x for x in burst if m.epoch(a_s) <= m.epoch(x["created_at"]) <= m.epoch(b_s)]
+                return sorted(hit, key=lambda x: (x["created_at"], x["id"]), reverse=True)[:3]
+            return job_ok
+
+        try:
+            m.RUN_LIST_CAP = 3
+            d5 = td_p / "cap"
+
+            def run_cap():
+                notes5 = m.fetch_runs(d5, "o/r", T0, fake_capped)
+                ids5 = [x["id"] for x in (m.read_json(d5 / "ci_runs.json") or [])]
+                return old_cap == 1000 and notes5 == [] and ids5 == list(range(20, 9, -1)) and all(
+                    (d5 / "jobs" / f"jobs_{i}.json").exists() for i in ids5)
+
+            r["producer: listing hitting RUN_LIST_CAP splits created range and deduplicates runs"] = chk(run_cap)
+
+            def fake_ignore(path, params):
+                return [run_row(20, 0), run_row(21, 5), run_row(22, 10)] if path.endswith("/runs") else job_ok
+
+            def run_ignore():
+                notes6 = m.fetch_runs(td_p / "ign", "o/r", T0, fake_ignore)
+                return len(notes6) == 1 and "ignored created filter" in notes6[0]
+
+            r["producer: listing ignoring created filter stops splitting and reports capped"] = chk(run_ignore)
+
+            same_s = [run_row(30, 0), run_row(31, 0), run_row(32, 0)]
+
+            def run_same():
+                notes7 = m.fetch_runs(td_p / "same", "o/r", T0,
+                                      lambda path, params: same_s if path.endswith("/runs") else job_ok)
+                return len(notes7) == 1 and "in 2027-01-15T08:00:00Z" in notes7[0]
+
+            r["producer: listing hitting RUN_LIST_CAP inside one second stops splitting and reports capped"] = chk(run_same)
+
+            inner_tie = [run_row(40, 0), run_row(41, 0), run_row(42, 0), run_row(43, 1)]
+
+            def fake_inner_tie(path, params):
+                if not path.endswith("/runs"):
+                    return job_ok
+                c = params["created"]
+                if c.startswith(">="):
+                    hit = inner_tie
+                else:
+                    a_s, b_s = c.split("..")
+                    hit = [x for x in inner_tie if m.epoch(a_s) <= m.epoch(x["created_at"]) <= m.epoch(b_s)]
+                return sorted(hit, key=lambda x: (x["created_at"], x["id"]), reverse=True)[:3]
+
+            def run_inner_tie():
+                notes8 = m.fetch_runs(td_p / "tie", "o/r", T0, fake_inner_tie)
+                return len(notes8) == 1 and "in 2027-01-15T08:00:00Z" in notes8[0]
+
+            r["producer: inner split hitting RUN_LIST_CAP in one second stops and reports capped"] = chk(run_inner_tie)
+        finally:
+            if old_cap is None:
+                if hasattr(m, "RUN_LIST_CAP"):
+                    delattr(m, "RUN_LIST_CAP")
+            else:
+                m.RUN_LIST_CAP = old_cap
+
+        # 5b. Failure note truncates sample at 10 run IDs
+        def fail_n(n: int) -> list[str]:
+            many_bad = [run_row(100 + i, i) for i in range(n)]
+
+            def fake_fail(path, params):
+                if path.endswith("/runs"):
+                    return many_bad
+                raise ghapi.ApiError(path, 502, "Server Error")
+
+            return m.fetch_runs(td_p / f"fail{n}", "o/r", T0, fake_fail)
+
+        r["producer: failure note shows up to 10 ids and summarizes the rest"] = chk(
+            lambda: (lambda n10, n11: len(n10) == 1 and "(+" not in n10[0] and "109" in n10[0]
+                     and len(n11) == 1 and "(+1 more)" in n11[0]
+                     and "110" not in n11[0].split("; last:")[0])(fail_n(10), fail_n(11)))
+
+        # 6. main(["produce", ...]) exits 1 with stderr note when notes are non-empty, 0 when empty
+        old_prod = m.produce
+        try:
+            err_buf = io.StringIO()
+            m.produce = lambda *a: ["round_metrics: 1 job listing(s) failed (9); ledger stays partial"]
+            with contextlib.redirect_stderr(err_buf):
+                rc_bad = m.main(["produce", "--dir", str(td_p), "--repo", str(td_p), "--gh-repo", "o/r"])
+            m.produce = lambda *a: []
+            out_buf = io.StringIO()
+            with contextlib.redirect_stdout(out_buf):
+                rc_ok = m.main(["produce", "--dir", str(td_p), "--repo", str(td_p), "--gh-repo", "o/r"])
+            r["producer cli: non-empty notes exit 1 on stderr, empty notes exit 0 quietly"] = chk(
+                lambda: rc_bad == 1 and "1 job listing(s) failed" in err_buf.getvalue()
+                and rc_ok == 0 and out_buf.getvalue() == "")
+        finally:
+            m.produce = old_prod
+
+
 #: (needle in round_metrics.py, replacement, the case that must fail). One per predicate.
 MUTANTS = {
     "rank index": ("math.ceil(p * len(s)) - 1", "math.floor(p * len(s))", "rank: nearest rank"),
     "lead latest per group": ('key=lambda r: r["ct"])', 'key=lambda r: -r["ct"])', "lead_time: the latest merge"),
     "lead unknowable kept": ("hrs = [h for h in hrs if h >= 0]", "hrs = hrs", "lead_time: the latest merge"),
     "lead class filter": ('if r["class"] == cls and a <= r["ct"] < b', 'if a <= r["ct"] < b', "lead_time: each class"),
-    "green concluded": ('if r["c"] in ("success", "failure")', 'if r["c"] != "x"', "product_green: concluded runs"),
+    "green concluded": ('for r in runs if r["c"] in CONCLUDED', 'for r in runs if r["c"] != "x"', "product_green: concluded runs"),
     "green gate": ('ok = sum(gate.get(r["id"]) == "success" for r in w)', 'ok = sum(r["c"] == "success" for r in w)',
                    "product_green: a run failing outside"),
     "green partial ledger": ("    if any(a <= epoch(r[\"t\"]) for r in blind):", "    if False:",
@@ -421,6 +804,28 @@ MUTANTS = {
     "producer first pull request": ('for q in r.get("pull_requests") or []), None)', 'for q in reversed(r.get("pull_requests") or [])), None)',
                                     "producer: ci_runs.json keeps"),
     "producer cache": ('.get("attempt") != r["attempt"]]', ".get(\"attempt\") is not None or True]", "producer: a listing cached"),
+    "producer main priority": ('todo.sort(key=lambda r: (0 if r["id"] in concluded_main else 1 if r["id"] in main_ids else 2))',
+                               "pass", "producer: concluded main push runs fetch before"),
+    "producer retry pass": ("for attempt in range(JOB_RETRY_PASSES + 1):", "for attempt in range(1):",
+                            "producer: transient job-listing ApiError skips"),
+    "producer per-run skip": ("except (ghapi.ApiError, *ghapi.TRANSPORT) as exc:",
+                              "except TimeoutError as exc:",
+                              "producer: transient job-listing ApiError skips"),
+    "producer per-run transport": ("except (ghapi.ApiError, *ghapi.TRANSPORT) as exc:",
+                                   "except ghapi.ApiError as exc:",
+                                   "producer: persistent job-listing failure caches"),
+    "producer rate limit stops": ("return notes\n            except (ghapi.ApiError",
+                                  "continue\n            except (ghapi.ApiError",
+                                  "producer: RateLimited stops fetching"),
+    "producer run cap split": ("if len(first) < RUN_LIST_CAP:", "if True:",
+                               "producer: listing hitting RUN_LIST_CAP splits"),
+    "producer ignore-filter guard": ("if any(not (a <= epoch(r[\"created_at\"]) <= b) for r in chunk):",
+                                     "if False:",
+                                     "producer: listing ignoring created filter"),
+    "producer same-second guard": ("if lo >= hi:", "if False:",
+                                   "producer: listing hitting RUN_LIST_CAP inside one second"),
+    "producer cli exit 1": ("            return 1\n", "            return 0\n",
+                            "producer cli: non-empty notes exit 1"),
     "window open": ('(b if b is not None else now)', "now", "window: a closed round"),
     "week span": ("min(t + WEEK_S, b)", "t + WEEK_S", "weeks:"),
     "slip later only": ("max(0.0, q[1] - p[1])", "(q[1] - p[1])", "closure_slip: later moves only"),
@@ -440,7 +845,11 @@ MUTANTS = {
     "groups json write": ('    write(d / "groups.json", json.dumps({g["group"]',
                           '    (lambda *a: None)(d / "groups.json", json.dumps({g["group"]', "producer: groups.json"),
     "plans json write": ('    write(d / "plans.json", json.dumps(plans, sort_keys=True))\n', "", "producer: plans.json"),
-    "baselines ref": ('BASELINE.pattern, "origin/main"', 'BASELINE.pattern, "HEAD"', "unexamined: the baselines are origin/main's"),
+    "baselines posix": ('BASELINE_ERE, "origin/main"', 'BASELINE.pattern, "origin/main"',
+                        "round_baselines: git grep -E receives a POSIX pattern"),
+    "baselines ref": ('"origin/main", "--", f"dev/audit/rounds/round{n}/"',
+                      '"HEAD", "--", f"dev/audit/rounds/round{n}/"',
+                      "unexamined: the baselines are origin/main's"),
     "register ref": ('"--format=%ct", "origin/main", "--"', '"--format=%ct", "--all", "--"',
                      "plan history: a register first added on a branch"),
     "slip ceiling": ("slip <= cap", "slip >= cap", "closure_slip: later moves only"),
@@ -454,8 +863,64 @@ MUTANTS = {
     "unexamined kind": ('(groups.get(r["group"]) or {}).get("kind")', "None", "unexamined: production merges"),
     "plan register first add": ("int(reg[-1])", "int(reg[0])", "plan history: one forecast"),
     "plan incremental": ('f"{old}..{tip}" if inc else tip', "tip", "plan history: an incremental"),
+    "coverage least step": ("least = min(ex / un", "least = max(ex / un", "coverage null: dropping one step"),
+    "coverage no row": ("if k in rows else [0, 0, 0]", "if k in rows else [1, 1, 0]", "coverage: a dimension no seat ran"),
+    "coverage floor": ("math.floor(least * 1000) / 1000", "least", "coverage: the least step, floored"),
+    "coverage fullest row": ("max(old, (ex + more, un, more), key", "min(old, (ex + more, un, more), key", "coverage: one seat reported by two"),
+    "coverage counts close": ("ex if ex in range(un + 1) else 0", "ex", "coverage: a row whose counts"),
+    "coverage stray step": ("{stray} name no step", "{0} name no step", "coverage: a row of no step"),
+    "coverage silent seat": ('for s in doc.get("missing") or []} - {s for s, _ in seats}', 'for s in doc.get("missing") or []}',
+                             "coverage: a seat missing from every report"),
+    "coverage missing read": ('for s in doc.get("missing") or []}', "for s in []}", "coverage: a seat missing from every report"),
+    "coverage empty report": ("for s, rep in doc[\"reports\"].items() if rep]", "for s, rep in doc[\"reports\"].items()]",
+                              "coverage: a report with no coverage rows"),
+    "coverage no universe": ('if blind := sum(', 'if blind := 0 * sum(', "coverage: a report with no coverage rows"),
+    "coverage unread": ("if not seats or not dims:", "if not dims:", "coverage: a round with no report"),
+    "coverage ref": ('ref = rnd["n"], rnd["repo"], "origin/main"', 'ref = rnd["n"], rnd["repo"], "HEAD~1"', "coverage null: a report set"),
+    "coverage report files": ('r"/reports-[^/]*\\.json$"', 'r"/reports-B[^/]*\\.json$"', "coverage: one seat reported by two"),
+    "carry changed file": ("changed = set(git(", "changed = set() and set(git(", "coverage carry: only a cell"),
+    "carry closure": ("if changed & set(reads)}", "if False}", "coverage carry: only a cell"),
+    "carry names a file": ("return bool(named) and all(", "return all(", "coverage carry: only a cell"),
+    "carry every named file": ("return bool(named) and all(", "return bool(named) and any(", "coverage carry: a cell naming a changed file beside"),
+    "carry punctuated name": ('.removeprefix("./").rstrip(".")', "", "coverage carry null: an unchanged file is credited"),
+    "carry unresolved name": ("            elif shaped.search(w):\n                return False\n", "", "coverage carry: no spelling"),
+    "carry unresolved path": ('rf"/|(?i:', 'rf"(?i:', "coverage carry: no spelling"),
+    "carry unresolved extension": ("(?i:{alt(exts)})(?![A-Za-z0-9])|", "", "coverage carry: no spelling"),
+    "carry unresolved bare name": ("|(?<![A-Za-z0-9])(?:{alt(bare)})(?![A-Za-z0-9])", "", "coverage carry: no spelling"),
+    "carry bare word": ("[fs for t, fs in words if t not in bare]", "words", "coverage carry: a word that is also"),
+    "carry closure at the baseline": ('show_json(repo, base, "tests/closures.json")', 'show_json(repo, sweep, "tests/closures.json")',
+                                      "coverage carry: the closure is the baseline's"),
+    "coverage last row": ("max(old, (ex + more, un, more), key=lambda v: v[0] / v[1] if v[1] else 0)", "(ex + more, un, more)",
+                          "coverage: one seat reported by two"),
+    "carry ambiguous name": ("len(fs) == 1 and not", "not", "coverage carry: only a cell"),
+    "carry full path": ("    paths.update((f, {f}) for f in files)\n", "", "coverage carry: a full path"),
+    "carry list closes": ("if sum(sizes) == left else 0", "", "coverage carry: a grouped item"),
+    "carry group size": ("int(m[1]) if (m := ITEM_CELLS", "1 if (m := ITEM_CELLS", "coverage carry: a grouped item"),
+    "carry step whole": ('0 < swept["universe"] == swept["examined"]', '0 < swept["universe"]', "coverage carry null: a step the sweep"),
+    "carry whole scope": ('and step.split(".")[0] not in sweep["whole_scope"]', "", "coverage carry null: a whole-scope"),
+    "carry narrowed universe": ("if tot[k][1] < u", "if False", "coverage carry: a step reported over fewer"),
+    "carry missing commit": ("            except subprocess.CalledProcessError:\n                return [f\"coverage",
+                             "            except ZeroDivisionError:\n                return [f\"coverage", "coverage carry: a baseline or sweep"),
+    "report coverage once": ("(coverage_lines(rnd) if k == 0 else [])", "coverage_lines(rnd)", "report: coverage prints once"),
     "plan cache on a gone ref": ("    if not tip:\n        return out\n", "", "plan history: a round with no state ref"),
 }
+
+
+def mutant(item: tuple, ctx: tuple) -> tuple[str, str | None]:
+    """(verdict line, the failure it records or None) of one MUTANTS item,
+    over ctx (round_metrics.py, its source, this file, the tests dir)."""
+    name, (old, new, case) = item
+    path, src, here, tests = ctx
+    if src.count(old) != 1:
+        return f"FAIL mutant {name}: needle found {src.count(old)} times", name
+    with tempfile.TemporaryDirectory() as td:
+        (Path(td) / path.name).write_text(src.replace(old, new))
+        (Path(td) / here.name).write_text(here.read_text())
+        p = subprocess.run([sys.executable, "-I", str(Path(td) / here.name), str(tests), str(path.parents[1])],
+                           capture_output=True, text=True, timeout=300)
+    killed = p.returncode != 0 and any(ln.startswith("FAIL") and case in ln for ln in p.stdout.splitlines())
+    return (("ok   " if killed else "FAIL ") + f"mutant killed: {name} (by '{case}')",
+            None if killed else "mutant " + name)
 
 
 def run(path: Path, mutants: bool, tests: Path) -> int:
@@ -465,22 +930,13 @@ def run(path: Path, mutants: bool, tests: Path) -> int:
         if not ok:
             bad.append(name)
     if mutants:
-        src = path.read_text()
-        here = Path(__file__).resolve()
-        for name, (old, new, case) in MUTANTS.items():
-            if src.count(old) != 1:
-                print(f"FAIL mutant {name}: needle found {src.count(old)} times")
-                bad.append(name)
-                continue
-            with tempfile.TemporaryDirectory() as td:
-                (Path(td) / path.name).write_text(src.replace(old, new))
-                (Path(td) / here.name).write_text(here.read_text())
-                p = subprocess.run([sys.executable, "-I", str(Path(td) / here.name), str(tests), str(path.parents[1])],
-                                   capture_output=True, text=True, timeout=300)
-            killed = p.returncode != 0 and any(ln.startswith("FAIL") and case in ln for ln in p.stdout.splitlines())
-            print(("ok   " if killed else "FAIL ") + f"mutant killed: {name} (by '{case}')")
-            if not killed:
-                bad.append("mutant " + name)
+        sys.path.append(str(path.parents[2] / "ci"))
+        from selftest_scope import fork_map   # the one pool: a worker per CPU, in MUTANTS order
+        ctx = (path, path.read_text(), Path(__file__).resolve(), tests)
+        for line, failed in fork_map(mutant, list(MUTANTS.items()), ctx):
+            print(line)
+            if failed:
+                bad.append(failed)
     print("round_metrics self-test: " + ("FAIL " + "; ".join(bad) if bad else f"ok ({'with' if mutants else 'without'} mutants)"))
     return 1 if bad else 0
 
@@ -488,4 +944,5 @@ def run(path: Path, mutants: bool, tests: Path) -> int:
 if __name__ == "__main__":  # a mutant copy runs its cases only: argv is the tests dir and tools/audit
     sys.path.insert(0, sys.argv[2])
     sys.path.append(str(Path(sys.argv[2]) / "seat"))  # topic_grammar, merge_rows' subject grammar; after the copy's own dir
+    sys.path.append(str(Path(sys.argv[2]).parent / "ci"))  # ghapi, for fetch_runs in the temp copy
     sys.exit(run(Path(__file__).with_name("round_metrics.py"), False, Path(sys.argv[1])))

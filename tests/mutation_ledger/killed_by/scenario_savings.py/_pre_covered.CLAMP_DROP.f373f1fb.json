@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/scenario_savings.py:_pre_covered CLAMP_DROP f373f1fb",
+  "killed_by": "tests/features_surface.py",
+  "old": "        out.append({key: max(0.0, held[key] - live[key]) if key == \"kwh\" else held[key] - live[key]",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`out.append({key: (0.0) if key == \"kwh\" else held[key] - live[key]`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=3."
+}

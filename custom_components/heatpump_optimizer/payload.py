@@ -1,10 +1,10 @@
 """The typed contract of the coordinator's published payload.
 
 Every key ``HeatPumpOptimizerCoordinator._build_data_dict`` can publish, with
-the value type its producer gives it. ``total=False`` throughout: a key is
-conditional (the two-tank block, ``manual_plan``, the wood-fuel extras) or an
-empty dict while its subsystem is off, so presence is never part of the type.
-A read of a key no producer sets is therefore a type error, not a fallback.
+the value type its producer gives it. ``Payload`` and its view slices are
+``total=False`` (keys may be conditional or omitted while off), while
+fixed-shape sub-records (e.g. ``WhyNow``, ``LearnerProgress``, ``Room``) are
+total TypedDicts. Reading an unset producer key is a type error, not a fallback.
 
 ``Payload`` inherits one slice per assembler view, and each view returns its
 slice, so mypy checks a producer's literal against the keys it may publish and
@@ -21,7 +21,7 @@ is named here with its reason (R9-EG-B3b). ``object``, not ``Any``, so a read
 must narrow it:
 
 * ``predictive_info``: the optimizer's own diagnostics, a dict that gains a
-  key per feature and goes through ``_plain_types`` (declared ``-> Any``).
+  key per feature and goes through ``plain_types`` (declared ``-> Any``).
 * ``monthly_report``: a frozen month receipt, persisted and restored, so one
   written by an older release carries that release's keys.
 * ``ComfortLearning.recent_overrides``: the learner's history, which the comfort
@@ -32,7 +32,7 @@ Every other report is fixed-shape and typed, including the ones the first draft
 kept open (``solar_diagnostics``, ``ecl110_last_payload``, ``sensor_advisor``,
 ``Narrative.items``, ``FreqControl.map``, ``last_diagnosis``, ``fuse_advisor``
 and ``ManualPlan.released_space`` / ``released_dhw``): each has a closed shape
--- ``fuse_advisor`` is admitted from the store only through ``store.admitted``'s
+-- ``fuse_advisor`` is admitted from the store only through ``store_schema.admitted``'s
 declared keys, ``released_*`` are never saved -- and a producer whose literal
 mypy now checks. Values read through a coordinator's hubs are checked too:
 ``_ctx_of`` types them, where ``getattr(self, "_ctx", self)`` was ``Any``.
@@ -70,6 +70,9 @@ REASON_PREHEAT_WEATHER = "preheat_weather"
 #: was read as evidence that the optimizer was chasing weather it had not been
 #: shown.
 REASON_SCHEDULED = "scheduled"
+#: A ``scheduled`` step of a run without which a zone or the tank would fall
+#: under its minimum later (``slot_drivers.judge_runs``).
+REASON_LATER_FLOOR = "later_floor"
 REASON_TERMINAL_VALUE = "terminal_value"
 REASON_SOLAR_SURPLUS = "solar_surplus"
 REASON_DHW_WINDOW = "dhw_window"
@@ -82,6 +85,8 @@ REASON_IDLE = "idle"
 #: then the price, then coasting. ``idle`` remains the fall-through.
 REASON_IDLE_OTHER = "idle_other_channel"
 REASON_IDLE_FUSE = "idle_fuse"
+REASON_IDLE_SILENT_MODE = "idle_silent_mode"
+REASON_IDLE_CAPACITY = "idle_capacity"
 REASON_IDLE_SOLAR = "idle_solar"
 REASON_IDLE_DEARER = "idle_dearer"
 REASON_IDLE_COASTING = "idle_coasting"
@@ -143,9 +148,20 @@ REASON_UNTAGGED = "untagged"
 #: settlement all read this set, so a new idle sub-code cannot be idle to one
 #: and planned to another.
 IDLE_REASONS = frozenset({
-    REASON_IDLE, REASON_IDLE_OTHER, REASON_IDLE_FUSE, REASON_IDLE_SOLAR,
-    REASON_IDLE_DEARER, REASON_IDLE_COASTING, REASON_PUMP_MODE, REASON_BLOCK,
+    REASON_IDLE, REASON_IDLE_OTHER, REASON_IDLE_FUSE, REASON_IDLE_SILENT_MODE,
+    REASON_IDLE_CAPACITY, REASON_IDLE_SOLAR, REASON_IDLE_DEARER,
+    REASON_IDLE_COASTING, REASON_PUMP_MODE, REASON_BLOCK,
 })
+
+
+def mark_cap_reasons(reasons: list[str], cap_reasons: Any) -> list[str]:
+    """Replace ``REASON_IDLE_FUSE`` with the binding cap source where known."""
+    if cap_reasons is None:
+        return reasons
+    return [
+        str(cap_reasons[i]) if r == REASON_IDLE_FUSE and i < len(cap_reasons) and cap_reasons[i] else r
+        for i, r in enumerate(reasons)
+    ]
 
 #: The ledger lines a resistive element's kWh book under, one per source
 #: (#11, #2729): a declared immersion element, or one of the pump's own two
@@ -160,16 +176,37 @@ RESISTIVE_LINES = (LINE_IMMERSION, LINE_DHW_BOOSTER, LINE_BACKUP_HEATER)
 
 
 class WhyNowDriver(TypedDict):
-    code: str
+    code: str  # a term of the objective
+    zone: str  # "house", "upper", "lower" or "hot_water" on a "floor" row, else ""
     direction: str  # "run", "idle" or "neutral"
-    weight: float  # signed percent of the step's push; magnitudes sum to 100
+    weight: float  # signed percent of all rows' magnitudes
+    cost: float  # what the objective's term rises by without the run
+
+
+class WhyNowFloor(TypedDict):
+    """The minimum a run is for, where its absence would miss it most."""
+
+    zone: str
+    limit_c: float
+    with_c: float  # the kept plan's own temperature then, under limit_c where it misses the minimum too
+    without_c: float
+    at: str
+
+
+class WhyNowChannel(TypedDict):
+    """One circuit at the current step; the run's account only while it runs."""
+
+    channel: str
+    reason: str
+    drivers: NotRequired[list[WhyNowDriver]]
+    floor: NotRequired[WhyNowFloor]
 
 
 class WhyNow(TypedDict):
-    """``slot_drivers.why_now_at``: the current step's drivers, largest first."""
+    """``slot_drivers.why_now_at``: the current step, space heating first."""
 
     t: str
-    drivers: list[WhyNowDriver]
+    channels: list[WhyNowChannel]
 
 
 class CurrentAction(TypedDict, total=False):
@@ -203,6 +240,8 @@ class CurrentAction(TypedDict, total=False):
     pre_heat_urgency: float
     space_reason: str | None
     dhw_reason: str | None
+    plan_start: datetime | None  # both for the legionella guard only (``planned_cycle``); never published
+    cycle_shown: bool
     boost_space: bool
     boost_dhw: bool
     why_now: WhyNow
@@ -367,6 +406,8 @@ class PriceTile(TypedDict, total=False):
     horizon_days: int
     min_room_temperature: float | None
     computed_at: str
+    #: On a slow machine only: ``calculating``, ``paced`` or ``too_slow`` (``solve_gate.tile_status``).
+    status: str
 
 
 class FreqMapBucket(TypedDict):
@@ -434,6 +475,8 @@ class ManualPlan(TypedDict, total=False):
     dhw_slots: list[dict[str, str]] | None
     released_space: list[ReleasedStep]
     released_dhw: list[ReleasedStep]
+    not_run_space: list[int]
+    not_run_dhw: list[int]
 
 
 class MixingValveRecommendation(TypedDict, total=False):
@@ -576,7 +619,7 @@ class Ecl110Context(TypedDict):
 
 
 class Ecl110Payload(TypedDict, total=False):
-    """The legacy command body ``_ecl110_legacy_payload`` publishes."""
+    """The legacy command body ``heat_curve.ecl110_legacy_payload`` returns."""
 
     source: str
     reason: str
@@ -718,6 +761,7 @@ class DhwAdvisor(TypedDict, total=False):
 class ScheduleStep(TypedDict, total=False):
     time: str
     power: float
+    dhw_power: float
     setpoint: float
     price: float
     room_temp: float
@@ -779,24 +823,53 @@ class DhwForecastStep(TypedDict, total=False):
 
 
 class SpacePlan(TypedDict, total=False):
-    forecast: list[SpaceForecastStep]
     slots: list[PlanSlot]
     total_energy_kwh: float
     total_cost: float
     active_now: bool
     valve_target_schedule: list[float]
+    pv_export_price: float
 
 
 class DhwPlan(TypedDict, total=False):
-    forecast: list[DhwForecastStep]
     slots: list[PlanSlot]
     total_energy_kwh: float
     total_cost: float
     active_now: bool
 
 
+class PlanHorizon(TypedDict, total=False):
+    """The planned steps, once: a column per series; ``plan_rows`` projects the published rows."""
+
+    t: list[str]
+    price: list[float | None]
+    price_known: list[bool]
+    outdoor: list[float | None]
+    space_power: list[float | None]
+    dhw_power: list[float | None]
+    setpoint: list[float]
+    room: list[float | None]
+    upper: list[float | None]
+    lower: list[float | None]
+    solar_gain: list[float]
+    displace: list[float]
+    heat_pump_on: list[bool]
+    dhw_temp: list[float | None]
+    dhw_temp_lo: list[float | None]
+    dhw_temp_hi: list[float | None]
+    space_reason: list[str | None]
+    dhw_reason: list[str | None]
+    pv_surplus: list[float | None]
+    space_heat_price: list[float | None]
+    dhw_heat_price: list[float | None]
+    #: How many steps every scheduled series covers: the ``schedule`` rows' count.
+    schedule_steps: int
+    #: The hybrid second source's one cost per kWh of heat, when configured and priced.
+    heat_source_price: float | None
+
+
 class PlanViews(TypedDict, total=False):
-    """``_build_plan_views``: the two plans, or two empty dicts."""
+    """``published_plan.plan_views``: the two plans, or two empty dicts."""
 
     space_plan: SpacePlan
     dhw_plan: DhwPlan
@@ -845,11 +918,12 @@ class ThermalView(PlanSettingsView, total=False):
     slab_temperature: float
     upper_floor_temperature: float
     lower_floor_temperature: float
-    buffer_tank_temperature: float
+    buffer_tank_temperature: float | None
     floor_return_temperature: float | None
     reading_ok: dict[str, bool]
-    solar_radiation: float
-    solar_heat_gain: float
+    #: ``None`` while a configured irradiance source yields no reading (#4491).
+    solar_radiation: float | None
+    solar_heat_gain: float | None
     solar_source: str
     solar_forecast: list[SolarForecastStep]
     solar_diagnostics: SolarDiagnostics | None
@@ -859,14 +933,20 @@ class ThermalView(PlanSettingsView, total=False):
 
 
 class DisinfectionView(TypedDict, total=False):
-    """``DisinfectView.view``: nothing at all when no switch is involved."""
+    """``DisinfectionSwitch.view``: nothing at all when no switch is involved."""
 
     dhw_disinfection_switch: DisinfectionSwitch
 
 
-class DhwView(DisinfectionView, total=False):
+class LegionellaView(DisinfectionView, total=False):
+    """``LegionellaGuard.view``: the last confirmed cycle and the switch's."""
+
+    dhw_legionella_last_confirmed: str | None
+
+
+class DhwView(LegionellaView, total=False):
     dhw_enabled: bool
-    dhw_temperature: float
+    dhw_temperature: float | None
     dhw_setpoint: float
     dhw_min_temperature: float
     dhw_usage_profile: list[float]
@@ -959,7 +1039,7 @@ class GridView(TypedDict, total=False):
     price_known_steps: int
     price_prior: PricePrior
     contract_comparison: ContractComparison
-    current_grid_fee: float
+    current_grid_fee: float | None
     power_headroom: PowerHeadroom
     fuse_advisor: FuseAdvisor
     peak_guard_suppressing: bool
@@ -1101,7 +1181,7 @@ class EnergyTotals(TypedDict, total=False):
 
 
 class SolvedSlice(TypedDict, total=False):
-    """What a solve leaves: ``_apply_result_payload`` / ``_apply_unsolved_payload``."""
+    """What a solve leaves: ``published_plan``'s ``solved_payload`` / ``unsolved_payload``."""
 
     predicted_cost: float | None
     baseline_cost: float | None
@@ -1112,14 +1192,13 @@ class SolvedSlice(TypedDict, total=False):
     solve_time_ms: float
     dhw_heating_cost: float
     dhw_heating_active: bool
-    dhw_schedule: list[DhwScheduleStep]
     predictive_info: dict[str, object]
     projected_peak_kw: float
     projected_peak_cost: float
     compressor_starts: int
     pv_self_consumed_kwh: float
     plan_price_known: list[bool]
-    schedule: list[ScheduleStep]
+    horizon: PlanHorizon
     space_plan: SpacePlan
     dhw_plan: DhwPlan
     why_now: WhyNow

@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/scenario_offer.py:schedule_backfill BOOLOP 30826dcb",
-  "killed_by": "tests/features_surface.py",
-  "old": "    if prev is not None and not prev.done():",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if prev is not None or not prev.done():`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
-}

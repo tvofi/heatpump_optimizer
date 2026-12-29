@@ -9,12 +9,12 @@ R11-SEAM-actuation-writes folds those into one tail (`_async_step_tail`, run und
 action through `_cut_action` and keeps the tick's wiring on `ArbiterState.wiring`. On that tree the
 rig as written skips the publish and the tick's step half, so its stale shares read the rig, not the
 tree. This launcher loads the finder's rig and, only where the coordinator has `_async_step_tail`,
-replaces its adoption, cycle tail and tick with production's own calls; at a tree without it (the base)
+replaces its adoption, cycle tail and tick with production's own calls. At a tree without it (the base)
 the rig runs unchanged, so one command measures both ends. The finder's scripts are not edited:
 they `import rig`, which resolves to the module placed in `sys.modules` here.
 
 `dev/audit/rounds/round11/D16/s3/m6_restore.py` drives the cycle the same way (its module-level `cycle`
-calls `_apply_action` and each writer by name, then the follower); for it, `cycle` is replaced by
+calls `_apply_action` and each writer by name, then the follower). For it, `cycle` is replaced by
 production's order where the tree has the step tail: the follower's switch read, `_apply_action`, then
 `_async_step_tail` under the lock, which carries the publish, the follower and the writers.
 
@@ -46,8 +46,7 @@ def _port(rig):
 
     def adopt(self, result):
         c = self.coord
-        c._optimization_result = result
-        c._last_optimization = dt_util.now()
+        c._pipeline.hub.result, c._pipeline.hub.solved_at = result, dt_util.now()
         c._cut_action(HeatPumpOptimizer(ThermalModel(c._ctx._thermal_params), c._ctx._opt_config))
 
     async def _cycle_writes(self):

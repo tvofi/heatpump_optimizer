@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/wood_fuel.py:simulate_wood_slots GUARD_OFF 27cbab5f",
+  "old": "    if not isinstance(slots, list):",
+  "reason": "Equivalent (GUARD_OFF). _wood_slots_error above already returned INVALID_WOOD_SLOTS for anything but a list; this guard only narrows the type.",
+  "verdict": "equivalent"
+}

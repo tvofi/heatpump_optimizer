@@ -2,9 +2,9 @@
 
 Getting the card onto the page is as much a part of it working as the card's
 own code. These paths had no coverage, and a bug in them is unusually hard to
-diagnose from the outside: the files on disk are correct, the integration logs
-nothing unusual, and the browser simply keeps running an old card, so upgrades
-look like they silently do nothing.
+diagnose from the outside. The files on disk are correct and the integration
+logs nothing unusual, yet the browser keeps running an old card, so upgrades
+look like no-ops.
 
 ``frontend.py`` is loaded on its own here. Importing the package would pull in
 the solver and its dependencies, none of which have anything to do with
@@ -41,10 +41,10 @@ def _load_frontend():
     if stub not in sys.path:
         sys.path.insert(0, stub)
     # Importing the real package would pull in the solver and its
-    # dependencies (see the module docstring), so the parent package is a
-    # namespace shell whose path is the component directory. frontend loads
-    # as a genuine submodule -- its ``from .const import`` resolves against
-    # the real const.py -- without executing the package __init__.
+    # dependencies (see the module docstring). So the parent package is a
+    # namespace shell whose path is the component directory. frontend loads as a
+    # genuine submodule -- its ``from .const import`` resolves against the real
+    # const.py -- without executing the package __init__.
     component = pathlib.Path("custom_components/heatpump_optimizer").resolve()
     if "heatpump_optimizer" in sys.modules:
         raise SystemExit("heatpump_optimizer already imported; cannot load standalone")
@@ -229,11 +229,11 @@ async def main() -> None:
     # scan.
     #
     # The fixture carries a STALE entry for our own base URL, so reading
-    # `.data` and not reading it produce different outcomes: read, the stale
-    # entry is found and updated in place and nothing is created; not read,
-    # `existing` is empty, nothing matches and the card is CREATED. Asserting
-    # only that the resource was created -- as this check first did -- is an
-    # outcome that happens on both paths, so it pinned nothing.
+    # `.data` and skipping it produce different outcomes. Read, the stale entry
+    # is found and updated in place with nothing created; unread, `existing` is
+    # empty, nothing matches and the card is CREATED. Asserting only that the
+    # resource was created -- as this check first did -- is an outcome that
+    # happens on both paths, so it pinned nothing.
     warnings_seen: list[str] = []
 
     class _Collect(logging.Handler):

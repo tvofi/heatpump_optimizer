@@ -5,11 +5,13 @@ fresh, and driven through the REAL `idle_codes` and its two callers.
 
   A. simplify: PREV (the head before the redundant solar terms were removed)
      against HEAD over a random grid of 1-D channels (lengths that disagree,
-     NaN, +-inf, the 0.05 threshold and the 1e-6 surplus cut, absent arrays),
-     every step, `idle_codes` and both classifiers. Control: HEAD with the
+     NaN, +-inf, the 0.05 threshold and the 1e-6 surplus cut, absent arrays). It
+     checks every step, `idle_codes` and both classifiers. Control: HEAD with the
      solar bound `nxt_sun < nxt_run` moved to `<=` must differ.
+
   B. kills: each HEAD mutant the `tests/features.py` UX-5 checks must kill, on
      those checks' own inputs; the restored HEAD on the same inputs.
+
   C. `n <= 0` -> `n < 0` (the triaged CMP_BOUND): HEAD against the mutant at
      n in {-2..3} over the same grid, outputs and exception types compared.
      Control: the mutant plus a body that answers ["n0"] for an empty plan --
@@ -117,7 +119,7 @@ def run(m, case):
                                            None, n, thr, m.IdleContext(prices=prices, level=level,
                                            floor=floor, surplus=surplus, other=other, caps=caps)),
               lambda: (m.classify_space_steps(power, prices, level, floor, np.ones(n), surplus, n, thr,
-                                              other=other, caps=caps)
+                                              idle=m.IdleContext(other=other, caps=caps))
                        if prices is not None and len(prices) >= n and level is not None and len(level)
                        and floor is not None and len(floor) >= n and n >= 0 else None)):
         try:

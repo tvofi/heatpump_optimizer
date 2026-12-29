@@ -1,5 +1,5 @@
 {
- "_rule": "Finder scopes: three seats per dimension from round 10 (tvofi 2026-10-14), each a theme of its dimension's brief; D5 and D6 as many as their `ledger.max_units` needs, so each seat's text units are finishable (tvofi 2026-11-13). A seat is a list of blocks {files, steps, axis?}; files are globs over `git ls-tree -r --name-only <baseline>` (`*` stops at `/`, `**` crosses it) or the word \"rest\" (every universe file no seat of the dimension names explicitly for those steps). mode \"cells\": every (file, step, axis value) in universe x steps x axis is owned by exactly one seat. mode \"files\": every universe file by exactly one seat, every step by at least one. check_scopes.py enforces both and prints each seat's LOC; re-run it at the baseline, never carry its numbers.",
+ "_rule": "Finder scopes: three seats per dimension from round 10 (tvofi 2026-10-14), each a theme of its dimension's brief, plus the seats a step needs where a seat stopped short of a universe it was handed whole (card E12-COVERAGE, accepted 2026-12-20): that step's universe at the cut over the count one seat examined, so a step's seats partition its rows by file; D5 and D6 as many as their `ledger.max_units` needs, so each seat's text units are finishable (tvofi 2026-11-13). From round 13 every seat of a product dimension is paired (two independent finders, tvofi 2026-12-26); D5, D6, D11 and D13 declare `finder_pairs: false` (one finder unless their own estimate asks for two), and `owner_only: true` dimensions are never paired. A seat is a list of blocks {files, steps, axis?}; files are globs over `git ls-tree -r --name-only <baseline>` (`*` stops at `/`, `**` crosses it) or the word \"rest\" (every universe file no seat of the dimension names explicitly for those steps). mode \"cells\": every (file, step, axis value) in universe x steps x axis is owned by exactly one seat. mode \"files\": every universe file by exactly one seat, every step by at least one. check_scopes.py enforces both and prints each seat's LOC; re-run it at the baseline, never carry its numbers.",
  "_pkg": "custom_components/heatpump_optimizer",
  "_coverage_excluded": {
   "_rule": "Tracked paths no dimension measures, each with its reason; check_scopes.py refuses a path in no universe and not here, an entry here that also names a covered path, and an entry that names nothing.",
@@ -192,7 +192,16 @@
      ],
      "steps": [
       "M3",
-      "M4",
+      "M4"
+     ]
+    }
+   ],
+   "s4": [
+    {
+     "files": [
+      "**"
+     ],
+     "steps": [
       "M5"
      ]
     }
@@ -252,10 +261,27 @@
      "files": "rest",
      "steps": [
       "M1",
+      "M5"
+     ]
+    },
+    {
+     "files": "rest",
+     "steps": [
       "M2",
       "M3",
-      "M4",
-      "M5"
+      "M4"
+     ]
+    }
+   ],
+   "s4": [
+    {
+     "files": [
+      "custom_components/heatpump_optimizer/{plan_,power_,prefill_,presets,price_tiles,process_plant,pump_,pv,quick_,quiet_,repairs,replay_,room,runn,runs,scenario_,set,silent_,slab_,slot_,solve_gate,supply_,valve_,wear,whatif,wood_}*.py"
+     ],
+     "steps": [
+      "M2",
+      "M3",
+      "M4"
      ]
     }
    ]
@@ -311,6 +337,7 @@
  },
  "D5": {
   "mode": "cells",
+  "finder_pairs": false,
   "universe": [
    "README.md",
    "docs/{CONTRIBUTING,architecture,automations,configuration,dashboard-card,ecl110,heat-curve,how-it-works,setup}.md",
@@ -352,6 +379,23 @@
      "steps": [
       "M1"
      ]
+    },
+    {
+     "files": [
+      "tools/release/**",
+      "tests/features_s*",
+      "custom_components/heatpump_optimizer/{w,x,y,z}*.py",
+      "tests/fi*",
+      "tests/a*",
+      "tests/env_drift.py",
+      "tools/plan/**"
+     ],
+     "steps": [
+      "M1",
+      "M2",
+      "M3",
+      "M4"
+     ]
     }
    ],
    "s2": [
@@ -368,7 +412,9 @@
     },
     {
      "files": [
-      "dev/audit/harnesses/**"
+      "dev/audit/harnesses/{g,h,i,j,k,l,m,n,o,p,q,r,s,t,u,v,w,x,y,z}**",
+      "tests/features_{m,p}*",
+      "tools/audit/{archscore,round4}/**"
      ],
      "steps": [
       "M1",
@@ -381,7 +427,8 @@
    "s3": [
     {
      "files": [
-      "custom_components/heatpump_optimizer/{_,a,b,c,d,e,f,g,h,i}*.py"
+      "custom_components/heatpump_optimizer/{_,a,b,c,d,e,f,g,h,i}*.py",
+      "dev/audit/harnesses/{a,b,c,d,e,f}**"
      ],
      "steps": [
       "M1",
@@ -394,7 +441,7 @@
    "s4": [
     {
      "files": [
-      "custom_components/heatpump_optimizer/{j,k,l,m,n,o,p,q,r,s,t,u,v,w,x,y,z}*.py",
+      "custom_components/heatpump_optimizer/{j,k,m,n,o,p,q,s,t,u,v}*.py",
       "custom_components/heatpump_optimizer/www/*.js"
      ],
      "steps": [
@@ -408,9 +455,10 @@
    "s5": [
     {
      "files": [
+      "custom_components/heatpump_optimizer/r*.py",
+      "tools/audit/classes/**",
       "tools/audit/seat/{a,b,c,d,e,f,g,h,i,j,k,l,m,n,o}*",
-      "tools/audit/seat/hooks/**",
-      "tools/pr/**"
+      "tools/audit/seat/hooks/**"
      ],
      "steps": [
       "M1",
@@ -451,10 +499,8 @@
    "s8": [
     {
      "files": [
-      "tests/{a,b,c,d,fi,fr}*",
-      "tests/features_*",
-      "tools/audit/{archscore,round4}/**",
-      "tools/release/**"
+      "tests/{b,c,d,fr,m,r}*",
+      "tests/features_i*"
      ],
      "steps": [
       "M1",
@@ -480,9 +526,10 @@
      "files": [
       ".claude/hooks/*.sh",
       ".claude/workflows/*.js",
-      "tools/plan/**",
       "tools/policy/**",
-      "tests/g*"
+      "tests/features_{a,c,d}*",
+      "tests/g*",
+      "tools/pr/**"
      ],
      "steps": [
       "M1",
@@ -496,6 +543,7 @@
  },
  "D6": {
   "mode": "files",
+  "finder_pairs": false,
   "universe": [
    "README.md",
    "ROADMAP.md",
@@ -524,6 +572,7 @@
    "dev/audit/README.md",
    "tests/README.md",
    "tools/{audit,pr}/**.md",
+   "tools/policy/*.md",
    ".claude/skills/**.md",
    ".claude/workflows/*.md",
    ".github/PULL_REQUEST_TEMPLATE.md"
@@ -561,8 +610,6 @@
       "README.md",
       "ROADMAP.md",
       "DISCLAIMER.md",
-      "RELEASE_NOTES.md",
-      "docs/index.html",
       "docs/site/*.css",
       "tools/site/build_docs.mjs",
       "docs/{architecture,automations,configuration,dashboard-card,ecl110,heat-curve,how-it-works,setup}.md"
@@ -580,8 +627,7 @@
       "custom_components/heatpump_optimizer/{services.yaml,strings.json,manifest.json}",
       "hacs.json",
       "blueprints/**",
-      "docs/img/**",
-      "dev/governance/{dimensions,dimensions/criteria,roles}/*.md"
+      "docs/img/**"
      ],
      "steps": [
       "M1",
@@ -593,8 +639,8 @@
    "s3": [
     {
      "files": [
-      "custom_components/heatpump_optimizer/translations/en.json",
-      "custom_components/heatpump_optimizer/*.py"
+      "tools/policy/*.md",
+      "custom_components/heatpump_optimizer/translations/en.json"
      ],
      "steps": [
       "M1",
@@ -643,7 +689,8 @@
    "s6": [
     {
      "files": [
-      "custom_components/heatpump_optimizer/translations/de.json"
+      "custom_components/heatpump_optimizer/translations/de.json",
+      "custom_components/heatpump_optimizer/{_,a,b,c,d,e,f,g,h,i,j,k,l,m,n,o,p}*.py"
      ],
      "steps": [
       "M1",
@@ -660,12 +707,23 @@
       "M2",
       "M3"
      ]
+    },
+    {
+     "files": [
+      "dev/governance/{dimensions,dimensions/criteria,roles}/*.md"
+     ],
+     "steps": [
+      "M1",
+      "M2",
+      "M3"
+     ]
     }
    ],
    "s8": [
     {
      "files": [
-      "custom_components/heatpump_optimizer/translations/sv.json"
+      "custom_components/heatpump_optimizer/translations/sv.json",
+      "RELEASE_NOTES.md"
      ],
      "steps": [
       "M1",
@@ -677,7 +735,8 @@
    "s9": [
     {
      "files": [
-      "custom_components/heatpump_optimizer/translations/da.json"
+      "custom_components/heatpump_optimizer/translations/da.json",
+      "docs/index.html"
      ],
      "steps": [
       "M1",
@@ -689,7 +748,8 @@
    "s10": [
     {
      "files": [
-      "custom_components/heatpump_optimizer/translations/fi.json"
+      "custom_components/heatpump_optimizer/translations/fi.json",
+      "custom_components/heatpump_optimizer/t*.py"
      ],
      "steps": [
       "M1",
@@ -701,7 +761,8 @@
    "s11": [
     {
      "files": [
-      "custom_components/heatpump_optimizer/translations/nb.json"
+      "custom_components/heatpump_optimizer/translations/nb.json",
+      "custom_components/heatpump_optimizer/{q,r,s,u,v,w,x,y,z}*.py"
      ],
      "steps": [
       "M1",
@@ -725,7 +786,8 @@
    "M5",
    "M6",
    "M7",
-   "M8"
+   "M8",
+   "M9"
   ],
   "seats": {
    "s1": [
@@ -734,8 +796,7 @@
       "**"
      ],
      "steps": [
-      "M1",
-      "M7"
+      "M1"
      ]
     }
    ],
@@ -759,7 +820,18 @@
      "steps": [
       "M5",
       "M6",
-      "M8"
+      "M8",
+      "M9"
+     ]
+    }
+   ],
+   "s4": [
+    {
+     "files": [
+      "**"
+     ],
+     "steps": [
+      "M7"
      ]
     }
    ]
@@ -949,6 +1021,7 @@
  },
  "D11": {
   "mode": "cells",
+  "finder_pairs": false,
   "universe": [
    ".github/**",
    ".claude/**",
@@ -961,7 +1034,7 @@
    "dev/governance/**",
    "dev/README.md",
    "dev/programme/{HANDOVER.md,plan-*.md,carries/**,rosters/**}",
-   "tests/{closure,entities,structure,env_drift,gate_lock,layout,ci_ratchet,coverage_ratchet,typing_ruler,mutation_table,harness_headers,delivery_status}.py",
+   "tests/*.{py,mjs}",
    "tests/{derive_closures,run}.sh",
    "tests/*.json",
    "tests/requirements-*.txt",
@@ -1003,8 +1076,51 @@
    ],
    "s3": [
     {
+     "files": "rest",
+     "steps": [
+      "M4",
+      "M5"
+     ]
+    }
+   ],
+   "s4": [
+    {
      "files": [
-      "**"
+      "tools/audit/seat/{a,b,c,d,e,f,g,h,i,j,k,l,m,n,o}*"
+     ],
+     "steps": [
+      "M4",
+      "M5"
+     ]
+    }
+   ],
+   "s5": [
+    {
+     "files": [
+      "tools/audit/seat/{p,q,r,s,t,u,v,w,x,y,z}*"
+     ],
+     "steps": [
+      "M4",
+      "M5"
+     ]
+    }
+   ],
+   "s6": [
+    {
+     "files": [
+      "tools/{policy,plan}/**"
+     ],
+     "steps": [
+      "M4",
+      "M5"
+     ]
+    }
+   ],
+   "s7": [
+    {
+     "files": [
+      ".github/**",
+      "tools/{pr,ci}/**"
      ],
      "steps": [
       "M4",
@@ -1065,6 +1181,7 @@
  },
  "D13": {
   "mode": "cells",
+  "finder_pairs": false,
   "universe": [],
   "steps": [
    "M1",

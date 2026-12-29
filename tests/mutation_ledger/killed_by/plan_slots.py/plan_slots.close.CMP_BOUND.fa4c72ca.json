@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/plan_slots.py:plan_slots.close CMP_BOUND fa4c72ca",
+  "killed_by": "tests/features_plan.py",
+  "old": "            \"avg_price\": (round(cost / energy, 4) if energy > 1e-9 else 0.0),",
+  "reason": "CMP_BOUND (`energy >= 1e-9`) killed by the dt_hours=1e-9 energy check in tests/features_plan.py (verified in isolated copy: returned avg_price=5.0 instead of 0.0, rc=1)."
+}

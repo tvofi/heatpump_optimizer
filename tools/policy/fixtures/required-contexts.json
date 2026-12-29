@@ -16,13 +16,12 @@
     "(policy-docs is itself a required context; a transient outage must not",
     "block every merge), which is why a failed fetch is a printed skip, never a",
     "finding.",
-    "The default-branch boundary spans TWO rulesets, and only the second is",
-    "recorded here: `main-protect` 22628467 carries deletion and",
-    "non-fast-forward (the push surface, no required context -- naming it here",
-    "was the #1300 defect, because the drift check then compared contexts",
-    "against a ruleset that supplies none), while `main-protect-checks`",
-    "23698884 carries the required contexts, the `pull_request` review rule and",
-    "the deploy key's `always` bypass -- everything this file is about."
+    "The default-branch required checks live on `main-protect-checks` 23698884,",
+    "so `rulesets` names only 23698884 (#1300). `ruleset_objects` records all",
+    "repository rulesets (branch and tag): `main-protect` 22628467,",
+    "`main-protect-checks` 23698884, `release-tags-protect` 23937752,",
+    "`toolchain-stable-push-restrict` 28726563, and `toolchain-stable-ff-only`",
+    "28726572 (#4612)."
   ],
   "branch_endpoint": "repos/tvofi/heatpump_optimizer/rules/branches/main",
   "rulesets": [
@@ -56,6 +55,27 @@
     "validate / validate-hacs"
   ],
   "ruleset_objects": {
+    "22628467": {
+      "id": 22628467,
+      "target": "branch",
+      "enforcement": "active",
+      "conditions": {
+        "ref_name": {
+          "exclude": [],
+          "include": [
+            "~DEFAULT_BRANCH"
+          ]
+        }
+      },
+      "rules": [
+        {
+          "type": "deletion"
+        },
+        {
+          "type": "non_fast_forward"
+        }
+      ]
+    },
     "23698884": {
       "id": 23698884,
       "target": "branch",
@@ -112,7 +132,79 @@
           "bypass_mode": "always"
         }
       ]
+    },
+    "23937752": {
+      "id": 23937752,
+      "target": "tag",
+      "enforcement": "active",
+      "conditions": {
+        "ref_name": {
+          "exclude": [],
+          "include": [
+            "refs/tags/v*"
+          ]
+        }
+      },
+      "rules": [
+        {
+          "type": "creation"
+        },
+        {
+          "type": "update"
+        },
+        {
+          "type": "deletion"
+        },
+        {
+          "type": "non_fast_forward"
+        }
+      ]
+    },
+    "28726563": {
+      "id": 28726563,
+      "target": "branch",
+      "enforcement": "active",
+      "conditions": {
+        "ref_name": {
+          "exclude": [],
+          "include": [
+            "refs/heads/toolchain/stable"
+          ]
+        }
+      },
+      "rules": [
+        {
+          "type": "update"
+        }
+      ]
+    },
+    "28726572": {
+      "id": 28726572,
+      "target": "branch",
+      "enforcement": "active",
+      "conditions": {
+        "ref_name": {
+          "exclude": [],
+          "include": [
+            "refs/heads/toolchain/stable"
+          ]
+        }
+      },
+      "rules": [
+        {
+          "type": "non_fast_forward"
+        },
+        {
+          "type": "deletion"
+        }
+      ]
     }
   },
-  "_ruleset_objects": "Each ruleset object as the API returns it, less RULESET_VOLATILE (counts.mjs), recorded by hand from GET repos/tvofi/heatpump_optimizer/rulesets/23698884 on 2026-09-27; bypass_actors re-recorded 2026-10-02 when tvofi added the hpo-ledger App (5094721, decision 0011 amendment, R9-F10.5) ahead of the deploy key. It records the ruleset as it stands, dismiss_stale_reviews_on_push false included: tvofi left that setting unchanged (round 9, D11-s1-01 refused)."
+  "ruleset_unrecorded": {
+    "22628467": ["bypass_actors"],
+    "23937752": ["bypass_actors"],
+    "28726563": ["bypass_actors"],
+    "28726572": ["bypass_actors"]
+  },
+  "_ruleset_objects": "Each ruleset object as the API returns it, less RULESET_VOLATILE (counts.mjs). 23698884 recorded by hand from GET repos/tvofi/heatpump_optimizer/rulesets/23698884 on 2026-09-27; bypass_actors re-recorded 2026-10-02 when tvofi added the hpo-ledger App (5094721, decision 0011 amendment, R9-F10.5) ahead of the deploy key. 22628467, 23937752, 28726563, and 28726572 recorded from the 2026-12-19 non-admin API capture (origin/r12pre/find/D11-k2); bypass_actors omitted rather than guessed because that token could not read it, and declared in ruleset_unrecorded, which every run prints as UNCHECKED; to check it, record the field from an admin read and drop its declaration (GitHub shows the field to admins only, and this file is public)."
 }

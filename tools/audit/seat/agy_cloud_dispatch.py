@@ -105,7 +105,7 @@ Git-bus coordination queue between the local HPO orchestrator and the Antigravit
 
 - `queue/<job_id>.json`: job manifest (`id`, `role`, `model`, `topic`, `pr`, `head`, `repo`, `prompt_file`, `return_refs`, `created_at`).
   - `role`: `fixer`, `reviewer`, `designer`, `design-reviewer`, or `ci-runner`.
-  - For `ci-runner`, expected return ref is `refs/heads/probe/ci-<pr>-<head8>` holding `CI-RECEIPT.md` (`PR: #<pr>`, `Head: <head40>`, `Status: PASS|FAIL`, `Checks: <comma-separated checks>`, verbatim pass/fail counts) and `logs/` (no raw build caches).
+  - For `ci-runner`, expected return ref is `refs/heads/probe/ci-<pr>-<head8>` holding `CI-RECEIPT.md` (`PR: #<pr>`, `Head: <head40>`, `Main: <main40>`, `Gate-Status: PASS|FAIL`, `Gate-Checks: <comma-separated checks>`, optional `Selftest-Status: PASS|FAIL|SKIPPED`, `Selftest-Checks: <comma-separated>`, `Mutation-Check: mutation_table.py --base <sha> PASS|FAIL|SKIPPED`, `Golden-Ref: <main40>`, `Failed-Checks: <comma-separated>`, verbatim pass/fail counts), commit trailer `bus-signature:` over `hpo-bus ciproxy <pr> <tree>`, and `logs/` (no raw build caches).
 - `prompts/<job_id>.md`: full rendered seat prompt to execute via uncapped cloud `invoke_subagent`.
 - `status/<job_id>.json`: written by the Cloud worker session (`state`: `claimed` | `done` | `failed`, `worker_conv`, `pushed_refs`, `updated_at`, `note`).
 """
@@ -842,6 +842,50 @@ def run_self_test() -> int:
                 env=env, capture_output=True, text=True,
             )
             chk(f"enqueue --payload refuses {label}", r_bp.returncode != 0 and "REFUSE no prompt text found in payload" in r_bp.stderr, r_bp.stderr)
+
+        def refuse_exit(fn, *fn_args, **fn_kwargs):
+            try:
+                fn(*fn_args, **fn_kwargs)
+            except SystemExit as exc:
+                return str(exc.code)
+            return ""
+
+        chk("resolve_model refuses unknown model tier", "REFUSE unknown model tier" in refuse_exit(resolve_model, "bogus"))
+        chk("expected_return_refs refuses reviewer without --pr", "REFUSE reviewer requires --pr" in refuse_exit(expected_return_refs, "reviewer", "t", None))
+        chk(
+            "expected_return_refs refuses ci-runner without --pr or 40-hex --head",
+            "REFUSE ci-runner requires --pr and 40-hex --head" in refuse_exit(expected_return_refs, "ci-runner", "t", None, head="a" * 40)
+            and "REFUSE ci-runner requires --pr and 40-hex --head" in refuse_exit(expected_return_refs, "ci-runner", "t", 1, head="short"),
+        )
+        chk("expected_return_refs refuses unknown role", "REFUSE unknown role" in refuse_exit(expected_return_refs, "bogus", "t", None))
+
+        bad_fire_args = argparse.Namespace(
+            config=cfg_path, model="flash", prompt_file=prompt_path, payload=None,
+            role="fixer", topic="t-nocid", pr=None, head=None, dry_run=False, state_dir=state_dir,
+        )
+        chk(
+            "cmd_fire refuses empty conversation.id",
+            "REFUSE CreateConversation returned no conversation.id" in refuse_exit(cmd_fire, bad_fire_args, rpc_fn=lambda *a, **kw: {"conversation": {}}),
+        )
+
+        saved_env = {k: os.environ.get(k) for k in ("HPO_REPO", "HPO_REPO_DIR")}
+        try:
+            for k in saved_env:
+                os.environ.pop(k, None)
+            chk(
+                "resolve_repo_dir refuses missing --repo-dir and beatd.tools",
+                "REFUSE --repo-dir omitted" in refuse_exit(resolve_repo_dir, None, tmp / "no-state"),
+            )
+        finally:
+            for k, v in saved_env.items():
+                if v is not None:
+                    os.environ[k] = v
+
+        bad_id_args = argparse.Namespace(
+            job_id="../bad", model="flash", prompt_file=prompt_path, payload=None,
+            role="fixer", topic="t-badid", pr=None, head=None, config=cfg_path, dry_run=True, state_dir=state_dir,
+        )
+        chk("cmd_enqueue refuses invalid --id", "REFUSE invalid --id" in refuse_exit(cmd_enqueue, bad_id_args))
 
     print(f"agy_cloud_dispatch self-test: {passed + failures} checks, {failures} failed")
     return 1 if failures else 0

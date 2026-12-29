@@ -7,8 +7,8 @@
 
 tests/ci_ratchet.py prices a probed job at wall * PROBE_REFERENCE_S[python] /
 its probe's seconds, and PROBE_REFERENCE_S is the probe's seconds on the
-REFERENCE HOST: the fleet's fast class (UNIT, below), the host the shipped
-grade priced each heavy lane on, so critical_path_minutes keeps its unit.
+REFERENCE HOST: the fleet's fast class (UNIT, below). The shipped grade priced
+each heavy lane on that host, so critical_path_minutes keeps its unit.
 Only the fleet can set it. The probe is pure Python and the fast lane's
 scripts are solver-heavy, so the probe-to-script ratio is per machine: one
 local bridge implied 17.50, another 18.29, and the fleet 22.4
@@ -26,16 +26,16 @@ THE RULE, over probed runs (newest first):
         median ratio of the 3.13 and 3.14 heavy jobs' probe seconds paired
         by rank (each sample's quantiles at (k + 0.5) / n, n the smaller
         count). Every heavy job draws from the same fleet, so the two
-        samples differ by the interpreter's scale; pairing by rank keeps a
-        two-class mix (probes 22-24 s and 38-40 s on 3.14) from landing a
-        median in the gap between the classes.
+        samples differ by the interpreter's scale. Pairing by rank keeps a mix
+        of speed classes (3.14 probes from 22 s to 40 s in the record) from
+        landing a median in the gap between classes.
 A job's scripts come from its record (`scripts_s`) or its log: tests/run.sh's
 per-script `[HH:MM:SS] ok ... (Ns)` lines, or its closing wall-clock table
 (`   367s  python3 tests/stress.py`), the one a log's tail always holds.
 
 The fleet record (dev/audit/harnesses/r10_hotfix_ci_critpath_4/fleet.json)
-is the probed runs the tree's PROBE_REFERENCE_S was derived from, cut to
-ci_ratchet's run fields plus the fast lane's `scripts_s`. --self-test
+is the probed runs the tree's PROBE_REFERENCE_S was derived from. It is cut to ci_ratchet's run
+fields plus the fast lane's `scripts_s`. The `--self-test` run
 re-derives the tree's values from it and refuses a difference over the
 rounding: a constant moved without a fleet measurement turns governance's
 `instrument-self-tests` red on the pull request that moves it.

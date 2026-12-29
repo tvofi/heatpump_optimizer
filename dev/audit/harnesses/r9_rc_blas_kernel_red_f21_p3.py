@@ -7,35 +7,41 @@ half-price floor's plan, and keyed its verdict on that race until this
 branch: `j_plain <= j_seeded + 0.1`. The margin is a basin-choice quantity,
 so the verdict moved with the kernel -- +0.1000/+0.0905/+0.0904 on
 Sandybridge/Haswell/Nehalem, -0.2070 on Apple Accelerate (issue #1725,
-PR #1726's null control) -- and because `tools/pr/prepr.sh` step 6b records a
+PR #1726's null control). Because `tools/pr/prepr.sh` step 6b records a
 closure by RUNNING the scripts a diff reaches, every macOS seat's push
 refused. This harness prices the replacement's arm per kernel so the choice
 is made by measurement:
 
   j_plain            -- the production solve (continuation live), no seed.
+
   j_continuation_off -- the same solve with `_multi_start_minimize`'s
                         `move_starts` forced to its own default identity, i.e.
                         the 934dcb1fc^ route, reached by one parameter rather
                         than by a second copy of the multi-start.
+
   continuation_gain  -- j_continuation_off - j_plain, BOTH ARMS IN THIS RUN.
                         This is what the re-keyed check reads; its bound is 0
                         and no environment supplies a number for it.
+
   j_seeded_half_price -- the seeded race's other side, kept as a FIGURE: on
                         Accelerate it reads 110.129674 against a shipped
-                        110.436632, so this platform's multi-start leaves 0.307
+                        110.436632. This platform's multi-start leaves 0.307
                         on the table a warm start finds, where the Linux
                         kernels measured the two within 0.0096. Printed, not
                         gated: no bound on that race holds across kernels.
+
   ladder_scale=<s>   -- the continuation's own 0.5 price scale perturbed to
                         s via a descriptor that intercepts production's
                         assignment; measures whether the gain is a slope (a
                         tolerance would buy detection) or a cliff (it would
                         not).
+
   bit_identical      -- single-zone j_plain == j_continuation_off AND the two
                         schedules array-equal. Exact by construction, since
                         `move_starts` returns its candidates untouched unless
                         `two_zone_enabled`; this is the null arm and needs no
                         tolerance and no kernel.
+
   threads_identical  -- every two-zone figure re-solved with the BLAS thread
                         variables pinned to 1, the k1725 harness's own
                         preamble: the mover is the kernel, not run-to-run
@@ -43,9 +49,9 @@ is made by measurement:
 
 SCOPE OF THE KERNEL AXIS, plainly: this box is an Apple M1 with an
 Accelerate-backed numpy (2.4.6, python 3.14.7), so `OPENBLAS_CORETYPE` is a
-NO-OP here -- there is exactly one locally reachable kernel class, and the
+NO-OP here. There is exactly one locally reachable kernel class, and the
 environment line proves it (no OpenBLAS `Core:` line to report). The Linux
-rows are cited from the tree, not re-taken: the hpo-ci container this
+rows are cited from the tree, not re-taken. The hpo-ci container this
 repository pinned to Sandybridge measured the OLD margin (+0.1000, archived
 green at dev/archive/handoff/r9-f2-solver-4/ev/features_head_container.log)
 and its pre-continuation shipped plan (111.267, commit 934dcb1fc). The

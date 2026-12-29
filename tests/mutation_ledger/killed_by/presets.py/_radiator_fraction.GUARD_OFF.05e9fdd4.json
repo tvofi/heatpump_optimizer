@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/presets.py:_radiator_fraction GUARD_OFF 05e9fdd4",
+  "killed_by": "tests/features_model.py",
+  "old": "    if preset.lower_emitter == EMITTER_RADIATORS:",
+  "reason": "1 of 1 mutants under this anchor turned a check of the ledgered-survivors span red, the script run from its first line through that span: `each radiator zone adds its area to the radiator share; one zone is its own emitter's, whatever the upper field says`."
+}

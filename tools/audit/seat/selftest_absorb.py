@@ -18,14 +18,14 @@ pushes nothing, by the beatd row `selftest-absorb` (tools/audit/seat/beat_jobs.p
 
 ONE PASS:
   1. Reads main's newest ci.yml push runs (or the --run ids) and, per run, the
-     drift step DRIFT of the JOB job: `red` when it concluded failure, `owed`
+     drift step DRIFT of the JOB job. It is `red` when it concluded failure, `owed`
      when it concluded success with a `selftest-absorbed` artifact (the drift
      step's ABSORB OWED note, .github/workflows/governance.yml), `clean` when
      it succeeded without one; any other conclusion is no measurement.
   2. The newest measured run clean: `SELFTEST-ABSORB CLEAN`, rc 0, nothing written.
   3. Otherwise the `selftest-closures` artifact of every red or owed run back
-     to the last clean one (at most --max-runs), absorbed by origin/main's TIP
-     (or --at): a scratch clone under --work runs that commit's own
+     to the last clean one (at most --max-runs) is absorbed by origin/main's TIP
+     (or --at). A scratch clone under --work runs that commit's own
      `tools/ci/selftest_scope.py absorb --from A1 --from A2 ...`. At the tip,
      not at the runs' heads, so a merge since the runs is under the result and
      cannot outrun it.
@@ -34,39 +34,39 @@ ONE PASS:
      ref STANDING, force-pushed by tools/pr/app_push.sh --branch-only
      (`pushed <sha>`), unless that ref already holds the same table on the
      same tip (`unchanged <sha>`); a refused push is `PUSH-REFUSED`.
-  5. absorb added nothing: a refusal it reports remaining over the runs' own
+  5. absorb added nothing. A refusal it reports remaining over the runs' own
      steps, or the newest run red at the tip itself (a refusal absorb cannot
      see: UNMEASURED, EXTRA, a wiring gap), is `SELFTEST-ABSORB RECORD-OWED`,
-     rc 4, which only `selftest_scope.py record` repairs; else a repair merged
+     rc 4, which only `selftest_scope.py record` repairs. Else a repair merged
      since the runs: `SELFTEST-ABSORB CLEAN`, rc 0.
   rc 2: `SELFTEST-ABSORB UNREADABLE <why>` (gh, a run, an artifact, the clone
   or absorb).
 
 A STOP ENDS THE TOOL IT RUNS (tools/audit/seat/pr_args.sh's pusher census,
-`runner-py`). The pass runs app_push.sh, so a TERM or HUP unwinds like Ctrl-C
+`runner-py`). The pass runs app_push.sh. So a TERM or HUP unwinds like Ctrl-C
 (`stop_on_signal`) and `sh` TERMs the running tool, whose own EXIT trap reaps
-its tree, then waits for it; subprocess.run's own handler SIGKILLs, which runs
+its tree, then waits for it. The handler of subprocess.run itself SIGKILLs, which runs
 no trap, and an untrapped TERM orphans the push. The scratch clone carries
 `maintenance.auto=false` (tests/throwaway_git.py's local layer), so no detached
 repack outlives the pass in --work.
 
-THE REVIEW of the standing pull request is mechanical
-(dev/governance/roles/fix-review.md), and `verify` is it: the head changes
-only the table; the commit message's `--at` is the head's parent; a pass
+THE CHECK of the standing pull request is mechanical (run by
+.github/workflows/selftest-absorb.yml's `land`), and `verify` is it. It checks that the head
+changes only the table and the commit message's `--at` is the head's parent; that a pass
 re-run there over the message's `--run` ids writes a table byte-identical to
-the head's (`cmp`); and the parent's own `selftest_scope.py grows` finds no
+the head's (`cmp`), and that the parent's own `selftest_scope.py grows` finds no
 read of the parent's table the head's drops. `SELFTEST-ABSORB VERIFIED`, rc 0;
 else `SELFTEST-ABSORB VERIFY-REFUSED <why>`, rc 1; rc 2 unreadable.
 
 THE LAND (R11-SELFTEST-SCOPE-P3, carry 8689c635; owner ruling 2026-11-29,
 option 1) is .github/workflows/selftest-absorb.yml's pass, and the only pass
-that pushes: the table alone is outside code ownership (D1), and a pull
+that pushes. The table alone is outside code ownership (D1), and a pull
 request whose diff is that table alone, from this job, merges on its word
 (D2). `land` holds an open pull request on STANDING that `automerge_refusals`
 (the author App by id, STANDING -> main in one repository, open, not
 conflicting, TABLE alone modified in place) and `verify` both pass at its live
-head: the approver App reviews that head once, the author App merges it with
-`sha` pinned to it, and a merge the ruleset refuses for now (405, 409) is
+head. The approver App reviews that head once, and the author App merges it with
+`sha` pinned to it. A merge the ruleset refuses for now (405, 409) is
 `pending` for a later pass (each CI completion on main or STANDING). One
 another author opened on STANDING is refused before any write or push. One
 either refuses has the approver App's approvals dismissed and is re-cut by
@@ -77,7 +77,9 @@ a monitor: a second pusher would re-cut the held head on every main merge.
 """
 from __future__ import annotations
 
+import base64
 import json
+import os
 import re
 import shutil
 import signal
@@ -95,6 +97,7 @@ SCOPE = "tools/ci/selftest_scope.py"
 ADDED = re.compile(r"^selftest_scope absorb: (\d+) read\(s\) added to (\d+) step\(s\)$", re.M)
 REMAIN = re.compile(r"^selftest_scope absorb: (\d+) refusal\(s\) remain over the sources' own steps$", re.M)
 RUNS = "actions/workflows/ci.yml/runs?branch=main&event=push&status=completed&per_page=30"
+NO_ARTIFACT = re.compile(r"^(?:no (?:valid )?artifacts? found\b|no artifact$)", re.I)
 
 
 class Unreadable(Exception):
@@ -112,9 +115,9 @@ def stop_on_signal() -> None:
         signal.signal(sig, unwind)
 
 
-def sh(argv: list[str], cwd: Path | None = None) -> tuple[int, str, str]:
+def sh(argv: list[str], cwd: Path | None = None, env: dict[str, str] | None = None) -> tuple[int, str, str]:
     try:
-        p = subprocess.Popen(argv, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        p = subprocess.Popen(argv, cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
     except OSError as e:
         return 127, "", f"{e.__class__.__name__}: {e}"
     try:
@@ -136,11 +139,42 @@ def last(err: str) -> str:
     return (err.strip().splitlines() or [""])[-1][:200]
 
 
-class Pass:
-    """One beat's inputs; `run` is the edge the self-test replaces."""
+def record_merged(repo: str, repo_dir: Path, work: Path, author: Path, num: int) -> tuple[int, str]:
+    """Post the #3394 disposition line for a merged table PR via record_beat.py.
 
-    def __init__(self, repo: str, repo_dir: Path, work: Path, run=sh):
+    Reads the bearer token from `author` and passes it only through the child
+    environment (GH_TOKEN and GIT_CONFIG_* basic auth for the main fetch),
+    never in argv. Returns (rc, detail); non-zero is owed, never undoes the merge.
+    """
+    try:
+        raw = author.read_text().strip()
+    except OSError as e:
+        return 1, f"author header unreadable: {e.__class__.__name__}"
+    m = re.match(r"(?i)^authorization:\s*bearer\s+(\S+)$", raw)
+    if not m:
+        return 1, "author header carries no bearer token"
+    tok = m.group(1)
+    basic = base64.b64encode(f"x-access-token:{tok}".encode()).decode()
+    env = {
+        **os.environ,
+        "GH_TOKEN": tok,
+        "GIT_CONFIG_COUNT": "1",
+        "GIT_CONFIG_KEY_0": "http.https://github.com/.extraheader",
+        "GIT_CONFIG_VALUE_0": f"AUTHORIZATION: basic {basic}",
+    }
+    sh(["git", "-C", str(repo_dir), "fetch", "-q", "origin", "main"], env=env)
+    beat_py = Path(__file__).with_name("record_beat.py")
+    rc, out, err = sh([sys.executable, "-I", str(beat_py), str(num), "--repo", repo,
+                       "--state-dir", str(work / "record-beat")], cwd=repo_dir, env=env)
+    return rc, last(out + "\n" + err)
+
+
+class Pass:
+    """One beat's inputs; `run` and `record` are the edges the self-test replaces."""
+
+    def __init__(self, repo: str, repo_dir: Path, work: Path, run=sh, record=None):
         self.repo, self.repo_dir, self.work, self.run = repo, repo_dir, work, run
+        self.record = record_merged if record is None else record
 
     def gh(self, path: str) -> dict:
         rc, out, err = self.run(["gh", "api", f"repos/{self.repo}/{path}"])
@@ -187,14 +221,20 @@ def absorb(p: Pass, take: list, tip: str) -> tuple[int, int, int | None, Path, P
     """Each run's artifact absorbed by the tip's own selftest_scope.py: (reads, steps, remaining, table, clone)."""
     if p.work.exists():
         shutil.rmtree(p.work)
-    arts = []
+    arts, errs = [], []
     for rid, _, _ in take:
         d = p.work / "art" / str(rid)
-        p.run(["gh", "run", "download", str(rid), "-R", p.repo, "-n", MEASURED, "-D", str(d)])
-        if (d / "selftest_closures.json").is_file():
+        rc, _, err = p.run(["gh", "run", "download", str(rid), "-R", p.repo, "-n", MEASURED, "-D", str(d)])
+        if rc == 0 and (d / "selftest_closures.json").is_file():
             arts.append(d / "selftest_closures.json")
+        elif rc != 0:
+            errs.append((rid, rc, last(err)))
     if not arts:
-        raise Unreadable(f"no {MEASURED} artifact in run(s) {','.join(str(r) for r, _, _ in take)}")
+        ids = ",".join(str(r) for r, _, _ in take)
+        detail = "; ".join(f"{r} rc={c}: {e}" if e else f"{r} rc={c}" for r, c, e in errs)
+        if errs and not all(NO_ARTIFACT.search(e) for _, _, e in errs):
+            raise Unreadable(f"{MEASURED} artifact download failed in run(s) {ids} ({detail})")
+        raise Unreadable(f"no {MEASURED} artifact in run(s) {ids}" + (f" ({detail})" if detail else ""))
     clone = p.work / "clone"
     out = p.work / "selftest_closures.json"
     for argv, cwd in ((["clone", "-c", "maintenance.auto=false", "-c", "gc.auto=0", "-q", "--shared", "--no-checkout", str(p.repo_dir), str(clone)], None),
@@ -228,7 +268,7 @@ def push(p: Pass, clone: Path, tip: str, table: Path, ids: str, n: int, m: int) 
     shutil.copyfile(table, clone / TABLE)
     msg = (f"selftest-absorb: main's measured self-test reads at {tip[:12]}\n\n"
            f"{n} read(s) added to {m} step(s), absorbed from run(s) {ids} by the tip's own selftest_scope.py.\n"
-           "Regenerate (fix-review.md, the standing absorb pull request): python3 -I "
+           "Regenerate (selftest-absorb.yml): python3 -I "
            f"tools/audit/seat/selftest_absorb.py beat --repo-dir . --at {tip} "
            + " ".join(f"--run {r}" for r in ids.split(",")) + "\n")
     for argv in (["checkout", "-q", "-B", STANDING, tip], ["add", TABLE], ["commit", "-q", "-m", msg]):
@@ -460,6 +500,10 @@ def land(p: Pass, author: Path, approver: Path | None, max_runs: int = 12) -> tu
                     why = [vlines[0]]
             if not why:
                 rc, word = merge_open(p, author, approver, num, head)
+                if word.startswith("merged "):
+                    rrc, rmsg = p.record(p.repo, p.repo_dir, p.work, author, num)
+                    if rrc != 0:
+                        lines.append(f"SELFTEST-ABSORB OWED record #{num}: {rmsg}")
                 return rc, lines + [f"SELFTEST-ABSORB LAND {word}"]
             lines.append(f"SELFTEST-ABSORB REFUSED #{num} at {head[:12]}: {'; '.join(why)}")
             for r in approvals(p, num):
@@ -680,8 +724,10 @@ def land_cases(mod, tmp: Path) -> dict[str, bool]:
         base.update(kw)
         return base
 
-    def go(f, approver=True):
-        return mod.land(mod.Pass("o/r", tmp / "repo", tmp / "work", f), author_h, approver_h if approver else None)
+    def go(f, approver=True, record=None):
+        rec = record if record is not None else (lambda *_a: (0, "recorded"))
+        return mod.land(mod.Pass("o/r", tmp / "repo", tmp / "work", f, record=rec),
+                        author_h, approver_h if approver else None)
 
     one = [{"filename": TABLE, "status": "modified"}]
     good = pr()
@@ -704,7 +750,8 @@ def land_cases(mod, tmp: Path) -> dict[str, bool]:
         res[f"the guard refuses {name}"] = bool(mod.automerge_refusals(p_, files, "o/r"))
 
     f = LandFake(defect, [DEFECT, GREEN], msg=msg, pr=good)
-    rc, out = go(f)
+    recs = []
+    rc, out = go(f, record=lambda repo, rdir, work, auth, num: (recs.append((repo, auth, num)) or (0, "ok")))
     review = [w for w in f.writes if w[1] == "pulls/5/reviews"]
     merge = [w for w in f.writes if w[1] == "pulls/5/merge"]
     curls = [c for c in f.calls if c[0] == "curl"]
@@ -716,13 +763,20 @@ def land_cases(mod, tmp: Path) -> dict[str, bool]:
         and all(f"@{approver_h}" in c for c in curls if c[-1].endswith("/reviews"))
         and all(f"@{author_h}" in c for c in curls if c[-1].endswith("/merge"))
         and f.ran("app_push") == 0 and f.ran("ci.yml/runs") == 0)
-    payloads = [Path(c[c.index("--data-binary") + 1][1:]) for c in curls]
+    res["land: a merged table pull request posts its #3394 record line once through the author header"] = (
+        recs == [("o/r", author_h, 5)])
     res["land: each write's payload directory is removed once the write returns"] = (
-        len(payloads) == 2 and not any(d.parent.exists() for d in payloads))
+        len([Path(c[c.index("--data-binary") + 1][1:]) for c in curls]) == 2
+        and not any(Path(c[c.index("--data-binary") + 1][1:]).parent.exists() for c in curls))
     fetch = ["git", "-C", str(tmp / "repo"), "fetch", "-q", "origin", f"+refs/heads/{STANDING}:refs/remotes/origin/{STANDING}"]
     grows = [i for i, c in enumerate(f.calls) if " grows " in f" {' '.join(c)} "]
     res["land: the standing ref is fetched before verify reads the head (else verify cannot resolve it)"] = (
         fetch in f.calls and bool(grows) and f.calls.index(fetch) < grows[0])
+    f = LandFake(defect, [DEFECT, GREEN], msg=msg, pr=good)
+    rc, out = go(f, record=lambda *_a: (1, "boom"))
+    res["land: a failing record post is printed OWED without undoing the merge"] = (
+        rc == 0 and any("SELFTEST-ABSORB OWED record #5: boom" in ln for ln in out)
+        and out[-1] == f"SELFTEST-ABSORB LAND merged #5 at {head[:12]}")
     f = LandFake(defect, [DEFECT, GREEN], msg=msg, pr=good, reviews=[
         {"id": 8, "state": "APPROVED", "commit_id": "0" * 40, "user": {"login": "hpo-approver[bot]"}}])
     rc, out = go(f)
@@ -739,23 +793,30 @@ def land_cases(mod, tmp: Path) -> dict[str, bool]:
         rc == 0 and not [w for w in f.writes if w[1] == "pulls/5/reviews"]
         and out[-1].startswith("SELFTEST-ABSORB LAND merged"))
     f = LandFake(defect, [DEFECT, GREEN], msg=msg, pr=good, writes={("PUT", "/merge"): 405})
-    rc, out = go(f)
+    norec = []
+    rc, out = go(f, record=lambda *_a: (norec.append(1) or (0, "ok")))
     res["land: a merge the ruleset refuses (required checks still running) is PENDING, green, and the head held"] = (
         rc == 0 and out[-1] == f"SELFTEST-ABSORB LAND pending #5 at {head[:12]}: merge HTTP 405"
-        and f.ran("app_push") == 0)
+        and f.ran("app_push") == 0 and not norec)
     f = LandFake(defect, [DEFECT, GREEN], msg=msg, pr=good, writes={("PUT", "/merge"): 500})
-    rc, out = go(f)
-    res["land: any other merge refusal is red"] = rc == 1 and out[-1].startswith("SELFTEST-ABSORB LAND merge-refused #5")
+    rc, out = go(f, record=lambda *_a: (norec.append(1) or (0, "ok")))
+    res["land: any other merge refusal is red"] = (
+        rc == 1 and out[-1].startswith("SELFTEST-ABSORB LAND merge-refused #5") and not norec)
     f = LandFake(defect, [DEFECT, GREEN], msg=msg, pr=good, writes={("POST", "/reviews"): 422})
     rc, out = go(f)
     res["land: a refused review is red and nothing is merged"] = (
         rc == 1 and not [w for w in f.writes if w[1].endswith("/merge")]
         and out[-1].startswith("SELFTEST-ABSORB LAND review-refused #5"))
     f = LandFake(defect, [DEFECT, GREEN], msg=msg, pr=good)
-    rc, out = go(f, approver=False)
+    rc, out = go(f, approver=False, record=lambda *_a: (norec.append(1) or (0, "ok")))
     res["land: no approver identity: no review, no merge attempt, the pull request keeps the manual review"] = (
-        rc == 0 and not f.writes
+        rc == 0 and not f.writes and not norec
         and out[-1] == f"SELFTEST-ABSORB LAND review-manual #5 at {head[:12]}: no approver token")
+    bad_h = tmp / "bad.h"
+    bad_h.write_text("not a bearer header\n")
+    res["record_merged refuses missing or malformed author header before spawning anything"] = (
+        mod.record_merged("o/r", tmp / "repo", tmp / "work", tmp / "absent.h", 5)[0] == 1
+        and mod.record_merged("o/r", tmp / "repo", tmp / "work", bad_h, 5)[0] == 1)
     f = LandFake(defect, [DEFECT, GREEN], msg=msg, pr=good, head_table='{"steps": {"x": {}, "y": {}}}',
                  reviews=[{"id": 8, "state": "APPROVED", "commit_id": "0" * 40,
                            "user": {"login": "hpo-approver[bot]"}}])
@@ -1001,6 +1062,38 @@ def cases(mod) -> dict[str, bool]:
     rc, out = go(nodl)
     res["a red run with no artifact is UNREADABLE, and nothing is absorbed"] = (
         rc == 2 and f"no {MEASURED} artifact in run(s) {DEFECT[0]}" in out[0] and f.ran(" absorb ") == 0)
+    def dl403(argv, cwd=None):
+        return (1, "", "error downloading selftest-closures: Get \"https://x\": 403 Forbidden") if argv[:3] == ["gh", "run", "download"] else orig(argv, cwd)
+    rc, out = go(dl403)
+    res["a red run whose artifact download fails HTTP 403 reports download failed with rc and stderr, not no artifact"] = (
+        rc == 2 and f"{MEASURED} artifact download failed in run(s) {DEFECT[0]}" in out[0]
+        and f"{DEFECT[0]} rc=1: error downloading selftest-closures:" in out[0] and "403 Forbidden" in out[0]
+        and f"no {MEASURED} artifact" not in out[0] and f.ran(" absorb ") == 0)
+    f_mix = Fake({"1": ("failure", False), "2": ("failure", False)}, [("1", "1" * 40), ("2", "2" * 40)])
+    orig_mix = f_mix.__call__
+    def dlmix(argv, cwd=None):
+        if argv[:3] == ["gh", "run", "download"]:
+            return (1, "", "no artifact") if argv[3] == "1" else (1, "", "HTTP 403 Forbidden")
+        return orig_mix(argv, cwd)
+    rc, out = go(dlmix)
+    res["mixed no-artifact and HTTP 403 runs report download failed naming both runs"] = (
+        rc == 2 and f"{MEASURED} artifact download failed in run(s) 1,2" in out[0]
+        and "1 rc=1: no artifact; 2 rc=1: HTTP 403 Forbidden" in out[0] and f_mix.ran(" absorb ") == 0)
+    def dlempty(argv, cwd=None):
+        return (1, "", "") if argv[:3] == ["gh", "run", "download"] else orig(argv, cwd)
+    rc, out = go(dlempty)
+    res["a failed artifact download with empty stderr reports download failed with rc and no trailing colon"] = (
+        rc == 2 and out[0] == f"SELFTEST-ABSORB UNREADABLE {MEASURED} artifact download failed in run(s) {DEFECT[0]} ({DEFECT[0]} rc=1)")
+    def dlpartial(argv, cwd=None):
+        if argv[:3] == ["gh", "run", "download"]:
+            d = Path(argv[argv.index("-D") + 1])
+            d.mkdir(parents=True, exist_ok=True)
+            (d / "selftest_closures.json").write_text('{"steps": {}}')
+            return (1, "", "HTTP 403 Forbidden")
+        return orig(argv, cwd)
+    rc, out = go(dlpartial)
+    res["a non-zero artifact download carrying a partial file is refused, never absorbed"] = (
+        rc == 2 and f"{MEASURED} artifact download failed in run(s) {DEFECT[0]}" in out[0] and f.ran(" absorb ") == 0)
     f = Fake(defect, [DEFECT, GREEN])
     rc, out = go(f, runs=[DEFECT[0]], at=FIXED)
     res["--run and --at: those runs, that commit; main's run list is not read"] = (
@@ -1142,10 +1235,16 @@ MUTANTS = {
     "land_unverified": ("                if vrc:\n                    why = [vlines[0]]", "                if False:\n                    why = [vlines[0]]",
                         "land: a head verify refuses is never approved or merged: the approver App's approvals are "
                         "dismissed, the table re-absorbed and pushed, the pull request re-bodied at the new head"),
-    "land_no_hold": ("                rc, word = merge_open(p, author, approver, num, head)\n                return rc,",
-                     "                rc, word = merge_open(p, author, approver, num, head)\n                if False: return rc,",
+    "land_no_hold": ("                return rc, lines + [f\"SELFTEST-ABSORB LAND {word}\"]",
+                     "                if False: return rc, lines + [f\"SELFTEST-ABSORB LAND {word}\"]",
                      "land: an open table pull request the guard and verify pass is approved by the approver App at "
                      "its head and merged by the author App pinned to it; nothing is re-absorbed or pushed"),
+    "merge_unrecorded": ('                if word.startswith("merged "):',
+                         '                if False:',
+                         "land: a merged table pull request posts its #3394 record line once through the author header"),
+    "record_owed_silent": ('                    if rrc != 0:\n                        lines.append(f"SELFTEST-ABSORB OWED record #{num}: {rmsg}")',
+                           '                    if False:\n                        lines.append(f"SELFTEST-ABSORB OWED record #{num}: {rmsg}")',
+                           "land: a failing record post is printed OWED without undoing the merge"),
     "review_every_pass": ('    if not any(r.get("commit_id") == head for r in approvals(p, num)):', "    if True:",
                           "land: one approving review per head: a head the approver App already approved is not "
                           "reviewed again"),
@@ -1195,6 +1294,16 @@ MUTANTS = {
                             "approver"),
     "record_owed_opens": ("    if brc != 1:", "    if brc not in (1, 4):",
                           "land: a refusal absorb cannot repair is RECORD-OWED, rc 4, and opens nothing"),
+    "download_rc_ignored": ('        if rc == 0 and (d / "selftest_closures.json").is_file():',
+                            '        if (d / "selftest_closures.json").is_file():',
+                            "a non-zero artifact download carrying a partial file is refused, never absorbed"),
+    "download_err_swallowed": ("        if errs and not all(NO_ARTIFACT.search(e) for _, _, e in errs):",
+                               "        if False:",
+                               "a red run whose artifact download fails HTTP 403 reports download failed with rc and "
+                               "stderr, not no artifact"),
+    "download_mixed_any": ("not all(NO_ARTIFACT.search(e) for _, _, e in errs):",
+                           "not any(NO_ARTIFACT.search(e) for _, _, e in errs):",
+                           "mixed no-artifact and HTTP 403 runs report download failed naming both runs"),
 }
 
 

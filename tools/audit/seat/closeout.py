@@ -10,7 +10,7 @@
 
 WHY THIS EXISTS (owner request, tvofi 2026-10-24). The programme must contain a
 group that cleans up after itself and drives the open branches to the owner's
-1-3 target: main plus at most two development branches, remote and local,
+1-4 target: main plus at most three development branches, remote and local,
 every other ref archived as a tag first. A session-local loop does this once
 in a scratch directory and no later session can test it (decision 0013), so
 this is the loop, with its ordering written as code. It COMPOSES the existing
@@ -88,7 +88,7 @@ import prune_refs  # noqa: E402
 import roster_lib  # noqa: E402
 
 SELF_SUFFIX = "CLOSEOUT-CLEANUP"
-MAX_BRANCHES = 2
+MAX_BRANCHES = 3
 ROOT = HERE.parents[2]
 #: Where a bare citation of a ref about to go would break a reader (fixtures under
 #: tools/ and tests/ name refs as data; `brief_lint` is their arbiter).
@@ -123,6 +123,13 @@ def report_dir_for(roster_file: str) -> str:
     is read, never named here (owner ruling 2026-11-22). Raises
     RosterNotFound for a file that is not a `wave-r<N>-groups.json`."""
     return f"dev/audit/rounds/round{roster_lib.roster_round(roster_file)}"
+
+
+def state_doc_paths(n: int, doc: str) -> tuple:
+    """Where round `n`'s state document `doc` may live: the living folder, or
+    the round's archive once it has been moved there."""
+    return tuple(f"{base}/round{n}/state/{doc}"
+                 for base in ("dev/programme", "dev/archive/rounds"))
 
 
 class Ctx:
@@ -236,9 +243,9 @@ def step_in_main(c: Ctx, doomed, apply: bool) -> list:
     n = roster_lib.roster_round(rel)
     import state_docs
     for doc in state_docs.DOC_NAMES:
-        p = f"dev/programme/round{n}/state/{doc}"
-        if c.git("cat-file", "-e", f"{c.main}:{p}").returncode:
-            problems.append(f"state doc {p} is not in {c.main}")
+        paths = state_doc_paths(n, doc)
+        if all(c.git("cat-file", "-e", f"{c.main}:{p}").returncode for p in paths):
+            problems.append(f"state doc {' or '.join(paths)} is not in {c.main}")
     for ref, paths in sorted(cited_refs(c, doomed).items()):
         problems.append(f"{ref} is cited bare by {paths[0]}"
                         + (f" (+{len(paths) - 1})" if len(paths) > 1 else "")
@@ -499,7 +506,8 @@ def self_test() -> int:
     check("null control: a run naming the root passes that refusal",
           "--orch-root is required" not in err.getvalue())
     check("self_group_for names the round's own closeout group",
-          self_group_for("x/wave-r11-groups.json") == "R11-CLOSEOUT-CLEANUP"
+          self_group_for("x/wave-r12-groups.json") == "R12-CLOSEOUT-CLEANUP"
+          and self_group_for("x/wave-r11-groups.json") == "R11-CLOSEOUT-CLEANUP"
           and self_group_for("wave-r10-groups.json") == "R10-CLOSEOUT-CLEANUP")
     r11 = {"groups": [{"group": "R11-CLOSEOUT-CLEANUP", "resume": {"stage": "not-started"}},
                       {"group": "R10-CLOSEOUT-CLEANUP", "resume": {"stage": "not-started"}},
@@ -507,6 +515,12 @@ def self_test() -> int:
     check("a round-11 roster proceeds past its own group and names R10's as a blocker",
           roster_blockers(r11, self_group_for("wave-r11-groups.json"))
           == ["R10-CLOSEOUT-CLEANUP"])
+    r12 = {"groups": [{"group": "R12-CLOSEOUT-CLEANUP", "resume": {"stage": "not-started"}},
+                      {"group": "R11-CLOSEOUT-CLEANUP", "resume": {"stage": "not-started"}},
+                      {"group": "R12-A", "resume": {"stage": "done"}}]}
+    check("a round-12 roster proceeds past its own group and names R11's as a blocker",
+          roster_blockers(r12, self_group_for("wave-r12-groups.json"))
+          == ["R11-CLOSEOUT-CLEANUP"])
     # The live readers go over REST (a cloud seat's proxy refuses GraphQL): an
     # issue page's pull requests are dropped; a refused read is None, never [].
     check("the live reader is prune_refs' REST runner",
@@ -755,6 +769,15 @@ def self_test() -> int:
         check("a state doc missing from main blocks step 1",
               rc == 3 and any("FLOW-BOARD.md is not in" in x for x in lines))
         g("revert", "--no-edit", "HEAD")
+        # an archived round's state docs are in main too
+        (seat / "dev/archive/rounds/round10").mkdir(parents=True)
+        g("mv", "dev/programme/round10/state", "dev/archive/rounds/round10/state")
+        g("commit", "-q", "-m", "archive the state docs")
+        g("push", "-q", "origin", "main")
+        g("fetch", "-q", "origin")
+        got = step_in_main(mk(all_done), set(), False)
+        check("state docs in the round's archive pass step 1", got == [])
+        g("revert", "--no-edit", "HEAD")
         g("push", "-q", "origin", "main")
         g("fetch", "-q", "origin")
 
@@ -814,6 +837,32 @@ def self_test() -> int:
         check("the report states COMPLETE, the left refs with their rule, and the kept worktree",
               "(COMPLETE)" in rep and "`fix/open-pr`" in rep and "keep" in rep
               and "unpushed" in rep and "Merged cloud sessions" in rep)
+
+        # MAX_BRANCHES=3 boundary: 3 branches beside main is within target, 4 is OVER
+        cur_extra = [n for n in mk(all_done).heads() if n != "main"]
+        added = []
+        try:
+            for k in range(3 - len(cur_extra)):
+                nm = f"fix/open-cap-{k}"
+                g("push", "-q", "origin", f"{base}:refs/heads/{nm}")
+                added.append(nm)
+            cap_prs = [{"number": 1, "state": "OPEN", "headRefName": "fix/open-pr", "baseRefName": "main", "body": ""}]
+            cap_prs += [{"number": 20 + k, "state": "OPEN", "headRefName": nm, "baseRefName": "main", "body": ""} for k, nm in enumerate(added)]
+            lines3 = []
+            rc3 = run(mk(all_done, prs=cap_prs), True, lines3.append)
+            check("MAX_BRANCHES boundary: 3 branches beside main is not reported over target",
+                  rc3 == 0 and any("3 branch(es) beside main" in x and "OVER the target" not in x for x in lines3))
+            nm4 = "fix/open-cap-over"
+            g("push", "-q", "origin", f"{base}:refs/heads/{nm4}")
+            added.append(nm4)
+            cap_prs.append({"number": 30, "state": "OPEN", "headRefName": nm4, "baseRefName": "main", "body": ""})
+            lines4 = []
+            rc4 = run(mk(all_done, prs=cap_prs), True, lines4.append)
+            check("MAX_BRANCHES boundary: 4 branches beside main is reported OVER the target of 3",
+                  rc4 == 0 and any("4 branch(es) beside main -- OVER the target of 3" in x for x in lines4))
+        finally:
+            if added:
+                g("push", "-q", "origin", "--delete", *added)
 
         # step 4 refuses while an issue beyond the successor is open
         lines = []

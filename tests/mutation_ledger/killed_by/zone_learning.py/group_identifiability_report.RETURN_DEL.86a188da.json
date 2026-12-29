@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/zone_learning.py:group_identifiability_report RETURN_DEL 86a188da",
+  "killed_by": "tests/typing_ruler.py",
+  "old": "    return {**rooms, \"groups\": {g.group_id: _group_row(history, g, mapped[g.group_id], calls, r) for g in groups}}",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+}

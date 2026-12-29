@@ -215,7 +215,7 @@ def _stub_solver():
 
     def stub(objective, starts, bounds, maxiter=200, **_kw):
         x = np.asarray(starts[0], float)
-        return types.SimpleNamespace(x=x, fun=float(objective(x)), success=True, nit=0, status=0, message="stub")
+        return types.SimpleNamespace(x=x, ends=x[None], fun=float(objective(x)), success=True, nit=0, status=0, message="stub")
 
     _optimizer_mod._multi_start_minimize = stub
     try:

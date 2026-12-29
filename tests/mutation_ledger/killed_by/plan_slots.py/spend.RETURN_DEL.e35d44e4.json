@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/plan_slots.py:spend RETURN_DEL e35d44e4",
+  "killed_by": "tests/plan_view.py",
+  "old": "    return float(sum([p * price for p, price in zip(powers, prices)])) * dt_hours",
+  "reason": "Recorded by the R12-CLASS-CLOSE-PRODUCT part 2 fixer (tests/plan_view.py, whole script): RETURN_DEL (`pass`) took it from rc=0 to rc=1."
+}

@@ -13,11 +13,17 @@ It prints:
   RESULT harness_only=<n> and RESULT script_only=<n>: the units one side flags and the other does not.
   RESULT class_<rules>=<n>: each harness-only unit, classed by the smallest set of the script's rules
   that, reverted in memory, makes the script flag it too.
+
     colon     the harness counts the `:` of a `#:` marker as a word
+
     banner    the harness joins a `--- title ---` banner line to the sentence after it
+
     trailing  the harness joins a trailing comment on a code line to the block below it
+
     rule      the harness counts a rule line as a word
+
   UNCLASSED <h> <file:line>: a harness-only unit no reverted rule set explains.
+
 Null control: with every rule reverted, the classes sum to harness_only less the UNCLASSED lines.
 """
 import importlib.util, itertools, subprocess, sys

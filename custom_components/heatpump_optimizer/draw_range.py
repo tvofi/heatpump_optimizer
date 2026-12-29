@@ -33,7 +33,9 @@ it judged were asked by a plan priced on the old figures.
 """
 from __future__ import annotations
 
+import math
 from collections import deque
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from typing import Any, Deque, NamedTuple
 
@@ -41,6 +43,7 @@ import numpy as np
 
 from . import runs
 from .approach import BIN_MIN, ApproachProfile, entry_levels, ramp_levels, stored_config
+from .drift import utc_elapsed_seconds
 from .thermal_model import InstallCapability, on_threshold_kw, planned_draw_runs
 
 #: A metered draw at or below this is standby, circulation and controller
@@ -196,7 +199,7 @@ def _segment_row(passes: list[PassRecord]) -> tuple[Any, ...] | None:
     ``SEGMENT_SETTLE_MIN`` after the run opened.
     """
     first = passes[0]
-    steady = [p for p in passes if (p.at - first.at).total_seconds() >= SEGMENT_SETTLE_MIN * 60.0]
+    steady = [p for p in passes if utc_elapsed_seconds(p.at, first.at) >= SEGMENT_SETTLE_MIN * 60.0]
     if len(steady) < SEGMENT_STEADY_MIN:
         return None
     inlets = [p.inlet_c for p in steady if p.inlet_c is not None]
@@ -254,7 +257,7 @@ class MapRows:
         stopped = rec.defrost or rec.drawn_kw is None or rec.drawn_kw <= RUNNING_FLOOR_KW
         first = self.open[0] if self.open else None
         if stopped or first is None or first.run_key() != rec.run_key() or (
-                (rec.at - first.at).total_seconds() >= SEGMENT_MAX_MIN * 60.0):
+                utc_elapsed_seconds(rec.at, first.at) >= SEGMENT_MAX_MIN * 60.0):
             self._close()
         if stopped:
             return
@@ -389,12 +392,13 @@ def sweep_yield(draw: "DrawRange") -> dict[str, Any] | None:
     return {"started_s": run.start_s, "metered_kwh": round(run.kwh, 3), "levels": levels}
 
 
-def _stored_map(data: Any) -> MapRows:
+def _stored_map(data: Any, now_min: float) -> MapRows:
     """A stored record's map rows; a record without them reads empty.
 
     Every column is split, an empty string being one unread cell (the record
     is written only with rows). Columns of unequal length cannot be aligned
-    and are all dropped; a row with an unreadable number is dropped alone.
+    and are all dropped; a row with an unreadable number is dropped alone,
+    as is one starting after ``now_min``: a clock ahead stamped it (#4482).
     """
     out = MapRows()
     out.sweep = _stored_sweep(data.get("sweep")) if isinstance(data, dict) else None
@@ -407,9 +411,11 @@ def _stored_map(data: Any) -> MapRows:
         return out
     for cells in zip(*split):
         try:
-            out.rows.append(tuple(_map_cell(name, cell) for name, cell in zip(MAP_COLUMNS, cells)))
+            row = tuple(_map_cell(name, cell) for name, cell in zip(MAP_COLUMNS, cells))
         except (ValueError, OverflowError):
             continue
+        if row[0] <= now_min:
+            out.rows.append(row)
     return out
 
 
@@ -517,7 +523,7 @@ class DrawRange:
             return None
         if not 0.0 <= now_s - newest <= CEILING_LAPSE_DAYS * 86400.0:
             return None  # lapsed, or stamped ahead of the clock: age unknowable
-        return self._ceiling_median()
+        return None if ceiling_contradicted(self) else self._ceiling_median()
 
     def _ceiling_median(self) -> float:
         return float(np.median([d for d, *_ in self.ceiling]))
@@ -707,7 +713,7 @@ class DrawRange:
         }
 
     @classmethod
-    def from_dict(cls, data: Any) -> "DrawRange":
+    def from_dict(cls, data: Any, now_min: float = math.inf) -> "DrawRange":
         """A stored range; an unreadable sample is dropped, not the record.
 
         The configuration is the window's key: samples and latch are judged
@@ -719,7 +725,7 @@ class DrawRange:
         out = cls()
         out.ceiling.extend(_stored_ceiling(data))
         out.overdraws = _stored_overdraws(data)
-        out.map = _stored_map(data)
+        out.map = _stored_map(data, now_min)
         out.approach = ApproachProfile.of_record(data)
         config = stored_config(data)
         if config is None:
@@ -854,7 +860,7 @@ def _stored_floor(data: dict[str, Any], cfg_min: float, rows: int) -> tuple[floa
     return (floor if keep else None), (min(max(since, 0), rows) if type(since) is int else 0)
 
 
-def _command_cells(entry: Any) -> tuple[float, float] | None:
+def _command_cells(entry: Sequence[Any]) -> tuple[float, float] | None:
     """A stored row's ``(written_c, ceiling_c)``, or ``None``."""
     try:
         written, ceiling = float(entry[2]), float(entry[3])
@@ -950,16 +956,38 @@ def floor_in_force_kw(draw: DrawRange) -> float:
     return cfg_min if draw.floor_kw is None else draw.floor_kw
 
 
-def at_running_floor(draw: DrawRange, drawn_kw: float | None) -> bool:
+def at_running_floor(draw: DrawRange, drawn_kw: float | None, cfg_min_kw: float) -> bool:
     """Whether an experiment's draw sat at the running floor in force (D2-s3-09).
 
     Within ``AGREE_TOLERANCE`` above :func:`floor_in_force_kw`, or under it:
     the house's load was below the pump's minimum, so the compressor ran its
     floor whatever the ceiling set-point asked, and the draw says nothing of
     the top. Stored as one, it narrowed the band every solve books.
+    ``cfg_min_kw`` is the live configured minimum: the floor of a record with
+    no window, or one keyed to another range (D2-k3-14).
     """
-    floor = floor_in_force_kw(draw)
+    keyed = draw.config is not None and draw.config[0] == float(cfg_min_kw)
+    floor = floor_in_force_kw(draw) if keyed else float(cfg_min_kw)
     return drawn_kw is not None and floor > 0.0 and drawn_kw <= (1.0 + AGREE_TOLERANCE) * floor
+
+
+def ceiling_contradicted(draw: DrawRange) -> bool:
+    """Whether the ceiling store's own samples overdraw its median (D2-k3-14).
+
+    The store's sibling of :func:`at_running_floor`, for a censored draw no
+    floor tells: load only bounds a ceiling-commanded draw below the top, so
+    every store sample is a lower bound on it. ``CEILING_OVERDRAWS`` samples
+    above the median by more than ``AGREE_TOLERANCE`` show the pump draws more,
+    and the median is the house's load, not the top. Read on a store of at
+    least ``CEILING_MIN_SAMPLES`` samples.
+
+    It is silent on fewer such samples: draws held at the load, clear of the
+    floor in force, leave the store a pump with that low a top leaves. Their
+    median is learned until two ordinary ceiling-written intervals overdraw
+    it (``DrawRange._overdrawn``).
+    """
+    bound = (1.0 + AGREE_TOLERANCE) * draw._ceiling_median()
+    return sum(1 for d, *_ in draw.ceiling if d > bound) >= CEILING_OVERDRAWS
 
 
 def floor_evidence(draw: DrawRange) -> tuple[float | None, int]:
@@ -1389,7 +1417,9 @@ def solve_band(
         return band(cfg_max, "configured", "plan_writes_power")
     learned = draw.learned_max_kw(now_s)
     if learned is None:
-        return band(cfg_max, "configured", "lapsed" if samples >= CEILING_MIN_SAMPLES else "awaiting_probe")
+        if samples < CEILING_MIN_SAMPLES:
+            return band(cfg_max, "configured", "awaiting_probe")
+        return band(cfg_max, "configured", "contradicted" if ceiling_contradicted(draw) else "lapsed")
     if learned >= (1.0 - AGREE_TOLERANCE) * cfg_max:
         return band(cfg_max, "configured", "not_below_configured", learned)
     return band(learned, "ceiling_probe", "measured_below_configured", learned)

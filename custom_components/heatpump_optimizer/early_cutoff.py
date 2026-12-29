@@ -46,8 +46,10 @@ disinfection hold, a running defrost and a tank below its minimum are all
 exempt, because the power switch stops the tank as well as the house. A
 non-plan mode (comfort, boost, off), a stale plan and a pump mode reading
 cooling (the user's season, which no writer touches) are exempt too, as are
-an install with no switch and a two-zone house whose lower floor is below
-its target. It writes only the power switch, through ``pump_arbiter.switch_supply``,
+an install with no switch, a two-zone house whose lower floor is below
+its target, and a house of zone groups where one an emitter heats, other than
+the first, is below its own target. The first group is the one the threshold
+is read for, and the thermometer (:func:`_thermometer`). It writes only the power switch, through ``pump_arbiter.switch_supply``,
 the switch's one writer. The ECL110 displacement, the arbiter's slots and
 the peak guard keep their own writers. The arbiter
 writes nothing while the switch reads off, so it cannot switch the pump
@@ -55,8 +57,8 @@ back on inside the cycle.
 
 **The learners.** A cut interval did not run the power the plan commanded,
 so every learner that replays commanded power would read it wrong.
-:attr:`CutoffState.interval_cut` is the one reason the coordinator's
-``_learning_frozen`` returns for it (:data:`FREEZE_CUT`).
+:meth:`CutoffState.departed` is when the last cut ended, and a sample reaching
+back over it is frozen (:data:`FREEZE_CUT`, ``drift.departed``).
 
 **What it takes.** Plain values: the record from :func:`state_for`, the
 coordinator's ``arbiter_inputs`` builder (the published read-only view the
@@ -66,25 +68,30 @@ receives the coordinator itself, except :func:`state_for`, which keys on it.
 from __future__ import annotations
 
 import logging
+import math
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime, timedelta
-from typing import Any
+from typing import TYPE_CHECKING, Any
 from weakref import WeakKeyDictionary
 
 from homeassistant.core import callback
 from homeassistant.helpers.event import async_track_state_change_event
 from homeassistant.util import dt as dt_util
 
-from . import fault_hold
+from . import fault_hold, pump_schedule
 from .boost import CHANNEL_DHW, CHANNEL_SPACE, BoostState
-from .const import MODE_AUTO, MODE_ECONOMY, ROOM_AIR_RANGE_C
+from .const import CONF_HEAT_PUMP_DEFROST_ENTITY, ROOM_AIR_RANGE_C, SOLVING_MODES
 from .entry_config import EntryConfig
-from .inputs import parse_bool, temperature_c
+from .inputs import entry_reader, parse_bool, room_temperature_c
 from .plan_step import plan_step_index
 from .pump_arbiter import ArbiterInputs, cooling_mode, step_duty, supply_switch, switch_supply
-from .runs import MIN_PAUSE, MIN_RUN
-from .supply_hold import switch_age, tank_reason
+from .runs import MIN_PAUSE, MIN_RUN, switch_age
+from .supply_hold import tank_reason
+from .zone_solver import zone_configs
+
+if TYPE_CHECKING:
+    from .coordinator import HeatPumpOptimizerConfigEntry
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -104,10 +111,13 @@ class CutoffState:
     """Per-coordinator record: the listener, this cycle, the last cut."""
 
     unsub: Callable[[], None] | None = None
+    #: The room thermometer ``unsub`` listens to.
+    room: str | None = None
     cycle_end: datetime | None = None
     cut_this_cycle: bool = False
-    #: Whether the cycle before this one was cut; see :attr:`interval_cut`.
-    cut_last_cycle: bool = False
+    #: When the last cut ended (UTC), or last kept the pump off: the next cycle's
+    #: write resumes it, and :func:`allow_on` may refuse that write.
+    cut_end: datetime | None = None
     #: When the last cut was written (UTC); an early refresh inside
     #: :data:`MIN_OFF` of it keeps the pump off (:func:`allow_on`).
     cut_at: datetime | None = None
@@ -117,15 +127,9 @@ class CutoffState:
     #: Why the last reading above the threshold did not cut.
     last_held: str | None = None
 
-    @property
-    def interval_cut(self) -> bool:
-        """Whether the interval a learner replays may have been cut.
-
-        Both cycles count: a learner that runs before this cycle's arm
-        replays the cycle still open, one that runs after it the cycle just
-        closed. Freezing one interval too many is the fail-closed side.
-        """
-        return self.cut_this_cycle or self.cut_last_cycle
+    def departed(self) -> datetime | None:
+        """The last instant a cut kept the pump off: now while one does."""
+        return dt_util.utcnow() if self.cut_this_cycle else self.cut_end
 
 
 @dataclass(frozen=True)
@@ -136,6 +140,8 @@ class CutoffInputs:
     boosts: BoostState
     #: The config entry, which keys the fault latch (:mod:`fault_hold`).
     entry: Any
+    #: The entry's :meth:`~.entry_tasks.EntryTasks.spawn`.
+    spawn: Callable[..., Any]
     #: Whether a frost hold keeps the pump on instead (``frost_hold.take_off``).
     frost_off: Callable[[], bool] = lambda: False
 
@@ -158,7 +164,9 @@ async def arm(
     on_unload: Callable[[Callable[[], None]], Any],
     now: datetime | None = None,
     *,
-    entry: Any,
+    entry: HeatPumpOptimizerConfigEntry,
+    spawn: Callable[..., Any],
+    interval_min: float | None = None,
     frost_off: Callable[[], bool] = lambda: False,
 ) -> None:
     """Start a plan cycle: the cycle's own write resumes the pump.
@@ -172,13 +180,16 @@ async def arm(
         # Once per record, listener or not: the wiring below reaches the
         # coordinator and has to be dropped with the entry.
         on_unload(lambda: detach(held))
-    held.wiring = CutoffInputs(inputs, boosts, entry, frost_off)
+    held.wiring = CutoffInputs(inputs, boosts, entry, spawn, frost_off)
     inp = inputs()
     cfg = EntryConfig.from_mapping(inp.config)
     # In UTC: local wall-clock arithmetic is an hour off across a DST change.
-    held.cycle_end = dt_util.as_utc(now) + timedelta(minutes=cfg.optimization_interval)
-    held.cut_last_cycle, held.cut_this_cycle = held.cut_this_cycle, False
-    room = cfg.indoor_temp_entity
+    held.cycle_end = dt_util.as_utc(now) + timedelta(minutes=cfg.optimization_interval if interval_min is None else interval_min)
+    if held.cut_this_cycle:
+        held.cut_end, held.cut_this_cycle = dt_util.as_utc(now), False
+    room = _thermometer(inp, cfg)
+    if room != held.room:
+        release(held)
     if inp.entry_released or not room or not cfg.heat_pump_switch_entity:
         release(held)
         return
@@ -189,8 +200,14 @@ async def arm(
             if held.wiring is not None:
                 on_room_event(held, held.wiring, event)
 
-        held.unsub = async_track_state_change_event(inp.hass, [room], _changed)
+        held.unsub, held.room = async_track_state_change_event(inp.hass, [room], _changed), room
         _LOGGER.debug("Early cut-off listening on %s", room)
+
+
+def _thermometer(inp: ArbiterInputs, cfg: EntryConfig) -> str | None:
+    """The first zone group's own room thermometer; the indoor one where it has none, or without groups."""
+    groups = getattr(inp.params, "zone_groups", ())
+    return (groups[0].sensor_entity if groups else None) or cfg.indoor_temp_entity
 
 
 def allow_on(held: CutoffState, on: bool, now: datetime | None = None) -> bool:
@@ -206,9 +223,11 @@ def allow_on(held: CutoffState, on: bool, now: datetime | None = None) -> bool:
     if not on or held.cut_at is None or held.wiring is None:
         return on
     now = dt_util.as_utc(now or dt_util.now())
-    if now - held.cut_at >= MIN_OFF:
+    held.cut_at = min(held.cut_at, now)  # the clock was set back: the off time starts again, never outlasting MIN_OFF
+    if now - held.cut_at >= MIN_OFF or _exempt(held.wiring.inputs(), held.wiring.boosts, now) is not None:
         return True
-    return _exempt(held.wiring.inputs(), held.wiring.boosts, now) is not None
+    held.cut_end = now
+    return False
 
 
 def detach(held: CutoffState) -> None:
@@ -228,7 +247,7 @@ def _exempt(inp: ArbiterInputs, boosts: BoostState, now: datetime) -> str | None
     """Why this step is not one the cut-off may touch, or ``None``."""
     if cooling_mode(inp):  # the switch is the user's in cooling (``supply_write``)
         return "cooling"
-    if inp.mode not in (MODE_AUTO, MODE_ECONOMY):
+    if inp.mode not in SOLVING_MODES:
         return "mode"
     if inp.plan_stale or not inp.action or not inp.action.get("heat_pump_on"):
         return "plan_off"
@@ -243,12 +262,20 @@ def _exempt(inp: ArbiterInputs, boosts: BoostState, now: datetime) -> str | None
 
 def _plant_exempt(inp: ArbiterInputs) -> str | None:
     """The plant states that outrank a warm room: defrost, a cold tank."""
-    defrost = EntryConfig.from_mapping(inp.config).heat_pump_defrost_entity
-    flag = inp.hass.states.get(defrost) if defrost else None
-    # Exempt only if it exists AND reads on, not either.
-    if flag is not None and parse_bool(getattr(flag, "state", None)):
+    # Under the reader's age and flag rules: a stale or future-stamped flag, or a
+    # status word on a plain sensor, is no defrost (D1-s2-78).
+    reader = entry_reader(inp.hass, EntryConfig.from_mapping(inp.config), now=dt_util.utcnow)
+    defrost = reader.read_bool(CONF_HEAT_PUMP_DEFROST_ENTITY)
+    if defrost.ok and defrost.flag:
         return "defrost"
     return tank_reason(inp)
+
+
+def _targets(inp: ArbiterInputs, now: datetime) -> list[float]:
+    """Each zone group's comfort target now, degC, the first group's first; without groups the house's one."""
+    local = dt_util.as_local(now)
+    return [float(own.get_comfort_temp(local.hour + local.minute / 60.0, when=local))
+            for own in zone_configs(inp.opt_config) or (inp.opt_config,)]
 
 
 def threshold(inp: ArbiterInputs, now: datetime) -> float:
@@ -258,20 +285,18 @@ def threshold(inp: ArbiterInputs, now: datetime) -> float:
     reading: never one held since the arm, which a target or comfort-weight
     change has since replaced (ADR-003).
     """
-    local = dt_util.as_local(now)
-    base = float(inp.opt_config.get_comfort_temp(local.hour + local.minute / 60.0, when=local))
-    return max(base, *_planned_room(inp.plan, now)) + MARGIN_K
+    return max(_targets(inp, now)[0], *_planned_room(inp.plan, now, bool(inp.opt_config.zones))) + MARGIN_K
 
 
-def _planned_room(plan: Any, now: datetime) -> list[float]:
-    """The plan's predicted room temperature at the end of the step covering ``now``.
+def _planned_room(plan: Any, now: datetime, groups: bool = False) -> list[float]:
+    """The room temperature, with ``groups`` the first group's, the plan predicts at the end of the step covering ``now``.
 
     The end, never the start: the trajectory's first point is the room the
     solve measured, so a room already warm at the solve would raise its own
     threshold and the cut-off could never act on it.
     """
     i = plan_step_index(plan, now)
-    trajectory = list(getattr(plan, "room_temp_trajectory", None) or [])
+    trajectory = plan.sensor_trajectory(False) if groups and plan is not None else list(getattr(plan, "room_temp_trajectory", None) or [])
     return [float(trajectory[i + 1])] if i is not None and i < len(trajectory) - 1 else []
 
 
@@ -280,7 +305,9 @@ def _cycle_guard(inp: ArbiterInputs, held: CutoffState, now: datetime) -> str | 
     if held.cut_this_cycle:
         return "already_cut"
     switch = supply_switch(inp)
-    if getattr(switch, "state", None) != "on":
+    # A cut stops heat: a switch that is on, or a climate in its heat mode. Its
+    # other modes may be cooling, which is the user's (``_exempt``).
+    if parse_bool(getattr(switch, "state", None)) is not True:
         return "switch_not_on"
     # A missing stamp, or one ahead of the clock, is an unknown run (#775).
     run = switch_age(switch, now)
@@ -291,28 +318,29 @@ def _cycle_guard(inp: ArbiterInputs, held: CutoffState, now: datetime) -> str | 
     return None
 
 
-def _second_zone_cold(inp: ArbiterInputs, limit: float) -> bool:
-    """Two zones: the cut must not starve a lower floor below its target."""
+def _other_zone_cold(inp: ArbiterInputs, limit: float, now: datetime) -> bool:
+    """The cut must not starve another heated zone below its own target: a lower floor, or a zone group."""
+    if inp.opt_config.zones:  # the first group's place stays, so that one without an emitter hides no other
+        targets = [-math.inf, *_targets(inp, now)[1:]]
+        return any(air < target for air, target in pump_schedule.floor_rails(inp.params, inp.state, targets))
     if not getattr(inp.params, "two_zone_enabled", False):
         return False
     return float(inp.state.lower_floor_temperature) < limit - MARGIN_K
 
 
-def _reading(event: Any) -> float | None:
-    """The event's room temperature in degC, or ``None`` if implausible."""
-    new_state = getattr(event, "data", {}).get("new_state")
-    unit = (getattr(new_state, "attributes", None) or {}).get("unit_of_measurement")
-    room = temperature_c(getattr(new_state, "state", None), unit)
+def _reading(event: Any, hass: Any = None, entity_id: str = "") -> float | None:
+    """The event's room temperature in degC, a thermostat's or a sensor's, or ``None`` if implausible."""
+    room = room_temperature_c(hass, entity_id, getattr(event, "data", {}).get("new_state"))
     low, high = ROOM_AIR_RANGE_C
     return room if room is not None and low <= room <= high else None
 
 
 def on_room_event(held: CutoffState, wiring: CutoffInputs, event: Any) -> None:
     """One room reading: cut the pump once when it is past the threshold."""
-    if (room := _reading(event)) is None:
+    inp = wiring.inputs()
+    if (room := _reading(event, inp.hass, held.room or "")) is None:
         return
     now = dt_util.now()
-    inp = wiring.inputs()
     if inp.entry_released:
         release(held)
         return
@@ -325,7 +353,7 @@ def on_room_event(held: CutoffState, wiring: CutoffInputs, event: Any) -> None:
     if room <= limit:
         return
     reason = _cycle_guard(inp, held, now)
-    if reason is None and _second_zone_cold(inp, limit):
+    if reason is None and _other_zone_cold(inp, limit, now):
         reason = "zone_cold"
     if reason is None and wiring.frost_off():
         reason = "frost_hold"  # held on below the frost threshold, not cut
@@ -342,7 +370,7 @@ def on_room_event(held: CutoffState, wiring: CutoffInputs, event: Any) -> None:
         "switching %s off until the next plan cycle",
         room, limit, MARGIN_K, switch,
     )
-    inp.hass.async_create_task(switch_supply(inp.hass, inp.entry, inp.config, switch, False, "early_cutoff"))
+    wiring.spawn(switch_supply(inp.hass, inp.entry, inp.config, switch, False, "early_cutoff"), stop=True)
 
 
 def diagnostics_view(held: CutoffState) -> dict[str, Any]:
@@ -353,7 +381,7 @@ def diagnostics_view(held: CutoffState) -> dict[str, Any]:
         "min_on_minutes": MIN_ON.total_seconds() / 60.0,
         "min_off_minutes": MIN_OFF.total_seconds() / 60.0,
         "cut_this_cycle": held.cut_this_cycle,
-        "interval_cut": held.interval_cut,
+        "cut_end": None if held.cut_end is None else held.cut_end.isoformat(),
         "count": held.count,
         "last": dict(held.last) if held.last else None,
         "last_held": held.last_held,

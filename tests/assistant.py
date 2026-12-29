@@ -29,6 +29,14 @@ from homeassistant.util import dt as dt_util  # noqa: E402
 from heatpump_optimizer import config_flow, const  # noqa: E402
 from heatpump_optimizer.thermal_model import TWO_ZONE_FIELDS, ThermalParameters  # noqa: E402
 
+
+class _Runtime(SimpleNamespace):
+    """A loaded entry's coordinator as far as the assistant reads it; hashed by
+    identity, as the real one is, so a proposal can be staged against it."""
+
+    __hash__ = object.__hash__
+
+
 R = Results("AI setup assistant (part 2: core + Design C)")
 
 # Complete marked set from design.md section 3 (50 keys across 10 pages).
@@ -247,6 +255,27 @@ def _options_catalogue(lang: str = "en") -> dict[str, str]:
 
     walk(json.loads(path.read_text(encoding="utf-8"))["options"], f"component.{const.DOMAIN}.options.")
     return flat
+
+
+def test_small_guards_fail_by_name() -> None:
+    """Runs first: a later section reaches these guards too, and there a raise ends the script unnamed."""
+    from heatpump_optimizer import assistant, settings_index
+
+    R.section("0. Guards whose loss raises")
+
+    def _outcome(fn, *args, **kwargs):
+        """What ``fn`` returns, or the name of what it raises."""
+        try:
+            return fn(*args, **kwargs)
+        except Exception as err:  # noqa: BLE001 - the name is the reading
+            return type(err).__name__
+
+    on_grid = _outcome(assistant._is_on_step_grid, math.inf, 0.0, 0.5)
+    R.check("an infinite value is on no step grid", on_grid is False, repr(on_grid))
+    shown = _outcome(assistant._shown_value, 1.5)
+    R.check("a refused float is shown as it was given", shown == 1.5, repr(shown))
+    ranged = _outcome(settings_index.named_range, "A", low=0.0)
+    R.check("a range with a lower end only reads from it", ranged == "A (\u2265 0)", repr(ranged))
 
 
 def test_registry_and_assertions():
@@ -481,7 +510,7 @@ def test_catalog_gates_and_shape_guard():
         },
     )
 
-    # Every never-suggestible key (R2, shape, nameplate, money, protective, heat_curve, cooling, away) is refused on full-feature config.
+    # Every never-suggestible key (R2, shape, nameplate, money, protective, heat_curve, away) is refused on full-feature config.
     all_never = [
         (k, 1.0, "never") if i % 11 == 0 else (k, True, "never")
         for i, k in enumerate(NEVER_SUGGESTIBLE_KEYS)
@@ -490,7 +519,7 @@ def test_catalog_gates_and_shape_guard():
         batch = all_never[start : start + 12]
         res_never = _parse(all_on, _answer_json(*batch))
         assert not res_never.accepted, f"Unexpectedly accepted never-suggestible: {res_never.accepted}"
-    # Plus heat_curve / cooling / units / mode / away / holiday / money checks.
+    # Plus heat_curve / enum / money / away / entity checks.
     extra_never = _parse(
         all_on,
         _answer_json(
@@ -636,7 +665,7 @@ def test_brief_privacy_and_caps():
         catalog,
         full_cfg,
         assistant_flow.shape_tuple,
-        tuple(config_flow.HeatPumpOptimizerOptionsFlow._OPTIONAL_ENTITY_KEYS),
+        tuple(config_flow._FLOW_OPTIONAL_ENTITY_KEYS),
         redacted_sections,
         registry_rows=config_flow._OPTION_FIELDS,
     )
@@ -678,7 +707,7 @@ def test_brief_privacy_and_caps():
         catalog,
         full_cfg,
         assistant_flow.shape_tuple,
-        tuple(config_flow.HeatPumpOptimizerOptionsFlow._OPTIONAL_ENTITY_KEYS),
+        tuple(config_flow._FLOW_OPTIONAL_ENTITY_KEYS),
         redacted_sections,
         registry_rows=config_flow._OPTION_FIELDS,
         path_table=reduced_table,
@@ -694,7 +723,7 @@ def test_brief_privacy_and_caps():
     try:
         assistant.build_tuning_brief(
             catalog, full_cfg, assistant_flow.shape_tuple,
-            tuple(config_flow.HeatPumpOptimizerOptionsFlow._OPTIONAL_ENTITY_KEYS),
+            tuple(config_flow._FLOW_OPTIONAL_ENTITY_KEYS),
             bad_sections, registry_rows=config_flow._OPTION_FIELDS,
         )
         refused_bad_leaf = False
@@ -721,6 +750,12 @@ def test_brief_privacy_and_caps():
         {a.key: a.value for a in ps.accepted} == {"two_zone": True, const.CONF_BUILDING_STRUCTURE: "masonry"}
         and len(ps.refused) == 4,
     )
+
+
+async def _first_pages(flow, answers, token):
+    """The first page, then the Tibber source's own page (#4424)."""
+    await flow.async_step_user(answers)
+    return await flow.async_step_price_tibber({const.CONF_TIBBER_TOKEN: token})
 
 
 async def test_hand_edit_equality_and_staging():
@@ -828,7 +863,7 @@ async def test_hand_edit_equality_and_staging():
 
     # Admin actions + staging slot (4 pinned cross-admin facts + expiry + unload).
     hs, es = _new_entry(_base_config(), {c.CONF_PRICE_WEIGHT: 1.0}, loaded=True)
-    es.runtime_data = SimpleNamespace(effective_config={**es.data, **es.options}, data={})
+    es.runtime_data = _Runtime(effective_config={**es.data, **es.options}, data={})
     log_records = []
 
     class _Cap(logging.Handler):
@@ -896,12 +931,16 @@ async def test_hand_edit_equality_and_staging():
         hs,
         SimpleNamespace(data={"entry_id": es.entry_id, "answer": _answer_json((c.CONF_PRICE_WEIGHT, 3.0, "unl")), "stage": True}),
     )
-    from heatpump_optimizer import assistant_flow
-    assistant_flow.clear_staged_proposal(hs, es.entry_id)
+    R.check("a staged proposal leaves nothing in hass.data (#4469)", not any(
+        isinstance(v, dict) and (es.entry_id in v or any(isinstance(b, dict) and es.entry_id in b for b in v.values()))
+        for v in hs.data.values()), repr(sorted(hs.data)))
+    loaded = es.runtime_data
+    del es.runtime_data  # what Home Assistant does at unload
     flow_unl = config_flow.HeatPumpOptimizerOptionsFlow(es)
     flow_unl.hass = hs
     unl_res = await flow_unl.async_step_init(None)
     R.check("unload clears staged slot", unl_res.get("type") == "menu")
+    es.runtime_data = _Runtime(**vars(loaded))  # and a new one at the next setup
 
     # Return target: a staged review goes back to init, a pasted one to the menu listing the page.
     async def _staged_flow(val):
@@ -974,11 +1013,7 @@ async def test_hand_edit_equality_and_staging():
     h_setup = FakeHass()
     setup_flow = config_flow.HeatPumpOptimizerConfigFlow()
     setup_flow.hass = h_setup
-    await setup_flow.async_step_user({
-        "name": "New House",
-        c.CONF_TIBBER_TOKEN: "tok",
-        c.CONF_WEATHER_ENTITY: "weather.home",
-    })
+    await _first_pages(setup_flow, {"name": "New House", c.CONF_WEATHER_ENTITY: "weather.home"}, "tok")
     finish_menu = await setup_flow.async_step_user_sensors({})
     R.check("finish_setup offers assistant_setup", "assistant_setup" in (finish_menu.get("menu_options") or {}))
     await setup_flow.async_step_assistant_setup(None)
@@ -1025,7 +1060,7 @@ async def test_hand_edit_equality_and_staging():
         (c.CONF_PV_EFFICIENCY, 0.9, "pv_off"),
     )
     hp1, ep1 = _new_entry(_base_config(), {c.CONF_PRICE_WEIGHT: 1.0}, loaded=True)
-    ep1.runtime_data = SimpleNamespace(effective_config={**ep1.data, **ep1.options}, data={})
+    ep1.runtime_data = _Runtime(effective_config={**ep1.data, **ep1.options}, data={})
     svc_res = await services.handle_suggest_settings(
         hp1, SimpleNamespace(data={"entry_id": ep1.entry_id, "answer": parity_ans, "stage": False})
     )
@@ -1043,7 +1078,7 @@ async def test_hand_edit_equality_and_staging():
     # Null control 1: install that never opens assistant keeps entry data/options and diagnostics byte-identical.
     from heatpump_optimizer import diagnostics
     hn1, en1 = _new_entry(_base_config(), {c.CONF_PRICE_WEIGHT: 1.5}, loaded=True)
-    en1.runtime_data = SimpleNamespace(effective_config={**en1.data, **en1.options}, data={})
+    en1.runtime_data = _Runtime(effective_config={**en1.data, **en1.options}, data={})
     diag_before = json.dumps(diagnostics.redacted_published_sections(hn1, en1, t0), sort_keys=True)
     snap_data, snap_opts = dict(en1.data), dict(en1.options)
     fn1 = config_flow.HeatPumpOptimizerOptionsFlow(en1)
@@ -1216,7 +1251,7 @@ async def test_edge_branches_and_errors() -> None:
     h_s = FakeHass()
     f_s = config_flow.HeatPumpOptimizerConfigFlow()
     f_s.hass = h_s
-    await f_s.async_step_user({"name": "S", c.CONF_TIBBER_TOKEN: "t", c.CONF_WEATHER_ENTITY: "w.h"})
+    await _first_pages(f_s, {"name": "S", c.CONF_WEATHER_ENTITY: "w.h"}, "t")
     await f_s.async_step_user_sensors({})
     s_empty = await f_s.async_step_assistant_setup({assistant.ANSWER_FIELD: ""})
     s_bad = await f_s.async_step_assistant_setup({assistant.ANSWER_FIELD: "{bad"})
@@ -1230,6 +1265,8 @@ async def test_edge_branches_and_errors() -> None:
         and saved_review.get("type") == "menu"
         and e_err.options.get(c.CONF_WINDOW_AREA) == 14.0
         and brief_fail.get("errors", {}).get("base") == "assistant_brief_failed"
+        and brief_fail["description_placeholders"]["refused_fields"].startswith(c.CONF_PRICE_WEIGHT + " (")
+        and str(assistant.StoredValueError("why", "Label", options=("x",))) == "why"
         and s_empty.get("step_id") == "finish_setup"
         and s_bad.get("errors", {}).get(assistant.ANSWER_FIELD) == "assistant_bad_format"
         and s_refused.get("errors", {}).get(assistant.ANSWER_FIELD) == "assistant_bad_format",
@@ -1329,8 +1366,9 @@ async def test_edge_branches_and_errors() -> None:
 
     t0 = datetime(2026, 6, 1, 12, 0, tzinfo=timezone.utc)
     h_b, e_b = _new_entry({**base, c.CONF_BUILDING_PRESET_ENABLED: True, c.CONF_WINDOW_AREA: 10.0}, {c.CONF_PRICE_WEIGHT: 1.0})
-    staged_ret = assistant_flow.stage_proposal(h_b, e_b.entry_id, [assistant.AcceptedSuggestion(c.CONF_PRICE_WEIGHT, 2.0, "up", "tuning")], [], now=t0)
-    exact_ttl = assistant_flow._pop_staged_proposal(h_b, e_b.entry_id, now=t0 + timedelta(seconds=assistant.STAGING_TTL_SECONDS))
+    e_b.runtime_data = _Runtime()
+    staged_ret = assistant_flow.stage_proposal(e_b, [assistant.AcceptedSuggestion(c.CONF_PRICE_WEIGHT, 2.0, "up", "tuning")], [], now=t0)
+    exact_ttl = assistant_flow._pop_staged_proposal(e_b, now=t0 + timedelta(seconds=assistant.STAGING_TTL_SECONDS))
     ctx_b = config_flow.assistant_runtime()
     preset_sub = assistant_flow._page_submit_as_stored(
         ctx_b,
@@ -1350,7 +1388,7 @@ async def test_edge_branches_and_errors() -> None:
 
     f_mix = config_flow.HeatPumpOptimizerConfigFlow()
     f_mix.hass = FakeHass()
-    await f_mix.async_step_user({"name": "M", c.CONF_TIBBER_TOKEN: "t", c.CONF_WEATHER_ENTITY: "w.h"})
+    await _first_pages(f_mix, {"name": "M", c.CONF_WEATHER_ENTITY: "w.h"}, "t")
     await f_mix.async_step_user_sensors({})
     setup_form_res = await f_mix.async_step_assistant_setup(None)
     setup_mixed_res = await f_mix.async_step_assistant_setup({assistant.ANSWER_FIELD: _answer_json(("two_zone", True, "ok"), (c.CONF_TARGET_TEMP, 21.0, "R2"))})
@@ -1384,7 +1422,7 @@ async def test_edge_branches_and_errors() -> None:
         and setup_mixed_res.get("step_id") == "quick_setup"
         and services.SERVICE_SCHEMA_EXPORT_TUNING_BRIEF({"entry_id": "e1"}) == {"entry_id": "e1"}
         and svc_no_stage["accepted"] == []
-        and "e1" not in (assistant_flow._staged_bucket(h_svc) or {}),
+        and assistant_flow._pop_staged_proposal(e_svc1) is None,
     )
 
 
@@ -1591,7 +1629,7 @@ async def test_ai_task_transport() -> None:
         hass.states._states = {}
         entry = FakeEntry(data=dict(data or _base_config()), options=dict(options or {}))
         entry.state = ConfigEntryState.LOADED
-        entry.runtime_data = SimpleNamespace(effective_config={**entry.data, **entry.options}, data={})
+        entry.runtime_data = _Runtime(effective_config={**entry.data, **entry.options}, data={})
         hass.config_entries.entries.append(entry)
         calls = ai_task.async_setup_stub(hass, stub, _reply) if stub is not None else None
         flow = config_flow.HeatPumpOptimizerOptionsFlow(entry)
@@ -1619,7 +1657,7 @@ async def test_ai_task_transport() -> None:
     R.check("floor: options page keeps part 2's single field", _field_keys(page) == {assistant.ANSWER_FIELD}, str(_field_keys(page)))
     setup = config_flow.HeatPumpOptimizerConfigFlow()
     setup.hass = hass
-    await setup.async_step_user({"name": "New House", c.CONF_TIBBER_TOKEN: "tok", c.CONF_WEATHER_ENTITY: "weather.home"})
+    await _first_pages(setup, {"name": "New House", c.CONF_WEATHER_ENTITY: "weather.home"}, "tok")
     menu = await setup.async_step_user_sensors({})
     R.check("floor: finish_setup has no ai_task option", "assistant_setup_ai_task" not in menu["menu_options"]
             and "assistant_setup" in menu["menu_options"])
@@ -1649,7 +1687,7 @@ async def test_ai_task_transport() -> None:
 
     setup = config_flow.HeatPumpOptimizerConfigFlow()
     setup.hass = hass
-    await setup.async_step_user({"name": "New House", c.CONF_TIBBER_TOKEN: "tok", c.CONF_WEATHER_ENTITY: "weather.home"})
+    await _first_pages(setup, {"name": "New House", c.CONF_WEATHER_ENTITY: "weather.home"}, "tok")
     menu = await setup.async_step_user_sensors({})
     R.check("typed: finish_setup offers the ai_task option after assistant_setup",
             list(menu["menu_options"])[:3] == ["quick_setup", "assistant_setup", "assistant_setup_ai_task"], str(list(menu["menu_options"])))
@@ -1691,7 +1729,7 @@ async def test_ai_task_transport() -> None:
         R.check(f"presence: {label} hides the field", _field_keys(pg) == {assistant.ANSWER_FIELD})
         s2 = config_flow.HeatPumpOptimizerConfigFlow()
         s2.hass = h
-        await s2.async_step_user({"name": "N", c.CONF_TIBBER_TOKEN: "t", c.CONF_WEATHER_ENTITY: "weather.home"})
+        await _first_pages(s2, {"name": "N", c.CONF_WEATHER_ENTITY: "weather.home"}, "t")
         R.check(f"presence: {label} hides the menu option", "assistant_setup_ai_task" not in (await s2.async_step_user_sensors({}))["menu_options"])
     hass, entry, flow, calls = _mk(stub={GOOD: 1})
     await flow.async_step_assistant(None)
@@ -1716,7 +1754,7 @@ async def test_ai_task_transport() -> None:
     hass, entry, flow, calls = _mk(stub={GOOD: 1})
     s3 = config_flow.HeatPumpOptimizerConfigFlow()
     s3.hass = hass
-    await s3.async_step_user({"name": "N", c.CONF_TIBBER_TOKEN: "t", c.CONF_WEATHER_ENTITY: "weather.home"})
+    await _first_pages(s3, {"name": "N", c.CONF_WEATHER_ENTITY: "weather.home"}, "t")
     await s3.async_step_user_sensors({})
     await s3.async_step_assistant_setup_ai_task(None)
     hass.states._states.pop(GOOD)
@@ -1939,7 +1977,7 @@ async def test_ai_task_transport() -> None:
         h, e, f, cl = _mk(stub={GOOD: 1})
         s = config_flow.HeatPumpOptimizerConfigFlow()
         s.hass = h
-        await s.async_step_user({"name": "N", c.CONF_TIBBER_TOKEN: "t", c.CONF_WEATHER_ENTITY: "weather.home"})
+        await _first_pages(s, {"name": "N", c.CONF_WEATHER_ENTITY: "weather.home"}, "t")
         await s.async_step_user_sensors({})
         return await s.async_step_assistant_setup_ai_task({assistant.NOTES_FIELD: "", assistant.AI_TASK_FIELD: GOOD})
     out = await _setup_submit(_raise(HomeAssistantError("boom")))
@@ -1950,7 +1988,118 @@ async def test_ai_task_transport() -> None:
             and out["errors"] == {"base": "assistant_bad_format"}, str(out.get("step_id")) + str(out.get("errors")))
 
 
+def test_hostile_answers() -> None:
+    """#4498, #4506: an answer from outside is refused, never raised on, at linear cost."""
+    from heatpump_optimizer import assistant
+
+    R.section("Hostile answers")
+
+    def envelope(value: str, key: str = const.CONF_HEATED_AREA, reason: str = "ok") -> str:
+        return '{"format": "%s", "items": [{"key": "%s", "value": %s, "reason": "%s"}]}' % (
+            assistant.ANSWER_FORMAT_VERSION, key, value, reason)
+
+    def parsed(text: str) -> Any:
+        try:
+            return assistant.parse_setup_answer(text)
+        except Exception as err:  # noqa: BLE001 - the raise is the defect
+            return err
+
+    def deep(n: int) -> str:
+        return "[" * n + "]" * n
+
+    whole = {
+        "200000 nested arrays": deep(200_000),
+        "a value nested 200000 deep": envelope(deep(200_000)),
+        "an integer past the digit limit": envelope("9" * 5000),
+        "NaN": envelope("NaN"),
+        "a lone surrogate reason": envelope("120", reason="\\ud800"),
+        "a lone surrogate key": envelope("120", key="\\udfff"),
+        "bare null": "null",
+        "empty": "",
+    }
+    got = {name: parsed(text) for name, text in whole.items()}
+    R.check("an answer JSON or UTF-8 cannot carry is refused whole as unknown-format",
+            all(getattr(out, "error", None) == "unknown-format" for out in got.values()),
+            repr({k: getattr(v, "error", v) for k, v in got.items()})[:400])
+
+    values = [f"{sign}{'9' * digits}" for sign in ("", "-") for digits in (19, 20, 400, 4000)]
+    values += ["1e400", "-1e400", "1e308", "null", "true", '"x"', "[]", "{}", "[[1]]", deep(300), '{"a": [1]}']
+    keys = [*assistant.SETUP_KEYS, "no_such_key"]
+    bad = []
+    for key in keys:
+        for value in values:
+            out = parsed(envelope(value, key=key))
+            refused = getattr(out, "refused", ())
+            accepted = getattr(out, "accepted", ())
+            shown = [r.value for r in refused]
+            if isinstance(out, Exception) or out.error or len(refused) + len(accepted) != 1 or any(
+                isinstance(v, (dict, list)) or (isinstance(v, int) and v.bit_length() > 63) for v in shown
+            ):
+                bad.append((key, value[:12], repr(out)[:60]))
+    R.check(f"each of {len(keys) * len(values)} hostile key and value pairs is one answer, its refusal a value the service can send",
+            bad == [], repr(bad[:4]))
+    one = '{"key": "k", "value": [1], "reason": "r"}'
+    item = assistant._CatalogItem(
+        key="k", page="p", label="k", section=None, kind="boolean", minimum=None, maximum=None, step=None, unit=None, options=())
+    whys = {}
+    for why, count, marked, items in (
+        ("duplicate-key", 2, {"k"}, {"k": item}), ("not-suggestible", 1, set(), {}), ("not-in-this-installation", 1, {"k"}, {})):
+        catalog = assistant.CatalogSnapshot(
+            items=items, marked_keys=frozenset(marked), all_option_keys=frozenset({"k"}), owning_pages={})
+        out = assistant.parse_tuning_answer(
+            '{"format": "%s", "items": [%s]}' % (assistant.ANSWER_FORMAT_VERSION, ", ".join([one] * count)),
+            catalog, {}, lambda _cfg: (False,) * 5)
+        whys[why] = (out.refused[-1].reason_class, out.refused[-1].value)
+    R.check("a container is shown by its type whichever reason refuses it",
+            whys == {why: (why, "list") for why in whys}, repr(whys))
+    edge = [parsed(envelope(str(n), key="no_such_key")).refused[0].value for n in (2**63 - 1, 2**63, -(2**63) + 1)]
+    R.check("a refused integer is shown up to 64 bits signed, by its type past that",
+            edge == [2**63 - 1, "int", -(2**63) + 1], repr(edge))
+    control = parsed(envelope("120"))
+    R.check("null control: a plain number is accepted", [i.value for i in control.accepted] == [120], repr(control))
+
+    unbounded = assistant._CatalogItem(
+        key="k", page="p", label="k", section=None, kind="number", minimum=None, maximum=None, step=0.1, unit=None, options=())
+    R.check("a finite number whose step count overflows is off the grid, not an OverflowError",
+            assistant._validate_number(unbounded, 1.7e308)[1] == "off-step-grid"
+            and assistant._validate_number(unbounded, 0.3)[0])
+
+    loop: dict[str, Any] = {}
+    loop["self"] = loop
+    nested: list[Any] = []
+    for _ in range(200_000):
+        nested = [nested]
+    unserialisable = {"a date": {"items": datetime(2026, 1, 1)}, "a cycle": loop, "deep nesting": {"items": nested}}
+    texts = {}
+    for name, data in unserialisable.items():
+        try:
+            texts[name] = assistant.answer_from_structured(data)
+        except Exception as err:  # noqa: BLE001 - the raise is the defect
+            texts[name] = type(err).__name__
+    while nested:  # unwound by hand: freeing it recursively is the interpreter's own depth test
+        nested = nested.pop()
+    R.check("AI Task data JSON cannot carry maps to no answer", set(texts.values()) == {""}, repr(texts))
+
+    # Counted, not timed: the characters handed to the first quadratic pattern.
+    seen: list[int] = []
+
+    class _Spy:
+        def sub(self, repl: str, text: str) -> str:
+            seen.append(len(text))
+            return text
+
+    with patch.object(assistant, "_RE_MD_IMAGE", _Spy()):
+        for n in (100, 6_000, 24_000):
+            assistant._sanitize_reason("[(" * n)
+    R.check("the reason's link patterns scan a bounded text whatever the reply's length",
+            seen == [200, 800, 800], repr(seen))
+    R.check("a reason of ordinary length is sanitised whole, as before",
+            assistant._sanitize_reason("see [the *guide*](http://x/y) " + "a" * 300) == "see the guide " + "a" * 185 + "…",
+            assistant._sanitize_reason("see [the *guide*](http://x/y) " + "a" * 300))
+
+
 def main() -> int:
+    test_small_guards_fail_by_name()
     test_registry_and_assertions()
     test_catalog_gates_and_shape_guard()
     test_brief_privacy_and_caps()
@@ -1958,6 +2107,7 @@ def main() -> int:
     asyncio.run(test_edge_branches_and_errors())
     asyncio.run(test_mutation_survivor_kills())
     asyncio.run(test_ai_task_transport())
+    test_hostile_answers()
     return R.close("assistant checks")
 
 

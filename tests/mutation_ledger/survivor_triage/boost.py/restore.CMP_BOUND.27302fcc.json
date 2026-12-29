@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/boost.py:restore CMP_BOUND 27302fcc",
+  "old": "        if parsed is not None and dt_util.as_utc(parsed) > dt_util.as_utc(now):",
+  "reason": "Equivalent (CMP_BOUND, `>` to `>=`). At an end equal to now, restore_boost sets the boost and _expire_one removes it in the same call (elapsed <= 0), so the boost is off either way; only a spent length entry stays, and its readers look at it for a live boost only. By reading, not driven.",
+  "verdict": "equivalent"
+}

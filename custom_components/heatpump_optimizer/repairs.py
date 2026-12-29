@@ -6,7 +6,10 @@ test must ``import repairs`` or the file is an orphan and forces MODE: FULL.
 """
 from __future__ import annotations
 
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from .coordinator import HeatPumpOptimizerConfigEntry
 
 import voluptuous as vol
 from homeassistant.components.repairs import ConfirmRepairFlow, RepairsFlow
@@ -24,7 +27,7 @@ from .const import (
     SCENARIO_SOURCE_EXTERNAL,
     finite_float,
 )
-from .currency import figure_currency
+from .currency import adopted_currency, figure_currency
 from .inputs import write_setpoint
 from .issues import clear_issue
 from .price_model import price_feed
@@ -49,7 +52,7 @@ class DhwSetpointRepairFlow(RepairsFlow):
                 step_id="confirm",
                 description_placeholders={
                     "entity": str(data.get("entity_id") or ""),
-                    "target": f"{float(target):.0f}"
+                    "target": f"{float(target):.4g}"
                     if target is not None
                     else "",
                 },
@@ -73,7 +76,7 @@ class ScenarioExternalOfferRepairFlow(RepairsFlow):
         return await self.async_step_confirm(user_input)
 
     async def _apply_connect(
-        self, entry: Any, user_input: dict[str, Any], feed_cur: str
+        self, entry: HeatPumpOptimizerConfigEntry, user_input: dict[str, Any], feed_cur: str
     ) -> dict[str, str]:
         entity_id = user_input.get(CONF_SCENARIO_ENTITY)
         factor = finite_float(user_input.get(CONF_SCENARIO_CURRENCY_FACTOR))
@@ -129,7 +132,7 @@ class ScenarioExternalOfferRepairFlow(RepairsFlow):
             if entry is not None
             else {}
         )
-        feed_cur = figure_currency(self.hass, price_feed(merged))
+        feed_cur = figure_currency(self.hass, price_feed(merged), adopted_currency(entry))
         errors: dict[str, str] = {}
 
         if user_input is not None:

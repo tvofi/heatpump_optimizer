@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_learning.py:<module> CONST f91e5d03",
+  "killed_by": "tests/features_model.py",
+  "old": "DHW_COOLING_ALPHA_UP = 0.02",
+  "reason": "1 of 1 mutants under this anchor turned a check of the ledgered-survivors span red, the script run from its first line through that span: `a faster loss moves the rate by 2 %`."
+}

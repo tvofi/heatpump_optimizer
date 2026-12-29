@@ -212,6 +212,9 @@ const NAV = (() => {
 }
 
 const cardSrc = fs.readFileSync("custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js","utf8");
+// A tooltip's markup with each value row's wrappers taken out, so a check
+// reads "label: value unit" whatever keeps the value on one line.
+const rowText = (html) => html.replace(/<span class="tt-val">|<span>|<\/span><\/span>/g, "");
 // The declarations of every rule in the card's stylesheet whose selector
 // list ends in `sel` (R10-CARD-VOICE), joined. A plain string search, so a
 // selector needs no escaping: the rule is found where `sel {` follows a
@@ -508,8 +511,8 @@ const NAV_EXACT = navUnion(NAV_SURFACE.filter((m) => m.exact), "");
 const namesSurface = (l) => NAV_TOKEN.test(l) || (NAV_EXACT !== null && NAV_EXACT.test(l));
 
 // --- The link census's static arm, first (R10-DEEPLINK) --------------------
-// The card's code, with comments blanked line for line (card_shapes.mjs's
-// stripping at 9d8a979823), may not name a member of NAV_SURFACE outside navigateTo's body
+// The card's code, with block and line comments blanked line for line (line
+// breaks preserved), may not name a member of NAV_SURFACE outside navigateTo's body
 // (the dialog's own `this.dialog.open()` excepted, which names no link). It
 // runs here, before any card renders, so a plant that crashes a later scenario
 // is still refused by name. It is the arm that covers code no press reaches.
@@ -1145,10 +1148,9 @@ check("the simulator calls the right service",
   called && called.domain === "heatpump_optimizer" && called.service === "simulate_plan");
 check("the simulator sends the dragged temperature",
   called && called.data.target_temp === 19.5);
-check("the simulator sends the heating hours",
-  called && called.data.day_start_hour === 7 && called.data.day_end_hour === 22);
-check("the simulator sends the hot water windows",
-  called && called.data.dhw_windows === "06:00-08:30, 17:00-22:00");
+check("the simulator leaves out the settings the user has not changed",
+  called && JSON.stringify(called.data) === JSON.stringify({ comfort_temp_day: 19.5, target_temp: 19.5 }),
+  called && JSON.stringify(called.data));
 
 const resultText = whatIf.shadowRoot.querySelector(".wi-result").textContent;
 check("a cheaper answer is reported as a monthly saving",
@@ -1178,6 +1180,83 @@ check("#2257: a schedule estimate's money is the range between its two pricings 
   delete none.monthly_steady_cost_delta_shifted;
   check("#2257: an answer without the steady figure shows no money at all, never the plan's own spend",
     !/per month|97|same cost/.test(whatIf.whatIf.summary(none)));
+}
+// The money line, sign by sign: both ends are rounded, then ordered signed.
+{
+  const say = (answer) => whatIf.whatIf.summary({ ...simResult, ...answer });
+  const money = (lo, hi) => say({ monthly_steady_cost_delta: lo, monthly_steady_cost_delta_shifted: hi });
+  const line = (text) => {
+    let said = (/^<div>(.*?)<\/div>/.exec(text) || ["", ""])[1];
+    let was;
+    do {
+      was = said;
+      said = said.replace(/<[^>]*>/g, "");
+    } while (said !== was);
+    return said;
+  };
+  const tail = " than the current plan, an estimate at the day's average weather and price that leaves out the optimizer's load shifting.";
+  const table = [
+    [0, 0, "About the same cost as the current plan"],
+    [0, 48, "0–48 more per month" + tail],
+    [48, 0, "0–48 more per month" + tail],
+    [12, 30, "12–30 more per month" + tail],
+    [-48, 0, "0–48 less per month" + tail],
+    [-30, -12, "12–30 less per month" + tail],
+    [-18, 3, "between 18 less and 3 more per month" + tail],
+    [3, -18, "between 18 less and 3 more per month" + tail],
+    [-0.4, 0.4, "About the same cost as the current plan"],
+    [0.4, -0.4, "About the same cost as the current plan"],
+    [-0.4, 12, "0–12 more per month" + tail],
+    [-12, 0.4, "0–12 less per month" + tail],
+    [20, 20.2, "20 more per month" + tail],
+    [-20, -20.2, "20 less per month" + tail],
+  ];
+  const bad = table.filter(([a, b, want]) => !line(money(a, b)).startsWith(want) || /-0(?![\d.])/.test(money(a, b)))
+    .map(([a, b]) => `${a},${b}: ${line(money(a, b))}`);
+  check("what-if money: every sign pairing of the two pricings reads its own side", bad.length === 0, bad.join(" | "));
+
+  const nulls = say({ min_dhw_temperature: null, baseline_min_dhw_temperature: 45.8,
+    min_room_temperature: null, baseline_min_room_temperature: 20.1, compressor_starts: null });
+  check("what-if: a null tank minimum, room minimum and start count print nothing",
+    !/Lowest tank|Coldest the house|compressor start/.test(nulls), nulls);
+  const noBase = say({ baseline_min_dhw_temperature: null, baseline_min_room_temperature: null, compressor_starts: 0 });
+  check("what-if: a null baseline prints the minimum with no change against 0",
+    /Lowest tank temperature: 46\.0 °C(?! \()/.test(noBase) && /Coldest the house gets: 19\.4 °C(?! \()/.test(noBase)
+    && /0 compressor starts/.test(noBase), noBase);
+
+  const held = whatIf.whatIf.summary({ rate_limited: true });
+  check("what-if: a rate-limited answer with no figure claims no previous estimate",
+    /too soon after the last simulation, try again in a few seconds/.test(held) && !/previous estimate/.test(held), held);
+  check("what-if: a rate-limited answer with a figure still calls it the previous estimate",
+    /previous estimate/.test(say({ rate_limited: true })));
+  check("what-if: an empty answer that was not rate-limited is still no answer",
+    whatIf.whatIf.summary({}) === fn("L")("errors.no_answer"));
+}
+// The clamp note speaks of the saved value only when the saved value is what
+// lies above the ceiling.
+{
+  const note = (saved, ceiling, dragged) => {
+    const st = mkStates(DEFAULT_SPACE, DEFAULT_DHW, true);
+    for (const id of [DEFAULT_SPACE, DEFAULT_DHW]) {
+      st[id].attributes.dhw_setpoint = 55;
+      st[id].attributes.dhw_min_temperature_max = ceiling;
+      st[id].attributes.dhw_min_temperature = saved;
+    }
+    const c = build(st, { what_if: true });
+    if (dragged !== undefined) c.whatIf.draft().dhwMin = dragged;
+    return (/<div class="wi-hint wi-warn">([\s\S]*?)<\/div>/.exec(c.whatIf.html()) || ["", ""])[1];
+  };
+  const lowered = note(42, 45, 48);
+  check("what-if clamp: a lowered draft is the minimum you chose, not your saved one",
+    /The minimum you chose, 48&nbsp;°C/.test(lowered) && /45&nbsp;°C/.test(lowered) && !/saved/.test(lowered), lowered);
+  const saved = note(50, 47);
+  check("what-if clamp: a saved minimum above the ceiling is said, not lowered silently",
+    /A minimum of 50&nbsp;°C/.test(saved) && /47&nbsp;°C/.test(saved), saved);
+  const both = note(50, 47, 48);
+  check("what-if clamp: a saved minimum above the ceiling is the one quoted, whatever was dragged",
+    /A minimum of 50&nbsp;°C/.test(both), both);
+  check("what-if clamp: a minimum at or under the ceiling has no note",
+    note(42, 45) === "" && note(45, 45) === "" && note(null, 45) === "");
 }
 // Reporting only the saving would invite the obvious mistake: a plan is always
 // cheaper if it is allowed to be colder.
@@ -1313,6 +1392,10 @@ saver._hass = mkHass(saver._hass.states, () => ({}));
 called = null;
 
 const saveRoot = saver.shadowRoot;
+saveRoot.querySelector(".wi-day-start").value = "06:00";
+saveRoot.querySelector(".wi-day-end").value = "21:00";
+saveRoot.querySelector(".wi-win-start").value = "05:00";
+Object.assign(saver.whatIf.draft(), { comfort: 20, dhwMin: 43 });
 check("the expanded card offers a save button",
   !!saveRoot.querySelector(".wi-save"));
 {
@@ -1345,7 +1428,7 @@ check("the first press says what saving will do",
 await saver.whatIf.onSaveSchedule({ stopPropagation: () => {} });
 check("the second press calls apply_schedule",
   called && called.domain === "heatpump_optimizer" && called.service === "apply_schedule");
-check("it sends the whole schedule, not a fragment",
+check("it sends every setting that was changed",
   called && ["day_start_hour", "day_end_hour", "dhw_windows", "comfort_temp_day",
              "target_temperature", "dhw_min_temperature"]
     .every((k) => called.data[k] !== undefined)
@@ -1359,6 +1442,7 @@ const armed = build(slotStates, { what_if: true });
 armed.dialog.open();
 armed._hass = mkHass(armed._hass.states, () => ({}));
 called = null;
+armed.shadowRoot.querySelector(".wi-day-end").value = "21:00";
 await armed.whatIf.onSaveSchedule({ stopPropagation: () => {} });
 check("the confirmation is armed", armed.whatIf.pendingSave === true);
 armed.shadowRoot.querySelector(".wi-day-start").value = "04:00";
@@ -1386,9 +1470,165 @@ await bad.whatIf.onSaveSchedule({ stopPropagation: () => {} });
 check("an empty comfort period is refused before it is saved",
   called === null && /no comfort period/i.test(bad.shadowRoot.querySelector(".wi-result").textContent));
 
+// 00:00 as the end of the comfort day is the end of the day, hour 24 on the
+// options page; the service refuses an end of 0 as that page does (D7-s3-03).
+const late = build(slotStates, { what_if: true });
+late.dialog.open();
+late._hass = mkHass(late._hass.states, () => ({}));
+called = null;
+late.shadowRoot.querySelector(".wi-day-end").value = "00:00";
+await late.whatIf.onSaveSchedule({ stopPropagation: () => {} });
+await late.whatIf.onSaveSchedule({ stopPropagation: () => {} });
+check("a day that ends at 00:00 is saved as hour 24",
+  called && called.service === "apply_schedule" && called.data.day_end_hour === 24);
+const whole = structuredClone(slotStates);
+Object.values(whole).forEach((s) => { if (s.attributes && "day_end_hour" in s.attributes) s.attributes.day_end_hour = 24; });
+const midnight = build(whole, { what_if: true });
+midnight.dialog.open();
+check("and a stored hour 24 is shown as 00:00, not 23:00",
+  /class="wi-day-end"[^>]*value="00:00"/.test(midnight.shadowRoot.innerHTML));
+
+// D7-s3-03: the services refuse numbers that older versions stored, so a stored
+// setting the user has not changed stays out of the call. Each row's calls are
+// judged by the services' own schemas, and the save's outcome is what the entry
+// then stores. The first row is the control: an ordinary entry.
+{
+  const pressSave = async (c) => {
+    await c.whatIf.onSaveSchedule({ stopPropagation() {} });
+    await c.whatIf.onSaveSchedule({ stopPropagation() {} });
+  };
+  const panel = (space, dhw = {}) => {
+    const st = structuredClone(slotStates);
+    Object.assign(st[DEFAULT_SPACE].attributes, space);
+    Object.assign(st[DEFAULT_DHW].attributes, dhw);
+    const c = build(st, { what_if: true });
+    c.dialog.open();
+    const calls = [];
+    c._hass = mkHass(st, () => ({}));
+    c._hass.callService = async (_domain, service, data) => {
+      calls.push({ service, data });
+      return { response: { results: { abc: simResult } } };
+    };
+    return { c, calls };
+  };
+  const changeStart = (c) => { c.shadowRoot.querySelector(".wi-day-start").value = "05:00"; };
+  const changeEnd = (c) => { c.shadowRoot.querySelector(".wi-day-end").value = "20:00"; };
+  const slideComfort = (c) => {
+    c.whatIf.onInput({ stopPropagation() {}, target: { value: "18.5" } });
+    clearTimeout(c.whatIf.timer);
+  };
+  const quietRow = { quiet_silent_windows_spec: "01:00-02:00" };
+  const rows = [
+    ["an ordinary entry", { comfort_temp_day: 21 }],
+    ["a silent fraction of 0.4 beside an off row",
+      { silent_mode_power_fraction: 0.4, quiet_off_windows_spec: "01:00-02:00" }],
+    ["a silent fraction of 0.4 beside a silent row", { silent_mode_power_fraction: 0.4, ...quietRow }],
+    ["a day comfort of 14 °C", { comfort_temp_day: 14 }],
+    ["a day end of 0", { day_end_hour: 0 }],
+    ["a day start and end of 0", { day_start_hour: 0, day_end_hour: 0 }],
+  ];
+  const edits = [
+    ["day_start_hour", 5, changeStart], ["day_end_hour", 20, changeEnd], ["comfort_temp_day", 18.5, slideComfort],
+  ];
+  const all = [];
+  for (const [name, space] of rows) {
+    const stored = { day_start_hour: 7, day_end_hour: 22, ...space };
+    for (const [key, value, edit] of edits) {
+      const { c, calls } = panel(space);
+      edit(c);
+      await c.whatIf.onApplySlots({ stopPropagation() {} });
+      await pressSave(c);
+      for (const call of calls) all.push({ name, stored, key, value, ...call });
+    }
+    const { c, calls } = panel(space);
+    await c.whatIf.onApplySlots({ stopPropagation() {} });
+    await pressSave(c);
+    check(`${name}: with nothing changed the what-if sends no setting and the save calls no service`,
+      calls.length === 1 && calls[0].service === "simulate_plan" && Object.keys(calls[0].data).length === 0
+      && c.shadowRoot.querySelector(".wi-result").textContent === vm.runInContext('L("whatif.nothing_changed")', ctx),
+      JSON.stringify(calls));
+  }
+  const judged = JSON.parse(execFileSync("python3", ["-c",
+    "import json,sys;sys.path[:0]=['tests/hastub','custom_components'];from heatpump_optimizer import services as s\n"
+    + "S={'simulate_plan':s.SERVICE_SCHEMA_SIMULATE_PLAN,'apply_schedule':s.SERVICE_SCHEMA_APPLY_SCHEDULE}\n"
+    + "def judge(c):\n"
+    + "    try: return {'taken':S[c['service']](c['data'])}\n"
+    + "    except s.vol.Invalid as err: return {'refused':str(err)}\n"
+    + "print(json.dumps([judge(c) for c in json.load(sys.stdin)]))"],
+  { cwd: path.join(testsDir, ".."), encoding: "utf8", input: JSON.stringify([
+    ...all, { service: "simulate_plan", data: { day_end_hour: 0 } },
+    { service: "apply_schedule", data: { comfort_temp_day: 14 } },
+    { service: "apply_schedule", data: { silent_mode_power_fraction: 0.4 } }]) }));
+  check("null control: the services refuse each of the three stored values when it is sent",
+    judged.slice(all.length).length === 3 && judged.slice(all.length).every((j) => j.refused),
+    JSON.stringify(judged.slice(all.length)));
+  for (const [name, space] of rows) {
+    const of = (service) => all.map((c, i) => ({ ...c, ...judged[i] })).filter((c) => c.name === name && c.service === service);
+    const sims = of("simulate_plan");
+    check(`${name}: the what-if of any one change is taken and prices only that change`,
+      sims.length === edits.length && sims.every((c) => c.taken && c.taken[c.key] === c.value
+        && Object.keys(c.taken).every((k) => k === c.key || (k === "target_temp" && c.key === "comfort_temp_day"))),
+      JSON.stringify(sims.map((c) => c.refused || c.taken)));
+    const saves = of("apply_schedule");
+    check(`${name}: the save of any one change is taken and leaves every other stored value as it was`,
+      saves.length === edits.length && saves.every((c) => {
+        const after = { ...c.stored, ...c.taken };
+        return c.taken && after[c.key] === c.value
+          && Object.keys(c.stored).every((k) => k === c.key || after[k] === c.stored[k]);
+      }),
+      JSON.stringify(saves.map((c) => c.refused || c.taken)));
+  }
+
+  // What the panel shows for a stored end of 0, and what picking 00:00 there does.
+  const zero = panel({ day_end_hour: 0 });
+  check("a stored day end of 0 is shown as an empty day period, not as 00:00",
+    /class="wi-day-end"[^>]*value=""/.test(zero.c.shadowRoot.innerHTML) && /wi-day-empty/.test(zero.c.shadowRoot.innerHTML)
+    && !/wi-day-empty/.test(midnight.shadowRoot.innerHTML));
+  zero.c.shadowRoot.querySelector(".wi-day-end").value = "00:00";
+  await pressSave(zero.c);
+  check("picking 00:00 over a stored day end of 0 saves hour 24",
+    zero.calls.length === 1 && zero.calls[0].data.day_end_hour === 24, JSON.stringify(zero.calls));
+
+  // The slider rounds a stored fraction to its own step: only its own edit counts.
+  const between = panel({ silent_mode_power_fraction: 0.62, ...quietRow });
+  const slider = between.c.shadowRoot.querySelector(".wi-quiet-frac");
+  slider.value = "0.6";
+  changeStart(between.c);
+  between.c.whatIf.onSlotEdit({ stopPropagation() {} });
+  check("a stored fraction between two slider steps is not sent with another change",
+    JSON.stringify(between.c.whatIf.overrides()) === '{"day_start_hour":5}', JSON.stringify(between.c.whatIf.overrides()));
+  between.c.whatIf.onSlotEdit({ stopPropagation() {}, currentTarget: slider });
+  check("and is sent when the slider itself is moved",
+    between.c.whatIf.overrides().silent_mode_power_fraction === 0.6);
+
+  // No quiet row, no published fraction: the first silent row takes the one on show.
+  const first = panel({});
+  first.c.whatIf.onAddQuietWindow({ stopPropagation() {} });
+  check("the first silent row is sent with the fraction shown beside it",
+    JSON.stringify(first.c.whatIf.overrides())
+      === '{"quiet_silent_windows":"22:00-06:00","silent_mode_power_fraction":1}', JSON.stringify(first.c.whatIf.overrides()));
+
+  // A refresh moves what the user has not touched and keeps what they have.
+  const live = panel({});
+  live.c.whatIf.draft().comfort = 19;
+  live.c._hass.states[DEFAULT_SPACE].attributes.day_end_hour = 20;
+  live.c.whatIf.html();
+  check("an unchanged field follows the stored value, a changed one is kept",
+    live.c.whatIf.draft().dayEnd === 20 && live.c.whatIf.draft().comfort === 19
+    && JSON.stringify(live.c.whatIf.overrides()) === '{"comfort_temp_day":19,"target_temp":19}',
+    JSON.stringify(live.c.whatIf.overrides()));
+
+  // A stored minimum over the ceiling is shown lowered, with a note, and not sent.
+  const high = panel({ dhw_setpoint: 52, dhw_min_temperature_max: 47, dhw_min_temperature: 50 });
+  const note = high.c.shadowRoot.innerHTML.match(/A minimum of 50[^<]*/);
+  check("a hot-water minimum over the ceiling is noted and stays stored",
+    note && /47/.test(note[0]) && Object.keys(high.c.whatIf.overrides()).length === 0, JSON.stringify(note));
+}
+
 const boom = build(slotStates, { what_if: true });
 boom.dialog.open();
 boom._hass = { states: boom._hass.states, callService: async () => { throw new Error("nope"); } };
+boom.shadowRoot.querySelector(".wi-day-end").value = "21:00";
 await boom.whatIf.onSaveSchedule({ stopPropagation: () => {} });
 await boom.whatIf.onSaveSchedule({ stopPropagation: () => {} });
 check("a failed save is reported, not swallowed",
@@ -1920,8 +2160,8 @@ const HOUR = 3600000;
 // The captured plan is dated to the day it was recorded, so the clock has to
 // be moved to the plan rather than the plan to the clock. Re-dating the plan
 // against the real clock made these checks depend on what time of day the
-// suite happened to run: the edit floor is "now", so the set of slots still in
-// the future changed from one run to the next. Freeze time six hours into the
+// suite happened to run. The edit floor is "now", so the set of slots still
+// in the future changed from one run to the next. Freeze time six hours into the
 // captured day instead, which always leaves both a locked past and an
 // editable future.
 const RealDate = Date;
@@ -1945,7 +2185,7 @@ check("slots carry resize handles", /class="slot-handle"/.test(laneDump));
 
 // R11-D12-apply-schedule-dhw: an install whose published topology says it has
 // no hot water gets no hot-water lane, window editor or minimum slider, and
-// neither the save nor the simulation sends the hot-water keys -- a stored
+// neither the save nor the simulation sends the hot-water keys. A stored
 // `dhw_windows` is a presence key, so saving it configured a tank the install
 // never had. Rows: hot water absent; present as a tank; present as a combi
 // store; topology unpublished (unknown claims nothing, so as before).
@@ -1961,6 +2201,12 @@ for (const [name, topo, shown] of [
   k._hass = { ...mkHass(k._hass.states, () => ({})), user: { is_admin: true } };
   k._onCardClick({});
   const dump = collect(k.shadowRoot).join("\n");
+  // Every setting the panel shows is changed, so every one it may send is sent.
+  k.shadowRoot.querySelector(".wi-day-start").value = "06:00";
+  const win = k.shadowRoot.querySelector(".wi-win-start");
+  if (win) win.value = "05:00";
+  k.whatIf.onSlotEdit({ stopPropagation() {} });
+  Object.assign(k.whatIf.draft(), { comfort: 20, dhwMin: 43 });
   const sim = k.whatIf.overrides();
   called = null;
   k.whatIf.pendingSave = true;
@@ -2374,11 +2620,11 @@ const editable = () => {
 // stub's `document.createElement` returns `new Node(t)` (card_rig.mjs), so
 // `menu` is a `Node` instance and never sees `HTMLElement`'s. Patching the
 // wrong class left `menu.offsetWidth`/`offsetHeight` `undefined` the whole
-// time, which openMenu's own `|| 180`/`|| 40` silently absorbed -- so this
+// time, which openMenu's own `|| 180`/`|| 40` silently absorbed. Thus this
 // check was validating the CODE'S fallback constants against itself
 // (180/40 in, 180/40 out) rather than a real clamp against a chosen menu
-// size, and could not have told a real clamp apart from one stuck
-// unclamped at the fallback's own numbers.
+// size. It could not have told a real clamp apart from one stuck unclamped at
+// the fallback's own numbers.
 {
   drag.manual.reset();
   drag._render();
@@ -2398,9 +2644,9 @@ const editable = () => {
   check("right-clicking near the chart's right edge opens a menu", !!menu);
   // This fixture's own editable-range geometry never taps past x=651 on a
   // 900-wide stub chart (its "hi" bound falls well short of the plot's own
-  // right edge), so the raw tap position here never actually crossed the
-  // clamp boundary either -- the check below could not have told a real
-  // clamp apart from one that never engaged. Call `openMenu` directly with
+  // right edge). The raw tap position here never actually crossed the clamp
+  // boundary either, so the check below could not have told a real clamp
+  // apart from one that never engaged. Call `openMenu` directly with
   // an out-of-chart position instead, which forces the clamp regardless of
   // this fixture's geometry.
   drag.lanes.closeMenu();
@@ -2420,7 +2666,7 @@ const editable = () => {
     const left = parseFloat(farMenu.style.left);
     const top = parseFloat(farMenu.style.top);
     // The stub's chartwrap rect is 900x400 (dom_stub.mjs); a 220x60 menu
-    // clamps to exactly (680, 340), never (5000, 5000) -- so this cannot
+    // clamps to exactly (680, 340), never (5000, 5000). This check cannot
     // pass on an unclamped position the way the same bound could if the
     // raw tap had merely stayed inside it by coincidence.
     check("the menu is clamped to its chart's right/bottom edge, not the raw tap point (D4-s1-02)",
@@ -2447,6 +2693,66 @@ const editable = () => {
       JSON.stringify(less));
   }
   function SlotModelOf(card) { return card.constructor.slots; }
+}
+
+// The editor prices a solar day as the plan does (#4707): covered kWh at the
+// export compensation, the surplus shared by both channels' total draw.
+{
+  const t0 = Date.parse(plan.space_plan.forecast[0].t);
+  const hour = 3600000;
+  const solarDay = ({ exportPrice = 0.1, surplus = 3, planned = "night", dhwKw = 0 } = {}) => {
+    const steps = Array.from({ length: 8 }, (_, i) => ({
+      t: new Date(t0 + i * hour / 4).toISOString(), noon: i >= 4 }));
+    const rows = (field, kw, extra) => steps.map((s) => ({
+      t: s.t, price: s.noon ? 1.5 : 1.0, [field]: s.noon === (planned === "noon") ? kw : 0,
+      ...(extra ? { pv_surplus: s.noon ? surplus : 0 } : {}) }));
+    const st = JSON.parse(JSON.stringify(slotStates));
+    Object.assign(st[DEFAULT_SPACE].attributes, { forecast: rows("space_power", 2, surplus !== null) },
+      exportPrice === null ? {} : { pv_export_price: exportPrice });
+    st[DEFAULT_DHW].attributes.forecast = rows("dhw_power", dhwKw, false);
+    return build(st, { what_if: true });
+  };
+  const night = [{ start: t0, end: t0 + hour }];
+  const noon = [{ start: t0 + hour, end: t0 + 2 * hour }];
+  const priced = (opts, space, dhw = []) => {
+    const k = solarDay(opts);
+    k.manual.runs = { space, dhw };
+    k.manual.dirty = true;
+    return k.manual.costDelta();
+  };
+  const near = (a, b) => Math.abs(a - b) < 1e-9;
+  const toSun = priced({}, noon);
+  check("moving a run into the sun reads cheaper where the raw price read dearer",
+    near(toSun.planned, 2) && near(toSun.edited, 0.2), JSON.stringify(toSun));
+  const fromSun = priced({ planned: "noon" }, night);
+  check("moving a run out of the sun reads dearer where the raw price read cheaper",
+    near(fromSun.planned, 0.2) && near(fromSun.edited, 2), JSON.stringify(fromSun));
+  const both = priced({ planned: "noon", dhwKw: 2 }, noon, noon);
+  check("two channels share one surplus instead of each being credited with it",
+    near(both.planned, 1.8) && near(both.edited, 1.8), JSON.stringify(both));
+  const dear = priced({ exportPrice: 2.0 }, noon);
+  check("an export price above the import price charges the covered kWh at it",
+    near(dear.edited, 4), JSON.stringify(dear));
+  const none = priced({ exportPrice: null, surplus: null }, noon);
+  check("without solar the editor prices at the market price",
+    near(none.planned, 2) && near(none.edited, 3), JSON.stringify(none));
+
+  // Parity with Python: the plan's own per-step powers cost its published totals.
+  const solar = plan.solar_plan;
+  const st = JSON.parse(JSON.stringify(slotStates));
+  Object.assign(st[DEFAULT_SPACE].attributes, solar.space);
+  Object.assign(st[DEFAULT_DHW].attributes, solar.dhw);
+  const k = build(st, { what_if: true });
+  const own = k.manual.priced([["space", "space_power"], ["dhw", "dhw_power"]].map(([ch, field]) => ({
+    forecast: k.plan.forecastOf(ch), kw: (p) => Number(p[field]) || 0 })));
+  const published = solar.space.total_cost + solar.dhw.total_cost;
+  // Rows carry price and power to 2 decimals: half a cent of price per kWh.
+  const slack = 0.02 + 0.006 * (solar.space.total_energy_kwh + solar.dhw.total_energy_kwh);
+  const raw = [["space", "space_power"], ["dhw", "dhw_power"]].reduce((n, [ch, field]) =>
+    n + k.plan.forecastOf(ch).reduce((m, p) => m + (Number(p[field]) || 0) * Number(p.price) / 4, 0), 0);
+  check("the editor's price for the plan's own powers is the plan's published cost (solar)",
+    Math.abs(own - published) <= slack && raw - published > 3 * slack,
+    `editor ${own} published ${published} raw ${raw} slack ${slack}`);
 }
 
 // Applying pins the arrangement through the service the backend exposes.
@@ -2673,7 +2979,7 @@ check("the hand-scheduled reason has a label",
 }
 
 // An override now lasts a fixed window from the moment it is applied, so the
-// chart must not let a slot be dragged past that: a slot shown as pinned that
+// chart must not let a slot be dragged past that. A slot shown as pinned that
 // quietly does nothing would be worse than not offering the gesture at all.
 //
 // This used to recompute midnight by hand and assert the ceiling was below it,
@@ -2688,15 +2994,16 @@ check("the hand-scheduled reason has a label",
     `${new Date(hi).toISOString()} vs ${new Date(applyEnd).toISOString()}`);
 
   // The ceiling has to come from the integration, not from a literal in the
-  // card, or the chart and the service's expiry default could drift apart and
-  // the chart would show slots as pinned past the point the backend frees them.
+  // card. Otherwise the chart and the service's expiry default could drift
+  // apart and the chart would show slots as pinned past the point the backend
+  // frees them.
   check("the window is read from the plan, not hardcoded in the card",
     /manual_plan_window_hours/.test(cardSrc),
     "the card should read the published window");
 
   // Deliberately not the active override's expiry. One applied 15 hours ago has
   // 5 left, but the user editing now is composing a new plan that will last the
-  // full window from this moment -- deriving the ceiling from the old expiry
+  // full window from this moment. Deriving the ceiling from the old expiry
   // would shrink the editable window through the day.
   {
     // An override applied 15 hours ago, with 5 left to run.
@@ -2788,8 +3095,20 @@ check("the hand-scheduled reason has a label",
   });
   const note = released.shadowRoot.querySelector(".wi-override");
   check("a pin released for safety is reported, not hidden",
-    !!note && /released to protect/i.test(note.textContent),
+    !!note && /released to protect/i.test(note.textContent)
+      && !/could not run/i.test(note.textContent),
     note && note.textContent);
+  const notRun = (space, dhw) => withOverride({
+    active: true,
+    expires_at: new Date(FROZEN + 6 * HOUR).toISOString(),
+    space_slots: [], dhw_slots: [], released_space: [], released_dhw: [],
+    not_run_space: space, not_run_dhw: dhw,
+  }).shadowRoot.querySelector(".wi-override").textContent;
+  const [none, one, three] = [notRun([], []), notRun([4], []), notRun([4, 5], [6])];
+  check("a pinned step that could not run is reported, counted over both channels",
+    !/could not run/i.test(none) && /1 pinned step could not run/i.test(one)
+      && /3 pinned steps could not run/i.test(three) && !/released to protect/i.test(three),
+    JSON.stringify([none, one, three]));
 }
 
 {
@@ -2884,22 +3203,22 @@ check("the hand-scheduled reason has a label",
 //
 // The floor (min-width/min-height 24 px on the zoom pair, the chips, the
 // dialog tabs, ...) was emitted only inside `@media (pointer: coarse)` and
-// its `_coarsePointer()` JS duplicate, so under a mouse -- the pointer a
+// its `_coarsePointer()` JS duplicate. Under a mouse -- the pointer a
 // dashboard tile usually has -- the zoom pair laid out at 20.22x20.22 px
-// with 22.22 px between centres: under SC 2.5.8's 24 px minimum AND inside
-// the spacing exception's 24 px circle, so the exception rescued nothing.
-// The audit's grid counted 364 fine-pointer targets failing the criterion
-// against 2 on the coarse arm -- the floor worked exactly where it was
-// applied. The card already floors its SVG-drawn targets at TARGET_MIN_PX
+// with 22.22 px between centres. That fell under SC 2.5.8's 24 px minimum
+// AND inside the spacing exception's 24 px circle, so the exception rescued
+// nothing. The audit's grid counted 364 fine-pointer targets failing the
+// criterion against 2 on the coarse arm -- the floor worked exactly where it
+// was applied. The card already floors its SVG-drawn targets at TARGET_MIN_PX
 // for every pointer (`_targetMinPx()` adds the touch extra only under a
 // coarse pointer); the HTML floor must not be coarse-gated either.
 //
 // STRUCTURAL PIN, not a rendered-size test: this stub has no layout
-// engine, so what it can pin is the emission -- the floor must reach the
+// engine, so what it can pin is the emission. The floor must reach the
 // stylesheet through a path a fine pointer applies, i.e. outside any
-// `@media (pointer: coarse)` wrapper, in BOTH stub arms (the coarse arm
+// `@media (pointer: coarse)` wrapper, in BOTH stub arms. The coarse arm
 // guards against a later "fine-only" rewrite the way the fine arm guards
-// against this defect). Real rendered geometry is card_browser.mjs's to
+// against this defect. Real rendered geometry is card_browser.mjs's to
 // measure.
 // ---------------------------------------------------------------------------
 {
@@ -2969,9 +3288,9 @@ check("the hand-scheduled reason has a label",
     !floored(fineCss, ".viewctl button", COARSE_FLOOR) && !floored(fineCss, ".chip", COARSE_FLOOR),
     "the 44 px coarse floor leaked into the every-pointer arm");
   // R6-D4-01 (#1388): the headline score pill is a control (role="button",
-  // tabindex="0", a click handler) but the R5-D4-02 padding rule alone
-  // reaches 25 px under a fine pointer and never the 44 px coarse floor, so
-  // under touch it is the one control on the surface below the floor. It
+  // tabindex="0", a click handler). The R5-D4-02 padding rule alone reaches
+  // 25 px under a fine pointer and never the 44 px coarse floor, so under
+  // touch it is the one control on the surface below the floor. It
   // must sit in the same selector list, floored at the pointer in force, in
   // BOTH arms.
   check("under touch, the score pill joins the coarse floor (#1388)",
@@ -3063,15 +3382,15 @@ check("the hand-scheduled reason has a label",
 // ---------------------------------------------------------------------------
 // Nothing painted over the lanes may eat pointer events (field report,
 // Safari: hover, drags and right-click add all dead wherever a filled
-// series body covered the lane strip — the series are painted after the
-// lanes, and SVG fills capture events by default). The stub fires events
+// series body covered the lane strip). The series are painted after the
+// lanes, and SVG fills capture events by default. The stub fires events
 // with pre-built targets and does no real hit-testing, so this is pinned
 // at the markup level: every chart-body overlay must declare itself inert.
 // ---------------------------------------------------------------------------
 {
   const dump = collect(drag.shadowRoot).join("\n");
   // Every path whose class STARTS with `series`, not only the ones whose
-  // class is exactly that: a filled body drawn with a second class on it is
+  // class is exactly that. A filled body drawn with a second class on it is
   // the same hazard and would have slipped past an equality match (#558 C2's
   // band envelope is one).
   const seriesTags = dump.match(/<path class="series[^"]*"[^>]*>/g) || [];
@@ -3090,12 +3409,12 @@ check("the hand-scheduled reason has a label",
 // ---------------------------------------------------------------------------
 // R4-D4-01 (#935): the lane strip's own labels -- the words that name which
 // lane is which, on the surface the what-if editor asks a user to drag --
-// were the one chart text the 8 px floor never reached: they drew at 0.8 em
-// of the axis font (6.4 px exactly where that floor binds, on a phone) and
-// took their contrast from whatever slot happened to be painted beneath
+// were the one chart text the 8 px floor never reached. They drew at 0.8 em
+// of the axis font (6.4 px exactly where that floor binds, on a phone). They
+// also took their contrast from whatever slot happened to be painted beneath
 // them (1.01:1 over the wood lane's blocks, where AA asks 4.5:1). Two pins
 // at a phone-narrow chart: every label's own rendered size clears the same
-// floor the axis text gets, and every label is backed by an opaque plate of
+// floor the axis text gets. Also, every label is backed by an opaque plate of
 // the card's own background, painted after that lane's slots and inert to
 // pointers, so the pixels behind the glyphs are the card's, never a slot's.
 // ---------------------------------------------------------------------------
@@ -3105,7 +3424,7 @@ check("the hand-scheduled reason has a label",
   const CHAR_W = fn("CHAR_WIDTH_EM");
   // A phone tile's chart: 359 px host less ha-card's 26 px chrome. The stub
   // hands every element the same constant rect, so the narrow width has to
-  // go on the prototype -- an override on one svg instance is measured by
+  // go on the prototype. An override on one svg instance is measured by
   // the first render but not by `_refitCharts`' corrective pass, which then
   // re-renders back at the stub's 900. With the prototype patched, every
   // measurement in the card agrees and the corrective pass finds no drift.
@@ -3489,12 +3808,12 @@ check("the hand-scheduled reason has a label",
     /Saved 148\.00 SEK \(19 %\) against a plain thermostat/.test(rcpPage));
   // R10-SAV-WOOD-HEAT (owner ruling, 2026-11-04; amended 2026-12-02): the
   // reference has no wood, so on a house with wood configured the saving
-  // subtracts an estimated firewood cost, labelled estimated; a month whose
+  // subtracts an estimated firewood cost, labelled estimated. A month whose
   // cost is not counted states no saving, is badged, and says why. Each label
   // is the month row's own: the sensor's attribute, which follows the price in
   // force now, is set to the other label and must not move a note. The null
   // control is the page above: no wood, no note and no badge.
-  // removed: wood taken out of the config after the month was booked, so the
+  // The "removed" case: wood taken out of the config after the month was booked, so the
   // sensor carries no label and the plan no wood view; only the row does.
   const rcpWood = (lang, rowCost, removed = false) => {
     const st = JSON.parse(JSON.stringify(rcpStates));
@@ -3655,6 +3974,45 @@ check("the hand-scheduled reason has a label",
     (rcpPage.match(/stroke-dasharray="6 4"/g) || []).length >= 2);
   check("UX-6: the monthly table and its estimate badge still draw",
     /2026-02/.test(rcpPage) && /estimated/.test(rcpPage) && /12%/.test(rcpPage));
+  {
+    // S3 (row 8): cost and promise over the same measured intervals.
+    const replayOf = (measured) => {
+      const s = JSON.parse(JSON.stringify(rcpStates));
+      s["sensor.heat_pump_optimizer_monthly_savings"].attributes.plan_replay.measured = measured;
+      const c = build(s);
+      c._onCardClick({});
+      c.dialog.page = "savings";
+      c._render();
+      const page = collect(c.shadowRoot).join("\n");
+      const at = page.indexOf('class="replay"');
+      return page.slice(at, page.indexOf("06:00</text>", at) + 2000).split("</svg></div>")[0];
+    };
+    // The measured (solid) lines of one panel colour: their path data.
+    const solid = (r, series) => (new RegExp(`<path d="([^"]*)" fill="none" stroke="var\\(--hpo-series-${series}[^>]*stroke-linejoin="round"/>`).exec(r) || ["", ""])[1];
+    const day = { t: [], room: [], cost: [], h: [] };
+    for (let i = 1; i <= 96; i++) {
+      day.t.push(i / 4); day.room.push(20.5); day.cost.push(i / 2); day.h.push(0.25);
+    }
+    const old = replayOf({ t: day.t, room: day.room, cost: day.cost });
+    const full = replayOf({ ...day, hours: 24, promised: rcpCost[rcpCost.length - 1] });
+    check("S3 null: a full measured day renders byte-identical to before",
+      old.length > 500 && full === old, `${old.length} ${full.length}`);
+    const two = replayOf({ t: [0.25, 0.5], room: [20.5, 20.5], cost: [0.4, 0.8], h: [0.25, 0.25], hours: 0.5, promised: 1.0 });
+    check("S3: 2 of 96 samples state the promise for those intervals and how much was measured",
+      /It cost 0\.80 SEK against 1\.00 SEK promised\. Measured over 0\.5 of 24 hours\./.test(two), two.slice(0, 400));
+    const gap = replayOf({ t: [1, 2, 12, 13], room: [20.5, 20.5, 20.5, 20.5], cost: [1, 2, 3, 4], h: [1, 1, 1, 1], hours: 4, promised: 8 });
+    check("S3: a 10 h gap starts a new path, no line across it",
+      ["house_temp", "price"].every((k) => (solid(gap, k).match(/M/g) || []).length === 2), `${solid(gap, "house_temp")} | ${solid(gap, "price")}`);
+    const unpriced = replayOf({ t: [1, 2, 3, 4, 5], room: [20.5, 20.5, 20.5, 20.5, 20.5], cost: [1, 2, null, 3, 4], h: [1, 1, 1, 1, 1], hours: 4, promised: 8 });
+    check("S3: an unpriced interval breaks the cost line and not the temperature line",
+      (solid(unpriced, "price").match(/M/g) || []).length === 2 && (solid(unpriced, "house_temp").match(/M/g) || []).length === 1,
+      `${solid(unpriced, "price")} | ${solid(unpriced, "house_temp")}`);
+    const lengthless = replayOf({ t: [6, 12, 24], room: [20.7, 20.4, 20.0], cost: [13, 25, 50], h: [null, null, null], hours: null, promised: null });
+    check("S3: without every priced length the measured cost is stated alone",
+      /It cost 50\.00 SEK\./.test(lengthless) && !/promised\.|Measured over/.test(lengthless), lengthless.slice(0, 400));
+    check("S3 null: a sample without a length draws no break",
+      (solid(lengthless, "price").match(/M/g) || []).length === 1, solid(lengthless, "price"));
+  }
   delete rcpStates["sensor.heat_pump_optimizer_monthly_savings"].attributes.plan_replay.measured.cost;
   const rcpNoMeter = build(rcpStates);
   rcpNoMeter._onCardClick({});
@@ -3682,8 +4040,12 @@ check("the hand-scheduled reason has a label",
     tankCalls.length === 1 && tankCalls[0][0] === "heatpump_optimizer"
     && tankCalls[0][1] === "apply_topology"
     && tankCalls[0][2].dhw === false
-    && tankCalls[0][2].wood === true,
+    && !("wood" in tankCalls[0][2]),
     JSON.stringify(tankCalls));
+  // #4453: the published layout is judged against the toggled state, so sending
+  // it had wood-off refused on a two-tank install.
+  check("a tank toggle names no layout, so the stored one is kept",
+    tankCalls.length === 1 && !("layout" in tankCalls[0][2]), JSON.stringify(tankCalls));
   check("live values are read straight from hass states",
     /21\.3 °C/.test(setupPage) && /47\.5 °C/.test(setupPage));
   // R10-UX-SETUP: one precision per unit. Home Assistant formats every entity
@@ -3716,9 +4078,9 @@ check("the hand-scheduled reason has a label",
   check("an unavailable sensor says so instead of a stale number",
     /unavailable/.test(setupPage));
   // R10-UX-SETUP: a label that does not fit its line WRAPS, and an unset
-  // input is not a row at all -- the two things the owner's screenshot asked
-  // for by name ("Stove or flu…", "not configured" rows in the weight of a
-  // reading). Measured on the rendered rows: each carries its published label
+  // input is not a row at all. Those are the two things the owner's screenshot
+  // asked for by name ("Stove or flu…", "not configured" rows in the weight of
+  // a reading). Measured on the rendered rows: each carries its published label
   // whole, none carries an ellipsis, at least one is on two lines, and no row
   // is a value-less "not configured" line.
   {
@@ -3749,7 +4111,7 @@ check("the hand-scheduled reason has a label",
   }
   // Issue #40: the drawn hydronics must match the model. The model computes
   // one t_mix and feeds both circuits from it in parallel, so with a valve
-  // BOTH floor boxes hang off the mixing valve; the old drawing ran the
+  // BOTH floor boxes hang off the mixing valve. The old drawing ran the
   // slab straight from the tank, which is a different (unmodelled) system.
   const edges = (html) =>
     (html.match(/data-edge="([^"]+)"/g) || []).map((m) => m.slice(11, -1));
@@ -3774,7 +4136,7 @@ check("the hand-scheduled reason has a label",
   // per-place silhouettes are gone -- they drew a second outline over the
   // geometry carrier's edge (the owner's "wobbly double borders") and their
   // ink crossed the rows painted around it. "Outside air is drawn open,
-  // tanks are drawn closed" went with them: a card is a surface for readings
+  // tanks are drawn closed" went with them. A card is a surface for readings
   // and makes no claim about what the place contains, so there is nothing
   // left for the open-tray silhouette to be honest about.
   {
@@ -4093,7 +4455,7 @@ check("the hand-scheduled reason has a label",
         accents(voice.off).join() === "- off" &&
         accents(voice.none).length === 0 &&
         !edges(voice.off).includes("wood_tank>dhw_tank") &&
-        /\.setup-pipe\.coil-pipe \{[^}]*stroke: var\(--hpo-accent/.test(cardSrc),
+        /\.setup-pipe\.coil-pipe(?:\s*,\s*\.layout-pipe-paint\.coil-pipe)?\s*\{[^}]*stroke: var\(--hpo-accent/.test(cardSrc),
         ["active", "off", "none"].map((k) =>
           `${k}: [${accents(voice[k]).join(", ")}]`).join("; "));
       const coilWords = (page) => {
@@ -4135,10 +4497,9 @@ check("the hand-scheduled reason has a label",
       // own tiers, and the disc hidden because the box's accessible name
       // already says what it draws.
       const rule = cssRule;
-      check("the disc's glyph strokes on the icon tier, its page name on the 11-unit tier",
+      check("the disc's glyph strokes on the icon tier, its page name on the small text step",
         /stroke-width: 1\.5;/.test(rule(".type-badge ellipse")) &&
-        /font-size: 11px;/.test(rule(".setup-chip-page")) &&
-        /font-size: 11px;/.test(rule(".setup-slot.lead")) &&
+        /font-size: var\(--hpo-text-xs, 12px\);/.test(rule(".setup-chip-page")) &&
         (voice.active.match(/class="type-badge[^"]*" data-type="[a-z_]+" aria-hidden="true"/g) || []).length === 8,
         `glyph {${rule(".type-badge ellipse").trim()}} page {${rule(".setup-chip-page").trim()}}`);
       const names = (page) => groupsOf(page).map((g) => (/^<title>([^<]*)<\/title>/.exec(g) || [])[1]);
@@ -4193,10 +4554,9 @@ check("the hand-scheduled reason has a label",
   // getBoundingClientRect on a hidden chart returns zeroes and
   // _timeAtClientX would compute garbage drag times rather than fail.
   // ARCH2-s5 C1 (the text-width owner): the chart's label-width rule lives in
-  // `textWidth`, and nowhere spells it inline. The census is the finder's own
-  // rule (card_shapes.mjs's `char_width_inline` at 9d8a979823), run here so the tree holds
-  // it: a label's LENGTH times the average character width, outside the one
-  // function that owns that estimate.
+  // `textWidth`, and nowhere spells it inline. The census runs the inline
+  // pattern here directly: a label's LENGTH times the average character width,
+  // outside the one function that owns that estimate.
   {
     const at = cardSrc.indexOf("function textWidth");
     // The owner's own body is the one legitimate spelling; a comment that
@@ -4255,11 +4615,11 @@ check("the hand-scheduled reason has a label",
       .filter((l) => /L\("errors\.no_plan_data"\)/.test(l));
     check("the no-plan empty state is built in exactly one place",
       plans.length === 1, `${plans.length} place(s) build it`);
-    // The finder's own pattern (card_shapes.mjs's `finite_inline` at 9d8a979823): the SAME
-    // identifier on both sides of the `&&`, whatever that identifier is. A
-    // census written as the owner's own parameter (`typeof n === ...`) would
-    // miss the two sites that spelled the rule for `nowTemp` and a refit's
-    // `scale` -- which is exactly what this check exists to catch. The
+    // The census matches `typeof <id> === "number" && Number.isFinite(<id>)`
+    // with the SAME identifier on both sides of the `&&`, whatever that
+    // identifier is. A census written as the owner's own parameter (`typeof n === ...`)
+    // would miss the two sites that spelled the rule for `nowTemp` and a
+    // refit's `scale` -- which is exactly what this check exists to catch. The
     // exclusion is anchored to the owner's assignment, not its name prefix: a
     // prefix match would also skip a second owner `finiteNum2`, leaving this
     // check green while the finder's census counts 2.
@@ -4555,8 +4915,15 @@ check("the hand-scheduled reason has a label",
   // advisor attribute, so the absence below is the page's own answer.
   // The markup form is what counts: the stylesheet text names .fact-row
   // in every render, rows or not.
+  const emptyStates = mkStates(DEFAULT_SPACE, DEFAULT_DHW, true);
+  emptyStates[DEFAULT_SPACE].attributes.sensor_advisor = { candidates: [] };
+  const empty = build(emptyStates);
+  empty._onCardClick({});
+  empty.dialog.page = "advisor";
+  empty._render();
+  const NO_RANKING = /No sensor ranking to show\. It is left out when every optional temperature sensor is configured\./;
   check("with no candidates the advisor page says so in as many words",
-    /already configured/.test(donePage)
+    NO_RANKING.test(donePage) && NO_RANKING.test(collect(empty.shadowRoot).join("\n"))
     && !/class="fact-row/.test(donePage),
     "an absent attribute must read as 'nothing to suggest', not as silence");
 
@@ -4741,7 +5108,7 @@ const restartStates = (patch = {}) => {
   check("a degree cooler that costs more is not shown as a saving",
     /Not shown yet/.test(cooler.row) && !/≈ 12/.test(cooler.row), cooler.row);
   check("today's sensor ranking still follows on the page",
-    /Sensors that would tighten the model/.test(page) || /already configured/.test(page));
+    /Sensors that would tighten the model/.test(page) || /No sensor ranking to show/.test(page));
 
   const tr = mkInbox(inboxStates());
   tr.c.hass.states = inboxStates();
@@ -4755,6 +5122,25 @@ const restartStates = (patch = {}) => {
   const ntHtml = mkInbox(noTiles).html();
   check("without price tiles the degree row is offered as enable-to-see, not drawn",
     !/data-act="try_degree"/.test(ntHtml) && /Price of a degree/.test(ntHtml));
+  // A slow machine sends a status per tile (solve_gate.py, THE SLOW MACHINE).
+  const slowTiles = (down, up) => {
+    const st = inboxStates();
+    st[`${PFX}_optimization_score`].attributes.price_tiles = { target_minus_1: down, target_plus_1: up };
+    return mkInbox(st).html().split('class="fact-inbox-row').filter((r) => /degree|Price of a degree/i.test(r)).join("|");
+  };
+  const paced = (delta, at) => ({ overrides: { target_temp: 21 }, monthly_cost_delta: delta, horizon_days: 3, status: "paced", computed_at: at });
+  const older = new Date(Date.now() - 3 * 3600e3), newer = new Date(Date.now() - 1 * 3600e3);
+  const hourOf = (d) => d.toLocaleTimeString("en", { hour: "2-digit", minute: "2-digit" });
+  const timed = slowTiles(paced(-40, newer.toISOString()), paced(45, older.toISOString()));
+  check("on a slow machine the price of a degree says when its older half was calculated",
+    /≈ 40 SEK\/month/.test(timed) && timed.includes("Calculated ") && timed.includes(hourOf(older)) && !timed.includes(hourOf(newer)), timed);
+  const waiting = slowTiles({ status: "calculating" }, paced(45, older.toISOString()));
+  check("before its first figure it says it is being calculated, without the offer to turn it on",
+    /Being calculated/.test(waiting) && !/data-act/.test(waiting) && !/SEK\/month/.test(waiting), waiting);
+  const never = slowTiles({ status: "too_slow" }, { status: "calculating" });
+  check("a tile this machine cannot finish says why", /longer than the time between two plans/.test(never) && !/data-act/.test(never), never);
+  check("null control: tiles without a status say no time",
+    !/Calculated /.test(degreeOf(-60, 62).h) && !/Being calculated/.test(ntHtml));
 
   // Survivors of round 1: the boundaries of each row.
   const gz = inboxStates();
@@ -4856,12 +5242,97 @@ const restartStates = (patch = {}) => {
       pushed.length === 1 && pushed[0] === fn("haLink")("options", "01JADVISORENTRY"), JSON.stringify(pushed));
   }
   const readIds = Object.keys(inboxStates());
-  check("the card never reads a disabled-by-default advisor",
+  check("the inbox rows never read a disabled-by-default advisor",
     !readIds.some((id) => /wood_burn|compressor_frequency/.test(id))
     && !/_wood_burn_advisor|_compressor_frequency_advisor/.test(
       cardSrc.slice(cardSrc.indexOf("const ADVISOR_SUFFIXES"),
         cardSrc.indexOf("const ADVISOR_SUFFIXES") + 400)),
     "tests/entities.py refuses a card read of one");
+
+  // The set-point advisor says when no candidate covers the heaviest draw.
+  {
+    const dhwRow = (covers) => {
+      const s = inboxStates();
+      const a = s[`${PFX}_dhw_setpoint_advisor`].attributes;
+      if (covers === undefined) delete a.covers_heaviest_window;
+      else a.covers_heaviest_window = covers;
+      return mkInbox(s).html().split('class="fact-inbox-row').find((r) => /data-act="apply_dhw"/.test(r)) || "";
+    };
+    const none = dhwRow(false);
+    check("a set-point that covers nothing is called the closest, and Apply stays",
+      /No setpoint in the range covers your heaviest draw; this is the closest\./.test(none)
+      && !/still covers/.test(none), none);
+    check("a covering set-point, or an older sensor without the flag, reads as before",
+      [true, undefined].every((v) => /Cheapest setpoint that still covers your heaviest draw\./.test(dhwRow(v))));
+  }
+
+  // An unavailable sensor is not an empty list of months.
+  {
+    const page = (months) => {
+      const s = inboxStates();
+      if (months) s[`${PFX}_plan_monthly_savings`] = months;
+      const c = build(s);
+      c._onCardClick({});
+      c.dialog.page = "savings";
+      c._render();
+      return collect(c.shadowRoot).join("\n");
+    };
+    const gone = page({ state: "unavailable", attributes: {} });
+    check("an unavailable savings sensor is said, not read as no settled months",
+      /The monthly savings sensor is unavailable\./.test(gone) && !/No settled savings months yet/.test(gone));
+    check("null: a readable savings sensor with no months still says none are settled",
+      /No settled savings months yet/.test(page({ state: "0", attributes: { savings_months: [] } })));
+  }
+
+  // An opt-in row follows what this install has already done about it.
+  {
+    const SENSOR_OFF = "then turn on its sensor in the entity settings: it is off by default";
+    const optRow = (states, name) => mkInbox(states).html().split('class="fact-inbox-row')
+      .find((r) => r.includes(`<span class="fact-text">${name}<span`)) || "";
+    const withTopo = (patch) => {
+      const s = inboxStates();
+      Object.assign(s[DEFAULT_SPACE].attributes.setup_topology, patch);
+      return s;
+    };
+    const on = (id, attributes = {}) => {
+      const s = inboxStates();
+      s[id] = { state: "1", last_updated: "t1", attributes };
+      return s;
+    };
+    const names = ["Wood-stove timing", "Fuse size", "Compressor frequency"];
+    const base = mkInbox(inboxStates()).html();
+    check("an unconfigured opt-in row keeps both steps",
+      names.every((n) => optRow(inboxStates(), n).includes("Configure → "))
+      && ["Wood-stove timing", "Compressor frequency"].every((n) => optRow(inboxStates(), n).includes(`; ${SENSOR_OFF}`))
+      && names.every((n) => base.includes(n)));
+    const wood = optRow(withTopo({ wood: { present: true, volume_l: 500 } }), "Wood-stove timing");
+    const freq = optRow(withTopo({ slots: [{ key: "compressor_freq_sensor", label: "Compressor frequency",
+      place: "heat_pump", entity: "sensor.hz", domains: ["sensor"] }] }), "Compressor frequency");
+    check("a configured feature with its sensor off is told only to turn the sensor on",
+      [wood, freq].every((r) => r.includes('<span class="fact-sub">Turn on its sensor in the entity settings: it is off by default</span>')
+        && r.includes('data-act="open_options"')), `${wood} | ${freq}`);
+    const unassigned = optRow(withTopo({ slots: [{ key: "compressor_freq_sensor", label: "Compressor frequency",
+      place: "heat_pump", entity: null, domains: ["sensor"] }] }), "Compressor frequency");
+    check("an unassigned frequency sensor slot keeps both steps",
+      unassigned.includes("Configure → ") && unassigned.includes(`; ${SENSOR_OFF}`), unassigned);
+    const gone = [
+      ["Wood-stove timing", on(`${PFX}_wood_burn_advisor`)],
+      ["Compressor frequency", on(`${PFX}_compressor_frequency_advisor`)],
+      ["Fuse size", on(`${PFX}_cost_monthly_peak_power`, { fuse_advisor: { month: "2026-01" } })],
+      ["Fuse size", on(`${PFX}_monthly_peak_power`, { fuse_advisor: { month: "2026-01" } })],
+    ];
+    check("an opt-in whose advisor exists is not offered, and the others stay",
+      gone.every(([name, s]) => optRow(s, name) === "" && names.filter((n) => n !== name).every((n) => optRow(s, n) !== "")),
+      gone.map(([name, s]) => `${name}: ${optRow(s, name) === "" ? "gone" : "still offered"}`).join("; "));
+    check("a monthly peak sensor with no fuse advice leaves the fuse row",
+      optRow(on(`${PFX}_cost_monthly_peak_power`), "Fuse size") !== "");
+    const all = on(`${PFX}_wood_burn_advisor`);
+    all[`${PFX}_compressor_frequency_advisor`] = { state: "1", attributes: {} };
+    all[`${PFX}_cost_monthly_peak_power`] = { state: "1", attributes: { fuse_advisor: { month: "2026-01" } } };
+    check("with nothing left to turn on, the heading goes too",
+      !/More advice, once turned on/.test(mkInbox(all).html())
+      && /More advice, once turned on/.test(base));
+  }
 
   // States. Home Assistant hides extra attributes while an entity is
   // unavailable, so only "unknown" can say what it waits for.
@@ -5285,6 +5756,13 @@ const restartStates = (patch = {}) => {
       /Separate slab shunt/.test(c.layoutEditor.edit.verdict) &&
       /no model variant exists yet/.test(c.layoutEditor.edit.verdict),
       `verdict was ${JSON.stringify(c.layoutEditor.edit.verdict)}`);
+    // One pipe away from the shunt, the answer is the layout Save would take.
+    c.layoutEditor.edit.edges = [...EDGES.slab_shunt, ["buffer_tank", "lower_zone"]];
+    c.layoutEditor.evaluate();
+    check("a drawing near the unmodelled layout is steered to a storable one",
+      /Closest: Valve on the radiators, slab fed direct/.test(c.layoutEditor.edit.verdict) &&
+      c.layoutEditor.edit.invalid.join() === "buffer_tank>slab_shunt,slab_shunt>lower_zone",
+      `verdict was ${JSON.stringify(c.layoutEditor.edit.verdict)}`);
   }
 
   {
@@ -5343,7 +5821,7 @@ const restartStates = (patch = {}) => {
       const short = hits.filter((h) => h.px < floor - 0.01);
       check(`a pipe in the layout editor takes the pointer across ${floor} px at 375 px (${coarse ? "touch" : "mouse"}, D4-s1-01)`,
         pipes.length > 0 && hits.length === pipes.length &&
-          hits.map((h) => h.edge).join() === pipes.join() && short.length === 0,
+          [...hits].map((h) => h.edge).sort().join() === [...pipes].sort().join() && short.length === 0,
         `${pipes.length} pipes, ${hits.length} hit twins; under: ${short.map((h) => `${h.edge} ${h.px.toFixed(1)}`).join(", ")}`);
     }
     svgEl.getBoundingClientRect = () => ({ width: 0, height: 0, left: 0, top: 0 });
@@ -6947,7 +7425,7 @@ function ctxL(card, key) {
     reasons: { machine: "cop_watch_learning" },
     envelope_drivers: [{ code: "learned_heat_loss", points: -14.8 }] }));
   check("R10-GRADE-DRIVERS null control: all-zero Driving drivers show the metric and no reason rows, House unchanged",
-    /Driving: 0\/100 \(bought at the day's flat mean price\)/.test(flat.title || "")
+    /Driving: 0\/100 \(bought at the day's mean price or above\)/.test(flat.title || "")
     && !/energy bought/.test(flat.title || "")
     && flat.title.includes(EN["score.part_operation"])
     && rowTitle(flat, "envelope") === rowTitle(flatNoOp, "envelope")
@@ -7353,6 +7831,52 @@ const slotHit = (card, key) => {
     `${(page.match(/class="setup-box"/g) || []).length} cards`);
 }
 
+// --- Scenario: the fold's click does what its label says (R12, row 16) ------
+// The label reads "Hide" when any of the block's rows is open, so a click must
+// close them all; the closed block is the null.
+{
+  // A second unset sensor in one box: a block with two rows to disagree on.
+  const c = mkSetup({ slots: [...setupTopo().slots, { key: "floor_supply_temp_entity",
+    label: "Floor supply", place: "lower_zone", entity: null, domains: SETUP_TEMP }] });
+  const fold = () => c.shadowRoot.querySelectorAll(".setup-fold-hit")
+    .find((f) => (f.dataset.fold || "").split(",").length > 1);
+  const keys = () => fold().dataset.fold.split(",");
+  const press = () => { const f = fold(); f._listeners.click.forEach((h) =>
+    h({ currentTarget: f, stopPropagation() {} })); };
+  const open = () => keys().filter((k) => c.setup.unsetOpen.has(k)).length;
+  press();
+  const opened = open();
+  press();
+  check("a closed fold opens every row and a second click closes them",
+    opened === keys().length && open() === 0, `${opened} then ${open()} of ${keys().length}`);
+  c.setup.unsetOpen.add(keys()[0]);
+  c._render();
+  const label = fold().getAttribute("aria-label");
+  press();
+  check("a fold labelled Hide closes on click when only one of its rows is open",
+    /^Hide /.test(label) && open() === 0 && fold().getAttribute("aria-expanded") === "false",
+    `${label}: ${open()} still open`);
+}
+
+// --- Scenario: the assign hint is for whoever can assign (R12, row 19) ------
+{
+  const hint = (admin, editing) => {
+    const c = mkSetup();
+    c._hass = { ...c._hass, user: { is_admin: admin } };
+    c._render();
+    if (editing) {
+      c.layoutEditor.toggle();
+    }
+    return collect(c.shadowRoot).join("\n");
+  };
+  check("the setup page tells an admin to click a sensor to assign it",
+    /Click any sensor to assign/.test(hint(true, false)));
+  check("and does not tell a non-admin, whose click opens nothing",
+    !/Click any sensor to assign/.test(hint(false, false)));
+  check("the layout editor's hint is unchanged",
+    /class="setup-hint">Drag /.test(hint(true, true)));
+}
+
 // --- Scenario: the flow chevrons lie along their pipes (item B, v5.1.4) -----
 // `pipeDeco` used to draw an axis-aligned glyph in both branches: a
 // horizontal chevron for every cross-column pipe whatever its slope. Those
@@ -7614,14 +8138,18 @@ const slotHit = (card, key) => {
     drag: null, verdict: null };
   ed.layoutEditor.refresh();
   const canvas = ed.shadowRoot.querySelector(".setup-canvas");
-  const edited = pipesOf(ed, (canvas && canvas.innerHTML) || "");
-  const bad = edited.filter((p) => / invalid/.test(p.cls));
+  const editedHtml = (canvas && canvas.innerHTML) || "";
+  const painted = [...editedHtml.matchAll(
+    /<path class="layout-pipe-paint([^"]*)"[^>]*\/>([\s\S]*?)<path class="layout-pipe-hit" data-hit-edge="([^"]+)"/g
+  )].map((m) => ({ cls: m[1], deco: m[2], edge: m[3] }));
+  const bad = painted.filter((p) => / invalid/.test(p.cls));
+  const good = painted.find((p) => p.edge === "mixing_valve>lower_zone");
   check("an invalid pipe still carries dots but no chevron",
     bad.length === 1 && bad[0].edge === "heat_pump>buffer_tank" &&
-    bad[0].chevron === null &&
-    edited.some((p) => p.edge === "mixing_valve>lower_zone" && p.chevron),
-    `${bad.length} invalid pipes; chevrons ` +
-    bad.map((p) => JSON.stringify(p.chevron)).join(","));
+    (bad[0].deco.match(/class="setup-pipe-dot"/g) || []).length === 2 &&
+    !/class="setup-flow"/.test(bad[0].deco) &&
+    !!good && /class="setup-flow"/.test(good.deco),
+    `${bad.length} invalid pipes; deco ${bad.map((p) => p.deco.trim()).join(",")}`);
 
   // (4) Direction, stated the plain way: the apex is on the downstream side.
   for (const [name, p] of cases) {
@@ -8498,9 +9026,9 @@ const slotHit = (card, key) => {
   // Hover and focus-visible have equal specificity, so a hover rule using
   // element opacity would fade the ring on the row under the pointer.
   check("hovering a focused row does not fade its ring",
-    /\.setup-hit:hover \{[^}]*fill-opacity/.test(cardSrc) &&
-    !/\.setup-hit:hover \{[^}]*[^-]opacity:\s*0\.12/.test(cardSrc),
-    (/\.setup-hit:hover \{[^}]*\}/.exec(cardSrc) || [])[0]);
+    /\.setup-hit:hover:not\(:focus-visible\):not\(\.setup-fold-hit\) \{[^}]*stroke:/.test(cardSrc) &&
+    !/\.setup-hit:hover[^{]*\{[^}]*(?:fill|opacity)/.test(cardSrc),
+    (/\.setup-hit:hover[^{]*\{[^}]*\}/.exec(cardSrc) || [])[0]);
   // Nobody's outline was hidden wholesale to make the report go away.
   check("no blanket outline suppression was added",
     !/outline:\s*none[^;]*;\s*\}\s*\/\* *hide/i.test(cardSrc) &&
@@ -8828,7 +9356,7 @@ const slotHit = (card, key) => {
       },
     });
     const tt = card.shadowRoot.querySelector(".tooltip");
-    return tt ? tt.innerHTML : "";
+    return tt ? rowText(tt.innerHTML) : "";
   };
   const tip = hovered(zc);
   check("the tooltip names all three house-temperature traces",
@@ -8994,7 +9522,7 @@ const slotHit = (card, key) => {
       currentTarget: { getBoundingClientRect: () => ({ width: 900, left: 0 }) },
     });
     const tt = c.shadowRoot.querySelector(".tooltip");
-    return (tt && tt._html) || "";
+    return rowText((tt && tt._html) || "");
   };
   const legendOnly = (dump) => {
     const i = dump.indexOf('<div class="legend">');
@@ -9401,7 +9929,7 @@ const slotHit = (card, key) => {
       currentTarget: { getBoundingClientRect: () => ({ width: 900, left: 0 }) },
     });
     const tt = c.shadowRoot.querySelector(".tooltip");
-    return (tt && tt._html) || "";
+    return rowText((tt && tt._html) || "");
   };
 
   check("overlayDhwDisplay is the display-layer overlay",
@@ -9739,8 +10267,12 @@ const slotHit = (card, key) => {
   // is the same window to `parse_windows`; anything else is a different
   // schedule wearing the same label.
   check("and the window it prices is still the one the house runs",
-    sims.length === 1 && sims[0].data.dhw_windows === "20:00-00:00",
+    sims.length === 1 && !("dhw_windows" in sims[0].data),
     sims.length === 1 ? JSON.stringify(sims[0].data.dhw_windows) : "no call");
+  mid.whatIf.draft().dhwWindows.push({ days: "daily", start: "06:00", end: "08:00" });
+  check("and that window is sent beside a new one",
+    mid.whatIf.overrides().dhw_windows === "20:00-00:00, 06:00-08:00", mid.whatIf.overrides().dhw_windows);
+  mid.whatIf.draft().dhwWindows.pop();
 
   // A window that is genuinely not a time still stops the run — and now says
   // WHICH one, because a household with four windows given "one of them is
@@ -10064,8 +10596,13 @@ const slotHit = (card, key) => {
     /aria-label="Window 1 days"/.test(dump));
   called = null;
   await wk.whatIf.run();
-  check("simulating sends the weekly spec back in the integration's grammar",
-    called && called.data.dhw_windows === weekly, called && called.data.dhw_windows);
+  check("an unchanged weekly spec is not sent", called && !("dhw_windows" in called.data),
+    called && called.data.dhw_windows);
+  wk.whatIf.draft().dhwWindows[1].end = "10:00";
+  await wk.whatIf.run();
+  check("simulating sends a changed weekly spec in the integration's grammar",
+    called && called.data.dhw_windows === "weekdays 06:00-08:30, weekend 08:00-10:00", called && called.data.dhw_windows);
+  wk.whatIf.draft().dhwWindows[1].end = "09:30";
   // Changing a selector in the editor changes what is sent.
   const sel = wk.shadowRoot.querySelectorAll(".wi-win-days")[1];
   sel.value = "daily";
@@ -10096,8 +10633,12 @@ const slotHit = (card, key) => {
   custom.whatIf.onSlotEdit({ stopPropagation(){} });
   called = null;
   await custom.whatIf.run();
-  check("and sent back exactly as configured after a pass through the editors",
-    called && called.data.dhw_windows === listSpec, called && called.data.dhw_windows);
+  check("and is unchanged, so not sent, after a pass through the editors",
+    called && !("dhw_windows" in called.data), called && called.data.dhw_windows);
+  custom.whatIf.onAddWindow({ stopPropagation(){} });
+  await custom.whatIf.run();
+  check("and is sent exactly as configured beside a new window",
+    called && called.data.dhw_windows === `${listSpec}, 06:00-08:00`, called && called.data.dhw_windows);
   // The Swedish editor names the same three sets.
   const sv = new Card();
   sv.setConfig({ type: "custom:heatpump-optimizer-card", what_if: true });
@@ -10121,15 +10662,16 @@ const slotHit = (card, key) => {
   learned._onCardClick({});
   check("an empty spec defers to the learned windows the plan runs on",
     learned.whatIf.draft().dhwWindows.length === 1);
-  // A flat spec keeps sending the flat string: nothing changes for a flat install.
+  // A changed flat spec is sent as a flat string.
   const flat = build((() => { const t = mkStates(DEFAULT_SPACE, DEFAULT_DHW, true);
     t[DEFAULT_DHW].attributes.dhw_windows_spec = "06:00-08:30, 17:00-22:00"; return t; })(), { what_if: true });
   flat._hass = mkHass(flat._hass.states);
   flat._onCardClick({});
   called = null;
+  flat.whatIf.draft().dhwWindows[0].end = "09:00";
   await flat.whatIf.run();
-  check("a flat schedule is sent back flat",
-    called && called.data.dhw_windows === "06:00-08:30, 17:00-22:00", called && called.data.dhw_windows);
+  check("a flat schedule is sent flat",
+    called && called.data.dhw_windows === "06:00-09:00, 17:00-22:00", called && called.data.dhw_windows);
 }
 
 // --- #1416: the window day selector offers specific weekdays -----------------
@@ -10175,19 +10717,19 @@ const slotHit = (card, key) => {
   const quietOverlapProblem = fn("quietOverlapProblem");
   check("quietOverlapProblem is the card's overlap predicate",
     typeof quietOverlapProblem === "function");
+  const offDhw = quietOverlapProblem("","05:00-07:00","06:00-08:30");
   check("an off window overlapping a hot-water window is refused with the overlap named",
-    typeof quietOverlapProblem("","05:00-07:00","06:00-08:30") === "string"
-    && /05:00/.test(quietOverlapProblem("","05:00-07:00","06:00-08:30"))
-    && /hot-water/.test(quietOverlapProblem("","05:00-07:00","06:00-08:30")),
-    String(quietOverlapProblem("","05:00-07:00","06:00-08:30")));
+    !!offDhw && offDhw.kind === "dhw" && offDhw.window === "05:00-07:00"
+    && offDhw.other === "06:00-08:30" && offDhw.day === 0,
+    JSON.stringify(offDhw));
   check("a silent window may overlap a hot-water window; silent and off may not",
     quietOverlapProblem("05:00-07:00","","06:00-08:30") === null
-    && typeof quietOverlapProblem("05:00-07:00","06:00-07:30","") === "string",
-    `silent/dhw ${quietOverlapProblem("05:00-07:00","","06:00-08:30")}, `
-    + `silent/off ${quietOverlapProblem("05:00-07:00","06:00-07:30","")}`);
+    && (quietOverlapProblem("05:00-07:00","06:00-07:30","") || {}).kind === "silent",
+    `silent/dhw ${JSON.stringify(quietOverlapProblem("05:00-07:00","","06:00-08:30"))}, `
+    + `silent/off ${JSON.stringify(quietOverlapProblem("05:00-07:00","06:00-07:30",""))}`);
   check("an off window on a disjoint day of a weekly spec is allowed",
     quietOverlapProblem("","weekend 08:00-09:00","weekdays 08:00-08:30") === null
-    && typeof quietOverlapProblem("","weekend 08:00-09:00","weekend 08:30-08:45") === "string");
+    && !!quietOverlapProblem("","weekend 08:00-09:00","weekend 08:30-08:45"));
 
   const quietStates = (() => {
     const st = mkStates(DEFAULT_SPACE, DEFAULT_DHW, true);
@@ -10241,11 +10783,14 @@ const slotHit = (card, key) => {
     qed.whatIf.draft().quietWindows.length === 2);
 
   called = null;
+  qed.whatIf.draft().quietWindows[0].start = "23:00";
+  qed.whatIf.draft().quietWindows[1].end = "15:30";
+  qed.whatIf.draft().silentFraction = 0.9;
   await qed.whatIf.run();
-  check("simulating sends both quiet specs and the fraction",
-    called && called.data.quiet_silent_windows === "22:00-06:00" &&
-    called.data.quiet_off_windows === "14:00-15:00" &&
-    called.data.silent_mode_power_fraction === 0.8,
+  check("simulating sends both changed quiet specs and the changed fraction",
+    called && called.data.quiet_silent_windows === "23:00-06:00" &&
+    called.data.quiet_off_windows === "14:00-15:30" &&
+    called.data.silent_mode_power_fraction === 0.9,
     called && JSON.stringify(called.data));
 
   const offOnly = (() => {
@@ -10360,10 +10905,12 @@ const slotHit = (card, key) => {
     allGone.silent_mode_power_fraction === 0.8,
     JSON.stringify(allGone));
 
-  const emptyQ = build(slotStates, { what_if: true });
+  const emptyQ = build(quietStates, { what_if: true });
   emptyQ._hass = mkHass(emptyQ._hass.states);
   emptyQ._onCardClick({});
-  emptyQ.whatIf.draft().quietWindows = [];
+  while (emptyQ.whatIf.draft().quietWindows.length) {
+    emptyQ.whatIf.onRemoveQuietWindow({ stopPropagation(){}, currentTarget: { getAttribute: () => "0" } });
+  }
   called = null;
   await emptyQ.whatIf.onApplySlots({ stopPropagation(){} });
   check("an empty quiet schedule is sent explicitly, matching a Python empty-spec write",
@@ -12547,11 +13094,15 @@ const STOCK_THEMES = {
     const { c: lc } = await deep(realisticHistory(FROZEN, { power: false }), undefined, -20);
     lc._onCardClick({});
     const dump = collect(lc.shadowRoot).join("\n");
-    const rects = [...dump.matchAll(/class="slot-past"[^>]*x="([-\d.]+)"[^>]*width="([-\d.]+)"[^>]*fill="(#[0-9a-f]+)"/g)]
+    const rects = [...dump.matchAll(/class="slot-past"[^>]*x="([-\d.]+)"[^>]*width="([-\d.]+)"[^>]*fill="([^"]+)"/g)]
       .map((m) => ({ x2: Number(m[1]) + Number(m[2]), color: m[3] }));
+    const defs = vm.runInContext("SERIES_DEFS", ctx);
+    const sp = vm.runInContext("seriesPaint", ctx);
+    const dhwFill = sp(defs.find((d) => d.key === "dhw_slots"));
+    const spaceFill = sp(defs.find((d) => d.key === "space_slots"));
     const nowX = lc._plot.scaleX(FROZEN);
     check("the lanes draw the recorded runs, hot water red and heating blue, left of now",
-      rects.some((r) => r.color === "#e0544e") && rects.some((r) => r.color === "#4a90e2") &&
+      rects.some((r) => r.color === dhwFill) && rects.some((r) => r.color === spaceFill) &&
         rects.every((r) => r.x2 <= nowX + 0.5),
       `${rects.length} past slot(s), rightmost ${Math.max(...rects.map((r) => r.x2)).toFixed(1)} vs now ${nowX.toFixed(1)}`);
     const plainDump = collect(build(mkStates(DEFAULT_SPACE, DEFAULT_DHW, true), {}).shadowRoot).join("\n");
@@ -13279,6 +13830,74 @@ check("without an indoor reading the corner now label is absent",
   check("OWNER-EXTHEAT pill: the sensor turning on redraws the pill with nothing else changing",
     !!flipBefore && flipBefore.key === "heating" && !!flipAfter && flipAfter.key === "external_heat",
     `${JSON.stringify(flipBefore)} -> ${JSON.stringify(flipAfter)}`);
+  // R12 S4: comfort, boost and a running boost switch write the supply switch
+  // with no plan at all, so the pill may not say the pump runs on its own.
+  {
+    const MODE_SW = "switch.heat_pump_optimizer_optimizer_active";
+    const BOOSTS = ["switch.heat_pump_optimizer_dhw_boost", "switch.heat_pump_optimizer_boost_space"];
+    // `control`: the assigned slots. The supply switch is what a mode or a boost writes with no plan.
+    const states = (mode, { planned = false, pending = false, boost = null, control = ["heat_pump_switch_entity"] } = {}) => {
+      let st = idle();
+      if (!planned) {
+        const a = pending ? { first_solve_pending_since: new Date(FROZEN - 60e3).toISOString(),
+          first_solve_pending_bound_s: 900 } : {};
+        st = withPlan(withPlan(st, "space", { state: "no plan", attributes: a }), "dhw", { state: "no plan" });
+      }
+      const slots = ["heat_pump_switch_entity", "space_setpoint_entity"]
+        .map((key) => ({ key, entity: control.includes(key) ? `test.${key}` : null }));
+      st = withPlan(st, "space", { attributes: { setup_topology: { slots } } });
+      st["sensor.heat_pump_optimizer_optimization_status"] = { state: "optimal",
+        attributes: { control_connected: control.length > 0 } };
+      st[MODE_SW] = { state: mode === "off" ? "off" : "on", attributes: { mode } };
+      for (const id of BOOSTS) st[id] = { state: id === boost ? "on" : "off", attributes: {} };
+      return st;
+    };
+    const WANT = { comfort: "Comfort: running without a plan", boost: "Boost: running without a plan" };
+    for (const mode of ["auto", "comfort", "economy", "off", "boost"]) {
+      const p = pillOf(build(states(mode)));
+      check(`R12-S4 pill: ${mode} with no plan reads ${WANT[mode] ? `'${WANT[mode]}'` : "fallback"}`,
+        !!p && (WANT[mode] ? p.text === WANT[mode] && p.tone === "accent" : p.key === "fallback" && p.tone === "crit"),
+        JSON.stringify(p));
+      const planned = pillOf(build(states(mode, { planned: true })));
+      check(`R12-S4 pill: ${mode} with a plan reads the plan`, !!planned && planned.key === "idle", JSON.stringify(planned));
+      const first = pillOf(build(states(mode, { pending: true })));
+      check(`R12-S4 pill: ${mode} before the first solve reads planning`, !!first && first.key === "planning",
+        JSON.stringify(first));
+      for (const id of BOOSTS) {
+        const b = pillOf(build(states(mode, { boost: id })));
+        const want = mode === "comfort" ? WANT.comfort : mode === "off" ? null : WANT.boost;
+        check(`R12-S4 pill: ${mode}, ${id.split("_optimizer_")[1]} on, no plan reads ${want ? `'${want}'` : "fallback"}`,
+          !!b && (want ? b.text === want : b.key === "fallback"), JSON.stringify(b));
+      }
+    }
+    // With no supply switch nothing is written, a set-point alone included, so the pump keeps its own curve.
+    for (const control of [[], ["space_setpoint_entity"]]) {
+      for (const [mode, boost] of [["comfort", null], ["boost", null],
+        ...["auto", "economy", "comfort"].flatMap((m) => BOOSTS.map((id) => [m, id]))]) {
+        const p = pillOf(build(states(mode, { boost, control })));
+        check(`R12-S4 pill: ${mode}${boost ? `, ${boost.split("_optimizer_")[1]} on` : ""}, no plan, ${control[0] || "no control"} `
+          + "and no supply switch reads fallback", !!p && p.key === "fallback" && p.tone === "crit", JSON.stringify(p));
+      }
+    }
+    const hidden = pillOf(build(states("auto", { boost: BOOSTS[1] }), { show_boost: false }));
+    check("R12-S4 pill: a hidden boost strip does not turn a running boost into fallback",
+      !!hidden && hidden.text === WANT.boost, JSON.stringify(hidden));
+    const flip = build(states("auto"));
+    flip.hass = { states: states("auto", { boost: BOOSTS[0] }) };
+    check("R12-S4 pill: a boost switch turning on redraws the pill", (pillOf(flip) || {}).text === WANT.boost,
+      JSON.stringify(pillOf(flip)));
+    const keys = ["status.comfort_unplanned", "status.boost_unplanned"];
+    const en = keys.map((k) => vm.runInContext(`L(${JSON.stringify(k)})`, ctx));
+    for (const lang of ["sv", "de", "fi", "nb", "da"]) {
+      let got;
+      try {
+        vm.runInContext(`setLanguage(${JSON.stringify(lang)})`, ctx);
+        got = keys.map((k) => vm.runInContext(`L(${JSON.stringify(k)})`, ctx));
+      } finally { vm.runInContext('setLanguage("en")', ctx); }
+      check(`R12-S4 pill: ${lang} carries its own text for each new pill string`,
+        got.every((t, i) => t && t !== keys[i] && t !== en[i]), got.join(" | "));
+    }
+  }
   const pillKeys = ["status.external_heat", "status.external_heat_title", "status.heating_space",
     "status.heating_dhw", "status.heating_both"];
   const enText = pillKeys.map((k) => vm.runInContext(`L(${JSON.stringify(k)})`, ctx));
@@ -13625,7 +14244,7 @@ check("without an indoor reading the corner now label is absent",
     && /No sign of degradation/.test(rowOf(mp, "cop")), rowOf(mp, "tank") + rowOf(mp, "cop"));
   check("UX-7: an unlearned lower floor has no row; a learned one does",
     !/data-model-row="lower"/.test(mp)
-    && /20 % slower than the settings estimated/.test(rowOf(modelOf(modelStates({
+    && /14 % slower than the settings estimated/.test(rowOf(modelOf(modelStates({
       lower_floor: { ratio: 0.8, samples: 14, learned: true } })), "lower")));
   const strip = (mp.match(/class="gains-bar"/g) || []).length;
   check("UX-7: the internal-gains strip draws 24 hourly bars and names the peak hour",
@@ -13653,6 +14272,39 @@ check("without an indoor reading the corner now label is absent",
     moved[MODEL].last_updated = "t9";
     hm.c.hass = { states: moved, callService: async () => {} };
     check("UX-7: the render signature follows the model status sensor", hm.c._signature() !== sigA);
+  }
+
+  {
+    // S2 (rows 5 to 7): the backend says whether a meter makes the heat loss
+    // observable and whether anything can control the pump.
+    const bare = (over) => { const s = modelStates(over); s[DEFAULT_SPACE].attributes.setup_topology.slots[2].entity = null; return s; };
+    const flagged = (observable, states) => rowOf(modelOf(states({
+      heat_loss: { scale: 1.08, samples: 50, learned: true, observable } })), "heat_loss");
+    check("S2: a heat meter alone reads as observable when the backend says so",
+      /50 samples/.test(flagged(true, bare)) && !/Not observable/.test(flagged(true, bare)), flagged(true, bare));
+    check("S2: the backend's false wins over an assigned power meter",
+      /Not observable without a power or heat meter\./.test(flagged(false, modelStates)), flagged(false, modelStates));
+    check("S2 null: an old backend (no flag) keeps the power-meter test",
+      /Not observable/.test(rowOf(modelOf(bare()), "heat_loss"))
+      && !/Not observable/.test(rowOf(modelOf(modelStates()), "heat_loss")));
+    const lower = (scale) => rowOf(modelOf(modelStates({
+      heat_loss: { scale, samples: 21, learned: true },
+      lower_floor: { ratio: 1.2, samples: 14, learned: true } })), "lower");
+    check("S2: the lower floor is compared with the settings as ratio x house scale",
+      /4 % slower than the settings estimated/.test(lower(0.8)) && /120 % of the house-wide estimate/.test(lower(0.8)), lower(0.8));
+    check("S2 null: a house scale that is not a finite number counts as 1",
+      [null, undefined, "x"].every((v) => /20 % faster than the settings estimated/.test(lower(v))), lower(null));
+    const control = (flag, hasSwitch) => {
+      const s = healthStates();
+      if (flag !== undefined) s[`${PFX}_optimization_status`].attributes.control_connected = flag;
+      if (!hasSwitch) s[DEFAULT_SPACE].attributes.setup_topology.slots[1].entity = null;
+      return (/data-check="control" data-done="(true|false)"/.exec(pageOf(mkHealth(s).html())) || [])[1];
+    };
+    check("S2: the checklist ticks control from the backend's flag, set-point control included",
+      control(true, false) === "true" && control(false, true) === "false",
+      `${control(true, false)} ${control(false, true)}`);
+    check("S2 null: without the flag the switch slot still decides",
+      control(undefined, true) === "true" && control(undefined, false) === "false");
   }
 
   const sv = mkHealth(healthStates(), "sv-SE").html();
@@ -13877,7 +14529,7 @@ check("without an indoor reading the corner now label is absent",
     }
     const nometer = rowOf(modelOf(unmetered), "heat_loss");
     check("UX-HEALTH D: with no power meter the heat loss is not called learned",
-      /Not observable without a power meter/.test(nometer) && !/Learned from/.test(nometer), nometer);
+      /Not observable without a power or heat meter/.test(nometer) && !/Learned from/.test(nometer), nometer);
     check("UX-HEALTH D: a metered install's learned heat loss still says learned (null control)",
       /Learned from 21 samples/.test(rowOf(modelOf(metered()), "heat_loss")));
     // #2499's residual: the bar is the row's "how far learned", so a full bar
@@ -13895,7 +14547,7 @@ check("without an indoor reading the corner now label is absent",
     unmeteredSettling[DEFAULT_SPACE].attributes.setup_topology.slots[2].entity = null;
     const unconverged = rowOf(modelOf(unmeteredSettling), "heat_loss");
     check("UX-HEALTH D: with no power meter a still-learning heat loss draws no learned bar either (#2499)",
-      barOf(unconverged) === "0" && /Not observable without a power meter/.test(unconverged), `bar ${barOf(unconverged)}%`);
+      barOf(unconverged) === "0" && /Not observable without a power or heat meter/.test(unconverged), `bar ${barOf(unconverged)}%`);
     const meteredSettling = rowOf(modelOf(settlingAt40()), "heat_loss");
     check("UX-HEALTH D: a metered still-learning heat loss draws its progress as the bar (null control)",
       barOf(meteredSettling) === "40", `bar ${barOf(meteredSettling)}%`);
@@ -14070,17 +14722,45 @@ check("without an indoor reading the corner now label is absent",
       ctx.URL = { createObjectURL: () => "blob:hpo-diag", revokeObjectURL() {} };
       ctx.setTimeout = () => 0;
       try {
-        for (const [status, ok] of [[200, true], [403, false]]) {
+        // Primary iOS-safe path: auth/sign_path + hassUrl, never fetchWithAuth/blob:.
+        for (const useHassUrl of [true, false]) {
+          went.length = 0;
+          const fetched = [], signCalls = [];
+          const dg = mkHealth(healthStates());
+          dg.c.hass = { ...dg.c.hass,
+            callWS: async (msg) => {
+              if (msg.type === "auth/sign_path") { signCalls.push(msg.path); return { path: `${msg.path}?authSig=tok` }; }
+              return callWS(msg);
+            },
+            hassUrl: useHassUrl ? (p) => `https://ha.local${p}` : undefined,
+            fetchWithAuth: async (path) => { fetched.push(path); return { ok: true, status: 200, blob: async () => "{}" }; } };
+          await pressAct(dg, "diagnostics");
+          await tick();
+          const wantUrl = `${useHassUrl ? "https://ha.local" : ""}/api/diagnostics/config_entry/${ENTRY_ID}?authSig=tok`;
+          check(`UX-HEALTH G: Download diagnostics signs path and opens signed URL (hassUrl=${useHassUrl})`,
+            signCalls[0] === `/api/diagnostics/config_entry/${ENTRY_ID}` && fetched.length === 0
+            && went.length === 1 && went[0][0] === wantUrl && /\.json$/.test(went[0][1] || ""),
+            JSON.stringify({ signCalls, fetched, went }));
+        }
+        // Fallback when auth/sign_path throws or returns no path: fetchWithAuth -> blob:.
+        for (const [status, ok, signMode] of [[200, true, "none"], [200, true, "throw"], [403, false, "none"]]) {
           went.length = 0;
           const fetched = [];
           const dg = mkHealth(healthStates());
-          dg.c.hass = { ...dg.c.hass, callWS,
+          dg.c.hass = { ...dg.c.hass,
+            callWS: async (msg) => {
+              if (msg.type === "auth/sign_path") {
+                if (signMode === "throw") throw new Error("unsupported");
+                return null;
+              }
+              return callWS(msg);
+            },
             fetchWithAuth: async (path) => { fetched.push(path); return { ok, status, blob: async () => "{}" }; } };
           await pressAct(dg, "diagnostics");
           await tick();
-          check(`UX-HEALTH G: Download diagnostics fetches the entry's endpoint (${status})`,
+          check(`UX-HEALTH G: Download diagnostics fallback fetches entry endpoint (${status}, sign=${signMode})`,
             fetched[0] === `/api/diagnostics/config_entry/${ENTRY_ID}`, JSON.stringify(fetched));
-          check(ok ? "UX-HEALTH G: a 200 saves the file through navigateTo's download mode"
+          check(ok ? `UX-HEALTH G: fallback 200 saves via navigateTo download mode (sign=${signMode})`
             : "UX-HEALTH G: a refused fetch falls back to the entry page",
           ok ? went.length === 1 && went[0][0] === "blob:hpo-diag" && /\.json$/.test(went[0][1] || "")
             : went.length === 1 && went[0][0] === fn("haLink")("options", ENTRY_ID) && !went[0][1], JSON.stringify(went));
@@ -14090,16 +14770,26 @@ check("without an indoor reading the corner now label is absent",
         ctx.setTimeout = savedTimeout;
       }
     } finally { ctx.navigateTo = savedNav; }
-    // navigateTo's download mode clicks an anchor and pushes no route.
+    // navigateTo's download mode attaches an anchor (for iOS WKWebView), clicks it, removes it, and pushes no route.
     {
       const savedDoc = ctx.document, savedHist = ctx.history;
-      const pushed = [], made = [];
-      ctx.document = { createElement: (t) => { const a = { tag: t, click() { a.clicked = true; } }; made.push(a); return a; } };
+      const pushed = [], made = [], bodyOps = [];
+      ctx.document = {
+        body: {
+          appendChild: (el) => { bodyOps.push(["append", el]); },
+          removeChild: (el) => { bodyOps.push(["remove", el]); },
+        },
+        createElement: (t) => { const a = { tag: t, style: {}, click() { a.clicked = true; a.attachedAtClick = bodyOps.length > 0; } }; made.push(a); return a; },
+      };
       ctx.history = { pushState: (_a, _b, p) => pushed.push(p) };
-      try { fn("navigateTo")("blob:x", "f.json"); } finally { ctx.document = savedDoc; ctx.history = savedHist; }
-      check("UX-HEALTH G: navigateTo's download mode saves through an anchor and pushes no route",
-        made.length === 1 && made[0].href === "blob:x" && made[0].download === "f.json" && made[0].clicked && pushed.length === 0,
-        JSON.stringify({ made, pushed }));
+      try { fn("navigateTo")("https://ha.local/api/diagnostics?authSig=tok", "f.json"); } finally { ctx.document = savedDoc; ctx.history = savedHist; }
+      check("UX-HEALTH G: navigateTo's download mode attaches anchor to body with target=_blank/rel=noopener, clicks, removes, and pushes no route",
+        made.length === 1 && made[0].href === "https://ha.local/api/diagnostics?authSig=tok" && made[0].download === "f.json"
+        && made[0].target === "_blank" && made[0].rel === "noopener" && made[0].style.display === "none"
+        && made[0].attachedAtClick && made[0].clicked
+        && bodyOps.length === 2 && bodyOps[0][0] === "append" && bodyOps[1][0] === "remove"
+        && pushed.length === 0,
+        JSON.stringify({ made, ops: bodyOps.map((o) => o[0]), pushed }));
     }
 
     const FINAL = { active: false, final: true, rows: 40, bytes: 9000, started_at: new Date(FROZEN - 864e5).toISOString() };
@@ -14491,7 +15181,15 @@ check("without an indoor reading the corner now label is absent",
   // that registered nothing. Every element the document's factories make is
   // recorded too: the document-level read covers it, attached or not. Both
   // report through the live graph's registration method and factories.
-  navHook.reg = (on, type, f) => { regs.push({ on, type, f, line: callerLine(4) }); };
+  // A listener bound by one of the card's owners belongs to the line that called the owner.
+  const ownerSpans = ["function listen(", "function onButton(", "function onPress(", "function onField("].map((head) => {
+    const lines = cardSrc.split("\n"), at = lines.findIndex((l) => l.startsWith(head));
+    return [at + 1, lines.findIndex((l, i) => i > at && l === "}") + 1];
+  }).filter(([at]) => at > 0);
+  const inOwner = (n) => ownerSpans.some(([a, b]) => n >= a && n <= b);
+  const siteLine = () => (new Error().stack || "").split("\n").slice(3)
+    .map((l) => Number((/evalmachine[^:]*:(\d+):\d+/.exec(l) || [])[1])).find((n) => n && !inOwner(n)) || -1;
+  navHook.reg = (on, type, f) => { regs.push({ on, type, f, line: siteLine() }); };
   navHook.made = (n) => { made.push(n); };
   // The stub's selector engine (tests/dom_stub.mjs) answers one compound
   // selector with a quoted attribute value. The card also writes a selector
@@ -14796,7 +15494,7 @@ check("without an indoor reading the corner now label is absent",
       c._debugAt = Date.now(); c._render(); } },
     { name: "health+debug_off", page: "health", prep: (c) => { c._debug = null; c._debugAt = Date.now(); c._render(); } },
     { name: "setup+picker", page: "setup", prep: (c) => press(c, ".setup-hit") },
-    { name: "setup+layout", page: "setup", prep: (c) => press(c, ".layout-edit-toggle") },
+    { name: "setup+layout", page: "setup", prep: (c) => c.layoutEditor.toggle() },
     { name: "savings+scenario", page: "savings",
       patch: (s) => {
         s["sensor.heat_pump_optimizer_monthly_savings"] = {
@@ -14889,7 +15587,8 @@ check("without an indoor reading the corner now label is absent",
   // no fixture renders is a handler nothing drives, and is refused by line
   // rather than passing both arms unseen.
   const listenSites = srcLines.map((l, i) => [l, i])
-    .filter(([l]) => /\baddEventListener\s*\(/.test(l)).map(([, i]) => i + 1);
+    .filter(([l, i]) => /\b(?:addEventListener|listen|onButton|onPress|onField)\s*\(/.test(l) && !inOwner(i + 1))
+    .map(([, i]) => i + 1);
   const undriven = listenSites.filter((i) => !driven.has(i));
   check("the census drove a listener from every addEventListener site in the card",
     listenSites.length > 0 && undriven.length === 0,
@@ -14960,9 +15659,9 @@ check("without an indoor reading the corner now label is absent",
 
 // --- R10-WHY-NOW-WIDGET: the "Why now" block ---------------------------------
 // Rendered from the space-plan sensor's `why_now` attribute alone, after the
-// headline narrative: one row per driver with its mark and signed share, one
-// line when every driver is neutral, the no-data line when it is absent. The
-// block and every row carry the metric in plain words as their hover.
+// headline narrative. Each circuit has its reason, what its run is for, and a
+// row per term of the objective with its mark and signed share. A circuit at
+// rest has its reason alone; without the attribute there is the no-data line.
 {
   const stats = {
     "sensor.heat_pump_optimizer_optimization_score": {
@@ -14970,6 +15669,7 @@ check("without an indoor reading the corner now label is absent",
     "sensor.heat_pump_optimizer_plan_narrative": {
       state: "cheap_price", attributes: { lines: ["Most heating is placed in the cheapest hours."], language: "en" } },
   };
+  const whyLangsAll = () => Object.keys(fn("STRINGS"));
   const withWhy = (why, lang) => {
     const st = { ...mkStates(DEFAULT_SPACE, DEFAULT_DHW, true), ...stats };
     if (why !== undefined) st[DEFAULT_SPACE] = { ...st[DEFAULT_SPACE], attributes: { ...st[DEFAULT_SPACE].attributes, why_now: why } };
@@ -14981,67 +15681,94 @@ check("without an indoor reading the corner now label is absent",
     const dump = unfolded(c);
     return (dump.match(/<div class="hl-fold[^"]*" data-fold-block="whynow">[\s\S]*?<\/div><\/div>\s*<\/div>/) || dump.match(/<div class="hl-fold[^"]*" data-fold-block="whynow">[\s\S]{0,4000}/) || [""])[0];
   };
-  const why = { t: "2026-01-15T12:00:00+00:00", drivers: [
-    { code: "price_rank", direction: "run", weight: 57.1 },
-    { code: "away", direction: "idle", weight: -42.9 },
-    { code: "mold_guard", direction: "neutral", weight: 0.0 },
-    { code: "not_a_code", direction: "run", weight: 99 },
+  const at = new Date(Date.now() + 24 * 3600 * 1000).toISOString();
+  const floorAt = { zone: "upper", limit_c: 18, with_c: 18.4, without_c: 17.2, at };
+  const run = { channel: "space", reason: "later_floor", floor: floorAt, drivers: [
+    { code: "floor", zone: "upper", direction: "run", weight: 90.4, cost: 1427.9 },
+    { code: "energy", zone: "", direction: "idle", weight: -9.6, cost: -28.7 },
+    { code: "grid", zone: "", direction: "neutral", weight: 0.0, cost: 0 },
+    { code: "not_a_code", zone: "", direction: "run", weight: 99, cost: 1 },
   ] };
+  const t = "2026-01-15T12:00:00+00:00";
+  const why = { t, channels: [run] };
   const fed = withWhy(why);
   const EN = fn("STRINGS.en");
-  check("why-now: a row per known driver, with its mark and signed share, in the published order",
-    /data-part="price_rank"[\s\S]*sb-val">↑ \+57%<[\s\S]*data-part="away"[\s\S]*sb-val">↓ −43%<[\s\S]*data-part="mold_guard"[\s\S]*sb-na">· 0%</.test(fed)
+  const when = fn("fmtExpiry")(new Date(at));
+  check("why-now: a run for a later minimum says so with the zone, its minimum and the time, and what would happen without it",
+    fed.includes(`hl-fold-sum">Heating now so the upper floor stays above 18 °C at ${when}.<`)
+    && fed.includes(`<div class="sb-text">Without this run the upper floor would be at 17.2 °C at ${when}, and its minimum is 18 °C.</div>`), fed.slice(0, 900));
+  check("why-now: a row per known term, the minimum's with its zone, each with its mark and signed share, in the published order",
+    /data-part="floor_upper"[\s\S]*Minimum temperature: the upper floor[\s\S]*sb-val">↑ \+90%<[\s\S]*data-part="energy"[\s\S]*sb-val">↓ −10%<[\s\S]*data-part="grid"[\s\S]*sb-na">· 0%</.test(fed)
     && !/not_a_code/.test(fed), fed);
   check("why-now: the block and each row carry the plain-words metric as their hover",
     fed.includes(`title="${fn("esc")(EN["whynow.metric"])}"`)
-    && fed.includes(fn("esc")(`Price rank: pushes toward running, ↑ +57%\n${EN["whynow.explain_price_rank"]}\n${EN["whynow.metric"]}`)), fed.slice(0, 600));
+    && fed.includes(fn("esc")(`Energy cost: pushes toward idle, ↓ −10%\n${EN["whynow.explain_energy"]}\n${EN["whynow.metric"]}`)), fed.slice(0, 600));
   check("why-now: each row names its direction in words: toward running, toward idle, no effect now",
-    /data-part="price_rank"[\s\S]*?sb-text">pushes toward running</.test(fed)
-    && /data-part="away"[\s\S]*?sb-text">pushes toward idle</.test(fed)
-    && /data-part="mold_guard"[\s\S]*?sb-text">no effect now</.test(fed), fed);
-  // R11-OUTSIDE-ROOMS-3B: a solve whose record carries a room lift publishes a
-  // sixth driver, room_lift; a solve without one publishes the five above.
-  const lifted = withWhy({ t: why.t, drivers: [
-    { code: "comfort_floor", direction: "run", weight: 30.0 },
-    { code: "room_lift", direction: "run", weight: 25.0 },
-    { code: "price_rank", direction: "idle", weight: -45.0 }] });
-  check("why-now: a room_lift driver renders its own row with its label and explanation; null control, the five-driver feed names no room lift",
-    /data-part="comfort_floor"[\s\S]*sb-val">↑ \+30%<[\s\S]*data-part="room_lift"[\s\S]*sb-val">↑ \+25%</.test(lifted)
-    && lifted.includes(fn("esc")(`Room lift: pushes toward running, ↑ +25%\n${EN["whynow.explain_room_lift"]}`))
-    && !/room_lift|Room lift/.test(fed), lifted);
+    /data-part="floor_upper"[\s\S]*?sb-text">pushes toward running</.test(fed)
+    && /data-part="energy"[\s\S]*?sb-text">pushes toward idle</.test(fed)
+    && /data-part="grid"[\s\S]*?sb-text">no effect now</.test(fed), fed);
+  const cheap = withWhy({ t, channels: [{ ...run, reason: "cheap_price" }] });
+  check("why-now: a run in a cheap hour keeps price as its reason, the zone it is also for one line below",
+    cheap.includes(`hl-fold-sum">${EN["reasons.cheap_price"]}<`) && !/Heating now so/.test(cheap) && /Without this run the upper floor/.test(cheap), cheap.slice(0, 900));
+  const mix = withWhy({ t, channels: [
+    { channel: "space", reason: "idle_dearer" },
+    { channel: "hot_water", reason: "dhw_ready", floor: { ...floorAt, zone: "hot_water", limit_c: 48.5 }, drivers: [
+      { code: "floor", zone: "hot_water", direction: "run", weight: 100, cost: 9 }] }] });
+  check("why-now: with two circuits each has its heading; the running one leads the folded line, the resting one gives its reason and no rows",
+    mix.includes(`hl-fold-sum">${EN["reasons.dhw_ready"]}<`)
+    && mix.includes(`<div class="sb-text">${EN["why.space_off"]}: ${EN["why.sub_dearer"]}</div>`)
+    && mix.includes(`sb-name">${EN["errors.diag_space"]}<`) && mix.includes(`sb-name">${EN["errors.diag_dhw"]}<`)
+    && /its minimum is 48\.5 °C/.test(mix) && (mix.match(/data-part=/g) || []).length === 1 && !fed.includes(`sb-name">${EN["errors.diag_space"]}<`), mix);
+  const dhwOff = withWhy({ t, channels: [{ channel: "hot_water", reason: "idle_coasting" }] });
+  const odd = withWhy({ t, channels: [{ channel: "space", reason: "a_code_of_tomorrow" }] });
+  check("why-now: resting hot water says so by name; a reason this card has no words for is no data, never the raw code",
+    dhwOff.includes(`hl-fold-sum">${EN["why.dhw_off"]}: ${EN["why.sub_coasting"]}<`)
+    && odd.includes(`hl-fold-sum">${EN["whynow.no_data"]}<`) && !/a_code_of_tomorrow/.test(odd), dhwOff.slice(0, 500));
+  const missed = { ...floorAt, with_c: 13.4, without_c: 11.1 };
+  const under = withWhy({ t, channels: [{ ...run, floor: missed }] });
+  check("why-now: a minimum the plan itself misses is not promised: the run only makes it fall less far below",
+    under.includes(`hl-fold-sum">Heating now so the upper floor falls less far below 18 °C at ${when}.<`)
+    && !/stays above/.test(under) && under.includes("Without this run the upper floor would be at 11.1 °C"), under.slice(0, 900));
+  // A minimum tomorrow and one today, in each language: the time carries its clock word once.
+  const today = new RealDate(FROZEN); today.setHours(23, 59, 0, 0);
+  const tomorrow = new RealDate(FROZEN + 24 * 3600 * 1000).toISOString();
+  const clocked = whyLangsAll().map((lang) => [lang, withWhy({ t, channels: [{ ...run, floor: { ...floorAt, at: tomorrow } }] }, lang)
+    + withWhy({ t, channels: [{ ...run, floor: { ...missed, at: tomorrow } }] }, lang),
+    withWhy({ t, channels: [{ ...run, floor: { ...floorAt, at: today.toISOString() } }] }, lang)]);
+  check("why-now: in no language is the clock word doubled, and a Finnish time today carries its own",
+    clocked.every(([, a, b]) => !/\b(kello|klo|kl\.|um)\b[^.<\d]{0,14}?\b(huomenna|klo|i morgon|i morgen|morgen|kello|kl\.)\b/i.test(a + b))
+    && clocked.filter(([l]) => l === "fi").every(([, a, b]) => a.includes("(huomenna klo ") && b.includes("(klo ")), clocked.map(([l, a, b]) => `${l}: ${a.match(/hl-fold-sum">[^<]*/)} ${b.match(/hl-fold-sum">[^<]*/)}`).join(" | "));
+  const bare = withWhy({ t, channels: [{ channel: "space", reason: "later_floor" }] });
+  check("why-now: a later minimum with no account keeps the short reason",
+    bare.includes(`hl-fold-sum">${EN["reasons.later_floor"]}<`), bare.slice(0, 500));
+  // The card and the Plan Narrative sensor name this reason; a plan can miss that minimum, so neither may promise it.
+  const labelled = [["en", "strings.json"], ...Object.keys(fn("STRINGS")).map((l) => [l, `translations/${l}.json`])].map(([l, f]) =>
+    [f, JSON.parse(fs.readFileSync(`custom_components/heatpump_optimizer/${f}`, "utf8")).entity.sensor.plan_narrative.state.later_floor, fn(`STRINGS.${l}`)["reasons.later_floor"]]);
+  check("why-now: the sensor's later-floor label is the card's, in every language",
+    labelled.every(([, sensor, card]) => sensor === card), labelled.filter(([, a, b]) => a !== b).map((r) => r.join(": ")).join(" | "));
   const absent = withWhy(undefined);
-  check("why-now: no why_now attribute renders the no-data line and no rows",
-    absent.includes(`<div class="sb-text">${EN["whynow.no_data"]}</div>`) && !/sb-row/.test(absent), absent);
-  const neutral = withWhy({ t: why.t, drivers: [
-    { code: "price_rank", direction: "neutral", weight: 0 }, { code: "forecast", direction: "neutral", weight: 0 }] });
-  check("why-now: every driver neutral renders the one all-neutral line",
+  const older = withWhy({ t, drivers: [{ code: "price_rank", direction: "run", weight: 57.1 }] });
+  check("why-now: no why_now attribute, or one from before this card, renders the no-data line and no rows",
+    [absent, older].every((d) => d.includes(`<div class="sb-text">${EN["whynow.no_data"]}</div>`) && !/sb-row/.test(d)), absent);
+  const neutral = withWhy({ t, channels: [{ channel: "space", reason: "scheduled", drivers: [
+    { code: "energy", zone: "", direction: "neutral", weight: 0 }, { code: "grid", zone: "", direction: "neutral", weight: 0 }] }] });
+  check("why-now: every row neutral renders the one all-neutral line",
     neutral.includes(`<div class="sb-text">${EN["whynow.all_neutral"]}</div>`) && !/sb-row/.test(neutral), neutral);
-  const sv = withWhy(why, "sv-SE");
-  const SV = fn("STRINGS.sv");
-  check("why-now: Swedish words, hover and percent spacing",
-    sv.includes(SV["whynow.title"]) && sv.includes("↑ +57 %") && sv.includes(fn("esc")(SV["whynow.metric"]))
-    && sv.includes("Prisrang") && sv.includes("Bortaläge") && sv.includes("driver mot drift") && sv.includes("driver mot vila"), sv.slice(0, 600));
-  const de = withWhy(why, "de-DE");
-  const DE = fn("STRINGS.de");
-  check("why-now: German words, hover and percent spacing",
-    de.includes(DE["whynow.title"]) && de.includes("↑ +57 %") && de.includes(fn("esc")(DE["whynow.metric"]))
-    && de.includes("Preisrang") && de.includes("Abwesenheit") && de.includes("drängt zum Laufen") && de.includes("drängt zum Pausieren"), de.slice(0, 600));
+  const whyLangs = Object.keys(fn("STRINGS"));
+  const said = whyLangs.map((lang) => {
+    const S = fn(`STRINGS.${lang}`), out = withWhy(why, lang);
+    return out.includes(S["whynow.title"]) && out.includes(S["whynow.zone_upper"]) && out.includes("18 °C") && out.includes("17") && !/\{\w+\}/.test(out)
+      && out.includes(S["whynow.driver_energy"]) && out.includes(S["whynow.dir_run"]) && out.includes(fn("esc")(S["whynow.metric"]));
+  });
+  check("why-now: every card language says the zone, the minimum and the rows in its own words, with no gap left in a sentence",
+    whyLangs.length === 6 && said.every(Boolean), `${whyLangs}: ${said}`);
   build(mkStates(DEFAULT_SPACE, DEFAULT_DHW, true)); // leave the module back in English
   const whyKeys = (lang) => Object.keys(fn(`STRINGS.${lang}`)).filter((k) => k.startsWith("whynow.")).sort();
-  const whyLangs = Object.keys(fn("STRINGS"));
-  check("why-now: every en string has its twin in every card language, and every driver code has a label and an explanation",
+  check("why-now: every en string has its twin in every card language, and every term and zone the solver publishes has its words",
     whyLangs.every((lang) => JSON.stringify(whyKeys("en")) === JSON.stringify(whyKeys(lang)))
-    && ["price_rank", "comfort_floor", "room_lift", "mold_guard", "away", "forecast"].every((c) => EN[`whynow.driver_${c}`] && EN[`whynow.explain_${c}`])
-    // The roster brief's wording, verbatim (R10-WHY-NOW-WIDGET carry 1), and
-    // the room lift's (R11-OUTSIDE-ROOMS-3B), in slot_drivers.DRIVER_CODES order.
-    && ["Price rank", "Comfort floor", "Room lift", "Mold guard", "Away", "Forecast"].join() === ["price_rank", "comfort_floor", "room_lift", "mold_guard", "away", "forecast"].map((c) => EN[`whynow.driver_${c}`]).join()
-    && ["Prisrang", "Komfortgolv", "Rumslyft", "Mögelskydd", "Bortaläge", "Prognos"].join() === ["price_rank", "comfort_floor", "room_lift", "mold_guard", "away", "forecast"].map((c) => fn("STRINGS.sv")[`whynow.driver_${c}`]).join()
-    && ["Preisrang", "Komfortuntergrenze", "Raumanhebung", "Schimmelschutz", "Abwesenheit", "Prognose"].join() === ["price_rank", "comfort_floor", "room_lift", "mold_guard", "away", "forecast"].map((c) => fn("STRINGS.de")[`whynow.driver_${c}`]).join()
-    && EN["whynow.metric"].startsWith("The reasons weighing on this hour's plan.") && fn("STRINGS.sv")["whynow.metric"].startsWith("Skälen som väger på den här timmens plan.")
-    // The rows are pushes on the plan, not the decision: the text may not
-    // claim a share decides the hour (fix review of #3274, finding 1).
-    && !/decides the hour/.test(EN["whynow.metric"]) && EN["whynow.metric"].includes("can still do the opposite")
-    && fn("STRINGS.sv")["whynow.metric"].includes("ändå göra tvärtom"),
+    && ["energy", "grid", "end_heat", "comfort", "ceiling", "floor"].every((c) => EN[`whynow.driver_${c}`] && EN[`whynow.explain_${c}`])
+    && ["house", "upper", "lower", "hot_water"].every((z) => EN[`whynow.zone_${z}`])
+    && whyKeys("en").filter((k) => k.startsWith("whynow.driver_")).length === 6,
     whyLangs.map((lang) => `${lang}: ${whyKeys(lang)}`).join(" | "));
 }
 
@@ -15059,10 +15786,9 @@ check("without an indoor reading the corner now label is absent",
   const lines = ["pre-heating 4.0 kWh before colder weather (1.22 SEK)",
     "charging the tank while electricity is cheap: 1.3 kWh (0.44 SEK)",
     "idle for 23.0 h"];
-  const why = { t: "2026-01-15T12:00:00+00:00", drivers: [
-    { code: "away", direction: "idle", weight: -42.9 },
-    { code: "price_rank", direction: "run", weight: 57.1 },
-  ] };
+  const why = { t: "2026-01-15T12:00:00+00:00", channels: [{ channel: "space", reason: "cheap_price", drivers: [
+    { code: "comfort", zone: "", direction: "run", weight: 57.1, cost: 4 },
+    { code: "energy", zone: "", direction: "idle", weight: -42.9, cost: -3 }] }] };
   const states = (narr, whyNow, lang = "en") => {
     const st = { ...mkStates(DEFAULT_SPACE, DEFAULT_DHW, true),
       "sensor.heat_pump_optimizer_optimization_score": {
@@ -15087,8 +15813,8 @@ check("without an indoor reading the corner now label is absent",
     !/class="hl-narrative"/.test(shut) && !/data-block="why-now"/.test(shut));
   check("collapse: the narrative summary is the rows' kWh and cost total, visible while folded",
     /data-fold="narrative"[^>]*>[\s\S]*?hl-fold-sum">5\.3 kWh · 1\.66 SEK in total</.test(shut), shut.slice(0, 0));
-  check("collapse: the why-now summary is its strongest driver, visible while folded",
-    /data-fold="whynow"[^>]*>[\s\S]*?hl-fold-sum">Price rank ↑ \+57%</.test(shut));
+  check("collapse: the why-now summary is the running circuit's reason, visible while folded",
+    shut.includes(`hl-fold-sum">${fn("STRINGS.en")["reasons.cheap_price"]}<`));
   let stopped = 0, cardOpened = false;
   card._onCardClick = () => { cardOpened = true; };
   head("narrative").dispatchEvent({ type: "click", stopPropagation() { stopped++; } });
@@ -15101,7 +15827,7 @@ check("without an indoor reading the corner now label is absent",
     card.shadowRoot.activeElement === head("narrative"));
   head("whynow").dispatchEvent({ type: "click", stopPropagation() {} });
   check("collapse: the why-now fold opens to its rows",
-    /data-fold="whynow" aria-expanded="true"/.test(dump()) && /data-block="why-now"[\s\S]*data-part="price_rank"/.test(dump()));
+    /data-fold="whynow" aria-expanded="true"/.test(dump()) && /data-block="why-now"[\s\S]*data-part="energy"/.test(dump()));
   head("narrative").dispatchEvent({ type: "click", stopPropagation() {} });
   check("collapse: a second click folds it again",
     /data-fold="narrative" aria-expanded="false"/.test(dump()) && !/class="hl-narrative"/.test(dump()));
@@ -15282,7 +16008,7 @@ check("without an indoor reading the corner now label is absent",
     navSeen >= 3 * langs.length && navBad.length === 0, `${navSeen} string(s); ${navBad.join("; ")}`);
   // 2. The COP fold's refusal reasons quote the code's own thresholds.
   const gate = Number((read("const.py").match(/^COP_TRACKING_ERROR_GATE\b[^=\n]*=\s*([0-9.]+)/m) || [])[1]);
-  const modelled = (read("coordinator.py").match(/if modelled_cop <= ([0-9.]+):\s*\n\s*return COP_REFUSED_MODELLED/) || [])[1];
+  const modelled = (read("thermal_learning.py").match(/if modelled_cop <= ([0-9.]+):\s*\n\s*return COP_REFUSED_MODELLED/) || [])[1];
   const quotes = (text, v) => text.includes(v) || text.includes(String(v).replace(".", ","));
   const copBad = langs.filter((l) =>
     !tbl[l]["health.cop_reason_tracking_gate"].includes(`${Math.round(gate * 100)} %`)
@@ -15356,7 +16082,7 @@ check("without an indoor reading the corner now label is absent",
     return at >= 0 && /_attr_entity_registry_enabled_default = False/.test(sensorPy.slice(at, next < 0 ? undefined : next));
   };
   const optClass = { wood: "WoodBurnAdvisorSensor", fuse: "MonthlyPeakSensor", frequency: "FrequencyAdvisorSensor" };
-  const optInIds = fn("ADVISOR_OPT_IN");
+  const optInIds = Object.keys(fn("ADVISOR_OPT_IN"));
   const optBad = [];
   for (const id of optInIds) if (!offByDefault(optClass[id])) optBad.push(`${id}: ${optClass[id]} is not disabled by default`);
   for (const lang of langs) {
@@ -15427,7 +16153,7 @@ check("without an indoor reading the corner now label is absent",
   });
   c.hass = svHass();
   c.hass = svHass();
-  await c.setup.persistTanks(true, false);
+  await c.setup.persistTank("dhw", true);
   const note = String(c.setup.note || "");
   check("failure text: a layout save failing under sv shows the sv exception and no en.json text",
     note.includes(svText) && !note.includes(enText) && loads.join() === "exceptions/heatpump_optimizer",
@@ -15503,6 +16229,145 @@ check("without an indoor reading the corner now label is absent",
       shown(hs) === shown(keepAll) && edgeModes.every(([a, b]) => a === b && a !== null) &&
         Object.values(hs.log).every((a) => !a.length || a[0].t < cutMs) && hs.actionLog[0].t < cutMs,
       `modes ${JSON.stringify(edgeModes)}; first rows ${Object.values(hs.log).map((a) => a.length && a[0].t - cutMs).join(",")}`);
+  } finally { ctx.Date = savedDate; }
+}
+
+// --- R12 S4: the duty entity's words (pump_mode._DUTY_WORDS) ----------------
+// The words come from the payload plan_view.py reads off the backend's own
+// table, so a word added there and not here goes red.
+{
+  const runState = fn("processRunState");
+  const reader = fn("processReader");
+  const words = plan.duty_words || {};
+  const run = (duty, diverter, extra = {}, dhwActive = false) => {
+    const vals = { heat_pump_duty_entity: duty, ...extra };
+    const states = {};
+    const slots = Object.entries(vals).map(([key, state]) => {
+      states[`sensor.r12_${key}`] = { state, attributes: {} };
+      return { key, entity: `sensor.r12_${key}` };
+    });
+    return runState({ parts: diverter ? [{ kind: "diverter" }] : [] }, reader({ slots }, states), { dhwActive });
+  };
+  const mine = vm.runInContext("Object.fromEntries(PROCESS_DUTY_WORDS)", ctx);
+  const sorted = (o) => JSON.stringify(Object.entries(o).sort());
+  check("R12-S4 duty: the card's table is the backend's, word for word", sorted(mine) === sorted(words),
+    `${sorted(mine)} vs ${sorted(words)}`);
+  check("R12-S4 duty: the payload carries the backend's words for all four duties",
+    new Set(Object.values(words)).size === 4 && Object.keys(words).length >= 10, JSON.stringify(words));
+  // Probes that alone would say "stopped" and "not charging".
+  const still = { heat_pump_power_entity: "0", heat_pump_supply_temp_entity: "20", dhw_temp_entity: "50" };
+  const busy = { heat_pump_power_entity: "2" };
+  for (const [word, duty] of Object.entries(words)) {
+    for (const raw of [word, ` ${word.toUpperCase()} `, word.split("").join("_"), word.split("").join("-")]) {
+      for (const diverter of [true, false]) {
+        const idleDuty = duty === "idle";
+        const got = run(raw, diverter, duty === "defrost" ? busy : idleDuty ? busy : still);
+        const want = duty === "defrost" ? [true, false] : idleDuty ? [false, false]
+          : [true, duty === "dhw" && diverter];
+        check(`R12-S4 duty: '${raw}' (${duty}), ${diverter ? "with" : "without"} a diverter`,
+          got.hp === want[0] && got.dhw === want[1], `hp ${got.hp} dhw ${got.dhw}, want ${want}`);
+      }
+    }
+  }
+  for (const word of ["heating", "heat", "space heating"]) {
+    const got = run(word, true, {}, true);
+    check(`R12-S4 duty: '${word}' is not charging the tank, whatever the plan says`, got.hp === true && got.dhw === false,
+      JSON.stringify(got));
+  }
+  check("R12-S4 duty: without a named duty the plan still says the tank charges", run("on", true, {}, true).dhw === true);
+  for (const word of ["dhw", "heating"]) {
+    const off = run(word, true, { heat_pump_switch_entity: "off" });
+    check(`R12-S4 duty: the on/off switch off wins over '${word}'`, off.hp === false && off.dhw === false,
+      JSON.stringify(off));
+  }
+  for (const [word, hp] of [["space", false], ["banana", false], ["constructor", false], ["on", true], ["off", false]]) {
+    const got = run(word, true, still);
+    check(`R12-S4 duty: '${word}' is none of the words and reads as before`, got.hp === hp && got.dhw === false,
+      `hp ${got.hp} dhw ${got.dhw}`);
+    const metered = run(word, true, busy);
+    check(`R12-S4 duty: '${word}' with the power meter drawing`, metered.hp === (word !== "off"), `hp ${metered.hp}`);
+  }
+}
+
+// --- R12 S5: one refused history fetch is retried after 60 s ----------------
+{
+  const HistorySource = fn("HistorySource");
+  const HOUR_ = 3600000;
+  let now = FROZEN;
+  const savedDate = ctx.Date;
+  ctx.Date = class extends RealDate {
+    constructor(...a) { super(...(a.length ? a : [now])); }
+    static now() { return now; }
+  };
+  try {
+    const states = withActuals(mkStates(DEFAULT_SPACE, DEFAULT_DHW, true));
+    const note = vm.runInContext('L("plan.history_unavailable")', ctx);
+    const mk = ({ fail = () => false, entries = realisticHistory(FROZEN), onRender = () => {} } = {}) => {
+      const api = historyApi(entries);
+      const calls = [];
+      const hs = new HistorySource({
+        hass: { states, callApi: async (method, path) => {
+          calls.push(path);
+          if (fail(path, calls.length)) throw new Error("refused");
+          return api.callApi(method, path);
+        } },
+        plan: { resolveEntity: (k) => (k === "space" ? DEFAULT_SPACE : k === "dhw" ? DEFAULT_DHW : null) },
+        renderForced() { onRender(); },
+      });
+      return { hs, calls };
+    };
+    const look = (hs) => hs.ensure(FROZEN - 30 * HOUR_, FROZEN);
+
+    const { hs, calls } = mk({ fail: (path, n) => n === 1 });
+    look(hs);
+    const asked = hs.chunks.size;
+    await flushHistory();
+    check("R12-S5 history: one refused chunk drops alone and the others are kept",
+      asked >= 3 && hs.chunks.size === asked - 1 && hs.covered.size === asked - 1 &&
+        [...hs.chunks.values()].every((v) => v === "loaded"),
+      `asked ${asked}, kept ${hs.chunks.size}, covered ${hs.covered.size}`);
+    check("R12-S5 history: during the wait the status line says so and the left bound is the live edge",
+      hs.noteHtml().includes(note) && hs.leftBound() === null, hs.noteHtml());
+    const before = calls.length;
+    now = FROZEN + 59000;
+    look(hs);
+    await flushHistory();
+    check("R12-S5 history: 59 s later nothing is asked again", calls.length === before, `${calls.length - before} call(s)`);
+    now = FROZEN + 61000;
+    look(hs);
+    await flushHistory();
+    check("R12-S5 history: 61 s later only the refused chunk is fetched again",
+      hs.chunks.size === asked && calls.length - before === 2 && hs.noteHtml() === "" && hs.leftBound() !== null,
+      `chunks ${hs.chunks.size}/${asked}, ${calls.length - before} call(s), note '${hs.noteHtml()}'`);
+
+    now = FROZEN;
+    const stale = mk({ fail: () => true });
+    look(stale.hs);
+    stale.hs.disconnect();
+    await flushHistory();
+    check("R12-S5 history: a failure that lands after disconnect sets no wait",
+      stale.hs.noteHtml() === "" && stale.hs.leftBound() !== null && stale.hs.chunks.size === 0,
+      `note '${stale.hs.noteHtml()}', chunks ${stale.hs.chunks.size}`);
+
+    const empty = mk({ entries: {} });
+    look(empty.hs);
+    await flushHistory();
+    const emptyCalls = empty.calls.length;
+    now = FROZEN + 3600000;
+    look(empty.hs);
+    await flushHistory();
+    check("R12-S5 history: an empty recorder still switches history off for good",
+      empty.calls.length === emptyCalls && empty.hs.leftBound() === null && empty.hs.noteHtml().includes(note),
+      `${empty.calls.length - emptyCalls} call(s) after an hour`);
+
+    now = FROZEN;
+    let renders = 0;
+    const loop = mk({ fail: () => true, onRender: () => { if (++renders < 50) look(loop.hs); } });
+    look(loop.hs);
+    const first = loop.hs.chunks.size;
+    for (let i = 0; i < 5; i++) await flushHistory();
+    check("R12-S5 history: a render that calls ensure does not loop on a refusing API",
+      renders === first && loop.calls.length === first, `${renders} render(s), ${loop.calls.length} call(s), ${first} chunk(s)`);
   } finally { ctx.Date = savedDate; }
 }
 
@@ -16388,7 +17253,7 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
     && !ph.row.includes("This advice is unavailable right now"));
   check("startup phase 3 dialog: advisor inbox-empty and the page's empty text read waiting",
     count(ph.inbox, `<div class="empty">${START.waiting}`) === 1 && count(ph.inbox, START.waiting) >= 2
-    && !ph.inbox.includes("Every optional temperature sensor"), String(count(ph.inbox, START.waiting)));
+    && !ph.inbox.includes("No sensor ranking to show"), String(count(ph.inbox, START.waiting)));
   check("startup phase 3 dialog: Health Plan block and Still-learning rows read waiting",
     count(ph.health, START.waiting) >= 2 && ph.health.includes("Still learning") && ph.health.includes("Savings this month")
     && !ph.health.includes("Needs a few settled days"), String(count(ph.health, START.waiting)));
@@ -16401,7 +17266,7 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
   check("startup unconfigured null control: no marker, RUNNING renders today's body and pill",
     nmBody.includes(today(SPACE_NF, DHW_NF)) && noStartup(nmBody) && pillOf(nmBody).key === "fallback" && pillOf(nmBody).tone === "crit");
   check("startup unconfigured null control: every dialog page is today's",
-    nm.row.includes("This advice is unavailable right now") && nm.inbox.includes("Every optional temperature sensor")
+    nm.row.includes("This advice is unavailable right now") && nm.inbox.includes("No sensor ranking to show")
     && nm.savings.includes("No settled savings months yet.") && nm.health.includes("Still learning")
     && [nm.row, nm.inbox, nm.health, nm.savings].every(noStartup));
 
@@ -16601,6 +17466,37 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
 
   const pvCells = JSON.parse(execFileSync("python3", ["tests/plant_cells.py"], { cwd: path.join(testsDir, ".."), encoding: "utf8",
     maxBuffer: 1 << 30 }));
+  {
+    // The layout editor over the same installs: one pipe added to or removed from every catalog layout.
+    // "Closest" may only name a layout apply_topology stores for that install (D5-s4-16's lead).
+    const edgeKey = (e) => `${e[0]}>${e[1]}`;
+    const cats = [...new Set(pvCells.map((c) => JSON.stringify(c.setup_topology.catalog)))].map((c) => JSON.parse(c));
+    const wrong = [];
+    let named = 0;
+    let nearUnstorable = 0;
+    for (const catalog of cats) {
+      const editor = Object.create(fn("LayoutEditor").prototype);
+      editor.host = { plan: { attrRaw: () => ({ catalog }) } };
+      const pipes = new Map(catalog.flatMap((l) => l.edges).map((e) => [edgeKey(e), e]));
+      pipes.set("heat_pump>upper_zone", ["heat_pump", "upper_zone"]);
+      for (const layout of catalog) {
+        for (const [k, pipe] of pipes) {
+          const without = layout.edges.filter((e) => edgeKey(e) !== k);
+          editor.edit = { edges: without.length < layout.edges.length ? without : [...layout.edges, pipe] };
+          editor.evaluate();
+          const closest = /Closest: (.*?)\./.exec(editor.edit.verdict);
+          if (!closest) continue;
+          named++;
+          if (!layout.valid) nearUnstorable++;
+          if (!catalog.find((l) => l.label === closest[1]).valid) wrong.push(`${layout.key} ~ ${k}: ${closest[1]}`);
+        }
+      }
+    }
+    check("precondition: every install can store a layout, and drawings near an unstorable one were made",
+      cats.length > 1 && cats.every((c) => c.some((l) => l.valid)) && nearUnstorable > 0, `${cats.length} catalogs, ${nearUnstorable}`);
+    check("the layout editor's closest layout is one this install can store, on every plant cell",
+      named > 0 && wrong.length === 0, `${wrong.length} of ${named}, first ${wrong.slice(0, 3).join("; ")}`);
+  }
   const pvSetLang = (lang) => vm.runInContext(`setLanguage(${JSON.stringify(lang)})`, ctx);
   // A reader over synthetic states: `vals` maps slot keys to states, every other slot unassigned.
   const pvRead = (topo, vals, attrs = {}) => {
@@ -16613,10 +17509,117 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
     none: {},
     power: { heat_pump_power_entity: "2.0", heat_pump_switch_entity: "on", space_circulation_pump_entity: "on" },
     stopped: { heat_pump_switch_entity: "off", space_circulation_pump_entity: "off", external_heat_entity: "off" },
+    vvcOff: { heat_pump_switch_entity: "on", space_circulation_pump_entity: "on", vvc_pump_entity: "off" },
+    vvcOn: { heat_pump_switch_entity: "on", space_circulation_pump_entity: "on", vvc_pump_entity: "on" },
     metered: { flow_meter_entity: "12", house_flow_meter_entity: "10", heat_pump_switch_entity: "on", external_heat_entity: "on",
       heat_pump_supply_temp_entity: "40", heat_pump_return_temp_entity: "34", house_supply_temp_entity: "35",
       house_return_temp_entity: "30", valve_outlet_temp_entity: "35", buffer_tank_temp_entity: "45", wood_tank_top_entity: "70",
-      heat_pump_thermal_power_entity: "6" },
+      heat_pump_thermal_power_entity: "6", heat_pump_cop_entity: "3.4", compressor_freq_sensor: "62" },
+  };
+  const pvCollinear = (paths) => {
+    const pieces = [];
+    for (const [id, pts] of Object.entries(paths)) {
+      for (let i = 1; i < pts.length; i++) pieces.push({ id, a: pts[i - 1], b: pts[i] });
+    }
+    const hits = [];
+    for (let i = 0; i < pieces.length; i++) {
+      for (let j = i + 1; j < pieces.length; j++) {
+        const [p, q] = [pieces[i], pieces[j]];
+        if (p.id === q.id) continue;
+        const h1 = Math.abs(p.a[1] - p.b[1]) < 1e-6;
+        const h2 = Math.abs(q.a[1] - q.b[1]) < 1e-6;
+        if (h1 !== h2) continue;
+        if (h1 && Math.abs(p.a[1] - q.a[1]) < 1e-6) {
+          const lo = Math.max(Math.min(p.a[0], p.b[0]), Math.min(q.a[0], q.b[0]));
+          const hi = Math.min(Math.max(p.a[0], p.b[0]), Math.max(q.a[0], q.b[0]));
+          if (hi - lo > 0.5) hits.push(`${p.id}/${q.id} H`);
+        } else if (!h1 && Math.abs(p.a[0] - q.a[0]) < 1e-6) {
+          const lo = Math.max(Math.min(p.a[1], p.b[1]), Math.min(q.a[1], q.b[1]));
+          const hi = Math.min(Math.max(p.a[1], p.b[1]), Math.max(q.a[1], q.b[1]));
+          if (hi - lo > 0.5) hits.push(`${p.id}/${q.id} V`);
+        }
+      }
+    }
+    return hits;
+  };
+  const pvBoxHits = (paths, boxes) => {
+    const hits = [];
+    for (const [sid, pts] of Object.entries(paths)) {
+      for (let i = 1; i < pts.length; i++) {
+        const [a, b] = [pts[i - 1], pts[i]];
+        const h = Math.abs(a[1] - b[1]) < 1e-6;
+        for (const box of Object.values(boxes)) {
+          if (h && a[1] > box.y + 1 && a[1] < box.y + box.h - 1) {
+            if (Math.min(Math.max(a[0], b[0]), box.x + box.w - 1) - Math.max(Math.min(a[0], b[0]), box.x + 1) > 0.5) {
+              hits.push(`${sid} in ${box.id}`);
+            }
+          } else if (!h && a[0] > box.x + 1 && a[0] < box.x + box.w - 1) {
+            if (Math.min(Math.max(a[1], b[1]), box.y + box.h - 1) - Math.max(Math.min(a[1], b[1]), box.y + 1) > 0.5) {
+              hits.push(`${sid} in ${box.id}`);
+            }
+          }
+        }
+      }
+    }
+    return hits;
+  };
+  const pvTopoBad = (pl, net, g) => {
+    const bad = [];
+    const jSet = new Set(net.junctions.map((j) => j.id));
+    const portDeg = {};
+    const partDeg = {};
+    const jDeg = {};
+    const adj = new Map();
+    const nodeOf = (r) => (r === "cold" || r === "taps" ? null : jSet.has(r) ? r : r.split(".")[0]);
+    for (const s of net.segments) {
+      for (const ref of [s.from, s.to]) {
+        if (ref === "cold" || ref === "taps") continue;
+        if (jSet.has(ref)) jDeg[ref] = (jDeg[ref] || 0) + 1;
+        else if (ref.includes(".")) {
+          portDeg[ref] = (portDeg[ref] || 0) + 1;
+          partDeg[ref.split(".")[0]] = (partDeg[ref.split(".")[0]] || 0) + 1;
+        }
+      }
+      const [a, b] = [nodeOf(s.from), nodeOf(s.to)];
+      if (a && b) {
+        if (!adj.has(a)) adj.set(a, new Set());
+        if (!adj.has(b)) adj.set(b, new Set());
+        adj.get(a).add(b);
+        adj.get(b).add(a);
+      }
+    }
+    for (const [r, n] of Object.entries(portDeg)) if (n > 1) bad.push(`fanInOut ${r}=${n}`);
+    for (const p of pl.parts) if ((p.ports || []).length > 0 && (partDeg[p.id] || 0) < 2) bad.push(`deg ${p.id}=${partDeg[p.id] || 0}`);
+    for (const [j, n] of Object.entries(jDeg)) if (n > 4) bad.push(`jdeg ${j}=${n}`);
+    const seen = new Set();
+    let comps = 0;
+    for (const k of adj.keys()) {
+      if (seen.has(k)) continue;
+      comps++;
+      const st = [k];
+      while (st.length) {
+        const u = st.pop();
+        if (seen.has(u)) continue;
+        seen.add(u);
+        for (const v of adj.get(u) || []) st.push(v);
+      }
+    }
+    if (comps !== 1) bad.push(`components=${comps}`);
+    const ov = pvCollinear(g.paths);
+    if (ov.length) bad.push(`collinear=${ov[0]}`);
+    const bh = pvBoxHits(g.paths, g.boxes);
+    if (bh.length) bad.push(`boxHit=${bh[0]}`);
+    // The template's columns stay within 1120; a localized label may reach past them, by the C1 loop's bound.
+    const columns = Math.max(...Object.values(g.cols).map((c) => c.x + c.w));
+    if (columns > 1120) bad.push(`columns=${columns}`);
+    for (const [sid, pts] of Object.entries(g.paths)) {
+      for (let i = 1; i < pts.length; i++) {
+        if (Math.abs(pts[i][0] - pts[i - 1][0]) > 1e-6 && Math.abs(pts[i][1] - pts[i - 1][1]) > 1e-6) {
+          bad.push(`diag=${sid}`);
+        }
+      }
+    }
+    return bad;
   };
   // C1's three properties of one geometry: no label on a pipe (each pipe
   // sampled every 3 units against label boxes widened by 2), no part box
@@ -16650,17 +17653,103 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
     for (const p of topo.plant.parts) if (!g.boxes[p.id]) bad.push(`no box ${p.id}`);
     return bad;
   };
+  const pvTextHits = (net, g, svg) => {
+    const hits = [];
+    const texts = [...svg.matchAll(/<text([^>]*)>([^<]+)</g)].map((m) => {
+      const attrs = m[1], txt = m[2];
+      const x = parseFloat((/x="([-\d.]+)"/.exec(attrs) || [0, 0])[1]);
+      const y = parseFloat((/y="([-\d.]+)"/.exec(attrs) || [0, 0])[1]);
+      const anc = (/text-anchor="(\w+)"/.exec(attrs) || [0, "start"])[1];
+      const central = /dominant-baseline="central"/.test(attrs);
+      const w = txt.length * 6.0, h = 11;
+      const x0 = anc === "middle" ? x - w / 2 : anc === "end" ? x - w : x;
+      const y0 = central ? y - h / 2 : y - h;
+      return { txt, x0, y0, x1: x0 + w, y1: y0 + h };
+    });
+    for (const s of net.segments) {
+      const pts = g.paths[s.id] || [];
+      for (let i = 1; i < pts.length; i++) {
+        const [a, b] = [pts[i - 1], pts[i]];
+        const isH = Math.abs(a[1] - b[1]) < 1e-6;
+        for (const t of texts) {
+          const hit = isH
+            ? a[1] > t.y0 - 2 && a[1] < t.y1 + 2 && Math.min(Math.max(a[0], b[0]), t.x1 + 2) > Math.max(Math.min(a[0], b[0]), t.x0 - 2)
+            : a[0] > t.x0 - 2 && a[0] < t.x1 + 2 && Math.min(Math.max(a[1], b[1]), t.y1 + 2) > Math.max(Math.min(a[1], b[1]), t.y0 - 2);
+          if (hit) hits.push({ txt: t.txt, from: s.from, to: s.to });
+        }
+      }
+    }
+    return hits;
+  };
   const c1Bad = [];
+  const cutBad = [];
+  const pvTaps = (lang) => vm.runInContext("STRINGS", ctx)[lang]["process.to_taps"];
   const balBad = [];
   const measuredBad = [];
+  const topoBad = [];
+  const crossBad = [];
+  const besideBad = [];
+  // Two pipes side by side with less than 8 px between their centre lines, a pipe and its casing, read as one.
+  const pvBeside = (paths) => {
+    const runs = Object.entries(paths).flatMap(([id, p]) => p.slice(1).map((b, i) => ({ id, a: p[i], b })));
+    const span = (r, k) => [Math.min(r.a[k], r.b[k]), Math.max(r.a[k], r.b[k])];
+    return runs.flatMap((r, i) => runs.slice(i + 1).flatMap((q) => [0, 1].filter((k) => {
+      const [m, gap] = [1 - k, Math.abs(r.a[k] - q.a[k])];
+      if (r.id === q.id || r.a[k] !== r.b[k] || q.a[k] !== q.b[k] || gap === 0 || gap >= 8) return false;
+      return Math.min(span(r, m)[1], span(q, m)[1]) - Math.max(span(r, m)[0], span(q, m)[0]) > 8;
+    }).map(() => `${r.id} beside ${q.id}`)));
+  };
+  const pvOnWall = (g) => Object.entries(g.paths).filter(([, p]) => p.slice(1).some((b, i) => p[i][0] === b[0]
+    && Object.values(g.boxes).some((x) => /tank/.test(x.id) && [x.x, x.x + x.w].some((side) => Math.abs(b[0] - side) < 4)
+      && Math.min(Math.max(p[i][1], b[1]), x.y + x.h) - Math.max(Math.min(p[i][1], b[1]), x.y) > 4))).map(([id]) => id);
+  // Every pipe end at a port, and the first leg of that pipe: it leaves the face outward, square to it.
+  const pvPlace = vm.runInContext("processPlace", ctx);
+  const PV_FACE = { left: [-1, 0], right: [1, 0], top: [0, -1], bottom: [0, 1] };
+  const skewBad = { pump: [], other: [] };
+  const pvSkew = (plant, net, g) => net.segments.flatMap((s) => [s.from, s.to].flatMap((ref, end) => {
+    if (!ref.includes(".")) return [];
+    const [id, port] = ref.split(".");
+    const part = net.parts.get(id);
+    const [nx, ny] = PV_FACE[pvPlace(part, plant).ports[port][0]];
+    const pts = end ? [...g.paths[s.id]].reverse() : g.paths[s.id];
+    const next = pts.find(([x, y]) => Math.hypot(x - pts[0][0], y - pts[0][1]) > 0.5);
+    const [dx, dy] = [next[0] - pts[0][0], next[1] - pts[0][1]];
+    return Math.abs(dx * ny - dy * nx) < 0.5 && dx * nx + dy * ny > 0 ? [] : [{ pump: part.kind === "pump", ref, seg: `${s.from}->${s.to}` }];
+  }));
   for (const lang of ["en", "sv", "de", "fi", "nb", "da"]) {
     pvSetLang(lang);
     for (const c of pvCells) {
       const topo = c.setup_topology;
       const net = pvNet(topo.plant);
-      const bad = pvC1(topo, net, pvGeom(topo.plant, net));
+      const g = pvGeom(topo.plant, net);
+      const bad = pvC1(topo, net, g);
+      if (g.width > 1180) bad.push(`vbW=${g.width}`);
+      // The drawing is as wide as its localized labels, the tap label's text taken at the caption's character width.
+      const tap = g.labels.find((l) => l.role === "taps");
+      if (!!tap !== net.segments.some((s) => s.to === "taps")) cutBad.push(`${lang} ${c.label}: taps without a label box`);
+      const right = Math.max(...g.labels.map((l) => l.x + l.w), tap ? tap.x + pvTaps(lang).length * 6 : 0);
+      const valve = g.boxes.mixing_valve;
+      const mode = Math.max(...Object.entries(vm.runInContext("STRINGS", ctx)[lang]).filter(([k]) => k.startsWith("process.valve_mode.")).map(([, v]) => v.length)) * 6;
+      if (valve && valve.x + valve.w / 2 - 8 - mode < 0) cutBad.push(`${lang} ${c.label}: valve mode ${Math.round(valve.x + valve.w / 2 - 8 - mode)}`);
+      if (right > g.width) cutBad.push(`${lang} ${c.label}: ${Math.round(right - g.width)}`);
       if (bad.length) c1Bad.push(`${lang} ${c.label}: ${bad.slice(0, 3).join("; ")}`);
       if (lang !== "en") continue;
+      const tb = pvTopoBad(topo.plant, net, g);
+      if (tb.length) topoBad.push(`${c.label}: ${tb.slice(0, 3).join("; ")}`);
+      const hasWood = topo.plant.parts.some((p) => p.id === "wood_tank");
+      const cp = (topo.plant.templates || {}).coupling;
+      const nx = g.crossings.length;
+      const cap = topo.layout === "no_valve" ? 2
+        : topo.layout === "single_tank_valve" ? (hasWood ? 6 : 4)
+          : topo.layout === "two_tank_4way" ? (cp && cp.inlet === "joining_pipe" ? 4 : cp && cp.tanks === "joined" ? 7 : 6)
+            : 7;
+      // mixing_valve.a is old: the same pipe met it sideways before the drawing was simplified.
+      for (const e of pvSkew(topo.plant, net, g).filter((x) => x.ref !== "mixing_valve.a")) skewBad[e.pump ? "pump" : "other"].push(`${c.label}: ${e.ref} (${e.seg})`);
+      const side = pvBeside(g.paths);
+      if (side.length) besideBad.push(`${c.label}: ${side[0]}`);
+      const wall = pvOnWall(g);
+      if (wall.length) besideBad.push(`${c.label}: ${wall[0]} on a tank's wall`);
+      if (nx > cap) crossBad.push(`${c.label}: ${nx} > ${cap}`);
       for (const [run, vals] of Object.entries(PV_RUN)) {
         for (const dhwActive of [false, true]) {
           const f = pvFlows(topo.plant, net, pvRead(topo, vals).read, { dhwActive });
@@ -16672,11 +17761,31 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
     }
   }
   pvSetLang("en");
-  check(`process view C1: every cell (${pvCells.length}) in six languages has no label on a pipe, no part overlap, and draws exactly layout_edges`,
+  check(`process view C1: every cell (${pvCells.length}) in six languages has no label on a pipe, no part overlap, a drawing within 1180, and draws exactly layout_edges`,
     pvCells.length > 0 && c1Bad.length === 0, c1Bad.slice(0, 4).join(" | "));
-  check("process view mass balance: every junction, tank and part sums to zero in every cell and run state",
+  check("process view width: in six languages no title, status, tap label or valve mode passes the drawing's edge", cutBad.length === 0, cutBad.slice(0, 4).join(" | "));
+  check("process view topology invariants: every ported part has deg >= 2, single component, port fanInOut === 1, tee deg <= 4, zero collinear overlaps, zero box hits, zero diagonal pipes, columns within 1120",
+    topoBad.length === 0, topoBad.slice(0, 4).join(" | "));
+  check("process view crossing bounds: every layout family stays within its §8.A.2 crossing cap",
+    crossBad.length === 0, crossBad.slice(0, 4).join(" | "));
+  check("process view: a pump's pipes meet it on its own axis, in every cell", skewBad.pump.length === 0,
+    `${skewBad.pump.length}: ${skewBad.pump.slice(0, 4).join(" | ")}`);
+  check("process view: every pipe but the one into mixing_valve.a (old) meets its port square to the port's face, in every cell", skewBad.other.length === 0,
+    `${skewBad.other.length}: ${[...new Set(skewBad.other.map((x) => x.split(": ")[1]))].slice(0, 6).join(" | ")}`);
+  check("process view: no two pipes run side by side closer than 8 px and none runs down a tank's wall, in every cell", besideBad.length === 0, besideBad.slice(0, 4).join(" | "));
+  check("process view mass balance: every junction, tank and part sums to zero in every cell and run state (incl. vvcOff/vvcOn)",
     balBad.length === 0, balBad.slice(0, 3).join(" | "));
   check("process view null control: a cell with no optional sensor has zero measured labels", measuredBad.length === 0, measuredBad.slice(0, 3).join(","));
+  // Unit normalization via tempToCelsius (°F and K -> °C) inside processReader.temp.
+  {
+    const refCell = pvCells.find((c) => c.label === "two tank + tanks joined, inlet joining_pipe, wood coil");
+    const rF = pvRead(refCell.setup_topology, { dhw_temp_entity: "122", heat_pump_supply_temp_entity: "104", heat_pump_return_temp_entity: "86" },
+      { dhw_temp_entity: { unit_of_measurement: "°F" }, heat_pump_supply_temp_entity: { unit_of_measurement: "°F" }, heat_pump_return_temp_entity: { unit_of_measurement: "°F" } }).read;
+    const rK = pvRead(refCell.setup_topology, { dhw_temp_entity: "323.15" }, { dhw_temp_entity: { unit_of_measurement: "K" } }).read;
+    check("process view units: processReader.temp normalizes °F and K to °C via tempToCelsius",
+      rF.temp("dhw_temp_entity") === 50 && rF.temp("heat_pump_supply_temp_entity") === 40 && rK.temp("dhw_temp_entity") === 50,
+      `${rF.temp("dhw_temp_entity")},${rK.temp("dhw_temp_entity")}`);
+  }
   const owner = pvCells.find((c) => c.label === "two tank + tanks joined, inlet joining_pipe, wood coil");
   {
     // The checks' own controls: a label moved onto a pipe, and one segment's flow dropped, are found.
@@ -16703,10 +17812,11 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
         const net = pvNet(topo.plant);
         const g = pvGeom(topo.plant, net);
         const svg = pvView(topo, {}, {});
-        for (const m of svg.matchAll(/<text class="pv-title" x="([\d.]+)" y="([\d.]+)"[^>]*>([^<]*)</g)) {
-          const [x, y, text] = [Number(m[1]), Number(m[2]), m[3].replace(/&amp;/g, "&")];
-          const box = g.labels.find((l) => l.role === "title" && l.x === x && y > l.y && y < l.y + l.h);
-          if (!box || box.w < text.length * charW) short.push(`${lang} ${c.label}: ${text}`);
+        for (const m of svg.matchAll(/<text class="pv-title" x="([\d.]+)" y="([\d.]+)" text-anchor="(\w+)"[^>]*>([^<]*)</g)) {
+          const [x, y, text] = [Number(m[1]), Number(m[2]), m[4].replace(/&amp;/g, "&")];
+          const at = { start: 0, middle: 0.5, end: 1 }[m[3]];
+          const box = g.labels.find((l) => l.role === "title" && Math.abs(l.x + l.w * at - x) < 0.6 && y > l.y && y < l.y + l.h);
+          if (!box || box.w < text.length * charW - 0.1) short.push(`${lang} ${c.label}: ${text}`);
         }
       }
     }
@@ -16723,14 +17833,15 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
         const at = svg.indexOf(`data-part="${p.id}"`);
         const next = svg.indexOf('<g class="pv-part"', at);
         const g = svg.slice(at, next < 0 ? svg.length : next);
-        const valves = (g.match(/class="pv-valve"/g) || []).length;
+        const valves = (g.match(/class="pv-valve(?: flowing)?"/g) || []).length;
         const ok = {
           mixing_valve: valves === (p.ways === 4 ? 4 : 3) && /pv-cap[^>]*>M</.test(g), slab_shunt: valves === 3, diverter: valves === 3,
           pump: /<circle class="pv-eq"/.test(g) && /class="pv-pump/.test(g),
-          buffer: p.presence === "absent" ? /stroke-dasharray="4 3"/.test(g) : (g.match(/pv-strata/g) || []).length >= 4,
-          wood_tank: (g.match(/pv-strata/g) || []).length >= 4, dhw_tank: (g.match(/pv-strata/g) || []).length >= 4,
+          buffer: p.presence === "absent" ? /stroke-dasharray="4 3"/.test(g) : /pv-sight-track/.test(g) && /clip-path="url\(#pv-clip-buffer_tank\)"/.test(g),
+          wood_tank: /pv-sight-track/.test(g) && /clip-path="url\(#pv-clip-wood_tank\)"/.test(g),
+          dhw_tank: /pv-sight-track/.test(g) && /clip-path="url\(#pv-clip-dhw_tank\)"/.test(g),
           wood_boiler: /pv-window/.test(g) && /height="10"/.test(g), heat_pump: /pv-grille/.test(g),
-          zone: /pv-emit/.test(g) && (p.emitter === "underfloor" ? /h[\d.]+ v-8/.test(g) : /pv-eq/.test(g)),
+          zone: /pv-emit/.test(g) && /pv-comfort-track/.test(g) && (p.emitter === "floor" ? /h[\d.]+ v-8/.test(g) : /pv-eq/.test(g)),
         }[p.kind];
         if (ok === false) missing.push(`${c.label}:${p.id}`);
       }
@@ -16763,22 +17874,36 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
       && bottom.some((s) => s.to === "wood_tank.bottom") && bottom.some((s) => s.to === "buffer_tank.bottom")
       && Math.max(...bottom.flatMap(ys)) > Math.max(port("wood_tank.bottom")[1], port("buffer_tank.bottom")[1]);
     const tankPorts = net.segments.flatMap((s) => [s.from, s.to]).filter((r) => /^(wood_tank|buffer_tank)\.(top|mid|bottom)$/.test(r));
-    out[2] = tankPorts.length > 0 && tankPorts.every((r) => port(r)[0] === (r.startsWith("wood") ? wood.x + wood.w : buf.x));
-    // The valve's outlet reaches one T (through the circulation pump) that feeds both floors.
+    out[2] = tankPorts.length > 0 && tankPorts.every((r) => port(r)[0] === (r.startsWith("wood") ? wood.x + wood.w : buf.x))
+      && ["upper_zone.out", "lower_zone.out"].filter((r) => seg((s) => s.from === r)).every((r) => port(r)[0] === g.boxes[r.split(".")[0]].x + g.boxes[r.split(".")[0]].w);
+    // The valve's outlet reaches one T (through the circulation pump) that feeds both floors; D-2 Option B j_buf_mid.
     const pumped = valveOut && seg((s) => s.from === valveOut.to.replace(/\.in$/, ".out"));
     const zoneT = valveOut && net.junctions.find((j) => j.id === valveOut.to || (pumped && pumped.to === j.id));
-    out[3] = !!seg((s) => s.from === "wood_tank.mid" && s.to === "mixing_valve.a") && !!seg((s) => s.from === "buffer_tank.mid" && s.to === "mixing_valve.b")
+    out[3] = !!seg((s) => s.from === "wood_tank.mid" && s.to === "mixing_valve.a")
+      && !!seg((s) => s.from === "buffer_tank.mid" && s.to === "j_buf_mid")
+      && !!seg((s) => s.from === "j_buf_mid" && s.to === "mixing_valve.b")
       && !!seg((s) => lane(s.from) === "L" && s.to === "mixing_valve.c")
       && ["upper_zone.in", "lower_zone.in"].every((z) => seg((s) => s.to === z && s.from === (zoneT || {}).id));
-    // The A leg lands on the buffer's top port, not a T on the mid-port pipe; the exchanger
-    // return reaches the heat pump inlet, not the bottom pipe's T (P1's vocabulary, drawn as stored).
-    out[4] = !!seg((s) => s.from === "diverter.a" && s.to === "buffer_tank.top") && !!seg((s) => s.from === "diverter.b" && s.to === "dhw_tank.coil_in")
-      && !net.segments.some((s) => s.from === "diverter.a" && s.to !== "buffer_tank.top");
-    out[5] = !!seg((s) => s.to === "heat_pump.in" && lane(s.from) === "L")
-      && net.segments.filter((s) => s.from === "dhw_tank.coil_out").map((s) => s.to).join() === "heat_pump.in";
+    // D-2 Option B: diverter A lands on j_buf_mid, diverter B feeds dhw_tank.coil_in.
+    out[4] = !!seg((s) => s.from === "diverter.a" && s.to === "j_buf_mid")
+      && !!seg((s) => s.from === "diverter.b" && s.to === "dhw_tank.coil_in")
+      && !net.segments.some((s) => s.from === "diverter.a" && s.to !== "j_buf_mid");
+    // D-2 Option B: heat_pump.in on top face, fed by j_inlet receiving combined j_ret_hp (house + DHW return).
+    const hpBox = g.boxes.heat_pump;
+    out[5] = !!seg((s) => s.from === "j_inlet" && s.to === "heat_pump.in")
+      && port("heat_pump.in")[1] === hpBox.y
+      && net.segments.filter((s) => s.from === "dhw_tank.coil_out").map((s) => s.to).join() === "j_ret_hp"
+      && !!seg((s) => s.from === "j_ret_hp" && s.to === "j_inlet");
     out[6] = ["upper_zone.out", "lower_zone.out"].every((z) => seg((s) => s.from === z && lane(s.to) === "L"));
-    out[7] = !!seg((s) => s.from === "cold" && s.to === "wood_tank.coil_in") && !!seg((s) => s.from === "wood_tank.coil_out" && s.to === "dhw_tank.cold_in")
-      && !!seg((s) => s.from === "dhw_tank.hot_out" && s.to === "taps");
+    const hasVvc = net.parts.has("pump_dhw");
+    out[7] = !!seg((s) => s.from === "cold" && s.to === "wood_tank.coil_in")
+      && !!seg((s) => s.from === "wood_tank.coil_out" && s.to === "dhw_tank.cold_in")
+      && (hasVvc
+        ? !!seg((s) => s.from === "dhw_tank.hot_out" && s.to === "j_taps")
+          && !!seg((s) => s.from === "j_taps" && s.to === "taps")
+          && !!seg((s) => s.from === "j_taps" && s.to === "pump_dhw.in")
+          && !!seg((s) => s.from === "pump_dhw.out" && s.to === "dhw_tank.recirc_in")
+        : !!seg((s) => s.from === "dhw_tank.hot_out" && s.to === "taps"));
     out[8] = !!seg((s) => s.from === "wood_boiler.out" && s.to === "pump_boiler.in") && !!seg((s) => s.from === "pump_boiler.out" && s.to === "wood_tank.back_top")
       && !!seg((s) => s.from === "wood_tank.back_bottom" && s.to === "wood_boiler.in");
     out[9] = !!top && g.crossings.some((x) => x.under === top.id && x.over === (valveOut || {}).id)
@@ -16793,12 +17918,36 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
       ["two tank + tanks joined, inlet joining_pipe", 7]];
     const notRed = perturbed.filter(([label, n]) => pvOwnerChecks(pvCells.find((c) => c.label === label))[n]);
     check("process view (a) perturbations: inlet at the buffer bottom fails 5, separate tanks 1, no wood coil 7", notRed.length === 0, JSON.stringify(notRed));
+    // VVC recirculation solver provenance: pump_dhw.out -> dhw_tank.recirc_in (0.05, assumed),
+    // j_taps -> pump_dhw.in (0.05, assumed), dhw_tank.hot_out -> j_taps (0.05, calculated).
+    const vvcCell = pvCells.find((c) => c.setup_topology.layout === "two_tank_4way"
+      && c.setup_topology.plant.parts.some((p) => p.id === "pump_dhw"));
+    if (vvcCell) {
+      const vNet = pvNet(vvcCell.setup_topology.plant);
+      const vOn = pvFlows(vvcCell.setup_topology.plant, vNet, pvRead(vvcCell.setup_topology, PV_RUN.vvcOn).read, {});
+      const vOff = pvFlows(vvcCell.setup_topology.plant, vNet, pvRead(vvcCell.setup_topology, PV_RUN.vvcOff).read, {});
+      const segOf = (f, t) => vNet.segments.find((s) => s.from === f && s.to === t);
+      const sHot = segOf("dhw_tank.hot_out", "j_taps");
+      const sIn = segOf("j_taps", "pump_dhw.in");
+      const sOut = segOf("pump_dhw.out", "dhw_tank.recirc_in");
+      check("process view VVC provenance: hot_out->j_taps is calculated, recirc loop is 0.05 kg/s assumed when on and 0 calculated when off",
+        Math.abs(vOn.flows[sOut.id] - 0.05) < 1e-9 && vOn.labels[sOut.id] === "assumed"
+        && Math.abs(vOn.flows[sIn.id] - 0.05) < 1e-9 && vOn.labels[sIn.id] === "assumed"
+        && Math.abs(vOn.flows[sHot.id] - 0.05) < 1e-9 && vOn.labels[sHot.id] === "calculated"
+        && Math.abs(vOff.flows[sOut.id]) < 1e-9 && vOff.labels[sOut.id] === "calculated",
+        JSON.stringify({ on: [vOn.flows[sHot.id], vOn.labels[sHot.id], vOn.labels[sIn.id], vOn.labels[sOut.id]], off: vOff.flows[sOut.id] }));
+    }
     const leak = JSON.stringify(owner.setup_topology.plant).match(/"(sensor|switch|binary_sensor|number)\.[a-z0-9_]+"/g) || [];
     check("process view (a) null control: the owner plant holds no entity id", leak.length === 0, leak.join(","));
     // The golden: the owner cell's process view, both themes, on synthetic states.
     const { topo, states } = pvRead(owner.setup_topology, PV_RUN.metered);
-    const digest = [false, true].map((darkMode) => crypto.createHash("sha256").update(pvView(topo, states, { darkMode })).digest("hex").slice(0, 16));
-    check("process view (a) golden: the owner cell's view in both themes", digest.join(",") === "d9ab8ae384809bf6,63daf6d2f0ce5df8", digest.join(","));
+    const views = [false, true].map((darkMode) => pvView(topo, states, { darkMode }));
+    const sha = (html) => crypto.createHash("sha256").update(html).digest("hex").slice(0, 16);
+    check("process view (a) golden: the owner cell's view in both themes", views.map(sha).join(",") === "d80116925f518c99,a0ed486d5d15359e", views.map(sha).join(","));
+    // Without the ways' paint and its words in the legend it is the drawing that filled every open way black.
+    const bare = views.map((html) => sha(html.replace(/(<path class="pv-valve[^>]*?) style="fill:[^"]*" data-ramp="[^"]*"/g, "$1").replace(/ in its pipe[^;]*?s color; an outlined/, " an outlined")));
+    check("process view (a) null control: the colour of the open ways, and the legend's words for it, are all that moved in the drawing",
+      bare.join(",") === "fc740323bd7cf7bb,61ffcfb5100daefb", bare.join(","));
   }
   // (b2): the owner fixture is its enumerated cell, built from the same answers.
   {
@@ -16828,11 +17977,19 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
         // Removing the wood tank and its boiler collapses their two columns.
         const woodGone = A.boxes.wood_tank && !B.boxes.wood_tank && !B.boxes.hybrid_source;
         if (woodGone && !(gone.includes(1) && gone.includes(2))) bad.push(`${c.label} -wood: columns ${gone} collapsed`);
+        const bandNames = Object.keys(A.bands);
+        // The first column starts further in where the valve's mode stands left of it.
+        const originOf = (g) => Math.min(...Object.values(g.cols).map((k) => k.x));
         for (const [id, a] of Object.entries(A.boxes)) {
           const b = B.boxes[id];
           if (!b) continue;
-          const shift = gone.filter((k) => k < a.col).reduce((s, k) => s + A.cols[k].w, 0);
-          if (b.y !== a.y || b.w !== a.w || b.h !== a.h || a.x - b.x !== shift) bad.push(`${c.label} -${axis}: ${id}`);
+          const deltaW = (k) => (B.cols[k] ? A.cols[k].w - B.cols[k].w : A.cols[k].w);
+          const shiftX = Object.keys(A.cols).map(Number).filter((k) => k < a.col).reduce((s, k) => s + deltaW(k), originOf(A) - originOf(B));
+          const bIdx = bandNames.indexOf(a.band);
+          const shiftY = bandNames.slice(0, bIdx).reduce((s, bn) => s + (A.bands[bn].h - (B.bands[bn] ? B.bands[bn].h : 0)), 0);
+          if (b.w !== a.w || b.h !== a.h || Math.abs((a.x - b.x) - shiftX) > 1e-6 || Math.abs((a.y - b.y) - shiftY) > 1e-6) {
+            bad.push(`${c.label} -${axis}: ${id} dx=${a.x - b.x} want=${shiftX} dy=${a.y - b.y} want=${shiftY}`);
+          }
         }
       }
     }
@@ -16852,6 +18009,49 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
     }
     check("process view (b3): the geometry functions read no layout, entity or part id, and no number but 0, 1, 2 and 1/2", bad.length === 0, bad.join(","));
   }
+  // R12 r2 pins. Zero <text>-vs-pipe stroke (+2 px) collisions across all cells.
+  // Jacket + wood_coil draws no internal coil inside dhw_tank (M15).
+  // 3-way mixing_valve and slab_shunt match processPlace port triangles and labels.
+  // Non-diverter installs with meter_leg === "a" read flow_meter_entity as measured (M01/M24).
+  {
+    const tpBad = [];
+    for (const c of pvCells) {
+      const net = pvNet(c.setup_topology.plant);
+      const g = pvGeom(c.setup_topology.plant, net);
+      const svg = pvView(c.setup_topology, {}, {});
+      for (const h of pvTextHits(net, g, svg)) tpBad.push(`${c.label}: "${h.txt}" x ${h.from}->${h.to}`);
+    }
+    check(`process view r2: zero <text>-vs-pipe stroke (+2 px) collisions across all ${pvCells.length} cells`,
+      tpBad.length === 0, tpBad.slice(0, 4).join(" | "));
+    const m15 = JSON.parse(execFileSync("python3", ["-c",
+      "import json,sys;sys.path[:0]=['tests','tests/hastub','custom_components'];from plant_cells import TWO_TANK;"
+      + "from heatpump_optimizer.topology import describe_setup;"
+      + "print(json.dumps(describe_setup({**TWO_TANK,'tank_coupling':'joined','pump_inlet':'joining_pipe','dhw_wood_coil_enabled':True,'dhw_exchanger':'jacket'})))"],
+    { cwd: path.join(testsDir, ".."), encoding: "utf8" }));
+    const m15Svg = pvView(m15, {}, {});
+    const dAt = m15Svg.indexOf('data-part="dhw_tank"');
+    const dNext = m15Svg.indexOf('<g class="pv-part"', dAt + 1);
+    const dhwChunk = m15Svg.slice(dAt, dNext < 0 ? m15Svg.length : dNext);
+    check("process view r2: jacket DHW tank with wood_coil draws shell and NO internal coil",
+      /pv-shell/.test(dhwChunk) && !/pv-coil/.test(dhwChunk), dhwChunk.slice(0, 120));
+    const singleMv = pvCells.find((c) => c.setup_topology.layout === "single_tank_valve");
+    const mvSvg = pvView(singleMv.setup_topology, {}, {});
+    const mvAt = mvSvg.indexOf('data-part="mixing_valve"');
+    const mvNext = mvSvg.indexOf('<g class="pv-part"', mvAt + 1);
+    const mvChunk = mvSvg.slice(mvAt, mvNext < 0 ? mvSvg.length : mvNext);
+    const mvPorts = [...mvChunk.matchAll(/data-port="(\w+)"/g)].map((m) => m[1]).sort().join(",");
+    check("process view r2: 3-way mixing_valve draws only a,ab,b triangles matching connected ports",
+      mvPorts === "a,ab,b" && />AB</.test(mvChunk) && />A</.test(mvChunk) && />B</.test(mvChunk), mvPorts);
+    const nv = pvCells.find((c) => c.setup_topology.layout === "no_valve" && c.setup_topology.plant.meter_leg === "a");
+    if (nv) {
+      const nvNet = pvNet(nv.setup_topology.plant);
+      const nvF = pvFlows(nv.setup_topology.plant, nvNet, pvRead(nv.setup_topology, { flow_meter_entity: "14.5", heat_pump_switch_entity: "on" }).read, {});
+      const hpOut = nvNet.segments.find((s) => s.from === "heat_pump.out");
+      check("process view r2: non-diverter install with meter_leg=a reads flow_meter_entity as measured",
+        nvF.labels[hpOut.id] === "measured" && Math.abs(nvF.flows[hpOut.id] - 14.5 / 60 * nv.setup_topology.plant.estimate.water_kg_per_l) < 1e-4,
+        `${nvF.labels[hpOut.id]} ${nvF.flows[hpOut.id]}`);
+    }
+  }
   // Control (4): paint, type, strokes, motion and background, over the view's CSS and every cell's SVG.
   {
     const strokes = vm.runInContext("PROCESS_STROKES", ctx);
@@ -16869,14 +18069,14 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
           if (!(val === "none" || (v && known.has(v[1])))) bad.push(`${sel} ${decl}`);
         }
         if (/#[0-9a-f]{3,6}\b|rgb|hsl/i.test(val) || prop.trim() === "font-family") bad.push(`${sel} ${decl}`);
-        if (prop.trim() === "font-size" && !/^(11px|12px|13px|18px|var\(--hpo-text-[\w-]+(, \d+px)?\))$/.test(val)) bad.push(`${sel} ${decl}`);
+        if (prop.trim() === "font-size" && !/^var\(--hpo-text-[\w-]+(, \d+px)?\)$/.test(val)) bad.push(`${sel} ${decl}`);
         if (prop.trim() === "font-weight" && !["400", "500", "600"].includes(val)) bad.push(`${sel} ${decl}`);
         if (prop.trim() === "stroke-width") {
-          const ok = ["1", "1.5", "1.8", "3.5"].includes(val) || (val === "8" && sel === ".pv-pipe") || (val === "3" && sel === ".pv-dots")
-            || (val === "14" && sel === ".pv-halo");
+          const ok = ["1", "1.5", "1.8", "2", "2.5", "3", "3.5", "4", "8"].includes(val);
           if (!ok) bad.push(`${sel} ${decl}`);
         }
-        if (prop.trim() === "stroke-dasharray" && !((val === "12 6" && sel === ".pv-pipe.est") || (val === "0 16" && sel === ".pv-dots"))) bad.push(`${sel} ${decl}`);
+        if (prop.trim() === "stroke-dasharray" && !((val === "4 10" && sel === ".pv-dots")
+          || (val === "4 3" && (sel === ".pv-header" || sel === ".pv-host-link")))) bad.push(`${sel} ${decl}`);
         if (prop.trim() === "animation" && !sel.endsWith(".pv-dots") && val !== "none") bad.push(`${sel} ${decl}`);
       }
     }
@@ -16893,14 +18093,15 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
         const { topo, states, read } = pvRead(c.setup_topology, PV_RUN.metered);
         const svg = pvView(topo, states, { darkMode });
         const tMax = vm.runInContext("processMaxTemp", ctx)(topo);
-        for (const m of svg.matchAll(/style="(fill|stroke):([^"]+)" data-ramp="([\d.e-]+)"/g)) {
-          if (m[2] !== pvRamp(Number(m[3]), darkMode, tMax)) svgBad.push(`${c.label}: ${m[2]}`);
+        for (const m of svg.matchAll(/(?:style="(fill|stroke):([^"]+)"|stop-color="([^"]+)") data-ramp="([\d.e-]+)"/g)) {
+          const got = m[2] || m[3];
+          if (got !== pvRamp(Number(m[4]), darkMode, tMax)) svgBad.push(`${c.label}: ${got}`);
         }
-        for (const m of svg.matchAll(/style="(?:fill|stroke):(?![^"]*data-ramp)/g)) void m;
         if (/<pattern|class="[^"]*grid/.test(svg) || (svg.match(/class="pv-bg"/g) || []).length !== 1) svgBad.push(`${c.label}: background`);
         for (const m of svg.matchAll(/<text[^>]*>([^<]*)</g)) {
           const t = m[1].replace(/&amp;/g, "&");
-          if (t && !words.has(t) && !/^(-?[\d.]+ °C|—)$/.test(t)) svgBad.push(`${c.label}: text "${t}"`);
+          if (t && !words.has(t) && !/^(-?[\d.]+ °C|—|A|B|C|AB|[\d.]+ (kW|Hz|L|kWh|%)( · ([\d.]+ (kW|Hz|L|kWh|%)|COP [\d.]+))*|COP [\d.]+|electric [\d.]+ kW)$/.test(t)
+            && !words.has(t.replace(/ \+\d+$/, ""))) svgBad.push(`${c.label}: text "${t}"`);
         }
         if (/animation/.test(svg.replace(/<path class="pv-dots"[^>]*>/g, ""))) svgBad.push(`${c.label}: animation off the dots`);
         void read;
@@ -16915,7 +18116,7 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
     const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
     const lows = [];
     for (const darkMode of [false, true]) {
-      const surf = lum(hex(darkMode ? toks["--hpo-surface"].dark : toks["--hpo-surface"].light));
+      const surf = lum(hex(darkMode ? toks["--hpo-plot"].dark : toks["--hpo-plot"].light));
       for (let i = 0; i <= 10; i++) {
         const c = pvRamp(10 + (i * 50) / 10, darkMode, 60).match(/\d+/g).map(Number);
         const l = lum(c);
@@ -16929,6 +18130,445 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
       svgBad.length === 0, svgBad.slice(0, 5).join(" | "));
     check("process view control (4): 11 ramp samples per theme reach 3:1 against --hpo-surface", lows.length === 0, lows.join(", "));
   }
+  // Vessels at one scale (tvofi's v11.0.3 review): the drawn cylinder, width squared times height, holds the configured
+  // litres on every kind of tank, between two readable bounds.
+  {
+    const boxesOf = (label) => {
+      const topo = pvCells.find((c) => c.label === label).setup_topology;
+      return { topo, boxes: pvGeom(topo.plant, pvNet(topo.plant)).boxes };
+    };
+    const sizeOf = (b) => `${b.w}x${b.h}`;
+    const equal = boxesOf("two tank + tanks 750/750/300 L").boxes;
+    const apart = boxesOf("two tank").boxes;
+    check("process view vessels: a 750 L wood tank and a 750 L buffer tank draw at equal size; 500 L and 300 L do not",
+      sizeOf(equal.wood_tank) === sizeOf(equal.buffer_tank) && apart.wood_tank.h > apart.buffer_tank.h && apart.wood_tank.w > apart.buffer_tank.w,
+      `${sizeOf(equal.wood_tank)} ${sizeOf(equal.buffer_tank)} ${sizeOf(apart.wood_tank)} ${sizeOf(apart.buffer_tank)}`);
+    const perLitre = [];
+    for (const c of pvCells) {
+      const { plant } = c.setup_topology;
+      const { boxes } = pvGeom(plant, pvNet(plant));
+      for (const p of plant.parts) {
+        if (!(p.volume_l >= 200 && p.volume_l <= 1000)) continue;
+        perLitre.push({ at: `${c.label}:${p.id}`, k: (boxes[p.id].w ** 2 * boxes[p.id].h) / p.volume_l });
+      }
+    }
+    const ks = perLitre.map((x) => x.k);
+    const spread = Math.max(...ks) / Math.min(...ks);
+    check(`process view vessels: over ${ks.length} buffer, wood and hot-water tanks of 200 to 1000 L the drawn cylinder holds the same litres per unit, within pixel rounding`,
+      ks.length > 0 && spread < 1.05, String(spread));
+    const [least, most] = ["two tank + tanks 120/120/60 L", "two tank + tanks 3000/3000/1500 L"].map((l) => boxesOf(l).boxes);
+    const ids = ["wood_tank", "buffer_tank", "dhw_tank"];
+    check("process view vessels: below and above the bounds every tank stops at the same smallest and largest readable size",
+      new Set(ids.map((id) => sizeOf(least[id]))).size === 1 && new Set(ids.map((id) => sizeOf(most[id]))).size === 1
+      && least.wood_tank.w === 72 && most.wood_tank.w > equal.wood_tank.w, `${sizeOf(least.wood_tank)} ${sizeOf(most.wood_tank)}`);
+    const { topo } = boxesOf("two tank + tanks 750/750/300 L");
+    const litres = [...pvView(topo, {}, {}).matchAll(/pv-litres"[^>]*>([^<]*)</g)].map((m) => m[1]).sort().join();
+    // An external station holds no water of its own: the smallest size, and no litres.
+    const station = pvCells.find((c) => c.setup_topology.plant.parts.some((p) => p.variant === "external_station")).setup_topology;
+    const at = (v) => {
+      const plant = { ...station.plant, parts: station.plant.parts.map((p) => (p.id === "dhw_tank" ? { ...p, volume_l: v } : p)) };
+      const svg = pvView({ ...station, plant }, {}, {});
+      const part = svg.slice(svg.indexOf('data-part="dhw_tank"')).split("</g>")[0];
+      return [pvGeom(plant, pvNet(plant)).boxes.dhw_tank.w, /pv-litres/.test(part), /NaN/.test(svg)].join();
+    };
+    check("process view vessels: an exchanger with no volume of its own draws at the smallest size without litres, and an unknown volume never breaks the drawing",
+      at(0) === "72,false,false" && at(30) === "72,true,false" && at(undefined).endsWith("false") && at("x").endsWith("false"), [at(0), at(30), at("x")].join(" | "));
+    check("process view vessels: each tank carries its litres", litres === "300 L,750 L,750 L", litres);
+  }
+  // The house circulation pump (tvofi's v11.0.3 review): with nothing watching it, it is taken as running; a watched one keeps its reading.
+  {
+    const cases = [
+      ["unwatched", { heat_pump_switch_entity: "off" }, true, "assumed"],
+      ["unwatched, supply no warmer than the room", { house_supply_temp_entity: "20", indoor_temp_entity: "21" }, true, "assumed"],
+      ["watched, on", { space_circulation_pump_entity: "on" }, true, "assumed"],
+      ["watched, off", { space_circulation_pump_entity: "off" }, false, "calculated"],
+      ["watched, reads nothing", { space_circulation_pump_entity: "unavailable" }, false, null],
+      ["metered at rest", { house_flow_meter_entity: "0" }, false, "measured"],
+      ["metered", { house_flow_meter_entity: "10" }, true, "measured"],
+      ["metered, reads nothing", { house_flow_meter_entity: "unavailable" }, false, null],
+    ];
+    const bad = [];
+    for (const c of pvCells) {
+      const { plant } = c.setup_topology;
+      const net = pvNet(plant);
+      const out = net.segments.find((s) => s.from === "pump_space.out");
+      for (const [name, vals, runs, label] of cases) {
+        const { read, topo, states } = pvRead(c.setup_topology, vals);
+        const f = pvFlows(plant, net, read, {});
+        const off = Object.values(pvBalance(net, f.flows)).filter((v) => Math.abs(v) > 1e-9);
+        if ((f.flows[out.id] >= 0.01) !== runs || (label ? f.labels[out.id] !== label : f.labels[out.id] === "measured") || off.length) bad.push(`${c.label} ${name}: ${f.flows[out.id]} ${f.labels[out.id]}`);
+        if (c !== owner) continue;
+        const svg = pvView(topo, states, {});
+        const part = svg.slice(svg.indexOf('data-part="pump_space"')).split("</g>")[0];
+        const pipe = svg.slice(svg.indexOf(`data-seg="${out.id}"`)).split("</g>")[0];
+        if (/class="pv-pump on"/.test(part) !== runs || / data-on/.test(part) !== runs || /pv-dots/.test(pipe) !== runs || /pv-chevron/.test(pipe) !== runs) bad.push(`${name}: drawn otherwise`);
+      }
+    }
+    check(`process view circulation pump: over ${pvCells.length} cells an unwatched pump runs, assumed, and draws running with flow; a watched or metered one keeps its reading`,
+      bad.length === 0, bad.slice(0, 4).join(" | "));
+    const { topo, states } = pvRead(owner.setup_topology, {});
+    const bare = pvView(topo, states, {});
+    check("process view circulation pump: the assumed house flow claims no heat output for a heat pump nobody reads",
+      /Heat output<\/span><span class="tile-v"><span class="tile-n">—/.test(bare) && !/data-seg="s\d+"[^>]*data-label="measured"/.test(bare));
+  }
+  // The visual pass: one ramp for pipes, vessels and legend, readable ink on every tint, valve bodies that meet their pipes, whole CSS rules.
+  {
+    const rgb = (t, dark) => pvRamp(t, dark, 70).match(/\d+/g).map(Number);
+    const at = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((i) => 10 + i * 6);
+    const grey = [];
+    for (const dark of [false, true]) for (const t of at) { const c = rgb(t, dark); if (Math.max(...c) - Math.min(...c) < 70) grey.push(`${dark ? "dark" : "light"} ${t}: ${c}`); }
+    const toks = vm.runInContext("CARD_TOKENS", ctx);
+    // The control: a straight blend of the same tokens does fade at its middle.
+    const blend = [1, 3, 5].map((i) => ["--hpo-series-outdoor", "--hpo-heat"].reduce((sum, n) => sum + parseInt(toks[n].light.slice(i, i + 2), 16) / 2, 0));
+    check("process view ramp: no temperature between its two tokens fades to grey, as their straight blend does",
+      grey.length === 0 && Math.max(...blend) - Math.min(...blend) < 70, `${grey.join(" | ")} control ${blend}`);
+    const ends = [false, true].flatMap((dark) => [["--hpo-series-outdoor", 10], ["--hpo-heat", 70]].map(([name, t]) => {
+      const lit = toks[name][dark ? "dark" : "light"];
+      return Math.max(...rgb(t, dark).map((v, i) => Math.abs(v - parseInt(lit.slice(1 + i * 2, 3 + i * 2), 16))));
+    }));
+    check("process view ramp: its ends are the two tokens", Math.max(...ends) <= 1, ends.join());
+    const bar = vm.runInContext("processRampBarHtml", ctx)(70, true);
+    check("process view ramp: the legend's stops are the ramp's own colours", at.filter((_, i) => i % 2 === 0).every((t) => bar.includes(pvRamp(t, true, 70))), bar);
+    const css = cardSrc.slice(cardSrc.indexOf("/* The setup tab's process view"), cardSrc.indexOf(".dlg-tabs {"));
+    const tint = Number((/\.pv-vessel-tint \{ opacity: ([\d.]+)/.exec(css) || [])[1]);
+    const lum = (c) => c.map((v) => { const x = v / 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }).reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
+    const lit = (name, dark) => [1, 3, 5].map((i) => parseInt(toks[name][dark ? "dark" : "light"].slice(i, i + 2), 16));
+    const low = [];
+    for (const dark of [false, true]) {
+      for (const t of at) {
+        const under = rgb(t, dark).map((v, i) => v * tint + lit("--hpo-surface-2", dark)[i] * (1 - tint));
+        const [a, b] = [lum(lit("--hpo-ink", dark)), lum(under)];
+        const ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+        if (!(ratio >= 4.5)) low.push(`${dark ? "dark" : "light"} ${t}: ${ratio.toFixed(2)}`);
+      }
+    }
+    check("process view vessels: readings reach 4.5:1 on every temperature's tint in both themes", low.length === 0, low.join(" | "));
+    const flat = css.replace(/\$\{[\s\S]*?\}/g, "0");
+    check("process view CSS: every rule closes once", !/\}\s*;/.test(flat) && (flat.match(/\{/g) || []).length === (flat.match(/\}/g) || []).length);
+    const gaps = [];
+    for (const c of pvCells) {
+      const { plant } = c.setup_topology;
+      const g = pvGeom(plant, pvNet(plant));
+      const svg = pvView(c.setup_topology, {}, {});
+      for (const p of plant.parts.filter((x) => ["mixing_valve", "slab_shunt", "diverter"].includes(x.kind))) {
+        const b = g.boxes[p.id];
+        const part = svg.slice(svg.indexOf(`data-part="${p.id}"`)).split("</g>")[0];
+        for (const m of part.matchAll(/data-port="\w+" d="M([\d.]+) ([\d.]+) L([\d.]+) ([\d.]+) L([\d.]+) ([\d.]+) Z/g)) {
+          const [cx, cy, x1, y1, x2, y2] = m.slice(1).map(Number);
+          const [mx, my] = [(x1 + x2) / 2 - cx, (y1 + y2) / 2 - cy];
+          if (Math.abs(Math.abs(mx) - b.w / 2) > 0.01 && Math.abs(Math.abs(my) - b.h / 2) > 0.01) gaps.push(`${c.label}:${p.id}`);
+        }
+      }
+    }
+    check("process view valves: each port's body reaches the pipe it meets", gaps.length === 0, gaps.slice(0, 3).join(" | "));
+  }
+  // R12-OWNER-PROCESS-FLOW-CARD: a filled way of a valve is open, and it is read off the pipe drawn on it.
+  const pvSlabShunt = JSON.parse(execFileSync("python3", ["-c",
+    "import json,sys;sys.path[:0]=['tests','tests/hastub','custom_components'];from dataclasses import replace;"
+    + "from heatpump_optimizer.topology import describe_setup, layout_edges;from heatpump_optimizer.thermal_model import ThermalParameters;"
+    + "from heatpump_optimizer.process_plant import describe_plant;"
+    + "c={'topology_layout':'single_tank_valve','two_zone_mode':'on','mixing_valve_mode':'manual','buffer_tank_volume':300.0,'dhw_enabled':True};"
+    + "t=describe_setup(c);e=layout_edges('slab_shunt',two_zone=True,wood=False,dhw=True,combi=False);"
+    + "t['layout']='slab_shunt';t['edges']=[list(x) for x in e];"
+    + "t['plant']=describe_plant(c,replace(ThermalParameters.from_config(c),topology_layout_override='slab_shunt'),e,{'upper_zone':'radiators','lower_zone':'floor'});"
+    + "print(json.dumps(t))"], { cwd: path.join(testsDir, ".."), encoding: "utf8" }));
+  const pvValveCells = [...pvCells, { label: "slab shunt", setup_topology: pvSlabShunt }];
+  /** The valves of a drawing as the picture shows them: `{ id: { port: { filled, moving, fill, pipe } } }`, `moving` and `pipe`, its colour, from the pipe on the port. */
+  const pvValvesDrawn = (topo, vals, opts = {}, svg = null) => {
+    const r = pvRead(topo, vals);
+    svg = svg || pvView(r.topo, r.states, opts);
+    const drawnPipes = [...svg.matchAll(/data-seg="(\w+)"[^>]*>(.*?)<\/g>/g)];
+    const moving = new Map(drawnPipes.map((m) => [m[1], m[2].includes('class="pv-dots"')]));
+    const colour = (tag) => (/ style="(?:fill|stroke):([^"]+)"/.exec(tag || "") || [])[1] || "neutral";
+    const painted = new Map(drawnPipes.map((m) => [m[1], colour((/<path class="pv-pipe[^>]*>/.exec(m[2]) || [])[0])]));
+    const net = pvNet(topo.plant);
+    const out = {};
+    for (const p of topo.plant.parts) {
+      const g = svg.slice(svg.indexOf(`data-part="${p.id}"`)).split("</g>")[0];
+      for (const m of g.matchAll(/<path class="pv-valve([^"]*)" data-ways="(\d)" data-port="(\w+)"[^>]*>/g)) {
+        const seg = net.segments.find((s) => [s.from, s.to].includes(`${p.id}.${m[3]}`));
+        (out[p.id] = out[p.id] || {})[m[3]] = { filled: m[1].includes("flowing"), moving: !!seg && moving.get(seg.id), fill: colour(m[0]), pipe: seg && painted.get(seg.id) };
+      }
+    }
+    return { valves: out, svg };
+  };
+  const pvOpen = (ways) => Object.entries(ways || {}).filter(([, w]) => w.filled).map(([k]) => k).sort().join("+");
+  const PV_CHARGING = { heat_pump_switch_entity: "on", heat_pump_power_entity: "2.0", space_circulation_pump_entity: "on" };
+  {
+    const [dhw, heat] = [true, false].map((dhwActive) => pvValvesDrawn(owner.setup_topology, PV_CHARGING, { dhwActive }).valves.diverter);
+    check("process view valves: a diverter on hot water fills its B way and one on heating its A way, each with the common AB",
+      pvOpen(dhw) === "ab+b" && pvOpen(heat) === "a+ab", `${pvOpen(dhw)} | ${pvOpen(heat)}`);
+    const runs = { ...PV_RUN, charging: PV_CHARGING, houseOnly: { heat_pump_switch_entity: "off", space_circulation_pump_entity: "on" },
+      silent: Object.fromEntries(Object.keys(PV_RUN.metered).map((k) => [k, "unavailable"])),
+      cooling: { ...PV_CHARGING, heat_pump_mode_entity: "cool" },
+      hotEnd: { ...PV_CHARGING, house_flow_meter_entity: "10", house_return_temp_entity: "30", valve_outlet_temp_entity: "45", buffer_tank_temp_entity: "45" } };
+    const wrong = [];
+    const bothLegs = [];
+    const backward = [];
+    const offColour = [];
+    const colours = new Set();
+    const seen = new Set();
+    let drawn = 0;
+    const pvSvg = P("processSvgHtml");
+    for (const c of pvValveCells) {
+      // The drawing alone, on one geometry per plant: no state moves a pipe.
+      const { plant } = c.setup_topology;
+      const net = pvNet(plant);
+      const geom = pvGeom(plant, net);
+      for (const [run, vals] of Object.entries(runs)) {
+        const { topo, read } = pvRead(c.setup_topology, vals);
+        for (const dhwActive of [false, true]) {
+          const flows = { ...pvFlows(plant, net, read, { dhwActive }), segments: net.segments };
+          const svg = pvSvg(plant, net, geom, flows, read, { topo });
+          for (const s of net.segments) if (/^(dhw_tank\.coil_in|mixing_valve\.[abc])$/.test(s.to) && flows.flows[s.id] < 0) backward.push(`${c.label} ${run} dhw=${dhwActive} ${s.to}`);
+          for (const [id, ways] of Object.entries(pvValvesDrawn(c.setup_topology, vals, {}, svg).valves)) {
+            drawn++;
+            for (const [port, w] of Object.entries(ways)) {
+              if (w.filled !== w.moving) wrong.push(`${c.label} ${run} dhw=${dhwActive} ${id}.${port}`);
+              if (w.fill !== (w.filled ? w.pipe : "neutral")) offColour.push(`${c.label} ${run} dhw=${dhwActive} ${id}.${port}: ${w.fill} on ${w.pipe}`);
+              if (w.filled) colours.add(w.fill);
+            }
+            seen.add(`${c.setup_topology.plant.parts.find((p) => p.id === id).kind}${Object.keys(ways).length} ${pvOpen(ways)}`);
+            // A meter on the A leg that reads flow while hot water charges is two readings that disagree: both are drawn.
+            if (id === "diverter" && ways.a.filled && ways.b.filled && !(run === "metered" && dhwActive)) bothLegs.push(`${c.label} ${run} dhw=${dhwActive}`);
+          }
+        }
+      }
+    }
+    check(`process view valves: over every plant and state (${drawn} valves) a way is filled exactly when the pipe on it is drawn moving`,
+      drawn > 10000 && wrong.length === 0, `${wrong.length}: ${wrong.slice(0, 3).join(" | ")}`);
+    check("process view valves: every open way has its own pipe's colour, the pipe's neutral grey where no temperature reads, and a closed way none",
+      offColour.length === 0 && colours.has("neutral") && colours.size > 3, `${colours.size} colours; ${offColour.length}: ${offColour.slice(0, 3).join(" | ")}`);
+    check("process view valves: a diverter never shows both legs open while its readings agree", bothLegs.length === 0, `${bothLegs.length}: ${bothLegs.slice(0, 3).join(" | ")}`);
+    check("process view: no plant and state draws water backwards through the hot-water coil or a mixing valve's inlet", backward.length === 0, `${backward.length}: ${backward.slice(0, 3).join(" | ")}`);
+    check("process view valves precondition: the walk met every valve kind, at rest and open, a mixing valve on one inlet and on both",
+      ["diverter3 ", "diverter3 a+ab", "diverter3 ab+b", "mixing_valve3 ", "mixing_valve3 a+ab+b", "mixing_valve3 ab+b", "mixing_valve4 ", "mixing_valve4 a+ab+c", "slab_shunt3 "]
+        .every((k) => seen.has(k)) && [...seen].some((k) => /^slab_shunt3 a/.test(k)), [...seen].sort().join(" | "));
+  }
+  {
+    // Two temperatures: the ways follow their pipes, and only what the reading colours moves.
+    const at = (supply) => pvValvesDrawn(owner.setup_topology, { ...PV_CHARGING, heat_pump_supply_temp_entity: String(supply) });
+    const [cool, warm] = [at(30), at(50)];
+    const ways = (d) => ["ab", "a"].map((k) => d.valves.diverter[k]);
+    check("process view valves: a diverter's open ways turn from the 30 °C pipe's colour to the 50 °C pipe's, and its closed way stays unfilled",
+      [cool, warm].every((d) => ways(d).every((w) => w.filled && w.fill !== "neutral" && w.fill === w.pipe) && !d.valves.diverter.b.filled && d.valves.diverter.b.fill === "neutral")
+        && ways(cool)[0].fill !== ways(warm)[0].fill, JSON.stringify([cool.valves.diverter, warm.valves.diverter]));
+    const mixed = pvValvesDrawn(owner.setup_topology, PV_RUN.metered).valves.mixing_valve;
+    const open = Object.values(mixed).filter((w) => w.filled);
+    check("process view valves: a mixing valve shows each open way in its own pipe's colour",
+      open.length === 3 && open.every((w) => w.fill === w.pipe) && new Set(open.map((w) => w.fill)).size > 1, JSON.stringify(mixed));
+    // Open and closed are told apart by lightness as well: the ramp over a closed way's fill, 3:1 for a graphic (WCAG 1.4.11).
+    const [ramp, tokens] = [P("processRamp"), vm.runInContext("CARD_TOKENS", ctx)];
+    const light = (rgb) => rgb.map((v) => v / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((t, v, i) => t + v * [0.2126, 0.7152, 0.0722][i], 0);
+    const hex = (name, theme) => light([1, 3, 5].map((i) => parseInt(tokens[name][theme].slice(i, i + 2), 16)));
+    const ratio = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+    const least = ["light", "dark"].map((theme) => Math.min(ratio(hex("--hpo-ink-2", theme), hex("--hpo-surface-2", theme)),
+      ...Array.from({ length: 56 }, (_, i) => ratio(light(ramp(10 + i, theme === "dark", 60).match(/\d+/g).map(Number)), hex("--hpo-surface-2", theme)))));
+    check("process view valves: every colour a way can take is 3:1 or more against a closed way, in both themes", least.every((r) => r >= 3), least.map((r) => r.toFixed(2)).join());
+  }
+  {
+    // End positions: 10 L/min leaves the valve; an inlet under 0.01 kg/s (0.6 L/min) is closed, for the valve as for its pipe.
+    // Read on the 3-way valves whose hot inlet a tank feeds: elsewhere the heat pump's own flow fixes it.
+    const at = (cell) => (share) => pvOpen(pvValvesDrawn(cell.setup_topology, { heat_pump_switch_entity: "off", house_flow_meter_entity: "10", house_return_temp_entity: "30",
+      valve_outlet_temp_entity: String(30 + 20 * share), buffer_tank_temp_entity: "50" }).valves.mixing_valve);
+    const three = pvCells.find((c) => c.setup_topology.plant.parts.some((p) => p.kind === "mixing_valve" && p.ways === 3) && at(c)(0.5).startsWith("a+"));
+    const got = [0, 0.05, 0.07, 0.5, 0.93, 0.95, 1].map(at(three));
+    check("process view valves: a mixing valve part-way has both inlets open, and one only within 0.01 kg/s of either end",
+      got.join() === "ab+b,ab+b,a+ab+b,a+ab+b,a+ab+b,a+ab,a+ab", `${three.label}: ${got.join()}`);
+  }
+  {
+    // What is not known is never filled in, and the words say so.
+    const words = (svg) => /class="pv-legend">([^<]*)/.exec(svg)[1].split(" · ");
+    const spoken = (svg) => /role="img" aria-label="([^"]*)"/.exec(svg)[1];
+    const topo = owner.setup_topology;
+    const silent = pvValvesDrawn(topo, { heat_pump_switch_entity: "unavailable", space_circulation_pump_entity: "unavailable" });
+    check("process view valves: a valve whose pumps give no reading is outlined and says no reading",
+      Object.values(silent.valves).every((w) => pvOpen(w) === "") && words(silent.svg).includes("Diverter: no reading") && words(silent.svg).includes("4-way valve: no reading"),
+      words(silent.svg).join(" · "));
+    check("process view valves: a diverter whose heat pump has no sensor says not configured", words(pvValvesDrawn(topo, {}).svg).includes("Diverter: not configured"));
+    const stopped = pvValvesDrawn(topo, PV_RUN.stopped);
+    check("process view valves: a valve at rest says no flow", words(stopped.svg).includes("Diverter: no flow") && words(stopped.svg).includes("4-way valve: no flow"), words(stopped.svg).join(" · "));
+    // The house meter reads, so only the split between the inlets is unknown.
+    const unplaced = pvValvesDrawn(topo, { ...PV_CHARGING, house_flow_meter_entity: "10" });
+    check("process view valves: without a probe that places the mixing valve its open ways are marked assumed",
+      words(unplaced.svg).some((w) => /^4-way valve: Open .* \(assumed\)$/.test(w)), words(unplaced.svg).join(" · "));
+    const metered = pvValvesDrawn(topo, PV_RUN.metered);
+    check("process view valves null control: with the probes read the same valve is not marked assumed",
+      words(metered.svg).some((w) => /^4-way valve: Open [ABC +]+$/.test(w)), words(metered.svg).join(" · "));
+    const strings = vm.runInContext("STRINGS", ctx);
+    const mute = [];
+    for (const lang of ["en", "sv", "de", "fi", "nb", "da"]) {
+      pvSetLang(lang);
+      const { svg } = pvValvesDrawn(topo, PV_RUN.metered);
+      const line = strings[lang]["process.valve_ways"].replace("{name}", strings[lang]["process.part.diverter"]).replace("{ways}", "AB + A");
+      if (!words(svg).includes(line) || !spoken(svg).includes(line) || !words(svg).includes(strings[lang]["process.legend_valves"])) mute.push(`${lang}: ${words(svg).join(" · ")}`);
+      if (lang !== "en" && ["process.valve_ways", "process.valve_still", "process.legend_valves"].some((k) => strings[lang][k] === strings.en[k])) mute.push(`${lang} untranslated`);
+    }
+    pvSetLang("en");
+    check("process view valves: the legend and the drawing's spoken label name the open ways in six languages", mute.length === 0, mute.join(" | "));
+    const none = pvCells.find((c) => !c.setup_topology.plant.parts.some((p) => ["mixing_valve", "slab_shunt", "diverter"].includes(p.kind)));
+    check("process view valves null control: a plant without a valve explains none", !!none && !/valve/i.test(words(pvView(none.setup_topology, {}, {})).join()), none && none.label);
+  }
+  // R12-OWNER-PROCESS-FLOW-CARD part 2: the process view as a dashboard card of its own.
+  {
+    const PCard = ctx.customElements.get("heatpump-optimizer-process-card");
+    const PEditor = ctx.customElements.get("heatpump-optimizer-process-card-editor");
+    /** `hass.states` for a plan sensor that publishes `topo` over `vals`. */
+    const statesOf = (topo, vals, attrs = {}) => {
+      const r = pvRead(topo, vals);
+      return { ...r.states, [DEFAULT_SPACE]: { state: "ok", attributes: { plan_kind: "space", setup_topology: r.topo, dhw_setpoint: 55, ...attrs } } };
+    };
+    const mount = (states, config = {}, hass = {}) => {
+      const card = new PCard();
+      card.setConfig({ type: "custom:heatpump-optimizer-process-card", ...config });
+      card.hass = { states, language: "en", ...hass };
+      return card;
+    };
+    const bodyOf = (card) => card.shadowRoot.querySelector(".pv-body")._html;
+    const shown = (card) => collect(card.shadowRoot).join("\n").replace(/<style>[\s\S]*?<\/style>/g, "");
+    /** The Process page of a main card given the same states. */
+    const mainPage = (states, hass = {}) => {
+      const card = new Card();
+      card.setConfig({ type: "custom:heatpump-optimizer-card" });
+      card.hass = { states, language: "en", ...hass };
+      card.setupView = "process";
+      return card._setupPageHtml();
+    };
+    const listed = ctx.window.customCards.filter((c) => c.type === "heatpump-optimizer-process-card");
+    check("process card: registered, and listed once in the card picker with a name, a description and a preview of its own",
+      !!PCard && !!PEditor && listed.length === 1 && listed[0].preview === true && !!listed[0].description
+      && listed[0].name !== ctx.window.customCards.find((c) => c.type === "heatpump-optimizer-card").name, JSON.stringify(listed));
+
+    // One drawing: the card's page is the Setup tab's, over plants, readings, languages and themes.
+    const differ = [];
+    let compared = 0;
+    const zonesSeen = new Set();
+    for (const lang of ["en", "sv", "de", "fi", "nb", "da"]) {
+      for (const [i, c] of pvCells.entries()) {
+        if (i % (lang === "en" ? 16 : 97)) continue;
+        for (const [k, vals] of [PV_RUN.metered, PV_RUN.none].entries()) {
+          const hass = { language: lang, themes: { darkMode: (i + k) % 2 === 1 } };
+          const states = statesOf(c.setup_topology, vals, { dhw_heating_active: i % 3 === 0 });
+          compared++;
+          zonesSeen.add(c.setup_topology.plant.parts.filter((p) => p.kind === "zone").length);
+          const body = bodyOf(mount(states, {}, hass));
+          if (!body.includes("pv-svg") || !mainPage(states, hass).includes(body)) differ.push(`${lang} ${c.label}`);
+        }
+      }
+    }
+    pvSetLang("en");
+    check(`process card: over ${compared} plants, readings, languages and themes it draws what the Setup tab's Process view draws`,
+      compared > 100 && zonesSeen.size === 2 && differ.length === 0, `${differ.length}: ${differ.slice(0, 3).join(" | ")}`);
+    const full = statesOf(owner.setup_topology, PV_RUN.metered);
+    const other = statesOf(owner.setup_topology, PV_RUN.stopped);
+    check("process card null control: another state's drawing is not the Setup tab's", !mainPage(full).includes(bodyOf(mount(other))));
+
+    // The setups a reader would look for by name, whatever the stride above met.
+    const part = (c, f) => c.setup_topology.plant.parts.some(f);
+    const setups = { "no buffer": (c) => part(c, (p) => p.kind === "buffer" && p.presence === "absent"), "two tanks": (c) => part(c, (p) => p.kind === "wood_tank"),
+      "external hot-water station": (c) => part(c, (p) => p.variant === "external_station"), "one zone": (c) => !part(c, (p) => p.id === "lower_zone"),
+      "two zones": (c) => part(c, (p) => p.id === "lower_zone"), cooling: (c) => part(c, (p) => p.kind === "cooling") && c.setup_topology.slots.some((x) => x.key === "heat_pump_mode_entity") };
+    const lost = Object.entries(setups).filter(([name, is]) => {
+      const c = pvCells.find(is);
+      if (!c) return true;
+      const states = statesOf(c.setup_topology, { ...PV_CHARGING, ...(name === "cooling" ? { heat_pump_mode_entity: "cool" } : {}) });
+      const body = bodyOf(mount(states));
+      return !body.includes("pv-svg") || !mainPage(states).includes(body) || (name === "cooling") !== />cooling</.test(body);
+    }).map(([name]) => name);
+    check("process card: no buffer, two tanks, an external hot-water station, one and two zones, and cooling are each drawn", lost.length === 0, lost.join());
+
+    // What it shows, and what it does not.
+    const page = mount(full);
+    const text = shown(page);
+    check("process card: it holds the figures, the drawing, the temperature ramp, the balance strip, the legend and the BETA mark",
+      ["pv-kpi", "pv-svg", "pv-ramp-bar", "pv-balance-strip", "pv-legend", 'class="pv-beta"'].every((c) => text.includes(c)));
+    check("process card: no Setup | Process switch, no assistant, no plumbing answer and no control of any kind",
+      !/pv-switch"|data-setup-view|setup-assistant|<button|<input|<select|<textarea|role="button"/.test(text), (/<button[^>]*>|<input[^>]*>|<select[^>]*>/.exec(text) || [""])[0]);
+    check("process card: show_stats false leaves out the figures and nothing else",
+      !bodyOf(mount(full, { show_stats: false })).includes("pv-kpi") && bodyOf(page).endsWith(bodyOf(mount(full, { show_stats: false }))));
+    const titleOf = (config) => /<span class="title">([^<]*)</.exec(shown(mount(full, config)))[1];
+    check("process card: the title is the configured one, none where it is empty, and Process where it is left out",
+      titleOf({ title: "Cellar" }) === "Cellar" && titleOf({ title: "" }) === "" && titleOf({}) === "Process", [titleOf({ title: "Cellar" }), titleOf({ title: "" }), titleOf({})].join("|"));
+
+    // The Setup tab keeps its switch, whether or not the page also holds the card.
+    const offers = () => /data-setup-view="setup"[\s\S]*data-setup-view="process"/.test(mainPage(full));
+    const alone = offers();
+    const beside = mount(full);
+    check("process card: the main card's Setup tab offers Setup | Process without the new card and with it on the same dashboard", alone && offers() && !!beside);
+    const setupMain = new Card();
+    setupMain.setConfig({ type: "custom:heatpump-optimizer-card" });
+    setupMain.hass = { states: full, language: "en" };
+    check("process card: Setup stays the tab's first page", !setupMain._setupPageHtml().includes("pv-svg"));
+
+    // Its config.
+    const refused = [[null, "cfg_not_object"], [{ space_entity: "nope" }, "cfg_space_entity"], [{ show_stats: "yes" }, "cfg_show_stats"], [{ title: 7 }, "cfg_title"]]
+      .filter(([cfg, key]) => { try { new PCard().setConfig(cfg); return true; } catch (e) { return e.message !== vm.runInContext("STRINGS", ctx).en[`errors.${key}`]; } });
+    check("process card: each of its options is refused with the main card's words when malformed", refused.length === 0, JSON.stringify(refused));
+    let stubErr = "";
+    try { new PCard().setConfig(PCard.getStubConfig()); } catch (e) { stubErr = e.message; }
+    check("process card: the picker's config is accepted", PCard.getStubConfig().type === "custom:heatpump-optimizer-process-card" && !stubErr, stubErr);
+    const unlabelled = [];
+    let names = [];
+    for (const lang of ["en", "sv", "de", "fi", "nb", "da"]) {
+      const ed = new PEditor();
+      ed.hass = { states: {}, language: lang };
+      ed.setConfig(PCard.getStubConfig());
+      const form = ed.querySelector("ha-form");
+      names = form.schema.map((f) => f.name);
+      for (const f of form.schema) if (form.computeLabel(f) !== vm.runInContext("STRINGS", ctx)[lang][`editor.${f.name}`]) unlabelled.push(`${lang} ${f.name}`);
+    }
+    check("process card editor: title, the plan sensor and the strip of figures, labelled in six languages",
+      names.join() === "title,space_entity,show_stats" && unlabelled.length === 0, `${names.join()} ${unlabelled.join()}`);
+    const ed = new PEditor();
+    let sent = null;
+    ed.dispatchEvent = (ev) => { sent = ev.detail.config; };
+    ed.hass = { states: {}, language: "en" };
+    ed.setConfig({ show_stats: true });
+    ed._onValueChanged({ stopPropagation() {}, detail: { value: { ...ed.querySelector("ha-form").data, show_stats: false } } });
+    check("process card editor: it writes only what was chosen, under its own card type",
+      JSON.stringify(sent) === JSON.stringify({ show_stats: false, type: "custom:heatpump-optimizer-process-card" }), JSON.stringify(sent));
+    const grid = PCard.prototype.getGridOptions();
+    check("process card: the sections view gets a default within its own minimum and the 12 columns there are",
+      grid.min_columns >= 1 && grid.columns >= grid.min_columns && grid.columns <= 12 && PCard.prototype.getCardSize() > 0, JSON.stringify(grid));
+
+    // Work: an update draws only when a shown value moved.
+    const drawing = P("processViewHtml");
+    let draws = 0;
+    ctx.__pvCount = (...a) => { draws++; return drawing(...a); };
+    vm.runInContext("processViewHtml = __pvCount", ctx);
+    try {
+      const card = mount(full);
+      const first = draws;
+      const node = card.shadowRoot.querySelector(".pv-svg");
+      card.hass = { states: { ...full, "sensor.elsewhere": { state: "1", attributes: {} } }, language: "en" };
+      card.hass = { states: { ...full, [DEFAULT_SPACE]: { ...full[DEFAULT_SPACE], last_updated: "2026-01-01", attributes: JSON.parse(JSON.stringify(full[DEFAULT_SPACE].attributes)) } }, language: "en" };
+      const idle = draws;
+      card.hass = { states: { ...full, "sensor.pv_indoor_temp_entity": { state: "19.5", attributes: {} } }, language: "en" };
+      const unread = draws;
+      const warm = { ...full, "sensor.pv_buffer_tank_temp_entity": { state: "46", attributes: {} } };
+      card.hass = { states: warm, language: "en" };
+      check("process card: it draws once, not again for a value it does not show or a plan published unchanged, and once for one that moved",
+        first === 1 && idle === 1 && unread === 1 && draws === 2 && card.shadowRoot.querySelector(".pv-svg") !== node && bodyOf(card).includes(">46 °C<"),
+        JSON.stringify({ first, idle, unread, draws }));
+    } finally {
+      ctx.__pvDraw = drawing;
+      vm.runInContext("processViewHtml = __pvDraw", ctx);
+    }
+
+    // The states a dashboard meets before and around a running plant.
+    const strings = vm.runInContext("STRINGS", ctx).en;
+    const said = (states, hass) => bodyOf(mount(states, {}, hass));
+    check("process card: without the integration it says the description is not published and which sensor it looked for",
+      said({}).includes(strings["setup.not_published"]) && said({}).includes(DEFAULT_SPACE), said({}));
+    check("process card: while Home Assistant starts it says so", said({}, { config: { state: "STARTING" } }).includes(strings["startup.ha_starting"]));
+    check("process card: an unavailable plan sensor is named", said({ [DEFAULT_SPACE]: { state: "unavailable", attributes: { plan_kind: "space" } } }).includes("unavailable"));
+    const late = mount({});
+    late.hass = { states: full, language: "en" };
+    check("process card: it draws the plant once the plan sensor arrives", bodyOf(late).includes("pv-svg"));
+    const gone = said(statesOf(owner.setup_topology, { ...PV_RUN.metered, indoor_temp_entity: "unavailable" }));
+    check("process card: one unavailable sensor leaves its own figure without a reading and the rest drawn",
+      gone.includes("pv-svg") && gone.includes(strings["process.no_reading"]) && gone.includes(">45 °C<"), [...gone.matchAll(/pv-hero[^>]*>([^<]*)/g)].map((m) => m[1]).join());
+  }
   // The KPI strip's rows.
   {
     const two = pvCells.find((c) => c.label === "two tank");
@@ -16940,11 +18580,23 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
     };
     const assumed = tiles({ heat_pump_power_entity: "2", heat_pump_switch_entity: "on" });
     const calc = tiles({ heat_pump_power_entity: "2", heat_pump_switch_entity: "on", heat_pump_thermal_power_entity: "6" });
+    const twoCop = pvCells.find((c) => c.label === "two tank + cop sensor");
+    const copRead = pvRead(twoCop.setup_topology, { heat_pump_power_entity: "2", heat_pump_switch_entity: "on", heat_pump_cop_entity: "3.7" });
+    const copNet = pvNet(copRead.topo.plant);
+    const copFlows = { ...pvFlows(copRead.topo.plant, copNet, copRead.read, {}), segments: copNet.segments };
+    const directCop = pvTiles(copRead.topo.plant, copFlows, copRead.read, { topo: copRead.topo });
     check("process view KPI: COP now is omitted when Q is assumed, shown when Q is measured", !/COP now/.test(assumed) && /COP now/.test(calc) && /3\.0/.test(calc));
+    check("process view KPI: direct heat_pump_cop_entity displays COP now as measured even when Q is assumed",
+      /COP now/.test(directCop) && /3\.7/.test(directCop) && /measured/.test(directCop), directCop);
     const noReturn = tiles({ buffer_tank_temp_entity: "45" });
     const stored = tiles({ buffer_tank_temp_entity: "45", house_return_temp_entity: "30" });
     check("process view KPI: Stored is omitted without the return probe, and sums the stores above it",
       !/Stored/.test(noReturn) && /Stored/.test(stored));
+    const both = tiles({ buffer_tank_temp_entity: "40", wood_tank_top_entity: "70", wood_tank_bottom_entity: "50", house_return_temp_entity: "30" });
+    // 300 L at 10 K and 500 L at a mean 30 K over the return, by the plant's own water constants.
+    const est = two.setup_topology.plant.estimate;
+    const want = (((300 * 10 + 500 * 30) * est.water_kg_per_l * est.water_cp_kj_per_kg_k) / 3600).toFixed(1);
+    check("process view KPI: Stored adds the wood tank's heat to the buffer's", both.includes(`>${want}<`) && /Buffer tank · Wood tank/.test(both), both);
     const bare = tiles({});
     check("process view KPI: a configured part whose probe is absent reads — and not configured, never a figure",
       /Hot water<\/span><span class="tile-v"><span class="tile-n">—/.test(bare) && /not configured/.test(bare) && /Outdoor/.test(bare) && /Indoor/.test(bare));
@@ -16965,6 +18617,154 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
     check("process view meter leg: on the A leg the meter reads the A leg (~0, measured) while charging, B is estimated; on the common leg it measures the common",
       la.a[1] === "measured" && Math.abs(la.a[0]) < 1e-9 && la.b[1] !== "measured" && la.b[0] > 0 && lc.common[1] === "measured",
       JSON.stringify({ la, lc }));
+  }
+  // The visual review of 2026-12-23: what the view says about cooling, a silent sensor, the heat figure and a stopped heat pump.
+  {
+    const langs = ["en", "sv", "de", "fi", "nb", "da"];
+    const strings = vm.runInContext("STRINGS", ctx);
+    const partOf = (svg, id) => svg.slice(svg.indexOf(`data-part="${id}"`)).split("</g>")[0];
+    const tileOf = (html, key) => {
+      const m = new RegExp(`<span class="tile-k">${strings.en[key]}</span><span class="tile-v">(.*?)</span></div>`).exec(html);
+      return m ? [...m[1].matchAll(/<span class="tile-[nu]">([^<]*)/g)].map((x) => x[1]).join(" ") : null;
+    };
+    const view = (topo, vals, opts = {}) => { const r = pvRead(topo, vals); return pvView(r.topo, r.states, opts); };
+    // 1. Cooling, over every spelling the mode table reads.
+    const cool = JSON.parse(execFileSync("python3", ["-c",
+      "import json,sys;sys.path[:0]=['tests','tests/hastub','custom_components'];from heatpump_optimizer import pump_mode;"
+      + "from heatpump_optimizer.topology import describe_setup;"
+      + "cfg={'topology_layout':'single_tank_valve','two_zone_mode':'on','mixing_valve_mode':'manual','buffer_tank_volume':200.0,'dhw_enabled':True,'heat_pump_mode_entity':'select.m','heat_pump_cop_entity':'sensor.c'};"
+      + "opts=[(o,m.cooling) for m in pump_mode.MODES.values() for o in (m.key,m.label,*m.options)];"
+      + "print(json.dumps({'topo':describe_setup(cfg),'bare':describe_setup({**cfg,'no_cooling_circuit':True}),'opts':opts}))"],
+    { cwd: path.join(testsDir, ".."), encoding: "utf8" }));
+    const summer = { heat_pump_switch_entity: "on", heat_pump_power_entity: "2.1", heat_pump_thermal_power_entity: "7.4", flow_meter_entity: "14.5",
+      heat_pump_supply_temp_entity: "12", heat_pump_return_temp_entity: "17", house_flow_meter_entity: "11.2" };
+    const inMode = (mode, more = {}, topo = cool.topo, opts = {}) => view(topo, { ...summer, heat_pump_mode_entity: mode, ...more }, opts);
+    const wrong = cool.opts.filter(([word, cooling]) => {
+      const html = inMode(word);
+      return />cooling</.test(partOf(html, "heat_pump")) !== cooling || / data-on/.test(partOf(html, "cooling")) !== cooling
+        || (tileOf(html, "process.tile_cooling_output") !== null) !== cooling || (tileOf(html, "process.tile_heat_output") !== null) === cooling;
+    });
+    check(`process view cooling: over the ${cool.opts.length} words of the mode table a cooling mode names the heat pump, lights the Cooling box and names the tile, and no other mode does`,
+      cool.opts.length >= 15 && wrong.length === 0, JSON.stringify(wrong));
+    const pairs = [{}, { heat_pump_switch_entity: "off" }, { heat_pump_switch_entity: "unknown", heat_pump_power_entity: "unknown", heat_pump_thermal_power_entity: "unknown", flow_meter_entity: "unknown" }];
+    check("process view cooling: the same readings with heat and with cool never draw the same picture, running, stopped or unread",
+      pairs.every((more) => inMode("cool", more) !== inMode("heat", more)));
+    const unread = ["unavailable", "unknown", "", "auto", "defrosting"].map((m) => inMode(m)).concat(view(cool.topo, summer));
+    check("process view cooling: a mode nobody reads, or a word the mode table does not hold, is never called cooling",
+      unread.every((h) => !/>cooling|Cooling output/.test(h) && !/ data-on/.test(partOf(h, "cooling"))));
+    check("process view cooling: with no cooling circuit drawn the status still says so", />cooling</.test(partOf(inMode("cool", {}, cool.bare), "heat_pump")));
+    const signed = inMode("cool", { heat_pump_thermal_power_entity: "-7.4" });
+    const byFlow = inMode("cool", { heat_pump_thermal_power_entity: "unavailable" });
+    const lift = (14.5 / 60) * cool.topo.plant.estimate.water_kg_per_l * cool.topo.plant.estimate.water_cp_kj_per_kg_k * 5;
+    check("process view cooling: a meter that counts cooling as negative shows its size, and without a meter the figure uses the measured drop",
+      tileOf(signed, "process.tile_cooling_output") === "7.4 kW measured" && tileOf(byFlow, "process.tile_cooling_output") === `${lift.toFixed(1)} kW calculated`,
+      [tileOf(signed, "process.tile_cooling_output"), tileOf(byFlow, "process.tile_cooling_output"), lift].join(" | "));
+    // Hot water made in a cooling mode is heat: the tank gets it, not the rooms.
+    const tank = inMode("cool", { heat_pump_supply_temp_entity: "52", heat_pump_return_temp_entity: "45", dhw_temp_entity: "48" }, cool.topo, { dhwActive: true });
+    check("process view cooling: hot-water charging in a cooling mode is drawn as heating, with the Cooling box at rest",
+      />charging hot water</.test(partOf(tank, "heat_pump")) && !/ data-on/.test(partOf(tank, "cooling"))
+      && tileOf(tank, "process.tile_heat_output") === "7.4 kW measured" && tileOf(tank, "process.tile_cooling_output") === null,
+      [tileOf(tank, "process.tile_heat_output"), tileOf(tank, "process.tile_cooling_output"), partOf(tank, "cooling")].join(" | "));
+    // The meter's sign alone shows the pump runs, and its size gives the flow.
+    const alone = (q) => view(cool.topo, { heat_pump_mode_entity: "cool", heat_pump_thermal_power_entity: q });
+    const hpFlow = (html) => (/>Heat pump<\/span> <span class="pv-bal-v">([^<]*)<\/span> <span class="pv-bal-pill pv-pill-(\w+)"/.exec(html) || []).slice(1).join(" ");
+    check("process view cooling: a signed meter as the only reading runs the pump, and its flow is calculated from the meter's size",
+      />cooling</.test(partOf(alone("-7.4"), "heat_pump")) && / data-on/.test(partOf(alone("-7.4"), "cooling"))
+      && tileOf(alone("-7.4"), "process.tile_cooling_output") === "7.4 kW measured"
+      && / calculated$/.test(hpFlow(alone("-7.4"))) && hpFlow(alone("-7.4")) === hpFlow(alone("7.4")),
+      [partOf(alone("-7.4"), "heat_pump").slice(-120), hpFlow(alone("-7.4")), hpFlow(alone("7.4"))].join(" | "));
+    check("process view cooling: no COP is calculated from cooling", !/^\d/.test(tileOf(inMode("cool"), "process.tile_cop") || ""), String(tileOf(inMode("cool"), "process.tile_cop")));
+
+    // 2. Every word the view can draw resolves, in every language: over the cells, each run state and the alerts.
+    const raw = new Set();
+    const seen = new Set();
+    for (const lang of langs) {
+      pvSetLang(lang);
+      // English draws every cell; the other languages, whose tables are checked word by word below, every 40th.
+      for (const c of pvCells.filter((_, i) => lang === "en" || i % 40 === 0)) {
+        for (const vals of [PV_RUN.none, PV_RUN.stopped, PV_RUN.metered]) {
+          const html = view(c.setup_topology, vals);
+          for (const m of html.matchAll(/>([^<]*\b(?:process|setup)\.[a-z_.]+)/g)) raw.add(`${lang} ${m[1]}`);
+          for (const m of html.matchAll(/data-label="(\w+)"/g)) seen.add(m[1]);
+        }
+      }
+    }
+    pvSetLang("en");
+    const lost = langs.flatMap((lang) => [...seen].filter((l) => !strings[lang][`process.label_${l}`]).map((l) => `${lang}:${l}`));
+    check("process view words: every flow label the solver writes is a word in all six languages, and no program key is drawn",
+      ["measured", "calculated", "assumed", "set"].every((l) => seen.has(l)) && lost.length === 0 && raw.size === 0, [...lost, ...raw].slice(0, 6).join(" | "));
+
+    // 4. A silent sensor is not an empty slot.
+    const slotted = pvCells.find((c) => c.label === "two tank + cop sensor").setup_topology;
+    const tileKeys = { outdoor: "outdoor_temp_entity", heat_output: "heat_pump_thermal_power_entity", cop: "heat_pump_cop_entity", stored: "house_return_temp_entity",
+      hot_water: "dhw_temp_entity", indoor: "indoor_temp_entity" };
+    const silentAll = view(slotted, Object.fromEntries(Object.values(tileKeys).concat("buffer_tank_temp_entity", "heat_pump_power_entity").map((k) => [k, "unavailable"])));
+    const none = view(slotted, {});
+    const said = (html) => Object.fromEntries(Object.keys(tileKeys).map((k) => [k, tileOf(html, `process.tile_${k}`)]));
+    check("process view silent sensors: every tile whose sensor is assigned and reads nothing stays and says no reading; an empty slot says not configured",
+      Object.values(said(silentAll)).every((v) => v === "— no reading") && !/not configured<\/span>/.test(silentAll)
+      && ["outdoor", "heat_output", "hot_water", "indoor"].every((k) => said(none)[k] === "— not configured") && !/no reading/.test(none),
+      JSON.stringify([said(silentAll), said(none)]));
+    const storeSilent = view(slotted, { house_return_temp_entity: "30", buffer_tank_temp_entity: "unavailable" });
+    check("process view silent sensors: Stored says no reading when the return reads and the tanks do not", tileOf(storeSilent, "process.tile_stored") === "— no reading", String(tileOf(storeSilent, "process.tile_stored")));
+
+    // 5. One heat figure: the cabinet's is the tile's, and electricity is named.
+    const figures = [];
+    for (const [name, vals] of [["electric only", { heat_pump_switch_entity: "on", heat_pump_power_entity: "2.1", flow_meter_entity: "14.5" }],
+      ["heat meter", { heat_pump_switch_entity: "on", heat_pump_power_entity: "2.1", heat_pump_thermal_power_entity: "7.4" }],
+      ["a faulty meter", { heat_pump_switch_entity: "on", heat_pump_thermal_power_entity: "12345.6" }],
+      ["stopped", { heat_pump_switch_entity: "off", heat_pump_power_entity: "0.1" }], ["nothing", {}]]) {
+      const html = view(slotted, vals);
+      const hero = (/class="pv-hero[^>]*>([^<]*)</.exec(partOf(html, "heat_pump")) || [])[1];
+      const tile = (tileOf(html, "process.tile_heat_output") || "").split(" ");
+      const want = tile[0] === "—" ? "—" : `${tile[0]} kW`;
+      const electric = "heat_pump_power_entity" in vals;
+      if (hero !== want || new RegExp(`>electric ${vals.heat_pump_power_entity} kW<`).test(partOf(html, "heat_pump")) !== electric) figures.push(`${name}: ${hero} / ${tile.join(" ")}`);
+    }
+    check("process view heat pump: the figure on it is the Heat output tile's, and its electricity is named", figures.length === 0, figures.join(" | "));
+
+    // 6. No COP out of heat that is not made.
+    const cops = [["-3.2", "on"], ["0", "on"], ["7.4", "on"]].map(([q, sw]) => tileOf(view(slotted, { heat_pump_switch_entity: sw, heat_pump_power_entity: "2.1",
+      heat_pump_thermal_power_entity: q, heat_pump_defrost_entity: "on" }), "process.tile_cop"));
+    check("process view COP: none is calculated from heat at or below zero", cops.join() === "— no heat right now,— no heat right now,3.5 calculated", cops.join());
+    // A COP sensor at 0 over every state of the readings beside it: the reason given never contradicts the heat figure.
+    const axes = { heat_pump_power_entity: [null, "unavailable", "0", "2.1"], heat_pump_thermal_power_entity: [null, "unavailable", "-3.2", "0", "7.4"],
+      heat_pump_switch_entity: [null, "on", "off"], flow_meter_entity: [null, "14.5"], heat_pump_mode_entity: [null, "heat", "cool"], heat_pump_cop_entity: [null, "0"] };
+    const states = Object.entries(axes).reduce((rows, [key, vals]) => rows.flatMap((row) => vals.map((v) => (v === null ? row : { ...row, [key]: v }))), [{}]);
+    const reasons = {};
+    const untrue = states.filter((vals) => {
+      const html = view(cool.topo, vals);
+      const heat = parseFloat(tileOf(html, "process.tile_heat_output"));
+      const why = (/^— (.*)/.exec(tileOf(html, "process.tile_cop") || "") || [])[1];
+      reasons[why] = (reasons[why] || 0) + 1;
+      return (why === "no heat right now" && !(heat <= 0)) || (why === "idle" && (heat > 0 || !/>idle</.test(partOf(html, "heat_pump"))));
+    });
+    check(`process view COP: over ${states.length} states a missing COP is "no heat right now" only beside a heat figure at or below zero, and "idle" only beside a pump at rest with no heat shown`,
+      states.length === 720 && Object.keys(axes).every((key) => cool.topo.slots.some((s) => s.key === key)) && ["no heat right now", "idle", "no reading", "cooling"].every((w) => reasons[w] > 0) && untrue.length === 0,
+      `${untrue.length} untrue, e.g. ${JSON.stringify(untrue[0])}; ${JSON.stringify(reasons)}`);
+
+    // 11, 12, 13: what colour an unread pipe has, what the gauge shows, where the scale stops.
+    const unreadPipes = pvCells.filter((c) => c.setup_topology.plant.parts.some((p) => p.kind === "dhw_tank")).flatMap((c) => [...pvView(c.setup_topology, {}, {})
+      .matchAll(/data-seg="(\w+)"[\s\S]*?class="(pv-pipe[^"]*)"/g)].map(([, id, cls]) => ({ cls, cold: pvNet(c.setup_topology.plant).segments.find((s) => s.id === id).from === "cold" })));
+    const cssRule = (sel) => (new RegExp(`\\n\\s*${sel.replace(/[\\.]/g, "\\$&")} \\{([^}]*)\\}`).exec(cardSrc) || [])[1] || "";
+    check("process view pipes: only the cold mains is blue without a sensor",
+      unreadPipes.some((p) => p.cold) && unreadPipes.every((p) => /pv-mains/.test(p.cls) === p.cold)
+      && /--hpo-accent/.test(cssRule(".pv-mains")) && !/stroke:/.test(cssRule(".pv-side-potable") + cssRule(".pv-side-recirc")));
+    const gauge = view(owner.setup_topology, { wood_tank_top_entity: "76", wood_tank_bottom_entity: "41" });
+    check("process view vessels: the gauge shows the mean of the tank's two sensors", /pv-sight-level"[^>]*data-ramp="58.5"/.test(partOf(gauge, "wood_tank")));
+    check("process view vessels: the legend says between which volumes the scale holds", langs.every((lang) => {
+      pvSetLang(lang);
+      const note = (/<p class="pv-legend">([^<]*)/.exec(pvView(owner.setup_topology, {}, {})) || [])[1] || "";
+      return /\b200\b.*\b1000 L/.test(note);
+    }));
+    pvSetLang("en");
+    // 10. A standing pipe keeps its opacity and gains an outline in the equipment colour.
+    const still = view(owner.setup_topology, PV_RUN.stopped);
+    check("process view pipes: a standing pipe has a thin outline in the equipment colour, a running one its casing",
+      [...still.matchAll(/<g class="pv-seg"[\s\S]*?<\/g>/g)].every(([g]) => /pv-pipe[^"]* still"/.test(g) === /pv-casing still"/.test(g) && /pv-core"/.test(g) === /pv-casing still"/.test(g))
+      && /pv-casing still"/.test(still) && /--hpo-ink-2/.test(cssRule(".pv-casing.still")) && /opacity: 0\.45/.test(cssRule(".pv-pipe.still")));
+    // 8. The scroll hint stands above the drawing.
+    check("process view scroll hint: it stands before the drawing", none.indexOf("pv-scroll-hint") > 0 && none.indexOf("pv-scroll-hint") < none.indexOf('class="pv-canvas"'));
   }
   // The switch: Setup is the default and unchanged; Process draws the view.
   {
@@ -16989,6 +18789,10 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
       /data-setup-view="setup"[^>]*>/.test(setupHtml) && /dlg-tab active[^>]*data-setup-view="setup"/.test(setupHtml)
       && setupHtml.replace(/<div class="dlg-tabs pv-switch"[\s\S]*?<\/button><\/div>/, "") === without && !/pv-switch/.test(without));
     check("process view switch: Process draws the KPI strip and the plant", /class="tiles pv-kpi"/.test(proc) && /class="pv-svg"/.test(proc) && !/setup-svg/.test(proc));
+    check("process view switch: Process tab carries the BETA badge only when a plant is published",
+      /data-setup-view="process"[^>]*>[^<]*<span class="pv-beta">BETA<\/span><\/button>/.test(setupHtml)
+      && /data-setup-view="process"[^>]*>[^<]*<span class="pv-beta">BETA<\/span><\/button>/.test(proc)
+      && !/pv-beta/.test(without));
   }
   // (e) The setup tab's plumbing editor (R11-OWNER-TWO-TANK-COUPLING-COP P3): an answer changed on the
   // Process view redraws the plant at once, and Save sends it through apply_topology with the stored layout.
@@ -17062,6 +18866,24 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
       if (got !== want) offerBad.push(`${c.label}: ${got} != ${want}`);
       if (drawnOf(topo.plant, {}) !== topo.plant) offerBad.push(`${c.label}: an empty edit redraws`);
     }
+    // A card updated before Home Assistant restarts gets no `other_inlet`: the saved pipes stay drawn.
+    const oldBad = [];
+    let oldAsked = 0;
+    for (const c of pvCells) {
+      const plant = c.setup_topology.plant;
+      if (!plant || !answersOf(plant).pump_inlet) continue;
+      const { other_inlet: _, ...old } = plant;
+      for (const pump_inlet of ["buffer_bottom", "joining_pipe"]) {
+        if (pump_inlet === answersOf(plant).pump_inlet.value) continue;
+        oldAsked++;
+        try {
+          const drawn = drawnOf(old, { pump_inlet });
+          if (drawn.pipes !== old.pipes || drawn.junctions !== old.junctions) oldBad.push(`${c.label}: not the saved pipes`);
+        } catch (e) { oldBad.push(`${c.label}: ${e.message}`); }
+      }
+    }
+    check("(e) plumbing editor: a plant without other_inlet keeps its saved pipes when the other pump inlet is picked",
+      oldAsked > 0 && oldBad.length === 0, `${oldBad.length} of ${oldAsked}: ${oldBad.slice(0, 2).join(" | ")}`);
     check(`(e) plumbing editor census: over ${pvCells.length} cells, the answers offered are exactly the layout's and the tank's, and an unedited plant is drawn as published`,
       pvCells.length > 0 && offerBad.length === 0, offerBad.slice(0, 4).join(" | "));
     const typ = answersOf(two.plant);
@@ -17075,8 +18897,2049 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
     check("(e) plumbing editor: absent on a layout with no answer to give, and for a non-admin; the drawing is the admin's",
       !/data-plumbing=/.test(open(single.setup_topology)._setupPageHtml()) && !/plumbing-bar/.test(viewer)
       && svgOf(viewer) === svgOf(joined.before), single.label);
+    // R12-MOVE-M5-CARD-SPLIT, part 2 (ruling on decision A): the layout editor opens from "Edit layout" alone.
+    // A lit plumbing or tank button wears the same class, and the first of them used to open it too. Every install
+    // of the census is read, with its layout catalog and without; one card is driven per distinct set of buttons.
+    const setupOf = (topo) => { const p = open(topo); p.setupView = "setup"; p._render(); return p; };
+    const lit = (p, sel) => [...p.shadowRoot.querySelectorAll(sel)].filter((b) => b.getAttribute("aria-pressed") === "true");
+    const bars = open(two).setup, sets = new Map();
+    for (const c of pvCells) {
+      for (const topo of [c.setup_topology, { ...c.setup_topology, catalog: [] }]) {
+        const key = [topo.catalog.length > 0, bars.plumbingHtml(topo), bars.tankBarHtml(topo)].join();
+        if (!sets.has(key)) sets.set(key, topo);
+      }
+    }
+    for (const [what, sel, at] of [["plumbing button in the process view", "[data-plumbing]", open], ["tank button on the setup page", "[data-tank]", setupOf]]) {
+      const opened = [], pressed = { catalog: 0, none: 0 };
+      for (const topo of sets.values()) {
+        for (let i = 0; i < lit(at(topo), sel).length; i++) {
+          const p = at(topo), b = lit(p, sel)[i];
+          p._hass.callService = async () => {};
+          await Promise.all(clickOn(b));
+          pressed[topo.catalog.length ? "catalog" : "none"] += 1;
+          if (p.layoutEditor.editing()) opened.push(`${topo.layout} ${topo.catalog.length ? "" : "no catalog "}${sel} ${i}`);
+        }
+      }
+      check(`the layout editor stays closed when a lit ${what} is pressed, on every install, with a layout catalog and without`,
+        pressed.catalog > 1 && pressed.none > 1 && opened.length === 0,
+        `${pvCells.length} installs, ${sets.size} sets, ${JSON.stringify(pressed)} pressed, opened ${opened.length}: ${opened.slice(0, 4).join(", ")}`);
+    }
+    const editor = setupOf(owner.setup_topology);
+    const [own] = [...editor.shadowRoot.querySelectorAll(".layout-edit-toggle")]
+      .filter((b) => !b.dataset.tank && !b.dataset.plumbing);
+    if (own) clickOn(own);
+    check("control: \"Edit layout\" opens the layout editor", !!own && editor.layoutEditor.editing(), String(!!own));
   }
+}
+
+// --- R12-SEAM-card-data (#4556, #4426, #4418, #4528) ------------------------
+{
+  // #4556 (N-step-grid): manual-setpoint input matches mixing_valve_target's
+  // step "any" grid (config_flow.py and services.py accept any float 0..30).
+  {
+    const topo = {
+      layout: "single_tank_valve",
+      slots: [{ key: "mixing_valve_target_entity", label: "Valve target",
+        place: "mixing_valve", entity: null, manual_setpoint: 21.3, domains: ["number"] }],
+    };
+    const states = mkStates(DEFAULT_SPACE, DEFAULT_DHW, true);
+    states[DEFAULT_SPACE].attributes.setup_topology = topo;
+    const c = build(states);
+    c._hass = { ...c._hass, user: { is_admin: true } };
+    c.dialog.open();
+    c.dialog.page = "setup";
+    c.setup.pickerKey = "mixing_valve_target_entity";
+    c._render();
+    const sp = c.shadowRoot.querySelector(".sp-setpoint");
+    const html = collect(c.shadowRoot).join("\n");
+    check("#4556 sp-setpoint accepts step='any' over 0..30 with stored 21.3",
+      !!sp && /class="sp-filter sp-setpoint"[^>]*step="any"/.test(html)
+      && /min="0"/.test(html) && /max="30"/.test(html) && sp.value === "21.3",
+      html.match(/<input[^>]*sp-setpoint[^>]*>/)?.[0] || "missing");
+  }
+
+  // #4426 (P1): setConfig rejects non-string, empty, and non-ISO currency codes.
+  {
+    const badValues = [5, {}, ["EUR"], true, null, "", "   ", "EURO", "123", "€"];
+    for (const bad of badValues) {
+      let msg = null;
+      try {
+        new Card().setConfig({ type: "custom:heatpump-optimizer-card", currency: bad });
+      } catch (e) {
+        msg = e.message;
+      }
+      check(`#4426 setConfig rejects currency=${JSON.stringify(bad)} quoting 'currency'`,
+        typeof msg === "string" && msg.includes("'currency'"), msg || "accepted");
+    }
+    let lowerOk = null;
+    try {
+      const c = new Card();
+      c.setConfig({ type: "custom:heatpump-optimizer-card", currency: "eur" });
+      lowerOk = c._config.currency;
+    } catch (e) {
+      lowerOk = `ERROR:${e.message}`;
+    }
+    check("#4426 setConfig accepts lowercase 'eur' and normalizes to 'EUR'",
+      lowerOk === "EUR", String(lowerOk));
+    let enErr = "";
+    const langs = ["en", "sv", "de", "fi", "nb", "da"];
+    const errOk = [];
+    for (const lang of langs) {
+      const c = new Card();
+      c.hass = { language: lang, states: {} };
+      let msg = "";
+      try {
+        c.setConfig({ type: "custom:heatpump-optimizer-card", currency: 5 });
+      } catch (e) {
+        msg = e.message;
+      }
+      if (lang === "en") enErr = msg;
+      const valid = msg.includes("'currency'") && (lang === "en" || msg !== enErr);
+      if (!valid) errOk.push(`${lang}:${msg}`);
+    }
+    check("#4426 errors.cfg_currency is translated and quotes 'currency' in all 6 languages",
+      enErr.includes("'currency'") && errOk.length === 0, errOk.join(" | "));
+  }
+
+  // #4418 (P2): wrong existing plan-sensor id falls back, reports <kind>_entity,
+  // and editor pickers narrow to matching plan_kind sensors.
+  {
+    const WRONG = "sensor.heat_pump_optimizer_cost_current_electricity_price";
+    const mkWrong = () => ({
+      ...mkStates(DEFAULT_SPACE, DEFAULT_DHW, true),
+      [WRONG]: { state: "0.81", attributes: { unit_of_measurement: "SEK/kWh", friendly_name: "Price" } },
+    });
+    const base = build(mkWrong(), {});
+    const baseKeys = new Set((base._series || []).filter((s) => s.hasData).map((s) => s.key));
+    for (const kind of ["space", "dhw", "solar"]) {
+      const c = build(mkWrong(), { [`${kind}_entity`]: WRONG });
+      const keys = new Set((c._series || []).filter((s) => s.hasData).map((s) => s.key));
+      const lost = [...baseKeys].filter((k) => !keys.has(k));
+      const html = collect(c.shadowRoot).join("\n");
+      check(`#4418 wrong ${kind}_entity keeps all series and reports ${kind}_entity`,
+        lost.length === 0 && html.includes(`${kind}_entity`) && html.includes(WRONG),
+        `lost=[${lost.join(",")}] named=${html.includes(`${kind}_entity`)} wrong=${html.includes(WRONG)}`);
+    }
+    // Wrong plan_kind (dhw sensor passed as space_entity) also falls back and warns.
+    const cross = build(mkWrong(), { space_entity: DEFAULT_DHW });
+    const crossHtml = collect(cross.shadowRoot).join("\n");
+    check("#4418 cross-kind plan sensor (dhw as space_entity) falls back and reports space_entity",
+      cross.plan.resolveEntity("space") === DEFAULT_SPACE
+      && crossHtml.includes("space_entity") && crossHtml.includes(DEFAULT_DHW),
+      `resolved=${cross.plan.resolveEntity("space")}`);
+    // Wrong entity with no replacement reports space_entity in no-plan diagnostics.
+    const orphan = build({ [WRONG]: { state: "0.81", attributes: { unit_of_measurement: "SEK/kWh" } } },
+      { space_entity: WRONG });
+    const orphanHtml = collect(orphan.shadowRoot).join("\n");
+    check("#4418 wrong entity with no replacement still names space_entity and id",
+      orphanHtml.includes("space_entity") && orphanHtml.includes(WRONG),
+      orphanHtml.slice(0, 240));
+    // Null control: valid config produces no mismatch alert banner.
+    const okHtml = collect(base.shadowRoot).join("\n");
+    check("#4418 null control: valid config emits no entity mismatch warning",
+      !okHtml.includes("space_entity") && !okHtml.includes("dhw_entity") && !okHtml.includes("solar_entity"),
+      "unexpected warning");
+    // Editor picker narrows include_entities when plan_kind sensors exist.
+    const Editor = ctx.customElements.get("heatpump-optimizer-card-editor");
+    const ed = new Editor();
+    ed.hass = { language: "en", states: mkWrong() };
+    ed.setConfig(Card.getStubConfig());
+    const schema = ed._form.schema;
+    for (const [kind, want] of [["space", DEFAULT_SPACE], ["dhw", DEFAULT_DHW], ["solar", "sensor.heat_pump_optimizer_solar_irradiance"]]) {
+      const row = schema.find((s) => s.name === `${kind}_entity`);
+      const inc = row && row.selector && row.selector.entity && row.selector.entity.include_entities;
+      check(`#4418 editor ${kind}_entity narrows include_entities to matching plan_kind`,
+        Array.isArray(inc) && inc.length === 1 && inc[0] === want, JSON.stringify(inc));
+    }
+  }
+
+  // #4528 (P8): advisorRows converts °F/K temperature states to °C before
+  // clamping, comparing, interpolating, labeling, and applying.
+  {
+    const advisorRows = vm.runInContext("advisorRows", ctx);
+    for (const [rec, f] of [[18, "64.4"], [20, "68"], [22, "71.6"], [24, "75.2"]]) {
+      const st = { state: f, attributes: { unit_of_measurement: "°F", device_class: "temperature",
+        configured_target: rec - 0.5, mixing_valve_mode: "manual", reason: "" } };
+      const plan = { statEntity: (s) => (s === "_valve_target_recommendation" ? st : null), currency: () => "SEK" };
+      const row = advisorRows({ plan, hass: {} }).find((r) => r.kind === "valve");
+      check(`#4528 valve advisor converts ${f} °F to ${rec} °C (diff 0.5 kept)`,
+        !!row && row.target === rec && row.title.includes(`${rec} °C`),
+        JSON.stringify(row));
+    }
+    const kv = { state: "293.15", attributes: { unit_of_measurement: "K", device_class: "temperature",
+      configured_target: 0, mixing_valve_mode: "manual", reason: "" } };
+    const kvRow = advisorRows({
+      plan: { statEntity: (s) => (s === "_valve_target_recommendation" ? kv : null), currency: () => "SEK" },
+      hass: {},
+    }).find((r) => r.kind === "valve");
+    check("#4528 valve advisor converts 293.15 K to 20 °C",
+      !!kvRow && kvRow.target === 20 && kvRow.title.includes("20 °C"), JSON.stringify(kvRow));
+    // DHW advisor in °F: equal target suppresses row; different target without
+    // recommended_setpoint converts before interpolation and write.
+    const dhwEq = { state: "125.6", attributes: { unit_of_measurement: "°F", device_class: "temperature",
+      current_setpoint: 52, candidates: [{ setpoint: 52, cost_per_day: 10 }, { setpoint: 60, cost_per_day: 12 }] } };
+    check("#4528 dhw advisor in °F (125.6 °F == 52 °C) produces no row",
+      !advisorRows({
+        plan: { statEntity: (s) => (s === "_dhw_setpoint_advisor" ? dhwEq : null), currency: () => "SEK" },
+        hass: {},
+      }).some((r) => r.kind === "dhw"));
+    const dhwDiff = { state: "131", attributes: { unit_of_measurement: "°F", device_class: "temperature",
+      current_setpoint: 60, candidates: [{ setpoint: 55, cost_per_day: 9 }, { setpoint: 60, cost_per_day: 11 }] } };
+    const dhwRow = advisorRows({
+      plan: { statEntity: (s) => (s === "_dhw_setpoint_advisor" ? dhwDiff : null), currency: () => "SEK" },
+      hass: {},
+    }).find((r) => r.kind === "dhw");
+    check("#4528 dhw advisor in °F (131 °F -> 55 °C) interpolates and writes °C",
+      !!dhwRow && dhwRow.target === 55 && dhwRow.value > 0 && dhwRow.title.includes("60 → 55 °C"),
+      JSON.stringify(dhwRow));
+  }
+}
+
+// ---- R12-SEAM-card-visual (#4414, #4415, #4419, #4420, #4421, #4427, #4429) ----
+{
+  const tokens = vm.runInContext("CARD_TOKENS", ctx);
+  const scaleTokens = vm.runInContext("CARD_SCALE_TOKENS", ctx);
+  const scaledList = vm.runInContext("DIALOG_SCALED_TOKENS", ctx);
+  const woodColor = vm.runInContext("WOOD_LANE_COLOR", ctx);
+  const seriesDefs = vm.runInContext("SERIES_DEFS", ctx);
+  const seriesPaintFn = vm.runInContext("seriesPaint", ctx);
+  const themeFallbacksFn = vm.runInContext("themeFallbacks", ctx);
+  const scenCss = vm.runInContext("SCENARIO_SAVINGS_CSS", ctx);
+  const asstCss = vm.runInContext("ASSISTANT_CSS", ctx);
+  const receiptCss = vm.runInContext("RECEIPT_CSS", ctx);
+  const cardStyleFn = vm.runInContext("cardStyleBlock", ctx);
+  const valueClearEm = vm.runInContext("VALUE_LABEL_CLEAR_EM", ctx);
+  const chipH = vm.runInContext("SETUP_CHIP_H", ctx);
+  const chipLine = vm.runInContext("SETUP_CHIP_LINE", ctx);
+  const setupSvgHtmlFn = vm.runInContext("setupSvgHtml", ctx);
+  const ManualPlanCls = vm.runInContext("ManualPlan", ctx);
+  const stringsAll = vm.runInContext("STRINGS", ctx);
+  const EditorCls = ctx.customElements.get("heatpump-optimizer-card-editor");
+
+  // #4414: slot-editor lanes paint from CARD_TOKENS and clear 3:1 at 0.85 over --hpo-plot
+  const dummyEditor = new ManualPlanCls({ plan: { hotWaterAbsent: () => false } });
+  const specs = dummyEditor.laneSpecs();
+  const dhwDef = seriesDefs.find((d) => d.key === "dhw_slots");
+  const spaceDef = seriesDefs.find((d) => d.key === "space_slots");
+  check("R12 #4414: laneSpecs reuse seriesPaint tokens for dhw_slots and space_slots",
+    specs.length === 2
+    && specs.find((s) => s.channel === "dhw").color === seriesPaintFn(dhwDef)
+    && specs.find((s) => s.channel === "space").color === seriesPaintFn(spaceDef),
+    JSON.stringify(specs.map((s) => [s.channel, s.color])));
+  check("R12 #4414: WOOD_LANE_COLOR uses CARD_TOKENS --hpo-wood with light and dark entries",
+    !!tokens["--hpo-wood"] && /^#/.test(tokens["--hpo-wood"].light) && /^#/.test(tokens["--hpo-wood"].dark)
+    && woodColor === `var(--hpo-wood, ${tokens["--hpo-wood"].light})`,
+    `wood=${woodColor} token=${JSON.stringify(tokens["--hpo-wood"])}`);
+  const laneContrastBad = [];
+  for (const theme of ["light", "dark"]) {
+    const plot = sRGB(tokens["--hpo-plot"][theme]);
+    for (const [name, tok] of [
+      ["dhw_slots", tokens["--hpo-series-dhw_slots"]],
+      ["space_slots", tokens["--hpo-series-space_slots"]],
+      ["wood", tokens["--hpo-wood"]],
+    ]) {
+      const lit = tok && tok[theme];
+      if (!lit) { laneContrastBad.push(`${name}|${theme}:missing`); continue; }
+      const ratio = contrast(over(sRGB(lit), plot, 0.85), plot);
+      if (ratio < 3) laneContrastBad.push(`${name}|${theme}:${ratio.toFixed(2)}`);
+    }
+  }
+  check("R12 #4414: all lane slots at 0.85 opacity clear 3:1 against --hpo-plot in both themes",
+    laneContrastBad.length === 0, laneContrastBad.join(", "));
+
+  // #4415: SCENARIO_SAVINGS_CSS uses --hpo-* tokens with >= 4.5:1 active chip contrast
+  check("R12 #4415: SCENARIO_SAVINGS_CSS uses --hpo-* tokens without --primary-color, #fff or literal rgba banner",
+    !/--primary-color/.test(scenCss)
+    && !/#fff\b/i.test(scenCss)
+    && !/rgba\(255\s*,\s*152\s*,\s*0/.test(scenCss)
+    && /var\(--hpo-accent,/.test(scenCss)
+    && /var\(--hpo-plot,/.test(scenCss)
+    && /var\(--hpo-warn-bg,/.test(scenCss)
+    && /var\(--hpo-ink,/.test(scenCss),
+    scenCss.trim());
+  const chipContrastBad = [];
+  for (const theme of ["light", "dark"]) {
+    const themed = themeFallbacksFn(scenCss, theme === "dark");
+    const activeRule = (/\.savings-scenario-chip\.active\s*\{([^}]*)\}/.exec(themed) || [])[1] || "";
+    const fgM = /(?:^|[;\s])color\s*:\s*var\([^,]+,\s*(#[0-9a-f]{6})\)/i.exec(activeRule);
+    const bgM = /(?:^|[;\s])background\s*:\s*var\([^,]+,\s*(#[0-9a-f]{6})\)/i.exec(activeRule);
+    if (!fgM || !bgM) { chipContrastBad.push(`${theme}:missing-var`); continue; }
+    const r = contrast(sRGB(fgM[1]), sRGB(bgM[1]));
+    if (r < 4.5) chipContrastBad.push(`${theme}:${r.toFixed(2)}`);
+  }
+  check("R12 #4415: scenario active chip fallback pair clears 4.5:1 in both themes",
+    chipContrastBad.length === 0, chipContrastBad.join(", "));
+
+  // #4415: _savingsPageHtml passes SCENARIO_SAVINGS_CSS through themeFallbacks
+  const savCard = new Card();
+  savCard._hass = mkHass({
+    "sensor.heatpump_optimizer_plan": {
+      state: "ok", attributes: { forecast: [] },
+    },
+    "sensor.heatpump_optimizer_monthly_savings": {
+      state: "100",
+      attributes: {
+        unit_of_measurement: "SEK",
+        savings_months: [{ month: "2026-11", savings_sek: 100, scenario_savings_sek: 20 }],
+        scenario_savings: { status: "ok" },
+      },
+    },
+  });
+  savCard._hass.themes = { darkMode: true };
+  savCard.setConfig({ type: "custom:heatpump-optimizer-card" });
+  const savHtmlDark = savCard._savingsPageHtml();
+  savCard._hass.states["sensor.heatpump_optimizer_monthly_savings"].attributes = {
+    unit_of_measurement: "SEK",
+    savings_months: [],
+    scenario_savings: { status: "entity_unavailable" },
+  };
+  savCard.setConfig({ type: "custom:heatpump-optimizer-card" });
+  const savEmptyDark = savCard._savingsPageHtml();
+  check("R12 #4415: _savingsPageHtml themes SCENARIO_SAVINGS_CSS fallbacks for dark mode",
+    savHtmlDark.includes(tokens["--hpo-warn-bg"].dark)
+    && savHtmlDark.includes(tokens["--hpo-accent"].dark)
+    && savEmptyDark.includes(tokens["--hpo-warn-bg"].dark)
+    && savEmptyDark.includes(tokens["--hpo-accent"].dark),
+    `rows=${savHtmlDark.slice(0, 120)} empty=${savEmptyDark.slice(0, 120)}`);
+
+  // #4419: value-axis tick labels clear their text box height
+  check("R12 #4419: VALUE_LABEL_CLEAR_EM is at least 1.25 em",
+    valueClearEm >= 1.25, String(valueClearEm));
+
+  // #4420: setup Configure chip keeps both 11px lines and wrapped lines apart
+  check("R12 #4420: SETUP_CHIP_LINE >= 14 and SETUP_CHIP_H >= 34",
+    chipLine >= 14 && chipH >= 34, `SETUP_CHIP_H=${chipH} SETUP_CHIP_LINE=${chipLine}`);
+  const chipTopo = setupTopo();
+  const chipHtml = setupSvgHtmlFn(chipTopo, {
+    picking: false, unsetOpen: new Set(), editing: false,
+    slotLive: (s) => (s.entity ? "21.3 °C" : null), solarFallback: () => null,
+  }).html;
+  const lblY = Number((/class="setup-chip-label"[^>]*y="([\d.]+)"/.exec(chipHtml) || [])[1]);
+  const pgY = Number((/class="setup-chip-page"[^>]*y="([\d.]+)"/.exec(chipHtml) || [])[1]);
+  check("R12 #4420: rendered setup-chip-page clears setup-chip-label by at least 14 units and SETUP_CHIP_LINE",
+    Number.isFinite(lblY) && Number.isFinite(pgY) && (pgY - lblY) >= 14 && (pgY - lblY) >= chipLine,
+    `lblY=${lblY} pgY=${pgY} diff=${pgY - lblY} chipLine=${chipLine}`);
+
+  // #4421: layout editor Tab order follows drawn position while pipes stay painted under boxes
+  const editTopo = setupTopo();
+  const editRes = setupSvgHtmlFn(editTopo, {
+    picking: false,
+    unsetOpen: new Set(),
+    editing: true,
+    setupWidth: () => 720,
+    slotLive: (s) => (s.entity ? "21.3 °C" : null),
+    solarFallback: () => null,
+    edit: {
+      edges: editTopo.edges,
+      positions: {
+        heat_pump: [16, 260],
+        wood_tank: [16, 16],
+      },
+      invalid: [],
+      match: true,
+      drag: null,
+      kbConnectFrom: null,
+    },
+  });
+  const eSvg = editRes.html;
+  const firstBoxAt = eSvg.indexOf("<g>");
+  const paintPipeMatches = [...eSvg.matchAll(/<path class="layout-pipe-paint[^"]*"/g)];
+  const focusPipeMatches = [...eSvg.matchAll(/<path class="setup-pipe[^"]*" data-edge="([^"]+)"[^>]*tabindex="0"/g)];
+  const hitPipeMatches = [...eSvg.matchAll(/<path class="layout-pipe-hit"/g)];
+  const tabMatches = [...eSvg.matchAll(/<(rect|path)\b((?:"[^"]*"|[^">])*\btabindex="0"(?:"[^"]*"|[^">])*)>/g)].map((m) => {
+    const attrs = m[2];
+    const edge = (/\bdata-edge="([^"]+)"/.exec(attrs) || [])[1] || null;
+    const place = (/\bdata-place="([^"]+)"/.exec(attrs) || [])[1] || null;
+    const cls = (/\bclass="([^"]+)"/.exec(attrs) || [])[1] || "";
+    return { tag: m[1], cls, edge, place, x: Number((/\bx="([^"]+)"/.exec(attrs) || [])[1]), y: Number((/\by="([^"]+)"/.exec(attrs) || [])[1]) };
+  });
+  const boxStops = tabMatches.filter((t) => t.cls.includes("setup-box"));
+  const posOf = new Map(editRes.boxes.map((b) => [b.place, b]));
+  const boxesOutOfOrder = [];
+  for (let i = 1; i < boxStops.length; i++) {
+    const a = posOf.get(boxStops[i - 1].place);
+    const b = posOf.get(boxStops[i].place);
+    if (b.y + 40 < a.y || (Math.abs(b.y - a.y) < 40 && b.x < a.x)) {
+      boxesOutOfOrder.push(`${a.place}@${a.x},${a.y}->${b.place}@${b.x},${b.y}`);
+    }
+  }
+  const firstBoxStopIdx = tabMatches.findIndex((t) => t.cls.includes("setup-box"));
+  const firstPipeStopIdx = tabMatches.findIndex((t) => t.edge !== null);
+  const posTabindex = /tabindex="[1-9]/.test(eSvg);
+  check("R12 #4421: layout editor emits paint/hit pipes under boxes, focus pipes after their row, boxes in row-major (y,x) order, no positive tabindex",
+    firstBoxAt > 0
+    && paintPipeMatches.length === editTopo.edges.length
+    && paintPipeMatches.every((m) => m.index < firstBoxAt)
+    && hitPipeMatches.length === editTopo.edges.length
+    && hitPipeMatches.every((m) => m.index < firstBoxAt)
+    && focusPipeMatches.length === editTopo.edges.length
+    && focusPipeMatches.every((m) => m.index > firstBoxAt)
+    && firstBoxStopIdx === 0 && firstPipeStopIdx > firstBoxStopIdx
+    && boxesOutOfOrder.length === 0
+    && !posTabindex,
+    `firstBoxAt=${firstBoxAt} paint=${paintPipeMatches.length} focus=${focusPipeMatches.length} hit=${hitPipeMatches.length} firstBoxStop=${firstBoxStopIdx} firstPipeStop=${firstPipeStopIdx} ooo=${boxesOutOfOrder.join(",")} posTab=${posTabindex}`);
+
+  // #4427: card editor sets computeHelper in all 6 languages for every TERM field
+  const termRe = /\b(DHW|COP|PV|irradiance|power|temperature|price|hours?|currency|kWh|kW)\b/i;
+  const walkSchema = (items) => items.flatMap((s) => (s.type === "expandable" ? walkSchema(s.schema || []) : [s]));
+  const helperBad = [];
+  for (const lang of Object.keys(stringsAll)) {
+    const ed = new EditorCls();
+    ed.hass = { states: {}, language: lang };
+    ed.setConfig({ type: "custom:heatpump-optimizer-card" });
+    const form = ed.querySelector("ha-form");
+    if (typeof form.computeHelper !== "function") {
+      helperBad.push(`${lang}:no-computeHelper`);
+      continue;
+    }
+    const enEd = new EditorCls();
+    enEd.hass = { states: {}, language: "en" };
+    enEd.setConfig({ type: "custom:heatpump-optimizer-card" });
+    const enForm = enEd.querySelector("ha-form");
+    const fields = walkSchema(form.schema);
+    // Include show_scenario_savings even when not conditionally shown
+    const allFields = fields.some((f) => f.name === "show_scenario_savings")
+      ? fields
+      : [...fields, { name: "show_scenario_savings" }];
+    for (const f of allFields) {
+      const h = form.computeHelper(f);
+      if (typeof h === "string" && /^editor\..*_help$/.test(h)) {
+        helperBad.push(`${lang}:${f.name}:raw-key`);
+      }
+      const enLabel = enForm.computeLabel(f);
+      if (termRe.test(enLabel)) {
+        const label = form.computeLabel(f);
+        if (!h || h === label) helperBad.push(`${lang}:${f.name}:missing`);
+      }
+    }
+    const hrsH = form.computeHelper({ name: "hours" }) || "";
+    if (!/1/.test(hrsH) || !/168/.test(hrsH)) helperBad.push(`${lang}:hours:no-range`);
+  }
+  check("R12 #4427: card editor computeHelper answers every TERM field in all STRINGS languages without raw keys",
+    helperBad.length === 0, helperBad.slice(0, 10).join(", "));
+
+  // #4429: type tokens for every HTML text rule and font-family: inherit on .asst-btn
+  check("R12 #4429: CARD_SCALE_TOKENS and DIALOG_SCALED_TOKENS define --hpo-text-xl",
+    scaleTokens["--hpo-text-xl"] === "28px" && scaledList.includes("--hpo-text-xl"),
+    `xl=${scaleTokens["--hpo-text-xl"]} inScaled=${scaledList.includes("--hpo-text-xl")}`);
+  check("R12 #4429: RECEIPT_CSS, ASSISTANT_CSS, SCENARIO_SAVINGS_CSS use type tokens instead of literal px or 2em",
+    !/font-size\s*:\s*\d+(?:\.\d+)?px/.test(receiptCss + asstCss + scenCss)
+    && /font-size\s*:\s*var\(--hpo-text-xl,\s*28px\)/.test(receiptCss),
+    `pxMatches=${(receiptCss + asstCss + scenCss).match(/font-size\s*:\s*[^;]+/g)?.join(" | ")}`);
+  check("R12 #4429: .empty in cardStyleBlock sizes from var(--hpo-text-base, 14px)",
+    /\.empty\s*\{[^}]*font-size\s*:\s*var\(--hpo-text-base,\s*14px\)/.test(cardStyleFn(false))
+    && /\.empty\s*\{[^}]*font-size\s*:\s*var\(--hpo-text-base,\s*14px\)/.test(cardStyleFn(true)),
+    "missing font-size token on .empty");
+  check("R12 #4429: .setup-assistant .asst-btn sets font-family: inherit",
+    /\.setup-assistant\s+\.asst-btn\s*\{[^}]*font-family\s*:\s*inherit/.test(asstCss),
+    asstCss.slice(asstCss.indexOf(".asst-btn"), asstCss.indexOf(".asst-btn") + 220));
+}
+
+// ---- D4-s1-01/D4-s3-01, D4-s1-02/D4-s3-02, D4-s3-03 regressions ----
+{
+  const themeFallbacksFn = vm.runInContext("themeFallbacks", ctx);
+  const cardStyleFn = vm.runInContext("cardStyleBlock", ctx);
+  const boostStyleFn = vm.runInContext("boostStyleBlock", ctx);
+  const tokens = vm.runInContext("CARD_TOKENS", ctx);
+
+  // D4-s3-03: balanced-paren fallback scanner (input domain corpus).
+  const corpus = [
+    ["rgba fallback", "background: var(--hpo-divider, rgba(127, 127, 127, 0.3));", "background: var(--hpo-divider, #3a3a3a);"],
+    ["nested var fallback", "color: var(--hpo-ink, var(--other, rgba(0, 0, 0, 0.2)));", "color: var(--hpo-ink, #e1e1e1);"],
+    ["unspaced comma", "border-color: var(--hpo-divider,rgba(1,2,3,.4));", "border-color: var(--hpo-divider, #3a3a3a);"],
+    ["unknown token kept", "color: var(--hpo-unknown, rgba(1, 2, 3, 0.4));", "color: var(--hpo-unknown, rgba(1, 2, 3, 0.4));"],
+    ["bare var kept", "color: var(--hpo-ink);", "color: var(--hpo-ink);"],
+    ["scale token kept", "gap: var(--hpo-space-2, 8px);", "gap: var(--hpo-space-2, 8px);"],
+    ["unclosed kept", "background: var(--hpo-divider, rgba(1, 2", "background: var(--hpo-divider, rgba(1, 2"],
+  ];
+  const tfBad = [];
+  for (const [label, input, want] of corpus) {
+    const gotDark = themeFallbacksFn(input, true);
+    if (gotDark !== want) tfBad.push(`${label}: dark got=${gotDark}`);
+    const gotLight = themeFallbacksFn(input, false);
+    if (gotLight !== input) tfBad.push(`${label}: light mutated=${gotLight}`);
+  }
+  const darkStyle = cardStyleFn(true);
+  const lightStyle = cardStyleFn(false);
+  const modelBarDark = (/\.model-bar\s*\{([^}]*)\}/.exec(darkStyle) || [])[1] || "";
+  const unbalanced = [];
+  for (const decl of darkStyle.split(/[;{}]/)) {
+    if (!decl.includes("var(--hpo-")) continue;
+    let d = 0;
+    for (const ch of decl) { if (ch === "(") d++; else if (ch === ")") d--; if (d < 0) break; }
+    if (d !== 0) unbalanced.push(decl.trim());
+  }
+  check("D4-s3-03: themeFallbacks preserves nested parens and emits valid dark .model-bar background",
+    tfBad.length === 0
+    && /background:\s*var\(--hpo-divider,\s*#3a3a3a\);/.test(modelBarDark)
+    && !/\)\)/.test(modelBarDark)
+    && unbalanced.length === 0,
+    `${tfBad.join(" | ")} | modelBar=${modelBarDark.trim()} | unbalanced=${unbalanced.join(",")}`);
+
+  // D4-s1-01 / D4-s3-01: .pv-* pairs darkMode-literal ink/status/ramp with --hpo-plot (never HA-theme --hpo-surface).
+  const pvSlice = (css) => {
+    const start = css.indexOf("/* The setup tab's process view");
+    const end = css.indexOf(".dlg-tabs {", start);
+    return start >= 0 && end > start ? css.slice(start, end) : "";
+  };
+  const pvDark = pvSlice(darkStyle);
+  const pvLight = pvSlice(lightStyle);
+  const pvSurfaceHits = (pvDark.match(/var\(--hpo-surface(?![\w-])/g) || []).concat(pvLight.match(/var\(--hpo-surface(?![\w-])/g) || []);
+  const pvBgPlot = /\.pv-bg\s*\{[^}]*fill:\s*var\(--hpo-plot\)/.test(pvDark)
+    && /\.pv-canvas\s*\{[^}]*background:\s*var\(--hpo-plot\)/.test(pvDark)
+    && /\.pv-bal-pill\s*\{[^}]*background:\s*var\(--hpo-plot\)/.test(pvDark)
+    && /\.pv-pill-set\s*\{[^}]*background:\s*var\(--hpo-plot\)/.test(pvDark);
+  check("D4-s1-01/D4-s3-01: Process view CSS uses darkMode-literal --hpo-plot instead of HA-theme --hpo-surface",
+    pvDark.length > 0 && pvSurfaceHits.length === 0 && pvBgPlot,
+    `surfaceHits=${pvSurfaceHits.length} pvBgPlot=${pvBgPlot}`);
+
+  // D4-s1-01 / D4-s3-01: BoostStrip pairs transparent HA-surface text with --hpo-text/--hpo-text-2 and accent controls with --hpo-plot.
+  const boostDark = boostStyleFn(true);
+  const boostRow = (/\.boost-row\s*\{([^}]*)\}/.exec(boostDark) || [])[1] || "";
+  const boostPillAct = (/\.boost-pill,\s*\.boost-act\s*\{([^}]*color:[^}]*)\}/.exec(boostDark) || [])[1] || "";
+  const boostNoteLine = (/\.boost-note,\s*\.boost-line\s*\{([^}]*)\}/.exec(boostDark) || [])[1] || "";
+  const boostOk = /color:\s*var\(--hpo-text,/.test(boostRow) && !/--hpo-ink\b/.test(boostRow)
+    && /color:\s*var\(--hpo-text-2,/.test(boostNoteLine) && !/--hpo-ink-2\b/.test(boostNoteLine)
+    && /background:\s*var\(--hpo-plot,/.test(boostPillAct) && /color:\s*var\(--hpo-accent,/.test(boostPillAct);
+  const boostPairLow = [];
+  for (const theme of ["light", "dark"]) {
+    const r = contrast(sRGB(tokens["--hpo-accent"][theme]), sRGB(tokens["--hpo-plot"][theme]));
+    if (r < 4.5) boostPairLow.push(`accent/plot ${theme}=${r.toFixed(2)}`);
+  }
+  check("D4-s1-01/D4-s3-01: BoostStrip pairs HA-surface text with --hpo-text/--hpo-text-2 and accent controls with --hpo-plot",
+    boostOk && boostPairLow.length === 0,
+    `row=${boostRow.trim()} | pill=${boostPillAct.trim()} | note=${boostNoteLine.trim()} | low=${boostPairLow.join(",")}`);
+
+  // D4-s1-02 / D4-s3-02: .pv-svg overrides global `svg { width: 100%; }` with intrinsic `width: auto` and keeps mobile scroll floors.
+  const pvSvgBase = (/\.pv-svg\s*\{([^}]*)\}/.exec(pvLight) || [])[1] || "";
+  const pvMobile = (/@media\s*\(max-width:\s*899px\)\s*\{([\s\S]*?\n\s*\})/.exec(pvLight) || [])[1] || "";
+  check("D4-s1-02/D4-s3-02: .pv-svg sets width: auto to override global svg rule while keeping mobile scroll and min-width floors",
+    /width:\s*auto\s*;/.test(pvSvgBase) && !/width:\s*100%\s*;/.test(pvSvgBase)
+    && /overflow-x:\s*auto/.test(pvMobile)
+    && /min-width:\s*840px/.test(pvMobile)
+    && /\.pv-svg\.pv-compact\s*\{\s*min-width:\s*570px\s*;/.test(pvMobile),
+    `base=${pvSvgBase.trim()} | mobile=${pvMobile.replace(/\s+/g, " ").trim()}`);
+}
+
+// ---- R12-SEAM-card-visual-F: drawing and view controls (rows 21-24, 26-29) ----
+{
+  // Row 21: a hole in BOTH edges at once ends the envelope.
+  const bandEnvelope = fn("bandEnvelope");
+  const seg = (field, ts) => ({ field, points: ts.map((t) => ({ t, v: field === "lo" ? 1 : 2 })) });
+  const fills = (lines) => (bandEnvelope({ key: "dhw_temp", axis: "temp", color: "#000",
+    band: { lo: "lo", hi: "hi" }, lines }, (t) => t, (v) => v).match(/class="series band"/g) || []).length;
+  const holed = fills([seg("lo", [0, 1, 2]), seg("lo", [5, 6]), seg("hi", [0, 1, 2]), seg("hi", [5, 6])]);
+  check("band: a hole in both edges is not filled across", holed === 2, `${holed} region(s)`);
+  for (const [holedEdge, other] of [["lo", "hi"], ["hi", "lo"]]) {
+    const one = fills([seg(holedEdge, [0, 1, 2]), seg(holedEdge, [5, 6]), seg(other, [0, 1, 2, 3, 4, 5, 6])]);
+    check(`band: a hole in the ${holedEdge} edge alone is not filled across`, one === 2, `${one} region(s)`);
+  }
+  const whole = fills([seg("lo", [0, 1, 2, 5, 6]), seg("hi", [0, 1, 2, 5, 6])]);
+  check("band: unbroken edges stay one region", whole === 1, `${whole} region(s)`);
+
+  // Row 23: the quiet clash is worded in the reader's language, at both callers.
+  const clashText = async (language, call) => {
+    const c = build(slotStates, { what_if: true });
+    c._hass = mkHass(c._hass.states);
+    c.hass = { ...c._hass, language };
+    c._onCardClick({});
+    // Save re-reads the editor's inputs first; the draft below is the input.
+    c.whatIf.onSlotEdit = () => {};
+    c.whatIf.draft().dhwWindows = [{ days: "daily", start: "06:00", end: "08:30" }];
+    c.whatIf.draft().quietWindows = [{ days: "daily", start: "05:00", end: "07:00", action: "off" }];
+    await call(c.whatIf);
+    return c.shadowRoot.querySelector(".wi-result").textContent;
+  };
+  for (const [where, call] of [["run", (w) => w.run()], ["save", (w) => w.onSaveSchedule({ preventDefault() {}, stopPropagation() {} })]]) {
+    const en = await clashText("en", call);
+    check(`quiet clash (${where}), en: names both windows and the day`,
+      /off window 05:00-07:00 overlaps the hot-water window 06:00-08:30 on Monday/i.test(en), en);
+    const sv = await clashText("sv", call);
+    check(`quiet clash (${where}), sv: Swedish, with the day in Swedish`,
+      /varmvatten/i.test(sv) && /måndag/.test(sv) && !/overlaps|Monday/i.test(sv), sv);
+  }
+  const restore = build(slotStates, {});
+  restore.hass = { ...restore._hass, language: "en" };
+
+  // Row 28: a value the card would refuse never leaves the editor.
+  const Editor = ctx.customElements.get("heatpump-optimizer-card-editor");
+  const editor = (stored) => {
+    const ed = new Editor();
+    ed.hass = { states: {}, language: "en" };
+    ed.setConfig({ type: "custom:heatpump-optimizer-card", ...(stored || {}) });
+    const form = ed.querySelector("ha-form");
+    const out = { ed, form, sent: null };
+    ed.addEventListener("config-changed", (ev) => { out.sent = ev.detail.config; });
+    out.type = (patch) => form.dispatchEvent(new ctx.CustomEvent("value-changed",
+      { detail: { value: { ...form.data, ...patch } } }));
+    return out;
+  };
+  const err = (e, k) => !!(e.form.error && e.form.error[k]);
+  for (const [key, bad] of [["hours", 0], ["hours", 0.5], ["hours", 200], ["hours", "abc"],
+    ["currency", "EURO"], ["currency", "kr"]]) {
+    const e = editor();
+    e.type({ [key]: bad });
+    check(`editor: ${key} ${JSON.stringify(bad)} is shown with its error and not sent`,
+      !!e.sent && !(key in e.sent) && err(e, key) && e.form.data[key] === bad,
+      JSON.stringify({ sent: e.sent, error: e.form.error, shown: e.form.data[key] }));
+  }
+  for (const [key, good] of [["hours", 48], ["currency", "sek"]]) {
+    const e = editor();
+    e.type({ [key]: good });
+    check(`editor: ${key} ${JSON.stringify(good)} passes with no error`,
+      e.sent[key] === good && !err(e, key), JSON.stringify({ sent: e.sent, error: e.form.error }));
+  }
+  {
+    const e = editor({ hours: 24 });
+    e.type({ hours: 200 });
+    check("editor: the last valid value stays in the config", e.sent.hours === 24, JSON.stringify(e.sent));
+    e.ed.hass = { states: {}, language: "en" };
+    check("editor: the draft survives set hass",
+      e.form.data.hours === 200 && err(e, "hours"), JSON.stringify([e.form.data.hours, e.form.error]));
+    e.ed.setConfig(e.sent);
+    check("editor: the echo of its own config-changed keeps the draft",
+      e.form.data.hours === 200 && err(e, "hours"), JSON.stringify([e.form.data.hours, e.form.error]));
+    e.type({ hours: 36 });
+    check("editor: a valid value clears the draft and is sent",
+      e.sent.hours === 36 && e.form.data.hours === 36 && !err(e, "hours"), JSON.stringify([e.sent, e.form.error]));
+    e.type({ hours: 200 });
+    e.ed.setConfig({ type: "custom:heatpump-optimizer-card", hours: 12 });
+    check("editor: a new setConfig clears the draft",
+      e.form.data.hours === 12 && !err(e, "hours"), JSON.stringify([e.form.data.hours, e.form.error]));
+  }
+  {
+    const e = editor({ hours: 200, currency: "kr" });
+    check("editor: a stored value that is already invalid is shown with its error on opening",
+      e.form.data.hours === 200 && err(e, "hours") && err(e, "currency"),
+      JSON.stringify([e.form.data.hours, e.form.error]));
+    e.type({ title: "x" });
+    check("editor: and is not re-sent when another field is edited",
+      e.sent.title === "x" && !("hours" in e.sent) && !("currency" in e.sent), JSON.stringify(e.sent));
+  }
+
+  // Row 29: the setup drawing's type sizes come from the tokens.
+  const style = fn("cardStyleBlock")(false).replace(/\/\*[\s\S]*?\*\//g, "");
+  const setupRules = [...style.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter((m) => /\.setup-/.test(m[1]));
+  const px = setupRules.filter((m) => /(^|[;\s])font-size:\s*[\d.]+px/.test(m[2])).map((m) => m[1].trim());
+  check("setup rules set no pixel font-size", setupRules.length > 10 && px.length === 0,
+    `${setupRules.length} rule(s); pixel sizes in ${px.join(", ")}`);
+
+  // Row 26: the buttons take their own row exactly where their foot reaches the label.
+  const need = /\bcontrolsNeedRow\b/.test(cardSrc) ? fn("controlsNeedRow") : () => null;
+  const foot = 4 + fn("_targetMinPx")();
+  const top = 30;
+  const meet = (foot * 900) / (top + 4);
+  check("controls: own row just under the width where the overlay reaches the label",
+    need(meet - 1, top) === true, `${need(meet - 1, top)} at ${(meet - 1).toFixed(1)} px`);
+  check("controls: overlay just over that width", need(meet + 1, top) === false, `${need(meet + 1, top)}`);
+  check("controls: an unmeasured chart keeps the overlay", need(0, top) === false, `${need(0, top)}`);
+}
+
+// R12-MOVE-M5-CARD-SPLIT, part 1: a published value and an entity's state have
+// one owner each in the card file, so a rule corrected there is corrected for
+// every reader.
+{
+  const rules = {
+    "a value nobody published": /([\w.[\]]+) [!=]== (?:null|undefined) (?:\|\||&&) \1 [!=]== (?:null|undefined)/g,
+    "an entity without a live state": /\.state [!=]== "unavailable" (?:\|\||&&) \w+\.state [!=]== "unknown"/g,
+    "the state of a plan sensor": /\.stateOf\(\s*[\w.]+\.resolveEntity\(/g,
+    "the published layout": /attrRaw\("setup_topology"/g,
+    "the input-problem sensor's attributes": /st = planBinaryTwin\(plan, INPUT_PROBLEM_SUFFIX\);\n[^\n]*(?:hasNoState|"unknown")/g,
+  };
+  for (const [what, rule] of Object.entries(rules)) {
+    const sites = cardSrc.match(rule) || [];
+    check(`the card writes the rule for ${what} once`, sites.length === 1, `${sites.length} places`);
+  }
+  // By shape, whatever the state is compared with: every function that turns an
+  // entity's state into a number itself, straight from `.state` or through the
+  // locals the state is handed on in. The three beside `stateNumber` answer
+  // another question: `absorb` logs an empty row as a hole, `advisorRow` tells
+  // unavailable from unknown, `processNumber` counts an empty state as silent.
+  // A state read as a date (`Date.parse`) is a time, not a number, and is left out.
+  const heads = [...cardSrc.matchAll(/^(?:(?:async )?function | {2}(?:static |async |get )*)(\w+)\([^\n]*\{$|^const (\w+) = /gm)];
+  const readers = (src, at) => at.flatMap((m, i) => {
+    const body = src.slice(m.index, (at[i + 1] || { index: src.length }).index);
+    const held = new Set();
+    const holds = (text) => !/\bDate\.parse\(/.test(text) && (/\.state\b/.test(text) || [...held].some((v) => new RegExp(`(?<![.\\w])${v}\\b(?!\\s*:)`).test(text)));
+    const locals = [...body.matchAll(/(?:\b(?:const|let)|,)\s+(?:(\w+)|\{([^}=]*)\})\s*=(?![=>])\s*((?:[^;,(]|\([^()]*(?:\([^()]*\)[^()]*)*\))*)/g)];
+    for (let size = -1; size !== held.size;) {
+      size = held.size;
+      for (const [, name, fields, value] of locals) {
+        if (name && holds(value) && !/=>|[=!]==/.test(value)) held.add(name);
+        const field = /\bstate\b(?:\s*:\s*(\w+))?/.exec(fields || "");
+        if (field) held.add(field[1] || "state");
+      }
+    }
+    const reads = /(?:\b(?:Number|parseFloat|parseInt|isFinite|isNaN|readNumber|num)\(|(?:[=(,?:]|\breturn)\s*\+(?!\+))\s*((?:[^()\n]|\([^()\n]*\))*)/g;
+    return [...body.matchAll(reads)].some(([, value]) => holds(value)) ? [m[1] || m[2]] : [];
+  });
+  const owners = readers(cardSrc, heads);
+  check("an entity's state becomes a number in stateNumber and the three readers with a rule of their own",
+    owners.sort().join(" ") === "absorb advisorRow processNumber stateNumber", owners.join(" "));
+  const planted = ["Number(st.state)", "const raw = st.state, v = Number(raw)", "const s = String(st.state).trim();\n  const v = parseFloat(s)",
+    "const { state } = st;\n  return +state", "const { state: raw } = st;\n  return Number.isFinite(raw)", "let a = st.state;\n  const b = a;\n  return isNaN(b)"]
+    .map((text) => `function planted(st) {\n  ${text};\n}\n`);
+  const seen = planted.map((src) => readers(src, [...src.matchAll(/^function (\w+)\(/gm)]).join());
+  const innocent = "function planted(st) {\n  const on = st.state === \"on\", at = Date.parse(st.state);\n  const n = Number(st.attributes.power);\n  return on && Number.isFinite(at) ? n : null;\n}\n";
+  check("... control: the search sees a state read straight, through one local or two, and unpacked, and not a state compared with a word or read as a date",
+    seen.every((name) => name === "planted") && readers(innocent, [...innocent.matchAll(/^function (\w+)\(/gm)]).length === 0, seen.join("|"));
+  const byHand = cardSrc.match(
+    /!isUnset\([^()\n]*\) &&\s+!?Number\.is|Number\.isFinite\(\w+\) && [\w.]+ !== null/g) || [];
+  check("a published value is tested for null and read as a number in readNumber alone",
+    byHand.length === 0, byHand.join(" | "));
+  // What an owner answers for each input; a missing owner reads as no answer.
+  const answers = (name, inputs) => {
+    let owner;
+    try { owner = fn(name); } catch (_) { return `${name} is not defined`; }
+    return inputs.map((v) => String(owner(v))).join(" ");
+  };
+  const pins = [
+    ["isUnset", "null and undefined alone are unset",
+      [null, undefined, "", 0, false, NaN], "true true false false false false"],
+    ["readNumber", "nothing, an empty text, a word and infinity are no number, and zero is one",
+      [null, undefined, "", "cold", NaN, Infinity, 0, "0", "4.5"], "null null null null null null 0 0 4.5"],
+    ["hasNoState", "missing, unavailable and unknown have no state, any other text is one",
+      [undefined, null, ...["unavailable", "unknown", "off", "", "0"].map((state) => ({ state }))],
+      "true true true true false false false"],
+    ["stateNumber", "no state and a word are no number, and an empty state still reads 0",
+      [undefined, ...["unavailable", "unknown", "cold", "Infinity", "", "0", "-4.5"].map((state) => ({ state }))],
+      "null null null null null 0 0 -4.5"],
+  ];
+  for (const [name, what, inputs, want] of pins) {
+    const got = answers(name, inputs);
+    check(`${name}: ${what}`, got === want, got);
+  }
+  const plan = { resolveEntity: (kind) => `sensor.${kind}`, stateOf: (id) => `state of ${id}` };
+  const kinds = ["space", "dhw", "solar"].map((kind) => {
+    try { return fn("planState")(plan, kind); } catch (_) { return "planState is not defined"; }
+  }).join(", ");
+  check("planState: each kind reads its own sensor",
+    kinds === "state of sensor.space, state of sensor.dhw, state of sensor.solar", kinds);
+}
+
+// R12-MOVE-M5-CARD-SPLIT, part 2: a gesture and its listener have one owner each.
+{
+  const rules = {
+    "the keys that press a button": /\.key [!=]== "Enter" (?:\|\||&&) (?:ev\.)?key [!=]== " "|\.key === "Enter" \|\| ev\.key === " "/g,
+    "a gesture the card has answered": /if \(ev\.preventDefault\) ev\.preventDefault\(\);\s+(?:stop\(ev\)|ev\.stopPropagation\(\));/g,
+    "a click that stays inside the panel": /addEventListener\("click", (?:async )?\(ev\) => \{\s+(?:stop\(ev\)|ev\.stopPropagation\(\));\s+return run\(el, ev\);/g,
+  };
+  for (const [what, rule] of Object.entries(rules)) {
+    const sites = cardSrc.match(rule) || [];
+    check(`the card writes the rule for ${what} once`, sites.length === 1, `${sites.length} places`);
+  }
+  const node = () => {
+    const on = {};
+    return { on, addEventListener: (type, f) => { (on[type] = on[type] || []).push(f); } };
+  };
+  const event = (key) => {
+    const log = [];
+    return { key, log, preventDefault: () => log.push("default"), stopPropagation: () => log.push("outer") };
+  };
+  const owner = (name) => { try { return fn(name); } catch (_) { return () => null; } };
+  // Fire `type` on `el`: what the event was kept from, and what the listeners returned.
+  const fire = (el, type, key) => {
+    const ev = event(key);
+    const back = (el.on[type] || []).map((f) => f(ev));
+    return { kept: ev.log.join("+"), back };
+  };
+  const keys = ["Enter", " ", "Escape", "a"].map((key) => String(owner("isPressKey")({ key }))).join(" ");
+  check("isPressKey: Enter and Space press a button, no other key does", keys === "true true false false", keys);
+  const used = event();
+  owner("consume")(used);
+  let bare = "";
+  try { owner("consume")({}); } catch (err) { bare = String(err); }
+  check("consume: the browser's default and the outer handler are both kept off, and an event with neither is fine",
+    used.log.join("+") === "default+outer" && bare === "", `${used.log.join("+")} ${bare}`);
+  const els = [node(), node()], asked = [];
+  const root = { querySelectorAll: (sel) => { asked.push(sel); return sel === ".none" ? [] : els; } };
+  owner("listen")(root, ".a", "focus", () => "heard");
+  check("listen: every match hears the event, untouched", els.every((el) => {
+    const got = fire(el, "focus");
+    return got.kept === "" && got.back.join() === "heard";
+  }) && asked.join() === ".a", asked.join());
+  const pressed = [];
+  owner("onButton")(root, ".b", (el, ev) => { pressed.push(els.indexOf(el), !!ev); return "promise"; });
+  const clicks = els.map((el) => fire(el, "click"));
+  check("onButton: every match runs with its own button, the click stays inside and the run's answer comes back",
+    clicks.every((c) => c.kept === "outer" && c.back.join() === "promise") && pressed.join() === "0,true,1,true",
+    `${JSON.stringify(clicks)} ${pressed.join()}`);
+  owner("onButton")(root, ".none", () => { throw new Error("no match, no run"); });
+  const drawn = node(), via = [];
+  owner("onPress")(drawn, (ev, viaKeyboard) => via.push(viaKeyboard));
+  const press = [fire(drawn, "click"), fire(drawn, "keydown", "Enter"), fire(drawn, "keydown", " "), fire(drawn, "keydown", "Tab")]
+    .map((p) => p.kept);
+  check("onPress: a click, Enter and Space run it and stay inside, and another key passes by",
+    press.join("|") === "outer|default+outer|default+outer|" && via.join() === "false,true,true", `${press.join("|")} ${via.join()}`);
+  const field = node(), edits = [];
+  owner("onField")({ querySelectorAll: () => [field] }, "input", () => edits.push("edit"));
+  const touched = fire(field, "click").kept;
+  check("onField: a click stays inside and is no edit; a change is one",
+    touched === "outer" && edits.length === 0 && fire(field, "change").kept === "" && edits.length === 1, `${touched} ${edits.length}`);
+}
+
+// R12-NZONE-CARD-DOCS: a house of zone groups. The setups are the real `describe_setup`'s and the
+// rows the fixture `tests/zone_rows.py` holds to the producer's declared shape.
+{
+  const PLACE = "zone_", places = (z) => Object.keys(z.setup_topology.zone_emitters);
+  const card = (z, page, { rows = true, zones, series, learner = true } = {}) => {
+    const states = mkStates(DEFAULT_SPACE, DEFAULT_DHW, true);
+    Object.assign(states[DEFAULT_SPACE].attributes, { setup_topology: z.setup_topology },
+      rows ? { zones: zones || z.zones, zone_forecast: series || z.zone_forecast } : {});
+    states["sensor.heat_pump_optimizer_learning_model_status"] = { state: "learning", attributes: {
+      heat_loss_w_per_k: 180, heat_loss: { observable: true, samples: 3 },
+      learner_progress: { house: { phase: "counting", progress: 0.3, samples: 3 }, ...(learner ? z.learner_progress : {}) } } };
+    const c = build(states);
+    if (page) { c._onCardClick({}); c.dialog.page = page; c._render(); }
+    return c;
+  };
+  const html = (c) => collect(c.shadowRoot).join("\n");
+  const cases = plan.zone_groups;
+  const byK = (k) => cases.find((z) => z.k === k);
+  check("zone groups: the fixtures reach every layout a house of groups can have, from one group to the most it can store",
+    cases.every((z) => z.layout === z.want) && new Set(cases.map((z) => z.layout)).size === 4 && [1, 2, 3, 5, 32].every((k) => byK(k)),
+    cases.map((z) => `${z.k} ${z.want}=${z.layout}`).join(", "));
+
+  // The chart: one more trace per group in the house-temperature series, under its own name.
+  const house = (c) => c._buildSeries().series.find((s) => s.key === "house_temp");
+  const extras = (c) => { const s = house(c); return fn("extraFields")(s).map((l) => [l.field, fn("lineLabel")(s, l, () => false), l.points.length]); };
+  const drawnWrong = cases.map((z) => {
+    const got = extras(card(z));
+    const want = z.zones.map((r) => [`${PLACE}${r.group_id}`, r.measured ? r.label : `${r.label} (modelled)`]);
+    return JSON.stringify(got.map((g) => g.slice(0, 2))) === JSON.stringify(want) && got.every((g) => g[2] > 1) ? "" : `${z.k} ${z.layout}: ${JSON.stringify(got)}`;
+  }).filter(Boolean);
+  check("zone groups: the chart draws one named trace per group, and says which are modelled", !drawnWrong.length, drawnWrong[0]);
+  const three = byK(3), first = card(three);
+  const at = house(first).lines.find((l) => l.field === "zone_g1").points[4];
+  const tips = fn("tooltipRows")(first._buildSeries().series, at.t, { seriesUnit: () => "", isLowerModelled: () => false }).rows;
+  check("zone groups: the tooltip reads each group's own planned value at the pointer",
+    three.zones.every((r) => tips.some((t) => t.label === r.label && t.dashed
+      && t.value === three.zone_forecast[r.group_id][plan.space_plan.forecast.findIndex((p) => fn("parseStamp")(p) === at.t)])), JSON.stringify(tips));
+  const listed = (z) => { const c = card(z); return fn("tooltipRows")(c._buildSeries().series, at.t, { seriesUnit: () => "", isLowerModelled: () => false }).rows.filter((t) => t.dashed && t.label !== "Hot water, expected error"); };
+  check("zone groups: a tooltip lists eight zones at most and counts the rest; a house of five has no such line (null control)",
+    listed(byK(32)).length === 9 && listed(byK(32))[8].mode === "24" && fn("tooltipHtml")(listed(byK(32)), "").includes("Further zones: ")
+    && listed(byK(5)).length === 5 && !listed(byK(5)).some((t) => t.label === "Further zones"), JSON.stringify(listed(byK(32)).map((t) => t.label)));
+  const short = extras(card(three, null, { series: { ...three.zone_forecast, g1: three.zone_forecast.g1.slice(1) } })).map((g) => g[0]);
+  check("zone groups: a series that is not one value per forecast row is not drawn, and its neighbours are",
+    short.join() === "zone_g0,zone_g2", short.join());
+  const same = Object.fromEntries(Object.keys(byK(1).zone_forecast).map((id) => [id, plan.space_plan.forecast.map((p) => p.room)]));
+  check("zone groups: one group whose plan is the house's adds no second line", extras(card(byK(1), null, { series: same })).length === 0);
+  check("zone groups null control: nothing published about the groups' plan draws the chart of a house without them",
+    JSON.stringify(house(card(three, null, { rows: false }))) === JSON.stringify(house(build(mkStates(DEFAULT_SPACE, DEFAULT_DHW, true)))));
+
+  // Panned into the recorded past, the axes also span the live plan, the groups' traces with it.
+  const panned = card(three), live = panned._buildSeries();
+  panned.histSource.overlays = () => ({ space: [], dhw: [], solar: [] });
+  panned.view.apply = () => ({ start: live.windowStart - 3600e3, end: live.windowEnd - 3600e3 });
+  const scale = (panned._buildSeries().scaleWith || []).find((s) => s.key === "house_temp") || { lines: [] };
+  check("zone groups: a chart panned into the past keeps the scale the groups' plan needs",
+    three.zones.every((r) => scale.lines.some((l) => l.field === `${PLACE}${r.group_id}`)), scale.lines.map((l) => l.field).join());
+
+  // Rows in another order than the layout's: each still lands on its own group.
+  const turned = { zones: [...three.zones].reverse() };
+  check("zone groups: a row is matched by its id, whatever its place in the list",
+    JSON.stringify(extras(card(three, null, turned))) === JSON.stringify(extras(card(three)))
+    && ["setup", "health"].every((page) => html(card(three, page, turned)) === html(card(three, page))));
+
+  // The setup drawing: a box per group, each piped as the layout says.
+  const boxTitles = (text) => [...text.matchAll(/<text class="setup-title"[^>]*>([^<]*)</g)].map((m) => m[1]);
+  const piped = (text) => [...text.matchAll(/data-edge="([^"]*)"/g)].map((m) => m[1].replace("&gt;", ">"));
+  const setupWrong = cases.flatMap((z) => {
+    const c = card(z, "setup"), text = html(c), titles = boxTitles(text);
+    const unheated = z.zones.filter((r) => !r.heated).map((r) => `${PLACE}${r.group_id}`);
+    const want = z.setup_topology.edges.filter((e) => !unheated.includes(e[1])).map((e) => e.join(">"));
+    const boxes = c.layoutEditor.boxes.map((b) => b.place);
+    return [
+      z.zones.every((r) => titles.filter((t) => t === r.label).length === 1) || "a group has no box, or two",
+      titles.filter((t) => t === "House").length === 1 && !titles.some((t) => /slab|radiators/.test(t)) || `the house's box: ${titles}`,
+      places(z).every((p) => boxes.includes(p)) || "a box is not at its place",
+      piped(text).join() === want.join() || `pipes ${piped(text)} for ${want}`,
+    ].filter((r) => r !== true).map((r) => `${z.k} ${z.layout}: ${r}`);
+  });
+  check("zone groups: the setup drawing has the house, one box per group and the layout's own pipes, none to a zone nothing heats",
+    !setupWrong.length, setupWrong[0]);
+  const five = html(card(byK(5), "setup"));
+  const inBox = (text, title) => (text.split("<g><title>").find((g) => g.startsWith(title)) || "");
+  check("zone groups: a box says its temperature, who gave it, what it is held to, and that nothing heats it",
+    /20\.9 °C, measured/.test(inBox(five, "Ground floor")) && /Target 21\.0 °C, lowest 19\.0 °C/.test(inBox(five, "Ground floor"))
+    && /19\.1 °C, from the model/.test(inBox(five, "Annex")) && !/measured/.test(inBox(five, "Annex"))
+    && /Nothing heats this zone/.test(inBox(five, "Store")) && !/Nothing heats/.test(inBox(five, "Annex")), inBox(five, "Annex"));
+  check("zone groups: a box's disc is its own emitter, and neither the house nor an unheated zone has one",
+    /data-type="slab"/.test(inBox(five, "Ground floor")) && /data-type="radiator"/.test(inBox(five, "Upper floor"))
+    && !/data-type/.test(inBox(five, "Store")) && !/data-type/.test(inBox(five, "House")));
+  const floored = cases.find((z) => z.setup_topology.slots.some((s) => s.place === "lower_zone"));
+  check("zone groups: an input the stored floors still ask for stays reachable, in the house's box",
+    !!floored && inBox(html(card(floored, "setup")), "House").includes("lower_floor_temp_entity"));
+  const editor = card(byK(5), "setup");
+  editor.layoutEditor.toggle(byK(5).setup_topology);
+  editor._render();
+  check("zone groups: the layout editor draws every pipe of the layout, the unheated zone's too, so an edit still matches it",
+    piped(html(editor)).filter((e, i, all) => all.indexOf(e) === i).sort().join() === byK(5).setup_topology.edges.map((e) => e.join(">")).sort().join(), piped(html(editor)).join());
+  check("zone groups: a pipe's name says the group's, not its id",
+    fn("edgeLabel")("buffer_tank>zone_g1", fn("withZoneGroups")(three.setup_topology, three.zones)).endsWith("→ Upper floor"));
+  const bare = html(card(three, "setup", { rows: false }));
+  check("zone groups: before their rows are published the boxes stand under the ids, with no reading claimed",
+    ["g0", "g1", "g2"].every((id) => boxTitles(bare).includes(id) && !/ °C/.test(inBox(bare, id))) && piped(bare).includes("buffer_tank>zone_g2"));
+  const evil = `<img src=x onerror="1">`;
+  const named = ["setup", "health", "plan"].map((page) => html(card(three, page, { zones: three.zones.map((r) => ({ ...r, label: evil })) })));
+  check("zone groups: a name someone typed is text on every page", named.every((t) => !t.includes("<img")) && named[0].includes("&lt;img") && named[1].includes("&lt;img"));
+
+  const longName = "Workshop behind the old stable, ground floor";
+  const wide = { ...three, zones: three.zones.map((r) => ({ ...r, label: longName })) };
+  const cut = boxTitles(html(card(wide, "setup"))).filter((t) => t.endsWith("…"));
+  const cutPart = fn("processTitle")(fn("withZoneGroups")(wide.setup_topology, wide.zones).plant.parts.find((p) => p.group), 0, {});
+  check("zone groups: a long name is cut to its box, on both drawings, and the box's own name keeps it whole",
+    cut.length === 3 && cut.every((t) => fn("setupTextW")(t, 13, true) <= 168) && cutPart.endsWith("…") && fn("setupTextW")(cutPart, 13, true) <= 100
+    && html(card(wide, "setup")).includes(`<title>${longName}, `), `${cut} | ${cutPart}`);
+
+  // The process view: the parts come in the order they are piped, so each is matched by its id.
+  const flowWrong = cases.map((z) => {
+    const topo = fn("withZoneGroups")(z.setup_topology, z.zones), net = fn("processNetwork")(topo.plant);
+    const read = { temp: () => null, num: () => null, unit: () => "", on: () => null, duty: () => null, str: () => "", present: () => false };
+    const f = fn("processFlows")(topo.plant, net, read, {});
+    const zones = topo.plant.parts.filter((p) => p.kind === "zone");
+    const flow = (p) => f.flows[net.segments.find((s) => s.to === `${p.id}.in`).id] || 0;
+    const titles = zones.map((p, i) => fn("processTitle")(p, i, topo.plant));
+    const wanted = zones.map((p) => z.zones.find((r) => `${PLACE}${r.group_id}` === p.id).label);
+    const moving = zones.map(flow).filter((m) => m > 1e-6);
+    return titles.join() !== wanted.join() ? `titles ${titles}` : zones.some((p) => !p.group.row.heated && Math.abs(flow(p)) > 1e-9) ? "an unheated zone takes flow"
+      : !moving.length || Math.max(...moving) - Math.min(...moving) > 1e-6 ? `flows ${zones.map(flow)}` : f.residualMax > 1e-9 ? `residual ${f.residualMax}` : "";
+  }).map((why, i) => (why ? `${cases[i].k} ${cases[i].layout}: ${why}` : "")).filter(Boolean);
+  check("zone groups: the process view names each group, shares the pump's flow evenly over the heated ones it reaches, and conserves it",
+    !flowWrong.length, flowWrong[0]);
+
+  const seen = (z, rows) => {
+    const states = card(z, null, { zones: rows })._hass.states;
+    states["sensor.indoor"] = { state: "20.7", attributes: { unit_of_measurement: "°C" } };
+    const own = new (ctx.customElements.get("heatpump-optimizer-process-card"))();
+    own.setConfig({});
+    own.hass = { states, language: "en" };
+    return collect(own.shadowRoot).join("\n");
+  };
+  const drawnZone = (text, id) => (text.split(`data-part="${PLACE}${id}"`)[1] || "").split("data-part=")[0];
+  const plant = seen(byK(5));
+  check("zone groups: the process view shows a thermometer's reading and no figure of the model's, and no tile names a floor",
+    /20\.9/.test(drawnZone(plant, "g0")) && !/19\.1/.test(drawnZone(plant, "g3")) && drawnZone(plant, "g3").includes("Annex")
+    && /20\.7/.test(plant.split('class="tiles pv-kpi"')[1] || "") && !(plant.split('class="tiles pv-kpi"')[1] || "").split("pv-svg")[0].includes("Upper floor"),
+    `${drawnZone(plant, "g0").slice(0, 200)} | ${drawnZone(plant, "g3").slice(0, 200)}`);
+
+  // Health: one learner row per group.
+  const row = (text, id) => (text.match(new RegExp(`<div class="health-row model-row" data-model-row="${PLACE}${id}"[\\s\\S]*?</div>`)) || [""])[0];
+  const health = html(card(byK(5), "health"));
+  check("zone groups: every group has one learner row, under its name, with how often its rooms call for heat",
+    byK(5).zones.every((r) => row(health, r.group_id).includes(`>${r.label}<`)) && /Calls 42 %/.test(row(health, "g0")) && !/Calls/.test(row(health, "g2")));
+  check("zone groups: a row says what its ratio is learned from or why it is held, once, and names the other zone",
+    /learned as the house's\. Its heating can be told apart/.test(row(health, "g0"))
+    && /at the same times as this zone: Ground floor/.test(row(health, "g1")) && !/Paused until its inputs/.test(row(health, "g1"))
+    && /Learning: 40 % of the samples it needs\. About 9 days/.test(row(health, "g2")) && /Nothing heats this zone/.test(row(health, "g2"))
+    && /its thermometer does not read/.test(row(health, "g3")) && !/the temperature is the model's/.test(row(health, "g3")), row(health, "g1"));
+  check("zone groups: a held row gives its reason once, the first group's bar is the house's, and the hover says what the figure is",
+    row(health, "g1").split('"fact-sub"')[1].split("at the same times as").length === 2 && /width:30%/.test(row(health, "g0"))
+    && byK(5).zones.every((r) => /title="One zone of the house:/.test(row(health, r.group_id))), row(health, "g0"));
+  const mute = { ...three, learner_progress: { zone_g1: { phase: "frozen", progress: 0, waiting_for: "calling_unknown:g1" }, zone_g2: { phase: "frozen", progress: 0, waiting_for: "calling_unknown:gone" } } };
+  const muted = html(card(mute, "health"));
+  check("zone groups: a reason about the zone itself names it, and one about a zone that is gone says another zone",
+    /this zone calls for heat: Upper floor\./.test(row(muted, "g1")) && /this zone calls for heat: another zone\./.test(row(muted, "g2")), row(muted, "g1"));
+  const silent = html(card(byK(5), "health", { learner: false }));
+  check("zone groups: a zone no thermometer reads says so where nothing else has", /the temperature is the model's/.test(row(silent, "g3"))
+    && byK(5).zones.filter((r) => r.measured).every((r) => !/the temperature is the model's/.test(row(silent, r.group_id))));
+  const boosted = { ...byK(2), learner_progress: { zone_g1: { phase: "frozen", progress: 0, waiting_for: "boost_space", frozen_until: null } } };
+  check("zone groups: a hold that is the house's own keeps its own words", /Paused while a boost runs/.test(row(html(card(boosted, "health")), "g1")));
+  const lang = fn("STRINGS");
+  const codes = Object.keys(lang.en).filter((k) => k.startsWith("health.zone_why_")).map((k) => k.slice("health.zone_why_".length)).sort();
+  check("zone groups: every reason the learner can give has words here, and no other does (null control: an unknown code is silent)",
+    codes.join() === [...plan.zone_codes].sort().join() && fn("zoneWhy")("made_up") === "", `${codes} | ${plan.zone_codes}`);
+}
+
+// R12-MOVE-M5-CARD-SPLIT, part 3: a schedule draft and the service call that writes it have one owner each.
+{
+  const owner = (name) => { try { return fn(name); } catch (_) { return () => `${name} is not defined`; } };
+  const once = {
+    "whether a service call can be made": [/typeof [\w.]+\.callService [!=]== "function"/g, 1],
+    "the spellings of a daily selector": [/=== "everyday"/g, 1],
+    "dropping the row a button names": [/\.splice\(index, 1\)/g, 1],
+    "a draft window without a time": [/hourOf\(w\.start, null\) === null \|\| hourOf\(w\.end, null\) === null/g, 1],
+    "the reason in a failed call's line": [/\berr(?:or)?: serviceFailureText\(/g, 0],
+  };
+  for (const [what, [rule, want]] of Object.entries(once)) {
+    const sites = cardSrc.match(rule) || [];
+    check(`the card writes the rule for ${what} in its owner alone`, sites.length === want, `${sites.length} places`);
+  }
+  const words = [undefined, "", "All", " everyday ", "daily", "Weekends", "weekend", "weekdays", "Mo-We"].map((w) => String(owner("dayWord")(w))).join(" ");
+  check("dayWord: every spelling of daily and of weekend reads as one word, any other selector as itself",
+    words === "daily daily daily daily daily weekend weekend weekdays mo-we", words);
+  const quiet = (action, start = "22:00", end = "05:00") => ({ days: "daily", start, end, action });
+  const spec = fn("formatWindows"), rows = [quiet("silent"), quiet("off", "01:00", "02:00")];
+  const split = owner("quietSpecs")({ quietWindows: rows }), none = owner("quietSpecs")({});
+  check("quietSpecs: each row lands in its own action's spec, and a draft without quiet rows has two empty ones",
+    split.silent === spec([rows[0]]) && split.off === spec([rows[1]]) && split.silent !== split.off && none.silent === "" && none.off === "",
+    JSON.stringify([split, none]));
+  const hot = { days: "daily", start: "06:00", end: "08:00" };
+  const problem = (dhw, silent) => String(owner("windowProblemText")({ dhwWindows: dhw, quietWindows: silent }));
+  const problems = [
+    [[hot], undefined], [[hot], [quiet("silent")]],
+    [[{ ...hot, start: "" }], []], [[{ ...hot, end: "" }], []], [[hot], [quiet("silent", "")]], [[hot], [quiet("off", "22:00", "")]],
+    [[hot], [quiet("off", "06:30", "07:00")]]].map(([d, q]) => problem(d, q));
+  const untimed = fn("L")("errors.invalid_window_time", { window: "" }).slice(0, 12);
+  check("windowProblemText: a sound draft has no problem; a hot-water or quiet row without a start or an end has, and so has an overlap",
+    problems[0] === "" && problems[1] === "" && problems.slice(2, 6).every((t) => t.startsWith(untimed))
+    && problems[6] !== "" && !problems[6].startsWith(untimed) && !/not defined/.test(problems.join()), JSON.stringify(problems));
+  const read = owner("windowRows")("06:00-08:30, 17:00-24:00");
+  check("windowRows: a spec reads as editor rows, the day's end as midnight",
+    JSON.stringify(read) === JSON.stringify([{ days: "daily", start: "06:00", end: "08:30" }, { days: "daily", start: "17:00", end: "00:00" }]), JSON.stringify(read));
+  const can = [undefined, null, {}, { callService: "soon" }, { callService() {} }].map((h) => String(owner("canCall")(h))).join(" ");
+  check("canCall: only a connection with a service function takes a call", can === "false false false false true", can);
+  const lines = ["errors.could_not_save", "advisor.apply_failed", "setup.assistant_err"].map((key) => String(owner("failedCall")(null, key, { message: "the fuse blew" })));
+  check("failedCall: the reason stands in the line, whichever name the line gives its place",
+    lines.every((t) => /the fuse blew/.test(t) && !/[{}]/.test(t)) && new Set(lines).size === 3, lines.join(" | "));
+  const panel = fn("WhatIfPanel").prototype, steps = [], kept = { dhwWindows: ["a", "b", "c"], quietWindows: ["q"], woodSlots: ["w"] };
+  const drop = (index, key) => panel.removeRow && panel.removeRow.call(
+    { draft: () => { steps.push("draft"); return kept; }, host: { renderForced: () => steps.push("render") } },
+    { currentTarget: { getAttribute: () => index }, stopPropagation: () => steps.push("inside") }, () => steps.push("edits"), key);
+  drop("1", "dhwWindows");
+  const order = steps.join();
+  drop("x", "quietWindows");
+  check("removeRow: the open fields are read first, then the one named row goes; no row, nothing goes",
+    order === "inside,edits,draft,render" && JSON.stringify(kept) === JSON.stringify({ dhwWindows: ["a", "c"], quietWindows: ["q"], woodSlots: ["w"] }),
+    `${order} ${JSON.stringify(kept)}`);
+}
+
+// R12-MOVE-M5-CARD-SPLIT, part 4: a date, a line, the document and an open edit have one owner each.
+{
+  const owner = (name) => { try { return fn(name); } catch (_) { return () => `${name} is not defined`; } };
+  const once = {
+    "asking the browser a media question": /window\.matchMedia\(/g,
+    "two dates on one day": /\.toDateString\(\) === |\.getDate\(\) === \w+\.getDate\(\)/g,
+    "a readable expiry": /until && !(?:Number\.)?isNaN\(|!!until && /g,
+    "a polyline's segments": /\.slice\(1\)\.map\(\((?:p|b), i\) => /g,
+    "a two-tank plant's coupling": /templates \|\| \{\}\)\.coupling/g,
+    "a sensor found by its name": /startsWith\("sensor\."\) (?:&&|\|\|) !?\w+\.endsWith\(/g,
+    "an open edit": /!ed \|\| !ed\.active|ed && ed\.active|this\.edit && this\.edit\.active/g,
+  };
+  for (const [what, rule] of Object.entries(once)) {
+    const sites = cardSrc.match(rule) || [];
+    check(`the card writes the rule for ${what} once`, sites.length === 1, `${sites.length} places`);
+  }
+  const win = fn("window"), had = win.matchMedia, asked = [];
+  const media = [(q) => { asked.push(q); return { matches: true }; }, () => ({ matches: false }), () => { throw new Error("no"); }, undefined]
+    .map((matchMedia) => { win.matchMedia = matchMedia; return String(owner("mediaMatches")("(pointer: coarse)")); }).join(" ");
+  if (had === undefined) delete win.matchMedia; else win.matchMedia = had;
+  check("mediaMatches: the browser's answer, and false where it throws or cannot be asked",
+    media === "true false false false" && asked.join() === "(pointer: coarse)", `${media} ${asked.join()}`);
+  const at = (...a) => new Date(...a);
+  const days = [[at(2026, 0, 5, 0, 1), at(2026, 0, 5, 23, 59)], [at(2026, 0, 5), at(2026, 0, 6)], [at(2026, 0, 5), at(2026, 1, 5)], [at(2026, 0, 5), at(2025, 0, 5)]]
+    .map(([a, b]) => String(owner("sameDay")(a, b))).join(" ");
+  check("sameDay: the calendar day, not the hour, the month's day alone or the year's", days === "true false false false", days);
+  const soon = at(Date.now() + 36e5), words = fn("fmtExpiry")(soon);
+  const expiry = ["expiryText", "untilSuffix"].map((name) => [undefined, null, "", "soon", soon.toISOString()].map((v) => owner(name)(v)));
+  check("expiryText and untilSuffix: a readable stamp in words, and nothing for any other",
+    JSON.stringify(expiry[0]) === JSON.stringify(["", "", "", "", words]) && expiry[1].slice(0, 4).every((t) => t === "")
+    && expiry[1][4] === fn("L")("slots.until_suffix", { expiry: words }), JSON.stringify(expiry));
+  const found = [null, {}, { shadowRoot: { querySelector: (sel) => `the ${sel}` } }].map((host) => String(owner("inCard")(host, ".x"))).join("|");
+  check("inCard: the card's own element, and null before the card has a document", found === "null|null|the .x", found);
+  // The axis of that owner is read from the source, never from examples: every place (a method, a top-level function) that
+  // names a host's `shadowRoot`, and every place that builds markup. A place in neither list below is refused whatever it does,
+  // and a lookup of one element is refused in a listed place too. A card element's own `this.shadowRoot` is no host's.
+  const placesOf = (src) => {
+    const places = new Map(), elements = new Set(["HTMLElement"]);
+    let cls = "", name = "the file itself";
+    for (const line of src.replace(/\/\*[\s\S]*?\*\//g, "").split("\n")) {
+      if (/^\s*\/\//.test(line)) continue;
+      const top = /^class (\w+)(?: extends (\w+))?/.exec(line);
+      const own = /^(?:async )?(?:function\*? ?|const |let |var )(\w+)/.exec(line);
+      const member = cls && /^  (?:(?:async|static|get|set) )*([\w$#]+)(?:\(| = )/.exec(line);
+      if (top) {
+        cls = name = top[1];
+        if (elements.has(top[2])) elements.add(cls);
+      } else if (own) [cls, name] = ["", own[1]];
+      else if (member) name = `${cls}.${member[1]}`;
+      else if (/^[^\s})\]]/.test(line)) [cls, name] = ["", "the file itself"];
+      const text = elements.has(cls) ? line.replace(/\bthis\.shadowRoot\b/g, "this.ownRoot") : line;
+      places.set(name, `${places.get(name) || ""}${text}\n`);
+    }
+    return places;
+  };
+  const documentAxis = (src) => {
+    const readers = [], writers = [], lookups = [];
+    for (const [name, text] of placesOf(src)) {
+      // One spelling of a property: `a?.b`, `a["b"]` and a chain broken over lines all read `a.b`.
+      const code = text.replace(/\s+/g, " ").replace(/\?\.\s*(?=[[(])/g, "").replace(/\[\s*["'`](\w+)["'`]\s*\]/g, ".$1").replace(/\s*\??\.\s*(?=[A-Za-z_$])/g, ".");
+      if (/\b(?:innerHTML|outerHTML|insertAdjacentHTML|setHTMLUnsafe|createContextualFragment|createElement(?:NS)?)\b/.test(code)) writers.push(name);
+      if (!/shadowRoot/.test(code)) continue;
+      readers.push(name);
+      // The names that hold the root: declared, assigned, unpacked or looped over from it, or from a name that holds it.
+      const held = new Set(["shadowRoot"]);
+      const isHeld = () => `(?<![\\w$])(?:${[...held].join("|").replace(/[\\$]/g, "\\$&")})(?![\\w$])`;
+      for (const [, to] of code.matchAll(/\bshadowRoot\s*:\s*(\w+)/g)) held.add(to);
+      for (let size = 0; size !== held.size;) {
+        size = held.size;
+        const from = new RegExp(`${isHeld()}(?!\\.\\w)`);
+        for (const [, to, value] of code.matchAll(/([\w$]+)(?: = | of )((?:(?!, [\w$]+ = )[^;{])*)/g)) if (!/\w\(/.test(value) && from.test(value)) held.add(to);
+      }
+      if (name === "inCard") continue;
+      lookups.push(...(code.match(new RegExp(`${isHeld()}[)\\]\\s]*\\.(?:querySelector|getElementById)\\b`, "g")) || []).map(() => name));
+    }
+    return { readers: readers.sort(), writers: writers.sort(), lookups };
+  };
+  const readers = {
+    "BoostStrip._startTick": "hands the root to the tick",
+    "LaneEditor.attach": "the list of charts",
+    "LaneEditor.openMenu": "the root as the end of the walk to a chart's wrap",
+    "LaneEditor.refreshLanes": "the list of charts",
+    "LaneEditor.restoreFocus": "the list of charts",
+    "LayoutEditor.onDown": "the element under the pointer",
+    "LayoutEditor.refresh": "the element in focus",
+    "SetupPage.blurRow": "the element in focus",
+    "SetupPage.restoreFocus": "the list of rows",
+    "WhatIfPanel.onSlotEdit": "the list of rows",
+    "WhatIfPanel.onWoodEdit": "the list of rows",
+    chartWidthPx: "the list of charts",
+    geomOfChart: "the list of charts",
+    inCard: "the owner of the lookup of one element",
+  };
+  const writers = ["HeatpumpOptimizerCard._onPointerMove", "HeatpumpOptimizerCard._render", "HeatpumpOptimizerCard.getConfigElement",
+    "HeatpumpOptimizerCardEditor._upgrade", "HeatpumpOptimizerProcessCard._render", "HeatpumpOptimizerProcessCard.getConfigElement",
+    "LaneEditor.openMenu", "LaneEditor.refreshLanes", "LayoutEditor.refresh", "ManualPlan.slotResult", "ManualPlan.updateDelta",
+    "SetupPage.attach", "WhatIfPanel.run", "navigateTo"];
+  const apart = (got, want) => [...got.filter((n) => !want.includes(n)).map((n) => `unlisted ${n}`), ...want.filter((n) => !got.includes(n)).map((n) => `gone ${n}`)];
+  const refusals = (src) => {
+    const axis = documentAxis(src);
+    return { readers: apart(axis.readers, Object.keys(readers)), writers: apart(axis.writers, writers), lookups: axis.lookups };
+  };
+  const real = refusals(cardSrc);
+  check("every place that reads a host's document is listed", real.readers.length === 0, real.readers.join(", "));
+  check("every place that builds markup is listed", real.writers.length === 0, real.writers.join(", "));
+  check("one element of the card's own markup is looked up through inCard alone", real.lookups.length === 0, real.lookups.join(", "));
+  // The null control: each spelling planted in the shipped card, as a new method and inside a listed one.
+  const plant = (body, listed) => refusals(listed ? cardSrc.replace(/^  refreshLanes\(\) \{\n/m, (m) => `${m}    ${body}\n`)
+    : cardSrc.replace(/^class ManualPlan \{\n/m, (m) => `${m}  planted(host, wrap) {\n    ${body}\n  }\n`));
+  const lookupsOf = [
+    'const r = this.host.shadowRoot; return r && r.querySelector(".x");',
+    'const r = this.host.shadowRoot;\n    if (!r) return null;\n    return r.querySelector(".x");',
+    'return this.host.shadowRoot.querySelector(".x");', 'return this.host.shadowRoot?.querySelector(".x");',
+    'return this.host?.shadowRoot?.querySelector?.(".x");', 'return this.host["shadowRoot"]["querySelector"](".x");',
+    'return this.host.shadowRoot\n      .querySelector(".x");', 'const { shadowRoot } = this.host; return shadowRoot.querySelector(".x");',
+    'const r =\n      this.host.shadowRoot;\n    return r.querySelector(".x");', 'const { shadowRoot: r } = this.host; return r.querySelector(".x");', 'let r; r = this.host.shadowRoot; return r.querySelector(".x");',
+    'const { host } = this, r = host.shadowRoot; return r.querySelector(".x");', 'const r = this.host.shadowRoot, s = r; return s.querySelector(".x");',
+    'const r = wrap || this.host.shadowRoot; return r.querySelector(".x");', 'for (const r of [wrap, this.host.shadowRoot]) { r.querySelector(".x"); }',
+    'const all = wrap ? [wrap] : [this.host.shadowRoot];\n    for (const r of all) { r.querySelector(".x"); }',
+    'return (wrap || this.host.shadowRoot).querySelector(".x");', 'return this.host.shadowRoot.getElementById("x");', 'return this.shadowRoot.querySelector(".x");',
+  ];
+  const missed = lookupsOf.filter((body) => plant(body).readers.join() !== "unlisted ManualPlan.planted" || plant(body).lookups.join() !== "ManualPlan.planted"
+    || plant(body, true).lookups.join() !== "LaneEditor.refreshLanes");
+  check(`a planted lookup is refused in all ${lookupsOf.length} spellings, in a new place and in a listed one`, missed.length === 0, missed.join(" | "));
+  const building = ['wrap.innerHTML = "";', 'wrap["innerHTML"] = "";', 'wrap.outerHTML = "";', 'wrap.insertAdjacentHTML("beforeend", "");', 'document.createElement("i");', 'document.createElementNS("s", "g");'];
+  const unseen = building.filter((body) => plant(body).writers.join() !== "unlisted ManualPlan.planted");
+  check(`a new place that builds markup is refused in all ${building.length} spellings`, unseen.length === 0, unseen.join(" | "));
+  const handed = plant("return somewhere(this.host.shadowRoot);").readers.join();
+  check("a new place that only hands the document on is refused until it is listed", handed === "unlisted ManualPlan.planted", handed);
+  const free = ['return inCard(this.host, ".x");', 'return wrap.querySelector(".x");', "// host.shadowRoot.querySelector() and innerHTML, in words", '/* this.host.shadowRoot.querySelector(".x") */']
+    .filter((body) => [false, true].some((listed) => JSON.stringify(plant(body, listed)) !== JSON.stringify(real)));
+  check("the owner's call, an element at hand and a comment are not refused", free.length === 0, free.join(" | "));
+  const inside = plant('const first = chartSvgs(this.host.shadowRoot)[0]; first.querySelector(".lanes");', true).lookups.join();
+  check("an element found in the document is not the document: what is looked up inside it is free", inside === "", inside);
+  const pts = [{ x: 1, y: 2 }, { x: 3, y: 4 }, { x: 5, y: 6 }], pp = fn("pathPoint");
+  check("straightLine and steppedLine: every point is drawn, and a step holds the value before it",
+    owner("straightLine")(pts) === `M ${pts.map(pp).join(" L ")}`
+    && fn("steppedLine")(pts) === `M ${[pts[0], { x: 3, y: 2 }, pts[1], { x: 5, y: 4 }, pts[2]].map(pp).join(" L ")}`,
+    `${owner("straightLine")(pts)} | ${fn("steppedLine")(pts)}`);
+  const segs = JSON.stringify([[1, 2, 3], [1], []].map((l) => owner("layoutSegments")(l)));
+  check("layoutSegments: each neighbouring pair, and none for one point or no point", segs === "[[[1,2],[2,3]],[],[]]", segs);
+  const coupling = { tanks: "joined" };
+  check("tankCoupling: the plant's published answers, undefined with one tank",
+    owner("tankCoupling")({ templates: { coupling } }) === coupling && owner("tankCoupling")({ templates: {} }) === undefined && owner("tankCoupling")({}) === undefined);
+  const editor = fn("LayoutEditor").prototype;
+  const edits = [null, { active: false, match: 1, dirty: 1, baseline: 1 }, { active: true, match: 1, dirty: 1, baseline: 1 }].map((edit) => {
+    const on = Object.assign(Object.create(editor), { edit });
+    return [on.openEdit ? on.openEdit() === (edit && edit.active ? edit : null) : "no owner", on.editing(), on.saveable(), on.undoable()].join();
+  }).join(" ");
+  check("openEdit: the edit in progress, null while the editor is closed, and nothing to save or undo then",
+    edits === "true,false,false,false true,false,false,false true,true,true,true", edits);
+  const named = ["sensor.a_score", "switch.a_score", "sensor.a_scores"].map((id) => String(owner("isSensorNamed")(id, "_score"))).join(" ");
+  check("isSensorNamed: a sensor whose id ends in the suffix, no other domain and no other ending", named === "true false false", named);
+}
+
+// R12-PROP-UNTRANSLATED-SPLICE-BARRIER (P869, N-untranslated-splice):
+// Static JS splice barrier paired with tests/features_surface.py's Python arms
+// (#3798). Two arms over the card's JavaScript:
+// - js-errmsg: no raw exception text (`.message`, `String(err)`,
+//   `err.toString()`, `${err}`, catch-bound parameter read the same way,
+//   `{ message }` destructured from an error, or bare error object passed into
+//   `L(...)` outside `serviceFailureText`/`failedCall`) outside
+//   `serviceFailureText`.
+// - js-errfield: no `.error` property read inside the placeholders argument of
+//   `L(key, vars)` (directly or through one same-scope alias / destructure).
+// Disclosed bounds: `serviceFailureText` itself keeps one exact
+// `return (err && err.message) || String(err);` fallback statement for
+// rejections with no key or an unresolved key. Only that single statement is
+// exempted. Dynamic computed keys (`const k = "message"; err[k]`) and aliases
+// beyond one hop are outside this lexical pass.
+{
+  const REGEX_KW = new Set(["return", "throw", "case", "in", "of", "instanceof", "typeof", "void", "delete", "new", "else", "do", "yield", "await"]);
+  const isIdStart = (c) => (c >= 65 && c <= 90) || (c >= 97 && c <= 122) || c === 95 || c === 36;
+  const isIdPart = (c) => isIdStart(c) || (c >= 48 && c <= 57);
+  const isWs = (c) => c === 32 || c === 9 || c === 13 || c === 10;
+  const blankKeepNl = (s, a, b) => {
+    let r = "";
+    for (let i = a; i < b; i++) if (s.charCodeAt(i) === 10) r += "\n";
+    return r;
+  };
+  const blankSpacesKeepNl = (s, a, b) => {
+    let r = "", run = a;
+    for (let i = a; i < b; i++) {
+      if (s.charCodeAt(i) === 10) { r += " ".repeat(i - run) + "\n"; run = i + 1; }
+    }
+    return r + " ".repeat(b - run);
+  };
+  const lexJsForSplice = (s) => {
+    const n = s.length;
+    const parts = [];
+    let i = 0, canRegex = true, brace = 0, lastChar = "", lastWasValue = false;
+    let prev1 = "", prev2 = "", lastBracketPart = -1, bracketCanIndex = false;
+    const tpl = [];
+    const emit = (chunk) => { if (chunk) parts.push(chunk); };
+    const noteTok = (ch) => { prev2 = prev1; prev1 = ch; };
+    const readTpl = () => {
+      const start = i;
+      while (i < n) {
+        const c = s.charCodeAt(i);
+        if (c === 92) { i += 2; continue; }
+        if (c === 96) { emit(blankSpacesKeepNl(s, start, i) + "`"); i++; canRegex = false; lastChar = "`"; lastWasValue = true; noteTok("`"); return; }
+        if (c === 36 && s.charCodeAt(i + 1) === 123) {
+          emit(blankSpacesKeepNl(s, start, i) + "${"); i += 2;
+          tpl.push(brace); brace++; canRegex = true; lastChar = "{"; lastWasValue = false; noteTok("{"); return;
+        }
+        i++;
+      }
+      emit(blankSpacesKeepNl(s, start, n));
+    };
+    while (i < n) {
+      const c = s.charCodeAt(i), d = s.charCodeAt(i + 1);
+      if (c === 47 && d === 47) {
+        const st = i; i += 2;
+        while (i < n && s.charCodeAt(i) !== 10) i++;
+        emit(" ".repeat(i - st));
+        continue;
+      }
+      if (c === 47 && d === 42) {
+        const st = i; i += 2;
+        while (i < n && !(s.charCodeAt(i) === 42 && s.charCodeAt(i + 1) === 47)) i++;
+        if (i < n) i += 2;
+        emit(blankSpacesKeepNl(s, st, i));
+        continue;
+      }
+      if (c === 34 || c === 39 || c === 96) {
+        if (lastChar === "[" && lastBracketPart >= 0 && bracketCanIndex) {
+          let j = i + 1, ok = true;
+          while (j < n && s.charCodeAt(j) !== c) {
+            const ch = s.charCodeAt(j);
+            if (ch === 92 || (c === 96 && ch === 36 && s.charCodeAt(j + 1) === 123)) { ok = false; break; }
+            j++;
+          }
+          const prop = ok && j < n ? s.slice(i + 1, j) : "";
+          if (ok && j < n && prop.length > 0 && isIdStart(prop.charCodeAt(0)) && [...prop].every((ch, idx) => idx === 0 || isIdPart(ch.charCodeAt(0)))) {
+            let k = j + 1;
+            while (k < n && isWs(s.charCodeAt(k))) k++;
+            if (s.charCodeAt(k) === 93) {
+              // Replace optional-chaining `?.` immediately before `[` with spaces, and `[` with `.`.
+              let p = lastBracketPart - 1, foundDot = -1;
+              while (p >= 0 && /^\s+$/.test(parts[p])) p--;
+              if (p >= 0 && parts[p] === ".") {
+                foundDot = p; p--;
+                while (p >= 0 && /^\s+$/.test(parts[p])) p--;
+                if (p >= 0 && parts[p] === "?") { parts[p] = " "; parts[foundDot] = " "; }
+              }
+              parts[lastBracketPart] = ".";
+              emit(prop + blankKeepNl(s, i + 1, k + 1));
+              i = k + 1; canRegex = false; lastChar = "a"; lastWasValue = true; lastBracketPart = -1; noteTok("a");
+              continue;
+            }
+          }
+        }
+        if (c === 96) { emit("`"); i++; readTpl(); continue; }
+        const st = i; i++;
+        while (i < n && s.charCodeAt(i) !== c) { if (s.charCodeAt(i) === 92) i += 2; else i++; }
+        if (i < n) i++;
+        emit(s[st] + blankSpacesKeepNl(s, st + 1, Math.max(st + 1, i - 1)) + (i - 1 > st ? s[i - 1] : ""));
+        canRegex = false; lastChar = s[st]; lastWasValue = true; noteTok(s[st]);
+        continue;
+      }
+      if (c === 47 && canRegex) {
+        const st = i; i++;
+        let inCls = false;
+        while (i < n) {
+          const ch = s.charCodeAt(i);
+          if (ch === 92) { i += 2; continue; }
+          if (ch === 91) inCls = true;
+          else if (ch === 93) inCls = false;
+          else if (ch === 47 && !inCls) { i++; break; }
+          i++;
+        }
+        let fl = i;
+        while (fl < n && ((s.charCodeAt(fl) >= 65 && s.charCodeAt(fl) <= 90) || (s.charCodeAt(fl) >= 97 && s.charCodeAt(fl) <= 122))) fl++;
+        emit("/" + blankSpacesKeepNl(s, st + 1, Math.max(st + 1, i - 1)) + "/" + s.slice(i, fl));
+        i = fl; canRegex = false; lastChar = "/"; lastWasValue = true; noteTok("/");
+        continue;
+      }
+      if (isIdStart(c)) {
+        const st = i; i++;
+        while (i < n && isIdPart(s.charCodeAt(i))) i++;
+        const id = s.slice(st, i);
+        emit(id);
+        const kw = REGEX_KW.has(id);
+        canRegex = kw; lastChar = "a"; lastWasValue = !kw; noteTok(kw ? "k" : "a");
+        continue;
+      }
+      if (c >= 48 && c <= 57) {
+        const st = i; i++;
+        while (i < n && (isIdPart(s.charCodeAt(i)) || s.charCodeAt(i) === 46)) i++;
+        emit(s.slice(st, i));
+        canRegex = false; lastChar = "0"; lastWasValue = true; noteTok("0");
+        continue;
+      }
+      const ch = s[i];
+      if (c === 123) { brace++; emit(ch); i++; canRegex = true; lastChar = ch; lastWasValue = false; noteTok(ch); continue; }
+      if (c === 125) {
+        brace--;
+        if (tpl.length && brace === tpl[tpl.length - 1]) { tpl.pop(); emit(ch); i++; readTpl(); continue; }
+        emit(ch); i++; canRegex = true; lastChar = ch; lastWasValue = false; noteTok(ch); continue;
+      }
+      if (c === 91) {
+        bracketCanIndex = lastWasValue || (prev1 === "." && prev2 === "?");
+        lastBracketPart = parts.length;
+      }
+      emit(ch); i++;
+      if (!isWs(c)) {
+        canRegex = c !== 41 && c !== 93;
+        lastChar = ch;
+        lastWasValue = c === 41 || c === 93;
+        noteTok(ch);
+      }
+    }
+    return { text: parts.join(""), brace, tplDepth: tpl.length };
+  };
+  const balancedEnd = (text, openIdx, openCh, closeCh) => {
+    let depth = 0;
+    for (let i = openIdx; i < text.length; i++) {
+      if (text[i] === openCh) depth++;
+      else if (text[i] === closeCh && --depth === 0) return i;
+    }
+    return -1;
+  };
+  const splitTop = (expr, sep) => {
+    const out = [];
+    let p = 0, b = 0, k = 0, start = 0;
+    for (let i = 0; i < expr.length; i++) {
+      const ch = expr[i];
+      if (ch === "(") p++; else if (ch === ")") p--;
+      else if (ch === "[") b++; else if (ch === "]") b--;
+      else if (ch === "{") k++; else if (ch === "}") k--;
+      else if (ch === sep && p === 0 && b === 0 && k === 0) { out.push(expr.slice(start, i)); start = i + 1; }
+    }
+    out.push(expr.slice(start));
+    return out;
+  };
+  const objectValues = (expr) => {
+    const t = expr.trim();
+    if (!t.startsWith("{") || balancedEnd(t, 0, "{", "}") !== t.length - 1) return [t];
+    const inner = t.slice(1, -1).trim();
+    if (!inner) return [];
+    const vals = [];
+    for (const part of splitTop(inner, ",")) {
+      const e = part.trim();
+      if (!e) continue;
+      if (e.startsWith("...")) { vals.push(...objectValues(e.slice(3))); continue; }
+      let p = 0, b = 0, k = 0, colon = -1;
+      for (let i = 0; i < e.length; i++) {
+        const ch = e[i];
+        if (ch === "(") p++; else if (ch === ")") p--;
+        else if (ch === "[") b++; else if (ch === "]") b--;
+        else if (ch === "{") k++; else if (ch === "}") k--;
+        else if (ch === ":" && p === 0 && b === 0 && k === 0) { colon = i; break; }
+      }
+      vals.push(...(colon >= 0 ? objectValues(e.slice(colon + 1)) : [e]));
+    }
+    return vals;
+  };
+  const stripBalancedCalls = (expr, fnRe) => {
+    let cur = expr, guard = 0;
+    while (guard++ < 32) {
+      fnRe.lastIndex = 0;
+      const m = fnRe.exec(cur);
+      if (!m) break;
+      const open = m.index + m[0].length - 1;
+      const close = balancedEnd(cur, open, "(", ")");
+      if (close < 0) break;
+      cur = cur.slice(0, m.index) + " " + cur.slice(close + 1);
+    }
+    return cur;
+  };
+  const reEsc = (s) => s.replace(/[\\^$.*+?()[\]{}|]/g, "\\$&");
+  const safeErrStrip = (expr, nameRe) => expr.replace(
+    new RegExp(`(?<![.\\w$])(?:${nameRe})\\s*(?:\\?\\.|\\.)\\s*(?:translation_domain|translation_key|code|translation_placeholders(?!\\s*(?:\\?\\.|\\.)))\\b`, "g"),
+    " "
+  );
+  const extractParamName = (rawParam) => {
+    const p = rawParam.trim();
+    const id = /^([A-Za-z_$][\w$]*)$/.exec(p);
+    if (id) return { name: id[1], msgDestructure: false };
+    if (p.startsWith("{")) {
+      return { name: null, msgDestructure: /(?:^|[{,\s])message(?:\s*:|\s*[}=,])/.test(p) };
+    }
+    return { name: null, msgDestructure: false };
+  };
+  const lineIndex = (text) => {
+    const nl = [];
+    for (let i = 0; i < text.length; i++) if (text.charCodeAt(i) === 10) nl.push(i);
+    return (idx) => {
+      let lo = 0, hi = nl.length;
+      while (lo < hi) { const mid = (lo + hi) >> 1; if (nl[mid] < idx) lo = mid + 1; else hi = mid; }
+      return lo + 1;
+    };
+  };
+  const collectCatchScopes = (text) => {
+    const scopes = [];
+    // try { ... } catch (param) { ... }
+    const tryCatch = /\bcatch\s*\(/g;
+    let m;
+    while ((m = tryCatch.exec(text)) !== null) {
+      if (text[m.index - 1] === ".") continue;
+      const pOpen = m.index + m[0].length - 1;
+      const pClose = balancedEnd(text, pOpen, "(", ")");
+      if (pClose < 0) continue;
+      let bOpen = pClose + 1;
+      while (bOpen < text.length && isWs(text.charCodeAt(bOpen))) bOpen++;
+      if (text[bOpen] !== "{") continue;
+      const bClose = balancedEnd(text, bOpen, "{", "}");
+      if (bClose < 0) continue;
+      const p = extractParamName(text.slice(pOpen + 1, pClose));
+      scopes.push({ start: bOpen, end: bClose + 1, name: p.name, msgAt: p.msgDestructure ? pOpen : -1 });
+    }
+    // .catch(handler)
+    const dotCatch = /(?:\?\.|\.)\s*catch\s*(?:\?\.)?\s*\(/g;
+    while ((m = dotCatch.exec(text)) !== null) {
+      const cOpen = m.index + m[0].length - 1;
+      const cClose = balancedEnd(text, cOpen, "(", ")");
+      if (cClose < 0) continue;
+      const arg = text.slice(cOpen + 1, cClose);
+      const lead = /^\s*(?:async\s+)?/.exec(arg)[0].length;
+      const rest = arg.slice(lead);
+      let pRaw = null, bodyStart = cOpen + 1 + lead;
+      if (rest.startsWith("function")) {
+        const fp = /^function\s*(?:[A-Za-z_$][\w$]*)?\s*\(/.exec(rest);
+        if (fp) {
+          const pOpen = bodyStart + fp[0].length - 1;
+          const pClose = balancedEnd(text, pOpen, "(", ")");
+          if (pClose >= 0) { pRaw = text.slice(pOpen + 1, pClose); bodyStart = pClose + 1; }
+        }
+      } else if (rest.startsWith("(")) {
+        const pClose = balancedEnd(text, bodyStart, "(", ")");
+        if (pClose >= 0 && /^\s*=>/.test(text.slice(pClose + 1, cClose))) {
+          pRaw = text.slice(bodyStart + 1, pClose);
+          bodyStart = pClose + 1 + /^\s*=>/.exec(text.slice(pClose + 1, cClose))[0].length;
+        }
+      } else {
+        const arrow = /^([A-Za-z_$][\w$]*)\s*=>/.exec(rest);
+        if (arrow) { pRaw = arrow[1]; bodyStart += arrow[0].length; }
+      }
+      if (pRaw !== null) {
+        const firstParam = splitTop(pRaw, ",")[0] || "";
+        const p = extractParamName(firstParam);
+        scopes.push({ start: bodyStart, end: cClose, name: p.name, msgAt: p.msgDestructure ? cOpen : -1 });
+      }
+    }
+    return scopes;
+  };
+  const functionScopes = (text) => {
+    // Returns top-level function/method blocks (depth 0 functions, depth 1 class methods).
+    const ranges = [];
+    const stack = [];
+    let classDepth = -1;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (ch === "{") {
+        if (stack.length === 0 && /\bclass\s+[A-Za-z_$][\w$]*(?:\s+extends\s+[\w$.]+)?\s*$/.test(text.slice(Math.max(0, i - 80), i))) {
+          classDepth = 0;
+        }
+        const isFn = (classDepth < 0 && stack.length === 0) || (classDepth >= 0 && stack.length === classDepth + 1);
+        stack.push({ start: i, isFn });
+      } else if (ch === "}" && stack.length) {
+        const top = stack.pop();
+        if (top.isFn) ranges.push({ start: top.start, end: i + 1 });
+        if (classDepth >= 0 && stack.length === classDepth) classDepth = -1;
+      }
+    }
+    return ranges;
+  };
+  const STMT_START_RE = /^(?:const|let|var|return|if|for|while|try|catch|finally|throw|switch|function|class)(?![\w$])|^[A-Za-z_$][\w$]*\s*=(?![=>])/;
+  const readStmtSlice = (text, start) => {
+    let p = 0, b = 0, k = 0;
+    for (let i = start; i < text.length; i++) {
+      const ch = text[i];
+      if (ch === ";" && p === 0 && b === 0 && k === 0) return text.slice(start, i);
+      if (ch === "(") p++;
+      else if (ch === ")") p = Math.max(0, p - 1);
+      else if (ch === "[") b++;
+      else if (ch === "]") b = Math.max(0, b - 1);
+      else if (ch === "{") k++;
+      else if (ch === "}") {
+        if (k === 0 && p === 0 && b === 0) return text.slice(start, i);
+        k--;
+      } else if (ch === "\n" && p === 0 && b === 0 && k === 0) {
+        const soFar = text.slice(start, i).trimEnd();
+        const prev = soFar ? soFar[soFar.length - 1] : "=";
+        if (!/[=?:,&|^!~<>*/%+-]/.test(prev) || /(?:\+\+|--)$/.test(soFar)) {
+          let j = i + 1;
+          while (j < text.length && isWs(text.charCodeAt(j))) j++;
+          if (STMT_START_RE.test(text.slice(j))) return text.slice(start, i);
+        }
+      }
+    }
+    return text.slice(start);
+  };
+  const stripFnBlocks = (rhs) => {
+    let out = "", i = 0;
+    while (i < rhs.length) {
+      if (rhs[i] === "=" && rhs[i + 1] === ">") {
+        out += "=>";
+        i += 2;
+        let j = i;
+        while (j < rhs.length && isWs(rhs.charCodeAt(j))) j++;
+        if (rhs[j] === "{") {
+          const close = balancedEnd(rhs, j, "{", "}");
+          if (close >= 0) { out += " "; i = close + 1; continue; }
+        }
+        continue;
+      }
+      if (rhs.startsWith("function", i) && (i === 0 || !isIdPart(rhs.charCodeAt(i - 1))) && !isIdPart(rhs.charCodeAt(i + 8))) {
+        let j = i + 8;
+        while (j < rhs.length && isWs(rhs.charCodeAt(j))) j++;
+        while (j < rhs.length && isIdPart(rhs.charCodeAt(j))) j++;
+        while (j < rhs.length && isWs(rhs.charCodeAt(j))) j++;
+        if (rhs[j] === "(") {
+          const pClose = balancedEnd(rhs, j, "(", ")");
+          if (pClose >= 0) {
+            let b = pClose + 1;
+            while (b < rhs.length && isWs(rhs.charCodeAt(b))) b++;
+            if (rhs[b] === "{") {
+              const close = balancedEnd(rhs, b, "{", "}");
+              if (close >= 0) { out += " "; i = close + 1; continue; }
+            }
+          }
+        }
+      }
+      out += rhs[i++];
+    }
+    return out;
+  };
+  const collectErrorAliases = (scopeText) => {
+    const aliases = new Set();
+    const assignRe = /(?<![.\w$!<>=])(?:(?:const|let|var)\s+)?([A-Za-z_$][\w$]*)\s*=(?![=>])/g;
+    let m;
+    while ((m = assignRe.exec(scopeText)) !== null) {
+      const rhs = stripFnBlocks(readStmtSlice(scopeText, assignRe.lastIndex));
+      if (/(?:\?\.|\.)\s*error\b/.test(rhs)) aliases.add(m[1]);
+    }
+    const destRe = /\{([^{}]*)\}\s*=(?![=>])/g;
+    while ((m = destRe.exec(scopeText)) !== null) {
+      const rhs = stripFnBlocks(readStmtSlice(scopeText, destRe.lastIndex));
+      if (/\b(?:err|error|exc)\b/.test(rhs) && !/\.error\b/.test(rhs)) continue;
+      for (const part of splitTop(m[1], ",")) {
+        const dm = /^\s*error\s*(?::\s*([A-Za-z_$][\w$]*))?\s*(?:=[\s\S]*)?$/.exec(part);
+        if (dm) aliases.add(dm[1] || "error");
+      }
+    }
+    return aliases;
+  };
+  const SAFE_HELPER_RE = /\b(?:serviceFailureText|failedCall)\s*\(/g;
+  const scanSpliceSites = (src, opts = {}) => {
+    const exemptSft = opts.exemptServiceFailureText !== false;
+    const lex = opts.prelex || lexJsForSplice(src);
+    const hits = { errmsg: [], errfield: [], lexOk: lex.brace === 0 && lex.tplDepth === 0, sftFound: false, sftHasLocalize: false, sftLines: 0 };
+    const lineOf = lineIndex(lex.text);
+    const sftRe = /^function serviceFailureText\([^)]*\)\s*\{/m;
+    const sftM = sftRe.exec(lex.text);
+    let scanText = lex.text;
+    if (sftM) {
+      const open = sftM.index + sftM[0].length - 1;
+      const close = balancedEnd(lex.text, open, "{", "}");
+      if (close >= 0) {
+        const body = lex.text.slice(sftM.index, close + 1);
+        hits.sftFound = true;
+        hits.sftHasLocalize = /hass\.localize\s*\(/.test(body);
+        hits.sftLines = lineOf(close) - lineOf(sftM.index) + 1;
+        if (exemptSft && hits.sftHasLocalize) {
+          const fbRe = /return\s*\(\s*err\s*&&\s*err\.message\s*\)\s*\|\|\s*String\s*\(\s*err\s*\)\s*;/;
+          const fbM = fbRe.exec(body);
+          if (fbM) {
+            const fStart = sftM.index + fbM.index;
+            const fEnd = fStart + fbM[0].length;
+            scanText = lex.text.slice(0, fStart) + blankSpacesKeepNl(lex.text, fStart, fEnd) + lex.text.slice(fEnd);
+          }
+        }
+      }
+    }
+    const pushErr = (idx, why) => hits.errmsg.push(`${lineOf(idx)}: ${why}`);
+    const pushField = (idx, why) => hits.errfield.push(`${lineOf(idx)}: ${why}`);
+    const scopes = collectCatchScopes(scanText);
+    const errNamesAt = (idx) => {
+      const names = new Set(["err", "error", "exc"]);
+      for (const sc of scopes) if (sc.name && idx >= sc.start && idx < sc.end) names.add(sc.name);
+      return [...names].map(reEsc).join("|");
+    };
+    for (const sc of scopes) if (sc.msgAt >= 0) pushErr(sc.msgAt, "catch destructures message");
+    // 1. Property .message on err/error/exc/catch-bound names, or on .error.message
+    let m;
+    const msgRe = /(?<![.\w$])([A-Za-z_$][\w$]*)\s*(?:\?\.|\.)\s*message\b/g;
+    while ((m = msgRe.exec(scanText)) !== null) {
+      const names = new RegExp(`^(?:${errNamesAt(m.index)})$`);
+      if (names.test(m[1])) pushErr(m.index, `${m[1]}.message`);
+    }
+    const errMsgChain = /(?:\?\.|\.)\s*error\s*(?:\?\.|\.)\s*message\b/g;
+    while ((m = errMsgChain.exec(scanText)) !== null) pushErr(m.index, ".error.message");
+    // 2. .toString() on err/error/exc/catch-bound names
+    const toStrRe = /(?<![.\w$])([A-Za-z_$][\w$]*)\s*(?:\?\.|\.)\s*toString\s*(?:\?\.)?\s*\(/g;
+    while ((m = toStrRe.exec(scanText)) !== null) {
+      const names = new RegExp(`^(?:${errNamesAt(m.index)})$`);
+      if (names.test(m[1])) pushErr(m.index, `${m[1]}.toString()`);
+    }
+    // 3. String(...) over error objects, .message, or .error
+    const strRe = /(?<![.\w$])String\s*(?:\?\.)?\s*\(/g;
+    while ((m = strRe.exec(scanText)) !== null) {
+      const open = m.index + m[0].length - 1;
+      const close = balancedEnd(scanText, open, "(", ")");
+      if (close < 0) continue;
+      const nre = errNamesAt(m.index);
+      const arg = safeErrStrip(stripBalancedCalls(scanText.slice(open + 1, close), SAFE_HELPER_RE), nre);
+      if (new RegExp(`(?<![.\\w$])(?:${nre})\\b|(?:\\?\\.|\\.)\\s*(?:message|error)\\b`).test(arg)) {
+        pushErr(m.index, "String(err)");
+      }
+    }
+    // 4. Template literal ${...} splicing an error object
+    const tplRe = /\$\{/g;
+    while ((m = tplRe.exec(scanText)) !== null) {
+      const close = balancedEnd(scanText, m.index + 1, "{", "}");
+      if (close < 0) continue;
+      const nre = errNamesAt(m.index);
+      const inner = safeErrStrip(stripBalancedCalls(scanText.slice(m.index + 2, close), SAFE_HELPER_RE), nre);
+      if (new RegExp(`(?<![.\\w$])(?:${nre})\\b`).test(inner)) pushErr(m.index, "${err}");
+    }
+    // 4b. Implicit string coercion / binary + concatenation: err + "", "" + err, (err) + "", text + err, err += ..., s += err
+    const coerceRhsRe = /(?:(?<![.\w$)\]])\(\s*(?:\(\s*)*([A-Za-z_$][\w$]*)\s*\)(?:\s*\))*|(?<![.\w$])([A-Za-z_$][\w$]*))\s*(?:\+(?![=+])|\+=)/g;
+    while ((m = coerceRhsRe.exec(scanText)) !== null) {
+      const id = m[1] || m[2];
+      const names = new RegExp(`^(?:${errNamesAt(m.index)})$`);
+      if (names.test(id)) pushErr(m.index, `${id} + ""`);
+    }
+    const coerceLhsRe = /(?:["'`\w$)\]]\s*\+(?![=+])|\+=)\s*(?:\(\s*)*([A-Za-z_$][\w$]*)\b(?!\s*(?:\?\.|\.))/g;
+    while ((m = coerceLhsRe.exec(scanText)) !== null) {
+      const names = new RegExp(`^(?:${errNamesAt(m.index)})$`);
+      if (names.test(m[1])) pushErr(m.index, `"" + ${m[1]}`);
+    }
+    // 5. Destructuring { message } = err
+    const destMsgRe = /\{([^{}]*)\}\s*=(?![=>])/g;
+    while ((m = destMsgRe.exec(scanText)) !== null) {
+      if (!/(?:^|[,\s])message(?:\s*:|\s*[}=,]|\s*$)/.test(m[1])) continue;
+      const rhs = stripFnBlocks(readStmtSlice(scanText, destMsgRe.lastIndex));
+      const nre = errNamesAt(m.index);
+      if (new RegExp(`(?<![.\\w$])(?:${nre})\\b|(?:\\?\\.|\\.)\\s*error\\b`).test(rhs)) pushErr(m.index, "{ message } = err");
+    }
+    // 6. L(key, vars): raw error objects (js-errmsg) and .error / 1-hop aliases (js-errfield)
+    const fnRanges = functionScopes(scanText);
+    const aliasesCache = new Map();
+    const aliasesAt = (idx) => {
+      const hit = fnRanges.find((r) => idx >= r.start && idx < r.end);
+      const key = hit ? hit.start : -1;
+      if (!aliasesCache.has(key)) aliasesCache.set(key, collectErrorAliases(hit ? scanText.slice(hit.start, hit.end) : scanText));
+      return aliasesCache.get(key);
+    };
+    const lCallRe = /(?<!\.)(?<![\w$])L\s*\(/g;
+    while ((m = lCallRe.exec(scanText)) !== null) {
+      const open = m.index + m[0].length - 1;
+      const close = balancedEnd(scanText, open, "(", ")");
+      if (close < 0) continue;
+      const args = splitTop(scanText.slice(open + 1, close), ",");
+      if (args.length < 2) continue;
+      const nre = errNamesAt(m.index);
+      const aliases = aliasesAt(m.index);
+      const aliasRe = aliases.size ? new RegExp(`(?<![.\\w$])(?:${[...aliases].map(reEsc).join("|")})\\b`) : null;
+      for (const rawVal of objectValues(args[1])) {
+        const val = safeErrStrip(stripBalancedCalls(rawVal, SAFE_HELPER_RE), nre);
+        if (/(?:\?\.|\.)\s*error\b/.test(val)) pushField(m.index, "L(..., { .error })");
+        else if (aliasRe && aliasRe.test(val)) pushField(m.index, "L(..., { errorAlias })");
+        if (new RegExp(`(?<![.\\w$])(?:${nre})\\b`).test(val)) pushErr(m.index, "L(..., { err })");
+      }
+    }
+    return hits;
+  };
+  const liveLex = lexJsForSplice(cardSrc);
+  const live = scanSpliceSites(cardSrc, { prelex: liveLex });
+  check("untranslated-splice precondition: card lexes cleanly and serviceFailureText is bounded with hass.localize",
+    live.lexOk && live.sftFound && live.sftHasLocalize && live.sftLines > 0 && live.sftLines < 40,
+    JSON.stringify({ lexOk: live.lexOk, sftFound: live.sftFound, sftHasLocalize: live.sftHasLocalize, sftLines: live.sftLines }));
+  check("js-errmsg: no raw err.message / String(err) / exception text splice outside serviceFailureText",
+    live.errmsg.length === 0, live.errmsg.join(" | "));
+  check("js-errfield: no .error field spliced into L(key, vars)",
+    live.errfield.length === 0, live.errfield.join(" | "));
+  // Mutation control on the live card: dropping the serviceFailureText exemption must flag its fallback line.
+  const unexempt = scanSpliceSites(cardSrc, { prelex: liveLex, exemptServiceFailureText: false });
+  check("mutation control: removing serviceFailureText exemption makes js-errmsg flag its fallback",
+    unexempt.errmsg.length >= 2 && unexempt.errmsg.some((h) => h.includes("err.message")) && unexempt.errmsg.some((h) => h.includes("String(err)")),
+    unexempt.errmsg.join(" | "));
+  // Mutation control: an extra err.message or binary + err splice inside serviceFailureText must not be blanked.
+  const sftExtra = cardSrc.replace("if (text) return text;", 'if (text) return text + " " + err.message;');
+  const sftExtraHits = scanSpliceSites(sftExtra);
+  const sftConcatLhs = cardSrc.replace("if (text) return text;", "if (text) return text + err;");
+  const sftConcatLhsHits = scanSpliceSites(sftConcatLhs);
+  const sftConcatRhs = cardSrc.replace("if (text) return text;", "if (text) return err + text;");
+  const sftConcatRhsHits = scanSpliceSites(sftConcatRhs);
+  check("mutation control: extra err.message or + err splice inside serviceFailureText is caught by js-errmsg",
+    sftExtra !== cardSrc && sftExtraHits.errmsg.some((h) => h.includes("err.message"))
+    && sftConcatLhs !== cardSrc && sftConcatLhsHits.errmsg.length > 0
+    && sftConcatRhs !== cardSrc && sftConcatRhsHits.errmsg.length > 0,
+    `extra=[${sftExtraHits.errmsg.join(", ")}] lhs=[${sftConcatLhsHits.errmsg.join(", ")}] rhs=[${sftConcatRhsHits.errmsg.join(", ")}]`);
+  // Planted-defect controls in the live card (one in a new method, one in an existing method).
+  const plantedA = cardSrc.replace(/^class ManualPlan \{\n/m, (hdr) => `${hdr}  planted(err) {\n    return L("errors.could_not_save", { err: (err && err.message) || err });\n  }\n`);
+  const plantedBoth = plantedA.replace(/^  async run\(\) \{\n/m, (hdr) => `${hdr}    return L("errors.could_not_simulate", { err: first.error });\n`);
+  const livePlanted = scanSpliceSites(plantedBoth);
+  check("planted live control: js-errmsg catches a planted err.message splice and js-errfield catches a planted first.error splice",
+    plantedA !== cardSrc && plantedBoth !== plantedA
+    && livePlanted.errmsg.some((h) => h.includes("err.message"))
+    && livePlanted.errfield.some((h) => h.includes("L(..., { .error })")),
+    `errmsg=[${livePlanted.errmsg.join(", ")}] errfield=[${livePlanted.errfield.join(", ")}]`);
+  // Domain corpus (alternate spellings, quotes, optional chaining, catch names, multiline, 1-hop aliases).
+  const wrap = (body) => `function serviceFailureText(hass, err) {\n  if (hass && typeof hass.localize === "function") return hass.localize("k", {});\n  return (err && err.message) || String(err);\n}\nclass Box {\n  m(err, error, exc, first, res, key, val, reason, hass, p) {\n    ${body}\n  }\n}\n`;
+  const badErrmsg = [
+    "return err.message;",
+    "return err?.message;",
+    'return err["message"];',
+    "return err['message'];",
+    "return err[`message`];",
+    "return err\n      .message;",
+    "return String(err);",
+    "return String((err && err.message) || err);",
+    "return err.toString();",
+    "return `${err}`;",
+    'return err + "";',
+    'return "" + err;',
+    'return (err) + "";',
+    'return (( err )) + "";',
+    'return "" + (err);',
+    'return "" + (( err ));',
+    'return text + err;',
+    'return err + text;',
+    'let out = ""; out += err;',
+    'let out = ""; out += (err);',
+    "try { f(); } catch (boom) { return boom.message; }",
+    "try { f(); } catch (boom) { return String(boom); }",
+    "try { f(); } catch (e) { return e.message; }",
+    "try { f(); } catch (e) { return String(e); }",
+    "try { f(); } catch ({ message }) { return message; }",
+    "p.catch((boom) => boom.message);",
+    "p.catch((boom) => String(boom));",
+    "p.catch(({ message }) => message);",
+    "const { message } = err; return message;",
+    "const { message } =\n  err;\nreturn message;",
+    'return L("errors.could_not_save", { err: (err && err.message) || err });',
+    'return L("errors.could_not_save", { err: String(err) });',
+    'return L("errors.could_not_save", { err });',
+    'return L("errors.could_not_save", { err: err });',
+    "return error.message;",
+    "return exc.message;",
+    "return res.error.message;",
+  ];
+  const missedErrmsg = badErrmsg.filter((b) => scanSpliceSites(wrap(b)).errmsg.length === 0);
+  check(`js-errmsg domain corpus catches all ${badErrmsg.length} planted exception-splice spellings`,
+    missedErrmsg.length === 0, missedErrmsg.join(" | "));
+  const badErrfield = [
+    'return L("errors.could_not_simulate", { err: first.error });',
+    'return L("errors.could_not_simulate", { err: first?.error });',
+    'return L("errors.could_not_simulate", { err: first["error"] });',
+    "return L(\"errors.could_not_simulate\", { err: first['error'] });",
+    "return L(\"errors.could_not_simulate\", { err: first[`error`] });",
+    'return L(\n      "errors.could_not_simulate",\n      { err: first.error }\n    );',
+    'return L("errors.could_not_simulate", { err: (first && first.error) || "" });',
+    'return L("errors.could_not_simulate", { err: `${first.error}` });',
+    'return L("advisor.apply_failed", { error: first.error });',
+    'const msg = first.error; return L("errors.could_not_simulate", { err: msg });',
+    'const msg =\n  first.error;\nreturn L("errors.could_not_simulate", { err: msg });',
+    'const msg =\n  tmp = first.error;\nreturn L("errors.could_not_simulate", { err: msg });',
+    'const msg = (\n  first.error\n);\nreturn L("errors.could_not_simulate", { err: msg });',
+    'const msg = key\n  ? first.error\n  : "fallback";\nreturn L("errors.could_not_simulate", { err: msg });',
+    'const f = () => { const msg = first.error; return L("errors.could_not_simulate", { err: msg }); };',
+    'const { error } = first; return L("errors.could_not_simulate", { err: error });',
+    'const { error } = first; return L("errors.could_not_simulate", { error });',
+    'const { error: msg } = first; return L("errors.could_not_simulate", { err: msg });',
+    "return L(key, { err: first.error });",
+  ];
+  const missedErrfield = badErrfield.filter((b) => scanSpliceSites(wrap(b)).errfield.length === 0);
+  check(`js-errfield domain corpus catches all ${badErrfield.length} planted .error-splice spellings`,
+    missedErrfield.length === 0, missedErrfield.join(" | "));
+  const cleanSpellings = [
+    'return failedCall(hass, "errors.could_not_save", err);',
+    "return serviceFailureText(hass, err);",
+    'return L("errors.no_answer");',
+    "return L(CONFIG_CHECKS[key].error);",
+    'return L("errors.could_not_save", { err: reason, error: reason });',
+    "return String(val);",
+    "return `component.${err.translation_domain}.exceptions.${err.translation_key}.message`;",
+    '// err.message String(err) L("errors.x", { err: first.error })',
+    '/* err.message String(err) L("errors.x", { err: first.error }) */',
+    "try { f(); } catch (e) { return null; }",
+    "p.catch(() => {});",
+    'const msg = "err.message"; return msg;',
+    'return L(key, { err: serviceFailureText(hass, err) });',
+    "const edgeKey = (e) => `${e[0]}>${e[1]}`; return edgeKey;",
+    "const m = /err\\.message|String\\(err\\)/; return m;",
+    'const xs = ["message"]; return xs;',
+    'const k = "prefix:" + err.translation_key; return k;',
+    'const k = "prefix:" + serviceFailureText(hass, err); return k;',
+    'const k = serviceFailureText(hass, err) + "!"; return k;',
+    'const f = () => { const msg = first.error; return msg; }; return L("errors.x", { err: f });',
+  ];
+  const falsePos = cleanSpellings.filter((b) => {
+    const r = scanSpliceSites(wrap(b));
+    return r.errmsg.length > 0 || r.errfield.length > 0;
+  });
+  check(`null control: all ${cleanSpellings.length} clean spellings pass both js-errmsg and js-errfield`,
+    falsePos.length === 0, falsePos.join(" | "));
+}
+
+// R12-OWNER-CARD-MODULES, part 1: a service call and what is said of its outcome have one owner each.
+// `ruleSites`: the card's code lines (a comment may name a rule) that write a rule out. `want` counts the
+// owner and the sites that ask something else, which `why` names.
+const cardCode = cardSrc.split("\n").filter((l) => !/^\s*(?:\/\/|\*|\/\*)/.test(l)).join("\n");
+const ruleSites = (rules) => {
+  for (const [what, [rule, want, why = ""]] of Object.entries(rules)) {
+    const sites = (cardCode.match(rule) || []).length;
+    const where = want === 0 ? "nowhere" : want === 1 ? "once" : `in its owner and for ${why}`;
+    check(`the card writes the rule for ${what} ${where}`, sites === want, `${sites} places, not ${want}`);
+  }
+};
+const cardOwner = (name) => { try { return fn(name); } catch (_) { return () => `${name} is not defined`; } };
+{
+  ruleSites({
+    "calling a service of this integration": [/callService\(\s*"heatpump_optimizer"|callService\.bind/g, 1],
+    "a layout save": [/"apply_topology"/g, 1],
+    "where the reader has put the boxes": [/typeof topo\.positions/g, 1],
+    "the tone of the What-if line": [/out\.className = \W?wi-result/g, 2, "the simulation's result, which is markup"],
+    "an advice that was refused": [/"advisor\.apply_failed", err/g, 1],
+    "how long a second press is waited for": [/\b8000\b/g, 1],
+    "a value kept in this browser": [/localStorage\.(?:get|set)Item/g, 2, "the other direction"],
+    "the setup page's status line": [/\.textContent = this\.(?:host\.setup\.)?note\b/g, 3, "a page not drawn yet and the picker's own line"],
+    "a dialog page from its top": [/(?:dialog|this)\.scroll = 0;/g, 4, "opening, closing and the inbox's own redraw"],
+  });
+  const quiet = { stopPropagation() {}, preventDefault() {} };
+  const clicked = async (c, sel, pick = () => true) => {
+    const el = c.shadowRoot.querySelectorAll(sel).find(pick);
+    if (!el) return null;
+    await Promise.all((el._listeners.click || []).map((f) => f({ ...quiet, target: el, currentTarget: el, detail: 1 })));
+    return el;
+  };
+  const lineOf = (c, sel) => (c.shadowRoot.querySelector(sel) || {}).textContent || "";
+
+  // The inbox: an advice that was taken says so on the status line.
+  const inbox = build(restartStates());
+  inbox._hass = mkHass(inbox._hass.states, () => ({}));
+  inbox._onCardClick({});
+  inbox.dialog.page = "advisor";
+  inbox._render();
+  await clicked(inbox, '[data-act="adopt_refit"]');
+  check("an advice that was taken says so on the status line", lineOf(inbox, ".setup-result") === fn("L")("advisor.restarted"), lineOf(inbox, ".setup-result"));
+
+  // The picker's question stands on the page's status line as well as in the picker.
+  const armed = mkSetup({ slots: setupTopo().slots.map((s) => (s.place === "buffer_tank" ? { ...s, entity: "sensor.tank" } : s)) });
+  const slot = armed.plan.attrRaw("setup_topology").slots.find((s) => s.entity === "sensor.tank");
+  armed._hass.callService = async () => {};
+  armed.setup.openPicker(slot.key, false);
+  armed._render();
+  const list = armed.shadowRoot.querySelector(".sp-select");
+  list.value = "";
+  (list._listeners.change || []).forEach((f) => f({ ...quiet, currentTarget: list, target: list }));
+  // The lapse is run by hand: every timer set while `run` runs, with its delay.
+  const timersOf = async (run) => {
+    const had = ctx.setTimeout, set = [];
+    ctx.setTimeout = (f, ms) => { set.push([f, ms]); return set.length; };
+    try { await run(); } finally { ctx.setTimeout = had; }
+    return set;
+  };
+  const clearing = await timersOf(() => clicked(armed, ".sp-save"));
+  check("the picker's question before it empties a slot is on the status line and in the picker",
+    armed.setup.pendingClear === true && !!armed.setup.note && lineOf(armed, ".setup-result") === armed.setup.note && lineOf(armed, ".sp-note") === armed.setup.note,
+    `${armed.setup.note} | ${lineOf(armed, ".setup-result")} | ${lineOf(armed, ".sp-note")}`);
+  const saver = build(slotStates, { what_if: true });
+  saver.dialog.open();
+  saver._hass = mkHass(saver._hass.states, () => ({}));
+  saver.shadowRoot.querySelector(".wi-day-end").value = "20:00";
+  called = null;
+  const saving = await timersOf(() => saver.whatIf.onSaveSchedule(quiet));
+  const asks = [armed.setup.pendingClear, saver.whatIf.pendingSave].join();
+  for (const [f, ms] of [...clearing, ...saving]) if (ms === 8000) f();
+  check("both second presses are waited for eight seconds, and asked for anew after that",
+    asks === "true,true" && [clearing, saving].every((set) => set.filter(([, ms]) => ms === 8000).length === 1)
+    && !armed.setup.pendingClear && !saver.whatIf.pendingSave, `${asks} then ${armed.setup.pendingClear},${saver.whatIf.pendingSave}; ${[...clearing, ...saving].map((t) => t[1])}`);
+  await timersOf(() => saver.whatIf.onSaveSchedule(quiet));
+  check("... so a press after the lapse saves nothing", called === null && saver.whatIf.pendingSave === true, JSON.stringify(called));
+
+  // A browser that refuses its storage: the card draws, and a choice holds until the next load.
+  const storage = ctx.localStorage, no = () => { throw new Error("storage is off"); };
+  const refusing = (which, run) => {
+    ctx.localStorage = { getItem: (k) => storage.getItem(k), setItem: (k, v) => storage.setItem(k, v), ...which };
+    try { return run(); } catch (err) { return `threw ${err.message}`; } finally { ctx.localStorage = storage; }
+  };
+  const drawn = refusing({ getItem: no }, () => { const c = build(slotStates); return `${cardOwner("storedText")("x")} ${!!c.shadowRoot.querySelector(".chartwrap svg")}`; });
+  check("a browser that refuses to read its storage does not stop the card", drawn === "null true", String(drawn));
+  const kept = refusing({ setItem: no }, () => { const c = build(slotStates); c.legend.hidden = { price: true }; c.legend.save(); cardOwner("storeText")("x", "1"); return JSON.stringify(c.legend.hidden); });
+  check("a browser that refuses to store does not stop it either", kept === '{"price":true}', String(kept));
+
+  // Another tab opens at its top.
+  const tabs = build(slotStates);
+  tabs._onCardClick({});
+  tabs.dialog.scroll = 140;
+  await clicked(tabs, ".dlg-tab", (e) => e.dataset.page === "setup");
+  check("another tab opens at its top", tabs.dialog.page === "setup" && tabs.dialog.scroll === 0, `${tabs.dialog.page} at ${tabs.dialog.scroll}`);
+
+  // The hand-made plan's two calls share one sender: a refusal is said in red, under the call's own words.
+  const said = [];
+  for (const [act, key] of [["apply", "errors.could_not_apply"], ["clear", "errors.could_not_clear"]]) {
+    const c = build(slotStates, { what_if: true });
+    c._onCardClick({});
+    c._hass.callService = async () => { throw new Error("no such plan"); };
+    let line = [];
+    c.manual.slotResult = (...a) => { line = a; };
+    c.manual[act]();
+    await new Promise((done) => setTimeout(done, 0));
+    said.push(line[1] === "dearer" && line[0] === fn("failedCall")(c._hass, key, new Error("no such plan")) ? "" : `${act}: ${line}`);
+  }
+  check("a hand-made plan that was refused says why, applied or cleared", said.every((t) => t === ""), said.join(" "));
+
+  // A press on the chart beside the lanes is no press on a lane.
+  const lanes = build(slotStates, { what_if: true });
+  lanes._onCardClick({});
+  const svg = lanes.shadowRoot.querySelector(".chartwrap svg"), geom = fn("geomOfChart")(lanes, svg);
+  const beside = { ...quiet, clientX: geom.plotL + geom.plotW / 2, clientY: 0, target: { dataset: {} } };
+  const onLane = { ...beside, target: { dataset: { channel: "space" } } };
+  const menuAfter = (ev) => { lanes.lanes.closeMenu(); (svg._listeners.contextmenu || []).forEach((f) => f(ev)); return !!lanes.shadowRoot.querySelector(".slot-menu"); };
+  const menus = [menuAfter(beside), menuAfter(onLane)].join();
+  lanes.lanes.closeMenu();
+  (svg._listeners.pointerdown || []).forEach((f) => f(beside));
+  check("a press beside the lanes opens no menu and starts no drag, and one on a lane opens it", menus === "false,true" && !lanes.lanes.drag, `${menus} ${JSON.stringify(lanes.lanes.drag)}`);
+
+  // Every button of the panel stops its press and reads the open fields before it acts.
+  const pressed = [];
+  for (const name of ["onAddWindow", "onAddQuietWindow", "onApplySlots", "onSaveSchedule"]) {
+    const c = build(slotStates, { what_if: true });
+    c.dialog.open();
+    c._hass = mkHass(c._hass.states);
+    c.shadowRoot.querySelector(".wi-win-start").value = "05:15";
+    let stopped = 0;
+    await c.whatIf[name]({ stopPropagation() { stopped++; }, preventDefault() {} });
+    const start = c.whatIf.draft().dhwWindows[0].start;
+    if (!stopped || start !== "05:15") pressed.push(`${name}: stopped ${stopped}, start ${start}`);
+  }
+  check("each of the panel's buttons keeps its press and reads what the open fields say", pressed.length === 0, pressed.join("; "));
+}
+
+// R12-OWNER-CARD-MODULES, part 2: what the card reads and draws, one owner for each rule.
+{
+  ruleSites({
+    "the states Home Assistant has sent": [/(?<![\w.])[\w.]*hass\.states\b/g, 8,
+      "PlanSource's two answers before the first states, the away strip's three found entities and the process view, which hands them on"],
+    "a state's attributes": [/\.attributes\b/g, 6, "four readers of a state they have already found"],
+    "the attributes of a statistic": [/attrsOf\((?:this|host\.plan|plan)\.statEntity\(/g, 1],
+    "a sensor silent since Home Assistant started": [/restored === true/g, 1],
+    "the optimizer switch's mode": [/"_optimizer_active"/g, 1],
+    "the ids of the away entities": [/"(?:switch|datetime|binary_sensor)\.heat_pump_optimizer_away\w*"/g, 3, "one line for each of the three"],
+    "an id derived from a plan sensor's": [/planId\.slice\(0, -planSuffix\.length\)/g, 1],
+    "a forecast row's time": [/Date\.parse\(p\.t\);\s*return Number\.isNaN/g, 1],
+    "where the lanes' strip lies": [/plotB - laneInset - /g, 2, "renderChart, which decides it"],
+    "a part of a kind": [/plant\.parts\.(?:find|some)\(\((\w)\) => \1\.kind === [\w"]+\)/g, 1],
+    "the plant's zones": [/\.filter\(\((\w)\) => \1\.kind === "zone"\)/g, 1],
+    "a flow that moves": [/PROCESS_GRID\.minFlowVis/g, 1],
+    "the pump's place on the coupled tanks": [/PLUMBING_CHOICES\.pump_inlet\[0\]/g, 1],
+    "a flow meter's unit": [/PROCESS_FLOW_UNITS\[/g, 1],
+    "a value held between two fixed ends": [/Math\.(?:min|max)\((?:-?[\d.]+|\w+_MAX), *Math\.(?:min|max)\(-?[\d.]+,/g, 0],
+    "a time of day in words": [/hour: "2-digit"/g, 1],
+    "a series that is on the chart": [/s\.visible && s\.hasData/g, 1],
+    "the power of a running step": [/[<>=,(]\s*0\.05\b/g, 1],
+    "the length of a planning step": [/\b15 \* 60(?:000| \* 1000)\b|\b900000\b/g, 1],
+    "a temperature in the process view": [/fmtTemp\(Math\.round\(/g, 1],
+    "two spans that share a moment": [/end <= \w[\w.]* \|\| \w+(?:\.\w+)*\.start >=|end > \w+ && \w+(?:\.\w+)*\.start < /g, 1],
+    "what an event landed on": [/\(ev\.target \|\| \{\}\)\.dataset/g, 1],
+    "the time under the pointer": [/timeAtClientX\([^;]*geomOfChart\(/g, 1],
+    "the least size of a target": [/_targetMinPx\(\) \* unitsPerPx/g, 3, "a port's radius and the chart, which has a scale of its own"],
+    "the share of a boost still ahead": [/\(win\.end - now\) \/ \(win\.end - win\.start\)/g, 1],
+    "a grade out of a hundred": [/\)\}\/100`/g, 1],
+    "a list of days": [/\^\[a-z\]\{2\}\(\?:\[-,\]/g, 1],
+    "the fields of a window's row": [/L\("whatif\.window_start_aria"/g, 1],
+    "the button that drops a window": [/L\("whatif\.remove_window_aria"/g, 1],
+    "an entity id": [/typeof [\w.]+ [!=]== "string" (?:&&|\|\|) !?[\w.]+\.includes\("\."\)/g, 1],
+  });
+  const html = (c) => collect(c.shadowRoot).join("\n");
+
+  // Away: each of the three entities answers for itself, under its own id and under a renamed one.
+  const away = (ids) => {
+    const st = mkStates(DEFAULT_SPACE, DEFAULT_DHW, true);
+    st[ids[0]] = { state: "on", attributes: { unique_id: "entry_away" } };
+    st[ids[1]] = { state: "2026-01-20T17:30:00Z", attributes: { unique_id: "entry_away_return" } };
+    st[ids[2]] = { state: "off", attributes: { unique_id: "entry_away_mode" } };
+    const c = build(st);
+    c._onCardClick({});
+    return (/data-away-return value="([^"]*)"/.exec(html(c)) || [])[1];
+  };
+  const back = [["switch.heat_pump_optimizer_away", "datetime.heat_pump_optimizer_away_return", "binary_sensor.heat_pump_optimizer_away_mode"],
+    ["switch.gone", "datetime.home_again", "binary_sensor.nobody_in"]].map(away).join();
+  check("the away strip shows the return time of its own entity, renamed or not", back === "2026-01-20T17:30,2026-01-20T17:30", back);
+
+  // A statistic is derived from a plan sensor Home Assistant has sent, never from a configured name alone.
+  const advisor = "sensor.other_house_dhw_setpoint_advisor", own = "sensor.other_house_plan_space_heating";
+  const derived = [{}, { [own]: mkStates(DEFAULT_SPACE, DEFAULT_DHW, true)[DEFAULT_SPACE] }].map((sent) =>
+    (build({ [advisor]: { state: "50", attributes: {} }, ...sent }, { space_entity: own }).plan.statEntity("_dhw_setpoint_advisor") || {}).state).join();
+  check("a statistic is not derived from a plan sensor that is not published, and is from one that is", derived === ",50", derived);
+
+  // The process view's meters: 0.6 m³ an hour is 10 litres a minute.
+  const plant = JSON.parse(execFileSync("python3", ["tests/plant_cells.py"], { cwd: path.join(testsDir, ".."), encoding: "utf8", maxBuffer: 1 << 30 }))[0].setup_topology.plant, net = fn("processNetwork")(plant);
+  const flowsOf = (key, state, unit) => {
+    const topo = { slots: [{ key, entity: "sensor.meter" }] };
+    return JSON.stringify(fn("processFlows")(plant, net, fn("processReader")(topo, { "sensor.meter": { state, attributes: { unit_of_measurement: unit } } }), {}));
+  };
+  const metered = ["flow_meter_entity", "house_flow_meter_entity"].map((key) =>
+    [flowsOf(key, "0.6", "m³/h") === flowsOf(key, "10", "L/min"), flowsOf(key, "0.6", "L/min") === flowsOf(key, "10", "L/min")].join()).join(" ");
+  check("a flow meter in m³/h and one in L/min give the same flow, and the unit is read", metered === "true,false true,false", metered);
+  const warm = (state) => {
+    const text = fn("processTempText")(Number(state)), slots = [{ key: "outdoor_temp_entity", entity: "sensor.out" }];
+    const read = fn("processReader")({ slots }, { "sensor.out": { state, attributes: { unit_of_measurement: "°C" } } });
+    const tiles = fn("processTilesHtml")(plant, { ...fn("processFlows")(plant, net, read, {}), segments: net.segments }, read, {});
+    return `${text} ${(/tile-n">([^<]*)</.exec(tiles) || [])[1]}`;
+  };
+  const degrees = ["21.04", "21.06"].map(warm).join(" | ");
+  check("a reading is written to one decimal, in its vessel and in its tile", degrees === "21 °C 21 | 21.1 °C 21.1", degrees);
+
+  // A step runs above 0.05 kW: in the chart's runs, in the editor's own slots and in its cost estimate.
+  const rows = [0, 0.05, 0.05, 2, 2, 0.05].map((kw, i) => ({ t: plan.space_plan.forecast[i].t, price: 1, space_power: kw, dhw_power: 0 }));
+  const dim = structuredClone(slotStates);
+  dim[DEFAULT_SPACE].attributes.forecast = rows;
+  dim[DEFAULT_DHW].attributes.forecast = [];
+  const faint = build(dim, { what_if: true });
+  const spans = (runs) => runs.map((r) => (r.end - r.start) / 900000).join();
+  const running = [spans(Card.slots.runsFrom(rows, "space_power")), spans(faint.manual.draft().space), String(Card.slots.typicalPower(rows, "space_power")), String(faint.manual.costDelta().planned)].join(" ");
+  check("a step at 0.05 kW is not running: in the runs, the editor's slots, the typical power and the cost", running === "2 2 2 1", running);
+
+  const days = ["mo", "tu-fr", "sa, su", "mo,", "monday", ""].map((w) => String(cardOwner("dayList")(w))).join("|");
+  check("dayList: two-letter days, singly, in a list or as a span, and null for any other word", days === "mo|tu-fr|sa,su|null|null|null", days);
+
+  const panel = build(slotStates, { what_if: true });
+  panel._onCardClick({});
+  panel.whatIf.onAddQuietWindow({ stopPropagation() {} });
+  panel.whatIf.onAddQuietWindow({ stopPropagation() {} });
+  const named = ["wi-remove", "wi-quiet-remove"].map((cls) =>
+    [...html(panel).matchAll(new RegExp(`class="${cls}" data-index="(\\d+)"\\s+title="[^"]*" aria-label="([^"]*)"`, "g"))].map((m) => `${m[1]}:${/\d+/.exec(m[2])}`).join()).join(" ");
+  check("the button beside a window names that window, to the reader and to the card", named === "0:1,1:2 0:1,1:2", named);
+
+  const house = fn("processZones")({ parts: ["zone", "buffer", "zone"].map((kind, id) => ({ kind, id })) }).map((p) => p.id).join();
+  check("a plant's zones keep the order they are piped in", house === "0,2", house);
 }
 
 console.log(fails ? `\n${fails} CARD CHECK(S) FAILED` : "\nALL CARD CHECKS PASSED");
 process.exit(fails?1:0);
+

@@ -37,9 +37,10 @@ Two option keys, one spec per action, both in the unchanged
   ``compose`` says so, so the card and one repair issue can say it too.
 
 Where the capacity figure comes from (tvofi, 2026-10-04): a measured figure
-is preferred over the configured fraction. A heat-pump power entity (W or
-kW) supplies the in-window ceiling directly, else a compressor-frequency
-reading scales nameplate by ``hz / hz_max``. Otherwise the configured fraction
+is preferred over the configured fraction, while the pump runs with its
+capacity-limited entity on. A heat-pump power entity (W or kW) supplies the
+in-window ceiling directly, else a compressor-frequency reading scales
+nameplate by ``hz / hz_max``. Otherwise the configured fraction
 is used exactly as configured, including 1.0 meaning "rows shown,
 nothing capped".
 
@@ -56,13 +57,12 @@ from typing import Any, Final, NamedTuple, TypeGuard
 
 import numpy as np
 
-from . import freq_control
+from . import freq_control, silent_mode
 from .const import (
     CAPACITY_FLOOR_FRACTION,
     CONF_COMPRESSOR_FREQ_ENTITY,
-    CONF_COMPRESSOR_FREQ_MAX_HZ,
-    CONF_COMPRESSOR_FREQ_MIN_HZ,
     CONF_COMPRESSOR_FREQ_SENSOR,
+    CONF_DHW_WINDOWS,
     CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY,
     CONF_POWER_ENTITY,
     CONF_QUIET_OFF_WINDOWS,
@@ -70,22 +70,24 @@ from .const import (
     CONF_SILENT_MODE_FRACTION,
     DEFAULT_COMPRESSOR_FREQ_MAX_HZ,
     DEFAULT_COMPRESSOR_FREQ_MIN_HZ,
-    DEFAULT_SILENT_MODE_FRACTION,
-    finite_float,
+    DEFAULT_DHW_WINDOWS,
 )
 from .dhw_schedule import (
     DHWWindowError,
     Window,
     format_day_selector,
     hour_in_windows,
+    parse_day_overrides,
     parse_weekly_windows,
     parse_windows,
     windows_for_day,
 )
-from .inputs import state_power_kw
+from .entry_config import EntryConfig
+from .inputs import InputReader, StateLookupHass, entry_reader
 from .modbus_prefill import night_mode_write_ids, package_prefix
 from .drift import utc_step_starts
 from .plan_step import PLAN_STEP_HOURS, PLAN_STEP_MINUTES, plan_step_start
+from .thermal_model import dhw_enabled_from_config
 
 #: The per-step action codes, as one int8 array element per step.
 ACTION_NONE: Final = 0
@@ -108,14 +110,15 @@ class QuietCompose:
     DHW planner's horizon-minimum run cap, so off rides ``off_steps`` and
     the space-heating caps array instead. ``actions`` is the resolved
     per-step action array for publication; ``silent_dropped`` says silent
-    rows existed and were not enforceable, which is the card's "not
-    enforced" marker and the repair issue's trigger.
+    rows existed and this solve does not hold them all. The card's "not
+    enforced" marker and the repair issue ask :func:`silent_unenforceable`.
     """
 
     caps: np.ndarray | None
     off_steps: np.ndarray | None
     actions: np.ndarray | None
     silent_dropped: bool
+    cap_reasons: np.ndarray | None = None
 
 
 def step_actions(
@@ -230,10 +233,15 @@ def gchv_schedule_ready(
     return all(get_state(eid) is not None for eid in night_mode_write_ids(prefix).values())
 
 
-def gchv_fits_pump(spec: str | None) -> bool:
-    """Whether ``spec`` is one daily window the same every day.
+def _whole_day(start: float, end: float) -> bool:
+    """An equal pair of register times, which cannot hold a window: a whole day."""
+    return wall_clock(start) == wall_clock(end)
 
-    Registers 518/519 hold one start/end pair for every day. Two windows
+
+def gchv_fits_pump(spec: str | None) -> bool:
+    """Whether ``spec`` is one daily window the same every day, shorter than the day.
+
+    Registers 518/519 hold one start/end pair for every day, and an equal pair is no window. Two windows
     on one day, or days that differ, cannot be stored; the next window is
     still written and the rest are marked not enforced (#1913).
     """
@@ -241,7 +249,7 @@ def gchv_fits_pump(spec: str | None) -> bool:
     if days is None or any(len(day) != 1 for day in days):
         return False
     first = days[0][0]
-    return all(day[0] == first for day in days)
+    return not _whole_day(*first) and all(day[0] == first for day in days)
 
 
 def next_gchv_window(
@@ -269,7 +277,8 @@ def next_gchv_window(
     for offset in range(8):
         day = now.date() + timedelta(days=offset)
         for start, end in days[day.weekday()]:
-            begin = _gchv_at(day, start, tz)
+            if _whole_day(start, end):
+                continue
             finish = (
                 _gchv_at(day, end, tz) if start < end
                 else _gchv_at(day + timedelta(days=1), end, tz)
@@ -332,8 +341,8 @@ def wall_clock(hour: float) -> tuple[int, int]:
 
 
 def _gchv_at(day: Any, hour: float, tz: Any) -> datetime:
-    """``day`` at ``hour`` (hours past midnight) in ``tz``."""
-    return datetime.combine(day, time(*wall_clock(hour)), tzinfo=tz)
+    """``day`` at ``hour`` (hours past midnight, 24 being the next midnight) in ``tz``."""
+    return datetime.combine(day + timedelta(days=round(hour * 60.0) // (24 * 60)), time(*wall_clock(hour)), tzinfo=tz)
 
 
 def _silent_plan_spec(
@@ -363,7 +372,10 @@ def _silent_plan_spec(
 
 
 def _power_entity_kw(
-    power_id: str, get_state: Callable[[str], Any]
+    power_id: str,
+    get_state: Callable[[str], Any],
+    *,
+    reader: InputReader | None = None,
 ) -> float | None:
     """A heat-pump power entity's reading in kW, or ``None``.
 
@@ -372,7 +384,10 @@ def _power_entity_kw(
     non-finite figure and a reading at or below zero are no reading rather
     than a guess, because a wrongly scaled ceiling is worse than none.
     """
-    return state_power_kw(get_state(power_id), sign="positive")
+    r = reader if reader is not None else InputReader(
+        StateLookupHass(get_state), {CONF_POWER_ENTITY: power_id}
+    )
+    return r.read_state_power_kw(CONF_POWER_ENTITY, entity_id=power_id, sign="positive")
 
 
 def _within_nameplate(kw: float | None, p_max: float) -> float | None:
@@ -388,36 +403,55 @@ def _within_nameplate(kw: float | None, p_max: float) -> float | None:
     return kw if kw is not None and 0.0 < kw <= p_max else None
 
 
+def _runs_silent(reader: InputReader) -> bool:
+    """Whether the capacity-limited entity says the pump is in silent mode now.
+
+    A flag its source pushes on change holds until it changes, so one that is
+    ``quiet`` past its age limit still answers.
+    """
+    limited = reader.read_bool(CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY)
+    return bool(limited.flag) and (limited.ok or limited.quiet)
+
+
 def measured_ceiling_kw(
     config: Mapping[str, Any],
     get_state: Callable[[str], Any] | None,
     p_max: float,
+    *,
+    reader: InputReader | None = None,
 ) -> float | None:
-    """The measured in-window ceiling in kW, or ``None`` when unmetered.
+    """The ceiling measured in silent mode, in kW, or ``None`` when nothing measures it now.
 
     Preference order (tvofi, 2026-10-04): a heat-pump power entity first,
     then a compressor-frequency reading scaled by ``hz / hz_max`` over the
     range the frequency configuration carries. The figure is read once, on
-    the loop, when the solve's inputs are assembled; it is the install's
-    answer to "what does silent cost", not a time series. Either figure is
-    held to :func:`_within_nameplate`, so one the nameplate does not admit
-    falls through to the next source.
+    the loop, when the solve's inputs are assembled. It answers "what does
+    silent cost" only while the capacity-limited entity reads on and the
+    compressor runs: an unlimited pump's draw is no silent ceiling, and
+    neither is a standby draw (D6-s11-07). Either figure is held to
+    :func:`_within_nameplate`, so one the nameplate does not admit falls
+    through to the next source.
     """
+    from .thermal_model import ThermalParameters, on_threshold_kw
+
     if get_state is None or p_max <= 0.0:
+        return None
+    cfg = EntryConfig.from_mapping(config)
+    r = reader if reader is not None else entry_reader(StateLookupHass(get_state), cfg)
+    if not _runs_silent(r):
         return None
     power_id = config.get(CONF_POWER_ENTITY)
     if isinstance(power_id, str) and power_id:
-        kw = _within_nameplate(_power_entity_kw(power_id, get_state), float(p_max))
+        kw = _within_nameplate(_power_entity_kw(power_id, get_state, reader=r), float(p_max))
         if kw is not None:
-            return kw
+            return kw if kw >= on_threshold_kw(ThermalParameters.from_config(config)) else None
     hz, _, hz_max, _ = freq_control.resolve_reading(
         config.get(CONF_COMPRESSOR_FREQ_ENTITY),
         config.get(CONF_COMPRESSOR_FREQ_SENSOR),
         get_state,
-        finite_float(config.get(CONF_COMPRESSOR_FREQ_MIN_HZ))
-        or DEFAULT_COMPRESSOR_FREQ_MIN_HZ,
-        finite_float(config.get(CONF_COMPRESSOR_FREQ_MAX_HZ))
-        or DEFAULT_COMPRESSOR_FREQ_MAX_HZ,
+        cfg.compressor_freq_min_hz or DEFAULT_COMPRESSOR_FREQ_MIN_HZ,
+        cfg.compressor_freq_max_hz or DEFAULT_COMPRESSOR_FREQ_MAX_HZ,
+        reader=r,
     )
     if hz is not None and hz > 0.0 and hz_max > 0.0:
         return _within_nameplate(hz / hz_max * float(p_max), float(p_max))
@@ -428,10 +462,12 @@ def silent_cap_kw(
     config: Mapping[str, Any],
     get_state: Callable[[str], Any] | None,
     p_max: float,
+    *,
+    reader: InputReader | None = None,
 ) -> float | None:
     """The in-window electrical ceiling a silent step carries, in kW.
 
-    A measured figure when the install exposes one, raised to the same
+    A figure measured in silent mode (:func:`measured_ceiling_kw`), raised to the same
     floor the configured fraction answers to -- the floor is the capacity
     envelope's, not the fraction's, so it holds for both. Otherwise the
     configured ``silent_mode_power_fraction`` exactly as configured:
@@ -441,18 +477,34 @@ def silent_cap_kw(
     """
     if p_max <= 0.0:
         return None
-    measured = measured_ceiling_kw(config, get_state, p_max)
+    measured = measured_ceiling_kw(config, get_state, p_max, reader=reader)
     if measured is not None:
         return max(measured, CAPACITY_FLOOR_FRACTION * float(p_max))
-    try:
-        fraction = float(
-            config.get(CONF_SILENT_MODE_FRACTION, DEFAULT_SILENT_MODE_FRACTION)
-        )
-    except (TypeError, ValueError):
-        return None
-    if fraction >= 1.0:
+    fraction = EntryConfig.from_mapping(config).silent_mode_power_fraction
+    if fraction is None or fraction >= 1.0:
         return None
     return max(fraction, CAPACITY_FLOOR_FRACTION) * float(p_max)
+
+
+def tighten_caps(
+    caps: np.ndarray | None,
+    reasons: np.ndarray | None,
+    other: np.ndarray | None,
+    reason: str,
+) -> tuple[np.ndarray | None, np.ndarray | None]:
+    """Tighten ``caps`` by ``other`` (elementwise min), tracking binding ``reason``.
+
+    Ties keep the earlier source so a fuse cap stays credited when another cap
+    matches it.
+    """
+    from .payload import REASON_IDLE_FUSE
+
+    if other is None:
+        return caps, reasons
+    if caps is None:
+        return other, np.full(len(other), reason, dtype=object)
+    prev = np.full(len(caps), REASON_IDLE_FUSE, dtype=object) if reasons is None else reasons
+    return np.minimum(caps, other), np.where(other < caps, reason, prev)
 
 
 def compose(
@@ -465,6 +517,8 @@ def compose(
     p_max: float,
     *,
     optimizer_active: bool = True,
+    reader: InputReader | None = None,
+    cap_reasons: np.ndarray | None = None,
 ) -> QuietCompose:
     """The caller's ceiling tightened by the configured quiet windows.
 
@@ -475,16 +529,22 @@ def compose(
     forced-off door. Unset, unreadable, unreachable or unenforceable caps
     nothing: the caller's array comes back as the same object, which is
     the null control an install that sets nothing depends on.
+
+    A silent cap under the level an on/off pump runs at
+    (``silent_mode.level_floor_kw``) is dropped: it would plan the whole
+    window off, which is what an Off row asks for.
     """
+    from .payload import REASON_IDLE_SILENT_MODE
+
     silent_spec = config.get(CONF_QUIET_SILENT_WINDOWS)
     off_spec = config.get(CONF_QUIET_OFF_WINDOWS)
     if not silent_spec and not off_spec:
-        return QuietCompose(caps_extra, None, None, False)
+        return QuietCompose(caps_extra, None, None, False, cap_reasons)
     if not optimizer_active:
         # D2 (tvofi, 2026-09-30): quiet windows write nothing and plan
         # nothing while the optimizer is off; the pump stays where it was
         # left. The rows are still configured, hence the dropped marker.
-        return QuietCompose(caps_extra, None, None, bool(silent_spec))
+        return QuietCompose(caps_extra, None, None, bool(silent_spec), cap_reasons)
     planned, silent_dropped = _silent_plan_spec(
         config, get_state, start_time, silent_spec
     )
@@ -492,21 +552,22 @@ def compose(
         start_time, n_steps, dt_hours, planned, off_spec,
     )
     if actions is None:
-        return QuietCompose(caps_extra, None, None, silent_dropped)
+        return QuietCompose(caps_extra, None, None, silent_dropped, cap_reasons)
     off_steps = actions == ACTION_OFF
-    caps = caps_extra
+    caps, reasons = caps_extra, cap_reasons
     silent_steps = actions == ACTION_SILENT
     if bool(np.any(silent_steps)):
-        cap = silent_cap_kw(config, get_state, p_max)
-        if cap is not None and cap < float(p_max):
+        cap = silent_cap_kw(config, get_state, p_max, reader=reader)
+        if cap is not None and silent_mode.level_floor_kw(config) <= cap < float(p_max):
             own = np.full(n_steps, float(p_max), dtype=float)
             own[silent_steps] = float(cap)
-            caps = own if caps_extra is None else np.minimum(caps_extra, own)
+            caps, reasons = tighten_caps(caps_extra, cap_reasons, own, REASON_IDLE_SILENT_MODE)
     return QuietCompose(
         caps,
         off_steps if bool(np.any(off_steps)) else None,
         actions,
         silent_dropped,
+        reasons,
     )
 
 
@@ -520,6 +581,8 @@ def compose_with_silent(
     p_max: float,
     *,
     optimizer_active: bool = True,
+    reader: InputReader | None = None,
+    cap_reasons: np.ndarray | None = None,
 ) -> QuietCompose:
     """The pump's silent-mode schedule, then the user's quiet windows.
 
@@ -528,14 +591,17 @@ def compose_with_silent(
     optimizer is off, and a silent quiet-window row needs a control that
     can be held. Hass state is read here, on the loop (#1067, #1910).
     """
-    from . import silent_mode
+    from .payload import REASON_IDLE_SILENT_MODE
 
-    caps = silent_mode.compose(
-        caps_extra, config, start_time, n_steps, dt_hours, p_max,
+    silent = silent_mode.compose(
+        None, config, start_time, n_steps, dt_hours, p_max,
+    )
+    caps, reasons = tighten_caps(
+        caps_extra, cap_reasons, silent, REASON_IDLE_SILENT_MODE,
     )
     return compose(
         caps, config, get_state, start_time, n_steps, dt_hours, p_max,
-        optimizer_active=optimizer_active,
+        optimizer_active=optimizer_active, cap_reasons=reasons, reader=reader,
     )
 
 
@@ -553,11 +619,10 @@ def configured_specs(
     so one that has not reported yet (state ``unknown``) is not dropped:
     unknown is not off.
     """
+    parsed = EntryConfig.from_mapping(config)
     out: dict[str, str] = {
-        "quiet_silent_windows_spec": str(
-            config.get(CONF_QUIET_SILENT_WINDOWS) or ""
-        ),
-        "quiet_off_windows_spec": str(config.get(CONF_QUIET_OFF_WINDOWS) or ""),
+        "quiet_silent_windows_spec": parsed.quiet_silent_windows,
+        "quiet_off_windows_spec": parsed.quiet_off_windows,
     }
     if silent_unenforceable(config, get_state):
         out["quiet_silent_not_enforced"] = "true"
@@ -598,6 +663,19 @@ def apply_config_keys(config: dict[str, Any], params: Mapping[str, Any]) -> None
             config[key] = params[key]
     if CONF_SILENT_MODE_FRACTION in params:
         config[CONF_SILENT_MODE_FRACTION] = params[CONF_SILENT_MODE_FRACTION]
+
+
+def state_snapshot(config: Mapping[str, Any], get_state: Callable[[str], Any]) -> dict[str, Any]:
+    """Capture every entity state read by ``compose_with_silent`` (#4479)."""
+    ids: set[str] = {
+        eid for key in (CONF_POWER_ENTITY, CONF_COMPRESSOR_FREQ_ENTITY, CONF_COMPRESSOR_FREQ_SENSOR,
+                        CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY)
+        if (eid := config.get(key))
+    }
+    prefix = package_prefix(config.get(CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY))
+    if prefix:
+        ids.update(night_mode_write_ids(prefix).values())
+    return {eid: get_state(eid) for eid in sorted(ids)}
 
 
 def _parse_spec_pair(
@@ -650,7 +728,8 @@ class Overlap(NamedTuple):
 def overlap_problem(
     silent_spec: str | None,
     off_spec: str | None,
-    dhw_spec: str | None,
+    dhw_spec: str | None = None,
+    day_overrides: list[list[Window] | None] | None = None,
 ) -> Overlap | None:
     """The first cross-spec overlap the save must refuse, or ``None``.
 
@@ -679,7 +758,7 @@ def overlap_problem(
         off_day = windows_for_day(o_weekly, day, o_win)
         if off_day:
             for window in off_day:
-                for kind, others in (("hot_water", windows_for_day(dhw_weekly, day, dhw_win)),
+                for kind, others in (("hot_water", windows_for_day(dhw_weekly, day, dhw_win, day_overrides=day_overrides)),
                                      ("silent", windows_for_day(s_weekly, day, s_win))):
                     for other in others:
                         if _overlaps(window, other):
@@ -689,6 +768,44 @@ def overlap_problem(
                                 format_day_selector([day]), _DAY_NAMES[day],
                             )
     return None
+
+
+def save_overlap(stored: Mapping[str, Any], saved: Mapping[str, Any]) -> Overlap | None:
+    """The overlap a save of ``saved`` over ``stored`` would put in force, or ``None``.
+
+    One rule for every writer of a quiet or hot-water spec. A save naming a
+    quiet spec is judged on the whole result. Any other save is judged on the
+    hot-water windows it changes, against the stored off windows. So a
+    contradiction already stored does not refuse a save that leaves it alone.
+    ``None`` in ``saved`` is a field not given.
+    """
+    given = {k: v for k, v in saved.items() if v is not None}
+    after = {**stored, **given}
+    quiet = CONF_QUIET_SILENT_WINDOWS in given or CONF_QUIET_OFF_WINDOWS in given
+    if not quiet and _hot_water_week(after) == _hot_water_week(stored):
+        return None
+    specs = EntryConfig.from_mapping(after)
+    return overlap_problem(
+        specs.quiet_silent_windows if quiet else "",
+        specs.quiet_off_windows,
+        day_overrides=list(_hot_water_week(after)),
+    )
+
+
+def _hot_water_week(config: Mapping[str, Any]) -> list[list[Window]]:
+    """The hot-water windows ``config`` plans by per weekday, so two spellings of one schedule compare equal.
+
+    Unset, they are the default schedule. Without hot water there are none, whatever is still stored.
+    """
+    if not dhw_enabled_from_config(config):
+        return [[] for _ in range(7)]
+    spec = str(config.get(CONF_DHW_WINDOWS, DEFAULT_DHW_WINDOWS) or "")
+    try:
+        flat, weekly = parse_windows(spec), parse_weekly_windows(spec)
+    except DHWWindowError:
+        flat, weekly = [], None
+    overrides = parse_day_overrides(config)
+    return [sorted(windows_for_day(weekly, day, flat, day_overrides=overrides)) for day in range(7)]
 
 
 def _overlaps(a: Window, b: Window) -> bool:

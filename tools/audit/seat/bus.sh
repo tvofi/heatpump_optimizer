@@ -22,77 +22,80 @@
 # `verdict/<pr>` the verdicts the orchestrator confirmed and signed. Both
 # verdict families are append-only like a body ref: each push adds one commit
 # whose tree is VERDICT.md plus the evidence directory under `evidence/`, its
-# parent the previous tip -- the sha `git ls-remote` answered for the ref, never
-# FETCH_HEAD, which is per-worktree state any other fetch in the checkout may
-# overwrite between the fetch here and the read (see append_commit) -- so a
-# later round never needs a force-push. The two design steps (decision 0014)
+# parent the previous tip. That tip is the sha `git ls-remote` answered for the
+# ref, never FETCH_HEAD, which is per-worktree state any other fetch in the
+# checkout may overwrite (see append_commit). So a later round never needs a
+# force-push. The two design steps (decision 0014)
 # write the same way: `design/<topic>` is the designer's note (design.md) and
 # `design-verdict/<topic>` the design reviewer's verdict (verdict.md), topic the
 # roster group's id; the verdict names the design tip it judged. A
 # crossed-out verdict stays in the ref's history; only the tip is posted.
 #
-# THE ORDERING. `dispatch` refuses a head that carries no
-# `dev/programme/delivery/<pr>.md`, the pull request's own delivery row
-# (delivery-status-tracking.md). The row is the orchestrator's and lands
-# before the review, so the reviewer reads it at the head it measures; a row
-# written after the verdict, delivery_row.sh's own commit, carries the verdict
-# (`app_approve.sh --carry`, P123). `dispatch` also REFUSES TO MINT a
-# nonce for a head whose `review_carry.py <reviewed-head> <head>` answers
-# CARRY -- no branch-authored commit since the head the caller names with
-# --reviewed-head and whose latest verdict at that head on verdict/<pr> is
-# merge (tvofi, 2026-10-27: "if there are no code changes, the previous review
-# can be carried"; a blocked one carries nothing, P348). The refusal is what makes the ruling
+# THE ORDERING. `dispatch` REFUSES TO MINT a nonce for a head whose
+# `review_carry.py <reviewed-head> <head>` answers CARRY. That means no
+# branch-authored commit since the head the caller names with --reviewed-head.
+# For that refusal the latest verdict at that head on verdict/<pr> must also be merge (tvofi,
+# 2026-10-27: "if there are no code changes, the previous review can be
+# carried"; a blocked one carries nothing, P348). The refusal is what makes the ruling
 # mechanical rather than a judgement a seat can talk itself out of; a
 # `--nonce` re-record mints nothing and is left alone.
 # `orphans` is the handoff family's level-triggered obligation, which `watch`
 # only ever reports once. A `handoff/<t>` whose `handoff-body/<t>` ref exists
-# owed a pull request -- `open_pr.sh` fetches both and fails without the body --
-# and is reported in one of three states. IN FLIGHT: its tip is younger than
-# --min-age-h hours (default 2), a lane's own push, silently counted, never a
-# line. STRANDED: no `fix/<t>` or `fix/<t>-pr` head carries the tip, and
-# `ledger.py landed` -- the one classifier, which the relay's level shares --
-# finds neither its commits inside `main` and the live `fix/*` heads (merges
+# owed a pull request (`open_pr.sh` fetches both and fails without the body).
+# The exception is a topic that topic_grammar.py's `owes_pr` names a seat's or a
+# state ref's return (counted `no-pr-owed`). A ref that owes a pull request is
+# reported in one of four states. IN
+# FLIGHT: its tip is younger than --min-age-h hours (default 2), a lane's own
+# push, silently counted, never a line. STRANDED: no `fix/<t>` or `fix/<t>-pr`
+# head carries the tip, and `ledger.py landed` (the one classifier, which the
+# relay's level shares) finds neither its commits inside `main` and the live `fix/*` heads (merges
 # with no resolution of their own aside) nor its change on main. SUPERSEDED:
 # flagged by that ancestry test, but main carries the change: the patch applies
 # to main reversed and not forward, or every file it touches is on main
-# (`covered`) -- a recovery rewrote the commit, or another pull request landed
-# the patch, so the ref needs pruning, not an opener. Each STRANDED
-# line names the repair it needs, never works it: `opener` (no pull request:
-# `open_pr.sh`), `update` (its pull request's head is behind the ref:
-# `update_pr.sh`) or `review` (a pull request that diverged from the ref, a
-# commit only one side has, which no pattern may choose between). --no-content
-# drops the superseded arm, so a ref it would spare reads as stranded. It
-# fetches the three ref families over the git protocol -- no token, no REST --
-# and writes no ref, opens no pull request and edits no roster; the run is red
-# (rc 1) only for a STRANDED ref, never a superseded one.
+# (`covered`). A recovery rewrote the commit, or another pull request landed
+# the patch, so the ref needs pruning, not an opener. ATTEMPT: a further attempt
+# (`<base>-r<N>`) whose base's pull request merged at or after its tip, printed
+# `ATTEMPT <topic> <tip> base=<base>`: delivery is not proven either way, so it
+# is neither stranded nor silent, and the ledger keeps it owed. Each STRANDED
+# line names the repair it needs, never works it. `opener`: no pull request
+# (`open_pr.sh`). `update`: its pull request's head is behind the ref
+# (`update_pr.sh`). `review`: a pull request that diverged from the ref, a
+# commit only one side has, which no pattern may choose between. --no-content
+# drops the superseded arm, so a ref it would spare reads as stranded. The run
+# fetches main and the handoff, handoff-body and fix refs over the git protocol.
+# It writes no ref, opens no pull request and edits no roster; the merged arm
+# alone calls `gh pr list` (unless $HPO_BUS_MERGED stubs it). The run is red
+# (rc 1) only for a STRANDED ref, never a superseded one or an attempt.
 #
-# push-verdict REFUSES, AND PUSHES NOTHING, unless the first line is in
-# `fix-review.md`'s grammar (the regex is `app_comment.sh`'s), the verdict
-# carries its dispatch's `bus-nonce:` line, that nonce's record in
-# `$S/dispatched` names THIS pull request at THIS head, and a file under the
+# push-verdict REFUSES, AND PUSHES NOTHING, unless all of these hold. The first
+# line is in `fix-review.md`'s grammar (the regex is `app_comment.sh`'s). The
+# verdict carries its dispatch's `bus-nonce:` line. That nonce's record in
+# `$S/dispatched` names THIS pull request at THIS head. A file under the
 # evidence directory names the verdict's 40-hex head. The record check is at
 # publish time so a reviewer whose head moved is refused before its seat goes
 # idle; `confirm` keeps the same check as the signed gate. VERDICT.md alone
 # does not count: it names the sha by construction, and `app_approve.sh`'s
 # evidence gate exists to make a forged verdict forge artifacts too.
 # It also refuses, before review/<pr> moves, a verdict with a line its post
-# would refuse (ref_privacy.py body-lines, naming the line: P76), and one whose
+# would refuse (ref_privacy.py body-lines, naming the line: P76). It refuses one whose
 # finding items name no valid `Carry:` (carry_audit.py, the train pre-flight's
 # parser, over the verdict as its one comment, at origin/main and the round's
-# roster branch as last fetched: P40, P207), and a `mutation-vacuous` verdict omitting a survivor
-# the evidence's driver output reports (survivor_list.py). The push runs with a 500 MB
-# http.postBuffer: a ~30 MB evidence/ once failed HTTP 400 at git's 1 MB (#2563).
+# roster branch as last fetched: P40, P207). It refuses a `mutation-vacuous` verdict omitting a survivor
+# the evidence's driver output reports (survivor_list.py). And it refuses a `blocked` verdict whose class
+# word the wave script does not teach, naming the taught word of an alias (policy_lint.mjs
+# --verdict-class; HPO_VERDICT_RELAYED=1, cloud_relay.sh's, lifts this one check). The push runs
+# with a 500 MB http.postBuffer: a ~30 MB evidence/ once failed HTTP 400 at git's 1 MB (#2563).
 #
 # NONCE VISIBILITY. The record lives in `$S` — `$HPO_BUS_STATE` else
 # `$HOME/.zcode/bus`, a per-machine path. `dispatch`, `push-verdict` and
 # `confirm` must all resolve the SAME `$S`, or the reviewer cannot see the
-# dispatch its own brief named: a seat is a subagent of the orchestrator's one
-# session on one machine (round-9 plan, Model routing), so this holds, and a
+# dispatch its own brief named. A seat is a subagent of the orchestrator's one
+# session on one machine (round-9 plan, Model routing), so this holds. A
 # reviewer on a different machine is refused its own nonce -- mint the dispatch
 # where the reviewer runs.
 #
 # watch lists the four ref families on the remote and prints one line per
-# ref that appeared, moved or went since the last pass:
+# ref that appeared, moved or went since the last pass.
 #   BUS handoff|body|review|verdict <name> <sha>|gone
 # It records the pass in $HPO_BUS_STATE/refs (default ~/.zcode/bus), so each
 # change is reported once. A first pass with no state records a baseline and
@@ -107,13 +110,13 @@
 #   - `dispatch` when the reviewer starts records PR, head and reviewer (its
 #     thread or session id) and prints a fresh nonce for the reviewer's brief;
 #     a nonce binds only the PR and head it was minted for.
-#   - watch reports a new `review/<pr>` tip as `BUS undispatched` (no record
-#     for its PR, head and nonce) or `BUS unconfirmed`, naming the reviewer.
+#   - `watch --post` reports a new `review/<pr>` tip as `BUS undispatched` (no
+#     record for its PR, head and nonce) or `BUS unconfirmed`, naming the reviewer.
 #   - `confirm`, after the orchestrator has read that reviewer's OWN thread or
 #     session output and found this commit there, re-publishes the commit's
-#     tree on `verdict/<pr>`, signed with the `hpo-approver` App's private key
-#     ($HPO_IDENTITY_DIR, default ~/.zcode, `identity-approver.pem`, the file
-#     `app_comment.sh` signs with): "hpo-bus verdict <pr> <tree>" in a
+#     tree on `verdict/<pr>`, signed with the `hpo-approver` App's private key.
+#     The key is `identity-approver.pem` under $HPO_IDENTITY_DIR (default ~/.zcode),
+#     the file `app_comment.sh` signs with. `confirm` signs "hpo-bus verdict <pr> <tree>" in a
 #     `bus-signature:` line, binding the PR and the whole tree. The key stays on
 #     the orchestrator's machine (tvofi, 2026-10-01: no App key in the cloud).
 #   - --post, and `post <pr>`, post a `verdict/<pr>` tip only when that
@@ -124,11 +127,11 @@
 # the relay before the bus. It works with or without a coordinator.
 #
 # Posting goes through `app_comment.sh` (decision 0013), which keeps every
-# refusal it has: the grammar, an open pull request, a `merge` verdict at
-# exactly the live head, and the byte-identical read-back. The tip's tree is
-# unpacked to $HPO_BUS_STATE/verdicts/<pr>/<commit>/, and the posted body is
+# refusal it has: the grammar, an open pull request, a `merge` verdict at the
+# live head or one it carries to, and the byte-identical read-back. The tip's tree is
+# unpacked to $HPO_BUS_STATE/verdicts/<pr>/<commit>/. The posted body is
 # VERDICT.md and one line naming the ref, the commit, the reviewer and that
-# directory's `evidence/` -- a directory on THIS machine holding a file that
+# directory's `evidence/`. That is a directory on THIS machine holding a file that
 # names the head, which is what `app_approve.sh`'s evidence gate reads. A
 # commit is posted at most once ($HPO_BUS_STATE/posted); a refused one is
 # reported `BUS refused` and not retried by watch -- `post <pr>` retries it.
@@ -142,17 +145,18 @@
 # HPO_BUS_POSTER (this checkout's app_comment.sh: tools/audit/ if a copy is
 # restored there, else tools/pr/, where R9-RO-6 moved it), HPO_IDENTITY_DIR.
 # RUN IT FROM A CHECKOUT: it derives that poster from three levels above this
-# file, and a copy parked anywhere else derives a path that does not exist -- so
+# file. A copy parked anywhere else derives a path that does not exist, so
 # it refuses at load, before touching the remote (see the poster guard below;
 # #2074's confirm on 2026-10-09 was a bus operation half applied).
-# Plain variables, no arrays: macOS /bin/bash 3.2 rejects an empty array under -u.
+# Arrays are expanded only as ${a[@]+...}: macOS /bin/bash 3.2 rejects an empty array under -u.
 set -uo pipefail
 
 ROOT=$(cd "$(dirname -- "$0")/../../.." && pwd)
 REMOTE=${HPO_BUS_REMOTE:-origin}
 REPO=${HPO_BUS_REPO:-tvofi/heatpump_optimizer}
 #: A pull request's own delivery row (`dev/programme/delivery/<N>.md`,
-#: delivery-status-tracking.md). `dispatch` no longer reads it (card C5); delivery_row.sh's self-test pins it here.
+#: delivery-status-tracking.md). `dispatch` no longer reads it (card C5); this self-test pins it to
+#: delivery_row.sh's.
 ROW_DIR=dev/programme/delivery
 POSTER=${HPO_BUS_POSTER:-}
 if [ -z "$POSTER" ]; then
@@ -167,17 +171,17 @@ home_rel() { # path -> the path, `~/`-relative when it is under $HOME (ref_priva
   python3 -I "$ROOT/tools/audit/seat/ref_privacy.py" path "$1"
 }
 # THE POSTER GUARD -- the checkout requirement, enforced before any remote write.
-# Every subcommand that moves a ref eventually posts through $POSTER, and $POSTER
+# `confirm` moves a ref and then posts through $POSTER, and $POSTER
 # is derived from $ROOT, three levels above this file. A copy of bus.sh outside a
-# checkout therefore derives a poster that cannot exist, and `confirm` found that
+# checkout therefore derives a poster that cannot exist. `confirm` found that
 # out only AFTER signing and pushing verdict/<pr>: #2074 on 2026-10-09 left the
-# verdict ref at 7c64dd213 with no comment posted -- a bus operation half applied,
-# and the record left saying "already posted" for the older tip. So the predicate
+# verdict ref at 7c64dd213 with no comment posted. That was a bus operation half
+# applied, the record left saying "already posted" for the older tip. So the predicate
 # is the one dependency that actually broke, checked at load, and it fires before
 # the first `git push` rather than after one. Keyed on the poster and not on
 # "is $ROOT a git repository" because the tree is also read as an export with no
-# .git (fixer.md step 3 sends a seat to run a harness from the baseline export),
-# and such an export carries a real app_comment.sh: refusing there would break a
+# .git (fixer.md step 3 sends a seat to run a harness from the baseline export).
+# Such an export carries a real app_comment.sh: refusing there would break a
 # documented use to catch no defect.
 [ -x "$POSTER" ] || die "no executable poster at $POSTER (derived from this script's project root '$ROOT', three levels above $0): refusing before pushing anything. Run the checkout's own tools/audit/seat/bus.sh, or set HPO_BUS_POSTER."
 
@@ -204,24 +208,54 @@ dispatch_binding() { # verdict-file pr head -> 0 when the nonce binds to (pr, he
   return 0
 }
 # THE REVIEW GATE (R11-INSTR-head-readiness part B): head_ready's review column, asked before every
-# mint. Ready (0) and APPROVAL-OWED (4, its line printed) mint; pending (3) prints `bus: PENDING`
-# and returns 3, the autofix HOLD's retry code; not ready (1) owes REPAIR-OWED rc 5, never a
-# `REFUSE:` a retry loop re-tries (CARRY 17 card 3), but a moved head refuses; unreadable refuses.
+# mint. Ready (0) and APPROVAL-OWED (4, its line printed) mint. Pending (3) prints `bus: PENDING`
+# and returns 3, the autofix HOLD's retry code, but a red inherited from a main that is green now
+# owes REPAIR-OWED rc 5. Not ready (1) owes REPAIR-OWED rc 5, never a `REFUSE:` a retry loop
+# re-tries (CARRY 17 card 3), but a moved head refuses; unreadable refuses.
 review_gate() { # pr head -> rc 0 to mint; else prints why on stderr and returns 3, 5 or 1
-  local cls rc cause reds inh inh_rc why
-  cls=$(python3 -I "$ROOT/tools/audit/seat/merge_train.py" classify "$2" --repo "$REPO" --pr "$1" --stage review 2>&1); rc=$?
-  cause=$(printf '%s\n' "$cls" | sed -n 's/.* stage: review [a-z-]* cause: \([a-z-]*\) reds: .*/\1/p' | tail -n 1)
-  reds=$(printf '%s\n' "$cls" | sed -n 's/.* stage: review [a-z-]* cause: [a-z-]* reds: //p' | tail -n 1)
-  # R11-CIRED-INHERITED: a pending head and a not-ready one are also asked whether the unit is
+  local cls cls_err cerr rc parsed ok cause ci_source waits reds inh inh_rc why ao
+  cls_err=$(mktemp) || cls_err=/dev/null
+  cls=$(python3 -I "$ROOT/tools/audit/seat/merge_train.py" classify "$2" --repo "$REPO" --pr "$1" --stage review --json 2>"$cls_err"); rc=$?
+  cerr=$(cat "$cls_err" 2>/dev/null || true)
+  [ "$cls_err" = /dev/null ] || rm -f "$cls_err"
+  parsed=$(printf '%s' "$cls" | python3 -I -c 'import json,sys
+try:
+ d=json.loads(sys.stdin.read())
+ if not isinstance(d,dict) or d.get("schema")!=1: raise ValueError
+ cause=str(d.get("cause") or "none")
+ src=str(d.get("ci_source") or "none")
+ waits=" ".join(str(x) for x in (d.get("waits") or []))
+ rs=d.get("reds") or {}
+ rtxt=" ".join(k+"="+str(v.get("class","?"))+("" if v.get("source","github")=="github" else "("+str(v.get("source","?"))+")") if isinstance(v,dict) else k+"="+str(v) for k,v in sorted(rs.items())) or "none"
+ print("1\n"+cause+"\n"+src+"\n"+waits+"\n"+rtxt)
+except Exception:
+ print("0\n\n\n\n")' 2>/dev/null)
+  { IFS= read -r ok; IFS= read -r cause; IFS= read -r ci_source; IFS= read -r waits; IFS= read -r reds; } <<<"$parsed"
+  if [ "$ok" != 1 ]; then
+    # Fallback for non-JSON human output or classifier crash.
+    [ -z "$cerr" ] || cls="${cls:+$cls$'\n'}$cerr"
+    cause=$(printf '%s\n' "$cls" | sed -n 's/.* stage: review [a-z-]* cause: \([a-z-]*\) reds: .*/\1/p' | tail -n 1)
+    reds=$(printf '%s\n' "$cls" | sed -n 's/.* stage: review [a-z-]* cause: [a-z-]* reds: //p' | tail -n 1)
+    waits=$(printf '%s\n' "$cls" | sed -n 's/^WAIT [0-9a-f]* pending: \(.*\) red: .*/\1/p' | tail -n 1)
+    ci_source=github
+  fi
+  # R11-CIRED-INHERITED: a pending head and a not-ready one (GitHub-sourced) are also asked whether the unit is
   # main's own red that the head's run MERGED (dev/audit/rca/inherited_red.py, against the merged
-  # base, which classify's red-at-main's-tip class does not read; rc 0 CLEAR, 1 INHERITED, else
-  # UNREAD, never CLEAR). HPO_BUS_INHERITED replaces the command (the self-tests' stub).
+  # base, which classify's red-at-main's-tip class does not read). Its rc 0 is CLEAR, 1 INHERITED,
+  # else UNREAD, never CLEAR. HPO_BUS_INHERITED replaces the command (the self-tests' stub).
+  # Carry dr-10: skipped for claimnotes-conflict and ciproxy-only reds.
   inherited_read() { inh=$(${HPO_BUS_INHERITED:-python3 -I "$ROOT/dev/audit/rca/inherited_red.py" "$ROOT"} "$2" 2>&1); inh_rc=$?
                      inh=$(printf '%s\n' "$inh" | grep -v '^[[:space:]]*$' | tail -n 1); }
   case $rc in
     0) return 0 ;;
-    4) printf 'bus: %s\n' "$(printf '%s\n' "$cls" | grep '^APPROVAL-OWED ' | tail -n 1)" >&2; return 0 ;;
-    3) inherited_read "$1" "$2"
+    4) ao=$(printf '%s\n' "$cls" | grep '^APPROVAL-OWED ' | tail -n 1)
+       [ -z "$ao" ] || printf 'bus: %s\n' "$ao" >&2
+       [ "$ok" = 1 ] && printf 'bus: APPROVAL-OWED %s (cause: %s)\n' "$2" "$cause" >&2 || :
+       return 0 ;;
+    3) if [ "$cause" = claimnotes-conflict ]; then
+         printf 'bus: PENDING %s waits on: claimnotes-conflict -- no reviewer is minted; dispatch again once resolved\n' "$2" >&2; return 3
+       fi
+       inherited_read "$1" "$2"
        if [ "$inh_rc" = 1 ] && case $inh in *"tip=green"*) true ;; *) false ;; esac; then
          # a re-run re-tests the merged base: the head waits for nothing, it owes a merge of origin/main
          printf 'bus: REPAIR-OWED: dispatch: #%s'"'"'s head %s is not reviewable: its in-flight run merged a main that is red on %s (%s) and main'"'"'s tip is green -- do not re-run; merge origin/main into the head (tools/audit/seat/remerge_main.sh), then dispatch the new head; do not retry\n' \
@@ -229,19 +263,23 @@ review_gate() { # pr head -> rc 0 to mint; else prints why on stderr and returns
        fi
        case $inh_rc in 0) why= ;; 1) why="; inherited from main ($inh): it holds until the unit concludes" ;; *) why="; inherited read unread ($inh)" ;; esac
        printf 'bus: PENDING %s waits on: %s -- no reviewer is minted; dispatch again once they conclude%s\n' "$2" \
-         "$(printf '%s\n' "$cls" | sed -n 's/^WAIT [0-9a-f]* pending: \(.*\) red: .*/\1/p' | tail -n 1)" "$why" >&2; return 3 ;;  # mut:mintguard
+         "${waits:-none}" "$why" >&2; return 3 ;;  # mut:mintguard
     1) if [ "$cause" = moved ]; then
          printf 'bus: REFUSE: dispatch: #%s'"'"'s head moved past %s (cause: moved); dispatch at its live head\n' "$1" "$2" >&2; return 1
        fi
-       inherited_read "$1" "$2"
-       case $inh_rc in
-         0) why= ;;
-         1) case $inh in
-              *"tip=green"*) why="; inherited from main ($inh): do not re-run, merge origin/main into the head (tools/audit/seat/remerge_main.sh) and dispatch the new head" ;;
-              *) why="; inherited from main ($inh): the head waits for main's fix at the red-at commit" ;;
-            esac ;;
-         *) why="; inherited read unread ($inh)" ;;
-       esac
+       if [ "$ci_source" = ciproxy ]; then
+         why=
+       else
+         inherited_read "$1" "$2"
+         case $inh_rc in
+           0) why= ;;
+           1) case $inh in
+                *"tip=green"*) why="; inherited from main ($inh): do not re-run, merge origin/main into the head (tools/audit/seat/remerge_main.sh) and dispatch the new head" ;;
+                *) why="; inherited from main ($inh): the head waits for main's fix at the red-at commit" ;;
+              esac ;;
+           *) why="; inherited read unread ($inh)" ;;
+         esac
+       fi
        printf 'bus: REPAIR-OWED: dispatch: #%s'"'"'s head %s is not reviewable (cause: %s): %s%s -- back to its fixer for a repair; do not retry\n' \
          "$1" "$2" "${cause:-unread}" "${reds:-$(printf '%s\n' "$cls" | sed -n 's/^RED .* red: //p' | tail -n 1)}" "$why" >&2; return 5 ;;
     *) printf 'bus: REFUSE: dispatch: cannot classify #%s'"'"'s head %s, so no reviewer is dispatched (an unread head is never ready): %s\n' \
@@ -271,8 +309,9 @@ carry_landed() { # pr -> rc 1 when a body carry is not in its group (lines and r
   local b out rc raw ref topic=()
   b=$(mktemp) || return 0
   # one call reads the head ref (its topic is the pull request's own group: the own-carry status
-  # exemption needs it) and the body; a reader that returns the body alone yields no topic
-  # `&& echo x` keeps gh's own status (`; echo x` would replace it) and the body's trailing newlines
+  # exemption needs it) and the body; a reader that returns the body alone yields no topic.
+  # `&& echo x` keeps gh's own status (`; echo x` would replace it) and the body's trailing
+  # newlines.
   if ! raw=$(${HPO_BUS_GH:-gh} api "repos/$REPO/pulls/$1" --jq '"HEADREF:" + .head.ref + "\n" + (.body // "")' 2>/dev/null && echo x); then
     echo "BUS carry-landing UNREAD #$1: the body could not be read; the dispatch goes on" >&2; rm -f "$b"; return 0
   fi
@@ -294,9 +333,9 @@ carry_landed() { # pr -> rc 1 when a body carry is not in its group (lines and r
   rm -f "$b"; [ "$rc" != 1 ]  # mut:landed
 }
 carry_gate() { # verdict-file -> rc 0 when each finding item routes, else why, naming the count and the first
-  # carry_audit.py judges, the parser the train's pre-flight runs (decision 0012): the verdict is
-  # its one verdict comment, the roster read at origin/main and the round's branch (P319) as this
-  # checkout last fetched them (as the pre-flight reads them: no fetch here), and a verdict with
+  # carry_audit.py judges, the parser the train's pre-flight runs (decision 0012). The verdict is
+  # its one verdict comment. The roster is read at origin/main and the round's branch (P319) as this
+  # checkout last fetched them (as the pre-flight reads them: no fetch here). A verdict with
   # no finding item reads no roster.
   local cj out rc
   cj=$(mktemp) || { echo "no temporary file for the carry check"; return 1; }
@@ -324,12 +363,23 @@ case_collision() { # dir
 }
 
 push_verdict() { # pr verdict-file evidence-dir -> proposes the verdict on review/<pr>
-  local pr=${1:-} v=${2:-} ev=${3:-} first hsha t gd tree why
+  local pr=${1:-} v=${2:-} ev=${3:-} first hsha t gd tree why cls rc
   numeric "$pr" || die "push-verdict: the pull request '$pr' is not a number"
   [ -f "$v" ] || die "push-verdict: no verdict file at '$v'"
   first=$(head -n 1 "$v")
   hsha=$(verdict_sha "$first") \
     || die "push-verdict: the first line is outside fix-review.md's grammar: '$first'"
+  # The class word (#4511). An alias is refused too: survivor_list.py below reads the literal
+  # `mutation-vacuous:`. A relayed verdict's seat has gone and cannot repost, so its word stands.
+  if [[ $first == "Fix review: blocked "* ]] && [ "${HPO_VERDICT_RELAYED:-}" != 1 ]; then
+    read -r _ _ _ _ cls _ <<< "$first"
+    why=$(node "$ROOT/tools/policy/policy_lint.mjs" --verdict-class "${cls%:}" 2>&1); rc=$?
+    case $rc in
+      0) ;;
+      1) die "push-verdict: ${why##*$'\n'}" ;;
+      *) die "push-verdict: policy_lint.mjs --verdict-class failed (rc $rc), so the class word '${cls%:}' is unchecked: ${why##*$'\n'}" ;;
+    esac
+  fi
   [ -n "$(verdict_nonce "$v")" ] \
     || die "push-verdict: no 'bus-nonce: <32 hex>' line; the dispatcher's brief gives it (bus.sh dispatch)"
   [ -n "$ev" ] && [ -d "$ev" ] || die "push-verdict: no evidence directory (a verdict cites one; fix-review.md)"
@@ -342,7 +392,7 @@ push_verdict() { # pr verdict-file evidence-dir -> proposes the verdict on revie
   # proposal confirm would refuse must be refused here, while the reviewer is
   # still working, not after its seat has gone idle.
   why=$(dispatch_binding "$v" "$pr" "$hsha") || die "push-verdict: $why"
-  # Refused here, while the reviewer is still in its seat, and before review/<pr> moves: a
+  # Refused here, while the reviewer is still in its seat, and before review/<pr> moves. A
   # line the post would refuse (P76: #2735, #2741, each a full re-review), and a finding item
   # with no valid `Carry:` (P40, P207: #2670, #2876, #2881 parked in the train).
   why=$(python3 -I "$ROOT/tools/audit/seat/ref_privacy.py" body-lines "$v") \
@@ -366,17 +416,17 @@ push_verdict() { # pr verdict-file evidence-dir -> proposes the verdict on revie
 }
 
 # THE PARENT IS WHAT THE REMOTE ANSWERED, NEVER FETCH_HEAD. `git fetch` rewrites
-# FETCH_HEAD, as PER-WORKTREE state of the checkout it runs in, so anything else
-# fetching in this checkout between the fetch below and the read of the tip -- a
-# sibling seat, the orchestrator, a watcher -- substitutes an unrelated ref's sha
-# for the one this commit is keyed on. Measured on 2026-10-09 in both shapes:
+# FETCH_HEAD, as PER-WORKTREE state of the checkout it runs in. So anything else
+# fetching in this checkout between a fetch and a read of FETCH_HEAD (a sibling
+# seat, the orchestrator, a watcher) substitutes an unrelated ref's sha
+# for the one the commit is keyed on. Measured on 2026-10-09 in both shapes.
 # #2071's round-4 reviewer built its verdict commit parented on main's tip (the
-# push guard held; a verdict came within one accepted push of main's lineage),
-# and a fetch followed by `git -C <other worktree> reset --hard FETCH_HEAD`
-# answered `fatal: ambiguous argument 'FETCH_HEAD'` -- that state read from the
+# push guard held; a verdict came within one accepted push of main's lineage).
+# A fetch followed by `git -C <other worktree> reset --hard FETCH_HEAD`
+# answered `fatal: ambiguous argument 'FETCH_HEAD'`: that state read from the
 # worktree that did not write it. `git ls-remote`, which the ref-existence test
-# already asked, answers this process the one sha it pushes against and no other
-# writer can supersede it: if the ref moves after the answer the push is refused
+# already asked, answers this process the one sha it pushes against, and no other
+# writer can supersede it. If the ref moves after the answer the push is refused
 # non-fast-forward, which is a retry, not a commit on the wrong lineage. So
 # resolve the ref in the worktree that will use it, in a local, before the fetch.
 # ADOPTION (decision 0017): the authoritative gate for an allowlisted outside
@@ -384,8 +434,8 @@ push_verdict() { # pr verdict-file evidence-dir -> proposes the verdict on revie
 # fork: one commit holding VERDICT.md and ev/, and a pull-request comment whose
 # first line is the verdict's and which carries `review-commit: <sha40>`. A
 # green pr-contract on a fork head proves nothing we rely on (the head supplies
-# its own workflow files), so `adopt` runs the whole contract here, FROM MAIN'S
-# COPY: it fetches main itself (a stale local ref is an old contract), checks
+# its own workflow files). So `adopt` runs the whole contract here, FROM MAIN'S
+# COPY: it fetches main itself (a stale local ref is an old contract). It checks
 # that commit out to a throwaway worktree, and runs that tree's bus.sh
 # (`adopt-from-main`), which refuses unless its own tree is the commit just
 # fetched. So outside.py, the allowlist, CODEOWNERS, policy_lint.mjs,
@@ -503,8 +553,8 @@ append_commit() { # family pr tree message -> pushes one commit on <family>/<pr>
     # from here on FETCH_HEAD belongs to whatever else is fetching.
     git fetch -q "$REMOTE" "refs/heads/$fam/$pr" \
       || { printf 'bus: REFUSE: could not fetch %s/%s\n' "$fam" "$pr" >&2; return 1; }
-    # A same-tree append can only repeat a verdict (post_verdict signs "<pr> <tree>"; each round's
-    # nonce makes its tree distinct), and it would leave the posted commit one behind the tip
+    # A same-tree append can only repeat a verdict (the signature covers "<pr> <tree>"; each round's
+    # nonce makes its tree distinct). It would leave the posted commit one behind the tip
     # (P374, #3173): answer the existing tip, write and push nothing.
     if [ "$(git rev-parse "$tip^{tree}" 2>/dev/null)" = "$tree" ]; then  # mut:sametree
       printf '%s/%s %s\n' "$fam" "$pr" "$tip"
@@ -514,15 +564,17 @@ append_commit() { # family pr tree message -> pushes one commit on <family>/<pr>
   fi
   # shellcheck disable=SC2086 # $parent is empty or exactly "-p <sha>"
   c=$(git commit-tree "$tree" $parent -m "$msg") || { printf 'bus: REFUSE: commit-tree failed\n' >&2; return 1; }
-  python3 -I "$ROOT/tools/audit/seat/ref_privacy.py" guard --ref "$fam/$pr" --message "$msg" \
+  # Over the ref's own tip: an earlier round is published already, and nothing in this one could take it back (origin_scan.py reports it).
+  python3 -I "$ROOT/tools/audit/seat/ref_privacy.py" guard --ref "$fam/$pr" --message "$msg" --commits "$c" --strict ${tip:+--over "$tip"} \
     || { printf 'bus: REFUSE: %s/%s would publish this host (#2310)\n' "$fam" "$pr" >&2; return 1; }
+  # The lease: only onto the tip just judged. A plain push would make a ref deleted since again, with all it held.
   # A large evidence/ (73 files, ~30 MB: #2563) overran git's default 1 MB http.postBuffer and
   # the chunked POST failed HTTP 400; the buffer holds a pack that size in one request.
-  git -c http.postBuffer=524288000 push -q "$REMOTE" "$c:refs/heads/$fam/$pr" || { printf 'bus: REFUSE: the push of %s/%s was refused\n' "$fam" "$pr" >&2; return 1; }
+  git -c http.postBuffer=524288000 push -q "--force-with-lease=refs/heads/$fam/$pr:$tip" "$REMOTE" "$c:refs/heads/$fam/$pr" || { printf 'bus: REFUSE: the push of %s/%s was refused\n' "$fam" "$pr" >&2; return 1; }
   printf '%s/%s %s\n' "$fam" "$pr" "$c"
 }
 
-snapshot() { # -> "<name> <sha>" for every bus ref on the remote, sorted
+snapshot() { # -> "<name> <sha>" for every handoff, handoff-body, review and verdict ref, sorted
   git ls-remote --heads "$REMOTE" | awk '
     { r = $2; sub(/^refs\/heads\//, "", r) }
     r ~ /^(handoff|handoff-body|review|verdict)\// { print r, $1 }' | LC_ALL=C sort
@@ -584,7 +636,7 @@ review_status() { # pr [want] -> prints BUS undispatched|unconfirmed|refused; al
 # THE AUTOMATIC CARRY (R11-OWNER-AUTO-CARRY; fix-review.md: a verdict carries while the PR's own
 # diff is unchanged). A merge verdict at <hsha> whose pull request's live head has since moved by
 # a range `review_carry.py` answers CARRY (a main merge, a bot commit inside its own paths) is
-# graded at that live head, so a red the carried commit cured no longer refuses it and a head
+# graded at that live head. So a red the carried commit cured no longer refuses it, and a head
 # still red still does. FRESH-REVIEW, an undecidable range or an unreadable head grade <hsha>, as
 # before. Prints the head card C8 grades; rc 0 when it is a carried head, rc 1 when it is <hsha>.
 carry_head() { # pr hsha -> the head card C8 grades
@@ -620,12 +672,28 @@ post_verdict() { # pr [expected sha] -> prints one BUS posted|refused|unsigned l
     "Fix review: merge "*)
       hsha=$(verdict_sha "$first") || hsha=
       if g=$(carry_head "$pr" "$hsha"); then at=$g; else g=$hsha; fi
-      cls=$(python3 -I "$ROOT/tools/audit/seat/merge_train.py" classify "$g" --repo "$REPO" --pr "$pr" --stage verdict 2>&1); rc=$?
+      local cls_err cerr
+      cls_err=$(mktemp) || cls_err=/dev/null
+      cls=$(python3 -I "$ROOT/tools/audit/seat/merge_train.py" classify "$g" --repo "$REPO" --pr "$pr" --stage verdict --json 2>"$cls_err"); rc=$?
+      cerr=$(cat "$cls_err" 2>/dev/null || true)
+      [ "$cls_err" = /dev/null ] || rm -f "$cls_err"
       case $rc in
         0|3|4) ;;
-        1) printf 'BUS refused %s %s: a merge verdict at %s whose head%s is not ready: %s (card C8)\n' "$pr" "$c" "$hsha" \
-             "${at:+ $at, carried to,}" "$(printf '%s\n' "$cls" | sed -n 's/^RED [0-9a-f]* pending: .* red: \(.*\) stage: verdict [a-z-]* cause: \([a-z-]*\) reds: .*/\2, red: \1/p' | tail -n 1)"; return 1 ;;
-        *) printf 'BUS refused %s %s: cannot classify %s, so a merge verdict there is not posted (card C8): %s\n' "$pr" "$c" "$g" \
+        1) local vwhy
+           vwhy=$(printf '%s' "$cls" | python3 -I -c 'import json,sys
+try:
+ d=json.loads(sys.stdin.read())
+ if isinstance(d,dict) and d.get("schema")==1:
+  rs=d.get("reds") or {}
+  names=", ".join(k+("" if not isinstance(v,dict) or v.get("source","github")=="github" else " ("+str(v.get("source"))+")") for k,v in sorted(rs.items())) or "none"
+  print("OK:"+str(d.get("cause") or "red")+", red: "+names)
+except Exception: pass' 2>/dev/null || true)
+           if [[ $vwhy == OK:* ]]; then vwhy=${vwhy#OK:}
+           else [ -z "$cerr" ] || cls="${cls:+$cls$'\n'}$cerr"; vwhy=$(printf '%s\n' "$cls" | sed -n 's/^RED [0-9a-f]* pending: .* red: \(.*\) stage: verdict [a-z-]* cause: \([a-z-]*\) reds: .*/\2, red: \1/p' | tail -n 1); fi
+           printf 'BUS refused %s %s: a merge verdict at %s whose head%s is not ready: %s (card C8)\n' "$pr" "$c" "$hsha" \
+             "${at:+ $at, carried to,}" "$vwhy"; return 1 ;;
+        *) [ -z "$cerr" ] || cls="${cls:+$cls$'\n'}$cerr"
+           printf 'BUS refused %s %s: cannot classify %s, so a merge verdict there is not posted (card C8): %s\n' "$pr" "$c" "$g" \
              "$(printf '%s\n' "$cls" | grep -v '^[[:space:]]*$' | tail -n 1)"; return 1 ;;
       esac ;;
   esac
@@ -643,7 +711,7 @@ post_verdict() { # pr [expected sha] -> prints one BUS posted|refused|unsigned l
   # "already posted" on a verdict that may not have landed; read the PR.
   printf '%s %s\n' "$pr" "$c" >> "$S/posted"
   printf '%s %s\n' "$pr" "$sig" >> "$S/posted-signed"
-  if ! "$POSTER" "$REPO" "$pr" "$body" >"$body.log" 2>&1; then
+  if ! HPO_VERDICT_RELAYED=1 "$POSTER" "$REPO" "$pr" "$body" >"$body.log" 2>&1; then  # posted after its seat: the word was push-verdict's to refuse
     grep -vx "$pr $c" "$S/posted" > "$S/posted.new"; mv "$S/posted.new" "$S/posted"
     grep -vxF -- "$pr $sig" "$S/posted-signed" > "$S/posted-signed.new"; mv "$S/posted-signed.new" "$S/posted-signed"
     printf 'BUS refused %s %s: the poster refused (%s): %s\n' "$pr" "$c" "$POSTER" "$(tail -n 1 "$body.log")"; return 1
@@ -714,18 +782,30 @@ last_merge_verdict() { # pr -> the sha of verdict/<pr>'s latest `Fix review: mer
 # verdict/<pr>'s history, so its distinct blocked heads are the rounds already reviewed
 # (#3247: five re-posts at one head were one round). After three,
 # a dispatch needs the body's `## Re-cut` note (read only then, through $HPO_BUS_GH) or
-# `--past-three <reason>`, logged in $S/past-three; after a fourth -- a re-cut blocked again --
+# `--past-three <reason>`, logged in $S/past-three. After a fourth (a re-cut blocked again),
 # only `--past-three`: the split-or-close is the orchestrator's, never a silent re-dispatch.
-# The classes whose block names a gap a script or a rebase closes, exactly the set carry 11 and its CI-only ruling name
-# and fixer.md's "Never for a mechanical-only gap" paragraph lists (the self-test reads both): a red, waiting, pending or
-# cancelled CI, an unanswered red, the body or contract, a conflict or moved head, a carry, an ungated step.
-# root-cause-unanswered (it dispatches the root-cause seat), preflight-mismatch and every judgement class are absent.
-MECHANICAL_CLASSES=" ci-red ci-wait ci-pending ci-cancelled red-unanswered body contract conflict head-moved carry-missing carry ungated "
-mechanical_block() { # pr -> rc 0 when the latest blocked verdict on verdict/<pr> names a mechanical class; rc 1 otherwise or unreadable
-  local subj cls
+# The classes whose block names a gap a script or a rebase closes: exactly the set carry 11 and its
+# CI-only ruling name. fixer.md's "Never for a mechanical-only gap" paragraph lists them (the
+# self-test reads both). They are: a red, waiting, pending or cancelled CI, an unanswered red, the
+# body or contract, a conflict or moved head, a carry, an ungated step, an introduced red or a
+# class-ratchet red. The classes root-cause-unanswered (it dispatches the root-cause seat),
+# preflight-mismatch and every judgement class are absent.
+MECHANICAL_CLASSES=" ci-red ci-wait ci-pending ci-cancelled red-unanswered body contract conflict head-moved carry-missing carry ungated introduced-red class-ratchet-red "
+mechanical_block() { # pr -> rc 0 when the latest blocked verdict on verdict/<pr> names a mechanical class (incl. VERDICT_ALIASES); rc 1 otherwise or unreadable
+  local subj cls aliases_json mapped
   subj=$(verdict_log "$1") || return 1
   cls=$(printf '%s\n' "$subj" | sed -n "s/^verdict: #$1 Fix review: blocked [0-9a-f]\{7,40\} \([^ :]*\):.*\$/\1/p" | head -n 1)
-  [ -n "$cls" ] && case $MECHANICAL_CLASSES in *" $cls "*) return 0;; esac
+  [ -n "$cls" ] || return 1
+  aliases_json=$(${HPO_BUS_ALIASES_CMD:-node "$ROOT/tools/policy/policy_lint.mjs" --verdict-aliases} 2>/dev/null) || return 1
+  mapped=$(printf '%s' "$aliases_json" | python3 -I -c 'import json,sys
+cls=sys.argv[1]
+try:
+ d=json.loads(sys.stdin.read())
+ if not isinstance(d,dict): raise ValueError
+ print(d.get(cls,cls))
+except Exception:
+ sys.exit(1)' "$cls" 2>/dev/null) || return 1
+  case $MECHANICAL_CLASSES in *" $mapped "*) return 0;; esac
   return 1
 }
 # A second block on one unenumerated axis (fix-review.md step 6's `class-open: axis <set> unenumerated`) is the
@@ -784,10 +864,51 @@ autofix_inflight() { # head -> prints the autofix bot jobs of the head that are 
 # model. Each dispatch closes `reviewer-fire <pr> <head>` in the obligations ledger
 # (ledger.py, beside $HPO_BUS_LEDGER else its default log): a seat started at that head.
 # THE REVIEW PACKET (R10-ORCH-REVIEW-PACKET; tvofi card 8): before recording, `review_packet.py
-# render` writes $S/packets/<pr>-<head>.md, refusing on its mechanical signals, and dispatch
+# render` writes $S/packets/<pr>-<head>.md, refusing on its mechanical signals. Dispatch
 # names it only once `check` reads that head in it. --harness/--harness-file is the finder's;
 # --reviewed-head makes a later round's packet its delta and the verdict there (fix-review.md 12).
 # HPO_BUS_PACKER replaces the renderer (the self-test's stub).
+# P850 (R12-PROP-RETIRE-ABSORB-REVIEW): .github/workflows/selftest-absorb.yml runs
+# selftest_absorb.py's automerge_refusals and verify on a runner with artifact access and approves
+# the head. Reusing selftest_absorb.py's constants and automerge_refusals keeps one rule for both
+# seats; any API error, invalid JSON, head mismatch, non-matching author/ref/repo/state, conflict,
+# changed_files != 1, or extra/non-modified file fails closed (rc 1) to full review.
+selftest_absorb_exempt() { # pr head -> rc 0 when PR is an exempt table-only handoff/selftest-absorb PR; else 1
+  local pr=$1 head=$2 pf ff rc=1
+  pf=$(mktemp "${TMPDIR:-/tmp}/bus-absorb-pr.XXXXXX") || return 1
+  ff=$(mktemp "${TMPDIR:-/tmp}/bus-absorb-files.XXXXXX") || { rm -f "$pf"; return 1; }
+  if ${HPO_BUS_GH:-gh} api "repos/$REPO/pulls/$pr" >"$pf" 2>/dev/null \
+     && python3 -I -c 'import json, sys
+sys.path.insert(0, sys.argv[1]); import selftest_absorb as sa
+try:
+    with open(sys.argv[2], encoding="utf-8") as fh:
+        pr = json.load(fh)
+    if not isinstance(pr, dict):
+        raise ValueError
+    cf = pr.get("changed_files")
+    ok = ((pr.get("head") or {}).get("sha") == sys.argv[4]
+          and (cf is None or (type(cf) is int and cf == 1))
+          and not sa.automerge_refusals(pr, [{"filename": sa.TABLE, "status": "modified"}], sys.argv[3]))
+    sys.exit(0 if ok else 1)
+except Exception:
+    sys.exit(1)' "$ROOT/tools/audit/seat" "$pf" "$REPO" "$head" 2>/dev/null \
+     && ${HPO_BUS_GH:-gh} api "repos/$REPO/pulls/$pr/files?per_page=100" >"$ff" 2>/dev/null; then
+    python3 -I -c 'import json, sys
+sys.path.insert(0, sys.argv[1]); import selftest_absorb as sa
+try:
+    with open(sys.argv[2], encoding="utf-8") as fh:
+        pr = json.load(fh)
+    with open(sys.argv[3], encoding="utf-8") as fh:
+        files = json.load(fh)
+    ok = (isinstance(pr, dict) and isinstance(files, list) and all(isinstance(f, dict) for f in files)
+          and not sa.automerge_refusals(pr, files, sys.argv[4]))
+    sys.exit(0 if ok else 1)
+except Exception:
+    sys.exit(1)' "$ROOT/tools/audit/seat" "$pf" "$ff" "$REPO" 2>/dev/null && rc=0
+  fi
+  rm -f "$pf" "$ff"
+  return "$rc"
+}
 dispatch() { # pr head reviewer [--reviewed-head <sha>] [--nonce N] [--model M] [--past-three <reason>] [--harness P|--harness-file F] -> records, closes, prints the packet and nonce lines
   if [ -n "${HPO_SEAT_GEN:-}" ]; then  # a superseded seat's lingering job dispatches nothing
     local gmsg; gmsg=$(python3 -I "$ROOT/tools/audit/seat/seat_gen.py" check-env) || { printf '%s\n' "$gmsg" >&2; return 1; }
@@ -814,10 +935,15 @@ dispatch() { # pr head reviewer [--reviewed-head <sha>] [--nonce N] [--model M] 
   git cat-file -e "$h^{commit}" 2>/dev/null || git fetch -q "$REMOTE" "$h" 2>/dev/null
   git cat-file -e "$h^{commit}" 2>/dev/null \
     || die "dispatch: the head $h is not readable in this checkout; fetch it, then dispatch"
-  # THE CARRY LANDING (CARRY 0, P310): a body item routed `Carry: <GROUP>` whose group's brief
-  # and carries hold neither its id nor this pull request is refused here, before a reviewer
-  # blocks on it (14 of 21 carry-missing blocks after #2838), with the roster ops that land it.
-  # A --nonce re-record of a relay-minted nonce is no new dispatch: its mint was judged.
+  # P850: table-only handoff/selftest-absorb PRs authored by hpo-author[bot] are checked by
+  # selftest-absorb.yml; refuse to mint a duplicate reviewer (fail-closed to full review).
+  if [ -z "$n" ] && selftest_absorb_exempt "$pr" "$h"; then  # mut:absorbexempt
+    die "dispatch: #$pr at $h is a table-only handoff/selftest-absorb PR by hpo-author[bot]; selftest-absorb.yml runs verify -- no second reviewer is dispatched (P850)"
+  fi
+  # THE CARRY LANDING (CARRY 0, P310). A body item routed `Carry: <GROUP>` whose group's brief
+  # and carries hold neither its id nor this pull request is refused here. That happens before a
+  # reviewer blocks on it (14 of 21 carry-missing blocks after #2838), with the roster ops that
+  # land it. A --nonce re-record of a relay-minted nonce is no new dispatch: its mint was judged.
   [ -n "$n" ] || carry_landed "$pr" || die "dispatch: #$pr's body routes a carry its group does not hold (CARRY-MISSING above); land the roster ops above, then dispatch"
   # THE REVIEWABLE HEAD (K15 (d); R11-INSTR-head-readiness part B): head_ready's review column,
   # asked through `classify --stage review` (merge_train.py, the one owner; HPO_CLASSIFY,
@@ -832,7 +958,7 @@ dispatch() { # pr head reviewer [--reviewed-head <sha>] [--nonce N] [--model M] 
   # let the second reviewer start.
   # Only a MERGE verdict carries (P348): a clean range refuses only when the
   # latest verdict naming <rh> on verdict/<pr> (verdict_at) is merge. A blocked
-  # review, or none, leaves nothing to carry, so it mints and says so; an
+  # review, or none, leaves nothing to carry, so it mints and says so. An
   # unreadable verdict ref refuses, never read as either.
   # --nonce mints nothing (a relay-minted nonce re-recorded for the seat
   # fired with it), so it is left alone.
@@ -845,6 +971,14 @@ dispatch() { # pr head reviewer [--reviewed-head <sha>] [--nonce N] [--model M] 
     git cat-file -e "$rh^{commit}" 2>/dev/null || git fetch -q "$REMOTE" "$rh" 2>/dev/null
     carry=$(python3 -I "$ROOT/tools/audit/seat/review_carry.py" "$rh" "$h" \
               --verdict-only 2>&1); rc=$?
+    # P837 carry-shadow: append shadow row when last_merge_verdict != h (no routing change).
+    mkdir -p "$S" 2>/dev/null || :
+    python3 -I -c 'import json,sys
+ts,pr,rh,h,ans,why=sys.argv[1:7]
+with open(sys.argv[7],"a",encoding="utf-8") as fh:
+ fh.write(json.dumps({"ts":ts,"pr":int(pr) if pr.isdigit() else pr,"reviewed_head":rh,"head":h,"answer":ans,"reason":why})+"\n")' \
+      "$(date -u +%FT%TZ)" "$pr" "$rh" "$h" "$( [ "$rc" = 0 ] && echo CARRY || { [ "$rc" = 1 ] && echo FRESH-REVIEW || echo UNDECIDABLE; } )" \
+      "$(printf '%s' "$carry" | tail -n 1)" "$S/carry-shadow.jsonl" 2>/dev/null || :
     if [ "$rc" = 2 ]; then
       die "dispatch: cannot read the range $rh..$h: ${carry#review_carry: CANNOT DECIDE: }"
     elif [ "$rc" = 0 ]; then
@@ -881,9 +1015,9 @@ dispatch() { # pr head reviewer [--reviewed-head <sha>] [--nonce N] [--model M] 
   fi
   why=$(three_rounds "$pr" "$p3") || die "dispatch: $why"
   pk=$S/packets/$pr-$h.md
-  # THE PACKET IS AN AID, NEVER A GATE ON THE DISPATCH. Two failures are different:
-  # a REFUSAL of the head (rc 1, `review_packet: REFUSE <signal>: ...`) refuses the
-  # dispatch and records nothing, because the head is not fit to review; a seat that
+  # THE PACKET IS AN AID, NEVER A GATE ON THE DISPATCH. Two failures are different.
+  # A REFUSAL of the head (rc 1, `review_packet: REFUSE <signal>: ...`) refuses the
+  # dispatch and records nothing, because the head is not fit to review. A seat that
   # cannot RENDER one (rc 3, `review_packet: UNAVAILABLE: ...` -- no checkout, no gh,
   # no token, an unwritable path) dispatches anyway and says here why. A reviewer
   # told nothing about a packet and one told "no packet, because X" are in different
@@ -897,6 +1031,16 @@ dispatch() { # pr head reviewer [--reviewed-head <sha>] [--nonce N] [--model M] 
   if [ "$prc" = 0 ]; then
     pkline="review-packet: $(home_rel "$pk")"
   elif [ "$prc" = 1 ] && grep -q '^review_packet: REFUSE ' <<< "$pmsg"; then  # a here-string: a pipe's printf dies on grep's early exit and pipefail misreads the match
+    # P833: record MINT-REFUSED in $S/mint-events.jsonl and emit board line.
+    mkdir -p "$S" 2>/dev/null || :
+    local refuse_line
+    refuse_line=$(grep -m 1 '^review_packet: REFUSE ' <<< "$pmsg" || true)
+    python3 -I -c 'import json,sys
+ts,pr,h,why,p=sys.argv[1:6]
+with open(p,"a",encoding="utf-8") as fh:
+ fh.write(json.dumps({"ts":ts,"event":"MINT-REFUSED","pr":int(pr) if pr.isdigit() else pr,"head":h,"reason":why})+"\n")' \
+      "$(date -u +%FT%TZ)" "$pr" "$h" "$refuse_line" "$S/mint-events.jsonl" 2>/dev/null || :
+    printf 'bus: MINT-REFUSED #%s %s: %s\n' "$pr" "${h:0:8}" "$refuse_line" >&2
     printf '%s\n' "$pmsg" >&2
     die "dispatch: the review packet refused #$pr at $h (its lines above name each signal)"
   else
@@ -904,14 +1048,22 @@ dispatch() { # pr head reviewer [--reviewed-head <sha>] [--nonce N] [--model M] 
     pkline="review-packet: unavailable -- ${pmsg:-the packet renderer exited $prc}"
     printf 'bus: %s\n' "$pkline" >&2
   fi
+  local mint_ev=MINTED
   if [ -n "$n" ]; then
     why=$(dispatch_binding <(printf 'bus-nonce: %s\n' "$n") "$pr" "$h") || die "dispatch: $why"
+    mint_ev=MINT-CONFIRMED
   else
     n=$(od -An -N16 -tx1 /dev/urandom | tr -d ' \n')
     [[ $n =~ ^[0-9a-f]{32}$ ]] || die "dispatch: could not mint a nonce"
   fi
   mkdir -p "$S" && printf '%s %s %s %s %s %s\n' "$pr" "$h" "$r" "$n" "$(date -u +%FT%TZ)" "$m" >> "$S/dispatched" \
     || die "dispatch: cannot record in $S"
+  # P847: record MINTED / MINT-CONFIRMED for 5-min MINT-UNFIRED tracking.
+  python3 -I -c 'import json,sys
+ts,ev,pr,h,n,r,p=sys.argv[1:8]
+with open(p,"a",encoding="utf-8") as fh:
+ fh.write(json.dumps({"ts":ts,"event":ev,"pr":int(pr) if pr.isdigit() else pr,"head":h,"nonce":n,"reviewer":r})+"\n")' \
+    "$(date -u +%FT%TZ)" "$mint_ev" "$pr" "$h" "$n" "$r" "$S/mint-events.jsonl" 2>/dev/null || :
   [ -z "$p3" ] || printf '%s %s %s %s %s\n' "$(date -u +%FT%TZ)" "$pr" "$h" "$r" "$p3" >> "$S/past-three" \
     || die "dispatch: cannot log --past-three in $S"
   python3 -I "$ROOT/tools/audit/seat/ledger.py" ${HPO_BUS_LEDGER:+--log "$HPO_BUS_LEDGER"} \
@@ -923,13 +1075,13 @@ dispatch() { # pr head reviewer [--reviewed-head <sha>] [--nonce N] [--model M] 
 
 # DISPATCH AT THE HANDOFF (R10-DISPATCH-AT-HANDOFF Carry 0; tvofi 2026-10-27, "if there are no code
 # changes, the previous review can be carried"). The reviewer starts when handoff/<topic> and
-# handoff-body/<topic> land, not when the PR opens: the record is keyed `topic:<topic>` in the
-# worker registry (every reader keys on a pull-request number, so no reader sees it), and
+# handoff-body/<topic> land, not when the PR opens. The record is keyed `topic:<topic>` in the
+# worker registry, which readers keyed on a pull-request number skip (cloud_relay.sh reads it).
 # `rekey`, run by open_pr.sh once #N exists, appends the same record under N. The verdict then
 # binds to #N at the handoff head; cloud_relay.sh posts it only when review_carry.py answers CARRY
 # for handoff-head..PR-head (the merge of main and the row commit), else it reports
-# HELD-STALE and the PR is re-dispatched at its head. Nothing here reads CI, a row or a packet:
-# none exists before the PR does.
+# HELD-STALE and the PR is re-dispatched at its head. Without a PR nothing here reads CI, a row
+# or a packet; with one (--pr or rekeyed), the review gate reads its live head and CI.
 dispatch_handoff() { # topic sha reviewer [--model M] [--pr N] -> records `topic:<topic> <sha> ...`, prints the nonce
   local t=${1:-} h=${2:-} r=${3:-} m=- n tip pr= live
   shift 3 2>/dev/null || shift $#
@@ -963,7 +1115,7 @@ dispatch_handoff() { # topic sha reviewer [--model M] [--pr N] -> records `topic
   [[ $n =~ ^[0-9a-f]{32}$ ]] || die "dispatch-handoff: could not mint a nonce"
   mkdir -p "$S" && printf 'topic:%s %s %s %s %s %s\n' "$t" "$h" "$r" "$n" "$(date -u +%FT%TZ)" "$m" >> "$S/dispatched" \
     || die "dispatch-handoff: cannot record in $S"
-  # A known PR keys the new record at once, else a reviewer dispatched after the PR opened stays
+  # A known PR keys the new record at once. Else a reviewer dispatched after the PR opened stays
   # HELD-NOPR (open_pr.sh ran rekey before it existed).
   # rekey dies on each failure it can meet; its rc 3 (no topic: record) cannot follow the append above.
   [ -z "$pr" ] || rekey "$t" "$pr" >&2
@@ -993,7 +1145,7 @@ confirm() { # pr review-commit -> signs the reviewer's proposal onto verdict/<pr
   # post_verdict (P354): the lock holds the pid and a dead holder's is taken over (watch.lock).
   mkdir -p "$S" || die "confirm: cannot create $S"
   lk=$S/confirm.$1.lock
-  # A lock taken by mkdir has no pid for a moment: an EMPTY pid file is a holder still writing it,
+  # A lock taken by mkdir has no pid for a moment. An EMPTY pid file is a holder still writing it,
   # live for a bounded settle (HPO_BUS_PID_SETTLE polls of 0.2 s, 2 s by default), and only then
   # a holder that died between its mkdir and its write.
   until mkdir "$lk" 2>/dev/null; do
@@ -1022,8 +1174,8 @@ confirm_locked() { # pr review-commit -> confirm's body, run under its per-pull-
   unpack review "$1" "$2" || return 1
   dispatched_to || return 1
   tree=$(git rev-parse "$c^{tree}")
-  # post_verdict refuses this too, but only after append_commit has moved verdict/<pr> off the
-  # posted commit (#2753, 2026-10-25), so a replay is refused here, before any push.
+  # post_verdict refuses this too, but by then append_commit may have moved verdict/<pr> off the
+  # posted commit (#2753, 2026-10-25: an older tree), so a replay is refused here, before any push.
   if grep -qxF -- "$pr $tree" "$S/posted-signed" 2>/dev/null; then
     printf 'BUS refused %s %s: this signed verdict was already posted on #%s (a replay)\n' "$pr" "$c" "$pr"; return 1
   fi
@@ -1133,7 +1285,7 @@ watch() {
 orphans() { # [--min-age-h N] [--no-body] [--no-ancestry] [--no-content] [--exclude-topic T]... -> one ORPHAN line each, rc 1 when any stranded
   local ns=refs/hpo-orphans LF=$'\n' min_age=2 no_body=0 no_ancestry=0 no_content=0 excl=$'\n'
   local t ref tip main fix_nl fix_heads bodies_nl landed_nl why hit arms
-  local reported=0 superseded=0 nb=0 named=0 anc=0 young=0 mrg=0 mt merged_nl
+  local reported=0 superseded=0 nb=0 nopr=0 named=0 anc=0 young=0 mrg=0 att=0 mt merged_nl topics_nl own
   local ct now age_s age_t word dn H bt
   while [ $# -gt 0 ]; do
     case $1 in
@@ -1146,7 +1298,7 @@ orphans() { # [--min-age-h N] [--no-body] [--no-ancestry] [--no-content] [--excl
     esac
     shift
   done
-  # One fetch of the three families into a private namespace: the ancestry and
+  # One fetch of the three families into a private namespace. The ancestry and
   # age tests need the objects, and a fetch that fails must not read as a clean
   # zero. --prune drops a ref the remote deleted, so the topic list is current.
   # FORCED ('+'): the namespace is a mirror of the remote, never work, so a ref
@@ -1173,6 +1325,10 @@ orphans() { # [--min-age-h N] [--no-body] [--no-ancestry] [--no-content] [--excl
   landed_nl=$LF"$(git for-each-ref --format='%(objectname)' "$ns/handoff/" \
     | python3 -I "$ROOT/tools/audit/seat/ledger.py" landed ${arms[@]+"${arms[@]}"} "$main" $fix_heads)"$LF \
     || die "orphans: ledger.py landed could not classify the handoff tips"
+  # `<topic> <owes|returns> <attempt base or ->` per handoff topic, the topic grammar's answer.
+  topics_nl=$LF"$(git for-each-ref --format='%(refname:lstrip=3)' "$ns/handoff/" \
+    | python3 -I "$ROOT/tools/audit/seat/topic_grammar.py" topics)"$LF \
+    || die "orphans: topic_grammar.py could not read the topics"
   # MERGED, the level's last arm (R10-LEDGER-RESIDUE, #2721): a pull request of the topic merged at or
   # after the tip's commit time delivered it, and main has since moved the files on, which no ref test
   # sees. The listing is the relay's (`gh pr list --state merged`; $HPO_BUS_MERGED stubs it, printing
@@ -1195,6 +1351,9 @@ orphans() { # [--min-age-h N] [--no-body] [--no-ancestry] [--no-content] [--excl
     if [ "$no_body" != 1 ]; then
       case $bodies_nl in *"$LF$ns/handoff-body/$t$LF"*) ;; *) nb=$((nb + 1)); continue ;; esac
     fi
+    # NO PULL REQUEST: a topic whose return is a seat or state ref owes none (topic_grammar.py's owes_pr).
+    own=${topics_nl#*"$LF$t "}; own=${own%%"$LF"*}
+    case $own in returns*) nopr=$((nopr + 1)); continue ;; esac  # mut:nopr
     # DISCHARGED, name half: the exact branch names (`fix/<t>` or `fix/<t>-pr`),
     # at a head that carries the tip. A name alone is no discharge: a pull
     # request behind its own newer handoff read as delivered for hours (#2411,
@@ -1235,8 +1394,16 @@ orphans() { # [--min-age-h N] [--no-body] [--no-ancestry] [--no-content] [--excl
       printf 'SUPERSEDED %s %s %s.%sh\n' "$t" "$tip" "$((age_t / 10))" "$((age_t % 10))"
       superseded=$((superseded + 1)); continue
     fi
-    # The repair word, from the topic's own branch names (exact and de-prefixed,
-    # `open_pr.sh`'s two spellings): a head strictly behind the ref needs
+    # ATTEMPT: the pull request of the topic this is a further attempt at merged at or after the tip.
+    # That may have spent the attempt, or the attempt may still be owed (#4083 was), so it is named
+    # on every run and counted apart from the stranded.
+    mt=${merged_nl#*"$LF${own#* } "}
+    if [ "$mt" != "$merged_nl" ] && [ "${mt%%"$LF"*}" -ge "$ct" ]; then
+      printf 'ATTEMPT %s %s base=%s\n' "$t" "$tip" "${own#* }"
+      att=$((att + 1)); continue
+    fi
+    # The repair word, from the topic's branch names (`open_pr.sh`'s two
+    # spellings, then both de-prefixed): a head strictly behind the ref needs
     # `update_pr.sh`; a head neither containing nor contained needs a human.
     word=opener
     bt=${t#r[0-9]*-}
@@ -1257,8 +1424,8 @@ orphans() { # [--min-age-h N] [--no-body] [--no-ancestry] [--no-content] [--excl
   done <<EOF
 $(git for-each-ref --format='%(refname) %(objectname)' "$ns/handoff/")
 EOF
-  printf 'orphans: %s stranded, %s superseded; skipped no-body=%s named=%s ancestor=%s young=%s merged-pr=%s; %s main %s\n' \
-    "$reported" "$superseded" "$nb" "$named" "$anc" "$young" "$mrg" "$REMOTE" "${main:0:7}"
+  printf 'orphans: %s stranded, %s superseded; skipped no-body=%s named=%s ancestor=%s young=%s merged-pr=%s no-pr-owed=%s attempt=%s; %s main %s\n' \
+    "$reported" "$superseded" "$nb" "$named" "$anc" "$young" "$mrg" "$nopr" "$att" "$REMOTE" "${main:0:7}"
   [ "$reported" = 0 ]
 }
 
@@ -1272,8 +1439,8 @@ self_test() {
   expect() { # name condition-rc
     if [ "$2" = 0 ]; then ok "$1"; else bad "$1"; fi
   }
-  # A probe reads $out from a here-string, never `echo "$out" | grep -q`: grep -q exits at its
-  # match, the echo then writes into a closed pipe, and under `pipefail` that matched probe fails
+  # A probe reads $out from a here-string, never `echo "$out" | grep -q`. grep -q exits at its
+  # match; the echo then writes into a closed pipe. Under `pipefail` that matched probe fails
   # (CI job 132617815989: `echo: write error: Broken pipe`, CARRY-LANDED-UNREAD FAIL).
   outhas() { grep "$@" <<< "$out"; }
   # Hermetic: no global or system git config (identity, hooks, push
@@ -1283,11 +1450,11 @@ self_test() {
   throwaway_git_init "$W/seat" -q && git -C "$W/seat" remote add origin "$W/origin.git"
   git -C "$W/seat" -c user.name=t -c user.email=t@t commit -q --allow-empty -m base
   git -C "$W/seat" push -q origin HEAD:refs/heads/main
-  # Real heads carrying a delivery row per pull request (#1990 class E): a
-  # `dispatch` now refuses a head without its own $ROW_DIR/<N>.md, so the heads
-  # the dispatch cases name must exist and carry them. h1 carries the rows for
-  # 7, 9, 12, 21, 22 and 24 (21-24 are the FETCHHEAD/poster arms' pull
-  # requests); h2 (a child) inherits them; norow is the base, with none.
+  # Real heads carrying a delivery row per pull request (#1990 class E), fixture
+  # residue: `dispatch` reads no row (card C5). The dispatch cases name these heads,
+  # so they must exist. h1 carries rows for 7, 9, 12, 21, 22, 24 and 30-54 (21-24
+  # are the FETCHHEAD/poster arms' pull requests); h2 (a child) inherits them;
+  # norow is the base, with none.
   mkdir -p "$W/seat/$ROW_DIR"
   for n in 7 9 12 21 22 24 30 31 32 33 34 35 36 37 38 39 40 $(seq 41 54); do
     printf -- '- [#%s](https://github.com/o/r/pull/%s) — **open**\n' "$n" "$n" > "$W/seat/$ROW_DIR/$n.md"
@@ -1310,7 +1477,7 @@ self_test() {
   cat > "$W/poster" <<'P'
 #!/bin/bash
 printf '%s %s %s\n' "$1" "$2" "$3" >> "$BUS_TEST_CALLS"
-cp "$3" "$BUS_TEST_LAST"
+cp "$3" "$BUS_TEST_LAST"; printf '%s\n' "${HPO_VERDICT_RELAYED:-}" > "$BUS_TEST_LAST.relayed"
 # BUS_TEST_POSTER_GATE: hold inside the poster, lock held, until the gate file exists (a barrier).
 if [ -n "${BUS_TEST_POSTER_GATE:-}" ]; then
   : > "$BUS_TEST_POSTER_GATE.in"
@@ -1333,18 +1500,39 @@ P
   cat > "$W/classifier" <<'P'
 printf '%s|' "$@" >> "$BUS_TEST_CLASSIFIES"; echo >> "$BUS_TEST_CLASSIFIES"
 st=; [ "${7:-}" != --stage ] || st=$8
+want_json=; for a in "$@"; do [ "$a" = --json ] && want_json=1; done
 # BUS_CLASSIFY_RED_AT: RED at that one head, GREEN at every other (the automatic carry's arms).
 if [ -n "${BUS_CLASSIFY_RED_AT:-}" ]; then [ "$2" = "$BUS_CLASSIFY_RED_AT" ] && BUS_CLASSIFY_RC=1 || BUS_CLASSIFY_RC=0; fi
-case ${BUS_CLASSIFY_RC:-0} in
-  0) echo "GREEN $2 pending: none red: none stage: $st ready cause: none reds: none" ;;
-  1) if [ -n "${BUS_CLASSIFY_INTRO:-}" ]; then
-       echo "RED $2 pending: none red: none stage: $st not-ready cause: red-introduced reds: governance / instrument-self-tests=introduced"
-     else echo "RED $2 pending: none red: tests / fast gate stage: $st not-ready cause: ${BUS_CLASSIFY_CAUSE:-red-introduced} reds: tests / fast gate=${BUS_CLASSIFY_CLASS:-introduced}"; fi ;;
-  3) echo "WAIT $2 pending: tests / fast gate red: none stage: $st pending cause: checks reds: none" ;;
-  4) echo "APPROVAL-OWED $2 pending: none red: budget-raise-gate stage: $st ready cause: approval reds: budget-raise-gate=introduced" ;;
-  *) echo "REFUSE proof: could not read main-protect-checks's required contexts; no proof is judged against a guessed list" ;;
-esac
-exit "${BUS_CLASSIFY_RC:-0}"
+rc=${BUS_CLASSIFY_RC:-0}
+src=${BUS_CLASSIFY_SOURCE:-github}
+if [ -n "$want_json" ]; then
+  case $rc in
+    0) printf '{"schema":1,"word":"GREEN","answer":"ready","cause":"none","exit_code":0,"ci_source":"%s","waits":[],"reds":{}}\n' "$src" ;;
+    1) if [ -n "${BUS_CLASSIFY_INTRO:-}" ]; then
+         printf '{"schema":1,"word":"RED","answer":"not-ready","cause":"red-introduced","exit_code":1,"ci_source":"%s","waits":[],"reds":{"governance / instrument-self-tests":{"class":"introduced","source":"%s"}}}\n' "$src" "$src"
+       else
+         printf '{"schema":1,"word":"RED","answer":"not-ready","cause":"%s","exit_code":1,"ci_source":"%s","waits":[],"reds":{"tests / fast gate":{"class":"%s","source":"%s"}}}\n' "${BUS_CLASSIFY_CAUSE:-red-introduced}" "$src" "${BUS_CLASSIFY_CLASS:-introduced}" "$src"
+       fi ;;
+    3) if [ "${BUS_CLASSIFY_CAUSE:-checks}" = claimnotes-conflict ]; then
+         printf '{"schema":1,"word":"WAIT","answer":"pending","cause":"claimnotes-conflict","exit_code":3,"ci_source":"none","waits":[],"reds":{}}\n'
+       else
+         printf '{"schema":1,"word":"WAIT","answer":"pending","cause":"checks","exit_code":3,"ci_source":"none","waits":["tests / fast gate"],"reds":{}}\n'
+       fi ;;
+    4) printf '{"schema":1,"word":"APPROVAL-OWED","answer":"ready","cause":"approval","exit_code":4,"ci_source":"github","waits":[],"reds":{"budget-raise-gate":{"class":"introduced","source":"github"}}}\n' ;;
+    *) echo "REFUSE proof: could not read main-protect-checks's required contexts; no proof is judged against a guessed list" ;;
+  esac
+else
+  case $rc in
+    0) echo "GREEN $2 pending: none red: none stage: $st ready cause: none reds: none" ;;
+    1) if [ -n "${BUS_CLASSIFY_INTRO:-}" ]; then
+         echo "RED $2 pending: none red: none stage: $st not-ready cause: red-introduced reds: governance / instrument-self-tests=introduced"
+       else echo "RED $2 pending: none red: tests / fast gate stage: $st not-ready cause: ${BUS_CLASSIFY_CAUSE:-red-introduced} reds: tests / fast gate=${BUS_CLASSIFY_CLASS:-introduced}"; fi ;;
+    3) echo "WAIT $2 pending: tests / fast gate red: none stage: $st pending cause: checks reds: none" ;;
+    4) echo "APPROVAL-OWED $2 pending: none red: budget-raise-gate stage: $st ready cause: approval reds: budget-raise-gate=introduced" ;;
+    *) echo "REFUSE proof: could not read main-protect-checks's required contexts; no proof is judged against a guessed list" ;;
+  esac
+fi
+exit "$rc"
 P
   export BUS_TEST_CLASSIFIES=$W/classifies
   # The inherited-red reader stub (HPO_BUS_INHERITED; R11-CIRED-INHERITED): CLEAR unless BUS_INHERITED_RC says otherwise.
@@ -1377,12 +1565,12 @@ P
   run() { (cd "$W/seat" && HPO_BUS_STATE=$W/state HPO_BUS_POSTER=$W/poster HPO_BUS_REPO=o/r \
            HPO_BUS_LEDGER=$W/ledger/cloud-relay.log HPO_BUS_GH="${BUS_GH:-bash $W/ghstub}" HPO_BUS_PACKER="bash $W/packer" \
            HPO_CLASSIFY="bash $W/classifier" HPO_BUS_INHERITED="bash $W/inherited" HPO_BUS_POSTED="bash $W/posted" HPO_STATE_DIR=${HPO_STATE_DIR:-$RH/.local/state/hpo} HOME=$W \
-           HPO_IDENTITY_DIR=${BUS_ID:-$W/ap} bash "$ROOT/tools/audit/seat/bus.sh" "$@") 2>&1; }
+           HPO_IDENTITY_DIR=${BUS_ID:-$W/ap} bash "$ROOT/tools/audit/seat/bus.sh" "$@") 2>&1; }  # home-ok: HPO_STATE_DIR keeps the seat shim's venv root
   seat() { BUS_ID=$W/noid run "$@"; }
   calls() { grep -c . "$W/calls"; }
   tip() { git -C "$W/origin.git" rev-parse "$1"; }
-  # A raw commit on origin: VERDICT.md from stdin, evidence/run.log naming $1
-  # when $1 is given, the message from $2.
+  # A raw commit in the seat clone, printed and not pushed: VERDICT.md from stdin, evidence/run.log
+  # naming $1 when $1 is given, the message from $2.
   raw() {
     local b e tr
     b=$(git -C "$W/seat" hash-object -w --stdin)
@@ -1474,12 +1662,12 @@ bus-nonce: $N1b" ] && [ "$(grep -c " $N1b " "$W/state/dispatched")" = 2 ] \
   expect "dispatch --nonce refuses a nonce minted for another pull request, and records nothing" $?
   # seat_gen: a superseded generation dispatches nothing; the current one (null control) records as before.
   mkdir -p "$W/gen" && printf '2 1\n' > "$W/gen/roster.gen"
-  nb=$(wc -l < "$W/state/dispatched")
+  nb=$(wc -l < "$W/state/dispatched" | tr -d ' ')
   out=$(HPO_STATE_DIR=$W/gen HPO_SEAT_GEN=roster=1 run dispatch 7 "$h1" cmsg_G1); rc=$?
-  [ $rc != 0 ] && outhas -q "SUPERSEDED roster gen=1 held=2" && [ "$(wc -l < "$W/state/dispatched")" = "$nb" ]
+  [ $rc != 0 ] && outhas -q "SUPERSEDED roster gen=1 held=2" && [ "$(wc -l < "$W/state/dispatched" | tr -d ' ')" = "$nb" ]
   expect "dispatch under a superseded HPO_SEAT_GEN refuses and records nothing" $?
   out=$(HPO_STATE_DIR=$W/gen HPO_SEAT_GEN=roster=2 run dispatch 7 "$h1" cmsg_G2); rc=$?
-  [ $rc = 0 ] && [ "$(wc -l < "$W/state/dispatched")" = "$((nb + 1))" ]
+  [ $rc = 0 ] && [ "$(wc -l < "$W/state/dispatched" | tr -d ' ')" = "$((nb + 1))" ]
   expect "dispatch under the current HPO_SEAT_GEN records as before (null control)" $?
   # Card C4: once verdict/<pr> holds a merge verdict at the head, a dispatch there is refused. The
   # arms below that need a fresh dispatch for such a pull request set the verdict ref aside for it.
@@ -1589,7 +1777,7 @@ bus-nonce: $N1b" ] && [ "$(grep -c " $N1b " "$W/state/dispatched")" = 2 ] \
   git -C "$W/seat" push -q origin "$h2:refs/heads/handoff/ht9" "$h2:refs/heads/handoff-body/ht9"
   out=$(BUS_GH="bash $W/ghlive2" BUS_LIVE=$h1 BUS_CLASSIFY_RC=3 seat dispatch-handoff ht9 "$h2" cmsg_H9 --pr 58); rc=$?
   [ $rc = 3 ] && outhas -qF "bus: PENDING $h1 waits on: tests / fast gate" && ! outhas -q '^bus-nonce: ' \
-    && ! grep -q "^topic:ht9 " "$W/state/dispatched" && grep -qx "classify|$h1|--repo|o/r|--pr|58|--stage|review|" <<< "$(tail -n 1 "$W/classifies")"
+    && ! grep -q "^topic:ht9 " "$W/state/dispatched" && grep -qx "classify|$h1|--repo|o/r|--pr|58|--stage|review|--json|" <<< "$(tail -n 1 "$W/classifies")"
   expect "part B: dispatch-handoff with a pull request asks the review stage at its live head and mints nothing while it is pending" $?
   out=$(BUS_GH="bash $W/ghlive2" BUS_LIVE=nohead seat dispatch-handoff ht9 "$h2" cmsg_H9 --pr 58); rc=$?
   [ $rc != 0 ] && outhas -q "cannot read #58's live head" && ! grep -q "^topic:ht9 " "$W/state/dispatched"
@@ -1757,6 +1945,7 @@ bus-nonce: $N1b" ] && [ "$(grep -c " $N1b " "$W/state/dispatched")" = 2 ] \
   outhas -q "^BUS posted 7 $v2 Fix review: blocked $h2" && [ "$(calls)" = 2 ] \
     && [ "$(tip verdict/7^)" = "$tt" ]
   expect "a later round fast-forwards the verdict ref and is posted" $?
+  [ "$(cat "$W/last.relayed")" = 1 ]; expect "confirm hands the poster HPO_VERDICT_RELAYED=1: its seat has gone (#4511)" $?
   ! git -C "$W/origin.git" log -1 --format=%B "$v2" | grep -q "^bus-model:"
   expect "null control: a verdict whose dispatch recorded no model names none (never a guess)" $?
   ! outhas -q "^BUS train-add" && [ ! -s "$W/train-argv" ]
@@ -1814,7 +2003,7 @@ B
   outhas -q "^BUS refused 40 $t: evidence/ names collide case-insensitively: .*HEAD.txt and evidence/head.txt"
   expect "unpack refuses a proposal whose evidence names differ only by case, naming both (read side)" $?
   # Folded-source row: on APFS the extract has folded HEAD.txt and head.txt into one file that
-  # may not name the head, so the refusal must come from the commit's own name list (ls-tree),
+  # may not name the head. So the refusal must come from the commit's own name list (ls-tree),
   # and name both, not "no file under evidence/ names the head".
   t=$(printf 'Fix review: merge %s\n' "$h1" | EVBODY="no head here" rawev HEAD.txt head.txt)
   git -C "$W/seat" push -q origin "$t:refs/heads/review/42"
@@ -1842,7 +2031,7 @@ B
   [ $rc != 0 ] && outhas -qF "a merge verdict at $h1 whose head is not ready: red-introduced, red: tests / fast gate (card C8)" \
     && ! grep -q "^9 " "$W/state/posted" && [ "$(calls)" = "$c9" ] && ! grep -q "^BUS posted" <<<"$out" \
     && outhas -qx "BUS signed-not-posted 9 $(tip verdict/9) a merge verdict at $h1 whose head is not ready: red-introduced, red: tests / fast gate (card C8)" \
-    && grep -q "|--pr|9|--stage|verdict|\$" <<< "$(tail -n 1 "$W/classifies")"
+    && grep -q "|--pr|9|--stage|verdict|--json|\$" <<< "$(tail -n 1 "$W/classifies")"
   expect "card C8: a merge verdict at a head the verdict stage reads not ready is refused, recorded nowhere, posts nothing, asks stage verdict, and names its signed tip signed-not-posted (the arm below is its GREEN null control)" $?
   out=$(BUS_CLASSIFY_RC=2 run confirm 9 "$r9")
   outhas -q "^BUS refused 9 .*cannot classify" && ! grep -q "^9 " "$W/state/posted"
@@ -1870,7 +2059,7 @@ B
 
   # THE AUTOMATIC CARRY (R11-OWNER-AUTO-CARRY): a merge verdict at h1 on #77 whose live head moved
   # past it. h1 is RED (the mutation lane before its pin); each live head is GREEN unless named. The
-  # real review_carry.py decides each range: `acpin` a bot `ci: pin killed mutants` commit inside
+  # real review_carry.py decides each range. `acpin` is a bot `ci: pin killed mutants` commit inside
   # its paths (CARRY), `acown` a commit editing the PR's own file and `acconf` a main merge whose
   # conflict in that file is resolved by hand (FRESH-REVIEW, the null controls).
   printf '#!/bin/bash\nprintf "%%s\\n" "$BUS_LIVE"\n' > "$W/ghlive"
@@ -1940,14 +2129,14 @@ B
   # round-4 reviewer's verdict commit was built parented on main's tip, and the
   # orchestrator's `git fetch -q origin <ref>` then `git -C <other worktree>
   # reset --hard FETCH_HEAD` answered `fatal: ambiguous argument 'FETCH_HEAD'`.
-  # The perturbation is a fetch of an UNRELATED ref landing between
-  # append_commit's fetch of the bus ref and its read of the tip -- the window a
-  # sibling seat, the orchestrator or a watcher walks into. It is planted inside
-  # that window, not before it: measured first, because it decides whether this
-  # case can be green on the bug (probe 2026-10-09, and `git fetch`'s own
-  # behaviour) -- a `git fetch` rewrites FETCH_HEAD even when the ref is
-  # unchanged, so the script's own fetch would overwrite any plant placed ahead
-  # of it and the case would pass with the defect in place. So a git wrapper on
+  # The perturbation is a fetch of an UNRELATED ref landing just after
+  # append_commit's fetch of the bus ref, the window in which a tip read from
+  # FETCH_HEAD is fooled by a sibling seat, the orchestrator or a watcher. It is
+  # planted after that fetch, not before it. This was measured first, because it
+  # decides whether this case can be green on the bug (probe 2026-10-09). A
+  # `git fetch` rewrites FETCH_HEAD even when the ref is unchanged, so the
+  # script's own fetch would overwrite any plant placed ahead of it and the case
+  # would pass with the defect in place. So a git wrapper on
   # PATH performs the unrelated fetch after the first fetch it sees, in this
   # checkout, once per run: the exact state another writer leaves behind.
   # The assertion is the PARENT SHA of the built commit, read off the ref, never
@@ -1968,7 +2157,7 @@ B
   N3=$(run dispatch 21 "$h1" cmsg_F | sed -n 's/^bus-nonce: //p')
   printf 'Fix review: merge %s\n\nbus-nonce: %s\n' "$h1" "$N3" > "$W/ff1.md"
   # A nonce binds to its dispatch's head (#2115), so the appended verdict, which
-  # names $h2, takes a fresh dispatch at that head; the arm's subject — that the
+  # names $h2, takes a fresh dispatch at that head. The arm's subject — that the
   # append parents on the ref's tip and not on FETCH_HEAD — is unchanged.
   N3b=$(run dispatch 21 "$h2" cmsg_F | sed -n 's/^bus-nonce: //p')
   printf 'Fix review: blocked %s harness: class-open x\n\nbus-nonce: %s\n' "$h2" "$N3b" > "$W/ff2.md"
@@ -1985,7 +2174,7 @@ B
   # already worked, is byte-for-byte the commit it always was. The expected
   # commit is re-derived here from the same staged content, the same parent and
   # the same message with both timestamps pinned to the same literals on each
-  # side, so ONE sha carries tree, parent, message and identity at once -- a
+  # side, so ONE sha carries tree, parent, message and identity at once. A
   # moved parent, a changed tree or a reworded message all fail it. The tree is
   # named too, because the claim the brief owes is a byte-identical ref tree.
   DT=2026-10-09T12:00:00+02:00
@@ -2021,13 +2210,13 @@ B
 
   # A COPY OF THE SCRIPT OUTSIDE A CHECKOUT REFUSES BEFORE ANY PUSH (#2074).
   # ROOT is three levels above the file, so a copy parked in a throwaway
-  # directory derives its poster from a path that cannot exist -- and `confirm`
+  # directory derives its poster from a path that cannot exist. `confirm`
   # used to find that out only after signing and pushing verdict/<pr>: the
   # verdict ref moved to 7c64dd213, the comment never posted, and the record was
   # left saying "already posted" for the older tip. The guard is at load, so the
   # case asserts the ref never moved AND the poster was never called. HPO_BUS_POSTER
   # is deliberately not set on this one call: the derived default is the thing
-  # under test, and every other call in this self-test sets it, which is this
+  # under test. The `run` and `seat` helpers set it, which is this
   # case's own null control (a script run from the checkout is not refused).
   # The proposal is for a PR whose dispatch matches, or the unfixed script would
   # stop at dispatched_to and the case would be green on the defect (#2074's
@@ -2045,16 +2234,16 @@ B
     && [ "$(calls)" = "$n0" ]
   expect "a copy outside a checkout refuses before it pushes the verdict ref" $?
   # --- orphans: the obligation a handoff-body ref mints, its three repairs and
-  # the two null controls. --min-age-h 0 drops the age window so a fresh ref is
+  # the two null controls. Passing --min-age-h 0 drops the age window so a fresh ref is
   # testable; the green arm is a repaired remote (the carrying pull requests
   # pushed), never an exclusion. The helpers add one file off a parent without
   # touching the work tree, so the arms stay independent; HEAD is main's tip.
-  mkc() { # <parent> <file> -> a commit adding one top-level file
+  mkc() { # <parent> <file> -> a commit on <parent> whose tree holds only <file>
     local p=$1 f=$2 b
     b=$(printf '%s content\n' "$f" | git -C "$W/seat" hash-object -w --stdin)
     printf 'add %s\n' "$f" | git -C "$W/seat" commit-tree "$(printf '100644 blob %s\t%s\n' "$b" "$f" | git -C "$W/seat" mktree)" -p "$p"
   }
-  mkd() { # <parent> <dir> <file> -> a commit adding <dir>/<file>
+  mkd() { # <parent> <dir> <file> -> a commit on <parent> whose tree holds only <dir>/<file>
     local p=$1 d=$2 f=$3 b sub
     b=$(printf '%s content\n' "$f" | git -C "$W/seat" hash-object -w --stdin)
     sub=$(printf '100644 blob %s\t%s\n' "$b" "$f" | git -C "$W/seat" mktree)
@@ -2097,6 +2286,26 @@ B
   out=$(run orphans --min-age-h 0)
   ! outhas -q "^ORPHAN nb1 " && outhas -q "no-body="
   expect "null control: a handoff ref with no body ref is never owed" $?
+  # A topic whose return is a seat or state ref owes no pull request (topic_grammar.py's owes_pr); one
+  # beside such a family does.
+  o3="audit-r12-find-x audit-r12-plan-late prepr-r12-x audit-r11-land-x r10-prepr-cap audit-r10-roster-land-2 audit-r11-register att1-r2"
+  # shellcheck disable=SC2046,SC2086  # split into one refspec each, no name holds a space
+  git -C "$W/seat" push -q origin $(printf "$o1:refs/heads/handoff/%s " $o3) $(printf "$o1:refs/heads/handoff-body/%s " $o3)
+  out=$(run orphans --min-age-h 0)
+  ! outhas -q "^ORPHAN \(audit-r12-find-x\|audit-r12-plan-late\|prepr-r12-x\) " && outhas -q "^orphans: .* no-pr-owed=3 "
+  expect "a topic whose return is a seat or state ref is no ORPHAN, on its own count" $?
+  outhas -q "^ORPHAN audit-r11-land-x " && outhas -q "^ORPHAN r10-prepr-cap " && outhas -q "^ORPHAN orph1 " \
+    && outhas -q "^ORPHAN audit-r10-roster-land-2 " && outhas -q "^ORPHAN audit-r11-register "
+  expect "null control: a topic beside a return family, and a plain one, stay ORPHAN" $?
+  # An attempt whose base's pull request merged after its tip: named, never counted, never silent (#4083).
+  out=$(HPO_BUS_MERGED="printf fix/att1\\t$mrg_after\\n" run orphans --min-age-h 0)
+  outhas -qx "ATTEMPT att1-r2 $o1 base=att1" && ! outhas -q "^ORPHAN att1-r2 " && outhas -q "^orphans: 5 stranded, .* attempt=1;"
+  expect "an attempt whose base merged after its tip is ATTEMPT, not stranded" $?
+  out=$(HPO_BUS_MERGED="printf fix/att1\\t1\\n" run orphans --min-age-h 0)
+  outhas -q "^ORPHAN att1-r2 $o1 " && ! outhas -q "^ATTEMPT "
+  expect "null control: an attempt whose base merged before its tip stays ORPHAN" $?
+  # shellcheck disable=SC2046,SC2086
+  git -C "$W/seat" push -q origin $(printf ":refs/heads/handoff/%s " $o3) $(printf ":refs/heads/handoff-body/%s " $o3)
   # An update: the pull request is behind the ref, at a de-prefixed name so the
   # exact-name arm does not discharge it.
   u1=$(mkc "$mb" orph-upd-pr)
@@ -2212,13 +2421,17 @@ B
   outhas -q "REFUSE: orphans: ledger.py landed could not classify" && [ $rc != 0 ] \
     && ! outhas -q "^ORPHAN "
   expect "null control: a classifier that fails refuses orphans, never an all-ORPHAN list" $?
+  printf '#!/bin/sh\ncase "$*" in *topic_grammar.py\ topics*) exit 3 ;; esac\nexec "%s" "$@"\n' "$rp" > "$W/pyfail/python3"
+  out=$(PATH=$W/pyfail:$PATH run orphans --min-age-h 0); rc=$?
+  outhas -q "REFUSE: orphans: topic_grammar.py could not read the topics" && [ $rc != 0 ] && ! outhas -q "^ORPHAN "
+  expect "null control: an unread topic list refuses orphans" $?
   # Null control: a remote that cannot answer still refuses, never a clean zero.
   out=$(HPO_BUS_REMOTE=$W/nowhere.git run orphans --min-age-h 0); rc=$?
   [ $rc != 0 ] && outhas -q "could not fetch the refs of" && ! outhas -q "^orphans: "
   expect "null control: an unreachable remote still refuses the orphans run" $?
-  # The row dispatch requires is the row open_pr.sh and update_pr.sh write:
-  # their shared writer's self-test runs here, where CI runs this one, and its
-  # ROW_DIR is the one dispatch reads.
+  # The delivery-row writer open_pr.sh and update_pr.sh share: its self-test
+  # runs here, where CI runs this one, and its ROW_DIR must equal this script's.
+  # `dispatch` reads no row (card C5).
   out=$(bash "$ROOT/tools/audit/seat/delivery_row.sh" --self-test 2>&1) \
     && outhas -q '^delivery_row self-test: [1-9][0-9]* checks, 0 failed$' \
     && [ "$(. "$ROOT/tools/audit/seat/delivery_row.sh"; echo "$ROW_DIR")" = "$ROW_DIR" ]
@@ -2250,7 +2463,7 @@ B
   [ $rc = 0 ]; expect "null control: a head with no verdict, carrying code since the merge verdict (h2c; h2 alone carries under card C4), dispatches" $?
   # The stub stands in for `gh api` and prints the API's own JSON, so bus.sh's status filter runs:
   # $W/checks-in holds `name status` lines, rendered to {"check_runs":[{name,status}...]}.
-  chk() { # name-status pairs... -> a check-runs response on $W/checks-in's stub
+  chk() { # no args: writes $W/checks, a stub reading `name status` lines from $W/checks-in
     printf '#!/bin/bash\nif [ -n "${BUS_TEST_CHECKS_FAIL:-}" ]; then echo "gh: Not Found (HTTP 404)" >&2; exit 1; fi\njq -Rn \x27{check_runs: [inputs | split(" ") | {name: .[0], status: .[1]}]}\x27 < "%s/checks-in"\n' "$W" > "$W/checks"
   }
   chk
@@ -2296,7 +2509,7 @@ B
   seat push-verdict 34 "$W/t34.md" "$W/ev1" >/dev/null
   rt=$(tip review/34); c0=$(calls)
   # A barrier, not a race: the first confirm holds its lock inside the poster until the gate is
-  # opened, the second starts only once the first is in there and is seen waiting on the lock, and
+  # opened. The second starts only once the first is in there and is seen waiting on the lock, and
   # the gate opens after that. Neither the settle nor the start order decides the interleaving.
   rm -f "$W/gate34" "$W/gate34.in" "$W/waiting34"
   BUS_TEST_POSTER_GATE=$W/gate34 run confirm 34 "$rt" > "$W/cc1" & cp1=$!
@@ -2316,7 +2529,7 @@ B
   [ ! -d "$W/state/confirm.7.lock" ]; expect "null control: an empty pid left past the settle is a dead holder's, taken over (P354)" $?
 
   # The block below re-dispatches at $h1 many times; its merge verdict is retired first (the
-  # refusal of a second reviewer at a merge-verdict head is exercised on pull request 30 below).
+  # refusal of a second reviewer at a merge-verdict head is exercised on pull request 30 above).
   git -C "$W/seat" push -q origin :refs/heads/verdict/7
   r7=$(tip review/7)
   NL=$(dhid 7 "$h1" cmsg_L | sed -n 's/^bus-nonce: //p')
@@ -2324,10 +2537,40 @@ B
   out=$(seat push-verdict 7 "$W/merge-leak.md" "$W/ev1" 2>&1); rc=$?
   [ $rc != 0 ] && [ "$(tip review/7)" = "$r7" ] && outhas -q "would publish this host (#2310)"
   expect "push-verdict refuses a first line naming a host path, and review/7 does not move (#2310)" $?
+  for kind in log address; do
+    mkdir -p "$W/ev-$kind"; cp "$W/ev1/run.log" "$W/ev-$kind/run.log"
+    case $kind in log) printf 'ran at /%s/alice/x\n' home ;; *) printf 'sent to alice@%s\n' mail.se ;; esac >> "$W/ev-$kind/run.log"
+    printf 'Fix review: blocked %s harness: x\n\nbus-nonce: %s\n' "$h1" "$NL" > "$W/ev-$kind.md"
+    out=$(seat push-verdict 7 "$W/ev-$kind.md" "$W/ev-$kind"); rc=$?
+    [ $rc != 0 ] && [ "$(tip review/7)" = "$r7" ] && outhas -q "^CONTENT .*run.log"
+    expect "push-verdict refuses an evidence file holding a host's $kind, and review/7 does not move" $?
+  done
   printf 'Fix review: blocked %s harness: the planted host path removed\n\nbus-nonce: %s\n' "$h1" "$NL" > "$W/merge-clean.md"
   out=$(seat push-verdict 7 "$W/merge-clean.md" "$W/ev1" 2>&1); rc=$?
   [ $rc = 0 ] && [ "$(tip review/7)" != "$r7" ]
   expect "and proposes the same verdict with a clean first line (the null control)" $?
+  # What review/7 publishes already is origin_scan.py's to report: it refuses no later verdict, and vouches for no new line.
+  r7=$(tip review/7); git -C "$W/seat" fetch -q origin refs/heads/review/7
+  rb=$( { git -C "$W/seat" ls-tree "$r7"; printf '100644 blob %s\told.log\n' "$(printf 'sent to alice@%s\n' mail.se | git -C "$W/seat" hash-object -w --stdin)"; } | git -C "$W/seat" mktree)
+  git -C "$W/seat" push -q origin "$(git -C "$W/seat" -c user.name=t -c user.email=t@t commit-tree "$rb" -p "$r7" -m "an earlier round"):refs/heads/review/7"
+  r7=$(tip review/7)
+  sed 's/ removed/ gone/' "$W/merge-clean.md" > "$W/merge-next.md"
+  out=$(seat push-verdict 7 "$W/ev-address.md" "$W/ev-address"); rc=$?
+  [ $rc != 0 ] && [ "$(tip review/7)" = "$r7" ] && outhas -q "^CONTENT email .*run.log"
+  expect "a round that adds an address is refused over an earlier round that holds one" $?
+  out=$(seat push-verdict 7 "$W/merge-next.md" "$W/ev1" 2>&1); rc=$?
+  [ $rc = 0 ] && [ "$(git -C "$W/seat" ls-remote origin refs/heads/review/7 | cut -f1)" != "$r7" ]
+  expect "a clean round is sent over an earlier round that holds an address" $?
+  # A ref deleted between the read of its tip and the push: what it held does not go out again.
+  r7=$(tip review/7); mkdir -p "$W/gone"
+  # shellcheck disable=SC2016 # the wrapper's own variables
+  printf '#!/bin/sh\nfor a; do [ "$a" != push ] || "%s" --git-dir="%s" update-ref -d refs/heads/review/7; done\nexec "%s" "$@"\n' \
+    "$(command -v git)" "$W/origin.git" "$(command -v git)" > "$W/gone/git"; chmod +x "$W/gone/git"
+  sed 's/ removed/ away/' "$W/merge-clean.md" > "$W/merge-gone.md"
+  out=$(PATH="$W/gone:$PATH"; seat push-verdict 7 "$W/merge-gone.md" "$W/ev1" 2>&1); rc=$?
+  [ $rc != 0 ] && [ -z "$(git -C "$W/seat" ls-remote origin refs/heads/review/7)" ]
+  expect "a round over a ref deleted before the push is refused, and what the ref held stays off origin" $?
+  git -C "$W/seat" fetch -q "$W/origin.git" 2>/dev/null; git --git-dir="$W/origin.git" update-ref refs/heads/review/7 "$r7"
 
   # P76, P40/P207: a verdict refused before review/7 moves -- a line its post would refuse, a
   # finding item with no valid Carry: -- each beside the same verdict that proposes (null control).
@@ -2373,13 +2616,42 @@ B
   out=$(vm "mutation-vacuous: custom_components/x/a.py:12 and custom_components/x/a.py:40 live"); rc=$?
   [ $rc = 0 ] && [ "$(tip review/7)" != "$r7" ]
   expect "and proposes the mutation-vacuous verdict once it lists both survivors" $?
+  # THE CLASS WORD (#4511), asked of policy_lint.mjs --verdict-class before review/<pr> moves.
+  r7=$(tip review/7)
+  out=$(vm "zz-word: x"); rc=$?
+  [ $rc != 0 ] && [ "$(tip review/7)" = "$r7" ] && outhas -q "^bus: REFUSE: push-verdict: .*zz-word.*seat-refused"
+  expect "push-verdict refuses the untaught word zz-word with the taught list, and review/7 does not move" $?
+  out=$(vm "test-gap: custom_components/x/a.py:12 lives"); rc=$?
+  [ $rc != 0 ] && [ "$(tip review/7)" = "$r7" ] && outhas -q "^bus: REFUSE: push-verdict: .*test-gap.*write .mutation-vacuous"
+  expect "push-verdict refuses the alias test-gap, naming mutation-vacuous, and review/7 does not move" $?
+  mkdir -p "$W/badnode"; printf '#!/bin/sh\necho planted crash >&2; exit 3\n' > "$W/badnode/node"; chmod +x "$W/badnode/node"
+  out=$(PATH="$W/badnode:$PATH"; vm "harness: x"); rc=$?
+  [ $rc != 0 ] && [ "$(tip review/7)" = "$r7" ] && outhas -q "policy_lint.mjs --verdict-class failed (rc 3).*planted crash"
+  expect "push-verdict refuses when the word check itself fails, naming the tool" $?
+  out=$(HPO_VERDICT_RELAYED=1 vm "mutation-vacuous: custom_components/x/a.py:12 lives"); rc=$?
+  [ $rc != 0 ] && outhas -q "UNLISTED custom_components/x/a.py:40"
+  expect "HPO_VERDICT_RELAYED=1 lifts no survivor refusal" $?
+  out=$(HPO_VERDICT_RELAYED=1; export HPO_VERDICT_RELAYED; vm "zz-word without a colon"; vg "A defect in x is left in place, not blocking."
+        seat push-verdict 7 "$W/stale.md" "$W/ev2"; seat push-verdict 7 "$W/nononce.md" "$W/ev1"; seat push-verdict 7 "$W/vm.md" "$W/evnone")
+  [ "$(tip review/7)" = "$r7" ] && outhas -q "outside fix-review.md's grammar" && outhas -q "no valid Carry:" \
+    && outhas -q "was dispatched at head" && outhas -q "no 'bus-nonce:" && [ "$(grep -c '^bus: REFUSE: ' <<< "$out")" = 5 ]
+  expect "nor the grammar's, the carry's, the nonce's or the evidence's, and review/7 does not move" $?
+  out=$(HPO_VERDICT_RELAYED=1 vm "zz-word: x"); rc=$?
+  [ $rc = 0 ] && [ "$(tip review/7)" != "$r7" ]
+  expect "a relayed verdict (HPO_VERDICT_RELAYED=1) proposes zz-word as written: its seat has gone" $?
+  miss=; k=0
+  for c in $(awk '/^const VERDICT_CLASSES = \[/ { on = 1 } on; on && /^\]/ { exit }' "$ROOT/.claude/workflows/web-fix-wave.js" \
+             | grep -v '^ *//' | grep -o "'[a-z][a-z0-9-]*'" | tr -d "'"); do
+    k=$((k + 1)); vm "$c: a.py:12 custom_components/x/a.py:12 custom_components/x/a.py:40" > "$W/taught.out" || miss="$miss $c"
+  done
+  [ -z "$miss" ] && [ "$k" -ge 31 ]; expect "null control: every one of the $k taught words proposes (refused:${miss:- none})" $?
   GIT_TRACE2_EVENT=$W/tr2 GIT_TRACE2_CONFIG_PARAMS=http.postBuffer seat push-verdict 7 "$W/merge-clean.md" "$W/ev1" >/dev/null 2>&1
   grep -q '"param":"http.postbuffer","value":"524288000"' "$W/tr2"
   expect "the verdict push runs with a 500 MB http.postBuffer (#2563's HTTP 400)" $?
   git -C "$W/seat" push -q -f origin "$m0:refs/heads/main"
 
   # THE THREE-ROUND RULE (fixer.md, "Past three rounds"): verdict/<pr>'s history keeps every
-  # round, so the blocked commits on it are the rounds a dispatch would follow.
+  # round, so the distinct blocked heads on it are the rounds a dispatch would follow.
   blk() { git -C "$W/seat" commit-tree "$(git -C "$W/seat" rev-parse "$h1^{tree}")" ${2:+-p "$2"} \
             -m "verdict: #${3:-31} Fix review: blocked ${4:-$(printf '%040d' "$1")} harness: round $1"; }
   printf '#!/bin/bash\nprintf "%%s|" "$@" >> "%s/gh-argv"; echo >> "%s/gh-argv"; cat "%s/body31"\n' "$W" "$W" "$W" > "$W/ghstub"
@@ -2502,7 +2774,7 @@ B
   n=$(grep -c . "$W/state/dispatched")
   out=$(BUS_CLASSIFY_RC=1 dhid 7 "$h1" cmsg_K); rc=$?
   [ $rc = 5 ] && outhas -qF "is not reviewable (cause: red-introduced): tests / fast gate=introduced" && ! outhas -q "REFUSE" \
-    && [ "$(grep -c . "$W/state/dispatched")" = "$n" ] && grep -qx "classify|$h1|--repo|o/r|--pr|7|--stage|review|" <<< "$(tail -n 1 "$W/classifies")"
+    && [ "$(grep -c . "$W/state/dispatched")" = "$n" ] && grep -qx "classify|$h1|--repo|o/r|--pr|7|--stage|review|--json|" <<< "$(tail -n 1 "$W/classifies")"
   expect "null control (part B): a required red the head introduced is not dispatched, owes its fixer a repair (rc 5, REPAIR-OWED, no REFUSE), records nothing, and the review stage was asked" $?
   out=$(BUS_CLASSIFY_RC=1 BUS_CLASSIFY_INTRO=1 dhid 7 "$h1" cmsg_K); rc=$?
   [ $rc = 5 ] && outhas -qF "(cause: red-introduced): governance / instrument-self-tests=introduced" \
@@ -2558,6 +2830,27 @@ B
   out=$(BUS_CLASSIFY_RC=1 BUS_CLASSIFY_CAUSE=moved BUS_INHERITED_RC=1 BUS_INHERITED_TIP=green dhid 7 "$h1" cmsg_K); rc=$?
   [ $rc = 1 ] && ! outhas -q 'inherited' && ! outhas -q REPAIR-OWED
   expect "R11: a moved head refuses before any inherited read" $?
+  # R12-DESIGN-REVIEW-READINESS: dr-10 skip inherited_read, P833 MINT-REFUSED, P837 carry-shadow, P847 MINTED, mechanical_block aliases
+  out=$(BUS_CLASSIFY_RC=3 BUS_CLASSIFY_CAUSE=claimnotes-conflict BUS_INHERITED_RC=1 BUS_INHERITED_TIP=green dhid 7 "$h1" cmsg_K); rc=$?
+  [ $rc = 3 ] && outhas -q 'claimnotes-conflict' && ! outhas -q 'inherited' && ! outhas -q 'REPAIR-OWED'
+  expect "dr-10: claimnotes-conflict skips inherited_read and returns rc 3" $?
+  out=$(BUS_CLASSIFY_RC=1 BUS_CLASSIFY_SOURCE=ciproxy BUS_INHERITED_RC=1 BUS_INHERITED_TIP=green dhid 7 "$h1" cmsg_K); rc=$?
+  [ $rc = 5 ] && outhas -qF 'tests / fast gate=introduced(ciproxy)' && ! outhas -q 'inherited from main'
+  expect "dr-10: ci_source=ciproxy skips inherited_read and names source in REPAIR-OWED" $?
+  out=$(BUS_CLASSIFY_RC=1 BUS_CLASSIFY_SOURCE=both BUS_INHERITED_RC=1 BUS_INHERITED_TIP=green dhid 7 "$h1" cmsg_K); rc=$?
+  [ $rc = 5 ] && outhas -qF 'tests / fast gate=introduced(both)' && outhas -q 'inherited from main'
+  expect "dr-10: ci_source=both runs inherited_read and names source in REPAIR-OWED" $?
+  out=$(BUS_PACK_REFUSE=1 dhid 7 "$h1" cmsg_K); rc=$?
+  [ $rc != 0 ] && outhas -q '^bus: MINT-REFUSED #7 ' && grep -q '"event": "MINT-REFUSED"' "$W/state/mint-events.jsonl"
+  expect "P833: packet REFUSE logs MINT-REFUSED to mint-events.jsonl" $?
+  grep -q '"event": "MINTED"' "$W/state/mint-events.jsonl" && grep -q '"event": "MINT-CONFIRMED"' "$W/state/mint-events.jsonl"
+  expect "P847: dispatch logs MINTED and --nonce logs MINT-CONFIRMED to mint-events.jsonl" $?
+  [ -s "$W/state/carry-shadow.jsonl" ] && grep -q '"reviewed_head":' "$W/state/carry-shadow.jsonl"
+  expect "P837: dispatch with prior merge verdict != head appends carry-shadow.jsonl" $?
+  rp=$(blkc 1 "" 48 tests-red); git -C "$W/seat" push -qf origin "$rp:refs/heads/verdict/48"
+  (cd "$W/seat" && REMOTE=origin mechanical_block 48); expect "P838: mechanical_block folds tests-red -> ci-red via policy_lint --verdict-aliases" $?
+  (cd "$W/seat" && REMOTE=origin HPO_BUS_ALIASES_CMD=false mechanical_block 48); [ $? = 1 ]
+  expect "P838: mechanical_block fails closed (rc 1) when --verdict-aliases fails" $?
   out=$(dhid 7 "$h1" cmsg_P --harness a --harness-file b); rc=$?
   [ $rc != 0 ] && outhas -q "takes one path, once"; expect "dispatch takes one finder's harness, never two" $?
   out=$(python3 -I "$ROOT/tools/audit/seat/review_packet.py" --self-test 2>&1) \
@@ -2625,11 +2918,12 @@ B
   outhas -q 'BUS carry-landing UNREAD #7: the body could not be read'
   expect "an unreadable body is still reported by carry_landed, and the dispatch goes on (CARRY-LANDED-UNREAD)" $?
   # the `&& echo x` sentinel keeps a body's last character: `R10-LIVE_x` names no group, so the gate has
-  # nothing to land and the dispatch goes on; with the sentinel gone `${raw%x}` cuts it to `R10-LIVE_`,
-  # read as `R10-LIVE`, which holds no carry (lroster '[]'), and the dispatch is refused CARRY-MISSING.
-  # The premise is read from roster_lib.GROUP_NAME itself, so a widened group-id shape that turns the
-  # sentinel token into a destination fails here, not as an unexplained CARRY-MISSING below. The
-  # premise and the fixture read one variable, so neither can be respelled alone.
+  # nothing to land and the dispatch goes on. With the sentinel gone `${raw%x}` cuts it to
+  # `R10-LIVE_`, read as `R10-LIVE`, which holds no carry (lroster '[]'). The dispatch is then
+  # refused CARRY-MISSING. The premise is read from roster_lib.GROUP_NAME itself, so a widened
+  # group-id shape that turns the sentinel token into a destination fails here, not as an
+  # unexplained CARRY-MISSING below. The premise and the fixture read one variable, so neither can
+  # be respelled alone.
   sentinel_tok=R10-LIVE_x
   python3 -I -c 'import re, sys; sys.path.insert(0, sys.argv[1]); import roster_lib as r
 sys.exit(0 if not re.fullmatch(r.GROUP_NAME, sys.argv[2]) and re.fullmatch(r.GROUP_NAME, "R10-LIVE") else 1)' "$ROOT/tools/audit/seat" "$sentinel_tok"
@@ -2641,6 +2935,101 @@ sys.exit(0 if not re.fullmatch(r.GROUP_NAME, sys.argv[2]) and re.fullmatch(r.GRO
   expect "a body ending in a literal x is read whole, not cut by the sentinel strip (CARRY-LANDED-SENTINEL)" $?
   printf '## Summary\nround four, repaired\n' > "$W/body31"
   git -C "$W/seat" push -q -f origin "$m0:refs/heads/main"; git -C "$W/seat" fetch -q origin main
+  # P850 (R12-PROP-RETIRE-ABSORB-REVIEW): bus.sh dispatch refuses (mints no nonce, records nothing)
+  # for an open same-repo handoff/selftest-absorb -> main PR authored by hpo-author[bot] (id 331381602)
+  # at the dispatched head changing only tools/ci/selftest_closures.json in place. Any API error,
+  # invalid JSON, head/author/ref/repo/state mismatch, conflict, changed_files != 1, or second/non-modified
+  # path fails closed to normal dispatch.
+  cat > "$W/ghabsorb" <<'G'
+#!/bin/bash
+printf '%s|' "$@" >> "$ABS_LOG"; echo >> "$ABS_LOG"
+has_jq=; for a in "$@"; do [ "$a" = --jq ] && has_jq=1; done
+if [ -n "$has_jq" ]; then
+  printf 'HEADREF:fix/non-absorb\n'
+  exit 0
+fi
+case "$*" in
+  *"/files?per_page=100")
+    [ -n "${ABS_FILES_RC:-}" ] && exit "$ABS_FILES_RC"
+    printf '%s' "$ABS_FILES"
+    ;;
+  *"repos/o/r/pulls/"*)
+    [ -n "${ABS_PR_RC:-}" ] && exit "$ABS_PR_RC"
+    printf '%s' "$ABS_PR"
+    ;;
+esac
+G
+  abs_pr() {
+    python3 -I -c 'import json, sys
+h, uid, login, utype, href, hrepo, bref, brepo, state, mergeable, cf = sys.argv[1:12]
+pr = {"number": 7, "state": state, "mergeable": {"true": True, "false": False, "none": None}[mergeable],
+      "user": {"login": login, "type": utype, "id": int(uid)},
+      "head": {"ref": href, "sha": h, "repo": {"full_name": hrepo}},
+      "base": {"ref": bref, "repo": {"full_name": brepo}}}
+if cf != "omit":
+    pr["changed_files"] = True if cf == "true" else int(cf)
+print(json.dumps(pr))' "$@"
+  }
+  abs_one='[{"filename":"tools/ci/selftest_closures.json","status":"modified"}]'
+  abs_two='[{"filename":"tools/ci/selftest_closures.json","status":"modified"},{"filename":"tools/ci/gate.py","status":"modified"}]'
+  abs_ren='[{"filename":"tools/ci/selftest_closures.json","status":"renamed","previous_filename":"tools/ci/x.json"}]'
+  abs_del='[{"filename":"tools/ci/selftest_closures.json","status":"removed"}]'
+  abs_run() { : > "$W/ghabsorb.log"; ABS_LOG="$W/ghabsorb.log" BUS_GH="bash $W/ghabsorb" run dispatch 7 "$h1" "$@"; }
+  nd=$(grep -c . "$W/state/dispatched")
+  out=$(ABS_PR="$(abs_pr "$h1" 331381602 'hpo-author[bot]' Bot handoff/selftest-absorb o/r main o/r open true 1)" \
+        ABS_FILES="$abs_one" abs_run cmsg_ABS0 2>&1); rc=$?
+  [ $rc != 0 ] && outhas -q "table-only handoff/selftest-absorb" && ! outhas -q '^bus-nonce: ' \
+    && [ "$(grep -c . "$W/state/dispatched")" = "$nd" ]
+  expect "P850: table-only handoff/selftest-absorb PR by hpo-author[bot] dispatches no reviewer and records nothing" $?
+  for spec in \
+    "wrong-id|$(abs_pr "$h1" 1 'hpo-author[bot]' Bot handoff/selftest-absorb o/r main o/r open true 1)|$abs_one|1" \
+    "wrong-login|$(abs_pr "$h1" 331381602 other Bot handoff/selftest-absorb o/r main o/r open true 1)|$abs_one|1" \
+    "wrong-type|$(abs_pr "$h1" 331381602 'hpo-author[bot]' User handoff/selftest-absorb o/r main o/r open true 1)|$abs_one|1" \
+    "wrong-head-ref|$(abs_pr "$h1" 331381602 'hpo-author[bot]' Bot fix/other o/r main o/r open true 1)|$abs_one|1" \
+    "fork-repo|$(abs_pr "$h1" 331381602 'hpo-author[bot]' Bot handoff/selftest-absorb fork/r main o/r open true 1)|$abs_one|1" \
+    "wrong-base|$(abs_pr "$h1" 331381602 'hpo-author[bot]' Bot handoff/selftest-absorb o/r dev o/r open true 1)|$abs_one|1" \
+    "head-sha-mismatch|$(abs_pr "$h2" 331381602 'hpo-author[bot]' Bot handoff/selftest-absorb o/r main o/r open true 1)|$abs_one|1" \
+    "closed-pr|$(abs_pr "$h1" 331381602 'hpo-author[bot]' Bot handoff/selftest-absorb o/r main o/r closed true 1)|$abs_one|1" \
+    "conflict-pr|$(abs_pr "$h1" 331381602 'hpo-author[bot]' Bot handoff/selftest-absorb o/r main o/r open false 1)|$abs_one|1" \
+    "changed-files-2|$(abs_pr "$h1" 331381602 'hpo-author[bot]' Bot handoff/selftest-absorb o/r main o/r open true 2)|$abs_one|1" \
+    "changed-files-bool|$(abs_pr "$h1" 331381602 'hpo-author[bot]' Bot handoff/selftest-absorb o/r main o/r open true true)|$abs_one|1" \
+    "second-path|$(abs_pr "$h1" 331381602 'hpo-author[bot]' Bot handoff/selftest-absorb o/r main o/r open true 1)|$abs_two|0" \
+    "renamed-table|$(abs_pr "$h1" 331381602 'hpo-author[bot]' Bot handoff/selftest-absorb o/r main o/r open true 1)|$abs_ren|0" \
+    "deleted-table|$(abs_pr "$h1" 331381602 'hpo-author[bot]' Bot handoff/selftest-absorb o/r main o/r open true 1)|$abs_del|0" \
+    "empty-files|$(abs_pr "$h1" 331381602 'hpo-author[bot]' Bot handoff/selftest-absorb o/r main o/r open true 1)|[]|0" \
+    "bad-pr-json|not-json|$abs_one|1" \
+    "list-pr-json|[]|$abs_one|1" \
+    "bad-files-json|$(abs_pr "$h1" 331381602 'hpo-author[bot]' Bot handoff/selftest-absorb o/r main o/r open true 1)|not-json|0" \
+    "dict-files-json|$(abs_pr "$h1" 331381602 'hpo-author[bot]' Bot handoff/selftest-absorb o/r main o/r open true 1)|{\"message\":\"err\"}|0" \
+    "null-file-entry|$(abs_pr "$h1" 331381602 'hpo-author[bot]' Bot handoff/selftest-absorb o/r main o/r open true 1)|[null]|0"
+  do
+    IFS='|' read -r aname apr afiles afast <<< "$spec"
+    nd=$(grep -c . "$W/state/dispatched")
+    out=$(ABS_PR="$apr" ABS_FILES="$afiles" abs_run "cmsg_A_$aname" 2>&1); rc=$?
+    [ $rc = 0 ] && outhas -q '^bus-nonce: ' && [ "$(grep -c . "$W/state/dispatched")" = "$((nd + 1))" ] \
+      && { [ "$afast" != 1 ] || ! grep -q '/files?per_page=100' "$W/ghabsorb.log"; }
+    expect "P850 fail-closed ($aname): dispatches full review" $?
+  done
+  nd=$(grep -c . "$W/state/dispatched")
+  out=$(ABS_PR_RC=1 ABS_PR="" ABS_FILES="$abs_one" abs_run cmsg_A_prerr 2>&1); rc=$?
+  [ $rc = 0 ] && outhas -q '^bus-nonce: ' && [ "$(grep -c . "$W/state/dispatched")" = "$((nd + 1))" ]
+  expect "P850 fail-closed (pulls API error): dispatches full review" $?
+  nd=$(grep -c . "$W/state/dispatched")
+  out=$(ABS_PR="$(abs_pr "$h1" 331381602 'hpo-author[bot]' Bot handoff/selftest-absorb o/r main o/r open true 1)" \
+        ABS_FILES_RC=1 ABS_FILES="" abs_run cmsg_A_fileserr 2>&1); rc=$?
+  [ $rc = 0 ] && outhas -q '^bus-nonce: ' && [ "$(grep -c . "$W/state/dispatched")" = "$((nd + 1))" ]
+  expect "P850 fail-closed (files API error): dispatches full review" $?
+  out=$(ABS_PR="$(abs_pr "$h1" 331381602 'hpo-author[bot]' Bot handoff/selftest-absorb o/r main o/r open none omit)" \
+        ABS_FILES="$abs_one" abs_run cmsg_ABS1 2>&1); rc=$?
+  [ $rc != 0 ] && outhas -q "table-only handoff/selftest-absorb" && ! outhas -q '^bus-nonce: '
+  expect "P850: omitted changed_files and mergeable=null stay exempt when /files holds only the modified table" $?
+  # --nonce re-record is left alone even on an exempt PR
+  N_abs=$(ABS_PR="$(abs_pr "$h1" 331381602 'hpo-author[bot]' Bot fix/other o/r main o/r open true 1)" \
+          ABS_FILES="$abs_one" abs_run cmsg_A_mint | sed -n 's/^bus-nonce: //p')
+  out=$(ABS_PR="$(abs_pr "$h1" 331381602 'hpo-author[bot]' Bot handoff/selftest-absorb o/r main o/r open true 1)" \
+        ABS_FILES="$abs_one" abs_run cmsg_A_re --nonce "$N_abs" 2>&1); rc=$?
+  [ $rc = 0 ] && outhas -qx "bus-nonce: $N_abs"
+  expect "P850: --nonce re-record is left alone on an exempt PR" $?
   # P102: a second watcher over the same state directory refuses, naming the holder; a dead
   # holder's lock is taken over; the lock is gone once a watcher exits.
   sleep 30 & wl=$!; mkdir -p "$W/state/watch.lock"; echo "$wl" > "$W/state/watch.lock/pid"
@@ -2668,7 +3057,7 @@ sys.exit(0 if not re.fullmatch(r.GROUP_NAME, sys.argv[2]) and re.fullmatch(r.GRO
   git -C "$A/seat" fetch -q origin main; git -C "$A/seat" checkout -q --detach origin/main   # the seat's origin/main: stale from here on
   printf '{"contributors": [{"login": "bankaifan", "id": 555001, "since": "2026-11-12", "decision": "0017"}]}\n' > "$A/src/dev/governance/config/outside_contributors.json"
   ag commit -qam "the owner adds the contributor"; AM=$(ag rev-parse HEAD); ag push -q origin main
-  fx() { # name path... -> a fork head off AM changing each path, pushed as the pull ref
+  fx() { # name path... -> commits and prints a fork head off AM (aset pushes the pull ref)
     local n=$1 f; shift; ag checkout -q -B "f-$n" "$AM"
     for f in "$@"; do mkdir -p "$A/src/$(dirname "$f")"; echo "$n" >> "$A/src/$f"; ag add -f "$f"; done
     ag commit -q -m "fork: $n"; ag rev-parse HEAD
@@ -2804,6 +3193,7 @@ case ${1:-} in
   adopt) shift; adopt "$@" ;;
   adopt-from-main) shift; adopt_from_main "$@" ;;
   post) shift; numeric "${1:-}" || die "post: give a pull-request number"; mkdir -p "$S"; post_verdict "$1" ;;
+  mint-check) shift; python3 -I -c 'import datetime,sys; sys.path.insert(0,sys.argv[1]); import orchestrator_tick as ot; als=ot.mint_unfired_alerts(sys.argv[2], datetime.datetime.now(datetime.timezone.utc)); print("\n".join(als)) if als else None; sys.exit(1 if als else 0)' "$ROOT/tools/audit/seat" "$S" ;;
   orphans) shift; orphans "$@" ;;
   --self-test) [ -n "${PR_BOUND:-}" ] || { . "$(dirname -- "$0")/pr_args.sh"; pr_bounded bus bash "$0" --self-test; }; self_test ;;
   *) sed -n '2,8p' "$0" >&2; exit 2 ;;

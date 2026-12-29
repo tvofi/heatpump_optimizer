@@ -6,7 +6,8 @@
   every input and makes no GitHub call; an input it cannot read prints
   `<line>  unread (<why>)`, never a guessed value. The lines:
   - `A_gate` — the share of the last 20 concluded main `CI` runs whose job
-    `gate` succeeded (a run with no cached job listing is `unread`).
+    `gate` succeeded (a run that concluded `success` counts even with no cached
+    job listing; only non-success runs without a listing are `unread`).
   - `A_run` — the share of the same runs whose run conclusion is success.
   - `Y_rev` — over the last 50 pull requests, the share whose first review
     verdict (the earliest by `t`, whatever the order of `verdicts.json`) is `merge`.

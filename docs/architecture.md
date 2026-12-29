@@ -47,7 +47,7 @@ flowchart TB
     end
 
     subgraph learn["Learners — called by the coordinator"]
-        learners["accuracy · comfort_learning · curve_learning<br/>defrost · dhw_draws · dhw_learning<br/>drift · snapshots · sysid"]
+        learners["accuracy · comfort_learning · curve_learning<br/>defrost · dhw_draws · dhw_learning<br/>drift · snapshots · sysid · thermal_learning"]
     end
 
     states --> reader
@@ -104,10 +104,10 @@ Read the diagram as four regions.
   arithmetic and the one-shot solve worker — takes plain numbers and returns
   plain numbers. No module there imports `homeassistant`.
 - **The learners** consume the coordinator's evidence and return corrections.
-  Most are pure; three still import `homeassistant` at module level —
-  `accuracy` and `defrost` for the clock, `dhw_learning` for the clock and the
-  `HomeAssistant` type. The glue calls them and they never call the
-  coordinator; `dhw_learning` and `snapshots` reach persistence through
+  Most are pure; four still import `homeassistant` at module level —
+  `accuracy` and `defrost` for the clock, `dhw_learning` and `thermal_learning`
+  for the clock and the `HomeAssistant` type. The glue calls them and they never call the
+  coordinator; `dhw_learning`, `thermal_learning` and `snapshots` reach persistence through
   `store.py`.
 
 ## The module map
@@ -120,6 +120,8 @@ custom_components/heatpump_optimizer/
 │                         #   and one coercion per key
 ├── store.py              # The store-load boundary: a Store whose loads refuse
 │                         #   non-finite numeric leaves
+├── store_schema.py       # What each store may hold: the declared domain of
+│                         #   every stored field
 ├── config_flow.py        # Setup flow plus 29 option pages in a three-level menu
 ├── assistant.py          # Pure AI setup assistant core: catalog projection,
 │                         #   shape guard, redacted brief table, hpo-suggest/1 parser
@@ -141,23 +143,33 @@ custom_components/heatpump_optimizer/
 │                         #   them, and what a stop at one costs the plan
 ├── runs.py               # What a compressor start is in a plan, which runs of
 │                         #   a relaxed plan ship, and the shortest run and pause
+├── solve_pipeline.py     # One solve from horizon to action, and the buffer that alone writes what it leaves
+├── solve_record.py       # What one solve plans with, and the settings turned into its fields
+├── fuse_advisor.py       # The monthly fuse what-if: its verdict and when it was reached
+├── published_plan.py     # The solved half of the payload: the plan's horizon, slots and totals
+├── plan_rows.py          # The horizon's steps as the row lists the plan sensors publish
 ├── plan_slots.py         # A channel's step schedule as the heating slots a plan publishes
-├── slot_drivers.py       # Why each step runs or idles: five signed driver weights,
-│                         #   and the current step's "why now" for the card
+├── slot_drivers.py       # What the plan would lose without the run going on: the
+│                         #   current step's "why now" for the card
 ├── dhw_planner.py        # The hot-water planner one solve builds: floors, LP, repairs
 ├── dhw_start.py          # The pump's hot-water start condition: which planned charges it starts
 ├── dhw_charges.py        # The plan committed as charges that run at the pump's floor or above
 ├── batchmath.py          # The batched row reduction every batch twin owes its scalar
+├── lockstep.py           # A multi-start's descents side by side, their gradient batches
+│                         # evaluated as one; same results as one after the other
+├── fd_gradient.py        # The solver's finite-difference gradient, one batch per point
 ├── process_worker.py     # One-shot interpreter for GIL-bound solves
+├── worker_pipe.py        # The parent's end of that worker's pipe: a job and a reply, each under a deadline
 ├── open_meteo.py         # Irradiance forecast and satellite observation client
 ├── inputs.py             # Guarded state reads with a staleness watchdog
 ├── room_history.py       # Room history: the half-hour ring, its store document and the per-room identifiability report
-├── room_record.py        # One room-history ring per coordinator, its store, saved every 6 h and at unload
+├── room_record.py        # One room-history ring per coordinator, its store, saved every 6 h, at unload and when Home Assistant stops
 ├── fault_log.py          # The pump's fault record: each fault's code, start and end, its store, the diagnostics view
 ├── rooms.py              # The room thermometer list: its reading record, mean and spread
 │                         #   and the lift a cold room gives the planned comfort floor
 ├── issues.py             # The repair-notice writer: raise, clear, the docs link
 ├── log_latch.py          # The transition latch for persisting conditions logged at WARNING
+├── entry_tasks.py        # One entry's background work: what an unload refuses, cancels and awaits
 ├── comfort_band.py       # The band's cross-field rules, shared by the config
 │                         #   flow, the apply_schedule service and the thermostat
 │
@@ -175,6 +187,7 @@ custom_components/heatpump_optimizer/
 ├── running_signal.py     # Whether the compressor runs: one listener per pump
 │                         #   in every mode, its debounced edges to the start
 │                         #   counter and the duty-switch learner
+├── cycle_draw.py         # The meter's mean draw over a cycle: one owner, three readers
 ├── whatif.py             # The what-if's scratch copies, user slot and steady figure's two branches
 ├── wood_fuel.py          # Firewood price and the cheaper-than-pump rule
 │
@@ -192,6 +205,8 @@ custom_components/heatpump_optimizer/
 │   # Plumbing and layout
 ├── mixing_valve.py       # The valve that lets a buffer tank actually store heat
 ├── valve_store.py        # The store behind the valve: circuit draw, charge, a priced source's lift
+├── emitters.py           # What the emitters behind a valve take: the nameplate's figure, the house's own, the houses that stay
+├── emitter_evidence.py   # How far the house's tank has moved that figure: the draw, the two conditions, the store shape
 ├── topology.py           # One description of the configured system, shared by
 │                         #   every picture of it
 ├── setup_slots.py        # Every optional entity role a setup picture may show:
@@ -204,9 +219,13 @@ custom_components/heatpump_optimizer/
 ├── accuracy.py           # Predicted versus realised, recorded per interval
 ├── learning_freeze.py    # The one freeze predicate: which interval a learner
 │                         #   may ingest, by the kind of sample it folds
+├── thermal_learning.py   # The learners of the elapsed interval -- house, buffer, COP, sun, gains,
+│                         #   capacity, heat curve, frequency and flow -- and the document they are kept in
 ├── fabric_learning.py    # The fabric learners' folds as functions of interval
 │                         #   values: buffer cooling, hourly gains, the house
 │                         #   heat-loss step and its re-anchor
+├── zone_learning.py      # Each zone group's own loss ratio: who called for heat, what holds a
+│                         #   ratio back, and the slabs carried between cycles
 ├── draw_range.py         # The metered running draw, and the range it clamps a plan to
 ├── approach.py           # The draw by age after a space run's entry and end (Bankaifan)
 ├── diagnosis.py          # One-input-at-a-time attribution of the last interval's error
@@ -218,10 +237,17 @@ custom_components/heatpump_optimizer/
 ├── sysid.py              # Active step-response identification
 ├── presets.py            # Building archetypes to thermal parameters
 ├── external_heat.py      # Wood-furnace detection with hysteresis and decay
+├── zone_groups.py        # What a heated zone is: the stored group list, its checks, the
+│                         #   one-zone and two-floor house in the same shape
+├── zone_physics.py       # The zone groups' step: any number of zones solved together, at any step
+│                         #   length; and the older step of two floors
+├── zone_solver.py        # The solver's arithmetic per zone: each group's own comfort, the breach cost, the
+│                         #   stored heat and the reference thermostat, over one table of zones
 ├── room_source.py        # Room-side heat sources outside the hydronic loop (#4244)
 ├── setpoint_check.py     # Disinfection set-point consistency: configured vs live
 ├── slab_keep.py          # The slab estimate kept across an unload and a setup, its store, saved hourly and at unload
 ├── slab_seed.py          # Whether a floor-return reading, or a kept estimate, may seed the slab estimate
+├── tank_memory.py        # The tank levels a solve starts from, and each tank's last reading, its store
 │
 │   # The pump's own account of itself
 ├── pump_mode.py          # Operating-mode vocabulary: can it heat, can it make
@@ -231,6 +257,7 @@ custom_components/heatpump_optimizer/
 │                         #   integration asks
 ├── pump_arbiter.py       # Opt-in: writes the pump's mode and set-points per
 │                         #   plan step, and stands down on a manual change
+├── pump_slots.py         # The arbiter's slots: entity, reading, difference, writing service
 ├── arbiter_record.py     # The arbiter's held record per coordinator and
 │                         #   its store: what it wrote, reloaded on restart
 ├── flow_anchor.py        # The space flow floor's inlet: the sensors it reads,
@@ -270,6 +297,8 @@ custom_components/heatpump_optimizer/
 │                         #   the heat/DHW split from the pump's mode dwell
 ├── silent_mode.py        # The pump's silent-mode schedule as a ceiling on
 │                         #   the plan's power
+├── plan_breach.py        # What a plan under a floor says: the figure's reader, its
+│                         #   cause, when it is worth a notice
 ├── quiet_windows.py      # The user's silent and off windows: per-step
 │                         #   actions, the silent cap, the off mask, and
 │                         #   the save-time overlap rules
@@ -296,6 +325,8 @@ custom_components/heatpump_optimizer/
 ├── battery.py            # The thermal stores, published as a virtual battery
 ├── narrative.py          # The plan told in sentences, grouped by reason
 ├── legionella.py         # The anti-legionella cycle: when it runs, what it refuses
+├── legionella_notices.py # The cycle's repair notices: off-step, charge limit, unconfirmed
+├── running_cycle.py      # One running cycle's peak and state, and what an unconfirmed close records
 ├── disinfection.py       # The pump's own disinfection switch: observe first,
 │                         #   turned on and off by the cycle only on opt-in
 │
@@ -320,6 +351,9 @@ custom_components/heatpump_optimizer/
 ├── debugger.py           # A week of cycle rows and a minute trace of the inputs
 │                         #   for one entry, kept across a reload and carried by
 │                         #   Download diagnostics
+├── issued_forecasts.py   # The price and weather horizon each committed solve
+│                         #   used, one row per solve: encode, check and read
+│                         #   it for the debug bundle
 ├── replay_doc.py         # The replay document's allowlist and sanitiser, one
 │                         #   copy for that bundle and the repository's export
 ├── diagnostics.py        # Redacted config-entry diagnostics, that bundle included
@@ -347,9 +381,9 @@ custom_components/heatpump_optimizer/
 These modules import `homeassistant` at module level: `__init__`,
 `config_flow`, `coordinator`, `open_meteo`, `frontend`, the six entity
 platforms `sensor`, `binary_sensor`, `button`, `climate`, `switch`, `datetime`,
-and the supporting modules `accuracy`, `arbiter_record`, `assistant_flow`, `away`, `boost`, `circulation`, `currency`, `debugger`, `defrost`,
-`dhw_learning`, `diagnostics`, `duty_switch`, `early_cutoff`, `entity`, `fault_hold`, `fault_log`, `frost_hold`, `heat_curve`, `issues`, `legionella`, `notifier`, `number_restore`, `off_restore`, `pump_arbiter`, `repairs`, `room_record`, `running_signal`, `scenario_offer`, `services`, `settings_index`, `slab_keep`,
-`store`, `supply_hold`. No module outside that set touches it: `inputs` takes
+and the supporting modules `accuracy`, `arbiter_record`, `assistant_flow`, `away`, `boost`, `circulation`, `currency`, `cycle_draw`, `debugger`, `defrost`,
+`dhw_learning`, `diagnostics`, `duty_switch`, `early_cutoff`, `entity`, `fault_hold`, `fault_log`, `frost_hold`, `heat_curve`, `issues`, `legionella`, `legionella_notices`, `notifier`, `number_restore`, `off_restore`, `pump_arbiter`, `pump_slots`, `repairs`, `room_record`, `running_signal`, `scenario_offer`, `services`, `settings_index`, `slab_keep`,
+`store`, `supply_hold`, `tank_memory`, `thermal_learning`. No module outside that set touches it: `inputs` takes
 its clock from its caller, and falls back to the standard library's UTC now.
 
 Every other module is deliberately free of it, so each can be driven
@@ -424,11 +458,13 @@ The floor was then chosen by the Python range, which reverses the inference.
 declared Python 3.13, and it is comfortably above the 2024.6.0 that
 `runtime_data` needs.
 
-**The floor is now 2025.6.0, set by an API again.** The actions that change an
-installation's configuration or learned state are registered admin-only, through
+**The floor is now 2025.6.0, set by an API again.** The eight actions that change an
+installation's configuration or learned state, plus the two read-only AI setup
+assistant actions (`export_tuning_brief` and `suggest_settings`), are registered
+admin-only, through
 Home Assistant's `async_register_admin_service`. At 2025.2.0 that helper takes no
-`supports_response` and drops the handler's return value, so seven of those
-eight actions would lose the response an automation reads; at 2025.6.0 it passes
+`supports_response` and drops the handler's return value, so nine of those
+ten actions would lose the response an automation reads; at 2025.6.0 it passes
 `supports_response` through and returns the response. 2025.6.0's own metadata
 says `requires-python = ">=3.13.2"`, still inside the declared Python 3.13.
 
@@ -472,7 +508,8 @@ Each bullet names the module that owns one rule, and what the rule is.
 - **A delivered-heat counter.** `heat_energy.py` owns the span a delivered-heat kWh counter measured, the time the pump spent in each duty, and the one rule that splits an interval between space heating and hot water: the observed shares, else the plan's split. It imports nothing from Home Assistant; the coordinator reads the entities and calls in.
 - **An honest COP state.** `accuracy.cop_observability` owns the state: no electric meter, then an electric meter with no measured heat, which reads "not measurable", then estimated inputs or a heat meter.
 - **One rule for scores.** `compose_scores` in `coordinator.py` puts the grades on one scale; no evidence is no grade with one reason code, never zero. The insight payload takes the restart advice once and hands the same advice to the scores, and `house_loss_converged` is the convergence rule that both the envelope grade and the learning view's "learned" flag read.
-- **Learner progress in the payload.** `learner_progress.py` gives each thermal learner's phase, its progress and what it waits for.
+- **Learner progress in the payload.** `learner_progress.py` gives each thermal learner's phase, its progress and what it waits for. A house of zone groups has one more row for every group whose heat loss is learned on its own.
+- **One reading of the zone groups in the card.** `withZoneGroups` in the card file joins the groups the setup layout names to their published rows, by id. The chart, the setup drawing, the process view and the Health page all take the joined list. `tests/zone_rows.py` holds the shape the card is tested with, and `tests/features_surface.py` fails when the integration declares another one.
 - **One options page template.** `config_flow.py` builds the options pages that edit stored fields from one field registry. The setup overview, the factory reset, quick setup and the pre-fill preview build their own forms.
 
 ## Where to start reading

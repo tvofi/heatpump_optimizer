@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_schedule.py:overlap_fraction GUARD_OFF 2d0b59e7",
+  "old": "    if not windows:",
+  "reason": "Equivalent (GUARD_OFF). Over an empty list nothing is added to covered, and 0 over the length is the same 0.0; a length of 0 or less returns 0.0 before the division.",
+  "verdict": "equivalent"
+}

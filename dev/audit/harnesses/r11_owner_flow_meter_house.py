@@ -14,11 +14,11 @@ house arms, so the base reads the ``hp`` arm alone.
 Synthetic installs only; no private data. 
 
 A replay of the house heat-loss fold (``fabric_learning.fold_house_heat_loss``
-on ``ThermalModel.simulate_step``), shaped as the coordinator runs it: each
+on ``ThermalModel.simulate_step``), shaped as the coordinator runs it. Each
 15-minute interval the learner's model is replayed from the observed state
-(room, upper and lower floors, buffer and wood tank are probes; the slab is
+(room, upper and lower floors, buffer and wood tank are probes). The slab is
 unsensed, so the learner carries its own replayed slab, as
-``_propagated_slab`` does), the residual is the fitted zone's observed minus
+``_propagated_slab`` does. The residual is the fitted zone's observed minus
 predicted temperature (``learned_zone_temperature``), and the scale folds.
 Plant: 0 degC outdoor, the pump on for one hour and off the next, 6 kW of
 heat while on; 192 steps per pass, the scale carried across passes.
@@ -38,11 +38,11 @@ source); R3 two-zone, 200 L buffer plus a 500 L wood tank behind a 4-way
 valve (the owner's topology). A direct plant without buffer or valve is not
 a row: both meters read the same water there, nothing enters between them.
 
-Perturbations of the truth plant: P0 none (null control), PC true scale 1.3
-(positive control), U02/U10 0.2 / 1.0 kW of water-borne heat into the store
-the learner is not told of (R2: an immersion element or solar coil in the
-buffer; R3: the wood fire into the wood tank), SLAB slab transfer x1.2, EDT
-emitter design flow-to-zone difference x1.3.
+Perturbations of the truth plant: P0 none (null control), and PC true scale 1.3
+(positive control). Arm U02/U10 adds 0.2 / 1.0 kW of water-borne heat into the
+store the learner is not told of (R2: an immersion element or solar coil in the
+buffer; R3: the wood fire into the wood tank). Arm SLAB sets slab transfer x1.2,
+and EDT sets emitter design flow-to-zone difference x1.3.
 
 Printed per row, perturbation and arm: ``RESULT row pert arm scale=<s>
 bias=<%>``, bias the converged scale (the last pass's mean) against the true

@@ -7,24 +7,24 @@
 
 DIR holds one `<workflow>.jsonl` per workflow file (tests, validate, hassfest,
 governance, codeql, pr-contract; and `ci` after the layout cut-over,
-DESIGN-P2 section 9): one JSON object per run with the fields
-`gh api repos/R/actions/workflows/<file>.yml/runs` returns (id, head_branch,
-head_sha, event, status, conclusion, created_at, run_started_at, updated_at,
-run_attempt, actor, triggering_actor).  --fetch writes them (read-only `gh api`
-calls, paced, every exit status checked).  --jobs adds the jobs API (--fetch-jobs reads it) for the
+DESIGN-P2 section 9). Each line is one JSON object per run with the fields
+`gh api repos/R/actions/workflows/<file>.yml/runs` returns. Those fields are id,
+head_branch, head_sha, event, status, conclusion, created_at, run_started_at,
+updated_at, run_attempt, actor, and triggering_actor. Option --fetch writes them (read-only `gh api`
+calls, paced, every exit status checked). Option --jobs adds the jobs API (--fetch-jobs reads it) for the
 superseded runs and prints billed job-minutes, labelled apart from wall-minutes.
 
 The rule (R10-CI-CONCURRENCY): a run on a branch other than main is SUPERSEDED
-when it is completed, its conclusion is not `cancelled`, and some run of the
-same workflow on the same head_branch with a different head_sha started after
-this run started and no later than this run's last update.  A run that was
+when it is completed and its conclusion is not `cancelled`. It also requires
+some run of the same workflow on the same head_branch with a different head_sha
+started after this run started and no later than this run's last update.  A run that was
 superseded and still finished is time a cancel-in-progress group would have
 given back.  Its START is `run_started_at` (the attempt's own start: a rerun
 keeps the first attempt's `created_at`, so a held run approved days later would
 otherwise read as days long); --start created_at prints the older reading.
 
 Two wall figures, never merged: WALL is updated_at - start of the superseded
-runs (what the runs cost); TAIL is updated_at - the newer run's start (the part
+runs (what the runs cost). Metric TAIL is updated_at - the newer run's start (the part
 of the run that began after the verdict on its head was already moot, which is
 the saving an immediate cancel buys).  BILLED (--jobs) is the sum of
 ceil(job seconds / 60) over the run's jobs; TAILBILLED counts only job time
@@ -39,7 +39,7 @@ run's `actor`, which is the pull_request event's sender on an attempt-1 run;
 a `ci.yml` run once the cut-over has landed) and `both` (a window spanning it).
 One `ci.yml` file carries code, edit and review runs, so a run is compared only
 with runs of its own KIND, read from its `display_title` (`run-name`, parsed by
-tools/ci/prelude.py): a review run at a head is not a duplicate of its code run.
+tools/ci/prelude.py). A review run at a head is not a duplicate of its code run.
 `same_sha_dup_heads` is measured on both layouts by the same function.
 
 Null controls, run on every invocation: every superseded run forced to

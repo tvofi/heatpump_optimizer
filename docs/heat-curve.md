@@ -11,7 +11,7 @@ integration does not detect what kind of controller it is talking to:
 
 | Way | Your controller | Details |
 |---|---|---|
-| MQTT topics | takes its curve offset as a number (or a JSON command) on an MQTT topic — for example a Danfoss ECL110 through the [strutsfarm/ecl110](https://github.com/strutsfarm/ecl110) bridge, the controller this way was first built for | [Over MQTT: topics and payloads](#over-mqtt-topics-and-payloads) |
+| MQTT topics | takes its curve offset as a number (or a JSON command) on an MQTT topic — for example a Danfoss ECL110 through the [strutsfarm/ecl110](https://github.com/strutsfarm/ecl110) bridge, the controller this way was first built for (formerly [ecl110.md](ecl110.md)) | [Over MQTT: topics and payloads](#over-mqtt-topics-and-payloads) |
 | An offset entity (kind *offset*) | exposes a volatile whole-curve offset as a Home Assistant `number` entity, 0 neutral — for example a Luxtronik's SHI heating offset | [Without MQTT: a number entity](#without-mqtt-a-number-entity) |
 | A stored curve parameter (kind *persistent*) | has no volatile offset, only a curve setting it stores, exposed as a `number` entity | [Kind persistent: a stored curve parameter](#kind-persistent-a-stored-curve-parameter) |
 
@@ -48,7 +48,7 @@ way, not only the controller that needs it: the ECL110, the first controller
 this was built for, takes integers.
 
 The fixed modes do not plan a displace at all: comfort commands +4 °C (or your
-maximum, if that is lower), boost commands your maximum, off your minimum.
+maximum, if that is lower), boost commands your maximum, and off commands 0 °C (neutral).
 
 The live peak guard can override any of them mid-window: while it is
 suppressing, it publishes the plan's displace minus 2 °C, and re-publishes the
@@ -116,28 +116,26 @@ The `ecl110_` prefix on the option keys is historical, from when MQTT to an
 ECL110 was the only way. The topics, quality of service and retain apply to
 MQTT alone; the displace range and the response time apply to every way.
 
-| Option | Default | What it is |
+| Option (UI label) | Default | What it is |
 |---|---|---|
-| `ecl110_displace_set_topic` | *(empty)* | Topic the offset is published to, as a plain number |
-| `ecl110_command_topic` | *(empty)* | Legacy JSON command topic |
-| `ecl110_state_topic` | *(empty)* | Topic the controller reports its state on |
-| `ecl110_mqtt_qos` | 1 | MQTT quality of service, 0–2 |
-| `ecl110_mqtt_retain` | off | Retain the last offset on the broker |
-| `ecl110_displace_min` | −20 °C | Largest downward shift allowed, −30 to 0 |
-| `ecl110_displace_max` | +20 °C | Largest upward shift allowed, 0 to +30 |
-| `ecl110_pid_time_constant_hours` | 1.5 h | Roughly how long the controller takes to act on a new offset, 0.25–6 |
+| `ecl110_displace_set_topic` (**Offset command topic**) | *(empty)* | Topic the offset is published to, as a plain number |
+| `ecl110_command_topic` (**Legacy JSON command topic**) | *(empty)* | Legacy JSON command topic |
+| `ecl110_state_topic` (**Status topic**) | *(empty)* | Topic the controller reports its state on |
+| `ecl110_mqtt_qos` (**MQTT quality of service**) | 1 | MQTT quality of service, 0–2 |
+| `ecl110_mqtt_retain` (**Retain MQTT messages**) | off | Retain the last offset on the broker |
+| `ecl110_displace_min` (**Largest downward offset**) | −20 °C | Largest downward shift allowed, −30 to 0 |
+| `ecl110_displace_max` (**Largest upward offset**) | +20 °C | Largest upward shift allowed, 0 to +30 |
+| `ecl110_pid_time_constant_hours` (**Controller response time**) | 1.5 h | Roughly how long the controller takes to act on a new offset, 0.25–6 |
 
-The min and max are worth setting to what your curve can actually tolerate.
+Every field on the page is also listed with its full description in
+[configuration.md](configuration.md). The min and max are worth setting to what
+your curve can actually tolerate.
 They bound both the plan and every override, including the peak guard's.
 
 ## Sensors
 
 Two sensors report the displace, whichever way it goes out. Both follow the
-MQTT topics and the entity: with none stored they are **unavailable and disabled by default**, and on an install
-whose topics were configured at setup they are enabled. Both are
-**diagnostic**, so they sit with the other advisories on the device page. On an
-install that adds the topics later, enable them from the integration's device
-page.
+MQTT topics and the entity: with none stored they are **unavailable and disabled by default**, and because heat-curve settings are configured only on the **Heat curve control** options page (not during initial setup), both start disabled on every new install until you enable them from the integration's device page. Both are **diagnostic**, so they sit with the other advisories there.
 
 | Sensor | Unit | What it shows |
 |---|---|---|
@@ -153,16 +151,16 @@ the command as if it took effect instantly would make the thermal model expect
 heat that has not been delivered yet.
 
 The integration models this as a first-order lag with the time constant you
-configure: each interval, the effective displace moves a fraction
-`interval / time constant` of the remaining distance toward the command, and
-the result is clamped to the same min/max range. That modelled value is what
+configure: at each update, the effective displace moves a fraction
+`time since the last update / time constant` of the remaining distance toward
+the command, and the result is clamped to the same min/max range. That modelled value is what
 **Heat-Curve Effective Displace** publishes, and it is replaced by the controller's
 own figure whenever a status payload reports `effective_displace`.
 
-The lag is applied twice on purpose: the optimizer smooths its planned displace
-schedule with it, so the plan only asks for shifts the controller can follow,
-and the coordinator then tracks what the controller has reached, so the model
-prices the heat that has actually arrived rather than the heat requested.
+The lag is applied twice, separately. The optimizer smooths its planned displace
+schedule with it, starting each plan from 0, so the plan only asks for shifts the
+controller can follow. The tracked value above is published only: the plan does
+not start from it.
 
 ## Without MQTT: a number entity
 
@@ -194,8 +192,8 @@ temperature difference in the entity's own unit: kelvin, °C or no unit as is,
 ±**Largest offset written to the entity** (default 3 K, 0.5 to 5 K) and to the
 entity's own range; where the entity's range is the narrower one, the value
 saturates and a warning is logged once. The 3 K default and its 5 K ceiling
-come from a web survey of controller documentation (handoff-body/r10-ghc-research
-52f5a442, "Recommended defaults"): ±5 K is the user heating correction a
+come from an earlier web survey of controller documentation (sources marked
+inline below; no copy of that survey is stored in this repository): ±5 K is the user heating correction a
 Luxtronik controller offers *[documented, a third-party app's docs]*, and 3 K is
 an *[estimate]* between that and the +1 to +2 offset steps an SG-Ready boost
 uses on NIBE *[documented]*. No source states a generic value.
@@ -203,29 +201,28 @@ uses on NIBE *[documented]*. No source states a generic value.
 **How often.** Nothing is written while the entity already reads the target
 (within half its step). Each write is recorded: a reading that still differs
 within 90 s proves nothing; after that one more write is sent, and if the
-entity still does not hold it a warning is logged and that value is not sent
-again until the target changes or the reading matches. More than
+entity still does not hold it a warning is logged and that value is sent
+again only every 6 hours, until the target changes or the reading matches, so
+a controller that accepts writes again is written without you acting. More than
 2 × 1440 / *optimization interval* writes in 24 hours (96 at the default 30
 minutes) is treated as a loop bug: refused and logged. An entity that is
 missing, unavailable, of another domain or unit, or whose service call
 fails, is not written and the failure is logged once; the MQTT topics are
-published first and are never affected by it. A stale plan is not a reason
-for silence: the peak guard and a mode change publish without checking the
-plan's age, as they do over MQTT.
+published first and are never affected by it. When a plan goes stale, both the
+entity arm and the MQTT topics hand back to 0, as on off or unload.
 
 **Turning it off.** Switching the optimizer to off writes 0 to the entity,
-and so does unloading the integration (a reload after an options change, a
-disable, or Home Assistant stopping), so the curve is back where the
-controller had it. Only a value the optimizer wrote is restored; an install
+and so does unloading the integration (a reload after an options change, or a
+disable), so the curve is back where the controller had it. Home Assistant
+stopping or restarting writes nothing: the last offset stays until the
+optimizer runs again. Only a value the optimizer wrote is restored; an install
 that never wrote leaves the entity alone. The MQTT topics get the same:
 once the optimizer has published to them, off and unload publish displace 0
 to each configured topic, retained when retain is on. While off, nothing
 else is written.
-A write the optimizer made before a crash is restored at the next start's
-first off or unload. When Home Assistant is stopping, the controller's own
-integration may already be gone; the 0 is then attempted, the failure logged,
-and the restore kept for the next off or unload. The MQTT topics are not
-written on off.
+A write made before a crash or a Home Assistant stop is restored at the first
+off or unload after the next start. A write back that fails is logged and kept
+for the next off or unload.
 
 **Example: a Luxtronik controller with the SHI interface** (alpha innotec,
 Novelan and others). python-luxtronik (Bouni/python-luxtronik at
@@ -273,8 +270,10 @@ outside the entity's own range moves it to that range's edge instead, so the
 write back on off is always a value the entity accepts; the optimizer then
 displaces from that edge, which can write over part of your change. A reading still at the value before the
 write is a write that did not land: it is sent once more, and if it still
-does not land a warning is logged and that value is not sent again until the
-target changes.
+does not land a warning is logged and that value is sent again only every 6
+hours, counted on the wall clock across a restart, until the target changes
+or the reading matches. A service call that fails is not counted as a write
+that did not land.
 
 **How often.** Nothing is written while the entity already reads the target.
 After a write, the next waits at least **Least time between writes to a stored
@@ -288,15 +287,16 @@ offset kind's 24-hour loop guard does not apply to this kind; the daily cap
 replaces it.
 
 **Turning it off.** Switching the optimizer off, and every unload (a reload
-after an options change, a disable, Home Assistant stopping), writes the
-baseline back to the entity it was read from, even if you have since named
-another entity or cleared it; the new entity is only read and written after
-that. A write back that fails is logged, kept, and tried again at the next off
+after an options change, or a disable), writes the baseline back to the entity
+it was read from, even if you have since named another entity or cleared it;
+the new entity is only read and written after that. Home Assistant stopping or
+restarting writes nothing: the entity keeps the last value, and the baseline is
+kept for the next off or unload. A write back that fails is logged, kept, and tried again at the next off
 or unload. Removing the integration writes nothing: if a baseline is still
 owed then, a warning names the entity and the value to set by hand.
 
-**Where the defaults come from.** A web survey of controller documentation
-(handoff-body/r10-ghc-research 52f5a442, BODY.md, "Recommended defaults";
+**Where the defaults come from.** An earlier web survey of controller documentation
+(not stored as a file in this repository;
 *[documented]*, *[forum]*, *[estimate]*, *[snippet only]* and, below,
 *[measured]* mark the evidence)
 found no manufacturer endurance figure for a generic curve parameter, so these

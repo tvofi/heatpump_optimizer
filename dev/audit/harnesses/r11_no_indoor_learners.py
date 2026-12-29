@@ -9,13 +9,14 @@ It measures candidate rules, not the tree, so it reads alike at both ends:
 H = ``rooms.house_c`` (half quorum), F = the whole list usable, else no
 evidence, P = the plan stand-in.
 
-Part 2 is the companion applying the tree's own rule to the probe's list
-cases: a live coordinator with no indoor entity, one 0.5 h dark interval whose
-list read the case's opening set at its baseline and its closing set now, the
-rooms 21 C about the probe's offsets, 0.1 K cooler at the close, the house the
-list's ``house_c`` mean at each end (17 C at the stand-in's fallback). Per
-case: house heat-loss folds, the freeze recorded, a curve day recorded, the
-one-step sample's measured temperature, a lead promise scored. The indoor
+Part 2 applies the tree's own rule to the probe's list cases. It drives a
+live coordinator with no indoor entity over one 0.5 h dark interval whose
+list read the case's opening set at its baseline and its closing set now.
+The rooms start at 21 C about the probe's offsets and end 0.1 K cooler at the
+close. The house takes the list's ``house_c`` mean at each end (17 C at the
+stand-in's fallback). Per case, it prints house heat-loss folds, the freeze
+recorded, a curve day recorded, the one-step sample's measured temperature, and
+a lead promise scored. The indoor
 install is the null control. At the merge base every no-indoor case learns
 nothing (not_configured); at the head a whole list learns and every other
 case reads rooms_partial.
@@ -27,16 +28,43 @@ from dataclasses import replace
 from datetime import datetime, timedelta, timezone
 
 from harness import FakeEntry, FakeHass
+import solve_state  # noqa: E402,F401  (setters for the pipeline's read-only names)
 from homeassistant.util import dt as dt_util
 
 from custom_components.heatpump_optimizer import coordinator as cm
 from custom_components.heatpump_optimizer import rooms
 from custom_components.heatpump_optimizer.accuracy import AccuracySample, AccuracyTracker
-from custom_components.heatpump_optimizer.coordinator import HOUSE_LOSS_MAX_RESIDUAL, _loss_residual_rejected
 from custom_components.heatpump_optimizer.curve_learning import worst_zone_margin_k
-from custom_components.heatpump_optimizer.fabric_learning import HOUSE_LOSS_MAX_STEP, fold_house_heat_loss
+from custom_components.heatpump_optimizer.fabric_learning import (
+    HOUSE_LOSS_MAX_RESIDUAL,
+    HOUSE_LOSS_MAX_STEP,
+    fold_house_heat_loss,
+    loss_residual_rejected,
+)
 from custom_components.heatpump_optimizer.snapshots import SnapshotRing
 from custom_components.heatpump_optimizer.thermal_model import ThermalParameters, ThermalState
+
+
+#: each member's name on the coordinator, where not ``_`` + its own
+_BEFORE = {"_async_learn_house": "_async_learn_house_heat_loss", "_close_interval": "_close_fabric_interval", "track_comfort": "_track_curve_comfort"}
+
+
+class _LearnersBefore:
+    """The learners' members on a tree where the coordinator holds them itself."""
+
+    def __init__(self, coord):
+        object.__setattr__(self, "_coord", coord)
+
+    def __getattr__(self, name):
+        return getattr(self._coord, _BEFORE.get(name, "_" + name))
+
+    def __setattr__(self, name, value):
+        setattr(self._coord, _BEFORE.get(name, "_" + name), value)
+
+
+def learners_of(coord):
+    """``coord._learned``, or ``coord``'s own members on a tree without ``thermal_learning``."""
+    return getattr(coord, "_learned", None) or _LearnersBefore(coord)
 
 
 def room_list(n, read, offsets, shift=0.0):
@@ -82,7 +110,7 @@ for truth in (0.0, -0.3):
                 print(f"{case} | {name} | none | - | 1.0 (no evidence)")
                 continue
             res = e1 - e0  # the house exactly as predicted: any residual is the evidence's
-            rej = _loss_residual_rejected(res, "probe")
+            rej = loss_residual_rejected(res, "probe")
             fold = None if rej else fold_house_heat_loss(1.0, p, res, DT, DTH)
             print(f"{case} | {name} | {res:+.3f} | {rej} | {('%.4f' % fold[1]) if fold else '-'}")
 
@@ -133,19 +161,19 @@ def drive(opening, closing, indoor):
     c = cm.HeatPumpOptimizerCoordinator(FakeHass(), FakeEntry(data=cfg))
     c._current_state = replace(STATE, room_temperature=21.0 if indoor else rooms.house_c(opening, False, 17.0))
     rooms.record(c, opening)
-    at(T1 - timedelta(hours=0.5), c._close_fabric_interval)
+    at(T1 - timedelta(hours=0.5), learners_of(c)._close_interval)
     rooms.record(c, closing)
     house = 20.9 if indoor else rooms.house_c(closing, False, 17.0)
     c._current_state = replace(STATE, room_temperature=house, upper_floor_temperature=house)
     c._current_action, c._mode = {"power": 2.0}, cm.MODE_AUTO
-    at(T1, lambda: c._track_curve_comfort(T1))
+    at(T1, lambda: learners_of(c).track_comfort(T1))
     c._accuracy.note_lead_prediction(T1, 3.0, house + 0.6)
     c._pending_prediction = {"when": T1 - timedelta(minutes=30), "predicted_temp": 21.0, "power": 2.0}
     at(T1, c._record_accuracy)
-    interval = at(T1, c._close_fabric_interval)
-    at(T1, lambda: asyncio.run(c._async_learn_house_heat_loss(interval)))
+    interval = at(T1, learners_of(c)._close_interval)
+    at(T1, lambda: asyncio.run(learners_of(c)._async_learn_house(interval)))
     sample = c._accuracy.samples[-1].actual_temp if c._accuracy.samples else None
-    return (c._house_heat_loss_samples, c._learner_freezes.last, c._curve_day_worst is not None,
+    return (learners_of(c).house_heat_loss_samples, c._learner_freezes.last, learners_of(c).curve_learner.open_worst is not None,
             None if sample is None else round(sample, 3), not c._accuracy.lead_pending)
 
 

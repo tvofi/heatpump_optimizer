@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/sysid.py:_begin_bounded CLAMP_DROP 15ca3ae1",
+  "killed_by": "tests/features_model.py",
+  "old": "            replace(experiment.config, step_hours=min(experiment.config.step_hours, left * CYCLE_HOURS)),",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`replace(experiment.config, step_hours=(experiment.config.step_hours)),`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended."
+}

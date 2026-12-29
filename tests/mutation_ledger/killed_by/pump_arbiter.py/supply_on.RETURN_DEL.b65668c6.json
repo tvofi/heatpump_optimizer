@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/pump_arbiter.py:supply_on RETURN_DEL b65668c6",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    return switch_reads(inp.hass, entity) if entity else None",
+  "reason": "Measured by running tests/features_actuation.py on a clone at 05b0909199 with the line replaced by the ledger's own RETURN_DEL mutant (`pass`): rc=0 failed=0 to rc=1 failed=13."
+}

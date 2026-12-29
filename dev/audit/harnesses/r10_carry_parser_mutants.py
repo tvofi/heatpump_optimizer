@@ -372,13 +372,11 @@ CUTS = {"sub", "split", "strip", "rstrip", "lstrip", "lower", "get", "match", "f
 
 
 def sites(src: str) -> list[tuple[int, int, str]]:
-    """(start, end, label) character spans of every predicate the census owns:
-    in PARSER, each `if`/conditional test, boolean operand (a trailing constant
-    default, `x or ""`, is one site with its operand), comparison, slice or
-    index (a string key is a field read, not one), cut or match call,
-    `continue` and `break`, outside f-strings and annotations (a label or a
-    type, not a predicate); and
-    each PATTERNS line."""
+    """(start, end, label) character spans of every predicate the census owns.
+    In PARSER it covers each `if`/conditional test, boolean operand (trailing
+    constant defaults like `x or ""` count as one site), comparison, slice or
+    index (string keys are field reads), and cut or match call. It also covers
+    `continue`, `break` (outside f-strings and annotations), and PATTERNS lines."""
     tree = ast.parse(src)
     offs = [0]
     for ln in src.splitlines(keepends=True):
@@ -452,6 +450,7 @@ def main(argv: list[str]) -> int:
         return 2
     orig = F.read_bytes()
     src = orig.decode()
+    mutant_guard.select([m[0] for m in MUTANTS + alternatives(src)], argv)
     want = set(argv)
     failed0, out0 = self_test()
     print(f"RESULT mutant=M0 failed={failed0} verdict={'baseline' if failed0 == 0 else 'BROKEN'}")

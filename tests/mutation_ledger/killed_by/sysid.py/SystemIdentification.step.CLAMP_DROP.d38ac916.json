@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/sysid.py:SystemIdentification.step CLAMP_DROP d38ac916",
+  "killed_by": "tests/guard_pins.py",
+  "old": "            self.samples[-1].power_kw = house.delivered_heat(thermal_cop, max(plan_power_kw, 0.0))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`self.samples[-1].power_kw = house.delivered_heat(thermal_cop, (plan_power_kw))`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

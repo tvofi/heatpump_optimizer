@@ -22,7 +22,10 @@ A glob, which this reader does not model, refuses rather than guesses.
 """
 from __future__ import annotations
 
+import io
 import sys
+import tempfile
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 
 MERGEABLE = {"version-update:semver-patch", "version-update:semver-minor"}
@@ -86,6 +89,20 @@ def self_test() -> int:
         check("a glob refuses", "accepted", "refused")
     except ValueError:
         check("a glob refuses", "refused", "refused")
+    with tempfile.TemporaryDirectory() as tmp:
+        def drive(codeowners, paths):
+            c, p, err = Path(tmp) / "co", Path(tmp) / "paths", io.StringIO()
+            c.write_text(codeowners)
+            p.write_text(paths)
+            with redirect_stdout(io.StringIO()), redirect_stderr(err):
+                rc = main(["owned", "--codeowners", str(c), "--paths", str(p)])
+            return rc, err.getvalue()
+
+        rc, err = drive(co, "")
+        check("main refuses an empty path list", (rc, "the changed-path list is empty" in err), (2, True))
+        rc, err = drive("*.js @x\n", "a.js\n")
+        check("main refuses a glob CODEOWNERS", (rc, "is not an anchored path" in err), (2, True))
+        check("main passes one unowned path", drive(co, "tests/requirements-any.txt\n"), (0, ""))
     real = Path(__file__).resolve().parents[2] / ".github" / "CODEOWNERS"
     if real.is_file():
         check("the tree's CODEOWNERS parses", bool(rules(real.read_text())), True)

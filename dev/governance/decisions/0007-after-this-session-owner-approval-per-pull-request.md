@@ -85,11 +85,11 @@ seats author as a write collaborator that is not the owner (`0009` step 3): the
 owner's review is then no longer a self-approval GitHub refuses, and the form
 can bind.
 
-So the decision above stands and its form changes. **The owner's
-per-pull-request approval of a policy change is given as an approving GitHub
-review**, which `main-protect`'s code-owner rule requires for the paths
-`.github/CODEOWNERS` names (`0009` step 6, landed 2026-09-17 04:58Z; `0009`'s
-status note of that date). An approval given in session no longer stands in for
+So the decision above stands and its form changes to the approving GitHub
+review `CLAUDE.md` specifies (since `0009` step 6, landed 2026-09-17 04:58Z;
+`0009`'s status note of that date; live code-owner review sits in ruleset
+`main-protect-checks`, `23698884`, while `main-protect`, `22628467`, holds
+only `deletion` and `non_fast_forward`). An approval given in session no longer stands in for
 it (#201 comment 5708908916). **A session grant becomes a code-owner exception
 for a named session**: still the owner's act, still naming its session and reverting
 when it ends; only how it is exercised on GitHub changes. The invariant is

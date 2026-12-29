@@ -15,7 +15,6 @@ from __future__ import annotations
 
 import importlib
 import logging
-import sys
 from collections.abc import Mapping
 from types import ModuleType
 from typing import TYPE_CHECKING, Any
@@ -33,12 +32,14 @@ from .const import (
     CONFIG_ENTRY_VERSION,
     DOMAIN,
 )
-from .entry_config import EntryConfig, number_repairs, placed, repaired_numbers
+from .entry_config import (
+    EntryConfig, choice_repairs, number_repairs, placed, repaired_numbers, warn_refused_zone_groups,
+)
 
-# Bound here, not via ``_lazy``. Home Assistant 2026 evaluates
+# Bound here, not loaded lazily. Home Assistant 2026 evaluates
 # ``async_setup_entry``'s annotations with ``get_type_hints``, which looks
-# this name up on the package during setup. ``_lazy`` is ``import_module``
-# of a relative name (never a ``sys.modules`` key), so that lookup was a
+# this name up on the package during setup. A lazy ``import_module``
+# of a relative name (never a ``sys.modules`` key) made that lookup a
 # blocking call on the event loop and silenced the #588 probe by
 # de-duplicating at ``(integration, file, lineno)``.
 #
@@ -74,53 +75,20 @@ else:
 # frontend or the narrative select a forty-minute stress run the change
 # could not affect. Home Assistant reaches everything below through
 # ``async_setup``/``async_setup_entry``, which run long after import.
-_LAZY_ATTRS = {
-    "HeatPumpOptimizerCoordinator": "coordinator",
-    # The four service schemas the test suite pokes through the package root
-    # (the facade rule): they are defined in -- and re-exported from --
-    # services.py, along with everything else the domain's services are made of.
-    "SERVICE_SCHEMA_APPLY_MANUAL_PLAN": "services",
-    "SERVICE_SCHEMA_APPLY_SCHEDULE": "services",
-    "SERVICE_SCHEMA_CLEAR_MANUAL_PLAN": "services",
-    "SERVICE_SCHEMA_SIMULATE_PLAN": "services",
-}
-
-
-def _lazy(module: str) -> ModuleType:
-    """A sibling module, imported on first use. See ``_LAZY_ATTRS``."""
-    return importlib.import_module(f".{module}", __package__)
 
 
 async def _async_lazy(hass: HomeAssistant, module: str) -> ModuleType:
     """``import_module`` off the event loop (#525).
 
-    The job target is ``import_module`` itself. Passing ``_lazy`` made
+    The job target is ``import_module`` itself. Passing a wrapper made
     Home Assistant's import executor treat the callable as ordinary work
-    and run it on the loop -- the A14 report at ``_lazy``'s
+    and run it on the loop -- the A14 report at the wrapper's
     ``import_module`` line, which then de-duplicated the #588 probe on
     2025.2.0.
     """
     return await hass.async_add_import_executor_job(
         importlib.import_module, f".{module}", __package__
     )
-
-
-def __getattr__(name: str) -> Any:
-    """Resolve a re-export from the package root (PEP 562).
-
-    When the sibling is already in ``sys.modules`` (setup's ``_async_lazy``),
-    do not call ``import_module``. ``_lazy`` passes a relative name, which
-    is never a ``sys.modules`` key, so Home Assistant reports that call on
-    the loop even for a cached module and then de-duplicates the #588 probe.
-    """
-    module = _LAZY_ATTRS.get(name)
-    if module is None:
-        raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
-    loaded = sys.modules.get(f"{__package__}.{module}")
-    source = loaded if loaded is not None else _lazy(module)
-    value = getattr(source, name)
-    globals()[name] = value
-    return value
 
 
 _LOGGER = logging.getLogger(__name__)
@@ -232,16 +200,22 @@ async def async_migrate_entry(hass: HomeAssistant, entry: HeatPumpOptimizerConfi
         )
         effective = {**entry.data, **entry.options}
         repairs = number_repairs(effective)
+        choices = choice_repairs(effective)
         if repairs:
             _LOGGER.warning(
                 "Stored options that are not numbers: %s; numeric text is stored as its number, "
                 "None is dropped and anything else is stored as its default",
                 ", ".join(sorted(repairs)),
             )
-        # 7.2 stores each key in its one place. Placing only moves keys, and
+        if choices:
+            _LOGGER.warning(
+                "Stored choice options that are not text: %s; None is dropped and anything else is stored as its default",
+                ", ".join(sorted(choices)),
+            )
+        # 7.2+ stores each key in its one place. Placing only moves keys, and
         # on a key in both sides keeps the options value, the one in force,
         # so the effective mapping every reader takes is unchanged.
-        data, options = placed(repaired_numbers(effective, repairs))
+        data, options = placed(repaired_numbers(effective, {**repairs, **choices}))
         hass.config_entries.async_update_entry(
             entry,
             data=data,
@@ -323,6 +297,7 @@ async def async_setup_entry(
     handover = _take_fresh_handover(
         hass, entry.entry_id, _handover_interval_minutes(config)
     )
+    await (await _async_lazy(hass, "entry_tasks")).settled(entry)
     coordinator_module = await _async_lazy(hass, "coordinator")
     coordinator = coordinator_module.HeatPumpOptimizerCoordinator(
         hass,
@@ -351,6 +326,7 @@ async def async_setup_entry(
     # An unload's deferred hand-back ends here (owner ruling "B", #3529): kept
     # armed for a plan mode's first plan to retake the pump, else written now.
     await (await _async_lazy(hass, "off_restore")).async_setup(hass, entry, coordinator.effective_config)
+    (await _async_lazy(hass, "circulation")).async_setup(hass, entry, coordinator.effective_config)
 
     # The documented events (docs/automations.md) are fired by a listener on
     # the coordinator's updates, so the coordinator itself knows nothing of them.
@@ -363,8 +339,10 @@ async def async_setup_entry(
         hass, entry, coordinator
     )
 
+    warn_refused_zone_groups(config)
     # The pump's fault record (R11-OWNER-FAULT-TEXT): its own listener and store.
-    await (await _async_lazy(hass, "fault_log")).async_setup(hass, entry, EntryConfig.from_mapping(config))
+    await (await _async_lazy(hass, "fault_log")).async_setup(
+        hass, entry, EntryConfig.from_mapping(config), coordinator.tasks.spawn)
 
     # Serve and register the Lovelace dashboard card (idempotent; runs once).
     await (await _async_lazy(hass, "frontend")).async_register_frontend(
@@ -386,7 +364,7 @@ async def async_setup_entry(
         coordinator.async_request_refresh(),
         name="heatpump_optimizer_first_solve",
     )
-    (await _async_lazy(hass, "scenario_offer")).schedule_offer_discovery(hass, entry)
+    (await _async_lazy(hass, "scenario_offer")).schedule_offer_discovery(hass, entry, coordinator.tasks.spawn)
 
     return True
 
@@ -454,23 +432,20 @@ async def async_unload_entry(
             _handover_stamps(hass)[entry.entry_id] = dt_util.now()
         await (await _async_lazy(hass, "debugger")).async_unload_debugger(coordinator)
         # The off rule's unload half (tvofi, 2026-11-07): what the optimizer
-        # wrote is restored as it lets go, a Home Assistant stop included. The
+        # wrote is restored as it lets go. A Home Assistant stop runs no
+        # unload; off_restore's own stop hook hands back the power switch. The
         # pump's row waits out the unload grace for a reload's setup (owner
         # ruling "B", #3529); a disable is final and hands it back now.
         final = entry.disabled_by is not None
         restore = (await _async_lazy(hass, "off_restore")).async_unload
-        await restore(hass, entry, coordinator.effective_config, final=final)
+        await coordinator.async_shutdown(lambda: restore(hass, entry, coordinator.effective_config, final=final))
         await (await _async_lazy(hass, "room_record")).async_flush(coordinator)
         await (await _async_lazy(hass, "boost")).persist_room_source(
             coordinator, coordinator.effective_config, throttle=False,
         )
         await coordinator.slab_keep.async_flush()
         await (await _async_lazy(hass, "fault_log")).async_close(entry)
-        await coordinator.async_shutdown()
-        # Once more behind the released latch: a write that raced the first
-        # pass armed again, and nothing can arm after it.
-        await restore(hass, entry, coordinator.effective_config, final=final)
-    (await _async_lazy(hass, "assistant_flow")).clear_staged_proposal(hass, entry.entry_id)
+        (await _async_lazy(hass, "issues")).note_plan_breaches(hass, entry, None)
 
     return unload_ok
 
@@ -478,11 +453,13 @@ async def async_unload_entry(
 async def async_remove_entry(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry) -> None:
     """Drop a leftover reload handover, and the off-restore record, when the entry is deleted.
 
-    The unload's deferred hand-back is written first: a removal is final.
+    The unload's deferred hand-back is written first, and a power switch still
+    held off (its restore failed, or the entry was not loaded): a removal is final.
     """
     _plan_handovers(hass).pop(entry.entry_id, None)
     _handover_stamps(hass).pop(entry.entry_id, None)
-    (await _async_lazy(hass, "assistant_flow")).clear_staged_proposal(hass, entry.entry_id)
+    await _async_lazy(hass, "pump_arbiter")  # its import registers the switch's restore, where no setup has
     restore_mod = await _async_lazy(hass, "off_restore")
     await restore_mod.async_expire(hass, entry)
+    await restore_mod.async_let_go(hass, entry, {**entry.data, **entry.options}, "remove")
     await restore_mod.async_forget(hass, entry.entry_id)

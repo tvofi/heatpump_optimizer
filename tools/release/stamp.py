@@ -58,7 +58,8 @@ claim file turned main red. So every rule below is a refusal, not a warning:
      (`<last stamped tag>..HEAD`, first-parent) and the instrument is
      `tests/delivery_status.py --require-rows`, which answers it from git alone
      so a stamp needs no token. This is the countermeasure to #1301 (D11-02):
-     the deploy-key tag push is `main-protect-checks`'s only bypass, so a stamp was the
+     the deploy-key tag push is one of `main-protect-checks`'s two bypasses (with
+     `hpo-ledger`, App 5094721; decision 0011), so a stamp was the
      one event that could close a window over rowless merges and make them
      unreachable -- the next window starts after the merge, and no later run
      ever sees it again. Three consecutive stamps did exactly that (v6.6.7 over
@@ -71,7 +72,9 @@ claim file turned main red. So every rule below is a refusal, not a warning:
      A RECORD-CLASS merge is exempt, and is named in the gate's output rather
      than counted: one whose three-dot diff (its first parent .. the merge
      commit) touched only the record's own files -- `docs/delivery/*.md`,
-     `.claude/workflows/carry-*.json`, `docs/plan-*.md`, and nothing else. The
+     `.claude/workflows/carry-*.json`, `docs/plan-*.md`, their `dev/programme/`
+     homes (`delivery/*.md`, `carries/carry-*.json`, `plan-*.md`), and nothing
+     else. The
      record pull request that writes the window's rows otherwise stood unrowed
      in the very window it closed, and every stamp paid for it with
      --allow-rowless (v6.7.9, then v6.7.10 for #1749), deferring the row to the
@@ -113,8 +116,9 @@ claim file turned main red. So every rule below is a refusal, not a warning:
      the generator.
 
 --push-key PATH pushes the commit and the tag over a deploy key to the SSH URL
-instead of to origin (#954): `main-protect-checks`'s only bypass is that key (decision
-0009 steps 5 and 6), so a direct push to main lands over it and nothing else. The
+instead of to origin (#954): `main-protect-checks` (23698884) admits that key
+(decision 0009 steps 5 and 6) and the `hpo-ledger` App 5094721 (decision 0011),
+so a stamp push lands over the key and nothing else. The
 key and its pinned host file are checked before rule 1, and a key push that is
 refused is never retried as origin.
 
@@ -286,6 +290,13 @@ def title_refusal(title: str) -> str | None:
     sys.path.insert(0, str(ROOT / "tools" / "audit" / "seat"))
     import ref_privacy
     return ref_privacy.refusal("main", (("the title", title),))
+
+
+def content_held() -> "list[str]":
+    """What the stamp commit's files would publish of a host or a credential (content_guard.py)."""
+    sys.path.insert(0, str(ROOT / "tools" / "audit" / "seat"))
+    import content_guard
+    return content_guard.refusal(str(ROOT), "HEAD")
 
 
 def push_via(refspec: str, key: str | None = None, known_hosts: str | None = None,
@@ -834,7 +845,235 @@ def gate_source(which=shutil.which) -> str:
     return "gh" if which("gh") else "rest"
 
 
+@contextlib.contextmanager
+def _rebound(values: dict):
+    """The module globals in `values`, rebound for the block and restored after."""
+    saved = {name: globals()[name] for name in values}
+    globals().update(values)
+    try:
+        yield
+    finally:
+        globals().update(saved)
+
+
+@contextlib.contextmanager
+def _refusals_recorded():
+    """The lines of this file that construct a `Refuse` while the block runs."""
+    here, lines, init = Path(__file__).resolve(), set(), Refuse.__init__
+
+    def recording(self, *args, **kwargs):
+        frame = sys._getframe(1)
+        if Path(frame.f_code.co_filename).resolve() == here:
+            lines.add(frame.f_lineno)
+        init(self, *args, **kwargs)
+
+    Refuse.__init__ = recording
+    try:
+        yield lines
+    finally:
+        Refuse.__init__ = init
+
+
+def _unreached_refusals(source: str, lines: set) -> list[str]:
+    """Every `raise Refuse(...)` outside the self-test that no line in `lines` falls in."""
+    import ast
+
+    return [f"{fn.name}:{n.lineno}" for fn in ast.parse(source).body
+            if isinstance(fn, ast.FunctionDef) and fn.name not in ("_self_test", "_stamp_run_rows")
+            for n in ast.walk(fn)
+            if isinstance(n, ast.Raise) and isinstance(n.exc, ast.Call)
+            and getattr(n.exc.func, "id", "") == "Refuse"
+            and not any(n.lineno <= line <= n.end_lineno for line in lines)]
+
+
+def _stamp_run_rows(check) -> None:
+    """Every refusal of main, stamp_run, adopt_main, flush_before_tag and
+    publish_stamp, reached over a throwaway checkout with a local bare origin:
+    one row per refusal (its rule and words), and the unmutated fixture as the
+    null row. git may use the file protocol only, and every collaborator that
+    would reach GitHub is a double."""
+    from functools import partial
+    from types import SimpleNamespace
+    from throwaway_git import throwaway_git_environ, throwaway_git_init
+
+    real = ROOT
+
+    def state() -> tuple:
+        return tuple(subprocess.run(["git", *a], cwd=real, text=True, capture_output=True).stdout
+                     for a in (("rev-parse", "HEAD"), ("status", "--porcelain"), ("tag", "--list")))
+
+    before = state()
+    with throwaway_git_environ(), tempfile.TemporaryDirectory(prefix="stamp-rows-") as tmp:
+        os.environ["GIT_ALLOW_PROTOCOL"] = "file"
+        repo, origin = Path(tmp) / "repo", Path(tmp) / "origin.git"
+        throwaway_git_init(origin, "-q", "--bare", "-b", "main")
+        throwaway_git_init(repo, "-q", "-b", "main")
+
+        def git(*a: str) -> str:
+            return subprocess.run(["git", *a], cwd=repo, text=True, capture_output=True, check=True).stdout
+
+        moved = {name: repo / globals()[name].relative_to(real) for name in
+                 ("VERSION_FILE", "MANIFEST", "CARD_JS", "NOTES", "REGISTER_DIR", "REGISTER_GENERATOR")}
+        claims, register = (tuple(repo / p.relative_to(real) for p in group)
+                            for group in (CLAIM_FILES, REGISTER_FILES))
+        version, manifest, card, notes = (moved[n] for n in ("VERSION_FILE", "MANIFEST", "CARD_JS", "NOTES"))
+
+        def put(path: Path, text: str) -> None:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text)
+
+        put(version, "1.2.3\n")
+        put(manifest, '{"version": "1.2.3"}\n')
+        put(card, 'const CARD_VERSION = "1.2.3";\n')
+        put(notes, "# Notes\n")
+        for path in claims:
+            put(path, "# claims-for: 1.2.3\n")
+        put(moved["REGISTER_GENERATOR"], "")
+        for path in register:
+            put(path, "{}\n")
+        git("add", "-A")
+        git("commit", "-q", "-m", "v1.2.3: stamp base")
+        git("tag", "v1.2.3")
+        git("checkout", "-q", "-b", "work")
+        put(repo / "code.txt", "x\n")
+        git("add", "-A")
+        git("commit", "-q", "-m", "work")
+        git("checkout", "-q", "main")
+        git("merge", "-q", "--no-ff", "-m", "Merge pull request #7 from x/work", "work")
+        git("remote", "add", "origin", str(origin))
+        git("push", "-q", "origin", "main", "--tags")
+        base = git("rev-parse", "HEAD").strip()
+        good_notes = "## v1.2.4\n\n- work (#7).\n"
+
+        def commit(path: Path, text: str):
+            def change():
+                put(path, text)
+                git("commit", "-q", "-am", "fixture mutation")
+                git("push", "-q", "origin", "HEAD:main")
+            return change
+
+        def fail_push(*a, **k):
+            raise subprocess.CalledProcessError(1, "git push", stderr="rejected")
+
+        flush = partial(flush_before_tag, owed_rows=lambda t: [], notes=notes,
+                        wait_gate=lambda h: (True, "ok"))
+        publish = partial(publish_stamp, claims_selfcheck=lambda: (True, "ok"), content_held=lambda: [],
+                          push_via=lambda *a: None, refresh_origin=lambda: None,
+                          undo_local_stamp=partial(undo_local_stamp, notes=notes))
+        fixture = dict(
+            moved, ROOT=repo, CLAIM_FILES=claims, REGISTER_FILES=register,
+            tests_gate=lambda h: (True, "ok"),
+            disposition_gate=lambda last_tag, head=None: (True, "cleared"),
+            title_refusal=lambda title: "that title" if title == "bad" else None,
+            flush_before_tag=flush, publish_stamp=publish, push_via=lambda *a: None,
+            dry_run_register=partial(dry_run_register, root=repo))
+
+        def uncleared(output: str) -> dict:
+            return {"disposition_gate": lambda last_tag, head=None: (False, output)}
+
+        def flushed(record_flush, **more) -> dict:
+            return {"flush_before_tag": partial(flush, owed_rows=lambda t: [("9", "abc1234")],
+                                                record_flush=record_flush, **more)}
+
+        def stray_file(owed, head):
+            put(repo / "stray.txt", "")
+            return ["9"], "merged"
+
+        cli = ["--bump", "patch", "--title", "t", "--dry-run"]
+
+        # (name, rule, words, then: args, doubles, change, argv for main)
+        def row(name, rule, words, args=None, doubles=None, change=None, argv=None):
+            git("checkout", "-q", "-f", "main")
+            git("reset", "-q", "--hard", base)
+            git("clean", "-q", "-fdx")
+            git("push", "-q", "-f", "origin", f"{base}:main")
+            for tag in git("tag", "--list").split():
+                if tag != "v1.2.3":
+                    git("tag", "-d", tag)
+            put(notes, good_notes)
+            a = dict(bump="patch", round_close=None, title="t", push=False, push_key=None,
+                     known_hosts=None, dry_run=True, allow_red=False, allow_rowless=False, no_flush=False)
+            a.update(args or {})
+            got, out = None, io.StringIO()
+            with _rebound({**fixture, **(doubles or {})}):
+                try:
+                    if change:
+                        change()
+                    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+                        got = main(argv) if argv else stamp_run(SimpleNamespace(**a))
+                except (Exception, SystemExit) as exc:
+                    got = exc
+            if rule is None:
+                passed = got == 0
+            else:
+                passed = (isinstance(got, Refuse) and str(got).startswith(f"stamp refused (rule {rule}): ")
+                          and words in str(got))
+            check(f"stamp rows: {name}", passed)
+            if not passed:
+                print(f"       got {got!r}")
+
+        real_run = dict(dry_run=False)
+        row("null: the unmutated fixture dry-runs to exit 0", None, "")
+        row("main: a title refusal", "title", "that title would publish",
+            argv=["--bump", "patch", "--title", "bad", "--dry-run"])
+        row("main: an unusable deploy key", "push-key", "origin is not a fallback",
+            argv=cli + ["--push", "--push-key", str(repo / "nokey")])
+        # The same words come again after the fetch; only this one comes before any git call.
+        row("a --bump major, before anything is fetched", 3, "--round-close", args=dict(bump="major"),
+            doubles={"sh": lambda *a, **k: 1 / 0})
+        row("HEAD off origin/main", 1, "is not origin/main",
+            change=lambda: git("commit", "-q", "--allow-empty", "-m", "local"))
+        row("a dirty tree", 1, "working tree has changes beyond",
+            change=lambda: put(repo / "stray.txt", ""))
+        row("a red gate", 2, "gate is red", doubles={"tests_gate": lambda h: (False, "gate is red")})
+        row("a round the fetched tags have passed", 3, "nothing was written",
+            args=dict(bump=None, round_close=2), doubles={"roster_round_at": lambda root: 2},
+            change=lambda: git("tag", "v2.0.0"))
+        # The two backstops behind bump_base: reached with bump_base blind to the tags.
+        row("the next tag exists", 3, "tag v1.2.4 already exists",
+            doubles={"bump_base": lambda current, tags: current}, change=lambda: git("tag", "v1.2.4"))
+        row("next below the highest tag", 3, "is not above the highest tag 9.0.0",
+            doubles={"bump_base": lambda current, tags: current}, change=lambda: git("tag", "v9.0.0"))
+        row("no notes section", 4, "must open with a non-empty",
+            change=lambda: put(notes, "# Notes\n"))
+        row("notes omitting a merged PR", 4, "not mentioned in the v1.2.4 notes: #7",
+            change=lambda: put(notes, "## v1.2.4\n\n- nothing.\n"))
+        row("rows: a PR rule 4 does not name", "rows", "lists #99 without a",
+            doubles=uncleared("  pending  #99 " + base[:7] + " 1 commit(s)"))
+        row("rows: a sha rule 4 does not name", "rows", "lists #7 at merge 0000000",
+            doubles=uncleared("  pending  #7 0000000 1 commit(s)"))
+        row("rows: an uncleared window", "rows", "with no disposition",
+            doubles=uncleared("UNCHECKED"))
+        row("manifest behind VERSION", 6, "!= VERSION 1.2.3",
+            change=commit(manifest, '{"version": "0.0.1"}\n'))
+        row("no CARD_VERSION", 6, "could not read CARD_VERSION",
+            change=commit(card, "x\n"))
+        row("a claim file the stamp cannot restore", "claims", "suspension note",
+            change=commit(claims[0], "# claims-for: 1.2.3\n# (x suspends y's may-drift entry for its "
+                             "claim below; restore it,\n"))
+        row("a manifest the rewrite cannot match", 6, "could not rewrite the manifest version",
+            args=real_run, change=commit(manifest, '{"vers\\u0069on": "1.2.3"}\n'))
+        row("flush: a dirty tree after the record merge", 1, "after the record flush",
+            args=real_run, doubles=flushed(stray_file))
+        row("flush: a red flushed head", 2, "the flushed head's gate: red",
+            args=real_run, doubles=flushed(lambda o, h: (["9"], "merged"),
+                                           wait_gate=lambda h: (False, "red")))
+        row("publish: the claims self-check fails", "claims", "env_drift.py --claims-only",
+            args=real_run, doubles={"publish_stamp": partial(publish, claims_selfcheck=lambda: (False, "no"))})
+        row("publish: held content", "content", "a host or a credential",
+            args=dict(real_run, push=True),
+            doubles={"publish_stamp": partial(publish, content_held=lambda: ["h"])})
+        row("publish: a rejected push", 1, "push to main was rejected",
+            args=dict(real_run, push=True), doubles={"publish_stamp": partial(publish, push_via=fail_push)})
+    check("stamp rows: the real checkout's HEAD, status and tags are unchanged", state() == before)
+
+
 def self_test() -> int:
+    with _refusals_recorded() as lines:
+        return _self_test(lines)
+
+
+def _self_test(lines: set) -> int:
     ok = True
     # The throwaway repositories below take the suite's shared helper: auto-
     # maintenance off, so no detached repack outlives the temporary directory
@@ -1191,16 +1430,21 @@ def self_test() -> int:
     check("release tree: notes without the tag's own section refuse",
           _tree_check("v7.1.2", "7.1.2", "7.1.2", "## v7.1.20") == 1)
 
-    def _publish_step(found_on: int) -> tuple[int, int, bool]:
+    def _publish_step(found_on: int, with_bundle: bool = True,
+                      failing: int = 0) -> tuple[int, int, bool]:
         """(exit, asset reads, published) of the publish step against a stub
-        gh whose release carries the asset from read `found_on` on (0: never)."""
+        gh whose release carries the asset (and its Sigstore bundle when
+        with_bundle is true) from read `found_on` on (0: never). Its first
+        `failing` reads exit 1, as a server error does."""
         with tempfile.TemporaryDirectory() as d:
             b = pathlib.Path(d)
+            bundle_echo = ' echo "$ASSET.sigstore.json";' if with_bundle else ""
             (b / "gh").write_text(
                 "#!/bin/bash\n"
                 f'if [ "$2" = view ]; then n=$(( $(cat {d}/reads 2>/dev/null || echo 0) + 1 ));'
                 f' echo $n > {d}/reads;'
-                f' [ {found_on} -gt 0 ] && [ $n -ge {found_on} ] && echo "$ASSET"; exit 0; fi\n'
+                f' [ $n -le {failing} ] && exit 1;'
+                f' [ {found_on} -gt 0 ] && [ $n -ge {found_on} ] && {{ echo "$ASSET";{bundle_echo} }}; exit 0; fi\n'
                 f'if [ "$2" = edit ]; then touch {d}/published; fi\n')
             (b / "sleep").write_text("#!/bin/bash\nexit 0\n")
             for stub in ("gh", "sleep"):
@@ -1211,10 +1455,16 @@ def self_test() -> int:
             _n = (b / "reads").read_text().strip() if (b / "reads").exists() else "0"
             reads = int(_n) if _n.isdigit() else -1
             return rc, reads, (b / "published").exists()
-    check("release publish: an asset read back on the third read is published",
+    check("release publish: an asset and bundle read back on the third read are published",
           _publish_step(3) == (0, 3, True))
-    check("release publish: an asset on the first read is published at once",
+    check("release publish: an asset and bundle on the first read are published at once",
           _publish_step(1) == (0, 1, True))
+    check("release publish: a failed first read is read again, then published",
+          _publish_step(1, failing=1) == (0, 2, True))
+    _no_bundle = _publish_step(1, with_bundle=False)
+    check(f"release publish: an asset without its bundle fails after {RELEASE_READBACK_ATTEMPTS} "
+          "reads, unpublished",
+          _no_bundle == (1, RELEASE_READBACK_ATTEMPTS, False))
     _never = _publish_step(0)
     check(f"release publish: an asset never read back fails after {RELEASE_READBACK_ATTEMPTS} "
           "reads, unpublished",
@@ -1454,8 +1704,9 @@ def self_test() -> int:
     check("tag push: the recovery names the Release workflow",
           "Dispatch the Release" in tail and "creates the tag" in tail)
     # The deploy-key push (#954, decision 0009 step 5). Once main-protect's
-    # admin bypass is narrowed to pull requests, a direct push to main lands
-    # only over the deploy key, so these pin the three things that failure
+    # admin bypass is narrowed to pull requests, a stamp's direct push to main
+    # lands only over the deploy key (beside hpo-ledger's row push; 0011), so
+    # these pin the three things that failure
     # would be silent about: the key reaches ssh through the subprocess
     # environment and nowhere else, the push targets the SSH URL rather than
     # origin, and a refused key push is never retried as origin.
@@ -1860,7 +2111,7 @@ def self_test() -> int:
     class _Args:
         push, push_key, known_hosts = True, "/k/stamp.key", "/k/hosts"
 
-    def _publish(selfcheck_result, args=_Args):
+    def _publish(selfcheck_result, args=_Args, held=()):
         events: list = []
 
         def _push(refspec, key=None, hosts=None):
@@ -1882,7 +2133,7 @@ def self_test() -> int:
             # Its RESULT line is a real stamp's, so it is kept out of this output.
             with contextlib.redirect_stdout(io.StringIO()):
                 rc = publish_stamp(args, "6.6.2", "pre1234", push_via=_push, refresh_origin=_refresh,
-                                   claims_selfcheck=_check, undo_local_stamp=_undo,
+                                   claims_selfcheck=_check, undo_local_stamp=_undo, content_held=lambda: list(held),
                                    sh=lambda *a, **kw: events.append(("sh",) + a) or "")
         except Refuse as exc:
             return events, str(exc)
@@ -1903,6 +2154,11 @@ def self_test() -> int:
     check("claims self-check: it runs before the first push",
           ("selfcheck",) in _ev and _ev.index(("selfcheck",)) < next(
               i for i, e in enumerate(_ev) if e[0] == "push"))
+
+    _ev, _res = _publish((True, "claims hygiene: HEAD^1 ok"), held=["CONTENT host-path x 1"])
+    check("content: a stamp commit holding a host's path is undone, named, and pushes nothing",
+          isinstance(_res, str) and "CONTENT host-path x 1" in _res and ("undo", "6.6.2", "pre1234") in _ev
+          and not any(e[0] == "push" for e in _ev))
 
     class _NoPush:
         push, push_key, known_hosts = False, None, "/k/hosts"
@@ -2214,6 +2470,12 @@ def self_test() -> int:
     check("stamp hold: null control, unarmed (no --push, a dry run) pushes nothing", _hp == [])
     check("stamp hold: main arms it for --push and not --dry-run only",
           "stamp_hold(args.push and not args.dry_run," in inspect.getsource(main))
+    _stamp_run_rows(check)
+    source = Path(__file__).read_text()
+    unreached = _unreached_refusals(source, lines)
+    check(f"every refusal is reached by a check (unreached: {', '.join(unreached) or 'none'})", not unreached)
+    check("and with nothing recorded the same scan names stamp_run's (null control)",
+          any(site.startswith("stamp_run:") for site in _unreached_refusals(source, set())))
     print(f"RESULT stamp_self_test={'pass' if ok else 'fail'}")
     return 0 if ok else 1
 
@@ -2317,8 +2579,8 @@ def register_argv(python: str = sys.executable) -> list[str]:
     """claims.py's own command, spelled from ROOT.
 
     The path is relative on purpose: claims.py sets ``ROOT = pathlib.Path(".")``
-    and refuses the ``__file__`` route (tools/audit/README.md, "A harness at the
-    evidence tag may measure the tag, not your tree"), so it is correct only
+    and refuses the ``__file__`` route (a harness run at an evidence tag may
+    measure the tag, not your tree), so it is correct only
     when its working directory is the checkout being stamped.
     """
     return [python, str(REGISTER_GENERATOR.relative_to(ROOT))]
@@ -2435,8 +2697,9 @@ def claims_selfcheck(runner=None) -> tuple[bool, str]:
 # Rule "rows": the disposition gate (#1301/D11-02). The same predicate the
 # `record` job applies to `main`, re-run here -- before the stamp commit is
 # made -- because this tool is the one writer whose push can MOVE the window
-# `record` reads. `<last v* tag>..origin/main` is `record`'s window, the
-# deploy-key tag push is `main-protect-checks`'s only bypass, so a stamp taken over a
+# `record` reads. `<last v* tag>..origin/main` is `record`'s window, and the
+# deploy-key tag push bypasses `main-protect-checks` (with `hpo-ledger`, App
+# 5094721; decision 0011), so a stamp taken over a
 # rowless merge is the one event that can make that merge unreachable: the
 # next window starts after the merge, and no later run ever sees it. That is
 # not hypothetical -- v6.6.7 closed over 4/4 rowless merges, v6.6.6 over 9/16,
@@ -2551,8 +2814,9 @@ def rows_gate_decision(*, cleared: bool, allow_rowless: bool, last_tag: str | No
 # carve-out. THE PREDICATE FAILS CLOSED: an empty diff, and a diff git will not
 # answer for, classify as NOT record-class and keep owing their row.
 #
-# THE COPY. `.claude/workflows/policy_lint.mjs` (`RECORD_CLASS_RES`, beside its
-# `checkRecord`) carries the same three regexes, and its acceptance reads this
+# THE COPY. `tools/policy/policy_lint.mjs` (`RECORD_CLASS_RES`, beside its
+# `checkRecord`) carries the same six regexes (three record classes, each in its
+# old and its dev/programme home), and its acceptance reads this
 # file and refuses when the copies drift. They are duplicated on purpose: node
 # and python with no import graph between them, and a shared source file would
 # need a new tracked file classified into a measured closure for ten lines.
@@ -2906,7 +3170,7 @@ def undo_local_stamp(nxt: str, pre_head: str, runner=None, notes: Path = NOTES) 
 
 def publish_stamp(args, nxt: str, head: str, push_via=push_via, refresh_origin=refresh_origin,
                   claims_selfcheck=claims_selfcheck, undo_local_stamp=undo_local_stamp,
-                  sh=sh) -> int:
+                  sh=sh, content_held=content_held) -> int:
     """Everything after the stamp commit and tag exist locally.
 
     The collaborators are parameters so --self-test can drive this path with
@@ -2924,6 +3188,11 @@ def publish_stamp(args, nxt: str, head: str, push_via=push_via, refresh_origin=r
                                "and RELEASE_NOTES.md is kept. The check said:\n" + output)
     print(f"claims self-check: {output.splitlines()[-1]}")
     if args.push:
+        held = content_held()
+        if held:
+            undo_local_stamp(nxt, head)
+            raise Refuse("content", "the stamp commit would publish a host or a credential; nothing was pushed, "
+                                    f"the commit and tag v{nxt} were discarded: " + "; ".join(held))
         # main moves between fetch and push when another session is merging.
         # A rejected push must leave nothing behind: no local tag that would
         # make the retry refuse under rule 3, no stamp commit off main.
@@ -3131,7 +3400,8 @@ def stamp_run(args) -> int:
     # Rule 5: the window this tag closes holds no merged pull request without
     # a disposition. Rules 1-4 ask whether the NOTES are ready; this asks
     # about the WINDOW. `<last v* tag>..origin/main` is the window `record`
-    # reads, and the tag push below is `main-protect-checks`'s only bypass, so this run
+    # reads, and the tag push below bypasses `main-protect-checks` (with
+    # `hpo-ledger`, App 5094721; decision 0011), so this run
     # is the one writer that can carry a rowless merge out of every future
     # window at once (#1301/D11-02: three consecutive stamps did, while the
     # instrument, asked only what was OVERDUE, read zero). `record`'s own

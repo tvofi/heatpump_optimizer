@@ -71,11 +71,13 @@ hb_self_test() (
   # The host's home is planted, never read: a public home (`/root`, the
   # runner's) names no host and ref_privacy rightly passes it. Outside
   # /home and /Users, so only the home rule can refuse it.
-  out=$(HOME=$t/seat-home bash "$hb" --once --message "TICK-PASS $t/seat-home/x"); rc=$?
+  # A seat python3 shim resolves its venv under $HOME: the real interpreter's dir goes first.
+  local pfp; pfp=$(dirname "$(python3 -I -c 'import sys; print(sys.executable)')"):$PATH
+  out=$(HOME=$t/seat-home PATH=$pfp bash "$hb" --once --message "TICK-PASS $t/seat-home/x"); rc=$?
   [ $rc = 1 ] && printf '%s\n' "$out" | grep -q 'ref_privacy guard refused' \
     && [ "$(git -C "$t/remote.git" rev-parse heartbeat/orchestrator)" = "$b" ]
   ck "a message carrying the host's home directory is refused and the reachable ref does not move" $?
-  out=$(HOME=$t/seat-home bash "$hb" --once --message "TICK-PASS $t/elsewhere/x"); rc=$?
+  out=$(HOME=$t/seat-home PATH=$pfp bash "$hb" --once --message "TICK-PASS $t/elsewhere/x"); rc=$?
   [ $rc = 0 ] && [ "$(git -C "$t/remote.git" rev-parse heartbeat/orchestrator)" != "$b" ]
   ck "null control: the same host's message naming another path is pushed" $?
   out=$(bash "$hb" --watch --max-age 600); rc=$?

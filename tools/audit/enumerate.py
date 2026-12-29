@@ -5,15 +5,16 @@ Usage: python3 -I tools/audit/enumerate.py <universe> [--repo DIR] [options]
   d0-grid [--plane price-weather]   tests/profiles.py price x weather, x zones x dhw x plant x horizon
   d0-modules             package-internal import closure of optimizer.py + dhw_planner.py, plus coordinator.py
   d1-lifecycle           async_track_* / async_call_later / listener / task registrations and the entry points
-  d1-stores              store.py DOMAINS keys, and one `upgrade` line per earlier *_STORE_VERSION /
+  d1-stores              store_schema.py DOMAINS keys, and one `upgrade` line per earlier *_STORE_VERSION /
                          CONFIG_ENTRY_VERSION step
   d1-inputs              every configured entity slot: a config_flow.py `_F` key behind an entity selector,
                          and each key entry_config.py's FACTORY_KEPT keeps as an entity assignment
   d1-solve-state         every `self.<attr>` the solve-thread entries (SOLVE_FNS) touch
   d1-excepts             every except handler, broad or narrow
   d1-parsers             defs named *parse*, and json.loads / .json() / async_subscribe sites
-  d2-identities [--cells]   dev/audit/config/identities.json, one line per identity; --cells crosses each
-                         with its grid (population axes, tests/golden.py SCENARIOS, or levels the register states)
+  d2-identities [--cells | --emitter-configs]   dev/audit/config/identities.json, one line per identity; --cells crosses each
+                         with its grid (population axes, tests/golden.py SCENARIOS, or levels the register states);
+                         --emitter-configs prints JSON mapping each presets.py EMITTERS level to its config keys
   d3-sites [--state S] [--by-file] [--ast]   the mutation universe, `<file>:<line> <kind> <state>`, joined
                          to the ledger through tests/mutation_table.py's own `inventory` and
                          `disposition_matches`; state `debt:D3-s<k>` is an accepted gap or recorded survivor
@@ -47,13 +48,13 @@ Stdout is the universe only (deterministic, sorted; `wc -l` is its size); a seco
 one line gets a ` #2` suffix so no two lines are equal. Diagnostics go to stderr.
 Exit 0 on success. Exit 2 with a message on stderr when a source is missing or yields zero items: an
 empty universe is a refusal, never a pass.
-Null control: --self-test runs every universe on the live tree (>=1 line, sorted, no duplicates), and
-per universe plants a fake repo (--repo) whose count it states, deletes one item and reads the count
-move, then empties or removes the source and reads the refusal. It prints `SELF-TEST passed (N arms)`
-or names the failing arm and exits 1. It runs in a bare python3 (the governance job installs
-nothing), so it leaves out PRODUCTION's universes, whose gates import the integration and its
-requirements; tests/doc_claims.py runs their arms as self_test(production=True), which
-`--self-test --production` runs from an interpreter the integration imports in.
+Null control: --self-test runs every universe on the live tree (>=1 line, sorted, no duplicates).
+Per universe it plants a fake repo (--repo) whose count it states, deletes one item and reads the
+count move, then empties or removes the source and reads the refusal. It prints `SELF-TEST passed (N
+arms)` or names the failing arm and exits 1. It runs in a bare python3 (the governance job installs
+nothing), so it leaves out PRODUCTION's universes. Their gates import the integration and its
+requirements. tests/doc_claims.py runs their arms as self_test(production=True), which `--self-test
+--production` runs from an interpreter the integration imports in.
 """
 import argparse, ast, collections, collections.abc, contextlib, dataclasses, importlib, inspect, io, itertools, json, os, re, shutil, subprocess, sys, tempfile, types
 from datetime import datetime, timezone
@@ -78,8 +79,9 @@ LIFE_CALLS = {"async_call_later", "async_on_unload", "async_create_task", "async
               "async_add_executor_job", "async_listen", "async_listen_once", "add_update_listener"}
 ENTRY_FNS = ("async_setup", "async_setup_entry", "async_unload_entry", "async_remove_entry",
              "async_migrate_entry", "async_update_options")
-# D1.md step 4's solve-thread entries, D9.md's solver entry, and what counts as a retained collection
-SOLVE_FNS, SOLVER_ENTRY = ("_solve_record", "_solve_hubs"), "_multi_start_minimize"
+# D1.md step 4's executor dispatchers, D9.md's solver entry, and what counts as a retained collection
+SOLVE_FNS, EXECUTOR_DISPATCHERS = ("_await_off_loop", "_await_optimize"), ("_await_off_loop", "_await_optimize")
+SOLVER_ENTRY = "_multi_start_minimize"
 CONTAINERS = {"dict", "list", "set", "deque", "defaultdict", "OrderedDict", "Counter"}
 # decision 0018 section 1: the four sources that examine a generality cell
 SOURCES = ("simulation", "bundle", "install-report", "property-test")
@@ -160,6 +162,8 @@ def d17(repo, kind=None, **_):
         for step, body in s.get(sec, {}).get("step", {}).items():
             out.append(f"{kstep} {step}")
             out += [f"{kfield} {step}.{k}" for k in (body.get("data") or {})]
+            for sbody in (body.get("sections") or {}).values():
+                out += [f"{kfield} {step}.{k}" for k in (sbody.get("data") or {})]
     ent = s.get("entity", {})
     out += [f"entity {pl}.{k}" for pl in USER_PLATFORMS for k in ent.get(pl, {})]
     out += [f"blueprint {b}" for b in sorted(tracked(repo)) if b.startswith("blueprints/")]
@@ -221,10 +225,10 @@ def d0modules(repo, **_):
 
 def d1stores(repo, **_):
     out = []
-    st = parse(repo / PKG / "store.py")
+    st = parse(repo / PKG / "store_schema.py")
     d = const_assign(st, "DOMAINS")
     if not isinstance(d, ast.Dict):
-        raise Refuse("no DOMAINS dict literal in store.py")
+        raise Refuse("no DOMAINS dict literal in store_schema.py")
     for k in d.keys:
         if isinstance(k, ast.Constant):
             out.append(f"store {k.value}")
@@ -351,9 +355,9 @@ def wiring_slots(repo):
         if isinstance(e, ast.Call) and fname(e) == "isinstance" and getattr(e.args[0], "id", None) == kv:
             continue
         if not (isinstance(e, ast.Call) and fname(e) in ("startswith", "endswith") and isinstance(e.func.value, ast.Name)
-                and e.func.value.id in (nv, kv) and len(e.args) == 1 and isinstance(e.args[0], ast.Constant)):
+                and e.func.value.id in (nv, kv) and len(e.args) == 1 and isinstance(e.args[0], (ast.Constant, ast.Tuple))):
             raise Refuse(f"entry_config.py:{e.lineno}: FACTORY_KEPT's entity rule holds a test this census cannot read")
-        tests.append((e.func.value.id == nv, fname(e), e.args[0].value))
+        tests.append((e.func.value.id == nv, fname(e), ast.literal_eval(e.args[0])))
     keys = []
     for n in parse(repo / PKG / "const.py").body:
         tg = n.targets[0] if isinstance(n, ast.Assign) and len(n.targets) == 1 else getattr(n, "target", None)
@@ -378,15 +382,42 @@ def d1inputs(repo, **_):
 
 
 def d1solve(repo, **_):
-    """Step 4's reads: every `self.<attr>` the solve-thread entry functions touch."""
+    """Step 4's reads: coordinator-owned state passed into executor dispatchers (_await_off_loop/_await_optimize)."""
+    tree = parse(repo / PKG / "coordinator.py")
+    candidates = []
+    for item in tree.body:
+        if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            candidates.append(item)
+        elif isinstance(item, ast.ClassDef):
+            candidates.extend(m for m in item.body if isinstance(m, (ast.FunctionDef, ast.AsyncFunctionDef)))
     out, found = set(), set()
-    for n, _q in scoped(parse(repo / PKG / "coordinator.py")):
-        if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) and n.name in SOLVE_FNS:
-            found.add(n.name)
-            out |= {f"{n.name} self.{a.attr}" for a in ast.walk(n)
-                    if isinstance(a, ast.Attribute) and isinstance(a.value, ast.Name) and a.value.id == "self"}
-    if set(SOLVE_FNS) - found:
-        raise Refuse(f"coordinator.py lacks {sorted(set(SOLVE_FNS) - found)}: the solve-thread entry moved, re-point SOLVE_FNS")
+    tracked_locals = {"experiment", "model", "solve_optimizer"}
+    for n in candidates:
+        dispatched = [
+            c for c in ast.walk(n)
+            if isinstance(c, ast.Call) and fname(c) in EXECUTOR_DISPATCHERS and c.args
+        ]
+        if not dispatched:
+            continue
+        owns_state = any(
+            (isinstance(sub, ast.Attribute) and isinstance(sub.value, ast.Name)
+             and sub.value.id in ("self", "coord") and sub.attr.startswith("_"))
+            or (isinstance(sub, ast.Name) and sub.id in tracked_locals)
+            for c in dispatched for arg in c.args for sub in ast.walk(arg)
+        )
+        if not owns_state:
+            continue
+        found.add(n.name)
+        for a in ast.walk(n):
+            if isinstance(a, ast.Attribute) and isinstance(a.value, ast.Name) and a.value.id in ("self", "coord"):
+                out.add(f"{n.name} {a.value.id}.{a.attr}")
+            elif isinstance(a, ast.Name) and a.id in tracked_locals:
+                out.add(f"{n.name} {a.id}")
+    if not found:
+        raise Refuse(
+            f"coordinator.py has no function passing coordinator-owned state to {list(EXECUTOR_DISPATCHERS)}: "
+            "the executor boundary moved, re-point EXECUTOR_DISPATCHERS"
+        )
     return sorted(out)
 
 
@@ -486,6 +517,56 @@ def d2(repo, cells=False, **_):
     return out
 
 
+# Uniform config-entry mapping for each presets.py EMITTERS level (D2.M5 booked-against-metered).
+EMITTER_CONFIGS = {
+    "floor": {"lower_floor_emitter": "floor", "upper_floor_emitter": "floor"},
+    "radiators": {"lower_floor_emitter": "radiators", "upper_floor_emitter": "radiators"},
+}
+
+
+def emitter_configs(repo):
+    """Return a copy of EMITTER_CONFIGS after verifying it matches presets.py:EMITTERS and const.py keys."""
+    repo = Path(repo)
+    try:
+        pt, ct = parse(repo / PKG / "presets.py"), parse(repo / PKG / "const.py")
+    except OSError as e:
+        raise Refuse(f"missing or unreadable source: {e}")
+    em = const_assign(pt, "EMITTERS")
+    if not isinstance(em, (ast.Tuple, ast.List)):
+        raise Refuse("presets.py: no EMITTERS tuple/list literal")
+    from_const = {
+        a.asname or a.name: a.name
+        for n in pt.body
+        if isinstance(n, ast.ImportFrom) and n.level == 1 and n.module == "const"
+        for a in n.names
+    }
+    levels = []
+    for e in em.elts:
+        if isinstance(e, ast.Constant):
+            v = e
+        elif isinstance(e, ast.Name):
+            v = const_assign(pt, e.id)
+            if v is None and e.id in from_const:
+                v = const_assign(ct, from_const[e.id])
+        else:
+            v = None
+        if not isinstance(v, ast.Constant) or not isinstance(v.value, str):
+            raise Refuse(f"presets.py: unreadable EMITTERS element {ast.dump(e)}")
+        levels.append(v.value)
+    if set(levels) != set(EMITTER_CONFIGS):
+        raise Refuse(f"presets.py EMITTERS {sorted(levels)} are not the keys EMITTER_CONFIGS maps {sorted(EMITTER_CONFIGS)}")
+    keys = []
+    for sym in ("CONF_LOWER_EMITTER", "CONF_UPPER_EMITTER"):
+        v = const_assign(ct, sym)
+        if not isinstance(v, ast.Constant) or not isinstance(v.value, str):
+            raise Refuse(f"const.py: missing string constant {sym}")
+        keys.append(v.value)
+    for lvl, cfg in EMITTER_CONFIGS.items():
+        if set(cfg) != set(keys) or any(cfg[k] != lvl for k in keys):
+            raise Refuse(f"EMITTER_CONFIGS[{lvl!r}] must map {sorted(keys)} to {lvl!r}, got {cfg!r}")
+    return {lvl: dict(EMITTER_CONFIGS[lvl]) for lvl in sorted(EMITTER_CONFIGS)}
+
+
 def d8(repo, **_):
     """Entity by state by language: every name, state, attribute and attribute state strings.json
     declares under `entity`, once per translation file (a file lacking the key is still a cell)."""
@@ -532,9 +613,9 @@ def d9attributes(repo, **_):
 
 
 def d9solves(repo, **_):
-    """The solve paths: each call of SOLVER_ENTRY, then each call of, or bare reference to (a
-    function handed to an executor is never called by name), a function that holds one, upward
-    by name inside the solver's own module; a site in another module is an entry into the
+    """The solve paths: each call of SOLVER_ENTRY, then each call of, or bare reference to, a
+    function that holds one (a function handed to an executor is never called by name). The climb
+    upward is by name inside the solver's own module. A site in another module is an entry into the
     solver, printed and not climbed (a name shared with an unrelated function stops there)."""
     sites, home = [], None
     for p in pkg_files(repo):
@@ -811,8 +892,8 @@ def si_load(repo):
 
 def si_check_spec(spec, rows):
     """An axis's defining predicate is true with it present and false with it absent on the full
-    install, and a config predicate (k1) reads no key outside the axis's set with it absent, so a key
-    production starts inferring from reddens; no gate moves with emitters or price source (the
+    install. A config predicate (k1) reads no key outside the axis's set with it absent, so a key
+    production starts inferring from reddens. No gate moves with emitters or price source (the
     invariant probes)."""
     ids = {a["id"] for a in spec["axes"]}
     full = si_install(spec, ids, spec["full"])
@@ -979,19 +1060,22 @@ def plant(root):
     w(f"{PKG}/entry_config.py", "_WIRING: dict = {const.CONF_W_SENSOR: 'an entity assignment', const.CONF_NAME: 'the name'}\n"
       "FACTORY_KEPT = MappingProxyType({**{key: 'an entity assignment' for name, key in vars(const).items()\n"
       "    if name.startswith('CONF_') and isinstance(key, str) and key.endswith('_entity')}, **_WIRING})\n")
-    w(f"{PKG}/store.py", "K = 'b'\nDOMAINS = {'a': {}, K: {}}\nLEDGER_STORE_VERSION = 2\nMAP_STORE_VERSION: Final = 1\n")
+    w(f"{PKG}/store.py", "LEDGER_STORE_VERSION = 2\nMAP_STORE_VERSION: Final = 1\n")
+    w(f"{PKG}/store_schema.py", "K = 'b'\nDOMAINS = {'a': {}, K: {}}\n")
     w(f"{PKG}/__init__.py", "".join(f"async def {f}(h, e):\n    pass\n" for f in ENTRY) + "def helper():\n    pass\n")
     w(f"{PKG}/optimizer.py", "from .y import z\nfrom . import w\ndef _multi_start_minimize():\n    pass\ndef go(c):\n    return _multi_start_minimize() or go(c)\n")
     w(f"{PKG}/y.py", "from custom_components.heatpump_optimizer.v import q\nimport custom_components.heatpump_optimizer.u\n"
       "from custom_components.heatpump_optimizer import t\n")
     w(f"{PKG}/coordinator.py", "class C:\n    def __init__(self):\n        self.a = {}\n        self.b = deque(maxlen=3)\n        self.c = 0\n        self.a = {}\n"
-      "    def _solve_record(self):\n        return self.a, self.c\n    def _solve_hubs(self):\n        return self.b\n    def cycle(self):\n        return go(self)\n    def held(self):\n        return submit(go)\n"
+      "    def _solve_record(self):\n        return self.a, self.c\n    def _solve_hubs(self):\n        return self.b\n"
+      "    async def _run(self):\n        return await _await_optimize(self.hass, self._opt, self.a)\n"
+      "    def cycle(self):\n        return go(self)\n    def held(self):\n        return submit(go)\n"
       "def helper(self):\n    self.z = {}\n")
     for n in ("w", "v", "u", "t", "dhw_planner"):
         w(f"{PKG}/{n}.py", "")
     w(f"{PKG}/services.yaml", "set_a:\n  fields: {}\nset_b:\n")
     w(f"{PKG}/strings.json", json.dumps({"config": {"step": {"user": {"data": {"f1": "", "f2": ""}}}},
-                                         "options": {"step": {"init": {"data": {"o1": ""}}}},
+                                         "options": {"step": {"init": {"data": {"o1": ""}, "sections": {"s1": {"data": {"o2": ""}}}}}},
                                          "entity": {"switch": {"s1": {}}, "sensor": {"z": {"state": {"on": "", "off": ""}, "state_attributes": {"k": {"state": {"u": ""}}}}}}}))
     w(f"{PKG}/translations/en.json", "{}"), w(f"{PKG}/translations/sv.json", "{}"), w(f"{PKG}/www/card.js", "")
     w("blueprints/automation/b.yaml", "")
@@ -1063,10 +1147,10 @@ PLANTED = [
      put("tests/profiles.py", "def prices(profile, s):\n    pass\ndef weather(profile, s):\n    pass\n")),
     ("d0-modules", {}, 8, cut(f"{PKG}/y.py", "import custom_components.heatpump_optimizer.u\n"), 7, rm(f"{PKG}/optimizer.py")),
     ("d1-lifecycle", {}, 2 + len(ENTRY), cut(X, "    async_track_time_interval(1)\n"), 1 + len(ENTRY), both(put(X, ""), put(f"{PKG}/__init__.py", ""))),
-    ("d1-stores", {}, 6, cut(f"{PKG}/store.py", ", K: {}"), 5, put(f"{PKG}/store.py", "")),
+    ("d1-stores", {}, 6, cut(f"{PKG}/store_schema.py", ", K: {}"), 5, put(f"{PKG}/store_schema.py", "")),
     ("d1-inputs", {}, 6, cut(CF, "    _F('s', CONF_F_SENSOR, '', widget=_entity_of('sensor')),\n"), 5,
      both(put(CF, ""), put(f"{PKG}/entry_config.py", "FACTORY_KEPT = {}\n"))),
-    ("d1-solve-state", {}, 3, cut(CO, "return self.a, self.c", "return self.a"), 2, put(CO, "")),
+    ("d1-solve-state", {}, 3, cut(CO, "self.a)", "None)"), 2, put(CO, "")),
     ("d1-excepts", {}, 2, cut(X, "    except ValueError:\n        pass\n"), 1, put(X, "")),
     ("d1-parsers", {}, 4, cut(f"{PKG}/p.py", "    await m.async_subscribe('t')\n"), 3, put(f"{PKG}/p.py", "")),
     ("d2-identities", {}, 2, edit_json(IDENTITIES, lambda d: d["identities"].pop()), 1, edit_json(IDENTITIES, lambda d: d["identities"].clear())),
@@ -1084,7 +1168,7 @@ PLANTED = [
     ("d15-installs", {}, 2, edit_json(BUNDLES, lambda d: d["bundles"].pop()), 1, edit_json(BUNDLES, lambda d: d["bundles"].clear())),
     ("d16-writes", {}, 3, cut(X, "    hass.services.async_call('a', 'b')\n"), 2, put(X, "")),
     ("d16-writes", {"cells": True}, 3 * len(STATES), cut(X, "    log_held('x')\n"), 2 * len(STATES), cut(f"{PKG}/const.py", DUTY)),
-    ("d17-features", {}, 9, cut(f"{PKG}/services.yaml", "set_b:\n"), 8,
+    ("d17-features", {}, 10, cut(f"{PKG}/services.yaml", "set_b:\n"), 9,
      both(put(f"{PKG}/services.yaml", ""), put(f"{PKG}/strings.json", "{}"), rm("blueprints/automation/b.yaml"))),
 ]
 
@@ -1360,6 +1444,15 @@ def self_test(production=False):
         arm("d1-inputs lines: a flow key behind an entity selector (one outside the CONF_*_ENTITY shape, two a loop binds), "
             "and a key the reset keeps as an entity assignment by the wiring's rule or its literal entry",
             run("d1-inputs", t), [f"input {k}" for k in ("CONF_A_ENTITY", "CONF_B_ENTITY", "CONF_F_SENSOR", "CONF_H1", "CONF_H2", "CONF_W_SENSOR")])
+        g = Path(tempfile.mkdtemp())
+        try:
+            plant(g)
+            cut(f"{PKG}/entry_config.py", "endswith('_entity')", "endswith(('_entity', '_entities'))")(g)
+            cut(f"{PKG}/const.py", "CONF_H1 = 'h1'\n", "CONF_H1 = 'h1'\nCONF_G_LIST = 'g_entities'\n")(g)
+            arm("d1-inputs reads a wiring rule whose endswith takes a tuple: a key by either ending",
+                [k for k in run("d1-inputs", g) if k in ("input CONF_B_ENTITY", "input CONF_G_LIST")], ["input CONF_B_ENTITY", "input CONF_G_LIST"])
+        finally:
+            shutil.rmtree(g, ignore_errors=True)
         for label, edit in (("an entity selector outside an `_F` row", cut(CF, "ROWS = (", "LOOSE = _entity_of('x')\nROWS = (")),
                             ("an entity selector row whose key is no name", cut(CF, "_F('s', CONF_A_ENTITY,", "_F('s', 'a_entity',")),
                             ("a wiring rule holding a test the census cannot read", cut(f"{PKG}/entry_config.py", "key.endswith('_entity')", "key[-7:] == '_entity'")),
@@ -1514,14 +1607,60 @@ def self_test(production=False):
         plant_bundles(t)
         edit_json(BUNDLES, lambda d: d["bundles"][0].update(evidence="tests/gone.py"))(t)
         arm("d15 a bundle whose evidence is not in the tree is refused", count("d15-installs", t), "Refuse")
-        cut(CO, "    def _solve_hubs(self):\n        return self.b\n")(t)
-        arm("d1-solve-state a solve-thread entry that moved is refused, not read short", count("d1-solve-state", t), "Refuse")
+        cut(CO, "    async def _run(self):\n        return await _await_optimize(self.hass, self._opt, self.a)\n")(t)
+        arm("d1-solve-state an executor caller that moved is refused, not read short", count("d1-solve-state", t), "Refuse")
         edit_json(IDENTITIES, lambda d: d["identities"][0].update(grid=["no_such_axis"]))(t)
         arm("d2 a grid axis with no level is refused", count("d2-identities", t), "Refuse")
         edit_json(IDENTITIES, lambda d: d["identities"][0].update(grid=["mode"], id=""))(t)
         arm("d2 an identity with no id is refused", count("d2-identities", t), "Refuse")
         edit_json(IDENTITIES, lambda d: d["identities"][0].update(id="i1", step="S1"))(t)
         arm("d2 an identity whose step is not M<n> is refused", count("d2-identities", t), "Refuse")
+        # emitter_configs: live tree, CLI output, and drift/missing-source refusals.
+        live_em = emitter_configs(live)
+        arm("d2 emitter_configs maps live presets.py EMITTERS", sorted(live_em), ["floor", "radiators"])
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            rc = main(["d2-identities", "--emitter-configs", "--repo", str(live)])
+        arm("d2 --emitter-configs prints JSON mapping", (rc, json.loads(buf.getvalue())), (0, live_em))
+        live_em["floor"]["lower_floor_emitter"] = "mutated"
+        arm("d2 emitter_configs returns a copy", EMITTER_CONFIGS["floor"]["lower_floor_emitter"], "floor")
+        em_dir = Path(tempfile.mkdtemp())
+        try:
+            (em_dir / PKG).mkdir(parents=True)
+            em_presets = "EMITTER_FLOOR = 'floor'\nEMITTER_RADIATORS = 'radiators'\nEMITTERS = (EMITTER_FLOOR, EMITTER_RADIATORS)\n"
+            em_const = "CONF_LOWER_EMITTER = 'lower_floor_emitter'\nCONF_UPPER_EMITTER = 'upper_floor_emitter'\n"
+            (em_dir / PKG / "presets.py").write_text(em_presets)
+            (em_dir / PKG / "const.py").write_text(em_const)
+            def em_try(repo):
+                try:
+                    return emitter_configs(repo)
+                except Refuse:
+                    return "Refuse"
+            arm("d2 emitter_configs accepts planted presets and const", em_try(em_dir), EMITTER_CONFIGS)
+            for label, fname_p, text in (
+                ("extra level", "presets.py", "EMITTERS = ('floor', 'radiators', 'fan_coil')\n"),
+                ("dropped level", "presets.py", "EMITTERS = ('floor',)\n"),
+                ("unreadable element", "presets.py", "EMITTERS = (get_emitter(), 'radiators')\n"),
+                ("non-tuple EMITTERS", "presets.py", "EMITTERS = {'floor': 1}\n"),
+                ("renamed CONF_LOWER_EMITTER", "const.py", "CONF_LOWER_EMITTER = 'other'\nCONF_UPPER_EMITTER = 'upper_floor_emitter'\n"),
+                ("missing CONF_UPPER_EMITTER", "const.py", "CONF_LOWER_EMITTER = 'lower_floor_emitter'\n"),
+            ):
+                (em_dir / PKG / "presets.py").write_text(em_presets)
+                (em_dir / PKG / "const.py").write_text(em_const)
+                (em_dir / PKG / fname_p).write_text(text)
+                arm(f"d2 emitter_configs refuses {label}", em_try(em_dir), "Refuse")
+            (em_dir / PKG / "presets.py").unlink()
+            (em_dir / PKG / "const.py").write_text(em_const)
+            arm("d2 emitter_configs refuses missing presets.py", em_try(em_dir), "Refuse")
+            (em_dir / PKG / "presets.py").write_text(em_presets)
+            saved_em = EMITTER_CONFIGS["floor"]["upper_floor_emitter"]
+            try:
+                EMITTER_CONFIGS["floor"]["upper_floor_emitter"] = "radiators"
+                arm("d2 emitter_configs refuses mismatched config value", em_try(em_dir), "Refuse")
+            finally:
+                EMITTER_CONFIGS["floor"]["upper_floor_emitter"] = saved_em
+        finally:
+            shutil.rmtree(em_dir, ignore_errors=True)
         edit_json(BUNDLES, lambda d: d["bundles"][0].update(evidence="tests/profiles.py", date="yesterday"))(t)
         arm("d15 a bundle with no date is refused", count("d15-installs", t), "Refuse")
         for total in ("LEVELS", "PAIRS"):
@@ -1555,6 +1694,7 @@ def main(argv=None):
     ap.add_argument("universe", nargs="?", choices=sorted(UNIVERSES))
     ap.add_argument("--repo", default=".")
     ap.add_argument("--cells", action="store_true")
+    ap.add_argument("--emitter-configs", action="store_true")
     ap.add_argument("--pairs", action="store_true")
     ap.add_argument("--kind", choices=KINDS)
     ap.add_argument("--ledger")
@@ -1574,6 +1714,9 @@ def main(argv=None):
     if not a.universe and not a.briefs:
         ap.error("universe required")
     try:
+        if a.universe == "d2-identities" and a.emitter_configs:
+            print(json.dumps(emitter_configs(Path(a.repo)), sort_keys=True))
+            return 0
         if a.universe == "d12-installs" and (a.markdown or a.installs):
             print("\n".join(d12installs(Path(a.repo), markdown=a.markdown, installs=a.installs)))
             return 0

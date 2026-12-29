@@ -16,7 +16,7 @@ Exit 0 always: it prints, it does not gate. `--self-test` plants a one-function 
 import argparse, ast, json, re, subprocess, sys, tempfile
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "tools" / "pr"))
 from hunks import added_lines  # noqa: E402
 
 PKG = "custom_components/heatpump_optimizer"

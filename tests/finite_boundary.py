@@ -16,45 +16,45 @@ set is every ``QuarantiningStore(...)`` construction in the package, found by
 AST walk (the command below is the enumeration, not a list). Two assertions
 make a new seam unable to escape silently:
 
-* no raw ``Store(...)`` is constructed anywhere in the package — every store
-  funnels through the boundary, so a store added on the raw class is refused;
-* the number of loaders the reach arm drives equals the number of boundaries —
+* No raw ``Store(...)`` is constructed anywhere in the package — every store
+  funnels through the boundary, so a store added on the raw class is refused.
+* The number of loaders the reach arm drives equals the number of boundaries —
   a store added with no loader in this sweep leaves the counts unequal and the
   sweep refuses.
 
 **Arm 2 — the reach sweep.** For every store, the healthy payload's numeric
 leaves are substituted one at a time with each of the nine non-finite spellings
 (``nan``/``+-inf``, the strings ``"NaN"``/``"Infinity"``/``"-Infinity"`` that
-``float()`` turns into them, and the overflow/underflow floats), driven through
-the **real** loader, and nothing non-finite may be reachable from
+``float()`` turns into them, and the overflow/underflow floats). These are driven
+through the **real** loader, and nothing non-finite may be reachable from
 ``_thermal_params`` (what the solver reads) or the published payload.
 
 Null controls: the healthy payload through the same loaders reaches nothing
 non-finite (the count is a property of the corrupt input, not of the load
-path), and a finite leaf below ``store.ABSURD`` is *not* scrubbed — the
-boundary refuses only what is non-finite or of a magnitude no writer produces.
+path). A finite leaf below ``store.ABSURD`` is *not* scrubbed, so the boundary
+refuses only what is non-finite or of a magnitude no writer produces.
 
 **Arm 4 -- the class sweep (round 9, class P1).** Every leaf kind, every
-container, every int-like dict key, every store populated through its real
-saver at an aware clock with a configured zone (Home Assistant's state; the
-hastub's default is neither), and after the real loaders and consumers an
-oracle over everything the coordinator owns: no raise, and nothing new that is
-non-finite, naive, of absurd magnitude, or text/container where the healthy
-load held a number. The substitution and seeding rules are the round-9 P1
-RCA's, measured over the eleven judged instances its narrower predecessors
-were green on.
+container, and every int-like dict key is covered. Every store is populated
+through its real saver at an aware clock with a configured zone (Home
+Assistant's state; the hastub's default is neither). After the real loaders and
+consumers run, an oracle checks everything the coordinator owns: no raise, and
+nothing new that is non-finite, naive, of absurd magnitude, or text/container
+where the healthy load held a number. The substitution and seeding rules are the
+round-9 P1 RCA's, measured over the eleven judged instances its narrower
+predecessors were green on.
 
-**Arm 5 -- the store version seam (#1740).** Over Arm 1's construction set:
-every store names its own version constant (no literal, none shared); every
-store, seeded at its own version (the control), one below it (a bump: the
-migration hook) and one above it (a downgrade), and read through its real
-loader, surfaces each mismatch as a WARNING and a ``store_version`` repair
-issue; and a store read at a version above 1 overrides the default migration
-hook, so a bump without a migration fails here.
+**Arm 5 -- the store version seam (#1740).** Over Arm 1's construction set,
+every store names its own version constant (no literal, none shared). Each
+store is seeded at its own version (the control), one below it (a bump: the
+migration hook), and one above it (a downgrade). Read through its real loader,
+it surfaces each mismatch as a WARNING and a ``store_version`` repair issue. A
+store read at a version above 1 overrides the default migration hook, so a
+bump without a migration fails here.
 
-**I1 pins (round 9, F9.1).** Five guards outside the boundary above, each
-correct already and each invisible to every closure script if deleted: a
-direct call of the production symbol, not a store sweep, because I1 is
+**I1 pins (round 9, F9.1).** Five guards live outside the boundary above, each
+correct already and each invisible to every closure script if deleted. They make
+a direct call of the production symbol, not a store sweep, because I1 is
 mutation-invisibility rather than a boundary defect.
 
 Run (from the repository root):
@@ -66,6 +66,7 @@ import asyncio
 import ast
 import dataclasses
 import datetime as _dt
+import itertools
 import json
 import logging
 import math
@@ -74,6 +75,7 @@ import re
 import sys
 from collections import Counter
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 for _t in (
     "OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS",
@@ -87,11 +89,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "custom_components"
 
 import numpy as np  # noqa: E402
 
-from harness import Results, FakeHass, FakeEntry, FakeState  # noqa: E402
+from harness import record_owner, LEARNERS_CODE, learners_of, Results, FakeHass, FakeEntry, FakeState  # noqa: E402
 from heatpump_optimizer import const  # noqa: E402
+import solve_state  # noqa: E402,F401  (setters for the pipeline's read-only names)
+from heatpump_optimizer.entry_config import EntryConfig  # noqa: E402
 from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator  # noqa: E402
 from heatpump_optimizer import coordinator as _coord_mod  # noqa: E402
 from heatpump_optimizer import store as _store  # noqa: E402
+from heatpump_optimizer import store_schema as _store_schema  # noqa: E402
 from heatpump_optimizer import price_tiles as _price_tiles_mod  # noqa: E402
 from heatpump_optimizer import price_model as _price_model  # noqa: E402
 from heatpump_optimizer.store import QuarantiningStore, _sanitize  # noqa: E402
@@ -129,30 +134,54 @@ _QUARANTINE_CLASSES = frozenset(
 )
 
 
-def _boundary_sites() -> tuple[list[str], list[str]]:
-    """Every ``QuarantiningStore(...)`` and raw ``Store(...)`` construction.
+def _boundary_sites(pkg: Path | None = None, root: Path | None = None) -> tuple[list[str], list[str]]:
+    """Every ``QuarantiningStore(...)`` construction, and every reach for a raw ``Store``.
 
-    The enumeration rule: walk the package's AST; a ``Call`` whose callee is the
+    The enumeration rule: walk the package's AST. A ``Call`` whose callee is the
     bare name ``QuarantiningStore`` or a subclass the store module defines is a
-    store-load boundary, and a ``Call``
-    whose callee is the bare name ``Store`` is a boundary that skipped the
-    choke point. ``Store[_T]`` in a base class or a type annotation is neither
-    (a ``Subscript``/base, not a ``Call``), so it never trips the raw check.
+    store-load boundary. ``store.py`` alone may name Home Assistant's ``Store``,
+    and only to import it unaliased and to base a top-level quarantine class on
+    it. Any other mention is raw, whatever the code does with it, so no alias
+    has to be followed. That includes a name, an attribute, an import, or a
+    string with ``Store`` as one of its dotted parts, and outside ``store.py``
+    any import or string of its module. A comment or a docstring's prose is neither.
+    Residue: reflection that writes neither the class's name nor its module's
+    (``__mro__``, a name joined at run time, source text handed to ``exec``).
     """
+    pkg = PKG if pkg is None else pkg
+    root = ROOT if root is None else root
+    module = "homeassistant.helpers.storage"
+
+    def names_store(node: ast.AST) -> bool:
+        if isinstance(node, ast.Constant):
+            return isinstance(node.value, str) and "Store" in node.value.replace(":", ".").split(".")
+        return "Store" in (getattr(node, "id", None), getattr(node, "attr", None)) or (
+            isinstance(node, ast.alias) and node.name == "Store")
+
+    def names_module(node: ast.AST) -> bool:
+        if isinstance(node, ast.ImportFrom):
+            return node.module == module or (
+                node.module == "homeassistant.helpers" and any(a.name == "storage" for a in node.names))
+        return module in (getattr(node, "name", None), getattr(node, "value", None))
+
     quarantined: list[str] = []
     raw: list[str] = []
-    for path in sorted(PKG.rglob("*.py")):
+    for path in sorted(pkg.rglob("*.py")):
+        rel = str(path.relative_to(root))
         tree = ast.parse(path.read_text(), filename=str(path))
+        owner = path == pkg / "store.py"
+        allowed: set[ast.AST] = set()
+        for node in tree.body if owner else ():
+            if isinstance(node, ast.ImportFrom) and node.module == module:
+                allowed |= {a for a in node.names if a.asname is None}
+            elif isinstance(node, ast.ClassDef) and node.name in _QUARANTINE_CLASSES:
+                allowed |= {b.value if isinstance(b, ast.Subscript) else b for b in node.bases}
         for node in ast.walk(tree):
-            if not isinstance(node, ast.Call):
-                continue
-            func = node.func
-            if isinstance(func, ast.Name):
-                rel = str(path.relative_to(ROOT))
-                if func.id in _QUARANTINE_CLASSES:
-                    quarantined.append(f"{rel}:{node.lineno}")
-                elif func.id == "Store":
-                    raw.append(f"{rel}:{node.lineno}")
+            if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) \
+                    and node.func.id in _QUARANTINE_CLASSES:
+                quarantined.append(f"{rel}:{node.lineno}")
+            if node not in allowed and (names_store(node) or (not owner and names_module(node))):
+                raw.append(f"{rel}:{node.lineno}")
     return quarantined, raw
 
 
@@ -166,6 +195,102 @@ R.check(
     "the boundary set is non-empty (a rename erasing it must fail)",
     len(_quarantined) > 0,
     "the AST walk found no QuarantiningStore(...) construction",
+)
+
+
+def _check_boundary_spellings() -> list[str]:
+    """Every planted route to a raw Store must be listed, and no null control may be."""
+    import tempfile
+
+    imp = "from homeassistant.helpers.storage import Store\n"
+    mod = "from homeassistant.helpers import storage\n"
+    call = "X = {}(None, 1, 'a')\n"
+    base = imp + "class QuarantiningStore(Store[dict]):\n    pass\n"
+    # Each plant is a package of its own. The one-arm plants name nothing any
+    # other arm of the rule reads, so an arm dropped is a plant missed.
+    plants: dict[str, dict[str, str]] = {
+        "bare": {"a": imp + call.format("Store")},
+        "attr": {"a": mod + call.format("storage.Store")},
+        "dotted": {"a": "import homeassistant.helpers.storage\n"
+                        + call.format("homeassistant.helpers.storage.Store")},
+        "mod_alias": {"a": "import homeassistant.helpers.storage as st\n" + call.format("st.Store")},
+        "sym_alias": {"a": "from homeassistant.helpers.storage import Store as _S\n" + call.format("_S")},
+        "subclass": {"a": imp + "class _Raw(Store):\n    pass\n" + call.format("_Raw")},
+        "sub_trans": {"a": imp + "class _R1(Store):\n    pass\nclass _R2(_R1):\n    pass\n" + call.format("_R2")},
+        "sub_quarantine_name": {"a": imp + "class QuarantiningStore(Store):\n    pass\n"
+                                         + call.format("QuarantiningStore")},
+        "sub_in_function": {"a": imp + "def f():\n    class _L(Store):\n        pass\n    return _L(None, 1, 'a')\n"},
+        "typed": {"a": imp + call.format("Store[dict]")},
+        "assigned": {"a": mod + "S = storage.Store\n" + call.format("S")},
+        "tuple": {"a": imp + "S, T = Store, 1\n" + call.format("S")},
+        "conditional": {"a": imp + "S = Store if True else None\n" + call.format("S")},
+        "boolean_callee": {"a": imp + call.format("(Store or None)")},
+        "class_attr": {"a": imp + "class K:\n    cls = Store\n    def f(self):\n        return self.cls(None, 1, 'a')\n"},
+        "self_attr": {"a": imp + "class K:\n    def f(self):\n        self._s = Store\n        return self._s(None, 1)\n"},
+        "default": {"a": imp + "def f(cls=Store):\n    return cls(None, 1, 'a')\n"},
+        "partial": {"a": imp + "from functools import partial\nX = partial(Store, None, 1)('a')\n"},
+        "getattr": {"a": mod + "X = getattr(storage, 'Store')(None, 1, 'a')\n"},
+        "sibling_import_alias": {"b": "from homeassistant.helpers.storage import Store as _S\n",
+                                 "a": "from .b import _S\n" + call.format("_S")},
+        "sibling_assigned": {"b": imp + "RawStore = Store\n", "a": "from . import b\n" + call.format("b.RawStore")},
+        "sibling_alias_subclass": {"b": "from homeassistant.helpers.storage import Store as _S\n",
+                                   "a": "from .b import _S\nclass _R(_S):\n    pass\n" + call.format("_R")},
+        # one arm each: the class by name, attribute, import and string
+        "only_name": {"a": "from .store import *\n" + call.format("Store")},
+        "only_attr": {"a": "from homeassistant import helpers\n" + call.format("helpers.storage.Store")},
+        "only_import": {"a": "from .store import Store as _S\n" + call.format("_S")},
+        "only_string": {"a": "from . import store\nX = getattr(store, 'Store')(None, 1, 'a')\n"},
+        "only_dotted_string": {"a": "from operator import attrgetter\nimport homeassistant.helpers as h\n"
+                                    "X = attrgetter('storage.Store')(h)(None, 1, 'a')\n"},
+        "only_colon_string": {"a": "import pkgutil\nX = pkgutil.resolve_name(\n"
+                                   "    'homeassistant.helpers.storage:Store')(None, 1, 'a')\n"},
+        # one arm each: the module, its class spelt at run time
+        "only_module_star": {"a": "from homeassistant.helpers.storage import *\n"},
+        "only_module_from": {"a": mod + "X = getattr(storage, 'St' + 'ore')(None, 1, 'a')\n"},
+        "only_module_import": {"a": "import homeassistant.helpers.storage as s\nX = getattr(s, 'St' + 'ore')(None, 1)\n"},
+        "only_module_string": {"a": "from importlib import import_module\n"
+                                    "X = import_module('homeassistant.helpers.storage')\n"},
+        # store.py itself: the import and the quarantine base, nothing else
+        "owner_call": {"store": base + call.format("Store")},
+        "owner_alias": {"store": base + "RawStore = Store\n"},
+        "owner_import_alias": {"store": base + "from homeassistant.helpers.storage import Store as RawStore\n"},
+        "owner_other_module": {"store": base + "from .b import Store\n"},
+        "owner_subclass": {"store": base + "class _Raw(Store):\n    pass\n"},
+        "owner_nested": {"store": base + "def f():\n    class QuarantiningStore(Store):\n        pass\n"},
+        "owner_namesake": {"store": base, "sub/store": base},
+    }
+    nulls: dict[str, dict[str, str]] = {
+        "owner": {"store": base + "from homeassistant.helpers.storage import UnsupportedStorageVersionError\n"
+                                + call.format("QuarantiningStore")},
+        "owner_plain_base": {"store": imp + "class QuarantiningStore(Store):\n    pass\n"
+                                      + call.format("QuarantiningStore")},
+        "quarantined": {"a": "from .store import QuarantiningStore as _Q\nclass _Mine(dict):\n    pass\nX = _Mine()\n"},
+        "prose": {"a": '"""The Store. Its module, homeassistant.helpers.storage, is store.py\'s."""\n'
+                       "from homeassistant.helpers import selector\nfrom .b import storage\n"
+                       "X = {'Stores': selector, 'storage': storage}\n"},
+    }
+    bad: list[str] = []
+    with tempfile.TemporaryDirectory() as td:
+        for name, modules in {**plants, **nulls}.items():
+            pkg = Path(td) / name
+            for stem, src in modules.items():
+                path = pkg / f"{stem}.py"
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(src)
+            quarantined, raw = _boundary_sites(pkg, pkg)
+            if bool(raw) != (name in plants):
+                bad.append(f"{'missed' if name in plants else 'false_pos'}:{name}")
+            if name in nulls and bool(quarantined) != name.startswith("owner"):
+                bad.append(f"quarantined:{name} {quarantined}")
+    return bad
+
+
+_boundary_bad = _check_boundary_spellings()
+R.check(
+    "boundary Arm 1 refuses every route to a raw Store outside store.py's import and quarantine base "
+    "(null controls pass)",
+    not _boundary_bad,
+    f"bad={_boundary_bad}",
 )
 
 
@@ -233,8 +358,63 @@ def _build_coord() -> HeatPumpOptimizerCoordinator:
         const.CONF_DHW_TANK_VOLUME: 180.0,
         # A displace sink: without one the stored curve learner is not loaded.
         const.CONF_ECL110_DISPLACE_SET_TOPIC: "ecl/set",
+        # System identification on: without it a stored armed phase is refused.
+        const.CONF_SYSID_ENABLED: True,
     }
     return HeatPumpOptimizerCoordinator(hass, FakeEntry(data=cfg))
+
+
+def _solve_prices_are_finite() -> None:
+    """The solve's own price terms carry no per-step guard (#4708).
+
+    ``dhw_planner._plan_dhw_min_cost`` and ``optimizer``'s terminal
+    ``row_cost`` divide the horizon's prices by a COP without one. The
+    coordinator guarantees them finite prices; this drives that guarantee over
+    every input it is built from: the published rows, the tail past them, the
+    risk sigma, the grid-fee entity and the export-price entity.
+    """
+    now = _dt.datetime(2026, 12, 1, tzinfo=_dt.timezone.utc)
+    bads = (None, "n/a", *(float(t) for t in ("nan", "inf", "-inf")), "NaN", "Infinity", True)
+    got: dict[str, tuple[bool, bool, bool]] = {}
+    wired: dict[str, tuple[float, int, bool]] = {}
+    # The control ``0.5`` proves each input is wired: the fee moves the price,
+    # the trained prior fills the tail with a sigma.
+    for bad in (0.5, *bads):
+        for at in (0, 5):
+            coord = _build_coord()
+            coord._price_model.days = [60] * len(coord._price_model.days)
+            coord._price_model.residual_var = [[0.04] * 24 for _ in coord._price_model.residual_var]
+            coord.hass.states.set("sensor.fee", FakeState(str(bad), attributes={"unit_of_measurement": "SEK/kWh"}))
+            coord._config = EntryConfig.from_mapping({
+                **coord.entry.data,
+                const.CONF_GRID_FEE_MODE: "entity",
+                const.CONF_GRID_FEE_ENTITY: "sensor.fee",
+                const.CONF_PV_EXPORT_PRICE_ENTITY: "sensor.fee",
+                const.CONF_PV_EXPORT_PRICE: bad,
+            })
+            coord._prices = [
+                {"starts_at": (now + _dt.timedelta(hours=h)).isoformat(), "total": bad if h == at else 1.0 + h / 24}
+                for h in range(24)
+            ]
+            series = coord._price_series(192, now, 0)  # 48 h of quarters, 24 h published
+            finite = series is None or all(np.isfinite(np.asarray(x, dtype=float)).all() for x in series)
+            got[f"{bad!r}@{at}"] = (series is None, finite, math.isfinite(coord._pv_export_price()))
+            if series is not None:
+                wired[f"{bad!r}@{at}"] = (float(series[0][1]), int(series[1].sum()), float(series[2].max()) > 0.0)
+    R.check(
+        "a non-finite price, fee or export price never reaches the solve's price series (#4708)",
+        all(finite and export for _, finite, export in got.values()),
+        repr(got),
+    )
+    R.check(
+        "and that drive reaches the fee, the tail and its sigma, and refuses where no price covers now (#4708)",
+        wired == {
+            "0.5@0": (0.5 + 0.5, 96, True), "0.5@5": (1.0 + 0.5, 96, True),
+            # the dropped hour is covered by the row before it
+            **{f"{bad!r}@5": (1.0, 96, True) for bad in bads},
+        },
+        repr(wired),
+    )
 
 
 def _healthy_payloads() -> dict[str, dict]:
@@ -252,7 +432,7 @@ def _healthy_payloads() -> dict[str, dict]:
     coord._ledger.observe_meta_mean(_when, "scenario_live_start", float(_when.timestamp()))
     coord._ledger.observe_meta_mean(_when, "scenario_backfill_basis", 123456.0)
     coord._dhw_learner.draw_stats.reservoirs["morning"] = [1.5, 2.5]
-    run(coord._async_save_thermal_learning())
+    run(learners_of(coord).async_save())
     run(coord._async_save_price_model())
     # #1512: the peak tracker persists its dated peaks in the accuracy store.
     # Seed three closed windows on two days so the sweep corrupts real peak
@@ -306,6 +486,7 @@ def _healthy_payloads() -> dict[str, dict]:
     run(_save_room_history(coord))
     run(_save_fault_log(coord))
     run(_save_slab_state(coord))
+    run(_save_tank_memory(coord))
     run(_save_room_source(coord))
     run(_save_notifier(coord))
     run(_save_debug(coord))
@@ -506,10 +687,20 @@ async def _save_debug(coord):
                 when=when, predicted_power_kw=1.0, actual_power_kw=1.2, predicted_temp=21.0,
                 actual_temp=21.2, predicted_cost=cost, actual_cost=0.6, outdoor_temp=-2.0,
                 humidity=80.0, cop_residual=0.1))
-            view = SimpleNamespace(accuracy=tracker, solve_failures=1, prices=[{}] * 96,
+            view = SimpleNamespace(accuracy=tracker, solve_failures=1, price_rows=96,
                                    integration_version="7.0.0")
             held.rows.append(debugger.cycle_row(view, payload, when, 12.5))
         held.snapshots = [{"t": at.isoformat(), "cycle": 0, "data": json.dumps(payload)}]
+        from heatpump_optimizer import const, issued_forecasts
+        held.issued_forecasts = [issued_forecasts.encode_row(
+            at, 15, const.PRICE_SOURCE_TIBBER,
+            {"prices": [1.0, 2.0], "price_known": [1, 0], "outdoor_temps": [0.0, 1.0],
+             "wind_speeds": [2.0, 2.0], "precipitation": [0.0, 0.5],
+             "solar_radiation": [100.0, 100.0], "humidity": [70.0, 75.0],
+             "grid_fee": [0.2, 0.2], "snowfall": [0.0, 0.1]},
+            price_sources=const.PRICE_SOURCES,
+            weather_stale_h=0.5, weather_fabricated=True,
+        )]
     await held.async_save()
 
 
@@ -534,7 +725,7 @@ async def _load_fault_log(coord):
     """The fault record's one loader: setup, which loads before it reads or subscribes."""
     from heatpump_optimizer import fault_log
     from heatpump_optimizer.entry_config import EntryConfig
-    await fault_log.async_setup(coord.hass, coord.entry, EntryConfig.from_mapping(_FAULT_LOG_CONFIG))
+    await fault_log.async_setup(coord.hass, coord.entry, EntryConfig.from_mapping(_FAULT_LOG_CONFIG), coord.tasks.spawn)
 
 
 async def _load_slab_state(coord):
@@ -547,6 +738,30 @@ async def _load_slab_state(coord):
 async def _save_slab_state(coord):
     """Seed both fields: the live slab noted now, which the first note writes (#4239)."""
     await coord.slab_keep.async_note_cycle(_coord_mod._ctx_of(coord)._current_state.slab_temperature, _dt_util.now())
+
+
+async def _load_tank_memory(coord):
+    """The tank record's one reader, the first cycle's restore."""
+    memory = _tank_memory_of(coord)
+    await memory.async_restore()
+    state = _coord_mod._ctx_of(coord)._current_state
+    for tank, field in (("dhw", "dhw_temperature"), ("buffer", "buffer_tank_temperature")):
+        if (kept := memory.records.get(tank)) is not None:
+            setattr(state, field, kept.level_c)
+
+
+async def _save_tank_memory(coord):
+    """The live tank levels noted as real readings, which the first note writes."""
+    from types import SimpleNamespace
+    state = _coord_mod._ctx_of(coord)._current_state
+    await _tank_memory_of(coord).async_note(_dt_util.now(), (
+        (SimpleNamespace(ok=True, value=state.dhw_temperature), "sensor.tank"),
+        (SimpleNamespace(ok=True, value=state.buffer_tank_temperature), "sensor.buffer")))
+
+
+def _tank_memory_of(coord):
+    from heatpump_optimizer import tank_memory
+    return tank_memory.TankMemory(coord.hass, coord.entry.entry_id)
 
 
 _ROOM_SOURCE_CFG = {
@@ -577,12 +792,12 @@ async def _save_fault_log(coord):
     t0 = int(_dt.datetime(2026, 1, 1, 12, 0, 0, tzinfo=_dt.timezone.utc).timestamp())
     for t, text in ((t0, "E5"), (t0 + 40, None), (t0 + 60, ""), (t0 + 90, "P3, E5")):
         fault_log.note(rec.log, t, text, late=t == t0 + 40)
-    rec.log.source = "text"
+    rec.log.source, rec.log.since_s = "text", t0  # the seed's own clock: the host's may lie ahead
     await fault_log._save(rec)
 
 
 def _disk_store_name(key: str) -> str:
-    return _store.store_name(key) or key.replace(const.DOMAIN + "_" + ENTRY_ID + "_", "")
+    return _store_schema.store_name(key) or key.replace(const.DOMAIN + "_" + ENTRY_ID + "_", "")
 
 
 def _disk_store_key(store: str) -> str:
@@ -593,7 +808,7 @@ def _disk_store_key(store: str) -> str:
 # instrument's configuration, not the seam set — the seam set is Arm 1's AST
 # walk, and the equality check below holds this map to it.
 LOADERS = {
-    "thermal_learning": lambda c: c._async_load_thermal_learning(),
+    "thermal_learning": lambda c: learners_of(c).async_load(),
     "price_model": lambda c: c._async_load_price_model(),
     "ledger": lambda c: c._async_load_ledger(),
     "accuracy": lambda c: c._async_load_accuracy(),
@@ -611,9 +826,10 @@ LOADERS = {
     "notifier": _load_notifier,
     "debug": _load_debug,
     "off_restore": lambda c: __import__("heatpump_optimizer.off_restore", fromlist=["x"])._armed_record(c.hass, c.entry),
-    "room_history": lambda c: (lambda m: m._load(m._record_for(c)))(__import__("heatpump_optimizer.room_record", fromlist=["x"])),
+    "room_history": lambda c: (lambda m: m._load(m._record_for(c), _dt_util.now()))(__import__("heatpump_optimizer.room_record", fromlist=["x"])),
     "fault_log": _load_fault_log,
     "slab_state": _load_slab_state,
+    "tank_memory": _load_tank_memory,
     "room_source": lambda c: __import__("heatpump_optimizer.boost", fromlist=["x"]).restore_room_source(c, {**c._config, **_ROOM_SOURCE_CFG}),
     "scenario_offer": lambda c: __import__("heatpump_optimizer.scenario_offer", fromlist=["x"]).load_offer_state(c.hass),
 }
@@ -677,10 +893,10 @@ def _kinds_arm() -> None:
 
     Each row is the smallest input on which one conjunct decides the answer
     alone, so replacing an ``and`` by an ``or`` (or dropping a return or a
-    guard) flips a row: a value the parse accepts but the shape refuses, and
-    a value of the right shape the parse refuses.
+    guard) flips a row. Rows test a value the parse accepts but the shape
+    refuses, and a value of the right shape the parse refuses.
     """
-    dom = _store.Domain
+    dom = _store_schema.Domain
     rows = [
         ("int refuses a float inside its range", dom("int", 0, 10), 1.5, False),
         ("int refuses an integer outside its range", dom("int", 0, 10), 11, False),
@@ -709,7 +925,7 @@ def _kinds_arm() -> None:
     ]
     bad = [
         label for label, domain, value, want in rows + keys
-        if _store.in_domain(domain, value, (label, domain, value, want) in keys) is not want
+        if _store_schema.in_domain(domain, value, (label, domain, value, want) in keys) is not want
     ]
     R.check("each kind's shape and parse conjuncts decide alone", not bad, f"{bad}")
 
@@ -733,7 +949,7 @@ def _kinds_arm() -> None:
     corpus += ["", "x", "2026-02-30", None, 2, True, b"2026-01-01", ["2026-01-01"]]
     day_rule = _price_model.is_iso_day
     wrong = [v for v in corpus if day_rule(v) != (isinstance(v, str) and v in writer)]
-    shared = [v for v in corpus if _store.in_domain(dom("day"), v) != (v is not None and v != "" and day_rule(v))]
+    shared = [v for v in corpus if _store_schema.in_domain(dom("day"), v) != (v is not None and v != "" and day_rule(v))]
     print(f"RESULT day_rule_corpus={len(corpus)} count")
     R.check(
         "the day rule admits exactly the writer's days, and the store's day domain is that rule",
@@ -747,7 +963,7 @@ def _kinds_arm() -> None:
     row = AccuracySample(when=_dt.datetime(2026, 1, 1, tzinfo=_dt.timezone.utc), predicted_power_kw=1.0,
                          actual_power_kw=1.0, predicted_temp=21.0, actual_temp=21.0, predicted_cost=None,
                          actual_cost=None, outdoor_temp=0.0).as_dict()
-    sample_paths = {k for k in _store.DOMAINS["debug"] if k.startswith("rows/#/accuracy_sample/")}
+    sample_paths = {k for k in _store_schema.DOMAINS["debug"] if k.startswith("rows/#/accuracy_sample/")}
     R.check(
         "the debug row declares exactly the accuracy sample's own fields under accuracy_sample",
         sample_paths == {f"rows/#/accuracy_sample/{k}" for k in row},
@@ -756,7 +972,7 @@ def _kinds_arm() -> None:
 
     # A stored [value, samples] fold: a non-positive value is not one a fold
     # wrote, at either floor of the count; the least positive value is (null).
-    pair = _coord_mod._learned_pair
+    pair = LEARNERS_CODE._learned_pair
     verdicts = {}
     for entry, least in (([0.0, 5], 1), ([0.0, 0], 0), ([-1.0, 5], 1), ([5e-324, 1], 1), ([5e-324, 0], 0)):
         try:
@@ -770,11 +986,11 @@ def _kinds_arm() -> None:
         f"{verdicts}",
     )
 
-    name = next(iter(_store.DOMAINS))
-    got = _store.store_name(f"{const.DOMAIN}_{ENTRY_ID}_{name}")
+    name = next(iter(_store_schema.DOMAINS))
+    got = _store_schema.store_name(f"{const.DOMAIN}_{ENTRY_ID}_{name}")
     R.check(
         "a store key names its DOMAINS entry, and a foreign key names none",
-        got == name and _store.store_name("no_such_entry_key") is None,
+        got == name and _store_schema.store_name("no_such_entry_key") is None,
         f"{got!r}",
     )
 
@@ -896,12 +1112,13 @@ def _no_rewrap_check() -> None:
 def _scrub_mro_check() -> None:
     """The scrub covers the property Home Assistant resolves (D7-s2-51).
 
-    Three placements of the same NaN-returning ``native_value``: on a mixin
-    whose runtime base is ``object`` (the sensor platform's ``_SensorMixinBase``)
-    that a package entity inherits; on an entity subclass defined outside the
-    package (this module -- the case a package-only rule exempted, #2238's
-    catch-up note); and on the entity class itself, the null control the
-    old ``__dict__`` rule already scrubbed. Home Assistant's own default is
+    Three placements test the same NaN-returning ``native_value``. First is on
+    a mixin whose runtime base is ``object`` (the sensor platform's
+    ``_SensorMixinBase``) that a package entity inherits. Second is on an
+    entity subclass defined outside the package (this module -- the case a
+    package-only rule exempted, #2238's catch-up note). Third is on the entity
+    class itself, the null control the old ``__dict__`` rule already scrubbed.
+    Home Assistant's own default is
     the fourth arm: inherited, it is left unwrapped."""
     from homeassistant.components.sensor import SensorEntity
     from heatpump_optimizer import sensor
@@ -947,13 +1164,13 @@ def _native_alias_check() -> None:
 
     Home Assistant 2026.11 moved the climate temperature API to the native
     names and made the old ones deprecated wrappers, which log for every
-    class still defining them; the floor hacs.json declares has no native
-    names and reads only the old ones. One stub entity, defining only the
-    native members, is built against a base class of each shape: without
-    the native names the three old names must be the scrubbed native
-    members (a NaN reads None through the old name); with them the class
-    must carry none of the old names, so the core's deprecation scan finds
-    nothing to report."""
+    class still defining them. Meanwhile, the floor hacs.json declares has no
+    native names and reads only the old ones. One stub entity, defining only
+    the native members, is built against a base class of each shape. Without
+    the native names, the three old names must be the scrubbed native members
+    (a NaN reads None through the old name). With them, the class must carry
+    none of the old names, so the core's deprecation scan finds nothing to
+    report."""
     from homeassistant.helpers.entity import Entity
     from heatpump_optimizer import climate
     from heatpump_optimizer.entity import HeatPumpOptimizerEntity
@@ -1069,18 +1286,20 @@ def _seeded(healthy: dict, entities: list) -> dict:
 def _number_state_arm() -> None:
     """Every entity whose state is a number publishes None, or the number it
     published before, when every number in the payload is a bool or a numeric
-    string (D7-s2-60, #2242): never the bool, never the text, never the text
-    or the bool read as a number (``True`` as 1, ``'21.5'`` as 21.5), never a
-    raise. "The number it published before" is a state that does not read
-    the substituted leaf; a seeded value that happens to equal the probe's
-    reading (1) is the one coincidence this oracle cannot see, so no seed is 1.
+    string (D7-s2-60, #2242). It publishes never the bool, never the text,
+    never either read as a number (``True`` as 1, ``'21.5'`` as 21.5), and
+    never a raise. "The number it published before" is a state that does not
+    read the substituted leaf; a seeded value that happens to equal the
+    probe's reading (1) is the one coincidence this oracle cannot see, so no
+    seed is 1.
 
     The same input drives every sibling: the payload the publish sweep builds,
     seeded where no solve has run, each int and float leaf replaced, on every
     entity of every platform. Its preconditions are asserted, not assumed: a
     sensor whose state class or unit says it publishes a number and whose
     seeded state is still not one is refused, unless _NUMBER_STATE_COMPUTED
-    names why it has no leaf; an entry there that the census reaches is stale."""
+    names why it has no leaf. An entry there that the census reaches is
+    stale."""
     coord, healthy, _opt = _publish_setup()
     import importlib
     import heatpump_optimizer as integration
@@ -1214,19 +1433,20 @@ def _owner_pins() -> None:
 # ---------------------------------------------------------------------------
 #
 # Arm 2 holds one sub-property closed: nothing NON-FINITE reaches live state.
-# The class is wider -- "a non-finite OR MALFORMED value crosses a persisted-
-# store boundary with no guard" -- and at 1936d5ca Arm 2 was green over eleven
-# instances of it, because (measured by the round-9 P1 RCA seat): it
-# substituted numeric leaves only; its seeding left the snapshot ring, the
+# The class is wider: "a non-finite OR MALFORMED value crosses a
+# persisted-store boundary with no guard". At 1936d5ca Arm 2 was green over
+# eleven instances of it, as measured by the round-9 P1 RCA seat. It
+# substituted numeric leaves only, and its seeding left the snapshot ring, the
 # frequency map, the capacity envelope, boost, away and the manual plan with
-# no leaf to substitute; and it read only ``_thermal_params`` and the publish
-# dict, so a wrong type, a naive instant or an absurd magnitude installed on
-# any other learner was invisible. This arm measures the class property:
+# no leaf to substitute. Moreover, it read only ``_thermal_params`` and the
+# publish dict, so a wrong type, a naive instant or an absurd magnitude
+# installed on any other learner was invisible. This arm measures the class
+# property:
 #
 #   * seeding: every store written by its real saver after its sections are
 #     populated, at an AWARE clock with a CONFIGURED zone -- Home
 #     Assistant's state (its ``dt_util.now()`` is always aware and its
-#     ``DEFAULT_TIME_ZONE`` is never None); the hastub's default is neither,
+#     ``DEFAULT_TIME_ZONE`` is never None). The hastub's default is neither,
 #     and under it a loader that resolved a naive stamp into a zone would
 #     break the stub's own naive round trips (F3.1's recorded control), so
 #     the arm sets both, and only for its own duration;
@@ -1235,18 +1455,17 @@ def _owner_pins() -> None:
 #     aware instant get the same instant naive; every int-like dict key gets
 #     an absurd one;
 #   * oracle, after the real loaders and the real consumers (publish, the
-#     snapshot restore path): no raise; and over EVERY object the
-#     coordinator owns (its attributes, and the per-coordinator registries
-#     the package keeps at module level) nothing new that is non-finite,
-#     naive, of absurd magnitude, or text/container where the healthy load
-#     held a number.
+#     snapshot restore path): no raise. Over EVERY object the coordinator owns
+#     (its attributes, and the per-coordinator registries the package keeps at
+#     module level), nothing new is non-finite, naive, of absurd magnitude, or
+#     text/container where the healthy load held a number.
 #
 # Its limits, stated so nobody reads more into a zero: a finite value inside
 # the representable range but outside a field's physical domain (duty 1.5,
-# a decile of 12) is not refused -- the magnitude oracle refuses only what
-# no writer can produce (>= 1e15); and a loader that discards more than the
-# corrupt leaf (a whole grid for one bad cell) is data loss, not a crash or
-# a poison, and is not measured here. Both stay per-seam in their instance
+# a decile of 12) is not refused. The magnitude oracle refuses only what
+# no writer can produce (>= 1e15). Likewise, a loader that discards more than
+# the corrupt leaf (a whole grid for one bad cell) is data loss, not a crash
+# or a poison, and is not measured here. Both stay per-seam in their instance
 # PRs; a declared-domain barrier is card C1 (F9.3).
 
 _A4_NOW = _dt.datetime(2026, 1, 15, 12, 0, 0, 0, tzinfo=_dt.timezone(_dt.timedelta(hours=1)))
@@ -1352,10 +1571,10 @@ def _a4_seed(enrich=None) -> dict[str, dict]:
         coord._peak_tracker.observe(
             _dt.datetime(2026, 1, 1, tzinfo=_A4_NOW.tzinfo) + _dt.timedelta(hours=hour), kw, tariff
         )
-    coord._freq_map.observe(50.0, 2.0, 20.0, 100.0)
-    coord._capacity_envelope[-1] = [6.0, 3]
+    learners_of(coord).freq_map.observe(50.0, 2.0, 20.0, 100.0)
+    learners_of(coord).capacity_envelope[-1] = [6.0, 3]
     coord._defrost.observe_duty(0.0, 85.0, 0.1, 1)
-    coord._curve_learner._last_step_at = t0.isoformat()
+    learners_of(coord).curve_learner._last_step_at = t0.isoformat()
     coord._comfort_learner.last_update = t0
     coord._legionella.last_cycle = t0
     coord._legionella.attempt = t0
@@ -1371,7 +1590,7 @@ def _a4_seed(enrich=None) -> dict[str, dict]:
     coord._fuse_advisor = {"month": "2026-01", "current_fuse_a": 25, "candidate_fuse_a": 20,
                            "candidate_kw": 13.8, "feasible": True, "comfort_shortfall_c": 0.0,
                            "worst_margin_kw": 2.5, "cost_delta_sek_month": -30.0}
-    coord._fuse_advisor_at = t0
+    coord._fuse_advisor_due = t0
     # Two days, so a probe on one day's cell has a neighbour to leave alone.
     _price_tiles_mod.book(coord).update({"target_plus_1": {
         "overrides": {"target_temp": 22.0, "comfort_temp_day": 22.0},
@@ -1387,6 +1606,7 @@ def _a4_seed(enrich=None) -> dict[str, dict]:
                 run(getattr(coord, name)())
             except TypeError:
                 continue  # a saver that needs arguments is not a store flush
+    run(learners_of(coord).async_save())
     run(coord._dhw_learner.async_save_profile())
     run(coord._dhw_learner.async_save_draws())
     run(coord._legionella.async_save())
@@ -1406,6 +1626,7 @@ def _a4_seed(enrich=None) -> dict[str, dict]:
         "mode": (sorted(record.OWN_MODES)[0], t0), "dhw_setpoint": (55.0, t0),
         "space_setpoint": (21.0, t0), "silent": (True, t0),
         **{key: (1, t0) for key in sorted(record.NIGHT_KEYS)}})
+    arbiter.state_for(coord).night_before["silent"] = False  # stored beside the switch's first write
     run(arbiter._persist(coord))
     duty = importlib.import_module("heatpump_optimizer.duty_switch")
     duty.record_for(coord).learner.directions["dhw_space"].book(t0, True, 480.0)
@@ -1422,6 +1643,7 @@ def _a4_seed(enrich=None) -> dict[str, dict]:
     run(_save_room_history(coord))
     run(_save_fault_log(coord))
     run(_save_slab_state(coord))
+    run(_save_tank_memory(coord))
     run(_save_room_source(coord))
     run(_save_notifier(coord))
     run(_save_debug(coord))
@@ -1446,9 +1668,9 @@ def _a4_owned(coord) -> list[tuple[str, object]]:
         if not name.startswith("heatpump_optimizer."):
             continue
         for gname, gval in list(vars(module).items()):
-            if hasattr(gval, "get") and hasattr(gval, "keys") and not isinstance(gval, type):
+            for owner in (coord, record_owner(coord)) if hasattr(gval, "get") and hasattr(gval, "keys") and not isinstance(gval, type) else ():
                 try:
-                    held = gval.get(coord)
+                    held = gval.get(owner)
                 except TypeError:
                     continue
                 if held is not None:
@@ -1577,7 +1799,6 @@ def _a4_load(key: str, payload: dict) -> tuple[list[str], set]:
 
 def _class_arm() -> None:
     import time
-    from zoneinfo import ZoneInfo
     t_start = time.monotonic()
     # Home Assistant's state, for this arm's duration only: an aware clock AND
     # a configured zone. Under the stub's default (naive clock, no zone) the
@@ -1677,7 +1898,7 @@ def _with_instants(payload, when, zone):
 
     ``when`` is aware; each naive leaf is written as its wall time in
     ``zone``, the zone the store's loader reads a naive instant in
-    (``QuarantiningStore``'s ``naive_zone``), so the leaf names the same
+    (``QuarantiningStore``'s ``naive_zone``). The leaf thus names the same
     instant whatever zone the host or Home Assistant is configured in.
     """
     naive = when.astimezone(zone).replace(tzinfo=None).isoformat()
@@ -1697,7 +1918,6 @@ LEAD_OPT_OUTS = {
     "away": "the user-set return time; no system maximum exists",
     "hybrid_source": "two user switches and no instant: nothing to bound",
     "notifier": "a manual plan's expiry, the owner's instant, is a key; bounding it rewrites the key",
-    "room_source": "stored thermal-mass energy and burn clock from last firing; stale timestamps decay exponentially",
     "scenario_offer": "three offer/decline booleans and no instant: nothing to bound",
 }
 
@@ -1707,7 +1927,7 @@ def _declared_ahead(key, data) -> dict:
     (``Domain.ahead_h``), read off the declaration, aliases resolved."""
     return {
         path: _dt.timedelta(hours=domain.ahead_h)
-        for path, is_key, domain, _v in _store.stored_fields(_store.store_name(key) or "", data)
+        for path, is_key, domain, _v in _store_schema.stored_fields(_store_schema.store_name(key) or "", data)
         if not is_key and domain is not None and domain.ahead_h
     }
 
@@ -1718,7 +1938,7 @@ def _instant_arm(by_name) -> None:
     Every store, through its real loader: each instant leaf -- and a probe leaf,
     so a store with none is still driven -- written 400 days ahead of the clock
     that reads it back. What ``QuarantiningStore.async_load`` hands the loader
-    is recorded, and none of its instants may lie beyond now plus that store's
+    is recorded. None of its instants may lie beyond now plus that store's
     declared lead, or past it by the field's own declared ``ahead_h`` -- in
     every store holding the field, an embedding one included (D1-s2-01). A
     lead of ``None`` is an opt-out, printed. Null controls: an honest payload
@@ -1794,7 +2014,7 @@ def _instant_arm(by_name) -> None:
         # their longest lead, so a lead dropped to zero cannot go unseen.
         _storage._DISK.clear()
         writer = _build_coord()
-        from heatpump_optimizer import accuracy as _acc, boost as _boost
+        from heatpump_optimizer import boost as _boost, const as _acc
         _boost.held_for(writer).set("dhw", True, _dt_util.now())
         asyncio.run(_boost.persist(writer))
         _far = max(_acc.LEAD_BUCKETS)
@@ -1887,7 +2107,7 @@ def _store_rules_arm(by_name) -> None:
     print(f"RESULT store_non_mapping_raises={len(raised)} count")
 
     # A stored key spelled like a trie declaration ("" holds a leaf's Domain,
-    # "~" a map key's) is data: one corrupt leaf so keyed must not raise out
+    # "~" a map key's) is data. One corrupt leaf so keyed must not raise out
     # of the load and drop the whole store, here or in a store embedding it
     # (#2375's review). store_fuzz never generates the shape.
     iso = "2026-01-01T12:00:00+00:00"
@@ -1912,12 +2132,12 @@ def _store_rules_arm(by_name) -> None:
             _storage._DISK[key] = json.dumps(payload)
             coord = _build_coord()
             try:
-                asyncio.run(LOADERS[_store.store_name(key)](coord))
+                asyncio.run(LOADERS[_store_schema.store_name(key)](coord))
             except Exception as exc:  # noqa: BLE001 - the escape is the finding
-                lost.append(f"{label} in {_store.store_name(key)}: {type(exc).__name__}")
+                lost.append(f"{label} in {_store_schema.store_name(key)}: {type(exc).__name__}")
                 continue
             if not kept(coord):
-                lost.append(f"{label} in {_store.store_name(key)}: the store was dropped")
+                lost.append(f"{label} in {_store_schema.store_name(key)}: the store was dropped")
     _storage._DISK.clear()
     R.check(
         'a stored "" or "~" key is data, not a step into the declaration: '
@@ -1974,10 +2194,10 @@ def _store_rules_arm(by_name) -> None:
         "poisoned key": ({"1e300": 1}, True),
     }
     wrong = [label for label, (doc, want) in probes.items() if _store.quarantines(doc) is not want]
-    foreign = _store.off_domain("no_such_store_key", {"x": 1, "y": [2]})
+    foreign = _store_schema.off_domain("no_such_store_key", {"x": 1, "y": [2]})
     R.check(
         "quarantines() is the next load's scrub, keys included; a foreign key declares nothing",
-        not wrong and foreign == ["x", "x", "y", "y/0"] and _store.off_domain(acc_key, {}) == [],
+        not wrong and foreign == ["x", "x", "y", "y/0"] and _store_schema.off_domain(acc_key, {}) == [],
         f"wrong={wrong} foreign={foreign}",
     )
 
@@ -1987,19 +2207,19 @@ def _store_rules_arm(by_name) -> None:
 # ---------------------------------------------------------------------------
 
 # Arm 4 refuses poison and magnitude; it cannot refuse a finite value outside
-# the domain only the field's writer knows (a duty of 1.5, a decile of 12),
-# nor a loader that drops a whole valid grid for one bad cell. This arm reads
-# each stored field's domain from ``store.DOMAINS`` and measures, through the
-# real loaders and the real savers (what a store holds after a load is what
-# its saver writes from the live model):
+# the domain only the field's writer knows (a duty of 1.5, a decile of 12). It
+# also misses a loader that drops a whole valid grid for one bad cell. This arm
+# reads each stored field's domain from ``store.DOMAINS`` and measures, through
+# the real loaders and the real savers (what a store holds after a load is what
+# its saver writes from the live model).
 #
 #   * coverage: every leaf and map key the rich seed's savers write has a
 #     declared domain (no allow-list: an undeclared field is refused), and
 #     the seed itself lies in its declarations;
 #   * out/in: every bounded field (and bounded key) substituted just outside
-#     its domain comes back inside it, and substituted with a fresh value
-#     inside it comes back as that value (the probe reaches live state, so a
-#     green out-probe is not a field the loader never read);
+#     its domain comes back inside it. Substituted with a fresh value inside
+#     its domain, it comes back as that value (the probe reaches live state, so
+#     a green out-probe is not a field the loader never read);
 #   * blast radius: one bad cell in a grid costs that cell, not its
 #     neighbours, unless the declaration names the grid ``whole`` and why;
 #   * null control: the healthy seed round-trips unchanged.
@@ -2027,20 +2247,20 @@ def _a6_enrich(coord, t0) -> None:
     coord._price_learner.days_seen = {ld, "2026-01-13"}
     coord._price_learner.quarter_days_seen = {ld}
     for decile, kw in ((2, 3.0), (5, 5.5), (8, 8.0)):
-        coord._freq_map.observe(30.0 + 5 * decile, kw, 20.0, 100.0)
-    coord._capacity_envelope[3] = [7.5, 2]
-    coord._cop_baseline[(4, False)] = [3.1, 5]
-    coord._cop_baseline[(4, True)] = [2.4, 3]
-    coord._internal_gains_profile = [round(0.2 + 0.01 * h, 3) for h in range(24)]
+        learners_of(coord).freq_map.observe(30.0 + 5 * decile, kw, 20.0, 100.0)
+    learners_of(coord).capacity_envelope[3] = [7.5, 2]
+    learners_of(coord).cop_baseline[(4, False)] = [3.1, 5]
+    learners_of(coord).cop_baseline[(4, True)] = [2.4, 3]
+    learners_of(coord).internal_gains_profile = [round(0.2 + 0.01 * h, 3) for h in range(24)]
     coord._snow_accum_last = t0
     coord._last_heavy_snow = t0
-    for cusum in (coord._vent_cusum, coord._cop_health_cusum):
+    for cusum in (learners_of(coord).vent_cusum, learners_of(coord).cop_health_cusum):
         cusum.stat = 0.3
         cusum.evidence = ["a reading"]
         cusum.last_fed = t0
     # The seed's colder bucket as a measured floor at partial load: the fold
     # seeds it with no capping sample, count 0 (#1955 fold e; D15-s1-05).
-    coord._capacity_envelope[-1] = [6.0, 0]
+    learners_of(coord).capacity_envelope[-1] = [6.0, 0]
     # The space tracker's sample for an interval no price covered: the
     # coordinator records it unpriced (#2229; D15-s1-04); the DHW one stays priced.
     import dataclasses
@@ -2055,7 +2275,7 @@ def _a6_enrich(coord, t0) -> None:
     coord._ledger.add(t0 - _dt.timedelta(days=40), "spot", kwh=3.0, sek=4.0)
     coord._month_reports["2025-12"] = coord._freeze_month_report("2025-12")
     coord._score_day = {"day": ld, "kwh": 2.0, "sek": 3.0, "spot_sum": 4.0, "spot_h": 2.0,
-                        "kwh_lo": 1.0, "sek_lo": 1.0, "free_streak": 1.0}
+                        "bought": {"0.5": [1.0, 0.5], "2.5": [1.0, 2.5]}, "free_streak": 1.0}
     coord._operation_score = 72.0
     coord._start_counter.months["2026-01"] = 3
     coord._start_counter.lifetime = 9
@@ -2065,7 +2285,7 @@ def _a6_enrich(coord, t0) -> None:
         space_slots=[(_A4_NOW + _dt.timedelta(hours=1), _A4_NOW + _dt.timedelta(hours=2))],
         dhw_slots=None, expires_at=_A4_NOW + _dt.timedelta(hours=6), created_at=t0)
     coord._away_state.migrated_helpers = True
-    coord._flow_bias.bias_k, coord._flow_bias.samples = 2.5, 4
+    learners_of(coord).flow_bias.bias_k, learners_of(coord).flow_bias.samples = 2.5, 4
     # The draw window with a learned floor (R11-OUTSIDE-HONEST-METERED-FLOOR,
     # Bankaifan #3529), so every draw/ leaf is driven, the floor's included.
     from heatpump_optimizer.draw_range import DrawRange
@@ -2075,13 +2295,19 @@ def _a6_enrich(coord, t0) -> None:
     draw.idle.extend([0.125, 0.375])
     draw.ceiling.extend([(3.25, t0.timestamp() - 3600.0, "probe")])
     coord._accuracy.draw = draw
-    coord._measured_cop.record(3.17, True, 52.5, t0 - _dt.timedelta(hours=2))
+    learners_of(coord).measured_cop.record(3.17, True, 52.5, t0 - _dt.timedelta(hours=2))
     learner = coord._dhw_learner
     for name, low in (("hourly_profile", 0.5), ("profile_weekday", 0.75), ("profile_weekend", 0.25)):
         # Dyadic, mean exactly 1: the loader's renormalisation is the identity
         # on it (an arbitrary learned profile moves an ulp).
         setattr(learner, name, [low if h % 2 else 2.0 - low for h in range(24)])
     learner.draw_stats.reservoirs["evening"] = [3.5, 4.5, 2.0]
+    # The emitters' evidence, scored between this coordinator's own end points:
+    # an empty record is refused whole on load, leaving its leaves unprobed.
+    from heatpump_optimizer import emitter_evidence, emitters
+    record = emitter_evidence.record_of(coord._learned)
+    record.ends = tuple(x for end in emitters.emitter_ends(coord._ctx._thermal_params) for x in end)
+    record.scores, record.windows, record.index = -0.5 - abs(emitter_evidence.GRID * 10.0 - 5.0), 5, 5
 
 
 def _a6_savers():
@@ -2091,7 +2317,7 @@ def _a6_savers():
         return importlib.import_module("heatpump_optimizer." + name)
 
     return {
-        "thermal_learning": lambda c: c._async_save_thermal_learning(),
+        "thermal_learning": lambda c: learners_of(c).async_save(),
         "price_model": lambda c: c._async_save_price_model(),
         "ledger": lambda c: c._async_save_ledger(),
         "accuracy": lambda c: c._async_save_accuracy(),
@@ -2112,6 +2338,7 @@ def _a6_savers():
         "room_history": lambda c: mod("room_record")._persist(mod("room_record")._record_for(c)),
         "fault_log": lambda c: mod("fault_log")._save(mod("fault_log")._RECORDS[c.entry]),
         "slab_state": _save_slab_state,
+        "tank_memory": _save_tank_memory,
         "room_source": lambda c: mod("boost").persist_room_source(c, {**c._config, **_ROOM_SOURCE_CFG}, throttle=False),
         "scenario_offer": lambda c: mod("scenario_offer").async_save_offer_state(
             c.hass, c.hass.data.get(mod("scenario_offer")._CACHE_KEY)
@@ -2131,7 +2358,7 @@ def _a6_roundtrip(store: str, payload, savers) -> tuple[object, list[str]]:
         asyncio.run(LOADERS[store](coord))
         if store == "ledger":  # the fuse advisor's own reader of this store
             loaded = asyncio.run(_coord_mod._stored_fuse_advisor(coord._ledger_store))
-            coord._fuse_advisor, coord._fuse_advisor_at = loaded or ({}, None)
+            coord._fuse_advisor, coord._fuse_advisor_due = loaded or ({}, None)
         if store == "snapshots":  # the ring is opaque until a restore reads it
             asyncio.run(coord.async_restore_learned_snapshot())
         _storage._DISK.clear()
@@ -2181,8 +2408,8 @@ def _a6_off(store: str, payload, restored: bool = False) -> list[str]:
                 for o in _a6_off(name, held) if not (name == "snapshots" and "/learners/" in o)]
     return [
         "/".join(map(str, p)) + ("~" if k else "")
-        for p, k, d, v in _store.stored_fields(store, payload)
-        if d is None or not _store.in_domain(d, v, k)
+        for p, k, d, v in _store_schema.stored_fields(store, payload)
+        if d is None or not _store_schema.in_domain(d, v, k)
     ]
 
 
@@ -2353,7 +2580,7 @@ def _a6_whole_cost(store: str, seed, path, domain, savers) -> int:
     cost = 0
     before = dict(_leaf_paths(seed))
     lists = _a6_order_free_lists(path, domain)
-    for sub in [v for v in _a6_probes(domain)[0] + list(_A6_WRONG) if not _store.in_domain(domain, v)]:
+    for sub in [v for v in _a6_probes(domain)[0] + list(_A6_WRONG) if not _store_schema.in_domain(domain, v)]:
         mutant = json.loads(json.dumps(seed))
         _set_path(mutant, path, sub)
         after, esc = _a6_roundtrip(store, mutant, savers)
@@ -2369,7 +2596,7 @@ def _a6_whole_cost(store: str, seed, path, domain, savers) -> int:
 
 def _a6_store(store, seed, savers, out):
     """Drive one store's declared fields; append refusals to ``out``."""
-    for path, is_key, domain, value in _store.stored_fields(store, seed):
+    for path, is_key, domain, value in _store_schema.stored_fields(store, seed):
         if domain is None or not _a6_sampled(seed, path):
             continue
         # A ``whole`` declaration is a licence for a bad cell to cost its
@@ -2429,9 +2656,9 @@ def _duty_night_bounds_check() -> None:
     rows = []
     for slot in sorted(arbiter_record.NIGHT_KEYS):
         for key in (f"written/{slot}/0", f"night_before/{slot}"):
-            domain = _store.DOMAINS["pump_duty"][key]
+            domain = _store_schema.DOMAINS["pump_duty"][key]
             for value in (int(domain.lo) - 1, int(domain.lo), int(domain.hi), int(domain.hi) + 1):
-                rows.append((key, value, arbiter_record.writable(slot, value), _store.in_domain(domain, value)))
+                rows.append((key, value, arbiter_record.writable(slot, value), _store_schema.in_domain(domain, value)))
     split = [r for r in rows if r[2] != r[3]]
     R.check(
         "the duty record's loader admits a night register exactly where store.py declares it, "
@@ -2454,7 +2681,7 @@ def _duty_written_pair_check() -> None:
     """Each value field the three line-reverts touch is declared to drop its
     pair, and the loader does drop it, against literals rather than the table."""
     from heatpump_optimizer import arbiter_record
-    table = _store.DOMAINS["pump_duty"]
+    table = _store_schema.DOMAINS["pump_duty"]
     keys = ("written/silent/0", *(f"written/{slot}/0" for slot in _DUTY_EDGES))
     bare = [k for k in keys if table[k].whole != _DUTY_PAIR]
     split = []
@@ -2462,7 +2689,7 @@ def _duty_written_pair_check() -> None:
         domain = table[f"written/{slot}/0"]
         for value in (lo - 1, lo, hi, hi + 1):
             inside = lo <= value <= hi
-            if arbiter_record.writable(slot, value) is not inside or _store.in_domain(domain, value) is not inside:
+            if arbiter_record.writable(slot, value) is not inside or _store_schema.in_domain(domain, value) is not inside:
                 split.append((slot, value))
     at = "2026-01-10T06:00:00+00:00"
     doc = {"written": {
@@ -2496,7 +2723,7 @@ def _a6_order_free_arm(seeds, savers) -> dict:
     from heatpump_optimizer import tariff
 
     def marked(*keys):
-        table = {store: dict(t) for store, t in _store.DOMAINS.items()}
+        table = {store: dict(t) for store, t in _store_schema.DOMAINS.items()}
         for store, key, *why in keys:
             table[store][key] = table[store][key]._replace(order_free=why[0] if why else "planted")
         return _a6_order_free_refusals(table)
@@ -2529,7 +2756,7 @@ def _a6_order_free_arm(seeds, savers) -> dict:
     # one repairing it. The peaks: a loader dropping peak i with label j
     # (i != j), and the same marker with no partner named.
     draws, cell = seeds["dhw_draws"], ("reservoirs", "evening", 0)
-    ring = _store.DOMAINS["dhw_draws"]["reservoirs/*/#"]._replace(order_free="planted")
+    ring = _store_schema.DOMAINS["dhw_draws"]["reservoirs/*/#"]._replace(order_free="planted")
     real = LOADERS["dhw_draws"]
 
     def planted(change):
@@ -2550,13 +2777,13 @@ def _a6_order_free_arm(seeds, savers) -> dict:
     stored = tariff._stored_peaks
 
     def mispaired(values, days):
-        bad = [i for i, v in enumerate(values) if not _store.in_domain(_store.DOMAINS["accuracy"]["peaks/peaks/#"], v)]
+        bad = [i for i, v in enumerate(values) if not _store_schema.in_domain(_store_schema.DOMAINS["accuracy"]["peaks/peaks/#"], v)]
         if bad and isinstance(days, list) and len(days) > 1:
             i, j = bad[0], (bad[0] + 1) % len(days)
             values, days = [v for k, v in enumerate(values) if k != i], [d for k, d in enumerate(days) if k != j]
         return stored(values, days)
 
-    acc, peak = seeds["accuracy"], _store.DOMAINS["accuracy"]["peaks/peaks/#"]
+    acc, peak = seeds["accuracy"], _store_schema.DOMAINS["accuracy"]["peaks/peaks/#"]
     costs["peaks"] = _a6_whole_cost("accuracy", acc, ("peaks", "peaks", 0), peak._replace(order_free=peaks[2]), savers)
     costs["peaks unzipped"] = _a6_whole_cost(
         "accuracy", acc, ("peaks", "peaks", 0), peak._replace(order_free="planted"), savers)
@@ -2568,10 +2795,10 @@ def _a6_order_free_arm(seeds, savers) -> dict:
         tariff._stored_peaks = stored
     # Every flat cell-only list, the marker planted on it alone: the domain
     # the admission decides, printed for the reviewer to sort by meaning.
-    flat = {f"{store}:{key}": marked((store, key)) for store, table in sorted(_store.DOMAINS.items())
+    flat = {f"{store}:{key}": marked((store, key)) for store, table in sorted(_store_schema.DOMAINS.items())
             for key, d in sorted(table.items()) if not isinstance(d, str) and not d.whole
             and key.endswith("/#") and key.count("#") == 1}
-    return {"refused": _a6_order_free_refusals(_store.DOMAINS), "admission": admission, "flat": flat,
+    return {"refused": _a6_order_free_refusals(_store_schema.DOMAINS), "admission": admission, "flat": flat,
             "admitted": admitted, "costs": costs, "ring": len(draws["reservoirs"]["evening"])}
 
 
@@ -2666,11 +2893,11 @@ def _a6_kept_arm(seeds, savers) -> dict:
             "month_reports"].update({"2025-11": [1]}))["month_reports"], led["month_reports"]),
         "receipt: a bad reconciling line drops the receipt": (back("ledger", lambda m: m["month_reports"]["2025-12"][
             "lines"]["spot"].update(kwh="x"))["month_reports"].get("2025-12"), None),
-        "book: a bad energy cell zeroes its pair, and the cheap share it splits goes with it": (back(
+        "book: a bad energy cell zeroes its pair, and the prices that split it go with it": (back(
             "ledger", lambda m: m["score_day"].update(kwh="x"))["score_day"],
-            {**without(book, "kwh_lo", "sek_lo"), "kwh": 0.0, "sek": 0.0}),
-        "book: a bad cheap-share cell drops that pair only": (back("ledger", lambda m: m["score_day"].update(
-            sek_lo="x"))["score_day"], without(book, "kwh_lo", "sek_lo")),
+            {**without(book, "bought"), "kwh": 0.0, "sek": 0.0}),
+        "book: a bad price's cell drops that price only": (back("ledger", lambda m: m["score_day"]["bought"].update(
+            {"0.5": [1.0, "x"]}))["score_day"], {**book, "bought": without(book["bought"], "0.5")}),
         "book: a bad day keeps the free-day streak": (back("ledger", lambda m: m["score_day"].update(day="x"))[
             "score_day"], {"free_streak": book["free_streak"]}),
         "tiles: a bad override keeps its sibling": (back("ledger", lambda m: m["price_tiles"]["target_plus_1"][
@@ -2710,7 +2937,6 @@ def _a6_kept_arm(seeds, savers) -> dict:
 
 def _domain_arm() -> None:
     import time
-    from zoneinfo import ZoneInfo
     t_start = time.monotonic()
     zone_before = _dt_util.DEFAULT_TIME_ZONE
     _dt_util.DEFAULT_TIME_ZONE = ZoneInfo("Europe/Stockholm")
@@ -2730,7 +2956,7 @@ def _domain_arm() -> None:
         legacy_ring = json.loads(json.dumps(seeds["snapshots"]))
         for snap in legacy_ring["snapshots"]:
             snap["learners"]["thermal_learning"] = legacy_tl
-        legacy_fields = sum(1 for p, *_ in _store.stored_fields("thermal_learning", legacy_tl)
+        legacy_fields = sum(1 for p, *_ in _store_schema.stored_fields("thermal_learning", legacy_tl)
                             if p and p[0] in ("cop_baseline", "cop_health_cusum"))
         legacy_off = _a6_off("thermal_learning", legacy_tl) + _a6_off("snapshots", legacy_ring)
         legacy_back = _a6_roundtrip("thermal_learning", legacy_tl, savers)
@@ -2753,29 +2979,29 @@ def _domain_arm() -> None:
         # The cost probe's own control, through the same sweep: a ``whole``
         # planted on a cell-only leaf (the overdraw count) is refused, and the
         # configuration that keys the draw record is not.
-        fields = _store.stored_fields
+        fields = _store_schema.stored_fields
         planted = ("accuracy", "draw", "overdraws")
-        _store.stored_fields = lambda name, payload: [
+        _store_schema.stored_fields = lambda name, payload: [
             (p, k, d._replace(whole="planted") if p == planted and d else d, v)
             for p, k, d, v in fields(name, payload)]
         control_out = {"driven": 0, "refused": set(), "unreached": set(), "whole": {}, "cell": {}}
         try:
             _a6_store("accuracy", seeds["accuracy"], savers, control_out)
         finally:
-            _store.stored_fields = fields
+            _store_schema.stored_fields = fields
         whole_control = [control_out["whole"].get(f"accuracy:accuracy/draw/{leaf}")
                          for leaf in ("overdraws", "config/#")]
         # The cell half's control: the configuration that keys the draw record,
         # planted cell-only, is refused.
         keyed = ("accuracy", "draw", "config", 0)
-        _store.stored_fields = lambda name, payload: [
+        _store_schema.stored_fields = lambda name, payload: [
             (p, k, d._replace(whole="") if p[:3] == keyed[:3] and d else d, v)
             for p, k, d, v in fields(name, payload)]
         cell_out = {"driven": 0, "refused": set(), "unreached": set(), "whole": {}, "cell": {}}
         try:
             _a6_store("accuracy", seeds["accuracy"], savers, cell_out)
         finally:
-            _store.stored_fields = fields
+            _store_schema.stored_fields = fields
         cell_control = [r for r in _a6_cell_refusals(cell_out["cell"])
                         if r.startswith("accuracy:accuracy/draw/config/# ")]
         order_free = _a6_order_free_arm(seeds, savers)
@@ -2783,7 +3009,7 @@ def _domain_arm() -> None:
     finally:
         _dt_util.freeze(None)
         _dt_util.DEFAULT_TIME_ZONE = zone_before
-    fields = sum(len(_store.stored_fields(s, v)) for s, v in seeds.items())
+    fields = sum(len(_store_schema.stored_fields(s, v)) for s, v in seeds.items())
     for line in sorted(out["refused"]):
         print(f"  DOMAIN {line}")
     for line in sorted(out["unreached"]):
@@ -2894,8 +3120,8 @@ def _domain_arm() -> None:
     R.check(
         "the DHW profile's declared ceiling is dhw_learning's own (a literal, since that "
         "module imports the store)",
-        _store.DOMAINS["dhw_profile"]["hourly_profile/#"].hi == dhw_learning.DHW_PROFILE_MAX_INTENSITY,
-        f"declared={_store.DOMAINS['dhw_profile']['hourly_profile/#'].hi}",
+        _store_schema.DOMAINS["dhw_profile"]["hourly_profile/#"].hi == dhw_learning.DHW_PROFILE_MAX_INTENSITY,
+        f"declared={_store_schema.DOMAINS['dhw_profile']['hourly_profile/#'].hi}",
     )
     _overflow_sites()
     _finite_float_census()
@@ -2946,10 +3172,11 @@ _FINITE_FLOAT_PROBES = (
 def _finite_float_coercers(sources: dict[str, str]) -> set[str]:
     """Every module-level function that coerces one value to a float itself.
 
-    The seam rule (D7-s2-58): at most two positional parameters, a return of
-    ``float`` or ``float | None``, and a builtin ``float()`` call either
-    inside a ``try`` that catches ``ValueError`` or ``TypeError`` or under
-    an ``isinstance`` test -- the two shapes the nine pre-owner coercers took.
+    The seam rule (D7-s2-58): at most two positional parameters, and a return
+    of ``float`` or ``float | None``. The builtin ``float()`` call sits
+    either inside a ``try`` catching ``ValueError`` or ``TypeError`` or under
+    an ``isinstance`` test, matching the two shapes the nine pre-owner
+    coercers took.
     """
     found = set()
     for name, text in sources.items():
@@ -3027,6 +3254,7 @@ def _finite_float_census() -> None:
 
 def _i1_pins_arm() -> None:
     from heatpump_optimizer.coordinator import _dhw_inlet_c
+    from heatpump_optimizer.inputs import InputReader
     from heatpump_optimizer.flow_lift import FlowCurveBias
     from heatpump_optimizer.price_model import PriceShapeModel, HOURS_PER_DAY
     from heatpump_optimizer.dhw_draws import DrawStats
@@ -3037,10 +3265,11 @@ def _i1_pins_arm() -> None:
     # into `-5.0 < value`, which no closure script notices.
     now = _dt_util.utcnow()
     hass = FakeHass({"sensor.inlet": FakeState("-5.0", last_updated=now, unit=None)})
+    inlet = _dhw_inlet_c(InputReader(hass, {}), "sensor.inlet")
     R.check(
         "_dhw_inlet_c keeps the inclusive lower plausibility bound (-5.0 is valid)",
-        _dhw_inlet_c(hass, "sensor.inlet") == -5.0,
-        f"got {_dhw_inlet_c(hass, 'sensor.inlet')!r}",
+        inlet == -5.0,
+        f"got {inlet!r}",
     )
 
     # D3-s2-01 (weakened(low)): FlowCurveBias.from_dict's isfinite guard is
@@ -3115,6 +3344,834 @@ def _version_names() -> list[tuple[str, str | None]]:
     return out
 
 
+def _load_admission_arm(by_name) -> None:
+    """What the one load boundary admits: a flag that is a flag, an instant in any spelling, and the wait of a save.
+
+    Round 12's D1-s2-71 to D1-s2-74, each over every store the table declares rather than the ones found.
+    """
+    now = _dt_util.as_utc(_dt_util.now())
+    ahead = now + _dt.timedelta(days=400)
+
+    async def _loaded(name, doc, **kw):
+        key = f"heatpump_optimizer_adm_{name}"
+        _storage._DISK[key] = json.dumps(doc)
+        store = _store.QuarantiningStore(FakeHass(), 1, key, **kw)
+        return await store.async_load()
+
+    def _nest(path, value):
+        for seg in reversed(path.split("/")):
+            value = [value] if seg == "#" else {("k" if seg == "*" else seg): value}
+        return value
+
+    def _leaf(doc, path):
+        for seg in path.split("/"):
+            doc = doc[0] if seg == "#" else doc["k" if seg == "*" else seg]
+        return doc
+
+    fields = [(name, path, domain) for name, table in _store_schema.DOMAINS.items() for path, domain in table.items()
+              if isinstance(domain, _store_schema.Domain) and "~" not in path and not any(s.isdigit() for s in path.split("/"))]
+    flags = [(n, p) for n, p, d in fields if d.kind == "flag"]
+    truthy = [(n, p, bad) for n, p in flags for bad in ("false", "true", "", 1, 0, [], {"a": 1})
+              if bad not in ({"a": 1}, []) and _leaf(asyncio.run(_loaded(n, _nest(p, bad))), p) is not None]
+    kept = [(n, p) for n, p in flags for good in (True, False) if _leaf(asyncio.run(_loaded(n, _nest(p, good))), p) is not good]
+    R.check("a stored flag that is not a boolean reads as absent in every store, and a boolean as itself (D1-s2-73)",
+            len(flags) > 20 and not truthy and not kept, f"{len(flags)} flags, admitted {truthy[:4]}, lost {kept[:4]}")
+
+    coord = _build_coord()
+    from heatpump_optimizer import away as _aw, boost as _bo, scenario_offer as _so, snapshots as _sn
+    entry_id = coord.entry.entry_id
+    prefix = f"heatpump_optimizer_{entry_id}_"
+    adopted: dict = {}
+
+    async def _text_flags(word):
+        _storage._DISK.clear()
+        _storage._DISK[prefix + "away"] = json.dumps({"active": word, "migrated_helpers": word})
+        _storage._DISK[prefix + "boost"] = json.dumps({"ignore_extheat_block": word})
+        _storage._DISK[prefix + "snapshots"] = json.dumps({"drift_inputs_healthy": word, "alarmed": word})
+        _storage._DISK[_so._OFFER_STORE_KEY] = json.dumps(dict.fromkeys(("install_declined", "connect_offered", "connect_declined"), word))
+        await _aw.restore_override(coord, lambda p: adopted.update(p) or _aw.apply_override_payload(_aw.AwayState(), p), {}, lambda _e: (None, {}))
+        await _bo.restore(coord)
+        await coord._async_load_snapshots()
+        offer = await _so.load_offer_state(coord.hass)
+        return [adopted["active"], _bo.held_for(coord).ignore_extheat_block, coord._snapshot_ring._drift_inputs_healthy,
+                coord._snapshot_ring.alarmed, *offer.values()]
+
+    got = {repr(word): asyncio.run(_text_flags(word)) for word in ("false", True)}
+    R.check("the four loaders read the text 'false' as no flag set, and true as set (D1-s2-73)",
+            got == {"'false'": [False] * 7, "True": [True] * 7} and _sn.SnapshotRing.from_dict({})._drift_inputs_healthy is True
+            and _sn.SnapshotRing.from_dict({"drift_inputs_healthy": "false"})._drift_inputs_healthy is False, str(got))
+
+    late = []
+    real_zone = _dt_util.DEFAULT_TIME_ZONE
+    instants = [(n, p, d) for n, p, d in fields if d.kind == "instant" and n not in LEAD_OPT_OUTS]
+    try:
+        for zone in (_dt.timezone(_dt.timedelta(hours=-8)), _dt.timezone.utc, _dt.timezone(_dt.timedelta(hours=9))):
+            _dt_util.DEFAULT_TIME_ZONE = zone
+            for wall, off in ((ahead.replace(tzinfo=None), ""), (ahead.replace(tzinfo=None), "+00:00"),
+                              (now.astimezone(zone).replace(tzinfo=None) + _dt.timedelta(minutes=30), ""),
+                              (now.replace(tzinfo=None) - _dt.timedelta(minutes=5), "")):
+                for text in (wall.isoformat() + off, "  " + wall.isoformat() + off + " ", wall.strftime("%Y%m%dT%H%M%S") + off,
+                             *([wall.strftime("%Y-%m-%dT%H"), wall.strftime("%Y-%m-%d"), wall.strftime("%G-W%V-%u")] if wall.year > now.year else [])):
+                    for n, p, d in instants:
+                        value = _leaf(asyncio.run(_loaded(n, _nest(p, text))), p)
+                        for reader in (_dt.timezone.utc, zone):
+                            when = None if value is None else _store.stored_instant(value, reader)
+                            if when is not None and when > _dt_util.as_utc(_dt_util.now()) + _dt.timedelta(hours=d.ahead_h):
+                                late.append((zone.utcoffset(None).total_seconds() / 3600, n, p, text, value))
+    finally:
+        _dt_util.DEFAULT_TIME_ZONE = real_zone
+    honest = (now - _dt.timedelta(days=2)).isoformat(" ")
+    moved = [(n, p) for n, p, _d in instants if _leaf(asyncio.run(_loaded(n, _nest(p, honest))), p) != honest]
+    R.check("no declared instant is ahead of the clock after a load, however it is spelled and whichever zone a naive one "
+            "is read in; one behind the clock comes back as written (D1-s2-72)",
+            len(instants) > 25 and not late and not moved, f"{len(instants)} fields, ahead {len(late)} {late[:3]}, moved {moved[:3]}")
+
+    east = _dt.timezone(_dt.timedelta(hours=9))
+    walls = [(_dt_util.as_utc(_dt_util.now()).astimezone(east) + _dt.timedelta(minutes=m)).replace(tzinfo=None).isoformat() for m in (-5, 30)]
+    stated = [asyncio.run(_loaded("energy", {"last_tick": wall}, naive_zone=east))["last_tick"] for wall in walls]
+    R.check("a store that states its loader's zone holds a naive instant to the clock in that zone alone (D1-s2-72)",
+            stated[0] == walls[0] and walls[0] < stated[1] < walls[1], str((walls, stated)))
+
+    huge = {"since_s": 10**14, "dropped": 0, "episodes": [[1, 10**14, "E1", False]], "open": [10**14, "E1"], "codes": {"E1": [1, 1, 10**14]}}
+    doc = asyncio.run(_loaded("fault_log", huge))
+    draw = asyncio.run(_loaded("accuracy", {"accuracy": {"draw": {"ceiling": [[1.0, ahead.timestamp()]]}}}))
+    from heatpump_optimizer import fault_log as _fl
+    log = _fl.loaded(doc, int(now.timestamp()))
+    epochs = [doc["since_s"], doc["episodes"][0][1], doc["open"][0], doc["codes"]["E1"][2]]
+    R.check("a fault time or a draw-ceiling time past the clock is held to it, and the fault view reads (D1-s2-71)",
+            max(epochs) <= _dt_util.now().timestamp() and draw["accuracy"]["draw"]["ceiling"][0][1] is None
+            and isinstance(_fl.stored(log), dict), str((epochs, draw)))
+
+    async def _raced(first, second):
+        """What a save by ``second`` did while a load by ``first`` was suspended: (before it landed, after)."""
+        real, gate = Store.async_load, asyncio.Event()
+
+        async def _slow(self):
+            await gate.wait()
+            return await real(self)
+
+        Store.async_load = _slow
+        try:
+            reading = asyncio.create_task(first.async_load())
+            await asyncio.sleep(0)
+            saving = asyncio.create_task(second.async_save({"x": 1}))
+            for _ in range(5):
+                await asyncio.sleep(0)
+            early = saving.done()
+            gate.set()
+            await asyncio.gather(reading, saving)
+        finally:
+            Store.async_load = real
+        return early, json.loads(_storage._DISK[second._store_key])
+
+    from homeassistant.helpers.storage import Store
+    make = lambda key: _store.QuarantiningStore(FakeHass(), 1, key)  # noqa: E731
+    one = make("heatpump_optimizer_race_a")
+    waits = {"the same object": asyncio.run(_raced(one, one)), "another of the key": asyncio.run(_raced(make("heatpump_optimizer_race_b"), make("heatpump_optimizer_race_b"))),
+             "another key": asyncio.run(_raced(make("heatpump_optimizer_race_c"), make("heatpump_optimizer_race_d")))}
+    R.check("a save waits for the load of its key whichever store object runs it, and for no other key's (D1-s2-74)",
+            waits == {"the same object": (False, {"x": 1}), "another of the key": (False, {"x": 1}), "another key": (True, {"x": 1})}, str(waits))
+    _storage._DISK.clear()
+
+
+def _bounded_waits() -> None:
+    """A wait repeated 1000 times by one store raises, so a peek that never stops asking fails its check and does not hang the script."""
+    real = QuarantiningStore.async_wait_for_read
+
+    async def wait(self):
+        self.waits = getattr(self, "waits", 0) + 1
+        if self.waits > 1000:
+            raise RuntimeError(f"{self._store_key}: waited 1000 times for one read")
+        await real(self)
+
+    QuarantiningStore.async_wait_for_read = wait
+
+
+async def _peek_alone(read_first: bool) -> object:
+    """How often a peek waits when no read is in flight, or how it failed."""
+    store = QuarantiningStore(FakeHass(), 1, "heatpump_optimizer_peek")
+    if read_first:
+        await store.async_load()
+    before = getattr(store, "waits", 0)
+    try:
+        await store.async_peek()
+    except Exception as err:  # noqa: BLE001 -- the outcome is the check
+        return repr(err)
+    return getattr(store, "waits", 0) - before
+
+
+async def _beside_a_read(call) -> tuple[bool, int, str]:
+    """(done before the read in flight landed, waits, how it ended) of one ``call`` made during a read."""
+    from homeassistant.helpers.storage import Store as _BaseStore
+
+    store, real, gate = QuarantiningStore(FakeHass(), 1, "heatpump_optimizer_peek"), _BaseStore.async_load, asyncio.Event()
+
+    async def _slow(self):
+        await gate.wait()
+        return await real(self)
+
+    _BaseStore.async_load = _slow
+    try:
+        reading = asyncio.create_task(store.async_load())
+        await asyncio.sleep(0)
+        other = asyncio.create_task(call(store))
+        for _ in range(5):
+            await asyncio.sleep(0)
+        early = other.done()
+        gate.set()
+        ended = (await asyncio.gather(reading, other, return_exceptions=True))[1]
+    finally:
+        _BaseStore.async_load = real
+    return early, getattr(store, "waits", 0), repr(ended) if isinstance(ended, Exception) else "landed"
+
+
+def _peek_waits_arm() -> None:
+    """A peek or a save waits for a read in flight, once, and for no other (#1869, D1-s2-74)."""
+    key = "heatpump_optimizer_peek"
+    for name, run, want in (
+        ("a peek after a landed read does not wait for it again (#1869)", lambda: _peek_alone(True), 0),
+        ("a peek before any read does not wait for one (#1869)", lambda: _peek_alone(False), 0),
+        ("a peek during a read waits for it, once (#1869)", lambda: _beside_a_read(lambda s: s.async_peek()), (False, 1, "landed")),
+        ("a save during a read waits for it, once (D1-s2-74)", lambda: _beside_a_read(lambda s: s.async_save({"x": 1})), (False, 1, "landed")),
+    ):
+        _store._READS.clear()
+        _storage._DISK[key] = json.dumps({"y": 2})
+        got = asyncio.run(run())
+        R.check(name, got == want, str(got))
+    _store._READS.clear()
+    _storage._DISK.pop(key, None)
+
+
+def _migrating_peek_arm(by_name) -> None:
+    """A peek that migrates a document saves from inside its own read, with the owner's load parked on it (#1869, #4496)."""
+    from homeassistant.helpers.storage import Store as _BaseStore
+
+    key, healthy = by_name["ledger"]
+    real, parked = _BaseStore.async_load, []
+    _storage._DISK[key], _storage._VERSIONS[key] = json.dumps(healthy), 1
+
+    async def _shared(self):
+        if parked:
+            return await parked[0]
+        parked.append(asyncio.get_running_loop().create_future())
+        await asyncio.sleep(0)  # the owner's load starts here
+        parked[0].set_result(data := await real(self))
+        return data
+
+    async def _both():
+        store = _store.LedgerStore(FakeHass(), 2, key)
+        tasks = [asyncio.create_task(read()) for read in (store.async_peek, store.async_load)]
+        return sum(t.exception() is None for t in (await asyncio.wait(tasks, timeout=2))[0])
+
+    _BaseStore.async_load = _shared
+    try:
+        landed = asyncio.run(_both())
+    finally:
+        _BaseStore.async_load = real
+        _storage._DISK.clear()
+        _storage._VERSIONS.pop(key, None)
+    R.check("a peek that migrates its document lands with the owner's load parked on it (#1869, #4496)",
+            landed == 2, f"reads landed: {landed} of 2")
+
+
+def _kept_document_arm(by_name) -> None:
+    """Who may lift the block a failed read sets on a store's document (#4496).
+
+    Only a read its owner installs, or a user's undo. Driven on the
+    production routes: the fuse advisor's own read of the ledger, landed and
+    failed and beside the owner's, the factory reset (refused) and its undo, and
+    a cancelled retry.
+    """
+    from types import SimpleNamespace
+    from heatpump_optimizer import coordinator as cm
+    from homeassistant.exceptions import HomeAssistantError
+    from homeassistant.helpers.storage import Store as _BaseStore
+
+    real = _BaseStore.async_load
+    failing: set[str] = set()
+
+    async def _faulty(self):
+        if self._key in failing:
+            raise HomeAssistantError("Input/output error")
+        return await real(self)
+
+    async def _hang(self):
+        await asyncio.sleep(3600)
+
+    def _unread(name):
+        """A coordinator whose loader of ``name`` hit a failed read; the fault has cleared since."""
+        key, healthy = by_name[name]
+        _storage._DISK.clear()
+        _storage._DISK[key] = json.dumps(healthy)
+        coord = _build_coord()
+        coord.entry.runtime_data = coord
+        failing.add(key)
+        asyncio.run(LOADERS[name](coord))
+        failing.clear()
+        return coord, key, json.dumps(healthy)
+
+    def _blocked_warnings() -> dict[str, tuple[int, int]]:
+        """Per end of a fresh install's owner's read: WARNINGs once it is over, and after two saves behind it."""
+        from heatpump_optimizer import log_latch
+        out, told = {}, []
+        tap = logging.Handler(logging.WARNING)
+        tap.emit = lambda record: told.append(record.getMessage())
+
+        async def _drive(end):
+            _store._UNREAD.clear()
+            store = _store.QuarantiningStore(FakeHass(), 1, f"heatpump_optimizer_{end}_energy")
+            for read in end.split(", then "):
+                _BaseStore.async_load = _hang if read == "cancelled" else _faulty
+                task = asyncio.create_task(store.async_load())
+                await asyncio.sleep(0)
+                if read == "cancelled":
+                    task.cancel()
+                await asyncio.gather(task, return_exceptions=True)
+            over = len(told)
+            for value in (1.0, 2.0):
+                await store.async_save({"space_cost": value})
+            return over, len(told)
+
+        floor = logging.root.manager.disable
+        logging.disable(logging.NOTSET)
+        for log in (log_latch._LOGGER, _store._LOGGER):
+            log.addHandler(tap)
+        try:
+            for end in ("cancelled", "fails", "fails, then cancelled", "lands"):
+                told.clear()
+                failing.clear()
+                failing.update({f"heatpump_optimizer_{end}_energy"} if end.startswith("fails") else ())
+                out[end] = asyncio.run(_drive(end))
+        finally:
+            failing.clear()
+            _BaseStore.async_load = _faulty
+            for log in (log_latch._LOGGER, _store._LOGGER):
+                log.removeHandler(tap)
+            logging.disable(floor)
+        return out
+
+    newer = [_storage.UnsupportedStorageVersionError] if _store._DOWNGRADE else []
+
+    async def _overlap(store, shared, order, mine, theirs, last) -> bool:
+        """The owner's read (ends as ``mine``) beside the advisor's (as ``theirs``), then a save; did the owner's land?
+
+        ``shared`` is Home Assistant's store: a second load of the instance awaits the first one's future, bare,
+        so it gets that one's error and cancels it when cancelled. Without it each load reads for itself.
+        """
+        ends, gates, parked = {"owner": mine, "advisor": theirs}, {}, []
+        for who in ends:
+            gates[who] = asyncio.Event()
+
+        async def _read(self):
+            who = asyncio.current_task().get_name()
+            if shared and parked and not parked[-1].done():
+                return await parked[-1]
+            parked.append(future := asyncio.get_running_loop().create_future())
+            try:
+                await gates[who].wait()
+                if ends[who] == "newer":
+                    raise newer[0](self._key, 2, 1)
+                if ends[who] == "fails":
+                    raise HomeAssistantError("Input/output error")
+                data = await real(self)
+                future.set_result(data)
+                return data
+            except BaseException as err:
+                if not future.done():
+                    future.set_exception(err)
+                    future.exception()
+                raise
+
+        async def _own():
+            await store.async_load()
+            return True
+
+        async def _turns():
+            for _ in range(10):
+                await asyncio.sleep(0)
+
+        def _start(who):
+            tasks[who] = asyncio.create_task(_own() if who == "owner" else cm._stored_fuse_advisor(store), name=who)
+
+        async def _end(who):
+            if ends[who] == "cancelled":
+                tasks[who].cancel()
+            gates[who].set()
+            await _turns()
+
+        tasks: dict[str, asyncio.Task] = {}
+        _BaseStore.async_load = _read
+        try:
+            _start("advisor" if order == "advisor first" else "owner")
+            await _turns()
+            if order == "owner over":
+                await _end("owner")
+            _start("owner" if order == "advisor first" else "advisor")
+            await _turns()
+            for who in ("advisor", "owner") if last == "owner" else ("owner", "advisor"):
+                if not tasks[who].done():
+                    await _end(who)
+            ended, _ = await asyncio.wait_for(asyncio.gather(*(
+                tasks[who] for who in ("owner", "advisor")), return_exceptions=True), 5)
+        finally:
+            _BaseStore.async_load = _faulty
+        await store.async_save({"a": 1})
+        return ended is True
+
+    got = {}
+    _BaseStore.async_load = _faulty
+    try:
+        coord, key, stored = _unread("ledger")
+        asyncio.run(cm._stored_fuse_advisor(coord._ledger_store))
+        asyncio.run(coord._async_save_ledger())
+        got["the fuse advisor's read, then the ledger's save"] = _storage._DISK[key] == stored
+
+        coord, key, stored = _unread("accuracy")
+        docs = asyncio.run(cm._async_store_documents(coord))
+        again = asyncio.run(cm._async_store_documents(coord))
+        got["the reset reads the stored document, twice"] = (
+            docs["accuracy"] == again["accuracy"] == json.loads(stored) and _storage._DISK[key] == stored)
+
+        async def _yes(*_a, **_k):
+            return True
+
+        async def _written():
+            return {"accuracy": {"mode": "auto"}}
+
+        coord.hass.config_entries = SimpleNamespace(async_unload=_yes, async_setup=_yes)
+        before = dict(_storage._DISK)
+        done = asyncio.run(cm.async_factory_reset(coord, cm.FACTORY_RESET_SCOPES[-1]))
+        got["a reset with a store unread is refused whole"] = (
+            done is False and _storage._DISK == before and not coord._snapshot_ring.snapshots)
+        asyncio.run(cm._async_rewrite_entry(coord, _written, None))
+        got["an undo's own write lands"] = _storage._DISK[key] == json.dumps({"mode": "auto"})
+        health = []
+        for reading in (None, "dead sensor"):
+            well, unloaded = _build_coord(), []
+            well.hass.config_entries = SimpleNamespace(async_unload=lambda _e: unloaded.append(1) or _yes(), async_setup=_yes)
+            well._inputs_unhealthy = lambda: "read late" if unloaded else reading
+            asyncio.run(cm.async_factory_reset(well, cm.FACTORY_RESET_SCOPES[1]))
+            health.append((len(unloaded), well._snapshot_ring.snapshots[-1]["healthy"]))
+        got["an undo point carries the inputs' health from before the unload"] = health == [(1, True), (1, False)]
+
+        coord, key, stored = _unread("accuracy")
+        store = coord._accuracy_store
+        asyncio.run(store.async_save_if_changed({"a": 1}))
+        blocked = _storage._DISK[key] == stored
+        asyncio.run(store.async_load())
+        asyncio.run(store.async_save_if_changed({"a": 1}))
+        got["a payload a blocked save refused is written once a read lands"] = (
+            blocked and _storage._DISK[key] == json.dumps({"a": 1}))
+
+        coord, key, stored = _unread("ledger")
+        asyncio.run(LOADERS["ledger"](coord))
+        failing.add(key)
+        advice = cm._stored_fuse_advisor(coord._ledger_store)
+        got["a failed read that installs nothing blocks no healthy store"] = asyncio.run(advice) is None
+        told: list[str] = []
+        tap = logging.Handler()
+        tap.emit = lambda record: told.append(record.getMessage())
+        floor = logging.root.manager.disable
+        logging.disable(logging.NOTSET)
+        _store._LOGGER.addHandler(tap)
+        try:
+            landed = asyncio.run(coord._ledger_store.async_read_landed())
+            quiet = not told
+            _store._UNREAD[key] = "unread"
+            unread = asyncio.run(coord._ledger_store.async_read_landed())
+            _store._UNREAD.pop(key)
+        finally:
+            _store._LOGGER.removeHandler(tap)
+            logging.disable(floor)
+        got["a reset is told which store is unread, and nothing of a read one"] = (
+            landed is True and quiet and unread is False and len(told) == 1 and key in told[0])
+        failing.clear()
+        asyncio.run(coord._ledger_store.async_save({"a": 1}))
+        got["a failed read that installs nothing blocks no healthy store"] &= _storage._DISK[key] == json.dumps({"a": 1})
+
+        coord, key, stored = _unread("accuracy")
+        store = coord._accuracy_store
+
+        async def _cancelled():
+            _BaseStore.async_load = _hang
+            task = asyncio.create_task(store.async_load())
+            await asyncio.sleep(0)
+            task.cancel()
+            await asyncio.gather(task, return_exceptions=True)
+            _BaseStore.async_load = _faulty
+            await store.async_save({"a": 1})
+
+        asyncio.run(_cancelled())
+        got["a cancelled retry leaves the document kept"] = _storage._DISK[key] == stored
+        got["a save an unread document blocks is said once, and a cancelled read alone is not"] = (
+            _blocked_warnings() == {"cancelled": (0, 1), "fails": (1, 1), "fails, then cancelled": (1, 1), "lands": (0, 0)})
+        overlaps = list(itertools.product(
+            (True, False), ("owner first", "advisor first", "owner over"),
+            ("lands", "fails", "cancelled", *(["newer"] if newer else [])),
+            ("lands", "fails", "cancelled"), ("owner", "advisor")))
+        outcomes = set()
+        for case in overlaps:
+            coord, key, stored = _unread("ledger")
+            _store._UNREAD.clear()
+            _store._NEWER_ON_DISK.clear()
+            landed = asyncio.run(_overlap(coord._ledger_store, *case))
+            outcomes.add(landed)
+            got[f"overlap {case}"] = (_storage._DISK[key] == stored) is not landed
+            if case[1] != "advisor first" and case[2] == "lands":  # nor may a later peek, cancelled, break the read
+                got[f"overlap {case}"] &= landed
+        got["the overlaps end both ways"] = outcomes == {True, False}
+    finally:
+        _BaseStore.async_load = real
+        _storage._DISK.clear()
+        _store._UNREAD.clear()
+        _store._NEWER_ON_DISK.clear()
+    R.check("after a failed read only the owner's own landed read, or a user's undo, may replace the stored document, "
+            "whatever other read of it is under way (#4496)",
+            all(got.values()) and len(got) == 11 + len(overlaps), str({k: v for k, v in got.items() if not v}))
+
+    # A healthy undo point holds a promise due later: its document's own lead applies there too.
+    key = by_name["snapshots"][0]
+    now = _dt_util.now()
+    due = (now + _dt.timedelta(hours=6)).isoformat()
+    ring = {"snapshots": [{"taken_at": now.isoformat(), "healthy": True, "learners": {}, "before_reset": {
+        "stores": {"accuracy": {"accuracy": {"lead_pending": [[due, 12, 21.0]]}}}}}]}
+    _storage._DISK[key] = json.dumps(ring)
+    asyncio.run(LOADERS["snapshots"](_build_coord()))
+    declared = {p.rpartition("/")[2] for p in _store_schema.DOMAINS["snapshots"] if "/before_reset/stores/" in p}
+    R.check("a healthy undo point is not rewritten, and every store a reset keeps in one is declared (#4481)",
+            _storage._DISK[key] == json.dumps(ring) and declared == {name for name, _ in cm._FACTORY_VOID},
+            f"{_storage._DISK[key][:200]} {sorted(declared)}")
+    _storage._DISK.clear()
+
+
+def _boundary_notes_arm(by_name) -> None:
+    """What the load rewrites: epoch stamps bounded, the bound saved back, each scrub logged once.
+
+    Through every real loader, on documents its own writer produced.
+
+    * Epoch stamps (#4482). Every leaf whose declaration names a unit is set
+      400 days ahead. The loader must be handed none ahead. The census control:
+      a leaf holding a number of an epoch's size (seconds or minutes, alone or
+      comma-joined) must be declared one, so a new stamp cannot go unbounded.
+      The room ring's ``times`` and the draw map's ``start_min`` column are
+      their loaders' (``features_inputs.py``, ``features_surface.py``).
+    * Saved back (#4481). After that load no stamp on disk is ahead, ISO or
+      epoch, except in a store declaring ``ahead_told``, kept as written. A
+      naive stamp is read in its store's ``naive_zone``, as its loader reads
+      it, under the configured zone and under one far from UTC.
+    * Logged (#4483). One poisoned leaf, or a root that is no mapping, is named
+      in exactly one WARNING with the store's key; a healthy document in none.
+    """
+    t0 = _dt.datetime(2026, 6, 1, 12, 0, 0, tzinfo=_dt.timezone.utc)
+    far = t0 + _dt.timedelta(days=400)
+    ranges = ((1.0, 1.5e9, 4e9), (60.0, 2.5e7, 6.6e7))
+    owned = {("room_history", ("times",)), ("accuracy", ("accuracy", "draw", "map_rows", "start_min"))}
+    seen: list = []
+    handed: list = []
+
+    class _Tap(logging.Handler):
+        def emit(self, record):
+            if record.levelno >= logging.WARNING:
+                seen.append(record.getMessage())
+
+    def _cells(value):
+        parts = value.split(",") if isinstance(value, str) else [value]
+        for part in parts:
+            try:
+                yield float(part)
+            except (TypeError, ValueError):
+                continue
+
+    def _put(doc, path, value):
+        for seg in path[:-1]:
+            doc = doc[seg]
+        doc[path[-1]] = value
+
+    def _epochs(name, doc):
+        return [(p, d, v) for p, is_key, d, v in _store_schema.stored_fields(name, doc)
+                if not is_key and d is not None and d.epoch_s and v not in (None, "")]
+
+    def _late(name, doc):
+        return ["/".join(map(str, p)) for p, d, v in _epochs(name, doc)
+                if any(c * d.epoch_s > t0.timestamp() for c in _cells(v))]
+
+    original = QuarantiningStore.async_load
+
+    async def _recording(self):
+        data = await original(self)
+        handed.append((self._store_key, self._lead, self._naive_zone or _dt.timezone.utc, data))
+        return data
+
+    def _run(name, key, doc):
+        handed.clear()
+        seen.clear()
+        _storage._DISK.clear()
+        _storage._DISK[key] = json.dumps(doc)
+        coord = _build_coord()
+        coord.entry.runtime_data = coord
+        asyncio.run(LOADERS[name](coord))
+        return next(d for k, _l, _z, d in handed if k == key), json.loads(_storage._DISK[key])
+
+    undeclared, late, unsaved, told = [], [], [], []
+    undriven = {(name, pattern) for name, table in _store_schema.DOMAINS.items() for pattern, d in table.items()
+                if not isinstance(d, str) and d.epoch_s}
+    declared = len(undriven)
+    unlogged: list[str] = []
+    tap, log = _Tap(), logging.getLogger(_store._LOGGER.name)
+    floor = logging.root.manager.disable
+    logging.disable(logging.NOTSET)
+    log.addHandler(tap)
+    QuarantiningStore.async_load = _recording
+    _dt_util.freeze(t0)
+    configured = _dt_util.DEFAULT_TIME_ZONE
+    try:
+        for name in LOADERS:
+            key, healthy = by_name[name]
+            doc = json.loads(json.dumps(healthy))
+            if name == "accuracy":  # the draw record's stamps, which the healthy seed leaves unset
+                past = t0.timestamp() - 3600.0
+                doc["accuracy"]["draw"] = {
+                    "ceiling": [[3.25, past, "probe"]], "sweep": {"start_s": past, "last_s": past},
+                    "map_rows": {"start_min": f"{int(past // 60) - 30},{int(past // 60)}"},
+                    "approach": {"entered_s": past, "ended_s": past, "seen_s": past}}
+            for path, is_key, dom, value in _store_schema.stored_fields(name, doc):
+                if is_key or isinstance(value, bool) or (dom is not None and dom.epoch_s):
+                    continue
+                if any(lo <= c <= hi for c in _cells(value) for _u, lo, hi in ranges) and (name, path) not in owned:
+                    undeclared.append(f"{name}:{'/'.join(map(str, path))}")
+            for path, dom, value in _epochs(name, doc):
+                undriven = {(n, p) for n, p in undriven if n != name or len(p.split("/")) != len(path) or not all(
+                    seg in ("*", "#", str(at)) for seg, at in zip(p.split("/"), path))}
+                stamp = int(far.timestamp() // dom.epoch_s)
+                _put(doc, path, stamp)
+            if _epochs(name, doc):
+                got, disk = _run(name, key, doc)
+                late += [f"{name}:{p}" for p in _late(name, got)]
+                # Each reads as the clock in its own unit: seconds, or minutes.
+                late += [f"{name}:{'/'.join(map(str, p))}={v}" for p, _d, v in _epochs(name, got)
+                         if not all(int(c) in (int(t0.timestamp()), int(t0.timestamp() // 60)) for c in _cells(v))]
+                unsaved += [f"{name}:{p}" for p in _late(name, disk)]
+            iso = _with_instants(healthy, far, _dt.timezone.utc)
+            if name not in LEAD_OPT_OUTS:
+                if name == "pump_duty":  # a closed row, which the healthy seed has none of
+                    iso["log"] = [{"start": far.isoformat(), "verdict": "ok"}]
+                keeps = any(d is not None and d.ahead_told for _p, _k, d, _v in _store_schema.stored_fields(name, iso))
+                told += [name] * keeps
+                for home in (configured, ZoneInfo("Asia/Kolkata")):
+                    _dt_util.DEFAULT_TIME_ZONE = home
+                    _got, disk = _run(name, key, iso)
+                    if keeps:
+                        unsaved += [f"{name}@{home}: told, yet saved over"] * (disk != iso)
+                        continue
+                    lead, zone = next((ld, z) for k, ld, z, _d in handed if k == key)
+                    ahead = _declared_ahead(key, disk)
+                    unsaved += [f"{name}:{'/'.join(map(str, p))}@{home}" for p, when in _instants(disk)
+                                if _utc(when, zone) > t0 + lead + ahead.get(p, _dt.timedelta(0))]
+                _dt_util.DEFAULT_TIME_ZONE = configured
+            poisoned = {**json.loads(json.dumps(healthy)), "planted": "NaN"}
+            many = {**healthy, **{f"planted{i}": "NaN" for i in range(7)}}
+            for what, bad, wanted in (("leaf", poisoned, 1), ("leaves", many, 1), ("root", [1], 1), ("healthy", healthy, 0)):
+                got, _disk = _run(name, key, bad)
+                if what == "root" and got is not None:
+                    unlogged.append(f"{name}: a list root was handed on as {got!r}")
+                if what == "leaves" and not (" 7 stored" in seen[0] and seen[0].count("/planted") == 5):
+                    unlogged.append(f"{name}: {seen[:1]}")
+                lines = [m for m in seen if key in m and "ahead of the clock" not in m]
+                if len(lines) != wanted:
+                    unlogged.append(f"{name}<-{what}: {lines}")
+    finally:
+        QuarantiningStore.async_load = original
+        _dt_util.DEFAULT_TIME_ZONE = configured
+        _dt_util.freeze(None)
+        log.removeHandler(tap)
+        logging.disable(floor)
+        _storage._DISK.clear()
+    R.check("no stored epoch stamp reaches a loader ahead of the clock, and every one is declared (#4482)",
+            not late and not undeclared and not undriven and declared >= 10,
+            f"late={late} undeclared={undeclared} undriven={undriven}")
+    R.check("a bounded instant is saved back, so no later boot re-opens its window; an ahead_told store is kept (#4481)",
+            not unsaved and sorted(told) == ["energy", "pump_duty", "slab_state", "tank_memory"], f"unsaved={unsaved} told={told}")
+    R.check("each load that scrubs a leaf or refuses its root logs one WARNING naming the store, a healthy one none (#4483)",
+            not unlogged, f"{len(unlogged)}: {unlogged[:4]}")
+    # The leaf rules, value by value: (declaration, stored, read as).
+    now = t0.timestamp()
+    seconds = _store_schema.Domain("real", epoch_s=1.0)
+    unset = seconds._replace(ahead_unset=True)
+    rules = [
+        (seconds, now + 5.0, now), (seconds, int(now) + 5, int(now)), (seconds, now - 5.0, now - 5.0), (seconds, True, True),
+        (seconds, None, None), (unset, now + 5.0, None), (unset, now, now), (unset, now - 5.0, now - 5.0),
+        (_store_schema.Domain("instant"), "2026-06-01T12:00:00Z", "2026-06-01T12:00:00Z"),
+        (_store_schema.Domain("instant"), "2026-06-01T12:00:01Z", "2026-06-01T12:00:00+00:00"),
+    ]
+    wrong = [(d.kind, str(v)[:30], str(got)[:30]) for d, v, want in rules
+             for got in [_store._bound_leaf(v, d, t0, _dt.timezone.utc)] if (got, type(got)) != (want, type(want))]
+    R.check("a stamp ahead reads as the clock in its own type, or unset where an age is taken from it; "
+            "one at the clock, inside it, or no stamp passes untouched (#4482)", not wrong, f"wrong={wrong}")
+    unset_fields = {p for table in _store_schema.DOMAINS.values() for p, d in table.items() if getattr(d, "ahead_unset", False)}
+    R.check("the ceiling samples and the approach clock, whose ages are read, are the fields read as unset when ahead (#4482)",
+            {p.split("draw/")[-1] for p in unset_fields}
+            == {"ceiling/#/1", "approach/entered_s", "approach/ended_s", "approach/seen_s"}, str(sorted(unset_fields)))
+    scrubbed = _store._rewritten(
+        {"a": [{"b": float("nan"), "c": 1}, 2.0], "k": 3, "same": {"x": None}}, {"a": [{"b": None, "c": 1}, 2.0], "same": {"x": None}})
+    R.check("the scrub's log names each rewritten leaf and each dropped key, and nothing else (#4483)",
+            scrubbed == ["/a/0/b", "/k"], str(scrubbed))
+    # The load names an undeclared field in its DEBUG line; a healthy document in none.
+    key, healthy = by_name["price_model"]
+    named: list = []
+    log_off, _store._log_off_domain = _store._log_off_domain, lambda st, data: named.extend(
+        _store_schema.off_domain(st._key, data))
+    try:
+        for doc in (healthy, {**healthy, "undeclared": 1}):
+            _storage._DISK[key] = json.dumps(doc)
+            asyncio.run(QuarantiningStore(FakeHass(), 1, key).async_load())
+            named.append("|")
+    finally:
+        _store._log_off_domain = log_off
+        _storage._DISK.clear()
+    R.check("a load hands its document to the off-domain log, a healthy one naming nothing (F9.3)",
+            named == ["|", "undeclared", "undeclared", "|"], str(named))  # the key and its value
+    print(f"RESULT epoch_stamp_fields_driven={declared - len(undriven)} count")
+
+
+def _unread_arm(by_name) -> None:
+    """A store whose read raised is not saved over in that process (#4496).
+
+    Home Assistant re-raises an unreadable file's ``OSError`` as
+    ``HomeAssistantError`` (``util/json.load_json``, re-raised by
+    ``Store._async_load_data``); only corrupt JSON is moved aside and reads as
+    none. Every loader then starts from its defaults in memory, and a save of
+    those replaced the intact document. Each store is seeded with its healthy
+    payload. Its real loader reads it once while the base ``Store`` raises that
+    error. The instance that read it saves, then a fresh one of the key (away's
+    writer builds its own). The document must be the seeded bytes after the
+    load and after both saves, and a WARNING must name the key. The control: a
+    read that lands clears the mark, and the next save lands.
+    """
+    from homeassistant.exceptions import HomeAssistantError
+    from homeassistant.helpers.storage import Store as _BaseStore
+
+    seen: list[tuple[int, str]] = []
+
+    class _Tap(logging.Handler):
+        def emit(self, record):
+            seen.append((record.levelno, record.getMessage()))
+
+    reads: list = []
+    real_base_load = _BaseStore.async_load
+    real_load = QuarantiningStore.async_load
+    failing: set[str] = set()
+
+    async def _faulty(self):
+        if self._key in failing:
+            failing.discard(self._key)
+            raise HomeAssistantError(f"Error reading {self._key}: [Errno 5] Input/output error")
+        return await real_base_load(self)
+
+    async def _recording(self):
+        reads.append(self)
+        return await real_load(self)
+
+    tap, log = _Tap(), logging.getLogger(_store._LOGGER.name.rpartition(".")[0])  # store and log_latch
+    old, floor = log.level, logging.root.manager.disable
+    logging.disable(logging.NOTSET)
+    log.addHandler(tap)
+    log.setLevel(logging.DEBUG)
+    _BaseStore.async_load = _faulty
+    QuarantiningStore.async_load = _recording
+    overwritten: list[str] = []
+    unwarned: list[str] = []
+    unsaved: list[str] = []
+    again: list[str] = []
+    try:
+        for name, loader in LOADERS.items():
+            key, healthy = by_name[name]
+            _storage._DISK.clear()
+            _storage._VERSIONS.clear()
+            reads.clear()
+            seen.clear()
+            failing.clear()
+            failing.add(key)
+            _storage._DISK[key] = json.dumps(healthy)
+            coord = _build_coord()
+            coord.entry.runtime_data = coord
+            try:
+                asyncio.run(loader(coord))
+            except Exception:  # noqa: BLE001 -- a loader may let the read error escape
+                pass
+            mine = [s for s in reads if s._key == key]
+            if failing or not mine:
+                overwritten.append(f"{name}:unread-not-injected")
+                continue
+            st = mine[0]
+            after_load = _storage._DISK.get(key)
+            asyncio.run(st.async_save({"overwritten": True}))
+            after_own = _storage._DISK.get(key)
+            fresh = QuarantiningStore(coord.hass, st._version, key)
+            asyncio.run(fresh.async_save({"overwritten": "fresh"}))
+            after_fresh = _storage._DISK.get(key)
+            for when, got in (("load", after_load), ("save", after_own), ("fresh-save", after_fresh)):
+                if got != json.dumps(healthy):
+                    overwritten.append(f"{name}@{when}")
+            if not any(lvl >= logging.WARNING and key in msg for lvl, msg in seen):
+                unwarned.append(name)
+            # The control: the next read lands, so the store saves again.
+            asyncio.run(st.async_load())
+            asyncio.run(st.async_save({"after": "reread"}))
+            if _storage._DISK.get(key) != json.dumps({"after": "reread"}):
+                unsaved.append(name)
+            # A second outage is told again, and each failure reaches the loader
+            # as itself; a version no migration reads is a read, so it saves on.
+            for error in (HomeAssistantError, NotImplementedError):
+                seen.clear()
+
+                async def _raise(self, error=error):  # the first outage's text: only a cleared latch tells it again
+                    raise error(f"Error reading {self._key}: [Errno 5] Input/output error")
+
+                _BaseStore.async_load = _raise
+                try:
+                    asyncio.run(st.async_load())
+                    raised = None
+                except Exception as exc:  # noqa: BLE001 -- the type is what is checked
+                    raised = type(exc)
+                _BaseStore.async_load = _faulty
+                kept = error is HomeAssistantError
+                warned = sum(lvl >= logging.WARNING and key in msg for lvl, msg in seen)
+                if (raised, warned, key in _store._UNREAD) != (error, int(kept), kept):
+                    again.append(f"{name}<-{error.__name__}: raised={raised} warned={warned}")
+    finally:
+        _BaseStore.async_load = real_base_load
+        QuarantiningStore.async_load = real_load
+        log.removeHandler(tap)
+        log.setLevel(old)
+        logging.disable(floor)
+        _storage._DISK.clear()
+        _storage._VERSIONS.clear()
+        _store._NEWER_ON_DISK.clear()
+        getattr(_store, "_UNREAD", set()).clear()
+    R.check(
+        "a store whose read raised (HomeAssistantError over an OSError) keeps the "
+        "document on disk through its loader and the next save, by its own "
+        "instance or a fresh one of the key (#4496)",
+        not overwritten,
+        f"overwritten={overwritten} stores={len(LOADERS)}",
+    )
+    R.check(
+        "a store whose read raised logs a WARNING naming its key (#4496)",
+        not unwarned,
+        f"unwarned={unwarned}",
+    )
+    R.check(
+        "after a read landed, the next failure raises to its loader and is told once more; "
+        "a version no migration reads raises too, and blocks no save (#4496)",
+        not again, f"again={again[:4]} of {len(again)}",
+    )
+    R.check(
+        "a store re-read once the fault clears saves again (the control, #4496)",
+        not unsaved,
+        f"unsaved={unsaved}",
+    )
+
+
 def _version_arm(by_name) -> None:
     """Every store's version mismatch is surfaced, and a bump carries a migration.
 
@@ -3123,7 +4180,8 @@ def _version_arm(by_name) -> None:
     is invisible. Each store is seeded with its healthy payload stamped at its
     own version (the control: nothing surfaced), one below (what a bump leaves
     on disk: the migration hook) and one above (a downgrade: Home Assistant's
-    UnsupportedStorageVersionError), and read through its real loader.
+    UnsupportedStorageVersionError). Each seeded store is then read through
+    its real loader.
     """
     names = _version_names()
     literal = [site for site, name in names if name is None]
@@ -3165,7 +4223,8 @@ def _version_arm(by_name) -> None:
         )
         return warned, issued
 
-    tap, log = _Tap(), _store._LOGGER
+    # The package's logger: a latched warning is ``log_latch``'s own record.
+    tap, log = _Tap(), logging.getLogger(_store.__package__)
     old, floor = log.level, logging.root.manager.disable
     logging.disable(logging.NOTSET)
     log.addHandler(tap)
@@ -3324,10 +4383,10 @@ def _version_arm(by_name) -> None:
         f"saves after the hook saw a newer major={floor_saves}; after a "
         f"minor-only mismatch={minor_saves} (want 1)",
     )
-    # The ledger's own hook migrates a v1 document alone: any other major --
-    # a newer one the declared floor hands it on a downgrade -- or a v1
-    # document that is not a mapping falls through to the default's refusal,
-    # never into migrate_ledger_v1 and never to a silent None.
+    # The ledger's own hook migrates a v1 document alone. Any other major (a
+    # newer one the declared floor hands it on a downgrade) or a v1 document
+    # that is not a mapping falls through to the default's refusal. It never
+    # enters migrate_ledger_v1 and never yields a silent None.
     ledger_verdicts = []
     for major, data in ((3, {}), (1, []), (1, {})):
         probe = _store.LedgerStore(FakeHass(), 2, f"{const.DOMAIN}_{ENTRY_ID}_ledger_hook_probe")
@@ -3579,6 +4638,8 @@ def _version_concurrent_reads() -> None:
 
 
 def _main() -> int:
+    _bounded_waits()
+    _peek_waits_arm()
     disk = _healthy_payloads()
     by_name = {}
     for k, v in disk.items():
@@ -3757,6 +4818,12 @@ def _main() -> int:
     _number_state_arm()
     _i1_pins_arm()
     _version_arm(by_name)
+    _unread_arm(by_name)
+    _boundary_notes_arm(by_name)
+    _kept_document_arm(by_name)
+    _migrating_peek_arm(by_name)
+    _load_admission_arm(by_name)
+    _solve_prices_are_finite()
     return R.close("FINITE BOUNDARY CHECKS")
 
 

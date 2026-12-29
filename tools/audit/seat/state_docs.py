@@ -27,7 +27,7 @@ commit exists to push. Every other path at the state ref's tip is carried
 untouched -- the ref holds a round's evidence beside the state docs -- and
 a tip whose content is already current is reported and left alone. The
 commit is built with git plumbing over a TEMPORARY index (GIT_INDEX_FILE),
-so the calling checkout's index is never touched, and the push shape is
+so the calling checkout's index is never touched. The push shape is
 body_push.sh's: commit-tree onto the ref's tip, parentless when the ref
 does not exist yet, a fast-forward afterwards -- never a force.
 
@@ -38,9 +38,9 @@ are RUN, never re-implemented -- their logic lives in exactly one place.
 `--plan` adds the plan page: `plan_page.py` draws that plan.json (the one
 `tools/plan/replan.py` just wrote) as `PLAN.html`, published in the same
 commit as `PLAN-TABLE.md` -- one ref, one durable path. A page that refuses
-(a stale or violating plan, an unreadable roster) is the UNAVAILABLE page: the
+(a stale or violating plan, an unreadable roster) is the UNAVAILABLE page. The
 ref keeps the last good PLAN.html, with its own snapshot time, when it holds
-one, and carries the UNAVAILABLE page when it holds none; either way the call
+one, and carries the UNAVAILABLE page when it holds none. Either way the call
 publishes the other docs and exits 1, so the caller sees the plan unread.
 `--train-log` is handed on to `plan_page.py` (its flow section's skips). The
 beat runs no replan, so it never passes `--plan`.
@@ -62,7 +62,7 @@ a caller looping that form needs `--tip-file`, the loop's memo kept on disk;
 
 `beat --apply` runs the roster-sync step (`roster_sync.py`) at the START of
 every pass, before the memo check, so an open pull request that moved no ref
-is still recorded: the repository-measured half of `resume.stage` is derived
+is still recorded. The repository-measured half of `resume.stage` is derived
 (MERGED -> done at the merge commit, OPEN -> in-progress) and written through
 `roster_edit.py`'s lint gate. Without `--apply` the beat derives nothing; a
 dry run per interval would print the same lines forever, so the dry-run form
@@ -155,19 +155,22 @@ def generate(repo: str, roster_args: list, checkout: str, pr_state: str,
     next-session prompt takes no --resume: ready-next derives from the
     roster, the same hand run that wrote the live state docs (a --resume
     path would embed a scratch path in the committed doc and break the
-    already-current check).
+    already-current check). A --roster-file is named in the docs by its file
+    name, never by where this host keeps it.
     """
+    local = {str(a): Path(a).name for flag, a in zip(roster_args, roster_args[1:])
+             if flag == "--roster-file"}
     resume_flags = (["--offline", "--pr-state", pr_state]
                     if pr_state else [])
     # (script, doc name, subcommand, extra args, takes --repo). The flow board
     # is merge_throughput.py's `flow` subcommand, so its script sits one
     # directory up and its `--repo` is the checkout it reads -- never the
-    # OWNER/REPO the other generators carry in their header.
+    # OWNER/REPO that resume_doc.py's `--repo` takes.
     plan = [
-        (SEAT / "plan_table.py", "PLAN-TABLE.md", None, [], True),
+        (SEAT / "plan_table.py", "PLAN-TABLE.md", None, [], False),
         (SEAT.parent / "merge_throughput.py", "FLOW-BOARD.md", "flow", [], False),
         (SEAT / "resume_doc.py", "RESUME-CURRENT.md", None, resume_flags, True),
-        (SEAT / "handover_prompt.py", "NEXT-SESSION-PROMPT.md", None, [], True),
+        (SEAT / "handover_prompt.py", "NEXT-SESSION-PROMPT.md", None, [], False),
     ]
     out: dict = {}
     for script, name, sub, extra, takes_repo in plan:
@@ -185,6 +188,8 @@ def generate(repo: str, roster_args: list, checkout: str, pr_state: str,
         if not target.exists() or not target.read_text(encoding="utf-8").strip():
             raise Refuse(f"{script.name} produced no {name}")
         text = target.read_text(encoding="utf-8")
+        for path, base in local.items():
+            text = text.replace(path, base)
         out[f"{state_dir}/{name}"] = text
     return out
 
@@ -230,7 +235,7 @@ def remote_tip(checkout: str, refspec: str) -> str | None:
 
     `refspec` is a FULL ref name -- `refs/heads/main`,
     `refs/heads/<state-ref>` -- because `ls-remote` treats a shorter one as a
-    pattern: a name that is a prefix of another ref answers with the wrong tip
+    pattern. A name that is a prefix of another ref answers with the wrong tip
     and the beat would then see a move that never happened.
     """
     r = subprocess.run(["git", "-C", checkout, "ls-remote", "origin", refspec],
@@ -272,10 +277,11 @@ def fetched_tip(checkout: str, state_ref: str) -> str | None:
 
 def push_state(checkout: str, commit: str, state_ref: str,
                prev: str | None) -> None:
-    """Push `commit` fast-forward only. Raises Raced when the push is refused
+    """Push `commit` only onto `prev`, its parent (none: only where there is no ref), so a ref deleted since is
+    not made again with all it held. Raises Raced when the push is refused
     and the tip is no longer `prev`; Refuse when it is refused at an unmoved
     tip (not a race: a hook, a permission, a network fault)."""
-    r = subprocess.run(["git", "push", "-q", "origin",
+    r = subprocess.run(["git", "push", "-q", f"--force-with-lease=refs/heads/{state_ref}:{prev or ''}", "origin",
                         f"{commit}:refs/heads/{state_ref}"], cwd=checkout,
                        capture_output=True, text=True)
     if r.returncode == 0:
@@ -391,7 +397,7 @@ def beat_pass(a, recorded: str | None) -> tuple[int, str | None]:
 
     The tip is recorded on a 0 from `main()` ALONE: a refusal -- a failed
     generation or a push the remote rejected -- returns the tip that was
-    already recorded, so the next pass still sees the ref as moved and
+    already recorded. So the next pass still sees the ref as moved and
     retries, rather than losing that merge from the record.
     """
     if a.apply:
@@ -654,6 +660,10 @@ def publish_once(a, roster_args: list, st8: State, state_ref: str) -> int:
         cargs += ["-p", prev]
     commit = run(cargs + ["-m", message], cwd=a.checkout).strip()
     if a.push:
+        import content_guard  # here, so only a push reads it
+        held = content_guard.pushed(a.checkout, [commit], [prev] if prev else [], strict=True)  # the ref's own tip is published already
+        if held:
+            raise Refuse("the content would publish this host or a credential; nothing pushed: " + "; ".join(held[:5]))
         push_state(a.checkout, commit, state_ref, prev)
         print(f"pushed {state_ref} at {commit}")
     else:
@@ -850,6 +860,9 @@ def self_test() -> int:
            sorted(names) == sorted([*WRITE_SET, "docs/keep.md"]), names)
         show = lambda path: git("-C", str(bare), "show", f"{tip}:{path}")
         ok("plan table generated", "Swimlanes" in show(WRITE_SET[0]))
+        ok("the docs name the roster file, never where this host keeps it",
+           not any(str(roster_path) in show(f) for f in WRITE_SET)
+           and roster_path.name in show(WRITE_SET[0]))
         ok("flow board generated", "# Flow board" in show(WRITE_SET[1])
            and "Takt 1.0" in show(WRITE_SET[1]))
         ok("resume generated", "## Roster" in show(WRITE_SET[2]))
@@ -896,10 +909,42 @@ def self_test() -> int:
         ok("plan table reflects the roster",
            "done" in git("-C", str(bare), "show",
                          f"{tip_at_origin()}:{WRITE_SET[0]}"))
+        # What the ref publishes already is origin_scan.py's to report: it refuses no later state.
+        blob = git("hash-object", "-w", "--stdin", cwd=str(bare), input_text="to alice@" + "mail.se\n").strip()
+        tree = git("mktree", cwd=str(bare), input_text=git("ls-tree", tip_at_origin(), cwd=str(bare)).strip() + f"\n100644 blob {blob}\told.md\n").strip()
+        old = git("commit-tree", tree, "-p", tip_at_origin(), "-m", "an earlier state", cwd=str(bare)).strip()
+        git("update-ref", f"refs/heads/{STATE_REF}", old, cwd=str(bare))
+        for brief, sent in (("mail alice@" + "mail.se", False), ("fixture group A, reworded", True)):
+            was = roster["groups"][0]["brief"]
+            roster["groups"][0]["brief"] = brief
+            roster["groups"][0]["resume"]["next_step"] = brief
+            roster["groups"][0]["resume"]["stage"] = "review"
+            roster_path.write_text(json.dumps(roster, indent=1) + "\n", encoding="utf-8")
+            rc = main(common + ["--push"])
+            ok(f"over a state that holds an address, {'a clean one is sent' if sent else 'one that adds an address is refused'}",
+               (rc == 0, tip_at_origin() != old) == (sent, sent), (rc, was))
+        # The ref deleted between the read of its tip and the push: what it held does not go out again.
+        import content_guard
+        real_pushed = content_guard.pushed
+
+        def deleting(*a, **k):
+            content_guard.pushed = real_pushed
+            git("update-ref", "-d", f"refs/heads/{STATE_REF}", cwd=str(bare))
+            return real_pushed(*a, **k)
+        ok("null: the state before holds the old file", git("log", "--format=%h", STATE_REF, "--", "old.md", cwd=str(bare)).strip() != "")
+        content_guard.pushed = deleting
+        roster["groups"][0]["brief"] = "fixture group A, once more"
+        roster_path.write_text(json.dumps(roster, indent=1) + "\n", encoding="utf-8")
+        try:
+            rc = main(common + ["--push"])
+        finally:
+            content_guard.pushed = real_pushed
+        ok("over a state ref deleted before the push, a fresh state is sent and nothing the ref held",
+           rc == 0 and git("log", "--format=%h", STATE_REF, "--", "old.md", cwd=str(bare)).strip() == "", rc)
 
         # --- the push race (R10-STATE-DOCS-PUSH-RACE) ---------------------------
         # A rival lands on the state ref INSIDE this run's generation window (the
-        # real one takes ~30 s): the hook below pushes a rival commit to origin
+        # real one takes ~30 s). The hook below pushes a rival commit to origin
         # from a second clone each time generate() runs, up to `times` times.
         rival = root / "rival"
         throwaway_git_clone(bare, rival, "-q")
@@ -987,7 +1032,7 @@ def self_test() -> int:
 
     # --- the beat (R9-RO-14) -----------------------------------------------
     # The three arms the issue names, each driven through `beat --once` with
-    # the tip file the loop keeps its memo in: a moved tip regenerates and
+    # the tip file the loop keeps its memo in. A moved tip regenerates and
     # pushes exactly once, an unchanged tip writes nothing at all, and a
     # refused push leaves the tip unrecorded so the next pass retries. The
     # loop is `while True` around this same pass, so a mutation of the memo
@@ -1215,7 +1260,7 @@ def self_test() -> int:
 
         # ARM 5 (O17) -- no --roster-ref: every generator, run standalone in
         # the driver, reads the ROUND's roster branch (handoff/audit-r9-roster
-        # here, set at the fixplan tip, whose stage main never got); with that
+        # here, set at the fixplan tip, whose stage main never got). With that
         # ref absent each reads main's stage and says why on stderr.
         git("-C", str(bare), "update-ref", "refs/heads/handoff/audit-r9-roster",
             git("-C", str(bare), "rev-parse",
@@ -1227,10 +1272,9 @@ def self_test() -> int:
 
         def standalone(script: str) -> tuple[str, str]:
             out = root / f"arm5-{script}.md"
-            extra = (["--offline", "--pr-state", str(prstate)]
+            extra = (["--repo", "fixture/state", "--offline", "--pr-state", str(prstate)]
                      if script == "resume_doc.py" else [])
-            r = subprocess.run([sys.executable, str(SEAT / script), "--repo",
-                                "fixture/state", "--out", str(out), *extra],
+            r = subprocess.run([sys.executable, str(SEAT / script), "--out", str(out), *extra],
                                cwd=str(drv), capture_output=True, text=True)
             return (out.read_text(encoding="utf-8") if out.exists() else
                     f"rc {r.returncode}"), r.stderr
@@ -1250,7 +1294,7 @@ def self_test() -> int:
 
     # --- the roster-sync step (--apply) ------------------------------------
     # A beat --apply derives the factual half of resume.stage from a pull
-    # request read: a merged PR makes its group done at the merge commit, an
+    # request read. A merged PR makes its group done at the merge commit, an
     # open one makes it in-progress, a deferred stage is left alone. Without
     # --apply the roster branch is not written at all (the null control), and
     # a second applying pass rewrites nothing (the round-trip rule).
@@ -1350,7 +1394,7 @@ def self_test() -> int:
         ok("sync arm 3: and moves nothing (byte-identical roster)",
            roster_tip() == tip and roster_bytes() == before)
         # ARM 4 -- a ref-lock race in the sync pass's fetch (another process
-        # moved a remote-tracking ref mid-fetch) must not end the beat: one
+        # moved a remote-tracking ref mid-fetch) must not end the beat. One
         # race is retried inside the pass; a race outlasting the bound is a
         # refused pass (rc 2, retried at the next interval), not a traceback.
         re_ = roster_sync.roster_edit

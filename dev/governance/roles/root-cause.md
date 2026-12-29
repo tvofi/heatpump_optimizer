@@ -65,9 +65,8 @@ countermeasure that fails the test and is built anyway is a defect of its own.
   last**; a later rung states why each earlier one is not possible (a product
   check is exempt). A new refusal prints its own repair command and shows its
   refusal count on the last 20 healthy heads (a shadow run) before it gates.
-- **If it is a check, test, lane or hook, demonstrate it failing on the defect
-  and passing once fixed**, both runs in the report; `defect-root-cause.md`
-  names the shapes this repository has already produced.
+- If it is a check, test, lane or hook, follow `defect-root-cause.md`
+  ("A detector must be shown to detect").
 - Null-control it: show it does not fire on a healthy tree, and does not go
   green by skipping.
 - It obeys the ratchet, and **policy changes only with the owner's approval**

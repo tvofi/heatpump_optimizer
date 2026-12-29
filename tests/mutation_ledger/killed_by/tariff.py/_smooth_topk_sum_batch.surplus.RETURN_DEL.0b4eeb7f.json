@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/tariff.py:_smooth_topk_sum_batch.surplus RETURN_DEL 0b4eeb7f",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        return row_sums(_logistic_weights(x, level[:, None], scale[:, None])) - k",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=4."
+}

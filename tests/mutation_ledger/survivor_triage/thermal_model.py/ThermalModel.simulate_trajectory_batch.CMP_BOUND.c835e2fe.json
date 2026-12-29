@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:ThermalModel.simulate_trajectory_batch CMP_BOUND c835e2fe",
+  "old": "                    if not throttled and peak[i] > sure * (ceiling_c - T_slab.max()):",
+  "reason": "`>` made `>=` differs only where the batch's peak heat equals the certified heat: `direct_limits` certifies that much with a 1e-9 margin, so the law the mutant then calls refuses exactly 0 in every row.",
+  "verdict": "equivalent"
+}

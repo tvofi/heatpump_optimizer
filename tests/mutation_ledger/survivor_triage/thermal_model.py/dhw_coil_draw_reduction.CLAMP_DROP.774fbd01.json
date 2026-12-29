@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:dhw_coil_draw_reduction CLAMP_DROP 774fbd01",
+  "old": "    t_in = min(t_in, dhw_setpoint)",
+  "reason": "Equivalent (CLAMP_DROP): two lines below, `reduced = draw_kw * max(0.0, dhw_setpoint - t_in) / span` clamps any `t_in > dhw_setpoint` to `0.0`, matching `t_in = dhw_setpoint`, and leaves `t_in <= dhw_setpoint` unchanged.",
+  "verdict": "equivalent"
+}

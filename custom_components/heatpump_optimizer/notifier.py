@@ -28,17 +28,22 @@ holds its clock and writes it through ``issues.set_issue``.
 from __future__ import annotations
 
 from collections.abc import Callable, Coroutine, Mapping
-from datetime import datetime, timedelta
-from typing import Any, NamedTuple
+from datetime import datetime
+from typing import TYPE_CHECKING, Any, NamedTuple
 
 from homeassistant.core import HomeAssistant
 from homeassistant.util import dt as dt_util
 
 from .const import CONF_FLOOR_RETURN_TEMP_ENTITY, DOMAIN
+from .drift import utc_elapsed_seconds
+from . import plan_rows
 from .payload import InputProblem, Payload
 from .issues import set_issue
 from .wood_fuel import saving_includes_wood
 from .store import QuarantiningStore, load_mapping, save_held
+
+if TYPE_CHECKING:
+    from .coordinator import HeatPumpOptimizerConfigEntry
 
 NOTIFIER_STORE_VERSION = 1
 EVENT_MONTHLY_RECEIPT = f"{DOMAIN}_monthly_receipt"
@@ -121,30 +126,18 @@ def _monthly_receipt(data: Payload) -> Detected:
     })}
 
 
-def _comfort_cause(data: Payload, when: Any) -> str | None:
-    """The coldest step's published reason, when the plan carries one."""
-    plan = data.get("space_plan")
-    if not isinstance(plan, dict):
-        return None
-    for step in plan.get("forecast") or []:
-        if isinstance(step, dict) and step.get("t") == when:
-            reason = step.get("reason")
-            return reason if isinstance(reason, str) and reason else None
-    return None
-
-
 def _comfort(data: Payload) -> Detected:
-    floor = data.get("min_temperature")
-    steps = data.get("schedule")
-    if floor is None or steps is None:
+    floor, horizon = data.get("min_temperature"), plan_rows.horizon_of(data)
+    if floor is None or "horizon" not in data:
         return None
     cold = [
-        (float(t), step.get("time")) for step in steps
-        if isinstance(t := step.get("room_temp"), (int, float))
+        (float(room), at, why)
+        for at, room, why in zip(horizon.get("t", ()), horizon.get("room", ()), horizon.get("space_reason", ()))
+        if isinstance(room, (int, float))
     ]
     if not cold:
         return {}
-    low, when = min(cold, key=lambda step: step[0])
+    low, when, cause = min(cold, key=lambda step: step[0])
     if low >= floor:
         return {}
     return {"comfort": Occurrence(EVENT_COMFORT_AT_RISK, "at_risk", {
@@ -152,7 +145,7 @@ def _comfort(data: Payload) -> Detected:
         "at": when,
         "floor_c": floor,
         "peak_guard_suppressing": bool(data.get("peak_guard_suppressing")),
-        "cause": _comfort_cause(data, when),
+        "cause": cause or None,
     })}
 
 
@@ -235,7 +228,7 @@ def floor_return_silence(
     if problem is None:
         return None, None
     since = since or now
-    if now - since < timedelta(minutes=FLOOR_RETURN_SILENT_MINUTES):
+    if utc_elapsed_seconds(now, since) < FLOOR_RETURN_SILENT_MINUTES * 60.0:
         return since, None
     return since, {
         "entity_id": str(problem.get("entity_id") or ""),
@@ -246,8 +239,9 @@ def floor_return_silence(
 class FloorReturnWatch:
     """Keeps :func:`floor_return_silence`'s clock and writes its repair."""
 
-    def __init__(self, hass: HomeAssistant) -> None:
+    def __init__(self, hass: HomeAssistant, entry_id: str | None = None) -> None:
         self._hass = hass
+        self._entry_id = entry_id
         self._since: datetime | None = None
 
     def handle(self, data: Payload, now: datetime | None = None) -> None:
@@ -260,7 +254,7 @@ class FloorReturnWatch:
         )
         set_issue(
             self._hass, ISSUE_FLOOR_RETURN_SILENT, found is not None,
-            placeholders=found,
+            placeholders=found, entry_id=self._entry_id,
         )
 
 
@@ -331,7 +325,7 @@ class Notifier:
 
 
 async def async_setup_notifier(
-    hass: HomeAssistant, entry: Any, coordinator: Any
+    hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, coordinator: Any
 ) -> None:
     """Start the entry's notifier and drop it with the entry."""
     notifier = Notifier(
@@ -342,7 +336,7 @@ async def async_setup_notifier(
         ),
     )
     await notifier.async_load()
-    floor_return = FloorReturnWatch(hass)
+    floor_return = FloorReturnWatch(hass, entry.entry_id)
 
     def _on_update() -> None:
         if coordinator.data is not None:

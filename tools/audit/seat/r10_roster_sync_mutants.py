@@ -3,14 +3,18 @@
 
     python3 tools/audit/seat/r10_roster_sync_mutants.py [plant ...]
     python3 tools/audit/seat/r10_roster_sync_mutants.py --null
+    python3 tools/audit/seat/r10_roster_sync_mutants.py --self-test
 
 One line per plant: `RESULT mutant=<name> rc=<rc> fails=<n>`, then the failing
 check names the self-test printed. Each plant is an exact one-occurrence
-replacement in `roster_sync.py`; the driver applies one, runs the reconciler's
-own self-test (`run_self_test`, offline), restores the file byte for byte, and
-refuses to start on a dirty tree. Expected: every plant rc=1 with fails>=1 --
-a named FAIL, never a crash. The null run applies nothing and must read
+replacement in `roster_sync.py`, `topic_grammar.py` or `carry_audit.py`; the
+driver applies one, runs the reconciler's own self-test (`run_self_test`,
+offline), restores the file byte for byte, and refuses to start on a dirty
+tree. Expected: every plant rc=1 with fails>=1 -- a named FAIL, never a crash.
+The run exits 1 and names each plant that reads ERR (stale anchor), survives or
+crashes without a FAIL line. The null run applies nothing and must read
 rc=0, fails=0, so a plant's red is attributable to its replacement.
+`--self-test` runs no plant: it checks every anchor still applies.
 
 Plants:
   M1_deferred_overwritten     every stage is treated as derivable, so a
@@ -19,8 +23,9 @@ Plants:
                               stage a queued group derives from is never set.
   M3_merged_without_commit    a MERGED pull request sets `done` but not
                               `resume.commit` at the merge commit.
-  M4_carry_to_done_appended   the done-destination guard is dropped, so a
-                              `Carry: <done group>` lands instead of refusing.
+  M4_carry_to_done_appended   the `carry_receivable` destination guard is
+                              dropped, so a `Carry: <done group>` lands instead
+                              of refusing.
   M5_second_parser            carry_audit's parser is replaced by a line
                               regex, which also reads a quoted marker in a
                               code span.
@@ -72,10 +77,20 @@ Plants:
                               so a legacy-only group projects carries-open,
                               owns its own issue, and is never held.
 """
+import contextlib
+import io
 import subprocess
 import sys
+import tempfile
+from pathlib import Path
+from unittest import mock
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "dev" / "audit" / "harnesses"))
+import mutant_guard  # noqa: E402 -- restores on a kill and refuses a leftover mutant
+
+ROOT = Path(__file__).resolve().parents[3]
 SRC = "tools/audit/seat/roster_sync.py"
+TG = "tools/audit/seat/topic_grammar.py"
 CA = "tools/audit/carry_audit.py"
 RUN = ("import sys; sys.path.insert(0, 'tools/audit/seat'); "
        "import roster_sync; sys.exit(roster_sync.run_self_test())")
@@ -94,7 +109,7 @@ PLANTS = {
               "        changes.append(Change(gid, closed, pr.number, None,\n"
               "                              stage, pr.state))  # M3")],
     "M4_carry_to_done_appended": [
-        (SRC, "                elif not roster_lib.is_open(g):",
+        (SRC, "                elif not roster_lib.carry_receivable(g):",
               "                elif False:  # M4")],
     "M5_second_parser": [
         (SRC, "        result = carry_audit.audit(pr_body(pr, repo, pr_state), [],\n"
@@ -108,11 +123,11 @@ PLANTS = {
         (SRC, "        if not a.apply:",
               "        if False:  # M6")],
     "M7_exact_match_only": [
-        (SRC, "if t and (name == t or name.startswith(t + \"-\"))]",
-              "if t and name == t]  # M7")],
+        (TG, "if t and (name == t or name.startswith(t + \"-\"))]",
+             "if t and name == t]  # M7")],
     "M8_sibling_decides": [
-        (SRC, "                if n == longest:",
-              "                if True:  # M8")],
+        (TG, "return [gid for n, gid in hits if n == longest]",
+             "return [gid for n, gid in hits]  # M8")],
     "M9_carry_dedupe_dropped": [
         (SRC, "if text in (g.get(\"carry\") or []) or (dest, text) in appends:",
               "if (dest, text) in appends:  # M9")],
@@ -147,8 +162,8 @@ PLANTS = {
         (SRC, "        if not SHA_RE.match(sha):\n            out.append",
               "        if False:  # M19\n            out.append")],
     "M20_shared_topic_first_only": [
-        (SRC, "                    out[gid].append(pr)\n",
-              "                    out[gid].append(pr)\n                    break  # M20\n")],
+        (SRC, "            out[gid].append(pr)\n",
+              "            out[gid].append(pr)\n            break  # M20\n")],
     "M21_live_claim_rewritten": [
         (SRC, "            if stage in roster_lib.LIVE_CLAIM:\n                continue",
               "            if False:  # M21\n                continue")],
@@ -180,17 +195,29 @@ PLANTS = {
 }
 
 
+FILES = sorted({f for edits in PLANTS.values() for f, _, _ in edits})
+
+
+def bad_plants(results):
+    """The names in (name, rc, fails) results that are not a clean kill: rc
+    "ERR" is a stale anchor, rc 0 or no FAIL line a survivor or a crash."""
+    return [name for name, rc, fails in results if rc in ("ERR", 0) or not fails]
+
+
 def run(name, edits):
-    orig = {f: open(f).read() for f in {e[0] for e in edits}}
+    """Apply one plant, run the self-test, restore; returns (name, rc, fails)."""
+    orig = {f: (ROOT / f).read_bytes() for f in {e[0] for e in edits}}
     try:
         for f, old, new in edits:
-            s = open(f).read()
+            s = (ROOT / f).read_text()
             if s.count(old) != 1:
                 print(f"RESULT mutant={name} rc=ERR fails=0\n"
                       f"    anchor not unique in {f}: {old[:70]!r} ({s.count(old)})")
-                return
-            open(f, "w").write(s.replace(old, new))
-        r = subprocess.run([sys.executable, "-c", RUN], capture_output=True,
+                return name, "ERR", 0
+            (ROOT / f).write_text(s.replace(old, new))
+        # -B: a plant of its anchor's length, written in the same second, would
+        # run the bytecode cached for the file it replaced.
+        r = subprocess.run([sys.executable, "-B", "-c", RUN], cwd=ROOT, capture_output=True,
                            text=True, timeout=900)
         lines = (r.stdout + r.stderr).splitlines()
         fails = [ln for ln in lines if ln.startswith("FAIL")]
@@ -200,27 +227,108 @@ def run(name, edits):
         if r.returncode and not fails:
             for ln in lines[-4:]:
                 print("    tail: " + ln[:200])
+        return name, r.returncode, len(fails)
     finally:
         for f, s in orig.items():
-            open(f, "w").write(s)
-    sys.stdout.flush()
+            (ROOT / f).write_bytes(s)
+        sys.stdout.flush()
 
 
-def main():
-    left = subprocess.run(["git", "status", "--short", "--", SRC, CA],
-                          capture_output=True, text=True).stdout
-    if left.strip():
-        sys.exit(f"refusing: {SRC} or {CA} is modified")
-    args = sys.argv[1:]
+def _drive_checks(ck):
+    """run() over a scratch root, and main()'s exits over a stubbed run()."""
+    held = {k: globals()[k] for k in ("ROOT", "run", "modified")}
+    quiet = contextlib.redirect_stdout(io.StringIO())
+    with tempfile.TemporaryDirectory() as d, quiet, contextlib.redirect_stderr(io.StringIO()):
+        try:
+            globals()["ROOT"] = Path(d)
+            p = Path(d, SRC)
+            p.parent.mkdir(parents=True)
+            p.write_text("def run_self_test():\n    x = 1\n    if x != 1:\n        print('FAIL x')\n    return int(x != 1)\n")
+            ran = [run("null", []), run("kill", [(SRC, 'x = 1\n', 'x = 2\n')]), run("stale", [(SRC, "gone", "x")])]
+            restored = p.read_text() == "def run_self_test():\n    x = 1\n    if x != 1:\n        print('FAIL x')\n    return int(x != 1)\n"
+        finally:
+            globals().update(held)
+        exits, armed = {}, []
+        try:
+            first, unplanted, dirty = list(PLANTS)[0], (0, 0), ""
+            globals()["modified"] = lambda: dirty
+            for label, argv, plant, unplanted, dirty in (
+                    ("clean kill", [first], (1, 2), (0, 0), ""), ("survivor", [first], (0, 0), (0, 0), ""),
+                    ("null green", ["--null"], None, (0, 0), ""), ("null red", ["--null"], None, (1, 1), ""),
+                    ("unknown", ["no-such-plant"], (1, 2), (0, 0), ""), ("dirty", [first], (1, 2), (0, 0), " M x")):
+                globals()["run"] = lambda name, edits: (name, *(unplanted if name == "NULL_no_plant" else plant))
+                try:
+                    # The real arm refuses a modified tree, in which this self-test still answers.
+                    with mock.patch.object(mutant_guard, "arm", lambda paths, root: armed.append((label, paths, root))):
+                        exits[label] = main(argv)
+                except SystemExit as e:
+                    exits[label] = e.code if isinstance(e.code, int) else str(e.code).split(":")[0]
+        finally:
+            globals().update(held)
+    ck("run(): the unplanted run is green, a plant is killed with its FAIL, a stale anchor is ERR",
+       ran == [("null", 0, 0), ("kill", 1, 1), ("stale", "ERR", 0)])
+    ck("run(): the file is restored", restored)
+    ck("modified(): answers with git's status text", isinstance(modified(), str))
+    ck("main(): the restore guard is armed over every planted file before a plant, and only then",
+       armed == [(label, FILES, ROOT) for label in ("clean kill", "survivor")])
+    for label, want in [("clean kill", 0), ("survivor", 1), ("null green", 0), ("null red", 1), ("unknown", 2), ("dirty", "refusing")]:
+        ck(f"main(): {label} exits {want}", exits[label] == want)
+
+
+def self_test():
+    passed = failed = 0
+
+    def ck(name, ok):
+        nonlocal passed, failed
+        passed, failed = passed + ok, failed + (not ok)
+        print(f"  {'ok  ' if ok else 'FAIL'} {name}")
+
+    for name, edits in PLANTS.items():
+        texts = {}
+        for f, old, new in edits:
+            text = texts.get(f) or (ROOT / f).read_text()
+            ck(f"{name}: anchor occurs once in {f}", text.count(old) == 1)
+            ck(f"{name}: the plant changes the text", new != old)
+            texts[f] = text.replace(old, new)
+        for f, text in texts.items():
+            try:
+                compile(text, f, "exec")
+                ok = True
+            except SyntaxError:
+                ok = False
+            ck(f"{name}: the mutant parses", ok)
+    for label, result, want in (("a stale anchor", ("p", "ERR", 0), ["p"]),
+                                ("a survivor", ("p", 0, 0), ["p"]),
+                                ("a crash without FAIL", ("p", 1, 0), ["p"]),
+                                ("a clean kill", ("p", 1, 2), [])):
+        ck(f"exit rows: {label}", bad_plants([result]) == want)
+    _drive_checks(ck)
+    print(f"r10_roster_sync_mutants self-test: {passed + failed} checks, {failed} failed")
+    return 1 if failed else 0
+
+
+def modified():
+    return subprocess.run(["git", "status", "--short", "--", *FILES], cwd=ROOT,
+                          capture_output=True, text=True).stdout.strip()
+
+
+def main(args):
+    if args == ["--self-test"]:
+        return self_test()
+    chosen = mutant_guard.select(PLANTS, [] if args == ["--null"] else args)
+    if modified():
+        sys.exit(f"refusing: one of {', '.join(FILES)} is modified")
     if args == ["--null"]:
-        run("NULL_no_plant", [])
-        return
-    for name in args or list(PLANTS):
-        run(name, PLANTS[name])
-    left = subprocess.run(["git", "status", "--short", "--", SRC, CA],
-                          capture_output=True, text=True).stdout
-    print("restored" if not left.strip() else "NOT RESTORED:\n" + left)
+        _, rc, fails = run("NULL_no_plant", [])
+        return 1 if rc != 0 or fails else 0
+    mutant_guard.arm(FILES, root=ROOT)
+    results = [run(name, PLANTS[name]) for name in chosen]
+    left = modified()
+    print("restored" if not left else "NOT RESTORED:\n" + left)
+    bad = bad_plants(results)
+    print(f"plants: {len(results)}, bad: {', '.join(bad) or 'none'}")
+    return 1 if bad or left else 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main(sys.argv[1:]))

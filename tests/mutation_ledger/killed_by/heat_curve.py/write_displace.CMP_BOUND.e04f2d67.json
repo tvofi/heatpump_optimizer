@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/heat_curve.py:write_displace CMP_BOUND e04f2d67",
+  "killed_by": "tests/features_model.py",
+  "old": "    log_held(entry, \"heat_curve_not_held\", held.misses >= 2,",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`log_held(entry, \"heat_curve_not_held\", held.misses > 2,`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=3."
+}

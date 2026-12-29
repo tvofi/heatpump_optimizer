@@ -129,11 +129,9 @@ on:
         type: string
         default: ""
 
-# Minimal for the task: reading the tree and uploading the SARIF. A callee job
-# without its own block receives this floor, capped by the caller's grant.
-permissions:
-  contents: read
-  security-events: write
+# Nothing is granted at the workflow level; job `analyze` declares its own
+# minimal permissions, capped by the caller's grant.
+permissions: {}
 
 jobs:
   analyze:
@@ -142,6 +140,9 @@ jobs:
     # `skip` skips, so an empty or missing entry analyzes.
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
     # The cap is per leg, read from the matrix `include` entries below.
     # python 165, actions and javascript-typescript 45. `Analyze (python)` is a
     # required context, so a capped (cancelled) python job reddens main's gate.
@@ -236,7 +237,7 @@ jobs:
 
       - name: Upload the stand-in under this leg's category
         if: steps.standin.outputs.ok == 'true'
-        uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
         with:
           sarif_file: ${{ runner.temp }}/stand-in.sarif
           category: "/language:${{ matrix.language }}"
@@ -245,7 +246,7 @@ jobs:
       # is compiled, so no build step runs between init and analyze.
       - name: Initialize CodeQL
         if: steps.standin.outputs.ok != 'true'
-        uses: github/codeql-action/init@819595899d1cfe1cc8699600736abce75d59edb3 # v4
+        uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
         with:
           languages: ${{ matrix.language }}
           queries: security-extended
@@ -259,7 +260,7 @@ jobs:
 
       - name: Perform CodeQL Analysis
         if: steps.standin.outputs.ok != 'true'
-        uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3 # v4
+        uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
         with:
           category: "/language:${{ matrix.language }}"
 

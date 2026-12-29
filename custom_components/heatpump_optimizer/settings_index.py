@@ -27,15 +27,20 @@ from typing import TYPE_CHECKING, Any, Final, NamedTuple
 
 import voluptuous as vol
 
+from homeassistant.config_entries import OptionsFlow
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import selector
-from homeassistant.helpers.translation import async_get_translations
+from homeassistant.helpers.translation import async_get_cached_translations, async_get_translations
 
-from .const import CONF_AFTER_SAVE, DOMAIN
+from .const import (
+    CONF_AFTER_SAVE, CONF_SOLAR_APERTURE_LEARNING_ENABLED,
+    DEFAULT_SOLAR_APERTURE_LEARNING_ENABLED, DOMAIN, SOLAR_APERTURE_MIN_SAMPLES, finite_float,
+)
 
 if TYPE_CHECKING:
     from homeassistant.config_entries import ConfigFlowResult
 
+    from . import HeatPumpOptimizerConfigEntry
     from .config_flow import HeatPumpOptimizerOptionsFlow as _OptionsFlow
 
 _LOGGER = logging.getLogger(__name__)
@@ -142,6 +147,44 @@ async def load_translations(hass: HomeAssistant, flow_type: str) -> dict[str, st
         return {}
 
 
+#: What the errors naming a field and its range read, and the form errors that do.
+REFUSED_PLACEHOLDER: Final = "refused_fields"
+_NAMING_ERRORS: Final = frozenset({"stored_value_out_of_range", "scenario_invalid_number"})
+
+
+def named_range(label: str, low: float | None = None, high: float | None = None, unit: str | None = None,
+                options: Sequence[str] = ()) -> str:
+    """A setting and what it accepts, as an error names it: ``Max power (1 – 20 kW)``."""
+    if low is not None and high is not None:
+        accepts = f"{low:g} – {high:g}"
+    elif low is not None or high is not None:
+        accepts = f"≥ {low:g}" if low is not None else f"≤ {high:g}"
+    else:
+        return f"{label} ({', '.join(options)})" if options else label
+    return f"{label} ({accepts} {unit})" if unit else f"{label} ({accepts})"
+
+
+def refused_fields(flow: Any, step_id: str | None, schema: vol.Schema, errors: Mapping[str, str]
+                   ) -> dict[str, str]:
+    """The placeholder naming each field of ``schema`` a ``_NAMING_ERRORS`` code
+    refuses, by label and declared range (D4-s2-04); empty when none does.
+
+    A form is shown from a callback, so the labels are the ones already
+    loaded for the server language; a label not loaded yet reads as its key.
+    """
+    flow_type = "options" if isinstance(flow, OptionsFlow) else "config"
+    named: list[str] = []
+    for section, marker, widget in _fields(schema):
+        if errors.get(key := str(marker)) not in _NAMING_ERRORS:
+            continue
+        path = f"component.{DOMAIN}.{flow_type}.step.{step_id}." + (f"sections.{section}." if section else "")
+        label = async_get_cached_translations(
+            flow.hass, flow.hass.config.language, flow_type, DOMAIN).get(f"{path}data.{key}") or key
+        bounds = widget.config if isinstance(widget, selector.NumberSelector) else {}
+        named.append(named_range(label, bounds.get("min"), bounds.get("max"), bounds.get("unit_of_measurement")))
+    return {REFUSED_PLACEHOLDER: ", ".join(named)} if named else {}
+
+
 async def translated_menu(
     hass: HomeAssistant, flow_type: str, step_id: str, labels: Mapping[str, str]
 ) -> dict[str, str]:
@@ -158,32 +201,40 @@ async def translated_menu(
     return {entry: translations.get(f"{prefix}{entry}") or label for entry, label in labels.items()}
 
 
-def _leaves(schema: vol.Schema) -> list[tuple[str | None, Any]]:
-    """``(section, marker)`` per field of a page schema, in render order; the
-    after-save choice is flow control, not a setting."""
-    out: list[tuple[str | None, Any]] = []
+def _fields(schema: vol.Schema) -> list[tuple[str | None, Any, Any]]:
+    """``(section, marker, widget)`` per field of a page schema, in render
+    order; the after-save choice is flow control, not a setting."""
+    out: list[tuple[str | None, Any, Any]] = []
     for marker, value in schema.schema.items():
         inner = getattr(value, "schema", None)
         if isinstance(inner, vol.Schema):
-            out.extend((str(marker), leaf) for _none, leaf in _leaves(inner))
+            out.extend((str(marker), leaf, widget) for _none, leaf, widget in _fields(inner))
         elif str(marker) != CONF_AFTER_SAVE:
-            out.append((None, marker))
+            out.append((None, marker, value))
     return out
 
 
-def _raw(marker: Any, current: Mapping[str, Any]) -> Any:
-    """The stored value, else the default the page pre-fills, else ``None``.
+def field_label(translations: Mapping[str, str], step: str, section: str | None, key: str) -> str:
+    """An options field's label in ``translations``, else its key."""
+    path = f"component.{DOMAIN}.options.step.{step}." + (f"sections.{section}." if section else "")
+    return translations.get(f"{path}data.{key}") or key
 
-    A suggested value is never taken: it is a probe's guess shown in an empty
-    slot, not a setting, so an unmapped slot reads empty.
+
+def _raw(marker: Any, widget: Any, current: Mapping[str, Any]) -> Any:
+    """The stored value, else what the page pre-fills, else ``None``.
+
+    A page pre-fills by a default or by a suggestion. In an entity slot a
+    suggestion is a probe's guess, not a setting, so an unmapped slot reads empty.
     """
     stored = current.get(str(marker))
     if stored not in (None, "", [], {}):
         return stored
     default = getattr(marker, "default", vol.UNDEFINED)
-    if default is vol.UNDEFINED:
+    if default is not vol.UNDEFINED:
+        return default() if callable(default) else default
+    if isinstance(widget, selector.EntitySelector):
         return None
-    return default() if callable(default) else default
+    return (getattr(marker, "description", None) or {}).get("suggested_value")
 
 
 def _text(value: Any) -> str:
@@ -217,13 +268,13 @@ def index(
     for page in pages:
         step = f"{base}{page.step}."
         title = translations.get(f"{step}title") or page.label
-        for section, marker in _leaves(schema_of(page.step, current, hass)):
+        for section, marker, widget in _fields(schema_of(page.step, current, hass)):
             key = str(marker)
             path = f"{step}sections.{section}." if section else step
             found.append(Setting(page.step, title, section and (translations.get(f"{path}name") or section), key,
-                                 translations.get(f"{path}data.{key}") or key,
+                                 field_label(translations, page.step, section, key),
                                  translations.get(f"{path}data_description.{key}") or "", ""))
-            printed.append({key: _raw(marker, current)})
+            printed.append({key: _raw(marker, widget, current)})
     # One single-key map per line, so the key pass redacts a ``TO_REDACT``
     # line whatever the source of its value, and the value pass removes what
     # those lines and the home coordinates hold from every other line.
@@ -339,3 +390,45 @@ def text_step(nodes: Sequence[Any], schema_of: Callable[..., vol.Schema]
                                     description_placeholders={TEXT_PLACEHOLDER: render(settings, menus)})
 
     return step
+
+
+LEARNED_PAGES: Final = ("hot_water_tank", "thermal_model", "thermal_model_zones", "building_preset")
+_LEARNED_TEXT: Final = {
+    "en": {"dhw": "Learned tank heat loss in use: {v:.2f} °C/h ({n} samples).", "hl": "Learned heat-loss factor in use: {v:.2f}x ({n} samples).", "lr": "Learned lower-floor loss ratio in use: {v:.2f}x ({n} samples).", "cop": "Learned COP factor in use: {v:.2f}x ({n} samples).", "sol": "Learned solar factor in use: {v:.2f}x ({n} samples)."},
+    "sv": {"dhw": "Inlärd värmeförlust för tanken i bruk: {v:.2f} °C/h ({n} prov).", "hl": "Inlärd värmeförlustfaktor i bruk: {v:.2f}x ({n} prov).", "lr": "Inlärd förlustkvot för nedervåning i bruk: {v:.2f}x ({n} prov).", "cop": "Inlärd COP-faktor i bruk: {v:.2f}x ({n} prov).", "sol": "Inlärd solfaktor i bruk: {v:.2f}x ({n} prov)."},
+    "de": {"dhw": "Gelernter Speicherwärmeverlust aktiv: {v:.2f} °C/h ({n} Messungen).", "hl": "Gelernter Wärmeverlustfaktor aktiv: {v:.2f}x ({n} Messungen).", "lr": "Gelerntes Verlustverhältnis Untergeschoss aktiv: {v:.2f}x ({n} Messungen).", "cop": "Gelernter COP-Faktor aktiv: {v:.2f}x ({n} Messungen).", "sol": "Gelernter Solarfaktor aktiv: {v:.2f}x ({n} Messungen)."},
+    "fi": {"dhw": "Opittu varaajan lämpöhäviö käytössä: {v:.2f} °C/h ({n} näytettä).", "hl": "Opittu lämpöhäviökerroin käytössä: {v:.2f}x ({n} näytettä).", "lr": "Opittu alakerran häviösuhde käytössä: {v:.2f}x ({n} näytettä).", "cop": "Opittu COP-kerroin käytössä: {v:.2f}x ({n} näytettä).", "sol": "Opittu aurinkokerroin käytössä: {v:.2f}x ({n} näytettä)."},
+    "nb": {"dhw": "Innlært varmetap for tank i bruk: {v:.2f} °C/h ({n} målinger).", "hl": "Innlært varmetapsfaktor i bruk: {v:.2f}x ({n} målinger).", "lr": "Innlært tapsforhold for underetasje i bruk: {v:.2f}x ({n} målinger).", "cop": "Innlært COP-faktor i bruk: {v:.2f}x ({n} målinger).", "sol": "Innlært solfaktor i bruk: {v:.2f}x ({n} målinger)."},
+    "da": {"dhw": "Indlært varmetab for beholder i brug: {v:.2f} °C/h ({n} målinger).", "hl": "Indlært varmetabsfaktor i brug: {v:.2f}x ({n} målinger).", "lr": "Indlært tabsforhold for underetage i brug: {v:.2f}x ({n} målinger).", "cop": "Indlært COP-faktor i brug: {v:.2f}x ({n} målinger).", "sol": "Indlært solfaktor i brug: {v:.2f}x ({n} målinger)."},
+}
+
+
+def learned_note(hass: Any, entry: HeatPumpOptimizerConfigEntry, step_id: str, *, two_zone: bool = False) -> str:
+    data = getattr(getattr(entry, "runtime_data", None), "data", None)
+    if not isinstance(data, Mapping):
+        return ""
+    merged = {**(getattr(entry, "data", None) or {}), **(getattr(entry, "options", None) or {})}
+    sol_on = bool(merged.get(CONF_SOLAR_APERTURE_LEARNING_ENABLED, DEFAULT_SOLAR_APERTURE_LEARNING_ENABLED))
+    lang = (hass.config.language or "en").split("-")[0]
+    text = _LEARNED_TEXT.get(lang, _LEARNED_TEXT["en"])
+    raw_sol = data.get("solar_aperture")
+    sol: Mapping[str, Any] = raw_sol if isinstance(raw_sol, Mapping) else {}
+    sol_row = ("sol", sol.get("scale"), sol.get("samples") if sol_on else 0, SOLAR_APERTURE_MIN_SAMPLES)
+    rows = {
+        "hot_water_tank": (("dhw", data.get("dhw_cooling_rate"), data.get("dhw_cooling_samples"), 1),),
+        "thermal_model": (
+            ("hl", data.get("house_heat_loss_scale"), 0 if two_zone else data.get("house_heat_loss_samples"), 1),
+            ("cop", data.get("cop_scale"), 0 if data.get("cop_basis") == "map" else data.get("cop_samples"), 1),
+        ),
+        "thermal_model_zones": (
+            ("hl", data.get("house_heat_loss_scale"), data.get("house_heat_loss_samples"), 1),
+            ("lr", data.get("lower_floor_loss_ratio"), data.get("lower_floor_loss_samples"), 1),
+            sol_row,
+        ),
+        "building_preset": (sol_row,),
+    }[step_id]
+    return "\n".join(
+        text[k].format(v=num, n=int(cnt))
+        for k, v, n, need in rows
+        if (num := finite_float(v)) is not None and (cnt := finite_float(n)) is not None and cnt >= need
+    )

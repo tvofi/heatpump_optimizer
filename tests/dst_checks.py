@@ -15,7 +15,7 @@ from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 from zoneinfo import ZoneInfo
 
-from harness import CapturingOptimizer, FakeEntry, FakeHass, FakeState, Results
+from harness import LEARNERS_CODE, learners_of, CapturingOptimizer, FakeEntry, FakeHass, FakeState, Results, learn_lower
 from profiles import solve_inputs  # noqa: E402
 
 import numpy as np
@@ -23,6 +23,7 @@ import numpy as np
 from homeassistant.util import dt as dt_util
 
 from heatpump_optimizer import const
+import solve_state  # noqa: E402,F401  (setters for the pipeline's read-only names)
 from heatpump_optimizer import (
     _handover_stamps,
     _plan_handovers,
@@ -109,14 +110,14 @@ coord._prices = [
 ]
 
 # The solve's optimizer, wrapped so the plan echoes the inputs it was handed.
-from heatpump_optimizer import coordinator as _dst_cmod  # noqa: E402
+from heatpump_optimizer.solve_pipeline import SolvePipeline as _DstPipeline  # noqa: E402
 
-_dst_warm = _dst_cmod._warm_seeded
-_dst_cmod._warm_seeded = lambda c, opt: CapturingOptimizer(_dst_warm(c, opt))
+_dst_warm = _DstPipeline._optimizer
+_DstPipeline._optimizer = lambda p, record: CapturingOptimizer(_dst_warm(p, record))
 try:
     asyncio.run(coord.async_run_optimization())
 finally:
-    _dst_cmod._warm_seeded = _dst_warm
+    _DstPipeline._optimizer = _dst_warm
 result = coord._optimization_result
 
 R.check(
@@ -205,10 +206,10 @@ for window in (15, 30, 60):
     for day in _days:
         # Walk the day by REAL elapsed time (UTC instants converted back to
         # local), not by wall-clock timedelta: only the real walk visits the
-        # autumn fold's second 02:xx pass with fold=1 — the form
+        # autumn fold's second 02:xx pass with fold=1. That is the form
         # ``dt_util.now()`` actually returns there, and the one place a
-        # fold-dropping snap silently merges two metered hours into one
-        # window key. The first version of this check walked wall time and
+        # fold-dropping snap silently merges two metered hours into one window
+        # key. The first version of this check walked wall time and
         # stripped ``fold`` before comparing, which is precisely the
         # difference that was load-bearing.
         start_utc = day.astimezone(timezone.utc)
@@ -674,10 +675,10 @@ R.check(
 R.section("age seams across the DST transitions (#1299)")
 
 # Every seam below subtracts two datetimes that carry Home Assistant's
-# single process-wide ZoneInfo instance, and CPython resolves subtraction
-# of two aware datetimes that SHARE one tzinfo object as naive wall-clock
-# subtraction -- so an age spanning a transition is off by the offset
-# delta (1 h here). A true 2 h fold-night outage therefore reads 60 min
+# single process-wide ZoneInfo instance. CPython resolves subtraction of two
+# aware datetimes that SHARE one tzinfo object as naive wall-clock subtraction,
+# so an age spanning a transition is off by the offset delta (1 h here). A
+# true 2 h fold-night outage therefore reads 60 min
 # old, under the 90-minute stale floor, and a dead plan keeps actuating;
 # the spring gap over-reads by the same hour; a backward clock step
 # publishes negative weather staleness. The null control throughout is
@@ -844,13 +845,13 @@ R.check(
 # The plan-step walk in ``_async_drive_pumps`` derives the pump's step
 # index from ``now - timestamps[0]`` -- the same shared-ZoneInfo shape.
 # The schedule is ON exactly for the steps the fold's 1 h wall error
-# lands on (steps 4-7 of the quarter grid): the naive walk stops there
-# while the true 2 h walk has left them, so at the bug the pump is
-# commanded ON by an hour-old step. Warm zones and a mild outdoor keep
+# lands on (steps 4-7 of the quarter grid). The naive walk stops there while
+# the true 2 h walk has left them, so at the bug the pump is commanded ON by
+# an hour-old step. Warm zones and a mild outdoor keep
 # every comfort rail out of the decision, so the command follows the plan.
 async def _pump_command(night):
     coord = _age_coord({const.CONF_SPACE_PUMP_ENTITY: "switch.space"})
-    coord.hass.states.set("switch.space", "on")  # delivers_to: a stateless entity gets no write
+    coord.hass.states.set("switch.space", FakeState("on"))  # delivers_to: a stateless entity gets no write
     schedule = [1.0 if 4 <= i < 8 else 0.0 for i in range(96)]
     try:
         dt_util.freeze(night[0])
@@ -998,8 +999,8 @@ R.section("the forecast grid after the transition (round-9 D14-s4-01)")
 # The #243 grid checks above solve at 00:07, before either transition, so
 # ``step_offset`` is 0 and the seam that measures it is never exercised.
 # After the transition, ``now - midnight`` read as wall clock is an hour off
-# the true elapsed time (spring 12:07 is 11 h 07 min after a CET midnight),
-# so the grid walked from midnight in UTC starts four quarters off ``now``.
+# the true elapsed time (spring 12:07 is 11 h 07 min after a CET midnight). The
+# grid walked from midnight in UTC therefore starts four quarters off ``now``.
 _post = {}
 for _label, _day in _DST_DAYS:
     _now = _day.replace(hour=12, minute=7)
@@ -1112,9 +1113,10 @@ R.section("the UTC helpers themselves across both transitions (round-9 P7)")
 
 # The tracer below judges arithmetic on zoned stamps. Once a helper has
 # relabelled a stamp as UTC there is no zoned operation left to judge, so an
-# error inside ``utc_elapsed_seconds`` or ``utc_shift`` is invisible to it
-# (fix review of #1722: ``replace(tzinfo=UTC)`` for ``astimezone(UTC)`` put
-# the P7 bug back with every check green). These pin the helpers directly.
+# error inside ``utc_elapsed_seconds`` or ``utc_shift`` is invisible to it. A
+# fix review of #1722 noted that ``replace(tzinfo=UTC)`` for
+# ``astimezone(UTC)`` put the P7 bug back with every check green. These pin the
+# helpers directly.
 from heatpump_optimizer.drift import utc_shift  # noqa: E402
 
 
@@ -1183,9 +1185,9 @@ R.section("the DST tracer over replayed transition days (round-9 P7 barrier)")
 
 # The class barrier for P7 (#1665): the committed replay day, shifted onto
 # two transition days and a plain one, runs through ``replay.run_fixture``
-# -- the real ``_async_update_data`` and every published entity -- with the
-# clock Home Assistant hands out wrapped so every datetime it returns is
-# traced. A subtraction of two stamps sharing the zone, or a ``+ timedelta``
+# (the real ``_async_update_data`` and every published entity). The clock Home
+# Assistant hands out is wrapped so every datetime it returns is traced. A
+# subtraction of two stamps sharing the zone, or a ``+ timedelta``
 # on one, whose result differs from the true (UTC) arithmetic is a wall-clock
 # seam, keyed on (file, function). The static enumerator cannot see a site
 # whose operands it does not name (``result.timestamps``); this reads what
@@ -1344,9 +1346,9 @@ def _traced_replay(
     """The three days through the traced clock: (cycles, failed, seams) each.
 
     ``options`` is laid over the fixture's entry options (a configured seam is
-    reached only when its option is on); ``before_cycle(coordinator, day, n)``
+    reached only when its option is on). ``before_cycle(coordinator, day, n)``
     is awaited ahead of cycle ``n`` (a manual plan applied by the real
-    service); ``solve_fails`` names the cycles whose solve raises, so the plan
+    service). ``solve_fails`` names the cycles whose solve raises, so the plan
     keeps its earlier stamps and the next cycles read them across the
     transition. A seam is keyed by (file, function), as the tracer reports it.
     """
@@ -1514,9 +1516,9 @@ R.check(
 # ---------------------------------------------------------------------------
 # The two arms the first tracer lacked (#1756). The run above replays one
 # configuration with every solve succeeding, so it is blind in two ways its
-# own barrier text did not name (RCA-BULK-1 section 1): a seam reached only
-# through an option, and a seam that executes but whose operands never
-# straddle the transition. Each arm answers one.
+# own barrier text did not name (RCA-BULK-1 section 1). One blind spot is a
+# seam reached only through an option; the other is a seam that executes but
+# whose operands never straddle the transition. Each arm answers one.
 # ---------------------------------------------------------------------------
 R.section("the manual override lasts its stated length in true time (#1756, D9)")
 
@@ -1583,7 +1585,7 @@ R.check(
 
 # ``channel_pins`` judges a step by overlap with ``[ref, ref + step)``. The
 # step 02:45 CEST on the autumn day ends at 02:00 CET, a true quarter hour
-# later; wall-added it ends at 03:00 CET, an hour and a quarter later, and a
+# later. Wall-added it ends at 03:00 CET, an hour and a quarter later, and a
 # slot starting at 02:30 CET (30 true minutes after the step ended) then
 # overlaps it and pins it on.
 _pin_step = datetime(2026, 10, 25, 2, 45, tzinfo=STHLM)  # fold 0: 00:45Z
@@ -1718,7 +1720,7 @@ for _label, _l, _n in (
 _arb_held = _arbiter.ArbiterState()
 _real_issues = _arbiter.issues
 _arbiter.issues = SimpleNamespace(create_issue=lambda *a, **k: None)
-_arbiter._not_held(SimpleNamespace(hass=None), _arb_held, "mode", {"entity": "x", "observed": "x", "value": "x"}, _FOLD_LAST)
+_arbiter._not_held(SimpleNamespace(hass=None, entry_id="dst"), _arb_held, "mode", {"entity": "x", "observed": "x", "value": "x"}, _FOLD_LAST)
 _arbiter.issues = _real_issues
 _retry_min = (_arb_held.retry["mode"].astimezone(UTC) - _FOLD_LAST_S).total_seconds() / 60.0
 R.check(
@@ -1734,7 +1736,7 @@ R.check(
 
 # The arbiter's two other seams: the echo grace in ``hold`` and the retry gate
 # in ``_write``. A write at 02:59 CEST read back at 02:00 CET is a true 60 s,
-# past the 20 s grace, though the wall difference is -3540 s; a retry stamped
+# past the 20 s grace, though the wall difference is -3540 s. A retry stamped
 # 5 true minutes after a 02:58 CEST failure is labelled 02:03 CET, which the
 # wall clock has already passed.
 _arb_hass = FakeHass()
@@ -1863,7 +1865,7 @@ _c = _fold_coord(_hass, compressor_freq_entity="number.freq", freq_control_mode=
 _c._measured_power = 2.0
 _c._current_action = {"power": 1.5, "dhw_power": 0.5}
 for _ in range(FREQ_MIN_SAMPLES + 1):
-    _c._freq_map.observe(45.0, 2.0, 20.0, 120.0)
+    learners_of(_c).freq_map.observe(45.0, 2.0, 20.0, 120.0)
 _c._freq_last_write = _FOLD_LAST
 asyncio.run(_c._command_frequency())
 R.check(
@@ -2001,7 +2003,8 @@ R.check(
 )
 # legionella credited-since-start: a cycle credited 20 true minutes after the boost began
 _g = _leg_guard({const.CONF_DHW_TEMP_ENTITY: "sensor.dhw"})
-_g.boost_active, _g.boost_peak = True, 60.0
+_g.boost_active = True
+_g.cycle.peak = 60.0
 _g.boost_started = datetime(2026, 10, 25, 2, 50, tzinfo=STHLM)
 _g.last_cycle = datetime(2026, 10, 25, 2, 10, tzinfo=STHLM, fold=1)
 _g._drive_switch = _noop_drive
@@ -2103,7 +2106,7 @@ def _house_dt(prev, now, lower):
         slab_temperature=27.0,
         outdoor_temperature=-5.0,
     )
-    c._last_house_sample, c._last_house_sample_time = base, prev
+    learners_of(c)._last_house_sample, learners_of(c)._last_house_sample_time = base, prev
     c._current_state = replace(
         base,
         lower_floor_temperature=19.9,
@@ -2127,8 +2130,8 @@ def _house_dt(prev, now, lower):
     c._thermal_model.simulate_step = _sim
     dt_util.freeze(now)
     asyncio.run(
-        c._async_learn_lower_floor_loss(c._close_fabric_interval()) if lower
-        else c._async_learn_house_heat_loss(c._close_fabric_interval())
+        learn_lower(c, learners_of(c)._close_interval()) if lower
+        else learners_of(c)._async_learn_house(learners_of(c)._close_interval())
     )
     dt_util.freeze(None)
     return seen
@@ -2150,21 +2153,21 @@ for _lower, _name in ((False, "house"), (True, "lower-floor")):
 
 _c = _fold_coord()
 _rates: list = []
-_c._buffer_cooling_bounds = lambda: (0.0, 1e9)
-_c._apply_buffer_cooling_rate = lambda r: _rates.append(r)
+learners_of(_c)._buffer_bounds = lambda: (0.0, 1e9)
+learners_of(_c)._apply_buffer_rate = lambda r: _rates.append(r)
 
 
 async def _no_save():
     return None
 
 
-_c._async_save_thermal_learning = _no_save
+learners_of(_c).async_save = _no_save
 _c._learning_frozen = lambda *a, **k: None
 _c._current_action = {"power": 0.0}
-_c._last_buffer_temp_sample, _c._last_buffer_sample_time = 50.0, _FOLD_LAST
-_c._buffer_heating_since_sample = False
+learners_of(_c)._last_buffer_temp_sample, learners_of(_c)._last_buffer_sample_time = 50.0, _FOLD_LAST
+learners_of(_c)._buffer_heating_since_sample = False
 dt_util.freeze(_FOLD_NOW)
-asyncio.run(_c._async_learn_buffer_cooling(48.0))
+asyncio.run(learners_of(_c).async_learn_buffer(48.0))
 dt_util.freeze(None)
 R.check(
     "buffer cooling learner: a sample a true hour on across the fold is accepted",
@@ -2268,9 +2271,10 @@ R.check(
     abs(_away_state.hours_until_return - 4.0) < 1e-9,
     f"{_away_state.hours_until_return}",
 )
-# sysid's sample series and the typed wood slots: the same instants, labelled in the shared
-# zone across the fold (01:00Z falls between 02:45 CEST and 02:00 CET), must give the
-# result the UTC-labelled stamps give, since those subtract as true time.
+# sysid's sample series and the typed wood slots: the same instants are
+# labelled in the shared zone across the fold (01:00Z falls between 02:45
+# CEST and 02:00 CET). They must give the result the UTC-labelled stamps
+# give, since those subtract as true time.
 _SID_START = datetime(2026, 10, 24, 22, 30, tzinfo=timezone.utc)
 
 
@@ -2425,10 +2429,10 @@ def _ec_cut_at(arm_at, switch_since, reading_at):
     """Arm at ``arm_at``, read 22.5 degC at ``reading_at``: (turn_off count, why held)."""
     held = _ec.CutoffState()
     hass, inp = _ec_world(arm_at - timedelta(minutes=5), switch_since)
-    cfg = SimpleNamespace(get_comfort_temp=lambda hour, when=None: 21.0)
+    cfg = SimpleNamespace(zones=(), zone_bands=(), zone_shift_c=0.0, away_until=None, get_comfort_temp=lambda hour, when=None: 21.0)
     dt_util.freeze(arm_at)
     inp = replace(inp, opt_config=cfg)
-    asyncio.run(_ec.arm(held, lambda: inp, _EcBoost(), lambda _f: None, dt_util.now(), entry=FakeEntry()))
+    asyncio.run(_ec.arm(held, lambda: inp, _EcBoost(), lambda _f: None, dt_util.now(), entry=FakeEntry(), spawn=lambda coro, **_k: hass.async_create_task(coro)))
     dt_util.freeze(reading_at)
     _ec.on_room_event(held, held.wiring, SimpleNamespace(
         data={"new_state": FakeState("22.5", unit="°C")}))
@@ -2481,12 +2485,13 @@ class _C2238Gate(Exception):
 
 
 # P2: a fabric-loss residual too large to be a heat-loss error -- both loss
-# learners consult _loss_residual_rejected and nothing else.
+# learners consult loss_residual_rejected and nothing else.
 _c2238_gated = []
 for _lower, _name in ((False, "house"), (True, "lower-floor")):
     try:
         with _c2238_mock.patch.object(
-            _c2238_cmod, "_loss_residual_rejected", create=True, side_effect=_C2238Gate
+            LEARNERS_CODE if _name == "house" else _c2238_cmod.zone_learning, "loss_residual_rejected",
+            side_effect=_C2238Gate,
         ):
             _house_dt(_FOLD_LAST, _FOLD_NOW, _lower)
     except _C2238Gate:
@@ -2495,7 +2500,7 @@ for _lower, _name in ((False, "house"), (True, "lower-floor")):
         dt_util.freeze(None)
 R.check(
     "R10-CLONE-2238 P2: the house and lower-floor loss learners both gate the "
-    "residual through _loss_residual_rejected",
+    "residual through loss_residual_rejected",
     _c2238_gated == ["house", "lower-floor"],
     f"{_c2238_gated}",
 )
@@ -2505,12 +2510,12 @@ R.check(
 _c2238_max = _c2238_cmod.HOUSE_LOSS_MAX_RESIDUAL
 _c2238_past = float(np.nextafter(_c2238_max, np.inf))
 R.check(
-    "R10-CLONE-2238 P2: _loss_residual_rejected keeps a residual at the bound "
+    "R10-CLONE-2238 P2: loss_residual_rejected keeps a residual at the bound "
     "(either sign) and refuses one just past it",
-    not _c2238_cmod._loss_residual_rejected(_c2238_max, "house heat loss")
-    and not _c2238_cmod._loss_residual_rejected(-_c2238_max, "house heat loss")
-    and _c2238_cmod._loss_residual_rejected(_c2238_past, "house heat loss") is True
-    and _c2238_cmod._loss_residual_rejected(-_c2238_past, "house heat loss") is True,
+    not LEARNERS_CODE.loss_residual_rejected(_c2238_max, "house heat loss")
+    and not LEARNERS_CODE.loss_residual_rejected(-_c2238_max, "house heat loss")
+    and LEARNERS_CODE.loss_residual_rejected(_c2238_past, "house heat loss") is True
+    and LEARNERS_CODE.loss_residual_rejected(-_c2238_past, "house heat loss") is True,
     f"bound {_c2238_max}, past {_c2238_past}",
 )
 
@@ -2656,6 +2661,533 @@ R.check(
     "the in-window flag, the next-window hours and boost read the window from the step it binds from",
     _dl_seen == {"13:35": (True, 0.0, True), "13:25": (False, 0.08, False)},
     str(_dl_seen),
+)
+
+R.section("R12-SEAM-kernel-time: drift owns instants, DST arithmetic and overflow bounds")
+
+from unittest import mock as _kt_mock  # noqa: E402
+from heatpump_optimizer import (  # noqa: E402
+    accuracy as _kt_acc,
+    dhw_approach as _kt_app,
+    drift as _kt_drift,
+    draw_range as _kt_draw,
+    duty_switch as _kt_duty,
+    heat_curve as _kt_hc,
+    manual_plan as _kt_mp,
+    open_meteo as _kt_om,
+    plan_slots as _kt_slots,
+    price_tiles as _kt_tiles,
+    pump_arbiter as _kt_arb,
+    pump_slots as _kt_slotmod,
+    slab_seed as _kt_slab,
+    supply_hold as _kt_sup,
+    tariff as _kt_tariff,
+)
+from heatpump_optimizer.coordinator import (  # noqa: E402
+    _fabricated_forecast as _kt_fab,
+    _outage_reading as _kt_outage,
+    _stored_isoformat as _kt_stored_iso,
+)
+
+# 1. dhw_approach across spring gap and autumn fold (plus fold ordering of max(supply_at, tank_at)).
+_kt_sp_ep = _kt_app.Episode(
+    at=datetime(2026, 3, 29, 0, 50, tzinfo=timezone.utc).astimezone(STHLM),
+    from_stop=False, served=5.0,
+)
+_kt_sp_now = datetime(2026, 3, 29, 1, 5, tzinfo=timezone.utc).astimezone(STHLM)
+_kt_au_ep = _kt_app.Episode(
+    at=datetime(2026, 10, 25, 0, 50, tzinfo=timezone.utc).astimezone(STHLM),
+    from_stop=False, served=5.0,
+)
+_kt_au_now = datetime(2026, 10, 25, 1, 5, tzinfo=timezone.utc).astimezone(STHLM)
+_kt_au_stamp = _kt_app.source_stamp(
+    datetime(2026, 10, 25, 1, 30, tzinfo=timezone.utc).astimezone(STHLM), 60.0, True
+)
+# supply at 02:30+02 (00:30Z), tank at 02:15+01 (01:15Z): true later is tank (01:15Z), 25 min after 00:50Z.
+_kt_fold_now = datetime(2026, 10, 25, 1, 30, tzinfo=timezone.utc).astimezone(STHLM)
+_kt_fold_min = _kt_app.passed_minutes(_kt_au_ep, _kt_fold_now, (50.0, 60.0, True), (45.0, 15.0, True))
+R.check(
+    "dhw_approach: passed_minutes and source_stamp use true elapsed time across DST",
+    _kt_app.passed_minutes(_kt_sp_ep, _kt_sp_now, (50.0, None, False), (45.0, None, False)) == 15.0
+    and _kt_app.passed_minutes(_kt_au_ep, _kt_au_now, (50.0, None, False), (45.0, None, False)) == 15.0
+    and _kt_au_stamp is not None
+    and _kt_drift.utc_elapsed_seconds(_kt_fold_now, _kt_au_stamp) == 3600.0
+    and _kt_fold_min == 25.0,
+    f"sp={_kt_app.passed_minutes(_kt_sp_ep, _kt_sp_now, (50.0, None, False), (45.0, None, False))} "
+    f"au={_kt_app.passed_minutes(_kt_au_ep, _kt_au_now, (50.0, None, False), (45.0, None, False))} "
+    f"stamp={_kt_au_stamp} fold={_kt_fold_min}",
+)
+
+# 2. pump_arbiter._leased across spring gap (70 min <= 90) and autumn fold (100 min > 90).
+_kt_lease_inp = SimpleNamespace(
+    state=SimpleNamespace(outdoor_temperature=5.0),
+    plan=None, mode="auto", action={},
+)
+_kt_l_sp = _kt_arb.ArbiterState(dhw_since=datetime(2026, 3, 29, 0, 30, tzinfo=timezone.utc).astimezone(STHLM))
+_kt_l_sp_now = datetime(2026, 3, 29, 1, 40, tzinfo=timezone.utc).astimezone(STHLM)
+_kt_l_au = _kt_arb.ArbiterState(dhw_since=datetime(2026, 10, 25, 0, 30, tzinfo=timezone.utc).astimezone(STHLM))
+_kt_l_au_now = datetime(2026, 10, 25, 2, 10, tzinfo=timezone.utc).astimezone(STHLM)
+with _kt_mock.patch.object(_kt_arb, "_below_plan", return_value=True):
+    _kt_l_sp_got = _kt_arb._leased(_kt_lease_inp, _kt_l_sp, "dhw", _kt_l_sp_now)
+    _kt_l_au_got = _kt_arb._leased(_kt_lease_inp, _kt_l_au, "dhw", _kt_l_au_now)
+R.check(
+    "pump_arbiter._leased: 90 min lease measures true elapsed minutes across DST",
+    _kt_l_sp_got == "dhw" and _kt_l_au_got is None,
+    f"sp={_kt_l_sp_got} au={_kt_l_au_got}",
+)
+
+# 3. price_tiles.take across spring DST: (STEADY_REFRESH_HOURS - 0.5) true hours stays throttled.
+_kt_rot = _kt_tiles.Rotation(
+    cursor=0,
+    steady_taken=datetime(2026, 3, 29, 0, 0, tzinfo=timezone.utc).astimezone(STHLM),
+)
+_kt_t_in = _kt_drift.utc_shift(_kt_rot.steady_taken, timedelta(hours=_kt_tiles.STEADY_REFRESH_HOURS - 0.5))
+_kt_t_got = _kt_tiles.take(_kt_rot, [("cap", {"power_cap_kw": 3.0})], _kt_t_in)
+R.check(
+    "price_tiles.take: steady tile clock uses true elapsed time across spring DST",
+    _kt_t_got is None,
+    f"got={_kt_t_got}",
+)
+
+# 4. draw_range._segment_row across spring DST: 2 true min after open is not settled.
+_kt_dr_t0 = datetime(2026, 3, 29, 0, 59, tzinfo=timezone.utc).astimezone(STHLM)
+_kt_dr_passes = [
+    _kt_draw.PassRecord(
+        at=_kt_drift.utc_shift(_kt_dr_t0, timedelta(minutes=i)),
+        drawn_kw=1.5, outdoor_c=5.0, inlet_c=35.0, defrost=False,
+        written_c=40.0, gate_c=None, ceiling_c=50.0, floor_c=25.0,
+        level_kw=1.0, band_low_kw=0.5, band_high_kw=2.0, heat_ceiling_c=50.0,
+        origin="live", duty="space", mode="heating",
+    )
+    for i in range(4)
+]
+_kt_dr_row = _kt_draw._segment_row(_kt_dr_passes)
+R.check(
+    "draw_range._segment_row: settle gate counts true elapsed minutes across spring DST",
+    _kt_dr_row is None,
+    f"row={_kt_dr_row}",
+)
+
+# 5. plan_slots end timestamp across autumn fold.
+_kt_ps_last = datetime(2026, 10, 25, 0, 45, tzinfo=timezone.utc).astimezone(STHLM)
+_kt_ps_out = _kt_slots.plan_slots([_kt_ps_last], [2.0], [1.0], 0.25)
+_kt_ps_end = datetime.fromisoformat(_kt_ps_out[0]["end"])
+R.check(
+    "plan_slots: final slot end advances in UTC across the autumn fold",
+    _kt_drift.utc_elapsed_seconds(_kt_ps_end, _kt_ps_last) == 900.0,
+    f"last={_kt_ps_last.isoformat()} end={_kt_ps_end.isoformat()}",
+)
+
+# 6. wood_fuel.simulate_wood_slots uses utc_step_starts across DST.
+_kt_wf_anchor = datetime(2026, 10, 25, 0, 0, tzinfo=timezone.utc).astimezone(STHLM)
+_kt_wf_slot_start = _kt_drift.utc_shift(_kt_wf_anchor, timedelta(hours=2))
+_kt_wf_slot_end = _kt_drift.utc_shift(_kt_wf_anchor, timedelta(hours=3))
+_kt_wf_cfg = {"wood_type": "birch", "wood_packing": "packed", "wood_price_sek_m3": 1000.0, "wood_furnace_efficiency": 75.0}
+_kt_wf_err, _kt_wf_kw, _ = _wood_fuel.simulate_wood_slots(
+    {"wood_slots": [{"liters": 40.0, "start": _kt_wf_slot_start.isoformat(), "end": _kt_wf_slot_end.isoformat()}],
+     **_kt_wf_cfg},
+    {}, 20, 0.25, _kt_wf_anchor,
+)
+_kt_wf_expected_on = [8, 9, 10, 11]
+# Autumn fold hour anchored at 00:00+02:00 (22:00Z): 02:15+01:00..02:45+01:00 = 01:15Z..01:45Z -> steps [13, 14].
+_kt_wf_fold_anchor = datetime(2026, 10, 25, 0, 0, tzinfo=STHLM)
+_kt_wf_fold_err, _kt_wf_fold_kw, _ = _wood_fuel.simulate_wood_slots(
+    {"wood_slots": [{"liters": 40.0, "start": "2026-10-25T02:15:00+01:00", "end": "2026-10-25T02:45:00+01:00"}],
+     **_kt_wf_cfg},
+    {}, 16, 0.25, _kt_wf_fold_anchor,
+)
+_kt_wf_fold_on = [i for i, v in enumerate(_kt_wf_fold_kw or []) if v > 0.0]
+# Cross-fold ZoneInfo slot: 02:45+02:00 (fold=0) .. 02:15+01:00 (fold=1) = 30 true min -> steps [11, 12] from 22:00Z.
+_kt_wf_x_start = datetime(2026, 10, 25, 2, 45, tzinfo=STHLM, fold=0)
+_kt_wf_x_end = datetime(2026, 10, 25, 2, 15, tzinfo=STHLM, fold=1)
+_kt_wf_x_err, _kt_wf_x_kw, _ = _wood_fuel.simulate_wood_slots(
+    {"wood_slots": [{"liters": 40.0, "start": _kt_wf_x_start, "end": _kt_wf_x_end}], **_kt_wf_cfg},
+    {}, 16, 0.25, _kt_wf_fold_anchor,
+)
+_kt_wf_x_on = [i for i, v in enumerate(_kt_wf_x_kw or []) if v > 0.0]
+# Spring gap: 00:00+01:00 anchor (23:00Z); 01:45+01:00..03:15+02:00 = 30 true min -> steps [7, 8].
+_kt_wf_sp_anchor = datetime(2026, 3, 29, 0, 0, tzinfo=STHLM)
+_kt_wf_sp_err, _kt_wf_sp_kw, _ = _wood_fuel.simulate_wood_slots(
+    {"wood_slots": [{"liters": 40.0, "start": "2026-03-29T01:45:00+01:00", "end": "2026-03-29T03:15:00+02:00"}],
+     **_kt_wf_cfg},
+    {}, 12, 0.25, _kt_wf_sp_anchor,
+)
+_kt_wf_sp_on = [i for i, v in enumerate(_kt_wf_sp_kw or []) if v > 0.0]
+R.check(
+    "wood_fuel.simulate_wood_slots: steps across autumn fold and spring gap match UTC step grid",
+    _kt_wf_err is None and _kt_wf_kw is not None
+    and [i for i, v in enumerate(_kt_wf_kw) if v > 0.0] == _kt_wf_expected_on
+    and _kt_wf_fold_err is None and _kt_wf_fold_on == [13, 14]
+    and _kt_wf_x_err is None and _kt_wf_x_on == [11, 12]
+    and _kt_wf_sp_err is None and _kt_wf_sp_on == [7, 8],
+    f"err={_kt_wf_err} post={ [i for i, v in enumerate(_kt_wf_kw or []) if v > 0.0] } "
+    f"fold=({_kt_wf_fold_err}, {_kt_wf_fold_on}) x=({_kt_wf_x_err}, {_kt_wf_x_on}) "
+    f"sp=({_kt_wf_sp_err}, {_kt_wf_sp_on})",
+)
+# Also anchor at 00:00Z (02:00+02:00) so the fold hour is steps [4, 5, 6, 7] and slot lands on [5, 6].
+_kt_wf_z_anchor = datetime(2026, 10, 25, 0, 0, tzinfo=timezone.utc).astimezone(STHLM)
+_kt_wf_z_err, _kt_wf_z_kw, _ = _wood_fuel.simulate_wood_slots(
+    {"wood_slots": [{"liters": 40.0, "start": "2026-10-25T02:15:00+01:00", "end": "2026-10-25T02:45:00+01:00"}],
+     **_kt_wf_cfg},
+    {}, 12, 0.25, _kt_wf_z_anchor,
+)
+_kt_wf_z_on = [i for i, v in enumerate(_kt_wf_z_kw or []) if v > 0.0]
+R.check(
+    "wood_fuel.wood_slots_to_kw: autumn fold hour [4, 5, 6, 7] activates steps [5, 6] only",
+    _kt_wf_z_err is None and _kt_wf_z_on == [5, 6] and _kt_wf_z_kw[3] == 0.0,
+    f"err={_kt_wf_z_err} on={_kt_wf_z_on} kw={_kt_wf_z_kw}",
+)
+
+# 6b. wood_fuel.detected_wood_slots, cheaper_windows, and _scan_wood_night across DST.
+_kt_au_grid1 = _kt_drift.utc_step_starts(
+    datetime(2026, 10, 25, 0, 45, tzinfo=timezone.utc).astimezone(STHLM), 4, timedelta(minutes=15),
+)
+_kt_au_grid2 = _kt_drift.utc_step_starts(
+    datetime(2026, 10, 25, 0, 30, tzinfo=timezone.utc).astimezone(STHLM), 4, timedelta(minutes=15),
+)
+_kt_sp_grid = _kt_drift.utc_step_starts(
+    datetime(2026, 3, 29, 0, 45, tzinfo=timezone.utc).astimezone(STHLM), 4, timedelta(minutes=15),
+)
+_kt_det1 = _wood_fuel.detected_wood_slots(_kt_au_grid1, [0, 2, 2, 2])
+_kt_det2 = _wood_fuel.detected_wood_slots(_kt_au_grid2[:2], [2, 2])
+_kt_det3 = _wood_fuel.detected_wood_slots(_kt_sp_grid, [2, 2, 2, 2])
+R.check(
+    "wood_fuel.detected_wood_slots: true UTC step width across autumn fold and spring gap",
+    _kt_det1 == [{"start": "2026-10-25T02:00:00+01:00", "end": "2026-10-25T02:45:00+01:00", "source": "detected"}]
+    and _kt_det2 == [{"start": "2026-10-25T02:30:00+02:00", "end": "2026-10-25T02:00:00+01:00", "source": "detected"}]
+    and _kt_det3 == [{"start": "2026-03-29T01:45:00+01:00", "end": "2026-03-29T03:45:00+02:00", "source": "detected"}],
+    f"det1={_kt_det1} det2={_kt_det2} det3={_kt_det3}",
+)
+_kt_cw1 = _wood_fuel.cheaper_windows(_kt_au_grid1, [True] * 4, STHLM)
+_kt_cw2 = _wood_fuel.cheaper_windows(_kt_au_grid2, [True] * 4, STHLM)
+_kt_cw3 = _wood_fuel.cheaper_windows(_kt_sp_grid, [True] * 4, STHLM)
+R.check(
+    "wood_fuel.cheaper_windows: contiguous runs stay merged with true UTC endpoints across DST",
+    [(s.isoformat(), e.isoformat()) for s, e in _kt_cw1]
+    == [("2026-10-25T02:45:00+02:00", "2026-10-25T02:45:00+01:00")]
+    and [(s.isoformat(), e.isoformat()) for s, e in _kt_cw2]
+    == [("2026-10-25T02:30:00+02:00", "2026-10-25T02:30:00+01:00")]
+    and [(s.isoformat(), e.isoformat()) for s, e in _kt_cw3]
+    == [("2026-03-29T01:45:00+01:00", "2026-03-29T03:45:00+02:00")],
+    f"cw1={[(s.isoformat(), e.isoformat()) for s, e in _kt_cw1]} "
+    f"cw2={[(s.isoformat(), e.isoformat()) for s, e in _kt_cw2]} "
+    f"cw3={[(s.isoformat(), e.isoformat()) for s, e in _kt_cw3]}",
+)
+_kt_sn_now = datetime(2026, 10, 25, 2, 5, tzinfo=STHLM, fold=1)
+_kt_sn_ts = [
+    datetime(2026, 10, 25, 2, 45, tzinfo=STHLM, fold=0),
+    datetime(2026, 10, 25, 2, 15, tzinfo=STHLM, fold=1),
+]
+_kt_sn_best, _ = _wood_fuel._scan_wood_night(_kt_sn_now, [10.0, 5.0], _kt_sn_ts, [2.0, 2.0], 1.0, 2)
+R.check(
+    "wood_fuel._scan_wood_night: autumn fold compares instants, skipping past fold=0 step",
+    _kt_sn_best == 1,
+    f"best={_kt_sn_best}",
+)
+
+# 6c. plan_step.covering_index compares and extends in UTC across DST (and keeps numeric inputs).
+from heatpump_optimizer import debugger as _kt_dbg, plan_step as _kt_ps  # noqa: E402
+_kt_ci_au = [
+    datetime(2026, 10, 25, 2, 45, tzinfo=STHLM, fold=0),
+    datetime(2026, 10, 25, 2, 0, tzinfo=STHLM, fold=1),
+]
+_kt_ci_sp = [
+    datetime(2026, 3, 29, 1, 45, tzinfo=STHLM),
+    datetime(2026, 3, 29, 3, 0, tzinfo=STHLM),
+]
+R.check(
+    "plan_step.covering_index: UTC bisect and span across autumn fold and spring gap",
+    _kt_ps.covering_index(_kt_ci_au, datetime(2026, 10, 25, 2, 5, tzinfo=STHLM, fold=1), timedelta(minutes=15)) == 1
+    and _kt_ps.covering_index(_kt_ci_au, datetime(2026, 10, 25, 2, 20, tzinfo=STHLM, fold=1), timedelta(minutes=15)) is None
+    and _kt_ps.covering_index(_kt_ci_au, datetime(2026, 10, 25, 2, 50, tzinfo=STHLM, fold=0), timedelta(minutes=15)) == 0
+    and _kt_ps.covering_index(_kt_ci_sp, datetime(2026, 3, 29, 3, 10, tzinfo=STHLM), timedelta(minutes=15)) == 1
+    and _kt_ps.covering_index(_kt_ci_sp, datetime(2026, 3, 29, 3, 30, tzinfo=STHLM), timedelta(minutes=15)) is None
+    and _kt_ps.covering_index([0.0, 900.0], 1799.0, 3600.0) == 1
+    and _kt_ps.covering_index([0.0, 900.0], 1800.0, 3600.0) is None
+    and _kt_ps.covering_index([0.0, 900.0, 1800.0], 2699.0, 3600.0) == 2
+    and _kt_ps.covering_index([0.0, 900.0, 1800.0], 2700.0, 3600.0) is None
+    and _kt_ps.covering_index(_kt_ci_au[1:], datetime(2026, 10, 25, 2, 14, tzinfo=STHLM, fold=1), timedelta(minutes=15)) == 0
+    and _kt_ps.covering_index(_kt_ci_au[1:], datetime(2026, 10, 25, 2, 15, tzinfo=STHLM, fold=1), timedelta(minutes=15)) is None,
+    f"au_in={_kt_ps.covering_index(_kt_ci_au, datetime(2026, 10, 25, 2, 5, tzinfo=STHLM, fold=1), timedelta(minutes=15))} "
+    f"sp_out={_kt_ps.covering_index(_kt_ci_sp, datetime(2026, 3, 29, 3, 30, tzinfo=STHLM), timedelta(minutes=15))}",
+)
+
+# 6c2. One lookup converts the entries its search touches, not the whole series: the coordinator
+# asks once per plan step, and a conversion per row per step tripped cycle_lane's loop_calls (#4808).
+_kt_ci_day = _kt_drift.utc_step_starts(datetime(2026, 1, 15, tzinfo=STHLM), 1024, timedelta(minutes=15))
+with _kt_mock.patch.object(_kt_ps, "utc_instant", side_effect=_kt_drift.utc_instant) as _kt_ci_conv:
+    _kt_ci_mid = _kt_ps.covering_index(_kt_ci_day, _kt_ci_day[700], timedelta(hours=1))
+R.check(
+    "plan_step.covering_index: a lookup in 1024 datetimes converts at most a bisection's worth",
+    _kt_ci_mid == 700 and 1 < _kt_ci_conv.call_count <= 12,
+    f"index={_kt_ci_mid} conversions={_kt_ci_conv.call_count}",
+)
+
+# 6c3. coordinator._current_humidity picks the nearest row by instant inside the autumn fold.
+_kt_hum = SimpleNamespace(_weather_forecast=[
+    {"datetime": datetime(2026, 10, 25, 2, 0, tzinfo=STHLM, fold=0), "humidity": 40.0},
+    {"datetime": datetime(2026, 10, 25, 2, 0, tzinfo=STHLM, fold=1), "humidity": 80.0},
+])
+dt_util.freeze(datetime(2026, 10, 25, 2, 10, tzinfo=STHLM, fold=1))
+try:
+    _kt_hum_now = HeatPumpOptimizerCoordinator._current_humidity(_kt_hum)
+finally:
+    dt_util.freeze(None)
+R.check(
+    "coordinator._current_humidity: the nearest row is nearest in UTC across the autumn fold",
+    _kt_hum_now == 80.0,
+    f"humidity={_kt_hum_now}",
+)
+
+# 6d. debugger.replay_window, fit_download, and trace gap math across DST.
+_kt_rw_sp_s = datetime(2026, 3, 28, 12, 0, tzinfo=STHLM)
+_kt_rw_sp_start, _kt_rw_sp_end = _kt_dbg.replay_window(_kt_rw_sp_s, datetime(2026, 4, 10, 12, 0, tzinfo=timezone.utc))
+_kt_rw_au_s = datetime(2026, 10, 24, 12, 0, tzinfo=STHLM)
+_kt_rw_au_start, _kt_rw_au_end = _kt_dbg.replay_window(_kt_rw_au_s, datetime(2026, 11, 5, 12, 0, tzinfo=timezone.utc))
+_kt_rw_fold_start, _kt_rw_fold_end = _kt_dbg.replay_window(
+    datetime(2026, 10, 25, 2, 45, tzinfo=STHLM, fold=0),
+    datetime(2026, 10, 25, 2, 5, tzinfo=STHLM, fold=1),
+)
+_kt_fd_bundle = {"manifest": {"dropped": []}, "payload_snapshots": [], "trace": []}
+_kt_fd_sp_seen = []
+_kt_fd_sp_end = datetime(2026, 3, 29, 4, 0, tzinfo=STHLM)
+_kt_fd_sp_start = _kt_drift.utc_shift(_kt_fd_sp_end, -timedelta(hours=26))
+_kt_dbg.fit_download(
+    _kt_fd_bundle,
+    lambda since: (_kt_fd_sp_seen.append(_kt_drift.utc_elapsed_seconds(_kt_fd_sp_end, since) / 3600.0) or {"window": {"start": since.isoformat(), "end": _kt_fd_sp_end.isoformat()}}),
+    _kt_fd_sp_end, _kt_fd_sp_start, limit=10_000_000,
+)
+_kt_fd_au_seen = []
+_kt_fd_au_end = datetime(2026, 10, 25, 4, 0, tzinfo=STHLM)
+_kt_fd_au_start = _kt_drift.utc_shift(_kt_fd_au_end, -timedelta(hours=26))
+_kt_dbg.fit_download(
+    _kt_fd_bundle,
+    lambda since: (_kt_fd_au_seen.append(_kt_drift.utc_elapsed_seconds(_kt_fd_au_end, since) / 3600.0) or {"window": {"start": since.isoformat(), "end": _kt_fd_au_end.isoformat()}}),
+    _kt_fd_au_end, _kt_fd_au_start, limit=10_000_000,
+)
+_kt_tr_au = _kt_dbg.trace_open(datetime(2026, 10, 25, 2, 45, tzinfo=STHLM, fold=0))
+_kt_dbg.trace_add(_kt_tr_au, datetime(2026, 10, 25, 2, 45, tzinfo=STHLM, fold=0), {"a": "1"})
+_kt_dbg.trace_add(_kt_tr_au, datetime(2026, 10, 25, 2, 0, tzinfo=STHLM, fold=1), {"a": "2"})
+_kt_tr_sp = _kt_dbg.trace_open(datetime(2026, 3, 29, 1, 55, tzinfo=STHLM))
+_kt_dbg.trace_add(_kt_tr_sp, datetime(2026, 3, 29, 1, 55, tzinfo=STHLM), {"a": "1"})
+_kt_dbg.trace_add(_kt_tr_sp, datetime(2026, 3, 29, 3, 5, tzinfo=STHLM), {"a": "2"})
+_kt_tr_au_sum = _kt_dbg.trace_summary([_kt_dbg.trace_encode(_kt_tr_au)])
+_kt_tr_sp_sum = _kt_dbg.trace_summary([_kt_dbg.trace_encode(_kt_tr_sp)])
+R.check(
+    "debugger: replay_window, fit_download, and trace gap math use true UTC instants across DST",
+    _kt_drift.utc_elapsed_seconds(_kt_rw_sp_end, _kt_rw_sp_start) / 3600.0 == 168.0
+    and _kt_drift.utc_elapsed_seconds(_kt_rw_au_end, _kt_rw_au_start) / 3600.0 == 168.0
+    and _kt_drift.utc_elapsed_seconds(_kt_rw_fold_end, _kt_rw_fold_start) / 60.0 == 20.0
+    and _kt_fd_sp_seen == [26.0, 24.0, 6.0]
+    and _kt_fd_au_seen == [26.0, 24.0, 6.0]
+    and _kt_tr_au["gap"] == ["0", "14"] and _kt_tr_au_sum["missing_minutes"] == 14
+    and _kt_tr_sp["gap"] == ["0", "9"] and _kt_tr_sp_sum["missing_minutes"] == 9,
+    f"rw_sp={_kt_drift.utc_elapsed_seconds(_kt_rw_sp_end, _kt_rw_sp_start) / 3600.0} "
+    f"rw_au={_kt_drift.utc_elapsed_seconds(_kt_rw_au_end, _kt_rw_au_start) / 3600.0} "
+    f"rw_fold={_kt_drift.utc_elapsed_seconds(_kt_rw_fold_end, _kt_rw_fold_start) / 60.0} "
+    f"fd_sp={_kt_fd_sp_seen} fd_au={_kt_fd_au_seen} "
+    f"tr_au={(_kt_tr_au['gap'], _kt_tr_au_sum['missing_minutes'])} "
+    f"tr_sp={(_kt_tr_sp['gap'], _kt_tr_sp_sum['missing_minutes'])}",
+)
+
+# 7. coordinator._fabricated_forecast steps in UTC across spring DST.
+_kt_ff_start = datetime(2026, 3, 29, 0, 0, tzinfo=timezone.utc).astimezone(STHLM)
+with _kt_mock.patch.object(dt_util, "now", return_value=_kt_ff_start):
+    _kt_ff_rows = _kt_fab(FakeState("sunny", attributes={"temperature": 5.0, "wind_speed": 2.0}))
+_kt_ff_times = [datetime.fromisoformat(r["datetime"]) for r in _kt_ff_rows]
+R.check(
+    "coordinator._fabricated_forecast: hourly rows walk in UTC across spring DST",
+    _kt_ff_times == _kt_drift.utc_step_starts(_kt_ff_start, 48, timedelta(hours=1)),
+    f"row2={_kt_ff_times[2].isoformat()}",
+)
+
+# 8. OverflowError bounds in drift, callers, and pump_arbiter._observed (#4497, #4703, #4712).
+_kt_edge_lo = "0001-01-01T00:00:00+05:00"
+_kt_edge_hi = "9999-12-31T23:00:00-05:00"
+_kt_mp_now = datetime(2026, 1, 15, 12, 0, tzinfo=STHLM)
+
+
+def _kt_try(fn, *args, **kwargs):
+    try:
+        return fn(*args, **kwargs)
+    except Exception as exc:  # noqa: BLE001
+        return exc
+
+
+_kt_mp_edge_exc = _kt_try(
+    _kt_mp.build_override,
+    dhw_slots=None, space_slots=None,
+    expires_at=datetime.fromisoformat(_kt_edge_hi), now=_kt_mp_now,
+)
+_kt_mp_from_edge = _kt_try(_kt_mp.ManualOverride.from_dict, {"expires_at": _kt_edge_lo})
+_kt_om_rows = _kt_try(
+    _kt_om._parse_block,
+    {"time": [_kt_edge_lo, "2026-06-15T10:00:00Z", "2026-06-15T11:00:00Z"],
+     "global_tilted_irradiance": [100.0, 200.0, 300.0]},
+    "global_tilted_irradiance", 1500.0,
+)
+_kt_night_inp = SimpleNamespace(
+    config={},
+    hass=FakeHass({"number.night_start": FakeState("inf")}),
+)
+_kt_acc_padded = _kt_acc._stored_promise({
+    "start": " 2026-03-15T00:05:00+00:00 ", "step_minutes": 15, "room": [20.0, 20.1], "cost": [0.0, 1.0],
+})
+_kt_acc_edge = _kt_try(_kt_acc._stored_promise, {
+    "start": _kt_edge_lo, "step_minutes": 15, "room": [20.0, 20.1], "cost": [0.0, 1.0],
+})
+_kt_cmp_ok = (
+    _kt_try(_kt_drift.stored_instant, _kt_edge_lo) is None
+    and _kt_try(_kt_drift.stored_instant, _kt_edge_hi) is None
+    and _kt_try(_kt_drift.stored_instant, "0001-01-01T00:00:00", STHLM) is None
+    and _kt_drift.stored_instant("0001-01-01T00:00:00+00:00") is not None
+    and _kt_drift.stored_instant("9999-12-31T23:59:59.999999+00:00") is not None
+    and _kt_drift.stored_instant("0001-01-01T00:00:00", None) is not None
+    and _kt_try(_kt_drift.comparable_ts, _kt_edge_lo, _kt_mp_now) is None
+    and _kt_try(_kt_drift.comparable_ts, "0001-01-01T00:00:00", _kt_mp_now, naive_zone=STHLM) is None
+    and _kt_try(_kt_drift.comparable_ts, "2026-01-01T06:00:00",
+                datetime(2026, 1, 1, 12, 0, tzinfo=STHLM), naive_zone=STHLM)
+    == datetime(2026, 1, 1, 6, 0, tzinfo=STHLM)
+    and _kt_drift.comparable_ts("2026-01-01T06:00:00", datetime(2026, 1, 1, 12, 0, tzinfo=STHLM))
+    == datetime(2026, 1, 1, 6, 0, tzinfo=timezone.utc)
+)
+R.check(
+    "drift.stored_instant and comparable_ts bound overflow edge instants and preserve naive_zone",
+    _kt_cmp_ok,
+    "stored_instant / comparable_ts edge check failed",
+)
+_kt_s_iso_edge = _kt_try(_kt_stored_iso, _kt_edge_lo, _kt_mp_now)
+_kt_s_iso_pad = _kt_stored_iso(" 2026-01-01T06:00:00+00:00 ", None)
+_kt_out_edge = _kt_try(_kt_outage, _kt_edge_lo, _kt_mp_now, False)
+_kt_slab_edge = _kt_try(
+    _kt_slab.kept, {"slab_c": 25.0, "at": _kt_edge_lo}, False, _kt_mp_now,
+    SimpleNamespace(room_temperature=21.0, lower_floor_temperature=19.0),
+    SimpleNamespace(slab_thermal_mass=5.0, slab_heat_transfer_floored=0.8, two_zone_enabled=False),
+)
+_kt_wf_edge = _kt_try(_wood_fuel._as_dt, _kt_edge_lo, [_kt_mp_now])
+with _kt_mock.patch.object(_kt_slotmod, "slot_entity", return_value="number.night_start"):
+    _kt_night_got = _kt_try(_kt_arb._observed, _kt_night_inp, "night_start_hour")
+R.check(
+    "external instant and number parsers reject unrepresentable edge values without OverflowError",
+    _kt_s_iso_edge is None
+    and _kt_s_iso_pad == datetime(2026, 1, 1, 6, 0, tzinfo=timezone.utc)
+    and _kt_out_edge is None
+    and _kt_slab_edge is None
+    and isinstance(_kt_mp_edge_exc, _kt_mp.ManualPlanError)
+    and _kt_mp_edge_exc.reason == "invalid_expires_at"
+    and isinstance(_kt_mp_from_edge, _kt_mp.ManualPlanError)
+    and _kt_wf_edge is None
+    and not isinstance(_kt_om_rows, Exception) and len(_kt_om_rows.times) == 2
+    and _kt_night_got is None
+    and _kt_acc_padded is not None and _kt_acc_edge is None,
+    f"iso={_kt_s_iso_edge!r} pad={_kt_s_iso_pad!r} outage={_kt_out_edge!r} slab={_kt_slab_edge!r} "
+    f"mp_edge={_kt_mp_edge_exc!r} mp_from={_kt_mp_from_edge!r} wf={_kt_wf_edge!r} "
+    f"om={_kt_om_rows!r} night={_kt_night_got!r} padded={_kt_acc_padded is not None} acc={_kt_acc_edge!r}",
+)
+
+# 9. Remaining P7 elapsed/shift sites across spring DST gap.
+_kt_p7_t0 = datetime(2026, 3, 29, 0, 50, tzinfo=timezone.utc).astimezone(STHLM)
+_kt_p7_t20 = _kt_drift.utc_shift(_kt_p7_t0, timedelta(minutes=20))
+_kt_snaps_mod = __import__("heatpump_optimizer.snapshots", fromlist=["SnapshotRing", "SNAPSHOT_INTERVAL_DAYS"])
+_kt_snaps = _kt_snaps_mod.SnapshotRing(snapshots=[{"taken_at": _kt_p7_t0.isoformat()}])
+_kt_snap_due_at = _kt_drift.utc_shift(_kt_p7_t0, timedelta(days=_kt_snaps_mod.SNAPSHOT_INTERVAL_DAYS, minutes=-30))
+_kt_hc_age = _kt_hc._age_s({"written_at": _kt_p7_t0.isoformat()}, _kt_p7_t20)
+_kt_not_mod = __import__("heatpump_optimizer.notifier", fromlist=["floor_return_silence", "FLOOR_RETURN_SILENT_MINUTES"])
+_kt_not_at = _kt_drift.utc_shift(_kt_p7_t0, timedelta(minutes=_kt_not_mod.FLOOR_RETURN_SILENT_MINUTES - 30))
+_, _kt_not_alert = _kt_not_mod.floor_return_silence(
+    [{"input": "floor_return_temp_entity", "entity_id": "sensor.fr"}], _kt_p7_t0, _kt_not_at,
+)
+_kt_fh = __import__("heatpump_optimizer.fault_hold", fromlist=["holding", "_latch", "FAULT_HOLD_AFTER"])
+_kt_fh_at = _kt_drift.utc_shift(_kt_p7_t0, _kt_fh.FAULT_HOLD_AFTER - timedelta(minutes=30))
+class _KtEntry:
+    entry_id = "kt_fh"
+
+
+_kt_fh_entry = _KtEntry()
+_kt_fh._latch(_kt_fh_entry).since = _kt_p7_t0
+_kt_fh_state = _kt_fh.holding(
+    _kt_fh_entry, FakeHass({"binary_sensor.f": FakeState("on")}),
+    {"heat_pump_fault_entity": "binary_sensor.f", "fault_hold": True},
+    off=False, now=_kt_fh_at,
+)
+_kt_dis_mod = __import__("heatpump_optimizer.disinfection", fromlist=["DHW_DISINFECTION_LOST_MINUTES"])
+_kt_dis_at = _kt_drift.utc_shift(_kt_p7_t0, timedelta(minutes=_kt_dis_mod.DHW_DISINFECTION_LOST_MINUTES - 30))
+_kt_dis_sw = DisinfectionSwitch({}, lambda *_a, **_k: None, lambda *_a: (None, "missing_entity"))
+_kt_dis_sw.owned = ["switch.dis"]
+_kt_dis_sw._unreadable_since = {"switch.dis": _kt_p7_t0}
+_kt_dis_sw._readings = {"switch.dis": (None, "missing_entity")}
+asyncio.run(_kt_dis_sw.release(_kt_dis_at))
+_kt_pt_obj = _kt_tariff.PeakTracker()
+_, _, _kt_pt_elapsed, _ = _kt_pt_obj.window_snapshot(
+    _kt_p7_t20, _kt_tariff.CapacityTariff(window_minutes=60),
+)
+_kt_dhw_wd = __import__("heatpump_optimizer.dhw_schedule", fromlist=["weekdays_before_steps"]).weekdays_before_steps(
+    {"Mo": [(6.0, 8.0)]}, None, [datetime(2026, 3, 29, 1, 0, tzinfo=timezone.utc).astimezone(STHLM)], 1.0,
+)
+_kt_sup_t = datetime(2026, 3, 29, 0, 58, tzinfo=timezone.utc).astimezone(STHLM)
+_kt_sup_inp = SimpleNamespace(plan=None, config={})
+with _kt_mock.patch.object(_kt_sup, "step_supply", return_value=False):
+    _kt_sup_soon = _kt_sup._ends_soon(_kt_sup_inp, None, _kt_sup_t)
+_kt_dr_long = _kt_draw.MapRows()
+_kt_dr_at = _kt_drift.utc_shift(_kt_p7_t0, timedelta(minutes=_kt_draw.SEGMENT_MAX_MIN - 10))
+for _kt_t in (_kt_p7_t0, _kt_dr_at):
+    _kt_dr_long.take_pass(_kt_draw.PassRecord(
+        at=_kt_t, drawn_kw=1.5, outdoor_c=5.0, inlet_c=35.0, defrost=False,
+        written_c=40.0, gate_c=None, ceiling_c=50.0, floor_c=25.0,
+        level_kw=1.0, band_low_kw=0.5, band_high_kw=2.0, heat_ceiling_c=50.0,
+        origin="live", duty="space", mode="heating",
+    ))
+R.check(
+    "remaining P7 elapsed/shift sites measure true time across spring DST",
+    abs(_kt_hc_age - 1200.0) < 1e-6
+    and _kt_not_alert is None
+    and not _kt_fh_state
+    and "switch.dis" in _kt_dis_sw.owned
+    and abs(_kt_pt_elapsed - 10.0) < 1e-6
+    and _kt_sup_soon is True
+    and len(_kt_dr_long.open) == 2
+    and _kt_dhw_wd is not None and int(_kt_dhw_wd[0]) == 6
+    and _kt_snaps.due(_kt_snap_due_at) is False,
+    f"hc={_kt_hc_age} not={_kt_not_alert} fh={_kt_fh_state} dis={_kt_dis_sw.owned} "
+    f"pt={_kt_pt_elapsed} sup={_kt_sup_soon} dr={len(_kt_dr_long.open)} "
+    f"wd={_kt_dhw_wd} snap={_kt_snaps.due(_kt_snap_due_at)}",
+)
+
+# 10. Null controls: non-DST interval and in-range stamps behave normally.
+_kt_plain_ep = _kt_app.Episode(
+    at=datetime(2026, 10, 18, 0, 50, tzinfo=timezone.utc).astimezone(STHLM),
+    from_stop=False, served=5.0,
+)
+_kt_plain_now = datetime(2026, 10, 18, 1, 5, tzinfo=timezone.utc).astimezone(STHLM)
+_kt_plain_naive = datetime(2026, 10, 18, 2, 0)
+R.check(
+    "null control: plain non-DST dhw_approach and in-range stored_instant agree",
+    _kt_app.passed_minutes(_kt_plain_ep, _kt_plain_now, (50.0, None, False), (45.0, None, False)) == 15.0
+    and _kt_drift.stored_instant("2026-10-18T02:00:00+02:00") == datetime(2026, 10, 18, 0, 0, tzinfo=timezone.utc)
+    and _kt_drift.stored_instant(_kt_plain_naive, naive_zone=None) is _kt_plain_naive
+    and _kt_drift.stored_instant(_kt_plain_naive, timezone.utc).tzinfo is timezone.utc
+    and _kt_stored_iso("2026-01-02T03:04:05", None) == datetime(2026, 1, 2, 3, 4, 5)
+    and _kt_stored_iso("2026-01-02T03:04:05", None).tzinfo is None
+    and _kt_stored_iso("2026-01-02T03:04:05+00:00", None).tzinfo is timezone.utc,
+    "plain control failed",
+)
+
+
+def _kt_state_age(start_utc):
+    """state_age in minutes, 60 minutes after ``start_utc``, both ends in one ZoneInfo."""
+    from heatpump_optimizer.inputs import state_age
+    stamp, now = (v.astimezone(STHLM) for v in (start_utc, start_utc + timedelta(minutes=60)))
+    return state_age(FakeState("1", last_updated=stamp), now).total_seconds() / 60.0
+
+
+_kt_ages = [_kt_state_age(datetime(2026, *at, 30, tzinfo=timezone.utc)) for at in ((3, 29, 0), (10, 25, 0), (1, 10, 0))]
+from heatpump_optimizer.inputs import state_age as _kt_age_of  # noqa: E402
+
+_kt_naive = _kt_age_of(FakeState("1", last_updated=datetime(2026, 1, 10, 0, 30)), datetime(2026, 1, 10, 1, tzinfo=STHLM))
+R.check(
+    "a state's age is 60 real minutes over both 2026 clock changes (D1-s2-79); null: over a January hour, and a naive "
+    "stamp has no age",
+    _kt_ages == [60.0, 60.0, 60.0] and _kt_naive is None, f"{_kt_ages} {_kt_naive}",
 )
 
 sys.exit(R.close("DST / QUARTER-GRID CHECKS"))

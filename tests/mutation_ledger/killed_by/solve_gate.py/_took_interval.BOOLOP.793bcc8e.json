@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/solve_gate.py:_took_interval BOOLOP 793bcc8e",
+  "killed_by": "tests/features_plan.py",
+  "old": "    return seconds >= gate.limit_s and time.monotonic() - at < MEASURED_FOR_S",
+  "reason": "Recorded by the R12-CLASS-CLOSE-PRODUCT part 2 fixer (tests/features_plan.py, its header and the R12-CLASS-CLOSE-PRODUCT section, to the first red): BOOLOP (`return seconds >= gate.limit_s or time.monotonic() - at < MEASURED_FOR_S`) took it from rc=0 to rc=1."
+}

@@ -11,10 +11,12 @@ metered 1.0 kW), then one six-minute settlement through the production
 
   upgrade  the upgraded month: the defect reads ``factor`` near 672 / 0.1,
            the fix reads the calendar-day ratio 28 / 10.
+
   null     the same negative booking with its coverage from the month's
            first settlement (24 hourly settlements on 9 February): the
            hours' scale 672 / 24 at both ends. A fix that reads it moved
            took the coverage away from a month that owns it.
+
   fresh    a month with no coverage meta at all: the calendar-day ratio at
            both ends.
 

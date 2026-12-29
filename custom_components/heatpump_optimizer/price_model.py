@@ -38,19 +38,29 @@ import numpy as np
 
 from .const import (
     CONF_PRICE_ENTITY,
-    CONF_PRICE_SURCHARGE,
-    CONF_PRICE_VAT,
     CONF_TIBBER_TOKEN,
-    DEFAULT_PRICE_SURCHARGE,
-    DEFAULT_PRICE_VAT,
     PRICE_SOURCE_ENTITY,
 )
 from .const import finite_float
+from .currency import declared_currency, money_scale
+from .drift import comparable_ts, utc_instant
 from .entry_config import EntryConfig
 from .inputs import normalize_price_per_kwh
+from .log_latch import log_held
 from .payload import PricePrior
+from .plan_step import covering_index, plan_step_start
 
 _LOGGER = logging.getLogger(__name__)
+
+#: Market plausibility bound per kWh in SEK-sized whole units (#4502).
+#: European day-ahead caps sit around 45-50 SEK/kWh; 1000 leaves >20x room
+#: for extreme spikes and VAT while rejecting unit/exponent faults (e.g. 1e300).
+MAX_ABS_PRICE_SEK_PER_KWH = 1000.0
+
+
+def price_bound(currency: Any = None) -> float:
+    """``MAX_ABS_PRICE_SEK_PER_KWH`` in ``currency``'s whole units (#4502)."""
+    return MAX_ABS_PRICE_SEK_PER_KWH * money_scale(currency)
 
 HOURS_PER_DAY = 24
 QUARTERS_PER_HOUR = 4
@@ -450,12 +460,13 @@ class PriceShapeLearner:
     def fold(self, entries: list[dict[str, Any]]) -> bool:
         """Fold every new complete day in ``entries``; whether anything was learned."""
         learned = False
-        for day, hours in hourly_from_entries(entries).items():
+        by_day = _entries_by_day(entries)
+        for day, hours in hourly_from_entries(entries, by_day).items():
             if day not in self.days_seen and (when := _noon(day)) is not None \
                     and self.model.observe_day(when, hours):
                 self.days_seen.add(day)
                 learned = True
-        for day, quarters in quarters_from_entries(entries).items():
+        for day, quarters in quarters_from_entries(entries, by_day).items():
             if day not in self.quarter_days_seen and (when := _noon(day)) is not None \
                     and self.model.observe_day_quarters(when, quarters):
                 self.quarter_days_seen.add(day)
@@ -623,7 +634,9 @@ def _entries_by_day(entries: list[dict[str, Any]]) -> dict[str, dict[int, dict[i
     return by_day
 
 
-def hourly_from_entries(entries: list[dict[str, Any]]) -> dict[str, list[float]]:
+def hourly_from_entries(
+    entries: list[dict[str, Any]], by_day: dict[str, dict[int, dict[int, float]]] | None = None
+) -> dict[str, list[float]]:
     """Group Tibber-style price entries into complete days by local date.
 
     Only days with all 24 hours present are returned, since a partial day would
@@ -633,7 +646,7 @@ def hourly_from_entries(entries: list[dict[str, Any]]) -> dict[str, list[float]]
     the :45 one.
     """
     complete: dict[str, list[float]] = {}
-    for day, hours in _entries_by_day(entries).items():
+    for day, hours in (_entries_by_day(entries) if by_day is None else by_day).items():
         if len(hours) == HOURS_PER_DAY:
             complete[day] = [
                 float(np.mean(list(hours[h].values())))
@@ -642,7 +655,9 @@ def hourly_from_entries(entries: list[dict[str, Any]]) -> dict[str, list[float]]
     return complete
 
 
-def quarters_from_entries(entries: list[dict[str, Any]]) -> dict[str, list[float]]:
+def quarters_from_entries(
+    entries: list[dict[str, Any]], by_day: dict[str, dict[int, dict[int, float]]] | None = None
+) -> dict[str, list[float]]:
     """Complete quarter-resolution days, ``{day: [96 values]}`` (#19).
 
     A day only qualifies when every hour delivered all four quarter marks —
@@ -651,7 +666,7 @@ def quarters_from_entries(entries: list[dict[str, Any]]) -> dict[str, list[float
     """
     quarter_marks = tuple(15 * q for q in range(QUARTERS_PER_HOUR))
     complete: dict[str, list[float]] = {}
-    for day, hours in _entries_by_day(entries).items():
+    for day, hours in (_entries_by_day(entries) if by_day is None else by_day).items():
         if len(hours) == HOURS_PER_DAY and all(
             all(mark in hours[h] for mark in quarter_marks)
             for h in range(HOURS_PER_DAY)
@@ -770,7 +785,70 @@ def tibber_query_body(query: str) -> str:
     )
 
 
-def prices_from_tibber_payload(data: dict[str, Any] | None) -> list[dict[str, Any]] | PriceFailure:
+def _keep_plausible_rows(
+    rows: list[dict[str, Any]],
+    bound: float,
+    *,
+    owner: Any = None,
+    latch_key: str = "implausible_price_rows",
+) -> list[dict[str, Any]]:
+    """Keep rows whose total, a finite float from both callers, is within ``±bound`` per kWh (#4502)."""
+    out: list[dict[str, Any]] = []
+    dropped = 0
+    worst = 0.0
+    for entry in rows:
+        if (mag := abs(entry["total"])) > bound:
+            dropped += 1
+            worst = max(worst, mag)
+            continue
+        out.append(entry)
+    log_held(
+        owner,
+        latch_key,
+        dropped > 0,
+        "Dropped %d price row(s) exceeding %.0f per kWh (largest magnitude %.3g)",
+        dropped, bound, worst,
+    )
+    return out
+
+
+def known_prices_for(
+    entries: list[dict[str, Any]],
+    step_starts: list[datetime],
+    local_fn: Any = None,
+) -> list[float]:
+    """Published prices covering a leading run of ``step_starts`` (#2236, #4489), each ingress's own ``total`` (#4687)."""
+    rows = sorted((
+        (utc_instant(ts).timestamp(), value)  # once a row, not once a row and step
+        for entry in entries
+        if step_starts
+        and (ts := comparable_ts(entry.get("starts_at"), step_starts[0], local_fn=local_fn)) is not None
+        and (value := finite_float(entry.get("total"))) is not None
+    ), key=lambda item: item[0])
+    starts = [at for at, _ in rows]
+    known: list[float] = []
+    for step_start in step_starts:
+        idx = covering_index(starts, utc_instant(step_start).timestamp(), 3600.0)
+        if idx is None:
+            break
+        known.append(rows[idx][1])
+    return known
+
+
+def covers_now(
+    entries: list[dict[str, Any]], now: datetime, local_fn: Any = None
+) -> bool:
+    """True when ``entries`` cover the plan step containing ``now`` (#4489)."""
+    return bool(known_prices_for(entries, [plan_step_start(now)], local_fn))
+
+
+def prices_from_tibber_payload(
+    data: dict[str, Any] | None,
+    currency: Any = None,
+    *,
+    owner: Any = None,
+    latch_key: str = "implausible_price_rows",
+) -> list[dict[str, Any]] | PriceFailure:
     """Tibber JSON to `{total, starts_at, level}` rows, or a failure reason."""
     if not isinstance(data, dict):
         return PriceFailure("Tibber API returned no data", NO_PRICES)
@@ -785,22 +863,22 @@ def prices_from_tibber_payload(data: dict[str, Any] | None) -> list[dict[str, An
         # fetch of nothing, not an API error (pinned in tests/features.py).
         return []
     price_info = subscription.get("priceInfo") or {}
-    prices: list[dict[str, Any]] = []
-    for period in ("today", "tomorrow"):
-        for row in price_info.get(period) or []:
-            if not isinstance(row, dict):
-                continue
-            # R5-D1-06 (#1297) and R10 D1-s3-02 (#2236): the entity path's
-            # own validators (#1090's drop-whole shape). A total that is not
-            # a finite float, or a start that is not a timestamp, drops the
-            # row: a startless row was placed by list position, 95 of 96
-            # quarters in the wrong slot. One rule for both ingress paths.
-            total, start = _raw_value(row), _raw_start(row)
-            if total is None or start is None:
-                continue
-            prices.append(
-                {"total": total, "starts_at": start, "level": row.get("level", "NORMAL")}
-            )
+    # R5-D1-06 (#1297) and R10 D1-s3-02 (#2236): the entity path's
+    # own validators (#1090's drop-whole shape). A total that is not
+    # a finite float, or a start that is not a timestamp, drops the
+    # row: a startless row was placed by list position, 95 of 96
+    # quarters in the wrong slot. One rule for both ingress paths.
+    prices = [
+        {"total": total, "starts_at": start, "level": row.get("level", "NORMAL")}
+        for period in ("today", "tomorrow")
+        for row in price_info.get(period) or []
+        if isinstance(row, dict)
+        and (total := _raw_value(row)) is not None
+        and (start := _raw_start(row)) is not None
+    ]
+    prices = _keep_plausible_rows(
+        prices, price_bound(currency), owner=owner, latch_key=latch_key
+    )
     # R10 D1-s3-01 (#2233): a subscription with no usable row is a failed
     # fetch, never an empty success -- an HTTP 200 with empty days used to
     # replace a good series.
@@ -830,7 +908,13 @@ def _raw_value(item: dict[str, Any]) -> float | None:
 
 
 def apply_price_adjustments(
-    entries: list[dict[str, Any]], vat: float, surcharge: float
+    entries: list[dict[str, Any]],
+    vat: float,
+    surcharge: float,
+    currency: Any = None,
+    *,
+    owner: Any = None,
+    latch_key: str = "implausible_price_rows",
 ) -> list[dict[str, Any]]:
     factor = float(vat) if np.isfinite(vat) else 1.0
     extra = float(surcharge) if np.isfinite(surcharge) else 0.0
@@ -843,22 +927,11 @@ def apply_price_adjustments(
         if not np.isfinite(total):
             continue
         out.append({**entry, "total": total})
-    return out
+    return _keep_plausible_rows(out, price_bound(currency), owner=owner, latch_key=latch_key)
 
 
-def prices_from_entity_attributes(
-    attrs: dict[str, Any] | None,
-    vat: float = 1.0,
-    surcharge: float = 0.0,
-) -> list[dict[str, Any]] | PriceFailure:
-    """Nord Pool / ENTSO-E-style `raw_today` / `raw_tomorrow` into price rows.
-
-    Each value is read in the entity's own unit (#1513): an öre/kWh or
-    EUR/MWh series is the same price as SEK/kWh or EUR/kWh, before VAT and
-    the SEK/kWh surcharge are applied to it.
-    """
-    if not isinstance(attrs, dict) or not attrs:
-        return PriceFailure("Price entity published no today/tomorrow series", ENTITY_NO_SERIES)
+def entity_rows(attrs: Mapping[str, Any]) -> list[dict[str, Any]]:
+    """The published series in whole currency units per kWh, before any adjustment or bound."""
     scale = normalize_price_per_kwh(1.0, attrs.get("unit_of_measurement")) or 1.0
     rows: list[dict[str, Any]] = []
     for key in ("raw_today", "raw_tomorrow", "today", "tomorrow"):
@@ -875,15 +948,42 @@ def prices_from_entity_attributes(
             rows.append(
                 {"total": value * scale, "starts_at": start, "level": "NORMAL"}
             )
-    if not rows:
+    return rows
+
+
+def prices_from_entity_attributes(
+    attrs: dict[str, Any] | None,
+    vat: float = 1.0,
+    surcharge: float = 0.0,
+    currency: Any = None,
+    *,
+    owner: Any = None,
+    latch_key: str = "implausible_price_rows",
+) -> list[dict[str, Any]] | PriceFailure:
+    """Nord Pool / ENTSO-E-style `raw_today` / `raw_tomorrow` into price rows.
+
+    Each value is read in the entity's own unit (#1513): an öre/kWh or
+    EUR/MWh series is the same price as SEK/kWh or EUR/kWh, before VAT and
+    the SEK/kWh surcharge are applied to it.
+    """
+    if not isinstance(attrs, dict) or not attrs:
         return PriceFailure("Price entity published no today/tomorrow series", ENTITY_NO_SERIES)
-    return apply_price_adjustments(rows, vat, surcharge)
+    adjusted = apply_price_adjustments(
+        entity_rows(attrs), vat, surcharge, declared_currency(attrs.get("unit_of_measurement"), attrs) or currency,
+        owner=owner, latch_key=latch_key,
+    )
+    if not adjusted:
+        return PriceFailure("Price entity published no today/tomorrow series", ENTITY_NO_SERIES)
+    return adjusted
 
 
 def prices_from_entity_state(
     state: Any,
     vat: float = 1.0,
     surcharge: float = 0.0,
+    currency: Any = None,
+    *,
+    owner: Any = None,
 ) -> list[dict[str, Any]] | PriceFailure:
     """Read one HA price sensor. Empty / missing is a failed fetch."""
     if state is None:
@@ -895,8 +995,14 @@ def prices_from_entity_state(
     ):
         return PriceFailure("Price entity is empty", ENTITY_EMPTY)
     return prices_from_entity_attributes(
-        attrs if isinstance(attrs, dict) else {}, vat, surcharge
+        attrs if isinstance(attrs, dict) else {}, vat, surcharge, currency, owner=owner
     )
+
+
+def series_error(state: Any, owner: Any) -> str | None:
+    """The form error for a price series the cycle's reader cannot read, keyed on its failure (#4463)."""
+    parsed = prices_from_entity_state(state, owner=owner)
+    return f"price_{parsed.kind}" if isinstance(parsed, PriceFailure) else None
 
 
 async def _tibber_post(session: Any, token: str, body: str) -> tuple[int, Any]:
@@ -927,20 +1033,19 @@ def price_feed(config: Mapping[str, Any]) -> str | None:
 
 
 async def pull_prices(
-    session: Any, config: Mapping[str, Any], entity_state: Any = None
+    session: Any,
+    config: Mapping[str, Any],
+    entity_state: Any = None,
+    currency: Any = None,
+    *,
+    owner: Any = None,
 ) -> tuple[str, Any]:
     """`('ok', rows)` / `('fail', failure)` / `('reauth', failure)`, a :class:`PriceFailure`."""
     if entity_priced(config):
         if not config.get(CONF_PRICE_ENTITY):
             return "fail", PriceFailure("Price entity is empty", ENTITY_EMPTY)
-        try:
-            vat = float(config.get(CONF_PRICE_VAT, DEFAULT_PRICE_VAT) or 1.0)
-            extra = float(
-                config.get(CONF_PRICE_SURCHARGE, DEFAULT_PRICE_SURCHARGE) or 0.0
-            )
-        except (TypeError, ValueError):
-            vat, extra = 1.0, 0.0
-        parsed = prices_from_entity_state(entity_state, vat, extra)
+        cfg = EntryConfig.from_mapping(config)
+        parsed = prices_from_entity_state(entity_state, cfg.price_vat, cfg.price_surcharge, currency, owner=owner)
         if isinstance(parsed, str):
             return "fail", parsed
         return "ok", parsed
@@ -958,7 +1063,9 @@ async def pull_prices(
         )
     if status != 200:
         return "fail", PriceFailure(f"Tibber API error: {status}", HTTP_STATUS, status)
-    parsed = prices_from_tibber_payload(payload)
+    parsed = prices_from_tibber_payload(
+        payload, currency, owner=owner, latch_key="implausible_price_rows_quarter"
+    )
     if isinstance(parsed, str):
         status, payload = await _tibber_post(
             session, token, tibber_query_body(TIBBER_PRICE_QUERY)
@@ -972,7 +1079,9 @@ async def pull_prices(
         if status != 200:
             # The first query's reason stays the text; the class is the status.
             return "fail", PriceFailure(parsed, HTTP_STATUS, status)
-        parsed = prices_from_tibber_payload(payload)
+        parsed = prices_from_tibber_payload(payload, currency, owner=owner)
         if isinstance(parsed, str):
             return "fail", parsed
+    else:
+        log_held(owner, "implausible_price_rows", False)
     return "ok", parsed

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_charges.py:refill_premium CMP_BOUND c9456237",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    spare = demand < p_total_max - 1e-6",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`spare = demand <= p_total_max - 1e-6`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

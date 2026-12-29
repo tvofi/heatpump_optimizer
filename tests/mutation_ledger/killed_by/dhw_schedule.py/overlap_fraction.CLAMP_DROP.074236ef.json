@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_schedule.py:overlap_fraction CLAMP_DROP 074236ef",
+  "killed_by": "tests/features_dhw.py",
+  "old": "        seg_end = min(start + remaining, 24.0)",
+  "reason": "1 of 1 mutants under this anchor turned a check of the ledgered-survivors span red, the script run from its first line through that span: `an interval over midnight counts the window after it, one of 30 h a day at most, and one of a nanohour none`."
+}

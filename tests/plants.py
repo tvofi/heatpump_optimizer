@@ -6,10 +6,12 @@ Nothing here runs a check, reads `R`, or patches a production module at import.
 from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
-from harness import FakeHass, FakeState, Results, UTC, SHIPPED_CATALOGUES, TRANSLATED_LANGS, minutes_ago, with_config
+from harness import learners_of, FakeHass, FakeState, Results, UTC, SHIPPED_CATALOGUES, TRANSLATED_LANGS, minutes_ago, with_config, with_rows, _LC_DATA
 import numpy as np
 from heatpump_optimizer.entry_config import EntryConfig
-from heatpump_optimizer import flow_lift, pump_mode, pump_signals
+import solve_state  # noqa: E402,F401  (setters for the pipeline's read-only names)
+from heatpump_optimizer import flow_lift, published_plan, pump_mode, pump_signals
+from heatpump_optimizer.accuracy import AccuracyTracker
 from heatpump_optimizer.pump_signals import PumpSignals
 from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as Coord
 from heatpump_optimizer.thermal_model import (
@@ -129,7 +131,7 @@ _CT_RATE = _CT_UA_KW * 25.0 / (_ct_tm.WATER_SPECIFIC_HEAT * 544.0)
 
 def _ct_params(combi=True, eps=0.85, potable=40.0, **kw):
     base = dict(buffer_tank_volume=504.0, mixing_valve_mode=_mv.MODE_SMART_WRITE,
-                dhw_enabled=True, dhw_tank_volume=200.0, buffer_cooling_rate=_CT_RATE)
+                valve_write_configured=True, dhw_enabled=True, dhw_tank_volume=200.0, buffer_cooling_rate=_CT_RATE)
     base.update(kw)
     try:
         return ThermalParameters(dhw_combi_tank_enabled=combi, combi_dhw_effectiveness=eps,
@@ -143,21 +145,6 @@ def _ct_params(combi=True, eps=0.85, potable=40.0, **kw):
 _CT_PRICES = np.full(96, 1.5)
 
 
-# #924: the fixed first refresh really fetches, and a Tibber token has no
-# HTTP under the stub -- the token config only ever worked because the
-# counter stub ran nothing at setup. Every hass an entry is set up against
-# gets the matching sensor seeded via _seed_prices.
-_LC_DATA = {
-    "price_source": "entity",
-    "price_entity": "sensor.prices",
-    "weather_entity": "weather.home",
-    # No outdoor sensor and no forecast: the frost hold would keep every OFF
-    # back, so the switch tests built on this entry opt out; the frost hold's
-    # own tests opt in (R11-OWNER-FROST-HOLD).
-    "frost_hold": False,
-}
-
-
 _MR_MIN, _MR_PMAX = 0.6, 3.0
 
 
@@ -169,6 +156,27 @@ def _t2_coord(**config):
     return HeatPumpOptimizerCoordinator(
         FakeHass(), FakeEntry(data=dict(_T2_DATA, **config))
     )
+
+
+def solved_slice(result, action=None, **kw):
+    """``published_plan.solved_payload`` for ``result`` on an install that sets nothing, with its entities' rows; ``kw`` replaces an argument."""
+    given = {"active": (False, False), "params": ThermalParameters(), "dt_hours": 0.25,
+             "dhw_accuracy": AccuracyTracker(), "source_field": {}, "cooling": False, **kw}
+    return with_rows(published_plan.solved_payload(result, action or {}, **given))
+
+
+def plan_views_of(coord, result, action=None, *, cooling=False):
+    """The two plans ``coord`` publishes for ``result`` while ``action`` runs, rows included, read off its whole
+    payload, so the arguments the assembler hands ``published_plan`` are under test with them."""
+    kept = coord._optimization_result, coord._current_action, coord._pump_signals
+    coord._optimization_result, coord._current_action = result, action or {}
+    if cooling:
+        coord._pump_signals = _dhw_store_with(coord._pump_signals, mode=pump_mode.capability("cooling"))
+    try:
+        data = with_rows(coord._build_data_dict())
+    finally:
+        coord._optimization_result, coord._current_action, coord._pump_signals = kept
+    return {key: data[key] for key in ("space_plan", "dhw_plan")}
 
 
 def _t2_quarterly(day, base=1.0):
@@ -208,8 +216,19 @@ _PA_IDS = __import__("itertools").count()
 _ML_OFF = {"mode_leg_heat_min_minutes": 0, "mode_leg_dhw_min_minutes": 0}  # the minimum mode legs off (R11-OWNER-MODE-LEGS): its users pin the split alone
 
 
+async def _run_supply(coro):
+    """EntryTasks.run for a wiring built by hand."""
+    await coro
+
+
+def _entry_tasks():
+    from heatpump_optimizer.entry_tasks import EntryTasks
+    return EntryTasks(FakeHass(), object())
+
+
 class _PaCoord:
     def __init__(self, options, duties="dds-", flow=True, duty="control"):
+        self.tasks = _entry_tasks()
         self.hass = FakeHass({
             "select.pump_mode": FakeState("Heating + DHW", attributes={"options": list(options)}),
             "number.dhw_set": FakeState("53", attributes={"min": 40, "max": 63}),
@@ -230,7 +249,7 @@ class _PaCoord:
             params=_PaNS(min_electrical_power=0.4), curve_flow_temp=lambda _o: 34.2
         )
         # No disinfection cycle: the arbiter reads the cycle's temperature only on a cycle step.
-        self._thermal_params = _PaNS(dhw_setpoint=48.0, dhw_max_temp=48.0, dhw_cycle_temp=None)
+        self._thermal_params = _PaNS(dhw_setpoint=48.0, dhw_max_temp=48.0, dhw_everyday_max_c=48.0, dhw_cycle_temp=None, min_electrical_power=0.4, max_electrical_power=None)
         self._current_state = _PaNS(outdoor_temperature=2.0)
         # One store key per coordinator: the storage stub outlives FakeHass.
         # A FakeEntry, weak-referenceable as a real entry is: off_restore
@@ -347,6 +366,26 @@ def _r11ar_plan(duties, start=_R11AR_T0):
 _SA_T0 = datetime(2026, 1, 10, 6, 0, tzinfo=UTC)
 
 
+from homeassistant.util import dt as _sh_dt_util  # noqa: E402
+
+
+class _ShClock:
+    """``dt_util.now`` and ``utcnow`` at a minute of the day; the one patch."""
+
+    def __enter__(self):
+        self.real = _sh_dt_util.now, _sh_dt_util.utcnow
+        self.to(0)
+        return self
+
+    def to(self, minute):
+        self.at = _SA_T0 + timedelta(minutes=minute)
+        _sh_dt_util.now = lambda *a, **k: self.at
+        _sh_dt_util.utcnow = lambda: self.at
+
+    def __exit__(self, *_exc):
+        _sh_dt_util.now, _sh_dt_util.utcnow = self.real
+
+
 # Rule three: an ON that starts a run the plan ends within MIN_RUN is skipped,
 # except on a hot-water step whose tank is below its minimum or under a
 # disinfection hold (``supply_hold.tank_reason``, the early cut-off's own).
@@ -359,7 +398,7 @@ def _sh_inputs(minute, *, dhw=False, cold=False, disinfecting=False, state="off"
         hass=hass, config={"heat_pump_switch_entity": "switch.hp"}, mode="auto", plan=plan,
         plan_stale=False, entry_released=False,
         state=SimpleNamespace(dhw_temperature=40.0 if cold == "edge" else 35.0 if cold else 50.0),
-        thermal=None, params=SimpleNamespace(dhw_min_temp=40.0) if nodhw else SimpleNamespace(dhw_enabled=True, dhw_min_temp=40.0),
+        thermal=None, params=SimpleNamespace(dhw_min_temp=40.0, min_electrical_power=None, max_electrical_power=None) if nodhw else SimpleNamespace(dhw_enabled=True, dhw_store=SimpleNamespace(store_temp_for_tap=float), dhw_min_temp=40.0, min_electrical_power=None, max_electrical_power=None),
         action={"heat_pump_on": True}, measured_power_kw=None, disinfecting=disinfecting)
 
 
@@ -442,7 +481,7 @@ _CP_PROBE_CFG = {
 
 def _cp_coord(samples=482, **config):
     c = _cp_cmod.HeatPumpOptimizerCoordinator(FakeHass(), _CpEntry(data={**_CP_COORD_DATA, **config}))
-    c._house_heat_loss_samples = samples
+    learners_of(c).house_heat_loss_samples = samples
     with_config(c, {"system_identification_enabled": True})
 
     c.arm_system_identification()
@@ -499,6 +538,7 @@ class _FbCoord:
 
     def __init__(self, *, unit="return", power_entity=True, feedback=None, lift=0.5,
                  ceiling=32.0, plan_kw=0.53, step=0.1, mode=None, limits=(None, None)):
+        self.tasks = _entry_tasks()
         self.hass = FakeHass({
             _FB_SET: FakeState("26.0", attributes={"min": 15, "max": 45, "step": step}),
             _FB_RETURN: FakeState("25.9", unit="°C"),
@@ -506,6 +546,7 @@ class _FbCoord:
         config = {
             "pump_duty_mode": "control", "space_setpoint_entity": _FB_SET,
             "space_setpoint_unit": unit, "heat_pump_return_temp_entity": _FB_RETURN,
+            **({"heat_pump_supply_temp_entity": _FB_RETURN} if unit == "flow" else {}),
             "flow_min_lift_k": lift, "flow_heat_c": ceiling,
         }
         # The controller's own limits on the set-point as sensors (a Luxtronik's
@@ -530,7 +571,7 @@ class _FbCoord:
         self._thermal_model = _PaNS(
             params=_PaNS(min_electrical_power=0.53), curve_flow_temp=lambda _o: 34.0)
         self._thermal_params = _PaNS(
-            dhw_setpoint=48.0, dhw_max_temp=48.0, min_electrical_power=0.53, max_electrical_power=2.2)
+            dhw_setpoint=48.0, dhw_max_temp=48.0, dhw_everyday_max_c=48.0, min_electrical_power=0.53, max_electrical_power=2.2)
         self._current_state = _PaNS(outdoor_temperature=4.0, room_temperature=21.0)
         # Weak-referenceable, as a real entry is: a space write arms off_restore.
         self.entry = _pa_entry(entry_id=f"fb{next(_FB_IDS)}")
@@ -792,7 +833,7 @@ async def _r11ar_cycle(c, minute, post=False):
 def _r11ar_coord(hass, entry):
     c = _R11arCoord(hass, entry)
     entry.runtime_data = c
-    c._freq_map.recommend = lambda *_a, **_k: 45.0  # input: a frequency map with evidence
+    learners_of(c).freq_map.recommend = lambda *_a, **_k: 45.0  # input: a frequency map with evidence
     c._freq_last_write = None  # input: no write inside the rate limit (construction stamps the wall clock)
     return c
 
@@ -808,7 +849,7 @@ async def _r11ar_drive(c, null=False, duties="dd--dd--", disinfect=False, idle=T
     c._current_action = {"heat_pump_on": True, "displace_value": 0.0 if null else 2.0,
                          "valve_target": 22.0 if null else 20.0}
     if null:
-        c._freq_map.recommend = lambda *_a, **_k: 70.0
+        learners_of(c).freq_map.recommend = lambda *_a, **_k: 70.0
     written = set()
     await _r11ar_cycle(c, 1)
     if disinfect and not null:
@@ -962,7 +1003,7 @@ def _hp_sim_cops(model, res, weather, i, humidity=None):
     seen = []
     law = model.compute_cop
 
-    flow = buf if res.buffer_temp_trajectory else None
+    flow = buf if (res.buffer_temp_trajectory and _mv.is_throttling(model.params.mixing_valve_mode)) else None
 
     def spy(*a, **k):
         cop = law(*a, **k)
@@ -1092,8 +1133,8 @@ def _wf_red_spy(*a, **k):
     return out
 
 
-def _wf_pd_spy(self, raw, wood):
-    out = _wf_real_pd(self, raw, wood)
+def _wf_pd_spy(self, raw, wood, dt):
+    out = _wf_real_pd(self, raw, wood, dt)
     _wf_pd.append(np.array(out, dtype=float, copy=True))
     return out
 
@@ -1182,3 +1223,231 @@ def room_instant_trace(
         })
     return rows
 
+from dataclasses import replace as _pl_replace  # noqa: E402
+from datetime import datetime as _bl_dt  # noqa: E402
+from profiles import prices as _bl_prices  # noqa: E402
+from heatpump_optimizer import dhw_planner as _pl_dp  # noqa: E402
+from heatpump_optimizer import thermal_model as _bl_tm  # noqa: E402
+
+_BL_N = 96
+_BL_START = _bl_dt(2026, 1, 15, tzinfo=UTC)
+_BL_STATE = _bl_tm.ThermalState(room_temperature=20.5, upper_floor_temperature=20.5, lower_floor_temperature=20.5,
+                                slab_temperature=21.0, buffer_tank_temperature=35.0, dhw_temperature=50.0)
+_bl_hours = np.arange(_BL_N) / 4.0
+
+
+def _bl_params(derate=0.2, **over):
+    return _bl_tm.ThermalParameters(dhw_enabled=True, min_electrical_power=1.0, max_electrical_power=5.0,
+                                    cop_partload_derate=derate, **over)
+
+
+def _bl_planner(params, **over):
+    return _pl_dp.DhwPlanner(_bl_tm.ThermalModel(params), SimpleNamespace(pv_export_price=0.0, clamp_planned_levels=False), **over)
+
+
+def _bl_build(planner, space, legionella_hours=None, p_max=5.0, **inputs):
+    """One hot-water build on a 24 h horizon beside ``space``, with the context the program was handed."""
+    state = _pl_replace(_BL_STATE, dhw_hours_since_legionella=legionella_hours)
+    horizon = SimpleNamespace(
+        initial_state=state, prices=np.asarray(_bl_prices("winter_typical", _BL_START), dtype=float)[:_BL_N],
+        n_steps=_BL_N, dt=0.25, step_hours=_bl_hours, start_time=_BL_START, power_caps_extra=None, outdoor_temps=np.full(_BL_N, -5.0),
+        wind_speeds=np.zeros(_BL_N), precipitation=np.zeros(_BL_N), solar_radiation=np.zeros(_BL_N),
+        external_heat_kw=None, valve_targets=None, humidity=None, dhw_pins=None, step_weekdays=None,
+        holiday_flags=None, **inputs)
+    # Patched on the class: at a derate the build runs on a second planner.
+    real, seen = _pl_dp.DhwPlanner._plan_dhw_min_cost, []
+    _pl_dp.DhwPlanner._plan_dhw_min_cost = lambda self, ctx, *a, **k: seen.append(ctx) or real(self, ctx, *a, **k)
+    try:
+        plan = planner._build_dhw_requirements(horizon, p_max=p_max, space_demand=space)[0]
+    finally:
+        _pl_dp.DhwPlanner._plan_dhw_min_cost = real
+    return plan.schedule, seen[0]
+
+
+
+# The coordinator the plan and the actuation seam scripts both build on a few entity states.
+from harness import FakeEntry as _rb_entry, FakeHass as _rb_hass  # noqa: E402
+
+
+def _rb_coord(states=None, **extra):
+    cfg = {"tibber_token": "x", "weather_entity": "weather.home", **extra}
+    return Coord(_rb_hass(dict(states or {})), _rb_entry(data=cfg))
+
+# -- R12-SEAM money: the settlement fixtures the seam scripts share ----------------------
+from zoneinfo import ZoneInfo as _MsZone  # noqa: E402
+
+from heatpump_optimizer.accuracy import AccuracySample as _MsSample  # noqa: E402
+
+_MS_Z = _MsZone("Europe/Stockholm")
+
+
+def _ms_at(month, day, hour, minute=0):
+    return datetime(2026, month, day, hour, minute, tzinfo=_MS_Z)
+
+
+def _ms_coord(**extra):
+    cfg = {"tibber_token": "x", "weather_entity": "weather.home",
+           "indoor_temp_entity": "sensor.indoor", "outdoor_temp_entity": "sensor.outdoor", **extra}
+    return Coord(FakeHass(), FakeEntry(data=cfg))
+
+
+def _ms_pending(when, rows=None, **extra):
+    spot = rows[0][1] if rows else extra.get("spot_price", 1.0)
+    out = {"when": when, "spot_price": spot, "grid_fee": rows[0][2] if rows else 0.25,
+           "price": None, "space_power": 1.5, "dhw_power": 0.5, "power": 2.0,
+           "space_reason": "cheap_price", "dhw_reason": "dhw_preheat", **extra}
+    if rows:
+        out["price_steps"] = [r if len(r) == 5 else (*r, extra.get("pv_surplus_kw")) for r in rows]
+    return out
+
+
+def _ms_settle(pending, hours, kw=2.0, coord=None):
+    coord = coord or _ms_coord()
+    coord._accumulate_energy(_MsSample(when=pending["when"], actual_power_kw=kw), hours, pending)
+    return coord
+
+
+def _ms_line(coord, name, month="2026-01"):
+    return coord._ledger.line(month, name)
+
+
+def _ms_close(a, b):
+    return abs(a - b) < 1e-9
+
+
+_ms_t = _ms_at(1, 10, 10, 50)
+#: A price step ten minutes into the half hour from ``_ms_t``, and its mean.
+_ms_hourly = [(_ms_t, 1.0, 0.2, None), (_ms_at(1, 10, 11), 3.0, 0.2, None)]
+_ms_mean = 1.0 / 3 + 3.0 * 2 / 3
+
+
+def _m47_try(call):
+    """``call()``'s value, or the exception it raised, so a raise fails one check."""
+    try:
+        return call()
+    except Exception as err:  # noqa: BLE001 - a raise is a delivered outcome
+        return f"raised {type(err).__name__}: {err}"
+
+
+def _cg_rounds(solve, moving):
+    """The plans of each exchange of ``solve()``, the one it entered with first, and what each missed."""
+    runs, misses, inside = [], [], []
+    planner_class, real_build, real_x = _pl_dp.DhwPlanner, _pl_dp.DhwPlanner._build_dhw_requirements, _hsr_om._combi_flux_exchange
+    breach = _hsr_om._walked_breach
+
+    def build(self, *a, **k):
+        plan, req = real_build(self, *a, **k)
+        if runs and k.get("tank_exo_kw") is not None:
+            if moving:
+                plan = _pl_replace(plan, schedule=plan.schedule + 1e-3 * len(runs[-1]))
+            runs[-1].append(np.array(plan.schedule))
+        return plan, req
+
+    def exchange(opt, h, planner, space, dhw, *a, **k):
+        runs.append([np.array(dhw)])
+        misses.append([])
+        inside.append(True)
+        try:
+            return real_x(opt, h, planner, space, dhw, *a, **k)
+        finally:
+            inside.pop()
+
+    def missed(*a):
+        got = breach(*a)
+        if inside:
+            misses[-1].append(got)
+        return got
+
+    planner_class._build_dhw_requirements = build
+    _hsr_om._combi_flux_exchange, _hsr_om._walked_breach = exchange, missed
+    try:
+        solve()
+    finally:
+        planner_class._build_dhw_requirements = real_build
+        _hsr_om._combi_flux_exchange, _hsr_om._walked_breach = real_x, breach
+    return runs, misses
+
+
+def _cg_settled(plans):
+    """The first build that repeats the plan before it, 0 where none does."""
+    return next((i for i in range(1, len(plans)) if np.allclose(plans[i], plans[i - 1], atol=1e-4)), 0)
+# Batch C's small cases (tests/features_surface.py, features_plan.py, features_model.py): what a check asks
+# with, and the smallest house of two groups and of two floors.
+from heatpump_optimizer import sysid as _br_sysid  # noqa: E402
+from heatpump_optimizer import thermal_model as _br_tm  # noqa: E402
+from heatpump_optimizer import zone_groups as _br_zg  # noqa: E402
+
+
+def _br_say(ask, *args, **kwargs):
+    """What ``ask`` answers, or the name of what stopped it."""
+    try:
+        return ask(*args, **kwargs)
+    except Exception as err:  # noqa: BLE001 - a stop is an answer here, and never the right one
+        return f"stopped: {type(err).__name__}: {err}"
+
+
+def _br_min(minutes):
+    return _R9F13_NOW + timedelta(minutes=minutes)
+
+
+def _br_tables(results):
+    """The ``_br_table`` of one script: a check of ``results`` over ``(arguments, wanted)`` rows."""
+    def _br_table(name, ask, *rows):
+        """One check over ``(arguments, wanted)`` rows; the rows that read otherwise are its detail."""
+        wrong = [(args, got, want) for args, want in rows
+                 for got in (_br_say(ask, *args),) if repr(got) != repr(want)]
+        results.check(name, not wrong, repr(wrong)[:300])
+    return _br_table
+
+
+class _BrSwap:
+    """``owner``'s attributes swapped for the width of a ``with``."""
+
+    def __init__(self, owner, **fields):
+        self.owner, self.fields = owner, fields
+
+    def __enter__(self):
+        self.real = {name: getattr(self.owner, name) for name in self.fields}
+        for name, value in self.fields.items():
+            setattr(self.owner, name, value)
+
+    def __exit__(self, *_exc):
+        for name, value in self.real.items():
+            setattr(self.owner, name, value)
+
+
+async def _br_answer(value):
+    return value
+
+
+_br_two = _br_tm.ThermalParameters(two_zone_enabled=True, lower_floor_heat_loss=0.07, lower_floor_thermal_mass=4.0)
+_br_probe, _br_none = SimpleNamespace(lower_floor_temp_entity="sensor.l"), SimpleNamespace(lower_floor_temp_entity=None)
+_br_slab = _br_zg.ZoneGroupSpec("s", "s", thermal_mass_kwh_per_k=3.0, emitter_kind="slab", slab_mass_kwh_per_k=4.0,
+                                slab_transfer_kw_per_k=0.4, area_share=3.0)
+_br_rads = _br_zg.ZoneGroupSpec("r", "r", thermal_mass_kwh_per_k=2.0)
+_br_start = _br_tm.ThermalState(room_temperature=20.0, buffer_tank_temperature=45.0, outdoor_temperature=-5.0)
+_br_cfg = _br_sysid.SysIdConfig()
+
+
+def _br_coord(name, extra=None, **fields):
+    coord = _r9f13_make(f"br_{name}", extra)[2]
+    for field, value in fields.items():
+        setattr(coord, field, value)
+    return coord
+
+
+def _br_at_noon(ask):
+    """``ask()`` with the clock at ``_R9F13_NOW``; a coroutine is run to its end."""
+    _r11ar_dt.freeze(_R9F13_NOW)
+    try:
+        got = ask()
+        return _pa_aio.run(got) if _pa_aio.iscoroutine(got) else got
+    finally:
+        _r11ar_dt.freeze(None)
+
+
+def _bb_later(value):
+    """A coroutine function that answers ``value`` whatever it is asked."""
+    async def answer(*_args, **_kw):
+        return value
+    return answer

@@ -32,6 +32,6 @@ in LICENSE.
   documentation site's build installs it from npm and serves its
   mermaid.min.js to draw the diagrams.
 
-The integration itself imports numpy, scipy and threadpoolctl, which Home
+The integration itself imports numpy and scipy, which Home
 Assistant installs from PyPI under their own licences (BSD-3-Clause). No copy
 of them is in this repository.

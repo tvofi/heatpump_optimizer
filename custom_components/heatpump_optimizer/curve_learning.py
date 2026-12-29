@@ -33,7 +33,8 @@ from typing import Any
 
 import numpy as np
 
-from .drift import stored_instant
+from .const import finite_float
+from .drift import stored_instant, utc_elapsed_seconds
 from .payload import HeatCurve
 
 _LOGGER = logging.getLogger(__name__)
@@ -72,6 +73,34 @@ class CurveLearner:
     resets: int = 0
     _last_day: str = ""
     _last_step_at: str = ""
+    #: The open day (ISO) and its worst margin so far, °C: stored with the
+    #: streak they decide, so a restart after the morning keeps it (D14-s2-82).
+    open_day: str = ""
+    open_worst: float | None = None
+
+    def observe(self, now: datetime, margin_c: float) -> bool:
+        """Book one cycle's comfort margin; whether the stored verdict moved.
+
+        A new day closes the one before it. A touch of the floor while a
+        bias is applied resets it on the spot: safety reacts at once, only
+        the downward creep waits for the day to close.
+        """
+        day, was = now.date().isoformat(), self._verdict()
+        closed = day != self.open_day
+        if closed:
+            if self.open_day:
+                self.record_day(now, self.open_worst)
+            self.open_day, self.open_worst = day, None
+        self.open_worst = margin_c if self.open_worst is None else min(self.open_worst, margin_c)
+        missed = margin_c <= 0.0 and self.bias < 0.0
+        if missed:
+            self.record_miss(margin_c)
+        return closed or missed or self._verdict() != was
+
+    def _verdict(self) -> int | None:
+        """What :meth:`record_day` makes of the open day: 0 a miss, 1 no evidence, 2 comfortable."""
+        worst = self.open_worst
+        return None if worst is None else int(worst > 0.0) + int(worst >= COMFORT_MARGIN_C)
 
     def record_day(
         self, now: datetime, worst_margin_c: float | None
@@ -124,7 +153,7 @@ class CurveLearner:
         # step in the future makes the cap negative, and `step <= 0` holds.
         last = stored_instant(self._last_step_at)
         if last is not None:
-            days = (now - last).total_seconds() / 86400.0
+            days = utc_elapsed_seconds(now, last) / 86400.0
             max_now = MAX_DOWN_PER_WEEK * days / 7.0
         else:
             max_now = STEP_K
@@ -150,6 +179,8 @@ class CurveLearner:
             "resets": self.resets,
             "last_day": self._last_day,
             "last_step_at": self._last_step_at,
+            "open_day": self.open_day,
+            "open_worst": self.open_worst,  # unrounded: rounding could cross a verdict bound
         }
 
     @classmethod
@@ -177,4 +208,6 @@ class CurveLearner:
         learner._last_day = str(data.get("last_day", ""))
         last_step = stored_instant(data.get("last_step_at"))
         learner._last_step_at = last_step.isoformat() if last_step else ""
+        if (worst := finite_float(data.get("open_worst"))) is not None:  # the day and its worst margin are one record
+            learner.open_day, learner.open_worst = str(data.get("open_day", "")), worst
         return learner

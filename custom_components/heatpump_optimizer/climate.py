@@ -31,9 +31,10 @@ from .const import (
     MODE_BOOST,
 )
 from .coordinator import HeatPumpOptimizerConfigEntry, HeatPumpOptimizerCoordinator
-from .entity import HeatPumpOptimizerEntity, action_heating, commanded_power_kw, publish_then_refresh
-from .entity import effective_outdoor, payload_number, zone_setpoint_attributes
+from .entity import HeatPumpOptimizerEntity, action_heating, action_mode, commanded_power_kw, publish_then_refresh
+from .entity import dhw_setpoint, effective_outdoor, live_mode, payload_number, published_displace, zone_setpoint_attributes
 from .entity import PayloadFlagMixin, dhw_split_attributes
+from . import heat_curve
 from .entry_config import EntryConfig
 
 _LOGGER = logging.getLogger(__name__)
@@ -43,6 +44,26 @@ _LOGGER = logging.getLogger(__name__)
 # commands to one machine, so actions on this platform run one at a time
 # (parallel-updates, Silver).
 PARALLEL_UPDATES = 1
+
+# The attributes the climate entity copies from the payload under their own
+# name: those published as they stand, with what an absent one reads, the
+# temperatures shown only where something measured them, and the plan's own.
+_PUBLISHED_AS_IS: dict[str, Any] = {
+    "current_price": None,
+    "predicted_savings": None,
+    "savings_percentage": None,
+    "optimization_status": None,
+    "ecl110_command_topic": None,
+    "two_zone_enabled": False,
+    "dhw_enabled": False,
+    "dhw_heating_active": False,
+    "dhw_heating_cost": 0.0,
+}
+_MEASURED_TEMPERATURES = (
+    "slab_temperature", "upper_floor_temperature", "lower_floor_temperature",
+    "floor_return_temperature", "dhw_temperature",
+)
+_PREDICTIVE_INSIGHTS = ("solar_reduction_factor", "wind_anticipation_factor", "pre_heat_urgency")
 
 # Map our modes to HVAC modes
 MODE_TO_HVAC = {
@@ -74,10 +95,9 @@ class HeatPumpOptimizerClimate(PayloadFlagMixin, HeatPumpOptimizerEntity, Climat
     """Climate entity for the Heat Pump Optimizer."""
 
     # The device's main feature: a device-named entity (name None) takes the
-    # device's own name, which is what the old literal "Heat Pump Optimizer"
-    # resolved to after registry deduplication — same display, idiomatically.
-    # The translation key keeps that display (the catalogues name the entity)
-    # and gives the frontend a place to translate the entity's own preset
+    # device's own name: the entry's title, or by default a name that follows
+    # the language (``device_info``). A name of its own would show twice.
+    # The translation key gives the frontend a place to translate the preset
     # states (#1651 P6): auto and economy are this integration's own words;
     # comfort and boost are Home Assistant's and need no entry.
     _attr_name = None
@@ -96,7 +116,6 @@ class HeatPumpOptimizerClimate(PayloadFlagMixin, HeatPumpOptimizerEntity, Climat
     )
     _attr_preset_modes = [PRESET_AUTO, PRESET_COMFORT, PRESET_ECONOMY, PRESET_BOOST]
     _attr_target_temperature_step = 0.5
-    _enable_turn_on_off_backwards_compat = False
 
     def __init__(
         self,
@@ -159,9 +178,7 @@ class HeatPumpOptimizerClimate(PayloadFlagMixin, HeatPumpOptimizerEntity, Climat
 
     @property
     def hvac_mode(self) -> HVACMode:
-        # The live mode, not the payload's copy: the payload changes only when
-        # the refresh a mode change asks for has run its solve (v6.6.12).
-        return MODE_TO_HVAC.get(self.coordinator.mode, HVACMode.AUTO)
+        return MODE_TO_HVAC.get(live_mode(self.coordinator), HVACMode.AUTO)
 
     @property
     def hvac_action(self) -> HVACAction | None:
@@ -172,14 +189,10 @@ class HeatPumpOptimizerClimate(PayloadFlagMixin, HeatPumpOptimizerEntity, Climat
             # (boost.overlay) sets heat_pump_on/power_normalized on the action
             # without touching self._mode, so a boost during optimizer mode
             # "off" used to report hvac_action=OFF while the pump ran (#1683
-            # class P2, D8-s2-02). Checked against the live mode
-            # (self.coordinator.mode), not the payload's copy
-            # (self.coordinator.data["mode"]), which only catches up once the
-            # refresh a mode change asks for has run its solve and used to
-            # disagree with hvac_mode above during that window (D8-s2-03).
+            # class P2, D8-s2-02).
             if action_heating(action):
                 return HVACAction.HEATING
-            if self.coordinator.mode == MODE_OFF:
+            if live_mode(self.coordinator) == MODE_OFF:
                 return HVACAction.OFF
             return HVACAction.IDLE
         return None
@@ -188,7 +201,7 @@ class HeatPumpOptimizerClimate(PayloadFlagMixin, HeatPumpOptimizerEntity, Climat
     def preset_mode(self) -> str | None:
         # "off" is a mode but not a preset, and reporting a preset outside
         # _attr_preset_modes leaves the frontend selector in an invalid state.
-        mode = self.coordinator.mode
+        mode = live_mode(self.coordinator)
         return mode if mode in self._attr_preset_modes else None
 
     def _measured(self, key: str) -> Any:
@@ -214,77 +227,33 @@ class HeatPumpOptimizerClimate(PayloadFlagMixin, HeatPumpOptimizerEntity, Climat
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
         """Return extra state attributes including two-zone info."""
-        attrs = {}
-        if self.coordinator.data:
-            action = self.coordinator.data.get("current_action", {})
-            attrs["optimizer_mode"] = action.get("mode", "unknown")
-            attrs["optimizer_setpoint"] = action.get("setpoint")
-            attrs["recommended_power_kw"] = commanded_power_kw(action)
-            attrs["current_price"] = self.coordinator.data.get("current_price")
-            attrs["predicted_savings"] = self.coordinator.data.get("predicted_savings")
-            attrs["savings_percentage"] = self.coordinator.data.get(
-                "savings_percentage"
-            )
-            attrs["optimization_status"] = self.coordinator.data.get(
-                "optimization_status"
-            )
-            attrs["slab_temperature"] = self._measured("slab_temperature")
-            attrs["heat_pump_on"] = action.get("heat_pump_on")
-            attrs["ecl110_displace"] = action.get("displace_value")
-            attrs["ecl110_effective_displace"] = self.coordinator.data.get(
-                "ecl110_effective_displace"
-            )
-            attrs["ecl110_command_topic"] = self.coordinator.data.get(
-                "ecl110_command_topic"
-            )
-            attrs["outdoor_temperature"] = effective_outdoor(self._data())[0]
-
-            # Two-zone attributes
-            attrs["two_zone_enabled"] = self.coordinator.data.get(
-                "two_zone_enabled", False
-            )
-            attrs["upper_floor_temperature"] = self._measured(
-                "upper_floor_temperature"
-            )
-            attrs["lower_floor_temperature"] = self._measured(
-                "lower_floor_temperature"
-            )
-            attrs["floor_return_temperature"] = self._measured(
-                "floor_return_temperature"
-            )
-            attrs["solar_heat_gain_kw"] = self.coordinator.data.get(
-                "solar_heat_gain"
-            )
-            attrs["solar_radiation_wm2"] = self.coordinator.data.get(
-                "solar_radiation"
-            )
-
-            # Zone setpoints from current action
-            attrs.update(zone_setpoint_attributes(action))
-
-            # DHW status
-            attrs["dhw_enabled"] = self.coordinator.data.get("dhw_enabled", False)
-            attrs["dhw_temperature"] = self._measured("dhw_temperature")
-            attrs["dhw_setpoint"] = self.coordinator.data.get("dhw_setpoint")
-            attrs["dhw_heating_active"] = self.coordinator.data.get(
-                "dhw_heating_active", False
-            )
-            attrs["dhw_heating_cost"] = self.coordinator.data.get(
-                "dhw_heating_cost", 0.0
-            )
-            attrs.update(dhw_split_attributes(getattr(self.coordinator, "thermal_params", None)))
-
-            # Predictive optimization insights
-            predictive = self.coordinator.data.get("predictive_info", {})
-            if predictive:
-                attrs["solar_reduction_factor"] = predictive.get(
-                    "solar_reduction_factor"
-                )
-                attrs["wind_anticipation_factor"] = predictive.get(
-                    "wind_anticipation_factor"
-                )
-                attrs["pre_heat_urgency"] = predictive.get("pre_heat_urgency")
-
+        data = self.coordinator.data
+        if not data:
+            return {}
+        action = data.get("current_action", {})
+        config = self.coordinator.effective_config
+        attrs = {
+            "optimizer_mode": action_mode(action) or "unknown",
+            "optimizer_setpoint": action.get("setpoint"),
+            "recommended_power_kw": commanded_power_kw(action),
+            "heat_pump_on": action.get("heat_pump_on"),
+            "ecl110_displace": published_displace(data, config),
+            "ecl110_effective_displace": data.get("ecl110_effective_displace") if heat_curve.commanded(config) else None,
+            "outdoor_temperature": effective_outdoor(data)[0],
+            "solar_heat_gain_kw": data.get("solar_heat_gain"),
+            "solar_radiation_wm2": data.get("solar_radiation"),
+            "dhw_setpoint": dhw_setpoint(data),
+            **zone_setpoint_attributes(action),
+            **dhw_split_attributes(getattr(self.coordinator, "thermal_params", None)),
+        }
+        for key, absent in _PUBLISHED_AS_IS.items():
+            attrs[key] = data.get(key, absent)
+        for key in _MEASURED_TEMPERATURES:
+            attrs[key] = self._measured(key)
+        predictive = data.get("predictive_info", {})
+        if predictive:
+            for key in _PREDICTIVE_INSIGHTS:
+                attrs[key] = predictive.get(key)
         return attrs
 
     async def _async_publish_displace_from_current_action(self, reason: str) -> None:
@@ -318,19 +287,9 @@ class HeatPumpOptimizerClimate(PayloadFlagMixin, HeatPumpOptimizerEntity, Climat
         if temp is not None:
             _LOGGER.info("Target temperature set to %.1f°C", temp)
             # Persisting the option reloads the entry, which re-optimizes and
-            # re-applies the plan, so no manual refresh/publish is needed.
-            # It can also refuse: the comfort band's rules run here (v5.1.7).
-            await self.coordinator.async_set_target_temperature(float(temp))
-            # A manual override is the user telling us the plan went too far in
-            # one direction, which is the only evidence anyone ever produces
-            # about what ``comfort_weight`` should be. Recorded AFTER the write
-            # and only if it succeeded: a refused setpoint is not a preference
-            # the user got, so training the comfort learner on it would teach
-            # the weight from a temperature the house was never asked to hold.
-            # (The write updates the entry's options, which reloads the entry
-            # asynchronously; this coordinator object is still the live one
-            # here, so recording after it is safe.)
-            self.coordinator.record_setpoint_override(float(temp))
+            # re-applies the plan. The comfort band runs first, and the
+            # thermostat override is recorded and saved before the write (#4457).
+            await self.coordinator.async_set_target_temperature(float(temp), override=True)
 
     async def async_set_preset_mode(self, preset_mode: str) -> None:
         mode_map = {

@@ -7,9 +7,9 @@
 census   every ci.yml run created in [since, until) and completed, classed by its `actor`: `token`
          where it is github-actions[bot] (a GITHUB_TOKEN push's approved pull_request run, a
          github.token dispatch), `other` for an App or a person. A run is COVERED when a sweep
-         named it: a gate-sweep.yml run created in [since, until + slack) whose `sweep` job log
-         carries `RUN_ID: <id>` (gate-sweep.yml's step env, the workflow_run's id), or a
-         `sweep-self` job of the run itself, in any attempt, that ran (not skipped; ci.yml's
+         named it. It qualifies via a gate-sweep.yml run created in [since, until + slack) whose `sweep` job log
+         carries `RUN_ID: <id>` (gate-sweep.yml's step env, the workflow_run's id). Otherwise
+         it qualifies via a `sweep-self` job of the run itself, in any attempt, that ran (not skipped; ci.yml's
          self-sweep, R10-HOTFIX-SWEEP-TOKEN-ACTOR). Only a run with a pull request is counted:
          the sweep SKIPs any other at once, so neither side names it usefully. Prints one
          `UNCOVERED` line per uncovered run (id, actor, event, PR, created), then

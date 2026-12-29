@@ -256,11 +256,12 @@ def _row_roots(line: str) -> "list[tuple[str, str | None]]":
 def scan(hits: Path, clone: Path) -> dict:
     """Each traced syscall touching the clone's delivery rows, by kind and by
     the command that made it: the process's last exec, first four argv
-    words, inherited across a fork or thread until the child execs. `open` is an open of a row or of the directory; `list` a getdents64
-    on it; `exec-names` an exec whose argv names dev/programme other than as
-    an exclusion (`:!`, `:(exclude)`); `exec-excludes` one naming it only so;
-    `stat` a stat-family call, which reads no content. A path under another
-    root (a self-test's fixture repository) is not the clone's and not counted."""
+    words, inherited across a fork or thread until the child execs. Kind `open`
+    reads a row or the directory; `list` calls getdents64 on it; `exec-names`
+    matches an exec naming dev/programme outside exclusions (`:!`,
+    `:(exclude)`). Kind `exec-excludes` names it only via exclusion, and `stat`
+    is a stat-family call reading no content. A path under another root (a
+    self-test's fixture repository) is not the clone's and not counted."""
     lines = hits.read_text(errors="replace").splitlines()
     # A root is the directory a row path hangs from. The clone is one; a copy
     # of it is another (env-matrix runs policy_lint in four copies of the

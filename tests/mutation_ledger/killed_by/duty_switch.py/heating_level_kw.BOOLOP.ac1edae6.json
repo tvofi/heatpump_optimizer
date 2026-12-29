@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/duty_switch.py:heating_level_kw BOOLOP ac1edae6",
+  "killed_by": "tests/features_actuation.py",
+  "old": "        if planned_draw_runs(s, modulation_floor=floor) and planned_draw_runs(w, modulation_floor=floor):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if planned_draw_runs(s, modulation_floor=floor) or planned_draw_runs(w, modulation_floor=floor):`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=2."
+}

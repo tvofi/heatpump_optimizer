@@ -20,27 +20,30 @@
 #      the checkout this script runs from, and behind = the commits in HEAD..origin/main
 #      touching tools/audit/seat, tools/pr or tools/audit/carry_audit.py (the code the loop
 #      runs). Past HPO_TICK_STALE_BOUND (default 25), or on any commit touching tick_loop.sh
-#      or cloud_relay.sh, the loop restarts: with the relay lock free and the tree clean, it
+#      or cloud_relay.sh, the loop restarts. With the relay lock free and the tree clean, it
 #      checks out origin/main -- detached, or for a branch-backed checkout holding no commit
-#      outside origin/main (worktree_gc.sh leaves those), `checkout -B <its branch> origin/main`
-#      -- runs `bash -n` on the new tick_loop.sh and execs it with the same arguments -- between
+#      outside origin/main (worktree_gc.sh leaves those), `checkout -B <its branch> origin/main`.
+#      It runs `bash -n` on the new tick_loop.sh and execs it with the same arguments, between
 #      passes, at most once per pass, never a fast-forward in place (bash reads a running script
 #      as it goes). A branch with commits of its own is never moved. When it cannot, one
 #        TICK-STALE <utc> code=<sha7> behind=<n>: <why>; the relay and sweep arms are skipped
 #      line precedes the banner, the arms that act are skipped (relay=stale) and the board
 #      is still written: never exit, never act from stale code. A stale state persisting into
-#      a second consecutive pass (counted in <out>.stale) also ends the board with
+#      a second consecutive pass (counted in <out>.stale) also ends the board with this line.
+#
 #        -> OWED relay-skipped code=<sha7> behind=<n>: <why> (stale <k> consecutive passes)
-#      so the board says what only the loop log said (S14-TICK-STALE-SILENT: ~4 h of relay dark
-#      over three episodes); one stale pass (a relay holding the lock) raises none. A failed
+#
+#      That way the board says what only the loop log said (S14-TICK-STALE-SILENT: ~4 h of relay
+#      dark over three episodes); one stale pass (a relay holding the lock) raises none. A failed
 #      fetch is behind=unknown and the pass runs as before. HPO_TICK_CODE_DIR replaces the checkout.
-# One banner line per pass on stdout:
+# One banner line per pass on stdout.
 #   TICK-PASS <utc> relay=<ok|rc=N|running|absent|stale> tick=<rc> code=<sha7|none> behind=<n|unknown> out=<file>
-# The relay's output is printed when it is reaped; one that finished after its
-# pass's wait is reaped by the next pass, with its own line before that banner:
+# The relay's output is printed when it is reaped. One that finished after its
+# pass's wait is reaped by the next pass, with its own line before that banner.
 #   TICK-RELAY <utc> relay=<ok|rc=N> started=<utc>
+#
 # THE RELAY GAP (S14-RELAY-CADENCE). In the sleep between passes the loop reaps a finished
-# relay (its TICK-RELAY line) and starts the next one under the same lock once
+# relay (its TICK-RELAY line). It starts the next one under the same lock once
 # HPO_TICK_RELAY_GAP seconds (default 120, digits only) have passed since that relay ended,
 # so a relay that ends early does not sit idle until the next tick pass (7 min observed).
 # The tick keeps --interval: a tick pass costs ~290 core API calls, a relay pass far fewer.
@@ -51,9 +54,9 @@
 #      runs with the orchestrator watching), the merge train's slow backstop: the
 #      first pass, then the first pass HPO_TICK_SWEEP_EVERY seconds (default 1800)
 #      after the last sweep, stamped in <out>.sweep.at. `merge_train.py sweep`
-#      holds while the ledger holds an open train-stop, else `add`s every head the
-#      queue builder admits that no sweep added at that head -- into the live
-#      train's next batch, or a train.sh --bot-prs --approval-carry --pre-flight
+#      holds while the ledger holds an open train-stop. Else it `add`s every head the
+#      queue builder admits that no sweep added at that head. It adds them into
+#      the live train's next batch, or a train.sh --bot-prs --approval-carry --pre-flight
 #      it starts when none is live, never a second (merge_train.py's SWEEP block).
 #      Loading is bus.sh's post's job, at each merge verdict; this catches a head
 #      that missed it. Its output goes to <out>.sweep.log and one line follows the banner:
@@ -61,20 +64,20 @@
 #      HPO_SWEEP_MANDATE, when set, is passed as the train's --mandate; HPO_TICK_SWEEP_CMD
 #      replaces the command (the self-test's stub).
 # Then one `heartbeat.sh --once` pushes heartbeat/orchestrator with the pass line
-# (no --out path), so a stop is visible off the host; a failed push prints
+# (no --out path), so a stop is visible off the host. A failed push prints
 # `HEARTBEAT NOT PUSHED: <reason>` and the loop goes on (HPO_TICK_HEARTBEAT replaces it).
 # --interval defaults to 300 (the five-minute GitHub poll). Run it detached
 # (daemonize.py): a background task dies at two hours. HPO_TICK_RELAY and
 # HPO_TICK_CMD replace the relay script and the tick command (the self-test's stubs).
 # --self-test re-runs itself before anything else runs, under env -i with no caller variable carried
-# at all: PATH a literal of system directories and this bash's own, HOME and TMPDIR fresh (below).
-# So nothing a caller exports, nor anything computed from it, reaches a row, and no list of names
-# has to keep up with what a row reads. Its rows run from --self-test-rows, the internal entry, and
-# from nowhere else: the barrier fails closed. A --self-test still here was not replaced by the
-# re-exec -- a caller's function named exec (exported, or defined by a BASH_ENV file) shadowed the
-# builtin, or the exec failed -- and it refuses, rc 1, no row run, before any other command name is
-# looked up. The refusal is an expansion error, which runs no command a function could shadow and
-# ends a non-interactive bash.
+# at all. It sets PATH to a literal of system directories and this bash's own, HOME and TMPDIR fresh
+# (below). So nothing a caller exports, nor anything computed from it, reaches a row, and no list of
+# names has to keep up with what a row reads. Its rows run from --self-test-rows, the internal
+# entry, and from nowhere else: the barrier fails closed. A --self-test still here was not replaced
+# by the re-exec -- a caller's function named exec (exported, or defined by a BASH_ENV file)
+# shadowed the builtin, or the exec failed. It then refuses, rc 1, no row run, before any other
+# command name is looked up. The refusal is an expansion error, which runs no command a function
+# could shadow and ends a non-interactive bash.
 case ${1:-} in --self-test) exec /usr/bin/env -i PATH="/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin:${BASH%/*}" "$BASH" "$0" --self-test-rows "${@:2}" ;; esac  # mut:selftest-envi
 case ${1:-} in --self-test) refused=; refused=${refused:?--self-test refused: the env -i re-exec did not replace this process (a caller function named exec?); no row ran} ;; esac  # mut:selftest-failclosed
 # pr_args.sh's self-test bound, taken inside the cleaned environment: the rows re-exec once through
@@ -250,8 +253,8 @@ tick_loop_self_test() ( # [--nested]: the rows; --nested (a row's own run) skips
   local t f=0 n=0 out nested=
   case ${1:-} in '') ;; --nested) nested=1 ;; *) echo "tick_loop self-test: unknown argument $1"; return 2 ;; esac
   # A row's verdict is its reader's. Under pipefail a `grep -q` that leaves at its match can kill
-  # the printf feeding it (141), and the row reads a match as none: prepr.sh's PIPE_GREP_Q class,
-  # seen here under load as one stray FAIL in a different row each time.
+  # the printf feeding it (141), and the row reads a match as none. This is prepr.sh's PIPE_GREP_Q
+  # class, seen here under load as one stray FAIL in a different row each time.
   set +o pipefail  # mut:selftest-pipefail
   t=$(mktemp -d) || { echo "tick_loop self-test: no temporary directory"; return 1; }
   ck() { n=$((n + 1)); if [ "$2" = 0 ]; then echo "  ok   $1"; else f=$((f + 1)); echo "  FAIL $1"; fi; }
@@ -477,12 +480,12 @@ f = open(sys.argv[1], "a"); fcntl.flock(f, fcntl.LOCK_EX); open(sys.argv[1] + ".
     && [ "$(git -C "$t/c" symbolic-ref --short HEAD)" = local ] && [ "$(git -C "$t/c" rev-parse HEAD)" = "$(git -C "$t/c" rev-parse origin/main)" ]
   ck "freshness: a clean branch-backed checkout behind origin/main with no commit of its own restarts on its branch at origin/main" $?
   git -C "$t/c" checkout -q --detach; git -C "$t/c" branch -qD local
-  # The self-test run as a live seat runs it -- from a checkout behind origin/main on the watched
-  # paths, a branch and then a detached head, its state dir's bin holding the gh shim -- reads nothing of
-  # that checkout and leaves its HEAD where it was; so does one a git hook's GIT_DIR names. (The
-  # TICK-GH rows once ran against the real checkout: a branch printed an extra TICK-STALE, a
-  # detached head was moved by the restart arm.) The nested run is the whole self-test, so it
-  # skips this block.
+  # The self-test is also run as a live seat runs it: from a checkout behind origin/main on the
+  # watched paths (a branch and then a detached head), its state dir's bin holding the gh shim. It
+  # reads nothing of that checkout and leaves its HEAD where it was. So does one a git hook's
+  # GIT_DIR names. (The TICK-GH rows once ran against the real checkout: a branch printed an extra
+  # TICK-STALE, a detached head was moved by the restart arm.) The nested run is the whole
+  # self-test, so it skips this block.
   if [ -z "$nested" ]; then
     mkdir -p "$t/n/tools/audit/seat" "$t/n/tests"
     cp "$HERE/tick_loop.sh" "$HERE/heartbeat.sh" "$HERE/ref_privacy.py" "$HERE/pr_args.sh" "$t/n/tools/audit/seat/"
@@ -526,11 +529,12 @@ f = open(sys.argv[1], "a"); fcntl.flock(f, fcntl.LOCK_EX); open(sys.argv[1] + ".
       && grep -q '^  env: PATH=' "$t/poison.out" && grep -q '^  row env: PATH=' "$t/poison.out" && ! grep -q -- "$nonce" "$t/poison.out"
     ck "the poison row: the $k names the script and its helpers read, each a sentinel in the caller's environment, reach no row's environment, arguments or output, and the run passes under offline_spy.py with no network or remote git call" $?
     # The barrier fails closed. A caller's function named exec, exported or defined by a BASH_ENV file,
-    # skips the env -i re-exec (it logs the skipped call to $t/shadow, so the row sees the shadow taken);
-    # the caller also names a scratch bare repository as HPO_HEARTBEAT_REMOTE and sets TICK_RC=1, either
-    # of which a row run in the caller's environment would act on (round 4: 18 rows failed, the
-    # repository took a forced heartbeat/orchestrator). The run must refuse, run no row, and leave the
-    # repository holding no ref; the null control, the same caller without the function, passes.
+    # skips the env -i re-exec (it logs the skipped call to $t/shadow, so the row sees the shadow
+    # taken). The caller also names a scratch bare repository as HPO_HEARTBEAT_REMOTE and sets
+    # TICK_RC=1, either of which a row run in the caller's environment would act on (round 4: 18
+    # rows failed, the repository took a forced heartbeat/orchestrator). The run must refuse, run no
+    # row, and leave the repository holding no ref; the null control, the same caller without the
+    # function, passes.
     printf 'exec() { if [ "${1:-}" = /usr/bin/env ]; then echo "shadowed: $*" >> %q; return 0; fi; builtin exec "$@"; }\n' "$t/shadow" > "$t/execfn"
     shadowed() { # <func|bashenv|none>: the nested self-test under that caller; sets out, src, refs
       local v=$t/victim-$1.git; rm -f "$t/shadow"; throwaway_git_init "$v" -q --bare || return 1

@@ -4,22 +4,26 @@
         python3 dev/audit/harnesses/r11_outside_hybrid_source.py
 
 Synthetic installs only: the golden fixtures' house (``profiles.house``),
-single-zone and two-zone, valve ``manual`` at 21 C, a 750 l buffer capped at
-70 C, -5 C outdoor, calm, dark, pump at 1.5 kW for 96 quarter-hour steps from
-a 20 C house and a 30 C tank, unless a row says otherwise.
+single-zone and two-zone, valve ``manual`` at 21 C. It uses a 750 l buffer
+capped at 70 C, -5 C outdoor, calm, dark, pump at 1.5 kW for 96 quarter-hour
+steps from a 20 C house and a 30 C tank, unless a row says otherwise.
 
   share   the store's share of the emitter heat against the tank temperature
-          at the curve the valve holds (``valve_flow_set``): ``kernel`` is
-          ``valve_store.series_lift``'s store kW over the emitter kW;
+          at the curve the valve holds (``valve_flow_set``). Here ``kernel`` is
+          ``valve_store.series_lift``'s store kW over the emitter kW. Next,
           ``water`` is the water-side balance written out here from the mass
-          flow (capacity rate = design output / design spread, return = flow -
-          q / rate, store heat = rate * (min(tank, lift) - return), normalised
-          to the curve's delivery). ``diff`` is kernel - water.
+          flow. That formula uses capacity rate = design output / design spread,
+          return = flow - q / rate, and store heat = rate * (min(tank, lift) -
+          return), normalised to the curve's delivery. ``diff`` is kernel - water.
+
   spread  the share at a 26 C tank (between return and curve) for a design spread of 3, 5 and 10 K.
+
   hold    the share at a 40 C tank for no hold and a section held at 45 and 55 C.
+
   null    ``max|zero - none|`` over every scalar track and batch key: the
           trajectory with a zero-capacity source against one with none;
           ``hot`` the source kW booked at the first step from a 58 C tank.
+
   cap     capacity inf, 2, 1, 0.5, 0.2 kW: source kWh over the day, its
           largest step kW, the last room temperature.
 
@@ -28,10 +32,10 @@ spread or the hold would print one value across each row.
 
     priced  part 2 (R11-OUTSIDE-HYBRID-SOURCE-P2): the solve with the source's fuel
             at 0, 0.1, 0.3, 1 and 3 per kWh of heat, prices 1.0 +- 0.8 over the day.
-            Per row the objective of the shipped plan, of pump-never (zeros) and of
-            the request's rule (the pump at its maximum where price / COP is below
-            the fuel's cost, off elsewhere), each scored by the solve's own
-            objective, with the pump kWh and source kWh of the plan. ``off`` is the
+            Per row it prints the objective of the shipped plan, of pump-never (zeros)
+            and of the request's rule (the pump at its maximum where price / COP is below
+            the fuel's cost, off elsewhere). Each is scored by the solve's own
+            objective, printed with the pump kWh and source kWh of the plan. ``off`` is the
             solve with no source, the null: its objective is the mode-off one.
 """
 
@@ -40,6 +44,7 @@ import math
 import numpy as np
 
 from heatpump_optimizer import valve_store as vs
+import solve_state  # noqa: E402,F401  (setters for the pipeline's read-only names)
 from heatpump_optimizer.thermal_model import (
     ThermalModel, ThermalParameters, ThermalState, WeatherSeries)
 from profiles import house
@@ -178,8 +183,6 @@ from heatpump_optimizer import (  # noqa: E402
 from heatpump_optimizer.coordinator import (  # noqa: E402
     HeatPumpOptimizerCoordinator as _Coord,
     _ctx_of,
-    _fold_flow_lift,
-    _watch_lift,
 )
 from heatpump_optimizer.inputs import entry_reader as _entry_reader  # noqa: E402
 from harness import FakeEntry as _FakeEntry, FakeHass as _FakeHass, FakeState as _FakeState  # noqa: E402
@@ -274,11 +277,11 @@ async def _dr3_season(two_zone: bool, mode_on: bool, deliver: bool):
         reader = _entry_reader(hass, ctx._config, now=ts)
         _rooms.record(c, [_rooms.RoomReading("sensor.room1", r1, 21.0, call, "heat"),
                           _rooms.RoomReading("sensor.room2", r2, 20.5, call, "heat")])
-        _flow_meter.observe_water(c._flow_bias, reader, c.effective_config, running=True,
+        _flow_meter.observe_water(c._learned.flow_bias, reader, c.effective_config, running=True,
                                   signals=c._pump_signals, meter=_heat_energy.meter_of(c),
                                   power_kw=2.5, cooling=False)
-        _fold_flow_lift(c, ts, c._commanded_split())
-        wl = _watch_lift(c, False)
+        c._learned.fold_flow_lift(c._commanded_split())
+        wl = c._learned._watch_lift(False)
         fr = reader.read(_c.CONF_FLOOR_RETURN_TEMP_ENTITY)
         vo = reader.read(_c.CONF_VALVE_OUTLET_TEMP_ENTITY)
         if fr.ok:
@@ -291,11 +294,11 @@ async def _dr3_season(two_zone: bool, mode_on: bool, deliver: bool):
         )
     _dt.freeze(None)
     return {
-        "flow_bias_k": round(c._flow_bias.bias_k, 4),
-        "flow_samples": c._flow_bias.samples,
+        "flow_bias_k": round(c._learned.flow_bias.bias_k, 4),
+        "flow_samples": c._learned.flow_bias.samples,
         "watch_lift": (round(wl[0], 4), wl[1]) if wl else None,
-        "heat_output_kw": c._flow_bias.heat_output_kw,
-        "last_supply_c": c._flow_bias.last_supply_c,
+        "heat_output_kw": c._learned.flow_bias.heat_output_kw,
+        "last_supply_c": c._learned.flow_bias.last_supply_c,
         "slab_c": round(ctx._current_state.slab_temperature, 4),
         "anchor_inlet_c": None if served.space_inlet is None else served.space_inlet[0],
         "room_house": (_room_record.report_of(c) or {}).get("house"),

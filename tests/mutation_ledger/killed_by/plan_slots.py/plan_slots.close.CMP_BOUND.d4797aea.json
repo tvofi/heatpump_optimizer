@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/plan_slots.py:plan_slots.close CMP_BOUND d4797aea",
+  "killed_by": "tests/features_plan.py",
+  "old": "                [other_powers[i] for i in span if i < len(other_heating) and other_heating[i]]",
+  "reason": "Recorded by the R12-CLASS-CLOSE-PRODUCT part 2 fixer (tests/features_plan.py, its header and the R12-CLASS-CLOSE-PRODUCT section, to the first red): CMP_BOUND (`[other_powers[i] for i in span if i <= len(other_heating) and other_heating[i]]`) took it from rc=0 to rc=1."
+}

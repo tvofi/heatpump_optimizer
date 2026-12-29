@@ -2,25 +2,25 @@
 """R10-ARBITER-OFF-RESTORE's mutation proof: each named mutant of pump_arbiter.py, alone.
 
 Every line this group adds to ``pump_arbiter.py`` that carries behaviour has a
-mutant below; each is applied to a ``git archive`` copy of the tree by
-``tools/audit/seat/mutant_run.py`` (whose NULL run, unmutated, must pass
-first) and the pump-duty arbiter block of ``tests/features.py`` is run
-through ``tools/audit/seat/features_block.py``. Run from the repository root:
+mutant below. Each is applied to a ``git archive`` copy of the tree by
+``tools/audit/seat/mutant_run.py`` (whose NULL run must pass first), then runs
+``tests/features.py``'s arbiter block via ``tools/audit/seat/features_block.py``.
+Run from the repository root:
 
     python3 dev/audit/harnesses/r10_arbiter_off_restore_mutants.py
 
 It prints mutant_run's lines, ``SURVIVED NULL`` then ``KILLED <name>`` per
-mutant at the fix head, once for M01-M20 and M35 on the arbiter block and once for the
-seam mutants (M21 to M38; M33 and M36 retired) on the water-setpoint feedback block, and exits with
-mutant_run's status. A mutant whose ``old`` text no longer occurs exactly once
-is refused before anything runs.
+mutant at the fix head. It runs once for M01-M20 and M35 on the arbiter block
+and once for seam mutants (M21 to M38; M33 and M36 retired) on water-setpoint
+feedback, exiting with mutant_run's status. A mutant whose ``old`` text no
+longer occurs exactly once is refused before anything runs.
 
 R10-HOTFIX-FLOW-SETPOINT-STUCK re-anchored M02, M03, M11, M13, M23, M35 and
-M37 on the lines it rewrote: the own-write check no longer holds the write but
-substitutes the baseline (M03 drops that check), and Off keeps the own space
-write until a restore replaces it (M35, renamed, forgets it, and moves to the
-arbiter block, whose stuck-install Off-and-On check kills it). M36 (Off's guard
-reads the dropped write) is retired: that guard no longer reads it, by design.
+M37 on the lines it rewrote. The own-write check no longer holds the write and
+substitutes the baseline (M03 drops it). Mode Off keeps the own space write
+until a restore replaces it (M35, renamed, forgets it and moves to the arbiter
+block, whose stuck Off-and-On check kills it). M36 (Off's guard reads the
+dropped write) is retired: that guard no longer reads it, by design.
 The seam block now ends at the replay's `_fb_floor = _fb_sim(clamp=(26.4`: the
 bare `_fb_floor = _fb_sim(` marker matched an earlier simulation #3469 added,
 so the block stopped before every Carry 8 check and no seam mutant could die.
@@ -166,12 +166,12 @@ MUTANTS = json.loads(r"""
  }
 ]
 """)
-#: The seam with R10-WATER-SETPOINT-FEEDBACK (the merge of #3405): the off
+#: The seam with R10-WATER-SETPOINT-FEEDBACK (the merge of #3405): off
 #: restore's edit adoption reads the space slot before ``hold``, so a loop
-#: write's controller cut is ``_clamp_cut``'s, never a person's baseline; and
-#: the record a loop move drops (``_note_sent``) still keeps the optimizer's
-#: own write from the restore's baseline (roster Carry 8). Their checks sit in
-#: the feedback block, which needs the arbiter block's imports.
+#: write's controller cut is ``_clamp_cut``'s, never a person's baseline. Also,
+#: the record a loop move drops (``_note_sent``) keeps the optimizer's own write
+#: from the restore baseline (Carry 8). Their checks sit in the feedback block,
+#: which needs the arbiter block's imports.
 SEAM_BLOCK = (
     'env PYTHONPATH=tests/hastub python3 tools/audit/seat/features_block.py '
     '--prelude "from harness import FakeEntry as _pa_entry" '

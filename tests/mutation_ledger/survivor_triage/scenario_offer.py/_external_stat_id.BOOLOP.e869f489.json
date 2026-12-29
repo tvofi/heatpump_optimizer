@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/scenario_offer.py:_external_stat_id BOOLOP e869f489",
+  "old": "    suffix = uid.removeprefix(prefix) if prefix and uid.startswith(prefix) else uid",
+  "reason": "Equivalent: `prefix and uid.startswith(prefix)` and the `or` form differ only when prefix is non-empty and uid does not start with it, or when prefix is empty; in both, uid.removeprefix(prefix) returns uid unchanged, so both arms give the same string (uid is str(), so both calls are defined).",
+  "verdict": "equivalent"
+}

@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: superseded
 supersedes: []
 superseded-by: ["0007"]
 ---

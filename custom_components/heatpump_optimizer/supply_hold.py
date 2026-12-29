@@ -43,9 +43,9 @@ running reads as a run that started then and is held on for at most
 :data:`MIN_PAUSE`. A write that leaves the state keeps the stamp. A stamp missing or ahead of the clock is an unknown age and
 holds nothing (#775: unknowable, never 0).
 
-**Running and stopped** are read as ``pump_arbiter._pump_off`` reads them:
-``off`` is stopped, any other readable state is running, so a ``climate`` or
-``input_boolean`` target (``on_off_service``) is held like a switch.
+**Running and stopped** are ``pump_arbiter.supply_on``'s reading, so a
+``climate`` in any mode but ``off`` and an ``input_boolean`` target
+(``on_off_service``) are held like a switch.
 
 **Only a delay.** The gate never makes a write. It returns ``None`` for one it
 holds and sets :attr:`ArbiterState.supply_held`, and ``pump_arbiter.
@@ -56,8 +56,10 @@ an unreadable switch pass unchanged. Both minimums sit below the plan's step,
 so a write on a step boundary after a step-long run or pause is never held.
 
 **The learners.** A held interval ran other than the plan commanded, so
-:func:`freeze_reason` freezes it through ``_learning_frozen``
-(:data:`FREEZE_HELD`), as ``early_cutoff`` freezes a cut one.
+its samples are frozen through ``_learning_frozen``
+(:data:`FREEZE_HELD`), as ``early_cutoff`` freezes a cut one. Frozen is every
+sample the hold overlaps, from the first held attempt until the write lands or
+dies, and none opened after it (``ArbiterState.end_hold``, ``drift.departed``).
 
 The minimums are constants, not options, for the reason ``early_cutoff``
 gives for its margin; they are ``runs``', which ``early_cutoff`` and the
@@ -69,24 +71,26 @@ import inspect
 import logging
 from collections.abc import Callable
 from datetime import datetime, timedelta
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from homeassistant.util import dt as dt_util
 
 from . import boost, fault_hold, issues, off_restore, pump_mode
 from .boost import CHANNEL_DHW, CHANNEL_SPACE
-from .const import MODE_AUTO, MODE_ECONOMY, MODE_OFF
+from .const import MODE_OFF, SOLVING_MODES
+from .drift import utc_elapsed_seconds, utc_shift
 from .entry_config import EntryConfig
 from .plan_step import PLAN_STEP_MINUTES, plan_step_start
-from .pump_arbiter import (ECHO_GRACE_S, RETRY_MINUTES, ArbiterInputs, ArbiterState, cooling_mode, step_duty,
-                           step_supply, supply_switch)
-from .runs import MIN_PAUSE, MIN_RUN
+from .pump_arbiter import (ECHO_GRACE_S, RETRY_MINUTES, ROW, ArbiterInputs, ArbiterState, cooling_mode, step_duty,
+                           step_supply, supply_on, supply_switch)
+from .runs import MIN_PAUSE, MIN_RUN, switch_age
+
+if TYPE_CHECKING:
+    from .coordinator import HeatPumpOptimizerConfigEntry
 
 #: The ``_learning_frozen`` reason for an interval in which a write was held.
 FREEZE_HELD = "supply_held"
 
-#: Switch states that say nothing about the pump.
-_UNREADABLE = (None, "unavailable", "unknown")
 #: Raised once per episode of the mode reading cooling while asked for heat;
 #: its text is the mode's own, keyed ``<id>_<ModeCapability.text_key>``.
 ISSUE_COOLING = "pump_mode_cooling"
@@ -103,33 +107,18 @@ def hold_supply(held: ArbiterState, inputs: Any, boosts: Any, value: bool | None
     ``inputs`` is the coordinator's ``arbiter_inputs`` builder, called only
     for a write that is not ``None``.
     """
-    held.supply_held = False
+    now = dt_util.as_utc(now or dt_util.now())
+    held.end_hold(now)
     if value is None:
         return value
-    now = dt_util.as_utc(now or dt_util.now())
     inp = inputs()
     age = _held_for(inp, value, now)
     if age is None or _passes(inp, boosts, now):
         return value
     wait = (age < MIN_PAUSE or _ends_soon(inp, boosts, now)) if value else age < MIN_RUN
     if wait:
-        held.supply_held, held.held_until = True, now + freeze_span(inp.config)
+        held.supply_held = True
     return None if wait else value
-
-
-def freeze_reason(held: ArbiterState, now: datetime | None = None) -> str | None:
-    """:data:`FREEZE_HELD` while a learner's interval may have had a write held, else ``None``."""
-    until = held.held_until
-    held_now = until is not None and dt_util.as_utc(now or dt_util.now()) < until
-    return FREEZE_HELD if held_now else None
-
-
-def freeze_span(config: Any) -> timedelta:
-    """Two plan intervals, as ``early_cutoff.CutoffState.interval_cut`` counts
-    the open cycle and the one just closed: freezing one too many is the
-    fail-closed side. Fixed when the write is held, where the config is in hand.
-    """
-    return 2 * timedelta(minutes=EntryConfig.from_mapping(config).optimization_interval)
 
 
 def tank_reason(inp: ArbiterInputs) -> str | None:
@@ -138,7 +127,7 @@ def tank_reason(inp: ArbiterInputs) -> str | None:
         return "disinfecting"
     params = inp.params
     cold = getattr(params, "dhw_enabled", False) and float(inp.state.dhw_temperature) < float(
-        params.dhw_min_temp
+        params.dhw_store.store_temp_for_tap(params.dhw_min_temp)  # the minimum is the tap's
     )
     return "tank_cold" if cold else None
 
@@ -149,17 +138,10 @@ def _held_for(inp: ArbiterInputs, value: bool, now: datetime) -> timedelta | Non
     ``None`` where the write changes nothing, the switch is unreadable or its
     stamp is missing or ahead of ``now``.
     """
-    switch = supply_switch(inp)
-    state = getattr(switch, "state", None)
-    if state in _UNREADABLE or (state != "off") is value:
+    reads_on = supply_on(inp)
+    if reads_on is None or reads_on is value:
         return None
-    return switch_age(switch, now)
-
-
-def switch_reads_on(inp: ArbiterInputs) -> bool | None:
-    """The supply switch's reading: on, off, or ``None`` unreadable or unconfigured."""
-    state = getattr(supply_switch(inp), "state", None)
-    return None if state is None or state in _UNREADABLE else state == "on"
+    return switch_age(supply_switch(inp), now)
 
 
 def block_link(coord: Any, inp: ArbiterInputs, signals: Any, value: bool | None) -> bool | None:
@@ -167,42 +149,28 @@ def block_link(coord: Any, inp: ArbiterInputs, signals: Any, value: bool | None)
     held = boost.held_for(coord)
     marked = held.cool_off
     out = boost.supply_link(held, value, cooling=cooling_mode(inp, signals) is not None,
-                            switch_on=switch_reads_on(inp), now=dt_util.now())
+                            switch_on=supply_on(inp), now=dt_util.now())
     if held.cool_off != marked:
         boost.persist_soon(coord)
     return out
 
 
-def switch_age(switch: Any, now: datetime) -> timedelta | None:
-    """How long the switch has held its value, by its ``last_changed``, or ``None``.
-
-    The run length is the age of the VALUE: ``inputs.state_stamp`` answers
-    when the entity was last heard from, which a re-reported ``on`` resets.
-    A stamp missing or ahead of ``now`` is unknowable, never 0 (#775).
-    """
-    since = getattr(switch, "last_changed", None)
-    if since is None:
-        return None
-    since, now = dt_util.as_utc(since), dt_util.as_utc(now)
-    return None if since > now else now - since
-
-
 def _passes(inp: ArbiterInputs, boosts: Any, now: datetime) -> bool:
     """A write the gate never holds: a non-plan mode, an experiment, a boost."""
-    return (inp.mode not in (MODE_AUTO, MODE_ECONOMY)
+    return (inp.mode not in SOLVING_MODES
             or (inp.action or {}).get("mode") == "system_identification"
             or boosts.active(CHANNEL_SPACE, now) or boosts.active(CHANNEL_DHW, now))
 
 
 def _ends_soon(inp: ArbiterInputs, boosts: Any, now: datetime) -> bool:
     """A start whose run the plan ends within :data:`MIN_RUN`, the tank not owed it."""
-    nxt = plan_step_start(now) + timedelta(minutes=PLAN_STEP_MINUTES)
-    if nxt - now >= MIN_RUN or step_supply(inp, boosts, nxt) is not False:
+    nxt = utc_shift(plan_step_start(now), timedelta(minutes=PLAN_STEP_MINUTES))
+    if utc_elapsed_seconds(nxt, now) >= MIN_RUN.total_seconds() or step_supply(inp, boosts, nxt) is not False:
         return False
     return not (step_duty(inp.plan, now) in ("dhw", "both") and tank_reason(inp))
 
 
-async def gated(on: bool, entry: Any, held: ArbiterState, inputs: Any, boosts: Any, signals: Any,
+async def gated(on: bool, entry: HeatPumpOptimizerConfigEntry, held: ArbiterState, inputs: Any, boosts: Any, signals: Any,
                 cutoff: Callable[[bool], bool], frost: Callable[[bool | None], bool | None],
                 link: Callable[[bool | None], bool | None]) -> tuple[bool | None, str]:
     """``on`` through every supply gate, and the reason the write carries on the duty ledger.
@@ -240,7 +208,7 @@ def supply_source(inp: ArbiterInputs, boosts: Any, now: datetime | None = None) 
     return "boost" if any(boosts.active(c, now) for c in (CHANNEL_SPACE, CHANNEL_DHW)) else "plan"
 
 
-async def supply_write(entry: Any, held: ArbiterState, inp: ArbiterInputs, on: bool, signals: Any) -> bool | None:
+async def supply_write(entry: HeatPumpOptimizerConfigEntry, held: ArbiterState, inp: ArbiterInputs, on: bool, signals: Any) -> bool | None:
     """The switch value to write for ``on``, or ``None`` to leave the switch.
 
     :func:`return_heating` first, so a select that takes the write lets
@@ -269,20 +237,20 @@ def note_cooling(held: ArbiterState, inp: ArbiterInputs, signals: Any, asks_heat
     if mode is None:
         _end_return(held, inp)
     if mode is None and held.cooling_asked:
-        issues.clear_issue(inp.hass, ISSUE_COOLING)
+        issues.clear_issue(inp.hass, ISSUE_COOLING, inp.entry_id)
     elif mode is not None and asks_heat and not held.cooling_asked:
         if not EntryConfig.from_mapping(inp.config).no_cooling_circuit:
             _LOGGER.warning("Pump duty: the pump's mode reads %s while asked for heat; leaving it alone", mode.label)
-            issues.set_issue(inp.hass, ISSUE_COOLING, True, translation_key=f"{ISSUE_COOLING}_{mode.text_key}")
+            issues.set_issue(inp.hass, ISSUE_COOLING, True, translation_key=f"{ISSUE_COOLING}_{mode.text_key}",
+                             entry_id=inp.entry_id)
     else:
         return mode
     held.cooling_asked = mode is not None
     return mode
 
 
-async def cycle_pass(entry: Any, held: ArbiterState, inp: ArbiterInputs, signals: Any) -> None:
-    """The cycle's cooling pass, before it reads the signals: :func:`return_heating`
-    where due, then :func:`note_cooling` asking no heat, which clears the notices;
+async def cycle_pass(entry: HeatPumpOptimizerConfigEntry, held: ArbiterState, inp: ArbiterInputs, signals: Any) -> None:
+    """The cycle's pass, run before any learner asks. :func:`return_heating` where due, then :func:`note_cooling` asking no heat, which clears the notices;
     in cooling the space circuit's writers hand back what they armed (``off_restore``'s
     ``cooling=True`` keys), which a latched fault holds."""
     await return_heating(entry, held, inp)
@@ -290,7 +258,7 @@ async def cycle_pass(entry: Any, held: ArbiterState, inp: ArbiterInputs, signals
         await off_restore.async_cycle(inp.hass, entry, inp.config, off=False, stale=False, cooling=True)
 
 
-async def return_heating(entry: Any, held: ArbiterState, inp: ArbiterInputs, now: datetime | None = None) -> bool:
+async def return_heating(entry: HeatPumpOptimizerConfigEntry, held: ArbiterState, inp: ArbiterInputs, now: datetime | None = None) -> bool:
     """Write the heating counterpart of the cooling mode the live select reads,
     on an install declared to have no cooling circuit; whether a write was sent.
 
@@ -310,21 +278,25 @@ async def return_heating(entry: Any, held: ArbiterState, inp: ArbiterInputs, now
     if not cfg.no_cooling_circuit or inp.mode == MODE_OFF or inp.entry_released or not live.cooling:
         return False
     last = held.cooling_returned
-    if last is not None and not held.return_unheld and now - last >= timedelta(seconds=ECHO_GRACE_S):
+    if last is not None and not held.return_unheld and utc_elapsed_seconds(now, last) >= ECHO_GRACE_S:
         held.return_unheld = True
-        issues.set_issue(inp.hass, ISSUE_RETURN, True, translation_key=f"{ISSUE_RETURN}_{live.text_key}")
+        issues.set_issue(inp.hass, ISSUE_RETURN, True, translation_key=f"{ISSUE_RETURN}_{live.text_key}",
+                         entry_id=inp.entry_id)
     key = pump_mode.heating_for(state, live.key)
     if entity.split(".", 1)[0] not in pump_mode.WRITABLE_DOMAINS or key is None \
-            or (last is not None and now - last < timedelta(minutes=RETRY_MINUTES)) or fault_hold.consult(entry, inp, now):
+            or (last is not None and utc_elapsed_seconds(now, last) < RETRY_MINUTES * 60.0) or fault_hold.consult(entry, inp, now):
         return False
-    held.cooling_returned = now
-    _LOGGER.warning("Pump duty: the pump's mode reads %s on an install with no cooling circuit; writing %s",
-                    live.label, key)
-    return await pump_mode.write_mode(inp.hass, entity, key)
+
+    async def return_to_heat() -> bool:
+        held.cooling_returned = now
+        _LOGGER.warning("Pump duty: the pump's mode reads %s on an install with no cooling circuit; writing %s",
+                        live.label, key)
+        return await pump_mode.write_mode(inp.hass, entity, key)
+    return await off_restore.guarded(inp.hass, entry, ROW, return_to_heat)  # the row's own mode slot
 
 
 def _end_return(held: ArbiterState, inp: ArbiterInputs) -> None:
     """The cooling episode ended: clear :data:`ISSUE_RETURN` and the return's record."""
     if held.return_unheld:
-        issues.clear_issue(inp.hass, ISSUE_RETURN)
+        issues.clear_issue(inp.hass, ISSUE_RETURN, inp.entry_id)
     held.cooling_returned, held.return_unheld = None, False

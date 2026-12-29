@@ -24,15 +24,21 @@ The field is inert in two-zone mode only when every two_zone_* line is 0;
 until then the UI must keep offering it.
 
   two_zone_max_dkw       largest |planned power| difference, kW (two zones)
+
   two_zone_max_dcost     largest |predicted cost| difference (two zones)
+
   single_zone_max_dkw    the solve's null control, must be > 0
+
   two_zone_sysid_steps   the sysid step sizes across the sweep, kW (``None``:
                          no step fits); one distinct value means inert
+
   two_zone_heavy_sysid_steps  the same on zones heavy enough for a step to
                          fit (``HEAVY``), so one distinct value is not a
                          uniform ``None``
+
   two_zone_plant         the distinct (ua, capacity) ``HousePlant.of_params``
                          hands the sizer across the sweep; one means inert
+
   single_zone_sysid_steps  the sizer's null control
 
     PYTHONPATH=tests/hastub:custom_components:tests \\

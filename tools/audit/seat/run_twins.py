@@ -7,7 +7,7 @@
 
 R9-CI-2a's instrument. A cancelled `pull_request` run is a SAME-SHA TWIN when
 another `pull_request` run of the same workflow sits at the same head SHA,
-created within 10 s of it: two events at one head (an author push and the
+created within 10 s of it. That is two events at one head (an author push and the
 body PATCH that follows it), not a supersession. Any other cancelled run is
 OTHER (an older head superseded, a manual cancel). A twin cancellation
 leaves a cancelled check run beside a finished one at a live head.

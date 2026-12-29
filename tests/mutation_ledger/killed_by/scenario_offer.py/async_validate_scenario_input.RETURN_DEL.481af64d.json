@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/scenario_offer.py:async_validate_scenario_input RETURN_DEL 481af64d",
+  "killed_by": "tests/typing_ruler.py",
+  "old": "    return validate_scenario_input(flow.hass, cleaned, current, adopted_currency(getattr(flow, \"_entry\", None)))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+}

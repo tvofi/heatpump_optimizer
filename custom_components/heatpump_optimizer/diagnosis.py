@@ -65,9 +65,10 @@ def _room_after(
         humidity=inputs.get("humidity"),
         hour_of_day=inputs.get("hour_of_day"),
     )
-    # Two-zone installs read the indoor sensor upstairs; the residual being
+    # Two-zone installs read the indoor sensor upstairs, and zone groups in the
+    # first of them, which the upper floor's reading is; the residual being
     # attributed was measured against that same sensor.
-    if model.params.two_zone_enabled:
+    if model.params.two_zone_enabled or model.params.nzone_active:
         return float(after.upper_floor_temperature)
     return float(after.room_temperature)
 

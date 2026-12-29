@@ -1,8 +1,8 @@
 """R10-STRUCTURE-ALIAS: the finder's two plants, replayed in memory, and the getter census.
 
 The plants are the round-10 fix review's (probe/rev-2620-654004be, ev/plant_p2.diff
-and ev/plant_p3.diff), re-anchored to the text they edit rather than to line numbers:
-the alias binds ``prices = self._prices`` in ``_raise_cop_issue``; the getter adds a
+and ev/plant_p3.diff), re-anchored to the text they edit rather than to line numbers.
+The alias binds ``prices = self._prices`` in ``_raise_cop_issue``; the getter adds a
 ``_cop_state`` in the learning seam returning ``(self._cop_baseline,
 self._cop_health_cusum)`` and makes ``_scores_view`` read through it. Each is parsed
 from the tree's own ``coordinator.py`` and priced by the tree's own
@@ -10,22 +10,22 @@ from the tree's own ``coordinator.py`` and priced by the tree's own
 A plant whose anchor is gone prints ``anchor-gone`` rather than a figure.
 
 The getter is also planted in the five spellings its fix review (review/2711,
-ev/variants.py) found still paying -- a leading ``pass``, ``tuple((...))``, a
-``[:]`` copy, ``dict(...)``, a trailing ``None`` -- and two more of the same
+ev/variants.py) found still paying. Those are a leading ``pass``, ``tuple((...))``, a
+``[:]`` copy, ``dict(...)``, a trailing ``None``, and two more of the same
 plant: ``(a,) + (b,)`` and a list built by ``append``.
 
 Round 3 (review/2711 at b43ea541) plants the same getter once per channel a
 callee can hand state on through (return, yield, raise, an argument it stores
-into, mutates or calls, a ``global``) and once per way it can be reached (its
+into, mutates or calls, a ``global``). It also plants it once per way it can be reached (its
 class, a literal name, ``vars``/``__dict__``, a bound method handed on, a
-parameter not spelt ``self``, a dunder, a class-body descriptor): ``ROUND3``.
+parameter not spelt ``self``, a dunder, a class-body descriptor), named ``ROUND3``.
 Each must read at least the clean figure (a dunder reached by every
 whole-value use of the coordinator, or a computed name read as every stored
 attribute, reads more). ``DISPOSITIONED`` prints the one arm the
 body dispositions rather than closes; ``NULL`` plants one new cross-seam edge,
 called and referenced, which must cost +2 either way.
 
-The census is the fixer.md step-8 rule: every coordinator unit whose return value
+The census is the fixer.md step-8 rule. It counts every coordinator unit whose return value
 may hold state, as ``seam_metrics`` reads it (``returned_state``; ``<state>`` is
 the coordinator itself), and every call crossing a seam into one, by a syntactic
 over-approximation (a ``.name`` or ``name(...)`` naming the unit).
@@ -55,6 +55,7 @@ def repo_root(start):
 ROOT = repo_root(__file__)
 sys.path.insert(0, str(ROOT / "tests"))
 import structure as S  # noqa: E402
+import re  # noqa: E402
 
 COORD = S.PACKAGE_DIR / "coordinator.py"
 
@@ -255,13 +256,24 @@ def planted(source: str, edits) -> str | None:
 
 def main() -> int:
     source = COORD.read_text()
+    moved = (COORD.parent / "thermal_learning.py").exists()
+
+    def here(text: str) -> str:
+        if not moved:
+            return text
+        text = re.sub(r"\b(self|me|s)\._(cop_baseline|cop_health_cusum)\b", r"\1._learned.\2", text)
+        text = re.sub(r"(getattr\(self), '_(cop_\w+)'\)", r"\1._learned, '\2')", text)
+        text = re.sub(r"vars\(self\)\['_(cop_\w+)'\]", r"vars(self._learned)['\1']", text)
+        text = re.sub(r"self\.__dict__\.get\('_(cop_\w+)'\)", r"self._learned.__dict__.get('\1')", text)
+        return text
+
     print(f"RESULT clean_seam_cut_total={seam_cut(source, {})} count")
     for name, edits, seams in (("alias", ALIAS, {}),
                                *((n, getter(b), {"_cop_state": "learning"})
                                  for n, b in GETTER_BODIES.items()),
                                *((n, plant(d, c), new_units(d))
                                  for n, (d, c) in {**ROUND3, **DISPOSITIONED, **NULL}.items())):
-        text = planted(source, edits)
+        text = planted(source, [(here(old), here(new)) for old, new in edits])
         print(f"RESULT {name}_seam_cut_total="
               f"{'anchor-gone' if text is None else seam_cut(text, seams)} count")
     print(f"RESULT clean_again_seam_cut_total={seam_cut(source, {})} count")

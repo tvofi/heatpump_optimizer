@@ -14,8 +14,15 @@ coordinator (which imports them all -- that would close an import cycle).
 from __future__ import annotations
 
 import logging
-from typing import Any
+from collections.abc import Awaitable, Callable, Mapping
+from typing import TYPE_CHECKING, Any
 from weakref import WeakKeyDictionary
+
+from .const import DOMAIN
+from .solve_gate import worker_stopping
+
+if TYPE_CHECKING:
+    from .coordinator import HeatPumpOptimizerConfigEntry
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -66,11 +73,55 @@ def log_held(
     return True
 
 
-def forget_held(owner: Any) -> None:
-    """Drop every condition held for ``owner``, so each warns afresh.
+def forget_entry(hass: Any, entry: HeatPumpOptimizerConfigEntry) -> None:
+    """Drop the conditions held on ``hass`` that are the leaving ``entry``'s, so a reload warns afresh.
 
-    For an owner that outlives its entry: ``hass`` keys the pump arbiter's and
-    the input reader's conditions, so an entry unload forgets them and the
-    reloaded entry reports a persisting condition again.
+    ``hass`` outlives its entries and holds conditions for all of them, keyed
+    ``<condition>:<subject>``. A key is this entry's when it carries the entry's
+    id, or its subject, compared whole, is a value (an entity id, a topic) this
+    entry configures and no other loaded one does. With no other entry loaded
+    every key is.
     """
-    _HELD_CONDITIONS.pop(owner, None)
+    held = _HELD_CONDITIONS.get(hass)
+    if not held:
+        return
+    entries = getattr(hass, "config_entries", None)
+    others = [e for e in (entries.async_entries(DOMAIN) if entries is not None else ())
+              if e is not entry and getattr(e, "runtime_data", None) is not None]
+    mine = _configured(entry).difference(*map(_configured, others))
+    for key in list(held):
+        subject = key.partition(":")[2]
+        if not others or entry.entry_id in key or not mine.isdisjoint((subject, subject.rpartition(":")[2])):
+            del held[key]
+
+
+def _configured(entry: HeatPumpOptimizerConfigEntry) -> set[str]:
+    """Every string ``entry``'s config holds, at any depth."""
+    found: set[str] = set()
+    left: list[Any] = [entry.data, entry.options]
+    while left:
+        value = left.pop()
+        if isinstance(value, Mapping):
+            left.extend(value.values())
+        elif isinstance(value, (list, tuple)):
+            left.extend(value)
+        elif isinstance(value, str) and value:
+            found.add(value)
+    return found
+
+
+async def async_call_held(
+    owner: Any, key: str, msg: str, call: Callable[[], Awaitable[Any]],
+) -> Any:
+    """Await ``call()``, latching exceptions via :func:`log_held` and clearing on success (#4500).
+
+    A failure once Home Assistant's stop has reaped the worker is no fault: nothing is logged or latched.
+    """
+    try:
+        result = await call()
+    except Exception as err:  # noqa: BLE001
+        if not worker_stopping(getattr(owner, "hass", None)):
+            log_held(owner, key, True, msg, err)
+        return None
+    log_held(owner, key, False)
+    return result

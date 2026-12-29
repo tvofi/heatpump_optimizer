@@ -51,9 +51,12 @@ THE INVARIANTS, per cycle and per published entity:
                      fixture's ``controls.away``, replayed through
                      ``coordinator.async_set_away``; ``controls.reloads``
                      replayed as an in-process reload handed the last
-                     publish), the plan's view is away and holds the
-                     override, and -- not recovering -- its published floor
-                     is at the away target (``away_offenders``);
+                     publish; ``controls.cold_restarts`` replayed without a
+                     handover when the window holds them, recording each
+                     light refresh under ``cold_restarts``), the plan's view
+                     is away and holds the override, and -- not recovering --
+                     its published floor is at the away target
+                     (``away_offenders``);
 
 and once per fixture:
 
@@ -108,16 +111,19 @@ import asyncio
 import contextlib
 import dataclasses
 import importlib
+import functools
 import io
 import json
 import math
 import os
+import pickle
 import re
 import shutil
 import statistics
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -147,6 +153,7 @@ RECORD_KEYS = {"sensor.heat_pump_optimizer_duty_step": "start"}
 #: when the real table is not importable (``tests/hastub`` has none).
 UNITS_FALLBACK = {
     "temperature": {"°C", "°F", "K"},
+    "temperature_delta": {"°C", "°F", "K"},
     "power": {"mW", "W", "kW", "MW", "GW", "TW", "BTU/h"},
     "energy": {"mWh", "Wh", "kWh", "MWh", "GWh", "TWh", "MJ", "GJ",
                "cal", "kcal", "Mcal", "Gcal"},
@@ -173,7 +180,7 @@ def units_table() -> dict:
 # --- the invariants, pure over records ----------------------------------------
 #
 # A record is one published entity at one cycle: entity_id, available, state,
-# attributes, device_class, unit, options. Each function returns offenders.
+# attributes, device_class, state_class, unit, options. Each returns offenders.
 
 
 def _nonfinite(node: object, path: str, out: list[str]) -> None:
@@ -209,12 +216,57 @@ def inv_unit(records: list[dict], table: dict) -> list[str]:
             if unit is not None and not (isinstance(unit, str) and len(unit) == 3):
                 out.append(f"{rec['entity_id']}: monetary unit {unit!r}")
             continue
-        if allowed is not None and rec.get("unit") not in allowed:
+        if allowed is None:
+            if not rec["entity_id"].startswith("binary_sensor."):
+                out.append(f"{rec['entity_id']}: device_class {dc!r} absent from units table")
+            continue
+        if rec.get("unit") not in allowed:
             out.append(f"{rec['entity_id']}: {dc} in {rec.get('unit')!r}")
         if str(dc) == "enum" and rec["state"] is not None:
             options = rec.get("options")
             if options is not None and rec["state"] not in options:
                 out.append(f"{rec['entity_id']}: state {rec['state']!r} not in its options")
+    return out
+
+
+def inv_state_class(records: list[dict], table: dict | None = None) -> list[str]:
+    """Check each sensor's (device_class, state_class) pair against HA's table."""
+    if table is None:
+        from homeassistant.components.sensor import DEVICE_CLASS_STATE_CLASSES
+
+        table = DEVICE_CLASS_STATE_CLASSES
+    out = []
+    for rec in records:
+        dc = rec.get("device_class")
+        sc = rec.get("state_class")
+        if (not rec["available"] or not rec["entity_id"].startswith("sensor.")
+                or not dc or not sc):
+            continue
+        allowed = table.get(dc)
+        if allowed is None:
+            allowed = table.get(str(dc))
+        if allowed is None:
+            continue
+        if str(sc) not in {str(item) for item in allowed}:
+            out.append(f"{rec['entity_id']}: {dc}+{sc}")
+    return out
+
+
+def total_increasing_offenders(
+    pub_series: dict[str, list[float | None]], total_increasing_ids: set[str]
+) -> list[str]:
+    """Flag TOTAL_INCREASING sensors that drop across cycles except reset to 0."""
+    out = []
+    for eid in sorted(total_increasing_ids):
+        prev: float | None = None
+        prev_i = -1
+        for i, val in enumerate(pub_series.get(f"{eid}.state") or ()):
+            if val is None:
+                continue
+            if prev is not None and val < prev and val != 0.0:
+                out.append(f"{eid}: fell {prev} -> {val} (cycles {prev_i} -> {i})")
+            prev = val
+            prev_i = i
     return out
 
 
@@ -542,29 +594,37 @@ COST_DETECTION = 2.0
 #: 0.1838 (floor 0.0919), owner 0.2275 -> 0.2503 (floor 0.1252). CI's clean
 #: draws of 2026-12-13..16, before the fast path, read synthetic 0.1100-0.1724
 #: and owner 0.1512-0.2423 on the job's loop ruler: inside both.
+#: Synthetic ``cpu_ratio`` re-derived after declaring #3147 (3dd3697228) in
+#: ``COST_CUTS``: all 118 projected draws span 1.4737-2.4884 (1.6885x), so
+#: ``derive_cost_classes`` returns one flat budget 2.7082 (floor 1.3541).
+#: Owner ``loop_cpu_ratio`` is keyed by ``loop_ref_ms`` runner class in
+#: ``COST_LOOP_CLASS_BUDGETS`` (``derive_loop_cost_classes``): PR #4982 job
+#: 161885683758 read ``loop_cpu_ratio`` 0.2685 at ``loop_ref_ms`` 81.76, above
+#: the flat 0.2503 budget derived across all 75..174 ms runners.
 COST_BUDGETS: dict[str, dict[str, float]] = {
-    "synthetic-dhw-only.json": {"peak_kib": 2686.0, "loop_cpu_ratio": 0.1838},
-    "install-away.json": {"cpu_ratio": 1064.6876, "peak_kib": 3740.0,
-                                   "loop_cpu_ratio": 0.2503},
+    "synthetic-dhw-only.json": {"cpu_ratio": 2.7082, "peak_kib": 2686.0,
+                                "loop_cpu_ratio": 0.1838},
+    "install-away.json": {"cpu_ratio": 1064.6876, "peak_kib": 3740.0},
 }
 #: Runner classes, by the job's BLAS ruler: the median ``ref_ms`` over the
 #: fixture's runs in one job, its clean run and its three doubled arms
 #: (``job_rulers``) -- never one run's ruler, which drifts 3.66 ms inside one
-#: job (127046649273: 47.28-50.94), nor a runner's name. One synthetic
-#: ``cpu_ratio`` cannot serve every class: CI's draws read 1.44-3.60 at the
-#: same code, more than the 2x one budget holds, and the figure is not a
-#: function of the ruler. ``derive_cost_classes`` states the rule that cuts
-#: the classes from every CI draw on record (``COST_DRAWS``), and the
-#: ``cycle_cost:class_rule`` control refuses a table the rule does not
-#: return: a hand-set band or budget is red. The bands are contiguous, half
-#: open, ``[lo, hi)``; a job ruler outside all of them is graded on
-#: ``fallback_budget`` and ``runner_notice`` prints it loudly. The fallback is
-#: the nearest outer class (``fallback_class``), and a borrowed budget that
-#: cannot see a 2x cycle is refused by name. The rule's bands are cut over
-#: every job's ruler; its budgets are centred on the jobs that ``superseded_jobs``
-#: leaves. The bound classes are cut from the jobs before the latest declared cut
-#: alone; a bound class's pre jobs are all superseded, or none, and all only when
-#: the geometric midpoint of its post jobs' clean draws lies inside its own
+#: job (127046649273: 47.28-50.94), nor a runner's name. Before #3147
+#: (3dd3697228) was declared, CI's draws appeared to span 1.44-3.60 at one
+#: code; 1.44-1.96 predated #3147 and 2.26-3.60 followed it. Projected through
+#: #3147, #3349 and #4183, all 118 synthetic draws span 1.4737-2.4884
+#: (1.6885x), so one flat budget holds them. ``derive_cost_classes`` states
+#: the rule that cuts the classes from ``COST_DRAWS``, and
+#: ``cycle_cost:class_rule`` refuses a table the rule does not return.
+#: The bands are contiguous, half open, ``[lo, hi)``; a job ruler outside all
+#: of them on a keyed fixture is graded on ``fallback_budget`` and
+#: ``runner_notice`` prints it loudly. The fallback is the nearest outer class
+#: (``fallback_class``), and a borrowed budget that cannot see a 2x cycle is
+#: refused by name. The rule's bands are cut over every job's ruler; its
+#: budgets are centred on the jobs ``superseded_jobs`` leaves. The bound
+#: classes are cut from the jobs before the latest declared cut alone; a bound
+#: class's pre jobs are all superseded, or none, and all only when the
+#: geometric midpoint of its post jobs' clean draws lies inside its own
 #: projected pre span. A class with no post draw keeps its rows.
 COST_RUNNER_CLASSES: dict[str, tuple[float, float]] = {
     "ref23": (19.36, 25.63),
@@ -578,17 +638,38 @@ COST_RUNNER_CLASSES: dict[str, tuple[float, float]] = {
 
 #: Per fixture and runner class, the budgets that differ by class, from the
 #: same rule: sqrt(2) x the geometric midpoint of the class's clean draws.
-#: Re-derived by ``derive_cost_classes`` over ``cost_draws()`` for 3a96a0182a's
-#: synthetic cut (``COST_CUTS``): the bands are unchanged and every synthetic
-#: ``cpu_ratio`` budget is its base value x 1.0912, none typed by hand.
+#: Empty per class for ``synthetic-dhw-only.json`` once #3147 (3dd3697228) is
+#: declared in ``COST_CUTS``; the fixture key stays present so base-pinned
+#: ``field_coverage.mjs`` reads it cleanly while ``cpu_ratio`` sits flat in
+#: ``COST_BUDGETS``.
 COST_CLASS_BUDGETS: dict[str, dict[str, dict[str, float]]] = {
-    "synthetic-dhw-only.json": {"ref23": {'cpu_ratio': 2.5966},
-                                "ref28": {'cpu_ratio': 2.2059},
-                                "ref31": {'cpu_ratio': 2.2742},
-                                "ref38": {'cpu_ratio': 2.3918},
-                                "ref40": {'cpu_ratio': 2.7402},
-                                "ref47": {'cpu_ratio': 2.3121},
-                                "ref53": {'cpu_ratio': 1.4361}},
+    "synthetic-dhw-only.json": {c: {} for c in COST_RUNNER_CLASSES},
+}
+#: Gap separating ``loop_ref_ms`` runner classes in ``derive_loop_cost_classes``.
+COST_LOOP_CLASS_GAP_MS = 10.0
+#: Loop-only CI observations whose remaining ``COST_DRAWS`` columns (run, event,
+#: created, jobname, ref_ms, cpu_ratio, peak_kib) are not yet harvested.
+#: Each tuple is ``(job, fixture, loop_ref_ms, loop_cpu_ratio)``.
+COST_LOOP_ONLY_DRAWS: tuple[tuple[str, str, float, float], ...] = (
+    ("161885683758", "install-away.json", 81.76, 0.2685),  # PR #4982
+)
+#: ``loop_ref_ms`` runner classes derived by ``derive_loop_cost_classes`` for
+#: ``install-away.json`` (contiguous half-open ``[lo, hi)``, 5 % outer edges).
+COST_LOOP_RUNNER_CLASSES: dict[str, tuple[float, float]] = {
+    "lref83": (71.42, 107.2),
+    "lref116": (107.2, 125.11),
+    "lref133": (125.11, 142.38),
+    "lref159": (142.38, 182.56),
+}
+#: Per fixture and ``loop_ref_ms`` class, ``loop_cpu_ratio`` budgets derived by
+#: ``derive_loop_cost_classes`` (``cost_centre`` over each class's clean draws).
+COST_LOOP_CLASS_BUDGETS: dict[str, dict[str, dict[str, float]]] = {
+    "install-away.json": {
+        "lref83": {"loop_cpu_ratio": 0.3109},
+        "lref116": {"loop_cpu_ratio": 0.2749},
+        "lref133": {"loop_cpu_ratio": 0.2269},
+        "lref159": {"loop_cpu_ratio": 0.2261},
+    },
 }
 #: Every CI draw on record: one row per job, fixture and run (``clean`` or a
 #: doubled arm) with its rulers and figures, harvested from the ``tests /
@@ -699,6 +780,22 @@ COST_CUTS: tuple[dict, ...] = (
                   "calls, simulate_step 32303 -> 46127, _dhw_build 53 -> 58; the same "
                   "replay at 18a60ea5f6 against 689f33e265 (#3736) reads 1.0062 on the "
                   "box, so no synthetic cut is declared for it"},
+    {"commit": "3dd3697228", "fixture": "synthetic-dhw-only.json", "metric": "cpu_ratio",
+      "from": "2026-11-02T03:43:18Z", "factor": 1.4756,
+      # #3147's merge (R10-DEPS-PIP-BUMP): numpy 2.4.6 -> 2.5.4, scipy
+      # 1.17.1 -> 1.18.1, threadpoolctl 3.6.0 -> 3.7.0, multidict, pyyaml.
+      # All 19 pre-merge synthetic draws sit in 1.4437-1.9586; all 97 draws
+      # between #3147 and #3349 (17bb738485) sit in 2.2558-3.5974. Same-band
+      # geometric-midpoint ratios: ref23 1.5046 (1 vs 17), ref28 1.4199
+      # (1 vs 1), ref31 1.5334 (6 vs 27). Factor is sqrt(1.4199 * 1.5334).
+      # #3147 also sped up reference_solve (ref_ms 52.2-54.6 -> 45.7-48.1 ms
+      # at fixed loop_ref_ms 153-160 ms; install-away cycle_ms flat at
+      # 10.9-11.4 -> 11.0-11.8 s), so ref53 drew zero jobs after it.
+      "evidence": "pip bump raised threadpoolctl 3.6.0 -> 3.7.0 (rescanning "
+                  "loaded libraries per minimize until #3349) and bumped numpy "
+                  "and scipy. Replaying 25c46e76e2..8cdb5dd5b9 under one venv "
+                  "kept cycle_ms at 135.9-137.7 ms, ruling out #3050, #3145 and "
+                  "#3078; 17bb738485 cut it to 125.5 ms"},
 )
 #: The loop thread's creep as declared cuts (R11-HOTFIX-REPLAY-CYCLE-COST),
 #: from 6715d97332, where the flat synthetic ``loop_cpu_ratio`` was recorded,
@@ -928,21 +1025,71 @@ def fallback_budget(name: str, ref_ms: float) -> dict[str, float]:
             **(COST_CLASS_BUDGETS[name][borrowed] if borrowed else {})}
 
 
-def class_budget(name: str, ref_ms: float) -> tuple[dict[str, float] | None, list[str]]:
-    """``name``'s budget on the runner class ``ref_ms`` falls in. A ruler in no
-    band is graded against ``fallback_budget``, not refused: CI's runners draw
-    rulers between and below the bands (R10-REPLAY-COST-BUDGET round 2), and
-    the lane printed ``runner_notice`` for it. A non-finite ruler is refused."""
+def loop_runner_class(name: str, loop_ref_ms: float) -> str | None:
+    """The ``loop_ref_ms`` class of ``COST_LOOP_CLASS_BUDGETS[name]``, or None."""
+    keyed = COST_LOOP_CLASS_BUDGETS.get(name, {})
+    return next((c for c, (lo, hi) in COST_LOOP_RUNNER_CLASSES.items()
+                 if lo <= loop_ref_ms < hi and c in keyed), None)
+
+
+def loop_fallback_class(name: str, loop_ref_ms: float) -> str | None:
+    """Nearest outer ``loop_ref_ms`` class for a ruler outside all bands."""
+    keyed = COST_LOOP_CLASS_BUDGETS.get(name, {})
+    names = sorted((c for c in COST_LOOP_RUNNER_CLASSES if c in keyed),
+                   key=lambda c: COST_LOOP_RUNNER_CLASSES[c][0])
+    if not names:
+        return None
+    if loop_ref_ms < COST_LOOP_RUNNER_CLASSES[names[0]][0]:
+        return names[0]
+    return names[-1] if loop_ref_ms >= COST_LOOP_RUNNER_CLASSES[names[-1]][1] else None
+
+
+def loop_fallback_budget(name: str, loop_ref_ms: float) -> dict[str, float]:
+    """Fallback ``loop_ref_ms`` class budget when ``loop_ref_ms`` lies in no band."""
+    borrowed = loop_fallback_class(name, loop_ref_ms)
+    return dict(COST_LOOP_CLASS_BUDGETS[name][borrowed]) if borrowed else {}
+
+
+def loop_runner_notice(name: str, loop_ref_ms: float) -> str | None:
+    """Loud line for a ``loop_ref_ms`` ruler in no band, graded on the fallback."""
+    keyed = COST_LOOP_CLASS_BUDGETS.get(name)
+    if not keyed or not any(keyed.values()) or not math.isfinite(loop_ref_ms) \
+            or loop_runner_class(name, loop_ref_ms) is not None:
+        return None
+    return (f"WARNING loop runner class unknown: {name} loop_ref_ms {loop_ref_ms:.4g} "
+            f"lies in no band of COST_LOOP_RUNNER_CLASSES; graded on the FALLBACK budget "
+            f"{loop_fallback_budget(name, loop_ref_ms)} (borrowed from class "
+            f"{loop_fallback_class(name, loop_ref_ms)}); append this job's rows to "
+            "COST_DRAWS and re-derive the loop tables to admit it")
+
+
+def class_budget(name: str, ref_ms: float,
+                 loop_ref_ms: float | None = None) -> tuple[dict[str, float] | None, list[str]]:
+    """``name``'s budget on the runner class ``ref_ms`` (and ``loop_ref_ms``, when
+    keyed by loop class) falls in. A ruler in no band is graded against its
+    fallback budget; a non-finite ruler is refused."""
     keyed = COST_CLASS_BUDGETS.get(name)
+    loop_keyed = COST_LOOP_CLASS_BUDGETS.get(name)
+    base: dict[str, float] | None
     if keyed is None:
-        return COST_BUDGETS.get(name), []
-    if not math.isfinite(ref_ms):
-        return None, [f"runner class unknown: ref_ms {ref_ms} is not finite; "
-                      "no budget is assumed"]
-    runner = runner_class(name, ref_ms)
-    if runner is None:
-        return fallback_budget(name, ref_ms), []
-    return {**COST_BUDGETS.get(name, {}), **keyed[runner]}, []
+        base = dict(COST_BUDGETS[name]) if name in COST_BUDGETS else None
+    else:
+        if not math.isfinite(ref_ms):
+            return None, [f"runner class unknown: ref_ms {ref_ms} is not finite; "
+                          "no budget is assumed"]
+        runner = runner_class(name, ref_ms)
+        if runner is None:
+            base = fallback_budget(name, ref_ms)
+        else:
+            base = {**COST_BUDGETS.get(name, {}), **keyed[runner]}
+    if loop_keyed is not None:
+        if loop_ref_ms is None or not math.isfinite(loop_ref_ms):
+            return None, [f"loop runner class unknown: loop_ref_ms {loop_ref_ms} "
+                          "is not finite; no budget is assumed"]
+        lrunner = loop_runner_class(name, loop_ref_ms)
+        overlay = loop_fallback_budget(name, loop_ref_ms) if lrunner is None else loop_keyed[lrunner]
+        base = {**(base or {}), **overlay}
+    return base, []
 
 
 def job_rulers(costs: list[dict]) -> tuple[float, float]:
@@ -977,17 +1124,22 @@ def job_cost(name: str, clean: dict, arms: dict[str, dict],
     doubled arm are held against that one budget. ``lines`` is what the lane
     prints for it, the loud fallback notice included."""
     ruler, loop_ruler = rulers
-    budget, refused = class_budget(name, ruler)
+    budget, refused = class_budget(name, ruler, loop_ref_ms=loop_ruler)
 
     def graded(cost: dict) -> list[str]:
         return refused or cost_offenders(pooled_figures(cost, loop_ruler), budget)
 
     notice = runner_notice(name, ruler)
+    loop_notice = loop_runner_notice(name, loop_ruler)
+    lcls = loop_runner_class(name, loop_ruler)
+    lcls_label = f", loop class {lcls}" if name in COST_LOOP_CLASS_BUDGETS else ""
     return {"ruler": ruler, "loop_ruler": loop_ruler, "class": runner_class(name, ruler),
+            "loop_class": lcls,
             "clean": graded(clean), "arms": {k: graded(c) for k, c in arms.items()},
             "lines": [f"graded on the job's rulers: ref_ms {ruler:.4g} (class "
-                      f"{runner_class(name, ruler)}), loop_ref_ms {loop_ruler:.4g}",
-                      *([notice] if notice else [])]}
+                      f"{runner_class(name, ruler)}), loop_ref_ms {loop_ruler:.4g}{lcls_label}",
+                      *([notice] if notice else []),
+                      *([loop_notice] if loop_notice else [])]}
 
 
 def _draw_rows(path: Path) -> list[dict[str, str]]:
@@ -1096,39 +1248,58 @@ def superseded_jobs(draws: dict, name: str, created: dict[str, str],
     return out
 
 
+def _shift_explained(cuts: tuple[dict, ...], name: str, key: str,
+                     last: str, at: str, upward: bool) -> bool:
+    """True when ``cuts`` declares a matching-direction cut with evidence in ``(last, at]``."""
+    return any(
+        c["fixture"] == name and c["metric"] == key
+        and last < c["from"] <= at and c.get("evidence")
+        and isinstance(c.get("factor"), (int, float))
+        and math.isfinite(float(c["factor"]))
+        and (c["factor"] > 1.0 if upward else 0.0 < c["factor"] < 1.0)
+        for c in cuts
+    )
+
+
 def level_shift_offenders(draws: dict, created: dict[str, str], name: str,
                           cuts: tuple[dict, ...] | None = None,
                           ) -> tuple[list[str], list[str]]:
-    """A re-record whose unit is the drawn class misses a cut no class has
-    drawn since (R10-RCA-REPLAY-CLASS-RERECORD, state c). Over ``draws`` as
-    recorded (``cost_draws(cuts=())``), each class of ``name`` and each metric
-    keyed by class: order its clean draws by ``created``; a level shift at T is
-    every draw at or after T under the floor (budget / 2, the
-    ``derive_cost_classes`` centring) that the draws before T derive. Every
-    other class must then hold a draw created at or after T, or the shift is
-    explained by a declared cut of ``cuts`` (``from`` after the shifted class's
-    last draw before T and at or before T, with a factor and its evidence), whose
-    projection every class carries. Returns (classes examined, offenders)."""
+    """Flag any runner class showing an unexplained upward or downward shift.
+
+    Over ``draws`` as recorded (``cost_draws(cuts=())``), order each class's
+    clean draws by ``created``. A downward shift at T has every draw at or
+    after T under the floor (cap / 2) derived from the draws before T. An
+    upward shift has every draw at or after T over that cap. Every other class
+    must hold a draw at or after T, or ``cuts`` must explain the shift with a
+    matching-direction cut and evidence in ``(last, T]``. Examines keyed
+    metrics and flat CPU metrics in ``COST_BUDGETS``.
+    """
     cuts = COST_CUTS if cuts is None else cuts
     classes = cost_class_jobs(draws, name)
-    keyed = sorted({k for b in COST_CLASS_BUDGETS.get(name, {}).values() for k in b})
+    metrics = sorted({
+        *(k for b in COST_CLASS_BUDGETS.get(name, {}).values() for k in b),
+        *(k for b in COST_LOOP_CLASS_BUDGETS.get(name, {}).values() for k in b),
+        *(k for k in COST_BUDGETS.get(name, {}) if k in ("cpu_ratio", "loop_cpu_ratio")),
+    })
     out: list[str] = []
-    for key in keyed:
+    for key in metrics:
         series = {c: sorted((created[j], a["clean"][key]) for j, _, a in g)
                   for c, g in classes}
         for shifted, seq in series.items():
             for i in range(1, len(seq)):
                 before = [v for _, v in seq[:i]]
-                floor = math.sqrt(COST_DETECTION * min(before) * max(before)) / 2
-                if not all(v < floor for _, v in seq[i:]):
+                cap = math.sqrt(COST_DETECTION * min(before) * max(before))
+                floor = cap / 2
+                down = all(v < floor for _, v in seq[i:])
+                up = all(v > cap for _, v in seq[i:])
+                if not (down or up):
                     continue
                 at, last = seq[i][0], seq[i - 1][0]
-                if any(c["fixture"] == name and c["metric"] == key
-                       and last < c["from"] <= at and c.get("factor")
-                       and c.get("evidence") for c in cuts):
+                if _shift_explained(cuts, name, key, last, at, upward=up):
                     break
+                bound = f"over its cap {cap:.4g}" if up else f"under its floor {floor:.4g}"
                 out += [f"class {c} rests wholly on draws before the shift class "
-                        f"{shifted} shows at {at} ({key} under its floor {floor:.4g})"
+                        f"{shifted} shows at {at} ({key} {bound})"
                         for c, other in series.items()
                         if c != shifted and not any(t >= at for t, _ in other)]
                 break
@@ -1180,6 +1351,38 @@ def derive_cost_classes(draws: dict, name: str, gap_ms: float = COST_CLASS_GAP_M
     return final_bands, keyed, flat
 
 
+def derive_loop_cost_classes(
+    draws: dict,
+    name: str,
+    gap_ms: float = COST_LOOP_CLASS_GAP_MS,
+    extra_draws: tuple[tuple[str, str, float, float], ...] = COST_LOOP_ONLY_DRAWS,
+) -> tuple[dict[str, tuple[float, float]], dict[str, dict[str, float]]]:
+    """Cut ``loop_ref_ms`` runner classes and ``loop_cpu_ratio`` budgets for ``name``.
+
+    Uses ``draw_rulers`` and ``pooled_figures`` over ``draws``, plus any
+    unharvested ``extra_draws`` tuples ``(job, fixture, loop_ref_ms, loop_cpu_ratio)``
+    whose job id is not yet in ``draws``. Returns ``(bands, keyed_budgets)``.
+    """
+    rulers = draw_rulers(draws)
+    seen_jobs = {j for (j, f), a in draws.items() if f == name and "clean" in a}
+    rows: list[tuple[float, float]] = [
+        (rulers[j][1], pooled_figures(a["clean"], rulers[j][1])["loop_cpu_ratio"])
+        for (j, f), a in draws.items()
+        if f == name and "clean" in a
+    ]
+    for job, fixture, loop_ref_ms, loop_ratio in extra_draws:
+        if fixture == name and job not in seen_jobs:
+            rows.append((loop_ref_ms, loop_ratio))
+    if not rows:
+        return {}, {}
+    groups = _gap_groups(rows, lambda t: t[0], gap_ms)
+    names = [f"lref{round(statistics.median(lr for lr, _ in g))}" for g in groups]
+    bands = dict(zip(names, _group_bands([[lr for lr, _ in g] for g in groups])))
+    keyed = {n: {"loop_cpu_ratio": cost_centre([v for _, v in g])}
+             for n, g in zip(names, groups)}
+    return bands, keyed
+
+
 def draw_rulers(draws: dict) -> dict[str, tuple[float, float]]:
     """Each job of ``draws``: its rulers over every run of every fixture."""
     runs: dict[str, list[dict]] = {}
@@ -1213,7 +1416,8 @@ def draw_offenders(draws: dict, created: dict[str, str] | None = None,
 
 def runner_notice(name: str, ref_ms: float) -> str | None:
     """The loud line for a ruler in no band, graded on the fallback."""
-    if name not in COST_CLASS_BUDGETS or not math.isfinite(ref_ms) \
+    keyed = COST_CLASS_BUDGETS.get(name)
+    if not keyed or not any(keyed.values()) or not math.isfinite(ref_ms) \
             or runner_class(name, ref_ms) is not None:
         return None
     return (f"WARNING runner class unknown: {name} ref_ms {ref_ms:.4g} lies in no band "
@@ -1308,7 +1512,8 @@ def uncovered_files(traced: set[str]) -> list[str]:
 def controls() -> list[tuple[str, bool, str]]:
     def rec(**kw):
         base = {"entity_id": "sensor.x", "key": "x", "available": True, "state": None,
-                "attributes": {}, "device_class": None, "unit": None, "options": None}
+                "attributes": {}, "device_class": None, "state_class": None,
+                "unit": None, "options": None}
         base.update(kw)
         return base
 
@@ -1324,9 +1529,27 @@ def controls() -> list[tuple[str, bool, str]]:
          inv_finite([rec(state=1.0, attributes={"a": [1, 2]})]))
     pair("unit",
          inv_unit([rec(device_class="temperature", unit="kW", state=1.0),
-                   rec(device_class="enum", state="hot_water", options=["off"])], table),
+                   rec(device_class="enum", state="hot_water", options=["off"]),
+                   rec(device_class="temperature_delta", unit="W", state=1.0),
+                   rec(device_class="unknown_class", unit="°C", state=1.0)], table),
          inv_unit([rec(device_class="temperature", unit="°C", state=1.0),
-                   rec(device_class="enum", state="off", options=["off"])], table))
+                   rec(device_class="enum", state="off", options=["off"]),
+                   rec(device_class="temperature_delta", unit="°C", state=1.0),
+                   rec(entity_id="binary_sensor.heat", device_class="heat", unit=None, state=True)],
+                  table))
+    pair("state_class",
+         inv_state_class([rec(device_class="monetary", state_class="measurement", state=1.0)]),
+         inv_state_class([rec(device_class="monetary", state_class="total", state=1.0),
+                          rec(device_class="temperature", state_class=None, state=21.0)]))
+    pair("total_increasing",
+         total_increasing_offenders(
+             {"sensor.a.state": [0.83, 0.66], "sensor.b.state": [0.83, None, 0.66]},
+             {"sensor.a", "sensor.b"},
+         ),
+         total_increasing_offenders(
+             {"sensor.a.state": [0.83, 0.90], "sensor.b.state": [0.83, 0.0, 0.12]},
+             {"sensor.a", "sensor.b"},
+         ))
     pair("no_default",
          inv_no_default([rec(device_class="temperature", state=22.0)], defaults, [20.4]),
          inv_no_default([rec(device_class="temperature", state=21.0)], defaults, [21.0]))
@@ -1439,8 +1662,8 @@ def controls() -> list[tuple[str, bool, str]]:
     res.append(("control:cycle_cost:cpu_normaliser", cpu_solve_moved,
                 f"cpu_ratio {clean['cpu_ratio']}: solve x3 moved={cpu_solve_moved}"))
     # Runner classes (R10-REPLAY-COST-BUDGET round 3). The tables are the
-    # rule's over every CI draw on record: a hand-set budget (ref23 back at
-    # round 2's 3.630) or band is named.
+    # rule's over every CI draw on record. A hand-set budget, shifted band,
+    # or metric keyed both ways is named.
     syn = "synthetic-dhw-only.json"
     draws = cost_draws()
     bands, keyed, flat = derive_cost_classes(draws, syn)
@@ -1451,109 +1674,102 @@ def controls() -> list[tuple[str, bool, str]]:
         out += ([f"COST_CLASS_BUDGETS[{syn!r}] {class_budgets[syn]} is not the rule's {keyed}"]
                 if class_budgets[syn] != keyed else [])
         for name in budgets:
-            got = derive_cost_classes(draws, name)
+            metrics = ("cpu_ratio",) if name in COST_LOOP_CLASS_BUDGETS else ("cpu_ratio", "loop_cpu_ratio")
+            got = derive_cost_classes(draws, name, metrics=metrics)
             out += [f"COST_BUDGETS[{name!r}][{k!r}] {budgets[name].get(k)} is not the rule's {v}"
                     for k, v in got[2].items() if budgets[name].get(k) != v]
             out += [f"{name}: the rule keys {k} by class" for k in
                     {k for b in got[1].values() for k in b} if name not in class_budgets]
+            if name in COST_LOOP_CLASS_BUDGETS:
+                lbands, lkeyed = derive_loop_cost_classes(draws, name)
+                if COST_LOOP_RUNNER_CLASSES != lbands:
+                    out.append(f"COST_LOOP_RUNNER_CLASSES {COST_LOOP_RUNNER_CLASSES} is not the rule's {lbands}")
+                if COST_LOOP_CLASS_BUDGETS[name] != lkeyed:
+                    out.append(f"COST_LOOP_CLASS_BUDGETS[{name!r}] {COST_LOOP_CLASS_BUDGETS[name]} is not the rule's {lkeyed}")
+                out += [f"{name}: {k} is keyed both flat and by loop class" for k in budgets[name]
+                        if any(k in b for b in COST_LOOP_CLASS_BUDGETS[name].values())]
         return out + [f"{syn}: {k} is keyed both flat and by class" for k in budgets[syn]
                       if any(k in b for b in class_budgets[syn].values())]
 
     first = next(iter(COST_CLASS_BUDGETS[syn]))
     hand = {syn: {**COST_CLASS_BUDGETS[syn], first: {"cpu_ratio": 3.630}}}
-    both = {syn: {**COST_BUDGETS[syn], "cpu_ratio": 1.0}}
+    both_b = {syn: {**COST_BUDGETS[syn], "cpu_ratio": 1.0}}
     nulls = [table_offenders(COST_RUNNER_CLASSES, hand, COST_BUDGETS),
              table_offenders({**COST_RUNNER_CLASSES,
                               first: (22.64, COST_RUNNER_CLASSES[first][1])},
                              COST_CLASS_BUDGETS, COST_BUDGETS),
-             table_offenders(COST_RUNNER_CLASSES, COST_CLASS_BUDGETS, both)]
-    pair("cycle_cost:class_rule", [o for n in nulls for o in n] if all(nulls) else [],
+             table_offenders(COST_RUNNER_CLASSES, hand, both_b)]
+    pair("cycle_cost:class_rule",
+         [o for n in nulls for o in n]
+         if all(nulls) and any("both flat and by class" in o for o in nulls[2]) else [],
          table_offenders(COST_RUNNER_CLASSES, COST_CLASS_BUDGETS, COST_BUDGETS))
-    # Every CI draw on record, graded as the lane grades it, passes clean in
-    # the class its job's rulers name, and each doubled arm is over that
-    # class's budget. Null: a draw moved across a border is mis-graded and
-    # named -- job 127046649273 (ref47) moved over the ref47/ref53 border,
-    # and the lowest ref53 job, 125051003592, moved down into ref40. Not
-    # into ref47: since R10-HOTFIX-STRESS-MEM-PEAK's draw widened ref47
-    # downward, every ref53 draw grades clean there, so that move names
-    # nothing and could not show a border matters.
-    def moved(job: str, to: float) -> dict:
-        r = draw_rulers(draws)[job][0]
-        return {(j, f): {k: {**c, "ref_ms": c["ref_ms"] * to / r} for k, c in a.items()}
-                for (j, f), a in draws.items() if j == job}
-
-    border = COST_RUNNER_CLASSES["ref53"][0]
-    nulls = (draw_offenders(moved("127046649273", border + 1.0)),
-             draw_offenders(moved("125051003592", COST_RUNNER_CLASSES["ref47"][0] - 1.0)))
+    owner = "install-away.json"
+    owner_rulers = draw_rulers(draws)
+    owner_rows = [
+        (owner_rulers[j][1], pooled_figures(a["clean"], owner_rulers[j][1])["loop_cpu_ratio"],
+         a["clean"], owner_rulers[j])
+        for (j, f), a in draws.items() if f == owner and "clean" in a
+    ]
+    owner_rows += [(lr, val, {"ref_ms": 24.0, "loop_ref_ms": lr, "cpu_ratio": 900.0,
+                              "peak_kib": 2900.0, "loop_cpu_ratio": val}, (24.0, lr))
+                   for _, f, lr, val in COST_LOOP_ONLY_DRAWS if f == owner]
+    loop_clean_ok = []
+    loop_double_red = {}
+    for cls, (lo, hi) in COST_LOOP_RUNNER_CLASSES.items():
+        in_cls = [r for r in owner_rows if lo <= r[0] < hi]
+        loop_clean_ok.append(bool(in_cls) and all(
+            not job_cost(owner, r[2], {}, r[3])["clean"] for r in in_cls
+        ))
+        min_r = min(in_cls, key=lambda r: r[1])
+        doubled = {**min_r[2], "loop_cpu_ratio": min_r[2]["loop_cpu_ratio"] * 2.0}
+        got_d = job_cost(owner, doubled, {}, min_r[3])["clean"]
+        loop_double_red[cls] = any(
+            o.startswith("loop_cpu_ratio ") and "over its budget" in o for o in got_d
+        )
+    loop_fb_lo = min(lo for lo, _ in COST_LOOP_RUNNER_CLASSES.values()) / 2
+    loop_fb_hi = max(hi for _, hi in COST_LOOP_RUNNER_CLASSES.values()) * 2
+    loop_fb_ok = (
+        class_budget(owner, 24.0, loop_ref_ms=float("nan"))[0] is None
+        and class_budget(owner, 24.0, loop_ref_ms=None)[0] is None
+        and loop_runner_notice(owner, loop_fb_lo) is not None
+        and loop_runner_notice(owner, loop_fb_hi) is not None
+        and loop_runner_notice(owner, 81.76) is None
+    )
+    res.append(("control:cycle_cost:loop_classes",
+                all(loop_clean_ok) and all(loop_double_red.values()) and loop_fb_ok,
+                f"classes={list(COST_LOOP_RUNNER_CLASSES)} clean_ok={loop_clean_ok} "
+                f"2x_red={loop_double_red} fallback_ok={loop_fb_ok}"))
+    # Every CI draw on record passes clean and fails each doubled arm on the
+    # live flat tables. Border-crossing and fallback notices run under the
+    # keyed table obtained when #3147 (3dd3697228) is omitted.
     off = draw_offenders(draws)
     per_class: dict[str, int] = {}
     for (j, f), a in draws.items():
         if f == syn and "clean" in a:
             c = runner_class(syn, draw_rulers(draws)[j][0])
             per_class[str(c)] = per_class.get(str(c), 0) + 1
-    res.append(("control:cycle_cost:draws",
-                not off and all(any(j in o for o in n) for j, n in
-                                zip(("127046649273", "125051003592"), nulls)),
-                f"{len({j for j, _ in draws})} jobs, {sum(len(a) for a in draws.values())} "
-                f"runs; {syn} jobs by class {per_class}; offenders {off[:4]}; "
-                f"nulls named {[n[:1] for n in nulls]}"))
-    # A level shift one class shows is either drawn by every other class or
-    # explained by a declared cut every class's projection carries
-    # (R10-RCA-REPLAY-CLASS-RERECORD). Null: the table as recorded, with one
-    # draw planted after every other in the lowest class at half its smallest
-    # reading and no cut declared, names every other class.
-    created = cost_draw_created()
-    examined, shifts = level_shift_offenders(cost_draws(cuts=()), created, syn)
-    low = cost_class_jobs(cost_draws(cuts=()), syn)[0][1][0]
-    plant = {**cost_draws(cuts=()), ("plant", syn): {"clean": {
-        **low[2]["clean"], "cpu_ratio": min(a["clean"]["cpu_ratio"] for _, _, a in
-                                            cost_class_jobs(cost_draws(cuts=()), syn)[0][1]) / 2}}}
-    when = max(created.values()) + "+"
-    planted = [o for o in level_shift_offenders(plant, {**created, "plant": when},
-                                                syn, cuts=())[1] if f"shows at {when}" in o]
-    res.append(("control:cycle_cost:level_shift",
-                not shifts and len(planted) == len(examined) - 1,
-                f"classes examined {examined}; offenders {shifts}; planted shift names "
-                f"{len(planted)} of {len(examined) - 1} other classes: {planted[:1]}"))
-    # Each band is half open: its low edge is in it and its high edge is not.
-    res.append(("control:cycle_cost:band_edges",
-                all(runner_class(syn, lo) == c and runner_class(syn, hi) != c
-                    for c, (lo, hi) in COST_RUNNER_CLASSES.items()),
-                str(COST_RUNNER_CLASSES)))
-    # A job ruler outside every band is graded on the fallback, never refused
-    # for want of a budget, and the lane prints the notice for it. Only a
-    # non-finite ruler has no budget.
+    cuts_no_3147 = tuple(c for c in COST_CUTS if c["commit"] != "3dd3697228")
+    cuts_no_3349 = tuple(c for c in COST_CUTS if c["commit"] != "17bb738485")
+    kdraws = cost_draws(cuts=cuts_no_3147)
+    kbands, kkeyed, kflat = derive_cost_classes(kdraws, syn, cuts=cuts_no_3147)
+
+    def moved(src: dict, job: str, to: float) -> dict:
+        r = draw_rulers(src)[job][0]
+        return {(j, f): {k: {**c, "ref_ms": c["ref_ms"] * to / r} for k, c in a.items()}
+                for (j, f), a in src.items() if j == job}
+
+    border = COST_RUNNER_CLASSES["ref53"][0]
     lo_all = min(lo for lo, _ in COST_RUNNER_CLASSES.values())
     hi_all = max(hi for _, hi in COST_RUNNER_CLASSES.values())
-    by_lo = sorted(COST_CLASS_BUDGETS[syn], key=lambda c: COST_RUNNER_CLASSES[c][0])
-    first_b, last_b = (COST_CLASS_BUDGETS[syn][by_lo[0]]["cpu_ratio"],
-                       COST_CLASS_BUDGETS[syn][by_lo[-1]]["cpu_ratio"])
-    some = next(a for (_, f), a in draws.items() if f == syn)["clean"]
-    lines = job_cost(syn, some, {}, (lo_all / 2, some["loop_ref_ms"]))["lines"]
-    banded = job_cost(syn, some, {}, (some["ref_ms"], some["loop_ref_ms"]))
-    fb = {x: fallback_budget(syn, x) for x in (lo_all / 2, hi_all, hi_all * 2)}
-    res.append(("control:cycle_cost:runner_class_fallback",
-                all(class_budget(syn, x) == (fb[x], []) and runner_notice(syn, x)
-                    for x in fb)
-                and fb[lo_all / 2]["cpu_ratio"] == first_b
-                and fb[hi_all]["cpu_ratio"] == fb[hi_all * 2]["cpu_ratio"] == last_b
-                and first_b != last_b
-                and fb[hi_all]["loop_cpu_ratio"] == COST_BUDGETS[syn]["loop_cpu_ratio"]
-                and class_budget(syn, float("nan"))[0] is None
-                and any(ln.startswith("WARNING runner class unknown") for ln in lines)
-                and not any(ln.startswith("WARNING") for ln in banded["lines"]),
-                f"fallback {fb}; lines {lines}"))
-    # The lane itself (``grade_ran``, what main() runs) on the block's draw,
-    # job 127046649273 (run 41966183843): clean passes in its job's class and
-    # every doubled arm is refused. Moved over the ref53 border it is red, and
-    # moved under every band it prints the fallback notice (a dropped print is
-    # named) and still refuses each doubled arm.
-    def lane(job: str, to: float | None) -> tuple[int, str]:
+    by_lo = sorted(kkeyed, key=lambda c: kbands[c][0])
+    first_b, last_b = kkeyed[by_lo[0]]["cpu_ratio"], kkeyed[by_lo[-1]]["cpu_ratio"]
+
+    def lane(src: dict, job: str, to: float | None) -> tuple[int, str]:
         import contextlib
         import io
         from harness import Results
-        runs = draws[(job, syn)]
-        r = draw_rulers(draws)[job][0]
+        runs = src[(job, syn)]
+        r = draw_rulers(src)[job][0]
         cost = {k: {**c, "ref_ms": c["ref_ms"] * (to / r if to else 1.0),
                     "injected_ratio": 1.0} for k, c in runs.items()}
         ran = [(Path(syn), {"cost": cost["clean"], "cycles": 1, "entities": 1,
@@ -1565,21 +1781,105 @@ def controls() -> list[tuple[str, bool, str]]:
             grade_ran(rep, ran)
         return rep.failures, buf.getvalue()
 
-    held, over, under = (lane("127046649273", None), lane("127046649273", border + 1.0),
-                         lane("127046649273", lo_all / 2))
-    # A borrowed budget that cannot see a 2x cycle is refused by name: a ref53
-    # job (kept span 0.9987-1.0325) moved under every band borrows the first
-    # class's budget, which twice its reading is under.
-    ref53_job = next(j for (j, f), _ in sorted(draws.items()) if f == syn
-                     and runner_class(syn, draw_rulers(draws)[j][0]) == "ref53")
-    loose = lane(ref53_job, lo_all / 2)
-    # The null: job 127046649273 graded through ``job_cost`` on its committed
-    # row (ruler ~50.07, class ref47). As drawn, and scaled by the cProfile
-    # drift ``COST_DRIFT_NULL``, it passes; doubled it is over.
+    flat_notice = runner_notice(syn, lo_all / 2)
     nj = draws[("127046649273", syn)]["clean"]
     nr = draw_rulers(draws)["127046649273"]
     null = [job_cost(syn, {**nj, "cpu_ratio": nj["cpu_ratio"] * x}, {}, nr)["clean"]
             for x in (1.0, COST_DRIFT_NULL, 2.0)]
+    saved_t = (dict(COST_RUNNER_CLASSES), COST_CLASS_BUDGETS.get(syn), COST_BUDGETS.get(syn))
+    COST_RUNNER_CLASSES.clear()
+    COST_RUNNER_CLASSES.update(kbands)
+    COST_CLASS_BUDGETS[syn] = kkeyed
+    COST_BUDGETS[syn] = {k: v for k, v in saved_t[2].items() if k != "cpu_ratio"} | kflat
+    try:
+        nulls_d = (draw_offenders(moved(kdraws, "127046649273", border + 1.0), cuts=cuts_no_3147),
+                   draw_offenders(moved(kdraws, "125051003592", COST_RUNNER_CLASSES["ref47"][0] - 1.0),
+                                  cuts=cuts_no_3147))
+        some = next(a for (_, f), a in kdraws.items() if f == syn)["clean"]
+        lines = job_cost(syn, some, {}, (lo_all / 2, some["loop_ref_ms"]))["lines"]
+        banded = job_cost(syn, some, {}, (some["ref_ms"], some["loop_ref_ms"]))
+        fb = {x: fallback_budget(syn, x) for x in (lo_all / 2, hi_all, hi_all * 2)}
+        fb_ok = (all(class_budget(syn, x) == (fb[x], []) and runner_notice(syn, x)
+                     for x in fb)
+                 and fb[lo_all / 2]["cpu_ratio"] == first_b
+                 and fb[hi_all]["cpu_ratio"] == fb[hi_all * 2]["cpu_ratio"] == last_b
+                 and first_b != last_b
+                 and fb[hi_all]["loop_cpu_ratio"] == COST_BUDGETS[syn]["loop_cpu_ratio"]
+                 and class_budget(syn, float("nan"))[0] is None
+                 and any(ln.startswith("WARNING runner class unknown") for ln in lines)
+                 and not any(ln.startswith("WARNING") for ln in banded["lines"])
+                 and flat_notice is None)
+        held, over, under = (lane(kdraws, "127046649273", None),
+                             lane(kdraws, "127046649273", border + 1.0),
+                             lane(kdraws, "127046649273", lo_all / 2))
+        ref53_job = next(j for (j, f), _ in sorted(kdraws.items()) if f == syn
+                         and runner_class(syn, draw_rulers(kdraws)[j][0]) == "ref53")
+        loose = lane(kdraws, ref53_job, lo_all / 2)
+    finally:
+        COST_RUNNER_CLASSES.clear()
+        COST_RUNNER_CLASSES.update(saved_t[0])
+        COST_CLASS_BUDGETS[syn], COST_BUDGETS[syn] = saved_t[1], saved_t[2]
+    res.append(("control:cycle_cost:draws",
+                not off and all(any(j in o for o in n) for j, n in
+                                zip(("127046649273", "125051003592"), nulls_d)),
+                f"{len({j for j, _ in draws})} jobs, {sum(len(a) for a in draws.values())} "
+                f"runs; {syn} jobs by class {per_class}; offenders {off[:4]}; "
+                f"nulls named {[n[:1] for n in nulls_d]}"))
+    # A level shift one class shows -- downward or upward -- is drawn by every
+    # other class or explained by a matching-direction cut with evidence
+    # (R10-RCA-REPLAY-CLASS-RERECORD). Nulls cover both directions, omitted
+    # #3147/#3349 cuts, wrong-direction factors, NaN, Inf, and non-numeric factors.
+    created = cost_draw_created()
+    raw_draws = cost_draws(cuts=())
+    examined, shifts = level_shift_offenders(raw_draws, created, syn)
+    _, owner_shifts = level_shift_offenders(raw_draws, created, "install-away.json")
+    low_jobs = cost_class_jobs(raw_draws, syn)[0][1]
+    low = low_jobs[0]
+    when = max(created.values()) + "+"
+    plant_down = {**raw_draws, ("plant", syn): {"clean": {
+        **low[2]["clean"], "cpu_ratio": min(a["clean"]["cpu_ratio"] for _, _, a in low_jobs) / 2}}}
+    plant_up = {**raw_draws, ("plant", syn): {"clean": {
+        **low[2]["clean"], "cpu_ratio": max(a["clean"]["cpu_ratio"] for _, _, a in low_jobs) * 3}}}
+    planted = [o for o in level_shift_offenders(plant_down, {**created, "plant": when},
+                                                syn, cuts=())[1] if f"shows at {when}" in o]
+    planted_up = [o for o in level_shift_offenders(plant_up, {**created, "plant": when},
+                                                   syn, cuts=())[1] if f"shows at {when}" in o]
+    miss_3147 = level_shift_offenders(raw_draws, created, syn, cuts=cuts_no_3147)[1]
+    miss_3349 = level_shift_offenders(raw_draws, created, syn, cuts=cuts_no_3349)[1]
+    wrong_3147 = tuple({**c, "factor": 0.5} if c["commit"] == "3dd3697228" else c for c in COST_CUTS)
+    wrong_3349 = tuple({**c, "factor": 1.5} if c["commit"] == "17bb738485" else c for c in COST_CUTS)
+    flip_3147 = level_shift_offenders(raw_draws, created, syn, cuts=wrong_3147)[1]
+    flip_3349 = level_shift_offenders(raw_draws, created, syn, cuts=wrong_3349)[1]
+    bad_factors = (
+        not _shift_explained(({**COST_CUTS[0], "factor": float("nan")},), syn, "cpu_ratio",
+                             "2026-11-01T00:00:00Z", "2026-11-12T00:00:00Z", upward=False)
+        and not _shift_explained(({**COST_CUTS[0], "factor": float("inf")},), syn, "cpu_ratio",
+                                 "2026-11-01T00:00:00Z", "2026-11-12T00:00:00Z", upward=True)
+        and not _shift_explained(({**COST_CUTS[0], "factor": "1.5"},), syn, "cpu_ratio",
+                                 "2026-11-01T00:00:00Z", "2026-11-12T00:00:00Z", upward=True)
+    )
+    res.append(("control:cycle_cost:level_shift",
+                not shifts and not owner_shifts
+                and len(planted) == len(examined) - 1
+                and len(planted_up) == len(examined) - 1
+                and any("ref31" in o and "over its cap" in o for o in miss_3147)
+                and any("ref28" in o and "over its cap" in o for o in miss_3147)
+                and any("ref40" in o and "under its floor" in o for o in miss_3349)
+                and any("ref47" in o and "under its floor" in o for o in miss_3349)
+                and any("ref31" in o for o in flip_3147)
+                and any("ref40" in o for o in flip_3349)
+                and bad_factors,
+                f"classes examined {examined}; offenders {shifts}; owner {owner_shifts}; "
+                f"down {len(planted)}/{len(examined) - 1}; up {len(planted_up)}/{len(examined) - 1}; "
+                f"miss_3147={len(miss_3147)} miss_3349={len(miss_3349)} "
+                f"flip_3147={len(flip_3147)} flip_3349={len(flip_3349)} bad_factors={bad_factors}"))
+    # Each band is half open: its low edge is in it and its high edge is not.
+    res.append(("control:cycle_cost:band_edges",
+                all(runner_class(syn, lo) == c and runner_class(syn, hi) != c
+                    for c, (lo, hi) in COST_RUNNER_CLASSES.items()),
+                str(COST_RUNNER_CLASSES)))
+    res.append(("control:cycle_cost:runner_class_fallback", fb_ok,
+                f"fallback {fb}; lines {lines}; flat_notice={flat_notice!r}"))
     res.append(("control:cycle_cost:lane_prints_notice",
                 held[0] == 0 and "WARNING" not in held[1] and over[0] > 0
                 and under[0] == 0 and "WARNING runner class unknown" in under[1]
@@ -1833,7 +2133,7 @@ def controls() -> list[tuple[str, bool, str]]:
     pkg = "/x/custom_components/heatpump_optimizer/"
     pair("cycle_cost:coverage", uncovered_files({pkg + f for f in COST_FILES[1:]}),
          uncovered_files({pkg + f for f in COST_FILES}))
-    return res
+    return res + cold_restart_checks()
 
 
 #: The tree's placeholder location (central Stockholm, ``tests/debug_collect.py``'s
@@ -3032,6 +3332,76 @@ def cut_day_checks() -> list[tuple[str, bool, str]]:
     return res
 
 
+def cold_restart_checks() -> list[tuple[str, bool, str]]:
+    """``run_fixture``'s ``controls.cold_restarts`` arm: no unload handover, so
+    setup's light refresh publishes the not-run payload; ``controls.reloads``
+    hands the previous solved payload over and records none."""
+    src = json.loads((FIXTURES / _SYNTHETIC).read_text())
+    t0 = _ts(src["window"]["start"])
+    t1 = t0 + timedelta(minutes=30)
+    src["window"]["end"] = (t0 + timedelta(minutes=60)).isoformat()
+    tz = src.get("time_zone") or "UTC"
+    cases = {
+        "cold": {**src, "controls": {"cold_restarts": [t1.isoformat()]}},
+        "cold_t0": {**src, "controls": {"cold_restarts": [t0.isoformat()]}},
+        "reload": {**src, "controls": {"reloads": [t1.isoformat()]}},
+    }
+    with tempfile.TemporaryDirectory() as tmp:
+        procs = {}
+        for name, doc in cases.items():
+            path = Path(tmp) / f"{name}.json"
+            path.write_text(json.dumps(doc))
+            procs[name] = subprocess.Popen(
+                [sys.executable, str(Path(__file__).resolve()), "--one", str(path),
+                 "--step-minutes", "30"],
+                stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+                env=child_env(tz), cwd=ROOT)
+        runs: dict[str, dict | None] = {}
+        errs: dict[str, str] = {}
+        for name, proc in procs.items():
+            out, err = proc.communicate()
+            line = next((ln for ln in out.splitlines() if ln.startswith(MARK)), None)
+            runs[name] = None if line is None else json.loads(line[len(MARK):])
+            errs[name] = f"rc={proc.returncode}: {err.strip()[-400:]}"
+
+    def _unsolved_row(run: dict | None, expected_t: str) -> bool:
+        rows = (run or {}).get("cold_restarts")
+        if not isinstance(rows, list) or len(rows) != 1:
+            return False
+        row = rows[0]
+        return (run["cycles"] == 2 and run["counts"].get("cycle", 1) == 0
+                and _ts(row.get("t")) == _ts(expected_t)
+                and row.get("optimization_status") == "not_run"
+                and row.get("solve_time_ms") == 0
+                and row.get("action_mode") is None
+                and row.get("first_solve_pending") is True
+                and row.get("inputs_read") is True)
+
+    cold, cold0, rel = runs["cold"], runs["cold_t0"], runs["reload"]
+    # Every minute from an hour before a one-hour window to an hour after it, newest
+    # first, each written in one of three offsets.
+    end = t0 + timedelta(hours=1)
+    zones = [timezone(timedelta(hours=h)) for h in (0, 1, -5)]
+    minutes = [t0 + timedelta(minutes=m) for m in range(120, -61, -1)]
+    held = cold_restarts_in_window(
+        [m.astimezone(zones[i % 3]).isoformat() for i, m in enumerate(minutes)], t0, end)
+    return [
+        ("control:cold_restart:only_the_windows_own_in_order",
+         held == [t0 + timedelta(minutes=m) for m in range(60)],
+         f"{len(held)} of {len(minutes)}: {held[:1]} to {held[-1:]}"),
+        ("control:cold_restart:after_solved_cycle_publishes_not_run",
+         _unsolved_row(cold, t1.isoformat()),
+         errs["cold"] if cold is None else f"cold_restarts={cold.get('cold_restarts')} counts={cold.get('counts')}"),
+        ("control:cold_restart:at_cycle_zero_publishes_not_run",
+         _unsolved_row(cold0, t0.isoformat()),
+         errs["cold_t0"] if cold0 is None else f"cold_restarts={cold0.get('cold_restarts')} counts={cold0.get('counts')}"),
+        ("control:cold_restart:null_reload_records_none",
+         rel is not None and rel["cycles"] == 2 and rel["counts"].get("cycle", 1) == 0
+         and rel.get("cold_restarts") == [],
+         errs["reload"] if rel is None else f"cold_restarts={rel.get('cold_restarts')} counts={rel.get('counts')}"),
+    ]
+
+
 def _written(doc: dict) -> Path:
     """``doc`` in a file of its own, for ``export.check_file``."""
     handle = tempfile.NamedTemporaryFile("w", suffix=".json", delete=False)
@@ -3065,6 +3435,12 @@ def synthetic_reproduces() -> tuple[str, bool, str]:
 
 def _ts(raw: str | None) -> datetime | None:
     return datetime.fromisoformat(raw) if raw else None
+
+
+def cold_restarts_in_window(raw: list[str], start: datetime, end: datetime) -> list[datetime]:
+    """The restarts a replay of ``[start, end)`` owes, in order. ``trim_replay`` moves
+    the window and leaves ``controls`` whole, so one outside it is not this run's."""
+    return sorted(at for at in map(datetime.fromisoformat, raw) if start <= at < end)
 
 
 class Recording:
@@ -3105,27 +3481,52 @@ def _num(value: object) -> float | None:
     return v if math.isfinite(v) else None
 
 
+class _PipeEnd:
+    """A worker pipe's parent end that runs ``on_use`` as its descriptor is taken."""
+
+    def __init__(self, fd: int, on_use) -> None:
+        self.fd, self.on_use = fd, on_use
+
+    def fileno(self) -> int:
+        self.on_use()
+        return self.fd
+
+    def close(self) -> None:
+        os.close(self.fd)
+
+
 class InProcessWorker:
     """``_ensure_worker``'s child, as ``process_worker.run_worker`` in this process.
 
-    ``_run_in_process`` pickles the job into ``stdin`` and flushes; the flush
-    hands that one job to the worker's own loop, which answers into ``stdout``
-    and returns at the end of its input, as the child does at EOF.
+    ``_run_in_process`` writes the pickled job into ``stdin``'s pipe. A thread
+    reads it there. Taking ``stdout``'s descriptor hands that one job to the
+    worker's own loop on the calling thread (so it is traced and metered),
+    which returns at the end of its input, as the child does at EOF. Another
+    thread writes its answer into ``stdout``'s pipe.
     """
 
     def __init__(self) -> None:
-        worker = self
+        job_r, job_w = os.pipe()
+        reply_r, reply_w = os.pipe()
+        self._jobs = os.fdopen(job_r, "rb")
+        self._reply = os.fdopen(reply_w, "wb")
+        self._reader: threading.Thread | None = None
+        self._job = b""
+        self.stdin = _PipeEnd(job_w, self._take)
+        self.stdout = _PipeEnd(reply_r, self._answer)
 
-        class Pipe(io.BytesIO):
-            def flush(self) -> None:
-                job = self.getvalue()
-                self.seek(0)
-                self.truncate()
-                if job:
-                    worker.serve(job)
+    def _take(self) -> None:
+        def read() -> None:
+            self._job = pickle.dumps(pickle.load(self._jobs))
 
-        self.stdin = Pipe()
-        self.stdout = io.BytesIO()
+        self._reader = threading.Thread(target=read, daemon=True)
+        self._reader.start()
+
+    def _answer(self) -> None:
+        reader, self._reader = self._reader, None
+        if reader is not None:
+            reader.join()
+            self.serve(self._job)
 
     def poll(self) -> None:
         return None
@@ -3142,10 +3543,12 @@ class InProcessWorker:
             process_worker.run_worker()
         finally:
             sys.stdin, sys.stdout = saved
-        self.stdout.seek(0)
-        self.stdout.truncate()
-        self.stdout.write(reply.getvalue())
-        self.stdout.seek(0)
+
+        def write() -> None:
+            self._reply.write(reply.getvalue())
+            self._reply.flush()
+
+        threading.Thread(target=write, daemon=True).start()
 
 
 def _spin(clock, seconds: float) -> None:
@@ -3184,7 +3587,7 @@ def run_fixture(path: Path, step_minutes: int | None, inject: str | None = None)
     from stress import reference_solve  # first: it pins BLAS threads before numpy loads
     from homeassistant.util import dt as dt_util
     from homeassistant.helpers.update_coordinator import UpdateFailed
-    from harness import FakeEntry, FakeHass, FakeState
+    from harness import EndedTask, FakeEntry, FakeHass, FakeState
     import heatpump_optimizer as integration
     from heatpump_optimizer import const
     from heatpump_optimizer import coordinator as cm
@@ -3202,6 +3605,12 @@ def run_fixture(path: Path, step_minutes: int | None, inject: str | None = None)
     worker = InProcessWorker()
     cm._ensure_worker = lambda: worker
     inject_cost(cm, inject)
+    probe = None
+    if fixture.get("measure"):  # tools/replay/install_replay.py's figures
+        import install_replay
+
+        probe = install_replay.Probe(cm)
+    plan = None
 
     class RestoringHass(FakeHass):
         """``FakeHass`` that keeps the session restore a coordinator spawns -- the
@@ -3215,7 +3624,7 @@ def run_fixture(path: Path, step_minutes: int | None, inject: str | None = None)
             if getattr(coro, "__name__", "") != "restore_session":
                 return super().async_create_task(coro)
             self.restores.append(coro)
-            return None
+            return EndedTask()
 
     hass = RestoringHass()
     # Executor jobs run inline on this thread in the double, so the loop
@@ -3307,8 +3716,11 @@ def run_fixture(path: Path, step_minutes: int | None, inject: str | None = None)
 
     table = units_table()
     defaults = thermal_defaults()
-    results: dict[str, list[str]] = {k: [] for k in
-                                     ("finite", "unit", "no_default", "agreement", "cycle")}
+    results: dict[str, list[str]] = {
+        k: [] for k in
+        ("finite", "unit", "state_class", "no_default", "agreement", "cycle")
+    }
+    total_increasing_ids: set[str] = set()
     pub_series: dict[str, list[float | None]] = {}
     record_keys: dict[str, list[object]] = {}
     inp_series: dict[str, list[float | None]] = {}
@@ -3330,7 +3742,10 @@ def run_fixture(path: Path, step_minutes: int | None, inject: str | None = None)
     recorded_away = list((fixture.get("controls") or {}).get("away") or [])
     away_events = list(recorded_away)
     reloads = list((fixture.get("controls") or {}).get("reloads") or [])
+    cold_restarts = cold_restarts_in_window(
+        (fixture.get("controls") or {}).get("cold_restarts") or [], start, end)
     away_seen: list[dict] = []
+    cold_seen: list[dict] = []
     commanded: str | None = None  # the return time while the owner's command holds away
     while t < end:
         dt_util.freeze(t)
@@ -3365,6 +3780,22 @@ def run_fixture(path: Path, step_minutes: int | None, inject: str | None = None)
         for series in inp_series.values():
             if len(series) < cycles + 1:
                 series.append(None)
+        while cold_restarts and cold_restarts[0] <= t:
+            # A cold restart (no unload handover): setup's first refresh reads
+            # inputs and publishes the not-run payload; the cycle's own update
+            # below is the background solve setup schedules after it.
+            cold_restarts.pop(0)
+            coord, entities = set_up(skip_first_solve=True, reload_handover=None)
+            first = asyncio.run(coord._async_update_data())
+            coord.data = first
+            cold_seen.append({
+                "t": t.isoformat(),
+                "optimization_status": first.get("optimization_status"),
+                "solve_time_ms": first.get("solve_time_ms"),
+                "action_mode": (first.get("current_action") or {}).get("mode"),
+                "first_solve_pending": "first_solve_pending_since" in first,
+                "inputs_read": any((first.get("reading_ok") or {}).values()),
+            })
         # Cycle 0 is traced for coverage, odd cycles for memory, even ones
         # timed: a tracer or tracemalloc inside a timed cycle would be timed.
         mode = "trace" if cycles == 0 else ("memory" if cycles % 2 else "cpu")
@@ -3385,6 +3816,8 @@ def run_fixture(path: Path, step_minutes: int | None, inject: str | None = None)
             coord.last_update_success = False
             data = coord.data or {}
 
+        if probe:  # the newest plan, once the coordinator has settled
+            plan = install_replay.plan_figures(data, config.get(const.CONF_DHW_WINDOWS, "")) or plan
         away_seen.append({**away_observation(data, t), "commanded_return": commanded})
         action = data.get("current_action") or {}
         records = sweep(entities, action, results["cycle"], t)
@@ -3411,11 +3844,14 @@ def run_fixture(path: Path, step_minutes: int | None, inject: str | None = None)
             loop_ref_cpu.append(reference_loop())
         results["finite"] += inv_finite(records)
         results["unit"] += inv_unit(records, table)
+        results["state_class"] += inv_state_class(records)
         results["no_default"] += inv_no_default(records, defaults, readings, config)
         results["agreement"] += [f"{t.isoformat()} {o}" for o in
                                  inv_agreement(records, plan_draws(coord, data, t),
                                                plan_draw_kw(data, t))]
         for r in records:
+            if r["available"] and str(r.get("state_class") or "") == "total_increasing":
+                total_increasing_ids.add(r["entity_id"])
             if r["entity_id"] in RECORD_KEYS:
                 record_keys.setdefault(r["entity_id"], [None] * cycles).append(
                     (r["attributes"] or {}).get(RECORD_KEYS[r["entity_id"]]) if r["available"] else None)
@@ -3431,6 +3867,7 @@ def run_fixture(path: Path, step_minutes: int | None, inject: str | None = None)
     dt_util.freeze(None)
     ref_cpu += [reference_solve()[1] for _ in range(3)]
     loop_ref_cpu += [reference_loop() for _ in range(3)]
+    results["state_class"] += total_increasing_offenders(pub_series, total_increasing_ids)
     results["not_frozen"] = frozen_offenders(pub_series, inp_series, unturned(record_keys))
     results["away"] = away_offenders(
         away_seen, recorded_away, path.name in AWAY_COVERED
@@ -3442,7 +3879,11 @@ def run_fixture(path: Path, step_minutes: int | None, inject: str | None = None)
     ref_ms = sorted(ref_cpu)[len(ref_cpu) // 2]
     # The budget is the job's, graded in main() over every run (``job_cost``).
     results["cycle_cost"] = uncovered_files(traced)
-    return {"fixture": path.name, "cycles": cycles, "entities": len(entities),
+    measured = {} if probe is None else {
+        "plan": plan, "read": sorted(probe.read),
+        "held": {k: getattr(probe.solved[-1], k, probe.solved[-1].raw.get(k))
+                 for k in config} if probe.solved else {}}
+    return {**measured, "fixture": path.name, "cycles": cycles, "entities": len(entities),
             "cost": {**figures, **share, "timed": len(cycle_cpu), "traced": len(peaks),
                      "ref_ms": ref_ms,
                      "loop_ref_ms": sorted(loop_ref_cpu)[len(loop_ref_cpu) // 2]},
@@ -3450,12 +3891,17 @@ def run_fixture(path: Path, step_minutes: int | None, inject: str | None = None)
             "results": {k: v[:12] + ([f"... {len(v) - 12} more"] if len(v) > 12 else [])
                         for k, v in results.items()},
             "counts": {k: len(v) for k, v in results.items()},
-            "away": away_seen}
+            "away": away_seen,
+            "cold_restarts": cold_seen,
+            # In the window, after its last cycle: no cycle was left to replay them at.
+            "cold_restarts_not_replayed": [at.isoformat() for at in cold_restarts]}
 
 
 def away_observation(data: dict, t: datetime) -> dict:
     """One cycle's away view and the space heating its plan buys."""
-    schedule = data.get("schedule") or []
+    from heatpump_optimizer import plan_rows  # the tree under replay's own
+
+    schedule = plan_rows.schedule_rows(plan_rows.horizon_of(data))
     step_h = 0.25
     if len(schedule) > 1:
         step_h = (_ts(schedule[1]["time"]) - _ts(schedule[0]["time"])).total_seconds() / 3600
@@ -3474,7 +3920,9 @@ def _plan_step(data: dict, t: datetime) -> tuple[float, float] | None:
     """(space, DHW) kW of the plan's step covering ``t``: space from the
     current action, DHW from the plan's own DHW forecast -- not the action's
     ``dhw_power``, which is what the published power reads."""
-    forecast = ((data.get("dhw_plan") or {}).get("forecast")) or []
+    from heatpump_optimizer import plan_rows  # the tree under replay's own
+
+    forecast = plan_rows.dhw_forecast(plan_rows.horizon_of(data))
     dhw = 0.0
     for row in forecast:
         start = _ts(row.get("t"))
@@ -3540,6 +3988,8 @@ def sweep(entities: list, action: dict, errors: list[str], t: datetime) -> list[
                 "attributes": attrs,
                 "device_class": getattr(e, "device_class", None)
                 or getattr(e, "_attr_device_class", None),
+                "state_class": getattr(e, "state_class", None)
+                or getattr(e, "_attr_state_class", None),
                 "unit": unit,
                 "options": getattr(e, "options", None) or getattr(e, "_attr_options", None),
             })
@@ -3606,8 +4056,9 @@ SYSID_KERNELS = ("identify", "identify_slab", "_size_step_power", "_unadoptable"
 #: shut, so the interval replay runs; ``whatif`` replays the recorded day,
 #: whose steady plan prices the fuse advisor's what-if reference days
 #: (``whatif.reference_days``), a seam the DHW-only day never reaches
-#: (D14-s3-03); its first cycle prices them, so half an hour (one cycle at the
-#: 30-minute step) reaches the seam. Each arm: (fixture, hours replayed).
+#: (D14-s3-03). It starts past its first plan, whose cycle runs no what-if, so
+#: half an hour (one cycle at the 30-minute step) reaches the seam. Each arm:
+#: (fixture, hours replayed).
 _SYNTHETIC = "synthetic-dhw-only.json"
 KERNEL_ARMS = {"base": (_SYNTHETIC, 3.0), "fallback": (_SYNTHETIC, 3.0),
                "sysid": (_SYNTHETIC, 6.0), "away": (_SYNTHETIC, 3.0),
@@ -3617,8 +4068,8 @@ KERNEL_ARMS = {"base": (_SYNTHETIC, 3.0), "fallback": (_SYNTHETIC, 3.0),
 
 def kernel_routes(arm: str, fixture: str, hours: float) -> dict:
     """Kernel calls per route over ``hours`` of ``fixture``'s day, in this process."""
-    import threading
     from collections import Counter
+    from contextvars import ContextVar
 
     import harness
     from heatpump_optimizer import coordinator as cm
@@ -3626,7 +4077,20 @@ def kernel_routes(arm: str, fixture: str, hours: float) -> dict:
     from heatpump_optimizer import sysid
     from heatpump_optimizer import thermal_model as tm
 
-    tl = threading.local()
+    flags: ContextVar[dict] = ContextVar("flags", default={})
+
+    class _Flags:
+        """The route's flags, by context: a thread the solver starts takes its starter's (``lockstep``)."""
+        def __getattr__(self, name):
+            try:
+                return flags.get()[name]
+            except KeyError:
+                raise AttributeError(name) from None
+
+        def __setattr__(self, name, value):
+            flags.set({**flags.get(), name: value})
+
+    tl = _Flags()
     counts: Counter = Counter()
     sites: Counter = Counter()
     worker_sites: Counter = Counter()
@@ -3764,6 +4228,8 @@ def kernel_routes(arm: str, fixture: str, hours: float) -> dict:
         # power on a DHW-only day) are their business, not this arm's.
         cm.HeatPumpOptimizerCoordinator._learning_frozen = lambda self, *a, **k: None
         cm.HeatPumpOptimizerCoordinator._interval_space_power = lambda self: 3.0
+    elif arm == "whatif":
+        cm.solve_gate.SolveGate = functools.partial(cm.solve_gate.SolveGate, landed=True)
     src = json.loads((FIXTURES / fixture).read_text())
     start = datetime.fromisoformat(src["window"]["start"])
     src["window"]["end"] = (start + timedelta(hours=hours)).isoformat()
@@ -3842,7 +4308,7 @@ def kernel_verdicts(runs: dict[str, dict | None]) -> dict[str, tuple[str, bool, 
         "learner": (
             "P10: the space-heating learners replay the elapsed interval in the "
             "process worker, never on the loop",
-            reached("learner", "coordinator.py:_replay_interval")
+            reached("learner", "thermal_learning.py:_replay_interval")
             and got("learner", "loop") == 0 and got("learner", "executor") == 0,
             detail("learner")),
         "whatif": (

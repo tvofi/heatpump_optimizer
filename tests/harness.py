@@ -19,14 +19,21 @@ import sys
 from datetime import datetime, timedelta, timezone
 from operator import attrgetter
 from types import SimpleNamespace
-from typing import Any
+from typing import Any, NamedTuple
 
 # Anchored to this file's own tree, not the cwd: a harness that imports this
 # module from a root other than the cwd (an export, a worktree) measures that
 # root's package, not whichever tree the shell stands in.
 _ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, os.path.join(_ROOT, "tests"))
+_TESTS_DIR = os.path.join(_ROOT, "tests")
+_HASTUB_DIR = os.path.join(_TESTS_DIR, "hastub")
+sys.path.insert(0, _TESTS_DIR)
 sys.path.insert(0, os.path.join(_ROOT, "custom_components"))
+_env_pp = [p for p in os.environ.get("PYTHONPATH", "").split(os.pathsep) if p]
+for _d in (_TESTS_DIR, _HASTUB_DIR):
+    if _d not in _env_pp:
+        _env_pp.append(_d)
+os.environ["PYTHONPATH"] = os.pathsep.join(_env_pp)
 
 from homeassistant.config_entries import ConfigEntry, ConfigEntryState
 from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryNotReady
@@ -50,6 +57,21 @@ SHIPPED_CATALOGUES: tuple[str, ...] = tuple(
     f"translations/{lang}.json" for lang in ("en", *TRANSLATED_LANGS)
 )
 assert "en" in SHIPPED_LANGS and TRANSLATED_LANGS, SHIPPED_LANGS
+
+
+# #924: the fixed first refresh really fetches, and a Tibber token has no
+# HTTP under the stub -- the token config only ever worked because the
+# counter stub ran nothing at setup. Every hass an entry is set up against
+# gets the matching sensor seeded via _seed_prices.
+_LC_DATA = {
+    "price_source": "entity",
+    "price_entity": "sensor.prices",
+    "weather_entity": "weather.home",
+    # No outdoor sensor and no forecast: the frost hold would keep every OFF
+    # back, so the switch tests built on this entry opt out; the frost hold's
+    # own tests opt in (R11-OWNER-FROST-HOLD).
+    "frost_hold": False,
+}
 
 
 class Results:
@@ -167,6 +189,19 @@ class FakeBus:
         return [fn for kind, fn in self.listeners if kind == event_type]
 
 
+class EndedTask:
+    """The task a fake hass answers for a coroutine it does not leave running: done at once, as ``asyncio.Task`` tells it."""
+
+    def add_done_callback(self, fn) -> None:
+        fn(self)
+
+    def done(self) -> bool:
+        return True
+
+    def cancel(self) -> bool:
+        return False
+
+
 class EagerHass:
     """A hass whose ``async_create_task`` starts the coroutine as upstream's
     eager background task does (``eager_start=True``): it runs up to its
@@ -182,7 +217,7 @@ class EagerHass:
         try:
             coro.send(None)
         except StopIteration:
-            return None
+            return EndedTask()
         coro.close()
         raise AssertionError("a background task suspended under EagerHass")
 
@@ -199,6 +234,7 @@ class FakeHass:
         self.config_entries = FakeConfigEntries()
         self.http = FakeHttp()
         self.bus = FakeBus()
+        self.shutdown_jobs: list = []
         self._tasks = []
         # Kept apart from the plain executor: #525 is precisely about which
         # of the two an import goes through, so a fake that merged them
@@ -210,7 +246,13 @@ class FakeHass:
         # is not run. Nothing here awaits the setup tasks, and leaving the coroutine
         # un-awaited emits a warning that looks like a test failure.
         coro.close()
-        return None
+        return EndedTask()
+
+    def async_add_shutdown_job(self, hassjob, *args):
+        """Upstream: kept until the returned callback removes it; awaited before the stop event."""
+        entry = (hassjob, args)
+        self.shutdown_jobs.append(entry)
+        return lambda: self.shutdown_jobs.remove(entry)
 
     async def async_add_executor_job(self, func, *args):
         return func(*args)
@@ -514,8 +556,10 @@ class FakeCoordinator:
     async def async_set_boost(self, channel, active):
         self.boost_calls.append({"channel": channel, "active": active})
 
-    async def async_set_target_temperature(self, temp):
+    async def async_set_target_temperature(self, temp, override=False):
         self.target_temperature = float(temp)
+        if override:
+            self.record_setpoint_override(temp)
 
     def record_setpoint_override(self, temp):
         self.pressed.append(f"override:{temp}")
@@ -609,6 +653,10 @@ class FakeEntry:
 
     def async_on_unload(self, func):
         self._on_unload.append(func)
+
+    def async_create_task(self, hass, target, name=None, eager_start=True):
+        """Upstream starts it through ``hass``, loaded or not, and awaits it at unload."""
+        return hass.async_create_task(target, name, eager_start)
 
     def async_create_background_task(self, hass, target, name, eager_start=True):
         """Upstream hands the task to ``hass.async_create_background_task`` and
@@ -740,6 +788,52 @@ def ha_stop(hass) -> None:
         entry.async_shutdown()
 
 
+async def ha_stop_event(hass, *, jobs: bool = True) -> None:
+    """``HomeAssistant.async_stop``'s first two stages (2026.12.3), then :func:`ha_stop`.
+
+    Stage 1 awaits the shutdown jobs together, an exception in one kept from the
+    others; stage 2 fires ``EVENT_HOMEASSISTANT_STOP``, where MQTT, ZHA and Z-Wave JS
+    disconnect. ``jobs=False`` fires the event alone.
+    """
+    import asyncio
+
+    from homeassistant.const import EVENT_HOMEASSISTANT_STOP
+
+    if jobs:
+        await asyncio.gather(*(job.target(*args) for job, args in list(hass.shutdown_jobs)), return_exceptions=True)
+    for listener in hass.bus.listeners_for(EVENT_HOMEASSISTANT_STOP):
+        await listener(None)
+    ha_stop(hass)
+
+
+class LowerSplit(NamedTuple):
+    """The lower floor's learned loss ratio and the samples behind it."""
+
+    ratio: float
+    samples: int
+
+
+def lower_split(coord: Any) -> LowerSplit:
+    """What ``coord`` has learned of the lower floor's share of the heat loss."""
+    from heatpump_optimizer.zone_learning import LOWER
+
+    return LowerSplit(*learners_of(coord).splits[LOWER])
+
+
+def set_lower_split(coord: Any, ratio: float | None = None, samples: int | None = None) -> None:
+    """Put ``coord`` at a learned ratio, through its own setter, or a sample count, or both."""
+    from heatpump_optimizer.zone_learning import LOWER
+
+    held = learners_of(coord).splits[LOWER]
+    learners_of(coord)._apply_split(LOWER, held._replace(
+        ratio=held.ratio if ratio is None else ratio, samples=held.samples if samples is None else samples))
+
+
+async def learn_lower(coord: Any, interval: Any, span_heat_kw: float | None = None) -> bool:
+    """One run of the lower floor's learner over ``interval``."""
+    return await learners_of(coord)._async_learn_splits(interval, span_heat_kw)
+
+
 def minutes_ago(minutes: float, now: datetime | None = None) -> datetime:
     return (now or datetime.now(UTC)) - timedelta(minutes=minutes)
 
@@ -779,7 +873,7 @@ class CapturingOptimizer:
 class ProcessProbeOptimizer:
     """An ``optimize`` the solve worker can actually unpickle (#511).
 
-    ``_worker_env`` puts ``tests/`` on the child's ``PYTHONPATH`` precisely so
+    The test harness puts ``tests/`` on ``PYTHONPATH`` precisely so
     a test job can be resolved there; a stub in a script's ``__main__`` cannot
     be, which is what makes it the negative case rather than this.
     """
@@ -850,3 +944,179 @@ def split_reply(pause_s: float, finish: bool = True) -> None:
         out.write(blob[len(blob) // 2:])
         out.flush()
     os._exit(0)
+
+
+#: A published row's key -> its column in the payload's ``horizon``, where the two differ, per row list.
+_ROW_COLUMNS = {
+    "schedule": {"time": "t", "power": "space_power", "room_temp": "room", "upper_temp": "upper", "lower_temp": "lower"},
+    "dhw_schedule": {"time": "t"},
+    "space": {"reason": "space_reason", "heat_price": "space_heat_price"},
+    "dhw": {"reason": "dhw_reason", "heat_price": "dhw_heat_price"},
+}
+_COLUMN_FILL = {"price_known": True, "solar_gain": 0.0, "displace": 0.0, "heat_pump_on": False}
+
+
+def horizon(**lists):
+    """A payload's ``horizon`` from the rows an entity publishes: ``schedule``, ``dhw_schedule``, ``space``, ``dhw``.
+
+    Row ``i`` of every list given is step ``i``. A column no row names is filled as the plan fills a series it lacks.
+    """
+    from heatpump_optimizer.payload import PlanHorizon
+
+    steps = max((len(rows) for rows in lists.values()), default=0)
+    if not steps:
+        return {}
+    held = {c: [_COLUMN_FILL.get(c)] * steps for c in PlanHorizon.__annotations__ if c not in ("schedule_steps", "heat_source_price")}
+    for name, rows in lists.items():
+        for i, row in enumerate(rows):
+            for key, value in row.items():
+                if key == "heat_source_price":
+                    held[key] = value
+                else:
+                    held[_ROW_COLUMNS[name].get(key, key)][i] = value
+    return {**held, "schedule_steps": len(lists.get("schedule", ())) or steps}
+
+
+def with_rows(data):
+    """``data`` with the four row lists its entities publish put beside the ``horizon`` they are drawn from."""
+    from heatpump_optimizer import plan_rows
+
+    held = plan_rows.horizon_of(data)
+    plans = {key: {**data[key], "forecast": rows(held)} if data.get(key) else data.get(key)
+             for key, rows in plan_rows.FORECASTS.items() if key in data}
+    return {**data, "schedule": plan_rows.schedule_rows(held), "dhw_schedule": plan_rows.dhw_schedule_rows(held), **plans}
+
+
+# --- the learners' seam: what the suites call the learned state and its step, whoever holds them -----------------
+#: The coordinator's name of each, ``old=new`` where the new one is more than the old without its underscore.
+_LEARN_FIELDS, _LEARN_METHODS, _LEARN_HELPERS = (
+    {old: new or old.lstrip("_") for old, _, new in (word.partition("=") for word in words.split())} for words in ("""
+_buffer_cooling_rate _buffer_cooling_samples _last_buffer_temp_sample=_last_buffer_temp_sample
+_last_buffer_sample_time=_last_buffer_sample_time _buffer_heating_since_sample=_buffer_heating_since_sample
+_house_heat_loss_scale _house_heat_loss_samples _last_house_sample_time=_last_house_sample_time
+_last_house_sample=_last_house_sample _splits _cop_baseline _cop_health_cusum _cop_scale _cop_samples _measured_cop
+_vent_cusum _capacity_envelope _solar_aperture _internal_gains_profile _curve_learner _freq_map _flow_bias
+_thermal_learning_store=store""", """
+_async_load_thermal_learning=async_load _async_save_thermal_learning=async_save _thermal_learning_payload=payload
+_async_learn_interval=async_learn _async_learn_buffer_cooling=async_learn_buffer _track_curve_comfort=track_comfort
+_load_scalar_learners=_load_scalars _load_t4b_learners=_load_folds _apply_cop_scale=_apply_cop_scale
+_apply_buffer_cooling_rate=_apply_buffer_rate _apply_house_heat_loss_scale=_apply_house_scale
+_void_heat_loss_learners=_void _heat_loss_anchors=_anchors _buffer_cooling_bounds=_buffer_bounds
+_close_fabric_interval=_close_interval _async_learn_house_heat_loss=_async_learn_house _learn_measured_cop=_learn_cop
+_fold_measured_cop=_fold_cop _fold_cop_evidence=_fold_cop_evidence _cop_reference_curve=_cop_reference
+_observe_cop_health=_observe_cop_health _fold_capacity_envelope=_fold_capacity _fold_solar_aperture=_fold_aperture
+_fold_internal_gains=_fold_gains""", """
+_fold_flow_lift _interval_measured_heat_kw=measured_heat_kw _replay_interval=_replay_interval
+_closed_carrying_lower_zone=_closed_interval _space_interval=_space_interval _propagated_slab=_propagated_slab
+_space_evidence _store_admitted=_store_admitted _replay_gate=_replay_gate _async_earn_heat_basis=_async_earn_basis
+_replay_fabric=_replay_fabric _async_learn_splits=_async_learn_splits _apply_split=_apply_split
+_reanchor_heat_loss=_reanchor _async_learn_heat_span=_async_learn_span _watch_lift=_watch_lift"""))
+_LEARN_MODULE = {"_replay_step": "replay_step", "_COP_CURVE_SHARE": "COP_CURVE_SHARE", "_COP_STORE_KEY": "COP_STORE_KEY", "_COP_BASELINE_KEY": "COP_BASELINE_KEY",
+                 "_COP_HEALTH_CUSUM_KEY": "COP_HEALTH_CUSUM_KEY", "_HEAT_LOSS_ANCHOR_KEYS": "HEAT_LOSS_ANCHOR_KEYS"}
+_LEARN_OLD = {new: old for part in (_LEARN_FIELDS, _LEARN_METHODS, _LEARN_HELPERS, _LEARN_MODULE) for old, new in part.items()}
+
+
+def _stand_in_class():
+    """A :class:`ThermalLearning` over a test's stand-in for the coordinator: its fields and overrides, the coordinator's own ports."""
+    from heatpump_optimizer import coordinator, heat_energy, thermal_learning
+    code = vars(thermal_learning.ThermalLearning)
+
+    class StandIn(thermal_learning.ThermalLearning):
+        def __init__(self, owner):
+            object.__setattr__(self, "_owner", owner)
+
+        def __getattribute__(self, name):
+            owner = object.__getattribute__(self, "_owner")
+            if name == "_ports":
+                return coordinator._learning_ports(owner)
+            if name == "_meter":
+                return heat_energy.meter_of(owner)
+            old = _LEARN_OLD.get(name, name)
+            if hasattr(owner, old) and (old in _LEARN_FIELDS or old in _LEARN_METHODS or old in _LEARN_HELPERS):
+                mine = getattr(owner, old)
+                if old in _LEARN_FIELDS or getattr(mine, "__func__", mine) is not code.get(name):
+                    return mine
+            return object.__getattribute__(self, name)
+
+        def __setattr__(self, name, value):
+            setattr(self._owner, _LEARN_OLD.get(name, name), value)
+
+    return StandIn
+
+
+#: A name a mock took away before it puts the old one back -> where it stood.
+_LEARN_GONE = {}
+#: The first home's object -> every home's, of a name read before a swap.
+_LEARN_HELD = {}
+
+
+class _LearningCode:
+    """The learners' functions and constants, to read or to swap: each takes the owner first.
+
+    A name the coordinator reads as well is swapped in both, as one swap was when both stood in one file.
+    """
+
+    @staticmethod
+    def _homes(name):
+        from heatpump_optimizer import coordinator, thermal_learning
+        return [home for home in (thermal_learning.ThermalLearning, thermal_learning, coordinator) if name in vars(home)]
+
+    def __getattr__(self, name):
+        homes = self._homes(name)
+        if not homes:
+            raise AttributeError(name)
+        held = [vars(home)[name] for home in homes]
+        _LEARN_HELD[id(held[0])] = held
+        return getattr(homes[0], name)
+
+    def __setattr__(self, name, value):
+        homes = self._homes(name) or _LEARN_GONE[name]
+        held = _LEARN_HELD.get(id(value), ())  # put back: to each home its own
+        for home, mine in zip(homes, held if len(held) == len(homes) else [value] * len(homes)):
+            setattr(home, name, mine)
+
+    def __delattr__(self, name):
+        _LEARN_GONE[name] = self._homes(name)
+        for home in _LEARN_GONE[name]:
+            delattr(home, name)
+
+
+LEARNERS_CODE = _LearningCode()
+
+
+def learners_of(owner):
+    """``owner``'s learners: a coordinator's, or those of a test's stand-in for one."""
+    learned = getattr(owner, "_learned", None)
+    if learned is None:
+        learned = _stand_in_class()(owner)
+        try:
+            owner._learned = learned  # one object an owner: the zone groups' record is kept by it
+        except AttributeError:
+            pass
+    return learned
+
+
+def with_learners(stand_in):
+    """A stand-in handed to a function that stays the coordinator's and asks for the learners."""
+    learners_of(stand_in)
+    return stand_in
+
+
+def record_owner(owner):
+    """Who the learners' weak-keyed records (``zone_learning.watch_of``) are kept by."""
+    return learners_of(owner)
+
+
+
+def named(owner, name):
+    """``owner``'s member called ``name``: a learner's by its new name, else the coordinator's own."""
+    return getattr(learners_of(owner) if name in _LEARN_OLD else owner, name)
+
+
+def copied(coord):
+    """``coord``, a deep copy of a coordinator: its learners read the copy's cycle, not the original's."""
+    from heatpump_optimizer import coordinator, heat_energy
+
+    learned = learners_of(coord)
+    learned._ports, learned._meter = coordinator._learning_ports(coord), heat_energy.meter_of(coord)
+    return coord

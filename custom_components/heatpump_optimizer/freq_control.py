@@ -26,7 +26,7 @@ Kept free of Home Assistant imports so it can be unit-tested directly.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from collections.abc import Awaitable
+from collections.abc import Awaitable, Mapping
 from typing import Any, Callable
 
 import numpy as np
@@ -34,11 +34,17 @@ import numpy as np
 # The two stages live in const (entry_config parses them, and this module now
 # reads thermal_model, which reads entry_config); re-exported here, explicitly,
 # for the modules that import them from the frequency map's own module.
-from .const import FREQ_MODE_CONTROL as FREQ_MODE_CONTROL
-from .const import FREQ_MODE_OBSERVE as FREQ_MODE_OBSERVE
-from .const import finite_float
+from .const import (
+    CONF_COMPRESSOR_FREQ_ENTITY,
+    CONF_FREQ_CONTROL_MODE,
+    FREQ_MODE_CONTROL as FREQ_MODE_CONTROL,
+    FREQ_MODE_OBSERVE as FREQ_MODE_OBSERVE,
+    finite_float,
+)
+from .entry_config import EntryConfig
+from .inputs import InputReader
 from .payload import FreqMapBucket
-from .thermal_model import planned_draw_runs
+from .thermal_model import declared_modulation, planned_draw_runs
 
 #: Where the reading comes from. Only a number can be written, so control
 #: needs ``number``; a sensor alone (#1067: a Modbus package with no
@@ -65,6 +71,60 @@ FREQ_WRITE_MIN_INTERVAL_S = 300.0
 FREQ_WRITE_EPSILON_HZ = 1.0
 
 
+def stands_down_on_off(config: Any) -> bool:
+    """Whether control is chosen for a compressor declared on/off (D12-s3-05).
+
+    Such a compressor has no frequency to follow, so the forms refuse the
+    pair and a stored one only observes. ``config`` answers ``get``, a flow's
+    mapping or the coordinator's ``EntryConfig``.
+    """
+    chosen = EntryConfig.from_mapping(config).freq_control_mode
+    return chosen == FREQ_MODE_CONTROL and declared_modulation(config) is False
+
+
+def mode_in_force(config: Any, stood_down: bool) -> str:
+    """The stage a configuration runs, whatever it asks for.
+
+    Control requires ALL of: the number entity, the explicit opt-in, a
+    compressor not declared on/off, and a watchdog that has not stood the
+    controller down. Everything else is observe -- a frequency sensor alone
+    is enough to observe (#1067) -- and with neither there is nothing to
+    observe.
+    """
+    cfg = EntryConfig.from_mapping(config)
+    if not cfg.compressor_freq_entity and not cfg.compressor_freq_sensor:
+        return "unconfigured"
+    if (cfg.compressor_freq_entity and cfg.freq_control_mode == FREQ_MODE_CONTROL
+            and not stood_down and not stands_down_on_off(config)):
+        return FREQ_MODE_CONTROL
+    return FREQ_MODE_OBSERVE
+
+
+def mode_errors(submit: Mapping[str, Any], current: Mapping[str, Any]) -> dict[str, str]:
+    """The refusals of a page that saves the frequency mode: only a number
+    entity can be written, and only on a compressor that modulates; a sensor
+    alone observes."""
+    merged = {**current, **submit}
+    cfg = EntryConfig.from_mapping(merged)
+    if cfg.freq_control_mode != FREQ_MODE_CONTROL:
+        return {}
+    if not cfg.compressor_freq_entity:
+        return {CONF_FREQ_CONTROL_MODE: "freq_control_needs_number"}
+    if stands_down_on_off(merged):
+        return {CONF_FREQ_CONTROL_MODE: "freq_control_needs_modulating"}
+    return {}
+
+
+def modulation_errors(submit: Mapping[str, Any], current: Mapping[str, Any]) -> dict[str, str]:
+    """The refusal of a page that saves the compressor's modulation, when this
+    save is what declares it on/off under frequency control. It refuses the
+    page, not a field: the pair's other half is on another page. A pair
+    already stored only observes, and does not block another edit."""
+    if stands_down_on_off({**current, **submit}) and not stands_down_on_off(current):
+        return {"base": "freq_control_needs_modulating"}
+    return {}
+
+
 def defrost_interval(defrosting: bool | None) -> bool:
     """Whether this interval's readings are a defrost's, not the compressor's.
 
@@ -88,6 +148,7 @@ def resolve_reading(
     get_state: Callable[[str], Any],
     hz_min_opt: float,
     hz_max_opt: float,
+    reader: InputReader,
 ) -> tuple[float | None, float, float, str | None]:
     """(reported Hz, range min, range max, source) for the configured entities.
 
@@ -109,20 +170,17 @@ def resolve_reading(
     if source is None:
         return (None, 0.0, 0.0, None)
     hz_min, hz_max = float(hz_min_opt), float(hz_max_opt)
-    reading = None
     if number_id:
-        reading = get_state(number_id)
-        if reading is None:
+        num_state = get_state(number_id)
+        if num_state is None:
             return (None, 0.0, 0.0, source)
-        attrs = getattr(reading, "attributes", {}) or {}
+        attrs = getattr(num_state, "attributes", {}) or {}
         lo, hi = finite_float(attrs.get("min")), finite_float(attrs.get("max"))
         hz_min = hz_min if lo is None else lo
         hz_max = hz_max if hi is None else hi
-    if sensor_id:
-        reading = get_state(sensor_id)
-    if reading is None:
-        return (None, hz_min, hz_max, source)
-    return (finite_float(reading.state), hz_min, hz_max, source)
+    # One quantity, one key: the sensor's report wins over the number's echo.
+    reading = reader.read(CONF_COMPRESSOR_FREQ_ENTITY, entity_id=sensor_id or number_id)
+    return (reading.ok_value, hz_min, hz_max, source)
 
 
 @dataclass
@@ -190,12 +248,16 @@ class FrequencyMap:
     def recommend(
         self, target_kw: float, hz_min: float, hz_max: float
     ) -> float | None:
-        """The lowest evidenced frequency that delivers the target power.
+        """The lowest frequency the evidence predicts delivers the target power.
 
-        Lowest on purpose — an inverter runs most efficiently slow. Above
-        every evidenced bucket's reach the answer is the highest evidenced
-        frequency (run flat out); with no evidence, or nothing to deliver,
-        there is no answer, and None must never be turned into a write.
+        Lowest on purpose — an inverter runs most efficiently slow. Between
+        two evidenced bucket mids the answer is where the line joining their
+        predicted kW first crosses the target: the upper mid alone
+        over-delivers by up to one decile (#4405). At or below the lowest
+        evidenced mid's kW the answer is that mid. Above every evidenced
+        bucket's reach it is the entity's maximum (run flat out). With no
+        evidence, or nothing to deliver, there is no answer, and None must
+        never be turned into a write.
         """
         # "Nothing to deliver" is the plan's own running rule (D8-s1-01):
         # a target the plan calls off asks no frequency of the compressor.
@@ -204,9 +266,14 @@ class FrequencyMap:
         candidates = self._evidenced(hz_min, hz_max)
         if not candidates:
             return None
+        below: tuple[float, float] | None = None  # the last (mid, kW) short of the target
         for mid, predicted in candidates:
             if predicted >= target_kw:
-                return round(mid, 1)
+                if below is None:
+                    return round(mid, 1)
+                share = (target_kw - below[1]) / (predicted - below[1])
+                return round(below[0] + share * (mid - below[0]), 1)
+            below = mid, predicted
         # Above every evidenced bucket's reach: TRUE flat out — the
         # entity's own maximum, not the highest evidenced mid. This both
         # delivers what can be delivered and generates the high-frequency

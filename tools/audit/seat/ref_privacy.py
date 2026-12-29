@@ -5,24 +5,24 @@
     python3 -I tools/audit/seat/ref_privacy.py path <path>      (~/-relative for a posted text)
     python3 -I tools/audit/seat/ref_privacy.py body-lines <file> (rc 1: the lines a post would refuse)
     python3 -I tools/audit/seat/ref_privacy.py guard --ref <ref> [--message <text>]...
-                                                     [--commits <rev> [--over <base>] [-C <dir>]]
+                                                     [--commits <rev> [--over <base>] [--strict] [-C <dir>]]
     python3 -I tools/audit/seat/ref_privacy.py scrub [--write] <file>...  (this host's spans, in place)
     python3 -I tools/audit/seat/ref_privacy.py --check [--ref <commit>]
     python3 -I tools/audit/seat/ref_privacy.py --self-test
 
 WHY THIS EXISTS (#2310). wt_sync.sh named its `wip-sync/<slug>` refs after the
-worktree's absolute path with only a `$HOME/` prefix stripped. A worktree
-outside the home directory -- a session scratch under the temp root, whose own
-name spells the home path with `/` turned to `-` -- kept the account name, and
-the uid in the temp root's name, in 70 remote ref names and their snapshot
-commit messages. The owner's ruling: it never recurs. This file is the one
-owner of that concern, in three parts.
+worktree's absolute path with only a `$HOME/` prefix stripped. A worktree that
+was a session scratch under the temp root lay outside the home directory, and
+the scratch's own name spells the home path with `/` turned to `-`. So the refs
+kept the account name, and the uid in the temp root's name, in 70 remote ref
+names and their snapshot commit messages. The owner's ruling: it never recurs.
+This file is the one owner of that concern, in three parts.
 
 SLUG. `slug(path, roots)` is the only way an instrument turns a local path into
 a ref component. A path under a named root (wt_sync.sh names the repository's
 main checkout `repo`) is `<name>-<path below it>`; any other path is
-`ext-<leaf>-<hash>`, the leaf directory's name and the first 8 hex digits of
-the sha256 of the resolved path -- stable for one path, distinct for two
+`ext-<leaf>-<hash>`: the leaf directory's name and the first 8 hex digits of the
+sha256 of the resolved path. It is stable for one path, distinct for two
 sharing a leaf, and recoverable to a path only by guessing that path whole. The
 result is checked like a ref name below; a candidate that leaks falls back to
 `ext-<hash>`, so no input yields a leaking slug. Each run of characters outside
@@ -31,9 +31,9 @@ result is checked like a ref name below; a candidate that leaks falls back to
 GUARD. `refusal(ref, messages)` returns why a push would publish the host, or
 None. Every instrument that composes a ref name or a commit message from a value
 it does not fix itself calls it before `git push`; the `guard` subcommand is the
-shell callers' form, and `--commits <rev>` adds the message, and the author
-and committer email, of every commit under <rev> that no remote-tracking ref
-already holds -- the ones the push publishes for the first time; `--over
+shell callers' form. The `--commits <rev>` flag adds the message, and the author and
+committer email, of every commit under <rev> that no remote-tracking ref already
+holds. These are the ones the push publishes for the first time. `--over
 <base>` widens that to every commit under <rev> that <base> does not hold, so a
 commit first published on another ref (a ci-probe/* or handoff/* push) is
 judged when a pull request carries it (R10-FLY-NO-FOOTERS-PUSH-PATHS). A refusal
@@ -79,8 +79,8 @@ host's identity, but the owner's ban on a tool's attribution (2026-10-22). The
 guard judges only what the push publishes first, or what a pull request adds
 over `--over`, so main's history is never charged.
 The accounts `root`, `runner` and `user`, and names under three characters, are
-not judged: the first three are the fixed accounts of a container, the CI
-runner and the cloud seat image, public by construction, and a shorter name
+not judged. The first three are the fixed accounts of a container, the
+CI runner and the cloud seat image, public by construction. A shorter name
 would refuse ordinary words.
 
 THE HOST-PATH GRAMMAR is this module's: `HOME_DIR`, `PUBLIC_ACCOUNTS`,
@@ -91,47 +91,53 @@ bar the cloud image's two fixed roots).
 
 CHECK. `--check` is the class rule as a standing registry (fixer.md step 8).
 It enumerates every tracked file, at <ref> through `git grep`, holding a push
-site -- a non-comment line on which `git` (or `$GIT`/`${GIT}`, a `g`/`rgit`
-wrapper, or a Python `git`/`g`/`run`/`sh` call) is followed by the word
-`push`; a continuation line opening `push` with a push option, `origin` or a
-variable; or a `gh api` call that writes a ref -- `git/refs` or `git/tags`
+site. A push site is a non-comment line on which `git` (or `$GIT`/`${GIT}`, a `g`/`rgit` wrapper, or
+a Python `git`/`g`/`run`/`sh` call) is followed by the word `push`. It is also
+a continuation line opening `push` with a push option, `origin` or a variable.
+Or it is a `gh api` call that writes a ref: `git/refs` or `git/tags`
 with a field (`-f`, `-F`, `--field`, `--input`) or a POST/PATCH/PUT method, or
-a `createRef`/`updateRef` mutation; or a release that makes a tag --
-`gh release create`, or `gh api .../releases` with a field or a write
-method; or `git send-pack`; or `gh api graphql -F query=@<file>`, whose
-mutation is in a file the line does not show -- in `tools/`,
+a `createRef`/`updateRef` mutation. Or it is a release that makes a tag: `gh release create`,
+or `gh api .../releases` with a field or a write method. Or it
+is `git send-pack`, or `gh api graphql -F query=@<file>`, whose mutation
+is in a file the line does not show. The search covers `tools/`,
 `.claude/workflows/` and `.github/workflows/`, less round evidence and vendored
 code. Each such file must have an entry in PUSHERS below: `guarded` (the file
 must call this module) or a stated reason it composes nothing a host could leak
 into. A file with a site and no entry, a `guarded` entry that does not call this
 module, and an entry whose file has no site are each refused, so the registry
-cannot rot into an exemption.
+cannot rot into an exemption. A `guarded` file must also read what it publishes
+-- `--commits` on every guard call, or content_guard.py asked directly -- or
+stand in UNREAD with the reason its push holds nothing to read.
+
+CONTENT AT THE PUSH. `guard --commits` also has content_guard.py read every blob the commits hold and the base
+(`--over`, else origin/main) does not; `--strict` adds the classes that only a pull request's checks would otherwise see.
 
 CONTENT. `--check` also judges every line a diff adds to a tracked file since
 the merge base with origin/main, with the classes above (round 4: the records
 under dev/ and the ledger had published the home path in 128 files). A line the same diff
 removes elsewhere is a move and is not charged; main's stock is not charged.
+Every commit between that base and <ref> is read too (content_guard.py), so a line a
+later commit of the same branch takes out is refused as well (R12-OWNER-HOME-PATH).
 `scrub --write <file>...` is the remedy: this host's spans, rewritten in place.
 
 WHAT IT DOES NOT CATCH. A push built across lines whose `push` line opens
-with neither a push option, `origin` nor a variable; a `gh api` ref write
-whose path and field sit on different lines; a commit written through the
+with neither a push option, `origin` nor a variable. A `gh api` ref write
+whose path and field sit on different lines. A commit written through the
 Contents API (`gh api .../contents/<path>` with a `message` field), whose
-message the guard never sees; a push through another wrapper
-name or a git variable not named GIT; a guarded
+message the guard never sees. A push through another wrapper
+name or a git variable not named GIT. A guarded
 file that gains a second, unguarded push (the registry is keyed on the file:
-review owns the site); file content a push publishes outside a tracked diff --
-a bus ref's evidence tree, a handoff body -- (the guard reads ref names,
-messages and commit identities; CONTENT reads tracked diffs); on a runner, an
-account name standing alone, since a runner knows only its own; compressed
+review owns the site). On a runner, an
+account name standing alone, since a runner knows only its own. Compressed
 content other than gzip (a .zip blob is judged as its compressed bytes, which
-spell no path; a gzip blob is judged decompressed, `blob_text`); text in an encoding neither ASCII-compatible nor UTF-16; base64 (a path
+spell no path; a gzip blob is judged decompressed, `blob_text`). Text in an
+encoding neither ASCII-compatible nor UTF-16. Also base64 (a path
 inside an encoded run, as a .har or an HTML report embeds one, is judged as the
 encoded text, which spells no path; no decoder is run, since decoding every
-base64-looking run is not sound); text encoded twice or JSON-escaped (`\\/Users\\/<x>`);
-and another machine's account name, unless it sits in a `/Users/`, `/home/` or
-`Users-` shape; an owner-only finding described without its id, or under an id
-written with a separator other than `-`; and any owner-only id when this
+base64-looking run is not sound). Text encoded twice or JSON-escaped (`\\/Users\\/<x>`).
+Another machine's account name, unless it sits in a `/Users/`, `/home/` or
+`Users-` shape. An owner-only finding described without its id, or under an id
+written with a separator other than `-`. And any owner-only id when this
 checkout's scopes.json cannot be read.
 """
 
@@ -287,24 +293,106 @@ def leaks(text: str, ident: Identity) -> list[str]:
 
 CLASSES = ("home-directory", "account-name", "uid", "scratch-root", "host-path", "owner-only-id", "local-tool-path")
 
-#: TOOL ATTRIBUTION (R10-FLY-NO-FOOTERS). The owner's ruling (tvofi,
-#: 2026-10-22): "please have your seats not post claude code footers,
-#: especially not with direct links to sessions", then "make this ban
+#: TOOL ATTRIBUTION (R10-FLY-NO-FOOTERS, widened by R12-INSTR-REF-PRIVACY-ATTRIB / P805).
+#: The owner's ruling (tvofi, 2026-10-22): "please have your seats not post claude code
+#: footers, especially not with direct links to sessions". Then: "make this ban
 #: persistent". .claude/settings.json's `attribution` turns the harness's own
 #: lines off; these are the refusal for a seat that writes them anyway. Judged
 #: on what a push or a post publishes -- a commit message, a comment body --
 #: never on tracked content, since the tree names these lines to forbid them.
 #: A trailer is a trailer only at the start of a line, as git reads one, so
-#: prose quoting one mid-line passes. policy_lint.mjs's body contract keeps the
-#: second reader (pr-contract runs only the base's programs, and this file is
-#: not one); agreement.mjs's `attribution` pair holds the two to one answer, so
-#: both read on the same terms: ASCII case folding, explicit word edges, and
-#: \r, \r\n, U+2028 and U+2029 read as \n, where JavaScript's `^` opens a line.
+#: prose quoting one mid-line passes. Human co-author trailers (including
+#: numbered GitHub noreply addresses and ambiguous first names followed by a
+#: surname or ordinary address) and repo bots stay accepted. `policy_lint.mjs`'s
+#: body contract keeps the second reader (pr-contract runs only the base's
+#: programs, and this file is not one). `agreement.mjs`'s `attribution` pair holds
+#: the two to one answer. So both read on the same terms: ASCII case folding,
+#: explicit word edges, and \r, \r\n, U+2028 and U+2029 read as \n, where
+#: JavaScript's `^` and `$` open and close a line.
+_TOOL_NAME = (
+    r"(?:Claude|Cursor|Codex|ChatGPT|Copilot|GitHub[ \t]+Copilot|OpenAI[ \t]+Codex"
+    r"|Gemini|Antigravity|Google[ \t]+Antigravity|Google[ \t]+Jules|google-labs-jules"
+    r"|copilot-swe-agent|devin-ai-integration|chatgpt-codex-connector|gemini-code-assist|gemini-cli"
+    r"|cursor-agent|cursoragent|Devin[ \t]+AI|Aider|Roo[ \t]*Code|Roomote|OpenCode|Windsurf|Codeium"
+    r"|Qwen[ \t-]?Coder|Kilo[ \t]*Code|Factory[ \t]+Droid|Sweep[ \t]+AI|sweep-ai|ZCode"
+    r"|Sourcegraph[ \t]+Cody|GPT-[0-9]+)"
+)
+_AMBIG_TOOL = r"(?:Devin|Jules|Cline|Cody|Amp|Kiro|Droid|Cascade|Augment)"
+_TOOL_BOT_NAME = (
+    r"(?:claude|copilot|cursor|codex|devin|jules|gemini|antigravity"
+    r"|aider|cline|opencode|windsurf|augment|sweep|factory|qwen|zcode)[A-Za-z0-9_-]*\[bot\]"
+)
+#: The lookbehind names the local part's own characters, so a run is entered once,
+#: at its start; _TOOL_EMAIL's narrower one leaves `%`, `[` and `]` runs quadratic.
+_TOOL_EMAIL_AGENT_DOMAIN = (
+    r"(?<![A-Za-z0-9._%+\[\]-])[A-Za-z0-9._%+\[\]-]+@(?:[A-Za-z0-9-]+\.)*"
+    r"(?:aider\.chat|cline\.bot|roocode\.com|opencode\.ai|ampcode\.com|devin\.ai|sweep\.dev)"
+)
+_TOOL_EMAIL_VENDOR = (
+    r"(?:noreply|no-reply|agent|bot|ai|swe-agent|claude|codex|chatgpt|cursoragent|cursor-agent"
+    r"|cursor|copilot|devin|jules|gemini|antigravity|windsurf|codeium|augment|droid|cody|qwen-coder|zcode)"
+    r"(?:[-_]?(?:bot|agent|ai|cli|code|swe-agent))?(?:\[bot\])?"
+    r"@(?:[A-Za-z0-9-]+\.)*(?:anthropic\.com|openai\.com|chatgpt\.com|cursor\.(?:com|sh)|anysphere\.co"
+    r"|cognition(?:-labs)?\.ai|cognition-labs\.com|codeium\.com|windsurf\.(?:com|ai)|augmentcode\.com"
+    r"|factory\.ai|sourcegraph\.com|alibabacloud\.com|z\.ai)"
+)
+_TOOL_EMAIL_EXPLICIT = (
+    r"(?:cursoragent|cursor-agent|copilot-swe-agent|devin-ai-integration|google-labs-jules"
+    r"|chatgpt-codex-connector|gemini-code-assist|gemini-cli|claude-code|factory-droid|sweep-ai)"
+    r"(?:\[bot\])?@[A-Za-z0-9.-]+"
+    r"|(?:gemini|jules|antigravity)@google\.com"
+    r"|copilot(?:\[bot\])?@github\.com"
+)
+_TOOL_EMAIL_GH_NOREPLY = (
+    r"(?:[0-9]+\+)?(?:"
+    r"(?:claude|claude-code|copilot|copilot-swe-agent|cursor|cursor-agent|cursoragent"
+    r"|codex|chatgpt-codex-connector|devin-ai-integration|google-labs-jules"
+    r"|gemini-code-assist|gemini-cli|antigravity|aider|opencode|windsurf"
+    r"|codeium|augmentcode|factory-droid|sweep-ai|qwen-coder|zcode)(?:\[bot\])?"
+    r"|(?:devin|jules|cline|cody|amp|kiro)\[bot\]"
+    r")@users\.noreply\.github\.com"
+)
+_TOOL_EMAIL = (
+    r"(?<![A-Za-z0-9._+-])(?:"
+    + _TOOL_EMAIL_AGENT_DOMAIN
+    + "|" + _TOOL_EMAIL_VENDOR
+    + "|" + _TOOL_EMAIL_EXPLICIT
+    + "|" + _TOOL_EMAIL_GH_NOREPLY
+    + r")(?![A-Za-z0-9.-])"
+)
 ATTRIBUTION = (
-    ("session-link", r"claude\.ai/code/session_"),
-    ("session-trailer", r"^[ \t]*Claude-Session[ \t]*:"),
-    ("co-author-trailer", r"^[ \t]*Co-Authored-By[ \t]*:[ \t]*Claude(?![A-Za-z0-9_])"),
-    ("generated-footer", r"^[^A-Za-z0-9\n]*Generated (?:with|by) \[?Claude Code(?![A-Za-z0-9_])"),
+    ("session-link",
+     r"(?<![A-Za-z0-9-])(?:"
+     r"claude\.ai/code/session_"
+     r"|cursor\.com/agents/[A-Za-z0-9_]"
+     r"|chatgpt\.com/(?:codex/tasks|share)/[A-Za-z0-9_]"
+     r"|chatgpt\.com/s/t_[A-Za-z0-9_]"
+     r"|codex\.openai\.com/tasks/[A-Za-z0-9_]"
+     r"|devin\.ai/sessions/[A-Za-z0-9_]"
+     r"|jules\.google\.com/(?:session|task)s?/[A-Za-z0-9_]"
+     r"|opencode\.ai/s/[A-Za-z0-9_]"
+     r"|ampcode\.com/threads/[A-Za-z0-9_]"
+     r"|factory\.ai/sessions/[A-Za-z0-9_]"
+     r"|github\.com/copilot/tasks/[A-Za-z0-9_]"
+     r"|copilot-workspace\.githubnext\.com/[A-Za-z0-9_]"
+     r"|github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/tasks/[A-Za-z0-9_]"
+     r")"),
+    ("session-trailer",
+     r"^[ \t]*(?:Claude|Cursor|Codex|ChatGPT|Copilot|Gemini|Antigravity"
+     r"|Devin|Jules|Aider|Cline|OpenCode|Windsurf|Amp|Augment|ZCode)-Session[ \t]*:"),
+    ("co-author-trailer",
+     r"^[ \t]*Co-Authored-By[ \t]*:(?:"
+     + r"[ \t]*(?:" + _TOOL_NAME + "|" + _TOOL_BOT_NAME + r")(?![A-Za-z0-9_])"
+     + r"|[ \t]*" + _AMBIG_TOOL + r"(?=[ \t]*(?:\[bot\]|(?:AI|Bot|Agent|CLI|Code)(?![A-Za-z0-9_])|$))"
+     + r"|[^\r\n\u2028\u2029]*" + _TOOL_EMAIL
+     + r")"),
+    ("generated-footer",
+     r"^[^A-Za-z0-9\r\n\u2028\u2029]*Generated (?:with|by) \[?(?:"
+     r"Claude(?:[ \t]+Code)?|Cursor|Codex|OpenAI[ \t]+Codex|ChatGPT|Copilot|GitHub[ \t]+Copilot"
+     r"|Gemini(?:[ \t]+(?:CLI|Code[ \t]+Assist))?|Antigravity|Google[ \t]+Antigravity"
+     r"|Devin|Google[ \t]+Jules|Aider|Cline|Roo[ \t]*Code|OpenCode|Windsurf"
+     r"|Augment(?:[ \t]+Code)?|Amp(?:[ \t]+Code)?|Factory[ \t]+Droid|Sweep[ \t]+AI|ZCode"
+     r")(?![A-Za-z0-9_])"),
 )
 _ATTRIBUTION = tuple((c, re.compile(p, re.I | re.M | re.A)) for c, p in ATTRIBUTION)
 
@@ -313,6 +401,81 @@ def attribution(text: str) -> list[str]:
     """The attribution classes `text` carries, in a fixed order."""
     text = text.replace("\r\n", "\n").replace("\r", "\n").replace("\u2028", "\n").replace("\u2029", "\n")
     return [c for c, r in _ATTRIBUTION if r.search(text)]
+
+
+def _repeated_classes(src: str):
+    """Every repeated character class of `src`, as (the shortest text reaching it, the class),
+    and every class and literal character it reads. ValueError on syntax this does not read,
+    so a new construct reddens the probe rather than leaving it unprobed."""
+    contexts, classes, literals, pos = [], [], set(), 0
+
+    def branch(lead: str) -> str:
+        nonlocal pos
+        text = lead
+        while pos < len(src) and src[pos] not in "|)":
+            if src[pos] == "(":
+                opened = re.compile(r"\((?:\?(?::|=|!|<!|<=))?").match(src, pos).group()
+                pos += len(opened)
+                atom = group(text)[len(text):]
+                if opened not in ("(", "(?:"):
+                    atom = ""
+                cls = None
+            else:
+                token = re.compile(r"\[\^?(?:\\.|[^\]\\])+\]|\\[^A-Za-z0-9]|[^\\\[.{}*+?]").match(src, pos)
+                if token is None:
+                    raise ValueError(f"unread syntax at {src[pos:pos + 12]!r}")
+                token = token.group()
+                pos += len(token)
+                cls = token if token[0] == "[" else None
+                if cls:
+                    classes.append(cls)
+                    atom = next(c for c in _PROBE_CHARS if re.match(cls, c))
+                else:
+                    atom = "" if token in "^$" else token[-1]
+                    literals.update(atom)
+            quant = src[pos:pos + 1]
+            if quant and quant in "*+?":
+                pos += 1
+                if cls and quant != "?":
+                    contexts.append((text, cls))
+                if quant != "+":
+                    atom = ""
+            text += atom
+        return text
+
+    def group(lead: str) -> str:
+        nonlocal pos
+        found = [branch(lead)]
+        while src[pos:pos + 1] == "|":
+            pos += 1
+            found.append(branch(lead))
+        pos += 1
+        return min(found, key=len)
+
+    group("")
+    if pos != len(src) + 1:
+        raise ValueError(f"unbalanced group at {pos}")
+    return contexts, classes, literals
+
+
+_PROBE_CHARS = "a" + "".join(map(chr, range(33, 127))).replace("a", "") + " \t\u00e9"
+
+
+def backtracking_cases(src: str) -> list[tuple[str, str]]:
+    """(lead, unit) pairs whose `lead + unit * n` drives every repeated class of `src`: each
+    character the class accepts, that character's kind against every other kind, and the lead
+    itself. A kind is the characters the expression's classes and punctuation cannot tell apart."""
+    contexts, classes, literals = _repeated_classes(src)
+    kinds: dict = {}
+    for c in _PROBE_CHARS:
+        kinds.setdefault((c in literals and not c.isalnum() and c,
+                          *(bool(re.match(k, c, re.I | re.A)) for k in classes)), c)
+    cases: dict = {}
+    for lead, cls in contexts:
+        accepts = [c for c in _PROBE_CHARS if re.match(cls, c, re.I | re.A)]
+        units = accepts + [x + y for x in kinds.values() if x in accepts for y in kinds.values() if x != y]
+        cases.update(dict.fromkeys((lead, u) for u in units + [lead] * bool(lead)))
+    return list(cases)
 
 
 def email_leaks(email: str, ident: Identity) -> list[str]:
@@ -494,8 +657,12 @@ def published(rev: str, cwd: str | None = None, over: str | None = None) -> tupl
 
 GUARDED = "guarded"
 PUSHERS = {
-    "tools/audit/seat/wt_sync.sh": (GUARDED, "the #2310 instrument: a slug from slug(), both pushes guarded"),
+    "tools/audit/seat/wt_sync.sh": (GUARDED, "the #2310 instrument: a slug from slug(), its one push guarded, content included"),
     "tools/audit/seat/body_push.sh": (GUARDED, "ref from the topic argument; the commit it publishes, read back"),
+    "tools/audit/seat/content_guard.py": ("fixture", "its one push is the self-test's, into a bare repository it makes, with no "
+                                          "network transport allowed; it is the content arm of the guard itself"),
+    "tools/audit/seat/origin_scan.py": ("fixture", "its pushes are the self-test's, into a bare repository it makes, with no "
+                                        "network transport allowed; the scan only fetches"),
     "tools/audit/seat/heartbeat.sh": (GUARDED, "the constant ref heartbeat/orchestrator, message from --message; "
                                       "its self-test pushes go to a temp bare repository"),
     "tools/audit/seat/bus.sh": (GUARDED, "_post's ref from family and number, message from the caller; "
@@ -528,6 +695,8 @@ PUSHERS = {
     "tools/audit/seat/closeout.py": ("fixture", "its pushes are the self-test's, into a temp bare repository; "
                                      "the live ref writes are prune_refs.py's, which is guarded"),
     "tools/pr/app_approve.sh": ("fixture", "its pushes are the self-test's, into a temp bare repository"),
+    "tools/audit/seat/batch_build_selftest.py": ("fixture", "its pushes go into the throwaway bare repository each case "
+                                                 "makes; batch_build.py itself only reads refs (ls-remote, fetch)"),
     "tools/pr/app_comment.sh": ("fixture", "its pushes are the self-test's, into a temp bare repository; "
                                 "the carry it tests only fetches"),
     "tools/audit/seat/ledger.py": ("fixture", "its pushes are the self-test's, into a temp bare repository; "
@@ -547,6 +716,10 @@ PUSHERS = {
     "tools/audit/seat/session_yield.py": ("fixture", "reads a transcript's `git push` commands as text to "
                                           "classify a refusal's outcome; its self-test's are fixture lines, "
                                           "and the module runs no git"),
+    "tools/audit/seat/token_ledger.py": (GUARDED, "publish-cloud delegates remote pushes to "
+                                         "cloud_dispatch.publish_tree_updates, calls ref_privacy.refusal on "
+                                         "session ids, validated TSV rows and telemetry refs; its own `git push` "
+                                         "calls are self-test fixtures into a throwaway bare repository"),
     "tools/policy/check-wave-script.mjs": ("fixture", "the P3 driver's assertion that the handoff "
                                             "prompt names the constant plan/r<round> push; a literal "
                                             "matched by a regex, never run"),
@@ -566,6 +739,16 @@ PUSHERS = {
     ".claude/workflows/audit-plan.js": ("prompt", "an agent prompt naming the constant plan/r<round> "
                                          "ref from the round number, and telling it to run ref_privacy's "
                                          "guard first"),
+}
+
+# A guarded file reads what its push holds (content_guard.py), or says here why the push holds nothing to read.
+UNREAD = {
+    "tools/audit/seat/heartbeat.sh": "its one commit is on the empty tree",
+    "tools/pr/prepr_receipt.py": "the receipt it adds is a commit on the empty tree; the branch in the same push is its "
+                                 "caller's, app_push.sh or body_push.sh, which reads it",
+    "tools/audit/seat/prune_refs.py": "it tags commits the remote already holds; it makes none",
+    "tools/audit/seat/token_ledger.py": "it publishes through cloud_dispatch.publish_tree_updates, which reads it; its own push "
+                                        "lines are the self-test's, to a local origin",
 }
 
 _GH_WRITE = (r"(?:(?<![\w-])-[fF](?![\w-])|--(?:raw-)?field\b|--input\b"
@@ -591,6 +774,15 @@ def calls_guard(text: str) -> bool:
     return all(r.search(text) for r in _GUARD_CALL) or bool(_GUARD_PY.search(text))
 
 
+_READ_PY = re.compile(r"\bcontent_guard(?:\"\))?\.(?:refusal|pushed)\(")
+
+
+def reads_content(text: str) -> bool:
+    """Every shell `guard --ref` call names --commits, or a Python caller asks content_guard."""
+    calls = [ln for ln in text.replace("\\\n", " ").splitlines() if _GUARD_CALL[1].search(ln) and not _COMMENT.match(ln)]
+    return bool(_READ_PY.search(text)) or bool(calls) and all("--commits" in ln for ln in calls)
+
+
 def scope(path: str) -> bool:
     """tmp_paths.py's instrument scope (its one owner), narrowed to the pushing trees."""
     sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -608,7 +800,7 @@ def sites(lines) -> dict[str, list[int]]:
     return found
 
 
-def registry_refusals(found: dict[str, list[int]], text_of, registry=PUSHERS) -> list[str]:
+def registry_refusals(found: dict[str, list[int]], text_of, registry=PUSHERS, unread=UNREAD) -> list[str]:
     out = []
     for path, ns in sorted(found.items()):
         if path not in registry:
@@ -616,6 +808,9 @@ def registry_refusals(found: dict[str, list[int]], text_of, registry=PUSHERS) ->
                        f"(ref_privacy.py guard / ref_privacy.refusal) and register it, or register why not")
         elif registry[path][0] == GUARDED and not calls_guard(text_of(path)):
             out.append(f"{path}: registered {GUARDED} but calls no ref_privacy guard")
+        elif registry[path][0] == GUARDED and reads_content(text_of(path)) == (path in unread):
+            out.append(f"{path}: " + ("reads its content; drop its UNREAD entry" if path in unread else
+                                      f"registered {GUARDED} but its push goes out unread: pass --commits or ask content_guard, or say why in UNREAD"))
     for path in sorted(set(registry) - set(found)):
         out.append(f"{path}: registered in PUSHERS but holds no push site; drop the entry")
     return out
@@ -641,22 +836,22 @@ def grep(ref: str, root: Path = ROOT) -> list[tuple[str, int, str]]:
     return lines
 
 
-def check(ref: str) -> int:
-    found = sites(grep(ref))
+def check(ref: str, root: Path = ROOT, registry=PUSHERS, unread=UNREAD) -> int:
+    found = sites(grep(ref, root))
     if not found:
         print("ref_privacy: REFUSE: the scan found no push site at all, so it checked nothing", file=sys.stderr)
         return 1
 
     def text_of(path: str) -> str:
-        return subprocess.run(["git", "show", f"{ref}:{path}"], cwd=ROOT, capture_output=True,
+        return subprocess.run(["git", "show", f"{ref}:{path}"], cwd=root, capture_output=True,
                               text=True, check=True).stdout
 
-    bad = registry_refusals(found, text_of)
-    base, added, refused = content_check(ref)
+    bad = registry_refusals(found, text_of, registry, unread)
+    base, added, refused = content_check(ref, root)
     bad += refused
     for line in bad:
         print(f"ref_privacy: REFUSE {line}", file=sys.stderr)
-    guarded = sum(1 for p in found if PUSHERS.get(p, ("",))[0] == GUARDED)
+    guarded = sum(1 for p in found if registry.get(p, ("",))[0] == GUARDED)
     print(f"ref_privacy --check at {ref}: {len(found)} file(s) with a push site, {guarded} guarded, "
           f"{len(added)} line(s) added since {(base or 'nothing')[:12]} judged, {len(bad)} refused")
     return 1 if bad else 0
@@ -682,7 +877,12 @@ def content_check(ref: str, root: Path = ROOT, ident: Identity | None = None):
         print(f"ref_privacy: content SKIP -- no merge base with origin/main and no parent of {ref}")
         return None, [], []
     added = added_lines(base, ref, root)
-    return base, added, name_refusals(added_names(base, ref, root), ident) + content_refusals(added, ident)
+    refused = name_refusals(added_names(base, ref, root), ident) + content_refusals(added, ident)
+    if not refused:  # a line one commit adds and a later one takes out is published by the branch, and no diff shows it
+        import content_guard
+        refused = [f"a commit of this branch: {ln}; rebuild the branch without that commit"
+                   for ln in content_guard.refusal(str(root), ref, over=base, ident=ident)]
+    return base, added, refused
 
 
 def added_names(base: str, ref: str, cwd: Path = ROOT) -> list[str]:
@@ -716,9 +916,9 @@ def blob_text(data: bytes) -> str:
     the host paths a compressed record carried), or as it is when it does not
     decompress. Text is UTF-8 (undecodable bytes replaced). A blob holding a NUL
     byte has its NULs dropped and every other byte kept one-for-one (Latin-1),
-    so the ASCII a binary carries -- a path in an image's metadata, or UTF-16
-    text, whose ASCII is every other byte -- reads as the guard's classes see
-    it. A segment between two newlines is a "line"."""
+    so the ASCII a binary carries reads as the guard's classes see it. That
+    covers a path in an image's metadata, or UTF-16 text, whose ASCII is every
+    other byte. A segment between two newlines is a "line"."""
     if data[:2] == GZIP_MAGIC:
         try:
             data = gzip.decompress(data)
@@ -802,6 +1002,47 @@ def scrub(text: str, ident: Identity) -> str:
 
 # ---------------------------------------------------------------------------
 # Self-test: synthetic identity only; the host's own name is never planted.
+
+_PROBE_LEN, _PROBE_CPU_S = 40000, 0.5
+
+
+def _raises(exc, fn, *args) -> bool:
+    try:
+        fn(*args)
+    except exc:
+        return True
+    return False
+
+
+def _slow_cases(patterns) -> tuple[list, dict]:
+    """The first case of each (name, compiled pattern) that costs _PROBE_CPU_S of CPU, and the cases run per name."""
+    import signal
+    import time
+
+    def expire(_sig, _frame):
+        raise TimeoutError
+
+    slow, probed = [], {}
+    prev = signal.signal(signal.SIGVTALRM, expire)
+    try:
+        for name, rx in patterns:
+            cases = backtracking_cases(rx.pattern)
+            probed[name] = len(cases)
+            for lead, unit in cases:
+                text = lead + (unit * _PROBE_LEN)[:_PROBE_LEN] + "!"
+                start = time.process_time()
+                signal.setitimer(signal.ITIMER_VIRTUAL, _PROBE_CPU_S)
+                try:
+                    rx.search(text)
+                except TimeoutError:
+                    slow.append((name, lead, unit, round(time.process_time() - start, 2)))
+                    break
+                finally:
+                    signal.setitimer(signal.ITIMER_VIRTUAL, 0)
+    finally:
+        signal.signal(signal.SIGVTALRM, prev)
+    return slow, probed
+
 
 def self_test() -> int:
     import inspect
@@ -946,6 +1187,142 @@ def self_test() -> int:
        and body_refusal(plain, fid) is None, str(attribution(plain)))
     ok("a ref name is not judged for attribution (the classes are a message's)",
        "session" not in (refusal("fix/claude-session-trailer", (), fid) or ""))
+    # R12-INSTR-REF-PRIVACY-ATTRIB (P805): any tool's co-author trailer, session
+    # link, session trailer, or generated footer; planted strings are built.
+    coauth = "Co-Authored-" + "By:"
+    gen_by = "Generated " + "by "
+    gen_with = "Generated " + "with "
+    tool_links = (
+        "https://cursor.com/" + "agents/abc123",
+        "https://www.cursor.com/" + "agents/bc-7f3a91d2",
+        "https://chatgpt.com/" + "codex/tasks/task_e_123",
+        "https://chatgpt.com/" + "share/67abc123",
+        "https://chatgpt.com/" + "s/t_67abc123",
+        "https://codex.openai.com/" + "tasks/t1",
+        "https://app.devin.ai/" + "sessions/abc123",
+        "https://jules.google.com/" + "session/12345",
+        "https://jules.google.com/" + "task/12345",
+        "https://opencode.ai/" + "s/ab12cd34",
+        "https://ampcode.com/" + "threads/T-1234",
+        "https://app.factory.ai/" + "sessions/abc123",
+        "https://github.com/" + "copilot/tasks/abc123",
+        "https://github.com/" + "o/r/tasks/abc123",
+        "https://copilot-workspace.githubnext.com/" + "abc123",
+    )
+    bad_links = [u for u in tool_links if attribution("see " + u) != ["session-link"]]
+    ok("widened session-link matches agent session URLs (P805)", not bad_links, str(bad_links))
+    safe_links = (
+        "https://cursor.com/agents",
+        "https://cursor.com/agents/",
+        "https://notcursor.com/agents/abc123",
+        "https://myclaude.ai/code/" + "session_x",
+        "https://chatgpt.com/codex",
+        "https://opencode.ai/docs",
+        "https://github.com/tvofi/heatpump_optimizer/pull/123",
+        "https://github.com/tvofi/heatpump_optimizer/actions/runs/123",
+    )
+    fp_links = [u for u in safe_links if attribution("see " + u) != []]
+    ok("docs, PR, and lookalike-domain URLs pass session-link (null control)", not fp_links, str(fp_links))
+    tool_trailers = (
+        coauth.lower() + " Cursor <cursoragent@cursor.com>",
+        coauth + " Cursor",
+        coauth + " Cursor Agent <me@example.com>",
+        coauth + " Copilot <198982749+Copilot@users.noreply.github.com>",
+        coauth + " copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>",
+        coauth + " GitHub Copilot <copilot@github.com>",
+        coauth + " Codex <noreply@openai.com>",
+        coauth + " OpenAI Codex",
+        coauth + " ChatGPT <codex-bot@openai.com>",
+        coauth + " Gemini CLI <gemini@google.com>",
+        coauth + " Gemini Code Assist <176961590+gemini-code-assist[bot]@users.noreply.github.com>",
+        coauth + " Antigravity",
+        coauth + " Google Antigravity <noreply@google.com>",
+        coauth + " Devin AI <devin@cognition.ai>",
+        coauth + " Devin <158243242+devin-ai-integration[bot]@users.noreply.github.com>",
+        coauth + " Devin",
+        coauth + " Devin[bot]",
+        coauth + " Google Jules <161369871+google-labs-jules[bot]@users.noreply.github.com>",
+        coauth + " Aider (sonnet) <bot@aider.chat>",
+        coauth + " Cline <cline@cline.bot>",
+        coauth + " Cline Bot <x@example.com>",
+        coauth + " Roo Code <roomote@roocode.com>",
+        coauth + " OpenCode <noreply@opencode.ai>",
+        coauth + " Windsurf <noreply@codeium.com>",
+        coauth + " Augment Code <noreply@augmentcode.com>",
+        coauth + " Qwen-Coder <qwen-coder@alibabacloud.com>",
+        coauth + " Kilo Code",
+        coauth + " Factory Droid <droid@factory.ai>",
+        coauth + " Sweep AI <sweep@sweep.dev>",
+        coauth + " ZCode",
+        coauth + " GPT-5 <noreply@openai.com>",
+        coauth + " Sourcegraph Cody <cody@sourcegraph.com>",
+        coauth + " Amp <amp@ampcode.com>",
+        coauth + " Assistant <cursoragent@cursor.com>",
+        coauth + " Helper <noreply@anthropic.com>",
+        coauth + " Helper <209825114+claude[bot]@users.noreply.github.com>",
+        coauth + " Helper <noreply@opencode.ai>",
+        coauth + " Helper <bot@openai.com>",
+        coauth + " Helper <devin@devin.ai>",
+        coauth + " Helper <12345+devin[bot]@users.noreply.github.com>",
+        coauth + "Cursor<cursoragent@cursor.com>",
+    )
+    bad_trailers = [t for t in tool_trailers if attribution("fix: x\n\n" + t) != ["co-author-trailer"]]
+    ok("widened co-author-trailer matches tool accounts by name and email (P805)", not bad_trailers, str(bad_trailers))
+    human_trailers = (
+        coauth.lower() + " tvofi <70032254+tvofi@users.noreply.github.com>",
+        coauth.lower() + " hpo-fixer <70032254+tvofi@users.noreply.github.com>",
+        coauth.lower() + " Bankaifan <476059+Bankaifan@users.noreply.github.com>",
+        coauth.lower() + " hpo-author[bot] <331381602+hpo-author[bot]@users.noreply.github.com>",
+        coauth.lower() + " github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>",
+        coauth.lower() + " dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com>",
+        coauth + " Devin Smith <12345+devinsmith@users.noreply.github.com>",
+        coauth + " Jules Verne <12345+jverne@users.noreply.github.com>",
+        coauth + " Cody Miller <12345+cmiller@users.noreply.github.com>",
+        coauth + " Cline Jones <12345+cjones@users.noreply.github.com>",
+        coauth + " Devin <12345+devinsmith@users.noreply.github.com>",
+        coauth + " Jules <12345+jules@users.noreply.github.com>",
+        coauth + " Cline <12345+cline@users.noreply.github.com>",
+        coauth + " Jane Doe <jane@anthropic.com>",
+        coauth + " Bob <bob@cursor.com>",
+        coauth + " Cursorfan <12345+cursorfan@users.noreply.github.com>",
+        coauth + " Helper <198982749+Copilot@users.noreply.github.com.evil.test>",
+        coauth + " Merge Bot <noreply@github.com>",
+    )
+    fp_trailers = [t for t in human_trailers if attribution("fix: x\n\n" + t) != []]
+    ok("human numbered noreply, repo bots, and lookalike trailers pass (P805 null control)", not fp_trailers, str(fp_trailers))
+    ok("widened session-trailer matches tool session trailers and ignores generic Session:",
+       attribution("fix: x\n\nCursor-" + "Session: x") == ["session-trailer"]
+       and attribution("fix: x\rCodex-" + "Session: x") == ["session-trailer"]
+       and attribution("fix: x\n\nAntigravity-" + "Session: x") == ["session-trailer"]
+       and attribution("fix: x\n\nSession: x\nTest-" + "Session: y") == [])
+    ok("widened generated-footer matches AI tool footers and ignores repo scripts (null control)",
+       attribution("body\n\n\U0001f916 " + gen_with + "[Cursor](https://cursor.com)") == ["generated-footer"]
+       and attribution("body\n\n" + gen_by + "GitHub Copilot") == ["generated-footer"]
+       and attribution("body\n\n" + gen_with + "Codex") == ["generated-footer"]
+       and attribution("body\n\n" + gen_by + "Gemini CLI") == ["generated-footer"]
+       and attribution("body\n\n" + gen_with + "Antigravity") == ["generated-footer"]
+       and attribution("body\n\n" + gen_by + "python3 tools/audit/seat/state_docs.py --roster-ref") == [])
+    ok("a trailer split across CR never borrows a tool email from the next line",
+       attribution(coauth + " Alice <alice@example.com>\rcursoragent@cursor.com") == [])
+    ok("the probe's walk reaches every repeated class and refuses syntax it does not read (policy_lint.mjs pins the same)",
+       _repeated_classes(r"^x(?:b[x-z]+|c)?(?<!q)[0-9]?(?=[%_]*)@[e%]+$")
+       == ([("xb", "[x-z]"), ("x", "[%_]"), ("x@", "[e%]")], ["[x-z]", "[0-9]", "[%_]", "[e%]"], set("xbcq@"))
+       and backtracking_cases(r"^x:[ %]*@") == [("x:", u) for u in ("%", " ", "%a", "%:", "%@", "x:")]
+       and backtracking_cases(r"[!]*") == [("", "!"), ("", "!a")] and not _raises(ValueError, _repeated_classes, "a")
+       and all(_raises(ValueError, _repeated_classes, bad) for bad in ("a{2}", "a+?", "a++", r"\w+", "a.b", "(a", "a)")))
+    slow, probed = _slow_cases(_ATTRIBUTION)
+    ok("every attribution class is probed for backtracking, one lead per repeated class",
+       set(probed) == {c for c, _p in ATTRIBUTION} and min(probed.values()) > 0, str(probed))
+    ok(f"attribution stays linear on {_PROBE_LEN} characters of every repeated class (no ReDoS)", not slow, str(slow))
+    # The two shapes this expression has had: a class shared across an alternation, and a
+    # local part wider than the lookbehind guarding it. The probe must name both.
+    ok("the backtracking probe names a planted quadratic pattern (null control)",
+       [s[0] for s in _slow_cases((("shared", re.compile(r"^x:[ \t]*(?:[ \t]*y|[^\r\n]*z)", re.M)),
+                                   ("wider", re.compile(r"^x:[^\r\n]*(?<![a-z])[a-z%]+@", re.M))))[0]] == ["shared", "wider"])
+    ok("the guard refuses a Cursor co-author trailer and session link in a message and body (P805)",
+       refusal("fix/x", (("the message", "fix: x\n\n" + coauth.lower() + " Cursor <cursoragent@cursor.com>"),), fid)
+       == "co-author-trailer in the message"
+       and body_refusal("see " + tool_links[0], fid) == "session-link in the body")
     host = Identity.of_host()
     ok("the host identity reads a home and a hostname, and judges no public account",
        (bool(host.homes) or _public_home(os.environ.get("HOME", ""))) and bool(host.hosts) and not set(host.names) & PUBLIC_ACCOUNTS)
@@ -1091,8 +1468,30 @@ def self_test() -> int:
         g("worktree", "add", "-q", "-b", "fix-10", wt2)
         planted_msg = "notes from " + wt2
         g("commit", "-q", "--allow-empty", "-m", planted_msg, cwd=wt2)
-        r = subprocess.run(["bash", str(ROOT / "tools/audit/seat/wt_sync.sh")], cwd=main, env=env,
-                           capture_output=True, text=True)
+        # The content arms: a file naming the planted home; a commit that took the path out again.
+        plants = {"path": "cd " + home + "/x\n", "past": "clean now\n"}
+        for name, text in plants.items():
+            w = os.path.join(td, "c", name)
+            g("worktree", "add", "-q", "-b", name, w)
+            if name == "past":
+                Path(w, "n.txt").write_text(plants["path"])
+                g("add", "n.txt", cwd=w)
+                g("commit", "-q", "-m", "one", cwd=w)
+            Path(w, "n.txt").write_text(text)
+        scratch_dir, saves, state = (os.path.join(td, x) for x in ("scr", "saves", "st"))
+        os.makedirs(scratch_dir)
+        Path(scratch_dir, "notes").write_text(home + "\n")
+        wt_cmd = ["bash", str(ROOT / "tools/audit/seat/wt_sync.sh"), "--state", state, "--scratch", scratch_dir, "--saves", saves]
+        r = subprocess.run(wt_cmd, cwd=main, env=env, capture_output=True, text=True)
+        kept = Path(state, "refused.txt").read_text()
+        ok("wt_sync refuses each content plant, keeps it in a bundle and names its class", all(
+            re.search(rf"^WT-REFUSED ext-{n}-\w+ guard rc=3 .*{c}", kept, re.M) for n, c in
+            (("path", "home-directory"), ("past", "home-directory")))
+            and len(list(Path(state, "bundles").glob("*.bundle"))) == 3, kept)
+        everything = subprocess.run(["git", "--git-dir", bare, "log", "--all", "-p", "--format=%B"], env=env, capture_output=True, text=True).stdout
+        ok("and nothing on the remote holds the planted home", home not in everything)
+        ok("the scratch directory is archived here and never pushed",
+           len(list(Path(saves).glob("scratch-*.tgz"))) == 1 and "notes" not in everything, r.stdout)
         refs = subprocess.run(["git", "--git-dir", bare, "for-each-ref", "refs/heads/wip-sync",
                                "--format=%(refname)%1f%(contents)%1e"], env=env, capture_output=True,
                               text=True).stdout
@@ -1221,14 +1620,27 @@ def self_test() -> int:
              "tools/x/py.py": "import ref_privacy\nref_privacy.refusal(ref)\n",
              "tools/x/new.sh": ""}
     reg = {"tools/x/guarded.sh": (GUARDED, "t"), "tools/x/py.py": (GUARDED, "t"), "tools/x/gone.sh": ("fixture", "t")}
-    bad = registry_refusals(found, texts.__getitem__, reg)
+    unread = {"tools/x/guarded.sh": "t", "tools/x/py.py": "t"}
+    bad = registry_refusals(found, texts.__getitem__, reg, unread)
     ok("an unregistered pusher is refused", any(b.startswith("tools/x/new.sh:3:") for b in bad), str(bad))
     ok("a stale entry is refused", any(b.startswith("tools/x/gone.sh:") for b in bad), str(bad))
     ok("guarded files that call the guard pass (the null control)",
        not any("guarded.sh" in b or "py.py" in b for b in bad), str(bad))
+    reads = {"tools/x/guarded.sh": 'RP=ref_privacy.py; "$RP" guard --ref "$ref" \\\n  --commits "$c" && git push',
+             "tools/x/py.py": "import ref_privacy\nref_privacy.refusal(ref)\ncontent_guard.refusal(repo, sha)\n"}
+    both = {k: found[k] for k in reads}
+    regs = {k: reg[k] for k in reads}
+    ok("a guarded file that reads no content and states no reason is refused",
+       [b.split(":")[0] for b in registry_refusals(both, texts.__getitem__, regs, {})] == sorted(reads))
+    ok("... one stated reason clears its own file alone",
+       [b.split(":")[0] for b in registry_refusals(both, texts.__getitem__, regs, {"tools/x/py.py": "t"})] == ["tools/x/guarded.sh"])
+    ok("files that read what they publish pass (the null control)", registry_refusals(both, reads.__getitem__, regs, {}) == [])
+    ok("one guard call of two without --commits is refused",
+       len(registry_refusals(both, {**reads, "tools/x/guarded.sh": reads["tools/x/guarded.sh"] + "\nref_privacy.py guard --ref b\n"}.__getitem__, regs, {})) == 1)
+    ok("a reason for a file that does read is stale, and refused", len(registry_refusals(both, reads.__getitem__, regs, {"tools/x/py.py": "t"})) == 1)
     texts["tools/x/guarded.sh"] = "# ref_privacy.py is named in a comment only\ngit push"
     ok("a guarded entry that calls no guard is refused",
-       any("guarded.sh: registered guarded" in b for b in registry_refusals(found, texts.__getitem__, reg)))
+       any("guarded.sh: registered guarded" in b for b in registry_refusals(found, texts.__getitem__, reg, unread)))
 
     # The prefilter is portable (#2554): the regcomp `git grep -E` uses is the
     # platform's, so a GNU-only escape gives a macOS seat another verdict.
@@ -1299,8 +1711,18 @@ def self_test() -> int:
            and not any(s.endswith((":moved.log", ":fresh/ok.log")) and s.startswith(base) for s, _ in shows)
            and not any(s.endswith(":gone.log") and not s.startswith(base) for s, _ in shows), str(shows))
         ok("--check's content arm judges the diff from the merge base with origin/main", got_base == base)
-        ok("and check() runs it (a pin by text: check() itself needs the real tree's pushers)",
-           "content_check(ref)" in inspect.getsource(check))
+        planted = g("rev-parse", "HEAD")
+        g("rm", "-rq", "."); g("checkout", base, "--", "."); Path(td, "fine.log").write_text("ok\n")
+        g("add", "-A"); g("commit", "-q", "-m", "takes it all out again")
+        _, _, hidden = content_check("HEAD", Path(td), fid)
+        ok("a branch whose later commit takes the lines out is refused all the same, naming the commit's file",
+           bool(hidden) and all(b.startswith("a commit of this branch: CONTENT ") for b in hidden) and any("rec.log" in b for b in hidden), str(hidden))
+        ok("... and neither the path nor the account is echoed", not any(fake_name in b for b in hidden), str(hidden))
+        g("checkout", "-q", "--orphan", "alone"); g("commit", "-q", "-m", "x"); alone = g("commit-tree", "HEAD^{tree}", "-p", base, "-m", "one clean commit")
+        ok("null: the same tree built without those commits passes", content_check(alone, Path(td), fid)[2] == [], str(content_check(alone, Path(td), fid)[2]))
+        g("checkout", "-q", "-f", planted)
+        ok("and check() runs it (a pin by text, beside the --check arm below)",
+           "content_check(ref, root)" in inspect.getsource(check))
         ok("a diff adding a line naming the host's scratch path is refused, by line and class",
            any(b.startswith("rec.log:2: account-name, uid, scratch-root, host-path") for b in bad), str(bad))
         ok("and one naming another machine's home, by the host-path shape a runner can see",
@@ -1484,16 +1906,67 @@ def self_test() -> int:
            ".claude/rules/gate-scoping.md", ".claude/hooks/pre-bash.sh", ".claude/skills/s/SKILL.md",
            ".claude/workflows/w.md", ".claude/settings.json", ".gemini/<subdir>")),
        str([leaks(t, fid) for t in (".agents/rules/gate-scoping.md", ".claude/rules/gate-scoping.md")]))
+    # --check itself over a committed tree (#4615): every refusing exit must
+    # reach the exit code. One commit per case on top of a clean origin/main.
+    import contextlib
+    import io
+    site = " ".join(("git", "push", "origin", "x")) + "\n"
+    reg = {"tools/p.sh": ("fixture", "the planted site")}
+    leak = "ran at " + under("home", "someone", "w") + "\n"
+    with tempfile.TemporaryDirectory() as td:
+        env = throwaway_git_init(td, "-q", "-b", "main")
+
+        def git(*a: str) -> None:
+            subprocess.run(["git", *a], cwd=td, env=env, check=True, capture_output=True)
+
+        def commit(files: dict) -> None:
+            for name, body in files.items():
+                Path(td, name).parent.mkdir(parents=True, exist_ok=True)
+                Path(td, name).write_text(body)
+            git("add", "-A")
+            git("commit", "-q", "--allow-empty", "-m", "c")
+
+        def cli(*commits: dict, registry=reg) -> tuple[int, str]:
+            git("checkout", "-q", "--detach", "origin/main")
+            for files in commits:
+                commit(files)
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+                # self_test has a local named `main` (a repository path)
+                rc = globals()["main"](["--check", "--ref", "HEAD"], Path(td), registry, {})
+            return rc, out.getvalue()
+
+        commit({"tools/p.sh": site})
+        git("update-ref", "refs/remotes/origin/main", "HEAD")
+        rc, out = cli({"tools/ok.txt": "ok\n"})
+        ok("--check passes a clean commit, rc 0 (null control)", rc == 0 and "0 refused" in out, out)
+        rc, out = cli({"tools/p.sh": "true\n"}, registry={})
+        ok("--check refuses a tree with no push site at all, rc 1", rc == 1 and "no push site" in out, out)
+        rc, out = cli({"tools/new.sh": site})
+        ok("--check refuses a push site the registry does not name, rc 1",
+           rc == 1 and "REFUSE tools/new.sh:1: a push site" in out, out)
+        guarded = {**reg, "tools/new.sh": (GUARDED, "planted")}
+        rc, out = cli({"tools/new.sh": site}, registry=guarded)
+        ok("--check reads the committed file and refuses one registered guarded that calls no guard, rc 1",
+           rc == 1 and "calls no ref_privacy guard" in out and ", 1 guarded," in out, out)
+        rc, out = cli({"rec.log": leak})
+        ok("--check refuses a line the commit adds that names a home, rc 1", rc == 1 and "rec.log:1: host-path" in out, out)
+        rc, out = cli({f"-Users-{fake_name}-proj/x.log": "ok\n"})
+        ok("--check refuses an added file name that names a home, rc 1", rc == 1 and "added path #1" in out, out)
+        rc, out = cli({"rec.log": leak}, {"rec.log": "ok\n"})
+        ok("--check refuses a line a later commit takes out again, rc 1",
+           rc == 1 and "a commit of this branch: CONTENT" in out, out)
     print(f"ref_privacy self-test: {passed + failed} checks, {failed} failed")
     return 1 if failed else 0
 
 
-def main(argv: list[str]) -> int:
+def main(argv: list[str], root: Path = ROOT, registry=PUSHERS, unread=UNREAD) -> int:
+    """`root`, `registry` and `unread` are --check's, for the self-test's throwaway repository."""
     if argv[:1] == ["--self-test"]:
         return self_test()
     if argv[:1] == ["--check"]:
         ref = argv[argv.index("--ref") + 1] if "--ref" in argv else "HEAD"
-        return check(ref)
+        return check(ref, root, registry, unread)
     if argv[:1] == ["scrub"] and len(argv) >= 2:
         write, paths = "--write" in argv[1:], [a for a in argv[1:] if a != "--write"]
         ident, changed = Identity.of_host(), 0
@@ -1526,6 +1999,8 @@ def main(argv: list[str]) -> int:
     if argv[:1] == ["guard"]:
         ref, messages, emails, rev, over, cwd, rest = None, [], [], None, None, None, argv[1:]
         adopted: list[str] = []
+        strict = "--strict" in rest
+        rest = [x for x in rest if x != "--strict"]
         while rest:
             flag = rest[0]
             if flag not in ("--ref", "--message", "--commits", "--over", "--adopt-email", "-C") or len(rest) < 2:
@@ -1562,6 +2037,16 @@ def main(argv: list[str]) -> int:
             if "unnumbered-email" in why:
                 print(PIN_HINT, file=sys.stderr)
             return 3
+        if rev is not None:  # names, messages and identities passed: now what the commits hold
+            sys.path.insert(0, str(Path(__file__).resolve().parent))
+            import content_guard
+            held = content_guard.refusal(cwd or ".", rev, over=over, strict=strict)
+            if held:
+                print("\n".join(held), file=sys.stderr)
+                print("ref_privacy: REFUSE: the content above would publish this host or a credential; nothing "
+                      "pushed. Rewrite the lines (`ref_privacy.py scrub --write <file>` for this host's spans) and take them "
+                      "out of every unmerged commit, not only the last", file=sys.stderr)
+                return 2 if held[0].startswith("CONTENT unreadable") else 3
         return 0
     print(__doc__.split("\n\n")[1], file=sys.stderr)
     return 2

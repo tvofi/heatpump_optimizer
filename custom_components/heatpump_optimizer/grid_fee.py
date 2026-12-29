@@ -12,9 +12,9 @@ Rules are configured as comma- or newline-separated lines of the form::
     Nov-Mar Mon-Fri 06:00-22:00 = 0.25
     Jul = 0.10
 
-A comma between digits is a decimal separator (``0,25`` is ``0.25``, as a
-Swedish keyboard writes it). So it never splits a rule; every other
-comma, ``;`` and a newline separate rules from each other.
+A newline and ``;`` always separate rules. A comma between digits is a
+decimal separator (``0,25`` is ``0.25``, as a Swedish keyboard writes it),
+so it never splits a rule; every other comma separates rules.
 
 Each part before the ``=`` is optional and narrows when the rate applies.
 A part is a month or month range (wrapping allowed, ``Nov-Mar``), a weekday
@@ -32,11 +32,10 @@ only decides what it means.
 from __future__ import annotations
 
 import logging
-import math
 import re
 from collections.abc import Mapping
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from typing import Any
 
 import numpy as np
@@ -53,13 +52,17 @@ from .const import (
     CONF_PEAK_TARIFF_PRICE,
     CONF_PEAK_TARIFF_WEEKDAYS_ONLY,
     CONF_PEAK_TARIFF_WINDOW,
+    DEFAULT_GRID_FEE_MODE,
     DEFAULT_PEAK_TARIFF_OFFPEAK_FACTOR,
     DEFAULT_PEAK_TARIFF_WINDOW,
+    finite_float,
 )
 from .currency import money_scale
 from .dhw_schedule import (
     DHWWindowError, Window, cyclic_span, hour_in_windows, parse_windows,
 )
+from .drift import utc_instant, utc_shift
+from .plan_step import PLAN_STEP_MINUTES
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -97,6 +100,15 @@ MODE_RULES = "rules"
 MODE_ENTITY = "entity"
 MODES = (MODE_NONE, MODE_RULES, MODE_ENTITY)
 
+
+def _mode_of(config: Mapping[str, Any]) -> str:
+    return str(config.get(CONF_GRID_FEE_MODE, DEFAULT_GRID_FEE_MODE))
+
+
+def reads_entity(config: Mapping[str, Any]) -> bool:
+    """Whether the fee comes from the live entity."""
+    return _mode_of(config) == MODE_ENTITY
+
 #: The peak-tariff measurement windows the grid page offers, minutes as text.
 PEAK_WINDOW_OPTIONS = ("15", "60")
 
@@ -113,7 +125,7 @@ def peak_window_shown(current: Mapping[str, Any]) -> str:
     try:
         minutes = float(stored)
     except (TypeError, ValueError):
-        minutes = math.nan
+        minutes = float("nan")
     shown = str(int(minutes)) if minutes.is_integer() else ""
     return shown if shown in PEAK_WINDOW_OPTIONS else str(DEFAULT_PEAK_TARIFF_WINDOW)
 
@@ -248,18 +260,19 @@ def _parse_rule(line: str) -> FeeRule:
 def parse_rules(spec: str | None) -> list[FeeRule]:
     """Parse a whole rule specification. Empty input is an empty list.
 
-    A comma with a digit on both sides is a decimal comma — the rate form
-    ``_parse_rule`` already converts — and never a separator (#929); every
-    other comma, ``;`` and a newline separate rules from each other.
+    A newline, CR or ``;`` always separates rules. Within one chunk, a comma
+    with a digit on both sides is a decimal comma (#929); every other comma
+    separates rules. Running the decimal-comma split per chunk prevents a rate
+    ending in a digit from joining a next line starting with a time (#4439).
     """
     if not spec:
         return []
-    raw = str(spec).replace(";", ",").replace("\n", ",")
     rules = []
-    for line in re.split(r"(?<!\d),|,(?!\d)", raw):
-        line = line.strip()
-        if line:
-            rules.append(_parse_rule(line))
+    for chunk in re.split(r"[\r\n;]", str(spec)):
+        for line in re.split(r"(?<!\d),|,(?!\d)", chunk):
+            line = line.strip()
+            if line:
+                rules.append(_parse_rule(line))
     return rules
 
 
@@ -304,20 +317,14 @@ class GridFeeSchedule:
         """
         from . import const
 
-        mode = str(config.get(const.CONF_GRID_FEE_MODE, const.DEFAULT_GRID_FEE_MODE))
+        mode = _mode_of(config)
         if mode not in MODES:
             mode = MODE_NONE
         fixed = 0.0
         rules: list[FeeRule] = []
         if mode != MODE_NONE:
-            try:
-                fixed = float(
-                    config.get(const.CONF_GRID_FEE_FIXED, const.DEFAULT_GRID_FEE_FIXED)
-                )
-            except (TypeError, ValueError):
-                fixed = 0.0
-            if not np.isfinite(fixed):
-                fixed = 0.0
+            from .entry_config import EntryConfig
+            fixed = EntryConfig.from_mapping(config).grid_fee_fixed
         if mode == MODE_RULES:
             try:
                 rules = parse_rules(config.get(const.CONF_GRID_FEE_RULES, ""))
@@ -337,38 +344,51 @@ class GridFeeSchedule:
             return True
         return False
 
-    def current_fee(self, when: datetime, entity_value: float | None = None) -> float:
-        """SEK/kWh fee at one instant."""
+    def _rules_fee(self, when: datetime) -> float:
+        return self.fixed + sum(rule.rate for rule in self.rules if rule.applies(when))
+
+    def current_fee(self, when: datetime, entity_value: float | None = None) -> float | None:
+        """SEK/kWh fee at one instant; ``None`` when the fee entity has no readable value (#4487)."""
         if self.mode == MODE_ENTITY:
-            value = entity_value if entity_value is not None else 0.0
-            if not np.isfinite(value):
-                value = 0.0
-            return self.fixed + float(value)
-        if self.mode == MODE_RULES:
-            return self.fixed + sum(
-                rule.rate for rule in self.rules if rule.applies(when)
-            )
-        return 0.0
+            value = finite_float(entity_value)
+            return None if value is None else self.fixed + value
+        return self._rules_fee(when) if self.mode == MODE_RULES else 0.0
+
+    def interval_fee(
+        self, start: datetime, end: datetime, entity_value: float | None = None
+    ) -> float | None:
+        """Time-mean SEK/kWh fee over ``[start, end)``, ``current_fee`` where they are equal (#4665).
+
+        Windows are whole minutes, so the fee is constant within one: each
+        minute, walked in UTC, weighs by its overlap with the interval.
+        """
+        if self.mode != MODE_RULES:
+            return self.current_fee(start, entity_value)
+        at, stop = utc_instant(start), utc_instant(end)
+        span, minute = stop - at, timedelta(minutes=1)
+        first = at.replace(second=0, microsecond=0)
+        cuts = sorted({at, *(min(stop, first + minute * n) for n in range(1, span // minute + 3))})
+        mean = point = self._rules_fee(start)
+        for lo, hi in zip(cuts, cuts[1:]):
+            mean += (self._rules_fee(lo.astimezone(start.tzinfo or timezone.utc)) - point) * ((hi - lo) / span)
+        return mean
 
     def fee_vector(
         self,
         step_starts: list[datetime],
         entity_value: float | None = None,
+        step_minutes: float = PLAN_STEP_MINUTES,
     ) -> np.ndarray:
-        """SEK/kWh per step of a grid.
+        """SEK/kWh per step of a grid, the time-mean over each step (#4665).
 
         In entity mode the current value is held flat across the horizon:
         an entity reports now, not tomorrow, and holding flat is honest
-        about knowing nothing better.
+        about knowing nothing better. A solve needs a number, so a fee that
+        cannot be read leaves the fixed component, the part that is known.
         """
-        n = len(step_starts)
-        if self.mode == MODE_NONE or n == 0:
-            return np.zeros(n, dtype=float)
-        if self.mode == MODE_ENTITY:
-            return np.full(n, self.current_fee(step_starts[0], entity_value))
-        return np.asarray(
-            [self.current_fee(when) for when in step_starts], dtype=float
-        )
+        step = timedelta(minutes=step_minutes)
+        fees = (self.interval_fee(when, utc_shift(when, step), entity_value) for when in step_starts)
+        return np.asarray([self.fixed if fee is None else fee for fee in fees], dtype=float)
 
 
 def max_abs_component(

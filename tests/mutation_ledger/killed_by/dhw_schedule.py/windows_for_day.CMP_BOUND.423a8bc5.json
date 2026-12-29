@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_schedule.py:windows_for_day CMP_BOUND 423a8bc5",
+  "killed_by": "tests/features_dhw.py",
+  "old": "        override = day_overrides[index] if index < len(day_overrides) else None",
+  "reason": "1 of 1 mutants under this anchor turned a check of the ledgered-survivors span red, the script run from its first line through that span: `a weekday past a short override list keeps the schedule; null: one with an override takes it`."
+}

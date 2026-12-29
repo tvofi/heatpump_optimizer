@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The next-session prompt, generated from the resume doc and the roster.
 
-    python3 tools/audit/seat/handover_prompt.py [--repo OWNER/REPO] \
+    python3 tools/audit/seat/handover_prompt.py \
         [--roster-ref GITREF [--roster-path PATH] | --roster-file PATH] [--resume FILE] \
         [--out PATH]
     python3 tools/audit/seat/handover_prompt.py --self-test \
@@ -30,9 +30,13 @@ sources. The shape is the recorded startup shape:
 from __future__ import annotations
 
 import argparse
+import contextlib
 import datetime
+import io
+import json
 import re
 import sys
+import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -154,7 +158,6 @@ def main(argv=None) -> int:
     if argv is None:
         argv = sys.argv[1:]
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    p.add_argument("--repo", default="tvofi/heatpump_optimizer")
     src = p.add_mutually_exclusive_group()
     src.add_argument("--roster-ref", default=None,
                      help="default: the round roster branch, else origin/main (roster_lib.default_roster_ref)")
@@ -289,6 +292,25 @@ def _self_test() -> int:
                    "2026-10-04", R10)
     check("empty roster renders", "Ready next" in empty
           and "none" in empty and "Worktrees in flight" not in empty)
+
+    # --repo is gone (it changed nothing): refused, and the call without it renders.
+    with tempfile.TemporaryDirectory() as d:
+        rf, out = str(Path(d) / "roster.json"), Path(d) / "out.md"
+        Path(rf).write_text(json.dumps(roster), encoding="utf-8")
+        argv = ["--roster-file", rf, "--out", str(out)]
+        try:
+            with contextlib.redirect_stderr(io.StringIO()):
+                rc = main(["--repo", "x/y", *argv])
+        except SystemExit as e:
+            rc = e.code
+        check("--repo is refused with exit 2", rc == 2 and not out.exists(), rc)
+        with contextlib.redirect_stdout(io.StringIO()):
+            rc = main(argv)
+        day = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d")
+        want = render(roster, rf, None, "", day,
+                      roster_lib.newest_roster([rf]) or rf)
+        check("null: without --repo the prompt renders as before",
+              rc == 0 and out.read_text(encoding="utf-8") == want, rc)
 
     rc, refused, tb = roster_lib.missing_ref_probe(__file__)
     check("a missing roster ref is one REFUSED line, rc 2, no traceback",

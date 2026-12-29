@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/heat_energy.py:unplanned_charge_rise_k CMP_BOUND 80d18815",
+  "killed_by": "tests/features_inputs.py",
+  "old": "    if capacity_kwh_per_c is None or capacity_kwh_per_c <= 0.0:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if capacity_kwh_per_c is None or capacity_kwh_per_c < 0.0:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
+}

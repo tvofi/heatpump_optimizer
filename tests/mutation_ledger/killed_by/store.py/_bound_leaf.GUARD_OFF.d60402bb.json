@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/store.py:_bound_leaf GUARD_OFF d60402bb",
+  "killed_by": "tests/finite_boundary.py",
+  "old": "    if domain.epoch_s:",
+  "reason": "GUARD_OFF (`if False:`) fails tests/finite_boundary.py's check 'no stored epoch stamp reaches a loader ahead of the clock, and every one is declared (#4482)', driven through its arms over this change (_instant_arm, _unread_arm, _version_arm, _store_rules_arm, _boundary_notes_arm, _kept_document_arm); green on the unedited tree."
+}

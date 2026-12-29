@@ -78,9 +78,6 @@
     "dev/programme/delivery/*.md",
     "dev/programme/carries/carry-*.json",
     "dev/programme/rosters/*.json",
-    "dev/programme/round9/**",
-    "dev/programme/round10/**",
-    "dev/programme/round11/**",
     "dev/programme/round*/phases.json",
     "dev/programme/register/*.md",
     "dev/programme/triage/*.md"
@@ -114,7 +111,7 @@
     "tools/policy/**",
     "tools/pr/**",
     "tools/ci/**",
-    "tools/audit/{judge_batch.py,check_scopes.py,enumerate.py,product_reads.py,regret_oracle.py,text_ledger.py,carry_audit.py,prepare_baseline.sh,merge_throughput.py,machinery_ratchet.py,worktree_gc.sh,prose_counts_census.py,leak_detectors.py}",
+    "tools/audit/{judge_batch.py,check_scopes.py,enumerate.py,product_reads.py,operation_runner.py,regret_oracle.py,text_ledger.py,carry_audit.py,prepare_baseline.sh,merge_throughput.py,machinery_ratchet.py,worktree_gc.sh,prose_counts_census.py,leak_detectors.py}",
     "tools/audit/seat/**",
     "tools/audit/archscore/**",
     "tools/audit/classes/**",
@@ -255,7 +252,7 @@
   },
   {
    "old": ".claude/workflows/carry-1645.json",
-   "new": "dev/programme/carries/carry-1645.json",
+   "new": "dev/archive/carries/carry-1645.json",
    "since": null
   },
   {
@@ -360,7 +357,7 @@
   },
   {
    "old": ".claude/workflows/carry-1921.json",
-   "new": "dev/programme/carries/carry-1921.json",
+   "new": "dev/archive/carries/carry-1921.json",
    "since": null
   },
   {
@@ -615,12 +612,12 @@
   },
   {
    "old": "docs/superpowers/plans/2026-09-05-away-plan-toggle.md",
-   "new": "docs/design/2026-09-05-away-plan-toggle/plan.md",
+   "new": "dev/archive/design/2026-09-05-away-plan-toggle/plan.md",
    "since": 1994
   },
   {
    "old": "docs/superpowers/plans/2026-09-05-monthly-savings-history.md",
-   "new": "docs/design/2026-09-05-monthly-savings-history/plan.md",
+   "new": "dev/archive/design/2026-09-05-monthly-savings-history/plan.md",
    "since": 1994
   },
   {
@@ -630,12 +627,12 @@
   },
   {
    "old": "docs/superpowers/specs/2026-09-05-away-plan-toggle-design.md",
-   "new": "docs/design/2026-09-05-away-plan-toggle/design.md",
+   "new": "dev/archive/design/2026-09-05-away-plan-toggle/design.md",
    "since": 1994
   },
   {
    "old": "docs/superpowers/specs/2026-09-05-monthly-savings-history-design.md",
-   "new": "docs/design/2026-09-05-monthly-savings-history/design.md",
+   "new": "dev/archive/design/2026-09-05-monthly-savings-history/design.md",
    "since": 1994
   },
   {
@@ -954,9 +951,6 @@
   "dev/programme/plan-2026-09-open-issues.md",
   "dev/programme/register/",
   "dev/programme/rosters/",
-  "dev/programme/round9/",
-  "dev/programme/round10/",
-  "dev/programme/round11/",
   "RELEASE_NOTES.md",
   "tests/golden/",
   "tests/mutation_ledger/",

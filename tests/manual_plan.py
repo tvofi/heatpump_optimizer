@@ -77,6 +77,7 @@ def _seed_prices(hass, entity_id="sensor.prices", hours=48, base=0.5):
 from profiles import house, prices, weather
 
 import heatpump_optimizer as integ
+import solve_state  # noqa: E402,F401  (setters for the pipeline's read-only names)
 import homeassistant.util.dt as dt_util
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers.storage import _reset_store_disk
@@ -95,12 +96,11 @@ from heatpump_optimizer.const import (
     DEFAULT_SILENT_MODE_FRACTION,
     MANUAL_PLAN_WINDOW_HOURS,
 )
-from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator
-from heatpump_optimizer.dhw_planner import (
-    _forced_off_with,
-    _legionella_charge,
-    _place_legionella_step,
+from heatpump_optimizer.coordinator import (
+    HeatPumpOptimizerCoordinator,
+    _record_manual_release,
 )
+from heatpump_optimizer.dhw_charges import forced_off_with, legionella_charge, place_legionella_step
 from heatpump_optimizer import quiet_windows as _qw
 from heatpump_optimizer.entry_config import EntryConfig
 from heatpump_optimizer.sensor import MonthlyPeakSensor, _quiet_windows_attributes
@@ -531,7 +531,7 @@ def test_off_window_over_pins(R: Results) -> None:
     # The one place the Off mask is fitted to the horizon: a short mask is
     # padded False and, with nothing else forced off, is the whole result.
     try:
-        fitted = _forced_off_with(None, [True, False], 4)
+        fitted = forced_off_with(None, [True, False], 4)
     except TypeError as err:
         fitted = err
     R.check(
@@ -540,7 +540,7 @@ def test_off_window_over_pins(R: Results) -> None:
         and fitted.tolist() == [True, False, False, False],
         f"got {fitted!r}",
     )
-    merged = _forced_off_with(np.array([False, True, False, False]), [True], 4)
+    merged = forced_off_with(np.array([False, True, False, False]), [True], 4)
     R.check(
         "an Off mask is OR'd into the steps pins already forced off",
         isinstance(merged, np.ndarray)
@@ -705,7 +705,7 @@ def test_legionella_arms_a_solve_horizon_never_builds(R: Results) -> None:
     R.section("Legionella placement when the slice is entirely off (#1910)")
     prices = np.array([9.0, 8.0, 7.0, 0.2, 3.0])
     covered = np.array([True, True, True, False, True])
-    placed = _place_legionella_step(prices, 0, 3, covered)
+    placed = place_legionella_step(prices, 0, 3, covered)
     R.check(
         "a slice the Off window covers entirely is bought at the next free step",
         placed == 3,
@@ -713,19 +713,19 @@ def test_legionella_arms_a_solve_horizon_never_builds(R: Results) -> None:
     )
     blocked = np.ones(5, dtype=bool)
     blocked[0] = False
-    nowhere = _place_legionella_step(prices, 1, 4, blocked)
+    nowhere = place_legionella_step(prices, 1, 4, blocked)
     R.check(
         "no free step left places no anti-legionella cycle",
         nowhere is None,
         f"got {nowhere}",
     )
-    open_charge = _legionella_charge(4, 1.5, None)
+    open_charge = legionella_charge(4, 1.5, None)
     R.check(
         "no Off window charges every step of the reach",
         isinstance(open_charge, np.ndarray) and bool(np.allclose(open_charge, 1.5)),
         f"got {open_charge!r}",
     )
-    masked = _legionella_charge(4, 1.5, np.array([True, False, True, False]))
+    masked = legionella_charge(4, 1.5, np.array([True, False, True, False]))
     R.check(
         "an Off step contributes nothing to the reach",
         isinstance(masked, np.ndarray)
@@ -756,7 +756,8 @@ def _quiet_get(mapping: dict):
     def get_state(entity_id):
         if not isinstance(entity_id, str):
             raise TypeError(entity_id)
-        return mapping.get(entity_id)
+        # The pump is in silent mode: a draw measures the ceiling only then.
+        return mapping.get(entity_id, _PowerState("on", None) if entity_id == "switch.n" else None)
     return get_state
 
 
@@ -831,7 +832,7 @@ def test_quiet_window_arms(R: Results) -> None:
     out_of_range = {
         raw: call(
             _qw.silent_cap_kw,
-            {CONF_POWER_ENTITY: "sensor.hp", CONF_SILENT_MODE_FRACTION: 0.7},
+            {CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY: "switch.n", CONF_POWER_ENTITY: "sensor.hp", CONF_SILENT_MODE_FRACTION: 0.7},
             _quiet_get({"sensor.hp": _PowerState(raw, "kW")}),
             5.0,
         )
@@ -844,7 +845,7 @@ def test_quiet_window_arms(R: Results) -> None:
     )
     at_plate = call(
         _qw.measured_ceiling_kw,
-        {CONF_POWER_ENTITY: "sensor.hp"},
+        {CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY: "switch.n", CONF_POWER_ENTITY: "sensor.hp"},
         _quiet_get({"sensor.hp": _PowerState("5", "kW")}),
         5.0,
     )
@@ -855,7 +856,7 @@ def test_quiet_window_arms(R: Results) -> None:
     )
     hz_over = call(
         _qw.measured_ceiling_kw,
-        {CONF_COMPRESSOR_FREQ_SENSOR: "sensor.hz", CONF_COMPRESSOR_FREQ_MAX_HZ: 100.0},
+        {CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY: "switch.n", CONF_COMPRESSOR_FREQ_SENSOR: "sensor.hz", CONF_COMPRESSOR_FREQ_MAX_HZ: 100.0},
         _quiet_get({"sensor.hz": _PowerState("150", None)}),
         5.0,
     )
@@ -866,17 +867,17 @@ def test_quiet_window_arms(R: Results) -> None:
     )
     R.check(
         "no state callable and a non-positive nameplate measure nothing",
-        _qw.measured_ceiling_kw({CONF_POWER_ENTITY: "sensor.hp"}, None, 5.0) is None
+        _qw.measured_ceiling_kw({CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY: "switch.n", CONF_POWER_ENTITY: "sensor.hp"}, None, 5.0) is None
         and call(
             _qw.measured_ceiling_kw,
-            {CONF_POWER_ENTITY: "sensor.hp"},
+            {CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY: "switch.n", CONF_POWER_ENTITY: "sensor.hp"},
             _quiet_get({"sensor.hp": _PowerState("3500", "W")}),
             0.0,
         ) is None,
     )
     odd_id = call(
         _qw.measured_ceiling_kw,
-        {CONF_POWER_ENTITY: 12},
+        {CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY: "switch.n", CONF_POWER_ENTITY: 12},
         _quiet_get({}),
         5.0,
     )
@@ -888,6 +889,7 @@ def test_quiet_window_arms(R: Results) -> None:
     hz_zero = call(
         _qw.measured_ceiling_kw,
         {
+            CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY: "switch.n",
             CONF_COMPRESSOR_FREQ_SENSOR: "sensor.hz",
             CONF_COMPRESSOR_FREQ_MAX_HZ: 120.0,
         },
@@ -903,7 +905,7 @@ def test_quiet_window_arms(R: Results) -> None:
     _hz_number.attributes = {"min": 0.0, "max": 0.0}
     hz_ceiling = call(
         _qw.measured_ceiling_kw,
-        {CONF_COMPRESSOR_FREQ_ENTITY: "number.hz"},
+        {CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY: "switch.n", CONF_COMPRESSOR_FREQ_ENTITY: "number.hz"},
         _quiet_get({"number.hz": _hz_number}),
         5.0,
     )
@@ -919,7 +921,7 @@ def test_quiet_window_arms(R: Results) -> None:
         and _qw.silent_cap_kw({CONF_SILENT_MODE_FRACTION: 1.0}, None, 5.0) is None,
     )
     floored = _qw.silent_cap_kw(
-        {CONF_POWER_ENTITY: "sensor.hp", CONF_SILENT_MODE_FRACTION: 0.3},
+        {CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY: "switch.n", CONF_POWER_ENTITY: "sensor.hp", CONF_SILENT_MODE_FRACTION: 0.9},
         _quiet_get({"sensor.hp": _PowerState("1000", "W")}),
         5.0,
     )
@@ -1060,7 +1062,7 @@ def test_quiet_window_arms(R: Results) -> None:
     try:
         _refuse_quiet(
             {CONF_QUIET_OFF_WINDOWS: "05:00-07:00"},
-            "", "", "06:00-08:30",
+            {"dhw_windows": "06:00-08:30"},
         )
         refused = False
     except ServiceValidationError:
@@ -1621,7 +1623,7 @@ def test_reload_handover_expiry(R: Results) -> None:
             # The unload flushes the kept slab estimate (#4239); nothing noted, nothing written.
             self.slab_keep = SlabKeep(hass, "ho_expire")
 
-        async def async_shutdown(self) -> None:
+        async def async_shutdown(self, restore=None) -> None:
             return None
 
     hass = FakeHass()
@@ -1806,8 +1808,8 @@ def test_first_solve_marker(R: Results) -> None:
         f"keys: {[k for k in keys if k in light]}",
     )
     R.check(
-        "marker bound equals the coordinator's update interval and is positive",
-        bound == coord.update_interval.total_seconds() and bound > 0,
+        "marker bound is the update interval and the longest a solve may take",
+        bound == coord.update_interval.total_seconds() + 1800.0,
         f"bound={bound}",
     )
     R.check(
@@ -2003,6 +2005,504 @@ def test_reads_publish_before_slow_solve(R: Results) -> None:
     )
 
 
+def test_notify_blueprint_once_per_override(R: Results) -> None:
+    """The notify_on_manual_plan blueprint fires once per override (#4459).
+
+    Its state trigger watches the whole manual_override attribute, which also
+    changes at every solve while safety releases a slot: released_space carries
+    solve-relative step indices. The transitions below are the attribute the
+    coordinator publishes (``_manual_plan_state``) as an override appears, as two
+    solves fold different releases onto it (``_record_manual_release``), as a
+    second override replaces it, and as it ends. One notification is owed per
+    override, so two over the sequence.
+    """
+    import pathlib
+    import re
+    from types import SimpleNamespace
+
+    import yaml
+
+    R.section("The notify_on_manual_plan blueprint: one notification per override")
+    root = pathlib.Path(__file__).resolve().parent.parent
+
+    class _BpLoader(yaml.SafeLoader):
+        pass
+
+    _BpLoader.add_constructor("!input", lambda loader, node: loader.construct_scalar(node))
+    bp = yaml.load(
+        (root / "blueprints/automation/notify_on_manual_plan.yaml").read_text(),
+        Loader=_BpLoader,
+    )
+    doc = (root / "docs/automations.md").read_text()
+    block = re.search(
+        r"## Automation example: know when a manual plan is pinned.*?```yaml\n(.*?)```",
+        doc,
+        re.S,
+    )
+    doc_conditions = (
+        yaml.safe_load(block.group(1))["automation"][0]["condition"] if block else None
+    )
+    # Source equality, not a render, so it runs where jinja2 is absent (CI's
+    # fast lane): the docs example is the blueprint's own trigger and condition.
+    R.check(
+        "the docs/automations.md example carries the blueprint's conditions verbatim",
+        doc_conditions == bp["condition"],
+        repr((doc_conditions, bp["condition"])),
+    )
+
+    now = dt_util.now()
+    _reset_store_disk()
+    coord = _mk_coordinator()
+    asyncio.run(
+        coord.async_apply_manual_plan(
+            build_override(
+                space_slots=[_slot(1, 2, base=now)],
+                dhw_slots=None,
+                expires_at=now + timedelta(hours=MANUAL_PLAN_WINDOW_HOURS),
+                now=now,
+            )
+        )
+    )
+    states = [None, coord._manual_plan_state()]
+    for released in ([0, 1, 2, 3], [0, 1, 6, 7]):
+        _record_manual_release(
+            SimpleNamespace(manual_released_space=released, manual_released_dhw=[],
+                            timestamps=[], power_schedule=[], dhw_power_schedule=[]),
+            coord._manual_override,
+        )
+        states.append(coord._manual_plan_state())
+    asyncio.run(
+        coord.async_apply_manual_plan(
+            build_override(
+                space_slots=[_slot(3, 4, base=now)],
+                dhw_slots=None,
+                expires_at=now + timedelta(hours=MANUAL_PLAN_WINDOW_HOURS - 1),
+                now=now,
+            )
+        )
+    )
+    states.append(coord._manual_plan_state())
+    states.append(None)
+    # Precondition: every transition changes the attribute, so Home
+    # Assistant's attribute state trigger fires on each; the two solves differ
+    # only in released_space.
+    changed = [k for k in states[2] if states[2][k] != states[3][k]]
+    R.check(
+        "the attribute changes at every transition, between solves only in released_space",
+        all(a != b for a, b in zip(states, states[1:])) and changed == ["released_space"],
+        f"keys changed between solves: {changed}",
+    )
+
+    try:
+        from jinja2.nativetypes import NativeEnvironment
+    except ImportError:
+        R.section(
+            "The blueprint's conditions against the published attribute"
+            " -- NOT RENDERED: jinja2 is not installed"
+        )
+        return
+    env = NativeEnvironment()
+
+    # The sensor exists throughout; only its attribute is null outside an override.
+    def _st(attr):
+        return SimpleNamespace(attributes={"manual_override": attr})
+
+    sent = []
+    for k, (old, new) in enumerate(zip(states, states[1:])):
+        trigger = {"from_state": _st(old), "to_state": _st(new)}
+        if all(env.from_string(c).render(trigger=trigger) is True for c in bp["condition"]):
+            sent.append(k)
+    R.check(
+        "the blueprint notifies when an override appears and when another replaces it,"
+        " not when a solve changes its releases or when it ends",
+        sent == [0, 3],
+        f"notified at transitions {sent} of {len(states) - 1}",
+    )
+
+
+def test_kernel_time_overflow_guards(R: Results) -> None:
+    """Kill mutation survivors in R12-SEAM-kernel-time manual_plan guards."""
+    from heatpump_optimizer.manual_plan import (
+        MANUAL_PLAN_WINDOW_HOURS,
+        _coerce_awareness,
+        _parse_dt,
+    )
+
+    edge_lo = "0001-01-01T00:00:00+05:00"
+    edge_hi = "9999-12-31T23:00:00-05:00"
+    ref = _TEST_CLOCK
+
+    def _err(fn, *args, **kwargs):
+        try:
+            fn(*args, **kwargs)
+        except ManualPlanError as exc:
+            return exc
+        return None
+
+    e_coerce = _err(_coerce_awareness, datetime.fromisoformat(edge_lo), ref)
+    e_type = _err(_parse_dt, 123, ref)
+    e_from = _err(ManualOverride.from_dict, {"expires_at": edge_lo})
+    e_exp = _err(
+        build_override,
+        dhw_slots=None,
+        space_slots=None,
+        expires_at=datetime.fromisoformat(edge_hi),
+        now=ref,
+    )
+    far_start = ref + timedelta(hours=MANUAL_PLAN_WINDOW_HOURS + 1)
+    far_end = far_start + timedelta(hours=1)
+    e_cap = _err(
+        build_override,
+        dhw_slots=None,
+        space_slots=[{"start": far_start.isoformat(), "end": far_end.isoformat()}],
+        expires_at=ref + timedelta(hours=2),
+        now=ref,
+    )
+    R.check(
+        "overflow and beyond-window manual_plan guards raise ManualPlanError",
+        (e_coerce is not None and e_coerce.reason == "invalid_datetime")
+        and (e_type is not None and e_type.reason == "invalid_datetime" and "expected an ISO 8601 datetime" in str(e_type))
+        and (e_from is not None and e_from.reason == "invalid_datetime")
+        and (e_exp is not None and e_exp.reason == "invalid_expires_at")
+        and (e_cap is not None and e_cap.reason == "slot_beyond_window"),
+        f"coerce={e_coerce!r} type={e_type!r} from={e_from!r} exp={e_exp!r} cap={e_cap!r}",
+    )
+
+
+def test_fixed_modes(R: Results) -> None:
+    """P2 census (#4452): every mode skipping the solve honours or hides manual pins."""
+    from dataclasses import replace as _replace
+    from types import SimpleNamespace
+    from heatpump_optimizer import boost, pump_arbiter
+    from heatpump_optimizer.coordinator import plan_step_start
+    from heatpump_optimizer.const import (
+        MODE_AUTO, MODE_BOOST, MODE_COMFORT, MODE_ECONOMY, MODE_OFF, OPERATION_MODES,
+    )
+    R.section("Manual plan pins in fixed modes (#4452)")
+    R.check(
+        "fixed_mode_manual_pins census: every operation mode is classified solving or fixed",
+        set(OPERATION_MODES) == {MODE_AUTO, MODE_ECONOMY, MODE_COMFORT, MODE_BOOST, MODE_OFF},
+        f"{OPERATION_MODES!r}",
+    )
+    now = dt_util.now()
+    expires = now + timedelta(hours=4)
+
+    def _coord(mode, *, room=21.0, dhw=50.0, space_slots=None, dhw_slots=None, dhw_enabled=True):
+        c = _mk_coordinator()
+        c._mode = mode
+        c._opt_config.min_temp = 19.0
+        c._thermal_params = _replace(c._thermal_params, dhw_enabled=dhw_enabled, dhw_min_temp=42.0)
+        c._current_state = _replace(
+            c._current_state, room_temperature=room, dhw_temperature=dhw, outdoor_temperature=0.0,
+        )
+        c._manual_override = build_override(
+            space_slots=space_slots, dhw_slots=dhw_slots, expires_at=expires, now=now,
+        )
+        return c
+
+    # Comfort and boost: space pinned off above floor stops pump and reports no release.
+    off_above = {}
+    for mode in (MODE_COMFORT, MODE_BOOST):
+        c = _coord(mode, room=21.0, space_slots=[])
+        c._manual_override.released_space = [{"step": 0, "reason": "safety"}]  # stale auto release
+        act = c._fixed_mode_action()
+        c._current_action = act
+        st = c._manual_plan_state()
+        duty = pump_arbiter._planned_duty(c, c.arbiter_inputs(), now)
+        off_above[mode] = (
+            act["heat_pump_on"], act["power"], {act["space_reason"], act["dhw_reason"]}, st, duty)
+    R.check(
+        "fixed_mode_manual_pins: comfort and boost honour space pinned off above floor without stale release",
+        all(
+            on is False and pwr == 0.0 and rsn == {REASON_MANUAL}
+            and st is not None and st["active"] is True and st["released_space"] == []
+            and (m != MODE_BOOST or duty == "idle")
+            for m, (on, pwr, rsn, st, duty) in off_above.items()
+        ),
+        f"{off_above!r}",
+    )
+
+    # Comfort and boost: space pinned off below delivered floor releases step 0 for safety.
+    off_below = {}
+    for mode in (MODE_COMFORT, MODE_BOOST):
+        c = _coord(mode, room=18.0, space_slots=[])
+        act = c._fixed_mode_action()
+        st = c._manual_plan_state()
+        off_below[mode] = (act["heat_pump_on"], act["power"] > 0.0, st)
+    R.check(
+        "fixed_mode_manual_pins: comfort and boost release space pin-off below comfort floor",
+        all(
+            on is True and pos and st is not None
+            and st["released_space"] == [{"step": 0, "reason": "safety"}]
+            for on, pos, st in off_below.values()
+        ),
+        f"{off_below!r}",
+    )
+
+    # Comfort and boost: space pinned on marks REASON_MANUAL and stays running.
+    pinned_on = {}
+    for mode in (MODE_COMFORT, MODE_BOOST):
+        c = _coord(mode, room=21.0, space_slots=[_slot(0, 1, base=now)])
+        act = c._fixed_mode_action()
+        pinned_on[mode] = (act["heat_pump_on"], act["space_reason"])
+    R.check(
+        "fixed_mode_manual_pins: comfort and boost mark active space pin-on as manual_plan",
+        all(on is True and rsn == REASON_MANUAL for on, rsn in pinned_on.values()),
+        f"{pinned_on!r}",
+    )
+
+    # Boost: DHW pinned off above tank min runs space only; below tank min releases DHW.
+    b_dhw_ok = _coord(MODE_BOOST, room=21.0, dhw=50.0, dhw_slots=[])
+    b_dhw_ok._current_action = b_dhw_ok._fixed_mode_action()
+    b_dhw_ok_duty = pump_arbiter._planned_duty(b_dhw_ok, b_dhw_ok.arbiter_inputs(), now)
+    b_dhw_ok_st = b_dhw_ok._manual_plan_state()
+    b_dhw_cold = _coord(MODE_BOOST, room=21.0, dhw=38.0, dhw_slots=[])
+    b_dhw_cold._current_action = b_dhw_cold._fixed_mode_action()
+    b_dhw_cold_duty = pump_arbiter._planned_duty(b_dhw_cold, b_dhw_cold.arbiter_inputs(), now)
+    b_dhw_cold_st = b_dhw_cold._manual_plan_state()
+    R.check(
+        "fixed_mode_manual_pins: boost honours dhw pin-off above min and releases below min",
+        b_dhw_ok._current_action["heat_pump_on"] is True
+        and b_dhw_ok._current_action["dhw_reason"] == REASON_MANUAL
+        and b_dhw_ok_duty == "space" and b_dhw_ok_st is not None and b_dhw_ok_st["released_dhw"] == []
+        and b_dhw_cold_duty == "both" and b_dhw_cold_st is not None
+        and b_dhw_cold_st["released_dhw"] == [{"step": 0, "reason": "safety"}],
+        f"ok=({b_dhw_ok_duty}, {b_dhw_ok_st}) cold=({b_dhw_cold_duty}, {b_dhw_cold_st})",
+    )
+
+    # Space pinned off: a tank under its minimum, or a hot-water slot pinned on,
+    # still runs as hot water only; a house with no tank stays off. Two zones:
+    # either floor under the comfort floor releases the space pin.
+    def _served(mode, *, two_zone=False, upper=21.0, combi=False, **kw):
+        c = _coord(mode, **kw)
+        if combi:
+            c._thermal_params = _replace(c._thermal_params, **COMBI)
+            assert c._thermal_params.combi_tank_active
+        c._thermal_params = _replace(c._thermal_params, two_zone_enabled=two_zone)
+        c._current_state = _replace(
+            c._current_state, upper_floor_temperature=upper, lower_floor_temperature=21.0)
+        c._current_action = act = c._fixed_mode_action()
+        st = c._manual_plan_state()
+        assert (act["mode"] == "hot_water") == (act.get("dhw_power", 0.0) > 0.1) == act.get("dhw_heating_active", False)
+        return (act["heat_pump_on"], act["power"] > 0.0, act["mode"],
+                pump_arbiter._planned_duty(c, c.arbiter_inputs(), now),
+                len(st["released_space"]), len(st["released_dhw"]))
+
+    COMBI = dict(dhw_combi_tank_enabled=True, buffer_tank_volume=300.0,
+                 combi_dhw_effectiveness=0.8, mixing_valve_mode="manual")
+    on_now = [_slot(0, 1, base=now)]
+    (_room, floor), = _coord(MODE_COMFORT)._floor_rails(now)
+    hot, idle = (True, False, "hot_water", "dhw"), (False, False)
+    for mode, free in ((MODE_COMFORT, None), (MODE_BOOST, "both")):
+        cells = {
+            "tank cold, hot water free": (_served(mode, dhw=38.0, space_slots=[]), (*hot, 0, 0)),
+            "tank cold, both pinned off": (_served(mode, dhw=38.0, space_slots=[], dhw_slots=[]), (*hot, 0, 1)),
+            "tank warm, both pinned off": (_served(mode, space_slots=[], dhw_slots=[]), (*idle, "off", "idle", 0, 0)),
+            "tank warm, hot water pinned on": (_served(mode, space_slots=[], dhw_slots=on_now), (*hot, 0, 0)),
+            "no hot water, stale tank and pin": (
+                _served(mode, dhw=38.0, space_slots=[], dhw_slots=on_now, dhw_enabled=False),
+                (*idle, "off", "idle", 0, 0)),
+            "space pinned on": (_served(mode, space_slots=on_now), (True, True, mode, free, 0, 0)),
+            "hot water pinned off": (_served(mode, dhw_slots=[]), (True, True, mode, "space", 0, 0)),
+            "hot water pinned off, no hot water": (
+                _served(mode, dhw_slots=[], dhw_enabled=False), (True, True, mode, free, 0, 0)),
+            "two zones, upper floor cold": (
+                _served(mode, two_zone=True, upper=18.0, space_slots=[]), (True, True, mode, free, 1, 0)),
+            # The store at 45 C is over the 42 C tap minimum and too cool to deliver it.
+            "combi store too cool for the tap minimum": (
+                _served(mode, combi=True, dhw=45.0, space_slots=[]), (*hot, 0, 0)),
+            "separate tank at the same reading": (
+                _served(mode, dhw=45.0, space_slots=[]), (*idle, "off", "idle", 0, 0)),
+            "room and tank exactly on their floors": (
+                _served(mode, room=floor, dhw=42.0, space_slots=[]), (*idle, "off", "idle", 0, 0)),
+            "two zones warm": (_served(mode, two_zone=True, space_slots=[]), (*idle, "off", "idle", 0, 0)),
+            "one zone ignores the upper floor": (
+                _served(mode, upper=18.0, space_slots=[]), (*idle, "off", "idle", 0, 0)),
+        }
+        wrong = {k: v for k, v in cells.items() if v[0] != v[1]}
+        R.check(
+            f"fixed_mode_manual_pins: {mode} serves each setup's pinned step 0 ({len(cells)} cells)",
+            not wrong, f"(got, want) {wrong!r}",
+        )
+
+    # What the arbiter writes for a pinned duty: comfort keeps its own hold, the
+    # power feedback loop stays a plan's, and a held space pin never lapses to
+    # the baseline with the hot-water lease (null arms: Auto, and no pin).
+    plan = SimpleNamespace(timestamps=[plan_step_start(now)], power_schedule=[2.0], room_temp_trajectory=[25.0],
+                           solve_band=dict(planned_min_kw=0.5, planned_max_kw=3.0))
+    fb = {"space_setpoint_power_feedback": True, "heat_pump_power_entity": "sensor.p",
+          "space_setpoint_entity": "number.flow", "space_setpoint_unit": "flow"}
+    arb = {}
+    for mode in (MODE_AUTO, MODE_COMFORT, MODE_BOOST):
+        c = _coord(mode, dhw=38.0, space_slots=[])
+        c._current_action = act = c._fixed_mode_action() if mode != MODE_AUTO else {}
+        inp = _replace(c.arbiter_inputs(), plan=plan, config={**c._config, **fb})
+        c.hass.states._states["number.flow"] = FakeState("35", attributes={"min": 20.0, "max": 60.0, "step": 0.5})
+        held = pump_arbiter.ArbiterState()
+        lapsed = []
+        for action in (act, {}):
+            held.dhw_since = now - timedelta(hours=2)
+            lapsed.append(pump_arbiter._leased(_replace(inp, action=action), held, "dhw", now))
+        arb[mode] = (
+            (pump_arbiter._flow_target(inp, "space", now) or 0.0) > (pump_arbiter._flow_target(inp, None, now) or 99.0),
+            pump_arbiter._feedback_on(inp, "space", now, boost.BoostState()), *lapsed)
+    R.check(
+        "fixed_mode_manual_pins: the arbiter serves a pin on comfort's hold, outside the feedback loop and the lease",
+        arb == {MODE_AUTO: (True, True, None, None), MODE_COMFORT: (False, False, "dhw", None),
+                MODE_BOOST: (True, False, "dhw", None)},
+        f"{arb!r}",
+    )
+    blind = _coord(MODE_COMFORT, space_slots=[])
+    pins = blind._manual_override.judge_now(now, 0.25, [], False)
+    R.check("fixed_mode_manual_pins: an unread room releases a space pin-off",
+            pins.space is None and blind._manual_override.released_space == [{"step": 0, "reason": "safety"}],
+            f"{pins!r}")
+
+    # The power guard's floor hold reads the same tank rule: a combi store under
+    # the temperature that delivers the tap minimum, a separate tank under it.
+    holds = {}
+    for combi, dhw in ((True, 45.0), (True, 60.0), (False, 42.0), (False, 41.0)):
+        c = _coord(MODE_AUTO, dhw=dhw)
+        if combi:
+            c._thermal_params = _replace(c._thermal_params, **COMBI)
+        holds[combi, dhw] = c._guard_floor_hold()
+    R.check(
+        "the power guard's floor hold judges a combi store against its delivered tap minimum",
+        holds == {(True, 45.0): True, (True, 60.0): False, (False, 42.0): False, (False, 41.0): True},
+        f"{holds!r}",
+    )
+
+    # Off mode: never runs heat pump and hides manual_plan.
+    c_off = _coord(MODE_OFF, room=21.0, space_slots=[_slot(0, 1, base=now)])
+    off_act = c_off._fixed_mode_action()
+    R.check(
+        "fixed_mode_manual_pins: off mode stays off and reports no active manual_plan",
+        off_act["heat_pump_on"] is False and off_act["power"] == 0.0 and c_off._manual_plan_state() is None,
+        f"act={off_act!r} state={c_off._manual_plan_state()!r}",
+    )
+
+    # Auto mode null control: preserves solve-recorded releases.
+    c_auto = _coord(MODE_AUTO, room=21.0, space_slots=[])
+    c_auto._manual_override.released_space = [{"step": 0, "reason": "safety"}]
+    auto_st = c_auto._manual_plan_state()
+    R.check(
+        "fixed_mode_manual_pins: auto mode null control keeps solve-recorded releases",
+        auto_st is not None and auto_st["released_space"] == [{"step": 0, "reason": "safety"}],
+        f"auto_st={auto_st!r}",
+    )
+
+
+def test_pins_not_run(R: Results) -> None:
+    """A step pinned on that the plan could not run is named on the override (D6-s4-01)."""
+    from types import SimpleNamespace
+
+    R.section("A pinned-on step that could not run is reported (D6-s4-01)")
+    override = build_override(
+        space_slots=[_slot(1, 2)], dhw_slots=[_slot(3, 4)], expires_at=START + timedelta(hours=20), now=START)
+    space_on, dhw_on = list(range(4, 8)), list(range(12, 16))
+    off = np.zeros(N, dtype=bool)
+    off[4:6] = True
+    capped = np.full(N, 9.0)
+    capped[6] = 0.0
+    rows, full = {}, {}
+    for dhw in (True, False):
+        bundle = _build_optimizer("winter_typical", "winter_cold", dhw=dhw)
+        for name, limits in {
+            "nothing in the way": {}, "space blocked": {"space_blocked": True},
+            "quiet window": {"off_steps": off}, "power cap": {"power_caps_extra": capped},
+        }.items():
+            plan = _solve(bundle, **limits, **{
+                f"{ch}_pins": np.array(override.channel_pins(chan, [START + timedelta(minutes=15 * i) for i in range(N)]))
+                for ch, chan in (("space", CHANNEL_SPACE), ("dhw", CHANNEL_DHW)) if dhw or ch == "space"})
+            _record_manual_release(plan, override)
+            state = override.state_at(START, "optimize")
+            rows[name, dhw] = (state["not_run_space"], state["not_run_dhw"])
+            if dhw:
+                full[name] = [i for i in dhw_on if plan.dhw_power_schedule[i] == 0.0]
+    with_dhw = {k[0]: v for k, v in rows.items() if k[1]}
+    R.check(
+        "a mode block, a quiet window and a zero cap name exactly the pinned steps they emptied; no limit names none",
+        with_dhw == {
+            "nothing in the way": ([], full["nothing in the way"]), "space blocked": (space_on, full["space blocked"]),
+            "quiet window": ([4, 5], full["quiet window"]), "power cap": ([6], full["power cap"])},
+        repr(with_dhw),
+    )
+    R.check(
+        "hot-water steps pinned on after the tank is full are named, the first of the slot is not",
+        with_dhw["nothing in the way"][1] == dhw_on[1:],
+        repr(with_dhw["nothing in the way"]),
+    )
+    R.check(
+        "a house with no hot water names every hot-water step pinned on",
+        all(v[1] == dhw_on for k, v in rows.items() if not k[1]) and rows["nothing in the way", False][0] == [],
+        repr({k: v for k, v in rows.items() if not k[1]}),
+    )
+    space_kw, dhw_kw = np.zeros(N), np.zeros(N)
+    space_kw[4:7], dhw_kw[4:6] = (0.08, 0.03, 0.08), 2.0
+    override.record_solve(SimpleNamespace(
+        manual_released_space=[], manual_released_dhw=[], timestamps=[START + timedelta(minutes=15 * i) for i in range(N)],
+        power_schedule=space_kw.tolist(), dhw_power_schedule=dhw_kw.tolist()))
+    R.check(
+        "a small space step beside hot water heats, by the plan's own rule; under the channel's floor or alone it does not",
+        override.not_run_space == [5, 6, 7], repr(override.not_run_space),
+    )
+    override.judge_now(START, 0.25, [(21.0, 19.0)], False)
+    R.check(
+        "comfort and boost carry no solve's not-run steps over, and the store never holds them",
+        override.not_run_space == override.not_run_dhw == [] and "not_run_space" not in override.to_dict(),
+        repr((override.not_run_space, override.not_run_dhw)),
+    )
+
+
+def test_expiry_shortened_is_said(R: Results) -> None:
+    """An expiry past the window is shortened, and the caller is told (D6-s9-01)."""
+    import logging
+
+    from harness import FakeServiceCall
+    from homeassistant.config_entries import ConfigEntryState
+    from heatpump_optimizer import services
+
+    R.section("A shortened expiry is reported to the caller (D6-s9-01)")
+    now = dt_util.now()
+
+    def _apply(hours):
+        _reset_store_disk()
+        coord = _mk_coordinator()
+        entry = coord.config_entry
+        entry.state, entry.runtime_data = ConfigEntryState.LOADED, coord
+        if entry not in coord.hass.config_entries.entries:
+            coord.hass.config_entries.entries.append(entry)
+        data = {"space_slots": []}
+        if hours is not None:
+            data["expires_at"] = (now + timedelta(hours=hours)).isoformat()
+        seen: list[str] = []
+        handler = logging.Handler(logging.WARNING)
+        handler.emit = lambda record: seen.append(record.getMessage())
+        services._LOGGER.addHandler(handler)
+        try:
+            reply = asyncio.run(services.handle_apply_manual_plan(
+                coord.hass, FakeServiceCall("heatpump_optimizer", "apply_manual_plan", data)))
+        finally:
+            services._LOGGER.removeHandler(handler)
+        (summary,) = reply["applied"].values()
+        return summary, [m for m in seen if "expires_at" in m]
+
+    far, far_log = _apply(48)
+    cap = (now + timedelta(hours=MANUAL_PLAN_WINDOW_HOURS)).isoformat()
+    R.check(
+        "48 h ahead is pinned for the window, and the response and one warning name both times",
+        far["expires_at"] == cap and far.get("requested_expires_at") == (now + timedelta(hours=48)).isoformat()
+        and len(far_log) == 1 and cap in far_log[0] and far["requested_expires_at"] in far_log[0],
+        repr((far, far_log)),
+    )
+    for hours in (None, 6, MANUAL_PLAN_WINDOW_HOURS):
+        kept, kept_log = _apply(hours)
+        R.check(
+            f"an expiry of {hours} h is inside the window: no requested time, no warning",
+            "requested_expires_at" not in kept and not kept_log,
+            repr((kept, kept_log)),
+        )
+
 
 def main() -> int:
     _dt_stub.freeze(_TEST_CLOCK)
@@ -2010,6 +2510,75 @@ def main() -> int:
         return _run()
     finally:
         _dt_stub.freeze(None)
+
+
+def test_silent_ceiling_level(R: Results) -> None:
+    """A silent ceiling refuses what is no share, and what an on/off pump cannot run at (D1-s3-09, D12-s3-03)."""
+    from types import SimpleNamespace
+
+    from homeassistant.util import dt as dt_util
+
+    from heatpump_optimizer import plan_step, quiet_windows, silent_mode
+    from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator
+
+    t0 = datetime(2026, 1, 10, 6, 0, tzinfo=dt_util.DEFAULT_TIME_ZONE)
+    bad = [(quiet_windows.silent_cap_kw({"silent_mode_power_fraction": v}, None, 5.0),
+            silent_mode.compose(None, {"silent_mode_power_fraction": v, "silent_mode_windows": "00:00-23:59"},
+                                t0, 4, 0.25, 5.0)) for v in (math.nan, math.inf, -math.inf, 10 ** 400)]
+    good = quiet_windows.silent_cap_kw({"silent_mode_power_fraction": 0.7}, None, 5.0)
+    R.check(
+        "D1-s3-09: a share that is not a finite number caps nothing, in a quiet window and in the silent mode; "
+        "null: 0.7 caps at 3.5",
+        all(pair == (None, None) for pair in bad) and abs(good - 3.5) < 1e-9,
+        f"{bad} {good}",
+    )
+    pump = {"silent_mode_power_fraction": 0.6, "heat_pump_capacity_limited_entity": "switch.quiet"}
+
+    def composed(modulation: str, level_kw: float) -> tuple:
+        got = quiet_windows.compose(
+            None, {**pump, "quiet_silent_windows": "06:00-08:00", "compressor_modulation": modulation,
+                   "heat_pump_min_power": level_kw},
+            {"switch.quiet": FakeState("off")}.get, t0, 8, 0.25, 4.0)
+        return (None if got.caps is None else sorted({round(float(v), 6) for v in got.caps}),
+                bool((got.actions == quiet_windows.ACTION_SILENT).any()))
+
+    silent = composed("on_off", 4.0), composed("modulating", 4.0), composed("on_off", 2.4)
+    R.check(
+        "D12-s3-03: a silent window whose 2.4 kW ceiling is under an on/off pump's 4 kW level caps no step, and "
+        "stays a silent window; null: a modulating pump, or one that runs at 2.4 kW, is capped",
+        silent == ((None, True), ([2.4], True), ([2.4], True)),
+        f"{silent!r}",
+    )
+
+    def solved(modulation: str) -> list:
+        """The first step's ceiling in the scheduled solve and in the what-if beside it."""
+        horizon = SimpleNamespace(prices=np.ones(4), outdoor_temps=np.zeros(4), humidity=np.full(4, 80.0),
+                                  series=lambda *a, **k: None)
+        c = HeatPumpOptimizerCoordinator(FakeHass({"switch.quiet": FakeState("off")}), FakeEntry(data={
+            **pump, "tibber_token": "x", "weather_entity": "weather.home", "compressor_modulation": modulation,
+            "heat_pump_max_power": 4.0, "heat_pump_min_power": 3.9, "quiet_silent_windows": "00:00-23:59",
+        }, entry_id=f"silent_{modulation}"))
+        from heatpump_optimizer.coordinator import _capture_whatif
+        record = c._solve_record(t0, horizon)
+        config, params, state = c._solve_hubs(4, banded=False)
+        whatif = c._whatif_solve({}, config, params, state, horizon, t0, False, _capture_whatif(c, horizon))[1]
+        caps = [x.limits.power_caps_extra for x in (record.inputs, whatif)]
+        return [None if v is None else round(float(v[0]), 6) for v in caps]
+
+    both = solved("on_off"), solved("modulating")
+    R.check(
+        "D12-s3-03: neither the scheduled solve nor the what-if caps an on/off pump's silent window under its "
+        "level; null: both cap a modulating pump's at 2.4 kW",
+        both == ([None, None], [2.4, 2.4]),
+        f"{both}",
+    )
+    plan = SimpleNamespace(timestamps=[t0 + timedelta(minutes=15 * i) for i in range(3)], optimal_setpoints=[20.0, 21.0])
+    points = [plan_step.planned_value(plan, t0 + timedelta(minutes=m)) for m in (0, 15, 30, 60)]
+    R.check(
+        "a plan series shorter than its stamps answers None past its end; null: 20 and 21 inside it",
+        points == [20.0, 21.0, None, None],
+        f"{points}",
+    )
 
 
 def _run() -> int:
@@ -2023,16 +2592,22 @@ def _run() -> int:
     test_legionella_outside_off_window(R)
     test_legionella_arms_a_solve_horizon_never_builds(R)
     test_quiet_window_arms(R)
+    test_silent_ceiling_level(R)
     test_safety_release(R)
     test_naive_expiry(R)
     test_give_up_is_per_channel(R)
     test_release_always_resolves(R)
     test_no_override_identical(R)
     test_coordinator(R)
+    test_notify_blueprint_once_per_override(R)
     test_reload_handover_expiry(R)
     test_reload_handover_republish_ages(R)
     test_first_solve_marker(R)
     test_reads_publish_before_slow_solve(R)
+    test_kernel_time_overflow_guards(R)
+    test_fixed_modes(R)
+    test_pins_not_run(R)
+    test_expiry_shortened_is_said(R)
     return R.close("manual plan checks")
 
 

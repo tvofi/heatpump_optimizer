@@ -2,16 +2,15 @@
 
 You own one PR group: one subsystem, at most five findings, at most about 400
 production lines. You work in your own worktree branched from `origin/main`.
-Read only your roster group (`jq`). The owner's rulings in
-`dev/programme/RULINGS.md` bind you. Run a job outliving your turn as a
+Read only your roster group (`jq`). Run a job outliving your turn as a
 background task, whose exit wakes you; never end a turn on a detached one.
 Wait on CI through one `seat/ci-watch.sh` or `seat/proof_watch.py` (the 60 s
 API floor is theirs), woken by its exit, never polling;
 past the handoff, do not wait. Rotate to a fresh context between stages (rca,
 fix, handoff) through refs, never mid-task, by ~150 k tokens (S, M), ~300 k (L, XL).
 
-1. **Never touch `VERSION`, the manifest version or the `RELEASE_NOTES.md`
-   heading** (`CLAUDE.md` rule 4; `prepr.sh` refuses it).
+1. **Follow `CLAUDE.md` rule 4** (no version edits on a branch; `prepr.sh`
+   refuses them).
 2. **Failing test first**, importing the production symbol (a test that
    re-implements a formula pins nothing; `tests/README.md`). `## Mutation
    proof` is the fix's own revert: run `mutant_run.py --probe --diff <base>...HEAD
@@ -33,8 +32,8 @@ fix, handoff) through refs, never mid-task, by ~150 k tokens (S, M), ~300 k (L, 
    ledger's own mutant before claiming a kill (#2445).
 3. **Re-execute the finding's harness on your branch**: before and after, with
    the head SHA measured, in the PR body. It may not be at your head — a round's
-   `D*/*.py` harnesses stay out of the tree (a Linux-only closure re-derivation;
-   commit `21acaf8e`) and its register can merge after you — so run it from the
+   `D*/*.py` harnesses may merge after you (and registers
+   merge later; `COMMON.md` "Harnesses committed in place") — so run it from the
    baseline export and cite `$EXPORT/<path>` with its sha1, which `figure_lint`
    reports unverified, not refused. A harness measuring what the fix rightly
    leaves alone reads flat at both ends: say so, and add a sha1-cited companion
@@ -72,7 +71,7 @@ fix, handoff) through refs, never mid-task, by ~150 k tokens (S, M), ~300 k (L, 
    every red `prepr.sh` step 6d predicts is repaired before the handoff
    (a red `UNDER-SCOPED` or `INHERITED CLAIMS` is answered by naming it), and
    the body passes `tools/pr/prepr.sh`, run on a committed tree, and answers each
-   line it prints from the D12 matrix check or a changed instrument's bare
+   line it prints from a changed instrument's bare
    self-test. **Prepr runs scoped** (tvofi, 2026-11-15):
    `PREPR_SKIP_CLOSURES=1`, plus `PREPR_SKIP_CODE=1` for a text-only delta
    since the last clean run; a full run only where the change reaches what
@@ -306,7 +305,7 @@ or closes it; `bus.sh dispatch` refuses both.
 
 **Never for a mechanical-only gap** (tvofi, 2026-11-09): `bus.sh dispatch` reads the
 latest block's class and dispatches with no `## Re-cut` when it is `red-unanswered`,
-`body`, `contract`, `conflict`, `head-moved`, `carry`, `carry-missing`, `ungated` or
+`body`, `contract`, `conflict`, `head-moved`, `carry`, `carry-missing`, `ungated`, `introduced-red`, `class-ratchet-red` or
 CI-only (`ci-red`, `ci-wait`, `ci-pending`, `ci-cancelled`): mechanical, it does not
 count toward the three-round rule. A judgement class, an unknown one or an unreadable
 log refuses.

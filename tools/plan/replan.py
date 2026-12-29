@@ -12,35 +12,41 @@ What it reads
     `dev/programme/rosters/wave-r<N>-groups.json` in that ref's tree, read with
     `git show`; `tools/plan/durations.json` (the measured, cached durations);
     `VERSION` from the checkout. No network and no GitHub state: the same
-    inputs produce byte-identical output. `--measure-ci` is the one network
-    path and it only rewrites the durations file, never a plan. A roster size
+    inputs produce byte-identical output. `--measure-ci` and `--measure-sizes`
+    reach GitHub, the latter not when it replays an existing `--prs-cache`. Each
+    writes the durations file (or `--out-durations`), never a plan. A roster size
     `sizes_hours` does not carry is refused, naming the roster, the group and
     the size: a duration is never invented (the live roster's `XS` has no
     measured sample).
 
 The schedule
-    List scheduling over the roster's `after` edges with six pull-request
-    slots, the owner's dispatch priority first and longest-remaining-path
-    within a tier. The priority is `dispatch_tier`'s, derived at every replan
-    from the roster alone: main, then hotfixes, then the top tier (an
-    outside request or `critical_path()`'s output for the graph as it
-    stands, unordered between them), then production, and the other
-    instruments ranked by the roster's `savings` field (absent sorts last);
-    `TIER_LEGEND` names them. Height breaks ties within a tier. A group holds a slot from its
-    start (the PR opens) to its finish (the PR merges). Groups whose fixer is
-    already working (stage `in-progress`) were dispatched before the replan:
-    up to six start at the replan instant in the same priority order, whatever
-    their dependency state, and the rest wait for a slot like any pending
-    group.
+    List scheduling over the roster's `after` edges. The pull-request slots are
+    `DEFAULT_CAPS`' unless the command line gives them (`cli_caps`). The owner's
+    dispatch priority goes first and longest-remaining-path within a tier. The
+    priority is `dispatch_tier`'s, derived at every replan from the roster's
+    fields and this replan's critical path, never from a stored list. It is main, then hotfixes, then the top tier (an outside request or
+    `critical_path()`'s output for the graph as it stands, unordered between
+    them), then production and any work saving `SAVING_TIER_HOURS` or more. The
+    rest come last, ranked by the roster's `savings` field before height (absent
+    sorts last). `TIER_LEGEND` names the tiers. A group holds a slot from its start (the PR opens) to
+    its finish (the PR merges). Groups whose fixer is already working were
+    dispatched before the replan. Without `--live-refs`/`--in-flight` evidence
+    those are the groups in `LIVE_STAGES`. With it, they are the groups with an
+    open pull request, and those in `LIVE_STAGES` with a work ref. Each starts
+    once its `after` groups have merged, past the slot and coordinator caps, as
+    do a held group with no open carry and a design-only group. A
+    post-closure group starts only after the round-close stamp, and a group held
+    behind a deferral is not scheduled.
 
-    The coordinator cap is enforced on the groups the PLAN dispatches. The
-    inherited in-progress set can itself exceed it -- on 2026-10-20 three of
-    the six running fixers touch `coordinator.py`, against a cap of two, while
-    no coordinator pull request was measured open. The plan records that set
-    in `generated.inherited_coordinator` (cap, groups, whether it exceeds the
-    cap) and `--check` refuses a plan whose record is missing or disagrees
-    with its groups: the excess is stated, not hidden, and never counted as a
-    cap the plan chose to breach.
+    The coordinator cap is enforced on the groups the PLAN dispatches, apart
+    from exempted critical-path groups. The inherited in-progress set can itself
+    exceed it -- on 2026-10-20 three of the six running fixers touch
+    `coordinator.py`, against a cap of two, while no coordinator pull request
+    was measured open. The plan records that set in
+    `generated.inherited_coordinator` (cap, groups, whether it exceeds the cap).
+    `--check` refuses a plan whose record is missing or disagrees with its
+    groups: the excess is stated, not hidden, and never counted as a cap the
+    plan chose to breach.
 
     Merges are batched. A finished group waits up to `batch_window_minutes`
     for a partner; then the batch lands and its slots free. One batch pays one
@@ -48,60 +54,70 @@ The schedule
     shares that cost where k separate merges pay it k times. The window is the
     wall-time price of that sharing and the summary reports it.
 
-    A patch stamp is cut once `stamp_every` production groups have merged
-    since the last one. A stamp never blocks a dispatch; it pays its own gate
-    run, because `stamp.py` pushes to main. The programme closes with one
-    `round-close` stamp: round N's major, vN.0.0 (decision 0016), assigned by
-    `stamp.next_version` -- the rule `stamp.py --round-close N` runs -- from
-    the round the roster's path names, so the plan and the stamp cannot
-    disagree on it; a roster naming no round refuses, never defaults.
+    A minor stamp is cut on every production `feature` group (`kind ==
+    "feature"`), absorbing any pending production fixes. A patch stamp is
+    cut once `stamp_every` production fixes have merged since the last stamp;
+    non-stamp kinds (docs, instruments, finders, records, triage) do not
+    advance the counter. Interim versions are assigned by `stamp.next_version`.
+    A stamp never blocks a dispatch; it pays its own gate run, because
+    `stamp.py` pushes to main. The programme closes with one `round-close`
+    stamp: round N's major, vN.0.0 (decision 0016). `stamp.next_version` --
+    the rule `stamp.py --round-close N` runs -- assigns it from the round the
+    roster's path names, so the plan and the stamp cannot disagree on it; a
+    roster naming no round refuses, never defaults.
 
 Why it checks what it checks
     A schedule that violates a cap is not a plan. `--check` refuses (exit 1)
-    on: more than `slots` in flight at any instant; more than `seats` working
-    at any instant; more than `coordinator_cap` PLANNED groups in flight
-    touching `coordinator.py`, or an inherited coordinator record that is
-    missing or disagrees with the groups; a dependency that finishes after its
-    dependent starts (an inherited in-progress group that started before its
-    dependency is recorded in `generated.inherited_dependency_violations`, not
-    refused -- the replan cannot undo it); a stamp cadence breach; a wave
-    opening while the open-PR cap is full; a summary that disagrees with the
-    groups it summarises; a STALE plan -- one whose `generated.roster_blob`
-    is not the roster's blob at its `roster_ref` now (`stale_reason`, the
-    rule the page renderer `tools/audit/seat/plan_page.py` refuses on too).
-    A schedule computed from a roster that has since moved is not the plan
-    either, and before this rule `--check` printed PLAN OK on one.
+    on a planned dispatch while `slots` groups are already in flight or `seats`
+    already working. Exempt critical-path groups are not counted. It refuses
+    more than `coordinator_cap` PLANNED groups in flight touching
+    `coordinator.py`, those marked `exempt_coordinator` apart; an inherited coordinator record that is
+    missing or disagrees with the groups. It refuses a dependency that finishes
+    after its dependent starts. An inherited in-progress group that started
+    before its dependency is recorded in
+    `generated.inherited_dependency_violations`, not refused -- the replan
+    cannot undo it. It refuses a stamp cadence breach; a wave opening with more
+    than `slots` planned groups in flight. It refuses a summary whose
+    `batches`, `stamps`, `groups_open`, `closure_conditions` or `closure`
+    disagrees with the plan, and a STALE plan. A plan is stale when its
+    `generated.roster_blob` is not the roster's blob now, at `--roster-ref` or
+    else the plan's own `roster_ref`. One pinning no blob, or whose roster cannot
+    be read, is refused too (`stale_reason`, the rule the page renderer
+    `tools/audit/seat/plan_page.py` refuses on too). A schedule computed from a roster that has since moved is
+    not the plan either, and before this rule `--check` printed PLAN OK on one.
     `--self-test` plants each violation and proves the refusal fires.
 
 Token capacity (tvofi 2026-12-06/07)
     `--capacity FILE` (else `$HPO_CAPACITY`) names the owner's capacity file:
     run windows by account, pause windows with a reason, the accounts' use,
     resets and burn. The schedule is drawn in seat time, where a pause has no
-    length; a pause cuts every running seat and each cut costs the file's
-    `straddle_resume_minutes` (default STRADDLE_RESUME_MINUTES, not measured);
-    a group not yet started that a pause would cut waits for the next window
+    length. A pause cuts every running seat and each cut costs the file's
+    `straddle_resume_minutes` (default STRADDLE_RESUME_MINUTES, not measured).
+    A group not yet started that a pause would cut waits for the next window
     when the wait costs no more than the cut, and its slot goes to the next
     group in priority order. `apply_capacity` then moves every instant past
     the pauses before it and restates the slack in wall hours. No group work
-    lies in a pause: each group gains `segments`, its wall intervals with the
+    lies in a pause. Each scheduled group gains `segments`, its wall intervals with the
     pauses it crosses cut out, a start at a pause's start moves to its end, and
     a group crossing a pause ends that pause's length later. The plan
     gains `capacity` (pauses, runs, accounts, burn, exhaustion, the closure
-    without pauses, the groups cut and deferred) and, with `--group-costs FILE`
+    without pauses, the groups cut and deferred). With `--group-costs FILE`
     (else `$HPO_GROUP_COSTS`, written by `tools/plan/group_costs.py`, read and
-    never imported), the per-window allocation of estimated cost against each
-    window's budget. Without a capacity file none of this runs and the plan is
-    byte-identical to one drawn without the option.
+    never imported), it also gains the per-window allocation of estimated cost
+    against each window's budget. Without a capacity file none of this runs and
+    the plan is byte-identical to one drawn without the option.
 
 plan.json shape
-    schema; generated {roster_ref, roster_blob, start, version, round, durations,
-    model {sizes_hours, live_remaining_fraction, sizes_provenance}, caps,
-    inherited_coordinator, inherited_dependency_violations}; summary {closure,
-    wall_hours, ci_minutes, batches, stamps, ...}; critical_path [group...];
-    groups {name: {wave, start, finish, slot, duration_minutes, size, lane,
-    tier, level, live, inherited, coordinator, batch, stamp, after}}; waves [{wave,
-    opens, drains, stamp, batch, groups}]; batches [{id, at, groups}]; stamps
-    [{version, at, kind, batch, carries}].
+    The main keys, not all of them: `build_plan` writes more, and `--capacity` and a
+    next round add their own. It holds `schema`. `generated` holds {roster_ref, roster_blob, start, version,
+    round, durations, model {sizes_hours, live_remaining_fraction,
+    sizes_provenance}, caps, inherited_coordinator,
+    inherited_dependency_violations}. `summary` holds {closure, wall_hours,
+    ci_minutes, batches, stamps, ...} and `critical_path` is [group...].
+    `groups` is {name: record}, an open group's record holding {wave, start, finish, slot, duration_minutes, size, lane,
+    tier, level, live, inherited, coordinator, batch, stamp, after}. `waves` is
+    [{wave, opens, drains, stamp, batch, groups}]. `batches` is
+    [{id, at, groups}] and `stamps` is [{version, at, kind, batch, carries}].
 """
 
 from __future__ import annotations
@@ -130,7 +146,7 @@ import shards  # noqa: E402 -- the one owner of the fast lane's job names, shard
 SELF = "tools/plan/replan.py"
 
 # Production lanes cut a stamp. Instrument, Replay and Docs work does not, on
-# the owner's cadence ("a patch stamp after roughly five production groups").
+# the owner's cadence: a patch stamp every `DEFAULT_CAPS["stamp_every"]` fixes.
 LANES = ("Learners", "Core model", "Product UX", "Replay", "Instruments", "Docs")
 PRODUCTION = ("Learners", "Core model", "Product UX")
 
@@ -147,8 +163,30 @@ DEFAULT_CAPS = {
     "slots": 20,             # open pull requests: the owner's cap since 2026-11-07
     "seats": 20,             # fixers working: one per open pull request
     "coordinator_cap": 2,    # open pull requests touching coordinator.py
-    "stamp_every": 3,        # production groups per patch stamp (tvofi 2026-10-26)
+    "stamp_every": 4,        # production batches/PRs per patch stamp (RULINGS.md 2026-11-09: 3-5 PRs; 1 feature -> minor)
+    "stamp_unit": "batches", # "batches" (never split a joined batch) or "groups" (legacy)
 }
+#: Kinds that never trigger or advance a release stamp even when their lane
+#: falls in PRODUCTION (for example, comment/doc sweeps or catchup finders).
+NON_STAMP_KINDS = ("doc", "docs", "instrument", "policy", "rca", "tooling",
+                   "finder", "record", "triage")
+
+
+def stamp_role(group: dict, lane_name: str | None = None) -> str | None:
+    """What a merged group does to the release stamp cadence: `'feature'`
+    (triggers a minor stamp), `'fix'` (counts toward the patch cadence), or
+    None (non-production, docs, instrument, finder, record or triage work)."""
+    ln = lane_name if lane_name is not None else roster_lane(group)
+    if ln not in PRODUCTION:
+        return None
+    kind = group.get("kind")
+    if kind == "feature":
+        return "feature"
+    if kind in NON_STAMP_KINDS:
+        return None
+    return "fix"
+
+
 #: Where DEFAULT_CAPS' slots and seats come from, recorded in every plan that
 #: uses them: a plan drawn at a cap nobody chose must say whose cap it is.
 CAPS_PROVENANCE = ("tvofi 2026-11-07 (#201 comment 6707334933, superseding 6544047621): "
@@ -297,9 +335,9 @@ def roster_lane(group: dict) -> str:
     """The lane a group is drawn in and counted under for the stamp cadence.
 
     Ported from the out-of-tree renderer this replaces, which was the only
-    definition: `kind` first, then the group's own name, then the files it
-    owns, then a tool-landing kind or roster `class` (the signal `work_class`
-    prices); only a group none of these places is core
+    definition. It tries rules on the group's name and `kind` first, then the files
+    it owns, then a tool-landing kind or roster `class` (the signal
+    `work_class` prices). Only a group none of these places is core
     model work (tvofi 2026-11-06: instrument and CI fixes were drawn there).
     """
     g = group["group"]
@@ -357,8 +395,8 @@ def dependency_graph(G: dict, legacy: dict | None = None) -> tuple[dict, set, se
     An `after` edge to a done group is satisfied and drops out. An `after`
     naming no group in the roster is refused: silently dropping it would make
     a dependency look met when the roster has a typo. A discharged group
-    (`roster_lib.discharged` over `legacy`, the roster's cut-over carries: a
-    merged `carries-open` group every carry of which is marked) is done here:
+    (`roster_lib.discharged` over `legacy`, the roster's cut-over carries) is a
+    merged `carries-open` group every carry of which is marked or legacy. It is done here:
     no fixer work is left, so it takes no slot and clears its after-edges
     (tvofi 2026-11-07, proposal 1).
     """
@@ -447,18 +485,19 @@ def critical_path(deps: dict, dur: dict, order: list) -> list:
     return chain
 
 
-#: The owner's priority order, as tiers. 1 main (a red main or a main fix):
-#: it blocks every merge, the top tier's included. 2 hotfixes (user-reported
-#: production findings): "all accepted outside issues or contributions should
-#: be prioritized higher than audit or owner submitted ones unless i call the
-#: owner one a hotfix" (tvofi 2026-11-07, triage P420). 3 the top tier (tvofi
-#: 2026-11-08: "landing the outside requests, and landing the critical path
-#: ... All of them have top priority ... in no particular order"): an
-#: outside request (`roster_lib.is_outside`) or the critical path, ordered
-#: among themselves by height alone; 11-08 keeps the 11-07 hotfix exception
-#: (mandate 6715477401). Below it the standing order (2026-10-30) continues:
-#: 4 production work and instruments saving SAVING_TIER_HOURS or more, 5
-#: every other instrument, ranked by its savings.
+#: The owner's priority order, as tiers. Tier 1 is main (a red main or a main
+#: fix): it blocks every merge, the top tier's included. Tier 2 is hotfixes
+#: (user-reported production findings). The owner's words (tvofi 2026-11-07,
+#: triage P420): "all accepted outside issues or contributions should be
+#: prioritized higher than audit or owner submitted ones unless i call the
+#: owner one a hotfix". Tier 3 is the top tier (tvofi 2026-11-08): "landing the
+#: outside requests, and landing the critical path ... All of them have top
+#: priority ... in no particular order". It holds an outside request
+#: (`roster_lib.is_outside`) or the critical path, ordered among themselves by
+#: height alone. 11-08 keeps the 11-07 hotfix exception (mandate 6715477401).
+#: Below it the standing order (2026-10-30) continues. Tier 4 is production
+#: work and instruments saving SAVING_TIER_HOURS or more. Tier 5 is every other
+#: instrument, ranked by its savings.
 TIER_MAIN, TIER_HOTFIX, TIER_TOP, TIER_PRODUCTION_WORK, TIER_INSTRUMENT = 1, 2, 3, 4, 5
 SAVING_TIER_HOURS = 12.0
 #: Each tier in words, for a reader of `tier` (the plan page's legend).
@@ -474,12 +513,12 @@ TIER_LEGEND = {
 def dispatch_tier(group: dict, on_cp: bool, savings: float | None) -> tuple[int, str]:
     """(tier, the roster fields that decided it) for one open group.
 
-    Read from the roster alone: `kind` "main" or a `-MAIN-FIX`/`-MAIN-RED`
-    name is main; `roster_lib.is_hotfix` (the `hotfix` flag or a HOTFIX name, of
-    any work class) is a hotfix; `on_cp` (`critical_path()`'s output, never a
+    Read from the group's roster fields and the two arguments. `kind` "main" or a `-MAIN-FIX`/`-MAIN-RED`
+    name is main. `roster_lib.is_hotfix` (the `hotfix` flag or a HOTFIX name, of
+    any work class) is a hotfix. `on_cp` (`critical_path()`'s output, never a
     stored list) or a `source` of outside (`roster_lib.is_outside`, never a
-    list of names) is the top tier; `work_class` production, or an
-    instrument whose `savings` is at least SAVING_TIER_HOURS, is the
+    list of names) is the top tier. `work_class` production, or
+    any other work whose `savings` is at least SAVING_TIER_HOURS, is the
     production tier; else the instrument tier.
     """
     g, k = group["group"], group.get("kind")
@@ -544,13 +583,13 @@ def group_hours(group: dict, durations: dict, is_live: bool, where: str,
     """(hours of work left, the basis in words) for one open group.
 
     carries-open: ceil(open carries / carries_per_part) parts of
-        carry_part_hours -- zero open carries plan zero (the record step);
+        carry_part_hours -- zero open carries plan zero (the record step).
     otherwise: first_round_hours (by class where measured, else the size)
-        + (review_rounds - 1) * round_hours, + carry_hours per carry above
+        + (review_rounds - 1) * round_hours. Add carry_hours per carry above
         the size's carry_baseline (a carry absorbed after sizing is work the
-        size did not price), times live_remaining_fraction for a working
-        fixer. A durations file without the measured fields falls back to
-        sizes_hours alone. An unmeasured size is refused: a hand-written
+        size did not price). A working fixer's figure is then multiplied by
+        live_remaining_fraction. A durations file without the measured fields
+        falls back to sizes_hours alone. An unmeasured size is refused: a hand-written
         duration would be a fabricated measurement, and a KeyError from
         inside the schedule names neither the group nor the roster.
     A group carrying an owner-stated price (`roster_lib.owner_price`) plans
@@ -623,8 +662,9 @@ SIZE_ORDER = ("XS", "S", "M", "L", "XL")
 
 
 def model_refusals(model: dict) -> list:
-    """Why a duration model is not the measured one, or [] if it is: the
-    review rounds and the held stage are modelled explicitly, and no larger
+    """Why a duration model is not the measured one, or [] if it is.
+
+    The review rounds and the held stage are modelled explicitly, and no larger
     size plans shorter than a smaller one (the 2026-10-18 model planned S at
     13.1 h above M at 11.4 h)."""
     bad = [f"model: {k} is not recorded (re-derive with --measure-sizes)"
@@ -911,7 +951,7 @@ def selftest_model() -> int:
            and all(po["groups"][n]["tier_reason"] for n in keys), keys)
     # A critical-path tail (B, 18 h left) against a taller hotfix (H, 24 h):
     # the hotfix outranks the critical path, so H takes the one free slot at
-    # once, and A, the path's head, still starts with it, exempt from the cap.
+    # once. A, the path's head, still starts with it, exempt from the cap.
     tail = build_plan({"groups": [grp("A", "L", "instrument"),
                                   grp("B", "S", "instrument", after=["A"]),
                                   grp("H", "M", "bug", hotfix=True)]}, M, dict(caps1, slots=1), start, "v1.0.0", round_n=2)
@@ -1044,11 +1084,11 @@ def production_groups_since(commits: list, G: dict) -> list:
     """Production groups with a substantive `custom_components` change since
     the last tag, once each however many pull requests they took.
     `commits`: [{"subject": str, "diff": the change against the first parent
-    of custom_components}]. A group is named by a merge's topic branch, as
-    `topic_evidence` matches one (main's merges read "Merge pull request #N
-    from tvofi/fix/<topic>"; a part branch `<topic>-p2` extends its group's
-    topic at a `-` boundary), else by the longest roster group name in the
-    subject (a squash)."""
+    of custom_components}]. A group is named by a merge's topic branch, else by
+    the longest roster group name in the subject (a squash, or a branch naming no
+    group's topic). Main's merges read "Merge pull request #N from
+    tvofi/fix/<topic>"; a part branch `<topic>-p2` extends its group's topic at
+    a `-` boundary."""
     by_topic = {t: n for n in G for t in topics_of(G[n])}
     out: dict = {}
     for c in commits:
@@ -1084,11 +1124,59 @@ def git_commits_since_tag(repo: str) -> list:
     return out
 
 
+def _batch_dag_edges(open_: set, deps: dict, jb_of: dict, jb_members: dict,
+                     dur_h: dict) -> dict:
+    """External dependencies per open group, collapsing intra-batch edges and
+    breaking any supernode cycle introduced when roster `after` edges straddle
+    already-joined batches (preferring edges from earlier/smaller batches)."""
+    ext = {n: [a for a in deps[n] if not (n in jb_of and jb_of.get(a) == jb_of[n])]
+           for n in open_}
+    if not jb_members:
+        return ext
+    node_of = lambda n: jb_of[n] if n in jb_of else f"solo:{n}"
+    nodes = sorted({node_of(n) for n in open_})
+    # Weight each supernode by max member duration so cycle breaking preserves natural flow.
+    weight = {}
+    for nd in nodes:
+        mems = jb_members[nd] if nd in jb_members else [nd[5:]]
+        weight[nd] = (max((dur_h.get(m, 0.0) for m in mems), default=0.0), nd)
+    # Build supernode adjacency (pred -> succ) and drop back-edges in DFS order.
+    adj: dict[str, set[str]] = {nd: set() for nd in nodes}
+    for n, ps in ext.items():
+        sn = node_of(n)
+        for p in ps:
+            sp = node_of(p)
+            if sp != sn:
+                adj[sp].add(sn)
+    state: dict[str, int] = {}
+    dropped: set[tuple[str, str]] = set()
+
+    def dfs(u: str) -> None:
+        state[u] = 1
+        for v in sorted(adj[u], key=lambda x: weight[x]):
+            if state.get(v) == 1:
+                dropped.add((u, v))
+            elif state.get(v) is None:
+                dfs(v)
+        state[u] = 2
+
+    for nd in sorted(nodes, key=lambda x: weight[x]):
+        if nd not in state:
+            dfs(nd)
+    if not dropped:
+        return ext
+    return {n: [a for a in ps if (node_of(a), node_of(n)) not in dropped]
+            for n, ps in ext.items()}
+
+
 def build_plan(roster: dict, durations: dict, caps: dict, start: dt.datetime,
                version: str, roster_ref: str = "", roster_blob: str = "",
                roster_path: str = "", *, round_n: int, since_tag: list | None = None,
                evidence: dict | None = None, legacy: dict | None = None,
-               capacity: dict | None = None) -> dict:
+               capacity: dict | None = None, joined_batches: list | None = None,
+               speculative: set | None = None, remerge_minutes: int = 0,
+               merge_cadence_minutes: int | dict = 0,
+               already_merged: set | None = None) -> dict:
     closing, why = closure_version(version, round_n)
     if why:
         raise PlanError(f"the round-close stamp: {why}")
@@ -1109,12 +1197,12 @@ def build_plan(roster: dict, durations: dict, caps: dict, start: dt.datetime,
     deps_post = {n: deps[n] for n in post}
     deps = {n: deps[n] for n in open_}
     order = topo_order(deps)
-    children = children_of(deps)
     size_hours = durations["sizes_hours"]
     live_fraction = float(durations.get("live_remaining_fraction", 0.7))
     batch_window = int(durations.get("batch_window_minutes", 20))
     stamp_lead = int(durations.get("stamp_lead_minutes", 60))
     closure_lead = int(durations.get("closure_lead_minutes", 120))
+    claim_epoch_lead = int(durations.get("claim_epoch_stamp_lead_minutes", 15))
 
     lane = {n: roster_lane(G[n]) for n in G}
     coord = {n: touches_coordinator(G[n]) for n in open_}
@@ -1122,7 +1210,7 @@ def build_plan(roster: dict, durations: dict, caps: dict, start: dt.datetime,
     design_only: set = set()
     demoted: set = set()
     if evidence is not None:
-        # Liveness by evidence, not by the stage word (carries 0, 3): an open
+        # Liveness by evidence, not by the stage word (carries 0, 3). An open
         # pull request is live (credit); a design ref with no build starts at
         # t=0 without credit; a stage-word live group with neither a work ref
         # nor a pull request is pending. Offline: the listing is a saved file.
@@ -1144,15 +1232,41 @@ def build_plan(roster: dict, durations: dict, caps: dict, start: dt.datetime,
     # A held group with nothing left owes only its record step: it is
     # started at the replan instant like a working one and holds no slot wait.
     settled = {n for n in open_ if n not in live and dur_h[n] == 0}
+    merged_now = set(already_merged or ()) & open_
+    if merged_now:
+        settled |= merged_now
+        for n in merged_now:
+            dur_h[n] = 0.0
     dur_min = {n: 0 if n in settled else max(1, int(round(dur_h[n] * 60))) for n in open_}
-    height = heights(deps, dur_h, order)
-    lvl = levels(deps, order)
+
+    # Joined batches (pre-joined multi-group PRs / handoff batches): members
+    # share one merge barrier and collapse intra-batch `after` edges.
+    jb_specs: dict[str, dict] = {}
+    jb_members: dict[str, list[str]] = {}
+    jb_of: dict[str, str] = {}
+    for idx, spec in enumerate(joined_batches or []):
+        mems = [m for m in dict.fromkeys(spec.get("groups") or [])
+                if m in open_ and m not in jb_of and m not in merged_now]
+        if not mems:
+            continue
+        jk = str(spec.get("key") or spec.get("label") or f"jb-{idx + 1}")
+        while jk in jb_specs:
+            jk = f"{jk}-{idx + 1}"
+        jb_specs[jk] = dict(spec)
+        jb_members[jk] = sorted(mems)
+        for m in mems:
+            jb_of[m] = jk
+    ext_deps = _batch_dag_edges(open_, deps, jb_of, jb_members, dur_h)
+    sched_order = topo_order(ext_deps) if jb_members else order
+    children = children_of(ext_deps)
+    height = heights(ext_deps, dur_h, sched_order)
+    lvl = levels(ext_deps, sched_order)
 
     # The owner's dispatch priority, derived from this replan's graph. `crit`
     # is `critical_path()`'s output, never a stored list. `savings` is a
     # roster field; a value that is not a number is refused rather than
     # silently treated as absent.
-    cp = critical_path(deps, dur_h, order)
+    cp = critical_path(ext_deps, dur_h, sched_order)
     crit = set(cp)
     savings: dict = {}
     for n in open_:
@@ -1173,22 +1287,43 @@ def build_plan(roster: dict, durations: dict, caps: dict, start: dt.datetime,
     seats = int(caps["seats"])
     coord_cap = int(caps["coordinator_cap"])
     every = int(caps["stamp_every"])
+    stamp_unit = str(caps.get("stamp_unit") or "groups")
+    if stamp_unit not in ("batches", "groups"):
+        raise PlanError(f"unknown stamp_unit {stamp_unit!r} (expected 'batches' or 'groups')")
+
+    spec_set = (set(speculative or ()) & open_) - settled
+    # Any joined batch where at least one member is speculative starts together
+    # at t=0 for remaining work while strictly obeying external `after:` merges.
+    for jk, mems in jb_members.items():
+        if any(m in spec_set for m in mems):
+            spec_set.update(m for m in mems if m not in settled)
+
+    def _remerge_min(n: str) -> int:
+        if n in jb_of and jb_specs[jb_of[n]].get("remerge_minutes") is not None:
+            return int(jb_specs[jb_of[n]]["remerge_minutes"])
+        return int(remerge_minutes)
+
+    def _cadence_min(track: str | None) -> int:
+        if isinstance(merge_cadence_minutes, dict):
+            return int(merge_cadence_minutes.get(track or "B",
+                       merge_cadence_minutes.get("default", 0)))
+        return int(merge_cadence_minutes or 0)
 
     slot_of = {n: None for n in open_}
     start_t: dict = {}
     merged_t: dict = {}
     work_end: dict = {}
-    running: dict = {}          # n -> (slot, work_end)
-    finished: dict = {}         # n -> work_end, waiting for its batch
-    inherited = set()           # started groups in flight at the replan instant
-    # A started group -- a working fixer, or a held group with nothing left
-    # but its record step -- already holds its pull request: it starts the
-    # moment its `after` groups have merged, past the slot and coordinator
-    # caps (which bind new dispatches), and is never queued behind them.
-    started = live | settled | design_only
-    released = {n: 0 for n in open_ if not deps[n]}   # n -> when it became ready
+    running: dict = {}          # n -> (slot, work_end).
+    finished: dict = {}         # n -> work_end, waiting for its batch.
+    inherited = set()           # started groups in flight at the replan instant.
+    # A started group is a working fixer, a speculatively built group, a held
+    # group with nothing left but its record step, or a design-only group. It
+    # is not a new dispatch: it starts past the slot and coordinator caps
+    # (which bind new dispatches), and is never queued behind them.
+    started = live | settled | design_only | spec_set
+    released = {n: 0 for n in open_ if not ext_deps[n] or n in spec_set or n in settled}
     coord_held: set = set()     # ready groups the coordinator cap passed over
-    ready = {n for n in open_ if not deps[n]}
+    ready = set(released)
     pending = set(open_)
     batch_rows: list = []
     stamps: list = []
@@ -1197,19 +1332,22 @@ def build_plan(roster: dict, durations: dict, caps: dict, start: dt.datetime,
     # Only a DONE group is credit: one still open merges inside this plan and
     # is counted there, so crediting it too would count it twice (carry 9).
     credit = [n for n in dict.fromkeys(since_tag or [])
-              if n in G and lane[n] in PRODUCTION and n in done]
+              if n in G and stamp_role(G[n], lane[n]) == "fix" and n in done]
     carry: list = list(credit)
+    prod_batches_carry = len(credit)
     stamp_by_group: dict = {}
-    patch = 0
+    cur_version = version
+    next_merge_at = 0
     overflow_base = slots + 100
-    exempt: set = set()         # critical-path groups started past the slots cap
-    exempt_coord: set = set()   # ... or past the coordinator cap
+    exempt: set = set()         # critical-path groups started past the slots cap.
+    exempt_coord: set = set()   # The same, past the coordinator cap.
     # Token capacity (`capacity_bounds`): the seat-time minutes at which a
     # pause cuts every running seat, what a cut costs, and whether a group
     # that would be cut waits for the next window instead. None: no pauses.
     cap_run = capacity_bounds(capacity, start) if capacity else None
     cuts: dict = {}             # n -> pauses its work is cut by
     deferred: set = set()       # groups the capacity rule held to the next window
+    use_batch_queue = bool(jb_members or spec_set or merge_cadence_minutes)
 
     def work_span(n: str, t: int) -> int:
         """Seat minutes from a start at `t` to the end of the work: its
@@ -1244,12 +1382,19 @@ def build_plan(roster: dict, durations: dict, caps: dict, start: dt.datetime,
             return None
         return next((s for s in range(slots) if s not in used), None)
 
-    def held_slot() -> int:
-        # A started group's slot: the lowest free index, past the cap if the
-        # started set alone exceeds it.
-        used = ({s for s, _ in running.values()} | {slot_of[n] for n in finished})
+    jb_slot: dict[str, int] = {}
+
+    def held_slot(n: str | None = None) -> int:
+        # A started group's slot: joined-batch members share one slot (1 PR = 1 slot);
+        # otherwise the lowest free index, past the cap if every slot under it is in use.
+        if n is not None and n in jb_of and jb_of[n] in jb_slot:
+            return jb_slot[jb_of[n]]
+        used = ({s for s, _ in running.values()} | {slot_of[m] for m in finished})
         used = {s for s in used if s < overflow_base}
-        return next(s for s in range(len(used) + 1) if s not in used)
+        s = next(x for x in range(len(used) + 1) if x not in used)
+        if n is not None and n in jb_of:
+            jb_slot[jb_of[n]] = s
+        return s
 
     def in_flight_coord() -> int:
         return sum(1 for n in list(running) + list(finished) if coord[n])
@@ -1271,6 +1416,44 @@ def build_plan(roster: dict, durations: dict, caps: dict, start: dt.datetime,
                 best = (key, n)
         return None if best is None else best[1]
 
+    def _ready_units(now_t: int):
+        """Units in `finished` whose external deps have all merged, with
+        their earliest legal merge time (remerge + cadence)."""
+        units = []
+        seen_jb: set[str] = set()
+        for n in sorted(finished):
+            jk = jb_of.get(n)
+            if jk is not None:
+                if jk in seen_jb:
+                    continue
+                seen_jb.add(jk)
+                mems = jb_members[jk]
+                if not all(m in finished for m in mems):
+                    continue
+                if not all(a in merged_t for m in mems for a in ext_deps[m]):
+                    continue
+                spec = jb_specs[jk]
+                m_ready = max(finished[m] for m in mems)
+                pred_ends = [merged_t[a] + _remerge_min(m) for m in mems
+                             for a in ext_deps[m]
+                             if merged_t[a] > 0 and (m in spec_set or start_t[m] < merged_t[a])]
+                eat = max([m_ready] + pred_ends)
+                non_settled = any(m not in settled for m in mems)
+                if non_settled:
+                    eat = max(eat, next_merge_at)
+                units.append((eat, mems, spec, non_settled))
+            else:
+                if not all(a in merged_t for a in ext_deps[n]):
+                    continue
+                pred_ends = [merged_t[a] + _remerge_min(n) for a in ext_deps[n]
+                             if merged_t[a] > 0 and (n in spec_set or start_t[n] < merged_t[a])]
+                eat = max([finished[n]] + pred_ends)
+                non_settled = n not in settled
+                if non_settled:
+                    eat = max(eat, next_merge_at)
+                units.append((eat, [n], None, non_settled))
+        return units
+
     t = 0
     guard = 0
     while pending or running or finished or ready:
@@ -1284,7 +1467,7 @@ def build_plan(roster: dict, durations: dict, caps: dict, start: dt.datetime,
         #    dependency; one waiting on a dependency starts when it merges --
         #    the only reason a started group is deferred.
         for n in sorted((n for n in ready if n in started), key=priority):
-            s = held_slot()
+            s = held_slot(n)
             start_t[n] = t
             slot_of[n] = s
             work_end[n] = t + work_span(n, t)
@@ -1293,7 +1476,7 @@ def build_plan(roster: dict, durations: dict, caps: dict, start: dt.datetime,
                 inherited.add(n)
             ready.discard(n)
             pending.discard(n)
-        # The real slots go in the dispatch order over every ready group, so a
+        # The real slots go in the dispatch order over every ready group. So a
         # tier above the critical path (main, hotfix) takes a free slot ahead
         # of it, and an outside group, which shares the critical path's top
         # tier unordered (tvofi 2026-11-08), wins one by height.
@@ -1309,9 +1492,9 @@ def build_plan(roster: dict, durations: dict, caps: dict, start: dt.datetime,
             ready.discard(n)
             pending.discard(n)
         # A ready critical-path group the slots left waiting starts now
-        # whatever the cap, as dispatch does (orchestrator.md section 5), on an
-        # overflow slot (a free one only when the coordinator cap held the
-        # pick above), and is exempt from the cap.
+        # whatever the cap, as dispatch does (orchestrator.md section 5). It
+        # takes an overflow slot and is exempt from the slot cap, or a free slot
+        # when the coordinator cap held the pick above.
         while True:
             n = pick(sorted(x for x in ready if x in crit), t, cap_exempt=True)
             if n is None:
@@ -1328,6 +1511,26 @@ def build_plan(roster: dict, durations: dict, caps: dict, start: dt.datetime,
             running[n] = (s, work_end[n])
             ready.discard(n)
             pending.discard(n)
+        # Deadlock prevention when speculative batches sit in `finished` waiting on
+        # a non-speculative `ready` predecessor while slots are full: admit any
+        # ready group that unblocks waiting finished work on an overflow slot.
+        if use_batch_queue and ready and not running and finished and not _ready_units(t):
+            while ready:
+                m = pick(sorted(ready), t, cap_exempt=True)
+                if m is None:
+                    break
+                if coord[m] and in_flight_coord() >= coord_cap:
+                    exempt_coord.add(m)
+                s = free_slot()
+                if s is None:
+                    s = overflow_base + len(start_t)
+                    exempt.add(m)
+                start_t[m] = t
+                slot_of[m] = s
+                work_end[m] = t + work_span(m, t)
+                running[m] = (s, work_end[m])
+                ready.discard(m)
+                pending.discard(m)
 
         held_for = sorted({w for n in ready if (w := waits_for_window(n, t)) is not None})
         if not running and not finished and not held_for:
@@ -1337,7 +1540,13 @@ def build_plan(roster: dict, durations: dict, caps: dict, start: dt.datetime,
         #    (or the window a capacity-held group waits for).
         events = [we for _, we in running.values()] + held_for[:1]
         if finished:
-            events.append(min(finished.values()) + batch_window)
+            if use_batch_queue:
+                for eat, _, _, _ in _ready_units(t):
+                    events.append(eat)
+            else:
+                events.append(min(finished.values()) + batch_window)
+        if not events:
+            break
         t = max(t, min(events))
 
         # 3. Move finished work into the merge pool.
@@ -1345,51 +1554,144 @@ def build_plan(roster: dict, durations: dict, caps: dict, start: dt.datetime,
             del running[n]
             finished[n] = work_end[n]
 
-        # 4. Close the batch when its window has elapsed, when a group is
-        #    waiting for a slot it would free, or when nothing else can happen.
-        #    Only the first of those costs wall time; a batch that is held
-        #    while every slot is busy with work and no ready group waits is
-        #    sharing a gate run for free. Slots free and dependents release at
-        #    this instant.
-        waiting = bool(ready) and (free_slot() is None or pick(sorted(ready), t) is None)
-        if finished and (waiting or t >= min(finished.values()) + batch_window
-                         or (not running and not ready and not pending)):
-            batch = sorted(finished, key=lambda n: (work_end[n], n))
+        def _commit_batch(batch: list, spec: dict | None, non_settled: bool) -> None:
+            nonlocal cur_version, prod_batches_carry, next_merge_at, carry
             for n in batch:
                 merged_t[n] = t
                 finished.pop(n)
             bid = len(batch_rows) + 1
-            batch_rows.append({"id": bid, "at": t, "groups": batch})
+            row = {"id": bid, "at": t, "groups": batch}
+            if spec:
+                if spec.get("label"):
+                    row["label"] = spec["label"]
+                if spec.get("pr") is not None:
+                    row["pr"] = spec["pr"]
+                if spec.get("track"):
+                    row["track"] = spec["track"]
+                if spec.get("claim_epoch"):
+                    row["claim_epoch"] = True
+                row["joined"] = True
+            if not non_settled:
+                row["settled_only"] = True
+            batch_rows.append(row)
+            if non_settled:
+                trk = (spec or {}).get("track")
+                if not trk and len(batch) == 1:
+                    trk = "A" if lane[batch[0]] not in PRODUCTION else "B"
+                cad = _cadence_min(trk)
+                if cad > 0:
+                    next_merge_at = max(next_merge_at, t + cad)
             # carries are recorded in the order `check_plan` reads merges:
             # by merge instant, then name -- a batch's members share the
             # instant, so their order inside it is the name order
-            for n in sorted(batch):
-                if lane[n] in PRODUCTION:
-                    carry.append(n)
-                    while len(carry) >= every:
-                        patch += 1
-                        v = bump(version, patch)
-                        cut, carry = carry[:every], carry[every:]
+            if stamp_unit == "groups":
+                for n in sorted(batch):
+                    role = stamp_role(G[n], lane[n])
+                    if role == "feature":
+                        carry.append(n)
+                        cur_version = _next_stamp_version(cur_version, "minor")
+                        cut, carry = carry, []
                         # Stamps are serial: each waits for main's Tests to
                         # pass and pushes, so the next is cut a stamp_lead
-                        # after it, never at the same instant -- a batch that
-                        # lands 2*every production groups cuts two stamps an
-                        # hour apart, not two on one minute (#4172).
+                        # after it, never at the same instant (#4172).
                         at = max([t + stamp_lead] + [s["at"] + stamp_lead for s in stamps[-1:]])
-                        stamps.append({"version": v, "at": at,
-                                       "carries": cut, "kind": "patch",
+                        stamps.append({"version": cur_version, "at": at,
+                                       "carries": cut, "kind": "minor",
                                        "batch": bid})
                         for c in cut:
-                            stamp_by_group[c] = v
+                            stamp_by_group[c] = cur_version
+                    elif role == "fix":
+                        carry.append(n)
+                        while len(carry) >= every:
+                            cur_version = _next_stamp_version(cur_version, "patch")
+                            cut, carry = carry[:every], carry[every:]
+                            at = max([t + stamp_lead] + [s["at"] + stamp_lead for s in stamps[-1:]])
+                            stamps.append({"version": cur_version, "at": at,
+                                           "carries": cut, "kind": "patch",
+                                           "batch": bid})
+                            for c in cut:
+                                stamp_by_group[c] = cur_version
+            else:
+                stamped_in_batch = [
+                    (n, role) for n in sorted(batch)
+                    if (role := stamp_role(G[n], lane[n])) is not None
+                ]
+                if stamped_in_batch:
+                    carry.extend(n for n, _ in stamped_in_batch)
+                    has_feature = any(role == "feature" for _, role in stamped_in_batch)
+                    if non_settled:
+                        prod_batches_carry += 1
+                    is_epoch = bool((spec or {}).get("claim_epoch"))
+                    more_prod = any(
+                        stamp_role(G[m], lane[m]) is not None and m not in settled
+                        for m in (pending | ready | set(running) | set(finished))
+                    )
+                    if has_feature:
+                        cur_version = _next_stamp_version(cur_version, "minor")
+                        cut = list(carry)
+                        carry.clear()
+                        prod_batches_carry = 0
+                        at = max([t + stamp_lead] + [s["at"] + stamp_lead for s in stamps[-1:]])
+                        stamps.append({"version": cur_version, "at": at,
+                                       "carries": cut, "kind": "minor",
+                                       "batch": bid})
+                        for c in cut:
+                            stamp_by_group[c] = cur_version
+                    elif (prod_batches_carry >= every and more_prod) or (is_epoch and carry and more_prod):
+                        cur_version = _next_stamp_version(cur_version, "patch")
+                        cut = list(carry)
+                        carry.clear()
+                        prod_batches_carry = 0
+                        lead = claim_epoch_lead if is_epoch else stamp_lead
+                        at = max([t + lead] + [s["at"] + lead for s in stamps[-1:]])
+                        stamps.append({"version": cur_version, "at": at,
+                                       "carries": cut, "kind": "patch",
+                                       "batch": bid,
+                                       **({"claim_epoch": True} if is_epoch else {})})
+                        for c in cut:
+                            stamp_by_group[c] = cur_version
             for n in batch:
                 for c in children[n]:
                     # THE invariant that keeps a started group out of `ready`:
                     # an inherited fixer admitted ahead of its dependency must
                     # not be released a second time when that dependency later
                     # merges (it would start, stamp and merge twice).
-                    if c not in start_t and all(a in merged_t for a in deps[c]):
+                    if c not in start_t and all(a in merged_t for a in ext_deps[c]):
                         ready.add(c)
                         released.setdefault(c, t)
+
+        # 4. Close ready batch(es). In batch-queue mode each joined batch or
+        #    solo PR lands cleanly once its work, external `after` barrier +
+        #    remerge, and merge-queue cadence are satisfied.
+        if use_batch_queue:
+            while True:
+                elig = [u for u in _ready_units(t) if u[0] <= t]
+                if not elig:
+                    break
+                # Settled record-only units drain together at t=0 without cadence.
+                settled_elig = [u for u in elig if not u[3]]
+                if settled_elig:
+                    batch = sorted({m for _, ms, _, _ in settled_elig for m in ms},
+                                   key=lambda n: (work_end[n], n))
+                    _commit_batch(batch, None, False)
+                    continue
+                # Pick highest-priority ready unit (claim_epoch first, then priority).
+                elig.sort(key=lambda u: (
+                    0 if (u[2] or {}).get("claim_epoch") else 1,
+                    u[0],
+                    min(priority(m) for m in u[1]),
+                ))
+                _, mems, spec, _ = elig[0]
+                batch = sorted(mems, key=lambda n: (work_end[n], n))
+                _commit_batch(batch, spec, True)
+                if _cadence_min((spec or {}).get("track")) > 0:
+                    break
+        else:
+            waiting = bool(ready) and (free_slot() is None or pick(sorted(ready), t) is None)
+            if finished and (waiting or t >= min(finished.values()) + batch_window
+                             or (not running and not ready and not pending)):
+                batch = sorted(finished, key=lambda n: (work_end[n], n))
+                _commit_batch(batch, None, any(n not in settled for n in batch))
 
     if pending or ready or running or finished:
         raise PlanError(f"scheduled {len(merged_t)} of {len(open_)} open groups")
@@ -1455,15 +1757,19 @@ def build_plan(roster: dict, durations: dict, caps: dict, start: dt.datetime,
 
     def start_reason(n: str) -> str:
         """Why the group starts when it does, in the plan's own terms."""
-        last = max(deps[n], key=lambda a: (merged_t[a], a)) if deps[n] else None
+        last = max(ext_deps[n], key=lambda a: (merged_t[a], a)) if ext_deps[n] else None
+        if n in merged_now:
+            return "already merged on origin/main: roster sync owed"
         if n in settled:
             head = "held, no open carry: owes only its record step"
+        elif n in spec_set:
+            head = "speculative pre-work: built ahead of after-edges (merge held)"
         elif n in started:
             head = "started: its fixer is working"
         else:
             head = None
         if start_t[n] == released.get(n, 0):
-            if last is not None:
+            if last is not None and n not in spec_set:
                 return f"{head + '; ' if head else ''}after {last} (merges {iso(start, merged_t[last])})"
             return head or "dispatched at the replan instant (priority)"
         if n in coord_held:
@@ -1481,7 +1787,7 @@ def build_plan(roster: dict, durations: dict, caps: dict, start: dt.datetime,
                 "wave": None, "start": iso(start, post_start[n]),
                 "finish": iso(start, post_end[n]), "slot": None,
                 "duration_minutes": post_dur[n], "size": G[n].get("size"),
-                "lane": lane[n], "tier": None, "level": None, "live": False,
+                "lane": lane[n], "kind": G[n].get("kind"), "tier": None, "level": None, "live": False,
                 "inherited": False, "started": False,
                 "start_reason": "post-closure: after the round-close stamp",
                 "coordinator": touches_coordinator(G[n]), "batch": None,
@@ -1497,6 +1803,7 @@ def build_plan(roster: dict, durations: dict, caps: dict, start: dt.datetime,
             groups_out[n] = {
                 "wave": None, "start": None, "finish": None, "slot": None,
                 "duration_minutes": 0, "size": G[n].get("size"), "lane": lane[n],
+                "kind": G[n].get("kind"),
                 "tier": None, "level": None, "live": False, "inherited": False,
                 "coordinator": touches_coordinator(G[n]), "batch": None,
                 "stamp": None, "after": [], "done": True,
@@ -1507,6 +1814,7 @@ def build_plan(roster: dict, durations: dict, caps: dict, start: dt.datetime,
             groups_out[n] = {
                 "wave": None, "start": None, "finish": None, "slot": None,
                 "duration_minutes": 0, "size": G[n].get("size"), "lane": lane[n],
+                "kind": G[n].get("kind"),
                 # A done group is not dispatched, so it carries no tier.
                 "tier": None,
                 "level": None, "live": False, "inherited": False,
@@ -1525,6 +1833,7 @@ def build_plan(roster: dict, durations: dict, caps: dict, start: dt.datetime,
             "duration_minutes": dur_min[n],
             "size": G[n].get("size"),
             "lane": lane[n],
+            "kind": G[n].get("kind"),
             "tier": tier[n],
             "level": lvl[n],
             "live": n in live,
@@ -1538,8 +1847,12 @@ def build_plan(roster: dict, durations: dict, caps: dict, start: dt.datetime,
             "coordinator": coord[n],
             "batch": batch_of[n],
             "stamp": stamp_by_group.get(n),
-            "after": sorted(deps[n]),
+            "after": sorted(ext_deps[n]),
             "done": False,
+            **({"speculative": True} if n in spec_set else {}),
+            **({"joined_batch": jb_specs[jb_of[n]].get("label") or jb_of[n]}
+               if n in jb_of else {}),
+            **({"already_merged": True} if n in merged_now else {}),
         }
         if n in exempt:
             groups_out[n]["exempt"] = True
@@ -1567,8 +1880,8 @@ def build_plan(roster: dict, durations: dict, caps: dict, start: dt.datetime,
     inherited_deps = [
         {"group": n, "after": g, "dependent_start": iso(start, start_t[n]),
          "dependency_finish": iso(start, merged_t[g])}
-        for n in sorted(inherited) for g in deps[n]
-        if merged_t[g] > start_t[n]
+        for n in sorted(inherited) for g in ext_deps[n]
+        if merged_t[g] > start_t[n] and n not in spec_set
     ]
     inherited_coord = sorted(n for n in inherited if coord[n])
     # The binding chain: from the closing group, back through each group's
@@ -1579,9 +1892,20 @@ def build_plan(roster: dict, durations: dict, caps: dict, start: dt.datetime,
         node = max(merged_t, key=lambda n: (merged_t[n], n))
         while node is not None:
             chain.append(node)
-            node = (max(deps[node], key=lambda a: (merged_t[a], a)) if deps[node] else None)
+            node = (max(ext_deps[node], key=lambda a: (merged_t[a], a)) if ext_deps[node] else None)
         chain.reverse()
-    cp_hours = height[cp[0]] if cp else 0.0
+    if spec_set and cp:
+        # Speculative groups overlap in parallel with predecessors and pay only
+        # remerge overhead serially after their predecessor merges.
+        t_cp = dur_h[cp[0]]
+        for g in cp[1:]:
+            if g in spec_set:
+                t_cp = max(dur_h[g], t_cp + _remerge_min(g) / 60.0)
+            else:
+                t_cp += dur_h[g]
+        cp_hours = t_cp
+    else:
+        cp_hours = height[cp[0]] if cp else 0.0
     binding = {
         "chain": chain,
         "links": [{"group": n, "start": iso(start, start_t[n]),
@@ -1613,7 +1937,8 @@ def build_plan(roster: dict, durations: dict, caps: dict, start: dt.datetime,
             },
             "caps": {
                 "slots": slots, "seats": seats, "coordinator_cap": coord_cap,
-                "stamp_every": every, "batch_window_minutes": batch_window,
+                "stamp_every": every, "stamp_unit": stamp_unit,
+                "batch_window_minutes": batch_window,
                 "provenance": caps.get("provenance") or "passed by the caller",
             },
             # The inherited in-progress set, recorded so the coordinator cap's
@@ -1655,11 +1980,16 @@ def build_plan(roster: dict, durations: dict, caps: dict, start: dt.datetime,
         "absorbed": {n: {"into": a, "advisory": adv} for n, (a, adv) in absorbed_by.items()},
         "groups": groups_out,
         "waves": waves,
-        "batches": [{"id": b["id"], "at": iso(start, b["at"]), "groups": b["groups"]}
-                    for b in batch_rows],
-        "stamps": [{"version": s["version"], "at": iso(start, s["at"]),
-                    "carries": s["carries"], "kind": s["kind"],
-                    "batch": s["batch"]} for s in stamps],
+        "batches": [{
+            "id": b["id"], "at": iso(start, b["at"]), "groups": b["groups"],
+            **({k: b[k] for k in ("label", "pr", "track", "joined", "claim_epoch", "settled_only")
+                if k in b}),
+        } for b in batch_rows],
+        "stamps": [{
+            "version": s["version"], "at": iso(start, s["at"]),
+            "carries": s["carries"], "kind": s["kind"], "batch": s["batch"],
+            **({"claim_epoch": True} if s.get("claim_epoch") else {}),
+        } for s in stamps],
     }
     return plan
 
@@ -1668,7 +1998,10 @@ def build_round_plan(roster: dict, durations: dict, caps: dict, start: dt.dateti
                      version: str, roster_ref: str = "", roster_blob: str = "",
                      roster_path: str = "", *, round_n: int, since_tag: list | None = None,
                      evidence: dict | None = None, legacy: dict | None = None,
-                     capacity: dict | None = None) -> dict:
+                     capacity: dict | None = None, joined_batches: list | None = None,
+                     speculative: set | None = None, remerge_minutes: int = 0,
+                     merge_cadence_minutes: int | dict = 0,
+                     already_merged: set | None = None) -> dict:
     """`build_plan` over the groups of round `round_n` only, plus the next
     round's preliminary plan under `next_round` when the roster holds its
     groups. A round's plan, closure and lanes cover that round's groups
@@ -1679,7 +2012,11 @@ def build_round_plan(roster: dict, durations: dict, caps: dict, start: dt.dateti
     if not later:
         return build_plan(roster, durations, caps, start, version, roster_ref, roster_blob,
                           roster_path, round_n=round_n, since_tag=since_tag,
-                          evidence=evidence, legacy=legacy, capacity=capacity)
+                          evidence=evidence, legacy=legacy, capacity=capacity,
+                          joined_batches=joined_batches, speculative=speculative,
+                          remerge_minutes=remerge_minutes,
+                          merge_cadence_minutes=merge_cadence_minutes,
+                          already_merged=already_merged)
     for n, g in groups_of(roster).items():
         a = next((a for a in g.get("after") or [] if a in later), None)
         if n not in later and a:
@@ -1687,7 +2024,10 @@ def build_round_plan(roster: dict, durations: dict, caps: dict, start: dt.dateti
     plan = build_plan(roster_lib.round_roster(roster, round_n), durations, caps, start, version,
                       roster_ref, roster_blob, roster_path, round_n=round_n,
                       since_tag=since_tag, evidence=evidence, legacy=legacy,
-                      capacity=capacity)
+                      capacity=capacity, joined_batches=joined_batches,
+                      speculative=speculative, remerge_minutes=remerge_minutes,
+                      merge_cadence_minutes=merge_cadence_minutes,
+                      already_merged=already_merged)
     plan["next_round"] = next_round_preview(later, durations, caps, plan, roster_ref,
                                             roster_blob, roster_path, evidence, legacy,
                                             capacity)
@@ -1720,10 +2060,12 @@ def next_round_preview(later: dict, durations: dict, caps: dict,
     return out
 
 
-def bump(version: str, n: int) -> str:
-    """The `n`th interim patch stamp after `version`."""
-    maj, mi, pa = (int(x) for x in version.lstrip("v").split(".")[:3])
-    return f"v{maj}.{mi}.{pa + n}"
+def _next_stamp_version(current: str, part: str) -> str:
+    """Advance `current` by `part` ('patch' or 'minor') via `stamp.next_version`."""
+    nxt, why = stamp.next_version(current.lstrip("v"), part, None, None)
+    if not nxt:
+        raise PlanError(f"stamp version ({part} from {current}): {why}")
+    return f"v{nxt}"
 
 
 def closure_version(version: str, round_n) -> tuple[str | None, str | None]:
@@ -1811,8 +2153,8 @@ def iso(start: dt.datetime, minutes: int) -> str:
 # resets and the measured burn. The schedule is drawn in SEAT time, in which a
 # pause has no length, so its order, caps and critical path are the model's own;
 # `apply_capacity` then moves every instant past the pauses before it. Two
-# rules act in seat time: a pause cuts every running seat, and a cut costs
-# `straddle_resume_minutes` (the re-fired seat resumes from its refs); a group
+# rules act in seat time. A pause cuts every running seat, and a cut costs
+# `straddle_resume_minutes` (the re-fired seat resumes from its refs). A group
 # not yet started whose work a pause would cut waits for the next window when
 # that wait costs no more than the cut, and its slot goes to the next group in
 # priority order. Without the file, nothing here runs and the plan is
@@ -2187,6 +2529,16 @@ def check_plan(plan: dict) -> list:
         for a in g.get("after") or []:
             if a not in groups or mins(groups[a]["finish"]) <= mins(g["start"]):
                 continue
+            if g.get("joined_batch") and g.get("batch") == groups[a].get("batch"):
+                if mins(g["finish"]) < mins(groups[a]["finish"]):
+                    bad.append(f"dependency: joined batch member {n} finishes "
+                               f"{g['finish']} before {a} ({groups[a]['finish']})")
+                continue
+            if g.get("speculative"):
+                if mins(g["finish"]) < mins(groups[a]["finish"]):
+                    bad.append(f"dependency: speculative {n} merges {g['finish']} "
+                               f"before {a} ({groups[a]['finish']})")
+                continue
             if g.get("inherited"):
                 inherited_deps.add((n, a))
             else:
@@ -2199,7 +2551,7 @@ def check_plan(plan: dict) -> list:
                    f"{sorted(recorded_deps)} does not equal the inherited "
                    f"inversions {sorted(inherited_deps)}")
 
-    # 2. six in flight at any instant (open pull requests), and eight working
+    # 2. at most `slots` in flight (open pull requests) and `seats` working
     events = []
     for n, g in groups.items():
         events.append((mins(g["start"]), 1, n))
@@ -2207,18 +2559,18 @@ def check_plan(plan: dict) -> list:
     events.sort(key=lambda e: (e[0], e[1]))
     # The caps bind what the plan DISPATCHES: a started group (a working
     # fixer, its PR already open) is never refused for the state it inherited,
-    # but no planned group may start while the cap is already full.
+    # but no planned group outside `exempt` may start while the cap is full.
     for n, g in counted.items():
         if g.get("started"):
             continue
         t0 = mins(g["start"])
-        cur = sum(1 for m, h in counted.items() if m != n
-                  and mins(h["start"]) <= t0 < mins(h["finish"]))
+        cur = len({(h.get("joined_batch") or m) for m, h in counted.items() if m != n
+                   and mins(h["start"]) <= t0 < mins(h["finish"])})
         if cur >= slots:
             bad.append(f"in flight: {n} dispatched at {g['start']} with {cur} "
                        f"groups in flight (cap {slots})")
-        curw = sum(1 for m, h in counted.items() if m != n
-                   and mins(h["start"]) <= t0 < mins(h["start"]) + h["duration_minutes"])
+        curw = len({(h.get("joined_batch") or m) for m, h in counted.items() if m != n
+                    and mins(h["start"]) <= t0 < mins(h["start"]) + h["duration_minutes"]})
         if curw >= seats:
             bad.append(f"seats: {n} dispatched at {g['start']} with {curw} "
                        f"groups working (cap {seats})")
@@ -2255,21 +2607,23 @@ def check_plan(plan: dict) -> list:
     # 4. a wave opens only while the open-PR cap has room
     for w in plan.get("waves", []):
         t = mins(w["opens"])
-        cur = sum(1 for g in counted.values() if not g.get("started")
-                  and mins(g["start"]) <= t < mins(g["finish"]))
+        cur = len({(g.get("joined_batch") or m) for m, g in counted.items()
+                   if not g.get("started") and mins(g["start"]) <= t < mins(g["finish"])})
         if cur > slots:
             bad.append(f"wave {w['wave']} opens at {w['opens']} with {cur} in "
                        f"flight (cap {slots})")
 
-    # 5. stamp cadence: every `every` production merges cuts one patch stamp;
-    #    the last fewer-than-`every` ride the one round-close stamp that closes
-    #    the programme, last, at the version `closure_version` assigns
-    produced = [n for n, g in sorted(
-        ((n, g) for n, g in in_round.items() if g.get("lane") in PRODUCTION),
-        key=lambda x: (mins(x[1]["finish"]), x[0]))]
+    # 5. stamp cadence: every production feature cuts a minor stamp (absorbing
+    #    pending fixes); every `every` production fixes cut one patch stamp;
+    #    non-stamp kinds advance nothing; the remainder ride the one round-close
+    #    stamp, last, at the version `closure_version` assigns.
     credit = list((plan.get("generated") or {}).get("stamp_credit") or [])
-    produced = credit + produced
-    patch_stamps = [s for s in plan.get("stamps", []) if s["kind"] == "patch"]
+    produced = [(n, "fix") for n in credit]
+    for n, g in sorted(in_round.items(), key=lambda x: (mins(x[1]["finish"]), x[0])):
+        role = stamp_role(g, g.get("lane"))
+        if role is not None:
+            produced.append((n, role))
+    interim_stamps = [s for s in plan.get("stamps", []) if s["kind"] in ("patch", "minor")]
     closes = [s for s in plan.get("stamps", []) if s["kind"] == ROUND_CLOSE]
     # Stamps are serial (each waits for main's Tests, then pushes): no two on
     # one instant and none before the one it follows (#4172's stacked markers).
@@ -2288,7 +2642,7 @@ def check_plan(plan: dict) -> list:
         bad.append(f"round close: the closure stamp is {closes[0]['version']}, "
                    f"round {gen.get('round')} closes as {want}")
     stray = [s["kind"] for s in plan.get("stamps", [])
-             if s["kind"] not in ("patch", ROUND_CLOSE)]
+             if s["kind"] not in ("patch", "minor", ROUND_CLOSE)]
     if stray:
         bad.append(f"stamp cadence: unknown stamp kind(s) {stray}")
     for n in plan.get("summary", {}).get("post_closure") or []:
@@ -2296,21 +2650,106 @@ def check_plan(plan: dict) -> list:
             bad.append(f"post-closure: {n} is in a stamp's carries")
         if closes and mins(groups[n]["start"]) < mins(closes[0]["at"]):
             bad.append(f"post-closure: {n} starts before the round-close stamp")
-    if len(patch_stamps) != len(produced) // every:
-        bad.append(f"stamp cadence: {len(patch_stamps)} patch stamps for "
-                   f"{len(produced)} production merges at a cadence of {every}")
+    stamp_unit = caps.get("stamp_unit") or "groups"
     covered: list = []
-    for s in patch_stamps:
-        covered.extend(s["carries"])
-        if len(s["carries"]) != every:
-            bad.append(f"stamp cadence: {s['version']} carries "
-                       f"{len(s['carries'])} production groups, not {every}")
-    if closes:
-        covered.extend(closes[0]["carries"])
-        if len(closes[0]["carries"]) > every:
-            bad.append(f"stamp cadence: the round-close stamp carries "
-                       f"{len(closes[0]['carries'])} production groups")
-    if covered != produced:
+    prev_ver = str(gen.get("version") or "")
+    if stamp_unit == "batches":
+        batch_meta = {b["id"]: b for b in plan.get("batches", [])}
+        batch_of_prod = {n: in_round[n].get("batch") for n, _ in produced if n in in_round}
+        credit_set = set(credit)
+        # No single batch's stamp-counted groups may be split across two stamps.
+        batch_stamps: dict = {}
+        for s in plan.get("stamps", []):
+            for c in s.get("carries") or []:
+                bid = batch_of_prod.get(c)
+                if bid is not None:
+                    prev_v = batch_stamps.get(bid)
+                    if prev_v is not None and prev_v != s["version"]:
+                        bad.append(f"stamp cadence: batch {bid} split across "
+                                   f"{prev_v} and {s['version']}")
+                    batch_stamps[bid] = s["version"]
+
+        def _prod_units(carries: list) -> int:
+            cr = sum(1 for c in carries if c in credit_set)
+            bids = {batch_of_prod[c] for c in carries if c in batch_of_prod
+                    and not (batch_meta.get(batch_of_prod[c]) or {}).get("settled_only")}
+            return cr + len(bids)
+
+        for s in interim_stamps:
+            covered.extend(s["carries"])
+            units = _prod_units(s["carries"])
+            if s["kind"] == "minor":
+                if not s["carries"]:
+                    bad.append(f"stamp cadence: {s['version']} is an empty minor stamp")
+            elif s.get("claim_epoch"):
+                if not s["carries"]:
+                    bad.append(f"stamp cadence: claim-epoch {s['version']} carries "
+                               "0 production groups")
+            elif units < every:
+                bad.append(f"stamp cadence: {s['version']} carries "
+                           f"{units} production batch(es), not {every}")
+            if prev_ver:
+                try:
+                    want_v = _next_stamp_version(prev_ver, s["kind"])
+                except PlanError:
+                    want_v = None
+                if want_v and s["version"] != want_v:
+                    bad.append(f"stamp cadence: {s['kind']} stamp version is "
+                               f"{s['version']}, expected {want_v}")
+                if want_v:
+                    prev_ver = want_v
+        if closes:
+            covered.extend(closes[0]["carries"])
+            if any((in_round.get(n) or {}).get("kind") == "feature" for n in closes[0]["carries"]):
+                bad.append("stamp cadence: the round-close stamp carries an unstamped feature")
+            if _prod_units(closes[0]["carries"]) > every:
+                bad.append(f"stamp cadence: the round-close stamp carries "
+                           f"{_prod_units(closes[0]['carries'])} production batches "
+                           f"(cap {every})")
+    else:
+        expected: list[tuple[str, list]] = []
+        pending_c: list = []
+        for n, role in produced:
+            pending_c.append(n)
+            if role == "feature":
+                expected.append(("minor", pending_c))
+                pending_c = []
+            else:
+                while len(pending_c) >= every:
+                    expected.append(("patch", pending_c[:every]))
+                    pending_c = pending_c[every:]
+        if len(interim_stamps) != len(expected):
+            bad.append(f"stamp cadence: {len(interim_stamps)} interim stamp(s), expected "
+                       f"{len(expected)} for {len(produced)} stamp-counted merge(s) "
+                       f"at a fix cadence of {every}")
+        for idx, s in enumerate(interim_stamps):
+            covered.extend(s["carries"])
+            if s["kind"] == "patch" and len(s["carries"]) != every:
+                bad.append(f"stamp cadence: {s['version']} carries "
+                           f"{len(s['carries'])} production groups, not {every}")
+            elif s["kind"] == "minor" and not s["carries"]:
+                bad.append(f"stamp cadence: {s['version']} is an empty minor stamp")
+            if idx < len(expected) and (s["kind"], s["carries"]) != expected[idx]:
+                bad.append(f"stamp cadence: {s['version']} ({s['kind']} {s['carries']}) "
+                           f"disagrees with expected {expected[idx]}")
+            if prev_ver:
+                try:
+                    want_v = _next_stamp_version(prev_ver, s["kind"])
+                except PlanError:
+                    want_v = None
+                if want_v and s["version"] != want_v:
+                    bad.append(f"stamp cadence: {s['kind']} stamp version is "
+                               f"{s['version']}, expected {want_v}")
+                if want_v:
+                    prev_ver = want_v
+        if closes:
+            covered.extend(closes[0]["carries"])
+            if any((in_round.get(n) or {}).get("kind") == "feature" for n in closes[0]["carries"]):
+                bad.append("stamp cadence: the round-close stamp carries an unstamped feature")
+            if len(closes[0]["carries"]) > every:
+                bad.append(f"stamp cadence: the round-close stamp carries "
+                           f"{len(closes[0]['carries'])} production groups")
+    if covered != [n for n, _ in produced]:
         bad.append("stamp cadence: stamped production groups do not equal the "
                    "merged production groups, in merge order")
 
@@ -2345,7 +2784,7 @@ def check_plan(plan: dict) -> list:
 # ------------------------------------------------------------------ self-test
 
 def selftest() -> int:
-    caps = dict(DEFAULT_CAPS, slots=6, seats=8)   # the fixture's caps, not the owner's
+    caps = dict(DEFAULT_CAPS, slots=6, seats=8, stamp_every=3, stamp_unit="groups")   # the fixture's caps, not the owner's
     FIXTURE_ROUND = 2  # the fixture plans close round 2 from v1.0.0
     durations = {
         "sizes_hours": {"S": 2.0, "M": 4.0, "L": 6.0, "XL": 8.0},
@@ -2440,9 +2879,9 @@ def selftest() -> int:
     expect("lane null control: a learner keeps its lane over its files",
            _lane(["tools/x.py"], name="R10-COP-GATE") == "Learners")
     # hot_files are owned files too: a tool group whose hot file is in the
-    # integration, or is a bare filename, stays core (a bare basename, even a
+    # integration, or is a bare filename, stays core. A bare basename, even a
     # tool's, is not proof of an instrument: the roster writes coordinator.py
-    # and merge_train.py alike).
+    # and merge_train.py alike.
     def _hot(hot_files):
         return roster_lane({"group": "X-LANE-PROBE", "kind": "fix",
                             "files": ["tools/x.py"], "hot_files": hot_files})
@@ -2539,7 +2978,7 @@ def selftest() -> int:
     st2["summary"]["stamps"] = len(st2["stamps"])
     bad = check_plan(st2)
     expect("short patch stamp refuses",
-           any("not " + str(DEFAULT_CAPS["stamp_every"]) in b for b in bad), str(bad))
+           any("not " + str(caps["stamp_every"]) in b for b in bad), str(bad))
 
     # planted: a summary that does not agree with the groups
     sm = json.loads(json.dumps(plan))
@@ -2740,10 +3179,10 @@ def selftest() -> int:
                    gen.get("roster_ref") == want_ref,
                    f"rc={cli.returncode} {gen.get('roster_ref')} {cli.stderr[-200:]}")
 
-    # The six behaviours whose deletion the reviewer will attempt: each gets
+    # The six behaviours whose deletion the reviewer will attempt. Each gets
     # an arm that names it, and the mutation harness below proves the arm goes
     # red when the line is removed.
-    rerun = [  # the API lists newest first; the second line is the first attempt
+    rerun = [  # The API lists newest first; the second line is the first attempt.
         "closures\t2\t2026-01-05T01:00:00Z\t2026-01-05T01:30:00Z\tsuccess",
         "closures\t1\t2026-01-05T00:00:00Z\t2026-01-05T00:20:00Z\tfailure",
     ]
@@ -2870,7 +3309,7 @@ def selftest() -> int:
            str({g: p10["groups"][g]["start"] for g in ("AAA", "ZZZ")}))
 
     # A size the durations table does not measure is refused at the roster
-    # boundary, naming the roster, the group and the size -- never a KeyError
+    # boundary, naming the roster, the group and the size. It is never a KeyError
     # from inside the schedule and never an invented duration (the live roster
     # carries `XS`; sizes_hours records no XS sample).
     unmeasured = {"groups": [
@@ -2959,13 +3398,77 @@ def selftest() -> int:
     expect("--check refuses a round-close stamp that is not the last stamp",
            any("expected one, and last" in b for b in bad), str(bad))
     stray = json.loads(json.dumps(p6))
-    stray["stamps"].insert(0, dict(stray["stamps"][0], kind="minor", carries=[],
+    stray["stamps"].insert(0, dict(stray["stamps"][0], kind="alpha", carries=[],
                                    version="v1.1.0"))
     stray["summary"]["stamps"] = len(stray["stamps"])
     bad = check_plan(stray)
-    expect("--check refuses a minor stamp beside a correct round close",
-           any("unknown stamp kind(s) ['minor']" in b for b in bad)
+    expect("--check refuses an unknown stamp kind beside a correct round close",
+           any("unknown stamp kind(s) ['alpha']" in b for b in bad)
            and not any("round close" in b for b in bad), str(bad))
+
+    # 3-fix or 1-feature cadence (tvofi 2026-12-21): a production feature cuts
+    # a minor stamp immediately (absorbing pending fixes and resetting the fix
+    # counter); production fixes cut a patch stamp every `every` merges. Docs,
+    # finder, record, triage and instrument groups never advance the counter.
+    mixed = {"groups": [
+        {"group": "F-P1", "size": "S", "lane": "Core model", "kind": "defect",
+         "after": [], "resume": {"stage": "not-started"}},
+        {"group": "F-P2", "size": "S", "lane": "Core model", "kind": "defect",
+         "after": ["F-P1"], "resume": {"stage": "not-started"}},
+        {"group": "F-DOC", "size": "S", "lane": "Core model", "kind": "docs",
+         "after": ["F-P2"], "resume": {"stage": "not-started"}},
+        {"group": "F-INST", "size": "S", "lane": "Core model", "kind": "instrument",
+         "after": ["F-P2"], "resume": {"stage": "not-started"}},
+        {"group": "F-FIND", "size": "S", "lane": "Core model", "kind": "finder",
+         "after": ["F-P2"], "resume": {"stage": "not-started"}},
+        {"group": "F-REC", "size": "S", "lane": "Core model", "kind": "record",
+         "after": ["F-P2"], "resume": {"stage": "not-started"}},
+        {"group": "F-FEAT1", "size": "S", "lane": "Core model", "kind": "feature",
+         "after": ["F-DOC", "F-INST", "F-FIND", "F-REC"], "resume": {"stage": "not-started"}},
+        {"group": "F-P3", "size": "S", "lane": "Core model", "kind": "defect",
+         "after": ["F-FEAT1"], "resume": {"stage": "not-started"}},
+        {"group": "F-P4", "size": "S", "lane": "Core model", "kind": "defect",
+         "after": ["F-P3"], "resume": {"stage": "not-started"}},
+        {"group": "F-P5", "size": "S", "lane": "Core model", "kind": "defect",
+         "after": ["F-P4"], "resume": {"stage": "not-started"}},
+        {"group": "F-FEAT2", "size": "S", "lane": "Core model", "kind": "feature",
+         "after": ["F-P5"], "resume": {"stage": "not-started"}},
+        {"group": "F-P6", "size": "S", "lane": "Core model", "kind": "defect",
+         "after": ["F-FEAT2"], "resume": {"stage": "not-started"}},
+    ]}
+    caps3 = dict(caps, stamp_every=3)
+    pm = build_plan(mixed, durations, caps3, start, "v11.0.0", round_n=12)
+    got_stamps = [(s["version"], s["kind"], s["carries"]) for s in pm["stamps"]]
+    want_stamps = [
+        ("v11.1.0", "minor", ["F-P1", "F-P2", "F-FEAT1"]),
+        ("v11.1.1", "patch", ["F-P3", "F-P4", "F-P5"]),
+        ("v11.2.0", "minor", ["F-FEAT2"]),
+        ("v12.0.0", "round-close", ["F-P6"]),
+    ]
+    expect("cadence 3-fix/1-feature: feature cuts minor absorbing pending fixes; 3 fixes cut patch after minor; non-stamp kinds excluded",
+           got_stamps == want_stamps and check_plan(pm) == [],
+           f"got={got_stamps} check={check_plan(pm)}")
+    # Null control: only non-stamp kinds (docs/instrument/finder/record) produce zero patch/minor stamps.
+    only_nonprod = {"groups": [
+        {"group": f"N-{k}", "size": "S", "lane": "Core model", "kind": k,
+         "after": [], "resume": {"stage": "not-started"}}
+        for k in ("docs", "doc", "instrument", "policy", "finder", "record", "triage")]}
+    pnp = build_plan(only_nonprod, durations, caps3, start, "v11.0.0", round_n=12)
+    expect("cadence null control: non-production docs/instrument/finder/record/triage groups cut zero interim stamps",
+           [(s["version"], s["kind"], s["carries"]) for s in pnp["stamps"]]
+           == [("v12.0.0", "round-close", [])] and check_plan(pnp) == [],
+           str(pnp["stamps"]))
+    # Spurious minor stamp refused by check_plan.
+    spur = json.loads(json.dumps(pm))
+    spur["stamps"].insert(0, dict(spur["stamps"][0], version="v11.0.1", kind="minor", carries=[]))
+    spur["summary"]["stamps"] = len(spur["stamps"])
+    expect("--check refuses a spurious empty minor stamp",
+           any("stamp cadence" in b for b in check_plan(spur)), str(check_plan(spur)))
+    # Wrong version on a minor stamp refused by check_plan.
+    badv = json.loads(json.dumps(pm))
+    badv["stamps"][0]["version"] = "v11.0.1"
+    expect("--check refuses a minor stamp carrying a patch version number",
+           any("version" in b and "v11.1.0" in b for b in check_plan(badv)), str(check_plan(badv)))
     # `round_n` has no default: a caller that omits it is a TypeError, never a
     # round silently assumed (the stance next_version takes on no roster).
     try:
@@ -2991,7 +3494,7 @@ def selftest() -> int:
                           sort_keys=True)
 
     def mk(groups, **kw):
-        c = kw.pop("caps_", dict(caps, stamp_every=DEFAULT_CAPS["stamp_every"]))
+        c = kw.pop("caps_", dict(caps, stamp_every=3, stamp_unit="groups"))
         return build_plan({"groups": groups}, kw.pop("dur", durations), c, start,
                           "v1.0.0", round_n=FIXTURE_ROUND, **kw)
 
@@ -3166,9 +3669,9 @@ def selftest() -> int:
     expect("coordinator (null): the same overlap unflagged is refused",
            any("coordinator cap" in b for b in check_plan(ov3)), str(check_plan(ov3)))
 
-    # 3c. after-edges by predecessor stage (owner ruling, mandate 6715477401): a
-    # refused or refuted predecessor never lands, so its dependent is released;
-    # a deferred one is postponed, not done, so its dependent (and that one's
+    # 3c. after-edges by predecessor stage (owner ruling, mandate 6715477401). A
+    # refused or refuted predecessor never lands, so its dependent is released.
+    # A deferred one is postponed, not done, so its dependent (and that one's
     # own) stays held behind it, unscheduled. refused and deferred are closed
     # groups (roster_lib.CLOSED_STAGES), never scheduled; refuted stays open.
     for st in ("refused", "deferred"):
@@ -3203,7 +3706,7 @@ def selftest() -> int:
            rq["groups"]["R10-A"]["after"] == ["R10-Q"]
            and rq["groups"]["R10-A"]["start"] > rq["groups"]["R10-Q"]["start"],
            str(rq["groups"]))
-    # 3d. merge resolution of the two rulings: a discharged group (proposal 1)
+    # 3d. merge resolution of the two rulings. A discharged group (proposal 1)
     # behind a deferred one is closed work, so it is neither held nor holds its
     # own dependent; one unmarked carry (null) leaves it open and held, and
     # its dependent held in turn.
@@ -3451,7 +3954,7 @@ def selftest() -> int:
     # pause cuts running seats; a group that would be cut waits for the next
     # window when that is cheaper. Every arm is offline.
     o = dt.datetime(2026, 1, 5, 0, 0)
-    caps = dict(DEFAULT_CAPS, slots=6, seats=8)
+    caps = dict(DEFAULT_CAPS, slots=6, seats=8, stamp_every=3, stamp_unit="groups")
     croster = {"groups": [
         {"group": "A", "size": "S", "lane": "Core model", "kind": "defect",
          "after": [], "resume": {"stage": "not-started"}},
@@ -3516,7 +4019,7 @@ def selftest() -> int:
            and shifted["critical_path"] == cbase["critical_path"] and check_plan(shifted) == [],
            str([(a, b) for a, b in pairs if not moved(a, b)][:3]))
     # No work inside a pause (tvofi 2026-12-07): a group's span is its wall
-    # segments, and none intersects a pause; a group whose seat-time span
+    # segments, and none intersects a pause. A group whose seat-time span
     # crosses the pause keeps its start, is split at the pause and ends exactly
     # the pause's length later; a start never lies inside a pause.
     pend = mid + L
@@ -3607,11 +4110,129 @@ def selftest() -> int:
     except PlanError:
         expect("capacity: an unreadable capacity file is refused", True)
 
+    # Carbon / PR-MM batching, speculative stacking, merge cadence & batch-stamp rules.
+    bcaps = dict(DEFAULT_CAPS, slots=20, seats=20)
+    expect("default stamp policy counts production batches at cadence 4",
+           DEFAULT_CAPS["stamp_every"] == 4 and DEFAULT_CAPS["stamp_unit"] == "batches",
+           str(DEFAULT_CAPS))
+    # 1. Joined batch merges members atomically (collapsing internal after edges) and
+    #    never splits one joined batch across two stamps even with 6 production groups.
+    jb_ros = {"groups": [
+        {"group": "B1", "size": "S", "lane": "Core model", "kind": "defect", "after": [],
+         "resume": {"stage": "in-progress"}},
+        {"group": "B2", "size": "M", "lane": "Core model", "kind": "defect", "after": ["B1"],
+         "resume": {"stage": "in-progress"}},
+        {"group": "B3", "size": "S", "lane": "Core model", "kind": "defect", "after": ["B2"],
+         "resume": {"stage": "in-progress"}},
+        {"group": "B4", "size": "S", "lane": "Core model", "kind": "defect", "after": [],
+         "resume": {"stage": "in-progress"}},
+        {"group": "B5", "size": "S", "lane": "Core model", "kind": "defect", "after": [],
+         "resume": {"stage": "in-progress"}},
+        {"group": "B6", "size": "S", "lane": "Core model", "kind": "defect", "after": [],
+         "resume": {"stage": "in-progress"}},
+    ]}
+    pjb = build_plan(
+        jb_ros, durations, bcaps, start, "v1.0.0", round_n=FIXTURE_ROUND,
+        joined_batches=[{"label": "Batch R", "groups": ["B1", "B2", "B3", "B4", "B5", "B6"],
+                         "pr": 4951, "track": "B"}],
+    )
+    expect("joined batch: 6 production groups merge as 1 named batch, 0 interim stamps (never split)",
+           len(pjb["batches"]) == 1 and pjb["batches"][0]["label"] == "Batch R"
+           and pjb["batches"][0]["pr"] == 4951 and pjb["batches"][0]["track"] == "B"
+           and len(pjb["stamps"]) == 1 and pjb["stamps"][0]["kind"] == ROUND_CLOSE
+           and len({pjb["groups"][f"B{i}"]["finish"] for i in range(1, 7)}) == 1
+           and check_plan(pjb) == [],
+           str((pjb["batches"], pjb["stamps"], check_plan(pjb))))
+    # Planted split batch across two stamps must be refused by check_plan.
+    split_b = json.loads(json.dumps(pjb))
+    split_b["stamps"].insert(0, {"version": "v1.0.1", "at": pjb["batches"][0]["at"],
+                                 "kind": "patch", "batch": 1, "carries": ["B1", "B2", "B3"]})
+    split_b["stamps"][1]["carries"] = ["B4", "B5", "B6"]
+    split_b["summary"]["stamps"] = 2
+    expect("check_plan refuses a joined batch split across two stamps",
+           any("split across" in b for b in check_plan(split_b)), str(check_plan(split_b)))
+
+    # 2. Speculative pre-work: B (after A) starts at t=0, does not add A+B build serial time,
+    #    yet strictly merges >= A.finish + remerge_minutes.
+    sp_ros = {"groups": [
+        {"group": "SA", "size": "M", "lane": "Core model", "kind": "defect", "after": [],
+         "resume": {"stage": "in-progress"}},
+        {"group": "SB", "size": "S", "lane": "Core model", "kind": "defect", "after": ["SA"],
+         "resume": {"stage": "in-progress"}},
+    ]}
+    psp = build_plan(sp_ros, durations, bcaps, start, "v1.0.0", round_n=FIXTURE_ROUND,
+                     speculative={"SB"}, remerge_minutes=30)
+    sa_fin = _utc(psp["groups"]["SA"]["finish"])
+    sb_fin = _utc(psp["groups"]["SB"]["finish"])
+    expect("speculative: SB starts at t=0 and merges strictly at SA.finish + remerge (30m)",
+           psp["groups"]["SB"]["start"] == iso(start, 0)
+           and psp["groups"]["SB"].get("speculative") is True
+           and sb_fin - sa_fin == dt.timedelta(minutes=30)
+           and check_plan(psp) == [],
+           str((psp["groups"]["SA"], psp["groups"]["SB"], check_plan(psp))))
+    inv_sp = json.loads(json.dumps(psp))
+    inv_sp["groups"]["SB"]["finish"] = iso(start, 10)
+    expect("check_plan refuses a speculative group merging before its dependency",
+           any("speculative SB merges" in b for b in check_plan(inv_sp)),
+           str(check_plan(inv_sp)))
+
+    # 3. Claim-epoch stamp boundary + batch-count stamp cadence + merge-queue cadence + feature minor.
+    ep_ros = {"groups": [
+        {"group": f"P{i}", "size": "S", "lane": "Core model", "kind": "defect",
+         "after": [] if i == 0 else [f"P{i - 1}"], "resume": {"stage": "in-progress"}}
+        for i in range(6)
+    ]}
+    pep = build_plan(
+        ep_ros, durations, dict(bcaps, stamp_every=4), start, "v1.0.0", round_n=FIXTURE_ROUND,
+        joined_batches=[
+            {"label": "D2 Anchor", "groups": ["P0"], "track": "S", "claim_epoch": True},
+            {"label": "B1", "groups": ["P1"], "track": "B"},
+            {"label": "B2", "groups": ["P2"], "track": "B"},
+            {"label": "B3", "groups": ["P3"], "track": "B"},
+            {"label": "B4", "groups": ["P4"], "track": "B"},
+            {"label": "B5", "groups": ["P5"], "track": "B"},
+        ],
+        speculative={"P1", "P2", "P3", "P4", "P5"},
+        remerge_minutes=20,
+        merge_cadence_minutes={"A": 15, "B": 25, "S": 25},
+    )
+    expect("claim-epoch + batch stamp cadence: D2 cuts v1.0.1, next 4 batches cut v1.0.2, last rides round-close",
+           [s["version"] for s in pep["stamps"]] == ["v1.0.1", "v1.0.2", "v2.0.0"]
+           and pep["stamps"][0].get("claim_epoch") is True
+           and pep["stamps"][0]["carries"] == ["P0"]
+           and pep["stamps"][1]["carries"] == ["P1", "P2", "P3", "P4"]
+           and pep["stamps"][2]["carries"] == ["P5"]
+           and check_plan(pep) == [],
+           str((pep["stamps"], check_plan(pep))))
+    b_times = [_utc(b["at"]) for b in pep["batches"]]
+    expect("merge cadence: sequential Track B/S batches spaced by >= 25 min",
+           all((b2 - b1).total_seconds() >= 25 * 60 for b1, b2 in zip(b_times, b_times[1:])),
+           str([b["at"] for b in pep["batches"]]))
+
+    # 4. Feature group inside a joined batch cuts a minor stamp without splitting the batch.
+    feat_jb_ros = {"groups": [
+        {"group": "FB1", "size": "S", "lane": "Core model", "kind": "defect", "after": [],
+         "resume": {"stage": "in-progress"}},
+        {"group": "FB2", "size": "S", "lane": "Core model", "kind": "feature", "after": [],
+         "resume": {"stage": "in-progress"}},
+        {"group": "FB3", "size": "S", "lane": "Core model", "kind": "defect", "after": ["FB2"],
+         "resume": {"stage": "in-progress"}},
+    ]}
+    pfjb = build_plan(
+        feat_jb_ros, durations, bcaps, start, "v1.0.0", round_n=FIXTURE_ROUND,
+        joined_batches=[{"label": "Feat Batch", "groups": ["FB1", "FB2"], "track": "B"}],
+    )
+    expect("feature inside joined batch cuts one minor stamp carrying the whole batch",
+           [(s["version"], s["kind"], s["carries"]) for s in pfjb["stamps"]]
+           == [("v1.1.0", "minor", ["FB1", "FB2"]), ("v2.0.0", ROUND_CLOSE, ["FB3"])]
+           and check_plan(pfjb) == [],
+           str((pfjb["stamps"], check_plan(pfjb))))
+
     # Each arm above must go red when its subject is deleted. A self-test that
     # survives its own removal is the defect the arms exist to catch. The
-    # harness first proves the copy is sound UNMUTATED -- with durations.json
-    # beside it, because the self-test's cycle arm runs the command and would
-    # otherwise exit 1 on a missing file and make every mutant pass for free --
+    # harness first proves the copy is sound UNMUTATED, with durations.json
+    # beside it. Without that file the self-test's cycle arm, which runs the
+    # command, would exit 1 and make every mutant pass for free. The harness
     # then applies one deletion inside the named function and requires the
     # copy's own --self-test to exit non-zero.
     if not os.environ.get("REPLAN_MUTATION_CHILD"):
@@ -3637,7 +4258,7 @@ def selftest() -> int:
         def _m(*parts: str) -> str:
             """A target assembled at run time.
 
-            The table must not contain the literal it searches for: with the
+            The table must not contain the literal it searches for. With the
             whole string written here, `str.index` found this list (which sits
             before `_ingest_check_runs` in the file) instead of the production
             line, and the earliest-attempt mutation changed nothing (2026-10-20
@@ -3742,10 +4363,10 @@ def selftest() -> int:
              'not body.startswith("#")', "True"),
             ("stamp-credit-lane",
              _m("def build_plan(roster: dict, ", "durations: dict, caps: dict, start: dt.datetime,"),
-             "lane[n] in PRODUCTION and n in done]", "n in done]"),
+             'stamp_role(G[n], lane[n]) == "fix" and n in done]', "n in done]"),
             ("stamp-credit-done",
              _m("def build_plan(roster: dict, ", "durations: dict, caps: dict, start: dt.datetime,"),
-             "lane[n] in PRODUCTION and n in done]", "lane[n] in PRODUCTION]"),
+             'stamp_role(G[n], lane[n]) == "fix" and n in done]', 'stamp_role(G[n], lane[n]) == "fix"]'),
             ("since-tag-merge-topic",
              _m("def production_groups_since(commits: ", "list, G: dict) -> list:"),
              "n = by_topic[max(hit, key=len)] if hit else None", "n = None"),
@@ -3899,10 +4520,22 @@ def selftest() -> int:
              _m("def check_plan(plan: dict", ") -> list:"),
              _m("closure = max([mins(x[\"at\"]) for x in close_stamps] + ", "post_fin"),
              "closure = max([mins(x[\"at\"]) for x in close_stamps] + []"),
+            ("feature-stamp",
+             _m("def build_plan(roster: dict, ", "durations: dict, caps: dict, start: dt.datetime,"),
+             _m('if role == "', 'feature":'), "if False:"),
+            ("non-stamp-kind",
+             _m("def stamp_role(group: dict, ", "lane_name: str | None = None) -> str | None:"),
+             _m("if kind in ", "NON_STAMP_KINDS:"), "if False:"),
+            ("batch-split-check",
+             _m("def check_plan(plan: dict", ") -> list:"),
+             _m("if prev_v is not None and ", "prev_v != s[\"version\"]:"), "if False:"),
+            ("speculative-merge-order",
+             _m("def check_plan(plan: dict", ") -> list:"),
+             _m("if g.get(\"speculative\")", ":"), "if False:"),
             ("round-close-version",
              _m("def build_plan(roster: dict, ", "durations: dict, caps: dict, start: dt.datetime,"),
              _m("stamps.append({\"version\": closing, ", "\"at\": close_at,"),
-             _m("stamps.append({\"version\": bump(version, ", "patch), \"at\": close_at,")),
+             _m("stamps.append({\"version\": _next_stamp_version(cur_version, ", "\"patch\"), \"at\": close_at,")),
             ("round-close-check",
              _m("def check_plan(plan: dict", ") -> list:"),
              _m("elif closes[0][\"version\"] != ", "want:"), "elif False:"),
@@ -3911,8 +4544,8 @@ def selftest() -> int:
              _m(" or plan[\"stamps\"][-1] is not ", "closes[0]:"), ":"),
             ("round-close-stray-kind",
              _m("def check_plan(plan: dict", ") -> list:"),
-             _m("if s[\"kind\"] not in (\"patch\", ", "ROUND_CLOSE)]"),
-             _m("if s[\"kind\"] not in (\"patch\", ", "\"minor\", ROUND_CLOSE)]")),
+             _m("if s[\"kind\"] not in (\"patch\", \"minor\", ", "ROUND_CLOSE)]"),
+             _m("if s[\"kind\"] not in (\"patch\", \"minor\", ", "\"alpha\", ROUND_CLOSE)]")),
             ("round-n-required",
              _m("def build_plan(roster: dict, ", "durations: dict, caps: dict, start: dt.datetime,"),
              _m("roster_path: str = \"\", *, ", "round_n: int, since_tag"),
@@ -4035,9 +4668,10 @@ def _fold_fast(best: dict) -> dict:
 def measure_ci(repo: str, repo_owner: str, merges: int) -> dict:
     """Measure the three contexts over the last `merges` main merges.
 
-    The one network path. Paginated `gh api` output is JSON per page, so the
-    pages are projected with `-q` rather than concatenated and parsed -- a
-    commit with more than 100 check runs made the concatenated read invalid.
+    One of the two paths that reach GitHub (`--measure-sizes` is the other).
+    Paginated `gh api` output is JSON per page, so the pages are projected with
+    `-q` rather than concatenated and parsed -- a commit with more than 100
+    check runs made the concatenated read invalid.
     """
     log = subprocess.run(
         ["git", "-C", repo, "log", "origin/main", "--first-parent", "--merges",
@@ -4046,10 +4680,10 @@ def measure_ci(repo: str, repo_owner: str, merges: int) -> dict:
     want = ("fast (3.14)", "closures", "Analyze (python)")
     # One row per (commit, context), its FIRST attempt, kept with its
     # conclusion. The cancelled rate's denominator is the Analyze population,
-    # never the complete-sample population: a commit whose Analyze leg was
+    # never the complete-sample population. A commit whose Analyze leg was
     # cancelled at its cap and whose fast leg had not finished at measurement
     # time is a cancelled Analyze run, and sampling only complete triples drops
-    # it -- the rate that did so under-priced one cancelled leg per 26 runs
+    # it. The rate that did so under-priced one cancelled leg per 26 runs
     # instead of per 29 (2026-10-20 review, measurement-defect).
     rows: dict = {w: [] for w in want}
     samples = []
@@ -4101,6 +4735,7 @@ def cli_caps(args) -> dict:
         "slots": DEFAULT_CAPS["slots"] if args.slots is None else args.slots,
         "seats": DEFAULT_CAPS["seats"] if args.seats is None else args.seats,
         "coordinator_cap": args.coordinator_cap, "stamp_every": args.stamp_every,
+        "stamp_unit": getattr(args, "stamp_unit", DEFAULT_CAPS["stamp_unit"]),
         "provenance": (f"--{' --'.join(given)} given on the command line" if given
                        else CAPS_PROVENANCE),
     }
@@ -4145,6 +4780,14 @@ def parse_args(argv=None):
                    help=f"default {DEFAULT_CAPS['seats']} (CAPS_PROVENANCE)")
     p.add_argument("--coordinator-cap", type=int, default=DEFAULT_CAPS["coordinator_cap"])
     p.add_argument("--stamp-every", type=int, default=DEFAULT_CAPS["stamp_every"])
+    p.add_argument("--stamp-unit", choices=("batches", "groups"),
+                   default=DEFAULT_CAPS["stamp_unit"])
+    p.add_argument("--batches-file", default=None,
+                   help="JSON file of joined batch specs [{label, groups, pr, track, claim_epoch}]")
+    p.add_argument("--remerge-minutes", type=int, default=0,
+                   help="post-predecessor rebase/join/delta-verify overhead for speculative work")
+    p.add_argument("--merge-cadence-minutes", type=int, default=0,
+                   help="minimum inter-merge spacing across non-settled batches")
     p.add_argument("--batch-window-minutes", type=int, default=None)
     p.add_argument("--capacity", default=None,
                    help=f"token capacity file (run/pause windows); default ${CAPACITY_ENV}; "
@@ -4250,9 +4893,15 @@ def main(argv=None) -> int:
             args.repo, f"{roster_lib.ROSTERS_DIR}/{src.rsplit('/', 1)[-1]}")
     except roster_lib.RosterNotFound as exc:
         raise PlanError(f"the carry cut-over: {exc}") from exc
+    jb_arg = None
+    if getattr(args, "batches_file", None):
+        jb_arg = json.loads(Path(args.batches_file).read_text(encoding="utf-8"))
     plan = build_round_plan(roster, durations, caps, start, version, ref, blob,
                             roster_path=src, round_n=round_n, since_tag=since_tag,
-                            evidence=evidence, legacy=legacy)
+                            evidence=evidence, legacy=legacy,
+                            joined_batches=jb_arg,
+                            remerge_minutes=getattr(args, "remerge_minutes", 0),
+                            merge_cadence_minutes=getattr(args, "merge_cadence_minutes", 0))
     cap_path = args.capacity or os.environ.get(CAPACITY_ENV)
     if cap_path:
         # The same roster with no capacity is the page's "without pauses";
@@ -4262,7 +4911,10 @@ def main(argv=None) -> int:
         plan = build_round_plan(roster, durations, caps, start, version, ref, blob,
                                 roster_path=src, round_n=round_n, since_tag=since_tag,
                                 evidence=evidence, legacy=legacy,
-                                capacity=capacity_run(cap, start))
+                                capacity=capacity_run(cap, start),
+                                joined_batches=jb_arg,
+                                remerge_minutes=getattr(args, "remerge_minutes", 0),
+                                merge_cadence_minutes=getattr(args, "merge_cadence_minutes", 0))
         costs_path = args.group_costs or os.environ.get(GROUP_COSTS_ENV)
         bad = check_plan(plan)
         if not bad:

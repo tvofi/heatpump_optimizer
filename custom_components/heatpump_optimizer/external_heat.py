@@ -7,7 +7,9 @@ mistake the optimizer can make, and nothing else in the integration stops it.
 Everything here is inferred from sensors that already exist; no new hardware is
 required. Three signals are used:
 
-* the DHW or buffer tank warming while the compressor is not running,
+* the DHW or buffer tank warming while a power meter or a compressor-frequency
+  sensor shows the compressor off (with neither, a rise the pump could have
+  made itself is evidence of nothing),
 * the tank warming faster than the compressor could possibly manage, which
   catches the case where the heat pump happens to be running too,
 * an explicit user-provided entity (a flue thermostat, a stove switch), which
@@ -38,7 +40,7 @@ from .const import (
 from .inputs import normalize_power_kw
 from .payload import ExternalHeat, ExternalHeatView
 from .pump_signals import PumpSignals
-from .valve_store import wood_coupling_kw
+from .valve_store import wood_coupled, wood_coupling_kw
 
 if TYPE_CHECKING:
     from .thermal_model import ThermalParameters
@@ -142,6 +144,8 @@ class ExternalHeatObservation:
     commanded_power_kw: float = 0.0
     #: What the pump actually drew, kW electrical, when a meter exists.
     measured_power_kw: float | None = None
+    #: The compressor-frequency sensor's running class, ``None`` without a reading.
+    compressor_on: bool | None = None
     #: Fastest rise the heat pump itself could produce in each tank, °C/h.
     dhw_max_rise_c_per_h: float | None = None
     buffer_max_rise_c_per_h: float | None = None
@@ -168,6 +172,20 @@ class ExternalHeatObservation:
     #: ``None``: no plant given or no heat known, so no pump-origin heat.
     plant: ThermalParameters | None = None
     pump_heat_kw: float | None = None
+
+    def pump_idle(self, idle_kw: float) -> bool | None:
+        """Whether the compressor is off, or ``None`` when nothing measured says.
+
+        Only a measurement answers "off": the meter, else the compressor
+        frequency. A plan that commands nothing does not, because a heat pump
+        running on its own internal logic heats the tank all the same. A plan
+        that commands a draw still reads as running.
+        """
+        if self.measured_power_kw is not None:
+            return self.measured_power_kw <= idle_kw
+        if self.compressor_on is not None:
+            return not self.compressor_on
+        return False if self.commanded_power_kw > idle_kw else None
 
 
 def pump_origin_after(prev_kwh: float, prev_e: float | None, e: float, coupling_kw: float, dt_h: float) -> float:
@@ -283,21 +301,33 @@ class ExternalHeatState:
 
 
 def account_provenance(
-    e: float | None, pump_origin_kwh: float, prev: tuple[datetime, float] | None, obs: ExternalHeatObservation
+    e: float | None, pump_origin_kwh: float, prev: tuple[datetime, float] | None, obs: ExternalHeatObservation,
+    max_sample_h: float = 1.0,
 ) -> tuple[float, float, tuple[datetime, float] | None]:
     """Split the wood tank's energy ``e`` into pump-origin and fire-origin
     (R11-OWNER-TWO-TANK-COUPLING-COP): ``(pump-origin kWh, fire share, next
-    anchor)``. Separate tanks, or no tank energy: nothing pump-origin, share 1."""
+    anchor)``. Separate tanks, or no tank energy: nothing pump-origin, share 1.
+    An unknown coupling credits nothing and keeps the rest."""
     anchor = None if e is None else (obs.now, e)
     dt_h = 0.0 if prev is None else utc_elapsed_seconds(obs.now, prev[0]) / 3600.0
-    if not 0.0 < dt_h <= 1.0:
+    if not 0.0 < dt_h <= max_sample_h:
         dt_h, prev = 0.0, None
     coupling = wood_coupling_kw(obs.plant, obs.pump_heat_kw, obs.buffer_temp,
                                 wood_mean_temperature(obs.wood_top, obs.wood_bottom), dt_h or 1.0)
-    if coupling is None or e is None:
+    if e is None or not wood_coupled(obs.plant):
         return 0.0, 1.0, anchor
-    origin = pump_origin_after(pump_origin_kwh, None if prev is None else prev[1], e, coupling, dt_h)
+    origin = pump_origin_after(pump_origin_kwh, None if prev is None else prev[1], e, coupling or 0.0, dt_h)
     return origin, fire_share_of(origin, e), anchor
+
+
+def _split_wood_energy(
+    e: float | None, held: tuple[float, float], prev: tuple[datetime, float] | None, obs: ExternalHeatObservation,
+    max_sample_h: float = 1.0,
+) -> tuple[float, float, tuple[datetime, float] | None]:
+    """:func:`account_provenance`, except that an unread joined tank keeps its ``held`` split and its anchor."""
+    if e is None and wood_coupled(obs.plant):
+        return *held, prev
+    return account_provenance(e, held[0], prev, obs, max_sample_h)
 
 
 class ExternalHeatDetector:
@@ -331,18 +361,6 @@ class ExternalHeatDetector:
         if dt_h < cfg.min_sample_hours or dt_h > cfg.max_sample_hours:
             return None, sample
         return (float(value) - previous[1]) / dt_h, sample
-
-    def _pump_idle(self, obs: ExternalHeatObservation) -> bool:
-        """Whether the compressor is off.
-
-        The measured draw is used when available precisely because the
-        commanded value is the assumption that breaks here: a heat pump running
-        on its own internal logic, or a plan that has already been overridden,
-        makes "commanded" say nothing about reality.
-        """
-        if obs.measured_power_kw is not None:
-            return obs.measured_power_kw <= self.config.idle_power_kw
-        return obs.commanded_power_kw <= self.config.idle_power_kw
 
     # -- main entry point ---------------------------------------------------
 
@@ -381,7 +399,7 @@ class ExternalHeatDetector:
                 self._deactivate(obs.now, source="entity")
             return self.state
 
-        evidence = self._collect_evidence(obs, dhw_rate, buffer_rate)
+        evidence, undecided = self._collect_evidence(obs, dhw_rate, buffer_rate)
 
         if evidence:
             self._confirmations += 1
@@ -395,8 +413,10 @@ class ExternalHeatDetector:
             state.source = "pending"
             return self.state
 
-        self._releases += 1
-        self._confirmations = 0
+        # A rise nobody can attribute is neither a confirmation nor a release.
+        if not undecided:
+            self._releases += 1
+            self._confirmations = 0
         if state.active and self._releases >= cfg.release_samples:
             self._deactivate(obs.now, source="inferred")
         elif not state.active:
@@ -408,10 +428,16 @@ class ExternalHeatDetector:
         obs: ExternalHeatObservation,
         dhw_rate: float | None,
         buffer_rate: float | None,
-    ) -> list[str]:
+    ) -> tuple[list[str], bool]:
+        """The evidence of outside heat, and whether a rise could not be attributed.
+
+        A rise past what the pump can deliver is evidence whether it runs or not;
+        a slower one is evidence only with the compressor known to be off.
+        """
         cfg = self.config
+        undecided = False
         evidence: list[str] = []
-        idle = self._pump_idle(obs)
+        idle = obs.pump_idle(cfg.idle_power_kw)
 
         for name, rate, ceiling, refused in (
             ("DHW tank", dhw_rate, obs.dhw_max_rise_c_per_h, obs.dhw_rise_refused),
@@ -430,7 +456,8 @@ class ExternalHeatDetector:
                         f"{name} rising {rate:.1f} °C/h, beyond the "
                         f"{ceiling:.1f} °C/h the heat pump can deliver"
                     )
-        return evidence
+            undecided = undecided or idle is None
+        return evidence, undecided
 
     # -- displacement (item 28) --------------------------------------------
 
@@ -468,8 +495,9 @@ class ExternalHeatDetector:
                 * WATER_SPECIFIC_HEAT
             )
 
-        state.pump_origin_kwh, state.fire_share, self._prev_wood = account_provenance(
-            state.wood_energy_kwh, state.pump_origin_kwh, self._prev_wood, obs)
+        state.pump_origin_kwh, state.fire_share, self._prev_wood = _split_wood_energy(
+            state.wood_energy_kwh, (state.pump_origin_kwh, state.fire_share), self._prev_wood, obs,
+            self.config.max_sample_hours)
         state.displacement = 0.0
         state.free_heat_kw = 0.0
         if not (state.active or state.fading):
@@ -586,6 +614,8 @@ class ExternalHeatDetector:
             state.fading = False
             return
         elapsed = utc_elapsed_seconds(now, state.last_active) / 60.0
+        if elapsed < 0.0:  # the clock was set back: the fade starts again, and never outlasts its window
+            state.last_active, elapsed = now, 0.0
         remaining = max(0.0, 1.0 - elapsed / cfg.decay_minutes)
         state.confidence = remaining
         state.fading = remaining > 0.0

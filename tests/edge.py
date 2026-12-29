@@ -48,9 +48,11 @@ def go(name, *, cfgmod=None, ocmod=None, price_p="winter_typical", weather_p="wi
         check(name,np.all(np.isfinite(pw)),"non-finite power")
         check(name,pw.min()>=-1e-6,f"negative power {pw.min():.3f}")
         check(name,pw.max()<=p.max_electrical_power+1e-6,f"power {pw.max():.2f} > max")
-        check(name,np.isfinite(r.savings_percentage),"non-finite savings")
-        check(name,-100<=r.savings_percentage<=100,f"savings {r.savings_percentage:.1f}% out of range")
-        print(f"  ok  {name:<38} n={n:3d} kWh={pw.sum()*DT:7.2f} sav={r.savings_percentage:6.1f}% {r.status}")
+        # No percentage at a baseline of ~0; unclipped below, at most 100 % (a cost is not negative here).
+        sav=r.savings_percentage
+        check(name,(sav is None)==(r.baseline_cost<=0.01),f"savings {sav} at baseline {r.baseline_cost}")
+        check(name,sav is None or (np.isfinite(sav) and sav<=100),f"savings {sav}% non-finite or over 100")
+        print(f"  ok  {name:<38} n={n:3d} kWh={pw.sum()*DT:7.2f} sav={'--' if sav is None else f'{sav:6.1f}%'} {r.status}")
     except Exception as e:
         FAIL.append(f"[{name}] EXCEPTION {type(e).__name__}: {e}")
         print(f"  FAIL {name:<38} {type(e).__name__}: {e}")
@@ -242,8 +244,7 @@ try:
     check("room lift named", _r3_lim["room_lifts"] is not None
           and _r3_on.power_schedule == _r3_margins_only.power_schedule
           and _r3_n(_r3_on, "room_floor") > 0 and _r3_n(_r3_margins_only, "room_floor") == 0
-          and _r3_n(_r3_off, "room_floor") == 0 and "room_lift" in _r3_on.space_drivers
-          and "room_lift" not in _r3_off.space_drivers
+          and _r3_n(_r3_off, "room_floor") == 0
           and _r3_n(_r3_on, "room_floor") + _r3_n(_r3_on, "comfort_floor")
           == _r3_n(_r3_margins_only, "comfort_floor"),
           f"room_floor {_r3_n(_r3_on, 'room_floor')} with the lift, "

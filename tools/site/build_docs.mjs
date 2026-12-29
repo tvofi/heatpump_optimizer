@@ -1,7 +1,7 @@
 // The documentation sub-page generator (R9-WEB-3, ported from the design prototype). It renders the README and every
-// row of the README Documentation table into one HTML page each, in the product page's design, with markdown-it
-// 14.1.0, the parser the repository already vendors at tools/policy/vendor/ (the path render_md.mjs requires).
-// The docs stay the only source: nothing here is hand-written per document, so a page cannot say what its markdown
+// row of the README Documentation table into one HTML page each, in the product page's design. It uses markdown-it
+// 14.1.0, the parser the repository already vendors at tools/policy/vendor/ (the path render_md.mjs requires). The docs
+// stay the only source: nothing here is hand-written per document, so a page cannot say what its markdown
 // does not. Nothing it makes is tracked: it writes only into the directory it is given, and the Pages workflow runs it
 // at deploy (S7).
 //
@@ -12,11 +12,11 @@
 // pages land beside the product page (docs/index.html), and the images they reference keep their docs/ paths. Pages
 // link the stylesheet at site/docs.css, which is docs/site/docs.css in the tree.
 //
-// The build is also the check. It exits 1, printing one FAIL line per failure, on: a README Documentation row whose
-// file does not exist, or an EXCLUDE entry that is no longer a row; an image that does not resolve; a relative link to
-// a file that is not tracked; an anchor to a heading the target page does not have; a third-party image or raw-HTML
-// resource (badges render as their words); two documents with one page name; an untracked stylesheet; and the anchor,
-// zero pages built.
+// The build is also the check. It exits 1, printing one FAIL line per failure. It fails on a README Documentation row
+// whose file does not exist, or an EXCLUDE entry that is no longer a row. It fails on an image that does not resolve,
+// a relative link to a file that is not tracked, or an anchor to a heading the target page does not have. It also fails
+// on a third-party image or raw-HTML resource (badges render as their words), two documents with one page name, or an
+// untracked stylesheet. Building zero pages fails too (the anchor).
 import fs from 'node:fs'
 import path from 'node:path'
 import { createRequire } from 'node:module'
@@ -35,7 +35,7 @@ const BLOB = 'https://github.com/tvofi/heatpump_optimizer/blob/main/'
 const TREEURL = 'https://github.com/tvofi/heatpump_optimizer/tree/main/'
 // Rows of the README Documentation table the site links to GitHub instead of rendering, each with its reason.
 const EXCLUDE = {}
-// Documents that moved: the old page name keeps resolving, as a redirect to the new page with the fragment kept, so a
+// Documents that moved: the old page name keeps resolving, as a redirect to the new page with the fragment kept. So a
 // link to the old address still lands (docs/ecl110.md became docs/heat-curve.md; the old file stays as a pointer).
 const MOVED = { 'docs/ecl110.md': 'docs/heat-curve.md' }
 const errors = []
@@ -152,7 +152,7 @@ for (const rule of ['html_block', 'html_inline']) {
     return rawImages(tokens[idx].content)
   }
 }
-// A raw <picture>/<img> in a document (the README's mermaid figures) names its images as the document does; the page sits in
+// A raw <picture>/<img> in a document (the README's mermaid figures) names its images as the document does. The page sits in
 // docs/, so resolve each relative src and srcset candidate the way the image rule does, or refuse it.
 function rawImages(html) {
   const one = (v) => {

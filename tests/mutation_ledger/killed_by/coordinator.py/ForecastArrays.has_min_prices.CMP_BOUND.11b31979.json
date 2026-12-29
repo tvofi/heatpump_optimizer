@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:ForecastArrays.has_min_prices CMP_BOUND 11b31979",
+  "killed_by": "tests/features.py",
+  "old": "        return int(np.sum(self.price_known)) >= 4",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`return int(np.sum(self.price_known)) > 4`) took tests/features.py from rc=0 failed=0 to rc=1 failed=2."
+}

@@ -22,7 +22,7 @@ its own sign. Any other ask is THE STEADY PAIR: two more solves, the live
 configuration and the what-if one, each from a start held at its own schedule
 (``SolveInputs.held_start``). The live side depends on nothing the what-if
 overrides, so it is kept, one slot, for the next what-if against the same
-plan from the same start at the same solve instant. A pair that fails leaves
+plan whose live side builds the same solve (``job_key``). A pair that fails leaves
 the answer without the figure and the slot as it was: no caller falls back
 to a figure that prices something else.
 
@@ -50,17 +50,26 @@ so the coordinator class holds no state it never computes with.
 from __future__ import annotations
 
 import copy
+import hashlib
 import logging
+import pickle
 from collections.abc import Awaitable, Callable, Mapping
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime
-from typing import Any
+from typing import Any, NoReturn
 from weakref import WeakKeyDictionary
 
-from .const import SIMULATE_MIN_INTERVAL_SECONDS
+import numpy as np
+
+from .const import (
+    MOLD_SURFACE_RH_LIMIT,
+    SIMULATE_MIN_INTERVAL_SECONDS,
+)
 from .dhw_schedule import DHWWindowError, parse_weekly_windows, parse_windows
 from .drift import utc_elapsed_seconds
 from .plan_slots import plan_slots
+from .quiet_windows import state_snapshot
+from .thermal_model import WeatherSeries, mold_safe_room_floor
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -83,6 +92,7 @@ OVERRIDE_CONFIG_CASTS: tuple[tuple[str, Any], ...] = (
     ("comfort_weight", float),
     ("day_start_hour", int),
     ("day_end_hour", int),
+    ("zone_shift_c", float),  # a degree tile only: moves the targets a zone group stores
 )
 OVERRIDE_PARAM_FIELDS: tuple[tuple[str, str], ...] = (
     ("max_temp", "comfort_ceiling"),
@@ -150,7 +160,7 @@ class WhatIfState:
     #: That what-if's answer, returned while the slot is spent.
     answer: dict[str, Any] = field(default_factory=dict)
     #: The kept live steady solve: what it was solved against, and its result.
-    live_steady: tuple[Any, Any, Any] | None = None
+    live_steady: tuple[Any, bytes, Any] | None = None
 
 
 _STATES: WeakKeyDictionary[Any, WhatIfState] = WeakKeyDictionary()
@@ -185,6 +195,37 @@ def slot_counts(simulated: Any, dt_hours: float) -> dict[str, int]:
     }
 
 
+def cap_breach(overrides: Mapping[str, Any], simulated: Any) -> dict[str, float]:
+    """T2: the worst comfort-floor shortfall a what-if's power cap forced, 0.0 when feasible; no key where none was asked."""
+    info = simulated.predictive_info
+    return {"power_cap_breach_c": info.get("power_cap_breach_c", 0.0)} if "power_cap_kw" in overrides and info else {}
+
+
+class _ReferencePriced(Exception):
+    """Carries the reference's cost out of ``optimize``."""
+
+
+def _price_reference(optimizer: Any, h: Any, planner: Any) -> NoReturn:
+    """The thermostat's cost over the horizon ``h``, as both of the solve's paths price it; ``planner`` None where the house heats no water."""
+    power, _end = optimizer._compute_baseline_power(WeatherSeries.from_horizon(h), h.initial_state, h.dt, h.comfort_targets)
+    paid, none = optimizer._solve_objectives(h)[3], np.zeros(h.n_steps)
+    raise _ReferencePriced(float(paid(power)) if planner is None else planner._baseline_dhw_economics(
+        h.outdoor_temps, h.n_steps, optimizer.model.params.dhw_setpoint, paid, power, none, none, h.humidity)[1])
+
+
+def reference_cost(optimizer: Any, inputs: Any) -> float:
+    """``optimize(inputs=inputs).baseline_cost``, without the solve: all a degree tile reads of one.
+
+    The descent is all but a hundredth of that solve, and can be several plans long
+    (``dev/audit/harnesses/r12_whatif_fit.py``), so a slow machine asks this.
+    """
+    try:
+        optimizer.optimize(inputs=replace(inputs, instead=_price_reference))
+    except _ReferencePriced as priced:
+        return float(priced.args[0])
+    raise RuntimeError("the solve ended before its reference was priced")
+
+
 def reference_days(live: tuple[Any, Any], sim: tuple[Any, Any]) -> tuple[Any, Any]:
     """Each side's ``reference_day``: its setpoints over the week ahead and its day energy.
 
@@ -209,29 +250,119 @@ def schedule_days(live: tuple[Any, Any], sim: tuple[Any, Any]) -> tuple[float, f
     return None if live_targets == sim_targets else (live_kwh, sim_kwh)
 
 
+def job_key(job: tuple[Any, Any]) -> bytes | None:
+    """A digest of a built solve: its optimizer and its inputs; None when it cannot be taken.
+
+    The solve is a function of these two objects, which the process worker
+    receives as a pickle, so equal digests are equal solves. No input is
+    listed here, so none can be left out (#4479). Two equal jobs may still
+    pickle apart (a filled cache field): that costs a solve, never a figure.
+    """
+    try:
+        blob = pickle.dumps(job, pickle.HIGHEST_PROTOCOL)
+    except (pickle.PicklingError, TypeError, AttributeError) as err:  # what an unpicklable member raises
+        _LOGGER.debug("What-if live solve has no key, so it is not kept: %s", err)
+        return None
+    return hashlib.sha256(blob).digest()
+
+
+def can_bind(overrides: Mapping[str, Any], pump_max_kw: float) -> dict[str, Any]:
+    """``overrides`` without a power cap the pump cannot reach: the solver's bound is the lower of the two, so its problem is the one without it."""
+    return {k: v for k, v in overrides.items() if k != "power_cap_kw" or float(v) < pump_max_kw}
+
+
 async def steady_pair(
-    held: WhatIfState, anchor: Any, key: Any, solve: Callable[[Mapping[str, Any]], Awaitable[Any]],
-    overrides: Mapping[str, Any],
+    held: WhatIfState, anchor: Any, make_job: Callable[[Mapping[str, Any]], tuple[Any, Any]],
+    solve: Callable[[tuple[Any, Any]], Awaitable[Any]], overrides: Mapping[str, Any], plan: Any,
 ) -> tuple[Any, Any] | None:
     """The live and the what-if plan from held starts, live first; None when either fails.
 
-    ``solve`` runs one held-start solve of the overrides it is handed, on an
-    optimizer of its own. The live side is reused when the kept one was
-    solved against this very ``anchor`` (the plan object, or the background
-    caller's record: identity, never equality, a re-solve hands out a new
-    one) under an equal ``key`` (the solve instant, the measured start and
-    whatever else the caller's live side reads). Nothing is kept from a pair
-    that failed.
+    ``make_job`` makes the held-start job of the overrides it is handed, on an
+    optimizer of its own, and ``solve`` runs one. The live side is reused when
+    the kept one was solved against this very ``anchor`` (the plan object, or
+    the background caller's record: identity, never equality, a re-solve hands
+    out a new one) from a job of equal ``job_key``. A job without a key is
+    never kept, and nothing is kept from a pair that failed. Empty ``overrides``
+    ask for no change, so both sides are the ``plan`` in hand and nothing is solved.
     """
+    if not overrides:
+        return plan, plan
     kept = held.live_steady
     try:
+        job = make_job({})
+        key = job_key(job)
         if kept is not None and kept[0] is anchor and kept[1] == key:
             live = kept[2]
         else:
-            live = await solve({})
-        sim = await solve(overrides)
+            live = await solve(job)
+        sim = await solve(make_job(overrides))
     except Exception as err:  # noqa: BLE001 - the figure is dropped, the answer stands
         _LOGGER.debug("What-if steady pair failed: %s", err)
         return None
-    held.live_steady = (anchor, key, live)
+    held.live_steady = None if key is None else (anchor, key, live)
     return live, sim
+
+
+def capped_floors(floors: np.ndarray | None, cap_c: float) -> np.ndarray | None:
+    """The mold floor held at the comfort target ``cap_c``, in the live plan and a what-if alike; no floor stays none."""
+    return None if floors is None else np.asarray(np.minimum(floors, cap_c))
+
+
+def mold_floors_for(outdoor: np.ndarray, rh: float | None, room: float | None, frsi: float) -> np.ndarray | None:
+    """Uncapped per-step room floor keeping every surface under mold RH (#54, #4479)."""
+    if rh is None or room is None or not np.isfinite(room):
+        return None
+    return np.array(
+        [mold_safe_room_floor(float(room), rh, float(t), frsi, MOLD_SURFACE_RH_LIMIT) for t in outdoor],
+        dtype=float,
+    )
+
+
+@dataclass(frozen=True)
+class WhatIfSnapshot:
+    """Loop-side live inputs captured once per ``async_simulate`` call (#4479)."""
+
+    config_raw: dict[str, Any]
+    dt_hours: float
+    horizon_hours: float
+    optimizer_active: bool
+    quiet_states: dict[str, Any]
+    source: dict[str, Any] | None
+    solved_charge: bool
+    solved_running: bool
+    draw: Any
+    lift: Any
+    margins: Any
+    mold_floors: np.ndarray | None
+    space_blocked: bool
+    dhw_blocked: bool
+    #: The configured comfort target, which no away setback lowers, °C.
+    configured_c: float
+    #: The target an ask moves from, °C: its solve's for a background ask, the configured one for the card.
+    moved_from_c: float
+    #: When it was taken: a solve built from it later judges the age of ``quiet_states`` at this instant. None: at its own.
+    taken_at: datetime | None = None
+
+    def mold_cap_c(self, overrides: Mapping[str, Any]) -> float:
+        """Where the ask caps its mold floor, °C: at the configured target like the live plan, moved
+        as far as the ask moves its target."""
+        asked = overrides.get("target_temp")
+        return self.configured_c if asked is None else float(asked) + (self.configured_c - self.moved_from_c)
+
+
+def build_snapshot(
+    config: Any, opt_config: Any, outdoor: np.ndarray, get_state: Callable[[str], Any],
+    source: dict[str, Any] | None, draw: Any, lift: Any, margins: Any,
+    mold: tuple[float | None, float | None, float],
+    flags: tuple[bool, bool, bool, bool, bool],
+) -> WhatIfSnapshot:
+    """Assemble one call's ``WhatIfSnapshot`` from values read on the loop (#4479); ``mold``: humidity, room, ``moved_from_c``."""
+    cfg = dict(config)
+    mf = mold_floors_for(outdoor, mold[0], mold[1], config.thermal_bridge_frsi) if config.mold_guard_enabled else None
+    optimizer_active, space_blocked, dhw_blocked, solved_charge, solved_running = flags
+    return WhatIfSnapshot(
+        cfg, opt_config.dt_hours, opt_config.horizon_hours, optimizer_active, state_snapshot(cfg, get_state),
+        source, solved_charge, solved_running, copy.deepcopy(draw), lift, margins, mf,
+        space_blocked, dhw_blocked, config.target_temperature, mold[2],
+    )
+

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:async_factory_reset GUARD_OFF 00be6833",
+  "killed_by": "tests/finite_boundary.py",
+  "old": "    if not all([await store.async_read_landed() for store in (*_restored_stores(coord), coord._snapshot_store)]):",
+  "reason": "GUARD_OFF (`if False:`) fails tests/finite_boundary.py's run stops: AttributeError: 'types.SimpleNamespace' object has no attribute 'async_update_entry', driven through its arms over this change (_instant_arm, _unread_arm, _version_arm, _store_rules_arm, _boundary_notes_arm, _kept_document_arm); green on the unedited tree."
+}

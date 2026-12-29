@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/power_guard.py:project_window_mean CLAMP_DROP 792d45f8",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    window_minutes = max(float(window_minutes), 1e-6)",
+  "reason": "1 of 1 mutants under this anchor turned a check of the ledgered-survivors span red, the script run from its first line through that span: `a window without a length answers the draw of now; null: half an hour at 2 kW and half at 4 is 3`."
+}

@@ -215,13 +215,16 @@ def main() -> int:
             print(f"REFUSED {m['id']}: the line to mutate is not in {path}")
             return 2
         path.write_text(src.replace(m["old"], m["new"], 1))
+        restore_failed = False
         try:
             rc, out = sh(list(runner))
         finally:
             subprocess.run(["git", "checkout", "--", str(path)], check=True)
             if not clean(path):
                 print(f"REFUSED {m['id']}: {path} did not restore")
-                return 2
+                restore_failed = True
+        if restore_failed:
+            return 2
         was, was_block, _ = healthy[runner]
         failed, line = summary(out)
         added = sorted(block_fails(out) - was_block)

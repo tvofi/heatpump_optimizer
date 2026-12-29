@@ -30,7 +30,7 @@ from harness import FakeEntry, FakeHass, Results  # noqa: E402
 from heatpump_optimizer import boost as boost_mod  # noqa: E402
 from heatpump_optimizer import const as const_mod  # noqa: E402
 from heatpump_optimizer import services as services_mod  # noqa: E402
-from heatpump_optimizer import store as store_mod  # noqa: E402
+from heatpump_optimizer import store_schema as store_mod  # noqa: E402
 from heatpump_optimizer import switch as switch_mod  # noqa: E402
 
 UTC = timezone.utc
@@ -202,7 +202,7 @@ def _persistence() -> None:
           and not store_mod.admitted("boost", {SPACE: {"hours": 8.5}})
           and not store_mod.admitted("boost", {SPACE: {"hours": 0.2}})
           and boost_mod._MAX_LEAD == 8 * H
-          and getattr(store_mod._tries()["boost"]["space_settle"]["until"][""], "ahead_h", None)
+          and getattr(store_mod.domain_tries()["boost"]["space_settle"]["until"][""], "ahead_h", None)
           == const_mod.BOOST_SPACE_SETTLE_TAIL_MAX_HOURS)
 
     def restored(payload: dict) -> boost_mod.BoostState:

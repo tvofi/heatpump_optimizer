@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/wood_fuel.py:detected_wood_slots CMP_BOUND 99c3aa01",
+  "killed_by": "tests/features_dhw.py",
+  "old": "    if len(timestamps) >= 2:",
+  "reason": "1 of 1 mutants under this anchor turned a check of the ledgered-survivors span red, the script run from its first line through that span: `a two-step plan ends its last wood step an hour on; null: one step has no length to add`."
+}

@@ -25,7 +25,7 @@ set -uo pipefail
 # Deliberately a PREFIX list rather than the linter's own globs: this decides
 # whether to RUN the linter, so it may be wider than what the linter reads, and
 # a prefix that is too narrow is the failure that matters.
-POLICY_PREFIXES='^(CLAUDE\.md|\.claude/|\.cursor/|tools/audit/|tests/README\.md|docs/HANDOVER\.md|\.github/|dev/governance/|dev/programme/)'
+POLICY_PREFIXES='^(CLAUDE\.md|AGENTS\.md|\.claude/|\.cursor/|tools/audit/|dev/audit/README\.md|tests/README\.md|\.github/|dev/governance/|dev/programme/)'
 
 touches_policy() { # $1 the newline-separated changed-file list
   # Drained, never `grep -q`: under pipefail an early exit can SIGPIPE the
@@ -51,16 +51,35 @@ if [ "${1:-}" = "--self-test" ]; then
   touches_policy 'custom_components/heatpump_optimizer/const.py'; st $? 1 "a production-only turn does not run the linter"
   touches_policy 'tests/plan_prices.py'                        ; st $? 1 "a suite-only turn does not run the linter"
   touches_policy 'CLAUDE.md'                                   ; st $? 0 "a CLAUDE.md turn runs it"
+  touches_policy 'AGENTS.md'                                   ; st $? 0 "an AGENTS.md turn runs it"
   touches_policy '.claude/rules/gate-scoping.md'               ; st $? 0 "a rule turn runs it"
+  touches_policy '.cursor/rules/gate-scoping.mdc'              ; st $? 0 "a generated cursor rule turn runs it"
+  touches_policy 'tools/audit/seat/INSTRUMENTS.md'             ; st $? 0 "a tools/audit/ turn runs it"
+  touches_policy 'dev/audit/README.md'                         ; st $? 0 "a dev/audit/README.md turn runs it"
+  touches_policy 'tests/README.md'                             ; st $? 0 "a tests/README.md turn runs it"
   touches_policy 'dev/governance/roles/fixer.md'               ; st $? 0 "a contract turn runs it"
   touches_policy '.github/workflows/governance.yml'            ; st $? 0 "a workflow turn runs it"
-  touches_policy 'docs/HANDOVER.md'                            ; st $? 0 "the handover runs it"
-  touches_policy 'docs/plan-2026-09-open-issues.md'            ; st $? 1 "another docs/ file does not -- the prefix list names only the handover there"
   touches_policy 'dev/governance/rules/gate-scoping.md'        ; st $? 0 "the rules source runs it"
   touches_policy 'dev/programme/HANDOVER.md'                   ; st $? 0 "the moved handover runs it"
   touches_policy 'dev/programme/register/audit-2026-09.md'     ; st $? 0 "the register runs it"
   printf 'a\ncustom_components/x.py\n.claude/rules/y.md\nb\n' >/dev/null
   touches_policy "$(printf 'custom_components/x.py\n.claude/rules/y.md')"; st $? 0 "one policy path among several is enough"
+
+  REPO_ROOT=$(cd "$(dirname -- "$0")/../.." && pwd)
+  if command -v node >/dev/null 2>&1 && [ -f "$REPO_ROOT/tools/policy/policy_lint.mjs" ] && git -C "$REPO_ROOT" rev-parse --git-dir >/dev/null 2>&1; then
+    if CORPUS=$(cd "$REPO_ROOT" && git ls-files | node tools/policy/policy_lint.mjs --corpus-filter) && [ -n "$CORPUS" ]; then
+      UNCOVERED=$(printf '%s\n' "$CORPUS" | grep -vE "$POLICY_PREFIXES"); grc=$?
+      if [ "$grc" -eq 1 ]; then
+        st 0 0 "POLICY_PREFIXES covers every file policy_lint --corpus-filter selects"
+      else
+        st "$grc" 1 "POLICY_PREFIXES covers every file policy_lint --corpus-filter selects (missing: $(printf '%s' "$UNCOVERED" | tr '\n' ' '))"
+      fi
+    else
+      st 1 0 "policy_lint --corpus-filter succeeded and returned non-empty corpus"
+    fi
+  else
+    printf '  SKIP corpus-filter coverage: node, policy_lint.mjs or git repo unavailable\n'
+  fi
 
   st "$(active '{"stop_hook_active":true}')"  yes "stop_hook_active true is read"
   st "$(active '{"stop_hook_active":false}')" no  "stop_hook_active false is read"
@@ -159,6 +178,45 @@ if [ "${1:-}" = "--self-test" ]; then
     e2e_err 0 "$T" 1 'optimizer.py' "END TO END: a mutation arm is named and the turn still ends"
     git -C "$T" checkout -- custom_components/heatpump_optimizer/optimizer.py >/dev/null 2>&1
     e2e_err 0 "$T" 0 'optimizer.py' "END TO END: and nothing is said once the arm is restored (null control)"
+
+    # The other two states of the arm pattern.
+    ARM=custom_components/heatpump_optimizer/optimizer.py
+    printf 'x = 2\n' >"$T/$ARM"; git -C "$T" add "$ARM"
+    e2e_err 0 "$T" 1 'optimizer.py' "END TO END: a staged mutation arm is named"
+    printf 'x = 3\n' >"$T/$ARM"
+    e2e_err 0 "$T" 1 'optimizer.py' "END TO END: an arm staged and modified again is named"
+    git -C "$T" reset -q --hard
+
+    # One state each: committed on the branch, and a policy file renamed out of
+    # the corpus, which rename detection would list by its new name only.
+    printf 'process.exit(1)\n' >"$LINT"
+    git -C "$T" update-ref refs/remotes/origin/main HEAD
+    git -C "$T" mv CLAUDE.md moved.txt
+    e2e 2 "$T" '{}' "END TO END: a staged rename out of the corpus exits 2"
+    git -C "$T" -c user.email=t@t -c user.name=t commit -qm mv
+    e2e 2 "$T" '{}' "END TO END: a committed rename out of the corpus exits 2"
+    git -C "$T" reset -q --hard refs/remotes/origin/main
+    mv "$T/CLAUDE.md" "$T/moved.txt"; git -C "$T" add -N moved.txt
+    e2e 2 "$T" '{}' "END TO END: an intent-to-add rename out of the corpus exits 2"
+    git -C "$T" reset -q --hard; rm -f "$T/moved.txt"
+
+    # The linter at its real path; the stub above sits at the retired one.
+    printf 'changed\n' >"$T/CLAUDE.md"
+    mkdir -p "$T/tools/policy"; mv "$LINT" "$T/tools/policy/policy_lint.mjs"
+    e2e 2 "$T" '{}' "END TO END: a red linter at tools/policy/ exits 2"
+
+    # A project dir that is gone must not fall back to the red corpus in the cwd.
+    SELF=$(cd "$(dirname -- "$0")" && pwd)/$(basename -- "$0")
+    (cd "$T" && CLAUDE_PROJECT_DIR="$T/absent" bash "$SELF" >/dev/null 2>&1 <<<'{}')
+    st $? 0 "END TO END: a project dir that does not exist fails OPEN"
+
+    # Two boxes that cannot answer, each with that same red corpus.
+    N=$(mktemp -d); for b in bash cat git python3 grep head sed cut dirname; do ln -s "$(command -v "$b")" "$N/$b"; done
+    PATH="$N" CLAUDE_PROJECT_DIR="$T" bash "$0" >/dev/null 2>&1 <<<'{}'
+    st $? 0 "END TO END: no node on PATH fails OPEN"
+    rm -rf "${N:?}"
+    git -C "$T" update-ref -d refs/remotes/origin/main
+    e2e 0 "$T" '{}' "END TO END: no origin/main fails OPEN"
 
     # THE COMMAND THAT WIRES THIS FILE, read from settings.json and run as the
     # harness runs it. A session whose project dir is not this repository (an

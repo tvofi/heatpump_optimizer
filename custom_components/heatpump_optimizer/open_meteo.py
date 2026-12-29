@@ -54,8 +54,9 @@ from .const import (
     OPEN_METEO_SATELLITE_MODEL,
     OPEN_METEO_SATELLITE_URL,
     OPEN_METEO_TIMEOUT_SECONDS,
+    finite_float,
 )
-from .drift import utc_instant
+from .drift import stored_instant, utc_instant, utc_step_starts
 from .replay_doc import MAX_COORDINATE_DECIMALS
 
 _LOGGER = logging.getLogger(__name__)
@@ -82,7 +83,7 @@ _MAX_PLAUSIBLE_GHI = 1400.0
 
 
 class SolarDiagnostics(TypedDict):
-    """``OpenMeteoClient.diagnostics``: the payload's ``solar_diagnostics``.
+    """``OpenMeteoSolar.diagnostics``: the payload's ``solar_diagnostics``.
 
     Defined here, not in ``payload.py``: ``tests/open_meteo.py`` executes this
     module with ``const.py`` alone, so it can import no other package module.
@@ -197,21 +198,12 @@ def _parse_block(
     times: list[datetime] = []
     values: list[float] = []
     for raw_t, raw_v in zip(times_raw, values_raw):
-        if raw_v is None:
+        # Null, NaN, a boolean and text that is no number are all no data.
+        value = finite_float(raw_v)
+        if value is None or value < 0.0 or value > max_value:
             continue
-        try:
-            value = float(raw_v)
-        except (TypeError, ValueError, OverflowError):
-            continue
-        # R5-D1-06 (#1297): NaN fails both range comparisons (`nan < 0` and
-        # `nan > max` are False), so it slipped past the plausibility
-        # ceiling into the solar seam. Dropped like a null.
-        if not math.isfinite(value) or value < 0.0 or value > max_value:
-            continue
-        try:
-            # timezone=UTC is requested, so the naive ISO stamps are UTC.
-            parsed = datetime.fromisoformat(str(raw_t))
-        except ValueError:
+        parsed = stored_instant(raw_t)
+        if parsed is None:
             continue
         times.append(utc_instant(parsed))
         values.append(value)
@@ -331,7 +323,8 @@ class OpenMeteoSolar:
         if force or self._last_attempt is None:
             return True
         age = now - self._last_attempt
-        return age >= timedelta(minutes=OPEN_METEO_MIN_REFRESH_MINUTES)
+        # A negative age is a clock set back: refresh rather than wait for it.
+        return not timedelta(0) <= age < timedelta(minutes=OPEN_METEO_MIN_REFRESH_MINUTES)
 
     async def async_refresh(self, now: datetime, force: bool = False) -> bool:
         """Refresh both series. Returns True when usable data is held.
@@ -528,3 +521,27 @@ class OpenMeteoSolar:
             else None,
             "consecutive_failures": self._failures,
         }
+
+
+def overlay_humidity_snow(
+    client: Any,
+    humidity: list[float],
+    snowfall: list[float],
+    midnight: datetime,
+    step: timedelta,
+    step_offset: int,
+) -> None:
+    """Overlay Open-Meteo hourly humidity (%) and snowfall (cm/h) onto step lists.
+
+    The steps' start times are worked out only for a client that has data.
+    """
+    if client is None or not client.available:
+        return
+    for i, step_start in enumerate(utc_step_starts(midnight, len(snowfall), step, step_offset)):
+        rh = client.humidity_for(step_start, step)
+        if rh is not None:
+            rh_val = float(rh)
+            humidity[i] = rh_val if math.isnan(rh_val) else min(100.0, max(0.0, rh_val))
+        snow = client.snowfall_for(step_start, step)
+        if snow is not None:
+            snowfall[i] = max(0.0, float(snow))

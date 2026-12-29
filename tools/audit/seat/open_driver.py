@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The open driver: one pass opens the pull requests the tick board owes.
 
-    python3 -I tools/audit/seat/open_driver.py [--board FILE] [--once]
+    python3 -I tools/audit/seat/open_driver.py [--board FILE]
     python3 -I tools/audit/seat/open_driver.py retry <topic> [<sha>]
     python3 -I tools/audit/seat/open_driver.py --self-test
 
@@ -21,7 +21,8 @@ for the topic), `no-body` (no handoff-body/<topic>), `landed` (`ledger.py
 landed`, the classifier cloud_relay.sh and bus.sh orphans use), `fix-branch`
 (fix/<topic> or fix/<topic>-pr exists), `seen` (opened at this sha), `live`
 (its run is still going), `backoff` (a failed open waiting its turn), `stuck` (three
-runs failed), `stale-checkout` (refused STALE CHECKOUT at the tools HEAD still checked out), `cap`.
+runs failed), `stale-checkout` (refused STALE CHECKOUT at the tools HEAD still checked out), `cap`,
+`batched` (a triage- or roster- topic waits and merges with the stamps).
 
 TOPIC -> GROUP (P337 rule 3, P363), each candidate checked against the roster:
 the override in open-titles.json first; `triage-s<N>-batch<M>` -> R10-TRIAGE-S<N>

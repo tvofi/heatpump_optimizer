@@ -191,6 +191,7 @@
   "dhw_legionella_cycle_active": true,
   "dhw_legionella_due_in_hours": null,
   "dhw_legionella_enabled": true,
+  "dhw_legionella_last_confirmed": null,
   "dhw_min_temperature": 45.0,
   "dhw_mixed": {
    "litres_40c": 300.0,
@@ -199,7 +200,6 @@
   },
   "dhw_next_window_in_hours": 6.0,
   "dhw_plan": {},
-  "dhw_schedule": [],
   "dhw_schedule_enabled": true,
   "dhw_setpoint": 55.0,
   "dhw_temperature": 55.0,
@@ -288,6 +288,7 @@
    "space_blocked": false,
    "space_heat_available": true
   },
+  "horizon": {},
   "horizon_hours": 24.0,
   "house_heat_loss_effective": 0.15,
   "house_heat_loss_learned": false,
@@ -545,7 +546,6 @@
   "recent_kwh_price": null,
   "savings_months": [],
   "savings_percentage": null,
-  "schedule": [],
   "slab_temperature": 22.0,
   "snapshots": {
    "alarm": false,
@@ -1654,17 +1654,8 @@
         ],
         "typical": true,
         "variant": "separate",
+        "volume_l": 200.0,
         "wood_coil": false
-       },
-       {
-        "host": "dhw_tank",
-        "id": "pump_dhw",
-        "kind": "pump",
-        "ports": [
-         "in",
-         "out"
-        ],
-        "role": "dhw_circulation"
        },
        {
         "emitter": null,
@@ -2070,6 +2061,7 @@
     "dhw_idle_min_temperature": 20.0,
     "dhw_in_demand_window": false,
     "dhw_legionella_due_in_hours": null,
+    "dhw_legionella_last_confirmed": null,
     "dhw_min_temperature": 45.0,
     "dhw_next_window_in_hours": 6.0,
     "dhw_required_temperature": 45.0,
@@ -2116,7 +2108,7 @@
     "price": null,
     "setpoint": null
    },
-   "native_value": "unknown"
+   "native_value": null
   },
   "indoor_temp": {
    "extra_state_attributes": {
@@ -2169,6 +2161,7 @@
     },
     "heat_loss": {
      "learned": false,
+     "observable": false,
      "samples": 0,
      "scale": 1.0
     },
@@ -2320,6 +2313,7 @@
   },
   "optimization_status": {
    "extra_state_attributes": {
+    "control_connected": false,
     "prices_available": 48,
     "solve_time_ms": 0,
     "two_zone_enabled": false,
@@ -2419,7 +2413,7 @@
     "solar_reduction_factor": null,
     "wind_anticipation_factor": null
    },
-   "native_value": "no forecast"
+   "native_value": "no_forecast"
   },
   "pv_surplus": {
    "extra_state_attributes": {
@@ -2817,17 +2811,8 @@
         ],
         "typical": true,
         "variant": "separate",
+        "volume_l": 200.0,
         "wood_coil": false
-       },
-       {
-        "host": "dhw_tank",
-        "id": "pump_dhw",
-        "kind": "pump",
-        "ports": [
-         "in",
-         "out"
-        ],
-        "role": "dhw_circulation"
        },
        {
         "emitter": null,

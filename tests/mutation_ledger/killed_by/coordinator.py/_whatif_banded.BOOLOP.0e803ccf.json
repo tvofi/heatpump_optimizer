@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:_whatif_banded BOOLOP 0e803ccf",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    return bool(state.active and (not state.recovery_active or (state.hours_until_return or 0.0) > 0.0))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return bool(state.active or (not state.recovery_active or (state.hours_until_return or 0.0) > 0.0))`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=1."
+}

@@ -7,6 +7,7 @@ effective range ``planned_range`` returns on each install surface.
 Shapes:
   over        configured 1-10 kW; plan asks U(3, 10), pump draws U(1.2, 1.8): an overstated nameplate
   null        the pump draws exactly what it is asked, asks U(min, max)
+
   mild        a correctly sized 6 kW pump part-loading: asks U(1, 2), draws ask * U(0.9, 1.1)
   mild-indep  the same pump whose draw does not follow the ask: asks U(1, 2), draws U(1, 2)
 

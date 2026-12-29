@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/sysid.py:_resumable BOOLOP 60082bdd",
+  "killed_by": "tests/features_model.py",
+  "old": "    return (None, ArmCause(\"cannot_arm\")) if kind == KIND_PROBE and probe is None else (kind, \"\")",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return (None, ArmCause(\"cannot_arm\")) if kind == KIND_PROBE or probe is None else (kind, \"\")`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=4."
+}

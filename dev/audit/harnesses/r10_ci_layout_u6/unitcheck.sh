@@ -5,10 +5,10 @@
 # BEFORE is BASE's pr-contract.yml. The instrument is read from the design's
 # archived ref, never copied. Prints the STATIC line for the head file under
 # the map (want rc 0), for the same pair without it (want rc 1: the edits are
-# real), and for three plants. The two blind lines are the instrument's limit,
-# measured: a row the map admits as `changed` or `gained` is not compared past
-# its being admitted, so a step gutted under an admitted key, or a gained step
-# deleted, reads rc 0. tests/entities.py's
+# real), and for three plants. The two blind lines are the instrument's
+# measured limit. A row the map admits as `changed` or `gained` is not compared
+# past admission, so a gutted step under an admitted key or a deleted gained
+# step reads rc 0. Script tests/entities.py's
 # red-filter, wait-step and callee pins are the controls that refuse those.
 set -u
 BASE=${1:-origin/main}

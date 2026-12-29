@@ -18,8 +18,10 @@
 //   3. every changed path is a manifest that .github/dependabot.yml, read from
 //      the BASE, configures (`dependabotManifests`); one other path and the PR
 //      is refused, never given the full contract's chance to explain it;
-//   4. no check is red: a red needs `## Red checks`, which no one will write,
-//      so it keeps the pull request for a seat.
+//   4. no owed check is red: an owed red (defect-root-cause.md, policy_lint's
+//      `owedReds`: a required check or a code-scanning alert) needs
+//      `## Red checks`, which no one will write, so it keeps the pull request
+//      for a seat. Any other red blocks nothing, here as in the full contract.
 //
 // The design choice: a Dependabot PR that fails any of 2-4 is REFUSED here,
 // not sent back to the headings contract, because no one would ever answer
@@ -80,7 +82,8 @@ export function parseCommits(tsv) {
 
 // [] when the pull request satisfies the dependency-bump contract; otherwise
 // one message per unmet clause. `manifests` is dependabotManifests' output,
-// `commits` parseCommits' (null: the list was never supplied).
+// `commits` parseCommits' (null: the list was never supplied), `red` the owed
+// reds alone (the caller filters).
 export function dependencyBumpProblems({ paths = [], commits = null, red = [], manifests = [] }) {
   const out = []
   if (commits == null || !commits.length) {

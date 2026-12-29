@@ -4,20 +4,28 @@
 //
 // INPUT. A window file in `dev/audit/rounds/round10/D13/s2/fetch_window.py`'s
 // shape (`prs[<n>] = {title, body, comments, reviews}`), fetched once:
+//
 //    python3 dev/audit/rounds/round10/D13/s2/fetch_window.py v6.7.16 17f1c55fad1b <out.json>
 //    node dev/audit/harnesses/r10_stats_window.mjs <out.json>
+//
 // Run from the repository root: the tree's `tools/policy/policy_lint.mjs` is
 // the one imported, so the same file measures a base and a head.
 //
 // WHAT IT PRINTS. `statsHistogram` over the window, then:
+//
 //   verdict_head_moved  entries in the verdict table's `head-moved` row (D13-s2-02);
+//
 //   blocked_head_moved  first-line `Fix review: blocked <sha> head-moved:` verdicts,
 //                       counted here by the wave's own VERDICT_RE -- the row must equal it;
+//
 //   rework_entries      the rework row (REWORK_KEY), absent before #2221;
+//
 //   reverify_entries    the STATS ROUNDS re-verification part -- the rework row must equal it;
+//
 //   verdict_total / parsable_total  the verdict table's entries against the parsable
 //                       verdicts the walk saw -- equal when the rows partition them;
-// and the production STATS COVERAGE and STATS COVERAGE BY CLASS lines (D13-s1-01;
+//
+// And the production STATS COVERAGE and STATS COVERAGE BY CLASS lines (D13-s1-01;
 // the second is absent before #2220 and prints `(absent)`).
 // Counts only; no timing, no network.
 

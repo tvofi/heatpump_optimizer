@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/sysid.py:_run_reason RETURN_DEL bac823e7",
+  "killed_by": "tests/features_actuation.py",
+  "old": "        return f\"ceiling probe ran {ran_h:.1f} h at {experiment._step_power:.2f} kW\"",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=3."
+}

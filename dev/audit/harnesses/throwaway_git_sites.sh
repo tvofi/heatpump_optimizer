@@ -10,16 +10,20 @@
 # ARM is what the caller's environment carries, through GIT_CONFIG_PARAMETERS
 # (the `-c` channel, which git reads after GIT_CONFIG_COUNT and after every
 # config file):
+#
 #   forced   maintenance.geometric-repack.auto=-1: the real repack fires on
 #            every commit or merge that auto-maintenance is allowed to start
 #            (the #2051 fix reviewer's method).
+#
 #   hostile  forced, plus maintenance.auto=true: an inherited value that beats
 #            an env-only fix (the #2051 review, round 2).
+#
 #   plain    nothing: the null control.
+#
 # SITE is a self-test command name below; default all of them. Each is run
 # RUNS times from the checkout this harness sits in. Prints, per site:
-# runs, runs whose output names "Directory not empty", runs that exited
-# non-zero for any reason, and maintenance_spawns: how many times any git the
+# runs, runs whose output names "Directory not empty", and runs that exited
+# non-zero for any reason. Field maintenance_spawns is how many times any git the
 # site ran started `git maintenance run --auto` (GIT_TRACE to a file, which
 # every git the site starts inherits -- the helper keeps GIT_TRACE). That last
 # count is the deterministic one: real git 2.55 spawns after every commit and

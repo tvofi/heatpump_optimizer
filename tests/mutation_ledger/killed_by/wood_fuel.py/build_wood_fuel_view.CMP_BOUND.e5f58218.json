@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/wood_fuel.py:build_wood_fuel_view CMP_BOUND e5f58218",
+  "killed_by": "tests/features_dhw.py",
+  "old": "        and price > 0.0",
+  "reason": "1 of 1 mutants under this anchor turned a check of the ledgered-survivors span red, the script run from its first line through that span: `wood at no price has none, and a priced one not ready counts no cheaper hour`."
+}

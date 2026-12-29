@@ -12,19 +12,15 @@ DOMAIN: Final = "heatpump_optimizer"
 #: the away presence and holiday options hold them, and an input problem echoes
 #: them. Diagnostics redacts them (R9-UX-7, #1795), the replay half too (#2271).
 PRIVATE_ENTITY_ID: Final = re.compile(r"\b(?:person|device_tracker|calendar)\.[a-z0-9_]+")
-# The platforms that set entities up, mirrored from ``PLATFORM_LIST`` in
-# __init__.py. Diagnostics is not one: it is discovered from diagnostics.py.
-PLATFORMS: Final = [
-    "sensor", "binary_sensor", "button", "climate", "switch", "datetime",
-]
 
 # Schema version of the config entry. Bump when stored keys change in a way
 # that needs migrating, and handle it in ``async_migrate_entry``.
 CONFIG_ENTRY_VERSION: Final = 7
 # The minor version: 2 stores each key in its one place (``entry_config.placed``).
+# 3 moves price_source, tibber_token and weather_entity into entry.data (#4505).
 # Minor, so a release that knows only 7.1 still loads the entry: it refuses only
 # a newer major, and reads ``{**data, **options}``, which placing leaves equal.
-CONFIG_ENTRY_MINOR_VERSION: Final = 2
+CONFIG_ENTRY_MINOR_VERSION: Final = 3
 
 # How many intervals the forecast-accuracy ring keeps, and the cap on the
 # tariff's whole-house samples and the store's accuracy domain. At the default
@@ -63,6 +59,8 @@ CONF_FLOOR_RETURN_TEMP_ENTITY: Final = "floor_return_temp_entity"
 CONF_LOWER_FLOOR_TEMP_ENTITY: Final = "lower_floor_temp_entity"
 # A list of room thermometers, climate or sensor entities (#3616); optional.
 CONF_ROOM_TEMPERATURE_ENTITIES: Final = "room_temperature_entities"
+# The house as indexed zone groups (``zone_groups``); absent, one zone or two floors.
+CONF_ZONE_GROUPS: Final = "zone_groups"
 # Opt-in: a room short of its own target raises the planned comfort floor.
 CONF_ROOM_LIFT_ENABLED: Final = "room_lift_enabled"
 DEFAULT_ROOM_LIFT_ENABLED: Final = False
@@ -447,15 +445,15 @@ CONF_TOPOLOGY_LAYOUT: Final = "topology_layout"
 # affects physics; free-form edges are never stored — snapping means the
 # drawn edge set is matched against the catalog and only the KEY is saved.
 CONF_TOPOLOGY_POSITIONS: Final = "topology_positions"
-# Two-tank plumbing answers from the setup tab (R11-OWNER-TWO-TANK-COUPLING-COP),
-# stored by apply_topology for two_tank_4way only; a missing answer is the
-# first value of each pair, separate tanks, today's model.
+# Plumbing answers from the setup tab, stored by apply_topology (R11-OWNER-TWO-TANK-COUPLING-COP: the
+# coupling and the inlet for two_tank_4way only). A missing answer is the first value of its set.
 CONF_TANK_COUPLING: Final = "tank_coupling"
 TANK_COUPLING_SEPARATE: Final = "separate"
 TANK_COUPLING_JOINED: Final = "joined"
 CONF_PUMP_INLET: Final = "pump_inlet"
 PUMP_INLET_BUFFER_BOTTOM: Final = "buffer_bottom"
 PUMP_INLET_JOINING_PIPE: Final = "joining_pipe"
+CONF_DHW_EXCHANGER: Final = "dhw_exchanger"
 TANK_COUPLINGS: Final = (TANK_COUPLING_SEPARATE, TANK_COUPLING_JOINED)
 PUMP_INLETS: Final = (PUMP_INLET_BUFFER_BOTTOM, PUMP_INLET_JOINING_PIPE)
 
@@ -496,9 +494,8 @@ def topology_layout_valid(
 
 # --- Unknown price horizon (item 7) ----------------------------------------
 #
-# Prices past the published horizon used to be a flat repeat of the last known
-# value. A flat tail has no trough, so the optimizer could not see a cheap
-# period ahead worth waiting for and systematically under-deferred load.
+# A flat repeat of the last published price past the horizon has no trough to
+# wait for, so it would systematically under-defer load.
 CONF_PRICE_PRIOR_ENABLED: Final = "price_prior_enabled"
 DEFAULT_PRICE_PRIOR_ENABLED: Final = True
 PRICE_MODEL_STORE_VERSION: Final = 1
@@ -723,6 +720,8 @@ CONF_BUILDING_FOUNDATION: Final = "building_foundation"
 CONF_HEATED_AREA: Final = "heated_area_m2"
 CONF_UPPER_EMITTER: Final = "upper_floor_emitter"
 CONF_LOWER_EMITTER: Final = "lower_floor_emitter"
+EMITTER_FLOOR: Final = "floor"
+EMITTER_RADIATORS: Final = "radiators"
 
 DEFAULT_BUILDING_PRESET_ENABLED: Final = False
 DEFAULT_HEATED_AREA: Final = 140.0
@@ -733,6 +732,11 @@ ENERGY_STORE_VERSION: Final = 1
 # One version per store (#1740): a bump migrates the store it names, no other.
 SNAPSHOT_STORE_VERSION: Final = 1
 LEDGER_STORE_VERSION: Final = 2
+# The frost derate's bounds, and the version of the record that stores it.
+DERATE_MIN: Final = 0.55  # less delivered is a broken sensor, not frost
+DERATE_MAX: Final = 1.0  # a loss only: frost cannot make a pump beat its curve
+DEFROST_STORE_VERSION: Final = 2  # v1 held only the fallback's factors, counts
+LEAD_BUCKETS: Final[tuple[float, ...]] = (1.0, 3.0, 6.0, 12.0, 24.0)  # lead hours
 
 
 # Service for the card's what-if simulator (item 21).
@@ -794,6 +798,7 @@ HEAT_CURVE_TARGET_KINDS: Final = (HEAT_CURVE_KIND_OFFSET, HEAT_CURVE_KIND_PERSIS
 # Temperature settings
 CONF_TARGET_TEMP: Final = "target_temperature"
 CONF_MIN_TEMP: Final = "min_temperature"
+CONF_NIGHT_MIN_OFFSET: Final = "night_min_offset"  # K under min_temperature at night
 CONF_MAX_TEMP: Final = "max_temperature"
 CONF_COMFORT_TEMP_DAY: Final = "comfort_temp_day"
 CONF_COMFORT_TEMP_NIGHT: Final = "comfort_temp_night"
@@ -811,8 +816,7 @@ CONF_HOLIDAY_DAY_START_HOUR: Final = "holiday_day_start_hour"
 CONF_HOLIDAY_DAY_END_HOUR: Final = "holiday_day_end_hour"
 
 # Options-flow dialog behaviour (#100): after saving a page, return to the
-# section menu (the default -- changing settings in two sections used to
-# mean open, save, watch it close, open again) or close the dialog. A
+# section menu (the default) or close the dialog. A
 # schema field is the only mechanism a form has for expressing two
 # outcomes from one submit, and the value never persists: the flow strips
 # it before merging the page into the entry's options.
@@ -849,8 +853,8 @@ TWO_ZONE_MODE_OFF: Final = "off"
 TWO_ZONE_MODES: Final = (TWO_ZONE_MODE_AUTO, TWO_ZONE_MODE_ON, TWO_ZONE_MODE_OFF)
 DEFAULT_TWO_ZONE_MODE: Final = TWO_ZONE_MODE_AUTO
 # The shared non-zero floor for fields where 0 is physically nonsensical but
-# was, on some surfaces, still selectable (D6-03, #274): __init__.py's
-# ``_positive()`` schema guard, config_flow.py's NumberSelector minimums, and
+# was, on some surfaces, still selectable (D6-03, #274): config_flow.py's
+# NumberSelector minimums, which the service schemas read (``option_range``), and
 # ThermalParameters.clamp()'s stored-value floor all read this one constant,
 # so a UI form, a service call and a value already stored in the config
 # entry agree on what "not zero" means for the same field instead of
@@ -918,9 +922,6 @@ FLOW_LIMIT_C_MIN: Final = 30.0
 #: supply-over-return spread a supply target is anchored at.
 CONF_FLOW_MIN_LIFT_K: Final = "flow_min_lift_k"
 DEFAULT_FLOW_MIN_LIFT_K: Final = 5.0
-#: Close the water set-point on measured power (R10-WATER-SETPOINT-FEEDBACK):
-#: on by default, as tvofi ruled (2026-11-09) for an install with a water
-#: unit and a power meter, the only installs it acts on.
 #: Frost hold (``frost_hold``): on an install with a power switch, an idle
 #: step below this outdoor temperature, or with no outdoor reading, keeps the
 #: pump on instead of switching it off, so it can defrost and protect itself.
@@ -929,6 +930,9 @@ CONF_FROST_HOLD: Final = "frost_hold"
 DEFAULT_FROST_HOLD: Final = True
 CONF_FROST_HOLD_BELOW_C: Final = "frost_hold_below_c"
 DEFAULT_FROST_HOLD_BELOW_C: Final = 2.0
+#: Close the water set-point on measured power (R10-WATER-SETPOINT-FEEDBACK):
+#: on by default, as tvofi ruled (2026-11-09) for an install with a water
+#: unit and a power meter, the only installs it acts on.
 CONF_SPACE_SETPOINT_POWER_FEEDBACK: Final = "space_setpoint_power_feedback"
 DEFAULT_SPACE_SETPOINT_POWER_FEEDBACK: Final = True
 #: The controller's own lower and upper limit on the water set-point it is
@@ -1173,6 +1177,8 @@ DHW_DISINFECTION_LOST_MINUTES: Final = 30.0
 #: #24 — minutes the tank must HOLD the disinfection temperature before the
 #: cycle counts. Momentary blips at temperature kill nothing.
 DHW_LEGIONELLA_HOLD_MINUTES: Final = 20.0
+# How far under the disinfection temperature a tank still counts as held, K.
+CREDIT_HOLD_MARGIN_K: Final = 0.5
 # How long a commanded disinfection boost may stay commanded before the
 # integration stops waiting for it to finish and judges what it achieved. A
 # cycle the plan cannot complete — a pump that tops out below the disinfection
@@ -1457,6 +1463,7 @@ CONF_COMFORT_WEIGHT: Final = "comfort_weight"
 DEFAULT_TARGET_TEMP: Final = 21.0
 DEFAULT_MIN_TEMP: Final = 19.0
 DEFAULT_MAX_TEMP: Final = 23.0
+DEFAULT_NIGHT_MIN_OFFSET: Final = 0.5  # K
 DEFAULT_COMFORT_TEMP_DAY: Final = 21.0
 DEFAULT_COMFORT_TEMP_NIGHT: Final = 19.5
 #: The day/night comfort selectors' own range. The cross-field rules in
@@ -1601,14 +1608,14 @@ def finite_float(value: Any, default: float | None) -> float | None: ...
 def finite_float(value: Any, default: float | None = None) -> float | None:
     """``value`` as a finite float; anything else is ``default``.
 
-    The one coercion every reader shares (D7-s2-58): ``None``, text that is
-    not a number, NaN, an infinity and an int past a double (an attribute-
-    or service-fed value orjson never parsed) are all unreadable, never a
-    raise and never a non-finite number handed on to the solver. Only a real
-    number or text is read: a ``bool`` is not a number here, although
-    ``float()`` takes it -- ``True`` read as 1.0 kW, 1.0 degC or a 1 degC
-    away target is a guess, not a reading -- and neither are bytes.
+    The one coercion every reader shares (D7-s2-58): ``None``, text that is not a number,
+    NaN, an infinity and an int past a double (an attribute- or service-fed value orjson
+    never parsed) are all unreadable, never a raise and never a non-finite number handed on
+    to the solver. Only a real number or text is read: a ``bool`` is not a number here,
+    although ``float()`` takes it -- ``True`` read as 1.0 kW, 1.0 degC or a 1 degC away
+    target is a guess, not a reading -- and neither are bytes.
     """
+    if type(value) is float: return value if math.isfinite(value) else default  # most values; the ``Real`` test below is dear
     if isinstance(value, bool) or not isinstance(value, (Real, str)):
         return default
     try:
@@ -1616,6 +1623,11 @@ def finite_float(value: Any, default: float | None = None) -> float | None:
     except (TypeError, ValueError, OverflowError):
         return default
     return result if math.isfinite(result) else default
+
+
+def typed_number(value: Any) -> int | float | None:
+    """``value`` where it is an int or a float, else None: a seam that parses neither text nor other types."""
+    return value if isinstance(value, (int, float)) and not isinstance(value, bool) else None
 
 
 def buffer_tank_surface_area(volume_litres: float) -> float:
@@ -1703,7 +1715,7 @@ LOWER_FLOOR_LOSS_RATIO_MAX: Final = 3.0
 # scale at span close alone, so it mixes nothing.
 HEAT_LOSS_BASES: Final = ("commanded", "metered", "measured_heat")
 #: The heat-loss learners by their store key: what the one void path
-#: (``_void_heat_loss_learners``) resets and the reset action's ``learners`` offers.
+#: (``ThermalLearning._void``) resets and the reset action's ``learners`` offers.
 HEAT_LOSS_LEARNERS: Final = ("house_heat_loss_scale", "lower_floor_loss_ratio")
 #: A factory reset's scopes (R10-FACTORY-RESET), the service's ``scope`` and the
 #: options step's choice: the settings, every learned store, or both.
@@ -1788,8 +1800,6 @@ DEFAULT_OPTIMIZATION_INTERVAL: Final = 30  # minutes
 DEFAULT_PRICE_WEIGHT: Final = 1.0
 DEFAULT_COMFORT_WEIGHT: Final = 5.0
 
-# Update intervals
-
 # Optimization modes
 MODE_COMFORT: Final = "comfort"
 MODE_ECONOMY: Final = "economy"
@@ -1815,6 +1825,9 @@ MODE_AUTO: Final = "auto"
 #: Every mode the service and the persistence layer accept. Written out inline
 #: in the service schema before this, so there was no single place to add one.
 OPERATION_MODES: Final = (MODE_AUTO, MODE_COMFORT, MODE_ECONOMY, MODE_OFF, MODE_BOOST)
+#: The modes whose cycle solves a plan. In every other one a fixed rule runs and
+#: the coordinator still holds the last solve, which is not what the pump follows.
+SOLVING_MODES: Final = (MODE_AUTO, MODE_ECONOMY)
 
 #: The states Optimization Mode and Heat Pump Action may publish (#558 D3).
 #: These are SensorDeviceClass.ENUM option lists, so Home Assistant raises
@@ -1826,21 +1839,15 @@ OPERATION_MODES: Final = (MODE_AUTO, MODE_COMFORT, MODE_ECONOMY, MODE_OFF, MODE_
 #: Optimization Mode publishes ``self._mode``, which only OPERATION_MODES can
 #: reach: the set_mode service schema is ``vol.In(OPERATION_MODES)``,
 #: climate.py and switch.py pass MODE_ constants, and the restore path admits
-#: a stored value only when it is already a member. "unknown" is the sensor's
-#: own no-data fallback.
-OPTIMIZATION_MODE_STATES: Final = (*OPERATION_MODES, "unknown")
+#: a stored value only when it is already a member.
+OPTIMIZATION_MODE_STATES: Final = OPERATION_MODES
 
-#: Heat Pump Action publishes ``current_action["mode"]``, written by four
-#: producers: optimizer.get_current_action's power-band ladder (off, hot_water,
-#: eco, normal, pre_heat, boost), optimizer._idle_action (idle), the coordinator's
-#: fixed-rule branches when the plan is not what runs (comfort, boost, off),
-#: and _run_system_identification (system_identification). "unknown" is the
-#: sensor's no-data fallback. tests/entities.py re-derives this set from those
-#: four functions' source rather than from this tuple, so a fifth producer
-#: fails there instead of on an installation.
+#: Heat Pump Action publishes ``current_action["mode"]``.
+#: tests/entities.py derives this set from optimizer.py, coordinator.py,
+#: sysid.py, boost.py and manual_plan.py, so a new mode fails there first.
 HEAT_PUMP_ACTION_STATES: Final = (
     "boost", "comfort", "eco", "hot_water", "idle", "normal", "off", "pre_heat",
-    "system_identification", "unknown",
+    "system_identification",
 )
 
 # Service names
@@ -1994,6 +2001,10 @@ CONF_ROOM_SOURCE_B_DECAY_HOURS: Final = "room_source_b_decay_hours"
 CONF_ROOM_SOURCE_B_FACTOR: Final = "room_source_b_factor"
 CONF_ROOM_SOURCE_B_RATED_KW: Final = "room_source_b_rated_kw"
 INPUT_MAX_AGE_MINUTES.update(dict.fromkeys((CONF_ROOM_SOURCE_A_SURFACE_ENTITY, CONF_ROOM_SOURCE_A_POWER_ENTITY, CONF_ROOM_SOURCE_B_SURFACE_ENTITY, CONF_ROOM_SOURCE_B_POWER_ENTITY), 60.0))
+INPUT_MAX_AGE_MINUTES.update({  # #4563 ground inlet, #4488 freq, #4495/#4487 daily prices
+    CONF_DHW_INLET_ENTITY: 1440.0, CONF_COMPRESSOR_FREQ_ENTITY: 30.0,
+    CONF_PV_EXPORT_PRICE_ENTITY: 26 * 60.0, CONF_GRID_FEE_ENTITY: 26 * 60.0,
+})
 
 # The limits above are for a source that polls: one seen re-reporting an
 # unchanged value, whose silence therefore means it stopped. A source that
@@ -2006,16 +2017,17 @@ INPUT_MAX_AGE_MINUTES.update(dict.fromkeys((CONF_ROOM_SOURCE_A_SURFACE_ENTITY, C
 # key keeps its polling limit, and tests/features.py names why for each.
 INPUT_ON_CHANGE_MAX_AGE_MINUTES: Final = {
     **INPUT_MAX_AGE_MINUTES,
-    # Power, energy, daily fuel, house, mode, water, flow and COP hold steady while idle.
+    # Power, energy, daily fuel, house, mode, water, flow, COP, freq, inlet, prices and room-source power hold steady.
     **dict.fromkeys((
-        CONF_POWER_ENTITY, CONF_ENERGY_ENTITY, CONF_HEAT_ENERGY_ENTITY,
-        CONF_HYBRID_SOURCE_COST_ENTITY, CONF_HOUSE_POWER_ENTITY, CONF_HEAT_PUMP_MODE_ENTITY,
-        CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY, CONF_HEAT_PUMP_RETURN_TEMP_ENTITY, CONF_FLOW_METER_ENTITY,
-        CONF_HOUSE_FLOW_METER_ENTITY, CONF_HOUSE_SUPPLY_TEMP_ENTITY, CONF_HOUSE_RETURN_TEMP_ENTITY,
-        CONF_THERMAL_POWER_ENTITY, CONF_COP_ENTITY,
+        CONF_POWER_ENTITY, CONF_ENERGY_ENTITY, CONF_HEAT_ENERGY_ENTITY, CONF_HYBRID_SOURCE_COST_ENTITY,
+        CONF_HOUSE_POWER_ENTITY, CONF_HEAT_PUMP_MODE_ENTITY, CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY,
+        CONF_HEAT_PUMP_RETURN_TEMP_ENTITY, CONF_FLOW_METER_ENTITY, CONF_HOUSE_FLOW_METER_ENTITY,
+        CONF_HOUSE_SUPPLY_TEMP_ENTITY, CONF_HOUSE_RETURN_TEMP_ENTITY, CONF_THERMAL_POWER_ENTITY, CONF_COP_ENTITY,
+        CONF_DHW_INLET_ENTITY, CONF_COMPRESSOR_FREQ_ENTITY, CONF_PV_EXPORT_PRICE_ENTITY,
+        CONF_GRID_FEE_ENTITY, CONF_ROOM_SOURCE_A_POWER_ENTITY, CONF_ROOM_SOURCE_B_POWER_ENTITY,
     ), math.inf),
-    # The room probe's own humidity channel: the room's quiet-store bound.
-    CONF_INDOOR_HUMIDITY_ENTITY: QUIET_STORE_MAX_AGE_MINUTES,
+    # Room humidity and room-source surfaces: the quiet-store bound.
+    **dict.fromkeys((CONF_INDOOR_HUMIDITY_ENTITY, CONF_ROOM_SOURCE_A_SURFACE_ENTITY, CONF_ROOM_SOURCE_B_SURFACE_ENTITY), QUIET_STORE_MAX_AGE_MINUTES),
 }
 
 # Physical windows, degC, for every temperature key ``InputReader.read``
@@ -2031,6 +2043,7 @@ OUTDOOR_AIR_RANGE_C: Final = (-70.0, 70.0)
 # Water at the pressure a heating circuit or a store runs at: relief valves
 # open below 100, and a glycol circuit may run a little under zero.
 WATER_RANGE_C: Final = (-20.0, 100.0)
+DHW_INLET_RANGE_C: Final = (-5.0, 35.0)  # cold mains ground-temp bounds (#4563)
 # A floor circuit: screed limits its water to about 55 C, so the reset code
 # 85 is a fault there, where in a tank it is a hot tank.
 FLOOR_WATER_RANGE_C: Final = (-20.0, 60.0)
@@ -2042,7 +2055,7 @@ INPUT_PLAUSIBLE_RANGE_C: Final = {
     CONF_INDOOR_TEMP_ENTITY: ROOM_AIR_RANGE_C, CONF_LOWER_FLOOR_TEMP_ENTITY: ROOM_AIR_RANGE_C,
     CONF_OUTDOOR_TEMP_ENTITY: OUTDOOR_AIR_RANGE_C,
     CONF_BUFFER_ROOM_TEMP_ENTITY: OUTDOOR_AIR_RANGE_C,  # an outdoor buffer's air is outdoor air
-    CONF_FLOOR_RETURN_TEMP_ENTITY: FLOOR_WATER_RANGE_C,
+    CONF_FLOOR_RETURN_TEMP_ENTITY: FLOOR_WATER_RANGE_C, CONF_DHW_INLET_ENTITY: DHW_INLET_RANGE_C,
     **dict.fromkeys((
         CONF_DHW_TEMP_ENTITY, CONF_BUFFER_TANK_TEMP_ENTITY, CONF_MIXING_VALVE_TARGET_ENTITY, CONF_VALVE_OUTLET_TEMP_ENTITY,
         CONF_WOOD_TANK_TOP_ENTITY, CONF_WOOD_TANK_BOTTOM_ENTITY, CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY, CONF_HOUSE_SUPPLY_TEMP_ENTITY,
@@ -2063,11 +2076,8 @@ INPUT_RANGE_TEMPERATURE_ONLY: Final = frozenset({CONF_EXTERNAL_HEAT_ENTITY})
 # homed elsewhere, whose suggested object id leads with the family
 # (entity._pin_identity). tests/entities.py holds the check this
 # declaration feeds: every family of two or more members must form one
-# contiguous run in the English and Swedish name sorts. Before this table
-# existed, family membership was declared nowhere, and eight fixes (#174,
-# R2 D8-04, #797, #945, #1227, #1333, #1334, #1668) each pinned its finder's
-# own list; two of them split a family another list held together. Moving an
-# entity between families is now a visible edit to this one table.
+# contiguous run in the English and Swedish name sorts. Moving an entity
+# between families is a visible edit to this one table.
 ENTITY_FAMILY_OVERRIDES: Final[dict[str, str]] = {
     # The accuracy readout sorts with its prediction sensor (#1668), not
     # among the diagnose buttons' other neighbours.

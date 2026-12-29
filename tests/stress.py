@@ -28,10 +28,12 @@ Three families of check:
 """
 from __future__ import annotations
 
+import array
 import ast
 import concurrent.futures
 import contextlib
 import copy
+import gc
 import inspect
 import io
 import itertools
@@ -1565,6 +1567,11 @@ def dhw_shortfall(run: dict) -> float:
 #: finite number: a zero or negative one already reads as unrecorded (and
 #: fails), and a NaN or Infinity one compared as within budget.
 BUDGET_TABLE_FIELDS = ("ratio", "rss_attrib_mb", "rss_peak_mb", "traced_peak_mb")
+#: Minimum attributable-RSS budget (MiB) accepted in tests/stress_budgets.json.
+#: Cross-process ru_maxrss minus baseline reads 0.0-0.5 MiB at the CI import
+#: floor (attributable_reads_the_tree), so smaller records sit in noise (P807).
+#: traced_peak_mb is excluded because tracemalloc spreads by ~1%.
+MIN_RSS_ATTRIB_MB = 1.0
 
 
 def budget_table_problems(table: dict) -> list[str]:
@@ -1592,6 +1599,39 @@ def budget_table_problems(table: dict) -> list[str]:
                                       low_open=True)
                 if problem:
                     out.append(problem.replace(": ", f": {label} ", 1))
+                elif (field == "rss_attrib_mb"
+                      and float(entry[field]) < MIN_RSS_ATTRIB_MB):
+                    out.append(
+                        f"{BUDGET_TABLE_PATH}: {label} {field}="
+                        f"{entry[field]!r} is below {MIN_RSS_ATTRIB_MB:.1f} MiB "
+                        f"(sits in import-floor noise, P807)")
+        if "blas_ratios" in entry:
+            br = entry["blas_ratios"]
+            if not isinstance(br, dict) or not br:
+                out.append(f"{BUDGET_TABLE_PATH}: {label} blas_ratios={br!r} "
+                           f"is not a non-empty mapping")
+            else:
+                seen_arches: dict[str, str] = {}
+                for arch_name, val in sorted(br.items(), key=lambda kv: str(kv[0])):
+                    if not isinstance(arch_name, str) or not arch_name.strip():
+                        out.append(f"{BUDGET_TABLE_PATH}: {label} blas_ratios "
+                                   f"key {arch_name!r} is not a non-empty string")
+                        continue
+                    norm_arch = arch_name.strip().lower()
+                    if norm_arch in seen_arches:
+                        out.append(
+                            f"{BUDGET_TABLE_PATH}: {label} blas_ratios has "
+                            f"duplicate arch key {arch_name!r} "
+                            f"(collides with {seen_arches[norm_arch]!r})"
+                        )
+                    else:
+                        seen_arches[norm_arch] = arch_name
+                    problem = cap_problem(BUDGET_TABLE_PATH, br, arch_name,
+                                          low_open=True)
+                    if problem:
+                        out.append(problem.replace(
+                            ": ", f": {label} blas_ratios.", 1
+                        ))
         if "simulate_allowance" in entry:
             allow = entry["simulate_allowance"]
             factor = allow.get("factor") if isinstance(allow, dict) else None
@@ -1650,18 +1690,18 @@ def print_budget_table(table: dict) -> None:
     print("END BUDGET TABLE")
 
 
-def _memory_probe_env() -> dict:
+def _memory_probe_env(root: str | None = None) -> dict:
     """The environment every memory probe launches with, builder-stub first."""
     env = dict(os.environ)
-    tests_dir = os.path.dirname(os.path.abspath(__file__))
-    repo_root = os.path.dirname(tests_dir)
+    repo_root = root or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    tests_dir = os.path.join(repo_root, "tests")
     for part in (os.path.join(tests_dir, "hastub"),
                  os.path.join(repo_root, "custom_components")):
         env["PYTHONPATH"] = part + os.pathsep + env.get("PYTHONPATH", "")
     return env
 
 
-def _run_memory_probe(mode_args: list[str], env: dict) -> dict:
+def _run_memory_probe(mode_args: list[str], env: dict, root: str | None = None) -> dict:
     """Launch one probe subprocess (--memory-probe / --memory-baseline).
 
     The gate's own entry point, byte for byte: the same file, interpreter
@@ -1670,8 +1710,10 @@ def _run_memory_probe(mode_args: list[str], env: dict) -> dict:
     parsable last line, with the child's tail in the message.
     """
     proc = subprocess.run(
-        [sys.executable, os.path.abspath(__file__)] + mode_args,
-        capture_output=True, text=True, env=env,
+        [sys.executable,
+         os.path.join(root, "tests", "stress.py") if root else os.path.abspath(__file__)]
+        + mode_args,
+        capture_output=True, text=True, env=env, cwd=root,
     )
     try:
         return json.loads(proc.stdout.strip().splitlines()[-1])
@@ -1770,7 +1812,70 @@ def record_memory_table(combos: list[dict]) -> None:
     print("END MEMORY TABLE")
 
 
-def scenario_budget(label: str, table: dict) -> float | None:
+def live_blas_arch() -> str | None:
+    """Return the active BLAS kernel architecture name (e.g. 'SkylakeX', 'Haswell').
+
+    Queries ``threadpoolctl.threadpool_info()`` first so the reported value
+    matches the actually loaded OpenBLAS kernel; falls back to
+    ``OPENBLAS_CORETYPE`` if threadpoolctl is unavailable or reports none.
+    """
+    try:
+        import threadpoolctl
+        archs = [
+            info["architecture"].strip()
+            for info in threadpoolctl.threadpool_info()
+            if info.get("user_api") == "blas"
+            and isinstance(info.get("architecture"), str)
+            and info["architecture"].strip()
+        ]
+        if archs:
+            return archs[0]
+    except Exception:
+        pass
+    env_arch = (os.environ.get("OPENBLAS_CORETYPE") or "").strip()
+    return env_arch or None
+
+
+def _scenario_ratio_entry(
+    label: str, table: dict, blas_arch: str | None = None
+) -> tuple[float, str | None] | None:
+    """Return ``(recorded_ratio, matched_blas_arch)`` for ``label``, or None."""
+    entry = table.get(label)
+    if not isinstance(entry, dict):
+        return None
+    arch = live_blas_arch() if blas_arch is None else blas_arch
+    br = entry.get("blas_ratios")
+    if arch and isinstance(br, dict):
+        arch_key = arch.strip().lower()
+        for name, val in br.items():
+            if isinstance(name, str) and name.strip().lower() == arch_key:
+                if isinstance(val, bool):
+                    return None
+                try:
+                    recorded = float(val)
+                except (TypeError, ValueError):
+                    return None
+                return (recorded, name) if np.isfinite(recorded) and recorded > 0.0 else None
+    raw_ratio = entry.get("ratio", 0.0)
+    if isinstance(raw_ratio, bool):
+        return None
+    recorded = float(raw_ratio)
+    if not np.isfinite(recorded) or recorded <= 0.0:
+        return None
+    return recorded, None
+
+
+def scenario_recorded_ratio(
+    label: str, table: dict, blas_arch: str | None = None
+) -> float | None:
+    """Recorded CPU ratio for ``label``, honoring ``blas_ratios`` for the active BLAS arch."""
+    found = _scenario_ratio_entry(label, table, blas_arch=blas_arch)
+    return None if found is None else found[0]
+
+
+def scenario_budget(
+    label: str, table: dict, blas_arch: str | None = None
+) -> float | None:
     """This scenario's allowed work ratio, or None when unrecorded.
 
     The floor is a per-machine escape hatch for a box whose cheap scenarios
@@ -1780,19 +1885,20 @@ def scenario_budget(label: str, table: dict) -> float | None:
     floor / factor -- which is why the detection check refuses a floor that
     would let any recorded scenario reach DETECTION_TARGET times its cost.
     """
-    entry = table.get(label)
-    if not isinstance(entry, dict):
-        return None
-    recorded = float(entry.get("ratio", 0.0))
-    if recorded <= 0.0:
+    recorded = scenario_recorded_ratio(label, table, blas_arch=blas_arch)
+    if recorded is None:
         return None
     return max(
         recorded * SCENARIO_BUDGET_FACTOR, SCENARIO_BUDGET_FLOOR_RATIO
     )
 
 
-def scenario_verdict(label: str, ratio: float,
-                     table: dict[str, dict[str, float]]) -> tuple[str | None, str | None] | None:
+def scenario_verdict(
+    label: str,
+    ratio: float,
+    table: dict[str, dict],
+    blas_arch: str | None = None,
+) -> tuple[str | None, str | None] | None:
     """One scenario's budget verdict: (over-budget line, stale-cheap line).
 
     None when the scenario has no recorded budget. Lifted out of the sweep in
@@ -1800,20 +1906,22 @@ def scenario_verdict(label: str, ratio: float,
     comparison there left every runnable check green, and `scenario_budget`
     itself ran zero times under both drivers that reach this file.
     """
-    allowed = scenario_budget(label, table)
-    if allowed is None:
+    found = _scenario_ratio_entry(label, table, blas_arch=blas_arch)
+    if found is None:
         return None
-    recorded = float(table[label]["ratio"])
+    recorded, matched_arch = found
+    allowed = max(recorded * SCENARIO_BUDGET_FACTOR, SCENARIO_BUDGET_FLOOR_RATIO)
+    arch_tag = f" [BLAS {matched_arch}]" if matched_arch else ""
     over = stale = None
     if ratio > allowed:
         over = (f"{label} at {ratio:.1f}x its reference vs its own "
                 f"budget {allowed:.1f}x (recorded {recorded:.1f}x "
-                f"x {SCENARIO_BUDGET_FACTOR:.0f})")
+                f"x {SCENARIO_BUDGET_FACTOR:.0f}){arch_tag}")
     if stale_cheap_verdict(ratio, recorded):
         stale = (f"{label} at {ratio:.1f}x vs recorded {recorded:.1f}x "
                  f"(cheaper by more than {SCENARIO_STALE_FACTOR:g}x: "
                  f"re-record, or a regression back to the old cost "
-                 f"would pass unnoticed)")
+                 f"would pass unnoticed){arch_tag}")
     return over, stale
 
 
@@ -1991,7 +2099,8 @@ def kernel_cost_over_verdict(
 #: an unchanged tree (1.0) and the regression the gate must see, so the
 #: margin against a false failure equals the margin against a miss. What it
 #: does not see is a slowdown confined to fewer than half the covered
-#: scenarios; that stays with the per-scenario channels above.
+#: scenarios; that stays with the per-scenario channels above and with the
+#: whole-sweep sum, which sweep_budget_verdict holds to the same factor.
 SWEEP_SOLVE_CPU_FACTOR = DETECTION_TARGET ** 0.5
 
 
@@ -2027,9 +2136,70 @@ def solve_cpu_median(
     return float(np.median(ratios)), len(ratios)
 
 
-def solve_cpu_over_verdict(median: float) -> bool:
-    """Did the sweep's median solve CPU grow past SWEEP_SOLVE_CPU_FACTOR?"""
-    return median > SWEEP_SOLVE_CPU_FACTOR
+def solve_cpu_over_verdict(ratio: float) -> bool:
+    """Did the sweep's solve CPU, by median or by sum, grow past
+    SWEEP_SOLVE_CPU_FACTOR?"""
+    return ratio > SWEEP_SOLVE_CPU_FACTOR
+
+
+def sweep_budget_verdict(
+    sweep_ratio: float,
+    observed_cpu_ms: dict[str, float],
+    baseline_work: dict[str, dict],
+) -> tuple[bool, str, str]:
+    """Judge the whole sweep on one host's baseline, or fall back to SWEEP_BUDGET_RATIO.
+
+    Returns ``(ok, summary, detail)``. Solve CPU summed over the scenarios
+    both trees solved, against SWEEP_SOLVE_CPU_FACTOR (P845): the ratio to
+    the reference solve does not travel between hosts, and an unchanged tree
+    has read over its fixed budget on some of them. The sum adds two things
+    to solve_cpu_median at the same factor: a scenario this branch re-planned
+    is in it, and a slowdown confined to a dear minority of scenarios moves
+    it, where the median holds still.
+    """
+    head_total = 0.0
+    base_total = 0.0
+    shared = 0
+    for label, got_ms in observed_cpu_ms.items():
+        base_ms = (baseline_work.get(label) or {}).get("solve_cpu_ms")
+        if (
+            isinstance(base_ms, (int, float))
+            and not isinstance(base_ms, bool)
+            and np.isfinite(base_ms)
+            and base_ms > 0.0
+            and isinstance(got_ms, (int, float))
+            and not isinstance(got_ms, bool)
+            and np.isfinite(got_ms)
+            and got_ms > 0.0
+        ):
+            head_total += float(got_ms)
+            base_total += float(base_ms)
+            shared += 1
+    if base_total > 0.0:
+        ratio = head_total / base_total
+        ok = not solve_cpu_over_verdict(ratio)
+        summary = (
+            f"same-host sweep CPU: {head_total / 1000.0:.1f} s vs baseline "
+            f"{base_total / 1000.0:.1f} s = {ratio:.4f}x over {shared} "
+            f"scenario(s); factor is {SWEEP_SOLVE_CPU_FACTOR:.3f}x "
+            f"(reference ratio {sweep_ratio:.2f}x vs fallback "
+            f"{SWEEP_BUDGET_RATIO:.2f}x)"
+        )
+        detail = (
+            f"{head_total / 1000.0:.1f} s vs baseline {base_total / 1000.0:.1f} s "
+            f"= {ratio:.4f}x over {shared} scenario(s), over the "
+            f"{SWEEP_SOLVE_CPU_FACTOR:.3f}x same-host factor"
+        )
+        return ok, summary, detail
+    ok = sweep_ratio <= SWEEP_BUDGET_RATIO
+    summary = (
+        f"fallback budget is {SWEEP_BUDGET_RATIO:.2f}x (no same-host baseline)"
+    )
+    detail = (
+        f"sweep ratio {sweep_ratio:.2f}x, over the "
+        f"{SWEEP_BUDGET_RATIO:.2f}x fallback budget"
+    )
+    return ok, summary, detail
 
 
 #: Interleaved rounds the per-call-cost arm solves (round-5 D9-07). One
@@ -2223,6 +2393,78 @@ INTERN_FILL_SHORT = 1
 #: MiB, CI) and over ten times the same-box spread (2.05-2.07, five probes).
 INTERN_FILL_TOLERANCE_MIB = 0.5
 
+#: B4 of `dev/governance/dimensions/criteria/D9-criteria.md`: retained growth
+#: at most 10 MiB over the 52,560 cycles of a year at the shortest interval,
+#: in bytes per solve (one full solve per cycle, the floor of B1's count).
+#: Production runs every solve in ONE long-lived worker interpreter
+#: (coordinator ``_ensure_worker``). Bytes a solve retains there accumulate
+#: until the worker restarts. A one-solve probe reads a peak and cannot see
+#: them (#4594: a 2 KiB/solve leak left every probe verdict ``pass``).
+RETAIN_BUDGET_B_PER_SOLVE = 10 * 1024 * 1024 / 52560
+#: Untraced solves before the retention arm's trace starts: B4's 200
+#: warm-up cycles, filling the solve's own caches at untraced speed.
+RETAIN_WARMUP_SOLVES = 200
+#: Traced solves discarded before the measured window. Starting the trace
+#: reads as growth: bounded interpreter and library caches turn their
+#: untraced entries over for traced ones. One snapshot diff named scipy's
+#: constraint and line-search arrays, threadpoolctl symbol names and
+#: attribute-name strings. So the slope decays with TRACED solves, not with
+#: solves. On summer/1z/space, three draws each (#4594), the next 60 solves
+#: read 334-427 B/solve after 400 untraced and 10 traced, over B4. They read
+#: 89-131 after 200 untraced and 120 traced, and 42-79 after 180 traced.
+RETAIN_TRACED_WARMUP = 180
+#: The measured window B4 names: 60 solves.
+RETAIN_WINDOW = 60
+#: The arm's in-process positive control: bytes appended to a list per
+#: optimize() call for RETAIN_PERTURB_WINDOW further traced solves, about
+#: ten times B4 -- the leak #4594 showed every one-solve probe passing.
+RETAIN_PERTURB_BYTES = 2048
+RETAIN_PERTURB_WINDOW = 30
+
+
+def retained_slope_b_per_solve(readings) -> float:
+    """Least-squares slope of traced-current readings, bytes per solve.
+
+    One reading per solve, each taken after ``gc.collect()``; a slope, not
+    last-minus-first, so one solve's transient tail does not decide it.
+    """
+    n = len(readings)
+    if n < 2:
+        raise ValueError(f"a slope needs two readings, got {n}")
+    mean_x = (n - 1) / 2.0
+    mean_y = sum(readings) / n
+    num = sum((x - mean_x) * (y - mean_y) for x, y in enumerate(readings))
+    den = sum((x - mean_x) ** 2 for x in range(n))
+    return num / den
+
+
+def retention_over_budget(slope_b_per_solve: float) -> bool:
+    """Whether a retained-growth slope breaks B4 (RETAIN_BUDGET_B_PER_SOLVE).
+
+    The one verdict both retention checks of the memory pass call: the
+    clean window must not break it and the perturbed window must.
+    """
+    return slope_b_per_solve > RETAIN_BUDGET_B_PER_SOLVE
+
+
+def retention_readings(spec: dict, env: dict) -> dict:
+    """One long-lived process's retained growth per solve, and its control.
+
+    Launches ``--memory-retain``: RETAIN_WARMUP_SOLVES untraced and
+    RETAIN_TRACED_WARMUP traced solves of ``spec`` in one interpreter, the
+    way the production worker accumulates them. Returns the traced window's
+    slope (``slope_b``). Also returns the slope of a further window with
+    RETAIN_PERTURB_BYTES retained per optimize() call
+    (``perturbed_slope_b``), which must read over B4 or the clean slope
+    proves nothing.
+    """
+    out = _run_memory_probe(["--memory-retain", json.dumps(spec)], env)
+    return {
+        "slope_b": float(out["slope_b"]),
+        "perturbed_slope_b": float(out["perturbed_slope_b"]),
+        "optimize_calls": int(out["optimize_calls"]),
+    }
+
 
 def intern_fill_readings(spec: dict, env: dict) -> dict:
     """One scenario's traced peak with the interned table left nearly full.
@@ -2263,6 +2505,28 @@ def traced_fail_threshold(recorded_traced: float) -> float:
     spare.
     """
     return recorded_traced * MEMORY_BUDGET_FACTOR
+
+
+def import_floor_over_verdict(here_mb: float, base_mb: float) -> bool:
+    """Did the empty probe's watermark grow past MEMORY_BUDGET_FACTOR times
+    the baseline tree's, measured on this host? The attributable rule
+    subtracts it, so nothing else limits import-time memory (D9-s3-04).
+    """
+    return here_mb > base_mb * MEMORY_BUDGET_FACTOR
+
+
+def base_import_floor_mb(repo: str, ref: str) -> tuple[float | None, str]:
+    """``ref``'s own empty-probe watermark, or None and why not."""
+    with baseline_worktree(repo, ref) as (worktree, _tmp, where):
+        if worktree is None:
+            return None, where
+        try:
+            probe = _run_memory_probe(
+                ["--memory-baseline"], _memory_probe_env(worktree), worktree
+            )
+        except RuntimeError as err:
+            return None, str(err)[-200:]
+        return float(probe["rss_mb"]), where
 
 
 def attributable_reads_the_tree(
@@ -2625,8 +2889,9 @@ root, out_path, specs_path = sys.argv[1:4]
 os.chdir(root)
 for part in ("custom_components", os.path.join("tests", "hastub"), "tests"):
     sys.path.insert(0, os.path.join(root, part))
-import inspect, stress
+import inspect, numpy as np, stress
 from heatpump_optimizer import optimizer as _opt
+from heatpump_optimizer.thermal_model import ThermalModel
 PACKAGE = os.path.dirname(os.path.abspath(_opt.__file__))
 ''' + textwrap.dedent(inspect.getsource(production_calls)) + '''
 rows = {}
@@ -2640,15 +2905,53 @@ for combo in specs:
         rows[label] = {"unbuildable": str(exc)}
         continue
     run, files = production_calls(lambda: stress.build_case(**combo), PACKAGE)
+    warm_model = ThermalModel(run["params"])
+    warm_opt = _opt.HeatPumpOptimizer(warm_model, run["config"])
+    warm_opt._prev_shipped_plan = np.asarray(
+        run["result"].power_schedule, dtype=float
+    ).copy()
+    warm_work = stress.SolverWork()
+
+    def _run_warm():
+        with warm_work:
+            return warm_opt.optimize(inputs=stress.solve_inputs(
+                initial_state=run["initial"],
+                prices=run["prices"],
+                outdoor_temps=run["outdoor"],
+                wind_speeds=run["wind"],
+                precipitation=run["rain"],
+                solar_radiation=run["solar"],
+                start_time=stress.START,
+                pv_surplus=run["surplus"],
+                space_pins=run["space_pins"],
+                power_caps_extra=run["power_caps_extra"],
+            ))
+
+    warm_result, warm_files = production_calls(_run_warm, PACKAGE)
     rows[label] = {
         "calls": files,
         "evals": int(run["solver_evals"]),
         "simulate": int(run.get("solver_simulate_steps") or 0),
         "objective": float(run["result"].objective_value),
+        "warm": {
+            "calls": warm_files,
+            "evals": int(warm_work.evaluations),
+            "simulate": int(warm_work.simulate_steps),
+            "objective": float(warm_result.objective_value),
+        },
     }
 with open(out_path, "w") as fh:
     json.dump(rows, fh, indent=1, sort_keys=True)
 '''
+
+
+def project_warm_calls(rows: dict[str, dict]) -> dict[str, dict]:
+    """Project warm captures per label, preserving ``unbuildable`` entries."""
+    return {
+        label: ({"unbuildable": r["unbuildable"]} if "unbuildable" in r
+                else r.get("warm", {}))
+        for label, r in rows.items()
+    }
 
 
 def calls_over_verdict(
@@ -3392,11 +3695,73 @@ def _memory_baseline_main(argv: list[str]) -> int:
     return 0
 
 
+def _traced_current_per_solve(spec: dict, discard: int, keep: int) -> list[int]:
+    """Traced current after each of ``discard + keep`` solves, last ``keep``.
+
+    Stored in a preallocated C array, so recording a reading allocates no
+    traced Python object and the record is not read as retained growth.
+    """
+    readings = array.array("q", [0] * keep)
+    for i in range(discard + keep):
+        build_case(**spec)
+        gc.collect()
+        if i >= discard:
+            readings[i - discard] = tracemalloc.get_traced_memory()[0]
+    return list(readings)
+
+
+def _memory_retain_main(argv: list[str]) -> int:
+    """`--memory-retain <json>`: one process's retained bytes per solve.
+
+    See retention_readings, its parent-side launcher. The untraced warm-up
+    runs first, then the trace starts, so the slope is of bytes retained
+    across solves in a process that has already run hundreds -- the
+    production worker's state -- not of first-call setup.
+    """
+    spec = json.loads(argv[argv.index("--memory-retain") + 1])
+    real = optimizer_module.HeatPumpOptimizer.optimize
+    calls = [0]
+    held: list[bytes] = []
+    perturb = [False]
+
+    def counted(self, *args, **kwargs):
+        calls[0] += 1
+        if perturb[0]:
+            held.append(bytes(RETAIN_PERTURB_BYTES))
+        return real(self, *args, **kwargs)
+
+    optimizer_module.HeatPumpOptimizer.optimize = counted
+    try:
+        for _ in range(RETAIN_WARMUP_SOLVES):
+            build_case(**spec)
+        gc.collect()
+        tracemalloc.start()
+        try:
+            clean = _traced_current_per_solve(
+                spec, RETAIN_TRACED_WARMUP, RETAIN_WINDOW)
+            perturb[0] = True
+            perturbed = _traced_current_per_solve(
+                spec, 0, RETAIN_PERTURB_WINDOW)
+        finally:
+            tracemalloc.stop()
+    finally:
+        optimizer_module.HeatPumpOptimizer.optimize = real
+    print(json.dumps({
+        "slope_b": round(retained_slope_b_per_solve(clean), 1),
+        "perturbed_slope_b": round(retained_slope_b_per_solve(perturbed), 1),
+        "optimize_calls": calls[0],
+    }))
+    return 0
+
+
 if "--memory-probe" in sys.argv:
     sys.exit(_memory_probe_main(sys.argv))
 
 if "--memory-baseline" in sys.argv:
     sys.exit(_memory_baseline_main(sys.argv))
+
+if "--memory-retain" in sys.argv:
+    sys.exit(_memory_retain_main(sys.argv))
 
 
 def sweep_combinations() -> list[dict]:
@@ -3574,13 +3939,24 @@ def unsampled_plant_axes(seen: dict[str, tuple[str, str]]) -> list[str]:
 # R11-OUTSIDE-ROOMS-P3 (#3616): the room history at its largest -- the options
 # page's 32 rooms (rooms.ROOMS_MAX) by the ring's 14 days of half hours -- in
 # memory, on disk and through the report, beside one reference solve.
-def _room_history_at_scale():
+#: 1.5x the largest history's observed 323 KiB stored and 1.72 MiB held
+#: (D9-s3-04), so a doubled history fails either limit.
+ROOM_HISTORY_STORED_MAX = 485 * 1024
+ROOM_HISTORY_HELD_MAX = int(2.6 * 1024 * 1024)
+
+
+def room_history_within(held_bytes: int, stored_bytes: int) -> bool:
+    return (held_bytes <= ROOM_HISTORY_HELD_MAX
+            and stored_bytes <= ROOM_HISTORY_STORED_MAX)
+
+
+def _room_history_at_scale(rows_factor: int = 1):
     import json as _rh_json
     import tracemalloc
     from heatpump_optimizer import room_history as rh
     from heatpump_optimizer.rooms import ROOMS_MAX
     rng = np.random.default_rng(3616)
-    width = rh.HISTORY_LENGTH
+    width = rh.HISTORY_LENGTH * rows_factor
     tracemalloc.start()
     history = rh.History(
         times=[rh.PERIOD_MIN * k for k in range(width)],
@@ -3700,6 +4076,33 @@ if __name__ == "__main__":
         "capture that counted nothing is unmetered",
         (_cd["covered"], _cd["only_here"], _cd["unmetered"]) == (["a"], ["b"], ["c"]),
         repr(_cd),
+    )
+    _w_here = {
+        "a": {**_row, "warm": {**_row, "calls": {k: v * 2 for k, v in _files.items()}, "evals": 20}},
+        "b": {**_row, "warm": _row},
+        "c": {**_row},
+    }
+    _w_base = {
+        "a": {**_row, "warm": _row},
+        "b": {"unbuildable": "x"},
+        "c": {**_row, "warm": _row},
+    }
+    _wp_here, _wp_base = project_warm_calls(_w_here), project_warm_calls(_w_base)
+    _wcd = calls_drift(_wp_here, _wp_base)
+    _w_in = {lb: r["warm"] for lb, r in _w_here.items() if "warm" in r}
+    _wwd = work_drift_compare(
+        {lb: r["evals"] for lb, r in _w_in.items()},
+        {lb: r["simulate"] for lb, r in _w_in.items()},
+        {lb: r["objective"] for lb, r in _w_in.items()},
+        {},
+        _wp_base,
+    )
+    R.check(
+        "warm production calls: unbuildable routes to only_here and work_drift_compare catches 2x warm evals",
+        (_wcd["covered"], _wcd["only_here"], _wcd["unmetered"], _wcd["over"]) == (["a"], ["b"], ["c"], [])
+        and _wwd.only_here == ["b"]
+        and len(_wwd.over) == 1 and _wwd.over[0].startswith("a "),
+        f"cd={_wcd!r} wd_over={_wwd.over!r} wd_only={_wwd.only_here!r}",
     )
     _pop = calls_population(sweep_combinations(), load_budget_table())
     _fam = {case_key({**{k: v for k, v in c.items() if k != "label"}, "season": "x"})
@@ -4354,6 +4757,118 @@ if __name__ == "__main__":
             {_AL: {"simulate_allowance": {"factor": 3.0}}})) == 1
         and not budget_table_problems(_al_table),
         "a NaN factor or a missing baseline_below was accepted",
+    )
+
+    # (e3) attributable-RSS floor (P807): records below 1.0 MiB sit inside
+    # the cross-process import-floor noise (0.0-0.5 MiB on CI), so the static
+    # check refuses them while the committed table passes.
+    R.check(
+        "a doubled import-time peak fails the floor rule and run noise passes",
+        import_floor_over_verdict(217.0, 108.5)
+        and not import_floor_over_verdict(108.9, 108.5),
+    )
+    _low_row = {"ratio": 1.54, "rss_attrib_mb": 0.2,
+                "rss_peak_mb": 76.3, "traced_peak_mb": 0.81}
+    _edge_row = {**_low_row, "rss_attrib_mb": 0.99}
+    _floor_row = {**_low_row, "rss_attrib_mb": MIN_RSS_ATTRIB_MB}
+    _committed_table = load_budget_table()
+    R.check(
+        "an attributable-RSS budget below 1.0 MiB is refused while the "
+        "committed table passes (P807)",
+        len(budget_table_problems({"planted/low": _low_row})) == 1
+        and len(budget_table_problems({"planted/edge": _edge_row})) == 1
+        and not budget_table_problems({"planted/floor": _floor_row})
+        and bool(_committed_table)
+        and not budget_table_problems(_committed_table),
+        f"0.2 MiB={budget_table_problems({'planted/low': _low_row})!r}, "
+        f"0.99 MiB={budget_table_problems({'planted/edge': _edge_row})!r}, "
+        f"1.0 MiB={budget_table_problems({'planted/floor': _floor_row})!r}, "
+        f"committed={budget_table_problems(_committed_table)!r}",
+    )
+    _br_row = {"ratio": 69.09, "blas_ratios": {"Haswell": 229.15}}
+    _br_tab = {"winter/tariff+cycle": _br_row}
+    _br_bad = [
+        budget_table_problems({"p": {"ratio": 1.0, "blas_ratios": "Haswell"}}),
+        budget_table_problems({"p": {"ratio": 1.0, "blas_ratios": {}}}),
+        budget_table_problems({"p": {"ratio": 1.0, "blas_ratios": {"": 1.0}}}),
+        budget_table_problems({"p": {"ratio": 1.0, "blas_ratios": {"Haswell": 1.0, "haswell": 2.0}}}),
+        budget_table_problems({"p": {"ratio": 1.0, "blas_ratios": {"Haswell": float("nan")}}}),
+        budget_table_problems({"p": {"ratio": 1.0, "blas_ratios": {"Haswell": 0.0}}}),
+        budget_table_problems({"p": {"ratio": 1.0, "blas_ratios": {"Haswell": True}}}),
+    ]
+    _br_bool_none = scenario_verdict(
+        "p", 1.0, {"p": {"ratio": 1.0, "blas_ratios": {"Haswell": True}}}, blas_arch="Haswell"
+    ) is None
+    _br_sk_ok = scenario_verdict("winter/tariff+cycle", 148.73, _br_tab, blas_arch="SkylakeX")
+    _br_sk_red = scenario_verdict("winter/tariff+cycle", 229.15, _br_tab, blas_arch="SkylakeX")
+    _br_hw_ok = scenario_verdict("winter/tariff+cycle", 229.15, _br_tab, blas_arch="Haswell")
+    _br_hw_case = scenario_verdict("winter/tariff+cycle", 229.15, _br_tab, blas_arch="haswell")
+    _br_hw_red = scenario_verdict(
+        "winter/tariff+cycle", 229.15 * SCENARIO_BUDGET_FACTOR + 1.0, _br_tab, blas_arch="Haswell"
+    )
+    _br_fb_ok = scenario_verdict("winter/tariff+cycle", 148.73, _br_tab, blas_arch="UnknownArch")
+    _br_fb_red = scenario_verdict("winter/tariff+cycle", 229.15, _br_tab, blas_arch="UnknownArch")
+    R.check(
+        "per-row blas_ratios selects Haswell without weakening SkylakeX and "
+        "refuses malformed entries",
+        all(_br_bad)
+        and _br_bool_none
+        and _br_sk_ok == (None, None)
+        and _br_sk_red is not None and _br_sk_red[0] is not None and "BLAS" not in _br_sk_red[0]
+        and _br_hw_ok == (None, None)
+        and _br_hw_case == (None, None)
+        and _br_hw_red is not None and _br_hw_red[0] is not None and "[BLAS Haswell]" in _br_hw_red[0]
+        and _br_fb_ok == (None, None)
+        and _br_fb_red is not None and _br_fb_red[0] is not None,
+        f"bad={[bool(x) for x in _br_bad]} sk_ok={_br_sk_ok} sk_red={_br_sk_red} "
+        f"hw_ok={_br_hw_ok} hw_red={_br_hw_red}",
+    )
+
+    # (e4) same-host sweep budget (P845). Each row of _sb_clean is a
+    # recorded reading of an unchanged solver: the reference ratio (60.0 where
+    # none was recorded), then its same-host pair, this tree and the baseline.
+    def _sb(reference, head, base):
+        return sweep_budget_verdict(
+            reference, {"a": head}, {"a": {"solve_cpu_ms": base}})[0]
+
+    _sb_clean = {
+        "#4301 71.98x, B/A 1.003": _sb(71.98, 1003.0, 1000.0),
+        "#4349 69.93x against 69.69x": _sb(69.93, 69.93, 69.69),
+        "#4850 1.0659x": _sb(60.0, 113.7, 106.7),
+        "#4850 1.0508x": _sb(60.0, 115.6, 110.0),
+        "#4867 70.4x against 69.6x": _sb(70.4, 70.4, 69.6),
+    }
+    _sb_slow = _sb(60.0, 1000.0 * SWEEP_SOLVE_CPU_FACTOR * 1.01, 1000.0)
+    _sb_fb_ok = sweep_budget_verdict(SWEEP_BUDGET_RATIO, {"a": 1000.0}, {})[0]
+    _sb_fb_over = sweep_budget_verdict(71.98, {"a": 1000.0}, {})[0]
+    R.check(
+        "the same-host sweep check passes the recorded readings of an "
+        "unchanged solver, fails a slowdown over the factor, and falls back "
+        "to SWEEP_BUDGET_RATIO without a baseline (P845)",
+        all(_sb_clean.values()) and not _sb_slow
+        and _sb_fb_ok and not _sb_fb_over,
+        f"clean={_sb_clean} slow={_sb_slow} "
+        f"fb_ok={_sb_fb_ok} fb_over={_sb_fb_over}",
+    )
+    # ...and what it sees that the median at the same factor does not: the
+    # dearest scenarios at 1.99x, re-planned (so not covered) or covered.
+    _sb_dear = set(sorted(_SYN, key=lambda l: _SYN[l]["solve_cpu_ms"])[-25:])
+    _sb_got = {l: r["solve_cpu_ms"] * (1.99 if l in _sb_dear else 1.0)
+               for l, r in _SYN.items()}
+    _sb_medians = [
+        solve_cpu_median(
+            _sb_got, {l: r["evals"] for l, r in _SYN.items()},
+            {l: r["simulate"] for l, r in _SYN.items()}, _SYN, covered)[0]
+        for covered in ([l for l in _SYN_LABELS if l not in _sb_dear],
+                        _SYN_LABELS)
+    ]
+    _sb_sum = sweep_budget_verdict(60.0, _sb_got, _SYN)
+    R.check(
+        "the same-host sweep check fails a slowdown confined to the dearest "
+        "scenarios, re-planned or not, which the median does not see (P845)",
+        not _sb_sum[0]
+        and not any(solve_cpu_over_verdict(m) for m in _sb_medians),
+        f"sweep: {_sb_sum[2]}; medians {_sb_medians}",
     )
 
     # (f) the cheaper side, at both ends of its range. #288 and #289 make
@@ -5323,6 +5838,56 @@ if __name__ == "__main__":
                 len(_cd["covered"]) >= _calls_floor,
                 f"{len(_cd['covered'])} covered; re-planned: {', '.join(_cd['replanned'])}",
             )
+            # Warm-start captures (#4593): calls_drift divides out eval growth,
+            # so work_drift_compare judges warm evals/simulate separately.
+            _warm_here = project_warm_calls(_calls_here)
+            _warm_base = project_warm_calls(_calls_base)
+            _wcd = calls_drift(_warm_here, _warm_base)
+            print(
+                f"  warm production calls: {len(_wcd['covered'])} of "
+                f"{len(_calls_pop)} family members judged; re-planned: "
+                f"{_wcd['replanned']}; new on this branch: {_wcd['only_here']}"
+            )
+            R.check(
+                "the warm production-call meter counted every scenario on both trees",
+                not _wcd["unmetered"],
+                f"unmetered: {', '.join(_wcd['unmetered'])}",
+            )
+            R.check(
+                "no warm scenario's production calls grew past what its work counts vouch for",
+                not _wcd["over"],
+                "; ".join(_wcd["over"]),
+            )
+            R.check(
+                f"the warm production-call check covers at least {_calls_floor} "
+                f"of {len(_calls_pop)} families",
+                len(_wcd["covered"]) >= _calls_floor,
+                f"{len(_wcd['covered'])} covered; re-planned: {', '.join(_wcd['replanned'])}",
+            )
+            _warm_rows = {lb: r["warm"] for lb, r in _calls_here.items() if "warm" in r}
+            _wd_warm = work_drift_compare(
+                {lb: r["evals"] for lb, r in _warm_rows.items()},
+                {lb: r["simulate"] for lb, r in _warm_rows.items()},
+                {lb: r["objective"] for lb, r in _warm_rows.items()},
+                {},
+                _warm_base,
+            )
+            R.check(
+                "no warm scenario's solver evaluations grew past SCENARIO_WORK_FACTOR",
+                not _wd_warm.over,
+                "; ".join(_wd_warm.over),
+            )
+            R.check(
+                "no warm scenario's simulate steps grew past SCENARIO_WORK_FACTOR",
+                not _wd_warm.sim_over,
+                "; ".join(_wd_warm.sim_over),
+            )
+            R.check(
+                f"the warm solver-work check covers at least {_calls_floor} "
+                f"of {len(_calls_pop)} families",
+                len(_wd_warm.covered) >= _calls_floor,
+                f"{len(_wd_warm.covered)} covered; re-planned: {', '.join(_wd_warm.replanned)}",
+            )
         # Two different failures wear this check's name, and telling a
         # reader they made a behaviour change when the baseline simply
         # never arrived would send them looking in the wrong place.
@@ -5410,9 +5975,16 @@ if __name__ == "__main__":
     _rh_held, _rh_stored, _rh_report_ms = _room_history_at_scale()
     _rh_solve_ms = reference_solve()[0]
     R.check(
-        "the room history at 32 rooms by 672 rows stores under 0.5 MB at indent 2 and holds under 8 MB",
-        _rh_stored < 512 * 1024 and _rh_held < 8 * 1024 * 1024,
+        "the room history at 32 rooms by 672 rows stores under 485 KiB at indent 2 and holds under 2.6 MiB",
+        room_history_within(_rh_held, _rh_stored),
         f"stored {_rh_stored / 1024:.0f} KiB, held {_rh_held / 1024:.0f} KiB",
+    )
+    _rh_two_held, _rh_two_stored, _ = _room_history_at_scale(rows_factor=2)
+    R.check(
+        "a doubled room history fails both room-history limits",
+        _rh_two_held > ROOM_HISTORY_HELD_MAX
+        and _rh_two_stored > ROOM_HISTORY_STORED_MAX,
+        f"stored {_rh_two_stored / 1024:.0f} KiB, held {_rh_two_held / 1024:.0f} KiB",
     )
     timing_check(
         "its report costs less than one reference solve",
@@ -5482,6 +6054,17 @@ if __name__ == "__main__":
         f"  empty-probe baseline (same imports, no scenario): "
         f"{baseline_rss:.1f} MiB of RSS, subtracted from every probe below"
     )
+    if not record_mode:
+        _floor_base, _floor_where = base_import_floor_mb(
+            repository_root(), WORK_DRIFT_REF
+        )
+        R.check(
+            f"the empty probe's peak stays within {MEMORY_BUDGET_FACTOR:.1f}x "
+            "of the baseline tree's on this host (D9-s3-04)",
+            _floor_base is not None
+            and not import_floor_over_verdict(baseline_rss, _floor_base),
+            f"{baseline_rss:.1f} MiB here against {_floor_base} MiB at {_floor_where}",
+        )
 
     def _probe_or_error(label: str) -> dict | RuntimeError:
         try:
@@ -5492,8 +6075,31 @@ if __name__ == "__main__":
         except RuntimeError as err:
             return err
 
+    # The retention arm (#4594): the one-solve probes read a peak in a
+    # fresh process, while production solves in one long-lived worker, so
+    # bytes a solve retains reach no probe. One long-lived probe on the
+    # cheapest recorded row (the fill check's rule below) judges the
+    # retained slope against B4; submitted first, it overlaps the pool.
+    retain_label = None
+    if not record_mode and mem_labels:
+        retain_label = min(
+            mem_labels,
+            key=lambda lb: float(budget_table[lb].get("ratio", 0.0)),
+        )
+
+    def _retain_or_error(label: str) -> dict | RuntimeError:
+        try:
+            return retention_readings(combos_by_label[label], probe_env)
+        except RuntimeError as err:
+            return err
+
     with concurrent.futures.ThreadPoolExecutor(os.cpu_count() or 1) as _pool:
+        _retain_future = (
+            _pool.submit(_retain_or_error, retain_label)
+            if retain_label is not None else None
+        )
         _probes = list(_pool.map(_probe_or_error, mem_labels))
+        _retain = _retain_future.result() if _retain_future else None
     for label, probe in zip(mem_labels, _probes):
         if isinstance(probe, RuntimeError):
             R.check(f"the memory probe for {label} ran", False, str(probe)[-200:])
@@ -5614,6 +6220,43 @@ if __name__ == "__main__":
             f"{clean_traced:.2f} MiB (tolerance {INTERN_FILL_TOLERANCE_MIB} "
             f"MiB) -- see intern_fill_readings",
         )
+    if isinstance(_retain, RuntimeError):
+        R.check(f"the retention probe for {retain_label} ran", False,
+                str(_retain)[-200:])
+    elif _retain is not None:
+        print(
+            f"  retained growth ({retain_label}, one process, after "
+            f"{RETAIN_WARMUP_SOLVES} untraced + {RETAIN_TRACED_WARMUP} traced "
+            f"solves): {_retain['slope_b']:.1f} B/solve over {RETAIN_WINDOW} "
+            f"solves; {_retain['perturbed_slope_b']:.1f} B/solve with "
+            f"{RETAIN_PERTURB_BYTES} B retained per optimize(); B4 "
+            f"{RETAIN_BUDGET_B_PER_SOLVE:.1f} B/solve; "
+            f"{_retain['optimize_calls']} optimize() calls"
+        )
+        R.check(
+            "the retention arm's perturbation lands: "
+            f"{RETAIN_PERTURB_BYTES} B retained per solve reads over B4",
+            retention_over_budget(_retain["perturbed_slope_b"]),
+            f"{retain_label}: perturbed slope "
+            f"{_retain['perturbed_slope_b']:.1f} B/solve -- the retention "
+            f"check below is vacuous",
+        )
+        R.check(
+            "the retention arm solved in one process: every warm-up, window "
+            "and perturbed solve reached optimize()",
+            _retain["optimize_calls"] == RETAIN_WARMUP_SOLVES
+            + RETAIN_TRACED_WARMUP + RETAIN_WINDOW + RETAIN_PERTURB_WINDOW,
+            f"{retain_label}: {_retain['optimize_calls']} optimize() calls",
+        )
+        R.check(
+            "a long-lived process retains no more per solve than B4 "
+            "(10 MiB over a year of 10-minute cycles)",
+            not retention_over_budget(_retain["slope_b"]),
+            f"{retain_label}: {_retain['slope_b']:.1f} B/solve vs "
+            f"{RETAIN_BUDGET_B_PER_SOLVE:.1f} -- a solve keeps bytes alive "
+            f"in the worker interpreter (snapshot-diff the window with "
+            f"tracemalloc to find the owner)",
+        )
     rss_growth_mb = rss_mb() - rss_before_mb
     print(
         f"  parent RSS watermark growth over the memory pass: "
@@ -5683,17 +6326,18 @@ if __name__ == "__main__":
         )
         sys.exit(0)
     _sweep_ratio = sweep_solve_ms / max(sweep_reference_ms, 1e-6)
+    _sweep_ok, _sweep_summary, _sweep_detail = sweep_budget_verdict(
+        _sweep_ratio, observed_solve_cpu, baseline_work
+    )
     print(
         f"  whole sweep: {sweep_solve_ms / 1000.0:.1f} s of solver CPU against "
         f"{sweep_reference_ms / 1000.0:.1f} s of reference CPU = "
-        f"{_sweep_ratio:.2f}x; budget is {SWEEP_BUDGET_RATIO:.2f}x"
+        f"{_sweep_ratio:.2f}x; {_sweep_summary}"
     )
     timing_check(
         "the sweep as a whole costs what it has always cost, relative to this machine",
-        _sweep_ratio <= SWEEP_BUDGET_RATIO,
-        f"{sweep_solve_ms / 1000.0:.1f} s of solver CPU vs "
-        f"{sweep_reference_ms / 1000.0:.1f} s of reference CPU = {_sweep_ratio:.2f}x, "
-        f"over the {SWEEP_BUDGET_RATIO:.2f}x budget",
+        _sweep_ok,
+        _sweep_detail,
     )
 
     # -- can the budgets SEE a regression? (#287) -------------------------

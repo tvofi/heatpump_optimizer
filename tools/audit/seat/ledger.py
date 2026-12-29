@@ -49,8 +49,9 @@ relayed claim that a verdict was posted (the relay's POSTED) closes nothing.
 An obligation of no kind in KINDS is refused, never stored.
 
 LEVEL (`level`): the relay's handoff level for one pass. Each `handoff/<t>`
-and `handoff-body/<t>` ref listed is owed (`handoff-no-pr`) unless: a state
-ref by name (`audit-r<N>-plan`, `audit-r<N>-roster`); <t> has an open pull
+and `handoff-body/<t>` ref listed is owed (`handoff-no-pr`) unless: <t> owes no
+pull request (topic_grammar.py's `owes_pr`: a seat's or a state ref's return);
+<t> has an open pull
 request (the topics file's bare lines); a pull request of <t> merged at or
 after the tip's commit time (its `<t> merged=<utc>` lines: a squash or an App
 push rewrote the commits, and the merge's own record moved the files on, so
@@ -118,7 +119,6 @@ ARMS = (("refs/heads/probe/", "probe-ref"), ("refs/heads/handoff-body/", "handof
         ("refs/heads/handoff/", "handoff-no-pr"), ("refs/heads/design-verdict/", "design-build"),
         ("refs/heads/design/", "design-review"),
         ("refs/heads/review/", "confirm-owed"), ("refs/heads/handoff-wip/", "blocked-stop"))
-STATE_REF = re.compile(r"^audit-r\d+-(?:plan|roster)$")
 RELAY_WRITE = re.compile(r"\b(ledger_open|level_line) ([a-z-]+) ")
 VERDICT = re.compile(r"^Fix review: (?:merge|blocked) ([0-9a-f]{40})(?: |$)")
 APPROVE = re.compile(r"^Design review: approve ([0-9a-f]{40})\s*$")
@@ -555,11 +555,12 @@ def handoff_level(hrefs: list, topics: set, git, disp: dict, att: dict, now: str
         rc, out = git(["log", "-1", "--format=%ct", sha])
         if rc == 0 and out.strip().isdigit():
             ct[sha] = out.strip()
+    import topic_grammar  # its one reader here; tests/doc_claims.py reads this file as text only
     lines, why = [], collections.Counter()
     for sha, ref in hrefs:
         t = topic_of(ref)
-        if STATE_REF.match(t):
-            why["state-ref"] += 1
+        if not topic_grammar.owes_pr(t):
+            why["no-pr-owed"] += 1
         elif t in code and not ref.startswith("refs/heads/handoff/"):
             why["body-follows-code"] += 1  # one obligation per topic: its code ref's line stands for both
         elif t in topics:
@@ -815,16 +816,31 @@ def review_level(n: int, head: str, facts, answer, red: list, run: list) -> "str
     the lanes still running. One line or None:
       RAISE APPROVAL OWED  red only on a budget raise's owed approval (K15 (d), P345);
       gate race            the required reds are all gate contexts and a lane still runs (P82);
-      NOT REVIEWABLE       not ready on a required red, its cause appended."""
+      NOT REVIEWABLE       not ready on a required red (or ciproxy red), its cause appended."""
     names = sorted(facts.required_reds) if facts is not None else list(red)
+    ci_source = getattr(answer, "ci_source", "none") if answer is not None else "none"
+    detail = getattr(answer, "reds_detail", None) or {}
+    cp_reds = sorted(k for k, v in detail.items() if isinstance(v, dict) and v.get("source") in ("ciproxy", "both"))
     if answer is not None and answer.cause == "approval":
         return (f"#{n}: RAISE APPROVAL OWED at {head[:8]}: review it, then approve under the owner or the "
                 f"mandate (0013) -- not its fixer (K15 (d)): {facts.approval}")
-    if answer is not None and answer.answer != "not-ready" or not names:
+    if answer is not None and answer.answer != "not-ready":
         return None
-    if run and set(names) <= GATE_CONTEXTS:
+    if ci_source == "ciproxy":
+        show = cp_reds or names or ["ciproxy"]
+        return (f"#{n}: NOT REVIEWABLE at {head[:8]}: ciproxy {', '.join(show)} concluded red -- back to its "
+                f"fixer, never a reviewer (K15 (d)) (cause: {answer.cause}, ci_source: ciproxy)")
+    if not names and not cp_reds:
+        return None
+    if run and names and set(names) <= GATE_CONTEXTS:
+        tail = (f"; ciproxy red ({', '.join(cp_reds or names)}) still blocks (ci_source: both)"
+                if ci_source == "both" else "")
         return (f"#{n}: gate race at {head[:8]}: {', '.join(names)} red while {', '.join(run)} still run -- "
-                "a deferral red the gate sweep (gate-sweep.yml) re-runs once they settle: no hand re-run")
+                f"a deferral red the gate sweep (gate-sweep.yml) re-runs once they settle: no hand re-run{tail}")
+    if ci_source == "both":
+        show = sorted(set(names) | set(cp_reds))
+        return (f"#{n}: NOT REVIEWABLE at {head[:8]}: required {', '.join(show)} concluded red -- back to its "
+                f"fixer, never a reviewer (K15 (d)) (cause: {answer.cause}, ci_source: both)")
     return (f"#{n}: NOT REVIEWABLE at {head[:8]}: required {', '.join(names)} concluded red -- back to its "
             f"fixer, never a reviewer (K15 (d)) (cause: {answer.cause if answer is not None else 'unread'})")
 
@@ -1385,6 +1401,14 @@ def self_test() -> int:
               and rl(rf_({}, "m: 3 -> 4"), ra_("ready", "approval"), ["gate"], []).endswith("(K15 (d)): m: 3 -> 4")
               and rl(None, None, ["tests"], []).endswith("(cause: unread)")
               and rl(rf_({}), ra_("pending", "checks"), [], []) is None and rl(rf_({"t": "x"}), ra_("ready"), ["t"], []) is None)
+        cp_ans = lambda c, src, det: ns_(answer="not-ready", cause=c, ci_source=src, reds_detail=det)
+        check("dr-3 review_level: ciproxy-only red is NOT REVIEWABLE naming ci_source=ciproxy (never gate race); "
+              "both keeps gate race note while surfacing ciproxy red",
+              "ci_source: ciproxy" in (rl(rf_({}), cp_ans("red-introduced", "ciproxy", {"tests / fast": {"class": "introduced", "source": "ciproxy"}}), [], ["coverage"]) or "")
+              and "gate race" not in (rl(rf_({"gate": "introduced"}), cp_ans("red-introduced", "ciproxy", {"gate": {"class": "introduced", "source": "ciproxy"}}), ["gate"], ["coverage"]) or "")
+              and (lambda s: "gate race" in s and "ci_source: both" in s and "tests / fast" in s)(
+                  rl(rf_({"gate": "introduced"}), cp_ans("red-introduced", "both", {"gate": {"class": "introduced", "source": "github"}, "tests / fast": {"class": "introduced", "source": "ciproxy"}}), ["gate"], ["coverage"]) or "")
+              and "ci_source: both" in (rl(rf_({"tests / unit": "introduced"}), cp_ans("red-introduced", "both", {"tests / unit": {"class": "introduced", "source": "both"}}), ["tests / unit"], []) or ""))
         # R11-INSTR-head-readiness part E: MERGE-READY reads the merge stage's word beside the merge
         # state; null: a ready word (and a pr the word names not) prints it as the merge state alone did.
         wl = lambda ms, word: [t for _, t, _ in verdict_levels(
@@ -1444,6 +1468,7 @@ def self_test() -> int:
         # ---- covered, the level, the exit codes, over a throwaway origin
         env = throwaway_git_env()
         o, w = D / "o.git", D / "w"
+        UNOWED = ("audit-r10-roster", "audit-r12-find-x", "audit-r12-plan-late", "prepr-r12-x")
         throwaway_git_init(o, "-q", "--bare")
         throwaway_git_init(w, "-q", "-b", "main")
         g = lambda *a: subprocess.run(["git", "-C", str(w), *a], capture_output=True, text=True, env=env).stdout.strip()
@@ -1469,7 +1494,7 @@ def self_test() -> int:
                        env=env, check=True)
         g("push", "-q", "origin", "main", f"{cov}:refs/heads/handoff/cov", f"{unc}:refs/heads/handoff/unc",
           f"{unc}:refs/heads/handoff-body/unc", f"{anc}:refs/heads/handoff/anc",
-          f"{unc}:refs/heads/handoff/audit-r10-roster", f"{unc}:refs/heads/handoff/open",
+          *(f"{unc}:refs/heads/handoff/{t}" for t in UNOWED), f"{unc}:refs/heads/handoff/open",
           f"{unc}:refs/heads/handoff/disp")
         gw = lambda argv, extra=None: (lambda r: (r.returncode, r.stdout + (r.stderr if r.returncode else "")))(
             subprocess.run(["git", "-C", str(w), *argv], capture_output=True, text=True, env={**env, **(extra or {})}))
@@ -1572,9 +1597,13 @@ def self_test() -> int:
               owed == ["refs/heads/handoff-body/bodyonly", "refs/heads/handoff/unc"])
         check("the code ref's line names its body ref, which is no line of its own (one obligation per topic)",
               any(l.split()[3] == "refs/heads/handoff/unc" and f" body={unc}" in l for l in lines))
-        check("and names each close: state ref, open PR, disposed, carried (ancestry and content), body",
-              dict(why) == {"owed": 2, "state-ref": 1, "open-pr": 1, "disposed": 1, "carried": 2,
+        check("and names each close: no pull request owed, open PR, disposed, carried (ancestry and content), body",
+              dict(why) == {"owed": 2, "no-pr-owed": len(UNOWED), "open-pr": 1, "disposed": 1, "carried": 2,
                             "body-follows-code": 1})
+        kept = ("audit-r11-land-x", "r10-prepr-cap", "audit-r10-roster-land-2", "audit-r11-register", "unc-r2")
+        l2, _ = handoff_level([(unc, f"refs/heads/handoff/{t}") for t in kept], set(), gw, {}, {}, "NOW", {"unc": 4102444800})
+        check("null control: a topic near a return family stays owed, and so does an attempt whose base merged after its tip",
+              [l.split()[3].rsplit("/", 1)[1] for l in l2] == list(kept))
         l2, w2 = handoff_level(hr, {"open"}, gw, {}, att, "NOW", {"unc": 4102444800})
         check("a topic whose PR merged after its tip's commit is closed by the merge (RCA 5.1)",
               not any("/unc " in l for l in l2) and w2["merged-pr"] == 1)

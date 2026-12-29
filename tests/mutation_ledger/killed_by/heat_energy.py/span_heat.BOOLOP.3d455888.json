@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/heat_energy.py:span_heat BOOLOP 3d455888",
+  "killed_by": "tests/features_inputs.py",
+  "old": "    elif space_kw is not None and (e.dhw_seen or ran_hot_water(ev.attribution)):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`elif space_kw is not None or (e.dhw_seen or ran_hot_water(ev.attribution)):`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
+}

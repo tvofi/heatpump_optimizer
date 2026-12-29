@@ -16,9 +16,9 @@
 # finders need. Idempotent: refuses to overwrite an existing export.
 set -euo pipefail
 # What a finder tree takes from the checkout over the baseline's own copy, so a
-# baseline older than a brief edit still hands every seat the current text: the
-# instruments, the contracts and briefs, the harness contract, the schema, the
-# scopes and the ledgers. audit-find.js's CURRENT is the same list; a seat that
+# baseline older than a brief edit still hands every seat the current text. Those are
+# the instruments, the contracts and briefs, the harness contract, the schema, the
+# scopes and the ledgers. Its twin is audit-find.js's CURRENT list; a seat that
 # edits one edits both. Before R9-RO-5 all of it lived under tools/audit/, and
 # copying that directory alone left every brief at the baseline's version.
 CURRENT_PATHS="tools/audit dev/governance/roles dev/governance/dimensions dev/audit/README.md dev/audit/config"
@@ -29,27 +29,69 @@ copy_current() {
     elif [ -f "$src/$p" ]; then mkdir -p "$(dirname "$dst/$p")"; cp "$src/$p" "$dst/$p"; fi
   done
 }
-strip_earlier_rounds() {
-  "$PYTHON" - "$1" "$ROUND" <<'PY'
-import json, re, sys
+keep_earlier_rounds() {
+  "$PYTHON" - "$1" "$ROUND" "${2:-strip}" <<'PY'
+import ast, json, re, sys
 from pathlib import Path
-root, cur = Path(sys.argv[1]), f"round{sys.argv[2]}"
+root, cur, mode = Path(sys.argv[1]), f"round{sys.argv[2]}", sys.argv[3]
 # R9-RO-8: rounds live at dev/audit/rounds/. An export of an older baseline
 # still has them under tools/audit/, so both homes are stripped. A glob of
 # only the old home removes nothing once the files have moved.
 homes = [h for h in (root / "dev/audit/rounds", root / "tools/audit") if h.is_dir()]
 rounds = sorted({d for h in homes for d in h.glob("round*") if d.is_dir() and d.name != cur})
-keep = {f for fs in json.loads((root / "tests/closures.json").read_text())["closures"].values()
-        for f in fs if f.startswith(("dev/audit/rounds/round", "tools/audit/round"))}
+closures_path = root / "tests/closures.json"
+keep = {f for fs in json.loads(closures_path.read_text())["closures"].values()
+        for f in fs if f.startswith(("dev/audit/rounds/round", "tools/audit/round"))} if closures_path.is_file() else set()
 lit = re.compile(r"(?:dev/audit/rounds/|tools/audit/)round[A-Za-z0-9_.-]*(?:/[A-Za-z0-9_.-]+)*")
-for t in sorted(p for g in ("*.py", "*.mjs", "*.sh") for p in (root / "tests").glob(g)):
-    for m in lit.findall(t.read_text(errors="replace")):
-        p = root / m.rstrip("/.")
-        depth = 4 if m.startswith("dev/audit/rounds/") else 3
-        if p.is_file():
-            keep.add(p.relative_to(root).as_posix())
-        elif p.is_dir() and len(p.relative_to(root).parts) > depth:
-            keep.update(f.relative_to(root).as_posix() for f in p.rglob("*") if f.is_file())
+def add_match(m, *, py_only_dir=False, allow_dir=True, dir_slack=0):
+    p = root / m.rstrip("/.")
+    depth = (4 if m.startswith("dev/audit/rounds/") else 3) + dir_slack
+    if p.is_file():
+        keep.add(p.relative_to(root).as_posix())
+    elif allow_dir and p.is_dir() and len(p.relative_to(root).parts) > depth:
+        for f in p.rglob("*"):
+            if f.is_file() and (not py_only_dir or f.suffix == ".py"):
+                keep.add(f.relative_to(root).as_posix())
+tests_dir = root / "tests"
+if tests_dir.is_dir():
+    for t in sorted(p for g in ("*.py", "*.mjs", "*.sh") for p in tests_dir.glob(g)):
+        for m in lit.findall(t.read_text(errors="replace")):
+            add_match(m)
+bundles_path = root / "dev/audit/config/bundles.json"
+if bundles_path.is_file():
+    try:
+        for b in json.loads(bundles_path.read_text()).get("bundles", []):
+            ev = b.get("evidence")
+            if isinstance(ev, str):
+                for m in lit.findall(ev):
+                    add_match(m, allow_dir=False)
+    except (ValueError, AttributeError):
+        pass
+tools_dir = root / "tools"
+if tools_dir.is_dir():
+    for t in sorted(tools_dir.rglob("*.py")):
+        rel = t.relative_to(root).as_posix()
+        if rel.startswith("tools/audit/round"):
+            continue
+        try:
+            tree = ast.parse(t.read_text(errors="replace"), rel)
+        except SyntaxError as err:
+            sys.exit(f"prepare_baseline: cannot parse {rel} (line {err.lineno}): its reads would leave the keep set")
+        doc_ids = set()
+        for node in ast.walk(tree):
+            if isinstance(node, (ast.Module, ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                if node.body and isinstance(node.body[0], ast.Expr) and isinstance(node.body[0].value, ast.Constant) and isinstance(node.body[0].value.value, str):
+                    doc_ids.add(id(node.body[0].value))
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Constant) and isinstance(node.value, str) and id(node) not in doc_ids:
+                for m in lit.findall(node.value):
+                    # Directories deeper than a dimension dir (e.g. D1/s3) keep only .py instruments,
+                    # never FINDER.md or verify reports behind the finder wall.
+                    add_match(m, py_only_dir=True, dir_slack=1)
+if mode == "print":
+    for k in sorted(keep):
+        print(k)
+    sys.exit(0)
 removed = kept = 0
 for d in rounds:
     for f in sorted(d.rglob("*")):
@@ -65,9 +107,12 @@ for d in rounds:
 print(f"RESULT stripped_earlier_rounds={len(rounds)} files_removed={removed} files_kept={kept} dir={root}")
 PY
 }
+strip_earlier_rounds() {
+  keep_earlier_rounds "$1" strip
+}
 # `prepare_baseline.sh --strip <export-dir> <round>` applies the finder wall and
-# the earlier-round strip to an export or a worktree some other path made:
-# audit-find.js's Prepare (and the leads seat's own export) run it, so the
+# the earlier-round strip to an export or a worktree some other path made.
+# It is run by audit-find.js's Prepare (and the leads seat's own export), so the
 # driver and this script cannot disagree on what the wall leaves in (R9 box B1's
 # wall breach: the driver copied tools/audit/ whole and nothing stripped it).
 # R9-RO-10: --strip ran only the earlier-round strip while the prompts listed
@@ -120,11 +165,18 @@ fi
 if [ "${1:-}" = "--strip-self-test" ]; then
   PYTHON="${PYTHON:-python3}"
   d=$(mktemp -d)
-  mkdir -p "$d/dev/audit/rounds/round3" "$d/tools/audit/round3" "$d/dev/audit/rounds/round4/D6" "$d/tests"
+  mkdir -p "$d/dev/audit/rounds/round3" "$d/tools/audit/round3" "$d/dev/audit/rounds/round4/D6" "$d/dev/audit/rounds/round10/D15/s1" "$d/dev/audit/rounds/round10/D13" "$d/dev/audit/rounds/round10/D1/s3" "$d/dev/audit/config" "$d/tools/audit/seat" "$d/tests"
   printf leak > "$d/dev/audit/rounds/round3/LEAK.md"
+  printf doconly > "$d/dev/audit/rounds/round3/DOCONLY.md"
   printf old > "$d/tools/audit/round3/OLD.md"
   printf keep > "$d/dev/audit/rounds/round4/D6/claims.json"
+  printf intake > "$d/dev/audit/rounds/round10/D15/s1/intake.py"
+  printf probe > "$d/dev/audit/rounds/round10/D1/s3/probe.py"
+  printf verdict > "$d/dev/audit/rounds/round10/D1/s3/FINDER.md"
+  printf study > "$d/dev/audit/rounds/round10/D13/yield-probe.md"
   printf '%s\n' '{"closures":{"tests/x.py":["dev/audit/rounds/round4/D6/claims.json"]}}' > "$d/tests/closures.json"
+  printf '%s\n' '{"bundles":[{"evidence":"dev/audit/rounds/round10/D15/s1/intake.py"}]}' > "$d/dev/audit/config/bundles.json"
+  printf '%s\n' '"""Doc mentions dev/audit/rounds/round3/DOCONLY.md."""' 'P = "dev/audit/rounds/round10/D13/yield-probe.md"' 'D = "dev/audit/rounds/round10/D1/s3"' > "$d/tools/audit/seat/reader.py"
   # The pre-edit wall globbed only tools/audit/round*. The new-path file must survive that.
   "$PYTHON" - "$d" 9 <<'ENDPY'
 import sys
@@ -139,9 +191,23 @@ for d in rounds:
 ENDPY
   [ -e "$d/dev/audit/rounds/round3/LEAK.md" ] || { echo "FAIL old wall removed the new-path leak; the control no longer shows the miss"; exit 1; }
   [ ! -e "$d/tools/audit/round3/OLD.md" ] || { echo "FAIL old wall kept the old-path evidence"; exit 1; }
+  # A tools/ script that does not parse would drop what it reads from the keep
+  # set: the strip refuses it by name and removes nothing. The same file made
+  # parsable is the null control, the strip below.
+  printf 'def (:\n' > "$d/tools/audit/seat/broken.py"
+  if said=$(ROUND=9 strip_earlier_rounds "$d" 2>&1); then echo "FAIL strip passed an unparsable tools/ script"; exit 1; fi
+  case "$said" in *"cannot parse tools/audit/seat/broken.py"*) ;; *) echo "FAIL the refusal does not name the file: $said"; exit 1 ;; esac
+  [ -e "$d/dev/audit/rounds/round3/LEAK.md" ] || { echo "FAIL the refused strip removed a file"; exit 1; }
+  printf 'x = 1\n' > "$d/tools/audit/seat/broken.py"
   ROUND=9 strip_earlier_rounds "$d"
   [ ! -e "$d/dev/audit/rounds/round3/LEAK.md" ] || { echo "FAIL strip kept the new-path leak"; exit 1; }
+  [ ! -e "$d/dev/audit/rounds/round3/DOCONLY.md" ] || { echo "FAIL strip kept a docstring-only round reference"; exit 1; }
   [ -e "$d/dev/audit/rounds/round4/D6/claims.json" ] || { echo "FAIL strip removed a closure read"; exit 1; }
+  [ -e "$d/dev/audit/rounds/round10/D15/s1/intake.py" ] || { echo "FAIL strip removed a bundles.json evidence file"; exit 1; }
+  [ -e "$d/dev/audit/rounds/round10/D13/yield-probe.md" ] || { echo "FAIL strip removed a tools/ referenced file"; exit 1; }
+  # A tools/ string naming a directory keeps its instruments and not the finder's report beside them.
+  [ -e "$d/dev/audit/rounds/round10/D1/s3/probe.py" ] || { echo "FAIL strip removed an instrument under a tools/ referenced directory"; exit 1; }
+  [ ! -e "$d/dev/audit/rounds/round10/D1/s3/FINDER.md" ] || { echo "FAIL strip kept a report under a tools/ referenced directory"; exit 1; }
   rm -rf "$d"
   echo "RESULT strip_earlier_rounds=ok"
   exit 0
@@ -164,6 +230,11 @@ if [ "${1:-}" = "--copy-self-test" ]; then
   echo "RESULT copy_current=ok"
   exit 0
 fi
+if [ "${1:-}" = "--print-keep" ]; then
+  PYTHON="${PYTHON:-python3}"; ROUND="${3:?round}"
+  keep_earlier_rounds "$(cd "${2:?export dir}" && pwd)" print
+  exit 0
+fi
 if [ "${1:-}" = "--strip" ]; then
   PYTHON="${PYTHON:-python3}"; ROUND="${3:?round}"
   finder_wall "$(cd "${2:?export dir}" && pwd)"
@@ -181,26 +252,45 @@ PYTHON="${PYTHON:-$PARENT/tvofi-claude/.venv/bin/python}"
 [ -x "$PYTHON" ] || { echo "refusing: no interpreter at $PYTHON (set PYTHON)"; exit 2; }
 # orjson is Home Assistant's serializer and optional to the gate, so a box without
 # it measured nothing about the real boundary and said nothing: round 8's
-# s1_finite_boundary.py fell back to a stub on one box only (judge note 1). The
-# pin is Home Assistant's own, read from the hash-pinned typing lock, not carried.
-ORJSON_PIN=$(sed -n 's/^orjson==\([^ ]*\) .*/\1/p' tests/requirements-typing.txt)
-ORJSON_HAVE=$("$PYTHON" -c 'import orjson; print(orjson.__version__)' 2>/dev/null || echo none)
-if [ -z "$ORJSON_PIN" ] || [ "$ORJSON_HAVE" != "$ORJSON_PIN" ]; then
-  REQ=$(mktemp -d "${TMPDIR:-/tmp}/hpo-orjson.XXXXXX")/orjson.txt
-  sed -n '/^orjson==/,/[^\\]$/p' tests/requirements-typing.txt > "$REQ"
-  echo "refusing: $PYTHON has orjson $ORJSON_HAVE, tests/requirements-typing.txt pins ${ORJSON_PIN:-nothing}"
-  echo "  install it hash-pinned, outside the cwd: \"$PYTHON\" -m pip install --require-hashes -r $REQ"
+# s1_finite_boundary.py fell back to a stub on one box only (judge note 1).
+# Home Assistant 2026.12.2+ replaces orjson with meteorjson + meteorjson-orjson
+# (which redirects `import orjson` to meteorjson via its .pth finder); both pins
+# are read from the hash-pinned typing lock, not carried.
+METEORJSON_PIN=$(sed -n 's/^meteorjson==\([^ ]*\) .*/\1/p' tests/requirements-typing.txt)
+METEORJSON_ORJSON_PIN=$(sed -n 's/^meteorjson-orjson==\([^ ]*\) .*/\1/p' tests/requirements-typing.txt)
+ORJSON_HAVE=$("$PYTHON" -I - <<'PY' 2>/dev/null || echo none
+import importlib.metadata as m
+import orjson
+
+name = getattr(orjson, "__name__", None)
+ver = getattr(orjson, "__version__", "unknown")
+if name == "meteorjson":
+    try:
+        shim = m.version("meteorjson-orjson")
+    except m.PackageNotFoundError:
+        shim = "none"
+    print(f"{name} {ver} (meteorjson-orjson {shim})")
+else:
+    print(f"{name or 'unknown'} {ver}")
+PY
+)
+ORJSON_WANT="meteorjson ${METEORJSON_PIN} (meteorjson-orjson ${METEORJSON_ORJSON_PIN})"
+if [ -z "$METEORJSON_PIN" ] || [ -z "$METEORJSON_ORJSON_PIN" ] || [ "$ORJSON_HAVE" != "$ORJSON_WANT" ]; then
+  REQ=$(mktemp -d "${TMPDIR:-/tmp}/hpo-meteorjson.XXXXXX")/meteorjson.txt
+  sed -n '/^meteorjson==/,/[^\\]$/p; /^meteorjson-orjson==/,/[^\\]$/p' tests/requirements-typing.txt > "$REQ"
+  echo "refusing: $PYTHON resolves import orjson to ${ORJSON_HAVE}, tests/requirements-typing.txt pins meteorjson ${METEORJSON_PIN:-nothing} and meteorjson-orjson ${METEORJSON_ORJSON_PIN:-nothing}"
+  echo "  install hash-pinned, outside the cwd: \"$PYTHON\" -m pip install --require-hashes --no-deps -r $REQ"
   exit 2
 fi
 
 mkdir -p "$EXPORT"
 git archive "$FULL" | tar -x -C "$EXPORT"
 # RELEASE_NOTES.md IS NOT DELETED, and the reason is a defect this line used to
-# carry: tests/entities.py:12140 reads it with Path(...).read_text() at import,
-# outside any guard, so an export without it ran 0 of its 1360 entity checks and
-# died with FileNotFoundError before a finder's first measurement. COMMON.md and
-# audit-find.js both say to keep it. The `finders_can_start` refusal below is the
-# general form of that lesson and fires on any other file a test opens this way.
+# carry. tests/entities.py reads it with Path(...).read_text() at import (its
+# RELEASE_NOTES heading check), outside any guard. So an export without it ran 0 of
+# its entity checks and died with FileNotFoundError before a finder's first
+# measurement. COMMON.md and audit-find.js both say to keep it. The `finders_can_start` refusal
+# below is the general form of that lesson and fires on any other file a test opens this way.
 finder_wall "$EXPORT"
 copy_current "$SRC" "$EXPORT"
 mkdir -p "$EXPORT/dev/audit/rounds"
@@ -218,7 +308,7 @@ mkdir -p "$EXPORT/dev/audit/rounds/round${ROUND}"
 # BUT THE GATE READS SOME OF THEM, so the wall stops at what a test reads
 # (round 8, F1). Stripping every earlier round made finders_can_start below
 # refuse this script's own output (tests/entities.py opens
-# round4/D11/governance_cost.py and round4/D6/claims.json unguarded), and past
+# round4/D11/governance_cost.py and round4/D6/claims.json unguarded). Past
 # that, tests/entities.py failed checks in a stripped tree that pass in an
 # unstripped one: d11lib.py, dora_keys.py, the round-5 D13 harness and
 # fixtures, the round-6 D13 fixtures, and the PHANTOM check that every file a
@@ -237,7 +327,7 @@ mkdir -p "$EXPORT/dev/audit/rounds/round${ROUND}"
 # are kept.
 strip_earlier_rounds "$EXPORT"
 
-# One list, read three times below. audit-find.js's ISOLATED must agree with it;
+# One list, read four times below. audit-find.js's ISOLATED must agree with it;
 # they are separate files and a seat that edits one edits both. D13 joined it
 # with R7-INSTR-01 (#1477): the round driver's DIMS/WAVES/ISOLATED stopped at
 # D12, and D13 reads `main`'s history and the API just as D11 does, so it needs
@@ -308,9 +398,10 @@ for dir in "$EXPORT" $ISOLATED_DIRS; do
 - export (read-only finders): ${EXPORT}
 - worktrees (isolated finders): $(for d in $ISOLATED_DIMS; do printf '%s %s/audit-r%s-%s, ' "$d" "$PARENT" "$ROUND" "$d"; done | sed 's/, $//')
 - python: ${PYTHON} (run from the directory root with PYTHONPATH=tests/hastub)
-- orjson: ${ORJSON_HAVE} in that interpreter (the typing lock's pin). The stub's
-  json_bytes takes orjson whenever it imports and CI's gate job has none, so a
-  gate check on that path may read differently here than on CI.
+- orjson: ${ORJSON_HAVE} in that interpreter (the typing lock's meteorjson
+  drop-in pins). The stub's json_bytes takes orjson whenever it imports and
+  CI's gate job has none, so a gate check on that path may read differently
+  here than on CI.
 - temp root: derive every scratch path from \$TMPDIR (mktemp -d, tempfile.mkdtemp),
   pip download -d / install --target included -- never a literal seat path, never
   the cwd (dev/audit/README.md, the harness contract).

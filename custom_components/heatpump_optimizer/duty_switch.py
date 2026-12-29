@@ -47,23 +47,22 @@ episodes and an install that stops switching unlatches in a bounded time.
 """
 from __future__ import annotations
 
-import logging
 import math
 from dataclasses import dataclass, field, replace
-from datetime import date, datetime, timedelta
+from datetime import date, datetime
 from typing import Any, Callable
 from weakref import WeakKeyDictionary
 
 from homeassistant.util import dt as dt_util
 
-from . import dhw_approach, duty_legs, pump_mode, pump_signals, running_signal
-from .const import CONF_DHW_TEMP_ENTITY, CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY, DOMAIN
-from .inputs import source_polls
+from . import dhw_approach, dhw_start, duty_legs, pump_mode, pump_signals, running_signal
+from .const import CONF_BUFFER_TANK_TEMP_ENTITY, CONF_DHW_TEMP_ENTITY, CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY, DOMAIN, finite_float
+from .plan_step import PLAN_STEP_MINUTES
+from .inputs import read_dhw_running, reads_back, source_polls
 from .drift import stored_instant, utc_elapsed_seconds
-from .store import QuarantiningStore, save_held
+from .store import QuarantiningStore, load_mapping, save_held
 from .thermal_model import planned_draw_runs
 
-_LOGGER = logging.getLogger(__name__)
 
 #: The learned directions: the single duty switched from, then to.
 DIRECTIONS = ("dhw_space", "space_dhw")
@@ -524,6 +523,13 @@ class _Record:
     approach_min: float = 0.0
     served_dhw_min: float = 0.0
     combi: bool = False
+    #: Written by :func:`note_charge`, memory only. Whether the planned hot-water run being served is one the pump makes
+    #: (``None``: no run), and the plan step it was judged on. Whether a charge runs (``None`` outside Control), and the
+    #: tank's highest reading in it, °C.
+    run_open: bool | None = None
+    run_step: datetime | None = None
+    charge: bool | None = None
+    charge_peak_c: float | None = None
 
     def drop_episodes(self) -> None:
         """Drop the open switch and approach episodes uncounted."""
@@ -583,8 +589,7 @@ def note_mode_write(rec: _Record, when: datetime, old: Any, new: Any, ctx: Switc
 
 async def note_pass(rec: _Record, when: datetime, ctx: SwitchContext) -> None:
     """Each arbiter pass: load once, confirm a pending edge, judge the episode, save a change."""
-    if not await _load(rec):
-        return
+    await _load(rec)
     running_signal.confirm(rec.signal, when)
     rec.dirty = rec.learner.note_pass(when, ctx, rec.signal.tracker.pending is not None) or rec.dirty
     rec.combi = ctx.combi
@@ -645,16 +650,15 @@ def _polls(reader: Any, reading: Any) -> bool:
     return entity_id is not None and source_polls(reader.hass, entity_id, reader.hass.states.get(entity_id))
 
 
-async def _load(rec: _Record) -> bool:
-    """Read the stored learner once; a failed read is tried again on the next pass."""
+async def _load(rec: _Record) -> None:
+    """Read the stored learner once; a failed read starts it from nothing, in memory.
+
+    The store surfaces the failure, and saves nothing over a document it could
+    not read or a newer release wrote, so the stored learner waits for a restart.
+    """
     if not rec.loaded:
-        try:
-            raw = await rec.store.async_load()
-        except Exception as err:  # noqa: BLE001
-            _LOGGER.debug("Could not load the duty-switch record: %s", err)
-            return False
+        raw = await load_mapping(rec.store, "the duty-switch record")
         rec.learner, rec.loaded = DutySwitchLearner.from_record(raw), True
-    return True
 
 
 async def _persist(rec: _Record) -> None:
@@ -662,6 +666,29 @@ async def _persist(rec: _Record) -> None:
         rec.store, "the duty-switch record", lambda: rec.store.async_save(rec.learner.stored_record()),
     ):
         rec.dirty = False  # a failed save stays dirty: saved on the next pass
+
+
+def learned_payload(rec: _Record) -> dict[str, Any] | None:
+    """The learner for the weekly snapshot; ``None`` until it is read, or while it stands in for a record that
+    could not be, when it holds nothing a restore may apply."""
+    return rec.learner.stored_record() if rec.loaded and not rec.store.keeps_document() else None
+
+
+def restore_learned(rec: _Record, raw: Any) -> None:
+    """The learner as a snapshot held it; an episode open under the replaced one is dropped uncounted."""
+    rec.drop_episodes()
+    rec.learner, rec.loaded, rec.dirty = DutySwitchLearner.from_record(raw), True, True
+
+
+async def async_load(rec: _Record) -> None:
+    """Read the record at setup: a snapshot taken before the first pass holds it too."""
+    await _load(rec)
+
+
+async def async_save_record(rec: _Record) -> None:
+    """Save a learner that was read; one never read would write an empty record over the stored one."""
+    if rec.loaded:
+        await _persist(rec)
 
 
 def starts_attributes(coord: Any) -> dict[str, float]:
@@ -689,15 +716,46 @@ def _plan_legs(result: Any, rule: duty_legs.LegRule, step_min: float) -> tuple[d
     return duty_legs.plan_legs(space, dhw, getattr(result, "duty_floor_kw", None), rule, step_min)
 
 
+def _level_rule(rec: _Record | None, cfg: Any) -> duty_legs.LegRule:
+    if cfg is None:
+        return duty_legs.DEFAULT_RULE
+    return leg_rule(rec, cfg) if rec is not None else duty_legs.entry_rule(duty_legs.DEFAULT_RULE, cfg, duty_legs.IDLE, False)
+
+
+def _step_order(result: Any, i: int, rec: _Record | None, legs: tuple[Any, ...]) -> Any:
+    stamps = getattr(result, "timestamps", None) or ()
+    if rec is not None and rec.loaded and i < len(stamps) and rec.order is not None and rec.order[0] == stamps[i]:
+        return rec.order[1]
+    return legs[i]
+
+
+def heating_level_kw(result: Any, i: int, rec: _Record | None = None, cfg: Any = None) -> float | None:
+    """The level step ``i``'s heating leg runs at, kW: ``space + dhw`` on a split two-leg step (#4654, #4656),
+    matching ``duty_legs.delivered_space`` and ``heat_price.space_heat_cops``; else ``space`` (``None`` if absent)."""
+    legs = _plan_legs(result, _level_rule(rec, cfg), PLAN_STEP_MINUTES)
+    if i >= len(legs):
+        return None
+    s = finite_float(result.power_schedule[i])
+    dhw = getattr(result, "dhw_power_schedule", None) or ()
+    w = finite_float(dhw[i]) if i < len(dhw) else None
+    floor = getattr(result, "duty_floor_kw", None)
+    if s is not None and w is not None and len(_step_order(result, i, rec, legs)) == 2:
+        if planned_draw_runs(s, modulation_floor=floor) and planned_draw_runs(w, modulation_floor=floor):
+            return s + w
+    return s
+
+
 def served_leg(rec: _Record, result: Any, i: int, duty: str | None, now: datetime, cfg: Any,
-               step_min: float, observed: tuple[str, datetime | None] | None = None) -> str | None:
+               step_min: float, observed: tuple[str, datetime | None] | None = None,
+               late_min: float = 0.0) -> str | None:
     """The duty plan step ``i`` of ``result`` serves at ``now``, ``duty`` being the step's.
 
     A both step serves its first leg for that leg's minutes, then its last,
     the legs being ``duty_legs.plan_legs`` under :func:`leg_rule`, decided
     once per step of ``step_min`` minutes (a record not loaded latches
     nothing). Then the minimum legs (:func:`_kept_leg`) may keep the leg the
-    pump is in, ``observed`` being the actual-duty role's duty and its start.
+    pump is in, ``observed`` being the actual-duty role's duty and its start,
+    and ``late_min`` how long after a leg begins a pass may land (the arbiter's tick).
     """
     start, rule = result.timestamps[i], leg_rule(rec, cfg)
     legs = _plan_legs(result, rule, step_min)
@@ -706,19 +764,21 @@ def served_leg(rec: _Record, result: Any, i: int, duty: str | None, now: datetim
     if rec.order is not None and rec.order[0] == start:
         legs = (*legs[:i], rec.order[1], *legs[i + 1:])
     if duty == "both":
-        duty = legs[i][0][0] if now - start < timedelta(minutes=legs[i][0][1]) else legs[i][-1][0]
-    return _kept_leg(rec, duty, now, rule, legs[i:], start, observed)
+        duty = legs[i][0][0] if utc_elapsed_seconds(now, start) < legs[i][0][1] * 60.0 else legs[i][-1][0]
+    return _kept_leg(rec, duty, now, rule, legs[i:], start, observed, late_min)
 
 
 def _kept_leg(rec: _Record, wanted: str | None, now: datetime, rule: duty_legs.LegRule,
               legs: tuple[duty_legs.Legs, ...], start: datetime,
-              observed: tuple[str, datetime | None] | None = None) -> str | None:
+              observed: tuple[str, datetime | None] | None = None, late_min: float = 0.0) -> str | None:
     """``wanted``, or the single duty the pump is in while the minimum legs keep it.
 
     A hot-water leg is kept while younger than ``rule.dhw_min``, and a heating
     leg entered from hot water while younger than ``rule.heat_min``. Nor is
     the leg left for a duty the plan (``legs``, from the step starting at
-    ``start``) keeps for less than that duty's minimum. A minimum of 0 keeps
+    ``start``) keeps for less than that duty's minimum, within
+    ``duty_legs.LEG_TOLERANCE_MINUTES``, counting up to ``late_min`` of it
+    already past (:func:`_kept_minutes`). A minimum of 0 keeps
     nothing. Only a single duty is kept or entered: idle, both and the
     baseline pass through, and a leg whose age is unknowable (a stamp ahead
     of now) holds nothing. The leg is :func:`_current_leg`'s; one it takes
@@ -731,7 +791,7 @@ def _kept_leg(rec: _Record, wanted: str | None, now: datetime, rule: duty_legs.L
     age_min = utc_elapsed_seconds(now, since) / 60.0
     keep = rule.dhw_min if current == "dhw" else rule.heat_min if previous == pump_mode.MODE_DHW else 0.0
     need = rule.dhw_min if wanted == "dhw" else rule.heat_min
-    if 0.0 <= age_min < keep or _kept_minutes(legs, start, now, wanted) < need:
+    if 0.0 <= age_min < keep or duty_legs.short_of(_kept_minutes(legs, start, now, wanted, late_min), need):
         rec.observed_keep = (current, since, now) if seen else None
         return current
     return wanted
@@ -758,12 +818,26 @@ def _current_leg(rec: _Record, now: datetime, observed: tuple[str, datetime | No
     return duty, since, None, True
 
 
-def _kept_minutes(legs: tuple[duty_legs.Legs, ...], start: datetime, now: datetime, duty: str) -> float:
-    """Minutes from ``now`` the plan keeps ``duty``, idle continuing it; unbounded past the plan's end."""
-    at = -utc_elapsed_seconds(now, start) / 60.0
+def _kept_minutes(legs: tuple[duty_legs.Legs, ...], start: datetime, now: datetime, duty: str,
+                  late_min: float = 0.0) -> float:
+    """Minutes the plan keeps ``duty`` from ``now``, idle continuing it; unbounded past the plan's end.
+
+    Up to ``late_min`` of the run already elapsed counts too, never before
+    ``start``, where ``legs`` begin. A pass lands up to one arbiter tick after
+    the leg it serves begins. A leg the plan sized exactly to its minimum
+    would otherwise read short by those seconds and never be entered (#4401).
+    A pass later than that is judged on what is left.
+    """
+    elapsed, at, begun = utc_elapsed_seconds(now, start) / 60.0, 0.0, None
     for leg, minutes in (leg for step in legs for leg in step):
-        if at + minutes > 0.0 and leg not in (duty, "idle"):
-            return max(at, 0.0)
+        if leg in (duty, "idle"):
+            begun = at if begun is None else begun
+        elif at + minutes > elapsed:
+            if at <= elapsed:
+                return 0.0
+            return at - elapsed + (0.0 if begun is None else min(max(elapsed - begun, 0.0), late_min))
+        else:
+            begun = None
         at += minutes
     return math.inf
 
@@ -787,30 +861,100 @@ def running_now(rec: _Record, action: Any) -> bool:
     return running
 
 
+def _step_fresh(run_step: datetime | None, step: datetime | None) -> bool:
+    return (run_step is not None and step is not None
+            and 0.0 <= utc_elapsed_seconds(step, run_step) <= PLAN_STEP_MINUTES * 60.0)
+
+
+def _update_run_open(rec: _Record, tank: float | None, below_c: float | None, read: bool,
+                     step: datetime | None, hold_at: datetime | None) -> None:
+    if hold_at is not None:
+        if rec.run_open is False or (rec.run_open is True and not _step_fresh(rec.run_step, hold_at)):
+            rec.run_open = rec.run_step = None
+        return
+    if rec.run_open is None or step != rec.run_step:
+        rec.run_open = None if step is None else dhw_start.charge_open(rec.run_open is True, tank, below_c, read)
+    rec.run_step = step
+
+
+def note_charge(rec: _Record, reader: Any, entities: Any, combi: bool, off: bool,
+                below_c: float | None, top_c: float, step: datetime | None, *, hold_at: datetime | None = None) -> None:
+    """Write the one flag a charge runs by, and whether the run the plan asks for on ``step`` (``None``: asks for none) is open.
+
+    The pump's own report decides: the actual-duty role, then the hot-water climate, then :func:`_class_charge`.
+    With none, its thermostat rule does (``dhw_start.charge_lasts``); where the tank or ``below_c`` is unread, the plan's
+    own run is taken as a charge. ``state.dhw_temperature`` is no reading: with no probe it carries the plan's trajectory
+    (``coordinator.tank_levels``). A run is judged once per step, as the plan books the other steps' heat to the house.
+    With ``hold_at`` (boost or disinfection), a closed latch or a stale/ahead open run clears rather than opening anew.
+    """
+    keys = (CONF_DHW_TEMP_ENTITY, *((CONF_BUFFER_TANK_TEMP_ENTITY,) if combi else ()))
+    tank = next((r.value for r in map(reader.read, keys) if r.ok), None)
+    duty = pump_signals.read_duty(reader)[0]
+    read = duty == "dhw" if duty in ("dhw", "space", "idle") else read_dhw_running(rec.hass, entities["dhw_setpoint"])
+    read = _class_charge(rec, entities["mode"], off) if read is None else read
+    if read is None:
+        read = _fallback_charge(rec, tank, below_c, top_c, step)
+    rec.charge = read
+    rec.charge_peak_c = max(tank, rec.charge_peak_c or tank) if read and tank is not None else None
+    _update_run_open(rec, tank, below_c, read, step, hold_at)
+
+
+def _fallback_charge(rec: _Record, tank: float | None, below_c: float | None, top_c: float,
+                     step: datetime | None) -> bool:
+    """Whether a charge runs without a pump report: the plan's own run when tank or ``below_c`` is unread,
+    else ``dhw_start.charge_lasts``."""
+    if tank is None or below_c is None:
+        return step is not None and (step != rec.run_step or rec.run_open is not False)
+    return dhw_start.charge_lasts(rec.charge_peak_c, tank, below_c, top_c)
+
+
+def _class_charge(rec: _Record, mode_id: str | None, off: bool) -> bool | None:
+    """The compressor's class with the mode select: no charge on a pump ``off``, stopped or in a mode
+    without hot water; one on a running pump whose own reading is hot water only; else ``None``."""
+    pending, running = rec.signal.tracker.pending, running_signal.running_now(rec.signal)
+    running = pending[0] if pending is not None else running
+    mode = pump_mode.capability(getattr(rec.hass.states.get(mode_id) if mode_id else None, "state", None))
+    if off or running is False or (mode.known and not mode.dhw):
+        return False
+    return True if running and mode.known and not mode.space_heat and reads_back(rec.hass, mode_id) else None
+
+
+def drop_run(rec: _Record, control: bool) -> None:
+    """Forget the run and the charge where no Control pass judges them."""
+    if not control:
+        rec.run_open = rec.run_step = rec.charge = rec.charge_peak_c = None
+
+
 def solve_fields(rec: _Record, state: Any, signals: Any, action: Any,
                  observed: tuple[str, datetime | None] | None = None) -> dict[str, Any]:
     """A scheduled solve's ``SolveInputs`` fields ``state``, with its charge flag, and
     ``compressor_running`` (:func:`running_now`); the record keeps both.
 
-    The flag is ``pump_signals.with_dhw_under_way``'s on the newest reading,
-    where a change pending is the class it changes to. So a stop not yet held
-    the debounce ends the charge, though the start count keeps the planned
-    draw. With no class read (none configured, unavailable, the element's
-    draw, or before the first edge) the flag reads :func:`running_now`'s
-    planned draw. A hot-water leg then keeps its first step's charge, which
-    no reading can tell from one refused. ``observed`` is the actual-duty
-    role's duty and start (``pump_signals.observed_duty``); its duty decides
-    where the role reads one.
+    Under Control the flag is :func:`note_charge`'s. Elsewhere no pass writes
+    one, and it is ``pump_signals.with_dhw_under_way``'s on the newest
+    reading, where a change pending is the class it changes to. So a stop not
+    yet held the debounce ends the charge, though the start count keeps the
+    planned draw. With no class read (none configured, unavailable, the
+    element's draw, or before the first edge) the flag reads
+    :func:`running_now`'s planned draw. A hot-water leg then keeps its first
+    step's charge, which no reading can tell from one refused. ``observed``
+    is the actual-duty role's duty and start (``pump_signals.observed_duty``);
+    its duty decides where the role reads one.
     """
+    if rec.run_open is False:
+        action = {**action, "dhw_power": 0.0}  # a run the arbiter does not serve draws nothing
     running = running_now(rec, action)
-    pending = rec.signal.tracker.pending
-    newest = running if pending is None or pending[0] is None else pending[0]
-    state = pump_signals.with_dhw_under_way(state, signals, newest, action, observed[0] if observed else None)
+    if rec.charge is None:
+        pending = rec.signal.tracker.pending
+        newest = running if pending is None or pending[0] is None else pending[0]
+        state = pump_signals.with_dhw_under_way(state, signals, newest, action, observed[0] if observed else None)
+    else:
+        state = replace(state, dhw_charge_under_way=rec.charge)
     rec.solved_charge = state.dhw_charge_under_way
     return {"state": state, "compressor_running": running}
 
 
-def solved_fields(rec: _Record, state: Any) -> dict[str, Any]:
+def solved_fields(rec: Any, state: Any) -> dict[str, Any]:
     """A what-if's ``state`` (a copy) and ``compressor_running``: the last scheduled solve's (:func:`solve_fields`).
 
     Its start count and kept first-step charge stand beside that plan's on the

@@ -10,7 +10,7 @@ tests/profiles.py houses, never through ``async_simulate``.
 
   asks   item pair-other-asks: the steady pair's figure for each ask the card
          prices by two plans -- the hot-water setpoint and minimum, the comfort
-         weight, the lowest allowed temperature -- on a house with a hot-water
+         weight, the lowest allowed temperature. It runs on a house with a hot-water
          tank, by hour and by the tank's measured temperature. Each row is
          split into what the pair spends on space heat and on hot water. A row
          is against its ask when its sign opposes the one physics gives it (a
@@ -18,10 +18,12 @@ tests/profiles.py houses, never through ``async_simulate``.
          Nulls: the same ask on the house without a tank (column ``no tank``),
          and a hot-water setpoint moved half a degree, whose rows read the
          pair's own resolution.
+
   valve  item measured-fields x weekday-day: the schedule estimate on a
          throttling-valve two-tank house with weekend comfort temperatures, each
          ask asked at 09:00 on each day of a week and at every odd hour of a
          Friday. Null: the same house without weekend comfort.
+
   pv     item pv-price: a schedule ask on a house with a PV surplus forecast.
          The estimate's two ends (the mean price, the what-if plan's own average
          purchase price) beside the same reference-day thermostats priced at
@@ -31,15 +33,17 @@ tests/profiles.py houses, never through ``async_simulate``.
 
   loop   the truth ``asks`` is read against: the tanked house's plan run closed-loop
          four days after a warm-up day, re-solved every four hours from where its
-         own trajectory put the house, per ask against the live configuration,
-         each loop's drift in stored heat over its measured days bought back. The
+         own trajectory put the house. Each ask runs against the live configuration,
+         with each loop's drift in stored heat over its measured days bought back. The
          null row (the half-degree setpoint) is the loop's own resolution: a truth
          inside it resolves no sign.
+
   pvloop the same loop for the ``pv`` arm's two schedule asks, with and without the
          surplus, beside the estimate's two ends asked at 09:00 of each loop day.
+
   alone  item f9a20486: the pair's figure by hour for the asks the card sends with no
-         comfort target moved -- a hot-water window, a quiet-hours row, a wood slot --
-         beside the comfort weight's row, whose hour scatter the card page names.
+         comfort target moved -- a hot-water window, a quiet-hours row, a wood slot. It
+         runs beside the comfort weight's row, whose hour scatter the card page names.
          Each row asserts the pair branch. Null: the live window spec sent back.
 
 Run from the tree root:
@@ -204,7 +208,7 @@ def _surplus(n):
 
 def _loop(asked, dhw=True, pv=False):
     """(daily spend, stored-heat drift over the measured days: room, slab, tank) of the house's plan run closed-loop for ``LOOP_DAYS`` days after
-    one warm-up day, re-solved every ``RESOLVE_STEPS`` steps from where the plan's own trajectory put the
+    one warm-up day. It re-solves every ``RESOLVE_STEPS`` steps from where the plan's own trajectory put the
     house (the model is the truth here), each solve from the measured state, never a held one."""
     base, params = seams.build(dhw=dhw)
     opt = seams.shadow(base, params, asked)

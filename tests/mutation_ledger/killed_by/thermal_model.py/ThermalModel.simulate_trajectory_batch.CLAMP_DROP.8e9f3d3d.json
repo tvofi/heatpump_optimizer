@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:ThermalModel.simulate_trajectory_batch CLAMP_DROP 8e9f3d3d",
+  "killed_by": "tests/features_model.py",
+  "old": "                        if peak[i] > sure * (ceiling_c - max(T_slab.max(), T_upper.max())):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`if peak[i] > sure * (ceiling_c - (T_slab.max())):`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
+}

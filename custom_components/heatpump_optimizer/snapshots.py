@@ -37,8 +37,8 @@ from typing import Any
 import numpy as np
 
 from .const import finite_float
-from .drift import stored_instant
-from .store import admitted
+from .drift import stored_instant, utc_elapsed_seconds
+from .store_schema import admitted
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -94,7 +94,7 @@ class SnapshotRing:
         last = stored_instant(self.snapshots[-1].get("taken_at"))
         if last is None:
             return True
-        return (now - last).total_seconds() >= SNAPSHOT_INTERVAL_DAYS * 86400.0
+        return utc_elapsed_seconds(now, last) >= SNAPSHOT_INTERVAL_DAYS * 86400.0
 
     def take(
         self,
@@ -284,8 +284,7 @@ class SnapshotRing:
             ring._bias_days = 0
         ring._last_day = str(data.get("last_day", ""))
         ring._streak_started = str(data.get("streak_started", ""))
-        ring._drift_inputs_healthy = bool(
-            data.get("drift_inputs_healthy", True)
-        )
-        ring.alarmed = bool(data.get("alarmed", False))
+        # Absent is an older record, healthy; unreadable is no evidence of health.
+        ring._drift_inputs_healthy = data.get("drift_inputs_healthy", True) is True
+        ring.alarmed = data.get("alarmed") is True
         return ring

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/price_model.py:PriceShapeModel.observe_day CLAMP_DROP 820482c7",
+  "old": "        updated = updated / max(float(np.mean(updated)), 1e-6)",
+  "reason": "Equivalent (CLAMP_DROP). Every bin is at least SHAPE_ALPHA x SHAPE_MIN = 0.024, as the observation is clipped at SHAPE_MIN and a stored shape is positive (_in_domain). The mean is never near the 1e-6 floor.",
+  "verdict": "equivalent"
+}

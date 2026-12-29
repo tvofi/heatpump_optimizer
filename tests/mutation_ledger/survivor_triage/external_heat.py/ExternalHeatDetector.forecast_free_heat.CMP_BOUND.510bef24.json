@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/external_heat.py:ExternalHeatDetector.forecast_free_heat CMP_BOUND 510bef24",
+  "old": "            if step_kwh > budget:",
+  "reason": "Equivalent (CMP_BOUND, `>` -> `>=`): `step_kwh` is defined on the previous line as `step_kw * dt_hours` with `step_kw > 0` and `dt_hours > 0`. When `step_kwh == budget`, entering the branch computes `step_kw = max(0.0, budget / dt_hours) = step_kw` and `step_kwh = budget`, producing the same step output and zero remaining budget (up to IEEE-754 round-trip on `(step_kw * dt_hours) / dt_hours`).",
+  "verdict": "equivalent"
+}

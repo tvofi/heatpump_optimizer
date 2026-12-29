@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/pv.py:forecast_production_kw CLAMP_DROP a09ef794",
+  "old": "    irradiance = np.clip(np.asarray(irradiance_w_m2, dtype=float), 0.0, None)",
+  "reason": "Equivalent for valid configurations (CLAMP_DROP): with peak_kw > 0, STC_IRRADIANCE > 0, and physical system_efficiency > 0, negative irradiance yields negative `production`, which line 80 (`np.clip(production, 0.0, config.peak_kw)`) immediately clips to 0.0 (and NaN stays NaN either way).",
+  "verdict": "equivalent"
+}

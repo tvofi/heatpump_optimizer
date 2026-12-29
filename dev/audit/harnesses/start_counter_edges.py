@@ -13,18 +13,25 @@ listener, confirm timer and per-refresh re-read count.
 
   control     a meter-only trace whose every on and off phase spans at least
               two refresh periods: starts counted (three on phases)
+
   perturbed   the same trace with one 5-minute stop and restart inside one
               refresh period: starts counted
+
   restored    one start before the ledger load lands, over a stored lifetime
               of 7: the lifetime after the load
+
   s7_60s      an element cut-in with the compressor off on a meter averaging
               over 60 s, at 6 offsets inside the window: false starts (offset
               0 fills its window, so its first report is already over)
+
   s7_30s      the same on a 30 s averaging meter, 6 offsets: false starts
+
   s7r_60s     s7_60s with a refresh every period, one landing between the
               partial's confirmation and over, the element running three
               periods and cutting out through a partial: false starts
+
   s7r_30s     the same on a 30 s averaging meter: false starts
+
   s7r_real    the null control of the two s7r rows: the same rig and
               refreshes with a real compressor start at each of the 6 offsets
               of a 60 s window: starts counted (6, one each)

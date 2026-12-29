@@ -2,37 +2,44 @@
 a persistent model bias from a planted open window?
 
 Metric (one line each, per scenario):
+
   false_share = share of 15-min intervals OUTSIDE any planted window after
       which the PRODUCTION ``_learning_frozen(indoor, outdoor)`` returns
       "ventilation" (the freeze the finder counted, with the real freeze in
       place, so a self-latch shows);
+
   detect_h    = hours from a planted window opening to the first interval
       frozen "ventilation" (nan: never inside the window);
+
   release_h   = hours from the window closing to the first interval not
       frozen (nan: still frozen at the end);
+
   held_share  = share of the window's intervals from detection to closing
       that stay frozen (a level that absorbs the window releases early);
+
   longest_false_h = the longest unbroken freeze outside any window, hours
       (a self-latch reads as days);
+
   ua_bias     = learned effective UA over the last 3 days / true UA - 1.
 
 Command (tree root):
     PYTHONPATH=tests/hastub python3 dev/audit/harnesses/r10_vent_bias_window.py [--days 14] [--seeds 2]
 
-Scenarios: delivery g in {1.0, 0.6, 0.4} (the plant receives g x the commanded
-power the model replays: a meter or COP off by 1/g), UA truth 1.0 or 1.6 x the
-prior (or a drop to g on day 4: a fault arriving mid-life), power by a smooth feed-forward + P loop ("pi") or a hysteresis on/off
+Scenarios vary delivery g in {1.0, 0.6, 0.4} (the plant receives g x the
+commanded power the model replays: a meter or COP off by 1/g). UA truth is
+1.0 or 1.6 x the prior (or a drop to g on day 4: a fault arriving mid-life).
+Power comes from a smooth feed-forward + P loop ("pi") or a hysteresis on/off
 thermostat ("onoff", full power in blocks: the hardest shape for a bias that is
-proportional to power), with no window or a planted one (an extra ``vent_w_k``
-W/K on the sensed upper zone, opened on day 10 at 18:00 for ``hours``; the
-sizes are ``WINDOWS``). false_onsets_h lists the hours (from the start) at
-which a freeze outside the window began.
+proportional to power). Runs use no window or a planted one (an extra
+``vent_w_k`` W/K on the sensed upper zone, opened on day 10 at 18:00 for
+``hours``; the sizes are ``WINDOWS``). Field false_onsets_h lists the hours
+(from the start) at which a freeze outside the window began.
 
 Plant: the catch-up verifier's two-zone house (tests/profiles.py:house(two_zone=True),
 radiators on the sensed upper zone), same weather and loop as
 dev/audit/rounds/round10/catchup/study/learner_v2.py --two-zone.
 Instrumented symbols (driven, none re-implemented):
-    heatpump_optimizer.coordinator:HeatPumpOptimizerCoordinator._async_learn_house_heat_loss
+    heatpump_optimizer.thermal_learning:ThermalLearning._async_learn_house
     heatpump_optimizer.coordinator:HeatPumpOptimizerCoordinator._async_learn_lower_floor_loss
     heatpump_optimizer.coordinator:HeatPumpOptimizerCoordinator._learning_frozen
     heatpump_optimizer.thermal_model:ThermalModel.simulate_step (plant)
@@ -63,6 +70,7 @@ from homeassistant.util import dt as dt_util  # noqa: E402
 from profiles import house  # noqa: E402
 
 from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator  # noqa: E402
+import solve_state  # noqa: E402,F401  (setters for the pipeline's read-only names)
 from heatpump_optimizer.thermal_model import ThermalModel, ThermalParameters, ThermalState  # noqa: E402
 
 DT = 0.25
@@ -71,13 +79,35 @@ KEYS = ("indoor_temp_entity", "outdoor_temp_entity")
 WINDOW_DAY, WINDOW_HOUR = 10, 18.0
 #: (extra W/K on the upper zone, hours open). The upper zone's own UA is
 #: 100 W/K here, so 300 W/K is a window opened wide for airing and 150 W/K a
-#: tilted one; 100 W/K moves the residual (~0.13 K per 15 min at dT 16 K)
-#: barely past the CUSUM's per-sample drift allowance, below its reach.
+#: tilted one. Another 100 W/K moves the residual (~0.13 K per 15 min at
+#: dT 16 K) barely past the CUSUM's per-sample drift allowance, below its reach.
 WINDOWS = ((0.0, 0.0), (300.0, 2.0), (300.0, 8.0), (300.0, 12.0), (150.0, 4.0), (100.0, 8.0))
 #: (delivery g, UA truth / prior, day the delivery drops from 1.0 to g or
 #: None for g from the start). The step is a meter or COP fault arriving
 #: mid-life: a persistent bias whose onset looks exactly like a window's.
 SCENARIOS = ((1.0, 1.0, None), (0.6, 1.0, None), (0.4, 1.0, None), (1.0, 1.6, None), (0.4, 1.0, 4))
+
+
+#: each member's name on the coordinator, where not ``_`` + its own
+_BEFORE = {"_async_learn_house": "_async_learn_house_heat_loss", "_close_interval": "_close_fabric_interval"}
+
+
+class _LearnersBefore:
+    """The learners' members on a tree where the coordinator holds them itself."""
+
+    def __init__(self, coord):
+        object.__setattr__(self, "_coord", coord)
+
+    def __getattr__(self, name):
+        return getattr(self._coord, _BEFORE.get(name, "_" + name))
+
+    def __setattr__(self, name, value):
+        setattr(self._coord, _BEFORE.get(name, "_" + name), value)
+
+
+def learners_of(coord):
+    """``coord._learned``, or ``coord``'s own members on a tree without ``thermal_learning``."""
+    return getattr(coord, "_learned", None) or _LearnersBefore(coord)
 
 
 def cfg_base():
@@ -89,7 +119,7 @@ def cfg_base():
 
 
 def ua_of(p, c):
-    return (p.upper_floor_heat_loss + p.lower_floor_heat_loss * c._lower_floor_loss_ratio) * c._house_heat_loss_scale
+    return (p.upper_floor_heat_loss + p.lower_floor_heat_loss * c._lower_floor_loss_ratio) * learners_of(c).house_heat_loss_scale
 
 
 def run(days, seed, delivery, ua_true, control, vent_w_k, hours, step_day=None):
@@ -139,8 +169,8 @@ def run(days, seed, delivery, ua_true, control, vent_w_k, hours, step_day=None):
         dt_util.freeze(now)
         c._current_state = seen
         c._weather_forecast = [{"wind_speed": 0.0, "precipitation": 0.0}]
-        loop.run_until_complete(c._async_learn_lower_floor_loss(c._close_fabric_interval()))
-        loop.run_until_complete(c._async_learn_house_heat_loss(c._close_fabric_interval()))
+        loop.run_until_complete(c._async_learn_lower_floor_loss(learners_of(c)._close_interval()))
+        loop.run_until_complete(learners_of(c)._async_learn_house(learners_of(c)._close_interval()))
         c._refresh_model_corrections()
         c._current_action = {"power": power, "dhw_power": 0.0}
         ua.append(ua_of(p, c))

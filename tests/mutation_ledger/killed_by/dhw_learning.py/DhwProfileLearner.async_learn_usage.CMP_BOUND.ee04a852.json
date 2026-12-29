@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_learning.py:DhwProfileLearner.async_learn_usage CMP_BOUND ee04a852",
+  "killed_by": "tests/features_model.py",
+  "old": "        if draw_intensity <= 0.05:",
+  "reason": "1 of 1 mutants under this anchor turned a check of the ledgered-survivors span red, the script run from its first line through that span: `a fall of 0.05 K/h past the standby loss is no draw; null: 0.06 K/h is`."
+}

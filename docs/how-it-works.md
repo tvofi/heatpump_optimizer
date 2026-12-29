@@ -46,8 +46,10 @@ engineering here is about learning it safely.
 
 Every optimization interval (30 minutes by default), the coordinator gathers
 inputs, builds a 24-hour horizon on a 15-minute grid, solves it, and publishes
-the result. Only the first step is ever acted on: the rest is re-solved next
-interval against fresher data. That is what makes an imperfect forecast
+the result. It writes the first step immediately, and when the optimization
+interval is longer than 15 minutes it also advances through the following
+15-minute steps of that plan until the next solve replaces it against fresher
+data. That is what makes an imperfect forecast
 survivable — a wrong guess about hour 20 is corrected forty times before hour
 20 arrives.
 
@@ -103,15 +105,18 @@ things prevent that:
   iteration safe instead of something that has to run to convergence.
 
 Without the premium, hot water displaced 2.6–4.7 kWh of space heating into
-more expensive hours in the validation scenarios.
+more expensive hours in earlier validation scenarios (historical measurement;
+no standalone script in the tree reproduces it).
 
 **Several starting points, not one.** A single gradient run can stop at a
 locally optimal schedule that a different starting guess beats — that is what
-the two-zone model showed. So each space solve scores five candidate
-profiles cheaply (a warm start or the naive guess, two price-ranked profiles at
-different total energy, a flat half-headroom guess, and the all-off plan with
-every step at its lower bound), refines each with L-BFGS-B, and keeps
-whichever result scores best. Beside a hot-water plan the all-off plan is not
+the two-zone model showed. Each one-zone space solve scores five candidate profiles cheaply. These are a
+warm start or naive guess, two price-ranked profiles at different energies, the
+reference thermostat schedule, and the all-off plan. A two-zone solve adds
+low-energy and continuation starts in `optimizer.py`. That yields six starts
+from `_space_only_starts` plus one half-price continuation start, and seven
+from `_dhw_space_starts`. Each is refined with L-BFGS-B, and the best score
+ships. Beside a hot-water plan the all-off plan is not
 a candidate but a whole plan of its own: it is never refined, goes through the
 same hot-water re-plans, and ships only where its published simulation scores
 it lower. With a wood-tank coil its hot water is then planned again at the
@@ -159,10 +164,12 @@ nothing and the electricity saved is worth real money. The linear term gives
 the penalty a non-zero slope at the boundary and pins the trajectory to the
 floor instead.
 
-**The pull toward the target is deliberately weak.** Twice the strength, on the
-winter scenario, makes the plan spend 28.55 SEK instead of 23.28 — 18% of the
-bill — buying an average 0.32 K of extra warmth while never coming near the
-floor. Below the chosen strength the saving plateaus, so it sits where the
+**The pull toward the target is deliberately weak.** Twice the strength was tested on the winter scenario in `tests/stress.py`
+(`winter_single_no_dhw`). The plan spent 28.55 SEK instead of 23.28 — 18% of
+the bill — for 0.32 K of extra warmth while never nearing the floor. That
+earlier comparison is recorded in
+`custom_components/heatpump_optimizer/optimizer.py`. Below the
+chosen strength the saving plateaus, so it sits where the
 money stops improving and a real preference is still expressed.
 
 **Money terms scale with `price_weight` together.** If the energy cost scaled
@@ -171,8 +178,10 @@ silently re-price compressor starts and grid peaks against the electricity they
 trade off.
 
 **There is no smoothness term.** A `0.01 · Σ ΔP²` smoothness regulariser
-would be priced in invented units, and measured, it costs about 5% of the
-two-zone winter bill for no reduction in compressor starts. Discouraging
+would be priced in invented units, and measured before removal
+(recorded in `custom_components/heatpump_optimizer/optimizer.py`), it cost
+about 5% of the two-zone winter bill (`tests/stress.py`) for no reduction in
+compressor starts. Discouraging
 chatter is the cycling cost's job, and that is denominated in currency per
 compressor start.
 
@@ -252,7 +261,9 @@ median of supply minus store over recent charging intervals. A buffer starts at
 samples arrive. Without a supply sensor both offsets are 0 and the plan is
 unchanged, except that an entered maximum outlet gives the hot water its
 default. If you enter the pump's maximum outlet temperature, a hot-water
-charge slows as the tank nears it and stops there. Measured evidence is still
+charge slows as the tank nears it and stops there, in a combi store too, and
+the pump never charges the buffer tank behind a mixing valve past it. Other heat,
+such as a wood fire, still can. Measured evidence is still
 judged at the supply the pump actually ran at.
 
 **Settlement caps** stop the reverse error — being paid for heat nobody needs:
@@ -346,6 +357,10 @@ U_effective = U_base × house_heat_loss_scale
             × rain_multiplier   (when it is raining)
 ```
 
+In two-zone mode (`ThermalModel._zone_loss`), that formula applies directly to
+the upper floor; the lower floor uses half the wind speed and half the
+precipitation (`wind_speed * 0.5`, `precipitation * 0.5`).
+
 **Wind** (default 0.03, i.e. +3% per m/s) models infiltration and convective
 loss; only the infiltration share of the loss actually responds to wind, so the
 whole-house sensitivity is small. Measured infiltration studies put a 10 m/s
@@ -430,7 +445,8 @@ together and rarely diverge, so a passive fit would mostly track noise.
 Without a mixing valve, everything the heat pump makes goes straight to the
 radiators and floor loops. The buffer tank is then a hydraulic separator that
 happens to lose a little heat — whatever enters it leaves immediately, so it can
-never be charged. That is the default, and it is a correct model.
+never be charged. That is the default, and it is a correct model. The plan
+stops counting on more heat as the floor or room nears the heating flow ceiling.
 
 A mixing valve changes this: it limits how much heat reaches the house, so once
 the house has what it needs the surplus has nowhere to go but the tank. The
@@ -678,20 +694,41 @@ hold, which makes storing heat in it look pointless when it is not.
 
 Since the tank is allowed to cool between frames, a periodic disinfection cycle
 is enabled by default: every 7 days the tank is heated to 60 °C, scheduled at
-the cheapest hour before the deadline. The timer resets whenever the tank is
-observed at the disinfection temperature for any reason — planned cycle, manual
-boost, wood furnace, immersion heater — so an already-hot tank never triggers a
-redundant cycle.
+the cheapest hour before the deadline. A cycle is held only where the plan
+itself shows the tank reaching that temperature and staying there for the 20
+minutes the cycle needs, in hours the pump may run. Where the plan does not,
+the tank is charged as far as the plan goes, the notice says how hot it got,
+and the cycle stays due and is planned again a day later. The timer resets
+whenever the tank is observed at the disinfection temperature for any reason —
+planned cycle, manual boost, wood furnace, immersion heater — so an already-hot
+tank never triggers a redundant cycle.
+
+A held cycle is finished. Hot water keeps the pump until the cycle
+is confirmed, or for at most 12 hours; a new price or a new plan does not move
+it. Turning the optimizer off or blocking hot water ends it at once, and so do
+a fault, an *Off* window and a pump mode without hot water. The tank is read
+every minute while the cycle is followed, so it is confirmed when it happens
+and not at the next plan. If the tank does not warm by a degree within an
+hour, the cycle ends, says so and stays due. A sensor that shows whole or half
+degrees must show one step more, and gets the time that step takes: two hours,
+or an hour and a half. A sensor that falls silent for that long ends the cycle
+too. A restart picks the running cycle up again.
+
+The time from the first start until a cycle is confirmed counts as *not
+confirmed yet*, never as a completed cycle.
 
 Two opt-in refinements:
 
 - **Hold-verified disinfection**: with *Credit disinfection from any heat
   source* on, a heat source resets the timer only once the tank has held the
   disinfection temperature for 20 minutes, so a momentary blip at 60 °C credits
-  nothing; with it off, any observation resets it at once, as above.
-- **A price-aware cycle**: inside its interval the cycle may run a day or two
-  early (no sooner than a configurable minimum, default 5 days) when a known
-  price beats what a typical remaining day is expected to bottom out at. The
+  nothing; with it off, any observation resets it at once, as above. The
+  readings must follow each other: after more than 5 minutes without one, and
+  after a restart, the 20 minutes start over.
+- **A price-aware cycle**: inside its interval the cycle may run on any day
+  after the earliest re-run. It runs no sooner than a configurable minimum, default 5 days (up to 9 days
+  early on a 14-day interval). It triggers when a known price beats the expected
+  trough of the remaining days. The
   deadline is always honoured; hygiene never waits for a better price.
 
 ### Hot water that fits your household
@@ -717,10 +754,17 @@ Everything here is inert until configured or until evidence exists:
 - **Circulation pumps** (opt-in): a VVC loop pump runs only around your demand
   frames, with a lead (default 20 minutes) so the loop is hot when they open;
   with hot water off or no frames it is left on.
-  The space circulation pump pauses only in provably idle, warm slots, and is
-  forced on whenever heat is planned, the heat curve is being driven, any room
-  is within 0.3 °C of the floor the plan currently holds (your minimum, or a
-  lower away or holiday setback while one applies), or it is freezing outside.
+  The space circulation pump pauses in provably idle, warm slots: no heat is
+  planned and the heat curve is not being driven. Behind a mixing valve with an
+  entered buffer tank of 100 litres or more that does not also make the hot
+  water, it also pauses while the rooms are warm, whatever is planned: from the
+  top of the comfort band until any room is back at the day's highest target, so
+  the heat stays in the tank. A wood tank in any layout but two tanks with a 4-way
+  valve is not part of the plan, so there the pump pauses in idle slots only. It is
+  forced on whenever any room is within 0.3 °C of the floor the plan currently holds
+  (your minimum, or a lower away or holiday setback while one applies), or it is
+  freezing outside. While it stands behind such a tank, the learners that read the
+  rooms wait.
 
 ### Sharing the compressor
 
@@ -742,7 +786,9 @@ integrations publish no irradiance field, so a forecast without one gives a
 solar gain of zero. There are three sources, tried in this order:
 
 1. **A local irradiance sensor**, if configured. A real measurement at the
-   actual site beats a model, so this wins outright.
+   actual site beats a model for *current* irradiance (learning, and step 0
+   when no weather forecast is available); it does not replace a published
+   forecast horizon.
 2. **Open-Meteo**, if *Solar irradiance source* is set to it. Pick the location on
    the map in the configurator; no API key or account is needed.
 3. **The weather entity's forecast**, the default.
@@ -791,8 +837,9 @@ weekend) and scaled to the recent price level. Three design points:
 - **It never displaces real data.** If tomorrow's prices are known the learned
   shape is not consulted at all; it fills unknown steps only.
 - **It is damped until it has evidence.** Below five observed days the shape is
-  blended toward flat, and normalised factors are guard-railed to [0.2, 3.0];
-  anything outside that is a data error, not a market.
+  blended toward flat. Each observed day's normalised factors are clipped to
+  [0.2, 3.0] before the exponential update; the profile is then re-normalised
+  to mean 1.0, so a sharp spike can rise above 3.0 once served.
 - **Padded steps are marked.** Every consumer gets a per-step confidence flag,
   and the card shades that stretch of the chart. A plan that looks identical
   whether or not it rests on published prices cannot be audited.
@@ -833,14 +880,16 @@ cost more than the energy that stacking saved.
 Four things matter:
 
 - **The peak is whole-house.** Metering happens at the connection point, so the
-  heat pump's own draw is not the quantity being billed. Configure a baseline
-  load entity; without one the model still works but only sees the heat pump and
-  will under-estimate the peak.
+  heat pump's own draw is not the quantity being billed. Configure the
+  **Whole-house power meter**; without one the model still works but only sees
+  the heat pump and will under-estimate the peak.
 - **Only exceeding the peak already billed this month costs anything.** If the
   month has a 9 kW peak recorded, an 8 kW hour is free — the bill is already
   set. Treating this as "keep power low" would give away savings for nothing.
   Until the month has recorded some peaks there is no reference at all, so the
-  charge stays switched off rather than treating every kW as new.
+  charge stays switched off rather than treating every kW as new, and
+  **Cost Power Headroom** reads `0.0 kW` (`limit_source`: `capacity tariff with
+  no peak reference yet`).
 - **The cost is the top-k excess, not the single largest.** A capacity tariff is
   billed as price per kW times the mean of the month's highest few hours, so a
   plan's cost is the marginal price times the sum of its top-k excesses above
@@ -855,8 +904,8 @@ weekday daytime peaks, bill night peaks at half rate, or apply only
 November–March. Month, hour and weekday masks on the **Grid peak tariff** page teach the
 plan which hours a peak actually costs money in, so night-time stacking that is
 genuinely free stops being avoided. Metering windows are anchored at local
-midnight and stepped by the window length, which is what makes 90- and
-120-minute tariffs meter correctly.
+midnight and stepped by the window length; the **Grid peak tariff** page offers
+**15- and 60-minute** windows (`PEAK_WINDOW_OPTIONS` in `grid_fee.py`).
 
 ### Living inside the peak
 
@@ -870,8 +919,10 @@ Four features act on power rather than energy, all inert until configured:
   agreeing readings engage it and two clear ones release it, and a cold tank or
   a breached comfort floor (your minimum, or the away or holiday setback floor
   in force) always outranks it.
-- **The main fuse** (amperes and phases) becomes a hard per-step ceiling on
-  planned space heating *plus* hot water together.
+- **The main fuse** (amperes and phases) caps planned space heating *plus* hot
+  water together at every step, once **Keep the plan under the main fuse** is
+  switched on. That guard is off by default, and entering the amperes alone caps
+  nothing.
 - **Cost Power Headroom** publishes `min(fuse, billed threshold) − current draw` as a
   sensor an EV charger's dynamic circuit limit can follow.
 - **The fuse advisor** answers, monthly, whether this house — with its peaks
@@ -881,7 +932,8 @@ Four features act on power rather than energy, all inert until configured:
 
 **After a power outage** (opt-in) every heater in the neighbourhood restarts at
 once, which is precisely when a new monthly peak is set. A gap of more than 90
-minutes in the integration's own history reads as an outage: for the next two
+minutes in the integration's own history (one and a quarter intervals where
+*Recalculate every* is above 72 minutes) reads as an outage: for the next two
 hours the plan avoids stacking loads, and hot water queues 45 minutes behind
 space heating — unless the tank is genuinely cold, because a family without hot
 water is the wrong trade.
@@ -931,10 +983,10 @@ trusted instead of the inference.
 **The detector is deliberately reluctant**, because the two errors do not cost
 the same. Wrongly believing a fire is lit means skipping a cheap-hours charge
 and either paying peak prices later or running out of hot water; missing one
-costs a single unnecessary charge. So activation needs several consecutive
-confirmations, release is quicker, and a decay window keeps assuming the fire
-for a while after the rise stops — a fire dies down gradually, and re-planning a
-full charge the moment it drops would be wrong.
+costs a single unnecessary charge. By default activation and release both need two consecutive samples
+(`confirm_samples = 2`, `release_samples = 2` in `external_heat.py`). A decay
+window keeps assuming the fire after the rise stops. Fires die down gradually,
+so re-planning a full charge immediately would be wrong.
 
 While it is active, discretionary electric hot water is suppressed — but only
 while coasting still meets your requirement — and the learners freeze. If the
@@ -1013,9 +1065,9 @@ tank while the pump runs: a share of the pump's flow, times how far the pump's
 outlet is above the wood tank. That share is learned from the wood tank's own
 rise on runs with no fire, once five such intervals are in (a buffer
 temperature, a wood-tank probe and the pump's draw are needed); until then it
-is the wood tank's share of the two tanks' volume. In one step the transfer never pushes the wood tank past the temperature the
-two tanks would share were the buffer at the pump's outlet temperature, and
-never above 95 °C; it conserves energy, so the buffer charges more slowly than the pump's
+is the wood tank's share of the two tanks' volume. In one step the transfer at
+most evens out the two tanks, so heat crosses only while the buffer is the hotter
+one and never leaves it the colder one, and it never heats the wood tank above 95 °C; it conserves energy, so the buffer charges more slowly than the pump's
 heat alone would say. Heat the pump puts into the wood tank this way is kept apart
 from the fire's: the wood heat the savings book is only the fire's share of what
 the wood tank delivers. An install that leaves the answer unset, or says the
@@ -1025,7 +1077,8 @@ fire's share starts again at all of the wood tank.
 If your hot water tank refills **through a coil immersed in the wood tank**,
 enable that option on the **Heating system and heat storage** page: refill water then enters
 preheated whenever the modelled wood tank is warm, each draw costs less
-electricity, and exactly that heat is drawn out of the wood tank. It only acts
+electricity, and exactly that heat is drawn out of the wood tank. A small wood
+tank gives no more than it holds above the inlet temperature. It only acts
 while the wood tank is modelled as its own store.
 
 If the drawn layout does not match your plumbing, the card's Setup page can
@@ -1044,7 +1097,8 @@ that cannot save them anything should not be able to cost them anything.
 
 A week away is the largest single saving a heating system can offer: a deep
 setback plus hot water held only at its away minimum (20 °C unless you change
-it), while the legionella cycle keeps its usual interval.
+it), while the legionella cycle keeps its usual interval. The plan expects no
+hot-water draws while away; they count again once recovery starts.
 
 What makes this more than a manual setpoint is the **return time**. Knowing when
 the house must be comfortable again lets the recovery heat be bought in the
@@ -1057,10 +1111,13 @@ toggle, and the return time from a datetime helper or the end of a calendar
 event. The polarity differs by domain — a person is `not_home` when away, a
 holiday toggle is `on` — and that is handled for you.
 
-Recovery starts deliberately early: the ramp begins a full estimated recovery
-duration plus an hour's margin before the stated return, and the estimate is
-rounded up and capped at 24 hours. A wrong return time is a comfort failure you
-will notice; arriving to a house half a degree warm costs a little.
+Recovery is deliberately early. Once the return is inside the plan, the plan
+holds the setback until an hour before it and your normal comfort band from then
+on, and buys the heat to get there in the cheapest hours in between. A return
+further away than the plan reaches falls back on an estimate: the ramp begins a
+full estimated recovery duration plus the hour's margin ahead, rounded up and
+capped at 24 hours. A wrong return time is a comfort failure you will notice;
+arriving to a house half a degree warm costs a little.
 
 On a day the holiday-profile calendar is on, the plan uses the holiday daytime
 and night comfort temperatures, the holiday day hours and the holiday hot-water
@@ -1114,10 +1171,15 @@ for the valve outlet and the wood tank; with a configurable slack multiplier). T
 Problem** binary sensor names which inputs are stale, how old they are, and why
 the learners paused. It is on by default, because it protects everything else
 and costs nothing. Learning also freezes while an external heat source is active
-and while the open-window detector is tripped.
+and, for every learner that reads room air, while the open-window detector is tripped.
 
-**The heat pump's own signals.** Four optional slots read the pump
-itself: operating mode, defrosting, online status and fault alarm. Three of
+**The heat pump's own signals.** Thirteen optional entity slots sit on **Heat pump
+telemetry**: ten mode, health, auxiliary and water-temperature slots (operating
+mode, defrosting, online status, fault alarm, backup heater, hot-water booster,
+capacity limited, duty under way, supply and return temperatures), plus space
+and DHW start hysteresis and fault code text. Four of them — operating mode,
+defrosting, online status and
+fault alarm — are the core health/mode signals here; three of
 them freeze the learners, and they freeze on a *value* rather than on a missing
 reading, which is a different shape from everything above:
 
@@ -1203,9 +1265,14 @@ Prefer a real meter, and reset the learners after changing the slot.
 **Starting again.** The **Learning Reset Heat Loss** button and the
 `reset_heat_loss_learners` service return the learned scale and the lower
 floor loss ratio to 1.0, so the plan uses the heat loss values in the settings
-and learning starts again from there. Changing the indoor or the lower floor
-temperature sensor resets the learner fitted on it the same way, because
-evidence fitted against one sensor says nothing about another.
+and learning starts again from there. Changing or removing a temperature sensor
+(indoor, lower floor, outdoor, supply, buffer, hot water or wood tank) resets
+every learner fitted on it, because evidence fitted against one sensor says
+nothing about another. For the supply sensor that includes the learned offset
+between the heat pump's outlet and the tank it charges. A sensor that is only
+unavailable for a while, or a restart, resets nothing.
+One exception: a room heat source keeps its learned surface coefficient and decay
+time when the indoor sensor changes.
 
 ### COP, and the tracking-error gate
 
@@ -1215,7 +1282,10 @@ curve, bounded to [0.5, 1.6] so a mis-scaled power entity cannot destroy the
 model. A sample only counts if the pump is genuinely running: the draw and the
 plan's ask must both reach 80 % of the configured minimum power (with no minimum
 configured, 30 % of the maximum), and never less than 0.2 kW, because below that
-the reading is mostly auxiliaries. Samples are skipped while the immersion
+the reading is mostly auxiliaries. When enough metered running draws have been
+recorded under the same configured range, `power_floor_kw` (`draw_range.py`) caps
+that floor down to the low end of those draws (never below `on_threshold_kw`,
+half the configured minimum or 0.1 kW). Samples are skipped while the immersion
 element is drawing, because a resistive kW is a different appliance on the same
 meter.
 
@@ -1233,9 +1303,12 @@ lacks.
 **Efficiency at part load.** *Heat pump COP loss at max power* (default 0, off)
 lowers the COP linearly from the minimum to the maximum power, to one minus the
 setting at max power, because larger heat flows need larger temperature
-differences across the heat exchangers. The plan then prices each step at its own
-draw, so a kWh of heat bought at high power costs more than one bought near
-the minimum. A value
+differences across the heat exchangers. The plan then prices each step at the
+compressor's draw, space heating and hot water together where both run, so a kWh
+of heat bought at high power costs more than one bought near the minimum. The
+search for the hot-water plan runs before the space plan exists, so it prices a
+charge at the charge's own draw. The loss never takes the COP below 1, a resistive
+heater's. A value
 at or above *band / (band + max power)*, band being max minus min power, would
 make more power buy less heat; the setting is then ignored and treated as 0.
 
@@ -1301,19 +1374,27 @@ times the observed correction — not the correction alone, since using the rati
 by itself makes 1.0 the only fixed point and drags a perfectly-confirmed model
 back toward "trust the nameplate". The same vetted sample feeds the compressor
 health watch and the capacity envelope, so both inherit every filter for free.
+Both take it only where the heat was measured, and the envelope only from space
+heating: hot water is made at a higher lift and would understate the pump.
 
 ### Active system identification
 
 Optional, and the fastest way to a good model. On a mild, cheap night the
 integration runs a small deliberate heating step and fits the first-order
 response, getting the time constant and loss coefficient in days rather than the
-weeks passive learning needs. The step is small enough not to be noticed,
+weeks passive learning needs. Without a heat meter the delivered heat is the
+draw times the modelled COP. The step is small enough not to be noticed,
 comfort is a hard constraint (it aborts if the room drifts too far), and it will
 not repeat on a house that has already converged. It is off on a fresh install:
 switch on *Allow a one-off measurement experiment* under Learning, diagnostics & reset →
-Self-learning and diagnostics, and then trigger it with the **Run System
-Identification** button — until the option is on, a press on that button is
+Self-learning and diagnostics, and then trigger it with the **Learning Run
+System Identification** button — until the option is on, a press on that button is
 refused with the message that system identification is turned off.
+
+**Experiments and the update interval.** While an experiment settles, steps or
+relaxes, the plan is recalculated every 30 minutes (15 where *Recalculate every*
+is 15 to 25 minutes, 10 at 10), so its half-hour levels are half an hour at any setting. Your
+own interval returns when it ends.
 
 **The ceiling probe.** While the pump's maximum is not learned yet, and after
 that once the house has converged or while the fit waits for its 30-day gap,
@@ -1325,8 +1406,8 @@ directly). On the same
 kind of night (between 23:00 and 05:00, outdoor between −5 and 10 °C, a price
 among the cheapest 30 % of the horizon) it asks for full power, which writes the
 *Heating flow ceiling*, for the longest step of at most two hours that keeps the room inside
-the comfort bound, and records the metered draw. It needs room for at least two
-metering intervals, or it aborts. Twelve recorded intervals make a learned
+the comfort bound and ends within the cheap night hours, and records the metered draw. It needs room for at least two
+half hours there after its settling hour, or it waits for another night. Twelve recorded intervals make a learned
 maximum, their median. Where that median is more than 15 % below the configured
 **Heat pump max power**, the plan is solved with the learned figure, because
 the pump cannot draw what the setting says; it never raises the configured
@@ -1345,14 +1426,15 @@ power every plan books and the fit only refines the house.
 **Learning Measure Power Response**, on an install that can run the probe. It
 measures how much the pump draws at a held water set-point, which the plan
 today takes from a straight line between the *Heating flow ceiling* and the
-inlet temperature plus the minimum lift. On the same kind of night it settles
-for an hour, then commands up to five levels across the configured power
-range, half an hour each, lowest first. The set-points for all levels are
+inlet temperature plus the minimum lift. On the same kind of night it settles for an hour. It then
+commands up to five levels, half an hour each, across the configured power range. They run in the
+interleaved order 0 %, 50 %, 25 %, 100 %, 75 % (`SWEEP_FRACTIONS` in
+`sysid.py`). That avoids running a low level only after the water has warmed. The set-points for all levels are
 worked out once, from the inlet temperature when the first level starts, and
 each is then held unchanged with the power feedback off, so the draw read
 beside it is the pump's own answer to that set-point. It needs at least 8 K
-between the ceiling and the floor set-point, and waits with "the water is too
-warm for a sweep" until it has them.
+between the ceiling and the floor set-point, and waits with "the band between
+the water and the heating ceiling is too narrow for a sweep" until it has them.
 
 How many levels run is decided before the first one: the room is predicted
 twice, once with every level delivering the pump's full heat and once with
@@ -1397,12 +1479,12 @@ heating the room, so a fit without an intercept pushes those gains into the
 other two coefficients and biases both, the exact parameters the experiment
 exists to pin.
 
-**But the intercept is weakly identified.** The comfort constraint bounds the
-room's excursion, which keeps the `ΔT` column nearly constant and therefore
-nearly collinear with the constant, so with realistic sensor noise the
-unregularised three-column fit is ill-conditioned: it either fails the outcome
-guards on almost every night (the feature silently dead) or the survivors carry
-a selection-biased loss coefficient, measured at roughly +34%.
+**But the intercept is weakly identified.** The comfort constraint bounds the room's excursion, keeping `ΔT` nearly
+constant and nearly collinear with the intercept. With realistic noise, the
+unregularised three-column fit is ill-conditioned. It either fails the outcome
+guards almost every night or keeps a selection-biased loss coefficient. That bias was measured at roughly +34% in an earlier review (noted in
+`custom_components/heatpump_optimizer/sysid.py`; no standalone script
+reproduces it).
 
 So the intercept is ridged toward a **genuine prior** — the configured internal
 gains divided by the configured thermal mass, not toward zero — with a Bayesian
@@ -1441,7 +1523,7 @@ so once that ratio rises above 1 the identification figure reads below it.
 | Defrost derate | Predicted vs actual performance, per outdoor-temperature and humidity bucket | Exactly 1.0 with no evidence |
 | Capacity envelope (opt-in) | Heat actually delivered at each outdoor temperature | Can only trim optimism; at least 60% of nameplate stays available |
 | Solar aperture (opt-in) | Sunny-hour prediction errors | Clamped to [0.3, 2.0]; scales window area × SHGC, the only observable product |
-| Per-hour internal gains (opt-in) | Dark-hour prediction errors | Ridge-tethered to the configured constant |
+| Per-hour internal gains (opt-in) | Dark-hour prediction errors | Starts at the configured constant, clamped at zero and at a multiple of it; after about 200 dark samples fitted together with the heat loss, each hour on its own |
 | Heat-curve correction (opt-in) | Days that held comfort with margin | Cool-only, clamped, resets to the installer's curve on any comfort miss |
 | Comfort weight (opt-in) | Your own temperature overrides | Moves slowly, needs consistent evidence, own sensor and reset button |
 | DHW draw quantiles | Observed tank temperature drops per frame | Weekday/weekend split; blend ramps with occurrence count |
@@ -1450,7 +1532,7 @@ so once that ratio rises above 1 the identification figure reads below it.
 Four mechanisms sit alongside them:
 
 - **An open-window detector** watches for the house losing heat faster than the
-  learned model can explain and pauses all learning while it lasts, so an
+  learned model can explain and pauses every learner that reads room air, so an
   afternoon of airing out cannot teach a heat loss the house does not have. It
   surfaces as the **Open Window Detected** binary sensor, and can optionally
   (off by default) ease the heating target by 1 °C while the window is open.
@@ -1495,8 +1577,8 @@ against that:
 A **COP health watch** rides the same evidence: it compares each measured COP
 against a learned per-bucket baseline and raises a repair issue when efficiency
 has genuinely degraded — a clogged filter, low refrigerant — with an estimated
-monthly cost so you can judge whether the service call is worth it, clearing
-itself on recovery.
+monthly cost, once the month holds a day of data, so you can judge whether the
+service call is worth it. It clears itself on recovery.
 
 All three detectors — open window, compressor health, snapshot bias — share one
 CUSUM primitive: accumulate evidence beyond a per-sample allowance, trip on the
@@ -1526,6 +1608,15 @@ anticipating weather nobody has forecast. Everything below is built on those cod
 | **Prediction Accuracy Diagnose Last Interval** button | The last interval's temperature error attributed input by input: the interval is re-run swapping realised inputs in one at a time, each charged the share of the error it explains |
 | **Prediction Accuracy** sensor | How far off the model is right now, including the signed bias |
 | **Thermal Battery** sensors | The house as a store: state of charge, capacity and rates, for other automations to use |
+
+**On a slow device**, where the extra solves behind a price tile or the fuse advisor
+take a whole update interval, the plan always goes first and the extra work is spread
+out. This is measured from the solves' own times; there is no setting. The price tiles
+and the fuse advisor then run one solve per interval and keep each finished one,
+on the inputs they started with. A tile is refreshed when the prices of a new day
+arrive, when the comfort you ask for changes, and otherwise every six hours. Its
+figure is shown with the time it was calculated, and goes once it is a day old.
+A solve that alone takes longer than the interval is tried again after a day.
 
 Optional price tiles also re-price the plan under the comfort schedule one degree
 lower, one higher, and power capped at 75%. One tile is refreshed per scheduled
@@ -1589,10 +1680,10 @@ error recovered, and no lower bound tighter than "moves toward the truth", so
 this document does not state one. Documentation that outruns its assertions is
 how a stale claim survives for years.
 
-The comfort-weight figures below are in a different category — a one-off
-measurement on the author's house, not a test-pinned guarantee. Measured on a
-cold January day in bidding zone SE3 with a target of 21 °C and a minimum of
-17 °C:
+The comfort-weight figures below are measured on the winter scenario in
+`tests/stress.py` (single-zone, no DHW, bidding zone SE3 price shape, target
+21 °C, minimum 17 °C); **Savings** is relative to a plain thermostat holding
+the 21 °C target:
 
 | Comfort weight | Average room temperature | Savings |
 |---|---|---|

@@ -32,10 +32,11 @@ guard the rule saw.
   F18 waiting_key      `_waiting_for` keyed off a value native_value does not   D8-s1-03
                        read
 
+    python3 p2_fact_twice.py --broken         # an unparsable module: exit non-zero, named
     python3 p2_fact_twice.py [--root DIR]     # seams of the tree (default: this repo)
-    python3 p2_fact_twice.py --control        # positive control: every judged site re-found
+    python3 p2_fact_twice.py --control        # positive control: re-finds judged sites; stops if a plant anchor is stale
     python3 p2_fact_twice.py --fixture        # null control: a clean synthetic package -> 0
-    python3 p2_fact_twice.py --perturb [--only F10_record_trust,...]   # one re-introduction per family, +1 each
+    python3 p2_fact_twice.py --perturb [--only F10_record_trust,...]   # one re-introduction per family (not every family yields +1)
     python3 p2_fact_twice.py --json           # seams as JSON
 """
 from __future__ import annotations
@@ -67,10 +68,7 @@ PKG_REL = Path("custom_components") / "heatpump_optimizer"
 def _trees(pkg: Path):
     for f in sorted(pkg.glob("*.py")):
         src = f.read_text()
-        try:
-            tree = ast.parse(src)
-        except SyntaxError:
-            continue
+        tree = ast.parse(src, str(f))
         par = {}
         for node in ast.walk(tree):
             for ch in ast.iter_child_nodes(node):
@@ -188,7 +186,7 @@ def f04(T):
                 out.append(site("F04_zone_fact", file, n, sym, not ui,
                                 ("a form answer from the stored override, not a topology verdict: `" if ui
                                  else "raw two_zone_mode decides two-zone: `") + _txt(src, n)[:60] + "`"))
-            # (c) options rows of a mode-dependent field
+            # (c) options rows of a mode-dependent field (checks HOUSE_ONLY; ZONE_ONLY is declared above but unused here)
             if isinstance(n, ast.Call) and _callname(n) == "_F" and len(n.args) >= 2 and isinstance(n.args[1], ast.Name):
                 key = n.args[1].id
                 if key in HOUSE_ONLY:
@@ -614,15 +612,15 @@ def counts(seams):
 
 
 # -- positive control -------------------------------------------------------------------
-# Every judged site, as (finding, family, file, symbol-substring). PLANTED rows are the
-# findings whose defect the register tree does not hold (a planted-defect copy, JUDGE.md:14):
-# their control re-plants the claim's one-line defect on a temp copy first.
+# Every judged site, as (finding, family, file, symbol-substring). PLANTED rows
+# re-plant the claim's one-line defect on a temp copy first. control() asserts
+# each anchor matches once and raises AssertionError if a plant anchor is stale.
 JUDGED = [
     ("D1-s3-04", "F01_unbounded_reap", "coordinator.py", "_run_in_process"),
     ("D1-s2-52", "F02_reader_settings", "coordinator.py", "_indoor_humidity_value"),
     ("D10-s2-01", "F03_data_shadow", "config_flow.py", "_async_save_reconfigure"),
     ("D12-s2-01", "F04_zone_fact", "thermal_model.py", "from_config.two_zone_mode"),
-    ("D12-s1-01", "F04_zone_fact", "coordinator.py", "_build_plan_views"),
+    ("D12-s1-01", "F04_zone_fact", "published_plan.py", "plan_views"),
     ("D17-s1-03", "F04_zone_fact", "config_flow.py", "CONF_HOUSE_THERMAL_MASS"),
     ("D17-s3-02", "F04_zone_fact", "coordinator.py", "_THERMAL_PARAM_FIELDS.house_heat_loss_coefficient"),
     ("D17-s3-02", "F04_zone_fact", "coordinator.py", "_THERMAL_PARAM_FIELDS.house_thermal_mass"),
@@ -687,7 +685,10 @@ def control(root: Path):
         shutil.rmtree(tmp)
     missed = 0
     planted = {p[0] for p in PLANTS}
+    moved = (root / PKG_REL / "thermal_learning.py").exists()
     for fid, fam, file, sym in JUDGED:
+        if moved and sym == "_fold_capacity_envelope":
+            file, sym = "thermal_learning.py", "_fold_capacity"
         hit = [s for s in seams if s["family"] == fam and s["bad"] and s["file"].endswith("/" + file) and sym in s["symbol"]]
         print(f"CONTROL {fid} {fam} {file}:{sym or '*'} {'found' if hit else 'MISSED'}"
               f"{' (re-planted)' if fid in planted else ''}" + (f" line {hit[0]['line']}" if hit else ""))
@@ -824,7 +825,7 @@ def _append(tmp, file, text):
 
 def _apply_perturb(tmp, fam, spec):
     if fam == "F02_reader_settings":
-        # the external-heat reader loses the entry settings (5204's shape -> 9178's)
+        # the external-heat reader loses the entry settings (anchor below may lag coordinator.py)
         f = tmp / PKG_REL / "coordinator.py"
         s = f.read_text()
         old = "InputReader(\n            self.hass,\n            ctx._config,\n            enabled=ctx._config.staleness_watchdog_enabled,\n            scale=ctx._config.staleness_max_age_scale,\n        )"
@@ -864,6 +865,14 @@ def main(argv):
         return 1 if control(root) else 0
     if "--fixture" in argv:
         return 1 if fixture() else 0
+    if "--broken" in argv:  # a module the walk cannot parse: it must exit non-zero, naming the file
+        tmp = _copy(root)
+        try:
+            (tmp / PKG_REL / "broken.py").write_text("def (:\n")
+            enumerate_all(tmp)
+        finally:
+            shutil.rmtree(tmp)
+        return 0
     if "--perturb" in argv:
         only = argv[argv.index("--only") + 1].split(",") if "--only" in argv else None
         if "--live" in argv:

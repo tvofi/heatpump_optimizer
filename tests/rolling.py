@@ -26,7 +26,7 @@ import asyncio
 import sys
 from datetime import datetime, timedelta
 
-from harness import Results
+from harness import learners_of, Results
 from profiles import solve_inputs  # noqa: E402
 
 import numpy as np
@@ -36,7 +36,7 @@ from homeassistant.util import dt as dt_util
 
 from profiles import DT, house, prices, weather
 from heatpump_optimizer.dhw_schedule import hour_in_windows, parse_windows
-from heatpump_optimizer import accuracy as accuracy_mod
+from heatpump_optimizer import accuracy as accuracy_mod, const as const_mod
 from heatpump_optimizer.const import CONF_INDOOR_TEMP_ENTITY
 from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator
 from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
@@ -148,7 +148,8 @@ def run_rolling(
     windows = parse_windows(cfg.get("dhw_windows", "") or "")
 
     history = {
-        "room": [], "dhw": [], "space_power": [], "dhw_power": [],
+        # "room" is the colder of two zones, for the floor; a ceiling reads "warmest".
+        "room": [], "warmest": [], "dhw": [], "space_power": [], "dhw_power": [],
         "price": [], "cost": [], "hours_since_legionella": [],
         "replan_first_step": [], "status": [],
         "heat_loss_scale": [], "heat_loss_samples": [],
@@ -231,19 +232,22 @@ def run_rolling(
             # the simulated instant before each observation.
             dt_util.freeze(now + timedelta(hours=DT))
             learner._current_state = state
-            learner._current_action = {"power": space_power, "dhw_power": dhw_power}
+            learner._pipeline.hub.run_action({"power": space_power, "dhw_power": dhw_power})
             learner._weather_forecast = [
                 {
                     "wind_speed": float(wind[step]),
                     "precipitation": float(rain[step]),
                 }
             ]
-            asyncio.run(learner._async_learn_house_heat_loss(learner._close_fabric_interval()))
-            history["heat_loss_scale"].append(learner._house_heat_loss_scale)
-            history["heat_loss_samples"].append(learner._house_heat_loss_samples)
+            asyncio.run(learners_of(learner)._async_learn_house(learners_of(learner)._close_interval()))
+            history["heat_loss_scale"].append(learners_of(learner).house_heat_loss_scale)
+            history["heat_loss_samples"].append(learners_of(learner).house_heat_loss_samples)
 
         history["room"].append(
             min(float(upper[-1]), float(lower[-1])) if two_zone else float(room[-1])
+        )
+        history["warmest"].append(
+            max(float(upper[-1]), float(lower[-1])) if two_zone else float(room[-1])
         )
         history["dhw"].append(float(tank[-1]))
         history["space_power"].append(space_power)
@@ -419,13 +423,13 @@ for label, spec in variants.items():
     finite = bool(
         np.all(np.isfinite(hist["room"])) and np.all(np.isfinite(hist["space_power"]))
     )
-    runaway = float(hist["room"].min()) < 5.0 or float(hist["room"].max()) > 35.0
+    runaway = float(hist["room"].min()) < 5.0 or float(hist["warmest"].max()) > 35.0
 
     R.check(
         f"{label}: two days stay sound",
         finite and not runaway and breach < 8.0,
         f"breach {breach:.2f} degree-hours, room "
-        f"{hist['room'].min():.1f}..{hist['room'].max():.1f} °C",
+        f"{hist['room'].min():.1f}..{hist['warmest'].max():.1f} °C",
     )
 
 # A pessimistic model -- the house is *tighter* than configured -- must not
@@ -554,9 +558,9 @@ _lead_keys = set(_learner._accuracy.lead_sigma) | set(
 )
 R.check(
     "the lead-error maps stay at their bucket count, not one key per float",
-    len(_lead_keys) <= 2 * len(accuracy_mod.LEAD_BUCKETS),
+    len(_lead_keys) <= 2 * len(const_mod.LEAD_BUCKETS),
     f"{len(_lead_keys)} distinct lead keys after three days; buckets are "
-    f"{accuracy_mod.LEAD_BUCKETS} -- anything past this is float drift "
+    f"{const_mod.LEAD_BUCKETS} -- anything past this is float drift "
     "keying the maps",
 )
 R.check(
@@ -574,13 +578,13 @@ R.check(
 )
 R.check(
     "the COP baseline stays within its temperature-bucket count",
-    len(_learner._cop_baseline) <= 40,
-    f"{len(_learner._cop_baseline)} baseline buckets",
+    len(learners_of(_learner).cop_baseline) <= 40,
+    f"{len(learners_of(_learner).cop_baseline)} baseline buckets",
 )
 R.check(
     "the capacity envelope stays within its bucket count",
-    len(_learner._capacity_envelope) <= 40,
-    f"{len(_learner._capacity_envelope)} envelope buckets",
+    len(learners_of(_learner).capacity_envelope) <= 40,
+    f"{len(learners_of(_learner).capacity_envelope)} envelope buckets",
 )
 R.check(
     "a step-response experiment does not accumulate samples across runs",

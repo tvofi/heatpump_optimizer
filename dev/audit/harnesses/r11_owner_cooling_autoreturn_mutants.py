@@ -4,8 +4,8 @@
 Each mutant deletes or weakens one line of the cooling return
 (``supply_hold.return_heating`` and its notices, ``supply_hold.supply_write``'s
 order, ``pump_mode``'s write primitive and counterpart table, and the
-coordinator's cycle call) in a ``git archive`` copy of the tree at REF, then
-runs ``tests/features_actuation.py``, the span's seam script. Printed per
+coordinator's cycle call). It mutates a ``git archive`` copy of the tree at REF,
+then runs ``tests/features_actuation.py``, the span's seam script. Printed per
 mutant: KILLED with the failing check names, or SURVIVED. The baseline line
 is the unmutated copy: 0 failing, or the run measures nothing. A mutant whose
 text no longer matches exactly once exits 2 rather than run a vacuous mutant.

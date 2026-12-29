@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/scenario_offer.py:_row_unit RETURN_DEL 0a76cd27",
+  "killed_by": "tests/typing_ruler.py",
+  "old": "    return _STAT_UNITS.get(unit_class or \"\", unit)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+}

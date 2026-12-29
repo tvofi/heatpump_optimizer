@@ -4,10 +4,11 @@ Without a heat pump on/off switch — and without the heat-curve or
 frequency-control paths — the optimizer's plan is published on sensors for
 your own automations to act on ([configuration.md](configuration.md) says
 exactly that where the trade-off is made). The examples below are complete and
-use only entities and services this integration actually creates. Entity ids
-are fixed at `sensor.heat_pump_optimizer_*` regardless of the name you gave the
-entry, so they read `sensor.heat_pump_optimizer_cost_power_headroom` on every
-install.
+use the entities, services and events this integration creates alongside
+placeholder targets of your own (such as `switch.ev_charger` and `notify.*`).
+Entity ids are fixed at `sensor.heat_pump_optimizer_*` regardless of the name
+you gave the entry, so they read `sensor.heat_pump_optimizer_cost_power_headroom`
+on every install.
 
 ## Automation example: charge an EV from the Cost Power Headroom sensor
 
@@ -60,8 +61,9 @@ writing it to the charger's current entity with `number.set_value`.
 ## Automation example: economy mode when electricity is expensive
 
 The Cost Electricity Price (now) sensor
-(`sensor.heat_pump_optimizer_cost_current_electricity_price`) publishes the hourly
-spot price in your currency per kWh. `set_mode` accepts `auto`, `comfort`,
+(`sensor.heat_pump_optimizer_cost_current_electricity_price`) publishes the
+current electricity price (spot plus any configured DSO transfer fee,
+quarter-hourly or hourly) in your currency per kWh. `set_mode` accepts `auto`, `comfort`,
 `economy`, `boost` and `off`: economy lets the plan ride out expensive hours up
 to 1.5 °C below the comfort floor (never below 15 °C), and `auto` hands full
 optimization back. Swap the thresholds for your market's prices:
@@ -106,7 +108,10 @@ loaded entry fails with a validation error rather than doing nothing (see
 
 While an `apply_manual_plan` override is active, the plan sensors carry a
 `manual_override` attribute with the expiry time; the attribute is null
-otherwise. This fires a notification when one appears:
+otherwise. This fires a notification when one appears, and again only when
+another override replaces it. The attribute also changes at every solve that
+releases a slot, so the second condition compares the expiry time rather than
+the whole attribute:
 
 ```yaml
 automation:
@@ -117,6 +122,10 @@ automation:
         attribute: manual_override
     condition:
       - "{{ trigger.to_state.attributes.get('manual_override') is not none }}"
+      - >-
+        {{ trigger.from_state is none
+        or (trigger.from_state.attributes.get('manual_override') or {}).get('expires_at')
+        != trigger.to_state.attributes.manual_override.expires_at }}
     action:
       - service: notify.persistent_notification
         data:
@@ -146,7 +155,7 @@ temperature and back on successive refreshes, which fires at each crossing.
 |---|---|---|
 | `heatpump_optimizer_monthly_receipt` | a month has closed and its receipt is published | `entry_id`, `month` (`YYYY-MM`), `total_sek`, `saving_sek` and `saving_pct` (against a plain thermostat with no wood, `null` when the month has no savings row, was booked on an older reference, is under the meter floor, had hours wood heated without a firewood cost estimate, or was booked on a wood house before firewood's cost was counted), `currency`, `saving_old_basis` (`true` for that older reference), `saving_includes_wood` (`true` where wood is configured: the saving includes its heat), `saving_below_meter_floor` (`true` when the month's baseline used under half the energy the meter recorded, so no saving is stated), `saving_wood_cost` (the month's own: `"estimated"` when its saving subtracts an estimated firewood cost, `"not_counted"` when firewood's price or the sensors that estimate it were missing, so its cost is not counted and no saving is stated; absent without wood) |
 | `heatpump_optimizer_comfort_at_risk` | the coldest step of the plan is below your minimum temperature | `entry_id`, `predicted_min_c`, `at` (the step's time), `floor_c`, `peak_guard_suppressing` (the peak guard is holding back electric hot water or nudging the heat curve down; never true on an install with neither, where the guard is not offered), `cause` (the coldest step's published reason, for example `idle_fuse`, or null when the plan has none) |
-| `heatpump_optimizer_input_stale` | a required input has not updated within its limit; once per input | `entry_id`, `input`, `age_minutes`, `max_age_minutes` |
+| `heatpump_optimizer_input_stale` | a tracked input (required or optional) has not updated within its limit; once per input | `entry_id`, `input`, `age_minutes`, `max_age_minutes` |
 | `heatpump_optimizer_plan_stale` | the plan is older than three solve cycles (at least 90 minutes) | `entry_id`, `age_minutes` |
 | `heatpump_optimizer_manual_plan_released` | safety released slots of a manual plan; once per channel for each release | `entry_id`, `channel` (`space` or `dhw`), `steps` (the released step numbers when it fired), `reason`, `expires_at` |
 

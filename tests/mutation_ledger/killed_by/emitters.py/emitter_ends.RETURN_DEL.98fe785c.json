@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/emitters.py:emitter_ends RETURN_DEL 98fe785c",
+  "killed_by": "tests/features_model.py",
+  "old": "    return (today.radiators, today.floor), (_first_circuit(share * load, True, None), _first_circuit((1.0 - share) * load, False, slab))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
+}

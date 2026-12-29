@@ -1,11 +1,13 @@
 #!/bin/bash
 # R10-FLY-ENVMATRIX-NOREMOTE: run governance.yml's env-matrix job in CI's shape
 # at a pull-request head, and print the matrix's own report.
+#
 #   bash dev/audit/harnesses/r10_envmatrix_noremote.sh <head> <base> [--no-live]
+#
 # CI's shape: a full clone detached at <head>, origin/main at <base>, the job's
 # own "Restore the check source" step (read from governance.yml at <head>) run
 # with PINNED=<base> and committed, then the driver that checkout holds.
-# --no-live puts a `gh` that always fails first on PATH, so the one live input
+# Option `--no-live` puts a `gh` that always fails first on PATH, so the one live input
 # the arms read (counts.mjs liveRequiredContexts, via `gh api`) is unreachable
 # and its class skips. That is the null control for a live-ruleset cause: with
 # the input withdrawn, the no-remote rows hold or fail on the shape alone.

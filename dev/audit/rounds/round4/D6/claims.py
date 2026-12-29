@@ -51,8 +51,8 @@ against a document that is CORRECT.
     RESULT claims_false=0
     RESULT claims_stale=0
     RESULT claims_unverifiable=2    (1 with --links; the checker runs the default)
-    RESULT config_defaults_compared=104
-    RESULT config_ranges_compared=110   (111 before the setup screen's COP-loss row left docs/configuration.md: the field is options-only)
+    RESULT config_defaults_compared=106
+    RESULT config_ranges_compared=112   (111 before the setup screen's COP-loss row left docs/configuration.md: the field is options-only)
     RESULT arch_map_missing=0
     RESULT arch_map_phantom=0
     RESULT ha_importers_unnamed=0
@@ -323,10 +323,10 @@ _readme_disabled = sorted(
     re.search(r"Disabled by default: (.*?)\.\n", README, re.S).group(1)
     .replace("\n", " ").replace(" and ", ", ").split(",") if x.strip()
 )
-eq("C6", "README.md:Entities", "Twenty entities are disabled by default, and these are they (#1335)",
+eq("C6", "README.md:Entities", "Twenty-one entities are disabled by default, and these are they (#1335, #4366)",
    CMD, _readme_disabled, _disabled)
-eq("C7", "README.md:Entities", "exactly twenty entities are disabled by default (#1335)", CMD,
-   20, len(_disabled))
+eq("C7", "README.md:Entities", "exactly twenty-one entities are disabled by default (#1335, #4366)", CMD,
+   21, len(_disabled))
 
 # README sensor table: name set and unit column against the constructed sensors
 _sensor_block = re.search(
@@ -620,7 +620,7 @@ eq("C29", "docs/architecture.md:module map",
    "carry the same count")
 
 PAGES = {}
-for _step in OPTIONS._MENU_LABELS:
+for _step in [p.step for p in config_flow._OPTION_PAGES]:
     _h = getattr(OPTIONS, f"async_step_{_step}", None)
     if _h is None:
         continue
@@ -976,8 +976,9 @@ def _ecl_topic(mapping, key):
 
 def _hc_default(key):
     """The heat_curve page's suggested default for one option key."""
-    return next(r.default for r in config_flow._OPTION_FIELDS
-                if r.step == "heat_curve" and r.key == key)
+    default = next(r.default for r in config_flow._OPTION_FIELDS
+                   if r.step == "heat_curve" and r.key == key)
+    return default.fallback if isinstance(default, config_flow._Suggested) else default
 
 
 eq("C69", "docs/ecl110.md",
@@ -1029,7 +1030,7 @@ eq("C78", "docs/ecl110.md", "the weather anticipation bias applies over the firs
    CMD, True, "int(max(1, 8 / self.config.dt_hours))" in _opt_src)
 _coord_src = (PKG / "coordinator.py").read_text()
 eq("C79", "docs/ecl110.md", "the published displace is rounded to a whole number", CMD,
-   True, "displace_int = int(round(displace))" in _coord_src)
+   True, "displace_int = round(float(np.clip(displace_value, " in _coord_src)
 eq("C80", "docs/ecl110.md", "comfort commands +4 °C or your maximum if lower; boost your "
    "maximum; off your minimum", CMD, True,
    '"displace_value": min(4.0, self._ecl110_displace_max)' in _coord_src
@@ -1047,7 +1048,7 @@ claim("C81", "docs/ecl110.md", "both ECL110 sensors are disabled by default and 
           for n in _ecl_sensors) and len(_ecl_sensors) == 2 else "false")
 
 # --- C82..C95 storage, removal, card ---------------------------------------
-from heatpump_optimizer import store as _store  # noqa: E402
+from heatpump_optimizer import store_schema as _store  # noqa: E402
 _store_suffixes = sorted(set(_store.DOMAINS) - {"scenario_offer"})
 _readme_stores = sorted(set(re.findall(r"heatpump_optimizer_<entry id>_([a-z_]+)", README)))
 _readme_count = re.search(r"learners and ledgers in (\w+) files", README).group(1)

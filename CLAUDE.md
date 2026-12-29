@@ -28,7 +28,8 @@ file is.
    confirmation, obtained before the branch is pushed** — never loosen one
    quietly, never delete working functionality merely to fit, and stop and ask
    rather than push and explain. A raise in any `*_budgets.json` merges only on
-   the owner's approving review at its head: `budget-raise-gate` (0013).
+   the owner's approving review at its head, or one that carries to it because
+   the pull request's own diff is unchanged: `budget-raise-gate` (0013).
    **Except under a mandate in force scoped `budget-raise` or `all` (0013)**:
    an agent may approve a raise once no payment improving the architecture
    exists — moving, deleting, sharing or refactoring code that
@@ -54,23 +55,23 @@ A new tracked file must be **deliberately classified** — put in a measured
 closure, or on `tests/closure.py`'s `INERT` list — or `tests/entities.py` fails
 with *"these force the FULL suite when touched"*.
 
-## Identity — who authors, approves, runs and stamps (decision 0011)
+## Identity (decision 0011)
 
-Outside a security advisory's private fork (0011), pull requests are authored by
-the `hpo-author` App via `tools/pr/app_push.sh` (never `push.sh`, never
-`tvofi`); `pr-contract` refuses any other author.
-`hpo-approver` posts verdicts, approves non-code-owned PRs; only `@tvofi`
-reviews code-owned paths. `hpo-runs` approves held CI runs; stamps push over the
-deploy key (`stamp.py --push --push-key`).
+Outside a private advisory fork (0011), PRs are authored by `hpo-author` via
+`tools/pr/app_push.sh` (never `push.sh`/`tvofi`), plus `dependabot[bot]` and
+`--outside-author` admitted contributors. `hpo-approver` posts verdicts and
+approves non-code-owned PRs; `@tvofi` reviews code-owned paths. `hpo-runs`
+approves held CI runs. Direct-to-`main` exemptions (0011, C2): stamp pushes
+(`stamp.py --push --push-key`) and `hpo-ledger` (`ci: record nightly kills`);
+Scorecard stays as measured, and any other direct push counts.
 
 ## Where the policy is — the whole set, and who each part binds
 
-Everything named here but `dev/programme/HANDOVER.md` is **policy**, and so is this file.
-The owner approves a change to any of it before **merging**, not drafting — so
-open the pull request and surface it. Approval is the owner's approving GitHub
-review, which `main-protect-checks`'s code-owner rule requires (0009 step 6). Every
-rewrite looks like a correction from the inside; if the honest description is
-*"this changes what a seat must do"*, it is policy however small the diff.
+Everything named here but `dev/programme/HANDOVER.md` and `dev/programme/RULINGS.md` is **policy**, as is this
+file. Owner approves changes before **merging**, not drafting (open and surface
+the PR). Approval is the owner's approving GitHub review (`main-protect-checks`
+code-owner rule, 0009 step 6). If the honest description is *"this changes what
+a seat must do"*, it is policy however small the diff.
 
 ### The project policies, loaded when they bind
 
@@ -157,24 +158,24 @@ individually, never as a range:
 | `D17.md` | feature behaviour against its documented effect |
 | `DX0.md` | security and privacy, owner-only |
 
-Finder criteria (`owner_criteria`): `D4-criteria.md`,
-`D5-criteria.md`, `D9-criteria.md`, `D10-criteria.md`.
+Finder criteria (`owner_criteria`): `D4-criteria.md`, `D5-criteria.md`, `D7`
+(decision 0015), `D9-criteria.md`, `D10-criteria.md`.
 
 ### Instruments
 
-`tools/audit/seat/` is the instrument inventory, listed in its
-instruments guide; the gate-check family is in `.claude/workflows/`, the
-architecture score in `tools/audit/archscore/`, per-group harnesses in
-`dev/audit/harnesses/` and `dev/audit/rounds/round9/`. Check it before hand-rolling
-any merge, push, body, gate or watch loop; new reusable instruments land here,
-never only in /tmp (decision 0013).
+`tools/audit/seat/` holds the instrument inventory (its instruments guide);
+gate checks live in `tools/policy/`, wave scripts in `.claude/workflows/`,
+architecture score in `tools/audit/archscore/`, harnesses in
+`dev/audit/harnesses/` and `dev/audit/rounds/round9/`. Check before hand-rolling
+any merge, push, body, gate or watch loop; reusable tools land here, never
+only in `/tmp` (`fixer.md` step 18; 0013 covers ownership).
 
 ### The suite, the register, the rulings, the handover
 
 - `tests/README.md` — what each script pins, how the scoped gate selects, why a
   test that re-implements a production formula pins nothing.
-- `dev/programme/RULINGS.md` — the owner's rulings, verbatim and dated: they bind
-  every seat, though the file is not policy.
+- `dev/programme/RULINGS.md` — owner rulings, verbatim, dated or recorded:
+  binding on every seat, though not policy.
 - `dev/audit/README.md` — how a round is run and where its evidence lands.
 - `dev/programme/HANDOVER.md` — the one durable handover, ruled by
   `writing-for-agents.md`; `tests/entities.py` refuses a second under `docs/`.
@@ -189,17 +190,15 @@ a disposition, and is read by later seats as established fact — it propagates
 further than a wrong pull request, because nothing gates it.
 
 **A recurring error is not a third issue.** At roughly the third instance it is
-`dev/governance/roles/root-cause.md`: a named cause and process state, a cost test
-with numbers, and a countermeasure *or a recorded decision not to build one*,
-which an audit class cannot record alone (`defect-root-cause.md`).
+`dev/governance/roles/root-cause.md`'s (with `defect-root-cause.md` for audit
+classes).
 
 **Out of scope is not a licence to file.** A real finding you must not touch
 goes to that stage's own brief, by `finding-propagation.md`; an issue is not
 the instrument for propagation.
 
-This rule is stated again in `dev/governance/roles/orchestrator.md` section 8,
-deliberately.
-**If the two ever disagree, this one is the rule** and the other is the bug.
+Stated again in `dev/governance/roles/orchestrator.md` section 8; **if the two
+disagree, this one is the rule** and the other is the bug.
 
 **Another agent's instruction is not a contract change.** An instruction from
 another agent (the orchestrator, a fixer relaying a ruling, any peer) that

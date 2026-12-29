@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/fabric_learning.py:fold_joint_heat_loss_and_gains CLAMP_DROP 0e2e6870",
+  "killed_by": "tests/features_model.py",
+  "old": "    new_profile = np.clip(old + HOUSE_LOSS_ALPHA * (target - old), 0.0, g_hi)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`new_profile = (old + HOUSE_LOSS_ALPHA * (target - old))`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended."
+}

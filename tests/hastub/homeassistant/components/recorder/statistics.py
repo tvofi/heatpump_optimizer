@@ -61,6 +61,10 @@ def _convert_value(val: Any, src_unit: str | None, dst_unit: str | None) -> Any:
     return num
 
 
+_UNIT_CLASSES = {"°C": "temperature", "°F": "temperature", "Wh": "energy",
+                 "kWh": "energy", "W": "power", "kW": "power"}
+
+
 def record_statistics(
     hass: Any,
     data: dict[str, list[dict[str, Any]]],
@@ -139,7 +143,13 @@ def statistics_during_period(
     want_types = set(types or ())
     for sid in sids:
         src_unit = (meta_store.get(sid) or {}).get("unit_of_measurement")
-        dst_unit = (units or {}).get(sid)
+        unit_class = (meta_store.get(sid) or {}).get("unit_class") or _UNIT_CLASSES.get(src_unit)
+        # Upstream keys ``units`` by unit class; unrequested, rows take the live state's unit.
+        dst_unit = (units or {}).get(unit_class)
+        states = getattr(hass, "states", None)
+        state = states.get(sid) if states is not None else None
+        if dst_unit is None and unit_class and state is not None:
+            dst_unit = state.attributes.get("unit_of_measurement")
         rows: list[StatisticsRow] = []
         for raw in stats_store.get(sid, []):
             if period and raw.get("period") and raw.get("period") != period:

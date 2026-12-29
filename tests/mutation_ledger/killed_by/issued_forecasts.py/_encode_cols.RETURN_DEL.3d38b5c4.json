@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/issued_forecasts.py:_encode_cols RETURN_DEL 3d38b5c4",
+  "killed_by": "tests/debug_collect.py",
+  "old": "    return len(series.get(\"prices\", ())), encoded",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/debug_collect.py from rc=0 failed=0 to rc=1 failed=8."
+}

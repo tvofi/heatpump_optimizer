@@ -16,13 +16,13 @@ python3 tests/env_drift.py --install-merge-driver
 It unions the notes and merges three-way claims per scenario and `may-drift`
 lines per fixture: a side's change or deletion wins over the other's silence.
 It **refuses**, naming them, where both sides rewrote one scenario's claims,
-one fixture's `may-drift` line or the `claims-for:` stamp, or both changed claims under stamps that differ, unless the side that moved the stamp holds no claim (a release stamp: the branch's claims then merge over it):
+one fixture's `may-drift` line or the `claims-for:` stamp, or both changed claims under stamps that differ, unless the side that moved the stamp holds no claim or the base held claims and none remains on that side (a release stamp, optionally followed by post-stamp claims: the branch's claims then merge per scenario over it):
 `merge=union` would reinstate a deleted line the inherited-claims guard misses. Uninstalled, it falls back to the text
 merge; git reads `.gitattributes` from the branch merged **into**.
 
-**GitHub is such an uninstalled clone (#570).** Every open pull request turns
-`DIRTY` the moment `main` touches a claim file, and a `DIRTY` one does not go
-red, it **cannot run**. The merge-main bot (`ci-autofix.md`) merges `main` in
+**GitHub is an uninstalled clone (#570).** Open PRs that also edited a claim
+file turn `DIRTY` when `main` touches one (unchanged copies merge clean), and
+`DIRTY` **cannot run**. The merge-main bot (`ci-autofix.md`) merges `main` in
 where the drivers can; else merge locally. Confirm a conflict first:
 
 ```

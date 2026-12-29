@@ -5,22 +5,22 @@
 
 Each mutant is one exact string replacement in a production file, applied to
 its own copy of the committed tree (``git archive HEAD``), never the working
-tree; ``tests/features.py`` runs in that copy and the row prints its summary
+tree. Script ``tests/features.py`` runs in that copy and the row prints its summary
 line and the first checks it fails beyond the null control's. The null
-control row is a comment-only edit run the same way; a ``git archive`` copy
+control row is a comment-only edit run the same way. A ``git archive`` copy
 fails #363's ``recorded_at`` check on every run, the null included (fixer.md
-step 2), so a mutant is killed when it fails a check the null does not, and
-the null dies when it fails any other. A ``NOT APPLIED`` row means the mutated
+step 2), so a mutant is killed when it fails a check the null does not. The
+null dies when it fails any other. A ``NOT APPLIED`` row means the mutated
 text moved: the table is stale and says so instead of reading as a survivor.
 Rows, by the design's target list: C1 the span-close condition, C2 the
 time-close (span too long) comparison, Q the ``q / expected`` bound, R the
-reset branch, P the counter-first precedence (#2753's M1 mirror), O the
+reset branch, and P the counter-first precedence (#2753's M1 mirror). Row O is the
 ``observed`` test in ``attribution``, L the ``last_changed`` split, E the
-earned-basis upgrade, A the ``span_clean`` AND, I the ``integrated`` branch
-in ``space_heat_kw``; and the carries' own: D the counter's on-change decision
-(R10-INPUT-STALENESS), L6 the house meter's on-change limit, L9 the snapshot's
+earned-basis upgrade, A the ``span_clean`` AND, and I the ``integrated`` branch
+in ``space_heat_kw``. The carries' own rows follow: D is the counter's on-change decision
+(R10-INPUT-STALENESS), L6 the house meter's on-change limit, and L9 the snapshot's
 named input (the D15 leads). Round 4 adds the counter-only fold and the four
-operators ``ci_predict.py`` lists under it: S the no-power refusal's counter
+operators ``ci_predict.py`` lists under it. Operator S is the no-power refusal's counter
 exemption (the round-3 defect, restored), T the span close's duty floor, and
 U, V, W, X the two guard lines' boolean and off arms.
 """
@@ -39,6 +39,7 @@ from pathlib import Path
 
 PKG = "custom_components/heatpump_optimizer/"
 HE, FM, CO = PKG + "heat_energy.py", PKG + "flow_meter.py", PKG + "coordinator.py"
+TL = PKG + "thermal_learning.py"
 
 MUTANTS = {
     "N0 null control (a comment)": (HE, "def _after(newer: datetime, older: datetime) -> bool:\n",
@@ -72,18 +73,18 @@ MUTANTS = {
         PKG + "snapshots.py", '"unhealthy_input": None if healthy else self.day_unhealthy,',
         '"unhealthy_input": None,'),
     "S the no-power refusal drops the counter exemption": (
-        CO, "if self._measured_power is None and not heat_energy.meter_of(self).counter:",
-        "if self._measured_power is None:"),
+        TL, "if self._ports.measured_power() is None and not self._meter.counter:",
+        "if self._ports.measured_power() is None:"),
     "T the span close's duty floor dropped on a counter install": (
         CO, "        coord._measured_cop.refusal = close.refusal or (None if coord._measured_power is not None "
             "else MeasuredCop.judge_floor(close.asked_kw, close.elec_kw, ctx._thermal_params)) "
             "or coord._fold_cop_evidence(",
         "        coord._measured_cop.refusal = close.refusal or coord._fold_cop_evidence("),
     "U the counter exemption's operator turned into or": (
-        CO, "if self._measured_power is None and not heat_energy.meter_of(self).counter:",
-        "if self._measured_power is None or not heat_energy.meter_of(self).counter:"),
+        TL, "if self._ports.measured_power() is None and not self._meter.counter:",
+        "if self._ports.measured_power() is None or not self._meter.counter:"),
     "V the no-power refusal removed": (
-        CO, "        if self._measured_power is None and not heat_energy.meter_of(self).counter:\n"
+        TL, "        if self._ports.measured_power() is None and not self._meter.counter:\n"
             "            return COP_REFUSED_NO_POWER",
         "        if False:\n            return COP_REFUSED_NO_POWER"),
     "W the per-cycle duty floor's operator turned into or": (

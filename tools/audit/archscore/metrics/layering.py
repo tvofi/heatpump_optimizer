@@ -18,7 +18,7 @@ checker, and a ``TYPE_CHECKING`` the module rebinds itself is not typing's --
                      not move it: a module extracted from the glue that imports Home Assistant is glue.
   private_cross_module   distinct private names (one leading underscore) of one package module named by
                      another: ``from .m import _x``, ``m._x`` through a module binding,
-                     ``getattr(m, "_x")``, and ``_x`` read off a resolved ``import_module`` call (counter
+                     ``getattr(m, "_x")`` and every constant spelling of it (``_named_read``), and ``_x`` read off a resolved ``import_module`` call (counter
                      C18: the attribute spellings are the same reach).
   unused_boundary_imports  (gate-only, counter C19) imports of a boundary whose names the module never reads:
                      a module would otherwise climb a layer, and leave its violation, by an import that does
@@ -189,12 +189,77 @@ def _dotted_path(modbind: dict[str, str], node: ast.AST) -> str | None:
     return None
 
 
+def _aliases(modbind: dict[str, str], tree: ast.Module) -> dict[str, str]:
+    """``modbind`` plus each name every one of whose bindings in ``tree`` is a bound module (``_m = _o``)."""
+    values: dict[str, list[ast.AST | None]] = {}
+    paired = {id(t): n.value for n in C.walk(tree) if isinstance(n, (ast.Assign, ast.AnnAssign, ast.NamedExpr))
+              for t in (n.targets if isinstance(n, ast.Assign) else [n.target])}
+    for n in C.walk(tree):
+        if isinstance(n, ast.Name) and isinstance(n.ctx, (ast.Store, ast.Del)):
+            values.setdefault(n.id, []).append(paired.get(id(n)))
+        elif isinstance(n, ast.arg):
+            values.setdefault(n.arg, []).append(None)
+    out = dict(modbind)
+    while True:
+        found = {}
+        for name, bound in values.items():
+            paths = {_dotted_path(out, v) if v is not None else None for v in bound}
+            if name not in out and len(paths) == 1 and None not in paths:
+                found[name] = paths.pop()
+        if not found:
+            return out
+        out.update(found)
+
+
 def _ends_chain(parent: dict[int, ast.AST], node: ast.AST) -> bool:
     """Is this the node a dotted chain ENDS on? An attribute that is another attribute's ``value`` is a
     step of that chain, not a read of its own: a read anywhere in it takes the edge for the module the
     WHOLE chain names, so the edge is added once, on the outermost node (round-4 review)."""
     p = parent.get(id(node))
     return not (isinstance(p, ast.Attribute) and p.value is node)
+
+
+_READERS = ("getattr", "hasattr", "setattr", "delattr")
+
+
+def _named_read(node: ast.AST) -> tuple[ast.AST | None, str] | None:
+    """``(x, name)`` for a call or a subscript that reads or writes ``x.name`` under a constant name:
+    ``getattr(x, "a")`` and its siblings, ``vars(x)["a"]``, ``x.__dict__["a"]`` and its ``.get``,
+    ``x.__getattribute__("a")``, bound or off ``object``, and ``attrgetter("a")(x)``. ``x`` is None where the
+    namespace read is no object's (``vars()["a"]``, ``d["a"]``)."""
+    def text(e: ast.AST) -> str | None:
+        if isinstance(e, ast.Constant):
+            return e.value if isinstance(e.value, str) else None
+        if isinstance(e, ast.FormattedValue):
+            return text(e.value)
+        parts = [text(p) for p in (e.values if isinstance(e, ast.JoinedStr) else
+                                   [e.left, e.right] if isinstance(e, ast.BinOp) and isinstance(e.op, ast.Add) else [])]
+        return "".join(parts) if parts and None not in parts else None
+
+    def namespace(e: ast.AST) -> ast.AST | None:
+        if isinstance(e, ast.Call) and isinstance(e.func, ast.Name) and e.func.id == "vars" and len(e.args) == 1:
+            return e.args[0]
+        return e.value if isinstance(e, ast.Attribute) and e.attr == "__dict__" else None
+
+    found: tuple[ast.AST | None, ast.AST] | None = None
+    if isinstance(node, ast.Subscript):
+        found = namespace(node.value), node.slice
+    elif isinstance(node, ast.Call):
+        f, args = node.func, node.args
+        if isinstance(f, ast.Name) and f.id in _READERS and len(args) >= 2:
+            found = args[0], args[1]
+        elif isinstance(f, ast.Attribute) and args and f.attr in ("get", "pop", "setdefault"):
+            found = namespace(f.value), args[0]
+        elif isinstance(f, ast.Attribute) and args and f.attr in (
+                "__getattribute__", "__getattr__", "__setattr__", "__delattr__"):
+            bound = not (isinstance(f.value, ast.Name) and f.value.id == "object")
+            found = (f.value, args[0]) if bound else (args[0], args[1]) if len(args) > 1 else None
+        elif isinstance(f, ast.Call) and len(args) == 1 and f.args \
+                and ast.unparse(f.func).split(".")[-1] == "attrgetter":
+            found = args[0], f.args[0]
+    if found is None or not text(found[1]):
+        return None
+    return found[0], text(found[1]).split(".")[0]
 
 
 def _reached(pkg: C.Pkg, modbind: dict[str, str], m: str, node: ast.AST) -> tuple[str, str] | None:
@@ -211,14 +276,12 @@ def _reached(pkg: C.Pkg, modbind: dict[str, str], m: str, node: ast.AST) -> tupl
             if target is not None and target != m:
                 return target, e.attr
             e = e.value
-        elif isinstance(e, ast.Call) and isinstance(e.func, ast.Name) \
-                and e.func.id in ("getattr", "hasattr", "setattr") and len(e.args) >= 2 \
-                and isinstance(e.args[1], ast.Constant) and isinstance(e.args[1].value, str):
-            path = _dotted_path(modbind, e.args[0])
+        elif (read := _named_read(e)) is not None:
+            path = _dotted_path(modbind, read[0])
             target = _pkg_module(pkg, path) if path is not None else None
             if target is not None and target != m:
-                return target, e.args[1].value
-            e = e.args[0]
+                return target, read[1]
+            e = read[0]
         else:
             return None
 
@@ -308,16 +371,13 @@ def graph(pkg: C.Pkg) -> tuple[dict[str, set[str]], dict[str, set[str]], set[str
 
     for m, mod in pkg.mods.items():
         live = None if ALL_SCOPES else _module_level(mod.tree)
-        modalias = _name_bindings(pkg, mod, live)
+        modalias = _aliases(_name_bindings(pkg, mod, live), mod.tree)
         # id of each node -> its parent: a dotted chain's intermediate nodes are steps, not reads, and
         # only the node the chain ENDS on takes the edge (round-4 review).
         parent = {id(c): n for n in C.walk(mod.tree) for c in ast.iter_child_nodes(n)}
         # id of each constant-name dynamic import's call -> the module it names. The walk reaches a call
         # before the attribute read off it, so the private arm resolves from this table, not from order.
-        dynamic = {}
-        for n in C.walk(mod.tree):
-            if isinstance(n, ast.Call) and (name := _dynamic_name(mod, n)) is not None:
-                dynamic[id(n)] = name
+        dynamic = _dynamic_imports(mod)
         for n in C.walk(mod.tree):
             if isinstance(n, (ast.Import, ast.ImportFrom)):
                 if id(n) in pkg.type_checking_imports or (live is not None and id(n) not in live):
@@ -344,12 +404,37 @@ def graph(pkg: C.Pkg) -> tuple[dict[str, set[str]], dict[str, set[str]], set[str
             elif _ends_chain(parent, n) and isinstance(n, ast.Attribute) \
                     and (hit := _reached(pkg, modalias, m, n)) is not None:
                 cross(m, hit[0], hit[1], private=PRIVATE_ATTRS)
-            elif isinstance(n, ast.Call) and isinstance(n.func, ast.Name) \
-                    and n.func.id in ("getattr", "hasattr", "setattr") and len(n.args) >= 2 \
-                    and isinstance(n.args[1], ast.Constant) and isinstance(n.args[1].value, str) \
-                    and (hit := _reached(pkg, modalias, m, n)) is not None:
+            elif _named_read(n) is not None and (hit := _reached(pkg, modalias, m, n)) is not None:
                 cross(m, hit[0], hit[1], private=PRIVATE_ATTRS)
     return edges, ext, crossings
+
+
+def _dynamic_imports(mod: C.Mod) -> dict[int, str]:
+    """id(call) -> resolved dotted module name for constant-name dynamic imports in ``mod``."""
+    dynamic: dict[int, str] = {}
+    for n in C.walk(mod.tree):
+        if isinstance(n, ast.Call) and (name := _dynamic_name(mod, n)) is not None:
+            dynamic[id(n)] = name
+    return dynamic
+
+
+def _annotation_nodes(tree: ast.Module) -> list[ast.AST]:
+    """Annotation AST nodes (arg annotations, return annotations, AnnAssign annotations, TypeAlias values)."""
+    out: list[ast.AST] = []
+    type_alias = getattr(ast, "TypeAlias", ())
+    for n in C.walk(tree):
+        if isinstance(n, ast.AnnAssign) and n.annotation is not None:
+            out.append(n.annotation)
+        elif isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            if n.returns is not None:
+                out.append(n.returns)
+            a = n.args
+            for arg in (*a.posonlyargs, *a.args, *a.kwonlyargs, a.vararg, a.kwarg):
+                if arg is not None and arg.annotation is not None:
+                    out.append(arg.annotation)
+        elif type_alias and isinstance(n, type_alias) and n.value is not None:
+            out.append(n.value)
+    return out
 
 
 def closure(edges: dict[str, set[str]], m: str) -> set[str]:
@@ -363,9 +448,37 @@ def closure(edges: dict[str, set[str]], m: str) -> set[str]:
     return seen
 
 
+#: The expressions that hand a value they hold on to whatever holds them, using none of it themselves.
+_CARRY = (ast.Tuple, ast.List, ast.Set, ast.Dict, ast.Starred, ast.IfExp, ast.BoolOp, ast.Await, ast.NamedExpr,
+          ast.Attribute, ast.Subscript, ast.UnaryOp, ast.BinOp, ast.Compare)
+
+
+def _discarded(call: ast.Call, parent: dict[int, ast.AST], read: set[str]) -> bool:
+    """Nothing reads the module ``call`` imports: each expression it passes through only carries it, and it
+    ends in an expression statement, or bound to names the module never reads. A call, a ``return``, a
+    condition or any other statement it reaches is a use."""
+    held = {id(call)}
+    n: ast.AST = call
+    while True:
+        up = parent.get(id(n))
+        names = []
+        for target, value, _ops in C.node_bindings(up):
+            if value is not None and any(id(x) in held for x in C.walk(value)):
+                if not isinstance(target, ast.Name):
+                    return False
+                names.append(target.id)
+        if any(x != "_" and x in read for x in names):
+            return False
+        if isinstance(up, ast.Expr) or (names and isinstance(up, ast.stmt)):
+            return True
+        if not isinstance(up, _CARRY):
+            return False
+        n = up
+
+
 def unused_boundary_imports(pkg: C.Pkg) -> list[str]:
-    """``module: name`` for each name a boundary import binds that the module never reads (a loaded name,
-    or a name a string annotation's expression spells)."""
+    """``module: name`` for each boundary import (static or constant-name dynamic) that the module
+    never reads (a loaded name, or a name a string annotation's expression spells)."""
     out = []
     for m, mod in pkg.mods.items():
         bound: dict[str, str] = {}
@@ -377,16 +490,25 @@ def unused_boundary_imports(pkg: C.Pkg) -> list[str]:
             elif isinstance(n, ast.ImportFrom) and not n.level and n.module and n.module.split(".")[0] in LAYERS:
                 for a in n.names:
                     bound[a.asname or a.name] = f"{n.module}.{a.name}"
-        if not bound:
+        dynamic = {cid: name for cid, name in _dynamic_imports(mod).items() if name.split(".")[0] in LAYERS}
+        if not bound and not dynamic:
             continue
         read = {n.id for n in C.walk(mod.tree) if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Load)}
-        for n in C.walk(mod.tree):  # a string annotation reads the names its expression spells
-            if isinstance(n, ast.Constant) and isinstance(n.value, str) and len(n.value) < 200:
-                try:
-                    read |= {x.id for x in ast.walk(ast.parse(n.value, mode="eval")) if isinstance(x, ast.Name)}
-                except SyntaxError:
-                    pass
+        for ann in _annotation_nodes(mod.tree):  # only strings inside annotation positions are parsed
+            for n in ast.walk(ann):
+                if isinstance(n, ast.Constant) and isinstance(n.value, str) and len(n.value) < 200:
+                    try:
+                        read |= {x.id for x in ast.walk(ast.parse(n.value, mode="eval")) if isinstance(x, ast.Name)}
+                    except SyntaxError:
+                        pass
         out += [f"{m}: {name}" for name in sorted(bound) if name not in read]
+        if dynamic:
+            parent = {id(c): n for n in C.walk(mod.tree) for c in ast.iter_child_nodes(n)}
+            for n in C.walk(mod.tree):
+                if id(n) not in dynamic:
+                    continue
+                if _discarded(n, parent, read):
+                    out.append(f"{m}: {dynamic[id(n)]}")
     return out
 
 

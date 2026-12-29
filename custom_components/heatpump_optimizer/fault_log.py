@@ -28,7 +28,7 @@ import time
 from collections.abc import Awaitable, Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
-from typing import Any
+from typing import TYPE_CHECKING, Any
 from weakref import WeakKeyDictionary
 
 from homeassistant.const import EVENT_HOMEASSISTANT_STOP
@@ -38,7 +38,11 @@ from homeassistant.helpers.event import async_call_later, async_track_state_chan
 from .const import DOMAIN, FAULT_TEXT_ENTITIES_MAX
 from .entry_config import EntryConfig
 from .inputs import AMBIGUOUS_ACTIVITY_TOKENS, BOOL_FALSE, is_flag_domain, parse_bool
-from .store import QuarantiningStore, admitted, load_mapping, save_held
+from .store import QuarantiningStore, load_mapping, save_held
+from .store_schema import admitted
+
+if TYPE_CHECKING:
+    from .coordinator import HeatPumpOptimizerConfigEntry
 
 FAULT_LOG_STORE_VERSION = 1
 #: Closed rows kept, oldest evicted first (a row is at most ~361 B in memory).
@@ -207,6 +211,8 @@ class _Record:
     kind: str
     entities: list[str]
     log: Log
+    #: The entry's :meth:`~.entry_tasks.EntryTasks.spawn`.
+    spawn: Callable[..., Any]
     #: Each text member's last readable state; an unavailable one keeps it.
     last: dict[str, str] = field(default_factory=dict)
     #: True until the first reading after load decides the restored open row.
@@ -270,13 +276,13 @@ def _request_save(rec: _Record) -> None:
         return
     wait = 0.0 if rec.saved_at is None else rec.saved_at + SAVE_MIN_S - time.monotonic()
     if wait <= 0:
-        rec.hass.async_create_task(_save(rec))
+        rec.spawn(_save(rec))
         return
 
     @callback
     def _due(_now: Any) -> None:
         rec.timer = None
-        rec.hass.async_create_task(_save(rec))
+        rec.spawn(_save(rec))
 
     rec.timer = async_call_later(rec.hass, wait, _due)
 
@@ -288,7 +294,8 @@ async def _save(rec: _Record) -> None:
     await save_held(rec.store, "the fault record", lambda: rec.store.async_save(stored(rec.log)))
 
 
-async def async_setup(hass: HomeAssistant, entry: Any, config: EntryConfig) -> None:
+async def async_setup(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, config: EntryConfig, spawn: Callable[..., Any],
+) -> None:
     """Build the entry's record afresh, load it, read once, subscribe, hook the stop."""
     old = _RECORDS.pop(entry, None)
     if old is not None and old.ending is not None:
@@ -301,7 +308,7 @@ async def async_setup(hass: HomeAssistant, entry: Any, config: EntryConfig) -> N
         hass, FAULT_LOG_STORE_VERSION, f"{DOMAIN}_{entry.entry_id}_fault_log")
     raw = await load_mapping(store, "the fault record")
     rec = _RECORDS[entry] = _Record(
-        hass, store, kind, entities, loaded(raw, _now_s()))
+        hass, store, kind, entities, loaded(raw, _now_s()), spawn)
     _apply(rec, [(e, s) for e in entities if (s := hass.states.get(e)) is not None])
 
     @callback
@@ -320,7 +327,7 @@ async def async_setup(hass: HomeAssistant, entry: Any, config: EntryConfig) -> N
     def _ended() -> None:
         """A setup that fails after this one runs only these callbacks, never the unload."""
         if _release(rec):
-            rec.ending = hass.async_create_task(_save(rec))
+            rec.ending = rec.spawn(_save(rec))
 
     entry.async_on_unload(_ended)
 
@@ -336,7 +343,7 @@ def _release(rec: _Record) -> bool:
     return True
 
 
-async def async_close(entry: Any) -> None:
+async def async_close(entry: HeatPumpOptimizerConfigEntry) -> None:
     """Unsubscribe, cancel the deferred save, then save; a second call does nothing."""
     rec = _RECORDS.get(entry)
     if rec is not None and _release(rec):
@@ -347,7 +354,7 @@ def _iso(seconds: int) -> str:
     return datetime.fromtimestamp(seconds, timezone.utc).isoformat()
 
 
-def diagnostics_view(entry: Any) -> dict[str, Any] | None:
+def diagnostics_view(entry: HeatPumpOptimizerConfigEntry) -> dict[str, Any] | None:
     """The download's section: ``None`` with no source configured."""
     rec = _RECORDS.get(entry)
     if rec is None:

@@ -7,8 +7,8 @@
     python3 tools/audit/seat/proof_watch.py --self-test
 
 WHY THIS EXISTS. Owner decision P8 (2026-10-12, the throughput pre-study): a
-4.5 h validating proof was misread as failed while it was still running, and
-the class cost the programme roughly 7 h of green-to-merge decision latency —
+4.5 h validating proof was misread as failed while it was still running.
+The class cost the programme roughly 7 h of green-to-merge decision latency —
 the same window #2071 sat in for 8 h 27 m. Between a long run's green and its
 merge there is a decision only a watcher can take; the orchestrator polling
 by hand is the latency this removes. It watches ONE named check-run at ONE
@@ -98,6 +98,23 @@ def verdict_allowlist(approve_script: Path) -> "tuple[set[str], int] | None":
     if not (authors and vid):
         return None
     return set(authors.group(1).split()), int(vid.group(1))
+
+
+def is_approver_app(user: "dict | None", allow: "tuple[set[str], int]") -> bool:
+    """app_approve.sh's identity filter: login in the allowlist, type `Bot` and the allowlisted id."""
+    user = user or {}
+    return user.get("login") in allow[0] and user.get("type") == "Bot" and user.get("id") == allow[1]
+
+
+def newest_app_verdict(comments: list, allow: "tuple[set[str], int]") -> "dict | None":
+    """The approver App's NEWEST comment whose first line starts `Fix review:`
+    (any case), or None. This is app_approve.sh's own filter: login in the allowlist,
+    user type `Bot` AND the allowlisted user id -- so an outsider's later line
+    neither approves nor displaces one. Newest by (created_at, id)."""
+    vs = [c for c in comments
+          if is_approver_app(c.get("user"), allow)
+          and (c.get("body") or "").split("\n", 1)[0].strip().lower().startswith("fix review:")]
+    return max(vs, key=lambda c: (c.get("created_at") or "", c.get("id") or 0)) if vs else None
 
 
 #: The verdict grammar fix-review.md sends reviewers to: bus.sh's verdict_sha,
@@ -252,7 +269,7 @@ class Watcher:
     def required_state(self, live: str):
         """The merge stage's answer at the pinned head (R11-INSTR-head-readiness part E):
         `Train.readiness` over this watch's runs, the ruleset's list and <live>, the head
-        this poll read, so head_ready's table decides red and pending (a deferral red
+        this poll read. So head_ready's table decides red and pending (a deferral red
         beside a busy code run is pending there, merge_train.classify_at). The merge
         state is this watch's own `mergeable` read, after the green."""
         merge_train = _train()
@@ -285,20 +302,15 @@ class Watcher:
     def verdict_comment(self) -> tuple[int, str]:
         """(comment id, evidence directory) off the verdict the gate just
         accepted — the argv merge_pr.sh needs and the id the merge log owes."""
-        authors, vid = self._allowlist()
+        allow = self._allowlist()
         code, raw = self.run(["gh", "api", "--paginate",
                               f"repos/{self.repo}/issues/{self.pr}/comments?per_page=100"])
         if code:
             raise Abort(f"could not read the comments on #{self.pr}: {raw.strip()[-200:]}")
-        vs = [c for c in _json_docs(raw)
-              if (c.get("user") or {}).get("login") in authors
-              and (c.get("user") or {}).get("type") == "Bot"
-              and (c.get("user") or {}).get("id") == vid
-              and (c.get("body") or "").split("\n", 1)[0].strip().lower().startswith("fix review:")]
-        if not vs:
+        c = newest_app_verdict(_json_docs(raw), allow)
+        if c is None:
             raise Abort(f"no 'Fix review:' verdict from the approver App on #{self.pr}, "
                         f"though the gate passed; refusing the divergence")
-        c = sorted(vs, key=lambda c: (c.get("created_at") or "", c["id"]))[-1]
         return c["id"], self.evidence_dir(c.get("body") or "")
 
     def evidence_dir(self, body: str) -> str:
@@ -616,6 +628,29 @@ def self_test() -> int:
        "(a3) owner mode passes --mandate <id> to merge_pr.sh")
     st(main(["--pr", str(PR), "--head", SHA, "--check", CHECK, "--mode", "owner"]), 2,
        "(a3) --mode owner without --mandate refuses at launch")
+    # (a4) newest_app_verdict is app_approve.sh's filter: the allowlisted login,
+    # type Bot AND id; newest by (created_at, id). verdict_comment refuses when
+    # the gate passed and it finds none (a divergence), and merges nothing.
+    allow = ({"hpo-approver[bot]"}, 330097732)
+    vc = lambda cid, at, user, first: {"id": cid, "created_at": at, "user": dict(user), "body": f"{first}\nx"}
+    imp = dict(APPR, id=1)
+    st(newest_app_verdict([vc(1, "2026-10-12T01:00:00Z", imp, f"Fix review: merge {SHA}"),
+                           vc(2, "2026-10-12T01:00:00Z", dict(APPR, type="User"), f"Fix review: merge {SHA}"),
+                           vc(3, "2026-10-12T01:00:00Z", dict(APPR, login="outsider"), f"Fix review: merge {SHA}")], allow),
+       None, "(a4) a comment with another login, id or type is no App verdict")
+    st(newest_app_verdict([vc(5, "2026-10-12T01:00:00Z", APPR, f"Fix review: merge {SHA}"),
+                           vc(3, "2026-10-12T02:00:00Z", APPR, f"fix review: blocked {SHA} x: y"),
+                           vc(9, "2026-10-12T03:00:00Z", APPR, "an App note"),
+                           vc(8, "2026-10-12T04:00:00Z", imp, f"Fix review: merge {SHA}")], allow)["id"],
+       3, "(a4) the App's newest `Fix review:` comment wins, any case; notes and impostors are ignored")
+    f4 = Fixture(); cases.append(f4); f4.set_verdict()
+    f4.verdict["user"] = imp
+    try:
+        f4.watcher(out=[]).watch()
+        st("no abort", "abort", "(a4) the gate passed but no App verdict: refuses the divergence")
+    except Abort as e:
+        st("though the gate passed" in str(e), True, "(a4) the gate passed but no App verdict: refuses the divergence")
+    st(f4.merge_calls, [], "(a4) ... and merges nothing")
     merge_lines = [ln for ln in out if ln.startswith("PROOF-WATCH MERGE")]
     st(len(merge_lines), 1, "(a2) exactly one merge line")
     st(all(k in merge_lines[0] for k in (f"pr=#{PR}", f"head={SHA}", f"check={CHECK}",
@@ -710,7 +745,7 @@ def self_test() -> int:
     # (g5) R11-INSTR-head-readiness part E: the watch's required reading is the merge stage's
     # answer (head_ready's table through Train.readiness), not a classify of its own. A required
     # red also red at main's tip aborts under today's table and merges under a copy of the table
-    # that admits an inherited red at merge; null: the same red only at the head (introduced)
+    # that admits an inherited red at merge. Null: the same red only at the head (introduced)
     # aborts under both, naming its cause.
     import head_ready as hr
     _dec = hr.decide
@@ -760,7 +795,7 @@ def self_test() -> int:
             st(f.merge_calls, [], f"(g2) {what}: no merge")
 
     # (g3) a red gate that is an edit run's DEFERRAL, while the code run it
-    # defers to is still running (gate.py `busy`), is pending, not red: the
+    # defers to is still running (gate.py `busy`), is pending, not red. The
     # watch waits a poll, and merges once the code run's gate and the swept
     # edit gate land green (R10-HOTFIX-TRAIN-DEFER-WAIT round 2, #3248's scene).
     f3 = Fixture(); cases.append(f3); f3.set_verdict()

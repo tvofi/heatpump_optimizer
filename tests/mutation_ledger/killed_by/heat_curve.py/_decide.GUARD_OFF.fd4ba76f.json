@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/heat_curve.py:_decide GUARD_OFF fd4ba76f",
+  "killed_by": "tests/features_model.py",
+  "old": "    if held.misses >= 2:  # W3 latched: sent again once the retry is due",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:  # W3 latched: sent again once the retry is due`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=4."
+}

@@ -100,7 +100,7 @@ unset HPO_CI_METRICS
 if [ -z "$PYTHON" ]; then
   if [ -x .venv/bin/python ]; then PYTHON=.venv/bin/python; else PYTHON=python3; fi
 fi
-export PYTHONPATH="$PWD/tests/hastub:${PYTHONPATH:-}"
+export PYTHONPATH="$PWD/tests:$PWD/tests/hastub:${PYTHONPATH:-}"
 
 GOLDEN_MODE="${GOLDEN_MODE:-strict}"
 GOLDEN_REF="${GOLDEN_REF:-origin/main}"
@@ -294,7 +294,7 @@ shard_of() {
 # The script a `run` line is actually running, for the scope lookup: the
 # first argument that names a file under tests/. Not the last argument --
 # env_drift.py takes a ref after its script path. tests/case_select.py is the
-# span runner a sampled script runs under (run_cases), never the script.
+# span runner a sampled script runs under (cases_sampled), never the script.
 scope_script() {
   local a
   for a in "$@"; do
@@ -506,11 +506,12 @@ skip() {
 for f in tests/*.py tests/*.mjs; do
   base=$(basename "$f")
   case "$base" in
-    harness.py|profiles.py|worker_deadlines.py|plants.py|plant_cells.py) continue ;;  # shared plumbing, not tests
+    harness.py|profiles.py|worker_deadlines.py|plants.py|solve_state.py|plant_cells.py) continue ;;  # shared plumbing, not tests
     # The throwaway-repository helper (R9-RCA-stamp-race): a library; its
     # --check and --self-test run in governance's instrument-self-tests.
     throwaway_git.py) continue ;;
     comment_ratchet.py) continue ;;  # an arm of doc_claims.py, which imports and runs it
+    physics_metamorphic.py) continue ;;  # run in a subprocess by features_model.py
     # The shared DOM stub (#101) and the rig around it: imported by
     # card.mjs, setup_qa_render.mjs and card_drift.mjs, never run on
     # their own. node_fs_trace.mjs is the Darwin --import recorder.
@@ -564,8 +565,8 @@ for f in tests/*.py tests/*.mjs; do
     # network and no token for, and its verdict is about CI's history rather
     # than about this tree. tests/entities.py drives its classifier instead.
     nightly_status.py) continue ;;
-    # The delivery ledger (#678's CM-2, re-predicated): the `delivery-status`
-    # job runs it on every pull request. It walks `<last tag>..origin/main`,
+    # The delivery ledger (#678's CM-2, re-predicated): no workflow defines a
+    # `delivery-status` job. It walks `<last tag>..origin/main`,
     # which this suite has no remote for, and its verdict is about the record
     # rather than about this tree. tests/entities.py drives its classifier
     # instead, from fixtures, on both sides of its threshold.
@@ -573,11 +574,14 @@ for f in tests/*.py tests/*.mjs; do
     # The two instruments beside the gate rather than in it (#195). Each has
     # its own CI job, which is never scoped and runs on every pull request.
     # coverage_ratchet.py needs a coverage payload from
-    # tools/audit/w5-partition/coverage_tree.sh -- an instrumented re-run of
+    # tools/coverage/coverage_tree.sh -- an instrumented re-run of
     # this whole suite -- and mutation_table.py re-runs suite scripts against
     # a mutated copy of the tree. Wiring either in would make the suite run
-    # itself, which is the closure.py argument four entries up.
+    # itself, which is the closure.py entry above.
     coverage_ratchet.py|mutation_table.py) continue ;;
+    # On-demand all-pairs generality matrix runner (R12-OWNER-GENERALITY-MATRIX):
+    # invoked directly for decision 0018 witness ledgers and --self-test.
+    generality_matrix.py|house_plant.py|setup_outcomes.py) continue ;;
   esac
   if ! grep -Eq '^[[:space:]]*run(_always)? .*tests/'"$base"'( |$)' tests/run.sh; then
     echo "UNWIRED TEST: tests/$base is not referenced by tests/run.sh"
@@ -682,7 +686,7 @@ lane_units() {
   run "$PYTHON" tests/manual_plan.py
   run "$PYTHON" tests/open_meteo.py
   run "$PYTHON" tests/solar_alignment.py
-  # Four #805 survivors that are not in coordinator.py or optimizer.py.
+  # #805 survivors plus pins covering optimizer.py, coordinator.py, and thermal_model.py.
   run "$PYTHON" tests/guard_pins.py
   # The debug collector's guards (#1939). Own script so the pin drive can
   # kill them without tests/features.py, whose recorded cost with the rest
@@ -819,21 +823,26 @@ lane_e2e() {
 # machine. stress.py's solve-time guard calibrates against this machine while
 # it runs, and the rest of the suite must not be part of what it measures.
 lane_stress() {
-  # #3885: not on a pull request. CI's fast job names its event in
-  # HPO_CI_EVENT; a pull-request run under a scoped gate skips stress.py by
-  # name, and the push to main (GATE_SCOPE=full) and nightly.yml's `slow`
-  # job run it. A local run sets no event and runs it as before.
+  # #3885, P807: on a pull request under a scoped gate, skip tests/stress.py
+  # unless the diff touches tests/stress.py or tests/stress_budgets.json. An
+  # unreadable diff fails closed and runs it. Push and local runs run it.
   if [ "${HPO_CI_EVENT:-}" = pull_request ] && [ "$GATE_SCOPE" != full ]; then
-    skip tests/stress.py "SKIP: tests/stress.py (pull_request: the push to main and the nightly run it, #3885)"
+    local _stress_base="${GATE_SCOPE_BASE:-origin/main}" _stress_diff
+    if _stress_diff=$(git diff --no-renames --name-only "${_stress_base}...HEAD" 2>/dev/null) \
+        && ! printf '%s\n' "$_stress_diff" | grep -Eq '^tests/(stress\.py|stress_budgets\.json)$'; then
+      skip tests/stress.py "SKIP: tests/stress.py (pull_request: diff does not touch tests/stress.py or tests/stress_budgets.json, #3885/P807)"
+    else
+      run "$PYTHON" tests/stress.py
+    fi
   else
     run "$PYTHON" tests/stress.py
   fi
   # #817: a harness header's EXPECTED RESULT lines must match what it prints.
   # Still run_always after R9-F10.3's strace saw its children (R9-F10.9b
   # re-measured, #1812): dev/audit/rounds/round4/D6/claims.py opens INERT docs
-  # (docs/backlog.md, docs/audit-2026-09.md) and DISCLAIMER.md under this script,
-  # and an INERT path is in no closure, so a docs-only diff that moves one of
-  # its RESULT lines would select nothing that runs it.
+  # (audit-2026-09.md -> dev/programme/register/audit-2026-09.md; backlog.md
+  # -> dev/archive/) and DISCLAIMER.md under this script; an INERT path is in
+  # no closure, so a docs-only diff moving its RESULT lines selects nothing.
   # Here, after stress.py and with no lane beside it (R10-CI-LAYOUT PR 0): its
   # CPU bounds are sized from the serial cost (harness_headers.py's
   # CPU_LIMIT_S comment), and a CPU second is billed more under a co-runner.
@@ -891,7 +900,7 @@ done
 for f in tests/*.py tests/*.mjs; do
   base=$(basename "$f")
   case "$base" in
-    harness.py|profiles.py|worker_deadlines.py|plants.py|plant_cells.py|throwaway_git.py|comment_ratchet.py|dst_checks.py|closure.py|gate_lock.py|lane_skip.py|issue996_count.py|ha_floor.py|dom_stub.mjs|card_rig.mjs|card_browser.mjs|node_fs_trace.mjs|nightly_ha.py|replay.py|nightly_status.py|delivery_status.py|coverage_ratchet.py|mutation_table.py|ci_ratchet.py|host_probe.py|case_select.py) continue ;;
+    harness.py|profiles.py|worker_deadlines.py|plants.py|solve_state.py|plant_cells.py|throwaway_git.py|comment_ratchet.py|physics_metamorphic.py|dst_checks.py|closure.py|gate_lock.py|lane_skip.py|issue996_count.py|ha_floor.py|dom_stub.mjs|card_rig.mjs|card_browser.mjs|node_fs_trace.mjs|nightly_ha.py|replay.py|nightly_status.py|delivery_status.py|coverage_ratchet.py|mutation_table.py|ci_ratchet.py|host_probe.py|case_select.py|generality_matrix.py|house_plant.py|setup_outcomes.py) continue ;;
   esac
   # The arch part owes the pair and nothing else; `fast` owes the rest, the
   # pair as its two named skips.

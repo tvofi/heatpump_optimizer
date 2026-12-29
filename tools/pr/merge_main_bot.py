@@ -16,7 +16,8 @@ to `main`, and pushes it as `ci: merge main`.
 
 IT PUSHES ONLY WHEN ALL OF THESE HOLD, and says which one failed otherwise:
   - the pull request is open, from this repository, and GitHub reports it
-    unmergeable (`mergeable: false`) -- never a clean, behind or unknown one;
+    unmergeable (`mergeable: false`, and `mergeable_state: dirty` where it gives
+    a state) -- never a clean, behind or unknown one;
   - its head does not already contain the `main` it would merge;
   - git's own text merge (every driver replaced by `git merge-file`, which is
     what GitHub runs) conflicts, and ONLY on paths `main`'s .gitattributes
@@ -34,6 +35,9 @@ IT PUSHES ONLY WHEN ALL OF THESE HOLD, and says which one failed otherwise:
     97e37098 on it twelve minutes later). Such a head absorbs main at its merge turn
     instead. A verdict naming an older head holds nothing at this one, so that
     head merges as before; an unread verdict leaves the head alone;
+  - `ci.yml` has no green and no active run at the head (`head_ci_state`; a run
+    held `action_required` is neither), and the listing was read whole: a push
+    there discards that run's result. An unread listing leaves the head alone;
   - no job of the mutation PIN CHAIN (`tests / mutation`, `tests /
     mutation-pins (*)`, `tests / mutation-autofix`: tests.yml's jobs as the
     umbrella ci.yml names them) is still queued or running at
@@ -149,13 +153,19 @@ def claim_refusal(driver_err: str) -> str:
 def decide(*, mergeable, same_repo: bool, contains_main: bool,
            text_conflicts: list[str], drivers: dict[str, str],
            driver_rc: int, driver_conflicts: list[str], driver_err: str,
-           verdict: "str | None" = "", pins: "list[str] | None" = ()) -> str:
-    """One pull request's status; only `merge` pushes. `verdict` is the merge
-    verdict held at the head (`merge_verdict`: "" none, None unread); `pins`
-    the pin chain still running there (`pins_running`), None when unread."""
+           mergeable_state: "str | None" = None,
+           verdict: "str | None" = "", ci_state: "str | None" = "none",
+           pins: "list[str] | None" = ()) -> str:
+    """One pull request's status; only `merge` pushes. `mergeable_state`, when
+    supplied, must be `dirty`; `verdict` is the merge verdict held at the head
+    (`merge_verdict`: "" none, None unread); `ci_state` is `head_ci_state`
+    ("none" | "active" | "green" | None unread); `pins` the pin chain still
+    running there (`pins_running`), None when unread."""
     if not same_repo:
         return "skip-fork"
     if mergeable is not False:
+        return "skip-not-dirty"
+    if mergeable_state is not None and str(mergeable_state).lower() != "dirty":
         return "skip-not-dirty"
     if contains_main:
         return "skip-contains-main"
@@ -171,11 +181,64 @@ def decide(*, mergeable, same_repo: bool, contains_main: bool,
         return "skip-verdict-unread"
     if verdict:
         return "skip-verdict-held " + verdict
+    if ci_state is None:
+        return "skip-ci-unread"
+    if ci_state == "green":
+        return "skip-already-green"
+    if ci_state == "active":
+        return "skip-ci-active"
     if pins is None:
         return "skip-pins-unread"
     if pins:
         return "skip-pins-running " + ",".join(pins)
     return "merge"
+
+
+#: Statuses where a ci.yml run is queued or running (not held `action_required`).
+ACTIVE_CI_STATUSES = ("queued", "in_progress", "waiting", "pending", "requested")
+
+
+def head_ci_state(repo_slug: str, head: str, api=None) -> "str | None":
+    """Whether `ci.yml` already has a `'green'` (completed success), `'active'`
+    (queued/running, not `action_required`), or `'none'` run at `<head>`; `None`
+    when the runs listing cannot be read whole (owner 2026-12-22)."""
+    api = api or gh_json
+    try:
+        active = False
+        for page in range(1, 11):
+            doc = api(f"repos/{repo_slug}/actions/workflows/ci.yml/runs?head_sha={head}&per_page=100&page={page}")
+            chunk = doc["workflow_runs"]
+            if not isinstance(chunk, list):
+                return None
+            for run_ in chunk:
+                if run_.get("head_sha") != head:
+                    continue
+                status = run_.get("status")
+                if status == "completed" and run_.get("conclusion") == "success":
+                    return "green"
+                if status in ACTIVE_CI_STATUSES:
+                    active = True
+            if len(chunk) < 100:
+                return "active" if active else "none"
+        return None
+    except (RuntimeError, KeyError, TypeError, ValueError):
+        return None
+
+
+def existing_ci_heads(repo_slug: str, lines: list[str], state=head_ci_state) -> list[str]:
+    """The `<branch> <sha>` pairs from `pushed.txt` lines that already have a
+    green or active CI run at `<sha>`. Unread (`None`) is left out so the
+    caller fails open to dispatch for a newly pushed head."""
+    out = []
+    for raw in lines:
+        parts = raw.split()
+        if len(parts) < 2:
+            continue
+        branch, sha = parts[0], parts[1]
+        st = state(repo_slug, sha)
+        if st in ("green", "active"):
+            out.append(f"{branch} {sha}")
+    return out
 
 
 #: The jobs of tests.yml's mutation pin chain; a push to the head cancels them.
@@ -244,16 +307,18 @@ def merge_verdict(repo_slug: str, n: int, head: str, run=None) -> "str | None":
 
 
 def plan_one(repo: str, head: str, main: str, *, mergeable, same_repo: bool,
-             verdict=lambda: None, pins=lambda: None) -> tuple[str, str]:
+             mergeable_state: "str | None" = None,
+             verdict=lambda: None, ci_state=lambda: None, pins=lambda: None) -> tuple[str, str]:
     """(status, merge tree) for one head against `main`, in a checkout of `main`.
-    `verdict()` and then `pins()` are read only when every other condition says
-    merge; a caller that passes none has read neither, which fails closed
-    (skip-verdict-unread, skip-pins-unread)."""
+    `verdict()`, `ci_state()`, and then `pins()` are read only when every other
+    condition says merge; a caller that passes none has read none, which fails
+    closed (skip-verdict-unread, skip-ci-unread, skip-pins-unread)."""
     drivers = driver_paths(repo, main)
     contains = git(repo, "merge-base", "--is-ancestor", main, head, check=False).returncode == 0
     rc0, _, c0, _ = merge_tree(repo, head, main, text_only=sorted(set(drivers.values())))
     rc1, tree, c1, err1 = (1, "", [], "") if not c0 else merge_tree(repo, head, main)
-    facts = dict(mergeable=mergeable, same_repo=same_repo, contains_main=contains,
+    facts = dict(mergeable=mergeable, mergeable_state=mergeable_state,
+                 same_repo=same_repo, contains_main=contains,
                  text_conflicts=c0, drivers=drivers, driver_rc=rc1,
                  driver_conflicts=c1, driver_err=err1)
     status = decide(**facts)
@@ -261,7 +326,10 @@ def plan_one(repo: str, head: str, main: str, *, mergeable, same_repo: bool,
         v = verdict()
         status = decide(**facts, verdict=v)
         if status == "merge":
-            status = decide(**facts, verdict=v, pins=pins())
+            c = ci_state()
+            status = decide(**facts, verdict=v, ci_state=c)
+            if status == "merge":
+                status = decide(**facts, verdict=v, ci_state=c, pins=pins())
     return status, tree
 
 
@@ -296,8 +364,7 @@ def plan_pr(repo_slug: str, p: dict, main: str, repo: str = ".", api=None,
             fetch: bool = True, run=None) -> tuple[str, str, str]:
     """(status, merge tree, head) for one open pull request `p` of the list:
     its mergeable state, its head fetched, `plan_one` with the head's merge
-    verdict read through `run` and its pin chain through `api` -- the one
-    production caller of all three."""
+    verdict read through `run` and its CI state and pin chain through `api`."""
     n = p["number"]
     same = (p["head"].get("repo") or {}).get("full_name") == repo_slug
     if not same:
@@ -306,8 +373,10 @@ def plan_pr(repo_slug: str, p: dict, main: str, repo: str = ".", api=None,
     head = pr["head"]["sha"]
     if fetch:
         git(repo, "fetch", "-q", "--no-tags", "origin", f"+refs/pull/{n}/head:refs/merge-main/{n}")
-    status, tree = plan_one(repo, head, main, mergeable=pr.get("mergeable"), same_repo=True,
+    status, tree = plan_one(repo, head, main, mergeable=pr.get("mergeable"),
+                            mergeable_state=pr.get("mergeable_state"), same_repo=True,
                             verdict=lambda: merge_verdict(repo_slug, n, head, run=run),
+                            ci_state=lambda: head_ci_state(repo_slug, head, api=api),
                             pins=lambda: pins_running(repo_slug, head, api=api))
     return status, tree, head
 
@@ -421,6 +490,26 @@ def self_test() -> int:
           decide(**base, verdict="") == "merge" and decide(**base, verdict="", pins=[]) == "merge")
     check("decide: the earlier refusals still decide first (a clean head is skip-not-dirty, verdict or not)",
           decide(**{**base, "mergeable": True}, verdict="comment 77") == "skip-not-dirty")
+    # Strict DIRTY and already-green/active CI checks (owner 2026-12-22).
+    check("decide: mergeable_state='dirty' still merges (null control)",
+          decide(**base, mergeable_state="dirty") == "merge")
+    for bad_state in ("blocked", "clean", "behind", "unstable", "unknown"):
+        got = decide(**base, mergeable_state=bad_state)
+        check(f"decide: mergeable_state={bad_state!r} is skip-not-dirty",
+              got == "skip-not-dirty", repr(got))
+    check("decide: an already-green head at the same SHA is left alone",
+          decide(**base, ci_state="green") == "skip-already-green",
+          repr(decide(**base, ci_state="green")))
+    check("decide: a head with an active CI run is left alone",
+          decide(**base, ci_state="active") == "skip-ci-active",
+          repr(decide(**base, ci_state="active")))
+    check("decide: an unread CI state fails closed",
+          decide(**base, ci_state=None) == "skip-ci-unread",
+          repr(decide(**base, ci_state=None)))
+    check("decide: ci_state='none' still merges (null control)",
+          decide(**base, ci_state="none") == "merge")
+    check("decide: earlier refusals decide before ci_state (clean head with green CI is skip-not-dirty)",
+          decide(**{**base, "mergeable": True}, ci_state="green") == "skip-not-dirty")
 
     def ran(rc, out):
         return lambda argv: (rc, out)
@@ -514,6 +603,46 @@ def self_test() -> int:
         raise RuntimeError("gh api: HTTP 502")
     check("an unreadable pin chain is None, never an empty (green) list",
           pins_running("o/r", "a" * 40, api=broken) is None)
+    # head_ci_state & existing_ci_heads (owner 2026-12-22).
+    H1 = "a" * 40
+    H2 = "b" * 40
+    def ci_api(pages):
+        def get(path):
+            assert "/actions/workflows/ci.yml/runs?" in path, path
+            pg = int(path.rsplit("page=", 1)[1])
+            return {"workflow_runs": pages[pg - 1] if pg <= len(pages) else []}
+        return get
+    check("head_ci_state: completed success at head reads 'green'",
+          head_ci_state("o/r", H1, api=ci_api([[{"head_sha": H1, "status": "completed", "conclusion": "success"}]]))
+          == "green")
+    for act in ("queued", "in_progress", "waiting", "pending", "requested"):
+        check(f"head_ci_state: status={act!r} at head reads 'active'",
+              head_ci_state("o/r", H1, api=ci_api([[{"head_sha": H1, "status": act, "conclusion": None}]]))
+              == "active")
+    for label, rows in (
+            ("action_required (held)", [{"head_sha": H1, "status": "action_required", "conclusion": None}]),
+            ("completed failure", [{"head_sha": H1, "status": "completed", "conclusion": "failure"}]),
+            ("different SHA green", [{"head_sha": H2, "status": "completed", "conclusion": "success"}]),
+            ("empty list", [])):
+        check(f"head_ci_state: {label} reads 'none'",
+              head_ci_state("o/r", H1, api=ci_api([rows])) == "none")
+    check("head_ci_state: 'green' beats 'active' when both exist at head",
+          head_ci_state("o/r", H1, api=ci_api([[
+              {"head_sha": H1, "status": "in_progress", "conclusion": None},
+              {"head_sha": H1, "status": "completed", "conclusion": "success"}]])) == "green")
+    hundred_other = [{"head_sha": H2, "status": "completed", "conclusion": "failure"} for _ in range(100)]
+    check("head_ci_state: pages past 100 runs to find a green run",
+          head_ci_state("o/r", H1, api=ci_api([hundred_other, [{"head_sha": H1, "status": "completed", "conclusion": "success"}]]))
+          == "green")
+    check("head_ci_state: API error returns None (unread)",
+          head_ci_state("o/r", H1, api=broken) is None)
+    check("head_ci_state: malformed runs page returns None (unread)",
+          head_ci_state("o/r", H1, api=lambda path: {"workflow_runs": None}) is None)
+    ex_states = {"aaa": "green", "bbb": "active", "ccc": "none", "ddd": None}
+    check("existing_ci_heads: records only green and active heads; leaves none and unread to dispatch",
+          existing_ci_heads("o/r", ["fix/a aaa 1 main", "fix/b bbb 2 main", "fix/c ccc 3 main", "fix/d ddd 4 main"],
+                            state=lambda repo, sha: ex_states[sha])
+          == ["fix/a aaa", "fix/b bbb"])
 
     with tempfile.TemporaryDirectory() as td:
         r = os.path.join(td, "r")
@@ -540,28 +669,37 @@ def self_test() -> int:
         Path(r, "led.json").write_text("a\nc\nz\n"); g("commit", "-qam", "m1")
         m1 = g("rev-parse", "HEAD").stdout.strip()
         none = lambda: ""
-        status, tree = plan_one(r, fix, m1, mergeable=False, same_repo=True, verdict=none, pins=lambda: [])
+        no_ci = lambda: "none"
+        status, tree = plan_one(r, fix, m1, mergeable=False, same_repo=True, verdict=none, ci_state=no_ci, pins=lambda: [])
         check("a ledger-only conflict the driver resolves is planned for a merge",
               status == "merge", status)
-        status, _ = plan_one(r, fix, m1, mergeable=False, same_repo=True, verdict=none)
+        status, _ = plan_one(r, fix, m1, mergeable=False, same_repo=True, verdict=none, ci_state=no_ci)
         check("plan_one with no pin read passed fails CLOSED (skip-pins-unread), never as settled",
               status == "skip-pins-unread", status)
-        status, _ = plan_one(r, fix, m1, mergeable=False, same_repo=True, pins=lambda: [])
+        status, _ = plan_one(r, fix, m1, mergeable=False, same_repo=True, verdict=none, pins=lambda: [])
+        check("plan_one with no ci_state read passed fails CLOSED (skip-ci-unread)",
+              status == "skip-ci-unread", status)
+        status, _ = plan_one(r, fix, m1, mergeable=False, same_repo=True, ci_state=no_ci, pins=lambda: [])
         check("plan_one with no verdict read passed fails CLOSED (skip-verdict-unread)",
               status == "skip-verdict-unread", status)
 
         def unasked():
-            raise AssertionError("the pin chain was read for a head its verdict already keeps")
+            raise AssertionError("the pin chain or CI state was read for a head its verdict already keeps")
         status, _ = plan_one(r, fix, m1, mergeable=False, same_repo=True,
-                             verdict=lambda: "comment 5", pins=unasked)
-        check("a driver-resolvable head holding its merge verdict is left untouched, its pins unread",
+                             verdict=lambda: "comment 5", ci_state=unasked, pins=unasked)
+        check("a driver-resolvable head holding its merge verdict is left untouched, its pins and CI state unread",
               status == "skip-verdict-held comment 5", status)
         # THE PRODUCTION WIRE (review of #2297, M11): plan_pr is run()'s one
         # per-PR step; its pin read goes through the same api as its PR read.
-        def bot_api(jobs, runs_pages=None):
+        def bot_api(jobs, runs_pages=None, ci_runs=None, mergeable_state=None):
             def get(path):
                 if path.endswith("/pulls/7"):
-                    return {"number": 7, "mergeable": False, "head": {"sha": fix}}
+                    doc = {"number": 7, "mergeable": False, "head": {"sha": fix}}
+                    if mergeable_state is not None:
+                        doc["mergeable_state"] = mergeable_state
+                    return doc
+                if "/actions/workflows/ci.yml/runs?" in path:
+                    return {"workflow_runs": ci_runs if ci_runs is not None else []}
                 if "/actions/runs?" in path:
                     pg = int(path.rsplit("page=", 1)[1])
                     pages = runs_pages or [[{"id": 5, "status": "in_progress"}]]
@@ -578,6 +716,22 @@ def self_test() -> int:
         got = plan_pr("o/r", listed, m1, r, api=bot_api([{"name": "tests / mutation-pins (3)", "status": "completed"}]),
                       fetch=False, run=no_v)
         check("... and the same head with its chain settled merges (null control)", got[0] == "merge", repr(got[0]))
+        got = plan_pr("o/r", listed, m1, r, fetch=False, run=no_v,
+                      api=bot_api([], ci_runs=[{"head_sha": fix, "status": "completed", "conclusion": "success"}]))
+        check("plan_pr: an already-green head at the same SHA is skipped (skip-already-green)",
+              got[0] == "skip-already-green", repr(got[0]))
+        got = plan_pr("o/r", listed, m1, r, fetch=False, run=no_v,
+                      api=bot_api([], ci_runs=[{"head_sha": fix, "status": "in_progress", "conclusion": None}]))
+        check("plan_pr: a head with an active CI run is skipped (skip-ci-active)",
+              got[0] == "skip-ci-active", repr(got[0]))
+        got = plan_pr("o/r", listed, m1, r, fetch=False, run=no_v,
+                      api=bot_api([], mergeable_state="blocked"))
+        check("plan_pr: mergeable=False with mergeable_state='blocked' is skipped (skip-not-dirty)",
+              got[0] == "skip-not-dirty", repr(got[0]))
+        got = plan_pr("o/r", listed, m1, r, fetch=False, run=no_v,
+                      api=bot_api([], mergeable_state="dirty"))
+        check("plan_pr: mergeable=False with mergeable_state='dirty' still merges (null control)",
+              got[0] == "merge", repr(got[0]))
         check("plan_pr asks the verdict of the listed pull request's number", asked and set(asked) == {"7"},
               repr(asked))
         got = plan_pr("o/r", listed, m1, r, fetch=False,
@@ -596,14 +750,14 @@ def self_test() -> int:
                                   runs_pages=[hundred, [{"id": 5, "status": "in_progress"}]]))
         check("the runs read pages past the first 100 runs (the Tests run on page 2 still holds the head)",
               got[0] == "skip-pins-running tests / mutation-autofix", repr(got[0]))
-        status, _ = plan_one(r, fix, m1, mergeable=False, same_repo=True, verdict=none,
+        status, _ = plan_one(r, fix, m1, mergeable=False, same_repo=True, verdict=none, ci_state=no_ci,
                              pins=lambda: ["mutation-pins (1)"])
         check("the same head with its pin chain running is not merged (plan_one asks the chain)",
               status == "skip-pins-running mutation-pins (1)", status)
 
         def never():
             raise AssertionError("the pin chain was read for a head that does not merge anyway")
-        status, _ = plan_one(r, m1, m1, mergeable=False, same_repo=True, pins=never)
+        status, _ = plan_one(r, m1, m1, mergeable=False, same_repo=True, ci_state=never, pins=never)
         check("the chain is read only for a head every other condition would merge (no API call otherwise)",
               status == "skip-contains-main", status)
         sha = commit_merge(r, tree, fix, m1)
@@ -731,10 +885,21 @@ def main(argv: list[str]) -> int:
     r.add_argument("--main", required=True)
     r.add_argument("--pushed-file")
     r.add_argument("--dry-run", action="store_true")
+    ec = sub.add_parser("existing-ci")
+    ec.add_argument("--repo", required=True)
+    ec.add_argument("--pushed-file", required=True)
+    ec.add_argument("--out", required=True)
     a = ap.parse_args(argv[1:])
     if shutil.which("gh") is None:
         print("merge_main_bot: gh is not on PATH", file=sys.stderr)
         return 1
+    if a.cmd == "existing-ci":
+        lines = Path(a.pushed_file).read_text().splitlines()
+        present = existing_ci_heads(a.repo, lines)
+        Path(a.out).write_text("".join(f"{ln}\n" for ln in present))
+        print(f"MERGE-MAIN: {len(present)} of {len([l for l in lines if l.strip()])} "
+              "pushed head(s) already have a green or active CI run")
+        return 0
     return run(a.repo, a.main, dry_run=a.dry_run, pushed_file=a.pushed_file)
 
 

@@ -94,6 +94,7 @@ import tempfile
 import threading
 import time
 import tokenize
+from collections.abc import Mapping
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timezone
 from pathlib import Path
@@ -209,9 +210,32 @@ def _indent(s: str) -> str:
 # `-5.0 <= value` could tighten to `<` and the ledger still read that line as
 # accounted for. tvofi priced it and ruled "enable now" (2026-10-02): every
 # diff that adds or edits a one-line ordering comparison now owes a pin.
+# EXCEPT_OFF and WHILE_OFF (#4574) sit in LISTED first to price stock (271 and
+# 23 sites at 8178ae9f36) without raising max_unpinned_sites before the owner
+# rules on promotion to RATCHETED.
+# Declared not-reached list: multiline `except (...)` headers (0 at 8178ae9f36)
+# and `ast.Assert` (22 total, 19 dark: 14 `is not None` -- 13 narrowing plus
+# assistant.py:231 -- and 5 construction/schema invariants at
+# assistant.py:228,234,240, pv_forecast.py:289, replay_doc.py:442).
 RATCHETED = frozenset(("CLAMP_DROP", "GUARD_OFF", "RAISE_DEL", "RETURN_DEL",
                        "BOOLOP", "CONST", "CMP_BOUND"))
-LISTED = RATCHETED
+LISTED = RATCHETED | frozenset(("EXCEPT_OFF", "WHILE_OFF"))
+
+
+def _cut(line: str, start: int | None = None, end: int | None = None) -> str:
+    """`line` between two AST column offsets, which count UTF-8 bytes.
+
+    Every operator that cuts a line by a column offset cuts through here: a
+    character slice is wrong after any non-ASCII character."""
+    return line.encode()[start:end].decode()
+
+
+def _splice(line: str, node: ast.expr, new: str) -> str:
+    """`line` with the one-line `node` replaced by `new`."""
+    return (_cut(line, end=node.col_offset) + new
+            + _cut(line, start=node.end_col_offset))
+
+
 _BOUND_FLIP = {ast.Lt: ("<", "<="), ast.LtE: ("<=", "<"),
                ast.Gt: (">", ">="), ast.GtE: (">=", ">")}
 
@@ -219,19 +243,29 @@ _BOUND_FLIP = {ast.Lt: ("<", "<="), ast.LtE: ("<=", "<"),
 def _bound_mutants(node: ast.Compare, line: str):
     """Each ordering operator of a one-line comparison, its bound moved by one.
 
-    The operator's text is the gap between its two operands (offsets are UTF-8
-    bytes), so a chain's second `<=` is rewritten in place and never its first.
+    The operator's text is the gap between its two operands, so a chain's
+    second `<=` is rewritten in place and never its first.
     """
-    raw = line.encode()
     left = node.left
     for op, right in zip(node.ops, node.comparators):
         flip = _BOUND_FLIP.get(type(op))
-        gap = raw[left.end_col_offset:right.col_offset].decode()
+        gap = _cut(line, left.end_col_offset, right.col_offset)
         if flip and gap.strip(" \t()") == flip[0]:
-            yield (raw[:left.end_col_offset].decode()
+            yield (_cut(line, end=left.end_col_offset)
                    + gap.replace(flip[0], flip[1], 1)
-                   + raw[right.col_offset:].decode())
+                   + _cut(line, start=right.col_offset))
         left = right
+
+
+def _except_off_line(node: ast.ExceptHandler, line: str, ln: int,
+                     lines: list[str]) -> str | None:
+    """Replace a single-line except header's type with `()`, keeping `as err`."""
+    if node.type is None:
+        m = re.match(r"^(\s*except)(\s*:)", line)
+        return m and m.group(1) + " ()" + line[m.end(1):]
+    if not _one_line(node.type, lines) or node.type.lineno != ln:
+        return None
+    return _splice(line, node.type, "()")
 
 
 def candidates(path: Path, kinds: frozenset = RATCHETED, src: str | None = None):
@@ -240,13 +274,17 @@ def candidates(path: Path, kinds: frozenset = RATCHETED, src: str | None = None)
     Seven ratcheted operators, each a change a careless edit could really make:
     a clamp dropped, a guard switched off, a raise or a return removed, a
     conjunction weakened, a module constant doubled, a comparison bound moved
-    by one.
+    by one. `EXCEPT_OFF` and `WHILE_OFF` are generated only when named in
+    `kinds` (listed only until promoted to `RATCHETED`).
     """
-    return (m for m in _generate(path, "CMP_BOUND" in kinds, src)
+    return (m for m in _generate(path, "CMP_BOUND" in kinds, src,
+                                 except_off="EXCEPT_OFF" in kinds,
+                                 while_off="WHILE_OFF" in kinds)
             if m["kind"] in kinds)
 
 
-def _generate(path: Path, bounds: bool, src: str | None = None):
+def _generate(path: Path, bounds: bool, src: str | None = None,
+              except_off: bool = False, while_off: bool = False):
     src = path.read_text() if src is None else src
     lines = src.splitlines()
     try:
@@ -254,11 +292,17 @@ def _generate(path: Path, bounds: bool, src: str | None = None):
     except SyntaxError:
         return
     sole = set()
+    trailing_reraise: set[int] = set()
     for node in ast.walk(tree):
         for field in ("body", "orelse", "finalbody"):
             body = getattr(node, field, None)
             if isinstance(body, list) and len(body) == 1:
                 sole.add(body[0].lineno)
+        if isinstance(node, ast.Try) and node.handlers:
+            last = node.handlers[-1]
+            if (len(last.body) == 1 and isinstance(last.body[0], ast.Raise)
+                    and last.body[0].exc is None):
+                trailing_reraise.add(id(last))
 
     try:
         rel = str(path.relative_to(ROOT))
@@ -276,13 +320,12 @@ def _generate(path: Path, bounds: bool, src: str | None = None):
             continue
         if (isinstance(node, ast.Call) and _one_line(node, lines)
                 and len(node.args) >= 2 and _clamp_call(node.func)):
-            # The node is on one line, so its segment is a slice of that line
-            # (offsets are UTF-8 bytes). ast.get_source_segment re-splits the
-            # whole file per call: 94 of 98 profiled inventory seconds.
-            raw = line.encode()
-            seg = raw[node.col_offset:node.end_col_offset].decode()
+            # The node is on one line, so its segment is a slice of that line.
+            # ast.get_source_segment re-splits the whole file per call: 94 of
+            # 98 profiled inventory seconds.
+            seg = _cut(line, node.col_offset, node.end_col_offset)
             a0 = node.args[0]
-            arg0 = (raw[a0.col_offset:a0.end_col_offset].decode()
+            arg0 = (_cut(line, a0.col_offset, a0.end_col_offset)
                     if a0.lineno == ln and a0.end_lineno == ln else None)
             if seg and arg0 and seg in line and line.count(seg) == 1:
                 yield dict(kind="CLAMP_DROP", file=rel, line=ln, old=line,
@@ -296,7 +339,18 @@ def _generate(path: Path, bounds: bool, src: str | None = None):
                 and node.test.lineno == ln and kw in ("if", "elif")):
             yield dict(kind="GUARD_OFF", file=rel, line=ln, old=line,
                        new=_indent(line) + kw + " False"
-                       + line[node.test.end_col_offset:])
+                       + _cut(line, start=node.test.end_col_offset))
+        if (except_off and isinstance(node, ast.ExceptHandler)
+                and id(node) not in trailing_reraise):
+            new = _except_off_line(node, line, ln, lines)
+            if new is not None:
+                yield dict(kind="EXCEPT_OFF", file=rel, line=ln, old=line,
+                           new=new)
+        if (while_off and isinstance(node, ast.While)
+                and _one_line(node.test, lines) and node.test.lineno == ln
+                and kw == "while"):
+            yield dict(kind="WHILE_OFF", file=rel, line=ln, old=line,
+                       new=_splice(line, node.test, "False"))
         if isinstance(node, (ast.Raise, ast.Return)) and _one_line(node, lines):
             if ln in sole:
                 continue
@@ -336,8 +390,14 @@ def _generate(path: Path, bounds: bool, src: str | None = None):
         new_val = "1.0" if v == 0 else repr(
             round(v * 2, 6) if isinstance(v, float) else v * 2
         )
-        yield dict(kind="CONST", file=rel, line=ln, old=line,
-                   new=head + "=" + tail[: m.start()] + new_val + tail[m.end():])
+        new = head + "=" + tail[: m.start()] + new_val + tail[m.end():]
+        try:
+            ast.parse(new)
+        except SyntaxError:
+            # `_NUM` stops inside `0xFF` and `2e-5`: replace the whole literal.
+            if node.value.lineno == ln and _one_line(node.value, lines):
+                new = _splice(line, node.value, new_val)
+        yield dict(kind="CONST", file=rel, line=ln, old=line, new=new)
 
 
 # -------------------------------------------------------------------- scope
@@ -481,6 +541,28 @@ DEFAULT_SCRIPTS = default_scripts()
 REF_DRIVEN = ("tests/env_drift.py", "tests/stress.py")
 
 
+# Drivers that check nothing without a variable naming a toolchain:
+# typing_ruler.py runs its mypy census only under HPO_TYPING_PYTHON, and unset it
+# passes every mutant. Rows already recording its kills stay as measured.
+ENV_DRIVEN = {"tests/typing_ruler.py": "HPO_TYPING_PYTHON"}
+
+
+def drivable(allow: list[str], ref: str | None,
+             env: Mapping[str, str]) -> list[str]:
+    """`allow` less the drivers that can check nothing here, each named."""
+    keep = []
+    for s in allow:
+        var = ENV_DRIVEN.get(s)
+        why = (f"{var} is unset, so it checks no mutant"
+               if var and not env.get(var) else
+               ref_skip_reason(ref, ROOT) if s in REF_DRIVEN else None)
+        if why:
+            print(f"  SKIP {s} ({why})")
+        else:
+            keep.append(s)
+    return keep
+
+
 def gate_ref(scope: str, base: str) -> str | None:
     """The ref tests/run.sh would compare this tree against."""
     env = os.environ.get("GOLDEN_REF", "").strip()
@@ -528,7 +610,7 @@ def drive_spec(script: str, ref: str | None) -> tuple[list[str], dict[str, str]]
     env_drift.py is the drift step and takes its ref after --all
     (tests/run.sh lane_golden); stress.py reads GOLDEN_REF from the
     environment, as the gate exports it. Every other recorded script runs
-    bare, and so does env_drift.py when no ref survived the skip check.
+    bare. env_drift.py falls back to `--all origin/main` when no ref survived the skip check.
     """
     if script == "tests/env_drift.py":
         return ["--all", ref or "origin/main"], {}
@@ -542,8 +624,8 @@ def drive_spec(script: str, ref: str | None) -> tuple[list[str], dict[str, str]]
 # A survivor is not automatically a defect (#1217, D3-07): a mutant measured
 # EQUIVALENT to its original -- no input can tell the two apart -- cannot be
 # killed by any check, so counting it as a gap makes the recorded fraction
-# read worse than the suite is. The marks live in tests/mutation_budgets.json
-# under "survivor_triage", keyed by the site's content anchor (see
+# read worse than the suite is. The marks live one file per mark under
+# tests/mutation_ledger/survivor_triage/, keyed by the site's content anchor (see
 # `anchor_sites` below) and pinned to the exact `old` line text the triage was
 # made on: an entry whose file, enclosing def, operator OR line text no longer
 # matches is not applied, because a mark must not outlive the line it explains.
@@ -2413,8 +2495,8 @@ def cap_problem(where: str, table: object, key: str, *, integer: bool = False,
 
     The class this closes (#1583's review): Python's json reads ``NaN``,
     ``Infinity``, ``-Infinity`` and ``1e999`` as floats without complaint, and
-    every comparison against NaN is False -- ``current > nan`` never fires and
-    ``raw < nan`` never fires -- so a cap edited to NaN was an unlimited raise
+    every comparison against NaN is False. Neither ``current > nan`` nor
+    ``raw < nan`` ever fires, so a cap edited to NaN was an unlimited raise
     that this script printed as ``ok cut_views 110 <= nan``. Infinity passes
     by arithmetic. The other spellings fail differently per script and none of
     them says why: a string crashed one comparison and ``float()``-coerced in
@@ -2934,7 +3016,7 @@ def driver_order(rel: str, drivers: list[str], seconds: dict[str, float],
     in `rel`, that chance read off the ledger's measured kills (`killed_by`) --
     the file's own, shrunk toward the whole ledger's so a file with none still
     has one, and never zero. Cheapest-first alone drove every cheap driver
-    before tests/features.py, which holds 197 of the ledger's 232 kills.
+    before tests/features.py, which held 197 of 232 kills originally (4,194 of 10,718 killed_by files at this merge base).
 
     Order cannot change a verdict: a mutant is killed iff SOME driver kills it
     and LIVES only once every driver ran (`drive_pool`). Only which driver is
@@ -3857,7 +3939,7 @@ def deferred_drivers(needed: list[str], scope: str) -> list[str]:
     kill or LIVES verdict moves. What can move is the headline: when no mutant
     reaches it, a red or timed-out baseline (INCONCLUSIVE, exit 0) or a killed
     null control (REFUSED, exit 1) now leaves the table PASSED (exit 0), with a
-    line naming the driver as never run. --scope full keeps the eager refusal.
+    line naming the driver as never run. --scope full defers EXCLUSIVE drivers via SCOPE_DEFERRED.
     """
     return [s for s in needed if s in EXCLUSIVE and scope == "changed"]
 
@@ -3954,7 +4036,7 @@ def recorded_seconds() -> dict[str, float]:
 #: `--drain` directory the `mutation-ledger` artifact already carries. A data
 #: file, not a policy one: it holds one script's wall-clock seconds in the
 #: 3-worker pool, the cost `driver_timeout` must bound but the solo recording
-#: in tests/closures.json cannot state (RCA-1565-mutation-timeouts).
+#: in tests/closures_recorded/ cannot state (RCA-1565-mutation-timeouts).
 POOL_SECONDS_NAME = "pool_seconds.json"
 
 
@@ -4088,7 +4170,7 @@ class Deferred(Exception):
 # The pin drive's fixture: the driver seconds the two overrun incidents paid
 # (tests.yml's baseline lines on #1779 and #1887: features.py 563 s,
 # env_drift.py 484 s, entities.py 108 s), and the ledger's kill pattern --
-# features.py holds 197 of the ledger's 232 kills, so every site's likeliest
+# features.py held 197 of 232 kills in the incident-time pattern this fixture models (4,194 of 10,718 killed_by files at this merge base), so every site's likeliest
 # killer is its costliest driver.
 SELFTEST_COST = {"tests/features.py": 563.0, "tests/env_drift.py": 484.0,
                  "tests/entities.py": 108.0, "tests/finite_boundary.py": 42.0,
@@ -4479,7 +4561,7 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     # The deterministic inventory + completeness ledger (#1412). Source-only:
     # no clone, no baseline, no solve, and it covers the WHOLE tree -- the
-    # 3816 sites the sampled pool never draws. It runs before the sample
+    # 11,746 inventory sites at this merge base, including those the sampled pool never draws. It runs before the sample
     # because the ratchet is over the whole tree, not over the diff's pool.
     form = ledger_form_problems(budgets) + layout_problems()
     if form:
@@ -4569,12 +4651,7 @@ def main(argv: list[str] | None = None) -> int:
     # anything here: drop it from the net now, so it never costs a baseline
     # that would then be red for the environment rather than for the code.
     ref = gate_ref(args.scope, args.base)
-    for s in list(allow):
-        if s in REF_DRIVEN:
-            why_skip = ref_skip_reason(ref, ROOT)
-            if why_skip:
-                allow.remove(s)
-                print(f"  SKIP {s} ({why_skip})")
+    allow = drivable(allow, ref, os.environ)
     plan = None
     if args.pin_killed:
         pin_head = _rev(ROOT, "HEAD") or ""
@@ -4861,6 +4938,8 @@ def main(argv: list[str] | None = None) -> int:
             except SyntaxError:
                 # A mutant that cannot run reports as a survivor, and a survivor
                 # reads as a finding about production. W5-G7 t5 measured two.
+                print(f"  GENERATOR FAULT {triage_key(mut)}: the mutant does "
+                      f"not parse and is not driven: {mut['new'].strip()}")
                 results.append((mut, "SKIP-UNPARSEABLE"))
                 continue
             mutated[id(mut)] = "".join(lines)

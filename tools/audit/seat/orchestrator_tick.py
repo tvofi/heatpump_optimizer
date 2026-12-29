@@ -5,7 +5,7 @@
         [--queue FILE] [--train-log FILE] [--workers-file FILE]
         [--roster-file PATH | --roster-ref GITREF [--roster-path PATH]]
         [--mandate-id N]
-        [--stall-hours H] [--behind-max N] [--only TRAIN,PRS,WORKERS,PLAN,MAIN]
+        [--stall-hours H] [--behind-max N] [--only TRAIN,PRS,ETA,WORKERS,PLAN,MAIN,STATE,REPLAN,CARRY]
         [--json]
     python3 tools/audit/seat/orchestrator_tick.py --self-test
 
@@ -108,11 +108,13 @@ prints the empty dispatch list and exits 0.
 from __future__ import annotations
 
 import argparse
+import contextlib
 import datetime
 import fnmatch
 import functools
 import hashlib
 import importlib.util
+import io
 import json
 import os
 import re
@@ -153,10 +155,6 @@ CODEOWNERS = ".github/CODEOWNERS"
 OWNER = "@tvofi"
 #: Per-item API caps: a tick must stay cheap steady-state; when an item's
 #: candidates exceed the cap it says so and takes the oldest first.
-CAP_MERGES = 10
-#: unrecorded()'s first-parent window: four commits per merge checked, room for
-#: the direct pushes (stamps) that share main's line and owe no comment.
-UNRECORDED_SCAN = 4 * CAP_MERGES
 CAP_CLOSES = 10
 CAP_REVIEWS = 10
 #: The mandate-window warning fires inside this remaining time.
@@ -339,6 +337,12 @@ class Tick:
         r = subprocess.run(["git", *argv], cwd=self.checkout,
                            capture_output=True, text=True)
         return r.returncode, r.stdout + r.stderr
+
+    def git_read(self, *a: str) -> tuple[int, str]:
+        """(rc, stdout) by the approval gate's one reader, never `git`, whose answer has stderr behind it."""
+        if self._git is not None:
+            return self._git(list(a))
+        return _module("budget_raise_gate_tick", "tools/policy/budget_raise_gate.py").git_reader(self.checkout)(*a)
 
     def proc(self, pattern: str) -> list[tuple[int, str]]:
         if self._proc is not None:
@@ -776,6 +780,9 @@ class Tick:
             now = getattr(self, "now", None) or datetime.datetime.now(datetime.timezone.utc)
             for text in lg.record_owed(prs, now):
                 self.line(S, text, flag=True)
+        now = getattr(self, "now", None) or datetime.datetime.now(datetime.timezone.utc)
+        for text in mint_unfired_alerts(self.bus_state, now):
+            self.line(S, text, flag=True)
 
     # ------------------------------------------------------- OWED buckets
     def _parked(self) -> "dict[int, str]":
@@ -1225,7 +1232,8 @@ class Tick:
                 if argv[:1] == ["gh"]:
                     return self.gh(argv[1:])
                 return self.git(argv[1:]) if argv[:1] == ["git"] else (1, "the tick runs gh and git only")
-            self._mt = mt.Train(self.repo, Path("."), None, "", (), 0, run=run, log=lambda _m: None)
+            self._mt = mt.Train(self.repo, Path("."), None, "", (), 0, run=run, log=lambda _m: None,
+                                git_read=self.git_read)
             tip = getattr(self, "_main_sha", "")  # the pass's own read; MAIN re-reads these runs as a 304
             self._main_at = functools.cache(lambda: self._mt.main_reading(self.check_runs(tip) if mt.is_sha(tip) else None))
         return self._mt
@@ -1434,7 +1442,7 @@ class Tick:
         if lines is None:
             self.unreadable(S, "CODEOWNERS at origin/main", "git show failed")
             return
-        checked = 0
+        checked, fetched = 0, False
         for pr in sorted(prs, key=lambda p: p.get("createdAt") or ""):
             n, head = pr["number"], pr.get("headRefOid") or ""
             files = (self._files or {}).get(n)
@@ -1465,10 +1473,17 @@ class Tick:
                           flag=True)
                 continue
             last = mine[-1]
-            if last["commit_id"] != head:
+            try:  # the gates' one rule for a review on another commit
+                # against an old main a merge of the new one reads as edited
+                fetched = fetched or self.git(["fetch", "-q", "origin", "main"])[0] == 0
+                g = _module("budget_raise_gate_tick", "tools/policy/budget_raise_gate.py")
+                ok, why = g.approval_carries(last["commit_id"], head, "origin/main", self.git_read)
+            except Exception as e:  # fail closed: an unread carry is none
+                ok, why = False, f"the carry could not be read ({type(e).__name__})"
+            if not ok:
                 self.line(S, f"#{n}: stale {OWNER} review (at "
                              f"{last['commit_id'][:12]}, head {head[:12]}) -- "
-                             "re-point the owner review at the head", flag=True)
+                             f"re-point the owner review at the head: {why}", flag=True)
             live = getattr(self, "_mandate_live", None)
             m = MANDATE_CITE.search(last.get("body") or "")
             if live and m and int(m.group(1)) != int(live):
@@ -2323,38 +2338,54 @@ class Tick:
         return merges
 
     def unrecorded(self, S: str, since: str) -> None:
-        """Merges on main with no record-issue comment carrying the merge sha: the
-        record beat's other half. Every merge owes one, a record merge too
-        (the orchestrator writes one after each). The newest CAP_MERGES merges
-        among main's last UNRECORDED_SCAN first-parent commits, read through
-        `merges` -- so a single-parent `<title> (#N)` merge counts, which
-        `git log --merges` never listed. Cap 10 search calls, stated in the body."""
-        got = self.merges(S, "recent merge commits",
-                          [f"-{UNRECORDED_SCAN}", "origin/main"])
-        if got is None:
+        """Merges on main since the last `v*` stamp tag with no record-issue
+        comment matching `record_beat.thread_holds`: leading `Merged #<pr> `
+        and the full 40-character merge sha. Every merge owes one, a record
+        merge too. Reads the record issue's comment thread once rather than
+        calling `search/issues` per merge, so no CAP_MERGES ceiling drops
+        older misses."""
+        code, tag = self.git(["describe", "--tags", "--abbrev=0",
+                              "--match", "v*", "origin/main"])
+        tag = tag.strip()
+        if code or not tag:
+            self.unreadable(S, "last stamp tag for unrecorded merges",
+                            tag[-80:])
             return
-        unrec, capped = [], False
-        for sha in [m["merge_sha"] for m in got][:CAP_MERGES]:
-            if len(unrec) >= CAP_MERGES:
-                capped = True
-                break
-            # GitHub search is GET-only: the -f POST form 404s, so the
-            # method is stated and the self-test's gh stub asserts it.
-            code2, o2 = self.gh(["api", "--method", "GET", "search/issues",
-                                 "--jq", ".total_count",
-                                 "-f", f"q={sha} repo:{self.repo} is:issue in:comments"])
-            if code2:
-                self.unreadable(S, f"record search for {sha[:12]}",
-                                o2.strip()[-80:])
-                break
-            if o2.strip() == "0":
-                unrec.append(sha[:12])
+        got = self.merges(S, "merges since last stamp", [f"{tag}..origin/main"])
+        if got is None or not got:
+            return
+        g = _module("budget_raise_gate_tick", "tools/policy/budget_raise_gate.py")
+        if g is None:
+            self.unreadable(S, "record issue id",
+                            "budget_raise_gate.py not importable")
+            return
+        rec_id = g.RECORD_ISSUE
+        code2, o2 = self.gh(["api", "--paginate", "--slurp",
+                             f"repos/{self.repo}/issues/{rec_id}/comments"
+                             "?per_page=100"])
+        if code2:
+            self.unreadable(S, f"#{rec_id}'s comments for unrecorded merges",
+                            o2.strip()[-80:])
+            return
+        try:
+            comments = [c for page in json.loads(o2) for c in page
+                        if isinstance(c, dict)]
+        except (ValueError, TypeError) as e:
+            self.unreadable(S, f"#{rec_id}'s comments for unrecorded merges",
+                            str(e)[:80])
+            return
+        by_pr: dict[int, list[str]] = {}
+        for c in comments:
+            body = c.get("body") or ""
+            m_rec = re.match(r"^Merged #(\d+) ", body)
+            if m_rec:
+                by_pr.setdefault(int(m_rec.group(1)), []).append(body)
+        unrec = [m["merge_sha"][:12] for m in got
+                 if not any(m["merge_sha"] in b
+                            for b in by_pr.get(int(m["number"]), ()))]
         if unrec:
             self.line(S, "record beat owed: state_docs.py --push + record-issue "
                          "comment for " + ", ".join(unrec), flag=True)
-        if capped:
-            self.line(S, f"unrecorded-merge check capped at {CAP_MERGES}; "
-                         "older merges unchecked this tick")
 
     def closes(self, S: str, since: str) -> None:
         """Declared Closes vs actually closed, per PR merged in the last 24h
@@ -2407,10 +2438,10 @@ class Tick:
 
     # -------------------------------------------------------------- REPLAN
     #: A brief path token: a tree path a brief_lint-resolvable citation has
-    #: to look like (slash + known top level, extension or trailing slash).
+    #: to look like: a known top level, a slash, then path characters.
     BRIEF_PATH = re.compile(
         r"\b((?:tests|tools|dev|custom_components|docs|\.github|\.claude)"
-        r"/[\w./-]+)")#: Relative path extraction reused in the docstring example.
+        r"/[\w./-]+)")
     STOP_LINE = re.compile(r"TRAIN STOPPED (\w+): #(\d+)")
     #: The stall class that eats afternoons: green+verdicted queue entries
     #: with no live train and no main progress for this long.
@@ -2989,6 +3020,62 @@ def check(label: str, arms: list[tuple[str, bool]]) -> tuple[int, int]:
     return len(arms), sum(1 for _, ok in arms if not ok)
 
 
+def mint_unfired_alerts(bus_state: str, now: datetime.datetime, max_age_s: int = 300) -> "list[str]":
+    """P847: emit MINT-UNFIRED once for any MINTED nonce in mint-events.jsonl aged >= max_age_s
+    with no MINT-CONFIRMED/FIRED/MINT-CANCELLED/VERDICT-RETURNED event."""
+    events_path = Path(bus_state) / "mint-events.jsonl"
+    if not events_path.is_file():
+        return []
+    dispatched: set[str] = set()
+    disp_path = Path(bus_state) / "dispatched"
+    if disp_path.is_file():
+        for line in disp_path.read_text(encoding="utf-8", errors="replace").splitlines():
+            parts = line.split()
+            if len(parts) >= 4:
+                dispatched.add(parts[3])
+    minted: dict[str, tuple[datetime.datetime, object, str]] = {}
+    settled: set[str] = set()
+    for line in events_path.read_text(encoding="utf-8", errors="replace").splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            row = json.loads(line)
+        except ValueError:
+            continue
+        ev = row.get("event")
+        nonce = str(row.get("nonce") or "")
+        if not nonce:
+            continue
+        if ev in ("MINT-CONFIRMED", "FIRED", "MINT-CANCELLED", "VERDICT-RETURNED", "MINT-UNFIRED"):
+            settled.add(nonce)
+        elif ev == "MINTED":
+            try:
+                ts = datetime.datetime.fromisoformat(str(row.get("ts") or "").replace("Z", "+00:00"))
+                if ts.tzinfo is None:
+                    ts = ts.replace(tzinfo=datetime.timezone.utc)
+                minted[nonce] = (ts, row.get("pr"), str(row.get("head") or ""))
+            except ValueError:
+                continue
+    alerts: list[str] = []
+    new_rows: list[str] = []
+    now_iso = now.astimezone(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    for nonce, (ts, pr, head) in minted.items():
+        if nonce in settled:
+            continue
+        age_s = (now - ts).total_seconds()
+        if age_s < max_age_s:
+            continue
+        in_disp = "yes" if nonce in dispatched else "no"
+        alerts.append(f"MINT-UNFIRED: #{pr} {head[:8]} nonce={nonce[:8]} {int(age_s // 60)}m (in_dispatched={in_disp})")
+        new_rows.append(json.dumps({"ts": now_iso, "event": "MINT-UNFIRED", "pr": pr, "head": head, "nonce": nonce}))
+    if new_rows:
+        with events_path.open("a", encoding="utf-8") as fh:
+            for r in new_rows:
+                fh.write(r + "\n")
+    return alerts
+
+
 def self_test() -> int:
     total = failed = 0
     g = _module("budget_raise_gate_tick", "tools/policy/budget_raise_gate.py")
@@ -3034,7 +3121,8 @@ def self_test() -> int:
              graphql=None, procs=None, body_upd=None,
              head_commit_at=None, open_issues="", grep_rows=None,
              plan_text="", bus_refs=None, bus_rc=0, policy_now=None,
-             policy_state=None, codeowners_text=None, **kw) -> Tick:
+             policy_state=None, codeowners_text=None, stamp_tag="v10.0.0",
+             record_comments=None, record_rc=0, **kw) -> Tick:
         """A Tick over stubbed gh/git/proc; everything defaults to all-clear."""
         prs = prs if prs is not None else []
         runs_at, states, bodies = runs_at or {}, states or {}, bodies or {}
@@ -3056,6 +3144,10 @@ def self_test() -> int:
             gh.on((f"pulls/{pr} ", "--jq", ".head.sha"), out=head)
         for n, body in bodies.items():
             gh.on((f"view {n} ", "--jq", ".body"), out=body)
+        if record_comments is not None or record_rc:
+            rec_id = _module("budget_raise_gate_tick", "tools/policy/budget_raise_gate.py").RECORD_ISSUE
+            gh.on(lambda argv, n=rec_id: any(f"issues/{n}/comments?per_page=100" in a and "since=" not in a for a in argv),
+                  rc=record_rc, out="API error" if record_rc else json.dumps(record_comments))
         if with_mandate and gate_ok:
             gh.on("issues/201/comments", out=json.dumps([[MAN]])).on("/comments?per_page", out="[[]]")
         gh.on("rate_limit", out=json.dumps({"remaining": rate[0],
@@ -3108,12 +3200,13 @@ def self_test() -> int:
                out=codeowners_text or "/CLAUDE.md @tvofi\n")
         git.on(f"origin/main:{HANDOVER}", out=f"updated-for: {handover}\n")
         git.on(("--first-parent", "--since=24 hours ago"), out=fp_log(merges24))
+        git.on(("describe", "--tags", "--abbrev=0", "--match", "v*", "origin/main"),
+               rc=0 if stamp_tag else 128, out=stamp_tag or "fatal: No names found")
+        if stamp_tag:
+            git.on(("--first-parent", f"{stamp_tag}..origin/main"), out=fp_log(merges))
         # `--merges` keeps two-parent commits only, as git does: the reading
         # unrecorded() replaced, in either log form, sees no squash merge
         two = "\n".join(l for l in merges.splitlines() if l[41:].startswith("Merge "))
-        git.on(lambda argv: "--merges" in argv and "--first-parent" in argv
-               and f"-{UNRECORDED_SCAN}" in argv, out=fp_log(two))
-        git.on(("--first-parent", f"-{UNRECORDED_SCAN}"), out=fp_log(merges))
         git.on(("--merges", "--format=%H %s"), out=two)
         git.on(("--first-parent",), out=fp_log(rows))
         git.on(("cat-file", "-e"), rc=1)  # rows missing unless a stub says otherwise
@@ -3530,6 +3623,49 @@ def self_test() -> int:
         ])
         total, failed = total + a, failed + f
 
+        # the grace window: no new CI, inside it and past it
+        gfile = Path(str(wfile) + ".grace")
+        gfile.write_text(json.dumps([
+            {"seat": name, "pr": 21, "head": H2, "agent_kind": "fixer",
+             "dispatched_at": iso(NOW - datetime.timedelta(hours=h))}
+            for name, h in (("inside", 0.2), ("past", 1.0))]))
+        old = NOW - datetime.timedelta(hours=2)
+        t = tick(workers=str(gfile),
+                 runs_at={H2: [run_obj("tests", started=old, done=old)]},
+                 states={21: ("open", H2)})
+        t.workers()
+        txt = [l["text"] for l in t.sections["WORKERS"]]
+        a, f = check("WORKERS grace", [
+            ("inside the window reads the grace line",
+             any(x.startswith("inside: OK") and "CI grace" in x for x in txt)),
+            ("past the window reads STALLED?",
+             any(x.startswith("past: STALLED?") for x in txt)),
+        ])
+        total, failed = total + a, failed + f
+
+        # main() passes --grace-hours to the Tick it builds
+        seen: list = []
+
+        class _SpyTick(Tick):
+            def run(self, only=None):
+                seen.append(self.grace_hours)
+                return {}
+
+        real_tick, real_argv = Tick, sys.argv
+        globals()["Tick"] = _SpyTick
+        try:
+            for extra in (["--grace-hours", "5"], []):
+                sys.argv = [SELF, "--json", *extra]
+                with contextlib.redirect_stdout(io.StringIO()):
+                    main()
+        finally:
+            globals()["Tick"], sys.argv = real_tick, real_argv
+        a, f = check("main --grace-hours", [
+            ("--grace-hours 5 reaches Tick.grace_hours", seen[:1] == [5.0]),
+            ("null control: without the flag it is 0.5", seen[1:] == [0.5]),
+        ])
+        total, failed = total + a, failed + f
+
         # ---- PLAN ----
         rfile.write_text(json.dumps({"groups": [
             {"group": "A", "resume": {"stage": "done"}},
@@ -3851,7 +3987,7 @@ def self_test() -> int:
         t = tick(handover=old, behind_handover=3,
                  rows="Merge pull request #77 from tvofi/x",
                  merges=f"{'d' * 40} Merge pull request #78 from tvofi/y",
-                 search_counts={"d" * 40: 0},
+                 record_comments=[[]],
                  files="dev/programme/delivery/9.md")
         t.state()
         a, f = check("STATE stale", [
@@ -3906,43 +4042,78 @@ def self_test() -> int:
         ])
         total, failed = total + a, failed + f
 
-        # ---- unrecorded-merge all-clear (search finds every sha) ----
+        # ---- unrecorded-merge all-clear (record issue holds every merge line) ----
+        rec_id = g.RECORD_ISSUE if g is not None else 3394
+        d_sha = "d" * 40
         t = tick(handover=old, behind_handover=3,
-                 merges=f"{'d' * 40} Merge pull request #78 from tvofi/y",
-                 search_counts={"d" * 40: 1})
+                 merges=f"{d_sha} Merge pull request #78 from tvofi/y",
+                 record_comments=[[{"body": f"Merged #78 {d_sha} (G). Closed issues: none. Leaves #{rec_id} open."}]])
         t.state()
-        legacy = t._gh(["api", "--method", "GET", "search/issues", "--jq", ".total_count", "-f", "q=d type:comment"])
         a, f = check("unrecorded all-clear", [
             ("recorded merge not flagged", not any("record beat owed"
                                                    in x["text"]
                                                    for x in t.findings)),
-            ("the record search reads (is:issue in:comments): no UNREADABLE record search",
-             not any("record search" in x["text"] for x in t.findings)
-             and any(f"q={'d' * 40} repo:{t.repo} is:issue in:comments" in c for c in t._gh.calls)),
-            ("null control: the type:comment form is GitHub's 422 in the stub, which the tick prints UNREADABLE",
-             legacy[0] == 1 and "422" in legacy[1]),
+            ("reads the record issue's full comment thread once, never search/issues",
+             not any("record search" in x["text"] or "UNREADABLE" in x["text"] for x in t.findings)
+             and any(any(f"issues/{rec_id}/comments?per_page=100" in a and "since=" not in a for a in c)
+                     for c in t._gh.calls)
+             and not any("search/issues" in c for c in t._gh.calls)),
         ])
         total, failed = total + a, failed + f
 
-        # ---- unrecorded: a single-parent `<title> (#N)` merge owes a #201 comment ----
+        # ---- unrecorded: a single-parent `<title> (#N)` merge owes a record-issue comment ----
         sq, mc, dp = "e" * 40, "d" * 40, "c" * 40
         lines = (f"{sq} record: delivery rows for #2397 (autofix) (#2413)\n"
                  f"{mc} Merge pull request #78 from tvofi/y\n"
                  f"{dp} v7.0.1: stamp")
         t = tick(handover=old, behind_handover=3, merges=lines,
-                 search_counts={sq: 0, mc: 1, dp: 0})
+                 record_comments=[[{"body": f"Merged #78 {mc} (G)."},
+                                   {"body": f"Correction: Merged #2413 {sq} (no-group)."},
+                                   {"body": f"Merged #24130 {sq} (no-group)."}]])
         t.state()
         owed = [x["text"] for x in t.findings if "record beat owed" in x["text"]]
         t2 = tick(handover=old, behind_handover=3, merges=lines,
-                  search_counts={sq: 1, mc: 1, dp: 0})
+                  record_comments=[[{"body": f"Merged #2413 {sq} (no-group)."},
+                                    {"body": f"Merged #78 {mc} (G)."}]])
         t2.state()
         a, f = check("unrecorded single-parent", [
-            ("a single-parent `(#N)` merge with no #201 comment is named; a "
-             "recorded merge and a direct push are not",
+            ("a single-parent `(#N)` merge with no matching leading line is named; a "
+             "recorded merge, a direct push, a quoted line and #24130 are not",
              owed == ["record beat owed: state_docs.py --push + record-issue comment for "
                       + sq[:12]]),
             ("null control: every merge recorded names none",
              not any("record beat owed" in x["text"] for x in t2.findings)),
+        ])
+        total, failed = total + a, failed + f
+
+        # ---- unrecorded: whole window since last stamp (no 10-merge cap) ----
+        win_shas = [f"{i:02x}" + "a" * 38 for i in range(1, 16)]
+        win_merges = [f"{sha} Merge pull request #{100 + i} from tvofi/b{i}"
+                      for i, sha in enumerate(win_shas, 1)]
+        win_comments = [[{"body": f"Merged #{100 + i} {sha} (G)."}
+                         for i, sha in enumerate(win_shas[:14], 1)]]
+        t_win = tick(handover=old, behind_handover=15, merges="\n".join(win_merges),
+                     record_comments=win_comments)
+        t_win.state()
+        t_win_ok = tick(handover=old, behind_handover=15, merges="\n".join(win_merges),
+                        record_comments=[win_comments[0] + [{"body": f"Merged #115 {win_shas[14]} (G)."}]])
+        t_win_ok.state()
+        t_bad_c = tick(handover=old, behind_handover=1, merges=win_merges[0], record_rc=1)
+        t_bad_c.state()
+        t_bad_tag = tick(handover=old, behind_handover=1, merges=win_merges[0], stamp_tag="",
+                         record_comments=[[]])
+        t_bad_tag.state()
+        a, f = check("unrecorded full window", [
+            ("the 15th (oldest) unrecorded merge since the last stamp is still flagged",
+             any("record beat owed" in x["text"] and win_shas[14][:12] in x["text"]
+                 for x in t_win.findings)
+             and not any(win_shas[0][:12] in x["text"] for x in t_win.findings)),
+            ("null control: all 15 recorded flags none",
+             not any("record beat owed" in x["text"] for x in t_win_ok.findings)),
+            ("an unreadable record-issue thread is UNREADABLE, never clean",
+             any("UNREADABLE" in x["text"] and f"#{rec_id}" in x["text"] for x in t_bad_c.findings)),
+            ("an unreadable stamp tag is UNREADABLE, never clean",
+             any("UNREADABLE" in x["text"] and "stamp tag" in x["text"] for x in t_bad_tag.findings)),
         ])
         total, failed = total + a, failed + f
 
@@ -4007,6 +4178,62 @@ def self_test() -> int:
                      for x in t.findings) == want),
             ])
             total, failed = total + a, failed + f
+
+        # ---- an owner review on another commit whose diff is unchanged ----
+        def carried_git(tree):
+            base = git_factory(files="tools/audit/seat/x.py",
+                               show={"origin/main:" + CODEOWNERS: "/tools/ @tvofi\n"})
+
+            def git(argv):
+                if argv[:1] == ["cat-file"] or argv[:2] == ["merge-base", "--is-ancestor"]:
+                    return 0, ""
+                if argv[:1] == ["merge-tree"]:
+                    return 0, V + "\n"
+                if argv[:1] == ["rev-parse"]:
+                    return 0, tree + "\n"
+                return base(argv)
+            return git
+
+        def raising_git(argv):
+            if argv[:1] == ["show"]:
+                return carried_git(V)(argv)
+            raise OSError("no git")
+
+        for label, git, want in (("a carrying approval", carried_git(V), False),
+                                 ("a moved tree", carried_git(H1), True),
+                                 ("a raising git", raising_git, True)):
+            t = tick(prs=[pr_obj(50, H1)], runs_at={H1: [run_obj("tests")]},
+                     reviews={50: rv_old})
+            t.checkout = str(version)
+            t._files = {50: ["tools/audit/seat/x.py"]}
+            t._git = git
+            t.owner_reviews("PRS", [{"number": 50, "headRefOid": H1,
+                                     "createdAt": iso(NOW)}])
+            a, f = check("owner review carry", [
+                (f"{label}: stale {'flagged' if want else 'not flagged'}",
+                 any("stale" in x["text"] for x in t.findings) == want),
+            ])
+            total, failed = total + a, failed + f
+
+        # The same line through the tick's own reader, over a real merge whose
+        # driver writes to stderr. origin moved after this clone last fetched it,
+        # so the tick must fetch it: against the old one the merge reads as edited.
+        with tempfile.TemporaryDirectory() as d:
+            shas = mt.noisy_driver_merge(d, {CODEOWNERS: "/tools/ @tvofi\n"}, stale=True)
+            for name, want in (("merged", False), ("edited", True)):
+                head = shas[name]
+                t = tick(prs=[pr_obj(50, head)], runs_at={head: [run_obj("tests")]}, checkout=d,
+                         reviews={50: [dict(rv_old[0], commit_id=shas["approved"])]})
+                t._git = None  # the real runner
+                t._files = {50: ["tools/audit/seat/x.py"]}
+                t.owner_reviews("PRS", [pr_obj(50, head)])
+                lines = [x["text"] for x in t.findings if "stale" in x["text"]]
+                a, f = check(f"owner review, real git with a driver on stderr: {name}", [
+                    (f"stale {'flagged' if want else 'not flagged'}", len(lines) == int(want)),
+                    ("the train this tick builds reads the same checkout and says the same",
+                     t._train()._carries_to(head)(shas["approved"])[0] is not want),
+                    ("the driver did write", "noisy driver" in shas["stderr"])])
+                total, failed = total + a, failed + f
 
         # ---- mandate expiry warning ----
         if gate_ok:
@@ -4348,7 +4575,7 @@ def self_test() -> int:
                                   ("non-required red", [run_obj("tests"),
                                                         run_obj("codeql", conclusion="failure")], False)):
             t = tick(prs=[pr_obj(71, H1)], runs_at={H1: runs},
-                     bodies={71: "## Red checks\n\ntests: x\ncodeql: x\n"})
+                     bodies={71: "## Red checks\n\nnone\n"})
             t.one_pr("PRS", pr_obj(71, H1), None, ["tests"])
             a, f = check(f"K15 (d) PRS {label}", [
                 (f"NOT REVIEWABLE {'present' if want else 'absent'}",
@@ -4381,7 +4608,7 @@ def self_test() -> int:
             t = tick(prs=[pr_obj(74, H1)], required_names=("tests", "pr-contract"),
                      runs_at={H1: [run_obj("tests"), run_obj("pr-contract", conclusion=concl),
                                    run_obj("codeql", conclusion="failure")]},
-                     bodies={74: "## Red checks\n\npr-contract: x\ncodeql: x\n"})
+                     bodies={74: "## Red checks\n\ncodeql: x\n"})
             req = t.required("PRS")
             t.one_pr("PRS", pr_obj(74, H1), None, req)
             nr = [x["text"] for x in t.findings if x["text"].startswith("#74: NOT REVIEWABLE")]
@@ -4401,7 +4628,7 @@ def self_test() -> int:
                                       ("an unread classify keeps it", _stop, ["gate"])):
                 mt.Train.classify_at = stub
                 t = tick(prs=[pr_obj(77, H1)], runs_at={H1: [run_obj("gate", conclusion="failure")]},
-                         bodies={77: "## Red checks\n\ngate: x\n"})
+                         bodies={77: "## Red checks\n\nnone\n"})
                 t.one_pr("PRS", pr_obj(77, H1), None, ["gate"])
                 line = [l["text"] for l in t.sections["PRS"] if l["text"].startswith("#77 [")]
                 raised = [x["text"] for x in t.findings if x["text"].startswith(("#77: NOT REVIEWABLE", "#77: gate race"))]
@@ -4433,7 +4660,10 @@ def self_test() -> int:
                 ("null: no raise in the diff", (), "tools/x.py\n", False, (own,)),
                 ("null (#3073): the gate also failed a SKIPPED unit", (), f"{bud}\ntools/x.py\n", False,
                  (own, "tests / browser: SKIPPED (this run)"))):
+            _gr = [x for x in json.loads(mt.REQUIRED_CONTEXTS.read_text())["gate_required"]
+                   if x != RAISE and x not in extra_red]
             runs = [run_obj("gate", conclusion="failure"), run_obj(RAISE, conclusion="failure"),
+                    *(run_obj(x) for x in _gr),
                     *(run_obj(x, conclusion="failure") for x in extra_red)]
             t = tick(prs=[pr_obj(75, H1)], required_names=("gate",), runs_at={H1: runs},
                      gh_extra=[(f"actions/jobs/{runs[0]['id']}/logs", 0, glog(*why))],
@@ -4460,7 +4690,7 @@ def self_test() -> int:
             runs = [run_obj("gate", conclusion="failure")] + (
                 [run_obj("coverage", status="in_progress", conclusion=None, started=NOW)] if sib else [])
             t = tick(prs=[pr_obj(76, H1)], required_names=("gate",), runs_at={H1: runs},
-                     bodies={76: "## Red checks\n\ngate: x\n"})
+                     bodies={76: "## Red checks\n\nnone\n"})
             t.one_pr("PRS", pr_obj(76, H1), None, t.required("PRS"))
             txt = [x["text"] for x in t.findings]
             gr = [x for x in txt if x.startswith("#76: gate race at")]
@@ -4475,9 +4705,9 @@ def self_test() -> int:
         # flipped; null: #80's red only at the head is NOT REVIEWABLE under both. e1/e2: main's tip read once.
         import head_ready as hr
         _dec, r_ = hr.decide, (lambda x, c="success": run_obj(x, conclusion=c))
-        flip = tuple((c, {**v, "review": (hr.READY, None)}) if c == "inherited-named" else (c, v) for c, v in hr.TABLE)
+        refr = tuple((c, hr._NR("red-inherited")) if c == "inherited-named" else (c, v) for c, v in hr.TABLE)
         try:
-            for label, table, want79 in (("row R today", None, ["red-inherited)"]), ("row R flipped", flip, [])):
+            for label, table, want79 in (("row R today (ruling 2026-12-22)", None, []), ("row R refusing copy (null)", refr, ["red-inherited)"])):
                 hr.decide = _dec if table is None else (lambda f, s, table=table: _dec(f, s, table))
                 t = tick(prs=[pr_obj(79, H2), pr_obj(80, V)], runs_at={H2: [r_("tests", "failure"), r_("closures")],
                          V: [r_("tests"), r_("closures", "failure")], H1: [r_("tests", "failure"), r_("closures")]},
@@ -5134,16 +5364,16 @@ def self_test() -> int:
             ])
             total, failed = total + a, failed + f
 
-        # ---- search method: the GET stub answers; a POST-form call would
-        # have hit the 404 stub and reported UNREADABLE instead ----
+        # ---- record-issue thread read: paginated read finds an unrecorded merge ----
         t = tick(handover="e" * 40, behind_handover=3,
                  merges=f"{'d' * 40} Merge pull request #78 from tvofi/y",
-                 search_counts={"d" * 40: 0})
+                 record_comments=[[]])
         t.state()
-        a, f = check("search GET", [
-            ("record beat found via GET (no 404 unreadable)",
+        rec_id = _module("budget_raise_gate_tick", "tools/policy/budget_raise_gate.py").RECORD_ISSUE
+        a, f = check("record thread read", [
+            ("record beat found via record-issue comments (no unreadable)",
              any("record beat owed" in x["text"] for x in t.findings)
-             and not any("UNREADABLE" in x["text"] and "record search"
+             and not any("UNREADABLE" in x["text"] and f"#{rec_id}"
                          in x["text"] for x in t.findings)),
         ])
         total, failed = total + a, failed + f
@@ -6060,6 +6290,24 @@ def self_test() -> int:
                  not one_pg and one is not None and len(one) == 100),
             ])
             total, failed = total + a, failed + f
+            # P847: MINT-UNFIRED 5-min alarm over mint-events.jsonl / dispatched (fires once per nonce)
+            with tempfile.TemporaryDirectory() as mb:
+                mbp = Path(mb)
+                (mbp / "dispatched").write_text("7 " + "a" * 40 + " rev nold0000 2026-12-22T00:00:00Z -\n", encoding="utf-8")
+                (mbp / "mint-events.jsonl").write_text("\n".join([
+                    json.dumps({"ts": "2026-12-22T00:00:00Z", "event": "MINTED", "pr": 7, "head": "a" * 40, "nonce": "nold0000"}),
+                    json.dumps({"ts": "2026-12-22T00:04:00Z", "event": "MINTED", "pr": 8, "head": "b" * 40, "nonce": "nyng0000"}),
+                    json.dumps({"ts": "2026-12-22T00:00:00Z", "event": "MINTED", "pr": 9, "head": "c" * 40, "nonce": "ncnf0000"}),
+                    json.dumps({"ts": "2026-12-22T00:01:00Z", "event": "MINT-CONFIRMED", "pr": 9, "head": "c" * 40, "nonce": "ncnf0000"}),
+                ]) + "\n", encoding="utf-8")
+                tnow = datetime.datetime(2026, 12, 22, 0, 6, 0, tzinfo=datetime.timezone.utc)
+                al1 = mint_unfired_alerts(mb, tnow)
+                al2 = mint_unfired_alerts(mb, tnow)
+                a, f = check("P847 mint_unfired_alerts flags unconfirmed nonces >= 300s once and ignores recent/confirmed", [
+                    ("flags only nold0000 with in_dispatched=yes and does not re-emit",
+                     len(al1) == 1 and "MINT-UNFIRED: #7" in al1[0] and "in_dispatched=yes" in al1[0] and al2 == []),
+                ])
+                total, failed = total + a, failed + f
         finally:
             if saved_state is None:
                 os.environ.pop("HPO_STATE_DIR", None)
@@ -6120,7 +6368,7 @@ def main() -> int:
              roster_ref=a.roster_ref, roster_path=a.roster_path,
              mandate_id=a.mandate_id,
              mandate_since_days=a.mandate_since_days,
-             stall_hours=a.stall_hours, behind_max=a.behind_max,
+             stall_hours=a.stall_hours, grace_hours=a.grace_hours, behind_max=a.behind_max,
              carry_last=a.carry_last, fired_log=a.fired_log, payload_dir=a.payload_dir)
     rep = t.run(only)
     print(json.dumps(rep, indent=1) if a.json else render(rep))

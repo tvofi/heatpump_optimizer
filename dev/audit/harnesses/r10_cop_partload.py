@@ -7,32 +7,32 @@ Synthetic throughout; no private data, no heat meter. The tree's own COP law
 (``ThermalModel.compute_cop``) has no power argument, so a synthetic install
 built from it measures a part-load effect of exactly zero by construction.
 The plant here is therefore independent of that law: one vapour-compression
-cycle at a fixed fraction of Carnot, whose condensing temperature sits above
-the supply water by ``Q / UA_COND`` and whose evaporating temperature sits
-below the air by ``Q_evap / UA_EVAP``, plus a constant auxiliary draw (fan,
+cycle at a fixed fraction of Carnot. Its condensing temperature sits above
+the supply water by ``Q / UA_COND`` and its evaporating temperature sits
+below the air by ``Q_evap / UA_EVAP``. It adds a constant auxiliary draw (fan,
 controls). The cycle fraction is calibrated so the plant equals the model's
 COP at the band's midpoint; only ratios are printed. Four parts:
 
 1. ``partload``: COP against electrical power across the configured band at a
    fixed lift (outdoor 5 degC, supply water 35 degC), as a ratio to the
    band's best, on every plant of the sensitivity grid (UA_COND, UA_EVAP,
-   aux). ``null``: an infinite-UA, zero-aux plant must read 1.000 at every
-   power, or the instrument invents the effect.
+   aux). Control ``null``: an infinite-UA, zero-aux plant must read 1.000 at
+   every power, or the instrument invents the effect.
 2. ``burst``: the supply-temperature rise of a burst at ``p_max`` over a step
    at ``p_min`` at a fixed return (30 degC) and water flow, and the COP that
-   rise costs through the tree's own ``flow_lift_factor``. ``null``: equal
-   powers rise 0 K.
+   rise costs through the tree's own ``flow_lift_factor``. Control ``null``:
+   equal powers rise 0 K.
 3. ``solves`` (skipped with ``--no-solves``): R10-SETPOINT-BOOST's 16
    synthetic installs at its spread and flat price days, solved by the tree
    with no term (``d=0``; its plan sha1 is the byte-identity null across
-   trees) and, where the tree has the term, at the central plant's own derate.
-   Each published space plan is re-priced on the central plant: the share of
-   planned heat the plant would not deliver, the cost per delivered kWh, and
-   its gain over a counterfactual delivering the same plant heat at one
-   constant power. ``gain`` > 0 means the shaped plan beats the flat one with
-   the part-load physics charged against it; the flat-price day is the null,
-   where shaping buys no price and the term's cost is all that is left.
-   ``term vs none`` is the term's effect on cost per delivered kWh.
+   trees). Where the tree has the term, it solves at the central plant's own derate.
+   Each published space plan is re-priced on the central plant. It reports
+   undelivered heat share, cost per delivered kWh, and gain over a flat-power
+   counterfactual delivering the same heat. Metric ``gain`` > 0 means the
+   shaped plan beats the flat one with part-load physics charged against it.
+   The flat-price day is the null, where shaping buys no price and the term's
+   cost is all that is left. Comparison ``term vs none`` is the term's effect
+   on cost per delivered kWh.
 """
 from __future__ import annotations
 

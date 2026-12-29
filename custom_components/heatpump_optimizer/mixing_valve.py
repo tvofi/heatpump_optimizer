@@ -3,11 +3,10 @@
 Backlog item 29. Kept free of Home Assistant imports so it can be unit-tested
 directly, the same way `manual_plan` and `external_heat` are.
 
-**Why this module exists.** The thermal model hard-wires the heat drawn from the
-buffer tank to equal the heat the pump puts in -- `q_rad + q_floor` is
-`rad_fraction * P` plus `(1 - rad_fraction) * P`, which is `P` exactly -- so the
-tank can only ever cool. That is a fair model of a system with *no valve*, where
-whatever the pump makes goes straight to the emitters.
+**Why this module exists.** Without a valve, the thermal model hard-wires the
+heat drawn from the buffer tank to equal pump output (`rad_fraction * P` plus
+`(1 - rad_fraction) * P`), so the tank can only cool. With a throttling valve,
+the model draws by temperature instead.
 
 A mixing valve is precisely the component that breaks it. The valve throttles
 delivery to what the house is asking for, and the surplus has nowhere to go but
@@ -23,7 +22,10 @@ from __future__ import annotations
 
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from .inputs import SetpointGrid
 
 # --- Modes -----------------------------------------------------------------
 #
@@ -71,9 +73,19 @@ WRITE_TARGET_INDOOR = "indoor"
 WRITE_TARGET_FLOW = "flow"
 WRITE_TARGET_KINDS: tuple[str, ...] = (WRITE_TARGET_INDOOR, WRITE_TARGET_FLOW)
 
+
+def flow_needs_two_zone(kind: str | None, two_zone: bool) -> bool:
+    """A flow target on one zone, which nobody writes: the coordinator's refusal and the model's field alike."""
+    return kind == WRITE_TARGET_FLOW and not two_zone
+
 def is_throttling(mode: str | None) -> bool:
     """Whether this mode has a valve that limits delivery."""
     return (mode or MODE_NONE) in THROTTLING_MODES
+
+
+def buffer_modelled(two_zone: bool, mode: str | None) -> bool:
+    """Whether the thermal model advances the buffer tank (two-zone or valved single-zone)."""
+    return bool(two_zone) or is_throttling(mode)
 
 
 def flow_setpoint(
@@ -111,10 +123,9 @@ def flow_setpoint(
     temperatures; the effective proportional gain is the emitter UA itself,
     in kW/K, which no step length can distort.
     """
-    q_hold = max(
-        0.0, heat_loss_coefficient * max(0.0, target_temp - outdoor_temp) - free_heat_kw
-    )
-    return target_temp + q_hold / max(emitter_ua, 1e-6)
+    dt = target_temp - outdoor_temp
+    q_hold = heat_loss_coefficient * (dt if dt > 0.0 else 0.0) - free_heat_kw
+    return target_temp + (q_hold if q_hold > 0.0 else 0.0) / (emitter_ua if emitter_ua > 1e-6 else 1e-6)
 
 
 def target_above_comfort(target: float, comfort_ceiling: float) -> bool:
@@ -130,11 +141,13 @@ def target_above_comfort(target: float, comfort_ceiling: float) -> bool:
 
 
 def audit_target(notices: Any, hass: Any, params: Any) -> None:
-    """Raise or clear the repair for a valve target above the comfort ceiling."""
+    """Raise or clear the repairs for a valve target above the comfort ceiling, and for a circuit that takes the water of a store
+    that also makes the hot water with no valve between. What is hot enough for the tap then heats that circuit's rooms too."""
     target, ceiling = params.mixing_valve_target, params.comfort_ceiling
     high = target_above_comfort(target, ceiling)
     notices.report(hass, "valve_target_above_comfort", (target, ceiling) if high else None,
                    {"target": f"{target:g}", "ceiling": f"{ceiling:g}"} if high else None)
+    notices.report(hass, "combi_store_direct_slab", True if params.dhw_store.combi and not params.combi_store_limited else None)
 
 
 def emitter_delivery(*, mix_temp: float, zone_temp: float, ua: float) -> float:
@@ -225,15 +238,19 @@ class ValveTarget:
 
     async def command(
         self, target_c: float, arm: Callable[[], Awaitable[bool]],
-        send: Callable[[float], Awaitable[str | None]],
+        send: Callable[[float], Awaitable[str | None]], grid: SetpointGrid | None = None,
     ) -> bool:
         """Dedupe against the last write, arm, send, record; True when a write was attempted.
 
+        On ``grid``, the entity's step and range, before the dedup, so the record is the
+        value sent (D16-s1-02); down, as the target caps what the valve delivers.
         Skipped when ``target_c`` moved by less than ``epsilon_k``
         (flash wear on every cycle) or when
         ``arm``, which arms the entity's restore, refuses. ``send`` answers
         ``None`` when written, else why not, kept as ``problem``.
         """
+        if grid is not None:
+            target_c = grid.bounded(target_c, rounding="down")
         if self.commanded_c is not None and abs(target_c - self.commanded_c) < self.epsilon_k:
             return False
         if not await arm():
@@ -246,3 +263,12 @@ class ValveTarget:
     def handed_back(self) -> None:
         """A restore wrote the entity's baseline: no target stands."""
         self.commanded_c = None
+
+
+def can_schedule_store(params: Any) -> bool:
+    """Whether a hold schedule can be written to a real buffer store (#4586)."""
+    return bool(
+        params.mixing_valve_mode == MODE_SMART_WRITE
+        and params.valve_write_configured
+        and params.buffer_is_store
+    )

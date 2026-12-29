@@ -32,6 +32,9 @@
 # Anything else (a bracketed merge suffix, unbalanced brackets, a bracketed
 # tail whose class is not `[a-z-]+: <reason>`) is refused unchanged: dropping a
 # suffix from a merge would be lossy, and push-verdict's own refusal names the rest.
+# A `blocked` class word that policy_lint.mjs --verdict-class does not pass is posted as
+# written, since the reviewer has ended, and named:
+#   cloud_relay: VERDICT-CLASS #<pr> <head40> <word>: <the tool's last line>
 #
 # --watch is the orchestrator's poll loop: every N seconds (default 120) it runs
 # the probe arm, `git ls-remote origin 'refs/heads/probe/*'`. A ref that is not
@@ -285,11 +288,40 @@ relay() { # <pr> <nonce> <head> [<topic>]: with a topic, the verdict was returne
       fi
     fi
     rkey="$ref $sha $cl"
-    cls=$(python3 -I "$HERE/merge_train.py" classify "$cl" --repo "${HPO_RELAY_REPO:-tvofi/heatpump_optimizer}" --pr "$pr" 2>&1); crc=$?
+    local cls_err cerr
+    cls_err=$(mktemp) || cls_err=/dev/null
+    cls=$(python3 -I "$HERE/merge_train.py" classify "$cl" --repo "${HPO_RELAY_REPO:-tvofi/heatpump_optimizer}" --pr "$pr" --stage train --json 2>"$cls_err"); crc=$?
+    cerr=$(cat "$cls_err" 2>/dev/null || true)
+    [ "$cls_err" = /dev/null ] || rm -f "$cls_err"
+    local jwaits jreds
+    jwaits=$(printf '%s' "$cls" | python3 -I -c 'import json,sys
+try:
+ d=json.loads(sys.stdin.read())
+ if isinstance(d,dict) and d.get("schema")==1:
+  w=", ".join(d.get("waits") or []) or d.get("cause") or "none"
+  print("OK:"+w)
+except Exception: pass' 2>/dev/null || true)
+    jreds=$(printf '%s' "$cls" | python3 -I -c 'import json,sys
+try:
+ d=json.loads(sys.stdin.read())
+ if isinstance(d,dict) and d.get("schema")==1:
+  rs=d.get("reds") or {}
+  parts=[]
+  for k,v in sorted(rs.items()):
+   if isinstance(v,dict):
+    parts.append(k+"="+str(v.get("class","?"))+"("+str(v.get("source","?"))+")")
+   else:
+    parts.append(k+"="+str(v))
+  print("OK:"+", ".join(parts) if parts else "OK:"+(d.get("cause") or "red"))
+except Exception: pass' 2>/dev/null || true)
     case $crc in
       0|4) pending_red_clear "$state" "$rkey"; echo "cloud_relay: pending-ci draft for #$pr: CI at $cl is now GREEN (classify rc $crc)$carried; relaying" ;;
-      3) pending_red_clear "$state" "$rkey"; echo "cloud_relay: HELD-PENDING-CI #$pr $cl: $(sed -n 's/^WAIT *//p' <<< "$cls" | head -n 1) (classify WAIT); the draft posts when CI is green"; return 75 ;;
-      1) reds=$(sed -n 's/^RED *//p' <<< "$cls" | head -n 1); seen=$(pending_red_seen "$state" "$rkey")
+      3) pending_red_clear "$state" "$rkey"
+         if [[ $jwaits == OK:* ]]; then echo "cloud_relay: HELD-PENDING-CI #$pr $cl: ${jwaits#OK:} (classify WAIT); the draft posts when CI is green"
+         else [ -z "$cerr" ] || cls="${cls:+$cls$'\n'}$cerr"; echo "cloud_relay: HELD-PENDING-CI #$pr $cl: $(awk '/^WAIT */{sub(/^WAIT */,""); print; exit}' <<< "$cls") (classify WAIT); the draft posts when CI is green"; fi
+         return 75 ;;
+      1) if [[ $jreds == OK:* ]]; then reds=${jreds#OK:}; else [ -z "$cerr" ] || cls="${cls:+$cls$'\n'}$cerr"; reds=$(awk '/^RED */{sub(/^RED */,""); print; exit}' <<< "$cls"); fi
+        seen=$(pending_red_seen "$state" "$rkey")
         if [ -n "$seen" ] && [ $(($(date +%s) - seen)) -ge "$redsecs" ]; then  # mut:pendingredbound
           echo "cloud_relay: OWED re-dispatch #$pr $cl"
           die "CI has read RED at $cl since $(date -u -d "@$seen" +%FT%TZ) with no check running ($reds; classify RED): a pending-ci draft is not posted over a red"; return
@@ -311,12 +343,19 @@ relay() { # <pr> <nonce> <head> [<topic>]: with a topic, the verdict was returne
     echo "cloud_relay: review/$pr already carries this verdict's tree (tip ${tip:0:12}); $ref $sha recorded as relayed, nothing pushed"
     return 0
   fi
+  # THE CLASS WORD (#4511) is named, never refused: the reviewer has ended and cannot repost, so the
+  # verdict is posted as written. `merge` carries none.
+  if [[ $first == "Fix review: blocked "* ]]; then
+    local word; read -r _ _ _ _ word _ <<< "$first"; word=${word%:}
+    out=$(node "$HERE/../../policy/policy_lint.mjs" --verdict-class "$word" 2>&1) \
+      || echo "cloud_relay: VERDICT-CLASS #$pr $head $word: $(last_line "$out")"
+  fi
   # A push refused non-fast-forward (review/<pr> moved since push-verdict read its tip) is
   # re-applied: push-verdict reads the fresh tip again and appends the same verdict there,
   # never forcing. A fresh tip that already carries this verdict's tree is not re-applied.
   while :; do
     tries=$((tries + 1))
-    out=$(push_run "$pr" "$d/verdict.md" "$d/ev" 2> "$d/push.err") && { cat "$d/push.err" >&2; break; }
+    out=$(HPO_VERDICT_RELAYED=1 push_run "$pr" "$d/verdict.md" "$d/ev" 2> "$d/push.err") && { cat "$d/push.err" >&2; break; }
     cat "$d/push.err" >&2; printf '%s\n' "$out"
     grep -Eq 'non-fast-forward|fetch first' "$d/push.err" || return 1
     if tip=$(review_tip "$pr") && [ -n "$tip" ] && [ "$(git rev-parse "$tip^{tree}")" = "$wt" ]; then
@@ -645,7 +684,22 @@ handoff_level() { # the handoff-no-pr and hold-stale levels, derived from this p
 job_run() { # <job dir> <slot lock|-> <body-only flag> <command...>: one update, its exit code written to <job dir>/status at its end
   local jd=$1 sl=$2 bo=$3 l rc r2; shift 3
   trap ':' TERM INT HUP  # a handler, not an ignore: a stop interrupts this wait, never the update, which inherits no ignored signal
-  HPO_UPDATE_BODY_ONLY=$bo pr_own_group "$@" > "$jd/update.out" 2>&1 & l=$!
+  if [ -n "${PREPR_FULL+x}" ]; then
+    if [ -z "${PREPR_FULL//[[:space:]]/}" ]; then
+      echo "cloud_relay: REFUSE: PREPR_FULL requires a non-empty reason" > "$jd/update.out"
+      [ "$sl" = - ] || rm -rf "$sl"
+      printf '2\n' > "$jd/status.tmp" && mv -f "$jd/status.tmp" "$jd/status"; return 2
+    fi
+    echo "cloud_relay: full prepr opt-in: $PREPR_FULL" > "$jd/update.out"
+    HPO_UPDATE_BODY_ONLY=$bo PREPR_FULL="$PREPR_FULL" pr_own_group env -u PREPR_SKIP_CODE -u PREPR_SKIP_CLOSURES "$@" >> "$jd/update.out" 2>&1 & l=$!
+  elif { [ -n "${PREPR_SKIP_CODE+x}" ] && [ -z "$PREPR_SKIP_CODE" ]; } \
+    || { [ -n "${PREPR_SKIP_CLOSURES+x}" ] && [ -z "$PREPR_SKIP_CLOSURES" ]; }; then
+    echo "cloud_relay: REFUSE: a full prepr run requires PREPR_FULL='<reason>'" > "$jd/update.out"
+    [ "$sl" = - ] || rm -rf "$sl"
+    printf '2\n' > "$jd/status.tmp" && mv -f "$jd/status.tmp" "$jd/status"; return 2
+  else
+    HPO_UPDATE_BODY_ONLY=$bo PREPR_SKIP_CODE="${PREPR_SKIP_CODE:-1}" PREPR_SKIP_CLOSURES="${PREPR_SKIP_CLOSURES:-1}" pr_own_group "$@" > "$jd/update.out" 2>&1 & l=$!
+  fi
   while :; do rc=0; wait "$l" || rc=$?; [ "$rc" -gt 128 ] && kill -0 "$l" 2>/dev/null || break; done
   [ "$rc" -le 128 ] || { r2=0; wait "$l" 2>/dev/null || r2=$?; [ "$r2" = 127 ] || rc=$r2; }
   [ "$sl" = - ] || rm -rf "$sl"  # the slot's tools tree is free once its update has ended
@@ -1292,17 +1346,17 @@ EOF
     git -C "$t/o.git" fetch -qf "$t/pr" "HEAD:refs/heads/probe/rev-9-${n:0:8}"; }
   : > "$t/seen"; vstub=$t/vstub.sh
   printf '#!/bin/sh\nhead -n 1 "$2" > "%s/seen"\n' "$t" > "$vstub"; chmod +x "$vstub"; HPO_RELAY_PUSH=$vstub
-  bl "Fix review: blocked $h [mutation: a fix line deleted]"
+  bl "Fix review: blocked $h [claims: a fix line deleted]"
   chk "a bracketed blocked tail relays" 0 relay 9 $n $h
-  chk "it was rewritten losslessly" 0 test "$(cat "$t/seen")" = "Fix review: blocked $h mutation: a fix line deleted"
-  bl "Fix review: blocked $h [mutation: a fix line deleted]"
+  chk "it was rewritten losslessly" 0 test "$(cat "$t/seen")" = "Fix review: blocked $h claims: a fix line deleted"
+  bl "Fix review: blocked $h [claims: a fix line deleted]"
   out=$(relay 9 $n $h 2>&1); chk "the log line names the rewrite" 0 test "${out#*normalised first line}" != "$out"
-  bl "Fix review: blocked $h mutation: a fix line deleted"
+  bl "Fix review: blocked $h claims: a fix line deleted"
   chk "an unbracketed blocked line relays unchanged (null control)" 0 relay 9 $n $h
-  chk "and is seen unchanged" 0 test "$(cat "$t/seen")" = "Fix review: blocked $h mutation: a fix line deleted"
+  chk "and is seen unchanged" 0 test "$(cat "$t/seen")" = "Fix review: blocked $h claims: a fix line deleted"
   bl "Fix review: merge $h [class: none]"
   chk "a bracketed merge suffix is refused, not stripped" 2 relay 9 $n $h
-  bl "Fix review: blocked $h [mutation: [nested] reason]"
+  bl "Fix review: blocked $h [claims: [nested] reason]"
   chk "a nested bracket is refused" 2 relay 9 $n $h
   bl "Fix review: blocked $h [Mutation: x]"
   chk "a bracketed class outside [a-z-]+ is refused" 2 relay 9 $n $h
@@ -1497,6 +1551,27 @@ EOF
   mk 5 $h $h $n; HPO_RELAY_PUSH=; HPO_RELAY_CONFIRM=$cstub; CONFIRM=1; rm -f "$t/confirmed"
   chk "with the real bus.sh push-verdict the relay passes" 0 relay 5 $n $h
   chk "and confirms the remote tip as carrying its verdict tree" 0 test "$(cat "$t/confirmed" 2>/dev/null)" = "5 $(rtip 5)"
+  # THE CLASS WORD (#4511), through the real bus.sh push-verdict: posted as written, and named.
+  mkw() { # mkw <first line's tail after "Fix review: ">: PR 5's probe ref, its ledgers emptied
+    rm -rf "$t/pr" "$t/state/cloud-relayed"*; throwaway_git_init "$t/pr" -q; mkdir "$t/pr/ev"; echo "$((c=c+1)) $h" > "$t/pr/ev/e"
+    printf 'Fix review: %s\n\nbus-nonce: %s\n' "$1" "$n" > "$t/pr/verdict.md"
+    git -C "$t/pr" add -A; git -C "$t/pr" commit -qm "verdict 5 $h"; git -C "$t/o.git" fetch -qf "$t/pr" "HEAD:refs/heads/probe/rev-5-${n:0:8}"
+    rm -f "$t/confirmed"; out=$(probe_arm 2>&1); }
+  posted5() { [ "$(cat "$t/confirmed" 2>/dev/null)" = "5 $(rtip 5)" ] && [ "$(git -C "$t/o.git" show refs/heads/review/5:VERDICT.md | sed -n 1p)" = "Fix review: $1" ]; }
+  mkw "blocked $h zz-word: x"
+  chk "a relayed zz-word is posted as written, in one pass" 0 posted5 "blocked $h zz-word: x"
+  chk "and named, with the taught list" 0 grep -q "^cloud_relay: VERDICT-CLASS #5 $h zz-word: policy_lint: .*seat-refused" <<< "$out"
+  chk "and no try is spent on it" 0 test ! -s "$t/state/cloud-relayed.tries"
+  chk "and no probe-refused line opens" 1 grep -q "probe-refused" "$LV"
+  mkw "blocked $h test-gap: x"
+  chk "a relayed alias is posted as written" 0 posted5 "blocked $h test-gap: x"
+  chk "and named with its taught word" 0 grep -q "^cloud_relay: VERDICT-CLASS #5 $h test-gap: policy_lint: .*write .mutation-vacuous" <<< "$out"
+  mkw "blocked $h claims: x"
+  chk "a relayed taught word is posted (null control)" 0 posted5 "blocked $h claims: x"
+  chk "and prints no VERDICT-CLASS line" 1 grep -q "VERDICT-CLASS" <<< "$out"
+  mkw "merge $h"
+  chk "a relayed merge is posted (null control)" 0 posted5 "merge $h"
+  chk "and prints no VERDICT-CLASS line: a merge has no class word" 1 grep -q "VERDICT-CLASS" <<< "$out"
   HPO_RELAY_PUSH=$stub; CONFIRM=
   # the probe arm's other refs: any probe/* that is not rev-* is OWED on every pass until disposed
   # The level is <log>.level, rewritten by each pass: appended to the log, every pass's copy
@@ -1586,7 +1661,19 @@ EOF
   unset HPO_RELAY_PRHEAD HPO_RELAY_CARRY
   # PENDING-CI drafts (R10-CLOUD-POOL carry 5): a verdict carrying `pending-ci:` posts only when classify reads its head GREEN.
   rm -f "$t/state/cloud-relayed" "$t/pushed"; HPO_RELAY_PUSH=$stub; CONFIRM=
-  clstub=$t/classify.sh; printf '#!/bin/sh\necho "$@" > "%s/classify.args"\ncase "$(cat "%s/cls")" in 0) echo GREEN;; 3) echo "WAIT tests / fast gate";; 1) echo "RED tests / fast gate red: x";; *) echo boom;; esac\nexit "$(cat "%s/cls")"\n' "$t" "$t" "$t" > "$clstub"; chmod +x "$clstub"
+  clstub=$t/classify.sh
+  cat > "$clstub" <<EOF
+#!/bin/sh
+echo "\$@" > "$t/classify.args"
+case "\$(cat "$t/cls")" in
+  0) printf '%s\n' '{"schema":1,"answer":"ready","cause":"none","exit_code":0,"waits":[],"reds":{}}' ;;
+  3) printf '%s\n' '{"schema":1,"answer":"pending","cause":"checks","exit_code":3,"waits":["tests / fast gate"],"reds":{}}' ;;
+  1) printf '%s\n' '{"schema":1,"answer":"not-ready","cause":"red-introduced","exit_code":1,"waits":[],"reds":{"tests / fast gate":{"class":"introduced","source":"github"}}}' ;;
+  *) echo boom ;;
+esac
+exit "\$(cat "$t/cls")"
+EOF
+  chmod +x "$clstub"
   phh=$t/ph-h.sh; printf '#!/bin/sh\necho %s\n' "$h" > "$phh"; chmod +x "$phh"; phm=$t/ph-m.sh; printf '#!/bin/sh\necho %s\n' "$PH" > "$phm"; chmod +x "$phm"
   mkp() { mk 72 $h $h $n; rm -rf "$t/pr"; throwaway_git_init "$t/pr" -q; mkdir "$t/pr/ev"; echo "pc $h $((c=c+1))" > "$t/pr/ev/e"
     printf 'Fix review: merge %s\n\nbus-nonce: %s\npending-ci: tests / fast gate\n' "$h" "$n" > "$t/pr/verdict.md"
@@ -1595,9 +1682,9 @@ EOF
   echo 3 > "$t/cls"; out=$(relay 72 $n $h 2>&1); rc=$?
   chk "a pending-ci draft over a WAIT head is held (rc 75), one HELD-PENDING-CI line naming the context" 0 test "$rc" = 75 -a -n "$(grep -m1 'HELD-PENDING-CI #72 .*tests / fast gate' <<< "$out")"
   chk "and nothing is pushed or recorded while it is held" 0 test ! -s "$t/pushed" -a ! -s "$t/state/cloud-relayed"
-  chk "classify was asked the head and the PR" 0 grep -qx "classify $h --repo tvofi/heatpump_optimizer --pr 72" "$t/classify.args"
+  chk "classify was asked the head, PR, --stage train, and --json (never --stage verdict)" 0 grep -qx "classify $h --repo tvofi/heatpump_optimizer --pr 72 --stage train --json" "$t/classify.args"
   echo 1 > "$t/cls"; out=$(relay 72 $n $h 2>&1); rc=$?
-  chk "a pending-ci draft over a RED head is held (rc 75), naming the red, not refused (R10-REVIEW-DISPATCH-RESIDUE carry 23)" 0 test "$rc" = 75 -a -n "$(grep -m1 "HELD-PENDING-CI-RED #72 $h: tests / fast gate red: x (classify RED)" <<< "$out")"
+  chk "a pending-ci draft over a RED head is held (rc 75), naming the red, not refused (R10-REVIEW-DISPATCH-RESIDUE carry 23)" 0 test "$rc" = 75 -a -n "$(grep -m1 "HELD-PENDING-CI-RED #72 $h: tests / fast gate=introduced(github) (classify RED)" <<< "$out")"
   export HPO_RELAY_PRHEAD=$phm HPO_RELAY_CARRY=$cstubno; echo 0 > "$t/cls"; out=$(relay 72 $n $h 2>&1); rc=$?
   chk "a pending-ci draft whose PR head moved is refused (rc 2), naming both heads, though CI is green" 0 test "$rc" = 2 -a -n "$(grep -m1 "drafted at $h, #72 is at $PH" <<< "$out")"
   export HPO_RELAY_PRHEAD=$phh; echo 9 > "$t/cls"; out=$(relay 72 $n $h 2>&1); rc=$?
@@ -2082,8 +2169,8 @@ exit 76
   # HELD-BODY, BODY-ONLY, a stale hold line, and the levels published before a slow update or relay.
   # topic-h: head A (PR 51); handoff tip B ahead of it, then C (the head, holding B). Dates are fixed.
   hx=$t/hx; hbd=$t/hbd; hprs=$t/hprs.sh; hslow=$t/hslow.sh; hid=(-c user.name=t -c user.email=t@t)
-  hxc() { GIT_COMMITTER_DATE="@$2 +0000" git -C "$hx" "${hid[@]}" commit -q --allow-empty -m "$1"; git -C "$hx" rev-parse HEAD; }  # never-empty: hid is assigned three words on line 1315
-  hbc() { GIT_COMMITTER_DATE="@$1 +0000" git -C "$hbd" "${hid[@]}" commit -q --allow-empty -m "body $1 ${2-}" ${2:+-m "Code: $2"}  # never-empty: hid is assigned three words on line 1315
+  hxc() { GIT_COMMITTER_DATE="@$2 +0000" git -C "$hx" "${hid[@]}" commit -q --allow-empty -m "$1"; git -C "$hx" rev-parse HEAD; }  # never-empty: hid is four words above
+  hbc() { GIT_COMMITTER_DATE="@$1 +0000" git -C "$hbd" "${hid[@]}" commit -q --allow-empty -m "body $1 ${2-}" ${2:+-m "Code: $2"}  # never-empty: hid is four words above
     git -C "$t/o.git" fetch -qf "$hbd" HEAD:refs/heads/handoff-body/topic-h; }
   hlv() { grep -c "$1" "$LV"; }
   rm -rf "$hx" "$hbd"; throwaway_git_init "$hx" -q; throwaway_git_init "$hbd" -q
@@ -2671,6 +2758,19 @@ open(sys.argv[1], "w").close(); time.sleep(60)' "$t/stuck.held" "$t/state/pr"/up
   chk "a wip tip with no BLOCKED.md (a step push) folds nothing beside a kept REFUSAL" 1 grep -q -- "--topic cf-v " "$t/folds"
   chk "... and is not on the level" 1 grep -q "handoff-wip/cf-v " "$LOG.level"
   unset HPO_RELAY_FOLD HPO_RELAY_BODYPUSH; cd "$t/w" || exit 1
+  # P806: job_run defaults to scoped prepr unless PREPR_FULL='<reason>' is set, and refuses blank opt-in or empty skip.
+  printf '#!/bin/sh\nprintf "CODE=%%s CL=%%s FULL=%%s\\n" "${PREPR_SKIP_CODE-unset}" "${PREPR_SKIP_CLOSURES-unset}" "${PREPR_FULL-unset}"\n' > "$t/envstub"; chmod +x "$t/envstub"
+  mkdir -p "$t/jd1" "$t/jd2" "$t/jd3" "$t/jd4" "$t/jd5"
+  ( unset PREPR_FULL PREPR_SKIP_CODE PREPR_SKIP_CLOSURES; job_run "$t/jd1" - - "$t/envstub" )
+  chk "job_run defaults to PREPR_SKIP_CODE=1 PREPR_SKIP_CLOSURES=1 when PREPR_FULL is unset" 0 test "$(cat "$t/jd1/update.out")" = "CODE=1 CL=1 FULL=unset"
+  ( PREPR_FULL="release check"; job_run "$t/jd2" - - "$t/envstub" )
+  chk "job_run passes PREPR_FULL='<reason>' without injecting skips" 0 grep -qxF "CODE=unset CL=unset FULL=release check" "$t/jd2/update.out"
+  ( export PREPR_SKIP_CODE=1 PREPR_SKIP_CLOSURES=1 PREPR_FULL="release check"; job_run "$t/jd5" - - "$t/envstub" )
+  chk "job_run clears inherited PREPR_SKIP_CODE/PREPR_SKIP_CLOSURES under PREPR_FULL" 0 grep -qxF "CODE=unset CL=unset FULL=release check" "$t/jd5/update.out"
+  ( PREPR_FULL="  "; job_run "$t/jd3" - - "$t/envstub" )
+  chk "job_run refuses blank PREPR_FULL (status 2)" 0 test "$(cat "$t/jd3/status")" = 2
+  ( unset PREPR_FULL; PREPR_SKIP_CODE=""; job_run "$t/jd4" - - "$t/envstub" )
+  chk "job_run refuses empty PREPR_SKIP_CODE without PREPR_FULL (status 2)" 0 test "$(cat "$t/jd4/status")" = 2
   cd / && rm -rf "$t"
   echo "cloud_relay self-test: $((ok+bad)) checks, $bad failed"; [ "$bad" = 0 ]
 }
