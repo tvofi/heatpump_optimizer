@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/topology.py:_advisor_spread_c BOOLOP 84e22e4e",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        if (a := ends[0][name]) is not None and (b := ends[1][name]) is not None",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if (a := ends[0][name]) is not None or (b := ends[1][name]) is not None`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

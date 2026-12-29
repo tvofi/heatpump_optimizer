@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/emitter_learning.py:_DayWindow.accumulate BOOLOP 56d65127",
+  "killed_by": "tests/guard_pins.py",
+  "old": "            self.ex_kwh[k] += sum(c * (tk - rj) for c, rj in zip(s.exchange_kw_per_k[k], s.rooms_c) if c and rj is not None) * dt_h",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`self.ex_kwh[k] += sum(c * (tk - rj) for c, rj in zip(s.exchange_kw_per_k[k], s.rooms_c) if c or rj is not None) * dt_h`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

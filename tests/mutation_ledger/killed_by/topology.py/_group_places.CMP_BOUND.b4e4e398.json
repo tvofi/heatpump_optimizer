@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/topology.py:_group_places CMP_BOUND b4e4e398",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    heated = [group for group in zone_groups if group.emitter_share > 0.0]",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`heated = [group for group in zone_groups if group.emitter_share >= 0.0]`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

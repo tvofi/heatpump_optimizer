@@ -29,6 +29,7 @@ import numpy as np
 from .batchmath import rounded_hinge, row_sums
 from .comfort_floor import BAND_GAP_C
 from .const import ECONOMY_ABSOLUTE_FLOOR
+from .emitters import circuit_nodes, floor_slabs, house_emitters, zone_heat
 from .zone_groups import legacy_zone_groups, with_zone_temperatures, zone_arrays, zone_temperatures
 
 if TYPE_CHECKING:
@@ -298,9 +299,9 @@ _ZONE_TABLE_MEMO: list[Any] = [None, ()]
 
 def zone_table(p: ThermalParameters) -> tuple[Zone, ...]:
     key = (p.zone_groups, tuple(p.zone_heat_losses) if p.nzone_active else (), p.two_zone_enabled, p.room_thermal_mass,
-           p.slab_thermal_mass, p.heat_loss_coefficient, p.slab_heat_transfer, p.upper_floor_thermal_mass,
+           p.slab_thermal_mass, p.zone_emitters, p.heated_area_m2, p.heat_loss_coefficient, p.slab_heat_transfer, p.upper_floor_thermal_mass,
            p.lower_floor_thermal_mass, p.upper_floor_heat_loss, p.lower_floor_heat_loss_learned,
-           p.radiator_power_fraction, p.solar_upper_fraction, p.upper_floor_area_ratio, p.inter_zone_transfer, p.slab_fed_direct)
+           p.radiator_power_fraction, p.solar_upper_fraction, p.upper_floor_area_ratio, p.inter_zone_transfer, p.slab_fed_direct, p.upper_slab_fit, p.upper_floor_emitter, p.lower_floor_emitter)
     if key == _ZONE_TABLE_MEMO[0]:
         cached: tuple[Zone, ...] = _ZONE_TABLE_MEMO[1]
         return cached
@@ -315,9 +316,9 @@ def zone_table(p: ThermalParameters) -> tuple[Zone, ...]:
                           groups, arrays.is_slab.tolist(), p.zone_heat_losses, arrays.area_share.tolist(), arrays.solar_share.tolist(), neighbours))
     else:
         names, losses = (("upper", "lower"), (p.upper_floor_heat_loss, p.lower_floor_heat_loss_learned)) if p.two_zone_enabled else (("room",), (p.heat_loss_coefficient,))
-        table = tuple(Zone(name, "room", "slab" if slab else None, g.thermal_mass_kwh_per_k, g.slab_mass_kwh_per_k,
-                           p.slab_heat_transfer_floored if slab else 1.0, ua, 1.0 / len(groups), g.solar_share, g.area_share, g.exposure_factor, True, near)
-                      for name, g, slab, ua, near in zip(names, groups, arrays.is_slab.tolist(), losses, neighbours))
+        table = tuple(Zone(name, "room", slab.cap if slab is not None else None, g.thermal_mass_kwh_per_k, g.slab_mass_kwh_per_k,
+                           slab.transfer if slab is not None else 1.0, ua, 1.0 / len(groups), g.solar_share, g.area_share, g.exposure_factor, True, near)
+                      for name, g, slab, ua, near in zip(names, groups, floor_slabs(p), losses, neighbours))
     _ZONE_TABLE_MEMO[:] = [key, table]
     return table
 
@@ -332,7 +333,8 @@ def zone_state(p: ThermalParameters, state: ThermalState) -> tuple[list[float], 
         air, slab = zone_temperatures(p, state)
         return air.tolist(), slab.tolist()
     air_c = [state.upper_floor_temperature, state.lower_floor_temperature] if p.two_zone_enabled else [state.room_temperature]
-    return air_c, [state.slab_temperature] * len(air_c)
+    slabs = floor_slabs(p)
+    return air_c, list(circuit_nodes(slabs, state))
 
 
 def zone_room_heat(zones: Sequence[Zone], columns: Sequence[float]) -> tuple[float, ...]:
@@ -529,10 +531,13 @@ def held_zones(
     zones = zone_table(p)
     out, *sky = weather
     air = per_zone(target, zones)
+    parts: tuple[float, ...] = (1.0,) * len(zones)
+    if not p.nzone_active and not (house := house_emitters(p)).alone:
+        parts = tuple(1.0 - a / kw if kw else 1.0 for kw, a in zip(*zone_heat(house, [c.share for c in house.circuits])))
     slab = [
-        own + max(0.0, u * (own - out) - a - b - _exchange_kw(zone, own, air)) / zone.slab_transfer
+        own + max(0.0, u * (own - out) - a - b - _exchange_kw(zone, own, air)) * part / zone.slab_transfer
         if zone.slab is not None else own
-        for zone, own, (u, a, b) in zip(zones, air, demand_terms(model, zones, *sky))]
+        for zone, own, part, (u, a, b) in zip(zones, air, parts, demand_terms(model, zones, *sky))]
     if p.nzone_active:
         return with_zone_temperatures(p, state, np.array(air), np.array(slab))
     return replace(
