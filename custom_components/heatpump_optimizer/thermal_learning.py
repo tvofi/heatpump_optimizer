@@ -610,7 +610,7 @@ class ThermalLearning:
         clean = {"lower": await self._async_learn_splits(interval)}
         clean["house"] = await self._async_learn_house(interval)
         if reader is not None:
-            await self._async_learn_emitters(reader)
+            await _async_learn_emitters(self, reader)
 
         # Observed COP (a power entity only), saved on the house learner's
         # every-10-samples cadence: both share the thermal learning store.
@@ -624,22 +624,6 @@ class ThermalLearning:
         slab = await self._propagated_slab(prior, prior_at, interval) if slab_unsensed else None
         return zone_learning.carry(self._ports.params(), self._last_house_sample, slab)
 
-
-    async def _async_learn_emitters(self, reader: Any) -> None:
-        """This cycle into the emitters' evidence, and its position into the model (R12-OWNER-EMITTER-CONDUCTANCE)."""
-        params, state, cfg = self._ports.params(), self._ports.state(), self._ports.config()
-        split = self._ports.commanded_split()
-        reading = emitter_evidence.read(
-            reader, self._ports.model(), state, cfg.min_temperature, dt_util.now().timestamp() / 3600.0,
-            functools.partial(pump_heat_now_kw, self._ports.model(), self.flow_bias.heat_output_kw, state.outdoor_temperature, self._ports.measured_power()),
-            self._meter.attribution(split))
-        refused = self._ports.immersion_active() or slab_seed.loop_stopped(reader) or not self._store_admitted(split, None, CONF_BUFFER_TANK_TEMP_ENTITY)
-        record = emitter_evidence.record_of(self)
-        closed = record.observe(params, reading._replace(refused=reading.refused or refused))
-        if record.position != params.emitter_evidence:
-            self._ports.publish(emitter_evidence=record.position)
-        if closed:
-            await self.async_save()
 
     async def async_learn_buffer(self, buffer_temp: float) -> None:
         """Refine the buffer tank standby loss from quiet decay.
@@ -1659,3 +1643,19 @@ class ThermalLearning:
             return None
         return float(self._ports.model().lift_factor(
             float(ctx_state.outdoor_temperature), supply)), cop_law.lift_curve(ctx_params.cop_map)
+
+async def _async_learn_emitters(tl: ThermalLearning, reader: Any) -> None:
+    """This cycle into the emitters' evidence, and its position into the model (R12-OWNER-EMITTER-CONDUCTANCE)."""
+    params, state, cfg = tl._ports.params(), tl._ports.state(), tl._ports.config()
+    split = tl._ports.commanded_split()
+    reading = emitter_evidence.read(
+        reader, tl._ports.model(), state, cfg.min_temperature, dt_util.now().timestamp() / 3600.0,
+        functools.partial(pump_heat_now_kw, tl._ports.model(), tl.flow_bias.heat_output_kw, state.outdoor_temperature, tl._ports.measured_power()),
+        tl._meter.attribution(split))
+    refused = tl._ports.immersion_active() or slab_seed.loop_stopped(reader) or not tl._store_admitted(split, None, CONF_BUFFER_TANK_TEMP_ENTITY)
+    record = emitter_evidence.record_of(tl)
+    closed = record.observe(params, reading._replace(refused=reading.refused or refused))
+    if record.position != params.emitter_evidence:
+        tl._ports.publish(emitter_evidence=record.position)
+    if closed:
+        await tl.async_save()

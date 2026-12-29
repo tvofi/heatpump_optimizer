@@ -214,7 +214,7 @@ from . import cop_law, cycle_draw
 from . import driving_grade
 from . import battery as battery_view
 from . import comfort_band
-from . import draw_range, emitter_evidence
+from . import draw_range
 from . import heat_energy
 from . import hybrid_source, learning_freeze, room_source
 from . import heat_curve

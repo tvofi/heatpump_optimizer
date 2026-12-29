@@ -12806,9 +12806,9 @@ def _oy_widened(coord, _i):
 
 R.check("cold is under the user's own minimum: a band widened for economy to 17 degC leaves a floor at 19.5 cold",
         _oy_run(_oy_coord("oy-away"), rooms=(19.5, 21.0), before=_oy_widened)._ctx._thermal_params.emitter_evidence > 0.0)
-_oy_saved = _oy_cold._thermal_learning_payload()
+_oy_saved = _oy_cold._learned.payload()
 _oy_next = _oy_coord("oy-next")
-_oy_next._load_t4b_learners(_oy_saved)
+_oy_next._learned._load_folds(_oy_saved)
 R.check("the store carries it over a restart; a snapshot from before the learner restores the nameplate figure",
         _oy_next._ctx._thermal_params.emitter_evidence == _oy_moved and _oy_ev.record_of(_oy_next).windows == _oy_ev.record_of(_oy_cold).windows
         and (_oy_next._apply_learner_payloads({"thermal_learning": {k: v for k, v in _oy_saved.items() if k != "emitter_evidence"}}),
@@ -12830,7 +12830,7 @@ async def _oy_save():
     _oy_saves.append(_oy_ev.record_of(_oy_writer).windows)
 
 
-_oy_writer._async_save_thermal_learning = _oy_save
+_oy_writer._learned.async_save = _oy_save
 _oy_run(_oy_writer, hours=6)
 R.check("each closed window is saved", set(range(1, _oy_ev.record_of(_oy_writer).windows + 1)) <= set(_oy_saves) and len(_oy_saves) > 1, f"{_oy_saves}")
 
@@ -12838,7 +12838,7 @@ R.check("each closed window is saved", set(range(1, _oy_ev.record_of(_oy_writer)
 def _oy_restored(**extra):
     """A coordinator after the additive learners' stored keys went through their one parser."""
     coord = _oy_coord("oy-restored", **extra)
-    coord._load_t4b_learners({
+    coord._learned._load_folds({
         "solar_aperture": {"n": 3, "scale": 99.0}, "freq_map": {"4": [0.02, 7]}, "flow_bias": {"bias_k": 2.0, "samples": 5},
         "curve_learner": {"bias": 1.0, "comfortable_days": 3}})
     return coord
@@ -12846,9 +12846,9 @@ def _oy_restored(**extra):
 
 _oy_back = _oy_restored(ecl110_command_topic="house/curve")
 R.check("the additive learners' keys restore the aperture within its bound, the frequency map, the flow bias and the curve",
-        (_oy_back._solar_aperture["n"], _oy_back._solar_aperture["scale"], _oy_back._freq_map.as_dict(), _oy_back._flow_bias.bias_k,
-         _oy_back._curve_learner.comfortable_days) == (3.0, _tr_const.SOLAR_APERTURE_MAX, {"4": [0.02, 7]}, 2.0, 3))
-R.check("null: with no curve to command, a stored curve is not adopted", _oy_restored()._curve_learner.comfortable_days == 0)
+        (_oy_back._learned.solar_aperture["n"], _oy_back._learned.solar_aperture["scale"], _oy_back._learned.freq_map.as_dict(), _oy_back._learned.flow_bias.bias_k,
+         _oy_back._learned.curve_learner.comfortable_days) == (3.0, _tr_const.SOLAR_APERTURE_MAX, {"4": [0.02, 7]}, 2.0, 3))
+R.check("null: with no curve to command, a stored curve is not adopted", _oy_restored()._learned.curve_learner.comfortable_days == 0)
 _oy_snap = _oy_coord("oy-snap")
 _oy_held = (_oy_snap._dhw_learner.draw_stats, _oy_snap._defrost, _oy_snap._comfort_learner)
 _oy_snap._apply_learner_payloads({
@@ -12861,7 +12861,7 @@ R.check("a reading exactly a late hour's cycle after the last still pairs",
         len(_oy_ev.hourly_changes([(0.0, 1.0, 1.0), (_oy_ev.MAX_GAP_H, 2.0, 2.0)])[0]) == 1)
 _oy_live = _oy_ev.record_of(_oy_back)
 _oy_open = _oy_live._window = _oy_ev._Window(1.0, 30.0)
-_oy_back._load_t4b_learners(_oy_saved)
+_oy_back._learned._load_folds(_oy_saved)
 R.check("a restore into a live record keeps its open window and takes the stored position",
         _oy_ev.record_of(_oy_back) is _oy_live and _oy_live._window is _oy_open and _oy_live.position == _oy_moved)
 
@@ -13015,7 +13015,7 @@ for _jg_name, _jg_gains in (("an evening above the ceiling", [1.4 if 17 <= h < 2
     R.check("... and the learned mean of the sampled hours is that solved mean",
             abs(_jg_got[3] - _jg_got[2]) < 1e-3, f"solved {_jg_got[2]:.4f}, sampled {_jg_got[3]:.4f}")
 
-from heatpump_optimizer import coordinator as _oy_cm, frost_hold as _oy_fh, inputs as _oy_inp, pump_arbiter as _oy_pa
+from heatpump_optimizer import coordinator as _oy_cm, frost_hold as _oy_fh, inputs as _oy_inp, pump_arbiter as _oy_pa, thermal_learning as _oy_tl
 from heatpump_optimizer.const import CONF_BUFFER_TANK_TEMP_ENTITY as _oy_buf_key
 
 _oy_fmark = _oy_coord("oy-frost-mark")
@@ -13036,11 +13036,11 @@ _oy_unavail._input_health = _oy_inp.InputHealth(readings={
 _oy_good_reader = _oy_inp.InputReader(_oy_unavail.hass, _oy_unavail._ctx._config, now=lambda: _oy_t0 + timedelta(minutes=30))
 _tr_dt.freeze(_oy_t0 + timedelta(minutes=60))
 try:
-    _asyncio.run(_oy_cm._async_learn_emitters(_oy_unavail, _oy_good_reader))
+    _asyncio.run(_oy_tl._async_learn_emitters(_oy_unavail._learned, _oy_good_reader))
 finally:
     _tr_dt.freeze(None)
 R.check("an unavailable buffer tank in input health refuses emitter admission even when the cycle reader reads a value",
-        _oy_cm._store_admitted(_oy_unavail, _oy_unavail._commanded_split(), None, _oy_buf_key) is False
+        _oy_unavail._learned._store_admitted(_oy_unavail._commanded_split(), None, _oy_buf_key) is False
         and _oy_unavail_ev._window is None and _oy_unavail_ev.reason == "collecting",
         f"window={_oy_unavail_ev._window!r} reason={_oy_unavail_ev.reason!r}")
 
