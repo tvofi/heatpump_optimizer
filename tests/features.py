@@ -7263,7 +7263,7 @@ def _blas_pin_shared_controller():
     """R10-HOTFIX-STRESS-MEM-PEAK / R12-OWNER-PLATINUM-STRICT-TYPING:
     the in-package BLAS pin scans libraries once, pins to 1, and restores.
     """
-    from custom_components.heatpump_optimizer import fd_gradient as _bt
+    from heatpump_optimizer import fd_gradient as _bt
     built: list = []
     real_init = _bt.BlasThreadController.__init__
     def counting_init(self, *a, **k):
