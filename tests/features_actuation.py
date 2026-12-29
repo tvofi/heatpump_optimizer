@@ -9163,4 +9163,61 @@ R.check(
     f"{_af_fn!r}",
 )
 
+
+# 13. Carry audit checks: disinfection clears closed latch (#6) and stale open dhw_run clears on _effective early return / MODE_OFF (#8)
+def _af_chk_disinfect_and_stale_run():
+    # Carry [6]: a run latched closed before a disinfection step is cleared by _effective so solve_fields counts its draw.
+    cd, rd = _al_dhw(tank=45.0, space=(0.0,))
+    _al_step(cd, 1)
+    cd._current_action["dhw_reason"] = _ca_pa.REASON_LEGIONELLA
+    _al_step(cd, 1, minute=3)
+    sig_h = SimpleNamespace(mode=_ca_pa.pump_mode.capability("Heating"), mode_observed=True)
+    dis_runs = _al_ds.solve_fields(rd, _AlState(), sig_h, {"power": 0.0, "dhw_power": 2.0})["compressor_running"]
+    # Carry [8] early-return expiry: an open run older than one plan step (or ahead of the clock) is dropped by _effective
+    # during boost/disinfection/no-plan, while one within [0, 15 min] is kept.
+    cs, rs = _al_dhw(tank=45.0, space=(0.0,))
+    _ca_boost.held_for(cs).until[_ca_boost.CHANNEL_DHW] = _FB_T0 + timedelta(hours=4)
+    rs.dhw_run = None
+    _ca_pa._effective(rs, _ca_boost.held_for(cs), cs.arbiter_inputs(), _FB_T0 + timedelta(minutes=1))
+    none_stays = rs.dhw_run
+    rs.dhw_run = (_FB_T0, True)
+    _ca_pa._effective(rs, _ca_boost.held_for(cs), cs.arbiter_inputs(), _FB_T0 + timedelta(minutes=1))
+    kept_zero = rs.dhw_run is not None
+    rs.dhw_run = (_FB_T0, True)
+    _ca_pa._effective(rs, _ca_boost.held_for(cs), cs.arbiter_inputs(), _FB_T0 + timedelta(minutes=16))
+    kept_eq = rs.dhw_run is not None
+    rs.dhw_run = (_FB_T0, True)
+    _ca_pa._effective(rs, _ca_boost.held_for(cs), cs.arbiter_inputs(), _FB_T0 + timedelta(minutes=31))
+    stale_30m = rs.dhw_run
+    rs.dhw_run = (_FB_T0 + timedelta(hours=5), True)
+    _ca_pa._effective(rs, _ca_boost.held_for(cs), cs.arbiter_inputs(), _FB_T0 + timedelta(hours=3))
+    stale_ahead = rs.dhw_run
+    # Non-aligned step stamp: _effective uses inp.plan.timestamps[i] (not plan_step_start(now)).
+    cn, rn = _al_dhw(tank=45.0, space=(0.0,))
+    cn._optimization_result.timestamps = [_FB_T0 + timedelta(minutes=5 + 15 * k) for k in range(24)]
+    _ca_boost.held_for(cn).until[_ca_boost.CHANNEL_DHW] = _FB_T0 + timedelta(hours=4)
+    rn.dhw_run = (_FB_T0 + timedelta(minutes=5), True)
+    _ca_pa._effective(rn, _ca_boost.held_for(cn), cn.arbiter_inputs(), _FB_T0 + timedelta(minutes=6))
+    kept_offgrid = rn.dhw_run is not None
+    # i is None (past the 24-step plan) uses plan_step_start(now) and clears stale open run.
+    rs.dhw_run = (_FB_T0, True)
+    _ca_pa._effective(rs, _ca_boost.held_for(cs), cs.arbiter_inputs(), _FB_T0 + timedelta(hours=7))
+    none_idx = rs.dhw_run
+    # Carry [8] MODE_OFF: a Control pass with optimizer MODE_OFF forgets dhw_run, charge, and charge_peak_c.
+    co, ro = _al_dhw(tank=45.0, space=(0.0,))
+    ro.dhw_run, ro.charge, ro.charge_peak_c = (_FB_T0, True), True, 45.0
+    ho = _ca_pa.state_for(co)
+    inp_off = _ca_pa.replace(co.arbiter_inputs(), mode=_ca_pa.MODE_OFF)
+    _asyncio.run(_ca_pa._arbitrate(co, ho, inp_off, _ca_pa.DUTY_CONTROL, _FB_T0 + timedelta(hours=3)))
+    off_state = (ro.dhw_run, ro.charge, ro.charge_peak_c)
+    return dis_runs, none_stays, kept_zero, kept_eq, stale_30m, stale_ahead, kept_offgrid, none_idx, off_state
+
+
+_af_ds = _af_try(_af_chk_disinfect_and_stale_run)
+R.check(
+    "carry audit (#6/#8): disinfection clears closed latch; stale or ahead open dhw_run clears on _effective early return and MODE_OFF drops run",
+    _af_ds == (True, None, True, True, None, None, True, None, (None, None, None)),
+    f"{_af_ds!r}",
+)
+
 sys.exit(R.close("FEATURE CHECKS (ACTUATION SEAM)"))

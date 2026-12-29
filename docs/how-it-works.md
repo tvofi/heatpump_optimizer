@@ -694,17 +694,37 @@ hold, which makes storing heat in it look pointless when it is not.
 
 Since the tank is allowed to cool between frames, a periodic disinfection cycle
 is enabled by default: every 7 days the tank is heated to 60 °C, scheduled at
-the cheapest hour before the deadline. The timer resets whenever the tank is
-observed at the disinfection temperature for any reason — planned cycle, manual
-boost, wood furnace, immersion heater — so an already-hot tank never triggers a
-redundant cycle.
+the cheapest hour before the deadline. A cycle is held only where the plan
+itself shows the tank reaching that temperature and staying there for the 20
+minutes the cycle needs, in hours the pump may run. Where the plan does not,
+the tank is charged as far as the plan goes, the notice says how hot it got,
+and the cycle stays due and is planned again a day later. The timer resets
+whenever the tank is observed at the disinfection temperature for any reason —
+planned cycle, manual boost, wood furnace, immersion heater — so an already-hot
+tank never triggers a redundant cycle.
+
+A held cycle is finished. Hot water keeps the pump until the cycle
+is confirmed, or for at most 12 hours; a new price or a new plan does not move
+it. Turning the optimizer off or blocking hot water ends it at once, and so do
+a fault, an *Off* window and a pump mode without hot water. The tank is read
+every minute while the cycle is followed, so it is confirmed when it happens
+and not at the next plan. If the tank does not warm by a degree within an
+hour, the cycle ends, says so and stays due. A sensor that shows whole or half
+degrees must show one step more, and gets the time that step takes: two hours,
+or an hour and a half. A sensor that falls silent for that long ends the cycle
+too. A restart picks the running cycle up again.
+
+The time from the first start until a cycle is confirmed counts as *not
+confirmed yet*, never as a completed cycle.
 
 Two opt-in refinements:
 
 - **Hold-verified disinfection**: with *Credit disinfection from any heat
   source* on, a heat source resets the timer only once the tank has held the
   disinfection temperature for 20 minutes, so a momentary blip at 60 °C credits
-  nothing; with it off, any observation resets it at once, as above.
+  nothing; with it off, any observation resets it at once, as above. The
+  readings must follow each other: after more than 5 minutes without one, and
+  after a restart, the 20 minutes start over.
 - **A price-aware cycle**: inside its interval the cycle may run on any day
   after the earliest re-run. It runs no sooner than a configurable minimum, default 5 days (up to 9 days
   early on a 14-day interval). It triggers when a known price beats the expected

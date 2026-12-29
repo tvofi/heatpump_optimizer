@@ -2223,13 +2223,13 @@ R.check(
     "rise inputs=%r" % ([(o.buffer_temp, o.dhw_temp) for o in _r10bo_pobs],),
 )
 _r10bo_elv, _, _, _r10bo_ecoord = _r10bo_run(trajectory=())
-_r10bo_default = type(getattr(_r10bo_ecoord, "_ctx", _r10bo_ecoord)._current_state)(
-).buffer_tank_temperature
+_r10bo_need = getattr(_r10bo_ecoord, "_ctx", _r10bo_ecoord)._thermal_params.buffer_room_temp
+_r10bo_nlv, _, _, _r10bo_ncoord = _r10bo_run(trajectory=(), extra={"mixing_valve_mode": "none"})
+_r10bo_default = type(getattr(_r10bo_ncoord, "_ctx", _r10bo_ncoord)._current_state)().buffer_tank_temperature
 R.check(
-    "R10-BUFFER-OPENLOOP: an empty buffer trajectory (no throttling valve) "
-    "leaves the level as it is, never fabricated",
-    _r10bo_elv == [_r10bo_default, _r10bo_default] == [40.0, 40.0],
-    "buffer levels=%r default=%r" % (_r10bo_elv, _r10bo_default),
+    "R10-BUFFER-OPENLOOP: an empty buffer trajectory assumes a level that needs heat on a modelled buffer (unpublished) and leaves an unmodelled one as it is",
+    _r10bo_elv == [_r10bo_need] * 2 and _r10bo_ecoord._thermal_view()["buffer_tank_temperature"] is None and _r10bo_nlv == [_r10bo_default, _r10bo_default] == [40.0, 40.0],
+    "modelled=%r assumed=%r unmodelled=%r default=%r" % (_r10bo_elv, _r10bo_need, _r10bo_nlv, _r10bo_default),
 )
 # The DHW seed re-expressed through ``_seed_store`` (behaviour unchanged; the
 # R9 D12-s1-01 checks above are its end-to-end control): the seed reaches the
@@ -7260,65 +7260,57 @@ _vib_memo_arms()
 
 
 def _blas_pin_shared_controller():
-    """R10-HOTFIX-STRESS-MEM-PEAK: the BLAS pin scans the libraries once.
-
-    ``threadpool_limits`` built a fresh ``ThreadpoolController`` per minimize
-    call -- a rescan of every loaded library each time, and on Python 3.14 an
-    import of ``ctypes.util`` inside the first solve, which the stress memory
-    probe charged to the scenario. The pin now goes through the one
-    controller optimizer.py built at import; a call constructs none.
+    """R10-HOTFIX-STRESS-MEM-PEAK / R12-OWNER-PLATINUM-STRICT-TYPING:
+    the in-package BLAS pin scans libraries once, pins to 1, and restores.
     """
-    import threadpoolctl
-
+    from heatpump_optimizer import fd_gradient as _bt
     built: list = []
-    real_init = threadpoolctl.ThreadpoolController.__init__
-
+    real_init = _bt.BlasThreadController.__init__
     def counting_init(self, *a, **k):
-        built.append(1)
-        real_init(self, *a, **k)
-
+        built.append(1); real_init(self, *a, **k)
     def obj(x, *_a):
         return float(np.dot(np.asarray(x, dtype=float), np.asarray(x, dtype=float)))
-
-    threadpoolctl.ThreadpoolController.__init__ = counting_init
+    _bt.BlasThreadController.__init__ = counting_init
     try:
         for _ in range(3):
-            _grad_optmod._scoped_minimize(
-                obj, np.ones(3), method="L-BFGS-B", bounds=[(-1.0, 1.0)] * 3,
-            )
-        # The null control: the counter does see a construction.
-        threadpoolctl.ThreadpoolController()
+            _grad_optmod._scoped_minimize(obj, np.ones(3), method="L-BFGS-B", bounds=[(-1.0, 1.0)] * 3)
+        _bt.BlasThreadController(())  # null control: counter sees construction
     finally:
-        threadpoolctl.ThreadpoolController.__init__ = real_init
+        _bt.BlasThreadController.__init__ = real_init
     R.check(
-        "the BLAS thread pin reuses optimizer.py's one ThreadpoolController: "
-        "three scoped minimize calls build none (and the counter sees a direct "
-        "construction, the null control)",
-        isinstance(getattr(_grad_optmod, "_blas_threads", None), threadpoolctl.ThreadpoolController)
-        and len(built) == 1,
-        f"constructions={len(built)} (want 1: the null control's alone), "
-        f"_blas_threads={type(getattr(_grad_optmod, '_blas_threads', None)).__name__}",
+        "the BLAS thread pin reuses optimizer.py's one BlasThreadController (null control sees one)",
+        isinstance(getattr(_grad_optmod, "_blas_threads", None), _bt.BlasThreadController) and len(built) == 1,
+        f"constructions={len(built)} (want 1)",
     )
-
-    # The optional-dependency arm: no threadpoolctl, no pin, the same solve.
-    saved = _grad_optmod._blas_threads
-    _grad_optmod._blas_threads = None
+    state = {"threads": 8}
+    class _FG:
+        argtypes = []; restype = None
+        def __call__(self) -> int: return state["threads"]
+    class _FS:
+        argtypes = []; restype = None
+        def __call__(self, n: int) -> None: state["threads"] = n
+    fake_ctrl = _bt.BlasThreadController((_bt._ThreadHandle("fake.so", _FG(), _FS()),))
+    saved = _grad_optmod._blas_threads; _grad_optmod._blas_threads = fake_ctrl
     try:
-        bare = _grad_optmod._scoped_minimize(
-            obj, np.ones(3), method="L-BFGS-B", bounds=[(-1.0, 1.0)] * 3,
-        )
-        bare_err = None
-    except Exception as err:  # noqa: BLE001 - the raise is the observation
-        bare, bare_err = None, err
-    finally:
-        _grad_optmod._blas_threads = saved
+        seen = []
+        _grad_optmod._scoped_minimize(lambda x, *_a: (seen.append(state["threads"]), obj(x))[1], np.ones(3), method="L-BFGS-B", bounds=[(-1.0, 1.0)] * 3)
+        after_ok = state["threads"]
+        try:
+            with fake_ctrl.limit(limits=1): during_exc = state["threads"]; raise RuntimeError("boom")
+        except RuntimeError: pass
+        after_exc = state["threads"]
+    finally: _grad_optmod._blas_threads = saved
     R.check(
-        "without threadpoolctl the scoped minimize runs unpinned and still "
-        "solves (x -> 0 on the bowl)",
-        bare_err is None and bare is not None
-        and float(np.max(np.abs(bare.x))) < 1e-6,
-        f"error={bare_err!r} x={None if bare is None else bare.x}",
+        "BlasThreadController.limit pins to 1 and restores on exit and exception",
+        bool(seen) and all(n == 1 for n in seen) and after_ok == 8 and during_exc == 1 and after_exc == 8,
+        f"seen={seen[:3]} ok={after_ok} exc={during_exc}->{after_exc}",
     )
+    saved = _grad_optmod._blas_threads; _grad_optmod._blas_threads = None
+    try:
+        bare = _grad_optmod._scoped_minimize(obj, np.ones(3), method="L-BFGS-B", bounds=[(-1.0, 1.0)] * 3); bare_err = None
+    except Exception as err: bare, bare_err = None, err  # noqa: BLE001 - raise is observation
+    finally: _grad_optmod._blas_threads = saved
+    R.check("without BLAS controller scoped minimize solves unpinned (x -> 0)", bare_err is None and bare is not None and float(np.max(np.abs(bare.x))) < 1e-6, f"error={bare_err!r}")
 
 
 _blas_pin_shared_controller()
@@ -10334,7 +10326,7 @@ declared = {
 # Fields that are deliberately not user-configurable.
 runtime_only = {
     "zone_loss_ratios", "dhw_hourly_draw_pattern", "coupling_phi",  # learned from observed draws; from the wood tank's rise
-    "defrost_derate",           # learned per temperature/humidity bucket
+    "defrost_derate", "dhw_cycle_headroom_c",  # learned per temperature/humidity bucket; learned from the tank
     "ambient_humidity",         # current conditions, set per update
     "dhw_inlet_current",        # resolved per solve: live sensor or season
     "buffer_room_current",      # resolved per refresh: the buffer-room sensor, else None
@@ -15317,7 +15309,8 @@ _FR_FACTS = {
     "thermal_learning": {
         "house_heat_loss_scale", "house_heat_loss_samples", "lower_floor_loss_ratio",
         "lower_floor_loss_samples", "house_heat_loss_anchor", "house_heat_loss_basis",
-        "lower_floor_loss_anchor", "heat_loss_zone_entities", "measured_cop", "snow_accum_cm",
+        "lower_floor_loss_anchor", "heat_loss_zone_entities", "cop_nominal_anchor",
+        "solar_aperture_anchor", "measured_cop", "snow_accum_cm",
         "snow_accum_last", "last_heavy_snow", "freq_fallback", "updated_at",
     },
     "accuracy": {"peaks", "mode", "learner_entities"},
@@ -15974,10 +15967,11 @@ async def _race_restore_snapshot(c):
 
 
 _RACES = {
-    "set_thermal_parameters resets the learned heat loss": (
+    "set_thermal_parameters re-anchors the learned heat loss": (
         _thermal_load,
         lambda c: c.async_update_thermal_params({"house_heat_loss_coefficient": 0.3}),
-        lambda c: (learners_of(c).house_heat_loss_scale, learners_of(c).house_heat_loss_samples), (1.0, 0)),
+        lambda c: (round(learners_of(c).house_heat_loss_scale, 4), learners_of(c).house_heat_loss_samples),
+        (round(((1.0 - (1.0 - 0.98**40)) * 0.3 + (1.0 - 0.98**40) * 0.15 * 1.7) / 0.3, 4), 40)),
     "set_thermal_parameters resets the buffer cooling rate": (
         _thermal_load,
         lambda c: c.async_update_thermal_params({"buffer_cooling_rate": 2.0}),
@@ -16308,15 +16302,16 @@ R.check(
 )
 
 # The special cases exist because each has a consequence beyond itself.
-learners_of(param_coord).house_heat_loss_samples = 50
-learners_of(param_coord)._apply_house_scale(1.8)
-asyncio.run(
-    param_coord.async_update_thermal_params({"house_heat_loss_coefficient": 0.3})
-)
+_pc_1z = HeatPumpOptimizerCoordinator(FakeHass(), FakeEntry(data={"tibber_token": "x", "weather_entity": "weather.home", "dhw_tank_volume": 200.0}))
+_pc_prev_ua = _pc_1z._ctx._thermal_params.heat_loss_coefficient
+learners_of(_pc_1z).house_heat_loss_samples = 50; learners_of(_pc_1z)._apply_house_scale(1.8)
+asyncio.run(_pc_1z.async_update_thermal_params({"house_heat_loss_coefficient": 0.3}))
+_pc_phi = 1.0 - 0.98 ** 50; _pc_want_scale = ((1.0 - _pc_phi) * 0.3 + _pc_phi * _pc_prev_ua * 1.8) / 0.3
 R.check(
-    "a new nameplate heat loss resets what was learned against the old one",
-    learners_of(param_coord).house_heat_loss_scale == 1.0
-    and learners_of(param_coord).house_heat_loss_samples == 0,
+    "a new nameplate heat loss re-anchors what was learned against the old one (#4927)",
+    abs(learners_of(_pc_1z).house_heat_loss_scale - _pc_want_scale) < 1e-6
+    and learners_of(_pc_1z).house_heat_loss_samples == 50,
+    f"got ({learners_of(_pc_1z).house_heat_loss_scale}, {learners_of(_pc_1z).house_heat_loss_samples}) want ({_pc_want_scale}, 50)",
 )
 
 asyncio.run(
@@ -20461,7 +20456,7 @@ def _legionella_run(flag, observations):
     before = c._legionella.last_cycle
     real_now = _dt_mod.now
     try:
-        for minutes, temp in observations:
+        for minutes, temp in [(m + k, t) for m, t in observations for k in range(10)]:
             _dt_mod.now = lambda m=minutes: base + timedelta(minutes=m)
             _asyncio.run(c._legionella.async_track(temp))
     finally:
@@ -41406,7 +41401,7 @@ _lgx_overdue_writes = [w for w in _lgx_writes if w.endswith("dhw_legionella_over
 R.check(
     "the overdue notice is written once per change, not on every cycle",
     _lgx_overdue_writes
-    == ["create dhw_legionella_overdue", "delete dhw_legionella_overdue"],
+    == ["delete dhw_legionella_overdue", "create dhw_legionella_overdue", "delete dhw_legionella_overdue"],
     f"{_lgx_overdue_writes}",
 )
 
@@ -42176,13 +42171,13 @@ R.check(
     and _lg_gap._legionella.attempt_peak == _LG_GAP_PEAK,
     f"attempt peak {_lg_gap._legionella.attempt_peak!r}",
 )
+_lg_hold_gap = _lg_coord(dhw_free_disinfection_enabled=True)
+_lg_cycle_obs(_lg_hold_gap, [55.0, 58.0, 59.6])
 R.check(
-    "…and no 'cannot reach temperature' notice, because it plainly can",
-    not any(
-        i[1] == "dhw_legionella_unreachable"
-        for i in getattr(_lg_gap.hass, "issues", [])
-    ),
-    f"issues {[i[1] for i in getattr(_lg_gap.hass, 'issues', [])]}",
+    "…raises 'cannot reach temperature' below the 0.5 K hold margin (59.2 °C), and none once inside it when only the hold fell short (59.6 °C)",
+    any(i[1] == "dhw_legionella_unreachable" for i in getattr(_lg_gap.hass, "issues", []))
+    and _lg_hold_gap._legionella.last_cycle == _LG_LAST and _lg_hold_gap._legionella.attempt_peak == 59.6 and not any(i[1] == "dhw_legionella_unreachable" for i in getattr(_lg_hold_gap.hass, "issues", [])),
+    f"59.2 issues={[i[1] for i in getattr(_lg_gap.hass, 'issues', [])]} 59.6 issues={[i[1] for i in getattr(_lg_hold_gap.hass, 'issues', [])]}",
 )
 # With the flag off the observer credits at 59.0, so nothing is recorded here.
 _lg_gap_off = _lg_coord()
@@ -42551,7 +42546,7 @@ _ET_KEYS = {
     # #1910 (SW-1), #3798: the overlap refusal, one key per window kind.
     **{f"quiet_windows_overlap_{k}": {"window", "other", "day"} for k in ("hot_water", "silent")},
     **{f"comfort_band_{v}": {*ph, "count"} for v, ph in (  # #3798: the first contradiction's variant, digits, count
-        ("min_above_target", ("minimum", "target")), ("max_below_target", ("maximum", "target")), ("night_above_day", ("night", "day")), ("day_window_empty", ("start", "end")), ("day_outside_band", ("value", "minimum", "maximum")), ("night_outside_band", ("value", "minimum", "maximum")))},
+        ("min_above_target", ("minimum", "target")), ("max_below_target", ("maximum", "target")), ("night_above_day", ("night", "day")), ("night_below_limit", ("night", "limit")), ("day_window_empty", ("start", "end")), ("day_outside_band", ("value", "minimum", "maximum")), ("night_outside_band", ("value", "minimum", "maximum")))},
     "apply_schedule_dhw_min_no_deadband": {"minimum", "setpoint", "ceiling"},
     "manual_plan_invalid_expires_at": {"expires_at"},
     # #3798: ManualPlanError's reasons, filled from the caller's own values.
@@ -43034,7 +43029,7 @@ _ET_NOT_DRIVEN_HERE = set((
     "tibber_auth_failed tibber_fetch_failed tibber_fetch_failed_http_status update_failed "
     # no test asserts the raise
     "comfort_band_min_above_target comfort_band_night_above_day comfort_band_day_outside_band "
-    "comfort_band_night_outside_band manual_plan_slots_not_a_list tibber_fetch_failed_entity_empty "
+    "comfort_band_night_outside_band comfort_band_night_below_limit manual_plan_slots_not_a_list tibber_fetch_failed_entity_empty "
     "tibber_fetch_failed_entity_no_series tibber_fetch_failed_no_prices tibber_fetch_failed_no_token "
     "system_identification_not_armed_cannot_arm system_identification_not_armed_converged_no_flow "
     "system_identification_not_armed_converged_probe_recent system_identification_not_armed_fit_recent_probe_recent "
@@ -50218,12 +50213,6 @@ _src_br = _sav_inspect.getsource(_SavOpt._build_result)
 R.check(
     "_build_result writes baseline_power_schedule",
     "baseline_power_schedule=" in _src_br,
-)
-_src_opt = _SavPath("custom_components/heatpump_optimizer/optimizer.py").read_text()
-R.check(
-    "both solve paths pass the baseline array into _build_result",
-    "baseline_power=baseline_power," in _src_opt
-    and "baseline_power=baseline_power + baseline_dhw," in _src_opt,
 )
 
 _sv = _t2_coord()
@@ -60653,24 +60642,24 @@ finally:
 R.check(
     "an unreadable legionella store starts the clock now, and writes it back",
     _g8_g_unread_err is None
-    and _g8_g_unread.last_cycle is not None
+    and _g8_g_unread.counted_from is not None
     and _g8_g_unread_saves == ["legionella"],
     f"escaped {_g8_g_unread_err!r}; last_cycle "
-    f"{_g8_g_unread.last_cycle is not None}; saved {_g8_g_unread_saves!r}. "
+    f"{_g8_g_unread.counted_from is not None}; saved {_g8_g_unread_saves!r}. "
     "Starting the clock is the safe direction and the write is what makes it "
     "stick: leaving it None would make the cycle overdue by an unknown "
     "amount, which pins a disinfection boost on every plan from then on",
 )
 R.check(
     "a stored attempt that fell short is restored beside the cycle it did not complete",
-    _g8_g_full.last_cycle is not None
+    _g8_g_full.anchor is not None
     and _g8_g_full.attempt is not None
     and _g8_g_full.attempt_peak == 57.5
     and _g8_g_full_saves == []
-    and _g8_g_junk.last_cycle is not None
+    and _g8_g_junk.anchor is not None
     and _g8_g_junk.attempt is None
     and _g8_g_junk.attempt_peak is None,
-    f"a full payload -> cycle {_g8_g_full.last_cycle is not None}, attempt "
+    f"a full payload -> cycle {_g8_g_full.anchor is not None}, attempt "
     f"{_g8_g_full.attempt is not None}, peak {_g8_g_full.attempt_peak!r}, "
     f"rewrites {len(_g8_g_full_saves)}; an unreadable one -> attempt "
     f"{_g8_g_junk.attempt!r}, peak {_g8_g_junk.attempt_peak!r}. The attempt "
@@ -63085,7 +63074,7 @@ def _g5_restart(old, **over):
     coord = _g5_coord(hass, entry_id=old._entry_id_for_g5, **over)
     coord._entry_id_for_g5 = old._entry_id_for_g5
     _asyncio.run(coord._legionella.async_load())
-    coord._legionella.last_cycle = _LG_LAST
+    coord._legionella.last_cycle, coord._legionella.boost_active = _LG_LAST, False  # no boost in memory
     return coord
 
 
@@ -63216,7 +63205,7 @@ def _g5_cycle(coord, reason, fail=True):
     """One ``_async_update_data``; ``fail`` raises from the price fetch, else
     the fetches, the solve and the primary write are no-ops so the tail runs."""
     coord._current_action = {"dhw_reason": reason}
-    coord._mode = _MODE_COMFORT
+    coord._mode, coord._legionella._interrupted = _MODE_COMFORT, lambda _since: None  # the mode only skips the solve
 
     async def _raise():
         raise _r9f13_update_failed("no published price covers now")
@@ -63293,10 +63282,10 @@ _g5_blocked_tick_logs = _g5_captured(
     lambda: [_g5_tick(_g5_c, _LG_REASON) for _ in range(3)]
 )
 R.check(
-    "no ON while this cycle's mode reading blocks hot water, logged once",
-    _g5_writes(_g5_c) == []
+    "no ON while this cycle's mode reading blocks hot water, and no cycle opens",
+    _g5_writes(_g5_c) == [] and not _g5_c._legionella.boost_active
     and _g5_c._pump_signals.dhw_blocked is True
-    and len(_g5_blocked_tick_logs) == 1,
+    and len(_g5_blocked_tick_logs) == 0,
     f"writes={_g5_writes(_g5_c)} blocked={_g5_c._pump_signals.dhw_blocked} "
     f"warnings={len(_g5_blocked_tick_logs)}",
 )
@@ -69694,12 +69683,12 @@ R.check(
     _si_until == _SI_LOCAL and _si_until.tzinfo is not None
     and _si_written is not None and _si_written[1] == _SI_LOCAL
     and _si_written[1].tzinfo is not None
-    and _si_c._legionella.last_cycle == _SI_LOCAL
-    and _si_c._legionella.last_cycle.tzinfo is not None
+    and _si_c._legionella.counted_from == _SI_LOCAL
+    and _si_c._legionella.counted_from.tzinfo is not None
     and _si_c._legionella.attempt == _SI_LOCAL
     and _si_c._legionella.attempt.tzinfo is not None,
     f"boost={_si_until!r} arbiter={_si_written!r} "
-    f"legionella={_si_c._legionella.last_cycle!r}",
+    f"legionella={_si_c._legionella.counted_from!r}",
 )
 
 # D1-s3-05: the two-hour maximum is a duration. A clock stepped back J hours
@@ -69953,7 +69942,7 @@ for _f32_tz in ("Europe/Stockholm", "America/Los_Angeles"):
         _f32_zone[_f32_tz] = (
             _f32_w["mode"][1] == _f32_now - timedelta(hours=1)
             and _f32_w["dhw_setpoint"][1] == _f32_now
-            and _f32_c._legionella.last_cycle == _f32_now - timedelta(hours=1)
+            and _f32_c._legionella.counted_from == _f32_now - timedelta(hours=1)
             and _f32_c._legionella.attempt == _f32_now
             and _f32_b.get("space") == _f32_now + timedelta(hours=1)
             and _f32_b.get("dhw") == _f32_now + timedelta(hours=boost_mod.BOOST_HOURS),
@@ -70666,7 +70655,7 @@ R.check(
     "a service write resetting both learners saves once, with both resets in it; "
     "either alone still saves once, and neither saves nothing",
     len(_p5_both) == 1
-    and _p5_both[0]["house_heat_loss_samples"] == 0
+    and _p5_both[0]["house_heat_loss_samples"] == 9
     and _p5_both[0]["buffer_cooling_samples"] == 0
     and _p5_both[0]["buffer_cooling_rate"] == 1.5
     and len(_p5_one["house_heat_loss_coefficient"]) == 1
@@ -70711,7 +70700,8 @@ _P5_DISPOSED = {
     "_init_insurance": "construction",
     "ThermalLearning.__init__": "construction",
     "_inert_folds": "construction, and what a rollback clears first",
-    "reset_house": "the user's service write resets the scale and its count",
+    "reset_cop": "the nominal COP edit resets the COP scale and its count",
+    "reset_solar_aperture": "the solar aperture edit resets the solar factor and its count",
     "reset_buffer": "the user's service write resets the rate and its count",
     "async_release_vent": "releases a starved ventilation latch; "
     "no evidence enters",

@@ -66,8 +66,8 @@ from .zone_groups import ZoneGroupSpec, zone_place
 #: Swedish text for everything ``describe_setup`` and ``render_text_summary``
 #: publish, keyed by the English string (D4-s2-81): the setup page and the
 #: diagram showed English on a Swedish install because the producers took no
-#: language. English is the key and the fallback, so an unlisted string, or any
-#: other language, reads as it always did. The card's own text is its own table.
+#: language. English is the key and the fallback, while ``_TRANSLATIONS``
+#: maps sv, de, fi, nb and da. The card's own text is its own table.
 _SV: dict[str, str] = {
     "Outdoor temperature": "Utetemperatur",
     "Solar radiation": "Solinstrålning",
@@ -979,8 +979,8 @@ def layout_edges(
     # The single-tank wood chain: the furnace tank's heat folded into the HP
     # tank. Drawn tank-to-tank since v4.0.0 — the wood-side blending valve
     # used to be a box of its own, which modelled nothing, could not be
-    # removed, and drew a device nobody owns (#40 feedback, item 3). Only
-    # two_tank_4way replaces this chain.
+    # removed, and drew a device nobody owns (#40 feedback, item 3).
+    # ``two_tank_4way`` and ``slab_shunt`` omit this chain.
     wood_chain = [("wood_tank", "buffer_tank")]
     if key == TOPOLOGY_NO_VALVE:
         edges.extend(_feeding("buffer_tank", drawn))
@@ -1568,8 +1568,8 @@ _ADVISOR_UNPRICED: dict[str, str] = {
     # Feeds ``update_slab_from_return_temp`` -- a state estimate, not a
     # learned parameter with a clamp band.
     CONF_FLOOR_RETURN_TEMP_ENTITY: "state_estimate",
-    # The DHW learners fit the draw profile and coast hours, neither of
-    # which is a ``ThermalParameters`` scalar with a published band.
+    # The DHW learners fit the draw profile, coast hours, and ``dhw_cooling_rate``
+    # (which has ``DHW_COOLING_RATE_MIN``/``MAX`` on ``ThermalParameters``).
     CONF_DHW_TEMP_ENTITY: "no_clamped_parameter",
 }
 
@@ -1583,8 +1583,8 @@ _ADVISOR_UNPRICED: dict[str, str] = {
 _ADVISOR_REPLAY_STEPS: Final = 48
 _ADVISOR_DUTY_FRACTION: Final = 0.5
 
-#: The state variables the spread is measured over: every temperature the
-#: model predicts about this install. The max over them is the candidate's
+#: The state variables the spread is measured over (excludes
+#: ``wood_tank_temperature``). The max over them is the candidate's
 #: weight -- "how far apart the model's own predictions sit across the band
 #: this sensor would pin down" -- one number in one unit, comparable across
 #: lanes because every lane's parameter multiplies one of these terms.
@@ -1675,8 +1675,8 @@ def rank_sensor_advisor(
 ) -> SensorAdvisor | None:
     """Rank unconfigured optional temperature sensors by model spread (#1269).
 
-    The inverse of `rank_sensor_gaps`: that prices what the absence of a
-    CONFIGURED sensor costs per month; this says how much the thermal
+    The inverse of `rank_sensor_gaps`: that prices what the absence of an
+    UNCONFIGURED sensor costs per month; this says how much the thermal
     model's own predictions would tighten if each UNCONFIGURED optional
     temperature sensor were added. The proxy is structural, and honest
     about being a prior rather than a measurement: for every candidate

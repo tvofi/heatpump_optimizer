@@ -373,6 +373,8 @@ class ArbiterInputs:
     outdoor_c: float | None = None
     #: ``state.room_temperature`` is measured, not ``coordinator.house_level``'s stand-in.
     house_measured: bool = True
+    cycle_duty: str | None = None  # ``LegionellaGuard.cycle_duty``
+    cycle_refused: bool = False  # a person ended the cycle and that interrupt stands
 
     @property
     def entry_id(self) -> str | None:
@@ -1325,7 +1327,8 @@ def _planned_duty(coord: Any, inp: ArbiterInputs, now: datetime) -> str | None:
         return _experiment_duty(inp, experiment)
     held = boost.held_for(coord)
     result = None if inp.plan_stale else inp.plan
-    duty = None if result is None else step_duty(result, now)
+    # A held cycle's duty stands in for the plan's step, stale plan or not.
+    duty = inp.cycle_duty or (None if result is None else step_duty(result, now))
     space = held.active(boost.CHANNEL_SPACE, now)
     dhw = held.active(boost.CHANNEL_DHW, now)
     if not (space or dhw):
@@ -1557,7 +1560,7 @@ def _report_write(
             context,
             inlet_c=_flow_inlet_c(inp), water_setpoint_c=command.space_setpoint if _flow_unit(inp.config) else None,
             source_leg_s=utc_elapsed_seconds(now, replaced[1]) if replaced else None,
-            target_demand=_reads_below(room, planned) if target == "space" else _reads_below(tank, inp.params.dhw_setpoint),
+            target_demand=_reads_below(room, planned) if target == "space" else _reads_below(tank, _dhw_target(inp)),
             plan_stays=all(step_duty(inp.plan, at) in (target, "both")
                            for at in (now, utc_shift(now, timedelta(seconds=duty_switch.STOP_WINDOW_S)))),
         )
@@ -1752,18 +1755,18 @@ async def apply(coord: Any, now: datetime | None = None) -> None:
 
 async def _arbitrate(coord: Any, held: ArbiterState, inp: ArbiterInputs, mode: str, now: datetime,
                      faulted: bool = False) -> None:
+    rec = duty_switch.record_for(coord)
     if not _controls(inp):
-        # Off writes nothing here: off_restore writes ROW and CONSUMER back at the mode
-        # change and from the cycle until they land (tvofi, 2026-11-15); what is left
-        # of the record is dropped here.
+        # Off writes nothing here: off_restore writes ROW and CONSUMER back at the mode change and
+        # from the cycle until they land (tvofi, 2026-11-15); the rest of the record is dropped here.
         if held.written or held.retry or held.space_before is not None:
             # A pending retry dies with control, and so does its warning.
             held.forget()
             issues.clear_issue(coord.hass, ISSUE_IGNORED, inp.entry_id)
             await _persist(coord)
         if inp.mode == MODE_OFF:
+            duty_switch.drop_run(rec, False)
             return
-    rec = duty_switch.record_for(coord)
     booked, inp = inp, _effective(rec, boost.held_for(coord), inp, now) if mode == DUTY_CONTROL else inp
     duty = _step_duty(coord, inp, now)
     closed = _observe(held, booked, _step_duty(coord, booked, now), now, faulted, dropped=inp is not booked)
@@ -1851,7 +1854,7 @@ def _effective(rec: Any, held: Any, inp: ArbiterInputs, now: datetime) -> Arbite
     i = _covering_step(inp, now) if _plan_speaks(inp) else None
     dhw = list(getattr(inp.plan, "dhw_power_schedule", None) or [])
     if i is None or _disinfection_step(inp) or held.active(boost.CHANNEL_DHW, now) or held.active(boost.CHANNEL_SPACE, now) or i >= len(dhw):
-        duty_switch.forget_closed(rec)
+        duty_switch.forget_closed(rec, plan_step_start(now) if i is None else inp.plan.timestamps[i])
         return inp
     if duty_switch.run_open(rec, inp.plan.timestamps[i], dhw[i], tank, below):
         return inp
@@ -1958,6 +1961,8 @@ def step_supply(inp: ArbiterInputs, boosts: Any, now: datetime) -> bool | None:
     a non-plan mode, an experiment's override, a stale or missing plan, or an instant outside it. A full block
     (``boosts``, the coordinator's ``boost.BoostState``) is off, and a live boost on either channel is on.
     """
+    if inp.cycle_duty is not None and not boosts.full_block(now):
+        return True
     if not _plan_speaks(inp):
         return None
     if boosts.full_block(now) or boosts.active(boost.CHANNEL_SPACE, now) or boosts.active(boost.CHANNEL_DHW, now):
