@@ -11537,14 +11537,14 @@ def _brc_zero19_pins() -> dict[str, bool]:
     seen_t = []
     with mock.patch.object(opt, "_capped_value", side_effect=lambda v, c, s: (seen_t.append(s) or v)):
         o_1z._deferred_energy_cost(st0, st0, np.array([1.0]), np.array([0.0]), include_dhw=True)
-    out["optimizer._deferred_energy_cost dhw seen"] = "dhw" in seen_t
+    out["optimizer._deferred_energy_cost dhw seen"] = seen_t.count("dhw") >= 4
     # thermal_model:3619 GUARD_OFF (simulate_step mocked so only line 3620 calls outlet_bounded_kw)
     p_mo = tm.ThermalParameters(dhw_enabled=True, pump_max_outlet_c=50.0)
     m_mo = tm.ThermalModel(p_mo)
     ob = []
-    with mock.patch.object(tm, "uncoupled_dhw_tracks", return_value=None), mock.patch.object(m_mo, "simulate_step", return_value=st0), mock.patch.object(tm, "outlet_bounded_kw", side_effect=lambda *a: (ob.append(True) or a[2])):
+    with mock.patch.object(tm, "uncoupled_dhw_tracks", return_value=None), mock.patch.object(tm, "dhw_charge_kw", return_value=1.0), mock.patch.object(m_mo, "simulate_step", return_value=st0), mock.patch.object(tm, "outlet_bounded_kw", side_effect=lambda *a: (ob.append(True) or a[2])):
         m_mo.simulate_trajectory_with_dhw(st0, np.zeros(1), np.array([0.5]), tm.WeatherSeries(outdoor_temps=[0.0]), dt_hours=1.0, dhw_draw_rates=np.zeros(1))
-    out["thermal_model:3619 outlet_bounded_kw called"] = bool(ob)
+    out["thermal_model:3619 outlet_bounded_kw called"] = len(ob) >= 2
     # thermal_model:3598 CMP_BOUND (dhw_charge_below=0.0 passes coupled_below=None)
     seen_cb = []
     m_cb0 = tm.ThermalModel(tm.ThermalParameters(dhw_enabled=True, dhw_charge_below=0.0))
