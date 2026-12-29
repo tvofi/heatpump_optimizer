@@ -194,7 +194,7 @@ class _ThreadHandle:
     path: str
     get_threads: _GetThreadsFn
     set_threads: _SetThreadsFn
-    _library: ctypes.CDLL | None = None
+    library: ctypes.CDLL | None = None
 
 
 _LIB_SUBSTRINGS = (
@@ -293,7 +293,7 @@ def _bind_handle(path: str) -> _ThreadHandle | None:
             path=path,
             get_threads=get_fn,
             set_threads=set_fn,
-            _library=lib,
+            library=lib,
         )
     return None
 
