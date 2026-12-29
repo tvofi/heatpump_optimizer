@@ -13148,9 +13148,9 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "carries-open",
+    "stage": "in-progress",
     "branch": "fix/r12-batch-g",
-    "commit": "5c02221e0631806c14849bac466b1954407f3f4f",
+    "commit": "ee96147bce31b056db207a4873fe42bd49046d72",
     "last_step": null,
     "next_step": "dispatch when its after edges have merged (revision 5)",
     "note": "p2 back to in-progress: batch F moved the fuse advisor to fuse_advisor.py, so port to fuse_advisor.py with p2b, one head (live seat fix-r12-class-close-product-p2b-replay; join base probe/r12-batch-g-join f0ebb9673cce8c28da3fa9c80c57ed9567822b94). | set-bugs 8 row(s)",
@@ -25665,9 +25665,9 @@
    "source": "user",
    "brief": "Owner order (tvofi, 26 December): \"automated tests across all setups (to a reasonable/realistic degree)\". Design first (opus). Build on tests/generality_matrix.py and product_reads.py generality, no second matrix: the smallest set of whole houses covering every level and pair, full rows for features sharing a store, zone or actuator, plus the known installs (R12-OWNER-INSTALL-REPLAY owns them); each house runs through the coordinator end to end and asserts outcomes (plan published, writes equal plan and are released, no limit broken, no feature worse than off beyond the null). A pull request runs the rows its diff can reach, in minutes; the whole set nightly in shards; row count, wall time and what is not covered are printed. Known-red rows are named findings with an owner.",
    "resume": {
-    "stage": "in-progress",
+    "stage": "carries-open",
     "branch": "handoff-wip/r12-design-r12-owner-setup-tests-comms",
-    "commit": "8b71c99fff010ed550cd61f85632dcf463efa723",
+    "commit": "3aa34f9a3c34a382e7d6282549916ff4cd053dc8",
     "last_step": null,
     "next_step": "dispatch fixer.md",
     "pr": 4967,
