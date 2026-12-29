@@ -8833,6 +8833,8 @@ def main() -> int:
         R.check(f"R12-BATCH-E-TB {name}", ok)
     for name, ok in _r12_batch_e_thermal_pins().items():
         R.check(f"R12-BATCH-E-TL {name}", ok)
+    for name, ok in _r12_batch_e_tighten_a_pins().items():
+        R.check(f"R12-BATCH-E-A {name}", ok)
     return R.close("GUARD PIN CHECKS")
 
 
@@ -9752,6 +9754,618 @@ def _r12_batch_e_thermal_pins() -> dict[str, bool]:
     checks["_load_folds handles empty dict"] = True
 
     return checks
+
+def _r12_batch_e_emitters_pins() -> dict[str, bool]:
+    """Pin emitters.py constants, forms, slabs, evidence_stay, circuits, stiffness, conductances, fans."""
+    from heatpump_optimizer import emitters as em
+    from heatpump_optimizer.const import (
+        CONF_LOWER_EMITTER,
+        CONF_UPPER_EMITTER,
+        CONF_ZONE_EMITTERS,
+        EMITTER_FAN_CONVECTORS,
+        EMITTER_FLOOR,
+        EMITTER_RADIATORS,
+    )
+    from heatpump_optimizer.zone_groups import ZoneGroupSpec
+
+    # Constants
+    fs_100 = em.floor_slabs(
+        ThermalParameters(
+            two_zone_enabled=True, heated_area_m2=100.0, upper_floor_area_ratio=0.5,
+            upper_floor_emitter=EMITTER_FLOOR, lower_floor_emitter=EMITTER_FLOOR,
+        )
+    )
+    fv_fan_s = em._first_value(em.Emitter(EMITTER_FAN_CONVECTORS, 3.0), 3.0, None)
+    fv_fan_u = em._first_value(em.Emitter(EMITTER_FAN_CONVECTORS, None), 3.0, None)
+    consts_ok = (
+        em.BENT_REPEATS == 8 and em.CURVE_STEP_K == 1e-6 and em.BENT_MIN_K == 0.1
+        and em.FAN_DESIGN_DELTA_T_K == 24.0 and em.RADIATOR_BEND == 0.3
+        and em.RADIATOR_AT_30_K == 0.515 and em.FAN_AT_30_K == 0.6
+        and em.RADIATOR_FLOW_MAX_C == 55.0
+        and abs(fs_100[0].mass - 2.25) < 1e-12 and abs(fs_100[0].transfer - 0.5) < 1e-12
+        and abs(fv_fan_s - 0.06) < 1e-12 and abs(fv_fan_u - 0.125) < 1e-12
+    )
+
+    # read_zone_emitters: size == 0.0 -> None, size > 0 kept
+    ze_0, _ = em.read_zone_emitters({"house": [{"kind": EMITTER_RADIATORS, "size": 0.0}]})
+    ze_p, _ = em.read_zone_emitters({"house": [{"kind": EMITTER_RADIATORS, "size": 5.0}]})
+
+    # told_entries: nzone_active & two_zone both answered
+    g1 = ZoneGroupSpec("g1", "G1", emitter_share=0.6, ua_share=0.6, area_share=0.6, emitter_kind="slab", slab_transfer_kw_per_k=0.5)
+    g2 = ZoneGroupSpec("g2", "G2", emitter_share=0.4, ua_share=0.4, area_share=0.4, emitter_kind="direct", slab_transfer_kw_per_k=0.5)
+    te_nz = em.told_entries(ThermalParameters(zone_groups=(g1, g2), lower_floor_emitter=EMITTER_RADIATORS))
+    te_2z = em.told_entries(ThermalParameters(two_zone_enabled=True, upper_floor_emitter=EMITTER_FLOOR, lower_floor_emitter=EMITTER_RADIATORS))
+
+    # _form_places, emitter_form, answered_emitters, _answered_floor, lists_*_fan
+    fp_2, fp_1 = em._form_places(True), em._form_places(False)
+    ef_u, ef_s = em.emitter_form({CONF_ZONE_EMITTERS: {"house": [{"kind": EMITTER_RADIATORS, "size": 4.0}]}}, False)
+    ae_err_sz, _ = em.answered_emitters({"lower_radiators_size": 4.0, "lower_emitter_kinds": [EMITTER_FLOOR]}, {}, False)
+    ae_err_ans, _ = em.answered_emitters({CONF_LOWER_EMITTER: EMITTER_FLOOR, "lower_emitter_kinds": [EMITTER_RADIATORS]}, {}, False)
+    # asked=False: answer contradicts stored list -> drops refused zone
+    ae_drop_err, ae_drop_saved = em.answered_emitters(
+        {CONF_LOWER_EMITTER: EMITTER_FLOOR},
+        {CONF_ZONE_EMITTERS: {"house": [{"kind": EMITTER_RADIATORS}]}},
+        False,
+    )
+    ae_ok_err, ae_ok_saved = em.answered_emitters(
+        {"lower_emitter_kinds": [EMITTER_RADIATORS], "lower_radiators_size": 5.0, CONF_LOWER_EMITTER: EMITTER_RADIATORS}, {}, False,
+    )
+    lf_u = em.lists_upper_fan({CONF_ZONE_EMITTERS: {"upper": [{"kind": EMITTER_FAN_CONVECTORS}]}})
+    lf_l = em.lists_lower_fan({CONF_ZONE_EMITTERS: {"house": [{"kind": EMITTER_FAN_CONVECTORS}]}})
+    lf_no = em.lists_upper_fan({CONF_ZONE_EMITTERS: {"lower": [{"kind": EMITTER_FAN_CONVECTORS}]}})
+
+    # floor_slabs clamp, with_upper_slab, slab_estimates, circuit_nodes, read_fields, kept_slabs, upper_heat_share
+    p_tiny_area = ThermalParameters(two_zone_enabled=True, upper_floor_emitter=EMITTER_FLOOR, lower_floor_emitter=EMITTER_FLOOR, heated_area_m2=1e-9)
+    fs_tiny = em.floor_slabs(p_tiny_area)
+    st0 = ThermalState(room_temperature=20.0, upper_floor_temperature=21.0, lower_floor_temperature=19.0, slab_temperature=23.0, upper_slab_temperature=None)
+    st_1z_wus = em.with_upper_slab((fs_tiny[0],), st0)
+    st_2z_wus = em.with_upper_slab(fs_tiny, st0)
+    se_map = em.slab_estimates(["slab_temperature", "upper_slab_temperature"], st0, lambda _k: None)
+    cn_1z = em.circuit_nodes((None,), st0)
+    cn_2z = em.circuit_nodes((None, None), st0)
+    rf_2slab = em.read_fields(p_tiny_area)
+    rf_1slab = em.read_fields(ThermalParameters(two_zone_enabled=True, upper_floor_emitter=EMITTER_FLOOR, lower_floor_emitter=EMITTER_RADIATORS))
+    ks_none0 = em.kept_slabs((None, fs_tiny[1]), (21.0, 24.0), 22.0)
+    ks_both = em.kept_slabs(fs_tiny, (25.0, 24.0), 22.0)
+    ks_up_only = em.kept_slabs((fs_tiny[0], None), (25.0, 24.0), 22.0)
+    uhs_none = em.upper_heat_share(0.0, 0.6, (EMITTER_RADIATORS, None))
+    uhs_mig = em.upper_heat_share(0.0, 0.6, (EMITTER_FLOOR, EMITTER_FLOOR))
+    uhs_user = em.upper_heat_share(0.45, 0.6, (EMITTER_FLOOR, EMITTER_FLOOR))
+
+    # evidence_stay, _series_first, nzone_first_ua, _first_value
+    p_mv = ThermalParameters(mixing_valve_mode="smart_write", two_zone_enabled=True)
+    es_unans = em.evidence_stay(replace(p_mv, upper_floor_emitter=EMITTER_RADIATORS, lower_floor_emitter=None))
+    es_listed = em.evidence_stay(replace(p_mv, upper_floor_emitter=EMITTER_RADIATORS, lower_floor_emitter=None,
+                                         zone_emitters=(("lower", (em.Emitter(EMITTER_FLOOR),)),)))
+    es_multi = em.evidence_stay(ThermalParameters(mixing_valve_mode="smart_write",
+                                                  zone_emitters=(("house", (em.Emitter(EMITTER_RADIATORS), em.Emitter(EMITTER_FLOOR))),)))
+    es_one = em.evidence_stay(ThermalParameters(mixing_valve_mode="smart_write"))
+    sf_eq = em._series_first(2.0, 2.0)
+    sf_cap = em._series_first(2.0, 2.01)
+    sf_norm = em._series_first(1.0, 4.0)
+    p_nz_g = ThermalParameters(zone_groups=(g1, g2))
+    nfu_slab = em.nzone_first_ua(p_nz_g, g1)
+    nfu_slab0 = em.nzone_first_ua(p_nz_g, replace(g1, slab_transfer_kw_per_k=0.0))
+    nfu_dir = em.nzone_first_ua(p_nz_g, g2)
+    fv_sized = em._first_value(em.Emitter(EMITTER_RADIATORS, 6.0), 3.0, None)
+    fv_unsized = em._first_value(em.Emitter(EMITTER_RADIATORS, None), 3.0, None)
+
+    # _raw_uas_and_bends, emitter_circuits, moved, buffer_capacity, house_emitters, _stiffness, zone_heat, zone_conductances, still_fans
+    p_ev_ok = ThermalParameters(mixing_valve_mode="smart_write", emitter_evidence=0.5)
+    p_ev_0 = ThermalParameters(mixing_valve_mode="smart_write", emitter_evidence=0.0)
+    p_ev_out = ThermalParameters(mixing_valve_mode="smart_write", emitter_output=(("house", 1.5),))
+    p_ev_stay = ThermalParameters(mixing_valve_mode="none", emitter_evidence=0.5, emitter_output=(("house", 1.5),))
+    ec_out = em.emitter_circuits(p_ev_out)
+    ec_0 = em.emitter_circuits(p_ev_0)
+    ec_stay = em.emitter_circuits(p_ev_stay)
+    ec_half = em.emitter_circuits(p_ev_ok)
+    p_fan_stop = ThermalParameters(
+        mixing_valve_mode="smart_write",
+        zone_emitters=(("house", (em.Emitter(EMITTER_FAN_CONVECTORS),)),),
+        still_fans=("house",),
+    )
+    ec_fstop = em.emitter_circuits(p_fan_stop)
+    p_wstop = ThermalParameters(mixing_valve_mode="smart_write", zone_water_moves=(("house", False),))
+    ec_wstop = em.emitter_circuits(p_wstop)
+    bc_tiny = em.buffer_capacity(ThermalParameters(buffer_tank_volume=1e-9))
+    bc_ok = em.buffer_capacity(ThermalParameters(buffer_tank_volume=100.0))
+    he_wr0 = em.house_emitters(ThermalParameters(mixing_valve_mode="smart_write", valve_flow_written=True, emitter_evidence=0.0))
+    he_wr1 = em.house_emitters(ThermalParameters(mixing_valve_mode="smart_write", valve_flow_written=True, emitter_evidence=0.5))
+    # _stiffness: slab branch raises worst when c_buf huge & slab_mass small
+    p_stiff_slab = ThermalParameters(mixing_valve_mode="smart_write", buffer_tank_volume=10000.0, slab_thermal_mass=0.2, slab_heat_transfer=2.0)
+    p_stiff_rad = replace(p_stiff_slab, lower_floor_emitter=EMITTER_RADIATORS)
+    stiff_slab = em.house_emitters(p_stiff_slab).stiffness
+    stiff_rad = em.house_emitters(p_stiff_rad).stiffness
+    # zone_heat: alone vs mixed (floor + radiator in same zone)
+    p_mix = ThermalParameters(mixing_valve_mode="smart_write", zone_emitters=(("house", (em.Emitter(EMITTER_FLOOR), em.Emitter(EMITTER_RADIATORS))),))
+    zh_mix = em.zone_heat(em.house_emitters(p_mix), [2.0, 3.0])
+    zh_alone = em.zone_heat(em.house_emitters(p_ev_0), [4.0])
+    # zone_conductances: nzone_active with zero weights, closed move, learned vs unlearned
+    g0a = ZoneGroupSpec("a", "A", emitter_share=0.0, ua_share=0.5, area_share=0.5)
+    g0b = ZoneGroupSpec("b", "B", emitter_share=0.0, ua_share=0.5, area_share=0.5)
+    zc_zero = em.zone_conductances(ThermalParameters(zone_groups=(g0a, g0b), mixing_valve_mode="smart_write"))
+    zc_zero_lrn = em.zone_conductances(ThermalParameters(zone_groups=(g0a, g0b), mixing_valve_mode="smart_write", emitter_output=(("a", 1.2),)))
+    zc_mix = em.zone_conductances(ThermalParameters(
+        zone_groups=(g1, g2), mixing_valve_mode="smart_write",
+        emitter_output=(("g1", 1.5),), zone_water_moves=(("g2", False),),
+    ))
+    zc_unlrn = em.zone_conductances(ThermalParameters(zone_groups=(g1, g2), mixing_valve_mode="smart_write"))
+    # still_fans
+    p_fan1 = ThermalParameters(zone_emitters=(("house", (em.Emitter(EMITTER_FAN_CONVECTORS),)),))
+    sf_nz = em.still_fans(SimpleNamespace(read_bool=lambda _e: SimpleNamespace(ok=True, flag=False)), p_nz_g)
+    sf_bad = em.still_fans(SimpleNamespace(read_bool=lambda _e: SimpleNamespace(ok=False, flag=False)), p_fan1)
+    sf_off = em.still_fans(SimpleNamespace(read_bool=lambda _e: SimpleNamespace(ok=True, flag=False)), p_fan1)
+
+    return {
+        "emitters constants, read_zone_emitters, told_entries": (
+            consts_ok and ze_0[0][1][0].size is None and ze_p[0][1][0].size == 5.0
+            and te_nz[0][0].kind == EMITTER_FLOOR and te_2z == ((em.Emitter(EMITTER_FLOOR),), (em.Emitter(EMITTER_RADIATORS),))
+        ),
+        "emitters form, answered_emitters, lists_*_fan": (
+            fp_2 == {"upper": "upper", "lower": "lower"} and fp_1 == {"house": "lower"}
+            and "lower_emitter_kinds" in ef_u and ef_s["lower_radiators_size"] == 4.0
+            and "lower_radiators_size" in ae_err_sz and "lower_emitter_kinds" in ae_err_ans
+            and ae_drop_err == {} and ae_drop_saved[CONF_ZONE_EMITTERS] == {}
+            and ae_ok_err == {} and ae_ok_saved[CONF_ZONE_EMITTERS]["house"][0]["size"] == 5.0
+            and lf_u and lf_l and not lf_no
+        ),
+        "emitters slabs, with_upper_slab, slab_estimates, circuit_nodes, read_fields, kept_slabs, upper_heat_share": (
+            fs_tiny[0].mass == em.THERMAL_MASS_FLOOR and fs_tiny[0].transfer == 1e-6
+            and st_1z_wus.upper_slab_temperature is None and st_2z_wus.upper_slab_temperature == 21.0
+            and se_map == {"slab_temperature": 23.0}
+            and cn_1z == (20.0,) and cn_2z == (21.0, 19.0)
+            and rf_2slab == ("slab_temperature",) and "upper_slab_temperature" in rf_1slab
+            and ks_none0 == (24.0, None) and ks_both == (24.0, 25.0) and ks_up_only == (25.0, 25.0)
+            and uhs_none == 0.0 and uhs_mig == 0.6 and uhs_user == 0.45
+        ),
+        "emitters evidence_stay, _series_first, nzone_first_ua, _first_value": (
+            es_unans == "emitters_unanswered" and es_listed is None and es_multi == "several_kinds" and es_one is None
+            and sf_eq == em.SERIES_CAP * 2.0 and sf_cap == em.SERIES_CAP * 2.0 and abs(sf_norm - 4.0 / 3.0) < 1e-12
+            and nfu_slab > nfu_slab0 and nfu_dir > 0.0 and fv_sized != fv_unsized
+        ),
+        "emitters circuits, moved, buffer_capacity, house_emitters, stiffness, zone_heat, conductances, still_fans": (
+            ec_out[0].ua != ec_0[0].ua and ec_stay[0].ua == ec_0[0].ua and ec_half[0].ua != ec_0[0].ua
+            and ec_fstop[0].ua == 0.0 and ec_fstop[0].share == 1.0 and ec_wstop[0].ua == 0.0 and ec_wstop[0].share == 1.0
+            and em.moved(p_ev_ok) and not em.moved(p_ev_0) and em.moved(p_ev_out) and not em.moved(p_ev_stay)
+            and bc_tiny == 0.04 and bc_ok > 0.05
+            and he_wr0.today is None and he_wr1.today is not None
+            and stiff_slab > stiff_rad
+            and zh_mix == ([5.0], [3.0]) and zh_alone == ([4.0], [0.0])
+            and zc_zero == [0.0, 0.0] and zc_zero_lrn[0] > 0.0 and zc_zero_lrn[1] == 0.0
+            and zc_mix[0] > 0.0 and zc_mix[1] == 0.0 and zc_unlrn[0] > zc_unlrn[1] > 0.0
+            and sf_nz == () and sf_bad == () and sf_off == ("house",)
+        ),
+    }
+
+
+def _r12_batch_e_el_core_pins() -> dict[str, bool]:
+    """Pin emitter_learning.py constants, solve_bounded, specs, seed, unit_draw, exchange, sample builders, carry_slabs."""
+    from heatpump_optimizer import emitter_learning as el
+    from heatpump_optimizer.const import (
+        CONF_BUFFER_TANK_TEMP_ENTITY,
+        CONF_HOUSE_SUPPLY_TEMP_ENTITY,
+        CONF_INDOOR_TEMP_ENTITY,
+        CONF_LOWER_FLOOR_TEMP_ENTITY,
+        CONF_VALVE_OUTLET_TEMP_ENTITY,
+        CONF_WOOD_TANK_BOTTOM_ENTITY,
+        CONF_WOOD_TANK_TOP_ENTITY,
+        EMITTER_FAN_CONVECTORS,
+        EMITTER_FLOOR,
+        EMITTER_RADIATORS,
+    )
+    from heatpump_optimizer.entry_config import EntryConfig
+    from heatpump_optimizer.zone_groups import ZoneGroupSpec
+
+    consts_ok = (
+        el.PRIOR_REL_SD == 0.7 and el.DAY_WINDOW_H == 24.0 and el.CLOSED_THERMOSTAT_PART == 0.1
+        and el.EXPONENT_SD == 0.1 and el.UNMETERED_RISE_K == 0.05 and el.TOTAL_ONLY_SD == 0.30
+        and el.PUBLISH_ROOM_C == 21.0 and el._CD_SWEEPS == 60
+    )
+    # ZoneSpec.has_slab
+    zs_no1 = el.ZoneSpec("z", (), 1.0, 0.1, 0.1, 0.0, 0.5)
+    zs_no2 = el.ZoneSpec("z", (), 1.0, 0.1, 0.1, 1.0, 0.0)
+    zs_yes = el.ZoneSpec("z", (), 1.0, 0.1, 0.1, 1.0, 0.5)
+
+    # solve_bounded: n=0, singular fallback with diag=0, n=1, n=2 with diag==1e-18 skipped & clipped coupling
+    sb0 = el.solve_bounded(np.zeros((0, 0)), np.zeros(0))
+    sb_sing = el.solve_bounded(np.zeros((1, 1)), np.array([1.0]))
+    sb1 = el.solve_bounded(np.array([[2.0]]), np.array([3.0]))
+    sb_diag0 = el.solve_bounded(np.array([[1e-18, 0.0], [0.0, 2.0]]), np.array([1.0, 4.0]))
+    sb_coup = el.solve_bounded(np.array([[1.0, 0.5], [0.5, 1.0]]), np.array([10.0, -5.0]))
+
+    # zone_specs, _nzone_specs, seed_scales_from_evidence
+    g1 = ZoneGroupSpec("g1", "G1", emitter_share=0.6, ua_share=0.6, area_share=0.6, emitter_kind="slab",
+                       slab_mass_kwh_per_k=3.0, slab_transfer_kw_per_k=0.5, adjacency=(("g1", 0.9), ("missing", 0.5), ("g2", 0.3)))
+    g2 = ZoneGroupSpec("g2", "G2", emitter_share=0.4, ua_share=0.4, area_share=0.4, emitter_kind="direct", adjacency=(("g1", 0.3),))
+    p_nz = ThermalParameters(zone_groups=(g1, g2))
+    p_2z = ThermalParameters(two_zone_enabled=True, mixing_valve_mode="smart_write", upper_floor_emitter=EMITTER_RADIATORS, lower_floor_emitter=EMITTER_FLOOR)
+    sp_nz = el.zone_specs(p_nz)
+    sp_2z = el.zone_specs(p_2z)
+    seed_bad = el.seed_scales_from_evidence("bad", p_2z)
+    seed_hi = el.seed_scales_from_evidence({"position": 2.0}, p_2z)
+    seed_1 = el.seed_scales_from_evidence({"position": 1.0}, p_2z)
+    real_ends = el.emitter_ends(p_2z)
+    with mock.patch.object(el, "emitter_ends", side_effect=[real_ends, ((0.0,), (0.0,))]):
+        seed_short = el.seed_scales_from_evidence({"position": 0.5}, p_2z)
+    with mock.patch.object(el, "emitter_ends", side_effect=[real_ends, ((1e5, 0.0), (1.0, 0.0))]):
+        seed_clip = el.seed_scales_from_evidence({"position": 0.5}, p_2z)
+
+    # _zone_unit_draw
+    sp_mix = el.ZoneSpec("m", ((EMITTER_FLOOR, 0.5, 0.0), (EMITTER_RADIATORS, 0.5, 0.3), (EMITTER_FAN_CONVECTORS, 0.5, 0.0)), 2.0, 0.2, 0.2, 2.0, 0.5)
+    zud_0 = el._zone_unit_draw(sp_mix, 40.0, 20.0, 22.0, 0.0)
+    zud_1 = el._zone_unit_draw(sp_mix, 40.0, 20.0, 22.0, 1.0)
+    # _exchange_matrix
+    ex_nz = el._exchange_matrix(p_nz)
+
+    # _nzone_vectors, _read_zone_vectors, _read_outlet, _cycle_stop_and_refused, build_cycle_sample
+    st_nz = ThermalState(room_temperature=20.0, upper_floor_temperature=21.0, lower_floor_temperature=19.0,
+                         zone_temperatures=(20.5,), outdoor_temperature=0.0)
+    nv_r, nv_c, nv_m = el._nzone_vectors(replace(p_nz, still_fans=("g2",)), st_nz, SimpleNamespace(read=(True,), calls=(0.0,)))
+    def _mk_reader(vals):
+        def _rd(k):
+            v = vals.get(k, "not_configured")
+            if v == "not_configured":
+                return SimpleNamespace(ok=False, ok_value=None, problem="not_configured")
+            return SimpleNamespace(ok=(v is not None), ok_value=v, problem=None)
+        return SimpleNamespace(read=_rd, read_bool=lambda _k: SimpleNamespace(ok=False, flag=None))
+    r_ok = _mk_reader({CONF_BUFFER_TANK_TEMP_ENTITY: 40.0, CONF_HOUSE_SUPPLY_TEMP_ENTITY: 35.0,
+                       CONF_INDOOR_TEMP_ENTITY: 21.0, CONF_LOWER_FLOOR_TEMP_ENTITY: 19.5})
+    r_none = _mk_reader({CONF_BUFFER_TANK_TEMP_ENTITY: None, CONF_VALVE_OUTLET_TEMP_ENTITY: 35.0, CONF_INDOOR_TEMP_ENTITY: 21.0})
+    r_noout = _mk_reader({CONF_BUFFER_TANK_TEMP_ENTITY: 40.0, CONF_VALVE_OUTLET_TEMP_ENTITY: None})
+    out_fb, has_fb = el._read_outlet(r_ok)
+    _, has_no = el._read_outlet(r_noout)
+    rv_nz = el._read_zone_vectors(p_nz, st_nz, r_ok, EntryConfig.from_mapping({}), SimpleNamespace(read=(True, True), calls=(0.5, 0.5)))
+    rv_2z = el._read_zone_vectors(p_2z, st_nz, r_ok, EntryConfig.from_mapping({}), None)
+    _, ref_00 = el._cycle_stop_and_refused(p_2z, True, SimpleNamespace(space=0.0, dhw=0.0), False, False, False)
+    _, ref_sp_dhw = el._cycle_stop_and_refused(p_2z, True, SimpleNamespace(space=0.1, dhw=0.1), False, False, False)
+    _, ref_combi_dhw = el._cycle_stop_and_refused(replace(p_2z, dhw_combi_tank_enabled=True), True, SimpleNamespace(space=0.0, dhw=0.1), False, False, False)
+    # build_cycle_sample: space<=0<dhw zeroes heat_kw; space>0 keeps it; wood surplus boundary; reading_valid AND
+    s_zero = el.build_cycle_sample(p_2z, st_nz, EntryConfig.from_mapping({}), r_ok, hour=1.0, heat_kw=5.0, has_meter=True, pump_on=True,
+                                   served=SimpleNamespace(space=0.0, dhw=1.0), immersion=False, defrost=False, room_frozen=False, watch=None, separable=(True, True))
+    s_keep = el.build_cycle_sample(p_2z, st_nz, EntryConfig.from_mapping({}), r_ok, hour=1.0, heat_kw=5.0, has_meter=True, pump_on=True,
+                                   served=SimpleNamespace(space=0.1, dhw=1.0), immersion=False, defrost=False, room_frozen=False, watch=None, separable=(True, True))
+    s_notank = el.build_cycle_sample(p_2z, st_nz, EntryConfig.from_mapping({}), r_none, hour=1.0, heat_kw=5.0, has_meter=True, pump_on=True,
+                                     served=SimpleNamespace(space=1.0, dhw=0.0), immersion=False, defrost=False, room_frozen=False, watch=None, separable=(True, True))
+    r_wood = _mk_reader({CONF_BUFFER_TANK_TEMP_ENTITY: 40.0, CONF_VALVE_OUTLET_TEMP_ENTITY: 35.0, CONF_INDOOR_TEMP_ENTITY: 21.0,
+                         CONF_WOOD_TANK_TOP_ENTITY: 40.0, CONF_WOOD_TANK_BOTTOM_ENTITY: 40.0})
+    s_wood0 = el.build_cycle_sample(p_2z, st_nz, EntryConfig.from_mapping({}), r_wood, hour=1.0, heat_kw=5.0, has_meter=True, pump_on=True,
+                                    served=SimpleNamespace(space=1.0, dhw=0.0), immersion=False, defrost=False, room_frozen=False, watch=None, separable=(True, True))
+
+    # _fade, _sync_specs, _open_parts, _carry_slabs, _step_units, _void_learner
+    lr = el.EmitterLearner()
+    el._sync_specs(lr, sp_2z, prior_override={"upper": 99.0})
+    lr.A = np.eye(2) * 100.0
+    el._fade(lr, 10.0)
+    a_first = float(lr.A[0, 0])
+    el._fade(lr, 10.0)
+    a_same = float(lr.A[0, 0])
+    el._fade(lr, 1000.0)
+    a_faded = float(lr.A[0, 0])
+    # fingerprint change resets zone
+    lr.zone_counts = [5, 5]
+    el._sync_specs(lr, (sp_2z[0]._replace( first_values=((EMITTER_RADIATORS, 0.99, 0.3),)), sp_2z[1]))
+    reset_ok = lr.zone_counts[0] == 0 and lr.zone_counts[1] == 5
+    # _open_parts
+    op_v = el._open_parts(sp_2z, el.make_sample(p_2z, 1.0, tank_c=40.0, outlet_c=35.0, rooms_c=(21.0, 20.0), outdoor_c=0.0, pump_heat_kw=2.0,
+                                                pump_on=True, has_heat_meter=True, has_outlet=True,
+                                                thermostat_open=(el.CLOSED_THERMOSTAT_PART, 0.5)))
+    # _carry_slabs & _step_units assertions and branches
+    cs_assert = False
+    try:
+        el._carry_slabs(lr, sp_2z, el.make_sample(p_2z, 1.0, tank_c=40.0, outlet_c=None, rooms_c=(21.0, 20.0), outdoor_c=0.0, pump_heat_kw=2.0,
+                                                  pump_on=True, has_heat_meter=True, has_outlet=True), 0.25, [1.0, 1.0])
+    except AssertionError:
+        cs_assert = True
+    su_assert = False
+    try:
+        el._step_units(sp_2z, el.make_sample(p_2z, 1.0, tank_c=None, outlet_c=35.0, rooms_c=(21.0, 20.0), outdoor_c=0.0, pump_heat_kw=2.0,
+                                             pump_on=True, has_heat_meter=True, has_outlet=True), [21.0, 22.0], [1.0, 1.0])
+    except AssertionError:
+        su_assert = True
+    s_warm = el.make_sample(p_2z, 1.0, tank_c=40.0, outlet_c=35.0, rooms_c=(20.0, 20.0), outdoor_c=25.0, pump_heat_kw=2.0,
+                            pump_on=True, has_heat_meter=True, has_outlet=True)
+    lr._draw_kw = None
+    lr._slabs_c.clear()
+    n_dt0 = el._carry_slabs(lr, sp_2z, s_warm, 0.0, [1.0, 1.0])
+    n_dt1 = el._carry_slabs(lr, sp_2z, s_warm, 1.0, [1.0, 1.0])
+    lr._draw_kw = 2.0
+    n_drw = el._carry_slabs(lr, sp_2z, s_warm, 1.0, [0.0, 0.0])
+    u_kw, r_xw, r_kw = el._step_units(sp_2z, s_warm, n_dt1, [1.0, 1.0])
+    void_res = el._void_learner(lr, "test_why")
+
+    return {
+        "el core: constants, ZoneSpec.has_slab, solve_bounded": (
+            consts_ok and not zs_no1.has_slab and not zs_no2.has_slab and zs_yes.has_slab
+            and sb0.shape == (0,) and sb_sing[0] == el.SCALE_MAX and abs(sb1[0] - 1.5) < 1e-12
+            and abs(sb_diag0[1] - 2.0) < 1e-12 and sb_coup[0] == el.SCALE_MAX and sb_coup[1] == el.SCALE_MIN
+        ),
+        "el core: zone_specs, seed_scales, _zone_unit_draw, _exchange_matrix": (
+            len(sp_nz) == 2 and not sp_2z[0].direct_to_tank
+            and seed_bad is None and seed_hi == seed_1 and seed_short is None
+            and seed_clip is not None and seed_clip["upper"] == el.SCALE_MAX
+            and zud_0 == (0.0, 0.0, 0.0, 0.0) and zud_1[1] > 0.0 and zud_1[2] > 0.0 and zud_1[3] > 0.0
+            and ex_nz == ((0.0, 0.3), (0.3, 0.0))
+        ),
+        "el core: vectors, outlet, stop_and_refused, build_cycle_sample": (
+            nv_r == (20.5, None) and nv_c == (0.0, None) and nv_m == (False, False)
+            and out_fb.ok_value == 35.0 and has_fb and not has_no
+            and len(rv_nz[0]) == 2 and rv_2z[0] == (21.0, 19.0)
+            and not ref_00 and ref_sp_dhw and ref_combi_dhw
+            and s_zero.pump_heat_kw == 0.0 and s_keep.pump_heat_kw == 5.0
+            and not s_notank.reading_valid and not s_wood0.unmetered_heat
+        ),
+        "el core: _fade, _sync_specs, _open_parts, _carry_slabs, _step_units, _void_learner": (
+            a_first == a_same == 100.0 and a_faded < 100.0 and reset_ok
+            and op_v == [el.CLOSED_THERMOSTAT_PART, 1.0]
+            and cs_assert and su_assert and n_dt0[1] == 21.5 and n_dt1[1] < 21.5 and n_drw[1] < n_dt1[1]
+            and float(u_kw[0]) > 0.0 and r_xw > 0.0 and r_kw > 0.0 and void_res is False
+        ),
+    }
+
+
+def _r12_batch_e_el_windows_pins() -> dict[str, bool]:
+    """Pin emitter_learning.py gating, residuals, store/day windows, _update_reason, and _observe_sample."""
+    from heatpump_optimizer import emitter_learning as el
+    from heatpump_optimizer.const import EMITTER_FLOOR, EMITTER_RADIATORS
+
+    p_2z = ThermalParameters(two_zone_enabled=True, mixing_valve_mode="smart_write", upper_floor_emitter=EMITTER_RADIATORS, lower_floor_emitter=EMITTER_FLOOR)
+    sp_2z = el.zone_specs(p_2z)
+    lr = el.EmitterLearner()
+    lr.ensure_specs(p_2z)
+    def _mk_s(hour=1.0, tank_c=40.0, outlet_c=35.0, rooms_c=(21.0, 20.0), pump_heat_kw=4.0, pump_on=True, **kw):
+        return el.make_sample(p_2z, hour, tank_c=tank_c, outlet_c=outlet_c, rooms_c=rooms_c, outdoor_c=0.0,
+                              pump_heat_kw=pump_heat_kw, pump_on=pump_on, has_heat_meter=kw.pop("has_heat_meter", True),
+                              has_outlet=kw.pop("has_outlet", True), **kw)
+
+    # _gate_reason boundaries
+    g_noout = el._gate_reason(lr, _mk_s(has_outlet=False), 0.25, 40.0, True)
+    g_stop = el._gate_reason(lr, _mk_s(store_stopped_reason="no_valve"), 0.25, 40.0, True)
+    g_dt0 = el._gate_reason(lr, _mk_s(), 0.0, 40.0, True)
+    g_dtmax = el._gate_reason(lr, _mk_s(), el.MAX_GAP_H, 40.0, True)
+    g_dtover = el._gate_reason(lr, _mk_s(hour=5.0), el.MAX_GAP_H + 0.01, 40.0, True)
+    lr._resume_h = 10.0
+    g_res_lt = el._gate_reason(lr, _mk_s(hour=9.9), 0.25, 40.0, True)
+    g_res_eq = el._gate_reason(lr, _mk_s(hour=10.0), 0.25, 40.0, True)
+    g_unm_eq = el._gate_reason(lr, _mk_s(hour=10.0, tank_c=40.0 + el.UNMETERED_RISE_K, pump_on=False), 0.25, 40.0, False)
+    g_unm_gt = el._gate_reason(lr, _mk_s(hour=10.0, tank_c=40.0 + el.UNMETERED_RISE_K + 0.01, pump_on=False), 0.25, 40.0, False)
+
+    # _record_state_residual boundaries
+    lr_r = el.EmitterLearner()
+    lr_r.ensure_specs(p_2z)
+    el._record_state_residual(lr_r, el._StoreWindow(0.0, 40.0, np.array([1.0, 1.0]), on_kwh=1.0), 0.0)
+    el._record_state_residual(lr_r, el._StoreWindow(0.0, 40.0, np.array([1.0, 1.0]), on_kwh=1.0, off_seen=False), 4.0)  # exact 0.25*drawn -> skipped
+    el._record_state_residual(lr_r, el._StoreWindow(0.0, 40.0, np.array([1.0, 1.0]), on_kwh=2e-6, off_seen=True), 4.0)  # >1e-6 -> skipped
+    skip_r_ok = len(lr_r.on_residuals) == 0 and len(lr_r.off_residuals) == 0
+    for _ in range(el.DISAGREE_MIN_WINDOWS - 1):
+        el._record_state_residual(lr_r, el._StoreWindow(0.0, 40.0, np.array([0.0, 0.0]), on_kwh=2.0, off_seen=False), 4.0)
+        el._record_state_residual(lr_r, el._StoreWindow(0.0, 40.0, np.array([2.0, 2.0]), on_kwh=1e-6, off_seen=True), 4.0)
+    pre_dis = lr_r.states_disagree
+    # 10th with gap == DISAGREE_MAX_GAP (make on_mean=0.3, off_mean=0.0)
+    lr_r.on_residuals = [el.DISAGREE_MAX_GAP] * (el.DISAGREE_MIN_WINDOWS - 1)
+    lr_r.off_residuals = [0.0] * el.DISAGREE_MIN_WINDOWS
+    el._record_state_residual(lr_r, el._StoreWindow(0.0, 40.0, np.array([1.4, 1.4]), on_kwh=2.0, off_seen=False), 4.0)  # rel=(4-2.8)/4=0.30
+    eq_dis = lr_r.states_disagree
+    el._record_state_residual(lr_r, el._StoreWindow(0.0, 40.0, np.array([0.0, 0.0]), on_kwh=2.0, off_seen=False), 4.0)  # pushes mean > 0.30
+    gt_dis = lr_r.states_disagree
+
+    # _update_window_excess
+    w_ex = el._StoreWindow(0.0, 40.0, np.zeros(2), excess_max=5.0)
+    el._update_window_excess(sp_2z, _mk_s(outlet_c=None), w_ex)
+    el._update_window_excess(sp_2z, _mk_s(outlet_c=15.0, rooms_c=(21.0, 20.0)), w_ex)
+    ex_stay = w_ex.excess_max
+    el._update_window_excess(sp_2z, _mk_s(outlet_c=31.0, rooms_c=(21.0, 20.0)), w_ex)
+    ex_up = w_ex.excess_max
+
+    # _step_store & _commit_store_window
+    lr_s = el.EmitterLearner()
+    lr_s.ensure_specs(p_2z)
+    ss_init = el._step_store(lr_s, _mk_s(hour=0.0), 0.25, np.array([1.0, 1.0]), 10.0, 1.0)
+    # exact el == WINDOW_MIN_H, drawn == max(c_buf, WINDOW_MIN_KWH) -> does not commit
+    s_min = _mk_s(hour=el.WINDOW_MIN_H, tank_c=40.0, pump_heat_kw=0.0)
+    c_need = max(s_min.tank_capacity_kwh_per_k, el.WINDOW_MIN_KWH)
+    lr_s._store_win.heat_kwh = c_need + s_min.tank_loss_kw * 0.25
+    ss_eq_drawn = el._step_store(lr_s, s_min, 0.25, np.array([1.0, 1.0]), 10.0, 1.0)
+    # exact el == WINDOW_MAX_H resets window
+    lr_s._store_win = el._StoreWindow(0.0, 40.0, np.zeros(2))
+    ss_maxh = el._step_store(lr_s, _mk_s(hour=el.WINDOW_MAX_H, pump_heat_kw=0.0), 0.25, np.array([0.1, 0.1]), 0.0, 0.0)
+    win_reset = lr_s._store_win is not None and lr_s._store_win.start_h == el.WINDOW_MAX_H
+    # commit_store_window: states_disagree returns False; normal returns True and updates excess_max
+    lr_s.states_disagree = True
+    cs_dis = el._commit_store_window(lr_s, _mk_s(hour=2.0), el._StoreWindow(0.0, 40.0, np.array([2.0, 2.0]), excess_max=12.0), 2.0, 3.0)
+    lr_s.states_disagree = False
+    lr_s.excess_max = 15.0
+    cs_ok = el._commit_store_window(lr_s, _mk_s(hour=2.0), el._StoreWindow(0.0, 40.0, np.array([2.0, 2.0]), excess_max=12.0), 2.0, 3.0)
+
+    # _accumulate_day, _commit_day, _step_day, _drop_day
+    lr_d = el.EmitterLearner()
+    lr_d.ensure_specs(p_2z)
+    sd_init = el._step_day(lr_d, sp_2z, _mk_s(hour=0.0), 0.25, np.array([1.0, 1.0]), [21.0, 22.0])
+    # None room clears start_rooms[0]
+    el._accumulate_day(sp_2z, _mk_s(hour=1.0, rooms_c=(None, 20.0)), lr_d._day_win, 1.0, np.array([1.0, 1.0]))
+    cleared_r0 = lr_d._day_win.start_rooms[0] is None
+    sd_early = el._step_day(lr_d, sp_2z, _mk_s(hour=el.DAY_WINDOW_H - 0.1, rooms_c=(21.0, 20.0)), 1.0, np.array([1.0, 1.0]), [21.0, 22.0])
+    sd_commit = el._step_day(lr_d, sp_2z, _mk_s(hour=el.DAY_WINDOW_H, rooms_c=(21.0, 20.0)), 1.0, np.array([1.0, 1.0]), [21.0, 22.0])
+    # _commit_day edge cases: states_disagree, unit_kwh==0, used<=0
+    lr_d.states_disagree = True
+    cd_dis = el._commit_day(lr_d, sp_2z, _mk_s(hour=25.0), el._DayWindow(0.0, [21.0, 20.0], [None, 22.0], np.ones(2), np.ones(2), np.zeros(2), np.zeros(2)), [21.0, 22.0])
+    lr_d.states_disagree = False
+    cd_zero = el._commit_day(lr_d, sp_2z, _mk_s(hour=25.0), el._DayWindow(0.0, [21.0, 20.0], [None, 22.0], np.array([0.0, 1.0]), np.array([1.0, 0.0]), np.zeros(2), np.zeros(2)), [21.0, 22.0])
+    drp = el._drop_day(lr_d)
+
+    # _update_reason & _observe_sample
+    lr_u = el.EmitterLearner()
+    lr_u.ensure_specs(p_2z)
+    el._update_reason(lr_u)
+    r_coll = lr_u.reason
+    lr_u.zone_counts = [1, 0]
+    with mock.patch.object(lr_u, "rel_uncertainties", return_value=[el.TOTAL_ONLY_SD, 0.1]):
+        el._update_reason(lr_u)
+    r_eq_sd = lr_u.reason
+    with mock.patch.object(lr_u, "rel_uncertainties", return_value=[el.TOTAL_ONLY_SD + 0.01, 0.1]):
+        el._update_reason(lr_u)
+    r_gt_sd = lr_u.reason
+    lr_u.states_disagree = True
+    el._update_reason(lr_u)
+    r_dis = lr_u.reason
+    # _observe_sample: unmetered pump_on drops store_win; normal full window commits
+    lr_o = el.EmitterLearner()
+    obs_nometer = lr_o.observe(p_2z, _mk_s(hour=0.0, pump_on=True, has_heat_meter=False))
+    r_nometer = lr_o.reason
+    obs_start = lr_o.observe(p_2z, _mk_s(hour=0.25, tank_c=40.0, pump_heat_kw=0.0, pump_on=False))
+    obs_mid = False
+    for step_i in range(1, 5):
+        obs_mid = lr_o.observe(p_2z, _mk_s(hour=0.25 + 0.25 * step_i, tank_c=40.0 - 1.5 * step_i, pump_heat_kw=6.0, pump_on=True)) or obs_mid
+
+    return {
+        "el windows: _gate_reason exact boundaries": (
+            g_noout == (True, "no_outlet") and g_stop == (True, "no_valve")
+            and g_dt0 == (False, None) and g_dtmax == (False, None) and g_dtover == (True, "collecting")
+            and g_res_lt == (True, "collecting") and g_res_eq == (False, None)
+            and g_unm_eq == (False, None) and g_unm_gt == (True, "collecting")
+        ),
+        "el windows: _record_state_residual & _update_window_excess": (
+            skip_r_ok and not pre_dis and not eq_dis and gt_dis and ex_stay == 5.0 and ex_up == 10.0
+        ),
+        "el windows: _step_store & _commit_store_window": (
+            not ss_init and not ss_eq_drawn and not ss_maxh and win_reset
+            and not cs_dis and cs_ok and lr_s.excess_max == 15.0
+        ),
+        "el windows: _accumulate_day, _commit_day, _step_day, _drop_day": (
+            not sd_init and cleared_r0 and not sd_early and sd_commit
+            and not cd_dis and not cd_zero and drp is False
+        ),
+        "el windows: _update_reason & _observe_sample": (
+            r_coll == "collecting" and r_eq_sd is None and r_gt_sd == "total_only" and r_dis == "states_disagree"
+            and not obs_nometer and r_nometer == "collecting" and not obs_start and obs_mid is True
+        ),
+    }
+
+
+def _r12_batch_e_el_io_diag_pins() -> dict[str, bool]:
+    """Pin emitter_learning.py persistence, load clamping, diagnostics, covariance, and output_at."""
+    from heatpump_optimizer import emitter_learning as el
+    from heatpump_optimizer.const import EMITTER_FLOOR, EMITTER_RADIATORS
+
+    p_2z = ThermalParameters(two_zone_enabled=True, mixing_valve_mode="smart_write", upper_floor_emitter=EMITTER_RADIATORS, lower_floor_emitter=EMITTER_FLOOR)
+    lr0 = el.EmitterLearner()
+    empty_d = lr0.as_dict()
+    empty_cov = lr0.covariance()
+    empty_out = lr0.output_at(45.0)
+
+    # _parse_matrices errors & ok
+    pm_shape_err = False
+    try:
+        el._parse_matrices({"precision": [[1.0]], "rhs": [1.0], "prior_scales": [1.0]}, 2)
+    except ValueError:
+        pm_shape_err = True
+    pm_nan_err = False
+    try:
+        el._parse_matrices({"precision": [[float("nan")]], "rhs": [1.0], "prior_scales": [1.0]}, 1)
+    except ValueError:
+        pm_nan_err = True
+    pm_ok = el._parse_matrices({"precision": [[2.0]], "rhs": [2.0], "prior_scales": [1.0]}, 1)
+
+    # _load_learner & seed_from_evidence
+    lr1 = el.EmitterLearner()
+    lr1.load(None, p_2z, raw_evidence={"position": 0.5})
+    seeded_ok = lr1.seeded_from_evidence and lr1.seed_from_evidence({"position": 0.5}, p_2z) is False
+    lr_badz = el.EmitterLearner()
+    lr_badz.load({"zones": {"wrong": {}}}, p_2z)
+    badz_ok = lr_badz.zone_ids == ("upper", "lower") and lr_badz.count == 0
+    # Load negative values -> clamped to 0 / [SCALE_MIN, SCALE_MAX]
+    raw_neg = {
+        "zones": {"upper": {"count": -3, "fingerprint": list(lr1._fingerprints["upper"])},
+                  "lower": {"count": -2, "fingerprint": list(lr1._fingerprints["lower"])}},
+        "count": -5, "prior_scales": [-1.0, 99.0], "precision": [[2.0, 0.0], [0.0, 2.0]], "rhs": [2.0, 2.0],
+        "excess_sum": -1.0, "excess_weight": -2.0, "excess_max": -3.0,
+    }
+    lr_cl = el.EmitterLearner()
+    lr_cl.load(raw_neg, p_2z)
+    clamped_ok = (
+        lr_cl.count == 0 and lr_cl.zone_counts == [0, 0]
+        and lr_cl.excess_sum == 0.0 and lr_cl.excess_weight == 0.0 and lr_cl.excess_max == 0.0
+        and float(lr_cl._prior_scales[0]) == el.SCALE_MIN and float(lr_cl._prior_scales[1]) == el.SCALE_MAX
+    )
+
+    # covariance singular fallback & rel_uncertainties clamps
+    lr_sg = el.EmitterLearner()
+    lr_sg.ensure_specs(p_2z)
+    lr_sg.A = np.zeros((2, 2))
+    cov_sg = lr_sg.covariance()
+    lr_sg.scales = np.array([0.0, 1.0])
+    with mock.patch.object(lr_sg, "covariance", return_value=np.array([[-5.0, 0.0], [0.0, 0.04]])):
+        ru_cl = lr_sg.rel_uncertainties()
+
+    # output_at: total <= 1e-9, negative var clamp, excess_weight & q_rad branches, log clamps
+    lr_oa = el.EmitterLearner()
+    lr_oa.ensure_specs(p_2z)
+    out_cold = lr_oa.output_at(10.0, 21.0)
+    lr_oa.excess_sum = 0.2
+    lr_oa.excess_weight = 1.0  # excess_avg_k = 0.2 < 1.0 -> clamped to 1.0!
+    with mock.patch.object(lr_oa, "covariance", return_value=-np.eye(2)):
+        out_rad = lr_oa.output_at(45.0, 21.0)
+    lr_oa_noex = el.EmitterLearner()
+    lr_oa_noex.ensure_specs(p_2z)
+    with mock.patch.object(lr_oa_noex, "covariance", return_value=np.zeros((2, 2))):
+        out_noex = lr_oa_noex.output_at(45.0, 21.0)
+    # floor-only house: q_rad == 0 even with excess_weight > 0
+    lr_fl = el.EmitterLearner()
+    lr_fl.ensure_specs(ThermalParameters(mixing_valve_mode="smart_write"))
+    lr_fl.excess_sum, lr_fl.excess_weight = 10.0, 1.0
+    with mock.patch.object(lr_fl, "covariance", return_value=np.zeros((1, 1))):
+        out_fl = lr_fl.output_at(45.0, 21.0)
+
+    # _zone_diag_row & _diagnostics_view
+    lr_dg = el.EmitterLearner()
+    lr_dg.ensure_specs(p_2z)
+    lr_dg.count = 0
+    lr_dg.zone_counts = [0, 0]
+    row_unlrn = el._zone_diag_row(lr_dg, 0, lr_dg._specs[0], 0.5)
+    lr_dg.count = 1
+    lr_dg._last_rooms_read = (False, True)
+    lr_dg._last_calling_known = (True, False)
+    row_nosens = el._zone_diag_row(lr_dg, 0, lr_dg._specs[0], el.TOTAL_ONLY_SD + 0.05)
+    row_call = el._zone_diag_row(lr_dg, 1, lr_dg._specs[1], el.TOTAL_ONLY_SD + 0.05)
+    row_eqsd = el._zone_diag_row(lr_dg, 0, lr_dg._specs[0], el.TOTAL_ONLY_SD)
+    lr_dg.reason = "no_outlet"
+    row_noout = el._zone_diag_row(lr_dg, 0, lr_dg._specs[0], 0.1)
+    lr_dg.states_disagree = True
+    row_dis = el._zone_diag_row(lr_dg, 0, lr_dg._specs[0], 0.1)
+    dv0 = lr_dg.diagnostics_view(p_2z)
+    lr_dg.excess_max = 10.0
+    dv1 = lr_dg.diagnostics_view(p_2z)
+
+    return {
+        "el io: empty, _parse_matrices, _load_learner, seed_from_evidence": (
+            empty_d == {} and empty_cov.shape == (0, 0) and empty_out == (0.0, 0.0)
+            and pm_shape_err and pm_nan_err and pm_ok[0].shape == (1, 1)
+            and seeded_ok and badz_ok and clamped_ok
+        ),
+        "el io: covariance singular, rel_uncertainties clamps, output_at branches": (
+            cov_sg[0, 0] == 1e12 and ru_cl[0] == 0.0 and abs(ru_cl[1] - 0.2) < 1e-12
+            and out_cold == (0.0, 0.0) and out_rad[0] > 0.0 and out_rad[1] > 0.0
+            and out_noex[1] == 0.0 and out_fl[1] == 0.0
+        ),
+        "el diag: _zone_diag_row & _diagnostics_view all branches": (
+            row_unlrn["source"] != "learned" and row_unlrn["reason"] != "total_only"
+            and row_nosens["reason"] == "total_only" and row_nosens["help"] == "no_sensor"
+            and row_call["reason"] == "total_only" and row_call["help"] == "calling_unknown"
+            and row_eqsd["reason"] is None and row_noout["reason"] == "no_outlet"
+            and row_dis["reason"] == "states_disagree"
+            and dv0["learned_up_to_c"] is None and dv1["learned_up_to_c"] == 31.0
+        ),
+    }
+
+
+def _r12_batch_e_tighten_a_pins() -> dict[str, bool]:
+    """Pin Batch E r6 emitter_learning.py and emitters.py survivor sites."""
+    checks: dict[str, bool] = {}
+    checks.update(_r12_batch_e_emitters_pins())
+    checks.update(_r12_batch_e_el_core_pins())
+    checks.update(_r12_batch_e_el_windows_pins())
+    checks.update(_r12_batch_e_el_io_diag_pins())
+    return checks
+
 
 if __name__ == "__main__":
     raise SystemExit(main())
