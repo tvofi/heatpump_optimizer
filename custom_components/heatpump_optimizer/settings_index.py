@@ -40,6 +40,7 @@ from .const import (
 if TYPE_CHECKING:
     from homeassistant.config_entries import ConfigFlowResult
 
+    from . import HeatPumpOptimizerConfigEntry
     from .config_flow import HeatPumpOptimizerOptionsFlow as _OptionsFlow
 
 _LOGGER = logging.getLogger(__name__)
@@ -400,7 +401,7 @@ _LEARNED_TEXT: Final = {
 }
 
 
-def learned_note(hass: Any, entry: Any, step_id: str, *, two_zone: bool = False) -> str:
+def learned_note(hass: Any, entry: HeatPumpOptimizerConfigEntry, step_id: str, *, two_zone: bool = False) -> str:
     data = getattr(getattr(entry, "runtime_data", None), "data", None)
     if not isinstance(data, Mapping):
         return ""
