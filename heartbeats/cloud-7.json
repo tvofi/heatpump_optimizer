@@ -1,6 +1,6 @@
 {
   "worker": "cloud-7",
-  "updated_at": "2026-12-29T13:50:48Z",
+  "updated_at": "2026-12-29T13:55:32Z",
   "state": "busy",
   "max_slots": 3,
   "free_slots": 2,
@@ -8,10 +8,10 @@
     "r12-ciproxy-batch-v-v2"
   ],
   "load_avg": [
-    3.17,
-    2.64,
-    2.26
+    3.0,
+    2.87,
+    2.46
   ],
-  "mem_free_mb": 10795,
+  "mem_free_mb": 13957,
   "note": "polling; 1/3 active"
 }
