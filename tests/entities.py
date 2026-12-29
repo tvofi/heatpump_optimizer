@@ -5744,7 +5744,6 @@ _EC_DISPOSITIONS = {
     ("coordinator.py", function, key): "the set_thermal_params service's call data"
     for function, key in (
         ("async_update_thermal_params", "CONF_BUFFER_COOLING_RATE"),
-        ("async_update_thermal_params", "CONF_DHW_COOLING_RATE"),
         ("_thermal_param_changes", "CONF_DHW_WINDOWS"))
 }
 _EC_DISPOSITIONS[("frost_hold.py", "outdoor_reading", "CONF_OUTDOOR_TEMP_ENTITY")] = (
@@ -5767,6 +5766,8 @@ _EC_RESIDUAL = {
     "emitters.py": "emitter_setup takes the valve's write entity and its kind from EntryConfig and "
                    "the keys EntryConfig does not declare off the mapping ThermalParameters.from_config "
                    "hands it: the two emitter answers and the valve mode",
+    "dhw_learning.py": "apply_dhw_param_edit reads CONF_DHW_COOLING_RATE off the set_thermal_params service call data",
+    "settings_index.py": "learned_note checks options-page field keys against the learner display map",
     "dhw_schedule.py": "day_overrides_enabled also judges the options form's answers",
     "flow_meter.py": "read_heat_output_kw .gets the heat-counter and thermal-entity keys off "
                      "the config mapping it is handed and passes that mapping to probe_install; "
@@ -53351,6 +53352,7 @@ _R11_CL_REGISTRY = {
     ('settings_index.py', 'text_step.step'): ('non_parameter', _R11_CL_WHY["stepper"]),
     ('settings_index.py', 'back_step.step'): ('non_parameter', _R11_CL_WHY["stepper"]),
     ('settings_index.py', 'menu_step.step'): ('non_parameter', _R11_CL_WHY["stepper"]),
+    ('settings_index.py', 'learned_note'): ('non_parameter', 'options-page display helper reading learner state; writes no model parameter'),
     ('slab_keep.py', 'SlabKeep._persist'): ('learner', _R11_CL_WHY["learn"]),
     ('solve_pipeline.py', 'HubWriteBuffer.commit'): ('non_parameter', 'stores the landed plan with the band it was solved in; no learned parameter'),
     ('snapshots.py', 'SnapshotRing.from_dict'): ('no_fold', _R11_CL_WHY["restore"]),
@@ -53414,12 +53416,14 @@ _R11_CL_REGISTRY = {
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._init_learned'): ('no_fold', _R11_CL_WHY["restore"]),
     ('coordinator.py', '_learning_ports'): ('non_parameter', 'wires what the learners read off the coordinator; writes nothing'),
     ('coordinator.py', '_load_event_memory'): ('no_fold', _R11_CL_WHY["restore"]),
+    ('coordinator.py', 'HeatPumpOptimizerCoordinator.async_update_thermal_params'): ('no_fold', _R11_CL_WHY["restore"]),
     ('thermal_learning.py', 'ThermalLearning.__init__'): ('no_fold', _R11_CL_WHY["restore"]),
     ('thermal_learning.py', 'ThermalLearning._inert_folds'): ('no_fold', _R11_CL_WHY["restore"]),
     ('thermal_learning.py', 'ThermalLearning.adopt_house'): ('learner', _R11_CL_WHY["learn"]),
     ('thermal_learning.py', 'ThermalLearning.reset_cop'): ('no_fold', _R11_CL_WHY["restore"]),
     ('thermal_learning.py', 'ThermalLearning.reset_solar_aperture'): ('no_fold', _R11_CL_WHY["restore"]),
     ('thermal_learning.py', 'ThermalLearning.sync_settings'): ('no_fold', _R11_CL_WHY["restore"]),
+    ('thermal_learning.py', '_sync_learned_settings'): ('no_fold', _R11_CL_WHY["restore"]),
     ('thermal_learning.py', 'ThermalLearning.reset_buffer'): ('no_fold', _R11_CL_WHY["restore"]),
     ('thermal_learning.py', 'ThermalLearning.restore'): ('no_fold', _R11_CL_WHY["restore"]),
     ('thermal_learning.py', 'ThermalLearning.observe_frequency'): ('routed', (('freq_control.py', 'FrequencyMap.observe'),), 'hands the reading to the frequency map'),
