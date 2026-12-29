@@ -793,23 +793,21 @@ def lower_split(coord: Any) -> LowerSplit:
     """What ``coord`` has learned of the lower floor's share of the heat loss."""
     from heatpump_optimizer.zone_learning import LOWER
 
-    return LowerSplit(*coord._splits[LOWER])
+    return LowerSplit(*learners_of(coord).splits[LOWER])
 
 
 def set_lower_split(coord: Any, ratio: float | None = None, samples: int | None = None) -> None:
     """Put ``coord`` at a learned ratio, through its own setter, or a sample count, or both."""
-    from heatpump_optimizer.coordinator import LOWER, _apply_split
+    from heatpump_optimizer.zone_learning import LOWER
 
-    held = coord._splits[LOWER]
-    _apply_split(coord, LOWER, held._replace(
+    held = learners_of(coord).splits[LOWER]
+    learners_of(coord)._apply_split(LOWER, held._replace(
         ratio=held.ratio if ratio is None else ratio, samples=held.samples if samples is None else samples))
 
 
 async def learn_lower(coord: Any, interval: Any, span_heat_kw: float | None = None) -> bool:
     """One run of the lower floor's learner over ``interval``."""
-    from heatpump_optimizer.coordinator import _async_learn_splits
-
-    return await _async_learn_splits(coord, interval, span_heat_kw)
+    return await learners_of(coord)._async_learn_splits(interval, span_heat_kw)
 
 
 def minutes_ago(minutes: float, now: datetime | None = None) -> datetime:
@@ -963,3 +961,138 @@ def with_rows(data):
     plans = {key: {**data[key], "forecast": rows(held)} if data.get(key) else data.get(key)
              for key, rows in plan_rows.FORECASTS.items() if key in data}
     return {**data, "schedule": plan_rows.schedule_rows(held), "dhw_schedule": plan_rows.dhw_schedule_rows(held), **plans}
+
+
+# --- the learners' seam: what the suites call the learned state and its step, whoever holds them -----------------
+#: The coordinator's name of each, ``old=new`` where the new one is more than the old without its underscore.
+_LEARN_FIELDS, _LEARN_METHODS, _LEARN_HELPERS = (
+    {old: new or old.lstrip("_") for old, _, new in (word.partition("=") for word in words.split())} for words in ("""
+_buffer_cooling_rate _buffer_cooling_samples _last_buffer_temp_sample=_last_buffer_temp_sample
+_last_buffer_sample_time=_last_buffer_sample_time _buffer_heating_since_sample=_buffer_heating_since_sample
+_house_heat_loss_scale _house_heat_loss_samples _last_house_sample_time=_last_house_sample_time
+_last_house_sample=_last_house_sample _splits _cop_baseline _cop_health_cusum _cop_scale _cop_samples _measured_cop
+_vent_cusum _capacity_envelope _solar_aperture _internal_gains_profile _curve_learner _freq_map _flow_bias
+_thermal_learning_store=store""", """
+_async_load_thermal_learning=async_load _async_save_thermal_learning=async_save _thermal_learning_payload=payload
+_async_learn_interval=async_learn _async_learn_buffer_cooling=async_learn_buffer _track_curve_comfort=track_comfort
+_load_scalar_learners=_load_scalars _load_t4b_learners=_load_folds _apply_cop_scale=_apply_cop_scale
+_apply_buffer_cooling_rate=_apply_buffer_rate _apply_house_heat_loss_scale=_apply_house_scale
+_void_heat_loss_learners=_void _heat_loss_anchors=_anchors _buffer_cooling_bounds=_buffer_bounds
+_close_fabric_interval=_close_interval _async_learn_house_heat_loss=_async_learn_house _learn_measured_cop=_learn_cop
+_fold_measured_cop=_fold_cop _fold_cop_evidence=_fold_cop_evidence _cop_reference_curve=_cop_reference
+_observe_cop_health=_observe_cop_health _fold_capacity_envelope=_fold_capacity _fold_solar_aperture=_fold_aperture
+_fold_internal_gains=_fold_gains""", """
+_fold_flow_lift _interval_measured_heat_kw=measured_heat_kw _replay_interval=_replay_interval
+_closed_carrying_lower_zone=_closed_interval _space_interval=_space_interval _propagated_slab=_propagated_slab
+_space_evidence _store_admitted=_store_admitted _replay_gate=_replay_gate _async_earn_heat_basis=_async_earn_basis
+_replay_fabric=_replay_fabric _async_learn_splits=_async_learn_splits _apply_split=_apply_split
+_reanchor_heat_loss=_reanchor _async_learn_heat_span=_async_learn_span _watch_lift=_watch_lift"""))
+_LEARN_MODULE = {"_replay_step": "replay_step", "_COP_CURVE_SHARE": "COP_CURVE_SHARE", "_COP_STORE_KEY": "COP_STORE_KEY", "_COP_BASELINE_KEY": "COP_BASELINE_KEY",
+                 "_COP_HEALTH_CUSUM_KEY": "COP_HEALTH_CUSUM_KEY", "_HEAT_LOSS_ANCHOR_KEYS": "HEAT_LOSS_ANCHOR_KEYS"}
+_LEARN_OLD = {new: old for part in (_LEARN_FIELDS, _LEARN_METHODS, _LEARN_HELPERS, _LEARN_MODULE) for old, new in part.items()}
+
+
+def _stand_in_class():
+    """A :class:`ThermalLearning` over a test's stand-in for the coordinator: its fields and overrides, the coordinator's own ports."""
+    from heatpump_optimizer import coordinator, heat_energy, thermal_learning
+    code = vars(thermal_learning.ThermalLearning)
+
+    class StandIn(thermal_learning.ThermalLearning):
+        def __init__(self, owner):
+            object.__setattr__(self, "_owner", owner)
+
+        def __getattribute__(self, name):
+            owner = object.__getattribute__(self, "_owner")
+            if name == "_ports":
+                return coordinator._learning_ports(owner)
+            if name == "_meter":
+                return heat_energy.meter_of(owner)
+            old = _LEARN_OLD.get(name, name)
+            if hasattr(owner, old) and (old in _LEARN_FIELDS or old in _LEARN_METHODS or old in _LEARN_HELPERS):
+                mine = getattr(owner, old)
+                if old in _LEARN_FIELDS or getattr(mine, "__func__", mine) is not code.get(name):
+                    return mine
+            return object.__getattribute__(self, name)
+
+        def __setattr__(self, name, value):
+            setattr(self._owner, _LEARN_OLD.get(name, name), value)
+
+    return StandIn
+
+
+#: A name a mock took away before it puts the old one back -> where it stood.
+_LEARN_GONE = {}
+#: The first home's object -> every home's, of a name read before a swap.
+_LEARN_HELD = {}
+
+
+class _LearningCode:
+    """The learners' functions and constants, to read or to swap: each takes the owner first.
+
+    A name the coordinator reads as well is swapped in both, as one swap was when both stood in one file.
+    """
+
+    @staticmethod
+    def _homes(name):
+        from heatpump_optimizer import coordinator, thermal_learning
+        return [home for home in (thermal_learning.ThermalLearning, thermal_learning, coordinator) if name in vars(home)]
+
+    def __getattr__(self, name):
+        homes = self._homes(name)
+        if not homes:
+            raise AttributeError(name)
+        held = [vars(home)[name] for home in homes]
+        _LEARN_HELD[id(held[0])] = held
+        return getattr(homes[0], name)
+
+    def __setattr__(self, name, value):
+        homes = self._homes(name) or _LEARN_GONE[name]
+        held = _LEARN_HELD.get(id(value), ())  # put back: to each home its own
+        for home, mine in zip(homes, held if len(held) == len(homes) else [value] * len(homes)):
+            setattr(home, name, mine)
+
+    def __delattr__(self, name):
+        _LEARN_GONE[name] = self._homes(name)
+        for home in _LEARN_GONE[name]:
+            delattr(home, name)
+
+
+LEARNERS_CODE = _LearningCode()
+
+
+def learners_of(owner):
+    """``owner``'s learners: a coordinator's, or those of a test's stand-in for one."""
+    learned = getattr(owner, "_learned", None)
+    if learned is None:
+        learned = _stand_in_class()(owner)
+        try:
+            owner._learned = learned  # one object an owner: the zone groups' record is kept by it
+        except AttributeError:
+            pass
+    return learned
+
+
+def with_learners(stand_in):
+    """A stand-in handed to a function that stays the coordinator's and asks for the learners."""
+    learners_of(stand_in)
+    return stand_in
+
+
+def record_owner(owner):
+    """Who the learners' weak-keyed records (``zone_learning.watch_of``) are kept by."""
+    return learners_of(owner)
+
+
+
+def named(owner, name):
+    """``owner``'s member called ``name``: a learner's by its new name, else the coordinator's own."""
+    return getattr(learners_of(owner) if name in _LEARN_OLD else owner, name)
+
+
+def copied(coord):
+    """``coord``, a deep copy of a coordinator: its learners read the copy's cycle, not the original's."""
+    from heatpump_optimizer import coordinator, heat_energy
+
+    learned = learners_of(coord)
+    learned._ports, learned._meter = coordinator._learning_ports(coord), heat_energy.meter_of(coord)
+    return coord

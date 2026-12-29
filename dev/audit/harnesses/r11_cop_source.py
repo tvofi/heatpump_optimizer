@@ -41,6 +41,28 @@ import os
 import sys
 
 
+#: each member's name on the coordinator, where not ``_`` + its own
+_BEFORE = {"_fold_cop_evidence": "_fold_cop_evidence"}
+
+
+class _LearnersBefore:
+    """The learners' members on a tree where the coordinator holds them itself."""
+
+    def __init__(self, coord):
+        object.__setattr__(self, "_coord", coord)
+
+    def __getattr__(self, name):
+        return getattr(self._coord, _BEFORE.get(name, "_" + name))
+
+    def __setattr__(self, name, value):
+        setattr(self._coord, _BEFORE.get(name, "_" + name), value)
+
+
+def learners_of(coord):
+    """``coord._learned``, or ``coord``'s own members on a tree without ``thermal_learning``."""
+    return getattr(coord, "_learned", None) or _LearnersBefore(coord)
+
+
 def main(root: str) -> int:
     root = os.path.abspath(root)
     os.chdir(root)
@@ -63,7 +85,9 @@ def main(root: str) -> int:
         "heat_pump_power_entity": "sensor.hp_power",
     }
     states = {"sensor.indoor": FakeState("21.0", unit="°C"), "sensor.outdoor": FakeState("8.0", unit="°C")}
-    sensor_param = "observed_cop" in inspect.signature(HeatPumpOptimizerCoordinator._fold_cop_evidence).parameters
+    moved = getattr(sys.modules[HeatPumpOptimizerCoordinator.__module__], "thermal_learning", None)
+    tail = moved.ThermalLearning._fold_cop_evidence if moved else HeatPumpOptimizerCoordinator._fold_cop_evidence
+    sensor_param = "observed_cop" in inspect.signature(tail).parameters
     print(f"tree reads a COP sensor: {sensor_param}")
 
     def fold(cfg, heat_ratio=None, cop_ratio=None, cop=None):
@@ -74,11 +98,11 @@ def main(root: str) -> int:
         heat = None if heat_ratio is None else heat_ratio * model * 2.0
         observed = cop if cop_ratio is None else cop_ratio * model
         kw = {"observed_cop": observed} if sensor_param else {}
-        refusal = c._fold_cop_evidence(2.0, 2.0, heat, (model, False, None), **kw)
-        graded = "graded" if c._cop_baseline else "withheld"
-        verdict = f"{c._cop_scale:.6f}/" + (f"refused:{refusal}" if refusal else graded)
-        print(f"  model {model:.6f}; refusal {refusal!r}; scale {c._cop_scale!r}; samples {c._cop_samples}; "
-              f"baseline {dict(c._cop_baseline)}; measured cop {c._measured_cop.cop!r}")
+        refusal = learners_of(c)._fold_cop_evidence(2.0, 2.0, heat, (model, False, None), **kw)
+        graded = "graded" if learners_of(c).cop_baseline else "withheld"
+        verdict = f"{learners_of(c).cop_scale:.6f}/" + (f"refused:{refusal}" if refusal else graded)
+        print(f"  model {model:.6f}; refusal {refusal!r}; scale {learners_of(c).cop_scale!r}; samples {learners_of(c).cop_samples}; "
+              f"baseline {dict(learners_of(c).cop_baseline)}; measured cop {learners_of(c).measured_cop.cop!r}")
         return verdict
 
     cop = {"heat_pump_cop_entity": "sensor.cop"}

@@ -70,6 +70,7 @@
 # v11.3.2: Faster planning on slower machines. The stamp empties the list; the
 # next branch restates its own footprint, claims included.
 #
+config_flow  # R12-OWNER-NIGHT-MINIMUM: adds night_min_offset to setup, options, and find_setting
 coord_all_features  # data/dhw_legionella_last_confirmed and sensors/dhw_temperature.extra_state_attributes/dhw_legionella_last_confirmed enter (null): last confirmed disinfection timestamp (R12-OWNER-DISINFECTION-CYCLE)
 coord_dhw  # data/dhw_legionella_last_confirmed and sensors/dhw_temperature.extra_state_attributes/dhw_legionella_last_confirmed enter (null): last confirmed disinfection timestamp (R12-OWNER-DISINFECTION-CYCLE)
 coord_grid_fee  # data/dhw_legionella_last_confirmed and sensors/dhw_temperature.extra_state_attributes/dhw_legionella_last_confirmed enter (null): last confirmed disinfection timestamp (R12-OWNER-DISINFECTION-CYCLE)
@@ -908,6 +909,11 @@ coord_two_zone  # data/dhw_legionella_last_confirmed and sensors/dhw_temperature
 # reads instead of guessing from slots. The committed files gain exactly those
 # leaves; every other leaf, and every plan and solver fixture, is untouched.
 
+# R12-OWNER-NIGHT-MINIMUM: config_flow alone moves, ADD-ONLY (5 leaves):
+# night_min_offset (K, default 0.5, range 0 to 3, step 0.1) is added to
+# _initial.temperature, comfort.band.fields, _seeded.comfort.band.fields,
+# and find_setting.setting.config.options (bare and seeded, 227 -> 228).
+# Every other fixture is untouched.
 # R12-OWNER-DISINFECTION-CYCLE (Batch M): ADD-ONLY, base -> head, two null
 # leaves on each of the six coordinator captures:
 # data.dhw_legionella_last_confirmed and
