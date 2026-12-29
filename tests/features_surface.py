@@ -13919,5 +13919,361 @@ R.check("#4931 AST countermeasure: every worker caller in coordinator.py is audi
         f"callers={sorted(_w4931_callers)} diff={_w4931_callers ^ _w4931_audited} rw={_w4931_run_wi_ok} be={_w4931_be_ok} sim={(_w4931_sim_guarded, _w4931_sim_warns_raw)}")
 
 
+
+
+from dataclasses import dataclass as _rc_dataclass, replace  # noqa: E402
+from datetime import datetime  # noqa: E402
+from types import SimpleNamespace  # noqa: E402
+from unittest import mock as _sa_mk  # noqa: E402
+from profiles import solve_inputs  # noqa: E402
+from heatpump_optimizer.optimizer import HeatPumpOptimizer as _UnOpt, OptimizationConfig as _DspCfg  # noqa: E402
+from heatpump_optimizer.thermal_model import ThermalModel as _DspTM, ThermalParameters as _DspTP, ThermalState as _UnState  # noqa: E402
+
+R.section("A solve's budget: what it drops, what it never drops, and the houses no shortened plan enters")
+import plant_cells as _wk_cells  # noqa: E402
+from heatpump_optimizer import work as _wk  # noqa: E402
+from heatpump_optimizer import solve_gate as _wk_sg  # noqa: E402
+from heatpump_optimizer.zone_groups import ZoneGroupSpec as _WkGroup  # noqa: E402
+
+_WK_HOUSE = {"topology_layout": "no_valve", "dhw_enabled": True, "dhw_tank_volume": 200.0, "dhw_temp_entity": "sensor.tank",
+             "dhw_windows": "06:00-08:30, 17:00-22:00"}
+_WK_T = np.arange(96) / 4
+_WK_PRICES = np.where((_WK_T < 5) | ((_WK_T > 12) & (_WK_T < 15)), 0.5, 1.5) + 0.1 * np.sin(_WK_T)
+
+
+def _wk_case(house={}, config={}, state={}, limits={}, **series):
+    """An admitted house with its own tank on a cold day, and what a row changes in it: parameters, config, inputs."""
+    params = _DspTP.from_config({**_WK_HOUSE, **house})
+    cfg = _DspCfg(**{"horizon_hours": 24, "time_step_minutes": 15, "target_temp": 21.0, "min_temp": 20.0, "max_temp": 23.5, **config})
+    inputs = solve_inputs(**{
+        "initial_state": _UnState(**{"room_temperature": 21.0, "dhw_temperature": 50.0, **state}), "prices": _WK_PRICES,
+        "outdoor_temps": -2 + 4 * np.sin(2 * np.pi * (_WK_T - 9) / 24), "start_time": datetime(2026, 1, 15), **limits, **series})
+    return params, cfg, inputs
+
+
+def _wk_solve(case, budget):
+    params, cfg, inputs = case
+    return _UnOpt(_DspTM(params), cfg).optimize(inputs=replace(inputs, limits=replace(inputs.limits, work_budget=budget)))
+
+
+def _wk_bytes(res):
+    return b"".join(np.asarray(x, dtype=float).tobytes() for x in (res.power_schedule, res.dhw_power_schedule, res.room_temp_trajectory))
+
+
+_wk_full, _wk_least, _wk_again = (_wk_solve(_wk_case(), b) for b in (None, _wk.LEAST_UNITS, _wk.LEAST_UNITS))
+R.check(
+    "the minimum budget gives a whole finite plan that serves the hot water, spends far less, says what it dropped, and gives the same bytes twice",
+    all(np.isfinite(_wk_least.power_schedule)) and len(_wk_least.power_schedule) == len(_wk_least.dhw_power_schedule) == 96
+    and _wk_least.dhw_breach_cost == 0.0 and _wk_least.work_spent < 0.6 * _wk_full.work_spent and _wk_least.work_dropped.get("starts", 0) > 0
+    and _wk_bytes(_wk_least) == _wk_bytes(_wk_again) and _wk_least.work_spent == _wk_again.work_spent,
+    f"spent {_wk_full.work_spent} and {_wk_least.work_spent}, dropped {_wk_least.work_dropped}",
+)
+R.check("a full solve carries no budget and drops nothing", (_wk_full.work_budget, _wk_full.work_dropped) == (None, {}), f"{_wk_full.work_dropped}")
+with _sa_mk.patch("heatpump_optimizer.dhw_charges.hold_to_the_hour", lambda plan, *_a: plan):
+    _wk_ample = _wk_solve(_wk_case(), 1e9)
+R.check("a budget nothing reaches changes no byte of the plan but the hour it is held to", _wk_bytes(_wk_ample) == _wk_bytes(_wk_full) and _wk_ample.work_dropped == {},
+        f"{_wk_ample.work_dropped}")
+_wk_starved = _wk_solve(_wk_case(), 1.0)
+R.check(
+    "a descent that ends on its cap is reported, and even one unit leaves a whole plan with its hot water",
+    _wk_starved.work_dropped.get("evaluations", 0) > 0 and len(_wk_starved.power_schedule) == 96 and _wk_starved.dhw_breach_cost == 0.0,
+    f"{_wk_starved.work_dropped}",
+)
+
+_wk_m = _wk.Work(9600.0)
+_wk_plain = _wk.Work()
+R.check(
+    "the meter: half of what is left is shared by the descents, each start keeps 40 evaluations or gives way to fewer, and one always runs",
+    _wk_m.descents(8, 96) == (1, 50) and _wk.Work(9600.0 * 2).descents(8, 96) == (2, 50) and _wk.Work(9600.0 * 2).descents(1, 96) == (1, 100)
+    and _wk.Work(7680.0).descents(1, 96) == (1, 40) and _wk.Work(2 * 7680.0).descents(2, 96) == (2, 40) and _wk.Work(2 * 7680.0 - 192).descents(2, 96) == (1, 79)
+    and _wk.Work(10.0).descents(3, 96) == (1, 2) and _wk_m.dropped == {"starts": 7} and _wk_m.cap(96) == 25
+    and _wk_plain.descents(8, 96) == (8, None) and _wk_plain.cap(96) is None,
+    f"{_wk_m.dropped} {_wk_m.cap(96)}",
+)
+_wk_m = _wk.Work(1000.0)
+_wk_m.as_arm(lambda: _wk_m.charge(400.0))
+_wk_ran = []
+for _wk_arm in _wk_m.affordable("arms", ("a", "b", "c")):
+    _wk_ran.append(_wk_arm)
+    _wk_m.charge(300.0 if _wk_arm == "a" else 0.0)
+_wk_edge = _wk.Work(100.0)
+R.check(
+    "an optional stage starts only where what is left covers its like, the edge included; the first repair round asks a fifth of the budget",
+    _wk_ran == ["a"] and _wk_m.dropped == {"arms": 1} and _wk_edge.affords("x", 100.0) and not _wk_edge.affords("x", 100.1)
+    and _wk.Work(100.0).affords_repair(True) and _wk_plain.affords_repair(False)
+    and [(m.charge(81.0), m.affords_repair(True))[1] for m in (_wk.Work(100.0),)] == [False]
+    and [(m.as_arm(lambda: m.charge(60.0)), m.affords_repair(False), m.affords_repair(True))[1:] for m in (_wk.Work(100.0),)] == [(False, True)],
+    f"{_wk_ran} {_wk_m.dropped}",
+)
+# The hot-water side is charged too: a walked step a quarter of a unit, a linear program one unit a step.
+from heatpump_optimizer import dhw_planner as _wk_dp  # noqa: E402
+_wk_programs, _wk_linprog, _wk_charge, _wk_charges = [], _wk_dp.linprog, _wk.Work.charge, []
+_wk_dp.linprog = lambda *a, **k: _wk_programs.append(_wk_charges[-1]) or _wk_linprog(*a, **k)
+_wk.Work.charge = lambda self, units: _wk_charges.append(units) or _wk_charge(self, units)
+try:
+    _wk_plan_walks = _wk_dp.DhwPlanner(_DspTM(_wk_case()[0]), _wk_case()[1], None, None)
+    _wk_cold, _wk_zero, _wk_temps = np.full(96, -2.0), np.zeros(96), np.full(97, 50.0)
+    _wk_one = []
+    for _wk_walk in (lambda: _wk_plan_walks._dhw_plan_temps(_wk_zero, 50.0, _wk_cold, _wk_zero, 0.25),
+                     lambda: _wk_plan_walks._dhw_extend_temps(_wk_temps, 40, _wk_zero, _wk_cold, _wk_zero, 0.25, None, None),
+                     lambda: _wk_plan_walks._clamp_dhw_to_capacity(_wk_zero, 50.0, _wk_cold, _wk_zero, 0.25, np.full(96, 55.0))):
+        _wk_charges.clear()
+        _wk_walk()
+        _wk_one.append(sum(_wk_charges))
+    _wk_charges.clear()
+    _wk_programs.clear()
+    _wk_solve(_wk_case(config={"cycling_cost": 0.5}), _wk.LEAST_UNITS)
+finally:
+    _wk_dp.linprog, _wk.Work.charge = _wk_linprog, _wk_charge
+R.check("the tank's walks, its linear programs and its priced charge program are charged to the solve",
+        _wk_one == [24.0, 14.0, 24.0] and _wk_programs and set(_wk_programs) == {96}
+        and _wk_charges.count(_wk.PROGRAM_STEP_UNITS) >= 96, f"{_wk_one} {_wk_programs}")
+
+# The stages that ask the meter, each at its own seam.
+from heatpump_optimizer import dhw_charges as _wk_dc  # noqa: E402
+
+
+def _wk_rounds(budget, spent):
+    """The cap-repair rounds solved with ``spent`` of ``budget`` gone, each costing what an arm does."""
+    from heatpump_optimizer import optimizer as _wk_om
+    meter, solved = _wk.begin(budget), []
+    meter.as_arm(lambda: meter.charge(spent))
+    done = SimpleNamespace(full_steps=None, unpriced_space=None, power_schedule=np.zeros(1), dhw_power_schedule=np.zeros(1))
+    opt = _UnOpt(_DspTM(_DspTP()), _DspCfg())
+    none = np.zeros(1)
+    with _sa_mk.patch.object(opt, "_tighten_buffer_caps", lambda *_a, **_k: True), \
+            _sa_mk.patch.object(_wk_om, "_refused_heat", lambda *_a, **_k: (none, none, None)), \
+            _sa_mk.patch.object(_wk_om, "_cap_tighten_starts", lambda *_a, **_k: ()), \
+            _sa_mk.patch.object(_wk_om, "_better_arrived", lambda _cur, nxt, *_a: nxt):
+        opt._repair_throttled_buffer_caps(
+            None, None, done, np.ones(1), 0.25, np.zeros(1), np.full(1, 0.25), None,
+            lambda _s: solved.append(meter.charge(spent)) or SimpleNamespace(**vars(done)),
+        )
+    _wk.begin(None)
+    return len(solved), meter.dropped
+
+
+_wk_repairs = [_wk_rounds(None, 40.0), _wk_rounds(100.0, 40.0), _wk_rounds(100.0, 90.0)]
+R.check("a cap repair starts a round only where the budget covers it, and every round without one",
+        _wk_repairs == [(3, {}), (1, {"repair": 1}), (0, {"repair": 1})], f"{_wk_repairs}")
+
+_wk_kept_fns = (_wk_dc.commit_charges, _wk_dc.hold_to_the_hour)
+try:
+    _wk_dc.commit_charges = lambda _planner, plan, *_a: plan
+    _wk_dc.hold_to_the_hour = lambda _p, _w, _n, _c, lowest, least, _may, _clamp, highest: (lowest, least, highest)
+    _wk_ship = []
+    for _wk_combi, _wk_runs, _wk_units in ((True, None, 9.0), (False, None, 9.0), (False, object(), 9.0), (False, None, None)):
+        _wk.begin(_wk_units)
+        _wk_pl = SimpleNamespace(charge_runs=_wk_runs, _ctx_temps=len, model=SimpleNamespace(
+            params=SimpleNamespace(min_electrical_power=1.0, combi_tank_active=_wk_combi)))
+        _wk_ship.append(_wk_dc.ship_charges(_wk_pl, "plan", (SimpleNamespace(p_dhw_max=4.0, min_run_power=0.6), 50.0, None),
+                                            (np.zeros(2), np.zeros(2)), None, None, None))
+finally:
+    _wk_dc.commit_charges, _wk_dc.hold_to_the_hour = _wk_kept_fns
+    _wk.begin(None)
+R.check("the hour is held at the planner's lowest level, at the pump's floor where runs are planned, not on a combi store and not in a full solve",
+        _wk_ship == ["plan", (0.6, 0.15, 4.0), (1.0, 1.0, 4.0), "plan"], f"{_wk_ship}")
+
+_WK_LEVEL = 1.0
+_WK_FOUR = {**_wk_cells.TWO_TANK, "wood_furnace_enabled": True}
+_WK_STORE = {"topology_layout": "single_tank_valve", "buffer_tank_volume": 500.0, "buffer_tank_temp_entity": "sensor.b", "mixing_valve_mode": "manual"}
+_WK_TWO = {"two_zone_mode": "on", "upper_floor_thermal_mass": 4.0, "lower_floor_thermal_mass": 6.0, "upper_floor_heat_loss": 0.08,
+           "lower_floor_heat_loss": 0.07, "inter_zone_heat_transfer": 0.1, "radiator_power_fraction": 0.5}
+_WK_OFF = np.isin(np.arange(96), range(88, 96))
+
+
+def _wk_capped(kw, steps=slice(40, 41), rest=np.inf):
+    caps = np.full(96, rest)
+    caps[steps] = kw
+    return {"power_caps_extra": caps}
+
+
+def _wk_why(*case, minutes=30.0, **more):
+    return _wk.refusal(*_wk_case(*case, **more), minutes)
+
+
+_wk_flat = {spread: _wk_why(prices=1.0 + spread * np.linspace(-0.5, 0.5, 96)) for spread in (0.49, 0.51)}
+_wk_reasons = {
+    "store_makes_hot_water": _wk_why({**_WK_STORE, "dhw_combi_tank_enabled": True}),
+    "store_makes_hot_water, coil": _wk_why({"dhw_wood_coil_enabled": True}),
+    "four_way_valve": _wk_why(_WK_FOUR),
+    "zones_without_store": _wk_why(_WK_TWO),
+    "quiet_hours": _wk_why(limits={"off_steps": _WK_OFF}),
+    "power_cap_under_lowest_level": _wk_why(limits=_wk_capped(_WK_LEVEL - 0.01)),
+    "flat_prices": _wk_flat[0.49],
+    "negative_prices": _wk_why(prices=_WK_PRICES - 0.45),
+    "little_to_heat": _wk_why(outdoor_temps=np.full(96, 18.0)),
+    "pump_too_small": _wk_why({"heat_pump_max_power": 1.0}, outdoor_temps=np.full(96, -20.0)),
+    "house_cools_too_fast": _wk_why(config={"min_temp": 20.95}), "tank_empties_in_a_step": _wk_why({"dhw_tank_volume": 30.0}),
+}
+# The same pump, a cap flat over the day: 72 kWh of heat asked of 2 kWh a capped kWh. 1.45 kW leaves too little, 1.6 kW enough.
+_wk_day_caps = [_wk_why(outdoor_temps=np.full(96, -1.0), limits=_wk_capped(kw, slice(None))) for kw in (1.45, 1.6)]
+_wk_part_cap = _wk_why(outdoor_temps=np.full(96, -1.0), limits=_wk_capped(1.45, slice(0, 48)))
+R.check("a pump that a power cap leaves too small for the day is refused as one that is; the same cap over half the day is admitted",
+        _wk_day_caps == ["pump_too_small", ""] and _wk_part_cap == "", f"{_wk_day_caps} {_wk_part_cap}")
+R.check("each house no shortened plan enters is refused by its name", all(got == name.split(",")[0] for name, got in _wk_reasons.items()), f"{_wk_reasons}")
+_wk_admitted = {
+    "plain": _wk_why(), "one tank with a valve": _wk_why(_WK_STORE), "two zones with a store": _wk_why({**_WK_STORE, **_WK_TWO}),
+    "an Off mask with no step": _wk_why(limits={"off_steps": np.zeros(96, dtype=bool)}), "spread": _wk_flat[0.51],
+    "no price under zero": _wk_why(prices=_WK_PRICES - 0.40), "a day a little colder": _wk_why(outdoor_temps=np.full(96, 14.0)),
+}
+R.check("and the same house without the reason is admitted", set(_wk_admitted.values()) == {""}, f"{_wk_admitted}")
+
+# The day's sums by hand. The house loses 0.2 kW/K and heats itself with 0.3 kW: at 21 C a day of T outdoors needs
+# (0.2 (21 - T) - 0.3) x 24 kWh. Its 12 kWh/K may sink 1 K; 200 L a day heated 35 K are 8.12 kWh, and a 500 L tank holds 0.58 kWh/K.
+def _wk_day(outdoor, dhw=None, sun=None, two=False, dt=0.25, hours=24, **over):
+    params = replace(_DspTP.from_config({**_WK_STORE, **(_WK_TWO if two else {}), "dhw_enabled": dhw is not None}), **{
+        "slab_thermal_mass": 2.0, "room_thermal_mass": 10.0, "heat_loss_coefficient": 0.2, "window_area": 10.0, "dhw_daily_consumption": 200.0,
+        "dhw_tank_volume": 500.0, "dhw_min_temp": 45.0, "upper_floor_heat_loss": 0.15, "lower_floor_heat_loss": 0.05,
+        "upper_floor_thermal_mass": 7.5, "lower_floor_thermal_mass": 2.5, "max_electrical_power": 5.0, **over})
+    n = round(hours / dt)
+    return _wk.refusal(params, _DspCfg(horizon_hours=hours, time_step_minutes=round(dt * 60), target_temp=21.0, min_temp=20.0, max_temp=23.5),
+                       solve_inputs(initial_state=_UnState(room_temperature=21.0, dhw_temperature=50.0 if dhw is None else dhw),
+                                    prices=np.resize([0.5, 1.5], n), outdoor_temps=np.full(n, outdoor), solar_radiation=None if sun is None else np.full(n, sun),
+                                    start_time=datetime(2026, 1, 15)), 30.0)
+
+
+_wk_edges = {
+    # 17 kWh, 5 beyond what the house holds, at 15.958 C
+    "house alone": (_wk_day(15.94), _wk_day(15.98)), "two floors": (_wk_day(15.94, two=True), _wk_day(15.98, two=True)),
+    "a longer horizon": (_wk_day(15.94, hours=36), _wk_day(15.98, hours=36)), "half-hour steps": (_wk_day(15.94, dt=0.5), _wk_day(15.98, dt=0.5)),
+    "half a day": (_wk_day(13.44, hours=12), _wk_day(13.48, hours=12)),
+    # 100 W/m2 through 10 m2 bring 6 kWh: 23 kWh, at 14.708 C
+    "sun": (_wk_day(14.69, sun=100.0), _wk_day(14.73, sun=100.0)),
+    # 8 kWh with hot water to make, at 17.833 C; and a tank that holds all but 5 kWh of the day's 8.12, at 50.379 C
+    "hot water": (_wk_day(17.81, 45.0), _wk_day(17.85, 45.0)), "warm tank": (_wk_day(17.0, 50.36), _wk_day(17.0, 50.40)),
+}
+R.check("a day with little to heat is known by its sums: the need, what house and tank hold, the sun, two floors, any step and the first day alone",
+        all(pair == ("", "little_to_heat") for pair in _wk_edges.values()), f"{_wk_edges}")
+
+
+# The reserve by hand. A slab of 5 kWh/K behind 1 kW/K passes heat on after 5 h, and the next solve is half an hour away: 5.5 h.
+# A house of 15 kWh/K that loses 0.5 kW/K sinks by 2 (1 - exp(-5.5 x 0.5 / 15)) = 0.335 K in that time.
+def _wk_house(house=0.5, two=False, **over):
+    return replace(_DspTP.from_config({**_WK_STORE, **(_WK_TWO if two else {}), "dhw_enabled": False}), **{
+        "slab_thermal_mass": 5.0, "slab_heat_transfer": 1.0, "room_thermal_mass": 10.0, "heat_loss_coefficient": house,
+        "upper_floor_heat_loss": house * 0.6, "lower_floor_heat_loss": house * 0.4, "upper_floor_thermal_mass": 7.0, "lower_floor_thermal_mass": 3.0, **over})
+
+
+def _wk_sinks(hours, loss=0.5, mass=15.0):
+    return 2.0 * (1.0 - np.exp(-hours * loss / mass))
+
+
+_wk_slab = dict(thermal_mass_kwh_per_k=5.0, emitter_kind="slab", slab_mass_kwh_per_k=2.0, slab_transfer_kw_per_k=0.5)
+_wk_reserves = {
+    "one zone": (_wk.reserve_k(_wk_house(), 30.0), _wk_sinks(5.5)), "two floors": (_wk.reserve_k(_wk_house(two=True), 30.0), _wk_sinks(5.5)),
+    "a cycle of two hours": (_wk.reserve_k(_wk_house(), 120.0), _wk_sinks(7.0)),
+    "the learned loss": (_wk.reserve_k(_wk_house(house_heat_loss_scale=1.4), 30.0), _wk_sinks(5.5, 0.7)),
+    "no slab": (_wk.reserve_k(_wk_house(slab_thermal_mass=0.0), 30.0), _wk_sinks(0.6, mass=10.1)),  # the model keeps 0.1 kWh/K
+    "groups": (_wk.reserve_k(_wk_house(zone_groups=(_WkGroup("a", "a", **_wk_slab), _WkGroup("b", "b", thermal_mass_kwh_per_k=6.0)),
+                                       zone_loss_ratios=(1.0, 1.0)), 30.0), _wk_sinks(4.5, mass=13.0)),
+}
+R.check("the reserve is how far a day 2 K colder takes the house before new heat passes the slab: by its loss as learned, all its mass, the cycle's length",
+        all(np.isclose(got, want, rtol=1e-9) for got, want in _wk_reserves.values()), f"{_wk_reserves}")
+
+_wk_asked = _wk_case()[2]
+_wk_margins = [_wk.shortened(_wk_house(), replace(_wk_asked, limits=replace(_wk_asked.limits, min_temp_margins=given)), 18750.0, 30.0).limits
+               for given in (None, np.linspace(0.0, 0.5, 96))]
+R.check("a shortened solve carries the budget and its floors raised by the reserve, on top of the margins it was given",
+        all(got.work_budget == 18750.0 for got in _wk_margins) and np.allclose(_wk_margins[0].min_temp_margins, _wk_sinks(5.5))
+        and np.allclose(_wk_margins[1].min_temp_margins, _wk_sinks(5.5) + np.linspace(0.0, 0.5, 96)) and _wk_asked.limits.min_temp_margins is None,
+        f"{_wk_margins[0].min_temp_margins[:2]} {_wk_margins[1].min_temp_margins[-1]}")
+
+
+@_rc_dataclass(frozen=True)
+class _WkRecord:
+    params: object
+    config: object
+    inputs: object
+
+
+def _wk_gated(minutes, pace, floor=20.0, **house):
+    """The gate, and the record it sends for this house, on a computer with ``pace`` that solves every ``minutes``."""
+    gate = _wk_sg.SolveGate(pace=pace)
+    record = _WkRecord(*_wk_case(house, {"min_temp": floor}))
+    return gate, record, _wk_sg.paced(gate, record, minutes)
+
+
+_wk_slow, _wk_sent = _wk.Pace(kills=1, row=1), {}
+for _wk_minutes in (30.0, 120.0):
+    _wk_g, _wk_rec, _wk_out = _wk_gated(_wk_minutes, _wk_slow)
+    _wk_sent[_wk_minutes] = (float(_wk_out.inputs.limits.min_temp_margins[0]), _wk.reserve_k(_wk_rec.params, _wk_minutes), _wk_out.inputs.limits.work_budget)
+# A band between the reserves of the two intervals.
+_wk_edge = [_wk_gated(minutes, _wk_slow, 21.0 - sum(want for _got, want, _units in _wk_sent.values()) / 2.0)[0].refused for minutes in _wk_sent]
+_wk_healthy, _wk_small = _wk_gated(30.0, _wk.Pace()), _wk_gated(30.0, _wk_slow, dhw_tank_volume=30.0)
+R.check("the gate sends a shortened solve with the reserve of its own interval; a healthy computer's record and a refused house's go as they came",
+        all(got == want > 0.0 and units == _wk.FIRST_UNITS for got, want, units in _wk_sent.values()) and _wk_sent[30.0][0] < _wk_sent[120.0][0]
+        and _wk_healthy[2] is _wk_healthy[1] and _wk_healthy[0].refused == "" and _wk_small[2] is _wk_small[1]
+        and _wk_small[0].refused == "tank_empties_in_a_step" and _wk_edge == ["", "house_cools_too_fast"], f"{_wk_sent} {_wk_small[0].refused} {_wk_edge}")
+
+
+def _wk_holds(floor=20.0, tank=None, step=15, **over):
+    params = replace(_wk_house(**over), dhw_enabled=tank is not None, dhw_tank_volume=tank or 300.0, dhw_windows=[], dhw_daily_consumption=200.0,
+                     dhw_setpoint=55.0, dhw_min_temp=45.0, dhw_inlet_temp=10.0, dhw_hourly_draw_pattern=[18.0 if h == 7 else 6.0 if h == 8 else 0.0 for h in range(24)])
+    return _wk._held_refusal(params, _DspCfg(horizon_hours=24, time_step_minutes=step, target_temp=21.0, min_temp=floor, max_temp=23.5), 30.0)
+
+
+# 200 L a day are heated from 10 to 55 C, three quarters of them from 07 to 08: 37.5 L in a quarter of an hour. The tank gives 10 K of the 45.
+_wk_band = _wk_holds(21.0 - _wk_sinks(5.5) - 0.001), _wk_holds(21.0 - _wk_sinks(5.5) + 0.001)
+_wk_tank = [(_wk_holds(tank=litres * 1.001, step=step), _wk_holds(tank=litres * 0.999, step=step)) for step, litres in ((15, 168.75), (30, 337.5))]
+R.check("a house is refused where the reserve is all its comfort band, and a tank where the most drawn in one step is more than it holds down to the tap's need",
+        _wk_band == ("", "house_cools_too_fast") and _wk_tank == [("", "tank_empties_in_a_step")] * 2, f"{_wk_band} {_wk_tank}")
+# 1 kW makes 48 kWh a day at two to one: at 9.5 C.
+_wk_small = _wk_day(9.52, max_electrical_power=1.0), _wk_day(9.48, max_electrical_power=1.0)
+R.check("a pump is too small where the day asks more than twice what it can draw", _wk_small == ("", "pump_too_small"), f"{_wk_small}")
+
+# The cap reads the pump's lowest level itself: where levels are not held to the floor, the solver's own mask is blind to it.
+_wk_caps = {}
+for _wk_clamp in (True, False):
+    _wk_held_to = {"config": {"clamp_planned_levels": _wk_clamp}}
+    _wk_caps[_wk_clamp] = [
+        _wk_why(limits=_wk_capped(_WK_LEVEL - 0.01), **_wk_held_to), _wk_why(limits=_wk_capped(_WK_LEVEL), **_wk_held_to), _wk_why(**_wk_held_to),
+        _wk_why({"heat_pump_min_power": 0.1}, limits=_wk_capped(0.12), **_wk_held_to),
+        _wk_why({"heat_pump_min_power": 0.1}, limits=_wk_capped(0.15), **_wk_held_to),
+        _wk_why(limits={"off_steps": _WK_OFF}, **_wk_held_to),
+        _wk_why(limits={"off_steps": _WK_OFF, **_wk_capped(0.5)}, **_wk_held_to)]
+R.check(
+    "one step capped 0.01 kW under the lowest level is refused by that name, at the level it is admitted, and so with no cap; a pump "
+    "that runs lower is held to 0.15 kW; an Off window answers for itself and before a cap",
+    all(got == ["power_cap_under_lowest_level", "", "", "power_cap_under_lowest_level", "", "quiet_hours", "quiet_hours"] for got in _wk_caps.values()),
+    f"{_wk_caps}",
+)
+# Half of a 5 kW pump from 22 to 06, handed to the solve directly: set through the configuration a window never caps under 0.6 of nameplate.
+_WK_NIGHT = (_WK_T >= 22) | (_WK_T < 6)
+_wk_night = {"power_caps_extra": np.where(_WK_NIGHT, 2.5, 5.0)}
+_wk_silent = _wk_solve(_wk_case(limits=_wk_night), _wk.LEAST_UNITS)
+_wk_total = np.add(_wk_silent.power_schedule, _wk_silent.dhw_power_schedule)
+R.check(
+    "silent windows over the lowest level are admitted, and the minimum budget keeps their cap in every silent step",
+    _wk_why(limits=_wk_night) == "" and np.isfinite(_wk_total).all() and float(np.max(_wk_total[_WK_NIGHT])) <= 2.5 + 1e-9
+    and float(np.max(_wk_total)) > 0.0 and _wk_silent.dhw_breach_cost == 0.0,
+    f"{float(np.max(_wk_total[_WK_NIGHT])):.3f} kW, miss {_wk_silent.dhw_breach_cost}",
+)
+
+# The rule by itself: 60 units a second, so 5000 s for a full solve, and 65536 units in 1200 s of it.
+_wk_never = _wk.Pace(300000.0, 60.0)
+_wk_waits = []
+for _wk_kills in (1, 2, 3, 4, 5):
+    _wk_n = 0
+    while _wk.budget(_wk_never._replace(kills=_wk_kills, waited=_wk_n), 30.0, "") is not None:
+        _wk_n += 1
+    _wk_waits.append(_wk_n)
+_wk_fits = _wk.Pace(108000.0, 60.0)  # exactly the deadline
+R.check(
+    "a full solve that does not fit is tried again after 2, 4, 8, then every 24 hours of shortened plans; one that just fits is trusted "
+    "four kills running; an unknown computer starts at 75000 units; the minimum is 18750; a refused house is never asked",
+    _wk_waits == [4, 8, 16, 48, 48]
+    and [_wk.budget(_wk_fits._replace(kills=k), 30.0, "") for k in (0, 4, 5)] == [None, None, 65536.0]
+    and _wk.budget(_wk_fits._replace(need=108001.0, kills=1), 30.0, "") == 65536.0
+    and _wk.budget(_wk.Pace(kills=1, row=1), 30.0, "") == 75000.0 and _wk.budget(_wk_never._replace(kills=2, row=2), 30.0, "") == 18750.0
+    and _wk.budget(_wk.Pace(30000.0, 60.0, 1, 1), 30.0, "") == 18750.0 and _wk.budget(_wk.Pace(100000.0, 60.0, 1, 1), 30.0, "") == 50000.0
+    and _wk.budget(_wk_never._replace(kills=2, row=2), 30.0, "quiet_hours") is None
+    and _wk.after_timeout(_wk.Pace(kills=1, row=1, waited=3), None) == _wk.Pace(kills=2, row=2)
+    and _wk.after_timeout(_wk.Pace(kills=1, waited=3), 65536.0) == _wk.Pace(kills=1, row=2, waited=3)
+    and _wk.after_solve(_wk.Pace(1.0, 1.0, 3, 1, 9), None, 600.0, 10.0) == _wk.Pace(600.0, 60.0)
+    and _wk.after_solve(_wk.Pace(1.0, 1.0, 3, 1, 9), 18750.0, 600.0, 10.0) == _wk.Pace(1.0, 60.0, 3, 0, 10),
+    f"{_wk_waits}",
+)
+
 sys.exit(R.close("FEATURE CHECKS (surface)"))
 
