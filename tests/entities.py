@@ -52603,7 +52603,7 @@ R.check(
 sys.path.insert(0, str(_FFZ_ROOT / "tools" / "policy"))
 import budget_raise_gate as _ffz_brg  # noqa: E402
 
-_ffz_relaunder = json.dumps(dict(_FFZ_MAN, lines=_ffz_append.count("\n"),
+_ffz_relaunder = json.dumps(dict(_FFZ_MAN, lines=max(_FFZ_MAN["lines"] + 1, _ffz_append.count("\n")),
                                  spans=_ffz.measure(_ffz_append)["spans"]), indent=1) + "\n"
 _ffz_raises = _ffz_brg.file_raises(_ffz.MANIFEST, _FFZ_MAN_TEXT, _ffz_relaunder)
 _ffz_rules = _ffz_brg.SCHEMA.get(_ffz.MANIFEST)
