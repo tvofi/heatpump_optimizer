@@ -160,7 +160,7 @@ def solve_bounded(
     try:
         x = np.clip(np.linalg.solve(a_mat, b_vec), lo, hi)
     except np.linalg.LinAlgError:
-        x = np.clip(b_vec / np.maximum(np.diag(a_mat), 1e-12), lo, hi)
+        x = np.clip(b_vec / (np.diag(a_mat)), lo, hi)
     if n == 1:
         return np.asarray(x, dtype=float)
     for _ in range(_CD_SWEEPS):
