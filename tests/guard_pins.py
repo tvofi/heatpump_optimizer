@@ -8827,6 +8827,8 @@ def main() -> int:
         R.check(f"R12-MUTATION scenario_offer {name}", ok)
     for name, ok in _hot_water_gaps_pins().items():
         R.check(f"R12-MUTATION hot_water_gaps {name}", ok)
+    for name, ok in _r12_batch_e_pins().items():
+        R.check(f"R12-BATCH-E {name}", ok)
     return R.close("GUARD PIN CHECKS")
 
 
@@ -9139,6 +9141,268 @@ def _hot_water_gaps_pins() -> dict[str, bool]:
             and dp.hot_water_breach_cost([], [], np.array([])) == 0.0),
     }
 
+
+
+def _r12_batch_e_pins() -> dict[str, bool]:
+    """Direct behavioral unit pins for Batch E modules (emitters, emitter_learning, valve_store, zone_learning)."""
+    from types import SimpleNamespace
+    from heatpump_optimizer import (
+        emitters as em,
+        emitter_learning as el,
+        valve_store as vs,
+        zone_learning as zl,
+        mixing_valve as mv,
+    )
+    from heatpump_optimizer.fabric_learning import SENSOR_LEARNERS
+    from heatpump_optimizer.thermal_model import ThermalParameters, ThermalState
+
+    checks: dict[str, bool] = {}
+    p1 = ThermalParameters()
+    p2 = ThermalParameters(two_zone_enabled=True, upper_floor_area_ratio=0.4)
+    p_valve = ThermalParameters(
+        mixing_valve_mode=mv.MODE_MANUAL,
+        buffer_tank_volume=200.0,
+        mixing_valve_target=21.0,
+    )
+
+    # --- emitters.py ---
+    arr_ex = np.array([-5.0, 0.0, 15.0, 30.0, 45.0])
+    st_arr = em.steepening(arr_ex, 0.3)
+    checks["emitters steepening array clamps <=0 and equals 1 at 30K"] = (
+        float(st_arr[0]) == 0.0
+        and float(st_arr[1]) == 0.0
+        and 0.0 < float(st_arr[2]) < float(st_arr[3]) < float(st_arr[4])
+        and abs(float(st_arr[3]) - 1.0) < 1e-12
+    )
+    checks["emitters steepening scalar clamps negative and respects bend"] = (
+        em.steepening(-2.0, 0.3) == 0.0
+        and em.steepening(0.0, 0.3) == 0.0
+        and abs(em.steepening(30.0, 0.3) - 1.0) < 1e-12
+        and em.steepening(15.0, 0.3) < em.steepening(30.0, 0.3)
+    )
+    checks["emitters bent identity at zero bend and scales with steepening"] = (
+        em.bent(2.0, 15.0, 0.0) == 2.0
+        and 0.0 < em.bent(2.0, 15.0, 0.3) < 2.0
+        and abs(em.bent(2.0, 30.0, 0.3) - 2.0) < 1e-12
+    )
+    checks["emitters steepest_slope zero bend and positive bend"] = (
+        em.steepest_slope(0.2, 0.0, 45.0) == 0.2
+        and em.steepest_slope(0.2, 0.3, 45.0) > 0.2
+    )
+    ze_ok, ze_unk = em.read_zone_emitters({
+        "upper": ["bad", {"kind": "radiator", "size": 10.0}, {"kind": "bogus"}, {"kind": "floor", "size": 0.0}],
+    })
+    checks["emitters read_zone_emitters skips invalid, tracks unknown, drops non-positive size"] = (
+        "bogus" in ze_unk
+        and len(ze_ok) == 1
+        and em.zone_ids(False) == ("house",)
+        and len(em.zone_ids(True)) == 2
+        and em.unknown_kinds({}) == ()
+    )
+    checks["emitters setup_heat_share bounded in (0, 1) and upper_heat_share fallback"] = (
+        0.0 < em.setup_heat_share(0.4, "radiator", "floor") < 1.0
+        and 0.0 < em.setup_heat_share(0.5, "floor", "floor") < 1.0
+        and abs(em.setup_heat_share(0.5, "floor", "floor") - 0.5) < 1e-9
+        and 0.0 <= em.upper_heat_share(0.35, 0.4, (None, None)) <= 1.0
+    )
+    h1 = em.house_emitters(p1)
+    h2 = em.house_emitters(p2)
+    c1 = em.emitter_circuits(p1)
+    checks["emitters house_emitters, circuits, nameplate_ua, configured_loss, buffer_capacity"] = (
+        len(c1) >= 1
+        and em.nameplate_ua(p1) > 0.0
+        and em.configured_loss(p1) > 0.0
+        and em.buffer_capacity(p1) > 0.0
+        and em.valve_ua(p1) > 0.0
+        and len(em.circuit_masses(p1, c1)) == len(c1)
+        and len(em.zone_conductances(p2)) == 2
+        and len(em.through_slabs(h1, [0.2] * len(h1.circuits))) == len(h1.circuits)
+        and em.moved(p1) is False
+        and em.circuit_total([1.0, 2.0, 3.0]) == 6.0
+    )
+    s1 = ThermalState(room_temperature=21.0, outdoor_temperature=0.0)
+    s2 = ThermalState(
+        room_temperature=21.0, upper_floor_temperature=21.0, lower_floor_temperature=20.5,
+        outdoor_temperature=0.0,
+    )
+    checks["emitters slab helpers and opened_house"] = (
+        isinstance(em.slab_reading_flags({"slab_temperature": True}, p1), dict)
+        and isinstance(em.slab_fields(p1), tuple)
+        and isinstance(em.read_fields(p1), tuple)
+        and isinstance(em.modelled_slabs(p1, True), list)
+        and len(em.opened_house(p2, s2)) == 2
+        and len(em.held_slabs(p1, s1)) >= 0
+    )
+    checks["emitters evidence_stay and heat_shares"] = (
+        (em.evidence_stay(p1) is None or isinstance(em.evidence_stay(p1), str))
+        and len(em.heat_shares(p1)) == 1
+        and len(em.heat_shares(p2)) == 2
+        and abs(sum(em.heat_shares(p2)) - 1.0) < 1e-9
+    )
+
+    # --- emitter_learning.py ---
+    zs_no = el.ZoneSpec("z0", (("radiator", 0.15, 0.3),), 5.0, 0.2, 0.3, 0.0, 0.0)
+    zs_yes = el.ZoneSpec("z1", (("floor", 0.20, 0.0), ("radiator", 0.05, 0.3)), 5.0, 0.2, 0.3, 2.0, 0.4)
+    checks["emitter_learning ZoneSpec has_slab, first_total, ua_fingerprint"] = (
+        zs_no.has_slab is False
+        and zs_yes.has_slab is True
+        and abs(zs_no.first_total - 0.15) < 1e-12
+        and abs(zs_yes.first_total - 0.25) < 1e-12
+        and len(zs_yes.ua_fingerprint) == 2
+    )
+    sol0 = el.solve_bounded(np.zeros((0, 0)), np.zeros(0))
+    sol1 = el.solve_bounded(np.array([[2.0]]), np.array([10.0]), lo=0.5, hi=3.0)
+    sol2 = el.solve_bounded(np.array([[2.0, 0.5], [0.5, 2.0]]), np.array([2.5, 2.5]), lo=0.2, hi=5.0)
+    sol_sing = el.solve_bounded(np.zeros((2, 2)), np.array([1.0, -1.0]), lo=0.5, hi=2.0)
+    checks["emitter_learning solve_bounded empty, 1D clamped, 2D SPD, singular guard"] = (
+        sol0.size == 0
+        and float(sol1[0]) == 3.0
+        and abs(float(sol2[0]) - 1.0) < 1e-6
+        and abs(float(sol2[1]) - 1.0) < 1e-6
+        and float(sol_sing[0]) == 2.0
+        and float(sol_sing[1]) == 0.5
+    )
+    specs1 = el.zone_specs(p1)
+    specs2 = el.zone_specs(p2)
+    checks["emitter_learning zone_specs, exchange_matrix, prior_mats"] = (
+        len(specs1) == 1
+        and len(specs2) == 2
+        and el._exchange_matrix(p1) == ((0.0,),)
+        and len(el._exchange_matrix(p2)) == 2
+        and el._prior_mats(np.ones(2))[0].shape == (2, 2)
+    )
+    checks["emitter_learning seed_scales_from_evidence rejects invalid payloads"] = (
+        el.seed_scales_from_evidence(None, p1) is None
+        and el.seed_scales_from_evidence({}, p1) is None
+        and el.seed_scales_from_evidence({"position": float("nan")}, p1) is None
+        and el.seed_scales_from_evidence({"position": 0.0, "today": [1.0], "first": [1.0]}, p1) is None
+        and isinstance(el.seed_scales_from_evidence({"position": 0.5, "today": [], "first": []}, p1), dict)
+    )
+    checks["emitter_learning _zone_unit_draw closed valve and excess clamping"] = (
+        el._zone_unit_draw(specs1[0], 40.0, 21.0, None, 0.0)[0] == 0.0
+        and el._zone_unit_draw(specs1[0], 20.0, 21.0, None, 1.0)[0] == 0.0
+        and el._zone_unit_draw(specs1[0], 45.0, 21.0, None, 1.0)[0] > 0.0
+    )
+    _srv = SimpleNamespace(space=1.0, dhw=0.0)
+    _srv_mix = SimpleNamespace(space=1.0, dhw=0.5)
+    checks["emitter_learning _cycle_stop_and_refused reasons"] = (
+        el._cycle_stop_and_refused(p1, False, _srv, False, False, False)[0] is not None
+        and el._cycle_stop_and_refused(p1, True, _srv, True, False, False)[1] is True
+        and el._cycle_stop_and_refused(p1, True, _srv, False, True, False)[1] is True
+        and el._cycle_stop_and_refused(p1, True, _srv, False, False, True)[1] is True
+        and el._cycle_stop_and_refused(p1, True, _srv, False, False, False, fire=True)[1] is True
+        and el._cycle_stop_and_refused(p1, True, _srv, False, False, False, cooling=True)[1] is True
+        and el._cycle_stop_and_refused(p1, True, _srv_mix, False, False, False)[1] is True
+        and el._cycle_stop_and_refused(p1, True, _srv, False, False, False) == ("no_valve", False)
+    )
+    lr = el.EmitterLearner()
+    lr.ensure_specs(p1)
+
+    def _mk(h: float, tank: float, room: float = 21.0, pump: float = 3.0, on: bool = True, **kw):
+        return el.Sample(
+            hour=h, tank_c=tank, outlet_c=tank, rooms_c=(room,), outdoor_c=0.0,
+            pump_heat_kw=pump if on else 0.0, pump_on=on, has_heat_meter=True, has_outlet=True,
+            tank_capacity_kwh_per_k=0.23, tank_loss_kw=0.05, house_loss_scale=1.0,
+            exchange_kw_per_k=((0.0,),), water_moves=(True,), thermostat_open=(1.0,),
+            separable=(True,), **kw,
+        )
+
+    lr.observe(p1, _mk(0.0, 42.0, refused=True))
+    lr.observe(p1, _mk(0.25, 42.0, reading_valid=False))
+    lr.observe(p1, _mk(0.5, 42.0, room_frozen=True))
+    lr.observe(p1, _mk(1.0, 42.0))
+    lr.observe(p1, _mk(1.25, 43.0))
+    lr.observe(p1, _mk(1.5, 43.2, on=False))
+    lr.observe(p1, _mk(2.0, 42.5, on=False))
+    dumped = lr.as_dict()
+    lr2 = el.EmitterLearner()
+    lr2.load(dumped, p1)
+    out_21 = lr.output_at(45.0, 21.0)
+    checks["emitter_learning EmitterLearner observe, diagnostics, output_at, round-trip"] = (
+        lr.covariance().shape == (1, 1)
+        and len(lr.rel_uncertainties()) == 1
+        and lr.excess_avg_k >= 0.0
+        and len(lr.strengths(p1)) == 1
+        and out_21[0] >= 0.0
+        and out_21[1] >= 0.0
+        and isinstance(lr.diagnostics_view(p1), dict)
+        and lr2.strengths(p1) == lr.strengths(p1) and lr2.as_dict().keys() == dumped.keys()
+        and lr.seed_from_evidence(None, p1) is False
+    )
+
+    # --- valve_store.py ---
+    checks["valve_store valve_sample_owner separates drop, shift, and None"] = (
+        vs.valve_sample_owner(35.0, 45.0, [22.0], 21.0) == "drop"
+        and vs.valve_sample_owner(35.0, 45.0, [20.0], 21.0) == "shift"
+        and vs.valve_sample_owner(35.0, 45.0, [20.0, 22.0], 21.0) is None
+        and vs.valve_sample_owner(None, 45.0, [20.0], 21.0) is None
+        and vs.valve_sample_owner(35.0, None, [20.0], 21.0) is None
+    )
+    sh = vs.ValveCurveShift()
+    sh.observe(40.0, 50.0, [19.0], 21.0, 35.0, mode=mv.MODE_MANUAL, max_flow_c=55.0, now_h=1.0)
+    sh_cur = sh.current(1.0, outlet_fresh=True)
+    checks["valve_store ValveCurveShift observe, freshness, and shifted_flow_set"] = (
+        sh_cur >= 0.0
+        and sh.current(1.0, outlet_fresh=False) == 0.0
+        and vs.shifted_flow_set(40.0, p_valve, [19.0], 21.0) >= 40.0
+        and vs.shifted_flow_set(40.0, p_valve, [23.0], 21.0) == 40.0
+    )
+    checks["valve_store cap_deferred_cost, less_heats, source_active, end_price"] = (
+        vs.cap_deferred_cost(10.0, 0.0, 2.0) == 10.0
+        and vs.cap_deferred_cost(10.0, 2.0, None) == 10.0
+        and vs.cap_deferred_cost(10.0, 2.0, 1.5) == 3.0
+        and vs.less_heats(5.0, [1.0, 0.5]) == 3.5
+        and vs.source_active(None) is False
+        and vs.end_price(None, None) is None
+        and vs.zone_bypasses_valve(p1) is False
+        and vs.two_tank_active(p1, s1) is False
+        and vs.source_lifts(p1, False, False) is False
+    )
+
+    # --- zone_learning.py ---
+    checks["zone_learning clipped clamps bounds"] = (
+        zl.clipped(-1.0) > 0.0
+        and zl.clipped(100.0) < 100.0
+        and abs(zl.clipped(1.0) - 1.0) < 1e-12
+    )
+    sz = zl.SplitZone("lower", 0.15, 4.0)
+    s_dark = ThermalState(room_temperature=21.0, lower_floor_temperature=21.0, outdoor_temperature=0.0, solar_radiation=0.0)
+    s_sun = ThermalState(room_temperature=21.0, lower_floor_temperature=21.0, outdoor_temperature=0.0, solar_radiation=500.0)
+    s_warm = ThermalState(room_temperature=21.0, lower_floor_temperature=21.0, outdoor_temperature=20.0, solar_radiation=0.0)
+    checks["zone_learning measurable dark, sunlit, low-delta, held"] = (
+        zl.measurable((sz,), s_dark) == (sz,)
+        and zl.measurable((sz,), s_sun) == ()
+        and zl.measurable((sz,), s_warm) == ()
+        and zl.measurable((sz,), s_dark, {"lower": "frozen"}) == ()
+        and sz.air_c(s_dark) == 21.0
+    )
+    s_obs = ThermalState(room_temperature=20.5, lower_floor_temperature=20.5, outdoor_temperature=0.0, solar_radiation=0.0)
+    s_pred = ThermalState(room_temperature=20.8, lower_floor_temperature=20.8, outdoor_temperature=0.0, solar_radiation=0.0)
+    folded = list(zl.fold_splits((sz,), {"lower": zl.Split(1.0, 0)}, 1.0, s_dark, s_obs, s_pred, 0.5))
+    checks["zone_learning fold_splits moves ratio upward when room cooled faster than predicted"] = (
+        len(folded) == 1
+        and folded[0][0] == "lower"
+        and folded[0][1].ratio > 1.0
+        and folded[0][1].samples == 1
+    )
+    t0 = datetime(2026, 1, 15, 12, 0, tzinfo=UTC)
+    gw = zl.GroupWatch()
+    gw.observe(t0, p2, (21.0, 20.5), (True, True))
+    gw.close(t0 + timedelta(minutes=15))
+    vals, flags = gw.over(t0, t0 + timedelta(minutes=15))
+    checks["zone_learning GroupWatch observe, close, over"] = (
+        isinstance(vals, tuple) and isinstance(flags, tuple) and len(vals) == len(flags)
+    )
+    checks["zone_learning house_slab_c, carried, carry, stored/saved/swapped"] = (
+        (zl.house_slab_c(p1, s1) is None or isinstance(zl.house_slab_c(p1, s1), float))
+        and isinstance(zl.carried(p1, s1, None, ()), ThermalState)
+        and isinstance(zl.carry(p1, None, {}), dict)
+        and zl.stored_splits({}, ()) == {}
+        and zl.saved_splits(p1, {}) == {}
+        and zl.swapped({"heat_loss_zone_entities": None, "zone_loss_entities": {}}, {"heat_loss_zone_entities": {**dict.fromkeys(SENSOR_LEARNERS, None), "outdoor_temp_entity": None}}) == ([], [])
+    )
+
+    return checks
 
 if __name__ == "__main__":
     raise SystemExit(main())
