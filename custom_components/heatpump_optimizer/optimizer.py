@@ -104,9 +104,10 @@ from .payload import (
 from .wood_fuel import WOOD_SOURCE
 from .zone_physics import WalkTrail, end_state
 from .zone_solver import (
-    Target, ZoneComfort, binding_room, binding_view, comfort_terms, held_zones, named_tracks,
-    own_temperatures, shortfall_kw, steady_loss_kw, stored_heat_kwh, stores, thermostat_demand_kw, ua_mean,
-    zone_caps, zone_comforts, zone_configs, zone_mold_floors, zone_state, zone_table,
+    Target, ZoneComfort, ZoneStageBInputs, binding_room, binding_view, comfort_terms, held_zones,
+    maybe_solve_stage_b, named_tracks, own_temperatures, shortfall_kw, simulate_zone_walk, steady_loss_kw,
+    stored_heat_kwh, stores, thermostat_demand_kw, ua_mean, zone_caps, zone_comfort_bounds, zone_comforts,
+    zone_state, zone_table, zone_target, zone_temps_map, zone_trajectories,
 )
 from .thermal_model import (
     charge_below_kw,
@@ -2482,6 +2483,8 @@ class OptimizationResult:
     lower_temp_trajectory: list[float] = field(default_factory=list)
     #: Each zone group's air by its id, in the groups' order; empty without groups.
     zone_temps: dict[str, list[float]] = field(default_factory=dict)
+    #: Per-group Stage B valve opening schedule; empty when Stage B is inactive or rejected.
+    zone_valve_schedule: dict[str, list[float]] = field(default_factory=dict)
     #: The priced second source (#4001): its planned kW per step and the fuel
     #: it costs over the horizon, money, never in ``predicted_cost``; both
     #: ``None`` without a source.
@@ -2567,17 +2570,8 @@ class OptimizationResult:
     solve_band: dict[str, Any] = field(default_factory=dict)
 
     def zone_trajectories(self, two_zone: bool) -> tuple[list[float], list[float]] | None:
-        """The (upper, lower) floor trajectories, or None on one zone.
-
-        The one answer to "does this plan have floors" (D12-s1-01): the
-        model's flag, not the lists alone, because a single-zone solve
-        fills both lists with the room's trajectory. ``two_zone`` is the
-        model's ``two_zone_enabled``; a two-zone plan missing either list
-        has no floors to show either, and neither does one of zone groups.
-        """
-        if self.zone_temps or not (two_zone and self.upper_temp_trajectory and self.lower_temp_trajectory):
-            return None
-        return self.upper_temp_trajectory, self.lower_temp_trajectory
+        """The (upper, lower) floor trajectories, or None on one zone or zone groups."""
+        return zone_trajectories(self.zone_temps, two_zone, self.upper_temp_trajectory, self.lower_temp_trajectory)
 
     def sensor_trajectory(self, two_zone: bool) -> list[float]:
         """The trajectory the indoor sensor reads (#2238 P3's one owner).
@@ -2965,6 +2959,7 @@ class _Horizon:
         return self.prices if self.raw_prices is None else self.raw_prices
     compressor_running: bool = False
     branch_descents: bool = False
+    zone_stage_b: ZoneStageBInputs | None = None
 
     @property
     def timestamps(self) -> list[datetime]:
@@ -3062,6 +3057,7 @@ class SolveInputs:
     compressor_running: bool = False
     approach: runs.Approach | None = None  # a run's learned first steps, read as received draw
     instead: Callable[[Any, Any, Any], NoReturn] | None = None  # takes the set-up horizon in the descent's place (``whatif.reference_cost``)
+    zone_stage_b: ZoneStageBInputs | None = None
 
 
 def _horizon_weather(series: ForecastSeries, n_steps: int) -> WeatherSeries:
@@ -3425,6 +3421,7 @@ class _Solved:
     stamped: Mapping[str, Any] = field(default_factory=dict)
     ranked_dhw_breach_cost: float | None = None
     zone_walk: tuple[np.ndarray, np.ndarray] | None = None
+    zone_valve_schedule: Mapping[str, list[float]] = field(default_factory=dict)
 
 
 def _framed(opt: HeatPumpOptimizer, h: _Horizon, solve: Callable[[_Reference], _Solved]) -> OptimizationResult:
@@ -3932,8 +3929,8 @@ class HeatPumpOptimizer:
             ),
             upper_temp_trajectory=upper_temps.tolist(),
             lower_temp_trajectory=lower_temps.tolist(),
-            zone_temps={} if plan.zone_walk is None else {
-                group.group_id: air for group, air in zip(params.zone_groups, plan.zone_walk[0].tolist())},
+            zone_temps=zone_temps_map(params.zone_groups, plan.zone_walk),
+            zone_valve_schedule=dict(plan.zone_valve_schedule),
             source_kw_schedule=source_report[0], source_fuel_cost=source_report[1],
             solar_gain_trajectory=[
                 self.model.compute_solar_gain(sr) for sr in h.solar_radiation
@@ -4497,6 +4494,7 @@ class HeatPumpOptimizer:
                 raw_prices=raw_prices,
                 compressor_running=inputs.compressor_running,
                 branch_descents=branch,
+                zone_stage_b=inputs.zone_stage_b,
             )
             if inputs.instead is not None:
                 inputs.instead(self, horizon, planner if dhw_enabled else None)
@@ -4715,9 +4713,7 @@ class HeatPumpOptimizer:
     def target(self) -> Target:
         """The comfort target the stored heat and the reference are held to: the
         house's, or with zone groups each group's own."""
-        if not self.model.params.nzone_active:
-            return self.config.target_temp
-        return tuple(own.target_temp for own in zone_configs(self.config))
+        return zone_target(self.model.params.nzone_active, self.config)
 
     def _build_comfort_bounds(
         self,
@@ -4737,13 +4733,8 @@ class HeatPumpOptimizer:
         steps = list(zip(step_hours[:n_steps], [*(step_times or ()), *([None] * n_steps)]))
         if not self.model.params.nzone_active:
             return _comfort_bounds(self.config, steps, min_temp_margins, min_temp_floors, room_lifts)
-        margins = np.zeros(n_steps) if min_temp_margins is None else _padded_nonneg(min_temp_margins, n_steps)
-        targets, lows, highs, lifts = zip(*(
-            _comfort_bounds(
-                own, steps, min_temp_margins if zone_lifts is None else margins + zone_lifts[k], mold,
-                None if zone_lifts is None else zone_lifts[k])
-            for k, (own, mold) in enumerate(zip(zone_configs(self.config), zone_mold_floors(self.config, min_temp_floors)))))
-        return np.array(targets), np.array(lows), np.array(highs), None if lifts[0] is None else np.array(lifts)
+        return zone_comfort_bounds(
+            self.config, steps, n_steps, min_temp_margins, min_temp_floors, zone_lifts, _comfort_bounds, _padded_nonneg)
 
     def _build_space_power_caps(
         self,
@@ -5279,18 +5270,6 @@ class HeatPumpOptimizer:
             self._energy_cost_fn(h.money_prices, dt),
         )
 
-    def _zone_walk(
-        self, h: _Horizon, heat_power: np.ndarray, dhw_power: np.ndarray | None = None,
-    ) -> tuple[np.ndarray, np.ndarray] | None:
-        """The groups' air and slab under a shipped plan, ``[K, n + 1]`` each,
-        from the one-row batch its objective scores; None without groups."""
-        if not self.model.params.nzone_active:
-            return None
-        rows = self.model.simulate_trajectory_batch(
-            h.initial_state, heat_power[None], _with_dhw_power(WeatherSeries.from_horizon(h), dhw_power, self.model, space_power_kw=heat_power[None]),
-            dt_hours=h.dt, valve_targets=h.valve_targets, step_hours=h.step_hours)
-        return rows["zone_air"][0], rows["zone_slab"][0]
-
     def _optimize_space_only(self, h: _Horizon) -> OptimizationResult:
         """Optimize space heating only (no DHW)."""
         return _framed(self, h, lambda ref: self._solve_space_only(h, ref))
@@ -5345,6 +5324,10 @@ class HeatPumpOptimizer:
             optimal_power = initial_power
             status = f"failed ({e})"
 
+        optimal_power, zone_valve_schedule, status, sb_obj = maybe_solve_stage_b(
+            self.model.params, optimal_power, bounds, h.dt, status, h.zone_stage_b,
+            p_min=ref.p_min, p_max=ref.p_max, clamp_levels=self.config.clamp_planned_levels,
+            project_power=project_planned_levels)
         heat_space = _shipped_and_received(self, optimal_power, None, None)[2]
         *zones, buffer_temps, _, wood_temps, source_kw = ref.space_traj(heat_space)
         # The achieved objective, for candidate comparison across valve
@@ -5355,12 +5338,13 @@ class HeatPumpOptimizer:
         return _Solved(
             space_power=optimal_power,
             status=status,
-            objective_value=float(achieved.total),
+            objective_value=float(achieved.total) if sb_obj is None else sb_obj,
             trajectories=tuple(zones),
             buffer_temps=buffer_temps,
             wood_temps=wood_temps,
             source_kw=source_kw,
-            zone_walk=self._zone_walk(h, heat_space),
+            zone_walk=simulate_zone_walk(self.model, h.initial_state, heat_space, _with_dhw_power(ref.weather, None, self.model, space_power_kw=heat_space[None]), h.dt, h.valve_targets, h.step_hours),
+            zone_valve_schedule=zone_valve_schedule,
             end=self._replay_end_state(h.initial_state, optimal_power, ref.weather, h.dt, valve_targets=h.valve_targets),
             reference_end=ref.baseline_end,
             baseline_power=ref.baseline_power,
@@ -5516,7 +5500,7 @@ class HeatPumpOptimizer:
             buffer_temps=buffer_temps,
             wood_temps=wood_temps,
             source_kw=source_kw,
-            zone_walk=self._zone_walk(h, heat_space, optimal_dhw),
+            zone_walk=simulate_zone_walk(self.model, h.initial_state, heat_space, _with_dhw_power(weather, optimal_dhw, self.model, space_power_kw=heat_space[None]), dt, h.valve_targets, step_hours),
             end=shipped.end,
             reference_end=replace(ref.baseline_end, dhw_temperature=dhw_setpoint),
             end_caps=self._settlement_caps(
