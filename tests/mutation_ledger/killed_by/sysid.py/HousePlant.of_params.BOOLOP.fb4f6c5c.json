@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/sysid.py:HousePlant.of_params BOOLOP fb4f6c5c",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        mass = (sum(g.thermal_mass_kwh_per_k for g in p.zone_groups) if p.several_zones and p.nzone_active else p.upper_floor_thermal_mass + p.lower_floor_thermal_mass if p.two_zone_enabled else p.room_thermal_mass)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`mass = (sum(g.thermal_mass_kwh_per_k for g in p.zone_groups) if p.several_zones or p.nzone_active else p.upper_floor_thermal_mass + p.lower_floor_thermal_mass if p.two_zone_enabled else p.room_thermal_mass)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

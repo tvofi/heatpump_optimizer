@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/zone_physics.py:StepOperators.of RETURN_DEL 5880ab74",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        return cls(phi, gain, u_eff, np.flatnonzero(zones.is_slab), tuple(np.asfortranarray(law) for law in laws))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}
