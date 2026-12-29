@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/wood_fuel.py:_sane_fuel CMP_BOUND 270e725f",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        or price <= 0.0",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`or price < 0.0`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}
