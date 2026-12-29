@@ -4503,14 +4503,14 @@ class _UfHass(FakeHass):
             return EndedTask()
 
 
-def _uf_coord():
+def _uf_coord(flat=False):
     states = {"sensor.indoor": FakeState("21.0", unit="°C"), "sensor.outdoor": FakeState("-5.0", unit="°C")}
     coord = Coord(_UfHass(states), _DsFakeEntry(data={
         "tibber_token": "x", "weather_entity": "weather.home", "heat_pump_switch_entity": "switch.heat_pump",
         "indoor_temp_entity": "sensor.indoor", "outdoor_temp_entity": "sensor.outdoor"}))
     coord._skip_solve_once = False
     t0 = _sa_dt.now().replace(minute=0, second=0, microsecond=0) - timedelta(hours=1)
-    coord._prices = [{"total": round(0.6 + 0.5 * (h % 12) / 12.0, 4), "starts_at": (t0 + timedelta(hours=h)).isoformat(),
+    coord._prices = [{"total": 0.8 if flat else round(0.6 + 0.5 * (h % 12) / 12.0, 4), "starts_at": (t0 + timedelta(hours=h)).isoformat(),
                       "level": "NORMAL"} for h in range(48)]
     coord._weather_forecast = [{"datetime": (t0 + timedelta(hours=h)).isoformat(), "temperature": -5.0, "wind_speed": 3.0,
                                 "precipitation": 0.0, "humidity": 85.0} for h in range(48)]
@@ -4526,6 +4526,8 @@ def _uf_coord():
 
 
 _uf_wd.unload_mid_solve(R, _uf_coord)
+_uf_plan = _uf_wd.shortened_solves(R, _uf_coord)
+_uf_wd.pace_kept(R, _uf_coord, _uf_plan)
 
 # ForecastArrays.series() folded the two field-by-field ForecastSeries builds:
 # the scheduled build and the what-if hand their solves the horizon's own series.
@@ -10626,10 +10628,10 @@ def _ro_counted(remember):
     run, once, scipy_run = _sa_om._lbfgsb_run, _sa_om._run_once, _sa_om._scoped_minimize
     column, cop = _ro_charges._cop_column, _sa_om.ThermalModel.marginal_cop
 
-    def lbfgsb(objective, batch, x0, bounds, args, maxiter, memo=None):
+    def lbfgsb(objective, batch, x0, bounds, args, maxiter, memo=None, cap=None):
         if memo is not None and batch is not None:
             asked.append((batch.func, _ro_pickle.dumps((batch.keywords, x0, bounds, args, maxiter))))
-        return run(objective, batch, x0, bounds, args, maxiter, memo)
+        return run(objective, batch, x0, bounds, args, maxiter, memo, cap)
 
     def forget_run(minimize, batch, *a, **k):
         if batch is not None and not remember:
@@ -10997,6 +10999,7 @@ def _pub_slot(first, last, power, energy, price, cost, *why):
 _pub_want = {
     "predicted_cost": 1.5, "baseline_cost": 2.5, "predicted_savings": 1.0, "savings_percentage": 40.0,
     "deferred_energy_cost": 0.0, "optimization_status": "optimal", "solve_time_ms": 0.0, "dhw_heating_cost": 0.0,
+    "plan_shortened": False, "plan_shortened_refused": None,
     "dhw_heating_active": True, "projected_peak_kw": 0.0, "projected_peak_cost": 0.0, "compressor_starts": 0,
     "pv_self_consumed_kwh": 0.0, "plan_price_known": [True, False], "why_now": {"k": 1},
     "predictive_info": {"a": [1.5], "b": [2, 0.5], "c": {"d": "x"}},
@@ -11062,7 +11065,7 @@ R.check("a payload with no solve carries a solved one's keys, why_now aside, eac
             **dict.fromkeys(("predicted_cost", "baseline_cost", "predicted_savings", "savings_percentage", "deferred_energy_cost")),
             **dict.fromkeys(("solve_time_ms", "dhw_heating_cost", "projected_peak_kw", "projected_peak_cost",
                              "compressor_starts", "pv_self_consumed_kwh"), 0),
-            "optimization_status": "not_run", "dhw_heating_active": False, "horizon": {},
+            "optimization_status": "not_run", "dhw_heating_active": False, "horizon": {}, "plan_shortened": False, "plan_shortened_refused": None,
             "plan_price_known": [], "predictive_info": {}, "space_plan": {}, "dhw_plan": {}}
         and _pub.unsolved_payload(_pub_act) == {**_pub_none, "dhw_heating_active": True}, str(_pub_none))
 
@@ -13773,5 +13776,6 @@ R.check("#4934: anchored forecast plans more near-term heat and keeps light hous
         float(np.sum(_oa_r_anc.power_schedule[:16])) > float(np.sum(_oa_r_raw.power_schedule[:16]))
         and float(np.min(_oa_sim_anc)) > float(np.min(_oa_sim_raw)),
         f"anc_kwh={float(np.sum(_oa_r_anc.power_schedule[:16]))/4:.3f} raw_kwh={float(np.sum(_oa_r_raw.power_schedule[:16]))/4:.3f} min_anc={float(np.min(_oa_sim_anc)):.2f} min_raw={float(np.min(_oa_sim_raw)):.2f}")
+
 
 sys.exit(R.close("FEATURE CHECKS (PLAN SEAM)"))
