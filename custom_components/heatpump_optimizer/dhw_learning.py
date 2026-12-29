@@ -932,11 +932,12 @@ async def async_wait_for_dhw_keys(learner: DhwProfileLearner, keys: Collection[s
         await learner.async_wait_for_read()
 
 
-async def async_apply_dhw_param_edit(learner: DhwProfileLearner, prior_volume: float, new_volume: float, params: Mapping[str, Any]) -> None:
-    """Reset standby cooling after a service edit to cooling rate or tank volume."""
+def apply_dhw_param_edit(learner: DhwProfileLearner, prior_volume: float, new_volume: float, params: Mapping[str, Any]) -> bool:
     if CONF_DHW_COOLING_RATE in params:
         learner.standby.reset(float(params[CONF_DHW_COOLING_RATE]))
-        await learner.async_save_profile()
-    elif "dhw_tank_volume" in params and new_volume != prior_volume:
+        return True
+    if "dhw_tank_volume" in params and new_volume != prior_volume:
         learner.standby.reset(learner.standby.configured)
-        await learner.async_save_profile()
+        return True
+    return False
+
