@@ -1,7 +1,10 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-1",
   "worker_conv": "8607891d0b0345e38a2c10806bd44c0b",
-  "updated_at": "2026-12-29T10:12:36Z",
-  "note": "dispatched"
+  "pushed_refs": [
+    "refs/heads/probe/ci-batch-qag-2179f8a7"
+  ],
+  "updated_at": "2026-12-29T17:10:34Z",
+  "note": "FAIL receipt pushed to refs/heads/probe/ci-batch-qag-2179f8a7 @ c6974b0dc7bdb3f0c6a66a50d979d57a29d90a1e; run.sh rc=1 (34 pass, 13 fail, FULL mode), entities rc=1 (25/3494 fail), structure rc=1 (recorded_at mismatch), closure no-copies rc=0, policy_lint+brief_lint rc=0"
 }
