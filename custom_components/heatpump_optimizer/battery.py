@@ -32,6 +32,7 @@ from typing import Any
 
 from .const import WOOD_TANK_MAX_TEMP
 from .emitters import held_slabs
+from .zone_solver import zone_table
 from .payload import Battery, BatteryComponent
 from .thermal_model import heat_per_cop_kw
 
@@ -284,11 +285,20 @@ def build(
             )
         )
 
-    for slab, slab_c in held_slabs(params, state):
+    if params.nzone_active:
+        zones, temps = zone_table(params), state.zone_slab_temperatures
+        entries = [
+            (zone.slab, zone.slab_mass,
+             temps[k] if temps is not None and len(temps) == len(zones) else state.slab_temperature)
+            for k, zone in enumerate(zones) if zone.slab is not None
+        ]
+    else:
+        entries = [(slab.cap, slab.mass, slab_c) for slab, slab_c in held_slabs(params, state)]
+    for cap_key, slab_mass, slab_c in entries:
         components.append(
             StorageComponent(
-                name=slab.cap,
-                capacity_kwh_per_c=slab.mass,
+                name=cap_key,
+                capacity_kwh_per_c=slab_mass,
                 temperature=slab_c,
                 # A slab is only useful down to the room temperature it feeds.
                 min_temperature=comfort_min,
@@ -300,7 +310,7 @@ def build(
                 max_temperature=(
                     comfort_max + 6.0
                     if slab_max is None
-                    else min(float(slab_max[slab.cap]), float(params.buffer_max_temp))
+                    else min(float(slab_max[cap_key]), float(params.buffer_max_temp))
                 ),
                 loss_kw_per_c=0.0,
                 ambient_temperature=state.room_temperature,
