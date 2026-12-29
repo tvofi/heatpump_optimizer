@@ -28,8 +28,8 @@ import numpy as np
 from . import mixing_valve
 from .const import WOOD_TANK_MAX_TEMP
 from .valve_store import (
-    SourceStep, buffer_capacity, buffer_loss_kw, combi_net_floored_kw, coupling_phi, coupling_spread_k,
-    direct_excess_kw, floor_weighted_room, lift_delivery, nzone_flow_set, nzone_valve_delivery, source_lifts,
+    SourceStep, StepLimits, buffer_capacity, buffer_loss_kw, combi_net_floored_kw, coupling_phi, coupling_spread_k,
+    direct_excess_kw, floor_weighted_room, lift_delivery, limits_at, nzone_flow_set, nzone_valve_delivery, source_lifts,
     step_two_zone_excess, tank_charge_rate, tanks_coupled, two_tank_active, two_tank_coupling_kw, two_tank_rates, two_zone_flow_set,
     valve_two_zone_delivery, valve_ua,
 )
@@ -165,6 +165,32 @@ class _Horizon(NamedTuple):
     loss: np.ndarray
 
 
+class WalkTrail:
+    """A walk kept so that the next one, of the same day under other plans, goes on from the first step they change instead of from the
+    start. The steps before it read nothing that changed, so what they led to is the same to the bit."""
+
+    def __init__(self) -> None:
+        self.states: list[ThermalState] = []
+        self._plans: np.ndarray | None = None
+        self._tracks: list[np.ndarray] = []
+
+    def taken_up(self, space: np.ndarray, dhw: np.ndarray, tracks: list[np.ndarray], start: ThermalState) -> int:
+        """The first step ``space`` or ``dhw`` changes, with ``tracks`` filled and ``states`` cut to it; 0, at ``start``, without an earlier walk."""
+        if self._plans is None:
+            self.states = [start]
+            return 0
+        changed = np.flatnonzero(np.any(self._plans != np.stack([space, dhw]), axis=0))
+        first = int(changed[0]) if changed.size else len(space)
+        for track, kept in zip(tracks, self._tracks, strict=True):
+            track[:first + 1] = kept[:first + 1]
+        del self.states[first + 1:]
+        return first
+
+    def keep(self, space: np.ndarray, dhw: np.ndarray, tracks: list[np.ndarray]) -> None:
+        """This walk, for the next one."""
+        self._plans, self._tracks = np.stack([space, dhw]).astype(float), tracks
+
+
 def _horizon(
     model: ThermalModel, zones: ZoneArrays, weather: WeatherSeries, n: int, hours: Sequence[float] | np.ndarray | None,
 ) -> _Horizon:
@@ -204,7 +230,7 @@ class _Flows(NamedTuple):
 
 
 def _unvalved_flows(
-    p: ThermalParameters, zones: ZoneArrays, limits: tuple[float, float, float] | None, node: np.ndarray,
+    p: ThermalParameters, zones: ZoneArrays, limits: StepLimits | None, node: np.ndarray,
     buffer: np.ndarray, wood: np.ndarray | None, pump_kw: np.ndarray, step: _Step, dt: float,
 ) -> _Flows:
     """The plant without a valve: the pump's heat and the free hydronic heat
@@ -215,7 +241,7 @@ def _unvalved_flows(
     refused: Any = 0.0
     if limits is None:
         return _Flows(q, stood, wood, refused)
-    ua, ceiling, _ = limits
+    ua, ceiling = limits.ua, limits.ceiling_c
     # Heat at or under this, per kelvin the hottest circuit is under the ceiling, passes whole.
     sure = min(ua, float((zones.c_node / np.maximum(zones.emitter_share * dt, 1e-6)).min())) * (1.0 - 1e-9)
     if pump_kw.max() > sure * (ceiling - node.max()):
@@ -229,7 +255,7 @@ def _unvalved_flows(
 
 def _valved_flows(
     p: ThermalParameters, node: np.ndarray, buffer: np.ndarray, wood: np.ndarray | None, two_tank: bool,
-    pump_kw: np.ndarray, step: _Step, dt: float, emitter_factor: float,
+    pump_kw: np.ndarray, step: _Step, dt: float, emitter_factor: float, limits: StepLimits | None,
 ) -> _Flows:
     """The plant behind a valve: the pump charges the tank, the circuits draw from
     it at the curve, and heat a full tank cannot take is refused. A wood tank that
@@ -251,7 +277,7 @@ def _valved_flows(
             charge, drawn, 0.0, loss, got.wood_draw, step.ext, got.wood_loss, c_buf, c_w, joined)
         held = np.minimum(wood_rate, np.maximum(0.0, WOOD_TANK_MAX_TEMP - modelled) / dt)
         wood, wood_refused = modelled + held * dt, (wood_rate - held) * c_w
-    rate, refused = tank_charge_rate(p, rate, pump_kw, buffer, c_buf, dt, joined)
+    rate, refused = tank_charge_rate(p, rate, pump_kw, buffer, c_buf, dt, step.flow_set, joined, limits)
     source: Any = 0.0 if step.source is None else sum_groups(got.source)
     return _Flows(got.stores + got.source, buffer + rate * dt, wood, refused, wood_refused, source, drawn + source,
                   got.wood_draw, got.wood_loss)
@@ -282,7 +308,7 @@ def simulate_nzone(
     model: ThermalModel, start: ThermalState, pump_heat: PumpHeat, weather: WeatherSeries,
     shape: tuple[int, int], dt_hours: float, *,
     valve_targets: Sequence[float | None] | np.ndarray | None = None, hours: Sequence[float] | np.ndarray | None = None,
-    limits: tuple[float, float, float] | None = None, emitter_factor: float = 1.0,
+    limits: StepLimits | None = None, emitter_factor: float = 1.0,
 ) -> NZoneRun:
     """``shape``'s ``(B, n)`` trajectories of the zone groups from ``start``.
 
@@ -311,11 +337,12 @@ def simulate_nzone(
     booked = np.zeros((6, rows, n))
     for i in range(n):
         step = _Step(sky.ext[i], sky.exo[i], curve[i], None if lift is None else lift.at(i))
+        held = limits if weather.store_need_c is None else limits_at(limits, weather.store_need_c, i)
         for _ in range(n_sub):
             node, pump_kw = zones.node(air, slab), pump_heat(i, buffer)
             flows = _valved_flows(
-                p, node, buffer, wood, two_tank, pump_kw, step, dt, emitter_factor,
-            ) if throttled else _unvalved_flows(p, zones, limits, node, buffer, wood, pump_kw, step, dt)
+                p, node, buffer, wood, two_tank, pump_kw, step, dt, emitter_factor, held,
+            ) if throttled else _unvalved_flows(p, zones, held, node, buffer, wood, pump_kw, step, dt)
             air, slab = step_air_slab(ops, i, air, slab, flows.emitter_kw, sky.free[i], sky.outdoor[i])
             buffer, wood = flows.buffer, flows.wood
             for row, kw in enumerate(flows[3:]):
@@ -331,7 +358,7 @@ def simulate_nzone(
 
 def step_implicit_nzone(
     model: ThermalModel, state: ThermalState, pump_heat: PumpHeat, weather: WeatherSeries, dt_hours: float,
-    valve_target: float | None, hour_of_day: float | None, limits: tuple[float, float, float] | None,
+    valve_target: float | None, hour_of_day: float | None, limits: StepLimits | None,
 ) -> ThermalState:
     """One step of the zone groups: :func:`simulate_nzone`'s own first step, so a
     schedule stepped one step at a time is the batch's row. ``weather`` holds the
@@ -376,7 +403,7 @@ def first_row(tracks: Mapping[str, Any]) -> tuple[Any, ...]:
 def step_legacy_two_zone(
     model: ThermalModel, state: ThermalState, heat_kw: tuple[float, float, float],
     air: tuple[float, float, float | None, tuple[float, float] | None], dt_hours: float, zone_loss_kw_k: tuple[float, float], valve_target: float | None = None,
-    source: SourceStep | None = None, limits: tuple[float, float, float] | None = None, metered: bool = False,
+    source: SourceStep | None = None, limits: StepLimits | None = None, metered: bool = False,
 ) -> ThermalState:
     """One explicit step of the two floors and their tanks, for a house that stores no zone groups.
 
@@ -458,7 +485,7 @@ def step_legacy_two_zone(
     model._step_buffer_refused = refused
     if throttled:
         dT_buf, model._step_buffer_refused = map(float, tank_charge_rate(
-            p, dT_buf, pump_heat_kw, T_buf, C_buf, dt_hours, q_x))
+            p, dT_buf, pump_heat_kw, T_buf, C_buf, dt_hours, flow_set, q_x, limits))
     model._step_source_kw = src_rad + src_floor
 
     dT_upper, dT_lower, dT_slab = model._two_zone_rates(

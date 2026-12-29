@@ -44,6 +44,7 @@ import tempfile  # noqa: E402
 import time  # noqa: E402
 from collections import Counter  # noqa: E402
 from collections.abc import Mapping  # noqa: E402
+from dataclasses import replace  # noqa: E402
 from datetime import datetime  # noqa: E402
 from pathlib import Path  # noqa: E402
 from typing import Any  # noqa: E402
@@ -466,6 +467,8 @@ def validate_optimizer_result(
     res: Any, *, n_steps: int, max_power_kw: float
 ) -> tuple[bool, str]:
     """Check finiteness, bounds, and schedule lengths on an optimizer result."""
+    if str(res.status).startswith("failed"):
+        return False, f"not_solved:{res.status}"
     pw = np.asarray(res.power_schedule, dtype=float)
     if len(pw) != n_steps:
         return False, f"power_len={len(pw)}!={n_steps}"
@@ -497,6 +500,54 @@ def validate_optimizer_result(
         return False, f"savings_oob={sav:.2f}"
 
     return True, f"status={res.status} sav={sav}"
+
+
+def check_reference_cost(res: Any, step_h: float) -> tuple[bool, str]:
+    """The reference's cost, which the saving is a share of, is its own power at the day's prices."""
+    due = float(np.dot(res.baseline_power_schedule, res.prices)) * step_h
+    ok = math.isclose(res.baseline_cost, due, abs_tol=1e-3)
+    return ok, "" if ok else f"reference_cost={res.baseline_cost:.4f} for power worth {due:.4f}"
+
+
+#: The plants whose hot water comes from the store the heating draws on: every layout of theirs, a circuit piped straight to the store
+#: among them. Beside the covering array, whose rows hold few of them and none by name.
+COMBI_PLANTS: dict[str, dict[str, Any]] = {
+    "one zone": {const.CONF_TOPOLOGY_LAYOUT: const.TOPOLOGY_SINGLE_TANK_VALVE, const.CONF_TWO_ZONE_MODE: const.TWO_ZONE_MODE_OFF},
+    "two zones": {const.CONF_TOPOLOGY_LAYOUT: const.TOPOLOGY_SINGLE_TANK_VALVE, const.CONF_TWO_ZONE_MODE: const.TWO_ZONE_MODE_ON},
+    "two tanks": {const.CONF_TOPOLOGY_LAYOUT: const.TOPOLOGY_TWO_TANK_4WAY, const.CONF_TWO_ZONE_MODE: const.TWO_ZONE_MODE_ON,
+                  const.CONF_WOOD_TANK_TOP_ENTITY: "sensor.matrix_wood_tank_top"},
+    "a slab piped to the store": {const.CONF_TOPOLOGY_LAYOUT: const.TOPOLOGY_VALVE_UPPER_DIRECT_SLAB, const.CONF_TWO_ZONE_MODE: const.TWO_ZONE_MODE_ON},
+    "one zone, a tank kept under 52 C": {const.CONF_TOPOLOGY_LAYOUT: const.TOPOLOGY_SINGLE_TANK_VALVE, const.CONF_TWO_ZONE_MODE: const.TWO_ZONE_MODE_OFF, const.CONF_BUFFER_MAX_TEMP: 52.0},
+    "two zones, a pump of 50 C at most": {const.CONF_TOPOLOGY_LAYOUT: const.TOPOLOGY_SINGLE_TANK_VALVE, const.CONF_TWO_ZONE_MODE: const.TWO_ZONE_MODE_ON,
+                                          const.CONF_HEAT_PUMP_MAX_OUTLET_TEMP: 50.0},
+    "a slab piped to a tank kept under 52 C": {const.CONF_TOPOLOGY_LAYOUT: const.TOPOLOGY_VALVE_UPPER_DIRECT_SLAB, const.CONF_TWO_ZONE_MODE: const.TWO_ZONE_MODE_ON,
+                                               const.CONF_BUFFER_MAX_TEMP: 52.0},
+}
+
+
+def combi_rows() -> list[tuple[str, dict[str, Any], float]]:
+    """Each combi plant under two hot-water limits, with a disinfection cycle far off and one due within the horizon: (name, config, hours since the last)."""
+    due = 14 * 24.0 - 1.0
+    return [
+        (f"{name}, limit {limit:g} C, {'a cycle due' if since == due else 'no cycle due'}", {
+            const.CONF_WOOD_TANK_TOP_ENTITY: None, **plant, const.CONF_DHW_ENABLED: True, const.CONF_DHW_COMBI_TANK_ENABLED: True, const.CONF_DHW_COMBI_LEGIONELLA_FORCE: True,
+            const.CONF_MIXING_VALVE_MODE: mixing_valve.MODE_MANUAL, const.CONF_BUFFER_TANK_VOLUME: 500.0, const.CONF_DHW_SETPOINT: limit, const.CONF_FLOW_CURVE_COP_ENABLED: False,
+        }, since)
+        for name, plant in COMBI_PLANTS.items() for limit in (50.0, 55.0) for since in (20.0, due)]
+
+
+def check_combi_plan(res: Any, params: ThermalParameters, *, start_c: float, cycle_due: bool) -> tuple[bool, str]:
+    """One pump and one store serve both sides: no step asks for more than the pump draws. Where the user's limit binds the store no
+    charge lifts it over that, but for a disinfection cycle, which ends at its own temperature. Nothing passes the pump's outlet limit."""
+    both = np.asarray(res.power_schedule, dtype=float) + np.asarray(res.dhw_power_schedule, dtype=float)
+    if float(both.max()) > params.max_electrical_power + 1e-3:
+        return False, f"both_over_max={float(both.max()):.4f}>{params.max_electrical_power:.4f}"
+    store, top = params.dhw_store, float(np.max(np.asarray(res.dhw_temp_trajectory, dtype=float)[1:]))
+    most = store.rating_max_temp if cycle_due or not store.limited else store.charge_max_temp
+    most = max(start_c, min(most, params.pump_max_outlet_c or most))
+    if top > most + 0.05:
+        return False, f"store_over_limit={top:.2f}>{most:.2f}"
+    return True, f"store<={top:.1f}"
 
 
 async def run_config_validators(
@@ -540,12 +591,15 @@ def execute_row(
     *,
     horizon_h: float,
     step_min: int,
+    plant: Mapping[str, Any] | None = None,
+    since_h: float = 20.0,
 ) -> tuple[bool, str, bool]:
     """Execute one covering-array vector.
 
+    ``plant`` is laid over the row's config, an empty value removing its key.
     Returns ``(passed, detail, was_expected_refusal)``.
     """
-    cfg = row_to_config(row, obj_spec)
+    cfg = {k: v for k, v in {**row_to_config(row, obj_spec), **(plant or {})}.items() if v is not None}
     # Single FakeEntry per row so product_reads.py switches drive every boundary.
     entry = FakeEntry(data=cfg)
     merged = dict(entry.data)
@@ -622,28 +676,44 @@ def execute_row(
         slab_temperature=22.0,
         outdoor_temperature=float(ot[0]),
         dhw_temperature=50.0,
-        dhw_hours_since_legionella=20.0,
+        dhw_hours_since_legionella=since_h,
         upper_floor_temperature=21.0,
         lower_floor_temperature=21.0,
         buffer_tank_temperature=40.0,
         wood_tank_temperature=45.0 if params.wood_tank_configured else None,
     )
-    res = opt.optimize(
-        inputs=solve_inputs(
-            initial_state=st,
-            prices=pr,
-            outdoor_temps=ot,
-            wind_speeds=wi,
-            precipitation=ra,
-            solar_radiation=so,
-            start_time=SMOKE_START,
+
+    def solved(state: ThermalState) -> Any:
+        return opt.optimize(
+            inputs=solve_inputs(
+                initial_state=state,
+                prices=pr,
+                outdoor_temps=ot,
+                wind_speeds=wi,
+                precipitation=ra,
+                solar_radiation=so,
+                start_time=SMOKE_START,
+            )
         )
-    )
+
+    res = solved(st)
+    # Stored fire heat from before the day began is free to the plan, unlike the wood-free reference.
+    # On short days savings may exceed 100 %, so re-check the bound without that initial heat.
+    if (res.savings_percentage or 0.0) > 100.0 and (st.wood_tank_temperature or 0.0) > st.room_temperature:
+        res = solved(replace(st, wood_tank_temperature=st.room_temperature))
     ok_opt, opt_detail = validate_optimizer_result(
         res, n_steps=n_steps, max_power_kw=params.max_electrical_power
     )
+    if ok_opt:
+        ok_opt, cost_detail = check_reference_cost(res, step_min / 60.0)
+        opt_detail = cost_detail or opt_detail
+    if ok_opt and params.dhw_store.combi:
+        ok_opt, store_detail = check_combi_plan(res, params, start_c=50.0, cycle_due=since_h > 300.0)
+        opt_detail = f"{opt_detail} {store_detail}"
     if not ok_opt:
         return False, f"opt_fail:{opt_detail}", False
+    if plant is not None and not params.dhw_store.combi:
+        return False, "plant_without_a_combi_store", False
 
     pw_sum = float(np.asarray(res.power_schedule, dtype=float).sum()) * (step_min / 60.0)
     mapped_slots = sum(1 for s in setup.get("slots", []) if s.get("entity"))
@@ -722,6 +792,8 @@ def run_matrix(
     step_min = FULL_STEP_MIN if full_horizon else DEFAULT_STEP_MIN
 
     results = Results("All-pairs generality matrix")
+    # What a combi plant is laid over: the first vector, priced and written to as every plant accepts. Its two-zone keys follow the plant's own mode.
+    combi_base = {**rows[0], "price_source": const.PRICE_SOURCE_TIBBER, "valve_write_target": mixing_valve.WRITE_TARGET_INDOOR}
     row_ok: list[bool] = []
     accepted = 0
     expected_ref = 0
@@ -742,6 +814,15 @@ def run_matrix(
             else:
                 accepted += 1
 
+    combi_failed = 0
+    for name, plant, since in combi_rows():
+        try:
+            ok, detail, refused = execute_row(0, {**combi_base, "two_zone_mode": plant[const.CONF_TWO_ZONE_MODE]}, obj_spec, horizon_h=FULL_HORIZON_H, step_min=FULL_STEP_MIN, plant=plant, since_h=since)
+        except Exception as exc:
+            ok, refused, detail = False, False, f"unhandled {type(exc).__name__}: {exc}"
+        results.check(f"combi store, {name}", ok and not refused, detail)
+        combi_failed += not ok or refused
+
     passed_rows = [row for row, ok in zip(rows, row_ok) if ok]
     cov_lv, cov_pr, _, _ = verify_coverage(axes, passed_rows)
 
@@ -752,7 +833,7 @@ def run_matrix(
 
     elapsed = time.monotonic() - t0
     passed = sum(row_ok)
-    failed = len(row_ok) - passed
+    failed = len(row_ok) - passed + combi_failed
     print(
         f"RESULT generality_matrix rows={len(rows)} passed={passed} failed={failed} "
         f"accepted={accepted} expected_refused={expected_ref} "
@@ -887,12 +968,18 @@ def run_self_test() -> int:
             self.dhw_power_schedule = None
             self.optimal_setpoints = [21.0] * len(pw)
             self.savings_percentage = sav
+            self.baseline_power_schedule, self.prices, self.baseline_cost = [2.0] * len(pw), [1.5] * len(pw), 3.0 * len(pw)
             self.status = status
 
     arm("output check accepts valid result", validate_optimizer_result(_StubRes([1.0, 2.0], 5.0), n_steps=2, max_power_kw=5.0)[0])
+    arm("null control: a day that was not solved is caught", not validate_optimizer_result(_StubRes([1.0, 1.0], 5.0, "failed (x)"), n_steps=2, max_power_kw=5.0)[0])
     arm("null control: NaN power caught", not validate_optimizer_result(_StubRes([float("nan"), 1.0], 5.0), n_steps=2, max_power_kw=5.0)[0])
     arm("null control: negative power caught", not validate_optimizer_result(_StubRes([-0.1, 1.0], 5.0), n_steps=2, max_power_kw=5.0)[0])
     arm("null control: over-max power caught", not validate_optimizer_result(_StubRes([6.0, 1.0], 5.0), n_steps=2, max_power_kw=5.0)[0])
+    arm("output check accepts a reference cost that is its power at the day's prices", check_reference_cost(_StubRes([1.0, 1.0], 5.0), 1.0)[0])
+    doubled = _StubRes([1.0, 1.0], 5.0)
+    doubled.baseline_cost *= 2.0
+    arm("null control: a reference cost doubled is caught", not check_reference_cost(doubled, 1.0)[0])
     arm("null control: savings out of range caught", not validate_optimizer_result(_StubRes([1.0, 1.0], 150.0), n_steps=2, max_power_kw=5.0)[0])
 
     # 4. Emitted witness ledger parses cleanly through enumerate.py d12-cells --pairs.

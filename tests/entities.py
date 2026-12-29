@@ -4552,7 +4552,7 @@ def _p2_registry(sources):
                      "publishes the spec text and the per-window stats; no instant",
                  "coordinator.py::HeatPumpOptimizerCoordinator.configured_dhw_windows":
                      "formats the configured spec for display; no instant",
-                 "optimizer.py::_dhw_resolved_publish":
+                 "published_plan.py::_resolved_windows":
                      "formats the resolved day spec for the card; no instant",
              }),
         # D7-s3-04 (R11-SEAM-kernel-step): the heat that warms a litre of
@@ -5304,7 +5304,7 @@ _FW_DISPOSITIONS = {
         "publishes the per-window stats; no instant",
     "coordinator.py::HeatPumpOptimizerCoordinator.configured_dhw_windows -> format_windows":
         "formats the configured spec for display; no instant",
-    "optimizer.py::_dhw_resolved_publish -> format_resolved_day_spec":
+    "published_plan.py::_resolved_windows -> format_resolved_day_spec":
         "formats the resolved day spec for the card; no instant",
 }
 
@@ -5876,6 +5876,8 @@ P6_UPSTREAM_PROBES = {
     "TEMPERATURE_DELTA",
     # HomeAssistant core and EntityRegistry Entry attributes probed by scenario_offer.
     "config_entries", "is_running", "entity_category", "config_entry_id",
+    # scipy's OptimizeResult: the evaluations a run used, read by the solver's work limit.
+    "nfev",
 }
 #: Home Assistant's own climate presets (climate/const.py PRESET_*), which the
 #: climate component translates and icons itself.
@@ -11115,7 +11117,7 @@ def _submission(schema, **overrides):
     return nest_flat(schema, payload)
 
 
-def _drive(coro):
+def _drive_coro(coro):
     """Run a config-flow step that never awaits, without an event loop.
 
     The sweeps below run thousands of round trips; ``asyncio.run`` per call
@@ -11279,8 +11281,8 @@ _sweep_flow.hass = FakeHass()
 for _case in _matrix(_EXTREME_AREAS, (0.1, 0.5, 0.9)):
     _stored = _derived(*_case)
     _entry_for_sweep.options = dict(_stored)
-    _thermal_schema = _drive(_sweep_flow.async_step_thermal_model(None))["data_schema"]
-    _zones_schema = _drive(
+    _thermal_schema = _drive_coro(_sweep_flow.async_step_thermal_model(None))["data_schema"]
+    _zones_schema = _drive_coro(
         _sweep_flow.async_step_thermal_model_zones(None)
     )["data_schema"]
     _roundtrips += 1
@@ -53305,15 +53307,11 @@ _R11_CL_REGISTRY = {
     ('legionella.py', 'LegionellaGuard.async_save'): ('non_parameter', _R11_CL_WHY["sink"]),
     ('notifier.py', 'Notifier._async_save'): ('non_parameter', _R11_CL_WHY["sink"]),
     ('off_restore.py', '_save'): ('non_parameter', _R11_CL_WHY["sink"]),
-    ('optimizer.py', 'HeatPumpOptimizer._co_optimize'): ('non_parameter', _R11_CL_WHY["plan"]),
     ('optimizer.py', 'HeatPumpOptimizer._optimize_with_dhw'): ('non_parameter', _R11_CL_WHY["plan"]),
     ('optimizer.py', 'HeatPumpOptimizer._solve_with_dhw'): ('non_parameter', _R11_CL_WHY["plan"]),
-    ('optimizer.py', 'HeatPumpOptimizer._solve_with_dhw.arm_through'): ('non_parameter', _R11_CL_WHY["plan"]),
     ('optimizer.py', 'HeatPumpOptimizer._settle_horizon'): ('non_parameter', _R11_CL_WHY["plan"]),
     ('optimizer.py', 'HeatPumpOptimizer.optimize'): ('non_parameter', _R11_CL_WHY["plan"]),
     ('optimizer.py', 'HeatPumpOptimizer.optimize._solve'): ('non_parameter', _R11_CL_WHY["plan"]),
-    ('optimizer.py', '_combi_flux_exchange'): ('non_parameter', _R11_CL_WHY["plan"]),
-    ('optimizer.py', '_combi_flux_exchange.build'): ('non_parameter', _R11_CL_WHY["plan"]),
     ('optimizer.py', 'optimize_in_process'): ('non_parameter', _R11_CL_WHY["plan"]),
     ('price_model.py', 'PriceShapeLearner.fold'): ('non_parameter', 'exogenous spot-price learner; no thermal/DHW covariate'),
     ('price_model.py', 'PriceShapeModel.observe_day'): ('non_parameter', 'exogenous spot-price model; no thermal/DHW covariate'),

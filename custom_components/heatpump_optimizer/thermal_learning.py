@@ -685,7 +685,7 @@ class ThermalLearning:
         # would read as a comfort miss and wipe the learned bias: the comfort kind's own reasons. Same for
         # a tripped window detector, a stale indoor sensor or none bar a whole room list (#2508): no evidence.
         if (self._ports.frozen(CONF_INDOOR_TEMP_ENTITY, sample=learning_freeze.Sample.COMFORT, since=self._last_house_sample_time)
-                or learner_room_unread(ctx_config, self._ports.rooms_whole_since(ctx_params.two_zone_enabled))) is not None:
+                or learner_room_unread(ctx_config, self._ports.rooms_whole_since(ctx_params.two_floors))) is not None:
             return False
         try:
             # The BASE floor, deliberately: #16's confidence margin lifts
@@ -814,7 +814,7 @@ class ThermalLearning:
         # sample does not poison the following one with a stale baseline.
         self._last_house_sample = replace(self._ports.state())
         self._last_house_sample_time = now
-        self._ports.advance_rooms(self._ports.params().two_zone_enabled, previous_time)  # with the baseline, F1
+        self._ports.advance_rooms(self._ports.params().two_floors, previous_time)  # with the baseline, F1
         zone_learning.watch_of(self, self._ports.params()).close(now)
         if previous_state is None or previous_time is None or power is None:
             return None
@@ -850,7 +850,7 @@ class ThermalLearning:
         observed = ctx_state.room_temperature
         # #2508: no room entity is the raw freeze, so it ranks before the
         # ventilation pass-through below and leaves no counter span clean.
-        raw = learner_room_unread(ctx_config, self._ports.rooms_whole_since(ctx_params.two_zone_enabled)) or self._ports.frozen(
+        raw = learner_room_unread(ctx_config, self._ports.rooms_whole_since(ctx_params.two_floors)) or self._ports.frozen(
             CONF_INDOOR_TEMP_ENTITY, CONF_OUTDOOR_TEMP_ENTITY, CONF_THERMAL_POWER_ENTITY,
             sample=learning_freeze.Sample.SPACE_HEAT,
             evidence=self.space_evidence(self._ports.commanded_split(), room_heat=learning_freeze.ROOM_HEAT_ACCOUNTED))
@@ -1344,7 +1344,7 @@ class ThermalLearning:
             heat = pump_heat_now_kw(self._ports.model(), measured, st.outdoor_temperature, self._ports.measured_power())
             self.flow_bias.fold_coupling(share, COP_CURVE_SHARE, (params, self._ports.model()), st,
                                            self._ports.measured_power(), heat, self._ports.external_heat())
-        if mixing_valve.is_throttling(params.mixing_valve_mode) and not params.two_zone_enabled:
+        if mixing_valve.is_throttling(params.mixing_valve_mode) and not params.several_zones:
             return
         # An unplanned charge runs the supply at the tank's charge temperature (#3760).
         if self._ports.frozen(CONF_OUTDOOR_TEMP_ENTITY, sample=learning_freeze.Sample.SPACE_HEAT, since=since,
@@ -1500,7 +1500,7 @@ class ThermalLearning:
         if not zones:
             return False
         heat_kw, clean, frozen, fold = self._replay_gate(interval, span_heat_kw, learner_room_unread(
-            ctx_config, self._ports.rooms_whole_since(ctx_params.two_zone_enabled)) or self._ports.frozen(
+            ctx_config, self._ports.rooms_whole_since(ctx_params.two_floors)) or self._ports.frozen(
             CONF_INDOOR_TEMP_ENTITY, CONF_OUTDOOR_TEMP_ENTITY, *(key for z in zones for key in z.sensor_keys), CONF_THERMAL_POWER_ENTITY,
             sample=learning_freeze.Sample.SPACE_HEAT,
             evidence=self.space_evidence(self._ports.commanded_split(), room_heat=learning_freeze.ROOM_HEAT_ACCOUNTED)))

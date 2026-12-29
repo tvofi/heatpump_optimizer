@@ -100,11 +100,7 @@ from heatpump_optimizer.coordinator import (
     HeatPumpOptimizerCoordinator,
     _record_manual_release,
 )
-from heatpump_optimizer.dhw_planner import (
-    _forced_off_with,
-    _legionella_charge,
-    _place_legionella_step,
-)
+from heatpump_optimizer.dhw_charges import forced_off_with, legionella_charge, place_legionella_step
 from heatpump_optimizer import quiet_windows as _qw
 from heatpump_optimizer.entry_config import EntryConfig
 from heatpump_optimizer.sensor import MonthlyPeakSensor, _quiet_windows_attributes
@@ -535,7 +531,7 @@ def test_off_window_over_pins(R: Results) -> None:
     # The one place the Off mask is fitted to the horizon: a short mask is
     # padded False and, with nothing else forced off, is the whole result.
     try:
-        fitted = _forced_off_with(None, [True, False], 4)
+        fitted = forced_off_with(None, [True, False], 4)
     except TypeError as err:
         fitted = err
     R.check(
@@ -544,7 +540,7 @@ def test_off_window_over_pins(R: Results) -> None:
         and fitted.tolist() == [True, False, False, False],
         f"got {fitted!r}",
     )
-    merged = _forced_off_with(np.array([False, True, False, False]), [True], 4)
+    merged = forced_off_with(np.array([False, True, False, False]), [True], 4)
     R.check(
         "an Off mask is OR'd into the steps pins already forced off",
         isinstance(merged, np.ndarray)
@@ -709,7 +705,7 @@ def test_legionella_arms_a_solve_horizon_never_builds(R: Results) -> None:
     R.section("Legionella placement when the slice is entirely off (#1910)")
     prices = np.array([9.0, 8.0, 7.0, 0.2, 3.0])
     covered = np.array([True, True, True, False, True])
-    placed = _place_legionella_step(prices, 0, 3, covered)
+    placed = place_legionella_step(prices, 0, 3, covered)
     R.check(
         "a slice the Off window covers entirely is bought at the next free step",
         placed == 3,
@@ -717,19 +713,19 @@ def test_legionella_arms_a_solve_horizon_never_builds(R: Results) -> None:
     )
     blocked = np.ones(5, dtype=bool)
     blocked[0] = False
-    nowhere = _place_legionella_step(prices, 1, 4, blocked)
+    nowhere = place_legionella_step(prices, 1, 4, blocked)
     R.check(
         "no free step left places no anti-legionella cycle",
         nowhere is None,
         f"got {nowhere}",
     )
-    open_charge = _legionella_charge(4, 1.5, None)
+    open_charge = legionella_charge(4, 1.5, None)
     R.check(
         "no Off window charges every step of the reach",
         isinstance(open_charge, np.ndarray) and bool(np.allclose(open_charge, 1.5)),
         f"got {open_charge!r}",
     )
-    masked = _legionella_charge(4, 1.5, np.array([True, False, True, False]))
+    masked = legionella_charge(4, 1.5, np.array([True, False, True, False]))
     R.check(
         "an Off step contributes nothing to the reach",
         isinstance(masked, np.ndarray)
@@ -2295,7 +2291,7 @@ def test_fixed_modes(R: Results) -> None:
     COMBI = dict(dhw_combi_tank_enabled=True, buffer_tank_volume=300.0,
                  combi_dhw_effectiveness=0.8, mixing_valve_mode="manual")
     on_now = [_slot(0, 1, base=now)]
-    floor = _coord(MODE_COMFORT)._delivered_floor(now)
+    (_room, floor), = _coord(MODE_COMFORT)._floor_rails(now)
     hot, idle = (True, False, "hot_water", "dhw"), (False, False)
     for mode, free in ((MODE_COMFORT, None), (MODE_BOOST, "both")):
         cells = {
@@ -2357,7 +2353,7 @@ def test_fixed_modes(R: Results) -> None:
         f"{arb!r}",
     )
     blind = _coord(MODE_COMFORT, space_slots=[])
-    pins = blind._manual_override.judge_now(now, 0.25, 19.0, [], False)
+    pins = blind._manual_override.judge_now(now, 0.25, [], False)
     R.check("fixed_mode_manual_pins: an unread room releases a space pin-off",
             pins.space is None and blind._manual_override.released_space == [{"step": 0, "reason": "safety"}],
             f"{pins!r}")
@@ -2450,7 +2446,7 @@ def test_pins_not_run(R: Results) -> None:
         "a small space step beside hot water heats, by the plan's own rule; under the channel's floor or alone it does not",
         override.not_run_space == [5, 6, 7], repr(override.not_run_space),
     )
-    override.judge_now(START, 0.25, 19.0, [21.0], False)
+    override.judge_now(START, 0.25, [(21.0, 19.0)], False)
     R.check(
         "comfort and boost carry no solve's not-run steps over, and the store never holds them",
         override.not_run_space == override.not_run_dhw == [] and "not_run_space" not in override.to_dict(),
