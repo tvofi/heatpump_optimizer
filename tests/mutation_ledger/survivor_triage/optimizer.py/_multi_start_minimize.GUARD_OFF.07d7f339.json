@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:_multi_start_minimize GUARD_OFF 07d7f339",
+  "old": "        if shared_memos is not None:",
+  "reason": "Equivalent (GUARD_OFF on `if shared_memos is not None:`): clearing/releasing the shared memo dict after multi-start completion is a pure memory optimization and never changes any returned value.",
+  "verdict": "equivalent"
+}
