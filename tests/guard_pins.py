@@ -10202,30 +10202,26 @@ def _r12_batch_e_el_core_pins() -> dict[str, bool]:
     _, ref_sp_dhw = el._cycle_stop_and_refused(p_2z, True, SimpleNamespace(space=0.1, dhw=0.1), False, False, False)
     _, ref_combi_dhw = el._cycle_stop_and_refused(replace(p_2z, dhw_combi_tank_enabled=True), True, SimpleNamespace(space=0.0, dhw=0.1), False, False, False)
     # build_cycle_sample: space<=0<dhw zeroes heat_kw; space>0 keeps it; wood surplus boundary; reading_valid AND
-    s_zero = el.build_cycle_sample(p_2z, st_nz, EntryConfig.from_mapping({}), r_ok, hour=1.0, heat_kw=5.0, has_meter=True, pump_on=True,
-                                   served=SimpleNamespace(space=0.0, dhw=1.0), immersion=False, defrost=False, room_frozen=False, watch=None, separable=(True, True))
-    s_keep = el.build_cycle_sample(p_2z, st_nz, EntryConfig.from_mapping({}), r_ok, hour=1.0, heat_kw=5.0, has_meter=True, pump_on=True,
-                                   served=SimpleNamespace(space=0.1, dhw=1.0), immersion=False, defrost=False, room_frozen=False, watch=None, separable=(True, True))
-    s_notank = el.build_cycle_sample(p_2z, st_nz, EntryConfig.from_mapping({}), r_none, hour=1.0, heat_kw=5.0, has_meter=True, pump_on=True,
-                                     served=SimpleNamespace(space=1.0, dhw=0.0), immersion=False, defrost=False, room_frozen=False, watch=None, separable=(True, True))
+    s_zero = el.build_cycle_sample(p_2z, st_nz, EntryConfig.from_mapping({}), r_ok, el.CycleMeter(hour=1.0, heat_kw=5.0, has_meter=True, pump_on=True, served=SimpleNamespace(space=0.0, dhw=1.0)), watch=None, separable=(True, True), flags=el.CycleFlags(immersion=False, defrost=False, room_frozen=False))
+    s_keep = el.build_cycle_sample(p_2z, st_nz, EntryConfig.from_mapping({}), r_ok, el.CycleMeter(hour=1.0, heat_kw=5.0, has_meter=True, pump_on=True, served=SimpleNamespace(space=0.1, dhw=1.0)), watch=None, separable=(True, True), flags=el.CycleFlags(immersion=False, defrost=False, room_frozen=False))
+    s_notank = el.build_cycle_sample(p_2z, st_nz, EntryConfig.from_mapping({}), r_none, el.CycleMeter(hour=1.0, heat_kw=5.0, has_meter=True, pump_on=True, served=SimpleNamespace(space=1.0, dhw=0.0)), watch=None, separable=(True, True), flags=el.CycleFlags(immersion=False, defrost=False, room_frozen=False))
     r_wood = _mk_reader({CONF_BUFFER_TANK_TEMP_ENTITY: 40.0, CONF_VALVE_OUTLET_TEMP_ENTITY: 35.0, CONF_INDOOR_TEMP_ENTITY: 21.0,
                          CONF_WOOD_TANK_TOP_ENTITY: 40.0, CONF_WOOD_TANK_BOTTOM_ENTITY: 40.0})
-    s_wood0 = el.build_cycle_sample(p_2z, st_nz, EntryConfig.from_mapping({}), r_wood, hour=1.0, heat_kw=5.0, has_meter=True, pump_on=True,
-                                    served=SimpleNamespace(space=1.0, dhw=0.0), immersion=False, defrost=False, room_frozen=False, watch=None, separable=(True, True))
+    s_wood0 = el.build_cycle_sample(p_2z, st_nz, EntryConfig.from_mapping({}), r_wood, el.CycleMeter(hour=1.0, heat_kw=5.0, has_meter=True, pump_on=True, served=SimpleNamespace(space=1.0, dhw=0.0)), watch=None, separable=(True, True), flags=el.CycleFlags(immersion=False, defrost=False, room_frozen=False))
 
     # _fade, _sync_specs, _open_parts, _carry_slabs, _step_units, _void_learner
     lr = el.EmitterLearner()
-    el._sync_specs(lr, sp_2z, prior_override={"upper": 99.0})
+    lr._sync_specs(sp_2z, prior_override={"upper": 99.0})
     lr.A = np.eye(2) * 100.0
-    el._fade(lr, 10.0)
+    lr._fade(10.0)
     a_first = float(lr.A[0, 0])
-    el._fade(lr, 10.0)
+    lr._fade(10.0)
     a_same = float(lr.A[0, 0])
-    el._fade(lr, 1000.0)
+    lr._fade(1000.0)
     a_faded = float(lr.A[0, 0])
     # fingerprint change resets zone
     lr.zone_counts = [5, 5]
-    el._sync_specs(lr, (sp_2z[0]._replace( first_values=((EMITTER_RADIATORS, 0.99, 0.3),)), sp_2z[1]))
+    lr._sync_specs((sp_2z[0]._replace( first_values=((EMITTER_RADIATORS, 0.99, 0.3),)), sp_2z[1]))
     reset_ok = lr.zone_counts[0] == 0 and lr.zone_counts[1] == 5
     # _open_parts
     op_v = el._open_parts(sp_2z, el.make_sample(p_2z, 1.0, tank_c=40.0, outlet_c=35.0, rooms_c=(21.0, 20.0), outdoor_c=0.0, pump_heat_kw=2.0,
@@ -10314,80 +10310,80 @@ def _r12_batch_e_el_windows_pins() -> dict[str, bool]:
     # _record_state_residual boundaries
     lr_r = el.EmitterLearner()
     lr_r.ensure_specs(p_2z)
-    el._record_state_residual(lr_r, el._StoreWindow(0.0, 40.0, np.array([1.0, 1.0]), on_kwh=1.0), 0.0)
-    el._record_state_residual(lr_r, el._StoreWindow(0.0, 40.0, np.array([1.0, 1.0]), on_kwh=1.0, off_seen=False), 4.0)  # exact 0.25*drawn -> skipped
-    el._record_state_residual(lr_r, el._StoreWindow(0.0, 40.0, np.array([1.0, 1.0]), on_kwh=2e-6, off_seen=True), 4.0)  # >1e-6 -> skipped
+    lr_r._record_state_residual(el._StoreWindow(0.0, 40.0, np.array([1.0, 1.0]), on_kwh=1.0), 0.0)
+    lr_r._record_state_residual(el._StoreWindow(0.0, 40.0, np.array([1.0, 1.0]), on_kwh=1.0, off_seen=False), 4.0)  # exact 0.25*drawn -> skipped
+    lr_r._record_state_residual(el._StoreWindow(0.0, 40.0, np.array([1.0, 1.0]), on_kwh=2e-6, off_seen=True), 4.0)  # >1e-6 -> skipped
     skip_r_ok = len(lr_r.on_residuals) == 0 and len(lr_r.off_residuals) == 0
     for _ in range(el.DISAGREE_MIN_WINDOWS - 1):
-        el._record_state_residual(lr_r, el._StoreWindow(0.0, 40.0, np.array([0.0, 0.0]), on_kwh=2.0, off_seen=False), 4.0)
-        el._record_state_residual(lr_r, el._StoreWindow(0.0, 40.0, np.array([2.0, 2.0]), on_kwh=1e-6, off_seen=True), 4.0)
+        lr_r._record_state_residual(el._StoreWindow(0.0, 40.0, np.array([0.0, 0.0]), on_kwh=2.0, off_seen=False), 4.0)
+        lr_r._record_state_residual(el._StoreWindow(0.0, 40.0, np.array([2.0, 2.0]), on_kwh=1e-6, off_seen=True), 4.0)
     pre_dis = lr_r.states_disagree
     # 10th with gap == DISAGREE_MAX_GAP (make on_mean=0.3, off_mean=0.0)
     lr_r.on_residuals = [el.DISAGREE_MAX_GAP] * (el.DISAGREE_MIN_WINDOWS - 1)
     lr_r.off_residuals = [0.0] * el.DISAGREE_MIN_WINDOWS
-    el._record_state_residual(lr_r, el._StoreWindow(0.0, 40.0, np.array([1.4, 1.4]), on_kwh=2.0, off_seen=False), 4.0)  # rel=(4-2.8)/4=0.30
+    lr_r._record_state_residual(el._StoreWindow(0.0, 40.0, np.array([1.4, 1.4]), on_kwh=2.0, off_seen=False), 4.0)  # rel=(4-2.8)/4=0.30
     eq_dis = lr_r.states_disagree
-    el._record_state_residual(lr_r, el._StoreWindow(0.0, 40.0, np.array([0.0, 0.0]), on_kwh=2.0, off_seen=False), 4.0)  # pushes mean > 0.30
+    lr_r._record_state_residual(el._StoreWindow(0.0, 40.0, np.array([0.0, 0.0]), on_kwh=2.0, off_seen=False), 4.0)  # pushes mean > 0.30
     gt_dis = lr_r.states_disagree
 
     # _update_window_excess
     w_ex = el._StoreWindow(0.0, 40.0, np.zeros(2), excess_max=5.0)
-    el._update_window_excess(sp_2z, _mk_s(outlet_c=None), w_ex)
-    el._update_window_excess(sp_2z, _mk_s(outlet_c=15.0, rooms_c=(21.0, 20.0)), w_ex)
+    w_ex.update_excess(sp_2z, _mk_s(outlet_c=None))
+    w_ex.update_excess(sp_2z, _mk_s(outlet_c=15.0, rooms_c=(21.0, 20.0)))
     ex_stay = w_ex.excess_max
-    el._update_window_excess(sp_2z, _mk_s(outlet_c=31.0, rooms_c=(21.0, 20.0)), w_ex)
+    w_ex.update_excess(sp_2z, _mk_s(outlet_c=31.0, rooms_c=(21.0, 20.0)))
     ex_up = w_ex.excess_max
 
     # _step_store & _commit_store_window
     lr_s = el.EmitterLearner()
     lr_s.ensure_specs(p_2z)
-    ss_init = el._step_store(lr_s, _mk_s(hour=0.0), 0.25, np.array([1.0, 1.0]), 10.0, 1.0)
+    ss_init = lr_s._step_store(_mk_s(hour=0.0), 0.25, np.array([1.0, 1.0]), 10.0, 1.0)
     # exact el == WINDOW_MIN_H, drawn == max(c_buf, WINDOW_MIN_KWH) -> does not commit
     s_min = _mk_s(hour=el.WINDOW_MIN_H, tank_c=40.0, pump_heat_kw=0.0)
     c_need = max(s_min.tank_capacity_kwh_per_k, el.WINDOW_MIN_KWH)
     lr_s._store_win.heat_kwh = c_need + s_min.tank_loss_kw * 0.25
-    ss_eq_drawn = el._step_store(lr_s, s_min, 0.25, np.array([1.0, 1.0]), 10.0, 1.0)
+    ss_eq_drawn = lr_s._step_store(s_min, 0.25, np.array([1.0, 1.0]), 10.0, 1.0)
     # exact el == WINDOW_MAX_H resets window
     lr_s._store_win = el._StoreWindow(0.0, 40.0, np.zeros(2))
-    ss_maxh = el._step_store(lr_s, _mk_s(hour=el.WINDOW_MAX_H, pump_heat_kw=0.0), 0.25, np.array([0.1, 0.1]), 0.0, 0.0)
+    ss_maxh = lr_s._step_store(_mk_s(hour=el.WINDOW_MAX_H, pump_heat_kw=0.0), 0.25, np.array([0.1, 0.1]), 0.0, 0.0)
     win_reset = lr_s._store_win is not None and lr_s._store_win.start_h == el.WINDOW_MAX_H
     # commit_store_window: states_disagree returns False; normal returns True and updates excess_max
     lr_s.states_disagree = True
-    cs_dis = el._commit_store_window(lr_s, _mk_s(hour=2.0), el._StoreWindow(0.0, 40.0, np.array([2.0, 2.0]), excess_max=12.0), 2.0, 3.0)
+    cs_dis = lr_s._commit_store_window(_mk_s(hour=2.0), el._StoreWindow(0.0, 40.0, np.array([2.0, 2.0]), excess_max=12.0), 2.0, 3.0)
     lr_s.states_disagree = False
     lr_s.excess_max = 15.0
-    cs_ok = el._commit_store_window(lr_s, _mk_s(hour=2.0), el._StoreWindow(0.0, 40.0, np.array([2.0, 2.0]), excess_max=12.0), 2.0, 3.0)
+    cs_ok = lr_s._commit_store_window(_mk_s(hour=2.0), el._StoreWindow(0.0, 40.0, np.array([2.0, 2.0]), excess_max=12.0), 2.0, 3.0)
 
     # _accumulate_day, _commit_day, _step_day, _drop_day
     lr_d = el.EmitterLearner()
     lr_d.ensure_specs(p_2z)
-    sd_init = el._step_day(lr_d, sp_2z, _mk_s(hour=0.0), 0.25, np.array([1.0, 1.0]), [21.0, 22.0])
+    sd_init = lr_d._step_day(sp_2z, _mk_s(hour=0.0), 0.25, np.array([1.0, 1.0]), [21.0, 22.0])
     # None room clears start_rooms[0]
-    el._accumulate_day(sp_2z, _mk_s(hour=1.0, rooms_c=(None, 20.0)), lr_d._day_win, 1.0, np.array([1.0, 1.0]))
+    lr_d._day_win.accumulate(sp_2z, _mk_s(hour=1.0, rooms_c=(None, 20.0)), 1.0, np.array([1.0, 1.0]))
     cleared_r0 = lr_d._day_win.start_rooms[0] is None
-    sd_early = el._step_day(lr_d, sp_2z, _mk_s(hour=el.DAY_WINDOW_H - 0.1, rooms_c=(21.0, 20.0)), 1.0, np.array([1.0, 1.0]), [21.0, 22.0])
-    sd_commit = el._step_day(lr_d, sp_2z, _mk_s(hour=el.DAY_WINDOW_H, rooms_c=(21.0, 20.0)), 1.0, np.array([1.0, 1.0]), [21.0, 22.0])
+    sd_early = lr_d._step_day(sp_2z, _mk_s(hour=el.DAY_WINDOW_H - 0.1, rooms_c=(21.0, 20.0)), 1.0, np.array([1.0, 1.0]), [21.0, 22.0])
+    sd_commit = lr_d._step_day(sp_2z, _mk_s(hour=el.DAY_WINDOW_H, rooms_c=(21.0, 20.0)), 1.0, np.array([1.0, 1.0]), [21.0, 22.0])
     # _commit_day edge cases: states_disagree, unit_kwh==0, used<=0
     lr_d.states_disagree = True
-    cd_dis = el._commit_day(lr_d, sp_2z, _mk_s(hour=25.0), el._DayWindow(0.0, [21.0, 20.0], [None, 22.0], np.ones(2), np.ones(2), np.zeros(2), np.zeros(2)), [21.0, 22.0])
+    cd_dis = lr_d._commit_day(sp_2z, _mk_s(hour=25.0), el._DayWindow(0.0, [21.0, 20.0], [None, 22.0], np.ones(2), np.ones(2), np.zeros(2), np.zeros(2)), [21.0, 22.0])
     lr_d.states_disagree = False
-    cd_zero = el._commit_day(lr_d, sp_2z, _mk_s(hour=25.0), el._DayWindow(0.0, [21.0, 20.0], [None, 22.0], np.array([0.0, 1.0]), np.array([1.0, 0.0]), np.zeros(2), np.zeros(2)), [21.0, 22.0])
-    drp = el._drop_day(lr_d)
+    cd_zero = lr_d._commit_day(sp_2z, _mk_s(hour=25.0), el._DayWindow(0.0, [21.0, 20.0], [None, 22.0], np.array([0.0, 1.0]), np.array([1.0, 0.0]), np.zeros(2), np.zeros(2)), [21.0, 22.0])
+    drp = lr_d._drop_day()
 
     # _update_reason & _observe_sample
     lr_u = el.EmitterLearner()
     lr_u.ensure_specs(p_2z)
-    el._update_reason(lr_u)
+    lr_u._update_reason()
     r_coll = lr_u.reason
     lr_u.zone_counts = [1, 0]
     with mock.patch.object(lr_u, "rel_uncertainties", return_value=[el.TOTAL_ONLY_SD, 0.1]):
-        el._update_reason(lr_u)
+        lr_u._update_reason()
     r_eq_sd = lr_u.reason
     with mock.patch.object(lr_u, "rel_uncertainties", return_value=[el.TOTAL_ONLY_SD + 0.01, 0.1]):
-        el._update_reason(lr_u)
+        lr_u._update_reason()
     r_gt_sd = lr_u.reason
     lr_u.states_disagree = True
-    el._update_reason(lr_u)
+    lr_u._update_reason()
     r_dis = lr_u.reason
     # _observe_sample: unmetered pump_on drops store_win; normal full window commits
     lr_o = el.EmitterLearner()
@@ -10850,17 +10846,15 @@ def _r12_batch_e_tighten_d_pins() -> dict[str, bool]:
         CONF_BUFFER_TANK_TEMP_ENTITY: 40.0, CONF_HOUSE_SUPPLY_TEMP_ENTITY: 35.0,
         CONF_INDOOR_TEMP_ENTITY: 21.0, CONF_WOOD_TANK_TOP_ENTITY: 40.0, CONF_WOOD_TANK_BOTTOM_ENTITY: 40.0,
     })
-    s_00 = el.build_cycle_sample(p_2z, st_2t, EntryConfig.from_mapping({}), rd_w0, hour=1.0, heat_kw=5.0, has_meter=True,
-                                 pump_on=True, served=SimpleNamespace(space=0.0, dhw=0.0), immersion=False, defrost=False,
-                                 room_frozen=False, watch=None, separable=(True, True))
+    s_00 = el.build_cycle_sample(p_2z, st_2t, EntryConfig.from_mapping({}), rd_w0, el.CycleMeter(hour=1.0, heat_kw=5.0, has_meter=True, pump_on=True, served=SimpleNamespace(space=0.0, dhw=0.0)), watch=None, separable=(True, True), flags=el.CycleFlags(immersion=False, defrost=False, room_frozen=False))
 
     lr_f = el.EmitterLearner()
     lr_f.ensure_specs(p_2z)
     lr_f._last_h = 10.0
     with mock.patch.object(el, "_prior_mats", side_effect=AssertionError("must not fade at equal hour")):
-        el._fade(lr_f, 10.0)
+        lr_f._fade(10.0)
     lr_sy = el.EmitterLearner()
-    el._sync_specs(lr_sy, sp_2z, prior_override={"upper": 99.0, "lower": 0.01})
+    lr_sy._sync_specs(sp_2z, prior_override={"upper": 99.0, "lower": 0.01})
 
     lr_cs = el.EmitterLearner()
     lr_cs.ensure_specs(p_2z)
@@ -10889,21 +10883,21 @@ def _r12_batch_e_tighten_d_pins() -> dict[str, bool]:
     lr_r = el.EmitterLearner()
     lr_r.ensure_specs(p_2z)
     w_off = el._StoreWindow(0.0, 40.0, np.array([1.0, 1.0]), heat_kwh=2.0, on_kwh=1e-6, off_seen=True)
-    el._record_state_residual(lr_r, w_off, 2.0)
+    lr_r._record_state_residual(w_off, 2.0)
     off_appended = len(lr_r.off_residuals) == 1
     m_min = el.DISAGREE_MIN_WINDOWS
     lr_r.on_residuals = [0.0] * (m_min - 1)
     lr_r.off_residuals = [1.0] * (m_min - 1)
-    el._record_state_residual(lr_r, w_off, 2.0)
+    lr_r._record_state_residual(w_off, 2.0)
     dis_a = lr_r.states_disagree
     lr_r.on_residuals = [0.0] * m_min
     lr_r.off_residuals = [1.0] * (m_min - 1)
     w_on = el._StoreWindow(0.0, 40.0, np.array([1.0, 1.0]), heat_kwh=2.0, on_kwh=1.0, off_seen=False)
-    el._record_state_residual(lr_r, w_on, 2.0)
+    lr_r._record_state_residual(w_on, 2.0)
     dis_b = lr_r.states_disagree
     lr_r.on_residuals = [0.0] * m_min
     lr_r.off_residuals = [1.0] * (m_min - 1)
-    el._record_state_residual(lr_r, w_off, 2.0)
+    lr_r._record_state_residual(w_off, 2.0)
     dis_c = lr_r.states_disagree
 
     lr_s = el.EmitterLearner()
@@ -10911,41 +10905,41 @@ def _r12_batch_e_tighten_d_pins() -> dict[str, bool]:
     lr_s.excess_max = 20.0
     s_537 = _mk_s(hour=el.WINDOW_MIN_H, tank_c=40.0, pump_heat_kw=0.0, pump_on=False)
     lr_s._store_win = el._StoreWindow(0.0, 40.0, np.array([2.0, 2.0]), heat_kwh=10.0, loss_kwh=0.0, excess_max=5.0)
-    st_commit_eq = el._step_store(lr_s, s_537, 0.25, np.array([0.0, 0.0]), 0.0, 0.0)
+    st_commit_eq = lr_s._step_store(s_537, 0.25, np.array([0.0, 0.0]), 0.0, 0.0)
     ex_kept = lr_s.excess_max == 20.0
     thr = max(s_537.tank_capacity_kwh_per_k, el.WINDOW_MIN_KWH)
     lr_s._store_win = el._StoreWindow(0.0, 40.0, np.array([2.0, 2.0]), heat_kwh=thr, loss_kwh=0.0)
-    st_nocommit_eq = el._step_store(lr_s, _mk_s(hour=el.WINDOW_MIN_H + 0.5, tank_c=40.0, pump_heat_kw=0.0, pump_on=False), 0.25, np.array([0.0, 0.0]), 0.0, 0.0)
+    st_nocommit_eq = lr_s._step_store(_mk_s(hour=el.WINDOW_MIN_H + 0.5, tank_c=40.0, pump_heat_kw=0.0, pump_on=False), 0.25, np.array([0.0, 0.0]), 0.0, 0.0)
 
     lr_d = el.EmitterLearner()
     lr_d.ensure_specs(p_2z)
     lr_d.scales = np.array([1.23, 1.23])
     s_d0 = _mk_s(hour=0.0)
     w_d0 = el._new_day_win(sp_2z, s_d0, [20.0, 20.0])
-    cd_noop = el._commit_day(lr_d, sp_2z, s_d0, w_d0, [20.0, 20.0])
+    cd_noop = lr_d._commit_day(sp_2z, s_d0, w_d0, [20.0, 20.0])
     sc_kept = abs(float(lr_d.scales[0]) - 1.23) < 1e-12
     lr_d._day_win = None
-    sd_init = el._step_day(lr_d, sp_2z, s_d0, 1.0, np.array([1.0, 1.0]), [20.0, 20.0])
+    sd_init = lr_d._step_day(sp_2z, s_d0, 1.0, np.array([1.0, 1.0]), [20.0, 20.0])
     init_h0 = float(lr_d._day_win.unit_kwh[0]) == 0.0
     lr_d._day_win.unit_kwh = np.array([10.0, 10.0])
     lr_d._day_win.loss_kwh = np.array([10.0, 10.0])
-    sd_exact = el._step_day(lr_d, sp_2z, _mk_s(hour=el.DAY_WINDOW_H - 1e-6), 0.25, np.array([0.0, 0.0]), [20.0, 20.0])
+    sd_exact = lr_d._step_day(sp_2z, _mk_s(hour=el.DAY_WINDOW_H - 1e-6), 0.25, np.array([0.0, 0.0]), [20.0, 20.0])
 
     lr_o = el.EmitterLearner()
     lr_o.ensure_specs(p_2z)
     lr_o._store_win = el._StoreWindow(0.0, 40.0, np.zeros(2))
     lr_o.reason = None
-    el._observe_sample(lr_o, p_2z, _mk_s(hour=0.25, pump_on=True, has_heat_meter=False))
+    lr_o.observe(p_2z, _mk_s(hour=0.25, pump_on=True, has_heat_meter=False))
     o_drop_ok = lr_o._store_win is None and lr_o.reason == "collecting"
     lr_o.count = 1
     lr_o.zone_counts = [0, 0]
     lr_o.reason = "keep"
-    el._observe_sample(lr_o, p_2z, _mk_s(hour=0.5, pump_on=True, has_heat_meter=False))
+    lr_o.observe(p_2z, _mk_s(hour=0.5, pump_on=True, has_heat_meter=False))
     o_k1 = lr_o.reason == "keep"
     lr_o.count = 0
     lr_o.zone_counts = [1, 0]
     lr_o.reason = "keep"
-    el._observe_sample(lr_o, p_2z, _mk_s(hour=0.75, pump_on=True, has_heat_meter=False))
+    lr_o.observe(p_2z, _mk_s(hour=0.75, pump_on=True, has_heat_meter=False))
     o_k2 = lr_o.reason == "keep"
 
     # === emitter_learning.py I/O & diag ===
@@ -11795,8 +11789,8 @@ def _r12_batch_e_v5_b_pins() -> dict[str, bool]:
     st_el = ThermalState(room_temperature=20.0, outdoor_temperature=0.0, buffer_tank_temperature=35.0)
     cfg_el = _ec.EntryConfig.from_mapping({})
     srv0 = SimpleNamespace(space=1.0, dhw=0.0)
-    s_won = _el.build_cycle_sample(p_el, st_el, cfg_el, rd_wood_on, hour=1.0, heat_kw=2.0, pump_on=True, has_meter=True, served=srv0, immersion=False, defrost=False, room_frozen=False, watch=None, separable=(True,))
-    s_woff = _el.build_cycle_sample(p_el, st_el, cfg_el, rd_wood_off, hour=1.0, heat_kw=2.0, pump_on=True, has_meter=True, served=srv0, immersion=False, defrost=False, room_frozen=False, watch=None, separable=(True,))
+    s_won = _el.build_cycle_sample(p_el, st_el, cfg_el, rd_wood_on, _el.CycleMeter(hour=1.0, heat_kw=2.0, has_meter=True, pump_on=True, served=srv0), watch=None, separable=(True,), flags=_el.CycleFlags(immersion=False, defrost=False, room_frozen=False))
+    s_woff = _el.build_cycle_sample(p_el, st_el, cfg_el, rd_wood_off, _el.CycleMeter(hour=1.0, heat_kw=2.0, has_meter=True, pump_on=True, served=srv0), watch=None, separable=(True,), flags=_el.CycleFlags(immersion=False, defrost=False, room_frozen=False))
     checks["emitter_learning.build_cycle_sample wood_surplus_k threshold"] = (
         s_won.refused is True and s_woff.refused is False
     )
@@ -11813,7 +11807,7 @@ def _r12_batch_e_v5_b_pins() -> dict[str, bool]:
     lr_em.ensure_specs(p_el)
     lr_em.excess_max = 18.0
     w_sm = _el._StoreWindow(0.0, 35.0, np.array([0.5] * len(lr_em._specs)), rad_excess_num=1.0, rad_excess_den=0.2, excess_max=5.0)
-    _el._commit_store_window(lr_em, s_warm, w_sm, 1.0, 0.5)
+    lr_em._commit_store_window(s_warm, w_sm, 1.0, 0.5)
     checks["emitter_learning._commit_store_window keeps max excess_max"] = lr_em.excess_max == 18.0
     lr_cd = _el.EmitterLearner()
     lr_cd.ensure_specs(p_el)
@@ -11821,7 +11815,7 @@ def _r12_batch_e_v5_b_pins() -> dict[str, bool]:
     lr_cd.A = np.eye(len(lr_cd._specs)) * 10.0
     lr_cd.B = np.ones(len(lr_cd._specs)) * 10.0
     w_skip = _el._new_day_win(lr_cd._specs, s_warm, [20.0] * len(lr_cd._specs))
-    _el._commit_day(lr_cd, lr_cd._specs, s_warm, w_skip, [20.0] * len(lr_cd._specs))
+    lr_cd._commit_day(lr_cd._specs, s_warm, w_skip, [20.0] * len(lr_cd._specs))
     checks["emitter_learning._commit_day no-op when no zone updated"] = float(lr_cd.scales[0]) == 1.23
     lr_ld = _el.EmitterLearner()
     lr_ld.ensure_specs(p_el)
@@ -12566,80 +12560,80 @@ def _r12_batch_e_el_windows_pins() -> dict[str, bool]:
     # _record_state_residual boundaries
     lr_r = el.EmitterLearner()
     lr_r.ensure_specs(p_2z)
-    el._record_state_residual(lr_r, el._StoreWindow(0.0, 40.0, np.array([1.0, 1.0]), on_kwh=1.0), 0.0)
-    el._record_state_residual(lr_r, el._StoreWindow(0.0, 40.0, np.array([1.0, 1.0]), on_kwh=1.0, off_seen=False), 4.0)  # exact 0.25*drawn -> skipped
-    el._record_state_residual(lr_r, el._StoreWindow(0.0, 40.0, np.array([1.0, 1.0]), on_kwh=2e-6, off_seen=True), 4.0)  # >1e-6 -> skipped
+    lr_r._record_state_residual(el._StoreWindow(0.0, 40.0, np.array([1.0, 1.0]), on_kwh=1.0), 0.0)
+    lr_r._record_state_residual(el._StoreWindow(0.0, 40.0, np.array([1.0, 1.0]), on_kwh=1.0, off_seen=False), 4.0)  # exact 0.25*drawn -> skipped
+    lr_r._record_state_residual(el._StoreWindow(0.0, 40.0, np.array([1.0, 1.0]), on_kwh=2e-6, off_seen=True), 4.0)  # >1e-6 -> skipped
     skip_r_ok = len(lr_r.on_residuals) == 0 and len(lr_r.off_residuals) == 0
     for _ in range(el.DISAGREE_MIN_WINDOWS - 1):
-        el._record_state_residual(lr_r, el._StoreWindow(0.0, 40.0, np.array([0.0, 0.0]), on_kwh=2.0, off_seen=False), 4.0)
-        el._record_state_residual(lr_r, el._StoreWindow(0.0, 40.0, np.array([2.0, 2.0]), on_kwh=1e-6, off_seen=True), 4.0)
+        lr_r._record_state_residual(el._StoreWindow(0.0, 40.0, np.array([0.0, 0.0]), on_kwh=2.0, off_seen=False), 4.0)
+        lr_r._record_state_residual(el._StoreWindow(0.0, 40.0, np.array([2.0, 2.0]), on_kwh=1e-6, off_seen=True), 4.0)
     pre_dis = lr_r.states_disagree
     # 10th with gap == DISAGREE_MAX_GAP (make on_mean=0.3, off_mean=0.0)
     lr_r.on_residuals = [el.DISAGREE_MAX_GAP] * (el.DISAGREE_MIN_WINDOWS - 1)
     lr_r.off_residuals = [0.0] * el.DISAGREE_MIN_WINDOWS
-    el._record_state_residual(lr_r, el._StoreWindow(0.0, 40.0, np.array([1.4, 1.4]), on_kwh=2.0, off_seen=False), 4.0)  # rel=(4-2.8)/4=0.30
+    lr_r._record_state_residual(el._StoreWindow(0.0, 40.0, np.array([1.4, 1.4]), on_kwh=2.0, off_seen=False), 4.0)  # rel=(4-2.8)/4=0.30
     eq_dis = lr_r.states_disagree
-    el._record_state_residual(lr_r, el._StoreWindow(0.0, 40.0, np.array([0.0, 0.0]), on_kwh=2.0, off_seen=False), 4.0)  # pushes mean > 0.30
+    lr_r._record_state_residual(el._StoreWindow(0.0, 40.0, np.array([0.0, 0.0]), on_kwh=2.0, off_seen=False), 4.0)  # pushes mean > 0.30
     gt_dis = lr_r.states_disagree
 
     # _update_window_excess
     w_ex = el._StoreWindow(0.0, 40.0, np.zeros(2), excess_max=5.0)
-    el._update_window_excess(sp_2z, _mk_s(outlet_c=None), w_ex)
-    el._update_window_excess(sp_2z, _mk_s(outlet_c=15.0, rooms_c=(21.0, 20.0)), w_ex)
+    w_ex.update_excess(sp_2z, _mk_s(outlet_c=None))
+    w_ex.update_excess(sp_2z, _mk_s(outlet_c=15.0, rooms_c=(21.0, 20.0)))
     ex_stay = w_ex.excess_max
-    el._update_window_excess(sp_2z, _mk_s(outlet_c=31.0, rooms_c=(21.0, 20.0)), w_ex)
+    w_ex.update_excess(sp_2z, _mk_s(outlet_c=31.0, rooms_c=(21.0, 20.0)))
     ex_up = w_ex.excess_max
 
     # _step_store & _commit_store_window
     lr_s = el.EmitterLearner()
     lr_s.ensure_specs(p_2z)
-    ss_init = el._step_store(lr_s, _mk_s(hour=0.0), 0.25, np.array([1.0, 1.0]), 10.0, 1.0)
+    ss_init = lr_s._step_store(_mk_s(hour=0.0), 0.25, np.array([1.0, 1.0]), 10.0, 1.0)
     # exact el == WINDOW_MIN_H, drawn == max(c_buf, WINDOW_MIN_KWH) -> does not commit
     s_min = _mk_s(hour=el.WINDOW_MIN_H, tank_c=40.0, pump_heat_kw=0.0)
     c_need = max(s_min.tank_capacity_kwh_per_k, el.WINDOW_MIN_KWH)
     lr_s._store_win.heat_kwh = c_need + s_min.tank_loss_kw * 0.25
-    ss_eq_drawn = el._step_store(lr_s, s_min, 0.25, np.array([1.0, 1.0]), 10.0, 1.0)
+    ss_eq_drawn = lr_s._step_store(s_min, 0.25, np.array([1.0, 1.0]), 10.0, 1.0)
     # exact el == WINDOW_MAX_H resets window
     lr_s._store_win = el._StoreWindow(0.0, 40.0, np.zeros(2))
-    ss_maxh = el._step_store(lr_s, _mk_s(hour=el.WINDOW_MAX_H, pump_heat_kw=0.0), 0.25, np.array([0.1, 0.1]), 0.0, 0.0)
+    ss_maxh = lr_s._step_store(_mk_s(hour=el.WINDOW_MAX_H, pump_heat_kw=0.0), 0.25, np.array([0.1, 0.1]), 0.0, 0.0)
     win_reset = lr_s._store_win is not None and lr_s._store_win.start_h == el.WINDOW_MAX_H
     # commit_store_window: states_disagree returns False; normal returns True and updates excess_max
     lr_s.states_disagree = True
-    cs_dis = el._commit_store_window(lr_s, _mk_s(hour=2.0), el._StoreWindow(0.0, 40.0, np.array([2.0, 2.0]), excess_max=12.0), 2.0, 3.0)
+    cs_dis = lr_s._commit_store_window(_mk_s(hour=2.0), el._StoreWindow(0.0, 40.0, np.array([2.0, 2.0]), excess_max=12.0), 2.0, 3.0)
     lr_s.states_disagree = False
     lr_s.excess_max = 15.0
-    cs_ok = el._commit_store_window(lr_s, _mk_s(hour=2.0), el._StoreWindow(0.0, 40.0, np.array([2.0, 2.0]), excess_max=12.0), 2.0, 3.0)
+    cs_ok = lr_s._commit_store_window(_mk_s(hour=2.0), el._StoreWindow(0.0, 40.0, np.array([2.0, 2.0]), excess_max=12.0), 2.0, 3.0)
 
     # _accumulate_day, _commit_day, _step_day, _drop_day
     lr_d = el.EmitterLearner()
     lr_d.ensure_specs(p_2z)
-    sd_init = el._step_day(lr_d, sp_2z, _mk_s(hour=0.0), 0.25, np.array([1.0, 1.0]), [21.0, 22.0])
+    sd_init = lr_d._step_day(sp_2z, _mk_s(hour=0.0), 0.25, np.array([1.0, 1.0]), [21.0, 22.0])
     # None room clears start_rooms[0]
-    el._accumulate_day(sp_2z, _mk_s(hour=1.0, rooms_c=(None, 20.0)), lr_d._day_win, 1.0, np.array([1.0, 1.0]))
+    lr_d._day_win.accumulate(sp_2z, _mk_s(hour=1.0, rooms_c=(None, 20.0)), 1.0, np.array([1.0, 1.0]))
     cleared_r0 = lr_d._day_win.start_rooms[0] is None
-    sd_early = el._step_day(lr_d, sp_2z, _mk_s(hour=el.DAY_WINDOW_H - 0.1, rooms_c=(21.0, 20.0)), 1.0, np.array([1.0, 1.0]), [21.0, 22.0])
-    sd_commit = el._step_day(lr_d, sp_2z, _mk_s(hour=el.DAY_WINDOW_H, rooms_c=(21.0, 20.0)), 1.0, np.array([1.0, 1.0]), [21.0, 22.0])
+    sd_early = lr_d._step_day(sp_2z, _mk_s(hour=el.DAY_WINDOW_H - 0.1, rooms_c=(21.0, 20.0)), 1.0, np.array([1.0, 1.0]), [21.0, 22.0])
+    sd_commit = lr_d._step_day(sp_2z, _mk_s(hour=el.DAY_WINDOW_H, rooms_c=(21.0, 20.0)), 1.0, np.array([1.0, 1.0]), [21.0, 22.0])
     # _commit_day edge cases: states_disagree, unit_kwh==0, used<=0
     lr_d.states_disagree = True
-    cd_dis = el._commit_day(lr_d, sp_2z, _mk_s(hour=25.0), el._DayWindow(0.0, [21.0, 20.0], [None, 22.0], np.ones(2), np.ones(2), np.zeros(2), np.zeros(2)), [21.0, 22.0])
+    cd_dis = lr_d._commit_day(sp_2z, _mk_s(hour=25.0), el._DayWindow(0.0, [21.0, 20.0], [None, 22.0], np.ones(2), np.ones(2), np.zeros(2), np.zeros(2)), [21.0, 22.0])
     lr_d.states_disagree = False
-    cd_zero = el._commit_day(lr_d, sp_2z, _mk_s(hour=25.0), el._DayWindow(0.0, [21.0, 20.0], [None, 22.0], np.array([0.0, 1.0]), np.array([1.0, 0.0]), np.zeros(2), np.zeros(2)), [21.0, 22.0])
-    drp = el._drop_day(lr_d)
+    cd_zero = lr_d._commit_day(sp_2z, _mk_s(hour=25.0), el._DayWindow(0.0, [21.0, 20.0], [None, 22.0], np.array([0.0, 1.0]), np.array([1.0, 0.0]), np.zeros(2), np.zeros(2)), [21.0, 22.0])
+    drp = lr_d._drop_day()
 
     # _update_reason & _observe_sample
     lr_u = el.EmitterLearner()
     lr_u.ensure_specs(p_2z)
-    el._update_reason(lr_u)
+    lr_u._update_reason()
     r_coll = lr_u.reason
     lr_u.zone_counts = [1, 0]
     with mock.patch.object(lr_u, "rel_uncertainties", return_value=[el.TOTAL_ONLY_SD, 0.1]):
-        el._update_reason(lr_u)
+        lr_u._update_reason()
     r_eq_sd = lr_u.reason
     with mock.patch.object(lr_u, "rel_uncertainties", return_value=[el.TOTAL_ONLY_SD + 0.01, 0.1]):
-        el._update_reason(lr_u)
+        lr_u._update_reason()
     r_gt_sd = lr_u.reason
     lr_u.states_disagree = True
-    el._update_reason(lr_u)
+    lr_u._update_reason()
     r_dis = lr_u.reason
     # _observe_sample: unmetered pump_on drops store_win; normal full window commits
     lr_o = el.EmitterLearner()
@@ -13102,17 +13096,15 @@ def _r12_batch_e_tighten_d_pins() -> dict[str, bool]:
         CONF_BUFFER_TANK_TEMP_ENTITY: 40.0, CONF_HOUSE_SUPPLY_TEMP_ENTITY: 35.0,
         CONF_INDOOR_TEMP_ENTITY: 21.0, CONF_WOOD_TANK_TOP_ENTITY: 40.0, CONF_WOOD_TANK_BOTTOM_ENTITY: 40.0,
     })
-    s_00 = el.build_cycle_sample(p_2z, st_2t, EntryConfig.from_mapping({}), rd_w0, hour=1.0, heat_kw=5.0, has_meter=True,
-                                 pump_on=True, served=SimpleNamespace(space=0.0, dhw=0.0), immersion=False, defrost=False,
-                                 room_frozen=False, watch=None, separable=(True, True))
+    s_00 = el.build_cycle_sample(p_2z, st_2t, EntryConfig.from_mapping({}), rd_w0, el.CycleMeter(hour=1.0, heat_kw=5.0, has_meter=True, pump_on=True, served=SimpleNamespace(space=0.0, dhw=0.0)), watch=None, separable=(True, True), flags=el.CycleFlags(immersion=False, defrost=False, room_frozen=False))
 
     lr_f = el.EmitterLearner()
     lr_f.ensure_specs(p_2z)
     lr_f._last_h = 10.0
     with mock.patch.object(el, "_prior_mats", side_effect=AssertionError("must not fade at equal hour")):
-        el._fade(lr_f, 10.0)
+        lr_f._fade(10.0)
     lr_sy = el.EmitterLearner()
-    el._sync_specs(lr_sy, sp_2z, prior_override={"upper": 99.0, "lower": 0.01})
+    lr_sy._sync_specs(sp_2z, prior_override={"upper": 99.0, "lower": 0.01})
 
     lr_cs = el.EmitterLearner()
     lr_cs.ensure_specs(p_2z)
@@ -13141,21 +13133,21 @@ def _r12_batch_e_tighten_d_pins() -> dict[str, bool]:
     lr_r = el.EmitterLearner()
     lr_r.ensure_specs(p_2z)
     w_off = el._StoreWindow(0.0, 40.0, np.array([1.0, 1.0]), heat_kwh=2.0, on_kwh=1e-6, off_seen=True)
-    el._record_state_residual(lr_r, w_off, 2.0)
+    lr_r._record_state_residual(w_off, 2.0)
     off_appended = len(lr_r.off_residuals) == 1
     m_min = el.DISAGREE_MIN_WINDOWS
     lr_r.on_residuals = [0.0] * (m_min - 1)
     lr_r.off_residuals = [1.0] * (m_min - 1)
-    el._record_state_residual(lr_r, w_off, 2.0)
+    lr_r._record_state_residual(w_off, 2.0)
     dis_a = lr_r.states_disagree
     lr_r.on_residuals = [0.0] * m_min
     lr_r.off_residuals = [1.0] * (m_min - 1)
     w_on = el._StoreWindow(0.0, 40.0, np.array([1.0, 1.0]), heat_kwh=2.0, on_kwh=1.0, off_seen=False)
-    el._record_state_residual(lr_r, w_on, 2.0)
+    lr_r._record_state_residual(w_on, 2.0)
     dis_b = lr_r.states_disagree
     lr_r.on_residuals = [0.0] * m_min
     lr_r.off_residuals = [1.0] * (m_min - 1)
-    el._record_state_residual(lr_r, w_off, 2.0)
+    lr_r._record_state_residual(w_off, 2.0)
     dis_c = lr_r.states_disagree
 
     lr_s = el.EmitterLearner()
@@ -13163,41 +13155,41 @@ def _r12_batch_e_tighten_d_pins() -> dict[str, bool]:
     lr_s.excess_max = 20.0
     s_537 = _mk_s(hour=el.WINDOW_MIN_H, tank_c=40.0, pump_heat_kw=0.0, pump_on=False)
     lr_s._store_win = el._StoreWindow(0.0, 40.0, np.array([2.0, 2.0]), heat_kwh=10.0, loss_kwh=0.0, excess_max=5.0)
-    st_commit_eq = el._step_store(lr_s, s_537, 0.25, np.array([0.0, 0.0]), 0.0, 0.0)
+    st_commit_eq = lr_s._step_store(s_537, 0.25, np.array([0.0, 0.0]), 0.0, 0.0)
     ex_kept = lr_s.excess_max == 20.0
     thr = max(s_537.tank_capacity_kwh_per_k, el.WINDOW_MIN_KWH)
     lr_s._store_win = el._StoreWindow(0.0, 40.0, np.array([2.0, 2.0]), heat_kwh=thr, loss_kwh=0.0)
-    st_nocommit_eq = el._step_store(lr_s, _mk_s(hour=el.WINDOW_MIN_H + 0.5, tank_c=40.0, pump_heat_kw=0.0, pump_on=False), 0.25, np.array([0.0, 0.0]), 0.0, 0.0)
+    st_nocommit_eq = lr_s._step_store(_mk_s(hour=el.WINDOW_MIN_H + 0.5, tank_c=40.0, pump_heat_kw=0.0, pump_on=False), 0.25, np.array([0.0, 0.0]), 0.0, 0.0)
 
     lr_d = el.EmitterLearner()
     lr_d.ensure_specs(p_2z)
     lr_d.scales = np.array([1.23, 1.23])
     s_d0 = _mk_s(hour=0.0)
     w_d0 = el._new_day_win(sp_2z, s_d0, [20.0, 20.0])
-    cd_noop = el._commit_day(lr_d, sp_2z, s_d0, w_d0, [20.0, 20.0])
+    cd_noop = lr_d._commit_day(sp_2z, s_d0, w_d0, [20.0, 20.0])
     sc_kept = abs(float(lr_d.scales[0]) - 1.23) < 1e-12
     lr_d._day_win = None
-    sd_init = el._step_day(lr_d, sp_2z, s_d0, 1.0, np.array([1.0, 1.0]), [20.0, 20.0])
+    sd_init = lr_d._step_day(sp_2z, s_d0, 1.0, np.array([1.0, 1.0]), [20.0, 20.0])
     init_h0 = float(lr_d._day_win.unit_kwh[0]) == 0.0
     lr_d._day_win.unit_kwh = np.array([10.0, 10.0])
     lr_d._day_win.loss_kwh = np.array([10.0, 10.0])
-    sd_exact = el._step_day(lr_d, sp_2z, _mk_s(hour=el.DAY_WINDOW_H - 1e-6), 0.25, np.array([0.0, 0.0]), [20.0, 20.0])
+    sd_exact = lr_d._step_day(sp_2z, _mk_s(hour=el.DAY_WINDOW_H - 1e-6), 0.25, np.array([0.0, 0.0]), [20.0, 20.0])
 
     lr_o = el.EmitterLearner()
     lr_o.ensure_specs(p_2z)
     lr_o._store_win = el._StoreWindow(0.0, 40.0, np.zeros(2))
     lr_o.reason = None
-    el._observe_sample(lr_o, p_2z, _mk_s(hour=0.25, pump_on=True, has_heat_meter=False))
+    lr_o.observe(p_2z, _mk_s(hour=0.25, pump_on=True, has_heat_meter=False))
     o_drop_ok = lr_o._store_win is None and lr_o.reason == "collecting"
     lr_o.count = 1
     lr_o.zone_counts = [0, 0]
     lr_o.reason = "keep"
-    el._observe_sample(lr_o, p_2z, _mk_s(hour=0.5, pump_on=True, has_heat_meter=False))
+    lr_o.observe(p_2z, _mk_s(hour=0.5, pump_on=True, has_heat_meter=False))
     o_k1 = lr_o.reason == "keep"
     lr_o.count = 0
     lr_o.zone_counts = [1, 0]
     lr_o.reason = "keep"
-    el._observe_sample(lr_o, p_2z, _mk_s(hour=0.75, pump_on=True, has_heat_meter=False))
+    lr_o.observe(p_2z, _mk_s(hour=0.75, pump_on=True, has_heat_meter=False))
     o_k2 = lr_o.reason == "keep"
 
     # === emitter_learning.py I/O & diag ===
@@ -14047,8 +14039,8 @@ def _r12_batch_e_v5_b_pins() -> dict[str, bool]:
     st_el = ThermalState(room_temperature=20.0, outdoor_temperature=0.0, buffer_tank_temperature=35.0)
     cfg_el = _ec.EntryConfig.from_mapping({})
     srv0 = SimpleNamespace(space=1.0, dhw=0.0)
-    s_won = _el.build_cycle_sample(p_el, st_el, cfg_el, rd_wood_on, hour=1.0, heat_kw=2.0, pump_on=True, has_meter=True, served=srv0, immersion=False, defrost=False, room_frozen=False, watch=None, separable=(True,))
-    s_woff = _el.build_cycle_sample(p_el, st_el, cfg_el, rd_wood_off, hour=1.0, heat_kw=2.0, pump_on=True, has_meter=True, served=srv0, immersion=False, defrost=False, room_frozen=False, watch=None, separable=(True,))
+    s_won = _el.build_cycle_sample(p_el, st_el, cfg_el, rd_wood_on, _el.CycleMeter(hour=1.0, heat_kw=2.0, has_meter=True, pump_on=True, served=srv0), watch=None, separable=(True,), flags=_el.CycleFlags(immersion=False, defrost=False, room_frozen=False))
+    s_woff = _el.build_cycle_sample(p_el, st_el, cfg_el, rd_wood_off, _el.CycleMeter(hour=1.0, heat_kw=2.0, has_meter=True, pump_on=True, served=srv0), watch=None, separable=(True,), flags=_el.CycleFlags(immersion=False, defrost=False, room_frozen=False))
     checks["emitter_learning.build_cycle_sample wood_surplus_k threshold"] = (
         s_won.refused is True and s_woff.refused is False
     )
@@ -14065,7 +14057,7 @@ def _r12_batch_e_v5_b_pins() -> dict[str, bool]:
     lr_em.ensure_specs(p_el)
     lr_em.excess_max = 18.0
     w_sm = _el._StoreWindow(0.0, 35.0, np.array([0.5] * len(lr_em._specs)), rad_excess_num=1.0, rad_excess_den=0.2, excess_max=5.0)
-    _el._commit_store_window(lr_em, s_warm, w_sm, 1.0, 0.5)
+    lr_em._commit_store_window(s_warm, w_sm, 1.0, 0.5)
     checks["emitter_learning._commit_store_window keeps max excess_max"] = lr_em.excess_max == 18.0
     lr_cd = _el.EmitterLearner()
     lr_cd.ensure_specs(p_el)
@@ -14073,7 +14065,7 @@ def _r12_batch_e_v5_b_pins() -> dict[str, bool]:
     lr_cd.A = np.eye(len(lr_cd._specs)) * 10.0
     lr_cd.B = np.ones(len(lr_cd._specs)) * 10.0
     w_skip = _el._new_day_win(lr_cd._specs, s_warm, [20.0] * len(lr_cd._specs))
-    _el._commit_day(lr_cd, lr_cd._specs, s_warm, w_skip, [20.0] * len(lr_cd._specs))
+    lr_cd._commit_day(lr_cd._specs, s_warm, w_skip, [20.0] * len(lr_cd._specs))
     checks["emitter_learning._commit_day no-op when no zone updated"] = float(lr_cd.scales[0]) == 1.23
     lr_ld = _el.EmitterLearner()
     lr_ld.ensure_specs(p_el)
@@ -16676,7 +16668,7 @@ def _r12_batch_e_kill36_pins() -> dict[str, bool]:
     )
     specs_slab = el.zone_specs(p_slab)
     lr_459 = el.EmitterLearner()
-    el._sync_specs(lr_459, specs_slab)
+    lr_459._sync_specs(specs_slab)
     lr_459._draw_kw = None
     lr_459._slabs_c[0] = 20.0
     s_459 = el.Sample(
@@ -16691,7 +16683,7 @@ def _r12_batch_e_kill36_pins() -> dict[str, bool]:
     el_459 = (nodes_459[0] >= 20.0 - 1e-12) and (nodes_459_cold[0] > 20.5)
     # L560 CLAMP_DROP: _commit_store_window keeps max(lr.excess_max, w.excess_max)
     lr_560 = el.EmitterLearner()
-    el._sync_specs(lr_560, el.zone_specs(p_rad))
+    lr_560._sync_specs(el.zone_specs(p_rad))
     lr_560.excess_max = 5.0
     w_560 = el._StoreWindow(
         start_h=0.0, start_tank_c=45.0, unit_kwh=np.array([2.0]),
@@ -16703,17 +16695,17 @@ def _r12_batch_e_kill36_pins() -> dict[str, bool]:
         tank_capacity_kwh_per_k=0.23, tank_loss_kw=0.05, house_loss_scale=1.0,
         exchange_kw_per_k=((0.0,),), water_moves=(True,), thermostat_open=(1.0,), separable=(True,),
     )
-    el._commit_store_window(lr_560, s_560, w_560, 2.0, 2.0)
+    lr_560._commit_store_window(s_560, w_560, 2.0, 2.0)
     el_560 = lr_560.excess_max == 30.0
     # L604 GUARD_OFF: _commit_day updates lr.scales when updated=True
     lr_604 = el.EmitterLearner()
-    el._sync_specs(lr_604, el.zone_specs(p_rad))
+    lr_604._sync_specs(el.zone_specs(p_rad))
     w_604 = el._DayWindow(
         start_h=0.0, start_rooms=[21.0], start_slabs=[None],
         unit_kwh=np.array([20.0]), loss_kwh=np.array([40.0]), ex_kwh=np.array([0.0]), gains_kwh=np.array([0.0]),
     )
     s_604 = s_560._replace(hour=24.0)
-    el._commit_day(lr_604, el.zone_specs(p_rad), s_604, w_604, [21.0])
+    lr_604._commit_day(el.zone_specs(p_rad), s_604, w_604, [21.0])
     el_604 = float(lr_604.scales[0]) > 1.05
     # L717-720 CLAMP_DROP (4 sites): from_dict clamps negative count/excess fields to 0
     raw_neg = lr_560.as_dict()
@@ -16749,13 +16741,13 @@ def _r12_batch_e_kill36_pins() -> dict[str, bool]:
     el_829 = cov_empty.shape == (0, 0)
     # L853 CLAMP_DROP & L854 CMP_BOUND (excess_weight == 0.0):
     lr_853 = el.EmitterLearner()
-    el._sync_specs(lr_853, el.zone_specs(p_rad))
+    lr_853._sync_specs(el.zone_specs(p_rad))
     lr_853.A = np.array([[-1.0]])
     lr_853.excess_weight = 0.0
     tot_853, sd_853 = lr_853.output_at(55.0, 21.0)
     el_853 = tot_853 > 0.0 and sd_853 == 0.0
     lr_854 = el.EmitterLearner()
-    el._sync_specs(lr_854, el.zone_specs(p_rad))
+    lr_854._sync_specs(el.zone_specs(p_rad))
     lr_854.A = np.array([[4.0]])
     lr_854.excess_weight = 0.0
     lr_854.excess_sum = 0.0
@@ -16837,10 +16829,10 @@ def _r12_batch_e_kill36_pins() -> dict[str, bool]:
     sens_280 = ("UpperSlabTempSensor" not in s_1slab) and ("UpperSlabTempSensor" in s_2slab)
 
     # --- 7. thermal_learning.py:627 CMP_BOUND*2 & 1485 GUARD_OFF ---
-    seen_pump_on: list[bool] = []
+    seen_samples: list = []
 
-    def _run_learn_emit(meas_p, cmd_p) -> bool:
-        seen_pump_on.clear()
+    def _run_learn_emit(meas_p, cmd_p, *, ext_active=False, mode_obs=False):
+        seen_samples.clear()
         p_tl = ThermalParameters(mixing_valve_mode="manual", buffer_tank_volume=200.0)
         ports = SimpleNamespace(
             params=lambda: p_tl,
@@ -16851,8 +16843,8 @@ def _r12_batch_e_kill36_pins() -> dict[str, bool]:
             commanded_power=lambda: cmd_p,
             model=lambda: ThermalModel(p_tl),
             frozen=lambda *a, **kw: None,
-            external_heat=lambda: SimpleNamespace(active=False, fading=False),
-            signals=lambda: SimpleNamespace(defrosting=False, mode_observed=False, mode=SimpleNamespace(cooling=False)),
+            external_heat=lambda: SimpleNamespace(active=ext_active, fading=False),
+            signals=lambda: SimpleNamespace(defrosting=False, mode_observed=mode_obs, mode=SimpleNamespace(cooling=False)),
             immersion_active=lambda: False,
             defrost_window=lambda: SimpleNamespace(peek=lambda _n: SimpleNamespace(any_defrost=False)),
             publish=lambda **_kw: None,
@@ -16863,14 +16855,20 @@ def _r12_batch_e_kill36_pins() -> dict[str, bool]:
         tlo.flow_bias = SimpleNamespace(heat_output_kw=None)
         tlo.space_evidence = lambda *_a, **_kw: None
         tlo.emitter_learner = SimpleNamespace(
-            observe=lambda _p, s: (seen_pump_on.append(s.pump_on), False)[1],
+            observe=lambda _p, s: (seen_samples.append(s), False)[1],
             count=0, zone_counts=[0], seeded_from_evidence=False,
         )
         rdr = SimpleNamespace(read=lambda _k: SimpleNamespace(ok=False, ok_value=None, value=None, problem="not_configured"), read_bool=lambda _k: SimpleNamespace(ok=False, flag=None, problem="not_configured"))
         asyncio.run(tlo._async_learn_emitters(rdr, None))
-        return seen_pump_on[-1]
+        return seen_samples[-1]
 
-    tl_627 = (_run_learn_emit(0.05, 1.0) is False) and (_run_learn_emit(None, 0.05) is False) and (_run_learn_emit(0.06, 0.0) is True)
+    tl_627 = (
+        (_run_learn_emit(0.05, 1.0).pump_on is False)
+        and (_run_learn_emit(None, 0.05).pump_on is False)
+        and (_run_learn_emit(0.06, 0.0).pump_on is True)
+        and (_run_learn_emit(0.06, 0.0, ext_active=True).refused is True)
+        and (_run_learn_emit(0.06, 0.0, mode_obs=True).refused is False)
+    )
     # L1485 GUARD_OFF: direct-radiator house (no slabs) returns {} without calling _replay_interval
     p_noslab = ThermalParameters(two_zone_enabled=False, lower_floor_emitter=EMITTER_RADIATORS)
     ports_ns = SimpleNamespace(params=lambda: p_noslab, planned_value=None, planned_slab=lambda: 99.0)

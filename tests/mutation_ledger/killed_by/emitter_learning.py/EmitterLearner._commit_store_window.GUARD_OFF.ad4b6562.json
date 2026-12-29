@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/emitter_learning.py:EmitterLearner._commit_store_window GUARD_OFF ad4b6562",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        if self.states_disagree:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

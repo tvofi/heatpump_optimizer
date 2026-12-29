@@ -4436,6 +4436,9 @@ def _p2_registry(sources):
                  "room_source.py::_is_releasing":
                      "room-source release floor (50 W) gating freeze and occupancy "
                      "evidence of room-side heaters, not a heat-pump channel draw",
+                 "thermal_learning.py::ThermalLearning._async_learn_emitters":
+                     "the emitter learner's own pump-running floor (50 W) on metered "
+                     "or commanded electrical draw, not a plan channel draw",
              }),
         # D7-s2-01 (R10-FREQ-DEFROST): a defrost interval is not the
         # compressor's own evidence -- the meter reads the cycle the pump runs
@@ -4461,6 +4464,9 @@ def _p2_registry(sources):
                  "coordinator.py::_freeze_facts":
                      "the gate's input: it copies the pump's defrost flag into "
                      "the facts learning_freeze._shared decides on, deciding nothing",
+                 "thermal_learning.py::ThermalLearning._async_learn_emitters":
+                     "the emitter learner's cycle input: copies the defrost window and "
+                     "pump defrost flag into Sample.defrost for emitter_learning._gate_reason, deciding nothing",
              }),
         # R10-CLONE-2238 (#2238): the F5_clone instances, one fact per entry,
         # each routed through one owner in the module that held both copies.
@@ -53175,12 +53181,23 @@ _R11_CL_REGISTRY = {
     ('coordinator.py', '_freq_fold_blocked'): ('non_parameter', 'freeze gate helper of _observe_frequency; reads learning_freeze rules and updates no parameter'),
     ('dhw_learning.py', 'DhwProfileLearner.__init__'): ('no_fold', _R11_CL_WHY["restore"]),
     ('duty_switch.py', 'learned_payload'): ('non_parameter', _R11_CL_WHY["view"]),
-    ('emitter_evidence.py', 'EmitterEvidence._clear'): ('no_fold', 'nothing scored: at construction, on other end points and before a load; folds no interval'),
-    ('emitter_evidence.py', 'EmitterEvidence._hold_ends'): ('no_fold', 'restarts the scores where the end points changed; folds no interval'),
-    ('emitter_evidence.py', 'EmitterEvidence._judge'): ('learner', _R11_CL_WHY["learn"]),
-    ('emitter_evidence.py', 'EmitterEvidence._carried'): ('non_parameter', "carries only the modelled slabs between cycles; writes no learned state"),
-    ('emitter_evidence.py', 'EmitterEvidence._weigh'): ('learner', _R11_CL_WHY["learn"]),
-    ('emitter_evidence.py', 'EmitterEvidence.observe'): ('guarded', ('r.refused', 'r.missing is not None', 'self.coldest_c is None'), 'features_model.py', 'a space circulation pump that reads off, and a defrost, void the draw'),
+    ('emitter_learning.py', 'EmitterLearner._commit_day'): ('learner', _R11_CL_WHY["learn"]),
+    ('emitter_learning.py', 'EmitterLearner._commit_store_window'): ('learner', _R11_CL_WHY["learn"]),
+    ('emitter_learning.py', 'EmitterLearner._drop_day'): ('no_fold', 'drops the open daily window while room learning is frozen; folds no interval'),
+    ('emitter_learning.py', 'EmitterLearner._fade'): ('learner', _R11_CL_WHY["learn"]),
+    ('emitter_learning.py', 'EmitterLearner._record_state_residual'): ('learner', _R11_CL_WHY["learn"]),
+    ('emitter_learning.py', 'EmitterLearner._reset_changed_zones'): ('no_fold', 'resets only zones whose configured UA fingerprint changed; folds no interval'),
+    ('emitter_learning.py', 'EmitterLearner._step_day'): ('learner', _R11_CL_WHY["learn"]),
+    ('emitter_learning.py', 'EmitterLearner._step_store'): ('learner', _R11_CL_WHY["learn"]),
+    ('emitter_learning.py', 'EmitterLearner._sync_specs'): ('no_fold', 'reinitializes or resets learner matrices when zone layout or UA fingerprint changes; folds no interval'),
+    ('emitter_learning.py', 'EmitterLearner._update_reason'): ('non_parameter', 'updates diagnostic status reason string only; learns no parameter'),
+    ('emitter_learning.py', 'EmitterLearner.observe'): ('guarded', ('blocked', 'not s.room_frozen'), 'features_model.py', 'EmitterLearner'),
+    ('emitter_learning.py', 'EmitterLearner.seed_from_evidence'): ('no_fold', _R11_CL_WHY["restore"]),
+    ('emitter_learning.py', '_learner_as_dict'): ('non_parameter', _R11_CL_WHY["view"]),
+    ('thermal_learning.py', 'ThermalLearning._async_learn_emitters'): ('routed', (('emitter_learning.py', 'EmitterLearner.observe'),), 'assembles Sample with attribution, defrost, immersion, fire, cooling and room_frozen and routes through guarded EmitterLearner.observe'),
+    ('thermal_learning.py', 'ThermalLearning.observe_valve_shift'): ('non_parameter', _R11_CL_WHY["orch"]),
+    ('valve_store.py', 'ValveCurveShift.observe'): ('non_parameter', 'in-memory outlet-measured valve curve shift; writes no persisted learner parameter'),
+    ('valve_store.py', 'observe_valve_shift'): ('non_parameter', 'reads outlet, tank and rooms into in-memory ValveCurveShift; writes no persisted learner parameter'),
     ('fabric_learning.py', 'learner_entities'): ('non_parameter', 'the configured sensor ids learned evidence is saved with; learns no parameter'),
     ('room_source.py', 'learned_payload'): ('non_parameter', _R11_CL_WHY["view"]),
     ('coordinator.py', '_observe_heat_energy'): ('non_parameter', 'HeatEnergyMeter cycle recorder feeding attribution upstream of learners'),

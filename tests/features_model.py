@@ -13966,8 +13966,8 @@ _p3_dis = _p3_el.EmitterLearner()
 _p3_dis.ensure_specs(_p3_p)
 _p3_dis.on_residuals = [0.25] * 10
 _p3_dis.off_residuals = [-0.25] * 9
-_p3_el._record_state_residual(_p3_dis, _p3_el._StoreWindow(0.0, 45.0, np.array([1.0, 1.0]), on_kwh=0.0, off_seen=True), 2.5)
-_p3_el._update_reason(_p3_dis)
+_p3_dis._record_state_residual(_p3_el._StoreWindow(0.0, 45.0, np.array([1.0, 1.0]), on_kwh=0.0, off_seen=True), 2.5)
+_p3_dis._update_reason()
 _p3_diag = _p3_dis.diagnostics_view(_p3_p)
 R.check("states_disagree trips past 10 on and 10 off windows with >30% gap and publishes both means",
         _p3_dis.states_disagree and _p3_diag["stands_still"] == "states_disagree" and _p3_diag["states_disagree"] is not None,
@@ -13978,7 +13978,7 @@ _p3_sep = _p3_el.EmitterLearner()
 _p3_sep.ensure_specs(_p3_p)
 _p3_sep.count = 1
 _p3_sep._last_rooms_read = (True, False)
-_p3_el._update_reason(_p3_sep)
+_p3_sep._update_reason()
 _p3_sep_diag = _p3_sep.diagnostics_view(_p3_p)
 R.check("high-uncertainty unread zone reports total_only with help=no_sensor",
         _p3_sep_diag["zones"][1]["reason"] == "total_only"

@@ -669,17 +669,16 @@ def circuit_masses(p: ThermalParameters, circuits: tuple[Circuit, ...]) -> list[
     return [air[c.zone] if c.slab is None else c.slab.mass for c in circuits]
 
 
-#: The entity that reads whether a zone's fan convectors run. One zone's is the lower floor's, as its emitter answer is.
-FAN_ENTITIES = {"upper": CONF_UPPER_FAN_ENTITY, "lower": CONF_LOWER_FAN_ENTITY, "house": CONF_LOWER_FAN_ENTITY}
-
-
 def still_fans(reader: Any, p: ThermalParameters) -> tuple[str, ...]:
     """The zones whose fan convectors read off now. Only a usable ``off`` counts:
     a fan with no entity, or none that can be read, is taken as running."""
     if p.nzone_active:
         return ()
-    reads = [(zone, reader.read_bool(FAN_ENTITIES[zone])) for zone, entries in zip(zone_ids(p.two_zone_enabled), zone_entries(p))
-             if any(one.kind == EMITTER_FAN_CONVECTORS for one in entries)]
+    reads = [
+        (zone, reader.read_bool(CONF_UPPER_FAN_ENTITY) if zone == "upper" else reader.read_bool(CONF_LOWER_FAN_ENTITY))
+        for zone, entries in zip(zone_ids(p.two_zone_enabled), zone_entries(p))
+        if any(one.kind == EMITTER_FAN_CONVECTORS for one in entries)
+    ]
     return tuple(zone for zone, read in reads if read.ok and read.flag is False)
 
 
