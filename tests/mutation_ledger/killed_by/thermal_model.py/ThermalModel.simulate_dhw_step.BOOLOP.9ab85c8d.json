@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:ThermalModel.simulate_dhw_step BOOLOP 9ab85c8d",
-  "killed_by": "tests/guard_pins.py",
-  "old": "        if self.params.pump_max_outlet_c is not None and not store.combi:  # the pump never lifts the tank past its outlet",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if self.params.pump_max_outlet_c is not None or not store.combi:  # the pump never lifts the tank past its outlet`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

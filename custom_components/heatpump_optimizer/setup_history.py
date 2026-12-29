@@ -252,6 +252,11 @@ def live_figures(
     )
 
 
+def _configured_ids(config: EntryConfig, own: Mapping[str, str]) -> list[str]:
+    return sorted({v for key in (*ROLES, *_OTHERS.values()) if isinstance(v := config.get(key), str) and v} | set(own.values()))
+
+
+
 async def async_check_inputs(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry) -> tuple[Evidence, LiveFigures]:
     """The last :data:`SPAN` of configured sensors and one read of live coordinator figures."""
     config = EntryConfig.from_mapping({**entry.data, **entry.options})
@@ -260,7 +265,7 @@ async def async_check_inputs(hass: HomeAssistant, entry: HeatPumpOptimizerConfig
     registry = er.async_get(hass)
     own = {role: found for role, (platform, key, _out) in _OWN.items()
            if (found := registry.async_get_entity_id(platform, const.DOMAIN, f"{entry.entry_id}_{key}"))}
-    entity_ids: list[str] = sorted({str(v) for key in (*ROLES, *_OTHERS.values()) if (v := config.get(key))} | set(own.values()))
+    entity_ids = _configured_ids(config, own)
     day = round(24 / SAMPLE_H)
     rows: dict[str, list[Any]] = {entity_id: [] for entity_id in entity_ids}
     if "recorder" in hass.config.components:
