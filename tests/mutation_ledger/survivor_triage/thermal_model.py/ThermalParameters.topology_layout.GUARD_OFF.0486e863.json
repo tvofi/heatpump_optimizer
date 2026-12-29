@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:ThermalParameters.topology_layout GUARD_OFF 0486e863",
+  "old": "        if cached is not None and cached[0] == key:",
+  "reason": "Equivalent (GUARD_OFF): pure memoization hit check; every input read in `topology_layout` (`topology_layout_override`, `mixing_valve_mode`, `two_zone_enabled`, `wood_tank_configured`, `zone_groups`, including `nzone_active`, `several_zones`, and `zone_bypasses_valve` when `nzone_active`) is part of `key`. Skipping the hit recomputes the identical layout string.",
+  "verdict": "equivalent"
+}

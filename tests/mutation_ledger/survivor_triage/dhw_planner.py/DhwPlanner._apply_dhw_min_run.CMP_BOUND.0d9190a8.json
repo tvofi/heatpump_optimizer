@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._apply_dhw_min_run CMP_BOUND 0d9190a8",
+  "old": "        if bool(np.all(joint_temps <= joint_limit + 1e-9)):",
+  "reason": "Equivalent (CMP_BOUND, `<=` -> `<`): line 1955 is the joint-raise fast path; when all weak slots fit together at `joint_temps <= joint_limit + 1e-9` (including exact equality), the per-slot fallback loop accepts every weak slot against `max(ceiling, base) + 1e-9` and returns the identical clipped plan. Verified on 895 random probes (including `cop_partload_derate=0.3` and `0.9`, `pump_max_outlet_c=55..65`, both `p_dhw_max < min_run_power` and `>`) plus an exact-tie probe (`diff=0.0`, `fast_path=[1., 1.] == fallback=[1., 1.]`).",
+  "verdict": "equivalent"
+}

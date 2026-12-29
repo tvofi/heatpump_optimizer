@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/emitter_evidence.py:EmitterEvidence._judge CMP_BOUND ccd42581",
+  "killed_by": "tests/features_model.py",
+  "old": "        if self.windows < MIN_WINDOWS or self.scores[best] - self.scores[self.index] <= MIN_GAIN:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if self.windows <= MIN_WINDOWS or self.scores[best] - self.scores[self.index] <= MIN_GAIN:`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=3. Each of the 2 sites under this anchor was killed."
+}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._async_save_ledger.save BOOLOP e30b0bbe",
+  "killed_by": "tests/features_cycle.py",
+  "old": "                    \"fuse_advisor_due\": self._fuse_advisor_due and self._fuse_advisor_due.isoformat(),",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`\"fuse_advisor_due\": self._fuse_advisor_due or self._fuse_advisor_due.isoformat(),`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=1."
+}

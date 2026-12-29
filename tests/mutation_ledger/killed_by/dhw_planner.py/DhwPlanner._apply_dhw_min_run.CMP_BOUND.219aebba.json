@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._apply_dhw_min_run CMP_BOUND 219aebba",
+  "killed_by": "tests/features_dhw.py",
+  "old": "        weak = np.where((plan > 1e-6) & (plan < min_run_power))[0]",
+  "reason": "Killed by R12-SURVIVORS-B1 check in tests/features_dhw.py (isolated section probe with MUT_PKG __file__ guard and comment-only null control surviving): both variants (`plan >= 1e-6` and `plan <= min_run_power`) exited rc=1."
+}

@@ -44,11 +44,13 @@ name.
 
 ### The gate lock on a shared box
 
-`tests/stress.py` and `tests/harness_headers.py` measure this machine, so
-only one run holds either at once. `run.sh` takes what `tests/gate_lock.py
-needs-lease` names (lease, slot, or none); terms, queue, `renew` codes, and
-`take`/`renew`/`release` live in `dev/governance/rules/gate-scoping.md`. The
-lease holds `flock` on `/tmp/hpo-gate.lock/flock`, so a crash drops it (#404).
+`tests/stress.py` measures this machine while it solves, so only one agent on
+a box may run it at a time. `run.sh` takes the lease or slot
+`tests/gate_lock.py needs-lease` names, or none; lease terms, queue order,
+`renew` exit codes, and `take`/`renew`/`release` commands are owned by
+`dev/governance/rules/gate-scoping.md`. Whoever runs `stress.py` under the lease
+holds `flock` on `/tmp/hpo-gate.lock/flock`, so a crash drops it and the next
+waiter takes at once (#404).
 
 ### How a closure is derived
 
@@ -155,17 +157,19 @@ failed. So the closures cannot silently drift out of date behind a refactor;
 the run that would have caught the drift is the same run that reports it.
 
 On a pull request, `closures` runs unconditionally (`if: ${{ !cancelled() }}`);
-on a `skip` diff, `Fast arm` re-derives `tests/closure.py affected` and passes
-without checking the table, and `MACHINERY_IDLE` stands it down on product-only
-PRs and light pushes — until a full run or non-light push to `main`.
+on a `skip` diff (all changed files INERT and unrecorded), its `Fast arm` step
+re-derives `tests/closure.py affected` and reports `success` without
+re-deriving the table — so `skip` means the table was **not checked on this
+PR**, only on a non-skip run or full push to `main`.
 
 Three CI jobs repair mechanical failures on same-repo pull requests:
 `closures-autofix` for `UNDER-SCOPED`, `claims-autofix` for `INHERITED CLAIMS`,
 `mutation-autofix` for killed unpinned mutants. **Do not open a second PR, run
 Darwin `--single`, hand-empty a claim file or pin by hand for any of them** — wait for the bot commit and the dispatched recheck, and key on
-the summary line, not the conclusion, because green covers both
-"repaired and pushed" and "nothing was owed". `dev/governance/rules/ci-autofix.md`
-(which generates `.cursor/rules/ci-autofix.mdc`) defines each status and action.
+the job's summary line rather than its conclusion, because green covers both
+"repaired and pushed" and "nothing was owed". `.cursor/rules/ci-autofix.mdc` is
+the policy: which statuses mean a commit is coming, which mean none is, and
+what to do in each case.
 
 If you have changed what a test reaches — new fixture, new import, a script
 that starts reading a file it did not before — push the code change and
@@ -408,31 +412,26 @@ about itself.
   unnoticed. It shares `card_rig.mjs` — and through it `dom_stub.mjs` — with
   `card.mjs`, and is skipped alongside them when `node` is absent.
 
-Some files in `tests/` are not tests at all and are excluded from the "every
-script must be wired into `run.sh`" accounting. The exclusion list lives in
-`tests/run.sh`'s `UNWIRED TEST` loop, with a reason on each entry — read it
-there rather than from a copy. Two entries constrain `run.sh`:
-`card_browser.mjs` and `nightly_ha.py` must never run in `run.sh` (no Chromium
-or Docker there); `nightly_ha.py` never gates a PR, whereas `card_browser.mjs`
-gates PRs via `tests / browser` (`tools/ci/gate.py`'s `REQUIRED`; see below).
-`replay.py` runs in the nightly `slow` job (`.github/workflows/nightly.yml`)
-and in the unrequired, scoped `replay` job (`.github/workflows/tests.yml`,
-gated by `tests/closure.py`'s `replay_reach`); the `replay` job also runs
-`tools/replay/install_replay.py --self-test`.
-`derive_closures.sh` is not excluded because it was never in scope: the loop
-globs `tests/*.py tests/*.mjs`, so a `.sh` is not a candidate for wiring.
+- **house_plant.py**, **generality_matrix.py**, **setup_outcomes.py** form the
+  whole-house suite (`NOT_A_TEST` in `closure.py`): shared plant, 163-row
+  breadth catalog/validators, two-axis taxonomy (5 plant cells; DHW/wood/
+  hybrid/room/tariff/pump tags), `refused`/`realistic`
+  (`dev/audit/config/setup_curated.json`)/`synthetic_breadth` tiers,
+  `SUSPECT_IDENTICAL`, and Pass 0 + 4-pass PR selector (nightly reach-map
+  artifact).
+
+Non-test files in `tests/` are excluded via `tests/run.sh`'s `UNWIRED TEST`
+loop (with per-entry reasons). `card_browser.mjs` and `nightly_ha.py` cannot run
+in `run.sh` (no Chromium/Docker); `nightly_ha.py` never gates PRs, while
+`card_browser.mjs` gates PRs via `tests / browser` (`tools/ci/gate.py`).
+`replay.py` runs in `.github/workflows/nightly.yml` and the scoped `replay` job (with `install_replay.py --self-test`). `derive_closures.sh` is out
+of scope (`.sh` is not matched by `tests/*.py tests/*.mjs`).
 
 ## Note on browser checks
 
-`card.mjs` renders against a DOM stub that returns a constant rectangle for
-every measurement, so it cannot catch a visual overflow, a font that failed to
-load, or anything else that depends on real layout. `tests/card_browser.mjs`
-covers that gap: it drives the card in an actual Chromium (via Playwright,
-resolved from `NODE_PATH`, under `PLAYWRIGHT_BROWSERS_PATH`) in its own
-`tests / browser` job (`.github/workflows/tests.yml`) on push, pull request,
-`merge_group` and `workflow_dispatch`, not in `run.sh`. The job always starts,
-while `STAND_DOWN` skips its steps (reporting success) when `closure-scope` sets
-`browser_skip` to `skip` or `tools/ci/prelude.py`'s `stand_down` lists `browser`
-on a light run reaching neither production nor `LIGHT_LANES` / `NODE_DRIVERS`
-for `browser`. That job verifies chart geometry; local runs need the same
-Playwright/Chromium setup CI uses.
+`card.mjs` uses a constant-rectangle DOM stub and cannot detect layout overflow
+or missing fonts. `tests/card_browser.mjs` runs real Chromium (Playwright via
+`NODE_PATH` and `PLAYWRIGHT_BROWSERS_PATH`) in `tests / browser`
+(`.github/workflows/tests.yml`). `STAND_DOWN` skips its steps when
+`browser_skip` is `skip` or `prelude.py` stands down `browser` on light runs.
+Local runs require the same Playwright/Chromium setup.

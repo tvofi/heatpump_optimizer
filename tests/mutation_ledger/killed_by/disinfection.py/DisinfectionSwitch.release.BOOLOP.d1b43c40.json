@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/disinfection.py:DisinfectionSwitch.release BOOLOP d1b43c40",
+  "killed_by": "tests/features_dhw.py",
+  "old": "            if owned == self.entity_id and problem != \"missing_entity\":",
+  "reason": "BOOLOP (`or` instead of `and`) took tests/features_dhw.py from rc=0 to rc=1 (5 of 105 failed): a non-configured owned switch with problem='unavailable' waited forever instead of aging into lost."
+}

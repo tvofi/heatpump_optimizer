@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:dhw_coil_draw_reduction GUARD_OFF 356d41c6",
+  "killed_by": "tests/features_model.py",
+  "old": "    if draw_kw <= 0.0:",
+  "reason": "GUARD_OFF (`if False:`) fails tests/features_model.py (FAIL:1:thermal model: DHW coil passes negative draw untouched and tolerates zero setpoint-inlet span)."
+}
