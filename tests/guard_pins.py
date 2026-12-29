@@ -11919,6 +11919,8 @@ def _r12_frenck_worker_env_pins() -> dict[str, bool]:
 
 
 def _brc_55c2_vs_pins() -> dict[str, bool]:
+    from types import SimpleNamespace as NS
+    from unittest import mock
     import numpy as np
     from heatpump_optimizer import thermal_model as tm, valve_store as vs
     out: dict[str, bool] = {}
@@ -11933,22 +11935,27 @@ def _brc_55c2_vs_pins() -> dict[str, bool]:
         and abs(float(st_u[0]) + float(src_u[0]) - 4.0) < 1e-6
     )
 
-    # valve_store:833, 835, 837 (nzone_flow_set emitter_evidence & valve_flow_written & FLOOR_FLOW_MAX_C)
+    # valve_store:833, 835, 837 (nzone_flow_set emitter_evidence & FLOOR_FLOW_MAX_C clamp)
     zl = np.array([[0.2]])
-    p_base = tm.ThermalParameters(emitter_evidence=0.0, valve_flow_written=True, pump_max_outlet_c=40.0)
-    p_ev_nw = tm.ThermalParameters(emitter_evidence=0.5, valve_flow_written=False, pump_max_outlet_c=40.0)
-    p_ev_w = tm.ThermalParameters(emitter_evidence=0.5, valve_flow_written=True, pump_max_outlet_c=40.0)
+    p_base = tm.ThermalParameters(emitter_evidence=0.0, valve_flow_written=True, pump_max_outlet_c=60.0)
+    p_ev_nw = tm.ThermalParameters(emitter_evidence=0.5, valve_flow_written=False, pump_max_outlet_c=60.0)
     p_ev_hi = tm.ThermalParameters(emitter_evidence=0.5, valve_flow_written=True, pump_max_outlet_c=60.0)
+    p_ev_lo = tm.ThermalParameters(emitter_evidence=0.5, valve_flow_written=True, pump_max_outlet_c=38.0)
     f_base = vs.nzone_flow_set(p_base, zl, [-15.0], [21.0])[0]
-    f_nw = vs.nzone_flow_set(p_ev_nw, zl, [-15.0], [21.0])[0]
-    f_w = vs.nzone_flow_set(p_ev_w, zl, [-15.0], [21.0])[0]
-    f_hi = vs.nzone_flow_set(p_ev_hi, zl, [-15.0], [21.0])[0]
+    with mock.patch.object(vs, "emitter_circuits", return_value=NS(total=0.25)):
+        f_nw = vs.nzone_flow_set(p_ev_nw, zl, [-15.0], [21.0])[0]
+        f_hi = vs.nzone_flow_set(p_ev_hi, zl, [-15.0], [21.0])[0]
+        f_lo = vs.nzone_flow_set(p_ev_lo, zl, [-15.0], [21.0])[0]
+    with mock.patch.object(vs, "emitter_circuits", return_value=NS(total=2.0)):
+        f_small = vs.nzone_flow_set(p_ev_hi, zl, [-15.0], [21.0])[0]
     out["valve_store:833-837 nzone_flow_set emitter_evidence"] = (
-        np.isfinite(f_base) and np.isfinite(f_nw) and np.isfinite(f_w) and np.isfinite(f_hi)
-        and f_w <= max(40.0, f_base) + 1e-9
-        and f_hi <= max(vs.FLOOR_FLOW_MAX_C, f_base) + 1e-9
+        f_nw > vs.FLOOR_FLOW_MAX_C
+        and abs(f_hi - vs.FLOOR_FLOW_MAX_C) < 1e-9
+        and abs(f_lo - 38.0) < 1e-9
+        and f_small < f_base < vs.FLOOR_FLOW_MAX_C
     )
     return out
+
 
 if __name__ == "__main__":
     raise SystemExit(main())
