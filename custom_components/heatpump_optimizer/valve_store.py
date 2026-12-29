@@ -420,10 +420,9 @@ def _single_valve_source(
     """Series second-source branch for :func:`single_valve_rates`."""
     flow_set, T_buf, thermal_power, q_buf_loss, c_buf, coldest = tank
     dt_hours, source, emitter_factor = step
-    stores, sources = series_lift(
+    stores, sources = _step_series_lift(
         [(_drawn(c, flow_set - node) * emitter_factor, node) for c, node in zip(house.circuits, heated)], flow_set, T_buf,
-        lambda drawn: tank_bounded_draw(drawn, thermal_power, q_buf_loss, c_buf, T_buf, coldest, dt_hours),
-        source, p.emitter_design_delta_t_floored)
+        coldest, thermal_power, q_buf_loss, c_buf, dt_hours, source, p.emitter_design_delta_t_floored)
     return [store + lifted for store, lifted in zip(stores, sources)], circuit_total(stores), circuit_total(sources)
 
 
@@ -885,6 +884,42 @@ def zone_bypasses_valve(p: ThermalParameters) -> bool:
     return p.two_zone_enabled and p.slab_fed_direct
 
 
+def _cap_store(stores: list[Any], bound: Callable[[Any], Any]) -> list[Any]:
+    """Scale circuit store draws alike to stay within the caller's tank energy bound."""
+    drawn = circuit_total(stores)
+    bounded = bound(drawn)
+    scale = np.where(drawn > bounded, bounded / np.where(drawn > 0.0, drawn, 1.0), 1.0)
+    return [st * scale for st in stores]
+
+
+def _step_series_lift(
+    circuits: list[tuple[Any, Any]], flow_c: Any, tank_c: Any, floor_c: Any,
+    thermal_power: Any, q_buf_loss: Any, c_buf: float, dt_hours: float, source: SourceStep, design_dt_k: float,
+) -> tuple[list[Any], list[Any]]:
+    """Step-averaged :func:`series_lift` integrating tank dynamics smoothly across ``dt_hours``."""
+    spread = source.design_spread_k / design_dt_k
+    lift_c = flow_c if source.hold_temp_c is None else np.maximum(flow_c, source.hold_temp_c)
+    g_tot = circuit_total([np.where(pos := (sp := lift_c - (flow_c - np.maximum(0.0, flow_c - z) * spread)) > 0.0, q / np.where(pos, sp, 1.0), 0.0) for q, z in circuits])
+    n_sub, dt = 8, dt_hours / 8
+    t_cur, st_acc, src_acc = tank_c, [0.0] * len(circuits), [0.0] * len(circuits)
+    for _ in range(n_sub):
+        st0, src0 = series_lift(circuits, flow_c, t_cur, lambda d: d, source, design_dt_k)
+        net0 = thermal_power - circuit_total(st0) - q_buf_loss
+        dT0, above = net0 * dt / c_buf, t_cur > lift_c
+        f_hi = np.where(above, np.where(neg := dT0 < 0.0, np.minimum(1.0, (t_cur - lift_c) / np.where(neg, -dT0, 1.0)), 1.0), 0.0)
+        f_lo = 1.0 - f_hi
+        a = g_tot * (f_lo * dt) / c_buf
+        safe_a = np.where(big := a > 1e-6, a, 1.0)
+        phi2 = np.where(big, (1.0 + np.expm1(-safe_a) / safe_a) / safe_a, 0.5 - a / 6.0)
+        t_bar = np.where(above, lift_c, t_cur) + (net0 * (f_lo * dt) / c_buf) * phi2
+        st_lo, src_lo = series_lift(circuits, flow_c, t_bar, lambda d: d, source, design_dt_k)
+        sts = _cap_store([f_hi * s0 + f_lo * sl for s0, sl in zip(st0, st_lo)], lambda d: tank_bounded_draw(d, thermal_power, q_buf_loss, c_buf, t_cur, floor_c, dt))
+        srcs = [f_hi * r0 + f_lo * rl for r0, rl in zip(src0, src_lo)]
+        t_cur = t_cur + (thermal_power - circuit_total(sts) - q_buf_loss) * dt / c_buf
+        st_acc, src_acc = [acc + s for acc, s in zip(st_acc, sts)], [acc + r for acc, r in zip(src_acc, srcs)]
+    return [acc / n_sub for acc in st_acc], [acc / n_sub for acc in src_acc]
+
+
 def series_lift(
     circuits: list[tuple[Any, Any]], flow_c: Any, tank_c: Any,
     bound: Callable[[Any], Any], source: SourceStep, design_dt_k: float,
@@ -928,10 +963,7 @@ def series_lift(
     )
     sources = [src * clip for src in sources]
     stores = [np.maximum(0.0, st + src) - src for st, src in zip(stores, sources)]
-    drawn = circuit_total(stores)
-    bounded = bound(drawn)
-    scale = np.where(drawn > bounded, bounded / np.where(drawn > 0.0, drawn, 1.0), 1.0)
-    return [st * scale for st in stores], sources
+    return _cap_store(stores, bound), sources
 
 
 
@@ -947,14 +979,11 @@ def two_zone_lift(
     One expression serves the scalar step and its batch twin. The store's
     draw is bounded above the coldest zone it feeds, as without the source."""
     *heated, T_buf = temps
-    stores, sources = series_lift(
+    stores, sources = _step_series_lift(
         [(_drawn(c, flow_set - node) * emitter_factor, node)
          for c, node in zip(circuits or emitter_circuits(p), heated)],
-        flow_set, T_buf,
-        lambda drawn: tank_bounded_draw(
-            drawn, thermal_power, q_buf_loss, buffer_capacity(p), T_buf,
-            _coldest(heated), dt_hours),
-        source, p.emitter_design_delta_t_floored,
+        flow_set, T_buf, _coldest(heated), thermal_power, q_buf_loss,
+        buffer_capacity(p), dt_hours, source, p.emitter_design_delta_t_floored,
     )
     return *stores, *sources
 
@@ -1302,12 +1331,8 @@ def _stores_backing(
     wood_draw = q_wood_loss = None
     avail_buf = np.maximum(thermal_power - q_buf_loss + C_buf * np.maximum(0.0, T_buf - floor_temp) / max(dt, 1e-6), 0.0)
     if T_wood is not None:
-        q_wood_loss = p.wood_tank_heat_loss_coefficient * (
-            T_wood - p.tank_room_temp
-        )
-        w = _wood_share_vec(
-            T_wood, T_buf, flow_set, floor_temp
-        )
+        q_wood_loss = p.wood_tank_heat_loss_coefficient * (T_wood - p.tank_room_temp)
+        w = _wood_share_vec(T_wood, T_buf, flow_set, floor_temp)
         avail_wood = ext - q_wood_loss + C_w * np.maximum(
             0.0, T_wood - floor_temp
         ) / max(dt, 1e-6)
@@ -1528,13 +1553,9 @@ def nzone_valve_delivery(
     T_buf, T_wood = tanks
     q_buf_loss, floor_temp = buffer_loss_kw(p, T_buf), node.min(axis=1)
     if source is not None:
-        stores, sources = series_lift(
+        stores, sources = _step_series_lift(
             [(np.maximum(0.0, ua[k] * (flow_set - node[:, k])) * emitter_factor, node[:, k]) for k in range(len(ua))],
-            flow_set, T_buf,
-            lambda drawn: tank_bounded_draw(
-                drawn, thermal_power, q_buf_loss, buffer_capacity(p), T_buf, floor_temp, dt_hours),
-            source, p.emitter_design_delta_t_floored,
-        )
+            flow_set, T_buf, floor_temp, thermal_power, q_buf_loss, buffer_capacity(p), dt_hours, source, p.emitter_design_delta_t_floored)
         return ZoneDelivery(np.stack(stores, axis=1), np.stack(sources, axis=1))
     supply = T_buf if T_wood is None else np.maximum(T_wood, T_buf)
     inlet = np.where(zones.bypasses_valve, T_buf[:, None], np.minimum(supply, flow_set)[:, None])

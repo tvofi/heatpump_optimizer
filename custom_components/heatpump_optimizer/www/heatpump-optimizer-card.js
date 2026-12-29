@@ -180,6 +180,7 @@ const STRINGS = {
     "health.input_floor_return_temp_entity": "Floor or radiator loop return temperature sensor",
     "health.input_floor_return_temp_entity_floor": "Floor heating return temperature sensor",
     "health.input_floor_return_temp_entity_radiators": "Radiator loop return temperature sensor",
+    "health.input_floor_return_temp_entity_fan_convectors": "Fan convector loop return temperature sensor",
     "health.input_flow_meter_entity": "Water flow sensor",
     "health.input_house_flow_meter_entity": "House circuit flow sensor",
     "health.input_house_supply_temp_entity": "House circuit supply temperature",
@@ -224,6 +225,8 @@ const STRINGS = {
     "health.input_scenario_entity": "Scenario price entity",
     "health.input_solar_radiation_entity": "Solar radiation sensor",
     "health.input_space_circulation_pump_entity": "Heating circulation pump switch",
+    "health.input_upper_fan_entity": "Upper floor fan convectors: running",
+    "health.input_lower_fan_entity": "Lower floor fan convectors: running",
     "health.input_space_setpoint_entity": "Space-heating set-point entity",
     "health.input_space_setpoint_high_limit_entity": "Controller's maximum set-point sensor",
     "health.input_space_setpoint_low_limit_entity": "Controller's minimum set-point sensor",
@@ -928,6 +931,8 @@ const STRINGS = {
     "setup.box_house": "House",
     "setup.box_lower_floor": "Lower floor (slab)",
     "setup.box_lower_floor_radiators": "Lower floor (radiators)",
+    "setup.box_lower_floor_fan_convectors": "Lower floor (fan convectors)",
+    "setup.box_lower_floor_several": "Lower floor (several emitters)",
     "setup.zone_measured": "{t} °C, measured",
     "setup.zone_modelled": "{t} °C, from the model",
     "setup.zone_held": "Target {target} °C, lowest {min} °C",
@@ -963,6 +968,8 @@ const STRINGS = {
     "setup.type_coil_off": "heat store with a hot-water coil that is not modelled",
     "setup.type_radiator": "radiator circuit",
     "setup.type_slab": "underfloor slab circuit",
+    "setup.type_fan": "fan convector circuit",
+    "setup.type_several": "several emitter circuits",
     "setup.page_entities": "Sensors and entities",
     "setup.page_entities_pump": "Heat pump telemetry",
     "setup.page_building": "Heating system and heat storage",
@@ -1356,6 +1363,7 @@ const STRINGS = {
     "health.input_floor_return_temp_entity": "Givare för golv- eller radiatorkretsens returtemperatur",
     "health.input_floor_return_temp_entity_floor": "Givare för golvvärmens returtemperatur",
     "health.input_floor_return_temp_entity_radiators": "Givare för radiatorkretsens returtemperatur",
+    "health.input_floor_return_temp_entity_fan_convectors": "Givare för fläktkonvektorkretsens returtemperatur",
     "health.input_flow_meter_entity": "Givare för vattenflöde",
     "health.input_house_flow_meter_entity": "Flödesgivare för huskretsen",
     "health.input_house_supply_temp_entity": "Framledningstemperatur för huskretsen",
@@ -1400,6 +1408,8 @@ const STRINGS = {
     "health.input_scenario_entity": "Scenarioprissensor",
     "health.input_solar_radiation_entity": "Solinstrålningsgivare",
     "health.input_space_circulation_pump_entity": "Brytare för värmesystemets cirkulationspump",
+    "health.input_upper_fan_entity": "Övervåningens fläktkonvektorer: igång",
+    "health.input_lower_fan_entity": "Nedervåningens fläktkonvektorer: igång",
     "health.input_space_setpoint_entity": "Börvärdesenhet för rumsuppvärmning",
     "health.input_space_setpoint_high_limit_entity": "Givare för styrenhetens högsta börvärde",
     "health.input_space_setpoint_low_limit_entity": "Givare för styrenhetens lägsta börvärde",
@@ -2070,6 +2080,8 @@ const STRINGS = {
     "setup.box_house": "Hus",
     "setup.box_lower_floor": "Nedervåning (platta)",
     "setup.box_lower_floor_radiators": "Nedervåning (radiatorer)",
+    "setup.box_lower_floor_fan_convectors": "Nedervåning (fläktkonvektorer)",
+    "setup.box_lower_floor_several": "Nedervåning (flera värmare)",
     "setup.zone_measured": "{t} °C, uppmätt",
     "setup.zone_modelled": "{t} °C, från modellen",
     "setup.zone_held": "Mål {target} °C, lägst {min} °C",
@@ -2101,6 +2113,8 @@ const STRINGS = {
     "setup.type_coil_off": "värmelager med en varmvattenslinga som inte modelleras",
     "setup.type_radiator": "radiatorkrets",
     "setup.type_slab": "golvvärmekrets i plattan",
+    "setup.type_fan": "fläktkonvektorkrets",
+    "setup.type_several": "flera värmekretsar",
     "setup.page_entities": "Givare och entiteter",
     "setup.page_entities_pump": "Värmepumps telemetri",
     "setup.page_building": "Värmesystem och värmelagring",
@@ -2480,6 +2494,7 @@ const STRINGS = {
     "health.input_floor_return_temp_entity": "Rücklauftemperatursensor Fußboden- oder Heizkörperkreis",
     "health.input_floor_return_temp_entity_floor": "Rücklauftemperatursensor Fußbodenheizung",
     "health.input_floor_return_temp_entity_radiators": "Rücklauftemperatursensor Heizkörperkreis",
+    "health.input_floor_return_temp_entity_fan_convectors": "Rücklauftemperatursensor Gebläsekonvektorkreis",
     "health.input_flow_meter_entity": "Wasserdurchflusssensor",
     "health.input_house_flow_meter_entity": "Durchflusssensor des Hauskreises",
     "health.input_house_supply_temp_entity": "Vorlauftemperatur des Hauskreises",
@@ -2524,6 +2539,8 @@ const STRINGS = {
     "health.input_scenario_entity": "Szenario-Preissensor",
     "health.input_solar_radiation_entity": "Sensor für Sonneneinstrahlung",
     "health.input_space_circulation_pump_entity": "Schalter der Heizungsumwälzpumpe",
+    "health.input_upper_fan_entity": "Gebläsekonvektoren im Obergeschoss: in Betrieb",
+    "health.input_lower_fan_entity": "Gebläsekonvektoren im Untergeschoss: in Betrieb",
     "health.input_space_setpoint_entity": "Sollwert-Entität der Raumheizung",
     "health.input_space_setpoint_high_limit_entity": "Sensor für den maximalen Sollwert des Reglers",
     "health.input_space_setpoint_low_limit_entity": "Sensor für den minimalen Sollwert des Reglers",
@@ -3086,6 +3103,8 @@ const STRINGS = {
     "setup.box_house": "Haus",
     "setup.box_lower_floor": "Untergeschoss (Estrich)",
     "setup.box_lower_floor_radiators": "Untergeschoss (Heizkörper)",
+    "setup.box_lower_floor_fan_convectors": "Untergeschoss (Gebläsekonvektoren)",
+    "setup.box_lower_floor_several": "Untergeschoss (mehrere Heizflächen)",
     "setup.zone_measured": "{t} °C, gemessen",
     "setup.zone_modelled": "{t} °C, aus dem Modell",
     "setup.zone_held": "Ziel {target} °C, min. {min} °C",
@@ -3111,6 +3130,8 @@ const STRINGS = {
     "setup.type_coil_off": "Wärmespeicher mit nicht modellierter Warmwasser-Wendel",
     "setup.type_radiator": "Heizkörperkreis",
     "setup.type_slab": "Fußbodenheizungskreis (Estrich)",
+    "setup.type_fan": "Gebläsekonvektorkreis",
+    "setup.type_several": "mehrere Heizkreise",
     "setup.page_entities": "Sensoren und Entitäten",
     "setup.page_entities_pump": "Wärmepumpen-Telemetrie",
     "setup.page_building": "Heizsystem und Wärmespeicher",
@@ -3424,6 +3445,7 @@ const STRINGS = {
     "health.input_floor_return_temp_entity": "Lattia- tai patteripiirin paluuveden lämpötila-anturi",
     "health.input_floor_return_temp_entity_floor": "Lattialämmityksen paluuveden lämpötila-anturi",
     "health.input_floor_return_temp_entity_radiators": "Patteripiirin paluuveden lämpötila-anturi",
+    "health.input_floor_return_temp_entity_fan_convectors": "Puhallinkonvektoripiirin paluuveden lämpötila-anturi",
     "health.input_flow_meter_entity": "Vesivirtausanturi",
     "health.input_house_flow_meter_entity": "Talon lämmityspiirin virtausanturi",
     "health.input_house_supply_temp_entity": "Talon lämmityspiirin menoveden lämpötila",
@@ -3468,6 +3490,8 @@ const STRINGS = {
     "health.input_scenario_entity": "Skenaariohinta-anturi",
     "health.input_solar_radiation_entity": "Auringonsäteilyanturi",
     "health.input_space_circulation_pump_entity": "Lämmityksen kiertopumpun kytkin",
+    "health.input_upper_fan_entity": "Yläkerran puhallinkonvektorit: käynnissä",
+    "health.input_lower_fan_entity": "Alakerran puhallinkonvektorit: käynnissä",
     "health.input_space_setpoint_entity": "Tilalämmityksen asetusarvoentiteetti",
     "health.input_space_setpoint_high_limit_entity": "Ohjaimen enimmäisasetusarvon anturi",
     "health.input_space_setpoint_low_limit_entity": "Ohjaimen vähimmäisasetusarvon anturi",
@@ -4028,6 +4052,8 @@ const STRINGS = {
     "setup.box_house": "Talo",
     "setup.box_lower_floor": "Alakerta (laatta)",
     "setup.box_lower_floor_radiators": "Alakerta (patterit)",
+    "setup.box_lower_floor_fan_convectors": "Alakerta (puhallinkonvektorit)",
+    "setup.box_lower_floor_several": "Alakerta (useita luovuttimia)",
     "setup.zone_measured": "{t} °C, mitattu",
     "setup.zone_modelled": "{t} °C, mallista",
     "setup.zone_held": "Tavoite {target} °C, vähintään {min} °C",
@@ -4053,6 +4079,8 @@ const STRINGS = {
     "setup.type_coil_off": "lämpövarasto käyttövesikierukalla, jota ei mallinneta",
     "setup.type_radiator": "patteripiiri",
     "setup.type_slab": "lattialämmityspiiri laatassa",
+    "setup.type_fan": "puhallinkonvektoripiiri",
+    "setup.type_several": "useita lämmityspiirejä",
     "setup.page_entities": "Anturit ja entiteetit",
     "setup.page_entities_pump": "Lämpöpumpun telemetria",
     "setup.page_building": "Lämmitysjärjestelmä ja lämmönvarastointi",
@@ -4366,6 +4394,7 @@ const STRINGS = {
     "health.input_floor_return_temp_entity": "Returtemperatursensor for gulv- eller radiatorkrets",
     "health.input_floor_return_temp_entity_floor": "Returtemperatursensor for gulvvarme",
     "health.input_floor_return_temp_entity_radiators": "Returtemperatursensor for radiatorkretsen",
+    "health.input_floor_return_temp_entity_fan_convectors": "Returtemperatursensor for viftekonvektorkretsen",
     "health.input_flow_meter_entity": "Vannstrømsensor",
     "health.input_house_flow_meter_entity": "Vannstrømsensor for huskretsen",
     "health.input_house_supply_temp_entity": "Turtemperatur for huskretsen",
@@ -4410,6 +4439,8 @@ const STRINGS = {
     "health.input_scenario_entity": "Scenarioprissensor",
     "health.input_solar_radiation_entity": "Solstrålingssensor",
     "health.input_space_circulation_pump_entity": "Bryter for sirkulasjonspumpen til oppvarmingen",
+    "health.input_upper_fan_entity": "Viftekonvektorer i øvre etasje: i gang",
+    "health.input_lower_fan_entity": "Viftekonvektorer i nedre etasje: i gang",
     "health.input_space_setpoint_entity": "Settpunkt-entitet for romoppvarming",
     "health.input_space_setpoint_high_limit_entity": "Regulatorens sensor for høyeste settpunkt",
     "health.input_space_setpoint_low_limit_entity": "Regulatorens sensor for minste settpunkt",
@@ -4970,6 +5001,8 @@ const STRINGS = {
     "setup.box_house": "Hus",
     "setup.box_lower_floor": "Nedre etasje (plate)",
     "setup.box_lower_floor_radiators": "Nedre etasje (radiatorer)",
+    "setup.box_lower_floor_fan_convectors": "Nedre etasje (viftekonvektorer)",
+    "setup.box_lower_floor_several": "Nedre etasje (flere avgivere)",
     "setup.zone_measured": "{t} °C, målt",
     "setup.zone_modelled": "{t} °C, fra modellen",
     "setup.zone_held": "Mål {target} °C, minst {min} °C",
@@ -4995,6 +5028,8 @@ const STRINGS = {
     "setup.type_coil_off": "varmelager med en varmtvannsspiral som ikke er modellert",
     "setup.type_radiator": "radiatorkrets",
     "setup.type_slab": "gulvvarmekrets i plate",
+    "setup.type_fan": "viftekonvektorkrets",
+    "setup.type_several": "flere varmekretser",
     "setup.page_entities": "Sensorer og entiteter",
     "setup.page_entities_pump": "Varmepumpetelemetri",
     "setup.page_building": "Varmesystem og varmelager",
@@ -5308,6 +5343,7 @@ const STRINGS = {
     "health.input_floor_return_temp_entity": "Sensor for returtemperatur i gulv- eller radiatorkredsen",
     "health.input_floor_return_temp_entity_floor": "Sensor for returtemperatur i gulvvarmen",
     "health.input_floor_return_temp_entity_radiators": "Sensor for returtemperatur i radiatorkredsen",
+    "health.input_floor_return_temp_entity_fan_convectors": "Sensor for returtemperatur i ventilatorkonvektorkredsen",
     "health.input_flow_meter_entity": "Vandflowsensor",
     "health.input_house_flow_meter_entity": "Flowsensor for huskredsen",
     "health.input_house_supply_temp_entity": "Fremløbstemperatur for huskredsen",
@@ -5352,6 +5388,8 @@ const STRINGS = {
     "health.input_scenario_entity": "Scenarieprissensor",
     "health.input_solar_radiation_entity": "Sensor for solstråling",
     "health.input_space_circulation_pump_entity": "Kontakt til varmekredsens cirkulationspumpe",
+    "health.input_upper_fan_entity": "Ventilatorkonvektorer på øverste etage: kører",
+    "health.input_lower_fan_entity": "Ventilatorkonvektorer på nederste etage: kører",
     "health.input_space_setpoint_entity": "Setpunktentitet for rumopvarmning",
     "health.input_space_setpoint_high_limit_entity": "Styringens sensor for maksimalt setpunkt",
     "health.input_space_setpoint_low_limit_entity": "Styringens sensor for mindste setpunkt",
@@ -5912,6 +5950,8 @@ const STRINGS = {
     "setup.box_house": "Hus",
     "setup.box_lower_floor": "Underetage (gulv)",
     "setup.box_lower_floor_radiators": "Underetage (radiatorer)",
+    "setup.box_lower_floor_fan_convectors": "Underetage (ventilatorkonvektorer)",
+    "setup.box_lower_floor_several": "Underetage (flere varmeafgivere)",
     "setup.zone_measured": "{t} °C, målt",
     "setup.zone_modelled": "{t} °C, fra modellen",
     "setup.zone_held": "Mål {target} °C, mindst {min} °C",
@@ -5937,6 +5977,8 @@ const STRINGS = {
     "setup.type_coil_off": "varmelager med en spiral til varmt brugsvand, som ikke er modelleret",
     "setup.type_radiator": "radiatorkreds",
     "setup.type_slab": "gulvvarmekreds i gulvet",
+    "setup.type_fan": "ventilatorkonvektorkreds",
+    "setup.type_several": "flere varmekredse",
     "setup.page_entities": "Sensorer og entiteter",
     "setup.page_entities_pump": "Varmepumpetelemetri",
     "setup.page_building": "Varmesystem og varmelager",
@@ -7075,6 +7117,8 @@ const SETUP_BADGE_GLYPH = {
   coil: `<path d="M-4.6 0 c1.3-2.9 2.6-2.9 3.9 0 s2.6 2.9 3.9 0" /><circle cx="-5" cy="0" r="0.9" /><circle cx="5" cy="0" r="0.9" />`,
   radiator: `<rect x="-4.5" y="-3" width="9" height="5" rx="1" /><path d="M-3-3 v5 M-1-3 v5 M1-3 v5 M3-3 v5" />`,
   slab: `<path d="M-5 0 h10 v2.2 h-10 z" /><path d="M-5 4.4 l1.2-1.2 M-3.2 4.4 l1.2-1.2 M-1.4 4.4 l1.2-1.2 M0.4 4.4 l1.2-1.2 M2.2 4.4 l1.2-1.2" />`,
+  fan: `<rect x="-4.5" y="-4.5" width="9" height="9" rx="1" /><circle cx="0" cy="0" r="0.9" /><path d="M0-0.9 c-2.4-0.6-1.8-2.6 0-2.4 M0.9 0 c0.6-2.4 2.6-1.8 2.4 0 M0 0.9 c2.4 0.6 1.8 2.6 0 2.4 M-0.9 0 c-0.6 2.4-2.6 1.8-2.4 0" />`,
+  several: `<rect x="-4" y="-4.5" width="8" height="4" rx="0.8" /><path d="M-2-4.5 v4 M0-4.5 v4 M2-4.5 v4 M-5 2 h10 v2.2 h-10 z" />`,
 };
 // Each place's type, by place id. The wood tank is a store until a coil is
 // configured in it, which `setupSvgHtml` decides; a place the backend added
@@ -7092,7 +7136,12 @@ const SETUP_PLACE_TYPE = {
 // A zone's type is its configured emitter where `describe_setup` publishes
 // one in `zone_emitters` (R11 D12 P2-G4); the positional type above stands
 // only where the install gave no answer.
-const SETUP_EMITTER_TYPE = { floor: "slab", radiators: "radiator" };
+const SETUP_EMITTER_TYPE = { floor: "slab", radiators: "radiator", fan_convectors: "fan", several: "several" };
+const SETUP_LOWER_FLOOR = {
+  radiators: "setup.box_lower_floor_radiators",
+  fan_convectors: "setup.box_lower_floor_fan_convectors",
+  several: "setup.box_lower_floor_several",
+};
 
 // ---- Text metrics for the setup drawing -----------------------------------
 //
@@ -8467,6 +8516,11 @@ function setupSvgHtml(topo, ctx) {
   if (topo.dhw) box(1, L("setup.box_dhw_tank"), ["dhw_tank"],
     combi ? [L("setup.dhw_combi_caption")] : [],
     topo.wood && topo.wood.present ? coilWords[coilState].map((k) => L(k)) : []);
+  box(2, L(topo.two_zone ? "setup.box_upper_floor" : "setup.box_house"),
+    ["upper_zone"]);
+  if (topo.two_zone) {
+    box(2, L(SETUP_LOWER_FLOOR[(topo.zone_emitters || {}).lower_zone] || "setup.box_lower_floor"),
+      ["lower_zone", "floor_loop"]);
   // A house of zone groups: the house's own inputs stay in the house's box,
   // which no pipe reaches, and every group is a box of its own.
   box(2, L(topo.two_zone && !topo.groups ? "setup.box_upper_floor" : "setup.box_house"),
@@ -15383,6 +15437,7 @@ const HEALTH_INPUT_BY_ROLE = {
   floor_return_temp_entity: (topo) => ({
     floor: "health.input_floor_return_temp_entity_floor",
     radiators: "health.input_floor_return_temp_entity_radiators",
+    fan_convectors: "health.input_floor_return_temp_entity_fan_convectors",
   })[((topo && topo.zone_emitters) || {}).lower_zone],
 };
 
@@ -20363,7 +20418,7 @@ function processHeatPumpSvg(b, st) {
     + `<path class="pv-divide" d="M${b.x + b.w * 0.4} ${b.y + 20} V${b.y + b.h - 20}" />`;
 }
 
-/** House zone as a room: emitter (`floor` serpentine vs `radiators` fins), and comfort bar. */
+/** House zone as a room: emitter (`floor` serpentine, fins for the rest), and comfort bar. */
 function processZoneSvg(b, p, st) {
   const paint = st.top === null ? "" : ` style="stroke:${st.ramp(st.top)}" data-ramp="${st.top}"`;
   const room = `<rect class="pv-room" x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="6" />`;
