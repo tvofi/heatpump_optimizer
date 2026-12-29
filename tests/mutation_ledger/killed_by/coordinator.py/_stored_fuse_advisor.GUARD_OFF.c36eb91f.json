@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:_stored_fuse_advisor GUARD_OFF c36eb91f",
+  "killed_by": "tests/features_cycle.py",
+  "old": "        if due is None:  # written before the due instant was: due a week after its stamp",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:  # written before the due instant was: due a week after its stamp`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=2."
+}

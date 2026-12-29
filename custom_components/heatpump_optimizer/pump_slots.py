@@ -47,10 +47,8 @@ def slot_entity(config: Any, slot: str) -> Any:
 def observed(hass: HomeAssistant, config: Any, slot: str) -> Any:
     """``slot``'s reading, or ``None`` when there is none: an unavailable select is not a mode."""
     entity = slot_entity(config, slot)
-    raw = getattr(hass.states.get(entity) if entity else None, "state", None)
+    raw: Any = getattr(hass.states.get(entity) if entity else None, "state", None)
     if slot in NIGHT_KEYS:
-        if raw is None:
-            return None
         try:
             return int(round(float(raw)))
         except (TypeError, ValueError, OverflowError):

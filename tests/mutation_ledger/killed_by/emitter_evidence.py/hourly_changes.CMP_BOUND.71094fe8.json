@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/emitter_evidence.py:hourly_changes CMP_BOUND 71094fe8",
+  "killed_by": "tests/features_model.py",
+  "old": "    paired = (before >= 0) & (gaps[np.clip(before, 0, len(gaps) - 1)] <= MAX_GAP_H)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`paired = (before > 0) & (gaps[np.clip(before, 0, len(gaps) - 1)] <= MAX_GAP_H)`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=4. Each of the 2 sites under this anchor was killed."
+}

@@ -50,6 +50,7 @@ from harness import (
     SHIPPED_LANGS,
     TRANSLATED_LANGS,
     EagerHass,
+    EndedTask,
     FakeCoordinator,
     FakeEntry,
     FakeHass,
@@ -69,7 +70,7 @@ from harness import (
 # default (mold guard off), where that series is None; the arms that need a
 # floor use a real coordinator after one input-read cycle. Set here rather
 # than in harness.py for the reason the next comment gives.
-FakeCoordinator._mold_floor_series = lambda self, outdoor, target_cap=None: None
+FakeCoordinator._mold_floor_series = lambda self, outdoor: None
 
 # #924: the fixed first refresh fetches through the base class, and a token
 # config has no HTTP under the stub. The entity feed is a real production
@@ -4092,6 +4093,8 @@ def _p2_registry(sources):
                      "guarded: under _on = wood_furnace_on(config)",
                  "wood_fuel.py::wood_fuel_sek_per_kwh":
                      "guarded: ANDed with wood_fuel_ready, which requires wood_furnace_on",
+                 "pump_schedule.py::fired_store_c":
+                     "guarded: names the store's thermometer after wood_furnace_on, an outside source or a detected one",
                  "quick_setup.py::stored_answers": answer,
                 "process_plant.py::_add_hosted":
                     "not a decision: wood presence is the drawn edges', which describe_setup takes from wood_furnace_on",
@@ -4166,6 +4169,10 @@ def _p2_registry(sources):
                      "seeds the latch from the fault alarm's last_changed, the "
                      "instant its VALUE turned on; state_stamp answers when the "
                      "entity was last heard from, which a re-reported 'on' resets",
+                 # R12-OWNER-CIRCULATION-PLANNING: whether the pump switched between two reads.
+                 "circulation.py::_flow":
+                     "compares the pump entity's last_changed with the one read a cycle earlier, equal or not; "
+                     "no age is taken, and state_stamp moves with a re-reported 'off'",
                  "pump_signals.py::read_duty":
                      "the actual-duty role's last_changed is the instant the pump entered its duty (#3529), which "
                      "the minimum legs age a kept charge from; state_stamp answers when the entity was last heard "
@@ -4649,7 +4656,7 @@ def _p2_registry(sources):
                      "pump_arbiter.py::_supply_restorer")},
                  "pump_arbiter.py::_listen": "names the entity whose change starts a pass",
                  "pump_arbiter.py::_settled": "the reading is supply_on's; the state object gives its age (switch_age)",
-                 "pump_arbiter.py::_send_again": "the reading is supply_on's; the state object gives its age (switch_age)",
+                 "pump_arbiter.py::_adopt": "the reading is supply_on's; the state object gives its age (switch_age)",
                  "frost_hold.py::gate": "the reading is supply_on's; the log line asks whether a state exists",
                  "supply_hold.py::_held_for": "the reading is supply_on's; the state object gives its age (switch_age)",
                  "early_cutoff.py::_cycle_guard": "asks whether the pump runs for heat, which a climate's other modes do not say",
@@ -5145,7 +5152,7 @@ _p2_unfenced = _p2_fails(_p2_scan(
 _P2_TAIL_DEF = "    async def _async_step_tail("
 _P2_TAIL_RETURN = (
     "        return await pump_arbiter.run_writers("
-    "pump_arbiter.state_for(self), self.arbiter_inputs, self._cut_action, [\n")
+    "pump_arbiter.state_for(self), self.arbiter_inputs, [\n")
 # The last writer of that list, which closes the tail.
 _P2_TAIL_END = 'lambda: _best_effort_cycle_step(self._async_drive_pumps, "Pump scheduling skipped: %s")])\n'
 _P2_TAIL_UNFENCES = {
@@ -5629,7 +5636,7 @@ if _EntryConfig is not None:
     def _ec_rain(flag):
         """The first step's precipitation the optimizer sees, 2 mm with 1 cm of snow in it."""
         _, c = _ec_build({const.CONF_PRECIP_TYPE_ENABLED: flag})
-        c._price_series = lambda n, m, o: (_ec_np.ones(n), _ec_np.ones(n, dtype=bool), _ec_np.zeros(n))
+        c._price_series = lambda n, m, o: (_ec_np.ones(n), _ec_np.ones(n, dtype=bool), _ec_np.zeros(n), _ec_np.array([]))
         c._weather_series = lambda n, m, o: ([0.0] * n, [0.0] * n, [2.0] * n, [0.0] * n, [50.0] * n)
         c._apply_open_meteo = lambda solar, *a: solar
         c._open_meteo = _EcNS(available=True, humidity_for=lambda *a: None,
@@ -5748,6 +5755,8 @@ _EC_DISPOSITIONS[("frost_hold.py", "outdoor_reading", "CONF_OUTDOOR_TEMP_ENTITY"
 _EC_DISPOSITIONS[("entry_config.py", "warn_refused_zone_groups", "CONF_ZONE_GROUPS")] = (
     "setup asks why the parse refuses the stored list; EntryConfig.zone_groups is () "
     "there and says neither that a list is stored nor why it is refused")
+_EC_DISPOSITIONS[("pump_schedule.py", "tank_between", "CONF_BUFFER_TANK_VOLUME")] = (
+    "asks whether the entry stores the volume; EntryConfig gives the default where it does not")
 #: Modules whose readers still take the merged mapping, and why.
 _EC_RESIDUAL = {
     "hybrid_source.py": "reads the mode's three keys off the merged mapping the coordinator hands it; "
@@ -5757,6 +5766,9 @@ _EC_RESIDUAL = {
     "debugger.py": "the collector switch is an options-only flag, read from the entry's own "
                    "options at setup and written back through an options update; EntryConfig "
                    "does not declare it",
+    "emitters.py": "emitter_setup takes the valve's write entity and its kind from EntryConfig and "
+                   "the keys EntryConfig does not declare off the mapping ThermalParameters.from_config "
+                   "hands it: the two emitter answers, the valve mode and the hybrid-source switch",
     "dhw_learning.py": "apply_dhw_param_edit reads CONF_DHW_COOLING_RATE off the set_thermal_params service call data",
     "settings_index.py": "learned_note checks options-page field keys against the learner display map",
     "dhw_schedule.py": "day_overrides_enabled also judges the options form's answers",
@@ -5798,7 +5810,7 @@ _EC_NOT_ENTRY = {
     "assistant.py", "assistant_flow.py",
 }
 _EC_MIGRATED = {
-    "coordinator.py", "__init__.py", "binary_sensor.py", "optimizer.py", "climate.py",
+    "coordinator.py", "__init__.py", "binary_sensor.py", "optimizer.py", "climate.py", "pump_schedule.py",
     "disinfection.py", "legionella.py", "pump_arbiter.py", "pump_signals.py", "sensor.py",
     "setpoint_check.py", "silent_mode.py", "early_cutoff.py", "frost_hold.py",
     "entry_config.py", "freq_control.py", "thermal_learning.py",
@@ -8445,8 +8457,8 @@ try:
     _solve_calls = []
     _solve_series = _solve_coord._mold_floor_series
 
-    def _record_solve_series(outdoor, target_cap=None):
-        floors = _solve_series(outdoor, target_cap)
+    def _record_solve_series(outdoor):
+        floors = _solve_series(outdoor)
         _solve_calls.append((_np_breach.asarray(outdoor, dtype=float), floors))
         return floors
 
@@ -8765,12 +8777,12 @@ _cross_page = {
     const.CONF_AWAY_PRESENCE_ENTITY: "person.someone",
     const.CONF_AWAY_RETURN_ENTITY: "input_datetime.back",
 }
-_flow = options(FakeEntry(options={const.CONF_TIBBER_TOKEN: "t", **_cross_page}))
-_flow.hass = FakeHass()
-_form = asyncio.run(_flow.async_step_entities(None))
+_ent_flow = options(FakeEntry(options={const.CONF_TIBBER_TOKEN: "t", **_cross_page}))
+_ent_flow.hass = FakeHass()
+_form = asyncio.run(_ent_flow.async_step_entities(None))
 _untouched = _schema_defaults(_form["data_schema"])  # defaults only, as a real untouched save
 _saved = asyncio.run(
-    _flow.async_step_entities({**_untouched, const.CONF_AFTER_SAVE: const.AFTER_SAVE_CLOSE})
+    _ent_flow.async_step_entities({**_untouched, const.CONF_AFTER_SAVE: const.AFTER_SAVE_CLOSE})
 )["data"]
 for key, value in _cross_page.items():
     R.check(
@@ -19026,7 +19038,7 @@ class _StartupHass(FakeHass):
     def async_create_task(self, coro, name=None, eager_start=True):
         self.tracked.append(coro.__qualname__)
         coro.close()
-        return None
+        return EndedTask()
 
     def async_create_background_task(self, coro, name, eager_start=True):
         self.background.append(coro.__qualname__)
@@ -19177,7 +19189,7 @@ async def _r11ul_cycle(hass):
     # The fake hass runs no spawned task; the ledger's load, which the backfill follows, is run.
     loads, create = [], hass.async_create_task
     hass.async_create_task = lambda coro, *a, **k: (
-        loads.append(coro) if coro.__name__ == "_async_load_ledger" else create(coro, *a, **k))
+        (loads.append(coro) or EndedTask()) if coro.__name__ == "_async_load_ledger" else create(coro, *a, **k))
     try:
         await ha_setup_entry(integration, hass, entry)
     finally:
@@ -53109,6 +53121,7 @@ _R11_CL_REGISTRY = {
     ('room_source.py', '_fold_tau'): ('guarded', ('firing_since is not None', 'TAU_MIN_EXCESS_K'), 'features_inputs.py', 'learned decay time converges'),
     ('room_source.py', 'learned_spec'): ('non_parameter', 'read-only: the slot spec with its learned coefficient and decay time where the option is empty; folds nothing'),
     ('boost.py', 'set_hybrid_source'): ('non_parameter', _R11_CL_WHY["sink"]),
+    ('circulation.py', 'observe_flow'): ('non_parameter', 'records the space pump entity state for learning_freeze.Facts.space_pump; writes no learned model parameter'),
     ('comfort_learning.py', 'ComfortLearner._decay'): ('learner', _R11_CL_WHY["learn"]),
     ('comfort_learning.py', 'ComfortLearner._maybe_adjust'): ('learner', _R11_CL_WHY["learn"]),
     ('comfort_learning.py', 'ComfortLearner.observe_quiet_period'): ('guarded', ('mean_price <= 1e-06', 'heating_kwh < 1.0'), 'guard_pins.py', '_record_quiet_comfort_period'),
@@ -53168,6 +53181,12 @@ _R11_CL_REGISTRY = {
     ('coordinator.py', '_freq_fold_blocked'): ('non_parameter', 'freeze gate helper of _observe_frequency; reads learning_freeze rules and updates no parameter'),
     ('dhw_learning.py', 'DhwProfileLearner.__init__'): ('no_fold', _R11_CL_WHY["restore"]),
     ('duty_switch.py', 'learned_payload'): ('non_parameter', _R11_CL_WHY["view"]),
+    ('emitter_evidence.py', 'EmitterEvidence._clear'): ('no_fold', 'nothing scored: at construction, on other end points and before a load; folds no interval'),
+    ('emitter_evidence.py', 'EmitterEvidence._hold_ends'): ('no_fold', 'restarts the scores where the end points changed; folds no interval'),
+    ('emitter_evidence.py', 'EmitterEvidence._judge'): ('learner', _R11_CL_WHY["learn"]),
+    ('emitter_evidence.py', 'EmitterEvidence._predict'): ('non_parameter', "returns each position's draw and carries only the modelled slab; writes no learned state"),
+    ('emitter_evidence.py', 'EmitterEvidence._weigh'): ('learner', _R11_CL_WHY["learn"]),
+    ('emitter_evidence.py', 'EmitterEvidence.observe'): ('guarded', ('r.refused', 'r.missing is not None', 'self.coldest_c is None'), 'features_model.py', 'a space circulation pump that reads off, and a defrost, void the draw'),
     ('fabric_learning.py', 'learner_entities'): ('non_parameter', 'the configured sensor ids learned evidence is saved with; learns no parameter'),
     ('room_source.py', 'learned_payload'): ('non_parameter', _R11_CL_WHY["view"]),
     ('coordinator.py', '_observe_heat_energy'): ('non_parameter', 'HeatEnergyMeter cycle recorder feeding attribution upstream of learners'),
@@ -53355,7 +53374,9 @@ _R11_CL_REGISTRY = {
     ('sysid.py', 'SystemIdentification.identify'): ('non_parameter', _R11_CL_WHY["sysid"]),
     ('sysid.py', 'SystemIdentification.identify_slab'): ('non_parameter', _R11_CL_WHY["sysid"]),
     ('sysid.py', 'SystemIdentification.step'): ('non_parameter', _R11_CL_WHY["sysid"]),
+    ('power_guard.py', 'GuardState.update'): ('non_parameter', _R11_CL_WHY["ledger"]),
     ('tariff.py', 'PeakTracker._keep_ranked'): ('non_parameter', _R11_CL_WHY["ledger"]),
+    ('tariff.py', 'PeakTracker.from_dict'): ('no_fold', _R11_CL_WHY["restore"]),
     ('tariff.py', 'PeakTracker.observe'): ('non_parameter', 'billing peak-power tariff tracker; learns no physical parameter'),
     ('zone_learning.py', 'GroupWatch.observe'): ('non_parameter', "keeps one cycle's thermometer readings and calls for the interval that ends later; fold_splits judges them"),
     ('zone_learning.py', 'fold_splits'): ('guarded', ('np.isfinite(residual)', 'loss_residual_rejected'), 'features_model.py', 'fold_splits'),
@@ -53405,6 +53426,7 @@ _R11_CL_REGISTRY = {
     ('thermal_learning.py', 'ThermalLearning.__init__'): ('no_fold', _R11_CL_WHY["restore"]),
     ('thermal_learning.py', 'ThermalLearning._inert_folds'): ('no_fold', _R11_CL_WHY["restore"]),
     ('thermal_learning.py', 'ThermalLearning.adopt_house'): ('learner', _R11_CL_WHY["learn"]),
+    ('thermal_learning.py', '_async_learn_emitters'): ('no_fold', 'routes emitter window observations through emitter_evidence.record_of gated by _store_admitted and immersion_active'),
     ('thermal_learning.py', 'ThermalLearning.reset_cop'): ('no_fold', _R11_CL_WHY["restore"]),
     ('thermal_learning.py', 'ThermalLearning.reset_solar_aperture'): ('no_fold', _R11_CL_WHY["restore"]),
     ('thermal_learning.py', 'ThermalLearning.sync_settings'): ('no_fold', _R11_CL_WHY["restore"]),

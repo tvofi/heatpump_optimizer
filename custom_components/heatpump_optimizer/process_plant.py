@@ -36,6 +36,7 @@ from .const import (
     CONF_VVC_PUMP_ENTITY,
     DEFAULT_BUFFER_TANK_VOLUME,
     DEFAULT_DHW_COMBI_TANK_TYPE,
+    PUMP_INLET_BUFFER_BOTTOM,
     PUMP_INLET_JOINING_PIPE,
     TOPOLOGY_TWO_TANK_4WAY,
     WATER_CP_KJ_PER_KG_K,
@@ -271,67 +272,65 @@ def _add_return(b: _Builder, edge: tuple[str, str], ports: tuple[str, str, str, 
         b.pipe(edge, "return", return_out, return_in, **leg)
 
 
-def _add_two_tank_hp_return(b: _Builder, edge: tuple[str, str], joining: bool, sep_dhw: bool) -> None:
-    """Return side of ``(heat_pump, buffer_tank)`` on ``two_tank_4way``."""
-    if joining:
-        hp_tee, buf_tee = "j_inlet", "j_bottom_buf"
-        every = [("j_inlet", "heat_pump.in", ()), ("j_inlet", "j_bottom_buf", ())]
-    else:
-        hp_tee, buf_tee = ("j_hp_return" if sep_dhw else "j_buf_bot"), "j_buf_bot"
-        every = [(hp_tee, "heat_pump.in", ()), *([("j_buf_bot", "j_hp_return", ())] if sep_dhw else [])]
-    b.tee(edge, "return", buf_tee)
-    b.tee(edge, "return", hp_tee, every=every)
-
-
-def _add_two_tank_buf_return(b: _Builder, edge: tuple[str, str], buf_bot: str, joining: bool, sep_dhw: bool) -> None:
-    """Return side of ``(buffer_tank, mixing_valve)`` on ``two_tank_4way``."""
-    if not joining:
-        b.tee(edge, "return", "j_buf_bot", every=[("j_return_mixing_valve", "j_buf_bot", ()), ("j_buf_bot", buf_bot, ())])
-        b.tee(edge, "return", "j_return_mixing_valve", every=[("j_return_mixing_valve", "mixing_valve.c", ())])
-        return
-    if sep_dhw:
-        b.tee(edge, "return", "j_ret_hp", every=[("j_return_mixing_valve", "j_ret_hp", ()), ("j_ret_hp", "j_inlet", ())])
-    else:
-        b.tee(edge, "return", "j_inlet", every=[("j_return_mixing_valve", "j_inlet", ())])
-    b.tee(edge, "return", "j_bottom_buf", every=[("j_bottom_buf", buf_bot, ()), ("j_bottom_buf", "j_c", ())])
-    b.tee(edge, "return", "j_c", every=[("j_c", "mixing_valve.c", ())])
-    b.tee(edge, "return", "j_return_mixing_valve")
-
-
 def _diverter_leg(dst: str, via: Sequence[str]) -> dict[str, str]:
     """The diverter leg tag (``b`` for hot water, ``a`` for space) when ``via`` crosses the diverter."""
     return {"leg": "b" if dst == "dhw_tank" else "a"} if "diverter" in via else {}
 
 
+#: The pipes of ``two_tank_4way`` by the edge each implements, as ``(side, from, to)``: those both pump
+#: inlets share, then each inlet's own. ``hp_tee`` is where hot water's return meets the heat pump's
+#: (``_two_tank_names``); a pipe from a T to itself is none.
+_TWO_TANK_PIPES: dict[tuple[str, str], list[tuple[str, str, str]]] = {
+    ("heat_pump", "buffer_tank"): [("supply", "heat_pump.out", "j_buf_mid")],
+    ("buffer_tank", "mixing_valve"): [("supply", "buffer_out", "j_buf_mid"), ("supply", "j_buf_mid", "mixing_valve.b")],
+    ("wood_tank", "mixing_valve"): [("supply", "wood_tank.mid", "mixing_valve.a")],
+    ("heat_pump", "dhw_tank"): [("supply", "heat_pump.out", "dhw_tank.coil_in"), ("return", "dhw_tank.coil_out", "hp_tee")],
+    ("buffer_tank", "dhw_tank"): [
+        ("supply", "j_buf_mid", "dhw_tank.coil_in"), ("return", "dhw_tank.coil_out", "j_return_mixing_valve")],
+}
+_PUMP_INLET_PIPES: dict[str, dict[tuple[str, str], list[tuple[str, str, str]]]] = {
+    PUMP_INLET_BUFFER_BOTTOM: {
+        ("heat_pump", "buffer_tank"): [("return", "hp_tee", "heat_pump.in"), ("return", "j_buf_bot", "hp_tee")],
+        ("buffer_tank", "mixing_valve"): [
+            ("return", "j_return_mixing_valve", "j_buf_bot"), ("return", "j_buf_bot", "buffer_in"),
+            ("return", "j_return_mixing_valve", "mixing_valve.c")],
+        ("wood_tank", "mixing_valve"): [("return", "j_return_mixing_valve", "wood_tank.bottom")],
+    },
+    PUMP_INLET_JOINING_PIPE: {
+        ("heat_pump", "buffer_tank"): [("return", "j_inlet", "heat_pump.in"), ("return", "j_inlet", "j_bottom_buf")],
+        ("buffer_tank", "mixing_valve"): [
+            ("return", "j_return_mixing_valve", "hp_tee"), ("return", "hp_tee", "j_inlet"),
+            ("return", "j_bottom_buf", "buffer_in"), ("return", "j_bottom_buf", "j_c"), ("return", "j_c", "mixing_valve.c")],
+        ("wood_tank", "mixing_valve"): [("return", "j_c", "wood_tank.bottom")],
+    },
+}
+
+
+def _two_tank_names(b: _Builder, inlet: str) -> dict[str, str]:
+    """The table's named places: the buffer's own ports, and the T hot water returns to where it has its own charge."""
+    tees = {PUMP_INLET_BUFFER_BOTTOM: ("j_hp_return", "j_buf_bot"), PUMP_INLET_JOINING_PIPE: ("j_ret_hp", "j_inlet")}[inlet]
+    return {
+        "hp_tee": tees[0] if ("heat_pump", "dhw_tank") in b.edges else tees[1],
+        "buffer_out": _tank_port(b, "buffer_tank", "supply"), "buffer_in": _tank_port(b, "buffer_tank", "return"),
+    }
+
+
 def _add_two_tank_edge(b: _Builder, edge: tuple[str, str], hp_via: list[str]) -> bool:
-    """Emit pipes for non-zone ``two_tank_4way`` edges (D-2 Option B); return False otherwise."""
-    if b.layout != TOPOLOGY_TWO_TANK_4WAY:
+    """Emit the table's pipes for a ``two_tank_4way`` edge (D-2 Option B); False where it holds none."""
+    if b.layout != TOPOLOGY_TWO_TANK_4WAY or edge not in _TWO_TANK_PIPES:
         return False
-    joining = b.pump_inlet == PUMP_INLET_JOINING_PIPE
-    sep_dhw = ("heat_pump", "dhw_tank") in b.edges
-    if edge == ("heat_pump", "buffer_tank"):
-        b.tee(edge, "supply", "j_buf_mid")
-        b.pipe(edge, "supply", "heat_pump.out", "j_buf_mid", hp_via, **_diverter_leg(edge[1], hp_via))
-        _add_two_tank_hp_return(b, edge, joining, sep_dhw)
-    elif edge == ("buffer_tank", "mixing_valve"):
-        buf_mid = _tank_port(b, "buffer_tank", "supply")
-        buf_bot = _tank_port(b, "buffer_tank", "return")
-        b.tee(edge, "supply", "j_buf_mid", every=[(buf_mid, "j_buf_mid", ()), ("j_buf_mid", "mixing_valve.b", ())])
-        _add_two_tank_buf_return(b, edge, buf_bot, joining, sep_dhw)
-    elif edge == ("wood_tank", "mixing_valve"):
-        b.pipe(edge, "supply", _tank_port(b, "wood_tank", "supply"), "mixing_valve.a")
-        tee = "j_c" if joining else "j_return_mixing_valve"
-        b.tee(edge, "return", tee, every=[(tee, _tank_port(b, "wood_tank", "return"), ())])
-    elif edge == ("heat_pump", "dhw_tank"):
-        ret_tee = "j_ret_hp" if joining else "j_hp_return"
-        b.pipe(edge, "supply", "heat_pump.out", "dhw_tank.coil_in", hp_via, leg="b")
-        b.tee(edge, "return", ret_tee)
-        b.pipe(edge, "return", "dhw_tank.coil_out", ret_tee, leg="b")
-    elif edge == ("buffer_tank", "dhw_tank"):
-        b.tee(edge, "supply", "j_buf_mid", every=[("j_buf_mid", "dhw_tank.coil_in", ())])
-        b.tee(edge, "return", "j_return_mixing_valve", every=[("dhw_tank.coil_out", "j_return_mixing_valve", ())])
-    else:
-        return False
+    inlet = b.pump_inlet or PUMP_INLET_BUFFER_BOTTOM
+    names = _two_tank_names(b, inlet)
+    leg = _diverter_leg(edge[1], hp_via)
+    for side, first, second in (*_TWO_TANK_PIPES[edge], *_PUMP_INLET_PIPES[inlet].get(edge, ())):
+        start, end = names.get(first, first), names.get(second, second)
+        if start == end:
+            continue
+        for tee in (start, end):
+            if tee.startswith("j_"):
+                b.tee(edge, side, tee)
+        b.pipe(edge, side, start, end, hp_via if start == "heat_pump.out" else (),
+               **(leg if start in ("heat_pump.out", "dhw_tank.coil_out") else {}))
     return True
 
 
@@ -395,5 +394,10 @@ def describe_plant(
             "tanks": p.tank_coupling or TANK_COUPLING_SEPARATE, "typical": p.tank_coupling is None}
         if p.pump_inlet is not None:
             coupling["inlet"] = p.pump_inlet
+        # The other inlet's pipes, so the card can draw that answer before it is saved.
+        other = _Builder(b.layout, edges, next(inlet for inlet in _PUMP_INLET_PIPES if inlet != (p.pump_inlet or PUMP_INLET_BUFFER_BOTTOM)))
+        other.parts = b.parts
+        _add_pipes(other)
+        plant["other_inlet"] = {"pipes": other.pipes, "junctions": other.junctions}
         plant["templates"]["coupling"] = coupling
     return plant

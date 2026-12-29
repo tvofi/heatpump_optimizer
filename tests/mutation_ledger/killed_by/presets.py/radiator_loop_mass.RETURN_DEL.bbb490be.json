@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/presets.py:radiator_loop_mass RETURN_DEL bbb490be",
+  "killed_by": "tests/features_model.py",
+  "old": "    return round(max(0.1, _EMITTER_RADIATOR_LOOP_MASS_PER_M2 * _loop_area_m2(preset)), 2)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
+}
