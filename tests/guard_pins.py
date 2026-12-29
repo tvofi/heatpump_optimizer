@@ -6732,7 +6732,7 @@ def _msv_pins() -> dict[str, bool]:
 
 # --- R11-MUTPIN-legionella
 # The seven legionella.py sites the mutpin drain at 004f30d3f5 left alive.
-# In async_track: the hold rule's cap, its threshold and its reset band. In
+# In async_track: the hold rule's gap, its threshold and its reset band. In
 # async_track_cycle: the credit instant and the reached-temperature edge. In
 # check_mode_block: the due edge and the notice memo. Each pin drives
 # LegionellaGuard on a frozen clock at the boundary the line states, with the
@@ -6769,13 +6769,18 @@ def _lgm_track(guard, readings):
 
 
 def _lgm_hold_credits(gap_min, hold_min=None):
-    """(credited, hold_minutes) after two hot readings ``gap_min`` apart, optionally under another hold."""
+    """(credited, hold_minutes) after a hot reading every minute for ``gap_min``, optionally under another hold."""
     guard = _lgm_guard()
     patch = (mock.patch.object(legionella_mod, "DHW_LEGIONELLA_HOLD_MINUTES", hold_min)
              if hold_min is not None else contextlib.nullcontext())
     with patch:
-        _lgm_track(guard, ((0.0, 60.0), (gap_min, 60.0)))
+        _lgm_track(guard, [(float(m), 60.0) for m in range(int(gap_min) + 1)])
     return guard.last_cycle is not None, guard.hold_minutes
+
+
+def _lgm_hold_gap(gap_min):
+    """hold_minutes after two hot readings ``gap_min`` apart."""
+    return _lgm_track(_lgm_guard(), ((0.0, 60.0), (gap_min, 60.0))).hold_minutes
 
 
 def _lgm_reset_band(reading):
@@ -6786,17 +6791,18 @@ def _lgm_reset_band(reading):
     return guard.hold_minutes
 
 
-def _lgm_boost(peak, *, credit_at_start):
+def _lgm_boost(peak, *, credit_at_start, free=True):
     """A commanded boost peaking at ``peak``, closed one cycle later: (attempt, unreachable raised)."""
-    action = {"dhw_reason": legionella_mod.REASON_LEGIONELLA}
+    action = {"dhw_reason": legionella_mod.REASON_LEGIONELLA, "cycle_shown": True}
     hass = FakeHass()
-    guard = _lgm_guard(action=lambda: action, hass=hass)
+    guard = _lgm_guard(free=free, action=lambda: action, hass=hass)
     if credit_at_start:
         guard.last_cycle = _LGM_T0
     with _lgm_at(0.0):
         asyncio.run(guard.async_track_cycle(peak))
     action.clear()
-    with _lgm_at(30.0):
+    # With a probe the boost holds until the bound closes it.
+    with _lgm_at(legionella_mod.DHW_LEGIONELLA_BOOST_MAX_HOURS * 60.0 + 1.0):
         asyncio.run(guard.async_track_cycle(peak))
     return guard.attempt, "dhw_legionella_unreachable" in _standing(hass)
 
@@ -6823,13 +6829,12 @@ def _lgm_mode_block_calls(states):
 def _lgm_pins() -> dict[str, bool]:
     hold = legionella_mod.DHW_LEGIONELLA_HOLD_MINUTES
     return {
-        # 20ba716f: a hot-to-hot gap claims at most 90 minutes; under a hold
-        # above 90 one 120-minute gap is not enough, an 80-minute one claims 80.
-        "20ba716f one long observation gap claims at most 90 min of hold": (
-            _lgm_hold_credits(120.0, hold_min=120.0) == (False, 90.0)
+        # A gap past HOLD_GAP_MINUTES between hot readings claims nothing.
+        "a gap one second past the hold gap starts the hold over": (
+            _lgm_hold_gap(legionella_mod.HOLD_GAP_MINUTES + 1.0 / 60.0) == 0.0
         ),
-        "null 20ba716f a gap under the cap claims all of it": (
-            _lgm_hold_credits(80.0, hold_min=120.0) == (False, 80.0)
+        "null a gap of the hold gap is held": (
+            _lgm_hold_gap(legionella_mod.HOLD_GAP_MINUTES) == legionella_mod.HOLD_GAP_MINUTES
         ),
         # 667a5f81: a hold of exactly DHW_LEGIONELLA_HOLD_MINUTES credits.
         "667a5f81 a hold of exactly the hold minutes credits the cycle": _lgm_hold_credits(hold)[0],
@@ -6844,12 +6849,18 @@ def _lgm_pins() -> dict[str, bool]:
         "null dc140971 an uncredited boost records its attempt": (
             _lgm_boost(59.0, credit_at_start=False)[0] is not None
         ),
-        # bb4d484e: a peak on target less 1.0 reached temperature.
-        "bb4d484e a peak on target less 1.0 raises no unreachable notice": (
-            _lgm_boost(59.0, credit_at_start=False)[1] is False
+        # bb4d484e: a peak on target less the credit margin in force reached temperature (0.5 K free, 1.0 K instant).
+        "bb4d484e free=True a peak on target less 0.5 raises no unreachable notice": (
+            _lgm_boost(59.5, credit_at_start=False, free=True)[1] is False
         ),
-        "null bb4d484e a peak under target less 1.0 raises it": (
-            _lgm_boost(58.99, credit_at_start=False)[1] is True
+        "null bb4d484e free=True a peak under target less 0.5 raises it": (
+            _lgm_boost(59.49, credit_at_start=False, free=True)[1] is True
+        ),
+        "bb4d484e free=False a peak on target less 1.0 raises no unreachable notice": (
+            _lgm_boost(59.0, credit_at_start=False, free=False)[1] is False
+        ),
+        "null bb4d484e free=False a peak under target less 1.0 raises it": (
+            _lgm_boost(58.99, credit_at_start=False, free=False)[1] is True
         ),
         # d21ebba6: due in exactly 0 h is due, not overdue.
         "d21ebba6 a cycle due this hour is not mode-blocked overdue": _lgm_mode_block(7 * 24.0) is None,
@@ -6973,7 +6984,7 @@ def _mpc_coord(states=None, **extra):
 def _mpc_mixed(inlet, flow=8.0):
     """_dhw_mixed_water for a 55 C separate tank refilled at ``inlet`` C, the shower at ``flow`` L/min."""
     host = SimpleNamespace(_thermal_params=ThermalParameters(dhw_enabled=True, dhw_inlet_current=inlet),
-                           _current_state=SimpleNamespace(dhw_temperature=55.0),
+                           _current_state=ThermalState(dhw_temperature=55.0),
                            _config=SimpleNamespace(shower_flow_lpm=flow))
     return _MPC._dhw_mixed_water(host)
 
@@ -8026,6 +8037,32 @@ def _mpo_e50408a5():
     return len(seen) == 1 and float(seen[0].min()) >= 2.0 and float(seen[0].max()) <= 6.0
 
 
+def _mpo_aaac6c45():
+    """_solve_space_only: power_caps tighten each step's upper bound below max_electrical_power (aaac6c45)."""
+    import heatpump_optimizer.optimizer as om
+    from heatpump_optimizer.optimizer import ForecastSeries, SolveInputs, SolveLimits
+    seen = []
+
+    class _Stop(Exception):
+        pass
+
+    def starts(*args, **kw):
+        seen.append(list(args[6]))
+        raise _Stop
+
+    o = _mpo_opt(min_electrical_power=2.0, max_electrical_power=6.0)
+    try:
+        with mock.patch.object(om, "_space_only_starts", starts):
+            o.optimize(inputs=SolveInputs(
+                state=ThermalState(room_temperature=21.0, slab_temperature=22.0, outdoor_temperature=0.0),
+                start_time=datetime(2026, 1, 15, 12, 0),
+                forecast=ForecastSeries(prices=np.full(6, 1.0), outdoor_temps=np.full(6, 0.0)),
+                limits=SolveLimits(power_caps_extra=np.full(6, 1.5))))
+    except _Stop:
+        pass
+    return len(seen) == 1 and max(hi for _lo, hi in seen[0]) <= 1.5 + 1e-9
+
+
 def _mpo_45535842():
     """_pv_surplus_list: a surplus of exactly 1e-6 kW publishes no series (45535842)."""
     o = _mpo_opt()
@@ -8171,6 +8208,7 @@ def _mpo_pins() -> dict[str, bool]:
         "32915bf0 off-block from step 0 released whole": _mpo_32915bf0,
         "37394cac short bounds leave the guess's tail": _mpo_37394cac,
         "e50408a5 price-shaped start inside the pump band": _mpo_e50408a5,
+        "aaac6c45 power_caps tighten each step's upper bound": _mpo_aaac6c45,
         "45535842 1e-6 kW surplus publishes no series": _mpo_45535842,
         "df43b236 1e-6 kW surplus consumes nothing": _mpo_df43b236,
         "cb686f74 long plan read on the surplus overlap": _mpo_cb686f74,
@@ -8667,6 +8705,8 @@ def main() -> int:
         R.check(f"R12-MUTATION scenario_offer {name}", ok)
     for name, ok in _hot_water_gaps_pins().items():
         R.check(f"R12-MUTATION hot_water_gaps {name}", ok)
+    for name, ok in _blas_threads_pins().items():
+        R.check(name, ok)
     return R.close("GUARD PIN CHECKS")
 
 
@@ -8977,6 +9017,108 @@ def _hot_water_gaps_pins() -> dict[str, bool]:
         "breach cost sums positive gaps only and empty is zero": (
             dp.hot_water_breach_cost([50.0, 50.0, 45.0], [99.0, 49.0, 49.96, 50.0], np.array([1.0, 1.0, 1.0])) == 2000.0
             and dp.hot_water_breach_cost([], [], np.array([])) == 0.0),
+    }
+
+
+
+def _blas_threads_pins() -> dict[str, bool]:
+    """Pin fd_gradient's in-package ctypes BLAS thread controller and discovery."""
+    from unittest import mock
+    import io
+    import types
+    from heatpump_optimizer import fd_gradient as fg
+
+    # _matches_target
+    match_ok = fg._matches_target("/usr/lib/libscipy_openblas64_.so") and not fg._matches_target("/usr/lib/libc.so.6")
+
+    # _linux_loaded_libraries: <6 columns, non-.so, non-matching, valid matching
+    fake_maps = (
+        "short line\n"
+        "0-1 r-xp 0 0:0 /usr/lib/libopenblas.so\n"
+        "0-1 r-xp 0 0:0 0 /usr/lib/libopenblas.txt\n"
+        "0-1 r-xp 0 0:0 0 relative/libopenblas.so\n"
+        "0-1 r-xp 0 0:0 0 /usr/lib/libc.so.6\n"
+        "0-1 r-xp 0 0:0 0 /usr/lib/libopenblas_b.so\n"
+        "0-1 r-xp 0 0:0 0 /usr/lib/libopenblas_a.so\n"
+    )
+    with mock.patch("builtins.open", return_value=io.StringIO(fake_maps)):
+        linux_libs = fg._linux_loaded_libraries()
+    linux_ok = linux_libs == ["/usr/lib/libopenblas_a.so", "/usr/lib/libopenblas_b.so"]
+
+    # _darwin_loaded_libraries: None entry, non-matching, matching (sorted)
+    class _FakeSym:
+        argtypes = []
+        restype = None
+        def __init__(self, fn): self._fn = fn
+        def __call__(self, *a): return self._fn(*a)
+    names = [None, b"/usr/lib/libSystem.dylib", b"/opt/libomp_b.dylib", b"/opt/libomp_a.dylib"]
+    fake_proc = types.SimpleNamespace(
+        _dyld_image_count=_FakeSym(lambda: len(names)),
+        _dyld_get_image_name=_FakeSym(lambda i: names[i]),
+    )
+    with mock.patch.object(fg.ctypes, "CDLL", return_value=fake_proc):
+        darwin_libs = fg._darwin_loaded_libraries()
+    darwin_ok = darwin_libs == ["/opt/libomp_a.dylib", "/opt/libomp_b.dylib"]
+
+    # _loaded_libraries dispatch
+    with mock.patch.object(fg.sys, "platform", "linux"), mock.patch.object(fg, "_linux_loaded_libraries", return_value=["L"]):
+        disp_l = fg._loaded_libraries()
+    with mock.patch.object(fg.sys, "platform", "darwin"), mock.patch.object(fg, "_darwin_loaded_libraries", return_value=["D"]):
+        disp_d = fg._loaded_libraries()
+    with mock.patch.object(fg.sys, "platform", "win32"):
+        disp_w = fg._loaded_libraries()
+    disp_ok = disp_l == ["L"] and disp_d == ["D"] and disp_w == []
+
+    # _bind_handle missing symbols returns None
+    with mock.patch.object(fg.ctypes, "CDLL", return_value=object()):
+        bind_none = fg._bind_handle("/fake/empty.so") is None
+
+    # _discover_handles skips None and returns tuple
+    sentinel = fg._ThreadHandle("a.so", mock.Mock(), mock.Mock())
+    with mock.patch.object(fg, "_loaded_libraries", return_value=["none.so", "ok.so"]), mock.patch.object(
+        fg, "_bind_handle", side_effect=[None, sentinel]
+    ):
+        disc = fg._discover_handles()
+    disc_ok = disc == (sentinel,)
+
+    # limit(): clamp limits=0 -> 1, skip set when prev == cap, restore on exit/exception
+    state = {"n": 4, "sets": []}
+    class _G:
+        argtypes = []; restype = None
+        def __call__(self): return state["n"]
+    class _S:
+        argtypes = []; restype = None
+        def __call__(self, v): state["n"] = v; state["sets"].append(v)
+    ctrl = fg.BlasThreadController((fg._ThreadHandle("f.so", _G(), _S()),))
+    with ctrl.limit(limits=0):
+        during_zero = state["n"]
+    after_zero = state["n"]
+    with ctrl.limit(limits=2):
+        during_two = state["n"]
+    state["n"] = 1
+    state["sets"].clear()
+    with ctrl.limit(limits=1):
+        during_eq = state["n"]
+    eq_sets = list(state["sets"])
+    state["n"] = 2
+    state["sets"].clear()
+    try:
+        with ctrl.limit(limits=1):
+            during_exc = state["n"]
+            raise RuntimeError("boom")
+    except RuntimeError:
+        pass
+    exc_ok = during_exc == 1 and state["n"] == 2
+    limit_ok = during_zero == 1 and after_zero == 4 and during_two == 2 and during_eq == 1 and eq_sets == [] and exc_ok
+
+    return {
+        "blas_threads _matches_target filters target libraries": match_ok,
+        "blas_threads _linux_loaded_libraries parses /proc/self/maps strictly": linux_ok,
+        "blas_threads _darwin_loaded_libraries parses dyld image names strictly": darwin_ok,
+        "blas_threads _loaded_libraries dispatches by platform": disp_ok,
+        "blas_threads _bind_handle returns None when no symbols match": bind_none,
+        "blas_threads _discover_handles keeps only bound handles": disc_ok,
+        "blas_threads limit clamps to >=1, skips equal, restores on exit/exception": limit_ok,
     }
 
 

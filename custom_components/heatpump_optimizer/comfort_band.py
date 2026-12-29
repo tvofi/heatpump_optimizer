@@ -48,6 +48,7 @@ from .const import (
     CONF_HOLIDAY_DAY_START_HOUR,
     CONF_MAX_TEMP,
     CONF_MIN_TEMP,
+    CONF_NIGHT_MIN_OFFSET,
     CONF_TARGET_TEMP,
     DEFAULT_COMFORT_TEMP_DAY,
     DEFAULT_COMFORT_TEMP_NIGHT,
@@ -55,6 +56,7 @@ from .const import (
     DEFAULT_DAY_START_HOUR,
     DEFAULT_MAX_TEMP,
     DEFAULT_MIN_TEMP,
+    DEFAULT_NIGHT_MIN_OFFSET,
     DEFAULT_TARGET_TEMP,
     finite_float,
     CONF_DHW_MIN_TEMP,
@@ -151,11 +153,11 @@ def _pair_violations(
     start: int,
     end: int,
     *,
-    floored: bool = True,
+    night_limit: float | None,
 ) -> list[BandViolation]:
     """One comfort pair's contradictions: everyday, weekend or holiday.
 
-    Each is addressed to the pair's own keys; ``floored`` false (a setback
+    Each is addressed to the pair's own keys; ``night_limit`` None (a setback
     pair) bounds it by the band's top edge alone, and the message still
     quotes the everyday band.
     """
@@ -186,14 +188,15 @@ def _pair_violations(
     # savings are computed against the comfort reference in force, so an
     # out-of-band day or night leaves the plan essentially unchanged while
     # the savings figure is measured against a comfort the user cannot
-    # actually experience (issue #92). The night lower edge is demanded
-    # only while the night selector can express it: `minimum` reaches 25
-    # on its own slider while night stops at 24, and demanding the
-    # impossible would dead-end every form that pair reaches -- the trap
+    # actually experience (issue #92). The night's lower edge is the night
+    # limit, the lowest the plan's night floor goes. It is demanded only
+    # while the night selector can express it: `minimum` reaches 25 on its
+    # own slider while night stops at 24, and demanding the impossible
+    # would dead-end every form that pair reaches -- the trap
     # the first attempt at this rule fell into. The joint satisfiability
     # sweep in tests/entities.py pins the whole rule set against exactly
     # that, at every slider extreme.
-    if (floored and day < minimum) or day > maximum:
+    if (night_limit is not None and day < minimum) or day > maximum:
         found.append(
             BandViolation(
                 day_key,
@@ -203,8 +206,18 @@ def _pair_violations(
                 _band(day, minimum, maximum),
             )
         )
-    night_low = floored and night < minimum and minimum <= COMFORT_TEMP_NIGHT_SELECTOR_MAX
-    if night_low or night > maximum:
+    # Under the night limit the plan can never aim there: say that.
+    if night_limit is not None and night < night_limit <= COMFORT_TEMP_NIGHT_SELECTOR_MAX:
+        found.append(
+            BandViolation(
+                night_key,
+                "night_below_limit",
+                f"A night-time comfort temperature of {night:g} °C is below "
+                f"the {night_limit:g} °C the house may fall to at night",
+                {"night": f"{night:g}", "limit": f"{night_limit:g}"},
+            )
+        )
+    elif night > maximum:
         found.append(
             BandViolation(
                 night_key,
@@ -241,6 +254,7 @@ def violations(
     target = eff(CONF_TARGET_TEMP, DEFAULT_TARGET_TEMP)
     minimum = eff(CONF_MIN_TEMP, DEFAULT_MIN_TEMP)
     maximum = eff(CONF_MAX_TEMP, DEFAULT_MAX_TEMP)
+    night_limit = round(minimum - eff(CONF_NIGHT_MIN_OFFSET, DEFAULT_NIGHT_MIN_OFFSET), 2)
     day = eff(CONF_COMFORT_TEMP_DAY, DEFAULT_COMFORT_TEMP_DAY)
     night = eff(CONF_COMFORT_TEMP_NIGHT, DEFAULT_COMFORT_TEMP_NIGHT)
     start = int(eff(CONF_DAY_START_HOUR, DEFAULT_DAY_START_HOUR))
@@ -268,7 +282,7 @@ def violations(
         )
     found += _pair_violations(
         minimum, maximum, CONF_COMFORT_TEMP_DAY, CONF_COMFORT_TEMP_NIGHT,
-        CONF_DAY_END_HOUR, day, night, start, end,
+        CONF_DAY_END_HOUR, day, night, start, end, night_limit=night_limit,
     )
     # A schedule pair is judged once any of its keys is set; its unset
     # members fall back to the everyday pair's values.
@@ -278,7 +292,7 @@ def violations(
                 minimum, maximum, day_key, night_key, end_key,
                 eff(day_key, day), eff(night_key, night),
                 int(eff(start_key, start)), int(eff(end_key, end)),
-                floored=floored,
+                night_limit=night_limit if floored else None,
             )
     return found
 

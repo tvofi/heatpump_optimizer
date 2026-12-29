@@ -597,11 +597,14 @@ COST_DETECTION = 2.0
 #: Synthetic ``cpu_ratio`` re-derived after declaring #3147 (3dd3697228) in
 #: ``COST_CUTS``: all 118 projected draws span 1.4737-2.4884 (1.6885x), so
 #: ``derive_cost_classes`` returns one flat budget 2.7082 (floor 1.3541).
+#: Owner ``loop_cpu_ratio`` is keyed by ``loop_ref_ms`` runner class in
+#: ``COST_LOOP_CLASS_BUDGETS`` (``derive_loop_cost_classes``): PR #4982 job
+#: 161885683758 read ``loop_cpu_ratio`` 0.2685 at ``loop_ref_ms`` 81.76, above
+#: the flat 0.2503 budget derived across all 75..174 ms runners.
 COST_BUDGETS: dict[str, dict[str, float]] = {
     "synthetic-dhw-only.json": {"cpu_ratio": 2.7082, "peak_kib": 2686.0,
                                 "loop_cpu_ratio": 0.1838},
-    "install-away.json": {"cpu_ratio": 1064.6876, "peak_kib": 3740.0,
-                          "loop_cpu_ratio": 0.2503},
+    "install-away.json": {"cpu_ratio": 1064.6876, "peak_kib": 3740.0},
 }
 #: Runner classes, by the job's BLAS ruler: the median ``ref_ms`` over the
 #: fixture's runs in one job, its clean run and its three doubled arms
@@ -641,6 +644,32 @@ COST_RUNNER_CLASSES: dict[str, tuple[float, float]] = {
 #: ``COST_BUDGETS``.
 COST_CLASS_BUDGETS: dict[str, dict[str, dict[str, float]]] = {
     "synthetic-dhw-only.json": {c: {} for c in COST_RUNNER_CLASSES},
+}
+#: Gap separating ``loop_ref_ms`` runner classes in ``derive_loop_cost_classes``.
+COST_LOOP_CLASS_GAP_MS = 10.0
+#: Loop-only CI observations whose remaining ``COST_DRAWS`` columns (run, event,
+#: created, jobname, ref_ms, cpu_ratio, peak_kib) are not yet harvested.
+#: Each tuple is ``(job, fixture, loop_ref_ms, loop_cpu_ratio)``.
+COST_LOOP_ONLY_DRAWS: tuple[tuple[str, str, float, float], ...] = (
+    ("161885683758", "install-away.json", 81.76, 0.2685),  # PR #4982
+)
+#: ``loop_ref_ms`` runner classes derived by ``derive_loop_cost_classes`` for
+#: ``install-away.json`` (contiguous half-open ``[lo, hi)``, 5 % outer edges).
+COST_LOOP_RUNNER_CLASSES: dict[str, tuple[float, float]] = {
+    "lref83": (71.42, 107.2),
+    "lref116": (107.2, 125.11),
+    "lref133": (125.11, 142.38),
+    "lref159": (142.38, 182.56),
+}
+#: Per fixture and ``loop_ref_ms`` class, ``loop_cpu_ratio`` budgets derived by
+#: ``derive_loop_cost_classes`` (``cost_centre`` over each class's clean draws).
+COST_LOOP_CLASS_BUDGETS: dict[str, dict[str, dict[str, float]]] = {
+    "install-away.json": {
+        "lref83": {"loop_cpu_ratio": 0.3109},
+        "lref116": {"loop_cpu_ratio": 0.2749},
+        "lref133": {"loop_cpu_ratio": 0.2269},
+        "lref159": {"loop_cpu_ratio": 0.2261},
+    },
 }
 #: Every CI draw on record: one row per job, fixture and run (``clean`` or a
 #: doubled arm) with its rulers and figures, harvested from the ``tests /
@@ -996,21 +1025,71 @@ def fallback_budget(name: str, ref_ms: float) -> dict[str, float]:
             **(COST_CLASS_BUDGETS[name][borrowed] if borrowed else {})}
 
 
-def class_budget(name: str, ref_ms: float) -> tuple[dict[str, float] | None, list[str]]:
-    """``name``'s budget on the runner class ``ref_ms`` falls in. A ruler in no
-    band is graded against ``fallback_budget``, not refused: CI's runners draw
-    rulers between and below the bands (R10-REPLAY-COST-BUDGET round 2), and
-    the lane printed ``runner_notice`` for it. A non-finite ruler is refused."""
+def loop_runner_class(name: str, loop_ref_ms: float) -> str | None:
+    """The ``loop_ref_ms`` class of ``COST_LOOP_CLASS_BUDGETS[name]``, or None."""
+    keyed = COST_LOOP_CLASS_BUDGETS.get(name, {})
+    return next((c for c, (lo, hi) in COST_LOOP_RUNNER_CLASSES.items()
+                 if lo <= loop_ref_ms < hi and c in keyed), None)
+
+
+def loop_fallback_class(name: str, loop_ref_ms: float) -> str | None:
+    """Nearest outer ``loop_ref_ms`` class for a ruler outside all bands."""
+    keyed = COST_LOOP_CLASS_BUDGETS.get(name, {})
+    names = sorted((c for c in COST_LOOP_RUNNER_CLASSES if c in keyed),
+                   key=lambda c: COST_LOOP_RUNNER_CLASSES[c][0])
+    if not names:
+        return None
+    if loop_ref_ms < COST_LOOP_RUNNER_CLASSES[names[0]][0]:
+        return names[0]
+    return names[-1] if loop_ref_ms >= COST_LOOP_RUNNER_CLASSES[names[-1]][1] else None
+
+
+def loop_fallback_budget(name: str, loop_ref_ms: float) -> dict[str, float]:
+    """Fallback ``loop_ref_ms`` class budget when ``loop_ref_ms`` lies in no band."""
+    borrowed = loop_fallback_class(name, loop_ref_ms)
+    return dict(COST_LOOP_CLASS_BUDGETS[name][borrowed]) if borrowed else {}
+
+
+def loop_runner_notice(name: str, loop_ref_ms: float) -> str | None:
+    """Loud line for a ``loop_ref_ms`` ruler in no band, graded on the fallback."""
+    keyed = COST_LOOP_CLASS_BUDGETS.get(name)
+    if not keyed or not any(keyed.values()) or not math.isfinite(loop_ref_ms) \
+            or loop_runner_class(name, loop_ref_ms) is not None:
+        return None
+    return (f"WARNING loop runner class unknown: {name} loop_ref_ms {loop_ref_ms:.4g} "
+            f"lies in no band of COST_LOOP_RUNNER_CLASSES; graded on the FALLBACK budget "
+            f"{loop_fallback_budget(name, loop_ref_ms)} (borrowed from class "
+            f"{loop_fallback_class(name, loop_ref_ms)}); append this job's rows to "
+            "COST_DRAWS and re-derive the loop tables to admit it")
+
+
+def class_budget(name: str, ref_ms: float,
+                 loop_ref_ms: float | None = None) -> tuple[dict[str, float] | None, list[str]]:
+    """``name``'s budget on the runner class ``ref_ms`` (and ``loop_ref_ms``, when
+    keyed by loop class) falls in. A ruler in no band is graded against its
+    fallback budget; a non-finite ruler is refused."""
     keyed = COST_CLASS_BUDGETS.get(name)
+    loop_keyed = COST_LOOP_CLASS_BUDGETS.get(name)
+    base: dict[str, float] | None
     if keyed is None:
-        return COST_BUDGETS.get(name), []
-    if not math.isfinite(ref_ms):
-        return None, [f"runner class unknown: ref_ms {ref_ms} is not finite; "
-                      "no budget is assumed"]
-    runner = runner_class(name, ref_ms)
-    if runner is None:
-        return fallback_budget(name, ref_ms), []
-    return {**COST_BUDGETS.get(name, {}), **keyed[runner]}, []
+        base = dict(COST_BUDGETS[name]) if name in COST_BUDGETS else None
+    else:
+        if not math.isfinite(ref_ms):
+            return None, [f"runner class unknown: ref_ms {ref_ms} is not finite; "
+                          "no budget is assumed"]
+        runner = runner_class(name, ref_ms)
+        if runner is None:
+            base = fallback_budget(name, ref_ms)
+        else:
+            base = {**COST_BUDGETS.get(name, {}), **keyed[runner]}
+    if loop_keyed is not None:
+        if loop_ref_ms is None or not math.isfinite(loop_ref_ms):
+            return None, [f"loop runner class unknown: loop_ref_ms {loop_ref_ms} "
+                          "is not finite; no budget is assumed"]
+        lrunner = loop_runner_class(name, loop_ref_ms)
+        overlay = loop_fallback_budget(name, loop_ref_ms) if lrunner is None else loop_keyed[lrunner]
+        base = {**(base or {}), **overlay}
+    return base, []
 
 
 def job_rulers(costs: list[dict]) -> tuple[float, float]:
@@ -1045,17 +1124,22 @@ def job_cost(name: str, clean: dict, arms: dict[str, dict],
     doubled arm are held against that one budget. ``lines`` is what the lane
     prints for it, the loud fallback notice included."""
     ruler, loop_ruler = rulers
-    budget, refused = class_budget(name, ruler)
+    budget, refused = class_budget(name, ruler, loop_ref_ms=loop_ruler)
 
     def graded(cost: dict) -> list[str]:
         return refused or cost_offenders(pooled_figures(cost, loop_ruler), budget)
 
     notice = runner_notice(name, ruler)
+    loop_notice = loop_runner_notice(name, loop_ruler)
+    lcls = loop_runner_class(name, loop_ruler)
+    lcls_label = f", loop class {lcls}" if name in COST_LOOP_CLASS_BUDGETS else ""
     return {"ruler": ruler, "loop_ruler": loop_ruler, "class": runner_class(name, ruler),
+            "loop_class": lcls,
             "clean": graded(clean), "arms": {k: graded(c) for k, c in arms.items()},
             "lines": [f"graded on the job's rulers: ref_ms {ruler:.4g} (class "
-                      f"{runner_class(name, ruler)}), loop_ref_ms {loop_ruler:.4g}",
-                      *([notice] if notice else [])]}
+                      f"{runner_class(name, ruler)}), loop_ref_ms {loop_ruler:.4g}{lcls_label}",
+                      *([notice] if notice else []),
+                      *([loop_notice] if loop_notice else [])]}
 
 
 def _draw_rows(path: Path) -> list[dict[str, str]]:
@@ -1194,6 +1278,7 @@ def level_shift_offenders(draws: dict, created: dict[str, str], name: str,
     classes = cost_class_jobs(draws, name)
     metrics = sorted({
         *(k for b in COST_CLASS_BUDGETS.get(name, {}).values() for k in b),
+        *(k for b in COST_LOOP_CLASS_BUDGETS.get(name, {}).values() for k in b),
         *(k for k in COST_BUDGETS.get(name, {}) if k in ("cpu_ratio", "loop_cpu_ratio")),
     })
     out: list[str] = []
@@ -1264,6 +1349,38 @@ def derive_cost_classes(draws: dict, name: str, gap_ms: float = COST_CLASS_GAP_M
             for n, g in zip(names, groups):
                 keyed[n][key] = cost_centre(clean(g, key))
     return final_bands, keyed, flat
+
+
+def derive_loop_cost_classes(
+    draws: dict,
+    name: str,
+    gap_ms: float = COST_LOOP_CLASS_GAP_MS,
+    extra_draws: tuple[tuple[str, str, float, float], ...] = COST_LOOP_ONLY_DRAWS,
+) -> tuple[dict[str, tuple[float, float]], dict[str, dict[str, float]]]:
+    """Cut ``loop_ref_ms`` runner classes and ``loop_cpu_ratio`` budgets for ``name``.
+
+    Uses ``draw_rulers`` and ``pooled_figures`` over ``draws``, plus any
+    unharvested ``extra_draws`` tuples ``(job, fixture, loop_ref_ms, loop_cpu_ratio)``
+    whose job id is not yet in ``draws``. Returns ``(bands, keyed_budgets)``.
+    """
+    rulers = draw_rulers(draws)
+    seen_jobs = {j for (j, f), a in draws.items() if f == name and "clean" in a}
+    rows: list[tuple[float, float]] = [
+        (rulers[j][1], pooled_figures(a["clean"], rulers[j][1])["loop_cpu_ratio"])
+        for (j, f), a in draws.items()
+        if f == name and "clean" in a
+    ]
+    for job, fixture, loop_ref_ms, loop_ratio in extra_draws:
+        if fixture == name and job not in seen_jobs:
+            rows.append((loop_ref_ms, loop_ratio))
+    if not rows:
+        return {}, {}
+    groups = _gap_groups(rows, lambda t: t[0], gap_ms)
+    names = [f"lref{round(statistics.median(lr for lr, _ in g))}" for g in groups]
+    bands = dict(zip(names, _group_bands([[lr for lr, _ in g] for g in groups])))
+    keyed = {n: {"loop_cpu_ratio": cost_centre([v for _, v in g])}
+             for n, g in zip(names, groups)}
+    return bands, keyed
 
 
 def draw_rulers(draws: dict) -> dict[str, tuple[float, float]]:
@@ -1557,11 +1674,20 @@ def controls() -> list[tuple[str, bool, str]]:
         out += ([f"COST_CLASS_BUDGETS[{syn!r}] {class_budgets[syn]} is not the rule's {keyed}"]
                 if class_budgets[syn] != keyed else [])
         for name in budgets:
-            got = derive_cost_classes(draws, name)
+            metrics = ("cpu_ratio",) if name in COST_LOOP_CLASS_BUDGETS else ("cpu_ratio", "loop_cpu_ratio")
+            got = derive_cost_classes(draws, name, metrics=metrics)
             out += [f"COST_BUDGETS[{name!r}][{k!r}] {budgets[name].get(k)} is not the rule's {v}"
                     for k, v in got[2].items() if budgets[name].get(k) != v]
             out += [f"{name}: the rule keys {k} by class" for k in
                     {k for b in got[1].values() for k in b} if name not in class_budgets]
+            if name in COST_LOOP_CLASS_BUDGETS:
+                lbands, lkeyed = derive_loop_cost_classes(draws, name)
+                if COST_LOOP_RUNNER_CLASSES != lbands:
+                    out.append(f"COST_LOOP_RUNNER_CLASSES {COST_LOOP_RUNNER_CLASSES} is not the rule's {lbands}")
+                if COST_LOOP_CLASS_BUDGETS[name] != lkeyed:
+                    out.append(f"COST_LOOP_CLASS_BUDGETS[{name!r}] {COST_LOOP_CLASS_BUDGETS[name]} is not the rule's {lkeyed}")
+                out += [f"{name}: {k} is keyed both flat and by loop class" for k in budgets[name]
+                        if any(k in b for b in COST_LOOP_CLASS_BUDGETS[name].values())]
         return out + [f"{syn}: {k} is keyed both flat and by class" for k in budgets[syn]
                       if any(k in b for b in class_budgets[syn].values())]
 
@@ -1577,6 +1703,42 @@ def controls() -> list[tuple[str, bool, str]]:
          [o for n in nulls for o in n]
          if all(nulls) and any("both flat and by class" in o for o in nulls[2]) else [],
          table_offenders(COST_RUNNER_CLASSES, COST_CLASS_BUDGETS, COST_BUDGETS))
+    owner = "install-away.json"
+    owner_rulers = draw_rulers(draws)
+    owner_rows = [
+        (owner_rulers[j][1], pooled_figures(a["clean"], owner_rulers[j][1])["loop_cpu_ratio"],
+         a["clean"], owner_rulers[j])
+        for (j, f), a in draws.items() if f == owner and "clean" in a
+    ]
+    owner_rows += [(lr, val, {"ref_ms": 24.0, "loop_ref_ms": lr, "cpu_ratio": 900.0,
+                              "peak_kib": 2900.0, "loop_cpu_ratio": val}, (24.0, lr))
+                   for _, f, lr, val in COST_LOOP_ONLY_DRAWS if f == owner]
+    loop_clean_ok = []
+    loop_double_red = {}
+    for cls, (lo, hi) in COST_LOOP_RUNNER_CLASSES.items():
+        in_cls = [r for r in owner_rows if lo <= r[0] < hi]
+        loop_clean_ok.append(bool(in_cls) and all(
+            not job_cost(owner, r[2], {}, r[3])["clean"] for r in in_cls
+        ))
+        min_r = min(in_cls, key=lambda r: r[1])
+        doubled = {**min_r[2], "loop_cpu_ratio": min_r[2]["loop_cpu_ratio"] * 2.0}
+        got_d = job_cost(owner, doubled, {}, min_r[3])["clean"]
+        loop_double_red[cls] = any(
+            o.startswith("loop_cpu_ratio ") and "over its budget" in o for o in got_d
+        )
+    loop_fb_lo = min(lo for lo, _ in COST_LOOP_RUNNER_CLASSES.values()) / 2
+    loop_fb_hi = max(hi for _, hi in COST_LOOP_RUNNER_CLASSES.values()) * 2
+    loop_fb_ok = (
+        class_budget(owner, 24.0, loop_ref_ms=float("nan"))[0] is None
+        and class_budget(owner, 24.0, loop_ref_ms=None)[0] is None
+        and loop_runner_notice(owner, loop_fb_lo) is not None
+        and loop_runner_notice(owner, loop_fb_hi) is not None
+        and loop_runner_notice(owner, 81.76) is None
+    )
+    res.append(("control:cycle_cost:loop_classes",
+                all(loop_clean_ok) and all(loop_double_red.values()) and loop_fb_ok,
+                f"classes={list(COST_LOOP_RUNNER_CLASSES)} clean_ok={loop_clean_ok} "
+                f"2x_red={loop_double_red} fallback_ok={loop_fb_ok}"))
     # Every CI draw on record passes clean and fails each doubled arm on the
     # live flat tables. Border-crossing and fallback notices run under the
     # keyed table obtained when #3147 (3dd3697228) is omitted.

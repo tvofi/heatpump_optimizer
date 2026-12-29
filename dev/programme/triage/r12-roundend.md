@@ -431,3 +431,152 @@ All five `ACCEPT` groups have `gates_finders: false`, size `S`, and default mode
 - `origin/handoff/audit-r12-roster` (`b6b4b63c0a`, 231 groups): all briefs and carries scanned for `proposal|triage|round-end|12b|P-R12|P8\d\d`; diff vs `089bf39df7` touched 18 lines (3 groups moved to `in-progress`, 0 new proposals).
 - Open PRs checked (`gh pr list --state all --limit 15`, `gh pr view 4954/4955`): `#4954` touches only `ci_predict_import_roots.py` and `prepr_6d_arms.py` among related names; `#4955` edits `dev/governance/roles/fix-review.md` and `dev/governance/roles/proposal-triage.md` (sequenced in `P850`).
 - `dev/programme/triage/r11-roundend.md`: all 48 entries (`P801`-`P848`) enumerated; prior `ACCEPT`/`DEFER`/`LOG` items reconciled in `P856`-`P867`.
+
+---
+
+## Local Proposals Batch Addendum (P870-P882)
+
+Triaged at `4ca192859c` (`origin/handoff/r12-owner-merge-methods-r4` merged with `origin/main` `5420958c86d8`, after `#4961` landed all five prior repo-side ACCEPTs `P849`-`P852` and `P869`). Covers all 13 proposals recorded in the round-12 local proposals register (`P-R12-*.md`) that were outside the repository snapshot when `P849`-`P869` were written.
+
+### Summary Table (P870-P882)
+
+| ID | Register ID | Proposal | Measured uses & cost | Bar assessment | Verdict | Route / destination |
+|---|---|---|---|---|---|---|
+| P870 | `P-R12-REPLAN-CARBON-BATCHING` | First-class joined batches, speculative stacking, merge-queue cadence, batch-unit stamps (`stamp_every=4`, `claim_epoch`) in `tools/plan/replan.py` + `model_for()` string/dict/None handling in `tools/plan/group_costs.py` | Live R12 snapshot: `-150.9 h` closure inflation (`188.23 h -> 37.33 h`, `-80.2%` wall), `-64.7%` stamps (`17 -> 6`, zero split batches), `-49.2%` planned CI min (`7312.5 -> 3712.5`), fixes `group_costs.py` `AttributeError` crash (`exit 1 -> 0` on 69 groups) | Passes (>20%): eliminates 150+ h phantom schedule inflation and unblocks `group_costs.py` refit; offline deterministic, 0 new deps | `ACCEPT` | Built in `R12-OWNER-PROPOSAL-BUILD` (this branch) |
+| P871 | `P-R12-CI-RATCHET-JOBLESS-CANCELLED` | Exclude jobless completed `cancelled` CI push runs from `tests/ci_ratchet.py:_walk` like `startup_failure` | Run `51656845335` (`3ed50685`, `cancelled`, `total_count=0`) reddened required check `tests / ci-ratchet` on `main` (job `160216006818`, run `51808208228`) | Red required check on `main` bypasses P2 bar; 1-line fix + self-test + null controls; L5=1 | `ACCEPT` | Built in `R12-OWNER-PROPOSAL-BUILD` (this branch) |
+| P872 | `P-R12-CIPROXY-SELFTEST-CANCELLED` | Waive cancelled GitHub `instrument-self-tests` when exact-head signed `probe/ci-*` stand-in passed | Unblocked `#4975`, `#4972`, `#4961` (~90+ runner min and ~45 m wall saved) | Passes (>20%); already landed in `R12-OWNER-MERGE-METHODS` (`tools/audit/seat/merge_train.py:1123-1136`) | `ACCEPT` | Already landed in `R12-OWNER-MERGE-METHODS` (`b3f00d856d`) |
+| P873 | `P-R12-ROSTER-BATCH-PRS` | Match multi-group batch PR membership in tracked roster sync | Surfaced 25 stale batch-landed rows in one snapshot (`7 -> 32` of 195 rows), 0 extra API calls | Passes (>20%); already landed in `R12-OWNER-MERGE-METHODS` (`tools/audit/seat/roster_sync.py:257-333`) | `ACCEPT` | Already landed in `R12-OWNER-MERGE-METHODS` (`b3f00d856d`) |
+| P874 | `P-R12-ADMIN-MERGE-APPROVAL-AT-HEAD` | Require approval and verdict at live head in legacy `admin_merge.sh` | 1 dry-run mismatch (`#4935`); workaround held; tool retired at R13 cutover by `standing-merge.md` | Fails (0% forward gain): superseded by `R12-OWNER-MERGE-METHODS` (`merge_pr.sh` + `verify_app_verdict()`) | `REJECT` | Superseded by `R12-OWNER-MERGE-METHODS` |
+| P875 | `P-R12-cancel-superseded-race` | List main runs before reading `heads/main` tip in superseded-run canceller | 1 hit (`51573001971`, 2026-12-24) in out-of-tree local shell loop; tracked `tools/pr/cancel_superseded.py` never reads `heads/main` and derives `newest` from one listing | Fails (0% tracked defect): tracked `cancel_superseded.py` is already immune by design | `REJECT` | No tracked change needed (`cancel_superseded.py` already single-listing) |
+| P876 | `P-R12-batch-tree-check` | Compare tested tree against merged tree on cloud landing path | Local overlay ran tree check on batch heads | Covered by `R12-OWNER-MERGE-METHODS`: `merge_train.py` signs `hpo-bus ciproxy <pr> <tree>` and `batch_build.py` runs `merge-tree --write-tree` + `diff-tree` | `REJECT` | Covered by `R12-OWNER-MERGE-METHODS` |
+| P877 | `P-R12-ORCH-SESSION-HOOK` | Gate local `SessionStart`/`PostCompact` orchestrator liveness hook on `session_id` | Local multi-session marker overwrite in out-of-tree hook overlay | Out-of-tree local overlay (0 tracked files; `.claude/hooks/session-start.sh` carries only clone facts and `claimnotes` driver check) | `REJECT` | Out-of-tree local hook overlay |
+| P878 | `P-R12-PROOF-LOCKED` | Ignore `outcome=locked` passes in local `origin-scan` proof reader | Brief false `DOWN` while row lock held in out-of-tree overlay | Out-of-tree local overlay (`git ls-files '*proofs*'` returns 0 tracked files) | `REJECT` | Out-of-tree local overlay |
+| P879 | `P-R12-CLASS-OPEN-BLOCKS` | Track sibling-open blocks before/after fixer brief sibling-sweep paragraph | 3 instances on 2026-12-23 (`#4842`, `#4854`, `#4830`) prior to 05:50Z brief wording; proposal asks to measure at round end first | No instrument proposed until round-end counts are read | `LOG` | Round-end family root-cause measurement |
+| P880 | `P-R12-corpus-mirror-intermittent-mutant` | Investigate intermittent `"no answer is asked again"` mutant survival in `corpus_mirror.py --self-test` | 1 stand-in flake (`4857-07d9785d`, passed 2/2 on rerun); cause unestablished | Below bar (1 unestablished flake, no reproducer) | `LOG` | Reopen if a deterministic reproducer appears |
+| P881 | `P-R12-dependabot-contract-nightly-status` | Exempt non-required `tests / nightly-status` from blocking Dependabot PRs | Held `#4779`, `#4780`, `#4782`, `#4814` (2026-12-20..23) | Already landed on `main` in `fe4230e0ba` (`policy_lint.mjs:8111` filters via `owedReds`) | `REJECT` | Already landed on `main` (`fe4230e0ba`) |
+| P882 | `P-R12-refs-differ-only-in-case` | Refuse case-colliding refs at mint time; rename existing pairs post-round | 1 confirmed stamp fetch failure on case-insensitive checkout; workaround `--ref-format=reftable` active | Below >20% bar while workaround holds; `tools/pr/app_push.sh` is L5=4 (no patch) | `DEFER` | Post-round `origin` ref cleanup (re-evaluate if reftable fails) |
+
+### Rulings (P870-P882)
+
+## P870: First-class joined batches, speculative stacking, merge cadence, batch-unit stamps, and string-model support in `tools/plan/`
+
+Verdict: ACCEPT -> R12-OWNER-PROPOSAL-BUILD (built in this branch: `tools/plan/replan.py`, `tools/plan/group_costs.py`).
+Source: Round-12 local proposals register (`P-R12-REPLAN-CARBON-BATCHING.md`).
+Instances:
+- Live Round 12 snapshot (2026-12-28T19:00Z -> 19:35Z, 230 groups): unbatched `replan.py` projected `188.23 h` wall (`183.50 h` critical path, `48` merge batches, `7,312.5` CI min, `17` patch stamps splitting joined batches); batched/speculative model projected `37.33 h` wall (`-80.2%`), `31.19 h` critical path (`-152.3 h`), `27` batches (`-43.8%`), `3,712.5` CI min (`-49.2%`), `6` stamps (`-64.7%`, aligned with `RULINGS.md` 2026-11-09 3-5 PRs per patch stamp and zero split batches).
+- `tools/plan/group_costs.py` crashed with `AttributeError: 'str' object has no attribute 'get'` (`exit 1`) on Round 12 roster entries carrying string `"model": "opus"` (`R12-OWNER-PROCESS-FLOW-CARD`, `R12-OWNER-HOME-PATH`, `R12-OWNER-MERGE-METHODS`, `R12-OWNER-CARD-MODULES`, `R12-OWNER-DISINFECTION-CYCLE`); with `model_for()`, exits `0` across all 69 open groups.
+Cost: ~260 lines in `tools/plan/replan.py` (offline deterministic, stdlib-only, preserves `stamp_role` minor-on-feature and `groups`-mode backward compatibility, adds self-test arms and mutation proofs) and ~14 lines in `tools/plan/group_costs.py`; 0 new dependencies; 0 extra API calls; neither file is in `*_budgets.json`. L5 counts: `replan.py` 3 (4th change is a structural model redesign per L5, not a patch), `group_costs.py` 1.
+Binding: `build_plan()` / `build_round_plan()` accept optional `joined_batches`, `speculative`, `remerge_minutes`, `merge_cadence_minutes`, and `already_merged`, default `stamp_unit="batches"` and `stamp_every=4`, never split a joined batch across stamps, preserve `stamp_role` minor stamps for features, and enforce all invariants in `check_plan()`. `group_costs.py:model_for()` handles string, dict, and `None` model values. Controls: `replan.py --self-test` (including planted split-batch, speculative-inversion, and mutation proofs) and `group_costs.py --self-test` (string and `None` model entries).
+
+## P871: Exclude jobless completed `cancelled` CI push runs from `tests/ci_ratchet.py:_walk`
+
+Verdict: ACCEPT -> R12-OWNER-PROPOSAL-BUILD (built in this branch: `tests/ci_ratchet.py`).
+Source: Round-12 local proposals register (`P-R12-CI-RATCHET-JOBLESS-CANCELLED.md`).
+Instances:
+- Run `51656845335` (push of `3ed50685`, concluded `cancelled` with `total_count: 0`, superseded by `dc1c2124`) turned required check `tests / ci-ratchet` red on `main` (job `160216006818`, run `51808208228`: *"unread 10 consecutive times ... has no completed `tests / *` job"*).
+Cost: 1-line predicate update in `tests/ci_ratchet.py:_walk` plus 1 self-test loop entry; 0 s standing cost; L5 count on `tests/ci_ratchet.py` is 1; no `*_budgets.json` hit. Red required check on `main` bypasses the P2 bar.
+Binding: `_walk()` returns `None` when `not jobs and r.get("conclusion") in ("startup_failure", "cancelled")`. Null controls: jobless runs concluding `failure`, `success`, or `None` still refuse fail-closed (`tests/ci_ratchet.py --self-test`).
+
+## P872: Waive cancelled GitHub `instrument-self-tests` when exact-head signed ciproxy receipt passed
+
+Verdict: ACCEPT -> already landed in `R12-OWNER-MERGE-METHODS` (`b3f00d856d`, `tools/audit/seat/merge_train.py:1123-1136`).
+Source: Round-12 local proposals register (`P-R12-CIPROXY-SELFTEST-CANCELLED.md`).
+Instances:
+- 3 PRs blocked on 2026-12-28 (`#4975` at `25ceff98af60`, `#4972` at `d8fb904b53e4`, `#4961` at `7473c797ea7e`) after `governance / instrument-self-tests` concluded `cancelled`, costing ~90+ runner min and ~45 m wall without the waiver.
+Cost: Already paid in `R12-OWNER-MERGE-METHODS` (`merge_train.py` L5=6, zero additional diff here).
+Binding: When `t.introduced()` stops solely on a `cancelled` `instrument-self-tests` job while an exact-head signed `probe/ci-*` stand-in receipt passed and non-gate checks passed, record `selftests-waived-by-ciproxy` and continue; any `failure` conclusion or unsigned/missing stand-in stays fail-closed.
+
+## P873: Match multi-group batch PR membership in tracked roster sync
+
+Verdict: ACCEPT -> already landed in `R12-OWNER-MERGE-METHODS` (`b3f00d856d`, `tools/audit/seat/roster_sync.py:257-333`).
+Source: Round-12 local proposals register (`P-R12-ROSTER-BATCH-PRS.md`).
+Instances:
+- Single snapshot comparison (`e74b9ced5f3`, 195 rows): single-branch matching flagged 7 stale rows; batch-PR matching surfaced 32 stale rows (+25 batch-landed groups across `#4951`, `#4955`, `#4961`, `#4962`, `#4964`, `#4965`, `#4966`, `#4967`, `#4968`, `#4970`, `#4971`, `#4972`, `#4977`).
+Cost: Already paid in `R12-OWNER-MERGE-METHODS` (0 extra API calls; zero additional diff here).
+Binding: `roster_sync.py:batch_members_of()` and `resolve_batch_groups()` map `## What it holds` rows to roster groups and keep open follow-up PRs ahead of prior merged PRs.
+
+## P874: Require approval and verdict at live head in legacy `admin_merge.sh`
+
+Verdict: REJECT (superseded by `R12-OWNER-MERGE-METHODS`).
+Source: Round-12 local proposals register (`P-R12-ADMIN-MERGE-APPROVAL-AT-HEAD.md`).
+Instances:
+- 1 dry-run mismatch on `#4935` (`d678adf527` vs older approval/verdict at `abdbc16458`), held by orchestrator rule 15.
+Cost: Patching a retired tool yields 0% forward gain (<20% bar); `dev/governance/roles/standing-merge.md` retires `agy_cloud_admin_merge.py` / `admin_merge.sh` at Round 13 cutover in favour of `tools/pr/merge_pr.sh` and Three-Route Hybrid (`verify_app_verdict()` / `review_carry`).
+Binding: None (no patch to retired admin-merge script).
+
+## P875: Read `heads/main` tip after listing runs in superseded-run canceller
+
+Verdict: REJECT (no tracked code defect).
+Source: Round-12 local proposals register (`P-R12-cancel-superseded-race.md`).
+Instances:
+- 1 misplaced cancel on 2026-12-24 11:13Z (run `51573001971`) caused by an out-of-tree local shell loop reading `git/ref/heads/main` before listing runs.
+- Verified at `4ca192859c`: `tools/pr/cancel_superseded.py` (`main_arm()` / `main_plan()`) never reads `git/ref/heads/main`; it derives `newest` directly from the single `workflow_runs` listing (`git grep -n "git/ref" tools/pr/cancel_superseded.py` -> 0 hits).
+Cost: Adding code to an already immune tracked tool yields 0% gain.
+Binding: None (keep `tools/pr/cancel_superseded.py`'s single-listing design).
+
+## P876: Compare tested tree against merged tree on cloud landing path
+
+Verdict: REJECT (covered by `R12-OWNER-MERGE-METHODS`).
+Source: Round-12 local proposals register (`P-R12-batch-tree-check.md`).
+Instances:
+- Local batch-head tree check overlay built for Round 12 cloud stand-in batches.
+- Verified at `4ca192859c`: `tools/audit/seat/merge_train.py:831-854` signs and verifies `hpo-bus ciproxy <pr> <tree>` against the exact commit tree, and `tools/audit/seat/batch_build.py:197-206, 598-603, 724-727` checks `git merge-tree --write-tree` and `diff-tree` against `sha^{tree}`.
+Cost: Duplicating tree verification already landed in `R12-OWNER-MERGE-METHODS` adds machinery with 0% net gain.
+Binding: None (existing `merge_train.py` + `batch_build.py` tree checks govern).
+
+## P877: Gate local `SessionStart`/`PostCompact` orchestrator hook on `session_id`
+
+Verdict: REJECT (out-of-tree local hook overlay; zero tracked files affected).
+Source: Round-12 local proposals register (`P-R12-ORCH-SESSION-HOOK.md`).
+Instances:
+- Non-orchestrator local sessions triggered the out-of-tree `PostCompact` hook and overwrote local state files.
+- Verified at `4ca192859c`: tracked `.claude/hooks/session-start.sh` checks only shallow clone state, `merge.claimnotes.driver`, and branch name; `PostCompact` and orchestrator session markers are out-of-tree harness state.
+Cost: Tracking host-local session-id state in the repository adds machinery outside repository scope.
+Binding: None.
+
+## P878: Ignore `outcome=locked` passes in local `origin-scan` proof reader
+
+Verdict: REJECT (out-of-tree local overlay; zero tracked files affected).
+Source: Round-12 local proposals register (`P-R12-PROOF-LOCKED.md`).
+Instances:
+- Held row locks recorded `outcome=locked` in local beat logs, momentarily reading `DOWN` until the next pass.
+- Verified at `4ca192859c`: `git ls-files '*proofs*'` returns 0 hits.
+Cost: Target script is not tracked in the repository.
+Binding: None.
+
+## P879: Track class-open review blocks before and after fixer brief sibling-sweep paragraph
+
+Verdict: LOG (measurement owed before any instrument is proposed).
+Source: Round-12 local proposals register (`P-R12-CLASS-OPEN-BLOCKS.md`).
+Instances:
+- 3 review blocks on 2026-12-23 (`#4842` at `24f868b2`, `#4854` at `28028f37`, `#4830` at `e7631e9a`), all authored before the 05:50Z brief addition requiring a sibling-sweep table.
+Cost: 0 machinery cost; proposal explicitly requests reading before/after round-end counts before proposing any instrument.
+Binding: Record before/after counts in the round-end root-cause review; propose an instrument only if post-paragraph class-open rate remains above bar.
+
+## P880: Investigate intermittent `"no answer is asked again"` mutant survival in `corpus_mirror.py --self-test`
+
+Verdict: LOG (single unestablished flake; below >20% bar).
+Source: Round-12 local proposals register (`P-R12-corpus-mirror-intermittent-mutant.md`).
+Instances:
+- 1 stand-in failure (`4857-07d9785d`, 2026-12-23) that passed `rc=0` twice on immediate reruns; root cause not established.
+Cost: Patching `tools/audit/seat/corpus_mirror.py` without a deterministic reproducer risks churn for <1% observed failure rate.
+Binding: Reopen with a deterministic reproducer if a second instance occurs.
+
+## P881: Exempt non-required `tests / nightly-status` from blocking Dependabot PRs
+
+Verdict: REJECT (already landed on `main`).
+Source: Round-12 local proposals register (`P-R12-dependabot-contract-nightly-status.md`).
+Instances:
+- Held `#4779`, `#4780`, `#4782`, `#4814` red on 2026-12-20..23 before the fix landed.
+- Verified at `4ca192859c`: commit `fe4230e0ba` (*"policy_lint: a Dependabot head answers the owed reds only"*) already landed the exact exemption at `tools/policy/policy_lint.mjs:8111` (`owedReds(red, required, ...)`).
+Cost: 0 (already fixed on `main`).
+Binding: None.
+
+## P882: Refuse case-colliding refs at mint time and rename existing pairs post-round
+
+Verdict: DEFER (post-round `origin` ref cleanup; workaround active and target script at L5=4).
+Source: Round-12 local proposals register (`P-R12-refs-differ-only-in-case.md`).
+Instances:
+- 1 confirmed stamp failure on 2026-12-23 (`git fetch origin --tags` on case-insensitive macOS checkout due to `design/R12-NZONE-PHYSICS` vs `design/r12-nzone-physics`); workaround `--ref-format=reftable` eliminated recurrence.
+Cost: `tools/pr/app_push.sh` has L5=4 changes since `v11.0.0` (a patch triggers L5 retire/simplify/redesign), and renaming existing `origin` ref pairs is explicitly a post-round operation.
+Binding: Re-evaluate during post-round `origin` ref cleanup or if a reftable checkout hits a case-collision failure.

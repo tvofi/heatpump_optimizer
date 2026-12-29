@@ -51,8 +51,8 @@ against a document that is CORRECT.
     RESULT claims_false=0
     RESULT claims_stale=0
     RESULT claims_unverifiable=2    (1 with --links; the checker runs the default)
-    RESULT config_defaults_compared=104
-    RESULT config_ranges_compared=110   (111 before the setup screen's COP-loss row left docs/configuration.md: the field is options-only)
+    RESULT config_defaults_compared=106
+    RESULT config_ranges_compared=112   (111 before the setup screen's COP-loss row left docs/configuration.md: the field is options-only)
     RESULT arch_map_missing=0
     RESULT arch_map_phantom=0
     RESULT ha_importers_unnamed=0
