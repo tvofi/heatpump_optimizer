@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/config_flow.py:HeatPumpOptimizerOptionsFlow._plumbing_errors BOOLOP 0aafcf81",
+  "killed_by": "tests/config_flow_steps.py",
+  "old": "        if params.one_store and params.buffer_max_temp < params.dhw_setpoint:",
+  "reason": "Recorded by mutation_table.py --pin-killed at 888fc080abaf (zero prod diff to 1ef376fac9): BOOLOP killed by tests/config_flow_steps.py."
+}

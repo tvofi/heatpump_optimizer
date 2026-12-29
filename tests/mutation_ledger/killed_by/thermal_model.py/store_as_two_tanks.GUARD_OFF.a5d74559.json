@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:store_as_two_tanks GUARD_OFF a5d74559",
+  "killed_by": "tests/config_flow_steps.py",
+  "old": "    if not (flag and old.dhw_enabled and old.buffer_is_store and not old.dhw_coil_active):",
+  "reason": "Recorded by mutation_table.py --pin-killed at 888fc080abaf (zero prod diff to 1ef376fac9): GUARD_OFF killed by tests/config_flow_steps.py."
+}
