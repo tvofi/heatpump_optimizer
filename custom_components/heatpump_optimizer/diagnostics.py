@@ -424,6 +424,8 @@ _VIEWS: tuple[tuple[str, Callable[[Any], Any]], ...] = (
     # Why the observed-COP sensor has nothing yet: it is unavailable then, and
     # Home Assistant hides an unavailable entity's attributes.
     ("cop_learner", lambda c: accuracy.diagnostics_view(c.measured_cop, c.thermal_params, c.accuracy.draw)),
+    # What the emitters behind a valve were found to take, and why that stands still.
+    ("emitters", lambda c: c._learned.emitter_diagnostics()),
     # The pump's fault codes, start and end: null with no fault source configured.
     ("fault_log", lambda c: fault_log.diagnostics_view(c.entry)),
     # #3862: the switch as held, and whether it lifts the block (False with detection off).

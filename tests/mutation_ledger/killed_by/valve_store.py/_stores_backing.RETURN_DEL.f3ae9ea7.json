@@ -1,6 +1,12 @@
 {
+<<<<<<<< HEAD:tests/mutation_ledger/killed_by/valve_store.py/_stores_backing.RETURN_DEL.f3ae9ea7.json
   "anchor": "custom_components/heatpump_optimizer/valve_store.py:_stores_backing RETURN_DEL f3ae9ea7",
   "killed_by": "tests/guard_pins.py",
   "old": "    return backed, wood_draw, q_wood_loss",
+========
+  "anchor": "custom_components/heatpump_optimizer/valve_store.py:_two_zone_nodes RETURN_DEL 130aaa58",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    return slot[0], slot[1]",
+>>>>>>>> origin/handoff/r13-nzone-p5-v1:tests/mutation_ledger/killed_by/valve_store.py/_two_zone_nodes.RETURN_DEL.130aaa58.json
   "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
 }

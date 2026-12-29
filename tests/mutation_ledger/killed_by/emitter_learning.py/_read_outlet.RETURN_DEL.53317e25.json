@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/emitter_learning.py:_read_outlet RETURN_DEL 53317e25",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    return outlet, outlet.problem != \"not_configured\" and outlet.ok_value is not None",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=3."
+}

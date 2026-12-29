@@ -926,17 +926,27 @@ def setpoint_sweep(
     }
 
 
+def quantile_window_targets(draw_stats: Any, labels: Any) -> dict[str, tuple[float, int]] | None:
+    """Per-window learned p90 draw targets and sample counts for configured DHW windows."""
+    table: dict[str, tuple[float, int]] = {}
+    for label in labels:
+        count = draw_stats.count(label)
+        p90 = draw_stats.quantile(label, 0.9)
+        if count > 0 and p90 is not None:
+            table[label] = (p90, count)
+    return table or None
 async def async_wait_for_dhw_keys(learner: DhwProfileLearner, keys: Collection[str]) -> None:
     """Wait for startup profile read when ``keys`` touches DHW cooling or tank volume."""
     if CONF_DHW_COOLING_RATE in keys or "dhw_tank_volume" in keys:
         await learner.async_wait_for_read()
 
 
-async def async_apply_dhw_param_edit(learner: DhwProfileLearner, prior_volume: float, new_volume: float, params: Mapping[str, Any]) -> None:
-    """Reset standby cooling after a service edit to cooling rate or tank volume."""
+def apply_dhw_param_edit(learner: DhwProfileLearner, prior_volume: float, new_volume: float, params: Mapping[str, Any]) -> bool:
     if CONF_DHW_COOLING_RATE in params:
         learner.standby.reset(float(params[CONF_DHW_COOLING_RATE]))
-        await learner.async_save_profile()
-    elif "dhw_tank_volume" in params and new_volume != prior_volume:
+        return True
+    if "dhw_tank_volume" in params and new_volume != prior_volume:
         learner.standby.reset(learner.standby.configured)
-        await learner.async_save_profile()
+        return True
+    return False
+

@@ -1,0 +1,12 @@
+{
+<<<<<<<< HEAD:tests/mutation_ledger/killed_by/valve_store.py/zone_bypasses_valve.RETURN_DEL.0f39dd43.json
+  "anchor": "custom_components/heatpump_optimizer/valve_store.py:zone_bypasses_valve RETURN_DEL 0f39dd43",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    return any(group.bypasses_valve for group in p.zones)",
+========
+  "anchor": "custom_components/heatpump_optimizer/valve_store.py:ValveCurveShift.current RETURN_DEL 216f20ce",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        return self.shift_k",
+>>>>>>>> origin/handoff/r13-nzone-p5-v1:tests/mutation_ledger/killed_by/valve_store.py/ValveCurveShift.current.RETURN_DEL.216f20ce.json
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

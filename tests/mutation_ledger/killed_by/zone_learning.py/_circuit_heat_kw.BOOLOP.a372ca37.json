@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/zone_learning.py:_circuit_heat_kw BOOLOP a372ca37",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    node = nodes[c.zone] if c.kind == floor_kind and c.slab is not None else air",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`node = nodes[c.zone] if c.kind == floor_kind or c.slab is not None else air`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

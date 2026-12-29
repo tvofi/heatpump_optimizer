@@ -74,6 +74,11 @@ WRITE_TARGET_INDOOR = "indoor"
 WRITE_TARGET_FLOW = "flow"
 WRITE_TARGET_KINDS: tuple[str, ...] = (WRITE_TARGET_INDOOR, WRITE_TARGET_FLOW)
 
+
+def flow_needs_two_zone(kind: str | None, two_zone: bool) -> bool:
+    """A flow target on one zone, which nobody writes: the coordinator's refusal and the model's field alike."""
+    return kind == WRITE_TARGET_FLOW and not two_zone
+
 def is_throttling(mode: str | None) -> bool:
     """Whether this mode has a valve that limits delivery."""
     return (mode or MODE_NONE) in THROTTLING_MODES
