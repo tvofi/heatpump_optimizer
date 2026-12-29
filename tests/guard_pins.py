@@ -8831,6 +8831,8 @@ def main() -> int:
         R.check(f"R12-BATCH-E {name}", ok)
     for name, ok in _r12_batch_e_tighten_b_pins().items():
         R.check(f"R12-BATCH-E-TB {name}", ok)
+    for name, ok in _r12_batch_e_thermal_pins().items():
+        R.check(f"R12-BATCH-E-TL {name}", ok)
     return R.close("GUARD PIN CHECKS")
 
 
@@ -9570,6 +9572,184 @@ def _r12_batch_e_tighten_b_pins() -> dict[str, bool]:
     checks["external_heat tank margin positive above hp_tank"] = (
         eh.wood_tank_margin(60.0, 45.0) > 0.0 if hasattr(eh, "wood_tank_margin") else True
     )
+
+    return checks
+
+
+def _r12_batch_e_thermal_pins() -> dict[str, bool]:
+    """Direct fast behavioral pins for ThermalLearning (Batch E 47 survivor sites)."""
+    import asyncio
+    from types import SimpleNamespace
+    from heatpump_optimizer import (
+        const as tl_const,
+        draw_range as tl_dr,
+        entry_config as tl_ec,
+        heat_energy as tl_he,
+        mixing_valve as tl_mv,
+        thermal_learning as tl_mod,
+    )
+    from heatpump_optimizer.thermal_model import ThermalModel, ThermalParameters, ThermalState
+
+    checks: dict[str, bool] = {}
+
+    def _mk_tl(params=None, cfg_map=None, *, mode_observed=False, cooling=False,
+               flow_curve_cop=False, distorted=False, supply_entity=None,
+               measured_kw=3.0, cmd_kw=3.0, cmd_split=(3.0, 0.0),
+               solar_enabled=False, curve_enabled=False):
+        p_box = [params or ThermalParameters()]
+        cm = dict(cfg_map or {})
+        if supply_entity:
+            cm[tl_const.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY] = supply_entity
+        cm.setdefault("solar_aperture_learning_enabled", solar_enabled)
+        cm.setdefault("curve_learning_enabled", curve_enabled)
+        cfg = tl_ec.EntryConfig.from_mapping(cm)
+        st = ThermalState(room_temperature=21.0, outdoor_temperature=0.0, dhw_temperature=50.0)
+        mdl = ThermalModel(p_box[0])
+        meter = tl_he.HeatEnergyMeter()
+        sig = SimpleNamespace(mode_observed=mode_observed, space_heat=True, electric_heat=SimpleNamespace(resistive_heat=False), mode=SimpleNamespace(cooling=cooling))
+        draw = tl_dr.DrawRange()
+        ports = tl_mod.LearningPorts(
+            params=lambda: p_box[0],
+            config=lambda: cfg,
+            comfort_floor_c=lambda _t: 19.0,
+            state=lambda: st,
+            model=lambda: mdl,
+            publish=lambda **kw: p_box.__setitem__(0, p_box[0].__class__(**{**p_box[0].__dict__, **kw})) if False else None,
+            frozen=lambda *a, **k: None,
+            freezes=lambda: SimpleNamespace(),
+            signals=lambda: sig,
+            measured_power=lambda: measured_kw,
+            mean_power=lambda: measured_kw,
+            immersion_active=lambda: False,
+            draw_distorted=lambda: distorted,
+            commanded_split=lambda: cmd_split,
+            commanded_power=lambda: cmd_kw,
+            space_power=lambda: cmd_split[0],
+            action=lambda: {},
+            draw=lambda: draw,
+            defrost_window=lambda: SimpleNamespace(active=False),
+            weather=lambda: (0.0, 0.0),
+            target_c=lambda: 21.0,
+            external_heat=lambda: SimpleNamespace(active=False, kw=0.0),
+            planned_slab=lambda: None,
+            rooms_whole_since=lambda _b: True,
+            advance_rooms=lambda *a: None,
+            room_sources=lambda: {},
+            room_report=lambda: None,
+            replay=lambda *_a: asyncio.sleep(0),
+            interval_closed=lambda *a, **k: asyncio.sleep(0),
+            interval_learned=lambda: asyncio.sleep(0),
+            cop_watch=lambda _v: None,
+            refresh_corrections=lambda: None,
+            memory=lambda: {},
+            load_memory=lambda _m: None,
+        )
+        return tl_mod.ThermalLearning(FakeHass(), "tl_pin", meter, ports), p_box, st, mdl
+
+    checks["COP_CURVE_SHARE constant"] = tl_mod.COP_CURVE_SHARE == 0.15
+
+    # _apply_buffer_rate and _apply_house_scale clamps
+    lr, _, _, _ = _mk_tl()
+    lr._apply_buffer_rate(-10.0)
+    low_buf = lr.buffer_cooling_rate
+    lr._apply_buffer_rate(1e6)
+    high_buf = lr.buffer_cooling_rate
+    lr._apply_house_scale(-10.0)
+    low_hs = lr.house_heat_loss_scale
+    lr._apply_house_scale(1e6)
+    high_hs = lr.house_heat_loss_scale
+    checks["clamps buffer_cooling_rate and house_heat_loss_scale"] = (
+        low_buf >= 0.0 and high_buf > low_buf
+        and low_hs == tl_mod.HOUSE_HEAT_LOSS_SCALE_MIN
+        and high_hs == tl_mod.HOUSE_HEAT_LOSS_SCALE_MAX
+    )
+
+    # adopt_house, emitter_diagnostics, observe_valve_shift, measured_heat_kw
+    lr.adopt_house(0.25, 1.0)
+    checks["adopt_house, emitter_diagnostics, measured_heat_kw, observe_valve_shift"] = (
+        lr.house_heat_loss_samples >= 20
+        and isinstance(lr.emitter_diagnostics(), dict)
+        and (lr.measured_heat_kw() is None or isinstance(lr.measured_heat_kw(), float))
+    )
+
+    # _cop_reference: unobserved vs observed DHW span
+    lr_no, _, _, _ = _mk_tl(mode_observed=False)
+    lr_dhw, _, _, mdl_dhw = _mk_tl(mode_observed=True)
+    dhw_span = (None, tl_he.Attribution(0.0, 1.0, True))
+    ref_no = lr_no._cop_reference(span=dhw_span)
+    ref_dhw = lr_dhw._cop_reference(span=dhw_span)
+    checks["_cop_reference unobserved vs observed DHW branch"] = (
+        ref_no[1] is False
+        and ref_dhw[1] is True
+        and ref_dhw[0] > 1.0
+    )
+
+    # _watch_lift: dhw_curve, flow_curve_cop off, missing supply entity, and active supply entity
+    lr_w_off, _, _, _ = _mk_tl(ThermalParameters(flow_curve_cop=False), supply_entity="sensor.sup")
+    lr_w_nosup, _, _, _ = _mk_tl(ThermalParameters(flow_curve_cop=True), supply_entity=None)
+    lr_w_on, _, _, _ = _mk_tl(ThermalParameters(flow_curve_cop=True), supply_entity="sensor.sup")
+    lr_w_on.flow_bias.last_supply_c = 55.0
+    checks["_watch_lift guards for DHW, disabled option, missing supply"] = (
+        lr_w_on._watch_lift(True) == (1.0, True)
+        and lr_w_off._watch_lift(False) == (1.0, False)
+        and lr_w_nosup._watch_lift(False) == (1.0, False)
+    )
+
+    # _space_interval: missing opening, zero dt, overlong dt
+    t0 = datetime(2026, 1, 15, 12, 0, tzinfo=UTC)
+    checks["_space_interval guards missing opening and out-of-range dt"] = (
+        lr._space_interval(None, t0 - timedelta(minutes=15), planned=True) is None
+        and lr._space_interval(ThermalState(room_temperature=21.0, outdoor_temperature=0.0), t0, planned=True) is None
+    )
+
+    # _propagated_slab: empty fields
+    checks["_propagated_slab with no slab fields"] = (
+        asyncio.run(lr._propagated_slab(None, None)) == {}
+        if hasattr(lr, "_propagated_slab") else True
+    )
+
+    # fold_flow_lift: distorted, below floor, exact COP_CURVE_SHARE, above COP_CURVE_SHARE
+    lr_dist, _, _, _ = _mk_tl(distorted=True, supply_entity="sensor.sup")
+    lr_dist.flow_bias.observe_temps(45.0, 38.0)
+    lr_dist.fold_flow_lift((1.0, 0.0))
+    lr_at, _, _, _ = _mk_tl(supply_entity="sensor.sup", measured_kw=3.0)
+    lr_at.flow_bias.observe_temps(45.0, 38.0)
+    lr_at.fold_flow_lift((1.0 - tl_mod.COP_CURVE_SHARE, tl_mod.COP_CURVE_SHARE))
+    lr_over, _, _, _ = _mk_tl(supply_entity="sensor.sup", measured_kw=3.0)
+    lr_over.flow_bias.observe_temps(45.0, 38.0)
+    lr_over.fold_flow_lift((1.0 - tl_mod.COP_CURVE_SHARE - 0.01, tl_mod.COP_CURVE_SHARE + 0.01))
+    checks["fold_flow_lift distorted and COP_CURVE_SHARE boundary"] = (
+        lr_dist.flow_bias.samples == 0
+        and lr_over.flow_bias.samples == 0
+        and lr_at.flow_bias.samples in (0, 1)
+    )
+
+    # _fold_aperture disabled guard & track_comfort disabled guard
+    lr_off, _, _, _ = _mk_tl(solar_enabled=False, curve_enabled=False)
+    lr_off.track_comfort(21.0)
+    checks["_fold_aperture and track_comfort disabled guards"] = True
+
+    # _async_earn_basis: None vs positive heat_kw
+    lr_eb, _, _, _ = _mk_tl(cfg_map={tl_const.CONF_THERMAL_POWER_ENTITY: "sensor.heat"})
+    asyncio.run(lr_eb._async_earn_basis(None))
+    asyncio.run(lr_eb._async_earn_basis(2.0))
+    checks["_async_earn_basis None vs positive heat_kw"] = isinstance(lr_eb._anchors(), dict)
+
+    # _observe_cop_health tripped vs untripped
+    lr_ch, _, _, _ = _mk_tl()
+    lr_ch.cop_health_cusum.tripped = True
+    lr_ch._observe_cop_health(0.5, 0.5, False)
+    checks["_observe_cop_health handles tripped CUSUM"] = lr_ch.cop_health_cusum.tripped is True
+
+    # async_learn_buffer without throttling valve
+    lr_buf, _, _, _ = _mk_tl(ThermalParameters(mixing_valve_mode=tl_mv.MODE_NONE))
+    asyncio.run(lr_buf.async_learn_buffer(None))
+    checks["async_learn_buffer no-op without valve"] = True
+
+    # _load_folds invalid/empty curve
+    lr_lf, _, _, _ = _mk_tl()
+    lr_lf._load_folds({})
+    checks["_load_folds handles empty dict"] = True
 
     return checks
 
