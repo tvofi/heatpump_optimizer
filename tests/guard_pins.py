@@ -8969,6 +8969,8 @@ def main() -> int:
         R.check(f"BRC-FINAL {name}", ok)
     for name, ok in _brc_sweep30_pins().items():
         R.check(f"BRC-S30 {name}", ok)
+    for name, ok in _brc_zero22_pins().items():
+        R.check(f"BRC-Z22 {name}", ok)
     return R.close("GUARD PIN CHECKS")
 
 
@@ -11483,6 +11485,40 @@ def _brc_sweep30_pins() -> dict[str, bool]:
     ct_a = zs.comfort_terms(np.array([[[20.5]]]), (np.array([21.0]), np.array([21.0]), np.array([23.0]), np.array([1.0])), (NS(cost_weight=1.0, name="m", index=0, is_main=True),), 1.0, (1.0, 1.0), width=-2.0)
     ct_b = zs.comfort_terms(np.array([[[20.5]]]), (np.array([21.0]), np.array([21.0]), np.array([23.0]), np.array([1.0])), (NS(cost_weight=1.0, name="m", index=0, is_main=True),), 1.0, (1.0, 1.0), width=0.0)
     out["zone_solver.comfort_terms half clamp"] = bool(np.allclose(ct_a[0], ct_b[0])) and float(ct_a[0][0]) > 0.0
+    return out
+
+
+def _brc_zero22_pins() -> dict[str, bool]:
+    from types import SimpleNamespace as NS
+    from unittest import mock
+    import numpy as np
+    from heatpump_optimizer import optimizer as opt, thermal_model as tm
+    out: dict[str, bool] = {}
+    # optimizer:1680 GUARD_OFF (dhw_charge_below > 0 produces store_below_kw array)
+    p_cb = tm.ThermalParameters(dhw_enabled=True, one_store=True, dhw_charge_below=0.2, buffer_tank_volume=300.0, dhw_tank_volume=100.0, mixing_valve_mode="manual")
+    m_cb = tm.ThermalModel(p_cb)
+    w_cb = tm.WeatherSeries(outdoor_temps=[0.0, 0.0])
+    w_out = opt._with_dhw_power(w_cb, [1.0, 0.0], m_cb)
+    out["optimizer._with_dhw_power nonzero charge_below"] = w_out.store_below_kw is not None
+    # optimizer:5741 GUARD_OFF (include_dhw=True visits dhw tank)
+    o_cb = opt.HeatPumpOptimizer(m_cb, opt.OptimizationConfig())
+    st_cb = tm.ThermalState()
+    seen_tanks = []
+    with mock.patch.object(opt, "_capped_value", side_effect=lambda v, c, s: (seen_tanks.append(s) or v)):
+        o_cb._deferred_energy_cost(st_cb, st_cb, np.array([1.0]), np.array([0.0]), include_dhw=True)
+    out["optimizer._deferred_energy_cost include_dhw=True"] = "dhw" in seen_tanks
+    # thermal_model:3603 GUARD_OFF (apart not None returned directly)
+    sent = ("apart_sentinel",)
+    with mock.patch.object(tm, "uncoupled_dhw_tracks", return_value=sent):
+        got_t = m_cb.simulate_trajectory_with_dhw(st_cb, np.zeros(1), np.zeros(1), w_cb, dt_hours=1.0, dhw_draw_rates=np.zeros(1))
+    out["thermal_model apart sentinel"] = got_t is sent
+    # thermal_model:3619 GUARD_OFF (pump_max_outlet_c calls outlet_bounded_kw)
+    p_mo = tm.ThermalParameters(dhw_enabled=True, pump_max_outlet_c=50.0)
+    m_mo = tm.ThermalModel(p_mo)
+    ob_called = []
+    with mock.patch.object(tm, "uncoupled_dhw_tracks", return_value=None), mock.patch.object(tm, "outlet_bounded_kw", side_effect=lambda *a: (ob_called.append(True) or a[2])):
+        m_mo.simulate_trajectory_with_dhw(st_cb, np.zeros(1), np.array([0.5]), tm.WeatherSeries(outdoor_temps=[0.0]), dt_hours=1.0, dhw_draw_rates=np.zeros(1))
+    out["thermal_model pump_max_outlet_c bounded"] = bool(ob_called)
     return out
 
 if __name__ == "__main__":
