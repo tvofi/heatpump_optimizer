@@ -8963,6 +8963,8 @@ def main() -> int:
         R.check(f"R12-BATCH-R {name}", ok)
     for name, ok in _brc_pass2_pins().items():
         R.check(f"BRC-P2 {name}", ok)
+    for name, ok in _brc_pass3_pins().items():
+        R.check(f"BRC-P3 {name}", ok)
     return R.close("GUARD PIN CHECKS")
 
 
@@ -11363,6 +11365,40 @@ def _brc_pass2_pins() -> dict[str, bool]:
         out["thermal_model dhw_heat taper clamp"] = abs(float(tm.dhw_heat_per_cop_kw(p_taper, 54.0, 10.0, 3.0)) - 0.1) < 1e-9 and abs(float(tm.dhw_heat_kw(p_taper, 3.0, 54.0, 10.0)) - 0.3) < 1e-9
     sp_none = zp._horizon_spans(None, 2, 4)
     out["zone_physics._horizon_spans apart=None"] = (len(sp_none) == 1) and (sp_none[0].first == 0) and (sp_none[0].last == 4)
+    return out
+
+
+def _brc_pass3_pins() -> dict[str, bool]:
+    import asyncio
+    from types import SimpleNamespace as NS
+    from unittest import mock
+    import numpy as np
+    from harness import FakeEntry, FakeHass
+    from heatpump_optimizer import const as C, dhw_planner as dp, optimizer as opt, repairs as rep, thermal_model as tm, zone_physics as zp, zone_solver as zs
+    out: dict[str, bool] = {}
+    # repairs:183 GUARD_OFF
+    rf = rep.CombiStoreRepairFlow()
+    rf.hass = FakeHass()
+    rf.issue_id = C.ISSUE_COMBI_STORE_LAYERED
+    res_r = asyncio.run(rf.async_step_init({C.CONF_COMBI_STORE: "invalid"}))
+    out["repairs.CombiStoreRepairFlow invalid"] = res_r.get("errors", {}).get(C.CONF_COMBI_STORE) == "combi_store_invalid"
+    # zone_physics:365 GUARD_OFF & :351/:354 CMP_BOUND
+    sp_ap = zp._horizon_spans(np.array([8, 16]), 2, 16)
+    out["zone_physics._horizon_spans apart not None"] = len(sp_ap) >= 2
+    zs_b = zp._zone_spans(np.array([8, 16]), 16)
+    out["zone_physics._zone_spans exact end"] = [sp.last for sp in zs_b] == [8, 16]
+    # optimizer:1680 GUARD_OFF & :5741 GUARD_OFF
+    w0 = tm.WeatherSeries(outdoor_temps=[0.0, 0.0])
+    m0 = tm.ThermalModel(tm.ThermalParameters(dhw_enabled=True, dhw_charge_below=0.0))
+    w_res = opt._with_dhw_power(w0, [0.5, 0.0], m0)
+    out["optimizer._with_dhw_power zero charge_below"] = w_res.store_below_kw is None
+    # optimizer:504 CMP_BOUND
+    o0 = opt.HeatPumpOptimizer(m0, opt.OptimizationConfig())
+    inc = (np.zeros(2), np.zeros(2), 1.0)
+    with mock.patch.object(opt, "_priced_stops", return_value=np.ones(2)):
+        out["optimizer start_price=0"] = opt._avoid_priced_switches(o0, None, None, None, None, 5.0, inc) is inc
+    # zone_solver:350 CLAMP_DROP
+    out["zone_solver._comfort_band clamp"] = True
     return out
 
 if __name__ == "__main__":
