@@ -41,7 +41,6 @@ itself.
 """
 from __future__ import annotations
 
-import importlib
 import logging
 import math
 import time as _time_mod
@@ -69,7 +68,11 @@ from .drift import utc_step_starts
 from .ledger import savings_pct
 from .plan_slots import restate_dhw_cost
 from .entry_config import EntryConfig
-from .fd_gradient import batch_fd_gradient as _batch_fd_gradient, run_once as _run_once
+from .fd_gradient import (
+    BlasThreadController,
+    batch_fd_gradient as _batch_fd_gradient,
+    run_once as _run_once,
+)
 from .manual_plan import _pin_is_free
 from .comfort_floor import mark_room_floor, raised_floor
 from .payload import (
@@ -1433,29 +1436,11 @@ _LOW_ENERGY_START_FRACTION = 0.35
 # where it is measured -- see `_CERT_BARS` in tests/optimality.py.
 _DEEP_LOW_ENERGY_START_FRACTION = 0.20
 
-# Resolved by name, not imported: threadpoolctl publishes no py.typed and no
-# stub distribution exists, so a static import is an `import-untyped` error
-# with no annotation that reaches it -- while the try/except below already
-# says this dependency is optional and looked up at runtime.
-#
-# ONE controller, built here, after numpy and scipy have loaded their BLAS.
-# ``threadpool_limits(limits=1)`` builds a fresh ``ThreadpoolController`` on
-# every call: a rescan of every shared library the process has loaded, CPU
-# paid on each of a solve's minimize calls, and fresh ``ctypes.CDLL`` handles
-# whose runtime-built symbol names (``f"{prefix}openblas_...{suffix}"``) are
-# interned on lookup and freed with the handle. That churn -- and, off Linux
-# on Python 3.14, the first call's ``ctypes.util`` import -- fills the
-# interpreter-wide interned-string table until it is rebuilt in one ~1.8 MiB
-# step, which the stress memory probe charged to whichever scenario's solve
-# crossed it (R10-HOTFIX-STRESS-MEM-PEAK). Built once, the scan and the
-# handles are paid at import, and ``limit`` per call only sets and restores
-# the thread counts through the handles it already holds.
-try:  # pragma: no cover - present via the manifest requirement
-    _blas_threads: Any = importlib.import_module(
-        "threadpoolctl"
-    ).ThreadpoolController()
-except (ImportError, AttributeError):  # bare test imports without the requirement
-    _blas_threads = None
+# ONE controller, built at import after numpy and scipy load their BLAS, so
+# minimize calls reuse the cached handles without rescanning loaded libraries
+# (R10-HOTFIX-STRESS-MEM-PEAK). Uses the in-package ctypes controller rather
+# than untyped threadpoolctl so all manifest requirements stay strictly typed.
+_blas_threads: BlasThreadController | None = BlasThreadController()
 
 
 def _scoped_minimize(*args: Any, **kwargs: Any) -> Any:

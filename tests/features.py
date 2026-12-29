@@ -7260,65 +7260,57 @@ _vib_memo_arms()
 
 
 def _blas_pin_shared_controller():
-    """R10-HOTFIX-STRESS-MEM-PEAK: the BLAS pin scans the libraries once.
-
-    ``threadpool_limits`` built a fresh ``ThreadpoolController`` per minimize
-    call -- a rescan of every loaded library each time, and on Python 3.14 an
-    import of ``ctypes.util`` inside the first solve, which the stress memory
-    probe charged to the scenario. The pin now goes through the one
-    controller optimizer.py built at import; a call constructs none.
+    """R10-HOTFIX-STRESS-MEM-PEAK / R12-OWNER-PLATINUM-STRICT-TYPING:
+    the in-package BLAS pin scans libraries once, pins to 1, and restores.
     """
-    import threadpoolctl
-
+    from custom_components.heatpump_optimizer import fd_gradient as _bt
     built: list = []
-    real_init = threadpoolctl.ThreadpoolController.__init__
-
+    real_init = _bt.BlasThreadController.__init__
     def counting_init(self, *a, **k):
-        built.append(1)
-        real_init(self, *a, **k)
-
+        built.append(1); real_init(self, *a, **k)
     def obj(x, *_a):
         return float(np.dot(np.asarray(x, dtype=float), np.asarray(x, dtype=float)))
-
-    threadpoolctl.ThreadpoolController.__init__ = counting_init
+    _bt.BlasThreadController.__init__ = counting_init
     try:
         for _ in range(3):
-            _grad_optmod._scoped_minimize(
-                obj, np.ones(3), method="L-BFGS-B", bounds=[(-1.0, 1.0)] * 3,
-            )
-        # The null control: the counter does see a construction.
-        threadpoolctl.ThreadpoolController()
+            _grad_optmod._scoped_minimize(obj, np.ones(3), method="L-BFGS-B", bounds=[(-1.0, 1.0)] * 3)
+        _bt.BlasThreadController(())  # null control: counter sees construction
     finally:
-        threadpoolctl.ThreadpoolController.__init__ = real_init
+        _bt.BlasThreadController.__init__ = real_init
     R.check(
-        "the BLAS thread pin reuses optimizer.py's one ThreadpoolController: "
-        "three scoped minimize calls build none (and the counter sees a direct "
-        "construction, the null control)",
-        isinstance(getattr(_grad_optmod, "_blas_threads", None), threadpoolctl.ThreadpoolController)
-        and len(built) == 1,
-        f"constructions={len(built)} (want 1: the null control's alone), "
-        f"_blas_threads={type(getattr(_grad_optmod, '_blas_threads', None)).__name__}",
+        "the BLAS thread pin reuses optimizer.py's one BlasThreadController (null control sees one)",
+        isinstance(getattr(_grad_optmod, "_blas_threads", None), _bt.BlasThreadController) and len(built) == 1,
+        f"constructions={len(built)} (want 1)",
     )
-
-    # The optional-dependency arm: no threadpoolctl, no pin, the same solve.
-    saved = _grad_optmod._blas_threads
-    _grad_optmod._blas_threads = None
+    state = {"threads": 8}
+    class _FG:
+        argtypes = []; restype = None
+        def __call__(self) -> int: return state["threads"]
+    class _FS:
+        argtypes = []; restype = None
+        def __call__(self, n: int) -> None: state["threads"] = n
+    fake_ctrl = _bt.BlasThreadController((_bt._ThreadHandle("fake.so", _FG(), _FS()),))
+    saved = _grad_optmod._blas_threads; _grad_optmod._blas_threads = fake_ctrl
     try:
-        bare = _grad_optmod._scoped_minimize(
-            obj, np.ones(3), method="L-BFGS-B", bounds=[(-1.0, 1.0)] * 3,
-        )
-        bare_err = None
-    except Exception as err:  # noqa: BLE001 - the raise is the observation
-        bare, bare_err = None, err
-    finally:
-        _grad_optmod._blas_threads = saved
+        seen = []
+        _grad_optmod._scoped_minimize(lambda x, *_a: (seen.append(state["threads"]), obj(x))[1], np.ones(3), method="L-BFGS-B", bounds=[(-1.0, 1.0)] * 3)
+        after_ok = state["threads"]
+        try:
+            with fake_ctrl.limit(limits=1): during_exc = state["threads"]; raise RuntimeError("boom")
+        except RuntimeError: pass
+        after_exc = state["threads"]
+    finally: _grad_optmod._blas_threads = saved
     R.check(
-        "without threadpoolctl the scoped minimize runs unpinned and still "
-        "solves (x -> 0 on the bowl)",
-        bare_err is None and bare is not None
-        and float(np.max(np.abs(bare.x))) < 1e-6,
-        f"error={bare_err!r} x={None if bare is None else bare.x}",
+        "BlasThreadController.limit pins to 1 and restores on exit and exception",
+        bool(seen) and all(n == 1 for n in seen) and after_ok == 8 and during_exc == 1 and after_exc == 8,
+        f"seen={seen[:3]} ok={after_ok} exc={during_exc}->{after_exc}",
     )
+    saved = _grad_optmod._blas_threads; _grad_optmod._blas_threads = None
+    try:
+        bare = _grad_optmod._scoped_minimize(obj, np.ones(3), method="L-BFGS-B", bounds=[(-1.0, 1.0)] * 3); bare_err = None
+    except Exception as err: bare, bare_err = None, err  # noqa: BLE001 - raise is observation
+    finally: _grad_optmod._blas_threads = saved
+    R.check("without BLAS controller scoped minimize solves unpinned (x -> 0)", bare_err is None and bare is not None and float(np.max(np.abs(bare.x))) < 1e-6, f"error={bare_err!r}")
 
 
 _blas_pin_shared_controller()

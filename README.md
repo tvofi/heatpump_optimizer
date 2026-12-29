@@ -204,7 +204,7 @@ flowchart LR
   Home Assistant price sensor such as Nord Pool exposing `raw_today` /
   `raw_tomorrow`
 - A weather integration with hourly forecasts (Met.no or similar)
-- `numpy`, `scipy` and `threadpoolctl`, installed automatically from the
+- `numpy` and `scipy`, installed automatically from the
   integration manifest
 
 Everything else — indoor and outdoor thermometers, tank probes, a power meter —
