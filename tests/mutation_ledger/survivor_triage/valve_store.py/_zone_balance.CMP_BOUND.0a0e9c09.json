@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/valve_store.py:_zone_balance CMP_BOUND 0a0e9c09",
+  "old": "    series = np.where(zones.is_slab, np.divide(ua * zones.k_slab, ua + zones.k_slab, out=np.zeros_like(ua), where=zones.is_slab & (zones.k_slab > 0.0)), ua)",
+  "reason": "Equivalent (CMP_BOUND). Identical series-conductance formula: when k_slab equals 0.0 and ua > 0.0, ua * 0.0 / (ua + 0.0) evaluates to 0.0, matching out=np.zeros_like(ua).",
+  "verdict": "equivalent"
+}
