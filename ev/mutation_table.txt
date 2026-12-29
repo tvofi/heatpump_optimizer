@@ -1,0 +1,6 @@
+  247 unpinned site(s) of 11827 candidate sites, 247 at the ratchet base ae18a63e4df35cc7dcfc8ab00ca944a005c95529; the ledger agrees with the deterministic inventory
+MUTATION TABLE -- scope changed: no production code line added or modified against the base
+  SKIP tests/typing_ruler.py (HPO_TYPING_PYTHON is unset, so it checks no mutant)
+  no production file in scope; nothing to mutate
+
+MUTATION TABLE PASSED (empty scope)
