@@ -1821,13 +1821,13 @@ def _effective(rec: Any, held: Any, inp: ArbiterInputs, now: datetime) -> Arbite
     """
     i = _covering_step(inp, now) if _plan_speaks(inp) else None
     dhw = list(getattr(inp.plan, "dhw_power_schedule", None) or [])
+    override = _disinfection_step(inp) or held.active(boost.CHANNEL_DHW, now) or held.active(boost.CHANNEL_SPACE, now)
     step = inp.plan.timestamps[i] if i is not None and i < len(dhw) and dhw[i] > 0.0 else None
     top = _dhw_target(inp) if step else _observed(inp, "dhw_setpoint") or _dhw_target(inp)  # asked for none, the pump keeps its own
+    hold_at = (plan_step_start(now) if i is None else inp.plan.timestamps[i]) if override else None
     duty_switch.note_charge(rec, _reader(inp.hass, inp.config), _entities(inp.config), getattr(inp.params, "combi_tank_active", False),
-                            supply_on(inp) is False, _dhw_start_below_c(inp, top), top, step)
-    if _disinfection_step(inp) or held.active(boost.CHANNEL_DHW, now) or held.active(boost.CHANNEL_SPACE, now):
-        rec.run_open = rec.run_open or None
-    if i is None or rec.run_open is not False:
+                            supply_on(inp) is False, _dhw_start_below_c(inp, top), top, step, hold_at=hold_at)
+    if i is None or override or rec.run_open is not False:
         return inp
     plan = copy.copy(inp.plan)
     plan.dhw_power_schedule = dhw_start.without_run(dhw, i)

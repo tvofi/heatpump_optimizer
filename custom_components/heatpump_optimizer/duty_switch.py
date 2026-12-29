@@ -861,14 +861,31 @@ def running_now(rec: _Record, action: Any) -> bool:
     return running
 
 
+def _step_fresh(run_step: datetime | None, step: datetime | None) -> bool:
+    return (run_step is not None and step is not None
+            and 0.0 <= utc_elapsed_seconds(step, run_step) <= PLAN_STEP_MINUTES * 60.0)
+
+
+def _update_run_open(rec: _Record, tank: float | None, below_c: float | None, read: bool,
+                     step: datetime | None, hold_at: datetime | None) -> None:
+    if hold_at is not None:
+        if rec.run_open is False or (rec.run_open is True and not _step_fresh(rec.run_step, hold_at)):
+            rec.run_open = rec.run_step = None
+        return
+    if rec.run_open is None or step != rec.run_step:
+        rec.run_open = None if step is None else dhw_start.charge_open(rec.run_open is True, tank, below_c, read)
+    rec.run_step = step
+
+
 def note_charge(rec: _Record, reader: Any, entities: Any, combi: bool, off: bool,
-                below_c: float | None, top_c: float, step: datetime | None) -> None:
+                below_c: float | None, top_c: float, step: datetime | None, *, hold_at: datetime | None = None) -> None:
     """Write the one flag a charge runs by, and whether the run the plan asks for on ``step`` (``None``: asks for none) is open.
 
     The pump's own report decides: the actual-duty role, then the hot-water climate, then :func:`_class_charge`.
     With none, its thermostat rule does (``dhw_start.charge_lasts``); where the tank or ``below_c`` is unread, the plan's
     own run is taken as a charge. ``state.dhw_temperature`` is no reading: with no probe it carries the plan's trajectory
     (``coordinator.tank_levels``). A run is judged once per step, as the plan books the other steps' heat to the house.
+    With ``hold_at`` (boost or disinfection), a closed latch or a stale/ahead open run clears rather than opening anew.
     """
     keys = (CONF_DHW_TEMP_ENTITY, *((CONF_BUFFER_TANK_TEMP_ENTITY,) if combi else ()))
     tank = next((r.value for r in map(reader.read, keys) if r.ok), None)
@@ -879,9 +896,7 @@ def note_charge(rec: _Record, reader: Any, entities: Any, combi: bool, off: bool
         read = _fallback_charge(rec, tank, below_c, top_c, step)
     rec.charge = read
     rec.charge_peak_c = max(tank, rec.charge_peak_c or tank) if read and tank is not None else None
-    if rec.run_open is None or step != rec.run_step:
-        rec.run_open = None if step is None else dhw_start.charge_open(rec.run_open is True, tank, below_c, read)
-    rec.run_step = step
+    _update_run_open(rec, tank, below_c, read, step, hold_at)
 
 
 def _fallback_charge(rec: _Record, tank: float | None, below_c: float | None, top_c: float,
@@ -907,7 +922,7 @@ def _class_charge(rec: _Record, mode_id: str | None, off: bool) -> bool | None:
 def drop_run(rec: _Record, control: bool) -> None:
     """Forget the run and the charge where no Control pass judges them."""
     if not control:
-        rec.run_open = rec.charge = rec.charge_peak_c = None
+        rec.run_open = rec.run_step = rec.charge = rec.charge_peak_c = None
 
 
 def solve_fields(rec: _Record, state: Any, signals: Any, action: Any,

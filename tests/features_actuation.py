@@ -9690,39 +9690,39 @@ def _af_chk_disinfect_and_stale_run():
     # during boost/disinfection/no-plan, while one within [0, 15 min] is kept.
     cs, rs = _al_dhw(tank=45.0, space=(0.0,))
     _ca_boost.held_for(cs).until[_ca_boost.CHANNEL_DHW] = _FB_T0 + timedelta(hours=4)
-    rs.dhw_run = None
+    rs.run_step, rs.run_open = None, None
     _ca_pa._effective(rs, _ca_boost.held_for(cs), cs.arbiter_inputs(), _FB_T0 + timedelta(minutes=1))
-    none_stays = rs.dhw_run
-    rs.dhw_run = (_FB_T0, True)
+    none_stays = rs.run_open
+    rs.run_step, rs.run_open = _FB_T0, True
     _ca_pa._effective(rs, _ca_boost.held_for(cs), cs.arbiter_inputs(), _FB_T0 + timedelta(minutes=1))
-    kept_zero = rs.dhw_run is not None
-    rs.dhw_run = (_FB_T0, True)
+    kept_zero = rs.run_open is True
+    rs.run_step, rs.run_open = _FB_T0, True
     _ca_pa._effective(rs, _ca_boost.held_for(cs), cs.arbiter_inputs(), _FB_T0 + timedelta(minutes=16))
-    kept_eq = rs.dhw_run is not None
-    rs.dhw_run = (_FB_T0, True)
+    kept_eq = rs.run_open is True
+    rs.run_step, rs.run_open = _FB_T0, True
     _ca_pa._effective(rs, _ca_boost.held_for(cs), cs.arbiter_inputs(), _FB_T0 + timedelta(minutes=31))
-    stale_30m = rs.dhw_run
-    rs.dhw_run = (_FB_T0 + timedelta(hours=5), True)
+    stale_30m = rs.run_open
+    rs.run_step, rs.run_open = _FB_T0 + timedelta(hours=5), True
     _ca_pa._effective(rs, _ca_boost.held_for(cs), cs.arbiter_inputs(), _FB_T0 + timedelta(hours=3))
-    stale_ahead = rs.dhw_run
+    stale_ahead = rs.run_open
     # Non-aligned step stamp: _effective uses inp.plan.timestamps[i] (not plan_step_start(now)).
     cn, rn = _al_dhw(tank=45.0, space=(0.0,))
     cn._optimization_result.timestamps = [_FB_T0 + timedelta(minutes=5 + 15 * k) for k in range(24)]
     _ca_boost.held_for(cn).until[_ca_boost.CHANNEL_DHW] = _FB_T0 + timedelta(hours=4)
-    rn.dhw_run = (_FB_T0 + timedelta(minutes=5), True)
+    rn.run_step, rn.run_open = _FB_T0 + timedelta(minutes=5), True
     _ca_pa._effective(rn, _ca_boost.held_for(cn), cn.arbiter_inputs(), _FB_T0 + timedelta(minutes=6))
-    kept_offgrid = rn.dhw_run is not None
+    kept_offgrid = rn.run_open is True
     # i is None (past the 24-step plan) uses plan_step_start(now) and clears stale open run.
-    rs.dhw_run = (_FB_T0, True)
+    rs.run_step, rs.run_open = _FB_T0, True
     _ca_pa._effective(rs, _ca_boost.held_for(cs), cs.arbiter_inputs(), _FB_T0 + timedelta(hours=7))
-    none_idx = rs.dhw_run
-    # Carry [8] MODE_OFF: a Control pass with optimizer MODE_OFF forgets dhw_run, charge, and charge_peak_c.
+    none_idx = rs.run_open
+    # Carry [8] MODE_OFF: a Control pass with optimizer MODE_OFF forgets run_open, run_step, charge, and charge_peak_c.
     co, ro = _al_dhw(tank=45.0, space=(0.0,))
-    ro.dhw_run, ro.charge, ro.charge_peak_c = (_FB_T0, True), True, 45.0
+    ro.run_step, ro.run_open, ro.charge, ro.charge_peak_c = _FB_T0, True, True, 45.0
     ho = _ca_pa.state_for(co)
     inp_off = _ca_pa.replace(co.arbiter_inputs(), mode=_ca_pa.MODE_OFF)
     _asyncio.run(_ca_pa._arbitrate(co, ho, inp_off, _ca_pa.DUTY_CONTROL, _FB_T0 + timedelta(hours=3)))
-    off_state = (ro.dhw_run, ro.charge, ro.charge_peak_c)
+    off_state = (ro.run_open, ro.charge, ro.charge_peak_c)
     return dis_runs, none_stays, kept_zero, kept_eq, stale_30m, stale_ahead, kept_offgrid, none_idx, off_state
 
 
