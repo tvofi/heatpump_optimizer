@@ -9618,8 +9618,8 @@ def _r12_4952_small_b_pins() -> dict[str, bool]:
     oc_z = OptimizationConfig(target_temp=21.0, min_temp=19.0, max_temp=23.0, zones=zc)
     df_z = away.delivered_floors_c(oc_z, None, t0, frozenset(), 0.0, lambda _: None)
     wid = away._widened({"min_temp": 19.0}, (1.0,))
-    sf_z = away._solve_fields(oc_z, None, (0.5,))
-    sf_no = away._solve_fields(OptimizationConfig(target_temp=21.0, min_temp=19.0, max_temp=23.0), None, ())
+    sf_z = away._solve_fields(oc_z, oc_z.zones, None, (0.5,))
+    sf_no = away._solve_fields(OptimizationConfig(target_temp=21.0, min_temp=19.0, max_temp=23.0), (), None, ())
 
     rf = comfort_floor.raised_floor(np.array([19.0, 19.0]), np.array([22.0, 22.0]), np.array([3.0, 0.0]), None, 2)
     cop_fn = lambda t: 5.0 - 0.05 * t
@@ -10777,7 +10777,7 @@ def _r12_4952_tighten_a_pins() -> dict[str, bool]:
     be_t = zs._band_edges(oc_zs, z_t)
     b_169 = zs._band(replace(oc_zs, min_temp=20.0, unwidened_min_temp=20.0), {}, None, 20.0)
     zcs_zs = zs.zone_configs(oc_zs)
-    zf_f = zs._zone_fields(oc_zs, z_f, zs.own_figures(oc_zs, z_f, None, ()))
+    zf_f = zs._zone_fields(oc_zs, zs.own_figures(oc_zs, z_f, None, ()))
     zad_240 = zs.zone_away_drops(replace(oc_zs, min_temp=17.0), 4.0)
     p_nz_cap = ThermalParameters(zone_groups=(g1s, g2s), buffer_max_temp=22.0)
     zcaps_423 = zs.zone_caps(p_nz_cap, (21.0, 20.0), -30.0)
