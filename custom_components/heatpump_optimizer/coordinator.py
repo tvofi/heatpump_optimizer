@@ -278,7 +278,7 @@ from .grid_fee import (
     max_abs_component as grid_fee_max_abs_component,
 )
 from .dhw_draws import labels_for
-from .dhw_learning import DhwProfileLearner, async_apply_dhw_param_edit, async_wait_for_dhw_keys, setpoint_sweep
+from .dhw_learning import DhwProfileLearner, apply_dhw_param_edit, async_wait_for_dhw_keys, setpoint_sweep
 from .legionella import LegionellaGuard, cycle_interrupt, planned_cycle, watch_tank
 from .disinfection import DisinfectionSwitch
 from .currency import adopted_currency, feed_currency, figure_currency, resolve_currency
@@ -4296,20 +4296,18 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         half of it. A store it resets is read first (ls-r1): a write before
         its startup read lands is overwritten by that read.
         """
-        await thermal_learning.async_wait_for_keys(self._learned, params)
-        await async_wait_for_dhw_keys(self._dhw_learner, params)
+        await self._learned.async_wait_for_keys(params); await async_wait_for_dhw_keys(self._dhw_learner, params)
         prior_params = _ctx_of(self)._thermal_params
         _publish_params(self, **_thermal_param_changes(params))
-        if "ecl110_displace_min" in params:
-            self._ecl110_displace_min = params["ecl110_displace_min"]
-        if "ecl110_displace_max" in params:
-            self._ecl110_displace_max = params["ecl110_displace_max"]
-        await thermal_learning.async_apply_param_edit(self._learned, prior_params, params)
-        await async_apply_dhw_param_edit(
-            self._dhw_learner, prior_params.dhw_tank_volume, _ctx_of(self)._thermal_params.dhw_tank_volume, params
-        )
-        ctx = _ctx_of(self)
-        self._ctx = replace(ctx, _config=_with_quiet_keys(ctx._config, params))  # #1910
+        if "ecl110_displace_min" in params: self._ecl110_displace_min = params["ecl110_displace_min"]
+        if "ecl110_displace_max" in params: self._ecl110_displace_max = params["ecl110_displace_max"]
+        save_learned = self._learned.sync_settings(prior_params)
+        if "buffer_cooling_rate" in params:
+            self._learned.reset_buffer(float(params["buffer_cooling_rate"])); save_learned = True
+        save_dhw = apply_dhw_param_edit(self._dhw_learner, prior_params.dhw_tank_volume, _ctx_of(self)._thermal_params.dhw_tank_volume, params)
+        ctx = _ctx_of(self); self._ctx = replace(ctx, _config=_with_quiet_keys(ctx._config, params))  # #1910
+        if save_learned: await self._learned.async_save()
+        if save_dhw: await self._dhw_learner.async_save_profile()
 
         # D1-s2-53: entry options persist the call; the write reloads the entry.
         self.hass.config_entries.async_update_entry(

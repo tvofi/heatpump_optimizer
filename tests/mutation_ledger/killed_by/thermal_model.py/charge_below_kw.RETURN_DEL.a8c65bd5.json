@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:charge_below_kw RETURN_DEL a8c65bd5",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    return top_kw * p.dhw_charge_below / _top_charge_share(p)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}
