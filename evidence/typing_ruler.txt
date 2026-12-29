@@ -1,0 +1,1 @@
+ok   the typing lock pins homeassistant 2026.12.4; the stable image runs 2026.12.4
