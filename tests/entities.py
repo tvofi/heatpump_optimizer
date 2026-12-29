@@ -60,6 +60,8 @@ from harness import (
     ha_unload_entry, horizon, with_rows,
     learn_lower,
     lower_split,
+    learners_of,
+    LEARNERS_CODE,
 )
 
 # #1495: the Mold Floor Breach sensor reads its floor from the coordinator's
@@ -538,9 +540,9 @@ DATA = {
 # ===========================================================================
 R.section("Sensors")
 
-sensor_entities = collect(sensor)
-by_name = {display_name("sensor", s): s for s in sensor_entities}
-R.check("all sensor_entities are constructible", len(sensor_entities) > 30, str(len(sensor_entities)))
+sensors = collect(sensor)
+by_name = {display_name("sensor", s): s for s in sensors}
+R.check("all sensors are constructible", len(sensors) > 30, str(len(sensors)))
 
 # #3616: the room list's two sensors exist only where a list is configured,
 # so the default roster above (no list) is their null control. Driven through
@@ -562,9 +564,9 @@ _room_by_key = {e._attr_translation_key: e for e in room_sensors}
 R.check(
     "a configured room list adds exactly the room average, spread and separability sensors; null "
     "control, the default roster with no list holds none of them",
-    len(_room_all) == len(sensor_entities) + 3 and set(_room_by_key) == set(_room_keys)
-    and not any(e._attr_translation_key in _room_keys for e in sensor_entities),
-    f"{len(_room_all)} vs {len(sensor_entities)}: {sorted(_room_by_key)}",
+    len(_room_all) == len(sensors) + 3 and set(_room_by_key) == set(_room_keys)
+    and not any(e._attr_translation_key in _room_keys for e in sensors),
+    f"{len(_room_all)} vs {len(sensors)}: {sorted(_room_by_key)}",
 )
 R.check(
     "the room sensors read the payload's rooms block: average in degC, spread in K, the dropped "
@@ -587,10 +589,10 @@ duty_sensors = [e for e in _duty_all if e._attr_translation_key == "duty_step"]
 R.check(
     "the pump duty option observe adds exactly the duty step sensor, diagnostic and unavailable before a "
     "step closes; null control, the default roster with the option off holds none",
-    len(_duty_all) == len(sensor_entities) + 1 and len(duty_sensors) == 1
+    len(_duty_all) == len(sensors) + 1 and len(duty_sensors) == 1
     and duty_sensors[0].entity_category == "diagnostic" and not duty_sensors[0].available
-    and not any(e._attr_translation_key == "duty_step" for e in sensor_entities),
-    f"{len(_duty_all)} vs {len(sensor_entities)}: {[e._attr_translation_key for e in duty_sensors]}",
+    and not any(e._attr_translation_key == "duty_step" for e in sensors),
+    f"{len(_duty_all)} vs {len(sensors)}: {[e._attr_translation_key for e in duty_sensors]}",
 )
 # R11-OUTSIDE-HYBRID-SOURCE-P3C (#4001): the second heat source diagnostic sensor exists only when
 # hybrid_source_enabled is on (null control leaves default 62 sensors untouched). Registered even
@@ -617,14 +619,14 @@ _hy_ref_fc._config = {"hybrid_source_enabled": True, "mixing_valve_mode": "none"
 _hy_ref_sensors = [e for e in collect(sensor, coordinator=_hy_ref_fc) if e._attr_translation_key == "hybrid_source"]
 R.check(
     "hybrid_source_enabled adds HybridSourceSensor on modelled and refused layouts; null control holds none",
-    len(_hy_sensor_all) == len(sensor_entities) + 1 and len(hybrid_sensors) == 1
+    len(_hy_sensor_all) == len(sensors) + 1 and len(hybrid_sensors) == 1
     and hybrid_sensors[0].entity_category == "diagnostic"
     and hybrid_sensors[0].native_value == "active"
     and hybrid_sensors[0].extra_state_attributes.get("freeze_reason") == "delivering"
     and len(_hy_ref_sensors) == 1 and _hy_ref_sensors[0].native_value == "refused"
     and _hy_ref_sensors[0].extra_state_attributes.get("refusal") == "hybrid_needs_valve"
-    and not any(e._attr_translation_key == "hybrid_source" for e in sensor_entities),
-    f"{len(_hy_sensor_all)} vs {len(sensor_entities)}: {[e._attr_translation_key for e in hybrid_sensors]}",
+    and not any(e._attr_translation_key == "hybrid_source" for e in sensors),
+    f"{len(_hy_sensor_all)} vs {len(sensors)}: {[e._attr_translation_key for e in hybrid_sensors]}",
 )
 # R11-OUTSIDE-ROOMS-P2: the floor lift the last solve was given rides the spread sensor.
 _ROOM_LIFT = {"size": 0.5, "entity": "climate.a", "gate": None}
@@ -1638,7 +1640,7 @@ _documented = [
     and not _re.fullmatch(r"\|[\s|:-]+\|", line.strip())
     and line.split("|")[1].strip() != "Sensor"  # each group's own header row
 ]
-_expected_names = {display_name("sensor", s) for s in sensor_entities}
+_expected_names = {display_name("sensor", s) for s in sensors}
 R.check(
     "every sensor the platform builds has a row in the README, and every row "
     "is a sensor it builds",
@@ -1662,7 +1664,7 @@ R.check(
 
 R.check(
     "unique ids are unique",
-    len({s._attr_unique_id for s in sensor_entities}) == len(sensor_entities),
+    len({s._attr_unique_id for s in sensors}) == len(sensors),
 )
 
 # docs-removal-instructions (Bronze, #183): the README says how to remove the
@@ -2836,7 +2838,7 @@ R.check(
 )
 _ctx_fields = {f.name for f in fields(_Ctx)} if _Ctx is not None else set()
 R.check(
-    "CoordinatorContext is a frozen dataclass over the five write-once hubs",
+    "CoordinatorContext is a frozen dataclass over the six write-once hubs",
     _Ctx is not None
     and is_dataclass(_Ctx)
     and getattr(_Ctx, "__dataclass_params__").frozen
@@ -2846,6 +2848,7 @@ R.check(
         "hass",
         "_current_state",
         "_opt_config",
+        "tanks",
     },
     f"fields={sorted(_ctx_fields)}",
 )
@@ -2910,8 +2913,16 @@ _s1_cls = next(
     n for n in _s1_tree.body
     if isinstance(n, _ast_s1.ClassDef) and n.name == "HeatPumpOptimizerCoordinator"
 )
+from heatpump_optimizer import thermal_learning as thermal_learning_module
+_s1_learn_tree = _ast_s1.parse(Path(thermal_learning_module.__file__).read_text())
+_s1_learners = next(
+    n for n in _s1_learn_tree.body
+    if isinstance(n, _ast_s1.ClassDef) and n.name == "ThermalLearning"
+)
+#: The coordinator's methods and the learners' that moved out of it.
+_s1_methods = _s1_cls.body + _s1_learners.body
 _s1_raw_reads = []
-for _fn in _s1_cls.body:
+for _fn in _s1_methods:
     if not isinstance(_fn, (_ast_s1.FunctionDef, _ast_s1.AsyncFunctionDef)):
         continue
     for _n in _ast_s1.walk(_fn):
@@ -2929,8 +2940,8 @@ R.check(
     not _s1_raw_reads,
     "left as self._X: " + ", ".join(_s1_raw_reads[:8]),
 )
+from heatpump_optimizer.thermal_learning import COP_LEARNING_MAX_STEP
 from heatpump_optimizer.coordinator import (
-    COP_LEARNING_MAX_STEP,
     PLAN_STALE_FLOOR_MINUTES,
     SOLVE_FAILURE_ISSUE_COUNT,
     house_loss_converged,
@@ -2938,7 +2949,7 @@ from heatpump_optimizer.coordinator import (
 R.check(
     "facade symbols stay importable from heatpump_optimizer.coordinator",
     HeatPumpOptimizerCoordinator is coordinator_module.HeatPumpOptimizerCoordinator
-    and COP_LEARNING_MAX_STEP == coordinator_module.COP_LEARNING_MAX_STEP
+    and COP_LEARNING_MAX_STEP == thermal_learning_module.COP_LEARNING_MAX_STEP
     and PLAN_STALE_FLOOR_MINUTES == coordinator_module.PLAN_STALE_FLOOR_MINUTES
     and SOLVE_FAILURE_ISSUE_COUNT == coordinator_module.SOLVE_FAILURE_ISSUE_COUNT
     and house_loss_converged is coordinator_module.house_loss_converged,
@@ -2952,9 +2963,10 @@ _s2_mod_fns = {
     for n in _s1_tree.body
     if isinstance(n, _ast_s1.FunctionDef)
 }
+_s2_all_mod_fns = _s2_mod_fns | {n.name for n in _s1_learn_tree.body if isinstance(n, _ast_s1.FunctionDef)}
 _s2_cls_fns = {
     n.name
-    for n in _s1_cls.body
+    for n in _s1_methods
     if isinstance(n, (_ast_s1.FunctionDef, _ast_s1.AsyncFunctionDef))
 }
 R.check(
@@ -2969,7 +2981,7 @@ import heatpump_optimizer.plan_step as _s2_plan_step  # noqa: E402
 R.check(
     "the solve anchor is plan_step.plan_step_start, outside the coordinator "
     "class and its module, and the coordinator reads that one function",
-    "_solve_anchor" not in _s2_mod_fns and "_solve_anchor" not in _s2_cls_fns
+    "_solve_anchor" not in _s2_all_mod_fns and "_solve_anchor" not in _s2_cls_fns
     and "plan_step_start" not in _s2_cls_fns
     and coordinator_module.plan_step_start is _s2_plan_step.plan_step_start,
     f"module={'_solve_anchor' in _s2_mod_fns} class={'_solve_anchor' in _s2_cls_fns} "
@@ -2994,34 +3006,33 @@ def _s5_seam(_name: str) -> str:
 
 # The names come from the initialiser itself, not from a list kept here: a
 # hand-kept list would silently stop covering an attribute added later.
-_s5_init = next(
-    (
-        _n
-        for _n in _s1_cls.body
-        if isinstance(_n, (_ast_s1.FunctionDef, _ast_s1.AsyncFunctionDef))
-        and _n.name == "_init_thermal_learning"
-    ),
-    None,
-)
+_s5_inits = [
+    _n
+    for _n in _s1_learners.body
+    if isinstance(_n, _ast_s1.FunctionDef) and _n.name in ("__init__", "_inert_folds")
+]
 _s5_state = {
     _n.attr
-    for _n in _ast_s1.walk(_s5_init)
+    for _init in _s5_inits
+    for _n in _ast_s1.walk(_init)
     if isinstance(_n, _ast_s1.Attribute) and isinstance(_n.ctx, _ast_s1.Store)
-} if _s5_init is not None else set()
+} - {"_ports", "_meter"}  # the wiring, not learned state
+#: The methods a seam rule judges: the initialisers are not writers, and a bare ``__init__`` is the coordinator's name.
+_s5_writers = [_n for _n in _s1_methods if _n not in _s5_inits]
 
 R.check(
-    "_init_thermal_learning exists, in the learning seam, and initialises state",
-    _s5_init is not None
-    and _s5_seam("_init_thermal_learning") == "learning"
+    "ThermalLearning initialises the learned state, outside the dhw seam",
+    len(_s5_inits) == 2
+    and _s5_seam("_init_learned") != "dhw"
     and len(_s5_state) > 1,
-    f"present={_s5_init is not None} "
-    f"seam={_s5_seam('_init_thermal_learning')} attrs={len(_s5_state)}",
+    f"present={[_n.name for _n in _s5_inits]} "
+    f"seam={_s5_seam('_init_learned')} attrs={len(_s5_state)}",
 )
 
 # Every method that stores one of those names, and the seam it is bucketed
 # into. Anything in dhw here is the regression this section guards.
 _s5_dhw_writers: dict[str, list[str]] = {}
-for _fn in _s1_cls.body:
+for _fn in _s5_writers:
     if not isinstance(_fn, (_ast_s1.FunctionDef, _ast_s1.AsyncFunctionDef)):
         continue
     if _s5_seam(_fn.name) != "dhw":
@@ -3085,7 +3096,7 @@ R.check(
 )
 
 _s6_grid_writers: dict[str, list[str]] = {}
-for _fn in _s1_cls.body:
+for _fn in _s5_writers:
     if not isinstance(_fn, (_ast_s1.FunctionDef, _ast_s1.AsyncFunctionDef)):
         continue
     if _s5_seam(_fn.name) != "grid":
@@ -3120,38 +3131,20 @@ R.check(
 # is what these checks exist to stop.
 #
 # The state is derived from BOTH ends rather than listed here -- what
-# `_init_thermal_learning` assigns, intersected with what the watch method
+# the learners' initialisers assign, intersected with what the watch method
 # `_observe_cop_health` references. A hand-kept list would stop covering an
 # attribute added later; deriving from the initialiser alone would over-fire,
 # because core's `_apply_house_heat_loss_scale` legitimately assigns other
 # state that initialiser owns.
 R.section("S8 COP-health watch state outside the core seam (#193)")
-_s8_init = next(
-    (
-        _n
-        for _n in _s1_cls.body
-        if isinstance(_n, (_ast_s1.FunctionDef, _ast_s1.AsyncFunctionDef))
-        and _n.name == "_init_thermal_learning"
-    ),
-    None,
-)
 _s8_watch = next(
     (
         _n
-        for _n in _s1_cls.body
+        for _n in _s1_learners.body
         if isinstance(_n, (_ast_s1.FunctionDef, _ast_s1.AsyncFunctionDef))
         and _n.name == "_observe_cop_health"
     ),
     None,
-)
-_s8_assigned = (
-    {
-        _n.attr
-        for _n in _ast_s1.walk(_s8_init)
-        if isinstance(_n, _ast_s1.Attribute) and isinstance(_n.ctx, _ast_s1.Store)
-    }
-    if _s8_init is not None
-    else set()
 )
 _s8_read_by_watch = (
     {
@@ -3162,23 +3155,22 @@ _s8_read_by_watch = (
     if _s8_watch is not None
     else set()
 )
-_s8_state = _s8_assigned & _s8_read_by_watch
+_s8_state = _s5_state & _s8_read_by_watch
 
 # Non-emptiness is asserted, not assumed: deleting the relocated block rather
 # than moving it would leave the writer check below true over an empty set,
 # which is the shape this repository has shipped green before.
 R.check(
-    "the COP-health watch state is initialised in the learning seam (#193 S8)",
-    _s8_init is not None
+    "the COP-health watch state is initialised by the learners (#193 S8)",
+    len(_s5_inits) == 2
     and _s8_watch is not None
-    and _s5_seam("_init_thermal_learning") == "learning"
+    and _s5_seam("_init_learned") == "core"
     and len(_s8_state) == 2,
-    f"init={_s8_init is not None} watch={_s8_watch is not None} "
-    f"seam={_s5_seam('_init_thermal_learning')} state={sorted(_s8_state)}",
+    f"init={len(_s5_inits)} watch={_s8_watch is not None} state={sorted(_s8_state)}",
 )
 
 _s8_core_writers: dict[str, list[str]] = {}
-for _fn in _s1_cls.body:
+for _fn in _s5_writers:
     if not isinstance(_fn, (_ast_s1.FunctionDef, _ast_s1.AsyncFunctionDef)):
         continue
     if _s5_seam(_fn.name) != "core":
@@ -3196,13 +3188,18 @@ R.check(
     f"core-seam assignments: { {k: sorted(set(v)) for k, v in _s8_core_writers.items()} }",
 )
 
-# The premise, stated in production's own terms: with nothing sensing the
-# tank, the buffer or the lower floor, what gets published IS the dataclass
-# default. No magic numbers here -- they are read off `ThermalState()`.
+# With no tank sensor the level is unpublished and the solve starts from one
+# that needs heat. With no buffer or lower-floor sensor the stand-in is
+# published. No magic numbers here.
+_blind_params = _blind_coord._thermal_params
+_blind_need = _blind_params.dhw_store.store_temp_for_tap(_blind_params.dhw_min_temp)
 R.check(
-    "with no tank sensor the published tank temperature is the model default",
-    _blind["dhw_temperature"] == _DEFAULTS.dhw_temperature,
-    f'{_blind["dhw_temperature"]} vs default {_DEFAULTS.dhw_temperature}',
+    "with no tank sensor no tank temperature or mixed water is published, "
+    "and the assumed level is one that needs heat",
+    _blind["dhw_temperature"] is None and _blind["dhw_mixed"] == {}
+    and _blind_coord._current_state.dhw_temperature == _blind_need,
+    f'{_blind["dhw_temperature"]} {_blind["dhw_mixed"]} state '
+    f'{_blind_coord._current_state.dhw_temperature} vs {_blind_need}',
 )
 R.check(
     "with no buffer probe the published buffer temperature is the default too",
@@ -4107,7 +4104,7 @@ def _p2_registry(sources):
                      "probe presence, not the hot-water fact",
                  "coordinator.py::HeatPumpOptimizerCoordinator._dhw_probe_temperature":
                      "probe presence",
-                 "coordinator.py::_fold_flow_lift":
+                 "thermal_learning.py::ThermalLearning.fold_flow_lift":
                      "probe presence, not the hot-water fact: the charging sample needs a tank reading",
                  "topology.py::rank_sensor_gaps": "probe presence",
                  "services.py::handle_set_thermal_params": "service data write",
@@ -4169,10 +4166,6 @@ def _p2_registry(sources):
                      "seeds the latch from the fault alarm's last_changed, the "
                      "instant its VALUE turned on; state_stamp answers when the "
                      "entity was last heard from, which a re-reported 'on' resets",
-                 # R12-OWNER-ASSISTANT-GUIDE: recorded states on a grid, no age.
-                 "setup_history.py::_steps":
-                     "places a recorded state at the instant the recorder stamped it, on the setup check's "
-                     "15-minute grid; no age is taken, and a recorded row carries no last_reported",
                  "pump_signals.py::read_duty":
                      "the actual-duty role's last_changed is the instant the pump entered its duty (#3529), which "
                      "the minimum legs age a kept charge from; state_stamp answers when the entity was last heard "
@@ -4255,7 +4248,7 @@ def _p2_registry(sources):
                  "optimizer.py::HeatPumpOptimizer.get_current_action":
                      "dhw_heating_active: the DHW circuit's own activity, not "
                      "the pump's running verdict",
-                 "optimizer.py::HeatPumpOptimizer._optimize_with_dhw":
+                 "optimizer.py::HeatPumpOptimizer._solve_with_dhw":
                      "DHW-active step counts for the log and the out-of-window "
                      "figure: the DHW circuit's activity",
              }),
@@ -4532,10 +4525,6 @@ def _p2_registry(sources):
                  # The flat set itself, and whether a schedule is in force.
                  "thermal_model.py::ThermalParameters.dhw_demand_windows":
                      "defines the flat every-day set windows_in_force's chain ends in",
-                 "setup_history.py::_hours_known":
-                     "whether the windows are learned (none entered); the hours themselves are windows_in_force's",
-                 "setup_history.py::_evidence":
-                     "names the schedule as entered in a finding's id; no instant",
                  "thermal_model.py::ThermalParameters.dhw_windows_active":
                      "whether a schedule is configured at all; no instant",
                  # The 24-hour draw profile, a day-agnostic mask.
@@ -4756,6 +4745,11 @@ def _p2_registry(sources):
 #: Facts no AST shape holds, each held by a census in another script that
 #: asserts its own reach. A registry entry here is the census's check text.
 _P2_CENSUSES = {
+    # R12-OWNER-LEARNED-EDITS (#4926, #4927, #4928, nominal COP): every numeric
+    # options-page setting matches its repair rule on reload and action.
+    "options_edit_learned_settings": (
+        "tests/features_model.py",
+        "options-edit census: every numeric options-page setting matches its repair rule on reload and action across 1-zone and 2-zone houses"),
     # R12-SEAM-config-validation (#4465): one plant, one entry, at every write.
     "plant_identity_held": (
         "tests/config_flow_steps.py", "entry-writer census: every writer of a config entry judges the plant's identity"),
@@ -5308,10 +5302,6 @@ _FW_DISPOSITIONS = {
         "publishes the spec text; no instant",
     "coordinator.py::HeatPumpOptimizerCoordinator._dhw_view -> labels_for":
         "publishes the per-window stats; no instant",
-    "setup_history.py::_hours_known -> <UnaryOp>":
-        "whether the windows are learned (none entered); no instant",
-    "setup_history.py::_evidence -> <Tuple>":
-        "names the entered schedule in a finding's id; no instant",
     "coordinator.py::HeatPumpOptimizerCoordinator.configured_dhw_windows -> format_windows":
         "formats the configured spec for display; no instant",
     "published_plan.py::_resolved_windows -> format_resolved_day_spec":
@@ -5623,17 +5613,17 @@ if _EntryConfig is not None:
         prev = _EcState(room_temperature=21.0, upper_floor_temperature=21.0,
                         lower_floor_temperature=20.0, slab_temperature=27.0,
                         outdoor_temperature=-5.0)
-        c._last_house_sample = prev
-        c._last_house_sample_time = dt_util.now() - timedelta(hours=0.5)
+        learners_of(c)._last_house_sample = prev
+        learners_of(c)._last_house_sample_time = dt_util.now() - timedelta(hours=0.5)
         c._current_state = _ec_replace(prev, room_temperature=20.9, upper_floor_temperature=20.9,
                                        lower_floor_temperature=19.9)
         c._current_action = {"power": 2.0}
-        asyncio.run(learn_lower(c, c._close_fabric_interval()))
+        asyncio.run(learn_lower(c, learners_of(c)._close_interval()))
         return lower_split(c).samples
 
     def _ec_widening(tripped):
         _, c = _ec_build({const.CONF_OPEN_WINDOW_RELAX_ENABLED: True})
-        c._vent_cusum.tripped = tripped
+        learners_of(c).vent_cusum.tripped = tripped
         return c._floor_widening()
 
     def _ec_rain(flag):
@@ -5657,12 +5647,12 @@ if _EntryConfig is not None:
         """The capacity curve: (a learned bucket caps the plan, a full-power interval folds)."""
         from heatpump_optimizer.coordinator import CAPACITY_MIN_SAMPLES as _min
         _, c = _ec_build({const.CONF_CAPACITY_CURVE_ENABLED: on})
-        c._capacity_envelope = {-2: [1.0, _min]}
+        learners_of(c).capacity_envelope = {-2: [1.0, _min]}
         capped = c._capacity_caps(_ec_np.array([-5.0, -4.0])) is not None
         p_max = float(c._ctx._thermal_params.max_electrical_power)
-        c._measured_power, c._commanded_power, c._capacity_envelope = p_max, lambda: p_max, {}
-        c._fold_capacity_envelope(3.0)
-        return capped, len(c._capacity_envelope)
+        c._measured_power, c._commanded_power, learners_of(c).capacity_envelope = p_max, lambda: p_max, {}
+        learners_of(c)._fold_capacity(3.0)
+        return capped, len(learners_of(c).capacity_envelope)
 
     def _ec_silent_caps(fraction):
         try:
@@ -5768,10 +5758,6 @@ _EC_RESIDUAL = {
     "debugger.py": "the collector switch is an options-only flag, read from the entry's own "
                    "options at setup and written back through an options update; EntryConfig "
                    "does not declare it",
-    "setup_history.py": "the setup check reads whole tables of slots by key (setup_check.ROLES), and what the user "
-                        "typed rather than what the parse makes of it: whether a heat loss is entered",
-    "setup_page.py": "reads building_preset_enabled off the merged mapping to show the preset disarm note; "
-                     "EntryConfig does not declare it",
     "dhw_schedule.py": "day_overrides_enabled also judges the options form's answers",
     "flow_meter.py": "read_heat_output_kw .gets the heat-counter and thermal-entity keys off "
                      "the config mapping it is handed and passes that mapping to probe_install; "
@@ -5808,13 +5794,13 @@ _EC_RESIDUAL = {
 _EC_NOT_ENTRY = {
     "config_flow.py", "quick_setup.py", "modbus_prefill.py", "services.py",
     "device_prefill.py", "prefill_offer.py", "const.py", "repairs.py", "scenario_offer.py",
-    "assistant.py", "assistant_flow.py", "zone_flow.py",
+    "assistant.py", "assistant_flow.py",
 }
 _EC_MIGRATED = {
     "coordinator.py", "__init__.py", "binary_sensor.py", "optimizer.py", "climate.py",
     "disinfection.py", "legionella.py", "pump_arbiter.py", "pump_signals.py", "sensor.py",
     "setpoint_check.py", "silent_mode.py", "early_cutoff.py", "frost_hold.py",
-    "entry_config.py", "freq_control.py",
+    "entry_config.py", "freq_control.py", "thermal_learning.py",
 
 }
 
@@ -7680,7 +7666,7 @@ for _display, _expected in (
 # the trap MONETARY + TOTAL_INCREASING already sprang here once. The table is
 # Home Assistant's own, mirrored in the stub.
 _impossible = []
-for _entity in sensor_entities:
+for _entity in sensors:
     _dc = getattr(_entity, "_attr_device_class", None)
     _sc = getattr(_entity, "_attr_state_class", None)
     if _dc is None or _sc is None:
@@ -10033,7 +10019,7 @@ R.check(
     and all(not row["empty"] for row in _gap_filled),
     repr(_gap_filled),
 )
-_gap_sensor = next(s for s in sensor_entities if s._key == "sensor_gap_advisor")
+_gap_sensor = next(s for s in sensors if s._key == "sensor_gap_advisor")
 R.check(
     "the sensor-gap advisor is a diagnostic sensor",
     _gap_sensor._key == "sensor_gap_advisor"
@@ -10859,7 +10845,7 @@ for _step in _leaf_steps:
     if not _sresult.get("menu_options"):
         _odd_outcomes.append(f"{_step}: menu without menu_options")
         continue
-    if _step in ("setup_overview", "setup_check", "factory_reset", "find_setting", "all_settings", "assistant"):
+    if _step in ("setup_overview", "factory_reset", "find_setting", "all_settings", "assistant"):
         # The read-only pages: back to the menu with nothing written. The
         # overview, and the find and text pages (#4244), whose empty submit
         # returns the first menu. And the factory reset (R10-FACTORY-RESET):
@@ -10867,8 +10853,7 @@ for _step in _leaf_steps:
         if _sf._entry.options or _sf.hass.config_entries.updated:
             _unwritten_menus.append(_step)
         continue
-    if _step in ("quick_setup", "zone_groups"):
-        # zone_groups: "done" on a list with no zone stores nothing either.
+    if _step == "quick_setup":
         # #1258 round 2 (#1273): the questions page's untouched submit writes
         # NOTHING. It suggests the entry's stored answers (never defaults,
         # which voluptuous would refill into a bare post), and a submission
@@ -12763,11 +12748,6 @@ def _collect_flow_form(flow_name, result):
 for step, schema in _option_pages.items():
     _collect_flow_form("options", {"step_id": step, "data_schema": schema})
 _collect_flow_form("options", _wood_on_form)
-# The zone editor's one-zone form is a sub-step of its page, not a page of its own.
-_zone_flow_walk = config_flow.HeatPumpOptimizerOptionsFlow(FakeEntry(entry_id="labels-zone"))
-_zone_flow_walk.hass = FakeHass()
-_collect_flow_form("options", asyncio.run(_zone_flow_walk.async_step_zone_group(None)))
-_collect_flow_form("options", {"step_id": config_flow.setup_page.APPLY_STEP, "data_schema": config_flow.setup_page._CONFIRM_SCHEMA})
 for _row in config_flow._OPTION_FIELDS:
     _row_keys = (
         list(_row.widget({})) if _row.default is config_flow._DYNAMIC else [_row.key]
@@ -12790,10 +12770,7 @@ for _name, _handler in sorted(_setup_steps.items()):
     _lflow = config_flow.HeatPumpOptimizerConfigFlow()
     _lflow.hass = FakeHass()
     try:
-        _form = asyncio.run(_handler(_lflow, None))
-        if _name == "async_step_quick_setup":  # opens on the device page; left empty, its own form follows
-            _form = asyncio.run(_lflow.async_step_device_prefill({}))
-        _collect_flow_form("config", _form)
+        _collect_flow_form("config", asyncio.run(_handler(_lflow, None)))
     except Exception as err:  # noqa: BLE001 - reported below, never swallowed
         _setup_render_errors.append(f"{_name}: {type(err).__name__}: {err}")
 _lrc_hass = FakeHass()
@@ -14531,7 +14508,7 @@ _expected_disabled = {
 }
 _actually_disabled = {
     s._key
-    for s in sensor_entities
+    for s in sensors
     if not registry_default(s)
 }
 R.check(
@@ -14735,7 +14712,7 @@ R.check(
 # the card's ``plan_`` run alongside the five other card-addressed sensors --
 # a card-resolved family whose object ids have to sort together, which a
 # ``dhw_`` object id cannot do.
-_dhw_keyed = [s for s in sensor_entities if s._key.startswith("dhw")]
+_dhw_keyed = [s for s in sensors if s._key.startswith("dhw")]
 R.check(
     "the hot-water domain is the nine dhw-keyed sensors",
     len(_dhw_keyed) == 9,
@@ -14772,7 +14749,7 @@ for _display, _new_id, _uid in (
 # --- D8-04 (#175): the headline family shares one category -----------------
 _stat_family = {
     s._key: getattr(s, "_attr_entity_category", None)
-    for s in sensor_entities
+    for s in sensors
     if (getattr(s, "extra_state_attributes", None) or {}).get("stat_kind")
 }
 R.check(
@@ -14864,7 +14841,7 @@ _expected_diagnostic = {
 }
 _actually_diagnostic = {
     s._key
-    for s in sensor_entities
+    for s in sensors
     if getattr(s, "_attr_entity_category", None) == EntityCategory.DIAGNOSTIC
 }
 R.check(
@@ -16058,7 +16035,8 @@ _PUBLISHED_ATTRS: dict[str, frozenset[str]] = {
         "dhw_cooling_rate", "dhw_cooling_rate_learned", "dhw_cooling_samples",
         "dhw_enabled", "dhw_heating_active", "dhw_hold_hours",
         "dhw_idle_min_temperature", "dhw_in_demand_window",
-        "dhw_legionella_due_in_hours", "dhw_min_temperature",
+        "dhw_legionella_due_in_hours", "dhw_legionella_last_confirmed",
+        "dhw_min_temperature",
         "dhw_next_window_in_hours", "dhw_required_temperature",
         "dhw_setpoint", "dhw_windows"
     }),
@@ -16445,7 +16423,7 @@ for _module, _name in (
 R.section("Naming, translation keys and id stability (v5.0.0)")
 
 _named_entities = (
-    [("sensor", s) for s in (*sensor_entities, *room_sensors, *duty_sensors, *hybrid_sensors)]
+    [("sensor", s) for s in (*sensors, *room_sensors, *duty_sensors, *hybrid_sensors)]
     + [("binary_sensor", b) for b in binaries]
     + [("button", b) for b in buttons]
     + [("switch", s) for s in (*switches, *hybrid_switches)]
@@ -16716,7 +16694,7 @@ R.check(
 # drifting away from it.
 _FAM_ACC_OUTSIDE = sorted(
     s._attr_translation_key
-    for s in sensor_entities
+    for s in sensors
     if isinstance(s, sensor._AccumulatingSensor)
     and s._attr_translation_key
     not in {k for _m in _FAM_FAMILIES.values() for _p, k in _m}
@@ -16965,7 +16943,7 @@ for _stat_suffix in (
     _derived = _plan_id.replace("_plan_space_heating", _stat_suffix)
     R.check(
         f"the card's suffix derivation for {_stat_suffix} stays valid",
-        _derived in {s.entity_id for s in sensor_entities},
+        _derived in {s.entity_id for s in sensors},
         _derived,
     )
 
@@ -17132,7 +17110,7 @@ for _kind, _current in (
     ("dhw", "_plan_dhw_heating"),
 ):
     _derived_live = [
-        s.entity_id for s in sensor_entities
+        s.entity_id for s in sensors
         if s.entity_id.endswith(_current)
     ]
     R.check(
@@ -17219,12 +17197,12 @@ R.check(
 )
 R.check(
     "no sensor claims the retired solar_radiation unique id",
-    not [s for s in sensor_entities if s._attr_unique_id.endswith("_solar_radiation")],
+    not [s for s in sensors if s._attr_unique_id.endswith("_solar_radiation")],
 )
 R.check(
     "the sensor platform builds 62 entities, the model status and the predicted indoor temperature included",
-    len(sensor_entities) == 62,
-    str(len(sensor_entities)),
+    len(sensors) == 62,
+    str(len(sensors)),
 )
 R.check(
     "the survivor still publishes the shared irradiance value",
@@ -17341,7 +17319,7 @@ R.check(
 )
 _missing_precision = sorted(
     s._key
-    for s in sensor_entities
+    for s in sensors
     if getattr(s, "_attr_native_unit_of_measurement", None)
     and getattr(s, "_attr_suggested_display_precision", None) is None
     and s._attr_native_unit_of_measurement not in ("Hz",)
@@ -17906,7 +17884,7 @@ _band_cases = (
         "a night comfort below the band floor",
         {const.CONF_COMFORT_TEMP_NIGHT: 18.0},
         const.CONF_COMFORT_TEMP_NIGHT,
-        "comfort_outside_band",
+        "night_below_limit",
     ),
 )
 
@@ -17975,15 +17953,15 @@ R.check(
 # instead of dead-ending a user's setup. The slider spans below are the
 # schema's own (target 15-28, min 14-25, max 18-28, day 16-26, night
 # 15-24, all at 0.5 °C steps).
-def _temp_steps(lo, hi):
+def _test_steps_ent(lo, hi):
     return [round(lo + 0.5 * i, 2) for i in range(int(round((hi - lo) / 0.5)) + 1)]
 
 
-_target_pos = _temp_steps(15, 28)
-_min_pos = _temp_steps(14, 25)
-_max_pos = _temp_steps(18, 28)
-_day_pos = _temp_steps(16, 26)
-_night_pos = _temp_steps(15, 24)
+_target_pos = _test_steps_ent(15, 28)
+_min_pos = _test_steps_ent(14, 25)
+_max_pos = _test_steps_ent(18, 28)
+_day_pos = _test_steps_ent(16, 26)
+_night_pos = _test_steps_ent(15, 24)
 _unsatisfiable = []
 for _mn in _min_pos:
     for _mx in _max_pos:
@@ -19023,9 +19001,9 @@ R.check(
     isinstance(getattr(_reg_entry, "runtime_data", None), HeatPumpOptimizerCoordinator),
 )
 R.check(
-    "an entry's setup defers the first solve to one entry background task, and runs the "
-    "set-up check in another, which Home Assistant cancels at unload",
-    _reg_entry.background_tasks == ["heatpump_optimizer_first_solve", "heatpump_optimizer_setup_check"],
+    "an entry's setup defers the first solve to one entry background task, "
+    "which Home Assistant cancels at unload",
+    _reg_entry.background_tasks == ["heatpump_optimizer_first_solve"],
     str(_reg_entry.background_tasks),
 )
 class _StartupHass(FakeHass):
@@ -19076,8 +19054,7 @@ async def _startup_setup():
             await asyncio.gather(*hass.running, return_exceptions=True)
 
     await ha_setup_entry(integration, hass, entry)
-    # The set-up check reads the recorder and solves nothing.
-    light = entry.runtime_data.data is not None and [n for n in hass.background[1:] if n != "async_repairs"] == []
+    light = entry.runtime_data.data is not None and not hass.background[1:]
     await settle()
     coord, steps = entry.runtime_data, {}
     mark = len(hass.names)
@@ -20163,11 +20140,11 @@ _hs_coord = HeatPumpOptimizerCoordinator(
                     "indoor_temp_entity": "sensor.indoor", "curve_learning_enabled": True,
                     "ecl110_displace_set_topic": "ecl/set"}))
 _hs_coord._opt_config = _hs_cfg()
-with _hs_mock.patch.object(coordinator_module, "worst_zone_margin_k", lambda temps, floor: _hs_floors.append(floor)), \
+with _hs_mock.patch.object(LEARNERS_CODE, "worst_zone_margin_k", lambda temps, floor: _hs_floors.append(floor)), \
      _hs_mock.patch.object(_hs_coord, "_learning_frozen", lambda *a, **k: None), \
-     _hs_mock.patch.object(coordinator_module, "learner_room_unread", lambda cfg, whole=None: None):
+     _hs_mock.patch.object(LEARNERS_CODE, "learner_room_unread", lambda cfg, whole=None: None):
     for _hs_at in (datetime(2026, 12, 25, 4, 0, tzinfo=UTC), datetime(2026, 12, 23, 4, 0, tzinfo=UTC)):
-        _hs_coord._track_curve_comfort(_hs_at)
+        learners_of(_hs_coord).track_comfort(_hs_at)
 R.check(
     "the curve learner's comfort floor is 18 at a holiday night hour and 19.0 on a working night "
     "(R11-OWNER-COMFORT-HOLIDAY-BAND)",
@@ -32926,9 +32903,11 @@ _P12_LOOP_ARG = {
 _P12_ALLOWED: dict[tuple[str, str], str] = {}
 _P12_METHODS = {
     _m.name: _m
-    for _c in ast.walk(_PKG_TREES["coordinator.py"])
+    # the coordinator's last, so a name both hold is judged as the coordinator's
+    for _file in ("thermal_learning.py", "coordinator.py")
+    for _c in ast.walk(_PKG_TREES[_file])
     if isinstance(_c, ast.ClassDef)
-    and _c.name in ("HeatPumpOptimizerCoordinator", "CoordinatorContext")
+    and _c.name in ("HeatPumpOptimizerCoordinator", "CoordinatorContext", "ThermalLearning")
     for _m in _c.body
     if isinstance(_m, (ast.FunctionDef, ast.AsyncFunctionDef))
 }
@@ -49543,7 +49522,8 @@ def _egb3_top(fn, names=("data", "out")):
 # How each merge source in a producer resolves: the one hand-written part, and it
 # is checked: an unlisted source fails, so a new spread cannot slip past.
 _egb3_resolve = {
-    "self._legionella.disinfect.view()": ("disinfection", "view"),
+    "self._legionella.view()": ("legionella", "view"),
+    "self.disinfect.view()": ("disinfection", "view"),
     "self._away_state.as_dict()": ("away", "as_dict"),
     "state.as_dict()": ("away", "as_dict"),
     "_fold_away(self._away_state, ctx._opt_config)": ("coordinator", "_fold_away"),
@@ -50372,7 +50352,7 @@ _R10_COVERING_ALLOWED = {
                                                "entry is documented extrapolation, never published as current"),
     ("sysid.py", "experiment_interval"): (1, "the longest of three step lengths that fits the interval; no instants"),
     ("zone_learning.py", "_rows"): (1, "every interval asked about starts at one of the record's own cycles "
-                                       "(_close_fabric_interval sets the baseline and closes the watch with the same "
+                                       "(ThermalLearning._close_interval sets the baseline and closes the watch with the same "
                                        "now) and the learners refuse one longer than _longest_h, so a held calling "
                                        "does not reach past one learned interval; R12-SIMPLIFY-P02 bounds or removes it"),
 }
@@ -50773,7 +50753,8 @@ _R10_LOG_ALLOWED_BY_REASON = {
         ("coordinator.py", "_detect_outage"): 1, ("coordinator.py", "_note_worker_fallback"): 1,
         ("tariff.py", "peak_tariff_months"): 1, ("tariff.py", "peak_tariff_hours"): 1,
         ("open_meteo.py", "async_refresh"): 1, ("legionella.py", "check_mode_block"): 1,
-        ("legionella.py", "async_track_cycle"): 6, ("disinfection.py", "observe"): 1, ("pump_arbiter.py", "_not_held"): 1,
+        ("legionella.py", "_judged"): 1,
+        ("legionella.py", "_carry_out"): 1, ("disinfection.py", "observe"): 1, ("pump_arbiter.py", "_not_held"): 1,
         ("curve_learning.py", "record_miss"): 1,
         # #4572: real transition/watchdog latches that the static body-assignment rule cannot prove
         ("coordinator.py", "_observe_frequency"): 1, ("fault_hold.py", "_move"): 1,
@@ -50789,7 +50770,7 @@ _R10_LOG_ALLOWED_BY_REASON = {
         ("fabric_learning.py", "without_swapped"): 1, ("dhw_learning.py", "_other_tank"): 1,
         # One line per learner voided: a sensor swap, voided once because the
         # save records the new id, or a reset the user asked for.
-        ("coordinator.py", "_void_heat_loss_learners"): 1,
+        ("thermal_learning.py", "_void"): 1,
         ("coordinator.py", "_raise_cop_issue"): 1,
         ("coordinator.py", "_async_watch_learning_drift"): 1, ("ledger.py", "roll_receipts"): 1,
         # R10-GENERIC-HEAT-CURVE-PERSISTENT: a baseline with no writer left is
@@ -50817,8 +50798,7 @@ _R10_LOG_ALLOWED_BY_REASON = {
     "registration, a service call or shutdown": {
         ("__init__.py", "async_migrate_entry"): 2, ("accuracy.py", "from_dict"): 1,
         # R12-NZONE-SCHEMA: one line per setup of an entry whose stored groups are refused.
-        # A second site: once per setup, a stored zone under the id "both".
-        ("entry_config.py", "warn_refused_zone_groups"): 2,
+        ("entry_config.py", "warn_refused_zone_groups"): 1,
         ("defrost.py", "from_dict"): 1, ("ledger.py", "from_dict"): 1,
         ("price_model.py", "from_dict"): 1, ("price_model.py", "_stored_rows"): 1,
         ("price_model.py", "_in_domain"): 1, ("snapshots.py", "from_dict"): 1,
@@ -50835,7 +50815,7 @@ _R10_LOG_ALLOWED_BY_REASON = {
         ("grid_fee.py", "apply_catalog"): 2, ("frontend.py", "_register_lovelace_resource"): 2,
         ("frontend.py", "_register_static_path"): 2, ("dhw_schedule.py", "parse_day_overrides"): 1,
         ("coordinator.py", "_async_load_manual_plan"): 1,
-        ("coordinator.py", "_async_load_thermal_learning"): 1,
+        ("coordinator.py", "_load_event_memory"): 1,
         # #4572: config-flow submit warning (not a latch, not reached per cycle)
         ("config_flow.py", "_warn_legionella_ceiling"): 1,
         ("power_guard.py", "warn_if_dormant"): 1,
@@ -50843,7 +50823,7 @@ _R10_LOG_ALLOWED_BY_REASON = {
         # R10-FACTORY-RESET: one line per reset the user asked for, applied
         # or refused by Home Assistant's unload.
         ("coordinator.py", "async_factory_reset"): 1,
-        ("coordinator.py", "_thermal_param_changes"): 1, ("coordinator.py", "async_simulate"): 1,
+        ("coordinator.py", "_thermal_param_changes"): 1, ("coordinator.py", "_warn_unless_stopping"): 1,
         ("coordinator.py", "async_adopt_heat_loss_refit"): 1,
         # Once per unload, or per setup, that work outlives its bound.
         ("entry_tasks.py", "end"): 1, ("entry_tasks.py", "settled"): 1,
@@ -51154,7 +51134,7 @@ _R12_LATCH_OWNERS = {
     # ``QuarantiningStore``'s own hass: a required argument, bound once in its ``__init__``
     "self._issue_hass",
     # a store ``save_held`` writes, built with the record or coordinator that holds it, never None
-    "store", "self.store", "self._store", "rec.store", "held.store", "self._thermal_learning_store",
+    "store", "self.store", "self._store", "rec.store", "held.store",
     "self._ledger_store", "self._accuracy_store", "self._energy_store", "self._manual_plan_store",
     "self._snapshot_store", "self.profile_store", "self.draws_store",
 }
@@ -52622,7 +52602,7 @@ R.check(
 sys.path.insert(0, str(_FFZ_ROOT / "tools" / "policy"))
 import budget_raise_gate as _ffz_brg  # noqa: E402
 
-_ffz_relaunder = json.dumps(dict(_FFZ_MAN, lines=_ffz_append.count("\n"),
+_ffz_relaunder = json.dumps(dict(_FFZ_MAN, lines=max(_FFZ_MAN["lines"] + 1, _ffz_append.count("\n")),
                                  spans=_ffz.measure(_ffz_append)["spans"]), indent=1) + "\n"
 _ffz_raises = _ffz_brg.file_raises(_ffz.MANIFEST, _FFZ_MAN_TEXT, _ffz_relaunder)
 _ffz_rules = _ffz_brg.SCHEMA.get(_ffz.MANIFEST)
@@ -52783,6 +52763,7 @@ _R11_CL_NAME_RE = re.compile(
     r"^(?:_?(?:async_)?(?:learn|fold|observe)|ingest|record_override|record_quiet"
     r"|heat_loss_refit|_propagated_slab|_closed_carrying_lower_zone"
     r"|_track_curve_comfort|_record_accuracy|_interval_measured_heat_kw"
+    r"|_closed_interval|track_comfort|measured_heat_kw"
     r"|_interval_space_power|span_heat|bridges_hot_water"
     r"|slab_space_split|pending_unplanned_charge|unplanned_charge"
     r"|_settle_|async_adopt_|(?:identify|identify_slab|step|book_measured|record_day|record_miss|attribute)$)"
@@ -52862,9 +52843,39 @@ def _r11_cl_census(sources):
             return set()
         return {k for k in by_name.get(f.attr, ()) if cls_of[k] is not None}
 
-    edges = {k: set().union(*[resolve(k[0], cls_of[k], n) for n in ast.walk(fn) if isinstance(n, ast.Call)] or [set()])
+    # The learners read the coordinator through ``LearningPorts``: a port call is a call of what its lambda
+    # holds, and the lambdas are no code of the function that wires them.
+    ports, wired = {}, set()
+    for mod, tree in trees.items():
+        for n in ast.walk(tree):
+            if isinstance(n, ast.Call) and getattr(n.func, "attr", getattr(n.func, "id", None)) == "LearningPorts":
+                ports.update({kw.arg: (mod, kw.value) for kw in n.keywords})
+                wired |= {id(x) for kw in n.keywords for x in ast.walk(kw.value)}
+
+    def own(fn):
+        return [n for n in ast.walk(fn) if id(n) not in wired]
+
+    def port(n):
+        f = n.func if isinstance(n, ast.Call) else None
+        return ports.get(f.attr) if isinstance(f, ast.Attribute) and isinstance(f.value, ast.Attribute) \
+            and f.value.attr == "_ports" else None
+
+    def callees(mod, cls, call):
+        got = port(call)
+        if got is None:
+            return resolve(mod, cls, call)
+        return set().union(*[resolve(got[0], None, c) for c in ast.walk(got[1]) if isinstance(c, ast.Call)] or [set()])
+
+    edges = {k: set().union(*[callees(k[0], cls_of[k], n) for n in own(fn) if isinstance(n, ast.Call)] or [set()])
              for k, fn in defs.items()}
+    # ``self._meter`` is the meter ``meter_of`` handed the learners: reading it is that lookup.
+    for k, fn in defs.items():
+        if cls_of[k] == "ThermalLearning" and any(
+                isinstance(n, ast.Attribute) and n.attr == "_meter" and isinstance(n.ctx, ast.Load) for n in ast.walk(fn)):
+            edges[k] |= {(_R11_CL_SEED_MODULE, "meter_of")} & set(defs)
     rets = {k for k, fn in defs.items() if any(isinstance(n, ast.Return) and n.value is not None for n in ast.walk(fn))}
+    # ``restore`` stands for the loaders the snapshot restore ran inline, whose re-anchor returns a value.
+    rets |= {("thermal_learning.py", "ThermalLearning.restore")} & set(defs)
 
     def rooted(t, names):
         while isinstance(t, (ast.Attribute, ast.Subscript)):
@@ -52891,30 +52902,43 @@ def _r11_cl_census(sources):
              if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute) and n.func.attr == "async_save" for a in n.args]
     builders = set()
     for k, a in saves:
-        builders |= {r for c in ast.walk(a) if isinstance(c, ast.Call) for r in resolve(k[0], cls_of[k], c)}
+        builders |= {r for c in ast.walk(a) if isinstance(c, ast.Call) for r in callees(k[0], cls_of[k], c)}
     builders |= {r for b in list(builders) for r in edges[b]}
     pattrs = {n.attr for b in builders for n in ast.walk(defs[b])
               if isinstance(n, ast.Attribute) and isinstance(n.value, ast.Name) and n.value.id in ("self", "ctx", "coord")
               and isinstance(n.ctx, ast.Load) and n.attr.startswith("_")}
+    # The learners' own state carries public names; a write of one counts on their ``self`` or through
+    # ``_learned``, never on another object's field of the same name (``ThermalParameters``).
+    learned = {n.attr for b in builders if cls_of[b] == "ThermalLearning" for n in ast.walk(defs[b])
+               if isinstance(n, ast.Attribute) and isinstance(n.value, ast.Name) and n.value.id == "self"
+               and isinstance(n.ctx, ast.Load) and not n.attr.startswith("_") and n.attr not in by_name}
 
-    def writes_pattr(fn):
+    # What a port hands a payload builder is the coordinator's persisted state, as the same read off it was.
+    pattrs |= {a.attr for b in builders for n in own(defs[b]) if port(n) is not None for a in ast.walk(port(n)[1])
+               if isinstance(a, ast.Attribute) and a.attr.startswith("_") and isinstance(a.ctx, ast.Load)}
+
+    def writes_pattr(k):
+        fn = defs[k]
         for n in ast.walk(fn):
             for t in targets(n):
                 while isinstance(t, ast.Subscript):
                     t = t.value
-                if isinstance(t, ast.Attribute) and t.attr in pattrs:
+                if isinstance(t, ast.Attribute) and (t.attr in pattrs or t.attr in learned and (
+                        getattr(t.value, "attr", None) == "_learned"
+                        or cls_of[k] == "ThermalLearning" and getattr(t.value, "id", None) == "self")):
                     return True
         return False
 
-    m2 = {k for k, fn in defs.items() if writes_pattr(fn)}
+    m2 = {k for k in defs if writes_pattr(k)}
     # Arm M3: every function that hands a payload to a store.
     m3 = {k for k, _ in saves}
     mutators = m1 | m2 | m3
     # Arm C: the producer closure, every def of the split's owning module and every read of a whole-meter
     # attribute, closed upward through each function that returns a value.
     producers = ({k for k in defs if k[0] == _R11_CL_SEED_MODULE}
-                 | {k for k, fn in defs.items() if any(isinstance(n, ast.Attribute) and n.attr in _R11_CL_METER_ATTRS
-                                                        and isinstance(n.ctx, ast.Load) for n in ast.walk(fn))})
+                 | {k for k, fn in defs.items() if any(
+                     isinstance(a, ast.Attribute) and a.attr in _R11_CL_METER_ATTRS and isinstance(a.ctx, ast.Load)
+                     for n in own(fn) for a in ([n] if port(n) is None else ast.walk(port(n)[1])))})
     consumers, rounds = set(producers), 0
     while True:
         new = {k for k in defs if k not in consumers and edges[k] & (consumers & rets)}
@@ -53084,18 +53108,10 @@ _R11_CL_REGISTRY = {
     ('config_flow.py', 'HeatPumpOptimizerOptionsFlow.async_step_factory_reset'): ('non_parameter', _R11_CL_WHY["stepper"]),
     ('config_flow.py', '_registry_step.step'): ('non_parameter', _R11_CL_WHY["stepper"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._accumulate_energy'): ('non_parameter', _R11_CL_WHY["orch"]),
-    ('coordinator.py', 'HeatPumpOptimizerCoordinator._adopt_system_identification'): ('learner', _R11_CL_WHY["learn"]),
-    ('coordinator.py', 'HeatPumpOptimizerCoordinator._apply_buffer_cooling_rate'): ('learner', _R11_CL_WHY["learn"]),
-    ('coordinator.py', 'HeatPumpOptimizerCoordinator._apply_cop_scale'): ('learner', _R11_CL_WHY["learn"]),
-    ('coordinator.py', 'HeatPumpOptimizerCoordinator._apply_house_heat_loss_scale'): ('learner', _R11_CL_WHY["learn"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._apply_learner_payloads'): ('no_fold', _R11_CL_WHY["restore"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._async_first_refresh_light'): ('non_parameter', _R11_CL_WHY["orch"]),
-    ('coordinator.py', 'HeatPumpOptimizerCoordinator._async_learn_buffer_cooling'): ('guarded', ('frozen', 'heated'), 'features_model.py', 'D7-s2-02'),
-    ('coordinator.py', 'HeatPumpOptimizerCoordinator._async_learn_house_heat_loss'): ('guarded', ('frozen', 'HOUSE_LOSS_MIN_DELTA', 'np.isfinite(residual)'), 'features.py', '_async_learn_house_heat_loss'),
-    ('coordinator.py', 'HeatPumpOptimizerCoordinator._async_learn_interval'): ('routed', (('coordinator.py', '_closed_carrying_lower_zone'), ('coordinator.py', '_observe_hybrid_interval'), ('coordinator.py', 'HeatPumpOptimizerCoordinator._async_learn_house_heat_loss'), ('coordinator.py', '_async_learn_splits')), 'dispatches the interval to the fabric learners, each guarded'),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._async_learn_price_shape'): ('non_parameter', 'exogenous spot-price day profile; not coupled to thermal/DHW covariates'),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._async_load_manual_plan'): ('non_parameter', _R11_CL_WHY["sink"]),
-    ('coordinator.py', 'HeatPumpOptimizerCoordinator._async_load_thermal_learning'): ('no_fold', _R11_CL_WHY["restore"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._async_save_accuracy'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._async_save_accuracy.save'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._async_save_ledger'): ('non_parameter', _R11_CL_WHY["sink"]),
@@ -53104,87 +53120,52 @@ _R11_CL_REGISTRY = {
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._async_save_price_model'): ('non_parameter', _R11_CL_WHY["sink"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._async_save_price_model.save'): ('non_parameter', _R11_CL_WHY["sink"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._async_save_snapshots'): ('non_parameter', _R11_CL_WHY["sink"]),
-    ('coordinator.py', 'HeatPumpOptimizerCoordinator._async_save_thermal_learning'): ('non_parameter', _R11_CL_WHY["orch"]),
-    ('coordinator.py', 'HeatPumpOptimizerCoordinator._async_save_thermal_learning.save'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._async_update_data'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._async_watch_learning_drift'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._baseline_house_load'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._battery_view'): ('non_parameter', _R11_CL_WHY["view"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._build_data_dict'): ('non_parameter', _R11_CL_WHY["view"]),
-    ('coordinator.py', 'HeatPumpOptimizerCoordinator._close_fabric_interval'): ('non_parameter', _R11_CL_WHY["orch"]),
-    ('coordinator.py', 'HeatPumpOptimizerCoordinator._cop_reference_curve'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._detect_immersion'): ('non_parameter', _R11_CL_WHY["orch"]),
-    ('coordinator.py', 'HeatPumpOptimizerCoordinator._fold_capacity_envelope'): ('guarded', ('p_max <= 0.1 or not (nameplate or heat_kw is not None)', 'heat_kw is None'), 'features.py', '_fold_capacity_envelope'),
-    ('coordinator.py', 'HeatPumpOptimizerCoordinator._fold_cop_evidence'): ('guarded', ('cop_sample', 'heat_kw', 'not cop_curve_dhw', 'dhw_share'), 'features.py', '_fold_cop_evidence'),
-    ('coordinator.py', 'HeatPumpOptimizerCoordinator._fold_internal_gains'): ('guarded', ('_learning_frozen', 'sunlit'), 'features.py', '_fold_internal_gains'),
-    ('coordinator.py', 'HeatPumpOptimizerCoordinator._fold_measured_cop'): ('guarded', ('_learning_frozen', 'learning_freeze.space_heat', 'learning_freeze.space_evidence'), 'features.py', '_fold_measured_cop'),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._fold_score_sample'): ('non_parameter', 'operation cost/savings ledger accumulator; learns no plant parameter'),
-    ('coordinator.py', 'HeatPumpOptimizerCoordinator._fold_solar_aperture'): ('guarded', ('SOLAR_APERTURE_MIN_IRRADIANCE', 'np.isfinite(y)', 'CONF_SOLAR_RADIATION_ENTITY'), 'features_model.py', 'D7-s2-04'),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._forecast_arrays'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._grid_view'): ('non_parameter', _R11_CL_WHY["view"]),
-    ('coordinator.py', 'HeatPumpOptimizerCoordinator._heat_loss_anchors'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._init_frequency'): ('no_fold', _R11_CL_WHY["restore"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._init_insurance'): ('no_fold', _R11_CL_WHY["restore"]),
-    ('coordinator.py', 'HeatPumpOptimizerCoordinator._init_measurements'): ('no_fold', _R11_CL_WHY["restore"]),
-    ('coordinator.py', 'HeatPumpOptimizerCoordinator._init_thermal_learning'): ('no_fold', _R11_CL_WHY["restore"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._interval_space_power'): ('guarded', ('ran_hot_water', 'unplanned_charge', 'resistive'), 'features.py', '_interval_space_power'),
-    ('coordinator.py', 'HeatPumpOptimizerCoordinator._learn_measured_cop'): ('routed', (('coordinator.py', 'HeatPumpOptimizerCoordinator._fold_measured_cop'),), 'gates on learns_cop and hands the interval to _fold_measured_cop'),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._learner_snapshot_payloads'): ('non_parameter', 'snapshot serializer/reader; learns no parameter'),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._learning_frozen'): ('non_parameter', 'freeze gate helper; reads learning_freeze rules and updates no parameter'),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._learning_view'): ('non_parameter', 'diagnostic learning summary view; learns no parameter'),
-    ('coordinator.py', 'HeatPumpOptimizerCoordinator._load_scalar_learners'): ('no_fold', _R11_CL_WHY["restore"]),
-    ('coordinator.py', 'HeatPumpOptimizerCoordinator._load_t4b_learners'): ('no_fold', _R11_CL_WHY["restore"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._maybe_refresh_price_tile'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._maybe_run_fuse_advisor'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._measurement_view'): ('non_parameter', _R11_CL_WHY["view"]),
-    ('coordinator.py', 'HeatPumpOptimizerCoordinator._observe_cop_health'): ('guarded', ('count >= COP_BASELINE_MIN_SAMPLES and baseline > 0.5', 'count < COP_BASELINE_MIN_SAMPLES', 'judged is None'), 'features.py', '_observe_cop_health'),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._observe_frequency'): ('guarded', ('_freq_fold_blocked', '_measured_power is None'), 'features.py', '_observe_frequency'),
-    ('coordinator.py', 'HeatPumpOptimizerCoordinator._pipeline'): ('routed', (('coordinator.py', '_interval_measured_heat_kw'),), 'adopts system identification fed by _interval_measured_heat_kw'),
+    ('coordinator.py', 'HeatPumpOptimizerCoordinator._pipeline'): ('routed', (('thermal_learning.py', 'ThermalLearning.measured_heat_kw'),), 'adopts system identification fed by _interval_measured_heat_kw'),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._power_headroom'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._pv_forecast'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._pv_surplus_series'): ('non_parameter', _R11_CL_WHY["orch"]),
-    ('coordinator.py', '_reanchor_heat_loss'): ('no_fold', 're-expresses the stored scale against the configured nameplate; folds no interval'),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._record_accuracy'): ('guarded', ('_accuracy_freeze_allows_sample(indoor_frozen, unplanned)', "pending is not None and pending.get('split') is not None", 'pairs_interval(elapsed, ', 'power_frozen in'), 'features_model.py', 'R11-N-CONFOUNDED-LEARNER'),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._run_system_identification'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._settle_defrost'): ('guarded', ('unplanned_charge=unplanned', 'in_frost_band', '_cop_fold_blocked'), 'features_model.py', 'R11-N-CONFOUNDED-LEARNER'),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._solve_hubs'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._solve_record'): ('non_parameter', _R11_CL_WHY["orch"]),
-    ('coordinator.py', 'HeatPumpOptimizerCoordinator._thermal_learning_payload'): ('non_parameter', _R11_CL_WHY["orch"]),
-    ('coordinator.py', 'HeatPumpOptimizerCoordinator._track_curve_comfort'): ('guarded', ('_learning_frozen', 'Sample.COMFORT'), 'features.py', '_track_curve_comfort'),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._track_realised_peak'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._update_current_state'): ('routed', (('heat_energy.py', 'HeatEnergyMeter.booked_dhw_share'),), 'reads the meter into dhw_heat_step, booked by booked_dhw_share; its other learner calls carry sensor readings to guarded callees'),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._update_external_heat_detection'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._update_snow_memory'): ('non_parameter', _R11_CL_WHY["forecast"]),
-    ('coordinator.py', 'HeatPumpOptimizerCoordinator._void_heat_loss_learners'): ('no_fold', _R11_CL_WHY["restore"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator.async_simulate'): ('non_parameter', _R11_CL_WHY["orch"]),
-    ('coordinator.py', 'HeatPumpOptimizerCoordinator.async_update_thermal_params'): ('no_fold', _R11_CL_WHY["restore"]),
-    ('coordinator.py', '_async_earn_heat_basis'): ('non_parameter', _R11_CL_WHY["orch"]),
-    ('coordinator.py', '_apply_split'): ('learner', _R11_CL_WHY["learn"]),
-    ('coordinator.py', '_async_learn_splits'): ('guarded', ('frozen', 'zone_learning.measurable'), 'features.py', '_async_learn_splits'),
-    ('coordinator.py', '_async_learn_heat_span'): ('guarded', ('learning_freeze', 'unplanned_charge'), 'features.py', '_async_learn_heat_span'),
     ('coordinator.py', '_ceiling_frozen'): ('non_parameter', _R11_CL_WHY["orch"]),
-    ('coordinator.py', '_closed_carrying_lower_zone'): ('guarded', ('two_zone_enabled', 'lower_floor_temp_entity'), 'features_model.py', '_closed_carrying_lower_zone'),
     ('coordinator.py', '_fold_away'): ('non_parameter', 'away-floor view builder; learns no physical parameter'),
-    ('coordinator.py', '_fold_flow_lift'): ('guarded', ('learning_freeze.space_evidence(heat_energy.meter_of(coord), split, room_heat=learning_freeze.ROOM_HEAT_EXCLUDED)', 'admitted(CONF_BUFFER_TANK_TEMP_ENTITY if ', 'admitted(CONF_BUFFER_TANK_TEMP_ENTITY, CONF_POWER_ENTITY', 'dhw_share', '_cop_fold_blocked'), 'features_model.py', 'R11-N-CONFOUNDED-LEARNER'),
-    ('coordinator.py', '_interval_measured_heat_kw'): ('routed', (('heat_energy.py', 'HeatEnergyMeter.interval_space_heat_kw'),), "returns the meter's interval space heat, None on an unplanned charge"),
     ('coordinator.py', '_freq_fold_blocked'): ('non_parameter', 'freeze gate helper of _observe_frequency; reads learning_freeze rules and updates no parameter'),
-    ('coordinator.py', '_store_admitted'): ('non_parameter', 'freeze gate helper of _fold_flow_lift; reads learning_freeze rules and updates no parameter'),
-    ('coordinator.py', '_learned_pairs'): ('non_parameter', 'stored parameter table reader; updates no model parameter'),
     ('dhw_learning.py', 'DhwProfileLearner.__init__'): ('no_fold', _R11_CL_WHY["restore"]),
     ('duty_switch.py', 'learned_payload'): ('non_parameter', _R11_CL_WHY["view"]),
     ('fabric_learning.py', 'learner_entities'): ('non_parameter', 'the configured sensor ids learned evidence is saved with; learns no parameter'),
     ('room_source.py', 'learned_payload'): ('non_parameter', _R11_CL_WHY["view"]),
-    ('coordinator.py', '_learned_pair'): ('non_parameter', 'stored parameter dict reader; updates no model parameter'),
     ('coordinator.py', '_observe_heat_energy'): ('non_parameter', 'HeatEnergyMeter cycle recorder feeding attribution upstream of learners'),
-    ('coordinator.py', '_observe_hybrid_interval'): ('routed', (('coordinator.py', '_interval_measured_heat_kw'),), "replays the hybrid interval on _interval_measured_heat_kw's heat"),
+    ('coordinator.py', '_observe_hybrid_interval'): ('routed', (('thermal_learning.py', 'ThermalLearning.measured_heat_kw'),), "replays the hybrid interval on _interval_measured_heat_kw's heat"),
     ('coordinator.py', '_power_windows'): ('non_parameter', _R11_CL_WHY["orch"]),
-    ('coordinator.py', '_propagated_slab'): ('routed', (('heat_energy.py', 'HeatEnergyMeter.slab_space_split'), ('coordinator.py', '_interval_measured_heat_kw')), "replays the slab on the meter's slab split and interval heat"),
     ('coordinator.py', '_publish_params'): ('learner', _R11_CL_WHY["learn"]),
     ('coordinator.py', '_publish_uncycled'): ('non_parameter', _R11_CL_WHY["orch"]),
-    ('coordinator.py', '_replay_gate'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', '_settle_interval_diag'): ('routed', (('heat_energy.py', 'HeatEnergyMeter.booked_dhw_share'),), 'books space power at the meter share booked_dhw_share leaves, none on an unplanned charge'),
-    ('learning_freeze.py', 'space_evidence'): ('routed', (('heat_energy.py', 'HeatEnergyMeter.unplanned_charge'),), "the freeze evidence is the meter's unplanned-charge verdict"),
-    ('coordinator.py', '_space_interval'): ('routed', (('heat_energy.py', 'HeatEnergyMeter.slab_space_split'),), "the interval's draw is the meter's slab split of the commanded power; None without a usable reading, unless planned: then the commanded draw, for the slab carry alone, never a learner"),
     ('coordinator.py', 'async_adopt_heat_loss_refit'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', 'async_factory_reset'): ('no_fold', 'resets the learners; folds no interval'),
     ('coordinator.py', 'async_factory_reset.voided'): ('no_fold', 'stores the undo point, then resets the learners; folds no interval'),
@@ -53323,6 +53304,8 @@ _R11_CL_REGISTRY = {
     ('notifier.py', 'Notifier._async_save'): ('non_parameter', _R11_CL_WHY["sink"]),
     ('off_restore.py', '_save'): ('non_parameter', _R11_CL_WHY["sink"]),
     ('optimizer.py', 'HeatPumpOptimizer._optimize_with_dhw'): ('non_parameter', _R11_CL_WHY["plan"]),
+    ('optimizer.py', 'HeatPumpOptimizer._solve_with_dhw'): ('non_parameter', _R11_CL_WHY["plan"]),
+    ('optimizer.py', 'HeatPumpOptimizer._solve_with_dhw.arm_through'): ('non_parameter', _R11_CL_WHY["plan"]),
     ('optimizer.py', 'HeatPumpOptimizer._settle_horizon'): ('non_parameter', _R11_CL_WHY["plan"]),
     ('optimizer.py', 'HeatPumpOptimizer.optimize'): ('non_parameter', _R11_CL_WHY["plan"]),
     ('optimizer.py', 'HeatPumpOptimizer.optimize._solve'): ('non_parameter', _R11_CL_WHY["plan"]),
@@ -53347,15 +53330,6 @@ _R11_CL_REGISTRY = {
     ('settings_index.py', 'text_step.step'): ('non_parameter', _R11_CL_WHY["stepper"]),
     ('settings_index.py', 'back_step.step'): ('non_parameter', _R11_CL_WHY["stepper"]),
     ('settings_index.py', 'menu_step.step'): ('non_parameter', _R11_CL_WHY["stepper"]),
-    ('setup_history.py', 'async_check_inputs'): ('non_parameter', 'reads heat_energy.meter_of(coord).earned for the set-up check page; learns no parameter'),
-    ('setup_history.py', 'async_evidence'): ('non_parameter', 'reads ten days of recorded states for the set-up check; learns no parameter'),
-    ('setup_history.py', 'async_repairs'): ('non_parameter', 'publishes or clears set-up check repair issues; learns no parameter'),
-    ('setup_history.py', 'async_report'): ('non_parameter', 'runs the pure set-up check over recorded evidence for the page; learns no parameter'),
-    ('setup_page.py', 'apply_step.step'): ('non_parameter', _R11_CL_WHY["stepper"]),
-    ('setup_page.py', 'bind_steps'): ('non_parameter', _R11_CL_WHY["stepper"]),
-    ('setup_page.py', 'check_step'): ('non_parameter', _R11_CL_WHY["stepper"]),
-    ('setup_page.py', 'check_step.step'): ('non_parameter', _R11_CL_WHY["stepper"]),
-    ('setup_page.py', 'take_over_step.step'): ('non_parameter', _R11_CL_WHY["stepper"]),
     ('slab_keep.py', 'SlabKeep._persist'): ('learner', _R11_CL_WHY["learn"]),
     ('solve_pipeline.py', 'HubWriteBuffer.commit'): ('non_parameter', 'stores the landed plan with the band it was solved in; no learned parameter'),
     ('snapshots.py', 'SnapshotRing.from_dict'): ('no_fold', _R11_CL_WHY["restore"]),
@@ -53375,9 +53349,64 @@ _R11_CL_REGISTRY = {
     ('tariff.py', 'PeakTracker.observe'): ('non_parameter', 'billing peak-power tariff tracker; learns no physical parameter'),
     ('zone_learning.py', 'GroupWatch.observe'): ('non_parameter', "keeps one cycle's thermometer readings and calls for the interval that ends later; fold_splits judges them"),
     ('zone_learning.py', 'fold_splits'): ('guarded', ('np.isfinite(residual)', 'loss_residual_rejected'), 'features_model.py', 'fold_splits'),
+    ('thermal_learning.py', 'ThermalLearning._apply_buffer_rate'): ('learner', _R11_CL_WHY["learn"]),
+    ('thermal_learning.py', 'ThermalLearning._apply_cop_scale'): ('learner', _R11_CL_WHY["learn"]),
+    ('thermal_learning.py', 'ThermalLearning._apply_house_scale'): ('learner', _R11_CL_WHY["learn"]),
+    ('thermal_learning.py', 'ThermalLearning.async_learn_buffer'): ('guarded', ('frozen', 'heated'), 'features_model.py', 'D7-s2-02'),
+    ('thermal_learning.py', 'ThermalLearning._async_learn_house'): ('guarded', ('frozen', 'HOUSE_LOSS_MIN_DELTA', 'np.isfinite(residual)'), 'features.py', '_async_learn_house_heat_loss'),
+    ('thermal_learning.py', 'ThermalLearning.async_learn'): ('routed', (('thermal_learning.py', 'ThermalLearning._closed_interval'), ('coordinator.py', '_observe_hybrid_interval'), ('thermal_learning.py', 'ThermalLearning._async_learn_house'), ('thermal_learning.py', 'ThermalLearning._async_learn_splits')), 'dispatches the interval to the fabric learners, each guarded'),
+    ('thermal_learning.py', 'ThermalLearning.async_load'): ('no_fold', _R11_CL_WHY["restore"]),
+    ('thermal_learning.py', 'ThermalLearning.async_save'): ('non_parameter', _R11_CL_WHY["orch"]),
+    ('thermal_learning.py', 'ThermalLearning.async_save.save'): ('non_parameter', _R11_CL_WHY["orch"]),
+    ('thermal_learning.py', 'ThermalLearning._close_interval'): ('non_parameter', _R11_CL_WHY["orch"]),
+    ('thermal_learning.py', 'ThermalLearning._cop_reference'): ('non_parameter', _R11_CL_WHY["orch"]),
+    ('thermal_learning.py', 'ThermalLearning._fold_capacity'): ('guarded', ('p_max <= 0.1 or not (nameplate or heat_kw is not None)', 'heat_kw is None'), 'features.py', '_fold_capacity_envelope'),
+    ('thermal_learning.py', 'ThermalLearning._fold_cop_evidence'): ('guarded', ('cop_sample', 'heat_kw', 'not cop_curve_dhw', 'dhw_share'), 'features.py', '_fold_cop_evidence'),
+    ('thermal_learning.py', 'ThermalLearning._fold_gains'): ('guarded', ('_ports.frozen', 'sunlit'), 'features.py', '_fold_internal_gains'),
+    ('thermal_learning.py', 'ThermalLearning._fold_cop'): ('guarded', ('_ports.frozen', 'learning_freeze.space_heat', 'space_evidence'), 'features.py', '_fold_measured_cop'),
+    ('thermal_learning.py', 'ThermalLearning._fold_aperture'): ('guarded', ('SOLAR_APERTURE_MIN_IRRADIANCE', 'np.isfinite(y)', 'CONF_SOLAR_RADIATION_ENTITY'), 'features_model.py', 'D7-s2-04'),
+    ('thermal_learning.py', 'ThermalLearning._anchors'): ('non_parameter', _R11_CL_WHY["orch"]),
+    ('thermal_learning.py', 'ThermalLearning._learn_cop'): ('routed', (('thermal_learning.py', 'ThermalLearning._fold_cop'),), 'gates on learns_cop and hands the interval to _fold_measured_cop'),
+    ('thermal_learning.py', 'ThermalLearning._load_scalars'): ('no_fold', _R11_CL_WHY["restore"]),
+    ('thermal_learning.py', 'ThermalLearning._load_folds'): ('no_fold', _R11_CL_WHY["restore"]),
+    ('thermal_learning.py', 'ThermalLearning._observe_cop_health'): ('guarded', ('count >= COP_BASELINE_MIN_SAMPLES and baseline > 0.5', 'count < COP_BASELINE_MIN_SAMPLES', 'judged is None'), 'features.py', '_observe_cop_health'),
+    ('thermal_learning.py', 'ThermalLearning._reanchor'): ('no_fold', 're-expresses the stored scale against the configured nameplate; folds no interval'),
+    ('thermal_learning.py', 'ThermalLearning.payload'): ('non_parameter', _R11_CL_WHY["orch"]),
+    ('thermal_learning.py', 'ThermalLearning.track_comfort'): ('guarded', ('_ports.frozen', 'Sample.COMFORT'), 'features.py', '_track_curve_comfort'),
+    ('thermal_learning.py', 'ThermalLearning._void'): ('no_fold', _R11_CL_WHY["restore"]),
+    ('thermal_learning.py', 'ThermalLearning._async_earn_basis'): ('non_parameter', _R11_CL_WHY["orch"]),
+    ('thermal_learning.py', 'ThermalLearning._apply_split'): ('learner', _R11_CL_WHY["learn"]),
+    ('thermal_learning.py', 'ThermalLearning._async_learn_splits'): ('guarded', ('frozen', 'zone_learning.measurable'), 'features.py', '_async_learn_splits'),
+    ('thermal_learning.py', 'ThermalLearning._async_learn_span'): ('guarded', ('learning_freeze', 'unplanned_charge'), 'features.py', '_async_learn_span'),
+    ('thermal_learning.py', 'ThermalLearning._closed_interval'): ('guarded', ('two_zone_enabled', 'lower_floor_temp_entity'), 'features_model.py', '_closed_carrying_lower_zone'),
+    ('thermal_learning.py', 'ThermalLearning.fold_flow_lift'): ('guarded', ('space_evidence(split, room_heat=learning_freeze.ROOM_HEAT_EXCLUDED)', 'admitted(CONF_BUFFER_TANK_TEMP_ENTITY if ', 'admitted(CONF_BUFFER_TANK_TEMP_ENTITY, CONF_POWER_ENTITY', 'dhw_share', 'draw_distorted'), 'features_model.py', 'R11-N-CONFOUNDED-LEARNER'),
+    ('thermal_learning.py', 'ThermalLearning.measured_heat_kw'): ('routed', (('heat_energy.py', 'HeatEnergyMeter.interval_space_heat_kw'),), "returns the meter's interval space heat, None on an unplanned charge"),
+    ('thermal_learning.py', 'ThermalLearning._store_admitted'): ('non_parameter', 'freeze gate helper of _fold_flow_lift; reads learning_freeze rules and updates no parameter'),
+    ('thermal_learning.py', '_learned_pairs'): ('non_parameter', 'stored parameter table reader; updates no model parameter'),
+    ('thermal_learning.py', '_learned_pair'): ('non_parameter', 'stored parameter dict reader; updates no model parameter'),
+    ('thermal_learning.py', 'ThermalLearning._propagated_slab'): ('routed', (('heat_energy.py', 'HeatEnergyMeter.slab_space_split'), ('thermal_learning.py', 'ThermalLearning.measured_heat_kw')), "replays the slab on the meter's slab split and interval heat"),
+    ('thermal_learning.py', 'ThermalLearning._replay_gate'): ('non_parameter', _R11_CL_WHY["orch"]),
+    ('thermal_learning.py', 'ThermalLearning.space_evidence'): ('routed', (('heat_energy.py', 'HeatEnergyMeter.unplanned_charge'),), "the freeze evidence is the meter's unplanned-charge verdict"),
+    ('thermal_learning.py', 'ThermalLearning._space_interval'): ('routed', (('heat_energy.py', 'HeatEnergyMeter.slab_space_split'),), "the interval's draw is the meter's slab split of the commanded power; None without a usable reading, unless planned: then the commanded draw, for the slab carry alone, never a learner"),
+    ('coordinator.py', 'HeatPumpOptimizerCoordinator._init_learned'): ('no_fold', _R11_CL_WHY["restore"]),
+    ('coordinator.py', '_learning_ports'): ('non_parameter', 'wires what the learners read off the coordinator; writes nothing'),
+    ('coordinator.py', '_load_event_memory'): ('no_fold', _R11_CL_WHY["restore"]),
+    ('thermal_learning.py', 'ThermalLearning.__init__'): ('no_fold', _R11_CL_WHY["restore"]),
+    ('thermal_learning.py', 'ThermalLearning._inert_folds'): ('no_fold', _R11_CL_WHY["restore"]),
+    ('thermal_learning.py', 'ThermalLearning.adopt_house'): ('learner', _R11_CL_WHY["learn"]),
+    ('thermal_learning.py', 'ThermalLearning.reset_cop'): ('no_fold', _R11_CL_WHY["restore"]),
+    ('thermal_learning.py', 'ThermalLearning.reset_solar_aperture'): ('no_fold', _R11_CL_WHY["restore"]),
+    ('thermal_learning.py', 'ThermalLearning.sync_settings'): ('no_fold', _R11_CL_WHY["restore"]),
+    ('thermal_learning.py', 'ThermalLearning.reset_buffer'): ('no_fold', _R11_CL_WHY["restore"]),
+    ('thermal_learning.py', 'ThermalLearning.restore'): ('no_fold', _R11_CL_WHY["restore"]),
+    ('thermal_learning.py', 'ThermalLearning.observe_frequency'): ('routed', (('freq_control.py', 'FrequencyMap.observe'),), 'hands the reading to the frequency map'),
+    ('thermal_learning.py', 'ThermalLearning.observe_water'): ('routed', (('flow_meter.py', 'observe_water'),), 'hands the water reading to the flow meter'),
+    ('thermal_learning.py', 'ThermalLearning.observe_groups'): ('non_parameter', 'hands the readings of a cycle to the watch of the zone groups; folds no interval'),
     ('thermal_model.py', 'learner_newton_step'): ('guarded', ('base_u <= 1e-06', 'np.isfinite(target)'), 'features.py', 'learner_newton_step'),
     ('thermal_model.py', 'learner_room_unread'): ('non_parameter', 'room-sensor availability predicate upstream of learners'),
     ('thermal_model.py', 'learner_unmetered'): ('non_parameter', 'unmetered install capability predicate'),
+    ('tank_memory.py', 'TankMemory.async_note'): ('non_parameter', 'the last real tank reading; learns no physical parameter'),
+    ('running_cycle.py', 'SensorStep.observe'): ('non_parameter', "whether the tank sensor shows whole degrees; learns no physical parameter"),
     ('whatif.py', '_price_reference'): ('non_parameter', "prices a what-if's thermostat; learns no parameter"),
     ('whatif.py', 'reference_cost'): ('non_parameter', "prices a what-if's thermostat; learns no parameter"),
     ('wear.py', 'StartCounter.fold'): ('non_parameter', 'compressor starts counter; learns no physical parameter'),
@@ -53421,8 +53450,8 @@ def _r11_cl_try(registry=None, **patch):
 
 _R11_CL_METER = "def via_{0}(meter, split):\n    return meter.{0}(split)\n"
 _r11_cl_planted = (
-    "from .accuracy import delivered_ratio\nfrom .coordinator import _interval_measured_heat_kw\n\n\n"
-    "def via__interval_measured_heat_kw(coord):\n    return _interval_measured_heat_kw(coord)\n\n\n"
+    "from .accuracy import delivered_ratio\n\n\n"
+    "def via_measured_heat_kw(learned):\n    return learned.measured_heat_kw()\n\n\n"
     "def via_delivered_ratio(s):\n    return delivered_ratio(s)\n\n\n"
     + "\n\n".join(_R11_CL_METER.format(n) for n in ("booked_dhw_share", "served_space_alone", "attribution"))
     + "".join(f"\n\ndef {n}(x):\n    del x\n" for n in ("identify", "identify_slab", "_settle_defrost", "record_day", "attribute"))
@@ -53432,13 +53461,13 @@ R.check(
     "R11 N-confounded-learner barrier controls: a new caller of each producer, and a new function under each "
     "tripwire name, is an unlisted seam",
     _r11_cl_planted_out == [f"unlisted: planted.py::{n}" for n in sorted(
-        ["via__interval_measured_heat_kw", "via_delivered_ratio", "via_booked_dhw_share", "via_served_space_alone",
+        ["via_measured_heat_kw", "via_delivered_ratio", "via_booked_dhw_share", "via_served_space_alone",
          "via_attribution", "identify", "identify_slab", "_settle_defrost", "record_day", "attribute"])],
     f"planted={_r11_cl_planted_out}",
 )
 _R11_CL_GUTTED = (
     ("coordinator.py", "HeatPumpOptimizerCoordinator._settle_defrost"),
-    ("coordinator.py", "_fold_flow_lift"),
+    ("thermal_learning.py", "ThermalLearning.fold_flow_lift"),
     ("coordinator.py", "HeatPumpOptimizerCoordinator._record_accuracy"),
     ("accuracy.py", "heat_loss_refit"),
     ("draw_range.py", "_fold_window"),
@@ -53454,7 +53483,7 @@ _r11_cl_sneak = {**_R11_CL_REGISTRY, ("planted.py", "sneak"): ("non_parameter", 
 _r11_cl_sneak_out = _r11_cl_try(_r11_cl_sneak, **{"planted.py": (
     "from .accuracy import delivered_ratio\n\n\ndef sneak(coord, s):\n    coord._defrost.observe(0.0, 0.0, delivered_ratio(s))\n"
     "    coord.store.async_persist(s)\n")})
-_r11_cl_reroute_out = _r11_cl_refusals(_r11_cl_now, {**_R11_CL_REGISTRY, ("coordinator.py", "_interval_measured_heat_kw"): (
+_r11_cl_reroute_out = _r11_cl_refusals(_r11_cl_now, {**_R11_CL_REGISTRY, ("thermal_learning.py", "ThermalLearning.measured_heat_kw"): (
     "routed", (("coordinator.py", "_planned_split"),), "planted")}, _r11_cl_tests)
 _r11_cl_seedless = _r11_cl_try(**{"heat_energy.py": _r10_sources["heat_energy.py"].replace(
     "    def attribution(self, plan_split", "    def attributed(self, plan_split", 1)})
@@ -53467,7 +53496,7 @@ R.check(
     and _r11_cl_sneak_out == ["store: .async_persist( writes outside the async_save sink arm",
                               "unguarded-fold: planted.py::sneak reads the meter or its split and calls "
                               "['defrost.py::DefrostDerate.observe']"]
-    and _r11_cl_reroute_out == ["route-missing: coordinator.py::_interval_measured_heat_kw never reaches "
+    and _r11_cl_reroute_out == ["route-missing: thermal_learning.py::ThermalLearning.measured_heat_kw never reaches "
                                 "coordinator.py::_planned_split"]
     and any(e.startswith("seed: heat_energy.py::HeatEnergyMeter.attribution") for e in _r11_cl_seedless),
     f"gutted={_r11_cl_gutted_out} sneak={_r11_cl_sneak_out} reroute={_r11_cl_reroute_out} "
@@ -53635,7 +53664,7 @@ R.check(
 # #4740 sweep 2: every sensor (including optional/max-config sensors) with temp unit declares TEMPERATURE or TEMPERATURE_DELTA.
 _r12_temp_dc = getattr(SensorDeviceClass, "TEMPERATURE_DELTA", None)
 _r12_all_sensors = {
-    type(_e): _e for _e in (*sensor_entities, *_room_all, *duty_sensors, *hybrid_sensors)
+    type(_e): _e for _e in (*sensors, *_room_all, *duty_sensors, *hybrid_sensors)
 }.values()
 
 
@@ -53822,5 +53851,143 @@ R.check(
     bool(_r12ds_features & _r12ds_cef.TURN_ON) and bool(_r12ds_features & _r12ds_cef.TURN_OFF),
     f"supported_features={_r12ds_features!r}",
 )
+
+
+# --- the diagnostics view reads the learners' own values (R12-MOVE-M8-LEARNER-STATE) -----------------------------
+from harness import learners_of as _dv_learners  # noqa: E402
+
+
+def _dv_view():
+    """The five keys read by name off a real coordinator whose learners hold values of their own, beside those values."""
+    from heatpump_optimizer import coordinator as _dv_cm
+    coord = _dv_cm.HeatPumpOptimizerCoordinator(FakeHass(), FakeEntry(data={"tibber_token": "x", "weather_entity": "weather.home"}, entry_id="dv_view"))
+    held = _dv_learners(coord)
+    held._apply_cop_scale(0.87)
+    held._apply_house_scale(1.31)
+    held.cop_samples, held.curve_learner.bias = 41, -1.5
+    view = _dv_cm.CoordinatorDiagnostics.of(coord)
+    got = (view.cop_scale, view.cop_samples, view.house_heat_loss_scale, view.learner_summaries.get("curve_learner"), coord.measured_cop)
+    return got, (held.cop_scale, held.cop_samples, held.house_heat_loss_scale, held.curve_learner.summary(), held.measured_cop)
+
+
+_dv_got, _dv_held = _dv_view()
+R.check("the diagnostics download's cop_scale, cop_samples, house_heat_loss_scale, curve_learner and cop_learner are the learners' own values",
+        _dv_got == _dv_held and _dv_held[:3] == (0.87, 41, 1.31) and None not in _dv_got, f"{_dv_got} {_dv_held}")
+
+
+# --- the learners change one way in (R12-MOVE-M8-LEARNER-STATE) --------------------------------------------------
+_OW_FILLS = frozenset("append clear pop popitem popleft update setdefault add extend insert remove discard sort reverse".split())
+
+
+def _ow_base(node):
+    """The name a chain of members, items and calls starts from."""
+    while isinstance(node, (ast.Attribute, ast.Subscript, ast.Call)):
+        node = node.func if isinstance(node, ast.Call) else node.value
+    return node.id if isinstance(node, ast.Name) else None
+
+
+def _ow_changing(classes):
+    """``(class, method)`` of every method that changes its own object, itself or through one it calls."""
+    methods = {(k, m.name): m for k, c in classes.items() for m in c.body if isinstance(m, (ast.FunctionDef, ast.AsyncFunctionDef))}
+    found, grew = set(), True
+    while grew:
+        named, before = {m for _k, m in found}, len(found)
+        for (k, name), method in methods.items():
+            for n in ast.walk(method) if name != "__init__" else ():
+                sets = isinstance(n, (ast.Attribute, ast.Subscript)) and isinstance(n.ctx, (ast.Store, ast.Del)) and _ow_base(n) == "self"
+                calls = isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute) and _ow_base(n.func.value) == "self" and (
+                    (k, n.func.attr) in found if isinstance(n.func.value, ast.Name) else n.func.attr in _OW_FILLS | named)
+                if sets or calls:
+                    found.add((k, name))
+        grew = len(found) > before
+    return found
+
+
+def _ow_learners(trees):
+    """``(a learner's field -> its class, "" for a container; the changing methods)``, read from the source, so a new
+    learner is covered. The store is the file, no learner."""
+    classes = {c.name: c for name, t in trees.items() if name != "store.py" for c in t.body if isinstance(c, ast.ClassDef)}
+    held = {}
+    for n in ast.walk(classes["ThermalLearning"]):
+        for target in n.targets if isinstance(n, ast.Assign) else [n.target] if isinstance(n, ast.AnnAssign) else ():
+            if isinstance(target, ast.Attribute) and isinstance(target.value, ast.Name) and target.value.id == "self":
+                made = n.value.func.id if isinstance(n.value, ast.Call) and isinstance(n.value.func, ast.Name) else None
+                if made in classes:
+                    held[target.attr] = made
+                elif isinstance(n.value, (ast.Dict, ast.List)) or isinstance(n, ast.AnnAssign) and ast.unparse(n.annotation).startswith(("dict[", "list[")):
+                    held.setdefault(target.attr, "")
+    return held, _ow_changing({k: classes[k] for k in {*held.values()} - {""}})
+
+
+def _one_way_in(trees, held, changing):
+    """Every place of ``trees`` outside ``thermal_learning.py`` that changes a learner past ``ThermalLearning``'s methods,
+    or hands one on. Limit: a plain container handed to a function as an argument is not followed there."""
+    refused = []
+    for name, tree in trees.items():
+        if name == "thermal_learning.py":
+            if any(isinstance(n, ast.ImportFrom) and "coordinator" in {n.module, *(a.name for a in n.names)} for n in ast.walk(tree)):
+                refused.append((name, "imports the coordinator"))
+            continue
+        up = {c: p for p in ast.walk(tree) for c in ast.iter_child_nodes(p)}
+        for n in ast.walk(tree):
+            why = None
+            if isinstance(n, ast.Constant) and isinstance(n.value, str) and not isinstance(up[n], ast.JoinedStr) and (n.value == "_learned" or n.value.startswith("_learned.")):
+                path = n.value.split(".")[1:]
+                why = "the whole object by name" if not path else "a change by name" if (held.get(path[0]), path[-1]) in changing or path[-1] in _OW_FILLS else None
+            elif isinstance(n, ast.Attribute) and n.attr == "_learned" and not isinstance(n.ctx, ast.Store):
+                chain = [n]
+                while isinstance(up[chain[-1]], (ast.Attribute, ast.Subscript)) and up[chain[-1]].value is chain[-1] or isinstance(
+                        up[chain[-1]], ast.Call) and up[chain[-1]].func is chain[-1]:
+                    chain.append(up[chain[-1]])
+                field = chain[1].attr if len(chain) > 1 and isinstance(chain[1], ast.Attribute) else None
+                called = [c.func.attr for c in chain[3:] if isinstance(c, ast.Call) and isinstance(c.func, ast.Attribute)]
+                bound = isinstance(up[chain[-1]], (ast.Assign, ast.AnnAssign, ast.NamedExpr, ast.Return))
+                if field is None:
+                    why = "the whole object handed on"
+                elif isinstance(chain[-1].ctx if hasattr(chain[-1], "ctx") else None, (ast.Store, ast.Del)):
+                    why = "set"
+                elif any(call in _OW_FILLS or (held.get(field), call) in changing for call in called):
+                    why = "a changing call"
+                elif len(chain) == 2 and (held.get(field) or field in held and bound):
+                    why = "a learner under another name"
+            if why:
+                refused.append((name, f"{why}: {ast.unparse(up[n] if why.startswith(('the whole', 'a change by')) else chain[-1])[:70]}"))
+    return refused
+
+
+_ow_rule = _ow_learners(_PKG_TREES)
+_ow_real = _one_way_in(_PKG_TREES, *_ow_rule)
+R.check("a learner changes only through ThermalLearning's own methods: outside its module it is read, never set, filled, called to change or handed on",
+        {"flow_bias", "vent_cusum", "splits"} <= set(_ow_rule[0]) and not _ow_real, f"{_ow_real}")
+_OW_PLANTS = {
+    "a set": "coord._learned.cop_scale = 1.0", "an item set": "coord._learned.splits['g'] = None", "a deletion": "del coord._learned.splits['g']",
+    "a learner's own method": "coord._learned.vent_cusum.update(1, 2)", "a frequency sample": "getattr(coord, '_learned').freq_map.observe(1, 2, 3, 4)",
+    "a container cleared": "coord._learned.splits.clear()", "a container filled": "coord._learned.cop_baseline.update({})",
+    "a container renamed": "s = coord._learned.splits; s.clear()", "an item filled": "coord._learned.capacity_envelope.setdefault(1, []).append(2)",
+    "a learner renamed": "bias = coord._learned.flow_bias", "a learner handed on": "f(coord._learned.flow_bias)", "the whole object": "f(coord._learned)",
+    "a method by path": "attrgetter('_learned.vent_cusum.update')(coord)(1, 2)"}
+_ow_seen = {k: len(_one_way_in({"planted.py": ast.parse(v)}, *_ow_rule)) for k, v in _OW_PLANTS.items()}
+_ow_reads = "x = coord._learned.cop_scale; y = coord._learned.splits['g'].ratio; z = dict(coord._learned.splits); coord._learned.reset_cop(); w = coord._learned.freq_map.summary(1, 2)"
+R.check("... each planted change is refused; null control: reads, a copy and a named method are not",
+        all(n >= 1 for n in _ow_seen.values()) and not _one_way_in({"planted.py": ast.parse(_ow_reads)}, *_ow_rule), f"{_ow_seen}")
+
+
+def _ow_two_owners(trees):
+    """Functions of other modules asked both with a learner and with a coordinator: one keyed by its owner answers one of them empty."""
+    asked = {}
+    for name, tree in trees.items():
+        for n in ast.walk(tree):
+            if isinstance(n, ast.Call) and n.args and isinstance(n.args[0], ast.Name) and n.args[0].id in ("self", "coord") and isinstance(n.func, (ast.Name, ast.Attribute)):
+                if isinstance(n.func, ast.Attribute) and not isinstance(n.func.value, ast.Name) or _ow_base(n.func) in ("self", "coord", "cls"):
+                    continue
+                asked.setdefault(ast.unparse(n.func).rpartition(".")[2], set()).add("learner" if name == "thermal_learning.py" else name)
+    return sorted(k for k, by in asked.items() if "learner" in by and by & {"coordinator.py"})
+
+
+_ow_mixed = _ow_two_owners(_PKG_TREES)
+_ow_plant = _ow_two_owners({"coordinator.py": _PKG_TREES["coordinator.py"], "thermal_learning.py": ast.parse(
+    (ROOT / "thermal_learning.py").read_text().replace("self._ports.mean_power()", "cycle_draw.mean_kw(self, 1.0)"))})
+R.check("no function is asked with a learner here and with the coordinator there: a record kept by its owner has one owner; the planted one is seen",
+        _ow_mixed == [] and _ow_plant == ["mean_kw"], f"{_ow_mixed} {_ow_plant}")
 
 sys.exit(R.close("ENTITY CHECKS"))

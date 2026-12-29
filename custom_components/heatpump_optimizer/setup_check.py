@@ -388,7 +388,7 @@ def measured(verdict: Verdict) -> str:
     return f"{round(verdict.value, digits) + 0.0:.{digits}f}{_UNITS.get(verdict.rule, ' °C')}"
 
 
-def sensors(evidence: Evidence, verdict: Verdict) -> str:
+def sensors_note(evidence: Evidence, verdict: Verdict) -> str:
     """The sensors a verdict names."""
     return ", ".join(evidence.entity[role] for role in verdict.roles if role in evidence.entity)
 
@@ -398,7 +398,7 @@ def lines(evidence: Evidence, verdicts: Collection[Verdict], state: str, rules: 
     out = []
     for v in verdicts:
         if v.state == state:
-            named = sensors(evidence, v)
+            named = sensors_note(evidence, v)
             notes = [note for note in (measured(v) if v.value is not None else "", reasons.get(v.why, v.why)) if note]
             out.append(f"- {rules.get(v.rule, v.rule)}{f' ({named})' if named else ''}{': ' if notes else ''}{'; '.join(notes)}")
     return out

@@ -1,3 +1,42 @@
+## v11.3.3
+
+**Configurable night-minimum setback, confirmed DHW disinfection cycles, editable learned parameters, and cleaner learner/actuation internals.**
+
+**Do first:** nothing is required. No setting is renamed or removed.
+
+**Improved:** learned thermal parameters can be inspected and edited directly (#4971), night-minimum setback is configurable per household (#4964), DHW disinfection tracks confirmed cycles with clearer guard handling (#4970), learner state and actuation feedback transitions are cleaner across cycles (#4966, #4972), shortfall handling is simplified (#4977), the dashboard card splits into focused modules (#4973), and product strings and setup guides are clearer (#4965, #4968).
+
+### Integration changes
+
+- #4964 Adds configurable night-minimum setback and extracts the solve-frame data boundary (Batch L).
+- #4970 Adds confirmed DHW disinfection cycle tracking and simplifies disinfection/guard paths (Batch M).
+- #4966 Consolidates learner state readiness checks across startup and runtime paths.
+- #4971 Adds direct editing of learned model values and simplifies tariff/model handling (Batch N).
+- #4972 Improves actuation feedback across hold and release transitions.
+- #4973 Splits dashboard card responsibilities into focused modules.
+- #4977 Simplifies shortfall handling and moves stateless documentation assets (Batch O).
+- #4965 Refines user-facing product strings and setup documentation (Batch 8).
+- #4968 Aligns dashboard card comments, mechanics documentation, and production code comments (Batch 9).
+
+### Development and tests
+
+- #4991 Pins `homeassistant==2026.12.4` in `tests/requirements-typing.txt` to match the current upstream stable release.
+- #4988 Fixes `tests/closure.py` selftest matching of `closure.py select --diff` lines after #4983.
+- #4987 Calibrates runner-specific stress and timeout limits and hardens harness regexes.
+- #4985 Lands Round 12 round-end proposal triage and permanent planner/CI-ratchet updates.
+- #4983 Adds batch-aware merge instruments and batch swimlane rendering on the plan page.
+- #4955 Lands the stateless round playbook and governance class-closure checks (Tools Batch 4).
+- #4963 Lands governance class-closure part 2, closeout tooling part 1, Round 13 n-zone design notes, and proposal triage framework (Tools Batch 6).
+- #4961 Lands independent twin-finder pairing and seat/gate prediction helpers (Tools Batch 7).
+- #4982 Expands install-replay testing across registered houses and diagnostics bundles and aligns test documentation (Batch U).
+- #4959 Tags all 992 plant test cells with regime, validity, and capability metadata.
+- #4974 Updates developer documentation to match current repository tooling.
+- #4956 Updates nine pinned test-environment Python dependencies.
+- #4975 Records which files the tools' own tests read.
+- #4981 Records which files the tools' own tests read.
+
+- Delivery record: the rows flushed for this release (#4976, #4984).
+
 ## v11.3.2
 
 **Planning uses less CPU on slower machines by cutting repeated solver loop work.**

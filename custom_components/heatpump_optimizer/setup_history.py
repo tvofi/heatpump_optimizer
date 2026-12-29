@@ -22,7 +22,7 @@ from .const import TEMPERATURE_UNIT_TO_C, finite_float
 from .entry_config import EntryConfig
 from .inputs import is_flag_domain, normalize_temperature_c, parse_bool, plausible_c, state_power_kw, state_unit, temperature_c
 from .mixing_valve import is_throttling
-from .setup_check import ROLES, SAMPLE_H, Evidence, LiveFigures, measured, review, sensors, speak
+from .setup_check import ROLES, SAMPLE_H, Evidence, LiveFigures, measured, review, sensors_note as sensors, speak
 from .thermal_model import ThermalParameters, on_threshold_kw, probe_install
 
 if TYPE_CHECKING:
@@ -148,7 +148,7 @@ def _tank_hours(
     return np.asarray(kept & np.array([at.timestamp() >= start and _asked(params, plan, at) for at in when]))
 
 
-def _power(at: Mapping[str, Sequence[Any]]) -> np.ndarray | None:
+def _power_series(at: Mapping[str, Sequence[Any]]) -> np.ndarray | None:
     """The meter in kW, NaN where unread; None without one."""
     read = [None if state is None else state_power_kw(state, sign="positive") for state in at.get("power", ())]
     return np.array([np.nan if value is None else value for value in read]) if read else None
@@ -206,7 +206,7 @@ def _evidence(
     return Evidence(
         c={role: np.array([_temperature(key, state) for state in at[role]]) for key, role in ROLES.items() if role in at},
         entity=entity,
-        kw=_power(at),
+        kw=_power_series(at),
         hot_water=hot_water, cooling=cooling,
         heater=heater, heater_unseen=unseen,
         heater_metered={const.HEATER_ON_METER_YES: True, const.HEATER_ON_METER_NO: False}.get(str(config.get(const.CONF_HEATER_ON_POWER_METER))),
@@ -252,6 +252,11 @@ def live_figures(
     )
 
 
+def _configured_ids(config: EntryConfig, own: Mapping[str, str]) -> list[str]:
+    return sorted({v for key in (*ROLES, *_OTHERS.values()) if isinstance(v := config.get(key), str) and v} | set(own.values()))
+
+
+
 async def async_check_inputs(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry) -> tuple[Evidence, LiveFigures]:
     """The last :data:`SPAN` of configured sensors and one read of live coordinator figures."""
     config = EntryConfig.from_mapping({**entry.data, **entry.options})
@@ -260,8 +265,9 @@ async def async_check_inputs(hass: HomeAssistant, entry: HeatPumpOptimizerConfig
     registry = er.async_get(hass)
     own = {role: found for role, (platform, key, _out) in _OWN.items()
            if (found := registry.async_get_entity_id(platform, const.DOMAIN, f"{entry.entry_id}_{key}"))}
-    entity_ids: list[str] = sorted(cast("set[str]", {config.get(key) for key in (*ROLES, *_OTHERS.values())} - {None, ""}) | set(own.values()))
-    day, rows = round(24 / SAMPLE_H), dict[str, list[Any]]({entity_id: [] for entity_id in entity_ids})
+    entity_ids = _configured_ids(config, own)
+    day = round(24 / SAMPLE_H)
+    rows: dict[str, list[Any]] = {entity_id: [] for entity_id in entity_ids}
     if "recorder" in hass.config.components:
         for back in range(SPAN.days, 0, -1):
             start = end - timedelta(days=back)

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/thermal_learning.py:ThermalLearning._replay_fabric RETURN_DEL b5373e2b",
+  "killed_by": "tests/features_cycle.py",
+  "old": "        return interval.replayed or await self._replay_interval(interval, label, heat_kw)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=1."
+}

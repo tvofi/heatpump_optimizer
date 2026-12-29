@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/legionella.py:LegionellaGuard._snapshot BOOLOP 348328bd",
+  "killed_by": "tests/features_dhw.py",
+  "old": "            cycle_started=self.boost_started if self.cycle is not None and self.cycle.shown else None, cycle_peak=self.boost_peak,",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`cycle_started=self.boost_started if self.cycle is not None or self.cycle.shown else None, cycle_peak=self.boost_peak,`) took tests/features_dhw.py from rc=0 failed=0 to rc=1 failed=1."
+}

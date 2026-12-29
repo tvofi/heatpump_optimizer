@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/setup_check.py:_run_untold BOOLOP aaaaef88",
+  "killed_by": "tests/setup_check.py",
+  "old": "    if not _FOLLOWS[role] and not (e.apart_supply if role == \"house_supply\" else e.apart_return):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if not _FOLLOWS[role] or not (e.apart_supply if role == \"house_supply\" else e.apart_return):`) took tests/setup_check.py from rc=0 failed=0 to rc=1 failed=5."
+}
