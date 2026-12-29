@@ -11911,7 +11911,7 @@ def _r12_batch_e_v6_pins() -> dict[str, bool]:
     out["optimizer settlement_tracks, thermostat_demand_single, emitter_need, deduct_room_heat"] = (
         len(st_eq) > len(st_no) and len(st_gt) > len(st_eq)
         and abs(td_neg - (-19.5)) < 1e-6 and td_full > 0.0 and isinstance(td_half, float) and abs(td_half - td_full) > 1e-4
-        and en_rad > 0.0 and en_multi > 0.0
+        and en_rad > 0.0 and abs(en_multi - 112.24) < 0.05
         and drh_none == 5.0 and drh_neg == 5.0 and abs(drh_pos - 3.0) < 1e-9
     )
 
@@ -11951,9 +11951,11 @@ def _r12_batch_e_v6_pins() -> dict[str, bool]:
     out["thermal_model nameplate, dual-slab trajectories/batch/dhw, stiffness, update_slab"] = (
         abs(ft_np - ft_lr) > 0.5
         and st_step.upper_slab_temperature is not None
-        and tr_2sl is not None and tr_2sl.upper_slab is not None and len(tr_2sl.upper_slab) == 3
-        and "upper_slab" in tr_batch and np.allclose(tr_batch["room"], tr_batch_0["room"], atol=1e-9)
-        and tr_dhw.upper_slab is not None and len(end_out) == 1 and end_out[0].upper_slab_temperature is not None
+        and tr_2sl is not None and tr_2sl.upper_slab is not None and len(tr_2sl.upper_slab) == 3 and abs(float(tr_2sl.upper_slab[-1]) - 23.0) > 1e-4
+        and m_2sl.simulate_trajectory(st_2sl, np.array([]), tm.WeatherSeries(outdoor_temps=np.array([])), dt_hours=0.25) is not None
+        and "upper_slab" in tr_batch and abs(float(tr_batch["upper_slab"][0, -1]) - 23.0) > 1e-4 and np.allclose(tr_batch["room"], tr_batch_0["room"], atol=1e-9)
+        and float(tm.ThermalModel(p_1z).simulate_trajectory_batch(st_1z, np.array([[4.0, 4.0]]), w_2, dt_hours=0.25)["slab"][0, -1]) > 21.1
+        and tr_dhw.upper_slab is not None and abs(float(tr_dhw.upper_slab[-1]) - 23.0) > 1e-4 and len(end_out) == 1 and end_out[0].upper_slab_temperature is not None
         and n_sub_stiff > n_sub_norm
         and upd_lo.slab_temperature > 22.0 and upd_lo.upper_slab_temperature == 23.0
         and upd_up.slab_temperature > 22.0
@@ -11961,16 +11963,17 @@ def _r12_batch_e_v6_pins() -> dict[str, bool]:
 
     # --- 3. emitter_learning.py (L255, L560, L716-720, L829, L853, L854x2) ---
     p_el = tm.ThermalParameters.from_config({"two_zone_mode": "off", "topology_layout": "single_tank_valve", "mixing_valve_mode": "manual", "buffer_tank_volume": 200.0})
+    lr_seed = el.EmitterLearner()
+    lr_seed.ensure_specs(p_el)
+    raw_neg = lr_seed.as_dict()
+    raw_neg["count"] = -3
+    raw_neg["excess_sum"] = -5.0
+    raw_neg["excess_weight"] = -1.0
+    raw_neg["excess_max"] = -4.0
+    for _z in raw_neg["zones"].values():
+        _z["count"] = -2
     lr_neg = el.EmitterLearner()
-    lr_neg.load(
-        {
-            "version": 2,
-            "zones": {"house": {"count": -2, "fingerprint": [1.0, 0.5, 0.0]}},
-            "A": [[1.0]], "B": [1.0], "prior": [1.0],
-            "count": -3, "excess_sum": -5.0, "excess_weight": -1.0, "excess_max": -4.0,
-        },
-        p_el,
-    )
+    lr_neg.load(raw_neg, p_el)
     lr_empty = el.EmitterLearner()
     cov_empty = lr_empty.covariance()
     lr_diag = el.EmitterLearner()
@@ -11993,7 +11996,7 @@ def _r12_batch_e_v6_pins() -> dict[str, bool]:
 
     # --- 4. emitters.py (L644x2, L679) & zone_learning.py (L425x2, L428, L442, L466) ---
     p_nz0 = _dc_replace(
-        p_el,
+        p_el, lower_floor_emitter=K.EMITTER_FAN_CONVECTORS,
         zone_groups=(
             zg.ZoneGroupSpec("g0", "Up", thermal_mass_kwh_per_k=3.0, ua_share=0.5, emitter_share=0.0, emitter_kind="radiator"),
             zg.ZoneGroupSpec("g1", "Down", thermal_mass_kwh_per_k=2.5, ua_share=0.5, emitter_share=0.0, emitter_kind="radiator"),
@@ -12005,8 +12008,8 @@ def _r12_batch_e_v6_pins() -> dict[str, bool]:
     sz_up = zl.SplitZone("upper", 0.12, lambda st: st.upper_floor_temperature)
     st_warm = tm.ThermalState(room_temperature=20.0, upper_floor_temperature=20.0, lower_floor_temperature=20.0, outdoor_temperature=20.0, buffer_tank_temperature=40.0)
     st_cold = tm.ThermalState(room_temperature=20.0, upper_floor_temperature=20.0, lower_floor_temperature=20.0, outdoor_temperature=-5.0, buffer_tank_temperature=40.0)
-    euq_1z = zl.emitter_under_quarter(_dc_replace(p_1z, mixing_valve_mode=mv.MODE_MANUAL), sz_up, st_cold, 0.0)
-    euq_0loss = zl.emitter_under_quarter(p_2z_mv, sz_up, st_warm, 0.0)
+    euq_1z = zl.emitter_under_quarter(_dc_replace(p_1z, mixing_valve_mode=mv.MODE_MANUAL), sz_up, st_cold, 100.0)
+    euq_0loss = zl.emitter_under_quarter(p_2z_mv, sz_up, st_warm, 100.0)
     euq_hi = zl.emitter_under_quarter(p_2z_mv, sz_up, st_cold, 5.0)
     c_fl_noslab = SimpleNamespace(zone=0, kind=K.EMITTER_FLOOR, slab=None, ua=0.3, bend=0.0)
     chk_noslab = zl._circuit_heat_kw(p_2z_mv, _dc_replace(st_cold, slab_temperature=30.0), 35.0, (30.0, 30.0), c_fl_noslab, em.steepening, K.EMITTER_FLOOR)
@@ -12032,6 +12035,7 @@ def _r12_batch_e_v6_pins() -> dict[str, bool]:
     h_2c = h_cap._replace(circuits=(h_cap.circuits[0], h_cap.circuits[0]._replace(share=0.5, ua=0.3)))
     h1_1c, _, _, _ = vs.single_valve_rates(p_cap, 22.0, [21.0], 0.0, -10.0, 0.25, 21.0, 0.25)
     h2_eq, _, _, _ = vs.single_valve_rates(p_cap, np.array([35.0]), [np.array([21.0]), np.array([21.0])], np.array([20.0]), 0.0, 0.1, 21.0, 0.25, house=h_2c)
+    h2_sh_v6, _, _, _ = vs.single_valve_rates(p_cap, np.array([22.0, 22.0]), [np.array([22.0, 21.0]), np.array([22.0, 20.5])], np.array([0.0, 0.0]), -10.0, 0.25, 21.0, 0.25, house=h_2c)
     # L664, L680x2, L714: valve_top_equilibrium with buffer_charge_max_c < top_c AND ua==0 circuit
     p_tz_lo = _dc_replace(p_2sl, buffer_max_temp=26.0, pump_max_outlet_c=26.0, upper_floor_emitter="radiators", lower_floor_emitter="floor")
     m_tz_lo = tm.ThermalModel(p_tz_lo)
@@ -12054,7 +12058,7 @@ def _r12_batch_e_v6_pins() -> dict[str, bool]:
     nz_top_60 = vs._nzone_top_equilibrium(tm.ThermalModel(_dc_replace(p_nz_c, buffer_max_temp=60.0, pump_max_outlet_c=60.0)), st_nz_c, dcs_nz_c, -5.0, np.array([0.12, 0.08]), 0.0)
     out["valve_store v6 tighten"] = (
         abs(f_cap40 - 40.0) < 1e-6
-        and h1_1c[0] > 0.0 and float(h2_eq[0][0]) > 0.0
+        and abs(h1_1c[0] - 0.9238901999240826) < 1e-4 and float(h2_eq[0][0]) > 0.0 and float(h2_sh_v6[0][0]) == 0.0 and abs(float(h2_sh_v6[0][1]) - 1.00157) < 0.01
         and top_35 is not None and top_60 is not None and top_35.room_temperature < top_60.room_temperature - 1.0
         and sf_35.room_temperature < sf_60.room_temperature - 1.0
         and abs(kw_80 - kw_45) < 1e-9
