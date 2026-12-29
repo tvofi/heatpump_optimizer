@@ -1,7 +1,8 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-1",
   "worker_conv": "2dd3c902e3a929dd8036052945dc0fa0",
-  "updated_at": "2026-12-29T13:43:31Z",
-  "note": "dispatched"
+  "pushed_refs": [],
+  "updated_at": "2026-12-29T16:30:52Z",
+  "note": "FAIL: refs/heads/handoff/r12-ciproxy-combi-v2 @ b35935bfe379; restore_suspended/typing_ruler/structure/closure/cycle_lane/env_drift(57/57)/ref_privacy PASS; run.sh 11 ok 3 FAIL (features.py 10+exo_kw, features_plan.py _at_exo, optimality.py 1/116 stale claim)"
 }
