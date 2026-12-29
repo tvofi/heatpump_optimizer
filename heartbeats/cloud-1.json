@@ -1,7 +1,7 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-29T12:24:20Z",
-  "state": "busy",
+  "updated_at": "2026-12-29T12:24:47Z",
+  "state": "polling",
   "max_slots": 3,
   "free_slots": 0,
   "active_jobs": [
@@ -9,7 +9,7 @@
     "r12-ciproxy-4958-v2-c5f63ab8",
     "r12-batch-w-r13-prep"
   ],
-  "load_avg": "7.68",
-  "mem_free_mb": 11433,
-  "note": "3 active subagent(s); claimed r12-batch-w-r13-prep"
+  "load_avg": "7.99",
+  "mem_free_mb": 11330,
+  "note": "polling queue"
 }
