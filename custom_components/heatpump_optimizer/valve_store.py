@@ -22,9 +22,8 @@ from .const import (
     CONF_PUMP_INLET, CONF_TANK_COUPLING, PUMP_INLET_JOINING_PIPE, PUMP_INLETS, TANK_COUPLING_JOINED, TANK_COUPLINGS,
     TOPOLOGY_TWO_TANK_4WAY, WOOD_TANK_MAX_TEMP, WOOD_TANK_MIN_MARGIN,
 )
-from .zone_groups import (
-    ZoneArrays, sum_groups, with_zone_temperatures, zone_arrays, zone_loss, zone_temperatures,
-)
+from .emitters import FLOOR_FLOW_MAX_C, emitter_circuits
+from .zone_groups import ZoneArrays, sum_groups, with_zone_temperatures, zone_arrays, zone_loss, zone_temperatures
 
 if TYPE_CHECKING:
     from .thermal_model import DhwStore, ThermalModel, ThermalParameters, ThermalState
@@ -217,12 +216,11 @@ def tank_charge_rate(
 
 
 def valve_ua(p: ThermalParameters) -> float:
-    """Every emitter's conductance behind a valve, kW/K, backed out of the
-    nameplate output at the design flow-to-zone difference."""
-    return (
-        p.max_electrical_power * p.cop_nominal_floored
-        / p.emitter_design_delta_t_floored
-    )
+    """Every emitter's conductance behind a valve, kW/K, backed out of the nameplate output at the
+    design flow-to-zone difference until the house's own evidence moves it (:func:`emitter_circuits`)."""
+    if p.emitter_evidence > 0.0:
+        return emitter_circuits(p).total
+    return p.max_electrical_power * p.cop_nominal_floored / p.emitter_design_delta_t_floored
 
 
 class StepLimits(NamedTuple):
@@ -291,7 +289,11 @@ def valve_flow_set(
     with both in it (R11-VALVE-REFERENCE). Two zones take the upper floor's
     loss and ``lower_heat_loss_coefficient``: a direct slab sums them; behind a
     valve-fed slab each term weighs a zone as the steady ``_two_zone_rates``
-    solution weighs it in the room the thermostat reads (R11-SEAM-two-zone-slab)."""
+    solution weighs it in the room the thermostat reads (R11-SEAM-two-zone-slab).
+
+    Where that flow is what gets written, evidence raises it to :data:`FLOOR_FLOW_MAX_C`
+    and the pump's maximum outlet at most, or to what the nameplate figure asks."""
+    upper_loss = heat_loss_coefficient
     target = (p.mixing_valve_target or p.comfort_ceiling) if valve_target is None else float(valve_target)
     free_heat_kw = 0.0
     if not p.two_zone_enabled:
@@ -306,8 +308,9 @@ def valve_flow_set(
             free_heat_kw = room_heat_kw[0] + room_heat_kw[1]
     else:
         r, c, k_slab = p.upper_floor_area_ratio, p.inter_zone_transfer, p.slab_heat_transfer_floored
-        ua_rad = p.radiator_power_fraction * emitter_ua
-        ua_floor = (1.0 - p.radiator_power_fraction) * emitter_ua
+        share = p.radiator_power_fraction if p.emitter_evidence <= 0.0 else emitter_circuits(p).radiator_share
+        ua_rad = share * emitter_ua
+        ua_floor = (1.0 - share) * emitter_ua
         ua_slab = ua_floor * k_slab / (ua_floor + k_slab)  # the slab in series
         w_upper = r * (ua_slab + lower_heat_loss_coefficient + c) + (1.0 - r) * c
         w_lower = r * c + (1.0 - r) * (ua_rad + heat_loss_coefficient + c)
@@ -318,13 +321,18 @@ def valve_flow_set(
         emitter_ua = (w_upper * ua_rad + w_lower * ua_slab) / w_sum
         heat_loss_coefficient = (
             w_upper * heat_loss_coefficient + w_lower * lower_heat_loss_coefficient) / w_sum
-    return mixing_valve.flow_setpoint(
+    flow = mixing_valve.flow_setpoint(
         target_temp=target,
         outdoor_temp=outdoor_temp,
         heat_loss_coefficient=heat_loss_coefficient,
         emitter_ua=emitter_ua,
         free_heat_kw=free_heat_kw,
     )
+    if p.emitter_evidence <= 0.0 or not p.valve_flow_written:
+        return flow
+    limit, today = min(FLOOR_FLOW_MAX_C, p.pump_max_outlet_c or FLOOR_FLOW_MAX_C), replace(p, emitter_evidence=0.0)
+    return min(flow, max(limit, valve_flow_set(
+        today, valve_target, outdoor_temp, upper_loss, valve_ua(today), lower_heat_loss_coefficient, room_heat_kw)))
 
 
 def tank_bounded_draw(
@@ -371,17 +379,12 @@ def single_valve_rates(
     if lifted:
         # A priced source in series on the flow (R11-OUTSIDE-HYBRID-SOURCE):
         # the tank gives its share, the source the rest, the slab both.
-        (q_slab,), (source_kw,) = series_lift(
+        (q_slab,), (source_kw,) = _step_series_lift(
             [(np.maximum(0.0, ua * (flow_set - T_slab)) * emitter_factor, T_slab)], flow_set, T_buf,
-            lambda drawn: tank_bounded_draw(
-                drawn, thermal_power, q_buf_loss, c_buf, T_buf, T_slab, dt_hours),
-            cast(SourceStep, source), p.emitter_design_delta_t_floored,
-        )
+            T_slab, thermal_power, q_buf_loss, c_buf, dt_hours, cast(SourceStep, source), p.emitter_design_delta_t_floored)
     else:
         drawn = np.maximum(0.0, ua * (np.minimum(T_buf, flow_set) - T_slab)) * emitter_factor
-        q_slab = tank_bounded_draw(
-            drawn, thermal_power, q_buf_loss, c_buf, T_buf, T_slab, dt_hours
-        )
+        q_slab = tank_bounded_draw(drawn, thermal_power, q_buf_loss, c_buf, T_buf, T_slab, dt_hours)
     dT_buf = (thermal_power - q_slab - q_buf_loss) / c_buf
     dT_buf, refused = tank_charge_rate(
         p, dT_buf, thermal_power if pump_kw is None else pump_kw, T_buf, c_buf, dt_hours, flow_set, limits=limits)
@@ -414,8 +417,8 @@ def _valve_draw_circuits(
             p.heat_loss_coefficient, wind_speed, precipitation)
         flow_set = valve_flow_set(p, None, outdoor_temp, u_eff, ua)
         return [(ua, flow_set, state.slab_temperature)]
-    ua_rad = p.radiator_power_fraction * valve_ua(p)
-    ua_floor = (1.0 - p.radiator_power_fraction) * valve_ua(p)
+    _, _, ua, share = emitter_circuits(p)
+    ua_rad, ua_floor = share * ua, (1.0 - share) * ua
     u_upper, u_lower = model._zone_loss(wind_speed, precipitation)
     flow_set = valve_flow_set(
         p, None, outdoor_temp, u_upper, ua_rad + ua_floor, u_lower)
@@ -732,6 +735,42 @@ def _circuit_total(terms: list[Any]) -> Any:
     return total
 
 
+def _cap_store(stores: list[Any], bound: Callable[[Any], Any]) -> list[Any]:
+    """Scale circuit store draws alike to stay within the caller's tank energy bound."""
+    drawn = _circuit_total(stores)
+    bounded = bound(drawn)
+    scale = np.where(drawn > bounded, bounded / np.where(drawn > 0.0, drawn, 1.0), 1.0)
+    return [st * scale for st in stores]
+
+
+def _step_series_lift(
+    circuits: list[tuple[Any, Any]], flow_c: Any, tank_c: Any, floor_c: Any,
+    thermal_power: Any, q_buf_loss: Any, c_buf: float, dt_hours: float, source: SourceStep, design_dt_k: float,
+) -> tuple[list[Any], list[Any]]:
+    """Step-averaged :func:`series_lift` integrating tank dynamics smoothly across ``dt_hours``."""
+    spread = source.design_spread_k / design_dt_k
+    lift_c = flow_c if source.hold_temp_c is None else np.maximum(flow_c, source.hold_temp_c)
+    g_tot = _circuit_total([np.where(pos := (sp := lift_c - (flow_c - np.maximum(0.0, flow_c - z) * spread)) > 0.0, q / np.where(pos, sp, 1.0), 0.0) for q, z in circuits])
+    n_sub, dt = 8, dt_hours / 8
+    t_cur, st_acc, src_acc = tank_c, [0.0] * len(circuits), [0.0] * len(circuits)
+    for _ in range(n_sub):
+        st0, src0 = series_lift(circuits, flow_c, t_cur, lambda d: d, source, design_dt_k)
+        net0 = thermal_power - _circuit_total(st0) - q_buf_loss
+        dT0, above = net0 * dt / c_buf, t_cur > lift_c
+        f_hi = np.where(above, np.where(neg := dT0 < 0.0, np.minimum(1.0, (t_cur - lift_c) / np.where(neg, -dT0, 1.0)), 1.0), 0.0)
+        f_lo = 1.0 - f_hi
+        a = g_tot * (f_lo * dt) / c_buf
+        safe_a = np.where(big := a > 1e-6, a, 1.0)
+        phi2 = np.where(big, (1.0 + np.expm1(-safe_a) / safe_a) / safe_a, 0.5 - a / 6.0)
+        t_bar = np.where(above, lift_c, t_cur) + (net0 * (f_lo * dt) / c_buf) * phi2
+        st_lo, src_lo = series_lift(circuits, flow_c, t_bar, lambda d: d, source, design_dt_k)
+        sts = _cap_store([f_hi * s0 + f_lo * sl for s0, sl in zip(st0, st_lo)], lambda d: tank_bounded_draw(d, thermal_power, q_buf_loss, c_buf, t_cur, floor_c, dt))
+        srcs = [f_hi * r0 + f_lo * rl for r0, rl in zip(src0, src_lo)]
+        t_cur = t_cur + (thermal_power - _circuit_total(sts) - q_buf_loss) * dt / c_buf
+        st_acc, src_acc = [acc + s for acc, s in zip(st_acc, sts)], [acc + r for acc, r in zip(src_acc, srcs)]
+    return [acc / n_sub for acc in st_acc], [acc / n_sub for acc in src_acc]
+
+
 def series_lift(
     circuits: list[tuple[Any, Any]], flow_c: Any, tank_c: Any,
     bound: Callable[[Any], Any], source: SourceStep, design_dt_k: float,
@@ -775,23 +814,19 @@ def series_lift(
     )
     sources = [src * clip for src in sources]
     stores = [np.maximum(0.0, st + src) - src for st, src in zip(stores, sources)]
-    drawn = _circuit_total(stores)
-    bounded = bound(drawn)
-    scale = np.where(drawn > bounded, bounded / np.where(drawn > 0.0, drawn, 1.0), 1.0)
-    return [st * scale for st in stores], sources
+    return _cap_store(stores, bound), sources
 
 
 
 def two_zone_uas(p: ThermalParameters) -> tuple[float, float]:
     """The radiator and floor circuits' conductances behind a two-zone valve,
     kW/K, backed out of the nameplate output at the design flow-to-zone
-    difference, for the scalar step and its batch twin."""
+    difference until the evidence moves them, for the scalar step and its batch twin."""
+    if p.emitter_evidence > 0.0:
+        return emitter_circuits(p)[:2]
     design_power = p.max_electrical_power * p.cop_nominal_floored
     design_dt = p.emitter_design_delta_t_floored
-    return (
-        p.radiator_power_fraction * design_power / design_dt,
-        (1.0 - p.radiator_power_fraction) * design_power / design_dt,
-    )
+    return (p.radiator_power_fraction * design_power / design_dt, (1.0 - p.radiator_power_fraction) * design_power / design_dt)
 
 
 def two_zone_lift(
@@ -808,15 +843,10 @@ def two_zone_lift(
     T_upper, T_slab, T_buf = temps
     ua_rad, ua_floor = two_zone_uas(p)
     floor_temp = np.minimum(T_upper, T_slab)
-    (st_rad, st_floor), (src_rad, src_floor) = series_lift(
+    (st_rad, st_floor), (src_rad, src_floor) = _step_series_lift(
         [(np.maximum(0.0, ua_rad * (flow_set - T_upper)) * emitter_factor, T_upper),
          (np.maximum(0.0, ua_floor * (flow_set - T_slab)) * emitter_factor, T_slab)],
-        flow_set, T_buf,
-        lambda drawn: tank_bounded_draw(
-            drawn, thermal_power, q_buf_loss, buffer_capacity(p), T_buf,
-            floor_temp, dt_hours),
-        source, p.emitter_design_delta_t_floored,
-    )
+        flow_set, T_buf, floor_temp, thermal_power, q_buf_loss, buffer_capacity(p), dt_hours, source, p.emitter_design_delta_t_floored)
     return st_rad, st_floor, src_rad, src_floor
 
 
@@ -1178,12 +1208,8 @@ def _stores_backing(
     C_buf, C_w = capacities_kwh_k
     wood_draw = q_wood_loss = None
     if T_wood is not None:
-        q_wood_loss = p.wood_tank_heat_loss_coefficient * (
-            T_wood - p.tank_room_temp
-        )
-        w = _wood_share_vec(
-            T_wood, T_buf, flow_set, floor_temp
-        )
+        q_wood_loss = p.wood_tank_heat_loss_coefficient * (T_wood - p.tank_room_temp)
+        w = _wood_share_vec(T_wood, T_buf, flow_set, floor_temp)
         avail_wood = ext - q_wood_loss + C_w * np.maximum(
             0.0, T_wood - floor_temp
         ) / max(dt, 1e-6)
@@ -1379,13 +1405,9 @@ def nzone_valve_delivery(
     T_buf, T_wood = tanks
     q_buf_loss, floor_temp = buffer_loss_kw(p, T_buf), node.min(axis=1)
     if source is not None:
-        stores, sources = series_lift(
+        stores, sources = _step_series_lift(
             [(np.maximum(0.0, ua[k] * (flow_set - node[:, k])) * emitter_factor, node[:, k]) for k in range(len(ua))],
-            flow_set, T_buf,
-            lambda drawn: tank_bounded_draw(
-                drawn, thermal_power, q_buf_loss, buffer_capacity(p), T_buf, floor_temp, dt_hours),
-            source, p.emitter_design_delta_t_floored,
-        )
+            flow_set, T_buf, floor_temp, thermal_power, q_buf_loss, buffer_capacity(p), dt_hours, source, p.emitter_design_delta_t_floored)
         return ZoneDelivery(np.stack(stores, axis=1), np.stack(sources, axis=1))
     supply = T_buf if T_wood is None else np.maximum(T_wood, T_buf)
     inlet = np.where(zones.bypasses_valve, T_buf[:, None], np.minimum(supply, flow_set)[:, None])

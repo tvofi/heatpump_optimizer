@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/pump_schedule.py:tank_stop RETURN_DEL 8173eaf7",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    return was if wanted == was.holds or age_s < STOP_WAIT_S else TankStop(wanted, now)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=5."
+}
