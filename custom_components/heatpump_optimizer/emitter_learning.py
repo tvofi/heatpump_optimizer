@@ -489,6 +489,10 @@ def _void_learner(lr: EmitterLearner, why: str) -> bool:
     return False
 
 
+def _waiting_settle(lr: EmitterLearner, hour: float) -> bool:
+    return lr._resume_h is not None and hour < lr._resume_h
+
+
 def _gate_reason(lr: EmitterLearner, s: Sample, dt_h: float, prev_tank: float | None, prev_pump: bool) -> tuple[bool, str | None]:
     if not s.has_outlet:
         return True, "no_outlet"
@@ -498,7 +502,7 @@ def _gate_reason(lr: EmitterLearner, s: Sample, dt_h: float, prev_tank: float | 
         lr._resume_h = s.hour + SETTLE_H
         return True, "collecting"
     unmetered = s.unmetered_heat or (not prev_pump and not s.pump_on and prev_tank is not None and s.tank_c > prev_tank + UNMETERED_RISE_K)
-    if s.refused or not any(s.water_moves) or unmetered or s.hour < lr._resume_h:
+    if s.refused or not any(s.water_moves) or unmetered or _waiting_settle(lr, s.hour):
         return True, "collecting"
     return False, None
 
@@ -539,6 +543,15 @@ def _learner_as_dict(lr: EmitterLearner) -> dict[str, Any]:
     }
 
 
+def _finite_real(val: Any) -> float:
+    if isinstance(val, bool) or not isinstance(val, (int, float)):
+        raise ValueError("real")
+    out = float(val)
+    if not math.isfinite(out):
+        raise ValueError("non-finite")
+    return out
+
+
 def _parse_matrices(raw: dict[str, Any], n: int) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     a_mat = np.array(raw["precision"], dtype=float)
     b_vec = np.array(raw["rhs"], dtype=float)
@@ -547,7 +560,27 @@ def _parse_matrices(raw: dict[str, Any], n: int) -> tuple[np.ndarray, np.ndarray
         raise ValueError("shape mismatch")
     if not (np.isfinite(a_mat).all() and np.isfinite(b_vec).all() and np.isfinite(prior).all()):
         raise ValueError("non-finite")
+    if not ((prior >= SCALE_MIN).all() and (prior <= SCALE_MAX).all()):
+        raise ValueError("prior bounds")
     return a_mat, b_vec, prior
+
+
+def _parse_zone_payload(zones: dict[str, Any], ids: tuple[str, ...]) -> tuple[dict[str, tuple[float, ...]], list[int]]:
+    fps: dict[str, tuple[float, ...]] = {}
+    counts: list[int] = []
+    for zid in ids:
+        z = zones[zid]
+        if not isinstance(z, dict):
+            raise ValueError("zone")
+        fp = tuple(_finite_real(x) for x in z.get("fingerprint", ()))
+        if any(x < 0.0 for x in fp):
+            raise ValueError("fingerprint")
+        fps[zid] = fp
+        c = z.get("count", 0)
+        if isinstance(c, bool) or not isinstance(c, int):
+            raise ValueError("zone count")
+        counts.append(max(0, c))
+    return fps, counts
 
 
 def _load_learner(lr: EmitterLearner, raw: Any, p: ThermalParameters, raw_evidence: Any = None) -> None:
@@ -562,20 +595,20 @@ def _load_learner(lr: EmitterLearner, raw: Any, p: ThermalParameters, raw_eviden
         return
     try:
         a_mat, b_vec, prior = _parse_matrices(raw, len(ids))
-        lr.zone_ids, lr._specs = ids, specs
-        lr._fingerprints = {zid: tuple(float(x) for x in zones[zid].get("fingerprint", ())) for zid in ids}
-        lr._prior_scales = np.clip(prior, SCALE_MIN, SCALE_MAX)
-        lr.A, lr.B = a_mat, b_vec
+        fps, z_counts = _parse_zone_payload(zones, ids)
+        cnt, sd_flag, seed_flag = raw.get("count", 0), raw.get("states_disagree", False), raw.get("seeded_from_evidence", False)
+        if isinstance(cnt, bool) or not isinstance(cnt, int) or not isinstance(sd_flag, bool) or not isinstance(seed_flag, bool):
+            raise ValueError("header")
+        esum, ewt, emax = _finite_real(raw.get("excess_sum", 0.0)), _finite_real(raw.get("excess_weight", 0.0)), _finite_real(raw.get("excess_max", 0.0))
+        on_r = [_finite_real(x) for x in raw.get("on_residuals", ())][-50:]
+        off_r = [_finite_real(x) for x in raw.get("off_residuals", ())][-50:]
+        lr.zone_ids, lr._specs, lr._fingerprints = ids, specs, fps
+        lr._prior_scales, lr.A, lr.B = prior.copy(), a_mat, b_vec
         lr.scales = solve_bounded(a_mat, b_vec)
-        lr.count = max(0, int(raw.get("count", 0)))
-        lr.zone_counts = [max(0, int(zones[zid].get("count", 0))) for zid in ids]
-        lr.excess_sum = max(0.0, float(raw.get("excess_sum", 0.0)))
-        lr.excess_weight = max(0.0, float(raw.get("excess_weight", 0.0)))
-        lr.excess_max = max(0.0, float(raw.get("excess_max", 0.0)))
-        lr.states_disagree = bool(raw.get("states_disagree", False))
-        lr.on_residuals = [float(x) for x in raw.get("on_residuals", ()) if math.isfinite(float(x))][-50:]
-        lr.off_residuals = [float(x) for x in raw.get("off_residuals", ()) if math.isfinite(float(x))][-50:]
-        lr.seeded_from_evidence = bool(raw.get("seeded_from_evidence", False))
+        lr.count, lr.zone_counts = max(0, cnt), z_counts
+        lr.excess_sum, lr.excess_weight, lr.excess_max = max(0.0, esum), max(0.0, ewt), max(0.0, emax)
+        lr.states_disagree, lr.seeded_from_evidence = sd_flag, seed_flag
+        lr.on_residuals, lr.off_residuals = on_r, off_r
         lr._sync_specs(specs)
         lr._update_reason()
     except (KeyError, TypeError, ValueError, OverflowError):
@@ -648,7 +681,7 @@ class EmitterLearner:
         self._last_obs_h: float | None = None
         self._last_tank_c: float | None = None
         self._last_pump_on: bool = False
-        self._resume_h: float = -math.inf
+        self._resume_h: float | None = None
         self._slabs_c: dict[int, float] = {}
         self._draw_kw: float | None = None
         self._store_win: _StoreWindow | None = None

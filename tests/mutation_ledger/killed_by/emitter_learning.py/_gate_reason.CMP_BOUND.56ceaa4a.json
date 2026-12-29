@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/emitter_learning.py:_gate_reason CMP_BOUND 56ceaa4a",
-  "killed_by": "tests/guard_pins.py",
-  "old": "    if s.refused or not any(s.water_moves) or unmetered or s.hour < lr._resume_h:",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if s.refused or not any(s.water_moves) or unmetered or s.hour <= lr._resume_h:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

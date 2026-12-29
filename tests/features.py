@@ -8980,6 +8980,8 @@ class _CopGate:
         # written before it existed judges against the bare curve exactly
         # as it did.
         learners_of(self).flow_bias = flow_lift.FlowCurveBias()
+        from heatpump_optimizer.emitter_learning import EmitterLearner as _EL
+        learners_of(self).emitter_learner = _EL()
         self.cop_health_calls: list = []
 
     def _learning_frozen(self, *entities, **_kw):
@@ -9178,7 +9180,6 @@ class _LearnPersist:
     _heat_loss_anchors = LEARNERS_CODE._anchors
     _void_heat_loss_learners = LEARNERS_CODE._void
     _apply_learner_payloads = Coord._apply_learner_payloads
-    _clear_additive_learners = Coord._clear_additive_learners
     _refresh_model_corrections = lambda self: None  # no live sensors here; features_model.py pins the publish
 
     def __init__(self, store) -> None:
@@ -9213,6 +9214,8 @@ class _LearnPersist:
         # #1067: the payload producer above is the production one, so a
         # learner it serialises has to exist here too.
         learners_of(self).flow_bias = flow_lift.FlowCurveBias()
+        from heatpump_optimizer.emitter_learning import EmitterLearner as _EL
+        learners_of(self).emitter_learner = _EL()
         self._freq_fallback = False
         learners_of(self).measured_cop = _CopRecord()
 
@@ -10337,7 +10340,7 @@ runtime_only = {
     "dhw_legionella_price_ceiling",  # from the price prior, set per solve
     "dhw_ready_margin_c",       # #11 feedback, set per solve from events
     "solar_aperture_scale",     # #36 learned, set per solve when gated on
-    "flow_curve_bias", "charge_offset_space_k", "charge_offset_dhw_k", "emitter_evidence", "upper_slab_fit",  # learned by flow_lift and emitter_evidence; sysid's fit
+    "flow_curve_bias", "charge_offset_space_k", "charge_offset_dhw_k", "emitter_evidence", "emitter_output", "emitter_open_part", "zone_water_moves", "zone_open_parts", "valve_curve_shift_k", "upper_slab_fit",  # learned by flow_lift and emitter_evidence; sysid's fit
     "internal_gains_profile",   # #53 learned per-hour, set per solve
     "cop_scale",                # learned from measured power
     "cop_reference_temp",       # a property of the COP curve, not the house
@@ -70655,7 +70658,7 @@ R.check(
 # DESIGN CHOICE, stated: the consult's presence is checked, not that it
 # dominates the write -- the per-learner behaviour checks own that.
 _P5_READS = {"as_dict", "summary", "recommend", "evidence_exhausted",
-             "get", "items", "values", "isoformat", "charge_fields"}
+             "get", "items", "values", "isoformat", "charge_fields", "diagnostics_view"}
 _P5_DISPOSED = {
     "adopt_house": "consumes the result of the experiment "
     "_run_system_identification gated; it records no evidence",
@@ -70874,7 +70877,7 @@ _P6_READ_ONLY = {
         "external_heat_entity", "heat_pump_backup_heater_entity",
         "heat_pump_capacity_limited_entity", "heat_pump_defrost_entity",
         "heat_pump_dhw_booster_entity", "heat_pump_fault_entity",
-        "heat_pump_online_entity", "hybrid_source_availability_entity", "room_source_a_flag_entity", "room_source_b_flag_entity",
+        "heat_pump_online_entity", "hybrid_source_availability_entity", "lower_fan_entity", "room_source_a_flag_entity", "room_source_b_flag_entity", "upper_fan_entity",
     )},
     **{key: "the pump's own start hysteresis, read_temperature_delta_k reads it" for key in (
         hp_const.CONF_SPACE_HYSTERESIS_ENTITY, hp_const.CONF_DHW_HYSTERESIS_ENTITY,

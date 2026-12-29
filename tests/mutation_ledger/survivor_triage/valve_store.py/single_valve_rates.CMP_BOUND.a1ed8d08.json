@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/valve_store.py:single_valve_rates CMP_BOUND a1ed8d08",
-  "old": "            backed = np.where(drawn > q_store, q_store / np.where(drawn > 0.0, drawn, 1.0), 1.0)",
-  "reason": "Verified by code inspection: at drawn == q_store, q_store / drawn == 1.0; and at drawn == 0.0, drawn > q_store is False (since q_store >= 0.0 from tank_bounded_draw), so np.where always selects 1.0.",
-  "verdict": "equivalent"
-}

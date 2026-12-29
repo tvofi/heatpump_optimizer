@@ -261,18 +261,33 @@ class Slab(NamedTuple):
 Floors = tuple[Slab | None, ...]
 
 
-def floor_slabs(p: ThermalParameters) -> Floors:
-    """The one answer to which floor has a slab; zone groups carry their own.
+_FLOOR_SLABS_CACHE: dict[tuple[Any, ...], Floors] = {}
+_HOUSE_CACHE: dict[tuple[Any, ...], House] = {}
 
-    The lower slab is the stored pair. The upper one follows from its floor's area, scaled
-    as a fit scaled the stored pair: one sensor cannot tell two slabs apart."""
+
+def _cache_put[T](cache: dict[tuple[Any, ...], T], key: tuple[Any, ...], value: T) -> T:
+    if len(cache) >= 64:
+        cache.clear()
+    cache[key] = value
+    return value
+
+
+def floor_slabs(p: ThermalParameters) -> Floors:
+    """The one answer to which floor has a slab; zone groups carry their own."""
+    key = (
+        p.two_zone_enabled, p.nzone_active, p.upper_floor_emitter, p.lower_floor_emitter, p.zone_emitters,
+        p.heated_area_m2, p.upper_floor_area_ratio, p.upper_slab_fit, p.slab_thermal_mass, p.slab_heat_transfer_floored,
+    )
+    if (hit := _FLOOR_SLABS_CACHE.get(key)) is not None:
+        return hit
     zones = zone_entries(p)
     m2, (mass_fit, transfer_fit) = p.heated_area_m2 * p.upper_floor_area_ratio, p.upper_slab_fit
     every = (
         Slab(0, max(SLAB_MASS_PER_M2 * m2 * mass_fit, THERMAL_MASS_FLOOR), max(SLAB_TRANSFER_PER_M2 * m2 * transfer_fit, 1e-6),
              "upper_slab_temperature", "upper_slab"),
         Slab(len(zones) - 1, p.slab_thermal_mass, p.slab_heat_transfer_floored, "slab_temperature", "slab"))
-    return tuple([slab if any(one.kind == EMITTER_FLOOR for one in zone) else None for zone, slab in zip(zones, every[-len(zones):])])
+    out = tuple([slab if any(one.kind == EMITTER_FLOOR for one in zone) else None for zone, slab in zip(zones, every[-len(zones):])])
+    return _cache_put(_FLOOR_SLABS_CACHE, key, out)
 
 
 def slabs(p: ThermalParameters) -> tuple[Slab, ...]:
@@ -309,9 +324,14 @@ def slab_estimates(fields: Sequence[str], replayed: ThermalState | None, planned
 
 def circuit_nodes(floors: Floors, state: ThermalState) -> tuple[Any, ...]:
     """The temperature each zone's circuit heats in ``state``: its slab's, or its air's."""
-    state = with_upper_slab(floors, state)
-    air = (state.upper_floor_temperature, state.lower_floor_temperature) if len(floors) > 1 else (state.room_temperature,)
-    return tuple([a if slab is None else slab_temp(state, slab.field) for slab, a in zip(floors, air)])
+    if len(floors) == 1:
+        return (state.room_temperature if floors[0] is None else state.slab_temperature,)
+    if all((floors[0] is not None, state.upper_slab_temperature is None)):
+        state = with_upper_slab(floors, state)
+    f0, f1 = floors[0], floors[1]
+    n0 = state.upper_floor_temperature if f0 is None else (state.slab_temperature if f0.field == "slab_temperature" else state.upper_slab_temperature)
+    n1 = state.lower_floor_temperature if f1 is None else (state.slab_temperature if f1.field == "slab_temperature" else state.upper_slab_temperature)
+    return (n0, n1)
 
 
 def held_slabs(p: ThermalParameters, state: ThermalState) -> list[tuple[Slab, float]]:
@@ -335,11 +355,6 @@ def read_fields(p: ThermalParameters) -> tuple[str, ...]:
 def modelled_slabs(p: ThermalParameters, unsensed: bool) -> list[str]:
     """The state's slab fields the model advances this cycle: all where the floor return read nothing (``unsensed``), else the slab it cannot read."""
     return [field for field in slab_fields(p) if unsensed or field not in read_fields(p)]
-
-
-def stepped_nodes(floors: Floors, air: tuple[Any, Any], nodes: tuple[Any, Any], rates: tuple[Any, Any], dt_hours: float) -> list[Any]:
-    """What the two floors' circuits heat after a step of ``rates``: each slab moved on, else the floor's ``air`` as it now is."""
-    return [now if slab is None else node + rate * dt_hours for slab, now, node, rate in zip(floors, air, nodes, rates)]
 
 
 def kept_slabs(floors: Floors, nodes: tuple[Any, Any], held: Any) -> tuple[Any, Any]:
@@ -570,6 +585,18 @@ def buffer_capacity(p: ThermalParameters) -> float:
 
 def house_emitters(p: ThermalParameters) -> House:
     """This house's :class:`House`. A slab feeds around the valve in the layout that says so."""
+    key = (
+        p.two_zone_enabled, p.nzone_active, p.slab_fed_direct, p.mixing_valve_mode, p.valve_flow_written,
+        p.emitter_evidence, p.emitter_output, p.upper_floor_emitter, p.lower_floor_emitter, p.zone_emitters,
+        p.still_fans, p.room_thermal_mass, p.slab_thermal_mass, p.slab_heat_transfer_floored,
+        p.upper_floor_thermal_mass, p.lower_floor_thermal_mass, p.upper_floor_area_ratio, p.heated_area_m2,
+        p.upper_slab_fit, p.upper_floor_heat_loss, p.lower_floor_heat_loss, p.heat_loss_coefficient,
+        p.buffer_tank_thermal_mass, p.buffer_max_temp, p.max_electrical_power, p.cop_nominal_floored,
+        p.emitter_design_delta_t_floored, p.radiator_power_fraction, p.dhw_combi_tank_enabled, p.second_source,
+        p.emitter_open_part, p.zone_water_moves, p.zone_open_parts,
+    )
+    if (hit := _HOUSE_CACHE.get(key)) is not None:
+        return hit
     floors, circuits, direct = floor_slabs(p), emitter_circuits(p), p.two_zone_enabled and p.slab_fed_direct
     ua = valve_ua(p, circuits)
     curve_ua = circuit_total([c.ua for c in circuits]) if p.two_zone_enabled else ua
@@ -579,9 +606,10 @@ def house_emitters(p: ThermalParameters) -> House:
         len(circuits) == len(floors), max([c.bend for c in circuits]), ua, curve_ua, (), buffer_capacity(p))
     stiffness, air = _stiffness(p, house)
     written = p.valve_flow_written and (p.emitter_evidence > 0.0 or bool(p.emitter_output)) and evidence_stay(p) is None
-    return house._replace(
+    out = house._replace(
         through=tuple(through_slabs(house, [c.share * curve_ua for c in circuits])), stiffness=stiffness, air=air,
         today=house_emitters(replace(p, emitter_evidence=0.0, emitter_output=())) if written else None)
+    return _cache_put(_HOUSE_CACHE, key, out)
 
 
 def _stiffness(p: ThermalParameters, house: House) -> tuple[float, tuple[tuple[float, float], ...]]:
@@ -602,7 +630,10 @@ def _stiffness(p: ThermalParameters, house: House) -> tuple[float, tuple[tuple[f
 def opened_house(p: ThermalParameters, state: ThermalState) -> tuple[House, ThermalState]:
     """This house's emitters and ``state`` with its slabs: what a caller that steps the model itself takes once before its loop."""
     house = house_emitters(p)
-    return house, with_upper_slab(house.floors, state)
+    fl = house.floors
+    if len(fl) < 2 or fl[0] is None or state.upper_slab_temperature is not None:
+        return house, state
+    return house, with_upper_slab(fl, state)
 
 
 def heated_by(house: House, air: tuple[Any, ...], nodes: tuple[Any, ...]) -> list[Any]:

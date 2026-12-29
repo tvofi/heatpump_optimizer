@@ -28,13 +28,14 @@ import numpy as np
 from . import mixing_valve
 from .const import WOOD_TANK_MAX_TEMP
 from .emitters import (
-    House, buffer_capacity, circuit_nodes, circuit_total, heated_by, house_emitters, kept_slabs, split_heat, zone_conductances,
+    House, buffer_capacity, circuit_total, heated_by, house_emitters, split_heat, zone_conductances,
 )
 from .valve_store import (
+    StepLimits, buffer_loss_kw, direct_two_zone_excess,
     shifted_flow_set,
     SourceStep, StepLimits, buffer_loss_kw, combi_net_floored_kw, coupling_phi, coupling_spread_k,
-    direct_excess_kw, floor_weighted_room, less_heats, lift_delivery, limits_at, nzone_flow_set, nzone_valve_delivery, shared_heat, source_lifts,
-    step_two_zone_excess, tank_charge_rate, tanks_coupled, two_tank_active, two_tank_coupling_kw, two_tank_rates, two_zone_flow_set,
+    direct_excess_kw, less_heats, lift_delivery, limits_at, nzone_flow_set, nzone_valve_delivery, shared_heat, source_lifts,
+    step_two_zone_excess, tank_charge_rate, tanks_coupled, two_tank_active, two_tank_coupling_kw, two_tank_rates, valve_flow_set,
     valve_two_zone_delivery, valve_ua,
 )
 from .zone_groups import (
@@ -421,6 +422,51 @@ def copy_state_with(state: ThermalState, **changes: object) -> ThermalState:
     return new
 
 
+def _step_legacy_throttled(
+    model: ThermalModel, state: ThermalState, house: House, heated: list[float],
+    powers: tuple[float, float, float, float],
+    weather: tuple[float, float, float, tuple[float, float] | None],
+    opts: tuple[float | None, float, bool, float | None, SourceStep | None, StepLimits | None, float],
+) -> tuple[list[float], float, float | None]:
+    """Throttled two-zone tank & valve delivery for :func:`step_legacy_two_zone`."""
+    p, C_buf, T_buf = model.params, house.c_buf, state.buffer_tank_temperature
+    T_upper, T_lower = state.upper_floor_temperature, state.lower_floor_temperature
+    pump_heat_kw, thermal_power, ext, q_buf_loss = powers
+    outdoor_temp, u_upper, u_lower, room_heat_kw = weather
+    valve_target, dt_hours, two_tank, wood_temp, source, limits, space_flow = opts
+    flow_set = valve_flow_set(p, valve_target, outdoor_temp, u_upper, house.curve_ua, u_lower, room_heat_kw, house)
+    if p.valve_curve_shift_k != 0.0:
+        flow_set = shifted_flow_set(flow_set, p, (T_upper, T_lower))
+    *heats, wood_draw, q_wood_loss, C_w = valve_two_zone_delivery(
+        p, state, thermal_power, ext, q_buf_loss, flow_set, dt_hours, two_tank,
+        emitter_factor=model._emitter_factor * space_flow, setup=(house, heated))
+    lifted: Sequence[float] = ()
+    if source is not None:
+        lift = lift_delivery(
+            p, state, heats, thermal_power, q_buf_loss,
+            flow_set, dt_hours, source, emitter_factor=model._emitter_factor * space_flow, house=house)
+        heats, lifted = list(lift[:len(house.circuits)]), lift[len(house.circuits):]
+    model._step_emitter_kwh += ((heats[0] + heats[1]) if all((not lifted, len(heats) == 2)) else circuit_total([*heats, *lifted])) * dt_hours
+    new_wood, q_x = wood_temp, None
+    if two_tank and wood_temp is not None:
+        model._step_wood_draw_kw, model._step_wood_loss_kw = wood_draw, q_wood_loss
+        q_x = two_tank_coupling_kw(p, pump_heat_kw, T_buf, wood_temp, (C_buf, C_w), dt_hours)
+        dT_buf, dT_wood = two_tank_rates(thermal_power, heats, q_buf_loss, wood_draw, ext, q_wood_loss, C_buf, C_w, q_x)
+        dT_wood_cap = max(0.0, WOOD_TANK_MAX_TEMP - wood_temp) / max(dt_hours, 1e-6)
+        if dT_wood > dT_wood_cap:
+            model._step_wood_refused = (dT_wood - dT_wood_cap) * C_w
+            dT_wood = dT_wood_cap
+        new_wood = wood_temp + dT_wood * dt_hours
+    else:
+        dT_buf = ((thermal_power - heats[0] - heats[1] if len(heats) == 2 else less_heats(thermal_power, heats)) - q_buf_loss) / C_buf
+    dT_buf, model._step_buffer_refused = map(float, tank_charge_rate(
+        p, dT_buf, pump_heat_kw, T_buf, C_buf, dt_hours, flow_set, q_x, limits))
+    if lifted:
+        model._step_source_kw = circuit_total(lifted)
+        heats = [store + source_kw for store, source_kw in zip(heats, lifted)]
+    return heats, dT_buf, new_wood
+
+
 def step_legacy_two_zone(
     model: ThermalModel, state: ThermalState, heat_kw: tuple[float, float, float],
     air: tuple[float, float, float | None, tuple[float, float] | None], dt_hours: float, zone_loss_kw_k: tuple[float, float], valve_target: float | None = None,
@@ -452,75 +498,45 @@ def step_legacy_two_zone(
         thermal_power += buffer_exo_kw
 
     house = house or house_emitters(p)
-    floors, circuits, C_buf = house.floors, house.circuits, house.c_buf
-    T_upper, T_lower = state.upper_floor_temperature, state.lower_floor_temperature
-    nodes = circuit_nodes(floors, state)
-    heated = heated_by(house, (T_upper, T_lower), nodes)
-    T_buf = state.buffer_tank_temperature
-
-    q_buf_loss = buffer_loss_kw(p, T_buf)
-
-    lifted: Sequence[float] = ()
-    refused = 0.0
-    if throttled:
-        flow_set = two_zone_flow_set(p, valve_target, outdoor_temp, (u_upper, u_lower), room_heat_kw, house)
-        flow_set = shifted_flow_set(flow_set, p, (T_upper, T_lower))
-        *heats, wood_draw, q_wood_loss, C_w = valve_two_zone_delivery(
-            p, state, thermal_power, ext, q_buf_loss, flow_set, dt_hours, two_tank,
-            emitter_factor=model._emitter_factor * space_flow, setup=(house, heated),
-        )
-        if source is not None:
-            lift = lift_delivery(
-                p, state, heats, thermal_power, q_buf_loss,
-                flow_set, dt_hours, source, emitter_factor=model._emitter_factor * space_flow, house=house)
-            heats, lifted = list(lift[:len(circuits)]), lift[len(circuits):]
-        model._step_emitter_kwh += circuit_total([*heats, *lifted]) * dt_hours
-    else:
-        over = step_two_zone_excess(p, limits, metered, pump_heat_kw, heated, dt_hours, house)
-        heats, refused = shared_heat(circuits, thermal_power, over)
-        thermal_power -= refused
-
-    new_wood, q_x = state.wood_tank_temperature, None
-    # Reset before the wood block, whose booking must survive it, and so that a
-    # step without a wood reading clears a stale figure. The ceiling clamps only
-    # a real burn, and what it refuses is booked, never deleted: 12 kW for 6 h into
-    # 200 L once lost 18.35 kWh from every balance (R5-D2-01).
+    floors, circuits, C_buf, alone = house.floors, house.circuits, house.c_buf, house.alone
+    T_upper, T_lower, T_buf = state.upper_floor_temperature, state.lower_floor_temperature, state.buffer_tank_temperature
+    f0_has, f1_has = floors[0] is not None, floors[1] is not None
+    n0: float = (T_upper, state.slab_temperature if state.upper_slab_temperature is None else state.upper_slab_temperature)[f0_has]
+    n1 = (T_lower, state.slab_temperature)[f1_has]
+    nodes = (n0, n1)
+    heated = [(T_upper, n0)[f0_has], (T_lower, n1)[f1_has]] if alone else heated_by(house, (T_upper, T_lower), nodes)
+    q_buf_loss = p.buffer_tank_heat_loss_coefficient * (T_buf - p.buffer_room_temp)
     model._step_wood_refused = model._step_wood_draw_kw = model._step_wood_loss_kw = 0.0
-    if two_tank and wood_temp is not None:
-        model._step_wood_draw_kw, model._step_wood_loss_kw = wood_draw, q_wood_loss
-        q_x = two_tank_coupling_kw(p, pump_heat_kw, T_buf, wood_temp, (C_buf, C_w), dt_hours)
-        dT_buf, dT_wood = two_tank_rates(
-            thermal_power, heats, q_buf_loss,
-            wood_draw, ext, q_wood_loss, C_buf, C_w, q_x,
-        )
-        dT_wood_cap = max(0.0, WOOD_TANK_MAX_TEMP - wood_temp) / max(dt_hours, 1e-6)
-        if dT_wood > dT_wood_cap:
-            model._step_wood_refused = (dT_wood - dT_wood_cap) * C_w
-            dT_wood = dT_wood_cap
-        new_wood = wood_temp + dT_wood * dt_hours
-    else:
-        dT_buf = (less_heats(thermal_power, heats) - q_buf_loss) / C_buf
-    model._step_buffer_refused = refused
-    if throttled:
-        dT_buf, model._step_buffer_refused = map(float, tank_charge_rate(
-            p, dT_buf, pump_heat_kw, T_buf, C_buf, dt_hours, flow_set, q_x, limits))
     model._step_source_kw = 0.0
-    if lifted:
-        model._step_source_kw = circuit_total(lifted)
-        heats = [store + source_kw for store, source_kw in zip(heats, lifted)]
+    new_wood = wood_temp
+    if throttled:
+        heats, dT_buf, new_wood = _step_legacy_throttled(
+            model, state, house, heated, (pump_heat_kw, thermal_power, ext, q_buf_loss),
+            (outdoor_temp, u_upper, u_lower, room_heat_kw), (valve_target, dt_hours, two_tank, wood_temp, source, limits, space_flow))
+    else:
+        over = None if any((metered, limits is not None and pump_heat_kw <= limits.sure * (limits.ceiling_c - max(heated)))) else step_two_zone_excess(p, limits, False, pump_heat_kw, heated, dt_hours, house)
+        if all((alone, over is None)):
+            heats, refused = [circuits[0].share * thermal_power, circuits[1].share * thermal_power], 0.0
+        else:
+            heats, refused = shared_heat(circuits, thermal_power, over)
+            thermal_power -= refused
+        dT_buf = ((thermal_power - heats[0] - heats[1] if len(heats) == 2 else less_heats(thermal_power, heats)) - q_buf_loss) / C_buf
+        model._step_buffer_refused = refused
 
-    every, beside = split_heat(house, heats)
+    every, beside = (heats, None) if alone else split_heat(house, heats)
     d_upper, d_lower, d_above, d_below = model._two_zone_rates(
         floors, (T_upper, T_lower), nodes, outdoor_temp, every,
         (u_upper, u_lower), solar_radiation, hour_of_day, room_heat_kw, beside,
     )
     new_upper = T_upper + d_upper * dt_hours
     new_lower = T_lower + d_lower * dt_hours
-    slab, upper_slab = kept_slabs(
-        floors, (nodes[0] + d_above * dt_hours, nodes[1] + d_below * dt_hours), state.slab_temperature)
+    nn0, nn1 = n0 + d_above * dt_hours, n1 + d_below * dt_hours
+    slab = ((state.slab_temperature, nn1)[f1_has], (nn0, nn1)[f1_has])[f0_has]
+    upper_slab = (None, nn0)[f0_has]
+    r_area = p.upper_floor_area_ratio
     return copy_state_with(
         state,
-        room_temperature=floor_weighted_room(new_upper, new_lower, p.upper_floor_area_ratio),
+        room_temperature=r_area * new_upper + (1.0 - r_area) * new_lower,
         slab_temperature=slab,
         upper_slab_temperature=upper_slab,
         outdoor_temperature=outdoor_temp,
@@ -530,3 +546,136 @@ def step_legacy_two_zone(
         wood_tank_temperature=new_wood,
         solar_radiation=solar_radiation,
     )
+
+
+def step_single_direct(
+    model: ThermalModel, state: ThermalState, house: House,
+    sub: tuple[int, float, float],
+    weather: tuple[float, float, float, float],
+    gains: tuple[float | None, tuple[float, float] | None],
+) -> ThermalState:
+    """Tight scalar sub-step loop for stiff unvalved single-zone alone steps (zero per-substep dataclass copies)."""
+    n_sub, dt, power = sub
+    outdoor_temp, u_first, q_solar, solar_radiation = weather
+    hour_of_day, room_heat_kw = gains
+    p, slab = model.params, house.floors[0]
+    c_r, c_s = p.room_thermal_mass, p.slab_thermal_mass
+    q_int = model.internal_gains_at(hour_of_day) if hour_of_day is not None else p.internal_gains
+    q_fix = q_int + q_solar + ((room_heat_kw[0] + room_heat_kw[1]) if room_heat_kw is not None else 0.0)
+    r, s = state.room_temperature, state.slab_temperature
+    if slab is None:
+        for _ in range(n_sub):
+            r = r + ((power - u_first * (r - outdoor_temp) + q_fix) / c_r) * dt
+    else:
+        tr = slab.transfer
+        for _ in range(n_sub):
+            q_to_room = tr * (s - r)
+            q_loss = u_first * (r - outdoor_temp)
+            r = r + ((q_to_room - q_loss + q_fix) / c_r) * dt
+            s = s + ((power - q_to_room) / c_s) * dt
+    return copy_state_with(
+        state, room_temperature=r, slab_temperature=s, outdoor_temperature=outdoor_temp,
+        upper_floor_temperature=r, lower_floor_temperature=r, solar_radiation=solar_radiation,
+    )
+
+
+def _batch_single_direct(
+    model: ThermalModel, house: House,
+    arrs: tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray],
+    heat: np.ndarray, peak: list[float],
+    weather_vecs: tuple[Any, Any, Any, Any, Any, Any, Any], limits: StepLimits, dt_hours: float,
+) -> None:
+    """Unvalved single-circuit batch fast path: zero per-step helper calls."""
+    room, slab, upper, lower, buf, refused = arrs
+    outdoor_temps, wind, rain, solar, ext_kw, room_kw, gains_clock = weather_vecs
+    below, T_room, T_slab, T_buf = house.floors[0], room[:, 0].copy(), slab[:, 0].copy(), buf[:, 0].copy()
+    sub_cache: dict[tuple[float, float], tuple[int, float, float]] = {}
+    has_slab, ceil_c, sure = below is not None, limits.ceiling_c, limits.sure
+    for i in range(heat.shape[1]):
+        out_i, w_i, r_i = outdoor_temps[i], wind[i], rain[i]
+        key = (w_i, r_i)
+        sub_info = sub_cache.get(key)
+        if sub_info is None:
+            sub_info = sub_cache[key] = model._substeps_and_loss(w_i, r_i, dt_hours, house)
+        n_sub, u_first, _ = sub_info
+        ext = ext_kw[i] if ext_kw[i] > 0.0 else 0.0
+        room_i = None if room_kw is None else (float(room_kw[i, 0]), float(room_kw[i, 1]))
+        hour_i = float(gains_clock[i]) % 24.0 if gains_clock is not None else None
+        q_solar, pump_heat_i, peak_i, dt = model.compute_solar_gain(solar[i]), heat[:, i], peak[i], dt_hours / n_sub
+        refused_acc: Any = 0.0
+        for _sub in range(n_sub):
+            h_node = (T_room, T_slab)[has_slab]
+            ex = direct_two_zone_excess(limits, pump_heat_i, [h_node], dt, house) if peak_i > sure * (ceil_c - h_node.max()) else None
+            power = pump_heat_i if ex is None else pump_heat_i - ex[0]
+            if ex is not None:
+                refused_acc = refused_acc + ex[0]
+            if ext:
+                power = power + ext
+            q_to_room = power if below is None else below.transfer * (T_slab - T_room)
+            d_r, d_s = model._single_zone_rates(q_to_room, u_first * (T_room - out_i), hour_i, q_solar, power, room_i, None)
+            T_room, T_slab = T_room + d_r * dt, T_slab + d_s * dt
+        slab[:, i + 1], upper[:, i + 1], lower[:, i + 1] = T_slab, T_room, T_room
+        buf[:, i + 1], refused[:, i] = T_buf, refused_acc / n_sub
+    room[:, 1:] = upper[:, 1:]
+
+
+def _batch_two_zone_direct(
+    model: ThermalModel, house: House,
+    arrs: tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray | None, tuple[float, float]],
+    heat: np.ndarray, peak: list[float],
+    weather_vecs: tuple[Any, Any, Any, Any, Any, Any, Any], limits: StepLimits, dt_hours: float,
+) -> None:
+    """Unvalved two-zone alone batch fast path: zero per-step helper calls, bitwise-identical IEEE order."""
+    p, floors, (c0, c1), C_buf = model.params, house.floors, house.circuits, house.c_buf
+    room, slab, upper, lower, buf, refused, upper_slab, (o0, o1) = arrs
+    outdoor_temps, wind, rain, solar, ext_kw, room_kw, gains_clock = weather_vecs
+    T_upper, T_lower, T_slab, T_buf = upper[:, 0].copy(), lower[:, 0].copy(), slab[:, 0].copy(), buf[:, 0].copy()
+    N_upper, N_lower = np.full_like(T_slab, o0), np.full_like(T_slab, o1)
+    f0_has, f1_has, s0, s1 = floors[0] is not None, floors[1] is not None, c0.share, c1.share
+    slab_idx = (0 if not f1_has else 2) if not f0_has else (1 if not f1_has else 2)
+    buf_u, buf_room, ceil_c, sure = p.buffer_tank_heat_loss_coefficient, p.buffer_room_temp, limits.ceiling_c, limits.sure
+    sub_cache: dict[tuple[float, float], tuple[int, float, float]] = {}
+    for i in range(heat.shape[1]):
+        out_i, sol_i, wr_i = outdoor_temps[i], solar[i], (wind[i], rain[i])
+        n_sub, u_first, u_second = sub_cache[wr_i] if wr_i in sub_cache else sub_cache.setdefault(wr_i, model._substeps_and_loss(wr_i[0], wr_i[1], dt_hours, house))
+        ext, room_i, hour_i = (
+            max(0.0, ext_kw[i]),
+            None if room_kw is None else (float(room_kw[i, 0]), float(room_kw[i, 1])),
+            float(gains_clock[i]) % 24.0 if gains_clock is not None else None,
+        )
+        pump_heat_i, peak_i, dt = heat[:, i], peak[i], dt_hours / n_sub
+        refused_acc: Any = 0.0
+        for _sub in range(n_sub):
+            q_buf_loss = buf_u * (T_buf - buf_room)
+            h0, h1 = (T_upper, N_upper)[f0_has], (T_lower, N_lower)[f1_has]
+            thermal_power = pump_heat_i + ext if ext else pump_heat_i
+            ex = direct_two_zone_excess(limits, pump_heat_i, [h0, h1], dt, house) if peak_i > sure * (ceil_c - max(h0.max(), h1.max())) else None
+            q0, q1 = s0 * thermal_power, s1 * thermal_power
+            if ex is not None:
+                e0, e1 = ex[0], ex[1]
+                q0, q1, over = q0 - e0, q1 - e1, e0 + e1
+                thermal_power, refused_acc = thermal_power - over, refused_acc + over
+            dT_buf = (thermal_power - q0 - q1 - q_buf_loss) / C_buf
+            dT_upper, dT_lower, dN_upper, dN_lower = model._two_zone_rates(floors, (T_upper, T_lower), (N_upper, N_lower), out_i, [q0, q1], (u_first, u_second), sol_i, hour_i, room_i, None)
+            T_upper, T_lower = T_upper + dT_upper * dt, T_lower + dT_lower * dt
+            N_upper, N_lower = (T_upper, N_upper + dN_upper * dt)[f0_has], (T_lower, N_lower + dN_lower * dt)[f1_has]
+            T_slab = (T_slab, N_upper, N_lower)[slab_idx]
+            T_buf = T_buf + dT_buf * dt
+        if upper_slab is not None:
+            upper_slab[:, i + 1] = N_upper
+        slab[:, i + 1], upper[:, i + 1], lower[:, i + 1] = T_slab, T_upper, T_lower
+        buf[:, i + 1], refused[:, i] = T_buf, refused_acc / n_sub
+    room[:, 1:] = p.upper_floor_area_ratio * upper[:, 1:] + (1.0 - p.upper_floor_area_ratio) * lower[:, 1:]
+
+
+def batch_direct(
+    model: ThermalModel, house: House,
+    arrs: tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray | None, tuple[float, float]],
+    heat: np.ndarray, peak: list[float],
+    weather_vecs: tuple[Any, Any, Any, Any, Any, Any, Any], limits: StepLimits, dt_hours: float,
+) -> None:
+    """Dispatch unvalved alone batch to single-zone or two-zone direct fast path."""
+    if model.params.two_zone_enabled:
+        _batch_two_zone_direct(model, house, arrs, heat, peak, weather_vecs, limits, dt_hours)
+    else:
+        _batch_single_direct(model, house, arrs[:6], heat, peak, weather_vecs, limits, dt_hours)

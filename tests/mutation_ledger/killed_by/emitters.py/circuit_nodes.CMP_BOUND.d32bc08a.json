@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/emitters.py:circuit_nodes CMP_BOUND d32bc08a",
-  "killed_by": "tests/guard_pins.py",
-  "old": "    air = (state.upper_floor_temperature, state.lower_floor_temperature) if len(floors) > 1 else (state.room_temperature,)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`air = (state.upper_floor_temperature, state.lower_floor_temperature) if len(floors) >= 1 else (state.room_temperature,)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

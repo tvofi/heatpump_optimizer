@@ -2304,12 +2304,11 @@ def _a6_enrich(coord, t0) -> None:
         # on it (an arbitrary learned profile moves an ulp).
         setattr(learner, name, [low if h % 2 else 2.0 - low for h in range(24)])
     learner.draw_stats.reservoirs["evening"] = [3.5, 4.5, 2.0]
-    # The emitters' evidence, scored between this coordinator's own end points:
-    # an empty record is refused whole on load, leaving its leaves unprobed.
-    from heatpump_optimizer import emitter_evidence, emitters
-    record = emitter_evidence.record_of(coord)
-    record.ends = tuple(x for end in emitters.emitter_ends(coord._ctx._thermal_params) for x in end)
-    record.scores, record.windows, record.index = -0.5 - abs(emitter_evidence.GRID * 10.0 - 5.0), 5, 5
+    # Populate the per-zone emitter learner so its persisted leaves are probed.
+    elr = learners_of(coord).emitter_learner
+    elr.ensure_specs(coord._ctx._thermal_params)
+    elr.count, elr.zone_counts, elr.excess_sum, elr.excess_weight, elr.excess_max = 5, [3], 50.0, 5.0, 15.0
+    elr.on_residuals, elr.off_residuals = [0.05], [-0.05]
 
 
 def _a6_savers():

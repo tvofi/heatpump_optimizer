@@ -622,6 +622,7 @@ class ThermalLearning:
 
     async def _async_learn_emitters(self, reader: Any, since: datetime | None = None) -> None:
         """Feed this cycle into the per-zone emitter learner and publish learned multipliers."""
+        await self.store.async_wait_for_read()
         params, state, cfg = self._ports.params(), self._ports.state(), self._ports.config()
         split, measured = self._ports.commanded_split(), self._ports.measured_power()
         pump_on = (measured > 0.05) if measured is not None else (self._ports.commanded_power() > 0.05)

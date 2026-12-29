@@ -274,7 +274,7 @@ _ZONE_TABLE_MEMO: list[Any] = [None, ()]
 
 def zone_table(p: ThermalParameters) -> tuple[Zone, ...]:
     key = (p.zone_groups, tuple(p.zone_heat_losses) if p.nzone_active else (), p.two_zone_enabled, p.room_thermal_mass,
-           floor_slabs(p), p.heat_loss_coefficient, p.slab_heat_transfer, p.upper_floor_thermal_mass,
+           p.slab_thermal_mass, p.zone_emitters, p.heated_area_m2, p.heat_loss_coefficient, p.slab_heat_transfer, p.upper_floor_thermal_mass,
            p.lower_floor_thermal_mass, p.upper_floor_heat_loss, p.lower_floor_heat_loss_learned,
            p.radiator_power_fraction, p.solar_upper_fraction, p.upper_floor_area_ratio, p.inter_zone_transfer, p.slab_fed_direct, p.upper_slab_fit, p.upper_floor_emitter, p.lower_floor_emitter)
     if key == _ZONE_TABLE_MEMO[0]:

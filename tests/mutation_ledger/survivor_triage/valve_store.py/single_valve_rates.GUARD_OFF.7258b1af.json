@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/valve_store.py:single_valve_rates GUARD_OFF 7258b1af",
-  "old": "        if len(heats) == 1:",
-  "reason": "Verified by code inspection: when len(heats) == 1, drawn == heats[0] >= q_store >= 0, so the multi-circuit scaling branch heats[0] * (q_store / heats[0]) evaluates to q_store identically.",
-  "verdict": "equivalent"
-}

@@ -9019,6 +9019,8 @@ def main() -> int:
         R.check(name, ok)
     for name, ok in _r12_batch_e_kill36_pins().items():
         R.check(name, ok)
+    for name, ok in _r12_batch_e_v13_pins().items():
+        R.check(name, ok)
     return R.close("GUARD PIN CHECKS")
 
 
@@ -10456,15 +10458,18 @@ def _r12_batch_e_el_io_diag_pins() -> dict[str, bool]:
     raw_neg = {
         "zones": {"upper": {"count": -3, "fingerprint": list(lr1._fingerprints["upper"])},
                   "lower": {"count": -2, "fingerprint": list(lr1._fingerprints["lower"])}},
-        "count": -5, "prior_scales": [-1.0, 99.0], "precision": [[2.0, 0.0], [0.0, 2.0]], "rhs": [2.0, 2.0],
+        "count": -5, "prior_scales": [el.SCALE_MIN, el.SCALE_MAX], "precision": [[2.0, 0.0], [0.0, 2.0]], "rhs": [2.0, 2.0],
         "excess_sum": -1.0, "excess_weight": -2.0, "excess_max": -3.0,
     }
     lr_cl = el.EmitterLearner()
     lr_cl.load(raw_neg, p_2z)
+    lr_oob = el.EmitterLearner()
+    lr_oob.load({**raw_neg, "prior_scales": [-1.0, 99.0]}, p_2z)
     clamped_ok = (
         lr_cl.count == 0 and lr_cl.zone_counts == [0, 0]
         and lr_cl.excess_sum == 0.0 and lr_cl.excess_weight == 0.0 and lr_cl.excess_max == 0.0
         and float(lr_cl._prior_scales[0]) == el.SCALE_MIN and float(lr_cl._prior_scales[1]) == el.SCALE_MAX
+        and float(lr_oob._prior_scales[0]) == 1.0 and float(lr_oob._prior_scales[1]) == 1.0
     )
 
     # covariance singular fallback & rel_uncertainties clamps
@@ -10808,7 +10813,7 @@ def _r12_batch_e_tighten_d_pins() -> dict[str, bool]:
     sb_00 = el.solve_bounded(np.zeros((1, 1)), np.array([0.0]))
     sb_sclip = el.solve_bounded(np.array([[1.0, 0.0], [0.0, 0.0]]), np.array([1.0, 100.0]))
     sb_l1 = el.solve_bounded([[2.0]], [3.0])
-    sb_d18 = el.solve_bounded(np.array([[1e-18, 1e-18], [1e-18, 1e-18]]), np.array([1e-18, 1e-18]))
+    sb_d18 = el.solve_bounded(np.array([[1e-18, 0.0], [0.0, 0.0]]), np.array([1e-18, 0.0]))
 
     p_2z = ThermalParameters(two_zone_enabled=True, mixing_valve_mode="smart_write", upper_floor_emitter=EMITTER_RADIATORS, lower_floor_emitter=EMITTER_FLOOR)
     sp_2z = el.zone_specs(p_2z)
@@ -12706,15 +12711,18 @@ def _r12_batch_e_el_io_diag_pins() -> dict[str, bool]:
     raw_neg = {
         "zones": {"upper": {"count": -3, "fingerprint": list(lr1._fingerprints["upper"])},
                   "lower": {"count": -2, "fingerprint": list(lr1._fingerprints["lower"])}},
-        "count": -5, "prior_scales": [-1.0, 99.0], "precision": [[2.0, 0.0], [0.0, 2.0]], "rhs": [2.0, 2.0],
+        "count": -5, "prior_scales": [el.SCALE_MIN, el.SCALE_MAX], "precision": [[2.0, 0.0], [0.0, 2.0]], "rhs": [2.0, 2.0],
         "excess_sum": -1.0, "excess_weight": -2.0, "excess_max": -3.0,
     }
     lr_cl = el.EmitterLearner()
     lr_cl.load(raw_neg, p_2z)
+    lr_oob = el.EmitterLearner()
+    lr_oob.load({**raw_neg, "prior_scales": [-1.0, 99.0]}, p_2z)
     clamped_ok = (
         lr_cl.count == 0 and lr_cl.zone_counts == [0, 0]
         and lr_cl.excess_sum == 0.0 and lr_cl.excess_weight == 0.0 and lr_cl.excess_max == 0.0
         and float(lr_cl._prior_scales[0]) == el.SCALE_MIN and float(lr_cl._prior_scales[1]) == el.SCALE_MAX
+        and float(lr_oob._prior_scales[0]) == 1.0 and float(lr_oob._prior_scales[1]) == 1.0
     )
 
     # covariance singular fallback & rel_uncertainties clamps
@@ -16852,6 +16860,8 @@ def _r12_batch_e_kill36_pins() -> dict[str, bool]:
             publish=lambda **_kw: None,
         )
         tlo = object.__new__(tl.ThermalLearning)
+        async def _noop_wait(): pass
+        tlo.store = SimpleNamespace(async_wait_for_read=_noop_wait)
         tlo._ports = ports
         tlo._meter = SimpleNamespace(attribution=lambda _s: SimpleNamespace(space=1.0, dhw=0.0))
         tlo.flow_bias = SimpleNamespace(heat_output_kw=None)
@@ -17193,6 +17203,248 @@ def _r12_pr4952_zero_sites_pins() -> dict[str, bool]:
     out["dp_min_cost_energy_max_floor"] = bool(lp_ub_min) and min(lp_ub_min) >= 1e-9
 
     return out
+
+
+def _r12_batch_e_v13_pins() -> dict[str, bool]:
+    """Behavioral pins for v13 hardening and fast-path additions (0 unpinned)."""
+    from heatpump_optimizer import emitter_learning as el, emitters as em, valve_store as vs, zone_physics as zp
+    checks: dict[str, bool] = {}
+
+    # 1. emitter_learning.py: _finite_real L547/550, _parse_matrices L563 BOOLOP, _parse_zone_payload L573/576/580, _load_learner L600/608
+    def _raises_val(fn):
+        try:
+            fn()
+            return False
+        except ValueError:
+            return True
+
+    checks["v13 el _finite_real rejects bool, str, inf, nan"] = (
+        _raises_val(lambda: el._finite_real(True))
+        and _raises_val(lambda: el._finite_real("1.0"))
+        and _raises_val(lambda: el._finite_real(float("inf")))
+        and _raises_val(lambda: el._finite_real(float("nan")))
+        and el._finite_real(2.5) == 2.5
+    )
+
+    p1 = ThermalParameters()
+    checks["v13 el _parse_matrices L563 enforces both SCALE_MIN and SCALE_MAX"] = (
+        _raises_val(lambda: el._parse_matrices({"precision": [[1.0]], "rhs": [1.0], "prior_scales": [el.SCALE_MIN - 0.05]}, 1))
+        and _raises_val(lambda: el._parse_matrices({"precision": [[1.0]], "rhs": [1.0], "prior_scales": [el.SCALE_MAX + 0.5]}, 1))
+    )
+
+    def _base_raw(**over):
+        d = {
+            "precision": [[1.0]], "rhs": [1.0], "prior_scales": [1.0],
+            "count": 5, "states_disagree": False, "seeded_from_evidence": False,
+            "excess_sum": 0.0, "excess_weight": 0.0, "excess_max": 0.0,
+            "on_residuals": [], "off_residuals": [],
+            "zones": {"house": {"fingerprint": [0.0, 1.0], "count": 3}},
+        }
+        d.update(over)
+        return d
+
+    lr_ok = el.EmitterLearner(); lr_ok.load(_base_raw(), p1)
+    lr_bad_z = el.EmitterLearner(); lr_bad_z.load(_base_raw(zones={"house": "bad"}), p1)
+    lr_bad_fp = el.EmitterLearner(); lr_bad_fp.load(_base_raw(zones={"house": {"fingerprint": [-0.01], "count": 3}}), p1)
+    lr_bad_zc = el.EmitterLearner(); lr_bad_zc.load(_base_raw(zones={"house": {"fingerprint": [0.0], "count": True}}), p1)
+    lr_bad_hdr1 = el.EmitterLearner(); lr_bad_hdr1.load(_base_raw(count=True), p1)
+    lr_bad_hdr2 = el.EmitterLearner(); lr_bad_hdr2.load(_base_raw(states_disagree=1), p1)
+    lr_bad_hdr3 = el.EmitterLearner(); lr_bad_hdr3.load(_base_raw(seeded_from_evidence=1), p1)
+    lr_neg_cnt = el.EmitterLearner(); lr_neg_cnt.load(_base_raw(count=-7), p1)
+    checks["v13 el _load_learner validates zone dict/fp/count and header flags"] = (
+        lr_ok.count == 5
+        and lr_bad_z.count == 0
+        and lr_bad_fp.count == 0
+        and lr_bad_zc.count == 0
+        and lr_bad_hdr1.count == 0
+        and lr_bad_hdr2.count == 0
+        and lr_bad_hdr3.count == 0
+        and lr_neg_cnt.count == 0
+    )
+
+    # 2. emitters.py: _cache_put eviction bound len >= 64 (L269 CMP_BOUND + GUARD_OFF)
+    em._FLOOR_SLABS_CACHE.clear()
+    for i in range(65):
+        em.floor_slabs(ThermalParameters(slab_thermal_mass=1.0 + 0.01 * i))
+    c65 = len(em._FLOOR_SLABS_CACHE)
+    em.floor_slabs(ThermalParameters(slab_thermal_mass=5.0))
+    c66 = len(em._FLOOR_SLABS_CACHE)
+    checks["v13 emitters _cache_put caps cache at 64 entries"] = (c65 == 1 and c66 == 2) or (c65 <= 64 and c66 <= 64)
+
+    # 3. thermal_model.py: L3499 measured_heat_kw, L3704 step_single_direct negative ext_kw clamp, L4078 batch_direct return, L4104 throttled+exo_i, L4124 two_tank T_wood
+    m1 = ThermalModel(ThermalParameters(slab_thermal_mass=2.0, slab_heat_transfer=0.5))
+    s0 = ThermalState(room_temperature=20.0, slab_temperature=20.0, outdoor_temperature=0.0)
+    s_meas = m1.simulate_step(s0, electrical_power=0.0, outdoor_temp=0.0, dt_hours=0.25, measured_heat_kw=4.0)
+    s_zero = m1.simulate_step(s0, electrical_power=0.0, outdoor_temp=0.0, dt_hours=0.25, measured_heat_kw=0.0)
+    # Stiff slab triggers n_sub > 1 -> step_single_direct
+    m_stiff = ThermalModel(ThermalParameters(slab_thermal_mass=0.2, slab_heat_transfer=20.0))
+    s_stiff_neg = m_stiff.simulate_step(s0, electrical_power=0.0, outdoor_temp=0.0, dt_hours=0.25, measured_heat_kw=2.0, external_heat_kw=-5.0)
+    s_stiff_zero = m_stiff.simulate_step(s0, electrical_power=0.0, outdoor_temp=0.0, dt_hours=0.25, measured_heat_kw=2.0, external_heat_kw=0.0)
+    # step_single_direct with slab is None vs slab is not None (zone_physics.py L566)
+    p_rad = ThermalParameters(lower_floor_emitter="radiators", room_thermal_mass=0.2, heat_loss_coefficient=10.0)
+    m_rad = ThermalModel(p_rad)
+    s_rad_stiff = m_rad.simulate_step(s0, electrical_power=0.0, outdoor_temp=0.0, dt_hours=0.25, measured_heat_kw=2.0)
+    checks["v13 thermal_model measured_heat_kw + step_single_direct ext clamp + slab/rad"] = (
+        s_meas.slab_temperature > s_zero.slab_temperature + 0.1
+        and abs(s_stiff_neg.slab_temperature - s_stiff_zero.slab_temperature) < 1e-12
+        and s_rad_stiff.room_temperature < 20.0
+    )
+
+    # 4. valve_store.py: L458 BOOLOP (inactive SourceStep), L1281 CLAMP_DROP (cold = min(h0, h1))
+    p_v1 = ThermalParameters(mixing_valve_mode="manual", mixing_valve_target=21.0, buffer_tank_volume=200.0)
+    inactive_src = vs.SourceStep(capacity_kw=0.0, hold_temp_c=None, design_spread_k=7.0)
+    heats_inact, _, _, src_inact = vs.single_valve_rates(p_v1, 45.0, [20.0], 2.0, 0.0, 0.2, 21.0, 0.25, source=inactive_src)
+    p_v2 = ThermalParameters(two_zone_enabled=True, mixing_valve_mode="manual", mixing_valve_target=21.0, buffer_tank_volume=50.0, upper_floor_heat_loss=0.15, lower_floor_heat_loss=0.15)
+    h_v2 = em.house_emitters(p_v2)
+    h_batch, _, _ = vs.valve_two_zone_batch(
+        p_v2, ([np.array([35.0]), np.array([15.0])], np.array([25.0]), None),
+        40.0, np.array([0.0]), np.array([0.0]), 0.0, 0.25, False, h_v2, 1.0)
+    checks["v13 valve_store inactive SourceStep + valve_two_zone_batch coldest floor"] = (
+        src_inact == 0.0 and heats_inact[0] > 0.0 and float(h_batch[1][0]) > 0.05
+    )
+
+    # 5. thermal_model.py L4078/4104/4124 & zone_physics.py L444/451/455/456/464/610/612/642/652/654/664/678
+    # 5a. batch 1z unvalved: positive ext_kw (L612), supply ceiling refused (L610), return dict (L4078)
+    p_1z_ceil = ThermalParameters(pump_max_outlet_c=30.0, slab_thermal_mass=2.0, slab_heat_transfer=0.5)
+    m_1z_ceil = ThermalModel(p_1z_ceil)
+    s_hot = ThermalState(room_temperature=25.0, slab_temperature=29.5, outdoor_temperature=10.0)
+    from heatpump_optimizer.thermal_model import WeatherSeries as _WS
+    b1_ext = m_1z_ceil.simulate_trajectory_batch(s_hot, np.array([[4.0, 4.0]]), _WS(outdoor_temps=np.array([10.0, 10.0]), external_heat_kw=np.array([2.0, 2.0])), dt_hours=0.25)
+    b1_noext = m_1z_ceil.simulate_trajectory_batch(s_hot, np.array([[4.0, 4.0]]), _WS(outdoor_temps=np.array([10.0, 10.0]), external_heat_kw=np.array([0.0, 0.0])), dt_hours=0.25)
+    # 5b. batch 2z unvalved: negative ext_kw clamp (L642), supply ceiling with h1 > h0 (L652 CLAMP_DROP & L654), upper_slab populated (L664), 1z vs 2z dispatch (L678)
+    p_2z_ceil = ThermalParameters(
+        two_zone_enabled=True, pump_max_outlet_c=30.0, upper_floor_emitter="floor", lower_floor_emitter="floor",
+        upper_floor_heat_loss=0.15, lower_floor_heat_loss=0.15, slab_thermal_mass=2.0, slab_heat_transfer=0.5,
+    )
+    m_2z_ceil = ThermalModel(p_2z_ceil)
+    s_2z_hot = ThermalState(
+        room_temperature=24.0, upper_floor_temperature=20.0, lower_floor_temperature=28.0,
+        slab_temperature=29.8, upper_slab_temperature=20.0, outdoor_temperature=10.0,
+    )
+    b2_neg = m_2z_ceil.simulate_trajectory_batch(s_2z_hot, np.array([[4.0, 4.0]]), _WS(outdoor_temps=np.array([10.0, 10.0]), external_heat_kw=np.array([-5.0, -5.0])), dt_hours=0.25)
+    b2_z = m_2z_ceil.simulate_trajectory_batch(s_2z_hot, np.array([[4.0, 4.0]]), _WS(outdoor_temps=np.array([10.0, 10.0]), external_heat_kw=np.array([0.0, 0.0])), dt_hours=0.25)
+    # 5c. batch 2z throttled: buffer_exo_kw != 0 (L4104), two-tank wood (L4124)
+    p_2z_wt = ThermalParameters(
+        two_zone_enabled=True, mixing_valve_mode="manual", mixing_valve_target=21.0,
+        buffer_tank_volume=200.0, wood_tank_volume=300.0, wood_tank_configured=True, topology_layout_override="two_tank_4way",
+        upper_floor_heat_loss=0.15, lower_floor_heat_loss=0.15,
+    )
+    m_2z_wt = ThermalModel(p_2z_wt)
+    s_2z_wt = ThermalState(
+        room_temperature=20.0, upper_floor_temperature=20.0, lower_floor_temperature=20.0,
+        slab_temperature=22.0, buffer_tank_temperature=45.0, wood_tank_temperature=94.5, outdoor_temperature=0.0,
+    )
+    b_exo1 = m_2z_wt.simulate_trajectory_batch(s_2z_wt, np.array([[2.0, 2.0]]), _WS(outdoor_temps=np.array([0.0, 0.0]), buffer_exo_kw=np.array([3.0, 3.0])), dt_hours=0.25)
+    b_exo0 = m_2z_wt.simulate_trajectory_batch(s_2z_wt, np.array([[2.0, 2.0]]), _WS(outdoor_temps=np.array([0.0, 0.0]), buffer_exo_kw=np.array([0.0, 0.0])), dt_hours=0.25)
+    # 5d. scalar step_legacy_two_zone throttled: source active (L444, L464), two-tank wood cap (L451, L455 both clamps, L456)
+    s_wt_over = ThermalState(
+        room_temperature=20.0, upper_floor_temperature=20.0, lower_floor_temperature=20.0,
+        slab_temperature=22.0, buffer_tank_temperature=45.0, wood_tank_temperature=98.0, outdoor_temperature=0.0,
+    )
+    s_wt_step = m_2z_wt.simulate_step(s_2z_wt, 0.0, 0.0, dt_hours=0.25, external_heat_kw=15.0)
+    ref_wt_hi = m_2z_wt._step_wood_refused
+    s_wt_cool = m_2z_wt.simulate_step(s_wt_over, 0.0, 0.0, dt_hours=0.25, external_heat_kw=0.0)
+    s_wt_tiny_dt = m_2z_wt.simulate_step(s_2z_wt, 0.0, 0.0, dt_hours=1e-9, external_heat_kw=15.0)
+    active_src = vs.SourceStep(capacity_kw=5.0, hold_temp_c=None, design_spread_k=7.0)
+    s_cold_buf = ThermalState(
+        room_temperature=20.0, upper_floor_temperature=20.0, lower_floor_temperature=20.0,
+        slab_temperature=20.0, buffer_tank_temperature=22.0, wood_tank_temperature=None, outdoor_temperature=-10.0,
+    )
+    m_2z_wt.simulate_step(s_cold_buf, 0.0, -10.0, dt_hours=0.25, source=active_src)
+    src_lifted = m_2z_wt._step_source_kw
+
+    checks["v13 batch 1z/2z unvalved ext/ceiling/upper_slab + throttled exo/wood/source"] = (
+        float(b1_ext["slab"][0, 2]) > float(b1_noext["slab"][0, 2]) + 0.05
+        and float(b1_noext["refused"][0, 0]) > 0.1
+        and abs(float(b2_neg["slab"][0, 2]) - float(b2_z["slab"][0, 2])) < 1e-12
+        and float(b2_z["refused"][0, 0]) > 0.1
+        and b2_z["upper_slab"] is not None and float(b2_z["upper_slab"][0, 1]) > 20.0
+        and float(b_exo1["buffer"][0, 2]) > float(b_exo0["buffer"][0, 2]) + 0.1
+        and b_exo0["wood"] is not None and float(b_exo0["wood"][0, 2]) < 94.5
+        and s_wt_step.wood_tank_temperature is not None and 94.99 <= s_wt_step.wood_tank_temperature <= 95.0 + 1e-9 and ref_wt_hi > 0.1
+        and s_wt_cool.wood_tank_temperature is not None and s_wt_cool.wood_tank_temperature < 98.0
+        and s_wt_tiny_dt.wood_tank_temperature is not None and math.isfinite(s_wt_tiny_dt.wood_tank_temperature)
+        and src_lifted > 0.1
+    )
+
+    # 6. thermal_model.py:3196 flow_target_for_indoor 2z path
+    f_2z_indoor = m_2z_wt.flow_target_for_indoor(21.0, -5.0)
+    checks["v13 flow_target_for_indoor 2z matches two_zone_flow_set"] = (
+        abs(f_2z_indoor - vs.two_zone_flow_set(p_2z_wt, 21.0, -5.0, m_2z_wt._zone_loss(0.0, 0.0))) < 1e-12
+    )
+
+    # 7. Final 12 killable v13 sites: flow_target_for_indoor 1z, step_single_direct +ext, 2z non-two-tank wood guard (L4124 BOOLOP),
+    #    _stores_backing L1303x3 & L1317, _step_legacy_throttled L455x2 wood cap clamps, _batch_two_zone_direct L642 +ext & L652 h0>h1
+    f_1z_indoor = ThermalModel(p_v1).flow_target_for_indoor(21.0, -5.0)
+    s_stiff_pos = m_stiff.simulate_step(s0, electrical_power=0.0, outdoor_temp=0.0, dt_hours=0.25, measured_heat_kw=2.0, external_heat_kw=3.0)
+    p_2z_no_tt = ThermalParameters(
+        two_zone_enabled=True, mixing_valve_mode="manual", mixing_valve_target=21.0,
+        buffer_tank_volume=200.0, wood_tank_volume=300.0, upper_floor_heat_loss=0.15, lower_floor_heat_loss=0.15,
+    )
+    b_no_tt = ThermalModel(p_2z_no_tt).simulate_trajectory_batch(
+        s_2z_wt, np.array([[2.0, 2.0]]), _WS(outdoor_temps=np.array([0.0, 0.0])), dt_hours=0.25)
+    # _stores_backing L1303 (3 clamps: outer 0.0, inner 0.0, dt 1e-6) & L1317 (two-tank avail_buf min)
+    sb_cold, _, _ = vs._stores_backing(
+        p_v2, (np.array([15.0]), None, np.array([25.0])), 40.0, np.array([5.0]),
+        np.array([0.0]), np.array([2.0]), 0.0, 0.25, (0.058, 0.0))
+    sb_dt0, _, _ = vs._stores_backing(
+        p_v2, (np.array([21.0]), None, np.array([20.0])), 40.0, np.array([1e6]),
+        np.array([0.0]), np.array([0.0]), 0.0, 1e-9, (0.058, 0.0))
+    sb_tt_cap, _, _ = vs._stores_backing(
+        p_2z_wt, (np.array([22.0]), np.array([30.0]), np.array([20.0])), 40.0, np.array([20.0]),
+        np.array([0.0]), np.array([0.0]), 0.0, 0.25, (0.23, 0.35))
+    # _step_legacy_throttled L455 wood cap clamps: T_wood > 95 with +ext (caps at 0, never negative!), and dt=0
+    s_wt_over_burn = m_2z_wt.simulate_step(s_wt_over, 0.0, 0.0, dt_hours=0.25, external_heat_kw=40.0)
+    s_wt_dt0 = m_2z_wt.simulate_step(s_2z_wt, 0.0, 0.0, dt_hours=0.0, external_heat_kw=15.0)
+    # _batch_two_zone_direct L642 +ext & L652 h0>h1 max clamp
+    b2_pos = m_2z_ceil.simulate_trajectory_batch(
+        s_2z_hot, np.array([[4.0, 4.0]]), _WS(outdoor_temps=np.array([10.0, 10.0]), external_heat_kw=np.array([3.0, 3.0])), dt_hours=0.25)
+    s_2z_u_hot = ThermalState(
+        room_temperature=24.0, upper_floor_temperature=28.0, lower_floor_temperature=20.0,
+        slab_temperature=20.0, upper_slab_temperature=29.8, outdoor_temperature=10.0,
+    )
+    b2_u_hot = m_2z_ceil.simulate_trajectory_batch(
+        s_2z_u_hot, np.array([[4.0, 4.0]]), _WS(outdoor_temps=np.array([10.0, 10.0])), dt_hours=0.25)
+
+    checks["v13 final 12 pins: 1z flow, +ext, no-tt wood, _stores_backing clamps, wood burn cap, 2z h0>h1"] = (
+        f_1z_indoor > 24.0
+        and s_stiff_pos.slab_temperature > s_stiff_zero.slab_temperature + 0.1
+        and b_no_tt["wood"] is not None and float(b_no_tt["wood"][0, 1]) == 94.5
+        and sb_cold is not None and float(sb_cold[0]) == 0.0
+        and sb_dt0 is not None and float(sb_dt0[0]) < 0.1
+        and sb_tt_cap is not None and 0.0 < float(sb_tt_cap[0]) < 1.0
+        and s_wt_over_burn.wood_tank_temperature is not None and s_wt_over_burn.wood_tank_temperature >= 97.9
+        and s_wt_dt0.wood_tank_temperature is not None and math.isfinite(s_wt_dt0.wood_tank_temperature)
+        and float(b2_pos["slab"][0, 2]) > float(b2_z["slab"][0, 2]) + 0.05
+        and float(b2_u_hot["refused"][0, 0]) > 0.1
+    )
+
+    # 8. Kill remaining 7: flow_target_for_indoor 1z slab (L3198), _stores_backing L1303 inner 0.0 clamp,
+    #    _step_legacy_throttled L455 dt=0 clamp, _batch_two_zone_direct L652 small-power h0>h1 & h1>h0
+    p_v1_slab = ThermalParameters(mixing_valve_mode="manual", mixing_valve_target=21.0, buffer_tank_volume=200.0, slab_thermal_mass=2.0, slab_heat_transfer=0.5, internal_gains=0.4)
+    m_v1_slab = ThermalModel(p_v1_slab)
+    f_1z_slab = m_v1_slab.flow_target_for_indoor(21.0, -5.0)
+    f_1z_exp = vs.valve_flow_set(p_v1_slab, 21.0, -5.0, m_v1_slab.effective_heat_loss_coefficient(p_v1_slab.heat_loss_coefficient), em.valve_ua(p_v1_slab))
+    sb_inner, _, _ = vs._stores_backing(
+        p_v2, (np.array([15.0]), None, np.array([25.0])), 40.0, np.array([5.0]),
+        np.array([5.0]), np.array([0.0]), 0.0, 0.25, (0.5, 0.0))
+    _, dt_buf_dt0, nw_dt0 = zp._step_legacy_throttled(
+        m_2z_wt, s_2z_wt, em.house_emitters(p_2z_wt), [22.0, 22.0],
+        (0.0, 0.0, 15.0, 0.0), (0.0, 0.15, 0.15, None),
+        (21.0, 0.0, True, 94.5, None, None, 1.0))
+    b2_sm_l = m_2z_ceil.simulate_trajectory_batch(s_2z_hot, np.array([[0.3, 0.3]]), _WS(outdoor_temps=np.array([10.0, 10.0])), dt_hours=0.25)
+    b2_sm_u = m_2z_ceil.simulate_trajectory_batch(s_2z_u_hot, np.array([[0.3, 0.3]]), _WS(outdoor_temps=np.array([10.0, 10.0])), dt_hours=0.25)
+    m_1z_ceil.simulate_step(s_hot, electrical_power=4.0, outdoor_temp=10.0, dt_hours=0.25)
+    ref_1z_scalar = m_1z_ceil._step_buffer_refused
+    checks["v13 final 7 pins: 1z slab flow, _stores_backing inner clamp, wood dt=0, 2z small-power max(h0,h1)"] = (
+        ref_1z_scalar > 0.1 and 
+        abs(f_1z_slab - f_1z_exp) < 1e-12
+        and sb_inner is None
+        and nw_dt0 == 94.5 and math.isfinite(dt_buf_dt0)
+        and float(b2_sm_l["refused"][0, 0]) > 0.01
+        and float(b2_sm_u["refused"][0, 0]) > 0.01
+    )
+    return checks
 
 if __name__ == "__main__":
     raise SystemExit(main())

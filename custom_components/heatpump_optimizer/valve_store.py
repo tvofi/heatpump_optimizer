@@ -192,11 +192,6 @@ def dhw_heat_cap_kw(full_kw: Any, temp_c: Any, offset_k: float, ceiling_c: float
     return np.maximum(full_kw * (ceiling_c - temp_c) / offset_k, 0.0)
 
 
-def _bounds(rows: Any) -> tuple[Callable[..., Any], Callable[..., Any]]:
-    """``(minimum, maximum)`` for a batch's rows, or for a float, where numpy's own cost a scalar step ten times the builtins."""
-    return (np.minimum, np.maximum) if isinstance(rows, np.ndarray) else (min, max)
-
-
 def tank_charge_rate(
     p: ThermalParameters, dT_buf: Any, pump_kw: Any, T_buf: Any, c_buf: float, dt_hours: float, flow_c: float,
     crossed_kw: Any = None, limits: StepLimits | None = None,
@@ -212,7 +207,7 @@ def tank_charge_rate(
     clamped: a tank read above a ceiling cools at its physical rate, its excess
     never deleted."""
     per_hour = max(dt_hours, 1e-6)
-    least, most = _bounds(dT_buf)
+    least, most = (np.minimum, np.maximum) if isinstance(dT_buf, np.ndarray) else (min, max)
     dT_cap = most(0.0, p.buffer_max_temp - T_buf) / per_hour
     stop = p.pump_heat_stop_c(flow_c if limits is None or limits.need_c <= flow_c else limits.need_c) if p.dhw_combi_tank_enabled else p.pump_max_outlet_c
     if stop is not None:
@@ -296,7 +291,13 @@ def valve_flow_set(
     target = (p.mixing_valve_target or p.comfort_ceiling) if valve_target is None else float(valve_target)
     loss = (heat_loss_coefficient, lower_heat_loss_coefficient)
     if True in house.direct:
-        flow = _direct_curve(house, emitter_ua, target, outdoor_temp, sum(loss), sum(room_heat_kw or (0.0, 0.0)))
+        flow = (
+            mixing_valve.flow_setpoint(
+                target_temp=target, outdoor_temp=outdoor_temp,
+                heat_loss_coefficient=loss[0] + loss[1], emitter_ua=emitter_ua,
+                free_heat_kw=0.0 if room_heat_kw is None else room_heat_kw[0] + room_heat_kw[1])
+            if not house.bend else _direct_curve(house, emitter_ua, target, outdoor_temp, sum(loss), sum(room_heat_kw or (0.0, 0.0)))
+        )
     else:
         flow = _held_flow(p, house, emitter_ua, target, outdoor_temp, loss, room_heat_kw)
     if house.today is None:
@@ -400,7 +401,7 @@ def tank_bounded_draw(
     """What the emitters receive of ``drawn``: no more than this step's
     input less standing loss plus the heat the tank holds above the coldest
     store it feeds (the energy bound, never a temperature clip)."""
-    least, most = _bounds(drawn)
+    least, most = (np.minimum, np.maximum) if isinstance(drawn, np.ndarray) else (min, max)
     available = (
         thermal_power
         - q_buf_loss
@@ -409,6 +410,21 @@ def tank_bounded_draw(
         / max(dt_hours, 1e-6)
     )
     return least(drawn, most(available, 0.0))
+
+
+def _single_valve_source(
+    p: ThermalParameters, house: House, heated: Sequence[Any],
+    tank: tuple[float, Any, Any, Any, float, Any],
+    step: tuple[float, SourceStep, float],
+) -> tuple[list[Any], Any, Any]:
+    """Series second-source branch for :func:`single_valve_rates`."""
+    flow_set, T_buf, thermal_power, q_buf_loss, c_buf, coldest = tank
+    dt_hours, source, emitter_factor = step
+    stores, sources = series_lift(
+        [(_drawn(c, flow_set - node) * emitter_factor, node) for c, node in zip(house.circuits, heated)], flow_set, T_buf,
+        lambda drawn: tank_bounded_draw(drawn, thermal_power, q_buf_loss, c_buf, T_buf, coldest, dt_hours),
+        source, p.emitter_design_delta_t_floored)
+    return [store + lifted for store, lifted in zip(stores, sources)], circuit_total(stores), circuit_total(sources)
 
 
 def single_valve_rates(
@@ -433,31 +449,32 @@ def single_valve_rates(
     house = house or house_emitters(p)
     c_buf = house.c_buf
     flow_set = valve_flow_set(p, valve_target, outdoor_temp, u_eff, house.ua, room_heat_kw=room_heat_kw, house=house)
-    if rooms_c is not None:
-        flow_set = shifted_flow_set(flow_set, p, rooms_c, p.mixing_valve_target or p.comfort_ceiling)
-    q_buf_loss, coldest = buffer_loss_kw(p, T_buf), _coldest(heated)
+    if all((rooms_c is not None, p.valve_curve_shift_k != 0.0)):
+        flow_set = shifted_flow_set(flow_set, p, rooms_c or (), p.mixing_valve_target or p.comfort_ceiling)
+    q_buf_loss = p.buffer_tank_heat_loss_coefficient * (T_buf - p.buffer_room_temp)
+    coldest = heated[0] if len(heated) == 1 else _coldest(heated)
 
     source_kw: Any = 0.0
-    if source_active(source):
-        # A priced source in series on the flow (R11-OUTSIDE-HYBRID-SOURCE):
-        # the tank gives its share, the source the rest, the circuits get both.
-        stores, sources = series_lift(
-            [(_drawn(c, flow_set - node) * emitter_factor, node) for c, node in zip(house.circuits, heated)], flow_set, T_buf,
-            lambda drawn: tank_bounded_draw(drawn, thermal_power, q_buf_loss, c_buf, T_buf, coldest, dt_hours),
-            cast(SourceStep, source), p.emitter_design_delta_t_floored)
-        q_store, source_kw = circuit_total(stores), circuit_total(sources)
-        heats = [store + lifted for store, lifted in zip(stores, sources)]
+    if source is not None and source_active(source):
+        heats, q_store, source_kw = _single_valve_source(
+            p, house, heated, (flow_set, T_buf, thermal_power, q_buf_loss, c_buf, coldest), (dt_hours, source, emitter_factor))
     else:
-        inlet = _bounds(T_buf)[0](T_buf, flow_set)
-        heats = [_drawn(c, inlet - node) * emitter_factor for c, node in zip(house.circuits, heated)]
-        drawn = circuit_total(heats)
-        q_store = tank_bounded_draw(drawn, thermal_power, q_buf_loss, c_buf, T_buf, coldest, dt_hours)
-        # One circuit's draw is the bounded sum itself; several share a shortfall alike.
-        if len(heats) == 1:
+        is_arr = isinstance(T_buf, np.ndarray)
+        inlet = (min, np.minimum)[is_arr](T_buf, flow_set)
+        if all((len(house.circuits) == 1, not house.circuits[0].bend)):
+            c0 = house.circuits[0]
+            d0 = (max, np.maximum)[is_arr](0.0, c0.ua * (inlet - heated[0])) * emitter_factor
+            q_store = tank_bounded_draw(d0, thermal_power, q_buf_loss, c_buf, T_buf, coldest, dt_hours)
             heats = [q_store]
-        elif np.any(drawn > q_store):
-            backed = np.where(drawn > q_store, q_store / np.where(drawn > 0.0, drawn, 1.0), 1.0)
-            heats = [kw * backed for kw in heats]
+        else:
+            heats = [_drawn(c, inlet - node) * emitter_factor for c, node in zip(house.circuits, heated)]
+            drawn = heats[0] if len(heats) == 1 else circuit_total(heats)
+            q_store = tank_bounded_draw(drawn, thermal_power, q_buf_loss, c_buf, T_buf, coldest, dt_hours)
+            if len(heats) == 1:
+                heats = [q_store]
+            elif np.any(drawn > q_store):
+                backed = np.where(drawn > q_store, q_store / np.where(drawn > 0.0, drawn, 1.0), 1.0)
+                heats = [kw * backed for kw in heats]
     dT_buf = (thermal_power - q_store - q_buf_loss) / c_buf
     dT_buf, refused = tank_charge_rate(
         p, dT_buf, thermal_power if pump_kw is None else pump_kw, T_buf, c_buf, dt_hours, flow_set, limits=limits)
@@ -466,7 +483,7 @@ def single_valve_rates(
 
 def _drawn(c: Circuit, excess: Any) -> Any:
     """What ``c`` draws at ``excess`` kelvin over what it heats, floats or a batch's rows; nothing below it."""
-    kw = _bounds(excess)[1](0.0, c.ua * excess)
+    kw = np.maximum(0.0, c.ua * excess) if isinstance(excess, np.ndarray) else max(0.0, c.ua * excess)
     return bent(kw, excess, c.bend) if c.bend else kw
 
 
@@ -1256,9 +1273,15 @@ def valve_two_zone_batch(
         else T_buf
     )
     t_mix = np.minimum(supply, flow_set)
-    heats = [_drawn(c, (T_buf if around else t_mix) - node) * emitter_factor for c, around, node in zip(house.circuits, house.direct, heated)]
+    heats = [
+        (np.maximum(0.0, c.ua * d) if not c.bend else _drawn(c, d)) * emitter_factor
+        for c, around, node in zip(house.circuits, house.direct, heated)
+        for d in ((T_buf if around else t_mix) - node,)
+    ]
+    cold = np.minimum(heated[0], heated[1]) if len(heated) == 2 else _coldest(heated)
+    drawn = (heats[0] + heats[1]) if len(heats) == 2 else circuit_total(heats)
     backed, wood_draw, q_wood_loss = _stores_backing(
-        p, (T_buf, T_wood if two_tank else None, _coldest(heated)), flow_set, circuit_total(heats), thermal_power,
+        p, (T_buf, T_wood if two_tank else None, cold), flow_set, drawn, thermal_power,
         q_buf_loss, ext, dt, (house.c_buf, C_w))
     return heats if backed is None else [kw * backed for kw in heats], wood_draw, q_wood_loss
 
@@ -1277,6 +1300,7 @@ def _stores_backing(
     T_buf, T_wood, floor_temp = temps
     C_buf, C_w = capacities_kwh_k
     wood_draw = q_wood_loss = None
+    avail_buf = np.maximum(thermal_power - q_buf_loss + C_buf * np.maximum(0.0, T_buf - floor_temp) / max(dt, 1e-6), 0.0)
     if T_wood is not None:
         q_wood_loss = p.wood_tank_heat_loss_coefficient * (
             T_wood - p.tank_room_temp
@@ -1290,10 +1314,9 @@ def _stores_backing(
         wood_draw = np.minimum(
             w * drawn, np.maximum(avail_wood, 0.0)
         )
-        delivered = wood_draw + tank_bounded_draw(
-            drawn - wood_draw, thermal_power, q_buf_loss, C_buf, T_buf, floor_temp, dt)
+        delivered = wood_draw + np.minimum(drawn - wood_draw, avail_buf)
     else:
-        delivered = tank_bounded_draw(drawn, thermal_power, q_buf_loss, C_buf, T_buf, floor_temp, dt)
+        delivered = np.minimum(drawn, avail_buf)
     # The scalar three-way branch, as one factor on
     # already-computed values: bit-identical in every arm
     # (q*scale, q*1.0, or 0.0 exactly), since what is
@@ -1327,13 +1350,14 @@ def two_tank_rates(
     the joined tanks' coupling flux, moves from the buffer to the wood tank;
     absent for separate tanks, so their floats are the ones before it.
     """
+    left = (thermal_power - heats[0] - heats[1]) if len(heats) == 2 else less_heats(thermal_power, heats)
     if q_x is not None:
         return (
-            (less_heats(thermal_power, heats) - q_buf_loss + wood_draw - q_x) / C_buf,
+            (left - q_buf_loss + wood_draw - q_x) / C_buf,
             (ext + q_x - wood_draw - q_wood_loss) / C_w,
         )
     return (
-        (less_heats(thermal_power, heats) - q_buf_loss + wood_draw) / C_buf,
+        (left - q_buf_loss + wood_draw) / C_buf,
         (ext - wood_draw - q_wood_loss) / C_w,
     )
 
