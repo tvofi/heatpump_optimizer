@@ -2094,25 +2094,36 @@ def _batch_k_pins() -> dict[str, bool]:
     async def _t_wait():
         t_calls.append("wait")
     spy_tl = SimpleNamespace(store=SimpleNamespace(async_wait_for_read=_t_wait))
-    asyncio.run(tl.async_wait_for_keys(spy_tl, {"unrelated"}))
+    asyncio.run(tl.ThermalLearning.async_wait_for_keys(spy_tl, {"unrelated"}))
     t_no = not t_calls
-    asyncio.run(tl.async_wait_for_keys(spy_tl, {"window_area"}))
-    out["thermal_learning.async_wait_for_keys skips unrelated keys"] = (t_no and t_calls == ["wait"])
+    asyncio.run(tl.ThermalLearning.async_wait_for_keys(spy_tl, {"window_area"}))
+    out["thermal_learning.ThermalLearning.async_wait_for_keys skips unrelated keys"] = (t_no and t_calls == ["wait"])
 
-    # 5. thermal_learning.py:173 GUARD_OFF
+    # 5. thermal_learning.py ThermalLearning.sync_settings unchanged params returns False
     tp = ThermalParameters()
-    buf_calls: list[float] = []
-    async def _noop_save():
-        pass
-    spy_edit = SimpleNamespace(
-        _ports=SimpleNamespace(params=lambda: tp, config=lambda: SimpleNamespace()),
-        reset_buffer=lambda v: buf_calls.append(v),
-        async_save=_noop_save,
+    spy_edit = SimpleNamespace(_ports=SimpleNamespace(params=lambda: tp, config=lambda: SimpleNamespace()))
+    out["thermal_learning.ThermalLearning.sync_settings unchanged returns False"] = (
+        not tl.ThermalLearning.sync_settings(spy_edit, tp)
     )
-    asyncio.run(tl.async_apply_param_edit(spy_edit, tp, {}))
-    no_buf = not buf_calls
-    asyncio.run(tl.async_apply_param_edit(spy_edit, tp, {tl.CONF_BUFFER_COOLING_RATE: 0.25}))
-    out["thermal_learning.async_apply_param_edit resets buffer iff key present"] = (no_buf and buf_calls == [0.25])
+
+    # Pin R12-HOTFIX-BATCHK-M8 sites in coordinator.py & dhw_learning.py
+    from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as _Bkm8C
+    from harness import FakeHass as _Bkm8H, FakeEntry as _Bkm8E, learners_of as _bkm8_l
+    _bkm8_resets = []
+    _bkm8_dl = SimpleNamespace(standby=SimpleNamespace(reset=_bkm8_resets.append, configured=0.3))
+    out["R12-HOTFIX-BATCHK-M8 apply_dhw_param_edit returns exact bool True/False"] = (
+        dl.apply_dhw_param_edit(_bkm8_dl, 200.0, 200.0, {dl.CONF_DHW_COOLING_RATE: 0.4}) is True
+        and dl.apply_dhw_param_edit(_bkm8_dl, 200.0, 200.0, {}) is False
+        and _bkm8_resets == [0.4]
+    )
+    _bkm8_c = _Bkm8C(_Bkm8H(), _Bkm8E(data={"tibber_token": "x", "weather_entity": "weather.home", "dhw_tank_volume": 200.0}))
+    _bkm8_l(_bkm8_c).buffer_cooling_samples = 7
+    asyncio.run(_bkm8_c.async_update_thermal_params({}))
+    _bkm8_empty = (_bkm8_l(_bkm8_c).buffer_cooling_samples == 7)
+    asyncio.run(_bkm8_c.async_update_thermal_params({"ecl110_displace_min": -7.5, "ecl110_displace_max": 7.5, "buffer_cooling_rate": 0.25}))
+    out["R12-HOTFIX-BATCHK-M8 async_update_thermal_params guards ecl110 min/max and buffer cooling rate"] = (
+        _bkm8_empty and _bkm8_c._ecl110_displace_min == -7.5 and _bkm8_c._ecl110_displace_max == 7.5 and _bkm8_l(_bkm8_c).buffer_cooling_samples == 0
+    )
 
     # 6. thermal_learning.py:191 CLAMP_DROP
     ap_stub = SimpleNamespace(
