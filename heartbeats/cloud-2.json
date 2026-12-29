@@ -8,7 +8,7 @@
     "r12-ciproxy-xeon-4952-8692320b",
     "r12-ciproxy-xeon-batche-9f180de8"
   ],
-  "load_avg": 0.09,
-  "mem_free_mb": 15024,
-  "updated_at": "2026-12-29T17:17:28Z"
+  "load_avg": 5.09,
+  "mem_free_mb": 13950,
+  "updated_at": "2026-12-29T17:22:45Z"
 }
