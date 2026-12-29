@@ -23528,10 +23528,10 @@
    ],
    "brief": "tvofi, 25 December: \"If the planner allows the same colder temperature today at night for everyone and that is intended, make that offset configurable.\" One number setting, how much colder than the minimum the house may get at night (K, default 0.5 = today, 0 = the daytime minimum, 0 to 3); no migration; the constant in get_temp_bounds is read in one place. A night comfort temperature under that limit gets a plain message. Fixer sonnet, reviewer opus; based on D2.",
    "resume": {
-    "stage": "in-progress",
+    "stage": "carries-open",
     "note": "overlap admitted (R12-TEXT-docs-setup, R12-TEXT-comments-production, R12-TEXT-verify-comments): An owner group of 25 December; the text and docs groups that share its files are ordered after it. | set-files files ['custom_components/heatpump_optimizer/optimizer.py', 'custom_components/heatpump_optimizer/config_flow.py', 'custom_components/heatpump_optimizer/const.py'] -> ['custom_components/heatpump_optimizer/optimizer.py', 'custom_components/heatpump_optimizer/config_flow.py', 'custom_components/heatpump_optimizer/const.py', 'custom_components/heatpump_optimizer/strings.json', 'custom_components/heatpump_optimizer/translations/da.json', 'custom_components/heatpump_optimizer/translations/de.json', 'custom_components/heatpump_optimizer/translations/en.json', 'custom_components/heatpump_optimizer/translations/fi.json', 'custom_components/heatpump_optimizer/translations/nb.json', 'custom_components/heatpump_optimizer/translations/sv.json']; hot_files [] -> ['optimizer.py', 'config_flow.py', 'const.py', 'strings.json'] (cite origin/plan/r12-simplify@0a305e1fa3)",
     "pr": 4964,
-    "commit": "11d04935b443af7a1801468afa55df1c2b9137e9"
+    "commit": "faa612efff0856ff357e11c85f0ad08fd10a7790"
    },
    "hot_files": [
     "optimizer.py",
