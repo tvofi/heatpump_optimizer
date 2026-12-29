@@ -78,6 +78,7 @@ jobs:
       mutation_nightly: ${{ steps.decide.outputs.mutation_nightly }}
       mutation_ledger: ${{ steps.decide.outputs.mutation_ledger }}
       slow: ${{ steps.decide.outputs.slow }}
+      setup_outcomes: ${{ steps.decide.outputs.setup_outcomes }}
       ha: ${{ steps.decide.outputs.ha }}
       ha_images: ${{ steps.decide.outputs.ha_images }}
       ha_version: ${{ steps.ha.outputs.version }}
@@ -750,6 +751,53 @@ jobs:
           PYTHONPATH: tests/hastub
         run: python3 tests/class_ratchet.py --self-test
 
+  # Whole-house setup outcomes (R12-OWNER-SETUP-TESTS, p1): runs the accepted
+  # house matrix, 55 combi 24 h lane, coordinator-driven #4942 cap check,
+  # #4939/#4941 step-size check, and cooling checks across all 8 spellings, and
+  # uploads the sys.monitoring PY_START per-house reach map artifact for the
+  # scoped PR selector. Shard cap (120 min) is provisional until post-D2
+  # quiet-box measurement locks it.
+  setup-outcomes:
+    needs: [nightly-gate]
+    if: >-
+      github.event_name != 'push' && inputs.lanes != 'beat'
+      && needs.nightly-gate.outputs.setup_outcomes == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: tests/requirements-*.txt
+
+      - name: Install pinned test dependencies
+        run: >-
+          pip install --require-hashes
+          --build-constraint tests/requirements-build.txt
+          -r tests/requirements-ci.txt
+
+      - name: Run whole-house setup outcomes and emit reach map
+        env:
+          PYTHONPATH: tests/hastub
+          OMP_NUM_THREADS: "1"
+          OPENBLAS_NUM_THREADS: "1"
+          MKL_NUM_THREADS: "1"
+          NUMEXPR_NUM_THREADS: "1"
+        run: python3 tests/setup_outcomes.py --nightly --emit-reach "$RUNNER_TEMP/setup-outcomes-reach.json"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: setup-outcomes-reach
+          path: ${{ runner.temp }}/setup-outcomes-reach.json
+          if-no-files-found: warn
+
   # Real Home Assistant, nightly and on demand (#521): the steps are the
   # composite action tests.yml's pull-request arm of this job also runs, so
   # the two cannot drift. tests.yml's own comment on that job carries the
@@ -790,7 +838,7 @@ jobs:
   # rests on this run; a skipped one keeps its last green run.
   nightly-gate-record:
     needs: [nightly-gate, mutation-nightly, mutation-ledger-plan,
-            mutation-ledger, mutation-ledger-push, slow, nightly-ha]
+            mutation-ledger, mutation-ledger-push, slow, setup-outcomes, nightly-ha]
     if: >-
       !cancelled() && github.ref == 'refs/heads/main' && github.event_name != 'push'
       && inputs.lanes != 'beat'
@@ -822,7 +870,7 @@ jobs:
           if any(r not in ("success", "skipped") for r in res.values()):
               print("RED")
           else:
-              lanes = [k for k in ("mutation-nightly", "slow") if res[k] == "success"]
+              lanes = [k for k in ("mutation-nightly", "slow", "setup-outcomes") if res[k] == "success"]
               if res["mutation-ledger"] == "success" and res["mutation-ledger-push"] == "success":
                   lanes.append("mutation-ledger")
               if res["nightly-ha"] == "success":
