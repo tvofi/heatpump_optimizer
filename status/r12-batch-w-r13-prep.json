@@ -1,7 +1,8 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-1",
   "worker_conv": "e396ffac48cd487a4c1d2a6173130bf1",
-  "updated_at": "2026-12-29T12:24:41Z",
-  "note": "dispatched"
+  "pushed_refs": [],
+  "updated_at": "2026-12-29T12:51:18Z",
+  "note": "done: refs/heads/handoff/r12-batch-w-r13-prep @ 8a6a433bf4375964f5f38bf8ab73caf4f73a1b6b (dev/ only); check_scopes/policy_lint/closure/structure/bundles-validators/ref_privacy rc=0; entities/brief_lint hit pre-existing base items or timeout"
 }
