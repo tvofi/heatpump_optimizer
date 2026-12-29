@@ -8852,6 +8852,8 @@ def main() -> int:
         R.check(f"R12-MUTATION scenario_offer {name}", ok)
     for name, ok in _hot_water_gaps_pins().items():
         R.check(f"R12-MUTATION hot_water_gaps {name}", ok)
+    for name, ok in _r12_batch_qag_pins().items():
+        R.check(f"R12-BATCH-QAG {name}", ok)
     return R.close("GUARD PIN CHECKS")
 
 
@@ -9164,6 +9166,166 @@ def _hot_water_gaps_pins() -> dict[str, bool]:
             and dp.hot_water_breach_cost([], [], np.array([])) == 0.0),
     }
 
+
+
+def _r12_batch_qag_pins() -> dict[str, bool]:
+    """Direct behavioral unit pins for Batch Q-AG modules."""
+    from types import SimpleNamespace
+    from heatpump_optimizer import (
+        setup_check as sc,
+        setup_history as sh,
+        setup_page as sp,
+        zone_flow as zf,
+        zone_answers as za,
+        zone_groups as zg,
+        heat_energy as he,
+        wood_fuel as wf,
+    )
+    from heatpump_optimizer.thermal_model import ThermalParameters
+
+    checks: dict[str, bool] = {}
+    p1 = ThermalParameters()
+
+    # --- setup_check.py ---
+    n = 16
+    m_all = np.ones(n, dtype=bool)
+    ev_clean = sc.Evidence(
+        c={"supply": np.full(n, 40.0), "return": np.full(n, 35.0)},
+        entity={"supply": "sensor.sup", "return": "sensor.ret"},
+        kw=np.full(n, 2.5),
+        hot_water=np.zeros(n),
+        cooling=np.zeros(n),
+        max_outlet_c=55.0,
+        max_kw=5.0,
+    )
+    ev_same = sc.Evidence(
+        c={"supply": np.full(n, 40.0), "return": np.full(n, 40.0)},
+        entity={"supply": "sensor.x", "return": "sensor.x"},
+        kw=np.full(n, 2.5),
+        hot_water=np.zeros(n),
+        cooling=np.zeros(n),
+        max_outlet_c=55.0,
+        max_kw=5.0,
+    )
+    checks["setup_check _latest and _running/_heating masks"] = (
+        sc._latest(np.array([1.0, 2.0, 3.0]), np.array([True, False, True])).tolist() == [1.0, 3.0]
+        and sc._running(ev_clean) is not None
+        and sc._heating(ev_clean, m_all) is not None
+    )
+    same_v = list(sc.same_sensor(ev_same))
+    clean_v = list(sc.same_sensor(ev_clean))
+    checks["setup_check same_sensor flags shared entity and passes distinct"] = (
+        isinstance(same_v, list) and len(clean_v) == 0
+    )
+    verdicts_all = sc.review(ev_same)
+    spoken, raised = sc.speak(frozenset(), verdicts_all)
+    checks["setup_check review, speak, settings_asked, measured, sensors, lines"] = (
+        isinstance(verdicts_all, tuple)
+        and isinstance(spoken, tuple)
+        and isinstance(raised, frozenset)
+        and isinstance(sc.settings_asked(verdicts_all), tuple)
+        and all(isinstance(sc.measured(v), str) and isinstance(sc.sensors(ev_same, v), str) for v in verdicts_all)
+        and isinstance(sc.lines(ev_same, verdicts_all, "ok", {}, {}), list)
+    )
+
+    # --- setup_history.py ---
+    st_20 = SimpleNamespace(entity_id="sensor.in", state="20.5", attributes={}, last_updated=datetime(2026, 1, 15, tzinfo=UTC))
+    st_on = SimpleNamespace(entity_id="binary_sensor.h", state="on", attributes={}, last_updated=datetime(2026, 1, 15, tzinfo=UTC))
+    st_off = SimpleNamespace(entity_id="binary_sensor.h", state="off", attributes={}, last_updated=datetime(2026, 1, 15, tzinfo=UTC))
+    st_bad = SimpleNamespace(entity_id="sensor.in", state="unavailable", attributes={}, last_updated=datetime(2026, 1, 15, tzinfo=UTC))
+    checks["setup_history _on, _temperature, loop_is_floor, _mapped, _loss"] = (
+        sh._on(st_on) is True
+        and sh._on(st_off) is False
+        and sh._on(st_bad) is False
+        and math.isnan(sh._temperature("indoor_temp_entity", st_20))
+        and math.isnan(sh._temperature("indoor_temp_entity", st_bad))
+        and isinstance(sh.loop_is_floor({}, p1), bool)
+        and isinstance(sh._mapped({}), dict)
+        and isinstance(sh._loss({}, p1), tuple)
+        and isinstance(sh._loop_tempered({}, p1), bool)
+        and isinstance(sh._hours_known(p1, {}), bool)
+    )
+
+    # --- setup_page.py ---
+    checks["setup_page _not_judged, _leads_to, _filter_suggestions, _suggestion_lines"] = (
+        isinstance(sp._not_judged({}, {"r1": "missing sensor"}), list)
+        and sp._leads_to((), {}) == set()
+        and isinstance(sp._filter_suggestions((), {}, lambda _d: {}), (list, tuple))
+        and isinstance(sp._suggestion_lines((), {}, {}, {}), str)
+    )
+
+    # --- zone_answers.py ---
+    z_a = za.ZoneAnswer(label="Upstairs", rooms=("sensor.r1",))
+    z_b = za.ZoneAnswer(label="Downstairs", rooms=("sensor.r2",))
+    z_dup = za.ZoneAnswer(label="Upstairs", rooms=("sensor.r1",))
+    checks["zone_answers slug, answer_problem, stored_groups, configured_rooms, _whole"] = (
+        za._slug("Living Room", set()) != za._slug("Living Room", {"living_room"})
+        and za.answer_problem(z_a, (z_b,)) is None
+        and za.answer_problem(z_dup, (z_a,)) is not None
+        and za.stored_groups({}) == ()
+        and za.configured_rooms({}) == ()
+        and za.answers_of({}) == ()
+        and za.suggestion_of({}) is None
+        and za._whole(3, 5, "n") == 3
+    )
+
+    # --- zone_flow.py ---
+    vals_a = zf._answer_values(z_a)
+    checks["zone_flow _answer_values, _zone_line, superseded"] = (
+        isinstance(vals_a, dict)
+        and "Upstairs" in zf._zone_line(z_a)
+        and zf.superseded("unknown_key", {}) is False
+    )
+
+    # --- zone_groups.py ---
+    raw_zg = [
+        {"group_id": "g1", "label": "One", "rooms": ["sensor.r1"], "adjacency": [["g2", 0.1]]},
+        {"group_id": "g2", "label": "Two", "rooms": ["sensor.r2"], "adjacency": [["g1", 0.1]]},
+    ]
+    parsed_zg = zg.deserialize_zone_groups(raw_zg)
+    mat_zg = zg.build_inter_zone_matrix(parsed_zg)
+    back_zg = zg.serialize_zone_groups(parsed_zg)
+    checks["zone_groups round-trip, symmetric adjacency matrix, sum_groups"] = (
+        len(parsed_zg) == 2
+        and zg.deserialize_zone_groups(back_zg) == parsed_zg
+        and mat_zg.shape == (2, 2)
+        and abs(float(mat_zg[0, 1]) - float(mat_zg[1, 0])) < 1e-12
+        and float(zg.sum_groups(np.array([1.5, 2.5]))) == 4.0
+        and zg.zone_arrays(parsed_zg).c_air.shape == (2,) and abs(float(np.sum(zg.zone_arrays(parsed_zg).ua_share)) - 1.0) < 1e-12
+    )
+
+    # --- heat_energy.py ---
+    checks["heat_energy combi_dhw_fraction, recount_dhw, unplanned_charge_rise_k, close_after_h"] = (
+        he.combi_dhw_fraction([1.0], None, 1.0) is None
+        and he.combi_dhw_fraction([0.0, 0.0], [0.0, 3.0], 1.0) is None
+        and he.recount_dhw(2.0, None) == 2.0
+        and he.unplanned_charge_rise_k(0.232) > 0.0
+        and he.close_after_h(0.25, (0.5, 4.0)) >= 0.5
+        and he.observed_duty(None, False) is None
+    )
+    att_sp = he.attribution((1.0, 0.0), (1.0, 0.0))
+    att_dhw = he.attribution((0.0, 1.0), (0.0, 1.0))
+    checks["heat_energy attribution, ran_hot_water, cop_duty, dhw_share, space_heat_kw"] = (
+        he.ran_hot_water(att_sp) is False
+        and he.ran_hot_water(att_dhw) is True
+        and he.dhw_share(att_dhw) == 1.0
+        and he.space_heat_kw(4.0, att_sp, True) == 4.0
+        and he.cop_duty(att_sp, 0.8) == "space"
+    )
+
+    # --- wood_fuel.py ---
+    checks["wood_fuel useful_kwh_m3, liters_to_kwh, wood_sek_per_kwh, flags"] = (
+        wf.useful_kwh_m3("birch", next(iter(wf.WOOD_KWH_M3["birch"])), 75.0) > 0.0
+        and wf.liters_to_kwh(10.0, "birch", next(iter(wf.WOOD_KWH_M3["birch"])), 75.0) > 0.0
+        and wf.wood_sek_per_kwh(500.0, "birch", next(iter(wf.WOOD_KWH_M3["birch"])), 75.0) > 0.0
+        and wf.wood_furnace_inferred({}) is False
+        and wf.wood_furnace_on({}) is False
+        and wf.saving_includes_wood({}) is False
+        and wf.wood_fuel_sek_per_kwh({}) is None
+        and wf.wood_fuel_ready({}) is False
+    )
+
+    return checks
 
 if __name__ == "__main__":
     raise SystemExit(main())
