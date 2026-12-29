@@ -65,7 +65,7 @@
 # about one release's diff, it does not expire with the stamp and is not part
 # of the inherited-claims comparison.
 #
-# claims-for: 11.3.2
+# claims-for: 11.3.3
 #
 # v11.3.2: Faster planning on slower machines. The stamp empties the list; the
 # next branch restates its own footprint, claims included.
