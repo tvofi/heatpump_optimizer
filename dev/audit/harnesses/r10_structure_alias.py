@@ -55,6 +55,7 @@ def repo_root(start):
 ROOT = repo_root(__file__)
 sys.path.insert(0, str(ROOT / "tests"))
 import structure as S  # noqa: E402
+import re  # noqa: E402
 
 COORD = S.PACKAGE_DIR / "coordinator.py"
 
@@ -255,13 +256,24 @@ def planted(source: str, edits) -> str | None:
 
 def main() -> int:
     source = COORD.read_text()
+    moved = (COORD.parent / "thermal_learning.py").exists()
+
+    def here(text: str) -> str:
+        if not moved:
+            return text
+        text = re.sub(r"\b(self|me|s)\._(cop_baseline|cop_health_cusum)\b", r"\1._learned.\2", text)
+        text = re.sub(r"(getattr\(self), '_(cop_\w+)'\)", r"\1._learned, '\2')", text)
+        text = re.sub(r"vars\(self\)\['_(cop_\w+)'\]", r"vars(self._learned)['\1']", text)
+        text = re.sub(r"self\.__dict__\.get\('_(cop_\w+)'\)", r"self._learned.__dict__.get('\1')", text)
+        return text
+
     print(f"RESULT clean_seam_cut_total={seam_cut(source, {})} count")
     for name, edits, seams in (("alias", ALIAS, {}),
                                *((n, getter(b), {"_cop_state": "learning"})
                                  for n, b in GETTER_BODIES.items()),
                                *((n, plant(d, c), new_units(d))
                                  for n, (d, c) in {**ROUND3, **DISPOSITIONED, **NULL}.items())):
-        text = planted(source, edits)
+        text = planted(source, [(here(old), here(new)) for old, new in edits])
         print(f"RESULT {name}_seam_cut_total="
               f"{'anchor-gone' if text is None else seam_cut(text, seams)} count")
     print(f"RESULT clean_again_seam_cut_total={seam_cut(source, {})} count")

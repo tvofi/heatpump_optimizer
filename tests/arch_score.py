@@ -1280,9 +1280,9 @@ def footprint_methods() -> None:
     both, _ = reading("h.Op.f(self)\n        return h.Op().f()", coord)
     R.check("coord_footprint (C27): one call that hands the coordinator to it counts, beside one that binds a receiver",
             both == plain + 1, f"{both} vs {plain} and the second call")
-    given = {how: reading("return h.go(self)", f"import typing\nfrom typing import cast as as_\n\n\ndef f(owner: Any):\n    "
+    given = {how: reading("return h.go(self)", f"import typing\nfrom typing import cast as as_\nalias = as_\nN = typing.NewType('N', Any)\n\n\ndef f(owner: Any):\n    "
                           f"{_FOOT_BODY.format(i='    ')}\n\ndef go(coord):\n    return f({how})\n")[0]
-             for how in ("coord or 1", "as_(Any, coord)", "typing.cast(Any, coord)", "typing.assert_type(coord, Any)")}
+             for how in ("coord or 1", "as_(Any, coord)", "alias(Any, coord)", "N(coord)", "typing.cast(Any, coord)", "typing.assert_type(coord, Any)")}
     R.check("coord_footprint: a coordinator handed on under a type label is the coordinator",
             len(set(given.values())) == 1, f"{given}")
     free, free_off = reading("return h.f(3) + 1", inst + "\n\nf = Op().f\n")
@@ -1326,6 +1326,7 @@ def annotated_clones() -> None:
         "...read off that module": ("from . import xlabels as x\n", "x.as_(float, {e})"),
         "a module's own alias, re-exported": ("from .xlabels import own\n", "own({e}, float)"),
         "a second module between them": ("from .sub.again import far\n", "far(float, {e})"),
+        "a re-export through a subpackage __init__": ("from .sub import init_as\n", "init_as(float, {e})"),
         "a NewType": ("N = t.NewType('N', object)\n", "N({e})"),
         "a NewType by its imported name": ("from typing import NewType as Nt\nN: Any = Nt('N', object)\n", "N({e})"),
         "a NewType another module makes": ("from .xlabels import Made\n", "Made({e})"),
@@ -1342,7 +1343,7 @@ def annotated_clones() -> None:
         "unpacked arguments": ("", "cast(*(float, {e}))"),
         "getattr": ("", "getattr(t, 'cast')(float, {e})")}
     helpers = {"xlabels.py": "from typing import NewType, assert_type, cast as as_\nown = assert_type\nMade = NewType('Made', object)\n\n\ndef plain(t, e):\n    return e\n",
-               "sub/__init__.py": "", "sub/again.py": "from ..xlabels import as_ as far\n"}
+               "sub/__init__.py": "from ..xlabels import as_ as init_as\n", "sub/again.py": "from ..xlabels import as_ as far\n"}
 
     def joined(head: str, spelling: str, on: bool = True) -> int:
         src = "import typing as t\nfrom typing import Any, cast\n" + head + "\n\n" + "\n\n".join(

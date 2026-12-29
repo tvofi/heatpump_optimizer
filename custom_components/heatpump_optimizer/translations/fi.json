@@ -71,6 +71,7 @@
         "data": {
           "target_temperature": "Tavoitesisälämpötila",
           "min_temperature": "Alin hyväksyttävä lämpötila",
+          "night_min_offset": "Sallittu yöaikainen alitus vähimmäislämpötilasta",
           "max_temperature": "Ylin hyväksyttävä lämpötila",
           "comfort_temp_day": "Päivän mukavuuslämpötila",
           "comfort_temp_night": "Yön mukavuuslämpötila",
@@ -79,7 +80,8 @@
         },
         "data_description": {
           "target_temperature": "Talon vertailulämpötila: termostaatti-entiteetti (climate) näyttää ja asettaa sen. Suunnitelma itse tavoittelee alla olevia päivän ja yön mukavuuslämpötiloja ja poikkeaa niistä vain välttääkseen kalliit tunnit. Sen on oltava alimman ja ylimmän hyväksyttävän lämpötilan välissä.",
-          "min_temperature": "Alin lämpötila, johon suunnitelma päästää talon päivällä; yöllä raja on 0,5 K alempana. Säästö-optimointitila laskee sitä vielä 1,5 K, ja havaittu avoin ikkuna 1 K, kun Kevennä lämmitystä ikkunan ollessa auki on päällä, mutta ei koskaan alle 15 °C:n. Kyseessä on voimakkaasti hinnoiteltu raja eikä ehdoton rajoite — ehdoton raja jättäisi kylmän aamun, jota pumppu ei pysty lämmittämään, kokonaan ilman suunnitelmaa — mutta sen alittaminen maksaa paljon enemmän kuin säästetty sähkö, jopa pari kertaluokkaa todellisia hintoja korkeammilla hinnoilla, joten suunnitelma pysyy sen yläpuolella. Mitä suurempi ero mukavuuslämpötiloihin, sitä enemmän on säästövaraa.",
+          "min_temperature": "Alin lämpötila, johon suunnitelma päästää talon päivällä; yöllä raja on sallitun yöalituksen verran alempana (0,5 K, ellei muuteta). Säästö-optimointitila laskee sitä vielä 1,5 K, ja havaittu avoin ikkuna 1 K, kun Kevennä lämmitystä ikkunan ollessa auki on päällä, mutta ei koskaan alle 15 °C:n. Kyseessä on voimakkaasti hinnoiteltu raja eikä ehdoton rajoite — ehdoton raja jättäisi kylmän aamun, jota pumppu ei pysty lämmittämään, kokonaan ilman suunnitelmaa — mutta sen alittaminen maksaa paljon enemmän kuin säästetty sähkö, jopa pari kertaluokkaa todellisia hintoja korkeammilla hinnoilla, joten suunnitelma pysyy sen yläpuolella. Mitä suurempi ero mukavuuslämpötiloihin, sitä enemmän on säästövaraa.",
+          "night_min_offset": "Kuinka paljon alinta hyväksyttävää lämpötilaa kylmemmäksi talo saa yöllä jäähtyä. Yön mukavuuslämpötila on suunnitelman tavoite; tämä on se, kuinka alas se saa laskea. 0 pitää vähimmäislämpötilan myös yöllä.",
           "max_temperature": "Korkein lämpötila, johon suunnitelma esilämmittää talon edullisina tunteina. Hinnoiteltu löysemmin kuin alaraja: suunnitelma voi ylittää sen hieman, kun kyseinen lämpö on myöhemmin arvokkaampaa (mitattu enintään 0,18 K oletusmukavuuspainolla). Raja, ei tavoite: suunnitelma tavoittelee päivän ja yön mukavuuslämpötiloja ja lähestyy tätä vain, kun edulliset tunnit tekevät lämmön varastoinnista kannattavaa. Se ei pysty pidättelemään lämpöä, jota talo saa ilmaiseksi, joten aurinkoinen kesähuone voi silti ylittää rajan.",
           "comfort_temp_day": "Toivottu lämpötila valveillaoloaikana.",
           "comfort_temp_night": "Toivottu lämpötila yöllä. Asettamalla tämän asteen tai kaksi alemmaksi säästät rahaa ja yleensä nukut paremmin.",
@@ -452,8 +454,9 @@
       "min_above_target": "Alin lämpötila on tavoitelämpötilan yläpuolella.",
       "max_below_target": "Ylin lämpötila on tavoitelämpötilan alapuolella.",
       "night_above_day": "Yölämpötila on päivälämpötilan yläpuolella.",
+      "night_below_limit": "Yölämpötila on alempi kuin se, mihin talo saa yöllä jäähtyä.",
       "day_window_empty": "Päivä päättyisi viimeistään silloin, kun se alkaa, eikä päiväjaksoa jäisi lainkaan.",
-      "comfort_outside_band": "Päivän ja yön mukavuuslämpötilojen on oltava mukavuusalueen sisällä",
+      "comfort_outside_band": "Päivän mukavuuslämpötilan on oltava mukavuusalueen sisällä, eikä yön lämpötila saa olla sen yläpuolella",
       "min_power_above_max": "Lämpöpumpun vähimmäisteho on suurempi kuin sen enimmäisteho.",
       "stored_value_out_of_range": "Tavallisesti hyväksytyn alueen ulkopuolella: {refused_fields}. Aluetta laajennettiin, jotta sivun voi silti tallentaa — tarkista arvo ja korjaa se, jos se näyttää väärältä.",
       "flow_target_needs_two_zone": "\"Menoveden lämpötila\" johdetaan kaksivyöhykkeisen rakennusmallin omasta menovesikäyrästä, jota tässä kohteessa ei ole määritetty. Määritä ensin kaksivyöhykemalli tai jätä tämä arvoon \"Sisälämpötila\".",
@@ -543,6 +546,9 @@
     },
     "comfort_band_night_above_day": {
       "message": "Yöajan mukavuuslämpötila {night} °C on yli päiväajan {day} °C:n. Ristiriitoja yhteensä: {count}."
+    },
+    "comfort_band_night_below_limit": {
+      "message": "Yön mukavuuslämpötila {night} °C on alempi kuin {limit} °C, johon talo saa yöllä jäähtyä. Ristiriitoja yhteensä: {count}."
     },
     "comfort_band_day_window_empty": {
       "message": "Lämmityspäivä alkaisi klo {start}:00 ja päättyisi klo {end}:00, jolloin päiväjaksoa ei jäisi lainkaan. Ristiriitoja yhteensä: {count}."
@@ -912,8 +918,8 @@
               "flow_heat_c": "Vesiasetusarvo, joka kirjoitetaan täydellä suunnitellulla teholla, ja korkein, joka kirjoitetaan suunnitelman ollessa ohjauksessa. 55 °C sopii menoveden tavoitteeksi. Paluuveden lämpötila -entiteetille valitse se normaalissa lämmityksessä näkemäsi korkeimman paluun plus noston yläpuolelta ja korkeintaan sen, mitä ohjain hyväksyy; matalalämpöisessä lattialämmityksessä 35–40 °C voi olla lähtökohta, joka tulee tarkistaa mittauksia vasten. Alle 30 °C:ta ei tarjota: pois tarkoittava raja on 25 °C menoveden tavoitteelle ja 20 °C paluuveden tavoitteelle. Tilatehostus tai Tehostustila kirjoittaa sen sijaan asetusarvoentiteetin oman enimmäisarvon (enintään 70 °C) joka askeleella; tähän asetettu muu arvo kuin 55 °C rajoittaa myös sitä, joten aseta sellainen matalalämpöisessä lattialämmityksessä.",
               "frost_hold": "Oletuksena päällä; toimii vain, kun lämpöpumpun virtakytkin on määritetty. Joutoaskeleella alla olevan kynnyksen alapuolella tai kun ulkolukema on vanhentunut tai puuttuu (ilman ulkoanturia: sääennuste), virtakytkin jätetään päälle ja kytketään takaisin päälle, jos se lukee pois, jotta pumppu voi sulattaa ja suojata itseään; se kytketään taas pois, kun lukema on 1 K kynnyksen yläpuolella. Kun Pumpun toimintatilan ohjaus on tilassa Ohjaus, tilan asetusarvo pidetään pumpun omassa minimissä; muuten pumppu toimii omalla käyrällään pidon aikana, mikä voi kuluttaa energiaa, jota suunnitelma ei hinnoittele, ja oppiminen pysähtyy näiden ajojen ajaksi (koko pidon ajaksi ilman tehoanturia). Kytke pois päältä, jos haluat jatkaa pumpun sammuttamista joutoaskelilla. Varoitus: kun tämä on pois päältä, pumppu voi pysyä sammuksissa tuntikausia pakkasella, ja lämpöpumppu ja vesiputkisto voivat jäätyä.",
               "frost_hold_below_c": "Ulkolämpötila, jonka alapuolella joutoaskel pitää pumpun päällä. Oletuksena +2 °C.",
-              "space_setpoint_power_feedback": "Oletuksena päällä. Toimii vain, kun Pumpun toimintatilan ohjaus on tilassa Ohjaus, yksikkönä on Menoveden tai Paluuveden lämpötila ja käytössä on lämpöpumpun tehoanturi; muuten mikään ei muutu. 5 minuutin aloituspidon jälkeen vesiasetusarvoa lasketaan, kun mitattu ottoteho on suunniteltua tasoa suurempi, ja nostetaan, kun se on pienempi, ja pidetään, kun se on 10 %:n sisällä, sen sijaan että seurattaisiin nousevaa tulevaa vettä. Pois päältä asetusarvo seuraa pelkkää suunniteltua tehoa: tuleva vesi plus nosto pienimmällä teholla, nousten lämmityksen menoveden ylärajaan täydellä teholla. Vaatimukset ohjaimelle: sen lämmityshystereesi enintään noston suuruinen (esimerkiksi 0,5 K Luxtronikissa), tai pysähtynyttä kompressoria ei käynnistetä; sen vähimmäispaluutavoite alle lämmityskauden paluun; sen integraatio kysyy sitä vähintään 10 minuutin välein ja palauttaa sen lämmitystilan ohjaimen uudelleenkäynnistyksen jälkeen, koska ohjain voi pudottaa asetetun, kun sitä ei lueta (esimerkiksi Luxtronik Smart Home Interface pudottaa kaikki asetetut arvot 600 s:n käyttämättömyyden jälkeen); eikä toista työkalua, joka kirjoittaa samoihin rekistereihin (esimerkiksi Luxtronik hylkää silloin kirjoitukset hiljaa).",
-              "space_setpoint_low_limit_entity": "Valinnainen. Lämpötila-anturi, joka ilmoittaa alimman arvon, jonka ohjain hyväksyy yllä olevalle asetusarvoentiteetille (esimerkiksi Luxtronik ha-luxtronik-shi:n kautta: \"Temperature: return target minimum\", input 10104). Sen kanssa Seuraa suunniteltua tehoa mitatun ottotehon mukaan ei koskaan lähetä sen alle jäävää arvoa sen sijaan, että raja löytyisi, kun ohjain katkaisee kirjoituksen. Käytetään myös Pakkassuojassa (nostaa pidetyn tilan asetusarvon vähintään tähän rajaan).",
+              "space_setpoint_power_feedback": "Oletuksena päällä. Toimii vain, kun Pumpun toimintatilan ohjaus on tilassa Ohjaus, yksikkönä on Menoveden tai Paluuveden lämpötila ja käytössä on lämpöpumpun tehoanturi; muuten mikään ei muutu. Käynnin aikana vesiasetusarvo pidetään säädettävässä lämpötilassa (paluu paluuyksiköllä, meno menoyksiköllä; lukematon menovesi kytkee silmukan pois) lisättynä muistissa olevalla anturipoikkeamalla (±1,5 K rajoissa) sekä 1 K per kW, jonka mitattu ottoteho jää suunnitellusta tasosta (vähintään 10 % vähimmäistehon yläpuolella, ja jaetulla kaksiosaisella askeleella lämpimän veden kanssa yhteenlaskettuna), rajattuna 0,3 K kyseisen lämpötilan alapuolelle sekä ylä- ja ohjainrajoihin. Pysähtynyt pumppu pyytää käynnistysnostoa 5 minuutin ajan ennen kuin se palaa avoimeen arvoon. Pois päältä asetusarvo seuraa pelkkää suunniteltua tehoa: tuleva vesi plus nosto pienimmällä teholla, nousten lämmityksen menoveden ylärajaan täydellä teholla. Vaatimukset ohjaimelle: sen lämmityshystereesi enintään noston suuruinen (esimerkiksi 0,5 K Luxtronikissa), tai pysähtynyttä kompressoria ei käynnistetä; sen vähimmäispaluutavoite alle lämmityskauden paluun; sen integraatio kysyy sitä vähintään 10 minuutin välein ja palauttaa sen lämmitystilan ohjaimen uudelleenkäynnistyksen jälkeen, koska ohjain voi pudottaa asetetun, kun sitä ei lueta (esimerkiksi Luxtronik Smart Home Interface pudottaa kaikki asetetut arvot 600 s:n käyttämättömyyden jälkeen); eikä toista työkalua, joka kirjoittaa samoihin rekistereihin (esimerkiksi Luxtronik hylkää silloin kirjoitukset hiljaa).",
+              "space_setpoint_low_limit_entity": "Valinnainen. Lämpötila-anturi, joka ilmoittaa alimman arvon, jonka ohjain hyväksyy yllä olevalle asetusarvoentiteetille (esimerkiksi Luxtronik ha-luxtronik-shi:n kautta: \"Temperature: return target minimum\", input 10104). Sen kanssa Seuraa suunniteltua tehoa mitatun ottotehon mukaan pysyy käynnin aikana vähintään tässä arvossa ja nostaa pysähtyneen käynnistyspidon noston siihen ylittämättä avointa arvoa sen sijaan, että raja löytyisi, kun ohjain katkaisee kirjoituksen. Käytetään myös Pakkassuojassa (nostaa pidetyn tilan asetusarvon vähintään tähän rajaan).",
               "space_setpoint_high_limit_entity": "Valinnainen. Lämpötila-anturi, joka ilmoittaa korkeimman arvon, jonka ohjain hyväksyy yllä olevalle asetusarvoentiteetille (esimerkiksi Luxtronik ha-luxtronik-shi:n kautta: \"Temperature: return limit\", input 10103). Sen yli ei kirjoiteta tilan vesiasetusarvoa: Seuraa suunniteltua tehoa mitatun ottotehon mukaan, tehostus ja jokainen lämmitysaskel pysyvät sen alla sen sijaan, että raja löytyisi, kun ohjain katkaisee kirjoituksen. Kun alle on kirjoitettu myös enimmäisasetusarvo, pienempi näistä kahdesta pätee; tyhjänä mikään ei muutu.",
               "space_setpoint_high_limit_c": "Valinnainen. Korkein arvo, jonka pumppu hyväksyy yllä olevalle asetusarvoentiteetille, kun se on entiteetin omaa enimmäisarvoa pienempi. Sen yli ei kirjoiteta tilan vesiasetusarvoa, tehostus mukaan lukien. Kun käytössä on myös enimmäisasetusarvon anturi, pienempi näistä kahdesta pätee. Tyhjänä entiteetin oma enimmäisarvo pätee."
             }
@@ -952,11 +958,13 @@
             "data": {
               "max_temperature": "Ylin hyväksyttävä lämpötila",
               "min_temperature": "Alin hyväksyttävä lämpötila",
+              "night_min_offset": "Sallittu yöaikainen alitus vähimmäislämpötilasta",
               "target_temperature": "Tavoitesisälämpötila"
             },
             "data_description": {
               "max_temperature": "Korkein lämpötila, johon suunnitelma esilämmittää talon edullisina tunteina. Hinnoiteltu löysemmin kuin alaraja: suunnitelma voi ylittää sen hieman, kun kyseinen lämpö on myöhemmin arvokkaampaa (mitattu enintään 0,18 K oletusmukavuuspainolla). Raja, ei tavoite: suunnitelma tavoittelee päivän ja yön mukavuuslämpötiloja ja lähestyy tätä vain, kun edulliset tunnit tekevät lämmön varastoinnista kannattavaa. Se ei pysty pidättelemään lämpöä, jota talo saa ilmaiseksi, joten aurinkoinen kesähuone voi silti ylittää rajan.",
-              "min_temperature": "Alin lämpötila, johon suunnitelma päästää talon päivällä; yöllä raja on 0,5 K alempana. Säästö-optimointitila laskee sitä vielä 1,5 K, ja havaittu avoin ikkuna 1 K, kun Kevennä lämmitystä ikkunan ollessa auki on päällä, mutta ei koskaan alle 15 °C:n. Kyseessä on voimakkaasti hinnoiteltu raja eikä ehdoton rajoite — ehdoton raja jättäisi kylmän aamun, jota pumppu ei pysty lämmittämään, kokonaan ilman suunnitelmaa — mutta sen alittaminen maksaa paljon enemmän kuin säästetty sähkö, jopa pari kertaluokkaa todellisia hintoja korkeammilla hinnoilla, joten suunnitelma pysyy sen yläpuolella. Mitä suurempi ero mukavuuslämpötiloihin, sitä enemmän on säästövaraa.",
+              "min_temperature": "Alin lämpötila, johon suunnitelma päästää talon päivällä; yöllä raja on sallitun yöalituksen verran alempana (0,5 K, ellei muuteta). Säästö-optimointitila laskee sitä vielä 1,5 K, ja havaittu avoin ikkuna 1 K, kun Kevennä lämmitystä ikkunan ollessa auki on päällä, mutta ei koskaan alle 15 °C:n. Kyseessä on voimakkaasti hinnoiteltu raja eikä ehdoton rajoite — ehdoton raja jättäisi kylmän aamun, jota pumppu ei pysty lämmittämään, kokonaan ilman suunnitelmaa — mutta sen alittaminen maksaa paljon enemmän kuin säästetty sähkö, jopa pari kertaluokkaa todellisia hintoja korkeammilla hinnoilla, joten suunnitelma pysyy sen yläpuolella. Mitä suurempi ero mukavuuslämpötiloihin, sitä enemmän on säästövaraa.",
+              "night_min_offset": "Kuinka paljon alinta hyväksyttävää lämpötilaa kylmemmäksi talo saa yöllä jäähtyä. Yön mukavuuslämpötila on suunnitelman tavoite; tämä on se, kuinka alas se saa laskea. 0 pitää vähimmäislämpötilan myös yöllä.",
               "target_temperature": "Talon vertailulämpötila: termostaatti-entiteetti (climate) näyttää ja asettaa sen. Suunnitelma itse tavoittelee alla olevia päivän ja yön mukavuuslämpötiloja ja poikkeaa niistä vain välttääkseen kalliit tunnit. Sen on oltava alimman ja ylimmän hyväksyttävän lämpötilan välissä."
             }
           },
@@ -1381,7 +1389,7 @@
       },
       "building_preset": {
         "title": "Rakennustyyppi ja lämmönluovuttimet",
-        "description": "Kuvaa rakennus — mistä se on rakennettu, suunnilleen milloin, sen perustus, lämmitettävä pinta-ala ja miten kukin kerros lämmitetään — niin lämpömallin luvut lasketaan puolestasi. Nämä ovat vain lähtöarvoja — itseoppiva malli tarkentaa niitä sen mukaan, miten talosi todellisuudessa käyttäytyy, joten niiden ei tarvitse olla tarkkoja. Jätä tämä pois, jos sinulla on todelliset arvot energiatodistuksesta ja haluat syöttää ne suoraan lämpömallin sivulla.",
+        "description": "Kuvaa rakennus — mistä se on rakennettu, suunnilleen milloin, sen perustus, lämmitettävä pinta-ala ja miten kukin kerros lämmitetään — niin lämpömallin luvut lasketaan puolestasi. Nämä ovat vain lähtöarvoja — itseoppiva malli tarkentaa niitä sen mukaan, miten talosi todellisuudessa käyttäytyy, joten niiden ei tarvitse olla tarkkoja. Jätä tämä pois, jos sinulla on todelliset arvot energiatodistuksesta ja haluat syöttää ne suoraan lämpömallin sivulla.\n\n{learned_note}",
         "data": {
           "after_save": "Tallennuksen jälkeen"
         },
@@ -1427,16 +1435,16 @@
             },
             "data_description": {
               "rain_heat_loss_multiplier": "Ylimääräinen lämpöhäviö sateen aikana. 1,0 tarkoittaa, ettei sade vaikuta mitään.",
-              "solar_heat_gain_coefficient": "0,6 on tyypillinen nykyaikaiselle kolminkertaiselle lasitukselle. Suurempi arvo tarkoittaa enemmän ilmaista lämpöä aurinkoisina päivinä.",
+              "solar_heat_gain_coefficient": "0,6 on tyypillinen nykyaikaiselle kolminkertaiselle lasitukselle. Suurempi arvo tarkoittaa enemmän ilmaista lämpöä aurinkoisina päivinä. Kun aurinkoaukon oppiminen on päällä, muutos aloittaa opitun aurinkokertoimen alusta uudesta arvosta.",
               "wind_sensitivity_factor": "Kuinka paljon ylimääräistä lämpöä talo menettää tuulen m/s:a kohti. Nosta arvoa, jos talo jäähtyy selvästi tuulisina päivinä, jolloin optimoija esilämmittää etukäteen.",
-              "window_area": "Neliömetreinä se lasipinta-ala, johon aurinko paistaa suoraan. Käytetään ilmaisen aurinkolämmön ennustamiseen."
+              "window_area": "Neliömetreinä se lasipinta-ala, johon aurinko paistaa suoraan. Käytetään ilmaisen aurinkolämmön ennustamiseen. Kun aurinkoaukon oppiminen on päällä, muutos aloittaa opitun aurinkokertoimen alusta uudesta arvosta."
             }
           }
         }
       },
       "thermal_model": {
         "title": "Lämpömalli (asiantuntija)",
-        "description": "Lämpömallin raa'at luvut, joita muuten kysytään vain asennuksen aikana. Tyhjäksi jätetty kenttä säilyttää nykyisen arvonsa eikä sitä koskaan tallenneta, joten yksivyöhykkeinen talo pysyy yksivyöhykkeisenä. Kaksivyöhykearvot ovat Kaksivyöhykemalli-sivulla: kun Kaksivyöhykemalli on tilassa Automaattinen, vyöhykearvon tallentaminen ottaa kaksivyöhykemallin käyttöön, ja Päällä tai Pois pakottaa sen kumpaankin suuntaan.\n\n{preset_warning}",
+        "description": "Lämpömallin raa'at luvut, joita muuten kysytään vain asennuksen aikana. Tyhjäksi jätetty kenttä säilyttää nykyisen arvonsa eikä sitä koskaan tallenneta, joten yksivyöhykkeinen talo pysyy yksivyöhykkeisenä. Kaksivyöhykearvot ovat Kaksivyöhykemalli-sivulla: kun Kaksivyöhykemalli on tilassa Automaattinen, vyöhykearvon tallentaminen ottaa kaksivyöhykemallin käyttöön, ja Päällä tai Pois pakottaa sen kumpaankin suuntaan.\n\n{preset_warning}\n\n{learned_note}",
         "data": {
           "house_thermal_mass": "Talon lämpömassa (kWh/°C)",
           "house_heat_loss_coefficient": "Lämpöhäviökerroin (kW/°C)",
@@ -1455,10 +1463,10 @@
         },
         "data_description": {
           "house_thermal_mass": "Kuinka paljon lämpöä huoneilma, kalusteet ja kevyet rakenteet varaavat astetta kohti — noin 0,02 kWh/°C lämmitetyn pinta-alan neliömetriä (m²) kohti puutalossa, 0,05 tai enemmän kivitalossa. Lattialämmitteisessä talossa raskas lattia ja lämmitetty laatta lasketaan erikseen kohdassa Lattialaatan lämpömassa, joten tämä luku yksin ei kata koko rakennusta. Yksivyöhykkeisessä patteritalossa raskas lattia lisätään sen sijaan tähän lukuun, koska patteripiiri itse sisältää lähes olemattoman määrän lämpöä. Kaksivyöhykkeisessä talossa kunkin kerroksen massa asetetaan sen sijaan Kaksivyöhykemalli-sivulla, joten tätä kenttää tarjotaan vain yhdelle vyöhykkeelle.",
-          "house_heat_loss_coefficient": "Kuinka nopeasti talo menettää lämpöä ulkolämpötilaeroa kohti asteen verran. Kerro sisä- ja ulkolämpötilan erolla, niin saat tarvittavan lämmitystehon: 0,25 kW/°C 20 asteen erolla tarkoittaa noin 5 kW:a.",
+          "house_heat_loss_coefficient": "Kuinka nopeasti talo menettää lämpöä ulkolämpötilaeroa kohti asteen verran. Kerro sisä- ja ulkolämpötilan erolla, niin saat tarvittavan lämmitystehon: 0,25 kW/°C 20 asteen erolla tarkoittaa noin 5 kW:a. Muuttaminen ankkuroi opitun lämpöhäviökertoimen uudelleen kerätyn näytön mukaan (ilman näyttöä luotetaan uuteen arvoon, näytön kertyessä säilytetään mitattu häviö), sekä täällä että set_thermal_parameters-palvelussa.",
           "slab_thermal_mass": "Asteeseen varastoitunut lämpö siinä, minkä kautta lämpö luovutetaan: lattialämmitteisessä talossa betonilaatta — puskuri, jonka ansiosta lattian voi kytkeä pois päältä hintapiikkien ajaksi — tai patterien kohdalla patteripiirin vesi ja teräs, mikä on paljon vähemmän. 100 m²:n patteritalossa arvo on noin 0,2 kWh/°C, samankokoisessa lämmitetyssä laatassa noin 10.",
           "slab_heat_transfer": "Kuinka nopeasti lämpö siirtyy tästä varastosta huoneeseen. Pienemmät arvot tarkoittavat hidasta, vaisua lattiaa, joka täytyy ladata pidemmälle etukäteen. Patteripiiri on nopeampi, vaikka sen arvo on pienempi, koska se sisältää paljon vähemmän lämpöä: noin 0,2 100 m²:lle, kun samankokoisella lattialla noin 1.",
-          "heat_pump_cop_nominal": "Tuotettu lämpö yhtä sähköyksikköä kohti normaaliolosuhteissa. Tarkista datalehdestä; ilma-vesilämpöpumpulle tyypillinen arvo on 3–4, maalämpöpumpulle 4–5.",
+          "heat_pump_cop_nominal": "Tuotettu lämpö yhtä sähköyksikköä kohti normaaliolosuhteissa. Tarkista datalehdestä; ilma-vesilämpöpumpulle tyypillinen arvo on 3–4, maalämpöpumpulle 4–5. Ilman COP-karttaa muutos aloittaa opitun COP-kertoimen alusta uudesta arvosta.",
           "heat_pump_max_power": "Sähkön ottoteho täydellä teholla. Rajoittaa, kuinka paljon halpaa sähköä voidaan varastoida tunnissa.",
           "heat_pump_min_power": "Pienin sähköteho, jolla pumppu voi toimia ilman jatkuvaa päälle- ja poiskytkeytymistä.",
           "heat_pump_max_outlet_temp": "Kuuminta vettä, jota pumppu tuottaa. Käyttövesilataus hidastuu säiliön lähestyessä sitä ja pysähtyy siihen; jätä tyhjäksi, jos ei tiedossa.",
@@ -1739,7 +1747,7 @@
       },
       "hot_water_tank": {
         "title": "Käyttövesivaraaja ja sisääntulo",
-        "description": "Varaajan koko, kylmävesisisääntulo ja edistynyt käyttöveden oppiminen.",
+        "description": "Varaajan koko, kylmävesisisääntulo ja edistynyt käyttöveden oppiminen.\n\n{learned_note}",
         "data": {
           "after_save": "Tallennuksen jälkeen"
         },
@@ -1758,7 +1766,7 @@
             "data_description": {
               "dhw_cooling_rate": "Kuinka nopeasti varaaja jäähtyy, kun kukaan ei käytä lämmintä vettä, mitattuna 45 °C:ssa 20 °C:n huoneessa. Tämä on vain lähtökohta: integraatio mittaa varaajasi todellisen jäähtymisen ja tarkentaa arvoa automaattisesti. Lämpöä hyvin pitävä varaaja voidaan ladata pidemmälle etukäteen, jolloin suurempi osa lämmityksestä osuu edullisiin tunteihin. Jos muutat arvoa, oppiminen alkaa alusta uudesta arvosta.",
               "dhw_daily_consumption": "Suunnilleen kuinka monta litraa lämmintä vettä kotitaloutesi käyttää päivässä. Käytetään laskemaan, kuinka paljon varastoidaan ennen kutakin jaksoa.",
-              "dhw_tank_volume": "Litroina. Suurempi varaaja varastoi enemmän halpaa sähköä ja voi ohittaa enemmän kalliita tunteja.",
+              "dhw_tank_volume": "Litroina. Suurempi varaaja varastoi enemmän halpaa sähköä ja voi ohittaa enemmän kalliita tunteja. Muuttaminen aloittaa opitun varaajan lämpöhäviön alusta asetetusta arvosta.",
               "shower_flow_lpm": "Suihkupäänne virtaama. Käytetään vain muuntamaan varaajan sisältö suihkuminuuteiksi Käyttövesi: sekoitettu -anturissa."
             }
           },
@@ -1944,7 +1952,7 @@
       },
       "thermal_model_zones": {
         "title": "Kaksivyöhykemalli",
-        "description": "Vyöhykejako, kerrosten välinen siirto ja aurinkosuuntaus.\n\n{preset_warning}",
+        "description": "Vyöhykejako, kerrosten välinen siirto ja aurinkosuuntaus.\n\n{preset_warning}\n\n{learned_note}",
         "data": {
           "after_save": "Tallennuksen jälkeen"
         },
@@ -1972,9 +1980,9 @@
             },
             "data_description": {
               "inter_zone_heat_transfer": "Kuinka paljon lämpöä siirtyy kerrosten välillä. Suuremmat arvot tarkoittavat, että toisen kerroksen lämmittäminen lämmittää myös toista, mikä on tyypillistä avoimelle porrashuoneelle.",
-              "lower_floor_heat_loss": "Vain kaksivyöhykejärjestelmille. Kuinka nopeasti alakerta menettää lämpöä ulkolämpötilaeroa kohti asteen verran.",
+              "lower_floor_heat_loss": "Vain kaksivyöhykejärjestelmille. Kuinka nopeasti alakerta menettää lämpöä ulkolämpötilaeroa kohti asteen verran. Muuttaminen ankkuroi opitun lämpöhäviökertoimen ja vyöhykesuhteen uudelleen kerätyn näytön mukaan (ilman näyttöä luotetaan uuteen arvoon, näytön kertyessä säilytetään mitattu häviö).",
               "lower_floor_thermal_mass": "Vain kaksivyöhykejärjestelmille. Asteeseen varastoitunut lämpö laattalämmitteisessä alakerrassa.",
-              "upper_floor_heat_loss": "Vain kaksivyöhykejärjestelmille. Kuinka nopeasti yläkerta menettää lämpöä ulkolämpötilaeroa kohti asteen verran.",
+              "upper_floor_heat_loss": "Vain kaksivyöhykejärjestelmille. Kuinka nopeasti yläkerta menettää lämpöä ulkolämpötilaeroa kohti asteen verran. Muuttaminen ankkuroi opitun lämpöhäviökertoimen ja vyöhykesuhteen uudelleen kerätyn näytön mukaan (ilman näyttöä luotetaan uuteen arvoon, näytön kertyessä säilytetään mitattu häviö).",
               "upper_floor_thermal_mass": "Vain kaksivyöhykejärjestelmille. Asteeseen varastoitunut lämpö pattereilla lämmitetyssä yläkerrassa. Yleensä paljon pienempi kuin laatassa, joten tämä vyöhyke reagoi nopeammin."
             }
           },
@@ -1987,7 +1995,7 @@
             },
             "data_description": {
               "radiator_power_fraction": "Vain kaksivyöhykejärjestelmille. 0 tarkoittaa, että kaikki lämpö menee lattialaattaan, 1 että kaikki menee pattereille. 0,4 tarkoittaa 40 prosenttia pattereille.",
-              "solar_orientation_factor": "Kuinka hyvin ikkunat ovat auringon suunnassa vuorokauden aikana. 1,0 sopii enimmäkseen etelään päin oleville ikkunoille; pienennä sitä itään tai länteen päin oleville ikkunoille, jotka saavat aurinkoa vain osan päivästä.",
+              "solar_orientation_factor": "Kuinka hyvin ikkunat ovat auringon suunnassa vuorokauden aikana. 1,0 sopii enimmäkseen etelään päin oleville ikkunoille; pienennä sitä itään tai länteen päin oleville ikkunoille, jotka saavat aurinkoa vain osan päivästä. Kun aurinkoaukon oppiminen on päällä, muutos aloittaa opitun aurinkokertoimen alusta uudesta arvosta.",
               "upper_floor_area_ratio": "Yläkerrassa olevan kokonaislattiapinta-alan osuus. 0,5 tarkoittaa, että kerrokset ovat saman kokoiset."
             }
           }
@@ -2210,8 +2218,9 @@
       "min_above_target": "Alin lämpötila on tavoitelämpötilan yläpuolella.",
       "max_below_target": "Ylin lämpötila on tavoitelämpötilan alapuolella.",
       "night_above_day": "Yölämpötila on päivälämpötilan yläpuolella.",
+      "night_below_limit": "Yölämpötila on alempi kuin se, mihin talo saa yöllä jäähtyä.",
       "day_window_empty": "Päivä päättyisi viimeistään silloin, kun se alkaa, eikä päiväjaksoa jäisi lainkaan.",
-      "comfort_outside_band": "Päivän ja yön mukavuuslämpötilojen on oltava mukavuusalueen sisällä",
+      "comfort_outside_band": "Päivän mukavuuslämpötilan on oltava mukavuusalueen sisällä, eikä yön lämpötila saa olla sen yläpuolella",
       "partload_derate_above_limit": "Tämä COP-menetys on liian jyrkkä tehoalueelle: tuotettu lämpö putoaisi tehon noustessa kohti enimmäistä. Pidä se alle arvon alue / (alue + enimmäisteho), jossa alue on enimmäis- miinus vähimmäisteho: alle 0,44 1–5 kW:n pumpulle, alle 0,16 4–5 kW:n pumpulle.",
       "min_power_above_max": "Lämpöpumpun vähimmäisteho on suurempi kuin sen enimmäisteho.",
       "stored_value_out_of_range": "Tavallisesti hyväksytyn alueen ulkopuolella: {refused_fields}. Aluetta laajennettiin, jotta sivun voi silti tallentaa — tarkista arvo ja korjaa se, jos se näyttää väärältä.",
@@ -2570,12 +2579,36 @@
       "description": "Legionellakierron olisi pitänyt ajaa {overdue_days} päivä(ä) sitten, mutta lämpöpumppu ilmoittaa toimintatilan, joka ei tee lämmintä vettä lainkaan, joten suunnitelmalla ei ole paikkaa kierrolle eikä sitä ajoiteta. Mitään ei muuteta puolestasi: lämmintä vettä ei koskaan suunnitella tilaan, jota pumppu ei voi palvella, koska se lupaisi vettä, jota laitteisto kieltäytyy lämmittämästä. Varaajaa ei yksinkertaisesti desinfioida, kun pumppu pysyy tässä tilassa. Vaihda pumppu tilaan, joka sisältää lämpimän veden, tai kytke desinfiointikierto pois, jos se on tarkoituksellista. Se ajetaan normaalisti {interval_days} päivän välein, ja tämä ilmoitus poistuu heti, kun kierto voidaan taas suunnitella."
     },
     "dhw_legionella_overdue": {
-      "title": "Lämmintä vettä ei ole desinfioitu {days} päivään",
-      "description": "Mitään legionellakiertoa ei ole vahvistettu lämpötilassa {days} päivään, kun väli on {interval_days} päivää, joten varaajaa ei desinfioida. Kiertoa yritetään uudelleen noin päivän kuluttua jokaisesta epäonnistuneesta yrityksestä. Jos pois-ajat eivät jätä pumpulle yhtenäistä jaksoa, joka riittää lämpötilan pitämiseen, kiertoa ei suunnitella ennen kuin sellainen vapautuu: lyhennä pois-aikoja. Sama koskee aikaa, jolloin lämpöpumppu on tilassa, jossa se ei tuota lämmintä vettä. Kovalla pakkasella varaaja, joka lämmittää myös taloa, voi jäädä liian viileäksi, koska lämmitys vie kaiken, minkä lämpöpumppu tuottaa: pumpun teho ei riitä molempiin, ja kierto onnistuu, kun sää lauhtuu. Jos varaaja ei koskaan kuumene riittävästi, tavallinen ratkaisu on upotusvastus, joka ottaa viimeiset asteet, tai desinfiointilämpötila, jonka tämä järjestelmä todella pystyy pitämään; jos varaajan lämpötila-anturi on lakannut raportoimasta, mikään ei voi vahvistaa kiertoa, ennen kuin se raportoi. Tämä ilmoitus poistuu heti, kun kierto havaitaan lämpötilassa."
+      "title": "Lämpimän veden desinfiointia ei ole vahvistettu {days} päivään",
+      "description": "Viimeisin vahvistettu kierto oli {days} päivää sitten; väli on {interval_days} päivää. Kiertoa yritetään uudelleen noin vuorokauden kuluttua jokaisesta riittämättömästä yrityksestä tai kokonaisen välin kuluttua, jos varaaja lakkasi lämpenemästä; erillinen ilmoitus kertoo, mikä viimeisimmän päätti. Jos pois-ajat eivät jätä pumpulle yhtenäistä jaksoa, joka riittää lämpötilan pitämiseen, kiertoa ei suunnitella ennen kuin sellainen vapautuu: lyhennä pois-aikoja. Sama koskee aikaa, jolloin lämpöpumppu on tilassa, jossa se ei tuota lämmintä vettä. Kovalla pakkasella varaaja, joka lämmittää myös taloa, voi jäädä liian viileäksi, koska lämmitys vie kaiken, minkä lämpöpumppu tuottaa: pumpun teho ei riitä molempiin, ja kierto onnistuu, kun sää lauhtuu. Jos varaajan lämpötila-anturi on lakannut raportoimasta, mikään ei voi vahvistaa kiertoa ennen kuin se raportoi. Tämä ilmoitus poistuu, kun kierto on vahvistettu."
+    },
+    "dhw_legionella_overdue_never": {
+      "title": "Lämpimän veden desinfiointia ei ole vielä vahvistettu",
+      "description": "Optimoija ei ole nähnyt varaajaa desinfiointilämpötilassa sen jälkeen, kun laskenta alkoi {days} päivää sitten; väli on {interval_days} päivää. Varaaja on voinut olla niin kuuma aiemmin, mutta siitä ei ole tietoa. Jos pois-ajat eivät jätä pumpulle yhtenäistä jaksoa, joka riittää lämpötilan pitämiseen, kiertoa ei suunnitella ennen kuin sellainen vapautuu: lyhennä pois-aikoja. Sama koskee aikaa, jolloin lämpöpumppu on tilassa, jossa se ei tuota lämmintä vettä. Kovalla pakkasella varaaja, joka lämmittää myös taloa, voi jäädä liian viileäksi, koska lämmitys vie kaiken, minkä lämpöpumppu tuottaa: pumpun teho ei riitä molempiin, ja kierto onnistuu, kun sää lauhtuu. Kiertoa suunnitellaan ja yritetään, kunnes yksi on vahvistettu, ja silloin tämä ilmoitus poistuu."
     },
     "dhw_legionella_unreachable": {
       "title": "Lämmin vesi ei saavuta desinfiointilämpötilaa",
       "description": "Legionellakierto ajettiin, mutta varaaja saavutti vain {reached} °C pyydetyn {target} °C:n sijaan, joten vettä ei desinfioida. Lämpöpumput eivät usein pysty nostamaan varaajaa niin kuumaksi yksin; tavallinen ratkaisu on upotusvastus, joka ottaa viimeiset asteet, tai desinfiointilämpötilan laskeminen sellaiseen, jonka tämä järjestelmä todella pystyy pitämään. Siihen asti kiertoa yritetään uudelleen noin päivän kuluttua jokaisen suunnitelman sijaan. Tämä ilmoitus poistuu itsestään heti, kun kierto saavuttaa lämpötilan."
+    },
+    "dhw_legionella_unreachable_stopped": {
+      "title": "Lämpöpumppu pysähtyi ennen desinfiointilämpötilaa",
+      "description": "Optimoija pyysi lämmintä vettä {hours} tunnin ajan, mutta varaaja lakkasi lämpenemästä {reached} °C:ssa, alle {target} °C:n, joten optimoija lopetti kierron. Desinfiointia ei vahvistettu. Tarkista pumpun oma käyttöveden enimmäislämpötila. Jos pumppu ei pysty korkeampaan, vaihtoehdot ovat sen oma desinfiointiohjelma, sähkövastus viimeisille asteille tai desinfiointilämpötila, jonka se saavuttaa. Kiertoa yritetään uudelleen kokonaisen välin kuluttua, koska yksi päivä ei muuttaisi asiaa. Tämä ilmoitus poistuu, kun kierto on vahvistettu."
+    },
+    "dhw_legionella_unreachable_moved": {
+      "title": "Desinfiointikierto päättyi kesken",
+      "description": "Kierto päättyi {reached} °C:ssa ennen {target} °C:ta, koska lämmintä vettä ei enää pyydetty: suunnitelma siirtyi eteenpäin tai katkaisu, vika tai pumpun tila pysäytti sen. Desinfiointia ei vahvistettu. Pelkästään tämän vuoksi mitään ei tarvitse muuttaa: kiertoa yritetään uudelleen. Tämä ilmoitus poistuu, kun kierto on vahvistettu."
+    },
+    "dhw_legionella_unreachable_bound": {
+      "title": "Desinfiointikierron aika loppui",
+      "description": "Varaaja lämpeni vielä, kun kierto saavutti {hours} tunnin rajansa. Se pääsi {reached} °C:seen tavoitteen ollessa {target} °C, eikä desinfiointia vahvistettu. Vähäisempi lämpimän veden käyttö kierron aikana tai sähkövastus viimeisille asteille lyhentää sitä. Kiertoa yritetään uudelleen noin vuorokauden kuluttua. Tämä ilmoitus poistuu, kun kierto on vahvistettu."
+    },
+    "dhw_legionella_unreachable_programme_off": {
+      "title": "Pumpun oma desinfiointiohjelma kytkeytyi pois",
+      "description": "Pumpun desinfiointikytkin {entity_id} palasi itsestään pois-tilaan kierron aikana, ja varaaja saavutti {reached} °C tavoitteen ollessa {target} °C. Desinfiointia ei vahvistettu. Optimoija ei kytke sitä takaisin päälle vastoin pumppua. Tarkista pumpun asetukset tälle ohjelmalle ja se, toimiiko ohjelma vain tietyissä tiloissa. Kiertoa yritetään uudelleen noin vuorokauden kuluttua. Tämä ilmoitus poistuu, kun kierto on vahvistettu."
+    },
+    "dhw_legionella_unreachable_max_outlet": {
+      "title": "Lämpöpumpun suurin menoveden lämpötila on desinfiointilämpötilaa matalampi",
+      "description": "Legionellakierto ajettiin ja varaaja saavutti {reached} °C / {target} °C, kun lämpöpumpun asetettu suurin menoveden lämpötila on {max_outlet} °C, joten desinfiointia ei vahvistettu. Nosta suurinta menoveden lämpötilaa, jos pumppu pystyy korkeampaan, käytä pumpun omaa desinfiointiohjelmaa tai sähkövastusta viimeisille asteille, tai laske desinfiointilämpötila tasolle, jonka pumppu saavuttaa. Kiertoa yritetään uudelleen kokonaisen välin kuluttua, koska yksi päivä ei muuttaisi asiaa. Tämä ilmoitus poistuu, kun kierto on vahvistettu."
     },
     "dhw_legionella_off_step": {
       "title": "Desinfiointilämpötila on lämpimän veden asetusarvon askelten välissä",
@@ -2640,6 +2673,10 @@
     "comfort_band_contradiction_night_above_day": {
       "title": "Mukavuuslämpötilasi ovat ristiriidassa keskenään",
       "description": "Yöajan mukavuuslämpötila {night} °C on yli päiväajan {day} °C:n. Ristiriitoja yhteensä: {count}. Versioon 5.1.7 asti termostaattikortin lämpötilan liukusäädin meni yhden asteen ylimmän hyväksyttävän lämpötilan yli ja tallensi minkä tahansa sille annetun arvon, joten yksi napautus sen ylimmällä lovella saattoi tallentaa tavoitteen kattoa korkeammaksi. Mikään ei ole rikki — optimoija hinnoittelee nämä rajat sen sijaan, että pakottaisi ne, joten suunnitelma jatkaa toimintaansa rikkomatta välttämättä mukavuusaluetta. Mitään ei ole muutettu puolestasi: kumpi kahdesta luvusta on väärä, on sinun päätettävissäsi. Korjaa ne lämpötila-asetuksissa, niin tämä ilmoitus poistuu seuraavalla kierroksella."
+    },
+    "comfort_band_contradiction_night_below_limit": {
+      "title": "Mukavuuslämpötilasi ovat ristiriidassa keskenään",
+      "description": "Yön mukavuuslämpötila {night} °C on alempi kuin {limit} °C, johon talo saa yöllä jäähtyä. Ristiriitoja yhteensä: {count}. Mitään ei ole muutettu puolestasi: kumpi kahdesta luvusta on väärä, on sinun päätettävissäsi. Korjaa ne lämpötila-asetuksissa, niin tämä ilmoitus poistuu seuraavalla kierroksella."
     },
     "comfort_band_contradiction_day_window_empty": {
       "title": "Mukavuuslämpötilasi ovat ristiriidassa keskenään",

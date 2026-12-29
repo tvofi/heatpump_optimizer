@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/pump_arbiter.py:_feedback_running CLAMP_DROP d4a8a029",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    rec.w_c = min(max(level + FEEDBACK_K_PER_KW * (aim - draw), lo), hi)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`rec.w_c = (max(level + FEEDBACK_K_PER_KW * (aim - draw), lo))`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=2. Each of the 2 sites under this anchor was killed."
+}

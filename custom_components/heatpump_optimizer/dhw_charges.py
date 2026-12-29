@@ -17,14 +17,18 @@ is passed in, never imported at run time.
 from __future__ import annotations
 
 import math
+import pickle
+import time
+from collections.abc import Sequence
 from dataclasses import dataclass, replace
 from functools import partial
 from typing import TYPE_CHECKING, Any, Callable, NamedTuple
+from weakref import WeakKeyDictionary
 
 import numpy as np
 
 from . import runs
-from .const import DHW_LEGIONELLA_HOLD_MINUTES
+from .const import CREDIT_HOLD_MARGIN_K, DHW_LEGIONELLA_HOLD_MINUTES
 from .dhw_start import STARTABLE_ROUNDS, drop_unstartable, startable_steps
 from .thermal_model import dhw_heat_kw, dhw_heat_per_cop_kw, dhw_power_kw
 
@@ -332,6 +336,19 @@ class ChargeRuns(NamedTuple):
     clamped: bool
 
 
+#: Each planner's COP columns. A planner serves one solve at most, and a column dies with it.
+_COP_COLUMNS: WeakKeyDictionary[Any, dict[bytes, np.ndarray]] = WeakKeyDictionary()
+
+
+def _cop_column(planner: DhwPlanner, ctx: _DhwPlanContext, temp: float) -> np.ndarray:
+    """Every step's COP with the tank held at ``temp``, computed once per planner."""
+    columns = _COP_COLUMNS.setdefault(planner, {})
+    key = pickle.dumps((temp, ctx.n_steps, ctx.outdoor_temps, ctx.humidity))
+    if key not in columns:
+        columns[key] = planner._dhw_cop_profile(ctx.outdoor_temps, np.full(ctx.n_steps, temp), ctx.humidity)
+    return columns[key]
+
+
 class _StoreProgram:
     """The cheapest charges that keep the planner's linear store in bounds:
     ``runs``' program with the tank temperature as its scalar.
@@ -372,7 +389,7 @@ class _StoreProgram:
         self.lo = float(np.floor(min(self.initial, float(np.min(self.floors))))) - _COP_KNOT_K
         self.knots = np.arange(
             self.lo, float(np.ceil(max(self.initial, float(np.max(self.ceilings))))) + 2.0 * _COP_KNOT_K, _COP_KNOT_K)
-        self.cop = np.array([planner._dhw_cop_profile(ctx.outdoor_temps, np.full(n, t), ctx.humidity) for t in self.knots])
+        self.cop = np.array([_cop_column(planner, ctx, t) for t in self.knots])
         self.forced = np.where(np.zeros(n, dtype=bool) if forced_off is None else forced_off[:n], 0.0, np.nan)
         before = np.r_[1.0 if charge.running else 0.0, runs.running_share(space, floor)[:-1]]
         self.start_price = charge.start_cost * (1.0 - before)
@@ -434,6 +451,9 @@ class _StoreProgram:
         cost[row, cell], temp[row, cell] = 0.0, self.initial
         trail = []
         for k in range(n):
+            if not k % 8:
+                time.sleep(0)  # lets other threads in, as ``optimizer._gil_yield`` does
+
             def place(t: np.ndarray, charged: bool, k: int = k) -> tuple[np.ndarray, np.ndarray]:
                 j = np.rint((t - self.lo) / _STORE_GRID_K).astype(np.int64)
                 inside = (t >= self.floors[k] - SHORTFALL_K + _STORE_MARGIN_K) & (j >= 0) & (j < width)
@@ -625,8 +645,23 @@ def combi_shortfall_steps(
             sp_t, dw_t, ht_t = trim(space, dhw)
             if not np.allclose(dw_t, dhw) and short(ht_t, dw_t):
                 space, dhw = sp_t, dw_t
-    for _ in range(2):
+    for _ in range(rounds * 3):
         if not short(space, dhw):
             break
-        space, status, _ = space_of(dhw, space)
+        nxt, status, _ = space_of(dhw, space)
+        if np.allclose(nxt, space, atol=1e-4):
+            space = nxt
+            break
+        space = nxt
     return space, dhw, status, space_of
+
+
+def shows_a_cycle(tank_c: Sequence[float], target_c: float, store: DhwStore, dt: float) -> bool:
+    """Whether a plan's own tank reaches the disinfection temperature and holds it as the credit asks. A tank of its own
+    is held by the pump once there; a combi store has the heating's draw in the plan, so the plan must show the hold."""
+    run, wanted = 0, 1 + hold_steps(store, dt)
+    for temp in tank_c[1:]:
+        run = run + 1 if temp >= target_c - CREDIT_HOLD_MARGIN_K else 0
+        if run >= wanted:
+            return True
+    return False

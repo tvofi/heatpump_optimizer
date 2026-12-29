@@ -197,17 +197,15 @@ rules:
   async-dependency: done
   inject-websession: done
   strict-typing:
-    status: todo
+    status: done
     comment: >-
-      One half of the rule does not hold. The integration's library "must be
-      typed as well, and ship a py.typed file", and hassfest asks the same of
-      every manifest requirement or a types- stub package for it:
-      scipy and threadpoolctl ship neither (optimizer.py resolves them by name for that
-      reason), so the row is todo and the manifest carries the tier
-      tests/entities.py derives from the rows (D10-s3-01). What holds: the
-      integration ships py.typed (qs_py_typed_files=1); every entry
+      The integration ships py.typed (qs_py_typed_files=1); every entry
       parameter, return and attribute annotation is typed with
       HeatPumpOptimizerConfigEntry, none bare (qs_entry_param_bare=0;
       tests/doc_claims.py derives the census from the code and reads this
       number, #1545), and so is the coordinator's config_entry (D10-s3-02).
+      All manifest requirements carry type information: numpy ships py.typed
+      and scipy is covered by scipy-stubs in tests/requirements-typing.txt.
+      The untyped threadpoolctl dependency was replaced with the in-package
+      strictly typed ctypes controller in fd_gradient.py (untyped_requirements=0).
       #1465, #1466, #303, #829.

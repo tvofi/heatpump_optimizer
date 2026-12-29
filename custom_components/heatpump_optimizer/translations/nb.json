@@ -71,6 +71,7 @@
         "data": {
           "target_temperature": "Ønsket innetemperatur",
           "min_temperature": "Kaldeste akseptable temperatur",
+          "night_min_offset": "Tillatt fall under minimum om natten",
           "max_temperature": "Varmeste akseptable temperatur",
           "comfort_temp_day": "Komforttemperatur på dagtid",
           "comfort_temp_night": "Komforttemperatur om natten",
@@ -79,7 +80,8 @@
         },
         "data_description": {
           "target_temperature": "Husets referansetemperatur: termostat-entiteten (climate) viser og setter den. Selve planen sikter mot komforttemperaturene for dag og natt nedenfor, og avviker fra dem bare for å unngå dyre timer. Den må ligge mellom kaldeste og varmeste akseptable temperatur.",
-          "min_temperature": "Det kaldeste planen tar huset ned til på dagtid; om natten er grensen 0,5 K lavere. Optimaliseringsmodusen Økonomi senker den med ytterligere 1,5 K, og et registrert åpent vindu med 1 K når Dempe varmen mens et vindu er åpent er på, aldri under 15 °C. En sterkt prissatt grense snarere enn en absolutt begrensning — en absolutt ville gitt en kald morgen som varmepumpen ikke klarer å varme opp, uten noen plan i det hele tatt — men et brudd koster langt mer enn strømmen som spares, ved priser et par størrelsesordener over reelle, så planen holder seg over den. Et større gap til komforttemperaturene betyr mer rom for å spare.",
+          "min_temperature": "Det kaldeste planen tar huset ned til på dagtid; om natten er grensen lavere med det tillatte nattfallet (0,5 K med mindre annet er valgt). Optimaliseringsmodusen Økonomi senker den med ytterligere 1,5 K, og et registrert åpent vindu med 1 K når Dempe varmen mens et vindu er åpent er på, aldri under 15 °C. En sterkt prissatt grense snarere enn en absolutt begrensning — en absolutt ville gitt en kald morgen som varmepumpen ikke klarer å varme opp, uten noen plan i det hele tatt — men et brudd koster langt mer enn strømmen som spares, ved priser et par størrelsesordener over reelle, så planen holder seg over den. Et større gap til komforttemperaturene betyr mer rom for å spare.",
+          "night_min_offset": "Hvor mye kaldere enn den kaldeste akseptable temperaturen huset kan bli om natten. Nattens komforttemperatur er det planen sikter mot; dette er hvor langt den kan falle. 0 beholder minimum også om natten.",
           "max_temperature": "Det varmeste planen forvarmer huset til i billige timer. Prissatt mindre fast enn minimum: planen kan gå litt over den når den varmen er mer verdt senere (målt opptil 0,18 K ved standard komfortvekt). En grense, aldri et mål: planen sikter mot komforttemperaturene for dag og natt, og kommer bare i nærheten av denne når billige timer gjør det verdt å lagre varme. Den kan ikke holde tilbake varme huset får gratis, så et solfylt rom om sommeren kan fortsatt drive over den.",
           "comfort_temp_day": "Foretrukket temperatur mens du er våken.",
           "comfort_temp_night": "Foretrukket temperatur om natten. Setter du denne en grad eller to lavere, sparer du penger, og det bedrer som regel søvnen.",
@@ -452,8 +454,9 @@
       "min_above_target": "Minimumstemperaturen er over ønsket temperatur.",
       "max_below_target": "Maksimumstemperaturen er under ønsket temperatur.",
       "night_above_day": "Nattetemperaturen er over dagtemperaturen.",
+      "night_below_limit": "Nattetemperaturen er under det huset kan falle til om natten.",
       "day_window_empty": "Dagen ville ende ved eller før den starter, og etterlate ingen dagperiode i det hele tatt.",
-      "comfort_outside_band": "Komforttemperaturene for dag og natt må ligge innenfor komfortbåndet",
+      "comfort_outside_band": "Komforttemperaturen for dagen må ligge innenfor komfortbåndet, og den for natten kan ikke ligge over det",
       "min_power_above_max": "Varmepumpens minimumseffekt er over maksimumseffekten.",
       "stored_value_out_of_range": "Utenfor området som vanligvis godtas: {refused_fields}. Området ble utvidet slik at siden fortsatt kan lagres — sjekk verdien, og rett den hvis den ser feil ut.",
       "flow_target_needs_two_zone": "\"Turtemperatur\" utledes fra tosonebygningsmodellens egen turkurve, som denne oppføringen ikke har konfigurert. Konfigurer tosonemodellen først, eller la dette stå på \"Innetemperatur\".",
@@ -543,6 +546,9 @@
     },
     "comfort_band_night_above_day": {
       "message": "En komforttemperatur om natten på {night} °C ligger over dagtemperaturen på {day} °C. Motsigelser totalt: {count}."
+    },
+    "comfort_band_night_below_limit": {
+      "message": "En komforttemperatur om natten på {night} °C er under de {limit} °C huset kan falle til om natten. Motsigelser totalt: {count}."
     },
     "comfort_band_day_window_empty": {
       "message": "Oppvarmingsdagen ville starte kl. {start}:00 og slutte kl. {end}:00, så det blir ingen dagperiode i det hele tatt. Motsigelser totalt: {count}."
@@ -912,8 +918,8 @@
               "flow_heat_c": "Vannsettpunktet som skrives ved full planlagt effekt, og det høyeste som skrives mens planen styrer. 55 °C passer for et tilførselsmål. For en Returtemperatur-entitet velg det over den høyeste returen du ser i normal oppvarming pluss løftet, og ikke høyere enn regulatoren godtar; ved lavtemperatur gulvvarme kan 35–40 °C være et utgangspunkt å sjekke mot målinger. Under 30 °C tilbys ikke: grensen som betyr av er 25 °C for et turmål og 20 °C for et returmål. En romboost eller Boost-modus skriver i stedet settpunkt-entitetens eget maksimum (opptil 70 °C) i hvert trinn; en annen verdi enn 55 °C satt her begrenser også det, så sett en ved lavtemperatur gulvvarme.",
               "frost_hold": "På som standard; virker bare der en strømbryter for varmepumpen er konfigurert. I et ledig trinn under terskelen nedenfor, eller mens utemålingen er foreldet eller mangler (uten utesensor: værprognosen), blir strømbryteren stående på, og slås på igjen hvis den viser av, slik at pumpen kan avrime og beskytte seg selv; den slås av igjen når målingen er 1 K over terskelen. Med Styring av pumpedrift satt til Styr holdes romsettpunktet på pumpens eget minimum; ellers går pumpen på sin egen kurve mens den holdes, noe som kan bruke energi planen ikke priser, og læringen settes på pause for disse kjøringene (for hele holdingen uten effektsensor). Slå den av for å fortsette å slå pumpen av i ledige trinn. Advarsel: med den av kan pumpen stå av i timevis i frostvær, og varmepumpen og vannfylte rør kan fryse.",
               "frost_hold_below_c": "Utetemperaturen under hvilken et ledig trinn holder pumpen på. +2 °C som standard.",
-              "space_setpoint_power_feedback": "På som standard. Virker bare med Styring av pumpedrift satt til Styr, en enhet for Turtemperatur eller Returtemperatur og en effektsensor for varmepumpen; ellers endres ingenting. Etter en startholding på 5 minutter justeres vannsettpunktet ned mens det målte forbruket er over det planlagte nivået og opp mens det er under, og holdes mens det er innenfor 10 %, i stedet for å følge det stigende tilløpsvannet. Når det er av, følger settpunktet bare den planlagte effekten: tilløpet pluss løftet ved laveste effekt, stigende til taket for varmeturledningen ved full effekt. Krav til regulatoren: dens oppvarmingshysterese høyst løftet (for eksempel 0,5 K på en Luxtronik), ellers startes ikke en stoppet kompressor; dens minste returmål under returen i fyringssesongen; at integrasjonen leser den minst hvert 10. minutt, og gjenoppretter oppvarmingsmodusen etter en omstart av regulatoren, siden en regulator kan miste det som ble satt når den ikke leses (en Luxtronik Smart Home Interface, for eksempel, mister alle satte verdier etter 600 s uten tilgang); og ingen annen tjeneste som skriver de samme registrene (en Luxtronik, for eksempel, forkaster da skrivingene uten varsel).",
-              "space_setpoint_low_limit_entity": "Valgfritt. En temperatursensor som melder den laveste verdien regulatoren godtar for settpunkt-entiteten ovenfor (for eksempel en Luxtronik gjennom ha-luxtronik-shi: \"Temperature: return target minimum\", input 10104). Med den sender Følg planlagt effekt etter målt forbruk aldri en verdi under den, i stedet for å finne grensen når regulatoren avviser en skriving. Brukes også av Frostvern (hever det holdte romsettpunktet til denne minstegrensen).",
+              "space_setpoint_power_feedback": "På som standard. Virker bare med Styring av pumpedrift satt til Styr, en enhet for Turtemperatur eller Returtemperatur og en effektsensor for varmepumpen; ellers endres ingenting. Under drift holdes vannsettpunktet på den regulerte temperaturen (retur på Retur, tur på Tur; ulest turtemperatur slår løkken av) pluss en sensorforskyvning i minnet (innenfor ±1,5 K) pluss 1 K per kW det målte forbruket ligger under det planlagte nivået (nedre grense 10 % over minste effekt, summert med varmtvann på et delt tobeint trinn), begrenset til 0,3 K under denne temperaturen og av tak- og regulatorgrensene. En stoppet pumpe ber om startløftet i 5 minutter før den faller tilbake til den åpne verdien. Når det er av, følger settpunktet bare den planlagte effekten: tilløpet pluss løftet ved laveste effekt, stigende til taket for varmeturledningen ved full effekt. Krav til regulatoren: dens oppvarmingshysterese høyst løftet (for eksempel 0,5 K på en Luxtronik), ellers startes ikke en stoppet kompressor; dens minste returmål under returen i fyringssesongen; at integrasjonen leser den minst hvert 10. minutt, og gjenoppretter oppvarmingsmodusen etter en omstart av regulatoren, siden en regulator kan miste det som ble satt når den ikke leses (en Luxtronik Smart Home Interface, for eksempel, mister alle satte verdier etter 600 s uten tilgang); og ingen annen tjeneste som skriver de samme registrene (en Luxtronik, for eksempel, forkaster da skrivingene uten varsel).",
+              "space_setpoint_low_limit_entity": "Valgfritt. En temperatursensor som melder den laveste verdien regulatoren godtar for settpunkt-entiteten ovenfor (for eksempel en Luxtronik gjennom ha-luxtronik-shi: \"Temperature: return target minimum\", input 10104). Med den holder Følg planlagt effekt etter målt forbruk seg på eller over den under drift og hever start-hold-løftet i stopp til den uten å gå over den åpne verdien, i stedet for å finne grensen når regulatoren avviser en skriving. Brukes også av Frostvern (hever det holdte romsettpunktet til denne minstegrensen).",
               "space_setpoint_high_limit_entity": "Valgfritt. En temperatursensor som melder den høyeste verdien regulatoren godtar for settpunkt-entiteten ovenfor (for eksempel en Luxtronik gjennom ha-luxtronik-shi: \"Temperature: return limit\", input 10103). Ingen vannsettpunkt for romoppvarming over den skrives: Følg planlagt effekt etter målt forbruk, en boost og hvert oppvarmingstrinn holder seg under den, i stedet for å finne grensen når regulatoren avviser en skriving. Er et høyeste settpunkt også skrevet inn nedenfor, gjelder den laveste av de to; står den tom, endres ingenting.",
               "space_setpoint_high_limit_c": "Valgfritt. Den høyeste verdien pumpen godtar for settpunkt-entiteten ovenfor, der den er lavere enn entitetens eget maksimum. Ingen vannsettpunkt for romoppvarming over den skrives, heller ikke fra en boost. Er en sensor for høyeste settpunkt også satt, gjelder den laveste av de to. Står den tom, gjelder entitetens eget maksimum."
             }
@@ -952,11 +958,13 @@
             "data": {
               "max_temperature": "Varmeste akseptable temperatur",
               "min_temperature": "Kaldeste akseptable temperatur",
+              "night_min_offset": "Tillatt fall under minimum om natten",
               "target_temperature": "Ønsket innetemperatur"
             },
             "data_description": {
               "max_temperature": "Det varmeste planen forvarmer huset til i billige timer. Prissatt mindre fast enn minimum: planen kan gå litt over den når den varmen er mer verdt senere (målt opptil 0,18 K ved standard komfortvekt). En grense, aldri et mål: planen sikter mot komforttemperaturene for dag og natt, og kommer bare i nærheten av denne når billige timer gjør det verdt å lagre varme. Den kan ikke holde tilbake varme huset får gratis, så et solfylt rom om sommeren kan fortsatt drive over den.",
-              "min_temperature": "Det kaldeste planen tar huset ned til på dagtid; om natten er grensen 0,5 K lavere. Optimaliseringsmodusen Økonomi senker den med ytterligere 1,5 K, og et registrert åpent vindu med 1 K når Dempe varmen mens et vindu er åpent er på, aldri under 15 °C. En sterkt prissatt grense snarere enn en absolutt begrensning — en absolutt ville gitt en kald morgen som varmepumpen ikke klarer å varme opp, uten noen plan i det hele tatt — men et brudd koster langt mer enn strømmen som spares, ved priser et par størrelsesordener over reelle, så planen holder seg over den. Et større gap til komforttemperaturene betyr mer rom for å spare.",
+              "min_temperature": "Det kaldeste planen tar huset ned til på dagtid; om natten er grensen lavere med det tillatte nattfallet (0,5 K med mindre annet er valgt). Optimaliseringsmodusen Økonomi senker den med ytterligere 1,5 K, og et registrert åpent vindu med 1 K når Dempe varmen mens et vindu er åpent er på, aldri under 15 °C. En sterkt prissatt grense snarere enn en absolutt begrensning — en absolutt ville gitt en kald morgen som varmepumpen ikke klarer å varme opp, uten noen plan i det hele tatt — men et brudd koster langt mer enn strømmen som spares, ved priser et par størrelsesordener over reelle, så planen holder seg over den. Et større gap til komforttemperaturene betyr mer rom for å spare.",
+              "night_min_offset": "Hvor mye kaldere enn den kaldeste akseptable temperaturen huset kan bli om natten. Nattens komforttemperatur er det planen sikter mot; dette er hvor langt den kan falle. 0 beholder minimum også om natten.",
               "target_temperature": "Husets referansetemperatur: termostat-entiteten (climate) viser og setter den. Selve planen sikter mot komforttemperaturene for dag og natt nedenfor, og avviker fra dem bare for å unngå dyre timer. Den må ligge mellom kaldeste og varmeste akseptable temperatur."
             }
           },
@@ -1381,7 +1389,7 @@
       },
       "building_preset": {
         "title": "Bygningstype og varmeavgivere",
-        "description": "Beskriv bygningen — hva den er bygget av, omtrent når den ble bygget, fundamentet, oppvarmet areal og hvordan hver etasje varmes opp — så regnes tallene i den termiske modellen ut for deg. Dette er bare startverdier — den selvlærende modellen finjusterer dem ut fra hvordan huset ditt faktisk oppfører seg, så de trenger ikke å være nøyaktige. La dette stå av hvis du har reelle verdier fra en energideklarasjon og heller vil oppgi dem direkte på siden for termisk modell.",
+        "description": "Beskriv bygningen — hva den er bygget av, omtrent når den ble bygget, fundamentet, oppvarmet areal og hvordan hver etasje varmes opp — så regnes tallene i den termiske modellen ut for deg. Dette er bare startverdier — den selvlærende modellen finjusterer dem ut fra hvordan huset ditt faktisk oppfører seg, så de trenger ikke å være nøyaktige. La dette stå av hvis du har reelle verdier fra en energideklarasjon og heller vil oppgi dem direkte på siden for termisk modell.\n\n{learned_note}",
         "data": {
           "after_save": "Etter lagring"
         },
@@ -1427,16 +1435,16 @@
             },
             "data_description": {
               "rain_heat_loss_multiplier": "Ekstra varmetap mens det regner. 1,0 betyr at regn ikke gjør noen forskjell.",
-              "solar_heat_gain_coefficient": "0,6 er typisk for moderne vinduer med tre lag glass. Høyere betyr mer gratis varme på solrike dager.",
+              "solar_heat_gain_coefficient": "0,6 er typisk for moderne vinduer med tre lag glass. Høyere betyr mer gratis varme på solrike dager. Når solinnlæring er på, starter en endring den innlærte solfaktoren på nytt fra den nye verdien.",
               "wind_sensitivity_factor": "Hvor mye ekstra varme huset mister per m/s vind. Øk den hvis huset merkbart kjøles ned på vindfulle dager, så optimalisereren forvarmer i forkant.",
-              "window_area": "Kvadratmeter glass som får direkte sol. Brukes til å forutsi gratis solvarme."
+              "window_area": "Kvadratmeter glass som får direkte sol. Brukes til å forutsi gratis solvarme. Når solinnlæring er på, starter en endring den innlærte solfaktoren på nytt fra den nye verdien."
             }
           }
         }
       },
       "thermal_model": {
         "title": "Termisk modell (ekspert)",
-        "description": "De rå tallene bak den termiske modellen, ellers bare spurt om under oppsettet. Et felt som står tomt beholder sin nåværende verdi og lagres aldri, så et hus med én sone forblir ett med én sone. Verdiene for to soner ligger på siden Tosonemodell: med Tosonemodell satt til Automatisk slår lagring av en soneverdi på tosonemodellen, og På eller Av tvinger den den ene eller andre veien.\n\n{preset_warning}",
+        "description": "De rå tallene bak den termiske modellen, ellers bare spurt om under oppsettet. Et felt som står tomt beholder sin nåværende verdi og lagres aldri, så et hus med én sone forblir ett med én sone. Verdiene for to soner ligger på siden Tosonemodell: med Tosonemodell satt til Automatisk slår lagring av en soneverdi på tosonemodellen, og På eller Av tvinger den den ene eller andre veien.\n\n{preset_warning}\n\n{learned_note}",
         "data": {
           "house_thermal_mass": "Husets termiske masse (kWh/°C)",
           "house_heat_loss_coefficient": "Varmetapskoeffisient (kW/°C)",
@@ -1455,10 +1463,10 @@
         },
         "data_description": {
           "house_thermal_mass": "Hvor mye varme romluften, innredningen og den lette konstruksjonen lagrer per grad — omtrent 0,02 kWh/°C per m² oppvarmet areal for et tømmerhus, 0,05 eller mer for stein. I et hus med gulvvarme regnes det tunge gulvet og den oppvarmede platen separat under Termisk masse i gulvplaten, så dette tallet alene er ikke hele bygningen. I et radiatorhus med én sone legges det tunge gulvet i stedet til dette tallet, fordi radiatorkretsen selv holder nesten ingen varme. Et hus med to soner setter hver etasjes masse på siden Tosonemodell i stedet, så dette feltet tilbys bare for én sone.",
-          "house_heat_loss_coefficient": "Hvor raskt huset mister varme per grads forskjell mot utetemperaturen. Multipliser med forskjellen mellom inne og ute for å få effektbehovet: 0,25 kW/°C ved 20 graders forskjell gir omtrent 5 kW.",
+          "house_heat_loss_coefficient": "Hvor raskt huset mister varme per grads forskjell mot utetemperaturen. Multipliser med forskjellen mellom inne og ute for å få effektbehovet: 0,25 kW/°C ved 20 graders forskjell gir omtrent 5 kW. Å endre den forankrer den innlærte varmetapsfaktoren på nytt ut fra innsamlede data (stoler på ny verdi uten data, beholder målt tap når data finnes), både her og i set_thermal_parameters.",
           "slab_thermal_mass": "Varme lagret per grad i det varmen avgis gjennom: betongplaten i et hus med gulvvarme — bufferen som gjør at gulvet kan slås av i pristoppene — eller, med radiatorer, vannet og stålet i radiatorkretsen, som er langt mindre. Et radiatorhus på 100 m² havner nær 0,2 kWh/°C, en oppvarmet plate av samme størrelse nær 10.",
           "slab_heat_transfer": "Hvor raskt varmen går fra det lageret og inn i rommet. Lavere verdier betyr et tregt gulv som må lades lenger i forveien. En radiatorkrets er raskere selv om verdien er lavere, fordi den holder langt mindre varme: omtrent 0,2 for 100 m², mot omtrent 1 for et gulv av samme størrelse.",
-          "heat_pump_cop_nominal": "Enheter varme produsert per enhet strøm under normale forhold. Sjekk databladet; 3 til 4 er typisk for luft-til-vann, 4 til 5 for bergvarme.",
+          "heat_pump_cop_nominal": "Enheter varme produsert per enhet strøm under normale forhold. Sjekk databladet; 3 til 4 er typisk for luft-til-vann, 4 til 5 for bergvarme. Uten COP-kart starter en endring den innlærte COP-faktoren på nytt fra den nye verdien.",
           "heat_pump_max_power": "Elektrisk tilførsel ved full ytelse. Begrenser hvor mye billig strøm som kan lagres per time.",
           "heat_pump_min_power": "Laveste elektriske tilførsel varmepumpen kan gå på uten å slå seg av og på hele tiden.",
           "heat_pump_max_outlet_temp": "Det varmeste vannet pumpen leverer. En varmtvannslading går saktere når tanken nærmer seg den, og stopper der; la stå tomt hvis ukjent.",
@@ -1739,7 +1747,7 @@
       },
       "hot_water_tank": {
         "title": "Varmtvannsbereder og tilløp",
-        "description": "Tankstørrelse, kaldtvannstilløp og avansert læring for varmtvann.",
+        "description": "Tankstørrelse, kaldtvannstilløp og avansert læring for varmtvann.\n\n{learned_note}",
         "data": {
           "after_save": "Etter lagring"
         },
@@ -1758,7 +1766,7 @@
             "data_description": {
               "dhw_cooling_rate": "Hvor raskt tanken kjøles ned når ingen bruker varmtvann, målt ved 45 °C i et rom på 20 °C. Dette er bare et utgangspunkt: integrasjonen måler tankens faktiske nedkjøling og finjusterer verdien automatisk. En tank som holder godt på varmen kan lades lenger i forveien, slik at mer av oppvarmingen havner i billige timer. Endrer du verdien, starter innlæringen på nytt fra den nye verdien.",
               "dhw_daily_consumption": "Omtrent hvor mange liter varmtvann husstanden bruker per dag. Brukes til å regne ut hvor mye som skal lagres før hver periode.",
-              "dhw_tank_volume": "Liter. En større tank lagrer mer billig strøm og kan hoppe over flere dyre timer.",
+              "dhw_tank_volume": "Liter. En større tank lagrer mer billig strøm og kan hoppe over flere dyre timer. Å endre den starter det innlærte varmetapet for tanken på nytt fra den innstilte verdien.",
               "shower_flow_lpm": "Strømningen i dusjhodet ditt. Brukes bare til å oversette tankens innhold til dusjminutter på sensoren Varmtvann: blandet."
             }
           },
@@ -1944,7 +1952,7 @@
       },
       "thermal_model_zones": {
         "title": "Tosonemodell",
-        "description": "Soneinndeling, overføring mellom etasjer og solorientering.\n\n{preset_warning}",
+        "description": "Soneinndeling, overføring mellom etasjer og solorientering.\n\n{preset_warning}\n\n{learned_note}",
         "data": {
           "after_save": "Etter lagring"
         },
@@ -1972,9 +1980,9 @@
             },
             "data_description": {
               "inter_zone_heat_transfer": "Hvor mye varme som driver mellom de to etasjene. Høyere verdier betyr at oppvarming av den ene etasjen også varmer opp den andre, typisk for en åpen trapp.",
-              "lower_floor_heat_loss": "Bare for systemer med to soner. Hvor raskt nedre etasje mister varme per grads forskjell mot utetemperaturen.",
+              "lower_floor_heat_loss": "Bare for systemer med to soner. Hvor raskt nedre etasje mister varme per grads forskjell mot utetemperaturen. Å endre den forankrer den innlærte varmetapsfaktoren og soneforholdet på nytt ut fra innsamlede data (stoler på ny verdi uten data, beholder målt tap når data finnes).",
               "lower_floor_thermal_mass": "Bare for systemer med to soner. Varme lagret per grad i nedre etasje med varme i platen.",
-              "upper_floor_heat_loss": "Bare for systemer med to soner. Hvor raskt øvre etasje mister varme per grads forskjell mot utetemperaturen.",
+              "upper_floor_heat_loss": "Bare for systemer med to soner. Hvor raskt øvre etasje mister varme per grads forskjell mot utetemperaturen. Å endre den forankrer den innlærte varmetapsfaktoren og soneforholdet på nytt ut fra innsamlede data (stoler på ny verdi uten data, beholder målt tap når data finnes).",
               "upper_floor_thermal_mass": "Bare for systemer med to soner. Varme lagret per grad i øvre etasje med radiatorer. Vanligvis mye lavere enn platen, så denne sonen reagerer raskere."
             }
           },
@@ -1987,7 +1995,7 @@
             },
             "data_description": {
               "radiator_power_fraction": "Bare for systemer med to soner. 0 betyr at all varme går til gulvplaten, 1 betyr at alt går til radiatorene. 0,4 betyr 40 prosent til radiatorer.",
-              "solar_orientation_factor": "Hvor godt vinduene vender mot sola i løpet av en dag. 1,0 passer for stort sett sørvendt glass; sett den lavere for vinduer mot øst eller vest som bare fanger en del av dagen.",
+              "solar_orientation_factor": "Hvor godt vinduene vender mot sola i løpet av en dag. 1,0 passer for stort sett sørvendt glass; sett den lavere for vinduer mot øst eller vest som bare fanger en del av dagen. Når solinnlæring er på, starter en endring den innlærte solfaktoren på nytt fra den nye verdien.",
               "upper_floor_area_ratio": "Andel av det samlede gulvarealet som ligger i øvre etasje. 0,5 betyr at de to etasjene er like store."
             }
           }
@@ -2210,8 +2218,9 @@
       "min_above_target": "Minimumstemperaturen er over ønsket temperatur.",
       "max_below_target": "Maksimumstemperaturen er under ønsket temperatur.",
       "night_above_day": "Nattetemperaturen er over dagtemperaturen.",
+      "night_below_limit": "Nattetemperaturen er under det huset kan falle til om natten.",
       "day_window_empty": "Dagen ville ende ved eller før den starter, og etterlate ingen dagperiode i det hele tatt.",
-      "comfort_outside_band": "Komforttemperaturene for dag og natt må ligge innenfor komfortbåndet",
+      "comfort_outside_band": "Komforttemperaturen for dagen må ligge innenfor komfortbåndet, og den for natten kan ikke ligge over det",
       "partload_derate_above_limit": "Dette COP-tapet er for bratt for effektbåndet: levert varme ville falle når effekten stiger mot maksimum. Hold det under bånd / (bånd + maksimal effekt), der bånd er maksimal minus minste effekt: under 0,44 for en 1-5 kW-pumpe, under 0,16 for en 4-5 kW-pumpe.",
       "min_power_above_max": "Varmepumpens minimumseffekt er over maksimumseffekten.",
       "stored_value_out_of_range": "Utenfor området som vanligvis godtas: {refused_fields}. Området ble utvidet slik at siden fortsatt kan lagres — sjekk verdien, og rett den hvis den ser feil ut.",
@@ -2570,12 +2579,36 @@
       "description": "Antilegionella-syklusen skulle vært kjørt for {overdue_days} dag(er) siden, men varmepumpen melder en driftsmodus som ikke lager varmtvann i det hele tatt, så planen har ingen plass å legge syklusen og planlegger den ikke. Ingenting endres på dine vegne: varmtvann planlegges aldri inn i en modus pumpen ikke kan betjene, fordi det ville love vann maskinvaren nekter å varme. Tanken desinfiseres rett og slett ikke så lenge pumpen blir i denne modusen. Bytt pumpen til en modus som inkluderer varmtvann, eller slå av desinfeksjonssyklusen hvis det er med vilje. Den kjører normalt hver {interval_days}. dag, og dette varselet fjernes så snart en syklus kan planlegges igjen."
     },
     "dhw_legionella_overdue": {
-      "title": "Varmtvannet har ikke blitt desinfisert på {days} dager",
-      "description": "Ingen antilegionella-syklus er bekreftet ved temperatur på {days} dager, mot et intervall på {interval_days} dager, så tanken blir ikke desinfisert. Syklusen prøves på nytt omtrent en dag etter hvert forsøk som kommer til kort. Der av-tidsrom ikke gir pumpen et sammenhengende tidsrom som er langt nok til å holde temperaturen, planlegges ingen syklus før det åpner seg et: forkort av-tidsrommene. Det samme gjelder mens varmepumpen er i en modus uten varmtvann. I streng kulde kan en tank som også varmer huset, forbli for kald fordi oppvarmingen tar alt varmepumpen kan levere: pumpen er ikke sterk nok til begge deler, og syklusen fullføres når det blir mildere. Hvis tanken aldri blir varm nok, er en elkolbe som tar de siste gradene, eller en desinfeksjonstemperatur dette systemet faktisk kan holde, det vanlige svaret; hvis tanktemperatursensoren har sluttet å melde, kan ingenting bekrefte en syklus før den gjør det. Dette varselet fjernes av seg selv så snart en syklus er observert ved temperatur."
+      "title": "Ingen desinfeksjon av varmtvannet bekreftet på {days} dager",
+      "description": "Den siste bekreftede syklusen var for {days} dager siden, mot et intervall på {interval_days} dager. Syklusen prøves igjen omtrent et døgn etter hvert forsøk som ikke holder, eller etter et helt intervall der tanken sluttet å bli varmere; et eget varsel sier hva som avsluttet det siste. Der av-tidsrom ikke gir pumpen et sammenhengende tidsrom som er langt nok til å holde temperaturen, planlegges ingen syklus før det åpner seg et: forkort av-tidsrommene. Det samme gjelder mens varmepumpen er i en modus uten varmtvann. I streng kulde kan en tank som også varmer huset, forbli for kald fordi oppvarmingen tar alt varmepumpen kan levere: pumpen er ikke sterk nok til begge deler, og syklusen fullføres når det blir mildere. Hvis tankens temperatursensor har sluttet å melde, kan ingenting bekrefte en syklus før den gjør det. Varselet forsvinner når en syklus er bekreftet."
+    },
+    "dhw_legionella_overdue_never": {
+      "title": "Ingen desinfeksjon av varmtvannet bekreftet ennå",
+      "description": "Optimereren har ikke sett tanken ved desinfeksjonstemperaturen siden den begynte å telle for {days} dager siden, mot et intervall på {interval_days} dager. Tanken kan ha vært så varm tidligere; det finnes ingen opplysning om det. Der av-tidsrom ikke gir pumpen et sammenhengende tidsrom som er langt nok til å holde temperaturen, planlegges ingen syklus før det åpner seg et: forkort av-tidsrommene. Det samme gjelder mens varmepumpen er i en modus uten varmtvann. I streng kulde kan en tank som også varmer huset, forbli for kald fordi oppvarmingen tar alt varmepumpen kan levere: pumpen er ikke sterk nok til begge deler, og syklusen fullføres når det blir mildere. Syklusen planlegges og prøves til en er bekreftet, og da forsvinner varselet."
     },
     "dhw_legionella_unreachable": {
       "title": "Varmtvannet når ikke desinfeksjonstemperaturen",
       "description": "Antilegionella-syklusen kjørte, men tanken nådde bare {reached} °C mot de {target} °C den ble bedt om, så vannet blir ikke desinfisert. Varmepumper klarer ofte ikke å få en tank så varm på egen hånd; det vanlige svaret er en elkolbe som tar de siste gradene, eller å senke desinfeksjonstemperaturen til noe dette systemet faktisk kan holde. Inntil da prøves syklusen på nytt omtrent en dag senere i stedet for ved hver plan. Dette varselet fjernes av seg selv så snart en syklus når temperaturen."
+    },
+    "dhw_legionella_unreachable_stopped": {
+      "title": "Varmepumpen stoppet før desinfeksjonstemperaturen",
+      "description": "Optimereren fortsatte å be om varmtvann i {hours} timer, men tanken sluttet å bli varmere ved {reached} °C, under {target} °C, så optimereren avsluttet syklusen. Ingen desinfeksjon ble bekreftet. Sjekk pumpens egen høyeste varmtvannstemperatur. Hvis pumpen ikke klarer mer, er dens eget desinfeksjonsprogram, en elkolbe for de siste gradene eller en desinfeksjonstemperatur den når, mulighetene. Syklusen prøves igjen etter et helt intervall, siden én dag til ikke ville endre det. Varselet forsvinner når en syklus er bekreftet."
+    },
+    "dhw_legionella_unreachable_moved": {
+      "title": "Desinfeksjonssyklusen ble avsluttet for tidlig",
+      "description": "Syklusen ble avsluttet ved {reached} °C, før {target} °C, fordi det ikke lenger ble bedt om varmtvann: planen gikk videre, eller en utkobling, en feil eller pumpens modus stoppet den. Ingen desinfeksjon ble bekreftet. Ingenting må endres bare på grunn av dette: syklusen prøves igjen. Varselet forsvinner når en syklus er bekreftet."
+    },
+    "dhw_legionella_unreachable_bound": {
+      "title": "Desinfeksjonssyklusen rakk ikke å bli ferdig",
+      "description": "Tanken ble fortsatt varmere da syklusen nådde grensen på {hours} timer. Den kom til {reached} °C av {target} °C, og ingen desinfeksjon ble bekreftet. Mindre bruk av varmtvann mens syklusen pågår, eller en elkolbe for de siste gradene, gjør den kortere. Syklusen prøves igjen om omtrent et døgn. Varselet forsvinner når en syklus er bekreftet."
+    },
+    "dhw_legionella_unreachable_programme_off": {
+      "title": "Pumpens eget desinfeksjonsprogram slo seg av",
+      "description": "Pumpens desinfeksjonsbryter {entity_id} gikk tilbake til av av seg selv mens syklusen pågikk, og tanken nådde {reached} °C av {target} °C. Ingen desinfeksjon ble bekreftet. Optimereren slår den ikke på igjen mot pumpen. Sjekk pumpens innstillinger for programmet, og om det bare går i visse moduser. Syklusen prøves igjen om omtrent et døgn. Varselet forsvinner når en syklus er bekreftet."
+    },
+    "dhw_legionella_unreachable_max_outlet": {
+      "title": "Varmepumpens maksimale turtemperatur er under desinfeksjonstemperaturen",
+      "description": "Antilegionella-syklusen kjørte og tanken nådde {reached} °C av {target} °C, mens varmepumpens innstilling for maksimal turtemperatur er {max_outlet} °C, så ingen desinfeksjon ble bekreftet. Hev innstillingen for maksimal turtemperatur hvis pumpen klarer mer, bruk pumpens eget desinfeksjonsprogram eller en elkolbe for de siste gradene, eller senk desinfeksjonstemperaturen til noe pumpen når. Syklusen prøves igjen etter et helt intervall, siden én dag til ikke ville endre det. Varselet forsvinner når en syklus er bekreftet."
     },
     "dhw_legionella_off_step": {
       "title": "Desinfeksjonstemperaturen ligger mellom trinnene til varmtvannssettpunktet",
@@ -2640,6 +2673,10 @@
     "comfort_band_contradiction_night_above_day": {
       "title": "Komforttemperaturene dine motsier hverandre",
       "description": "En komforttemperatur om natten på {night} °C ligger over dagtemperaturen på {day} °C. Motsigelser totalt: {count}. Frem til versjon 5.1.7 gikk temperaturglidebryteren på termostatkortet én grad forbi den varmeste akseptable temperaturen og lagret det den fikk, så ett enkelt trykk på øverste hakk kunne lagre et mål over taket. Ingenting er ødelagt — optimalisereren priser disse grensene i stedet for å håndheve dem, så planen fortsetter å kjøre uten nødvendigvis å bryte komfortbåndet. Ingenting er endret for deg heller: hvilket av de to tallene som er feil, er opp til deg å si. Rett dem under temperaturalternativene, så fjernes dette varselet ved neste syklus."
+    },
+    "comfort_band_contradiction_night_below_limit": {
+      "title": "Komforttemperaturene dine motsier hverandre",
+      "description": "En komforttemperatur om natten på {night} °C er under de {limit} °C huset kan falle til om natten. Motsigelser totalt: {count}. Ingenting er endret for deg heller: hvilket av de to tallene som er feil, er opp til deg å si. Rett dem under temperaturalternativene, så fjernes dette varselet ved neste syklus."
     },
     "comfort_band_contradiction_day_window_empty": {
       "title": "Komforttemperaturene dine motsier hverandre",

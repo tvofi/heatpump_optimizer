@@ -1144,11 +1144,19 @@ def shape_diff(committed, computed, name: str = "") -> list[str]:
     # valve_storage_smart_write false positive (96 targets there, 0 here).
     blind = tuple(root + "[]" for root in sorted(left_empty | right_empty))
     out: list[str] = []
+    may_drift_fixture = name in MAY_DRIFT_ALLOWED
     for path in sorted(set(left) | set(right)):
         if blind and path.startswith(blind):
             continue
         label = path or "<payload>"
         if path not in left or path not in right:
+            # Breach-report leaves are emitted in predictive_info only when a
+            # solved plan breaches a floor (plan_breach.publish_causes). On a
+            # may-drift fixture, BLAS basin noise alone can toggle presence
+            # without any schema change.
+            leaf = path.rsplit(".", 1)[-1].removesuffix("[]")
+            if may_drift_fixture and leaf.endswith(("_breach_c", "_breach_causes")):
+                continue
             side = "the code produces it" if path in right else "the fixture has it"
             out.append(f"{label}: present on one side only ({side})")
         elif left[path] != right[path]:
