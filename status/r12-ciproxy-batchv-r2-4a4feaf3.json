@@ -1,7 +1,10 @@
 {
   "job_id": "r12-ciproxy-batchv-r2-4a4feaf3",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-7",
-  "updated_at": "2026-12-29T17:18:48Z",
-  "note": "claimed"
+  "pushed_refs": [
+    "refs/heads/probe/ci-batchv-4a4feaf3"
+  ],
+  "updated_at": "2026-12-29T17:40:20Z",
+  "note": "FAIL receipt pushed: run.sh & entities.py timed out (~600s), card.mjs missing payload, mypy missing stubs"
 }
