@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/setup_check.py:same_sensor GUARD_OFF 0e2e5c57",
+  "killed_by": "tests/setup_check.py",
+  "old": "            if e.entity[a] != e.entity[b]:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/setup_check.py from rc=0 failed=0 to rc=1 failed=21."
+}

@@ -22,7 +22,7 @@ from .const import TEMPERATURE_UNIT_TO_C, finite_float
 from .entry_config import EntryConfig
 from .inputs import is_flag_domain, normalize_temperature_c, parse_bool, plausible_c, state_power_kw, state_unit, temperature_c
 from .mixing_valve import is_throttling
-from .setup_check import ROLES, SAMPLE_H, Evidence, LiveFigures, measured, review, sensors, speak
+from .setup_check import ROLES, SAMPLE_H, Evidence, LiveFigures, measured, review, sensors_note as sensors, speak
 from .thermal_model import ThermalParameters, on_threshold_kw, probe_install
 
 if TYPE_CHECKING:
@@ -260,8 +260,9 @@ async def async_check_inputs(hass: HomeAssistant, entry: HeatPumpOptimizerConfig
     registry = er.async_get(hass)
     own = {role: found for role, (platform, key, _out) in _OWN.items()
            if (found := registry.async_get_entity_id(platform, const.DOMAIN, f"{entry.entry_id}_{key}"))}
-    entity_ids = sorted({config.get(key) for key in (*ROLES, *_OTHERS.values())} - {None, ""} | set(own.values()))
-    day, rows = round(24 / SAMPLE_H), {entity_id: [] for entity_id in entity_ids}
+    entity_ids: list[str] = sorted({str(v) for key in (*ROLES, *_OTHERS.values()) if (v := config.get(key))} | set(own.values()))
+    day = round(24 / SAMPLE_H)
+    rows: dict[str, list[Any]] = {entity_id: [] for entity_id in entity_ids}
     if "recorder" in hass.config.components:
         for back in range(SPAN.days, 0, -1):
             start = end - timedelta(days=back)

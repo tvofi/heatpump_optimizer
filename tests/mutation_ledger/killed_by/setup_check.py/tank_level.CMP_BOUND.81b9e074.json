@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/setup_check.py:tank_level CMP_BOUND 81b9e074",
+  "killed_by": "tests/setup_check.py",
+  "old": "            verdict = _median(e, \"tank_level\", (\"hot_water\",), e.c[\"hot_water\"] - e.hot_water_min_c, e.tank_kept, lambda m: m < -TANK_BELOW_MIN_K)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`verdict = _median(e, \"tank_level\", (\"hot_water\",), e.c[\"hot_water\"] - e.hot_water_min_c, e.tank_kept, lambda m: m <= -TANK_BELOW_MIN_K)`) took tests/setup_check.py from rc=0 failed=0 to rc=1 failed=1."
+}

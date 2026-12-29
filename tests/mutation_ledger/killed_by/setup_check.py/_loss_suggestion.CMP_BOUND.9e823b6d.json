@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/setup_check.py:_loss_suggestion CMP_BOUND 9e823b6d",
+  "killed_by": "tests/setup_check.py",
+  "old": "    if abs(cand - entered) <= AGREE_TOLERANCE * entered:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if abs(cand - entered) < AGREE_TOLERANCE * entered:`) took tests/setup_check.py from rc=0 failed=0 to rc=1 failed=1."
+}
