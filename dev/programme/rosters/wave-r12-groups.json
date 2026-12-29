@@ -25667,7 +25667,7 @@
    "resume": {
     "stage": "in-progress",
     "branch": "handoff-wip/r12-design-r12-owner-setup-tests-comms",
-    "commit": "5b10b8fcfe38cad8d3a152554838ccafe992655c",
+    "commit": "8b71c99fff010ed550cd61f85632dcf463efa723",
     "last_step": null,
     "next_step": "dispatch fixer.md",
     "pr": 4967,
