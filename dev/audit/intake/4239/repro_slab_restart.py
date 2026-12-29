@@ -101,7 +101,7 @@ async def _settle(coord) -> None:
 def _read(coord) -> tuple[float, float | None, float]:
     state = _ctx_of(coord)._current_state
     battery = (coord.data or {}).get("battery") or {}
-    return round(state.slab_temperature, 3), battery.get("stored_energy_kwh"), coord._house_heat_loss_scale
+    return round(state.slab_temperature, 3), battery.get("stored_energy_kwh"), coord._learned.house_heat_loss_scale
 
 
 async def _arm(path: str, sensed: bool) -> dict:
@@ -118,9 +118,9 @@ async def _arm(path: str, sensed: bool) -> dict:
         dt_util.freeze(T0 + timedelta(minutes=minute))
         await coord.async_refresh()
     # A learned parameter off its default, written by the production save.
-    coord._house_heat_loss_scale = LEARNED_SCALE
-    coord._house_heat_loss_samples = LEARNED_SAMPLES
-    await coord._async_save_thermal_learning()
+    coord._learned.house_heat_loss_scale = LEARNED_SCALE
+    coord._learned.house_heat_loss_samples = LEARNED_SAMPLES
+    await coord._learned.async_save()
     before = _read(coord)
 
     assert await ha_unload_entry(integration, hass, entry)

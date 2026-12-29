@@ -25,7 +25,8 @@ FB="python3 tools/audit/seat/features_block.py"
 n=0
 blk() { # <START> <END> <--prelude args...>: one features.py block
   local s=$1 e=$2; shift 2; n=$((n + 1))
-  $FB "$@" "$s" "$e" >"$T/r$n.log" 2>&1 \
+  $FB --prelude 'from harness import LEARNERS_CODE, learners_of, learn_lower, lower_split' \
+    "$@" "$s" "$e" >"$T/r$n.log" 2>&1 \
     || { echo "block $n ($s) FAILED"; grep -a 'FAIL\|Error' "$T/r$n.log" | head -5 | cut -c1-240; exit 1; }
 }
 # The T4 helpers (_t4_coord and friends) that features.py defines ahead of the sysid blocks.
@@ -50,7 +51,8 @@ blk '# D1-02 hygiene: fire-and-forget tasks are tracked' '# A save that changes 
 blk 'R.section("R8-D2-s2-01 — the capacity bill' '# --- #1512 x #1499: the no-meter arm' \
   "${HARN[@]}" "${COORD[@]}" --prelude 'from heatpump_optimizer import grid_fee as _gf'
 # sysid.adoption_decision and its coordinator caller
-blk '# #1525: the adoption gate lives in one pure function' 'R.section("Actuation routing: every accepted domain' "${SIDP[@]}"
+blk '# #1525: the adoption gate lives in one pure function' 'R.section("Actuation routing: every accepted domain' "${SIDP[@]}" \
+  --prelude "exec('import ast as _p5_ast' + open('tests/features.py').read().split('import ast as _p5_ast',1)[1].split('from heatpump_optimizer import pump_mode as _p5_pump_mode',1)[0])"
 # SystemIdentification.arm's slab gate
 blk '_g1401_plant = ThermalParameters()' 'R.section("#1329: the sysid arm/adopt gate opens' "${SIDP[@]}" \
   --prelude 'NOW = datetime(2026, 2, 1, 12, 0, tzinfo=UTC)' --prelude 'from heatpump_optimizer.sysid import SystemIdentification' \
@@ -79,13 +81,13 @@ def _t2_coord(**config):
 def _t2_count_saves(coord):
     """Record every thermal-learning save, so "it persisted" is observable."""
     coord._t2_saves = []
-    inner = coord._async_save_thermal_learning
+    inner = coord._learned.async_save
 
     async def counted():
-        coord._t2_saves.append(coord._buffer_cooling_rate)
+        coord._t2_saves.append(coord._learned.buffer_cooling_rate)
         return await inner()
 
-    coord._async_save_thermal_learning = counted
+    coord._learned.async_save = counted
 _T2_HOUSE_CFG = {
     "indoor_temp_entity": "sensor.indoor",
     "outdoor_temp_entity": "sensor.outdoor",
@@ -120,8 +122,8 @@ def _t2_house(
     c = _t2_coord(**cfg)
     _t2_count_saves(c)
     previous = replace(_T2_HOUSE_STATE, outdoor_temperature=outdoor)
-    c._last_house_sample = previous
-    c._last_house_sample_time = dt_util.now() - timedelta(hours=hours)
+    c._learned._last_house_sample = previous
+    c._learned._last_house_sample_time = dt_util.now() - timedelta(hours=hours)
     c._current_state = replace(
         previous,
         room_temperature=observed,
@@ -136,7 +138,7 @@ def _t2_drive(coord, method):
     """Run one learner and capture anything that escapes it."""
     coord._t2_escaped = None
     try:
-        _asyncio.run(getattr(coord, method)(coord._close_fabric_interval()))
+        _asyncio.run(getattr(coord._learned, method)(coord._learned._close_interval()))
     except Exception as err:  # noqa: BLE001
         coord._t2_escaped = err
     return coord
@@ -177,7 +179,7 @@ def _fm_plant(coord, flow="15.0", unit="L/min", age_min=1):
         FakeState("2000", last_updated=minutes_ago(1, NOW), unit="W"),
     )
     reader = _fmReader(coord.hass, coord.effective_config, now=lambda: NOW)
-    _fm.observe_water(coord._flow_bias, reader, coord.effective_config)
+    _fm.observe_water(coord._learned.flow_bias, reader, coord.effective_config)
     return coord
 def _fm_spy(coord):
     """The next replay's call to ``simulate_step``: its kwargs and its result."""
@@ -222,7 +224,7 @@ def _fm_replay(
     finally:
         dt_util.freeze(None)
     return seen, coord
-_HOUSE_LEARNER = "_async_learn_house_heat_loss"
+_HOUSE_LEARNER = "_async_learn_house"
 _LOWER_LEARNER = "_async_learn_lower_floor_loss"
 EOF_PRE
 blk '_fm_seen, _fm_coord = _fm_replay(_HOUSE_LEARNER)' '# The precedence rule and the refused-reading paths' \

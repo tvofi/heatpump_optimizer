@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/thermal_learning.py:ThermalLearning.fold_flow_lift GUARD_OFF 8f7d8acb",
+  "killed_by": "tests/features_model.py",
+  "old": "        if split[0] + split[1] < draw_range.power_floor_kw(self._ports.draw(), params) or self._ports.draw_distorted():",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
+}
