@@ -375,7 +375,7 @@ def _read_outlet(reader: Any) -> tuple[Any, bool]:
 
 def _cycle_stop_and_refused(params: ThermalParameters, has_outlet: bool, served: Any, immersion: bool, defrost: bool, wood: bool, fire: bool = False, cooling: bool = False) -> tuple[str | None, bool]:
     stop_reason = "no_valve" if not mixing_valve.is_throttling(params.mixing_valve_mode) else ("no_outlet" if not has_outlet else None)
-    mixed = (served.dhw > 0.0 and params.dhw_combi_tank_enabled) or (served.space > 0.0 and served.dhw > 0.0)
+    mixed = (served.dhw > 0.0 and params.one_store) or (served.space > 0.0 and served.dhw > 0.0)
     return stop_reason, bool(immersion or defrost or params.second_source or mixed or wood or fire or cooling)
 
 

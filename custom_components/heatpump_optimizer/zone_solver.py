@@ -1116,9 +1116,9 @@ def _build_alt_blocks(
     arr = np.asarray(u_init_alt, dtype=np.float64)
     sub = arr[:, list(active_indices)] if arr.ndim == 2 and arr.shape[1] > len(active_indices) else arr
     if sub.shape[0] == n_ctrl:
-        return np.clip(sub, u_lo, u_hi)
+        return np.asarray(np.clip(sub, u_lo, u_hi), dtype=np.float64)
     blocked = np.stack([np.mean(sub[block_of == b], axis=0) for b in range(n_ctrl)])
-    return np.clip(blocked, u_lo, u_hi)
+    return np.asarray(np.clip(blocked, u_lo, u_hi), dtype=np.float64)
 
 
 class _RunTracker:
@@ -1147,7 +1147,8 @@ class _RunTracker:
             self.timed_out = True
             raise _StopForBudget
 
-    def on_iter(self, _xk: np.ndarray) -> None:
+    def on_iter(self, xk: np.ndarray[tuple[int], np.dtype[np.float64]]) -> None:
+        del xk
         self.iters += 1
         every = self.budget.gil_yield_every
         if self.n_zones >= self.budget.gil_yield_min_zones and every > 0 and self.iters % every == 0:
@@ -1181,7 +1182,7 @@ def _run_lbfgs_box(
     best_x: np.ndarray | None = None
     best_f = math.inf
 
-    def fun_and_grad(x: np.ndarray) -> tuple[float, np.ndarray]:
+    def fun_and_grad(x: np.ndarray[tuple[int], np.dtype[np.float64]]) -> tuple[float, np.ndarray]:
         nonlocal best_x, best_f
         tracker.check_budget()
         tracker.evals += 1
@@ -1200,9 +1201,10 @@ def _run_lbfgs_box(
     if rem <= 0 or maxiter <= 0:
         tracker.timed_out = True
         return None, "budget_exhausted"
+    x0_f: np.ndarray[tuple[int], np.dtype[np.float64]] = np.asarray(x0, dtype=np.float64)
     try:
         res = minimize(
-            fun_and_grad, x0, jac=True, method="L-BFGS-B", bounds=bounds,
+            fun_and_grad, x0_f, method="L-BFGS-B", jac=True, bounds=bounds,
             callback=tracker.on_iter, options={"maxiter": maxiter, "maxfun": rem},
         )
         return np.asarray(res.x, dtype=np.float64) if best_x is None else best_x, None

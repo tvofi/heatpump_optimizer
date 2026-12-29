@@ -2020,7 +2020,7 @@ def _tr_emitter_drawn(room):
     """The tank standing loss, kW, carried into ``emitter_learning.make_sample`` at 40 °C."""
     from heatpump_optimizer import emitter_learning
     p = replace(_tr_params(room), two_zone_enabled=False, zone_groups=(), mixing_valve_mode="manual",
-                second_source=False, dhw_combi_tank_enabled=False)
+                second_source=False, one_store=False)
     sample = emitter_learning.make_sample(
         p, 0.0, tank_c=40.0, outlet_c=40.0, rooms_c=(19.0,), outdoor_c=-5.0,
         pump_heat_kw=0.0, pump_on=False, has_heat_meter=True, has_outlet=True)
@@ -12228,7 +12228,7 @@ for _oe_name, _oe_p in (("two zones", _oe_straight), ("one zone", _oe_one)):
 
 _oe_stays = {
     "no_valve": dict(mixing_valve_mode="none"),
-    "combi": dict(dhw_combi_tank_enabled=True), "second_source": dict(second_source=True),
+    "combi": dict(one_store=True), "second_source": dict(second_source=True),
     "emitters_unanswered": dict(upper_floor_emitter=None),
 }
 for _oe_why, _oe_fields in _oe_stays.items():
@@ -13957,7 +13957,7 @@ R.check("empty or missing GroupWatch.read yields length-n None rooms and never r
 # R2 blocker 6: emitter_output honors evidence_stay(p), and cooling voids emitter_learning.
 _p3_stay_cases = [
     _oe_replace(_oe_two, upper_floor_emitter=None, lower_floor_emitter=None, emitter_output=(("upper", 0.5), ("lower", 0.5))),
-    _oe_replace(_oe_two, dhw_combi_tank_enabled=True, emitter_output=(("upper", 0.5), ("lower", 0.5))),
+    _oe_replace(_oe_two, one_store=True, emitter_output=(("upper", 0.5), ("lower", 0.5))),
     _oe_replace(_oe_two, second_source=True, emitter_output=(("upper", 0.5), ("lower", 0.5))),
     _oe_replace(_oe_two, mixing_valve_mode="none", emitter_output=(("upper", 0.5), ("lower", 0.5))),
 ]
@@ -14623,7 +14623,7 @@ _r3_nz_learned = _oe_replace(_p3_nz_b1, emitter_output=(("g0", 0.3), ("g1", 0.3)
 R.check("nzone zone_conductances holds nameplate when second_source, combi, or mixing_valve_mode=none",
         _oe_em.zone_conductances(_r3_nz_learned) != _r3_nz_base
         and _oe_em.zone_conductances(_oe_replace(_r3_nz_learned, second_source=True)) == _r3_nz_base
-        and _oe_em.zone_conductances(_oe_replace(_r3_nz_learned, dhw_combi_tank_enabled=True)) == _r3_nz_base
+        and _oe_em.zone_conductances(_oe_replace(_r3_nz_learned, one_store=True)) == _r3_nz_base
         and _oe_em.zone_conductances(_oe_replace(_r3_nz_learned, mixing_valve_mode="none")) == _r3_nz_base,
         f"base={_r3_nz_base} learned={_oe_em.zone_conductances(_r3_nz_learned)}")
 

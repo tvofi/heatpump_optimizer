@@ -16,7 +16,7 @@ import math
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
-from typing import Any, Literal
+from typing import TYPE_CHECKING, Any, Literal
 from weakref import WeakKeyDictionary
 
 from . import inputs, mixing_valve, off_restore, rooms
@@ -24,6 +24,9 @@ from .const import DOMAIN, MODE_OFF, finite_float
 from .drift import stored_instant, utc_elapsed_seconds
 from .store import QuarantiningStore, load_mapping, save_held
 from .zone_groups import ZoneActuationSlot, ZoneGroupSpec
+
+if TYPE_CHECKING:
+    from .payload import RoomsView
 
 STORE_VERSION = 1
 STORE_SUFFIX = "zone_actuation"
@@ -680,25 +683,67 @@ def controlled_setpoint_entities(owner: Any) -> frozenset[str]:
     return frozenset() if st is None else st.controlled_entities
 
 
+def _last_statuses(owner: Any) -> tuple[ZoneStatus, ...]:
+    st = _RECORDS.get(owner)
+    return () if st is None or st.last_decision is None else st.last_decision.statuses
+
+
 def zone_control_view(owner: Any) -> dict[str, dict[str, Any]]:
     """Compact unrecorded attribute view per slotted zone; ``{}`` when no Stage B slot exists."""
-    st = _RECORDS.get(owner)
-    if st is None or st.last_decision is None or not st.last_decision.statuses:
-        return {}
     return {
         s.group_id: {
-            "entity_id": s.entity_id,
-            "state": s.state,
-            "reason": s.reason,
-            "opening": s.opening,
-            "target_c": s.target_c,
-            "command_c": s.command_c,
-            "override_until": s.override_until,
-            "shadow_days": s.shadow_days,
-            "shadow_gain_days": s.shadow_gain_days,
+            "entity_id": s.entity_id, "state": s.state, "reason": s.reason, "opening": s.opening,
+            "target_c": s.target_c, "command_c": s.command_c, "override_until": s.override_until,
+            "shadow_days": s.shadow_days, "shadow_gain_days": s.shadow_gain_days,
         }
-        for s in st.last_decision.statuses
+        for s in _last_statuses(owner)
     }
+
+
+def _card_mode(state: str, slot: ZoneActuationSlot | None) -> tuple[str, str]:
+    card_state = "watching" if state == "monitor" else state
+    if state == "monitor" or (slot is not None and slot.control_mode != "climate"):
+        return card_state, "monitor_only"
+    return card_state, ("shadow" if card_state == "watching" else "live")
+
+
+def _card_row(
+    s: ZoneStatus,
+    grp: ZoneGroupSpec | None,
+    openings: Sequence[float] | None,
+    times: Sequence[datetime],
+) -> dict[str, Any]:
+    slot = None if grp is None else grp.actuation_slot
+    card_state, mode = _card_mode(s.state, slot)
+    ctrl: dict[str, Any] = {
+        "state": card_state, "mode": mode, "reason": s.reason, "wanted_c": s.target_c,
+        "ceiling_c": s.command_c, "command_c": s.command_c, "person_until": s.override_until,
+    }
+    if card_state == "watching" and mode == "shadow":
+        ctrl["days"], ctrl["window_days"] = s.shadow_gain_days, SHADOW_WINDOW_DAYS
+    if openings and slot is not None and s.target_c is not None and times:
+        lo_c = c3_lower_bound_c(slot, s.target_c)
+        ctrl["ceiling_schedule"] = [
+            {"t": t.isoformat(), "v": round(trv_command_c(float(u), s.target_c, lo_c, slot.max_setpoint_c, band_k=slot.trv_proportional_band_k, step_c=slot.step_c), 2)}
+            for t, u in zip(times, openings)
+        ]
+    return {
+        "group_id": s.group_id, "label": s.group_id if grp is None else grp.label,
+        "temp_c": None, "bypasses_valve": False if grp is None else grp.bypasses_valve, "control": ctrl,
+    }
+
+
+def zone_card_rows(owner: Any) -> RoomsView:
+    """Per-zone card payload ``{"zones": [...]}`` matching the card's ``zoneControlRows``; ``{}`` when inactive."""
+    statuses = _last_statuses(owner)
+    if not statuses:
+        return {}
+    params = getattr(getattr(owner, "model", None), "params", None)
+    by_id: dict[str, ZoneGroupSpec] = {g.group_id: g for g in (getattr(params, "zone_groups", ()) or ())}
+    result = getattr(owner, "last_result", None)
+    sched_map: Mapping[str, Sequence[float]] = getattr(result, "zone_valve_schedule", None) or {}
+    times: Sequence[datetime] = getattr(result, "timestamps", None) or ()
+    return {"zones": [_card_row(s, by_id.get(s.group_id), sched_map.get(s.group_id), times) for s in statuses]}
 
 
 def _bounded_sp(value: Any) -> float | None:

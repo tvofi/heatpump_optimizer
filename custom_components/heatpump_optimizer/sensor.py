@@ -49,7 +49,7 @@ from .entity import DHWEntityMixin as _DHWEntityMixin
 from .entity import HeatPumpOptimizerEntity, action_mode, commanded_power_kw
 from .entity import effective_outdoor, payload_number, zone_setpoint_attributes
 from .entity import ECL110_COMMAND_SLOTS, ECL110_TOPIC_SLOTS, published_displace
-from .entity import PayloadFlagMixin, dhw_split_attributes
+from .entity import PayloadFlagMixin
 from .emitters import slabs
 from .entry_config import EntryConfig
 from . import plan_rows
@@ -1505,7 +1505,7 @@ _PROJECTION = (
 
 # Payload keys a plan sensor of one kind also publishes, merged last and only
 # while truthy (R10-WHY-NOW-WIDGET: absent while none, the card's "no data").
-_EXTRA_KEYS = {"space": ("why_now", "hybrid_source")}
+_EXTRA_KEYS = {"space": ("why_now", "hybrid_source", "zones")}
 
 
 class _PlanSensorBase(HeatPumpOptimizerSensorBase):
@@ -1539,9 +1539,9 @@ class _PlanSensorBase(HeatPumpOptimizerSensorBase):
             # The space plan's current-step drivers (R10-WHY-NOW-WIDGET):
             # card-only, and new at every step.
             "why_now",
-            # The second heat source's diagnostic block (#4001): card-only,
-            # and its per-step lists change at every replan.
-            "hybrid_source",
+            # The second heat source's diagnostic block (#4001) and Stage B per-room view:
+            # card-only, and their per-step lists change at every replan.
+            "hybrid_source", "zones",
         }
     )
     _plan_key: str = ""

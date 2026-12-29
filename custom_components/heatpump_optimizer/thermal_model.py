@@ -48,8 +48,7 @@ from . import cop_law
 from . import mixing_valve
 from . import presets
 from .emitters import (
-    THERMAL_MASS_FLOOR, Floors, House, ZoneEmitters, buffer_capacity, circuit_nodes, circuit_total, emitter_setup, floor_slabs, heated_by,
-    house_emitters, kept_slabs, opened_house, read_fields, split_heat, stepped_nodes, valve_ua,
+    THERMAL_MASS_FLOOR, House, ZoneEmitters, emitter_setup, kept_slabs, opened_house, read_fields, valve_ua,
 )
 from .valve_store import (
     MeteredStep, SecondSource, SourceStep, StepLimits, buffer_charged,
@@ -1233,46 +1232,6 @@ def store_as_two_tanks(config: Mapping[str, Any]) -> dict[str, Any]:
     )
     out["dhw_cooling_rate"] = out["buffer_cooling_rate"]
     return out
-
-
-#: The fields only one topology reads. On two zones every reader takes the
-#: floors' masses and losses instead of the whole house's (D17-s1-03,
-#: D17-s3-02); the two-zone keys' presence is what makes an "auto" config
-#: two-zone, and on one zone nothing reads them (R11-LATE-P2-ZONE-GATE) but
-#: the solar orientation, which weighs the sun on a house forced to one zone
-#: too. They are the two-zone page's whole set (R12 D17-s1-03).
-SINGLE_ZONE_HOUSE_FIELDS: tuple[str, ...] = (
-    const.CONF_HOUSE_THERMAL_MASS,
-    const.CONF_HOUSE_HEAT_LOSS_COEFFICIENT,
-)
-TWO_ZONE_FIELDS: tuple[str, ...] = (
-    const.CONF_UPPER_FLOOR_THERMAL_MASS, const.CONF_LOWER_FLOOR_THERMAL_MASS,
-    const.CONF_UPPER_FLOOR_HEAT_LOSS, const.CONF_LOWER_FLOOR_HEAT_LOSS,
-    const.CONF_INTER_ZONE_TRANSFER, const.CONF_RADIATOR_POWER_FRACTION,
-    const.CONF_UPPER_FLOOR_AREA_RATIO, const.CONF_SOLAR_ORIENTATION_FACTOR,
-)
-
-
-def two_zone_from_config(config: Mapping[str, Any]) -> bool:
-    """Whether the model runs two zones: the one answer every reader takes.
-
-    Two-zone and DHW are inferred from whether their settings are present
-    at all, rather than from a flag, so an entry written before either
-    existed keeps working. The mode key (v4.0.0) is an explicit override
-    on top: presence alone can never turn the model *off*, because an
-    options page saves a value and never removes a zone key. "auto" — the
-    default, so every entry without the key — is the presence rule
-    unchanged; an unknown value is
-    treated as "auto" rather than silently disabling a running model.
-    """
-    two_zone_mode = str(
-        config.get(const.CONF_TWO_ZONE_MODE, const.DEFAULT_TWO_ZONE_MODE)
-    )
-    if two_zone_mode == const.TWO_ZONE_MODE_ON:
-        return True
-    if two_zone_mode == const.TWO_ZONE_MODE_OFF:
-        return False
-    return any(key in config for key in TWO_ZONE_FIELDS)
 
 
 def dhw_enabled_from_config(config: Mapping[str, Any]) -> bool:
@@ -2827,13 +2786,6 @@ class ThermalModel:
     """Thermal model supporting single-zone, two-zone, and DHW operation."""
 
     #: The DHW step's three booked terms, kW (``store_step`` states the rules):
-    #: heat the rating refused (v4.0.5: a trajectory paying for deleted heat
-    #: boils the real tank), heat the inlet floor fabricated (non-zero is a
-    #: conservation bug, and the tests assert it), and the draw actually
-    #: debited, so accounting outside the model balances the step exactly.
-    _step_dhw_refused: float = 0.0
-    _step_dhw_floor_injected: float = 0.0
-    _step_dhw_draw_kw: float = 0.0
     #: The wood tank's draw the last two-zone step used, kW (the coupling estimator's input).
     _step_wood_draw_kw: float = 0.0
     _step_wood_loss_kw: float = 0.0
@@ -2844,14 +2796,13 @@ class ThermalModel:
     #: laws' factor, the emitters' kWh this step, the last metered step.
     _emitter_factor: float = 1.0
     _step_emitter_kwh: float = 0.0
-    _step_house: MeteredStep = MeteredStep()
 
     def __init__(self, params: ThermalParameters) -> None:
         """Initialize the thermal model."""
         self.params = params
-        self._step_buffer_refused = 0.0
-        self._step_wood_refused = 0.0
-        self._step_store_below_refused: float = 0.0
+        self._step_buffer_refused = self._step_wood_refused = self._step_store_below_refused = 0.0
+        self._step_dhw_refused = self._step_dhw_floor_injected = self._step_dhw_draw_kw = 0.0
+        self._step_house = MeteredStep()
         self._last_store_below_refused: np.ndarray | None = None
 
     # ------------------------------------------------------------------

@@ -5716,7 +5716,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         ctx, cooling = _ctx_of(self), pump_arbiter.cooling_mode(self.arbiter_inputs(), self._pump_signals) is not None
         data["heat_pump_power_series"], data["house_power_series"] = _power_windows(self)
         data = {
-            **data, **rooms.published(rooms.readings_of(self), rooms.lift_of(self), zone_actuation.zone_control_view(self)), **_fold_away(self._away_state, ctx._opt_config),
+            **data, **rooms.published(rooms.readings_of(self), rooms.lift_of(self), zone_actuation.zone_control_view(self)), **zone_actuation.zone_card_rows(self), **_fold_away(self._away_state, ctx._opt_config),
             **_energy_totals_view(self._energy_totals), **wood_fuel_price(ctx._config),
             **hybrid_source.coordinator_payload(
                 ctx._config, flags=hybrid_source.flags_of(self), observed_state=hybrid_source.observed(self), reader_of=lambda: _live_reader(self),

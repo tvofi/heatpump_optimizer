@@ -14,7 +14,8 @@ import math
 import time
 from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Any
+from types import SimpleNamespace
+from typing import TYPE_CHECKING, Any, cast
 
 import numpy as np
 from scipy.optimize import minimize
@@ -22,8 +23,8 @@ from scipy.optimize import minimize
 from . import cop_law
 from .batchmath import rounded_hinge
 from .const import WOOD_TANK_MAX_TEMP, WOOD_TANK_MIN_MARGIN
+from .emitters import BENT_MIN_K, buffer_capacity, zone_conductances
 from .valve_store import (
-    BENT_MIN_K,
     CHARGE_OFFSET_MIN_K,
     CLOSED_THERMOSTAT_PART,
     EMITTER_EXPONENT,
@@ -31,13 +32,11 @@ from .valve_store import (
     SecondSource,
     SourceStep,
     StepLimits,
-    buffer_capacity,
     charging_outlet_c,
     coupling_phi,
     coupling_spread_k,
     direct_limits,
     tanks_coupled,
-    valve_ua,
 )
 from .zone_groups import ZoneArrays, zone_arrays, zone_temperatures
 from .zone_physics import StepOperators, _Horizon, nzone_setup
@@ -45,6 +44,7 @@ from .zone_solver import zone_table
 
 if TYPE_CHECKING:
     from .thermal_model import ThermalModel, ThermalParameters, ThermalState, WeatherSeries
+    from .zone_solver import ZoneStageBInputs
 
 _SOFTMIN_K: float = 0.05
 _LSE_TAU_KW: float = 0.02
@@ -416,7 +416,7 @@ def build_adjoint_context(
     steps_per_block = max(1, round(max(dt_hours, dt_valve_hours) / dt_hours))
     block_of = np.arange(n_steps, dtype=np.intp) // steps_per_block
     n_ctrl = int(block_of[-1]) + 1 if n_steps else 0
-    ua_open = (valve_ua(p) * zones.emitter_share).astype(np.float64)
+    ua_open = np.asarray(zone_conductances(p), dtype=np.float64)
     leak = np.full(k, float(zone_leakage)) if np.ndim(zone_leakage) == 0 else np.asarray(zone_leakage, dtype=np.float64)
     air, slab = zone_temperatures(p, start)
     x0 = np.concatenate([air, slab[ops.slabs]]).astype(np.float64)
@@ -962,3 +962,120 @@ def solve_joint_adjoint(
     except _DeadlineReached:
         sol, fval = runner.best_x, runner.best_val
     return sol[:n].copy(), sol[n:].reshape(n_ctrl, k).copy(), fval, runner.evals
+
+
+def _sharp_objective(
+    model: ThermalModel,
+    start: ThermalState,
+    weather: WeatherSeries,
+    ctx: AdjointContext,
+    obj: AdjointObjective,
+    valve_targets: Sequence[float | None] | np.ndarray | None,
+    step_hours: Sequence[float] | np.ndarray | None,
+    power: np.ndarray,
+    u_full: np.ndarray,
+) -> float:
+    from .zone_physics import simulate_nzone
+
+    p_vec = np.asarray(power, dtype=np.float64)
+    q_hp = (p_vec * np.asarray(ctx.base_cop, dtype=np.float64))[None, :]
+
+    def _pump_heat(step: int, _buf: np.ndarray, _lim: Any) -> np.ndarray:
+        return np.asarray(q_hp[:, step], dtype=np.float64)
+
+    run = simulate_nzone(
+        model, start, _pump_heat, weather, (1, ctx.n_steps), ctx.dt_outer,
+        valve_targets=valve_targets, hours=step_hours, limits=ctx.limits,
+        zone_open=np.asarray(u_full, dtype=np.float64),
+    )
+    air = run.air[0, :, 1:].T
+    cost = float(np.sum(p_vec * obj.energy_prices * ctx.dt_outer)) * obj.price_weight
+    lo_b, hi_b = np.maximum(0.0, obj.min_c - air), np.maximum(0.0, air - obj.max_c)
+    pull = np.maximum(0.0, obj.target_c - air) / np.maximum(obj.comfort_band_c, 1.0)
+    cw = ctx.cost_weights[None, :]
+    comfort = float(np.sum(cw * (
+        obj.breach_price * (lo_b + hi_b) + lo_b * lo_b + hi_b * hi_b + obj.pull_weight * pull * pull
+    ))) * obj.comfort_weight
+    return cost + comfort
+
+
+def _as_nk(arr: np.ndarray, n: int, k: int) -> np.ndarray:
+    a = np.asarray(arr, dtype=np.float64)
+    if a.shape == (n, k):
+        return a.copy()
+    if a.shape == (k, n):
+        return a.T.copy()
+    return np.broadcast_to(a.reshape(n, 1), (n, k)).copy()
+
+
+def _zone_comfort_arrays(
+    p: ThermalParameters,
+    n: int,
+    targets: np.ndarray,
+    min_bounds: np.ndarray,
+    max_bounds: np.ndarray,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    k = len(p.zone_groups)
+    tgt, lo, hi = _as_nk(targets, n, k), _as_nk(min_bounds, n, k), _as_nk(max_bounds, n, k)
+    for idx, grp in enumerate(p.zone_groups):
+        lo[:, idx] = lo[:, idx] if grp.comfort_min_c is None else grp.comfort_min_c
+        hi[:, idx] = hi[:, idx] if grp.comfort_max_c is None else grp.comfort_max_c
+        tgt[:, idx] = tgt[:, idx] if grp.comfort_day_c is None else grp.comfort_day_c
+    return tgt, lo, hi
+
+
+def default_stage_b_inputs(
+    model: ThermalModel,
+    start: ThermalState,
+    weather: WeatherSeries,
+    prices: np.ndarray,
+    targets: np.ndarray,
+    min_bounds: np.ndarray,
+    max_bounds: np.ndarray,
+    dt_hours: float,
+    *,
+    comfort_weight: float = 10.0,
+    price_weight: float = 1.0,
+    valve_targets: Sequence[float | None] | np.ndarray | None = None,
+    step_hours: Sequence[float] | np.ndarray | None = None,
+    p_init: np.ndarray | None = None,
+    p_bounds: Sequence[tuple[float, float]] | None = None,
+) -> ZoneStageBInputs | None:
+    """Build ``ZoneStageBInputs`` backed by ``zone_adjoint`` iff any zone has an active ``climate`` slot."""
+    from .zone_solver import AdjointObjective as SolverAdjointObjective
+    from .zone_solver import ZoneStageBInputs, control_specs_from_groups
+
+    p = model.params
+    if not p.nzone_active or not any(
+        g.actuation_slot is not None and g.actuation_slot.control_mode == "climate" for g in p.zone_groups
+    ):
+        return None
+    n, k = len(prices), len(p.zone_groups)
+    ctx = build_adjoint_context(
+        model, start, weather, n, dt_hours, valve_targets=valve_targets, hours=step_hours, dt_valve_hours=dt_hours,
+    )
+    tgt, lo, hi = _zone_comfort_arrays(p, n, targets, min_bounds, max_bounds)
+    obj = AdjointObjective(
+        energy_prices=np.asarray(prices, dtype=np.float64),
+        target_c=tgt, min_c=lo, max_c=hi, comfort_band_c=np.maximum(tgt - lo, 1.0),
+        comfort_weight=comfort_weight, price_weight=price_weight,
+    )
+    u_alt: np.ndarray | None = None
+    if p_init is not None and p_bounds is not None and n > 0:
+        _, u_alt, _, _ = solve_joint_adjoint(
+            ctx, obj, p_init, np.full((n, k), 0.75, dtype=np.float64), p_bounds, [(0.0, 1.0)] * (n * k), maxiter=2,
+        )
+    adapter = cast(
+        SolverAdjointObjective,
+        SimpleNamespace(
+            value_and_grad=lambda power, u_full: evaluate_smooth_and_grad(ctx, obj, power, u_full),
+            sharp_value=lambda power, u_full: _sharp_objective(
+                model, start, weather, ctx, obj, valve_targets, step_hours, power, u_full
+            ),
+        ),
+    )
+    return ZoneStageBInputs(
+        adjoint=adapter,
+        controls=control_specs_from_groups(p.zone_groups),
+        u_init_alt=u_alt,
+    )

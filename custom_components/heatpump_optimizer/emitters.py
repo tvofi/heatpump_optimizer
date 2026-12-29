@@ -47,10 +47,6 @@ RADIATOR_AT_30_K = 0.515
 FAN_AT_30_K = 0.6
 #: A slab too weak for the wanted output is met by at most this many times that output.
 SERIES_CAP = 4.0
-#: The hottest flow the plan may ask of a valve with a floor circuit behind it, degC.
-FLOOR_FLOW_MAX_C = 45.0
-#: The hottest flow the plan may ask of a valve with only non-floor circuits behind it, degC.
-RADIATOR_FLOW_MAX_C = 55.0
 #: A heated floor per m2: its slab's mass, kWh/K, and what that passes on to the room, kW/K.
 SLAB_MASS_PER_M2 = 0.045
 SLAB_TRANSFER_PER_M2 = 0.010
@@ -72,11 +68,6 @@ LAWS: dict[str, Law] = {
     EMITTER_FLOOR: Law(FLOOR_DESIGN_DELTA_T_K, 0.0, SLAB_TRANSFER_PER_M2, "m²"),
     EMITTER_FAN_CONVECTORS: Law(FAN_DESIGN_DELTA_T_K, 0.0, FAN_AT_30_K / REFERENCE_EXCESS_K, "kW"),
 }
-#: Repetitions that solve a steady state on a bent output. Each leaves about a quarter of
-#: the error or less, so eight leave under a hundred-thousandth of a kelvin.
-BENT_REPEATS = 8
-#: The curve on a bent output is found when a Newton step moves it by less than this, K.
-CURVE_STEP_K = 1e-6
 #: Under this excess, K, a bent circuit counts as straight where a conductance is divided by.
 BENT_MIN_K = 0.1
 #: The least mass a store may have, kWh/K: the steps divide by it.
@@ -337,11 +328,6 @@ def modelled_slabs(p: ThermalParameters, unsensed: bool) -> list[str]:
     return [field for field in slab_fields(p) if unsensed or field not in read_fields(p)]
 
 
-def stepped_nodes(floors: Floors, air: tuple[Any, Any], nodes: tuple[Any, Any], rates: tuple[Any, Any], dt_hours: float) -> list[Any]:
-    """What the two floors' circuits heat after a step of ``rates``: each slab moved on, else the floor's ``air`` as it now is."""
-    return [now if slab is None else node + rate * dt_hours for slab, now, node, rate in zip(floors, air, nodes, rates)]
-
-
 def kept_slabs(floors: Floors, nodes: tuple[Any, Any], held: Any) -> tuple[Any, Any]:
     """The two floors' slabs of what their circuits heat, as the state and the tracks keep them, ``(slab, upper_slab)``:
     the first is the lower floor's, or the upper's where only that exists, and ``held`` where there is none."""
@@ -432,7 +418,7 @@ def evidence_stay(p: ThermalParameters) -> str | None:
     return next((why for why, stays in (
         ("no_valve", not mixing_valve.is_throttling(p.mixing_valve_mode)),
         ("zone_groups", p.nzone_active),
-        ("combi", p.dhw_combi_tank_enabled),
+        ("combi", p.one_store),
         ("second_source", p.second_source),
         ("emitters_unanswered", p.two_zone_enabled and bool(unanswered)),
         ("several_kinds", any(len(zone) > 1 for zone in zone_entries(p))),
@@ -605,12 +591,6 @@ def opened_house(p: ThermalParameters, state: ThermalState) -> tuple[House, Ther
     return house, with_upper_slab(house.floors, state)
 
 
-def heated_by(house: House, air: tuple[Any, ...], nodes: tuple[Any, ...]) -> list[Any]:
-    """The temperature each circuit heats: its zone's air, or its slab in ``nodes`` (:func:`circuit_nodes`)."""
-    temps = air + nodes
-    return [temps[k] for k in house.places]
-
-
 def zone_heat(house: House, heats: Any) -> tuple[list[Any], list[Any]]:
     """The circuits' ``heats``, kW, as each zone gets them: all of it, and what of it heats the
     air beside a slab, 0 where the zone's circuits heat one thing."""
@@ -625,11 +605,6 @@ def zone_heat(house: House, heats: Any) -> tuple[list[Any], list[Any]]:
     return every, beside
 
 
-def split_heat(house: House, heats: list[Any]) -> tuple[list[Any], list[Any] | None]:
-    """:func:`zone_heat` for a step: None where no circuit heats the air beside a slab."""
-    return (heats, None) if house.alone else zone_heat(house, heats)
-
-
 def zone_conductances(p: ThermalParameters) -> list[float]:
     """Each zone's conductance behind a valve, kW/K, in the zones' order: learned
     conductances or shares of the nameplate total for groups, or the sum of its circuits.
@@ -638,7 +613,7 @@ def zone_conductances(p: ThermalParameters) -> list[float]:
     if p.nzone_active:
         weights = [group.emitter_share for group in p.zone_groups]
         total_w = sum(weights)
-        learned = dict(p.emitter_output) if mixing_valve.is_throttling(p.mixing_valve_mode) and not p.dhw_combi_tank_enabled and not p.second_source else {}
+        learned = dict(p.emitter_output) if mixing_valve.is_throttling(p.mixing_valve_mode) and not p.one_store and not p.second_source else {}
         moves = dict(p.zone_water_moves)
         open_parts = dict(p.zone_open_parts)
         if not learned and total_w <= 0.0:

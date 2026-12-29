@@ -20697,7 +20697,7 @@ const cardOwner = (name) => { try { return fn(name); } catch (_) { return () => 
     !html(baseNoZones).includes("zone-control"));
 
   const zStates = structuredClone(slotStates);
-  const t0 = Date.parse(plan.space_plan.forecast[0].t);
+  const t0 = FROZEN;
   zStates[DEFAULT_SPACE].attributes.zones = [
     { group_id: "living", label: "Living", temp_c: 21.1, bypasses_valve: true,
       control: { state: "planned", mode: "live", wanted_c: 21.0, ceiling_c: 21.5,

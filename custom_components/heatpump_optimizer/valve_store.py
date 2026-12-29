@@ -24,10 +24,7 @@ from .const import (
     CONF_PUMP_INLET, CONF_TANK_COUPLING, PUMP_INLET_JOINING_PIPE, PUMP_INLETS, TANK_COUPLING_JOINED, TANK_COUPLINGS,
     TOPOLOGY_TWO_TANK_4WAY, WOOD_TANK_MAX_TEMP, WOOD_TANK_MIN_MARGIN,
 )
-from .emitters import (
-    BENT_MIN_K, BENT_REPEATS, CURVE_STEP_K, FLOOR_FLOW_MAX_C, RADIATOR_FLOW_MAX_C, REFERENCE_EXCESS_K, Circuit, House, bent, buffer_capacity, circuit_nodes, circuit_total,
-    emitter_circuits, heated_by, house_emitters, kept_slabs, slabs, through_slabs, valve_ua as valve_ua, zone_conductances, zone_heat,
-)
+from .emitters import House, bent, buffer_capacity, circuit_total, valve_ua as valve_ua, zone_conductances
 from .zone_groups import (
     ZoneArrays, sum_circuits, sum_groups, with_zone_temperatures, zone_arrays, zone_loss, zone_temperatures,
 )
@@ -228,10 +225,6 @@ class StepLimits(NamedTuple):
     need_c: float = -math.inf
 
 
-def limits_at(limits: StepLimits | None, need_c: Any, i: int) -> StepLimits | None:
-    """A trajectory's limits at step i, where a combi store's cycle may ask for a temperature of its own."""
-    return None if limits is None else limits._replace(need_c=float(need_c[i]))
-
 
 def direct_limits(p: ThermalParameters, dt_hours: float, held: bool = True, house: House | None = None) -> StepLimits:
     """What bounds an unvalved plant's delivery, taken once per trajectory:
@@ -287,33 +280,45 @@ def tank_bounded_draw(
     return least(drawn, most(available, 0.0))
 
 
+class DrawingCircuit(NamedTuple):
+    """One emitter circuit behind the valve: conductance (kW/K), curve cap, heated node (°C), bend exponent."""
+
+    ua: float
+    top_c: float
+    node_c: float
+    bend: float = 0.0
+
+
 def _valve_draw_circuits(
     model: "ThermalModel", state: ThermalState, outdoor_temp: float,
-    wind_speed: float, precipitation: float,
-) -> list[tuple[float, float, float]]:
-    """Each emitter circuit behind the valve as ``(ua kW/K, the highest
-    water temperature it sees, the zone it heats)``, at the configured
+    wind_speed: float, precipitation: float, house: House | None = None,
+) -> list[DrawingCircuit]:
+    """Each emitter circuit behind the valve as :class:`DrawingCircuit`, at the configured
     curve: the circuits ``nzone_valve_delivery`` draws through (a direct
     circuit sees raw tank water, so no curve caps it)."""
+    del house
     p = model.params
     zones = zone_arrays(p.zones)
     ua_k = np.array(zone_conductances(p), dtype=np.float64)
     flow = nzone_flow_set(
         p, zone_loss(model, [wind_speed], [precipitation]), [outdoor_temp], None)[0]
-    return list(zip(
-        ua_k.tolist(), np.where(zones.bypasses_valve, math.inf, flow).tolist(),
-        zones.node(*zone_temperatures(p, state)).tolist()))
+    return [
+        DrawingCircuit(float(ua), float(top), float(node), 0.0)
+        for ua, top, node in zip(
+            ua_k.tolist(), np.where(zones.bypasses_valve, math.inf, flow).tolist(),
+            zones.node(*zone_temperatures(p, state)).tolist())
+    ]
 
 
-def _circuit_draw(circuits: list[tuple[float, float, float]], tank: float) -> float:
+def _circuit_draw(circuits: Sequence[DrawingCircuit], tank: float) -> float:
     """What the circuits draw from a tank at ``tank`` degC, kW."""
-    return float(sum(bent(ua * max(0.0, min(tank, top) - node), min(tank, top) - node, bend) for ua, top, node, bend in circuits))
+    return float(sum(bent(c.ua * max(0.0, min(tank, c.top_c) - c.node_c), min(tank, c.top_c) - c.node_c, c.bend) for c in circuits))
 
 
 def valve_hold_temperature(
     model: "ThermalModel", state: ThermalState, need_kw: float,
     outdoor_temp: float, wind_speed: float, precipitation: float, house: House | None = None,
-    circuits: list[tuple[float, float, float]] | None = None,
+    circuits: Sequence[DrawingCircuit] | None = None,
 ) -> float:
     """The lowest tank temperature whose draw behind the valve is ``need_kw``.
 
@@ -341,7 +346,7 @@ def valve_hold_temperature(
     for _ in range(50):
         middle = 0.5 * (low + high)
         low, high = (middle, high) if _circuit_draw(circuits, middle) < need_kw else (low, middle)
-    return high
+    return float(high)
 
 
 def valve_top_draw(
@@ -854,7 +859,7 @@ def _nzone_steady(
 
 def _settled_groups(
     model: "ThermalModel", state: ThermalState, weather0: tuple[float, float, float, float],
-    circuits: list[tuple[float, float, float]] | None, level: float,
+    circuits: Sequence[DrawingCircuit] | None, level: float,
 ) -> tuple[ThermalState, float]:
     """``settled_floors``' steady state of the zone groups at ``level``, and the
     heat their emitters get: a tank there behind ``circuits``, or that many kW shared out.
@@ -875,15 +880,15 @@ def _settled_groups(
 
 
 def _nzone_top_equilibrium(
-    model: "ThermalModel", state: ThermalState, circuits: list[tuple[float, float, float]],
+    model: "ThermalModel", state: ThermalState, circuits: Sequence[DrawingCircuit],
     outdoor_temp: float, zone_loss_kw_k: np.ndarray, solar_radiation: float,
 ) -> ThermalState | None:
     """:func:`valve_top_equilibrium` for the zone groups: one linear solve of
     their steady balance with each circuit at its own top."""
     p = model.params
     zones = zone_arrays(p.zones)
-    ua = np.array([ua_k for ua_k, _, _ in circuits])
-    top = np.minimum([top_k for _, top_k, _ in circuits], p.buffer_charge_max_c)
+    ua = np.array([c.ua for c in circuits])
+    top = np.minimum([c.top_c for c in circuits], p.buffer_charge_max_c)
     air, slab = _nzone_steady(model, state, zone_loss_kw_k, outdoor_temp, solar_radiation, ua, top)
     if np.any((ua > 0.0) & (zones.node(air, slab) >= top)):
         return None
@@ -954,8 +959,6 @@ def nzone_valve_delivery(
 
 #: Closed-thermostat residual conductance fraction for passive TRV heads with exposed risers.
 CLOSED_THERMOSTAT_PART: float = 0.1
-#: Softplus floor for the bent radiator law (kelvin), keeping d q / d(Delta T) finite at Delta T = 0.
-BENT_MIN_K: float = 0.1
 #: Radiator emission exponent beta_k and reference Delta T (kelvin).
 EMITTER_EXPONENT: float = 0.3
 EMITTER_REF_DT_K: float = 30.0
@@ -1024,20 +1027,6 @@ class ValveCurveShift:
             return 0.0
         return self.shift_k
 
-
-def shifted_flow_set(flow: Any, p: ThermalParameters, rooms: Sequence[Any], target: float | None = None) -> Any:
-    """Apply ``p.valve_curve_shift_k`` only on steps where every room is below ``target``."""
-    shift = p.valve_curve_shift_k
-    if shift == 0.0 or p.mixing_valve_mode not in (mixing_valve.MODE_MANUAL, mixing_valve.MODE_SMART_READ):
-        return flow
-    goal = (p.mixing_valve_target or p.comfort_ceiling) if target is None else target
-    cap = p.buffer_max_temp
-    if any(isinstance(r, np.ndarray) for r in rooms):
-        under = np.logical_and.reduce([np.asarray(r) < goal for r in rooms])
-        return np.where(under, np.minimum(cap, flow + shift), flow)
-    if rooms and all(r < goal for r in rooms):
-        return min(cap, flow + shift)
-    return flow
 
 
 def observe_valve_shift(

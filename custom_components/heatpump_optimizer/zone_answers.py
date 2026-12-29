@@ -156,16 +156,19 @@ def answers_of(config: Mapping[str, Any]) -> tuple[ZoneAnswer, ...]:
 
 def split_group_answers(answers: Sequence[ZoneAnswer], at: int) -> tuple[ZoneAnswer, ...]:
     """Split a multi-room group at ``at`` into 1-room groups, keeping the first id/history."""
+    from .entry_config import rooms_to_zone_groups
+
     target = answers[at]
     if len(target.rooms) <= 1:
         return tuple(answers)
     taken = {a.label.casefold() for a in answers}
+    seeded = rooms_to_zone_groups(target.rooms)
     pieces: list[ZoneAnswer] = []
-    for idx, room in enumerate(target.rooms):
+    for idx, (room, spec) in enumerate(zip(target.rooms, seeded)):
         if idx == 0:
             pieces.append(target._replace(rooms=(room,), control_mode=CONTROL_MODE_MONITOR, graduate_to_live=False))
             continue
-        stem = room.split(".", 1)[-1].replace("_", " ").strip().title() or f"Room {idx + 1}"
+        stem = spec.label or f"Room {idx + 1}"
         label = next(
             cand for cand in (stem, *(f"{stem} {n}" for n in range(2, ZONE_GROUPS_MAX + 2)))
             if cand.casefold() not in taken

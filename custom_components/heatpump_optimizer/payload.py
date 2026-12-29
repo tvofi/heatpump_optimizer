@@ -1140,6 +1140,7 @@ class Rooms(TypedDict, total=False):
 
 class RoomsView(TypedDict, total=False):
     rooms: Rooms
+    zones: list[dict[str, Any]]
 
 
 class MixingValveView(TypedDict, total=False):

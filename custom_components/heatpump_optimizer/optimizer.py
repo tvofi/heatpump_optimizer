@@ -134,7 +134,7 @@ from .thermal_model import (
     power_for_heat_kw,
     added_power_for_heat_per_cop_kw,
 )
-from .emitters import House, house_emitters, opened_house
+from .emitters import house_emitters, opened_house
 from .valve_store import (
     HELD_BISECTIONS, SecondSource, buffer_loss_kw, cap_deferred_cost, end_price, fuel_cost, fuel_report, priced_source,
     settled_floors, source_planned_sek, valve_charge_demand, valve_hold_temperature, valve_top_draw, valve_top_equilibrium,
@@ -155,6 +155,7 @@ from .tariff import (
 from .dhw_schedule import weekdays_before_steps
 from . import duty_legs, plan_breach, runs
 from .lockstep import evaluations_in_order, ranked_starts, run_in_order, run_sequentially, run_together, scored_outcomes
+from .zone_adjoint import default_stage_b_inputs
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -1220,7 +1221,7 @@ def _thermostat_demand(
         model, state, target, (outdoor_temp, wind_speed, precipitation, solar_radiation), dt)
     if mixing_valve.is_throttling(p.mixing_valve_mode):
         return valve_charge_demand(
-            model, state, need, outdoor_temp, wind_speed, precipitation, dt, house
+            model, state, need, outdoor_temp, wind_speed, precipitation, dt
         )
     if p.several_zones:
         need += max(0.0, buffer_loss_kw(p, state.buffer_tank_temperature))
@@ -5342,7 +5343,8 @@ class HeatPumpOptimizer:
             status = f"failed ({e})"
 
         optimal_power, zone_valve_schedule, status, sb_obj = maybe_solve_stage_b(
-            self.model.params, optimal_power, bounds, h.dt, status, h.zone_stage_b,
+            self.model.params, optimal_power, bounds, h.dt, status,
+            h.zone_stage_b if h.zone_stage_b is not None else default_stage_b_inputs(self.model, h.initial_state, ref.weather, h.prices, h.comfort_targets, h.temp_min_bounds, h.temp_max_bounds, h.dt, comfort_weight=self.config.comfort_weight, price_weight=self.config.price_weight, valve_targets=h.valve_targets, step_hours=h.step_hours, p_init=optimal_power, p_bounds=bounds),
             p_min=ref.p_min, p_max=ref.p_max, clamp_levels=self.config.clamp_planned_levels,
             project_power=project_planned_levels)
         heat_space = _shipped_and_received(self, optimal_power, None, None)[2]
@@ -5356,10 +5358,10 @@ class HeatPumpOptimizer:
             space_power=optimal_power,
             status=status,
             objective_value=float(achieved.total) if sb_obj is None else sb_obj,
-            trajectories=tuple(zones),
-            buffer_temps=buffer_temps,
-            wood_temps=wood_temps,
-            source_kw=source_kw,
+            trajectories=walk,
+            buffer_temps=walk.buffer,
+            wood_temps=walk.wood,
+            source_kw=walk.source,
             zone_walk=simulate_zone_walk(self.model, h.initial_state, heat_space, _with_dhw_power(ref.weather, None, self.model, space_power_kw=heat_space[None]), h.dt, h.valve_targets, h.step_hours),
             zone_valve_schedule=zone_valve_schedule,
             end=self._replay_end_state(h.initial_state, optimal_power, ref.weather, h.dt, valve_targets=h.valve_targets),
