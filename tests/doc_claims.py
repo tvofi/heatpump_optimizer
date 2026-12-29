@@ -114,7 +114,7 @@ def ecl110_topic_defaults() -> dict[str, str]:
         const.CONF_ECL110_COMMAND_TOPIC,
         const.CONF_ECL110_STATE_TOPIC,
     )
-    return {row.key: row.default for row in config_flow._OPTION_FIELDS if row.key in keys}
+    return {row.key: row.default.fallback for row in config_flow._OPTION_FIELDS if row.key in keys}
 
 
 def manifest_requirement_names() -> list[str]:
@@ -4756,6 +4756,8 @@ def surface_sources(services: dict | None = None) -> list[dict]:
         add("option_page", page.step, titles.get(page.step, page.label))
     opt_steps = _EN_STRINGS["options"]["step"]
     for f in config_flow._OPTION_FIELDS:
+        if f.when is config_flow._valve_without_wood:
+            continue  # the wood row's key, shown under the valve: one surface
         # A `_Suggested` default renders its stored value, else its literal fallback: the fallback is the default a
         # fresh entry shows, so its Default cell is compared like any literal's (carry from r10-min-power-floor).
         d = f.default.fallback if isinstance(f.default, config_flow._Suggested) else f.default
@@ -4970,7 +4972,7 @@ def check_surface_coverage() -> None:
     # A `_Suggested` default's fallback is the default a fresh entry shows; read as <computed>, its Default cell
     # would be compared against nothing (fix review of r10-user-docs-verify, block 2).
     suggested = {f.key: f.default.fallback for f in config_flow._OPTION_FIELDS
-                 if isinstance(f.default, config_flow._Suggested)}
+                 if isinstance(f.default, config_flow._Suggested) and f.default.fallback is not None}
     by_id = {r["id"]: r["value"] for r in rows if r["class"] == "option"}
     R.check("every _Suggested option enumerates its fallback as its default, never <computed> (anchor: one exists)",
             bool(suggested) and all(by_id.get(k) == v and v != _COMPUTED for k, v in suggested.items()),
@@ -5241,6 +5243,11 @@ def wood_mix_probe_text_gaps(rel: str, cat: dict) -> list:
     descs = {key: [n["data_description"][key].casefold() for n in _json_dicts(cat)
                    if isinstance(n.get("data_description"), dict) and key in n["data_description"]]
              for key in ("buffer_tank_temp_entity", "valve_outlet_temp_entity")}
+    # The valve section's outlet field shows only without wood: no mix to describe there.
+    valve = cat.get("options", {}).get("step", {}).get("building", {}).get("sections", {}).get("valve", {})
+    under_valve = valve.get("data_description", {}).get("valve_outlet_temp_entity", "").casefold()
+    if under_valve in descs["valve_outlet_temp_entity"]:
+        descs["valve_outlet_temp_entity"].remove(under_valve)
     two, wood, buf = (t.casefold() for t in terms or ("", "", ""))
     return [(rel, what) for what, ok in (
         ("no terms for language %r" % lang, terms is not None),

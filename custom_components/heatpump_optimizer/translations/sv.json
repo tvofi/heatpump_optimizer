@@ -213,7 +213,7 @@
           "dhw_windows": "Tider då varmvatten måste finnas, t.ex. 06:00-08:30, 17:00-22:00. Olika dagar kan få olika tider med en dagväljare: \"weekdays 06:00-08:30, weekend 08:00-09:30\" eller \"Mo 05:30-07:00, Tu-Fr 06:00-08:00, Sa,Su 08:00-09:30\". Utan väljare gäller tiderna varje dag.",
           "dhw_min_temperature": "Temperaturen planen siktar på att beredaren når under perioderna ovan. Runt 45 °C räcker för en vanlig dusch.",
           "dhw_idle_min_temperature": "Hur kall beredaren får bli utanför dessa perioder. Lägre sparar mer. Standardvärdet motsvarar ungefär rumstemperatur, alltså att ingen energi alls läggs på beredaren.",
-          "dhw_setpoint": "En övre gräns för laddning, inte ett mål. Före varje varmvattenperiod värms beredaren till den temperatur som den väntade varmvattenanvändningen kräver, mellan Varmvattentemperatur du behöver och den här gränsen; den fylls högre än så bara när det lönar sig att lagra extra billig värme. Legionellacykeln är undantaget och kan ta beredaren över den här gränsen.",
+          "dhw_setpoint": "En övre gräns för laddning, inte ett mål. Före varje varmvattenperiod värms beredaren till den temperatur som den väntade varmvattenanvändningen kräver, mellan Varmvattentemperatur du behöver och den här gränsen; den fylls högre än så bara när det lönar sig att lagra extra billig värme. Legionellacykeln är undantaget och kan ta beredaren över den här gränsen. I en kombitank ger gränsen också vika när värmen, eller Varmvattentemperatur du behöver, kräver en varmare tank.",
           "dhw_tank_volume": "Liter. En större beredare lagrar mer billig el och kan hoppa över fler dyra timmar.",
           "dhw_daily_consumption": "Ungefär hur många liter varmvatten hushållet använder per dygn. Används för att räkna ut hur mycket som behöver lagras före varje period.",
           "dhw_cooling_rate": "Hur snabbt beredaren svalnar när ingen använder varmvatten, mätt vid 45 °C i ett 20-gradigt rum. Detta är bara en startpunkt: integrationen mäter beredarens faktiska avsvalning och justerar värdet automatiskt. En beredare som håller värmen väl kan laddas längre i förväg, så att mer av uppvärmningen hamnar på billiga timmar. Ändrar du värdet börjar inlärningen om från det nya värdet.",
@@ -271,7 +271,7 @@
           "solar_radiation_entity": "Valfritt. Solinstrålning i W/m² uppmätt vid ditt hus. Den talar om för optimeringen hur mycket solvärme huset får just nu, vilket används för aktuellt tillstånd och för inlärning. Väntad sol senare på dagen kommer från Källa för solinstrålning, inte från den här givaren.",
           "solar_forecast_source": "Var solinstrålningen ska hämtas ifrån. \"Väderentitet\" använder din väderintegration, som ofta inte publicerar solinstrålning alls. \"Open-Meteo\" hämtar en kostnadsfri prognos för platsen nedan; inget konto behövs.",
           "solar_location": "Koordinat som används för Open-Meteos solinstrålningsprognos. Utgår från Home Assistants hemposition. Används bara när källan är Open-Meteo.",
-          "floor_return_temp_entity": "Valfri. En givare i själva golvslingan (på en nedervåning med radiatorer, i radiatorkretsen): vattnet som kommer tillbaka från den kretsen, efter ackumulatortank eller shuntventil. Den används för att uppskatta hur mycket värme den kretsen håller. Använd inte värmepumpens egen returgivare: i en anläggning med ackumulatortank mäter den värmepumpens krets, långt varmare än den kretsen, och planen skulle tro att den redan är full och inte planera någon värme. Ett värde mer än 12 K över rummet ignoreras och ger ett reparationsmeddelande. Lämna tomt om det inte finns någon givare i den kretsen.",
+          "floor_return_temp_entity": "Valfri. En givare i själva golvslingan (på en nedervåning med radiatorer, i radiatorkretsen): vattnet som kommer tillbaka från den kretsen, efter ackumulatortank eller shuntventil. Den används för att uppskatta hur mycket värme den kretsen håller. Använd inte värmepumpens egen returgivare: i en anläggning med ackumulatortank mäter den värmepumpens krets, långt varmare än den kretsen, och planen skulle tro att den redan är full och inte planera någon värme. Med en golvslinga ignoreras ett värde mer än 12 K över rummet och ger ett reparationsmeddelande; en slinga inställd på radiatorer under Värme på nedervåningen har ingen sådan gräns när de termiska värdena är härledda från hustypen, utom med radiatorer på båda våningarna i ett hus med två zoner. Lämna tomt om det inte finns någon givare i den kretsen.",
           "lower_floor_temp_entity": "Valfritt, endast tvåzonsläge. En riktig givare på nedre plan. Utan en sådan planeras och ritas nedre plan efter vad rumsgivaren visar, så ett nedre plan som är varmare eller kallare än övre plan syns inte.",
           "dhw_temp_entity": "Valfritt men rekommenderas. Beredarens verkliga temperatur. Gör också att en manuell varmvattenkörning nollställer legionellatimern.",
           "buffer_tank_temp_entity": "Valfritt. När den anges lär sig integrationen hur snabbt buffertanken svalnar i stället för att förlita sig på det konfigurerade värdet. Med vedpanna och utan tvåtanksmodellen är givaren också värmepumpssidan i vedblandningen: utan den ger en brasa ingen avräkning i planen, om inte bufferten är en kombitank vars varmvattengivare ger ett värde.",
@@ -321,7 +321,7 @@
             "data_description": {
               "buffer_tank_temp_entity": "Valfritt. När den anges lär sig integrationen hur snabbt buffertanken svalnar i stället för att förlita sig på det konfigurerade värdet. Med vedpanna och utan tvåtanksmodellen är givaren också värmepumpssidan i vedblandningen: utan den ger en brasa ingen avräkning i planen, om inte bufferten är en kombitank vars varmvattengivare ger ett värde.",
               "dhw_temp_entity": "Valfritt men rekommenderas. Beredarens verkliga temperatur. Gör också att en manuell varmvattenkörning nollställer legionellatimern.",
-              "floor_return_temp_entity": "Valfri. En givare i själva golvslingan (på en nedervåning med radiatorer, i radiatorkretsen): vattnet som kommer tillbaka från den kretsen, efter ackumulatortank eller shuntventil. Den används för att uppskatta hur mycket värme den kretsen håller. Använd inte värmepumpens egen returgivare: i en anläggning med ackumulatortank mäter den värmepumpens krets, långt varmare än den kretsen, och planen skulle tro att den redan är full och inte planera någon värme. Ett värde mer än 12 K över rummet ignoreras och ger ett reparationsmeddelande. Lämna tomt om det inte finns någon givare i den kretsen.",
+              "floor_return_temp_entity": "Valfri. En givare i själva golvslingan (på en nedervåning med radiatorer, i radiatorkretsen): vattnet som kommer tillbaka från den kretsen, efter ackumulatortank eller shuntventil. Den används för att uppskatta hur mycket värme den kretsen håller. Använd inte värmepumpens egen returgivare: i en anläggning med ackumulatortank mäter den värmepumpens krets, långt varmare än den kretsen, och planen skulle tro att den redan är full och inte planera någon värme. Med en golvslinga ignoreras ett värde mer än 12 K över rummet och ger ett reparationsmeddelande; en slinga inställd på radiatorer under Värme på nedervåningen har ingen sådan gräns när de termiska värdena är härledda från hustypen, utom med radiatorer på båda våningarna i ett hus med två zoner. Lämna tomt om det inte finns någon givare i den kretsen.",
               "heat_pump_defrost_entity": "Valfritt. På medan pumpen vänder cykeln för att smälta bort frost från utomhusbatteriet. Elen som köps under en avfrostning går till batteriet i stället för in i huset. Tänk på att många pumpar bara avfrågas med några minuters mellanrum, så korta avfrostningar missas helt: det här är ett stickprov på avfrostning, inte ett tidtagarur.",
               "heat_pump_fault_entity": "Valfritt. På medan pumpen larmar om ett fel. Optimeringen pausar sin inlärning medan den är på. Utan en feltextentitet sparas varje fels start och slut för Ladda ned diagnostik, med en numerisk avläsnings kod i hex. Med Felpaus på (standard) pausar ett fel som varit på i 10 minuter också styrningen av pumpen tills det går över.",
               "heat_pump_mode_entity": "Valfritt. Pumpens eget lägesval - kyla, värme, varmvatten eller en kombination av två. Läses bara av, om inte Styrning av pumpens uppgift står på Styrning eller Ingen kylkrets är på. En pump som står i kylläge eller enbart varmvatten kan inte värma huset, och en som står i enbart värmeläge kan inte göra varmvatten. Utan det här kan planen alltså lova värme som pumpen just då inte kan leverera. Lämnas fältet tomt antar optimeringen att pumpen klarar allt.",
@@ -902,8 +902,6 @@
               "space_setpoint_unit": "Vad den börvärdesentiteten förväntar sig",
               "flow_min_lift_k": "Minsta höjning över inkommande vatten (K)",
               "flow_heat_c": "Högsta framledning vid värme (°C)",
-              "frost_hold": "Frostskydd: håll pumpen på när det är kallt eller utan utomhusvärde",
-              "frost_hold_below_c": "Frostskydd under (°C)",
               "space_setpoint_power_feedback": "Följ planerad effekt efter uppmätt förbrukning",
               "space_setpoint_low_limit_entity": "Givare för styrenhetens lägsta börvärde (valfri)",
               "space_setpoint_high_limit_entity": "Givare för styrenhetens högsta börvärde (valfri)",
@@ -936,9 +934,20 @@
             "data_description": {
               "buffer_tank_temp_entity": "Valfritt. När den anges lär sig integrationen hur snabbt buffertanken svalnar i stället för att förlita sig på det konfigurerade värdet. Med vedpanna och utan tvåtanksmodellen är givaren också värmepumpssidan i vedblandningen: utan den ger en brasa ingen avräkning i planen, om inte bufferten är en kombitank vars varmvattengivare ger ett värde.",
               "dhw_temp_entity": "Valfritt men rekommenderas. Beredarens verkliga temperatur. Gör också att en manuell varmvattenkörning nollställer legionellatimern.",
-              "floor_return_temp_entity": "Valfri. En givare i själva golvslingan (på en nedervåning med radiatorer, i radiatorkretsen): vattnet som kommer tillbaka från den kretsen, efter ackumulatortank eller shuntventil. Den används för att uppskatta hur mycket värme den kretsen håller. Använd inte värmepumpens egen returgivare: i en anläggning med ackumulatortank mäter den värmepumpens krets, långt varmare än den kretsen, och planen skulle tro att den redan är full och inte planera någon värme. Ett värde mer än 12 K över rummet ignoreras och ger ett reparationsmeddelande. Lämna tomt om det inte finns någon givare i den kretsen.",
+              "floor_return_temp_entity": "Valfri. En givare i själva golvslingan (på en nedervåning med radiatorer, i radiatorkretsen): vattnet som kommer tillbaka från den kretsen, efter ackumulatortank eller shuntventil. Den används för att uppskatta hur mycket värme den kretsen håller. Använd inte värmepumpens egen returgivare: i en anläggning med ackumulatortank mäter den värmepumpens krets, långt varmare än den kretsen, och planen skulle tro att den redan är full och inte planera någon värme. Med en golvslinga ignoreras ett värde mer än 12 K över rummet och ger ett reparationsmeddelande; en slinga inställd på radiatorer under Värme på nedervåningen har ingen sådan gräns när de termiska värdena är härledda från hustypen, utom med radiatorer på båda våningarna i ett hus med två zoner. Lämna tomt om det inte finns någon givare i den kretsen.",
               "heat_pump_switch_entity": "Valfritt. En strömbrytare som används för att stänga av värmepumpen under dyra timmar. Om optimeraren har stängt av den slås den på igen när Home Assistant stoppas eller integrationen inaktiveras eller tas bort.",
               "lower_floor_temp_entity": "Valfritt, endast tvåzonsläge. En riktig givare på nedre plan. Utan en sådan planeras och ritas nedre plan efter vad rumsgivaren visar, så ett nedre plan som är varmare eller kallare än övre plan syns inte."
+            }
+          },
+          "frost": {
+            "name": "Frostskydd",
+            "data": {
+              "frost_hold": "Frostskydd: håll pumpen på när det är kallt eller utan utomhusvärde",
+              "frost_hold_below_c": "Frostskydd under (°C)"
+            },
+            "data_description": {
+              "frost_hold": "På som standard; verkar bara när en strömbrytare för värmepumpen är konfigurerad. Vid ett vilosteg under tröskeln nedan, eller medan utomhusvärdet är inaktuellt eller saknas (utan utomhusgivare: väderprognosen), lämnas strömbrytaren på, och slås på igen om den visar av, så att pumpen kan avfrosta och skydda sig själv; den slås av igen när värdet är 1 K över tröskeln. Med Styrning av pumpens uppgift på Styrning hålls rumsvärmens börvärde på pumpens eget minimum; annars går pumpen på sin egen kurva medan den hålls, vilket kan använda energi som planen inte prissätter, och inlärningen pausar för de körningarna (för hela hållningen utan effektgivare). Stäng av för att fortsätta slå av pumpen vid vilosteg. Varning: avstängt kan pumpen vara av i timmar när det fryser ute, och värmepumpen och vattenfyllda rör kan frysa sönder.",
+              "frost_hold_below_c": "Utomhustemperaturen under vilken ett vilosteg håller pumpen på. +2 °C som standard."
             }
           }
         }
@@ -1050,7 +1059,7 @@
             },
             "data_description": {
               "dhw_schedule_enabled": "På: planen siktar på varmvatten bara under tiderna nedan, och beredaren får svalna däremellan. Av: beredaren hålls varm dygnet runt, vilket kostar märkbart mer.",
-              "dhw_windows": "Tider då varmvatten måste finnas, t.ex. 06:00-08:30, 17:00-22:00. Olika dagar kan få olika tider med en dagväljare: \"weekdays 06:00-08:30, weekend 08:00-09:30\" eller \"Mo 05:30-07:00, Tu-Fr 06:00-08:00, Sa,Su 08:00-09:30\". Utan väljare gäller tiderna varje dag.",
+              "dhw_windows": "Tider då varmvatten måste finnas, t.ex. 06:00-08:30, 17:00-22:00. Olika dagar kan få olika tider med en dagväljare: \"weekdays 06:00-08:30, weekend 08:00-09:30\" eller \"Mo 05:30-07:00, Tu-Fr 06:00-08:00, Sa,Su 08:00-09:30\". Utan väljare gäller tiderna varje dag. Töms fältet lärs tiderna in från din användning.",
               "holiday_dhw_windows": "Samma grammatik som de vanliga fönstren. Används de dagar lovkalendern är på, i stället för vardag/helg. Lämna tomt för att behålla det vanliga schemat.",
               "dhw_windows_by_day": "På: varje veckodagsfält nedan ersätter både lov-fönstren och de vanliga fönstren för sin dag. Av: lov-fönstren gäller dagar lovtkalendern är på, de vanliga fönstren alla andra dagar. Ordningen, på en rad: veckodagsfält, sedan lov-fönster, sedan de vanliga fönstren."
             }
@@ -1087,7 +1096,7 @@
             "data_description": {
               "dhw_idle_min_temperature": "Hur kall beredaren får bli utanför dessa perioder. Lägre sparar mer. Standardvärdet motsvarar ungefär rumstemperatur, alltså att ingen energi alls läggs på beredaren.",
               "dhw_min_temperature": "Temperaturen planen siktar på att beredaren når under perioderna ovan. Runt 45 °C räcker för en vanlig dusch.",
-              "dhw_setpoint": "En övre gräns för laddning, inte ett mål. Före varje varmvattenperiod värms beredaren till den temperatur som den väntade varmvattenanvändningen kräver, mellan Varmvattentemperatur du behöver och den här gränsen; den fylls högre än så bara när det lönar sig att lagra extra billig värme. Legionellacykeln är undantaget och kan ta beredaren över den här gränsen.",
+              "dhw_setpoint": "En övre gräns för laddning, inte ett mål. Före varje varmvattenperiod värms beredaren till den temperatur som den väntade varmvattenanvändningen kräver, mellan Varmvattentemperatur du behöver och den här gränsen; den fylls högre än så bara när det lönar sig att lagra extra billig värme. Legionellacykeln är undantaget och kan ta beredaren över den här gränsen. I en kombitank ger gränsen också vika när värmen, eller Varmvattentemperatur du behöver, kräver en varmare tank.",
               "dhw_setpoint_entity": "Valfritt. Number-, helper-, climate- eller water_heater-enheten som är pumpens eget varmvattenbörvärde. När det ligger under desinfektionstemperaturen eller varmvattenminimum du ställt in här erbjuder ett reparationskort att höja det till den siffran."
             }
           },
@@ -1124,7 +1133,8 @@
               "mixing_valve_target": "Rumstemperatur som blandningskretsen håller",
               "mixing_valve_target_entity": "Givare för ventilens börvärde",
               "mixing_valve_write_entity": "Ventilens styrenhet",
-              "mixing_valve_write_target_kind": "Vad styrenheten förväntar sig"
+              "mixing_valve_write_target_kind": "Vad styrenheten förväntar sig",
+              "valve_outlet_temp_entity": "Temperatur efter shuntventilen (valfri)"
             },
             "data_description": {
               "flow_curve_cop_enabled": "Av som standard. För en anläggning utan shuntventil, där pumpen matar radiatorerna eller golvslingorna direkt. När det är på räknar planer och kostnader med att pumpen arbetar hårdare för att göra varmare vatten: framledningstemperaturen tas från modellens egen framledningskurva, plus den avvikelse som lärs in från givaren för framledningstemperatur om du har en. Med den givaren bedömer också vakten för verkningsgraden pumpen vid en gemensam vattentemperatur, så att en varmare framledning inte rapporteras som en kompressor som går sönder, och den hoppar över varje intervall där givaren saknar en färsk avläsning, så medan givaren är otillgänglig bedömer vakten inte uppvärmningen alls. Den inlärda avvikelsen kan sänka framledningen med högst 15 K under modellens kurva och höja den högst till en framledning på 75 °C. Inte tillgängligt med shuntventil, där tankens temperatur redan bestämmer priset.",
@@ -1132,7 +1142,8 @@
               "mixing_valve_target": "Detta är inomhustemperaturen som blandningskretsen håller, inte en vattentemperatur: ange aldrig en framledningstemperatur här. Lämna på 0 för att använda toppen av ditt komfortintervall, vilket är den rekommenderade inställningen: byggnaden laddas först utan verkningsgradsförlust, och tanken tar bara överskottet.",
               "mixing_valve_target_entity": "Valfritt. Läser ventilens börvärde i stället för det fasta värdet ovan.",
               "mixing_valve_write_entity": "Krävs för \"Styrs av optimeraren\": den number- eller climate-entitet som ventilens styrning exponerar. Optimeraren skriver sitt rekommenderade börvärde dit efter varje planeringscykel, och bara när svaret ändras.",
-              "mixing_valve_write_target_kind": "\"Inomhustemperatur\" är rätt för ett rums-/termostatbörvärde, och är vad som alltid har skrivits — det säkra standardvalet. \"Framledningstemperatur\" är för en ventil eller värmepumpsstyrning vars börvärde är en vattentemperatur: optimeraren räknar fram den från samma flödeskurva den redan använder för en dum ventil. Välj \"Framledningstemperatur\" först när du har bekräftat att entiteten förväntar sig en vattentemperatur — riktat mot ett flödesbörvärde skulle \"Inomhustemperatur\" beställa ungefär 21 °C till en enhet som förväntar sig 35-45 °C och kraftigt underuppvärma huset."
+              "mixing_valve_write_target_kind": "\"Inomhustemperatur\" är rätt för ett rums-/termostatbörvärde, och är vad som alltid har skrivits — det säkra standardvalet. \"Framledningstemperatur\" är för en ventil eller värmepumpsstyrning vars börvärde är en vattentemperatur: optimeraren räknar fram den från samma flödeskurva den redan använder för en dum ventil. Välj \"Framledningstemperatur\" först när du har bekräftat att entiteten förväntar sig en vattentemperatur — riktat mot ett flödesbörvärde skulle \"Inomhustemperatur\" beställa ungefär 21 °C till en enhet som förväntar sig 35-45 °C och kraftigt underuppvärma huset.",
+              "valve_outlet_temp_entity": "Temperaturen på vattnet som lämnar shuntventilen mot värmesystemet. Tillsammans med tankgivaren och värmepumpens värme eller effekt visar den hur mycket värme dina radiatorer eller golvslingor verkligen tar, så att planen kan hålla tanken tillräckligt varm när en våning är kall. I ett hus med två våningar ska du även svara på båda frågorna om värmen på sidan Hustyp och värmesystem; utan dem ändras ingenting."
             }
           },
           "buffer": {
@@ -1182,7 +1193,7 @@
               "external_heat_detection_enabled": "Upptäck vedpanna eller annan värmekälla",
               "external_heat_entity": "Givare för panna eller rökgas (valfritt)",
               "external_heat_min_rise": "Temperaturökning som räknas som bevis",
-              "valve_outlet_temp_entity": "Temperatur efter shunten mellan ved- och värmepumpstank (valfri)",
+              "valve_outlet_temp_entity": "Temperatur efter shuntventilen (valfri)",
               "wood_furnace_efficiency": "Pannverkningsgrad",
               "wood_lighting_lead_minutes": "Tänd pannan så här länge före ett billigare fönster",
               "wood_furnace_enabled": "Vedpanna",
@@ -1240,7 +1251,7 @@
               "space_circulation_pump_entity": "Brytare för värmesystemets cirkulationspump (valfritt)"
             },
             "data_description": {
-              "space_circulation_pump_entity": "En brytare som styr värmesystemets cirkulationspump. Om satt pausas pumpen bara i stunder som bevisligen är sysslolösa och varma — den går alltid när värme är planerad, när det är minusgrader ute eller när något rum är nära sin komfortgräns."
+              "space_circulation_pump_entity": "En brytare som styr värmesystemets cirkulationspump. Den pausas i stunder som bevisligen är sysslolösa och varma. Bakom en shuntventil med en bufferttank på 100 liter eller mer, som inte också gör ditt varmvatten, pausas den även medan rummen är varma, också när värme är planerad: från toppen av ditt komfortspann tills något rum är tillbaka på dagens mål. Värmen stannar då i tanken. Den går alltid när det är minusgrader ute eller när något rum är nära sin komfortgräns. Med zongrupper, eller med en vedtank i någon annan uppställning än två tankar med 4-vägsventil, pausas den bara i sysslolösa stunder. Använd ett relä som slår till igen efter ett strömavbrott."
             }
           },
           "room_source": {
@@ -1444,7 +1455,7 @@
       },
       "thermal_model": {
         "title": "Termisk modell (expert)",
-        "description": "Råvärdena bakom den termiska modellen, som annars bara efterfrågas vid installationen. Ett tomt fält behåller sitt nuvarande värde och sparas aldrig, så ett enzonshus förblir enzons. Tvåzonsvärdena finns på sidan Tvåzonsmodell: med Tvåzonsmodell satt till Automatiskt slår sparandet av ett zonvärde på tvåzonsmodellen, och På eller Av tvingar den åt endera hållet.\n\n{preset_warning}\n\n{learned_note}",
+        "description": "Råvärdena bakom den termiska modellen, som annars bara efterfrågas vid installationen. Ett tomt talfält behåller sitt nuvarande värde och sparas aldrig, så ett enzonshus förblir enzons. Tvåzonsvärdena finns på sidan Tvåzonsmodell: med Tvåzonsmodell satt till Automatiskt slår sparandet av ett zonvärde på tvåzonsmodellen, och På eller Av tvingar den åt endera hållet.\n\n{preset_warning}\n\n{learned_note}",
         "data": {
           "house_thermal_mass": "Husets termiska massa (kWh/°C)",
           "house_heat_loss_coefficient": "Värmeförlustkoefficient (kW/°C)",
@@ -1472,7 +1483,7 @@
           "heat_pump_max_outlet_temp": "Det varmaste vatten pumpen levererar. En varmvattenladdning går långsammare när tanken närmar sig den och stannar där; lämna tomt om okänt.",
           "compressor_modulation": "Om kompressorn kan gå under min effekt ovan. Av/på: varje planerat steg är antingen avstängt eller mellan min- och maxeffekt, och varmvatten och rumsvärme delar den enda kompressorn. Modulerande: en nivå under min effekt planeras som ett medelvärde som pumpen når genom att gå en del av steget. Automatiskt avgör utifrån de kopplade entiteterna: en strömbrytare plus ett börvärde och ingen frekvensentitet räknas som av/på, allt annat som modulerande.",
           "heat_pump_cop_partload_derate": "Andel av verkningsgraden som går förlorad vid maxeffekt jämfört med mineffekt, som bråkdel (0,1 = 10 %). Större värmeflöden kräver större temperaturskillnad över värmeväxlarna. 0 låter effekten vara utan inverkan på COP; vanliga luft/vatten-pumpar förlorar 0,05 till 0,15. Ingen värmemätare behövs. Håll den under band / (band + maxeffekt), där bandet är max- minus mineffekt, annars sjunker värmen när effekten stiger.",
-          "heat_pump_cop_map": "Valfritt. Ersätter kurvan för nominell COP med din värmepumps egna värden. Första raden: utetemperaturer i °C. Sedan en rad per framledningstemperatur: framledningstemperaturen i °C, sedan COP vid varje utetemperatur. Separera med mellanslag, tabbar eller semikolon. Tomt använder nominell COP. En ändrad karta startar om den inlärda COP-korrigeringen.",
+          "heat_pump_cop_map": "Valfritt. Ersätter kurvan för nominell COP med din värmepumps egna värden. Första raden: utetemperaturer i °C. Sedan en rad per framledningstemperatur: framledningstemperaturen i °C, sedan COP vid varje utetemperatur. Separera med mellanslag, tabbar eller semikolon. Till skillnad från talen på den här sidan tas kartan bort när fältet töms och sparas, och nominell COP används. En ändrad karta startar om den inlärda COP-korrigeringen.",
           "heat_pump_cop_map_includes_defrost": "På när värdena redan innehåller avfrostningsförluster, som tabeller enligt EN 14511 och uppmätta värden gör; då läggs den inlärda avfrostningsförlusten inte till ovanpå. Av för en tabell vid stationär drift.",
           "cop_learning_enabled": "På som standard: den COP planen använder korrigeras med en faktor som lärs från effektmätaren, en värmemätare eller en COP-givare. Av lärs ingenting och planen använder din karta eller nominell COP vid den inställda COP-skalan; slås den på igen börjar inlärningen om.",
           "after_save": "Sparandet slår igenom direkt; detta val avgör vart dialogen går näst."
@@ -1659,14 +1670,10 @@
             }
           },
           "compressor": {
-            "name": "Kompressorfrekvens och flöde",
+            "name": "Kompressorfrekvens",
             "data": {
               "compressor_freq_entity": "Entitet för kompressorfrekvens",
               "compressor_freq_sensor": "Sensor för faktisk frekvens (rekommenderas för styrning)",
-              "flow_meter_entity": "Givare för vattenflöde (valfri)",
-              "house_flow_meter_entity": "Flödesgivare för huskretsen (valfri)",
-              "house_supply_temp_entity": "Framledningstemperatur för huskretsen (valfri)",
-              "house_return_temp_entity": "Returtemperatur för huskretsen (valfri)",
               "freq_control_mode": "Frekvensläge",
               "compressor_freq_min_hz": "Lägsta kompressorfrekvens",
               "compressor_freq_max_hz": "Högsta kompressorfrekvens"
@@ -1674,13 +1681,24 @@
             "data_description": {
               "compressor_freq_entity": "En number-entitet som exponerar kompressorfrekvensen, oftast från en Modbus- eller ESPHome-integration. Med den konfigurerad lär sig optimeraren en kW-per-Hz-karta och rekommenderar en frekvens — enbart observation tills du uttryckligen byter läget nedan till styrning.",
               "compressor_freq_sensor": "En sensor som bär kompressorns FAKTISKA frekvens, om din integration exponerar en separat. Många number-entiteter är börvärdesregister som bara ekar det senast skrivna värdet — läst från ett eko kan väktaren aldrig se någon avvikelse och den inlärda kartan följer börvärdet i stället för maskinen. Lämna tomt bara om number-entitetens tillstånd verkligen följer den riktiga frekvensen. Utan en number-entitet räcker den här sensorn ensam för att observera; styrning kräver number-entiteten.",
-              "flow_meter_entity": "En givare för vattenflödet i värmepumpens egen krets, i L/min, L/s, m³/h eller kg/s: samma vatten som värmepumpens framlednings- och returgivare, som den behöver, före varje shuntventil och vedtank. Med växelventil: placera den efter ventilen på värmesidan (rekommenderas: den ser aldrig varmvatten), eller före den och slå på \"omfattar varmvatten\". Den ger den uppmätta värmen pumpen levererar, bredvid varje effekt- eller frekvenssignal; en värmemängdsmätare eller värmeeffektmätare går före.",
-              "house_flow_meter_entity": "En givare för vattenflödet i huskretsen, efter en shuntventil eller ackumulatortank, på värmekretsens eget vatten. Med båda huskretsens temperaturgivare ger den värmen som radiatorerna eller golvet faktiskt fick, och husets värmeförlustinlärning läser den i stället för den modellerade leveransen. Den behöver båda huskretsens temperaturgivare.",
-              "house_supply_temp_entity": "Temperaturen på vattnet ut till radiatorerna eller golvet, efter en ventil. Förifylld från en givare som redan sitter på det vattnet; sparas bara med en flödesgivare för huskretsen.",
-              "house_return_temp_entity": "Temperaturen på vattnet tillbaka från radiatorerna eller golvet. Förifylld från en givare som redan sitter på det vattnet; sparas bara med en flödesgivare för huskretsen.",
               "freq_control_mode": "Observera lär sig och rekommenderar men skriver aldrig. Byt till styrning först när du har validerat entiteten mot din verkliga hårdvara: skrivningar går via number.set_value, högst en per fem minuter, begränsade till entitetens eget intervall, och en rapporterad frekvens som avviker från den kommenderade i tre cykler ställer ner styrningen till observation igen. Styrning kräver number-entiteten.",
               "compressor_freq_min_hz": "Kompressorns frekvensintervall, som används när bara sensorn är konfigurerad eller när number-entiteten inte publicerar sitt eget minimum och maximum. Den inlärda kartan delas upp över det här intervallet.",
               "compressor_freq_max_hz": "Intervallets övre gräns. En number-entitets eget maximum går alltid före det här."
+            }
+          },
+          "flow": {
+            "name": "Vattenflödesmätare",
+            "data": {
+              "flow_meter_entity": "Givare för vattenflöde (valfri)",
+              "house_flow_meter_entity": "Flödesgivare för huskretsen (valfri)",
+              "house_supply_temp_entity": "Framledningstemperatur för huskretsen (valfri)",
+              "house_return_temp_entity": "Returtemperatur för huskretsen (valfri)"
+            },
+            "data_description": {
+              "flow_meter_entity": "En givare för vattenflödet i värmepumpens egen krets, i L/min, L/s, m³/h eller kg/s: samma vatten som värmepumpens framlednings- och returgivare, som den behöver, före varje shuntventil och vedtank. Med växelventil: placera den efter ventilen på värmesidan (rekommenderas: den ser aldrig varmvatten), eller före den och slå på \"omfattar varmvatten\". Den ger den uppmätta värmen pumpen levererar, bredvid varje effekt- eller frekvenssignal; en värmemängdsmätare eller värmeeffektmätare går före.",
+              "house_flow_meter_entity": "En givare för vattenflödet i huskretsen, efter en shuntventil eller ackumulatortank, på värmekretsens eget vatten. Med båda huskretsens temperaturgivare ger den värmen som radiatorerna eller golvet faktiskt fick, och husets värmeförlustinlärning läser den i stället för den modellerade leveransen. Den behöver båda huskretsens temperaturgivare.",
+              "house_supply_temp_entity": "Temperaturen på vattnet ut till radiatorerna eller golvet, efter en ventil. Förifylld från en givare som redan sitter på det vattnet; sparas bara med en flödesgivare för huskretsen.",
+              "house_return_temp_entity": "Temperaturen på vattnet tillbaka från radiatorerna eller golvet. Förifylld från en givare som redan sitter på det vattnet; sparas bara med en flödesgivare för huskretsen."
             }
           }
         }
@@ -1799,15 +1817,22 @@
               "dhw_disinfection_switch_entity": "Pumpens desinfektionsbrytare (valfri)",
               "dhw_elastic_legionella_enabled": "Låt legionellacykeln välja en billig dag",
               "dhw_free_disinfection_enabled": "Tillgodoräkna desinfektion från andra värmekällor",
-              "dhw_legionella_min_interval_days": "Tidigaste omkörning av legionellacykel",
-              "dhw_quantile_targets_enabled": "Lär in varmvattenbehov för tunga dagar"
+              "dhw_legionella_min_interval_days": "Tidigaste omkörning av legionellacykel"
             },
             "data_description": {
               "dhw_disinfection_mode": "Observera läser brytaren och skriver aldrig till den. Styra slår på den när en legionellacykel börjar och av den när cykeln är slut, men slår aldrig på den medan pumpens driftläge inte gör varmvatten. Den slår bara av en brytare som den själv slog på: en brytare som redan var på när cykeln började lämnas i fred. En begränsning: om du slår på brytaren för hand medan en cykel som optimeraren startade pågår, slås den av när cykeln är slut, eftersom de två inte går att skilja åt. Styra kräver brytaren ovan.",
               "dhw_disinfection_switch_entity": "En brytare eller hjälpare som startar värmepumpens eget legionellaprogram. I läget observera läses bara dess tillstånd; i läget styra slår integrationen på den när en desinfektionscykel börjar och av den när cykeln är slut.",
               "dhw_elastic_legionella_enabled": "Låt legionellacykeln köras tidigare när elen är ovanligt billig, vilken dag som helst efter att \"Tidigaste omkörning av legionellacykel\" har passerat, i stället för att alltid vänta till sista dagen. Med 14 dagars intervall och standardvärdet 5 dagar är det upp till 9 dagar tidigare. Sista dagen hålls alltid.",
               "dhw_free_disinfection_enabled": "En vedpanna, solslinga eller elpatron som får tanken till legionellatemperatur räknas som en genomförd cykel i båda lägena. Av: direkt; på: först när tanken har hållit den temperaturen i 20 minuter, så en kort topp räknas inte.",
-              "dhw_legionella_min_interval_days": "Med Låt legionellacykeln välja en billig dag på får en cykel köras tidigt en billig dag först efter så här många dagar sedan den förra. Den fördröjer aldrig en cykel som är förfallen enligt det vanliga intervallet och gör ingenting medan det valet är av.",
+              "dhw_legionella_min_interval_days": "Med Låt legionellacykeln välja en billig dag på får en cykel köras tidigt en billig dag först efter så här många dagar sedan den förra. Den fördröjer aldrig en cykel som är förfallen enligt det vanliga intervallet och gör ingenting medan det valet är av."
+            }
+          },
+          "heavy_days": {
+            "name": "Dagar med stor varmvattenåtgång",
+            "data": {
+              "dhw_quantile_targets_enabled": "Lär in varmvattenbehov för tunga dagar"
+            },
+            "data_description": {
               "dhw_quantile_targets_enabled": "Lär in hur mycket varmvatten varje tidsfönster faktiskt använder en tung dag, och gör tanken redo för det i stället för för genomsnittsdagen. Kräver tanktemperaturgivare, konfigurerade varmvattenfönster och ett par veckors underlag."
             }
           }
@@ -2644,11 +2669,15 @@
     },
     "floor_return_implausible": {
       "title": "Returgivaren för golvvärmen visar långt varmare än någon golvslinga",
-      "description": "{entity} visar {reading} °C när rummet har {room} °C, mer än {bound} K över. Returvattnet från en golvslinga ligger bara några kelvin över rummet det värmer, så nästan alltid är det värmepumpens egen returgivare eller en ackumulatortanksgivare som angetts i fältet för golvvärmens retur. Ur det fältet uppskattar integrationen hur mycket värme plattan håller: ett så varmt värde fick planen att tro att plattan redan var full, och den planerade lite eller ingen värme fast rummen låg under målet. Tills meddelandet försvinner ignoreras värdet och plattan uppskattas av modellen, som utan givare. Välj under givaralternativen en givare i själva golvslingan, efter ackumulatortank eller shuntventil, eller lämna fältet tomt; meddelandet försvinner nästa cykel när värdet är rimligt."
+      "description": "{entity} visar {reading} °C när rummet har {room} °C, mer än {bound} K över. Returvattnet från en golvslinga ligger bara några kelvin över rummet det värmer, så nästan alltid är det värmepumpens egen returgivare eller en ackumulatortanksgivare som angetts i fältet för golvvärmens retur. Ur det fältet uppskattar integrationen hur mycket värme plattan håller: ett så varmt värde fick planen att tro att plattan redan var full, och den planerade lite eller ingen värme fast rummen låg under målet. Tills meddelandet försvinner ignoreras värdet och plattan uppskattas av modellen, som utan givare. Värmer slingan radiatorer, ställ in Värme på nedervåningen på radiatorer och slå på Härled värden från hustypen, som ersätter de termiska värden som angetts för hand; i ett hus med två zoner och radiatorer på båda våningarna: lämna i stället fältet tomt. Välj under givaralternativen en givare i själva golvslingan, efter ackumulatortank eller shuntventil, eller lämna fältet tomt; meddelandet försvinner nästa cykel när värdet är rimligt."
     },
     "lower_floor_modelled": {
       "title": "Temperaturen på nedre plan är modellerad, inte uppmätt",
       "description": "Tvåzonsplanering är på och ingen givare för nedre plan är konfigurerad, så nedre zonen utgår från rumsgivaren och räknas därefter fram av den termiska modellen — kurvan \"Nedre plan (modellerad)\" i plandiagrammet. Så måste zonen planeras utan givare, och det är inget returgivaren kan bidra med: returvattnet ligger 3–9 K över rummet det värmer, så det används till uppskattningen av plattan, vilket är det som det verkligen är ett mått på. Det en modellerad zon inte kan göra är att korrigera sig själv, så under en lång köldperiod kan den glida ifrån det verkliga nedre planet. Ange \"Givare för temperaturen på nedre plan\" under \"Givare och entiteter\" så sluts den kretsen; då försvinner meddelandet."
+    },
+    "combi_store_direct_slab": {
+      "title": "Varmvattnet kan ta slut: golvet är kopplat direkt till tanken",
+      "description": "En och samma tank gör varmvattnet och matar en golvkrets utan blandningsventil emellan. Vatten som är varmt nog för kranen går då också ut i golvet, så med den här kopplingen kan planen sällan ge både den varmvattentemperatur du behöver och rum under sin högsta temperatur. Den håller igen för rummens skull, och varmvattnet kan bli kallare än du har begärt. Lösningen är en blandningsventil i golvkretsen. När den är installerad väljer du en layout där ventilen också matar golvet, och då försvinner meddelandet."
     },
     "valve_target_above_comfort": {
       "title": "Ventilens börvärde över komfortintervallet",

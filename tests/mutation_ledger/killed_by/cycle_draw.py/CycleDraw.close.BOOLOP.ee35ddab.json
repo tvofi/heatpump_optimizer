@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/cycle_draw.py:CycleDraw.close BOOLOP ee35ddab",
+  "killed_by": "tests/features_inputs.py",
+  "old": "        self.closed = self._mean_kw if heard and self._metered_s > 0.0 else kw",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`self.closed = self._mean_kw if heard or self._metered_s > 0.0 else kw`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=3."
+}

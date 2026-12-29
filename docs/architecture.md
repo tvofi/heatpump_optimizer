@@ -155,6 +155,8 @@ custom_components/heatpump_optimizer/
 ├── dhw_start.py          # The pump's hot-water start condition: which planned charges it starts
 ├── dhw_charges.py        # The plan committed as charges that run at the pump's floor or above
 ├── batchmath.py          # The batched row reduction every batch twin owes its scalar
+├── lockstep.py           # A multi-start's descents side by side, their gradient batches
+│                         # evaluated as one; same results as one after the other
 ├── fd_gradient.py        # The solver's finite-difference gradient, one batch per point
 ├── process_worker.py     # One-shot interpreter for GIL-bound solves
 ├── worker_pipe.py        # The parent's end of that worker's pipe: a job and a reply, each under a deadline
@@ -203,6 +205,8 @@ custom_components/heatpump_optimizer/
 │   # Plumbing and layout
 ├── mixing_valve.py       # The valve that lets a buffer tank actually store heat
 ├── valve_store.py        # The store behind the valve: circuit draw, charge, a priced source's lift
+├── emitters.py           # What the emitters behind a valve take: the nameplate's figure, the house's own, the houses that stay
+├── emitter_evidence.py   # How far the house's tank has moved that figure: the draw, the two conditions, the store shape
 ├── topology.py           # One description of the configured system, shared by
 │                         #   every picture of it
 ├── setup_slots.py        # Every optional entity role a setup picture may show:
@@ -235,9 +239,10 @@ custom_components/heatpump_optimizer/
 ├── external_heat.py      # Wood-furnace detection with hysteresis and decay
 ├── zone_groups.py        # What a heated zone is: the stored group list, its checks, the
 │                         #   one-zone and two-floor house in the same shape
-├── zone_learning.py      # Each zone's own share of the house's heat loss, learned from its thermometer
 ├── zone_physics.py       # The zone groups' step: any number of zones solved together, at any step
 │                         #   length; and the older step of two floors
+├── zone_solver.py        # The solver's arithmetic per zone: each group's own comfort, the breach cost, the
+│                         #   stored heat and the reference thermostat, over one table of zones
 ├── room_source.py        # Room-side heat sources outside the hydronic loop (#4244)
 ├── setpoint_check.py     # Disinfection set-point consistency: configured vs live
 ├── slab_keep.py          # The slab estimate kept across an unload and a setup, its store, saved hourly and at unload
@@ -503,7 +508,8 @@ Each bullet names the module that owns one rule, and what the rule is.
 - **A delivered-heat counter.** `heat_energy.py` owns the span a delivered-heat kWh counter measured, the time the pump spent in each duty, and the one rule that splits an interval between space heating and hot water: the observed shares, else the plan's split. It imports nothing from Home Assistant; the coordinator reads the entities and calls in.
 - **An honest COP state.** `accuracy.cop_observability` owns the state: no electric meter, then an electric meter with no measured heat, which reads "not measurable", then estimated inputs or a heat meter.
 - **One rule for scores.** `compose_scores` in `coordinator.py` puts the grades on one scale; no evidence is no grade with one reason code, never zero. The insight payload takes the restart advice once and hands the same advice to the scores, and `house_loss_converged` is the convergence rule that both the envelope grade and the learning view's "learned" flag read.
-- **Learner progress in the payload.** `learner_progress.py` gives each thermal learner's phase, its progress and what it waits for.
+- **Learner progress in the payload.** `learner_progress.py` gives each thermal learner's phase, its progress and what it waits for. A house of zone groups has one more row for every group whose heat loss is learned on its own.
+- **One reading of the zone groups in the card.** `withZoneGroups` in the card file joins the groups the setup layout names to their published rows, by id. The chart, the setup drawing, the process view and the Health page all take the joined list. `tests/zone_rows.py` holds the shape the card is tested with, and `tests/features_surface.py` fails when the integration declares another one.
 - **One options page template.** `config_flow.py` builds the options pages that edit stored fields from one field registry. The setup overview, the factory reset, quick setup and the pre-fill preview build their own forms.
 
 ## Where to start reading

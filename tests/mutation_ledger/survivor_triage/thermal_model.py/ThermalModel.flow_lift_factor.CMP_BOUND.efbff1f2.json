@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:ThermalModel.flow_lift_factor CMP_BOUND efbff1f2",
+  "old": "        if not flow_temp > ref:",
+  "reason": "Equivalent (CMP_BOUND, `>` -> `>=`): when `flow_temp == ref`, `cop_law.carnot_ratio` computes identical `carnot_flow` and `carnot_ref` values, so `carnot_flow / carnot_ref == 1.0`, and `max(CARNOT_RATIO_FLOOR, 1.0) == 1.0` (`CARNOT_RATIO_FLOOR = 0.25`). For `NaN`, both `>` and `>=` are False.",
+  "verdict": "equivalent"
+}
