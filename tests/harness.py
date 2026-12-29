@@ -25,8 +25,15 @@ from typing import Any, NamedTuple
 # module from a root other than the cwd (an export, a worktree) measures that
 # root's package, not whichever tree the shell stands in.
 _ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, os.path.join(_ROOT, "tests"))
+_TESTS_DIR = os.path.join(_ROOT, "tests")
+_HASTUB_DIR = os.path.join(_TESTS_DIR, "hastub")
+sys.path.insert(0, _TESTS_DIR)
 sys.path.insert(0, os.path.join(_ROOT, "custom_components"))
+_env_pp = [p for p in os.environ.get("PYTHONPATH", "").split(os.pathsep) if p]
+for _d in (_TESTS_DIR, _HASTUB_DIR):
+    if _d not in _env_pp:
+        _env_pp.append(_d)
+os.environ["PYTHONPATH"] = os.pathsep.join(_env_pp)
 
 from homeassistant.config_entries import ConfigEntry, ConfigEntryState
 from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryNotReady
@@ -866,7 +873,7 @@ class CapturingOptimizer:
 class ProcessProbeOptimizer:
     """An ``optimize`` the solve worker can actually unpickle (#511).
 
-    ``_worker_env`` puts ``tests/`` on the child's ``PYTHONPATH`` precisely so
+    The test harness puts ``tests/`` on ``PYTHONPATH`` precisely so
     a test job can be resolved there; a stub in a script's ``__main__`` cannot
     be, which is what makes it the negative case rather than this.
     """
