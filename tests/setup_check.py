@@ -1139,7 +1139,7 @@ async def _check_inputs_earned() -> None:
 
 def main() -> int:
     full = "--full" in sys.argv
-    sections = [boundary_pins, _run_qag7_zero2_pins, _qag7_zero4_pins, _qag7_zero5_pins, right_and_wrong_entries, lambda: crossed_axes(full), wrong_readings, limits, building_and_other_heat, added_checks, life_of_a_finding,
+    sections = [boundary_pins, _run_qag7_zero2_pins, _qag7_zero4_pins, _qag7_zero5_pins, _qag7_last16_pins, right_and_wrong_entries, lambda: crossed_axes(full), wrong_readings, limits, building_and_other_heat, added_checks, life_of_a_finding,
                 tables_are_complete, texts_in_six_languages, lambda: asyncio.run(_first_setup()), lambda: asyncio.run(_device_first()),
                 lambda: asyncio.run(_options_page()), the_heater_answer, lambda: asyncio.run(_repairs()), lambda: asyncio.run(_check_reader()), shared_tank, check_waters_apart, figures,
                 suggested_rules, live_reader_and_schema, lambda: asyncio.run(_apply_and_validators()), lambda: asyncio.run(_check_inputs_earned())]
@@ -1585,6 +1585,114 @@ def _qag7_zero5_pins() -> None:
                     with mock.patch.object(sp.setup_check, "suggested_figures", return_value=[sg_hp]):
                         R.check("zero5 sp.apply_step missing on GET -> parent", await ap_fn(flow_p, None) == {"type": "parent"})
     asyncio.run(_run_sp())
+
+
+
+def _qag7_last16_pins() -> None:
+    """Kill the final remaining setup_check/setup_history/core mutation sites."""
+    from types import SimpleNamespace as NS
+    from unittest import mock
+    import logging
+    import numpy as np
+    from heatpump_optimizer import (
+        assistant as ast_mod,
+        assistant_flow as af,
+        const as C,
+        coordinator as coord_mod,
+        flow_meter as fm,
+        heat_energy as he,
+        setup_check as sc,
+        setup_history as sh,
+        thermal_model as tm,
+        valve_store as vs,
+        wood_fuel as wf,
+        zone_groups as zg,
+    )
+
+    live0 = sc.LiveFigures(learned_max_kw=None, learned_min_kw=None, min_reason="", house_heat_loss_effective=None, house_heat_loss_scale=None, house_heat_loss_samples=0, cop_observability="", metered_heat_basis=False, heat_counter=False, heat_basis_earned=False, plan_writes_power=False, single_zone=True)
+
+    # setup_check:500 CMP_BOUND*2: exact (base=0.0, cand=0.0) kills >, and (base=0.0, cand=0.5) kills base > 0
+    R.check("last16 _min_power_suggestion base=0 cand=0 empty",
+            list(sc._min_power_suggestion(sc.LiveFigures(**{**live0.__dict__, "learned_min_kw": 0.0}), {C.CONF_HEAT_PUMP_MIN_POWER: 0.0})) == [])
+    R.check("last16 _min_power_suggestion base=0 cand=0.5 yields",
+            len(list(sc._min_power_suggestion(sc.LiveFigures(**{**live0.__dict__, "learned_min_kw": 0.5}), {C.CONF_HEAT_PUMP_MIN_POWER: 0.0}))) == 1)
+
+    # setup_history:287 BOOLOP: coord is not None and heat_counter=False does not call meter_of(coord)
+    entry_ci = FakeEntry(options={}, data={})
+    entry_ci.runtime_data = NS(data={})
+    with mock.patch.object(sh.heat_energy, "meter_of", side_effect=AssertionError("must not call meter_of")):
+        with mock.patch.object(sh, "async_history", new=mock.AsyncMock(return_value=({}, 1))):
+            _ev_ci, lf_ci = asyncio.run(sh.async_check_inputs(FakeHass(), entry_ci))
+    R.check("last16 sh.async_check_inputs heat_counter=False skips meter_of", lf_ci.heat_basis_earned is False)
+
+    # assistant_flow:264 GUARD_OFF: re-raises ValueError when CONF_ZONE_GROUPS not in catalog.items
+    cat_no_z = NS(items={})
+    ctx_af = NS(optional_entity_keys=(), option_fields=(), in_force=lambda e: {})
+    raised_af = False
+    with mock.patch.object(af, "build_entry_catalog", return_value=cat_no_z),          mock.patch.object(ast_mod, "build_tuning_brief", side_effect=ValueError("too big")):
+        try:
+            af.build_entry_brief(FakeHass(), FakeEntry(options={}, data={}), ctx_af, {})
+        except ValueError:
+            raised_af = True
+    R.check("last16 af.build_entry_brief re-raises without zones", raised_af)
+
+    # coordinator:3640 GUARD_OFF: _interval_space_power returns None when ran_hot_water is True
+    fake_meter = NS(attribution=lambda split: he.Attribution(space=0.0, dhw=1.0, observed=True), unplanned_charge=lambda s, c: False)
+    fake_self = NS(
+        _commanded_split=lambda: (1.0, 0.0),
+        _thermal_params=NS(dhw_store=NS(capacity_kwh_per_c=0.2)),
+        _config=NS(heat_pump_power_entity="sensor.p"),
+    )
+    with mock.patch.object(coord_mod.heat_energy, "meter_of", return_value=fake_meter):
+        isp = coord_mod.HeatPumpOptimizerCoordinator._interval_space_power(fake_self)
+    R.check("last16 coordinator._interval_space_power None on ran_hot_water", isp is None)
+
+    # flow_meter:264 BOOLOP & GUARD_OFF
+    h_flow, *h_probes = fm.HOUSE_HEAT_KEYS
+    p_probes = fm.FLOW_HEAT_KEYS[1:]
+    page_fm = {h_flow: "sensor.hf", h_probes[0]: "sensor.dup"}
+    cur_fm = {p_probes[0]: "sensor.dup"}
+    msgs_fm = []
+    class _H(logging.Handler):
+        def emit(self, rec): msgs_fm.append(rec.getMessage())
+    hh = _H()
+    fm._LOGGER.addHandler(hh)
+    try:
+        with mock.patch.object(fm, "waters_apart", return_value=(False,) * len(h_probes)):
+            fm.house_meter_page(page_fm, cur_fm)
+        no_warn = not msgs_fm
+        with mock.patch.object(fm, "waters_apart", return_value=(True,) + (False,) * (len(h_probes) - 1)):
+            fm.house_meter_page(page_fm, cur_fm)
+        yes_warn = bool(msgs_fm)
+    finally:
+        fm._LOGGER.removeHandler(hh)
+    R.check("last16 fm.house_meter_page warns iff apart and same probe", no_warn and yes_warn, str(msgs_fm))
+
+    # heat_energy:646 CMP_BOUND*2
+    m_he = he.HeatEnergyMeter()
+    with mock.patch.object(m_he, "unplanned_charge", return_value=False):
+        with mock.patch.object(m_he, "attribution", return_value=he.Attribution(space=0.5, dhw=0.0, observed=False)):
+            he_ok = m_he.served_space_alone((1.0, 0.0)) is True
+        with mock.patch.object(m_he, "attribution", return_value=he.Attribution(space=0.0, dhw=0.0, observed=False)):
+            he_zero = m_he.served_space_alone((0.0, 0.0)) is False
+    R.check("last16 he.served_space_alone exact boundaries", he_ok and he_zero)
+
+    # thermal_model:1685 RETURN_DEL
+    with mock.patch.object(tm, "declared_modulation", return_value=True):
+        R.check("last16 tm.duty_cycle_realizable True when modulated", tm.duty_cycle_realizable({}) is True)
+
+    # valve_store:1003 & 1010 CLAMP_DROP
+    w1 = float(vs.wood_share(wood_temp=30.0, hp_temp=35.0, flow_set=40.0, floor_temp=20.0, margin=2.0))
+    w2 = float(vs.wood_share(wood_temp=39.0, hp_temp=35.0, flow_set=40.0, floor_temp=20.0, margin=2.0))
+    R.check("last16 vs.wood_share clamps usable >= 0 and max(hotter, ...)", w1 == 0.0 and w2 == 1.0, str((w1, w2)))
+
+    # wood_fuel:535 GUARD_OFF
+    with mock.patch.object(wf, "_sane_fuel", return_value=None):
+        wv = wf.build_wood_fuel_view({}, prices=[], cops=[], runs=[], timestamps=[], forecast_kw=[])
+    R.check("last16 wf.build_wood_fuel_view handles priced=None", wv is not None)
+
+    # zone_groups:235 BOOLOP
+    R.check("last16 zg._lost_keys handles non-mapping kept", zg._lost_keys({"a": {"x": 1}}, {"a": "str"}) == ["a"])
 
 
 if __name__ == "__main__":
