@@ -1,0 +1,32 @@
+diff --git a/tests/features_actuation.py b/tests/features_actuation.py
+index 828cf85ea8..26f2d63b61 100644
+--- a/tests/features_actuation.py
++++ b/tests/features_actuation.py
+@@ -7036,14 +7036,15 @@ R.check("the standing loss is the whole house's: its one figure, its two floors'
+ def _zr_flow(coord):
+     """(refused a flow target for the valve, the supply's fold past its valve gate) of ``coord``."""
+     held, past = {}, []
++    learners = learners_of(coord)
+     with _zr_mock.patch.object(_zr_cm, "log_held", lambda _c, key, on, *_a: held.setdefault(key, on) or True), \
+             _zr_mock.patch.object(_zr_cm, "_space_let_go", lambda _c: False), _zr_mock.patch.object(_zr_cm, "_cop_fold_blocked", lambda _c: False), \
+-            _zr_mock.patch.object(_zr_cm, "_store_admitted", lambda *_a: False), _zr_mock.patch.object(_zr_cm, "_space_evidence", lambda *_a, **_k: None), \
++            _zr_mock.patch.object(learners, "_store_admitted", lambda *_a: False), _zr_mock.patch.object(learners, "space_evidence", lambda *_a, **_k: None), \
+             _zr_mock.patch.object(_zr_cm.heat_energy, "meter_of", lambda _c: SimpleNamespace(attribution=lambda _s: SimpleNamespace(space=1.0, dhw=0.0))), \
+             _zr_mock.patch.object(coord, "_learning_frozen", lambda *_a, **_k: past.append(True) or "held"):
+         _asyncio.run(coord._command_valve_target())
+-        coord._flow_bias.last_supply_c = 35.0
+-        _zr_cm._fold_flow_lift(coord, (2.0, 0.0))
++        learners.flow_bias.last_supply_c = 35.0
++        learners.fold_flow_lift((2.0, 0.0))
+     return held.get("valve_flow_needs_two_zone"), past == [True]
+ 
+ 
+@@ -8963,7 +8964,7 @@ def _af_coord(*, unit="flow", water=47.0, sup_water=None, flow_heat_c=45.0, high
+         solve_band={"planned_min_kw": floor_kw, "planned_max_kw": p_max},
+     )
+     params = SimpleNamespace(
+-        dhw_setpoint=45.0, dhw_max_temp=55.0, dhw_cycle_temp=None,
++        dhw_setpoint=45.0, dhw_max_temp=55.0, dhw_everyday_max_c=55.0, dhw_cycle_temp=None,
+         min_electrical_power=floor_kw, max_electrical_power=p_max, dhw_enabled=True,
+     )
+     hass = FakeHass(states)
