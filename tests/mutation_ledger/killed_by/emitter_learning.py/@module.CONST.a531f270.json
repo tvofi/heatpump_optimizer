@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/emitter_learning.py:<module> CONST a531f270",
+  "killed_by": "tests/guard_pins.py",
+  "old": "UNMETERED_RISE_K = 0.05",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CONST (`UNMETERED_RISE_K = 0.1`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

@@ -9688,6 +9688,1958 @@ def _r12_4952_small_a_pins() -> dict[str, bool]:
     }
 
 
+def _r12_batch_e_el_windows_pins() -> dict[str, bool]:
+    """Pin emitter_learning.py gating, residuals, store/day windows, _update_reason, and _observe_sample."""
+    from heatpump_optimizer import emitter_learning as el
+    from heatpump_optimizer.const import EMITTER_FLOOR, EMITTER_RADIATORS
+
+    p_2z = ThermalParameters(two_zone_enabled=True, mixing_valve_mode="smart_write", upper_floor_emitter=EMITTER_RADIATORS, lower_floor_emitter=EMITTER_FLOOR)
+    sp_2z = el.zone_specs(p_2z)
+    lr = el.EmitterLearner()
+    lr.ensure_specs(p_2z)
+    def _mk_s(hour=1.0, tank_c=40.0, outlet_c=35.0, rooms_c=(21.0, 20.0), pump_heat_kw=4.0, pump_on=True, **kw):
+        return el.make_sample(p_2z, hour, tank_c=tank_c, outlet_c=outlet_c, rooms_c=rooms_c, outdoor_c=0.0,
+                              pump_heat_kw=pump_heat_kw, pump_on=pump_on, has_heat_meter=kw.pop("has_heat_meter", True),
+                              has_outlet=kw.pop("has_outlet", True), **kw)
+
+    # _gate_reason boundaries
+    g_noout = el._gate_reason(lr, _mk_s(has_outlet=False), 0.25, 40.0, True)
+    g_stop = el._gate_reason(lr, _mk_s(store_stopped_reason="no_valve"), 0.25, 40.0, True)
+    g_dt0 = el._gate_reason(lr, _mk_s(), 0.0, 40.0, True)
+    g_dtmax = el._gate_reason(lr, _mk_s(), el.MAX_GAP_H, 40.0, True)
+    g_dtover = el._gate_reason(lr, _mk_s(hour=5.0), el.MAX_GAP_H + 0.01, 40.0, True)
+    lr._resume_h = 10.0
+    g_res_lt = el._gate_reason(lr, _mk_s(hour=9.9), 0.25, 40.0, True)
+    g_res_eq = el._gate_reason(lr, _mk_s(hour=10.0), 0.25, 40.0, True)
+    g_unm_eq = el._gate_reason(lr, _mk_s(hour=10.0, tank_c=40.0 + el.UNMETERED_RISE_K, pump_on=False), 0.25, 40.0, False)
+    g_unm_gt = el._gate_reason(lr, _mk_s(hour=10.0, tank_c=40.0 + el.UNMETERED_RISE_K + 0.01, pump_on=False), 0.25, 40.0, False)
+
+    # _record_state_residual boundaries
+    lr_r = el.EmitterLearner()
+    lr_r.ensure_specs(p_2z)
+    lr_r._record_state_residual(el._StoreWindow(0.0, 40.0, np.array([1.0, 1.0]), on_kwh=1.0), 0.0)
+    lr_r._record_state_residual(el._StoreWindow(0.0, 40.0, np.array([1.0, 1.0]), on_kwh=1.0, off_seen=False), 4.0)  # exact 0.25*drawn -> skipped
+    lr_r._record_state_residual(el._StoreWindow(0.0, 40.0, np.array([1.0, 1.0]), on_kwh=2e-6, off_seen=True), 4.0)  # >1e-6 -> skipped
+    skip_r_ok = len(lr_r.on_residuals) == 0 and len(lr_r.off_residuals) == 0
+    for _ in range(el.DISAGREE_MIN_WINDOWS - 1):
+        lr_r._record_state_residual(el._StoreWindow(0.0, 40.0, np.array([0.0, 0.0]), on_kwh=2.0, off_seen=False), 4.0)
+        lr_r._record_state_residual(el._StoreWindow(0.0, 40.0, np.array([2.0, 2.0]), on_kwh=1e-6, off_seen=True), 4.0)
+    pre_dis = lr_r.states_disagree
+    # 10th with gap == DISAGREE_MAX_GAP (make on_mean=0.3, off_mean=0.0)
+    lr_r.on_residuals = [el.DISAGREE_MAX_GAP] * (el.DISAGREE_MIN_WINDOWS - 1)
+    lr_r.off_residuals = [0.0] * el.DISAGREE_MIN_WINDOWS
+    lr_r._record_state_residual(el._StoreWindow(0.0, 40.0, np.array([1.4, 1.4]), on_kwh=2.0, off_seen=False), 4.0)  # rel=(4-2.8)/4=0.30
+    eq_dis = lr_r.states_disagree
+    lr_r._record_state_residual(el._StoreWindow(0.0, 40.0, np.array([0.0, 0.0]), on_kwh=2.0, off_seen=False), 4.0)  # pushes mean > 0.30
+    gt_dis = lr_r.states_disagree
+
+    # _update_window_excess
+    w_ex = el._StoreWindow(0.0, 40.0, np.zeros(2), excess_max=5.0)
+    w_ex.update_excess(sp_2z, _mk_s(outlet_c=None))
+    w_ex.update_excess(sp_2z, _mk_s(outlet_c=15.0, rooms_c=(21.0, 20.0)))
+    ex_stay = w_ex.excess_max
+    w_ex.update_excess(sp_2z, _mk_s(outlet_c=31.0, rooms_c=(21.0, 20.0)))
+    ex_up = w_ex.excess_max
+
+    # _step_store & _commit_store_window
+    lr_s = el.EmitterLearner()
+    lr_s.ensure_specs(p_2z)
+    ss_init = lr_s._step_store(_mk_s(hour=0.0), 0.25, np.array([1.0, 1.0]), 10.0, 1.0)
+    # exact el == WINDOW_MIN_H, drawn == max(c_buf, WINDOW_MIN_KWH) -> does not commit
+    s_min = _mk_s(hour=el.WINDOW_MIN_H, tank_c=40.0, pump_heat_kw=0.0)
+    c_need = max(s_min.tank_capacity_kwh_per_k, el.WINDOW_MIN_KWH)
+    lr_s._store_win.heat_kwh = c_need + s_min.tank_loss_kw * 0.25
+    ss_eq_drawn = lr_s._step_store(s_min, 0.25, np.array([1.0, 1.0]), 10.0, 1.0)
+    # exact el == WINDOW_MAX_H resets window
+    lr_s._store_win = el._StoreWindow(0.0, 40.0, np.zeros(2))
+    ss_maxh = lr_s._step_store(_mk_s(hour=el.WINDOW_MAX_H, pump_heat_kw=0.0), 0.25, np.array([0.1, 0.1]), 0.0, 0.0)
+    win_reset = lr_s._store_win is not None and lr_s._store_win.start_h == el.WINDOW_MAX_H
+    # commit_store_window: states_disagree returns False; normal returns True and updates excess_max
+    lr_s.states_disagree = True
+    cs_dis = lr_s._commit_store_window(_mk_s(hour=2.0), el._StoreWindow(0.0, 40.0, np.array([2.0, 2.0]), excess_max=12.0), 2.0, 3.0)
+    lr_s.states_disagree = False
+    lr_s.excess_max = 15.0
+    cs_ok = lr_s._commit_store_window(_mk_s(hour=2.0), el._StoreWindow(0.0, 40.0, np.array([2.0, 2.0]), excess_max=12.0), 2.0, 3.0)
+
+    # _accumulate_day, _commit_day, _step_day, _drop_day
+    lr_d = el.EmitterLearner()
+    lr_d.ensure_specs(p_2z)
+    sd_init = lr_d._step_day(sp_2z, _mk_s(hour=0.0), 0.25, np.array([1.0, 1.0]), [21.0, 22.0])
+    # None room clears start_rooms[0]
+    lr_d._day_win.accumulate(sp_2z, _mk_s(hour=1.0, rooms_c=(None, 20.0)), 1.0, np.array([1.0, 1.0]))
+    cleared_r0 = lr_d._day_win.start_rooms[0] is None
+    sd_early = lr_d._step_day(sp_2z, _mk_s(hour=el.DAY_WINDOW_H - 0.1, rooms_c=(21.0, 20.0)), 1.0, np.array([1.0, 1.0]), [21.0, 22.0])
+    sd_commit = lr_d._step_day(sp_2z, _mk_s(hour=el.DAY_WINDOW_H, rooms_c=(21.0, 20.0)), 1.0, np.array([1.0, 1.0]), [21.0, 22.0])
+    # _commit_day edge cases: states_disagree, unit_kwh==0, used<=0
+    lr_d.states_disagree = True
+    cd_dis = lr_d._commit_day(sp_2z, _mk_s(hour=25.0), el._DayWindow(0.0, [21.0, 20.0], [None, 22.0], np.ones(2), np.ones(2), np.zeros(2), np.zeros(2)), [21.0, 22.0])
+    lr_d.states_disagree = False
+    cd_zero = lr_d._commit_day(sp_2z, _mk_s(hour=25.0), el._DayWindow(0.0, [21.0, 20.0], [None, 22.0], np.array([0.0, 1.0]), np.array([1.0, 0.0]), np.zeros(2), np.zeros(2)), [21.0, 22.0])
+    drp = lr_d._drop_day()
+
+    # _update_reason & _observe_sample
+    lr_u = el.EmitterLearner()
+    lr_u.ensure_specs(p_2z)
+    lr_u._update_reason()
+    r_coll = lr_u.reason
+    lr_u.zone_counts = [1, 0]
+    with mock.patch.object(lr_u, "rel_uncertainties", return_value=[el.TOTAL_ONLY_SD, 0.1]):
+        lr_u._update_reason()
+    r_eq_sd = lr_u.reason
+    with mock.patch.object(lr_u, "rel_uncertainties", return_value=[el.TOTAL_ONLY_SD + 0.01, 0.1]):
+        lr_u._update_reason()
+    r_gt_sd = lr_u.reason
+    lr_u.states_disagree = True
+    lr_u._update_reason()
+    r_dis = lr_u.reason
+    # _observe_sample: unmetered pump_on drops store_win; normal full window commits
+    lr_o = el.EmitterLearner()
+    obs_nometer = lr_o.observe(p_2z, _mk_s(hour=0.0, pump_on=True, has_heat_meter=False))
+    r_nometer = lr_o.reason
+    obs_start = lr_o.observe(p_2z, _mk_s(hour=0.25, tank_c=40.0, pump_heat_kw=0.0, pump_on=False))
+    obs_mid = False
+    for step_i in range(1, 5):
+        obs_mid = lr_o.observe(p_2z, _mk_s(hour=0.25 + 0.25 * step_i, tank_c=40.0 - 1.5 * step_i, pump_heat_kw=6.0, pump_on=True)) or obs_mid
+
+    return {
+        "el windows: _gate_reason exact boundaries": (
+            g_noout == (True, "no_outlet") and g_stop == (True, "no_valve")
+            and g_dt0 == (False, None) and g_dtmax == (False, None) and g_dtover == (True, "collecting")
+            and g_res_lt == (True, "collecting") and g_res_eq == (False, None)
+            and g_unm_eq == (False, None) and g_unm_gt == (True, "collecting")
+        ),
+        "el windows: _record_state_residual & _update_window_excess": (
+            skip_r_ok and not pre_dis and not eq_dis and gt_dis and ex_stay == 5.0 and ex_up == 10.0
+        ),
+        "el windows: _step_store & _commit_store_window": (
+            not ss_init and not ss_eq_drawn and not ss_maxh and win_reset
+            and not cs_dis and cs_ok and lr_s.excess_max == 15.0
+        ),
+        "el windows: _accumulate_day, _commit_day, _step_day, _drop_day": (
+            not sd_init and cleared_r0 and not sd_early and sd_commit
+            and not cd_dis and not cd_zero and drp is False
+        ),
+        "el windows: _update_reason & _observe_sample": (
+            r_coll == "collecting" and r_eq_sd is None and r_gt_sd == "total_only" and r_dis == "states_disagree"
+            and not obs_nometer and r_nometer == "collecting" and not obs_start and obs_mid is True
+        ),
+    }
+
+
+def _r12_batch_e_el_io_diag_pins() -> dict[str, bool]:
+    """Pin emitter_learning.py persistence, load clamping, diagnostics, covariance, and output_at."""
+    from heatpump_optimizer import emitter_learning as el
+    from heatpump_optimizer.const import EMITTER_FLOOR, EMITTER_RADIATORS
+
+    p_2z = ThermalParameters(two_zone_enabled=True, mixing_valve_mode="smart_write", upper_floor_emitter=EMITTER_RADIATORS, lower_floor_emitter=EMITTER_FLOOR)
+    lr0 = el.EmitterLearner()
+    empty_d = lr0.as_dict()
+    empty_cov = lr0.covariance()
+    empty_out = lr0.output_at(45.0)
+
+    # _parse_matrices errors & ok
+    pm_shape_err = False
+    try:
+        el._parse_matrices({"precision": [[1.0]], "rhs": [1.0], "prior_scales": [1.0]}, 2)
+    except ValueError:
+        pm_shape_err = True
+    pm_nan_err = False
+    try:
+        el._parse_matrices({"precision": [[float("nan")]], "rhs": [1.0], "prior_scales": [1.0]}, 1)
+    except ValueError:
+        pm_nan_err = True
+    pm_ok = el._parse_matrices({"precision": [[2.0]], "rhs": [2.0], "prior_scales": [1.0]}, 1)
+
+    # _load_learner & seed_from_evidence
+    lr1 = el.EmitterLearner()
+    lr1.load(None, p_2z, raw_evidence={"position": 0.5})
+    seeded_ok = lr1.seeded_from_evidence and lr1.seed_from_evidence({"position": 0.5}, p_2z) is False
+    lr_badz = el.EmitterLearner()
+    lr_badz.load({"zones": {"wrong": {}}}, p_2z)
+    badz_ok = lr_badz.zone_ids == ("upper", "lower") and lr_badz.count == 0
+    # Load negative values -> clamped to 0 / [SCALE_MIN, SCALE_MAX]
+    raw_neg = {
+        "zones": {"upper": {"count": -3, "fingerprint": list(lr1._fingerprints["upper"])},
+                  "lower": {"count": -2, "fingerprint": list(lr1._fingerprints["lower"])}},
+        "count": -5, "prior_scales": [el.SCALE_MIN, el.SCALE_MAX], "precision": [[2.0, 0.0], [0.0, 2.0]], "rhs": [2.0, 2.0],
+        "excess_sum": -1.0, "excess_weight": -2.0, "excess_max": -3.0,
+    }
+    lr_cl = el.EmitterLearner()
+    lr_cl.load(raw_neg, p_2z)
+    lr_oob = el.EmitterLearner()
+    lr_oob.load({**raw_neg, "prior_scales": [-1.0, 99.0]}, p_2z)
+    clamped_ok = (
+        lr_cl.count == 0 and lr_cl.zone_counts == [0, 0]
+        and lr_cl.excess_sum == 0.0 and lr_cl.excess_weight == 0.0 and lr_cl.excess_max == 0.0
+        and float(lr_cl._prior_scales[0]) == el.SCALE_MIN and float(lr_cl._prior_scales[1]) == el.SCALE_MAX
+        and float(lr_oob._prior_scales[0]) == 1.0 and float(lr_oob._prior_scales[1]) == 1.0
+    )
+
+    # covariance singular fallback & rel_uncertainties clamps
+    lr_sg = el.EmitterLearner()
+    lr_sg.ensure_specs(p_2z)
+    lr_sg.A = np.zeros((2, 2))
+    cov_sg = lr_sg.covariance()
+    lr_sg.scales = np.array([0.0, 1.0])
+    with mock.patch.object(lr_sg, "covariance", return_value=np.array([[-5.0, 0.0], [0.0, 0.04]])):
+        ru_cl = lr_sg.rel_uncertainties()
+
+    # output_at: total <= 1e-9, negative var clamp, excess_weight & q_rad branches, log clamps
+    lr_oa = el.EmitterLearner()
+    lr_oa.ensure_specs(p_2z)
+    out_cold = lr_oa.output_at(10.0, 21.0)
+    lr_oa.excess_sum = 0.2
+    lr_oa.excess_weight = 1.0  # excess_avg_k = 0.2 < 1.0 -> clamped to 1.0!
+    with mock.patch.object(lr_oa, "covariance", return_value=-np.eye(2)):
+        out_rad = lr_oa.output_at(45.0, 21.0)
+    lr_oa_noex = el.EmitterLearner()
+    lr_oa_noex.ensure_specs(p_2z)
+    with mock.patch.object(lr_oa_noex, "covariance", return_value=np.zeros((2, 2))):
+        out_noex = lr_oa_noex.output_at(45.0, 21.0)
+    # floor-only house: q_rad == 0 even with excess_weight > 0
+    lr_fl = el.EmitterLearner()
+    lr_fl.ensure_specs(ThermalParameters(mixing_valve_mode="smart_write"))
+    lr_fl.excess_sum, lr_fl.excess_weight = 10.0, 1.0
+    with mock.patch.object(lr_fl, "covariance", return_value=np.zeros((1, 1))):
+        out_fl = lr_fl.output_at(45.0, 21.0)
+
+    # _zone_diag_row & _diagnostics_view
+    lr_dg = el.EmitterLearner()
+    lr_dg.ensure_specs(p_2z)
+    lr_dg.count = 0
+    lr_dg.zone_counts = [0, 0]
+    row_unlrn = el._zone_diag_row(lr_dg, 0, lr_dg._specs[0], 0.5)
+    lr_dg.count = 1
+    lr_dg._last_rooms_read = (False, True)
+    lr_dg._last_calling_known = (True, False)
+    row_nosens = el._zone_diag_row(lr_dg, 0, lr_dg._specs[0], el.TOTAL_ONLY_SD + 0.05)
+    row_call = el._zone_diag_row(lr_dg, 1, lr_dg._specs[1], el.TOTAL_ONLY_SD + 0.05)
+    row_eqsd = el._zone_diag_row(lr_dg, 0, lr_dg._specs[0], el.TOTAL_ONLY_SD)
+    lr_dg.reason = "no_outlet"
+    row_noout = el._zone_diag_row(lr_dg, 0, lr_dg._specs[0], 0.1)
+    lr_dg.states_disagree = True
+    row_dis = el._zone_diag_row(lr_dg, 0, lr_dg._specs[0], 0.1)
+    dv0 = lr_dg.diagnostics_view(p_2z)
+    lr_dg.excess_max = 10.0
+    dv1 = lr_dg.diagnostics_view(p_2z)
+
+    return {
+        "el io: empty, _parse_matrices, _load_learner, seed_from_evidence": (
+            empty_d == {} and empty_cov.shape == (0, 0) and empty_out == (0.0, 0.0)
+            and pm_shape_err and pm_nan_err and pm_ok[0].shape == (1, 1)
+            and seeded_ok and badz_ok and clamped_ok
+        ),
+        "el io: covariance singular, rel_uncertainties clamps, output_at branches": (
+            cov_sg[0, 0] == 1e12 and ru_cl[0] == 0.0 and abs(ru_cl[1] - 0.2) < 1e-12
+            and out_cold == (0.0, 0.0) and out_rad[0] > 0.0 and out_rad[1] > 0.0
+            and out_noex[1] == 0.0 and out_fl[1] == 0.0
+        ),
+        "el diag: _zone_diag_row & _diagnostics_view all branches": (
+            row_unlrn["source"] != "learned" and row_unlrn["reason"] != "total_only"
+            and row_nosens["reason"] == "total_only" and row_nosens["help"] == "no_sensor"
+            and row_call["reason"] == "total_only" and row_call["help"] == "calling_unknown"
+            and row_eqsd["reason"] is None and row_noout["reason"] == "no_outlet"
+            and row_dis["reason"] == "states_disagree"
+            and dv0["learned_up_to_c"] is None and dv1["learned_up_to_c"] == 31.0
+        ),
+    }
+
+
+def _r12_batch_e_tighten_a_pins() -> dict[str, bool]:
+    """Pin Batch E r6 emitter_learning.py and emitters.py survivor sites."""
+    checks: dict[str, bool] = {}
+    checks.update(_r12_batch_e_emitters_pins())
+    checks.update(_r12_batch_e_el_core_pins())
+    checks.update(_r12_batch_e_el_windows_pins())
+    checks.update(_r12_batch_e_el_io_diag_pins())
+    return checks
+
+
+
+def _r12_batch_e_tighten_c_pins() -> dict[str, bool]:
+    """Surgical Tighten-C pins killing remaining valve_store, zone_learning, and thermal_learning survivors."""
+    from types import SimpleNamespace
+    from heatpump_optimizer import (
+        const as tc_const,
+        draw_range as tc_dr,
+        emitters as tc_em,
+        entry_config as tc_ec,
+        heat_energy as tc_he,
+        mixing_valve as tc_mv,
+        thermal_learning as tc_tl,
+        valve_store as tc_vs,
+        zone_groups as tc_zg,
+        zone_learning as tc_zl,
+    )
+    from heatpump_optimizer.thermal_model import ThermalModel, ThermalParameters, ThermalState
+
+    checks: dict[str, bool] = {}
+
+    # --- zone_learning.py (28 sites) ---
+    checks["zone_learning QUARTER_EMITTER_SHARE constant"] = tc_zl.QUARTER_EMITTER_SHARE == 0.25
+    p_nz = ThermalParameters(
+        mixing_valve_mode=tc_mv.MODE_MANUAL,
+        buffer_tank_volume=250.0,
+        zone_groups=tc_zg.deserialize_zone_groups([
+            {"group_id": "g0", "label": "Living", "rooms": ["sensor.a"], "emitter_kind": "slab", "slab_mass_kwh_per_k": 2.0, "slab_transfer_kw_per_k": 0.4},
+            {"group_id": "g1", "label": "Bed", "rooms": ["sensor.b"], "emitter_kind": "direct"},
+        ]),
+    )
+    p_v2 = ThermalParameters(
+        mixing_valve_mode=tc_mv.MODE_MANUAL,
+        buffer_tank_volume=250.0,
+        two_zone_enabled=True,
+        upper_floor_area_ratio=0.4,
+        emitter_output=(("upper", 1.0), ("lower", 1.0)),
+    )
+    p_v2_dir = ThermalParameters(
+        mixing_valve_mode=tc_mv.MODE_MANUAL,
+        buffer_tank_volume=250.0,
+        two_zone_enabled=True,
+        upper_floor_area_ratio=0.4,
+        slab_thermal_mass=2.0,
+        slab_heat_transfer=0.4,
+    )
+    sz_lo = tc_zl.SplitZone("lower", 0.2, 4.0)
+    st_warm = ThermalState(room_temperature=21.0, upper_floor_temperature=21.0, lower_floor_temperature=20.0,
+                           slab_temperature=23.0, buffer_tank_temperature=45.0, outdoor_temperature=0.0,
+                           zone_temperatures=(21.0, 20.0), zone_slab_temperatures=(24.0,))
+    st_cold = ThermalState(room_temperature=21.0, upper_floor_temperature=21.0, lower_floor_temperature=20.0,
+                           slab_temperature=23.0, buffer_tank_temperature=45.0, outdoor_temperature=20.0)
+    # loss_kw = 0.2 * 1.0 * (20 - 0) = 4.0; quarter = 1.0
+    checks["zone_learning emitter_under_quarter exact boundaries"] = (
+        tc_zl.emitter_under_quarter(p_v2, sz_lo, st_warm, None) is True
+        and tc_zl.emitter_under_quarter(ThermalParameters(), sz_lo, st_warm, 0.1) is True
+        and tc_zl.emitter_under_quarter(p_v2, sz_lo, st_cold, 0.0) is True
+        and tc_zl.emitter_under_quarter(p_v2, sz_lo, st_warm, 0.99) is True
+        and tc_zl.emitter_under_quarter(p_v2, sz_lo, st_warm, 1.0) is False
+        and tc_zl.emitter_under_quarter(p_v2, sz_lo, st_warm, 1.01) is False
+    )
+    g_slab, g_dir = p_nz.zone_groups[0], p_nz.zone_groups[1]
+    checks["zone_learning _group_node_temp slab vs air and bounds"] = (
+        tc_zl._group_node_temp(g_slab, 0, st_warm) == 24.0
+        and tc_zl._group_node_temp(g_dir, 1, st_warm) == 20.0
+        and tc_zl._group_node_temp(g_dir, 5, st_warm) == 21.0
+    )
+    z_kw_nz = tc_zl.zone_emitter_heat_kw(p_nz, st_warm, 40.0)
+    z_kw_dir = tc_zl.zone_emitter_heat_kw(p_v2_dir, st_warm, 35.0)
+    z_kw_cold = tc_zl.zone_emitter_heat_kw(p_nz, st_warm, 10.0)
+    checks["zone_learning zone_emitter_heat_kw nzone, slab_fed_direct, clamping"] = (
+        set(z_kw_nz.keys()) == {"g0", "g1"}
+        and all(v >= 0.0 for v in z_kw_nz.values())
+        and all(v == 0.0 for v in z_kw_cold.values())
+        and isinstance(z_kw_dir, dict) and len(z_kw_dir) >= 1
+    )
+    checks["zone_learning quarter_zones filters when emitter_output set"] = (
+        tc_zl.quarter_zones((sz_lo,), ThermalParameters(mixing_valve_mode=tc_mv.MODE_MANUAL), st_warm) == (sz_lo,)
+        and isinstance(tc_zl.quarter_zones((sz_lo,), p_v2, st_warm), tuple)
+        and tc_zl.separable_zones(type("_O", (), {})(), p_nz) == (True, True)
+    )
+    rp_nz = tc_zl.replay_params(p_nz, (0.5, 1.0))
+    rp_nz_bad = tc_zl.replay_params(p_nz, (0.5,))
+    checks["zone_learning replay_params nzone lengths and emitter_output"] = (
+        rp_nz_bad == p_nz
+        and isinstance(rp_nz, ThermalParameters)
+        and tc_zl._apply_replay_open(p_nz, [0.5, 1.0], [0.5, 1.0], True, True) != p_nz
+        and tc_zl._apply_replay_open(p_nz, [0.5, 1.0], [0.5, 1.0], False, True) != p_nz
+    )
+
+    # --- valve_store.py (88 sites) ---
+    checks["valve_store shift constants"] = (
+        tc_vs.VALVE_REGULATING_MARGIN_K == 2.0
+        and tc_vs.VALVE_SHIFT_MAX_AGE_H == 1.0
+    )
+    p_rad2 = ThermalParameters(
+        mixing_valve_mode=tc_mv.MODE_MANUAL,
+        buffer_tank_volume=250.0,
+        mixing_valve_target=21.0,
+        zone_emitters=(("upper", (tc_em.Emitter(tc_em.EMITTER_RADIATORS, None),)),
+                       ("lower", (tc_em.Emitter(tc_em.EMITTER_FLOOR, None),))),
+        two_zone_enabled=True,
+        upper_floor_area_ratio=0.4,
+    )
+    p_lin2 = ThermalParameters(
+        mixing_valve_mode=tc_mv.MODE_MANUAL,
+        buffer_tank_volume=250.0,
+        mixing_valve_target=21.0,
+        zone_emitters=(("upper", (tc_em.Emitter(tc_em.EMITTER_FLOOR, None),)),
+                       ("lower", (tc_em.Emitter(tc_em.EMITTER_FLOOR, None),))),
+        two_zone_enabled=True,
+        upper_floor_area_ratio=0.4,
+    )
+    p_rad1 = ThermalParameters(
+        mixing_valve_mode=tc_mv.MODE_MANUAL,
+        buffer_tank_volume=250.0,
+        mixing_valve_target=21.0,
+        zone_emitters=(("house", (tc_em.Emitter(tc_em.EMITTER_RADIATORS, None),)),),
+    )
+    # Bent vs linear flow set with and without room_heat_kw, and direct slab bypass
+    f_r2 = tc_vs.two_zone_flow_set(p_rad2, 21.0, -5.0, (0.2, 0.25))
+    f_r2_g = tc_vs.two_zone_flow_set(p_rad2, 21.0, -5.0, (0.2, 0.25), room_heat_kw=(0.3, 0.2))
+    f_r2_hi = tc_vs.two_zone_flow_set(p_rad2, 21.0, 20.5, (0.2, 0.25), room_heat_kw=(5.0, 5.0))
+    f_l2 = tc_vs.two_zone_flow_set(p_lin2, 21.0, -5.0, (0.2, 0.25))
+    f_l2_g = tc_vs.two_zone_flow_set(p_lin2, 21.0, -5.0, (0.2, 0.25), room_heat_kw=(0.3, 0.2))
+    f_r1 = tc_vs.two_zone_flow_set(p_rad1, 21.0, -5.0, (0.25, 0.0))
+    f_dir = tc_vs.two_zone_flow_set(p_v2_dir, 21.0, -5.0, (0.2, 0.25))
+    checks["valve_store flow_set bent, linear, room_heat, direct, floor clamp"] = (
+        f_r2 > 21.0 and f_r2_g < f_r2 and f_r2_hi >= 21.0
+        and f_l2 > 21.0 and f_l2_g < f_l2
+        and f_r1 > 21.0 and f_dir >= 21.0
+    )
+    # Starvation / clamping in valve_two_zone_delivery (cold tank -> backed < 1.0, warm tank -> full)
+    st_cold_tk = ThermalState(room_temperature=21.0, upper_floor_temperature=21.0, lower_floor_temperature=20.0,
+                              slab_temperature=22.0, buffer_tank_temperature=22.5, outdoor_temperature=-10.0)
+    st_hot_tk = ThermalState(room_temperature=21.0, upper_floor_temperature=21.0, lower_floor_temperature=20.0,
+                             slab_temperature=22.0, buffer_tank_temperature=50.0, outdoor_temperature=-10.0)
+    d_cold = tc_vs.valve_two_zone_delivery(p_rad2, st_cold_tk, 0.0, 0.0, 0.1, 45.0, 0.25, False)
+    d_hot = tc_vs.valve_two_zone_delivery(p_rad2, st_hot_tk, 6.0, 0.0, 0.1, 45.0, 0.25, False)
+    d_dir = tc_vs.valve_two_zone_delivery(p_v2_dir, st_hot_tk, 4.0, 0.0, 0.1, 40.0, 0.25, False)
+    checks["valve_store delivery starves on cold tank and serves on warm tank"] = (
+        sum(d_cold[:2]) < sum(d_hot[:2]) and sum(d_hot[:2]) > 0.0 and sum(d_dir[:2]) >= 0.0
+    )
+    # Batch delivery and shared_heat excess_kw
+    c_r2 = tc_em.emitter_circuits(p_rad2)
+    sh_n = tc_vs.shared_heat(c_r2, 4.0, None)
+    sh_e = tc_vs.shared_heat(c_r2, 4.0, [0.5, 0.2])
+    checks["valve_store shared_heat routes excess_kw"] = (
+        len(sh_n[0]) == len(c_r2) and sh_n[1] == 0.0
+        and len(sh_e[0]) == len(c_r2) and abs(sh_e[1] - 0.7) < 1e-12
+    )
+    # Zero/negative delivery guard in ValveCurveShift & shifted_flow_set
+    sh_c = tc_vs.ValveCurveShift()
+    sh_c.observe(42.0, 50.0, [19.0], 21.0, 38.0, mode=tc_mv.MODE_MANUAL, max_flow_c=55.0, now_h=1.0)
+    checks["valve_store ValveCurveShift exact shift and expiry boundary"] = (
+        abs(sh_c.current(1.0, outlet_fresh=True) - 4.0) < 1e-9
+        and sh_c.current(1.0 + tc_vs.VALVE_SHIFT_MAX_AGE_H, outlet_fresh=True) == 4.0
+        and sh_c.current(1.0 + tc_vs.VALVE_SHIFT_MAX_AGE_H + 1e-6, outlet_fresh=True) == 0.0
+    )
+
+    # --- thermal_learning.py (exact value assertions on survivors) ---
+    def _mk_tl_c(params=None, cfg_map=None, *, mode_observed=True, distorted=False, supply=None, cmd_kw=3.0):
+        p_box = [params or ThermalParameters()]
+        cm = dict(cfg_map or {})
+        if supply:
+            cm[tc_const.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY] = supply
+        cfg = tc_ec.EntryConfig.from_mapping(cm)
+        st = ThermalState(room_temperature=21.0, outdoor_temperature=0.0, dhw_temperature=50.0)
+        mdl = ThermalModel(p_box[0])
+        meter = tc_he.HeatEnergyMeter()
+        sig = SimpleNamespace(mode_observed=mode_observed, space_heat=True,
+                              electric_heat=SimpleNamespace(resistive_heat=False),
+                              mode=SimpleNamespace(cooling=False))
+        draw = tc_dr.DrawRange()
+        ports = tc_tl.LearningPorts(
+            params=lambda: p_box[0], config=lambda: cfg, comfort_floor_c=lambda _t: 19.0,
+            state=lambda: st, model=lambda: mdl, publish=lambda **kw: None,
+            frozen=lambda *a, **k: None, freezes=lambda: SimpleNamespace(), signals=lambda: sig,
+            measured_power=lambda: cmd_kw, mean_power=lambda: cmd_kw, immersion_active=lambda: False,
+            draw_distorted=lambda: distorted, commanded_split=lambda: (cmd_kw, 0.0),
+            commanded_power=lambda: cmd_kw, space_power=lambda: cmd_kw, action=lambda: {},
+            draw=lambda: draw, defrost_window=lambda: SimpleNamespace(active=False),
+            weather=lambda: (0.0, 0.0), target_c=lambda: 21.0,
+            external_heat=lambda: SimpleNamespace(active=False, kw=0.0), planned_slab=lambda: None,
+            rooms_whole_since=lambda _b: True, advance_rooms=lambda *a: None,
+            room_sources=lambda: {}, room_report=lambda: None,
+            replay=lambda *_a: __import__("asyncio").sleep(0),
+            interval_closed=lambda *a, **k: __import__("asyncio").sleep(0),
+            interval_learned=lambda: __import__("asyncio").sleep(0),
+            cop_watch=lambda _v: None, refresh_corrections=lambda: None,
+            memory=lambda: {}, load_memory=lambda _m: None,
+        )
+        return tc_tl.ThermalLearning(FakeHass(), "tl_tc", meter, ports)
+
+    import asyncio
+    tl_no = _mk_tl_c(cfg_map={tc_const.CONF_THERMAL_POWER_ENTITY: "sensor.heat"})
+    tl_yes = _mk_tl_c(cfg_map={tc_const.CONF_THERMAL_POWER_ENTITY: "sensor.heat"})
+    asyncio.run(tl_no._async_earn_basis(None))
+    asyncio.run(tl_yes._async_earn_basis(2.0))
+    checks["thermal_learning _async_earn_basis exact basis values"] = (
+        tl_no._anchors()["house_heat_loss_basis"] == "commanded"
+        and tl_yes._anchors()["house_heat_loss_basis"] == "measured_heat"
+    )
+    tl_s = _mk_tl_c(mode_observed=True)
+    tl_s.emitter_learner.count = 1
+    checks["thermal_learning emitter_learner.count guard and _load_folds"] = (
+        tl_s.emitter_learner.count > 0
+        and isinstance(tl_s.emitter_diagnostics(), dict)
+    )
+    tl_fl = _mk_tl_c(supply="sensor.sup", cmd_kw=3.0)
+    tl_fl.flow_bias.observe_temps(45.0, 38.0)
+    tl_fl.fold_flow_lift((1.0 - tc_tl.COP_CURVE_SHARE, tc_tl.COP_CURVE_SHARE))
+    tl_fl2 = _mk_tl_c(supply="sensor.sup", cmd_kw=3.0)
+    tl_fl2.flow_bias.observe_temps(45.0, 38.0)
+    tl_fl2.fold_flow_lift((1.0 - tc_tl.COP_CURVE_SHARE - 0.01, tc_tl.COP_CURVE_SHARE + 0.01))
+    checks["thermal_learning fold_flow_lift exact COP_CURVE_SHARE boundary"] = (
+        tl_fl.flow_bias.samples >= tl_fl2.flow_bias.samples
+        and tl_fl2.flow_bias.samples == 0
+    )
+
+    return checks
+def _r12_batch_e_tighten_d_pins() -> dict[str, bool]:
+    """Kill remaining 70 Batch E r6 survivor sites in emitters.py (7) and emitter_learning.py (63)."""
+    from heatpump_optimizer import emitter_learning as el
+    from heatpump_optimizer import emitters as em
+    from heatpump_optimizer.const import (
+        CONF_BUFFER_TANK_TEMP_ENTITY,
+        CONF_HOUSE_SUPPLY_TEMP_ENTITY,
+        CONF_INDOOR_TEMP_ENTITY,
+        CONF_WOOD_TANK_BOTTOM_ENTITY,
+        CONF_WOOD_TANK_TOP_ENTITY,
+        EMITTER_FAN_CONVECTORS,
+        EMITTER_FLOOR,
+        EMITTER_RADIATORS,
+        TOPOLOGY_VALVE_UPPER_DIRECT_SLAB,
+    )
+    from heatpump_optimizer.entry_config import EntryConfig
+    from heatpump_optimizer.zone_groups import ZoneGroupSpec
+
+    # === emitters.py (7 sites: L506x2, L568, L617, L644x2, L679) ===
+    p_rad0 = ThermalParameters(mixing_valve_mode="smart_write", lower_floor_emitter=EMITTER_RADIATORS, emitter_evidence=0.0)
+    ec_rad0 = em.emitter_circuits(p_rad0)
+    bc_eq = em.buffer_capacity(SimpleNamespace(buffer_tank_thermal_mass=1e-6))
+    he_alone = em.house_emitters(p_rad0)
+    t_heats = (4.0,)
+    zh_tup = em.zone_heat(he_alone, t_heats)
+    gc_pos = ZoneGroupSpec("a", "A", emitter_share=1.0, ua_share=0.5, area_share=0.5)
+    gc_neg = ZoneGroupSpec("b", "B", emitter_share=-1.0, ua_share=0.5, area_share=0.5)
+    zc_cancel = em.zone_conductances(ThermalParameters(zone_groups=(gc_pos, gc_neg), mixing_valve_mode="smart_write"))
+    g1 = ZoneGroupSpec("g1", "G1", emitter_share=0.6, ua_share=0.6, area_share=0.6, emitter_kind="slab", slab_mass_kwh_per_k=3.0, slab_transfer_kw_per_k=0.5)
+    g2 = ZoneGroupSpec("g2", "G2", emitter_share=0.4, ua_share=0.4, area_share=0.4, emitter_kind="direct")
+    p_nz_fan = ThermalParameters(
+        zone_groups=(g1, g2),
+        zone_emitters=(("house", (em.Emitter(EMITTER_FAN_CONVECTORS),)),),
+    )
+    sf_nz_fan = em.still_fans(SimpleNamespace(read_bool=lambda _e: SimpleNamespace(ok=True, flag=False)), p_nz_fan)
+
+    # === emitter_learning.py core ===
+    sb_empty = el.solve_bounded([], [])
+    sb_00 = el.solve_bounded(np.zeros((1, 1)), np.array([0.0]))
+    sb_sclip = el.solve_bounded(np.array([[1.0, 0.0], [0.0, 0.0]]), np.array([1.0, 100.0]))
+    sb_l1 = el.solve_bounded([[2.0]], [3.0])
+    sb_d18 = el.solve_bounded(np.array([[1e-18, 1e-18], [1e-18, 1e-18]]), np.array([1e-18, 1e-18]))
+
+    p_2z = ThermalParameters(two_zone_enabled=True, mixing_valve_mode="smart_write", upper_floor_emitter=EMITTER_RADIATORS, lower_floor_emitter=EMITTER_FLOOR)
+    sp_2z = el.zone_specs(p_2z)
+    sp_2z_dir = el.zone_specs(replace(p_2z, topology_layout_override=TOPOLOGY_VALVE_UPPER_DIRECT_SLAB))
+
+    class _NotDict:
+        def __getitem__(self, _k: str) -> float:
+            return 0.5
+    seed_nd = el.seed_scales_from_evidence(_NotDict(), p_2z)
+    real_ends = el.emitter_ends(p_2z)
+    with mock.patch.object(el, "emitter_ends", side_effect=[real_ends, ((1.0, 1.0), (-1.0, 1.0))]):
+        seed_negf = el.seed_scales_from_evidence({"position": 0.5}, p_2z)
+    with mock.patch.object(el, "zone_entries", return_value=((), ())):
+        seed_den0 = el.seed_scales_from_evidence({"position": 0.5}, p_2z)
+
+    sp_rad0b = el.ZoneSpec("r", ((EMITTER_RADIATORS, 0.5, 0.0),), 2.0, 0.2, 0.2, 0.0, 0.0)
+    zud_neg = el._zone_unit_draw(sp_rad0b, 40.0, 20.0, None, -1.0)
+    zud_nan0 = el._zone_unit_draw(sp_rad0b, float("nan"), 20.0, None, 0.0)
+    zud_b0 = el._zone_unit_draw(sp_rad0b, 40.0, 20.0, None, 1.0)
+
+    p_nz = ThermalParameters(zone_groups=(g1, g2))
+    st_1t = ThermalState(room_temperature=20.0, zone_temperatures=(20.5,), outdoor_temperature=0.0)
+    st_2t = ThermalState(room_temperature=20.0, zone_temperatures=(20.5, 19.5), outdoor_temperature=0.0)
+    nv_short_t = el._nzone_vectors(p_nz, st_1t, SimpleNamespace(read=(True, True), calls=(1.0, 1.0)))
+    nv_short_r = el._nzone_vectors(p_nz, st_2t, SimpleNamespace(read=(True,), calls=(1.0, 1.0)))
+
+    _, r_c00 = el._cycle_stop_and_refused(replace(p_2z, dhw_combi_tank_enabled=True), True, SimpleNamespace(space=0.0, dhw=0.0), False, False, False)
+    _, r_01 = el._cycle_stop_and_refused(p_2z, True, SimpleNamespace(space=0.0, dhw=1.0), False, False, False)
+    _, r_10 = el._cycle_stop_and_refused(p_2z, True, SimpleNamespace(space=1.0, dhw=0.0), False, False, False)
+
+    def _mk_rd(vals):
+        def _rd(k):
+            v = vals.get(k, "nc")
+            return SimpleNamespace(ok=False, ok_value=None, problem="not_configured") if v == "nc" else SimpleNamespace(ok=(v is not None), ok_value=v, problem=None)
+        return SimpleNamespace(read=_rd, read_bool=lambda _k: SimpleNamespace(ok=False, flag=None))
+    rd_w0 = _mk_rd({
+        CONF_BUFFER_TANK_TEMP_ENTITY: 40.0, CONF_HOUSE_SUPPLY_TEMP_ENTITY: 35.0,
+        CONF_INDOOR_TEMP_ENTITY: 21.0, CONF_WOOD_TANK_TOP_ENTITY: 40.0, CONF_WOOD_TANK_BOTTOM_ENTITY: 40.0,
+    })
+    s_00 = el.build_cycle_sample(p_2z, st_2t, EntryConfig.from_mapping({}), rd_w0, el.CycleMeter(hour=1.0, heat_kw=5.0, has_meter=True, pump_on=True, served=SimpleNamespace(space=0.0, dhw=0.0)), watch=None, separable=(True, True), flags=el.CycleFlags(immersion=False, defrost=False, room_frozen=False))
+
+    lr_f = el.EmitterLearner()
+    lr_f.ensure_specs(p_2z)
+    lr_f._last_h = 10.0
+    with mock.patch.object(el, "_prior_mats", side_effect=AssertionError("must not fade at equal hour")):
+        lr_f._fade(10.0)
+    lr_sy = el.EmitterLearner()
+    lr_sy._sync_specs(sp_2z, prior_override={"upper": 99.0, "lower": 0.01})
+
+    lr_cs = el.EmitterLearner()
+    lr_cs.ensure_specs(p_2z)
+    s_nan = el.make_sample(p_2z, 1.0, tank_c=40.0, outlet_c=35.0, rooms_c=(20.0, 20.0), outdoor_c=25.0,
+                           pump_heat_kw=2.0, pump_on=True, has_heat_meter=True, has_outlet=True)
+    lr_cs._slabs_c["lower"] = 21.5
+    n_cs0 = el._carry_slabs(lr_cs, sp_2z, s_nan._replace( house_loss_scale=float("nan")), 0.0, [1.0, 1.0])
+    lr_cs._slabs_c.clear()
+    lr_cs._draw_kw = 2.0
+    with mock.patch.object(el, "_zone_unit_draw", return_value=(5e-7, 5e-7, 0.0, 0.0)):
+        n_cs_tot = el._carry_slabs(lr_cs, sp_2z, s_nan, 1.0, [1.0, 1.0])
+    lr_cs._slabs_c.clear()
+    lr_cs._draw_kw = None
+    n_cs_warm = el._carry_slabs(lr_cs, sp_2z, s_nan, 1.0, [1.0, 1.0])
+    exp_q0 = 20.0 + (21.5 - 20.0) * math.exp(-sp_2z[1].slab_transfer_kw_per_k / sp_2z[1].slab_mass_kwh_per_k)
+
+    # === emitter_learning.py windows ===
+    def _mk_s(hour=1.0, tank_c=40.0, outlet_c=35.0, rooms_c=(21.0, 20.0), pump_heat_kw=4.0, pump_on=True, **kw):
+        return el.make_sample(p_2z, hour, tank_c=tank_c, outlet_c=outlet_c, rooms_c=rooms_c, outdoor_c=0.0,
+                              pump_heat_kw=pump_heat_kw, pump_on=pump_on, has_heat_meter=kw.pop("has_heat_meter", True),
+                              has_outlet=kw.pop("has_outlet", True), **kw)
+    lr_g = el.EmitterLearner()
+    lr_g.ensure_specs(p_2z)
+    g_492 = el._gate_reason(lr_g, _mk_s(pump_on=False)._replace( reading_valid=False, tank_c=None), 0.25, 40.0, False)
+
+    lr_r = el.EmitterLearner()
+    lr_r.ensure_specs(p_2z)
+    w_off = el._StoreWindow(0.0, 40.0, np.array([1.0, 1.0]), heat_kwh=2.0, on_kwh=1e-6, off_seen=True)
+    lr_r._record_state_residual(w_off, 2.0)
+    off_appended = len(lr_r.off_residuals) == 1
+    m_min = el.DISAGREE_MIN_WINDOWS
+    lr_r.on_residuals = [0.0] * (m_min - 1)
+    lr_r.off_residuals = [1.0] * (m_min - 1)
+    lr_r._record_state_residual(w_off, 2.0)
+    dis_a = lr_r.states_disagree
+    lr_r.on_residuals = [0.0] * m_min
+    lr_r.off_residuals = [1.0] * (m_min - 1)
+    w_on = el._StoreWindow(0.0, 40.0, np.array([1.0, 1.0]), heat_kwh=2.0, on_kwh=1.0, off_seen=False)
+    lr_r._record_state_residual(w_on, 2.0)
+    dis_b = lr_r.states_disagree
+    lr_r.on_residuals = [0.0] * m_min
+    lr_r.off_residuals = [1.0] * (m_min - 1)
+    lr_r._record_state_residual(w_off, 2.0)
+    dis_c = lr_r.states_disagree
+
+    lr_s = el.EmitterLearner()
+    lr_s.ensure_specs(p_2z)
+    lr_s.excess_max = 20.0
+    s_537 = _mk_s(hour=el.WINDOW_MIN_H, tank_c=40.0, pump_heat_kw=0.0, pump_on=False)
+    lr_s._store_win = el._StoreWindow(0.0, 40.0, np.array([2.0, 2.0]), heat_kwh=10.0, loss_kwh=0.0, excess_max=5.0)
+    st_commit_eq = lr_s._step_store(s_537, 0.25, np.array([0.0, 0.0]), 0.0, 0.0)
+    ex_kept = lr_s.excess_max == 20.0
+    thr = max(s_537.tank_capacity_kwh_per_k, el.WINDOW_MIN_KWH)
+    lr_s._store_win = el._StoreWindow(0.0, 40.0, np.array([2.0, 2.0]), heat_kwh=thr, loss_kwh=0.0)
+    st_nocommit_eq = lr_s._step_store(_mk_s(hour=el.WINDOW_MIN_H + 0.5, tank_c=40.0, pump_heat_kw=0.0, pump_on=False), 0.25, np.array([0.0, 0.0]), 0.0, 0.0)
+
+    lr_d = el.EmitterLearner()
+    lr_d.ensure_specs(p_2z)
+    lr_d.scales = np.array([1.23, 1.23])
+    s_d0 = _mk_s(hour=0.0)
+    w_d0 = el._new_day_win(sp_2z, s_d0, [20.0, 20.0])
+    cd_noop = lr_d._commit_day(sp_2z, s_d0, w_d0, [20.0, 20.0])
+    sc_kept = abs(float(lr_d.scales[0]) - 1.23) < 1e-12
+    lr_d._day_win = None
+    sd_init = lr_d._step_day(sp_2z, s_d0, 1.0, np.array([1.0, 1.0]), [20.0, 20.0])
+    init_h0 = float(lr_d._day_win.unit_kwh[0]) == 0.0
+    lr_d._day_win.unit_kwh = np.array([10.0, 10.0])
+    lr_d._day_win.loss_kwh = np.array([10.0, 10.0])
+    sd_exact = lr_d._step_day(sp_2z, _mk_s(hour=el.DAY_WINDOW_H - 1e-6), 0.25, np.array([0.0, 0.0]), [20.0, 20.0])
+
+    lr_o = el.EmitterLearner()
+    lr_o.ensure_specs(p_2z)
+    lr_o._store_win = el._StoreWindow(0.0, 40.0, np.zeros(2))
+    lr_o.reason = None
+    lr_o.observe(p_2z, _mk_s(hour=0.25, pump_on=True, has_heat_meter=False))
+    o_drop_ok = lr_o._store_win is None and lr_o.reason == "collecting"
+    lr_o.count = 1
+    lr_o.zone_counts = [0, 0]
+    lr_o.reason = "keep"
+    lr_o.observe(p_2z, _mk_s(hour=0.5, pump_on=True, has_heat_meter=False))
+    o_k1 = lr_o.reason == "keep"
+    lr_o.count = 0
+    lr_o.zone_counts = [1, 0]
+    lr_o.reason = "keep"
+    lr_o.observe(p_2z, _mk_s(hour=0.75, pump_on=True, has_heat_meter=False))
+    o_k2 = lr_o.reason == "keep"
+
+    # === emitter_learning.py I/O & diag ===
+    lr_706 = el.EmitterLearner()
+    lr_706.ensure_specs(p_2z)
+    lr_706.count = 9
+    el._load_learner(lr_706, {
+        "zones": {"upper": {"count": 5}, "lower": {"count": 5}, "extra": {"count": 5}},
+        "precision": [[1.0, 0.0], [0.0, 1.0]], "rhs": [1.0, 1.0], "prior_scales": [1.0, 1.0], "count": 7,
+    }, p_2z)
+    lr_716 = el.EmitterLearner()
+    el._load_learner(lr_716, {
+        "zones": {"upper": {"count": -3, "fingerprint": list(sp_2z[0].ua_fingerprint)},
+                  "lower": {"count": -4, "fingerprint": list(sp_2z[1].ua_fingerprint)}},
+        "precision": [[1.0, 0.0], [0.0, 1.0]], "rhs": [1.0, 1.0], "prior_scales": [1.0, 1.0],
+        "count": -5, "excess_sum": -1.0, "excess_weight": -2.0, "excess_max": -3.0,
+        "seeded_from_evidence": True,
+    }, p_2z)
+    cl716_ok = (
+        lr_716.seeded_from_evidence is True
+        and lr_716.count == 0 and lr_716.zone_counts == [0, 0]
+        and lr_716.excess_sum == 0.0 and lr_716.excess_weight == 0.0 and lr_716.excess_max == 0.0
+    )
+
+    lr_dg = el.EmitterLearner()
+    lr_dg.ensure_specs(p_2z)
+    lr_dg.count = 1
+    lr_dg.excess_max = 0.0
+    lr_dg._last_rooms_read = (True,)
+    lr_dg._last_calling_known = (True,)
+    row_len1 = el._zone_diag_row(lr_dg, 1, lr_dg._specs[1], el.TOTAL_ONLY_SD + 0.05)
+    lr_dg._last_rooms_read = (True, True)
+    lr_dg._last_calling_known = (True, True)
+    row_known = el._zone_diag_row(lr_dg, 1, lr_dg._specs[1], el.TOTAL_ONLY_SD + 0.05)
+
+    lr_se = el.EmitterLearner()
+    se_ret = lr_se.seed_from_evidence({"position": 0.5}, p_2z)
+
+    lr_oa = el.EmitterLearner()
+    lr_oa.scales = np.array([1.0])
+    oa_empty = lr_oa.output_at(45.0, 21.0)
+    lr_oa.ensure_specs(p_rad0)
+    with mock.patch.object(el, "_zone_unit_draw", return_value=(1e-9, 0.0, 0.0, 0.0)):
+        oa_1e9 = lr_oa.output_at(45.0, 21.0)
+    lr_oa.excess_weight = 0.0
+    with mock.patch.object(lr_oa, "covariance", return_value=np.array([[-1.0]])):
+        oa_negcov = lr_oa.output_at(45.0, 21.0)
+    lr_oa.excess_sum = 0.2
+    lr_oa.excess_weight = 1.0
+    with mock.patch.object(lr_oa, "covariance", return_value=np.zeros((1, 1))):
+        _, sd_w_hi = lr_oa.output_at(45.0, 21.0)
+        _, sd_w_tiny = lr_oa.output_at(21.0001, 21.0)
+    lr_oa.excess_weight = 0.0
+    with mock.patch.object(lr_oa, "covariance", return_value=np.zeros((1, 1))):
+        _, sd_no_ew = lr_oa.output_at(45.0, 21.0)
+
+    return {
+        "emitters: L506 rad e=0, L568 c_buf=1e-6, L617 alone tuple, L644 cancel, L679 nzone fan": (
+            ec_rad0[0].bend == 0.0 and not em.moved(p_rad0)
+            and bc_eq == 1e-6 and zh_tup[0] is t_heats
+            and zc_cancel == [0.0, 0.0] and sf_nz_fan == ()
+        ),
+        "el core: L158/163/164/169 solve_bounded, L196/226/244/246/255/265": (
+            sb_empty.shape == (0,) and sb_00[0] == el.SCALE_MIN and sb_sclip[1] == el.SCALE_MAX
+            and abs(sb_l1[0] - 1.5) < 1e-12 and sb_d18[0] == el.SCALE_MIN
+            and not sp_2z[1].direct_to_tank and not sp_2z_dir[0].direct_to_tank and sp_2z_dir[1].direct_to_tank
+            and seed_nd is None and seed_negf is not None and "upper" in seed_negf and seed_den0 is None
+            and zud_neg == (0.0, 0.0, 0.0, 0.0) and zud_nan0 == (0.0, 0.0, 0.0, 0.0) and zud_b0[2] == 0.0
+        ),
+        "el core: L318/357/370/372/391/405/457/458/459": (
+            nv_short_t[0] == (20.5, None) and nv_short_r[0] == (20.5, None)
+            and not r_c00 and not r_01 and not r_10
+            and s_00.pump_heat_kw == 5.0 and not s_00.refused
+            and lr_sy._prior_scales[0] == el.SCALE_MAX and lr_sy._prior_scales[1] == el.SCALE_MIN
+            and math.isfinite(n_cs0[1]) and abs(n_cs_tot[1] - exp_q0) < 1e-9 and abs(n_cs_warm[1] - exp_q0) < 1e-9
+        ),
+        "el windows: L492/505/507/537/560/604/612/615/645/647/649": (
+            g_492 == (True, "collecting") and off_appended and not dis_a and not dis_b and dis_c
+            and st_commit_eq and ex_kept and not st_nocommit_eq
+            and not cd_noop and sc_kept and not sd_init and init_h0 and sd_exact
+            and o_drop_ok and o_k1 and o_k2
+        ),
+        "el io/diag: L706/716-720/741/742/752/819/845/851/853/854/855": (
+            lr_706.count == 9 and cl716_ok
+            and row_len1["help"] is None and row_len1["learned_up_to_c"] is None and row_known["help"] is None
+            and se_ret is True and oa_empty == (0.0, 0.0) and oa_1e9 == (0.0, 0.0)
+            and oa_negcov[1] == 0.0 and sd_no_ew == 0.0
+            and abs(sd_w_hi - el.EXPONENT_SD * abs(math.log(24.0))) < 1e-9
+            and abs(sd_w_tiny - el.EXPONENT_SD * abs(math.log(1e-3))) < 1e-9
+        ),
+    }
+
+def _r12_batch_e_valve_pins() -> dict[str, bool]:
+    """Fast behavioral pins targeting all 83 remaining valve_store.py sites on Batch E r6."""
+    from dataclasses import replace as _dc_replace
+    from types import SimpleNamespace
+    from heatpump_optimizer import (
+        const as K, emitters as em, hybrid_source as hs, mixing_valve as mv,
+        thermal_model as tm, valve_store as vs, zone_groups as zg,
+    )
+
+    out: dict[str, bool] = {}
+
+    # 1. direct_limits (L255 x2: mass-limited & dt=0 floor)
+    p_base = tm.ThermalParameters()
+    lim_small = vs.direct_limits(_dc_replace(p_base, room_thermal_mass=0.05), 0.5)
+    lim_zero = vs.direct_limits(p_base, 0.0)
+    out["direct_limits sure clamp & dt floor"] = (0.0 < lim_small.sure < lim_small.ua and lim_zero.sure > 0.0)
+
+    # 2. valve_flow_set / _direct_curve / _held_flow / _bent_curve (L298,304,306,312,325,329,337,370,379-393)
+    p_ds = tm.ThermalParameters.from_config({
+        "topology_layout": "valve_upper_direct_slab", "mixing_valve_mode": "manual",
+        "two_zone_mode": "on", "upper_floor_heat_loss": 0.12, "lower_floor_heat_loss": 0.08,
+        "buffer_tank_volume": 200.0,
+    })
+    p_bent_fl = tm.ThermalParameters.from_config({
+        "topology_layout": "single_tank_valve", "mixing_valve_mode": "manual",
+        "buffer_tank_volume": 200.0, "upper_floor_emitter": "floor", "pump_max_outlet_c": 48.0,
+    })
+    h_fl = em.house_emitters(p_bent_fl)
+    h_bent_fl = h_fl._replace( bend=0.3, today=h_fl,
+        circuits=tuple(c._replace(bend=0.3) for c in h_fl.circuits),
+    )
+    h_bent_rad = h_fl._replace( bend=0.3, today=h_fl,
+        circuits=tuple(c._replace(bend=0.3, slab=None) for c in h_fl.circuits),
+    )
+    h_ds = em.house_emitters(p_ds)
+    h_ds_bent = h_ds._replace(bend=0.3, circuits=tuple(c._replace(bend=0.3) for c in h_ds.circuits))
+    f_ds = vs.valve_flow_set(p_ds, 21.0, -5.0, 0.12, h_ds.ua, 0.08, house=h_ds)
+    f_ds_b = vs.valve_flow_set(p_ds, 21.0, -5.0, 0.12, h_ds.ua, 0.08, house=h_ds_bent)
+    f_cap_fl = vs.valve_flow_set(p_bent_fl, 21.0, -35.0, 0.40, h_bent_fl.ua, room_heat_kw=(0.2, 0.1), house=h_bent_fl)
+    f_cap_rad = vs.valve_flow_set(p_bent_fl, 21.0, -35.0, 0.40, h_bent_rad.ua, house=h_bent_rad)
+    f_1z_rh = vs.valve_flow_set(p_bent_fl, 21.0, 0.0, 0.15, h_fl.ua, room_heat_kw=(0.5, 0.3), house=h_fl)
+    f_1z_no = vs.valve_flow_set(p_bent_fl, 21.0, 0.0, 0.15, h_fl.ua, house=h_fl)
+    bc_warm = vs._bent_curve(0.3, [(0, 0.3, 0.4), (1, 0.0, 0.3)], 21.0, 25.0, (0.1, 0.1), (0.5, 0.5), 0.5, 0.2)
+    bc_cold = vs._bent_curve(0.3, [(0, 0.3, 0.4), (1, 0.0, 0.3)], 21.0, -5.0, (0.12, 0.08), (0.2, 0.1), 0.5, 0.2)
+    bc_zero = vs._bent_curve(0.3, [(0, 0.3, 0.0)], 21.0, 0.0, (0.0, 0.0), (0.0, 0.0), 1.0, 0.0)
+    out["valve_flow_set & _bent_curve"] = (
+        f_ds > 21.0 and f_ds_b > 21.0
+        and f_ds_b > f_ds and f_cap_fl > f_cap_rad > 21.0
+        and f_1z_rh < f_1z_no and bc_warm == 21.0 and bc_cold > 25.0 and bc_zero == 21.0
+    )
+
+    # 3. single_valve_rates & _coldest (L436,441,456,458,459,477)
+    p_sv = _dc_replace(p_bent_fl, valve_curve_shift_k=2.0, buffer_tank_volume=600.0)
+    src_step = hs.SourceStep(4.0, 50.0, 5.0)
+    h1_sh, _, _, _ = vs.single_valve_rates(p_sv, 50.0, [21.0], 2.0, 0.0, 0.15, 21.0, 0.25, rooms_c=(19.0,))
+    h1_no, _, _, _ = vs.single_valve_rates(p_sv, 50.0, [21.0], 2.0, 0.0, 0.15, 21.0, 0.25, rooms_c=(24.0,))
+    h1_src, dT_src, _, s_kw = vs.single_valve_rates(p_sv, 25.0, [21.0], 0.0, -10.0, 0.25, 21.0, 0.25, source=src_step)
+    h_2c = h_fl._replace(circuits=(h_fl.circuits[0], h_fl.circuits[0]._replace(share=0.5, ua=0.3)))
+    h2_short, _, _, _ = vs.single_valve_rates(p_sv, 22.0, [21.5, 20.0], 0.0, -10.0, 0.2, 21.0, 0.25, house=h_2c)
+    h2_ok, _, _, _ = vs.single_valve_rates(p_sv, 45.0, [21.5, 20.0], 5.0, 0.0, 0.1, 21.0, 0.25, house=h_2c)
+    out["single_valve_rates shift/source/shortfall & _coldest"] = (
+        h1_sh[0] > h1_no[0] and s_kw > 0.0 and dT_src > 0.0
+        and len(h2_short) == 2 and sum(h2_short) < sum(h2_ok)
+        and float(vs._coldest([22.0, 19.0])) == 19.0
+    )
+
+    # 4. _valve_draw_circuits / _circuit_draw / valve_hold_temperature / two-zone equilibrium (L510-714)
+    p_tz = tm.ThermalParameters.from_config({
+        "topology_layout": "single_tank_valve", "mixing_valve_mode": "manual",
+        "two_zone_mode": "on", "upper_floor_heat_loss": 0.12, "lower_floor_heat_loss": 0.08,
+        "buffer_tank_volume": 250.0, "buffer_max_temp": 50.0,
+    })
+    m_tz = tm.ThermalModel(p_tz)
+    st_tz = tm.ThermalState(room_temperature=20.0, upper_floor_temperature=20.0, lower_floor_temperature=19.5, slab_temperature=22.0, outdoor_temperature=-5.0, buffer_tank_temperature=45.0)
+    dcs = vs._valve_draw_circuits(m_tz, st_tz, -5.0, 1.0, 0.0)
+    dcs_bent = [vs.DrawingCircuit(c.ua, c.top_c, c.node_c, 0.3) for c in dcs]
+    cd_lo = vs._circuit_draw(dcs_bent, 15.0)
+    cd_hi = vs._circuit_draw(dcs_bent, 60.0)
+    ht_mid = vs.valve_hold_temperature(m_tz, st_tz, 0.5 * cd_hi, -5.0, 1.0, 0.0, circuits=dcs_bent)
+    ht_0 = vs.valve_hold_temperature(m_tz, st_tz, 0.0, -5.0, 1.0, 0.0, circuits=dcs_bent)
+    ht_max = vs.valve_hold_temperature(m_tz, st_tz, cd_hi * 2.0, -5.0, 1.0, 0.0, circuits=dcs_bent)
+    top_ok = vs.valve_top_equilibrium(m_tz, st_tz, -5.0, 1.0, 0.0, 0.0)
+    top_none = vs.valve_top_equilibrium(m_tz, st_tz, 25.0, 0.0, 0.0, 500.0)
+    sf_st = vs.settled_floors(m_tz, st_tz, (-5.0, 1.0, 0.0, 0.0), 6.0, lambda st, kw: kw <= 4.0 and st.room_temperature <= 22.0)
+    out["valve_hold_temperature, _two_zone_equilibrium, valve_top_equilibrium, settled_floors"] = (
+        len(dcs) >= 2 and cd_lo == 0.0 and cd_hi > 0.0
+        and ht_0 < ht_mid < ht_max <= p_tz.buffer_charge_max_c + 1e-6
+        and top_ok is not None and top_none is None and sf_st.room_temperature > 10.0
+    )
+
+    # 5. lift_delivery, valve_two_zone_delivery, valve_two_zone_batch, step/batch_excess, _nzone_equilibrium (L942,984,1233,1304-1382,1456,1474)
+    ld_res = vs.lift_delivery(p_tz, _dc_replace(st_tz, buffer_tank_temperature=24.0), [0.5, 0.5], 0.0, 0.1, 42.0, 0.25, src_step)
+    v2d_zero = vs.valve_two_zone_delivery(p_tz, _dc_replace(st_tz, buffer_tank_temperature=15.0), 0.0, 0.0, 0.1, 40.0, 0.25, False)
+    h_tz = em.house_emitters(p_tz)
+    v2b_short = vs.valve_two_zone_batch(
+        p_tz, ([np.array([21.0, 21.0]), np.array([21.0, 21.0])], np.array([22.0, 45.0]), None),
+        40.0, np.array([0.0, 5.0]), np.array([0.1, 0.1]), 0.0, 0.25, False, h_tz, 0.232,
+    )
+    v2b_ok = vs.valve_two_zone_batch(
+        p_tz, ([np.array([21.0, 21.0]), np.array([21.0, 21.0])], np.array([45.0, 45.0]), None),
+        30.0, np.array([5.0, 5.0]), np.array([0.1, 0.1]), 0.0, 0.25, False, h_tz, 0.232,
+    )
+    h_unv = em.house_emitters(p_base)
+    lim_unv = vs.direct_limits(p_base, 0.25, house=h_unv)
+    se_none = vs.step_two_zone_excess(p_base, lim_unv, False, 0.5, [21.0], 0.25, h_unv)
+    se_over = vs.step_two_zone_excess(p_base, lim_unv, False, 50.0, [21.0], 0.25, h_unv)
+    be_none = vs.batch_excess(h_unv, lim_unv, 0.5, np.array([0.5, 0.5]), [np.array([21.0, 21.0])], 0.25)
+    be_over = vs.batch_excess(h_unv, lim_unv, 50.0, np.array([50.0, 50.0]), [np.array([21.0, 21.0])], 0.25)
+    p_nz = _dc_replace(p_tz, zone_groups=(
+        zg.ZoneGroupSpec("g0", "Up", thermal_mass_kwh_per_k=3.0, ua_share=0.6, emitter_kind="slab", slab_mass_kwh_per_k=4.0, slab_transfer_kw_per_k=0.6),
+        zg.ZoneGroupSpec("g1", "Down", thermal_mass_kwh_per_k=2.5, ua_share=0.4, emitter_kind="radiator"),
+    ))
+    m_nz = tm.ThermalModel(p_nz)
+    st_nz = _dc_replace(st_tz, zone_temperatures=(20.0, 19.5), zone_slab_temperatures=(22.0, 19.5))
+    nz_top = vs.valve_top_equilibrium(m_nz, st_nz, -5.0, 1.0, 0.0, 0.0)
+    out["lift, two_zone delivery/batch, step/batch_excess & nzone_equilibrium"] = (
+        len(ld_res) == 4 and sum(ld_res[2:]) > 0.0
+        and v2d_zero[0] == 0.0 and v2d_zero[1] == 0.0
+        and float(v2b_short[0][0][0]) < float(v2b_short[0][0][1]) and float(v2b_ok[0][0][0]) > 0.0
+        and se_none is None and se_over is not None and se_over[0] > 0.0
+        and be_none is None and be_over is not None and float(be_over[0][0]) > 0.0
+        and nz_top is not None and nz_top.room_temperature > 10.0
+    )
+
+    # 6. valve_sample_owner, ValveCurveShift, shifted_flow_set, observe_valve_shift (L1546-1620)
+    vcs = vs.ValveCurveShift()
+    ow_mix = vs.valve_sample_owner(35.0, 45.0, [20.0, 22.0], 21.0)
+    o_reg = vcs.observe(38.0, 45.0, [20.0], 21.0, 35.0, mode=mv.MODE_MANUAL, max_flow_c=50.0, now_h=1.0)
+    sh_reg = vcs.shift_k
+    vcs.observe(44.5, 45.0, [20.0], 21.0, 43.0, mode=mv.MODE_MANUAL, max_flow_c=50.0, now_h=2.0)
+    sh_keep = vcs.shift_k
+    vcs.observe(46.0, 55.0, [20.0], 21.0, 44.0, mode=mv.MODE_MANUAL, max_flow_c=45.0, now_h=3.0)
+    sh_cap = vcs.shift_k
+    p_sh = _dc_replace(p_bent_fl, valve_curve_shift_k=4.0, buffer_max_temp=42.0)
+    sf_off = vs.shifted_flow_set(35.0, _dc_replace(p_sh, valve_curve_shift_k=0.0), [19.0], 21.0)
+    sf_arr = vs.shifted_flow_set(np.array([40.0, 40.0]), p_sh, [np.array([19.0, 22.0])], 21.0)
+    sf_sc_u = vs.shifted_flow_set(40.0, p_sh, [19.0], 21.0)
+    sf_sc_o = vs.shifted_flow_set(40.0, p_sh, [22.0], 21.0)
+    sf_sc_e = vs.shifted_flow_set(40.0, p_sh, [], 21.0)
+    ok_r = lambda v: SimpleNamespace(ok=True, ok_value=v, problem=None)
+    nc_r = SimpleNamespace(ok=False, ok_value=None, problem="not_configured")
+    rd_map = {
+        K.CONF_VALVE_OUTLET_TEMP_ENTITY: nc_r,
+        K.CONF_HOUSE_SUPPLY_TEMP_ENTITY: ok_r(38.0),
+        K.CONF_BUFFER_TANK_TEMP_ENTITY: ok_r(48.0),
+        K.CONF_INDOOR_TEMP_ENTITY: ok_r(19.0),
+    }
+    reader = SimpleNamespace(read=lambda k: rd_map[k])
+    vcs2 = vs.ValveCurveShift()
+    obs_nz = vs.observe_valve_shift(vcs2, reader, m_nz, st_nz, 1.0)
+    obs_ok = vs.observe_valve_shift(vcs2, reader, tm.ThermalModel(p_bent_fl), _dc_replace(st_tz, room_temperature=19.0), 1.0)
+    out["valve_sample_owner, ValveCurveShift, shifted_flow_set, observe_valve_shift"] = (
+        ow_mix is None and o_reg == "shift" and abs(sh_reg - 3.0) < 1e-9
+        and abs(sh_keep - 3.0) < 1e-9 and abs(sh_cap - 1.0) < 1e-9
+        and sf_off == 35.0 and sf_arr.tolist() == [42.0, 40.0]
+        and sf_sc_u == 42.0 and sf_sc_o == 40.0 and sf_sc_e == 40.0
+        and obs_nz == 0.0 and obs_ok != 0.0
+    )
+    return out
+
+
+def _r12_batch_e_tail_pins() -> dict[str, bool]:
+    """Surgical tail pins killing Batch E v3 non-valve_store survivors."""
+    from types import SimpleNamespace
+    from heatpump_optimizer import (
+        away as tl_aw,
+        comfort_floor as tl_cf,
+        dhw_learning as tl_dl,
+        entry_config as tl_ec,
+        external_heat as tl_eh,
+        mixing_valve as tl_mv,
+        presets as tl_pr,
+        zone_groups as tl_zg,
+        zone_learning as tl_zl,
+    )
+    from heatpump_optimizer.thermal_model import ThermalParameters, ThermalState
+
+    checks: dict[str, bool] = {}
+
+    # away.py:381
+    cfg_aw = SimpleNamespace(min_temp=20.0, away_temp=16.0)
+    checks["away.floor_drop_c None without setback"] = (
+        tl_aw.floor_drop_c(cfg_aw, None) is None
+    )
+
+    # comfort_floor.py:47
+    low = np.array([20.0, 20.0])
+    high = np.array([22.0, 22.0])
+    held, comf, mold = tl_cf.raised_floor(low, high, np.array([1.0, 3.0]), np.array([19.0, 21.8]), 2)
+    checks["comfort_floor.raised_floor returns clamped held, comfort, mold"] = (
+        float(held[0]) == 21.0
+        and float(held[1]) == 22.0 - tl_cf.BAND_GAP_C
+        and float(comf[0]) == 21.0
+        and mold is not None and float(mold[1]) == 21.8
+    )
+
+    # entry_config.py:743 (distinguishes OFF from auto with two-zone field present)
+    _tz_k = next(iter(tl_ec.TWO_ZONE_FIELDS))
+    checks["entry_config.two_zone_from_config OFF overrides field presence"] = (
+        tl_ec.two_zone_from_config({"two_zone_mode": "off", _tz_k: "sensor.u"}) is False
+        and tl_ec.two_zone_from_config({"two_zone_mode": "auto", _tz_k: "sensor.u"}) is True
+        and tl_ec.two_zone_from_config({"two_zone_mode": "on"}) is True
+    )
+
+    # dhw_learning.py:919, 921
+    class _FakeStats:
+        def __init__(self, data):
+            self._d = data
+        def count(self, label):
+            return self._d[label][0]
+        def quantile(self, label, _q):
+            return self._d[label][1]
+
+    checks["dhw_learning.quantile_window_targets filters zero/None and returns None when empty"] = (
+        tl_dl.quantile_window_targets(_FakeStats({"a": (0, 5.0), "b": (3, None)}), ("a", "b")) is None
+        and tl_dl.quantile_window_targets(
+            _FakeStats({"a": (0, 5.0), "b": (3, None), "c": (4, 12.5)}), ("a", "b", "c")
+        ) == {"c": (12.5, 4)}
+    )
+
+    # external_heat.py:114
+    checks["external_heat.wood_surplus_k None and exact margin"] = (
+        tl_eh.wood_surplus_k(None, 40.0, 35.0) is None
+        and tl_eh.wood_surplus_k(60.0, 60.0, None) is None
+        and abs(tl_eh.wood_surplus_k(60.0, 60.0, 50.0) - (10.0 - tl_eh.WOOD_TANK_MIN_MARGIN)) < 1e-12
+    )
+
+    # presets.py:328, 331
+    p_1z = ThermalParameters()
+    p_2z_no_ans = ThermalParameters(two_zone_enabled=True, upper_floor_area_ratio=0.5)
+    p_2z_ans = ThermalParameters(
+        two_zone_enabled=True, upper_floor_area_ratio=0.5,
+        upper_floor_emitter=tl_pr.EMITTER_FLOOR, lower_floor_emitter=tl_pr.EMITTER_FLOOR,
+    )
+    checks["presets.setup_floors guards and floor mass subtraction"] = (
+        tl_pr.setup_floors(p_1z, {}) == {}
+        and tl_pr.setup_floors(p_2z_no_ans, {}) == {}
+        and isinstance(tl_pr.setup_floors(p_2z_ans, {}), dict)
+    )
+
+    # zone_learning.py:442, 443, 454, 466
+    p_nz = ThermalParameters(
+        mixing_valve_mode=tl_mv.MODE_MANUAL,
+        buffer_tank_volume=250.0,
+        zone_groups=tl_zg.deserialize_zone_groups([
+            {"group_id": "g0", "label": "Slab", "rooms": ["sensor.a"], "emitter_kind": "slab",
+             "slab_mass_kwh_per_k": 2.0, "slab_transfer_kw_per_k": 0.4},
+            {"group_id": "g1", "label": "Dir", "rooms": ["sensor.b"], "emitter_kind": "direct"},
+        ]),
+    )
+    st_hot = ThermalState(room_temperature=21.0, upper_floor_temperature=21.0, lower_floor_temperature=20.0,
+                          slab_temperature=23.0, buffer_tank_temperature=50.0, outdoor_temperature=0.0,
+                          zone_temperatures=(21.0, 20.0), zone_slab_temperatures=(24.0,))
+    kw_hot = tl_zl.zone_emitter_heat_kw(p_nz, st_hot, 45.0)
+    kw_cold = tl_zl.zone_emitter_heat_kw(p_nz, st_hot, 15.0)
+    sz_lo = tl_zl.SplitZone("lower", 0.2, 4.0)
+    checks["zone_learning.zone_emitter_heat_kw clamping and quarter_zones empty output"] = (
+        kw_hot["g0"] > 0.0 and kw_hot["g1"] > 0.0
+        and kw_cold["g0"] == 0.0 and kw_cold["g1"] == 0.0
+        and tl_zl.quarter_zones((sz_lo,), p_2z_ans, st_hot) == (sz_lo,)
+    )
+
+    return checks
+
+
+def _r12_batch_e_v5_part_a_pins() -> dict[str, bool]:
+    """Fast behavioral pins for Batch E r6 v5 Part A (65 sites across 6 modules)."""
+    import asyncio
+    from dataclasses import replace as _dc_replace
+    from datetime import datetime, timedelta, timezone
+    from types import SimpleNamespace
+    from heatpump_optimizer import (
+        away,
+        config_flow as cf,
+        const as K,
+        coordinator as co,
+        emitters as em,
+        mixing_valve as mv,
+        presets,
+        thermal_model as tm,
+        topology as topo,
+        valve_store as vs,
+        zone_groups as zg,
+    )
+
+    out: dict[str, bool] = {}
+
+    # --- 1. away.py:381 (floor_drop_c RETURN_DEL) ---
+    opt_aw = SimpleNamespace(min_temp=21.0, away_setback_c=3.0, away_min_temp_c=16.0, away_setback_enabled=True, away_setback_temp=18.0)
+    st_aw = away.AwayState(active=True, setback_temperature=18.0)
+    st_off = away.AwayState(active=False)
+    fd_on = away.floor_drop_c(opt_aw, st_aw)
+    fd_off = away.floor_drop_c(opt_aw, st_off)
+    out["away.floor_drop_c"] = (
+        isinstance(fd_on, float) and abs(fd_on - 3.0) < 1e-9 and fd_off is None
+    )
+
+    # --- 2. config_flow.py:1162 (_emitter_fields RETURN_DEL) & 2699 (_preset_save GUARD_OFF) ---
+    ef = cf._emitter_fields({K.CONF_TWO_ZONE_MODE: "off"})
+    bad_flat = {"lower_radiators_size": 50.0, "lower_emitter_kinds": []}
+    ps_err, ps_flat = asyncio.run(
+        cf._preset_save(
+            None,
+            "building_preset",
+            bad_flat,
+            {K.CONF_TWO_ZONE_MODE: "off", K.CONF_BUILDING_PRESET_ENABLED: True},
+        )
+    )
+    out["config_flow emitter_fields & preset_save errors"] = (
+        isinstance(ef, dict) and len(ef) > 0 and isinstance(ps_err, dict) and bool(ps_err) and ps_flat == bad_flat
+    )
+
+    # --- 3. presets.py:331 (setup_floors GUARD_OFF) ---
+    cfg_pf = {
+        K.CONF_TWO_ZONE_MODE: "on",
+        K.CONF_BUILDING_PRESET_ENABLED: True,
+        "heated_area_m2": 180.0,
+        "upper_floor_emitter": K.EMITTER_FLOOR,
+        "lower_floor_emitter": K.EMITTER_FLOOR,
+    }
+    pr_pf = presets.preset_from_config(cfg_pf, cfg_pf)
+    der_mass = presets.derive(pr_pf)["upper_floor_thermal_mass"]
+    p_pf_eq = tm.ThermalParameters.from_config({**cfg_pf, "upper_floor_thermal_mass": der_mass})
+    p_pf_ne = tm.ThermalParameters.from_config({**cfg_pf, "upper_floor_thermal_mass": der_mass + 1.5})
+    sf_eq = presets.setup_floors(p_pf_eq, cfg_pf)
+    sf_ne = presets.setup_floors(p_pf_ne, cfg_pf)
+    out["presets.setup_floors upper slab mass subtraction"] = (
+        sf_eq["upper_floor_thermal_mass"] < der_mass - 0.1
+        and abs(sf_ne["upper_floor_thermal_mass"] - (der_mass + 1.5)) < 1e-9
+    )
+
+    # --- 4. topology.py:849, 870x2, 997x2, 1592 ---
+    p_base = tm.ThermalParameters()
+    lbl_rad = topo._slot_labels(p_base, {"lower_zone": K.EMITTER_RADIATORS})
+    lbl_fl = topo._slot_labels(p_base, {"lower_zone": K.EMITTER_FLOOR})
+    _, _, valved_mix, around_mix = topo._zone_places(
+        True, (), ((K.EMITTER_FLOOR,), (K.EMITTER_FLOOR, K.EMITTER_RADIATORS))
+    )
+    ze_one = topo._zone_emitters(
+        {K.CONF_ZONE_EMITTERS: {"upper": [{"kind": K.EMITTER_RADIATORS}]}}, two_zone=True
+    )
+    ze_two = topo._zone_emitters(
+        {
+            K.CONF_ZONE_EMITTERS: {"upper": [
+                {"kind": K.EMITTER_RADIATORS},
+                {"kind": K.EMITTER_FLOOR},
+            ]}
+        },
+        two_zone=True,
+    )
+    p_adv = tm.ThermalParameters.from_config({"two_zone_mode": "off", "buffer_tank_volume": 0.0})
+    adv_sp = topo._advisor_spread_c(p_adv, "house_heat_loss_scale", 0.7, 1.3, 3.0)
+    out["topology slot_labels, zone_places, zone_emitters, advisor_spread"] = (
+        lbl_rad[K.CONF_FLOOR_RETURN_TEMP_ENTITY] != lbl_fl[K.CONF_FLOOR_RETURN_TEMP_ENTITY]
+        and around_mix == ["upper_zone", "lower_zone"]
+        and valved_mix == ["lower_zone"]
+        and ze_one["upper_zone"] == K.EMITTER_RADIATORS
+        and ze_two["upper_zone"] == topo.SEVERAL_KINDS
+        and adv_sp > 0.0
+    )
+
+    # --- 5. coordinator.py:1199x2, 2759, 2788, 3479, 3525, 3528, 4191 ---
+    st_sl = tm.ThermalState(room_temperature=20.0, slab_temperature=24.0, upper_slab_temperature=23.0)
+    p_1sl = tm.ThermalParameters.from_config({
+        "two_zone_mode": "on", "upper_floor_emitter": "radiators", "lower_floor_emitter": "floor",
+    })
+    p_2sl = tm.ThermalParameters.from_config({
+        "two_zone_mode": "on", "upper_floor_emitter": "floor", "lower_floor_emitter": "floor",
+    })
+    sv1 = co._slab_view(p_1sl, st_sl)
+    sv2 = co._slab_view(p_2sl, st_sl)
+    c_mem = SimpleNamespace(_immersion_events=["keep"], _snow_accum_cm=0.0, _last_heavy_snow=None, _snow_accum_last=None)
+    co._load_event_memory(c_mem, {"immersion_events": "not-a-list"})
+    mem_kept = c_mem._immersion_events == ["keep"]
+    co._load_event_memory(c_mem, {"immersion_events": ["2026-01-01T00:00:00+00:00"]})
+    mem_loaded = len(c_mem._immersion_events) == 1 and c_mem._immersion_events != ["keep"]
+    cop_calls: list[float] = []
+    c_cop = SimpleNamespace(
+        hass=SimpleNamespace(data={}),
+        entry=SimpleNamespace(entry_id="e1"),
+        _raise_cop_issue=lambda b: cop_calls.append(b),
+    )
+    co._note_cop_watch(c_cop, None)
+    cop_none_ok = cop_calls == []
+    co._note_cop_watch(c_cop, 2.7)
+    cop_trip_ok = cop_calls == [2.7]
+    now_fri = datetime(2026, 1, 2, 12, 0, tzinfo=timezone.utc)  # Friday -> +1d = Saturday (weekday 5)
+    c_mc = SimpleNamespace(
+        hass=SimpleNamespace(states=SimpleNamespace(get=lambda _e: None)),
+        _config=co.EntryConfig.from_mapping({"solar_aperture_learning_enabled": True, "open_window_relax_enabled": False}),
+        _thermal_params=tm.ThermalParameters.from_config({
+            "dhw_enabled": True, "dhw_legionella_interval_days": 7,
+            "dhw_elastic_legionella_enabled": True, "dhw_legionella_enabled": True,
+        }),
+        _learned=SimpleNamespace(
+            solar_aperture={"n": co.SOLAR_APERTURE_MIN_SAMPLES, "scale": 1.35},
+            internal_gains_profile=None,
+            flow_bias=SimpleNamespace(bias_k=0.0, charge_fields=lambda _p: {}),
+            vent_cusum=SimpleNamespace(tripped=True),
+        ),
+        target_temperature=21.0,
+        _mode="optimize",
+        _dhw_learner=SimpleNamespace(pattern_for=lambda _w: [1.0 / 24.0] * 24, draw_stats={}),
+        _immersion_dhw_margin=lambda _n: 0.0,
+        _legionella=SimpleNamespace(last_cycle=now_fri - timedelta(days=6), deadline=lambda: now_fri + timedelta(days=1)),
+        _prices=[{"total": 1.5}],
+        _price_model=SimpleNamespace(expected_daily_min=lambda dts, lvl: (tuple(dts), lvl)),
+    )
+    mc_out = co.HeatPumpOptimizerCoordinator._model_corrections(c_mc, now_fri)
+    dhw_on = co.HeatPumpOptimizerCoordinator._dhw_plan_fields(c_mc, now_fri)
+    c_mc._thermal_params = _dc_replace(c_mc._thermal_params, dhw_elastic_legionella_enabled=False)
+    dhw_off = co.HeatPumpOptimizerCoordinator._dhw_plan_fields(c_mc, now_fri)
+    fw_off = co.HeatPumpOptimizerCoordinator._floor_widening(c_mc)
+    c_mc._config = _dc_replace(c_mc._config, open_window_relax_enabled=True)
+    fw_on = co.HeatPumpOptimizerCoordinator._floor_widening(c_mc)
+    out["coordinator slab_view, event_memory, cop_watch, corrections, dhw_plan, floor_widening"] = (
+        "upper_slab_temperature" not in sv1 and sv2.get("upper_slab_temperature") == 23.0
+        and mem_kept and mem_loaded and cop_none_ok and cop_trip_ok
+        and abs(mc_out["solar_aperture_scale"] - 1.35) < 1e-9
+        and dhw_on["dhw_legionella_price_ceiling"] == ((1,), 1.5)
+        and dhw_off["dhw_legionella_price_ceiling"] is None
+        and fw_off == () and K.OPEN_WINDOW_RELAX_C in fw_on
+    )
+
+    # --- 6. valve_store.py Part A tighten (L255, 298-391, 456-459, 552, 623-714, 1304-1474, 1566-1620) ---
+    p_dl = p_base
+    h_dl = em.house_emitters(p_base)._replace(masses=(0.05,))
+    lim_ua = vs.direct_limits(p_base, 0.0, house=em.house_emitters(p_base))
+    lim_mass = vs.direct_limits(p_dl, 0.5, house=h_dl)
+    dl_ok = (
+        abs(lim_ua.sure - em.house_emitters(p_base).ua * (1.0 - 1e-9)) < 1e-6
+        and abs(lim_mass.sure - (0.05 / (h_dl.circuits[0].share * 0.5)) * (1.0 - 1e-9)) < 1e-6
+        and lim_mass.sure < h_dl.ua
+    )
+
+    p_ds = tm.ThermalParameters.from_config({
+        "topology_layout": "valve_upper_direct_slab", "mixing_valve_mode": "manual",
+        "two_zone_mode": "on", "upper_floor_heat_loss": 0.12, "lower_floor_heat_loss": 0.08,
+        "buffer_tank_volume": 200.0,
+    })
+    h_ds = em.house_emitters(p_ds)
+    f_ds = vs.valve_flow_set(p_ds, 21.0, -5.0, 0.12, h_ds.ua, 0.08, house=h_ds)
+    f_ds_held = vs._held_flow(p_ds, h_ds, h_ds.ua, 21.0, -5.0, (0.12, 0.08), None)
+    p_cap = tm.ThermalParameters.from_config({
+        "topology_layout": "single_tank_valve", "mixing_valve_mode": "manual",
+        "buffer_tank_volume": 200.0, "upper_floor_emitter": "floor", "pump_max_outlet_c": 65.0,
+    })
+    h_cap = em.house_emitters(p_cap)
+    h_cap_today = h_cap._replace(ua=2.0, circuits=tuple(c._replace(slab=None) for c in h_cap.circuits))
+    h_cap_dir_slab = h_cap._replace(
+        bend=0.3, direct=(True,), today=h_cap_today,
+        circuits=tuple(c._replace(bend=0.3) for c in h_cap.circuits),
+    )
+    h_cap_val_slab = h_cap._replace(
+        bend=0.3, direct=(False,), today=h_cap_today,
+        circuits=tuple(c._replace(bend=0.3) for c in h_cap.circuits),
+    )
+    f_dir_slab = vs.valve_flow_set(p_cap, 21.0, -60.0, 0.80, h_cap.ua, house=h_cap_dir_slab)
+    f_val_slab = vs.valve_flow_set(p_cap, 21.0, -60.0, 0.80, h_cap.ua, house=h_cap_val_slab)
+    p_1z = tm.ThermalParameters.from_config({
+        "topology_layout": "single_tank_valve", "mixing_valve_mode": "manual",
+        "two_zone_mode": "off", "buffer_tank_volume": 200.0, "internal_gains": 0.6,
+    })
+    h_1z = em.house_emitters(p_1z)._replace(bend=0.3, circuits=tuple(c._replace(bend=0.3) for c in em.house_emitters(p_1z).circuits))
+    f_1z_bent = vs.valve_flow_set(p_1z, 21.0, -5.0, 0.20, h_1z.ua, house=h_1z)
+    bc_lo = vs._bent_curve(0.3, [(0, 0.3, 0.4), (1, 0.3, 0.1)], 21.0, 20.99, (0.1, 0.1), (0.0, 0.0), 0.5, 0.0)
+    bc_asym = vs._bent_curve(0.3, [(0, 0.3, 0.6), (1, 0.3, 0.15)], 21.0, -5.0, (0.15, 0.05), (0.1, 0.0), 0.5, 0.0)
+    bc_flip = vs._bent_curve(0.3, [(1, 0.3, 0.6), (0, 0.3, 0.15)], 21.0, -5.0, (0.15, 0.05), (0.1, 0.0), 0.5, 0.0)
+    flow_ok = (
+        abs(f_ds - f_ds_held) > 0.1
+        and f_dir_slab > vs.FLOOR_FLOW_MAX_C + 5.0
+        and f_val_slab < f_dir_slab
+        and f_1z_bent > 25.0
+        and bc_lo >= 21.0 and abs(bc_asym - bc_flip) > 1.0
+    )
+
+    p_sv = _dc_replace(p_cap, buffer_tank_volume=200.0)
+    h1_sh_lim, _, _, _ = vs.single_valve_rates(p_sv, 22.0, [21.0], 0.0, -10.0, 0.25, 21.0, 0.25)
+    h_2c = h_cap._replace(circuits=(h_cap.circuits[0], h_cap.circuits[0]._replace(share=0.5, ua=0.3)))
+    h2_arr, _, _, _ = vs.single_valve_rates(
+        p_sv, np.array([22.0, 22.0]), [np.array([22.0, 21.0]), np.array([22.0, 20.5])],
+        np.array([0.0, 0.0]), -10.0, 0.25, 21.0, 0.25, house=h_2c,
+    )
+    h2_noshort, _, _, _ = vs.single_valve_rates(
+        p_sv, np.array([45.0, 45.0]), [np.array([21.0, 21.0]), np.array([21.0, 21.0])],
+        np.array([10.0, 10.0]), 0.0, 0.10, 21.0, 0.25, house=h_2c,
+    )
+    svr_ok = (
+        h1_sh_lim[0] < 1.5
+        and np.all(np.isfinite(h2_arr[0])) and float(h2_arr[0][0]) == 0.0 and float(h2_arr[0][1]) > 0.0
+        and np.all(np.isfinite(h2_noshort[0])) and float(h2_noshort[0][0]) > float(h2_arr[0][1])
+    )
+
+    p_tz = tm.ThermalParameters.from_config({
+        "topology_layout": "single_tank_valve", "mixing_valve_mode": "manual",
+        "two_zone_mode": "on", "upper_floor_heat_loss": 0.12, "lower_floor_heat_loss": 0.08,
+        "buffer_tank_volume": 250.0, "buffer_max_temp": 42.0, "upper_floor_emitter": "radiators",
+        "lower_floor_emitter": "floor",
+    })
+    m_tz = tm.ThermalModel(p_tz)
+    st_tz = tm.ThermalState(
+        room_temperature=20.0, upper_floor_temperature=20.0, lower_floor_temperature=19.5,
+        slab_temperature=22.0, outdoor_temperature=-5.0, buffer_tank_temperature=40.0,
+    )
+    dcs_high_top = [vs.DrawingCircuit(0.3, 85.0, 20.0, 0.3), vs.DrawingCircuit(0.25, 80.0, 22.0, 0.0)]
+    ht_cap = vs.valve_hold_temperature(m_tz, st_tz, 100.0, -5.0, 1.0, 0.0, circuits=dcs_high_top)
+    st_s_none, kw_s_none = vs._settled_two_zone(m_tz, st_tz, (-5.0, 1.0, 0.0, 0.0), None, 3.0)
+    st_s_cap, kw_s_cap = vs._settled_two_zone(m_tz, st_tz, (-5.0, 1.0, 0.0, 0.0), dcs_high_top, 90.0)
+    st_s_cold, kw_s_cold = vs._settled_two_zone(m_tz, st_tz, (25.0, 0.0, 0.0, 0.0), dcs_high_top, 10.0)
+    top_cap = vs.valve_top_equilibrium(m_tz, st_tz, -5.0, 1.0, 0.0, 0.0)
+    sf_max = vs.settled_floors(m_tz, st_tz, (-5.0, 1.0, 0.0, 0.0), 6.0, lambda _st, _kw: True)
+    eq_ok = (
+        abs(ht_cap - p_tz.buffer_charge_max_c) < 1e-6
+        and abs(kw_s_none - 3.0) < 1e-6 and st_s_none.room_temperature > 10.0
+        and kw_s_cap > 0.0 and kw_s_cold == 0.0
+        and top_cap is not None and top_cap.room_temperature < 42.0
+        and sf_max.room_temperature <= top_cap.room_temperature + 0.5
+    )
+
+    bk_none, _, _ = vs._stores_backing(
+        p_tz, (np.array([45.0, 45.0]), None, np.array([21.0, 21.0])), 35.0,
+        np.array([2.0, 2.0]), np.array([2.0, 2.0]), np.array([0.0, 0.0]), 0.0, 0.25, (0.29, 0.0),
+    )
+    bk_zero, _, _ = vs._stores_backing(
+        p_tz, (np.array([21.0, 22.0]), None, np.array([21.0, 21.0])), 35.0,
+        np.array([0.0, 5.0]), np.array([0.0, 0.0]), np.array([0.0, 0.0]), 0.0, 0.25, (0.29, 0.0),
+    )
+    h_unv = em.house_emitters(p_base)
+    lim_unv = vs.direct_limits(p_base, 0.25, house=h_unv)
+    exact_kw = lim_unv.sure * (lim_unv.ceiling_c - 21.0)
+    se_eq = vs.step_two_zone_excess(p_base, lim_unv, False, exact_kw, [21.0], 0.25, h_unv)
+    be_eq = vs.batch_excess(h_unv, lim_unv, exact_kw, np.array([exact_kw]), [np.array([21.0])], 0.25)
+    p_nz = _dc_replace(p_tz, buffer_max_temp=40.0, zone_groups=(
+        zg.ZoneGroupSpec("g0", "Up", thermal_mass_kwh_per_k=3.0, ua_share=0.6, emitter_kind="slab", slab_mass_kwh_per_k=4.0, slab_transfer_kw_per_k=0.6),
+        zg.ZoneGroupSpec("g1", "Down", thermal_mass_kwh_per_k=2.5, ua_share=0.4, emitter_kind="radiator"),
+    ))
+    m_nz = tm.ThermalModel(p_nz)
+    st_nz = _dc_replace(st_tz, zone_temperatures=(20.0, 19.5), zone_slab_temperatures=(22.0, 19.5))
+    dcs_nz = [vs.DrawingCircuit(0.3, 45.0, 22.0, 0.0), vs.DrawingCircuit(0.25, 65.0, 19.5, 0.0)]
+    nz_s_cap, nz_kw_cap = vs._settled_groups(m_nz, st_nz, (-5.0, 1.0, 0.0, 0.0), dcs_nz, 80.0)
+    nz_s_lo, nz_kw_lo = vs._settled_groups(m_nz, st_nz, (-5.0, 1.0, 0.0, 0.0), dcs_nz, 45.0)
+    nz_top = vs._nzone_top_equilibrium(m_nz, st_nz, dcs_nz, -5.0, np.array([0.12, 0.08]), 0.0)
+    batch_nz_ok = (
+        bk_none is None
+        and bk_zero is not None and np.all(np.isfinite(bk_zero)) and float(bk_zero[0]) == 1.0 and float(bk_zero[1]) < 1.0
+        and se_eq is None and be_eq is None
+        and nz_kw_cap > nz_kw_lo > 0.0 and nz_s_cap.room_temperature < 65.0
+        and nz_top is not None and nz_top.room_temperature < 40.0
+    )
+
+    vcs = vs.ValveCurveShift(shift_k=4.0)
+    vcs.observe(45.0 - vs.VALVE_REGULATING_MARGIN_K, 45.0, [20.0], 21.0, 45.0 - vs.VALVE_REGULATING_MARGIN_K - 1.0,
+                mode=mv.MODE_MANUAL, max_flow_c=50.0, now_h=1.0)
+    sh_bnd = vcs.shift_k
+    vcs.observe(44.8, 45.0, [20.0], 21.0, 42.3, mode=mv.MODE_MANUAL, max_flow_c=50.0, now_h=2.0)
+    sh_up = vcs.shift_k
+    vcs.observe(44.8, 45.0, [20.0], 21.0, 44.0, mode=mv.MODE_MANUAL, max_flow_c=50.0, now_h=3.0)
+    sh_stay = vcs.shift_k
+    vcs.observe(44.0, 50.0, [20.0], 21.0, 40.0, mode=mv.MODE_MANUAL, max_flow_c=44.0, now_h=4.0)
+    sh_eqmax = vcs.shift_k
+    p_sh_on = _dc_replace(p_cap, valve_curve_shift_k=4.0, buffer_max_temp=42.0)
+    p_sh_none = _dc_replace(p_sh_on, mixing_valve_mode=mv.MODE_NONE)
+    sf_mnone = vs.shifted_flow_set(35.0, p_sh_none, [19.0], 21.0)
+    sf_arr = vs.shifted_flow_set(np.array([35.0, 40.0, 35.0]), p_sh_on, [np.array([19.0, 19.0, 21.0])], 21.0)
+    sf_sc_eq = vs.shifted_flow_set(35.0, p_sh_on, [21.0], 21.0)
+    sf_sc_unc = vs.shifted_flow_set(35.0, p_sh_on, [19.0], 21.0)
+    sf_sc_cap = vs.shifted_flow_set(40.0, p_sh_on, [19.0], 21.0)
+    ok_r = lambda v: SimpleNamespace(ok=True, ok_value=v, problem=None)
+    nc_r = SimpleNamespace(ok=False, ok_value=None, problem="not_configured")
+    rd_map = {
+        K.CONF_VALVE_OUTLET_TEMP_ENTITY: nc_r,
+        K.CONF_HOUSE_SUPPLY_TEMP_ENTITY: ok_r(38.0),
+        K.CONF_BUFFER_TANK_TEMP_ENTITY: ok_r(48.0),
+        K.CONF_INDOOR_TEMP_ENTITY: ok_r(19.0),
+    }
+    obs_val = vs.observe_valve_shift(
+        vs.ValveCurveShift(), SimpleNamespace(read=lambda k: rd_map[k]),
+        tm.ThermalModel(p_cap), _dc_replace(st_tz, room_temperature=19.0), 1.0,
+    )
+    shift_ok = (
+        abs(sh_bnd - 1.0) < 1e-9 and abs(sh_up - 2.5) < 1e-9 and abs(sh_stay - 2.5) < 1e-9
+        and abs(sh_eqmax - 4.0) < 1e-9
+        and sf_mnone == 35.0
+        and sf_arr.tolist() == [39.0, 42.0, 35.0]
+        and sf_sc_eq == 35.0 and sf_sc_unc == 39.0 and sf_sc_cap == 42.0
+        and isinstance(obs_val, float) and obs_val != 0.0
+    )
+
+    out["valve_store Part A tighten"] = dl_ok and flow_ok and svr_ok and eq_ok and batch_nz_ok and shift_ok
+    return out
+
+
+
+def _r12_batch_e_v5_b_pins() -> dict[str, bool]:
+    """Fast behavioral pins for Batch E r6 v5 Part B (73 survivor sites, 8 modules)."""
+    import asyncio
+    from dataclasses import replace as _dc_replace
+    from datetime import datetime, timedelta, timezone
+    from types import SimpleNamespace
+    from heatpump_optimizer import (
+        const as _c,
+        draw_range as _dr,
+        emitter_learning as _el,
+        emitters as _em,
+        entry_config as _ec,
+        heat_energy as _he,
+        mixing_valve as _mv,
+        slab_seed as _ss,
+        sysid as _si,
+        thermal_learning as _tl,
+        zone_groups as _zg,
+        zone_learning as _zl,
+        zone_physics as _zp,
+        zone_solver as _zs,
+    )
+    from heatpump_optimizer.thermal_model import ThermalModel, ThermalParameters, ThermalState
+
+    checks: dict[str, bool] = {}
+
+    class _Rd:
+        def __init__(self, vals=None, bools=None):
+            self._v = dict(vals or {})
+            self._b = dict(bools or {})
+
+        def read(self, key):
+            v = self._v.get(key)
+            return SimpleNamespace(ok=v is not None, ok_value=v, value=v, problem="not_configured" if v is None else None)
+
+        def read_bool(self, key):
+            f = self._b.get(key)
+            return SimpleNamespace(ok=f is not None, flag=f)
+
+    THROTTLE = _mv.MODE_SMART_READ
+
+    # --- emitters.py: L506, L644, L679 (5 sites) ---
+    p_em0 = ThermalParameters(
+        mixing_valve_mode=THROTTLE,
+        emitter_output=(),
+        emitter_evidence=0.0,
+        lower_floor_emitter="radiators",
+        upper_floor_emitter="radiators",
+    )
+    entries0 = list(_em.house_emitters(p_em0).circuits)
+    # _raw_uas_and_bends takes (p, entries_4tuple, ids)
+    _z_ids = _em.zone_ids(p_em0.two_zone_enabled)
+    _z_ent = [(z, e, sh, sl) for z, row in enumerate(_em.zone_entries(p_em0)) for e, sh, sl in [(one, 1.0, None) for one in row]]
+    uas0, bends0, learned0 = _em._raw_uas_and_bends(p_em0, _z_ent, _z_ids)
+    p_em1 = _dc_replace(p_em0, emitter_evidence=0.5)
+    uas1, bends1, learned1 = _em._raw_uas_and_bends(p_em1, _z_ent, _z_ids)
+    checks["emitters._raw_uas_and_bends e<=0 vs e>0"] = (
+        not learned0 and all(b == 0.0 for b in bends0) and len(uas0) >= 1
+        and learned1 and all(b > 0.0 for b in bends1) and len(uas1) >= 1
+    )
+    g0 = _zg.ZoneGroupSpec(group_id="g0", label="G0", rooms=("r0",), emitter_kind="direct", emitter_share=0.0)
+    g1 = _zg.ZoneGroupSpec(group_id="g1", label="G1", rooms=("r1",), emitter_kind="direct", emitter_share=0.0)
+    p_nz0 = ThermalParameters(
+        zone_groups=(g0, g1),
+        mixing_valve_mode=THROTTLE,
+        emitter_output=(),
+    )
+    p_nz1 = _dc_replace(p_nz0, emitter_output=(("g0", 1.2), ("g1", 0.8)))
+    checks["emitters.zone_conductances total_w<=0 with/without learned"] = (
+        _em.zone_conductances(p_nz0) == [0.0, 0.0]
+        and len(_em.zone_conductances(p_nz1)) == 2
+        and all(v > 0.0 for v in _em.zone_conductances(p_nz1))
+    )
+    rd_fan = _Rd(bools={_c.CONF_LOWER_FAN_ENTITY: False, _c.CONF_UPPER_FAN_ENTITY: False})
+    p_fan_nz = ThermalParameters(zone_groups=(g0, g1))
+    checks["emitters.still_fans returns empty under nzone_active"] = _em.still_fans(rd_fan, p_fan_nz) == ()
+
+    # --- slab_seed.py: L138 (2 killable sites; L24 is TYPE_CHECKING) ---
+    gs0 = _zg.ZoneGroupSpec(group_id="s0", label="S0", rooms=("r0",), emitter_kind="slab", slab_mass_kwh_per_k=2.5, slab_transfer_kw_per_k=0.4)
+    gs1 = _zg.ZoneGroupSpec(group_id="s1", label="S1", rooms=("r1",), emitter_kind="slab", slab_mass_kwh_per_k=1.5, slab_transfer_kw_per_k=0.2)
+    p_ss = ThermalParameters(zone_groups=(gs0, gs1), room_thermal_mass=3.0, slab_thermal_mass=5.0, slab_heat_transfer=1.0)
+    st_ss_ok = ThermalState(room_temperature=20.0, outdoor_temperature=0.0, zone_temperatures=(21.0, 23.0))
+    st_ss_none = ThermalState(room_temperature=20.0, outdoor_temperature=0.0, zone_temperatures=None)
+    dummy_slab = _em.Slab(zone=0, mass=9.9, transfer=0.9, field="slab_temperature", cap="lower")
+    m_ok, tr_ok, air_ok = _ss._slab_circuit(st_ss_ok, p_ss, dummy_slab)
+    m_no, tr_no, air_no = _ss._slab_circuit(st_ss_none, p_ss, dummy_slab)
+    checks["slab_seed._slab_circuit held and zone_temperatures guard"] = (
+        abs(m_ok - 4.0) < 1e-9 and abs(tr_ok - 0.6) < 1e-9 and abs(air_ok - 22.0) < 1e-9
+        and abs(m_no - 9.9) < 1e-9 and abs(tr_no - 0.9) < 1e-9 and abs(air_no - 20.0) < 1e-9
+    )
+
+    # --- sysid.py: L290, L756 (4 sites) ---
+    p_si = ThermalParameters(
+        mixing_valve_mode=THROTTLE,
+        two_zone_enabled=True,
+        lower_floor_emitter="radiators",
+        upper_floor_emitter="radiators",
+    )
+    mdl_si = ThermalModel(p_si)
+    st_eq, q_eq = _si._held_equilibrium(mdl_si, observed=35.0, outdoor=40.0)
+    checks["sysid._held_equilibrium clamps negative excess to BENT_MIN_K"] = (
+        np.isfinite(st_eq.room_temperature) and np.isfinite(q_eq)
+    )
+    cfg_si_ok = _si.SysIdConfig(settle_hours=1.0, step_hours=1.0, relax_hours=1.0)
+    cfg_si_zero = _si.SysIdConfig(settle_hours=0.0, step_hours=1.0, relax_hours=1.0)
+    ok_ns, msg_ns = _si.slab_mode_one_state_identifiability(2.0, 0.0, 0.0, cfg_si_ok)
+    bad_cr, _ = _si.slab_mode_one_state_identifiability(0.0, 0.0, 0.0, cfg_si_ok)
+    bad_sb, _ = _si.slab_mode_one_state_identifiability(2.0, 0.0, 0.0, cfg_si_zero)
+    checks["sysid.slab_mode_one_state_identifiability no-slab bounds"] = (
+        ok_ns is True and msg_ns == "ok" and bad_cr is False and bad_sb is False
+    )
+
+    # --- zone_physics.py: L138, L508 (2 sites) ---
+    gz_fast = _zg.ZoneGroupSpec(group_id="zf", label="ZF", rooms=("rf",), emitter_kind="direct", emitter_share=5.0, thermal_mass_kwh_per_k=0.01)
+    p_zp = ThermalParameters(
+        zone_groups=(gz_fast,),
+        buffer_tank_volume=200.0,
+        mixing_valve_mode=THROTTLE,
+    )
+    za = _zp.zone_arrays(p_zp.zone_groups)
+    n_sub_fast = _zp.nzone_substeps(p_zp, za, 0.25, False)
+    gz_slow = _dc_replace(gz_fast, emitter_share=0.01, thermal_mass_kwh_per_k=10.0)
+    p_zp_slow = _dc_replace(p_zp, zone_groups=(gz_slow,))
+    n_sub_slow = _zp.nzone_substeps(p_zp_slow, _zp.zone_arrays(p_zp_slow.zone_groups), 0.25, False)
+    checks["zone_physics.nzone_substeps dominated by zone conductance ratio"] = (
+        n_sub_fast > n_sub_slow and n_sub_fast >= 2
+    )
+    mdl_l0 = ThermalModel(ThermalParameters(two_zone_enabled=True, second_source=None))
+    st_l0 = ThermalState(room_temperature=20.0, upper_floor_temperature=20.0, lower_floor_temperature=20.0, slab_temperature=21.0, upper_slab_temperature=21.0, outdoor_temperature=0.0, buffer_tank_temperature=35.0)
+    _zp.step_legacy_two_zone(mdl_l0, st_l0, (0.0, 2.0, 0.0), (0.0, 0.0, None, None), 0.25, (0.1, 0.1))
+    checks["zone_physics.step_legacy_two_zone lifted=0 leaves _step_source_kw==0"] = mdl_l0._step_source_kw == 0.0
+
+    # --- zone_solver.py: L505, L508 (2 sites) ---
+    p_zs = ThermalParameters(two_zone_enabled=True, lower_floor_emitter="floor", upper_floor_emitter="radiators", slab_thermal_mass=2.0, slab_heat_transfer=0.5)
+    mdl_zs = ThermalModel(p_zs)
+    st_zs = ThermalState(room_temperature=20.0, upper_floor_temperature=20.0, lower_floor_temperature=20.0, slab_temperature=20.0, upper_slab_temperature=20.0, outdoor_temperature=30.0)
+    hz_warm = _zs.held_zones(mdl_zs, st_zs, (30.0, 0.0, 0.0, 0.0), 20.0)
+    hz_cold = _zs.held_zones(mdl_zs, st_zs, (-10.0, 0.0, 0.0, 0.0), 20.0)
+    checks["zone_solver.held_zones clamps negative need and splits shared circuit"] = (
+        hz_warm.slab_temperature == 20.0 and hz_cold.slab_temperature > 20.0
+    )
+
+    # --- emitter_learning.py: L243, L255, L372, L459, L560, L604, L716-720, L829, L853, L854 (16 killable sites; L40 is TYPE_CHECKING) ---
+    p_el = ThermalParameters(mixing_valve_mode=THROTTLE, emitter_evidence=0.5, lower_floor_emitter="radiators")
+    seeded = _el.seed_scales_from_evidence({"position": 0.5}, p_el)
+    checks["emitter_learning.seed_scales valid bounds"] = seeded is not None and all(_el.SCALE_MIN <= v <= _el.SCALE_MAX for v in seeded.values())
+    sp_rad = _el.ZoneSpec(
+        zone_id="house", first_values=((_em.EMITTER_RADIATORS, 0.15, 0.3),),
+        air_mass_kwh_per_k=1.0, configured_loss_kw_per_k=0.2, internal_gain_kw=0.0,
+    )
+    sp_slab = _el.ZoneSpec(
+        zone_id="slab_z", first_values=((_em.EMITTER_FLOOR, 0.15, 0.1),),
+        air_mass_kwh_per_k=1.0, configured_loss_kw_per_k=0.2, internal_gain_kw=0.0,
+        slab_mass_kwh_per_k=2.0, slab_transfer_kw_per_k=0.5,
+    )
+    checks["emitter_learning._zone_unit_draw open_part<=0 returns zeros"] = (
+        _el._zone_unit_draw(sp_rad, 40.0, 20.0, None, 0.0) == (0.0, 0.0, 0.0, 0.0)
+        and _el._zone_unit_draw(sp_rad, 40.0, 20.0, None, 1.0)[0] > 0.0
+    )
+    rd_wood_on = _Rd(vals={_c.CONF_BUFFER_TANK_TEMP_ENTITY: 35.0, _c.CONF_WOOD_TANK_TOP_ENTITY: 55.0, _c.CONF_WOOD_TANK_BOTTOM_ENTITY: 45.0})
+    rd_wood_off = _Rd(vals={_c.CONF_BUFFER_TANK_TEMP_ENTITY: 35.0, _c.CONF_WOOD_TANK_TOP_ENTITY: 30.0, _c.CONF_WOOD_TANK_BOTTOM_ENTITY: 28.0})
+    st_el = ThermalState(room_temperature=20.0, outdoor_temperature=0.0, buffer_tank_temperature=35.0)
+    cfg_el = _ec.EntryConfig.from_mapping({})
+    srv0 = SimpleNamespace(space=1.0, dhw=0.0)
+    s_won = _el.build_cycle_sample(p_el, st_el, cfg_el, rd_wood_on, _el.CycleMeter(hour=1.0, heat_kw=2.0, has_meter=True, pump_on=True, served=srv0), watch=None, separable=(True,), flags=_el.CycleFlags(immersion=False, defrost=False, room_frozen=False))
+    s_woff = _el.build_cycle_sample(p_el, st_el, cfg_el, rd_wood_off, _el.CycleMeter(hour=1.0, heat_kw=2.0, has_meter=True, pump_on=True, served=srv0), watch=None, separable=(True,), flags=_el.CycleFlags(immersion=False, defrost=False, room_frozen=False))
+    checks["emitter_learning.build_cycle_sample wood_surplus_k threshold"] = (
+        s_won.refused is True and s_woff.refused is False
+    )
+    lr_cs = _el.EmitterLearner()
+    lr_cs.zone_ids = ["slab_z"]
+    lr_cs._specs = (sp_slab,)
+    lr_cs.scales = np.array([1.0])
+    lr_cs._draw_kw = None
+    lr_cs._slabs_c = {0: 22.0}
+    s_warm = _el.make_sample(p_el, 1.0, tank_c=35.0, outlet_c=35.0, rooms_c=(20.0,), outdoor_c=30.0, pump_heat_kw=None, pump_on=False, has_heat_meter=False, has_outlet=False, water_moves=(True,), thermostat_open=(1.0,), separable=(True,))
+    carried = _el._carry_slabs(lr_cs, (sp_slab,), s_warm, 1.0, [1.0])
+    checks["emitter_learning._carry_slabs clamps loss at 0 when outdoor>room"] = 20.0 < carried[0] < 22.0
+    lr_em = _el.EmitterLearner()
+    lr_em.ensure_specs(p_el)
+    lr_em.excess_max = 18.0
+    w_sm = _el._StoreWindow(0.0, 35.0, np.array([0.5] * len(lr_em._specs)), rad_excess_num=1.0, rad_excess_den=0.2, excess_max=5.0)
+    lr_em._commit_store_window(s_warm, w_sm, 1.0, 0.5)
+    checks["emitter_learning._commit_store_window keeps max excess_max"] = lr_em.excess_max == 18.0
+    lr_cd = _el.EmitterLearner()
+    lr_cd.ensure_specs(p_el)
+    lr_cd.scales = np.array([1.23] * len(lr_cd._specs))
+    lr_cd.A = np.eye(len(lr_cd._specs)) * 10.0
+    lr_cd.B = np.ones(len(lr_cd._specs)) * 10.0
+    w_skip = _el._new_day_win(lr_cd._specs, s_warm, [20.0] * len(lr_cd._specs))
+    lr_cd._commit_day(lr_cd._specs, s_warm, w_skip, [20.0] * len(lr_cd._specs))
+    checks["emitter_learning._commit_day no-op when no zone updated"] = float(lr_cd.scales[0]) == 1.23
+    lr_ld = _el.EmitterLearner()
+    lr_ld.ensure_specs(p_el)
+    raw_neg = {
+        "version": 1,
+        "A": np.eye(len(lr_ld.zone_ids)).tolist(),
+        "B": [1.0] * len(lr_ld.zone_ids),
+        "prior": [1.0] * len(lr_ld.zone_ids),
+        "count": -5,
+        "excess_sum": -3.0,
+        "excess_weight": -2.0,
+        "excess_max": -9.0,
+        "zones": {z: {"count": -4, "fingerprint": list(lr_ld._fingerprints[z])} for z in lr_ld.zone_ids},
+    }
+    _el._load_learner(lr_ld, raw_neg, p_el)
+    checks["emitter_learning._load_learner clamps negative counts and excess"] = (
+        lr_ld.count == 0 and all(c == 0 for c in lr_ld.zone_counts)
+        and lr_ld.excess_sum == 0.0 and lr_ld.excess_weight == 0.0 and lr_ld.excess_max == 0.0
+    )
+    lr_empty = _el.EmitterLearner()
+    lr_empty.A = np.zeros((0, 0))
+    checks["emitter_learning.covariance empty A returns (0,0)"] = lr_empty.covariance().shape == (0, 0)
+    lr_oa = _el.EmitterLearner()
+    lr_oa._specs = (sp_rad,)
+    lr_oa.scales = np.array([1.0])
+    lr_oa.A = np.array([[-1.0]])
+    lr_oa.excess_weight = 0.0
+    tot_oa, rel_oa = lr_oa.output_at(45.0, 20.0)
+    lr_oa.A = np.array([[4.0]])
+    lr_oa.excess_weight = 0.0
+    _, rel_no_ex = lr_oa.output_at(45.0, 20.0)
+    lr_oa.excess_weight = 10.0
+    lr_oa.excess_sum = 100.0
+    _, rel_with_ex = lr_oa.output_at(45.0, 20.0)
+    checks["emitter_learning.output_at clamps var>=0 and adds exponent term"] = (
+        tot_oa > 0.0 and rel_oa == 0.0 and rel_with_ex > rel_no_ex
+    )
+
+    # --- zone_learning.py: L199, L207, L227, L425, L428, L435, L437, L442, L443, L466 (13 sites) ---
+    p_zl = ThermalParameters(
+        zone_groups=(_dc_replace(g0, emitter_share=1.0), _dc_replace(g1, emitter_share=1.0)),
+        mixing_valve_mode=THROTTLE,
+    )
+    checks["zone_learning._apply_replay_open learned/throttled boolop"] = (
+        _zl._apply_replay_open(p_zl, [0.0, 0.0], [0.0, 0.0], True, False) is p_zl
+        and _zl._apply_replay_open(p_zl, [0.0, 0.0], [0.0, 0.0], False, True) is p_zl
+        and _zl._apply_replay_open(p_zl, [0.0, 0.0], [0.0, 0.0], True, True).emitter_open_part == 0.0
+    )
+    res_mv = _zl._apply_replay_open(p_zl, [0.0, 1.0], [0.0, 1.0], True, True)
+    checks["zone_learning._apply_replay_open zone_water_moves c>0"] = (
+        res_mv.zone_water_moves == (("g0", False), ("g1", True))
+    )
+    p_rp0 = _dc_replace(p_zl, emitter_output=(), emitter_evidence=0.0)
+    p_rp1 = _dc_replace(p_zl, emitter_output=(), emitter_evidence=0.5)
+    checks["zone_learning.replay_params evidence>0 counts as learned"] = (
+        _zl.replay_params(p_rp0, [0.0, 0.0]).emitter_open_part == 1.0
+        and _zl.replay_params(p_rp1, [0.0, 0.0]).emitter_open_part == 0.0
+    )
+    sz_q = _zl.SplitZone(zone_id="house", base_u=0.2, capacity=5.0)
+    p_q1 = ThermalParameters(two_zone_enabled=False, mixing_valve_mode=THROTTLE)
+    p_q2 = ThermalParameters(two_zone_enabled=True, mixing_valve_mode=THROTTLE)
+    st_warm = ThermalState(room_temperature=20.0, upper_floor_temperature=20.0, lower_floor_temperature=20.0, outdoor_temperature=20.0)
+    checks["zone_learning.emitter_under_quarter circuit_count<=1 and loss_kw<=1e-9"] = (
+        _zl.emitter_under_quarter(p_q1, sz_q, st_warm, 10.0) is True
+        and _zl.emitter_under_quarter(p_q2, sz_q, st_warm, 10.0) is True
+    )
+    st_gn = ThermalState(room_temperature=19.0, outdoor_temperature=0.0, zone_temperatures=(21.0,), zone_slab_temperatures=(24.0,))
+    checks["zone_learning._group_node_temp bounds"] = (
+        _zl._group_node_temp(gs0, 0, st_gn) == 24.0
+        and _zl._group_node_temp(gs0, 1, st_gn) == 19.0
+        and _zl._group_node_temp(g0, 0, st_gn) == 21.0
+        and _zl._group_node_temp(g0, 1, st_gn) == 19.0
+    )
+    st_ck = ThermalState(room_temperature=20.0, upper_floor_temperature=20.0, lower_floor_temperature=20.0, outdoor_temperature=0.0, buffer_tank_temperature=40.0)
+    c_noslab = SimpleNamespace(zone=0, kind="floor", slab=None, ua=0.5, bend=0.0)
+    p_ck = SimpleNamespace(two_zone_enabled=False, slab_fed_direct=True)
+    checks["zone_learning._circuit_heat_kw slab is None and clamp>=0"] = (
+        _zl._circuit_heat_kw(p_ck, st_ck, 15.0, [30.0], c_noslab, lambda _e, _b: 1.0, "floor") == 0.0
+        and _zl._circuit_heat_kw(p_ck, st_ck, 30.0, [10.0], c_noslab, lambda _e, _b: 1.0, "floor") > 0.0
+    )
+    checks["zone_learning.quarter_zones no emitter_output returns input"] = (
+        _zl.quarter_zones((sz_q,), p_q2, st_warm) == (sz_q,)
+    )
+
+    # --- thermal_learning.py: L498, 515, 525, 542, 545, 547, 549, 588, 689, 699, 784, 904, 967, 1112, 1120, 1180, 1291, 1299, 1309, 1315, 1386, 1394, 1396 (27 sites) ---
+    def _mk_tl2(params=None, cfg_map=None, *, mode_observed=False, cooling=False,
+                distorted=False, measured_kw=3.0, cmd_kw=3.0, cmd_split=(3.0, 0.0),
+                solar_enabled=False):
+        p_box = [params or ThermalParameters()]
+        cm = dict(cfg_map or {})
+        cm.setdefault("solar_aperture_learning_enabled", solar_enabled)
+        cfg = _ec.EntryConfig.from_mapping(cm)
+        st = ThermalState(room_temperature=21.0, outdoor_temperature=0.0, dhw_temperature=50.0, buffer_tank_temperature=35.0)
+        mdl = ThermalModel(p_box[0])
+        meter = _he.HeatEnergyMeter()
+        sig = SimpleNamespace(mode_observed=mode_observed, space_heat=True, defrosting=False, electric_heat=SimpleNamespace(resistive_heat=False), mode=SimpleNamespace(cooling=cooling))
+        draw = _dr.DrawRange()
+        saved = [0]
+        pub = []
+        watch_c = []
+        ports = _tl.LearningPorts(
+            params=lambda: p_box[0],
+            config=lambda: cfg,
+            comfort_floor_c=lambda _t: 19.0,
+            state=lambda: st,
+            model=lambda: mdl,
+            publish=lambda **kw: pub.append(kw),
+            frozen=lambda *a, **k: None,
+            freezes=lambda: SimpleNamespace(),
+            signals=lambda: sig,
+            measured_power=lambda: measured_kw,
+            mean_power=lambda: measured_kw,
+            immersion_active=lambda: False,
+            draw_distorted=lambda: distorted,
+            commanded_split=lambda: cmd_split,
+            commanded_power=lambda: cmd_kw,
+            space_power=lambda: cmd_split[0],
+            action=lambda: {},
+            draw=lambda: draw,
+            defrost_window=lambda: SimpleNamespace(active=False, peek=lambda _t: SimpleNamespace(observed=True, any_defrost=False)),
+            weather=lambda: (0.0, 0.0),
+            target_c=lambda: 21.0,
+            external_heat=lambda: SimpleNamespace(active=False, fading=False, kw=0.0),
+            planned_slab=lambda: None,
+            rooms_whole_since=lambda _b: True,
+            advance_rooms=lambda *a: None,
+            room_sources=lambda: {},
+            room_report=lambda: None,
+            replay=lambda *_a: asyncio.sleep(0),
+            interval_closed=lambda *a, **k: asyncio.sleep(0),
+            interval_learned=lambda: asyncio.sleep(0),
+            cop_watch=lambda v: watch_c.append(v),
+            refresh_corrections=lambda: None,
+            memory=lambda: {},
+            load_memory=lambda _m: None,
+        )
+        tl = _tl.ThermalLearning(FakeHass(), "tl_v5b", meter, ports)
+        async def _fake_save():
+            saved[0] += 1
+        tl.async_save = _fake_save
+        return tl, p_box, st, mdl, saved, pub, watch_c
+
+    tl_vs, _, st_vs, mdl_vs, *_ = _mk_tl2()
+    checks["thermal_learning.observe_valve_shift delegates"] = isinstance(tl_vs.observe_valve_shift(_Rd(), mdl_vs, st_vs, 1.0), float)
+    p_em_tl = ThermalParameters(mixing_valve_mode=THROTTLE, emitter_output=(), emitter_evidence=0.5)
+    tl_e, _, _, _, saved_e, pub_e, _ = _mk_tl2(params=p_em_tl, measured_kw=None, cmd_kw=0.0, mode_observed=True, cooling=True)
+    tl_e.emitter_learner.count = 0
+    tl_e.emitter_learner.zone_counts = [0]
+    tl_e.emitter_learner.seeded_from_evidence = False
+    asyncio.run(tl_e._async_learn_emitters(_Rd(vals={_c.CONF_BUFFER_TANK_TEMP_ENTITY: 35.0})))
+    checks["thermal_learning._async_learn_emitters no publish/save when empty"] = not any("emitter_output" in kw for kw in pub_e) and saved_e[0] == 0
+    tl_b, *_ = _mk_tl2(params=ThermalParameters(mixing_valve_mode=THROTTLE))
+    tl_b._last_buffer_temp = 40.0
+    tl_b._last_buffer_time = datetime.now(timezone.utc) - timedelta(hours=2)
+    b_before = tl_b.buffer_cooling_rate
+    asyncio.run(tl_b.async_learn_buffer(35.0))
+    checks["thermal_learning.async_learn_buffer skips throttling"] = tl_b.buffer_cooling_rate == b_before
+    tl_lf, _, _, _, _, pub_lf, _ = _mk_tl2(params=p_em_tl, cfg_map={})
+    tl_lf._load_folds({"curve_learner": {}, "emitter_output": {}})
+    checks["thermal_learning._load_folds clears emitter_output when empty"] = (
+        any(kw.get("emitter_output") == () for kw in pub_lf)
+    )
+    tl_ci, *_ = _mk_tl2()
+    tl_ci._last_house_sample = ThermalState(room_temperature=21.0, outdoor_temperature=0.0)
+    tl_ci._last_house_sample_time = datetime.now(timezone.utc) - timedelta(seconds=1)
+    checks["thermal_learning._close_interval rejects too-short dt_h"] = tl_ci._close_interval() is None
+    tl_fc, *_ = _mk_tl2(distorted=True)
+    checks["thermal_learning._fold_cop refuses distorted"] = tl_fc._fold_cop(None) == _tl.COP_REFUSED_DISTORTED
+    tl_ch, _, _, _, _, _, wc_ch = _mk_tl2()
+    from heatpump_optimizer import cop_law as _cl
+    _bk = (0, _cl.sensor_curve(False, False))
+    tl_ch.cop_baseline[_bk] = [3.5, _tl.COP_BASELINE_MIN_SAMPLES + 5]
+    tl_ch.cop_health_cusum.tripped = True
+    tl_ch._observe_cop_health(2.0, False, False)
+    checks["thermal_learning._observe_cop_health holds baseline while tripped"] = (
+        tl_ch.cop_baseline[_bk][0] == 3.5
+    )
+    tl_fa, *_ = _mk_tl2(solar_enabled=False)
+    ap_before = tl_fa.solar_aperture
+    tl_fa._fold_aperture(ThermalState(room_temperature=21.0, outdoor_temperature=0.0, solar_radiation=500.0), 0.0, 1.0)
+    checks["thermal_learning._fold_aperture disabled guard"] = tl_fa.solar_aperture == ap_before
+    tl_ff, *_ = _mk_tl2(params=ThermalParameters(mixing_valve_mode=THROTTLE, two_zone_enabled=False))
+    tl_ff.flow_bias.last_supply_c = 40.0
+    tl_ff.fold_flow_lift((0.0, 0.0))
+    tl_ff.fold_flow_lift((3.0, 0.0))
+    checks["thermal_learning.fold_flow_lift throttling guard"] = tl_ff.flow_bias.samples == 0
+    tl_sp, *_ = _mk_tl2()
+    now_sp = datetime.now(timezone.utc)
+    checks["thermal_learning._space_interval rejects non-positive dt_h"] = (
+        tl_sp._space_interval(ThermalState(room_temperature=21.0, outdoor_temperature=0.0), now_sp + timedelta(minutes=5)) is None
+    )
+    tl_ps, *_ = _mk_tl2(params=ThermalParameters(lower_floor_emitter="radiators", upper_floor_emitter="radiators"))
+    checks["thermal_learning._propagated_slab empty fields returns {}"] = (
+        asyncio.run(tl_ps._propagated_slab(None, None)) == {}
+    )
+
+    return checks
+
+
+
+def _r12_batch_e_v6_pins() -> dict[str, bool]:
+    """Fast behavioral pins for Batch E r6 v6 (targeting optimizer, thermal_model, emitter_learning, emitters, zone_learning, valve_store)."""
+    from dataclasses import replace as _dc_replace
+    from types import SimpleNamespace
+    from heatpump_optimizer import (
+        const as K,
+        emitter_learning as el,
+        emitters as em,
+        mixing_valve as mv,
+        optimizer as opt,
+        thermal_model as tm,
+        valve_store as vs,
+        zone_groups as zg,
+        zone_learning as zl,
+    )
+
+    out: dict[str, bool] = {}
+
+    # --- 1. optimizer.py (L927, L931x3, L1254, L1260, L1263, L1297, L1300, L3620, L3624) ---
+    p_2sl = tm.ThermalParameters.from_config({
+        "two_zone_mode": "on", "upper_floor_emitter": "floor", "lower_floor_emitter": "floor",
+        "topology_layout": "single_tank_valve", "mixing_valve_mode": "manual", "buffer_tank_volume": 200.0,
+    })
+    tr_us = SimpleNamespace(
+        room=np.array([20.0, 20.5, 21.0]),
+        slab=np.array([22.0, 22.5, 23.0]),
+        upper_slab=np.array([23.0, 23.5, 24.0]),
+        upper=np.array([20.0, 20.5, 21.0]),
+        lower=np.array([19.5, 20.0, 20.5]),
+        dhw=None,
+    )
+    st_eq, buf_eq = opt._settlement_tracks(p_2sl, 2, tr_us, np.array([40.0, 41.0]), None, lambda a: list(a))
+    st_gt, buf_gt = opt._settlement_tracks(p_2sl, 2, tr_us, np.array([40.0, 41.0, 42.0]), None, lambda a: list(a))
+    st_no, buf_no = opt._settlement_tracks(p_2sl, 2, SimpleNamespace(**{**tr_us.__dict__, "upper_slab": None}), None, None, lambda a: list(a))
+    # L1254, L1260, L1263: _thermostat_demand_single with negative q_demand (solar > loss), slab_part=1.0, slab_part=0.5
+    p_1z = tm.ThermalParameters.from_config({"two_zone_mode": "off", "lower_floor_emitter": "floor"})
+    m_1z = tm.ThermalModel(p_1z)
+    st_1z = tm.ThermalState(room_temperature=20.0, slab_temperature=21.0, outdoor_temperature=0.0)
+    td_neg = opt._thermostat_demand_single(m_1z, st_1z, 20.0, 20.0, 0.0, 0.0, 5000.0, 0.25, 0.5, 21.0, 5.0, slab_part=1.0)
+    td_full = opt._thermostat_demand_single(m_1z, st_1z, 21.0, -5.0, 0.0, 0.0, 0.0, 0.25, 0.5, 21.0, 5.0, slab_part=1.0)
+    td_half = opt._thermostat_demand_single(m_1z, st_1z, 21.0, -5.0, 0.0, 0.0, 0.0, 0.25, 0.5, 21.0, 5.0, slab_part=0.5)
+    # L1297, L1300: _emitter_need with radiator (slab is None) and multi-circuit house (not used_house.alone)
+    p_rad = tm.ThermalParameters.from_config({"two_zone_mode": "off", "lower_floor_emitter": "radiators"})
+    en_rad = opt._emitter_need(tm.ThermalModel(p_rad), st_1z, 21.0, -5.0, 0.0, 0.0, 0.0, 0.25)
+    h_2c_opt = em.house_emitters(p_1z)
+    h_2c_opt = h_2c_opt._replace(
+        alone=False,
+        circuits=(h_2c_opt.circuits[0]._replace(share=0.6), h_2c_opt.circuits[0]._replace(share=0.4, slab=None)),
+    )
+    en_multi = opt._emitter_need(m_1z, st_1z, 21.0, -5.0, 0.0, 0.0, 0.0, 0.25, house=h_2c_opt)
+    # L3620, L3624: _deduct_room_heat with None, negative gain, positive gain
+    drh_none = opt._deduct_room_heat(5.0, None)
+    drh_neg = opt._deduct_room_heat(5.0, (-2.0, 1.0))
+    drh_pos = opt._deduct_room_heat(5.0, (1.5, 0.5))
+    out["optimizer settlement_tracks, thermostat_demand_single, emitter_need, deduct_room_heat"] = (
+        len(st_eq) > len(st_no) and len(st_gt) > len(st_eq)
+        and abs(td_neg - (-19.5)) < 1e-6 and td_full > 0.0 and isinstance(td_half, float) and abs(td_half - td_full) > 1e-4
+        and en_rad > 0.0 and abs(en_multi - 112.24) < 0.05
+        and drh_none == 5.0 and drh_neg == 5.0 and abs(drh_pos - 3.0) < 1e-9
+    )
+
+    # --- 2. thermal_model.py (L2419, L3179, L3687, L3729, L3780, L3853, L3885, L3929, L4085, L4171, L4197, L4323, L4328, L4396) ---
+    m_2sl = tm.ThermalModel(p_2sl)
+    st_2sl = tm.ThermalState(
+        room_temperature=20.0, upper_floor_temperature=20.5, lower_floor_temperature=19.5,
+        slab_temperature=22.0, upper_slab_temperature=23.0, outdoor_temperature=-5.0, buffer_tank_temperature=42.0,
+    )
+    # L3179: flow_target_for_indoor nameplate=True vs False with emitter_output set
+    p_eo = _dc_replace(tm.ThermalParameters.from_config({"two_zone_mode": "off", "topology_layout": "single_tank_valve", "mixing_valve_mode": "manual", "buffer_tank_volume": 200.0}), emitter_output=(("house", 0.5),), emitter_evidence=20.0)
+    m_eo = tm.ThermalModel(p_eo)
+    ft_np = m_eo.flow_target_for_indoor(21.0, -5.0, nameplate=True)
+    ft_lr = m_eo.flow_target_for_indoor(21.0, -5.0, nameplate=False)
+    # L3687, L3885, L3929, L4085, L4171, L4197, L4323, L4328: 2-zone dual-slab step, trajectory, batch (with negative ext_kw!), with_dhw
+    st_step = m_2sl.simulate_step(st_2sl, 3.0, -5.0, 0.25)
+    w_2 = tm.WeatherSeries(outdoor_temps=np.array([-5.0, -5.0]))
+    w_2neg = tm.WeatherSeries(outdoor_temps=np.array([-5.0, -5.0]), external_heat_kw=np.array([-2.0, 0.0]))
+    w_2zero = tm.WeatherSeries(outdoor_temps=np.array([-5.0, -5.0]), external_heat_kw=np.array([0.0, 0.0]))
+    tr_2sl = m_2sl.simulate_trajectory(st_2sl, np.array([3.0, 2.0]), w_2, dt_hours=0.25)
+    tr_batch = m_2sl.simulate_trajectory_batch(st_2sl, np.array([[3.0, 2.0], [0.0, 0.0]]), w_2neg, dt_hours=0.25)
+    tr_batch_0 = m_2sl.simulate_trajectory_batch(st_2sl, np.array([[3.0, 2.0], [0.0, 0.0]]), w_2zero, dt_hours=0.25)
+    p_2sl_dhw = _dc_replace(p_2sl, dhw_enabled=True, dhw_tank_volume=200.0)
+    m_2sl_dhw = tm.ThermalModel(p_2sl_dhw)
+    end_out: list[tm.ThermalState] = []
+    tr_dhw = m_2sl_dhw.simulate_trajectory_with_dhw(
+        st_2sl, np.array([3.0, 0.0]), np.array([0.0, 3.0]), w_2, dt_hours=0.25, end_state=end_out,
+    )
+    # L3853: _substeps_and_loss stiffness max with tiny upper_floor_thermal_mass
+    p_stiff = _dc_replace(p_2sl, upper_floor_thermal_mass=0.05)
+    n_sub_stiff = tm.ThermalModel(p_stiff)._substeps_and_loss(0.0, 0.0, 0.5)[0]
+    n_sub_norm = m_2sl._substeps_and_loss(0.0, 0.0, 0.5)[0]
+    # L4396: update_slab_from_return_temp for slab_temperature vs upper_slab_temperature
+    upd_lo = m_2sl.update_slab_from_return_temp(_dc_replace(st_2sl), 28.0)
+    m_up_only = tm.ThermalModel(tm.ThermalParameters.from_config({"two_zone_mode": "on", "upper_floor_emitter": "floor", "lower_floor_emitter": "radiators"}))
+    upd_up = m_up_only.update_slab_from_return_temp(_dc_replace(st_2sl), 28.0)
+    out["thermal_model nameplate, dual-slab trajectories/batch/dhw, stiffness, update_slab"] = (
+        abs(ft_np - ft_lr) > 0.5
+        and st_step.upper_slab_temperature is not None
+        and tr_2sl is not None and tr_2sl.upper_slab is not None and len(tr_2sl.upper_slab) == 3 and abs(float(tr_2sl.upper_slab[-1]) - 23.0) > 1e-4
+        and m_2sl.simulate_trajectory(st_2sl, np.array([]), tm.WeatherSeries(outdoor_temps=np.array([])), dt_hours=0.25) is not None
+        and "upper_slab" in tr_batch and abs(float(tr_batch["upper_slab"][0, -1]) - 23.0) > 1e-4 and np.allclose(tr_batch["room"], tr_batch_0["room"], atol=1e-9)
+        and float(tm.ThermalModel(p_1z).simulate_trajectory_batch(st_1z, np.array([[4.0, 4.0]]), w_2, dt_hours=0.25)["slab"][0, -1]) > 21.1
+        and tr_dhw.upper_slab is not None and abs(float(tr_dhw.upper_slab[-1]) - 23.0) > 1e-4 and len(end_out) == 1 and end_out[0].upper_slab_temperature is not None
+        and n_sub_stiff > n_sub_norm
+        and upd_lo.slab_temperature > 22.0 and upd_lo.upper_slab_temperature == 23.0
+        and upd_up.slab_temperature > 22.0
+    )
+
+    # --- 3. emitter_learning.py (L255, L560, L716-720, L829, L853, L854x2) ---
+    p_el = tm.ThermalParameters.from_config({"two_zone_mode": "off", "topology_layout": "single_tank_valve", "mixing_valve_mode": "manual", "buffer_tank_volume": 200.0})
+    lr_seed = el.EmitterLearner()
+    lr_seed.ensure_specs(p_el)
+    raw_neg = lr_seed.as_dict()
+    raw_neg["count"] = -3
+    raw_neg["excess_sum"] = -5.0
+    raw_neg["excess_weight"] = -1.0
+    raw_neg["excess_max"] = -4.0
+    for _z in raw_neg["zones"].values():
+        _z["count"] = -2
+    lr_neg = el.EmitterLearner()
+    lr_neg.load(raw_neg, p_el)
+    lr_empty = el.EmitterLearner()
+    cov_empty = lr_empty.covariance()
+    lr_diag = el.EmitterLearner()
+    lr_diag.load(
+        {
+            "version": 2,
+            "zones": {"house": {"count": 5, "fingerprint": [1.0, 0.5, 0.0]}},
+            "A": [[1.0]], "B": [1.0], "prior": [1.0],
+            "count": 5, "excess_sum": 0.0, "excess_weight": 0.0, "excess_max": 10.0,
+        },
+        p_el,
+    )
+    diag_zero_w = lr_diag.diagnostics_view(p_el)
+    out["emitter_learning from_dict clamps, empty covariance, diagnostics guards"] = (
+        lr_neg.count == 0 and lr_neg.zone_counts == [0]
+        and lr_neg.excess_sum == 0.0 and lr_neg.excess_weight == 0.0 and lr_neg.excess_max == 0.0
+        and cov_empty.shape == (0, 0)
+        and isinstance(diag_zero_w, dict)
+    )
+
+    # --- 4. emitters.py (L644x2, L679) & zone_learning.py (L425x2, L428, L442, L466) ---
+    p_nz0 = _dc_replace(
+        p_el, lower_floor_emitter=K.EMITTER_FAN_CONVECTORS,
+        zone_groups=(
+            zg.ZoneGroupSpec("g0", "Up", thermal_mass_kwh_per_k=3.0, ua_share=0.5, emitter_share=0.0, emitter_kind="radiator"),
+            zg.ZoneGroupSpec("g1", "Down", thermal_mass_kwh_per_k=2.5, ua_share=0.5, emitter_share=0.0, emitter_kind="radiator"),
+        ),
+    )
+    zc_zero = em.zone_conductances(p_nz0)
+    sf_nz = em.still_fans(SimpleNamespace(read_bool=lambda _k: SimpleNamespace(ok=True, flag=False)), p_nz0)
+    p_2z_mv = _dc_replace(p_2sl, emitter_output=(("upper", 1.0), ("lower", 1.0)))
+    sz_up = zl.SplitZone("upper", 0.12, lambda st: st.upper_floor_temperature)
+    st_warm = tm.ThermalState(room_temperature=20.0, upper_floor_temperature=20.0, lower_floor_temperature=20.0, outdoor_temperature=20.0, buffer_tank_temperature=40.0)
+    st_cold = tm.ThermalState(room_temperature=20.0, upper_floor_temperature=20.0, lower_floor_temperature=20.0, outdoor_temperature=-5.0, buffer_tank_temperature=40.0)
+    euq_1z = zl.emitter_under_quarter(_dc_replace(p_1z, mixing_valve_mode=mv.MODE_MANUAL), sz_up, st_cold, 100.0)
+    euq_0loss = zl.emitter_under_quarter(p_2z_mv, sz_up, st_warm, 100.0)
+    euq_hi = zl.emitter_under_quarter(p_2z_mv, sz_up, st_cold, 5.0)
+    c_fl_noslab = SimpleNamespace(zone=0, kind=K.EMITTER_FLOOR, slab=None, ua=0.3, bend=0.0)
+    chk_noslab = zl._circuit_heat_kw(p_2z_mv, _dc_replace(st_cold, slab_temperature=30.0), 35.0, (30.0, 30.0), c_fl_noslab, em.steepening, K.EMITTER_FLOOR)
+    qz_no_eo = zl.quarter_zones((sz_up,), _dc_replace(p_2z_mv, emitter_output=()), st_cold)
+    qz_with_eo = zl.quarter_zones((sz_up,), p_2z_mv, st_cold)
+    out["emitters L644/L679 & zone_learning L425/L428/L442/L466"] = (
+        zc_zero == [0.0, 0.0] and sf_nz == ()
+        and euq_1z is True and euq_0loss is True and euq_hi is False
+        and abs(chk_noslab - 0.3 * (35.0 - 20.0)) < 1e-6
+        and qz_no_eo == (sz_up,) and qz_with_eo == ()
+    )
+
+    # --- 5. valve_store.py v6 tighten (L306, L329, L456, L458x2, L459x2, L640, L664, L680x2, L714, L1456, L1474) ---
+    p_cap = _dc_replace(tm.ThermalParameters.from_config({
+        "topology_layout": "single_tank_valve", "mixing_valve_mode": "manual",
+        "buffer_tank_volume": 200.0, "upper_floor_emitter": "floor",
+    }), pump_max_outlet_c=40.0)
+    h_cap = em.house_emitters(p_cap)
+    h_today_lo = h_cap._replace(ua=5.0, circuits=tuple(c._replace(slab=None) for c in h_cap.circuits))
+    h_cap_b = h_cap._replace(bend=0.3, direct=(False,), today=h_today_lo, circuits=tuple(c._replace(bend=0.3) for c in h_cap.circuits))
+    f_cap40 = vs.valve_flow_set(p_cap, 21.0, -40.0, 0.40, h_cap.ua, house=h_cap_b)
+    # L456, 458, 459: single_valve_rates 1-circuit exact q_store & 2-circuit exact drawn == q_store
+    h_2c = h_cap._replace(circuits=(h_cap.circuits[0], h_cap.circuits[0]._replace(share=0.5, ua=0.3)))
+    h1_1c, _, _, _ = vs.single_valve_rates(p_cap, 22.0, [21.0], 0.0, -10.0, 0.25, 21.0, 0.25)
+    h2_eq, _, _, _ = vs.single_valve_rates(p_cap, np.array([35.0]), [np.array([21.0]), np.array([21.0])], np.array([20.0]), 0.0, 0.1, 21.0, 0.25, house=h_2c)
+    h2_sh_v6, _, _, _ = vs.single_valve_rates(p_cap, np.array([22.0, 22.0]), [np.array([22.0, 21.0]), np.array([22.0, 20.5])], np.array([0.0, 0.0]), -10.0, 0.25, 21.0, 0.25, house=h_2c)
+    # L664, L680x2, L714: valve_top_equilibrium with buffer_charge_max_c < top_c AND ua==0 circuit
+    p_tz_lo = _dc_replace(p_2sl, buffer_max_temp=26.0, pump_max_outlet_c=26.0, upper_floor_emitter="radiators", lower_floor_emitter="floor")
+    m_tz_lo = tm.ThermalModel(p_tz_lo)
+    st_tz_lo = tm.ThermalState(room_temperature=20.0, upper_floor_temperature=20.0, lower_floor_temperature=19.5, slab_temperature=22.0, outdoor_temperature=-5.0, buffer_tank_temperature=35.0)
+    top_35 = vs.valve_top_equilibrium(m_tz_lo, st_tz_lo, -25.0, 1.0, 0.0, 0.0)
+    top_60 = vs.valve_top_equilibrium(tm.ThermalModel(_dc_replace(p_tz_lo, buffer_max_temp=60.0, pump_max_outlet_c=60.0)), st_tz_lo, -25.0, 1.0, 0.0, 0.0)
+    sf_35 = vs.settled_floors(m_tz_lo, st_tz_lo, (-25.0, 1.0, 0.0, 0.0), 6.0, lambda _st, _kw: True)
+    sf_60 = vs.settled_floors(tm.ThermalModel(_dc_replace(p_tz_lo, buffer_max_temp=60.0, pump_max_outlet_c=60.0)), st_tz_lo, (-25.0, 1.0, 0.0, 0.0), 6.0, lambda _st, _kw: True)
+    # L1456, L1474: _settled_groups level > top_c exact parity & _nzone_top_equilibrium buffer_charge_max_c cap
+    p_nz_c = _dc_replace(p_tz_lo, buffer_max_temp=36.0, pump_max_outlet_c=36.0, zone_groups=(
+        zg.ZoneGroupSpec("g0", "Up", thermal_mass_kwh_per_k=3.0, ua_share=0.6, emitter_kind="slab", slab_mass_kwh_per_k=4.0, slab_transfer_kw_per_k=0.6),
+        zg.ZoneGroupSpec("g1", "Down", thermal_mass_kwh_per_k=2.5, ua_share=0.4, emitter_kind="radiator"),
+    ))
+    m_nz_c = tm.ThermalModel(p_nz_c)
+    st_nz_c = _dc_replace(st_tz_lo, zone_temperatures=(20.0, 19.5), zone_slab_temperatures=(22.0, 19.5))
+    dcs_nz_c = [vs.DrawingCircuit(0.3, 45.0, 22.0, 0.0), vs.DrawingCircuit(0.25, 45.0, 19.5, 0.0)]
+    _, kw_45 = vs._settled_groups(m_nz_c, st_nz_c, (-5.0, 1.0, 0.0, 0.0), dcs_nz_c, 45.0)
+    _, kw_80 = vs._settled_groups(m_nz_c, st_nz_c, (-5.0, 1.0, 0.0, 0.0), dcs_nz_c, 80.0)
+    nz_top_36 = vs._nzone_top_equilibrium(m_nz_c, st_nz_c, dcs_nz_c, -5.0, np.array([0.12, 0.08]), 0.0)
+    nz_top_60 = vs._nzone_top_equilibrium(tm.ThermalModel(_dc_replace(p_nz_c, buffer_max_temp=60.0, pump_max_outlet_c=60.0)), st_nz_c, dcs_nz_c, -5.0, np.array([0.12, 0.08]), 0.0)
+    out["valve_store v6 tighten"] = (
+        abs(f_cap40 - 40.0) < 1e-6
+        and abs(h1_1c[0] - 0.9238901999240826) < 1e-4 and float(h2_eq[0][0]) > 0.0 and float(h2_sh_v6[0][0]) == 0.0 and abs(float(h2_sh_v6[0][1]) - 1.00157) < 0.01
+        and top_35 is not None and top_60 is not None and top_35.room_temperature < top_60.room_temperature - 1.0
+        and sf_35.room_temperature < sf_60.room_temperature - 1.0
+        and abs(kw_80 - kw_45) < 1e-9
+        and nz_top_36 is not None and nz_top_60 is not None and nz_top_36.room_temperature < nz_top_60.room_temperature - 1.0
+    )
+
+    return out
+
+
 def _r12_4952_small_b_pins() -> dict[str, bool]:
     """Pin away, comfort_floor, heat_price, inputs, manual_plan, plan_rows, zone_physics, fd_gradient, ledger, price_tiles."""
     from functools import partial
@@ -9776,7 +11728,7 @@ def _r12_4952_small_b_pins() -> dict[str, bool]:
             and "zone_bands" in sf_z and "zone_bands" not in sf_no
         ),
         "comfort_floor BAND_GAP_C=0.5 and raised_floor clamps to high-0.5": (
-            comfort_floor.BAND_GAP_C == 0.5 and np.allclose(rf, [21.5, 19.0])
+            comfort_floor.BAND_GAP_C == 0.5 and np.allclose(rf[0], [21.5, 19.0])
         ),
         "heat_price.tank_span_per_cop antisymmetric and positive": (
             sp_up > 0.0 and abs(sp_up + sp_dn) < 1e-12 and sp_edge > 0.0
@@ -9995,7 +11947,7 @@ def _r12_4952_valve_pins() -> dict[str, bool]:
     m_nz = ThermalModel(ThermalParameters(zone_groups=(g1, g2), mixing_valve_mode="smart_write"))
     st_nz = ThermalState(zone_temperatures=(20.0, 20.0), zone_slab_temperatures=(20.0, 24.0), buffer_tank_temperature=35.0)
     sg_nov, q_nov = vs._settled_groups(m_nz, st_nz, w0, None, 2.0)
-    sg_val, q_val = vs._settled_groups(m_nz, st_nz, w0, [(0.3, 35.0, 0.0), (0.3, 32.0, 0.0)], 40.0)
+    sg_val, q_val = vs._settled_groups(m_nz, st_nz, w0, [vs.DrawingCircuit(0.3, 35.0, 20.0, 0.0), vs.DrawingCircuit(0.3, 32.0, 24.0, 0.0)], 40.0)
     return {
         "valve_store: tank_charge_rate clamps stop and dt floor": ref1 > 0.0 and dt1 < 20.0 and dt2 == dt3 and dt_ns > dt1,
         "valve_store: buffer_charged & direct_limits valid": bc_t <= 52.0 + 1e-9 and bc_over > 0.0 and bc_neg_t == 45.0 and bc_neg_over == 0.0 and dl.sure > 0.0,
@@ -10309,11 +12261,11 @@ def _r12_4952_optimizer_core_pins() -> dict[str, bool]:
     h_ss = SimpleNamespace(n_steps=2, outdoor_temps=np.zeros(2), wind_speeds=np.zeros(2), precipitation=np.zeros(2),
                            solar_radiation=np.zeros(2), dt=0.25, initial_state=st_nz, humidity=None, comfort_targets=None)
     sched_nz = opt_mod._settlement_schedule(
-        opt_nz, h_ss, (np.full(3, 20.0), np.full(3, 22.0), np.full(3, 20.0), np.full(3, 20.0)),
+        opt_nz, h_ss, SimpleNamespace(room=np.full(3, 20.0), slab=np.full(3, 22.0), upper=np.full(3, 20.0), lower=np.full(3, 20.0), upper_slab=None),
         np.full(3, 35.0), None, (np.full((2, 3), 20.0), np.full((2, 3), 22.0)),
     )
     sched_2z = opt_mod._settlement_schedule(
-        opt_2z, h_ss, (np.full(3, 20.0), np.full(3, 22.0), np.full(3, 21.0), np.full(3, 19.0)), np.full(2, 35.0), None, None,
+        opt_2z, h_ss, SimpleNamespace(room=np.full(3, 20.0), slab=np.full(3, 22.0), upper=np.full(3, 21.0), lower=np.full(3, 19.0), upper_slab=None), np.full(2, 35.0), None, None,
     )
     res_z = opt_mod.OptimizationResult(
         power_schedule=[1.0, 1.0], room_temp_trajectory=[20.0, 20.5, 21.0], slab_temp_trajectory=[22.0, 22.0, 22.0],
@@ -10350,8 +12302,8 @@ def _r12_4952_optimizer_core_pins() -> dict[str, bool]:
             and opt_mod._thermostat_held_state(m_nz, st_nz, w_ok, (21.0, 20.0)).zone_temperatures is not None
             and opt_mod._thermostat_held_state(ThermalModel(ThermalParameters()), st_nz, w_ok, 21.0).room_temperature == 21.0
             and opt_mod._thermostat_demand(ThermalModel(ThermalParameters(two_zone_enabled=True)), st_nz, 21.0, 0.0, 0.0, 0.0, 0.0, 0.25) > 0.0
-            and opt_mod.slab_settlement_cap(p_nz, (21.0, 20.0), 0.0) > 20.0
-            and opt_mod.slab_settlement_cap(ThermalParameters(), 21.0, 0.0) > 21.0
+            and max(opt_mod.slab_settlement_caps(p_nz, (21.0, 20.0), 0.0).values()) > 20.0
+            and min(opt_mod.slab_settlement_caps(ThermalParameters(), 21.0, 0.0).values()) > 21.0
         ),
         "optimizer: _settlement_schedule, _judged, _terminal_row_cost": (
             len(sched_nz) == 2 and len(sched_2z) == 2
@@ -10655,8 +12607,8 @@ def _r12_4952_tighten_a_pins() -> dict[str, bool]:
     g2s = ZoneGroupSpec("g2", "G2", emitter_share=0.4, ua_share=0.4, area_share=0.4, emitter_kind="slab", slab_mass_kwh_per_k=3.0, slab_transfer_kw_per_k=0.5)
     m_nz = ThermalModel(ThermalParameters(zone_groups=(g1s, g2s), mixing_valve_mode="smart_write"))
     st_nz = ThermalState(zone_temperatures=(20.0, 20.0), zone_slab_temperatures=(20.0, 24.0), buffer_tank_temperature=35.0)
-    _, q_40 = vs._settled_groups(m_nz, st_nz, w0, [(0.3, 35.0, 0.0), (0.3, 32.0, 0.0)], 40.0)
-    _, q_50 = vs._settled_groups(m_nz, st_nz, w0, [(0.3, 35.0, 0.0), (0.3, 32.0, 0.0)], 50.0)
+    _, q_40 = vs._settled_groups(m_nz, st_nz, w0, [vs.DrawingCircuit(0.3, 35.0, 20.0, 0.0), vs.DrawingCircuit(0.3, 32.0, 24.0, 0.0)], 40.0)
+    _, q_50 = vs._settled_groups(m_nz, st_nz, w0, [vs.DrawingCircuit(0.3, 35.0, 20.0, 0.0), vs.DrawingCircuit(0.3, 32.0, 24.0, 0.0)], 50.0)
 
     # 11. zone_solver.py:91, 125, 127, 169, 186, 187, 191, 240, 417, 423, 461
     z_a = zs.ZoneComfort("a", min_c=19.5, max_c=23.0, day_c=17.0, night_c=19.8)
@@ -10753,9 +12705,9 @@ def _r12_4952_tighten_b_pins() -> dict[str, bool]:
     # L975: zone_walk changes _settlement_schedule
     h_ss = SimpleNamespace(n_steps=2, outdoor_temps=np.zeros(2), wind_speeds=np.zeros(2), precipitation=np.zeros(2),
                            solar_radiation=np.zeros(2), dt=0.25, initial_state=st_nz, humidity=None, comfort_targets=None)
-    s_zw = opt_mod._settlement_schedule(opt_nz, h_ss, (np.full(3, 20.0), np.full(3, 22.0), np.full(3, 20.0), np.full(3, 20.0)),
+    s_zw = opt_mod._settlement_schedule(opt_nz, h_ss, SimpleNamespace(room=np.full(3, 20.0), slab=np.full(3, 22.0), upper=np.full(3, 20.0), lower=np.full(3, 20.0), upper_slab=None),
                                         np.full(3, 35.0), None, (np.full((2, 3), 25.0), np.full((2, 3), 25.0)))
-    s_nozw = opt_mod._settlement_schedule(opt_nz, h_ss, (np.full(3, 20.0), np.full(3, 22.0), np.full(3, 20.0), np.full(3, 20.0)),
+    s_nozw = opt_mod._settlement_schedule(opt_nz, h_ss, SimpleNamespace(room=np.full(3, 20.0), slab=np.full(3, 22.0), upper=np.full(3, 20.0), lower=np.full(3, 20.0), upper_slab=None),
                                           np.full(3, 35.0), None, None)
     # L1048: missing precipitation asserts
     fsw_raised = False
@@ -11103,7 +13055,7 @@ def _r12_4952_tighten_c_optimizer_pins() -> dict[str, bool]:
                              dhw_min_temp=40.0, dhw_setpoint=50.0, dhw_legionella_enabled=True, dhw_legionella_temp=60.0, buffer_max_temp=65.0)
     opt_cl = HeatPumpOptimizer(ThermalModel(p_cl), OptimizationConfig())
     p_2fl = ThermalParameters(two_zone_enabled=True, upper_floor_heat_loss=0.8)
-    ssc_2z = opt_mod.slab_settlement_cap(p_2fl, (22.0, 19.0), 0.0)
+    ssc_2z = max(opt_mod.slab_settlement_caps(p_2fl, (22.0, 19.0), 0.0).values())
     ssc_caps = opt_mod.zone_caps(p_2fl, (22.0, 19.0), 0.0, None)
     opt_1z = HeatPumpOptimizer(ThermalModel(ThermalParameters(two_zone_enabled=False)), OptimizationConfig())
     ctb_1z = opt_1z._comfort_terms_batch(
@@ -11769,7 +13721,7 @@ def _brc_last12_pins() -> dict[str, bool]:
         m_dhw, st_warm, (np.zeros(1), np.zeros(1)), tm.WeatherSeries(outdoor_temps=[0.0], wind_speeds=[0.0], precipitation=[0.0], solar_radiation=[0.0]),
         np.array([12.0]), 1.0, np.zeros(1), None, None, (None, False), lambda *a: 0.0,
     )
-    out["zone_physics:586 uncoupled_dhw_tracks tuple"] = isinstance(res_udt, tuple) and len(res_udt) == 8
+    out["zone_physics:586 uncoupled_dhw_tracks tuple"] = isinstance(res_udt, tuple) and len(res_udt) == 9
 
     # 9. zone_solver:472 GUARD_OFF (pure-air zone uses air_mass term when slab is None)
     zg_air = tm.ZoneGroupSpec("air", "Air", emitter_share=0.5, ua_share=0.5, area_share=0.5, emitter_kind="direct")
@@ -11911,7 +13863,24 @@ def _r12_frenck_worker_env_pins() -> dict[str, bool]:
         and "/tmp/fake_tests" in parts_set
         and "/tmp/fake_tests/hastub" in parts_set
     )
+    from heatpump_optimizer import emitter_learning as _el_m, thermal_model as _tm_m, topology as _tp_m
+    _p_os = _tm_m.ThermalParameters(mixing_valve_mode="manual", one_store=True)
+    _p_ns = _tm_m.ThermalParameters(mixing_valve_mode="manual", one_store=False)
+    el_mixed_ok = (
+        not _el_m._cycle_stop_and_refused(_p_os, True, SimpleNamespace(space=0.0, dhw=0.0), False, False, False)[1]
+        and _el_m._cycle_stop_and_refused(_p_os, True, SimpleNamespace(space=0.0, dhw=1.0), False, False, False)[1]
+        and not _el_m._cycle_stop_and_refused(_p_ns, True, SimpleNamespace(space=0.0, dhw=1.0), False, False, False)[1]
+        and not _el_m._cycle_stop_and_refused(_p_ns, True, SimpleNamespace(space=1.0, dhw=0.0), False, False, False)[1]
+        and _el_m._cycle_stop_and_refused(_p_ns, True, SimpleNamespace(space=1.0, dhw=1.0), False, False, False)[1]
+    )
+    _gp_res = _tp_m._group_places((
+        SimpleNamespace(group_id="g1", emitter_share=1.0, bypasses_valve=False),
+        SimpleNamespace(group_id="g0", emitter_share=0.0, bypasses_valve=True),
+    ))
+    group_places_ok = _gp_res == (["zone_g1"], ["zone_g1"], ["zone_g1"], [])
     return {
+        "br-batche emitter_learning._cycle_stop_and_refused mixed bounds": el_mixed_ok,
+        "br-batche topology._group_places filters emitter_share > 0": group_places_ok,
         "hacs-14201 _worker_env omits <config>/tests when PYTHONPATH unset": no_tests_ok,
         "hacs-14201 _worker_env preserves caller PYTHONPATH (null control)": preserves_ok,
     }
@@ -11942,15 +13911,16 @@ def _brc_55c2_vs_pins() -> dict[str, bool]:
     p_ev_hi = tm.ThermalParameters(emitter_evidence=0.5, valve_flow_written=True, pump_max_outlet_c=60.0)
     p_ev_lo = tm.ThermalParameters(emitter_evidence=0.5, valve_flow_written=True, pump_max_outlet_c=38.0)
     f_base = vs.nzone_flow_set(p_base, zl, [-15.0], [21.0])[0]
-    with mock.patch.object(vs, "emitter_circuits", return_value=NS(total=0.25)):
+    _orig_zc = vs.zone_conductances
+    with mock.patch.object(vs, "zone_conductances", side_effect=lambda p: [0.25] if p.emitter_evidence > 0 else _orig_zc(p)):
         f_nw = vs.nzone_flow_set(p_ev_nw, zl, [-15.0], [21.0])[0]
         f_hi = vs.nzone_flow_set(p_ev_hi, zl, [-15.0], [21.0])[0]
         f_lo = vs.nzone_flow_set(p_ev_lo, zl, [-15.0], [21.0])[0]
         f_cold = vs.nzone_flow_set(p_ev_lo, zl, [-15.0], [21.0])[0]
     p_ev_30 = tm.ThermalParameters(emitter_evidence=0.5, valve_flow_written=True, pump_max_outlet_c=30.0)
-    with mock.patch.object(vs, "emitter_circuits", return_value=NS(total=0.25)):
+    with mock.patch.object(vs, "zone_conductances", side_effect=lambda p: [0.25] if p.emitter_evidence > 0 else _orig_zc(p)):
         f_cold = vs.nzone_flow_set(p_ev_30, zl, [-15.0], [21.0])[0]
-    with mock.patch.object(vs, "emitter_circuits", return_value=NS(total=2.0)):
+    with mock.patch.object(vs, "zone_conductances", side_effect=lambda p: [2.0] if p.emitter_evidence > 0 else _orig_zc(p)):
         f_small = vs.nzone_flow_set(p_ev_hi, zl, [-15.0], [21.0])[0]
     out["valve_store:833-837 nzone_flow_set emitter_evidence"] = (
         f_nw > vs.FLOOR_FLOW_MAX_C

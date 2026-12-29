@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/emitter_learning.py:_gate_reason CMP_BOUND c260547f",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    unmetered = s.unmetered_heat or (not prev_pump and not s.pump_on and prev_tank is not None and s.tank_c > prev_tank + UNMETERED_RISE_K)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`unmetered = s.unmetered_heat or (not prev_pump and not s.pump_on and prev_tank is not None and s.tank_c >= prev_tank + UNMETERED_RISE_K)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

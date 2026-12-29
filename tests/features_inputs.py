@@ -5480,6 +5480,46 @@ _zg_setups = [_zg_asyncio.run(_zg_setup(stored)) for stored in (_zg_with(emitter
 R.check("the entry's own setup names refused groups once, and good ones not at all",
         len(_zg_setups[0]) == 1 and _zg_setups[1] == [], str(_zg_setups))
 
+
+def _zg_battery_check():
+    from dataclasses import replace as _zg_replace
+    from heatpump_optimizer import battery as _zg_bat, coordinator as _zg_cm, optimizer as _zg_opt
+    hass = FakeHass({"sensor.prices": FakeState("0.5")})
+    entry = _ZgEntry(data={"price_source": "entity", "price_entity": "sensor.prices", "weather_entity": "weather.home"},
+                     options={_in_const.CONF_ZONE_GROUPS: _zg_house()})
+    coord = _zg_cm.HeatPumpOptimizerCoordinator(hass, entry)
+    zp, zs = coord._ctx._thermal_params, coord._ctx._current_state
+    caps = _zg_opt.slab_settlement_caps(zp, 21.0, 0.0)
+    def _slab_of(st):
+        view = _zg_bat.build(zp, st, comfort_min=19.0, comfort_max=23.0, dhw_min=45.0, dhw_max=60.0, cop=3.0, slab_max=caps)
+        return {c.name: c for c in view.components if "slab" in c.name}
+    per = _slab_of(_zg_replace(zs, slab_temperature=21.0, zone_slab_temperatures=(26.5, 20.0, 20.0)))
+    fb_none = _slab_of(_zg_replace(zs, slab_temperature=23.5, zone_slab_temperatures=None))
+    fb_len = _slab_of(_zg_replace(zs, slab_temperature=24.0, zone_slab_temperatures=(29.0,)))
+    capped_view = _zg_bat.build(
+        zp, zs, comfort_min=19.0, comfort_max=23.0, dhw_min=45.0, dhw_max=60.0,
+        cop=3.0, slab_max={"slab:bath": float(zp.buffer_max_temp) + 10.0},
+    )
+    capped = {c.name: c for c in capped_view.components}["slab:bath"]
+    comp = per.get("slab:bath")
+    want_max = min(float(caps["slab:bath"]), float(zp.buffer_max_temp))
+    return (
+        list(per) == ["slab:bath"]
+        and comp is not None
+        and comp.capacity_kwh_per_c == 2.5
+        and comp.temperature == 26.5
+        and comp.max_temperature == want_max
+        and 19.0 < comp.max_temperature <= zp.buffer_max_temp
+        and capped.max_temperature == float(zp.buffer_max_temp)
+        and fb_none["slab:bath"].temperature == 23.5
+        and fb_len["slab:bath"].temperature == 24.0
+    ), (list(per), comp, capped, fb_none.get("slab:bath"), fb_len.get("slab:bath"), want_max)
+
+
+_zg_bat_ok, _zg_bat_det = _zg_battery_check()
+R.check("zone-group battery view uses zone_table slab key, mass, cap and zone_slab_temperatures fallback",
+        _zg_bat_ok, str(_zg_bat_det))
+
 # -- the conductance matrix --------------------------------------------------
 _zg_g = _zg.build_inter_zone_matrix(_zg_groups)
 R.check("the matrix is symmetric in the stored order: a pair both declare is their mean, one that one declares "

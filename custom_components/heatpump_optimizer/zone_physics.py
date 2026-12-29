@@ -26,10 +26,11 @@ import numpy as np
 
 from . import mixing_valve
 from .const import WOOD_TANK_MAX_TEMP
+from .emitters import buffer_capacity, valve_ua, zone_conductances
 from .valve_store import (
-    SourceStep, StepLimits, ZoneCircuits, buffer_capacity, buffer_charged, buffer_loss_kw, coupling_phi, coupling_spread_k,
-    direct_excess_kw, nzone_flow_set, nzone_valve_delivery, source_lifts,
-    tank_charge_rate, tanks_coupled, two_tank_active, two_tank_coupling_kw, two_tank_rates, valve_ua, zone_circuits,
+    SourceStep, StepLimits, ZoneCircuits, buffer_charged, buffer_loss_kw, coupling_phi, coupling_spread_k,
+    direct_excess_kw, nzone_flow_set, shifted_flow_set, nzone_valve_delivery, source_lifts,
+    tank_charge_rate, tanks_coupled, two_tank_active, two_tank_coupling_kw, two_tank_rates, zone_circuits,
 )
 from .zone_groups import (
     ZoneArrays, house_temperatures, sum_circuits, sum_groups, with_zone_temperatures, zone_arrays, zone_loss, zone_temperatures,
@@ -151,7 +152,7 @@ def nzone_substeps(p: ThermalParameters, zones: ZoneArrays, dt_hours: float, two
             flow_kw_k = (coupling_phi(p, c_buf, c_w) * p.max_electrical_power * p.cop_nominal_floored
                          / coupling_spread_k(p.charge_offset_space_k))
             tanks += flow_kw_k * (1.0 / c_buf + 1.0 / c_w)
-    worst = max(tanks, float((ua * zones.emitter_share / zones.c_node).max()))
+    worst = max(tanks, float((np.array(zone_conductances(p)) / zones.c_node).max()))
     return max(1, math.ceil(worst * dt_hours / EULER_MONOTONE_MAX_RATIO))
 
 
@@ -281,8 +282,9 @@ def _valved_flows(
     c_buf, c_w = circuits.c_buf, circuits.c_wood
     modelled = wood if two_tank else None
     charge, loss = pump_kw + (0.0 if two_tank else step.ext), buffer_loss_kw(p, buffer)
+    flow_set = shifted_flow_set(step.flow_set, p, list(node)) if p.valve_curve_shift_k != 0.0 else step.flow_set
     got = nzone_valve_delivery(
-        p, circuits, node, (buffer, modelled), step.flow_set, (charge, loss, step.ext), dt, step.source)
+        p, circuits, node, (buffer, modelled), flow_set, (charge, loss, step.ext), dt, step.source)
     drawn = sum_circuits(got.stores)
     wood_refused: Any = 0.0
     joined = None
@@ -291,7 +293,7 @@ def _valved_flows(
     else:
         joined = two_tank_coupling_kw(p, pump_kw, buffer, modelled, (c_buf, c_w), dt)
         rate, wood_rate = two_tank_rates(
-            charge, drawn, 0.0, loss, got.wood_draw, step.ext, got.wood_loss, c_buf, c_w, joined)
+            charge, (drawn, 0.0), loss, got.wood_draw, step.ext, got.wood_loss, c_buf, c_w, joined)
         held = np.minimum(wood_rate, np.maximum(0.0, WOOD_TANK_MAX_TEMP - modelled) / max(dt, 1e-6))
         wood, wood_refused = modelled + held * dt, (wood_rate - held) * c_w
     rate, refused = tank_charge_rate(p, rate, pump_kw, buffer, c_buf, dt, joined)
@@ -582,8 +584,8 @@ def uncoupled_dhw_tracks(
             dhw_power_thermal=charge_kw(model, temp, dw_i, weather.outdoor_temps[i], hum_i, level))
     if trail is not None:
         trail.states = [replace(end_state(start, run, weather), dhw_temperature=temp)]
-    room, slab, upper, lower, buffer, _, wood, source = first_row(run)
-    return room, slab, upper, lower, temps, buffer, wood, source
+    room, slab, upper, lower, buffer, _, wood, source, upper_slab = first_row(run)
+    return room, slab, upper, lower, temps, buffer, wood, source, upper_slab
 
 
 def step_implicit_nzone(
@@ -627,11 +629,11 @@ def house_tracks(p: ThermalParameters, start: ThermalState, run: NZoneRun, sourc
         for name, (_, first) in tracks.items():
             opened[name][:, 0] = first
     return {**opened, "buffer": run.buffer, "wood": run.wood, "refused": run.refused,
-            "source": run.source if sourced else None, "zone_air": run.air, "zone_slab": run.slab}
+            "source": run.source if sourced else None, "upper_slab": None, "zone_air": run.air, "zone_slab": run.slab}
 
 
 def first_row(tracks: Mapping[str, Any]) -> tuple[Any, ...]:
     """A batch's first schedule, in ``simulate_trajectory``'s order; a track the plant has not is ``None``."""
-    names = ("room", "slab", "upper", "lower", "buffer", "refused", "wood", "source")
+    names = ("room", "slab", "upper", "lower", "buffer", "refused", "wood", "source", "upper_slab")
     return tuple(None if tracks[name] is None else tracks[name][0] for name in names)
 

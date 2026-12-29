@@ -98,6 +98,8 @@
      "note": "Offered only where it has something to hold back: electric hot water the plan heats, or a heat-curve output, which the ECL110 topics on the heat-curve page also provide. It also needs a power meter, the whole house's or the heat pump's own."}
   ],
   "not_user_facing": {
+    "lists_upper_fan": "where the entity of the upper floor's fans renders: only where that floor lists fan convectors; it reads whether the fan runs, not which features the install has",
+    "lists_lower_fan": "the same for the lower floor's fans, or one zone's",
     "_valve_without_wood": "where the outlet field renders: under the valve on a house without wood, in the wood block otherwise; the same key is stored either way",
     "day_overrides_enabled": "an option toggle on the hot-water page (per-day windows), not an install axis",
     "configured": "the hybrid source block's render gate (hybrid_source.configured): its own toggle on the same page, which the hybrid row names as also_needs",
