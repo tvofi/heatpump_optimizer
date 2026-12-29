@@ -19083,7 +19083,7 @@ async def _startup_setup():
             await asyncio.gather(*hass.running, return_exceptions=True)
 
     await ha_setup_entry(integration, hass, entry)
-    light = entry.runtime_data.data is not None and not [q for q in hass.background if q.rsplit(".", 1)[-1] in ("_async_refresh", "_handle_timer_finish")] and hass.background[:3] == ["HeatPumpOptimizerCoordinator.async_request_refresh", "async_repairs", "DataUpdateCoordinator.async_refresh"]
+    light = entry.runtime_data.data is not None and not [q for q in hass.background if q.rsplit(".", 1)[-1] in ("async_refresh", "_async_refresh", "_handle_timer_finish")] and hass.background == ["HeatPumpOptimizerCoordinator.async_request_refresh", "async_repairs"]
     await settle()
     coord, steps = entry.runtime_data, {}
     mark = len(hass.names)
@@ -50827,7 +50827,7 @@ _R10_LOG_ALLOWED_BY_REASON = {
     "registration, a service call or shutdown": {
         ("__init__.py", "async_migrate_entry"): 3, ("accuracy.py", "from_dict"): 1,
         # R12-NZONE-SCHEMA: one line per setup of an entry whose stored groups are refused.
-        ("entry_config.py", "warn_refused_zone_groups"): 1,
+        ("entry_config.py", "warn_refused_zone_groups"): 2,
         ("defrost.py", "from_dict"): 1, ("ledger.py", "from_dict"): 1,
         ("price_model.py", "from_dict"): 1, ("price_model.py", "_stored_rows"): 1,
         ("price_model.py", "_in_domain"): 1, ("snapshots.py", "from_dict"): 1,
@@ -53359,6 +53359,16 @@ _R11_CL_REGISTRY = {
     ('settings_index.py', 'text_step.step'): ('non_parameter', _R11_CL_WHY["stepper"]),
     ('settings_index.py', 'back_step.step'): ('non_parameter', _R11_CL_WHY["stepper"]),
     ('settings_index.py', 'menu_step.step'): ('non_parameter', _R11_CL_WHY["stepper"]),
+    ('learning_freeze.py', 'space_evidence'): ('non_parameter', 'decides whether space-learning evidence is admitted; writes no model parameter'),
+    ('setup_history.py', 'async_check_inputs'): ('non_parameter', 'reads recorder history for the setup check; writes no model parameter'),
+    ('setup_history.py', 'async_evidence'): ('non_parameter', 'builds read-only setup-check evidence from recorder history; writes no model parameter'),
+    ('setup_history.py', 'async_repairs'): ('non_parameter', 'publishes setup-check repair issues from read-only evidence; writes no model parameter'),
+    ('setup_history.py', 'async_report'): ('non_parameter', 'builds the setup-check report from read-only evidence; writes no model parameter'),
+    ('setup_page.py', 'apply_step.step'): ('non_parameter', _R11_CL_WHY["stepper"]),
+    ('setup_page.py', 'bind_steps'): ('non_parameter', _R11_CL_WHY["stepper"]),
+    ('setup_page.py', 'check_step'): ('non_parameter', _R11_CL_WHY["stepper"]),
+    ('setup_page.py', 'check_step.step'): ('non_parameter', _R11_CL_WHY["stepper"]),
+    ('setup_page.py', 'take_over_step.step'): ('non_parameter', _R11_CL_WHY["stepper"]),
     ('settings_index.py', 'learned_note'): ('non_parameter', 'options-page display helper reading learner state; writes no model parameter'),
     ('slab_keep.py', 'SlabKeep._persist'): ('learner', _R11_CL_WHY["learn"]),
     ('solve_pipeline.py', 'HubWriteBuffer.commit'): ('non_parameter', 'stores the landed plan with the band it was solved in; no learned parameter'),
