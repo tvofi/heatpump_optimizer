@@ -1,6 +1,6 @@
 {
   "worker": "cloud-7",
-  "updated_at": "2026-12-29T10:18:26Z",
+  "updated_at": "2026-12-29T10:23:03Z",
   "state": "busy",
   "max_slots": 3,
   "free_slots": 0,
@@ -10,10 +10,10 @@
     "r12-ciproxy-combi-bd31cd4b"
   ],
   "load_avg": [
-    13.32,
-    11.84,
-    9.23
+    16.91,
+    14.48,
+    11.01
   ],
-  "mem_free_mb": 10539,
-  "note": "claimed r12-ciproxy-combi-bd31cd4b; 3/3 active"
+  "mem_free_mb": 7205,
+  "note": "busy; 3/3 active"
 }
