@@ -1685,11 +1685,13 @@ def _qag7_last16_pins() -> None:
     w1 = float(vs.wood_share(wood_temp=30.0, hp_temp=35.0, flow_set=40.0, floor_temp=20.0, margin=2.0))
     w2 = float(vs.wood_share(wood_temp=39.0, hp_temp=35.0, flow_set=40.0, floor_temp=20.0, margin=2.0))
     R.check("last16 vs.wood_share clamps usable >= 0 and max(hotter, ...)", w1 == 0.0 and w2 == 1.0, str((w1, w2)))
+    w3 = float(vs.wood_share(wood_temp=39.0, hp_temp=39.0, flow_set=40.0, floor_temp=20.0, margin=2.0))
+    R.check("last16 vs.wood_share usable ramp positive when hotter=0", abs(w3 - 0.25) < 1e-9, str(w3))
 
     # wood_fuel:535 GUARD_OFF
-    with mock.patch.object(wf, "_sane_fuel", return_value=None):
+    with mock.patch.object(wf, "_sane_fuel", return_value=("birch", next(iter(wf.WOOD_KWH_M3["birch"])), 1000.0, 0.8)):
         wv = wf.build_wood_fuel_view({}, prices=[], cops=[], runs=[], timestamps=[], forecast_kw=[])
-    R.check("last16 wf.build_wood_fuel_view handles priced=None", wv is not None)
+    R.check("last16 wf.build_wood_fuel_view computes sek when priced", wv["sek_per_kwh"] is not None and wv["sek_per_kwh"] > 0, str(wv))
 
     # zone_groups:235 BOOLOP
     R.check("last16 zg._lost_keys handles non-mapping kept", zg._lost_keys({"a": {"x": 1}}, {"a": "str"}) == ["a"])
