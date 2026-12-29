@@ -1,6 +1,6 @@
 {
   "worker": "cloud-5",
-  "updated_at": "2026-12-29T17:36:52Z",
+  "updated_at": "2026-12-29T17:37:52Z",
   "state": "polling",
   "max_slots": 3,
   "free_slots": 1,
@@ -8,7 +8,7 @@
     "r12-ciproxy-batchw-r13-916ab6e3",
     "r12-ciproxy-r13-nzone-int-bffa124d"
   ],
-  "load_avg": "2.14",
-  "mem_free_mb": 14361,
-  "note": "polling tick 4"
+  "load_avg": "2.11",
+  "mem_free_mb": 14157,
+  "note": "polling tick 5"
 }
