@@ -263,7 +263,8 @@ def direct_excess_kw(
 
     One spelling for a float and for the batch twin's rows."""
     room = ceiling_c - temp
-    over = heat_kw - (ua if ua * dt_hours <= mass else mass / dt_hours) * (room * (room > 0.0))
+    cap_ua = (ua if ua * dt_hours <= mass else mass / dt_hours) if np.ndim(ua) == 0 else np.where(ua * dt_hours <= mass, ua, mass / dt_hours)
+    over = heat_kw - cap_ua * (room * (room > 0.0))
     return over * (over > 0.0)
 
 
@@ -943,3 +944,21 @@ def nzone_valve_delivery(
         (circuits.c_buf, circuits.c_wood))
     q = q * backed
     return ZoneDelivery(q) if T_wood is None else ZoneDelivery(q, None, wood_draw, wood_loss)
+
+
+#: Closed-thermostat residual conductance fraction for passive TRV heads with exposed risers.
+CLOSED_THERMOSTAT_PART: float = 0.1
+#: Softplus floor for the bent radiator law (kelvin), keeping d q / d(Delta T) finite at Delta T = 0.
+BENT_MIN_K: float = 0.1
+#: Radiator emission exponent beta_k and reference Delta T (kelvin).
+EMITTER_EXPONENT: float = 0.3
+EMITTER_REF_DT_K: float = 30.0
+
+
+def effective_ua(
+    ua_open: np.ndarray,
+    zone_open: np.ndarray,
+    leakage: np.ndarray | float = CLOSED_THERMOSTAT_PART,
+) -> np.ndarray:
+    """Active per-zone conductance ``UA_k(u) = UA_open * (eps + (1 - eps) * u)``."""
+    return np.asarray(ua_open * (leakage + (1.0 - leakage) * zone_open), dtype=np.float64)

@@ -5367,7 +5367,11 @@ _ZG_REFUSED = {
     "a peer that is no id": (_zg_with(adjacency=[["The attic", 0.1]]), "adjacency holds something"),
     "a key this version does not know": (_zg_with(1, floor=2), "zone group attic: unknown floor"),
     "an unknown key that holds a mapping": (_zg_with(1, floor={"n": 2}), "zone group attic: unknown floor"),
-    "a stored actuation slot, which nothing acts on": (_zg_with(actuation_slot={"control_mode": "monitor"}), "unknown actuation_slot"),
+    "a non-mapping actuation slot": (_zg_with(actuation_slot="monitor"), "actuation_slot is not a mapping"),
+    "an unknown actuation slot key": (_zg_with(actuation_slot={"control_mode": "monitor", "bogus": 1}), "actuation_slot: unknown bogus"),
+    "an invalid actuation mode": (_zg_with(actuation_slot={"control_mode": "auto"}), "actuation_slot.control_mode"),
+    "a min_flow_share above 1": (_zg_with(actuation_slot={"min_flow_share": 1.1}), "min_flow_share is outside 0 to 1"),
+    "an override hold below 120 min": (_zg_with(actuation_slot={"override_hold_minutes": 60}), "override_hold_minutes"),
 }
 _zg_wrong = {name: got for name, (payload, words) in _ZG_REFUSED.items() if words not in (got := _zg_error(payload))}
 R.check("the reader refuses each payload one step outside a rule, naming the rule", not _zg_wrong, str(_zg_wrong))
@@ -5378,8 +5382,10 @@ _zg_admitted = {name: got for name, payload in {
     "32 rooms over the groups": _zg_with(1, rooms=_zg_entity_ids(31)),
     "a night above the day": _zg_with(comfort_night_c=23.5),
     "a night at the minimum and a day at the maximum": _zg_with(comfort_night_c=20.0, comfort_day_c=24.0),
-    "a null optional field": _zg_with(sensor_entity=None, comfort_min_c=None),
+    "a null optional field": _zg_with(sensor_entity=None, comfort_min_c=None, actuation_slot=None),
     "a conductance of 0": _zg_with(adjacency=[["attic", 0.0]]),
+    "a partial monitor actuation slot": _zg_with(actuation_slot={"control_mode": "monitor"}),
+    "a valve actuation slot preserved": _zg_with(actuation_slot={"valve_entity": "number.v1", "control_mode": "valve", "min_flow_share": 0.25}),
 }.items() if (got := _zg_error(payload))}
 R.check("null control: the same payloads on the rules' own edges are admitted", not _zg_admitted, str(_zg_admitted))
 R.check("the most groups is the most room thermometers", _zg.ZONE_GROUPS_MAX == _zg_rooms.ROOMS_MAX,
@@ -5400,14 +5406,15 @@ R.check("a save refuses a room that is no configured thermometer, naming it",
 _zg_groups = _zg.deserialize_zone_groups(_zg_house())
 _zg_back = _zg.serialize_zone_groups(_zg_groups)
 _zg_full = _zg_house()[0]
-R.check("a group stored with every field is written back as it was stored, its order included",
-        set(_zg_full) == {f.name for f in _zg_fields(_zg.ZoneGroupSpec)}
+R.check("a group stored with every passive field is written back as it was stored, omitting unset actuation_slot",
+        set(_zg_full) == {f.name for f in _zg_fields(_zg.ZoneGroupSpec)} - {"actuation_slot"}
+        and "actuation_slot" not in _zg_back[0]
         and _zg_back[0] == _zg_full and [g["group_id"] for g in _zg_back] == ["bath", "attic", "1-hall_2"],
         str(_zg_back[0]))
 _zg_bare = _zg_groups[2]
 R.check("a group stored with its id and label alone is a direct-heated zone of one share and 2 kWh/K, bound to nothing",
         [getattr(_zg_bare, f.name) for f in _zg_fields(_zg_bare)][2:]
-        == [(), 2.0, 1.0, 1.0, "direct", 0.0, 0.0, False, 1.0, 1.0, 1.0, None, None, None, None, None, ()], str(_zg_bare))
+        == [(), 2.0, 1.0, 1.0, "direct", 0.0, 0.0, False, 1.0, 1.0, 1.0, None, None, None, None, None, (), None], str(_zg_bare))
 R.check("the groups survive their own JSON, a group of one room among them",
         _zg.deserialize_zone_groups(_zg_json.loads(_zg_json.dumps(_zg_back))) == _zg_groups
         and _zg_groups[0].rooms == ("climate.bath",), str(_zg_groups))

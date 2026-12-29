@@ -27,8 +27,8 @@ import numpy as np
 from . import mixing_valve
 from .const import WOOD_TANK_MAX_TEMP
 from .valve_store import (
-    SourceStep, StepLimits, ZoneCircuits, buffer_capacity, buffer_charged, buffer_loss_kw, coupling_phi, coupling_spread_k,
-    direct_excess_kw, nzone_flow_set, nzone_valve_delivery, source_lifts,
+    CLOSED_THERMOSTAT_PART, SourceStep, StepLimits, ZoneCircuits, buffer_capacity, buffer_charged, buffer_loss_kw,
+    coupling_phi, coupling_spread_k, direct_excess_kw, effective_ua, nzone_flow_set, nzone_valve_delivery, source_lifts,
     tank_charge_rate, tanks_coupled, two_tank_active, two_tank_coupling_kw, two_tank_rates, valve_ua, zone_circuits,
 )
 from .zone_groups import (
@@ -249,13 +249,37 @@ class _Flows(NamedTuple):
     wood_loss: Any = 0.0
 
 
+def _unvalved_flows_open(
+    p: ThermalParameters, zones: ZoneArrays, limits: StepLimits | None, node: np.ndarray,
+    buffer: np.ndarray, wood: np.ndarray | None, pump_kw: np.ndarray, step: _Step, dt: float,
+    u_i: np.ndarray, leakage: np.ndarray | float,
+) -> _Flows:
+    ua_base = valve_ua(p) if limits is None else limits.ua
+    ua_act = effective_ua((ua_base * zones.emitter_share)[:, None], u_i, leakage)
+    ua_sum = sum_circuits(ua_act)
+    safe_sum = np.where(ua_sum > 0.0, ua_sum, 1.0)
+    weights = np.where(ua_sum > 0.0, ua_act / safe_sum, zones.emitter_share[:, None])
+    q = weights * (pump_kw + step.ext)
+    stood = buffer - buffer_loss_kw(p, buffer) / buffer_capacity(p) * dt
+    if limits is None:
+        return _Flows(q, stood, wood, 0.0)
+    over = np.stack([
+        direct_excess_kw(weights[k] * pump_kw, node[k], ua_act[k], limits.ceiling_c, mass, dt)
+        for k, mass in enumerate(zones.c_node.tolist())
+    ])
+    return _Flows(q - over, stood, wood, sum_circuits(over))
+
+
 def _unvalved_flows(
     p: ThermalParameters, zones: ZoneArrays, limits: StepLimits | None, node: np.ndarray,
     buffer: np.ndarray, wood: np.ndarray | None, pump_kw: np.ndarray, step: _Step, dt: float,
+    u_i: np.ndarray | None = None, leakage: np.ndarray | float = CLOSED_THERMOSTAT_PART,
 ) -> _Flows:
     """The plant without a valve: the pump's heat and the free hydronic heat
     reach the circuits by their shares, less what a circuit cannot pass at the hottest flow, and the tank
     only stands and cools. ``limits`` is ``None`` for a metered step, whose heat did arrive."""
+    if u_i is not None:
+        return _unvalved_flows_open(p, zones, limits, node, buffer, wood, pump_kw, step, dt, u_i, leakage)
     q = zones.emitter_share[:, None] * (pump_kw + step.ext)
     stood = buffer - buffer_loss_kw(p, buffer) / buffer_capacity(p) * dt
     refused: Any = 0.0
@@ -274,15 +298,17 @@ def _unvalved_flows(
 def _valved_flows(
     p: ThermalParameters, circuits: ZoneCircuits, limits: StepLimits | None, node: np.ndarray,
     buffer: np.ndarray, wood: np.ndarray | None, two_tank: bool, pump_kw: np.ndarray, step: _Step, dt: float,
+    u_i: np.ndarray | None = None, leakage: np.ndarray | float = CLOSED_THERMOSTAT_PART,
 ) -> _Flows:
     """The plant behind a valve: the pump charges the tank, the circuits draw from
     it at the curve, and heat a full tank cannot take is refused. A wood tank that
     is its own store takes the free heat, and the coupling flux where the two are joined."""
-    c_buf, c_w = circuits.c_buf, circuits.c_wood
+    active = circuits if u_i is None else circuits._replace(ua=effective_ua(circuits.ua, u_i, leakage))
+    c_buf, c_w = active.c_buf, active.c_wood
     modelled = wood if two_tank else None
     charge, loss = pump_kw + (0.0 if two_tank else step.ext), buffer_loss_kw(p, buffer)
     got = nzone_valve_delivery(
-        p, circuits, node, (buffer, modelled), step.flow_set, (charge, loss, step.ext), dt, step.source)
+        p, active, node, (buffer, modelled), step.flow_set, (charge, loss, step.ext), dt, step.source)
     drawn = sum_circuits(got.stores)
     wood_refused: Any = 0.0
     joined = None
@@ -371,6 +397,44 @@ def _horizon_spans(apart: np.ndarray | None, rows: int, n: int) -> list[_Span]:
 _SpanRecord = tuple[slice, np.ndarray, np.ndarray, np.ndarray | None, dict[int, np.ndarray], np.ndarray]
 
 
+def _normalize_zone_open(zone_open: np.ndarray | None, rows: int, n: int, k: int) -> np.ndarray | None:
+    if zone_open is None:
+        return None
+    arr = np.asarray(zone_open, dtype=np.float64)
+    if arr.ndim == 2:
+        if arr.shape != (n, k):
+            raise ValueError(f"zone_open shape {arr.shape} does not match ({n}, {k})")
+    elif arr.ndim == 3:
+        if arr.shape != (rows, n, k):
+            raise ValueError(f"zone_open shape {arr.shape} does not match ({rows}, {n}, {k})")
+    else:
+        raise ValueError(f"zone_open must be 2-D or 3-D, got {arr.ndim}-D")
+    if not np.all(np.isfinite(arr)) or np.any(arr < 0.0) or np.any(arr > 1.0):
+        raise ValueError("zone_open entries must be finite and within [0, 1]")
+    return arr
+
+
+def _normalize_leakage(leakage: np.ndarray | float, k: int) -> np.ndarray | float:
+    if np.ndim(leakage) == 0:
+        val = float(leakage)
+        if not math.isfinite(val) or not 0.0 <= val < 1.0:
+            raise ValueError("zone_leakage must be finite and within [0, 1)")
+        return val
+    arr = np.asarray(leakage, dtype=np.float64)
+    if arr.shape != (k,):
+        raise ValueError(f"zone_leakage shape {arr.shape} does not match ({k},)")
+    if not np.all(np.isfinite(arr)) or np.any(arr < 0.0) or np.any(arr >= 1.0):
+        raise ValueError("zone_leakage entries must be finite and within [0, 1)")
+    return arr[:, None]
+
+
+def _step_open(open_arr: np.ndarray | None, i: int, rows: np.ndarray) -> np.ndarray | None:
+    if open_arr is None:
+        return None
+    sliced = open_arr[i][:, None] if open_arr.ndim == 2 else open_arr[rows, i].T
+    return np.asarray(sliced, dtype=np.float64)
+
+
 def _run_span(
     span: _Span, state: tuple[np.ndarray, np.ndarray, np.ndarray | None],
     p: ThermalParameters, zones: ZoneArrays, circuits: ZoneCircuits | None,
@@ -378,6 +442,7 @@ def _run_span(
     lift: Any, limits: StepLimits | None, store_below_kw: np.ndarray | None,
     two_tank: bool, n_sub: int, dt: float, pump_heat: PumpHeat,
     n_nodes: int, n_air: int, track_flows: Sequence[int],
+    open_arr: np.ndarray | None = None, leakage: np.ndarray | float = CLOSED_THERMOSTAT_PART,
 ) -> tuple[tuple[np.ndarray, np.ndarray, np.ndarray | None], _SpanRecord]:
     """Walk one span of shared-start schedules and return updated state plus the recorded arrays."""
     now, buffer, wood = state
@@ -388,12 +453,14 @@ def _run_span(
     for at, i in enumerate(range(span.first, span.last)):
         step = _Step(sky.ext[i], curve[i], None if lift is None else lift.at(i))
         held = limits
+        u_i = _step_open(open_arr, i, span.rows)
         for _ in range(n_sub):
             driven[:n_nodes] = now
             node, pump_kw = driven[zones.heated], pump_heat(i, buffer, span.rows)
             flows = _valved_flows(
-                p, circuits, held, node, buffer, wood, two_tank, pump_kw, step, dt,
-            ) if circuits is not None else _unvalved_flows(p, zones, held, node, buffer, wood, pump_kw, step, dt)
+                p, circuits, held, node, buffer, wood, two_tank, pump_kw, step, dt, u_i, leakage,
+            ) if circuits is not None else _unvalved_flows(
+                p, zones, held, node, buffer, wood, pump_kw, step, dt, u_i, leakage)
             driven[n_nodes:] = flows.emitter_kw
             now, buffer, wood = step_nodes(ops.laws[i], driven, rise[i]), flows.buffer, flows.wood
             for flow in track_flows:
@@ -489,12 +556,34 @@ def _assemble_nzone_run(
         booked.get(3, zero), booked.get(4, zero), booked.get(5, zero), below_refused)
 
 
+def nzone_setup(
+    model: ThermalModel, start: ThermalState, weather: WeatherSeries, n: int, dt_hours: float,
+    valve_targets: Sequence[float | None] | np.ndarray | None = None,
+    hours: Sequence[float] | np.ndarray | None = None,
+) -> tuple[_Horizon, bool, bool, Any, list[float], int, float, StepOperators, np.ndarray]:
+    """Build shared horizon, plant mode flags, sub-step count, and ``StepOperators``."""
+    p = model.params
+    zones = zone_arrays(p.zones)
+    sky = _horizon(model, zones, weather, n, hours)
+    throttled = mixing_valve.is_throttling(p.mixing_valve_mode)
+    two_tank = two_tank_active(p, start)
+    lift = weather.second_source if source_lifts(p, throttled, two_tank) else None
+    curve = nzone_flow_set(p, sky.loss, sky.outdoor, valve_targets, sky.room) if throttled else [math.inf] * n
+    n_sub = nzone_substeps(p, zones, dt_hours, two_tank)
+    dt = dt_hours / n_sub
+    ops = build_step_operators(zones, sky.loss, dt)
+    rise = held_rise(ops, sky.free, sky.outdoor)
+    return sky, throttled, two_tank, lift, curve, n_sub, dt, ops, rise
+
+
 def simulate_nzone(
     model: ThermalModel, start: ThermalState, pump_heat: PumpHeat, weather: WeatherSeries,
     shape: tuple[int, int], dt_hours: float, *,
     valve_targets: Sequence[float | None] | np.ndarray | None = None, hours: Sequence[float] | np.ndarray | None = None,
     limits: StepLimits | None = None, emitter_factor: float = 1.0, apart: np.ndarray | None = None,
     full_tracks: bool = True,
+    zone_open: np.ndarray | None = None,
+    zone_leakage: np.ndarray | float = CLOSED_THERMOSTAT_PART,
 ) -> NZoneRun:
     """``shape``'s ``(B, n)`` trajectories of the zone groups from ``start``.
 
@@ -504,21 +593,18 @@ def simulate_nzone(
     for a metered step. ``emitter_factor`` scales the circuits' draw behind a
     valve (``valve_store.metered_step``). ``apart`` is :func:`parted` of what ``pump_heat`` reads, for a batch whose
     schedules share their starts. ``full_tracks=False`` keeps only the final step of
-    ``slab`` (``[B, K, 1]``) and skips unused flow books."""
+    ``slab`` (``[B, K, 1]``) and skips unused flow books. ``zone_open`` optionally
+    modulates per-zone valve openings in ``[0, 1]`` (``[n, K]`` or ``[B, n, K]``);
+    ``None`` executes the exact unactuated path."""
     p = model.params
     zones = zone_arrays(p.zones)
     rows, n = shape
-    sky = _horizon(model, zones, weather, n, hours)
-
-    throttled = mixing_valve.is_throttling(p.mixing_valve_mode)
-    two_tank = two_tank_active(p, start)
-    lift = weather.second_source if source_lifts(p, throttled, two_tank) else None
-    curve = nzone_flow_set(p, sky.loss, sky.outdoor, valve_targets, sky.room) if throttled else [math.inf] * n
+    k = len(zones.c_air)
+    open_arr = _normalize_zone_open(zone_open, rows, n, k)
+    leakage: np.ndarray | float = CLOSED_THERMOSTAT_PART if open_arr is None else _normalize_leakage(zone_leakage, k)
+    sky, throttled, two_tank, lift, curve, n_sub, dt, ops, rise = nzone_setup(
+        model, start, weather, n, dt_hours, valve_targets, hours)
     circuits = zone_circuits(p, emitter_factor) if throttled else None
-    n_sub = nzone_substeps(p, zones, dt_hours, two_tank)
-    dt = dt_hours / n_sub
-    ops = build_step_operators(zones, sky.loss, dt)
-    rise = held_rise(ops, sky.free, sky.outdoor)
     track_flows: Sequence[int] = range(6) if full_tracks else ((2,) if lift is not None else ())
 
     air, slab = zone_temperatures(p, start)
@@ -530,7 +616,8 @@ def simulate_nzone(
     for span in _horizon_spans(apart, rows, n):
         state, entry = _run_span(
             span, state, p, zones, circuits, sky, ops, rise, curve, lift, limits,
-            weather.store_below_kw, two_tank, n_sub, dt, pump_heat, len(opened), len(air), track_flows)
+            weather.store_below_kw, two_tank, n_sub, dt, pump_heat, len(opened), len(air), track_flows,
+            open_arr, leakage)
         recorded.append(entry)
     return _assemble_nzone_run(recorded, air, slab, start, shape, ops.slabs.tolist(), n_sub, full_tracks)
 

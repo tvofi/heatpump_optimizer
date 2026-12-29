@@ -16,8 +16,9 @@ schedule, the topology).
 from __future__ import annotations
 
 import logging
-from collections.abc import Callable, Container, Iterator, Mapping
-from dataclasses import dataclass, field, fields
+import re
+from collections.abc import Callable, Container, Iterator, Mapping, Sequence
+from dataclasses import dataclass, field, fields, replace
 from types import MappingProxyType
 from typing import Any
 
@@ -25,7 +26,7 @@ from . import mixing_valve
 from . import const
 from .const import FREQ_MODE_CONTROL, FREQ_MODE_OBSERVE, finite_float
 from .plan_step import PLAN_STEP_MINUTES
-from .zone_groups import ZoneGroupSpec, is_valid_group_id, validate_zone_groups_payload
+from .zone_groups import ZONE_GROUPS_MAX, ZoneGroupSpec, is_valid_group_id, validate_zone_groups_payload
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -706,3 +707,70 @@ def factory_settings(
     pinned = dict(zip(FACTORY_PINNED, (const.TWO_ZONE_MODE_ON if two_zone else const.TWO_ZONE_MODE_OFF, dhw, wood)))
     data_side, options_side = with_settings((data, {**options, **pinned}), ({}, {}))
     return placed({**data_side, **options_side})
+
+
+def _room_group_id(entity_id: str, used: set[str]) -> str:
+    """Unique valid zone group slug derived from ``entity_id``."""
+    raw = re.sub(r"[^a-z0-9_-]+", "_", entity_id.split(".", 1)[-1].lower()).strip("_-")
+    base = (raw if raw and raw[0].isalnum() else f"room_{raw}" if raw else "room")[:32]
+    candidate = base
+    suffix = 2
+    while candidate in used:
+        tail = f"-{suffix}"
+        candidate = f"{base[:32 - len(tail)]}{tail}"
+        suffix += 1
+    used.add(candidate)
+    return candidate
+
+
+def _group_for_room(entity_id: str, used: set[str], default_mass_kwh_per_k: float) -> ZoneGroupSpec:
+    label = entity_id.split(".", 1)[-1].replace("_", " ").strip().title() or entity_id
+    return ZoneGroupSpec(
+        group_id=_room_group_id(entity_id, used),
+        label=label,
+        rooms=(entity_id,),
+        thermal_mass_kwh_per_k=default_mass_kwh_per_k,
+        sensor_entity=entity_id,
+    )
+
+
+def _kept_rooms(existing: Sequence[ZoneGroupSpec], wanted: set[str]) -> tuple[dict[str, ZoneGroupSpec], set[str]]:
+    kept: dict[str, ZoneGroupSpec] = {}
+    used: set[str] = set()
+    for group in existing:
+        matched = [r for r in group.rooms if r in wanted and r not in kept]
+        if matched:
+            first = matched[0]
+            kept[first] = group if group.rooms == (first,) else replace(group, rooms=(first,))
+            used.add(group.group_id)
+    return kept, used
+
+
+def _prune_adjacency(group: ZoneGroupSpec, live_ids: set[str]) -> ZoneGroupSpec:
+    if all(peer in live_ids for peer, _ in group.adjacency):
+        return group
+    return replace(group, adjacency=tuple(pair for pair in group.adjacency if pair[0] in live_ids))
+
+
+def rooms_to_zone_groups(
+    room_entities: Sequence[str],
+    *,
+    existing: Sequence[ZoneGroupSpec] = (),
+    default_mass_kwh_per_k: float = 2.0,
+) -> tuple[ZoneGroupSpec, ...]:
+    """Build 1-room-per-group ``ZoneGroupSpec`` entries, preserving existing slots.
+
+    Single-room groups matching ``room_entities`` are kept verbatim (including
+    ``actuation_slot``). A multi-room group keeps its first matching room under
+    its original ``group_id`` and history; remaining rooms receive fresh specs.
+    Adjacency links targeting removed groups are pruned so the result stays valid.
+    """
+    if default_mass_kwh_per_k <= 0.0:
+        raise ValueError("default_mass_kwh_per_k is not above 0")
+    ordered = list(dict.fromkeys(room_entities))[:ZONE_GROUPS_MAX]
+    if not ordered:
+        return ()
+    kept, used = _kept_rooms(existing, set(ordered))
+    built = [kept[r] if r in kept else _group_for_room(r, used, default_mass_kwh_per_k) for r in ordered]
+    live_ids = {g.group_id for g in built}
+    return tuple(_prune_adjacency(g, live_ids) for g in built)

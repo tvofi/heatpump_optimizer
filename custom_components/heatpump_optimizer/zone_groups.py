@@ -56,6 +56,22 @@ def is_zone_place(place: str) -> bool:
 
 
 @dataclass(frozen=True, slots=True)
+class ZoneActuationSlot:
+    """Optional Stage B actuator binding on ``ZoneGroupSpec`` (``None`` = passive Stage A)."""
+
+    climate_entity: str | None = None
+    valve_entity: str | None = None
+    control_mode: Literal["monitor", "climate", "valve"] = "monitor"
+    min_flow_share: float = 0.0
+    min_setpoint_c: float = 15.0
+    max_setpoint_c: float = 25.0
+    step_c: float = 0.5
+    deadband_c: float = 0.5
+    override_hold_minutes: int = 120
+    trv_proportional_band_k: float = 2.0
+
+
+@dataclass(frozen=True, slots=True)
 class ZoneGroupSpec:
     """One thermal zone. ``group_id`` is its identity; ``label`` is free text and may change.
 
@@ -64,6 +80,7 @@ class ZoneGroupSpec:
     fields are above 0 for a slab and 0 without one. A circuit that
     ``bypasses_valve`` drinks raw tank water. A comfort temperature of ``None`` is
     the house's own. ``adjacency`` is ``(peer group id, kW/K)``.
+    ``actuation_slot`` is ``None`` for passive Stage A zones and omitted on serialize.
     """
 
     group_id: str
@@ -85,6 +102,7 @@ class ZoneGroupSpec:
     comfort_min_c: float | None = None
     comfort_max_c: float | None = None
     adjacency: tuple[tuple[str, float], ...] = ()
+    actuation_slot: ZoneActuationSlot | None = None
 
 
 def _number(item: Mapping[str, Any], key: str) -> float:
@@ -136,6 +154,52 @@ def _read_numbers(item: Mapping[str, Any]) -> dict[str, float]:
     return read
 
 
+_ACTUATION_KEYS = frozenset({
+    "climate_entity", "valve_entity", "control_mode", "min_flow_share", "min_setpoint_c",
+    "max_setpoint_c", "step_c", "deadband_c", "override_hold_minutes", "trv_proportional_band_k",
+})
+_ACTUATION_MODES = ("monitor", "climate", "valve")
+
+
+def _check_actuation_slot(slot: ZoneActuationSlot) -> None:
+    if not 0.0 <= slot.min_flow_share <= 1.0:
+        raise ValueError("min_flow_share is outside 0 to 1")
+    if slot.min_setpoint_c >= slot.max_setpoint_c:
+        raise ValueError("min_setpoint_c is not below max_setpoint_c")
+    if slot.step_c <= 0.0:
+        raise ValueError("step_c is not above 0")
+    if slot.deadband_c < 0.0:
+        raise ValueError("deadband_c is below 0")
+    if slot.trv_proportional_band_k <= 0.0:
+        raise ValueError("trv_proportional_band_k is not above 0")
+
+
+def _read_actuation_slot(item: Any) -> ZoneActuationSlot:
+    """Parse and validate a stored ``actuation_slot`` mapping."""
+    if not isinstance(item, Mapping):
+        raise ValueError("actuation_slot is not a mapping")
+    if unknown := sorted(str(k) for k in item if k not in _ACTUATION_KEYS):
+        raise ValueError(f"actuation_slot: unknown {', '.join(unknown)}")
+    read: dict[str, Any] = {
+        key: _entity(item[key], f"actuation_slot.{key}")
+        for key in ("climate_entity", "valve_entity")
+        if item.get(key) is not None
+    }
+    if "control_mode" in item:
+        read["control_mode"] = _one_of(item["control_mode"], "actuation_slot.control_mode", _ACTUATION_MODES)
+    for key in ("min_flow_share", "min_setpoint_c", "max_setpoint_c", "step_c", "deadband_c", "trv_proportional_band_k"):
+        if key in item:
+            read[key] = _number(item, key)
+    if "override_hold_minutes" in item:
+        hold = item["override_hold_minutes"]
+        if not isinstance(hold, int) or isinstance(hold, bool) or hold < 120:
+            raise ValueError("override_hold_minutes is not an integer of at least 120")
+        read["override_hold_minutes"] = hold
+    slot = ZoneActuationSlot(**read)
+    _check_actuation_slot(slot)
+    return slot
+
+
 def _read_group(item: Mapping[str, Any]) -> ZoneGroupSpec:
     """One stored group's fields, each parsed alone; an absent one is its default."""
     if not is_valid_group_id(item.get("group_id")):
@@ -155,6 +219,8 @@ def _read_group(item: Mapping[str, Any]) -> ZoneGroupSpec:
         read["sensor_entity"] = _entity(item["sensor_entity"], "sensor_entity")
     if "adjacency" in item:
         read["adjacency"] = _adjacency(item["adjacency"])
+    if item.get("actuation_slot") is not None:
+        read["actuation_slot"] = _read_actuation_slot(item["actuation_slot"])
     return ZoneGroupSpec(**read)
 
 
@@ -186,7 +252,15 @@ def serialize_zone_groups(groups: Sequence[ZoneGroupSpec]) -> list[dict[str, Any
 
 def _lost_keys(stored: Mapping[str, Any], back: Mapping[str, Any]) -> list[str]:
     """The keys of ``stored`` that ``back``, its own parse written out again, does not hold alike."""
-    return [str(key) for key, value in stored.items() if _stored(value) != back.get(key)]
+    lost: list[str] = []
+    for key, value in stored.items():
+        parsed = back.get(key)
+        if isinstance(value, Mapping) and isinstance(parsed, Mapping):
+            if nested := _lost_keys(value, parsed):
+                lost.append(f"{key}.{nested[0]}")
+        elif _stored(value) != parsed:
+            lost.append(str(key))
+    return lost
 
 
 def build_inter_zone_matrix(groups: Sequence[ZoneGroupSpec]) -> np.ndarray:
