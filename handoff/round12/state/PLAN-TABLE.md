@@ -272,7 +272,7 @@ gantt
 | R12-SEAM-solver-tank-credit | CORE | 2 | in-progress | **#4941**, **#4942** | opus/opus | - | R12-SEAM-solver-tank-credit (plan/r12 deviation of 2026-12-24, ADR-R12-052). |  |
 | R12-OWNER-PROCESS-FLOW-CARD | CORE | 1 | done | - | opus/- | - | Owner order 2026-12-24 (tvofi): valves fill their open ports; the process view can also be placed as a standalone dashboard card, keeping its place on the se... |  |
 | R12-OWNER-HOME-PATH | IN | 1 | done | - | opus/- | - | Owner item (tvofi): a push or post adding this machine's home path or account name is refused; follow-up to #4899, PR #4916. |  |
-| R12-MOVE-M6-SOLVE-FRAME | CORE | 4 | in-progress | - | opus/opus | - | R12-MOVE-M6-SOLVE-FRAME (plan/r12 revision 4). |  |
+| R12-MOVE-M6-SOLVE-FRAME | CORE | 4 | carries-open | - | opus/opus | - | R12-MOVE-M6-SOLVE-FRAME (plan/r12 revision 4). |  |
 | R12-OWNER-POWER-SWITCH-ON-STOP | IN | 1 | done | - | -/- | - | Owner group (tvofi, 24 December), production, over the cap: when Home Assistant stops, the heat pump's power switch is turned back ON. |  |
 | R12-OWNER-EMITTER-CONDUCTANCE | IN | 1 | in-progress | - | -/- | - | Owner group (tvofi, 24 December), production, high, hotfix class, design first. |  |
 | R12-OWNER-SLOW-DEVICE-FALLBACK | IN | 2 | in-review | - | -/- | - | Owner group (tvofi, 24 December), production, high, design first. |  |
@@ -288,9 +288,9 @@ gantt
 | R12-CLOSEOUT-CLEANUP | IN | 12 | done | - | sonnet/opus | - | Round 12’s closeout, run at round end after every other round-12 group is closed and after the final text verification (each round owns its own closeout group). |  |
 | R12-OWNER-STATELESS-DOCS | IN | 11 | in-progress | - | opus/opus | - | Owner group (tvofi, 25 December), verbatim: "Any other policy or machinery documents that have gone stale or orphaned and is not stateless?" and "Also look f... |  |
 | R12-OWNER-ROUND-PLAYBOOK | IN | 11 | carries-open | - | opus/opus | - | Owner group (tvofi, 25 December): does the general round playbook need an update before round 13. |  |
-| R12-OWNER-NIGHT-MINIMUM | IN | 4 | in-progress | - | -/- | - | tvofi, 25 December: "If the planner allows the same colder temperature today at night for everyone and that is intended, make that offset configurable." One... |  |
+| R12-OWNER-NIGHT-MINIMUM | IN | 4 | carries-open | - | -/- | - | tvofi, 25 December: "If the planner allows the same colder temperature today at night for everyone and that is intended, make that offset configurable." One... |  |
 | R12-OWNER-ASSISTANT-GUIDE | IN | 6 | in-progress | - | -/- | - | Owner group, tvofi 25 December, design first (opus), all this round. |  |
-| R12-MOVE-M8-LEARNER-STATE | IN | 2 | in-progress | - | -/- | - | Move M8, the learner state: design d412c22068 (design/r12-move-m8-learner-state), design review approve 0bd8ef38b2. |  |
+| R12-MOVE-M8-LEARNER-STATE | IN | 2 | carries-open | - | -/- | - | Move M8, the learner state: design d412c22068 (design/r12-move-m8-learner-state), design review approve 0bd8ef38b2. |  |
 | R12-OWNER-LEARNED-EDITS | IN | 1 | carries-open | **#4926**, **#4927**, **#4928** | -/- | - | Part 1 is #4926 (the issue is the spec; test first; dhw_learning.py and tests; starts now). |  |
 | R12-SIMPLIFY-P03 | CORE | 1 | in-progress | - | opus/opus | - | R12-SIMPLIFY-P03 (plan/r12 revision 18). |  |
 | R12-SIMPLIFY-P07 | CORE | 1 | done | - | opus/opus | - | R12-SIMPLIFY-P07 (plan/r12 revision 18). |  |

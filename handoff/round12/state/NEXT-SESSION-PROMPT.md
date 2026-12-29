@@ -30,7 +30,7 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R12-MOVE-M4-OPTIONS-SCHEMA (stage handoff, branch `handoff/r12-move-m4-options-schema-r3`): `git fetch origin handoff/r12-move-m4-options-schema-r3 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-TEXT-tests-readme (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-SEAM-solver-tank-credit (stage in-progress, branch `handoff/r12-fix-solver-tank-credit-r2`): `git fetch origin handoff/r12-fix-solver-tank-credit-r2 && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R12-MOVE-M6-SOLVE-FRAME (stage in-progress, branch `handoff/r12-move-m6-solve-frame`): `git fetch origin handoff/r12-move-m6-solve-frame && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R12-MOVE-M6-SOLVE-FRAME (stage carries-open, branch `handoff/r12-move-m6-solve-frame`): `git fetch origin handoff/r12-move-m6-solve-frame && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-OWNER-EMITTER-CONDUCTANCE (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-OWNER-SLOW-DEVICE-FALLBACK (stage in-review): no branch pushed yet, so nothing to fetch
 - R12-OWNER-CIRCULATION-PLANNING (stage in-progress, branch `handoff-wip/r12-fix-r12-owner-circulation-planning-comms`): `git fetch origin handoff-wip/r12-fix-r12-owner-circulation-planning-comms && git worktree add --detach $SEAT/wt FETCH_HEAD`
@@ -43,9 +43,9 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R12-OWNER-COMBI-LAYERED (stage design, branch `handoff-wip/r12-design-r12-owner-combi-layered-comms`): `git fetch origin handoff-wip/r12-design-r12-owner-combi-layered-comms && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-OWNER-STATELESS-DOCS (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-OWNER-ROUND-PLAYBOOK (stage carries-open): no branch pushed yet, so nothing to fetch
-- R12-OWNER-NIGHT-MINIMUM (stage in-progress): no branch pushed yet, so nothing to fetch
+- R12-OWNER-NIGHT-MINIMUM (stage carries-open): no branch pushed yet, so nothing to fetch
 - R12-OWNER-ASSISTANT-GUIDE (stage in-progress, branch `handoff-wip/r12-fix-r12-owner-assistant-guide-1a-comms`): `git fetch origin handoff-wip/r12-fix-r12-owner-assistant-guide-1a-comms && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R12-MOVE-M8-LEARNER-STATE (stage in-progress): no branch pushed yet, so nothing to fetch
+- R12-MOVE-M8-LEARNER-STATE (stage carries-open): no branch pushed yet, so nothing to fetch
 - R12-OWNER-LEARNED-EDITS (stage carries-open): no branch pushed yet, so nothing to fetch
 - R12-SIMPLIFY-P03 (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-SIMPLIFY-P08 (stage in-progress, branch `handoff-wip/r12-fix-r12-simplify-p08-comms`): `git fetch origin handoff-wip/r12-fix-r12-simplify-p08-comms && git worktree add --detach $SEAT/wt FETCH_HEAD`
