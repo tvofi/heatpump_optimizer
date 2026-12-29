@@ -8961,6 +8961,8 @@ def main() -> int:
 
     for name, ok in _r12_batch_r_pins().items():
         R.check(f"R12-BATCH-R {name}", ok)
+    for name, ok in _brc_pass2_pins().items():
+        R.check(f"BRC-P2 {name}", ok)
     return R.close("GUARD PIN CHECKS")
 
 
@@ -11324,6 +11326,44 @@ def _r12_batch_r_pins() -> dict[str, bool]:
     )
     return out
 
+
+
+def _brc_pass2_pins() -> dict[str, bool]:
+    import asyncio
+    from unittest import mock
+    import numpy as np
+    from harness import FakeHass
+    from heatpump_optimizer import battery as bat, const as C, duty_switch as ds, heat_price as hp, repairs as rep, thermal_model as tm, topology as topo, zone_groups as zg, zone_physics as zp
+    out: dict[str, bool] = {}
+    b0 = bat.build(tm.ThermalParameters(dhw_enabled=False), tm.ThermalState(), comfort_min=20.0, comfort_max=22.0, dhw_min=45.0, dhw_max=55.0, cop=3.0)
+    b1 = bat.build(tm.ThermalParameters(dhw_enabled=True), tm.ThermalState(), comfort_min=20.0, comfort_max=22.0, dhw_min=45.0, dhw_max=55.0, cop=3.0)
+    out["battery.build dhw_enabled"] = all(c.name != "dhw_tank" for c in b0.components) and any(c.name == "dhw_tank" for c in b1.components)
+    sw0 = ds.SwitchContext()
+    with mock.patch.object(ds.SwitchContext, "void_cause", side_effect=[None, "feedback_loop", "defrost"]):
+        out["duty_switch.approach_void"] = (sw0.approach_void() is False) and (sw0.approach_void() is False) and (sw0.approach_void() is True)
+    out["heat_price dhw_temps guard"] = hp.dhw_cops(None, [0.0, 0.0], None, None) == [] and hp.dhw_cops(None, [0.0, 0.0], [45.0], None) == []
+    out["repairs.async_create_fix_flow combi_store"] = isinstance(asyncio.run(rep.async_create_fix_flow(FakeHass(), C.ISSUE_COMBI_STORE_LAYERED, None)), rep.CombiStoreRepairFlow)
+    out["topology._combi_store_probed"] = topo._combi_store_probed({C.CONF_BUFFER_TANK_TEMP_ENTITY: "sensor.buf"}) is False
+    w2 = np.array([0.4, 0.6])
+    out["zone_groups._weighted_sum_last 1d/2d"] = abs(float(zg._weighted_sum_last(np.array([10.0, 20.0]), w2)) - 16.0) < 1e-9 and bool(np.allclose(zg._weighted_sum_last(np.array([[10.0, 20.0], [0.0, 10.0]]), w2), [16.0, 6.0]))
+    out["thermal_model.buffer_is_store exact min"] = tm.ThermalParameters(mixing_valve_mode="manual", one_store=True, buffer_tank_volume=tm.BUFFER_STORE_MIN_VOLUME - 50.0, dhw_tank_volume=50.0).buffer_is_store is True
+    p_lift = tm.ThermalParameters(dhw_enabled=True, one_store=True, dhw_setpoint=45.0, dhw_min_temp=45.0, dhw_effectiveness=0.85, buffer_max_temp=70.0)
+    p_cap = tm.ThermalParameters(dhw_enabled=True, one_store=True, dhw_setpoint=60.0, dhw_min_temp=45.0, dhw_effectiveness=0.85, buffer_max_temp=52.0)
+    out["thermal_model.dhw_tank_setpoint lift & cap"] = p_lift.dhw_tank_setpoint > 45.0 and p_cap.dhw_tank_setpoint == 52.0
+    base_v = {"dhw_enabled": True, "mixing_valve_mode": "manual", "buffer_tank_volume": 300.0, "dhw_tank_volume": 100.0}
+    cv_bad = tm._combi_store_values(tm.ThermalParameters, {C.CONF_COMBI_STORE: "bogus"}, base_v)
+    cv_lo = tm._combi_store_values(tm.ThermalParameters, {C.CONF_COMBI_STORE: C.COMBI_STORE_LAYERED, C.CONF_COMBI_DHW_EFFECTIVENESS: 0.01, C.CONF_COMBI_CHARGE_BELOW: -0.5}, base_v)
+    cv_hi = tm._combi_store_values(tm.ThermalParameters, {C.CONF_COMBI_STORE: C.COMBI_STORE_UNIFORM, C.CONF_COMBI_DHW_EFFECTIVENESS: 2.0, C.CONF_COMBI_CHARGE_BELOW: 2.0}, base_v)
+    out["thermal_model._combi_store_values bounds"] = (cv_bad == {}) and (cv_lo["dhw_effectiveness"] == C.COMBI_DHW_EFFECTIVENESS_FLOOR) and (cv_lo["dhw_charge_below"] == 0.0) and (cv_hi["dhw_effectiveness"] == 1.0) and (0.99 < cv_hi["dhw_charge_below"] < 1.0)
+    st_1 = tm.DhwStore(0.2, 0.002, 200.0, 55.0, 60.0, 1.0, 10.0, 20.0)
+    out["thermal_model DhwStore & _clamp_effectiveness"] = (st_1.store_temp_for_tap(50.0) == 50.0) and (st_1.tap_temp_for_store(50.0) == 50.0) and (tm._clamp_effectiveness(0.01) == C.COMBI_DHW_EFFECTIVENESS_FLOOR) and (tm._clamp_effectiveness(2.0) == 1.0)
+    out["thermal_model.dhw_probe_isolated"] = (tm.dhw_probe_isolated(tm.ThermalParameters(one_store=True, dhw_charge_below=0.0, combi_read_lower_probe=False)) is False) and (tm.dhw_probe_isolated(tm.ThermalParameters(one_store=True, dhw_charge_below=0.0, combi_read_lower_probe=True)) is True)
+    p_taper = tm.ThermalParameters(dhw_enabled=True, pump_max_outlet_c=55.0, max_electrical_power=10.0, dhw_charge_below=0.0)
+    with mock.patch.object(tm, "dhw_cap_per_cop_kw", return_value=0.1):
+        out["thermal_model dhw_heat taper clamp"] = abs(float(tm.dhw_heat_per_cop_kw(p_taper, 54.0, 10.0, 3.0)) - 0.1) < 1e-9 and abs(float(tm.dhw_heat_kw(p_taper, 3.0, 54.0, 10.0)) - 0.3) < 1e-9
+    sp_none = zp._horizon_spans(None, 2, 4)
+    out["zone_physics._horizon_spans apart=None"] = (len(sp_none) == 1) and (sp_none[0].first == 0) and (sp_none[0].last == 4)
+    return out
 
 if __name__ == "__main__":
     raise SystemExit(main())
