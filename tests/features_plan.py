@@ -1508,8 +1508,9 @@ R.check(
 )
 
 
-# D17-s2-02: a live outdoor sensor plans the current hour; later hours stay
-# forecast, and with no live reading the forecast is the whole series.
+# D17-s2-02 / #4934: a live outdoor sensor plans the current hour; the next
+# hour decays exponentially from step 0 toward forecast (tau=OUTDOOR_ANCHOR_TAU_HOURS),
+# decay_hours=0.0 leaves later hours forecast, and with no live reading the forecast is unchanged.
 def _ifr_outdoor(reading):
     c = _ifr_coord()
     c._weather_forecast = [dict(r, temperature=-5.0) for r in _ifr_rows(-1)]
@@ -1524,13 +1525,24 @@ def _ifr_outdoor(reading):
     return out[0], out[3], out[4]
 
 
+import math as _ifr_math  # noqa: E402
+from heatpump_optimizer import plan_step as _ifr_ps  # noqa: E402
 _ifr_out_live = _ifr_outdoor("-25.0")
 _ifr_out_none = _ifr_outdoor(None)
+_ifr_hr = _ifr_now.astimezone().replace(minute=0, second=0, microsecond=0)
+_ifr_no_decay = _ifr_ps.hold_current_hour(
+    [-5.0] * 5, [_ifr_hr + timedelta(minutes=15 * i) for i in range(5)], -25.0, decay_hours=0.0
+)
+_ifr_exp_h1 = -5.0 + (-25.0 - (-5.0)) * _ifr_math.exp(-1.0 / _ifr_ps.OUTDOOR_ANCHOR_TAU_HOURS)
 R.check(
-    "a live outdoor sensor plans the current hour, the next hour stays "
-    "forecast (D17-s2-02)",
-    _ifr_out_live == (-25.0, -25.0, -5.0) and _ifr_out_none == (-5.0, -5.0, -5.0),
-    f"live {_ifr_out_live}, none {_ifr_out_none}",
+    "a live outdoor sensor plans the current hour, the next hour decays toward "
+    "forecast (D17-s2-02 / #4934)",
+    _ifr_out_live[:2] == (-25.0, -25.0)
+    and -25.0 < _ifr_out_live[2] < -5.0
+    and abs(_ifr_out_live[2] - _ifr_exp_h1) < 1e-12
+    and _ifr_out_none == (-5.0, -5.0, -5.0)
+    and _ifr_no_decay == [-25.0, -25.0, -25.0, -25.0, -5.0],
+    f"live {_ifr_out_live}, exp_h1 {_ifr_exp_h1}, none {_ifr_out_none}, no_decay {_ifr_no_decay}",
 )
 
 # The covering row's edges: no rows, untimestamped rows (positional), before

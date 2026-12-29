@@ -132,6 +132,6 @@ def hold_current_hour(
     tau_s = decay_hours * 3600.0
     return [
         value if i < len(starts) and starts[i].timestamp() < end
-        else (v + delta * math.exp(-(starts[i].timestamp() - end) / tau_s) if i < len(starts) else v)
+        else (v + delta * math.exp(-(starts[i].timestamp() - first) / tau_s) if i < len(starts) else v)
         for i, v in enumerate(series)
     ]

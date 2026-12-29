@@ -2023,8 +2023,8 @@ def _batch_k_pins() -> dict[str, bool]:
     got_short = ps.hold_current_hour(list(series[:5]), starts[:4], 10.0, decay_hours=ps.OUTDOOR_ANCHOR_TAU_HOURS)
     out["plan_step.hold_current_hour decay boundary & tau=6h"] = (
         got[:4] == [10.0] * 4
-        and abs(got[4] - 12.0) < 1e-12
-        and abs(got[8] - (14.0 - 2.0 * math.exp(-1.0 / 6.0))) < 1e-12
+        and abs(got[4] - (14.0 - 2.0 * math.exp(-1.0 / 6.0))) < 1e-12
+        and abs(got[8] - (14.0 - 2.0 * math.exp(-2.0 / 6.0))) < 1e-12
         and got_short == [10.0] * 4 + [14.0]
     )
 

@@ -12958,8 +12958,8 @@ R.check("#4934 null control: matching live thermometer or None leaves forecast u
         and all(v == 12.0 for v in _oa_short[6:]) and _oa_short[4] < 12.0 and _oa_nan[4] == 12.0)
 R.check("#4934: 2 K colder live thermometer anchors hour 0 to 10 C and decays exponentially into hours 1+",
         _oa_cold[:4] == [10.0] * 4
-        and abs(_oa_cold[4] - 10.0) < 1e-12
-        and 10.0 < _oa_cold[8] < _oa_cold[15] < 12.0
+        and abs(_oa_cold[4] - (12.0 - 2.0 * math.exp(-1.0 / _oa_ps.OUTDOOR_ANCHOR_TAU_HOURS))) < 1e-12
+        and 10.0 < _oa_cold[4] < _oa_cold[8] < _oa_cold[15] < 12.0
         and 12.0 < _oa_warm[15] < _oa_warm[8] < 14.0,
         f"cold={_oa_cold[:10]}")
 
