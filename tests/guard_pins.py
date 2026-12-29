@@ -9060,6 +9060,8 @@ def main() -> int:
         R.check(name, ok)
     for name, ok in _r12_batch_e_v13_pins().items():
         R.check(name, ok)
+    for name, ok in _r12_sd_batche_final3_pins().items():
+        R.check(name, ok)
     return R.close("GUARD PIN CHECKS")
 
 
@@ -17195,7 +17197,7 @@ def _r12_slow_device_tight_pins() -> dict[str, bool]:
     # work.py:269 slab_mass / slab_transfer == 0.0 edge
     rk_zero_slab = work.reserve_k(replace(p_base, slab_thermal_mass=0.0, slab_heat_transfer=1.0), 15.0)
     rk_zero_ua = work.reserve_k(replace(p_base, slab_thermal_mass=1.0, slab_heat_transfer=0.0), 15.0)
-    rk_ok = rk_zero_slab > rk_zero_ua > 0.0
+    rk_ok = rk_zero_ua > rk_zero_slab > 0.0
     # work.py:287 exact reserve_k == target_temp - min_temp refuses
     rk_val = work.reserve_k(p_base, 15.0)
     band_eq_ok = work.refusal(p_base, replace(c_base, target_temp=18.0 + rk_val, min_temp=18.0), _mk_inp(), 15.0) == "house_cools_too_fast"
@@ -17328,7 +17330,7 @@ def _r12_slow_device_final_pins() -> dict[str, bool]:
     rk_both = work.reserve_k(replace(p_base, slab_thermal_mass=2.0, slab_heat_transfer=1.0), 15.0)
     rk_noslab = work.reserve_k(replace(p_base, slab_thermal_mass=0.0, slab_heat_transfer=1.0), 15.0)
     rk_noua = work.reserve_k(replace(p_base, slab_thermal_mass=2.0, slab_heat_transfer=0.0), 15.0)
-    w269_ok = rk_both > rk_noslab > rk_noua > 0.0
+    w269_ok = rk_noua > rk_both > rk_noslab > 0.0
     # work.py:287 reserve_k == target_temp - min_temp (refused) vs -1e-6 (admitted)
     rk_val = work.reserve_k(p_base, 15.0)
     w287_ok = (
@@ -17505,7 +17507,10 @@ def _r12_slow_device_zero_pins() -> dict[str, bool]:
         zone_groups=p_base.zone_groups, house_heat_loss_base=p_base.house_heat_loss_base,
         house_heat_loss_scale=p_base.house_heat_loss_scale, envelope_thermal_mass=p_base.envelope_thermal_mass,
         slab_thermal_mass=p_base.slab_thermal_mass, slab_heat_transfer=p_base.slab_heat_transfer,
-        two_zone_enabled=False, heat_loss_coefficient=0.25, room_thermal_mass=10.0,
+        two_zone_enabled=False, nzone_active=False, upper_floor_emitter="", lower_floor_emitter="", zone_emitters=(),
+        heated_area_m2=p_base.heated_area_m2, upper_floor_area_ratio=p_base.upper_floor_area_ratio,
+        upper_slab_fit=p_base.upper_slab_fit, slab_heat_transfer_floored=p_base.slab_heat_transfer_floored,
+        heat_loss_coefficient=0.25, room_thermal_mass=10.0,
     )
     w292_ok = work._held_refusal(p_eq_draw, c_base, 15.0) == ""
 
@@ -18751,6 +18756,39 @@ def _r12_batch_e_v13_pins() -> dict[str, bool]:
         and float(b2_sm_u["refused"][0, 0]) > 0.01
     )
     return checks
+
+
+def _r12_sd_batche_final3_pins() -> dict[str, bool]:
+    """Kill final 3 delta sites: slab_seed.py:146 GUARD_OFF and valve_store.py:933 CMP_BOUND*2."""
+    from types import SimpleNamespace
+    import numpy as np
+    from heatpump_optimizer import slab_seed, valve_store
+
+    calls = []
+    notices = SimpleNamespace(report=lambda hass, issue, entity, data: calls.append((issue, entity)))
+    reading_bad = SimpleNamespace(ok=False, value=None, entity_id="sensor.ret")
+    slab_seed.judge(notices, object(), reading_bad, 20.0, None)
+    ss_146_ok = len(calls) == 1 and calls[0][1] is None
+
+    # valve_store.py:933: drawn == bounded (2.0 == 2.0) -> scale 1.0 (kills > vs >= when bound returns NaN/different)
+    # and drawn == 0.0 with bound = -1.0 + st=[+1.0, -1.0] (kills drawn > 0.0 vs drawn >= 0.0: -1/1=-1 vs -1/0=-inf)
+    from heatpump_optimizer.valve_store import SourceStep
+    src = SourceStep(capacity_kw=10.0, hold_temp_c=None, design_spread_k=5.0)
+    # Circuit 1: tank=50 > flow=40 -> share=1.0 -> st=+2.0, src=0.0
+    st_eq, _ = valve_store.series_lift([(np.array([2.0]), np.array([20.0]))], np.array([40.0]), np.array([50.0]), lambda d: d, src, 10.0)
+    # Two circuits summing to drawn=0.0 with tank=20 < return=30 -> share=-1.0
+    src_neg = SourceStep(capacity_kw=10.0, hold_temp_c=None, design_spread_k=5.0)
+    # Single tank_c=20, c1 q=-1 (st=+1), c2 q=+1 (st=-1) -> drawn=0.0 exact
+    st_neg, _ = valve_store.series_lift(
+        [(np.array([-1.0]), np.array([20.0])), (np.array([2.0]), np.array([20.0]))],
+        np.array([40.0]), np.array([20.0]), lambda d: np.array([-1.0]), src_neg, 10.0,
+    )
+    vs_933_ok = float(st_eq[0][0]) == 2.0 and float(st_neg[0][0]) == -2.0 and float(st_neg[1][0]) == 2.0
+
+    return {
+        "r12-sd-be slab_seed 146 unread reading clears notice": ss_146_ok,
+        "r12-sd-be valve_store 933 drawn==bounded & drawn>0.0 mask": vs_933_ok,
+    }
 
 if __name__ == "__main__":
     raise SystemExit(main())

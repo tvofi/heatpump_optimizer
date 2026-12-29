@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/valve_store.py:_step_series_lift CMP_BOUND 63be0f9b",
-  "old": "        dT0, above = net0 * dt / c_buf, t_cur > lift_c",
-  "reason": "Equivalent on every input (`t_cur > lift_c` -> `>=`): differs only at t_cur == lift_c. When dT0 < 0, `>=` yields f_hi = min(1, 0/(-dT0)) = 0, f_lo = 1, T_lo = lift_c, identical to `>`. When dT0 >= 0, `>=` yields f_hi = 1 (st0, src0 at lift_c) while `>` yields f_lo = 1 with t_bar >= lift_c, which series_lift clamps via min(t_bar, lift_c) = lift_c to the exact same (st0, src0).",
-  "verdict": "equivalent"
-}
