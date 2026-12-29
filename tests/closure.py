@@ -4222,9 +4222,14 @@ def _selftest_coverage_reuse(pin) -> None:
                      if "steps.covkey.outputs.restore_key" in ln],
                     "key: ${{ ", " }}")
         == "steps.covkey.outputs.restore_key")
+    yml_lines = yml.splitlines()
+    select_diffs = [
+        yml_lines[i + 1].strip() if i + 1 < len(yml_lines) else ""
+        for i, ln in enumerate(yml_lines)
+        if "tests/closure.py select" in ln
+    ]
     pin("the push arm's plan comes from select at the restored base",
-        pinned_expr([ln.strip() for ln in yml.splitlines()
-                     if "--diff" in ln and "restore_base" in ln],
+        pinned_expr(select_diffs,
                     '--diff "${{ ', ' }}" \\')
         == "steps.covkey.outputs.restore_base"
         and "coverage-trust" in yml)
