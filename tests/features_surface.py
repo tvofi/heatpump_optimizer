@@ -14845,7 +14845,9 @@ R.check("R12-ONE-ENGINE-P3: direct slab valve_flow_set and flow_target_for_indoo
         and _ds_vs.valve_flow_set(_ds_dir, 21.0, -15.0, _ds_ud[0], _ds_ua, _ds_ud[1])
             == _ds_vs.valve_flow_set(_ds_fed, 21.0, -15.0, _ds_uf[0], _ds_ua, _ds_uf[1])
         and _ds_md.flow_target_for_indoor(21.0, -15.0)
-            == _ds_vs.valve_flow_set(_ds_dir, 21.0, -15.0, _ds_ud[0], _ds_ua, _ds_ud[1])
+            == _ds_vs.two_zone_flow_set(_ds_dir, 21.0, -15.0, _ds_ud)
+        and abs(_ds_md.flow_target_for_indoor(21.0, -15.0)
+            - _ds_vs.valve_flow_set(_ds_dir, 21.0, -15.0, _ds_ud[0], _ds_ua, _ds_ud[1])) < 1e-12
         and _ds_vs.valve_flow_set(_ds_dir, 21.0, -15.0, _ds_ud[0], _ds_ua, _ds_ud[1], (0.5, 0.3))
             == _ds_vs.valve_flow_set(_ds_fed, 21.0, -15.0, _ds_uf[0], _ds_ua, _ds_uf[1], (0.5, 0.3)),
         f"{_ds_md.flow_target_for_indoor(21.0, -15.0)} vs {_ds_mf.flow_target_for_indoor(21.0, -15.0)}")

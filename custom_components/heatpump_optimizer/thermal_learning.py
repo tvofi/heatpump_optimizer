@@ -430,7 +430,6 @@ class ThermalLearning:
         self._reanchor(stored)
 
     def sync_settings(self, prior: ThermalParameters) -> bool: return _sync_learned_settings(self, prior)
-    def emitter_view(self, p: ThermalParameters) -> dict[str, Any]: return emitter_evidence.diagnostics_view(emitter_evidence.record_of(self), p)
     async def async_wait_for_keys(self, keys: Collection[str]) -> None:
         if THERMAL_LEARNER_KEYS & set(keys): await self.store.async_wait_for_read()
     def reset_cop(self) -> None:

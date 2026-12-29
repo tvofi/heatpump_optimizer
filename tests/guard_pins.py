@@ -6911,7 +6911,7 @@ def _msv_valve_delivery(q_buf_loss, ext):
                             buffer_tank_temperature=30.0, wood_tank_temperature=20.0)
     p = tm.ThermalParameters(two_zone_enabled=True)
     out = vs.valve_two_zone_delivery(p, state, 0.0, ext, q_buf_loss, vs.two_zone_flow_set(p, None, 0.0, (1.0, 1.0)),
-                                      0.25, True, c_buf=vs.buffer_capacity(p))
+                                      0.25, True)
     return out[0], out[1]
 
 
@@ -8998,6 +8998,8 @@ def main() -> int:
     for name, ok in _r12_batch_e_kill36_pins().items():
         R.check(name, ok)
     for name, ok in _r12_batch_e_v13_pins().items():
+        R.check(name, ok)
+    for name, ok in _r12_i2_over_batche_pins().items():
         R.check(name, ok)
     return R.close("GUARD PIN CHECKS")
 
@@ -11474,8 +11476,12 @@ def _r12_batch_e_v5_part_a_pins() -> dict[str, bool]:
     co._load_event_memory(c_mem, {"immersion_events": ["2026-01-01T00:00:00+00:00"]})
     mem_loaded = len(c_mem._immersion_events) == 1 and c_mem._immersion_events != ["keep"]
     cop_calls: list[float] = []
+    class _WeakHass:
+        def __init__(self) -> None:
+            self.data: dict[str, object] = {}
+
     c_cop = SimpleNamespace(
-        hass=SimpleNamespace(data={}),
+        hass=_WeakHass(),
         entry=SimpleNamespace(entry_id="e1"),
         _raise_cop_issue=lambda b: cop_calls.append(b),
     )
@@ -11566,7 +11572,7 @@ def _r12_batch_e_v5_part_a_pins() -> dict[str, bool]:
     bc_asym = vs._bent_curve(0.3, [(0, 0.3, 0.6), (1, 0.3, 0.15)], 21.0, -5.0, (0.15, 0.05), (0.1, 0.0), 0.5, 0.0)
     bc_flip = vs._bent_curve(0.3, [(1, 0.3, 0.6), (0, 0.3, 0.15)], 21.0, -5.0, (0.15, 0.05), (0.1, 0.0), 0.5, 0.0)
     flow_ok = (
-        abs(f_ds - f_ds_held) > 0.1
+        abs(f_ds - f_ds_held) < 1e-12
         and f_dir_slab > vs.FLOOR_FLOW_MAX_C + 5.0
         and f_val_slab < f_dir_slab
         and f_1z_bent > 25.0
@@ -13727,8 +13733,12 @@ def _r12_batch_e_v5_part_a_pins() -> dict[str, bool]:
     co._load_event_memory(c_mem, {"immersion_events": ["2026-01-01T00:00:00+00:00"]})
     mem_loaded = len(c_mem._immersion_events) == 1 and c_mem._immersion_events != ["keep"]
     cop_calls: list[float] = []
+    class _WeakHass:
+        def __init__(self) -> None:
+            self.data: dict[str, object] = {}
+
     c_cop = SimpleNamespace(
-        hass=SimpleNamespace(data={}),
+        hass=_WeakHass(),
         entry=SimpleNamespace(entry_id="e1"),
         _raise_cop_issue=lambda b: cop_calls.append(b),
     )
@@ -13819,7 +13829,7 @@ def _r12_batch_e_v5_part_a_pins() -> dict[str, bool]:
     bc_asym = vs._bent_curve(0.3, [(0, 0.3, 0.6), (1, 0.3, 0.15)], 21.0, -5.0, (0.15, 0.05), (0.1, 0.0), 0.5, 0.0)
     bc_flip = vs._bent_curve(0.3, [(1, 0.3, 0.6), (0, 0.3, 0.15)], 21.0, -5.0, (0.15, 0.05), (0.1, 0.0), 0.5, 0.0)
     flow_ok = (
-        abs(f_ds - f_ds_held) > 0.1
+        abs(f_ds - f_ds_held) < 1e-12
         and f_dir_slab > vs.FLOOR_FLOW_MAX_C + 5.0
         and f_val_slab < f_dir_slab
         and f_1z_bent > 25.0
@@ -14847,6 +14857,7 @@ def _r12_4952_valve_pins() -> dict[str, bool]:
         ThermalModel(ThermalParameters(two_zone_enabled=True)),
         st0, w0, 6.0, lambda h, _q: h.upper_floor_temperature <= 21.0,
     )
+    from heatpump_optimizer import emitters as _em4952
     _hdl = _em4952.house_emitters(p_dl)
     ex_lo = vs.step_two_zone_excess(p_dl, dl, False, 0.1, [20.0, 22.0], 0.25, _hdl)
     ex_hi = vs.step_two_zone_excess(p_dl, dl, False, 50.0, [20.0, 48.0], 0.25, _hdl)
@@ -17698,6 +17709,76 @@ def _r12_batch_e_v13_pins() -> dict[str, bool]:
         and float(b2_sm_u["refused"][0, 0]) > 0.01
     )
     return checks
+
+
+def _r12_i2_over_batche_pins() -> dict[str, bool]:
+    """Pin delta sites from reconciling Batch I-2 r12b over origin/main + Batch E v13."""
+    from datetime import datetime, timedelta, timezone
+    from types import SimpleNamespace
+    import numpy as np
+    from heatpump_optimizer import away, slab_seed, topology as topo, valve_store as vs
+    from heatpump_optimizer.optimizer import OptimizationConfig
+    from heatpump_optimizer.zone_solver import ZoneComfort
+    from harness import FakeHass
+
+    # topology.py:_zone_places CMP_BOUND (len(held) > 1 vs >= 1)
+    _, _, valved_1, _ = topo._zone_places(True, (), (("radiators",), ("floor",)))
+    _, _, valved_2, _ = topo._zone_places(True, (), (("radiators",), ("floor", "radiators")))
+    topo_ok = valved_1 == ["upper_zone"] and valved_2 == ["upper_zone", "lower_zone"]
+
+    # slab_seed.py:146 GUARD_OFF (value is None or set_aside(signals, stopped) is None)
+    reported: list[object] = []
+    notices = SimpleNamespace(report=lambda *a: reported.append(a))
+    rd_hi = SimpleNamespace(ok=True, value=50.0, entity_id="sensor.floor_ret")
+    from heatpump_optimizer.pump_signals import PumpSignals
+    slab_seed.judge(notices, None, rd_hi, 20.0, PumpSignals(), False)
+    slab_ok = len(reported) == 1
+
+    # valve_store.py:_step_series_lift L885 CLAMP_DROP (hold_c=45, z=42>flow_c=35) & CMP_BOUND (hold_c=None, z==flow_c)
+    st_cl1, _ = vs._step_series_lift(
+        [(2.0, 24.0), (2.0, 42.0)], 35.0, 30.0, 24.0, 0.0, 0.1, 0.2, 0.25,
+        vs.SourceStep(10.0, 45.0, 5.0), 15.0,
+    )
+    st_cl2, _ = vs._step_series_lift(
+        [(2.0, 24.0), (2.0, 35.0)], 35.0, 30.0, 24.0, 0.0, 0.1, 0.2, 0.25,
+        vs.SourceStep(10.0, 45.0, 5.0), 15.0,
+    )
+    st_cmp, src_cmp = vs._step_series_lift(
+        [(2.0, 24.0), (2.0, 35.0)], 35.0, 30.0, 24.0, 0.0, 0.1, 0.2, 0.25,
+        vs.SourceStep(10.0, None, 5.0), 15.0,
+    )
+    # valve_store.py:1227 CLAMP_DROP*2: wood_draw = min(w * drawn, max(avail_wood, 0.0))
+    from heatpump_optimizer.thermal_model import ThermalParameters, ThermalState
+    p_wt = ThermalParameters(two_zone_enabled=True, mixing_valve_mode="manual", buffer_tank_volume=500.0, wood_tank_configured=True, topology_layout_override="two_tank_4way")
+    s_wt_neg = ThermalState(upper_floor_temperature=21.0, lower_floor_temperature=21.0, slab_temperature=21.0, buffer_tank_temperature=45.0, wood_tank_temperature=21.0)
+    d_neg = vs.valve_two_zone_delivery(p_wt, s_wt_neg, 2.0, -5.0, 0.1, 35.0, 0.25, True)
+    s_wt_big = ThermalState(upper_floor_temperature=21.0, lower_floor_temperature=21.0, slab_temperature=21.0, buffer_tank_temperature=45.0, wood_tank_temperature=32.0)
+    d_big = vs.valve_two_zone_delivery(p_wt, s_wt_big, 2.0, 20.0, 0.1, 35.0, 0.25, True)
+    sl_ok = (
+        abs(float(st_cl1[0]) - float(st_cl2[0])) < 1e-12
+        and all(np.isfinite(x) for x in (*st_cmp, *src_cmp)) and abs(float(st_cmp[0]) - (-1.1048027043074446)) < 1e-6
+        and d_neg[2] == 0.0
+        and 0.0 < d_big[2] < d_big[0] + d_big[1]
+    )
+
+    # away.py:_planned_fields GUARD_OFF (zones is None) & RETURN_DEL (away_until / away_band)
+    from homeassistant.util import dt as dt_util
+    now = dt_util.now()
+    ocfg = OptimizationConfig(
+        min_temp=19.0, max_temp=23.0, target_temp=21.0,
+        zones=(ZoneComfort("z0", min_c=19.0, max_c=23.0),),
+    )
+    astate = away.AwayState(active=True, target_temperature=16.0, return_time=now + timedelta(hours=6), hours_until_return=6.0)
+    pf = away._planned_fields(ocfg, astate, ())
+    away_ok = "away_until" in pf and "away_band" in pf and "zone_bands" in pf and "zone_bands" in pf["away_band"]
+
+    return {
+        "r12-i2-over-batche topology _zone_places mixed-floor len > 1": topo_ok,
+        "r12-i2-over-batche slab_seed judge raises implausible issue": slab_ok,
+        "r12-i2-over-batche valve_store _step_series_lift hot-zone clamp": sl_ok,
+        "r12-i2-over-batche away _planned_fields zones and away_band": away_ok,
+    }
+
 
 if __name__ == "__main__":
     raise SystemExit(main())

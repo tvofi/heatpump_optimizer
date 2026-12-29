@@ -104,7 +104,7 @@ from .payload import (
 from .wood_fuel import WOOD_SOURCE
 from .zone_physics import WalkTrail
 from .zone_solver import (
-    Target, ZoneComfort, binding_room, binding_view, comfort_terms, held_zones, named_tracks,
+    Target, ZoneComfort, binding_room, binding_view, comfort_terms, demand_terms, held_zones, named_tracks,
     own_temperatures, shortfall_kw, steady_loss_kw, stored_heat_kwh, stores, thermostat_demand_kw, ua_mean,
     zone_caps, zone_comforts, zone_configs, zone_mold_floors, zone_state, zone_table,
 )
@@ -1692,11 +1692,10 @@ def _with_continuation(
     """Continuation for the starts of a solve with several zones, two floors or groups (R9-F2.1).
 
     A comfort bound's price has a corner at the bound, and a cheap plan rides the floor for hours, so a
-    descent stops where some step's corner refuses the joint move that would pay, a different stop from
-    each start. So every start is first moved where breaches are eased (one L-BFGS-B run each in the
-    multi-start's budget, side by side; one that raises is left out): the corners rounded over
-    ``_CONTINUATION_WIDTH_K`` a zone where the space plan is the whole plan; beside hot water, which
-    this objective does not place, K zones at the K-th part of their linear price, as one zone is priced.
+    descent stops where some step's corner refuses the joint move that would pay.
+    Each start runs one smoothed L-BFGS-B step first (kept if it lowers cost).
+    Corners round over ``_CONTINUATION_WIDTH_K`` for space-only solves.
+    Beside hot water, K zones use 1/K of their linear price.
     The lowest ``_CONTINUATION_KEPT`` descend beside the originals, never in their place.
     """
     params = opt.model.params

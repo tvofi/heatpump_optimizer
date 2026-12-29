@@ -454,10 +454,14 @@ def _solve_fields(
 
 
 def _planned_fields(
-    opt_config: OptimizationConfig, state: AwayState | None, widen_by: tuple[float, ...],
+    opt_config: OptimizationConfig,
+    state: AwayState | None,
+    widen_by: tuple[float, ...],
+    zones: tuple[ZoneComfort, ...] | None = None,
 ) -> dict[str, Any]:
     """:func:`solve_bands`'s config fields over the whole plan: a return it reaches ends the setback inside it."""
-    zones = tuple(with_house_band(opt_config, zone) for zone in getattr(opt_config, "zones", ()))
+    if zones is None:
+        zones = tuple(with_house_band(opt_config, zone) for zone in getattr(opt_config, "zones", ()))
     fields: dict[str, Any] = _solve_fields(opt_config, zones, state, widen_by)
     if state is None or not state.active or (until := _planned_end(opt_config, state)) is None:
         return fields
@@ -501,7 +505,8 @@ def solve_bands(
     read from, so nothing is unwound after the solve and a write landing
     while it runs survives (#1517).
     """
-    config = _planned_fields(opt_config, state, widen_by)
+    zones = tuple(with_house_band(opt_config, zone) for zone in getattr(opt_config, "zones", ()))
+    config = _planned_fields(opt_config, state, widen_by, zones)
     floors = dict(zip(_DHW_FIELDS, (thermal_params.dhw_min_temp, thermal_params.dhw_idle_min_temp)))
     dhw: dict[str, float | None] = {**floors}
     if state is None or not state.active:

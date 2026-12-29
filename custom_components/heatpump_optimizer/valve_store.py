@@ -1216,14 +1216,14 @@ def valve_two_zone_delivery(
     if two_tank:
         T_w = T_buf if wood_temp is None else wood_temp
         C_w = p.wood_tank_thermal_mass
-        q_wood_loss = p.wood_tank_heat_loss_coefficient * (T_w - p.tank_room_temp)
-        w = wood_share(T_w, T_buf, flow_set, floor_temp)
-        avail_wood = ext - q_wood_loss + C_w * max(
-            0.0, T_w - floor_temp
-        ) / max(dt_hours, 1e-6)
         avail_hp = thermal_power - q_buf_loss + c_buf * max(
             0.0, T_buf - floor_temp
         ) / max(dt_hours, 1e-6)
+        q_wood_loss = p.wood_tank_heat_loss_coefficient * (T_w - p.tank_room_temp)
+        avail_wood = ext - q_wood_loss + C_w * max(
+            0.0, T_w - floor_temp
+        ) / max(dt_hours, 1e-6)
+        w = float(wood_share(np.asarray(T_w), np.asarray(T_buf), flow_set, np.asarray(floor_temp)))
         wood_draw = min(w * drawn, max(avail_wood, 0.0))
         hp_draw = min(drawn - wood_draw, max(avail_hp, 0.0))
         delivered = wood_draw + hp_draw
