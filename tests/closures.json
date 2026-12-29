@@ -11263,6 +11263,7 @@
    "docs/site/docs.css"
   ],
   "tests/entities.py": [
+   ".github/CODEOWNERS",
    "LICENSE",
    "dev/audit/config/bundles.json",
    "dev/audit/config/objective.json",
