@@ -8973,6 +8973,8 @@ def main() -> int:
         R.check(f"BRC-Z22 {name}", ok)
     for name, ok in _brc_zero19_pins().items():
         R.check(f"BRC-Z19 {name}", ok)
+    for name, ok in _brc_last12_pins().items():
+        R.check(f"BRC-L12 {name}", ok)
     return R.close("GUARD PIN CHECKS")
 
 
@@ -11551,6 +11553,140 @@ def _brc_zero19_pins() -> dict[str, bool]:
     with mock.patch.object(tm, "uncoupled_dhw_tracks", side_effect=lambda *a: (seen_cb.append(a[9][0]) or ("s",))):
         m_cb0.simulate_trajectory_with_dhw(st0, np.zeros(1), np.zeros(1), tm.WeatherSeries(outdoor_temps=[0.0]), dt_hours=1.0, dhw_draw_rates=np.zeros(1))
     out["thermal_model:3598 coupled_below None"] = seen_cb == [None]
+    return out
+
+
+def _brc_last12_pins() -> dict[str, bool]:
+    from types import SimpleNamespace as NS
+    from unittest import mock
+    import numpy as np
+    from heatpump_optimizer import (
+        dhw_planner as dp,
+        optimizer as opt,
+        sysid as sid,
+        thermal_model as tm,
+        valve_store as vs,
+        zone_groups as zg,
+        zone_physics as zp,
+        zone_solver as zs,
+    )
+    out: dict[str, bool] = {}
+    st0 = tm.ThermalState()
+
+    # 1. dhw_planner:685 CLAMP_DROP (decay == 0.0 must not raise ZeroDivisionError)
+    p_dp = tm.ThermalParameters(
+        dhw_enabled=True,
+        dhw_tank_volume=50.0,
+        dhw_cooling_rate=10.0,
+    )
+    m_dp = tm.ThermalModel(p_dp)
+    h_dp = NS(dt=10.0, outdoor_temps=np.array([0.0, 0.0]), humidity=None)
+    planner = dp.DhwPlanner(m_dp, None)
+    try:
+        res_dp = list(planner._cycle_run_up(h_dp, p_dp, 1, 55.0, 0.0, np.array([0.0, 0.0]), idle=np.array([True, True])))
+        out["dhw_planner:685 decay clamp"] = all(np.isfinite(v) for _, v in res_dp) and len(res_dp) == 0
+    except ZeroDivisionError:
+        out["dhw_planner:685 decay clamp"] = False
+
+    # 2. optimizer:1083 GUARD_OFF (warm house, demand <= 0 returns held without settled_floors)
+    zg_a = tm.ZoneGroupSpec("a", "A", emitter_share=0.5, ua_share=0.5, area_share=0.5, emitter_kind="slab", slab_mass_kwh_per_k=3.0, slab_transfer_kw_per_k=0.5)
+    zg_b = tm.ZoneGroupSpec("b", "B", emitter_share=0.5, ua_share=0.5, area_share=0.5, emitter_kind="slab", slab_mass_kwh_per_k=3.0, slab_transfer_kw_per_k=0.5)
+    p_2z = tm.ThermalParameters(zone_groups=(zg_a, zg_b))
+    m_2z = tm.ThermalModel(p_2z)
+    w_warm = tm.WeatherSeries(outdoor_temps=[30.0], wind_speeds=[0.0], precipitation=[0.0], solar_radiation=[0.0])
+    st_warm = zg.with_zone_temperatures(p_2z, st0, np.array([22.0, 22.0]), np.array([22.0, 22.0]))
+    sf_calls: list[bool] = []
+    with mock.patch.object(opt, "settled_floors", side_effect=lambda *a, **kw: (sf_calls.append(True) or st_warm)):
+        res_held = opt._thermostat_held_state(m_2z, st_warm, w_warm, 15.0, dt=0.25)
+    out["optimizer:1083 warm skips settled_floors"] = (len(sf_calls) == 0) and (res_held is not None)
+
+    # 3. sysid:247 CMP_BOUND (slab zone with k_slab == 0.0 must stay finite)
+    zg_k0 = tm.ZoneGroupSpec("a", "A", emitter_share=0.5, ua_share=0.5, area_share=0.5, emitter_kind="slab", slab_mass_kwh_per_k=3.0, slab_transfer_kw_per_k=0.0)
+    zg_k1 = tm.ZoneGroupSpec("b", "B", emitter_share=0.5, ua_share=0.5, area_share=0.5, emitter_kind="slab", slab_mass_kwh_per_k=3.0, slab_transfer_kw_per_k=1.0)
+    p_k0 = tm.ThermalParameters(zone_groups=(zg_k0, zg_k1))
+    m_k0 = tm.ThermalModel(p_k0)
+    st_k0, _ = sid._held_groups(m_k0, 20.0, 0.0)
+    _, slab_k0 = tm.zone_temperatures(p_k0, st_k0)
+    out["sysid:247 k_slab zero finite"] = bool(np.all(np.isfinite(slab_k0)))
+
+    # 4. thermal_model:3531 GUARD_OFF (store_below_refused populated vs None)
+    run_sbr = zp.NZoneRun(
+        np.zeros((1, 2, 2)), np.zeros((1, 2, 2)), np.zeros((1, 2)), None,
+        np.zeros((1, 1)), np.zeros((1, 1)), np.zeros((1, 1)),
+        np.zeros((1, 1)), np.zeros((1, 1)), np.zeros((1, 1)),
+        np.array([[1.2, 3.4]]),
+    )
+    run_none = zp.NZoneRun(
+        np.zeros((1, 2, 2)), np.zeros((1, 2, 2)), np.zeros((1, 2)), None,
+        np.zeros((1, 1)), np.zeros((1, 1)), np.zeros((1, 1)),
+        np.zeros((1, 1)), np.zeros((1, 1)), np.zeros((1, 1)),
+        None,
+    )
+    with mock.patch.object(tm, "simulate_nzone", return_value=run_sbr):
+        m_2z.simulate_trajectory_batch(st_warm, np.zeros((1, 1)), tm.WeatherSeries(outdoor_temps=[0.0], wind_speeds=[0.0], precipitation=[0.0], solar_radiation=[0.0]), dt_hours=1.0)
+    ok_sbr = (m_2z._last_store_below_refused is not None) and (abs(m_2z._step_store_below_refused - 3.4) < 1e-9)
+    with mock.patch.object(tm, "simulate_nzone", return_value=run_none):
+        m_2z.simulate_trajectory_batch(st_warm, np.zeros((1, 1)), tm.WeatherSeries(outdoor_temps=[0.0], wind_speeds=[0.0], precipitation=[0.0], solar_radiation=[0.0]), dt_hours=1.0)
+    ok_none = (m_2z._last_store_below_refused is None) and (m_2z._step_store_below_refused == 0.0)
+    out["thermal_model:3531 store_below_refused"] = ok_sbr and ok_none
+
+    # 5. valve_store:844 CMP_BOUND (ua + k_slab == 0.0 preserves initial slab temp)
+    st_vs = zg.with_zone_temperatures(p_k0, st0, np.array([20.0, 20.0]), np.array([25.0, 22.0]))
+    _, slab_vs = vs._nzone_steady(m_k0, st_vs, np.array([0.1, 0.1]), 0.0, 0.0, np.array([0.0, 0.0]), np.array([30.0, 30.0]), 0.0)
+    out["valve_store:844 zero denom keeps slab"] = bool(np.isfinite(slab_vs[0]) and abs(float(slab_vs[0]) - 25.0) < 1e-9)
+
+    # 6. zone_physics:295 CLAMP_DROP x3 (wood tank max temp clamp)
+    circ_w = NS(c_buf=0.5, c_wood=0.5)
+    got_w = NS(stores=(np.array([0.0]),), source=None, wood_draw=np.array([0.0]), wood_loss=np.array([0.0]))
+    step_w = zp._Step(0.0, 40.0, None)
+    with mock.patch.object(zp, "nzone_valve_delivery", return_value=got_w), mock.patch.object(zp, "buffer_loss_kw", return_value=np.array([0.0])), mock.patch.object(zp, "tank_charge_rate", side_effect=lambda p, r, *a: (r, np.array([0.0]))):
+        with mock.patch.object(zp, "two_tank_coupling_kw", return_value=0.0):
+            with mock.patch.object(zp, "two_tank_rates", return_value=(np.array([0.0]), np.array([10.0]))):
+                f_hi = zp._valved_flows(p_2z, circ_w, None, np.zeros((1, 1)), np.array([40.0]), np.array([zp.WOOD_TANK_MAX_TEMP + 5.0]), True, np.array([0.0]), step_w, 1.0)
+                ok_max0 = abs(float(f_hi.wood[0]) - (zp.WOOD_TANK_MAX_TEMP + 5.0)) < 1e-9
+            with mock.patch.object(zp, "two_tank_rates", return_value=(np.array([0.0]), np.array([1000.0]))):
+                f_cap = zp._valved_flows(p_2z, circ_w, None, np.zeros((1, 1)), np.array([40.0]), np.array([zp.WOOD_TANK_MAX_TEMP - 1.0]), True, np.array([0.0]), step_w, 1.0)
+                ok_min = abs(float(f_cap.wood[0]) - zp.WOOD_TANK_MAX_TEMP) < 1e-9
+            with mock.patch.object(zp, "two_tank_rates", return_value=(np.array([0.0]), np.array([1.0]))):
+                f_dt0 = zp._valved_flows(p_2z, circ_w, None, np.zeros((1, 1)), np.array([40.0]), np.array([zp.WOOD_TANK_MAX_TEMP - 1.0]), True, np.array([0.0]), step_w, 0.0)
+                ok_dt0 = bool(np.all(np.isfinite(f_dt0.wood)))
+    out["zone_physics:295 wood clamp"] = ok_max0 and ok_min and ok_dt0
+
+    # 7. zone_physics:482 GUARD_OFF (_assemble_nzone_run divides booked by n_sub when n_sub != 1)
+    b_in = {0: np.array([[4.0]])}
+    rec = (slice(1, 2), np.zeros((1, 4, 1)), np.zeros((1, 1)), None, b_in, np.array([0]))
+    r_sub = zp._assemble_nzone_run([rec], np.zeros(2), np.zeros(2), st0, (1, 1), [0, 1], 2, True)
+    out["zone_physics:482 n_sub divides booked"] = abs(float(r_sub.refused[0, 0]) - 2.0) < 1e-9
+
+    # 8. zone_physics:586 RETURN_DEL (uncoupled_dhw_tracks returns 8-tuple)
+    p_dhw = tm.ThermalParameters(dhw_enabled=True, zone_groups=(zg_a, zg_b))
+    m_dhw = tm.ThermalModel(p_dhw)
+    res_udt = zp.uncoupled_dhw_tracks(
+        m_dhw, st_warm, (np.zeros(1), np.zeros(1)), tm.WeatherSeries(outdoor_temps=[0.0], wind_speeds=[0.0], precipitation=[0.0], solar_radiation=[0.0]),
+        np.array([12.0]), 1.0, np.zeros(1), None, None, (None, False), lambda *a: 0.0,
+    )
+    out["zone_physics:586 uncoupled_dhw_tracks tuple"] = isinstance(res_udt, tuple) and len(res_udt) == 8
+
+    # 9. zone_solver:472 GUARD_OFF (pure-air zone uses air_mass term when slab is None)
+    zg_air = tm.ZoneGroupSpec("air", "Air", emitter_share=0.5, ua_share=0.5, area_share=0.5, emitter_kind="direct")
+    p_mix = tm.ThermalParameters(zone_groups=(zg_air, zg_b))
+    m_mix = tm.ThermalModel(p_mix)
+    st_mix = zg.with_zone_temperatures(p_mix, st0, np.array([18.0, 22.0]), np.array([18.0, 22.0]))
+    d_dt1 = zs.thermostat_demand_kw(m_mix, st_mix, 21.0, (0.0, 0.0, 0.0, 0.0), 1.0)
+    d_dt_half = zs.thermostat_demand_kw(m_mix, st_mix, 21.0, (0.0, 0.0, 0.0, 0.0), 0.5)
+    out["zone_solver:472 air zone slab None"] = d_dt_half > d_dt1
+
+    # 10. zone_physics:405 GUARD_OFF (_run_span records book[6] iff store_below_kw is not None)
+    sp = zp._Span(first=0, last=1, rows=np.array([0]), came=np.array([0]), of=np.array([0]))
+    z_arr = NS(heated=np.array([0]))
+    sky_sp = NS(ext=np.array([0.0]))
+    ops_sp = NS(laws=[None])
+    f_sp = zp._Flows(np.zeros((1, 1)), np.array([40.0]), None, 0.0)
+    with mock.patch.object(zp, "_unvalved_flows", return_value=f_sp), mock.patch.object(zp, "step_nodes", return_value=np.zeros((1, 1))), mock.patch.object(zp, "buffer_charged", return_value=(np.array([41.0]), np.array([2.5]))):
+        _, rec_sb = zp._run_span(sp, (np.zeros((1, 1)), np.array([40.0]), None), p_2z, z_arr, None, sky_sp, ops_sp, np.zeros((1, 1, 1)), [40.0], None, None, np.array([1.0]), False, 1, 1.0, lambda i, b, r: np.array([0.0]), 1, 1, ())
+        _, rec_nsb = zp._run_span(sp, (np.zeros((1, 1)), np.array([40.0]), None), p_2z, z_arr, None, sky_sp, ops_sp, np.zeros((1, 1, 1)), [40.0], None, None, None, False, 1, 1.0, lambda i, b, r: np.array([0.0]), 1, 1, ())
+    out["zone_physics:405 store_below_kw book 6"] = (6 in rec_sb[4]) and (abs(float(rec_sb[4][6][0, 0]) - 2.5) < 1e-9) and (6 not in rec_nsb[4])
+
     return out
 
 if __name__ == "__main__":
