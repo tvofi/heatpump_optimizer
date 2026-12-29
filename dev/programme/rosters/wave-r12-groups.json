@@ -22874,7 +22874,7 @@
    "resume": {
     "stage": "in-progress",
     "branch": "handoff/r12-move-m6-solve-frame",
-    "commit": "5303cc16fbdbc42c10c860c150be9b21d256b4d7",
+    "commit": "b170718fa5aad1f289709b6bb3cf0154c3984b61",
     "last_step": null,
     "next_step": "Place (coordinator, 2026-12-25): 161aeadf goes in batch E, after D2.",
     "pr": 4964,
