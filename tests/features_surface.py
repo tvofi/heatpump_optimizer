@@ -13402,7 +13402,7 @@ R.check("the reported house heats at the dearest price for a floor it is above n
         "names the upper zone, its minimum, and where and when it would be under it",
         _why_far.power_schedule[0] > 0.05 and _why_now["price"] == 3.0 and _why_far.upper_temp_trajectory[1] > 18.15
         and _why_now["space_reason"] == "later_floor" == _why_space["reason"] and _why_space["channel"] == "space"
-        and _why_floor.get("zone") == "upper" and _why_floor["limit_c"] == 17.5 and _why_floor["without_c"] < 17.5
+        and _why_floor.get("zone") == "upper" and _why_floor["limit_c"] == 18.0 and _why_floor["without_c"] < 18.0
         and datetime.fromisoformat(_why_floor["at"]) > _WHY_T0 + timedelta(hours=1), str(_why_now["why_now"]))
 _why_rows = _why_space["drivers"]
 R.check("its rows are the objective's terms, one per zone for the minimum, largest first: the upper zone's minimum leads to "
