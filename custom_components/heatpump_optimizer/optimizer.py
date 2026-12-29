@@ -6197,9 +6197,7 @@ class HeatPumpOptimizer:
         self, baseline_power: np.ndarray, weather: WeatherSeries, initial_state: ThermalState,
         dt: float, comfort_targets: np.ndarray | None,
     ) -> np.ndarray:
-        """The reference schedule the solver's starts anchor on. On a two-zone
-        house it opens with the floors level (``_level_held_state``), so where
-        the booked reference opens moves the saving and no plan (ADR-R12-052)."""
+        """Reference schedule the solver starts anchor on (ADR-R12-052)."""
         if not self.model.params.several_zones:
             return baseline_power
         return self._compute_baseline_power(weather, initial_state, dt, comfort_targets, start=_level_held_state(
