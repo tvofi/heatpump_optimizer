@@ -13,7 +13,7 @@ git show origin/handoff/audit-r12-roster:dev/programme/rosters/wave-r12-groups.j
 ```
 
 Worktrees in flight (a crashed seat restarts from its branch and note, never from scratch):
-- R12-SEAM-solver-objective (stage in-progress): no branch pushed yet, so nothing to fetch
+- R12-SEAM-solver-objective (stage carries-open): no branch pushed yet, so nothing to fetch
 - R12-TEXT-product-strings (stage carries-open): no branch pushed yet, so nothing to fetch
 - R12-TEXT-docs-setup (stage carries-open): no branch pushed yet, so nothing to fetch
 - R12-TEXT-docs-mechanics (stage carries-open): no branch pushed yet, so nothing to fetch
