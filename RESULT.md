@@ -1,0 +1,6 @@
+head=03762c589f421b59c923fe3c3fad455043cc1c81
+pr=4993
+main=a3e096eafddf831dd5ee68ae49285adeef60cbde
+carried_from=a179aff5b9113bee3be543d9892b99ba605f031a
+probe_ref=refs/heads/probe/ci-4993-03762c58
+VERDICT: PASS
