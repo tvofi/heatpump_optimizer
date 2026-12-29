@@ -1,0 +1,7 @@
+entities: PASS
+features: PASS
+typing_ruler --mypy: 12/12 PASS
+structure: PASS
+closures: PASS
+guard_pins: 680/680 PASS
+MUTATION TABLE PASSED (empty pool)
