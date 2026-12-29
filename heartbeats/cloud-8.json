@@ -1,15 +1,11 @@
 {
   "worker": "cloud-8",
-  "updated_at": "2026-12-29T09:18:25Z",
-  "state": "busy",
+  "updated_at": "2026-12-29T10:08:41Z",
+  "state": "polling",
   "max_slots": 3,
-  "free_slots": 0,
-  "active_jobs": [
-    "r12-post1500-p0-pin-4952-r9g-m08of12",
-    "r12-post1500-p0-pin-4952-r9g-m09of12",
-    "r12-post1500-p0-pin-4952-r9g-m10of12"
-  ],
-  "load_avg": 13.06,
-  "mem_free_mb": 10795,
-  "note": "claimed 3 p0-pin-4952-r9g-m{08,09,10}of12 shards"
+  "free_slots": 3,
+  "active_jobs": [],
+  "load_avg": 19.77,
+  "mem_free_mb": 10104,
+  "note": "dropped 3 stale r12-post1500-* jobs; polling for fresh jobs"
 }
