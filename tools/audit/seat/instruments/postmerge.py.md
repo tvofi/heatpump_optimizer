@@ -6,7 +6,7 @@
   and main's suite state (`merge_train.py classify --main`); plus `nonreq`
   marking each non-required red on the pull request's head `INHERITED`,
   `OWNED` or `OWED` against the merge commit's first parent (unreadable reads
-  are `OWED`, never skipped green); the state docs are
+  are `OWED`, never skipped green), and `batch-issues` on Track B / joined-batch merges (`## What it holds`), verifying on GitHub that every constituent group's declared issues closed (unclosed or unreadable -> `OWED batch-issues`); the state docs are
   the `plan-beat`'s alone (`beat_jobs.py`), never a second writer here.
   When: automatically after each merge; by hand with `--retry` once an OWED
   cause is gone, which closes the ledger event on a clean run. Refusals: a step

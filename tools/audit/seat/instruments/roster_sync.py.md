@@ -5,7 +5,7 @@
   it `done` at the merge commit (and routes the body's `Carry: <GROUP>` items
   to the destination's `carry`), an open one makes it `in-progress` with
   `resume.pr`. Branch matching is the topic rule its docstring states; a head
-  two topics match is the longer one's. It prints `RECORD-INVALID <group>` for
+  two topics match is the longer one's. For merged batch pull requests carrying `batch_build.py`'s `## What it holds` table, each constituent group is also fed through the same `MERGED` transition (`closing_stage`, `pending_carries`, and `hold_open` -> `carries-open`, `#2733`), never unconditionally `done`. It prints `RECORD-INVALID <group>` for
   a `resume.commit` naming no commit or several, or a done group's off
   `origin/main` -- a finding, never a refusal. When:
   every `state_docs.py beat --apply` pass runs it; run it alone to see what a
