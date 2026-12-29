@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/battery.py:build BOOLOP 6ec68b12",
+  "killed_by": "tests/features_inputs.py",
+  "old": "             temps[k] if temps is not None and len(temps) == len(zones) else state.slab_temperature)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`temps[k] if temps is not None or len(temps) == len(zones) else state.slab_temperature)`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
+}

@@ -5757,6 +5757,11 @@ def _zg_battery_check():
     per = _slab_of(_zg_replace(zs, slab_temperature=21.0, zone_slab_temperatures=(26.5, 20.0, 20.0)))
     fb_none = _slab_of(_zg_replace(zs, slab_temperature=23.5, zone_slab_temperatures=None))
     fb_len = _slab_of(_zg_replace(zs, slab_temperature=24.0, zone_slab_temperatures=(29.0,)))
+    capped_view = _zg_bat.build(
+        zp, zs, comfort_min=19.0, comfort_max=23.0, dhw_min=45.0, dhw_max=60.0,
+        cop=3.0, slab_max={"slab:bath": float(zp.buffer_max_temp) + 10.0},
+    )
+    capped = {c.name: c for c in capped_view.components}["slab:bath"]
     comp = per.get("slab:bath")
     want_max = min(float(caps["slab:bath"]), float(zp.buffer_max_temp))
     return (
@@ -5766,9 +5771,10 @@ def _zg_battery_check():
         and comp.temperature == 26.5
         and comp.max_temperature == want_max
         and 19.0 < comp.max_temperature <= zp.buffer_max_temp
+        and capped.max_temperature == float(zp.buffer_max_temp)
         and fb_none["slab:bath"].temperature == 23.5
         and fb_len["slab:bath"].temperature == 24.0
-    ), (list(per), comp, fb_none.get("slab:bath"), fb_len.get("slab:bath"), want_max)
+    ), (list(per), comp, capped, fb_none.get("slab:bath"), fb_len.get("slab:bath"), want_max)
 
 
 _zg_bat_ok, _zg_bat_det = _zg_battery_check()
