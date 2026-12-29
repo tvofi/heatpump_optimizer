@@ -4,7 +4,7 @@
   "max_slots": 3,
   "free_slots": 3,
   "active_jobs": [],
-  "updated_at": "2026-12-29T15:20:02Z",
-  "load_avg": "0.08,0.23,1.18",
-  "mem_free_mb": 15120
+  "updated_at": "2026-12-29T15:24:15Z",
+  "load_avg": "0.00,0.11,0.90",
+  "mem_free_mb": 15130
 }
