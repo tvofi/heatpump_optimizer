@@ -1,0 +1,15 @@
+{
+  "id": "r12-xeon-combi-bd31cd4b",
+  "role": "fixer",
+  "model": "flash",
+  "topic": "r12-xeon-combi-bd31cd4b",
+  "pr": null,
+  "head": "bd31cd4bf8b9b4539c2efb6e6efcc71108b3c182",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/r12-xeon-combi-bd31cd4b.md",
+  "return_refs": [
+    "refs/heads/handoff/r12-xeon-combi-bd31cd4b",
+    "refs/heads/handoff-body/r12-xeon-combi-bd31cd4b"
+  ],
+  "created_at": "2026-12-29T09:58:19Z"
+}
