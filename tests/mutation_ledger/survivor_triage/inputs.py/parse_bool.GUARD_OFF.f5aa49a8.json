@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/inputs.py:parse_bool GUARD_OFF f5aa49a8",
+  "old": "    if isinstance(raw, bool):",
+  "reason": "Equivalent (GUARD_OFF, `if isinstance(raw, bool):` -> `if False:`): `str(True).strip().lower()` is `'true'` (in `BOOL_TRUE`, absent from `AMBIGUOUS_ACTIVITY_TOKENS`) and `str(False).strip().lower()` is `'false'` (in `BOOL_FALSE`, absent from `AMBIGUOUS_ACTIVITY_TOKENS`), so both `strict=False` and `strict=True` return the same bool.",
+  "verdict": "equivalent"
+}

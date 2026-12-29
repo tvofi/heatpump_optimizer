@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/away.py:holiday_dates GUARD_OFF bb12be10",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    if not entity_id or hass is None:",
+  "reason": "Killed by R12-SURVIVORS-B1 check in tests/features_actuation.py (isolated section probe with MUT_PKG __file__ guard and comment-only null control surviving): `if False:` on missing entity/hass guard exited rc=1."
+}

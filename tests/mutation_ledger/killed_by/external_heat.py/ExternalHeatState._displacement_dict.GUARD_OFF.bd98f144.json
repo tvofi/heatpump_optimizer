@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/external_heat.py:ExternalHeatState._displacement_dict GUARD_OFF bd98f144",
+  "killed_by": "tests/features_inputs.py",
+  "old": "        if self.wood_energy_kwh is not None:",
+  "reason": "GUARD_OFF (`if False:`) fails tests/features_inputs.py (FAIL:1:external heat: as_dict publishes displacement, free_heat_kw, and wood_energy_kwh)."
+}

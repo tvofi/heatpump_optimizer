@@ -43,7 +43,7 @@ responses, so the branches pinned are the production ones, not a stub's.
 
 Tranche 2 (this file's second half) drives the other two flows:
 
-* the fifteen-step OPTIONS flow (``init``/``advanced`` menus,
+* the 29-page OPTIONS flow (``init``/``advanced`` menus,
   ``setup_overview``, ``entities``, ``comfort``, ``hot_water``,
   ``building``, ``thermal_model``, ``tuning``, ``heat_curve``,
   ``building_preset``, ``grid``, ``solar_pv``, ``away``, ``learning``).
@@ -149,8 +149,7 @@ import nightly_ha as _nightly  # noqa: E402
 
 R = Results("Initial config flow, walked end to end")
 
-# The first-screen answers both walks start from. Three required fields and
-# one identity-bearing optional one, so the duplicate section has a real
+# The first-screen answers both walks start from. The three `FIRST_SCREEN` answers (two required plus optional identity-bearing field), so the duplicate section has a real
 # plant identity to collide on.
 FIRST_SCREEN = {
     "name": "Heat Pump Optimizer",
@@ -251,7 +250,7 @@ WEATHER_ANSWERS = {
     const.CONF_RAIN_HEAT_LOSS_MULTIPLIER: 1.15,
 }
 
-# Valid answers for the fifteen options pages, at the shape each handler
+# Valid answers for the 29 options pages, at the shape each handler
 # reads. One dict per page: a page probe overrides one field and submits
 # an otherwise-valid page, the same discipline as the initial-flow walks.
 COMFORT_PAGE_ANSWERS = {
@@ -273,7 +272,7 @@ TUNING_ANSWERS = {
     const.CONF_PRICE_TILES_ENABLED: True,
 }
 # The peak-hours field is validated and consumed through ONE grammar. The
-# options page checks it with ``is_valid_spec`` (config_flow.py:2658), bound
+# options page checks it with ``is_valid_spec`` (in ``config_flow.py``), bound
 # from ``.dhw_schedule`` and not from ``grid_fee``; that function is
 # ``parse_windows`` succeeding, which is exactly the predicate the
 # coordinator's ``_tariff_hours`` applies to the stored value. So the
@@ -634,7 +633,7 @@ class Ledger:
             happy = f"{row['happy_ok']}/{len(row['happy'])}"
             errors = f"{row['error_ok']}/{len(row['error'])}"
             print(f"RESULT step_{step} happy={happy} error_branches={errors}")
-        # Tranche 2 (#194): the fifteen options-flow steps. Each row is one
+        # Tranche 2 (#194): the 25 options-flow steps. Each row is one
         # of HeatPumpOptimizerOptionsFlow's step methods; the opt_ prefix
         # keeps them apart from the initial-flow steps of the same name.
         options_steps = (
@@ -3819,7 +3818,7 @@ async def section_nesting_is_captured():
     R.section("golden capture: section() nesting, added and removed fields")
 
     # The stub against upstream's contract -- homeassistant/data_entry_flow.py
-    # ``class section`` at the declared 2025.2.0 floor. The third clause is
+    # ``class section`` at the declared 2025.6.0 floor (`hacs.json`). The third clause is
     # the one the capture turned on: selectors carry ``config``, a section
     # carries ``options``, and reading only the former is what made the
     # nested fields invisible.
@@ -5238,8 +5237,7 @@ async def residual_statement_branches():
 # ---------------------------------------------------------------------------
 # #304: the pages re-rendered over configuration that is already stored.
 #
-# Every options page builds its entity fields through a local ``_entity``
-# helper whose two arms differ only in whether a default is attached. Every
+# Every options page builds its entity fields via the options registry whose two arms differ only in whether a default is attached. Every
 # walk above starts from an entry with no options, so only the empty arm had
 # ever run -- and the arm that never ran is the one that carries the user's
 # saved sensor back onto the form. When it fails the field renders blank
@@ -5254,8 +5252,7 @@ _NO_DEFAULT = object()
 # location was kept" cannot be satisfied by the fallback.
 SEEDED_LOCATION = {"latitude": 55.605, "longitude": 13.003}
 
-# One stored value per entity field reached through a page's ``_entity``
-# helper. Keyed by the page that renders it, because the assertion is
+# One stored value per entity field registered on each options page. Keyed by the page that renders it, because the assertion is
 # per-page: each of these is a different closure in a different method.
 SEEDED_ENTITIES = {
     "entities_metering": {
@@ -5578,7 +5575,7 @@ async def registry_drives_every_page():
     rows = getattr(config_flow, "_OPTION_FIELDS", ())
     dynamic_rule = getattr(config_flow, "_DYNAMIC", None)
 
-    # The table against the code. Deriving the two menus from one column made
+    # The table against the code. Deriving the root menu and submenus from one column made
     # "the menus partition the pages" true by construction. The invariant with
     # teeth is now this one: a page in the table with no handler, or a handler
     # no menu offers, is unreachable either way.
@@ -5599,8 +5596,8 @@ async def registry_drives_every_page():
         f"handled but unlisted {sorted(handlers - set(pages))}",
     )
 
-    # The one control a page renders that is NOT a registry row: the pre-fill
-    # page's device pick (#1067 W1067-G7b-1). It is read once, to decide where
+    # Transient controls a page renders that are NOT registry rows (including the pre-fill
+    # page's device pick and assistant/factory_reset/find_setting/quick_setup): (#1067 W1067-G7b-1). It is read once, to decide where
     # that visit's suggestions come from, and never stored -- so it has no
     # ``_F`` row, no default and no entry in ``_ABSENT_FALLBACKS``. The check
     # below would otherwise refuse it. This is a design choice stated rather
@@ -6123,8 +6120,7 @@ async def widening_refusals():
     )
 
     # The whole-schema entry point: nothing to walk is not an error. The
-    # mixin applies it to every form result, including the menus and aborts
-    # that carry no schema at all.
+    # mixin overrides `async_show_form` only.
     for label, schema in (("None", None), ("a non-schema", object())):
         fitted, widened_fields = config_flow._fit_stored_values(schema)
         check(
@@ -10328,7 +10324,7 @@ def stored_options_of_the_wrong_type() -> None:
     (``entry_config.stored_repairs``) only when it stamps the version, so a value
     written past it -- a hand edit, a restored backup -- still reaches the raw
     readers. Each reader below is driven through its own production symbol with
-    the spellings ``float()`` refuses; each must return what it returns for the
+    non-number spellings (including ones ``float()`` accepts like ``True``/``nan``); each must return what it returns for the
     absent key, and a well-typed value (the null control) must still be read.
     """
     from heatpump_optimizer import quiet_windows
@@ -10759,7 +10755,7 @@ async def options_settings_index_generic():
           not find_off and not raised, str(find_off))
 
 
-#: One install pair per ``when`` predicate of ``_OPTION_FIELDS``: (on, off).
+#: Install pairs flipping every ``when`` predicate of ``_OPTION_FIELDS``: (on, off).
 _PREDICATE_PAIRS = {
     "wood": ({const.CONF_WOOD_FURNACE_ENABLED: True}, {const.CONF_WOOD_FURNACE_ENABLED: False}),
     "zones": ({const.CONF_TWO_ZONE_MODE: "off"},
@@ -10782,6 +10778,7 @@ _PREDICATE_PAIRS = {
     "room source A instant": ({const.CONF_ROOM_SOURCE_A_KIND: "air-to-air"}, {const.CONF_ROOM_SOURCE_A_KIND: "none"}),
     "room source B stored": ({const.CONF_ROOM_SOURCE_B_KIND: "stove"}, {const.CONF_ROOM_SOURCE_B_KIND: "none"}),
     "room source B instant": ({const.CONF_ROOM_SOURCE_B_KIND: "electric-panel"}, {const.CONF_ROOM_SOURCE_B_KIND: "none"}),
+    "valve without wood": ({const.CONF_MIXING_VALVE_MODE: "manual"}, {const.CONF_MIXING_VALVE_MODE: "none"}),
 }
 
 
@@ -10812,6 +10809,69 @@ async def options_settings_index_predicates():
           not wrong, str(wrong))
     check("opt_all_settings", "happy", "the pairs flip every when-predicate the registry carries (none unflipped)",
           flipped == predicates, f"unflipped {len(predicates - flipped)} of {len(predicates)}")
+
+
+async def options_valve_outlet_field():
+    """A throttling valve without wood can store the outlet reading, on the building page."""
+    R.section("options: the valve outlet field on a house without wood")
+    key, outlet = const.CONF_VALVE_OUTLET_TEMP_ENTITY, "sensor.valve_outlet"
+    valve = {const.CONF_MIXING_VALVE_MODE: "manual"}
+
+    async def page(options):
+        flow, entry, _ = fresh_options(pre_options=options)
+        form = await flow.async_step_building(None)
+        groups = {str(marker): {str(k) for k, _ in _schema_leaves(value.schema)}
+                  for marker, value in form["data_schema"].schema.items()
+                  if isinstance(getattr(value, "schema", None), vol.Schema)}
+        return flow, entry, form, [name for name, keys in groups.items() if key in keys]
+
+    async def save(options, answers):
+        flow, entry, _form, _ = await page(options)
+        result = await submit(flow, "building", answers)
+        return result, dict(entry.options)
+
+    _flow, _entry, _form, shown = await page(valve)
+    result, saved = await save(valve, {key: outlet})
+    _flow, _entry, form, _ = await page(saved)
+    check("opt_building", "happy", "valve, no wood: the outlet shows under the valve, saves and reads back",
+          shown == ["valve"] and result.get("type") == "menu" and not result.get("errors") and saved.get(key) == outlet
+          and offered_entity_fields(form).get(key) == outlet,
+          f"{shown} {result.get('type')} {result.get('errors')} {saved.get(key)!r}")
+    result, cleared = await save(saved, {})
+    check("opt_building", "happy", "valve, no wood: the emptied outlet is cleared",
+          result.get("type") == "menu" and not result.get("errors") and key in cleared and cleared[key] is None,
+          f"{result.get('type')} {cleared.get(key, 'absent')!r}")
+    plain = {const.CONF_MIXING_VALVE_MODE: "none", key: outlet}
+    _flow, _entry, _form, shown = await page(plain)
+    result, saved = await save(plain, {})
+    check("opt_building", "happy", "no valve, no wood: not shown, and a stored outlet is left alone",
+          shown == [] and saved.get(key) == outlet, f"{shown} {saved.get(key)!r}")
+    for name, wood in (("with a valve", {**valve, const.CONF_WOOD_FURNACE_ENABLED: True}),
+                       ("without one", {const.CONF_WOOD_FURNACE_ENABLED: True})):
+        _flow, _entry, _form, shown = await page(wood)
+        result, saved = await save(wood, {key: outlet})
+        _result, cleared = await save(saved, {})
+        check("opt_building", "happy", f"wood {name}: shown under wood only, saved and cleared there",
+              shown == ["wood"] and saved.get(key) == outlet and key in cleared and cleared[key] is None,
+              f"{shown} {saved.get(key)!r} {cleared.get(key, 'absent')!r}")
+    _flow, _entry, _form, before = await page({})
+    _result, chosen = await save({}, valve)
+    _flow, _entry, _form, after = await page(chosen)
+    check("opt_building", "happy", "a valve chosen for the first time shows the field on the next open",
+          before == [] and after == ["valve"] and not chosen.get(key), f"{before} {after} {chosen.get(key)!r}")
+
+    async def overview():
+        out = []
+        for options in ({**valve, key: outlet}, {**valve, key: outlet, const.CONF_WOOD_FURNACE_ENABLED: True}):
+            flow, _entry, _ = fresh_options(pre_options=options)
+            out.append((await flow.async_step_setup_overview(None))["description_placeholders"]["setup_summary"])
+        return out
+
+    plain_text, wood_text = await with_catalogue(options_catalogue("en"), overview)
+    check("opt_building", "happy", "the setup overview names the outlet under the label of the row the house shows",
+          "after the mixing valve" in plain_text and "wood/heat-pump" not in plain_text
+          and "after the mixing valve (optional)" not in wood_text,
+          f"{[l for t in (plain_text, wood_text) for l in t.splitlines() if 'valve_outlet' in l or outlet in l]}")
 
 
 async def options_find_setting():
@@ -12382,6 +12442,7 @@ async def main() -> int:
     await options_settings_index_generic()
     await options_settings_index_predicates()
     await options_find_setting()
+    await options_valve_outlet_field()
     await options_all_settings()
     await options_settings_index_languages()
     await options_settings_index_private()

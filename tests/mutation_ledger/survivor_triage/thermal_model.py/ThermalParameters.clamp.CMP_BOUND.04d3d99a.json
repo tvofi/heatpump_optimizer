@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:ThermalParameters.clamp CMP_BOUND 04d3d99a",
+  "old": "            if not np.isfinite(value) or value < POSITIVE_PARAM_FLOOR:",
+  "reason": "Equivalent (CMP_BOUND, `<` -> `<=`): when `value == POSITIVE_PARAM_FLOOR`, the guarded assignment `value = POSITIVE_PARAM_FLOOR` is a no-op.",
+  "verdict": "equivalent"
+}

@@ -100,7 +100,7 @@ unset HPO_CI_METRICS
 if [ -z "$PYTHON" ]; then
   if [ -x .venv/bin/python ]; then PYTHON=.venv/bin/python; else PYTHON=python3; fi
 fi
-export PYTHONPATH="$PWD/tests/hastub:${PYTHONPATH:-}"
+export PYTHONPATH="$PWD/tests:$PWD/tests/hastub:${PYTHONPATH:-}"
 
 GOLDEN_MODE="${GOLDEN_MODE:-strict}"
 GOLDEN_REF="${GOLDEN_REF:-origin/main}"
@@ -506,7 +506,7 @@ skip() {
 for f in tests/*.py tests/*.mjs; do
   base=$(basename "$f")
   case "$base" in
-    harness.py|profiles.py|worker_deadlines.py|plants.py|solve_state.py|plant_cells.py|zone_rows.py) continue ;;  # shared plumbing, not tests
+    harness.py|profiles.py|worker_deadlines.py|plants.py|solve_state.py|plant_cells.py) continue ;;  # shared plumbing, not tests
     # The throwaway-repository helper (R9-RCA-stamp-race): a library; its
     # --check and --self-test run in governance's instrument-self-tests.
     throwaway_git.py) continue ;;
@@ -550,7 +550,7 @@ for f in tests/*.py tests/*.mjs; do
     # container image and runs the integration inside it. Docker is not
     # available to this suite, and it must never gate a pull request.
     nightly_ha.py) continue ;;
-    # The replay lane: a step of the nightly `slow` job, not a gate script.
+    # The replay lane: nightly slow job and scoped unrequired PR replay job, not run.sh.
     replay.py) continue ;;
     # The CI ratchet (round-9): the `ci-ratchet` job runs it on the push a
     # merge makes, over the ci-metrics artifacts this suite cannot see and
@@ -581,7 +581,7 @@ for f in tests/*.py tests/*.mjs; do
     coverage_ratchet.py|mutation_table.py) continue ;;
     # On-demand all-pairs generality matrix runner (R12-OWNER-GENERALITY-MATRIX):
     # invoked directly for decision 0018 witness ledgers and --self-test.
-    generality_matrix.py) continue ;;
+    generality_matrix.py|house_plant.py|setup_outcomes.py) continue ;;
   esac
   if ! grep -Eq '^[[:space:]]*run(_always)? .*tests/'"$base"'( |$)' tests/run.sh; then
     echo "UNWIRED TEST: tests/$base is not referenced by tests/run.sh"
@@ -902,7 +902,7 @@ done
 for f in tests/*.py tests/*.mjs; do
   base=$(basename "$f")
   case "$base" in
-    harness.py|profiles.py|worker_deadlines.py|plants.py|solve_state.py|plant_cells.py|zone_rows.py|throwaway_git.py|comment_ratchet.py|physics_metamorphic.py|dst_checks.py|closure.py|gate_lock.py|lane_skip.py|issue996_count.py|ha_floor.py|dom_stub.mjs|card_rig.mjs|card_browser.mjs|node_fs_trace.mjs|nightly_ha.py|replay.py|nightly_status.py|delivery_status.py|coverage_ratchet.py|mutation_table.py|ci_ratchet.py|host_probe.py|case_select.py|generality_matrix.py) continue ;;
+    harness.py|profiles.py|worker_deadlines.py|plants.py|solve_state.py|plant_cells.py|throwaway_git.py|comment_ratchet.py|physics_metamorphic.py|dst_checks.py|closure.py|gate_lock.py|lane_skip.py|issue996_count.py|ha_floor.py|dom_stub.mjs|card_rig.mjs|card_browser.mjs|node_fs_trace.mjs|nightly_ha.py|replay.py|nightly_status.py|delivery_status.py|coverage_ratchet.py|mutation_table.py|ci_ratchet.py|host_probe.py|case_select.py|generality_matrix.py|house_plant.py|setup_outcomes.py) continue ;;
   esac
   # The arch part owes the pair and nothing else; `fast` owes the rest, the
   # pair as its two named skips.

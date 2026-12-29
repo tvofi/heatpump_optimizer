@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/pump_schedule.py:vvc_should_run CMP_BOUND f628dab1",
+  "old": "    if lead_h > 0.0 and until is not None and 0.0 < until <= lead_h:",
+  "reason": "Mixed anchor \u2014 live operand killed, remaining two operands equivalent: `0.0 < until < lead_h` is killed by the exact lead-boundary check in tests/features_actuation.py (now=16:30, window 17:00-18:00, lead_minutes=30, verified rc=0 -> rc=1). `lead_h >= 0.0` is equivalent (when lead_h == 0.0, `0.0 < until <= 0.0` is unsatisfiable). `0.0 <= until <= lead_h` is equivalent because line 69 already returned True inside any open window and hours_until_next_window filters strictly `t > utc_instant(now)`, so `until` is strictly positive or None at line 77.",
+  "verdict": "equivalent"
+}

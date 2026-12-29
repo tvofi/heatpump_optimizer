@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/open_meteo.py:OpenMeteoSolar.matches CMP_BOUND c48e60af",
+  "killed_by": "tests/open_meteo.py",
+  "old": "            and abs(self.longitude - float(longitude)) < 1e-6",
+  "reason": "Measured on origin/main df1b732a1b: CMP_BOUND (`abs(self.longitude - float(longitude)) <= 1e-6`) fails tests/open_meteo.py check `matches treats an exact 1e-6 degree delta on latitude or longitude as distinct`."
+}

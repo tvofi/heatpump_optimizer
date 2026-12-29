@@ -130,7 +130,7 @@ source = $PWD/custom_components/heatpump_optimizer
 precision = 1
 RCEOF
 export COVERAGE_PROCESS_START="$WORK/coveragerc"
-export PYTHONPATH="$WORK/site:$PWD/tests/hastub"
+export PYTHONPATH="$WORK/site:$PWD/tests:$PWD/tests/hastub"
 "$PY" -c "import coverage" || { echo "coverage not importable" >&2; exit 2; }
 
 # The split runs under `env -u COVERAGE_PROCESS_START`, so the decision itself

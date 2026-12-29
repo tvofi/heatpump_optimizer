@@ -38,7 +38,7 @@ from types import SimpleNamespace
 import numpy as np
 from homeassistant.util import dt as _sa_dt
 
-from harness import with_learners, learners_of, LEARNERS_CODE, FakeEntry as _DsFakeEntry, FakeHass, FakeState, Results, UTC, with_rows
+from harness import EndedTask, with_learners, learners_of, LEARNERS_CODE, FakeEntry as _DsFakeEntry, FakeHass, FakeState, Results, UTC, with_rows
 from plants import _run_supply  # noqa: E402
 from profiles import house as _un_house, prices as _un_prices, solve_inputs, weather as _un_weather
 
@@ -1488,7 +1488,7 @@ R.check(
 # the same flag polled and silent is one (the null control).
 _ifr_quiet_health = []
 _ifr_polled_health = []
-for _ifr_key in sorted(_ifr_in.PUSHED_FLAG_KEYS):
+for _ifr_key in sorted(k for k in _ifr_in.QUIET_WHEN_PUSHED_KEYS if k.startswith("heat_pump_")):
     for _ifr_rep, _ifr_out in ((None, _ifr_quiet_health), (254, _ifr_polled_health)):
         _ifr_r = InputReader(
             FakeHass({"sensor.x": FakeState(
@@ -1584,7 +1584,7 @@ _ifr_cyc = _ifr_coord(outdoor_temp_entity="sensor.o")
 _ifr_cyc.hass.states.set("sensor.o", FakeState(
     "-3.0", last_updated=_ifr_now, last_reported=_ifr_now))
 _ifr_asyncio.run(_ifr_cyc._update_current_state())
-_ifr_cyc._update_external_heat_detection()
+_ifr_cyc._update_external_heat_detection(_br_co._live_reader(_ifr_cyc))
 R.check(
     "a cycle reads through the entry's reader and its health hands on the "
     "live outdoor value",
@@ -3764,7 +3764,7 @@ def _sa_roads(c):
     horizon = c._forecast_arrays(now)
     rec = c._solve_record(now, horizon)
     config, params, state = c._solve_hubs(len(horizon.prices), banded=False)
-    w_inputs = c._whatif_solve({}, config, params, state, horizon, now, False)[1]
+    w_inputs = c._whatif_solve({}, config, params, state, horizon, now, False, _br_co._capture_whatif(c, horizon))[1]
     w_params = _sa_whatif.scratch_copies(config, params, {})[1]
     return (rec.inputs.approach, _sa_dr.solve_approach(c._accuracy.draw, rec.params, now.timestamp()),
             w_inputs.approach, _sa_dr.solve_approach(c._accuracy.draw, w_params, now.timestamp()))
@@ -4500,7 +4500,7 @@ class _UfHass(FakeHass):
             return _asyncio.get_running_loop().create_task(coro)
         except RuntimeError:
             coro.close()
-            return None
+            return EndedTask()
 
 
 def _uf_coord():
@@ -4536,7 +4536,7 @@ _uf_h = _uf_c._forecast_arrays(_uf_now)
 _uf_cfg, _uf_par, _uf_st = _uf_c._solve_hubs(len(_uf_h.prices), banded=False)
 _uf_builds = {
     "live": _uf_c._solve_record(_uf_mod.plan_step_start(_uf_now), _uf_h).inputs.forecast,
-    "whatif": _uf_c._whatif_solve({}, _uf_cfg, _uf_par, _uf_st, _uf_h, _uf_now, False)[1].forecast,
+    "whatif": _uf_c._whatif_solve({}, _uf_cfg, _uf_par, _uf_st, _uf_h, _uf_now, False, _br_co._capture_whatif(_uf_c, _uf_h))[1].forecast,
 }
 _uf_names = ("prices", "outdoor_temps", "wind_speeds", "precipitation", "solar_radiation",
              "price_known", "pv_surplus", "price_sigma")
@@ -5442,26 +5442,30 @@ R.check(
 )
 
 
-class _ClGateCoord:
-    """What async_optimize_now reads of a coordinator whose refresh failed with ``key``."""
-
-    mode = _cl_const.MODE_AUTO
-    last_update_success = False
-
-    def __init__(self, key):
-        self.last_exception = type("E", (Exception,), {"translation_key": key})()
-
-    async def async_refresh(self):
-        return None
+async def _cl_gated_run(fail):
+    """Optimize now on the real coordinator whose refresh is one cycle that raises out of ``fail``."""
+    async def _cycle():
+        _cl_coord.last_update_success = (await _cl_try(fail())) is None
+    with _BrSwap(_cl_coord, async_refresh=_cycle, _known_prices_for=lambda steps: [], _tibber_start_reauth=lambda: None, _mode=_cl_const.MODE_AUTO,
+                 _tibber_outage_cycles=0, last_update_success=True):
+        return await _cl_gate.async_optimize_now(_cl_coord)
 
 
-_cl_gated = {k: _asyncio.run(_cl_gate.async_optimize_now(_ClGateCoord(k))) for k in (
-    "tibber_fetch_failed", "tibber_fetch_failed_no_homes", "tibber_fetch_failed_network", "update_failed", None)}
+async def _cl_unnamed():
+    raise _cl_cmod.UpdateFailed("other")
+
+
+async def _cl_price_fail(reason, auth=False):
+    _cl_coord._tibber_fetch_failed(reason, auth=auth)
+
+
+_cl_gated = {name: _asyncio.run(_cl_gated_run(fail)) for name, fail in (
+    ("raw", lambda: _cl_price_fail(_cl_raw)), ("no homes", lambda: _cl_price_fail(_cl_homes)),
+    ("refused token", lambda: _cl_price_fail(_cl_auth, True)), ("other", _cl_unnamed))}
 R.check(
-    "every price failure class reads as no prices to Optimize now, any other failed refresh as one that names no cause (#3798, D6-s8-01)",
-    _cl_gated == {"tibber_fetch_failed": "no_prices", "tibber_fetch_failed_no_homes": "no_prices",
-                  "tibber_fetch_failed_network": "no_prices", "update_failed": "refresh_failed",
-                  None: "refresh_failed"},
+    "every price failure class reads as no prices to Optimize now and a refused token as the sign-in, named by the "
+    "coordinator as it raises them; any other failed refresh names no cause (#3798, D6-s8-01)",
+    _cl_gated == {"raw": "no_prices", "no homes": "no_prices", "refused token": "sign_in_refused", "other": "refresh_failed"},
     f"{_cl_gated}",
 )
 
@@ -7058,7 +7062,8 @@ R.check(
     "census precondition: every supported-install axis, control level and invariant either moves a"
     " ThermalParameters field and is crossed below, or moves none and so reaches no COP (#4201)",
     {a["id"] for a in _hpx_reach} >= {"dhw", "valve", "buffer", "two_zone"}
-    and all(_HpTP.from_config(c) == _hpx_base for c in _hpx_inert),
+    # The emitter answers reach two fields only the emitters' evidence reads, which is 0 here: no COP.
+    and all(_hpx_dc.replace(_HpTP.from_config(c), upper_floor_emitter=None, lower_floor_emitter=None) == _hpx_base for c in _hpx_inert),
     str([a["id"] for a in _hpx_reach]),
 )
 
@@ -9807,11 +9812,22 @@ _r12sc_out = np.array([-20.0, 10.0])
 _r12sc_mf = _r12sc_cm.whatif.mold_floors_for(_r12sc_out, 60.0, 21.0, 0.7)
 _r12sc_no_mf = [_r12sc_cm.whatif.mold_floors_for(_r12sc_out, rh, room, 0.7) for rh, room in ((None, 21.0), (60.0, None), (60.0, float("nan")))]
 _r12sc_cap = float(np.mean(_r12sc_mf))
-_r12sc_capped = _r12sc_cm.whatif.WhatIfSnapshot.capped_mold_floors(SimpleNamespace(mold_floors=_r12sc_mf), _r12sc_cap)
+_r12sc_capped = _r12sc_cm.whatif.capped_floors(_r12sc_mf, _r12sc_cap)
 R.check(
     "a what-if's mold floor is higher the colder it is outside and stops at the simulated target; no humidity or no room reading is no floor (#4479)",
     _r12sc_mf[0] > _r12sc_mf[1] and _r12sc_capped.tolist() == [_r12sc_cap, _r12sc_mf[1]] and _r12sc_no_mf == [None] * 3,
     f"floors={_r12sc_mf} capped at {_r12sc_cap}: {_r12sc_capped} none={_r12sc_no_mf}",
+)
+
+# (the target an ask moves from, the ask): the card's moves from the configured 21, an away solve's tile from 16.
+_wic_cap = [_r12sc_cm.whatif.WhatIfSnapshot.mold_cap_c(SimpleNamespace(configured_c=21.0, moved_from_c=moved), ask) for moved, ask in (
+    (21.0, {}), (21.0, {"target_temp": 18.0}), (21.0, {"target_temp": 21.3}), (16.0, {"target_temp": 17.0}), (16.0, {}))]
+R.check(
+    "a simulated target override caps its own what-if floor",
+    _wic_cap == [21.0, 18.0, 21.3, 22.0, 21.0]
+    and _r12sc_cm.whatif.capped_floors(np.array([17.0, 19.0]), 18.0).tolist() == [17.0, 18.0]
+    and _r12sc_cm.whatif.capped_floors(None, 18.0) is None,
+    f"{_wic_cap}",
 )
 
 # 2c) a live half whose job has no digest is solved every time and never kept.
@@ -10743,14 +10759,6 @@ R.check(
     "a dropped run is zero from the step served to its end, and a later run stays",
     _bl_start.without_run(_bl_run, 1) == [0.0, 0.0, 0.0, 0.0, 2.0] and _bl_start.without_run(_bl_run, 2) == [0.0, 2.0, 0.0, 0.0, 2.0]
     and _bl_start.without_run(_bl_run, 4) == [0.0, 2.0, 2.0, 0.0, 0.0] and _bl_start.without_run([0.5, 0.5], 0) == [0.0, 0.0],
-)
-_bl_last = [_bl_start.charge_lasts(*a) for a in (
-    (46.0, False, 45.0, 43.0, 48.0), (None, True, 45.0, 43.0, 48.0), (46.0, None, 45.5, 43.0, 48.0), (46.0, None, 45.0, 43.0, 48.0),
-    (46.0, None, None, 43.0, 48.0), (None, None, 42.0, None, 48.0))]
-R.check(
-    "a charge ends on the pump's no, on a fall of 1 K and on an unread tank, starts on its yes, and is not read off a tank with no start temperature",
-    _bl_last == [None, 45.0, 46.0, None, None, None],
-    f"{_bl_last}",
 )
 _bl_mid = FrequencyMap()
 for _ in range(FREQ_MIN_SAMPLES):
@@ -13100,7 +13108,7 @@ try:
     _sa_dt.freeze(_NP_NOW + timedelta(minutes=48))
     _sm_reader = _np_cm.entry_reader
     with mock.patch.object(_np_cm, "entry_reader", lambda *a, **k: (_sm_nows.append(k["now"]()), _sm_reader(*a, **k))[1]):
-        _sm_age.co._whatif_solve({}, _sm_base.config, _sm_base.params, _sm_base.inputs.state, _sm_hzn, _NP_NOW, False, snapshot=_sm_snap)
+        _sm_age.co._whatif_solve({}, _sm_base.config, _sm_base.params, _sm_base.inputs.state, _sm_hzn, _NP_NOW, False, _sm_snap)
     _sa_dt.freeze(_NP_NOW)
     R.check("a solve built 48 minutes after its snapshot judges the captured readings at the snapshot's instant",
             _sm_nows == [_NP_NOW], str(_sm_nows))
@@ -13149,7 +13157,7 @@ try:
         """Cycles over 12 hours: the most solves one ran, the what-ifs booked as cut, the tiles and the fuse advice finished."""
         _sm_tiles.rotation(_sm_own.co).ended.clear()
         _sm_tiles.book(_sm_own.co).clear()
-        _sm_own.co._fuse_advisor, _sm_own.co._fuse_advisor_at = {}, None
+        _sm_own.co._fuse_advisor, _sm_own.co._fuse_advisor_due = {}, None
         end, ran = _sm_own.at + 12 * 3600.0, []
         while _sm_own.at < end:
             ran += _sm_own.run(1)
@@ -13353,18 +13361,21 @@ _sm_advice = [_sm_fuse.fuse_advice({**_sm_answer, **more}, "2026-01", 25.0, 20.0
 R.check("the fuse verdict blames the cap for the cold it adds to the uncapped plan and no more, never less than none; 0.05 K is still feasible",
         [a["comfort_shortfall_c"] for a in _sm_advice] == [0.2, 0.0, 0.1, 0.5, 0.05] and [a["feasible"] for a in _sm_advice] == [False, True, False, False, True]
         and _sm_advice[0]["worst_margin_kw"] == 4.8 and _sm_advice[0]["cost_delta_sek_month"] == 12.0, str(_sm_advice))
-_sm_stands = [_sm_fuse.advice_stands(advice, at, now) for advice, at, now in (
-    ({}, None, _NP_NOW), ({}, _NP_NOW, _NP_NOW + timedelta(days=7, seconds=-1)), ({}, _NP_NOW, _NP_NOW + timedelta(days=7)),
-    ({"error": "x"}, _NP_NOW, _NP_NOW + timedelta(seconds=86399)), ({"error": "x"}, _NP_NOW, _NP_NOW + timedelta(days=1)),
-    ({}, _NP_NOW.replace(day=31), _NP_NOW.replace(month=2, day=1)))]
-R.check("the fuse verdict stands for a week inside its month, a failed ask for a day", _sm_stands == [False, True, False, True, False, False], str(_sm_stands))
+_sm_stands = [_sm_fuse.advice_stands(*args) for args in (
+    ({"month": "2026-01"}, None, _NP_NOW),
+    ({"month": "2026-01"}, _NP_NOW + timedelta(days=7), _NP_NOW + timedelta(days=7, seconds=-1)),
+    ({"month": "2026-01"}, _NP_NOW + timedelta(days=7), _NP_NOW + timedelta(days=7)),
+    ({"month": "2025-12"}, _NP_NOW + timedelta(days=1), _NP_NOW + timedelta(seconds=86399), "2026-01"),
+    ({"month": "2025-12"}, _NP_NOW + timedelta(days=1), _NP_NOW + timedelta(days=1), "2026-01"),
+    ({"month": "2026-01"}, _NP_NOW + timedelta(days=7), _NP_NOW.replace(month=2, day=1)))]
+R.check("the fuse verdict stands while due is ahead inside its month, or inside the month a failed ask awaits retry", _sm_stands == [False, True, False, True, False, False], str(_sm_stands))
 
 
 async def _sm_failing(advice, start, age, answer, days=5):
     """How often the fuse advisor asks in ``days`` of 15-minute cycles, and what it then holds."""
     _hass, _entry, co = _np_make("sm_failing", {"main_fuse_amperes": 25, "optimization_interval": 15})
     gate, asked = _np_gate.gate_for(co), []
-    co._fuse_advisor, co._fuse_advisor_at = dict(advice), age and start - age
+    co._fuse_advisor, co._fuse_advisor_due = dict(advice), None if age is None else start + timedelta(days=7) - age
 
     async def ask(overrides, **_how):
         asked.append(_sa_dt.now())
@@ -13535,7 +13546,7 @@ def _fr_sites(source):
     """Each shared step's call sites, and where the saving is worked out; the reference day is no solve path."""
     found = _FrCounter()
     for fn in _fr_ast.walk(_fr_ast.parse(source)):
-        if isinstance(fn, _fr_ast.FunctionDef) and fn.name != "reference_day":
+        if isinstance(fn, _fr_ast.FunctionDef) and fn.name not in ("reference_day", "_start_anchor"):
             for node in _fr_ast.walk(fn):
                 if isinstance(node, _fr_ast.Call):
                     found[getattr(node.func, "attr", getattr(node.func, "id", None))] += 1
@@ -13818,5 +13829,120 @@ R.check("#4934: anchored forecast plans more near-term heat and keeps light hous
         float(np.sum(_oa_r_anc.power_schedule[:16])) > float(np.sum(_oa_r_raw.power_schedule[:16]))
         and float(np.min(_oa_sim_anc)) > float(np.min(_oa_sim_raw)),
         f"anc_kwh={float(np.sum(_oa_r_anc.power_schedule[:16]))/4:.3f} raw_kwh={float(np.sum(_oa_r_raw.power_schedule[:16]))/4:.3f} min_anc={float(np.min(_oa_sim_anc)):.2f} min_raw={float(np.min(_oa_sim_raw)):.2f}")
+
+
+
+R.section("freq_control: boundary guards for FrequencyMap and FrequencyWatchdog")
+from heatpump_optimizer import freq_control as _fc2_mod  # noqa: E402
+
+_fc2_map = _fc2_mod.FrequencyMap()
+_fc2_map.observe(5.0, 0.5, 20.0, 60.0)
+_fc2_map.observe(40.0, 0.05, 20.0, 60.0)
+_fc2_map.observe(40.0, 1.0, 40.0, 40.0)
+R.check(
+    "freq map: rejects hz below hz_min, kw at 0.05 floor, and zero span without crashing",
+    _fc2_map.buckets == {},
+    repr(_fc2_map.buckets),
+)
+_fc2_map.observe(60.0, 1.0, 20.0, 60.0)
+_fc2_map.observe(20.0, 20.0 * _fc2_mod.FREQ_MAX_KW_PER_HZ, 20.0, 60.0)
+R.check(
+    "freq map: clips hz==hz_max into the top decile and accepts ratio==FREQ_MAX_KW_PER_HZ",
+    sorted(_fc2_map.buckets) == [0, _fc2_mod.FREQ_DECILES - 1],
+    repr(_fc2_map.buckets),
+)
+_fc2_sparse = _fc2_mod.FrequencyMap()
+_fc2_sparse.observe(40.0, 2.0, 20.0, 60.0)
+_fc2_seeded = _fc2_mod.FrequencyMap()
+for _ in range(_fc2_mod.FREQ_MIN_SAMPLES):
+    _fc2_seeded.observe(42.0, 2.1, 20.0, 60.0)
+_fc2_mid_hz, _fc2_pred_kw = _fc2_seeded._evidenced(20.0, 60.0)[0]
+R.check(
+    "freq map: requires FREQ_MIN_SAMPLES, rejects zero span in _evidenced/summary, and matches exact target",
+    _fc2_sparse.recommend(2.0, 20.0, 60.0) is None
+    and _fc2_seeded.recommend(2.0, 40.0, 40.0) is None
+    and _fc2_seeded.summary(40.0, 40.0)["5"]["mid_hz"] == 0.0
+    and _fc2_seeded.evidence_exhausted(_fc2_pred_kw, 20.0, 60.0) is False,
+    f"sparse={_fc2_sparse.recommend(2.0, 20.0, 60.0)} pred={_fc2_pred_kw}",
+)
+_fc2_loaded = _fc2_mod.FrequencyMap.from_dict({"0": [_fc2_mod.FREQ_MAX_KW_PER_HZ, 5]})
+R.check(
+    "freq map: from_dict accepts a ratio exactly at FREQ_MAX_KW_PER_HZ",
+    0 in _fc2_loaded.buckets,
+    repr(_fc2_loaded.buckets),
+)
+_fc2_wd_none = _fc2_mod.FrequencyWatchdog()
+_fc2_wd_edge = _fc2_mod.FrequencyWatchdog()
+_fc2_wd_edge.note_command(40.0)
+_fc2_wd_edge.note_report(40.0, active=True)  # consume grace
+_fc2_none_ret = _fc2_wd_edge.note_report(None, active=True)
+_fc2_edge_trips = [_fc2_wd_edge.note_report(40.0 + _fc2_mod.FREQ_DIVERGENCE_HZ, active=True) for _ in range(3)]
+_fc2_wd_over = _fc2_mod.FrequencyWatchdog()
+_fc2_wd_over.note_command(40.0)
+_fc2_wd_over.note_report(40.0, active=True)  # consume grace
+_fc2_over_trips = [_fc2_wd_over.note_report(46.0, active=True) for _ in range(3)]
+R.check(
+    "freq watchdog: ignores missing command/report, holds at FREQ_DIVERGENCE_HZ, and trips past 5 Hz",
+    _fc2_wd_none.note_report(40.0, active=True) is False
+    and _fc2_none_ret is False
+    and _fc2_edge_trips == [False, False, False] and not _fc2_wd_edge.tripped and _fc2_wd_edge.strikes == 0
+    and _fc2_over_trips == [False, False, True] and _fc2_wd_over.tripped,
+    f"edge={_fc2_edge_trips}/{_fc2_wd_edge.strikes} over={_fc2_over_trips}",
+)
+
+R.section("R12 survivor checks: plan seam (grid_fee, plan_slots, pv)")
+from heatpump_optimizer import grid_fee as _r12p_gf  # noqa: E402
+from heatpump_optimizer import plan_slots as _r12p_ps  # noqa: E402
+from heatpump_optimizer import pv as _r12p_pv  # noqa: E402
+
+try:
+    _r12p_gf.parse_rules("0.5")
+    _r12p_missing_eq = False
+except _r12p_gf.GridFeeError as _r12p_err:
+    _r12p_missing_eq = "no '= rate'" in str(_r12p_err)
+_r12p_abs_tie = _r12p_gf.max_abs_component(
+    _r12p_gf.GridFeeSchedule(mode=_r12p_gf.MODE_RULES, fixed=0.25, rules=_r12p_gf.parse_rules("= -0.25"))
+)
+R.check(
+    "grid_fee rejects a rule without = rate and keeps source fixed on a max_abs tie",
+    _r12p_missing_eq and _r12p_abs_tie == (0.25, "fixed"),
+    f"missing_eq={_r12p_missing_eq} abs_tie={_r12p_abs_tie!r}",
+)
+_r12p_t0 = datetime(2026, 6, 1, 12, 0, tzinfo=UTC)
+_r12p_s_shared = _r12p_ps.plan_slots([_r12p_t0], [1.0], [5.0], 1e-9, other_powers=[1.0])
+_r12p_s_energy = _r12p_ps.plan_slots([_r12p_t0], [1.0], [5.0], 1e-9)
+R.check(
+    "plan_slots omits shared_kwh and zeros avg_price at exact 1e-9 boundary",
+    len(_r12p_s_shared) == 1 and "shared_kwh" not in _r12p_s_shared[0]
+    and len(_r12p_s_energy) == 1 and _r12p_s_energy[0]["avg_price"] == 0.0,
+    f"shared={_r12p_s_shared!r} energy={_r12p_s_energy!r}",
+)
+_r12p_blend0 = _r12p_pv.blended_block_prices(np.array([1.5]), np.array([0.0]), 0.3, 0.0)
+_r12p_nonfin = _r12p_pv.forecast_production_kw(np.array([np.inf, np.nan]), _r12p_pv.PVConfig(enabled=True, peak_kw=0.0))
+_r12p_disabled = _r12p_pv.forecast_production_kw(np.full(4, 1000.0), _r12p_pv.PVConfig(enabled=False, peak_kw=8.0))
+_r12p_sum_edge = _r12p_pv.summarize(np.array([1e-6]), np.array([1e-6]), 1.0)
+R.check(
+    "pv clamps zero block_kw, zeroes disabled/zero-peak arrays on non-finite irradiance, and treats 1e-6 surplus as zero hours",
+    bool(np.isfinite(_r12p_blend0[0])) and float(_r12p_blend0[0]) == 1.5
+    and _r12p_nonfin.tolist() == [0.0, 0.0]
+    and float(_r12p_disabled.sum()) == 0.0
+    and _r12p_sum_edge["surplus_hours"] == 0.0,
+    f"blend0={_r12p_blend0!r} nonfin={_r12p_nonfin!r} dis={_r12p_disabled!r} sum={_r12p_sum_edge!r}",
+)
+
+R.section("R12-SURV-b3-tariff: zero-threshold and zero-window guards in tariff.py")
+_tb3_neg_zero = _rmt_tf._smooth_topk_sum(np.array([-5.0, 0.0]), 1, 0.1)
+_tb3_batch_k0 = _rmt_tf._smooth_topk_sum_batch(np.array([[1.0, 2.0]]), 0, 0.1)
+_tb3_mask_tariff = _rmt_tf.CapacityTariff(peak_hours=((17, 19),), offpeak_factor=0.5, window_minutes=60)
+_tb3_wf0 = _rmt_tf.window_factors(_tb3_mask_tariff, datetime(2026, 2, 1, 12, 0, tzinfo=UTC), 0)
+_tb3_wf2 = _rmt_tf.window_factors(_tb3_mask_tariff, datetime(2026, 2, 1, 12, 0, tzinfo=UTC), 2)
+R.check(
+    "tariff smooth top-k guards [-5, 0] and k=0, and window_factors returns None for n_windows == 0",
+    _tb3_neg_zero == 0.0
+    and np.array_equal(_tb3_batch_k0, np.array([0.0]))
+    and _tb3_wf0 is None
+    and _tb3_wf2 is not None and _tb3_wf2.size == 2,
+    f"neg_zero={_tb3_neg_zero!r} k0={_tb3_batch_k0!r} wf0={_tb3_wf0!r} wf2={_tb3_wf2!r}",
+)
 
 sys.exit(R.close("FEATURE CHECKS (PLAN SEAM)"))

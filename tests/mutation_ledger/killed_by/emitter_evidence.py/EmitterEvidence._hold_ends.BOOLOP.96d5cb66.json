@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/emitter_evidence.py:EmitterEvidence._hold_ends BOOLOP 96d5cb66",
+  "killed_by": "tests/features_model.py",
+  "old": "        if self.ends and not np.allclose(self.ends, ends, rtol=1e-6, atol=0.0):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if self.ends or not np.allclose(self.ends, ends, rtol=1e-6, atol=0.0):`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
+}

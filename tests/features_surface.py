@@ -1826,8 +1826,8 @@ def _bl_reads(sensor, data):
 
 _br_table("the schedule sensor counts the plan's steps, the hot-water one its periods where it draws at all, and tells none where none are published", _bl_reads,
           ((_bl_se.ScheduleSensor, {"horizon": {"schedule_steps": 4}}), "4 steps"), ((_bl_se.ScheduleSensor, {"horizon": {}}), "no schedule"), ((_bl_se.ScheduleSensor, None), "no schedule"),
-          ((_bl_se.DHWScheduleSensor, {"horizon": {"dhw_power": [None]}}), "no schedule"), ((_bl_se.DHWScheduleSensor, {"horizon": {"dhw_power": [1.0]}}), None),
-          ((_bl_se.DHWScheduleSensor, {"horizon": {"dhw_power": [1.0]}, "dhw_plan": {"slots": [1, 2]}}), "2 heating periods"))
+          ((_bl_se.DHWScheduleSensor, {"horizon": {"t": ["2026-01-10T12:00:00+00:00"], "dhw_power": [None], "dhw_temp": [45.0]}}), "no schedule"), ((_bl_se.DHWScheduleSensor, {"horizon": {"t": ["2026-01-10T12:00:00+00:00"], "dhw_power": [1.0], "dhw_temp": [45.0]}}), None),
+          ((_bl_se.DHWScheduleSensor, {"horizon": {"t": ["2026-01-10T12:00:00+00:00"], "dhw_power": [1.0], "dhw_temp": [45.0]}, "dhw_plan": {"slots": [1, 2]}}), "2 heating periods"))
 
 
 def _bl_landed(kept):
@@ -8027,7 +8027,7 @@ def _r11_scen_surface_lifecycle() -> None:
     _rflow.hass = _hass_lc
     _rflow.issue_id = _so.ISSUE_EXTERNAL_OFFER
     _rflow.data = {"entry_id": "e_lc"}
-    _aio.run(_rflow.async_step_confirm({"offer_action": "decline"}))
+    _rflow_res = _aio.run(_rflow.async_step_confirm({"offer_action": "decline"}))
     _stored_offer = _json.loads(_ha_storage._DISK.get(f"{_c.DOMAIN}_scenario_offer", "{}"))
     _stored_offer_d = _stored_offer.get("data", _stored_offer)
     _issues_after = [i[:2] for i in getattr(_hass_lc, "issues", [])]
@@ -8037,8 +8037,9 @@ def _r11_scen_surface_lifecycle() -> None:
         and _stored_offer_d.get("install_declined") is True
         and _stored_offer_d.get("connect_offered") is True
         and _stored_offer_d.get("connect_declined") is True
+        and _rflow_res.get("type") == "create_entry"
         and (_c.DOMAIN, _so.ISSUE_EXTERNAL_OFFER) not in _issues_after,
-        f"has_offer={_has_offer} offer={_stored_offer!r}",
+        f"has_offer={_has_offer} res={_rflow_res!r} offer={_stored_offer!r}",
     )
 
     _ha_storage._DISK.clear()
@@ -10253,6 +10254,23 @@ from heatpump_optimizer import topology as _tc_topo  # noqa: E402
 
 _TC_CFG = {"mixing_valve_mode": "manual", "two_zone_mode": "on", "wood_furnace_enabled": True,
            "wood_tank_top_entity": "sensor.wt", "topology_layout": "two_tank_4way"}
+from plant_cells import cells as _oi_cells  # noqa: E402
+
+_oi_bad = []
+for _oi_label, _oi_config in _oi_cells():
+    _oi_plant = _tc_topo.describe_setup(dict(_oi_config))["plant"]
+    _oi_coupling = _oi_plant["templates"].get("coupling")
+    if ("other_inlet" in _oi_plant) != (_oi_coupling is not None):
+        _oi_bad.append(f"{_oi_label}: offered on the wrong layout")
+    if any(pipe["from_port"] == pipe["to_port"] for pipe in _oi_plant["pipes"]):
+        _oi_bad.append(f"{_oi_label}: a pipe from a T to itself")
+    if _oi_coupling is not None:
+        _oi_new = "buffer_bottom" if _oi_coupling.get("inlet") == "joining_pipe" else "joining_pipe"
+        _oi_saved = _tc_topo.describe_setup({**_oi_config, "pump_inlet": _oi_new})["plant"]
+        if _oi_plant.get("other_inlet") != {"pipes": _oi_saved["pipes"], "junctions": _oi_saved["junctions"]}:
+            _oi_bad.append(f"{_oi_label}: {_oi_new}")
+R.check("process view: the pump inlet not answered is published with the pipes that saving it gives, on every two-tank plant cell, and no pipe joins a T to itself",
+        not _oi_bad, str(_oi_bad[:3]))
 R.check("process view: the coupling template reads the stored answers; unanswered it is P1's typical separate tanks",
         _tc_topo.describe_setup(_TC_CFG)["plant"]["templates"]["coupling"] == {"tanks": "separate", "typical": True}
         and _tc_topo.describe_setup({**_TC_CFG, "tank_coupling": "joined", "pump_inlet": "joining_pipe"})["plant"][
@@ -11348,6 +11366,20 @@ R.check("a layout with a way around the valve feeds the underfloor group there w
         == [("buffer_tank", "mixing_valve"), ("mixing_valve", "zone_g0"), ("mixing_valve", "zone_g2"), ("buffer_tank", "zone_g1")]
         and _nz_topo.layout_edges(_nz_const.TOPOLOGY_SLAB_SHUNT, two_zone=False, wood=False, zone_groups=_nz_round)[-1]
         == ("slab_shunt", "zone_g1"))
+_nz_unheated = (*_nz_groups(2), _nz_replace(_nz_groups(3)[2], emitter_share=0.0, bypasses_valve=True))
+_nz_all_layouts = (
+    _nz_const.TOPOLOGY_NO_VALVE,
+    _nz_const.TOPOLOGY_SINGLE_TANK_VALVE,
+    _nz_const.TOPOLOGY_TWO_TANK_4WAY,
+    _nz_const.TOPOLOGY_VALVE_UPPER_DIRECT_SLAB,
+    _nz_const.TOPOLOGY_SLAB_SHUNT,
+)
+R.check("an unheated zone group gets no pipe edge in any layout while heated groups keep theirs",
+        all(
+            "zone_g2" not in {dst for _src, dst in _nz_topo.layout_edges(lay, two_zone=False, wood=False, zone_groups=_nz_unheated)}
+            and {"zone_g0", "zone_g1"} <= {dst for _src, dst in _nz_topo.layout_edges(lay, two_zone=False, wood=False, zone_groups=_nz_unheated)}
+            for lay in _nz_all_layouts
+        ))
 _nz_at = _nz_dt(2026, 1, 15, 12, 0, tzinfo=_nz_utc)
 _nz_sp = _nz_plant(3, "none", None).params
 _nz_slab_kept = _nz_seed.kept({"slab_c": 30.0, "at": (_nz_at - _nz_td(hours=2)).isoformat()}, False, _nz_at,
@@ -12795,12 +12827,12 @@ R.check(
 
 
 # -- D6-s11-09 and D6-s8-01/auth-as-solve-failure: a refusal names its own cause --
-def _sf_optimize(key, solve=None):
+def _sf_optimize(landed, named=None):
+    """Optimize now's answer where the refresh ``landed`` or raised, its cycle having ``named`` a reason on the gate."""
     async def refresh():
-        gate.reason = solve
-    gate = _SfNS(reason=None)
-    coord = _SfNS(mode=_sf_gate.MODE_AUTO, async_refresh=refresh, last_update_success=key is None,
-                  last_exception=_SfNS(translation_key=key))
+        gate.reason = named
+    gate = _SfNS(reason="an earlier refresh's")
+    coord = _SfNS(mode="auto", async_refresh=refresh, last_update_success=landed)
     held = _sf_gate.gate_for
     _sf_gate.gate_for = lambda c: gate
     try:
@@ -12809,19 +12841,12 @@ def _sf_optimize(key, solve=None):
         _sf_gate.gate_for = held
 
 
-_sf_reasons = {k: _sf_optimize(k) for k in (
-    None, "tibber_auth_failed", "tibber_fetch_failed", "tibber_fetch_failed_no_prices", "update_failed")}
+_sf_reasons = [_sf_optimize(landed, named) for landed, named in (
+    (True, None), (True, "solve_failed"), (False, "solve_failed"), (False, "sign_in_refused"), (False, None))]
 R.check(
-    "D6-s8-01: a refused sign-in is not a solve failure, nor is any refresh that failed before a solve",
-    _sf_reasons == {None: None, "tibber_auth_failed": "sign_in_refused", "tibber_fetch_failed": "no_prices",
-                    "tibber_fetch_failed_no_prices": "no_prices", "update_failed": "refresh_failed"},
-    f"{_sf_reasons}",
-)
-_sf_both = [_sf_optimize("update_failed", "solve_failed"), _sf_optimize("tibber_auth_failed", "solve_failed"),
-            _sf_optimize(None, "solve_failed")]
-R.check(
-    "D6-s8-01: a solve that failed inside a refresh that also failed is still the solve's failure",
-    _sf_both == ["solve_failed", "sign_in_refused", "solve_failed"], f"{_sf_both}",
+    "D6-s8-01: Optimize now answers what its own refresh named, a price failure's cause or its solve's, and a refresh "
+    "that failed naming none is that; null: a refresh that solved answers nothing",
+    _sf_reasons == [None, "solve_failed", "solve_failed", "sign_in_refused", "refresh_failed"], f"{_sf_reasons}",
 )
 _sf_said = {tuple(r): _sf_svc.not_run_error({f"e{n}": x for n, x in enumerate(r)}) for r in (
     ["no_prices"], ["sign_in_refused"], ["solve_failed"], ["refresh_failed"], ["solve_failed", "solve_failed"],
@@ -14949,6 +14974,31 @@ _p14_floats = [_p14_drift._finite_floats(raw) for raw in ([1, 2.5], [], [1, True
 R.check(
     "a stored floor and a stored drift reference take finite numbers only; null: 2.5 and [1, 2.5] are read",
     _p14_floor == [2.5] + [None] * 7 and _p14_floats == [[1.0, 2.5], []] + [None] * 5, f"{_p14_floor} {_p14_floats}",
+)
+
+R.section("R12 survivor checks: surface seam (ledger, valve_store)")
+from heatpump_optimizer import ledger as _r12s_ledger  # noqa: E402
+from heatpump_optimizer import valve_store as _r12s_vs  # noqa: E402
+
+_r12s_ml = _r12s_ledger.MonthlyLedger()
+_r12s_when = datetime(2026, 3, 1, tzinfo=UTC)
+_r12s_ml.add(_r12s_when, "spot", kwh=10.0, sek=10.0)
+_r12s_ml.add(_r12s_when, "reason:floor", kwh=2.0, sek=2.0)
+_r12s_ml.add(_r12s_when, _r12s_ledger.SCENARIO_LINE_PREFIX + "alt", kwh=1.0, sek=1.0)
+_r12s_rep = _r12s_ledger.freeze_month_report(_r12s_ml, "2026-03", compressor_starts=0, contract_comparison={})
+R.check(
+    "freeze_month_report excludes both reason and scenario lines from billed lines",
+    sorted(_r12s_rep["lines"]) == ["spot"],
+    f"lines={sorted(_r12s_rep['lines'])}",
+)
+_r12s_vec_span0 = _r12s_vs.wood_share(np.array([20.0]), np.array([30.0]), 25.0, np.array([25.0]))
+_r12s_vec_m0 = _r12s_vs.wood_share(np.array([20.0]), np.array([20.0]), 25.0, np.array([19.0]), margin=0.0)
+R.check(
+    "wood_share stays finite for scalars and arrays when flow_set == floor_temp or margin == 0",
+    float(_r12s_vs.wood_share(np.array([20.0]), np.array([30.0]), 25.0, np.array([25.0]))[0]) == 0.0
+    and bool(np.isfinite(_r12s_vec_span0[0])) and float(_r12s_vec_span0[0]) == 0.0
+    and bool(np.isfinite(_r12s_vec_m0[0])) and float(_r12s_vec_m0[0]) == 0.0,
+    f"span0={_r12s_vec_span0!r} m0={_r12s_vec_m0!r}",
 )
 
 sys.exit(R.close("FEATURE CHECKS (surface)"))

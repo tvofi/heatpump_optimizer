@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/away.py:estimate_recovery_hours GUARD_OFF 2a14280f",
+  "killed_by": "tests/features_actuation.py",
+  "old": "        if sim.room_temperature >= target_temp:",
+  "reason": "Killed by R12-SURVIVORS-B1 check in tests/features_actuation.py (isolated section probe with MUT_PKG __file__ guard and comment-only null control surviving): `if False:` on target hit check exited rc=1."
+}

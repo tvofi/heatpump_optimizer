@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/emitter_evidence.py:EmitterEvidence._judge GUARD_OFF 94a1fe00",
+  "killed_by": "tests/features_model.py",
+  "old": "        if best > self.index and not p.valve_flow_written and not (limited and covered_h >= MIN_PAIR_H):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=6."
+}

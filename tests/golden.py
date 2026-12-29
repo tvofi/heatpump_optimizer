@@ -71,12 +71,11 @@ _SEED_ROUNDS = 8
 # This file never did, so run on its own it always performed the strict,
 # bit-exact comparison against fixtures recorded on some other machine. That
 # comparison is the one `tests/env_drift.py`'s own header says does not
-# reproduce, and on a clean checkout of main it reports `34 of 55 GOLDEN
-# SCENARIOS CHANGED` here.
+# reproduce, and on a clean checkout of main it reports nearly all scenarios changed (56 of 57 on the verifier's run).
 # A noise floor that high is not a gate: the thirty-fifth scenario, the one a
 # diff actually moved, is indistinguishable from the thirty-four that always
 # move. `config_flow` — the stale fixture of #326, which survived two
-# releases — is one of the thirty-four.
+# releases — was hidden in that strict-run noise (it now passes strict on its own).
 #
 # So the default is `drift`: the comparison CI runs, and the only one that
 # reproduces on an arbitrary machine. Strict is still here and still bites; it

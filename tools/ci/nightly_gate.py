@@ -47,7 +47,7 @@ WORKFLOW = ".github/workflows/nightly.yml"
 
 # The gate lanes, named as the jobs `tests/nightly_status.py` reads; the
 # ledger's plan and push follow `mutation-ledger`.
-LANES = ("mutation-nightly", "mutation-ledger", "slow",
+LANES = ("mutation-nightly", "mutation-ledger", "slow", "setup-outcomes",
          "nightly-ha (stable)", "nightly-ha (floor)")
 FOLLOWERS = {"mutation-ledger-plan": "mutation-ledger",
              "mutation-ledger-push": "mutation-ledger"}
@@ -372,6 +372,7 @@ def outputs(decision: dict, record: dict | None, unchanged: bool,
     return {"mutation_nightly": str(run["mutation-nightly"]).lower(),
             "mutation_ledger": str(run["mutation-ledger"]).lower(),
             "slow": str(run["slow"]).lower(),
+            "setup_outcomes": str(run["setup-outcomes"]).lower(),
             "ha": str(bool(images)).lower(),
             "ha_images": json.dumps(images),
             "unchanged": str(unchanged).lower(),

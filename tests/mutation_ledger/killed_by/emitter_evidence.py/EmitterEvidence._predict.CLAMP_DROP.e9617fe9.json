@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/emitter_evidence.py:EmitterEvidence._predict CLAMP_DROP e9617fe9",
+  "killed_by": "tests/features_model.py",
+  "old": "        return np.asarray(ua @ (radiators_k, max(0.0, outlet_c - slab_c)))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`return np.asarray(ua @ (radiators_k, (0.0)))`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=12."
+}
