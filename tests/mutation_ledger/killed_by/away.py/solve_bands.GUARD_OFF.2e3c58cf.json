@@ -1,6 +1,13 @@
 {
+<<<<<<<< HEAD:tests/mutation_ledger/killed_by/away.py/solve_bands.GUARD_OFF.2e3c58cf.json
   "anchor": "custom_components/heatpump_optimizer/away.py:solve_bands GUARD_OFF 2e3c58cf",
   "killed_by": "tests/features_surface.py",
   "old": "    if zones:",
   "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
+========
+  "anchor": "custom_components/heatpump_optimizer/valve_store.py:_held_flow GUARD_OFF 60333f05",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        if room_heat_kw is not None:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+>>>>>>>> refs/tmp/batche-v13:tests/mutation_ledger/killed_by/valve_store.py/_held_flow.GUARD_OFF.60333f05.json
 }

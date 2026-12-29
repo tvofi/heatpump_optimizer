@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/emitter_learning.py:_gate_reason GUARD_OFF d61c4c9d",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    if not s.has_outlet:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

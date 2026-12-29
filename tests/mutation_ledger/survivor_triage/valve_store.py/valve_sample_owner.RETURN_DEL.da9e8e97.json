@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/valve_store.py:valve_sample_owner RETURN_DEL da9e8e97",
+  "old": "    return None",
+  "reason": "Verified by code inspection: return None is the final statement of valve_sample_owner; deleting it falls off the end of the function and still returns None identically.",
+  "verdict": "equivalent"
+}

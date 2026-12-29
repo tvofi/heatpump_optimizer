@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/sysid.py:slab_mode_identifiability GUARD_OFF af5504e1",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    if not (c_r > 1e-9 and all(slab.mass > 1e-9 and slab.transfer > 1e-6 for slab in slabs(params))):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=3."
+}

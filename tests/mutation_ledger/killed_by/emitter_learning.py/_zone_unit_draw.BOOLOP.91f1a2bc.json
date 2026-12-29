@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/emitter_learning.py:_zone_unit_draw BOOLOP 91f1a2bc",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        node_c = slab_c if (kind == EMITTER_FLOOR and slab_c is not None) else air_c",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`node_c = slab_c if (kind == EMITTER_FLOOR or slab_c is not None) else air_c`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

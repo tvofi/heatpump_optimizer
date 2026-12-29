@@ -32,6 +32,7 @@ from .const import (
     CONFIG_ENTRY_VERSION,
     DOMAIN,
 )
+from .emitters import unknown_kinds
 from .entry_config import (
     EntryConfig, placed, repaired, stored_repairs, warn_refused_zone_groups,
 )
@@ -334,6 +335,9 @@ async def async_setup_entry(
     )
 
     warn_refused_zone_groups(config)
+    unknown = unknown_kinds(config)
+    (await _async_lazy(hass, "issues")).set_issue(
+        hass, "emitter_kind_unknown", bool(unknown), placeholders={"kinds": ", ".join(unknown)}, entry_id=entry.entry_id)
     # The pump's fault record (R11-OWNER-FAULT-TEXT): its own listener and store.
     await (await _async_lazy(hass, "fault_log")).async_setup(
         hass, entry, EntryConfig.from_mapping(config), coordinator.tasks.spawn)

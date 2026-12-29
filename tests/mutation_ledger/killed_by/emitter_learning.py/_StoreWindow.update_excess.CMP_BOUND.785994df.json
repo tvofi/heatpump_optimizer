@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/emitter_learning.py:_StoreWindow.update_excess CMP_BOUND 785994df",
+  "killed_by": "tests/guard_pins.py",
+  "old": "            if any(b > 0.0 for _, _, b in sp.first_values):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if any(b >= 0.0 for _, _, b in sp.first_values):`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}
