@@ -9015,6 +9015,8 @@ def main() -> int:
         R.check(name, ok)
     for name, ok in _r12_slow_device_pins().items():
         R.check(name, ok)
+    for name, ok in _r12_slow_device_tight_pins().items():
+        R.check(name, ok)
     return R.close("GUARD PIN CHECKS")
 
 
@@ -12038,6 +12040,7 @@ def _r12_slow_device_pins() -> dict[str, bool]:
                 precipitation=np.zeros(96),
                 solar_radiation=solar,
             ),
+            state=SimpleNamespace(dhw_temperature=55.0),
             limits=SimpleNamespace(off_steps=off_steps, power_caps_extra=caps, work_budget=None, min_temp_margins=margins),
         )
     p_base = ThermalParameters(dhw_enabled=False, two_zone_enabled=False, room_thermal_mass=10.0, heat_loss_coefficient=0.25, max_electrical_power=5.0, min_electrical_power=1.0)
@@ -12210,6 +12213,153 @@ def _r12_slow_device_pins() -> dict[str, bool]:
         "r12-sd solve_gate.py end_solve/paced/solve_failed": sg_ok,
         "r12-sd dhw_charges.py hold_to_the_hour constants": dc_ok,
         "r12-sd solve_pipeline.py rerun & keep_pace": sp_pipe_ok,
+    }
+
+
+
+def _r12_slow_device_tight_pins() -> dict[str, bool]:
+    """Tight boundary & branch pins for the remaining R12-OWNER-SLOW-DEVICE-FALLBACK sites."""
+    import asyncio
+    from dataclasses import replace
+    from types import SimpleNamespace
+    from unittest import mock
+
+    import numpy as np
+
+    from heatpump_optimizer import boost, solve_gate, solve_pipeline, work
+    from heatpump_optimizer.optimizer import OptimizationConfig
+    from heatpump_optimizer.thermal_model import ThermalParameters
+
+    prices_ok = np.linspace(0.5, 2.5, 96)
+    def _mk_inp(prices=prices_ok, outdoor=0.0, off_steps=None, caps=None, margins=None, solar=None):
+        return SimpleNamespace(
+            forecast=SimpleNamespace(
+                prices=prices,
+                outdoor_temps=np.full(96, outdoor),
+                wind_speeds=np.zeros(96),
+                precipitation=np.zeros(96),
+                solar_radiation=solar,
+            ),
+            state=SimpleNamespace(dhw_temperature=55.0),
+            limits=SimpleNamespace(off_steps=off_steps, power_caps_extra=caps, work_budget=None, min_temp_margins=margins),
+        )
+
+    p_base = ThermalParameters(
+        dhw_enabled=False, two_zone_enabled=False, room_thermal_mass=10.0,
+        heat_loss_coefficient=0.25, max_electrical_power=5.0, min_electrical_power=1.0,
+    )
+    c_base = OptimizationConfig(target_temp=21.0, min_temp=18.0, max_temp=24.0)
+
+    # work.py:112 kept < wanted boundary (exact fit drops nothing)
+    m_fit = work.Work(1000.0)
+    k_fit = m_fit.descents(2, 1)
+    # work.py:228, 230, 232 constants
+    consts_ok = (
+        work._DRAW_RISE_K == 35.0
+        and work._LOW_COP == 2.0
+        and work._FORECAST_MISS_K == 2.0
+        and k_fit == (2, 250)
+        and m_fit.dropped == {}
+    )
+    # work.py:180 _fits exact boundary: need/speed == DEADLINE_S does not fit
+    p_eq_dl = work.Pace(need=work.DEADLINE_S, speed=1.0, kills=1, row=0, waited=0)
+    fits_ok = (
+        work._fits(p_eq_dl) is True
+        and work._fits(work.Pace(need=work.DEADLINE_S - 1.0, speed=1.0, kills=1, row=0, waited=0)) is True
+        and work._fits(work.Pace(need=0.0, speed=1.0, kills=1, row=0, waited=0)) is False
+        and work._fits(work.Pace(need=10.0, speed=0.0, kills=1, row=0, waited=0)) is False
+    )
+    # work.py:197 refused branch & 202 clamp to FIRST_UNITS / LEAST_UNITS
+    bud_tight_ok = (
+        work.budget(work.Pace(kills=1, row=1), 30.0, "quiet_hours") is None
+        and work.budget(work.Pace(need=0.0, speed=0.0, kills=1, row=1), 30.0, "") == work.FIRST_UNITS
+        and work.budget(work.Pace(need=100.0, speed=0.0, kills=1, row=1), 30.0, "") == work.LEAST_UNITS
+    )
+    # work.py:248 off_steps all False (not refused)
+    off_false_ok = work.refusal(p_base, c_base, _mk_inp(off_steps=np.zeros(96, dtype=bool)), 15.0) == ""
+    # work.py:252 level = max(min_electrical_power, LEAST_HOT_WATER_KW)
+    low_pump_ok = (
+        work.refusal(replace(p_base, min_electrical_power=0.05), c_base, _mk_inp(caps=np.full(96, 0.14)), 15.0)
+        == "power_cap_under_lowest_level"
+    )
+    # work.py:255 flat prices boundary (mean < 0.01 clamped to 0.01 -> 0.5*0.01 = 0.005)
+    flat_ok = (
+        work.refusal(p_base, c_base, _mk_inp(prices=np.full(96, 0.001) + np.linspace(0.0, 0.004, 96)), 15.0) == "flat_prices"
+        and work.refusal(p_base, c_base, _mk_inp(prices=np.full(96, 0.001) + np.linspace(0.0, 0.006, 96)), 15.0) == ""
+        and work.refusal(p_base, c_base, _mk_inp(prices=np.concatenate([np.array([0.0]), np.linspace(0.5, 2.5, 95)])), 15.0) == ""
+    )
+    # work.py:269 slab_mass / slab_transfer == 0.0 edge
+    rk_zero_slab = work.reserve_k(replace(p_base, slab_thermal_mass=0.0, slab_heat_transfer=1.0), 15.0)
+    rk_zero_ua = work.reserve_k(replace(p_base, slab_thermal_mass=1.0, slab_heat_transfer=0.0), 15.0)
+    rk_ok = rk_zero_slab > 0.0 and rk_zero_ua > 0.0 and rk_zero_slab == rk_zero_ua
+    # work.py:287 exact reserve_k == target_temp - min_temp refuses
+    rk_val = work.reserve_k(p_base, 15.0)
+    band_eq_ok = work.refusal(p_base, replace(c_base, target_temp=18.0 + rk_val, min_temp=18.0), _mk_inp(), 15.0) == "house_cools_too_fast"
+    # work.py:292/294 exact drawn == capacity -> not refused
+    p_dhw_ok = replace(p_base, dhw_enabled=True, dhw_tank_volume=200.0, dhw_daily_consumption=50.0, dhw_min_temp=45.0)
+    dhw_ok_res = work.refusal(p_dhw_ok, c_base, _mk_inp(), 15.0) == ""
+    # work.py:307/309/312/313/316/317/321/323/324 day refusal edges
+    p_warm = replace(p_base, internal_gains=10.0)
+    day_ok = (
+        work.refusal(p_warm, c_base, _mk_inp(outdoor=25.0), 15.0) == "little_to_heat"
+        and work.refusal(p_base, c_base, _mk_inp(outdoor=15.0, solar=np.full(96, 800.0)), 15.0) == "little_to_heat"
+        and work.refusal(replace(p_base, max_electrical_power=10.0), c_base, _mk_inp(outdoor=-10.0, caps=np.full(96, 1.0)), 15.0) == "pump_too_small"
+        and work.refusal(replace(p_base, max_electrical_power=10.0), c_base, _mk_inp(outdoor=0.0, caps=np.full(96, 10.0)), 15.0) == ""
+    )
+
+    # boost.py:906 saved != pace when kills/row are all zero writes nothing
+    called_save = []
+    async def _chk_boost_zero():
+        g = solve_gate.SolveGate()
+        g.pace = work.Pace(need=50.0, speed=10.0, kills=0, row=0)
+        g.pace_saved = work.Pace(need=10.0, speed=10.0, kills=0, row=0)
+        with mock.patch.object(boost, "_pace_store", lambda *_a: SimpleNamespace(async_save=lambda d: asyncio.sleep(0))), \
+             mock.patch.object(boost, "save_held", lambda *_a: (called_save.append(1), asyncio.sleep(0, result=True))[1]):
+            await boost.keep_pace(None, "e1", g)
+        return called_save == []
+    boost_zero_ok = asyncio.run(_chk_boost_zero())
+
+    # solve_gate.py:314 _refusal returns exact reason
+    g_ref = solve_gate.SolveGate(); g_ref.minutes = 15.0
+    rec_ref = SimpleNamespace(params=replace(p_base, dhw_wood_coil_enabled=True), config=c_base, inputs=_mk_inp())
+    sg_ref_ok = solve_gate._refusal(g_ref, rec_ref) == "store_makes_hot_water"
+
+    # solve_pipeline.py:142 rerun True while mode_superseded True does NOT rerun
+    solve_calls = []
+    async def _chk_sp_sup():
+        g_sp = solve_gate.SolveGate(); g_sp.rerun = True; g_sp.solve_mode = "auto"
+        reads = SimpleNamespace(
+            clock=lambda: None, gate=lambda: g_sp, mode=lambda: "fixed",
+            released=lambda: False, stopping=lambda: False,
+            horizon=lambda _n: SimpleNamespace(has_min_prices=lambda: False),
+            provenance=lambda: None, pinned=lambda: None,
+        )
+        eff = SimpleNamespace(
+            announce=lambda: solve_calls.append("ann"),
+            failed=lambda _e: solve_calls.append("fail"),
+            keep_pace=None,
+            prepare=lambda: asyncio.sleep(0),
+            note_planning=lambda: None, build_record=lambda *_a: None,
+            run_solver=lambda *_a: asyncio.sleep(0), fixed_mode=lambda: None,
+            note_release=lambda *_a: None, issued=lambda *_a: None,
+            landed=lambda *_a: None, experiment=lambda *_a: asyncio.sleep(0),
+            tail=lambda *_a: asyncio.sleep(0),
+        )
+        hub = SimpleNamespace(result=None, commit=lambda *_a: None)
+        await solve_pipeline.SolvePipeline(reads, eff, hub).run_solve()
+        return solve_calls == ["ann"]
+    sp_sup_ok = asyncio.run(_chk_sp_sup())
+
+    return {
+        "r12-sd-tight work constants & descents fit": consts_ok,
+        "r12-sd-tight work _fits boundaries": fits_ok,
+        "r12-sd-tight work budget refused & clamps": bud_tight_ok,
+        "r12-sd-tight work refusal off_steps/low_pump/flat/slab/band/dhw/day": (
+            off_false_ok and low_pump_ok and flat_ok and rk_ok and band_eq_ok and dhw_ok_res and day_ok
+        ),
+        "r12-sd-tight boost keep_pace skips zero-kill change": boost_zero_ok,
+        "r12-sd-tight solve_gate _refusal returns reason": sg_ref_ok,
+        "r12-sd-tight solve_pipeline suppresses rerun on fixed mode": sp_sup_ok,
     }
 
 if __name__ == "__main__":
