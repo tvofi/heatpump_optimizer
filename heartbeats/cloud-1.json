@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-29T11:58:31Z",
+  "updated_at": "2026-12-29T12:01:40Z",
   "state": "polling",
   "max_slots": 3,
   "free_slots": 0,
@@ -9,7 +9,7 @@
     "r12-ciproxy-batch-qag-2179f8a7",
     "r12-ciproxy-4958-v2-c5f63ab8"
   ],
-  "load_avg": "8.48",
-  "mem_free_mb": 10633,
+  "load_avg": "11.90",
+  "mem_free_mb": 10251,
   "note": "polling queue"
 }
