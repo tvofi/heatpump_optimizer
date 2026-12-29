@@ -1,6 +1,7 @@
 {
-  "state": "claimed",
+  "state": "failed",
   "worker_conv": "cloud-5",
-  "updated_at": "2026-12-29T17:56:03Z",
-  "note": "claimed by cloud-5"
+  "pushed_refs": [],
+  "updated_at": "2026-12-29T18:07:34Z",
+  "note": "MUTATION TABLE INCONCLUSIVE: baseline tests/features_actuation.py:2723 fails with TypeError ThermalParameters.__init__() unexpected keyword argument dhw_combi_tank_enabled on 888fc080ab"
 }
