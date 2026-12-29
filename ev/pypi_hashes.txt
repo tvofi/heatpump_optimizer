@@ -1,0 +1,4 @@
+PyPI 2026.12.4 artifacts:
+  homeassistant-2026.12.4-py3-none-any.whl: sha256=6ae7df2b2a90bae19524e4b20333c69bc7823c8c89f63f9a9c76f37e4eaff586 in_requirements=True
+  homeassistant-2026.12.4.tar.gz: sha256=6ed33630357e11c541640d67f3863630c590ed50b50cd96a99a0b43df4e5f435 in_requirements=True
+PYPI_HASH_CHECK=PASS
