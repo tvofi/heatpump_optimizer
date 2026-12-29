@@ -796,6 +796,7 @@ HEAT_CURVE_TARGET_KINDS: Final = (HEAT_CURVE_KIND_OFFSET, HEAT_CURVE_KIND_PERSIS
 # Temperature settings
 CONF_TARGET_TEMP: Final = "target_temperature"
 CONF_MIN_TEMP: Final = "min_temperature"
+CONF_NIGHT_MIN_OFFSET: Final = "night_min_offset"  # K under min_temperature at night
 CONF_MAX_TEMP: Final = "max_temperature"
 CONF_COMFORT_TEMP_DAY: Final = "comfort_temp_day"
 CONF_COMFORT_TEMP_NIGHT: Final = "comfort_temp_night"
@@ -1174,6 +1175,8 @@ DHW_DISINFECTION_LOST_MINUTES: Final = 30.0
 #: #24 — minutes the tank must HOLD the disinfection temperature before the
 #: cycle counts. Momentary blips at temperature kill nothing.
 DHW_LEGIONELLA_HOLD_MINUTES: Final = 20.0
+# How far under the disinfection temperature a tank still counts as held, K.
+CREDIT_HOLD_MARGIN_K: Final = 0.5
 # How long a commanded disinfection boost may stay commanded before the
 # integration stops waiting for it to finish and judges what it achieved. A
 # cycle the plan cannot complete — a pump that tops out below the disinfection
@@ -1458,6 +1461,7 @@ CONF_COMFORT_WEIGHT: Final = "comfort_weight"
 DEFAULT_TARGET_TEMP: Final = 21.0
 DEFAULT_MIN_TEMP: Final = 19.0
 DEFAULT_MAX_TEMP: Final = 23.0
+DEFAULT_NIGHT_MIN_OFFSET: Final = 0.5  # K
 DEFAULT_COMFORT_TEMP_DAY: Final = 21.0
 DEFAULT_COMFORT_TEMP_NIGHT: Final = 19.5
 #: The day/night comfort selectors' own range. The cross-field rules in
@@ -1709,7 +1713,7 @@ LOWER_FLOOR_LOSS_RATIO_MAX: Final = 3.0
 # scale at span close alone, so it mixes nothing.
 HEAT_LOSS_BASES: Final = ("commanded", "metered", "measured_heat")
 #: The heat-loss learners by their store key: what the one void path
-#: (``_void_heat_loss_learners``) resets and the reset action's ``learners`` offers.
+#: (``ThermalLearning._void``) resets and the reset action's ``learners`` offers.
 HEAT_LOSS_LEARNERS: Final = ("house_heat_loss_scale", "lower_floor_loss_ratio")
 #: A factory reset's scopes (R10-FACTORY-RESET), the service's ``scope`` and the
 #: options step's choice: the settings, every learned store, or both.

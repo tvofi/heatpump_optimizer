@@ -71,6 +71,7 @@
         "data": {
           "target_temperature": "Ønsket indetemperatur",
           "min_temperature": "Koldeste acceptable temperatur",
+          "night_min_offset": "Tilladt fald under minimum om natten",
           "max_temperature": "Varmeste acceptable temperatur",
           "comfort_temp_day": "Komforttemperatur om dagen",
           "comfort_temp_night": "Komforttemperatur om natten",
@@ -79,7 +80,8 @@
         },
         "data_description": {
           "target_temperature": "Husets referencetemperatur: termostat-entiteten (climate) viser og indstiller den. Selve planen sigter mod komforttemperaturerne for dag og nat nedenfor og afviger kun fra dem for at undgå dyre timer. Den skal ligge mellem den koldeste og den varmeste acceptable temperatur.",
-          "min_temperature": "Det koldeste, planen lader huset komme ned på om dagen; om natten er grænsen 0,5 K lavere. Optimeringstilstanden Økonomi sænker den med yderligere 1,5 K, og et registreret åbent vindue med 1 K, når Dæmp varmen, mens et vindue er åbent er slået til, dog aldrig under 15 °C. En stærkt prissat grænse snarere end en hård begrænsning — en hård begrænsning ville give en kold morgen, som pumpen ikke kan nå at varme igennem, og slet ingen plan — men at gå under den koster langt mere end den el, der spares, ved priser et par størrelsesordener over de virkelige, så planen holder sig over den. En større afstand til komforttemperaturerne giver mere plads til at spare.",
+          "min_temperature": "Det koldeste, planen lader huset komme ned på om dagen; om natten er grænsen lavere med det tilladte natfald (0,5 K, medmindre andet er valgt). Optimeringstilstanden Økonomi sænker den med yderligere 1,5 K, og et registreret åbent vindue med 1 K, når Dæmp varmen, mens et vindue er åbent er slået til, dog aldrig under 15 °C. En stærkt prissat grænse snarere end en hård begrænsning — en hård begrænsning ville give en kold morgen, som pumpen ikke kan nå at varme igennem, og slet ingen plan — men at gå under den koster langt mere end den el, der spares, ved priser et par størrelsesordener over de virkelige, så planen holder sig over den. En større afstand til komforttemperaturerne giver mere plads til at spare.",
+          "night_min_offset": "Hvor meget koldere end den koldeste acceptable temperatur huset må blive om natten. Nattens komforttemperatur er det, planen sigter efter; dette er, hvor langt den må falde. 0 holder minimum også om natten.",
           "max_temperature": "Det varmeste, planen forvarmer huset til i billige timer. Prissat mindre fast end minimum: planen kan gå lidt over den, når den varme er mere værd senere (målt op til 0,18 K ved standardkomfortvægten). En grænse, aldrig et mål: planen sigter mod komforttemperaturerne for dag og nat og kommer kun i nærheden af denne, når billige timer gør det værd at lagre varme. Den kan ikke holde varme tilbage, som huset får gratis, så et solrigt sommerværelse kan stadig drive op over den.",
           "comfort_temp_day": "Foretrukken temperatur, mens du er vågen.",
           "comfort_temp_night": "Foretrukken temperatur om natten. Hvis du sætter den en eller to grader lavere, sparer du penge, og det forbedrer som regel søvnen.",
@@ -452,8 +454,9 @@
       "min_above_target": "Mindstetemperaturen er over måltemperaturen.",
       "max_below_target": "Maksimumtemperaturen er under måltemperaturen.",
       "night_above_day": "Natttemperaturen er over dagtemperaturen.",
+      "night_below_limit": "Natttemperaturen er under det, huset må falde til om natten.",
       "day_window_empty": "Dagen ville slutte på eller før det tidspunkt, den begynder, så der slet ikke er nogen dagperiode.",
-      "comfort_outside_band": "Komforttemperaturerne for dag og nat skal ligge inden for komfortbåndet",
+      "comfort_outside_band": "Komforttemperaturen for dagen skal ligge inden for komfortbåndet, og den for natten må ikke ligge over det",
       "min_power_above_max": "Varmepumpens minimumseffekt er over dens maksimumseffekt.",
       "stored_value_out_of_range": "Uden for det interval, der normalt accepteres: {refused_fields}. Intervallet blev udvidet, så siden stadig kan gemmes — kontrollér værdien, og ret den, hvis den ser forkert ud.",
       "flow_target_needs_two_zone": "\"Fremløbstemperatur\" udledes af den egen fremløbskurve i modellen med to zoner, som denne post ikke har konfigureret. Konfigurér først modellen med to zoner, eller lad dette stå på \"Indetemperatur\".",
@@ -543,6 +546,9 @@
     },
     "comfort_band_night_above_day": {
       "message": "En komforttemperatur om natten på {night} °C ligger over dagtemperaturen på {day} °C. Modsigelser i alt: {count}."
+    },
+    "comfort_band_night_below_limit": {
+      "message": "En komforttemperatur om natten på {night} °C er under de {limit} °C, huset må falde til om natten. Modsigelser i alt: {count}."
     },
     "comfort_band_day_window_empty": {
       "message": "Opvarmningsdagen ville starte kl. {start}:00 og slutte kl. {end}:00, så der slet ikke er nogen dagperiode. Modsigelser i alt: {count}."
@@ -952,11 +958,13 @@
             "data": {
               "max_temperature": "Varmeste acceptable temperatur",
               "min_temperature": "Koldeste acceptable temperatur",
+              "night_min_offset": "Tilladt fald under minimum om natten",
               "target_temperature": "Ønsket indetemperatur"
             },
             "data_description": {
               "max_temperature": "Det varmeste, planen forvarmer huset til i billige timer. Prissat mindre fast end minimum: planen kan gå lidt over den, når den varme er mere værd senere (målt op til 0,18 K ved standardkomfortvægten). En grænse, aldrig et mål: planen sigter mod komforttemperaturerne for dag og nat og kommer kun i nærheden af denne, når billige timer gør det værd at lagre varme. Den kan ikke holde varme tilbage, som huset får gratis, så et solrigt sommerværelse kan stadig drive op over den.",
-              "min_temperature": "Det koldeste, planen lader huset komme ned på om dagen; om natten er grænsen 0,5 K lavere. Optimeringstilstanden Økonomi sænker den med yderligere 1,5 K, og et registreret åbent vindue med 1 K, når Dæmp varmen, mens et vindue er åbent er slået til, dog aldrig under 15 °C. En stærkt prissat grænse snarere end en hård begrænsning — en hård begrænsning ville give en kold morgen, som pumpen ikke kan nå at varme igennem, og slet ingen plan — men at gå under den koster langt mere end den el, der spares, ved priser et par størrelsesordener over de virkelige, så planen holder sig over den. En større afstand til komforttemperaturerne giver mere plads til at spare.",
+              "min_temperature": "Det koldeste, planen lader huset komme ned på om dagen; om natten er grænsen lavere med det tilladte natfald (0,5 K, medmindre andet er valgt). Optimeringstilstanden Økonomi sænker den med yderligere 1,5 K, og et registreret åbent vindue med 1 K, når Dæmp varmen, mens et vindue er åbent er slået til, dog aldrig under 15 °C. En stærkt prissat grænse snarere end en hård begrænsning — en hård begrænsning ville give en kold morgen, som pumpen ikke kan nå at varme igennem, og slet ingen plan — men at gå under den koster langt mere end den el, der spares, ved priser et par størrelsesordener over de virkelige, så planen holder sig over den. En større afstand til komforttemperaturerne giver mere plads til at spare.",
+              "night_min_offset": "Hvor meget koldere end den koldeste acceptable temperatur huset må blive om natten. Nattens komforttemperatur er det, planen sigter efter; dette er, hvor langt den må falde. 0 holder minimum også om natten.",
               "target_temperature": "Husets referencetemperatur: termostat-entiteten (climate) viser og indstiller den. Selve planen sigter mod komforttemperaturerne for dag og nat nedenfor og afviger kun fra dem for at undgå dyre timer. Den skal ligge mellem den koldeste og den varmeste acceptable temperatur."
             }
           },
@@ -2210,8 +2218,9 @@
       "min_above_target": "Mindstetemperaturen er over måltemperaturen.",
       "max_below_target": "Maksimumtemperaturen er under måltemperaturen.",
       "night_above_day": "Natttemperaturen er over dagtemperaturen.",
+      "night_below_limit": "Natttemperaturen er under det, huset må falde til om natten.",
       "day_window_empty": "Dagen ville slutte på eller før det tidspunkt, den begynder, så der slet ikke er nogen dagperiode.",
-      "comfort_outside_band": "Komforttemperaturerne for dag og nat skal ligge inden for komfortbåndet",
+      "comfort_outside_band": "Komforttemperaturen for dagen skal ligge inden for komfortbåndet, og den for natten må ikke ligge over det",
       "partload_derate_above_limit": "Dette COP-tab er for stejlt til effektbåndet: den leverede varme ville falde, når effekten stiger mod maksimum. Hold det under bånd / (bånd + maksimal effekt), hvor bånd er maksimum minus minimum effekt: under 0,44 for en pumpe på 1-5 kW, under 0,16 for en på 4-5 kW.",
       "min_power_above_max": "Varmepumpens minimumseffekt er over dens maksimumseffekt.",
       "stored_value_out_of_range": "Uden for det interval, der normalt accepteres: {refused_fields}. Intervallet blev udvidet, så siden stadig kan gemmes — kontrollér værdien, og ret den, hvis den ser forkert ud.",
@@ -2570,12 +2579,36 @@
       "description": "Anti-legionella-cyklussen skulle have kørt for {overdue_days} dag(e) siden, men varmepumpen rapporterer en driftstilstand, der slet ikke laver varmt vand, så planen har ingen steder at lægge cyklussen og planlægger den ikke. Intet ændres på dine vegne: varmt vand planlægges aldrig i en tilstand, pumpen ikke kan levere, fordi det ville love vand, som hardwaren nægter at opvarme. Tanken desinficeres simpelthen ikke, mens pumpen forbliver i denne tilstand. Skift pumpen til en tilstand, der inkluderer varmt vand, eller slå desinfektionscyklussen fra, hvis det er bevidst. Den kører normalt hver {interval_days}. dag, og denne meddelelse forsvinder, så snart en cyklus igen kan planlægges."
     },
     "dhw_legionella_overdue": {
-      "title": "Varmt vand er ikke blevet desinficeret i {days} dage",
-      "description": "Ingen anti-legionella-cyklus er blevet bekræftet ved temperatur i {days} dage mod et interval på {interval_days} dage, så tanken desinficeres ikke. Cyklussen forsøges igen cirka en dag efter hvert forsøg, der falder for kort. Hvis tanken aldrig bliver varm nok, er en elpatron, der tager de sidste par grader, eller en desinfektionstemperatur, som dette system faktisk kan holde, det sædvanlige svar; hvis tankens temperatursensor er holdt op med at rapportere, kan intet bekræfte en cyklus, før den gør. Denne meddelelse forsvinder af sig selv, så snart en cyklus observeres ved temperatur."
+      "title": "Ingen desinfektion af det varme vand bekræftet i {days} dage",
+      "description": "Den seneste bekræftede cyklus var for {days} dage siden, mod et interval på {interval_days} dage. Cyklussen forsøges igen cirka et døgn efter hvert forsøg, der ikke rækker, eller efter et helt interval, hvor tanken holdt op med at blive varmere; en særskilt meddelelse siger, hvad der afsluttede det seneste. Hvor slukketidsrum ikke giver pumpen et sammenhængende tidsrum, der er langt nok til at holde temperaturen, planlægges ingen cyklus, før der åbner sig et: forkort slukketidsrummene. Det samme gælder, mens varmepumpen er i en tilstand uden varmt vand. I streng kulde kan en tank, der også opvarmer huset, forblive for kold, fordi varmen til huset tager alt, hvad varmepumpen kan levere: pumpen er ikke stærk nok til begge dele, og cyklussen gennemføres, når det bliver mildere. Hvis tankens temperatursensor er holdt op med at rapportere, kan intet bekræfte en cyklus, før den gør. Meddelelsen forsvinder, når en cyklus er bekræftet."
+    },
+    "dhw_legionella_overdue_never": {
+      "title": "Ingen desinfektion af det varme vand bekræftet endnu",
+      "description": "Optimeringen har ikke set tanken ved desinfektionstemperaturen, siden den begyndte at tælle for {days} dage siden, mod et interval på {interval_days} dage. Tanken kan have været så varm tidligere; der er ingen oplysning om det. Hvor slukketidsrum ikke giver pumpen et sammenhængende tidsrum, der er langt nok til at holde temperaturen, planlægges ingen cyklus, før der åbner sig et: forkort slukketidsrummene. Det samme gælder, mens varmepumpen er i en tilstand uden varmt vand. I streng kulde kan en tank, der også opvarmer huset, forblive for kold, fordi varmen til huset tager alt, hvad varmepumpen kan levere: pumpen er ikke stærk nok til begge dele, og cyklussen gennemføres, når det bliver mildere. Cyklussen planlægges og forsøges, indtil en er bekræftet, og så forsvinder meddelelsen."
     },
     "dhw_legionella_unreachable": {
       "title": "Varmt vand når ikke desinfektionstemperaturen",
       "description": "Anti-legionella-cyklussen kørte, men tanken nåede kun {reached} °C mod de {target} °C, den blev bedt om, så vandet desinficeres ikke. Varmepumper kan ofte ikke selv få en tank så varm; det sædvanlige svar er en elpatron, der tager de sidste par grader, eller at sænke desinfektionstemperaturen til noget, dette system faktisk kan holde. Indtil da forsøges cyklussen igen cirka en dag senere i stedet for ved hver plan. Denne meddelelse forsvinder af sig selv, så snart en cyklus når temperaturen."
+    },
+    "dhw_legionella_unreachable_stopped": {
+      "title": "Varmepumpen stoppede før desinfektionstemperaturen",
+      "description": "Optimeringen blev ved med at bede om varmt vand i {hours} timer, men tanken holdt op med at blive varmere ved {reached} °C, under {target} °C, så optimeringen afsluttede cyklussen. Ingen desinfektion blev bekræftet. Tjek pumpens egen højeste varmtvandstemperatur. Hvis pumpen ikke kan mere, er dens eget desinfektionsprogram, en elpatron til de sidste grader eller en desinfektionstemperatur, den kan nå, mulighederne. Cyklussen forsøges igen efter et helt interval, da endnu en dag ikke ville ændre det. Meddelelsen forsvinder, når en cyklus er bekræftet."
+    },
+    "dhw_legionella_unreachable_moved": {
+      "title": "Desinfektionscyklussen sluttede før tid",
+      "description": "Cyklussen sluttede ved {reached} °C, før {target} °C, fordi der ikke længere blev bedt om varmt vand: planen gik videre, eller en afbrydelse, en fejl eller pumpens tilstand stoppede den. Ingen desinfektion blev bekræftet. Intet skal ændres alene af den grund: cyklussen forsøges igen. Meddelelsen forsvinder, når en cyklus er bekræftet."
+    },
+    "dhw_legionella_unreachable_bound": {
+      "title": "Desinfektionscyklussen nåede ikke at blive færdig",
+      "description": "Tanken blev stadig varmere, da cyklussen nåede sin grænse på {hours} timer. Den kom til {reached} °C af {target} °C, og ingen desinfektion blev bekræftet. Mindre forbrug af varmt vand, mens cyklussen kører, eller en elpatron til de sidste grader gør den kortere. Cyklussen forsøges igen om cirka et døgn. Meddelelsen forsvinder, når en cyklus er bekræftet."
+    },
+    "dhw_legionella_unreachable_programme_off": {
+      "title": "Pumpens eget desinfektionsprogram slog fra",
+      "description": "Pumpens desinfektionskontakt {entity_id} gik selv tilbage til fra, mens cyklussen kørte, og tanken nåede {reached} °C af {target} °C. Ingen desinfektion blev bekræftet. Optimeringen slår den ikke til igen mod pumpen. Tjek pumpens indstillinger for programmet, og om det kun kører i bestemte tilstande. Cyklussen forsøges igen om cirka et døgn. Meddelelsen forsvinder, når en cyklus er bekræftet."
+    },
+    "dhw_legionella_unreachable_max_outlet": {
+      "title": "Varmepumpens maksimale fremløbstemperatur er under desinfektionstemperaturen",
+      "description": "Anti-legionella-cyklussen kørte, og tanken nåede {reached} °C af {target} °C, mens varmepumpens indstilling for maksimal fremløbstemperatur er {max_outlet} °C, så ingen desinfektion blev bekræftet. Hæv indstillingen for maksimal fremløbstemperatur, hvis pumpen kan nå højere, brug pumpens eget desinfektionsprogram eller en elpatron til de sidste grader, eller sænk desinfektionstemperaturen til noget, pumpen kan nå. Cyklussen forsøges igen efter et helt interval, da endnu en dag ikke ville ændre det. Meddelelsen forsvinder, når en cyklus er bekræftet."
     },
     "dhw_legionella_off_step": {
       "title": "Desinfektionstemperaturen ligger mellem trinene for setpunktet for varmt vand",
@@ -2636,6 +2669,10 @@
     "comfort_band_contradiction_night_above_day": {
       "title": "Dine komforttemperaturer modsiger hinanden",
       "description": "En komforttemperatur om natten på {night} °C ligger over dagtemperaturen på {day} °C. Modsigelser i alt: {count}. Indtil version 5.1.7 løb termostatkortets temperaturskyder én grad forbi den varmeste acceptable temperatur og gemte det, den fik, så et enkelt tryk på dens øverste hak kunne gemme et mål over loftet. Intet er i stykker — optimeringen prissætter disse grænser frem for at håndhæve dem, så planen fortsætter med at køre uden nødvendigvis at bryde komfortbåndet. Intet er heller ændret for dig: hvilket af de to tal der er det forkerte, er op til dig at sige. Ret dem under temperaturindstillingerne, så forsvinder denne meddelelse ved næste cyklus."
+    },
+    "comfort_band_contradiction_night_below_limit": {
+      "title": "Dine komforttemperaturer modsiger hinanden",
+      "description": "En komforttemperatur om natten på {night} °C er under de {limit} °C, huset må falde til om natten. Modsigelser i alt: {count}. Intet er heller ændret for dig: hvilket af de to tal der er det forkerte, er op til dig at sige. Ret dem under temperaturindstillingerne, så forsvinder denne meddelelse ved næste cyklus."
     },
     "comfort_band_contradiction_day_window_empty": {
       "title": "Dine komforttemperaturer modsiger hinanden",
