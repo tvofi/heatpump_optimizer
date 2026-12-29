@@ -1,7 +1,8 @@
 {
-  "state": "claimed",
+  "state": "failed",
   "worker": "cloud-1",
   "worker_conv": "0ab653ab721f8e055cab253138a3eb8b",
-  "updated_at": "2026-12-28T22:01:17Z",
-  "note": "dispatched"
+  "pushed_refs": [],
+  "updated_at": "2026-12-29T09:19:54Z",
+  "note": "MUTATION TABLE INCONCLUSIVE (baseline red, 0 files pinned): Stage A failed features_actuation.py:7041 (_store_admitted), features_inputs.py (ConfigEntryNotReady slab), finite_boundary.py (_resume_h, peak_threshold_kw); Stage B failed features.py (_clear_additive_learners)"
 }
