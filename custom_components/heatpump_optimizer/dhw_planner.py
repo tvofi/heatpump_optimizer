@@ -267,7 +267,7 @@ class _DhwLegionellaPlan(NamedTuple):
 
 @dataclass(frozen=True)
 class DhwPlan:
-    """The 14 keys ``_build_dhw_requirements`` already returns.
+    """The 13 keys ``_build_dhw_requirements`` already returns.
 
     Assembled at that method's ``return`` — not a state object threaded
     through the planner. Fields are exactly the published dict's keys.

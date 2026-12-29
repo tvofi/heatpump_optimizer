@@ -1991,6 +1991,91 @@ def _money_pins() -> dict[str, bool]:
     }
 
 
+def _batch_k_pins() -> dict[str, bool]:
+    """Kill the 10 remaining Batch K mutation sites (dhw_learning, plan_step, thermal_learning)."""
+    import asyncio, math
+    from types import SimpleNamespace
+    from heatpump_optimizer import dhw_learning as dl, plan_step as ps, thermal_learning as tl
+    from heatpump_optimizer.thermal_model import ThermalParameters
+
+    out: dict[str, bool] = {}
+
+    # 1. dhw_learning.py:316 BOOLOP + 319 RETURN_DEL
+    sc_none = dl.StandbyCooling(lambda: SimpleNamespace(dhw_cooling_rate=0.5), lambda **_k: None, lambda: None)
+    r_none = sc_none.superseded({"cooling_configured": 0.5, "cooling_tank_volume": 200.0})
+    out["dhw_learning.superseded returns exact False when tank_volume is None"] = (r_none is False)
+
+    # 2. dhw_learning.py:931 GUARD_OFF
+    calls: list[str] = []
+    async def _wait():
+        calls.append("wait")
+    spy_dhw = SimpleNamespace(async_wait_for_read=_wait)
+    asyncio.run(dl.async_wait_for_dhw_keys(spy_dhw, {"unrelated"}))
+    no_wait = not calls
+    asyncio.run(dl.async_wait_for_dhw_keys(spy_dhw, {"dhw_tank_volume"}))
+    out["dhw_learning.async_wait_for_dhw_keys skips unrelated keys"] = (no_wait and calls == ["wait"])
+
+    # 3. plan_step.py:110 CONST + 134 CMP_BOUND (both sites)
+    top = datetime(2026, 1, 5, 10, 0, tzinfo=UTC)
+    starts = [top + timedelta(minutes=15 * i) for i in range(9)]
+    series = [12.0, 12.0, 12.0, 12.0, 14.0, 14.0, 14.0, 14.0, 14.0]
+    got = ps.hold_current_hour(list(series), starts, 10.0, decay_hours=ps.OUTDOOR_ANCHOR_TAU_HOURS)
+    got_short = ps.hold_current_hour(list(series[:5]), starts[:4], 10.0, decay_hours=ps.OUTDOOR_ANCHOR_TAU_HOURS)
+    out["plan_step.hold_current_hour decay boundary & tau=6h"] = (
+        got[:4] == [10.0] * 4
+        and abs(got[4] - (14.0 - 2.0 * math.exp(-1.0 / 6.0))) < 1e-12
+        and abs(got[8] - (14.0 - 2.0 * math.exp(-2.0 / 6.0))) < 1e-12
+        and got_short == [10.0] * 4 + [14.0]
+    )
+
+    # 4. thermal_learning.py:166 GUARD_OFF
+    t_calls: list[str] = []
+    async def _t_wait():
+        t_calls.append("wait")
+    spy_tl = SimpleNamespace(store=SimpleNamespace(async_wait_for_read=_t_wait))
+    asyncio.run(tl.async_wait_for_keys(spy_tl, {"unrelated"}))
+    t_no = not t_calls
+    asyncio.run(tl.async_wait_for_keys(spy_tl, {"window_area"}))
+    out["thermal_learning.async_wait_for_keys skips unrelated keys"] = (t_no and t_calls == ["wait"])
+
+    # 5. thermal_learning.py:173 GUARD_OFF
+    tp = ThermalParameters()
+    buf_calls: list[float] = []
+    async def _noop_save():
+        pass
+    spy_edit = SimpleNamespace(
+        _ports=SimpleNamespace(params=lambda: tp, config=lambda: SimpleNamespace()),
+        reset_buffer=lambda v: buf_calls.append(v),
+        async_save=_noop_save,
+    )
+    asyncio.run(tl.async_apply_param_edit(spy_edit, tp, {}))
+    no_buf = not buf_calls
+    asyncio.run(tl.async_apply_param_edit(spy_edit, tp, {tl.CONF_BUFFER_COOLING_RATE: 0.25}))
+    out["thermal_learning.async_apply_param_edit resets buffer iff key present"] = (no_buf and buf_calls == [0.25])
+
+    # 6. thermal_learning.py:191 CLAMP_DROP
+    ap_stub = SimpleNamespace(
+        _ports=SimpleNamespace(params=lambda: tp),
+        solar_aperture={"n": 0.0, "mx": 0.0, "my": 0.0, "cov": 0.0, "var": 0.0, "scale": 1.0},
+    )
+    tl._restore_solar_aperture(ap_stub, {
+        "solar_aperture": {"n": 20.0, "scale": 99.0},
+        tl.SOLAR_APERTURE_ANCHOR_KEY: tl._solar_aperture_product(tp),
+    })
+    out["thermal_learning._restore_solar_aperture clamps scale"] = (
+        ap_stub.solar_aperture["scale"] == tl.SOLAR_APERTURE_MAX
+    )
+
+    # 7. thermal_learning.py:196 GUARD_OFF
+    cop_stub = SimpleNamespace(
+        _ports=SimpleNamespace(config=lambda: {"cop_learning_enabled": False}),
+    )
+    out["thermal_learning._cop_load_key returns None when learns_cop is False"] = (
+        tl._cop_load_key(cop_stub, {tl.COP_STORE_KEY: 1.1}, tp) is None
+    )
+    return out
+
+
 def _hold_hour_pins() -> dict[str, bool]:
     """plan_step.hold_current_hour's guard and both bounds (D17-s2-02)."""
     from heatpump_optimizer.plan_step import hold_current_hour as hold
@@ -8562,6 +8647,8 @@ def main() -> int:
         R.check(name, ok)
     for name, ok in _money_pins().items():
         R.check(f"R11-D3-PINS-money {name}", ok)
+    for name, ok in _batch_k_pins().items():
+        R.check(f"R12-BATCH-K {name}", ok)
     for name, ok in _hold_hour_pins().items():
         R.check(f"R11-SEAM-inputs-freshness hold_current_hour: {name}", ok)
     for name, ok in _cycle_reporting_pins().items():

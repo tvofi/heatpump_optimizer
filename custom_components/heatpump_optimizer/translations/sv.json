@@ -919,7 +919,7 @@
               "frost_hold": "På som standard; verkar bara när en strömbrytare för värmepumpen är konfigurerad. Vid ett vilosteg under tröskeln nedan, eller medan utomhusvärdet är inaktuellt eller saknas (utan utomhusgivare: väderprognosen), lämnas strömbrytaren på, och slås på igen om den visar av, så att pumpen kan avfrosta och skydda sig själv; den slås av igen när värdet är 1 K över tröskeln. Med Styrning av pumpens uppgift på Styrning hålls rumsvärmens börvärde på pumpens eget minimum; annars går pumpen på sin egen kurva medan den hålls, vilket kan använda energi som planen inte prissätter, och inlärningen pausar för de körningarna (för hela hållningen utan effektgivare). Stäng av för att fortsätta slå av pumpen vid vilosteg. Varning: avstängt kan pumpen vara av i timmar när det fryser ute, och värmepumpen och vattenfyllda rör kan frysa sönder.",
               "frost_hold_below_c": "Utomhustemperaturen under vilken ett vilosteg håller pumpen på. +2 °C som standard.",
               "space_setpoint_power_feedback": "På som standard. Verkar bara med Styrning av pumpens uppgift på Styrning, enheten Framlednings- eller Returtemperatur och en effektgivare för värmepumpen; annars ändras ingenting. Under drift hålls vattenbörvärdet vid den reglerade temperaturen (retur vid Retur, framledning vid Framledning; oläst framledning stänger av slingan) plus en sensoroffset i minnet (inom ±1,5 K) plus 1 K per kW som den uppmätta förbrukningen ligger under planerad nivå (minst 10 % över lägsta effekt, summerat med varmvatten på ett delat tvåbenssteg), begränsat till 0,3 K under denna temperatur samt av tak- och styrenhetsgränserna. En stoppad pump begär startlyftet i 5 minuter innan den faller tillbaka till det öppna värdet. Av låter börvärdet följa enbart den planerade effekten: inkommande vatten plus höjningen vid lägsta effekt, stigande till taket för värmeframledningen vid full effekt. Krav på styrenheten: dess värmehysteres högst höjningen (0,5 K på till exempel en Luxtronik), annars startas inte en stoppad kompressor; dess lägsta returmål under returen under eldningssäsongen; dess integration läser den minst var 10:e minut och återställer värmeläget efter en omstart av styrenheten, eftersom en styrenhet kan släppa det som satts när den inte läses (ett Luxtronik Smart Home Interface till exempel släpper alla satta värden efter 600 s utan åtkomst); och inget annat verktyg skriver samma register (en Luxtronik till exempel kastar då skrivningar tyst).",
-              "space_setpoint_low_limit_entity": "Valfri. En temperaturgivare som rapporterar det lägsta värde styrenheten tar emot för börvärdesentiteten ovan (till exempel en Luxtronik via ha-luxtronik-shi: \"Temperature: return target minimum\", ingång 10104). Med den skickar Följ planerad effekt efter uppmätt förbrukning aldrig ett värde under det, i stället för att hitta gränsen först när styrenheten kapar en skrivning. Används även av Frostskydd (höjer det hållna rumsbörvärdet till den här nedre gränsen).",
+              "space_setpoint_low_limit_entity": "Valfri. En temperaturgivare som rapporterar det lägsta värde styrenheten tar emot för börvärdesentiteten ovan (till exempel en Luxtronik via ha-luxtronik-shi: \"Temperature: return target minimum\", ingång 10104). Med den håller Följ planerad effekt efter uppmätt förbrukning sig på eller över det under drift och höjer det stoppade start-hold-lyftet till det utan att gå över det öppna värdet, i stället för att hitta gränsen först när styrenheten kapar en skrivning. Används även av Frostskydd (höjer det hållna rumsbörvärdet till den här nedre gränsen).",
               "space_setpoint_high_limit_entity": "Valfri. En temperaturgivare som rapporterar det högsta värde styrenheten tar emot för börvärdesentiteten ovan (till exempel en Luxtronik via ha-luxtronik-shi: \"Temperature: return limit\", ingång 10103). Inget framledningsbörvärde över det skrivs: Följ planerad effekt efter uppmätt förbrukning, en boost och varje uppvärmningssteg håller sig under det, i stället för att hitta gränsen först när styrenheten kapar en skrivning. Med ett högsta börvärde inskrivet nedan också gäller det lägre av de två; lämnas den tom ändras ingenting.",
               "space_setpoint_high_limit_c": "Valfritt. Det högsta värde pumpen tar emot för börvärdesentiteten ovan, där det är lägre än entitetens eget maximum. Inget framledningsbörvärde över det skrivs, inte heller vid en boost. Med en givare för högsta börvärde också gäller det lägre av de två. Lämnas det tomt gäller entitetens eget maximum."
             }
@@ -1389,7 +1389,7 @@
       },
       "building_preset": {
         "title": "Hustyp och värmesystem",
-        "description": "Beskriv huset — vad det är byggt av, ungefär när det byggdes, grunden, uppvärmd yta och hur varje våning värms — så räknas den termiska modellens värden ut åt dig. Det är bara startvärden — den självlärande modellen finjusterar dem utifrån hur ditt hus faktiskt beter sig, så de behöver inte vara exakta. Lämna av om du har riktiga värden från en energideklaration och hellre matar in dem själv på sidan för den termiska modellen.",
+        "description": "Beskriv huset — vad det är byggt av, ungefär när det byggdes, grunden, uppvärmd yta och hur varje våning värms — så räknas den termiska modellens värden ut åt dig. Det är bara startvärden — den självlärande modellen finjusterar dem utifrån hur ditt hus faktiskt beter sig, så de behöver inte vara exakta. Lämna av om du har riktiga värden från en energideklaration och hellre matar in dem själv på sidan för den termiska modellen.\n\n{learned_note}",
         "data": {
           "after_save": "Efter sparande"
         },
@@ -1435,16 +1435,16 @@
             },
             "data_description": {
               "rain_heat_loss_multiplier": "Extra värmeförlust när det regnar. 1,0 betyder att regn inte spelar någon roll.",
-              "solar_heat_gain_coefficient": "0,6 är typiskt för modern treglasruta. Högre värde ger mer gratis värme soliga dagar.",
+              "solar_heat_gain_coefficient": "0,6 är typiskt för modern treglasruta. Högre värde ger mer gratis värme soliga dagar. När solinlärning är påslagen startar en ändring om den inlärda solfaktorn från det nya värdet.",
               "wind_sensitivity_factor": "Hur mycket extra värme huset förlorar per m/s vind. Höj den om huset märkbart kyls ned blåsiga dagar, så förvärmer optimeringen i förväg.",
-              "window_area": "Kvadratmeter glas som får direkt sol. Används för att förutse gratis solvärme."
+              "window_area": "Kvadratmeter glas som får direkt sol. Används för att förutse gratis solvärme. När solinlärning är påslagen startar en ändring om den inlärda solfaktorn från det nya värdet."
             }
           }
         }
       },
       "thermal_model": {
         "title": "Termisk modell (expert)",
-        "description": "Råvärdena bakom den termiska modellen, som annars bara efterfrågas vid installationen. Ett tomt fält behåller sitt nuvarande värde och sparas aldrig, så ett enzonshus förblir enzons. Tvåzonsvärdena finns på sidan Tvåzonsmodell: med Tvåzonsmodell satt till Automatiskt slår sparandet av ett zonvärde på tvåzonsmodellen, och På eller Av tvingar den åt endera hållet.\n\n{preset_warning}",
+        "description": "Råvärdena bakom den termiska modellen, som annars bara efterfrågas vid installationen. Ett tomt fält behåller sitt nuvarande värde och sparas aldrig, så ett enzonshus förblir enzons. Tvåzonsvärdena finns på sidan Tvåzonsmodell: med Tvåzonsmodell satt till Automatiskt slår sparandet av ett zonvärde på tvåzonsmodellen, och På eller Av tvingar den åt endera hållet.\n\n{preset_warning}\n\n{learned_note}",
         "data": {
           "house_thermal_mass": "Husets termiska massa (kWh/°C)",
           "house_heat_loss_coefficient": "Värmeförlustkoefficient (kW/°C)",
@@ -1463,10 +1463,10 @@
         },
         "data_description": {
           "house_thermal_mass": "Hur mycket värme rumsluften, inredningen och den lätta stommen lagrar per grad — ungefär 0,02 kWh/°C per m² uppvärmd yta för ett trähus, 0,05 eller mer för sten. I ett hus med golvvärme räknas det tunga golvet och den värmda plattan separat under Plattans termiska massa, så den här siffran ensam är inte hela byggnaden. I ett radiatorhus med en zon läggs i stället det tunga golvet till den här siffran, eftersom radiatorkretsen själv nästan inte rymmer någon värme. Ett tvåzonshus anger varje vånings massa på sidan \"Tvåzonsmodell\" i stället, så det här fältet visas bara för en zon.",
-          "house_heat_loss_coefficient": "Hur snabbt huset förlorar värme per grads skillnad mot uteluften. Multiplicera med skillnaden inne-ute för effektbehovet: 0,25 kW/°C vid 20 graders skillnad ger ungefär 5 kW.",
+          "house_heat_loss_coefficient": "Hur snabbt huset förlorar värme per grads skillnad mot uteluften. Multiplicera med skillnaden inne-ute för effektbehovet: 0,25 kW/°C vid 20 graders skillnad ger ungefär 5 kW. Om du ändrar den förankras den inlärda värmeförlustfaktorn om efter insamlad evidens (litar på det nya värdet utan evidens och behåller den uppmätta förlusten när evidens finns), här och i set_thermal_parameters.",
           "slab_thermal_mass": "Värme som lagras per grad i det som värmen levereras genom: betongplattan i ett golvvärmt hus — bufferten som gör att golvvärmen kan stängas av under pristoppar — eller, med radiatorer, vattnet och stålet i radiatorkretsen, som är långt mindre. Ett radiatorhus på 100 m² hamnar kring 0,2 kWh/°C, en värmd platta av samma storlek kring 10.",
           "slab_heat_transfer": "Hur snabbt värmen går från det lagret ut i rummet. Lägre värden innebär ett trögt golv som måste laddas längre i förväg. En radiatorkrets är snabbare trots att dess värde är lägre, eftersom den rymmer mycket mindre värme: ungefär 0,2 för 100 m², mot ungefär 1 för ett golv av samma storlek.",
-          "heat_pump_cop_nominal": "Enheter värme per enhet el under normala förhållanden. Se databladet; 3 till 4 är vanligt för luft/vatten, 4 till 5 för bergvärme.",
+          "heat_pump_cop_nominal": "Enheter värme per enhet el under normala förhållanden. Se databladet; 3 till 4 är vanligt för luft/vatten, 4 till 5 för bergvärme. Utan en COP-tabell startar en ändring om den inlärda COP-faktorn från det nya värdet.",
           "heat_pump_max_power": "Eleffekt vid full drift. Sätter taket för hur mycket billig el som kan lagras per timme.",
           "heat_pump_min_power": "Lägsta eleffekt pumpen klarar utan att börja starta och stanna.",
           "heat_pump_max_outlet_temp": "Det varmaste vatten pumpen levererar. En varmvattenladdning går långsammare när tanken närmar sig den och stannar där; lämna tomt om okänt.",
@@ -1747,7 +1747,7 @@
       },
       "hot_water_tank": {
         "title": "Varmvattentank och inlopp",
-        "description": "Tankstorlek, kallvatten och avancerad varmvatteninlärning.",
+        "description": "Tankstorlek, kallvatten och avancerad varmvatteninlärning.\n\n{learned_note}",
         "data": {
           "after_save": "Efter sparande"
         },
@@ -1766,7 +1766,7 @@
             "data_description": {
               "dhw_cooling_rate": "Hur snabbt beredaren svalnar när ingen använder varmvatten, mätt vid 45 °C i ett 20-gradigt rum. Detta är bara en startpunkt: integrationen mäter beredarens faktiska avsvalning och justerar värdet automatiskt. En beredare som håller värmen väl kan laddas längre i förväg, så att mer av uppvärmningen hamnar på billiga timmar. Ändrar du värdet börjar inlärningen om från det nya värdet.",
               "dhw_daily_consumption": "Ungefär hur många liter varmvatten hushållet använder per dygn. Används för att räkna ut hur mycket som behöver lagras före varje period.",
-              "dhw_tank_volume": "Liter. En större beredare lagrar mer billig el och kan hoppa över fler dyra timmar.",
+              "dhw_tank_volume": "Liter. En större beredare lagrar mer billig el och kan hoppa över fler dyra timmar. Om du ändrar den startar den inlärda tankförlusten om från det inställda värdet.",
               "shower_flow_lpm": "Ditt duschmunstyckes flöde. Används bara för att räkna om tankens innehåll till duschminuter på sensorn \"Varmvatten blandat\"."
             }
           },
@@ -1952,7 +1952,7 @@
       },
       "thermal_model_zones": {
         "title": "Tvåzonsmodell",
-        "description": "Zonuppdelning, värmeöverföring mellan våningar och solorientering.\n\n{preset_warning}",
+        "description": "Zonuppdelning, värmeöverföring mellan våningar och solorientering.\n\n{preset_warning}\n\n{learned_note}",
         "data": {
           "after_save": "Efter sparande"
         },
@@ -1980,9 +1980,9 @@
             },
             "data_description": {
               "inter_zone_heat_transfer": "Hur mycket värme som vandrar mellan planen. Högre värde innebär att värme till ett plan också värmer det andra, typiskt vid öppen trappa.",
-              "lower_floor_heat_loss": "Endast tvåzonssystem. Hur snabbt nedre planet förlorar värme per grads skillnad mot uteluften.",
+              "lower_floor_heat_loss": "Endast tvåzonssystem. Hur snabbt nedre planet förlorar värme per grads skillnad mot uteluften. Om du ändrar den förankras den inlärda värmeförlustfaktorn och zonkvoten om efter insamlad evidens (litar på det nya värdet utan evidens och behåller den uppmätta förlusten när evidens finns).",
               "lower_floor_thermal_mass": "Endast tvåzonssystem. Värme som lagras per grad i det golvvärmda nedre planet.",
-              "upper_floor_heat_loss": "Endast tvåzonssystem. Hur snabbt övre planet förlorar värme per grads skillnad mot uteluften.",
+              "upper_floor_heat_loss": "Endast tvåzonssystem. Hur snabbt övre planet förlorar värme per grads skillnad mot uteluften. Om du ändrar den förankras den inlärda värmeförlustfaktorn och zonkvoten om efter insamlad evidens (litar på det nya värdet utan evidens och behåller den uppmätta förlusten när evidens finns).",
               "upper_floor_thermal_mass": "Endast tvåzonssystem. Värme som lagras per grad i det radiatorvärmda övre planet. Oftast mycket lägre än plattan, så zonen reagerar snabbare."
             }
           },
@@ -1995,7 +1995,7 @@
             },
             "data_description": {
               "radiator_power_fraction": "Gäller endast tvåzonssystem. 0 betyder att all värme går till golvplattan, 1 att allt går till radiatorerna. 0,4 betyder 40 procent till radiatorer.",
-              "solar_orientation_factor": "Hur väl fönstren möter solen över dagen. 1,0 passar mest södervända fönster; sänk för öster- eller västerläge som bara får sol en del av dagen.",
+              "solar_orientation_factor": "Hur väl fönstren möter solen över dagen. 1,0 passar mest södervända fönster; sänk för öster- eller västerläge som bara får sol en del av dagen. När solinlärning är påslagen startar en ändring om den inlärda solfaktorn från det nya värdet.",
               "upper_floor_area_ratio": "Andel av total golvyta som ligger på övre planet. 0,5 betyder att planen är lika stora."
             }
           }
