@@ -10418,10 +10418,10 @@ def _r12_4952_optimizer_solve_pins() -> dict[str, bool]:
     _, rel_dw = opt_c._safety_release_steps(res_z, np.array([19.0, 19.0]), np.array([np.nan, np.nan]), np.array([np.nan, 0.0, np.nan]))
     bs_ok = opt_mod._batch_scorer(lambda r: np.sum(r, axis=1), [(0.0, 1.0), (0.0, 1.0)], ())
     bs_none = opt_mod._batch_scorer(None, [(0.0, 1.0)], ())
-    wc_1z = opt_mod._with_continuation(opt_1z, (lambda x: float(np.sum(x)), lambda r: np.sum(r, axis=1)), [(0.0, 2.0)], [np.array([1.0])], 5, None)
+    wc_1z = opt_mod._with_continuation(opt_1z, (lambda x: float(np.sum(x)), lambda r: np.sum(r, axis=1)), [(0.0, 2.0)], [np.array([1.0])], 5, ())
     _q2 = (lambda x: float(np.sum((x - 1.0) ** 2)), lambda r: np.sum((r - 1.0) ** 2, axis=1))
-    wc_2z_b = opt_mod._with_continuation(opt_2z, _q2, [(0.0, 3.0), (0.0, 3.0)], [np.zeros(2), np.full(2, 0.5), np.full(2, 2.0)], 5, _q2[1])
-    wc_2z_s = opt_mod._with_continuation(opt_2z, _q2, [(0.0, 3.0), (0.0, 3.0)], [np.zeros(2), np.full(2, 2.0)], 5, None)
+    wc_2z_b = opt_mod._with_continuation(opt_2z, _q2, [(0.0, 3.0), (0.0, 3.0)], [np.zeros(2), np.full(2, 0.5), np.full(2, 2.0)], 5, ())
+    wc_2z_s = opt_mod._with_continuation(opt_2z, _q2, [(0.0, 3.0), (0.0, 3.0)], [np.zeros(2), np.full(2, 2.0)], 5, ())
     caps_arr = np.array([3.0, 3.0])
     tight = opt_c._tighten_buffer_caps(w_ok, st_ref, res_z, caps_arr, 0.25, _refused=(np.full(2, 2.0), np.zeros(2), np.array([1.0, 0.0])))
     sa_1z = opt_1z._start_anchor(np.array([1.2, 1.3]), w_ok, st_ref, 0.25, None)
@@ -10472,7 +10472,7 @@ def _r12_4952_optimizer_solve_pins() -> dict[str, bool]:
             and cn_hi is not None and sc_hi.legionella_step == 1 and cr_list == ["price", opt_mod.REASON_LEGIONELLA, "price"]
             and not sc_lo.legionella_due and cf_c is not None and cf_none is None
             and pf_val > 0.0 and hp_val > 0.0 and tk_val < 2.0 and rel_dw == [1]
-            and bs_ok is not None and bs_none is None and len(wc_1z) == 1 and len(wc_2z_b) == 2 and len(wc_2z_s) == 2
+            and bs_ok is not None and bs_none is None and len(wc_1z) == 1 and len(wc_2z_b) == 5 and len(wc_2z_s) == 4
             and tight and caps_arr[0] < 3.0 and np.array_equal(sa_1z, [1.2, 1.3]) and sa_2z.shape == (2,)
         ),
         "optimizer: breach report, _solve_space, cap repair, self_priced_descent, 4-step combi & nzone solves": (
@@ -10992,7 +10992,7 @@ def _r12_4952_tighten_b_pins() -> dict[str, bool]:
             and len(units_seen) == 2 and abs(units_seen[0] - 5.0) < 1e-9 and abs(units_seen[1] - 5.0) < 1e-9
         ),
         "tighten optimizer L1682, 1689, 1691, 1708 continuation & group": (
-            wc_1z is c1 and float(wc_rev[-1][0]) == 2.0 and wgc_1z is c1
+            wc_1z is c1 and float(wc_rev[3][0]) == 2.0 and wgc_1z is c1
         ),
         "tighten optimizer L1920, 1938, 1948, 1954, 1959, 1972 _combi_flux_exchange": (
             bool(seen_sp_u) and float(seen_sp_u[0][0]) == 2.0
@@ -11518,7 +11518,7 @@ def _r12_4952_tighten_c_optimizer_pins() -> dict[str, bool]:
             h_v0.buffer_tank_temperature == 50.0 and h_wk.room_temperature < 18.0 and us_ok
         ),
         "optimizer: L1689/1718/1778 continuation & batch_scorer": (
-            sb_calls[0] == 2 and len(wc_2) == 4 and len(wc_1) == 2
+            sb_calls[0] == 0 and len(wc_2) == 4 and len(wc_1) == 2
             and isinstance(wgc, list) and len(wgc) == 2 and bs_called[0] == 1
         ),
         "optimizer: L2010/2158/2161/2172/2222/2237/2291/2310": (

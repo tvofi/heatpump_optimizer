@@ -6193,16 +6193,8 @@ class HeatPumpOptimizer:
 
         return baseline_power, state
 
-    def _start_anchor(
-        self, baseline_power: np.ndarray, weather: WeatherSeries, initial_state: ThermalState,
-        dt: float, comfort_targets: np.ndarray | None,
-    ) -> np.ndarray:
-        """Reference schedule the solver starts anchor on (ADR-R12-052)."""
-        if not self.model.params.several_zones:
-            return baseline_power
-        return self._compute_baseline_power(weather, initial_state, dt, comfort_targets, start=_level_held_state(
-            self.model, initial_state, weather, _baseline_target(comfort_targets, 0, self.target)))[0]
-
+    def _start_anchor(self, base: np.ndarray, weather: WeatherSeries, state: ThermalState, dt: float, targets: np.ndarray | None) -> np.ndarray:
+        return self._compute_baseline_power(weather, state, dt, targets, start=_level_held_state(self.model, state, weather, _baseline_target(targets, 0, self.target)))[0] if self.model.params.several_zones else base
     def _settle_horizon(
         self,
         h: _Horizon,
@@ -6213,11 +6205,7 @@ class HeatPumpOptimizer:
         space_baseline_cost: float,
         dhw_caps: dict[str, float] | None = None,
     ) -> float:
-        """The stored-heat settlement both solve paths book: the end's, less the start's.
-
-        ``dhw_caps`` settles the tank at the end too; the start, holding the
-        tanks as measured, is bounded by the house's end alone.
-        """
+        """Stored-heat settlement for both solve paths: end less start (``dhw_caps`` bounds end tank)."""
         caps = self._settlement_caps(h.outdoor_temps, humidity=h.humidity, room_heat_kw=h.room_heat_kw)
         source_price = end_price(h.second_source, h.source_cost)
         house_end = self._deferred_energy_cost(
