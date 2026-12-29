@@ -1,7 +1,10 @@
 {
   "job_id": "r13-nzone-proto-p6b",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-8",
-  "updated_at": "2026-12-29T10:19:09Z",
-  "note": "claimed"
+  "pushed_refs": [
+    "refs/heads/handoff/r13-nzone-p6b-v1"
+  ],
+  "updated_at": "2026-12-29T11:32:42Z",
+  "note": "done: mypy strict 0 errors, config_flow_steps 1313/1313, structure 0 breaches, card_drift 50/50, Playwright 16/16, ref_privacy 0 refused"
 }
