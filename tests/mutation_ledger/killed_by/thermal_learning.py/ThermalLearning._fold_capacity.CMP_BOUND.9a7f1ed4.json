@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/thermal_learning.py:ThermalLearning._fold_capacity CMP_BOUND 9a7f1ed4",
+  "killed_by": "tests/features.py",
+  "old": "        nameplate = self._ports.commanded_power() >= 0.95 * p_max",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`nameplate = self._ports.commanded_power() > 0.95 * p_max`) took tests/features.py from rc=0 failed=0 to rc=1 failed=2."
+}

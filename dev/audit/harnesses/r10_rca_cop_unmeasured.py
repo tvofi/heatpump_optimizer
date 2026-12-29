@@ -34,6 +34,28 @@ import os
 import sys
 
 
+#: each member's name on the coordinator, where not ``_`` + its own
+_BEFORE = {"_fold_cop_evidence": "_fold_cop_evidence"}
+
+
+class _LearnersBefore:
+    """The learners' members on a tree where the coordinator holds them itself."""
+
+    def __init__(self, coord):
+        object.__setattr__(self, "_coord", coord)
+
+    def __getattr__(self, name):
+        return getattr(self._coord, _BEFORE.get(name, "_" + name))
+
+    def __setattr__(self, name, value):
+        setattr(self._coord, _BEFORE.get(name, "_" + name), value)
+
+
+def learners_of(coord):
+    """``coord._learned``, or ``coord``'s own members on a tree without ``thermal_learning``."""
+    return getattr(coord, "_learned", None) or _LearnersBefore(coord)
+
+
 def main(root: str, check: bool = False) -> int:
     root = os.path.abspath(root)
     # tests/harness.py, at every tree measured, inserts the cwd-relative
@@ -71,7 +93,7 @@ def main(root: str, check: bool = False) -> int:
         c._current_state.outdoor_temperature = outdoor
         m = c._thermal_model
         ref = (m.compute_cop_dhw(outdoor, tank), True, tank) if dhw else (m.compute_cop(outdoor), False, None)
-        refusal = c._fold_cop_evidence(ask, elec, heat_kw, ref)
+        refusal = learners_of(c)._fold_cop_evidence(ask, elec, heat_kw, ref)
         return refusal, ref[0]
 
     verdicts = {}
@@ -80,20 +102,20 @@ def main(root: str, check: bool = False) -> int:
     refusal, model = fold(null, None, True)
     inferred = flow_meter.cop_evidence(model, 2.0, 2.0, None, 1.0)[0]
     print(f"null: model compute_cop_dhw(8, 48) = {model!r}; inferred = {inferred!r}; equal = {inferred == model}")
-    print(f"null: refusal {refusal!r}; baseline {dict(null._cop_baseline)}; measured cop {null._measured_cop.cop!r}")
-    verdicts["null"] = "graded" if null._cop_baseline else "withheld"
+    print(f"null: refusal {refusal!r}; baseline {dict(learners_of(null).cop_baseline)}; measured cop {learners_of(null).measured_cop.cop!r}")
+    verdicts["null"] = "graded" if learners_of(null).cop_baseline else "withheld"
 
     tuya = coord(heat_pump_power_entity="sensor.pump_estimated_power_draw",
                  heat_pump_thermal_power_entity="sensor.pump_estimated_heating_output")
     for fitted in (3.1, 2.4, 4.05):
         refusal, _ = fold(tuya, fitted * 2.0, False)
-    print(f"tuya: refusal {refusal!r}; baseline {dict(tuya._cop_baseline)}; measured cop {tuya._measured_cop.cop!r}")
-    verdicts["tuya"] = "graded" if tuya._cop_baseline else "withheld"
+    print(f"tuya: refusal {refusal!r}; baseline {dict(learners_of(tuya).cop_baseline)}; measured cop {learners_of(tuya).measured_cop.cop!r}")
+    verdicts["tuya"] = "graded" if learners_of(tuya).cop_baseline else "withheld"
 
     metered = coord(heat_pump_power_entity="sensor.hp_power", heat_pump_thermal_power_entity="sensor.heat_kw")
     refusal, _ = fold(metered, 6.0, False)
-    print(f"metered: refusal {refusal!r}; baseline {dict(metered._cop_baseline)}; measured cop {metered._measured_cop.cop!r}")
-    verdicts["metered"] = "graded" if metered._cop_baseline else "withheld"
+    print(f"metered: refusal {refusal!r}; baseline {dict(learners_of(metered).cop_baseline)}; measured cop {learners_of(metered).measured_cop.cop!r}")
+    verdicts["metered"] = "graded" if learners_of(metered).cop_baseline else "withheld"
 
     print("RESULT " + " ".join(f"{k}={v}" for k, v in verdicts.items()))
     if not check:
