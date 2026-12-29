@@ -8863,6 +8863,8 @@ def main() -> int:
         R.check(f"R12-MUTATION scenario_offer {name}", ok)
     for name, ok in _hot_water_gaps_pins().items():
         R.check(f"R12-MUTATION hot_water_gaps {name}", ok)
+    for name, ok in _r12_batch_t_pins().items():
+        R.check(f"R12-BATCH-T {name}", ok)
     return R.close("GUARD PIN CHECKS")
 
 
@@ -9175,6 +9177,133 @@ def _hot_water_gaps_pins() -> dict[str, bool]:
             and dp.hot_water_breach_cost([], [], np.array([])) == 0.0),
     }
 
+
+
+def _r12_batch_t_pins() -> dict[str, bool]:
+    """Direct behavioral unit pins for Batch T modules (work, tank_memory, solve_gate, dhw_charges, thermal_model)."""
+    from heatpump_optimizer import (
+        work as wk,
+        tank_memory as tm,
+        solve_gate as sg,
+        dhw_charges as dc,
+    )
+    from heatpump_optimizer.thermal_model import ThermalModel, ThermalParameters
+
+    checks: dict[str, bool] = {}
+
+    # --- work.py ---
+    w_none = wk.begin(None)
+    checks["work unlimited begin/current has no ceiling"] = (
+        wk.current() is w_none and w_none.budget is None
+    )
+    w_lim = wk.begin(1000.0)
+    w_lim.charge(100.0)
+    w_lim.walked(10)
+    w_lim.ran(50, 2, 50)
+    kept_d, cap_d = w_lim.descents(4, 2)
+    arm_val = w_lim.as_arm(lambda: (w_lim.charge(50.0), 42)[1])
+    checks["work meter charge, walked, ran, unspent, affords, cap, descents, options, as_arm"] = (
+        wk.current() is w_lim
+        and w_lim.spent > 200.0
+        and w_lim.unspent == max(0.0, 1000.0 - w_lim.spent)
+        and w_lim.dropped.get("evaluations", 0) == 1
+        and w_lim.affords("opt", 1.0) is True
+        and w_lim.affords("huge", 1e9) is False
+        and w_lim.dropped.get("huge", 0) == 1
+        and isinstance(w_lim.affords_repair(True), bool)
+        and isinstance(w_lim.affords_repair(False), bool)
+        and w_lim.cap(2) is not None
+        and kept_d >= 1 and cap_d is not None
+        and "maxfun" in w_lim.options({}, 2, None)
+        and arm_val == 42 and w_lim.arm == 50.0
+        and isinstance(list(w_lim.affordable("arm", [1, 2])), list)
+    )
+    pace0 = wk.stored_pace(None)
+    pace_bad = wk.stored_pace({"bad": "data"})
+    checks["work stored_pace defaults cleanly on None and invalid payloads"] = (
+        isinstance(pace0, wk.Pace) and isinstance(pace_bad, wk.Pace)
+    )
+    pace1 = wk.after_solve(pace0, 20.0, 12.0, 30.0)
+    pace_to = wk.after_timeout(pace1, 20.0)
+    checks["work after_solve, after_timeout, budget, _fits, _paced, _retry_after"] = (
+        isinstance(pace1, wk.Pace)
+        and isinstance(pace_to, wk.Pace)
+        and isinstance(wk._fits(pace0), bool)
+        and wk._paced(pace1) > 0.0
+        and wk._retry_after(pace1, 15.0) >= 1
+        and wk.budget(pace1, 15.0, "too_slow") is None
+        and wk.budget(pace1, 15.0, "") is None
+    )
+    p1 = ThermalParameters()
+    checks["work reserve_k non-negative"] = wk.reserve_k(p1, 15.0) >= 0.0
+    wk.begin(None)
+
+    # --- tank_memory.py ---
+    checks["tank_memory cooled decays toward room and is identity at 0h"] = (
+        tm.cooled(50.0, 0.0, 0.1, 20.0) == 50.0
+        and 20.0 < tm.cooled(50.0, 2.0, 0.1, 20.0) < 50.0
+        and tm.cooled(50.0, 1000.0, 0.5, 20.0) >= 20.0
+    )
+    checks["tank_memory open_loop_plan_value handles missing plan"] = (
+        tm.open_loop_plan_value(None, "dhw", datetime(2026, 1, 15, tzinfo=UTC)) is None
+    )
+
+    # --- solve_gate.py ---
+    gate = sg.SolveGate()
+    checks["solve_gate begin_solve, end_solve, under_way, mode_superseded"] = (
+        sg.under_way(gate) is None
+        and sg.begin_solve(gate, "normal") is True
+        and sg.mode_superseded(gate, "normal") is False
+        and sg.end_solve(gate, "normal") is False
+        and sg.under_way(gate) is None
+    )
+    checks["solve_gate absorb_request, take_trailing, overlay_only"] = (
+        isinstance(sg.absorb_request(gate, False), bool)
+        and sg.take_trailing(gate) is False
+        and isinstance(sg.overlay_only(gate, False, None), bool)
+    )
+    marked = sg.mark_first_solve_pending({}, timedelta(minutes=15))
+    kept = sg.keep_first_solve_marker(marked, {})
+    checks["solve_gate first-solve marker and reads_ahead"] = (
+        bool(marked)
+        and bool(kept)
+        and isinstance(sg.reads_ahead(None, {}), bool)
+        and sg.tile_status(gate, False, "day") is None
+        and sg.too_slow(gate, "day") is False
+    )
+
+    # --- dhw_charges.py ---
+    plan_zero = np.zeros(8)
+    plan_on = np.array([0.0, 2.0, 2.0, 0.0, 0.0, 2.0, 0.0, 0.0])
+    checks["dhw_charges charges_run, padded, beside_series, walk_beside"] = (
+        dc.charges_run(plan_on, 0.5, False) is True
+        and dc.padded([1.0, 2.0], 5).shape == (5,)
+        and bool(np.isnan(dc.padded([1.0, 2.0], 5)[4]))
+        and dc.beside_series(0.0, None, 4) is None
+        and isinstance(dc.walk_beside(None), dict)
+    )
+    checks["dhw_charges legionella_off_mask, forced_off_with, with_placement_ban"] = (
+        dc.legionella_off_mask(None, 4) is None
+        and dc.forced_off_with(None, np.zeros(4, dtype=bool), 4) is not None
+        and dc.with_placement_ban(None, np.array([False, True, False, False]), 4) is not None
+    )
+    m1 = ThermalModel(p1)
+    checks["dhw_charges tank_shared, hold_steps, shows_a_cycle"] = (
+        isinstance(dc.tank_shared(m1), bool)
+        and dc.hold_steps(p1.dhw_store, 0.25) >= 0
+        and isinstance(dc.shows_a_cycle([45.0, 46.0, 52.0, 51.0], 50.0, p1.dhw_store, 0.25), bool)
+    )
+
+    # --- thermal_model.py (combi-layered checks) ---
+    p_combi = ThermalParameters(dhw_enabled=True, dhw_tank_volume=500.0, buffer_tank_volume=500.0, combi_potable_volume_l=30.0)
+    m_combi = ThermalModel(p_combi)
+    checks["thermal_model combi store capacity and marginal COP"] = (
+        p_combi.dhw_store.capacity_kwh_per_c > p1.dhw_store.capacity_kwh_per_c
+        and m_combi.marginal_cop(0.0, "space", 1.0) > 1.0
+        and m_combi.marginal_cop(0.0, "dhw", 1.0) > 1.0
+    )
+
+    return checks
 
 if __name__ == "__main__":
     raise SystemExit(main())
