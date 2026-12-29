@@ -1,19 +1,18 @@
 {
   "worker": "cloud-7",
-  "updated_at": "2026-12-29T10:37:24Z",
+  "updated_at": "2026-12-29T10:40:01Z",
   "state": "busy",
   "max_slots": 3,
-  "free_slots": 0,
+  "free_slots": 1,
   "active_jobs": [
-    "r12-ciproxy-4958-c5f63ab8",
     "r12-ciproxy-combi-bd31cd4b",
     "r12-xeon-batche-all-c487dd0e"
   ],
   "load_avg": [
-    20.52,
-    21.44,
-    17.33
+    17.45,
+    19.72,
+    17.31
   ],
-  "mem_free_mb": 7600,
-  "note": "busy; 3/3 active"
+  "mem_free_mb": 7375,
+  "note": "done r12-ciproxy-4958-c5f63ab8; 2/3 active"
 }
