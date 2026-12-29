@@ -14722,17 +14722,45 @@ check("without an indoor reading the corner now label is absent",
       ctx.URL = { createObjectURL: () => "blob:hpo-diag", revokeObjectURL() {} };
       ctx.setTimeout = () => 0;
       try {
-        for (const [status, ok] of [[200, true], [403, false]]) {
+        // Primary iOS-safe path: auth/sign_path + hassUrl, never fetchWithAuth/blob:.
+        for (const useHassUrl of [true, false]) {
+          went.length = 0;
+          const fetched = [], signCalls = [];
+          const dg = mkHealth(healthStates());
+          dg.c.hass = { ...dg.c.hass,
+            callWS: async (msg) => {
+              if (msg.type === "auth/sign_path") { signCalls.push(msg.path); return { path: `${msg.path}?authSig=tok` }; }
+              return callWS(msg);
+            },
+            hassUrl: useHassUrl ? (p) => `https://ha.local${p}` : undefined,
+            fetchWithAuth: async (path) => { fetched.push(path); return { ok: true, status: 200, blob: async () => "{}" }; } };
+          await pressAct(dg, "diagnostics");
+          await tick();
+          const wantUrl = `${useHassUrl ? "https://ha.local" : ""}/api/diagnostics/config_entry/${ENTRY_ID}?authSig=tok`;
+          check(`UX-HEALTH G: Download diagnostics signs path and opens signed URL (hassUrl=${useHassUrl})`,
+            signCalls[0] === `/api/diagnostics/config_entry/${ENTRY_ID}` && fetched.length === 0
+            && went.length === 1 && went[0][0] === wantUrl && /\.json$/.test(went[0][1] || ""),
+            JSON.stringify({ signCalls, fetched, went }));
+        }
+        // Fallback when auth/sign_path throws or returns no path: fetchWithAuth -> blob:.
+        for (const [status, ok, signMode] of [[200, true, "none"], [200, true, "throw"], [403, false, "none"]]) {
           went.length = 0;
           const fetched = [];
           const dg = mkHealth(healthStates());
-          dg.c.hass = { ...dg.c.hass, callWS,
+          dg.c.hass = { ...dg.c.hass,
+            callWS: async (msg) => {
+              if (msg.type === "auth/sign_path") {
+                if (signMode === "throw") throw new Error("unsupported");
+                return null;
+              }
+              return callWS(msg);
+            },
             fetchWithAuth: async (path) => { fetched.push(path); return { ok, status, blob: async () => "{}" }; } };
           await pressAct(dg, "diagnostics");
           await tick();
-          check(`UX-HEALTH G: Download diagnostics fetches the entry's endpoint (${status})`,
+          check(`UX-HEALTH G: Download diagnostics fallback fetches entry endpoint (${status}, sign=${signMode})`,
             fetched[0] === `/api/diagnostics/config_entry/${ENTRY_ID}`, JSON.stringify(fetched));
-          check(ok ? "UX-HEALTH G: a 200 saves the file through navigateTo's download mode"
+          check(ok ? `UX-HEALTH G: fallback 200 saves via navigateTo download mode (sign=${signMode})`
             : "UX-HEALTH G: a refused fetch falls back to the entry page",
           ok ? went.length === 1 && went[0][0] === "blob:hpo-diag" && /\.json$/.test(went[0][1] || "")
             : went.length === 1 && went[0][0] === fn("haLink")("options", ENTRY_ID) && !went[0][1], JSON.stringify(went));
@@ -14742,16 +14770,26 @@ check("without an indoor reading the corner now label is absent",
         ctx.setTimeout = savedTimeout;
       }
     } finally { ctx.navigateTo = savedNav; }
-    // navigateTo's download mode clicks an anchor and pushes no route.
+    // navigateTo's download mode attaches an anchor (for iOS WKWebView), clicks it, removes it, and pushes no route.
     {
       const savedDoc = ctx.document, savedHist = ctx.history;
-      const pushed = [], made = [];
-      ctx.document = { createElement: (t) => { const a = { tag: t, click() { a.clicked = true; } }; made.push(a); return a; } };
+      const pushed = [], made = [], bodyOps = [];
+      ctx.document = {
+        body: {
+          appendChild: (el) => { bodyOps.push(["append", el]); },
+          removeChild: (el) => { bodyOps.push(["remove", el]); },
+        },
+        createElement: (t) => { const a = { tag: t, style: {}, click() { a.clicked = true; a.attachedAtClick = bodyOps.length > 0; } }; made.push(a); return a; },
+      };
       ctx.history = { pushState: (_a, _b, p) => pushed.push(p) };
-      try { fn("navigateTo")("blob:x", "f.json"); } finally { ctx.document = savedDoc; ctx.history = savedHist; }
-      check("UX-HEALTH G: navigateTo's download mode saves through an anchor and pushes no route",
-        made.length === 1 && made[0].href === "blob:x" && made[0].download === "f.json" && made[0].clicked && pushed.length === 0,
-        JSON.stringify({ made, pushed }));
+      try { fn("navigateTo")("https://ha.local/api/diagnostics?authSig=tok", "f.json"); } finally { ctx.document = savedDoc; ctx.history = savedHist; }
+      check("UX-HEALTH G: navigateTo's download mode attaches anchor to body with target=_blank/rel=noopener, clicks, removes, and pushes no route",
+        made.length === 1 && made[0].href === "https://ha.local/api/diagnostics?authSig=tok" && made[0].download === "f.json"
+        && made[0].target === "_blank" && made[0].rel === "noopener" && made[0].style.display === "none"
+        && made[0].attachedAtClick && made[0].clicked
+        && bodyOps.length === 2 && bodyOps[0][0] === "append" && bodyOps[1][0] === "remove"
+        && pushed.length === 0,
+        JSON.stringify({ made, ops: bodyOps.map((o) => o[0]), pushed }));
     }
 
     const FINAL = { active: false, final: true, rows: 40, bytes: 9000, started_at: new Date(FROZEN - 864e5).toISOString() };

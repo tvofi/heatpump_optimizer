@@ -9011,6 +9011,8 @@ def main() -> int:
 
     for name, ok in _blas_threads_pins().items():
         R.check(name, ok)
+    for name, ok in _r12_pr4951_r9_duty_pins().items():
+        R.check(name, ok)
     return R.close("GUARD PIN CHECKS")
 
 
@@ -11829,6 +11831,75 @@ def _blas_threads_pins() -> dict[str, bool]:
         "blas_threads limit clamps to >=1, skips equal, restores on exit/exception": limit_ok,
     }
 
+
+
+def _r12_pr4951_r9_duty_pins() -> dict[str, bool]:
+    """Pin _step_fresh, _update_run_open, and _effective override/open guard."""
+    from datetime import datetime, timedelta, timezone
+    from types import SimpleNamespace
+    from heatpump_optimizer import boost, duty_switch as ds, pump_arbiter as pa
+    from heatpump_optimizer.entry_config import EntryConfig
+
+    t0 = datetime(2026, 1, 15, 8, 0, tzinfo=timezone.utc)
+    fresh_ok = (
+        ds._step_fresh(t0, t0)
+        and ds._step_fresh(t0, t0 + timedelta(minutes=15))
+        and not ds._step_fresh(t0, t0 - timedelta(seconds=1))
+        and not ds._step_fresh(t0, t0 + timedelta(minutes=15, seconds=1))
+        and not ds._step_fresh(None, t0)
+    )
+    r_hold = ds._Record(None, None)
+    r_hold.run_step, r_hold.run_open = t0, True
+    ds._update_run_open(r_hold, 45.0, 50.0, False, None, t0)
+    hold_kept = r_hold.run_open is True and r_hold.run_step == t0
+    r_hold.run_step, r_hold.run_open = t0, True
+    ds._update_run_open(r_hold, 45.0, 50.0, False, None, t0 + timedelta(minutes=30))
+    hold_stale = r_hold.run_open is None and r_hold.run_step is None
+    r_hold.run_step, r_hold.run_open = t0, False
+    ds._update_run_open(r_hold, 45.0, 50.0, False, None, t0)
+    hold_closed = r_hold.run_open is None and r_hold.run_step is None
+
+    r_norm = ds._Record(None, None)
+    ds._update_run_open(r_norm, 45.0, 50.0, True, t0, None)
+    norm_opened = r_norm.run_open is True and r_norm.run_step == t0
+    r_norm.run_open = False
+    ds._update_run_open(r_norm, 45.0, 50.0, True, t0, None)
+    norm_stayed_closed = r_norm.run_open is False
+
+    hass = SimpleNamespace(states=SimpleNamespace(get=lambda _e: None))
+    plan = SimpleNamespace(
+        timestamps=[t0, t0 + timedelta(minutes=15)],
+        dhw_power_schedule=[2.0, 2.0],
+        power_schedule=[0.0, 0.0],
+        optimal_setpoints=[21.0, 21.0],
+        dhw_setpoint_schedule=[55.0, 55.0],
+    )
+    inp = SimpleNamespace(
+        hass=hass,
+        config=EntryConfig.from_mapping({}),
+        params=ThermalParameters(dhw_enabled=True, dhw_setpoint=55.0, dhw_min_temp=45.0),
+        plan=plan,
+        action={"dhw_reason": ""},
+        disinfecting=False,
+        plan_stale=False,
+        inputs_unhealthy=False,
+        target_temperature=21.0,
+        state=SimpleNamespace(),
+        mode="optimize",
+        entry_released=False,
+    )
+    held_b = SimpleNamespace(active=lambda ch, _now: ch == boost.CHANNEL_DHW)
+    r_eff = ds._Record(hass, None)
+    r_eff.run_step, r_eff.run_open = t0, True
+    eff_same = pa._effective(r_eff, held_b, inp, t0 + timedelta(minutes=1)) is inp
+
+    return {
+        "r12-4951-r9 duty_switch _step_fresh bounds": fresh_ok,
+        "r12-4951-r9 duty_switch _update_run_open hold_at & normal": (
+            hold_kept and hold_stale and hold_closed and norm_opened and norm_stayed_closed
+        ),
+        "r12-4951-r9 pump_arbiter _effective override returns inp": eff_same,
+    }
 
 if __name__ == "__main__":
     raise SystemExit(main())

@@ -65,6 +65,28 @@
 # about one release's diff, it does not expire with the stamp and is not part
 # of the inherited-claims comparison.
 #
+# (R12-PR4952 suspends valve_storage_smart_write's may-drift entry for its claim below; restore it,
+#  verbatim, when the stamp empties the list) valve_storage_smart_write -- machine-sensitive; the DHW plan can reach it, per local optimum
+# (R12-PR4952 suspends wood_two_tank's may-drift entry for its claim below; restore it,
+#  verbatim, when the stamp empties the list) wood_two_tank -- machine-sensitive; the DHW plan can reach it, per local optimum
+# (R12-PR4952 suspends wood_two_tank_smart_write's may-drift entry for its claim below; restore it,
+#  verbatim, when the stamp empties the list) wood_two_tank_smart_write -- machine-sensitive; the DHW plan can reach it, per local optimum
+# (R12-PR4952 suspends wood_coil's may-drift entry for its claim below; restore it,
+#  verbatim, when the stamp empties the list) wood_coil -- machine-sensitive; the DHW plan can reach it, per local optimum
+# (R12-PR4952 suspends valve_upper_direct_slab's may-drift entry for its claim below; restore it,
+#  verbatim, when the stamp empties the list) valve_upper_direct_slab -- machine-sensitive; the DHW plan can reach it, per local optimum
+# (R12-PR4952 suspends winter_two_zone_no_dhw's may-drift entry for its claim below; restore it,
+#  verbatim, when the stamp empties the list) winter_two_zone_no_dhw -- #1208 polish-every-candidate, owner
+# (R12-PR4952 suspends shoulder_two_zone's may-drift entry for its claim below; restore it,
+#  verbatim, when the stamp empties the list) shoulder_two_zone -- #1208 polish-every-candidate, third name
+# (R12-PR4952 suspends everything_on's may-drift entry for its claim below; restore it,
+#  verbatim, when the stamp empties the list) everything_on -- #1207 keep-gate (2e-2 -> 2e-5), owner
+# (R12-PR4952 suspends winter_two_zone_dhw's may-drift entry for its claim below; restore it,
+#  verbatim, when the stamp empties the list) winter_two_zone_dhw -- #1207 keep-gate (2e-2 -> 2e-5), owner
+# (R12-PR4952 suspends tariff_plus_two_zone's may-drift entry for its claim below; restore it,
+#  verbatim, when the stamp empties the list) tariff_plus_two_zone -- #1207 keep-gate (2e-2 -> 2e-5),
+# (R12-PR4952 suspends valve_storage's may-drift entry for its claim below; restore it,
+#  verbatim, when the stamp empties the list) valve_storage -- #1207 keep-gate (2e-2 -> 2e-5), widened to
 # claims-for: 11.3.3
 #
 # v11.3.3: Configurable night-minimum, confirmed disinfection cycles, editable learned parameters. The stamp empties the list; the
