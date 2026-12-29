@@ -906,6 +906,23 @@ MUTANTS = {
 }
 
 
+def mutant(item: tuple, ctx: tuple) -> tuple[str, str | None]:
+    """(verdict line, the failure it records or None) of one MUTANTS item,
+    over ctx (round_metrics.py, its source, this file, the tests dir)."""
+    name, (old, new, case) = item
+    path, src, here, tests = ctx
+    if src.count(old) != 1:
+        return f"FAIL mutant {name}: needle found {src.count(old)} times", name
+    with tempfile.TemporaryDirectory() as td:
+        (Path(td) / path.name).write_text(src.replace(old, new))
+        (Path(td) / here.name).write_text(here.read_text())
+        p = subprocess.run([sys.executable, "-I", str(Path(td) / here.name), str(tests), str(path.parents[1])],
+                           capture_output=True, text=True, timeout=300)
+    killed = p.returncode != 0 and any(ln.startswith("FAIL") and case in ln for ln in p.stdout.splitlines())
+    return (("ok   " if killed else "FAIL ") + f"mutant killed: {name} (by '{case}')",
+            None if killed else "mutant " + name)
+
+
 def run(path: Path, mutants: bool, tests: Path) -> int:
     bad: list[str] = []
     for name, ok in cases(load(path), tests).items():
@@ -913,22 +930,13 @@ def run(path: Path, mutants: bool, tests: Path) -> int:
         if not ok:
             bad.append(name)
     if mutants:
-        src = path.read_text()
-        here = Path(__file__).resolve()
-        for name, (old, new, case) in MUTANTS.items():
-            if src.count(old) != 1:
-                print(f"FAIL mutant {name}: needle found {src.count(old)} times")
-                bad.append(name)
-                continue
-            with tempfile.TemporaryDirectory() as td:
-                (Path(td) / path.name).write_text(src.replace(old, new))
-                (Path(td) / here.name).write_text(here.read_text())
-                p = subprocess.run([sys.executable, "-I", str(Path(td) / here.name), str(tests), str(path.parents[1])],
-                                   capture_output=True, text=True, timeout=300)
-            killed = p.returncode != 0 and any(ln.startswith("FAIL") and case in ln for ln in p.stdout.splitlines())
-            print(("ok   " if killed else "FAIL ") + f"mutant killed: {name} (by '{case}')")
-            if not killed:
-                bad.append("mutant " + name)
+        sys.path.append(str(path.parents[2] / "ci"))
+        from selftest_scope import fork_map   # the one pool: a worker per CPU, in MUTANTS order
+        ctx = (path, path.read_text(), Path(__file__).resolve(), tests)
+        for line, failed in fork_map(mutant, list(MUTANTS.items()), ctx):
+            print(line)
+            if failed:
+                bad.append(failed)
     print("round_metrics self-test: " + ("FAIL " + "; ".join(bad) if bad else f"ok ({'with' if mutants else 'without'} mutants)"))
     return 1 if bad else 0
 

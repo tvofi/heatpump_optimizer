@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_planner.py:hot_water_gaps RETURN_DEL fcc7a9e1",
+  "killed_by": "tests/manual_plan.py",
+  "old": "    return np.where((g := req[:steps] - planned[:steps]) <= dead_band, np.minimum(g, 0.0), g)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/manual_plan.py from rc=0 failed=0 to rc=1 failed=1."
+}

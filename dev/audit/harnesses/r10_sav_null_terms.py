@@ -3,7 +3,7 @@
 
 WHY IT EXISTS. ``r10_sav_baseline.py null`` reads 10.83 % saved on a flat
 price with the plant equal to the model. The PR #2411 reviewer wrote this probe
-(round 1, 2026-10-18) to show that residual is not one term: it replays the
+(round 1, 2026-10-18) to show that residual is not one term. It replays the
 harness's null loop exactly and prices a steady thermostat both at the comfort
 target and at the room the plan delivered, through the production
 ``_floor_demand_at_target`` and ``compute_cop``. It is kept here, as the
@@ -11,9 +11,11 @@ reviewer wrote it, so the carry's owner (R10-ADVISOR) re-takes the terms
 at its own head. Three terms:
 
   comfort  steady thermostat at target less steady at the delivered room.
+
   timing   the plan's power-weighted COP against the thermostat's: at a flat
            price COP still varies with the outdoor temperature, so buying in
            the warmer hours is a real saving, not an accounting artefact.
+
   stored   the house's stored-heat change over the window, which the month
            row does not settle (only ``predicted_savings`` does).
 

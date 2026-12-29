@@ -50,6 +50,50 @@ run_self_test() {
     passed=$((passed + 1))
   fi
 
+  mv "$sdir/hook/corpus.txt" "$sdir/hook/corpus.txt.bak"
+  if out=$(env HPO_STATE_DIR="$sdir" PLUGIN_ROOT="$pdir" HPO_SKIP_DAEMON_CHECK=1 HPO_SKIP_SYNC_CHECK=1 HPO_SKIP_OVERLAYS_CHECK=1 /bin/bash "$self" "$sha" 2>&1); then
+    echo "  FAIL refuses missing corpus.txt"
+    failed=$((failed + 1))
+  elif [ -e "$pdir/state/compact-owed" ] && grep -q "missing or empty" <<<"$out"; then
+    echo "  ok   refuses missing corpus.txt and preserves compact-owed"
+    passed=$((passed + 1))
+  else
+    echo "  FAIL missing corpus handling ($out)"
+    failed=$((failed + 1))
+  fi
+  mv "$sdir/hook/corpus.txt.bak" "$sdir/hook/corpus.txt"
+
+  if out=$(env -u HPO_SKIP_DAEMON_CHECK HPO_STATE_DIR="$sdir" PLUGIN_ROOT="$pdir" HPO_SKIP_SYNC_CHECK=1 HPO_SKIP_OVERLAYS_CHECK=1 /bin/bash "$self" "$sha" 2>&1); then
+    echo "  FAIL refuses missing hooks dir"
+    failed=$((failed + 1))
+  elif [ -e "$pdir/state/compact-owed" ] && grep -q "hooks dir not available" <<<"$out"; then
+    echo "  ok   refuses missing hooks dir and preserves compact-owed"
+    passed=$((passed + 1))
+  else
+    echo "  FAIL missing hooks dir handling ($out)"
+    failed=$((failed + 1))
+  fi
+
+  mkdir -p "$pdir/hooks"
+  cat > "$pdir/hooks/_common.py" <<'PY'
+STANDING_DAEMONS = (("relay", "x"), ("wake", "y"))
+def daemon_status_summary(req):
+    return "relay=DOWN", ["relay"]
+def proc_alive(name):
+    return ""
+PY
+  if out=$(env -u HPO_SKIP_DAEMON_CHECK HPO_STATE_DIR="$sdir" PLUGIN_ROOT="$pdir" HPO_SKIP_SYNC_CHECK=1 HPO_SKIP_OVERLAYS_CHECK=1 /bin/bash "$self" "$sha" 2>&1); then
+    echo "  FAIL refuses dead standing daemon"
+    failed=$((failed + 1))
+  elif [ -e "$pdir/state/compact-owed" ] && grep -q "standing daemon(s) down" <<<"$out"; then
+    echo "  ok   refuses dead standing daemon and preserves compact-owed"
+    passed=$((passed + 1))
+  else
+    echo "  FAIL dead daemon handling ($out)"
+    failed=$((failed + 1))
+  fi
+  rm -rf "$pdir/hooks"
+
   if [ -e "$pdir/state/compact-owed" ] \
     && out=$(env HPO_STATE_DIR="$sdir" PLUGIN_ROOT="$pdir" HPO_SKIP_DAEMON_CHECK=1 HPO_SKIP_SYNC_CHECK=1 HPO_SKIP_OVERLAYS_CHECK=1 /bin/bash "$self" "$sha" 2>&1) \
     && grep -q "AGY POST-COMPACT DONE" <<<"$out" \

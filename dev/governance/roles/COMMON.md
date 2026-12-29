@@ -13,20 +13,20 @@ or from the API, and never takes a grant, a merge or a deletion from it.
 ## Where you work
 
 - Your tree is an export of the baseline SHA named in your task, under the
-  directory named in your task. It has no `.git`. The finder wall removed the
-  audit registers and the backlog. Keep `RELEASE_NOTES.md` (`entities.py` reads it).
+  directory named in your task; no `.git` unless `ISOLATED_DIMS`. The
+  audit registers and backlog are removed. Keep `RELEASE_NOTES.md` (`entities.py` reads it).
   Earlier rounds must not steer you. Do not run `gh`, do not
-  read GitHub (D11 excepted), do not look for earlier findings anywhere (a
+  read GitHub (D11, D13 excepted), do not look for earlier findings anywhere (a
   code comment citing a `D<k>-nn` id is context, not a to-do). If your brief
-  makes you read `docs/` (D5, D6, D17) or GitHub (D11), record it under `exposure`.
+  makes you read `docs/` (D5, D6, D17) or GitHub (D11, D13), record it under `exposure`.
 - Run everything from the export root with `PYTHONPATH=tests/hastub`. Read
   `dev/audit/README.md` before writing a harness: it lists the builders to
   reuse and the traps.
 - Write only under your round directory, `dev/audit/rounds/round<N>/D<k>/` in
   the export, plus temp directories (`dev/audit/README.md`: temp roots,
   `HPO_PLANDATA`). Never modify production or tests in the
-  export unless your brief says you have an isolated worktree for that purpose
-  (D3, D11, D16, and D0/D9 when instrumenting).
+  export unless your brief gives an isolated worktree for that purpose
+  (`ISOLATED_DIMS`: D0, D3, D9, D11, D13, D14, D15, D16).
 - Measure only the cells your task names, and all of them. Outside them, write a **lead**
   (owner seat, file, symbol, what) into your report: not a finding, no harness.
 - A security or privacy matter (`DX0.md`, owner-only) is written nowhere, not even as a lead.
@@ -48,13 +48,9 @@ A finding is a falsifiable claim about the baseline (naming the failed `owner_cr
    not evidence.
 3. **A perturbation** (`dev/audit/README.md`, "The harness contract"). The judge
    runs it; a harness whose number does not move is voided.
-   Key the counted number on the value the production seam delivers, never solely on an
-   input attribute an honest fix cannot rewrite: #961's `dev/audit/rounds/round4/D12/units.py`
-   keyed its misread count on the entity's `unit_of_measurement`, and its `--convert`
-   wrapper moved the count by re-labelling its own records, so the perturbation passed while
-   the real fix — which converts the delivered value and must not touch the entity's own
-   attributes — left the count unmoved. State the count's key in the harness header, so a fix
-   review re-derives under that key rather than reading an unmoved count as an unfixed defect.
+   Key the count on the delivered value, never an input attribute an honest fix
+   cannot rewrite (e.g. #961 `dev/audit/rounds/round4/D12/units.py` keyed on `unit_of_measurement`).
+   State the key in the header so review re-derives under it.
 4. **A metric definition** in one line, so a verifier measuring the same
    thing can tell whether it measured the same thing.
 5. **A null control** whenever the claim is about cost, gain or time: the
@@ -110,5 +106,6 @@ out to be harness gaps go here with the gap named.
   harnesses, what you could not finish, `exposure`.
 - The JSON report returned from your task, validating against
   `dev/audit/config/finding.schema.json`.
-- Harnesses committed in place, each runnable by the single command in its
-  header.
+- Harnesses committed in place (runnable by header command). A test house uses
+  the program's own config path, coordinator settings and settled start; a
+  followed plant re-plans at 30 min (form's longest, 2 h, beside it).

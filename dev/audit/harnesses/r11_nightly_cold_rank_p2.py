@@ -10,25 +10,28 @@
 Run from a tree's root; the modules come from that tree's ``custom_components``, so the same file run
 from a ``git worktree`` at another commit measures that commit.
 
-  digest       one line per D12 cell the design keeps byte-identical: the tests/golden.py
+  digest       one line per D12 cell the design keeps byte-identical. It runs the tests/golden.py
                ``wood_coil`` scenario with the P1 fade-8 kW external heat (tests/features_model.py),
                its top wood probe stale (``wood_tank_temperature`` None) with and without a bottom
-               probe, priced stops (stop probability (1, 0), 501 s off, cycling cost 0.3); and the
-               same house with the coil off, unclamped and clamped. Each prints the sha256 of the
+               probe. It also tests priced stops (stop probability (1, 0), 501 s off, cycling cost 0.3), and
+               the same house with the coil off, unclamped and clamped. Each prints the sha256 of the
                shipped space and hot-water schedules' ``tobytes()``, the status and the achieved
                objective's ``repr``: equal lines at two commits are byte-identical plans.
+
   withdrawals  runs ``<script>`` as ``__main__`` with ``optimizer._published_walk`` counted: the
                solves whose all-off arm took the coil path, and the ones that withdrew it (``None``).
                Prints ``withdrawals <withdrawn> of <coil cycles> (<all-off arms>)``, then ``hot-water
                withdrawals <n> of <all-off arms>``: the arms ``optimizer._off_breaches_hot_water`` withdrew
                (``n/a`` on a tree without it).
+
   section      runs tests/features_plan.py's header (everything before its first ``R.section``) and
                then its all-off arm section alone (T1-T7, the scope row, the pure rows), exiting with
                that section's ``R.close``: the killing check of the section's mutation proof.
+
   combi        the combi-off-ship ruling's figures: tests/features_plan.py's ``_SA_ROWS`` combi store
                house (clamped levels, no approach) solved at 0 degC. Prints each arm ``_lowest_arm`` ran
                with its achieved objective (``withdrawn`` for ``None``) and its published walk's worst hot-water
-               shortfall under its own requirement (K, above zero a breach), then the shipped plan's
+               shortfall under its own requirement (K, above zero a breach). It then prints the shipped plan's
                ``predicted_cost``, its room minimum and its space energy. A tree without the all-off
                arm prints the descended arms only.
 """

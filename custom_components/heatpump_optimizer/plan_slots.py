@@ -72,7 +72,7 @@ def paid_prices(result: Any, space: Sequence[float] | None = None) -> list[float
 
 def spend(powers: Sequence[float], prices: Sequence[float], dt_hours: float) -> float:
     """What a schedule costs: the sum of power times price times step."""
-    return float(sum(p * price for p, price in zip(powers, prices))) * dt_hours
+    return float(sum([p * price for p, price in zip(powers, prices)])) * dt_hours
 
 
 def restate_dhw_cost(result: OptimizationResult, dt_hours: float) -> OptimizationResult:
@@ -120,7 +120,7 @@ def plan_slots(
     def close(end_idx: int) -> None:
         assert start_idx is not None
         span = list(range(start_idx, end_idx))
-        energy = sum(powers[i] for i in span) * dt_hours
+        energy = sum([powers[i] for i in span]) * dt_hours
         cost = spend([powers[i] for i in span], [prices[i] for i in span], dt_hours)
         end_ts = (
             timestamps[end_idx]
@@ -139,7 +139,7 @@ def plan_slots(
         }
         if other_powers is not None:
             shared = dt_hours * sum(
-                other_powers[i] for i in span if i < len(other_heating) and other_heating[i]
+                [other_powers[i] for i in span if i < len(other_heating) and other_heating[i]]
             )
             if shared > 1e-9:
                 slot["shared_kwh"] = round(shared, 3)

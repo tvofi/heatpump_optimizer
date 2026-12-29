@@ -5,22 +5,22 @@
 //    node dev/audit/harnesses/r10_card_user_text.mjs [card.js] [--tsv]
 //
 // Run from a worktree root; the card path defaults to that tree's card, so the
-// same file measures a base, a head or a scratch copy (the null control plants
-// a key and an unkeyed literal in a copy and passes its path).
+// same file measures a base, a head or a scratch copy. The null control plants
+// a key and an unkeyed literal in a copy and passes its path.
 //
 // Two sources, because the card has two ways of putting text on screen:
 //   table     every key of `STRINGS.en` (the card's language table; `L(key)`
-//             is the only reader), with its `sv` and `de` texts, and whether
-//             a reader reaches it: the key quoted outside the table, or a
-//             `L(\`prefix_${...}\`)` template whose literal prefix it starts
-//             with, or the same prefix as a concatenation's head (`reached`),
-//             else `unreached`;
-//   literal   text outside the table that reaches the DOM unkeyed: a template
-//             or string literal's `>text<` run, a `title=`, `aria-label=`,
-//             `placeholder=` or `alt=` attribute value, and a `textContent` /
-//             `innerText` assignment of a quoted literal; text with no letter,
-//             a `${...}` hole alone, an entity (`&nbsp;`), and comment lines
-//             are skipped.
+//             is the only reader), with its `sv` and `de` texts. A reader
+//             reaches it if quoted outside the table, matching an
+//             `L(\`prefix_${...}\`)` template literal prefix, or at a
+//             concatenation head (`reached`); else `unreached`.
+//
+//   literal   text outside the table reaching the DOM unkeyed: template or
+//             string `>text<` runs, `title=`, `aria-label=`, `placeholder=`, or
+//             `alt=` attributes, and quoted `textContent` / `innerText` writes.
+//             Text with no letter, `${...}` holes alone, entities (`&nbsp;`),
+//             and comment lines are skipped.
+//
 // Output: one summary line per source (`table N`, `literal N`), then with
 // `--tsv` one row per string: source, key or line, en, sv, de, reach.
 // Counts and texts only; no timing, no network.

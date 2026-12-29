@@ -5,7 +5,7 @@ Written by the #2066 fixer, not by the finder: the live-install finding
 committed no harness. The ``selfmod`` rows reproduce the #2066 round-1
 reviewer's probe 3 (hpo-seats/review-2066/ev/reviewer_probe3.py) as a control.
 
-Drives the real coordinator's ``_learn_measured_cop`` with synthetic intervals
+Drives the real coordinator's COP learner (``_learn_cop``) with synthetic intervals
 on a 14 kW-nameplate install with a 1.0 kW modulation floor (and an overstated
 3.0 kW one), outside the frost band. Each interval also feeds #2065's
 running-draw window, which the off-ask refusal reads, as the cycle does. Run it from a worktree root, at the base
@@ -19,8 +19,8 @@ Rows, each "folded/intervals scale":
   * ``min1_*``/``min3_*`` -- the pump draws what the plan asked (3 intervals
     per draw). ``running`` is the defect (0 at the base); ``idle``,
     ``standby`` and ``duty_cycled`` are what the floor exists to refuse. The
-    3.0 kW rows are the gap this PR leaves for the observed-draw cap
-    (dev/programme/carries/carry-2065.json).
+    3.0 kW rows are the gap this PR leaves for the observed-draw cap (the
+    #2065 carry, closed and removed at a49c3d5c07).
   * ``selfmod_independent`` -- the reviewer's probe: the plan asks 1.0-2.0 kW,
     the pump draws 1.9-2.55 kW regardless; true COP equals the model's, so the
     right scale is 1.000. ``selfmod_matched`` is its control: draw == ask.
@@ -41,15 +41,16 @@ Rows, each "folded/intervals scale":
   * ``liveness`` -- a 4 kW nameplate whose old floor (1.2 kW) already
     admitted 2.2 kW: a zero at the base is the floor, not a dead learner.
   * ``<row>_warm_<fill>`` (R10-COP-LEARNER-DRAW-FLOOR) -- the row behind a
-    running-draw window ``draw_range.fold`` filled first. ``run_led``: 60
-    intervals asked 3.0-5.0 kW drawing 0.6 x the ask (an overstated 3.0 kW
-    minimum: the pump runs at 1.8 kW); ``run_low``: the same drawing 0.3 x
-    (low end 0.9 kW, under ``on_threshold_kw``); ``own``: 60 of the row's own
-    interval. The capped floor moves ``min3_running`` under ``run_led`` and
-    ``run_low`` and nothing under ``own``, whose asks sit below the minimum.
+    running-draw window ``draw_range.fold`` filled first. Row ``run_led`` runs
+    60 intervals asked 3.0-5.0 kW drawing 0.6 x the ask (an overstated 3.0 kW
+    minimum: the pump runs at 1.8 kW). Row ``run_low`` runs the same drawing
+    0.3 x (low end 0.9 kW, under ``on_threshold_kw``). Row ``own`` runs 60 of
+    the row's own interval. The capped floor moves ``min3_running`` under
+    ``run_led`` and ``run_low`` and nothing under ``own``, whose asks sit below
+    the minimum.
   * ``held_full`` / ``held_filling`` -- 96 intervals asked 2.6 kW drawing 3.2
     on a 3.0 kW minimum and 4 kW nameplate, behind a full window of such asks,
-    and behind one that fills at interval 48: no evidence ever arrives, so the
+    and behind one that fills at interval 48. No evidence ever arrives, so the
     folded count must equal the base's (a held interval is not a lost one).
   * ``true_0.6_max_cycle_move`` -- the largest change of the COP scale in one
     cycle of the ``true_0.6`` run: a release folds many held intervals at once.
@@ -72,21 +73,21 @@ Rows, each "folded/intervals scale":
     ``heatled_true_<s>_flat_*`` (R11-OUTSIDE-SELF-SETTING-PUMP, owner ruling
     D4) -- a 4 kW nameplate under flat asks of 1.5 kW +-2 % (``flat``), which
     never span ``draw_range.FOLLOW_ASK_SPAN``, so the window's evidence turns
-    unobtainable: a pump drawing ``kw`` +-3 % whatever is asked (2.2 beyond
+    unobtainable. A pump draws ``kw`` +-3 % whatever is asked (2.2 beyond
     ``COP_ASK_TOLERANCE``, 1.6 and 1.4 within it; right scale 1.000), or a
-    heat-led one of true scale ``s``. ``_from<s0>`` starts at a persisted
-    scale ``s0`` (an install the released learner already walked);
-    ``_reload70_400`` round-trips the COP record at ticks 70 and 400,
-    ``_lost`` without its scale-response key. ``selfset_2.2_swing*`` and
-    ``selfset_2.2_mix*`` (fix review 1 of #3662): the 2.2 kW pump whose draw
-    swings on its own (``swing``, seeds 1 to 5 as ``_s<seed>``), ``swing0_control`` its null control;
-    ``_p2``/``_p3``/``_p4`` swing over 2 to 4 cycles, the length of the
-    probe's own pairs.
-    Each line adds the lowest and
-    highest scale, the cycles off 1.000 by more than 5 % (a dither cycle at
-    +-7.2 % counts), the probes started, the furthest the scale sat from a
-    running probe's base in dither steps (``band``: 0.500 is the centred
-    level, 1.000 the one-sided level at a clamp), and the verdict.
+    heat-led one has true scale ``s``. Suffix ``_from<s0>`` starts at a
+    persisted scale ``s0`` (an install the released learner already walked).
+    Suffix ``_reload70_400`` round-trips the COP record at ticks 70 and 400,
+    and ``_lost`` drops its scale-response key. Rows ``selfset_2.2_swing*``
+    and ``selfset_2.2_mix*`` (fix review 1 of #3662) model the 2.2 kW pump
+    drawing on its own (``swing``, seeds 1 to 5 as ``_s<seed>``), with
+    ``swing0_control`` as null control. Suffixes ``_p2``/``_p3``/``_p4`` swing
+    over 2 to 4 cycles, the length of the probe's own pairs.
+    Each line adds the lowest and highest scale, cycles off 1.000 by more than
+    5 % (a dither cycle at +-7.2 % counts), and probes started. It also
+    reports the furthest the scale sat from a running probe's base in dither
+    steps (``band``: 0.500 is the centred level, 1.000 the one-sided level at
+    a clamp), and the verdict.
     These runs are open loop: the ask stays fixed whatever the scale, as the
     live plan's does only where the ask is pinned (flat asks are that case).
   * ``heatled_true_0.68_flat_max_cycle_move`` -- the largest change of the
@@ -162,6 +163,28 @@ ASKED = (1.0, 1.25, 1.5, 1.75, 2.0)
 DRAWN = (1.9, 2.2, 2.55)
 
 
+#: each member's name on the coordinator, where not ``_`` + its own
+_BEFORE = {"_apply_cop_scale": "_apply_cop_scale", "_learn_cop": "_learn_measured_cop"}
+
+
+class _LearnersBefore:
+    """The learners' members on a tree where the coordinator holds them itself."""
+
+    def __init__(self, coord):
+        object.__setattr__(self, "_coord", coord)
+
+    def __getattr__(self, name):
+        return getattr(self._coord, _BEFORE.get(name, "_" + name))
+
+    def __setattr__(self, name, value):
+        setattr(self._coord, _BEFORE.get(name, "_" + name), value)
+
+
+def learners_of(coord):
+    """``coord._learned``, or ``coord``'s own members on a tree without ``thermal_learning``."""
+    return getattr(coord, "_learned", None) or _LearnersBefore(coord)
+
+
 def coord(p_max: float = 14.0, p_min: float = 1.0) -> HeatPumpOptimizerCoordinator:
     c = HeatPumpOptimizerCoordinator(
         FakeHass(dict(STATES)),
@@ -175,15 +198,14 @@ class ClosedLoop:
     """Option C of design/R11-SEAM-learners section 9: the closed-loop planner.
 
     Each tick's ask is the first step of a production ``HeatPumpOptimizer``
-    plan, solved on the coordinator's own thermal model (so at its current,
-    possibly dithered, COP scale) from the plant's state, on a fixed fixture:
-    a flat price and ``OUTDOOR_C`` over a ``HORIZON_H``-hour horizon (a day's
-    solve per tick is the open loop's runtime times ~15, so the horizon is
-    shortened and the row names say so). The plant then receives the heat
-    the plan asked for (a heat-led pump delivers the plan's heat whatever its
-    true COP; ``run`` draws that heat over ``true``) for one 15-minute step,
-    and the next tick re-plans from there. The plant starts in steady state
-    at ``ROOM_C``, the comfort floor the flat-price plan holds."""
+    plan, solved on the coordinator's thermal model (at its current, possibly
+    dithered, COP scale) from plant state. It uses a fixed fixture with flat
+    price and ``OUTDOOR_C`` over ``HORIZON_H`` hours (shorter than a day to
+    keep runtime ~15x lower, as row names show). The plant then receives the
+    planned heat (a heat-led pump delivers it whatever its true COP; ``run``
+    draws that heat over ``true``) for one 15-minute step. The next tick
+    re-plans from there. The plant starts in steady state at ``ROOM_C``, the
+    comfort floor the flat-price plan holds."""
 
     HORIZON_H = 3.0
     OUTDOOR_C = -5.0
@@ -219,44 +241,41 @@ def run(pairs, p_max=14.0, p_min=1.0, true=None, noise=0.0, reload_at=None, warm
         closed=False) -> str:
     """Feed (asked, drawn) intervals as the cycle does: the running-draw fold
     (#2065's ``draw_range.fold``) and then the COP learner reading its
-    evidence. ``true`` replaces drawn by a heat-led pump's (a callable: its
-    true scale at each tick; ``noise_seed`` seeds its meter noise); ``reload_at``
-    round-trips the draw evidence through its store form at that tick (a
-    restart). ``warm``: (asked, drawn) intervals folded into the running-draw
-    window before the counted ones. ``moves``: a list that receives each
-    cycle's change of the COP scale. ``scale0``: the COP scale a store
-    persisted, applied before the first interval (an upgraded install the
-    released learner already walked). ``reload_cop``: ticks at which the COP
-    learner's record round-trips through its store form (``lose_verdict``:
-    without its scale-response key). ``stats``: a dict that receives the
-    lowest and highest scale, the cycles off 1.000 by more than 5 %, the
-    probes started and the furthest the scale sat from a running probe's
-    base, in dither steps, and the latched scale-response verdict (``-``
-    where the code has none). ``reprice``: the heat, kW, a plan re-pricing
-    its ask against the scale asks for each tick (asked = reprice / scale,
-    drawn = reprice / ``true``). ``closed``: each tick's ask is a
-    :class:`ClosedLoop` plan's first step instead (a heat-led ``true`` draws
-    it as above; without ``true`` the pair's draw stands, a self-setting pump)."""
+    evidence. Param ``true`` replaces drawn by a heat-led pump's callable true
+    scale at each tick (``noise_seed`` seeds its meter noise). Param
+    ``reload_at`` round-trips the draw evidence through its store form at that
+    tick (a restart). Param ``warm`` folds (asked, drawn) intervals into the
+    running-draw window before the counted ones. Param ``moves`` is a list
+    that receives each cycle's change of the COP scale. Param ``scale0`` is a
+    persisted COP scale applied before interval 0 (upgraded install). Param
+    ``reload_cop`` sets ticks where the COP record round-trips through store
+    form (``lose_verdict`` drops scale-response). Param ``stats`` receives
+    min/max scale, cycles off 1.000 by >5 %, probes started, and max band in
+    dither steps. It also stores the latched scale-response verdict (``-`` if
+    none). Param ``reprice`` sets heat kW re-priced against scale each tick
+    (asked = reprice / scale, drawn = reprice / ``true``). Param ``closed``
+    takes each ask from a :class:`ClosedLoop` plan (heat-led ``true`` draws
+    as above; otherwise the pair's draw stands)."""
     rnd = random.Random(noise_seed)
     c = coord(p_max, p_min)
     if scale0 is not None:
-        c._apply_cop_scale(scale0)
-    lo = hi = c._cop_scale
+        learners_of(c)._apply_cop_scale(scale0)
+    lo = hi = learners_of(c).cop_scale
     off = probes = 0
     band, based = None, False
     for asked, drawn in warm:
         draw_range.fold(c._accuracy.draw, drawn, (asked, 0.0), c._thermal_params,
                         frozen=False, distorted=False, defrost=False)
-    learn = getattr(c._learn_measured_cop, "__code__", None)
+    learn = getattr(learners_of(c)._learn_cop, "__code__", None)
     takes_draw = learn is not None and learn.co_argcount > 1
     loop = ClosedLoop(c) if closed else None
     for tick, (asked, drawn) in enumerate(pairs):
         if loop is not None:
             asked = loop.ask(c)
         if reprice is not None:
-            asked, drawn = reprice / c._cop_scale, reprice / true
+            asked, drawn = reprice / learners_of(c).cop_scale, reprice / true
         elif true is not None:
-            drawn = asked * c._cop_scale / (true(tick) if callable(true) else true)
+            drawn = asked * learners_of(c).cop_scale / (true(tick) if callable(true) else true)
         c._current_action = {"power": asked, "dhw_power": 0.0}
         c._measured_power = drawn * (1.0 + rnd.uniform(-noise, noise))
         draw = getattr(c._accuracy, "draw", None)
@@ -266,29 +285,29 @@ def run(pairs, p_max=14.0, p_min=1.0, true=None, noise=0.0, reload_at=None, warm
             draw_range.fold(draw, c._measured_power, c._commanded_split(), c._thermal_params,
                             frozen=False, distorted=False, defrost=False)
         if tick in reload_cop:
-            stored = c._measured_cop.as_dict()
+            stored = learners_of(c).measured_cop.as_dict()
             if lose_verdict:
                 stored.pop("scale_response", None)
-            c._measured_cop = type(c._measured_cop).from_dict(stored)
-        before = c._cop_scale
+            learners_of(c).measured_cop = type(learners_of(c).measured_cop).from_dict(stored)
+        before = learners_of(c).cop_scale
         if takes_draw:
-            c._learn_measured_cop(draw)
+            learners_of(c)._learn_cop(draw)
         else:
-            c._learn_measured_cop()
+            learners_of(c)._learn_cop()
         if moves is not None:
-            moves.append(abs(c._cop_scale - before))
-        lo, hi = min(lo, c._cop_scale), max(hi, c._cop_scale)
-        off += abs(c._cop_scale - 1.0) > 0.05
-        base = getattr(getattr(c._measured_cop, "probe", None), "base", None)
+            moves.append(abs(learners_of(c).cop_scale - before))
+        lo, hi = min(lo, learners_of(c).cop_scale), max(hi, learners_of(c).cop_scale)
+        off += abs(learners_of(c).cop_scale - 1.0) > 0.05
+        base = getattr(getattr(learners_of(c).measured_cop, "probe", None), "base", None)
         probes += base is not None and not based
         based = base is not None
         if based:
-            band = max(band or 0.0, abs(math.log(c._cop_scale / base)) / math.log(1.15))
+            band = max(band or 0.0, abs(math.log(learners_of(c).cop_scale / base)) / math.log(1.15))
     if stats is not None:
         stats.update(lowest=f"{lo:.3f}", highest=f"{hi:.3f}", off=off, probes=probes,
                      band="-" if band is None else f"{band:.3f}",
-                     verdict=getattr(c._measured_cop, "scale_response", "-"))
-    return f"{c._cop_samples}/{len(pairs)} {c._cop_scale:.3f}"
+                     verdict=getattr(learners_of(c).measured_cop, "scale_response", "-"))
+    return f"{learners_of(c).cop_samples}/{len(pairs)} {learners_of(c).cop_scale:.3f}"
 
 
 def flat(n: int, drawn=None, seed: int = 7) -> list[tuple[float, float]]:
@@ -304,9 +323,9 @@ def flat(n: int, drawn=None, seed: int = 7) -> list[tuple[float, float]]:
 
 
 def swing(n: int, kw: float, parts, seed: int, phase: float = 0.0) -> list[tuple[float, float]]:
-    """``n`` flat asks of 1.5 kW +-2 %, each beside a draw of ``kw`` x (1 +
-    sum a sin(2 pi t / p + phase)) +-3 % for each (a, p) of ``parts``: a pump
-    setting its own power, which swings over p cycles whatever is asked."""
+    """Return ``n`` flat asks of 1.5 kW +-2 %, each beside a draw of ``kw``
+    scaled by ``(1 + sum a sin(2 pi t / p + phase)) +-3 %``. Each ``(a, p)``
+    in ``parts`` models a self-setting pump swinging over p cycles."""
     rng = random.Random(seed)
     out = []
     for t in range(n):
@@ -323,7 +342,7 @@ def derate(pairs, outdoor: float, verdict: str | None = None) -> str:
     state the ``selfset_2.2_swing*`` rows reach); ``None`` leaves it pending."""
     c = coord(p_max=4.0)
     if verdict is not None:
-        c._measured_cop.probe.response = verdict
+        learners_of(c).measured_cop.probe.response = verdict
     t0 = datetime(2026, 1, 10, tzinfo=timezone.utc)
     for i, (ask, kw) in enumerate(pairs):
         window = c._defrost_window.close(t0 + timedelta(minutes=30 * i))

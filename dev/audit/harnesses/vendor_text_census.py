@@ -17,7 +17,7 @@ enumerator whose output a seat rules hit by hit (an example of a generic
 shape, a real restriction, or a leftover), not a gate.
 
 `BRANDS` was built from every capitalised token of the same surface, read
-by hand at main b3831ff64e; a name it lacks is a hit this census misses, so
+by hand at main b3831ff64e. A name it lacks is a hit this census misses, so
 a new vendor named in the text joins the list in the same change.
 
 Perturbation: add the word `Thermia` to any README line and `--counts`

@@ -5,7 +5,7 @@
 recorder and masking guards (``tools/replay/export.py``), the fixture cutter
 (``tools/replay/cut_day.py``) and the replay lane's own guards
 (``tests/replay.py``) carry their proof here, in the tree, where a reviewer
-re-runs it; so do the ``replay_doc.py`` sites the autofix lane left unpinned,
+re-runs it. So do the ``replay_doc.py`` sites the autofix lane left unpinned,
 whose ledger pins it records after the push. Each mutant is one exact substitution, applied to a copy of the
 tree (``tests``, ``tools``, ``custom_components``); the checks named beside it
 must turn red, and the unmutated copy (the null) must be all green.

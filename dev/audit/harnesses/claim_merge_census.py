@@ -3,7 +3,7 @@
 
 Runs ``merge_claim_file`` from ``tests/env_drift.py`` AT A GIVEN REF over each
 merge's three texts of ``tests/golden/claimed_drift.txt`` (merge base of the
-two sides, the branch, main) and prints one row per merge: scenarios each side
+two sides, the branch, main). It prints one row per merge: scenarios each side
 changed against the base, their overlap, and the driver's verdict. For the
 three merges main resolved by hand it also compares the driver's claim map
 with the one the merge commit recorded.
@@ -13,8 +13,8 @@ with the one the merge commit recorded.
 ``driver-ref`` defaults to the working tree's ``tests/env_drift.py``; pass a
 commit (the merge base) for the baseline driver. Needs the full history
 (``git fetch --unshallow``). The case list is P196's (``dev/programme/
-triage/s6-batch34.md``), plus #2876's P209 shape where its commits resolve,
-and the ``st:`` rows: a pre-stamp head merged with a release stamp (needs the tags).
+triage/s6-batch34.md``), plus #2876's P209 shape where its commits resolve.
+The ``st:`` rows pair a pre-stamp head with a release stamp (needs the tags).
 
 A row reads ``resolved`` or ``refused``; ``hand=`` is ``same`` when the
 driver's claim map equals the hand resolution's, ``differs`` when not, ``-``

@@ -14,13 +14,13 @@ the pull request's side whose subject merges main (``origin/main``, ``branch
     goes to ``tools/merge/ledger_merge.py``'s row arm;
   * ``after`` -- the ``driver`` merge, and each hot text file re-merged with
     ``git merge-file`` after the passages main has stopped storing are replaced,
-    on all three sides, by main's current text of that passage (ANCHORS): what
-    the merge would have met had the file carried main's form.
+    on all three sides, by main's current text of that passage (ANCHORS). That
+    shows what the merge would have met had the file carried main's form.
 
 A file absent from ANCHORS is never rewritten, so its ``after`` count is its
 ``driver`` count; ``other files`` is the null control that the routing moves
 nothing it does not route. The merge driver must be installed
-(``python3 tools/merge/ledger_merge.py --install``) and git must be 2.40 or
+(``python3 tools/merge/ledger_merge.py --install``). Git must be 2.40 or
 later; anything but merge-tree's exit 0 or 1 refuses (exit 2).
 """
 from __future__ import annotations
@@ -56,7 +56,7 @@ HOT = (
     "dev/audit/rounds/round4/D6/claims.py",
 )
 #: Per hot text file, the passages (start anchor, end anchor) main no longer
-#: stores a derived value in: everything from the start line up to, not
+#: stores a derived value in. Everything from the start line up to, not
 #: including, the end line is replaced by main's current text of it.
 ANCHORS = {
     "tests/deployment_shape.py": [("COST OF THE SHAPE", "    python tests/deployment_shape.py")],

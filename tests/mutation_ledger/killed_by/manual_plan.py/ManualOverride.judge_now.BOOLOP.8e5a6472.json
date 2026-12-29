@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/manual_plan.py:ManualOverride.judge_now BOOLOP 8e5a6472",
-  "killed_by": "tests/manual_plan.py",
-  "old": "        cold_room = space == PIN_OFF and (not zones or any(t < space_floor for t in zones))",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`cold_room = space == PIN_OFF or (not zones or any(t < space_floor for t in zones))`) took tests/manual_plan.py from rc=0 failed=0 to rc=1 failed=5."
-}

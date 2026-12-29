@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/solve_gate.py:async_publish_solved BOOLOP fa3ad8d6",
+  "killed_by": "tests/features_plan.py",
+  "old": "    if gate.unplanned is not None and (extras or mode not in (MODE_AUTO, MODE_ECONOMY)):",
+  "reason": "Recorded by the R12-CLASS-CLOSE-PRODUCT part 2 fixer (tests/features_plan.py, its header and the R12-CLASS-CLOSE-PRODUCT section, to the first red): BOOLOP (`if gate.unplanned is not None or (extras or mode not in (MODE_AUTO, MODE_ECONOMY)):`) took it from rc=0 to rc=1."
+}

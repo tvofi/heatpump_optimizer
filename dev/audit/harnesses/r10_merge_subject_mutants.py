@@ -7,14 +7,15 @@ Applies each string-replacement mutant to tools/policy/agreement.mjs, runs
 `node tools/policy/agreement.mjs --self-test`, prints the summary and every FAIL,
 and restores the file (commit first: the restore writes the text read at start).
 M, X and Y rows mutate the call extent and the quote reader, T rows the
-triple quote, B the code-file test, R rows each named part and sub-part of
-MERGE_CALL and SUBJECT_ARG, L rows the lead (the program position, read only
-to anchor the line) and L5 the program read again, RV rows each site a
-shared part (GAP, OPTIONS) stands in, one site at a time, P rows the statement
+triple quote, and B the code-file test. R rows cover each named part and sub-part of
+MERGE_CALL and SUBJECT_ARG. L rows cover the lead (the program position, read only
+to anchor the line) and L5 the program read again, while RV rows cover each site a
+shared part (GAP, OPTIONS) stands in, one site at a time. P rows mutate the statement
 read the open bracket comes from (P1 restores the line-local scan, P5 the
-re-read from the file start, P6 that re-read always, P7 in every kind), C rows the
-comment reader, J rows the JS block comment, template literal, slot and regex literal, F rows the
-f-string slot, S rows the shell backtick, escape and `$(` slot, G rows GAP's comment and literal-join arms, K rows the skip
+re-read from the file start, P6 that re-read always, P7 in every kind). C rows
+cover the comment reader, J rows the JS block comment, template literal, slot and regex
+literal, and F rows the f-string slot. S rows cover the shell backtick, escape and
+`$(` slot, G rows GAP's comment and literal-join arms, and K rows the skip
 of a closer in the lead that matches nothing on its line. A survivor prints
 `N of N` and no FAIL. Expected survivors: Y9, Y10, each dispositioned in the
 PR body. A `NOT APPLIED` line means the mutated text moved.

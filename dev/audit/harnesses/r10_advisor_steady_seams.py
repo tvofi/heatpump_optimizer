@@ -15,25 +15,30 @@ not go through ``async_simulate``.
            comfort. Then every ask at hours 01..23 step 2 of a Friday: rows
            against the ask, rows rounding to 0.00 (a weekend night a mild day
            barely binds), rows reading the pair.
+
   fields   item measured-fields: the schedule figure's spread over measured
            starts, one field moved at a time (rooms, slab, hot-water tank,
-           buffer, wood tank), on a single-zone house, a two-zone house, a
-           throttling valve on one tank and a throttling-valve two-tank house.
-           The one-tank valve fixture's thermostat never reaches its setpoint
-           (the ``holds`` line prints the room it settles at), so its day
-           setpoints tie and two passes do not settle it: that row reads the
-           thermostat reference on such a house, not the schedule arithmetic. Null: the same start twice.
+           buffer, wood tank). It covers a single-zone house, a two-zone house,
+           a throttling valve on one tank, and a throttling-valve two-tank
+           house. The one-tank valve fixture's thermostat never reaches its
+           setpoint (``holds`` prints the room it settles at), so its day
+           setpoints tie and two passes do not settle it. That row reads the
+           thermostat reference on such a house, not the schedule arithmetic.
+           Null: the same start twice.
            A row is missed when it reads the pair, opposes its ask, or reads 0
-           where the ask binds; a 0 is correct (``zero_kind``) when, on every
+           where the ask binds. A 0 is correct (``zero_kind``) when, on every
            distinct day of the week, neither schedule's thermostat draws on a
            step the ask moves: the room coasts above both setpoints there.
+
   pair     item pair-other-asks: the steady pair's figure for a hot-water ask
            alone on a tanked house, by measured start and by hour. Null: the
            room and slab start (columns 1 and 2), which the held start holds.
+
   pv       item pv-price: a schedule ask on a house with a PV surplus forecast
            against the same house without one: the mean-price figure, which
            reads no surplus, beside the same energy at each what-if plan's own
            average purchase price.
+
   wall     what the week costs: ``reference_day``'s wall a call, and how many
            distinct days a week holds (each is one pair of thermostat passes),
            with and without weekend comfort. Two calls a what-if, on the loop.
@@ -138,8 +143,8 @@ def zero_kind(opt, params, asked, given):
 
     ``"idle"`` when, on every distinct day of ``reference_day``'s week, the
     thermostat holding either schedule draws nothing, on its counted second
-    pass, at any step whose setpoint the ask moves: the room coasts above both
-    setpoints there, so the ask saves or costs nothing and 0 is the right
+    pass, at any step whose setpoint the ask moves. There the room coasts
+    above both setpoints, so the ask saves or costs nothing and 0 is the right
     figure. Otherwise the ask moves a step the thermostat heats on, held at
     the pump's maximum both ways or not, and a 0 says nothing of it: a miss.
     """

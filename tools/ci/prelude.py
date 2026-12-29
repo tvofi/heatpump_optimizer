@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""The umbrella's prelude: what one `ci.yml` run is, computed once (DESIGN-P2 2.3).
+"""The umbrella's prelude: what one `ci.yml` run is, computed once.
 
     python3 -I tools/ci/prelude.py [--changed-from FILE] >> "$GITHUB_OUTPUT"
     python3 -I tools/ci/prelude.py --self-test
 
-Prints `key=value` lines: kind, pr, base, head, scope, range_base, light,
-stand_down, legs, workset, machinery, selftests. It reads the event from
+Prints `key=value` lines: kind, pr, base, head, scope, workset, range_base, light,
+stand_down, machinery, selftests, machinery_rowblind, fast_shards, fast_plan,
+defer, legs. It reads the event from
 GITHUB_EVENT_NAME / GITHUB_EVENT_PATH, and on a push the runs listing and the
 checkout (`push_range`), and nothing else of the run. `derive` and `title` are also the gate's (gate.py derives the event's kind
 itself and only cross-checks this job's outputs) and `run-name`'s: ci.yml's
@@ -164,7 +165,7 @@ UNITS = {                                          # every name a unit owes at a
     "pr-contract": ("pr-contract",),
 }
 UNFINISHED = ("queued", "pending", "waiting", "requested", "in_progress")
-POLL_S = 60             # tvofi's 60 s floor on a GitHub poll (2026-10-19): gate.py's
+POLL_S = 60             # tvofi's 60 s floor on a GitHub poll (2026-10-19): gate.py uses it too
 _QUEUE_PR = re.compile(r"/pr-([0-9]+)-[0-9a-f]{40}$")
 
 

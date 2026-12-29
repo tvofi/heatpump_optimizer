@@ -19,8 +19,8 @@ cheaply than the gate that found it. One example each:
 
 - **Qualifies.** `closure.py no-copies` refused a test symbol that shared a name
   with a production symbol, after roughly fifteen minutes of CI. The same check
-  runs locally in **under a second** and existed already — it was simply in no
-  local path. Cheaper detector: an edit-time hook; built — sooner, not a
+  runs locally in **under a second** and existed — it was in no
+  local path. Cheaper detector: `tools/pr/prepr.sh`; built — sooner, not a
   repair, and no autofix.
 - **Does not qualify.** A solver regression caught by the golden fixtures. The
   cheapest detector that would have caught it *is* the gate that caught it.

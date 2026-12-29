@@ -3,8 +3,8 @@
 
 WHY IT EXISTS. A live install's plan scores (2026-10-14) read the house at 0 on an
 averagely insulated house. The grade is the time constant
-``room_thermal_mass / loss`` mapped from 20-100 h to 0-100; R10-RATIO-SITES
-measured that its ``loss`` read the configured zone total times the learned
+``room_thermal_mass / loss`` mapped from 20-100 h to 0-100. Measurement R10-RATIO-SITES
+showed that its ``loss`` read the configured zone total times the learned
 scale, while the model -- and the Health tab, ``ModelStatusSensor``'s
 ``heat_loss_w_per_k`` -- uses ``_effective_house_heat_loss``, which carries
 the learned lower-floor split. This harness drives the tree's own
@@ -23,17 +23,20 @@ Arms (each prints RESULT lines):
          Null control (``--ratio-override 1.0``): every split is 1.0, where
          the two loss bases are one number, so the gap is 0 at either end --
          which is also what separates this from a scale-only drift.
+
   ends   The learner at both ends of its input range: zero evidence and
          converged, at the scale clamp's floor and ceiling
          (``HOUSE_HEAT_LOSS_SCALE_MIN``/``_MAX``). Prints the envelope and,
          where the head publishes one, its reason.
+
   band   The tree's own presets, single-zone and two-zone, each era and
          structure at 140 m2: the room-mass time constant, the grade the
          20-100 h band gives it, and the tree's own grade on the preset's own
-         answers -- R10-HOUSE-GRADE's loss ratio where the tree has it, so
+         answers. Group R10-HOUSE-GRADE's loss ratio applies where the tree has it, so
          every preset reads 50 and the 20-100 h column shows what the all-era
-         band graded it instead; R10-PARAMS-OWNER's envelope mass and preset
-         band where the tree has that; the room-mass band at the merge base.
+         band graded it instead. Group R10-PARAMS-OWNER's envelope mass and preset
+         band apply where the tree has that, and the room-mass band applies at the merge base.
+
   bundle (optional, ``--bundle PATH``) A live diagnostics bundle: the
          stored scale, split and sample count, and the grade on both bases.
          Never commit a bundle: it is a user's private data.
@@ -47,7 +50,7 @@ Expected: at the merge base the gap is non-zero wherever the split left 1
     EXPECTED RESULT split_cells=10
     EXPECTED RESULT split_max_abs_gap=0.0
 The head's ``tree_grade`` is R10-HOUSE-GRADE's ``presets.house_grade`` (#2816),
-    applied to the Health tab's published loss; the merge base has only the
+    applied to the Health tab's published loss. The merge base has only the
     preset band, so the same arm reads a different rule at each end by design
     and the numbers above are the band's.
 Baseline SHA: 86425b9ad. Machine: Linux x86_64, CI venv 3.14; the grid is
@@ -86,6 +89,28 @@ RATIOS = (0.5, 0.8, 1.0, 1.25, 2.0)
 SCALES = (1.0, 2.6)
 #: A learner well past any convergence threshold the tree may set.
 CONVERGED_SAMPLES = 2000
+
+
+#: each member's name on the coordinator, where not ``_`` + its own
+_BEFORE = {"_apply_house_scale": "_apply_house_heat_loss_scale", "splits": "_splits"}
+
+
+class _LearnersBefore:
+    """The learners' members on a tree where the coordinator holds them itself."""
+
+    def __init__(self, coord):
+        object.__setattr__(self, "_coord", coord)
+
+    def __getattr__(self, name):
+        return getattr(self._coord, _BEFORE.get(name, "_" + name))
+
+    def __setattr__(self, name, value):
+        setattr(self._coord, _BEFORE.get(name, "_" + name), value)
+
+
+def learners_of(coord):
+    """``coord._learned``, or ``coord``'s own members on a tree without ``thermal_learning``."""
+    return getattr(coord, "_learned", None) or _LearnersBefore(coord)
 
 
 def grade(tau_h):
@@ -133,15 +158,15 @@ def params_from(derived, two_zone):
 def publish(coord, params, scale, ratio, samples):
     """The envelope the tree publishes and the Health tab's heat loss, kW/K."""
     coord._thermal_params = params
-    coord._apply_house_heat_loss_scale(scale)
+    learners_of(coord)._apply_house_scale(scale)
     # Through the learner's own adoption: a copy-on-write head publishes a new
     # snapshot there, so an edit of ``params`` would reach no reader.
-    if hasattr(coord, "_splits"):
+    if hasattr(learners_of(coord), "splits"):
         from harness import set_lower_split
         set_lower_split(coord, ratio)
     else:
         coord._apply_lower_floor_loss_ratio(ratio)
-    coord._house_heat_loss_samples = samples
+    learners_of(coord).house_heat_loss_samples = samples
     view = coord._scores_view
     if "advice" in inspect.signature(view).parameters:
         scores = view(coord_mod.model_restart_advice(coord))

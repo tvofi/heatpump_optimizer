@@ -3,8 +3,8 @@
 Drives the optimizer as ``tests/validate.py`` drives it, over 18 solves (price
 profiles winter_typical and flat; weather winter_cold, winter_mild and
 summer_warm; starting tank 45, 50 and 53 degC; everyday set-point 55; 24 h at
-15 minutes), and counts the planned hot-water runs that do not begin at step 0
-against a start temperature of the set-point less each of 2, 4 and 6 K.
+15 minutes). It counts planned hot-water runs not beginning at step 0 against
+start temperatures of set-point less 2, 4, and 6 K.
 
     PYTHONPATH=tests/hastub python3 dev/audit/harnesses/r10_dhw_start_hysteresis.py [TREE] [--hysteresis K]
         [--setpoint C] [--step S]
@@ -13,28 +13,31 @@ TREE is a checkout root (default: this one; a ``git archive`` export of the
 merge base reads the gap). ``--hysteresis K`` hands the planner the pump's
 start hysteresis (``ThermalState.dhw_start_hysteresis_k``); a tree without the
 field prints ``hysteresis=unsupported`` and plans as it always did.
-``--setpoint C`` is the everyday set-point (default 55). ``--step S`` is the
-step of the set-point entity the target is written to: the written target is
-then the set-point rounded down onto it (the charge limit is the set-point),
-every count below is against that written target less K, and the planner is
-handed the entity's grid (``ThermalState.dhw_setpoint_grid``); a tree without
-that field prints ``step=<S> unsupported`` and judges against the set-point
-as it stands, which is the gap a stepped entity opens (58 on a 5 degC step:
-written 55, judged against 58).
+``--setpoint C`` is the everyday set-point (default 55). Option ``--step S``
+sets the set-point entity step. The written target rounds down onto it
+(limit stays set-point), and counts check written target less K using
+``ThermalState.dhw_setpoint_grid``. Without that field it prints
+``step=<S> unsupported`` and judges raw set-point (the stepped gap: 58 on a
+5 degC step, written 55, judged against 58).
 
 RESULT lines, each a sum over the 18 solves:
   runs_not_at_step0                      planned runs beginning after step 0
   runs_at_or_above_minus_{2,4,6}k        of those, begun on a tank at or above the written target - K
+
   kwh_planned / kwh_at_or_above_minus_4k planned hot-water kWh, and the share in those runs
+
   write_to_start_max_c                   the highest set-point that would start one of the
                                          minus-4 K runs with a 4 K hysteresis (tank + 4);
                                          above 55 it is over the user's charge limit
+
   floor_deficit_k_steps                  degree-steps of the simulated tank under 45 degC
   dhw_cost                               the planned hot-water energy at the day's prices
   plan_sha1                              sha1 over the 18 hot-water schedules and trajectories
+
   repair_rounds_max / placements         the most floor-repair calls one placement under a start
                                          condition made (``dhw_start.place_startable``), and
                                          how many placements were counted; "none" with no condition
+
 Null control: ``--hysteresis`` unset and ``--hysteresis 0`` print the
 plan_sha1 the merge base prints; a hysteresis of 4 prints
 runs_at_or_above_minus_4k=0 only on a tree whose planner reads it.

@@ -5,16 +5,19 @@ count, so that dropping it would pay the start-count raise in
 `tests/stress_budgets.json` without shipping a worse plan.
 
 For each start of the set and each zone count it gates, the scan builds a
-`git archive` copy of HEAD in a temporary directory, gates that one start off
-for that zone count in `_dhw_space_starts`' return list, and in the copy runs
-`tests/optimality.py` (the D0-s1-01 race and every other check) and every
+`git archive` copy of HEAD in a temporary directory and gates that one start
+off for that zone count in `_dhw_space_starts`' return list. In that copy it
+runs `tests/optimality.py` (the D0-s1-01 race and every other check) and every
 `tests/golden.py` scenario's first `optimize()` objective. The unedited copy
 is the baseline. Output, one block per variant:
 
   VARIANT <start> <1z|2z>   the start gated off on that zone count
+
   RACE <rc> <summary>       optimality.py's exit status and count line
+
   CELL <cell> <f_head> -> <f_variant>   a dhw_seed_gap cell whose shipped
                             objective moved
+
   GOLDEN <name> <f_head> -> <f_variant> <delta>   a golden scenario whose
                             first objective moved
 

@@ -72,7 +72,9 @@ claim file turned main red. So every rule below is a refusal, not a warning:
      A RECORD-CLASS merge is exempt, and is named in the gate's output rather
      than counted: one whose three-dot diff (its first parent .. the merge
      commit) touched only the record's own files -- `docs/delivery/*.md`,
-     `.claude/workflows/carry-*.json`, `docs/plan-*.md`, and nothing else. The
+     `.claude/workflows/carry-*.json`, `docs/plan-*.md`, their `dev/programme/`
+     homes (`delivery/*.md`, `carries/carry-*.json`, `plan-*.md`), and nothing
+     else. The
      record pull request that writes the window's rows otherwise stood unrowed
      in the very window it closed, and every stamp paid for it with
      --allow-rowless (v6.7.9, then v6.7.10 for #1749), deferring the row to the
@@ -2577,8 +2579,8 @@ def register_argv(python: str = sys.executable) -> list[str]:
     """claims.py's own command, spelled from ROOT.
 
     The path is relative on purpose: claims.py sets ``ROOT = pathlib.Path(".")``
-    and refuses the ``__file__`` route (tools/audit/README.md, "A harness at the
-    evidence tag may measure the tag, not your tree"), so it is correct only
+    and refuses the ``__file__`` route (a harness run at an evidence tag may
+    measure the tag, not your tree), so it is correct only
     when its working directory is the checkout being stamped.
     """
     return [python, str(REGISTER_GENERATOR.relative_to(ROOT))]
@@ -2812,8 +2814,9 @@ def rows_gate_decision(*, cleared: bool, allow_rowless: bool, last_tag: str | No
 # carve-out. THE PREDICATE FAILS CLOSED: an empty diff, and a diff git will not
 # answer for, classify as NOT record-class and keep owing their row.
 #
-# THE COPY. `.claude/workflows/policy_lint.mjs` (`RECORD_CLASS_RES`, beside its
-# `checkRecord`) carries the same three regexes, and its acceptance reads this
+# THE COPY. `tools/policy/policy_lint.mjs` (`RECORD_CLASS_RES`, beside its
+# `checkRecord`) carries the same six regexes (three record classes, each in its
+# old and its dev/programme home), and its acceptance reads this
 # file and refuses when the copies drift. They are duplicated on purpose: node
 # and python with no import graph between them, and a shared source file would
 # need a new tracked file classified into a measured closure for ten lines.

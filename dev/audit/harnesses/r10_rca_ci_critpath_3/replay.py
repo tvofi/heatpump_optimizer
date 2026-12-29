@@ -3,9 +3,9 @@
 
 Reads the tree, three git objects and the fixtures beside this file. No network.
 Every grade runs the ratchet the red commit itself ran: tests/ci_ratchet.py as
-of that commit, read with `git show` and imported by spec, so a later change to
-the live file cannot move a reproduction (review of #3189: the live file graded
-the third red's window 21.967 after #3180).
+of that commit, read with `git show` and imported by spec. A later change to
+the live file therefore cannot move a reproduction (review of #3189: the live
+file graded the third red's window 21.967 after #3180).
 
   runs.json      ci.yml push runs on main 3775..4056 with their jobs
   runs_red4.json ci.yml push runs on main 4009..4128 with their jobs
@@ -19,14 +19,14 @@ the third red's window 21.967 after #3180).
                    count of runs whose `tests / closures` lane drew the slow
                    host class (> 30 min for the same 34-script plan).
   3. candidate  -- the PLANNED critical path (tests/closure.py lane_plan over
-                   the recorded seconds closure.recorded_table() reads, 3 lanes) at this tree;
-                   a determinism check (the same input twice: it controls
-                   nothing about hosts); a perturbation it must detect (one
-                   script +300 s); and the lane totals CI printed in a 38.2-min
-                   and a 20.6-min closures job, which must equal the tree's.
+                   the recorded seconds closure.recorded_table() reads, 3 lanes) at this tree.
+                   It includes a determinism check (the same input twice: it controls
+                   nothing about hosts) and a perturbation it must detect (one
+                   script +300 s). Lane totals CI printed in a 38.2-min
+                   and a 20.6-min closures job must equal the tree's.
   4. fourth red -- the window graded at 8e90d8144, through that commit's
-                   window_work_minutes: 29.067, GREW against 21.983 + 1.3; the
-                   window one push earlier (616868bdc) ok; the fast (3.14)
+                   window_work_minutes: 29.067, GREW against 21.983 + 1.3. The
+                   window one push earlier (616868bdc) was ok. It prints the fast (3.14)
                    price in each, the last fast (3.14) run under 26 min, and
                    the fast (3.14) price in the window #3180 recorded 21.983 from.
   5. host       -- the same 33 fast (3.14) scripts in runs 4009 and 4128: every

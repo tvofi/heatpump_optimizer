@@ -18,8 +18,12 @@ any other account is refused by the `pr-contract` check.
 - **One pull request per head.** Do not open a second pull request from the
   same commit; close the old one and push a new commit first.
 - **Body.** Use the headings of `.github/PULL_REQUEST_TEMPLATE.md`. Each is
-  content or `n/a: <reason>`, except `## Head`, which names the pull
-  request's 40-character head commit.
+  content or `n/a: <reason>`, except `## Contribution licence` (a ticked
+  licence checkbox and a `Third-party:` line, never `n/a`) and `## Head`, which
+  names the pull request's 40-character head commit.
+- **Tests.** Run the relevant checks as described in
+  [`tests/README.md`](../tests/README.md) (for example `./tests/run.sh`, or the
+  scoped checks selected for your diff).
 - **Never edit** `VERSION`, the `version` in the integration's
   `manifest.json`, or the `RELEASE_NOTES.md` heading. Versions are assigned
   after the merge.
@@ -56,10 +60,12 @@ budget edit cannot be accepted as written.
 A fork's pull request is tested like any other: CI runs only the test
 scripts your diff can reach, as measured in `tests/closures.json`, stands the
 machinery lanes down for a diff that touches only the product, and skips the
-CodeQL analysis for a diff touching neither `custom_components/` nor
-`.github/`. Once merged, the push to `main` always runs the CodeQL analysis,
-and runs every lane in full when it touches the product (`custom_components/`,
-`README.md`, `hacs.json`, `LICENSE`) or `.github/`.
+CodeQL analysis for a diff touching none of `custom_components/`,
+`tools/pr/codeql_scope.py` or `.github/`. Once merged, a push to `main` whose
+range touches production (`custom_components/`, `README.md`, `hacs.json`,
+`LICENSE`) or `.github/` runs every lane and every CodeQL leg in full; a light
+push touching no production file decides each CodeQL leg like a pull request
+and skips the `python` leg, leaving it for the next non-light push.
 
 ## The review
 

@@ -39,9 +39,10 @@ Refit on each run, which keeps classes stable
 
 A group's remaining cost: Monte Carlo over the seat counts of the closed groups
 of the same size (fixer, reviewer, designer, design-reviewer fires per group).
-A draw is accepted only when it is at least what the group has already fired
-plus its stage's minimum. The remaining seats are then the draw minus what has
-already fired. Seat hours are bootstrapped from the class's observed durations,
+A draw is accepted when every role's count (the reviewer's scaled by `rev_corr`)
+is at least what the group has already fired; after 50 rejected draws the last
+one is used. A role's remaining seats are the larger of its stage's minimum and
+the draw minus what has fired. Seat hours are bootstrapped from the class's observed durations,
 rescaled to the blended mean. p50 and p90 are taken over the draws.
 
 The orchestrator and the local seats are per-hour overhead (`overhead`), not
@@ -228,11 +229,19 @@ def cls_key(role, model, size):
     return f"{role}/{fam(model)}/{size if role == 'fixer' else '-'}"
 
 
+def model_for(g, role="fixer"):
+    gm = (g or {}).get("model")
+    if isinstance(gm, str):
+        return gm or "opus"
+    if isinstance(gm, dict):
+        return gm.get(role) or "opus"
+    return "opus"
+
+
 def fire_class(f, gmap):
     g = gmap.get(f["group"]) if f.get("group") else None
     size = (g or {}).get("size") or "-"
-    gm = (g or {}).get("model") or {}
-    model = f["model"] or gm.get("reviewer" if f["role"] == "reviewer" else "fixer") or "opus"
+    model = f["model"] or model_for(g, "reviewer" if f["role"] == "reviewer" else "fixer")
     return cls_key(f["role"], model, size)
 
 
@@ -378,8 +387,7 @@ ONE_SEAT_POOL = [{"fixer": 1, "reviewer": 1, "designer": 0, "design-reviewer": 0
 
 def simulate(g, stage, fired, dist, rev_corr, classes, scale, rng, sims):
     size = g.get("size") or "M"
-    gm = g.get("model") or {}
-    fm, rm = gm.get("fixer") or "opus", gm.get("reviewer") or "opus"
+    fm, rm = model_for(g, "fixer"), model_for(g, "reviewer")
     if stage == "owner-act":
         return 0.0, 0.0, {}, None
     if stage == "carries-open":
@@ -475,7 +483,7 @@ def build(args, ledger_lines, roster, tokens, cap, prev, now):
         stage, pr = stage_of(g, opened)
         fired = per.get(g["group"].lower(), collections.Counter())
         p50, p90, seats, size_used = simulate(g, stage, fired, dist, rev_corr, classes, scale, rng, args.sims)
-        fm = (g.get("model") or {}).get("fixer") or "opus"
+        fm = model_for(g, "fixer")
         res[g["group"]] = {"stage": stage, "pr": pr, "size": g.get("size"), "class": cls_key("fixer", fm, g.get("size") or "M"),
                            "p50": round(p50, 3), "p90": round(p90, 3), "seats": seats,
                            "basis": (f"{stage}: remaining seats sampled from closed {size_used} groups"
@@ -526,8 +534,8 @@ def self_test():
         {"group": "G-ALPHA-WORK", "size": "M", "model": {"fixer": "opus"}, "resume": {"stage": "done"}},
         {"group": "G-BRAVO-WORK", "size": "M", "model": {"fixer": "opus"}, "resume": {"stage": "done"}},
         {"group": "G-OPEN", "size": "M", "model": {"fixer": "opus"}, "resume": {"stage": "in-progress", "pr": 9001}},
-        {"group": "G-NEW", "size": "S", "model": {"fixer": "opus"}, "resume": {"stage": "not-started"}},
-        {"group": "G-OWN", "size": "S", "kind": "owner-step", "resume": {"stage": "not-started"}},
+        {"group": "G-NEW", "size": "S", "model": "sonnet", "resume": {"stage": "not-started"}},
+        {"group": "G-OWN", "size": "S", "kind": "owner-step", "model": None, "resume": {"stage": "not-started"}},
     ]}
 
     def ledger(extra_fix_h=None, n_recent=0):

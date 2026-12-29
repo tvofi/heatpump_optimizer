@@ -1,19 +1,20 @@
 """R10-OUTSIDE-DHW-CHARGE-SETTLE: the heavy-day p90 a charge-start dip adds.
 
-Drives one ``DhwProfileLearner`` per arm through 28 simulated days, the
-tank integrated per minute and the learner sampled at each of
-``CADENCES_MIN`` (the production refresh range and a 5-min null control),
-and prints, per draw window, the folded occurrence
-count and ``DrawStats.quantile(label, 0.9)`` -- the heavy-day statistic the
-planner reads -- plus the usage-profile points learned. Arms:
+Drives one ``DhwProfileLearner`` per arm through 28 simulated days, with the
+tank integrated per minute and the learner sampled at each of ``CADENCES_MIN``
+(the production refresh range and a 5-min null control). It prints, per draw
+window, the folded occurrence count, ``DrawStats.quantile(label, 0.9)`` (the
+heavy-day statistic the planner reads), and learned usage-profile points. Arms:
 
   dip       a daily morning draw, then a 10-minute DHW charge whose start
             drops the reading 4 K, the dip peaking after the charge ends
   truth     the same trace with the dip removed: what the learner should see
+
   flat      the same draws and the same reheat, the DHW heating flag never
-            set and no dip -- what a compressor start for space heating is
+            set and no dip. This models what a compressor start for space heating is
             to the learner, whose only heating input is the plan's DHW
             flag: the flat control, which the fix must leave bit-identical
+
   dip@max   ``dip`` and ``truth`` with the cooling rate pinned at
   truth@max DHW_COOLING_RATE_MAX, the clamp end of the learner's input
             range (every arm starts from a fresh learner: zero evidence)
@@ -133,13 +134,13 @@ def run(
 #: (geometry name, draw start minute of the day, charge length in minutes);
 #: the charge always starts at 07:30.
 GEOMETRIES = (
-    ("draw-0700", 7 * 60, 10),  # the draw ends before the charge
-    ("draw-0720", 7 * 60 + 20, 10),  # the draw starts 10 min before the charge
-    ("draw-0735", 7 * 60 + 35, 10),  # the draw starts during the charge
-    ("draw-0745", 7 * 60 + 45, 10),  # 5 min after the last heated sample
-    ("draw-0800", 8 * 60, 10),  # past the settle window (control)
-    ("long-0700", 7 * 60, 40),  # a 40-min charge: the dip recovers while heated
-    ("long-0745", 7 * 60 + 45, 40),  # a draw during the long charge
+    ("draw-0700", 7 * 60, 10),  # The draw ends before the charge.
+    ("draw-0720", 7 * 60 + 20, 10),  # The draw starts 10 min before the charge.
+    ("draw-0735", 7 * 60 + 35, 10),  # The draw starts during the charge.
+    ("draw-0745", 7 * 60 + 45, 10),  # Draw 5 min after the last heated sample.
+    ("draw-0800", 8 * 60, 10),  # Past the settle window (control).
+    ("long-0700", 7 * 60, 40),  # A 40-min charge: the dip recovers while heated.
+    ("long-0745", 7 * 60 + 45, 40),  # A draw during the long charge.
 )
 
 

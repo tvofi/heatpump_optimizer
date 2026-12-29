@@ -37,27 +37,24 @@ child from ``inspect.getfile``.
 
 COST OF THE SHAPE (#1218, round-5 D3-08). Materialising the shape copies the
 tracked package file by file (``_materialise``, below), and the gate's tracer
-records every read, so this lane's recorded closure is the package: every file
-under ``custom_components/heatpump_optimizer/``, Python and non-Python alike --
-one of the three closures in ``tests/closures.json`` that reach every
-production file; the second is ``tests/arch_score_head.py``'s (R9-EG-A1),
-which measures today's tree with the architecture score and so must read all
-of it, and the third is ``tests/entities.py``'s (round 9), which drives the CI
-ratchet's archscore measurement and so opens the package the way this lane's
-recorder does. A diff touching any production file therefore selects this
-lane. That is a selection cost, not a duplicate-assertion one: the same
-recording pairs scripts sharing 0.80 or more of their production-module
-closure, among the pairs whose two scripts each have a non-empty production
-closure (``tests/arch_score.py``, ``tests/ha_contract.py``, ``tests/layout.py``
-and ``tests/md_tables.mjs`` have none), and some pairs share exactly the same
-production files. ``tests/entities.py``'s #1218 block derives and prints every
-one of those numbers and the exactly-equal pairs; this note carries none of
-them, because each moves with any recording that adds a production module and
-two branches merging their counts as text left a number neither tree derives
-(FG-1). Which mutants each script actually kills was never measured, so
-nothing here says those runs are redundant either: the pre-screen stops at the
-first killer, and where a narrower closure here or a merged script for an
-exactly-equal pair would pay is recorded rather than attempted (#1218).
+records every read. So this lane's closure holds every tracked file under
+``custom_components/heatpump_optimizer/``, Python and non-Python alike. Only
+three closures in ``tests/closures.json`` reach every production file: this
+one, ``tests/arch_score_head.py`` (R9-EG-A1, which scores today's tree), and
+``tests/entities.py`` (which runs the CI ratchet's archscore check). A diff
+touching any production file therefore selects this lane.
+
+That is a selection cost, not a duplicate-assertion one. The same recording
+pairs scripts sharing 0.80 or more of their production-module closure, among
+pairs with non-empty production closures (``tests/arch_score.py``,
+``tests/ha_contract.py``, ``tests/layout.py`` and ``tests/md_tables.mjs`` have
+none). Some pairs share the exact same production files. ``tests/entities.py``'s
+#1218 block derives and prints each count and equal pair. This note carries
+none, because counts shift when a production module is added, and text merges
+previously left stale numbers neither tree derives (FG-1). Which mutants each
+script kills was never measured, so nothing here says those runs are
+redundant. The pre-screen stops at the first killer, and where a narrower
+closure or a merged script would pay is recorded rather than attempted (#1218).
 
     python tests/deployment_shape.py
 """
@@ -75,7 +72,7 @@ from pathlib import Path
 
 # Home Assistant loads an integration from ``<config>/custom_components/<domain>``.
 # These two names are the deployment convention and the only place either
-# spelling is written down in this file: every module name the checks below
+# spelling is written down in this file. Every module name the checks below
 # compare against is derived from a runtime object, so asserting the invariant
 # does not quietly pin the one symbol #511 happened to break.
 CONFIG_DIR_NAME = "custom_components"
@@ -389,9 +386,9 @@ def main() -> int:
             data["coordinator_file"],
         )
         # The child inherits these. If any of them could resolve the package,
-        # the round trip below would succeed for a reason that has nothing to
-        # do with the fix and this lane would be green and worthless — the
-        # exact trap that made #513 hard to reproduce by hand.
+        # the round trip below would pass for a reason unrelated to the fix.
+        # This lane would be green and worthless -- the exact trap that made
+        # #513 hard to reproduce by hand.
         leaks = [
             p
             for p in data["worker_env_inherited"]

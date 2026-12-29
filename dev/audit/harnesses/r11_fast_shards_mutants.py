@@ -2,7 +2,7 @@
 
     python3 dev/audit/harnesses/r11_fast_shards_mutants.py WORKTREE
 
-WORKTREE is a checkout of the head under test, never one a suite is running in: each mutant
+WORKTREE is a checkout of the head under test, never one a suite is running in. Each mutant
 deletes or inverts one production predicate in place, runs the self-test that closes over it,
 prints KILLED with the failing check names (or SURVIVED), and restores the file. The BASELINE
 lines are the same self-tests on the unmutated tree, the null control.

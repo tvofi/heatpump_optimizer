@@ -6,35 +6,30 @@
 Three arms (all by default), each printing ``RESULT`` lines. Synthetic inputs
 only. An arm whose symbols the tree lacks prints ``absent``.
 
-``comfort`` (design figure P8, review note r12). The 60 building presets
+``comfort`` (design figure P8, review note r12). Tests 60 building presets
 (``presets.STRUCTURES`` x ``ERAS`` x ``FOUNDATIONS``, 140 m2, one zone) on a
-1.0-4.0 kW band at COP 3.0, baseline 21 degC, at -5 and +10 degC outdoor: how
-many admit 5, 4, 3 and 2 levels of half an hour inside 0.8 K, with every
-level at the band top as the upper bound and three lower bounds: each level
-at its ``commanded`` kW; ``stop``, each level at its commanded kW for its
-first quarter hour and none after (a set-point the inlet reaches stops the
-compressor); ``zero``, no heat at all. Then ``production``: the same counts
-from ``sysid.sweep_level_count``. Null: ``relax=0`` drops the relax phase,
-and every count rises.
+1.0-4.0 kW band at COP 3.0, baseline 21 degC, at -5 and +10 degC outdoor. It
+counts how many admit 5, 4, 3 and 2 levels of half an hour inside 0.8 K. Every
+level at the band top gives the upper bound; lower bounds are each level at
+``commanded`` kW, ``stop`` (first quarter hour then compressor off), and
+``zero`` (no heat). Then ``production`` gives counts from
+``sysid.sweep_level_count``. Null: ``relax=0`` drops the relax phase, and
+every count rises.
 
 ``yield`` (design figure P9). Five levels in the sweep's order, 30 minutes
-each, one arbiter pass a minute through the production ``_arbitrate`` on a
-flow set-point install whose inlet starts at 32, 37 or 42 degC and drifts up
-0 to 0.2 K/min whatever the pump does, the entity stepping 0.5 or 1 K. Per
-drift, over the six cases: the most distinct set-points one level wrote, and
-per case how many levels kept at least 10 minutes running (the set-point
-above the inlet). Each twice: the action naming the sweep kind, and
-(``remap``, the null) the same action naming no kind, which every tree maps
-on the inlet of each pass.
+each, run one arbiter pass a minute through ``_arbitrate`` on a flow set-point
+install whose inlet starts at 32, 37 or 42 degC and drifts up 0 to 0.2 K/min.
+The entity steps 0.5 or 1 K. Per drift over six cases, it reports the most
+distinct set-points one level wrote and how many levels kept at least 10
+minutes running (set-point above inlet). Each runs twice: naming the sweep
+kind, and (``remap``, the null) naming no kind so trees map on inlet.
 
-``night``. One sweep night through the production experiment (armed as the
-sweep's button arms it), the arbiter and ``draw_range.fold`` on a pump whose
-draw is 0.4 kW + 0.25 kW/K of lift, capped at a 3.2 kW top under a configured
-4.0 kW: the levels held, the yield report, the published cost bound against
-the metered energy and the meter's own integral, where the draws went
-(window, idle, ceiling store and its sources), the band-top sample beside
-its row's steady mean (r17), and compressor starts against the same night
-under the plan at one level (r2).
+``night``. One sweep night runs through the production experiment (armed as
+the sweep's button arms it), the arbiter and ``draw_range.fold`` on a pump
+whose draw is 0.4 kW + 0.25 kW/K of lift, capped at 3.2 kW under 4.0 kW. It
+reports levels held, yield report, cost bound vs metered energy and integral,
+and where draws went (window, idle, ceiling store and sources). It also checks
+band-top sample vs steady mean (r17) and starts vs a one-level plan (r2).
 """
 from __future__ import annotations
 

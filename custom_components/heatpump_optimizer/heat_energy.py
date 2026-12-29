@@ -478,7 +478,7 @@ def span_heat(ev: SpanEvidence, modelled_cop: float) -> SpanHeat:
 
 
 class SpanClose(NamedTuple):
-    """What a cycle's span close hands the learners (:meth:`HeatEnergyMeter.close_span`).
+    """What a cycle's span close hands the learners (:func:`close_span`).
 
     ``lower``, ``house`` and ``cop`` name the learners it reaches.
     """

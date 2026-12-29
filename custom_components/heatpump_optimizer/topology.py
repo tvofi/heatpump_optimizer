@@ -12,9 +12,9 @@ backlog is explicit that this needs no new options. The derived facts
 ``ThermalParameters.from_config`` itself, so a picture can never disagree
 with what the model actually believes.
 
-**A slot that is empty is shown empty.** A diagram that silently omits an
-unconfigured sensor looks complete, and "looks complete" is worse than no
-diagram — the whole point is to reveal what is missing.
+**A slot included by ``slot_driven`` that is empty is shown empty.** Empty
+``ASSIGNED_ONLY`` rows are omitted until configured; other unconfigured sensors
+are shown so the diagram reveals what is missing.
 
 Kept free of Home Assistant imports so it can be unit-tested directly, like
 `manual_plan`, `mixing_valve` and `external_heat`.
@@ -66,8 +66,8 @@ from .zone_groups import ZoneGroupSpec, zone_place
 #: Swedish text for everything ``describe_setup`` and ``render_text_summary``
 #: publish, keyed by the English string (D4-s2-81): the setup page and the
 #: diagram showed English on a Swedish install because the producers took no
-#: language. English is the key and the fallback, so an unlisted string, or any
-#: other language, reads as it always did. The card's own text is its own table.
+#: language. English is the key and the fallback, while ``_TRANSLATIONS``
+#: maps sv, de, fi, nb and da. The card's own text is its own table.
 _SV: dict[str, str] = {
     "Outdoor temperature": "Utetemperatur",
     "Solar radiation": "Solinstrålning",
@@ -920,9 +920,8 @@ def _positional(layout: Layout) -> Layout:
 def _slot_labels(p: ThermalParameters, zone_emitters: Mapping[str, str | None]) -> dict[str, str]:
     """Every slot's title on this install, by what its probe measures.
 
-    The one table each published row naming a slot reads: the setup
-    diagram's slots and the sensor advisor's candidates. The floor-loop
-    return probe is drawn in the lower-zone box and sits on that zone's
+    Setup-diagram slot titles (``rank_sensor_gaps`` reads ``_SLOTS``
+    directly). The floor-loop return probe is drawn in the lower-zone box and sits on that zone's
     emitter loop, so a radiator answer names it as such. A buffer the model
     does not run as a store is the system's water, and its probe is titled
     by that role, as the card titles the box (R11 D12 G6).
@@ -980,8 +979,8 @@ def layout_edges(
     # The single-tank wood chain: the furnace tank's heat folded into the HP
     # tank. Drawn tank-to-tank since v4.0.0 — the wood-side blending valve
     # used to be a box of its own, which modelled nothing, could not be
-    # removed, and drew a device nobody owns (#40 feedback, item 3). Only
-    # two_tank_4way replaces this chain.
+    # removed, and drew a device nobody owns (#40 feedback, item 3).
+    # ``two_tank_4way`` and ``slab_shunt`` omit this chain.
     wood_chain = [("wood_tank", "buffer_tank")]
     if key == TOPOLOGY_NO_VALVE:
         edges.extend(_feeding("buffer_tank", drawn))
@@ -1446,10 +1445,6 @@ def rank_sensor_gaps(
 
     A configured slot ranks 0. Peak costs come from ``metering_windows``.
     """
-    labels = {
-        key: _tr(label, language)
-        for key, _place, label, _domains, _class in _SLOTS
-    }
     rows = (
         (
             CONF_HOUSE_POWER_ENTITY,
@@ -1478,6 +1473,11 @@ def rank_sensor_gaps(
             else dhw_coast_miss_sek(dhw_extra_kwh, dhw_price),
         ),
     )
+    asked = {key for key, _sek in rows}
+    labels = {
+        key: _tr(label, language)
+        for key, _place, label, _domains, _class in _SLOTS if key in asked
+    }
     ranked: list[dict[str, Any]] = [
         {
             "key": key,
@@ -1568,13 +1568,14 @@ _ADVISOR_UNPRICED: dict[str, str] = {
     # Feeds ``update_slab_from_return_temp`` -- a state estimate, not a
     # learned parameter with a clamp band.
     CONF_FLOOR_RETURN_TEMP_ENTITY: "state_estimate",
-    # The DHW learners fit the draw profile and coast hours, neither of
-    # which is a ``ThermalParameters`` scalar with a published band.
+    # The DHW learners fit the draw profile, coast hours, and ``dhw_cooling_rate``
+    # (which has ``DHW_COOLING_RATE_MIN``/``MAX`` on ``ThermalParameters``).
     CONF_DHW_TEMP_ENTITY: "no_clamped_parameter",
 }
 
 #: One replay's shape. 48 steps at the learner's own 0.25 h interval is a
-#: 12 h window -- two of the learner's maximum sample intervals, long enough
+#: 12 h window -- eight times ``HOUSE_LOSS_MAX_SAMPLE_HOURS`` (1.5 h) and
+#: twice ``DHW_COOLING_MAX_SAMPLE_HOURS`` (6 h), long enough
 #: that every band below has visibly separated the trajectories. The power
 #: is the install's own measured mean where history exists, and half the
 #: configured maximum otherwise: the duty a plan actually holds over an
@@ -1582,8 +1583,8 @@ _ADVISOR_UNPRICED: dict[str, str] = {
 _ADVISOR_REPLAY_STEPS: Final = 48
 _ADVISOR_DUTY_FRACTION: Final = 0.5
 
-#: The state variables the spread is measured over: every temperature the
-#: model predicts about this install. The max over them is the candidate's
+#: The state variables the spread is measured over (excludes
+#: ``wood_tank_temperature``). The max over them is the candidate's
 #: weight -- "how far apart the model's own predictions sit across the band
 #: this sensor would pin down" -- one number in one unit, comparable across
 #: lanes because every lane's parameter multiplies one of these terms.
@@ -1674,8 +1675,8 @@ def rank_sensor_advisor(
 ) -> SensorAdvisor | None:
     """Rank unconfigured optional temperature sensors by model spread (#1269).
 
-    The inverse of `rank_sensor_gaps`: that prices what the absence of a
-    CONFIGURED sensor costs per month; this says how much the thermal
+    The inverse of `rank_sensor_gaps`: that prices what the absence of an
+    UNCONFIGURED sensor costs per month; this says how much the thermal
     model's own predictions would tighten if each UNCONFIGURED optional
     temperature sensor were added. The proxy is structural, and honest
     about being a prior rather than a measurement: for every candidate
@@ -1704,7 +1705,7 @@ def rank_sensor_advisor(
     # band it may move within; the gates are the learners' own preconditions
     # in the coordinator, cited per row.
     lanes: dict[str, tuple[str, float, float]] = {
-        # ``_async_learn_house_heat_loss`` needs the OBSERVED indoor
+        # ``ThermalLearning._async_learn_house`` needs the OBSERVED indoor
         # temperature; without the entity no independent measurement
         # exists and the scale sits at its prior.
         CONF_INDOOR_TEMP_ENTITY: (
@@ -1719,7 +1720,7 @@ def rank_sensor_advisor(
             LOWER_FLOOR_LOSS_RATIO_MIN,
             LOWER_FLOOR_LOSS_RATIO_MAX,
         ),
-        # ``_async_learn_buffer_cooling`` runs only on a live buffer
+        # ``ThermalLearning.async_learn_buffer`` runs only on a live buffer
         # reading; the band is the tank's own insulation bounds.
         CONF_BUFFER_TANK_TEMP_ENTITY: (
             "buffer_cooling_rate",

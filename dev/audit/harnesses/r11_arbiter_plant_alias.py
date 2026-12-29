@@ -2,12 +2,15 @@
 """The copy guard across import aliases (group R11-ARBITER-PLANT, phase 2; features_freeze.py condition 4).
 
 Metric: the `copy:` refusals `features_freeze.tree_refusals` prints for the tree at --at, by the guard as it
-stands at --guard; with --plant-alias, also those of the same tree with tests/plants.py's `_t2_coord` appended
+stands at --guard. With --plant-alias, it also prints those of the same tree with tests/plants.py's `_t2_coord` appended
 to tests/features_plan.py through three seam aliases (control A, as #3907's head wrote it).
+
 Run:      python3 dev/audit/harnesses/r11_arbiter_plant_alias.py --at SHA --guard SHA [--plant-alias]
-          (from the repository root; each SHA is read by `git archive`, the working tree is not read)
+          (from the repository root; each SHA is read by `git archive`, the working tree is not read).
+
 Expected: guard at this group's head, tree at its merge base: _dhw_ctx and _hsr_opt refused; tree at the head:
           none; control A at the head: _t2_coord refused.
+
 Null:     the guard at the merge base, on the same trees, refuses none of them (the text rule the group replaces).
 Baseline: the merge base of the pull request that lands this file.
 """

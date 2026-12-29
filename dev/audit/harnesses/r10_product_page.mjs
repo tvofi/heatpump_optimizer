@@ -8,8 +8,8 @@
 // playwright is resolved from NODE_PATH and Chromium from
 // PLAYWRIGHT_BROWSERS_PATH, as tests/card_browser.mjs does. The working tree's
 // docs/ is served from a loopback port (so the page's own fonts and images load
-// and every request is seen); the base page is read with `git show <ref>` and
-// served from memory beside it. <ref> defaults to the merge base with
+// and every request is seen). The base page is read with `git show <ref>` and
+// served from memory beside it. Option <ref> defaults to the merge base with
 // origin/main.
 //
 // One line per check: `ok` or `FAIL`, then what was measured. Exit 1 on any
@@ -25,7 +25,7 @@
 // Design choices the checks encode. The 40 px floor is read on every displayed
 // link, button, summary, tab stop and radio pill, both dimensions, EXCEPT a link
 // in a line of text (computed display inline, with a text node beside it in its
-// parent): that link takes its line's height, which is WCAG 2.5.8's inline
+// parent). That link takes its line's height, which is WCAG 2.5.8's inline
 // exception, and the check prints how many it exempted. The keyboard check takes
 // a radio group as one tab stop (its checked radio) and a tab list as one (its
 // tabindex 0 tab), and reads a radio's ring on its pill.
@@ -395,7 +395,7 @@ for (const width of [1440, 390]) {
 for (const width of [1440, 360]) {
   const { ctx, page } = await open({ viewport: { width, height: 800 } });
   await page.evaluate(() => { let n = 0; for (const e of document.querySelectorAll("body *")) e.dataset.k = String(n++); });
-  // Every displayed control, whatever its tabindex says: only a radio that is not its group's checked one and a tab
+  // Every displayed control, whatever its tabindex says. A radio that is not its group's checked one and a tab
   // that is not its list's tabindex 0 tab are left out, because the group and the list are one stop each.
   const want = await page.evaluate(() => [...document.querySelectorAll('a[href], button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])')]
     .filter(e => e.getClientRects().length && !e.disabled

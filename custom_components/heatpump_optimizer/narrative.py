@@ -1,10 +1,10 @@
 """The plan, told in sentences (T6 #29).
 
 The reason codes (item 16) made each slot explicable one tooltip at a time;
-this module tells the whole day at once: group the plan's steps by reason,
-total each group's energy and money, and render one line per reason —
-"6.2 kWh in the cheapest hours for 8.40 SEK", "holding the minimum
-temperature cost 2.10 SEK", and so on, ordered by spend.
+this module tells the whole day at once. It groups the plan's steps by
+reason, totals each group's energy and money, and renders one line per reason
+ordered by spend. Examples are "6.2 kWh in the cheapest hours for 8.40 SEK"
+and "holding the minimum temperature cost 2.10 SEK".
 
 Two contracts hold everything honest:
 
@@ -40,10 +40,10 @@ from .payload import (
 #: across languages — tests enforce it.
 #:
 #: {currency} is a placeholder rather than a literal in EVERY table, Swedish
-#: included (#558 D2). The English table used to end twelve of its fourteen
-#: sentences in "kr", so an English reader on a Norwegian or euro instance was
-#: told the price in Swedish kronor; hard-coding "kr" in the Swedish table is
-#: the same defect one instance later. The published item key stays "sek" —
+#: included (#558 D2). The English table once ended twelve of fourteen
+#: sentences in "kr", telling an English reader on a Norwegian or euro
+#: instance the price in kronor. Hard-coding "kr" in the Swedish table is the
+#: same defect one instance later. The published item key stays "sek" —
 #: that one is a shipped attribute an automation may read, and renaming it
 #: would be a breaking change for the sake of a name.
 TEMPLATES: dict[str, dict[str, str]] = {
@@ -288,17 +288,16 @@ def build(
             into["hours"] = max(into["hours"], entry["hours"])
     items: list[NarrativeItem] = []
     for reason, entry in merged.items():
-        # These two carry no energy by definition; every other zero-energy
-        # group is noise (a reason that never actually drew) and a line
-        # saying "0.0 kWh for 0.00 SEK" teaches the reader nothing.
+        # ``ZERO_ENERGY_REASONS`` (``payload.IDLE_REASONS``, ten codes: the
+        # eight idle reasons, ``pump_mode`` and ``block``) carry no energy by
+        # definition. Every other zero-energy group is noise (a reason that
+        # never drew), and "0.0 kWh for 0.00 SEK" teaches the reader nothing.
         #
-        # ``pump_mode`` is here for the same reason ``idle`` is, and it is
-        # the more important of the two: a mode-blocked channel is empty by
-        # construction, so filtering on energy would drop the one line that
-        # explains WHY those hours are empty — and because the blocked steps
-        # were relabelled away from ``idle``, the "idle for 24 h" line that
-        # used to stand there is gone as well, leaving silence where an
-        # explanation belongs.
+        # ``pump_mode`` stays for the same reason ``idle`` does: a
+        # mode-blocked channel is empty by construction, so filtering on energy
+        # would drop the line explaining why those hours are empty. Relabelled
+        # away from ``idle``, the old "idle for 24 h" line is gone too, leaving
+        # silence where an explanation belongs.
         if reason not in ZERO_ENERGY_REASONS and entry["kwh"] < 0.05:
             continue
         items.append(

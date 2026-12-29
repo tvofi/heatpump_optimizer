@@ -108,7 +108,7 @@ whenever it and the code disagree, so it cannot fall behind a release.
 
 [7] Read each refresh for the buffer tank and a combi store; while the sensor is absent, unavailable or stale, the tank room temperature number applies.
 
-[8] Where wood is configured, the saving counts the heat wood delivered and does not deduct what the firewood cost.
+[8] Where wood is configured, the saving counts the heat wood delivered and subtracts an estimated firewood cost when a firewood price and the sensors that estimate it are available (`saving_wood_cost` is `estimated` when counted, `not_counted` when missing price/sensors leave it uncounted).
 
 [9] A boiler, pellet stove or district-heat exchanger in series on the heating flow after the buffer tank, behind a throttling valve on one tank; the integration never switches it.
 
@@ -123,8 +123,9 @@ HACS before it, or a manual install; see the
 [README](../README.md#installation) for all three).
 
 The opening screens hold the only required answers in the whole flow. After
-them, the flow asks how you want to finish, and each of the three answers
-still ends with a working entry. The whole flow, as the integration walks it,
+them, the flow asks how you want to finish, and each of the four answers
+(five with an AI Task entity; two once the house has been described) still
+ends with a working entry. The whole flow, as the integration walks it,
 is drawn under the [README's Quick start](../README.md#quick-start--the-first-30-minutes).
 
 Every route ends on the same read-only review screen, and confirming there is
@@ -132,7 +133,7 @@ what creates the entry.
 
 ## Screen 1 · Price source and weather
 
-![The first screen: the experimental, no-warranty notice, a name, the electricity price source and the required weather forecast picker](img/setup/01-first-screen.png)
+![The first screen: the experimental, no-warranty notice, a name, the electricity price source, the required weather forecast picker, and the optional scenario savings checkbox](img/setup/01-first-screen.png)
 
 *A name, where prices come from, and the weather forecast — the two required
 answers of the whole flow.*
@@ -202,8 +203,9 @@ Two things worth knowing about this menu:
   submit without changing anything and nothing is written. The device
   pre-fill is not offered there, because an existing entry's entity slots
   are already answered — that read stays on the **Pre-fill from a heat
-  pump device** page. **Reconfigure** reopens only the opening
-  screens and saves back onto the same entry.
+  pump device** page. **Reconfigure** reopens Screen 1 (price source and weather), the chosen price
+  source's own page (plus the other source's stored field, if one exists), and
+  Screen 2 (optional sensors), then saves back onto the same entry.
 
 ## Quick setup (recommended)
 
@@ -224,7 +226,7 @@ sensible value you can refine later in Options.
 | Two-zone house | off | The house has two separately heated floors. The optimizer then balances the slab-heated lower floor against the upper floor instead of treating the house as one room. |
 | Buffer tank | off | A tank between the heat pump and the heating circuits, large enough to store heat. "Yes" records a store-sized tank (500 litres; the shipped default of 35 litres models a small hydraulic separator, which cannot store a night's heat). The tank is only treated as a store — holding cheap heat and releasing it during expensive hours — if your heating system page also has a throttling mixing valve. |
 | Hot water tank | **on** | A tank the heat pump keeps full of domestic hot water. Leave it on if your heat pump makes hot water; turning it off removes hot water from the plan entirely. |
-| Wood furnace | off | A wood furnace heating the same water loop. The optimizer factors its heat in and stands the pump down while the fire is lit. |
+| Wood furnace | off | A wood furnace heating the same water loop. The optimizer factors its heat in, and stands the pump down while the fire is lit once **Detect a wood furnace or other heat source** is switched on in Options (it is off by default). |
 | Wood buffer tank | off | A second tank the wood furnace heats, separate from the heat pump's buffer. "Yes" records the tank's volume — and with a throttling mixing valve and the two-zone model, either probe below it switches the two-tank physics on. |
 
 The two probe pickers under the wood questions are the wood buffer's own
@@ -274,20 +276,31 @@ where nothing is published, from the entity names — so check each before
 keeping it. The page itself says which is which: any role it filled from a
 name is listed under the form, as `role → friendly name (entity id)`, so a
 name-matched suggestion can be checked against the entity you recognise.
-Which fields appear depends on what the entities can answer: a device can also
-suggest the compressor frequency sensor and the pump's fault alarm, and the
-Modbus register package can also suggest hot-water windows and temperatures,
-the legionella settings, the night-mode schedule and maximum power. The usual
-six are the pump's own settings:
+Which fields appear depends on what the entities can answer. On the setup page
+(from a device's published definitions or entity names), up to twelve fields can
+be suggested; on the Options page, the Modbus register package can additionally
+suggest hot-water windows (`dhw_windows`), night-mode windows
+(`silent_mode_windows`), the space set-point unit (`space_setpoint_unit`), the
+anti-legionella interval (`dhw_legionella_interval_days`, from register `r714`
+when it differs from the value in force — default 7 days), and the mixing-valve
+write target kind (`mixing_valve_write_target_kind`, from register `r4109` when
+the unit uses water-temperature control and the two-zone model is enabled —
+`two_zone_mode == "on"`, or `"auto"` with a two-zone field configured):
 
 | Field | What it fills |
 |---|---|
 | `dhw_setpoint` | Highest tank temperature to charge to, read from the pump's register. |
+| `dhw_min_temperature` | Hot water temperature you need — economy hot water set-point (`r406`). |
 | `outdoor_temp_entity` | Outdoor temperature sensor. |
 | `dhw_temp_entity` | Hot water tank temperature sensor. |
 | `heat_pump_supply_temp_entity` | Supply (flow) water temperature. |
 | `heat_pump_return_temp_entity` | Return water temperature. |
 | `heat_pump_capacity_limited_entity` | Capacity limited (night mode) switch. |
+| `compressor_freq_sensor` | Actual compressor frequency sensor. |
+| `dhw_legionella_temperature` | Anti-legionella temperature set-point. |
+| `heat_pump_max_power` | Heat pump maximum electrical power (kW). |
+| `heat_pump_fault_entity` | Heat pump fault alarm entity. |
+| `heat_pump_fault_text_entities` | Heat pump fault text sensor(s). |
 
 Two details worth knowing:
 
@@ -346,9 +359,11 @@ The setup flow — including the finish-setup menu — runs when an entry is
   asked and more, one page at a time. **System overview & setup → Quick setup** is here too: the same house questions as at setup, each pre-filled with
   the entry's own recorded answer — change one and submit to re-derive the
   thermal model, or submit untouched and nothing is written.
-- **Reconfigure** re-opens just the first screen — a rotated token, a renamed
-  sensor, a replacement pump — and saves back onto the same entry, without
-  walking the wizard again.
+- **Reconfigure** re-opens Screen 1 (price source and weather), the chosen
+  price source's own page (a rotated token or renamed price sensor; if the
+  other source still holds a value, it is shown too so you can keep or clear
+  it), and Screen 2 (optional sensors) — and saves back onto the same entry,
+  without walking the wizard again.
 
 A second heat pump gets a second entry, added through the same flow as the
 first.

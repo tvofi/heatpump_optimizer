@@ -8,26 +8,34 @@ the counter books what it booked before. This harness drives the production lear
 counter would show, as ``heat_energy.HeatEnergyMeter.dhw_heat_step`` builds it:
 
   none     no counter (``None``): the status quo, every arm as at the baseline
+
   counter  a counter, no mode entity: hot water is evidenced only on an interval the
            tank rose past ``UNPLANNED_CHARGE_RISE_K`` over, while the heat the balance
            counts is the whole step on every interval (the dwell saw no duty)
+
   mode     a counter and a live mode entity: the dwell sees each charge interval
+
   coarse   ``counter`` with a counter step (``quantum``) past the booking it decides
 
 The heat is the true tank's: the charge lifts the tank from where it truly stood when
 the charge started (the dip is the probe's, the tank lost nothing; a draw is the
-tank's) to its final reading, evenly over the five charge intervals, plus standby.
+tank's). It climbs to its final reading evenly over the five charge intervals, plus standby.
 
 Metric (one line per arm): booked_kwh = every DrawStats occurrence after the trace
 (closed reservoirs plus the open one), kWh; key: the production DrawStats the p90
 ready target reads.
+
   booked_kwh_unplanned_counter_max  the dip of the unflagged charge, metered: 0 at the
       fix, the dip at the baseline (whose learner reads no heat)
+
   booked_kwh_draw_then_charge_counter_min  the real 4 K draw that triggers the charge,
       metered: the draw at both ends (the null control)
+
   booked_kwh_planned_counter_max  the flagged charges (short, long_a, long_b),
       metered: 0 at both ends (the control that must stay at zero)
+
   booked_kwh_unplanned_none_min / _coarse_min  the status quo: the dip, at both ends
+
 Perturbation: ``--perturb-no-dip`` lands no dip and no draw (flat reading before the
 climb); every metered arm books 0 at both ends, so the arms move with the dip alone.
 

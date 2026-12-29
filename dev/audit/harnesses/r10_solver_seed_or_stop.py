@@ -3,8 +3,8 @@
 
 Written by the R10-SOLVER fixer. ``dev/audit/rounds/round10/D0/s1/race.py``'s
 challenger c1 races production's candidates PLUS ten structured seeds PLUS
-the shipped x itself through the production ``_multi_start_minimize``, so a
-c1 win cannot say which of two refused knobs it is: more seeds (#1294,
+the shipped x itself through the production ``_multi_start_minimize``. A
+c1 win therefore cannot say which of two refused knobs it is: more seeds (#1294,
 refused on cost) or more descent from the shipped point (#1293's stop rule,
 refused on money). This splits c1 into its two halves on every cell
 race.py reports over 1e-3, on the same captured objective:

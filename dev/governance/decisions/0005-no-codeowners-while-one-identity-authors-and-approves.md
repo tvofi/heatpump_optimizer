@@ -6,7 +6,7 @@ superseded-by: ["0009"]
 
 # 0005 — No CODEOWNERS while one identity authors and approves
 
-Status: accepted; O1 was answered — declined — so this stands rather than waits
+Status: superseded by decision 0009 (see 2026-09-17 status note below); O1 was initially declined, then superseded once 0009 landed
 (Consequences, below). "The plan", "PR-T4", "4.9" and
 "O1" below are the governance-audit plan's — `docs/plan-2026-09-governance-audit.md`,
 which is not on `main`: it is archived on `audit/session-evidence-2026-09-08`.

@@ -31,7 +31,7 @@ the merge base, and the merge base's tip is what ``GOLDEN_REF`` resolves to),
 so the same scripts would run -- but they would read them from a tree that
 now carries main's delta. The rerun can only differ from the recorded green
 run through a file main's delta touched that a selected script reads. So:
-resolve main's delta (base..base) through tests/closures.json exactly as
+resolve main's delta (prev_base..base) through tests/closures.json exactly as
 ``select`` resolves a diff, and skip only when NOTHING main changed lies in
 any selected script's measured closure. Empty intersection -> skip; any
 intersection -> run and pay.
@@ -55,8 +55,8 @@ WHAT THE LEVER COSTS, said plainly. A main-side break that lands inside a
 skipped lane's closure is no longer caught by this pull request's rerun: it
 is caught one burst later, by the push-to-main run of the FULL unscoped
 suite on the merged tree -- the same backstop that already underwrites
-GATE_SCOPE=auto (CLAUDE.md rule 1: "main goes red within one burst instead
-of never"). The lever extends the closures table's existing trust from the
+GATE_SCOPE=auto (CLAUDE.md rule 1: a wrong closure reddens main at the next
+full push). The lever extends the closures table's existing trust from the
 pull request's own diff to main's delta; the table is wrong in exactly the
 worlds where the scoped gate is already wrong, and the same full run
 catches both.

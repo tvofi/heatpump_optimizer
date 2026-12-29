@@ -4,7 +4,9 @@
 // across expressions -- is not read. A lexical scan cannot follow that; merges
 // go only through tools/audit/seat/merge_pr.sh and merge_train.py, which pass
 // no --subject. This prints what the guard refuses for each probe shape.
+//
 //   node dev/audit/harnesses/r10_merge_subject_argv_seam.mjs [tools/policy/agreement.mjs]
+//
 // Expected at the fix head: [] [] ["f:1"] -- the first two are the seam, the
 // third is the control (a flag inside the argv list is refused).
 // Then the program class: every interpolation shape over every program name,
@@ -13,9 +15,9 @@
 // control, each must be []). It prints one PROGRAM-CLASS line per shape and
 // a total: `PROGRAM-CLASS merge refused=<k> of <n>; view refused=<j> of <n>`.
 // Then the extent class: each argv shape whose open bracket stands lines before
-// `pr` (wrapped after the program, exploded one element per line), under a .py,
+// `pr` (wrapped after the program, exploded one element per line). Those run under a .py,
 // .mjs and .sh name, with the subject on a later line (refused) and with none
-// and a later statement's flag (the null control): `WRAPPED merge refused=<k>
+// and a later statement's flag (the null control). It prints `WRAPPED merge refused=<k>
 // of <n>; null refused=<j> of <n>`.
 // Then THE CLASS #2697 CLOSES, as a table: one row per spelling, each run with
 // a subject (refused) and as its null twin (`pr view`, or the call without the
@@ -135,7 +137,7 @@ const open = {
     ['one-line x) gh pr merge 9 -t s f.sh', 'f.sh', (v) => `x) gh pr ${v} 9 -t s`],
   ],
   // Three spellings outside that class text, routed to the same group by #2697's
-  // body (the guard's next owner), each one main's line guard passes too: a blank
+  // body (the guard's next owner), each one main's line guard passes too. They are a blank
   // line in a Python or JS argv, and a closer in a JS block comment after merge.
   // XFAIL at #2697's head; held from R10-MERGE-SUBJECT-CASEARM's.
   'R10-MERGE-SUBJECT-CASEARM routed': [

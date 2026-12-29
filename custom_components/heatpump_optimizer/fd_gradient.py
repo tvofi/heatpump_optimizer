@@ -27,14 +27,15 @@ def run_once(
     The answers are stored under that function, one solve's objective closure,
     and die with it. The key holds what a partial binds, ``x0`` and every setting.
     What the closure reads besides must stay constant while it lives. A caller
-    that cannot promise that passes no ``batch``.
+    that cannot promise that passes no ``batch``. A start's own view of a batch
+    beside others (``lockstep.run_together``) counts as the batch it ``asks``.
     """
     if batch is None:
         return minimize(fun, x0, **settings)
-    func: Any = batch
+    func: Any = getattr(batch, "asks", batch)
     bound: Any = None
-    if isinstance(batch, partial):
-        func, bound = batch.func, (batch.args, batch.keywords)
+    if isinstance(func, partial):
+        func, bound = func.func, (func.args, func.keywords)
     done = _DESCENTS_RUN.setdefault(func, {})
     key = sha256(pickle.dumps((bound, x0, settings))).digest()
     if key not in done:
@@ -158,3 +159,175 @@ def _fd_divide(
     grad = np.zeros(x0.size, dtype=float)
     grad[free] = (f - f0) / dx[free]
     return grad
+
+
+# ---------------------------------------------------------------------------
+# BLAS / OpenMP thread-pool limiter (replaces untyped threadpoolctl)
+# ---------------------------------------------------------------------------
+
+from collections.abc import Iterator, Sequence
+from contextlib import contextmanager
+import ctypes
+from dataclasses import dataclass
+import os
+import sys
+from typing import Protocol
+
+
+class _GetThreadsFn(Protocol):
+    argtypes: list[object]
+    restype: object
+
+    def __call__(self) -> int: ...
+
+
+class _SetThreadsFn(Protocol):
+    argtypes: list[object]
+    restype: object
+
+    def __call__(self, nthreads: int) -> None: ...
+
+
+@dataclass(frozen=True, slots=True)
+class _ThreadHandle:
+    """Bound getter/setter pair keeping its ``CDLL`` handle alive."""
+
+    path: str
+    get_threads: _GetThreadsFn
+    set_threads: _SetThreadsFn
+    library: ctypes.CDLL | None = None
+
+
+_LIB_SUBSTRINGS = (
+    "openblas",
+    "libmkl_rt",
+    "libblis",
+    "libgomp",
+    "libomp",
+    "libiomp5",
+)
+
+_SYMBOL_PAIRS: tuple[tuple[str, str], ...] = (
+    ("openblas_get_num_threads", "openblas_set_num_threads"),
+    ("openblas_get_num_threads64_", "openblas_set_num_threads64_"),
+    ("scipy_openblas_get_num_threads", "scipy_openblas_set_num_threads"),
+    ("scipy_openblas_get_num_threads64_", "scipy_openblas_set_num_threads64_"),
+    ("goto_get_num_threads", "goto_set_num_threads"),
+    ("MKL_Get_Max_Threads", "MKL_Set_Num_Threads"),
+    ("bli_thread_get_num_threads", "bli_thread_set_num_threads"),
+    ("omp_get_max_threads", "omp_set_num_threads"),
+)
+
+
+def _matches_target(path: str) -> bool:
+    low = path.lower()
+    return any(key in low for key in _LIB_SUBSTRINGS)
+
+
+def _linux_loaded_libraries() -> list[str]:
+    seen: set[str] = set()
+    try:
+        with open("/proc/self/maps", encoding="utf-8", errors="replace") as maps:
+            for line in maps:
+                parts = line.split()
+                if len(parts) < 6:
+                    continue
+                path = parts[5]
+                if path.startswith("/") and ".so" in path and _matches_target(path):
+                    seen.add(path)
+    except OSError:
+        return []
+    return sorted(seen)
+
+
+def _darwin_loaded_libraries() -> list[str]:
+    seen: set[str] = set()
+    try:
+        process = ctypes.CDLL(None)
+        count_fn = process._dyld_image_count
+        name_fn = process._dyld_get_image_name
+        count_fn.argtypes = []
+        count_fn.restype = ctypes.c_uint32
+        name_fn.argtypes = [ctypes.c_uint32]
+        name_fn.restype = ctypes.c_char_p
+        count = int(count_fn())
+        for idx in range(count):
+            raw: bytes | None = name_fn(idx)
+            if not raw:
+                continue
+            path = os.fsdecode(raw)
+            if _matches_target(path):
+                seen.add(path)
+    except (OSError, AttributeError):
+        return []
+    return sorted(seen)
+
+
+def _loaded_libraries() -> list[str]:
+    if sys.platform.startswith("linux"):
+        return _linux_loaded_libraries()
+    if sys.platform == "darwin":
+        return _darwin_loaded_libraries()
+    return []
+
+
+def _bind_handle(path: str) -> _ThreadHandle | None:
+    try:
+        mode = os.RTLD_NOLOAD
+    except AttributeError:
+        mode = 0
+    try:
+        lib = ctypes.CDLL(path, mode=mode)
+    except OSError:
+        return None
+    for get_name, set_name in _SYMBOL_PAIRS:
+        try:
+            get_fn: _GetThreadsFn = getattr(lib, get_name)
+            set_fn: _SetThreadsFn = getattr(lib, set_name)
+        except AttributeError:
+            continue
+        get_fn.argtypes = []
+        get_fn.restype = ctypes.c_int
+        set_fn.argtypes = [ctypes.c_int]
+        set_fn.restype = None
+        return _ThreadHandle(
+            path=path,
+            get_threads=get_fn,
+            set_threads=set_fn,
+            library=lib,
+        )
+    return None
+
+
+def _discover_handles() -> tuple[_ThreadHandle, ...]:
+    handles: list[_ThreadHandle] = []
+    for path in _loaded_libraries():
+        handle = _bind_handle(path)
+        if handle is not None:
+            handles.append(handle)
+    return tuple(handles)
+
+
+class BlasThreadController:
+    """Pin already-loaded BLAS/OpenMP thread pools for a scoped call."""
+
+    def __init__(self, handles: Sequence[_ThreadHandle] | None = None) -> None:
+        self._handles: tuple[_ThreadHandle, ...] = (
+            _discover_handles() if handles is None else tuple(handles)
+        )
+
+    @contextmanager
+    def limit(self, limits: int = 1) -> Iterator[None]:
+        """Cap loaded thread pools to ``limits`` and restore prior counts on exit."""
+        cap = max(1, limits)
+        restore: list[tuple[_ThreadHandle, int]] = []
+        try:
+            for handle in self._handles:
+                prev = int(handle.get_threads())
+                if prev > cap:
+                    handle.set_threads(cap)
+                    restore.append((handle, prev))
+            yield
+        finally:
+            for handle, prev in reversed(restore):
+                handle.set_threads(prev)

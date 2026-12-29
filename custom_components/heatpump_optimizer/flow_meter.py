@@ -337,7 +337,7 @@ def space_reference_cop(
     longer walks with the weather on a direct plant (``flow_lift``). Without
     a measured COP, or without a fresh supply, the plan's own price, as
     before: the commanded inference already carries the lift in the draw
-    (``_cop_reference_curve``'s #1067 note).
+    (``ThermalLearning._cop_reference``'s #1067 note).
     """
     if not observed or supply_c is None:
         return float(model.compute_cop(outdoor_c))

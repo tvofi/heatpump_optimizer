@@ -26,7 +26,7 @@ from types import SimpleNamespace
 
 from homeassistant.util import dt as _ca_dt
 
-from harness import FakeEntry, FakeHass, FakeState, Results, UTC
+from harness import LEARNERS_CODE, learners_of, FakeEntry, FakeHass, FakeState, Results, UTC
 from plants import _run_supply  # noqa: E402
 from plants import (  # the shared fixture plants, not local copies
     _cp_begin,
@@ -1462,7 +1462,7 @@ class _SwCoord:
             "heat_pump_mode_entity": "select.sw_mode", "dhw_setpoint_entity": "number.sw_dhw",
         })
         self._current_action = {"mode": "eco", "power": 2.0}
-        self._thermal_params = _PaNS(dhw_setpoint=48.0, dhw_max_temp=48.0, min_electrical_power=1.0,
+        self._thermal_params = _PaNS(dhw_setpoint=48.0, dhw_max_temp=48.0, dhw_everyday_max_c=48.0, min_electrical_power=1.0,
                                      max_electrical_power=4.0)
         self._optimization_result = _PaNS(
             timestamps=[_SW_T0 + timedelta(minutes=15 * i) for i in range(48)], power_schedule=[2.0] * 48,
@@ -2401,7 +2401,7 @@ class _SwPress:
     def __init__(self):
         self.armed = []
         self._accuracy_store = SimpleNamespace(async_wait_for_read=self.async_request_refresh)
-        self._thermal_learning_store = self._accuracy_store
+        learners_of(self).store = self._accuracy_store
 
     def arm_system_identification(self, sweep=False):
         self.armed.append(sweep)
@@ -2699,6 +2699,30 @@ def _nh_demand(indoor, rooms, two_zone=False):
         _nh_pa.duty_switch.note_mode_write = real
     return seen
 
+
+from unittest import mock as _nh_mock  # noqa: E402
+
+
+def _nh_tank_demand(tank, **house):
+    """Whether a hot-water write with the tank at ``tank`` counts as demand."""
+    seen, real, params = [], _nh_pa.duty_switch.note_mode_write, ThermalParameters(dhw_enabled=True, dhw_setpoint=50.0, dhw_min_temp=45.0, buffer_tank_volume=300.0,
+                                                                                   mixing_valve_mode="manual", dhw_legionella_enabled=False, **house)
+    inp = SimpleNamespace(plan=_nh_plan([21.0] * 8, start=_NH_NOW - timedelta(minutes=15)), params=params, action={}, disinfecting=False, hass=FakeHass({}), config={},
+                          state=SimpleNamespace(dhw_temperature=tank), room_c=lambda: None)
+    held = _nh_pa.ArbiterState()
+    held.written["mode"] = (_nh_pa.pump_mode.MODE_DHW, _NH_NOW)
+    _nh_pa.duty_switch.note_mode_write = lambda learner, now, old, mode, ctx: seen.append(ctx.target_demand)
+    try:
+        with _nh_mock.patch.object(_nh_pa, "_switch_context", lambda *a: _nh_pa.duty_switch.SwitchContext()):
+            _nh_pa._report_write(None, None, held, inp, "mode", None, _NH_NOW, _nh_pa.PumpCommand(mode=_nh_pa.pump_mode.MODE_DHW, dhw_setpoint=50.0, space_setpoint=30.0))
+    finally:
+        _nh_pa.duty_switch.note_mode_write = real
+    return seen
+
+
+_nh_tank = [_nh_tank_demand(t, dhw_combi_tank_enabled=c) for c, t in ((True, 50.5), (True, 51.5), (False, 49.5), (False, 50.5))]
+R.check("a hot-water write is demand while the tank reads under the target written: 51.2 C in a combi store with a limit of 50 C; null: a tank of its own is judged by its limit",
+        _nh_tank == [[True], [False], [True], [False]], repr(_nh_tank))
 
 _nh_demands = {
     "indoor 21": _nh_demand(21.0, None), "indoor 23": _nh_demand(23.0, None),
@@ -3949,7 +3973,7 @@ def _ov_freeze_arm(arm):
     _asyncio.run(c._update_current_state())
     c._current_action["setpoint"] = 19.0
     if arm == "ventilation":
-        c._vent_cusum.tripped = True
+        learners_of(c).vent_cusum.tripped = True
     elif arm == "external_heat":
         c._external_heat_active = True
     elif arm == "defrost":
@@ -4001,7 +4025,7 @@ async def _rs_reset_case(scope, entry_id, undo=False, flush_first=True):
     async def _boot():
         c = _rs_cm.HeatPumpOptimizerCoordinator(hass, entry)
         for load in (c._dhw_learner.async_load_profile, c._dhw_learner.async_load_draws,
-                     c._async_load_thermal_learning, c._async_load_price_model,
+                     learners_of(c).async_load, c._async_load_price_model,
                      c._async_load_accuracy, c._async_load_snapshots):
             await load()
         await _rs_boost.restore_room_source(c, c.effective_config)
@@ -4114,7 +4138,7 @@ def _oo_coord(declared):
     c._measured_power, c._freq_last_write = 2.0, None
     c._current_action = {"power": 1.5, "dhw_power": 0.5}
     for _ in range(_oo_fc.FREQ_MIN_SAMPLES + 1):
-        c._freq_map.observe(45.0, 2.0, 20.0, 120.0)
+        learners_of(c).freq_map.observe(45.0, 2.0, 20.0, 120.0)
     return c
 
 
@@ -4803,7 +4827,7 @@ async def _r4409_freq():
     c._measured_power = 2.0
     c._current_action = {"power": 1.5, "dhw_power": 0.5}
     for _ in range(_r4409_samples + 1):
-        c._freq_map.observe(45.0, 2.0, 20.0, 120.0)
+        learners_of(c).freq_map.observe(45.0, 2.0, 20.0, 120.0)
     c._freq_last_write = None
     boost_mod.adopt_plan(c, {"power": 1.5, "dhw_power": 0.5})
     real, state = c.hass.services.async_call, {"fail": True}
@@ -5333,7 +5357,7 @@ async def _as_freq(hz, lo, hi, step, **attrs):
     c.hass.states.set("number.freq", FakeState("50", attributes={"step": step, **attrs}))
     c._mode, c._current_action = _PA_AUTO, {"heat_pump_on": True, "power": 1.0}
     c._optimization_result, c._last_optimization = _r11ar_plan("ssssssss"), _ca_dt.now()
-    c._freq_map.recommend = lambda *_a, **_k: hz
+    learners_of(c).freq_map.recommend = lambda *_a, **_k: hz
     await c._command_frequency()
     return [d["value"] for _dom, _s, d in c.hass.services.calls if d.get("entity_id") == "number.freq"]
 
@@ -6459,7 +6483,7 @@ async def _wh_run(at=None, arm=None, *, minute=15, jumps=None, release=None, unl
     d, v = (s[:2] + s[:1] * 2 if returns else s for s in (_WH_D, _WH_V))
     plan = _wh_replace(_r11ar_plan("ssss"), displace_schedule=d, valve_target_schedule=v,
                        heat_pump_on_schedule=on, power_schedule=[1.5 if o else 0.0 for o in on])
-    c._freq_map.recommend = lambda *_a, **_k: _WH_F.get((c._current_action or {}).get("displace_value"), 40.0)
+    learners_of(c).freq_map.recommend = lambda *_a, **_k: _WH_F.get((c._current_action or {}).get("displace_value"), 40.0)
     sent, after, down, n, inner, real_arm = [], [], [], Counter(), hass.services.async_call, _wh_or.async_arm
 
     def _minute():
@@ -6798,6 +6822,260 @@ async def _lc_steady():
 R.check("a steady what-if whose reference days time out or fail answers with the error",
         _lc_run(_lc_steady()) == ["late", "broken"], str(_lc_run(_lc_steady())))
 
+# R12-NZONE-CYCLE-SURFACE part 1: the comfort rails and the early cut-off hold every zone group to its own floor.
+from dataclasses import replace as _zr_replace  # noqa: E402
+from unittest import mock as _zr_mock  # noqa: E402
+
+from heatpump_optimizer import coordinator as _zr_cm  # noqa: E402
+from heatpump_optimizer import early_cutoff as _zr_ec  # noqa: E402
+from heatpump_optimizer import zone_groups as _zr_zg  # noqa: E402
+from heatpump_optimizer.away import AwayState as _ZrAway  # noqa: E402
+
+_ZR_NOW = datetime(2026, 1, 15, 12, 5, tzinfo=UTC)  # a Thursday
+_ZR_WARM = (21.5, 21.5, 14.5)
+_ZR_MARGIN = _zr_cm.pump_schedule.SPACE_PUMP_FLOOR_MARGIN_C
+#: A floor-heated group on the house's figures, a radiator group with a lower band, and a store.
+_ZR_THREE = (
+    _zr_zg.ZoneGroupSpec("a", "Ground floor", emitter_share=0.6, emitter_kind="slab", slab_mass_kwh_per_k=6.0, slab_transfer_kw_per_k=1.0),
+    _zr_zg.ZoneGroupSpec("b", "Bedrooms", emitter_share=0.4, comfort_day_c=19.0, comfort_night_c=18.0, comfort_min_c=17.0, comfort_max_c=22.0),
+    _zr_zg.ZoneGroupSpec("c", "Store", emitter_share=0.0, comfort_day_c=14.0, comfort_night_c=14.0, comfort_min_c=5.0, comfort_max_c=20.0))
+
+
+def _zr_coord(groups, zones=None, room=21.5, **more):
+    """A cycle's coordinator at noon with ``groups`` at the temperatures ``zones``; the pump on for an hour."""
+    data = {"tibber_token": "x", "weather_entity": "weather.home", "indoor_temp_entity": "sensor.indoor", "target_temperature": 21.0,
+            "min_temperature": 19.0, "dhw_enabled": False, "heat_pump_switch_entity": "switch.hp", "room_temperature_entities": ["sensor.r"],
+            "house_heat_loss_coefficient": 0.2, **({"zone_groups": _zr_zg.serialize_zone_groups(groups)} if groups else {}), **more}
+    coord = _zr_cm.HeatPumpOptimizerCoordinator(FakeHass({
+        "switch.hp": FakeState("on", last_updated=_ZR_NOW - timedelta(hours=1))}), FakeEntry(entry_id=f"zr{next(_R11AR_IDS)}", data=data))
+    state = coord._ctx._current_state
+    state.room_temperature, state.outdoor_temperature, state.zone_temperatures = room, 5.0, zones
+    return coord
+
+
+def _zr_pump(coord):
+    """Whether an idle plan's rails keep the space pump on."""
+    seen = []
+
+    async def _command(_hass, _entry, _config, channel, on, _reason):
+        seen.append(on)
+    coord._current_action = {"heat_pump_on": False}
+    with _zr_mock.patch.object(_zr_cm, "_space_pump_to_drive", lambda _c: "switch.space"), \
+            _zr_mock.patch.object(_zr_cm.circulation, "command", _command), \
+            _zr_mock.patch.object(_zr_cm.pump_schedule, "plan_commands_heat", lambda *_a: (False, False)):
+        _asyncio.run(coord._async_drive_pumps())
+    return seen == [True]
+
+
+def _zr_pin(coord):
+    """Whether safety releases a pin that holds space heating off in comfort mode."""
+    out = []
+    coord._mode, judged = "comfort", SimpleNamespace(judge_now=lambda *a: out.append(_ZrPlan.judge_now(held, *a)))
+    held = SimpleNamespace(channel_pins=lambda channel, _starts, _step: [False] if channel == "space" else None)
+    coord._manual_override = judged
+    with _zr_mock.patch.object(_zr_cm, "apply_fixed_pin", lambda row, *_a: row), \
+            _zr_mock.patch.object(coord, "_get_current_price", lambda: 1.0):
+        coord._fixed_mode_action()
+    return bool(held.released_space)
+
+
+def _zr_planned(coord, plan=21.0):
+    """``coord`` on a plan that heats and expects ``plan``: the first group's figure where there are groups."""
+    t0, steps = _ZR_NOW - timedelta(minutes=5), range(8)
+    coord._optimization_result = SimpleNamespace(
+        timestamps=[t0 + timedelta(minutes=15 * i) for i in steps], power_schedule=[1.5 for _ in steps], dhw_power_schedule=[0.0 for _ in steps],
+        room_temp_trajectory=[25.0 if coord._ctx._thermal_params.zone_groups else plan] * 9, sensor_trajectory=lambda _two: [plan] * 9)
+    return coord
+
+
+def _zr_cut(coord, room, plan=21.0):
+    """What one reading of the indoor thermometer does: ``cut``, or the reason the pump is held on."""
+    _zr_planned(coord, plan)
+    held = _zr_ec.CutoffState(cycle_end=_ZR_NOW + timedelta(minutes=25))
+    with _zr_mock.patch.object(_zr_ec, "_exempt", lambda *_a: None):
+        _zr_ec.on_room_event(held, _zr_ec.CutoffInputs(
+            coord.arbiter_inputs, _ca_boost.held_for(coord), coord.entry, lambda coro, **_k: coro.close()),
+            SimpleNamespace(data={"new_state": FakeState(str(room), unit="°C")}))
+    return "cut" if held.cut_this_cycle else held.last_held
+
+
+from heatpump_optimizer.manual_plan import ManualOverride as _ZrPlan  # noqa: E402
+def _zr_named(call):
+    """What ``call`` returns, or the name of what it raises."""
+    try:
+        return call()
+    except Exception as err:  # noqa: BLE001 - the name is the result
+        return type(err).__name__
+
+
+_ca_dt.freeze(_ZR_NOW)
+_zr_figures = [[_zr_named(call) for call in (
+    lambda: [floor for _air, floor in c._floor_rails(_ZR_NOW)], lambda: round(c._space_demand_kw(), 6),
+    lambda: _zr_ec.threshold(c.arbiter_inputs(), _ZR_NOW))] for c in (_zr_planned(_zr_coord(())), _zr_planned(_zr_coord(_ZR_THREE, _ZR_WARM)))]
+_zr_figures.append(_zr_named(lambda: _zr_ec._planned_room(None, _ZR_NOW, True)))
+R.check("a house without groups and one with three each have a floor for every heated zone, a standing loss and a cut-off threshold",
+        _zr_figures == [[[19.0], 3.3, 21.5], [[19.0, 17.0], 3.3, 21.5], []], str(_zr_figures))
+_zr_rails = {name: (coord._guard_floor_hold(), _zr_pump(coord), _zr_pin(coord)) for name, coord in (
+    (name, _zr_coord(groups, zones)) for name, groups, zones in (
+        ("all warm", _ZR_THREE, _ZR_WARM), ("the second under its own floor", _ZR_THREE, (21.5, 16.5, 14.5)),
+        ("the second over its own floor, under the house's", _ZR_THREE, (21.5, 18.0, 14.5)),
+        ("the second at its own floor", _ZR_THREE, (21.5, 17.0, 14.5)), ("the second 0.3 over it", _ZR_THREE, (21.5, 17.0 + _ZR_MARGIN, 14.5)),
+        ("the store at 3", _ZR_THREE, (21.5, 21.5, 3.0)), ("the first under the house's floor", _ZR_THREE, (18.5, 21.5, 14.5))))}
+R.check("with three groups the power guard, the space pump and a comfort pin each see the group under its own floor; "
+        "a cold store no emitter heats asks for nothing",
+        _zr_rails == {"all warm": (False,) * 3, "the second under its own floor": (True,) * 3,
+                      "the second over its own floor, under the house's": (False,) * 3, "the store at 3": (False,) * 3,
+                      "the second at its own floor": (False, True, False), "the second 0.3 over it": (False,) * 3, "the first under the house's floor": (True,) * 3}, str(_zr_rails))
+_zr_roomed = tuple(_zr_replace(g, rooms=(f"sensor.{g.group_id}1", f"sensor.{g.group_id}2")) for g in _ZR_THREE)
+
+
+def _zr_room(**temps):
+    """(space pump, power guard) with every group warm and the listed rooms at ``temps``, None unread."""
+    coord = _zr_coord(_zr_roomed, _ZR_WARM)
+    _zr_cm.rooms.record(coord, [_zr_cm.rooms.RoomReading(f"sensor.{name}", c, problem=None if c else "stale") for name, c in temps.items()])
+    return _zr_pump(coord), coord._guard_floor_hold()
+
+
+_zr_listed = {name: _zr_room(**temps) for name, temps in (
+    ("under its group's floor", {"b1": 16.5, "b2": 21.0}), ("over its group's floor, under the house's", {"b1": 18.0}),
+    ("a store's room", {"c1": 3.0}), ("in no group", {"x": 10.0}), ("unread", {"b1": None}), ("under the house's, in the first group", {"a2": 18.0}))}
+R.check("a listed room is held to its own group's floor by the space pump alone; one in no group, or in a store, to none",
+        _zr_listed == {"under its group's floor": (True, False), "over its group's floor, under the house's": (False, False), "a store's room": (False, False),
+                       "in no group": (False, False), "unread": (False, False), "under the house's, in the first group": (True, False)}, str(_zr_listed))
+_zr_one = _zr_zg.ZoneGroupSpec("a", "House")
+_zr_same = {room: [(c._guard_floor_hold(), _zr_pump(c), _zr_pin(c), _zr_cut(c, 21.6), _zr_cut(c, 21.4)) for c in (
+    _zr_coord((), room=room), _zr_coord((_zr_one,), (room,), room=room))] for room in (18.9, 19.0, 19.2, 21.5)}
+R.check("null control: one group on the house's figures is the house without groups, for the rails and the cut",
+        all(none == one for none, one in _zr_same.values()) and [v[0][0] for v in _zr_same.values()] == [True, False, False, False]
+        and [v[0][3:] for v in _zr_same.values()] == [("cut", None)] * 4, str(_zr_same))
+_zr_two = {(room, low): (c._guard_floor_hold(), _zr_cut(c, 22.0)) for room, low in ((21.5, 21.5), (21.5, 18.5), (18.5, 21.5), (21.5, 20.0))
+           for c in [_zr_coord((), room=room, two_zone_mode="on")]
+           for _set in [setattr(c._ctx._current_state, "upper_floor_temperature", room), setattr(c._ctx._current_state, "lower_floor_temperature", low)][:1]}
+R.check("null control: two floors without groups keep the house's one floor and the lower floor's own hold",
+        _zr_two == {(21.5, 21.5): (False, "cut"), (21.5, 18.5): (True, "zone_cold"), (18.5, 21.5): (True, "cut"),
+                    (21.5, 20.0): (False, "zone_cold")}, str(_zr_two))
+
+_zr_away = _zr_coord(_ZR_THREE, _ZR_WARM)
+_zr_floors = []
+for _zr_state in (_ZrAway(), _ZrAway(active=True, hours_until_return=48.0, target_temperature=16.0, setback_temperature=16.0)):
+    _zr_away._away_state = _zr_state
+    _zr_floors.append([floor for _air, floor in _zr_away._floor_rails(_ZR_NOW)])
+R.check("each heated group's rail is its own floor, and away lowers it to the away target, never raises it",
+        _zr_floors == [[19.0, 17.0], [16.0, 16.0]], str(_zr_floors))
+
+_zr_first_cold = tuple(_zr_replace(g, emitter_share=e) for g, e in zip(_ZR_THREE, (0.0, 0.5, 0.5)))
+_zr_cuts = {name: _zr_cut(_zr_coord(groups, zones), room) for name, groups, zones, room in (
+    ("all warm", _ZR_THREE, _ZR_WARM, 21.6), ("not past the first group's target", _ZR_THREE, _ZR_WARM, 21.4),
+    ("the second under its own target", _ZR_THREE, (21.5, 18.9, 14.5), 21.6), ("the second at its own target", _ZR_THREE, (21.5, 19.0, 14.5), 21.6),
+    ("the store under its target", _ZR_THREE, (21.5, 21.5, 3.0), 21.6),
+    ("the first without emitter, the second cold", _zr_first_cold, (21.5, 18.0, 14.5), 21.6),
+    ("the first itself cold", _ZR_THREE, (18.0, 21.5, 14.5), 21.6),
+    ("the first on its own target", (_zr_replace(_ZR_THREE[1], group_id="a"), *_ZR_THREE[2:]), (19.5, 14.5), 21.1))}
+R.check("the cut listens to the first group's target; any other heated group under its own target holds it, a store does not",
+        _zr_cuts == {"all warm": "cut", "not past the first group's target": None, "the second under its own target": "zone_cold",
+                     "the second at its own target": "cut", "the store under its target": "cut",
+                     "the first without emitter, the second cold": "zone_cold", "the first itself cold": "cut",
+                     "the first on its own target": None}
+        and _zr_cut(_zr_coord((_zr_replace(_ZR_THREE[1], group_id="a"),), (19.5,)), 19.6, plan=19.0) == "cut"
+        and _zr_ec._planned_room(None, _ZR_NOW, True) == [], str(_zr_cuts))
+_ZR_CELLAR = (_zr_replace(_ZR_THREE[1], group_id="a", label="Cellar", comfort_day_c=16.0, comfort_night_c=16.0, comfort_min_c=12.0, sensor_entity="sensor.cellar"),
+              _zr_replace(_ZR_THREE[0], group_id="b", label="Living room"))
+
+
+def _zr_heard(coord, *readings, then=()):
+    """The thermometers a cycle's cut-off listens to, and what each of ``readings``, ``(entity, room)``, does on a record of
+    its own; with ``then``, what it listens to once these are the groups."""
+    out = []
+    for entity, room in readings or (("none", 0.0),):
+        held, coord.hass.state_listeners = _zr_ec.CutoffState(), []
+        _zr_planned(coord, 15.0)
+        for groups in ((), then) if then else ((),):
+            if groups:
+                coord._ctx._thermal_params.zone_groups = groups
+            _asyncio.run(_zr_ec.arm(held, coord.arbiter_inputs, _ca_boost.held_for(coord), lambda _f: None, _ZR_NOW, entry=coord.entry, spawn=lambda coro, **_k: coro.close()))
+        with _zr_mock.patch.object(_zr_ec, "_exempt", lambda *_a: None):
+            for ids, action in list(coord.hass.state_listeners):
+                if entity in ids:
+                    action(SimpleNamespace(data={"new_state": FakeState(str(room), unit="°C") if entity.startswith("sensor.") else FakeState(
+                        "heat", attributes={"current_temperature": room, "temperature": 21.0})}))
+        out.append("cut" if held.cut_this_cycle else held.last_held)
+    return [ids for ids, _action in coord.hass.state_listeners], out
+
+
+_zr_bare, _zr_lone = (_zr_replace(_ZR_CELLAR[0], sensor_entity=None), _ZR_CELLAR[1]), {"indoor_temp_entity": None}
+_zr_ears = [
+    _zr_heard(_zr_coord(_ZR_CELLAR, (15.9, 21.5)), ("sensor.cellar", 16.6), ("sensor.cellar", 13.0), ("sensor.indoor", 21.2)),
+    _zr_heard(_zr_coord(_zr_bare, (15.9, 21.5)), ("sensor.indoor", 16.6)),
+    _zr_heard(_zr_coord(_ZR_CELLAR, (15.9, 21.5), **_zr_lone), ("sensor.cellar", 16.6)),
+    _zr_heard(_zr_coord(_zr_bare, (15.9, 21.5), **_zr_lone)), _zr_heard(_zr_coord(()), ("sensor.indoor", 21.6))]
+R.check("the cut-off listens to the first group's own thermometer, with or without an indoor one, and to the indoor one where that group has none or there are no groups",
+        _zr_ears == [([["sensor.cellar"]], ["cut", None, None]), ([["sensor.indoor"]], ["cut"]), ([["sensor.cellar"]], ["cut"]), ([], [None]),
+                     ([["sensor.indoor"]], ["cut"])], str(_zr_ears))
+_zr_stats = [_zr_coord((_zr_replace(_ZR_CELLAR[0], sensor_entity="climate.cellar"), _ZR_CELLAR[1]), (15.9, 21.5)) for _ in range(2)]
+_zr_stats[1].hass.config = SimpleNamespace(units=SimpleNamespace(temperature_unit="°F"))
+_zr_stat = [_zr_heard(c, *(("climate.cellar", at) for at in temps)) for c, temps in zip(_zr_stats, ((16.6, 13.0, None, 99.0), (61.9, 55.4)))]
+R.check("a first group on a thermostat is cut by the thermostat's own temperature as by a sensor's, in the instance's unit, and not without one",
+        _zr_stat == [([["climate.cellar"]], ["cut", None, None, None]), ([["climate.cellar"]], ["cut", None])], str(_zr_stat))
+_zr_moved = _zr_heard(_zr_coord(_ZR_CELLAR, (15.9, 21.5)), ("sensor.cellar", 16.6), then=(_zr_replace(_ZR_CELLAR[0], sensor_entity="sensor.cellar2"), _ZR_CELLAR[1]))
+R.check("a first group on another thermometer drops the old one at the next cycle", _zr_moved == ([["sensor.cellar2"]], [None]), str(_zr_moved))
+_zr_far = {"room_temp_trajectory": [20.0], "upper_temp_trajectory": [20.5], "lower_temp_trajectory": [19.5]}  # with groups, the first two
+_zr_low = []
+for _zr_groups, _zr_temps in ((_ZR_THREE, {"a": [20.5], "b": [18.2, 18.4], "c": [3.0]}), (_ZR_THREE, {"a": [20.5], "b": [20.2], "c": [3.0]}), (_ZR_THREE[::2], {"a": [20.5], "c": [19.5]}), ((), {})):
+    _zr_far["zone_temps"], _zr_params = _zr_temps, _zr_coord(_zr_groups)._ctx._thermal_params
+    _zr_low.append(_zr_cm._sim_coldest(SimpleNamespace(**_zr_far), *[_zr_params][:_zr_cm._sim_coldest.__code__.co_argcount - 1]))
+R.check("a what-if's coldest figure is the coldest of the heated groups, never the unheated store, and without groups of both floors and the room",
+        _zr_low == [18.2, 20.2, 20.5, 19.5], str(_zr_low))
+_zr_floor_cfg = {"two_zone_mode": "on", "upper_floor_heat_loss": 0.12, "lower_floor_heat_loss": 0.18}
+_zr_house = [_zr_coord(groups, zones, **more) for groups, zones, more in (
+    ((), None, {}), ((_zr_one,), (21.5,), {}), ((), None, _zr_floor_cfg), (_ZR_THREE, _ZR_WARM, _zr_floor_cfg))]
+_zr_kw = [round(c._space_demand_kw(), 6) for c in _zr_house]
+R.check("the standing loss is the whole house's: its one figure, its two floors' or its groups', which take the floors' sum",
+        _zr_kw == [3.3, 3.3, 4.95, 4.95], str(_zr_kw))
+
+
+def _zr_flow(coord):
+    """(refused a flow target for the valve, the supply's fold past its valve gate) of ``coord``."""
+    held, past = {}, []
+    with _zr_mock.patch.object(_zr_cm, "log_held", lambda _c, key, on, *_a: held.setdefault(key, on) or True), \
+            _zr_mock.patch.object(_zr_cm, "_space_let_go", lambda _c: False), _zr_mock.patch.object(_zr_cm, "_cop_fold_blocked", lambda _c: False), \
+            _zr_mock.patch.object(_zr_cm, "_store_admitted", lambda *_a: False), _zr_mock.patch.object(_zr_cm, "_space_evidence", lambda *_a, **_k: None), \
+            _zr_mock.patch.object(_zr_cm.heat_energy, "meter_of", lambda _c: SimpleNamespace(attribution=lambda _s: SimpleNamespace(space=1.0, dhw=0.0))), \
+            _zr_mock.patch.object(coord, "_learning_frozen", lambda *_a, **_k: past.append(True) or "held"):
+        _asyncio.run(coord._command_valve_target())
+        coord._flow_bias.last_supply_c = 35.0
+        _zr_cm._fold_flow_lift(coord, (2.0, 0.0))
+    return held.get("valve_flow_needs_two_zone"), past == [True]
+
+
+_ZR_VALVE = {"mixing_valve_mode": "smart_write", "mixing_valve_write_entity": "number.valve", "mixing_valve_write_target_kind": "flow"}
+_zr_flows = [_zr_flow(_zr_coord(groups, zones, **{**_ZR_VALVE, **more})) for groups, zones, more in (
+    ((), None, {}), ((_zr_one,), (21.5,), {}), ((), None, _zr_floor_cfg), (_ZR_THREE[:2], (21.5, 21.5), {}),
+    ((), None, {"mixing_valve_write_target_kind": "indoor"}), ((), None, {"mixing_valve_mode": "none"}))]
+R.check("a valve takes a flow target, and its supply teaches the curve, from two zones on: two floors or two groups, not one group",
+        _zr_flows == [(True, False), (True, False), (False, True), (False, True), (False, False), (None, True)], str(_zr_flows))
+_zr_kinds = [(p.two_floors, p.several_zones, p.nzone_active) for p in (_zr_coord(g, **m)._ctx._thermal_params for g, m in (
+    ((), {}), ((), _zr_floor_cfg), ((_zr_one,), {}), ((_zr_one,), _zr_floor_cfg), (_ZR_THREE, _zr_floor_cfg)))]
+R.check("a house runs its two floors only while it stores no groups",
+        _zr_kinds == [(False, False, False), (True, True, False), (False, False, True), (False, False, True), (False, True, True)], str(_zr_kinds))
+
+
+async def _zr_reset(coord):
+    """The settings a factory reset would write for ``coord``."""
+    kept = []
+
+    async def _rewrite(_coord, _voided, settings):
+        kept.append(settings)
+        return False
+    with _zr_mock.patch.object(_zr_cm, "_async_rewrite_entry", _rewrite):
+        await _zr_cm.async_factory_reset(coord, _zr_cm.FACTORY_RESET_SCOPES[0])
+    return kept[0]
+
+
+_zr_modes = [{**d, **o}.get("two_zone_mode") for d, o in (_asyncio.run(_zr_reset(c)) for c in _zr_house)]
+R.check("a factory reset of a house of groups keeps its two floors, from which the groups' losses are taken",
+        _zr_modes == ["off", "off", "on", "on"], str(_zr_modes))
+_ca_dt.freeze(None)
+
 R.section("R12-SEAM-actuation-release-F: what a let-go writes, and what it does not")
 
 import json as _rf_json  # noqa: E402
@@ -6965,7 +7243,8 @@ def _rf_rooms_on(temps, zones=1, problem=None, floor=20.0):
         try:
             await coord._update_current_state()
             _rf_rooms.record(coord, [_rf_rooms.RoomReading(f"sensor.r{i}", t, problem=problem) for i, t in enumerate(temps)])
-            coord._delivered_floor = lambda _now: floor
+            coord._floor_rails = lambda _now, listed=(): _zr_cm.pump_schedule.floor_rails(
+                coord._ctx._thermal_params, coord._ctx._current_state, (floor,), listed)
             await coord._async_drive_pumps()
         finally:
             _ca_dt.freeze(None)
@@ -8170,7 +8449,7 @@ def _al_freq(tank):
     coord._plan_is_stale = lambda: False
     coord._freq_entity_reading = lambda: (20.0, 20.0, 120.0, None)
     coord._freq_fallback, coord._measured_power, coord._pump_signals = False, None, SimpleNamespace(defrosting=None)
-    coord._freq_map = SimpleNamespace(recommend=lambda kw, lo, hi: asked.append(kw), summary=lambda lo, hi: {},
+    learners_of(coord).freq_map = SimpleNamespace(recommend=lambda kw, lo, hi: asked.append(kw), summary=lambda lo, hi: {},
                                       evidence_exhausted=lambda kw, lo, hi: asked.append(kw))
     coord._freq_watchdog = SimpleNamespace(commanded=50.0, strikes=0, note_report=lambda hz, active: struck.append(active))
     _ca_dt.freeze(_FB_T0 + timedelta(minutes=16))
@@ -8576,7 +8855,7 @@ async def _lb_store(learner, missed, hold):
             temps = {0: 50.0, 30: 49.9, 60: 49.8}
         else:
             coord = _lb_coord(clock, buffer_tank_temp_entity="sensor.buffer")
-            learn, count = coord._async_learn_buffer_cooling, lambda: coord._buffer_cooling_samples
+            learn, count = learners_of(coord).async_learn_buffer, lambda: learners_of(coord).buffer_cooling_samples
             temps = {0: 40.0, 30: 39.85, 60: 39.7}
         await learn(temps[0])
         if hold:
@@ -8605,7 +8884,7 @@ def _lb_daily(hold, tank=False):
         lead = _LB_LEADS[-1]
         for minute in range(0, 3 * 24 * 60, 30):
             clock.to(minute)
-            coord._close_fabric_interval()
+            learners_of(coord)._close_interval()
             coord._pending_prediction = {"when": clock.at - timedelta(minutes=30)}
             coord._record_accuracy()
             tracker.note_lead_prediction(clock.at + timedelta(hours=lead), lead, 21.0)
@@ -8629,9 +8908,9 @@ def _lb_pair(hold):
         if hold:
             _lb_hold(coord, clock, 0)
         clock.to(30)
-        coord._close_fabric_interval()
+        learners_of(coord)._close_interval()
         clock.to(60)
-        coord._close_fabric_interval()
+        learners_of(coord)._close_interval()
         coord._record_accuracy()
         return len(coord._accuracy.samples)
 
@@ -8654,7 +8933,7 @@ def _lb_step(hold):
             _lb_hold(coord, clock, 5)
         for minute in (30, 60, 90):
             clock.to(minute)
-            coord._close_fabric_interval()
+            learners_of(coord)._close_interval()
         _asyncio.run(coord._run_system_identification([1.0] * 48))
         return why
 
@@ -8670,7 +8949,7 @@ def _lb_default(last_cycle):
         coord = _lb_coord(clock)
         for minute in (0, 30, *last_cycle):
             clock.to(minute)
-            coord._close_fabric_interval()
+            learners_of(coord)._close_interval()
             if minute == 30:
                 _lb_hold(coord, clock, 31)
         return coord._learning_frozen()
@@ -8716,7 +8995,7 @@ def _lb_asks(run):
 def _lb_settle(coord, clock):
     """The accuracy pass at minute 60 on a prediction from minute 0, a space interval drawing power."""
     coord._pending_prediction = {"when": clock.at, "power": 2.0, "split": (2.0, 0.0), "predicted_temp": 21.0}
-    coord._flow_bias.last_supply_c, coord._measured_power = 35.0, 2.0
+    learners_of(coord).flow_bias.last_supply_c, coord._measured_power = 35.0, 2.0
     clock.to(60)
     coord._observe_frequency = lambda *_a: None  # a point reading, on the default
     coord._dhw_probe_temperature = lambda: None
@@ -8734,11 +9013,11 @@ def _lb_tank(coord, clock):
 def _lb_curve(coord, clock):
     """The curve learner's reading at 60, the room last read at 30."""
     clock.to(30)
-    coord._close_fabric_interval()
+    learners_of(coord)._close_interval()
     clock.to(60)
     real, _lb_cm.heat_curve.commanded = _lb_cm.heat_curve.commanded, lambda _cfg: True
     try:
-        coord._track_curve_comfort(clock.at)
+        learners_of(coord).track_comfort(clock.at)
     finally:
         _lb_cm.heat_curve.commanded = real
 
@@ -8773,5 +9052,601 @@ with _ShClock() as _lb_clock:
     finally:
         _lb_ec._exempt = _lb_real
     R.check("a cut's last instant: now while it holds, the next cycle, a refused resume, and no later", _lb_ends == [True] * 4, f"{_lb_ends}")
+
+R.section("R12-SEAM-actuation-feedback part 2: proportional power-feedback law and combined two-leg level (#4654)")
+_AF_T0 = _FB_T0
+_AF_SET, _AF_RET, _AF_SUP, _AF_POW = "number.af_set", "sensor.af_ret", "sensor.af_sup", "sensor.af_pow"
+_AF_MODE, _AF_TANK, _AF_DHW = "select.af_mode", "sensor.af_tank", "number.af_dhw"
+_af_ids = iter(range(1, 1000))
+
+
+def _af_try(fn):
+    try:
+        return fn()
+    except (AttributeError, TypeError) as err:
+        return f"ERR:{type(err).__name__}:{err}"
+
+
+def _af_coord(*, unit="flow", water=47.0, sup_water=None, flow_heat_c=45.0, high_limit_c=44.0, step=0.5,
+              entity_min=15.0, entity_max=65.0, space=None, dhw=None, floor_kw=1.0, p_max=6.0,
+              heat_min=None, dhw_min=None, tank=42.0, power_kw=2.0, duty_mode="control", include_sup=True):
+    space = [2.0, 2.0] if space is None else space
+    dhw = [0.0] * len(space) if dhw is None else dhw
+    sup_val = water if sup_water is None else sup_water
+    states = {
+        _AF_SET: FakeState("35.0", attributes={"min": entity_min, "max": entity_max, "step": step}),
+        _AF_RET: FakeState(f"{water:.2f}", unit="°C"),
+        _AF_POW: FakeState(f"{power_kw:.2f}", unit="kW"),
+        _AF_MODE: FakeState("Heating", attributes={"options": ["Heating", "DHW (Hot Water)", "Heating + DHW"]}),
+        _AF_TANK: FakeState(f"{tank:.2f}", unit="°C"),
+        _AF_DHW: FakeState("48.0", attributes={"min": 40.0, "max": 63.0, "step": 1.0}),
+    }
+    if include_sup:
+        states[_AF_SUP] = FakeState(f"{sup_val:.2f}", unit="°C")
+    raw = {
+        "pump_duty_mode": duty_mode,
+        "space_setpoint_entity": _AF_SET,
+        "space_setpoint_unit": unit,
+        "heat_pump_return_temp_entity": _AF_RET,
+        "heat_pump_power_entity": _AF_POW,
+        "heat_pump_mode_entity": _AF_MODE,
+        "dhw_setpoint_entity": _AF_DHW,
+        "dhw_temp_entity": _AF_TANK,
+        "space_setpoint_power_feedback": True,
+        "flow_heat_c": flow_heat_c,
+        "space_setpoint_high_limit_c": high_limit_c,
+    }
+    if include_sup:
+        raw["heat_pump_supply_temp_entity"] = _AF_SUP
+    if heat_min is not None:
+        raw["mode_leg_heat_min_minutes"] = heat_min
+    if dhw_min is not None:
+        raw["mode_leg_dhw_min_minutes"] = dhw_min
+    cfg = _AlConfig.from_mapping(raw)
+    plan = SimpleNamespace(
+        timestamps=[_AF_T0 + timedelta(minutes=15 * i) for i in range(len(space))],
+        power_schedule=list(space),
+        dhw_power_schedule=list(dhw),
+        optimal_setpoints=[21.0] * len(space),
+        room_temp_trajectory=[21.0] * len(space),
+        duty_floor_kw=floor_kw,
+        solve_band={"planned_min_kw": floor_kw, "planned_max_kw": p_max},
+    )
+    params = SimpleNamespace(
+        dhw_setpoint=45.0, dhw_max_temp=55.0, dhw_everyday_max_c=55.0, dhw_cycle_temp=None,
+        min_electrical_power=floor_kw, max_electrical_power=p_max, dhw_enabled=True,
+    )
+    hass = FakeHass(states)
+    entry = FakeEntry(entry_id=f"af{next(_af_ids)}")
+    state = SimpleNamespace(
+        outdoor_temperature=2.0, room_temperature=21.0, dhw_temperature=tank,
+        dhw_start_hysteresis_k=5.0, space_start_hysteresis_k=None,
+    )
+
+    class _AfCoord:
+        def __init__(self):
+            self.hass, self.entry, self.config, self.params, self.plan, self.state = hass, entry, cfg, params, plan, state
+
+        def arbiter_inputs(self, measured=power_kw):
+            return _ca_pa.ArbiterInputs(
+                hass=hass, config=self.config, mode=_PA_AUTO, plan=plan, plan_stale=False,
+                entry_released=False, state=state,
+                thermal=SimpleNamespace(params=params, curve_flow_temp=lambda _o: 34.0),
+                params=params, action={"mode": "eco", "power": 0.0},
+                measured_power_kw=measured, disinfecting=False, draw=None,
+            )
+
+    return _AfCoord()
+
+
+# 1. Outer upper bound clamp (point1_ceiling_outer_clamp + offset and fractional step)
+def _af_chk_outer_clamp():
+    c = _af_coord(water=47.0, flow_heat_c=45.0, high_limit_c=44.0, step=0.5, power_kw=2.0)
+    inp = c.arbiter_inputs(measured=2.0)
+    held = _ca_pa.ArbiterState()
+    held.feedback = _ca_pa.FeedbackRun(_AF_T0 - timedelta(minutes=1), 40.0, _AF_T0 - timedelta(minutes=1), running=True)
+    b1 = _ca_pa._feedback_bounds(held.feedback, inp, 47.0)
+    o1 = _ca_pa._feedback(held, inp, _AF_T0, 40.0, True)
+    c2 = _af_coord(water=44.5, flow_heat_c=45.0, high_limit_c=44.0, step=0.5, power_kw=1.5)
+    h2 = _ca_pa.ArbiterState(offset_k=1.0)
+    b2 = _ca_pa._feedback_bounds(_ca_pa.FeedbackRun(_AF_T0, 40.0, _AF_T0, running=True), c2.arbiter_inputs(1.5), 45.5)
+    o2 = _ca_pa._feedback(h2, c2.arbiter_inputs(1.5), _AF_T0, 40.0, True)
+    c3 = _af_coord(water=47.0, flow_heat_c=45.0, high_limit_c=44.2, step=0.5, power_kw=2.0)
+    o3 = _ca_pa._feedback(_ca_pa.ArbiterState(), c3.arbiter_inputs(2.0), _AF_T0, 40.0, True)
+    return b1, o1, held.feedback.w_c, b2, o2, o3
+
+
+_af_p1 = _af_try(_af_chk_outer_clamp)
+R.check(
+    "point1_ceiling_outer_clamp: _feedback_bounds keeps hi outer and _feedback never exceeds hi (offset + fractional step)",
+    _af_p1 == ((46.7, 44.0), 44.0, 44.0, (45.2, 44.0), 44.0, 44.0),
+    f"{_af_p1!r}",
+)
+
+# 2. Default 10-min collapse, collapsed latch, and split latch (#4654)
+def _af_chk_default_collapse():
+    c = _af_coord(water=35.0, space=[2.0, 2.0], dhw=[1.5, 1.5], floor_kw=1.0, p_max=6.0)
+    rec = _al_ds.record_for(c)
+    rec.loaded = True
+    inp = c.arbiter_inputs(2.0)
+    cfg_ec = _AlConfig.from_mapping(inp.config)
+    ct = _af_coord(water=35.0, space=[2.0, 2.0], dhw=[1.5, 1.5], floor_kw=1.0, p_max=3.0)
+    rect = _al_ds.record_for(ct)
+    rect.loaded = True
+    return (
+        cfg_ec.mode_leg_dhw_min_minutes, cfg_ec.mode_leg_heat_min_minutes,
+        _al_ds.heating_level_kw(inp.plan, 0, rec, cfg_ec),
+        _al_ds.heating_level_kw(inp.plan, 0),  # DEFAULT_RULE (0-min minimums) splits -> 3.5
+        _al_ds.heating_level_kw(inp.plan, 9),
+        _ca_pa._step_kw(inp.plan, _AF_T0, rec, cfg_ec),
+        _ca_pa._step_kw(inp.plan, _AF_T0, None, cfg_ec),
+        _ca_pa._level_kw(inp, _AF_T0, False, rec),
+        _ca_pa._served_split_kw(rec, _ca_boost.held_for(c), inp, (2.0, 0.0), _AF_T0),
+        _ca_pa._feedback_on(ct.arbiter_inputs(2.0), "space", _AF_T0, _ca_boost.BoostState(), rect),
+        _ca_pa._feedback(_ca_pa.ArbiterState(), inp, _AF_T0, 40.0, True, rec),
+        _ca_pa.desired(c, inp, "space", _AF_T0).space_setpoint,
+    )
+
+
+_af_p2_def = _af_try(_af_chk_default_collapse)
+R.check(
+    "point2_default_10min_collapse: default 10-min leg minimums collapse heating level to 2.0 across every caller (DEFAULT_RULE=3.5)",
+    _af_p2_def == (10.0, 10.0, 2.0, 3.5, None, 2.0, 2.0, 2.0, 2.0, True, 35.0, 35.0),
+    f"{_af_p2_def!r}",
+)
+
+
+def _af_chk_latches():
+    cl = _af_coord(water=35.0, space=[2.0, 2.0], dhw=[1.0, 1.0], floor_kw=1.0, p_max=6.0, heat_min=0.0, dhw_min=0.0, tank=38.0)
+    recl = _al_ds.record_for(cl)
+    recl.loaded = True
+    recl.order = (_AF_T0, (("dhw", 15.0),))
+    inpl = cl.arbiter_inputs(2.0)
+    ecl = _AlConfig.from_mapping(inpl.config)
+    sl = _af_coord(water=35.0, space=[2.0, 2.0], dhw=[0.4, 0.4], floor_kw=0.2, p_max=6.0, heat_min=10.0, dhw_min=10.0, tank=38.0)
+    recs = _al_ds.record_for(sl)
+    recs.loaded = True
+    recs.order = (_AF_T0, (("dhw", 7.5), ("space", 7.5)))
+    inps = sl.arbiter_inputs(2.0)
+    ecs = _AlConfig.from_mapping(inps.config)
+    # Timestamp mismatch falls back to plan legs[0] (collapsed 2.0).
+    recs_mm = _al_ds.record_for(_af_coord(water=35.0, space=[2.0, 2.0], dhw=[0.4, 0.4], floor_kw=0.2, p_max=6.0, heat_min=10.0, dhw_min=10.0, tank=38.0))
+    recs_mm.loaded = True
+    recs_mm.order = (_AF_T0 + timedelta(minutes=15), (("dhw", 7.5), ("space", 7.5)))
+    # Missing/short dhw schedule returns s.
+    no_dhw = SimpleNamespace(timestamps=inps.plan.timestamps, power_schedule=[2.0, 2.0], duty_floor_kw=0.2)
+    return (
+        _al_ds.heating_level_kw(inpl.plan, 0, None, ecl),
+        _ca_pa._step_kw(inpl.plan, _AF_T0, recl, ecl),
+        _ca_pa._level_kw(inpl, _AF_T0, False, recl),
+        _ca_pa._served_split_kw(recl, _ca_boost.held_for(cl), inpl, (2.0, 0.0), _AF_T0),
+        _ca_pa._feedback(_ca_pa.ArbiterState(), inpl, _AF_T0, 40.0, True, recl),
+        _ca_pa.desired(cl, inpl, "space", _AF_T0).space_setpoint,
+        _al_ds.heating_level_kw(inps.plan, 0, None, ecs),
+        round(_ca_pa._step_kw(inps.plan, _AF_T0, recs, ecs), 9),
+        round(_ca_pa._level_kw(inps, _AF_T0, False, recs), 9),
+        round(_ca_pa._served_split_kw(recs, _ca_boost.held_for(sl), inps, (2.0, 0.0), _AF_T0), 9),
+        _ca_pa._feedback(_ca_pa.ArbiterState(), inps, _AF_T0, 40.0, True, recs),  # 35.4 rounds UP on 0.5 step -> 35.5
+        _ca_pa.desired(sl, inps, "space", _AF_T0).space_setpoint,
+        _al_ds.heating_level_kw(inps.plan, 0, recs_mm, ecs),
+        _al_ds.heating_level_kw(no_dhw, 0, None, ecs),
+    )
+
+
+_af_p2_lat = _af_try(_af_chk_latches)
+R.check(
+    "point2_collapsed_latch and point2_split_latch: latched rec.order governs two-leg level and lo=rec.w_c rounds up (35.4 -> 35.5)",
+    _af_p2_lat == (3.0, 2.0, 2.0, 2.0, 35.0, 35.0, 2.0, 2.4, 2.4, 2.4, 35.5, 35.5, 2.0, 2.0),
+    f"{_af_p2_lat!r}",
+)
+
+# 3. latched_split_dhw_below_floor and rec.loaded=False
+def _af_chk_dbf():
+    c = _af_coord(water=35.0, space=[2.0, 2.0], dhw=[0.4, 0.4], floor_kw=1.0, p_max=6.0, heat_min=10.0, dhw_min=10.0, tank=38.0)
+    rec = _al_ds.record_for(c)
+    rec.loaded = True
+    rec.order = (_AF_T0, (("dhw", 7.5), ("space", 7.5)))
+    inp = c.arbiter_inputs(2.0)
+    cfg_ec = _AlConfig.from_mapping(inp.config)
+    ul = _af_coord(water=35.0, space=[2.0, 2.0], dhw=[0.4, 0.4], floor_kw=0.2, p_max=6.0, heat_min=10.0, dhw_min=10.0, tank=38.0)
+    recul = _al_ds.record_for(ul)
+    recul.loaded = False
+    recul.order = (_AF_T0, (("dhw", 7.5), ("space", 7.5)))
+    inpul = ul.arbiter_inputs(2.0)
+    ecul = _AlConfig.from_mapping(inpul.config)
+    ul2 = _af_coord(water=35.0, space=[2.0, 2.0], dhw=[1.5, 1.5], floor_kw=1.0, p_max=6.0, heat_min=0.0, dhw_min=0.0, tank=38.0)
+    recul2 = _al_ds.record_for(ul2)
+    recul2.loaded = False
+    recul2.order = (_AF_T0, (("dhw", 15.0),))
+    inpul2 = ul2.arbiter_inputs(2.0)
+    ecul2 = _AlConfig.from_mapping(inpul2.config)
+    # s below floor while w >= floor still returns s (never s + w).
+    sb = _af_coord(water=35.0, space=[0.4, 0.4], dhw=[1.5, 1.5], floor_kw=1.0, p_max=6.0, heat_min=0.0, dhw_min=0.0, tank=38.0)
+    inpsb = sb.arbiter_inputs(0.4)
+    return (
+        _ca_pa.step_duty(inp.plan, _AF_T0),
+        _al_ds.heating_level_kw(inp.plan, 0, rec, cfg_ec),
+        _ca_pa._step_kw(inp.plan, _AF_T0, rec, cfg_ec),
+        _ca_pa._level_kw(inp, _AF_T0, False, rec),
+        _ca_pa._served_split_kw(rec, _ca_boost.held_for(c), inp, (2.0, 0.0), _AF_T0),
+        _ca_pa._feedback(_ca_pa.ArbiterState(), inp, _AF_T0, 40.0, True, rec),
+        _ca_pa.desired(c, inp, "space", _AF_T0).space_setpoint,
+        _al_ds.heating_level_kw(inpul.plan, 0, recul, ecul),
+        _ca_pa._step_kw(inpul.plan, _AF_T0, recul, ecul),
+        _al_ds.heating_level_kw(inpul2.plan, 0, recul2, ecul2),
+        _al_ds.heating_level_kw(inpsb.plan, 0, None, _AlConfig.from_mapping(inpsb.config)),
+    )
+
+
+_af_dbf = _af_try(_af_chk_dbf)
+R.check(
+    "latched_split_dhw_below_floor: dhw below duty_floor_kw and unloaded rec.order return single-leg level",
+    _af_dbf == ("space", 2.0, 2.0, 2.0, 2.0, 35.0, 35.0, 2.0, 2.0, 3.5, 0.4),
+    f"{_af_dbf!r}",
+)
+
+# 4. _served_split_kw invariants
+def _af_chk_served_split():
+    c = _af_coord(water=35.0, space=[2.0, 0.0], dhw=[1.5, 0.0], floor_kw=1.0, p_max=6.0, heat_min=0.0, dhw_min=0.0, tank=38.0)
+    rec = _al_ds.record_for(c)
+    rec.loaded = True
+    held = _ca_boost.held_for(c)
+    inp = c.arbiter_inputs(2.0)
+    cc = _af_coord(water=35.0, space=[2.0, 0.0], dhw=[1.5, 0.0], floor_kw=1.0, p_max=6.0, heat_min=0.0, dhw_min=0.0, tank=52.0)
+    recc = _al_ds.record_for(cc)
+    recc.loaded = True
+    co = _af_coord(water=35.0, space=[2.0, 0.0], dhw=[1.5, 0.0], floor_kw=1.0, p_max=6.0, heat_min=0.0, dhw_min=0.0, tank=38.0, duty_mode="observe")
+    reco = _al_ds.record_for(co)
+    reco.loaded = True
+    cs = _af_coord(water=35.0, space=[2.0, 0.0], dhw=[0.0, 0.0], floor_kw=1.0, p_max=6.0, heat_min=0.0, dhw_min=0.0, tank=38.0)
+    recs = _al_ds.record_for(cs)
+    recs.loaded = True
+    return (
+        _ca_pa._served_split_kw(rec, held, inp, (2.0, 0.0), _AF_T0),
+        _ca_pa._served_split_kw(rec, held, inp, (0.0, 1.5), _AF_T0),
+        _ca_pa._served_split_kw(rec, held, inp, (2.0, 1.5), _AF_T0),
+        _ca_pa._served_split_kw(rec, held, inp, (0.0, 0.0), _AF_T0),
+        _ca_pa._served_split_kw(recc, _ca_boost.held_for(cc), cc.arbiter_inputs(), (2.0, 0.0), _AF_T0),
+        _ca_pa._served_split_kw(reco, _ca_boost.held_for(co), co.arbiter_inputs(), (2.0, 0.0), _AF_T0),
+        _ca_pa._served_split_kw(recs, _ca_boost.held_for(cs), cs.arbiter_inputs(), (2.0, 0.0), _AF_T0),
+    )
+
+
+_af_sskw = _af_try(_af_chk_served_split)
+R.check(
+    "served_split_kw_invariants: open split two-leg sums to 3.5; idle, closed tank, observe mode, and space-only do not",
+    _af_sskw == (3.5, 3.5, 3.5, 0.0, 2.0, 2.0, 2.0),
+    f"{_af_sskw!r}",
+)
+
+# 5. pass_origin progression and 3-min gap reset (persisting offset_k)
+def _af_chk_origin_and_gap():
+    c = _af_coord(water=35.0, flow_heat_c=45.0, high_limit_c=45.0, step=0.5, power_kw=2.0)
+    inp = c.arbiter_inputs(2.0)
+    held = _ca_pa.ArbiterState()
+    got = []
+    for m in (0, 2, 4, 6):
+        t = _AF_T0 + timedelta(minutes=m)
+        _ca_pa._feedback(held, inp, t, 40.0, True)
+        got.append((m, _ca_pa.pass_origin(inp, "space", False, held.feedback, t)))
+    # Exact 3-min gap (== FEEDBACK_WINDOW) keeps the run.
+    kept_run = held.feedback
+    t_eq = _AF_T0 + timedelta(minutes=9)
+    _ca_pa._feedback(held, inp, t_eq, 40.0, True)
+    kept_ok = held.feedback is kept_run and _ca_pa.pass_origin(inp, "space", False, held.feedback, t_eq) == "feedback"
+    # 4-min gap (> 3-min FEEDBACK_WINDOW) resets run while offset_k=0.06 persists.
+    held.offset_k = 0.06
+    t_gap = _AF_T0 + timedelta(minutes=13)
+    _ca_pa._feedback(held, inp, t_gap, 40.0, True)
+    return got, kept_ok, _ca_pa.pass_origin(inp, "space", False, held.feedback, t_gap), held.feedback.start == t_gap, held.offset_k
+
+
+_af_orig = _af_try(_af_chk_origin_and_gap)
+R.check(
+    "pass_origin_and_gap_reset: start->feedback at 5 min, exact 3-min gap keeps run, 4-min gap resets while offset_k=0.06 persists",
+    _af_orig == ([(0, "feedback_start"), (2, "feedback_start"), (4, "feedback_start"), (6, "feedback")], True, "feedback_start", True, 0.06),
+    f"{_af_orig!r}",
+)
+
+# 6. _learn_offset hold expiry (min 1..29) and stopped->running reset
+def _af_chk_hold_expiry():
+    c = _af_coord(water=35.0, flow_heat_c=45.0, high_limit_c=45.0, step=0.5, power_kw=2.0)
+    held = _ca_pa.ArbiterState()
+    _ca_pa._feedback(held, c.arbiter_inputs(2.0), _AF_T0, 42.0, True)
+    trace = []
+    for m in range(1, 30):
+        t = _AF_T0 + timedelta(minutes=m)
+        out = _ca_pa._feedback(held, c.arbiter_inputs(0.0), t, 42.0, True)
+        trace.append((m, out, round(held.offset_k, 4)))
+    # Restarting at min 30 resets rec.start so pass_origin returns feedback_start.
+    t_restart = _AF_T0 + timedelta(minutes=30)
+    _ca_pa._feedback(held, c.arbiter_inputs(2.0), t_restart, 42.0, True)
+    # base < lift uses base (min(base, lift)).
+    c2 = _af_coord(water=35.0, flow_heat_c=45.0, high_limit_c=45.0, step=0.5, power_kw=0.0)
+    o_base = _ca_pa._feedback(_ca_pa.ArbiterState(), c2.arbiter_inputs(0.0), _AF_T0, 38.0, True)
+    return trace[0], trace[4], trace[5], trace[14], trace[28], held.feedback.start == t_restart, o_base
+
+
+_af_hold = _af_try(_af_chk_hold_expiry)
+R.check(
+    "learn_offset_hold_expiry: offset stops at 0.3 K after minute 5, output falls back to base 42.0, restart resets start",
+    _af_hold == ((1, 40.0, 0.06), (5, 40.0, 0.3), (6, 42.0, 0.3), (15, 42.0, 0.3), (29, 42.0, 0.3), True, 38.0),
+    f"{_af_hold!r}",
+)
+
+# 7. Backward clock step clamps elapsed time to 0.0
+def _af_chk_clock_back():
+    c = _af_coord(water=35.0, flow_heat_c=45.0, high_limit_c=45.0, step=0.5, power_kw=2.0)
+    held = _ca_pa.ArbiterState()
+    _ca_pa._feedback(held, c.arbiter_inputs(2.0), _AF_T0, 42.0, True)
+    _ca_pa._feedback(held, c.arbiter_inputs(0.0), _AF_T0 + timedelta(minutes=1), 42.0, True)
+    before = held.offset_k
+    _ca_pa._feedback(held, c.arbiter_inputs(0.0), _AF_T0, 42.0, True)
+    return round(before, 4), round(held.offset_k, 4)
+
+
+_af_clk = _af_try(_af_chk_clock_back)
+R.check(
+    "clock_step_back: backward jump clamps elapsed time to 0.0 (offset_k stays 0.06, never negative)",
+    _af_clk == (0.06, 0.06),
+    f"{_af_clk!r}",
+)
+
+# 8. dr-p2-r3-4: neutral rec.ask_k = 0.0 on clamped/below-floor pass and stop behavior after it
+def _af_chk_neutral_ask():
+    # Clamped at ceiling == level -> wanted > 0, sent == 0 -> rec.ask_k == 0.0
+    c_cl = _af_coord(water=35.0, flow_heat_c=35.0, high_limit_c=35.0, step=0.1, space=[3.0, 3.0], power_kw=2.0)
+    h_cl = _ca_pa.ArbiterState()
+    _ca_pa._feedback(h_cl, c_cl.arbiter_inputs(2.0), _AF_T0, 35.0, True)
+    ask_clamped = h_cl.feedback.ask_k
+    # Stop immediately after neutral ask_k=0.0: during 5-min hold still learns FEEDBACK_DOWN_K (+0.06/min), then stops at min 6.
+    for m in range(1, 7):
+        _ca_pa._feedback(h_cl, c_cl.arbiter_inputs(0.0), _AF_T0 + timedelta(minutes=m), 42.0, True)
+    off_after_6 = round(h_cl.offset_k, 4)
+    ask_after_6 = h_cl.feedback.ask_k
+    # Level below _heating_floor_c -> rec.ask_k == 0.0 even with wanted * sent > 0.
+    c_low = _af_coord(water=16.0, entity_min=15.0, flow_heat_c=45.0, high_limit_c=45.0, step=0.1, space=[3.0, 3.0], power_kw=2.0)
+    h_low = _ca_pa.ArbiterState()
+    _ca_pa._feedback(h_low, c_low.arbiter_inputs(2.0), _AF_T0, 35.0, True)
+    return ask_clamped, off_after_6, ask_after_6, h_low.feedback.ask_k
+
+
+_af_neut = _af_try(_af_chk_neutral_ask)
+R.check(
+    "dr-p2-r3-4: neutral rec.ask_k=0.0 on clamped/below-floor running pass; subsequent stop winds offset to 0.3 K by min 5 then clears ask_k",
+    _af_neut == (0.0, 0.3, None, 0.0),
+    f"{_af_neut!r}",
+)
+
+# 9. Law terms, unit selection, unread supply, clamps, and offset learning sign/bounds
+def _af_chk_law_bounds():
+    # Return reads return sensor (28.0) and ignores supply (42.0).
+    cr = _af_coord(unit="return", water=28.0, sup_water=42.0, flow_heat_c=45.0, high_limit_c=45.0, step=0.1, space=[3.0, 3.0], power_kw=2.0)
+    out_ret = _ca_pa._feedback(_ca_pa.ArbiterState(), cr.arbiter_inputs(2.0), _AF_T0, 40.0, True)
+    # Flow reads supply sensor (35.0) and ignores return (28.0).
+    cf = _af_coord(unit="flow", water=28.0, sup_water=35.0, flow_heat_c=45.0, high_limit_c=45.0, step=0.1, space=[3.0, 3.0], power_kw=2.0)
+    hf = _ca_pa.ArbiterState()
+    out_flow = _ca_pa._feedback(hf, cf.arbiter_inputs(2.0), _AF_T0, 40.0, True)
+    # Flow with unread supply disables loop (returns base, clears held.feedback).
+    cu = _af_coord(unit="flow", include_sup=False, water=35.0, flow_heat_c=45.0, high_limit_c=45.0, step=0.1, space=[2.0, 2.0], power_kw=2.0)
+    hu = _ca_pa.ArbiterState()
+    hu.feedback = _ca_pa.FeedbackRun(_AF_T0, 35.0, _AF_T0, running=True)
+    out_unr = _ca_pa._feedback(hu, cu.arbiter_inputs(2.0), _AF_T0, 40.0, True)
+    # Floor aim 1.1 * low when step_kw < 1.1 * low: low=1.0, step=0.5, draw=0.5 -> 35.0 + 1.0*(1.1 - 0.5) = 35.6.
+    ca = _af_coord(unit="flow", water=35.0, flow_heat_c=45.0, high_limit_c=45.0, step=0.1, space=[0.5, 0.5], floor_kw=1.0, p_max=6.0, power_kw=0.5)
+    out_aim = _ca_pa._feedback(_ca_pa.ArbiterState(), ca.arbiter_inputs(0.5), _AF_T0, 40.0, True)
+    # aim >= top disables loop.
+    ctop = _af_coord(unit="flow", water=35.0, flow_heat_c=45.0, high_limit_c=45.0, step=0.1, space=[6.0, 6.0], floor_kw=1.0, p_max=6.0, power_kw=2.0)
+    htop = _ca_pa.ArbiterState()
+    htop.feedback = _ca_pa.FeedbackRun(_AF_T0, 35.0, _AF_T0, running=True)
+    out_top = _ca_pa._feedback(htop, ctop.arbiter_inputs(2.0), _AF_T0, 40.0, True)
+    # Lower clamp lo = level - 0.3: water=35.0, aim=2.0, draw=4.0 -> 34.7 (not 33.0).
+    clo = _af_coord(unit="flow", water=35.0, flow_heat_c=45.0, high_limit_c=45.0, step=0.1, space=[2.0, 2.0], power_kw=4.0)
+    out_lo = _ca_pa._feedback(_ca_pa.ArbiterState(), clo.arbiter_inputs(4.0), _AF_T0, 40.0, True)
+    # Missing power or missing base disables loop.
+    hn = _ca_pa.ArbiterState()
+    out_nop = _ca_pa._feedback(hn, cf.arbiter_inputs(None), _AF_T0, 40.0, True)
+    out_nob = _ca_pa._feedback(_ca_pa.ArbiterState(), cf.arbiter_inputs(2.0), _AF_T0, None, True)
+    # Running offset learning: follow -> unchanged; stall -> +0.18 capped at 3-min window, clamped at +-1.5 K.
+    hpos = _ca_pa.ArbiterState()
+    recp = hpos.feedback = _ca_pa.FeedbackRun(_AF_T0, 36.0, _AF_T0, draw_kw=2.0, ask_k=1.0, running=True)
+    _ca_pa._learn_offset(hpos, recp, _AF_T0 + timedelta(minutes=1), 2.5)
+    follow_off = hpos.offset_k
+    _ca_pa._learn_offset(hpos, recp, _AF_T0 + timedelta(minutes=11), 2.5)  # 10 min capped to 3 min -> +0.18
+    cap_step = round(hpos.offset_k, 4)
+    for k in range(1, 12):
+        _ca_pa._learn_offset(hpos, recp, _AF_T0 + timedelta(minutes=11 + 3 * k), 2.5)
+    hneg = _ca_pa.ArbiterState()
+    recn = hneg.feedback = _ca_pa.FeedbackRun(_AF_T0, 34.0, _AF_T0, draw_kw=2.5, ask_k=-1.0, running=True)
+    for k in range(1, 12):
+        _ca_pa._learn_offset(hneg, recn, _AF_T0 + timedelta(minutes=3 * k), 2.5)
+    return (
+        out_ret, out_flow, hf.feedback.ask_k, out_unr, hu.feedback,
+        round(out_aim, 4), out_top, htop.feedback, round(out_lo, 4),
+        out_nop, hn.feedback, out_nob,
+        follow_off, cap_step, round(hpos.offset_k, 4), round(hneg.offset_k, 4),
+    )
+
+
+_af_law = _af_try(_af_chk_law_bounds)
+R.check(
+    "proportional feedback law: unit selection, unread supply, 1.1*low aim, top exit, lo clamp, offset sign and +-1.5 K bounds",
+    _af_law == (29.0, 36.0, 1.0, 40.0, None, 35.6, 40.0, None, 34.7, 40.0, None, None, 0.0, 0.18, 1.5, -1.5),
+    f"{_af_law!r}",
+)
+
+
+# 10. Boundary & mutation killers for FeedbackRun defaults, out=None, missing band/step, limits[0], served_kw, and kw>s
+def _af_chk_mut_killers():
+    fr_def = _ca_pa.FeedbackRun(_AF_T0, 35.0, _AF_T0).draw_kw
+    # i == len(legs) -> None; i == len(stamps) with rec.loaded & rec.order -> falls back to legs[i] (never IndexError)
+    c2 = _af_coord(water=35.0, space=[2.0, 2.0], dhw=[0.4, 0.4], floor_kw=0.2, p_max=6.0, heat_min=10.0, dhw_min=10.0)
+    h_oob = _al_ds.heating_level_kw(c2.arbiter_inputs().plan, 2)
+    short_ts = SimpleNamespace(
+        timestamps=[_AF_T0], power_schedule=[2.0, 2.0], dhw_power_schedule=[0.4, 0.4],
+        duty_floor_kw=0.2, solve_band={"planned_min_kw": 0.2, "planned_max_kw": 6.0},
+    )
+    r_oob = _al_ds.record_for(c2)
+    r_oob.loaded = True
+    r_oob.order = (_AF_T0, (("dhw", 7.5), ("space", 7.5)))
+    h_ts_oob = _al_ds.heating_level_kw(short_ts, 1, r_oob, _AlConfig.from_mapping(c2.arbiter_inputs().config))
+    # out is None (unavailable entity) with wanted > 0 -> sent=0.0, rec.ask_k=0.0 (kills 0.0->1.0 and >0 -> >=0)
+    c_unav = _af_coord(water=35.0, flow_heat_c=45.0, high_limit_c=45.0, step=0.1, space=[3.0, 3.0], power_kw=2.0)
+    c_unav.hass.states._states.pop(_AF_SET, None)
+    h_unav = _ca_pa.ArbiterState()
+    o_unav = _ca_pa._feedback(h_unav, c_unav.arbiter_inputs(2.0), _AF_T0, 40.0, True)
+    # Missing low in solve_band -> 0.0 (not 1.0); missing step_kw -> 0.0 (not 1.0)
+    c_nl = _af_coord(water=35.0, flow_heat_c=45.0, high_limit_c=45.0, step=0.1, space=[0.5, 0.5], floor_kw=0.5, p_max=6.0, power_kw=0.5)
+    c_nl.arbiter_inputs().plan.solve_band = {"planned_min_kw": None, "planned_max_kw": 6.0}
+    o_nl = _ca_pa._feedback(_ca_pa.ArbiterState(), c_nl.arbiter_inputs(0.5), _AF_T0, 40.0, True)
+    c_ns = _af_coord(water=35.0, flow_heat_c=45.0, high_limit_c=45.0, step=0.1, space=[0.5, 0.5], floor_kw=0.5, p_max=6.0, power_kw=0.5)
+    c_ns.plan.timestamps = [_AF_T0 + timedelta(minutes=30), _AF_T0 + timedelta(minutes=45)]
+    o_ns = _ca_pa._feedback(_ca_pa.ArbiterState(), c_ns.arbiter_inputs(0.5), _AF_T0, 40.0, True)
+    # _setpoint_limits_c(inp)[0] binds lower bound (36.0, not high limit 44.0)
+    c_lim = _af_coord(water=35.0, flow_heat_c=45.0, high_limit_c=45.0, step=0.1, space=[2.0, 2.0], power_kw=2.0)
+    c_lim.hass.states.set("sensor.af_lo", FakeState("36.0", unit="°C"))
+    c_lim.hass.states.set("sensor.af_hi", FakeState("44.0", unit="°C"))
+    c_lim.config = _AlConfig.from_mapping({**dict(c_lim.config), "space_setpoint_low_limit_entity": "sensor.af_lo", "space_setpoint_high_limit_entity": "sensor.af_hi"})
+    b_lim = _ca_pa._feedback_bounds(_ca_pa.FeedbackRun(_AF_T0, 35.0, _AF_T0), c_lim.arbiter_inputs(2.0), 35.0)
+    # served_kw public wrapper and kw > s (not >= s) when collapsed
+    c_sk = _af_coord(water=35.0, space=[2.0, 0.0], dhw=[1.5, 0.0], floor_kw=1.0, p_max=6.0, heat_min=0.0, dhw_min=0.0, tank=38.0)
+    _al_ds.record_for(c_sk).loaded = True
+    _ca_dt.freeze(_AF_T0)
+    sk_val = _ca_pa.served_kw(c_sk, (2.0, 0.0))
+    c_eq = _af_coord(water=35.0, space=[2.0, 0.0], dhw=[1.5, 0.0], floor_kw=1.0, p_max=6.0, heat_min=10.0, dhw_min=10.0, tank=38.0)
+    r_eq = _al_ds.record_for(c_eq)
+    r_eq.loaded = True
+    r_eq.order = (_AF_T0, (("dhw", 15.0),))
+    eq_val = _ca_pa._served_split_kw(r_eq, _ca_boost.held_for(c_eq), c_eq.arbiter_inputs(2.0), (0.0, 1.5), _AF_T0)
+    # _space_target directly on flow unit
+    sp_dir = _ca_pa._space_target(c_lim.arbiter_inputs(2.0), c_lim.arbiter_inputs().plan, _AF_T0, "space", boosted=False)
+    sp_want = _ca_pa._flow_target(c_lim.arbiter_inputs(2.0), "space", _AF_T0)
+    return fr_def, h_oob, h_ts_oob, o_unav, h_unav.feedback.ask_k, round(o_nl, 4), round(o_ns, 4), b_lim, sk_val, eq_val, sp_dir == sp_want
+
+
+_af_mk = _af_try(_af_chk_mut_killers)
+R.check(
+    "boundary killers: FeedbackRun.draw_kw=0.0, OOB index, out=None ask_k=0.0, missing band/step, low limit, served_kw, and kw>s",
+    _af_mk == (0.0, None, 2.0, None, 0.0, 35.0, 35.1, (36.0, 44.0), 3.5, 1.5, True),
+    f"{_af_mk!r}",
+)
+
+
+# 11. rec threading through _arbitrate -> _note_pass -> _pass_record -> _map_inputs, unclamped offset_k, and stopped low-limit clamp
+def _af_chk_pass_and_stopped_limit():
+    c = _af_coord(water=35.0, space=[2.0, 2.0], dhw=[0.4, 0.4], floor_kw=0.2, p_max=6.0, heat_min=10.0, dhw_min=10.0, tank=38.0)
+    rec = _al_ds.record_for(c)
+    rec.loaded = True
+    rec.order = (_AF_T0, (("dhw", 7.5), ("space", 7.5)))
+    inp = c.arbiter_inputs(2.0)
+    held = _ca_pa.state_for(c)
+    held.loaded = True
+    held.written["space_setpoint"] = (35.5, _AF_T0)
+    # Drive _note_pass directly (with rec and without rec) and verify _pass_record threads rec to _map_inputs.
+    _ca_pa._note_pass(held, inp, "space", False, _AF_T0, rec)
+    lvl_rec = round(held.last_pass.level_kw, 9)
+    _ca_pa._note_pass(held, inp, "space", False, _AF_T0, None)
+    lvl_norec = round(held.last_pass.level_kw, 9)
+    # Drive _arbitrate end-to-end so dropping rec at the _note_pass call site fails.
+    c.hass.states.set(_AF_SET, FakeState("35.5", attributes={"min": 15.0, "max": 65.0, "step": 0.5}))
+    _asyncio.run(_ca_pa._arbitrate(c, held, inp, "control", _AF_T0))
+    lvl_arb = round(held.last_pass.level_kw, 9) if held.last_pass is not None else None
+    # Unclamped non-zero offset_k moves output (35.0 + 0.5 = 35.5, not 35.0).
+    co = _af_coord(water=35.0, flow_heat_c=45.0, high_limit_c=45.0, step=0.1, space=[2.0, 2.0], power_kw=2.0)
+    out_off = round(_ca_pa._feedback(_ca_pa.ArbiterState(offset_k=0.5), co.arbiter_inputs(2.0), _AF_T0, 40.0, True), 4)
+    # Stopped pass honors space_setpoint_low_limit_entity without lifting above base (I3).
+    csl = _af_coord(water=25.9, flow_heat_c=40.0, high_limit_c=40.0, step=0.1, space=[1.2, 1.2], power_kw=0.0)
+    csl.hass.states.set("sensor.af_sl_lo", FakeState("28.0", unit="°C"))
+    csl.hass.states.set("sensor.af_sl_hi", FakeState("40.0", unit="°C"))
+    csl.config = _AlConfig.from_mapping({**dict(csl.config), "flow_min_lift_k": 0.5, "space_setpoint_low_limit_entity": "sensor.af_sl_lo", "space_setpoint_high_limit_entity": "sensor.af_sl_hi"})
+    out_sl_clamped = _ca_pa._feedback(_ca_pa.ArbiterState(), csl.arbiter_inputs(0.0), _AF_T0, 31.9, True)
+    out_sl_i3 = _ca_pa._feedback(_ca_pa.ArbiterState(), csl.arbiter_inputs(0.0), _AF_T0, 26.4, True)
+    return lvl_rec, lvl_norec, lvl_arb, out_off, out_sl_clamped, out_sl_i3
+
+
+_af_ps = _af_try(_af_chk_pass_and_stopped_limit)
+R.check(
+    "rec threading (_arbitrate -> _note_pass -> _pass_record -> _map_inputs), unclamped offset_k, and stopped low-limit clamp (I3 preserved)",
+    _af_ps == (2.4, 2.0, 2.4, 35.5, 28.0, 26.4),
+    f"{_af_ps!r}",
+)
+
+
+# 12. Boundary killers for exact heating floor (>= vs >) and negative FEEDBACK_DOWN_K clamp
+def _af_chk_floor_and_neg_clamp():
+    c_probe = _af_coord(water=25.0, entity_min=15.0, flow_heat_c=45.0, high_limit_c=45.0, step=0.1, space=[3.0, 3.0], power_kw=2.0)
+    floor_eq = _ca_pa._heating_floor_c(c_probe.arbiter_inputs(2.0))[0]
+    c_eqf = _af_coord(water=floor_eq, entity_min=15.0, flow_heat_c=45.0, high_limit_c=45.0, step=0.1, space=[3.0, 3.0], power_kw=2.0)
+    h_eqf = _ca_pa.ArbiterState()
+    _ca_pa._feedback(h_eqf, c_eqf.arbiter_inputs(2.0), _AF_T0, 40.0, True)
+    hneg = _ca_pa.ArbiterState()
+    recn = hneg.feedback = _ca_pa.FeedbackRun(_AF_T0, 34.0, _AF_T0, draw_kw=2.5, ask_k=-1.0, running=True)
+    _ca_pa._learn_offset(hneg, recn, _AF_T0 + timedelta(minutes=3), 2.5)
+    return h_eqf.feedback.ask_k, round(hneg.offset_k, 4)
+
+
+_af_fn = _af_try(_af_chk_floor_and_neg_clamp)
+R.check(
+    "boundary killers: ask_k kept at exact heating floor (level == floor) and negative ask clamped to -FEEDBACK_DOWN_K",
+    _af_fn == (1.0, -0.18),
+    f"{_af_fn!r}",
+)
+
+
+# 13. Carry audit checks: disinfection clears closed latch (#6) and stale open dhw_run clears on _effective early return / MODE_OFF (#8)
+def _af_chk_disinfect_and_stale_run():
+    # Carry [6]: a run latched closed before a disinfection step is cleared by _effective so solve_fields counts its draw.
+    cd, rd = _al_dhw(tank=45.0, space=(0.0,))
+    _al_step(cd, 1)
+    cd._current_action["dhw_reason"] = _ca_pa.REASON_LEGIONELLA
+    _al_step(cd, 1, minute=3)
+    sig_h = SimpleNamespace(mode=_ca_pa.pump_mode.capability("Heating"), mode_observed=True)
+    dis_runs = _al_ds.solve_fields(rd, _AlState(), sig_h, {"power": 0.0, "dhw_power": 2.0})["compressor_running"]
+    # Carry [8] early-return expiry: an open run older than one plan step (or ahead of the clock) is dropped by _effective
+    # during boost/disinfection/no-plan, while one within [0, 15 min] is kept.
+    cs, rs = _al_dhw(tank=45.0, space=(0.0,))
+    _ca_boost.held_for(cs).until[_ca_boost.CHANNEL_DHW] = _FB_T0 + timedelta(hours=4)
+    rs.dhw_run = None
+    _ca_pa._effective(rs, _ca_boost.held_for(cs), cs.arbiter_inputs(), _FB_T0 + timedelta(minutes=1))
+    none_stays = rs.dhw_run
+    rs.dhw_run = (_FB_T0, True)
+    _ca_pa._effective(rs, _ca_boost.held_for(cs), cs.arbiter_inputs(), _FB_T0 + timedelta(minutes=1))
+    kept_zero = rs.dhw_run is not None
+    rs.dhw_run = (_FB_T0, True)
+    _ca_pa._effective(rs, _ca_boost.held_for(cs), cs.arbiter_inputs(), _FB_T0 + timedelta(minutes=16))
+    kept_eq = rs.dhw_run is not None
+    rs.dhw_run = (_FB_T0, True)
+    _ca_pa._effective(rs, _ca_boost.held_for(cs), cs.arbiter_inputs(), _FB_T0 + timedelta(minutes=31))
+    stale_30m = rs.dhw_run
+    rs.dhw_run = (_FB_T0 + timedelta(hours=5), True)
+    _ca_pa._effective(rs, _ca_boost.held_for(cs), cs.arbiter_inputs(), _FB_T0 + timedelta(hours=3))
+    stale_ahead = rs.dhw_run
+    # Non-aligned step stamp: _effective uses inp.plan.timestamps[i] (not plan_step_start(now)).
+    cn, rn = _al_dhw(tank=45.0, space=(0.0,))
+    cn._optimization_result.timestamps = [_FB_T0 + timedelta(minutes=5 + 15 * k) for k in range(24)]
+    _ca_boost.held_for(cn).until[_ca_boost.CHANNEL_DHW] = _FB_T0 + timedelta(hours=4)
+    rn.dhw_run = (_FB_T0 + timedelta(minutes=5), True)
+    _ca_pa._effective(rn, _ca_boost.held_for(cn), cn.arbiter_inputs(), _FB_T0 + timedelta(minutes=6))
+    kept_offgrid = rn.dhw_run is not None
+    # i is None (past the 24-step plan) uses plan_step_start(now) and clears stale open run.
+    rs.dhw_run = (_FB_T0, True)
+    _ca_pa._effective(rs, _ca_boost.held_for(cs), cs.arbiter_inputs(), _FB_T0 + timedelta(hours=7))
+    none_idx = rs.dhw_run
+    # Carry [8] MODE_OFF: a Control pass with optimizer MODE_OFF forgets dhw_run, charge, and charge_peak_c.
+    co, ro = _al_dhw(tank=45.0, space=(0.0,))
+    ro.dhw_run, ro.charge, ro.charge_peak_c = (_FB_T0, True), True, 45.0
+    ho = _ca_pa.state_for(co)
+    inp_off = _ca_pa.replace(co.arbiter_inputs(), mode=_ca_pa.MODE_OFF)
+    _asyncio.run(_ca_pa._arbitrate(co, ho, inp_off, _ca_pa.DUTY_CONTROL, _FB_T0 + timedelta(hours=3)))
+    off_state = (ro.dhw_run, ro.charge, ro.charge_peak_c)
+    return dis_runs, none_stays, kept_zero, kept_eq, stale_30m, stale_ahead, kept_offgrid, none_idx, off_state
+
+
+_af_ds = _af_try(_af_chk_disinfect_and_stale_run)
+R.check(
+    "carry audit (#6/#8): disinfection clears closed latch; stale or ahead open dhw_run clears on _effective early return and MODE_OFF drops run",
+    _af_ds == (True, None, True, True, None, None, True, None, (None, None, None)),
+    f"{_af_ds!r}",
+)
 
 sys.exit(R.close("FEATURE CHECKS (ACTUATION SEAM)"))

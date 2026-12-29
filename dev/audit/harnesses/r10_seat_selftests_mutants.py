@@ -12,7 +12,7 @@ does (its `run:` text, under `bash -e`, with RUNNER_TEMP set, a throwaway
 HOME and no inherited PYTHONUNBUFFERED) and must exit 0 for each. S01..S38,
 and each per-file id (<file>-<n>), plant one production-line mutant in one
 file -- outside that file's self-test function -- and run only the step
-that names the file (or the one STEP_OF names): a killed mutant reddens the step, and the same step on
+that names the file (or the one STEP_OF names). A killed mutant reddens the step, and the same step on
 the unmutated file must pass first (NOT RUN otherwise). S04U is S04 run with
 PYTHONUNBUFFERED=1 in the step's environment, as a Linux container sets it.
 S35-S36 are #2444's unpinned push lines in handoff_push.sh, S38 its
@@ -342,9 +342,9 @@ MUTANTS = [
     ("merge_main_bot-1", "tools/pr/merge_main_bot.py", 'PIN_CHAIN = re.compile(r"^tests / (?:',
      'PIN_CHAIN = re.compile(r"^(?:'),
     # R10-FLOW-JIDOKA (p2): prepr.sh's ref_privacy step, wave-script trigger, D6
-    # claims register (6g), body-push figure lint and --fill-red. prepr-9 and
+    # claims register (6g), body-push figure lint and --fill-red. Mutants prepr-9 and
     # prepr-10 plant in another file; STEP_OF names the step that grades them.
-    # prepr-10 is the import 6g's comparison must not need: on a python3 with
+    # Mutant prepr-10 is the import 6g's comparison must not need: on a python3 with
     # no voluptuous (CI's) it also reddens the text-keyed refusal arms.
     ("prepr-1", "tools/pr/prepr.sh",
      'PRIVACY_LINE=$(privacy_line)\nstep "ref privacy" $? "$PRIVACY_LINE"\n',
@@ -426,7 +426,7 @@ MUTANTS = [
      '  ABS=$(cd "$(dirname "$BODY")" && pwd)/$(basename "$BODY")\n'
      '  case $(awk \'/^## Head[[:space:]]*$/ { f = 1; next } /^## / { f = 0 } f\' "$BODY") in *"$HREF"*) ;; *) exit 1 ;; esac\n'),
     # #2853's review: the class the copy enumeration missed is a link to an
-    # in-tree file it does not name. prepr-11 renames a LISTED entry (the
+    # in-tree file it does not name. Mutant prepr-11 renames a LISTED entry (the
     # pathspec arm); prepr-13 stops the copy taking the generator's own link
     # targets, which the unlisted-target arm grades.
     ("prepr-13", "tools/pr/prepr.sh",
@@ -464,7 +464,7 @@ MUTANTS = [
      "            self.fetch(self.remote, self.num(pr))\n        if False:\n"),
     ("ci_probe-7", "ci_probe.py", "        if not self.commit(sha):\n            raise Refuse(f\"'{sha}' is not the full SHA",
      "        if False:\n            raise Refuse(f\"'{sha}' is not the full SHA"),
-    # r10-ci-layout-p2b U6: the three added writes. -8/-9 the SARIF's commit and category shapes, -10 its ref,
+    # r10-ci-layout-p2b U6: the three added writes. Mutants -8/-9 cover the SARIF's commit and category shapes, -10 its ref,
     # -11 the dismissal reason list, -12 the dismissal comment's host-path refusal, -13 the disable endpoint,
     # -14 the workflow-name guard of workflow-disable alone (dispatch's twin guard is untouched).
     ("ci_probe-8", "ci_probe.py", "        if not SHA_RE.match(commit):\n", "        if False:\n"),
@@ -556,8 +556,8 @@ MUTANTS = [
     ("cloud_relay-37", "cloud_relay.sh", 'why=$(grep REFUSE "$bd/update.out" | tail -n 1); [ -n "$why" ] ||', 'why=; [ -n "$why" ] ||'),
     ("cloud_relay-38", "cloud_relay.sh", 'END { print w }\' "$f.why" 2>/dev/null)', 'END { print w }\' /dev/null)'),
     # R10-FLOW-BODY-ONLY part (c), ids 50-57 (39-49 are #3065's): a contained head's new body is applied body-only, once per body
-    # move, never on the seeding pass; a failed one is keyed on the body sha; #3037's review
-    # survivors M2 (the first REFUSE line read as the last) and M5 (no replay of the update's output).
+    # move, never on the seeding pass. A failed one is keyed on the body sha; #3037's review
+    # survivors are M2 (the first REFUSE line read as the last) and M5 (no replay of the update's output).
     ("cloud_relay-50", "cloud_relay.sh", '      grep -qxF "$topic $bs" "$bf" && continue\n', '      false && continue\n'),
     ("cloud_relay-51", "cloud_relay.sh", '[ -z "$seed" ] || { echo "$topic $bs" >> "$bf"; continue; }', ':'),
     ("cloud_relay-52", "cloud_relay.sh", '"$([ -n "$bonly" ] && echo - || echo "$hs")"', '"$hs"'),

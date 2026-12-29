@@ -58,24 +58,22 @@ from .const import (
     CONF_WOOD_TANK_TOP_ENTITY,
 )
 
-# Every sensor slot the diagram can show: (config key, place, label).
-# Places are stable ids both renderers key their drawing off; adding a place
-# here without teaching the renderers about it is harmless — unknown places
-# land in the "elsewhere" group rather than vanishing.
+# Every sensor slot the diagram can show: (config key, place, label, domains,
+# device class). Places are stable ids both renderers key their drawing off;
+# an unknown place is omitted until both renderers know its id.
 # The domains each slot accepts, so the card's picker and the assign service
 # agree about what may go where. Assigning a switch to a temperature slot is
 # the mistake a clickable diagram makes easy, and the one that produces a
 # model quietly planning against nonsense rather than an error.
 _TEMP = ("sensor", "number", "input_number")
-# What the pump reports about itself. A flag may plausibly arrive as a
-# binary_sensor, as a switch (some integrations expose writable DPs that way),
-# as an input_boolean mirroring one, or as a plain sensor carrying the raw
-# code — so all four are accepted and `inputs.parse_bool` reconciles them.
-#: Public because the options flow needs the same four domains for the
-#: electric-heat and night-mode slots, which are options-only and so have no
-#: row here to read them from. One tuple, not two spellings of one:
-#: a picker that offers what the assign service would refuse is the defect
-#: this table exists to prevent.
+# What the pump reports about itself. A flag may arrive as a binary_sensor, a
+# switch (some integrations expose writable DPs that way), an input_boolean, or
+# a plain sensor carrying the raw code. All four are accepted, and
+# `inputs.parse_bool` reconciles them.
+#: Public so ``config_flow._flag_entity`` shares the same four domains as
+#: ``SLOTS`` for pump and room-source flag pickers. One tuple, not two
+#: spellings of one: a picker that offers what the assign service would refuse
+#: is the defect this table exists to prevent.
 FLAG_DOMAINS: tuple[str, ...] = (
     "binary_sensor",
     "switch",
@@ -86,16 +84,16 @@ _FLAG = FLAG_DOMAINS
 _MODE = ("select", "sensor", "input_select")
 
 # What a slot is asking for, where the answer is narrower than the domains it
-# accepts. ``sensor`` covers every reading a house produces, so on an install
-# with hundreds of them the card's picker ranks a matching device class to the
-# top of the list: the probe the slot is for is near the top before a single
-# character is typed. RANKING ONLY -- nothing is hidden by it, because plenty
-# of working sensors carry no device class at all, and a picker that hid those
-# would hide the very probe the user came to assign.
+# accepts. ``sensor`` covers every reading a house produces. On an install with
+# hundreds of them, the card's picker ranks a matching device class first, so
+# the slot's probe sits near the top before a character is typed. RANKING ONLY
+# -- nothing is hidden by it, because plenty of working sensors carry no device
+# class at all, and a picker that hid those would hide the very probe the user
+# came to assign.
 #
-# It lives here, in the same row as the domains, rather than in a second table
-# inside the card: two descriptions of one slot are two things to keep in step,
-# and the card's copy was reachable by no test at all.
+# It lives here beside the domains instead of in a second table in the card.
+# Two descriptions of one slot drift apart, and the card's copy was reachable
+# by no test at all.
 _TEMPERATURE = "temperature"
 _POWER = "power"
 _ENERGY = "energy"
@@ -185,12 +183,11 @@ SLOTS: tuple[tuple[str, str, str, tuple[str, ...], str | None], ...] = (
      _TEMPERATURE),
     (CONF_WOOD_TANK_BOTTOM_ENTITY, "wood_tank", "Wood tank bottom", _TEMP,
      _TEMPERATURE),
-    # "wood_valve" is a slot id, not a drawn place: the wood-side blending
-    # valve was a box of its own until v4.0.0, when the user's #40 feedback
-    # (item 3) had it removed — it modelled nothing, could not be deleted,
-    # and drew a device nobody owns. ``describe_setup`` re-homes this slot
-    # onto the 4-way valve in the two-tank layout and onto the wood tank
-    # everywhere else.
+    # "wood_valve" is a slot id, not a drawn place. The wood-side blending
+    # valve was a box until v4.0.0, when #40 feedback (item 3) removed it:
+    # it modelled nothing, could not be deleted, and drew a device nobody owns.
+    # ``describe_setup`` re-homes this slot onto the 4-way valve in the
+    # two-tank layout and onto the wood tank everywhere else.
     (CONF_VALVE_OUTLET_TEMP_ENTITY, "wood_valve", "Valve outlet temperature",
      _TEMP, _TEMPERATURE),
     # Owner order 2026-12-15, the readings left unplaced while this table

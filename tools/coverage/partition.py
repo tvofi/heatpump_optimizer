@@ -40,10 +40,12 @@ forward scope that the tree can outgrow.
 Usage:
 
     W=$(mktemp -d); W5P_WORK=$W tools/coverage/coverage_tree.sh all
-    python3 tools/coverage/partition.py --coverage $W/out/coverage.json
+    R=dev/archive/rosters/wave-5-groups.json
+    python3 tools/coverage/partition.py --coverage $W/out/coverage.json --roster $R
 
     --bar F        coverage bar in percent (default 95.0)
-    --roster PATH  wave roster to check for the residual group
+    --roster PATH  wave roster to check for the residual group; required, since the
+                   default path holds no roster
     --self-test    run the refusals against synthetic inputs and exit
 """
 

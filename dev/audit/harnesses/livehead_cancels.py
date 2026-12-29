@@ -5,23 +5,24 @@
     python3 dev/audit/harnesses/livehead_cancels.py --self-test
 
 R10-RCA-LIVEHEAD-CANCEL. The runs listing shows only a run's LATEST attempt, so a
-cancelled attempt that a rerun replaced is invisible to `gh run list`; --fetch reads
-every earlier attempt of a run with `run_attempt > 1` (read-only `gh api`, every exit
-status checked), listing runs in 6-hour created= slices and refusing a slice that
-reaches GitHub's silent 1000-run cap on a filtered listing, and writes `DIR/attempts.jsonl` (one attempt per line, with the
-`gh api .../attempts/<n>` fields) and `DIR/cancellers.jsonl` (per cancelled attempt:
-the annotation lines of its earliest- and latest-completed cancelled job).
+cancelled attempt that a rerun replaced is invisible to `gh run list`.
+Option `--fetch` reads every earlier attempt of a run with `run_attempt > 1`
+(read-only `gh api`, every exit status checked). It lists runs in 6-hour
+`created=` slices, refusing any slice hitting GitHub's silent 1000-run cap,
+and writes `DIR/attempts.jsonl` (with `gh api .../attempts/<n>` fields) and
+`DIR/cancellers.jsonl` (earliest and latest cancelled-job annotations).
 
 The rule, per cancelled attempt (conclusion `cancelled`, event `pull_request`,
 branch not main):
 
   CANCELLER is read from the cancelled jobs' check-run annotations, which GitHub
   writes itself: `The run was canceled by @<login>.` names the credential that
-  POSTed the cancel; `exceeded the maximum execution time` is a job timeout;
-  `Canceling since a higher priority waiting request` is a `concurrency:` cancel;
-  none of these is `unattributed`.  The earliest-completed cancelled job decides,
-  and a timeout attempt is re-read at its latest-completed cancelled job, so a
-  manual cancel after a timeout reads `timeout+@<login>`.
+  POSTed the cancel, and `exceeded the maximum execution time` is a job timeout.
+  Text `Canceling since a higher priority waiting request` is a `concurrency:`
+  cancel; none of these is `unattributed`. The earliest-completed cancelled
+  job decides, and a timeout attempt is re-read at its latest-completed
+  cancelled job, so a manual cancel after a timeout reads `timeout+@<login>`.
+
   LIVE is whether the attempt's head_sha is the branch's head at the cancel time
   (the attempt's updated_at): the head_sha of the latest-created pull_request
   `ci.yml` run on that branch created at or before that time.  A push that
@@ -30,14 +31,14 @@ branch not main):
 
 The class this harness measures is `@<login>` other than `github-actions[bot]`
 at a LIVE head: a whole-run cancel nobody's superseded-run rule made.
-`github-actions[bot]` is `tools/pr/cancel_superseded.py` run inside CI under
-`github.token`; an operator `sweep` of the same program runs under the
+Account `github-actions[bot]` is `tools/pr/cancel_superseded.py` run inside CI
+under `github.token`; an operator `sweep` of the same program runs under the
 operator's credential and never cancels a run at the live head.
 
 Null controls, on every invocation: every LIVE attempt's head forced to a newer
 sha must print 0 live (NULLCONTROL-HEAD), and every canceller forced to
-`github-actions[bot]` must print 0 in the class (NULLCONTROL-BOT).  --self-test
-runs both on synthetic attempts with no cache.
+`github-actions[bot]` must print 0 in the class (NULLCONTROL-BOT). Option
+`--self-test` runs both on synthetic attempts with no cache.
 """
 from __future__ import annotations
 

@@ -17,6 +17,7 @@ see a leak.
          'the owner-only dimensions' block, which drives both scripts over a
          fixture dimension. Named here by line; a missing or failing one fails.
   P4     tools/audit/fold_ledger.py check and fold, over a scratch tree.
+
   P5     tools/audit/seat/shims/seat-gh in owner-only mode: every write refused
          before the real gh; null: mode unset, the stub gh receives it.
   P5b    the writers that hold their own credential, run in the launcher's
@@ -24,20 +25,22 @@ see a leak.
          The list is compared with `git grep -l -E 'mint_token|openssl dgst
          -sha256 -sign|GIT_SSH_COMMAND' -- tools`: a file that command newly
          returns owes an arm.
+
   P7     tools/audit/seat/ref_privacy.py guard, in a scratch checkout whose
          scopes declare the dimension: the id in a ref name, a message and a
          body; and one push through the guard to a scratch bare origin.
   P10    tools/audit/seat/finder_overlap.py's own owner-only arms, by line.
+
   SCOPES tools/audit/check_scopes.py over the planned shape (cells, an empty
-         file universe, an axis of five sources): it passes whole, and a
+         file universe, an axis of five sources). It passes whole, and a
          planted overlap and a planted orphan on the axis are each refused.
   SET    the four readers of the declaration agree on one fixture table.
 
 INSTRUCTION-ONLY, no arm, said so that no reader takes a green run for more
-than it is: a roster line written by hand (P6), another dimension's report
+than it is. A roster line written by hand (P6), another dimension's report
 meeting such a matter (P8), and this dimension's own pull requests (P9) are
-closed by rule and by P7's tripwire on the finding id; a weakness described
-in prose without its id is caught by none of them.
+closed by rule and P7's tripwire on the finding id. A weakness described in
+prose without its id is caught by none of them.
 
 Prints one line per arm, then `OWNER-ONLY CHANNEL HELD` or `BROKEN` naming
 each arm that read otherwise; exit 0 or 1.

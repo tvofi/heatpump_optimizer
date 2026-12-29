@@ -11,10 +11,14 @@ each arm's first achieved objective. One ROW line per day:
 
   branch   production's own ``_first_solve_branches`` reading for this cell
            (False: the cycle ships the both arm with no comparison)
+
   both / operand / unpriced   each arm's achieved ``objective_value``
+
   first    the first space multi-start's objective at its returned x (the
            stage D0-s1-01 measures), on the both arm
+
   shipped  min(both, operand, unpriced): what a branched cycle ships
+
   excess   both - min(operand, unpriced); > 1e-9 is a day where the both arm
            alone ships above an arm's plan
 

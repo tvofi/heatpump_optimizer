@@ -5,31 +5,33 @@ recorded sample with the PRODUCTION rules.
     python3 dev/audit/harnesses/r10_ci_slim/c7_replay.py SAMPLE.json [--tree DIR]
 
 --tree is the checkout whose tools/ci/prelude.py and tools/pr/codeql_scope.py
-decide (default: this tree; give a merge-base worktree for the control: it
-has no prelude.machinery or pins_due, and its decide analyzes any .py, so it
-idles nothing it did not idle in the window).
+decide. Default is this tree; give a merge-base worktree for the control,
+which has no prelude.machinery and whose decide analyzes any .py, so it idles
+nothing it did not idle in the window.
 
 THE RULE. Each pull_request run of kind `code` in SAMPLE.json (edit_runs.py
---fetch) is judged on its own diff: `git diff --name-only --no-renames
-B...H`, H its head, B the newest first-parent commit of origin/main created
-before the run (the PR's base at run time; the commits must be fetchable,
-and a run whose diff cannot be read is left as it ran and counted). A job
-costs completed_at - started_at.
+--fetch) is judged on its own diff. Diff command `git diff --name-only --no-renames B...H`
+uses H as its head and B as the newest first-parent commit of origin/main
+created before the run (the PR's base at run time). The commits must be
+fetchable, and a run whose diff cannot be read stays as it ran and is
+counted. A job costs completed_at - started_at.
+
   (a) prelude.machinery(diff) false: tests / arch-instrument, tests / closures,
       governance / env-matrix are priced at their shortest instance in the
       sample (a stand-down still starts a runner); governance /
       instrument-self-tests at 0 (it skips whole).
+
   (b) codeql_scope.decide(leg, "pull_request", diff) skip where the run
       analyzed: codeql / Analyze (leg) priced at its shortest instance.
-  (c) prelude.pins_due(delta) false, delta = git diff P...H with P the head of
-      the same PR's previous code run in the sample (none: due), counted only
-      where a code run of that PR at P concluded the pins measurement
-      (prelude.pins_measured) on the jobs that had COMPLETED by this run's
-      created_at -- a job finishing later is unfinished when this run's prelude
-      reads it, as production reads it: every tests / mutation-pins shard and
-      tests / mutation-autofix at 0. A tree without pins_measured (round 2's
-      rule) takes the delta from P whatever P's runs concluded; a tree without
-      pins_due (round 3 dropped C7(c), whose sound rule saved 0 here) saves 0.
+
+  (c) On pre-4056a2c5e2 trees, prelude.pins_due(delta) false (delta = git diff
+      P...H with P that PR's previous code head; none: due) skips pins. This
+      holds where P's runs concluded pins measurement (prelude.pins_measured)
+      by this run's created_at. A job finishing later is unfinished when
+      prelude reads it, pricing tests / mutation-pins and
+      tests / mutation-autofix at 0. Round 2 lacked pins_measured; 4056a2c5e2
+      (round 3) removed pins_due and pins_measured, so at this base C7(c)
+      saves 0.
 Push and dispatch runs are unchanged by construction (each rule reads a pull
 request only) and are counted in the total only.
 """

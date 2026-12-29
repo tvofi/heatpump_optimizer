@@ -14,7 +14,7 @@
 //     naming the same edge -- the rule the production handler applies;
 //   - the band is read at 19 points along the pipe (5 % to 95 % of its
 //     length), each scrolled into the viewport first, and the pipe's figure
-//     is its best point: a target is reachable where it is widest, and a
+//     is its best point. A target is reachable where it is widest, and a
 //     midpoint off-screen in a sideways-scrolling canvas read 0 px before.
 // A pipe still under the floor at its best point is listed with the
 // elements that cut its band there (a port, box, title or row, which the
@@ -23,8 +23,10 @@
 //
 // Run from a tree that carries the round-11 export beside it (the finder's
 // m1_browser.mjs, sha1 3326714a0c1e, renders the card at that tree):
+//
 //   PW=<playwright dir> PLAYWRIGHT_BROWSERS_PATH=<chromium lock> HPO_PLANDATA=<plan_view.py payload> \
 //     node dev/audit/harnesses/r11_card_pipe_hit.mjs [PERTURB=1]
+//
 // PERTURB=1 drops the twin's width floor in memory (`Math.max(3.5,` ->
 //   `Math.min(3.5,`): the count must go back to every pipe.
 // Expected: base 1723f9fdc9 576 of 576 (no twin: the stroke alone); the head

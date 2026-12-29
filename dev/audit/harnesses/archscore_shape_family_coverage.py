@@ -3,10 +3,10 @@
 
 WHY IT EXISTS. R10-ARCHSCORE-COVERAGE item 6 (#2259) asks for a census of N implementations of one rule.
 Part 5's `shape_copies` (`tools/audit/archscore/metrics/shapes.py`, counter C23) is that census, and this
-is its companion: it applies the finder's own rule -- `shape_payload_guard.py`'s `family()` from ARCH-s2,
-copied verbatim below -- to `sensor.py` at a ref, and reports how many of the rule's implementations fall
-in a shape class of two or more. An instrument with no `metrics/shapes.py` has no census, so `joined`
-reads 0 there: that is the base end of the figure. It also pins part 5's mutant M3 (strings kept, not
+is its companion. It applies the finder's own rule (`shape_payload_guard.py`'s `family()` from ARCH-s2,
+copied verbatim below) to `sensor.py` at a ref, and reports how many implementations fall in a shape
+class of two or more. An instrument with no `metrics/shapes.py` has no census, so `joined` reads 0
+there: that is the base end of the figure. It also pins part 5's mutant M3 (strings kept, not
 abstracted), which joins none.
 
     python3 dev/audit/harnesses/archscore_shape_family_coverage.py <worktree> <ref>
@@ -16,9 +16,9 @@ read by `git archive` from `<worktree>`'s repository. RESULT lines: `implementat
 finder's rule names), `joined` (those in a shape class of 2+), `classes_spanned` (the classes they fall in).
 
 Measured (R10-ARCHSCORE-COVERAGE part 5, #2401, 2026-10-18), ref `554e2ecfa7ad5b1660a1256ebf6cf6ac3810d9ef`
-(ARCH-s2's baseline): with the part-5 instrument, implementations=35, joined=26, classes_spanned=3; with an
-instrument that has no shape census, joined=0. The 9 not joined are spelled differently, which a census on
-spellings cannot see.
+(ARCH-s2's baseline): with the part-5 instrument, implementations=35, joined=26, classes_spanned=3.
+With an instrument that has no shape census, joined=0. The 9 not joined are spelled differently,
+which a census on spellings cannot see.
 """
 import ast, subprocess, sys, tempfile
 from pathlib import Path

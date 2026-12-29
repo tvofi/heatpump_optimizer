@@ -15,9 +15,10 @@ blueprint:
     price_sensor:
       name: Cost Electricity Price (now) sensor
       description: >-
-        The optimizer's current-price sensor, publishing the hourly spot
-        price in your currency per kWh. Entity ids are fixed at
-        `sensor.heat_pump_optimizer_*` regardless of the entry name.
+        The optimizer's current-price sensor, publishing the current
+        electricity price (spot plus any configured DSO transfer fee,
+        quarter-hourly or hourly) in your currency per kWh. Entity ids are
+        fixed at `sensor.heat_pump_optimizer_*` regardless of the entry name.
       default: sensor.heat_pump_optimizer_cost_current_electricity_price
       selector:
         entity:

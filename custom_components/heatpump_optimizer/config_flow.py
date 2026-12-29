@@ -62,7 +62,7 @@ from .const import (
     HEAT_CURVE_PERSISTENT_BAND_RANGE_K, HEAT_CURVE_PERSISTENT_MIN_DWELL_RANGE_MINUTES,
     HEAT_CURVE_PERSISTENT_WRITES_PER_DAY_RANGE, HEAT_CURVE_TARGET_KINDS, CONF_ECL110_STATE_TOPIC,
     CONF_ECL110_QOS, CONF_ECL110_RETAIN, CONF_ECL110_DISPLACE_MIN, CONF_ECL110_DISPLACE_MAX,
-    CONF_ECL110_PID_TIME_CONSTANT, CONF_TARGET_TEMP, CONF_MIN_TEMP, CONF_MAX_TEMP, CONF_COMFORT_TEMP_DAY,
+    CONF_ECL110_PID_TIME_CONSTANT, CONF_TARGET_TEMP, CONF_MIN_TEMP, CONF_NIGHT_MIN_OFFSET, CONF_MAX_TEMP, CONF_COMFORT_TEMP_DAY,
     CONF_COMFORT_TEMP_NIGHT, CONF_COMFORT_TEMP_DAY_WEEKEND, CONF_COMFORT_TEMP_NIGHT_WEEKEND,
     CONF_DAY_START_HOUR_WEEKEND, CONF_DAY_END_HOUR_WEEKEND, CONF_HOLIDAY_CALENDAR_ENTITY,
     CONF_HOLIDAY_DHW_WINDOWS, CONF_HOLIDAY_COMFORT_DAY, CONF_HOLIDAY_COMFORT_NIGHT,
@@ -138,6 +138,7 @@ from .const import (
     CONF_COMFORT_WEIGHT,
     DEFAULT_TARGET_TEMP,
     DEFAULT_MIN_TEMP,
+    DEFAULT_NIGHT_MIN_OFFSET,
     DEFAULT_MAX_TEMP,
     DEFAULT_COMFORT_TEMP_DAY,
     DEFAULT_COMFORT_TEMP_NIGHT,
@@ -1693,6 +1694,7 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
     # -- comfort
     _F("comfort", CONF_TARGET_TEMP, DEFAULT_TARGET_TEMP, _number(15, 28, 0.5, '°C', slider=True), required=True, group="band"),
     _F("comfort", CONF_MIN_TEMP, DEFAULT_MIN_TEMP, _number(14, 25, 0.5, '°C', slider=True), required=True, group="band"),
+    _F("comfort", CONF_NIGHT_MIN_OFFSET, DEFAULT_NIGHT_MIN_OFFSET, _number(0, 3, 0.1, 'K', slider=True), required=True, group="band"),
     _F("comfort", CONF_MAX_TEMP, DEFAULT_MAX_TEMP, _number(18, 28, 0.5, '°C', slider=True), required=True, group="band"),
     _F("comfort", CONF_COMFORT_TEMP_DAY, DEFAULT_COMFORT_TEMP_DAY, _number(COMFORT_TEMP_DAY_SELECTOR_MIN, COMFORT_TEMP_DAY_SELECTOR_MAX, 0.5, '°C', slider=True), required=True, group="schedule"),
     _F("comfort", CONF_COMFORT_TEMP_NIGHT, DEFAULT_COMFORT_TEMP_NIGHT, _number(COMFORT_TEMP_NIGHT_SELECTOR_MIN, COMFORT_TEMP_NIGHT_SELECTOR_MAX, 0.5, '°C', slider=True), required=True, group="schedule"),
@@ -1830,8 +1832,8 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
     # topics -- with no topic stored the coordinator runs no MQTT surface at
     # all, so the form's suggestion and the key's absence must agree, and an
     # untouched heat_curve save stays the no-op #100 promised. A user with
-    # an ECL110 types their topics; DEFAULT_*_TOPIC still fills a key left
-    # alone only when the surface exists (coordinator._ecl110_topic).
+    # an ECL110 types their topics; ``EntryConfig`` defaults all three empty,
+    # and ``heat_curve`` publishes nothing while both command topics are empty.
     _F("heat_curve", CONF_ECL110_DISPLACE_SET_TOPIC, "", str),
     _F("heat_curve", CONF_ECL110_COMMAND_TOPIC, "", str),
     _F("heat_curve", CONF_ECL110_STATE_TOPIC, "", str),
@@ -3085,6 +3087,7 @@ class HeatPumpOptimizerConfigFlow(assistant_flow.ConfigAssistantMixin, _StoredVa
                     {
                         CONF_TARGET_TEMP: DEFAULT_TARGET_TEMP,
                         CONF_MIN_TEMP: DEFAULT_MIN_TEMP,
+                        CONF_NIGHT_MIN_OFFSET: DEFAULT_NIGHT_MIN_OFFSET,
                         CONF_MAX_TEMP: DEFAULT_MAX_TEMP,
                         CONF_COMFORT_TEMP_DAY: DEFAULT_COMFORT_TEMP_DAY,
                         CONF_COMFORT_TEMP_NIGHT: DEFAULT_COMFORT_TEMP_NIGHT,
@@ -3520,6 +3523,8 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
             if not errors:
                 return await self._save_or_menu(saved, step_id)
             current = {**current, **saved}
+        if step_id in settings_index.LEARNED_PAGES:
+            placeholders = {**(placeholders or {}), "learned_note": settings_index.learned_note(self.hass, self._entry, step_id, two_zone=two_zone_from_config(current))}
         return self.async_show_form(
             step_id=step_id,
             errors=errors,

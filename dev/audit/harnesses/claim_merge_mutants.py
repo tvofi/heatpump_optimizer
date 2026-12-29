@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """claim_merge_mutants.py -- one mutant per rule of the claimnotes driver, against its committed checks (R10-996-RUNNER-CLAIMS, #3066).
 
-Copies ``tests/`` and ``.gitattributes`` into a temporary directory, applies
-each mutant below to the COPY of ``tests/env_drift.py`` (the tree is never
-written, so an interrupted run leaves nothing mutated), and runs the
+Copies ``tests/`` and ``.gitattributes`` into a temporary directory and
+applies each mutant below to the COPY of ``tests/env_drift.py`` (the tree is
+never written, so an interrupted run leaves nothing mutated). It runs the
 claim-file merge-driver section of ``tests/entities.py`` -- from its
 ``# --- the claim-file merge driver`` banner to the ledger driver's -- in a
 fresh interpreter. A mutant is killed when that section exits non-zero.
@@ -15,8 +15,8 @@ kill below is the runner's and not the mutant's. A mutant whose text no
 longer occurs once in the driver prints ``stale`` rather than a verdict.
 The M* and R-* rows are the #3066 review's own mutants (M5 retired with the
 two-way survival check it mutated); N* mutate the stamp and ``may-drift``
-decision, N10 restoring round 2's three-way stamp guard; S* mutate the release-stamp
-arm (``_stamp_emptied_side``, R11-PRE-SHARED-FILES). RESULT lines count the rows.
+decision, N10 restoring round 2's three-way stamp guard. Rows S* mutate the
+release-stamp arm (``_stamp_emptied_side``, R11-PRE-SHARED-FILES). RESULT lines count the rows.
 """
 from __future__ import annotations
 

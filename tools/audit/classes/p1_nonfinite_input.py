@@ -14,15 +14,16 @@ Families (seam rule -> flag rule):
                     -> FLAG when any such check in the function never tests isinstance(<x>, bool)
   bool-int          isinstance(x, int) without bool exclusion on a value checked as an integer
                     -> FLAG when any such check in the function never tests isinstance(<x>, bool)
-  dyn-timedelta     timedelta(<unit>=<expr>) whose expr is read off a mapping in the same
-                    function (boost._restore_settle, D1-s2-06)
+  dyn-timedelta     timedelta(<unit>=<name>), the bare name assigned from .get() or ['k'] in
+                    the same function (boost._restore_settle, D1-s2-06); an inline read is no seam
                     -> FLAG when no finite upper bound (a compare with a finite literal or
                        an UPPER_CASE constant, or min()) touches that name
   opt-float         float(<cfg>.get(...)) on an options/config mapping (comfort_band.effective,
                     thermal_model, D1-s2-05)
                     -> FLAG when no enclosing try catches ValueError/TypeError/Exception
   window            a function reading a *PLAUSIBLE* window (inputs.plausible_c, D1-s2-51)
-                    -> FLAG when it compares against one bound only
+                    -> FLAG unless the function holds a two-sided ordering compare of some name or
+                       chain middle, related to the window or not (comparing nothing flags)
   feed-instant      datetime.fromisoformat / parse_datetime of a feed stamp inside a parser
                     (open_meteo._parse_block, D1-s3-03)
                     -> FLAG when the function never bounds the parsed instant (no .year,

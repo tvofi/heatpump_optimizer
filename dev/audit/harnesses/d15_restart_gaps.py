@@ -14,12 +14,12 @@ restart_gaps reads 0 unplanted, 0 at 3600 (one skipped cycle), 1 at 5400 and
 1 at 12054 (the owner's upgrade gap). Each gap's line names the release its
 later cycles ran: the newest ``vX.Y.Z`` tag dated before the gap, ``unknown``
 without one. Only that form is a release; origin also holds ``archive/`` tags,
-some dated between two releases. ``--repo`` (default: this tree)
+some dated between two releases. Option ``--repo`` (default: this tree)
 needs its tags fetched.
 
 An ``hpo-debug/2`` bundle also logs each collector load and close with the
-release that ran it (``lifecycle``, part F of R10-DRAW-MAP-EVIDENCE): each load
-after the first is printed as a ``RESTART`` with the close before it, so a
+release that ran it (``lifecycle``, part F of R10-DRAW-MAP-EVIDENCE). Each
+load after the first prints as a ``RESTART`` with the close before it, so a
 restart is read, not inferred from spacing. A version 1 bundle has none and
 prints ``lifecycle=absent``: the spacing rule is then the only evidence.
 """

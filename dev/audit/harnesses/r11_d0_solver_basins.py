@@ -8,25 +8,28 @@ drives that same callable. Because the solve memo is evaluation-only, a seed
 set's result is the minimum over its seeds refined alone, so a per-seed
 refinement says which set holds the winning basin.
 
-  probe   every production candidate (prodN), the clipped reference (ref),
+  probe   every production candidate (prodN), the clipped reference (ref), and
           the reference-energy price-ranked seeds at 1.0x, 0.35x and 0.2x
           (refrankF: the thermostat-anchored seeds the space-only path has
-          and the DHW path lacks) and the guess-energy 0.2x seed (guessdeep),
-          each refined alone through production's ``_multi_start_minimize``.
-          One CELL line (prod = the shipped first-call objective) and one
-          seed line per seed: refined objective and d = refined - prod.
+          and the DHW path lacks). It also tests the guess-energy 0.2x seed
+          (guessdeep), refining each alone through production's
+          ``_multi_start_minimize``. One CELL line (prod = the shipped
+          first-call objective) and one seed line per seed: refined objective
+          and d = refined - prod.
+
   screen  truncated-descent screening: every probe seed K L-BFGS-B
           iterations (K in 5, 10, 20), then the top 3 or 5 by short value
-          refined in full. d < 0 at every K on a cell is a screen that finds
+          refined in full. A cell with d < 0 at every K is a screen that finds
           the winning basin; cpu is the screen plus the refinement.
+
   conv    iterated polish: each production seed and the two thermostat
           seeds through six successive ``_lbfgsb_run`` restarts, printing the
           objective after each and the first and last stop message.
 
-Cells: winter_typical and winter_moderate (the finder's two-zone cells),
+Cells: winter_typical and winter_moderate (the finder's two-zone cells), and
 flat two-zone (the null control: no thermostat seed should beat the shipped
-plan where the prices hold no arbitrage), flat-48h, combi, priced-stops,
-wood-coil and wood-coil-unsensed (the other DHW arms the seed set serves).
+plan where the prices hold no arbitrage). Other cells are flat-48h, combi,
+priced-stops, wood-coil and wood-coil-unsensed (the other DHW arms the seed set serves).
 
     PYTHONPATH=tests/hastub python3 dev/audit/harnesses/r11_d0_solver_basins.py probe [cell ...]
     PYTHONPATH=tests/hastub python3 dev/audit/harnesses/r11_d0_solver_basins.py screen [cell ...]

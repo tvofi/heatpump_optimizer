@@ -16,12 +16,16 @@ Arms:
 
   ledger BUNDLE   Ratios only, from a diagnostics export: each month's booked
                   thermostat kWh over its metered kWh, against the row's floor.
+
   attrib BUNDLE   The export's snapshots through `_compute_baseline_power`, with
                   the tanks measured, the wood tank cold, the buffer at the
                   curve, and both: step 0 over the horizon mean.
+
   blind           The R10-SAV-BASELINE transient metric (the spread of step 0
                   across room and slab starts) on the installs it never ran.
+
   --self-test     Offline: the census verdict over planted step/mean pairs.
+
   census          The countermeasure. One solve per install x tank cell at a
                   steady day, booked through `get_current_action`: the booked
                   step over the reference's horizon mean must sit in BAND.
@@ -44,7 +48,7 @@ T0 = datetime(2026, 1, 15, 12, 0)
 STEPS = 96
 DT = 0.25
 #: A steady day (one outdoor temperature, no sun, one comfort target, one price)
-#: leaves a thermostat nothing to vary, so its booked step and its horizon mean
+#: leaves a thermostat nothing to vary. Its booked step and its horizon mean
 #: differ only by what the measured tanks do to step 0. Wide, because the
 #: reference's first hours may honestly differ; the defect reads 0.00.
 BAND = (0.5, 1.5)

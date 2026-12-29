@@ -7,7 +7,7 @@
 Run from the branch's worktree with its work committed. Each mutant gets its
 own detached worktree of HEAD (removed afterwards, the branch's own tree is
 never edited), one text substitution that must apply exactly once, and a full
-`PYTHONPATH=tests/hastub python3 tests/entities.py` run; the runs go in
+`PYTHONPATH=tests/hastub python3 tests/entities.py` run. The runs go in
 parallel (`--jobs N`, default all). M0 is the unmutated head and must pass
 every check. A mutant is KILLED when entities exits non-zero AND one of the
 checks it is aimed at is among the FAIL lines; any other red reads OFF-TARGET.
@@ -15,9 +15,11 @@ checks it is aimed at is among the FAIL lines; any other red reads OFF-TARGET.
   M1  ci.yml gains a `push:` trigger              -> the stub-inert check
   M2  ci.yml leaves closure.py's GATE_FILES        -> the stub-inert check
   M3  arch_score_head.py back in lane_units        -> the placement pin
+
   M4  the floor re-validation re-measures all      -> _coverage_revalidation
   M5  script_runs() counts `reused` rows again     -> _CIR_REUSE
   M6  script_runs_per_push loosened 53 -> 54       -> the every-script-once pin
+
   M7  the reused-row ledger filter deleted         -> the ledger check (round-1 review)
   M8  harness_headers.py back into lane_units      -> the run-alone pin (round-2 review)
 

@@ -31,19 +31,22 @@ from homeassistant.util import dt as dt_util
 
 from .accuracy import utc_elapsed_seconds
 from .const import (
+    CONF_DHW_COOLING_RATE,
     CONF_DHW_TEMP_ENTITY,
     DHW_COOLING_RATE_MAX,
     DHW_COOLING_RATE_MIN,
     DHW_COOLING_REFERENCE_DELTA,
     DHW_DAYTYPE_BLEND_K,
     DOMAIN,
+    finite_float,
 )
 from .fabric_learning import sensor_changed
-from .dhw_schedule import hour_in_windows, windows_in_force
+from .dhw_schedule import hour_in_windows, overlap_fraction, windows_in_force
 from .dhw_draws import DrawStats, labels_for, window_label as draw_window_label
 from .heat_energy import SPAN_CLOSE_ALLOWANCE_H, HeatStep
 from .inputs import plausible_c
-from .thermal_model import ThermalParameters
+from .payload import DhwAdvisor, DhwCandidate
+from .thermal_model import ThermalModel, ThermalParameters, power_for_heat_kw
 from .learning_freeze import Evidence, Sample
 
 _LOGGER = logging.getLogger(__name__)
@@ -250,8 +253,9 @@ class StandbyCooling:
     Seeded from the configured default until enough quiet decay has been
     observed. ``params`` reads the published ``ThermalParameters`` and
     ``publish`` proposes the rate to their one writer; ``save`` persists the
-    owner's profile store, which holds ``rate`` and ``samples`` under
-    ``cooling_rate`` and ``cooling_samples``.
+    owner's profile store, which holds ``rate``, ``samples`` and ``configured``
+    (the setting the learning started from) under ``cooling_rate``,
+    ``cooling_samples`` and ``cooling_configured``.
     """
 
     def __init__(
@@ -263,13 +267,15 @@ class StandbyCooling:
         self._params = params
         self._publish = publish
         self._save = save
-        self.rate: float = float(params().dhw_cooling_rate)
+        self.configured: float = float(params().dhw_cooling_rate)
+        self.tank_volume: float | None = finite_float(getattr(params(), "dhw_tank_volume", None))
+        self.rate: float = self.configured
         self.samples: int = 0
 
     def load(self, stored: dict[str, Any]) -> None:
         """Restore the rate and its sample count from the profile store."""
         rate = stored.get("cooling_rate")
-        if rate is None:
+        if rate is None or self.superseded(stored):
             return
         try:
             self.apply(float(rate))
@@ -283,6 +289,35 @@ class StandbyCooling:
             self.samples,
         )
 
+    async def async_restore(self, stored: dict[str, Any]) -> None:
+        """``load``, then record the setting in force where the store holds
+        another or none, so that an edit made before the next learned sample
+        is still seen as one."""
+        self.load(stored)
+        if "cooling_rate" in stored and (
+            stored.get("cooling_configured") != self.configured
+            or (self.tank_volume is not None and stored.get("cooling_tank_volume") != self.tank_volume)
+        ):
+            await self._save()
+
+    def superseded(self, stored: Mapping[str, Any]) -> bool:
+        """Whether the setting or tank volume has been edited since ``stored``
+        was written (#4926). A record from before either anchor was stored says
+        nothing of that: it gives way only when nothing had been learned."""
+        began = stored.get("cooling_configured")
+        if began is None:
+            if stored.get("cooling_samples") == 0:
+                return True
+        else:
+            val = finite_float(began)
+            if val is not None and val != self.configured:
+                return True
+        stored_vol = stored.get("cooling_tank_volume")
+        if stored_vol is not None and self.tank_volume is not None:
+            vol = finite_float(stored_vol)
+            return vol is not None and vol != self.tank_volume
+        return False
+
     def apply(self, rate: float) -> None:
         """Clamp a cooling rate to a plausible range and push it to the model."""
         self.rate = float(
@@ -295,6 +330,8 @@ class StandbyCooling:
         count, so the learner treats it as the new starting point. A caller
         that can run before the startup read lands awaits the profile
         learner's ``async_wait_for_read`` first (ls-r1)."""
+        self.configured = rate
+        self.tank_volume = finite_float(getattr(self._params(), "dhw_tank_volume", None))
         self.apply(rate)
         self.samples = 0
 
@@ -492,7 +529,7 @@ class DhwProfileLearner:
             _LOGGER.info("Loaded learned DHW usage profile from storage")
 
         self._restore_daytypes(stored, reset_missing=True)
-        self.standby.load(stored)
+        await self.standby.async_restore(stored)
 
     async def async_wait_for_read(self) -> None:
         """Return once the profile store's startup read, if in flight, has landed.
@@ -500,6 +537,8 @@ class DhwProfileLearner:
         ls-r1: a command written before that read lands is overwritten by it.
         """
         await self.profile_store.async_wait_for_read()
+
+
 
     def draws_payload(self) -> dict[str, Any]:
         """The draw store's save shape, for the store and the weekly snapshot."""
@@ -509,13 +548,14 @@ class DhwProfileLearner:
         """The DHW profile store's exact save shape.
 
         One producer for both the store and the weekly snapshot (#42),
-        same contract as ``_thermal_learning_payload``: a second
+        same contract as ``ThermalLearning.payload``: a second
         hand-built copy is how formats drift.
         """
         return {
             "hourly_profile": self.hourly_profile,
-            "cooling_rate": self.standby.rate,
-            "cooling_samples": self.standby.samples,
+            "cooling_rate": self.standby.rate, "cooling_samples": self.standby.samples,
+            "cooling_configured": self.standby.configured,
+            **({"cooling_tank_volume": self.standby.tank_volume} if self.standby.tank_volume is not None else {}),
             # #18: additive — old loaders ignore these keys.
             "profile_weekday": self.profile_weekday,
             "profile_weekend": self.profile_weekend,
@@ -537,7 +577,7 @@ class DhwProfileLearner:
         # day shapes — half of one week, half of another.
         self._restore_daytypes(profile, reset_missing=False)
         rate = profile.get("cooling_rate")
-        if rate is not None:
+        if rate is not None and not self.standby.superseded(profile):
             try:
                 self.standby.apply(float(rate))
             except (TypeError, ValueError):
@@ -801,3 +841,102 @@ class DhwProfileLearner:
             draw_intensity,
         )
         await self.async_save_profile()
+
+
+def setpoint_sweep(
+    model: ThermalModel, params: ThermalParameters, outdoor: float, mean_price: float, p90_of: Callable[[str], float | None],
+) -> DhwAdvisor:
+    """Each candidate setpoint's day cost, and the cheapest one that covers the heaviest window.
+
+    Read-only. A candidate costs a day of standby loss at its temperature,
+    through the LEARNED cooling rate, and the day's draw, from the learned
+    consumption and the current inlet. Both are priced at the learned COP for
+    that tank temperature and at ``mean_price``.
+    ``p90_of`` gives a window's learned heavy draw by its label, if any.
+    """
+    # Both are properties built anew on each access, so read once for the loops.
+    store = params.dhw_store
+    draw_kw = params.dhw_draw_power
+    c_dhw = store.capacity_kwh_per_c
+    # The heaviest ready energy any window needs, learned where
+    # evidence exists, profile-mean otherwise. Without the fallback a
+    # fresh install has a 0 kWh "heaviest window", every candidate
+    # trivially covers it, and the advisor recommends the sweep bottom
+    # regardless of how the household actually lives.
+    heaviest = 0.0
+    pattern = params.effective_dhw_draw_pattern()
+    windows = params.dhw_demand_windows
+    for window, label in zip(windows, labels_for(windows)):
+        p90 = p90_of(label)
+        if p90 is None:
+            p90 = sum(
+                draw_kw
+                * pattern[hour]
+                * overlap_fraction(float(hour), float(hour) + 1.0, [window])
+                for hour in range(24)
+            )
+        heaviest = max(heaviest, p90)
+    # The model's own daily draw, not a re-derivation. The inline
+    # `volume · cp · ΔT` this replaces omitted the greywater-recovery
+    # factor the simulation applies. The advisor priced a heavier
+    # draw than the model ever runs, and every candidate's absolute cost
+    # sat high. `dhw_draw_power` carries the recovery and the shared
+    # inlet reference. The draw is still referenced to the *configured*
+    # setpoint, deliberately: the tank delivers at the tap mix whatever
+    # the candidate stores at, so the term is candidate-independent and
+    # cannot disturb the ranking.
+    draw_day_kwh = draw_kw * 24.0
+    candidates: list[DhwCandidate] = []
+    best: DhwCandidate | None = None
+    for setpoint in range(48, 61, 2):
+        t = float(setpoint)
+        standby_kwh = (
+            store.ua_kw_per_c
+            * max(0.5 * (t + params.dhw_min_temp) - store.ambient_c, 0.0)
+            * 24.0
+        )
+        cop = max(float(model.marginal_cop(outdoor, "dhw", t)), 0.5)
+        cost_day = mean_price * power_for_heat_kw(params, cop, standby_kwh + draw_day_kwh, hours=24.0)
+        # Can a tank at this setpoint cover the heaviest window from
+        # its usable band at all?
+        usable_kwh = c_dhw * max(t - params.dhw_min_temp, 0.0)
+        meets = usable_kwh >= heaviest
+        entry: DhwCandidate = {
+            "setpoint": setpoint,
+            "cost_per_day": round(cost_day, 2),
+            "meets_heaviest_window": meets,
+        }
+        candidates.append(entry)
+        if meets and (best is None or cost_day < best["cost_per_day"]):
+            best = entry
+    # A tank too small to hold its heaviest window in the usable band
+    # at ANY setpoint gets the advice a plumber would give — run it as
+    # hot as allowed — flagged honestly rather than answered with
+    # nothing. In-window reheat covers the remainder in practice; the
+    # storage band is simply the margin.
+    covers = best is not None
+    if best is None and candidates:
+        best = candidates[-1]
+    return {
+        "current_setpoint": params.dhw_setpoint,
+        "recommended_setpoint": best["setpoint"] if best else None,
+        "covers_heaviest_window": covers,
+        "heaviest_window_kwh": round(heaviest, 2),
+        "candidates": candidates,
+    }
+
+
+async def async_wait_for_dhw_keys(learner: DhwProfileLearner, keys: Collection[str]) -> None:
+    """Wait for startup profile read when ``keys`` touches DHW cooling or tank volume."""
+    if CONF_DHW_COOLING_RATE in keys or "dhw_tank_volume" in keys:
+        await learner.async_wait_for_read()
+
+
+async def async_apply_dhw_param_edit(learner: DhwProfileLearner, prior_volume: float, new_volume: float, params: Mapping[str, Any]) -> None:
+    """Reset standby cooling after a service edit to cooling rate or tank volume."""
+    if CONF_DHW_COOLING_RATE in params:
+        learner.standby.reset(float(params[CONF_DHW_COOLING_RATE]))
+        await learner.async_save_profile()
+    elif "dhw_tank_volume" in params and new_volume != prior_volume:
+        learner.standby.reset(learner.standby.configured)
+        await learner.async_save_profile()

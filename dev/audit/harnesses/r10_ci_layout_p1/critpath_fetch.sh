@@ -1,9 +1,11 @@
 #!/bin/sh
 # Read-only GETs for critpath.py: RAW gets the two newest pages of completed
-# pull_request runs of tests.yml, each run's latest jobs, and CASES one line per
-# run whose four lanes concluded: run id, closure-scope job id, and the CASE
-# word of that job's log ("CASE: SCOPED -- ..." / "CASE: FULL -- ...").
+# pull_request runs of tests.yml and each run's latest jobs. File CASES takes
+# one line per run whose four lanes concluded: run id, closure-scope job id,
+# and the CASE word of that job's log ("CASE: SCOPED -- ..." / "CASE: FULL -- ...").
+#
 #   sh dev/audit/harnesses/r10_ci_layout_p1/critpath_fetch.sh RAW CASES
+#
 # A seat whose proxy refuses the log host reads the same line through any
 # other log reader; the CASES format is the contract.
 set -u

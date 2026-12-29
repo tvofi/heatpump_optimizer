@@ -7,10 +7,12 @@ Synthetic throughout; no private data. Nothing here asserts; tests/features_plan
 
   block    runs those two spans of tests/features_plan.py alone (the script's header, then the
            spans), about 75 s where the whole script takes about 6 min: the mutation proofs' command.
-  dhw      the golden house (p_min 3.0 or 1.2, p_max 3.5), uncapped and with step 50 capped at 0.0, on
-           a clamped and a modulating pump: the hot-water plan's energy (kWh), its lowest running
+
+  dhw      runs the golden house (p_min 3.0 or 1.2, p_max 3.5), uncapped and with step 50 capped at 0.0, on
+           a clamped and a modulating pump. It prints the hot-water plan's energy (kWh), its lowest running
            level, its steps under p_min and its tank-floor breach. Before the per-step cap, one step at
            0.0 moved the clamped plan 12.0 -> 65.25 kWh and the modulating one 8.6 -> 2.2.
+
   flatcap  dev/audit/rounds/round11/D12-survey-p3/clamped_caps_matrix.py's envelope rows (on_off and
            auto at p_min 3.0) with the envelope replaced by a flat cap at the floor, 3.0 kW: the steps
            over the cap with and without hot water. Its prices follow the wall clock, so compare two

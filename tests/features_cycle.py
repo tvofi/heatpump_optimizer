@@ -33,7 +33,7 @@ from homeassistant.exceptions import (
     ConfigEntryNotReady as _OU_NotReady,
 )
 
-from harness import _LC_DATA, FakeEntry, FakeHass, Results
+from harness import with_learners, learners_of, LEARNERS_CODE, _LC_DATA, FakeEntry, FakeHass, Results
 from harness import ha_setup_entry as _ha_setup_entry, ha_unload_entry as _ha_unload_entry
 from plants import (  # the shared fixture plants, not local copies
     _R9F13_NOW,
@@ -83,7 +83,7 @@ from plants import _bb_later
 def _bb_closed(groups=False, floors=False, sensor=None, closed=True, spaced=True, opened=True):
     """What the learners get of an interval, the baseline left behind and how many replays it took."""
     replays = []
-    span = _br_co.FabricInterval("opening", _br_min(-30), _br_min(0), 0.5, 1.0)
+    span = LEARNERS_CODE.FabricInterval("opening", _br_min(-30), _br_min(0), 0.5, 1.0)
 
     async def replay(_coord, _interval, *_args):
         replays.append(1)
@@ -95,16 +95,14 @@ def _bb_closed(groups=False, floors=False, sensor=None, closed=True, spaced=True
                        _config=_bb_ns(lower_floor_temp_entity=sensor)))
 
     def close():
-        coord._last_house_sample = "now"
+        learners_of(coord)._last_house_sample = "now"
         return span if closed else None
 
-    coord._close_fabric_interval = close
-    with _BrSwap(_br_co, _space_interval=lambda *_args, **_kw: span if spaced else None, _replay_fabric=replay, _replay_interval=replay,
-                 _interval_measured_heat_kw=lambda _coord: None, learner_room_unread=lambda _config: None,
-                 opening_lower_interval=lambda interval, *_args: interval, carried_lower_zone=lambda now, _opening, end, _model: (now, end)), \
+    learners_of(coord)._close_interval = close
+    with _BrSwap(LEARNERS_CODE, _space_interval=lambda *_args, **_kw: span if spaced else None, _replay_fabric=replay, _replay_interval=replay, measured_heat_kw=lambda _coord: None, learner_room_unread=lambda _config: None, opening_lower_interval=lambda interval, *_args: interval, carried_lower_zone=lambda now, _opening, end, _model: (now, end)), \
             _BrSwap(_br_co.zone_learning, watch_of=lambda *_args: _bb_ns(read=()), carried=lambda _params, now, end, _read: (now, end)):
-        got = _br_at_noon(lambda: _br_co._closed_carrying_lower_zone(coord))
-    return got if got is None else (got.dt_h, got.replayed), coord._last_house_sample, len(replays)
+        got = _br_at_noon(lambda: learners_of(coord)._closed_interval())
+    return got if got is None else (got.dt_h, got.replayed), learners_of(coord)._last_house_sample, len(replays)
 
 
 _br_table("a house of groups carries every interval's replay and hands it to the learners; a floor without a sensor is carried through a closed one",
@@ -122,10 +120,10 @@ def _bb_space_kw(metered, planned):
                    _commanded_split=lambda: (2.0, 0.0), _accuracy=_bb_ns(draw=None), _immersion_active=False,
                    _ctx=_bb_ns(_thermal_params=_bb_ns(dhw_store=_bb_ns(capacity_kwh_per_c=None))))
     meter = _bb_ns(slab_space_split=lambda *_args: _bb_ns(space=2.0, dhw=0.0, served=0.5))
-    with _BrSwap(_br_co, _longest_h=lambda _coord: 1.5), _BrSwap(_br_co.heat_energy, meter_of=lambda _coord: meter), \
+    with _BrSwap(LEARNERS_CODE, _longest_h=lambda _coord: 1.5), _BrSwap(_br_co.heat_energy, meter_of=lambda _coord: meter), \
             _BrSwap(_br_co.draw_range, space_draw_kw=lambda *_args, **_kw: metered), \
             _BrSwap(_br_co.cycle_draw, mean_kw=lambda _coord, reading_kw: reading_kw):
-        got = _br_at_noon(lambda: _br_co._space_interval(coord, "opening", _br_min(-30), planned=planned))
+        got = _br_at_noon(lambda: learners_of(coord)._space_interval("opening", _br_min(-30), planned=planned))
     return None if got is None else got.power
 
 
@@ -135,17 +133,17 @@ _br_table("an interval counts the metered draw where there is one, the plan's sh
 
 def _bb_slab(params, lower=None):
     """The slab after half an hour that warms it to half a degree over the lower zone it opened at."""
-    coord = _br_coord("bb_slab", _last_house_sample=_bb_air)
+    coord = _br_coord("bb_slab")
+    learners_of(coord)._last_house_sample = _bb_air
     coord._ctx = _br_replace(coord._ctx, _thermal_params=params)
     closed = None if lower is None else _bb_ns(state=_bb_ns(lower_floor_temperature=lower))
 
     async def replay(_coord, since, *_args):
         return _bb_ns(slab_temperature=since.state.lower_floor_temperature + since.dt_h)
 
-    with _BrSwap(_br_co, _replay_interval=replay, _open_loop_plan_value=lambda *_args: "the plan's",
-                 _space_interval=lambda _coord, opening, at: _br_co.FabricInterval(opening, at, _br_min(0), 0.5, 1.0)):
-        return _br_at_noon(lambda: _br_co._propagated_slab(
-            coord, _br_replace(_br_start, lower_floor_temperature=19.0), _br_min(-30), closed))
+    with _BrSwap(_br_co, _open_loop_plan_value=lambda *_args: "the plan's"), \
+            _BrSwap(LEARNERS_CODE, _replay_interval=replay, _space_interval=lambda _coord, opening, at: LEARNERS_CODE.FabricInterval(opening, at, _br_min(0), 0.5, 1.0)):
+        return _br_at_noon(lambda: learners_of(coord)._propagated_slab(_br_replace(_br_start, lower_floor_temperature=19.0), _br_min(-30), closed))
 
 
 _br_table("the slab opens at the lower zone the closed interval did, at its own without one, and is the carried one in a house of groups",
@@ -153,12 +151,68 @@ _br_table("the slab opens at the lower zone the closed interval did, at its own 
 
 
 def _bb_fabric_replay(held):
-    with _BrSwap(_br_co, _async_earn_heat_basis=_bb_later(None), _replay_interval=_bb_later("replayed")):
-        return _br_at_noon(lambda: _br_co._replay_fabric(None, _bb_ns(replayed=held), None, "x"))
+    with _BrSwap(LEARNERS_CODE, _async_earn_basis=_bb_later(None), _replay_interval=_bb_later("replayed")):
+        return _br_at_noon(lambda: learners_of(None)._replay_fabric(_bb_ns(replayed=held), None, "x"))
 
 
 _br_table("a learner reads the replay the carry already made, and has one made only where there is none",
           _bb_fabric_replay, (("carried",), "carried"), ((None,), "replayed"))
+
+
+# What reaches the disk without waiting for another learner.
+def _bb_saves(before, after=None, latched_h=None):
+    """How often the document is saved by an interval that takes the COP samples from ``before`` to ``after``, or by a latch last fed ``latched_h`` ago."""
+    coord, saves = _br_coord(f"bb_saves_{before}_{after}_{latched_h}"), []
+    learned = learners_of(coord)
+
+    async def save():
+        saves.append(learned.cop_samples)
+
+    learned.cop_samples = before
+    with _BrSwap(learned, async_save=save, _learn_cop=lambda _draw: setattr(learned, "cop_samples", after)):
+        if latched_h is None:
+            _br_at_noon(lambda: learned.async_learn(coord._ctx._current_state, slab_unsensed=False))
+        else:
+            learned.vent_cusum.tripped, learned.vent_cusum.last_fed = True, _br_min(-60 * latched_h)
+            _br_at_noon(lambda: learned.async_release_vent(_br_min(0)))
+    return saves, learned.vent_cusum.tripped
+
+
+_br_table("the COP is saved when its samples pass a ten, however many one interval folds, and not between",
+          _bb_saves, ((8, 9), ([], False)), ((9, 10), ([10], False)), ((9, 12), ([12], False)), ((10, 11), ([], False)))
+_br_table("an open-window latch nothing feeds is let go and that is saved; one fed an hour ago holds",
+          _bb_saves, ((0, None, 1000), ([0], False)), ((0, None, 1), ([], True)))
+
+
+# The order of the learners, and what a snapshot clears.
+def _bb_order():
+    """The learners one interval asks, in turn."""
+    coord, asked = _br_coord("bb_order"), []
+    learned = learners_of(coord)
+
+    def later(name):
+        async def ask(*_args):
+            asked.append(name)
+            return False
+        return ask
+
+    with _BrSwap(learned, _async_learn_splits=later("splits"), _async_learn_house=later("house"), _async_learn_span=later("span"), _learn_cop=lambda _draw: asked.append("cop")):
+        _br_at_noon(lambda: learned.async_learn(coord._ctx._current_state, slab_unsensed=False))
+    return asked
+
+
+def _bb_moments(ask):
+    """Whether the joint moments of the loss and the gains outlive ``ask``."""
+    learned = learners_of(_br_coord(f"bb_moments_{ask}"))
+    _bb_kept = LEARNERS_CODE.reset_joint_gains_moments.__globals__["_JOINT_MOMENTS"]
+    _bb_kept[learned] = object()
+    if ask:
+        learned.restore({})
+    return learned in _bb_kept
+
+
+_br_table("the zones learn before the house, the house before the COP, and a heat counter's span last", _bb_order, ((), ["splits", "house", "cop", "span"]))
+_br_table("a snapshot's loss does not go on from the joint moments of the one it replaces", _bb_moments, ((True,), False), ((False,), True))
 
 
 # The house's own loss.
@@ -170,12 +224,11 @@ def _bb_residual(outdoor=0.0, params=_bb_floors, read=(), air=21.5):
     house = _bb_ns(_ctx=_bb_ns(_current_state=_br_replace(ended(air), room_temperature=99.0 if read else air), _thermal_params=params, _config=None),
                    _learning_frozen=lambda *_args, **_kw: None, _commanded_split=lambda: None,
                    _vent_cusum=_bb_ns(update=lambda _now, residual, _drivers: told.append(_bb_nine(residual))))
-    span = _br_co.FabricInterval(began, _br_min(-30), _br_min(0), 0.5, 1.0)
-    with _BrSwap(_br_co, learner_room_unread=lambda *_args: None, _space_evidence=lambda *_args, **_kw: None,
-                 _replay_gate=lambda *_args: (None, True, None, False), _replay_fabric=_bb_later(ended(21.0))), \
+    span = LEARNERS_CODE.FabricInterval(began, _br_min(-30), _br_min(0), 0.5, 1.0)
+    with _BrSwap(LEARNERS_CODE, learner_room_unread=lambda *_args: None, space_evidence=lambda *_args, **_kw: None, _replay_gate=lambda *_args: (None, True, None, False), _replay_fabric=_bb_later(ended(21.0))), \
             _BrSwap(_br_co.rooms, whole_since=lambda *_args: None), \
             _BrSwap(_br_co.zone_learning, watch_of=lambda *_args: _bb_ns(over=lambda *_span: ((), read))):
-        return _br_at_noon(lambda: _bb_co._async_learn_house_heat_loss(house, span)), told
+        return _br_at_noon(lambda: learners_of(house)._async_learn_house(span)), told
 
 
 _br_table("the house's loss is read from six degrees over the outdoor air on, in the groups whose thermometers read, and not at all where none did",
@@ -189,10 +242,10 @@ def _bb_seeded(unsensed, params):
     house = _bb_ns(_last_house_sample_time=None, _last_house_sample=_bb_air, _async_learn_house_heat_loss=_bb_later(True), _cop_samples=0,
                    _learn_measured_cop=lambda _draw: None, _accuracy=_bb_ns(draw=None), _measured_cop=_bb_ns(refusal=None), effective_config=None,
                    _ctx=_bb_ns(_thermal_params=params))
-    with _BrSwap(_br_co, _closed_carrying_lower_zone=_bb_later(None), _observe_hybrid_interval=_bb_later(None), _async_learn_splits=_bb_later(True),
-                 _async_learn_heat_span=_bb_later(None), _propagated_slab=_bb_later(25.0)), \
+    with _BrSwap(_br_co, _observe_hybrid_interval=_bb_later(None)), \
+            _BrSwap(LEARNERS_CODE, _closed_interval=_bb_later(None), _async_learn_splits=_bb_later(True), _async_learn_span=_bb_later(None), _propagated_slab=_bb_later(25.0)), \
             _BrSwap(_br_co.boost, persist_room_source=_bb_later(None)):
-        return _br_at_noon(lambda: _bb_co._async_learn_interval(house, None, slab_unsensed=unsensed))
+        return _br_at_noon(lambda: learners_of(house).async_learn(None, slab_unsensed=unsensed))
 
 
 _br_table("an interval gives the state the slab nothing measures, and a house of groups its groups' temperatures",
@@ -207,9 +260,9 @@ def _bb_reanchored(swapped, new):
     house = _bb_ns(_heat_loss_anchors=lambda: {}, _splits={}, _void_heat_loss_learners=lambda *_args: swapped, _house_heat_loss_scale=1.0,
                    _house_heat_loss_samples=0, _apply_house_heat_loss_scale=put.append)
     with _BrSwap(_br_co.heat_energy, meter_of=lambda _coord: _bb_ns(restore_basis=lambda _basis: None)), \
-            _BrSwap(_br_co, _apply_split=lambda _coord, zone, split: put.append((zone, split.ratio))), \
+            _BrSwap(LEARNERS_CODE, _apply_split=lambda _coord, zone, split: put.append((zone, split.ratio))), \
             _BrSwap(_br_co.zone_learning, swapped=lambda *_args: ([], []), reanchored=lambda *_args: new):
-        return _br_co._reanchor_heat_loss(house, {}), put, house._house_heat_loss_samples
+        return learners_of(house)._reanchor({}), put, learners_of(house).house_heat_loss_samples
 
 
 _br_table("a loss that needs no new anchor stays, changed only where a sensor was swapped; one that does is put in force with its groups'",
@@ -221,8 +274,8 @@ _bb_house_loss, _bb_floor_loss = _br_const.HEAT_LOSS_LEARNERS
 def _bb_voided(learners, groups):
     put = []
     house = _bb_ns(_apply_house_heat_loss_scale=put.append)
-    with _BrSwap(_br_co, _apply_split=lambda _coord, zone, split: put.append((zone, split.ratio, split.samples)), reset_joint_gains_moments=lambda _coord: None):
-        return _bb_co._void_heat_loss_learners(house, learners, groups, "a test"), put
+    with _BrSwap(LEARNERS_CODE, _apply_split=lambda _coord, zone, split: put.append((zone, split.ratio, split.samples)), reset_joint_gains_moments=lambda _coord: None):
+        return learners_of(house)._void(learners, groups, "a test"), put
 
 
 _br_table("voiding a loss puts each one named back to 1 and says whether any was named",
@@ -234,7 +287,7 @@ def _bb_reset(learners):
     asked = []
     house = _bb_ns(_thermal_learning_store=_bb_ns(async_wait_for_read=_bb_later(None)), _splits={_br_co.LOWER: None, "r": None},
                    _void_heat_loss_learners=lambda _learners, groups, _why: asked.append(groups), _async_save_thermal_learning=_bb_later(None))
-    _br_at_noon(lambda: _bb_co.async_reset_heat_loss_learners(house, learners))
+    _br_at_noon(lambda: _bb_co.async_reset_heat_loss_learners(with_learners(house), learners))
     return asked
 
 
@@ -1034,6 +1087,52 @@ for _fg_name, _fg_guard, _fg_house, _fg_want in (
     _fg_got = _fg_lowest_cap(_fg_guard, _fg_house)
     R.check(f"D3-s1-02: {_fg_name}", _fg_got == _fg_want, f"lowest ceiling {_fg_got!r}, want {_fg_want!r}")
 
+R.section("R12-NZONE-CYCLE-SURFACE: a short room lifts the plan's floor for its own zone group")
+
+import numpy as np  # noqa: E402
+
+from heatpump_optimizer import coordinator as _zl_cm  # noqa: E402
+
+#: Four groups in a row, every other one with a slab, each with a room and a thermometer.
+_ZL_FOUR = [{"group_id": f"g{z}", "label": f"Label {z}", "rooms": [f"climate.r{z}"], "sensor_entity": f"sensor.g{z}", "thermal_mass_kwh_per_k": 2.0,
+             **({"emitter_kind": "slab", "slab_mass_kwh_per_k": 2.0, "slab_transfer_kw_per_k": 0.5} if z % 2 else {}),
+             **({"adjacency": [[f"g{z + 1}", 0.05]]} if z < 3 else {})} for z in range(4)]
+
+
+def _zl_limits(groups, short="climate.r1", **more):
+    """One real cycle's reading and solve record, every room at 21 but ``short`` at 19: ``(held lift, the solve's limits)``."""
+    _fh_dt.freeze(datetime(2026, 1, 15, 12, 0, tzinfo=_ff_tz.utc))
+    coord = _FF_Coord(FakeHass({}), FakeEntry(data={
+        "tibber_token": "x", "weather_entity": _FF_WX, "indoor_temp_entity": "sensor.indoor", "outdoor_temp_entity": "sensor.outdoor",
+        "heat_loss_coefficient": 0.2, "internal_gains": 0.3, "room_lift_enabled": True, "target_temperature": 21.0,
+        "room_temperature_entities": [f"climate.r{z}" for z in range(4 if groups else 3)], **({"zone_groups": groups} if groups else {}), **more}))
+    coord.hass.states._states.update({
+        **{name: _FF_State(value, unit="°C") for name, value in (
+            ("sensor.indoor", "21.0"), ("sensor.outdoor", "0.0"), *((f"sensor.g{z}", "21.0") for z in range(4)))},
+        **{f"climate.r{z}": _FF_State("heat", attributes={"current_temperature": 19.0 if f"climate.r{z}" == short else 21.0, "temperature": 21.0})
+           for z in range(4)}})
+    with _asyncio.Runner() as loop:
+        loop.run(coord._update_current_state())
+    now, n = _fh_dt.now(), 16
+    horizon = _zl_cm.ForecastArrays(np.ones(n), *[np.zeros(n)] * 4, np.ones(n, dtype=bool), np.zeros(n))
+    record = coord._solve_record(now, horizon)
+    _fh_dt.freeze(None)
+    return _zl_cm.rooms.lift_of(coord), record.inputs.limits
+
+
+_zl_four, _zl_all_warm = _zl_limits(_ZL_FOUR), _zl_limits(_ZL_FOUR, short=None)
+_zl_rows = [None if limits.zone_lifts is None else np.asarray(limits.zone_lifts).max(axis=1).round(3).tolist() for _held, limits in (_zl_four, _zl_all_warm)]
+R.check("a room short in the second of four groups lifts that group's floor and no other; with every room at its target nothing is lifted",
+        _zl_rows[0] is not None and _zl_rows[0][1] > 0.5 and _zl_rows[0][:1] + _zl_rows[0][2:] == [0.0] * 3
+        and _zl_four[0].entity_id == "climate.r1" and _zl_rows[1] is None, f"{_zl_rows} {_zl_four[0]}")
+_zl_floors = _zl_limits((), two_zone_mode="on", lower_floor_temp_entity="sensor.g1")
+R.check("null control: the same rooms in a house of two floors without groups stay gated, by the reason two_zone",
+        _zl_floors[0].gate == "two_zone" and _zl_floors[1].zone_lifts is None and _zl_floors[1].room_lifts is None, f"{_zl_floors[0]}")
+_zl_marked = _zl_limits(_ZL_FOUR, two_zone_mode="on")
+R.check("a house of groups whose old two-floor setting is still on is lifted like any house of groups",
+        _zl_marked[0] == _zl_four[0], f"{_zl_marked[0]}")
+
+
 R.section("R12-MOVE-M2-SOLVE-PIPELINE: the solve pipeline and its write buffer")
 
 import logging as _sp_log  # noqa: E402
@@ -1389,7 +1488,7 @@ def _fa_house(name, answer, verdict=None, age=0, *, amps=22, blocked=False, admi
         c._pump_signals = SimpleNamespace(space_blocked=True, dhw_blocked=False, mode=c._pump_signals.mode)
     try:
         with _sp_mock.patch.object(_fh_coordinator, "_stored_fuse_advisor", load), \
-                _sp_mock.patch.object(_fh_coordinator.solve_gate, "admit_background", lambda _gate: admit):
+                _sp_mock.patch.object(_fh_coordinator.solve_gate, "admit_background", lambda _gate, _name: _fh_coordinator.solve_gate.Turn() if admit else None):
             _asyncio.run(c._maybe_run_fuse_advisor(None))
     finally:
         _fh_dt.freeze(None)
@@ -1407,9 +1506,9 @@ _FA_FAILED = {"candidate_fuse_a": 20, "error": "boom", "month": "2026-01"}
 _FA_CASES = [  # name, arguments, (verdict, instant in days from now, caps asked)
     ("first, feasible", (_FA_OK,), {}, (_fa_verdict(), 0, [3.6])),
     ("first, too cold", (_FA_COLD,), {}, (_fa_verdict(False, 1.5), 0, [3.6])),
-    ("first, fails", ({"error": "boom"},), {}, (_FA_FAILED, -6, [3.6])),
-    ("fails with a verdict in hand", ({"error": "boom"}, _FA_OLD, 8), {}, (_FA_OLD, -6, [3.6])),
-    ("cap not echoed", ({**_FA_OK, "overrides": {}}, _FA_OLD, 8), {}, (_FA_OLD, -6, [3.6])),
+    ("first, fails", ({"error": "boom"},), {}, (_FA_FAILED, 0, [3.6])),
+    ("fails with a verdict in hand", ({"error": "boom"}, _FA_OLD, 8), {}, ({**_FA_OLD, "error": "boom"}, 0, [3.6])),
+    ("cap not echoed", ({**_FA_OK, "overrides": {}}, _FA_OLD, 8), {}, ({**_FA_OLD, "error": "rate_limited"}, 0, [3.6])),
     ("fresh this month", (_FA_OK, _FA_THIS, 2), {}, (_FA_THIS, -2, [])),
     ("a week old", (_FA_OK, _FA_THIS, 8), {}, (_fa_verdict(), 0, [3.6])),
     ("month turned", (_FA_OK, _FA_OLD, 2), {}, (_fa_verdict(), 0, [3.6])),
@@ -1439,25 +1538,28 @@ def _fa_run(answer=_FA_OK, verdict=None, age=None, *, baseline=1.0, blocked=None
     async def load():
         return None
 
-    async def simulate(cap):
+    async def simulate(cap, _turn):
         asked.append(cap)
         return {"overrides": {"power_cap_kw": cap}, **answer}
 
     _asyncio.run(watch.review(FuseQuestion(
-        now=_R9F13_NOW, amps=22, smaller=20, candidate_kw=4.6, stored=load, may_solve=lambda: True,
+        now=_R9F13_NOW, amps=22, smaller=20, candidate_kw=4.6, stored=load, take_turn=lambda: _fh_coordinator.solve_gate.Turn(),
         baseline_kw=lambda: baseline, simulate=simulate, steady_key="steady"), blocked=blocked))
     return watch, asked
 
 
 _fa_w = _fa_run({"error": "boom"}, _FA_OLD, timedelta(days=8))[0]
-R.check("a failed what-if keeps the verdict in hand and moves only the instant, to six days back",
-        _fa_w.verdict == _FA_OLD and _fa_w.at == _R9F13_NOW - timedelta(days=6), f"{_fa_w.verdict} {_fa_w.at}")
+R.check("a failed what-if keeps the verdict in hand beside the error at the ask's instant",
+        _fa_w.verdict == {**_FA_OLD, "error": "boom"} and _fa_w.at == _R9F13_NOW, f"{_fa_w.verdict} {_fa_w.at}")
 _fa_w = _fa_run({"error": "again"}, _FA_FAILED, timedelta(days=8))[0]
 R.check("a stored failure is no verdict: the next failure replaces it",
         _fa_w.verdict == {**_FA_FAILED, "error": "again"}, repr(_fa_w.verdict))
-_fa_asks = [len(_fa_run(verdict=_FA_THIS, age=a)[1]) for a in (timedelta(days=7), timedelta(days=7, seconds=-1))]
-R.check("a verdict of this month is fresh one second short of seven days and due at seven", _fa_asks == [1, 0],
-        f"asks at 7 d and 7 d less 1 s: {_fa_asks}")
+_fa_asks = [len(_fa_run(verdict=_FA_THIS, age=a)[1]) for a in (timedelta(0), timedelta(days=7), timedelta(days=7, seconds=-1), timedelta(seconds=-1))]
+R.check("a verdict of this month is fresh at age 0 and one second short of seven days, due at seven, and due when stamped ahead of now", _fa_asks == [0, 1, 0, 1],
+        f"asks at 0, 7 d, 7 d less 1 s, and 1 s ahead: {_fa_asks}")
+_fa_fail_asks = [len(_fa_run(verdict={**_FA_THIS, "error": "boom"}, age=a)[1]) for a in (timedelta(days=1), timedelta(days=1, seconds=-1))]
+R.check("a failed verdict retries at one day and stands one second short of it", _fa_fail_asks == [1, 0],
+        f"asks at 1 d and 1 d less 1 s: {_fa_fail_asks}")
 _fa_feasible = [_fa_run({"power_cap_breach_c": b})[0].verdict["feasible"] for b in (0.05, 0.0501)]
 R.check("a breach of exactly 0.05 C is feasible, above it is not", _fa_feasible == [True, False], repr(_fa_feasible))
 _fa_caps = _fa_run(baseline=6.0)[1]

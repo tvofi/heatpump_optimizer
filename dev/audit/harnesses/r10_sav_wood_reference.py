@@ -2,8 +2,8 @@
 """R10-HOTFIX-SAV-ESTIMATE: the valved house's month row, closed loop.
 
 WHY IT EXISTS. The owner's November row read baseline/actual 0.14 because the
-settlement books the thermostat's FIRST step of a plan re-made every interval,
-and behind a valve that step read the stores' transient: a tank above the curve
+settlement books the thermostat's FIRST step of a plan re-made every interval.
+Behind a valve that step read the stores' transient: a tank above the curve
 zeroed it through ``valve_charge_demand``, a wood side above it through
 ``wood_share``, and a tank below it overshot. The reference now has no wood. No bundle data: every figure is
 this synthetic install's.
@@ -15,6 +15,7 @@ Asserted arms (rc 1 on DEFECT):
           house's kW exactly. A steady demand makes a sound first step the mean, so any ratio
           off 1 is transient. Spread across starts is no acceptance: all-zero
           first steps have spread 0 (#2411's metric read SOUND on this defect).
+
   valve   a valved house with no wood tank, plant equal to the model, booked
           through ``MonthlyLedger.observe_spot_and_settle_savings``: the row at a
           flat and a varying price, with its gap split into terms. Only the flat
@@ -30,9 +31,9 @@ Its meter is a stated multiplier, not the plant's: it measures the floor's
 arithmetic, not the size of the heat.
 
 ``wood-plant`` measures that size (R10-SAV-WOOD-HEAT). The fire is in the plant
-only (``FIRE_KW`` x ``FIRE_START_H``, ``FIRE_HOURS`` long, never forecast); the
+only (``FIRE_KW`` x ``FIRE_START_H``, ``FIRE_HOURS`` long, never forecast). The
 plant pump tracks the plan's own buffer trajectory over each ``REPLAN`` hold, so
-it draws less once wood carries the draw, and the meter reads
+it draws less once wood carries the draw. The meter reads
 ``METER_OVER_MODEL`` m times what it drew (m: the model's own meter error,
 which the calibration exists to correct). The figure is the applied
 calibration's error against the true m, the fire's share being that error less
@@ -51,9 +52,9 @@ active or within the detector's fading tail (``ExternalHeatConfig.decay_minutes`
 and ignores its confirmation lag. ``--no-wood-flag`` books no flag, a month
 booked before the pair existed: the null control that must read what the merge
 base reads. ``meter-floor`` (asserted) runs the valve and wood closed loops and
-the wood-plant rows and requires each to publish; zeroes the booked reference
-(withheld) and drops the check (``METER_FLOOR`` 0: published); runs a month
-under ``MIN_CALIBRATION_KWH`` metered (published); and measures a resistive-heavy
+the wood-plant rows and requires each to publish. It zeroes the booked reference
+(withheld) and drops the check (``METER_FLOOR`` 0: published), and runs a month
+under ``MIN_CALIBRATION_KWH`` metered (published). It also measures a resistive-heavy
 month, an immersion's kWh added to the meter at ``IMMERSION_SHARE`` of the pump's,
 printing booked over metered and whether the row is withheld.
 

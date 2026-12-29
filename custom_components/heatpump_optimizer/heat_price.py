@@ -17,7 +17,8 @@ with no space draw keeps factor 1. Hot water is priced alike, at
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+import math
+from collections.abc import Callable, Sequence
 from typing import Any
 
 import numpy as np
@@ -28,6 +29,54 @@ from .cop_law import derated_cop
 
 #: Decimal places a published heat price keeps, the price's own precision.
 HEAT_PRICE_DECIMALS = 3
+
+
+def _per_cop_curve(cop_at: Callable[[float], float], low: float, high: float) -> Callable[[float], float]:
+    """An antiderivative of ``1 / cop_at(T)``: ``cop_at`` read at whole degrees
+    around ``[low, high]`` and its inverse linear between them, as the Carnot
+    ratio's is. Below ``low`` the first degree's line goes on."""
+    first = math.floor(low)
+    rate = [1.0 / max(cop_at(float(t)), 1e-3) for t in range(first, math.floor(high) + 2)]
+    total = [0.0]
+    for a, b in zip(rate, rate[1:], strict=False):
+        total.append(total[-1] + 0.5 * (a + b))
+
+    def at(temp: float) -> float:
+        i = max(math.floor(temp) - first, 0)
+        x = temp - first - i
+        return total[i] + x * (rate[i] + 0.5 * x * (rate[i + 1] - rate[i]))
+
+    return at
+
+
+def tank_span_per_cop(cop_at: Callable[[float], float], start_c: float, end_c: float) -> float:
+    """Heat over COP to take a tank from ``start_c`` to ``end_c``, per kWh/K of it;
+    negative where it cools.
+
+    A tank is charged through every temperature it spans, each kelvin at the
+    COP met there: the integral of ``1 / cop_at(T)`` (ADR-R12-052). The cap's
+    COP would price the whole span at its dearest kelvin.
+    """
+    at = _per_cop_curve(cop_at, min(start_c, end_c), max(start_c, end_c))
+    return at(end_c) - at(start_c)
+
+
+def tank_refill_per_cop(
+    cop_at: Callable[[float], float], cap_c: float, kwh_per_k: float,
+) -> Callable[[float], float]:
+    """``tank_span_per_cop`` from a deficit in kWh of heat below ``cap_c`` up to it,
+    its curve read once for every plan a solve scores."""
+    at = _per_cop_curve(cop_at, 0.0, cap_c)
+    full = at(cap_c)
+    return lambda deficit: kwh_per_k * (full - at(cap_c - deficit / kwh_per_k)) if deficit else 0.0
+
+
+def _finite(values: Sequence[Any], default: float) -> np.ndarray:
+    """``finite_float`` of each value; a series that is all plain floats, as a solve's own is, is checked in one pass."""
+    if all([type(v) is float for v in values]):
+        run = np.array(values, dtype=float)
+        return np.where(np.isfinite(run), run, default)
+    return np.array([finite_float(v, default) for v in values], dtype=float)
 
 
 def space_cops(
@@ -78,11 +127,13 @@ def dhw_cops(
     return [float(c) for c in planner._dhw_cop_profile(outdoor_temps, dhw_temps[:n], humidity)]
 
 
-def derated_cops(cops: list[float], partload: Sequence[float]) -> list[float]:
+def derated_cops(cops: list[float], partload: Sequence[float] | np.ndarray) -> list[float]:
     """``cops`` times each step's part-load factor, floored at the resistive
     bound 1.0 wherever ``cops[i] >= 1.0``; a step past ``partload`` (and every
     step, when it is empty) keeps its COP."""
-    return [float(derated_cop(c, f)) for c, f in zip(cops, partload, strict=False)] + cops[len(partload):]
+    paired = np.array(cops[:len(partload)], dtype=float), np.array(partload[:len(cops)], dtype=float)
+    derated: list[float] = np.asarray(derated_cop(*paired)).tolist()
+    return derated + cops[len(partload):]
 
 
 def _heat_cops(
@@ -92,13 +143,10 @@ def _heat_cops(
     out = list(cops or ())
     if partload_at is None:
         return out
-    other = list(other_draws or ())
-    levels = []
-    for i, p in enumerate(draws or ()):
-        own = finite_float(p, 0.0)
-        both = own + finite_float(other[i], 0.0) if own > 0.0 and i < len(other) else own
-        levels.append(float(partload_at(thermal_params, both)))
-    return derated_cops(out, levels)
+    levels = _finite(draws or (), 0.0)
+    other = _finite(list(other_draws or ())[:len(levels)], 0.0)
+    levels[:len(other)] += np.where(levels[:len(other)] > 0.0, other, 0.0)
+    return derated_cops(out, np.broadcast_to(partload_at(thermal_params, levels), len(levels)))
 
 
 def space_heat_cops(result: Any, thermal_params: Any, partload_at: Any) -> list[float]:
@@ -136,15 +184,11 @@ def raw_heat_prices(
     ``None`` where cooling, the price or COP is missing or non-finite, or the
     COP is not positive. A zero or negative price divides as is, its sign kept.
     """
-    out: list[float | None] = []
-    for i in range(n):
-        price = finite_float(prices[i]) if i < len(prices) else None
-        cop = finite_float(cops[i]) if i < len(cops) else None
-        if cooling or price is None or cop is None or cop <= 0.0:
-            out.append(None)
-        else:
-            out.append(price / cop)
-    return out
+    if cooling:
+        return [None] * n
+    price, cop = _finite(prices[:n], np.nan), _finite(cops[:n], np.nan)
+    out: list[float | None] = [p / c if p == p and c > 0.0 else None for p, c in zip(price.tolist(), cop.tolist(), strict=False)]
+    return out + [None] * (n - len(out))
 
 
 def heat_prices(

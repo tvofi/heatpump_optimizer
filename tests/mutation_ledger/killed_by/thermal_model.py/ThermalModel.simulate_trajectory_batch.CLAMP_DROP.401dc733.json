@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:ThermalModel.simulate_trajectory_batch CLAMP_DROP 401dc733",
-  "killed_by": "tests/features_model.py",
-  "old": "            ext, exo_i, vt = np.maximum(0.0, ext_kw[i]), exo_kw[i], targets[i]  # vt: None falls back to the configured target",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`ext, exo_i, vt = (0.0), exo_kw[i], targets[i]  # vt: None falls back to the configured target`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=6."
-}

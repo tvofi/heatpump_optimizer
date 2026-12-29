@@ -4,17 +4,19 @@
     python3 -I dev/audit/harnesses/r10_red_list_lag.py --since 2026-11-07T00:00:00Z [--until ISO] [--rows]
     python3 -I dev/audit/harnesses/r10_red_list_lag.py --selftest
 
-Read-only GitHub API (tools/ci/ghapi.py; GITHUB_TOKEN or GH_TOKEN). pr-contract's
+Read-only GitHub API (tools/ci/ghapi.py; GITHUB_TOKEN or GH_TOKEN). Workflow pr-contract's
 step "List the red checks at this head" keeps only check runs that are
-`completed` with conclusion `failure`, so a check run still in progress when the
+`completed` with conclusion `failure`. Any check run still in progress when the
 step reads the list, and red later, is a red the body never had to answer. Over
 every `pr-contract / pr-contract` job of the `ci.yml` pull_request runs created in
 the window, it counts:
 
   LISTS: the jobs whose list step completed;
+
   REDS: the check runs at those heads concluded `failure` (pr-contract and gate
-  excluded, as the step excludes them) -- the null control: what the count below
+  excluded, as the step excludes them). This is the null control: what the count below
   would be if no red had finished before the list was read;
+
   LAGGING: of those, the ones started at or before the step's completion and
   completed after it -- the fail-open the carry asks about.
 """

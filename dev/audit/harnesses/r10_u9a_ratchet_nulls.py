@@ -6,10 +6,10 @@
 CI_RATCHET_PY defaults to this tree's tests/ci_ratchet.py; pass a copy of
 main's (`git show origin/main:tests/ci_ratchet.py > F`) for the other end.
 
-(1) script_runs_per_push on a replayed push run: the closures lane's full
-plan (`tests/closure.py lane-plan --all-scripts`), the coverage `fast`
-stage's scripts (coverage_tree.sh's DERIVED rule, read off tests/run.sh),
-and 19 `reused` coverage rows (push run 39213675232's copies), through the
+(1) script_runs_per_push on a replayed push run covers the closures lane's full
+plan (`tests/closure.py lane-plan --all-scripts`) and the coverage `fast`
+stage's scripts (coverage_tree.sh's DERIVED rule, read off tests/run.sh).
+It also passes 19 `reused` coverage rows (push run 39213675232's copies) through the
 module's own read_metrics and script_runs. The arch pair's closures rows are
 named, so a reader that stopped counting them shows it (carry 3).
 

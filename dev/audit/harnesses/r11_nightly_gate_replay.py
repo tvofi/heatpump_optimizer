@@ -6,10 +6,10 @@ of the tree each lane's closure covers.
 
 Each SHA is one scheduled nightly's head, oldest first (from `gh api
 repos/<owner>/<repo>/actions/workflows/nightly.yml/runs?event=schedule`,
-reversed). The rule: night 1 has no record and runs every lane; each later
+reversed). The rule: night 1 has no record and runs every lane. Each later
 night is `decide`d against the record `new_record` wrote after the night
-before as if it was green, the Home Assistant version held fixed, with this
-checkout's lane closures (`all_paths`) and git's diff between the two shas.
+before as if it was green, with the Home Assistant version held fixed.
+It uses this checkout's lane closures (`all_paths`) and git's diff between the two shas.
 Prints each night's lanes and the total against five lanes a night.
 `--partition` prints how many tracked files reach each lane set, `()` being
 the files no lane reads, so a change there runs nothing.

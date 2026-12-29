@@ -80,7 +80,9 @@ re-entering the twins, the hooks count a memo hit as the batched
 evaluation it stands for -- one call, its rows -- so the pin still says
 "never the scalar fallback": a fallback evaluation reaches neither the
 twin nor the memo and drives the ratio below 1 the same way it always
-did. The absolute per-solve
+did. The starts run side by side (``lockstep``) share a call: one that
+answers k of them is k gradient evaluations, and the hooks count it as k.
+The absolute per-solve
 counts (njev 305 winter / 300 flat on the recording seat) stay unpinned
 deliberately -- they are solver-path numbers.
 
@@ -112,6 +114,7 @@ sys.path.insert(0, os.path.join(os.getcwd(), "tools", "audit", "round4", "D9"))
 import d9common as C  # noqa: E402
 
 import numpy as np  # noqa: E402
+from heatpump_optimizer import lockstep as LS  # noqa: E402
 from heatpump_optimizer import optimizer as OPT  # noqa: E402
 from heatpump_optimizer import thermal_model as TM  # noqa: E402
 
@@ -126,8 +129,8 @@ def reset():
         "ct_calls": 0, "ct_time": 0.0,
         "ctb_calls": 0, "ctb_time": 0.0,
         "batch_calls": 0, "batch_rows": 0, "batch_time": 0.0,
-        "memo_hits": 0, "memo_rows": 0,
-        "njev": 0,
+        "memo_hits": 0, "memo_rows": 0, "shared": 0,
+        "njev": 0, "in_min": 0,
     })
 
 
@@ -137,6 +140,7 @@ def install():
     orig_batch = TM.ThermalModel.simulate_trajectory_batch
     orig_min = OPT._scoped_minimize
     orig_memo = OPT._memoized_value_and_gradient
+    orig_answer = LS._evaluate_chunk
 
     def ct(self, *a, **kw):
         t0 = time.perf_counter()
@@ -155,12 +159,14 @@ def install():
             return orig_ctb(self, *a, **kw)
         finally:
             S["ctb_time"] += time.perf_counter() - t0
-            S["ctb_calls"] += 1
+            if S["in_min"] > 0:
+                S["ctb_calls"] += 1
 
     def batch(self, initial_state, power_matrix, *a, **kw):
         m = np.asarray(power_matrix)
-        S["batch_rows"] += int(m.shape[0]) if m.ndim == 2 else 1
-        S["batch_calls"] += 1
+        if S["in_min"] > 0:
+            S["batch_rows"] += int(m.shape[0]) if m.ndim == 2 else 1
+            S["batch_calls"] += 1
         t0 = time.perf_counter()
         try:
             return orig_batch(self, initial_state, power_matrix, *a, **kw)
@@ -168,7 +174,11 @@ def install():
             S["batch_time"] += time.perf_counter() - t0
 
     def smin(*a, **kw):
-        res = orig_min(*a, **kw)
+        S["in_min"] += 1
+        try:
+            res = orig_min(*a, **kw)
+        finally:
+            S["in_min"] -= 1
         S["njev"] += int(getattr(res, "njev", 0) or 0)
         return res
 
@@ -195,6 +205,13 @@ def install():
 
         return counting
 
+    def answer(lanes):
+        # One twin call per chunk: the gradients beyond its first.
+        if S["in_min"] > 0:
+            S["shared"] += len(lanes) - 1
+        return orig_answer(lanes)
+
+    LS._evaluate_chunk = answer
     OPT.HeatPumpOptimizer._comfort_terms = ct
     OPT.HeatPumpOptimizer._cost_terms_batch = ctb
     TM.ThermalModel.simulate_trajectory_batch = batch
@@ -212,7 +229,7 @@ def arm(name, price_profile):
     proc = time.process_time() - p0
     thr = time.thread_time() - t0
     njev = S["njev"] or 1
-    batched_calls = S["ctb_calls"] + S["memo_hits"]
+    batched_calls = S["ctb_calls"] + S["shared"] + S["memo_hits"]
     batched_rows = S["batch_rows"] + S["memo_rows"]
     C.result(f"{name}.comfort_terms_calls_per_solve", S["ct_calls"], "calls")
     C.result(f"{name}.comfort_terms_calls_per_gradient",

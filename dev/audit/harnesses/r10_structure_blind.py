@@ -9,6 +9,7 @@ Every arm drives the production ``tests/structure.py:measure`` of ``--structure`
 
   null           the unchanged tree, measured twice: every key equal
                  (``null_keys_moved``).
+
   move           the planted move: the first coordinator method of exactly
                  ``MOVE_LOC`` lines that only ``self.<name>(`` calls reach is
                  cut out of the class verbatim into a module-level
@@ -17,19 +18,23 @@ Every arm drives the production ``tests/structure.py:measure`` of ``--structure`
                  improved, so a class row must not fall
                  (``move_class_excess_delta``; ``move_max_class_loc_delta`` is
                  the same move read by the largest-class row).
+
   merge          the same method duplicated in the class as ``_r10copy``
                  (called beside it) is the base; merging the copy back away is
                  a de-duplication, which a class row must price
                  (``merge_class_excess_delta``).
+
   six            D7-s3-01's six members: how many the census measures dead
                  (``six_measured_dead``), how many it can only keep by name
                  (``six_name_kept``), how many the source no longer defines
-                 (``six_deleted``); the perturbation feeds one load the
+                 (``six_deleted``). The perturbation feeds one load the
                  source types to ``Cusum`` and the count must fall by one
                  (``six_measured_dead_with_a_typed_cusum_reset``).
+
   second         1201 lines of called, CC-1 code in ``HeatPumpOptimizer``,
                  the second-largest class: D7-s1-01's arm
                  (``second_keys_moved``, the keys that rose).
+
   separation     ``HA_ENTITY_METHODS``' key, member by member (``fixer.md``
                  step 14): which such members the entity rule covers
                  (``entity_members_keyed``) and which share the name on a class
@@ -45,25 +50,26 @@ working tree: the census arm is read on the merge base's package, where the
 four members this fix deletes still stand.
 
 Expected, fix-head structure.py on the merge base's package (--package-ref MB):
-  RESULT null_keys_moved=0 count
-  RESULT move_class_excess_delta=0 lines
-  RESULT move_max_class_loc_delta=-12 lines
-  RESULT merge_class_excess_delta=-12 lines
-  RESULT second_keys_moved=1 count
-  RESULT six_measured_dead=4 count
-  RESULT six_name_kept=2 count
-  RESULT six_deleted=0 count
-  RESULT six_measured_dead_with_a_typed_cusum_reset=3 count
-  RESULT name_kept=39 count
-  RESULT dead_methods=4 count
-  RESULT entity_members_keyed=21 count
-  RESULT same_name_not_keyed=2 count
+    RESULT null_keys_moved=0 count
+    RESULT move_class_excess_delta=0 lines
+    RESULT move_max_class_loc_delta=-12 lines
+    RESULT merge_class_excess_delta=-12 lines
+    RESULT second_keys_moved=1 count
+    RESULT six_measured_dead=4 count
+    RESULT six_name_kept=2 count
+    RESULT six_deleted=0 count
+    RESULT six_measured_dead_with_a_typed_cusum_reset=3 count
+    RESULT name_kept=39 count
+    RESULT dead_methods=4 count
+    RESULT entity_members_keyed=21 count
+    RESULT same_name_not_keyed=2 count
+
 On the fix head's own tree the four it measures dead are deleted: six_measured_dead=0,
 six_name_kept=2, six_deleted=4. The merge base's structure.py on the merge base's
-package (``--structure`` a base copy, no class_excess_loc row):
-move_class_excess_delta and merge_class_excess_delta print ``absent``,
+package (``--structure`` a base copy, no class_excess_loc row) prints
+move_class_excess_delta and merge_class_excess_delta as ``absent``,
 second_keys_moved=0, six_measured_dead=0, six_name_kept=6 -- and name_kept=153,
-dead_methods=0: the base prices neither the second class nor a merge apart from a
+dead_methods=0. Thus the base prices neither the second class nor a merge apart from a
 move, and measures none of the six.
 The base has no ``HA_ENTITY_METHODS``: separation prints ``absent`` for both.
 Perturbation: in ``class_excess`` drop ``loc += helper_loc`` -> the move arm

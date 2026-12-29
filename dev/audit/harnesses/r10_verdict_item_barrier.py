@@ -12,13 +12,17 @@ four forms; the metric is the count of finding items not routed (unrouted
 or a bad destination) under carry_audit.audit():
 
   verbatim  the comment as posted.
+
   evidence  the same text with `## Evidence` after its first line: every
             paragraph moved, none edited.
+
   reshaped  the format cloud_dispatch.py now asks for: each item that hands
             something on (LIFT below) lifted, as written, to `## Findings`
             with its own `Carry:`; the rest under `## Evidence`.
+
   planted   reshaped plus one Evidence bullet stating a defect and deferring
             it -- the null control: a heading smuggles nothing.
+
   attack    reshaped plus one Evidence bullet whose defect shares its sentence
             with a check that is not a required one: the carve-out frees the
             check's clause, never its sentence.
@@ -26,17 +30,19 @@ or a bad destination) under carry_audit.audit():
   RESULT v<pr>_<form>=<n not routed>
 
 EXPECTED RESULT (head of r10-verdict-item-barrier):
-  RESULT v2513_verbatim=1 RESULT v2544_verbatim=1 RESULT v2547_verbatim=1
-  RESULT v2513_evidence=1 RESULT v2544_evidence=1 RESULT v2547_evidence=1
-  RESULT v2513_reshaped=0 RESULT v2544_reshaped=0 RESULT v2547_reshaped=0
-  RESULT v2513_planted=1 RESULT v2544_planted=1 RESULT v2547_planted=1
-  RESULT v2513_attack=1 RESULT v2544_attack=1 RESULT v2547_attack=1
+
+    RESULT v2513_verbatim=1 RESULT v2544_verbatim=1 RESULT v2547_verbatim=1
+    RESULT v2513_evidence=1 RESULT v2544_evidence=1 RESULT v2547_evidence=1
+    RESULT v2513_reshaped=0 RESULT v2544_reshaped=0 RESULT v2547_reshaped=0
+    RESULT v2513_planted=1 RESULT v2544_planted=1 RESULT v2547_planted=1
+    RESULT v2513_attack=1 RESULT v2544_attack=1 RESULT v2547_attack=1
+
 At the merge base (289426c1f) the reshaped forms read 0, 1, 0 and the planted
 1, 2, 1: #2544's CI paragraph ("does not block the PR") is refused under any
 heading. At the head the evidence forms still refuse #2513 and #2547 (their
 own deferral: "noted for a later tightening", "advisory") and #2544 (a
-post-merge check that "still has to be done", which the base never flagged):
-what moves to `## Evidence` unedited is caught wherever it hands something on.
+post-merge check that "still has to be done", which the base never flagged).
+What moves to `## Evidence` unedited is caught wherever it hands something on.
 The attack forms read 0, 0, 0 at 90788b1e5, whose carve-out freed its whole
 sentence; 1, 2, 1 at the base (#2544 as planted) and 1, 1, 1 at the head.
 
@@ -48,7 +54,9 @@ sentence; 1, 2, 1 at the base (#2544 as planted) and 1, 1, 1 at the head.
 and renames every heading of each `Fix review:` verdict `## Evidence`, one
 inserted after the first line: the adversarial reading of the new heading.
 It prints each item still read as a finding, and
-  RESULT whatif_verdicts=<n> whatif_flagged=<n items read as findings>
+
+    RESULT whatif_verdicts=<n> whatif_flagged=<n items read as findings>
+
 Run at the base and the head over one corpus, the items flagged at the base
 and not at the head are what the heading frees.
 """

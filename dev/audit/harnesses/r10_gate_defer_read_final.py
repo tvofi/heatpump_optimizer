@@ -4,7 +4,7 @@
 Root-cause seat harness (dev/audit/rca/r10-gate-defer-read-final.md). #3287 (5c1fa41fb) made a
 deferring gate publish its red at once ("run(s) [...] at this head are still being judged; their
 gate decides") and left the re-judging to gate-sweep.yml's settle. This census scores the recorded
-gate jobs of the named pull requests: one row per deferral red, the gate program that published it
+gate jobs of the named pull requests. It writes one row per deferral red, the gate program that published it
 (the `programs restored from <sha>` line), when its deciding run concluded, and when a gate at the
 same head next concluded success.
 
@@ -17,9 +17,9 @@ Arms:
                            `waiting` when it does not, `unpinned` with no pin line;
                          - decider_done: for each run the red names, the end of its first
                            attempt ending at or after the red's gate started (an attempt ends at
-                           the later of its last non-gate job and its gate job), the latest of
+                           the later of its last non-gate job and its gate job). It takes the latest of
                            those, with that attempt's gate conclusion (cancelled: the decider
-                           never decided); unknown when a named run is not recorded;
+                           never decided). Value `unknown` applies when a named run is not recorded;
                          - green_at: the earliest `gate` attempt at the same head sha, in any run,
                            that concluded success after the red completed;
                          - red_min: green_at minus the red's completed_at, the minutes the
@@ -31,55 +31,60 @@ Arms:
                          - by: who started the green attempt, known only when it is its run's
                            latest attempt (the listing carries one triggering_actor per run).
                          Exit 1 when the fixture is malformed; the census itself has no verdict.
+
   loop [--ci DIR]        replays the fixture's `loop_scene` (#3274 head 4f8ab965: one code and two
                          edit runs, every gate red on `tests / closures`, a content red, each run
-                         re-run by github-actions[bot] to attempt 44 of sweep.py's ATTEMPT_CAP 45)
-                         through DIR's sweep.undecided() (default: this tree's tools/ci). For each
+                         re-run by github-actions[bot] to attempt 44 of sweep.py's ATTEMPT_CAP 45).
+                         It runs through DIR's sweep.undecided() (default: this tree's tools/ci). For each
                          actual re-run (attempt k >= 2 of run Y, starting at S), the sweep that
                          fired it read Y's previous gate beside the other runs' attempts that had
-                         ended by S; the arm asks undecided() whether Y's gate deferred to them
-                         (predicted re-run) twice: on the jobs as listed, and with every job of
+                         ended by S. The arm asks undecided() whether Y's gate deferred to them
+                         (predicted re-run) twice. It runs on the jobs as listed, and with every job of
                          conclusion `skipped` dropped (the null control: the runs' real work had
-                         finished long before every re-run). Prints RESULT reruns, predicted_listed,
-                         predicted_without_skipped
+                         finished long before every re-run). It prints RESULT reruns, predicted_listed,
+                         predicted_without_skipped.
+
   selftest               runs census and loop on the committed fixture and compares every RESULT
-                         the EXPECTED RESULT block below names; then two null controls: the
+                         the EXPECTED RESULT block below names. Two null controls follow: the
                          fixture with every deferral line erased scores deferral_reds=0, and a
                          loop replay with every skipped job dropped predicts fewer re-runs.
                          Exit 1 on any difference. Its mutants are r10_gate_defer_read_final_mutants.json:
+
                            python3 -I tools/audit/seat/mutant_run.py --spec <that file> --cmd \
                              "env GIT_DIR=<repo>/.git python3 -I <this file> selftest"
-                         (GIT_DIR: the driver's git-archive copy has no history for the program split)
+
+                         (GIT_DIR: the driver's git-archive copy has no history for the program split.)
+
   heads [--fixture F]    per pull request: heads recorded, heads with a deferral red, and the
                          gate failures that were not deferrals (the null control: such a red is
-                         not counted as a deferral)
+                         not counted as a deferral).
 
 The fixture (default: this file's .json) was recorded through the GitHub REST API's
 actions/workflows/ci.yml/runs?branch=, actions/runs/<id>/jobs?filter=all and
 actions/jobs/<id>/logs (via the GitHub MCP tools, which this seat had in place of gh), for runs
-created 2026-11-07T00:00Z to 2026-11-08T07:00Z; only runs with a re-run attempt or a non-success
+created 2026-11-07T00:00Z to 2026-11-08T07:00Z. Only runs with a re-run attempt or a non-success
 conclusion had their jobs read (an attempt-1 success has no deferral red to score).
 Needs the repository's history for the program split (git merge-base --is-ancestor).
 
 EXPECTED RESULT (fixture as committed; census, then loop at origin/main 73365699a's tools/ci):
-  RESULT deferral_reds=86
-  RESULT heads_with_deferral=43
-  RESULT non_deferral_reds=276
-  RESULT residual_red=18
-  RESULT residual_red_decider_success=0
-  RESULT stale_pin_reds_after_fix=6
-  RESULT stale_pin_reruns_after_fix=2
-  RESULT waiting_red_min_median=31.0
-  RESULT waiting_red_min_max=142.8
-  RESULT waiting_lag_min_max=122.2
-  RESULT waiting_green_by_human=15
-  RESULT at_once_red_min_median=32.2
-  RESULT at_once_red_min_max=54.0
-  RESULT at_once_lag_min_max=35.9
-  RESULT at_once_green_by_human=6
-  RESULT at_once_lag_min_max_decider_success=1.5
-  RESULT predicted_listed=129
-  RESULT predicted_without_skipped=38
+    RESULT deferral_reds=86
+    RESULT heads_with_deferral=43
+    RESULT non_deferral_reds=276
+    RESULT residual_red=18
+    RESULT residual_red_decider_success=0
+    RESULT stale_pin_reds_after_fix=6
+    RESULT stale_pin_reruns_after_fix=2
+    RESULT waiting_red_min_median=31.0
+    RESULT waiting_red_min_max=142.8
+    RESULT waiting_lag_min_max=122.2
+    RESULT waiting_green_by_human=15
+    RESULT at_once_red_min_median=32.2
+    RESULT at_once_red_min_max=54.0
+    RESULT at_once_lag_min_max=35.9
+    RESULT at_once_green_by_human=6
+    RESULT at_once_lag_min_max_decider_success=1.5
+    RESULT predicted_listed=129
+    RESULT predicted_without_skipped=38
 """
 from __future__ import annotations
 
@@ -125,9 +130,9 @@ def load(path):
 
 
 def attempt_end(run, after):
-    """(end, gate conclusion) of the first attempt of <run> that ended at or after <after>: an
-    attempt ends at the later of its last non-gate job and its gate job; an attempt-1 success whose
-    jobs were not read ends at the run's updated_at."""
+    """(end, gate conclusion) of the first attempt of <run> that ended at or after <after>.
+    An attempt ends at the later of its last non-gate job and its gate job. An attempt-1 success
+    whose jobs were not read ends at the run's updated_at."""
     ends = []
     for a, t in (run.get("work_done_at") or {}).items():
         gs = [g for g in run["gate"] if str(g["run_attempt"]) == str(a)]

@@ -3,10 +3,10 @@ machine whose solver lands in basins no table has recorded?
 
 Metric: the number of the fifty-one sweep scenarios the tree's own
 solver-work rule JUDGES (as opposed to exempts), when the multi-start
-cohort lands in a basin the committed table does not hold -- which is what
-CI run 33841375106 observed, and what made main red. Reported as
-`covered`, against the tree's own floor (`floor`), plus `fires`, 1 when the
-tree's coverage check would fail.
+cohort lands in a basin the committed table omits. That is what CI run
+33841375106 observed, and what made main red. Reported as `covered`, against
+the tree's own floor (`floor`), plus `fires`, 1 when the tree's coverage
+check would fail.
 
 The same observation set is put to whichever shape the tree under test
 has, driving that tree's PRODUCTION symbols and never re-implementing the
@@ -22,10 +22,9 @@ arithmetic:
 Both are given the identical event -- the 22 bimodal scenarios solved into
 a third basin -- because the two shapes differ only in what they compare
 that event against. The perturbation is applied to the OBJECTIVE, which is
-exactly what a different CPU model and BLAS kernel do to a multi-start
-solve; the size, 1e-3 relative, sits inside the 4.41e-5 to 2.24e-3 band of
-the fifteen genuine basin changes executed for #346 and three orders above
-same-basin float drift.
+exactly what a different CPU model and BLAS kernel do to a multi-start solve.
+Its 1e-3 relative size sits inside the 4.41e-5 to 2.24e-3 band of the
+fifteen genuine basin changes from #346 and three orders above float drift.
 
 Section 2 stops simulating and moves the real hardware's decision: one
 scenario is solved twice through the production symbol
@@ -147,11 +146,11 @@ def observation(flip_cohort: bool) -> tuple[dict, dict]:
 def covered(evals: dict, objective: dict) -> int:
     """How many scenarios this tree's rule JUDGES, on that observation.
 
-    Each branch calls the tree's own production symbol. The
-    captured-baseline shape is handed the baseline the same runner would
-    have produced from the unchanged merge base -- the same objectives,
-    because one environment cannot disagree with itself about a basin --
-    which is the entire difference between the two shapes.
+    Each branch calls the tree's own production symbol. The captured-baseline
+    shape receives the baseline the same runner would produce from the
+    unchanged merge base (same objectives, since one environment agrees with
+    itself about a basin). That is the entire difference between the two
+    shapes.
     """
     if SHAPE == "captured-baseline":
         baseline = {

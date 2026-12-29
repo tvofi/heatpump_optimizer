@@ -223,10 +223,14 @@ class Probe:
             raise Refuse(f"push {short}: {err[:200]}")
         return "ok"
 
-    def do_dispatch(self, workflow: str, ref: str, inputs: dict) -> str:
-        short = probe_ref(ref)
+    @staticmethod
+    def _check_workflow(workflow: str) -> None:
         if not re.match(r"^[A-Za-z0-9._-]+\.ya?ml$|^[0-9]+$", workflow):
             raise Refuse("workflow must be a file name or numeric id")
+
+    def do_dispatch(self, workflow: str, ref: str, inputs: dict) -> str:
+        short = probe_ref(ref)
+        self._check_workflow(workflow)
         return self.write("dispatch", f"{workflow}@{short}", "POST",
                           self.r(f"actions/workflows/{workflow}/dispatches"),
                           {"ref": short, "inputs": inputs})
@@ -303,8 +307,7 @@ class Probe:
                           {"state": "dismissed", "dismissed_reason": reason, "dismissed_comment": comment})
 
     def do_workflow_disable(self, workflow: str) -> str:
-        if not re.match(r"^[A-Za-z0-9._-]+\.ya?ml$|^[0-9]+$", workflow):
-            raise Refuse("workflow must be a file name or numeric id")
+        self._check_workflow(workflow)
         return self.write("workflow-disable", workflow, "PUT", self.r(f"actions/workflows/{workflow}/disable"))
 
     @staticmethod
@@ -615,6 +618,17 @@ def self_test() -> int:
             ck("null: a clean commit above the same base lands", refused(p.do_push, "ci-probe/y", cl) is None)
             for bad in ("main", "probe/foo", "handoff/x", "ci-probe/", "ci-probe/../main", "refs/heads/main", "ci-probe", "xci-probe/a"):
                 ck(f"push refuses {bad}", refused(p.do_push, bad, head))
+            from unittest import mock
+            with mock.patch.object(ref_privacy, "published", side_effect=RuntimeError("boom")):
+                ck("push refuses when commit range is unreadable",
+                   "could not read the commits" in (refused(p.do_push, "ci-probe/unread", cl) or ""))
+            p_fail = Probe(REPO, log, False, api=Fake(), remote="origin", push=lambda r, s, sh: (1, "rejected"))
+            ck("push refuses when git push fails",
+               refused(p_fail.do_push, "ci-probe/fail", cl) == "push ci-probe/fail: rejected")
+            ck("dispatch refuses non-file workflow",
+               refused(p.do_dispatch, "../x.yml", "ci-probe/a", {}) == "workflow must be a file name or numeric id")
+            ck("dispatch refuses malformed -f flag",
+               refused(run, build_parser().parse_args(["--repo", REPO, "--log", str(log), "dispatch", "tests.yml", "--ref", "ci-probe/a", "-f", "bad"]), p) == "-f takes k=v")
         finally:
             os.chdir(cwd)
         heads = _git(bare, "for-each-ref", "--format=%(refname)", "refs/heads", env=env).split()

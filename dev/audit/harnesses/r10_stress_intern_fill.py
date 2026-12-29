@@ -15,25 +15,30 @@ that tree's own tests/stress.py; nothing is re-implemented but the fill.
 
   probes TREE REPS LABEL...   the tree's own --memory-probe, REPS times each:
       RESULT probes label=<l> traced_mib=<a,b,...>
+
   edge TREE LABEL SHORT       stress imported, the table filled SHORT slots
       short of its rebuild (counted in a forked child sharing the table),
-      then the tree's own _memory_probe_main -- so the fill lands before
+      then the tree's own _memory_probe_main. The fill thus lands before
       whatever the tree does before its traced window:
       RESULT edge label=<l> short=<k> interns_to_rebuild=<n> traced_mib=<x>
+
   count TREE LABEL            slots one untraced solve consumes (forked
       counts before and after build_case):
       RESULT count label=<l> slots=<n>
+
   rss TREE LABEL...           the tree's empty probe and probes:
       RESULT rss label=<l> baseline_mib=<b> probe_mib=<p> attrib_mib=<a>
+
   replay TREE FIXTURE         slots each traced (memory) cycle of
       tests/replay.py --one FIXTURE consumes, forked counts around it:
       RESULT replay fixture=<f> memory_cycles=<n> slots=<sorted set> total=<t>
 
 EXPECTED RESULT (cloud seat, merge base 9b1bb58db7 vs this head):
-  edge typical_slab/shoulder 1: base traced_mib ~5.7, head ~2.06 (null
-      control: SHORT 50 reads ~2.06 at both ends)
-  probes: the same readings at both ends, 2.05-2.07 typical_slab/shoulder
-  replay synthetic-dhw-only.json: slots={0} at both ends
+    edge typical_slab/shoulder 1: base traced_mib ~5.7, head ~2.06 (null
+        control: SHORT 50 reads ~2.06 at both ends)
+    probes: the same readings at both ends, 2.05-2.07 typical_slab/shoulder
+    replay synthetic-dhw-only.json: slots={0} at both ends
+
 Null control: edge with a large SHORT; the bare probe of `probes`.
 Perturbation: SHORT 1, which a solve that interns at all crosses.
 """

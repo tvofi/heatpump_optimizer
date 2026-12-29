@@ -6,9 +6,9 @@
     python3 -I tools/audit/seat/shell_hazard.py --self-test
 
 WHY. Linux CI cannot see a host-dependent or input-size-dependent shell hazard,
-and each reached a later, dearer gate: BSD `wc` pads its count (macOS), so a raw
+and each reached a later, dearer gate. BSD `wc` pads its count (macOS), so a raw
 `wc -l` compared as a string fails only on the operator's seat -- three
-`prepr.sh --self-test` failures in round 10 (R10-RCA-PREPR-DARWIN-SELFTEST); a
+`prepr.sh --self-test` failures in round 10 (R10-RCA-PREPR-DARWIN-SELFTEST). A
 pipe into an early-exit reader under `pipefail` kills its writer with SIGPIPE
 only once the writer outgrows the pipe buffer (R10-RCA-FAMILY-PIPEFAIL-SIGPIPE,
 `app_approve.sh`'s carry-tip read). `--base` judges the lines a branch ADDS;
@@ -38,6 +38,7 @@ THE RULES, one per non-comment line:
               here-string, `grep -q PAT <<<"$x"`. A line ending `|| true`, or
               carrying `# pipe-small: <reason>` (the writer cannot outgrow a
               pipe buffer), passes.
+
   sed-inplace `sed -i` with no suffix attached (`sed -i EXPR`, `-Ei`, `-i ''`,
               `--in-place`): GNU and BSD sed disagree on the next word. Repair:
               `sed -i.bak ... && rm -f <file>.bak`.

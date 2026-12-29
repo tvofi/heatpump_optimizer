@@ -8,47 +8,55 @@ To measure a baseline, export it first and point --ci at its tools/ci:
 
     git archive <sha> tools/ci tools/pr | tar -x -C "$D" && python3 ... --ci "$D/tools/ci"
 
-A discrete-event replay with a simulated clock: each run is a thread whose
+A discrete-event replay with a simulated clock. Each run is a thread whose
 `prelude.outputs` (the non-code wait, whatever it is called in that tree) and
 `gate.judge` read a fake Actions API over the shared state and sleep on the
-simulated clock; one thread runs at a time, so a replay is deterministic.
+simulated clock. One thread runs at a time, so a replay is deterministic.
 `judge` gets the clock only where its signature takes `sleep`/`now`. Where the
 tree has `tools/ci/sweep.py`, every run's completion starts that tree's sweep
 on the same clock (gate-sweep.yml's trigger), and each re-run it posts re-judges
 that run's gate (marked `sweep` below).
 
 Scenarios:
+
   2754      PR #2754 at 8c409800: an edit run (40119473491) and a code run
             (40119473870) created the same second, the edit run numbered lower,
             and a review run (40119483652) 7 s later. Prelude starts and unit
             spans are the jobs API's for those runs (2026-10-24); the code run's
             unit span is an ESTIMATE (its gate had not started at read time).
             --edit-s replaces the edit run's measured 518 s body-unit span.
+
   2754-red  the same, with the code run's `tests / closures` red: the null
             for masking (every published verdict must be red).
+
   pair      two code runs whose gates start in the same second, each listed by
             the jobs API 5 s after it starts: the simultaneous-completion shape.
+
   cascade   three completed runs whose gates went red deferring, a queued review
             run (the decider), and a re-run of the oldest run's gate (#2748).
+
   editcode  2754 without its review run: the edit run, numbered lower, is the
             decider, so a code gate expiring at the bound (--edit-s past 740)
             is red on the HIGHER id (#2770 round-1 review).
+
   single    one code run alone at the head: the null (no wait, no red).
+
   prelude   a deferring edit run (C3: its prelude left `pr-contract` to the
             unfinished code run) at its gate, the code run done, and a later
             edit run whose prelude waits on it (#3246 review): the prelude/gate
             seam. Only this scenario lets the runs take the workset their
             prelude returns (`--defer`), so the others replay as recorded.
+
   fixture   r10-gate-busy-defer-2: the RECORDED runs at #3263's head 02e92e7c and
             #3261's head e17fadc1 (tools/ci/fixtures/gate_busy_defer_runs.json, the
             jobs API's timestamps), each logged gate re-judged by this tree's
-            judge() from its `Judge this head` step on; printed beside CI's verdict.
+            judge() from its `Judge this head` step on. It prints beside CI's verdict.
 
-Per scenario it prints every published `gate` verdict with its simulated time,
-then: UNDECIDED-RED (a FAIL whose reason is the deferral), MASKED (a PASS
-published while a real red source exists), DEADLOCK (no gate PASS and no real
-red: nothing at the head ever decides green), and the gates' total wait, all
-over the gates the scenario runs; then RESIDUAL-RED, on a head with no real
+Per scenario it prints every published `gate` verdict with its simulated time.
+It reports UNDECIDED-RED (a FAIL whose reason is the deferral), MASKED (a PASS
+published while a real red source exists), and DEADLOCK (no gate PASS and no real
+red: nothing at the head ever decides green). It also prints the gates' total
+wait, all over the gates the scenario runs. It also prints RESIDUAL-RED: on a head with no real
 red, the runs whose latest gate, after every sweep has converged, is still the
 deferral's red. DEADLOCK also reads yes when a wait cycle formed: a gate slept
 on a run still in its prelude whose wait_sources waits on that gate's run (the

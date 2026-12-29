@@ -8,7 +8,7 @@
   (`update_pr.sh`'s) replaces prepr with pr-contract's two body checks (the
   contract, its red history read with prepr 7c's credential, and
   `carry_audit.py check`) only when the head
-  is the live head plus one commit adding exactly that PR's own open row and
+  is the live head plus one commit adding or modifying exactly that PR's own open row and
   the body is the live one under one new `## Head` note; else prepr runs.
   Every commit the PR adds over a freshly fetched `origin/main`, wherever it
   was first published (a `ci-probe/*` or `handoff/*` ref included), is

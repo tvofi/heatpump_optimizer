@@ -44,15 +44,12 @@ classify). It runs the base's `tests/closure.py`: if that stops early
 (a PR moving a file out of INERT) where `closures` printed UNDER-SCOPED, the
 status is `skip-classifier-disagrees`; any other failed check (PHANTOM, NOT A
 FILE, an INERT pair) is `skip-manual-repair-owed`, so `skip-not-under-scoped` means it passed (#1864). `claims-autofix` never reddens
-(`apply_inherited_claims` has no failure status; `skip-not-inherited` answers
-every unrelated `fast` failure): its summary line is its only signal.
+(`apply_inherited_claims` has no failure status; `skip-not-inherited`,
+`skip-moves-nothing-claimable`, and `skip-cannot-compare` answer unrelated `fast`
+failures): its summary line is its only signal.
 
-**Three paths still end green unrepaired.**
+**Two paths still end green unrepaired.**
 
-- **A committed phantom.** `check` fails the `closures` job when the committed
-  table lists a path that is not a file (#1310), but the autofix reports no
-  UNDER-SCOPED and stays green: a recording cannot drop a dead path. Repair the
-  table: `python3 tests/closure.py prune`.
 - **The loop guard.** After the bot pushes, the next head's subject is
   `ci: re-record closures`, so `autofix_allowed` refuses *before* classifying:
   a still UNDER-SCOPED run reads `skip-not-allowed`, and no second commit comes.
@@ -65,14 +62,18 @@ every unrelated `fast` failure): its summary line is its only signal.
   `no-copies` and NOT-A-FILE failures fail recordings too, and their closures
   were never stale.
 
+A **committed phantom** (`closure.py check` prints `PHANTOM`, rc 1) exits the
+autofix with `skip-manual-repair-owed` (red); repair the table with `python3 tests/closure.py prune`.
+
 | Failure | Job | Commit subject | Code |
 |---|---|---|---|
 | `UNDER-SCOPED`, INERT READS | `closures-autofix` | `ci: re-record closures` | `closure.apply_under_scoped_recordings` |
 | `INHERITED CLAIMS` | `claims-autofix` | `ci: drop inherited claims` | `env_drift.apply_inherited_claims` |
 | unpinned sites | `mutation-autofix` | `ci: pin killed mutants` | `mutation_table.apply_pins` |
 
-Those subjects are loop guards. The job dispatches `ci.yml -f pr -f base` once;
-a `GITHUB_TOKEN` push's `pull_request` runs are held `action_required`, so the required `gate` and the `tests / *` units are ABSENT at a bot head
+Those subjects are loop guards. On a `GITHUB_TOKEN` push where the approve step
+approved no held run, the job dispatches `ci.yml -f pr -f base` once; a `GITHUB_TOKEN`
+push's `pull_request` runs are held `action_required`, so the required `gate` and the `tests / *` units are ABSENT at a bot head
 until approved: all three jobs approve them (kept until M-3), fail-soft without their
 secrets, when an App push or body edit cures it. Absent is not green (`orchestrator.md` section 11).
 

@@ -1388,7 +1388,7 @@ def self_test() -> int:
     check("justification: a score line with no verdict word is refused",
           justification(JUST.replace(" WORSENS\n", "\n"))[0], False)
 
-    # The figure itself (the #3045 fix review): on the mandated arm, one score
+    # The figure itself (the #3045 fix review): on the mandated arm, the LAST score
     # line of the section must be the figure score.py measures for the head.
     TRUE = "Architecture score: dS +0.0000 NULL"
     PLANT = JUST.replace("dS -0.1234 WORSENS", "dS +0.0012 IMPROVES")

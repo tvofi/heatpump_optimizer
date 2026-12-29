@@ -21,11 +21,10 @@
   "documentation": "https://github.com/tvofi/heatpump_optimizer",
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/tvofi/heatpump_optimizer/issues",
-  "quality_scale": "gold",
+  "quality_scale": "platinum",
   "requirements": [
     "numpy>=1.24.0",
-    "scipy>=1.10.0",
-    "threadpoolctl>=3.5.0"
+    "scipy>=1.10.0"
   ],
-  "version": "11.3.1"
+  "version": "11.3.3"
 }

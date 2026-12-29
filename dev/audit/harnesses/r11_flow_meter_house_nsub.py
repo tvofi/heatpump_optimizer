@@ -11,10 +11,10 @@ opening state; the metered kW is f times the unforced emitter mean, f in
     PYTHONPATH=tests/hastub:custom_components \
         python3 dev/audit/harnesses/r11_flow_meter_house_nsub.py
 
-Columns: buffer L, n_sub, f, the relative error of the published delivered
+Columns: buffer L, n_sub, f, and the relative error of the published delivered
 mean against the metered kW with the correction cap at 0 (one forced pass,
-the approved note's shape) and at the production cap, the passes run, the
-not-converged flag and the shortfall kW. A base without the house keyword
+the approved note's shape). Next come the relative error at the production cap,
+the passes run, the not-converged flag and the shortfall kW. A base without the house keyword
 prints ``NO-KEYWORD`` and exits 0 (nothing to measure there). The null
 control is the 300 L row: n_sub 1, both arms +0.0000.
 

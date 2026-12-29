@@ -34,6 +34,7 @@ const FIELDS = [
   ["name", "text", "Heat Pump Optimizer"],
   ["price_source", "select", "Tibber"],
   ["weather_entity", "select", ""],
+  ["scenario_savings_enabled", "checkbox", ""],
 ];
 
 const CSS = `
@@ -48,6 +49,10 @@ body { margin: 0; background: #f8f8f8; font-family: 'Liberation Sans', Arial,
 h1 { font-size: 22px; font-weight: 400; margin: 16px 0 14px; }
 .desc { color: #616161; font-size: 14px; line-height: 21px; margin: 0 0 20px; }
 label { display: block; font-size: 14px; margin: 0 0 6px; }
+.check-row { display: flex; align-items: center; gap: 10px; margin: 0 0 4px;
+  font-size: 14px; }
+.checkbox { width: 18px; height: 18px; border: 2px solid #727272;
+  border-radius: 3px; flex-shrink: 0; box-sizing: border-box; }
 .box { height: 38px; border: 1px solid #8a8a8a; border-radius: 10px;
   display: flex; align-items: center; padding: 0 12px; font-size: 14px;
   justify-content: space-between; box-sizing: border-box; }
@@ -76,6 +81,13 @@ function page() {
     `<p class="desc">${esc(step.description)}</p>`,
   ];
   for (const [key, kind, value] of FIELDS) {
+    if (kind === "checkbox") {
+      parts.push(
+        `<div class="check-row"><span class="checkbox"></span><span>${esc(step.data[key])}</span></div>` +
+          `<div class="help">${esc(step.data_description[key])}</div>`,
+      );
+      continue;
+    }
     const chev = kind === "select" ? '<span class="chev">&#9662;</span>' : "";
     parts.push(
       `<label>${esc(step.data[key])}</label>` +

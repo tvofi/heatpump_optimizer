@@ -8,10 +8,10 @@
         --pr-state S --self-test
 
 Stateless: the roster arrives through --roster-ref (`git show` of
-`roster_lib.roster_path`'s pick there, or of --roster-path) or --roster-file, the pull-request rows through `gh pr list --json` at run time
-or through --pr-state (a fixture, with --offline, so the self-test needs no
-network and no `gh`). A resume doc that a session hand-writes drifts from the
-roster it summarizes; this regenerates the factual sections instead:
+`roster_lib.roster_path`'s pick there, or of --roster-path) or --roster-file, the pull-request rows
+through `gh pr list --json` at run time. They can come through --pr-state instead (a fixture, with
+--offline, so the self-test needs no network and no `gh`). A resume doc that a session hand-writes
+drifts from the roster it summarizes; this regenerates the factual sections instead:
 
   Roster      -- counters: total, open, done, per-stage counts, wave count.
   Pull requests -- every open PR of the repo: number, head branch, state.

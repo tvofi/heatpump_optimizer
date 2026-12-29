@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_charges.py:shows_a_cycle CMP_BOUND 8a69276e",
+  "killed_by": "tests/features_dhw.py",
+  "old": "        if run >= wanted:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if run > wanted:`) took tests/features_dhw.py from rc=0 failed=0 to rc=1 failed=6."
+}

@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/coordinator.py:_async_learn_splits GUARD_OFF 9cb5f138",
-  "killed_by": "tests/guard_pins.py",
-  "old": "    if (predicted := await _replay_fabric(coord, interval, heat_kw, \"Lower floor loss\")) is None:",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

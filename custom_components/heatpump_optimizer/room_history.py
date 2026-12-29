@@ -2,11 +2,11 @@
 
 Phase 4 (a per-room model) and phase 5 (per-room control) rest on one question
 this module answers from measurement: can a room be modelled apart from the
-others? It keeps, per 30-minute period, each listed room's temperature, target
-and share of samples calling for heat, beside the house's outdoor and floor
-return temperatures, measured power and the share of cycles spent on space
-heating -- and reads that ring into a per-room verdict and one house line, the
-evidence the loop-capacity limit (phase 3b) will be fitted on.
+others? Per 30-minute period it keeps each listed room's temperature, target
+and calling share, beside outdoor and floor return temperatures, measured
+power and the share of cycles spent on space heating. It reads that ring into
+a per-room verdict and one house line, the evidence the loop-capacity limit
+(phase 3b) will be fitted on.
 
 The ring, the row builder, the store document and the report are pure (numpy
 only); ``room_record.py`` keeps one ring per coordinator and its store. Nothing
@@ -277,8 +277,9 @@ def drop_ahead(history: History, now_min: int) -> int:
 # --- the report
 
 def _step_pairs(history: History, column: Sequence[float | None]) -> list[tuple[int, int]]:
-    """Successive rows both holding ``column``, outdoor and the first row's calling share,
-    at most :data:`PAIR_GAP_MIN` apart: a 60-minute entry's pairs skip its null rows."""
+    """Successive rows both holding ``column`` and outdoor, at most
+    :data:`PAIR_GAP_MIN` apart (caller :func:`separability` checks the first
+    row's calling share): a 60-minute entry's pairs skip its null rows."""
     outdoor = history.house["outdoor"]
     rows = [i for i, v in enumerate(column) if v is not None and outdoor[i] is not None]
     return [(i, j) for i, j in zip(rows, rows[1:])
@@ -306,9 +307,11 @@ def _scaled(column: Sequence[float | None]) -> np.ndarray:
 
 
 def correlations(calls: Mapping[str, np.ndarray]) -> np.ndarray:
-    """|r| of every pair of rooms' calling shares over the rows both hold, NaN
-    where fewer than three rows are common or a share does not move there; 0 x 0
-    with no room, which a reshape to ``(0, -1)`` cannot infer (#4360)."""
+    """|r| of every pair of rooms' calling shares over the rows both hold.
+
+    NaN where fewer than three rows are common or a share does not move there.
+    Returns 0 x 0 with no room, which a reshape to ``(0, -1)`` cannot infer
+    (#4360)."""
     if not calls:
         return np.empty((0, 0))
     held = np.array([~np.isnan(c) for c in calls.values()], dtype=float).reshape(len(calls), -1)

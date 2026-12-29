@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:ThermalParameters.emitter_design_delta_t_floored RETURN_DEL d58d2b17",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        return self.emitter_design_delta_t if self.emitter_design_delta_t > 1.0 else 1.0",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

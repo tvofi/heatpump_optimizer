@@ -17,7 +17,7 @@ import json as _fl_json
 import pathlib as _fl_pathlib
 import sys
 
-from harness import FakeEntry, FakeHass, FakeState, Results
+from harness import record_owner, LEARNERS_CODE, learners_of, FakeEntry, FakeHass, FakeState, Results
 from harness import ha_setup_entry as _fl_setup_entry, ha_unload_entry as _fl_unload_entry
 
 import heatpump_optimizer as _fl_integ
@@ -273,7 +273,7 @@ R.check("a stove's heat handed in per group stays in its group; handed in for ot
         repr(_br_kw))
 _br_idle = _br_zg.zone_arrays((_br_slab, _br_replace(_br_rads, emitter_share=0.0)))
 with _br_np.errstate(all="raise"):
-    _br_direct = _br_say(_br_zp._unvalved_flows, _br_house, _br_idle, (0.5, 45.0, 0.0), _br_np.array([[24.0, 20.0]]),
+    _br_direct = _br_say(_br_zp._unvalved_flows, _br_house, _br_idle, _br_vs.StepLimits(0.5, 45.0, 0.0, -_br_math.inf), _br_np.array([[24.0, 20.0]]),
                          _br_np.array([45.0]), None, _br_np.array([2.0]), _br_zp._Step(0.0, 0.0, 35.0, None), 0.25)
 R.check("a group whose emitter takes no share gets no heat and stops no other group's",
         isinstance(_br_direct, tuple) and _br_direct[0].tolist() == [[2.0, 0.0]], repr(_br_direct))
@@ -371,10 +371,10 @@ _br_table("the hot water's cost is restated only with a surplus, a hot-water pla
 def _br_closed(minutes):
     """The interval a coordinator closes ``minutes`` after its last sample, hours; None: refused."""
     coord = _r9f13_make(f"br_closed_{minutes}")[2]
-    coord._last_house_sample, coord._last_house_sample_time = _br_tm.ThermalState(), _br_min(-minutes)
+    learners_of(coord)._last_house_sample, learners_of(coord)._last_house_sample_time = _br_tm.ThermalState(), _br_min(-minutes)
     _fh_dt.freeze(_R9F13_NOW)
     try:
-        got = coord._close_fabric_interval()
+        got = learners_of(coord)._close_interval()
         return None if got is None else _br_round(got.dt_h)
     finally:
         _fh_dt.freeze(None)
@@ -785,7 +785,7 @@ _br_table("a descent is run once for one objective, start and bound arguments, e
 
 
 def _br_gap(capped, uncapped, baseline, end_cost=0.0, held_over=-4.0):
-    held = SimpleNamespace(model=None, config=SimpleNamespace(target_temp=21.0),
+    held = SimpleNamespace(model=None, target=21.0, config=SimpleNamespace(dt_hours=0.25),
                            _deferred_energy_cost=lambda *_args, caps, **_kw: uncapped if caps is None else capped)
     owner = next(cls for cls in vars(_br_opt).values() if isinstance(cls, type) and "_start_gap_cost" in vars(cls))
     with _BrSwap(_br_opt, _held_reference=lambda *_args: None):
@@ -855,7 +855,7 @@ _br_table("a run's answer is shared only where it takes its gradient from the ba
 def _br_replans(space_kw, dhw_kw, derate=0.3):
     """How often a hot-water plan is made again beside ``space_kw``, with room to spare in every step."""
     built = []
-    held = SimpleNamespace(_space_avail=None, _dhw_requirement=None, _combi_dhw_fraction=None, model=SimpleNamespace(
+    held = SimpleNamespace(_space_avail=None, _dhw_requirement=None, model=SimpleNamespace(
         params=SimpleNamespace(cop_partload_derate=derate, dhw_store=SimpleNamespace(combi=False))))
     owner = next(cls for cls in vars(_br_opt).values() if isinstance(cls, type) and "_co_optimize" in vars(cls))
     dhw = _br_np.array([dhw_kw])
@@ -892,7 +892,7 @@ _br_table("the house's two floors are the first two groups, the only one twice",
 
 def _br_unvalved(limits):
     """Whether 9 kW at two groups arrives whole, and whether some is refused."""
-    got = _br_zp._unvalved_flows(_br_house, _br_arrays, limits, _br_np.full((1, 2), 30.0), _br_np.array([45.0]), None, _br_np.array([9.0]),
+    got = _br_zp._unvalved_flows(_br_house, _br_arrays, limits and _br_vs.StepLimits(*limits, need_c=-_br_math.inf), _br_np.full((1, 2), 30.0), _br_np.array([45.0]), None, _br_np.array([9.0]),
                                  _br_zp._Step(0.0, 0.0, 40.0, None), 0.25)
     return bool(abs(got.emitter_kw.sum() - 9.0) < 1e-9), bool(_br_np.any(_br_np.asarray(got.refused) > 0.0))
 
@@ -1439,8 +1439,8 @@ def _ba_old(basis):
 
 
 # The basis is a figure in the users' stores: this row moves only with a new one.
-_br_table("a stored month of the fifth reference states its saving, and one of any other is of an old basis",
-          _ba_old, ((5.0,), False), ((4.0,), True), ((6.0,), True))
+_br_table("a stored month of the sixth reference states its saving, and one of any other is of an old basis",
+          _ba_old, ((6.0,), False), ((5.0,), True), ((7.0,), True))
 
 
 def _ba_memo(share):
@@ -2839,7 +2839,7 @@ _CR_SILENT_SEAMS = [  # D1-s3-07's seven, and the evidence fallbacks D1-s3-07's 
     ("coordinator.py", "_record_accuracy"), ("coordinator.py", "_capture_diagnosis_inputs"),
     ("coordinator.py", "of"), ("diagnostics.py", "_coordinator_snapshot"),
     ("diagnostics.py", "_never_breaks"), ("optimizer.py", "_lbfgsb_restart"),
-    ("coordinator.py", "_stored_fuse_advisor"), ("coordinator.py", "_track_curve_comfort"),
+    ("coordinator.py", "_stored_fuse_advisor"), ("thermal_learning.py", "track_comfort"),
     ("optimizer.py", "_solver_status"),
     ("config_flow.py", "_omit_unstored_computed"),
     ("config_flow.py", "_prefilled_values"), ("diagnosis.py", "attribute"),
@@ -3262,8 +3262,8 @@ R.check(
     "fabric: the coordinator holds the module's own objects, not copies",
     _fab_coord.house_loss_converged is _fab.house_loss_converged
     and _fab_coord._house_loss_terms is _fab.house_loss_terms
-    and _fab_coord._zone_capacity is _fab.zone_capacity
-    and _fab_coord._learned_zone_temperature is _fab.learned_zone_temperature
+    and LEARNERS_CODE._zone_capacity is _fab.zone_capacity
+    and LEARNERS_CODE._learned_zone_temperature is _fab.learned_zone_temperature
     and _fab.HOUSE_LOSS_ALPHA == 0.02
     and _fab.HOUSE_LOSS_MAX_STEP == 0.05
     and not hasattr(_fab_coord, "HOUSE_LOSS_MAX_STEP")
@@ -3451,7 +3451,7 @@ def _fh_cut(frost):
         hass=hass, config={"heat_pump_switch_entity": "switch.hp", "indoor_temp_entity": "sensor.room"},
         mode="auto", plan=None, plan_stale=False, entry_released=False,
         state=SimpleNamespace(outdoor_temperature=0.0), thermal=None, params=None, action={},
-        measured_power_kw=None, disinfecting=False)
+        measured_power_kw=None, disinfecting=False, opt_config=SimpleNamespace(zones=()))
     held = _fh_ec.CutoffState(cycle_end=_SA_T0 + timedelta(hours=1))
     wiring = _fh_ec.CutoffInputs(lambda: inp, _sh_none, _pa_entry(entry_id="fh-cut"), _spawn_on(inp.hass), lambda: frost)
     real_exempt, real_threshold = _fh_ec._exempt, _fh_ec.threshold
@@ -4643,7 +4643,7 @@ def _hs_p4_coord_loop():
     t0 = datetime(2026, 1, 10, 12, 0, tzinfo=timezone.utc)
     c._prices = [{"starts_at": (t0 + timedelta(hours=h)).isoformat(), "total": 1.0, "price": 1.0} for h in range(30)]
     opt = SimpleNamespace(
-        room_temp_trajectory=[21.0] * 97, upper_temp_trajectory=[],
+        room_temp_trajectory=[21.0] * 97, upper_temp_trajectory=[], zone_temps={},
         power_schedule=[1.0] * 96, dhw_power_schedule=[0.0] * 96,
         baseline_power_schedule=[2.0] * 96, baseline_power_kw=2.0,
     )
@@ -4719,7 +4719,7 @@ def _hs_r3_coord(boiler="on", cost=0.5, mode_entity=False):
     c._prices = [{"starts_at": (t0 + timedelta(hours=h)).isoformat(), "total": 2.0, "price": 2.0} for h in range(48)]
     opt = SimpleNamespace(
         timestamps=[t0 + timedelta(minutes=15 * i) for i in range(97)], room_temp_trajectory=[20.5] * 97,
-        slab_temp_trajectory=[21.5] * 97, upper_temp_trajectory=[], power_schedule=[1.0] * 96,
+        slab_temp_trajectory=[21.5] * 97, upper_temp_trajectory=[], zone_temps={}, power_schedule=[1.0] * 96,
         dhw_power_schedule=[0.0] * 96, baseline_power_schedule=[2.5] * 96, baseline_power_kw=2.5)
     opt.sensor_trajectory = _HsMethodType(_HsOptRes.sensor_trajectory, opt)
     opt.zone_trajectories = _HsMethodType(_HsOptRes.zone_trajectories, opt)
@@ -7362,12 +7362,12 @@ def _rm_fold_scale(trace, states, extra_cfg):
             _rm_src.observe_cycle(
                 _rm_src.states_for(c), reader, now, states[i].room_temperature, c._ctx._config, dt_h=dt_h,
             )
-            interval = _rm_cm.FabricInterval(states[i], now - timedelta(minutes=15), now, dt_h, 0.7)
+            interval = LEARNERS_CODE.FabricInterval(states[i], now - timedelta(minutes=15), now, dt_h, 0.7)
             c._current_state = _rm_replace(states[i + 1], outdoor_temperature=-5.0)
-            _rm_aio.run(c._async_learn_house_heat_loss(interval))
+            _rm_aio.run(learners_of(c)._async_learn_house(interval))
         finally:
             _rm_dt.freeze(None)
-    return c._house_heat_loss_scale
+    return learners_of(c).house_heat_loss_scale
 
 
 _rm_fired_trace = _rm_trace(days=7, firing_kwh=40.0, tau_h=10.0, fire_hour=7.0, burn_h=1.5, surface_coeff=0.08)
@@ -7510,10 +7510,10 @@ for _rm_carry_c in (_rm_c2_nolo, _rm_c2_nolo_cold):
     _rm_carry_c._current_state = _rm_replace(_RM_STATE, lower_floor_temperature=21.0)
     _rm_dt.freeze(_RM_T1 - timedelta(hours=0.25))
     try:
-        _rm_carry_c._close_fabric_interval()
+        learners_of(_rm_carry_c)._close_interval()
     finally:
         _rm_dt.freeze(None)
-    _rm_at(_rm_carry_c, lambda _c=_rm_carry_c: _rm_aio.run(_rm_cm._closed_carrying_lower_zone(_c)))
+    _rm_at(_rm_carry_c, lambda _c=_rm_carry_c: _rm_aio.run(learners_of(_c)._closed_interval()))
 R.check(
     "payload view exists only when configured; baseline excludes room source (D4); no-indoor stays not_configured; #4252 carry carries room flux",
     "room_sources" not in _rm_d_null and "room_sources" in _rm_d_cfg
@@ -7521,8 +7521,8 @@ R.check(
     and _rm_res_fired.baseline_cost == _rm_mod_res_base.baseline_cost
     and _rm_res_fired.predicted_savings > _rm_mod_res_base.predicted_savings
     and _rm_lr_unread(_rm_no_in._ctx._config).startswith("not_configured")
-    and _rm_c2_nolo._last_house_sample.lower_floor_temperature > _rm_c2_nolo_cold._last_house_sample.lower_floor_temperature,
-    f"lo_warm={_rm_c2_nolo._last_house_sample.lower_floor_temperature:.4f} lo_cold={_rm_c2_nolo_cold._last_house_sample.lower_floor_temperature:.4f}",
+    and learners_of(_rm_c2_nolo)._last_house_sample.lower_floor_temperature > learners_of(_rm_c2_nolo_cold)._last_house_sample.lower_floor_temperature,
+    f"lo_warm={learners_of(_rm_c2_nolo)._last_house_sample.lower_floor_temperature:.4f} lo_cold={learners_of(_rm_c2_nolo_cold)._last_house_sample.lower_floor_temperature:.4f}",
 )
 
 from heatpump_optimizer import boost as _rm_boost  # noqa: E402
@@ -9987,6 +9987,219 @@ R.check(
     and {("radiators", "floor"), ("floor", "radiators"), ("floor", "floor"), ("radiators", "radiators")}.issubset(_pv_emitter_pairs),
     f"jacket={_pv_has_jacket} modes={_pv_valve_modes!r} vvc={_pv_has_vvc} cop={_pv_has_cop} emitters={_pv_emitter_pairs!r}",
 )
+# R12-PLANT-CELLS-TAGGING: mechanical two-axis tags, validity partition, and stale-stored-layout fallback.
+from plant_cells import REGIMES as _PV_REGIMES, classify_cell as _pv_classify  # noqa: E402
+from heatpump_optimizer import hybrid_source as _pv_hy, mixing_valve as _pv_mv  # noqa: E402
+from heatpump_optimizer.wood_fuel import wood_furnace_on as _pv_wood_on  # noqa: E402
+
+_pv_cls_bad = []
+_pv_stale_bad = []
+_pv_stale_non_cart = []
+_pv_regimes_seen = set()
+_pv_tags_seen = set()
+_pv_valid_n = 0
+_pv_invalid_n = 0
+_pv_opt_valid_n = 0
+_pv_opt_invalid_n = 0
+for _lbl, _cfg, _st in _pv_cell_setups:
+    _cl = _pv_classify(_cfg, setup=_st)
+    _p = _pv_topo.ThermalParameters.from_config(_cfg)
+    _pv_regimes_seen.add(_cl["regime"])
+    if _cl["regime"] not in _PV_REGIMES or _cl["regime"] != _p.topology_layout:
+        _pv_cls_bad.append(f"{_lbl}: regime={_cl['regime']} want={_p.topology_layout}")
+    _tags = _cl["tags"]
+    if _tags != sorted(set(_tags)) or not _tags:
+        _pv_cls_bad.append(f"{_lbl}: bad tags ordering/emptiness")
+    _stored = _cfg.get(_pv_c.CONF_TOPOLOGY_LAYOUT)
+    _stored_key = str(_stored) if _stored else None
+    _cat = {item["key"]: bool(item["valid"]) for item in _st["catalog"]}
+    _exp_layout_ok = True if _stored_key is None else _cat.get(_stored_key, False)
+    _exp_combi_bad = bool(_cfg.get(_pv_c.CONF_DHW_COMBI_TANK_ENABLED)) and not _p.combi_tank_active
+    _exp_reasons = (["layout_invalid_for_plant"] if not _exp_layout_ok else []) + (["combi_needs_store"] if _exp_combi_bad else [])
+    if _cl["stored_layout"] != _stored_key or _cl["invalid_reasons"] != _exp_reasons or _cl["valid"] != (not _exp_reasons):
+        _pv_cls_bad.append(f"{_lbl}: validity={_cl}")
+    _exp_hy = _pv_hy.refusal(_cfg)
+    _exp_rs = _pv_room_source.refusal(_cfg)
+    _exp_opt_reasons = _exp_reasons + ([_exp_hy] if _exp_hy is not None else []) + sorted(_exp_rs.values())
+    if _cl["hybrid_refusal"] != _exp_hy or _cl["options_invalid_reasons"] != _exp_opt_reasons or _cl["options_valid"] != (not _exp_opt_reasons):
+        _pv_cls_bad.append(f"{_lbl}: options_validity={_cl}")
+    _tag_set = set(_tags)
+    _pv_tags_seen.update(_tag_set)
+    _exp_tags = {
+        "two_zone" if _p.two_zone_enabled else "single_zone",
+        f"buffer_{_pv_plant.buffer_presence(_cfg, _p)}",
+        f"valve_{_p.mixing_valve_mode}",
+    }
+    if _pv_mv.is_throttling(_p.mixing_valve_mode):
+        _exp_tags.add("throttling_valve")
+    if _pv_wood_on(_cfg):
+        _exp_tags.add("wood_furnace")
+    if _p.wood_tank_configured:
+        _exp_tags.add("wood_probe")
+    if _p.two_tank_modelled:
+        _exp_tags.add("two_tank_modelled")
+        if _p.tank_coupling == _pv_c.TANK_COUPLING_JOINED:
+            _exp_tags.add("tanks_joined")
+        if _p.pump_inlet == _pv_c.PUMP_INLET_JOINING_PIPE:
+            _exp_tags.add("inlet_joining_pipe")
+    if _p.dhw_enabled:
+        _exp_tags.add("dhw")
+        if _cfg.get(_pv_plant.CONF_DHW_EXCHANGER) == "jacket" and not _p.combi_tank_active:
+            _exp_tags.add("dhw_jacket")
+    if _cfg.get(_pv_c.CONF_DHW_COMBI_TANK_ENABLED):
+        _exp_tags.add("combi_requested")
+    if _p.combi_tank_active:
+        _exp_tags.add("combi_active")
+    if _p.dhw_wood_coil_enabled:
+        _exp_tags.add("dhw_wood_coil_requested")
+    if _p.dhw_coil_active:
+        _exp_tags.add("dhw_wood_coil")
+    if _cfg.get(_pv_c.CONF_VVC_PUMP_ENTITY):
+        _exp_tags.add("vvc_pump")
+    if _cfg.get(_pv_c.CONF_HYBRID_SOURCE_ENABLED):
+        _exp_tags.add("hybrid_source")
+    if _cfg.get(_pv_c.CONF_PV_ENABLED):
+        _exp_tags.add("pv")
+    if _cfg.get(_pv_c.CONF_HEAT_PUMP_MODE_ENTITY) and not _cfg.get(_pv_c.CONF_NO_COOLING_CIRCUIT):
+        _exp_tags.add("cooling")
+    if any(pt["id"] == "room_heat_source" for pt in _st["plant"]["parts"]):
+        _exp_tags.add("room_heat")
+    if _cfg.get(_pv_c.CONF_HEAT_METER_SEES_DHW):
+        _exp_tags.add("meter_sees_dhw")
+    if _st["plant"]["rooms"]:
+        _exp_tags.add("rooms")
+    if _cfg.get(_pv_c.CONF_COP_ENTITY):
+        _exp_tags.add("cop_sensor")
+    if _p.pump_max_outlet_c is not None:
+        _exp_tags.add("pump_max_outlet")
+    for _place, _emitter in (_st.get("zone_emitters") or {}).items():
+        if _emitter:
+            _exp_tags.add(f"{_place}_{_emitter}")
+    if not _exp_layout_ok:
+        _exp_tags.add("stale_stored_layout")
+    if _exp_combi_bad:
+        _exp_tags.add("combi_needs_store")
+    if _exp_hy is not None:
+        _exp_tags.add("hybrid_refused")
+    if _exp_rs:
+        _exp_tags.add("room_source_refused")
+    _zone_tags = [_t for _t in _tags if _t in ("single_zone", "two_zone")]
+    _buf_tags = [_t for _t in _tags if _t.startswith("buffer_")]
+    _valve_tags = [_t for _t in _tags if _t.startswith("valve_")]
+    if len(_zone_tags) != 1 or len(_buf_tags) != 1 or len(_valve_tags) != 1:
+        _pv_cls_bad.append(f"{_lbl}: non-exclusive zone={_zone_tags} buf={_buf_tags} valve={_valve_tags}")
+    if _tag_set != _exp_tags:
+        _pv_cls_bad.append(f"{_lbl}: tags extra={sorted(_tag_set - _exp_tags)} missing={sorted(_exp_tags - _tag_set)}")
+    if _cl["valid"]:
+        _pv_valid_n += 1
+    else:
+        _pv_invalid_n += 1
+    if _cl["options_valid"]:
+        _pv_opt_valid_n += 1
+    else:
+        _pv_opt_invalid_n += 1
+    if "stale_stored_layout" in _tag_set:
+        _stripped = _pv_topo.describe_setup({k: v for k, v in _cfg.items() if k != _pv_c.CONF_TOPOLOGY_LAYOUT})
+        if _cl["stored_layout"] == _cl["regime"] or any(
+            _st[k] != _stripped[k] for k in ("layout", "two_tank_modelled", "edges", "plant")
+        ):
+            _pv_stale_bad.append(_lbl)
+        if "/zones=" not in _lbl:
+            _pv_stale_non_cart.append(_lbl)
+    elif _stored_key is not None and _cl["stored_layout"] != _cl["regime"]:
+        _pv_stale_bad.append(f"unflagged:{_lbl}")
+_pv_expected_population_tags = {
+    "single_zone", "two_zone",
+    "buffer_absent", "buffer_small", "buffer_pass_through", "buffer_store",
+    "valve_none", "valve_manual", "valve_smart_read", "valve_smart_write",
+    "throttling_valve", "wood_furnace", "wood_probe",
+    "two_tank_modelled", "tanks_joined", "inlet_joining_pipe",
+    "dhw", "dhw_jacket", "combi_requested", "combi_active",
+    "dhw_wood_coil_requested", "dhw_wood_coil",
+    "vvc_pump", "hybrid_source", "pv", "cooling", "room_heat",
+    "meter_sees_dhw", "rooms", "cop_sensor", "pump_max_outlet",
+    "upper_zone_radiators", "upper_zone_floor",
+    "lower_zone_radiators", "lower_zone_floor",
+    "stale_stored_layout", "combi_needs_store", "hybrid_refused",
+}
+R.check(
+    f"R12-PLANT-CELLS-TAGGING: two-axis tags and validity match production predicates across {len(_pv_cell_setups)} cells "
+    f"({_pv_valid_n} valid / {_pv_invalid_n} invalid; options {_pv_opt_valid_n}/{_pv_opt_invalid_n})",
+    not _pv_cls_bad and _pv_regimes_seen == set(_PV_REGIMES)
+    and _pv_expected_population_tags.issubset(_pv_tags_seen)
+    and _pv_valid_n + _pv_invalid_n == len(_pv_cell_setups)
+    and _pv_valid_n > 0 and _pv_invalid_n > 0 and _pv_opt_valid_n <= _pv_valid_n,
+    f"bad={_pv_cls_bad[:4]} missing_pop={sorted(_pv_expected_population_tags - _pv_tags_seen)}",
+)
+_pv_tt_rh = dict(_pv_cell_list)["two tank + room heat"]
+_pv_tt_rh_cls = _pv_classify(_pv_tt_rh)
+R.check(
+    "R12-PLANT-CELLS-TAGGING: two tank + room heat is the sole non-cartesian stale_stored_layout cell and falls back cleanly",
+    not _pv_stale_bad and _pv_stale_non_cart == ["two tank + room heat"]
+    and _pv_tt_rh_cls["stored_layout"] == "two_tank_4way"
+    and _pv_tt_rh_cls["regime"] == "single_tank_valve"
+    and _pv_tt_rh_cls["invalid_reasons"] == ["layout_invalid_for_plant"]
+    and {"stale_stored_layout", "room_heat"}.issubset(_pv_tt_rh_cls["tags"])
+    and "wood_probe" not in _pv_tt_rh_cls["tags"]
+    and "two_tank_modelled" not in _pv_tt_rh_cls["tags"],
+    f"stale_bad={_pv_stale_bad[:3]} non_cart={_pv_stale_non_cart} cls={_pv_tt_rh_cls}",
+)
+# Null control: perturbing a valid cell (dropping wood furnace on two tank, enabling combi without store, or dropping room-source probe) flips validity.
+_pv_null_base = dict(_pv_cell_list)["two tank"]
+_pv_null_stale = _pv_classify({**_pv_null_base, _pv_c.CONF_WOOD_FURNACE_ENABLED: False})
+_pv_null_combi = _pv_classify({_pv_c.CONF_DHW_ENABLED: True, _pv_c.CONF_DHW_COMBI_TANK_ENABLED: True})
+_pv_rs_ok_cfg = dict(_pv_cell_list)["minimal + masonry heater"]
+_pv_rs_ok = _pv_classify(_pv_rs_ok_cfg)
+_pv_rs_bad = _pv_classify({k: v for k, v in _pv_rs_ok_cfg.items() if k != _pv_c.CONF_ROOM_SOURCE_A_SURFACE_ENTITY})
+_pv_empty_layout = _pv_classify({_pv_c.CONF_TOPOLOGY_LAYOUT: ""})
+_pv_rooms_scalar = _pv_classify({_pv_c.CONF_ROOM_TEMPERATURE_ENTITIES: "sensor.r1"})
+_pv_rooms_list = _pv_classify({_pv_c.CONF_ROOM_TEMPERATURE_ENTITIES: ["sensor.r1"]})
+R.check(
+    "R12-PLANT-CELLS-TAGGING null control: wood/combi/hybrid/room_source perturbations flip validity; empty layout and scalar rooms match production",
+    _pv_classify(_pv_null_base)["valid"] is True
+    and _pv_null_stale["valid"] is False and _pv_null_stale["invalid_reasons"] == ["layout_invalid_for_plant"]
+    and _pv_null_combi["valid"] is False and _pv_null_combi["invalid_reasons"] == ["combi_needs_store"]
+    and _pv_classify({**_pv_null_base, _pv_c.CONF_HYBRID_SOURCE_ENABLED: True})["options_valid"] is False
+    and _pv_classify({**_pv_null_base, _pv_c.CONF_HYBRID_SOURCE_ENABLED: True})["valid"] is True
+    and _pv_rs_ok["valid"] is True and _pv_rs_ok["options_valid"] is True
+    and _pv_rs_ok["options_invalid_reasons"] == [] and "room_source_refused" not in _pv_rs_ok["tags"]
+    and _pv_rs_bad["valid"] is True and _pv_rs_bad["invalid_reasons"] == []
+    and _pv_rs_bad["options_valid"] is False
+    and _pv_rs_bad["options_invalid_reasons"] == ["room_source_needs_input"]
+    and "room_source_refused" in _pv_rs_bad["tags"]
+    and _pv_empty_layout["stored_layout"] is None and _pv_empty_layout["valid"] is True
+    and _pv_empty_layout["invalid_reasons"] == [] and "stale_stored_layout" not in _pv_empty_layout["tags"]
+    and "rooms" not in _pv_rooms_scalar["tags"] and "rooms" in _pv_rooms_list["tags"],
+    f"stale={_pv_null_stale} combi={_pv_null_combi} rs_bad={_pv_rs_bad} empty={_pv_empty_layout} rooms_scalar={_pv_rooms_scalar['tags']}",
+)
+# Mutation kills (PR #4959 review): synthetic cells the census population never reaches.
+import contextlib as _pv_ctx, io as _pv_io, json as _pv_json  # noqa: E402
+from unittest import mock as _pv_mock  # noqa: E402
+import plant_cells as _pv_pcm  # noqa: E402
+
+_pv_two_refusals = _pv_classify({
+    _pv_c.CONF_ROOM_SOURCE_A_KIND: "masonry", _pv_c.CONF_ROOM_SOURCE_B_KIND: "masonry",
+    _pv_c.CONF_ROOM_SOURCE_B_SURFACE_ENTITY: "sensor.w", _pv_c.CONF_WOOD_TANK_TOP_ENTITY: "sensor.w",
+})
+_pv_unknown_layout = _pv_classify({_pv_c.CONF_TOPOLOGY_LAYOUT: "no_such_layout"})
+_pv_combi_jacket = _pv_classify({
+    **_pv_pcm.TWO_TANK, _pv_c.CONF_DHW_COMBI_TANK_ENABLED: True, _pv_plant.CONF_DHW_EXCHANGER: "jacket"})
+_pv_no_cool = _pv_classify({_pv_c.CONF_HEAT_PUMP_MODE_ENTITY: "select.m", _pv_c.CONF_NO_COOLING_CIRCUIT: True})
+_pv_combi_no_dhw = _pv_classify({_pv_c.CONF_DHW_COMBI_TANK_ENABLED: True})
+with _pv_mock.patch.object(_pv_pcm, "cells", lambda: iter([("minimal", {})])), _pv_ctx.redirect_stdout(_pv_io.StringIO()) as _pv_out:
+    _pv_pcm.main()
+_pv_main_cls = _pv_json.loads(_pv_out.getvalue())[0]["classification"]
+R.check(
+    "R12-PLANT-CELLS-TAGGING mutation kills: unknown layout is stale, refusals sorted and complete, jacket/cooling/combi tags and main() classification",
+    _pv_unknown_layout["valid"] is False and "stale_stored_layout" in _pv_unknown_layout["tags"]
+    and _pv_unknown_layout["invalid_reasons"] == ["layout_invalid_for_plant"]
+    and _pv_two_refusals["options_invalid_reasons"] == ["room_source_entity_shared", "room_source_needs_input"]
+    and "combi_active" in _pv_combi_jacket["tags"] and "dhw_jacket" not in _pv_combi_jacket["tags"]
+    and "cooling" not in _pv_no_cool["tags"]
+    and "combi_requested" in _pv_combi_no_dhw["tags"] and "dhw" not in _pv_combi_no_dhw["tags"]
+    and _pv_main_cls.get("regime") == "no_valve" and _pv_main_cls.get("valid") is True and bool(_pv_main_cls.get("tags")),
+    f"unknown={_pv_unknown_layout} refusals={_pv_two_refusals['options_invalid_reasons']} combi_jacket={_pv_combi_jacket['tags']} main={_pv_main_cls}",
+)
 _pv_rooms = {
     label: _pv_topo.describe_setup({_pv_c.CONF_ROOM_TEMPERATURE_ENTITIES: value})["plant"]["rooms"]
     for label, value in (("list", ["sensor.r1", "", "sensor.r2"]), ("one", ["sensor.r1"]), ("no list", "sensor.r1"), ("none", None))
@@ -10952,9 +11165,9 @@ R.check("the two floors settle at the valve's top where the older solve puts the
         and _nz_vs.valve_top_equilibrium(_nz_new, _NzS(), 45.0, 0.0, 0.0, 900.0) is None)
 
 
-def _nz_apart_by(dt, valve):
-    """The largest room difference, K, over a day between the two floors' step and theirs as groups."""
-    old = _NzM(_NzP(two_zone_enabled=True, mixing_valve_mode=valve, buffer_tank_volume=500.0))
+def _nz_apart_by(dt, valve, floors=True, **house):
+    """The largest room difference, K, over a day between the house's own step, on two floors or as one zone, and its step as groups."""
+    old = _NzM(_NzP(two_zone_enabled=floors, mixing_valve_mode=valve, buffer_tank_volume=500.0, **house))
     new = _NzM(_nz_replace(old.params, zone_groups=_nz_zg.legacy_zone_groups(old.params)))
     n = round(24.0 / dt)
     weather = _NzW(outdoor_temps=np.full(n, -3.0), solar_radiation=np.full(n, 80.0))
@@ -10965,6 +11178,12 @@ def _nz_apart_by(dt, valve):
 _nz_conv = {v: (_nz_apart_by(0.25, v), _nz_apart_by(0.025, v)) for v in ("none", "manual")}
 R.check("two floors run as two groups end within 0.05 K of the older step, and a tenth of the step brings them ten times closer",
         all(c < 0.05 and f < 0.15 * c for c, f in _nz_conv.values()), f"{_nz_conv}")
+_nz_light_one = {"room_thermal_mass": 1.5, "slab_thermal_mass": 1.0, "slab_heat_transfer": 0.6, "heat_loss_coefficient": 0.15}
+_nz_conv1 = {(name, v): (_nz_apart_by(0.25, v, False, **house), _nz_apart_by(0.025, v, False, **house))
+             for name, house in (("the default house", {}), ("a light one", _nz_light_one)) for v in ("none", "manual")}
+R.check("one zone run as one group follows the older step without being it: within 0.05 K for the default house and within 0.4 K for "
+        "a light one, and a tenth of the step brings them ten times closer",
+        all(0.0 < c < (0.4 if name == "a light one" else 0.05) and f < 0.15 * c for (name, _v), (c, f) in _nz_conv1.items()), f"{_nz_conv1}")
 
 # Heat a circuit cannot pass at the hottest flow is refused, circuit by circuit.
 _nz_free_m = _nz_plant(3, "none", None, max_electrical_power=4.0)
@@ -11737,7 +11956,7 @@ def _ms_cop(now: datetime, hours: list[datetime]):
         coord._ledger.add(t, "spot", kwh=1.0, sek=1.0)
         coord._ledger.observe_meta_mean(t, _MS_SETTLED, 1.0)
     coord._prices = [{"total": 1.0}]
-    coord._measured_cop = SimpleNamespace(cop=2.0)
+    learners_of(coord).measured_cop = SimpleNamespace(cop=2.0)
     with _ms_mock.patch.object(_nh_cm.dt_util, "now", lambda *a: now):
         coord._raise_cop_issue(4.0)
     return next(i[2] for i in coord.hass.issues if i[1] == "cop_degradation")
@@ -11977,7 +12196,7 @@ for _mb_row, _mb_want in (
 ):
     _mb_cap, _mb_unc, _mb_base, _mb_end, _mb_over = _mb_row
     _mb_self = SimpleNamespace(
-        model=None, config=SimpleNamespace(target_temp=21.0),
+        model=None, target=21.0, config=SimpleNamespace(dt_hours=1.0),
         _deferred_energy_cost=lambda *_a, caps=None, _u=_mb_unc, _c=_mb_cap, **_k: _u if caps is None else _c)
     _mb_got = _mb_try(lambda: _mb_om.HeatPumpOptimizer._start_gap_cost(
         _mb_self, None, None, None, None, None, {}, None, _mb_base, _mb_om.EndGap(_mb_end, _mb_over)))
@@ -12710,7 +12929,7 @@ async def _sf_log_counts():
     counts["supply switch"] = await _sf_repeat(lambda: _sf_arb.switch_supply(
         coord.hass, coord.entry, coord.effective_config, "switch.pump", True, "test"), refusing)
     refusing, driven = _sf_failing()
-    driven._freq_map.recommend = lambda *_a: 45.0
+    learners_of(driven).freq_map.recommend = lambda *_a: 45.0
 
     async def frequency():
         driven._freq_last_write = None
@@ -12725,7 +12944,7 @@ async def _sf_stand_down():
     coord = _sf_failing()[1]
     coord._commanded_split = lambda: (2.0, 0.0)
     coord._freq_last_write = None  # the boot stamp blocks the first five minutes
-    coord._freq_map.recommend = lambda *_a: 45.0
+    learners_of(coord).freq_map.recommend = lambda *_a: 45.0
     await coord._command_frequency()
     coord.hass.states.set("number.freq", _SfState("90", attributes={"min": 20.0, "max": 120.0}))
     for _ in range(6):
@@ -13134,12 +13353,12 @@ def _zn_run(coord, true, days=4, seed=1, sets=None, known=lambda day: True, verd
                 now = _zn_replace(plant, zone_loss_ratios=tuple(r * (8.0 if z == window else 1.0) for z, r in enumerate(plant.zone_loss_ratios)))
             state = _ZnModel(_zn_open(now, calls)).simulate_step(
                 state, 0.0, out, 0.0, 0.0, 0.0, 0.5, hour_of_day=hour, measured_heat_kw=heat)
-            if coord._vent_cusum.tripped:
+            if learners_of(coord).vent_cusum.tripped:
                 tripped.add(i // 48)
             if i % 48 == 47 or i == cycles - 1:
-                course.append(tuple(coord._splits[key].ratio for key in keys[1:]))
+                course.append(tuple(learners_of(coord).splits[key].ratio for key in keys[1:]))
     _zn_dt.freeze(None)
-    return np.array(course[-1]) - np.array(true[1:k]), coord._house_heat_loss_scale - 1.0, tripped, course
+    return np.array(course[-1]) - np.array(true[1:k]), learners_of(coord).house_heat_loss_scale - 1.0, tripped, course
 
 
 def _zn_worst(run):
@@ -13168,14 +13387,14 @@ R.check("own thermostats that report no calling: the level stays within 0.04 of 
         "the open-window detector stays shut, and every ratio stays exactly 1.0",
         all(abs(run[1]) < 0.04 and not run[2] and _zn_worst(run) == 0.0 for run in _zn_silent.values()),
         f"{ {n: (round(r[1], 3), r[2], _zn_worst(r)) for n, r in _zn_silent.items()} }")
-_zn_real_mean = _zn_cm._learned_zone_temperature
+_zn_real_mean = LEARNERS_CODE._learned_zone_temperature
 
 
 def _zn_first_alone(state, params, read=None, by_loss=False):
     return _zn_real_mean(state, params, read and (True, False, False, False), by_loss=by_loss)
 
 
-with _zn_mock.patch.object(_zn_cm, "_learned_zone_temperature", _zn_first_alone):
+with _zn_mock.patch.object(LEARNERS_CODE, "_learned_zone_temperature", _zn_first_alone):
     _zn_first = _zn_run(_zn_house(_zn_groups()), _ZN_RIGHT, sets=[23.5, 21.0, 21.0, 21.0], known=lambda day: False)
 R.check("... null control: read on the first group alone, the level of the warmer house is over 0.12 wrong",
         abs(_zn_first[1]) > 0.12, f"{_zn_first[1]:.3f}")
@@ -13201,8 +13420,8 @@ def _zn_still(groups=None, days=1, **how):
     """The ratios, their counts and the level's count after a day, why each ratio stood still, and the coordinator."""
     coord = _zn_house(groups or _zn_groups())
     ratios = _zn_run(coord, _ZN_OFF, days=days, **how)[3][-1]
-    counts = [coord._splits[f"g{z}"].samples for z in (1, 2, 3)]
-    return ratios, counts, coord._house_heat_loss_samples, _zn_zl.watch_of(coord, coord._thermal_params).held, coord
+    counts = [learners_of(coord).splits[f"g{z}"].samples for z in (1, 2, 3)]
+    return ratios, counts, learners_of(coord).house_heat_loss_samples, _zn_zl.watch_of(record_owner(coord), coord._thermal_params).held, coord
 
 
 _zn_every = {
@@ -13250,7 +13469,7 @@ def _zn_frozen(groups, more=(), **facts):
     coord = _zn_house(groups, **{**(_ZN_FLOORS if not groups else {}), **dict(more)})
     with _zn_mock.patch.object(_zn_cm, "_freeze_facts", lambda c, since=None: _zn_replace(_zn_facts(c, since), **facts)):
         _zn_run(coord, _ZN_OFF, days=0.5, apart=bool(groups))
-    learned = [split for zone, split in coord._splits.items() if (zone == _zn_cm.LOWER) is not bool(groups)]
+    learned = [split for zone, split in learners_of(coord).splits.items() if (zone == _zn_cm.LOWER) is not bool(groups)]
     return {s.ratio for s in learned}, {s.samples for s in learned}, dict(coord._learner_freezes).get("lower")
 
 
@@ -13341,7 +13560,9 @@ def _why_same_plan(a, b):
         b.power_schedule, b.dhw_power_schedule, b.predicted_cost, b.objective_value, b.room_temp_trajectory)
 
 
-_why_opt, _why_far = _why_solve(_WHY_DEAR, 4.0, 19.0, two_zone_enabled=True, buffer_tank_volume=500.0)
+# With rounded comfort corners (e693d46722), (4.0, 19.0) coasts to the 17.5 C night floor at -1.21% objective;
+# at (-6.0, 18.6) pre-heating at the dearest price for the later 18.0 C upper-floor minimum sits cleanly inside the optimal plateau.
+_why_opt, _why_far = _why_solve(_WHY_DEAR, -6.0, 18.6, two_zone_enabled=True, buffer_tank_volume=500.0)
 _why_now = _why_opt.get_current_action(_why_far, _WHY_T0)
 _why_space = _why_now["why_now"]["channels"][0]
 _why_floor = _why_space.get("floor") or {}
@@ -13586,6 +13807,109 @@ R.check("the penalty is split into each zone's own minimum and what is over the 
         and {z: (t.tolist(), f.tolist()) for z, (t, f) in _why_zs[0].held.items()}
         == {"upper": ([17.0, 24.0], [18.0, 18.0]), "lower": ([20.0, 16.0], [18.0, 18.0])}, str(_why_zs[0]))
 
+# -- #4931 widened: every worker caller stays silent at WARNING under WORKER_STOPPING
+import ast as _w4931_ast  # noqa: E402
+import asyncio as _w4931_aio  # noqa: E402
+import logging as _w4931_log  # noqa: E402
+
+
+def _w4931_capture(coro_fn):
+    records = []
+    handler = _w4931_log.Handler(_w4931_log.WARNING)
+    handler.emit = lambda rec: records.append(rec.getMessage())
+    lg = _w4931_log.getLogger("heatpump_optimizer")
+    lg.addHandler(handler)
+    try:
+        _w4931_aio.run(coro_fn())
+    finally:
+        lg.removeHandler(handler)
+    return records
+
+
+def _w4931_boom():
+    raise _lc_wp.ProcessWorkerUnavailable("process worker exited rc=None: write to closed file")
+
+
+# (a) Room history skipped via _best_effort_cycle_step(..., hass=...)
+_w4931_h_stop, _w4931_h_run = FakeHass(), FakeHass()
+_w4931_h_stop.data[_lc_sg.WORKER_STOPPING] = True
+_w4931_h_run.data[_lc_sg.WORKER_STOPPING] = False
+_lc_cm._FENCED_CAUSES.clear()
+_w4931_room_stop = _w4931_capture(lambda: _lc_cm._best_effort_cycle_step(_w4931_boom, "Room history skipped: %s", hass=_w4931_h_stop))
+_w4931_room_run = _w4931_capture(lambda: _lc_cm._best_effort_cycle_step(_w4931_boom, "Room history skipped: %s", hass=_w4931_h_run))
+R.check("#4931: Room history skipped logs nothing when WORKER_STOPPING is set; warns once when not set",
+        _w4931_room_stop == [] and len(_w4931_room_run) == 1 and "Room history skipped" in _w4931_room_run[0],
+        f"stop={_w4931_room_stop} run={_w4931_room_run}")
+
+# (b) What-if simulation failed via _warn_unless_stopping and _run_what_if
+_w4931_wi_stop = _w4931_capture(lambda: _w4931_aio.sleep(0) if _lc_cm._warn_unless_stopping(_w4931_h_stop, "What-if simulation failed: %s", RuntimeError("pipe closed")) is None else None)
+_w4931_wi_run = _w4931_capture(lambda: _w4931_aio.sleep(0) if _lc_cm._warn_unless_stopping(_w4931_h_run, "What-if simulation failed: %s", RuntimeError("pipe closed")) is None else None)
+_lc_cm._FENCED_CAUSES.clear()
+_w4931_rw_stop = _w4931_capture(lambda: _lc_cm._run_what_if(_lc_sg.SolveGate(), ((_w4931_boom, "Price tile skipped: %s"),), 30.0, _w4931_h_stop))
+_w4931_rw_run = _w4931_capture(lambda: _lc_cm._run_what_if(_lc_sg.SolveGate(), ((_w4931_boom, "Price tile skipped: %s"),), 30.0, _w4931_h_run))
+R.check("#4931: What-if simulation failed and _run_what_if log nothing when WORKER_STOPPING is set; warn when not set",
+        _w4931_wi_stop == [] and len(_w4931_wi_run) == 1 and "What-if simulation failed" in _w4931_wi_run[0]
+        and _w4931_rw_stop == [] and len(_w4931_rw_run) == 1 and "Price tile skipped" in _w4931_rw_run[0],
+        f"wi=({_w4931_wi_stop}, {_w4931_wi_run}) rw=({_w4931_rw_stop}, {_w4931_rw_run})")
+
+# (c) AST countermeasure: every caller of _await_off_loop / _await_optimize / _await_process in coordinator.py is audited
+_w4931_tree = _w4931_ast.parse((_SP_PKG / "coordinator.py").read_text(encoding="utf-8"))
+_w4931_targets = {"_await_off_loop", "_await_optimize", "_await_process"}
+_w4931_callers: set[str] = set()
+
+
+def _w4931_walk(node, enclosing="<module>"):
+    cur = node.name if isinstance(node, (_w4931_ast.FunctionDef, _w4931_ast.AsyncFunctionDef)) else enclosing
+    if isinstance(node, _w4931_ast.Call) and isinstance(node.func, _w4931_ast.Name) and node.func.id in _w4931_targets:
+        _w4931_callers.add(cur)
+    for child in _w4931_ast.iter_child_nodes(node):
+        _w4931_walk(child, cur)
+
+
+_w4931_walk(_w4931_tree)
+_w4931_audited = {
+    "_await_off_loop", "_await_optimize", "_learning_ports", "_hybrid_replayed",
+    "_sysid_step_off_loop", "estimate", "_with_sensor_advisor",
+    "_async_update_data", "_pipeline", "async_diagnose_interval",
+    "async_simulate", "_held_solve",
+}
+_w4931_run_wi_calls = [
+    n for n in _w4931_ast.walk(_w4931_tree)
+    if isinstance(n, _w4931_ast.Call) and isinstance(n.func, _w4931_ast.Name) and n.func.id == "_run_what_if"
+]
+_w4931_run_wi_ok = bool(_w4931_run_wi_calls) and all(
+    len(n.args) >= 4 or any(k.arg == "hass" for k in n.keywords) for n in _w4931_run_wi_calls
+)
+_w4931_be_worker_calls = [
+    n for n in _w4931_ast.walk(_w4931_tree)
+    if isinstance(n, _w4931_ast.Call) and isinstance(n.func, _w4931_ast.Name) and n.func.id == "_best_effort_cycle_step"
+    and any(
+        isinstance(sub, _w4931_ast.Call) and isinstance(sub.func, _w4931_ast.Name) and sub.func.id in _w4931_targets
+        for sub in _w4931_ast.walk(n)
+    )
+]
+_w4931_be_ok = bool(_w4931_be_worker_calls) and all(
+    any(k.arg == "hass" and not (isinstance(k.value, _w4931_ast.Constant) and k.value.value is None) for k in n.keywords)
+    for n in _w4931_be_worker_calls
+)
+_w4931_sim_fn = next(
+    n for n in _w4931_ast.walk(_w4931_tree)
+    if isinstance(n, _w4931_ast.AsyncFunctionDef) and n.name == "async_simulate"
+)
+_w4931_sim_warns_raw = any(
+    isinstance(n, _w4931_ast.Call) and isinstance(n.func, _w4931_ast.Attribute) and n.func.attr == "warning"
+    for n in _w4931_ast.walk(_w4931_sim_fn)
+)
+_w4931_sim_guarded = any(
+    isinstance(n, _w4931_ast.Call) and isinstance(n.func, _w4931_ast.Name) and n.func.id == "_warn_unless_stopping"
+    for n in _w4931_ast.walk(_w4931_sim_fn)
+)
+R.check("#4931 AST countermeasure: every worker caller in coordinator.py is audited and stop-guarded",
+        _w4931_callers == _w4931_audited and _w4931_run_wi_ok and _w4931_be_ok
+        and _w4931_sim_guarded and not _w4931_sim_warns_raw,
+        f"callers={sorted(_w4931_callers)} diff={_w4931_callers ^ _w4931_audited} rw={_w4931_run_wi_ok} be={_w4931_be_ok} sim={(_w4931_sim_guarded, _w4931_sim_warns_raw)}")
+
+
 
 R.section("R12 survivor checks: surface seam (ledger, valve_store)")
 from heatpump_optimizer import ledger as _r12s_ledger  # noqa: E402
@@ -13613,3 +13937,4 @@ R.check(
 )
 
 sys.exit(R.close("FEATURE CHECKS (surface)"))
+

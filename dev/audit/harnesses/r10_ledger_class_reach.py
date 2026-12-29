@@ -2,13 +2,14 @@
 """r10_ledger_class_reach.py -- does every obligation the relay writes reach a closer? (R10-ORCH-LEDGER)
 
 The companion of r10_relay_owed_class_reach.py, applying its rule to the tree
-after the obligations ledger: that harness enumerates the writers of OWED rows
+after the obligations ledger. That harness enumerates the writers of OWED rows
 appended to cloud-relay.log, and the ledger retires that path, so at a ledger
 tree it finds the relay's level writers only. This one enumerates the writer
 set the ledger has instead, never a list of kinds:
 
   event writers  every line of cloud_relay.sh before `self_test()` calling
                  `ledger_open <kind>` (each opens an event in events.tsv);
+
   level writers  every `level_line <kind>` there (rewritten into <log>.level
                  by the tree's own `level_set`), and every kind ledger.py's
                  `handoff_level` writes (`OWED {now} <kind> ...`).
@@ -19,9 +20,9 @@ grammar for them (the agreement lane refuses a second copy).
 Each event writer's row is opened through the production CLI (`ledger.py
 open`) in a scratch home, under a PR of its own and a sha of its own. A writer
 whose kind the ledger refuses is `refused`. The production `fold` then reads
-the store twice: with nothing read, and with the writer's closer applied -- for
-a PR-keyed kind, a read-back of the approver verdict naming its sha (for
-`verdict-unposted`, the verdict's own first line); for any other, the
+the store twice: with nothing read, and with the writer's closer applied. For
+a PR-keyed kind, that closer is a read-back of the approver verdict naming its sha (for
+`verdict-unposted`, the verdict's own first line). For any other, it is the
 producer's `close` through the CLI. An event the first fold does not print is
 unreported, one the second still prints is uncleared, the rest cleared. A
 level kind must be a ledger kind (else `level_unkinded`), and the relay's

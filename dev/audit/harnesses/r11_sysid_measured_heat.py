@@ -2,17 +2,20 @@
 """Carry G4 (R11-OWNER-FLOW-METER-HEAT-P2, item g): sysid's UA when the heat
 it books is the COP model's estimate against when it is the pump's measured heat.
 
-The truth plant and protocol are ``truth_series`` of
-dev/audit/rounds/round11/D2/s3/m5_sysid.py (the production fit's own
-candidate class rolled by ``sysid._valve_drive``; 1 h settle, 2 h step at
-hold + 3 kW, 2 h relax, 10-min cadence, noise-free), copied here so the file
-runs alone. ``r`` is the true COP over the modelled one: the estimate books
-``q / r`` where the plant received ``q``.
+The truth plant and protocol come from ``truth_series`` in
+dev/audit/rounds/round11/D2/s3/m5_sysid.py, copied here so the file runs alone.
+That uses the production fit's own candidate class rolled by ``sysid._valve_drive``
+(1 h settle, 2 h step at hold + 3 kW, 2 h relax, 10-min cadence, noise-free).
+``r`` is the true COP over the modelled one: the estimate books ``q / r`` where
+the plant received ``q``.
 
 Arms (the samples ``SystemIdentification.identify_slab`` fits):
+
   booked   -- every sample's ``power_kw`` is the estimate ``q / r`` (today);
+
   measured -- each settle and step sample is booked by the production
               ``SystemIdentification.book_measured(q, start, end)`` before the next one;
+
   mixed    -- as measured, but every third sample's source reads ``None``,
               so it keeps the estimate.
 Grid: s_true {0.8, 1.0, 1.25} x capacity {0.7, 1.4}; r {1.00, 0.85, 1.15}.

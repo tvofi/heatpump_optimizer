@@ -15,15 +15,15 @@ writes only that field). A 48 h horizon from Friday 12:00 crosses into Saturday.
 Arms (one RESULT line each: space slots > 0.1 kW, kWh, first/last slot, DHW
 slots and kWh, room min/max):
 
-  away           away on, set point 18, indoor 22, two winter_typical days
-  null_away_off  away off, set point 18, indoor 22 (null control 1)
-  away_off_setpoint21  away off at set point 21: does the set point move the plan?
-  null_flat      away on, flat price (null control 2)
-  indoor18       away on, indoor 18 (stale-reading vs wrong-target split)
-  weekend        away on, a configured weekend comfort schedule (21/19.5)
-  weekend_flat   the same at a flat price
-  holiday        away on, a holiday calendar covering Saturday with 21/19.5
-  recovery       away with recovery_active (return inside the estimate)
+    away           away on, set point 18, indoor 22, two winter_typical days
+    null_away_off  away off, set point 18, indoor 22 (null control 1)
+    away_off_setpoint21  away off at set point 21: does the set point move the plan?
+    null_flat      away on, flat price (null control 2)
+    indoor18       away on, indoor 18 (stale-reading vs wrong-target split)
+    weekend        away on, a configured weekend comfort schedule (21/19.5)
+    weekend_flat   the same at a flat price
+    holiday        away on, a holiday calendar covering Saturday with 21/19.5
+    recovery       away with recovery_active (return inside the estimate)
 
     PYTHONPATH=tests/hastub:tests:custom_components python3 dev/audit/harnesses/r10_live_away_heating.py
 """

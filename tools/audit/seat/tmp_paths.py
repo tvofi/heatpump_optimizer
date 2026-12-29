@@ -14,12 +14,11 @@ session-local copy is a defect. This is the mechanical half of that ruling.
 WHAT IT SCANS, at <ref> (default HEAD) through `git grep`, so a ref can be
 graded without a checkout: `.github/workflows/*.yml`, `dev/governance/decisions/*.md`
 (and `docs/decisions/*.md`, their home before the lift),
-`.claude/settings.json` (its hooks run commands), and every `.sh .py .mjs .js
+`.claude/settings.json` (its hooks run commands). It also scans every `.sh .py .mjs .js
 .cjs` under `tools/`, `tests/`, `.claude/` and `dev/audit/harnesses/` plus the
-seat shims, except the
-write-once round evidence under `dev/audit/rounds/` and `dev/audit/waves/`, and
-under their homes before the move (the pattern in `scope` below), which records
-where things were. Policy prose (briefs,
+seat shims. It skips the write-once round evidence under `dev/audit/rounds/`
+and `dev/audit/waves/`, and under their homes before the move (the pattern in
+`scope` below), which records where things were. Policy prose (briefs,
 rules, skills) is not scanned: it names paths to explain them. The mutation
 ledger's JSON (`tests/mutation_ledger/`) is scanned too, but only the lines
 added since the merge base with origin/main (the first parent on main), and
@@ -59,13 +58,13 @@ WHAT IT ALLOWS, each by a stated rule, never silently:
                    matches no hit is itself refused, so the list cannot rot into
                    a blanket exemption.
 
-WHAT IT DOES NOT CATCH, so a green run is not read as more than it is: a path
-assembled across lines (a root in one variable, its name added later); one
-built from pieces that never spell a root (`"/" + "tmp"`, `chr()`, a `printf`
-format); a temp root reached through a variable not named TMPDIR; one read from
-a config file or the environment at run time; and any path in a file outside
-the scope above. It detects the literal shapes that broke on 2026-10-03 and the
-gaming shapes #1879's two review rounds measured. It is not a proof, and review
+WHAT IT DOES NOT CATCH, so a green run is not read as more than it is. It
+misses a path assembled across lines (a root in one variable, its name added
+later), and one built from pieces that never spell a root (`"/" + "tmp"`,
+`chr()`, a `printf` format). It misses a temp root reached through a variable
+not named TMPDIR, one read from a config file or the environment at run time,
+and any path in a file outside the scope above. It detects the literal shapes that broke on
+2026-10-03 and the gaming shapes #1879's two review rounds measured. It is not a proof, and review
 owns the rest (`fix-review.md` step 9).
 """
 
@@ -177,8 +176,8 @@ def token(text: str, m: re.Match) -> str:
 
 
 def bare_root_used(text: str, m: re.Match) -> bool:
-    """A bare /tmp or /private/tmp that a fixed name is attached to on the same line:
-    joined with a literal that is not itself a root, concatenated, closing a
+    """A bare /tmp or /private/tmp that a fixed name is attached to on the same line.
+    That is one joined with a literal that is not itself a root, concatenated, closing a
     `${X ?? '/tmp'}/name` fallback, or assigned to a variable for later use."""
     rest = text[m.end():]
     return bool(re.match(r"/?[\"'`]?\s*(?:\+\s*[\"'`]|,\s*[\"'`](?!/))", rest)
@@ -248,7 +247,7 @@ def grep(ref: str, root: Path = ROOT) -> list[tuple[str, int, str]]:
 # one free-text field: a disposition's provenance. A machine path there names
 # a probe no other seat can run, which is fixer.md step 18's defect in the one
 # tracked place the script scope above never reads (#2025, #2010). Any path
-# under a temp root, a home or a seat directory is refused; only the lines a
+# under a temp root, a home or a seat directory is refused. Only the lines a
 # diff adds are judged, by their text, so main's stock is not charged to every
 # branch and a row the ledger re-keys keeps its line.
 LEDGER = "tests/mutation_ledger"
@@ -322,7 +321,7 @@ def self_test() -> int:
     # #4598: the check above drives classify() alone, so it stayed green while
     # grep()'s pathspec never read dev/audit/harnesses/. This arm drives --check
     # itself over a committed tree, so the scan and the exit code are both
-    # pinned (#4615): one commit per branch of scope(), each holding one planted
+    # pinned (#4615). There is one commit per branch of scope(), each holding one planted
     # path it must refuse, then what it must pass.
     import contextlib  # noqa: PLC0415 - the self-test's alone
     import io  # noqa: PLC0415

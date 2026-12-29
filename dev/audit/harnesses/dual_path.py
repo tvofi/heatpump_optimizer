@@ -3,29 +3,33 @@
 
 Metric, one line: for each grading command a base-restoring CI job runs, the
 rc and normalised output on a planted tree whose data sits at the reorganised
-location, against the same on today's tree; and whether each workflow's
+location, against the same on today's tree. It also checks whether each workflow's
 restore step restores from a base that holds its graders at either location.
 
   graders   two shared clones of HEAD. `old` is the tree as committed. `new`
             applies every `tests/layout.json` move (`retired` and `lifted`),
-            then puts back at the old path every file a restore pathspec of
-            the merge base matches -- what CI holds while a move pull request
-            is graded by the base's copy. Each command runs in both; the
-            output is normalised (tree path, HEAD sha, durations, every moved
-            path spelt old). Expected: every row `same`. At a merge base that
-            predates the lookup the rows that read moved data differ.
+            then restores every file matching a merge-base restore pathspec.
+            That mirrors CI while a move PR is graded by the base's copy.
+            Each command runs in both; the output is normalised (tree path,
+            HEAD sha, durations, every moved path spelt old). Expected: every
+            row `same`. At a merge base that predates the lookup the rows that
+            read moved data differ.
+
   neither   the merge-base tree with one data file per grader deleted, run
             with the merge base's graders and then with HEAD's: the refusal
             must be unchanged. Expected: every row `same`.
+
   ci        THIS pull request's own CI: per base-restoring job, HEAD's tree
             with the job's restore pathspecs checked out from the merge base,
             then the job's grading commands. Expected: every rc equal to
             HEAD's graders on HEAD's tree. (#1886 round 1: the base parser and
             the base layout.py failed on the head, which `graders` cannot see.)
+
   shadow    an unowned copy at a new path must not grade in place of the
             file in use: COMMON.md grown past its cap with a pristine copy at
             its new path, and the rules grown with copies under dev/. Expected:
             policy_lint refuses each, as it refuses the growth alone.
+
   restore   (on request) each `Restore ...` step of HEAD's workflows, run in a clone whose
             PINNED holds the graders at the old location, at the new one, and
             at neither. Expected: rc 0, 0, non-zero; every file the step's
@@ -233,10 +237,10 @@ def arm_neither(base: str, tmp: Path) -> int:
     # The planted commit differs, so HEAD~1 is not the same parent: compare the
     # rows a grader of the data computes, not the budget gate's diff window.
     a.pop("budget_raise_gate"), b.pop("budget_raise_gate")
-    # codeowners_gap's verdict is about the base's .github read by HEAD's
-    # graders, which load tests/layout.py the base's CODEOWNERS does not own;
-    # its one data read, required-contexts.json, sits in a try that returns no
-    # refusal when the file is at neither path, at both ends.
+    # Comment: codeowners_gap's verdict is about the base's .github read by
+    # HEAD's graders, which load tests/layout.py the base's CODEOWNERS does not
+    # own. Its one data read, required-contexts.json, sits in a try returning
+    # no refusal when absent at both ends.
     print("  neither codeowners_gap --check: not compared (its verdict reads .github, not the deleted data)")
     a.pop("codeowners_gap --check"), b.pop("codeowners_gap --check")
     bad = compare("neither", a, b, tmp)

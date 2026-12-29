@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._solve_with_dhw CLAMP_DROP 713bdcbf",
+  "killed_by": "tests/features_plan.py",
+  "old": "        init_base = np.clip(p_max * 0.6 * _price_guess_weights(prices) * ref.anticipatory_weights, ref.p_min * 0.5, p_max * 0.8)",
+  "reason": "Verified against the _cr_ib block of tests/features_plan.py (lines 7539-7716): baseline rc=0 (ALL 2 cr_ib PASSED), null comment control rc=0 (ALL 2 cr_ib PASSED), CLAMP_DROP (`init_base = (p_max * 0.6 * _price_guess_weights(prices) * ref.anticipatory_weights)`) rc=1 (1 of 2 cr_ib FAILED: raw [0.720, 3.600] outside band [1.000, 4.800])."
+}

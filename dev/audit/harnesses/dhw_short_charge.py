@@ -2,9 +2,9 @@
 """Hot-water charges at minute resolution, and the legs R1 serves around them (carry 0af54cf3).
 
 Bankaifan's recording (#3529, comment 7556716141, posted 2026-12-09; window
-2026-12-05 to 2026-12-08, Europe/Berlin; ``tools/replay/export.py --days 3``,
-``--check`` clean) samples the supply and the tank every 30 s and the power
-meter about every 15 s, with the pump's operating-mode sensor. Design notes d3
+2026-12-05 to 2026-12-08, Europe/Berlin) samples supply and tank every 30 s and
+the power meter about every 15 s. Exported via ``tools/replay/export.py --days 3``
+(``--check`` clean), it includes the pump's operating-mode sensor. Design notes d3
 and d6 of R11-OUTSIDE-DHW-SHORT-CHARGE (design/R11-OUTSIDE-DHW-SHORT-CHARGE
 4e70edba68) asked for such a series through a charge from a stop and through
 one entered from running heating.
@@ -12,31 +12,29 @@ one entered from running heating.
 Three subcommands, run from a worktree root:
 
 ``cut EXPORT --out FIXTURE`` writes the committed fixture from the
-contributor's archive, which is never committed: of the export it keeps the
-format, time zone and window, the four entry options naming ``ROLE_KEYS``'s
-roles, and the rows of ``ENTITIES`` from ``PAD`` before each hot-water charge
-to ``PAD`` after it: every operating-mode row, and of the values the row in
-force at each ``GRID`` instant (each row's time and state only).
+contributor's archive, which is never committed. It keeps format, time zone,
+window, the four entry options naming ``ROLE_KEYS`` roles, and ``ENTITIES``
+rows around each hot-water charge (``PAD`` before/after). It keeps every
+operating-mode row and each ``GRID`` instant's value (time and state only).
 The rest of the config entry, every other entity and every other attribute
 are dropped.
 
-``series FIXTURE`` prints, per charge (a run of the operating-mode sensor in
-``hot_water``): its entry (local time), what it was entered from (``stop``:
-the compressor at 0 Hz as the mode changed; else ``running <mode>``), its
-minutes, the supply and the tank at the entry, and the approach: the minutes
-from the entry to the first supply reading above the tank reading in force,
-``never`` where the charge ended first. Null control: the supply at the entry
-is below the tank in every charge, so no approach is 0 by construction.
+``series FIXTURE`` prints each charge (a run of the operating-mode sensor in
+``hot_water``). Each row reports entry local time, origin state (``stop`` at
+0 Hz compressor, else ``running <mode>``), minutes, and supply/tank readings.
+Approach is minutes until supply exceeds tank, or ``never`` if ended first.
+Null control: the supply at the entry is below the tank in every charge, so no
+approach is 0 by construction.
 
 ``sweep [--base DIR]`` runs every 4-step plan of space {0, 1, 2} and hot
-water {0, 0.2, 0.5, 1, 1.5, 2} kW at floor 0.5 through ``duty_legs._legs``
-under rule first {dhw, space} x before {IDLE, SPACE, DHW} x stopped
-{false, true} x dhw_min {0, 10}, heat_min 0, extra None, and counts per arm
-``exit_short``: the split steps whose hot-water leg is the step's last, an
-idle step right of it, served under dhw_min. With ``--base`` it adds the steps
-whose legs differ (``moved``) and those of them that are not such a step
-(``moved_elsewhere``, the null: 0), and the moved total of the rule-"dhw" and
-dhw_min-0 arms (the second null: 0).
+water {0, 0.2, 0.5, 1, 1.5, 2} kW at floor 0.5 through ``duty_legs._legs``.
+Rule arms vary ``first`` {dhw, space} x ``before`` {IDLE, SPACE, DHW} x
+``stopped`` {false, true} x ``dhw_min`` {0, 10}, with ``heat_min`` 0 and
+``extra`` None. It counts ``exit_short``: split steps whose last hot-water leg
+precedes an idle step and serves under ``dhw_min``. With ``--base`` it adds
+steps whose legs differ (``moved``) and non-exit diffs (``moved_elsewhere``,
+the null: 0). Totals over rule-"dhw" and ``dhw_min``-0 arms form the second
+null (0).
 
     PYTHONPATH=tests/hastub:custom_components:tests \\
         python3 dev/audit/harnesses/dhw_short_charge.py sweep --base <base worktree>

@@ -15,7 +15,7 @@ from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 from zoneinfo import ZoneInfo
 
-from harness import CapturingOptimizer, FakeEntry, FakeHass, FakeState, Results, learn_lower
+from harness import LEARNERS_CODE, learners_of, CapturingOptimizer, FakeEntry, FakeHass, FakeState, Results, learn_lower
 from profiles import solve_inputs  # noqa: E402
 
 import numpy as np
@@ -206,10 +206,10 @@ for window in (15, 30, 60):
     for day in _days:
         # Walk the day by REAL elapsed time (UTC instants converted back to
         # local), not by wall-clock timedelta: only the real walk visits the
-        # autumn fold's second 02:xx pass with fold=1 — the form
+        # autumn fold's second 02:xx pass with fold=1. That is the form
         # ``dt_util.now()`` actually returns there, and the one place a
-        # fold-dropping snap silently merges two metered hours into one
-        # window key. The first version of this check walked wall time and
+        # fold-dropping snap silently merges two metered hours into one window
+        # key. The first version of this check walked wall time and
         # stripped ``fold`` before comparing, which is precisely the
         # difference that was load-bearing.
         start_utc = day.astimezone(timezone.utc)
@@ -675,10 +675,10 @@ R.check(
 R.section("age seams across the DST transitions (#1299)")
 
 # Every seam below subtracts two datetimes that carry Home Assistant's
-# single process-wide ZoneInfo instance, and CPython resolves subtraction
-# of two aware datetimes that SHARE one tzinfo object as naive wall-clock
-# subtraction -- so an age spanning a transition is off by the offset
-# delta (1 h here). A true 2 h fold-night outage therefore reads 60 min
+# single process-wide ZoneInfo instance. CPython resolves subtraction of two
+# aware datetimes that SHARE one tzinfo object as naive wall-clock subtraction,
+# so an age spanning a transition is off by the offset delta (1 h here). A
+# true 2 h fold-night outage therefore reads 60 min
 # old, under the 90-minute stale floor, and a dead plan keeps actuating;
 # the spring gap over-reads by the same hour; a backward clock step
 # publishes negative weather staleness. The null control throughout is
@@ -845,9 +845,9 @@ R.check(
 # The plan-step walk in ``_async_drive_pumps`` derives the pump's step
 # index from ``now - timestamps[0]`` -- the same shared-ZoneInfo shape.
 # The schedule is ON exactly for the steps the fold's 1 h wall error
-# lands on (steps 4-7 of the quarter grid): the naive walk stops there
-# while the true 2 h walk has left them, so at the bug the pump is
-# commanded ON by an hour-old step. Warm zones and a mild outdoor keep
+# lands on (steps 4-7 of the quarter grid). The naive walk stops there while
+# the true 2 h walk has left them, so at the bug the pump is commanded ON by
+# an hour-old step. Warm zones and a mild outdoor keep
 # every comfort rail out of the decision, so the command follows the plan.
 async def _pump_command(night):
     coord = _age_coord({const.CONF_SPACE_PUMP_ENTITY: "switch.space"})
@@ -999,8 +999,8 @@ R.section("the forecast grid after the transition (round-9 D14-s4-01)")
 # The #243 grid checks above solve at 00:07, before either transition, so
 # ``step_offset`` is 0 and the seam that measures it is never exercised.
 # After the transition, ``now - midnight`` read as wall clock is an hour off
-# the true elapsed time (spring 12:07 is 11 h 07 min after a CET midnight),
-# so the grid walked from midnight in UTC starts four quarters off ``now``.
+# the true elapsed time (spring 12:07 is 11 h 07 min after a CET midnight). The
+# grid walked from midnight in UTC therefore starts four quarters off ``now``.
 _post = {}
 for _label, _day in _DST_DAYS:
     _now = _day.replace(hour=12, minute=7)
@@ -1113,9 +1113,10 @@ R.section("the UTC helpers themselves across both transitions (round-9 P7)")
 
 # The tracer below judges arithmetic on zoned stamps. Once a helper has
 # relabelled a stamp as UTC there is no zoned operation left to judge, so an
-# error inside ``utc_elapsed_seconds`` or ``utc_shift`` is invisible to it
-# (fix review of #1722: ``replace(tzinfo=UTC)`` for ``astimezone(UTC)`` put
-# the P7 bug back with every check green). These pin the helpers directly.
+# error inside ``utc_elapsed_seconds`` or ``utc_shift`` is invisible to it. A
+# fix review of #1722 noted that ``replace(tzinfo=UTC)`` for
+# ``astimezone(UTC)`` put the P7 bug back with every check green. These pin the
+# helpers directly.
 from heatpump_optimizer.drift import utc_shift  # noqa: E402
 
 
@@ -1184,9 +1185,9 @@ R.section("the DST tracer over replayed transition days (round-9 P7 barrier)")
 
 # The class barrier for P7 (#1665): the committed replay day, shifted onto
 # two transition days and a plain one, runs through ``replay.run_fixture``
-# -- the real ``_async_update_data`` and every published entity -- with the
-# clock Home Assistant hands out wrapped so every datetime it returns is
-# traced. A subtraction of two stamps sharing the zone, or a ``+ timedelta``
+# (the real ``_async_update_data`` and every published entity). The clock Home
+# Assistant hands out is wrapped so every datetime it returns is traced. A
+# subtraction of two stamps sharing the zone, or a ``+ timedelta``
 # on one, whose result differs from the true (UTC) arithmetic is a wall-clock
 # seam, keyed on (file, function). The static enumerator cannot see a site
 # whose operands it does not name (``result.timestamps``); this reads what
@@ -1345,9 +1346,9 @@ def _traced_replay(
     """The three days through the traced clock: (cycles, failed, seams) each.
 
     ``options`` is laid over the fixture's entry options (a configured seam is
-    reached only when its option is on); ``before_cycle(coordinator, day, n)``
+    reached only when its option is on). ``before_cycle(coordinator, day, n)``
     is awaited ahead of cycle ``n`` (a manual plan applied by the real
-    service); ``solve_fails`` names the cycles whose solve raises, so the plan
+    service). ``solve_fails`` names the cycles whose solve raises, so the plan
     keeps its earlier stamps and the next cycles read them across the
     transition. A seam is keyed by (file, function), as the tracer reports it.
     """
@@ -1515,9 +1516,9 @@ R.check(
 # ---------------------------------------------------------------------------
 # The two arms the first tracer lacked (#1756). The run above replays one
 # configuration with every solve succeeding, so it is blind in two ways its
-# own barrier text did not name (RCA-BULK-1 section 1): a seam reached only
-# through an option, and a seam that executes but whose operands never
-# straddle the transition. Each arm answers one.
+# own barrier text did not name (RCA-BULK-1 section 1). One blind spot is a
+# seam reached only through an option; the other is a seam that executes but
+# whose operands never straddle the transition. Each arm answers one.
 # ---------------------------------------------------------------------------
 R.section("the manual override lasts its stated length in true time (#1756, D9)")
 
@@ -1584,7 +1585,7 @@ R.check(
 
 # ``channel_pins`` judges a step by overlap with ``[ref, ref + step)``. The
 # step 02:45 CEST on the autumn day ends at 02:00 CET, a true quarter hour
-# later; wall-added it ends at 03:00 CET, an hour and a quarter later, and a
+# later. Wall-added it ends at 03:00 CET, an hour and a quarter later, and a
 # slot starting at 02:30 CET (30 true minutes after the step ended) then
 # overlaps it and pins it on.
 _pin_step = datetime(2026, 10, 25, 2, 45, tzinfo=STHLM)  # fold 0: 00:45Z
@@ -1735,7 +1736,7 @@ R.check(
 
 # The arbiter's two other seams: the echo grace in ``hold`` and the retry gate
 # in ``_write``. A write at 02:59 CEST read back at 02:00 CET is a true 60 s,
-# past the 20 s grace, though the wall difference is -3540 s; a retry stamped
+# past the 20 s grace, though the wall difference is -3540 s. A retry stamped
 # 5 true minutes after a 02:58 CEST failure is labelled 02:03 CET, which the
 # wall clock has already passed.
 _arb_hass = FakeHass()
@@ -1864,7 +1865,7 @@ _c = _fold_coord(_hass, compressor_freq_entity="number.freq", freq_control_mode=
 _c._measured_power = 2.0
 _c._current_action = {"power": 1.5, "dhw_power": 0.5}
 for _ in range(FREQ_MIN_SAMPLES + 1):
-    _c._freq_map.observe(45.0, 2.0, 20.0, 120.0)
+    learners_of(_c).freq_map.observe(45.0, 2.0, 20.0, 120.0)
 _c._freq_last_write = _FOLD_LAST
 asyncio.run(_c._command_frequency())
 R.check(
@@ -2002,7 +2003,8 @@ R.check(
 )
 # legionella credited-since-start: a cycle credited 20 true minutes after the boost began
 _g = _leg_guard({const.CONF_DHW_TEMP_ENTITY: "sensor.dhw"})
-_g.boost_active, _g.boost_peak = True, 60.0
+_g.boost_active = True
+_g.cycle.peak = 60.0
 _g.boost_started = datetime(2026, 10, 25, 2, 50, tzinfo=STHLM)
 _g.last_cycle = datetime(2026, 10, 25, 2, 10, tzinfo=STHLM, fold=1)
 _g._drive_switch = _noop_drive
@@ -2104,7 +2106,7 @@ def _house_dt(prev, now, lower):
         slab_temperature=27.0,
         outdoor_temperature=-5.0,
     )
-    c._last_house_sample, c._last_house_sample_time = base, prev
+    learners_of(c)._last_house_sample, learners_of(c)._last_house_sample_time = base, prev
     c._current_state = replace(
         base,
         lower_floor_temperature=19.9,
@@ -2128,8 +2130,8 @@ def _house_dt(prev, now, lower):
     c._thermal_model.simulate_step = _sim
     dt_util.freeze(now)
     asyncio.run(
-        learn_lower(c, c._close_fabric_interval()) if lower
-        else c._async_learn_house_heat_loss(c._close_fabric_interval())
+        learn_lower(c, learners_of(c)._close_interval()) if lower
+        else learners_of(c)._async_learn_house(learners_of(c)._close_interval())
     )
     dt_util.freeze(None)
     return seen
@@ -2151,21 +2153,21 @@ for _lower, _name in ((False, "house"), (True, "lower-floor")):
 
 _c = _fold_coord()
 _rates: list = []
-_c._buffer_cooling_bounds = lambda: (0.0, 1e9)
-_c._apply_buffer_cooling_rate = lambda r: _rates.append(r)
+learners_of(_c)._buffer_bounds = lambda: (0.0, 1e9)
+learners_of(_c)._apply_buffer_rate = lambda r: _rates.append(r)
 
 
 async def _no_save():
     return None
 
 
-_c._async_save_thermal_learning = _no_save
+learners_of(_c).async_save = _no_save
 _c._learning_frozen = lambda *a, **k: None
 _c._current_action = {"power": 0.0}
-_c._last_buffer_temp_sample, _c._last_buffer_sample_time = 50.0, _FOLD_LAST
-_c._buffer_heating_since_sample = False
+learners_of(_c)._last_buffer_temp_sample, learners_of(_c)._last_buffer_sample_time = 50.0, _FOLD_LAST
+learners_of(_c)._buffer_heating_since_sample = False
 dt_util.freeze(_FOLD_NOW)
-asyncio.run(_c._async_learn_buffer_cooling(48.0))
+asyncio.run(learners_of(_c).async_learn_buffer(48.0))
 dt_util.freeze(None)
 R.check(
     "buffer cooling learner: a sample a true hour on across the fold is accepted",
@@ -2269,9 +2271,10 @@ R.check(
     abs(_away_state.hours_until_return - 4.0) < 1e-9,
     f"{_away_state.hours_until_return}",
 )
-# sysid's sample series and the typed wood slots: the same instants, labelled in the shared
-# zone across the fold (01:00Z falls between 02:45 CEST and 02:00 CET), must give the
-# result the UTC-labelled stamps give, since those subtract as true time.
+# sysid's sample series and the typed wood slots: the same instants are
+# labelled in the shared zone across the fold (01:00Z falls between 02:45
+# CEST and 02:00 CET). They must give the result the UTC-labelled stamps
+# give, since those subtract as true time.
 _SID_START = datetime(2026, 10, 24, 22, 30, tzinfo=timezone.utc)
 
 
@@ -2426,7 +2429,7 @@ def _ec_cut_at(arm_at, switch_since, reading_at):
     """Arm at ``arm_at``, read 22.5 degC at ``reading_at``: (turn_off count, why held)."""
     held = _ec.CutoffState()
     hass, inp = _ec_world(arm_at - timedelta(minutes=5), switch_since)
-    cfg = SimpleNamespace(get_comfort_temp=lambda hour, when=None: 21.0)
+    cfg = SimpleNamespace(zones=(), zone_bands=(), zone_shift_c=0.0, away_until=None, get_comfort_temp=lambda hour, when=None: 21.0)
     dt_util.freeze(arm_at)
     inp = replace(inp, opt_config=cfg)
     asyncio.run(_ec.arm(held, lambda: inp, _EcBoost(), lambda _f: None, dt_util.now(), entry=FakeEntry(), spawn=lambda coro, **_k: hass.async_create_task(coro)))
@@ -2487,7 +2490,7 @@ _c2238_gated = []
 for _lower, _name in ((False, "house"), (True, "lower-floor")):
     try:
         with _c2238_mock.patch.object(
-            _c2238_cmod if _name == "house" else _c2238_cmod.zone_learning, "loss_residual_rejected",
+            LEARNERS_CODE if _name == "house" else _c2238_cmod.zone_learning, "loss_residual_rejected",
             side_effect=_C2238Gate,
         ):
             _house_dt(_FOLD_LAST, _FOLD_NOW, _lower)
@@ -2509,10 +2512,10 @@ _c2238_past = float(np.nextafter(_c2238_max, np.inf))
 R.check(
     "R10-CLONE-2238 P2: loss_residual_rejected keeps a residual at the bound "
     "(either sign) and refuses one just past it",
-    not _c2238_cmod.loss_residual_rejected(_c2238_max, "house heat loss")
-    and not _c2238_cmod.loss_residual_rejected(-_c2238_max, "house heat loss")
-    and _c2238_cmod.loss_residual_rejected(_c2238_past, "house heat loss") is True
-    and _c2238_cmod.loss_residual_rejected(-_c2238_past, "house heat loss") is True,
+    not LEARNERS_CODE.loss_residual_rejected(_c2238_max, "house heat loss")
+    and not LEARNERS_CODE.loss_residual_rejected(-_c2238_max, "house heat loss")
+    and LEARNERS_CODE.loss_residual_rejected(_c2238_past, "house heat loss") is True
+    and LEARNERS_CODE.loss_residual_rejected(-_c2238_past, "house heat loss") is True,
     f"bound {_c2238_max}, past {_c2238_past}",
 )
 

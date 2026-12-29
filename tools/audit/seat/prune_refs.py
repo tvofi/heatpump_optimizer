@@ -4,7 +4,8 @@ development branches, archive-as-tags first, and never touch one a rule keeps.
 
     python3 tools/audit/seat/prune_refs.py [--repo OWNER/REPO] [--main main]
         [--refs-file FILE] [--prs-file FILE]
-        [--archive-scope {all,orphans}] [--keep-residue]
+        [--archive-scope {all,orphans,none}] [--keep-residue]
+        [--remote NAME] [--prs-limit N] [--prepr-receipts] [--json]
         [--verdicts-drained] [--roster-file FILE] [--via {push,api}]
         [--topic T] [--lossless] [--apply | --dry-run]
     python3 tools/audit/seat/prune_refs.py --self-test
@@ -19,12 +20,12 @@ THE RULES (from the R9-CLOSURE-BRANCHES brief):
 
   keep   `main`, and a ref whose pull request is OPEN -- deleting that head
          closes the pull request.
-  delete a ref already merged into main (decision 0010 keeps its commits as
+  delete   a ref already merged into main (decision 0010 keeps its commits as
          the merge's second parent, so nothing is lost).
-  delete an unmerged `handoff/*` ref whose pull request MERGED -- the head that
+  delete   an unmerged `handoff/*` ref whose pull request MERGED -- the head that
          merged superseded it (its commits are the pull request's, not this
          ref's).
-  residue a ref with no pull request, or only a CLOSED-unmerged one, has no
+  residue   a ref with no pull request, or only a CLOSED-unmerged one, has no
          rule that settles it: it is ENUMERATED and dispositioned individually.
          An audit-round evidence ref is the bulk of this; per the owner's
          2026-10-14 ruling it is archived as a tag first, so its citations
@@ -66,28 +67,28 @@ branch is kept whatever its tip (an orchestrator's own branch has a tip in
 main and would otherwise read as merged). A `design/<group>` or
 `design-verdict/<group>` ref is kept while `--roster-file` records the group
 not done; the same ref of a done group is still deleted. With the tip ages
-read (the live path), a tip younger than 6 h, or a `dispatch/*` tip younger
-than 24 h, is kept, and a tip whose age cannot be read is kept too: an age is
+read (the live path), a young tip is kept. That is a tip younger than 6 h, or a
+`dispatch/*` tip younger than 24 h. A tip whose age cannot be read is kept too: an age is
 unknowable, never 0.
 
-THE APPLY ARMS. `--via push` (the default) writes by `git push`: every tag as
+THE APPLY ARMS. `--via push` (the default) writes by `git push`. It pushes every tag as
 a `<sha>:refs/tags/archive/<name>` refspec in chunks of 100, then a read-back
-of the remote's tags, then `git push --delete` in the same chunks, aborting on
-the first refusal -- no GitHub API write at all, where `--via api` makes one
+of the remote's tags. Then it runs `git push --delete` in the same chunks, aborting on the
+first refusal. It makes no GitHub API write at all, where `--via api` makes one
 REST write per tag and per delete (2N for N refs) against the shared token
 budget. The push arm refuses before the first delete when a ref it would
 delete has no tag at its own sha, apart from the names the plan itself lists
-as deleted untagged (a `ci-probe/*` ref, or a tip already in main under
-`--archive-scope orphans`). Every delete is leased at the sha the plan read
-and each delete chunk is atomic, so a ref that moved after the plan read it
+as deleted untagged. Those are a `ci-probe/*` ref, or a tip already in main under
+`--archive-scope orphans`. Every delete is leased at the sha the plan read
+and each delete chunk is atomic. So a ref that moved after the plan read it
 (a seat still pushing mid-round) refuses its chunk and aborts the rest, and
-survives at its new tip; `--via api` re-reads each ref before its DELETE and
+survives at its new tip. `--via api` re-reads each ref before its DELETE and
 stops on a moved one, and stops on its first refused write.
 
 `--topic T` restricts the same classifier and the archive-first step to the
 refs of one topic (`handoff/T`, `handoff-body/T`, their `-rN` variants and
-`dispatch/*T*`), and refuses the whole topic, touching nothing, when any of
-its tips has a `+` line in `git cherry <main> <tip>` (content not on main) or
+`dispatch/*T*`). It refuses the whole topic, touching nothing, when any of
+its tips has a `+` line in `git cherry <main> <tip>` (content not on main). It also refuses
 when any ref of it has an open pull request.
 
 THE LOSSLESS ARM (R11-CLOSEOUT-BRANCH-CLEANUP). `--lossless` deletes a ref
@@ -99,7 +100,7 @@ main's own tree (`merge_adds_nothing`). Every other ref is kept as
 
 THE NAMED KEEP. A ref an OPEN pull request names (its head, its base, or a
 token of its body) or a live roster group names (`branch_of`, or a token of
-its record) is kept in every mode: deleting it cuts a citation still followed.
+its record) is kept in every mode. Deleting it cuts a citation still followed.
 
 `--apply` is required to act; `--dry-run` states the default; without it (the default) the run is a dry plan:
 nothing remote is written and every action is printed. Reading the refs and
@@ -109,7 +110,7 @@ path a seat uses to reproduce a plan, and the live path only reads
 
 Self-test: offline and total. It drives the pure classifier and planner over
 synthetic ref/PR sets -- one arm per rule, the residue, and the two refusal
-arms (main scheduled, verdicts not drained) -- plus the null control (an
+arms (main scheduled, verdicts not drained). It also has the null control (an
 open-PR ref that also matches the merged rule is kept, not deleted) and the
 ordering invariant (every tag precedes every delete). No network, no repo.
 """
@@ -425,15 +426,15 @@ def classify(name: str, sha: str, prs: dict, main_reachable: set,
     tip already merged into main, then a handoff ref whose pull request
     merged, then the residue.
 
-    "whose pull request MERGED" has two evidence sources: a same-named pull
-    request that merged (a seat that opened the PR from the handoff ref), and
+    "whose pull request MERGED" has two evidence sources. One is a same-named pull request that
+    merged (a seat that opened the PR from the handoff ref). The other is
     the ref being the branch of a roster group the roster records as done --
     the head that merged superseded it even when the PR rode another branch.
     `done_branches` carries the second, from `--roster-file`.
 
-    Between the open-PR keep and the rest sit three more keeps: a `claude/*`
-    live session branch, a `design/` or `design-verdict/` ref of a group in
-    `open_groups`, and (when `ages` is given) a tip younger than 6 h, a
+    Between the open-PR keep and the rest sit three more keeps. They are a `claude/*`
+    live session branch and a `design/` or `design-verdict/` ref of a group in `open_groups`. The
+    third, when `ages` is given, is a tip younger than 6 h, a
     `dispatch/*` tip younger than 24 h, or a tip with no readable age.
 
     A `ci-probe/*` ref (ci_probe.py's namespace) is deletable once no open pull
@@ -625,12 +626,12 @@ def apply_plan_push(remote: str, actions: list, dry_run: bool,
     ApplyRefused before ANY delete is written. Each delete is leased
     (`--force-with-lease=refs/heads/<name>:<planned sha>`) and each delete
     chunk is `--atomic`: a ref that moved after the plan read it is not
-    deleted, its whole chunk is refused (`delete-FAILED`) and the rest
+    deleted. Its whole chunk is refused (`delete-FAILED`) and the rest
     aborts, so no ref is ever deleted at a tip other than the one archived.
     A tag name the remote already holds at ANOTHER sha (a lease refusal moved
     the ref after its tag went up, or the name was reused) is not retargeted and
-    not refused: the new tip is archived under `sha_tag`, the old tag stays, and
-    the delete check accepts either spelling. Zero GitHub API calls.
+    not refused. The new tip is archived under `sha_tag` and the old tag stays.
+    The delete check accepts either spelling. Zero GitHub API calls.
     """
     tags = [(a, s) for v, a, s in actions if v == "tag"]
     deletes = [(a, s) for v, a, s in actions if v == "delete"]

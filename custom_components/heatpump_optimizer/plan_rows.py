@@ -10,6 +10,7 @@ unrounded value; each projection rounds as its list always did.
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping, Sequence
+from functools import wraps
 from typing import Any, Final
 
 from .payload import DhwForecastStep, DhwScheduleStep, PlanHorizon, ScheduleStep, SpaceForecastStep
@@ -25,6 +26,19 @@ def _two_decimals(values: list[float | None]) -> list[float | None]:
     return [None if v is None else round(float(v), 2) for v in values]
 
 
+def _memo_rows(fn: Any) -> Any:
+    slot: list[Any] = [None, ()]
+
+    @wraps(fn)
+    def cached(h: PlanHorizon) -> list[Any]:
+        rows = slot[1] if h is slot[0] else tuple(fn(h))
+        slot[0], slot[1] = h, rows
+        return list(rows)
+
+    return cached
+
+
+@_memo_rows
 def schedule_rows(h: PlanHorizon) -> list[ScheduleStep]:
     """The legacy ``schedule`` attribute: raw figures, hot water 0.0 where the plan has none."""
     if not h:
@@ -39,6 +53,7 @@ def schedule_rows(h: PlanHorizon) -> list[ScheduleStep]:
     ]
 
 
+@_memo_rows
 def dhw_schedule_rows(h: PlanHorizon) -> list[DhwScheduleStep]:
     """The legacy ``dhw_schedule`` attribute: empty where the plan has no hot water."""
     if not h:
@@ -51,6 +66,7 @@ def dhw_schedule_rows(h: PlanHorizon) -> list[DhwScheduleStep]:
     ]
 
 
+@_memo_rows
 def space_forecast(h: PlanHorizon) -> list[SpaceForecastStep]:
     """The space plan's ``forecast`` rows."""
     if not h:
@@ -65,6 +81,7 @@ def space_forecast(h: PlanHorizon) -> list[SpaceForecastStep]:
     ]
 
 
+@_memo_rows
 def dhw_forecast(h: PlanHorizon) -> list[DhwForecastStep]:
     """The hot-water plan's ``forecast`` rows."""
     if not h:

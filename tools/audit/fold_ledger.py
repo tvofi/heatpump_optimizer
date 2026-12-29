@@ -18,7 +18,7 @@ N for the round (judged, beyond_finding), and refuses:
   - a survivor with no class, or a sweep seam with no boolean beyond_finding;
   - a survivor or a sweep whose class the ledger lacks and no `nearest` and
     `differs` (a class id in the ledger, and why it is not that class)
-    accompany: a class is a mechanism, never a site, and is minted only after
+    accompany. A class is a mechanism, never a site, and is minted only after
     comparing it with the nearest existing one (judge.md step 6);
   - a survivor already placed in another class.
 Two classes minted in one round with one `nearest` are counted as one class for
@@ -28,8 +28,8 @@ which check-wave-script.mjs holds equal to the ledger, and fold then runs
 
 `sync` writes the schema's third and fourth readers, the generated block of
 .claude/workflows/audit-find.js (R10-TICK g, i): CLASS_GUESS, intake's class
-check, and FINDING_REPORT, the schema with its $refs inlined, which the finder
-is handed as its return schema, so the enums and types intake validates reach
+check, and FINDING_REPORT, the schema with its $refs inlined. The finder
+is handed it as its return schema, so the enums and types intake validates reach
 the finder at return. The workflow runtime has no filesystem, so the driver
 cannot read the file itself. agreement.mjs's finding-class-id and
 finder-report-form pairs refuse a block that parts from the schema; `sync`
@@ -65,7 +65,7 @@ second) and refuses, printing one line each:
                       or whose `in_tree_home` doc lacks that lettered state or
                       lacks a cause/countermeasure mention;
   MISSING-PATH        a path-shaped token of a class's `barrier` or `detector`
-                      that does not resolve at the root: a token is path-shaped
+                      that does not resolve at the root. A token is path-shaped
                       only when its first segment is a tracked top-level
                       directory, so a PR label (`F3.1/F3.2`) or a ref
                       (`handoff/r9-rca-p1@0ade2456`) is not one; a `:line`,
@@ -83,7 +83,7 @@ second) and refuses, printing one line each:
                       qualify under `_status`.
 `yield` (card E11-N-RULE-YIELD; decision 0018 section 3 scores a rule by "its
 bug class's instances after the rule merged") is report-only and derives
-every date from git at `--ref` (default HEAD), storing none: the instance
+every date from git at `--ref` (default HEAD), storing none. The instance
 grammar and each of its readers stay as they are.
   - An instance of a round in `_round_baselines` is dated by the commit that
     round was judged at: the defect was in that tree, so the merge that
@@ -103,7 +103,7 @@ grammar and each of its readers stay as they are.
   - A rule's date is its first add under `git log --follow
     --diff-filter=A`, not the add at its present path: a rule moved between
     directories existed before the move. `--follow` traces a copy as well
-    as a rename, and that is the design choice here, not an accident: the
+    as a rename, and that is the design choice here, not an accident. The
     rules came to dev/governance/rules/ as copies of `.claude/rules/`,
     which stayed behind as the generated copy, so a renames-only walk
     would stop at that move and date every rule by it. The cost is a rule
@@ -115,7 +115,7 @@ grammar and each of its readers stay as they are.
     REF has them, and any other path a class names.
 It prints one `RULE <path> added <date> [as <first path>] classes <ids>:
 before B after A undated U` row per rule, an instance recorded in the commit that adds the
-rule or earlier counting before; `unread` in place of the counts when no
+rule or earlier counting before. It prints `unread` in place of the counts when no
 class names the rule, never 0, which decision 0018 would read as a rule to
 remove; `--instances` adds one `INSTANCE <class> <instance> <date>` row
 each. A shallow repository refuses: its history starts where the clone was
@@ -927,19 +927,43 @@ def self_test():
     err, *_ = run_fold(base, {"round": 2, "verdicts": [{"id": "D1-01", "verdict": "verified", "class": "P7", "class_mechanism": "m", "nearest": "P2"}]})
     expect("nearest without differs is refused", err and "no nearest and differs" in err)
     err, *_ = run_fold(base, {"round": 2, "verdicts": [{"id": "D1-01", "verdict": "verified", "class": "P7", "class_mechanism": "m", "nearest": "P99", "differs": "d"}]})
-    expect("a nearest the ledger does not have is refused", err and "P99" in err)
+    expect("a nearest the ledger does not have is refused", err and err.startswith("REFUSE:") and "P99" in err)
     err, *_ = run_fold(base, {"round": 2, "verdicts": [{"id": "D1-01", "verdict": "verified", "class": "site-7", "class_mechanism": "m", "nearest": "P2", "differs": "d"}]})
-    expect("an id that is not P<n>, I<n> or N-<name> is refused", err and "well-formed" in err)
+    expect("an id that is not P<n>, I<n> or N-<name> is refused", err and err.startswith("REFUSE:") and "well-formed" in err)
+    err, *_ = run_fold(base, {"round": 99, "verdicts": []})
+    expect("a judge verdict file for another round is refused", err and err.startswith("REFUSE:") and "not 2" in err)
+    err, *_ = run_fold(base, {"round": 2, "verdicts": [{"id": "D1-01", "verdict": "verified", "class": "P7", "nearest": "P2", "differs": "d"}]})
+    expect("a new class with no class_mechanism is refused", err and err.startswith("REFUSE:") and "no class_mechanism" in err)
     err, led, schema, _ = run_fold(base, {"round": 2, "verdicts": [{"id": "D1-01", "verdict": "verified", "class": "P7", "class_mechanism": "m7", "nearest": "P2", "differs": "d"}]})
     expect("a new class with nearest and differs is minted, marked, and lands in the schema enum before 'new'",
            err is None and led["P7"]["nearest_existing"] == "P2" and led["P7"]["minted"] == "R2" and '"P7", "new"' in schema)
     expect("a minted class names no rule yet: its rules list is empty, a value yield reads", err is None and led["P7"]["rules"] == [])
     err, *_ = run_fold(base, {"round": 2, "verdicts": [{"id": "D1-01", "verdict": "verified"}]})
-    expect("a survivor with no class is refused", err and "has no class" in err)
+    expect("a survivor with no class is refused", err and err.startswith("REFUSE:") and "has no class" in err)
+    err, *_ = run_fold(base, jv, {"class": "P99", "instance_list": []})
+    expect("a sweep file naming an unknown class is refused", err and err.startswith("REFUSE:") and "no class of the ledger" in err)
     err, *_ = run_fold(base, jv, {"class": "P1", "instance_list": [{"file": "a.py", "symbol": "f"}]})
-    expect("a sweep seam with no boolean beyond_finding is refused (the unit of count is a field, not a phrase)", err and "beyond_finding" in err)
+    expect("a sweep seam with no boolean beyond_finding is refused (the unit of count is a field, not a phrase)", err and err.startswith("REFUSE:") and "beyond_finding" in err)
     err, *_ = run_fold(_settle({"P1": _entry([]), "P2": _entry(["R2 D1-01"]), "_rca": {}}), jv)
-    expect("a survivor already in another class is refused", err and "already in P2" in err)
+    expect("a survivor already in another class is refused", err and err.startswith("REFUSE:") and "already in P2" in err)
+
+    # _inline / _class_enum refusals on malformed schemas.
+    try:
+        _inline({"$ref": "#/definitions/missing"}, {})
+        err_ref = ""
+    except SystemExit as e:
+        err_ref = str(e.code)
+    expect("_inline refuses an unresolvable $ref", err_ref.startswith("REFUSE:") and "$ref" in err_ref)
+    for label, bad_schema, want in (
+        ("missing class_guess enum", {}, "no definitions.finding class_guess enum"),
+        ("class id needing escaping", {"definitions": {"finding": {"properties": {"class_guess": {"enum": ["P1", "P 2"]}}}}}, "escape"),
+    ):
+        try:
+            _class_enum(bad_schema)
+            err_sch = ""
+        except SystemExit as e:
+            err_sch = str(e.code)
+        expect(f"_class_enum refuses {label}", err_sch.startswith("REFUSE:") and want in err_sch)
 
     # R10-TICK (g, i): the schema's two readers in the find workflow are written by the fold, never by hand.
     def run_sync(led, judge, wf=None):

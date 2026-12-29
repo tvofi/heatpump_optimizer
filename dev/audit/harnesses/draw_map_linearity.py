@@ -3,7 +3,7 @@
 
 The measurement a local seat ran on one live diagnostics download, ported to
 run on a synthetic fixture this script generates (no row of that download is
-in the tree), and on a seat's own bundle where one is handed to it. It asks
+in the tree). It also runs on a seat's own bundle where one is handed to it. It asks
 whether the metered draw follows the electrical level the code maps to a flow
 set-point, and reads every answer beside the control that would have read the
 same if it were false.
@@ -13,28 +13,34 @@ same if it were false.
             no fitted parameter: residual draw by model fraction over steady
             heating minutes, and how many minutes the band's middle (0.25 to
             1.0) held
+
   fit       draw on held set-point over the minutes, linear; NULL: held
             set-points shuffled across segments (1000 permutations)
+
   store     the ``DrawRange`` rows (drawn, asked, written, ceiling): draw on
             written set-point, linear; NULL: written set-points shuffled
-            across rows; PERTURBATION: a planted mid-band bump ``c*4u(1-u)``
-            on the linear fit plus resampled residuals, counting the runs
-            (of 50) where a quadratic beats the line on leave-one-out error
+            across rows. Perturbation: a planted mid-band bump ``c*4u(1-u)``
+            on the linear fit plus resampled residuals, counting runs (of 50)
+            where a quadratic beats the line on leave-one-out error
+
   ask       the run-asked rows judged by ``draw_range.ask_evidence`` (the
-            production judgement), with their log-log slope, drawn over asked
-            summed, and the factor the fitted level moves across the asks'
-            span; NULL: the same asks drawn at one ratio (the summed level),
-            which must follow
+            production judgement), with log-log slope, drawn over asked
+            summed, and factor the fitted level moves across the asks' span.
+            Null: the same asks drawn at one ratio (the summed level), which
+            must follow
+
   steps     the draw's response to each set-point step, before against
             after (closed-loop levels are confounded: the feedback loop
             lowers the set-point because the draw is high); NULL: step sizes
             shuffled across events; PERTURBATION: a planted gain recovered
+
   sweep     the last sweep's yield (``draw_range.diagnostics_view``'s
             ``last_sweep``) read by ``debug_ingest.sweep_levels``: a level is
-            weighed by its steady minutes and one without them is collapsed,
-            never a point; draw on level, minutes-weighted; NULL: the same
-            levels weighed by presence. Synthetic: ``debug_ingest.planted_sweep``.
-            A bundle with no sweep on record prints ``sweep=none``
+            weighed by steady minutes and one without them is collapsed.
+            Draw regresses on level, minutes-weighted; NULL uses presence
+            weight. Synthetic uses ``debug_ingest.planted_sweep``. A bundle
+            with no sweep on record prints ``sweep=none``
+
   ceiling   the ceiling store's gates (``draw_range.fold``): rows written at
             the ceiling, ceiling-store rows, and (bundle only) cycles whose
             action ran the system-identification experiment, the only
@@ -42,10 +48,10 @@ same if it were false.
 
 Inputs. Default: the synthetic fixture, seeded, shaped like the measured
 install (a 0.5 to 4.0 kW band, asks piled at the floor, drawn 1.75 x
-ask**0.7, a shallow closed-loop draw on set-point). ``--bundle PATH``: a
-diagnostics download's store rows and cycle rows only (no entity id is read);
-``--minutes CSV`` adds minute rows ``setpoint_c,draw_kw,inlet_c,ok`` a seat
-extracted from the bundle's replay out of tree (``ok`` 1 for a steady
+ask**0.7, a shallow closed-loop draw on set-point). Option ``--bundle PATH``
+takes a diagnostics download's store rows and cycle rows only (no entity id is
+read). Option ``--minutes CSV`` adds minute rows ``setpoint_c,draw_kw,inlet_c,ok``
+a seat extracted from the bundle's replay out of tree (``ok`` 1 for a steady
 heating minute, no booster, defrost or hot-water charge).
 
   PYTHONPATH=tests/hastub:custom_components python3 dev/audit/harnesses/draw_map_linearity.py

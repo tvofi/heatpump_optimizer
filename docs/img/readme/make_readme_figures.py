@@ -136,7 +136,7 @@ def figure(w=1200, h=440, dark=False):
     g = [f'<rect width="{w}" height="{h}" rx="16" fill="{bg}"/>',
          T('One optimization interval (default every 30 min)', 40, 44, 18, fg, 'InstrumentSans-Bold.ttf')]
     # inputs column
-    ins = [('Prices', ['Tibber + learned prior']), ('Weather entity', ['forecast, irradiance']), ('Your sensors', ['temps, tanks, power'])]
+    ins = [('Prices', ['Tibber or price entity,', 'learned prior']), ('Weather entity', ['forecast, irradiance']), ('Your sensors', ['temps, tanks, power'])]
     for i, (t, s) in enumerate(ins):
         y = 80 + i * 112
         g.append(box(40, y, 190, 84, t, s, fg, card, st))

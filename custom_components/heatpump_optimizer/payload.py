@@ -1,10 +1,10 @@
 """The typed contract of the coordinator's published payload.
 
 Every key ``HeatPumpOptimizerCoordinator._build_data_dict`` can publish, with
-the value type its producer gives it. ``total=False`` throughout: a key is
-conditional (the two-tank block, ``manual_plan``, the wood-fuel extras) or an
-empty dict while its subsystem is off, so presence is never part of the type.
-A read of a key no producer sets is therefore a type error, not a fallback.
+the value type its producer gives it. ``Payload`` and its view slices are
+``total=False`` (keys may be conditional or omitted while off), while
+fixed-shape sub-records (e.g. ``WhyNow``, ``LearnerProgress``, ``Room``) are
+total TypedDicts. Reading an unset producer key is a type error, not a fallback.
 
 ``Payload`` inherits one slice per assembler view, and each view returns its
 slice, so mypy checks a producer's literal against the keys it may publish and
@@ -240,6 +240,8 @@ class CurrentAction(TypedDict, total=False):
     pre_heat_urgency: float
     space_reason: str | None
     dhw_reason: str | None
+    plan_start: datetime | None  # both for the legionella guard only (``planned_cycle``); never published
+    cycle_shown: bool
     boost_space: bool
     boost_dhw: bool
     why_now: WhyNow
@@ -404,6 +406,8 @@ class PriceTile(TypedDict, total=False):
     horizon_days: int
     min_room_temperature: float | None
     computed_at: str
+    #: On a slow machine only: ``calculating``, ``paced`` or ``too_slow`` (``solve_gate.tile_status``).
+    status: str
 
 
 class FreqMapBucket(TypedDict):
@@ -615,7 +619,7 @@ class Ecl110Context(TypedDict):
 
 
 class Ecl110Payload(TypedDict, total=False):
-    """The legacy command body ``_ecl110_legacy_payload`` publishes."""
+    """The legacy command body ``heat_curve.ecl110_legacy_payload`` returns."""
 
     source: str
     reason: str
@@ -914,7 +918,7 @@ class ThermalView(PlanSettingsView, total=False):
     slab_temperature: float
     upper_floor_temperature: float
     lower_floor_temperature: float
-    buffer_tank_temperature: float
+    buffer_tank_temperature: float | None
     floor_return_temperature: float | None
     reading_ok: dict[str, bool]
     #: ``None`` while a configured irradiance source yields no reading (#4491).
@@ -929,14 +933,20 @@ class ThermalView(PlanSettingsView, total=False):
 
 
 class DisinfectionView(TypedDict, total=False):
-    """``DisinfectView.view``: nothing at all when no switch is involved."""
+    """``DisinfectionSwitch.view``: nothing at all when no switch is involved."""
 
     dhw_disinfection_switch: DisinfectionSwitch
 
 
-class DhwView(DisinfectionView, total=False):
+class LegionellaView(DisinfectionView, total=False):
+    """``LegionellaGuard.view``: the last confirmed cycle and the switch's."""
+
+    dhw_legionella_last_confirmed: str | None
+
+
+class DhwView(LegionellaView, total=False):
     dhw_enabled: bool
-    dhw_temperature: float
+    dhw_temperature: float | None
     dhw_setpoint: float
     dhw_min_temperature: float
     dhw_usage_profile: list[float]

@@ -22,9 +22,10 @@ What it measures
     start  = the earliest of: a PR's first commit (authored), a PR's creation,
              a `dispatched <ISO>` stamp in the roster's resume text;
     finish = the latest merge among the group's PRs;
-    hours  = finish - start, wall clock: work, review rounds, queueing and
-             the PR-less handoff wait are all inside it, because the plan's
-             slot is all of them.
+    hours  = active hours: the union of each PR's span to its merge, from its
+             first commit or creation (the first PR also from a `dispatched`
+             stamp). Review rounds and queueing are inside a span; a gap with
+             no PR in flight is not counted. `span_hours` is finish - start.
     rounds = `Fix review: merge|blocked <sha>` verdict comments over the
              group's PRs, one per distinct (verdict, head) pair; blocked counts
              the blocked ones; parts = the number of the group's merged PRs.
@@ -33,17 +34,18 @@ What it measures
     record) has no duration and is listed under `unmeasured`, never imputed.
 
 The model it writes (`model()`)
-    `sizes_hours[size]` is the PERCENTILE (default p75) of the size's measured
-    hours over every class; `sizes_by_class_hours[size][class]` the same
-    percentile within one class where it has `MIN_CELL` samples, absent
-    otherwise (replan.py falls back to the size row). The review rounds are
-    modelled explicitly: `review_rounds[size]` holds the mean rounds and
-    `round_hours[size]` the median hours one extra round adds, the
-    difference between the median of the multi-round groups and of the
-    one-round groups divided by their mean extra rounds. `sizes_hours` is
-    the measured percentile itself, so the rounds are inside it; the two
-    fields say how much of it they are. A size with no sample is absent, and
-    replan.py refuses a roster carrying it (a duration is never invented).
+    `round_hours` is one number, pooled over all rows: the Theil-Sen slope of
+    hours on review rounds. `first_round_hours[size]` is the PERCENTILE
+    (default p75) of the size's hours, each row's extra rounds priced out at
+    that slope. `first_round_by_class_hours[size][class]` is the same within
+    one class where it has `MIN_CELL` samples (replan.py falls back to the size
+    row). `review_rounds[size]` and `review_rounds_by_class` hold mean rounds.
+    `sizes_hours[size]` is first_round_hours + (mean rounds - 1) * round_hours;
+    both are lifted where a larger size would plan shorter than a smaller one.
+    `carry_hours` is the slope of the round-adjusted hours on a group's carry
+    count, priced per carry above `carry_baseline[size]`, the size's median.
+    A size with no sample is absent, and replan.py refuses a roster carrying it
+    (a duration is never invented).
 
 The held (carries-open) model
     A carries-open group's main PR has merged; what is left is its unanswered
@@ -51,7 +53,7 @@ The held (carries-open) model
     after its first merge): its hours (first commit to merge) and the roster
     carries its body cites as answered (`cited_carries`). `carry_model()`
     writes `carry_part_hours` (that percentile over the parts) and
-    `carries_per_part` (the median cited per part that cites any), so a held
+    `carries_per_part` (the p90 cited per part that cites any), so a held
     group's remaining hours are ceil(open / carries_per_part) parts of
     `carry_part_hours`; zero open carries plan zero.
 

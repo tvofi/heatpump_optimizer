@@ -8,18 +8,18 @@ archive's phase-2 measurement (tag archive/probe/design-ci-rev4, measure/p2)
 rather than write a second one. This holds it to that: the archive's
 c1_counterfactual.py and ci_critpath.py run over the archive's recorded jobs
 (measure/p2/raw), and every run's V1 "drop C1" gain must agree to the second.
-ci_critpath reads each run's needs from its head's tests.yml, so the heads
-must be in the local clone (`git fetch --unshallow`); the API is never read
-(`--max-reads 0`).
+Script ci_critpath reads each run's needs from its head's tests.yml, so the
+heads must be in the local clone (`git fetch --unshallow`); the API is never
+read (`--max-reads 0`).
 
 NULL CONTROL. The same comparison with V1's 239.1 s charge left out must
 disagree on at least one run (on every run where closures stays on the
-counterfactual's path; the others end on a job the charge cannot reach): a
+counterfactual's path; the others end on a job the charge cannot reach). A
 comparison that cannot fail would print parity either way. Then
 workflow_needs (ci_critpath's line reader of `jobs:`) is compared with
 PyYAML on every workflow under .github/workflows and each archived head's
-tests.yml, and a reader whose field rule no longer reads `needs:` must
-disagree on at least one file.
+tests.yml. A reader whose field rule no longer reads `needs:` must disagree
+on at least one file.
 
 Prints `PARITY <agree>/<runs>`, `NULL <disagree>/<runs>` and `NEEDS <files>
 files, <differ> differ; mutant differs on <n>`; exit 1 unless every run

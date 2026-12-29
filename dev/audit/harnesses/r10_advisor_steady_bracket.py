@@ -13,7 +13,7 @@ two more ways and prints how far the mean-price figure sits from each:
   minimum:  the lowest price of the horizon.
 
 The ratio mean / realised is why the answer carries the realised pricing too
-(``price_tiles.SHIFTED_KEY``) and the card shows the two as a range; the
+(``price_tiles.SHIFTED_KEY``) and the card shows the two as a range. The
 ``range`` line counts the answers whose two figures round apart, and checks
 the answer's second figure against this harness's own realised pricing.
 
@@ -23,13 +23,13 @@ Run from the tree root:
       python3 dev/audit/harnesses/r10_advisor_steady_bracket.py [out.json]
 
 PRICES: sawtooth (default; the fixture's 12 h sawtooth 0.60 to 1.06), flat (the
-null: every hour at the sawtooth's mean), spread2 (the perturbation: each
-price twice as far from the mean), peaks (a SYNTHETIC high-spread day, the
-hourly shape of tests/golden/extreme_prices.json, 0.9 to 7.4), recorded (one
-RECORDED day-ahead day, SE4 2024-12-12, SEK/kWh spot, 1.13 to 8.06, read from
-the file RECORDED_DAY names, whose ``provenance`` states source and fetch
-date), recorded_flat (its null: every hour at that day's mean) and
-recorded_spread2 (its perturbation: each hour twice as far from that mean).
+null: every hour at the sawtooth's mean), and spread2 (perturbation: each
+price twice as far from the mean). Series `peaks` is a SYNTHETIC high-spread
+day from tests/golden/extreme_prices.json (0.9 to 7.4). Series `recorded` is
+one RECORDED day-ahead day (SE4 2024-12-12, SEK/kWh spot, 1.13 to 8.06, from
+the file RECORDED_DAY names whose ``provenance`` states source and fetch
+date). Series `recorded_flat` is its null (every hour at that day's mean), and
+`recorded_spread2` is its perturbation (each hour twice as far from that mean).
 OUTDOOR: flat (default, -5) or diurnal (-5 + 4 sin, coldest at 03:00).
 
 Fixture: ``_solve_coord`` of tests/features.py, hours 01..23 step 2, the what-if

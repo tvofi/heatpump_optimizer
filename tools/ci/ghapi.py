@@ -18,7 +18,7 @@ there that imports urllib (contract item 2), stdlib only.
 A GET retries a 5xx or a TRANSPORT failure twice (RETRY_5XX backoffs) before
 answering, or raising the last transport failure. A non-2xx
 answer is returned, never raised, so the caller names it -- except a
-RATE LIMIT (A1 item 4): a 403 or 429 whose body says the rate limit was
+RATE LIMIT (A1 item 4). There a 403 or 429 whose body says the rate limit was
 exceeded raises `RateLimited`, carrying `reset_epoch` from `X-RateLimit-Reset`
 (else now + `Retry-After`), so no caller can read it as an ordinary red and no
 hook re-runs before the reset. GitHub words the primary limit "API rate limit
@@ -28,7 +28,7 @@ is GITHUB_TOKEN, else GH_TOKEN.
 
 A `Meter` splits a caller's wall time in GETs into `api_s`, spent in the transport,
 and `sleep_s`, spent in RETRY_5XX backoffs, each nap with the path that caused it
-(#3885 L3): over the real client it times each attempt and each nap apart; over an
+(#3885 L3). Over the real client it times each attempt and each nap apart; over an
 injected `get` (a self-test's) all of a call's time is `api_s`.
 """
 from __future__ import annotations
@@ -44,9 +44,9 @@ import urllib.parse
 import urllib.request
 
 API = os.environ.get("GITHUB_API_URL", "https://api.github.com").rstrip("/")
-RETRY_5XX = (2, 6)      # GET only: the backoffs, in seconds, before each retry of a 5xx or TRANSPORT failure
+RETRY_5XX = (2, 6)      # GET only: the backoffs, in seconds, before each retry of a 5xx or TRANSPORT failure.
 #: A failure with no answer that a later read can ride out: a connection that failed
-#: (URLError; HTTPError, its subclass, is an answer and _request catches it first), a
+#: (URLError; HTTPError, its subclass, is an answer and _request catches it first). Also a
 #: response cut short in r.read() (IncompleteRead, an HTTPException), a reset, a timeout.
 #: gh_read.urllib_wait's transport set, which tools/ci may not import (contract item 2).
 TRANSPORT = (urllib.error.URLError, http.client.HTTPException, ConnectionError, TimeoutError)
@@ -116,8 +116,8 @@ def _sleep(seconds: float) -> None:
 
 def get(path: str, params=None, headers=None, meter=None):
     """A 5xx is GitHub's transient (M-5b: a gate FAILed on one HTTP 502), and so is a TRANSPORT
-    failure (#2859: prelude red on one IncompleteRead), so a GET retries either after each
-    backoff in RETRY_5XX and then returns what it got, or raises the last transport failure; any
+    failure (#2859: prelude red on one IncompleteRead). So a GET retries either after each
+    backoff in RETRY_5XX and then returns what it got, or raises the last transport failure. Any
     other status, a rate limit included, answers at once. A POST is never retried. A `meter`
     is credited each attempt's time as API time and each backoff's as sleep."""
     clock = meter.clock if meter else None
@@ -272,8 +272,8 @@ def self_test() -> int:
         except ApiError as e:
             check("paginate raises on a bad page", e.status, 404)
         # A transient 5xx on a GET is retried, twice, with a short backoff (R10-CI-LAYOUT P2 step
-        # 11a: M-5b's gate FAILed on one HTTP 502, and a 5xx on the newest run's gate is red until
-        # the next event, since the sweep re-runs only older reds).
+        # 11a). M-5b's gate FAILed on one HTTP 502, and a 5xx on the newest run's gate is red until
+        # the next event, since the sweep re-runs only older reds.
         global _sleep
         saved_sleep, naps = _sleep, []
         _sleep = naps.append

@@ -1,22 +1,26 @@
 """R10-FLY-CLOUD-SETUP-TOOLCHAIN: does a cloud seat's shell get the toolchain?
 
 The carries' control is "a non-login `python3 -c "import numpy"` succeeds in a
-fresh cloud seat". A fresh seat cannot be made from inside one, so this
-harness models the agent's own shell on the box it runs on: a first-level
+fresh cloud seat". A fresh seat cannot be made from inside one. This
+harness models the agent's own shell on the box it runs on. It runs a first-level
 `bash -c` (`env -i` drops SHLVL) on a socket stdin, as Claude Code's Bash tool
 starts it, with the image PATH and none of the environment's variables. It
 reads the profile and the remedy from the cloud-setup.sh it is given, so the
 merge base and the head run through the same arms:
 
   bare       the agent's shell, nothing set                      (the defect)
+
   remedy     the script's own remedy: its profile, its ~/.bashrc hook on a
              stock ~/.bashrc, and BASH_ENV pointing at the profile
+
   remedy-nul the same on a /dev/null stdin: the null control, showing the
              profile itself works whenever bash reads it
+
   variables  the variables `cloud-setup.sh --variables` prints, set on the
              agent's shell (n/a where the script has no such mode)
   nested     #2452: under BASH_ENV, a nested `PATH=<stub>:$PATH bash -c`
              must still find the stub's python3 first
+
   check-ok   `cloud-setup.sh --check` under the printed variables: OK, rc 0
   check-sys  the same with PATH the image's (system python3) but
              HPO_TYPING_PYTHON and OPENBLAS_CORETYPE set: REFUSE, rc 1, or

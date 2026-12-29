@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/optimizer.py:_horizon_weather CMP_BOUND 6723def0",
-  "old": "            if rk.shape[0] < n_steps:",
-  "reason": "Equivalent: the mutant pads when rk.shape[0] <= n_steps instead of <. The two differ only at rk.shape[0] == n_steps, where the padding is np.zeros((0, 2)) and np.vstack returns the same rows; the next line takes np.maximum(0.0, rk[:n_steps]) of either, so the output is equal for every input.",
-  "verdict": "equivalent"
-}

@@ -282,7 +282,7 @@ def validate_scenario_input(
 
 
 async def async_maybe_offer_external_integration(hass: HomeAssistant) -> None:
-    """Create a one-time fixable issue when ``nuclear_whatif`` is installed and opt-in."""
+    """Create a one-time fixable issue when ``nuclear_whatif`` is installed and no entry has opted in."""
     if not await _external_installed(hass):
         return
     entries = getattr(hass, "config_entries", None)

@@ -26,9 +26,10 @@
 //   HPO_HERO_OUT=docs/img/card/card-plan-chart.png node tests/card_browser.mjs
 //
 // R9-UI-3 (decision U5): the hero mode generalised into a page-screenshot
-// mode, which renders the dashboard tile and each dialog page (Plan, Setup,
-// Savings, Advisor) from the repository fixture in Home Assistant's light and
-// dark themes. CI takes the pictures and checks them; HPO_PAGES_OUT writes
+// mode. It renders the dashboard tile and each dialog page (Plan, Setup,
+// Savings, Advisor, Health, plus plan-why, process card, and valves) from
+// the repository fixture in Home Assistant's light and dark themes.
+// CI takes the pictures and checks them; HPO_PAGES_OUT writes
 // them, and every card group regenerates the pages it changes this way, never
 // by hand, for docs/dashboard-card.md:
 //
@@ -86,7 +87,7 @@ function check(name, cond, detail = "") {
 // P9 class barrier (prototype): the rendered-property rules over a state grid.
 //
 // Every earlier P9 witness in tests/card_browser.mjs is keyed to the instance
-// that produced it: a REQUIRED list of four contrast selectors, a unit regex
+// that produced it: a REQUIRED list of five contrast selectors, a unit regex
 // that omits SEK/kWh, one hover row. Round 9 found five more instances at
 // selectors and states none of them named. This block asserts the PROPERTY
 // over every rendered node instead, in every cell of a grid, and a REACH rule
@@ -2527,9 +2528,9 @@ async function tileRows({ browser, check, plan, cardSrc }) {
 async function p9Grid({ browser, check, plan, cardSrc, log = () => {} }) {
   const FROZEN = Date.parse(plan.dhw_plan.forecast[0].t) + 6 * HOUR;
   const states = gridStates(plan);
-  // Contrast varies with theme, geometry with width and language: 7 cells per
-  // state cover both axes (375 px light/dark in English; 3 widths x 2
-  // languages in light), where the full product is 12.
+  // Contrast varies with theme, geometry with width and language: 9 cells per
+  // state cover both axes (3 widths x 2 languages in light, 375 px dark, and
+  // two theme-vs-OS mismatch cells added below).
   const cells = [];
   for (const vp of VIEWPORTS) for (const lang of ["en", "sv-SE"]) cells.push({ vp, lang, theme: "light" });
   cells.push({ vp: VIEWPORTS[0], lang: "en", theme: "dark" });
@@ -3117,7 +3118,7 @@ try {
   const setup = await page.evaluate(() => {
     const card = window.__card;
     // Open the dialog first, exactly as card.mjs does: the setup page
-    // renders inside it, and setting _dialogPage alone leaves the dialog
+    // renders inside it, and setting card.dialog.page alone leaves the dialog
     // closed and the svg absent.
     card._onCardClick({});
     card.dialog.page = "setup";
@@ -3965,7 +3966,7 @@ try {
   //    #666666 and the dark text check fails under 4.5:1.
   //
   // 3. THE FALLBACKS-ONLY LANE ALREADY FAILS 4.5:1 ON TEXT if extended past
-  //    the four REQUIRED names. The failing set is a RULE, not a list: every
+  //    the five REQUIRED names. The failing set is a RULE, not a list: every
   //    <text> the chart emits whose fill is var(--secondary-text-color,#888).
   //    Re-derive it. At this head that rule returns the axis tick labels, the
   //    unit titles, the estimated-prices label AND the .lane-label runs.

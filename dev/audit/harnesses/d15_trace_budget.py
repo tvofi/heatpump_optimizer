@@ -1,40 +1,35 @@
 #!/usr/bin/env python3
 """R10-DRAW-MAP-EVIDENCE part F: the minute trace's bytes, and the debug store's writes.
 
-``--bundle B`` (a "Download diagnostics" file, or a bare ``dbg_bundle_gen.py``
-bundle) prices a full 168 h download at indent 2, as ``debugger.download_bytes``
-writes it, against the limit the download cuts to: ``INLINE_CAP_BYTES`` less
-``DOWNLOAD_HEADROOM_BYTES`` less the entry's other keys as
-``debugger.rest_bytes`` measures them. The bundle's own sections with
-``cycle_rows`` scaled to 168 h and the snapshots to seven; the trace encoded
-by the collector's own functions (``dbg_bundle_gen.trace_blocks``) from the
-replay half's minutes, its 24 h block repeated for seven days; the arbiter's
-pass record as ``ARBITER_COLUMNS`` copies of the densest input columns (an
-upper bound on ``draw_range.PassRecord``'s fields); and the draw range's rows
-at ``MAP_ROWS`` and ``WINDOW``, built and written by ``draw_range``'s own
-classes, in each of the three places a download holds them: the accuracy
-store's record (``stores``), the coordinator snapshot inside the bundle
-(``diagnostics``) and the same snapshot beside it (``coordinator``, in the
-rest). A bare bundle has no other keys, so its rest is the coordinator
-snapshot alone and the limit printed is an upper bound. Prints byte counts
-only, never a value.
+Option ``--bundle B`` (a "Download diagnostics" file, or a bare
+``dbg_bundle_gen.py`` bundle) prices a full 168 h download at indent 2, as
+``debugger.download_bytes`` writes it. The limit is ``INLINE_CAP_BYTES`` less
+``DOWNLOAD_HEADROOM_BYTES`` less other keys measured by ``debugger.rest_bytes``.
+The bundle scales ``cycle_rows`` to 168 h and snapshots to seven.
+Function ``dbg_bundle_gen.trace_blocks`` encodes the 24 h replay trace,
+repeated for seven days. The arbiter's pass record takes ``ARBITER_COLUMNS``
+copies of the densest input columns (upper bound on
+``draw_range.PassRecord``). Rows at ``MAP_ROWS`` and ``WINDOW`` use
+``draw_range`` classes in three places: ``stores``, ``diagnostics``, and
+``coordinator`` rest. A bare bundle has no other keys, so its rest is the
+coordinator snapshot alone and the limit printed is an upper bound. Prints byte
+counts only, never a value.
 
-``--writes`` drives a ``DebugCollector`` through a synthetic week (a cycle
-every 30 min, a trace sample every minute over ``--columns`` inputs, each
-changing in ``--change`` of its minutes) and prints the bytes its hourly saves
-write per day, with the debug option on and off; ``--columns 0`` is the ring
-without a trace.
+Option ``--writes`` drives a ``DebugCollector`` through a synthetic week (a
+cycle every 30 min, a minute trace over ``--columns`` inputs changing in
+``--change`` of minutes). It prints bytes its hourly saves write per day with
+debug on and off. Passing ``--columns 0`` tests the ring without a trace.
 
-    PYTHONPATH=tests/hastub:tests:custom_components:tools/replay \\
+    PYTHONPATH=tests/hastub:tests:custom_components:tools/replay \
         python3 -I dev/audit/harnesses/d15_trace_budget.py --bundle B
-    PYTHONPATH=tests/hastub:tests:custom_components:tools/replay \\
+    PYTHONPATH=tests/hastub:tests:custom_components:tools/replay \
         python3 dev/audit/harnesses/d15_trace_budget.py --writes
 
-``--replay-null B`` (a ``dbg_bundle_gen.py --days 7`` bundle; a one-day bundle has
-no offender, and a null with none to move reads nothing) is the trace's null control:
-the agreement offenders over ``debug_replay.offender_window`` from the replay
-half and from ``debug_replay.trace_document`` must be equal, and the
-perturbation (the hot-water column held at ``PERTURB_DHW_C``) must move them.
+Option ``--replay-null B`` (a ``dbg_bundle_gen.py --days 7`` bundle; one-day
+bundles have no offender) is the trace's null control. Agreement offenders over
+``debug_replay.offender_window`` from the replay half and
+``debug_replay.trace_document`` must match. Perturbing the hot-water column
+at ``PERTURB_DHW_C`` must move them.
 """
 from __future__ import annotations
 
