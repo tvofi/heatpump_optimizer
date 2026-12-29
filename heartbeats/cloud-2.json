@@ -7,7 +7,7 @@
     "r12-ciproxy-slowdev-503fab53",
     "r12-ciproxy-i2-r9-56f2e5b9"
   ],
-  "load_avg": 3.1,
-  "mem_free_mb": 14560,
-  "updated_at": "2026-12-29T14:07:52Z"
+  "load_avg": 2.21,
+  "mem_free_mb": 14241,
+  "updated_at": "2026-12-29T14:12:00Z"
 }
