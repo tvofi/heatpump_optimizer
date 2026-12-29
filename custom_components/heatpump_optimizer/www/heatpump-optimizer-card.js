@@ -15082,21 +15082,25 @@ async function downloadDiagnostics(host) {
   const entryId = await configEntryId(host);
   const endpoint = entryId ? `/api/diagnostics/config_entry/${encodeURIComponent(entryId)}` : null;
   const filename = entryId ? `heatpump_optimizer-${entryId}.json` : undefined;
+  const hass = host.hass;
   let url = null;
-  if (endpoint && host.hass && typeof host.hass.callWS === "function") {
-    try {
-      const signed = await host.hass.callWS({ type: "auth/sign_path", path: endpoint });
-      if (signed && typeof signed.path === "string" && signed.path) {
-        url = typeof host.hass.hassUrl === "function" ? host.hass.hassUrl(signed.path) : signed.path;
-      }
-    } catch (_err) { url = null; }
-  }
-  if (!url && endpoint) {
-    try {
-      const res = await host.hass.fetchWithAuth(endpoint);
-      if (res && res.ok) url = URL.createObjectURL(await res.blob());
-    } catch (_err) { url = null; }
-    if (url) setTimeout(() => URL.revokeObjectURL(url), 60000);
+  if (endpoint) {
+    if (hass && typeof hass.callWS === "function") {
+      try {
+        const signed = await hass.callWS({ type: "auth/sign_path", path: endpoint });
+        const signedPath = signed ? signed.path : null;
+        if (typeof signedPath === "string" && signedPath.length > 0) {
+          url = typeof hass.hassUrl === "function" ? hass.hassUrl(signedPath) : signedPath;
+        }
+      } catch (_err) { url = null; }
+    }
+    if (!url) {
+      try {
+        const res = await hass.fetchWithAuth(endpoint);
+        if (res && res.ok) url = URL.createObjectURL(await res.blob());
+      } catch (_err) { url = null; }
+      if (url) setTimeout(() => URL.revokeObjectURL(url), 60000);
+    }
   }
   navigateTo(url || haLink("options", entryId), url ? filename : undefined);
 }
