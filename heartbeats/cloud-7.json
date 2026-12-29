@@ -1,6 +1,6 @@
 {
   "worker": "cloud-7",
-  "updated_at": "2026-12-29T10:08:42Z",
+  "updated_at": "2026-12-29T10:13:19Z",
   "state": "busy",
   "max_slots": 3,
   "free_slots": 0,
@@ -10,10 +10,10 @@
     "r12-xeon-combi-bd31cd4b"
   ],
   "load_avg": [
-    9.56,
-    8.34,
-    6.74
+    12.5,
+    10.3,
+    7.92
   ],
-  "mem_free_mb": 12144,
+  "mem_free_mb": 11292,
   "note": "busy; 3/3 active"
 }
