@@ -83,7 +83,6 @@ COP_HEALTH_CUSUM_KEY: Final = "cop_health_cusum_measured"
 HOUSE_LOSS_MIN_SAMPLE_HOURS = 0.15
 # What the re-anchor reads back; a store missing any is adopted on load.
 HEAT_LOSS_ANCHOR_KEYS = ("house_heat_loss_anchor", "lower_floor_loss_anchor", "house_heat_loss_basis", "heat_loss_zone_entities")
-#: Configured nameplate/aperture values the learned COP and solar ratios were fitted against.
 COP_NOMINAL_ANCHOR_KEY: Final = "cop_nominal_anchor"
 SOLAR_APERTURE_ANCHOR_KEY: Final = "solar_aperture_anchor"
 THERMAL_LEARNING_STORE_VERSION = 1
@@ -122,7 +121,6 @@ def _anchor_moved(stored: Mapping[str, Any], anchor_key: str, live: float, sampl
 
 
 def _needs_anchor_save(stored: Mapping[str, Any], params: ThermalParameters, sensors: Any, live: Mapping[str, Any]) -> bool:
-    """Whether loading ``stored`` must persist updated anchors once."""
     raw_ap = stored.get("solar_aperture")
     cop_save = params.cop_map is None and (
         COP_NOMINAL_ANCHOR_KEY not in stored
@@ -143,7 +141,6 @@ def _needs_anchor_save(stored: Mapping[str, Any], params: ThermalParameters, sen
 
 
 def _sync_learned_settings(learner: ThermalLearning, prior_params: ThermalParameters) -> bool:
-    """Align learned state with settings edited by ``set_thermal_parameters`` (#4927, #4928)."""
     changed, params = False, learner._ports.params()
     if (prior_params.heat_loss_coefficient, prior_params.upper_floor_heat_loss, prior_params.lower_floor_heat_loss) != (
         params.heat_loss_coefficient, params.upper_floor_heat_loss, params.lower_floor_heat_loss
@@ -162,13 +159,11 @@ def _sync_learned_settings(learner: ThermalLearning, prior_params: ThermalParame
 
 
 async def async_wait_for_keys(learner: ThermalLearning, keys: Collection[str]) -> None:
-    """Wait for startup store read when ``keys`` touches any thermal learner."""
     if THERMAL_LEARNER_KEYS & set(keys):
         await learner.store.async_wait_for_read()
 
 
 async def async_apply_param_edit(learner: ThermalLearning, prior_params: ThermalParameters, params: Mapping[str, Any]) -> None:
-    """Re-anchor or reset thermal learners after a service parameter edit, saving if changed."""
     save = _sync_learned_settings(learner, prior_params)
     if CONF_BUFFER_COOLING_RATE in params:
         learner.reset_buffer(float(params[CONF_BUFFER_COOLING_RATE]))
@@ -178,7 +173,6 @@ async def async_apply_param_edit(learner: ThermalLearning, prior_params: Thermal
 
 
 def _restore_solar_aperture(learner: ThermalLearning, stored: Mapping[str, Any]) -> None:
-    """Load stored solar aperture unless its configured product moved (#4928)."""
     raw_ap = stored.get("solar_aperture")
     if not isinstance(raw_ap, dict):
         return
@@ -192,7 +186,6 @@ def _restore_solar_aperture(learner: ThermalLearning, stored: Mapping[str, Any])
 
 
 def _cop_load_key(learner: ThermalLearning, stored: Mapping[str, Any], params: ThermalParameters) -> str | None:
-    """The stored key to load COP scale from, or None when learning is off, the law moved, or nominal COP moved."""
     if not learns_cop(learner._ports.config()):
         return None
     cop_key = cop_law.scale_key(stored, params.cop_map, COP_STORE_KEY)
@@ -450,12 +443,10 @@ class ThermalLearning:
         self._reanchor(stored)
 
     def reset_cop(self) -> None:
-        """A new nominal COP invalidates the learned correction; the caller saves."""
         self._apply_cop_scale(self._ports.config().cop_scale)
         self.cop_samples = 0
 
     def reset_solar_aperture(self) -> None:
-        """A new solar aperture invalidates the learned factor (#4928); the caller saves."""
         self.solar_aperture = _fresh_solar_aperture()
         self._ports.publish(solar_aperture_scale=1.0)
 

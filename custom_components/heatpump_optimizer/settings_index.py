@@ -401,7 +401,6 @@ _LEARNED_TEXT: Final = {
 
 
 def learned_note(hass: Any, entry: Any, step_id: str, *, two_zone: bool = False) -> str:
-    """Live learned-value notice for options pages whose edits re-anchor or restart a learner."""
     data = getattr(getattr(entry, "runtime_data", None), "data", None)
     if not isinstance(data, Mapping):
         return ""
