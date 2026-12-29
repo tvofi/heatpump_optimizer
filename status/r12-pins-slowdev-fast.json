@@ -1,6 +1,9 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker_conv": "cloud-5",
-  "updated_at": "2026-12-29T12:25:12Z",
-  "note": "claimed by cloud-5"
+  "pushed_refs": [
+    "refs/heads/handoff/r12-pins-slowdev-fast"
+  ],
+  "updated_at": "2026-12-29T12:58:56Z",
+  "note": "done: sha=d2b0ebd88f; pinned 3 (guard_pins.py), 160 added remaining (features_surface.py exceeds 10m sandbox cmd timeout)"
 }
