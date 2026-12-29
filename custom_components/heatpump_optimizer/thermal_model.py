@@ -45,7 +45,7 @@ import numpy as np
 from . import const
 from . import cop_law
 from . import mixing_valve
-from .emitters import emitter_circuits, emitter_setup
+from .emitters import emitter_setup
 from .valve_store import (
     MeteredStep, SecondSource, SourceStep, StepLimits, buffer_charged,
     dhw_coil_debit, direct_limits, metered_step, source_lifts, source_steps, source_track,
@@ -2188,6 +2188,11 @@ def _clamp_effectiveness(eps: float) -> float:
     """Bound heat-exchanger effectiveness into [COMBI_DHW_EFFECTIVENESS_FLOOR, 1.0]."""
     val = const.finite_float(eps)
     return const.COMBI_DHW_EFFECTIVENESS_FLOOR if val is None else min(1.0, max(const.COMBI_DHW_EFFECTIVENESS_FLOOR, val))
+
+def store_short_of_tap(params: Any, store_c: float, tap_c: float | None = None) -> bool:
+    """Whether the hot-water store at ``store_c`` is too cold to deliver ``tap_c``, the configured minimum when omitted; never with no hot water."""
+    return bool(params.dhw_enabled and store_c < params.dhw_store.store_temp_for_tap(params.dhw_min_temp if tap_c is None else tap_c))
+
 
 def dhw_store_of(p: ThermalParameters) -> DhwStore:
     """``ThermalParameters.dhw_store``: the hot-water tank."""

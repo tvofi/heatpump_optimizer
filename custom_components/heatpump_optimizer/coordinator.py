@@ -331,7 +331,6 @@ from .thermal_model import (
     ThermalModel,
     ThermalParameters,
     ThermalState,
-    channel_heating_steps,
     dhw_mixed_litres, dhw_probe_isolated,
     ROOMS_PARTIAL_FREEZE,
     learner_room_unread,

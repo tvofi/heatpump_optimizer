@@ -22,6 +22,7 @@ from .const import (
     CONF_PUMP_INLET, CONF_TANK_COUPLING, PUMP_INLET_JOINING_PIPE, PUMP_INLETS, TANK_COUPLING_JOINED, TANK_COUPLINGS,
     TOPOLOGY_TWO_TANK_4WAY, WOOD_TANK_MAX_TEMP, WOOD_TANK_MIN_MARGIN,
 )
+from .emitters import FLOOR_FLOW_MAX_C, emitter_circuits
 from .zone_groups import (
     ZoneArrays, sum_circuits, sum_groups, with_zone_temperatures, zone_arrays, zone_loss, zone_temperatures,
 )
@@ -216,7 +217,10 @@ def buffer_charged(p: ThermalParameters, buffer_c: Any, below_kw: Any, dt_hours:
 
 def valve_ua(p: ThermalParameters) -> float:
     """Every emitter's conductance behind a valve, kW/K, backed out of the
-    nameplate output at the design flow-to-zone difference."""
+    nameplate output at the design flow-to-zone difference until the house's
+    own evidence moves it (:func:`emitter_circuits`)."""
+    if p.emitter_evidence > 0.0:
+        return emitter_circuits(p).total
     return (
         p.max_electrical_power * p.cop_nominal_floored
         / p.emitter_design_delta_t_floored
@@ -818,7 +822,7 @@ def nzone_flow_set(
     if room_heat_kw is not None:
         free_kw = free_kw + room_heat_kw
     default = p.mixing_valve_target or p.comfort_ceiling
-    return [
+    flows = [
         mixing_valve.flow_setpoint(
             target_temp=default if target is None else float(target), outdoor_temp=out,
             heat_loss_coefficient=loss, emitter_ua=ua, free_heat_kw=free)
@@ -826,6 +830,11 @@ def nzone_flow_set(
             [None] * len(outdoor) if valve_targets is None else valve_targets, outdoor, loss_sums,
             series_sums, sum_groups(weights * free_kw).tolist())
     ]
+    if p.emitter_evidence <= 0.0 or not p.valve_flow_written:
+        return flows
+    limit, today = min(FLOOR_FLOW_MAX_C, p.pump_max_outlet_c or FLOOR_FLOW_MAX_C), replace(p, emitter_evidence=0.0)
+    base = nzone_flow_set(today, zone_loss_kw_k, outdoor, valve_targets, room_heat_kw)
+    return [min(f, max(limit, b)) for f, b in zip(flows, base)]
 
 
 def _nzone_steady(
