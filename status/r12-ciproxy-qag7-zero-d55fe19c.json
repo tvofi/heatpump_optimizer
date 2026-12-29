@@ -1,7 +1,10 @@
 {
   "job_id": "r12-ciproxy-qag7-zero-d55fe19c",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-7",
-  "updated_at": "2026-12-29T17:18:48Z",
-  "note": "claimed"
+  "pushed_refs": [
+    "refs/heads/probe/ci-qag7-d55fe19c"
+  ],
+  "updated_at": "2026-12-29T17:44:07Z",
+  "note": "FAIL receipt pushed: structure/mutation_table exit 0; mypy missing stubs; run.sh (features.py, env_drift --all FAILED) & entities.py timed out at 600s"
 }
