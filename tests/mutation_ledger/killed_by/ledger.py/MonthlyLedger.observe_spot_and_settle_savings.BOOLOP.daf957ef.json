@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/ledger.py:MonthlyLedger.observe_spot_and_settle_savings BOOLOP daf957ef",
-  "killed_by": "tests/features_surface.py",
-  "old": "            if first and _has_hybrid_snapshot(pending):",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if first or _has_hybrid_snapshot(pending):`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=3."
-}

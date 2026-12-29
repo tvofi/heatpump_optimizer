@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/scenario_offer.py:target_hpo_entry RETURN_DEL ae27ccfc",
-  "killed_by": "tests/features_surface.py",
-  "old": "    return next((e for e in entries if e.entry_id == entry_id), entries[0] if entries else None)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
-}

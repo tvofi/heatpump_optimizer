@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/services.py:_refuse_plumbing BOOLOP 640b7b03",
-  "killed_by": "tests/features_surface.py",
-  "old": "    if answers.keys() & valve_store.PLUMBING_ANSWERS.keys() and layout != valve_store.PLUMBING_LAYOUT:",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if answers.keys() & valve_store.PLUMBING_ANSWERS.keys() or layout != valve_store.PLUMBING_LAYOUT:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
-}

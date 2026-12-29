@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/valve_store.py:wood_coupling_kw BOOLOP f0488aab",
-  "killed_by": "tests/features_inputs.py",
-  "old": "    if p is None or not (p.two_tank_modelled and tanks_coupled(p)):",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if p is None or not (p.two_tank_modelled or tanks_coupled(p)):`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
-}

@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/process_plant.py:_add_dhw BOOLOP 4c3ba423",
-  "killed_by": "tests/features_surface.py",
-  "old": "        typical=separate and not answered,",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`typical=separate or not answered,`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=3."
-}

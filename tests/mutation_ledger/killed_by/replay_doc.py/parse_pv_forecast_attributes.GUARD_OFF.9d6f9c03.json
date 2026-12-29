@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/replay_doc.py:parse_pv_forecast_attributes GUARD_OFF 9d6f9c03",
-  "killed_by": "tests/debug_collect.py",
-  "old": "    if not isinstance(attrs, Mapping):",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/debug_collect.py from rc=0 failed=0 to rc=1 failed=1."
-}
