@@ -1,0 +1,12 @@
+{
+  "head_sha": "03762c589f421b59c923fe3c3fad455043cc1c81",
+  "origin_main": "a3e096eafddf831dd5ee68ae49285adeef60cbde",
+  "verdict": "merge",
+  "checks": {
+    "unread_private_globals": { "rc": 0, "head": 0, "origin_main": 1 },
+    "tests/typing_ruler.py": { "rc": 0, "summary": "ALL 11 typing-ruler source checks PASSED" },
+    "tests/structure.py": { "rc": 0, "summary": "STRUCTURE RATCHET PASSED (module_excess_loc 18142 <= 18142)" },
+    "tests/mutation_table.py --scope changed --base origin/main --max 0": { "rc": 0, "summary": "MUTATION TABLE PASSED (empty pool; 247 unpinned sites)" },
+    "tests/guard_pins.py": { "rc": 0, "summary": "ALL 671 GUARD PIN CHECKS PASSED" }
+  }
+}
