@@ -8,7 +8,7 @@
     "r12-ciproxy-i2-r9-56f2e5b9",
     "r12-ciproxy-batch-p-v2-7230e293"
   ],
-  "load_avg": 5.54,
-  "mem_free_mb": 12447,
-  "updated_at": "2026-12-29T13:05:34Z"
+  "load_avg": 5.25,
+  "mem_free_mb": 10264,
+  "updated_at": "2026-12-29T13:10:07Z"
 }
