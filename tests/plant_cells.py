@@ -51,7 +51,7 @@ DHW = {
     "separate": {c.CONF_DHW_ENABLED: True},
     "separate + wood coil": {c.CONF_DHW_ENABLED: True, c.CONF_DHW_WOOD_COIL_ENABLED: True},
     **{
-        f"combi {kind}": {c.CONF_DHW_ENABLED: True, c.CONF_DHW_COMBI_TANK_ENABLED: True,
+        f"combi {kind}": {c.CONF_DHW_ENABLED: True, c.CONF_COMBI_STORE: c.COMBI_STORE_LAYERED,
                           c.CONF_DHW_COMBI_TANK_TYPE: kind}
         for kind in (*c.COMBI_TANK_PRESETS, c.COMBI_TANK_CUSTOM)
     },
@@ -86,7 +86,7 @@ TOGGLES = {
     "pump outlet 55 C": {c.CONF_HEAT_PUMP_MAX_OUTLET_TEMP: 55.0, c.CONF_MIXING_VALVE_MODE: "manual", c.CONF_BUFFER_TANK_VOLUME: 100.0},
     "pump outlet 55 C, combi": {
         c.CONF_HEAT_PUMP_MAX_OUTLET_TEMP: 55.0, c.CONF_MIXING_VALVE_MODE: "manual", c.CONF_BUFFER_TANK_VOLUME: 100.0,
-        c.CONF_DHW_ENABLED: True, c.CONF_DHW_COMBI_TANK_ENABLED: True},
+        c.CONF_DHW_ENABLED: True, c.CONF_COMBI_STORE: c.COMBI_STORE_LAYERED},
     "wood coil, 100 L wood tank": {c.CONF_DHW_WOOD_COIL_ENABLED: True, c.CONF_WOOD_TANK_VOLUME: 100.0},
     "joined tanks, supply probe": {
         c.CONF_TANK_COUPLING: c.TANK_COUPLING_JOINED, c.CONF_PUMP_INLET: c.PUMP_INLET_JOINING_PIPE,
@@ -166,8 +166,8 @@ def classify_cell(
     stored_key = str(stored_layout) if stored_layout else None
     catalog_valid = {item["key"]: bool(item["valid"]) for item in st["catalog"]}
     layout_valid = True if stored_key is None else catalog_valid.get(stored_key, False)
-    combi_requested = bool(cfg.get(c.CONF_DHW_COMBI_TANK_ENABLED))
-    combi_invalid = combi_requested and not p.combi_tank_active
+    combi_requested = cfg.get(c.CONF_COMBI_STORE) in c.COMBI_STORE_VALUES
+    combi_invalid = combi_requested and not p.one_store
     invalid_reasons = [
         *(["layout_invalid_for_plant"] if not layout_valid else []),
         *(["combi_needs_store"] if combi_invalid else []),
@@ -198,11 +198,11 @@ def classify_cell(
             tags.add("inlet_joining_pipe")
     if p.dhw_enabled:
         tags.add("dhw")
-        if cfg.get(process_plant.CONF_DHW_EXCHANGER) == "jacket" and not p.combi_tank_active:
+        if cfg.get(process_plant.CONF_DHW_EXCHANGER) == "jacket" and not p.one_store:
             tags.add("dhw_jacket")
     if combi_requested:
         tags.add("combi_requested")
-    if p.combi_tank_active:
+    if p.one_store:
         tags.add("combi_active")
     if p.dhw_wood_coil_enabled:
         tags.add("dhw_wood_coil_requested")

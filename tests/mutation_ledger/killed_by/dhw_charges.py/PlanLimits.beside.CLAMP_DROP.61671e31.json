@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/dhw_charges.py:PlanLimits.beside CLAMP_DROP 61671e31",
-  "killed_by": "tests/guard_pins.py",
-  "old": "        kept: np.ndarray = np.minimum(space, np.maximum(0.0, self.top_kw[:space.size] - dhw[:space.size]))",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`kept: np.ndarray = (space)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1. Each of the 2 sites under this anchor was killed."
-}

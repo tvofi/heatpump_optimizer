@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/optimizer.py:_played_plan BOOLOP 75ed4961",
-  "killed_by": "tests/guard_pins.py",
-  "old": "    ) if combi and walk is not None else None",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`) if combi or walk is not None else None`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

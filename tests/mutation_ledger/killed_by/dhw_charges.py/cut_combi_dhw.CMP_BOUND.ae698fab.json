@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/dhw_charges.py:cut_combi_dhw CMP_BOUND ae698fab",
-  "killed_by": "tests/guard_pins.py",
-  "old": "        steps = np.flatnonzero((high > 0.02) & (dhw > 1e-6) & after)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`steps = np.flatnonzero((high >= 0.02) & (dhw > 1e-6) & after)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1. Each of the 2 sites under this anchor was killed."
-}

@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/optimizer.py:_cycle_need RETURN_DEL e0052d8d",
-  "killed_by": "tests/guard_pins.py",
-  "old": "    return None if opt._limits is None else PlanLimits.asked(opt._limits, opt._dhw_requirement, opt.model.params.dhw_store)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/zone_physics.py:_assemble_nzone_run RETURN_DEL a177013e",
-  "killed_by": "tests/guard_pins.py",
-  "old": "    return NZoneRun(airs, slabs, buffers, woods, *(booked[flow] if flow in booked else np.zeros((rows, n)) for flow in range(6)))",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

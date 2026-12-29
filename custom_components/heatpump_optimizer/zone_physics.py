@@ -27,8 +27,8 @@ import numpy as np
 from . import mixing_valve
 from .const import WOOD_TANK_MAX_TEMP
 from .valve_store import (
-    SourceStep, StepLimits, ZoneCircuits, buffer_capacity, buffer_loss_kw, combi_net_floored_kw, coupling_phi, coupling_spread_k,
-    direct_excess_kw, limits_at, nzone_flow_set, nzone_valve_delivery, source_lifts,
+    SourceStep, StepLimits, ZoneCircuits, buffer_capacity, buffer_charged, buffer_loss_kw, coupling_phi, coupling_spread_k,
+    direct_excess_kw, nzone_flow_set, nzone_valve_delivery, source_lifts,
     tank_charge_rate, tanks_coupled, two_tank_active, two_tank_coupling_kw, two_tank_rates, valve_ua, zone_circuits,
 )
 from .zone_groups import (
@@ -169,17 +169,17 @@ class NZoneRun(NamedTuple):
     emitted: np.ndarray
     wood_draw: np.ndarray
     wood_loss: np.ndarray
+    store_below_refused: np.ndarray | None = None
 
 
 class _Horizon(NamedTuple):
     """A trajectory's weather as the zone groups take it over ``n`` steps, a
     series not given at its neutral 0. ``ext`` is the free hydronic heat, never
-    negative, and ``exo`` a combi store's signed flux, kW. ``free`` is ``[n, K]``
+    negative, kW. ``free`` is ``[n, K]``
     kW, ``room`` the part of it from rooms' own sources, ``loss`` ``[n, K]`` kW/K."""
 
     outdoor: list[float]
     ext: list[float]
-    exo: list[float]
     free: np.ndarray
     room: np.ndarray | None
     loss: np.ndarray
@@ -221,16 +221,15 @@ def _horizon(
     free, room = _free_heat(model, zones, series(weather.solar_radiation), hours, weather.room_heat_kw)
     return _Horizon(
         series(weather.outdoor_temps), [max(0.0, kw) for kw in series(weather.external_heat_kw)],
-        series(weather.buffer_exo_kw), free, room,
+        free, room,
         zone_loss(model, series(weather.wind_speeds), series(weather.precipitation)))
 
 
 class _Step(NamedTuple):
-    """What one horizon step holds for all of its sub-steps: ``_Horizon``'s ``ext`` and
-    ``exo``, the valve's curve in degC, and the second source."""
+    """What one horizon step holds for all of its sub-steps: ``_Horizon``'s ``ext``,
+    the valve's curve in degC, and the second source."""
 
     ext: float
-    exo: float
     flow_set: float
     source: SourceStep | None
 
@@ -281,8 +280,7 @@ def _valved_flows(
     is its own store takes the free heat, and the coupling flux where the two are joined."""
     c_buf, c_w = circuits.c_buf, circuits.c_wood
     modelled = wood if two_tank else None
-    exo = step.exo if step.exo >= 0.0 else combi_net_floored_kw(p.dhw_store, buffer, step.exo, dt)
-    charge, loss = pump_kw + ((0.0 if two_tank else step.ext) + exo), buffer_loss_kw(p, buffer)
+    charge, loss = pump_kw + (0.0 if two_tank else step.ext), buffer_loss_kw(p, buffer)
     got = nzone_valve_delivery(
         p, circuits, node, (buffer, modelled), step.flow_set, (charge, loss, step.ext), dt, step.source)
     drawn = sum_circuits(got.stores)
@@ -296,7 +294,7 @@ def _valved_flows(
             charge, drawn, 0.0, loss, got.wood_draw, step.ext, got.wood_loss, c_buf, c_w, joined)
         held = np.minimum(wood_rate, np.maximum(0.0, WOOD_TANK_MAX_TEMP - modelled) / max(dt, 1e-6))
         wood, wood_refused = modelled + held * dt, (wood_rate - held) * c_w
-    rate, refused = tank_charge_rate(p, rate, pump_kw, buffer, c_buf, dt, step.flow_set, joined, limits)
+    rate, refused = tank_charge_rate(p, rate, pump_kw, buffer, c_buf, dt, joined)
     if got.source is None:
         return _Flows(got.stores, buffer + rate * dt, wood, refused, wood_refused, 0.0, drawn, got.wood_draw, got.wood_loss)
     source = sum_circuits(got.source)
@@ -377,7 +375,7 @@ def _run_span(
     span: _Span, state: tuple[np.ndarray, np.ndarray, np.ndarray | None],
     p: ThermalParameters, zones: ZoneArrays, circuits: ZoneCircuits | None,
     sky: _Horizon, ops: StepOperators, rise: np.ndarray, curve: Sequence[float],
-    lift: Any, limits: StepLimits | None, store_need_c: np.ndarray | None,
+    lift: Any, limits: StepLimits | None, store_below_kw: np.ndarray | None,
     two_tank: bool, n_sub: int, dt: float, pump_heat: PumpHeat,
     n_nodes: int, n_air: int, track_flows: Sequence[int],
 ) -> tuple[tuple[np.ndarray, np.ndarray, np.ndarray | None], _SpanRecord]:
@@ -388,8 +386,8 @@ def _run_span(
     after, stood, burnt = np.empty((steps, *now.shape)), np.empty((steps, len(buffer))), np.empty((steps, len(buffer)))
     books: dict[int, np.ndarray] = {}
     for at, i in enumerate(range(span.first, span.last)):
-        step = _Step(sky.ext[i], sky.exo[i], curve[i], None if lift is None else lift.at(i))
-        held = limits if store_need_c is None else limits_at(limits, store_need_c, i)
+        step = _Step(sky.ext[i], curve[i], None if lift is None else lift.at(i))
+        held = limits
         for _ in range(n_sub):
             driven[:n_nodes] = now
             node, pump_kw = driven[zones.heated], pump_heat(i, buffer, span.rows)
@@ -404,6 +402,12 @@ def _run_span(
                     if flow not in books:
                         books[flow] = np.zeros_like(stood)
                     books[flow][at] += kw
+        if store_below_kw is not None:
+            below_i = store_below_kw[span.rows, i] if store_below_kw.ndim == 2 else float(store_below_kw[i])
+            buffer, below_over = buffer_charged(p, buffer, below_i, dt * n_sub)
+            if 6 not in books:
+                books[6] = np.zeros_like(stood)
+            books[6][at] = below_over
         after[at], stood[at] = now, buffer
         if wood is not None:
             burnt[at] = wood
@@ -474,10 +478,15 @@ def _assemble_nzone_run(
         _scatter_span(entry, airs, slabs, buffers, woods, booked, slab_indices, rows, n, full_tracks)
     if not full_tracks:
         _scatter_end_slabs(recorded, slabs, len(air), slab_indices, rows)
+    below_refused = booked.pop(6, None)
     if n_sub != 1:
         for book in booked.values():
             book /= n_sub
-    return NZoneRun(airs, slabs, buffers, woods, *(booked[flow] if flow in booked else np.zeros((rows, n)) for flow in range(6)))
+    zero = np.zeros((rows, n))
+    return NZoneRun(
+        airs, slabs, buffers, woods,
+        booked.get(0, zero), booked.get(1, zero), booked.get(2, zero),
+        booked.get(3, zero), booked.get(4, zero), booked.get(5, zero), below_refused)
 
 
 def simulate_nzone(
@@ -521,7 +530,7 @@ def simulate_nzone(
     for span in _horizon_spans(apart, rows, n):
         state, entry = _run_span(
             span, state, p, zones, circuits, sky, ops, rise, curve, lift, limits,
-            weather.store_need_c, two_tank, n_sub, dt, pump_heat, len(opened), len(air), track_flows)
+            weather.store_below_kw, two_tank, n_sub, dt, pump_heat, len(opened), len(air), track_flows)
         recorded.append(entry)
     return _assemble_nzone_run(recorded, air, slab, start, shape, ops.slabs.tolist(), n_sub, full_tracks)
 
@@ -588,7 +597,7 @@ def step_implicit_nzone(
         model, state, pump_heat, weather, (1, 1), dt_hours, valve_targets=[valve_target],
         hours=None if hour_of_day is None else [hour_of_day], limits=limits, emitter_factor=model._emitter_factor)
     (model._step_buffer_refused, model._step_wood_refused, model._step_source_kw, emitted_kw,
-     model._step_wood_draw_kw, model._step_wood_loss_kw) = (float(kw[0, 0]) for kw in run[4:])
+     model._step_wood_draw_kw, model._step_wood_loss_kw) = (float(kw[0, 0]) for kw in run[4:10])
     model._step_emitter_kwh += emitted_kw * dt_hours
     return with_zone_temperatures(
         model.params, state, run.air[0, :, 1], run.slab[0, :, 1],

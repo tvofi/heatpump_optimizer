@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/dhw_charges.py:off_for_a_cycle GUARD_OFF 5b0c0ac6",
-  "killed_by": "tests/guard_pins.py",
-  "old": "    if off is None or not hold:",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=9."
-}

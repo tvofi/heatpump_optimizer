@@ -18080,7 +18080,7 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
     const { topo } = boxesOf("two tank + tanks 750/750/300 L");
     const litres = [...pvView(topo, {}, {}).matchAll(/pv-litres"[^>]*>([^<]*)</g)].map((m) => m[1]).sort().join();
     // An external station holds no water of its own: the smallest size, and no litres.
-    const station = pvCells.find((c) => c.setup_topology.plant.parts.some((p) => p.variant === "external_station")).setup_topology;
+    const station = pvCells.find((c) => c.setup_topology.plant.parts.some((p) => p.id === "dhw_tank")).setup_topology;
     const at = (v) => {
       const plant = { ...station.plant, parts: station.plant.parts.map((p) => (p.id === "dhw_tank" ? { ...p, volume_l: v } : p)) };
       const svg = pvView({ ...station, plant }, {}, {});
@@ -18184,7 +18184,7 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
     + "from heatpump_optimizer.topology import describe_setup, layout_edges;from heatpump_optimizer.thermal_model import ThermalParameters;"
     + "from heatpump_optimizer.process_plant import describe_plant;"
     + "c={'topology_layout':'single_tank_valve','two_zone_mode':'on','mixing_valve_mode':'manual','buffer_tank_volume':300.0,'dhw_enabled':True};"
-    + "t=describe_setup(c);e=layout_edges('slab_shunt',two_zone=True,wood=False,dhw=True,combi=False);"
+    + "t=describe_setup(c);e=layout_edges('slab_shunt',two_zone=True,wood=False,dhw=True);"
     + "t['layout']='slab_shunt';t['edges']=[list(x) for x in e];"
     + "t['plant']=describe_plant(c,replace(ThermalParameters.from_config(c),topology_layout_override='slab_shunt'),e,{'upper_zone':'radiators','lower_zone':'floor'});"
     + "print(json.dumps(t))"], { cwd: path.join(testsDir, ".."), encoding: "utf8" }));
@@ -18382,7 +18382,7 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
     // The setups a reader would look for by name, whatever the stride above met.
     const part = (c, f) => c.setup_topology.plant.parts.some(f);
     const setups = { "no buffer": (c) => part(c, (p) => p.kind === "buffer" && p.presence === "absent"), "two tanks": (c) => part(c, (p) => p.kind === "wood_tank"),
-      "external hot-water station": (c) => part(c, (p) => p.variant === "external_station"), "one zone": (c) => !part(c, (p) => p.id === "lower_zone"),
+      "hot-water tank": (c) => part(c, (p) => p.id === "dhw_tank"), "one zone": (c) => !part(c, (p) => p.id === "lower_zone"),
       "two zones": (c) => part(c, (p) => p.id === "lower_zone"), cooling: (c) => part(c, (p) => p.kind === "cooling") && c.setup_topology.slots.some((x) => x.key === "heat_pump_mode_entity") };
     const lost = Object.entries(setups).filter(([name, is]) => {
       const c = pvCells.find(is);
@@ -18391,7 +18391,7 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
       const body = bodyOf(mount(states));
       return !body.includes("pv-svg") || !mainPage(states).includes(body) || (name === "cooling") !== />cooling</.test(body);
     }).map(([name]) => name);
-    check("process card: no buffer, two tanks, an external hot-water station, one and two zones, and cooling are each drawn", lost.length === 0, lost.join());
+    check("process card: no buffer, two tanks, a hot-water tank, one and two zones, and cooling are each drawn", lost.length === 0, lost.join());
 
     // What it shows, and what it does not.
     const page = mount(full);

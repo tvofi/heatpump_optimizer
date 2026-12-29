@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/optimizer.py:_cycle_flux GUARD_OFF 143984a6",
-  "killed_by": "tests/guard_pins.py",
-  "old": "    if not (store.limited and model.params.legionella_cycle_active):",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}
