@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/zone_answers.py:stored_groups RETURN_DEL 6f200ec8",
+  "killed_by": "tests/config_flow_steps.py",
+  "old": "    return EntryConfig.from_mapping(config).zone_groups",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=1."
+}

@@ -7,7 +7,7 @@ from dataclasses import asdict
 from datetime import date, datetime, timedelta
 from functools import partial
 from types import MappingProxyType, SimpleNamespace
-from typing import cast, TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 from homeassistant.components.recorder import get_instance
@@ -145,7 +145,7 @@ def _tank_hours(
     if kept is None or not _hours_known(params, live):
         return None
     start = 0.0 if since is None else since.timestamp()
-    return np.asarray(kept & np.array([at.timestamp() >= start and _asked(params, plan, at) for at in when]))
+    return np.asarray(kept & np.array([at.timestamp() >= start and _asked(params, plan, at) for at in when]), dtype=bool)
 
 
 def _power_series(at: Mapping[str, Sequence[Any]]) -> np.ndarray | None:

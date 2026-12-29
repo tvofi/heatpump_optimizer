@@ -50,6 +50,7 @@ from .const import (
     CONF_AWAY_RETURN_ENTITY,
     DEFAULT_AWAY_DHW_MIN_TEMP,
     DEFAULT_AWAY_ENABLED,
+    DEFAULT_AWAY_TEMPERATURE,
     DOMAIN,
 )
 
@@ -363,7 +364,7 @@ def _setback_target(opt_config: _SetbackConfig, state: AwayState | None) -> floa
         return None
     if state.recovery_active and _planned_end(opt_config, state) is None:
         return None
-    return state.setback_temperature
+    return state.setback_temperature or state.target_temperature or DEFAULT_AWAY_TEMPERATURE
 
 
 def setback_floor_c(opt_config: _SetbackConfig, state: AwayState | None) -> float | None:

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/setup_history.py:_hot_water RETURN_DEL da9e8e97",
+  "old": "    return None",
+  "reason": "Equivalent (RETURN_DEL): `return None` is the last statement of `_hot_water` (setup_history.py:100), so dropping it falls off the end of the function body and returns None -- the same value on the same path.",
+  "verdict": "equivalent"
+}
