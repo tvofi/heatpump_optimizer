@@ -937,13 +937,13 @@ def _slot_labels(p: ThermalParameters, zone_emitters: Mapping[str, str | None]) 
 def _zone_places(
     two_zone: bool, zone_groups: Sequence[ZoneGroupSpec],
 ) -> tuple[list[str], list[str], list[str], list[str]]:
-    """The zones' places: the ones this house has, every one a layout draws,
+    """The zones' places: the ones this house heats, every one a layout draws,
     those behind its valve, and those a layout with a way around the valve feeds
-    there. A group's slab is what goes around, whichever layout is in force, so
-    each layout has its own drawing; else the upper and the lower floor."""
+    there. Groups without an emitter get no pipe; else the upper and lower floors."""
     if zone_groups:
-        places = [zone_place(group.group_id) for group in zone_groups]
-        around = [zone_place(group.group_id) for group in zone_groups if group.emitter_kind == "slab"]
+        heated = [group for group in zone_groups if group.emitter_share > 0.0]
+        places = [zone_place(group.group_id) for group in heated]
+        around = [zone_place(group.group_id) for group in heated if group.bypasses_valve]
         return places, places, [place for place in places if place not in around], around
     floors = ["upper_zone", "lower_zone"]
     return floors if two_zone else floors[:1], floors, floors[:1], floors[1:]
@@ -973,7 +973,7 @@ def layout_edges(
 
     ``zone_groups`` are drawn in place of the floors where a house has them,
     each at its own ``zone_place``. A layout that feeds one floor around the
-    valve feeds the underfloor groups that way.
+    valve feeds the groups that bypass it that way.
     """
     drawn, every, valved, around = _zone_places(two_zone, zone_groups)
     edges: list[tuple[str, str]] = [("heat_pump", "buffer_tank")]
@@ -1344,7 +1344,7 @@ def render_text_summary(setup: dict[str, Any], undrawn: Iterable[tuple[str, str 
             + (f", {t('modelled as its own store')}" if two_tank else "")
         ]
         if not two_tank:
-            wood.append("  " + t("(modelled as heat into the heat-pump tank)"))
+            wood.append("  " + t("(modelled as wood heat into the buffer (with a valve) or slab (without one))"))
         # The valve-outlet probe's slot lives on the wood tank here (or on
         # the 4-way valve in the two-tank layout, rendered above) — there is
         # no separate wood-valve section since v4.0.0.

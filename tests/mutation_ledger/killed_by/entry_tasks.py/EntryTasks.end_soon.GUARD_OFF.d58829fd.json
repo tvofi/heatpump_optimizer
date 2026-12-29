@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/entry_tasks.py:EntryTasks.end_soon GUARD_OFF d58829fd",
-  "killed_by": "tests/features_actuation.py",
-  "old": "        if task is not None:  # with the work it waits for: a setup that gives up on it gives up on both",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:  # with the work it waits for: a setup that gives up on it gives up on both`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=2."
-}

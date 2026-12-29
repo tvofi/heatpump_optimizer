@@ -121,8 +121,8 @@ async def _r9f13_inline(hass, optimizer, inputs):
 
 
 # The issue's MFS 600 S, per the manufacturer manual (carry 4, item 1): 504 l of
-# heating water, a 40 l coil, and an ErP standing loss of 111 W at 65 C, so a
-# UA of 111/45 W/K, entered as the cooling rate it gives at the code's 25 K.
+# heating water, a 40 l coil, and an ErP standing loss of 111 W at 65 C. That
+# gives a UA of 111/45 W/K, entered as the cooling rate at the code's 25 K.
 _CT_UA_KW = 0.111 / 45.0
 
 
@@ -249,7 +249,7 @@ class _PaCoord:
             params=_PaNS(min_electrical_power=0.4), curve_flow_temp=lambda _o: 34.2
         )
         # No disinfection cycle: the arbiter reads the cycle's temperature only on a cycle step.
-        self._thermal_params = _PaNS(dhw_setpoint=48.0, dhw_max_temp=48.0, dhw_everyday_max_c=48.0, dhw_cycle_temp=None)
+        self._thermal_params = _PaNS(dhw_setpoint=48.0, dhw_max_temp=48.0, dhw_everyday_max_c=48.0, dhw_cycle_temp=None, min_electrical_power=0.4, max_electrical_power=None)
         self._current_state = _PaNS(outdoor_temperature=2.0)
         # One store key per coordinator: the storage stub outlives FakeHass.
         # A FakeEntry, weak-referenceable as a real entry is: off_restore
@@ -398,7 +398,7 @@ def _sh_inputs(minute, *, dhw=False, cold=False, disinfecting=False, state="off"
         hass=hass, config={"heat_pump_switch_entity": "switch.hp"}, mode="auto", plan=plan,
         plan_stale=False, entry_released=False,
         state=SimpleNamespace(dhw_temperature=40.0 if cold == "edge" else 35.0 if cold else 50.0),
-        thermal=None, params=SimpleNamespace(dhw_min_temp=40.0) if nodhw else SimpleNamespace(dhw_enabled=True, dhw_store=SimpleNamespace(store_temp_for_tap=float), dhw_min_temp=40.0),
+        thermal=None, params=SimpleNamespace(dhw_min_temp=40.0, min_electrical_power=None, max_electrical_power=None) if nodhw else SimpleNamespace(dhw_enabled=True, dhw_store=SimpleNamespace(store_temp_for_tap=float), dhw_min_temp=40.0, min_electrical_power=None, max_electrical_power=None),
         action={"heat_pump_on": True}, measured_power_kw=None, disinfecting=disinfecting)
 
 
@@ -423,10 +423,9 @@ _DS_OPTS = ("Heating", "DHW (Hot Water)", "Heating + DHW")
 # heated test is the inlet over the command's set-point, at ``HEATED_MARGIN_K``
 # exactly. On a return unit that command is the 55 degC heating ceiling here; on
 # a flow unit it is the swap's settled write (R11-OWNER-STEP-KICK), read from
-# the run. On the default indoor
-# unit the set-point is the planned room temperature (21), which any running
-# pump's return is over, so there, and without a return sensor, the test is the
-# age of the mode record the write replaced, at ``SOURCE_LEG_MIN_S`` exactly.
+# the run. On the default indoor unit the set-point is the planned room temperature (21),
+# which any running pump's return exceeds. There, and without a return sensor,
+# the test is the age of the replaced mode record at ``SOURCE_LEG_MIN_S`` exactly.
 def _ds_plan(*steps):
     """A plan of (start second, space kW, hot-water kW) steps."""
     return SimpleNamespace(
@@ -437,15 +436,15 @@ def _ds_plan(*steps):
 
 # One leg rule (R10-DUTY-SWITCH-PLANNER-PRICE carry c3ad1545): the planner's
 # leg_ends, under the rule the learner's pairs give, reads the legs the
-# arbiter serves, for every order and whole-step case above.
+# arbiter serves, exercised in tests/features.py.
 _DS_LEG = {"d": _ds_legs.DHW, "s": _ds_legs.SPACE}
 
 
-# Only the arbiter (which reports and reads the split), the sensor (which
-# publishes) and the coordinator (whose factory reset voids the store, and which
-# hands the planner's read to a solve's configuration, R10-DUTY-SWITCH-PLANNER-PRICE,
-# and the settled running class to a solve's inputs, R11-OUTSIDE-HONEST-STARTS-RUNS)
-# name the module; arbiter and planner read the estimate through one leg rule.
+# Only the arbiter (reports and reads the split), the sensor (publishes), and
+# the coordinator name the module. The coordinator's factory reset voids the
+# store, hands the planner's read to solve config (R10-DUTY-SWITCH-PLANNER-PRICE),
+# and passes the settled running class (R11-OUTSIDE-HONEST-STARTS-RUNS). Arbiter
+# and planner read the estimate through one leg rule.
 _ds_pkg = _DsPath("custom_components/heatpump_optimizer")
 
 

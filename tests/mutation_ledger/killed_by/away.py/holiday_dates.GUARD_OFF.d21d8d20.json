@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/away.py:holiday_dates GUARD_OFF d21d8d20",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    if states is None:",
+  "reason": "Killed by R12-SURVIVORS-B1 check in tests/features_actuation.py (isolated section probe with MUT_PKG __file__ guard and comment-only null control surviving): `if False:` on missing states guard exited rc=1."
+}

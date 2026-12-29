@@ -193,42 +193,6 @@
           "zone_editor": "Åpner soneredigeringen etter denne siden."
         }
       },
-      "zone_groups": {
-        "title": "Sonegrupper",
-        "description": "Del huset inn i soner når én eller to ikke er nok: hver sone har egne rom, egen varmeavgiver, eget gulvareal og, om du vil, en egen måltemperatur.\n\n{zones}\n\nSå lenge soner er lagret her, erstatter de valget mellom én og to soner. Fjern alle for å gå tilbake til det.",
-        "data": {
-          "room_temperature_entities": "Romtermometre",
-          "zone_pick": "Hva vil du gjøre nå?"
-        },
-        "data_description": {
-          "room_temperature_entities": "Termometrene du deretter kan plassere i soner.",
-          "zone_pick": "Velg en sone for å endre den. Ingenting lagres før du velger å lagre sonene."
-        }
-      },
-      "zone_group": {
-        "title": "Én sone",
-        "description": "Bare forholdet mellom sonene betyr noe for gulvareal og varmetap, så anslag holder.",
-        "data": {
-          "zone_label": "Navn",
-          "zone_rooms": "Romtermometre i sonen",
-          "zone_emitter": "Hva som varmer den",
-          "zone_area_m2": "Gulvareal",
-          "zone_loss_factor": "Varmetap sammenlignet med resten av huset",
-          "zone_day_c": "Mål på dagtid",
-          "zone_night_c": "Mål om natten",
-          "zone_remove": "Fjern sonen"
-        },
-        "data_description": {
-          "zone_rooms": "Et termometer kan bare være i én sone.",
-          "zone_emitter": "Velg ingen varmeavgiver for et rom som bare får varme fra rommene rundt.",
-          "zone_loss_factor": "Per kvadratmeter: 1 er som resten, 1,5 passer et hjørnerom med store vinduer.",
-          "zone_day_c": "La stå tomt for å følge huset. Trengs for en sone uten varmeavgiver: ellers overoppvarmer planen de andre rommene for å få dette opp til husets mål.",
-          "zone_night_c": "La stå tomt for å beholde dagmålet hele døgnet.",
-          "zone_label": "Ditt eget navn på sonen.",
-          "zone_area_m2": "Bare forholdet mellom sonene teller.",
-          "zone_remove": "Sonen utelates når du lagrer sonene."
-        }
-      },
       "dhw": {
         "title": "Konfigurasjon av varmtvann (DHW)",
         "description": "Fortell optimalisereren når du faktisk trenger varmtvann. Den sikter da mot å ha en brukbar tanktemperatur klar i de periodene, og varmer vannet i de billigste timene i forveien. Utenfor disse periodene kan tanken kjøles ned, så det brukes ikke penger på å holde vann varmt som ingen bruker.",
@@ -309,7 +273,7 @@
           "solar_radiation_entity": "Valgfritt. Solskinn i W/m² målt ved huset ditt. Den forteller optimalisereren hvor mye solvarme huset får akkurat nå, som brukes til nåværende tilstand og til læring. Forventet sol senere på dagen kommer fra Kilde for solinnstråling, ikke fra denne sensoren.",
           "solar_forecast_source": "Hvor solinnstrålingen hentes fra. \"Værentitet\" bruker værintegrasjonen din, som ofte ikke publiserer innstråling i det hele tatt. \"Open-Meteo\" henter en gratis prognose for stedet nedenfor; ingen konto trengs.",
           "solar_location": "Koordinat som brukes til innstrålingsprognosen fra Open-Meteo. Standard er hjemmestedet ditt i Home Assistant. Brukes bare når kilden er Open-Meteo.",
-          "floor_return_temp_entity": "Valgfritt. En sensor i selve gulvkretsen (i en nedre etasje varmet av radiatorer, i radiatorkretsen): vannet som kommer tilbake fra den kretsen, etter eventuell buffertank eller shuntventil. Den måler hvor mye varme den kretsen holder. Ikke bruk varmepumpens egen returføler: på et anlegg med buffertank viser den varmepumpens krets, langt varmere enn den kretsen, og planen ville tro at den allerede er full og ikke planlegge noen oppvarming. En måling mer enn 12 K over rommet ignoreres og gir et reparasjonsvarsel. La feltet stå tomt hvis det ikke finnes sensor i den kretsen.",
+          "floor_return_temp_entity": "Valgfritt. En sensor i selve gulvkretsen (i en nedre etasje varmet av radiatorer, i radiatorkretsen): vannet som kommer tilbake fra den kretsen, etter eventuell buffertank eller shuntventil. Den måler hvor mye varme den kretsen holder. Ikke bruk varmepumpens egen returføler: på et anlegg med buffertank viser den varmepumpens krets, langt varmere enn den kretsen, og planen ville tro at den allerede er full og ikke planlegge noen oppvarming. Med en gulvkrets ignoreres en måling mer enn 12 K over rommet og gir et reparasjonsvarsel; en krets satt til radiatorer under Oppvarming i nedre etasje har ingen slik grense når de termiske verdiene er utledet fra bygningstypen, unntatt med radiatorer i begge etasjer i et hus med to soner. La feltet stå tomt hvis det ikke finnes sensor i den kretsen.",
           "lower_floor_temp_entity": "Valgfritt, bare for to soner. Et ekte termometer i nedre sone. Uten ett planlegges og tegnes nedre etasje med det hovedromssensoren viser, så en underetasje som er varmere eller kaldere enn oppe blir usynlig.",
           "dhw_temp_entity": "Valgfritt, men anbefalt. Den faktiske tanktemperaturen. Lar også en manuell varmtvannsboost nullstille antilegionella-timeren.",
           "buffer_tank_temp_entity": "Valgfritt. Når den er satt, lærer integrasjonen hvor raskt buffertanken mister varme, i stedet for å stole på det konfigurerte anslaget. Med vedkjel og uten totankmodellen er denne føleren også varmepumpesiden av vedblandingen: uten den gir et bål ingen kreditt i planen, med mindre bufferen er en kombitank med en varmtvannsføler som gir en verdi.",
@@ -359,7 +323,7 @@
             "data_description": {
               "buffer_tank_temp_entity": "Valgfritt. Når den er satt, lærer integrasjonen hvor raskt buffertanken mister varme, i stedet for å stole på det konfigurerte anslaget. Med vedkjel og uten totankmodellen er denne føleren også varmepumpesiden av vedblandingen: uten den gir et bål ingen kreditt i planen, med mindre bufferen er en kombitank med en varmtvannsføler som gir en verdi.",
               "dhw_temp_entity": "Valgfritt, men anbefalt. Den faktiske tanktemperaturen. Lar også en manuell varmtvannsboost nullstille antilegionella-timeren.",
-              "floor_return_temp_entity": "Valgfritt. En sensor i selve gulvkretsen (i en nedre etasje varmet av radiatorer, i radiatorkretsen): vannet som kommer tilbake fra den kretsen, etter eventuell buffertank eller shuntventil. Den måler hvor mye varme den kretsen holder. Ikke bruk varmepumpens egen returføler: på et anlegg med buffertank viser den varmepumpens krets, langt varmere enn den kretsen, og planen ville tro at den allerede er full og ikke planlegge noen oppvarming. En måling mer enn 12 K over rommet ignoreres og gir et reparasjonsvarsel. La feltet stå tomt hvis det ikke finnes sensor i den kretsen.",
+              "floor_return_temp_entity": "Valgfritt. En sensor i selve gulvkretsen (i en nedre etasje varmet av radiatorer, i radiatorkretsen): vannet som kommer tilbake fra den kretsen, etter eventuell buffertank eller shuntventil. Den måler hvor mye varme den kretsen holder. Ikke bruk varmepumpens egen returføler: på et anlegg med buffertank viser den varmepumpens krets, langt varmere enn den kretsen, og planen ville tro at den allerede er full og ikke planlegge noen oppvarming. Med en gulvkrets ignoreres en måling mer enn 12 K over rommet og gir et reparasjonsvarsel; en krets satt til radiatorer under Oppvarming i nedre etasje har ingen slik grense når de termiske verdiene er utledet fra bygningstypen, unntatt med radiatorer i begge etasjer i et hus med to soner. La feltet stå tomt hvis det ikke finnes sensor i den kretsen.",
               "heat_pump_defrost_entity": "Valgfritt. På mens pumpen snur kretsen for å smelte frost av utedelens batteri. Strømmen som kjøpes under en avriming går til batteriet, ikke til huset. Merk at mange pumper bare leses av hvert par minutter, så korte avrimingene går helt upåaktet hen: dette er en stikkprøve av avrimingsaktiviteten, ikke en stoppeklokke.",
               "heat_pump_fault_entity": "Valgfritt. På mens pumpen melder en feil. Optimalisereren pauser læringen så lenge den er på. Uten en Feiltekst-entitet lagres hver feils start og slutt for Last ned diagnostikk, med kode for en numerisk måling i hex. Med Feilholding på (standard) setter en feil som varer i 10 minutter også styringen på pause til den er borte.",
               "heat_pump_mode_entity": "Valgfritt. Pumpens egen modusvelger - kjøling, oppvarming, varmtvann eller en kombinasjon av to. Bare lesing, med mindre Styring av pumpedrift er satt til Styr eller Ingen kjølekrets er på. En pumpe i en modus med bare kjøling eller bare varmtvann kan ikke varme huset, og en i en modus med bare oppvarming kan ikke lage varmtvann, så uten dette kan planen love varme pumpen for øyeblikket ikke kan levere. Hvis feltet står tomt, antar optimalisereren at pumpen kan alt.",
@@ -473,6 +437,42 @@
         "data_description": {
           "assistant_notes": "Fritekst som legges til i ledeteksten ovenfor, for eksempel etasjer, oppvarmet areal, varmeavgivere. Lagres ikke.",
           "ai_task_entity": "Home Assistant sender teksten som vises her og beskrivelsen du skriver til AI Task-entiteten du velger; leverandøren, eller din egen lokale modell, mottar den og bruker sin egen lagringstid. La stå tomt for å gå tilbake."
+        }
+      },
+      "zone_groups": {
+        "title": "Sonegrupper",
+        "description": "Del huset inn i soner når én eller to ikke er nok: hver sone har egne rom, egen varmeavgiver, eget gulvareal og, om du vil, en egen måltemperatur.\n\n{zones}\n\nSå lenge soner er lagret her, erstatter de valget mellom én og to soner. Fjern alle for å gå tilbake til det.",
+        "data": {
+          "room_temperature_entities": "Romtermometre",
+          "zone_pick": "Hva vil du gjøre nå?"
+        },
+        "data_description": {
+          "room_temperature_entities": "Termometrene du deretter kan plassere i soner.",
+          "zone_pick": "Velg en sone for å endre den. Ingenting lagres før du velger å lagre sonene."
+        }
+      },
+      "zone_group": {
+        "title": "Én sone",
+        "description": "Bare forholdet mellom sonene betyr noe for gulvareal og varmetap, så anslag holder.",
+        "data": {
+          "zone_label": "Navn",
+          "zone_rooms": "Romtermometre i sonen",
+          "zone_emitter": "Hva som varmer den",
+          "zone_area_m2": "Gulvareal",
+          "zone_loss_factor": "Varmetap sammenlignet med resten av huset",
+          "zone_day_c": "Mål på dagtid",
+          "zone_night_c": "Mål om natten",
+          "zone_remove": "Fjern sonen"
+        },
+        "data_description": {
+          "zone_rooms": "Et termometer kan bare være i én sone.",
+          "zone_emitter": "Velg ingen varmeavgiver for et rom som bare får varme fra rommene rundt.",
+          "zone_loss_factor": "Per kvadratmeter: 1 er som resten, 1,5 passer et hjørnerom med store vinduer.",
+          "zone_day_c": "La stå tomt for å følge huset. Trengs for en sone uten varmeavgiver: ellers overoppvarmer planen de andre rommene for å få dette opp til husets mål.",
+          "zone_night_c": "La stå tomt for å beholde dagmålet hele døgnet.",
+          "zone_label": "Ditt eget navn på sonen.",
+          "zone_area_m2": "Bare forholdet mellom sonene teller.",
+          "zone_remove": "Sonen utelates når du lagrer sonene."
         }
       }
     },
@@ -985,7 +985,7 @@
             "data_description": {
               "buffer_tank_temp_entity": "Valgfritt. Når den er satt, lærer integrasjonen hvor raskt buffertanken mister varme, i stedet for å stole på det konfigurerte anslaget. Med vedkjel og uten totankmodellen er denne føleren også varmepumpesiden av vedblandingen: uten den gir et bål ingen kreditt i planen, med mindre bufferen er en kombitank med en varmtvannsføler som gir en verdi.",
               "dhw_temp_entity": "Valgfritt, men anbefalt. Den faktiske tanktemperaturen. Lar også en manuell varmtvannsboost nullstille antilegionella-timeren.",
-              "floor_return_temp_entity": "Valgfritt. En sensor i selve gulvkretsen (i en nedre etasje varmet av radiatorer, i radiatorkretsen): vannet som kommer tilbake fra den kretsen, etter eventuell buffertank eller shuntventil. Den måler hvor mye varme den kretsen holder. Ikke bruk varmepumpens egen returføler: på et anlegg med buffertank viser den varmepumpens krets, langt varmere enn den kretsen, og planen ville tro at den allerede er full og ikke planlegge noen oppvarming. En måling mer enn 12 K over rommet ignoreres og gir et reparasjonsvarsel. La feltet stå tomt hvis det ikke finnes sensor i den kretsen.",
+              "floor_return_temp_entity": "Valgfritt. En sensor i selve gulvkretsen (i en nedre etasje varmet av radiatorer, i radiatorkretsen): vannet som kommer tilbake fra den kretsen, etter eventuell buffertank eller shuntventil. Den måler hvor mye varme den kretsen holder. Ikke bruk varmepumpens egen returføler: på et anlegg med buffertank viser den varmepumpens krets, langt varmere enn den kretsen, og planen ville tro at den allerede er full og ikke planlegge noen oppvarming. Med en gulvkrets ignoreres en måling mer enn 12 K over rommet og gir et reparasjonsvarsel; en krets satt til radiatorer under Oppvarming i nedre etasje har ingen slik grense når de termiske verdiene er utledet fra bygningstypen, unntatt med radiatorer i begge etasjer i et hus med to soner. La feltet stå tomt hvis det ikke finnes sensor i den kretsen.",
               "heat_pump_switch_entity": "Valgfritt. En bryter som brukes til å slå av varmepumpen i dyre timer. Hvis optimalisereren har slått den av, slås den på igjen når Home Assistant stopper, eller integrasjonen lastes ut eller fjernes.",
               "lower_floor_temp_entity": "Valgfritt, bare for to soner. Et ekte termometer i nedre sone. Uten ett planlegges og tegnes nedre etasje med det hovedromssensoren viser, så en underetasje som er varmere eller kaldere enn oppe blir usynlig."
             }
@@ -1184,7 +1184,8 @@
               "mixing_valve_target": "Romtemperatur shuntkretsen holder",
               "mixing_valve_target_entity": "Sensor for ventilens mål",
               "mixing_valve_write_entity": "Ventilens styringsentitet",
-              "mixing_valve_write_target_kind": "Hva styringsentiteten forventer"
+              "mixing_valve_write_target_kind": "Hva styringsentiteten forventer",
+              "valve_outlet_temp_entity": "Temperatur etter shuntventilen (valgfritt)"
             },
             "data_description": {
               "flow_curve_cop_enabled": "Av som standard. For et system uten shuntventil, der pumpen mater radiatorene eller gulvslyngene direkte. Når den er på, tar planer og kostnader hensyn til at pumpen jobber hardere for å lage varmere vann: turtemperaturen hentes fra modellens egen værkurve, pluss avviket lært fra sensoren for turvanntemperatur hvis du har en. Med den sensoren vurderer effektivitetsovervåkingen også pumpen ved en felles vanntemperatur, slik at en varmere tur ikke meldes som en kompressor som svikter, og den hopper over alle intervaller der sensoren ikke har en fersk måling, så mens sensoren er utilgjengelig vurderer overvåkingen ikke romoppvarming i det hele tatt. Det lærte avviket kan senke turen høyst 15 K under modellens kurve og heve den høyst til en tur på 75 °C. Ikke tilgjengelig med en shuntventil, hvis tanktemperatur allerede bestemmer prisen.",
@@ -1192,7 +1193,8 @@
               "mixing_valve_target": "Dette er innelufttemperaturen shuntkretsen holder, ikke en vanntemperatur: skriv aldri inn en turtemperatur her. La stå på 0 for å bruke toppen av komfortbåndet ditt, som er den anbefalte innstillingen: bygningen lades først uten effektivitetstap, og tanken tar bare overskuddet.",
               "mixing_valve_target_entity": "Valgfritt. Leser ventilens mål i stedet for å bruke den faste verdien ovenfor.",
               "mixing_valve_write_entity": "Påkrevd for \"Styrt av optimalisereren\": number- eller climate-entiteten ventilens regulator eksponerer. Optimalisereren skriver sitt anbefalte mål dit etter hver planleggingssyklus, og bare når svaret endres.",
-              "mixing_valve_write_target_kind": "\"Innetemperatur\" er riktig for et rom-/termostatsettpunkt, og er det som alltid har vært skrevet — den trygge standarden. \"Turtemperatur\" er for en ventil eller varmepumperegulator der settpunktet er en vanntemperatur: optimalisereren utleder den fra samme turkurve den allerede bruker for en enkel ventil. Velg bare \"Turtemperatur\" når du har bekreftet at entiteten forventer en vanntemperatur — rettet mot et turvannssettpunkt ville \"Innetemperatur\" gitt omtrent 21 °C som kommando til en enhet som forventer 35-45 °C og gitt huset kraftig underoppvarming."
+              "mixing_valve_write_target_kind": "\"Innetemperatur\" er riktig for et rom-/termostatsettpunkt, og er det som alltid har vært skrevet — den trygge standarden. \"Turtemperatur\" er for en ventil eller varmepumperegulator der settpunktet er en vanntemperatur: optimalisereren utleder den fra samme turkurve den allerede bruker for en enkel ventil. Velg bare \"Turtemperatur\" når du har bekreftet at entiteten forventer en vanntemperatur — rettet mot et turvannssettpunkt ville \"Innetemperatur\" gitt omtrent 21 °C som kommando til en enhet som forventer 35-45 °C og gitt huset kraftig underoppvarming.",
+              "valve_outlet_temp_entity": "Temperaturen på vannet som forlater shuntventilen mot varmeavgiverne. Sammen med tanksensoren og varmepumpens varme eller effekt viser den hvor mye varme radiatorene eller gulvslyngene dine faktisk tar ut, slik at planen kan holde tanken varm nok når en etasje er kald. I et hus med to etasjer må du også svare på begge spørsmålene om oppvarming på siden Bygningstype og varmeavgivere; uten dem endres ingenting."
             }
           },
           "buffer": {
@@ -1242,7 +1244,7 @@
               "external_heat_detection_enabled": "Registrer vedkjel eller annen varmekilde",
               "external_heat_entity": "Røykgass- eller ovnssensor (valgfritt)",
               "external_heat_min_rise": "Temperaturstigning som teller som bevis",
-              "valve_outlet_temp_entity": "Temperatur etter shuntventilen for ved/varmepumpe (valgfritt)",
+              "valve_outlet_temp_entity": "Temperatur etter shuntventilen (valgfritt)",
               "wood_furnace_efficiency": "Virkningsgrad for kjelen",
               "wood_lighting_lead_minutes": "Fyr opp kjelen så lenge før et billigere tidsrom",
               "wood_furnace_enabled": "Vedkjel",
@@ -1300,7 +1302,7 @@
               "space_circulation_pump_entity": "Bryter for sirkulasjonspumpen til oppvarmingen (valgfritt)"
             },
             "data_description": {
-              "space_circulation_pump_entity": "En bryter som styrer sirkulasjonspumpen til oppvarmingen. Når den er satt, settes pumpen bare på pause i tidsrom som beviselig er ledige og varme — den går alltid når varme er planlagt, når det er frost ute, eller når et rom er nær sin komfortgrense."
+              "space_circulation_pump_entity": "En bryter som styrer sirkulasjonspumpen til oppvarmingen. Den settes på pause i tidsrom som beviselig er ledige og varme. Bak en shuntventil med en buffertank på 100 liter eller mer, som ikke også lager varmtvannet ditt, settes den også på pause mens rommene er varme, selv når varme er planlagt: fra toppen av komfortbåndet ditt til et rom er tilbake på dagens mål. Varmen blir da værende i tanken. Den går alltid når det er frost ute, eller når et rom er nær sin komfortgrense. Med sonegrupper, eller med en vedtank i en annen oppstilling enn to tanker med 4-veisventil, settes den bare på pause i ledige tidsrom. Bruk et relé som slår seg på igjen etter et strømbrudd."
             }
           },
           "room_source": {
@@ -2077,42 +2079,6 @@
           }
         }
       },
-      "zone_groups": {
-        "title": "Sonegrupper",
-        "description": "Del huset inn i soner når én eller to ikke er nok: hver sone har egne rom, egen varmeavgiver, eget gulvareal og, om du vil, en egen måltemperatur.\n\n{zones}\n\nSå lenge soner er lagret her, erstatter de valget mellom én og to soner. Fjern alle for å gå tilbake til det.",
-        "data": {
-          "zone_pick": "Hva vil du gjøre nå?",
-          "after_save": "Etter lagring"
-        },
-        "data_description": {
-          "zone_pick": "Velg en sone for å endre den. Ingenting lagres før du velger å lagre sonene.",
-          "after_save": "Lagring skrives umiddelbart; dette velger hvor dialogen går videre."
-        }
-      },
-      "zone_group": {
-        "title": "Én sone",
-        "description": "Bare forholdet mellom sonene betyr noe for gulvareal og varmetap, så anslag holder.",
-        "data": {
-          "zone_label": "Navn",
-          "zone_rooms": "Romtermometre i sonen",
-          "zone_emitter": "Hva som varmer den",
-          "zone_area_m2": "Gulvareal",
-          "zone_loss_factor": "Varmetap sammenlignet med resten av huset",
-          "zone_day_c": "Mål på dagtid",
-          "zone_night_c": "Mål om natten",
-          "zone_remove": "Fjern sonen"
-        },
-        "data_description": {
-          "zone_rooms": "Et termometer kan bare være i én sone.",
-          "zone_emitter": "Velg ingen varmeavgiver for et rom som bare får varme fra rommene rundt.",
-          "zone_loss_factor": "Per kvadratmeter: 1 er som resten, 1,5 passer et hjørnerom med store vinduer.",
-          "zone_day_c": "La stå tomt for å følge huset. Trengs for en sone uten varmeavgiver: ellers overoppvarmer planen de andre rommene for å få dette opp til husets mål.",
-          "zone_night_c": "La stå tomt for å beholde dagmålet hele døgnet.",
-          "zone_label": "Ditt eget navn på sonen.",
-          "zone_area_m2": "Bare forholdet mellom sonene teller.",
-          "zone_remove": "Sonen utelates når du lagrer sonene."
-        }
-      },
       "modbus_prefill": {
         "title": "Forhåndsutfyll fra en varmepumpeenhet",
         "description": "Leser bare det denne siden har en tilordning for: en varmepumpe bygget av GCHV (for eksempel en Rotenso Windmi) gjennom Modbus-pakken fra tuya_heat_pump-prosjektet, eller en varmepumpes egen Home Assistant-enhet, gjennom integrasjonens publiserte definisjoner der en er tilordnet her og ellers etter navnene på entitetene. Velg enheten, eller la den stå tom og oppgi pakkens entitetsprefiks, og send inn: neste skjema foreslår verdier lest fra pumpen - settpunktene og timeplanen for varmtvann, antilegionella-dagene, timeplanen for nattmodus, pumpens maksimale elektriske effekt (fra enhetskapasiteten), om pumpen styrer etter vanntemperatur, og pumpens egne sensorer for sensorplasser som fortsatt er tomme. Rediger eller tøm hvilken som helst av dem; bare det du beholder lagres, og et felt du tømmer blir som det var. Ingenting om huset eller varmesystemet kan leses på denne måten.\n\nEntiteter som er lest: {found}. Register for type tilleggsvarme: {backup_heater_type} - alle verdier unntatt 7 betyr at pumpen har egen elektrisk varme, som varmeplassene under Varmepumpetelemetri er der for å overvåke.\n\nRoller lest fra en entitets NAVN i stedet for fra en publisert definisjon - siden kan ikke verifisere disse, så kontroller hver enkelt før du lagrer: {name_matched}. Roller lest fra publiserte definisjoner, etter kilde: {matched_sources}.",
@@ -2291,6 +2257,42 @@
           "internal_gains_learning_enabled": "Folk, matlaging og apparater varmer huset i en daglig rytme den flate konstanten ikke kan se. Dette lærer en profil per time fra prediksjonsfeil i mørke timer, avgrenset mellom 0 og 3 ganger den konfigurerte verdien uten trekk tilbake mot den.",
           "curve_learning_enabled": "De fleste varmekurver ble satt én gang, forsiktig, av en installatør som aldri kom tilbake. Dette lærer en stående korreksjon fra dager som holdt komforten med god margin — som kryper kjøligere med høyst seks tideler av en grad per uke, og hopper øyeblikkelig tilbake til installatørens kurve ved ethvert komfortbrudd. Den kan bare kjøle en for varm kurve, aldri varme.",
           "zone_groups": "Lagrer hele den foreslåtte sonelisten; fjern haken for å beholde sonene dine som de er."
+        }
+      },
+      "zone_groups": {
+        "title": "Sonegrupper",
+        "description": "Del huset inn i soner når én eller to ikke er nok: hver sone har egne rom, egen varmeavgiver, eget gulvareal og, om du vil, en egen måltemperatur.\n\n{zones}\n\nSå lenge soner er lagret her, erstatter de valget mellom én og to soner. Fjern alle for å gå tilbake til det.",
+        "data": {
+          "zone_pick": "Hva vil du gjøre nå?",
+          "after_save": "Etter lagring"
+        },
+        "data_description": {
+          "zone_pick": "Velg en sone for å endre den. Ingenting lagres før du velger å lagre sonene.",
+          "after_save": "Lagring skrives umiddelbart; dette velger hvor dialogen går videre."
+        }
+      },
+      "zone_group": {
+        "title": "Én sone",
+        "description": "Bare forholdet mellom sonene betyr noe for gulvareal og varmetap, så anslag holder.",
+        "data": {
+          "zone_label": "Navn",
+          "zone_rooms": "Romtermometre i sonen",
+          "zone_emitter": "Hva som varmer den",
+          "zone_area_m2": "Gulvareal",
+          "zone_loss_factor": "Varmetap sammenlignet med resten av huset",
+          "zone_day_c": "Mål på dagtid",
+          "zone_night_c": "Mål om natten",
+          "zone_remove": "Fjern sonen"
+        },
+        "data_description": {
+          "zone_rooms": "Et termometer kan bare være i én sone.",
+          "zone_emitter": "Velg ingen varmeavgiver for et rom som bare får varme fra rommene rundt.",
+          "zone_loss_factor": "Per kvadratmeter: 1 er som resten, 1,5 passer et hjørnerom med store vinduer.",
+          "zone_day_c": "La stå tomt for å følge huset. Trengs for en sone uten varmeavgiver: ellers overoppvarmer planen de andre rommene for å få dette opp til husets mål.",
+          "zone_night_c": "La stå tomt for å beholde dagmålet hele døgnet.",
+          "zone_label": "Ditt eget navn på sonen.",
+          "zone_area_m2": "Bare forholdet mellom sonene teller.",
+          "zone_remove": "Sonen utelates når du lagrer sonene."
         }
       },
       "setup_check": {

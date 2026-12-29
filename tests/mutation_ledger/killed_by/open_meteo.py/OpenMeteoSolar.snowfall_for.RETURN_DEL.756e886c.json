@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/open_meteo.py:OpenMeteoSolar.snowfall_for RETURN_DEL 756e886c",
+  "killed_by": "tests/open_meteo.py",
+  "old": "        return self._snowfall.mean_over(start, start + duration)",
+  "reason": "Measured on origin/main df1b732a1b: RETURN_DEL (`pass`) fails tests/open_meteo.py check `snowfall_for returns the parsed snowfall window mean` (returns None instead of 1.0)."
+}

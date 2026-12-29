@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/circulation.py:_house CLAMP_DROP 2ce09aec",
+  "killed_by": "tests/structure.py",
+  "old": "        top_c=top_c, target_c=max(target_c, rooms.highest_target_c(listed, top_c)),",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`top_c=top_c, target_c=(target_c),`) took tests/structure.py from rc=0 failed=0 to rc=1 failed=1."
+}

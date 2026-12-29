@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:dhw_coil_draw_reduction CMP_BOUND 356d41c6",
+  "old": "    if draw_kw <= 0.0:",
+  "reason": "Equivalent (CMP_BOUND, `<=` -> `<`): when `draw_kw == 0.0`, the unguarded path computes `reduced = 0.0 * max(0.0, dhw_setpoint - t_in) / span = 0.0` (with `span >= 1e-6 > 0`) and returns `(0.0, 0.0 - 0.0) = (0.0, 0.0)`, identical to `(draw_kw, 0.0)`.",
+  "verdict": "equivalent"
+}

@@ -577,7 +577,7 @@ SENSORS = {C.CONF_LOWER_FLOOR_TEMP_ENTITY: "sensor.down", C.CONF_BUFFER_TANK_TEM
 ANSWERS = {C.CONF_LOWER_FLOOR_TEMP_ENTITY: "two_zone", C.CONF_BUFFER_TANK_TEMP_ENTITY: "buffer_tank", C.CONF_DHW_TEMP_ENTITY: "dhw_tank"}
 
 
-def _flow(data):
+def _fake_flow(data):
     flow = flow_mod.HeatPumpOptimizerConfigFlow()
     flow.hass = FakeHass()
     flow._data = dict(data)
@@ -594,7 +594,7 @@ def _values(form) -> dict:
 
 
 async def _questions(data):
-    flow = _flow(data)
+    flow = _fake_flow(data)
     first = await flow.async_step_quick_setup()
     return flow, first, await flow.async_step_device_prefill({})
 
@@ -651,7 +651,7 @@ async def _device_first() -> None:
             mock.patch.object(flow_mod.prefill_offer, "qualifies", lambda resolution: True), \
             mock.patch.object(flow_mod.modbus_prefill, "snapshot", lambda get, roles: snap):
         for two in (True, False):
-            flow = _flow({})
+            flow = _fake_flow({})
             await flow.async_step_quick_setup()
             offered = set()
             page = await flow.async_step_device_prefill({flow_mod._PREFILL_DEVICE: "dev"})
@@ -672,13 +672,13 @@ async def _device_first() -> None:
             R.check(f"two zones {two}: the same proposals as questions first", offered == old and bool(old), f"{offered} {old}")
             R.check(f"two zones {two}: a second page only where an answer made one fit", late == two)
             R.check(f"two zones {two}: the path ends at the menu", after["step_id"] == "finish_setup")
-        flow = _flow({})
+        flow = _fake_flow({})
         await flow.async_step_quick_setup()
         await flow.async_step_device_prefill({flow_mod._PREFILL_DEVICE: "dev"})
         questions = await flow.async_step_device_prefill({})
         await flow.async_step_quick_setup({**_values(questions), "two_zone": False})
         R.check("a suggestion the user dropped is not offered again", flow._device_prefill is None)
-        flow = _flow({})
+        flow = _fake_flow({})
         await flow.async_step_device_prefill({flow_mod._PREFILL_DEVICE: "dev"})
         R.check("off the quick path the device page still leads to the menu", (await flow.async_step_device_prefill({}))["step_id"] == "finish_setup")
     # The other direction (D17-s2-02): windows kept on the device page, then the questions.

@@ -193,42 +193,6 @@
           "zone_editor": "Öppnar zonredigeraren efter den här sidan."
         }
       },
-      "zone_groups": {
-        "title": "Zongrupper",
-        "description": "Dela upp huset i zoner när en eller två inte räcker: varje zon har egna rum, egen värmeavgivare, egen golvyta och, om du vill, en egen måltemperatur.\n\n{zones}\n\nSå länge zoner är sparade här ersätter de valet mellan en och två zoner. Ta bort alla för att gå tillbaka till det.",
-        "data": {
-          "room_temperature_entities": "Rumstermometrar",
-          "zone_pick": "Vad vill du göra nu?"
-        },
-        "data_description": {
-          "room_temperature_entities": "Termometrarna du sedan kan placera i zoner.",
-          "zone_pick": "Välj en zon för att ändra den. Inget sparas förrän du väljer att spara zonerna."
-        }
-      },
-      "zone_group": {
-        "title": "En zon",
-        "description": "Bara förhållandet mellan zonerna spelar roll för golvyta och värmeförlust, så uppskattningar räcker.",
-        "data": {
-          "zone_label": "Namn",
-          "zone_rooms": "Rumstermometrar i zonen",
-          "zone_emitter": "Vad som värmer den",
-          "zone_area_m2": "Golvyta",
-          "zone_loss_factor": "Värmeförlust jämfört med resten av huset",
-          "zone_day_c": "Mål på dagen",
-          "zone_night_c": "Mål på natten",
-          "zone_remove": "Ta bort zonen"
-        },
-        "data_description": {
-          "zone_rooms": "En termometer kan bara finnas i en zon.",
-          "zone_emitter": "Välj ingen värmeavgivare för ett rum som bara får värme från rummen omkring.",
-          "zone_loss_factor": "Per kvadratmeter: 1 är som resten, 1,5 passar ett hörnrum med stora fönster.",
-          "zone_day_c": "Lämna tomt för att följa huset. Behövs för en zon utan värmeavgivare: annars övervärmer planen de andra rummen för att få upp det här till husets mål.",
-          "zone_night_c": "Lämna tomt för att behålla dagmålet dygnet runt.",
-          "zone_label": "Ett eget namn på zonen.",
-          "zone_area_m2": "Bara förhållandet mellan zonerna räknas.",
-          "zone_remove": "Zonen utelämnas när du sparar zonerna."
-        }
-      },
       "dhw": {
         "title": "Varmvattenkonfiguration (VVB)",
         "description": "Tala om när du faktiskt behöver varmvatten. Optimeringen siktar då på en användbar temperatur under de perioderna och värmer vattnet under de billigaste timmarna innan. Utanför perioderna får beredaren svalna, så inget läggs på att hålla vatten varmt som ingen använder.",
@@ -309,7 +273,7 @@
           "solar_radiation_entity": "Valfritt. Solinstrålning i W/m² uppmätt vid ditt hus. Den talar om för optimeringen hur mycket solvärme huset får just nu, vilket används för aktuellt tillstånd och för inlärning. Väntad sol senare på dagen kommer från Källa för solinstrålning, inte från den här givaren.",
           "solar_forecast_source": "Var solinstrålningen ska hämtas ifrån. \"Väderentitet\" använder din väderintegration, som ofta inte publicerar solinstrålning alls. \"Open-Meteo\" hämtar en kostnadsfri prognos för platsen nedan; inget konto behövs.",
           "solar_location": "Koordinat som används för Open-Meteos solinstrålningsprognos. Utgår från Home Assistants hemposition. Används bara när källan är Open-Meteo.",
-          "floor_return_temp_entity": "Valfri. En givare i själva golvslingan (på en nedervåning med radiatorer, i radiatorkretsen): vattnet som kommer tillbaka från den kretsen, efter ackumulatortank eller shuntventil. Den används för att uppskatta hur mycket värme den kretsen håller. Använd inte värmepumpens egen returgivare: i en anläggning med ackumulatortank mäter den värmepumpens krets, långt varmare än den kretsen, och planen skulle tro att den redan är full och inte planera någon värme. Ett värde mer än 12 K över rummet ignoreras och ger ett reparationsmeddelande. Lämna tomt om det inte finns någon givare i den kretsen.",
+          "floor_return_temp_entity": "Valfri. En givare i själva golvslingan (på en nedervåning med radiatorer, i radiatorkretsen): vattnet som kommer tillbaka från den kretsen, efter ackumulatortank eller shuntventil. Den används för att uppskatta hur mycket värme den kretsen håller. Använd inte värmepumpens egen returgivare: i en anläggning med ackumulatortank mäter den värmepumpens krets, långt varmare än den kretsen, och planen skulle tro att den redan är full och inte planera någon värme. Med en golvslinga ignoreras ett värde mer än 12 K över rummet och ger ett reparationsmeddelande; en slinga inställd på radiatorer under Värme på nedervåningen har ingen sådan gräns när de termiska värdena är härledda från hustypen, utom med radiatorer på båda våningarna i ett hus med två zoner. Lämna tomt om det inte finns någon givare i den kretsen.",
           "lower_floor_temp_entity": "Valfritt, endast tvåzonsläge. En riktig givare på nedre plan. Utan en sådan planeras och ritas nedre plan efter vad rumsgivaren visar, så ett nedre plan som är varmare eller kallare än övre plan syns inte.",
           "dhw_temp_entity": "Valfritt men rekommenderas. Beredarens verkliga temperatur. Gör också att en manuell varmvattenkörning nollställer legionellatimern.",
           "buffer_tank_temp_entity": "Valfritt. När den anges lär sig integrationen hur snabbt buffertanken svalnar i stället för att förlita sig på det konfigurerade värdet. Med vedpanna och utan tvåtanksmodellen är givaren också värmepumpssidan i vedblandningen: utan den ger en brasa ingen avräkning i planen, om inte bufferten är en kombitank vars varmvattengivare ger ett värde.",
@@ -359,7 +323,7 @@
             "data_description": {
               "buffer_tank_temp_entity": "Valfritt. När den anges lär sig integrationen hur snabbt buffertanken svalnar i stället för att förlita sig på det konfigurerade värdet. Med vedpanna och utan tvåtanksmodellen är givaren också värmepumpssidan i vedblandningen: utan den ger en brasa ingen avräkning i planen, om inte bufferten är en kombitank vars varmvattengivare ger ett värde.",
               "dhw_temp_entity": "Valfritt men rekommenderas. Beredarens verkliga temperatur. Gör också att en manuell varmvattenkörning nollställer legionellatimern.",
-              "floor_return_temp_entity": "Valfri. En givare i själva golvslingan (på en nedervåning med radiatorer, i radiatorkretsen): vattnet som kommer tillbaka från den kretsen, efter ackumulatortank eller shuntventil. Den används för att uppskatta hur mycket värme den kretsen håller. Använd inte värmepumpens egen returgivare: i en anläggning med ackumulatortank mäter den värmepumpens krets, långt varmare än den kretsen, och planen skulle tro att den redan är full och inte planera någon värme. Ett värde mer än 12 K över rummet ignoreras och ger ett reparationsmeddelande. Lämna tomt om det inte finns någon givare i den kretsen.",
+              "floor_return_temp_entity": "Valfri. En givare i själva golvslingan (på en nedervåning med radiatorer, i radiatorkretsen): vattnet som kommer tillbaka från den kretsen, efter ackumulatortank eller shuntventil. Den används för att uppskatta hur mycket värme den kretsen håller. Använd inte värmepumpens egen returgivare: i en anläggning med ackumulatortank mäter den värmepumpens krets, långt varmare än den kretsen, och planen skulle tro att den redan är full och inte planera någon värme. Med en golvslinga ignoreras ett värde mer än 12 K över rummet och ger ett reparationsmeddelande; en slinga inställd på radiatorer under Värme på nedervåningen har ingen sådan gräns när de termiska värdena är härledda från hustypen, utom med radiatorer på båda våningarna i ett hus med två zoner. Lämna tomt om det inte finns någon givare i den kretsen.",
               "heat_pump_defrost_entity": "Valfritt. På medan pumpen vänder cykeln för att smälta bort frost från utomhusbatteriet. Elen som köps under en avfrostning går till batteriet i stället för in i huset. Tänk på att många pumpar bara avfrågas med några minuters mellanrum, så korta avfrostningar missas helt: det här är ett stickprov på avfrostning, inte ett tidtagarur.",
               "heat_pump_fault_entity": "Valfritt. På medan pumpen larmar om ett fel. Optimeringen pausar sin inlärning medan den är på. Utan en feltextentitet sparas varje fels start och slut för Ladda ned diagnostik, med en numerisk avläsnings kod i hex. Med Felpaus på (standard) pausar ett fel som varit på i 10 minuter också styrningen av pumpen tills det går över.",
               "heat_pump_mode_entity": "Valfritt. Pumpens eget lägesval - kyla, värme, varmvatten eller en kombination av två. Läses bara av, om inte Styrning av pumpens uppgift står på Styrning eller Ingen kylkrets är på. En pump som står i kylläge eller enbart varmvatten kan inte värma huset, och en som står i enbart värmeläge kan inte göra varmvatten. Utan det här kan planen alltså lova värme som pumpen just då inte kan leverera. Lämnas fältet tomt antar optimeringen att pumpen klarar allt.",
@@ -473,6 +437,42 @@
         "data_description": {
           "assistant_notes": "Fritext som läggs till i prompten ovan, till exempel våningar, uppvärmd yta, värmeavgivare. Sparas inte.",
           "ai_task_entity": "Home Assistant skickar texten som visas här och beskrivningen du skriver till den AI Task-entitet du väljer; dess leverantör, eller din egen lokala modell, tar emot den och tillämpar sin egen lagringstid. Lämna tomt för att gå tillbaka."
+        }
+      },
+      "zone_groups": {
+        "title": "Zongrupper",
+        "description": "Dela upp huset i zoner när en eller två inte räcker: varje zon har egna rum, egen värmeavgivare, egen golvyta och, om du vill, en egen måltemperatur.\n\n{zones}\n\nSå länge zoner är sparade här ersätter de valet mellan en och två zoner. Ta bort alla för att gå tillbaka till det.",
+        "data": {
+          "room_temperature_entities": "Rumstermometrar",
+          "zone_pick": "Vad vill du göra nu?"
+        },
+        "data_description": {
+          "room_temperature_entities": "Termometrarna du sedan kan placera i zoner.",
+          "zone_pick": "Välj en zon för att ändra den. Inget sparas förrän du väljer att spara zonerna."
+        }
+      },
+      "zone_group": {
+        "title": "En zon",
+        "description": "Bara förhållandet mellan zonerna spelar roll för golvyta och värmeförlust, så uppskattningar räcker.",
+        "data": {
+          "zone_label": "Namn",
+          "zone_rooms": "Rumstermometrar i zonen",
+          "zone_emitter": "Vad som värmer den",
+          "zone_area_m2": "Golvyta",
+          "zone_loss_factor": "Värmeförlust jämfört med resten av huset",
+          "zone_day_c": "Mål på dagen",
+          "zone_night_c": "Mål på natten",
+          "zone_remove": "Ta bort zonen"
+        },
+        "data_description": {
+          "zone_rooms": "En termometer kan bara finnas i en zon.",
+          "zone_emitter": "Välj ingen värmeavgivare för ett rum som bara får värme från rummen omkring.",
+          "zone_loss_factor": "Per kvadratmeter: 1 är som resten, 1,5 passar ett hörnrum med stora fönster.",
+          "zone_day_c": "Lämna tomt för att följa huset. Behövs för en zon utan värmeavgivare: annars övervärmer planen de andra rummen för att få upp det här till husets mål.",
+          "zone_night_c": "Lämna tomt för att behålla dagmålet dygnet runt.",
+          "zone_label": "Ett eget namn på zonen.",
+          "zone_area_m2": "Bara förhållandet mellan zonerna räknas.",
+          "zone_remove": "Zonen utelämnas när du sparar zonerna."
         }
       }
     },
@@ -985,7 +985,7 @@
             "data_description": {
               "buffer_tank_temp_entity": "Valfritt. När den anges lär sig integrationen hur snabbt buffertanken svalnar i stället för att förlita sig på det konfigurerade värdet. Med vedpanna och utan tvåtanksmodellen är givaren också värmepumpssidan i vedblandningen: utan den ger en brasa ingen avräkning i planen, om inte bufferten är en kombitank vars varmvattengivare ger ett värde.",
               "dhw_temp_entity": "Valfritt men rekommenderas. Beredarens verkliga temperatur. Gör också att en manuell varmvattenkörning nollställer legionellatimern.",
-              "floor_return_temp_entity": "Valfri. En givare i själva golvslingan (på en nedervåning med radiatorer, i radiatorkretsen): vattnet som kommer tillbaka från den kretsen, efter ackumulatortank eller shuntventil. Den används för att uppskatta hur mycket värme den kretsen håller. Använd inte värmepumpens egen returgivare: i en anläggning med ackumulatortank mäter den värmepumpens krets, långt varmare än den kretsen, och planen skulle tro att den redan är full och inte planera någon värme. Ett värde mer än 12 K över rummet ignoreras och ger ett reparationsmeddelande. Lämna tomt om det inte finns någon givare i den kretsen.",
+              "floor_return_temp_entity": "Valfri. En givare i själva golvslingan (på en nedervåning med radiatorer, i radiatorkretsen): vattnet som kommer tillbaka från den kretsen, efter ackumulatortank eller shuntventil. Den används för att uppskatta hur mycket värme den kretsen håller. Använd inte värmepumpens egen returgivare: i en anläggning med ackumulatortank mäter den värmepumpens krets, långt varmare än den kretsen, och planen skulle tro att den redan är full och inte planera någon värme. Med en golvslinga ignoreras ett värde mer än 12 K över rummet och ger ett reparationsmeddelande; en slinga inställd på radiatorer under Värme på nedervåningen har ingen sådan gräns när de termiska värdena är härledda från hustypen, utom med radiatorer på båda våningarna i ett hus med två zoner. Lämna tomt om det inte finns någon givare i den kretsen.",
               "heat_pump_switch_entity": "Valfritt. En strömbrytare som används för att stänga av värmepumpen under dyra timmar. Om optimeraren har stängt av den slås den på igen när Home Assistant stoppas eller integrationen inaktiveras eller tas bort.",
               "lower_floor_temp_entity": "Valfritt, endast tvåzonsläge. En riktig givare på nedre plan. Utan en sådan planeras och ritas nedre plan efter vad rumsgivaren visar, så ett nedre plan som är varmare eller kallare än övre plan syns inte."
             }
@@ -1184,7 +1184,8 @@
               "mixing_valve_target": "Rumstemperatur som blandningskretsen håller",
               "mixing_valve_target_entity": "Givare för ventilens börvärde",
               "mixing_valve_write_entity": "Ventilens styrenhet",
-              "mixing_valve_write_target_kind": "Vad styrenheten förväntar sig"
+              "mixing_valve_write_target_kind": "Vad styrenheten förväntar sig",
+              "valve_outlet_temp_entity": "Temperatur efter shuntventilen (valfri)"
             },
             "data_description": {
               "flow_curve_cop_enabled": "Av som standard. För en anläggning utan shuntventil, där pumpen matar radiatorerna eller golvslingorna direkt. När det är på räknar planer och kostnader med att pumpen arbetar hårdare för att göra varmare vatten: framledningstemperaturen tas från modellens egen framledningskurva, plus den avvikelse som lärs in från givaren för framledningstemperatur om du har en. Med den givaren bedömer också vakten för verkningsgraden pumpen vid en gemensam vattentemperatur, så att en varmare framledning inte rapporteras som en kompressor som går sönder, och den hoppar över varje intervall där givaren saknar en färsk avläsning, så medan givaren är otillgänglig bedömer vakten inte uppvärmningen alls. Den inlärda avvikelsen kan sänka framledningen med högst 15 K under modellens kurva och höja den högst till en framledning på 75 °C. Inte tillgängligt med shuntventil, där tankens temperatur redan bestämmer priset.",
@@ -1192,7 +1193,8 @@
               "mixing_valve_target": "Detta är inomhustemperaturen som blandningskretsen håller, inte en vattentemperatur: ange aldrig en framledningstemperatur här. Lämna på 0 för att använda toppen av ditt komfortintervall, vilket är den rekommenderade inställningen: byggnaden laddas först utan verkningsgradsförlust, och tanken tar bara överskottet.",
               "mixing_valve_target_entity": "Valfritt. Läser ventilens börvärde i stället för det fasta värdet ovan.",
               "mixing_valve_write_entity": "Krävs för \"Styrs av optimeraren\": den number- eller climate-entitet som ventilens styrning exponerar. Optimeraren skriver sitt rekommenderade börvärde dit efter varje planeringscykel, och bara när svaret ändras.",
-              "mixing_valve_write_target_kind": "\"Inomhustemperatur\" är rätt för ett rums-/termostatbörvärde, och är vad som alltid har skrivits — det säkra standardvalet. \"Framledningstemperatur\" är för en ventil eller värmepumpsstyrning vars börvärde är en vattentemperatur: optimeraren räknar fram den från samma flödeskurva den redan använder för en dum ventil. Välj \"Framledningstemperatur\" först när du har bekräftat att entiteten förväntar sig en vattentemperatur — riktat mot ett flödesbörvärde skulle \"Inomhustemperatur\" beställa ungefär 21 °C till en enhet som förväntar sig 35-45 °C och kraftigt underuppvärma huset."
+              "mixing_valve_write_target_kind": "\"Inomhustemperatur\" är rätt för ett rums-/termostatbörvärde, och är vad som alltid har skrivits — det säkra standardvalet. \"Framledningstemperatur\" är för en ventil eller värmepumpsstyrning vars börvärde är en vattentemperatur: optimeraren räknar fram den från samma flödeskurva den redan använder för en dum ventil. Välj \"Framledningstemperatur\" först när du har bekräftat att entiteten förväntar sig en vattentemperatur — riktat mot ett flödesbörvärde skulle \"Inomhustemperatur\" beställa ungefär 21 °C till en enhet som förväntar sig 35-45 °C och kraftigt underuppvärma huset.",
+              "valve_outlet_temp_entity": "Temperaturen på vattnet som lämnar shuntventilen mot värmesystemet. Tillsammans med tankgivaren och värmepumpens värme eller effekt visar den hur mycket värme dina radiatorer eller golvslingor verkligen tar, så att planen kan hålla tanken tillräckligt varm när en våning är kall. I ett hus med två våningar ska du även svara på båda frågorna om värmen på sidan Hustyp och värmesystem; utan dem ändras ingenting."
             }
           },
           "buffer": {
@@ -1242,7 +1244,7 @@
               "external_heat_detection_enabled": "Upptäck vedpanna eller annan värmekälla",
               "external_heat_entity": "Givare för panna eller rökgas (valfritt)",
               "external_heat_min_rise": "Temperaturökning som räknas som bevis",
-              "valve_outlet_temp_entity": "Temperatur efter shunten mellan ved- och värmepumpstank (valfri)",
+              "valve_outlet_temp_entity": "Temperatur efter shuntventilen (valfri)",
               "wood_furnace_efficiency": "Pannverkningsgrad",
               "wood_lighting_lead_minutes": "Tänd pannan så här länge före ett billigare fönster",
               "wood_furnace_enabled": "Vedpanna",
@@ -1300,7 +1302,7 @@
               "space_circulation_pump_entity": "Brytare för värmesystemets cirkulationspump (valfritt)"
             },
             "data_description": {
-              "space_circulation_pump_entity": "En brytare som styr värmesystemets cirkulationspump. Om satt pausas pumpen bara i stunder som bevisligen är sysslolösa och varma — den går alltid när värme är planerad, när det är minusgrader ute eller när något rum är nära sin komfortgräns."
+              "space_circulation_pump_entity": "En brytare som styr värmesystemets cirkulationspump. Den pausas i stunder som bevisligen är sysslolösa och varma. Bakom en shuntventil med en bufferttank på 100 liter eller mer, som inte också gör ditt varmvatten, pausas den även medan rummen är varma, också när värme är planerad: från toppen av ditt komfortspann tills något rum är tillbaka på dagens mål. Värmen stannar då i tanken. Den går alltid när det är minusgrader ute eller när något rum är nära sin komfortgräns. Med zongrupper, eller med en vedtank i någon annan uppställning än två tankar med 4-vägsventil, pausas den bara i sysslolösa stunder. Använd ett relä som slår till igen efter ett strömavbrott."
             }
           },
           "room_source": {
@@ -2077,42 +2079,6 @@
           }
         }
       },
-      "zone_groups": {
-        "title": "Zongrupper",
-        "description": "Dela upp huset i zoner när en eller två inte räcker: varje zon har egna rum, egen värmeavgivare, egen golvyta och, om du vill, en egen måltemperatur.\n\n{zones}\n\nSå länge zoner är sparade här ersätter de valet mellan en och två zoner. Ta bort alla för att gå tillbaka till det.",
-        "data": {
-          "zone_pick": "Vad vill du göra nu?",
-          "after_save": "Efter sparande"
-        },
-        "data_description": {
-          "zone_pick": "Välj en zon för att ändra den. Inget sparas förrän du väljer att spara zonerna.",
-          "after_save": "Sparandet slår igenom direkt; detta val avgör vart dialogen går näst."
-        }
-      },
-      "zone_group": {
-        "title": "En zon",
-        "description": "Bara förhållandet mellan zonerna spelar roll för golvyta och värmeförlust, så uppskattningar räcker.",
-        "data": {
-          "zone_label": "Namn",
-          "zone_rooms": "Rumstermometrar i zonen",
-          "zone_emitter": "Vad som värmer den",
-          "zone_area_m2": "Golvyta",
-          "zone_loss_factor": "Värmeförlust jämfört med resten av huset",
-          "zone_day_c": "Mål på dagen",
-          "zone_night_c": "Mål på natten",
-          "zone_remove": "Ta bort zonen"
-        },
-        "data_description": {
-          "zone_rooms": "En termometer kan bara finnas i en zon.",
-          "zone_emitter": "Välj ingen värmeavgivare för ett rum som bara får värme från rummen omkring.",
-          "zone_loss_factor": "Per kvadratmeter: 1 är som resten, 1,5 passar ett hörnrum med stora fönster.",
-          "zone_day_c": "Lämna tomt för att följa huset. Behövs för en zon utan värmeavgivare: annars övervärmer planen de andra rummen för att få upp det här till husets mål.",
-          "zone_night_c": "Lämna tomt för att behålla dagmålet dygnet runt.",
-          "zone_label": "Ett eget namn på zonen.",
-          "zone_area_m2": "Bara förhållandet mellan zonerna räknas.",
-          "zone_remove": "Zonen utelämnas när du sparar zonerna."
-        }
-      },
       "modbus_prefill": {
         "title": "Förifyll från en värmepumpsenhet",
         "description": "Läser bara det som sidan har en mappning för: en GCHV-byggd värmepump (till exempel en Rotenso Windmi) via tuya_heat_pump-projektets Modbus-paket, eller en värmepumps egen Home Assistant-enhet, via dess integrations publicerade definitioner där en är mappad här och annars via entiteternas namn. Välj enheten, eller lämna tomt och ange paketets entitetsprefix, och skicka: nästa formulär föreslår värden som lästs från pumpen - varmvattnets börvärden och schema, dagarna för legionellaskydd, nattlägets schema, pumpens maximala eleffekt (ur dess enhetskapacitet), om pumpen styr på vattentemperatur, och pumpens egna givare för givarfält som fortfarande är tomma. Ändra eller töm vilket som helst av dem; bara det du behåller sparas, och ett fält du tömmer lämnas som det var. Inget om huset eller dess värmesystem går att läsa ut på det här sättet.\n\nLästa entiteter: {found}. Registret för tillsatsvärmens typ: {backup_heater_type} - allt utom 7 betyder att pumpen har egen elvärme, och det är den som elpatronfälten under Värmepumps telemetri finns till för att bevaka.\n\nRoller lästa ur en entitets NAMN i stället för ur en publicerad definition - sidan kan inte verifiera dem, så kontrollera var och en innan du sparar: {name_matched}. Roller lästa ur publicerade definitioner, per källa: {matched_sources}.",
@@ -2291,6 +2257,42 @@
           "internal_gains_learning_enabled": "Människor, matlagning och apparater värmer huset i en dygnsrytm som den platta konstanten inte ser. Detta lär en timprofil ur mörkertimmarnas prognosfel, begränsad mellan 0 och 3 gånger det konfigurerade värdet utan återdragning mot det.",
           "curve_learning_enabled": "De flesta värmekurvor ställdes in en gång, försiktigt, av en installatör som aldrig kom tillbaka. Detta lär en stående korrigering ur dagar som höll komforten med marginal — kryper svalare med högst sex tiondels grad per vecka, och återgår omedelbart till installatörens kurva vid varje komfortmiss. Den kan bara kyla en för het kurva, aldrig värma.",
           "zone_groups": "Sparar hela den föreslagna zonlistan; avmarkera för att behålla dina zoner som de är."
+        }
+      },
+      "zone_groups": {
+        "title": "Zongrupper",
+        "description": "Dela upp huset i zoner när en eller två inte räcker: varje zon har egna rum, egen värmeavgivare, egen golvyta och, om du vill, en egen måltemperatur.\n\n{zones}\n\nSå länge zoner är sparade här ersätter de valet mellan en och två zoner. Ta bort alla för att gå tillbaka till det.",
+        "data": {
+          "zone_pick": "Vad vill du göra nu?",
+          "after_save": "Efter sparande"
+        },
+        "data_description": {
+          "zone_pick": "Välj en zon för att ändra den. Inget sparas förrän du väljer att spara zonerna.",
+          "after_save": "Sparandet slår igenom direkt; detta val avgör vart dialogen går näst."
+        }
+      },
+      "zone_group": {
+        "title": "En zon",
+        "description": "Bara förhållandet mellan zonerna spelar roll för golvyta och värmeförlust, så uppskattningar räcker.",
+        "data": {
+          "zone_label": "Namn",
+          "zone_rooms": "Rumstermometrar i zonen",
+          "zone_emitter": "Vad som värmer den",
+          "zone_area_m2": "Golvyta",
+          "zone_loss_factor": "Värmeförlust jämfört med resten av huset",
+          "zone_day_c": "Mål på dagen",
+          "zone_night_c": "Mål på natten",
+          "zone_remove": "Ta bort zonen"
+        },
+        "data_description": {
+          "zone_rooms": "En termometer kan bara finnas i en zon.",
+          "zone_emitter": "Välj ingen värmeavgivare för ett rum som bara får värme från rummen omkring.",
+          "zone_loss_factor": "Per kvadratmeter: 1 är som resten, 1,5 passar ett hörnrum med stora fönster.",
+          "zone_day_c": "Lämna tomt för att följa huset. Behövs för en zon utan värmeavgivare: annars övervärmer planen de andra rummen för att få upp det här till husets mål.",
+          "zone_night_c": "Lämna tomt för att behålla dagmålet dygnet runt.",
+          "zone_label": "Ett eget namn på zonen.",
+          "zone_area_m2": "Bara förhållandet mellan zonerna räknas.",
+          "zone_remove": "Zonen utelämnas när du sparar zonerna."
         }
       },
       "setup_check": {

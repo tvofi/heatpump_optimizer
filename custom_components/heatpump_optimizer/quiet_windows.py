@@ -233,6 +233,11 @@ def gchv_schedule_ready(
     return all(get_state(eid) is not None for eid in night_mode_write_ids(prefix).values())
 
 
+def _whole_day(start: float, end: float) -> bool:
+    """An equal pair of register times, which cannot hold a window: a whole day."""
+    return wall_clock(start) == wall_clock(end)
+
+
 def gchv_fits_pump(spec: str | None) -> bool:
     """Whether ``spec`` is one daily window the same every day, shorter than the day.
 
@@ -244,7 +249,7 @@ def gchv_fits_pump(spec: str | None) -> bool:
     if days is None or any(len(day) != 1 for day in days):
         return False
     first = days[0][0]
-    return wall_clock(first[0]) != wall_clock(first[1]) and all(day[0] == first for day in days)
+    return not _whole_day(*first) and all(day[0] == first for day in days)
 
 
 def next_gchv_window(
@@ -272,8 +277,8 @@ def next_gchv_window(
     for offset in range(8):
         day = now.date() + timedelta(days=offset)
         for start, end in days[day.weekday()]:
-            if wall_clock(start) == wall_clock(end):
-                continue  # a whole day: the registers cannot hold one
+            if _whole_day(start, end):
+                continue
             finish = (
                 _gchv_at(day, end, tz) if start < end
                 else _gchv_at(day + timedelta(days=1), end, tz)
