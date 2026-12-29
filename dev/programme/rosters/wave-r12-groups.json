@@ -13148,9 +13148,9 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "carries-open",
+    "stage": "in-progress",
     "branch": "fix/r12-batch-g",
-    "commit": "5c02221e0631806c14849bac466b1954407f3f4f",
+    "commit": "ee96147bce31b056db207a4873fe42bd49046d72",
     "last_step": null,
     "next_step": "dispatch when its after edges have merged (revision 5)",
     "note": "p2 back to in-progress: batch F moved the fuse advisor to fuse_advisor.py, so port to fuse_advisor.py with p2b, one head (live seat fix-r12-class-close-product-p2b-replay; join base probe/r12-batch-g-join f0ebb9673cce8c28da3fa9c80c57ed9567822b94). | set-bugs 8 row(s)",
@@ -23653,9 +23653,9 @@
    ],
    "brief": "Part 1 is #4926 (the issue is the spec; test first; dhw_learning.py and tests; starts now). Parts for #4927 and #4928 wait on R12-MOVE-M8-LEARNER-STATE and R12-OWNER-EMITTER-CONDUCTANCE.",
    "resume": {
-    "stage": "in-progress",
+    "stage": "carries-open",
     "note": "overlap admitted (R12-TEXT-comments-production, R12-TEXT-verify-comments): Coordinator 25 December: the group has verdicts and issues and had no row.",
-    "commit": "00bcade9a1f8ce30cbc67973a5c8e7eb48cdb6a8",
+    "commit": "e28cacf1a63df760f2212a1323a6b2a2cb91a39b",
     "pr": 4997
    },
    "carry": [
