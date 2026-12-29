@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/sysid.py:slab_mode_identifiability CMP_BOUND af5504e1",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    if not (c_r > 1e-9 and all(slab.mass > 1e-9 and slab.transfer > 1e-6 for slab in slabs(params))):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if not (c_r >= 1e-9 and all(slab.mass > 1e-9 and slab.transfer > 1e-6 for slab in slabs(params))):`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1. Each of the 3 sites under this anchor was killed."
+}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/emitters.py:floor_slabs CLAMP_DROP 7cc09206",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        Slab(0, max(SLAB_MASS_PER_M2 * m2 * mass_fit, THERMAL_MASS_FLOOR), max(SLAB_TRANSFER_PER_M2 * m2 * transfer_fit, 1e-6),",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`Slab(0, (SLAB_MASS_PER_M2 * m2 * mass_fit), max(SLAB_TRANSFER_PER_M2 * m2 * transfer_fit, 1e-6),`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1. Each of the 2 sites under this anchor was killed."
+}

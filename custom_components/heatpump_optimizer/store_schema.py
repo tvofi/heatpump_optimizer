@@ -390,6 +390,24 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
         "emitter_evidence/scores/#": Domain("real", hi=0.0, whole=_EMITTERS),
         "emitter_evidence/ends/#": Domain("real", 0.0, whole=_EMITTERS, unread=(
             "re-derived from the configured end points; the load reads it to restart evidence scored between others")),
+        # Per-zone emitter learner (EmitterLearner.load): additive payload.
+        "emitter_output/count": _COUNT._replace(whole=_EMITTERS),
+        "emitter_output/prior_scales/#": Domain("real", 0.1, 5.0, whole=_EMITTERS),
+        "emitter_output/precision/#/#": Domain("real", whole=_EMITTERS),
+        "emitter_output/rhs/#": Domain("real", whole=_EMITTERS),
+        "emitter_output/excess_sum": Domain("real", 0.0, whole=_EMITTERS),
+        "emitter_output/excess_weight": Domain("real", 0.0, whole=_EMITTERS),
+        "emitter_output/excess_max": Domain("real", 0.0, whole=_EMITTERS),
+        "emitter_output/states_disagree": Domain("choice", choices=(True, False), whole=_EMITTERS),
+        "emitter_output/on_residuals/#": Domain("real", whole=_EMITTERS),
+        "emitter_output/off_residuals/#": Domain("real", whole=_EMITTERS),
+        "emitter_output/seeded_from_evidence": Domain("choice", choices=(True, False), whole=_EMITTERS),
+        "emitter_output/zones/~": _TEXT._replace(whole=_EMITTERS),
+        "emitter_output/zones/*/value": Domain("real", 0.1, 5.0, unread="derived on save; _load_learner reconstructs scales from precision and rhs"),
+        "emitter_output/zones/*/first_value": Domain("real", 0.0, unread="derived on save from zone specs"),
+        "emitter_output/zones/*/count": _COUNT._replace(whole=_EMITTERS),
+        "emitter_output/zones/*/excess_max": Domain("real", 0.0, unread="derived on save from learner excess_max"),
+        "emitter_output/zones/*/fingerprint/#": Domain("real", 0.0, whole=_EMITTERS, unread="re-derived from zone specs; _sync_specs reads it to reset zones whose configured UA changed"),
         "updated_at": _AT,
     },
     "price_model": {
@@ -609,8 +627,8 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
            for leaf in ("samples/#/1", "samples/#/2", "raised")},
         "dhw_approach/short": Domain("int", 0, 10**9, whole=_APPROACH),
     },
-    # slab_keep.py: the last slab estimate and the instant it held (#4239).
-    "slab_state": {"slab_c": _R, "at": _AT._replace(ahead_told=True)},
+    # slab_keep.py: each slab's last estimate and the instant they held (#4239).
+    "slab_state": {"slab_c": _R, "upper_slab_c": _R, "at": _AT._replace(ahead_told=True)},
     # tank_memory.py: each tank's last real reading, its instant and its sensor.
     "tank_memory": {f"{tank}/{leaf}": domain for tank in ("dhw", "buffer") for leaf, domain in {
         "level_c": _R, "at": _AT._replace(ahead_told=True), "entity_id": _TEXT}.items()},

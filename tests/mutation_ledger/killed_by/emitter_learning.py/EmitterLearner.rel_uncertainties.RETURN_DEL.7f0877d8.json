@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/emitter_learning.py:EmitterLearner.rel_uncertainties RETURN_DEL 7f0877d8",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        return [float(math.sqrt(max(0.0, cov[k, k])) / max(float(self.scales[k]), 1e-6)) for k in range(len(self.scales))]",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

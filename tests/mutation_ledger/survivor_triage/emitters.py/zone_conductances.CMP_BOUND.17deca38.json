@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/emitters.py:zone_conductances CMP_BOUND 17deca38",
+  "old": "        if not learned and total_w <= 0.0:",
+  "reason": "Verified by code inspection: when not learned and total_w <= 0.0, the fallback loop at line 655 already computes 0.0 for every group and returns [0.0] * len(p.zone_groups) identically.",
+  "verdict": "equivalent"
+}

@@ -92,6 +92,26 @@
 # v11.3.3: Configurable night-minimum, confirmed disinfection cycles, editable learned parameters. The stamp empties the list; the
 # next branch restates its own footprint, claims included.
 #
+away_setback  # R12-PR4952: solver objective / baseline_cost + plan schedule move
+capacity_tariff  # R12-PR4952: solver objective / peak-tariff schedule move
+cool_rainy_summer  # R12-PR4952: solver objective / schedule move
+everything_on  # R12-PR4952: two-zone + valve + DHW baseline_cost and plan move
+horizon_48h  # R12-PR4952: 48h solver objective / schedule move
+mild_windy_rain  # R12-PR4952: solver objective / schedule move
+shoulder_two_zone  # R12-PR4952: two-zone reference baseline_cost and plan move
+tariff_plus_two_zone  # R12-PR4952: two-zone reference baseline_cost and plan move
+valve_storage  # R12-PR4952: valved store tank-credit baseline_cost and plan move
+valve_storage_flat_prices  # R12-PR4952: valved store tank-credit baseline_cost and plan move
+valve_storage_low_target  # R12-PR4952: valved store tank-credit baseline_cost and plan move
+valve_storage_small_tank  # R12-PR4952: valved store tank-credit baseline_cost and plan move
+valve_storage_smart_write  # R12-PR4952: valved store tank-credit baseline_cost and plan move
+valve_upper_direct_slab  # R12-PR4952: two-zone direct-slab tank-credit baseline_cost and plan move
+winter_two_zone_dhw  # R12-PR4952: two-zone reference baseline_cost and plan move
+winter_two_zone_no_dhw  # R12-PR4952: two-zone reference baseline_cost and plan move
+wood_coil  # R12-PR4952: two-tank wood-coil baseline_cost and plan move
+wood_two_tank  # R12-PR4952: two-tank tank-credit baseline_cost and plan move
+wood_two_tank_smart_write  # R12-PR4952: two-tank smart-write tank-credit baseline_cost and plan move
+config_flow # R12-BATCH-E: building_preset emitters fields (lower_emitter_kinds, lower_*_size) added
 # may-drift: flat_prices -- #1208 polish-every-candidate, owner ruling #1208 comment 208bed25
 # (option (a)): the move's margin is inside the noise band (objective rel
 # -1.2171e-03, deterministic on one box), so which runner sees it move is the
@@ -926,22 +946,3 @@
 # those exact two keys by hand with no numeric leaf touched.
 
 # R12-PR4952 (solver objective + tank credit + frost hold + combi cure): exact 20 Xeon movers vs 15f1fb6415
-away_setback  # R12-PR4952: solver objective / baseline_cost + plan schedule move
-capacity_tariff  # R12-PR4952: solver objective / peak-tariff schedule move
-cool_rainy_summer  # R12-PR4952: solver objective / schedule move
-everything_on  # R12-PR4952: two-zone + valve + DHW baseline_cost and plan move
-horizon_48h  # R12-PR4952: 48h solver objective / schedule move
-mild_windy_rain  # R12-PR4952: solver objective / schedule move
-shoulder_two_zone  # R12-PR4952: two-zone reference baseline_cost and plan move
-tariff_plus_two_zone  # R12-PR4952: two-zone reference baseline_cost and plan move
-valve_storage  # R12-PR4952: valved store tank-credit baseline_cost and plan move
-valve_storage_flat_prices  # R12-PR4952: valved store tank-credit baseline_cost and plan move
-valve_storage_low_target  # R12-PR4952: valved store tank-credit baseline_cost and plan move
-valve_storage_small_tank  # R12-PR4952: valved store tank-credit baseline_cost and plan move
-valve_storage_smart_write  # R12-PR4952: valved store tank-credit baseline_cost and plan move
-valve_upper_direct_slab  # R12-PR4952: two-zone direct-slab tank-credit baseline_cost and plan move
-winter_two_zone_dhw  # R12-PR4952: two-zone reference baseline_cost and plan move
-winter_two_zone_no_dhw  # R12-PR4952: two-zone reference baseline_cost and plan move
-wood_coil  # R12-PR4952: two-tank wood-coil baseline_cost and plan move
-wood_two_tank  # R12-PR4952: two-tank tank-credit baseline_cost and plan move
-wood_two_tank_smart_write  # R12-PR4952: two-tank smart-write tank-credit baseline_cost and plan move
