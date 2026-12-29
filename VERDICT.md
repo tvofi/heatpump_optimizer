@@ -16,7 +16,7 @@ A delta from 84d758181f660e157d983181df6d8ce2400ad6d0, the head of the last verd
 ## Checked on this head
 
 - Main's step (#4851, #4782, #4897) also edits `coordinator.py`, in four places: the factory reset's store reads and writes, and the fuse advisor's read. This pull request's added lines call no store method, so the changed store reads do not reach them.
-- `tests/structure.py`: STRUCTURE RATCHET PASSED. It measures 16306, 7381, 21452 and 24 for the four recorded rows this pull request lowers, each equal to its record.
+- `tests/structure.py`: STRUCTURE RATCHET PASSED. It measures 16306, 7381 and 21452 for the three recorded rows this pull request lowers, each equal to its record.
 
 ## GitHub at this head
 
