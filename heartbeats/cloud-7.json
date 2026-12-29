@@ -1,15 +1,15 @@
 {
   "worker": "cloud-7",
-  "updated_at": "2026-12-29T10:53:21Z",
+  "updated_at": "2026-12-29T10:56:22Z",
   "state": "polling",
   "max_slots": 3,
   "free_slots": 3,
   "active_jobs": [],
   "load_avg": [
-    5.37,
-    9.27,
-    12.84
+    3.64,
+    6.81,
+    11.26
   ],
-  "mem_free_mb": 13527,
-  "note": "done r12-xeon-batche-all-c487dd0e; 0/3 active"
+  "mem_free_mb": 14045,
+  "note": "polling; 0/3 active"
 }
