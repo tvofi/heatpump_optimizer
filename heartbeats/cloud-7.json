@@ -1,15 +1,15 @@
 {
   "worker": "cloud-7",
-  "updated_at": "2026-12-29T17:44:07Z",
+  "updated_at": "2026-12-29T17:47:04Z",
   "state": "polling",
   "max_slots": 3,
   "free_slots": 3,
   "active_jobs": [],
   "load_avg": [
-    12.76,
-    14.76,
-    11.4
+    8.67,
+    12.27,
+    11.04
   ],
-  "mem_free_mb": 11156,
-  "note": "done r12-ciproxy-qag7-zero-d55fe19c; 0/3 active"
+  "mem_free_mb": 12764,
+  "note": "polling; 0/3 active"
 }
