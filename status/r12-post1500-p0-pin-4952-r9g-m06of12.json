@@ -1,7 +1,7 @@
 {
-  "state": "claimed",
+  "state": "superseded",
   "worker": "cloud-1",
   "worker_conv": "b3340099d702f67689f3f52e67bb8dfa",
-  "updated_at": "2026-12-29T09:20:34Z",
-  "note": "re-dispatched after daily reset"
+  "updated_at": "2026-12-29T10:09:18Z",
+  "note": "dropped stale pre-09:50Z job by owner order"
 }
