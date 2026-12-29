@@ -8827,6 +8827,8 @@ def main() -> int:
         R.check(f"R12-MUTATION scenario_offer {name}", ok)
     for name, ok in _hot_water_gaps_pins().items():
         R.check(f"R12-MUTATION hot_water_gaps {name}", ok)
+    for name, ok in _r12_batch_e_valve_pins().items():
+        R.check(f"R12-BATCH-E-VALVE {name}", ok)
     for name, ok in _r12_batch_e_pins().items():
         R.check(f"R12-BATCH-E {name}", ok)
     for name, ok in _r12_batch_e_tighten_b_pins().items():
@@ -10859,6 +10861,167 @@ def _r12_batch_e_tighten_d_pins() -> dict[str, bool]:
             and abs(sd_w_tiny - el.EXPONENT_SD * abs(math.log(1e-3))) < 1e-9
         ),
     }
+
+def _r12_batch_e_valve_pins() -> dict[str, bool]:
+    """Fast behavioral pins targeting all 83 remaining valve_store.py sites on Batch E r6."""
+    from dataclasses import replace as _dc_replace
+    from types import SimpleNamespace
+    from heatpump_optimizer import (
+        const as K, emitters as em, hybrid_source as hs, mixing_valve as mv,
+        thermal_model as tm, valve_store as vs, zone_groups as zg,
+    )
+
+    out: dict[str, bool] = {}
+
+    # 1. direct_limits (L255 x2: mass-limited & dt=0 floor)
+    p_base = tm.ThermalParameters()
+    lim_small = vs.direct_limits(_dc_replace(p_base, room_thermal_mass=0.05), 0.5)
+    lim_zero = vs.direct_limits(p_base, 0.0)
+    out["direct_limits sure clamp & dt floor"] = (0.0 < lim_small.sure < lim_small.ua and lim_zero.sure > 0.0)
+
+    # 2. valve_flow_set / _direct_curve / _held_flow / _bent_curve (L298,304,306,312,325,329,337,370,379-393)
+    p_ds = tm.ThermalParameters.from_config({
+        "topology_layout": "valve_upper_direct_slab", "mixing_valve_mode": "manual",
+        "two_zone_mode": "on", "upper_floor_heat_loss": 0.12, "lower_floor_heat_loss": 0.08,
+        "buffer_tank_volume": 200.0,
+    })
+    p_bent_fl = tm.ThermalParameters.from_config({
+        "topology_layout": "single_tank_valve", "mixing_valve_mode": "manual",
+        "buffer_tank_volume": 200.0, "upper_floor_emitter": "floor", "pump_max_outlet_c": 48.0,
+    })
+    h_fl = em.house_emitters(p_bent_fl)
+    h_bent_fl = h_fl._replace( bend=0.3, today=h_fl,
+        circuits=tuple(c._replace(bend=0.3) for c in h_fl.circuits),
+    )
+    h_bent_rad = h_fl._replace( bend=0.3, today=h_fl,
+        circuits=tuple(c._replace(bend=0.3, slab=None) for c in h_fl.circuits),
+    )
+    h_ds = em.house_emitters(p_ds)
+    h_ds_bent = h_ds._replace(bend=0.3, circuits=tuple(c._replace(bend=0.3) for c in h_ds.circuits))
+    f_ds = vs.valve_flow_set(p_ds, 21.0, -5.0, 0.12, h_ds.ua, 0.08, house=h_ds)
+    f_ds_b = vs.valve_flow_set(p_ds, 21.0, -5.0, 0.12, h_ds.ua, 0.08, house=h_ds_bent)
+    f_cap_fl = vs.valve_flow_set(p_bent_fl, 21.0, -35.0, 0.40, h_bent_fl.ua, room_heat_kw=(0.2, 0.1), house=h_bent_fl)
+    f_cap_rad = vs.valve_flow_set(p_bent_fl, 21.0, -35.0, 0.40, h_bent_rad.ua, house=h_bent_rad)
+    f_1z_rh = vs.valve_flow_set(p_bent_fl, 21.0, 0.0, 0.15, h_fl.ua, room_heat_kw=(0.5, 0.3), house=h_fl)
+    f_1z_no = vs.valve_flow_set(p_bent_fl, 21.0, 0.0, 0.15, h_fl.ua, house=h_fl)
+    bc_warm = vs._bent_curve(0.3, [(0, 0.3, 0.4), (1, 0.0, 0.3)], 21.0, 25.0, (0.1, 0.1), (0.5, 0.5), 0.5, 0.2)
+    bc_cold = vs._bent_curve(0.3, [(0, 0.3, 0.4), (1, 0.0, 0.3)], 21.0, -5.0, (0.12, 0.08), (0.2, 0.1), 0.5, 0.2)
+    bc_zero = vs._bent_curve(0.3, [(0, 0.3, 0.0)], 21.0, 0.0, (0.0, 0.0), (0.0, 0.0), 1.0, 0.0)
+    out["valve_flow_set & _bent_curve"] = (
+        f_ds > 21.0 and f_ds_b > 21.0
+        and f_ds_b > f_ds and f_cap_fl > f_cap_rad > 21.0
+        and f_1z_rh < f_1z_no and bc_warm == 21.0 and bc_cold > 25.0 and bc_zero == 21.0
+    )
+
+    # 3. single_valve_rates & _coldest (L436,441,456,458,459,477)
+    p_sv = _dc_replace(p_bent_fl, valve_curve_shift_k=2.0, buffer_tank_volume=600.0)
+    src_step = hs.SourceStep(4.0, 50.0, 5.0)
+    h1_sh, _, _, _ = vs.single_valve_rates(p_sv, 50.0, [21.0], 2.0, 0.0, 0.15, 21.0, 0.25, rooms_c=(19.0,))
+    h1_no, _, _, _ = vs.single_valve_rates(p_sv, 50.0, [21.0], 2.0, 0.0, 0.15, 21.0, 0.25, rooms_c=(24.0,))
+    h1_src, dT_src, _, s_kw = vs.single_valve_rates(p_sv, 25.0, [21.0], 0.0, -10.0, 0.25, 21.0, 0.25, source=src_step)
+    h_2c = h_fl._replace(circuits=(h_fl.circuits[0], h_fl.circuits[0]._replace(share=0.5, ua=0.3)))
+    h2_short, _, _, _ = vs.single_valve_rates(p_sv, 22.0, [21.5, 20.0], 0.0, -10.0, 0.2, 21.0, 0.25, house=h_2c)
+    h2_ok, _, _, _ = vs.single_valve_rates(p_sv, 45.0, [21.5, 20.0], 5.0, 0.0, 0.1, 21.0, 0.25, house=h_2c)
+    out["single_valve_rates shift/source/shortfall & _coldest"] = (
+        h1_sh[0] > h1_no[0] and s_kw > 0.0 and dT_src > 0.0
+        and len(h2_short) == 2 and sum(h2_short) < sum(h2_ok)
+        and float(vs._coldest([22.0, 19.0])) == 19.0
+    )
+
+    # 4. _valve_draw_circuits / _circuit_draw / valve_hold_temperature / two-zone equilibrium (L510-714)
+    p_tz = tm.ThermalParameters.from_config({
+        "topology_layout": "single_tank_valve", "mixing_valve_mode": "manual",
+        "two_zone_mode": "on", "upper_floor_heat_loss": 0.12, "lower_floor_heat_loss": 0.08,
+        "buffer_tank_volume": 250.0, "buffer_max_temp": 50.0,
+    })
+    m_tz = tm.ThermalModel(p_tz)
+    st_tz = tm.ThermalState(room_temperature=20.0, upper_floor_temperature=20.0, lower_floor_temperature=19.5, slab_temperature=22.0, outdoor_temperature=-5.0, buffer_tank_temperature=45.0)
+    dcs = vs._valve_draw_circuits(m_tz, st_tz, -5.0, 1.0, 0.0)
+    dcs_bent = [vs.DrawingCircuit(c.ua, c.top_c, c.node_c, 0.3) for c in dcs]
+    cd_lo = vs._circuit_draw(dcs_bent, 15.0)
+    cd_hi = vs._circuit_draw(dcs_bent, 60.0)
+    ht_mid = vs.valve_hold_temperature(m_tz, st_tz, 0.5 * cd_hi, -5.0, 1.0, 0.0, circuits=dcs_bent)
+    ht_0 = vs.valve_hold_temperature(m_tz, st_tz, 0.0, -5.0, 1.0, 0.0, circuits=dcs_bent)
+    ht_max = vs.valve_hold_temperature(m_tz, st_tz, cd_hi * 2.0, -5.0, 1.0, 0.0, circuits=dcs_bent)
+    top_ok = vs.valve_top_equilibrium(m_tz, st_tz, -5.0, 1.0, 0.0, 0.0)
+    top_none = vs.valve_top_equilibrium(m_tz, st_tz, 25.0, 0.0, 0.0, 500.0)
+    sf_st = vs.settled_floors(m_tz, st_tz, (-5.0, 1.0, 0.0, 0.0), 6.0, lambda st, kw: kw <= 4.0 and st.room_temperature <= 22.0)
+    out["valve_hold_temperature, _two_zone_equilibrium, valve_top_equilibrium, settled_floors"] = (
+        len(dcs) >= 2 and cd_lo == 0.0 and cd_hi > 0.0
+        and ht_0 < ht_mid < ht_max <= p_tz.buffer_charge_max_c + 1e-6
+        and top_ok is not None and top_none is None and sf_st.room_temperature > 10.0
+    )
+
+    # 5. lift_delivery, valve_two_zone_delivery, valve_two_zone_batch, step/batch_excess, _nzone_equilibrium (L942,984,1233,1304-1382,1456,1474)
+    ld_res = vs.lift_delivery(p_tz, _dc_replace(st_tz, buffer_tank_temperature=24.0), [0.5, 0.5], 0.0, 0.1, 42.0, 0.25, src_step)
+    v2d_zero = vs.valve_two_zone_delivery(p_tz, _dc_replace(st_tz, buffer_tank_temperature=15.0), 0.0, 0.0, 0.1, 40.0, 0.25, False)
+    h_tz = em.house_emitters(p_tz)
+    v2b_short = vs.valve_two_zone_batch(
+        p_tz, ([np.array([21.0, 21.0]), np.array([21.0, 21.0])], np.array([22.0, 45.0]), None),
+        40.0, np.array([0.0, 5.0]), np.array([0.1, 0.1]), 0.0, 0.25, False, h_tz, 0.232,
+    )
+    v2b_ok = vs.valve_two_zone_batch(
+        p_tz, ([np.array([21.0, 21.0]), np.array([21.0, 21.0])], np.array([45.0, 45.0]), None),
+        30.0, np.array([5.0, 5.0]), np.array([0.1, 0.1]), 0.0, 0.25, False, h_tz, 0.232,
+    )
+    h_unv = em.house_emitters(p_base)
+    lim_unv = vs.direct_limits(p_base, 0.25, house=h_unv)
+    se_none = vs.step_two_zone_excess(p_base, lim_unv, False, 0.5, [21.0], 0.25, h_unv)
+    se_over = vs.step_two_zone_excess(p_base, lim_unv, False, 50.0, [21.0], 0.25, h_unv)
+    be_none = vs.batch_excess(h_unv, lim_unv, 0.5, np.array([0.5, 0.5]), [np.array([21.0, 21.0])], 0.25)
+    be_over = vs.batch_excess(h_unv, lim_unv, 50.0, np.array([50.0, 50.0]), [np.array([21.0, 21.0])], 0.25)
+    p_nz = _dc_replace(p_tz, zone_groups=(
+        zg.ZoneGroupSpec("g0", "Up", thermal_mass_kwh_per_k=3.0, ua_share=0.6, emitter_kind="slab", slab_mass_kwh_per_k=4.0, slab_transfer_kw_per_k=0.6),
+        zg.ZoneGroupSpec("g1", "Down", thermal_mass_kwh_per_k=2.5, ua_share=0.4, emitter_kind="radiator"),
+    ))
+    m_nz = tm.ThermalModel(p_nz)
+    st_nz = _dc_replace(st_tz, zone_temperatures=(20.0, 19.5), zone_slab_temperatures=(22.0, 19.5))
+    nz_top = vs.valve_top_equilibrium(m_nz, st_nz, -5.0, 1.0, 0.0, 0.0)
+    out["lift, two_zone delivery/batch, step/batch_excess & nzone_equilibrium"] = (
+        len(ld_res) == 4 and sum(ld_res[2:]) > 0.0
+        and v2d_zero[0] == 0.0 and v2d_zero[1] == 0.0
+        and float(v2b_short[0][0][0]) < float(v2b_short[0][0][1]) and float(v2b_ok[0][0][0]) > 0.0
+        and se_none is None and se_over is not None and se_over[0] > 0.0
+        and be_none is None and be_over is not None and float(be_over[0][0]) > 0.0
+        and nz_top is not None and nz_top.room_temperature > 10.0
+    )
+
+    # 6. valve_sample_owner, ValveCurveShift, shifted_flow_set, observe_valve_shift (L1546-1620)
+    vcs = vs.ValveCurveShift()
+    ow_mix = vs.valve_sample_owner(35.0, 45.0, [20.0, 22.0], 21.0)
+    o_reg = vcs.observe(38.0, 45.0, [20.0], 21.0, 35.0, mode=mv.MODE_MANUAL, max_flow_c=50.0, now_h=1.0)
+    sh_reg = vcs.shift_k
+    vcs.observe(44.5, 45.0, [20.0], 21.0, 43.0, mode=mv.MODE_MANUAL, max_flow_c=50.0, now_h=2.0)
+    sh_keep = vcs.shift_k
+    vcs.observe(46.0, 55.0, [20.0], 21.0, 44.0, mode=mv.MODE_MANUAL, max_flow_c=45.0, now_h=3.0)
+    sh_cap = vcs.shift_k
+    p_sh = _dc_replace(p_bent_fl, valve_curve_shift_k=4.0, buffer_max_temp=42.0)
+    sf_off = vs.shifted_flow_set(35.0, _dc_replace(p_sh, valve_curve_shift_k=0.0), [19.0], 21.0)
+    sf_arr = vs.shifted_flow_set(np.array([40.0, 40.0]), p_sh, [np.array([19.0, 22.0])], 21.0)
+    sf_sc_u = vs.shifted_flow_set(40.0, p_sh, [19.0], 21.0)
+    sf_sc_o = vs.shifted_flow_set(40.0, p_sh, [22.0], 21.0)
+    sf_sc_e = vs.shifted_flow_set(40.0, p_sh, [], 21.0)
+    ok_r = lambda v: SimpleNamespace(ok=True, ok_value=v, problem=None)
+    nc_r = SimpleNamespace(ok=False, ok_value=None, problem="not_configured")
+    rd_map = {
+        K.CONF_VALVE_OUTLET_TEMP_ENTITY: nc_r,
+        K.CONF_HOUSE_SUPPLY_TEMP_ENTITY: ok_r(38.0),
+        K.CONF_BUFFER_TANK_TEMP_ENTITY: ok_r(48.0),
+        K.CONF_INDOOR_TEMP_ENTITY: ok_r(19.0),
+    }
+    reader = SimpleNamespace(read=lambda k: rd_map[k])
+    vcs2 = vs.ValveCurveShift()
+    obs_nz = vs.observe_valve_shift(vcs2, reader, m_nz, st_nz, 1.0)
+    obs_ok = vs.observe_valve_shift(vcs2, reader, tm.ThermalModel(p_bent_fl), _dc_replace(st_tz, room_temperature=19.0), 1.0)
+    out["valve_sample_owner, ValveCurveShift, shifted_flow_set, observe_valve_shift"] = (
+        ow_mix is None and o_reg == "shift" and abs(sh_reg - 3.0) < 1e-9
+        and abs(sh_keep - 3.0) < 1e-9 and abs(sh_cap - 1.0) < 1e-9
+        and sf_off == 35.0 and sf_arr.tolist() == [42.0, 40.0]
+        and sf_sc_u == 42.0 and sf_sc_o == 40.0 and sf_sc_e == 40.0
+        and obs_nz == 0.0 and obs_ok != 0.0
+    )
+    return out
+
 
 if __name__ == "__main__":
     raise SystemExit(main())
