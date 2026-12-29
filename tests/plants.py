@@ -1451,3 +1451,43 @@ def _bb_later(value):
     async def answer(*_args, **_kw):
         return value
     return answer
+
+
+def nzone_substeps_of(params, dt_hours: float, held: bool = False) -> int:
+    """Sub-step count for ``params.zones`` at ``dt_hours``."""
+    from heatpump_optimizer.zone_groups import zone_arrays
+    from heatpump_optimizer.zone_physics import nzone_substeps
+    return int(nzone_substeps(params, zone_arrays(params.zones), dt_hours, held))
+
+
+def nzone_flow_curve(model, wind, rain, outdoor, hold=None):
+    """Flow-setpoint curve for ``model`` at the given weather."""
+    from heatpump_optimizer.valve_store import nzone_flow_set
+    from heatpump_optimizer.zone_groups import zone_loss
+    return nzone_flow_set(model.params, zone_loss(model, wind, rain), outdoor, hold)
+
+
+def zone_arrays_of(params):
+    """Compiled zone arrays for ``params.zones``."""
+    from heatpump_optimizer.zone_groups import zone_arrays
+    return zone_arrays(params.zones)
+
+
+def patch_direct_excess(fn):
+    """Patch ``direct_excess_kw`` on both ``zone_physics`` and ``valve_store``."""
+    from contextlib import ExitStack
+    from unittest import mock
+    from heatpump_optimizer import valve_store, zone_physics
+    stack = ExitStack()
+    for mod in (zone_physics, valve_store):
+        stack.enter_context(mock.patch.object(mod, "direct_excess_kw", fn))
+    return stack
+
+
+def valve_monotone_dt(params) -> float:
+    """Maximum monotone explicit-Euler step for ``params``."""
+    from heatpump_optimizer import valve_store, zone_physics
+    z = zone_arrays_of(params)
+    ua = valve_store.valve_ua(params)
+    worst = max(ua / valve_store.buffer_capacity(params), float((ua * z.emitter_share / z.c_node).max()))
+    return float(zone_physics.EULER_MONOTONE_MAX_RATIO / worst)

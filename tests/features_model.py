@@ -55,6 +55,7 @@ from heatpump_optimizer import thermal_model as _tr_tm
 from heatpump_optimizer import valve_store as _tr_vs
 from heatpump_optimizer import zone_groups as _tr_zg  # noqa: E402
 from heatpump_optimizer import zone_physics as _tr_zp  # noqa: E402
+from plants import nzone_substeps_of, patch_direct_excess, valve_monotone_dt, zone_arrays_of  # noqa: E402
 from heatpump_optimizer.dhw_learning import DhwProfileLearner as _TrLearner
 from heatpump_optimizer import sensor as _cm_sensor
 from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as Coord
@@ -1430,10 +1431,10 @@ for _hy_tz in (False, True):
         _hy_fb = _hy_cm.simulate_trajectory_batch(_hy_cs, np.full((1, 8), 1.5), _hy_fw)
         _hy_fz = _hy_cm.simulate_trajectory(
             _hy_cs, np.full(8, 1.5), _hy_replace(_hy_cw, external_heat_kw=np.zeros(8)))
-        from heatpump_optimizer import zone_groups as _hy_zg, zone_physics as _hy_zp
+        from plants import nzone_substeps_of as _hy_ns
         _hy_d12[f"tz {_hy_tz} {_hy_l:g} l"] = {
             "combi active": _hy_cp.combi_tank_active
-            and _hy_zp.nzone_substeps(_hy_cm.params, _hy_zg.zone_arrays(_hy_cm.params.zones), 0.25, False) == (1 if _hy_l == 750.0 else 2),
+            and _hy_ns(_hy_cm.params, 0.25, False) == (1 if _hy_l == 750.0 else 2),
             "combi walk is the space step fed its flux": all(
                 np.array_equal(_hy_ct[j], _hy_csc[i]) for j, i in ((0, 0), (1, 1), (5, 4), (7, 7))),
             "combi batch twin": all(np.array_equal(_hy_cb[k][0], np.asarray(_hy_ct[j]))
@@ -3978,9 +3979,8 @@ def _hb_curve(**cfg):
     """The curve the valve holds on the fixture's interval, degC: the flow the source lifts to
     (``hold_temp_c`` unset), from the kernel's own law for the layout ``cfg`` resolves to."""
     m = _hy_coord_of(**{**_HB_ON, **cfg})._thermal_model
-    p, (wind, rain) = m.params, (0.0, 0.0)
-    from heatpump_optimizer import zone_groups as _hb_zg
-    return float(_hy_vs.nzone_flow_set(p, _hb_zg.zone_loss(m, [wind], [rain]), [-5.0], None)[0])
+    from plants import nzone_flow_curve as _hb_fc
+    return float(_hb_fc(m, [0.0], [0.0], [-5.0], None)[0])
 
 
 def _hb_cells(**cfg):
@@ -6005,7 +6005,7 @@ for _rh_plant in ("one zone, valve", "two zones, valve"):
         _rh_none = _rh_m.simulate_trajectory(_tr_state(False), _rh_pw, _tr_weather, dt_hours=_rh_dt)
         _rh_bad += [(_rh_plant, _rh_dt, k) for i, k in enumerate(("room", "slab", "upper", "lower", "buffer", "refused"))
                     if not np.array_equal(_rh_sc[i], _rh_b[k][0])]
-        _rh_warm.append(_rh_sc[0][-1] > _rh_none[0][-1] + 1e-3 and (_hm_zp.nzone_substeps(_rh_m.params, _tr_zg.zone_arrays(_rh_m.params.zones), _rh_dt, False) > 1) == (_rh_dt > 1.0))
+        _rh_warm.append(_rh_sc[0][-1] > _rh_none[0][-1] + 1e-3 and (nzone_substeps_of(_rh_m.params, _rh_dt, False) > 1) == (_rh_dt > 1.0))
 R.check("with room heat the scalar walk equals the batch walk, valved one and two zones, one sub-step and many",
         not _rh_bad and all(_rh_warm), f"{_rh_bad} {_rh_warm}")
 
@@ -7493,7 +7493,7 @@ for _tz_on in (False, True):
     _cs_ba = _cs_m.simulate_trajectory_batch(_cs_st, np.zeros((2, 16)), _cs_w, dt_hours=0.25)["buffer"]
     R.check(
         f"a combi's net draw is held at each stability sub-step, scalar and batch to the bit (two_zone={_tz_on})",
-        _hm_zp.nzone_substeps(_cs_m.params, _hm_zg.zone_arrays(_cs_m.params.zones), 0.25, False) > 1
+        nzone_substeps_of(_cs_m.params, 0.25, False) > 1
         and float(np.min(_cs_sc)) >= _cb_floor - 1e-9 and float(np.min(_cs_sc)) < _cb_floor + 1.0
         and np.array_equal(_cs_sc, _cs_ba[0]) and np.array_equal(_cs_ba[0], _cs_ba[1]),
         repr((float(np.min(_cs_sc)), _cb_floor)),
@@ -7565,14 +7565,14 @@ for _tz_on in (False, True):
 # One sub-step is taken without a ceiling division up to the monotone bound and
 # never past it: the count at just under and just over each multiple of it.
 _ss_m = _hm_tm.ThermalModel(replace(_hm_tm.ThermalParameters(), two_zone_enabled=False, mixing_valve_mode="manual", buffer_tank_volume=50.0))
-_ss_z = _hm_zg.zone_arrays(_ss_m.params.zones)
+_ss_z = zone_arrays_of(_ss_m.params)
 _ss_ua = _hm_vs.valve_ua(_ss_m.params)
 _ss_worst = max(_ss_ua / _hm_vs.buffer_capacity(_ss_m.params), float((_ss_ua * _ss_z.emitter_share / _ss_z.c_node).max()))
-_ss_dt = _hm_zp.EULER_MONOTONE_MAX_RATIO / _ss_worst
+_ss_dt = valve_monotone_dt(_ss_m.params)
 R.check(
     "the valve stability count is 1 up to the monotone bound, and one more past each multiple of it",
-    [_hm_zp.nzone_substeps(_ss_m.params, _ss_z, k * _ss_dt, False) for k in (0.01, 0.999, 1.001, 1.4, 1.999, 2.001)] == [1, 1, 2, 2, 2, 3],
-    repr([_hm_zp.nzone_substeps(_ss_m.params, _ss_z, k * _ss_dt, False) for k in (0.01, 0.999, 1.001, 1.4, 1.999, 2.001)]),
+    [nzone_substeps_of(_ss_m.params, k * _ss_dt, False) for k in (0.01, 0.999, 1.001, 1.4, 1.999, 2.001)] == [1, 1, 2, 2, 2, 3],
+    repr([nzone_substeps_of(_ss_m.params, k * _ss_dt, False) for k in (0.01, 0.999, 1.001, 1.4, 1.999, 2.001)]),
 )
 
 # A trajectory takes the limits once and skips the law where they certify the
@@ -7603,7 +7603,7 @@ for _tz_on, _rad, _hot in ((False, 0.5, True), (True, 0.0, True), (True, 0.3, Tr
         return [np.array([r[k] for r in rows]) for k in range(6)] + [
             bat[k] for k in ("room", "slab", "upper", "lower", "buffer", "refused")]
 
-    with mock.patch.object(_hm_zp, "direct_excess_kw", _ct_law), mock.patch.object(_hm_vs, "direct_excess_kw", _ct_law):
+    with patch_direct_excess(_ct_law):
         _ct_gated = _ct_walk()
         _ct_n = len(_ct_calls)
         with mock.patch.object(_hm_tm, "direct_limits", _ct_uncertified):
@@ -8101,7 +8101,7 @@ for _v in ("none", "manual"):
     _ct_n, _real = [], _ct_v._batch_cop
     _ct_v._batch_cop = lambda *a, _r=_real, _c=_ct_n, **k: _c.append(1) or _r(*a, **k)
     _ct_v.simulate_step(_cs_st, 2.0, 0.0)
-    _ct_cop.append((_hm_zp.nzone_substeps(_ct_v.params, _hm_zg.zone_arrays(_ct_v.params.zones), 0.25, False), len(_ct_n)))
+    _ct_cop.append((nzone_substeps_of(_ct_v.params, 0.25, False), len(_ct_n)))
 _lt_m = _hm_tm.ThermalModel(replace(_dc_p, two_zone_enabled=False, slab_thermal_mass=0.6))
 _lt_w = _hm_tm.WeatherSeries(outdoor_temps=np.zeros(8))
 _lt = _lt_m.simulate_trajectory(_cs_st, np.full(8, 3.0), _lt_w)[1], _lt_m.simulate_trajectory_batch(_cs_st, np.full((1, 8), 3.0), _lt_w)["slab"][0]
@@ -8254,7 +8254,7 @@ def _st_solve(config: dict, two_zone: bool, outdoor: float, start_c: float = 23.
     return sum(evals), [float(v) for v in res.power_schedule], float(res.objective_value)
 
 
-_st_none = [mock.patch.object(_mod, "direct_excess_kw", lambda heat, *a: heat * 0.0) for _mod in (_hm_zp, _hm_vs)]
+_st_none = [patch_direct_excess(lambda heat, *a: heat * 0.0)]
 for _tz_on in (False, True):
     _st_cold = [_st_solve({"mixing_valve_mode": "none", "flow_heat_c": 28.0}, _tz_on, 0.0, 23.0, *p) for p in ((), _st_none)]
     R.check(f"a winter plant the ceiling binds on plans under the ceiling's law (two_zone={_tz_on})",
