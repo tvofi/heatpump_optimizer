@@ -1153,13 +1153,13 @@ def _is_header_corpus(rel: str) -> bool:
     """The live-header harness corpus tests/harness_headers.py DISCOVERY opens.
 
     Function ``_discover()`` globs ``dev/audit/rounds/round*/D*/*.py`` and
-    reads each match's full file for the ``live-header`` marker. Every matching
-    file is a read the recorder sees, whether executed or marked or not. A
-    change to any of them can flip the executed set itself. Issue #817 moved
-    the first three out of the ``tools/audit/`` INERT prefix one exact-match
-    line at a time. Issue #951 moved a fourth, and #995's dynamic discovery
-    turned the class into the whole corpus (212 files at landing, one more per
-    harness). The
+    ``dev/audit/harnesses/*.py``, and reads each match's full file for the
+    ``live-header`` marker. Every matching file is a read the recorder sees,
+    whether executed or marked or not. A change to any of them can flip the
+    executed set itself. Issue #817 moved the first three out of the
+    ``tools/audit/`` INERT prefix one exact-match line at a time. Issue #951
+    moved a fourth, and #995's dynamic discovery turned the class into the
+    whole corpus (212 files at landing, one more per harness). The
     claim is the SHAPE of the read set, stated once, mirroring the glob --
     including the ``__init__.py`` guard, which the discovery check applies
     before the read, so such a file stays unopened and inside the prefix.
@@ -1180,6 +1180,10 @@ def _is_header_corpus(rel: str) -> bool:
         and parts[0] == "dev" and parts[1] == "audit" and parts[2] == "rounds"
         and parts[3].startswith("round") and parts[4].startswith("D")
         and parts[5].endswith(".py") and parts[5] != "__init__.py"
+    ) or (
+        len(parts) == 4
+        and parts[0] == "dev" and parts[1] == "audit" and parts[2] == "harnesses"
+        and parts[3].endswith(".py") and parts[3] != "__init__.py"
     )
 
 
@@ -3907,6 +3911,7 @@ def replay_reach(files: list[str], cost_files: tuple[str, ...] | None = None) ->
     """The changed paths that reach the timed replay lane, in input order."""
     cost = replay_cost_files() if cost_files is None else cost_files
     reach = {REPLAY_PACKAGE + f for f in (*cost, "optimizer.py")} | {REPLAY_LANE}
+    reach.add("tools/replay/install_replay.py")  # its self-test is a step of the lane
     return [f for f in files if f in reach or _REPLAY_FIXTURE.match(f)]
 
 
@@ -4196,28 +4201,35 @@ def _selftest_coverage_reuse(pin) -> None:
     # which CodeQL models as sensitive data reaching this selftest's print
     # (code-scanning alert 36 on #2163). The pin is not weakened: the same
     # whole workflow line must still be present, with the identifier sitting
-    # between the shell fragments. That mention must be unique, so breaking or
-    # deleting the workflow line still fails the pin.
+    # between the shell fragments. Every mention must match identically (at
+    # least one), so breaking, diverging, or deleting a line fails the pin.
     yml = (ROOT / ".github" / "workflows" / "tests.yml").read_text()
 
     def pinned_expr(hits: list, head: str, tail: str) -> str:
-        """The sole hit's identifier between head and tail, or "" unless
-        exactly one hit carries exactly that shape."""
-        if len(hits) != 1:
+        """The shared identifier between head and tail across non-empty hits,
+        or "" if empty, any hit lacks that shape, or hits diverge."""
+        if not hits:
             return ""
-        line = hits[0]
-        if line.startswith(head) and line.endswith(tail):
-            return line[len(head):-len(tail)]
-        return ""
+        vals = set()
+        for line in hits:
+            if not (line.startswith(head) and line.endswith(tail)):
+                return ""
+            vals.add(line[len(head):-len(tail)])
+        return next(iter(vals)) if len(vals) == 1 else ""
 
     pin("the push arm restores through the same key formula",
         pinned_expr([ln.strip() for ln in yml.splitlines()
                      if "steps.covkey.outputs.restore_key" in ln],
                     "key: ${{ ", " }}")
         == "steps.covkey.outputs.restore_key")
+    yml_lines = yml.splitlines()
+    select_diffs = [
+        yml_lines[i + 1].strip() if i + 1 < len(yml_lines) else ""
+        for i, ln in enumerate(yml_lines)
+        if "tests/closure.py select" in ln
+    ]
     pin("the push arm's plan comes from select at the restored base",
-        pinned_expr([ln.strip() for ln in yml.splitlines()
-                     if "--diff" in ln and "restore_base" in ln],
+        pinned_expr(select_diffs,
                     '--diff "${{ ', ' }}" \\')
         == "steps.covkey.outputs.restore_base"
         and "coverage-trust" in yml)
@@ -4472,7 +4484,11 @@ def selftest() -> int:
         and not _is_header_corpus("tools/audit/round3/D2/dst_window_factors.py")
         and not _is_header_corpus("dev/audit/rounds/round3/D2/__init__.py")
         and not _is_header_corpus("dev/audit/rounds/round3/D2/sub/x.py")
-        and not _is_header_corpus("dev/audit/rounds/round3/notD/x.py"),
+        and not _is_header_corpus("dev/audit/rounds/round3/notD/x.py")
+        and _is_header_corpus("dev/audit/harnesses/x.py")
+        and not _is_header_corpus("dev/audit/harnesses/__init__.py")
+        and not _is_header_corpus("dev/audit/harnesses/sub/x.py")
+        and not _is_header_corpus("dev/audit/harnesses/x.json"),
         "the path-length arm did not move with the corpus",
     )
 

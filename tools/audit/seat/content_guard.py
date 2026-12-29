@@ -128,17 +128,21 @@ def added_names(repo: str, revs: str) -> list[str]:
     return [path for head, path in zip(part, part) if set(head.rsplit(" ", 1)[-1]) == {"A"}]
 
 
-def on_main(repo: str, lines: list[str]) -> set[str]:
-    """Those of `lines` that main holds exactly, in any file: published already, a move or an old file's stock."""
-    ask = [ln for ln in lines if ln.strip()]
+def on_main(repo: str, lines: list[str], paths: list[str] | None = None) -> set[str]:
+    """Those of `lines` that main holds exactly, in any file: published already, a move or an old file's stock.
+    NUL-bearing lines cannot be passed via `git grep -f -`, so they stay unexcused (fail-closed) rather than
+    aborting the scan with no path; CRLF endings are stripped before matching both directions."""
+    ask = [ln for ln in lines if ln.strip() and "\x00" not in ln]
     if not ask:
         return set()
+    ask_bytes = {ln: ln.rstrip("\r").encode("utf-8", "replace") for ln in ask}
     r = subprocess.run(["git", "-C", repo, "grep", "-hF", "--text", "-f", "-", BASE], capture_output=True,
-                       input="\n".join(ask).encode("utf-8", "replace"))
+                       input=b"\n".join(dict.fromkeys(ask_bytes.values())))
     if r.returncode not in (0, 1):
-        raise Unread("git grep")
-    have = set(r.stdout.split(b"\n"))
-    return {ln for ln in ask if ln.encode("utf-8", "replace") in have}
+        where = f" ({', '.join(sorted(set(paths)))})" if paths else ""
+        raise Unread(f"git grep{where}")
+    have = {raw.rstrip(b"\r") for raw in r.stdout.split(b"\n")}
+    return {ln for ln, b in ask_bytes.items() if b in have}
 
 
 def classes(line: str, ident, strict: bool) -> list[str]:
@@ -197,7 +201,7 @@ def charge(repo: str, blobs, ident, strict: bool, main: bool, built_on=()) -> Co
             found += [(path, ln, got) for path, ln in part if (got := classes(ln, ident, strict))]
     before = {path: held_before(repo, built_on, path) for path in {p for p, _, _ in found}} if built_on else {}
     found = [x for x in found if x[1] not in before.get(x[0], ())]
-    known = on_main(repo, [ln for _, ln, _ in found]) if main else set()  # the slow question, asked for what is left
+    known = on_main(repo, [ln for _, ln, _ in found], [p for p, _, _ in found]) if main else set()  # the slow question, asked for what is left
     for path, ln, got in found:
         if ln not in known:
             for c in got:
@@ -395,6 +399,22 @@ def self_test() -> int:
         ok("another branch holding the leak does not clear it", "home-directory" in seen(), True)
         g("update-ref", "refs/remotes/origin/main", "HEAD")
         ok("main's own commits are not charged", seen(), set())
+        put("crlf.txt", ("ref /Users/" + "somebody/crlf\r\n").encode())
+        g("add", "crlf.txt"); g("commit", "-qm", "crlf base"); g("update-ref", "refs/remotes/origin/main", "HEAD")
+        put("crlf_copy.txt", ("ref /Users/" + "somebody/crlf\r\n").encode())
+        ok("unchanged CRLF line on main is not charged again", seen(), set())
+        os.remove(Path(d, "crlf_copy.txt"))
+        put("lf.txt", ("ref /Users/" + "somebody/lfonly\n").encode())
+        g("add", "lf.txt"); g("commit", "-qm", "lf base"); g("update-ref", "refs/remotes/origin/main", "HEAD")
+        put("lf_copy.txt", ("ref /Users/" + "somebody/lfonly\r\n").encode())
+        ok("CRLF copy of unchanged LF line on main is not charged again", seen(), set())
+        os.remove(Path(d, "lf_copy.txt"))
+        put("nul.bin", ("ref /Users/" + "somebody/nul\x00tail\n").encode())
+        g("add", "nul.bin"); g("commit", "-qm", "nul line")
+        got_nul = refusal(d, g("rev-parse", "HEAD"))
+        ok("NUL-bearing matching line fails closed with path, not unreadable git grep",
+           (any("unreadable" in x for x in got_nul), any("nul.bin" in x for x in got_nul)), (False, True))
+        g("update-ref", "refs/remotes/origin/main", "HEAD")
         name_test(g, d, ident, ok)
         hook_test(d, g, put, env, ok)
         g("update-ref", "-d", "refs/remotes/origin/main")

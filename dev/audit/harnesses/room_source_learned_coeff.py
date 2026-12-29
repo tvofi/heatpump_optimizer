@@ -52,7 +52,7 @@ def run(days, extra, seed=None, scale0=None, spy=None):
                   house_heat_loss_coefficient=0.20, slab_thermal_mass=8.0, slab_heat_transfer=1.5, internal_gains=0.3,
                   optimization_interval=15, **BASE, **extra)
     if scale0 is not None:
-        c._apply_house_heat_loss_scale(scale0)
+        c._learned._apply_house_scale(scale0)
     slots = rs.states_for(c)
     if seed:
         slots["a"] = rs.SlotState(**seed)
@@ -72,12 +72,12 @@ def run(days, extra, seed=None, scale0=None, spy=None):
             rs.observe_cycle(slots, InputReader(hass, c._ctx._config, now=lambda _n=now: _n), now,
                              states[i].room_temperature, c._ctx._config, dt_h=0.25)
             c._current_state = replace(states[i + 1], outdoor_temperature=-5.0)
-            asyncio.run(c._async_learn_house_heat_loss(
-                cm.FabricInterval(states[i], now - timedelta(minutes=15), now, 0.25, 0.7)))
+            asyncio.run(c._learned._async_learn_house(
+                cm.thermal_learning.FabricInterval(states[i], now - timedelta(minutes=15), now, 0.25, 0.7)))
         finally:
             dtu.freeze(None)
     st = slots.get("a", rs.SlotState())
-    return c._house_heat_loss_scale, st.coeff_kw_per_k, st.coeff_samples, st.tau_h, st.tau_samples
+    return c._learned.house_heat_loss_scale, st.coeff_kw_per_k, st.coeff_samples, st.tau_h, st.tau_samples
 
 
 def slope(extra):
