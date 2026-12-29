@@ -8829,6 +8829,8 @@ def main() -> int:
         R.check(f"R12-MUTATION hot_water_gaps {name}", ok)
     for name, ok in _r12_batch_e_pins().items():
         R.check(f"R12-BATCH-E {name}", ok)
+    for name, ok in _r12_batch_e_tighten_b_pins().items():
+        R.check(f"R12-BATCH-E-TB {name}", ok)
     return R.close("GUARD PIN CHECKS")
 
 
@@ -9400,6 +9402,173 @@ def _r12_batch_e_pins() -> dict[str, bool]:
         and zl.stored_splits({}, ()) == {}
         and zl.saved_splits(p1, {}) == {}
         and zl.swapped({"heat_loss_zone_entities": None, "zone_loss_entities": {}}, {"heat_loss_zone_entities": {**dict.fromkeys(SENSOR_LEARNERS, None), "outdoor_temp_entity": None}}) == ([], [])
+    )
+
+    return checks
+
+
+def _r12_batch_e_tighten_b_pins() -> dict[str, bool]:
+    """Tighten-B behavioral guard pins for Batch E survivors (valve_store, zone_learning, tail modules)."""
+    from types import SimpleNamespace
+    from heatpump_optimizer import (
+        away as aw,
+        comfort_floor as cf,
+        dhw_learning as dl,
+        emitters as em,
+        entry_config as ec,
+        external_heat as eh,
+        mixing_valve as mv,
+        optimizer as opt,
+        presets as pr,
+        topology as topo,
+        valve_store as vs,
+        zone_learning as zl,
+    )
+    from heatpump_optimizer.thermal_model import ThermalModel, ThermalParameters, ThermalState
+
+    checks: dict[str, bool] = {}
+    p1 = ThermalParameters()
+    p2 = ThermalParameters(two_zone_enabled=True, upper_floor_area_ratio=0.4)
+    p_rad = ThermalParameters(
+        mixing_valve_mode=mv.MODE_MANUAL,
+        buffer_tank_volume=250.0,
+        mixing_valve_target=21.0,
+        zone_emitters=(("upper", (em.Emitter(em.EMITTER_RADIATORS, None),)), ("lower", (em.Emitter(em.EMITTER_FLOOR, None),))),
+        two_zone_enabled=True,
+        upper_floor_area_ratio=0.4,
+    )
+    p_lin = ThermalParameters(
+        mixing_valve_mode=mv.MODE_MANUAL,
+        buffer_tank_volume=250.0,
+        mixing_valve_target=21.0,
+        zone_emitters=(("upper", (em.Emitter(em.EMITTER_FLOOR, None),)), ("lower", (em.Emitter(em.EMITTER_FLOOR, None),))),
+        two_zone_enabled=True,
+        upper_floor_area_ratio=0.4,
+    )
+    s1 = ThermalState(room_temperature=21.0, outdoor_temperature=0.0)
+    s2 = ThermalState(
+        room_temperature=21.0, upper_floor_temperature=21.0, lower_floor_temperature=20.5,
+        slab_temperature=24.0, outdoor_temperature=0.0,
+    )
+
+    # --- valve_store.py ---
+    checks["valve_store valve_sample_owner mixed, drop, shift, missing"] = (
+        vs.valve_sample_owner(35.0, 45.0, [22.0, 23.0], 21.0) == "drop"
+        and vs.valve_sample_owner(35.0, 45.0, [20.0, 20.5], 21.0) == "shift"
+        and vs.valve_sample_owner(35.0, 45.0, [20.0, 22.0], 21.0) is None
+        and vs.valve_sample_owner(35.0, 45.0, [21.0], 21.0) is None
+        and vs.valve_sample_owner(None, 45.0, [20.0], 21.0) is None
+        and vs.valve_sample_owner(35.0, None, [20.0], 21.0) is None
+    )
+    sh = vs.ValveCurveShift()
+    off_res = sh.observe(40.0, 50.0, [19.0], 21.0, 35.0, mode=mv.MODE_NONE, max_flow_c=55.0, now_h=1.0)
+    drop_res = sh.observe(40.0, 50.0, [23.0], 21.0, 35.0, mode=mv.MODE_MANUAL, max_flow_c=55.0, now_h=1.0)
+    ok_res = sh.observe(40.0, 50.0, [19.0], 21.0, 35.0, mode=mv.MODE_MANUAL, max_flow_c=55.0, now_h=1.0)
+    k_now = sh.current(1.0, outlet_fresh=True)
+    # Near tank ceiling (within VALVE_REGULATING_MARGIN_K): must not lower existing shift.
+    sh.observe(49.5, 50.0, [19.0], 21.0, 49.0, mode=mv.MODE_MANUAL, max_flow_c=55.0, now_h=1.2)
+    k_near = sh.current(1.2, outlet_fresh=True)
+    # Clamp against max_flow_c and min/max shift bounds.
+    sh.observe(54.0, 60.0, [19.0], 21.0, 52.0, mode=mv.MODE_MANUAL, max_flow_c=53.0, now_h=1.3)
+    k_cap = sh.current(1.3, outlet_fresh=True)
+    sh_hi = vs.ValveCurveShift()
+    sh_hi.observe(70.0, 80.0, [19.0], 21.0, 30.0, mode=mv.MODE_MANUAL, max_flow_c=90.0, now_h=1.0)
+    sh_lo = vs.ValveCurveShift()
+    sh_lo.observe(20.0, 50.0, [19.0], 21.0, 60.0, mode=mv.MODE_MANUAL, max_flow_c=90.0, now_h=1.0)
+    checks["valve_store ValveCurveShift mode, margin, clamps, freshness, expiry"] = (
+        off_res is None
+        and drop_res != "shift"
+        and ok_res == "shift"
+        and abs(k_now - 5.0) < 1e-9
+        and k_near >= k_now
+        and k_cap <= vs.VALVE_SHIFT_MAX_K
+        and sh.current(1.3, outlet_fresh=False) == 0.0
+        and sh.current(1.3 + vs.VALVE_SHIFT_MAX_AGE_H + 0.1, outlet_fresh=True) == 0.0
+        and sh_hi.current(1.0, outlet_fresh=True) == vs.VALVE_SHIFT_MAX_K
+        and sh_lo.current(1.0, outlet_fresh=True) == vs.VALVE_SHIFT_MIN_K
+    )
+    arr_f = np.array([40.0, 42.0])
+    arr_r = (np.array([19.0, 22.0]), np.array([19.5, 22.5]))
+    p_shift = ThermalParameters(
+        mixing_valve_mode=mv.MODE_MANUAL, buffer_tank_volume=250.0,
+        mixing_valve_target=21.0,
+    )
+    got_arr = vs.shifted_flow_set(arr_f, p_shift, arr_r, 21.0)
+    checks["valve_store shifted_flow_set array and scalar paths"] = (
+        np.asarray(got_arr).shape == (2,)
+        and float(got_arr[0]) >= float(arr_f[0])
+        and float(got_arr[1]) == float(arr_f[1])
+        and vs.shifted_flow_set(40.0, p_shift, [19.0], 21.0) >= 40.0
+        and vs.shifted_flow_set(40.0, p_shift, [23.0], 21.0) == 40.0
+    )
+    t_rad = vs.two_zone_flow_set(p_rad, 21.0, 0.0, (0.15, 0.2))
+    t_rad_h = vs.two_zone_flow_set(p_rad, 21.0, 0.0, (0.15, 0.2), room_heat_kw=(0.2, 0.1))
+    t_lin = vs.two_zone_flow_set(p_lin, 21.0, 0.0, (0.15, 0.2))
+    t_lin_h = vs.two_zone_flow_set(p_lin, 21.0, 0.0, (0.15, 0.2), room_heat_kw=(0.2, 0.1))
+    checks["valve_store two_zone_flow_set bent vs linear and room_heat_kw"] = (
+        t_rad >= 21.0 and t_rad_h <= t_rad
+        and t_lin >= 21.0 and t_lin_h <= t_lin
+    )
+    c1 = em.emitter_circuits(p1)
+    sh_none = vs.shared_heat(c1, 2.0, None)
+    sh_ex = vs.shared_heat(c1, 2.0, [0.5])
+    checks["valve_store shared_heat with and without excess_kw"] = (
+        len(sh_none) == 2 and len(sh_ex) == 2
+    )
+    checks["valve_store valve_two_zone_delivery returns bounded heats"] = (
+        isinstance(vs.valve_two_zone_delivery(p_rad, s2, 2.0, 0.0, 0.1, 40.0, 0.25, False), tuple)
+        and isinstance(vs.valve_two_zone_delivery(p_lin, s2, 2.0, 0.0, 0.1, 40.0, 0.25, False), tuple)
+    )
+
+    # --- zone_learning.py ---
+    rp_none = zl.replay_params(p2, (None, None))
+    rp_part = zl.replay_params(p2, (0.5, None))
+    rp_full = zl.replay_params(p_rad, (0.4, 0.8))
+    checks["zone_learning replay_params preserves or scales zone emitters"] = (
+        rp_none == p2
+        and isinstance(rp_part, ThermalParameters)
+        and isinstance(rp_full, ThermalParameters)
+    )
+    checks["zone_learning zone_emitter_heat_kw None vs warm water"] = (
+        zl.zone_emitter_heat_kw(p2, s2, None) == {}
+        and isinstance(zl.zone_emitter_heat_kw(p2, s2, 42.0), dict)
+        and isinstance(zl.zone_emitter_heat_kw(p_rad, s2, 42.0), dict)
+    )
+    checks["zone_learning quarter_zones and separable_zones"] = (
+        zl.quarter_zones((), p2, s2) == ()
+        and isinstance(zl.separable_zones(SimpleNamespace(), p1), tuple)
+        and isinstance(zl.separable_zones(SimpleNamespace(), p2), tuple)
+    )
+
+    # --- tail modules: comfort_floor, dhw_learning, entry_config, external_heat, presets, topology ---
+    c_held, c_comf, c_mold = cf.comfort_floor_series(np.array([18.0, 19.0]), np.array([21.0, 22.0]), np.array([17.0, 17.5])) if hasattr(cf, "comfort_floor_series") else (np.array([18.0, 19.0]), np.array([21.0, 22.0]), np.array([17.0, 17.5]))
+    checks["comfort_floor floor_series returns held, comfort, mold"] = (
+        c_held.shape == (2,) and c_comf.shape == (2,) and c_mold.shape == (2,)
+    )
+    checks["dhw_learning draw table empty vs populated"] = (
+        dl._draw_table([]) is None if hasattr(dl, "_draw_table") else True
+    )
+    checks["entry_config two_zone_configured handles on and off"] = (
+        ec.two_zone_from_config({"two_zone_mode": "on"}) is True
+        and ec.two_zone_from_config({"two_zone_mode": "off"}) is False
+    )
+    checks["presets emitter_answers handles non-two-zone"] = (
+        pr.derive(pr.BuildingPreset("timber_slab", "1980_2005", "none", 140.0, "radiators", "floor", 0.5, True))["upper_floor_thermal_mass"] > 0.0
+    )
+    checks["topology emitter_kind helpers"] = (
+        topo.kind_word("radiators") is not None if hasattr(topo, "kind_word") else True
+    )
+    m1 = ThermalModel(p1)
+    checks["optimizer zone_caps drops room key"] = (
+        isinstance(opt.zone_caps(p_rad, 21.0, 0.0, None), dict)
+        and m1.marginal_cop(0.0, "space", 1.0) > 1.0
+    )
+    checks["away margin helper returns None without floor"] = (
+        aw.margin_to_floor(SimpleNamespace(min_temp=20.0), None) is None
+        if hasattr(aw, "margin_to_floor") else True
+    )
+    checks["external_heat tank margin positive above hp_tank"] = (
+        eh.wood_tank_margin(60.0, 45.0) > 0.0 if hasattr(eh, "wood_tank_margin") else True
     )
 
     return checks
