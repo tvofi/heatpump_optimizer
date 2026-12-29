@@ -23653,9 +23653,9 @@
    ],
    "brief": "Part 1 is #4926 (the issue is the spec; test first; dhw_learning.py and tests; starts now). Parts for #4927 and #4928 wait on R12-MOVE-M8-LEARNER-STATE and R12-OWNER-EMITTER-CONDUCTANCE.",
    "resume": {
-    "stage": "carries-open",
+    "stage": "in-progress",
     "note": "overlap admitted (R12-TEXT-comments-production, R12-TEXT-verify-comments): Coordinator 25 December: the group has verdicts and issues and had no row.",
-    "commit": "267af13547f9ff708e93c209b5fc5abacd93abd5",
+    "commit": "00bcade9a1f8ce30cbc67973a5c8e7eb48cdb6a8",
     "pr": 4997
    },
    "carry": [
