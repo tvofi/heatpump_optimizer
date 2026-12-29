@@ -1,6 +1,6 @@
 {
   "worker": "cloud-7",
-  "updated_at": "2026-12-29T10:40:01Z",
+  "updated_at": "2026-12-29T10:42:08Z",
   "state": "busy",
   "max_slots": 3,
   "free_slots": 1,
@@ -9,10 +9,10 @@
     "r12-xeon-batche-all-c487dd0e"
   ],
   "load_avg": [
-    17.45,
-    19.72,
-    17.31
+    12.65,
+    17.5,
+    16.82
   ],
-  "mem_free_mb": 7375,
-  "note": "done r12-ciproxy-4958-c5f63ab8; 2/3 active"
+  "mem_free_mb": 11306,
+  "note": "polling; 2/3 active"
 }
