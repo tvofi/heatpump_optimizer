@@ -575,11 +575,11 @@ _br_table("a boost's settling grows with its length, from the floor it is given 
           ((0.0, 1.0), 3600), ((None, 1.0), round(_br_boost._SETTLE_CAP.total_seconds())),
           ((_br_boost._BOOST_WINDOW.total_seconds() / 3600.0, 0.0), round(_br_boost.SPACE_SETTLE_TAIL.total_seconds())),
           ((_br_boost._BOOST_WINDOW.total_seconds() / 3600.0, 99.0), 99 * 3600))
-_br_table("a drawing's zones are the house's groups, those past the valve apart; without groups its one or two floors",
+_br_table("a drawing's zones are the house's groups, the slab past the valve apart; without groups its one or two floors",
           lambda two, groups: _br_topo._zone_places(two, groups),
           ((False, ()), (["upper_zone"], ["upper_zone", "lower_zone"], ["upper_zone"], ["lower_zone"])),
-          ((True, (_br_slab, _br_replace(_br_rads, bypasses_valve=True))),
-           ([_br_plant.zone_place("s"), _br_plant.zone_place("r")],) * 2 + ([_br_plant.zone_place("s")], [_br_plant.zone_place("r")])))
+          ((True, (_br_slab, _br_rads)),
+           ([_br_plant.zone_place("s"), _br_plant.zone_place("r")],) * 2 + ([_br_plant.zone_place("r")], [_br_plant.zone_place("s")])))
 
 R.section("Batch C: the house's figures, its tanks and a night's answer, each case by itself")
 
@@ -12465,6 +12465,8 @@ _SF_UNATTRIBUTED = {
     "scenario_offer.py::*": "the domain's one scenario offer",
     "store.py::*": "a stored file's version, named in the id",
     "arbiter_record.py::load_record": "a notice no release raises any more",
+    "setup_history.py::async_repairs": "issue id carries entry_id; no holder is named so reload preserves ignored state",
+    "setup_history.py::forget": "clears entry_id-suffixed setup repairs at entry removal",
 }
 
 
