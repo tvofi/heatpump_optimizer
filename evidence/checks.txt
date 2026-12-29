@@ -1,0 +1,4 @@
+card.mjs: PASS
+card_drift.mjs: 50/50 PASS
+card_rule_copies: 12
+dS +0.0000 NULL
