@@ -19,9 +19,9 @@
 #
 # The state names are the ones `node tests/card_drift.mjs --list` prints.
 #
-# claims-for: 11.3.2
+# claims-for: 11.3.3
 #
-# v11.3.2: Faster planning on slower machines. The stamp empties the list; the
+# v11.3.3: Configurable night-minimum, confirmed disinfection cycles, editable learned parameters. The stamp empties the list; the
 # next branch restates its own footprint, claims included.
 #
 

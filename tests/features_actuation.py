@@ -26,7 +26,7 @@ from types import SimpleNamespace
 
 from homeassistant.util import dt as _ca_dt
 
-from harness import FakeEntry, FakeHass, FakeState, Results, UTC
+from harness import LEARNERS_CODE, learners_of, FakeEntry, FakeHass, FakeState, Results, UTC
 from plants import _run_supply  # noqa: E402
 from plants import (  # the shared fixture plants, not local copies
     _cp_begin,
@@ -2401,7 +2401,7 @@ class _SwPress:
     def __init__(self):
         self.armed = []
         self._accuracy_store = SimpleNamespace(async_wait_for_read=self.async_request_refresh)
-        self._thermal_learning_store = self._accuracy_store
+        learners_of(self).store = self._accuracy_store
 
     def arm_system_identification(self, sweep=False):
         self.armed.append(sweep)
@@ -3973,7 +3973,7 @@ def _ov_freeze_arm(arm):
     _asyncio.run(c._update_current_state())
     c._current_action["setpoint"] = 19.0
     if arm == "ventilation":
-        c._vent_cusum.tripped = True
+        learners_of(c).vent_cusum.tripped = True
     elif arm == "external_heat":
         c._external_heat_active = True
     elif arm == "defrost":
@@ -4025,7 +4025,7 @@ async def _rs_reset_case(scope, entry_id, undo=False, flush_first=True):
     async def _boot():
         c = _rs_cm.HeatPumpOptimizerCoordinator(hass, entry)
         for load in (c._dhw_learner.async_load_profile, c._dhw_learner.async_load_draws,
-                     c._async_load_thermal_learning, c._async_load_price_model,
+                     learners_of(c).async_load, c._async_load_price_model,
                      c._async_load_accuracy, c._async_load_snapshots):
             await load()
         await _rs_boost.restore_room_source(c, c.effective_config)
@@ -4138,7 +4138,7 @@ def _oo_coord(declared):
     c._measured_power, c._freq_last_write = 2.0, None
     c._current_action = {"power": 1.5, "dhw_power": 0.5}
     for _ in range(_oo_fc.FREQ_MIN_SAMPLES + 1):
-        c._freq_map.observe(45.0, 2.0, 20.0, 120.0)
+        learners_of(c).freq_map.observe(45.0, 2.0, 20.0, 120.0)
     return c
 
 
@@ -4827,7 +4827,7 @@ async def _r4409_freq():
     c._measured_power = 2.0
     c._current_action = {"power": 1.5, "dhw_power": 0.5}
     for _ in range(_r4409_samples + 1):
-        c._freq_map.observe(45.0, 2.0, 20.0, 120.0)
+        learners_of(c).freq_map.observe(45.0, 2.0, 20.0, 120.0)
     c._freq_last_write = None
     boost_mod.adopt_plan(c, {"power": 1.5, "dhw_power": 0.5})
     real, state = c.hass.services.async_call, {"fail": True}
@@ -5357,7 +5357,7 @@ async def _as_freq(hz, lo, hi, step, **attrs):
     c.hass.states.set("number.freq", FakeState("50", attributes={"step": step, **attrs}))
     c._mode, c._current_action = _PA_AUTO, {"heat_pump_on": True, "power": 1.0}
     c._optimization_result, c._last_optimization = _r11ar_plan("ssssssss"), _ca_dt.now()
-    c._freq_map.recommend = lambda *_a, **_k: hz
+    learners_of(c).freq_map.recommend = lambda *_a, **_k: hz
     await c._command_frequency()
     return [d["value"] for _dom, _s, d in c.hass.services.calls if d.get("entity_id") == "number.freq"]
 
@@ -6483,7 +6483,7 @@ async def _wh_run(at=None, arm=None, *, minute=15, jumps=None, release=None, unl
     d, v = (s[:2] + s[:1] * 2 if returns else s for s in (_WH_D, _WH_V))
     plan = _wh_replace(_r11ar_plan("ssss"), displace_schedule=d, valve_target_schedule=v,
                        heat_pump_on_schedule=on, power_schedule=[1.5 if o else 0.0 for o in on])
-    c._freq_map.recommend = lambda *_a, **_k: _WH_F.get((c._current_action or {}).get("displace_value"), 40.0)
+    learners_of(c).freq_map.recommend = lambda *_a, **_k: _WH_F.get((c._current_action or {}).get("displace_value"), 40.0)
     sent, after, down, n, inner, real_arm = [], [], [], Counter(), hass.services.async_call, _wh_or.async_arm
 
     def _minute():
@@ -8449,7 +8449,7 @@ def _al_freq(tank):
     coord._plan_is_stale = lambda: False
     coord._freq_entity_reading = lambda: (20.0, 20.0, 120.0, None)
     coord._freq_fallback, coord._measured_power, coord._pump_signals = False, None, SimpleNamespace(defrosting=None)
-    coord._freq_map = SimpleNamespace(recommend=lambda kw, lo, hi: asked.append(kw), summary=lambda lo, hi: {},
+    learners_of(coord).freq_map = SimpleNamespace(recommend=lambda kw, lo, hi: asked.append(kw), summary=lambda lo, hi: {},
                                       evidence_exhausted=lambda kw, lo, hi: asked.append(kw))
     coord._freq_watchdog = SimpleNamespace(commanded=50.0, strikes=0, note_report=lambda hz, active: struck.append(active))
     _ca_dt.freeze(_FB_T0 + timedelta(minutes=16))
@@ -8705,7 +8705,7 @@ async def _lb_store(learner, missed, hold):
             temps = {0: 50.0, 30: 49.9, 60: 49.8}
         else:
             coord = _lb_coord(clock, buffer_tank_temp_entity="sensor.buffer")
-            learn, count = coord._async_learn_buffer_cooling, lambda: coord._buffer_cooling_samples
+            learn, count = learners_of(coord).async_learn_buffer, lambda: learners_of(coord).buffer_cooling_samples
             temps = {0: 40.0, 30: 39.85, 60: 39.7}
         await learn(temps[0])
         if hold:
@@ -8734,7 +8734,7 @@ def _lb_daily(hold, tank=False):
         lead = _LB_LEADS[-1]
         for minute in range(0, 3 * 24 * 60, 30):
             clock.to(minute)
-            coord._close_fabric_interval()
+            learners_of(coord)._close_interval()
             coord._pending_prediction = {"when": clock.at - timedelta(minutes=30)}
             coord._record_accuracy()
             tracker.note_lead_prediction(clock.at + timedelta(hours=lead), lead, 21.0)
@@ -8758,9 +8758,9 @@ def _lb_pair(hold):
         if hold:
             _lb_hold(coord, clock, 0)
         clock.to(30)
-        coord._close_fabric_interval()
+        learners_of(coord)._close_interval()
         clock.to(60)
-        coord._close_fabric_interval()
+        learners_of(coord)._close_interval()
         coord._record_accuracy()
         return len(coord._accuracy.samples)
 
@@ -8783,7 +8783,7 @@ def _lb_step(hold):
             _lb_hold(coord, clock, 5)
         for minute in (30, 60, 90):
             clock.to(minute)
-            coord._close_fabric_interval()
+            learners_of(coord)._close_interval()
         _asyncio.run(coord._run_system_identification([1.0] * 48))
         return why
 
@@ -8799,7 +8799,7 @@ def _lb_default(last_cycle):
         coord = _lb_coord(clock)
         for minute in (0, 30, *last_cycle):
             clock.to(minute)
-            coord._close_fabric_interval()
+            learners_of(coord)._close_interval()
             if minute == 30:
                 _lb_hold(coord, clock, 31)
         return coord._learning_frozen()
@@ -8845,7 +8845,7 @@ def _lb_asks(run):
 def _lb_settle(coord, clock):
     """The accuracy pass at minute 60 on a prediction from minute 0, a space interval drawing power."""
     coord._pending_prediction = {"when": clock.at, "power": 2.0, "split": (2.0, 0.0), "predicted_temp": 21.0}
-    coord._flow_bias.last_supply_c, coord._measured_power = 35.0, 2.0
+    learners_of(coord).flow_bias.last_supply_c, coord._measured_power = 35.0, 2.0
     clock.to(60)
     coord._observe_frequency = lambda *_a: None  # a point reading, on the default
     coord._dhw_probe_temperature = lambda: None
@@ -8863,11 +8863,11 @@ def _lb_tank(coord, clock):
 def _lb_curve(coord, clock):
     """The curve learner's reading at 60, the room last read at 30."""
     clock.to(30)
-    coord._close_fabric_interval()
+    learners_of(coord)._close_interval()
     clock.to(60)
     real, _lb_cm.heat_curve.commanded = _lb_cm.heat_curve.commanded, lambda _cfg: True
     try:
-        coord._track_curve_comfort(clock.at)
+        learners_of(coord).track_comfort(clock.at)
     finally:
         _lb_cm.heat_curve.commanded = real
 
@@ -8963,7 +8963,7 @@ def _af_coord(*, unit="flow", water=47.0, sup_water=None, flow_heat_c=45.0, high
         solve_band={"planned_min_kw": floor_kw, "planned_max_kw": p_max},
     )
     params = SimpleNamespace(
-        dhw_setpoint=45.0, dhw_max_temp=55.0, dhw_cycle_temp=None,
+        dhw_setpoint=45.0, dhw_max_temp=55.0, dhw_everyday_max_c=55.0, dhw_cycle_temp=None,
         min_electrical_power=floor_kw, max_electrical_power=p_max, dhw_enabled=True,
     )
     hass = FakeHass(states)
@@ -9440,6 +9440,63 @@ R.check(
     "boundary killers: ask_k kept at exact heating floor (level == floor) and negative ask clamped to -FEEDBACK_DOWN_K",
     _af_fn == (1.0, -0.18),
     f"{_af_fn!r}",
+)
+
+
+# 13. Carry audit checks: disinfection clears closed latch (#6) and stale open dhw_run clears on _effective early return / MODE_OFF (#8)
+def _af_chk_disinfect_and_stale_run():
+    # Carry [6]: a run latched closed before a disinfection step is cleared by _effective so solve_fields counts its draw.
+    cd, rd = _al_dhw(tank=45.0, space=(0.0,))
+    _al_step(cd, 1)
+    cd._current_action["dhw_reason"] = _ca_pa.REASON_LEGIONELLA
+    _al_step(cd, 1, minute=3)
+    sig_h = SimpleNamespace(mode=_ca_pa.pump_mode.capability("Heating"), mode_observed=True)
+    dis_runs = _al_ds.solve_fields(rd, _AlState(), sig_h, {"power": 0.0, "dhw_power": 2.0})["compressor_running"]
+    # Carry [8] early-return expiry: an open run older than one plan step (or ahead of the clock) is dropped by _effective
+    # during boost/disinfection/no-plan, while one within [0, 15 min] is kept.
+    cs, rs = _al_dhw(tank=45.0, space=(0.0,))
+    _ca_boost.held_for(cs).until[_ca_boost.CHANNEL_DHW] = _FB_T0 + timedelta(hours=4)
+    rs.dhw_run = None
+    _ca_pa._effective(rs, _ca_boost.held_for(cs), cs.arbiter_inputs(), _FB_T0 + timedelta(minutes=1))
+    none_stays = rs.dhw_run
+    rs.dhw_run = (_FB_T0, True)
+    _ca_pa._effective(rs, _ca_boost.held_for(cs), cs.arbiter_inputs(), _FB_T0 + timedelta(minutes=1))
+    kept_zero = rs.dhw_run is not None
+    rs.dhw_run = (_FB_T0, True)
+    _ca_pa._effective(rs, _ca_boost.held_for(cs), cs.arbiter_inputs(), _FB_T0 + timedelta(minutes=16))
+    kept_eq = rs.dhw_run is not None
+    rs.dhw_run = (_FB_T0, True)
+    _ca_pa._effective(rs, _ca_boost.held_for(cs), cs.arbiter_inputs(), _FB_T0 + timedelta(minutes=31))
+    stale_30m = rs.dhw_run
+    rs.dhw_run = (_FB_T0 + timedelta(hours=5), True)
+    _ca_pa._effective(rs, _ca_boost.held_for(cs), cs.arbiter_inputs(), _FB_T0 + timedelta(hours=3))
+    stale_ahead = rs.dhw_run
+    # Non-aligned step stamp: _effective uses inp.plan.timestamps[i] (not plan_step_start(now)).
+    cn, rn = _al_dhw(tank=45.0, space=(0.0,))
+    cn._optimization_result.timestamps = [_FB_T0 + timedelta(minutes=5 + 15 * k) for k in range(24)]
+    _ca_boost.held_for(cn).until[_ca_boost.CHANNEL_DHW] = _FB_T0 + timedelta(hours=4)
+    rn.dhw_run = (_FB_T0 + timedelta(minutes=5), True)
+    _ca_pa._effective(rn, _ca_boost.held_for(cn), cn.arbiter_inputs(), _FB_T0 + timedelta(minutes=6))
+    kept_offgrid = rn.dhw_run is not None
+    # i is None (past the 24-step plan) uses plan_step_start(now) and clears stale open run.
+    rs.dhw_run = (_FB_T0, True)
+    _ca_pa._effective(rs, _ca_boost.held_for(cs), cs.arbiter_inputs(), _FB_T0 + timedelta(hours=7))
+    none_idx = rs.dhw_run
+    # Carry [8] MODE_OFF: a Control pass with optimizer MODE_OFF forgets dhw_run, charge, and charge_peak_c.
+    co, ro = _al_dhw(tank=45.0, space=(0.0,))
+    ro.dhw_run, ro.charge, ro.charge_peak_c = (_FB_T0, True), True, 45.0
+    ho = _ca_pa.state_for(co)
+    inp_off = _ca_pa.replace(co.arbiter_inputs(), mode=_ca_pa.MODE_OFF)
+    _asyncio.run(_ca_pa._arbitrate(co, ho, inp_off, _ca_pa.DUTY_CONTROL, _FB_T0 + timedelta(hours=3)))
+    off_state = (ro.dhw_run, ro.charge, ro.charge_peak_c)
+    return dis_runs, none_stays, kept_zero, kept_eq, stale_30m, stale_ahead, kept_offgrid, none_idx, off_state
+
+
+_af_ds = _af_try(_af_chk_disinfect_and_stale_run)
+R.check(
+    "carry audit (#6/#8): disinfection clears closed latch; stale or ahead open dhw_run clears on _effective early return and MODE_OFF drops run",
+    _af_ds == (True, None, True, True, None, None, True, None, (None, None, None)),
+    f"{_af_ds!r}",
 )
 
 sys.exit(R.close("FEATURE CHECKS (ACTUATION SEAM)"))

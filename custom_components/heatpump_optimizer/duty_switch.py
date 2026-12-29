@@ -913,9 +913,14 @@ def run_open(rec: _Record, step: datetime, dhw_kw: float, tank_c: float | None, 
     return rec.dhw_run[1]
 
 
-def forget_closed(rec: _Record) -> None:
-    """Drop a hot-water run's closed judgement where the arbiter serves the plan as it is, or :func:`solve_fields` misses its draw."""
+def forget_closed(rec: _Record, step: datetime | None = None) -> None:
+    """Drop a hot-water run's closed judgement where the arbiter serves the plan as it is, or :func:`solve_fields` misses its draw.
+
+    With ``step``, also drop an open judgement older than one plan step or ahead of the clock.
+    """
     rec.dhw_run = rec.dhw_run if rec.dhw_run and rec.dhw_run[1] else None
+    if step is not None and rec.dhw_run is not None and not 0.0 <= utc_elapsed_seconds(step, rec.dhw_run[0]) <= PLAN_STEP_MINUTES * 60.0:
+        rec.dhw_run = None
 
 
 def _charge_kept(rec: _Record, signals: Any, held_open: bool, newest: bool) -> bool:

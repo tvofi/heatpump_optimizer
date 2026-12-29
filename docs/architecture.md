@@ -47,7 +47,7 @@ flowchart TB
     end
 
     subgraph learn["Learners — called by the coordinator"]
-        learners["accuracy · comfort_learning · curve_learning<br/>defrost · dhw_draws · dhw_learning<br/>drift · snapshots · sysid"]
+        learners["accuracy · comfort_learning · curve_learning<br/>defrost · dhw_draws · dhw_learning<br/>drift · snapshots · sysid · thermal_learning"]
     end
 
     states --> reader
@@ -103,10 +103,10 @@ Read the diagram as four regions.
   arithmetic and the one-shot solve worker — takes plain numbers and returns
   plain numbers. No module there imports `homeassistant`.
 - **The learners** consume the coordinator's evidence and return corrections.
-  Most are pure; three still import `homeassistant` at module level —
-  `accuracy` and `defrost` for the clock, `dhw_learning` for the clock and the
-  `HomeAssistant` type. The glue calls them and they never call the
-  coordinator; `dhw_learning` and `snapshots` reach persistence through
+  Most are pure; four still import `homeassistant` at module level —
+  `accuracy` and `defrost` for the clock, `dhw_learning` and `thermal_learning`
+  for the clock and the `HomeAssistant` type. The glue calls them and they never call the
+  coordinator; `dhw_learning`, `thermal_learning` and `snapshots` reach persistence through
   `store.py`.
 
 ## The module map
@@ -216,6 +216,8 @@ custom_components/heatpump_optimizer/
 ├── accuracy.py           # Predicted versus realised, recorded per interval
 ├── learning_freeze.py    # The one freeze predicate: which interval a learner
 │                         #   may ingest, by the kind of sample it folds
+├── thermal_learning.py   # The learners of the elapsed interval -- house, buffer, COP, sun, gains,
+│                         #   capacity, heat curve, frequency and flow -- and the document they are kept in
 ├── fabric_learning.py    # The fabric learners' folds as functions of interval
 │                         #   values: buffer cooling, hourly gains, the house
 │                         #   heat-loss step and its re-anchor
@@ -243,6 +245,7 @@ custom_components/heatpump_optimizer/
 ├── setpoint_check.py     # Disinfection set-point consistency: configured vs live
 ├── slab_keep.py          # The slab estimate kept across an unload and a setup, its store, saved hourly and at unload
 ├── slab_seed.py          # Whether a floor-return reading, or a kept estimate, may seed the slab estimate
+├── tank_memory.py        # The tank levels a solve starts from, and each tank's last reading, its store
 │
 │   # The pump's own account of itself
 ├── pump_mode.py          # Operating-mode vocabulary: can it heat, can it make
@@ -320,6 +323,8 @@ custom_components/heatpump_optimizer/
 ├── battery.py            # The thermal stores, published as a virtual battery
 ├── narrative.py          # The plan told in sentences, grouped by reason
 ├── legionella.py         # The anti-legionella cycle: when it runs, what it refuses
+├── legionella_notices.py # The cycle's repair notices: off-step, charge limit, unconfirmed
+├── running_cycle.py      # One running cycle's peak and state, and what an unconfirmed close records
 ├── disinfection.py       # The pump's own disinfection switch: observe first,
 │                         #   turned on and off by the cycle only on opt-in
 │
@@ -375,8 +380,8 @@ These modules import `homeassistant` at module level: `__init__`,
 `config_flow`, `coordinator`, `open_meteo`, `frontend`, the six entity
 platforms `sensor`, `binary_sensor`, `button`, `climate`, `switch`, `datetime`,
 and the supporting modules `accuracy`, `arbiter_record`, `assistant_flow`, `away`, `boost`, `circulation`, `currency`, `cycle_draw`, `debugger`, `defrost`,
-`dhw_learning`, `diagnostics`, `duty_switch`, `early_cutoff`, `entity`, `fault_hold`, `fault_log`, `frost_hold`, `heat_curve`, `issues`, `legionella`, `notifier`, `number_restore`, `off_restore`, `pump_arbiter`, `pump_slots`, `repairs`, `room_record`, `running_signal`, `scenario_offer`, `services`, `settings_index`, `slab_keep`,
-`store`, `supply_hold`. No module outside that set touches it: `inputs` takes
+`dhw_learning`, `diagnostics`, `duty_switch`, `early_cutoff`, `entity`, `fault_hold`, `fault_log`, `frost_hold`, `heat_curve`, `issues`, `legionella`, `legionella_notices`, `notifier`, `number_restore`, `off_restore`, `pump_arbiter`, `pump_slots`, `repairs`, `room_record`, `running_signal`, `scenario_offer`, `services`, `settings_index`, `slab_keep`,
+`store`, `supply_hold`, `tank_memory`, `thermal_learning`. No module outside that set touches it: `inputs` takes
 its clock from its caller, and falls back to the standard library's UTC now.
 
 Every other module is deliberately free of it, so each can be driven

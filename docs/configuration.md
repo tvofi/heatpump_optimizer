@@ -184,6 +184,7 @@ the wider it is, the further the house may coast through an expensive hour.
 |---|---|---|---|
 | Target indoor temperature | 21.0 °C | 15–28, 0.5 steps | As on [Comfort and temperatures](#comfort-and-temperatures). |
 | Coldest acceptable temperature | 19.0 °C | 14–25 | As on [Comfort and temperatures](#comfort-and-temperatures). |
+| Allowed drop below the minimum at night | 0.5 K | 0–3 K, 0.1 steps | As on [Comfort and temperatures](#comfort-and-temperatures). |
 | Warmest acceptable temperature | 23.0 °C | 18–28 | As on [Comfort and temperatures](#comfort-and-temperatures). |
 | Daytime comfort temperature | 21.0 °C | 16–26 | As on [Comfort and temperatures](#comfort-and-temperatures). |
 | Night-time comfort temperature | 19.5 °C | 15–24 | As on [Comfort and temperatures](#comfort-and-temperatures). |
@@ -193,7 +194,7 @@ the wider it is, the further the house may coast through an expensive hour.
 Weekend and holiday comfort are not asked here; set them later on
 [Comfort and temperatures](#comfort-and-temperatures).
 
-The form refuses combinations that would leave the plan permanently in violation. That includes a minimum above target, a maximum below target, a night temperature above day, or a day window whose start is at or after its end. Daytime or night comfort temperatures outside the coldest-to-warmest band are also refused. The same checks run on the options page later, where the weekend and
+The form refuses combinations that would leave the plan permanently in violation. That includes a minimum above target, a maximum below target, a night temperature above day, or a day window whose start is at or after its end. A daytime comfort temperature outside the coldest-to-warmest band, or a night comfort temperature above that band or under the night limit (the minimum less *Allowed drop below the minimum at night*), is also refused. The same checks run on the options page later, where the weekend and
 holiday pairs get them too, except that a holiday pair may sit below the
 coldest acceptable temperature.
 
@@ -437,7 +438,8 @@ weekday plan.
 | Setting | Default | Range | What it means |
 |---|---|---|---|
 | Target indoor temperature | 21.0 °C | 15–28, 0.5 steps | The temperature the thermostat entity shows and sets; it must lie between the coldest and warmest acceptable temperatures. The plan aims at the daytime and night-time comfort temperatures below, and only drifts from them to avoid expensive hours. |
-| Coldest acceptable temperature | 19.0 °C | 14–25 | The coldest the plan will take the house. Priced, not fenced (see [how it works](how-it-works.md#the-objective-term-by-term)), but firm at any real price. |
+| Coldest acceptable temperature | 19.0 °C | 14–25 | The coldest the plan will take the house in the daytime; the night limit is below it by the next setting. Priced, not fenced (see [how it works](how-it-works.md#the-objective-term-by-term)), but firm at any real price. |
+| Allowed drop below the minimum at night | 0.5 K | 0–3 K, 0.1 steps | How much colder than the coldest acceptable temperature the house may get at night. The night-time comfort temperature is what the plan aims for; this is how far it may fall. 0 keeps the minimum at night too. Economy, an open window, away and a holiday move the night limit as they did, never below 15 °C where that floor applies. |
 | Warmest acceptable temperature | 23.0 °C | 18–28 | A limit on pre-heating during cheap hours, never a target. Priced the same way; free solar gain can still carry a room past it. |
 | Daytime comfort temperature | 21.0 °C | 16–26 | Preferred temperature during waking hours. |
 | Night-time comfort temperature | 19.5 °C | 15–24 | Preferred temperature overnight. A degree or two lower saves money and usually sleeps better. |
@@ -667,7 +669,7 @@ defrost / online / fault are on **Heat pump telemetry**.
 | Frost hold: keep the pump on when cold or without an outdoor reading (`frost_hold`) | On | on / off | Shown when a heat pump power switch is configured. An idle step below the threshold below, or with a stale or missing outdoor reading, keeps the power switch on so the pump can defrost. With *Pump duty control* at Control, the space set-point holds at the pump's own minimum. Off keeps switching the pump off on idle steps ([Frost hold](how-it-works.md#frost-hold)). **Warning:** off, the pump can stay off for hours in freezing weather, and the heat pump and water-filled pipework can freeze. |
 | Frost hold below (`frost_hold_below_c`) | +2 °C | −15–10 °C | Shown when a heat pump power switch is configured. The hold ends 1 K above it. |
 | Follow the planned power on the measured draw (`space_setpoint_power_feedback`) | On | on / off | Shown when the unit above is *Flow* or *Return temperature*; acts only when a heat-pump power sensor is configured too. Closes the heating value on the measured draw (see [Pump duty control](#pump-duty-control)). Off follows the planned power from the inlet plus the lift up to the ceiling (inlet plus lift only at the modulation floor). |
-| Controller's minimum set-point sensor (`space_setpoint_low_limit_entity`) | none | a temperature sensor | Shown when the unit above is *Flow* or *Return temperature*. Optional: the lowest value the controller accepts for the set-point entity (for example a Luxtronik through ha-luxtronik-shi: “Temperature: return target minimum”, input 10104). *Follow the planned power* then never sends a value below it (see [Pump duty control](#pump-duty-control)). Empty changes nothing. |
+| Controller's minimum set-point sensor (`space_setpoint_low_limit_entity`) | none | a temperature sensor | Shown when the unit above is *Flow* or *Return temperature*. Optional: the lowest value the controller accepts for the set-point entity (for example a Luxtronik through ha-luxtronik-shi: “Temperature: return target minimum”, input 10104). *Follow the planned power* then stays at or above it while running and raises the stopped start-hold lift to it without going above the open-loop value (see [Pump duty control](#pump-duty-control)). Empty changes nothing. |
 | Controller's maximum set-point sensor (`space_setpoint_high_limit_entity`) | none | a temperature sensor | Shown when the unit above is *Flow* or *Return temperature*. Optional: the highest value the controller accepts (for example a Luxtronik: “Temperature: return limit”, input 10103). No space water set-point above it is written: *Follow the planned power*, a boost and every heating step stay under it. With a maximum set-point typed in the next row as well, the lower of the two applies. Empty changes nothing. |
 | Controller's maximum set-point (`space_setpoint_high_limit_c`) | none | 30–70 °C | Shown when the unit above is *Flow* or *Return temperature*. Optional: the highest value the pump accepts, typed by hand, for a set-point entity whose own maximum is higher than what the pump takes. No space water set-point above it is written, a boost's included. With the limit sensor above also set, the lower of the two applies. A value below the lowest heating value (gate plus one entity step) or below the entity's minimum (which the gate sits above) is ignored and logged. Empty: the entity's own maximum applies. |
 
@@ -825,8 +827,9 @@ writes, at every 15-minute plan step:
     no write is cut. A limit sensor is read regardless of age because settings report only on change. Any sensor that is unavailable, non-numeric, or outside −20 to 100 °C is ignored, as are both if lower is not below upper. An upper limit below the lowest heating
     value (the gate plus one step of the set-point entity) is left out
     too: the gate is the value that means off, and no heating step writes
-    it. They bound the loop alone: the first
-    write of a run is the inlet plus the lift either way. Without them the
+    it. The upper limit caps every heating write; the lower limit bounds the
+    running loop and raises the stopped start-hold lift to it without going
+    above the open-loop value. Without them the
     two limits are taken from the value the controller reports back after
     a write.
 - **For an *Indoor temperature* entity** each of the three is the step's
@@ -1126,8 +1129,8 @@ turning the preset on.
 |---|---|---|---|
 | Derive thermal values from the building type | off | on/off | While this is on, **every save of this page** recalculates the ten derived values on *Thermal model (expert)* from your answers below and overwrites whatever is there. It never runs at any other time. Changing one of those values to a different number on *Thermal model (expert)* switches this back off, so your own number stays; re-saving *Thermal model (expert)* unchanged does not. |
 | The six questionnaire fields | as setup | see setup step 5 | Identical questions and choices; one field list serves both flows. |
-| Window area facing the sun | 10 m² | 0.01–50 | Glazing that gets direct sun. Not derived by the preset. |
-| How much sunlight the windows let through | 0.7 | 0.1–1.0 | The glazing's solar heat gain coefficient. |
+| Window area facing the sun | 10 m² | 0.01–50 | Glazing that gets direct sun. Not derived by the preset. When solar aperture learning is on, changing it restarts the learned solar factor. |
+| How much sunlight the windows let through | 0.7 | 0.1–1.0 | The glazing's solar heat gain coefficient. When solar aperture learning is on, changing it restarts the learned solar factor. |
 | Wind sensitivity | 0.03 | 0.0–0.5 | As setup step 7. |
 | Rain sensitivity | 1.15 | 1.0–1.5 | As setup step 7. |
 
@@ -1140,10 +1143,10 @@ Buffer tank size lives on *Heating system and heat storage*; window area and gla
 | Setting | Default | Range | What it means |
 |---|---|---|---|
 | House thermal mass | the setup value | 0.5–80 kWh/°C | Heat stored per degree by the room air, furnishings and light fabric. Not shown while the two-zone model is on, which uses each zone's own mass instead. |
-| Heat loss coefficient | the setup value | 0.01–1.0 kW/°C | Heat lost per degree of indoor-outdoor difference. Not shown while the two-zone model is on, which uses each zone's own heat loss instead. |
+| Heat loss coefficient | the setup value | 0.01–1.0 kW/°C | Heat lost per degree of indoor-outdoor difference. Not shown while the two-zone model is on, which uses each zone's own heat loss instead. Changing it re-anchors the learned heat-loss factor by collected evidence, here and in `set_thermal_parameters`. |
 | Slab floor thermal mass | the setup value | 0.1–60 kWh/°C | Heat stored per degree by the slab or the radiator circuit. |
 | Slab-to-room heat transfer | the setup value | 0.02–5.0 kW/°C | How fast that store gives its heat to the room. |
-| Heat pump nominal COP | the setup value | 1.5–6.0 | Units of heat per unit of electricity under normal conditions. |
+| Heat pump nominal COP | the setup value | 1.5–6.0 | Units of heat per unit of electricity under normal conditions. Without a COP map, changing it restarts the learned COP factor. |
 | Heat pump max power | the setup value | 1–20 kW | Electrical input at full output. |
 | Heat pump min power | the setup value | 0–10 kW | The lowest input the pump can hold without cycling. |
 | Heat pump maximum outlet temperature | empty | 40–85 °C | The hottest water the pump delivers. Leave it empty if you do not know it. When set, a hot-water charge slows as the tank nears this temperature and stops there, in the plan and in every refresh, and the pump charges a buffer tank behind a mixing valve no hotter. |
@@ -1253,12 +1256,12 @@ energy meter beside it, which the page checks.
 | Two-zone model | Automatic | Automatic · On · Off | *Automatic* means two-zone as soon as any zone value has ever been saved — which can only ever turn it on. **Off is the only way back to single-zone**, because values written during setup live where the options flow cannot erase them. *On* forces two-zone using the values below or their defaults. |
 | Upper floor thermal mass | the setup value | 0.25–60 kWh/°C | Heat stored in the upper zone. |
 | Lower floor thermal mass | the setup value | 0.25–60 kWh/°C | Heat stored in the lower zone. |
-| Upper floor heat loss | the setup value | 0.001–1.0 kW/°C | The upper zone's own loss coefficient. |
-| Lower floor heat loss | the setup value | 0.001–1.0 kW/°C | The lower zone's own loss coefficient. |
+| Upper floor heat loss | the setup value | 0.001–1.0 kW/°C | The upper zone's own loss coefficient. Changing it re-anchors the learned heat-loss factor and zone ratio by collected evidence. |
+| Lower floor heat loss | the setup value | 0.001–1.0 kW/°C | The lower zone's own loss coefficient. Changing it re-anchors the learned heat-loss factor and zone ratio by collected evidence. |
 | Inter-zone heat transfer (kW/°C) | see setup | kW/°C | How fast heat moves between the two floors. |
 | Share of heat going to radiators | see setup | 0–1 | Share of heat delivered through radiators rather than the slab. |
 | Upper floor area ratio | see setup | 0.1–0.9 | Splits the solar gain between the floors. |
-| Solar orientation factor | the setup value | 0.0–1.0 | How well the glazing faces the sun over a day. |
+| Solar orientation factor | the setup value | 0.0–1.0 | How well the glazing faces the sun over a day. When solar aperture learning is on, changing it restarts the learned solar factor. |
 
 ### Hot water tank and inlet
 
@@ -1267,7 +1270,7 @@ Tank size, daily draw, inlet water and the disinfection extras. The
 
 | Setting | Default | Range | What it means |
 |---|---|---|---|
-| Hot water tank size | 200 L | 50–1500 | A larger tank stores more cheap electricity and can skip more expensive hours. |
+| Hot water tank size | 200 L | 50–1500 | A larger tank stores more cheap electricity and can skip more expensive hours. Changing it restarts the learned tank heat loss from the configured rate. |
 | Hot water used per day | 150 L/day | 50–1500 | Roughly your household's daily draw. Used to size what to store before each period. |
 | Tank heat loss (learned) | 0.3 °C/h | 0.05–3.0 | Standby cooling at 45 °C in a 20 °C room. A starting point only: the real rate is measured and refined. Changing it restarts the learning from the new value. |
 | Cold water inlet temperature | 10.0 °C | 2–25 | Yearly average temperature of the water refilling the tank. Change it only if you have measured yours. |
@@ -1279,7 +1282,7 @@ Tank size, daily draw, inlet water and the disinfection extras. The
 | Let the anti-legionella cycle pick a cheap day | off | on/off | Allows the cycle to run on any day after the earliest re-run (default 5 days; with a 14-day interval, up to 9 days early) when electricity is unusually cheap. The deadline is still always honoured. |
 | Earliest anti-legionella re-run | 5 days | 1–14 | A floor on how close together cycles may run, however cheap the day. |
 | Pump's disinfection switch | none | `switch` / `input_boolean` | A switch or helper that starts the heat pump's own anti-legionella program. Observe only reads the switch; its state is kept in coordinator data rather than published as a hot-water sensor attribute. |
-| Disinfection switch mode | observe | observe / control | **Observe** reads the switch and never writes it. **Control** turns it on when the plan's anti-legionella boost starts and off when that boost ends — including when the boost is cut off after 12 hours or disinfection is switched off mid-cycle. It never turns the switch on while the pump's mode makes no hot water, read on the same update rather than from the last plan. It only turns off a switch it turned on itself: a switch that was already on when the cycle began is left alone. **One limit:** if you turn the switch on by hand while a cycle the optimizer started is running, it is turned off when that cycle ends, because the two cannot be told apart. What the optimizer turned on is remembered across restarts and turned off again from real state: after mid-cycle restart/reload, after switching to observe/another switch/none, and on unload. Once an unload OFF reads back off, the switch is forgotten so manual programs started while unloaded stay untouched. A failed unload OFF stays remembered and turns off at next start. OFF is re-sent on each update while that switch still reads on. A switch it turned on that cannot be read for half an hour after being renamed, removed or replaced here is given up with a repair notice saying it may still be on. Once that switch reads on or off again the notice clears, and if it reads on, the optimizer turns it off. Every write waits up to 10 seconds for Home Assistant to finish the call and counts only when the switch echoes the requested state. A stateless switch is never written to, and its record is kept. A write that fails, times out or does not read back raises a repair notice, is retried on the next update, and the notice clears on the first write that goes through. Control without a switch is refused when you save. |
+| Disinfection switch mode | observe | observe / control | **Observe** reads the switch and never writes it. **Control** turns it on when the plan's anti-legionella boost starts and off when that boost ends — including when the boost is cut off after 12 hours or disinfection is switched off mid-cycle. It never turns the switch on while the pump's mode makes no hot water, read on the same update rather than from the last plan. It only turns off a switch it turned on itself: a switch that was already on when the cycle began is left alone. A switch the optimizer has read as on during a cycle, and that then goes off by itself, is not turned on again in that cycle: the cycle goes on asking for hot water without the pump's program, and the next cycle may turn it on again. **One limit:** if you turn the switch on by hand while a cycle the optimizer started is running, it is turned off when that cycle ends, because the two cannot be told apart. What the optimizer turned on is remembered across restarts and turned off again from real state: after mid-cycle restart/reload, after switching to observe/another switch/none, and on unload. Once an unload OFF reads back off, the switch is forgotten so manual programs started while unloaded stay untouched. A failed unload OFF stays remembered and turns off at next start. OFF is re-sent on each update while that switch still reads on. A switch it turned on that cannot be read for half an hour after being renamed, removed or replaced here is given up with a repair notice saying it may still be on. Once that switch reads on or off again the notice clears, and if it reads on, the optimizer turns it off. Every write waits up to 10 seconds for Home Assistant to finish the call and counts only when the switch echoes the requested state. A stateless switch is never written to, and its record is kept. A write that fails, times out or does not read back raises a repair notice, is retried on the next update, and the notice clears on the first write that goes through. Control without a switch is refused when you save. |
 | Shower flow rate | 8.0 L/min | 4–20 | Only used to translate the tank's contents into shower minutes on the DHW Mixed Water sensor (`sensor.heat_pump_optimizer_dhw_mixed_water`). |
 
 ### Hot water circulation
