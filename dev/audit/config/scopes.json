@@ -19,7 +19,18 @@
   "universe": [
    "custom_components/heatpump_optimizer/optimizer.py",
    "custom_components/heatpump_optimizer/thermal_model.py",
-   "custom_components/heatpump_optimizer/coordinator.py"
+   "custom_components/heatpump_optimizer/coordinator.py",
+   "custom_components/heatpump_optimizer/zone_physics.py",
+   "custom_components/heatpump_optimizer/zone_solver.py",
+   "custom_components/heatpump_optimizer/zone_groups.py",
+   "custom_components/heatpump_optimizer/dhw_charges.py",
+   "custom_components/heatpump_optimizer/dhw_planner.py",
+   "custom_components/heatpump_optimizer/emitters.py",
+   "custom_components/heatpump_optimizer/emitter_learning.py",
+   "custom_components/heatpump_optimizer/valve_store.py",
+   "custom_components/heatpump_optimizer/work.py",
+   "custom_components/heatpump_optimizer/fd_gradient.py",
+   "custom_components/heatpump_optimizer/batchmath.py"
   ],
   "steps": [
    "M1",
@@ -291,7 +302,7 @@
   "mode": "cells",
   "universe": [
    "custom_components/heatpump_optimizer/www/**",
-   "custom_components/heatpump_optimizer/{config_flow,quick_setup,prefill_offer}.py",
+   "custom_components/heatpump_optimizer/{config_flow,quick_setup,prefill_offer,assistant,assistant_flow,setup_check,setup_history,setup_page,zone_answers,zone_flow,repairs}.py",
    "custom_components/heatpump_optimizer/{strings,icons}.json",
    "custom_components/heatpump_optimizer/translations/*.json",
    "custom_components/heatpump_optimizer/services.yaml",
@@ -384,10 +395,12 @@
      "files": [
       "tools/release/**",
       "tests/features_s*",
-      "custom_components/heatpump_optimizer/{w,x,y,z}*.py",
+      "custom_components/heatpump_optimizer/{o,w,x,y,z}*.py",
+      "tools/audit/classes/**",
       "tests/fi*",
       "tests/a*",
       "tests/env_drift.py",
+      "tests/structure.py",
       "tools/plan/**"
      ],
      "steps": [
@@ -441,7 +454,7 @@
    "s4": [
     {
      "files": [
-      "custom_components/heatpump_optimizer/{j,k,m,n,o,p,q,s,t,u,v}*.py",
+      "custom_components/heatpump_optimizer/{j,k,m,n,p,q,s,t,u,v}*.py",
       "custom_components/heatpump_optimizer/www/*.js"
      ],
      "steps": [
@@ -456,7 +469,6 @@
     {
      "files": [
       "custom_components/heatpump_optimizer/r*.py",
-      "tools/audit/classes/**",
       "tools/audit/seat/{a,b,c,d,e,f,g,h,i,j,k,l,m,n,o}*",
       "tools/audit/seat/hooks/**"
      ],
@@ -607,12 +619,12 @@
    "s1": [
     {
      "files": [
-      "README.md",
+      "RELEASE_NOTES.md",
       "ROADMAP.md",
       "DISCLAIMER.md",
       "docs/site/*.css",
       "tools/site/build_docs.mjs",
-      "docs/{architecture,automations,configuration,dashboard-card,ecl110,heat-curve,how-it-works,setup}.md"
+      "docs/{architecture,automations,configuration,ecl110,heat-curve,how-it-works,setup}.md"
      ],
      "steps": [
       "M1",
@@ -639,6 +651,7 @@
    "s3": [
     {
      "files": [
+      "README.md",
       "tools/policy/*.md",
       "custom_components/heatpump_optimizer/translations/en.json"
      ],
@@ -723,7 +736,7 @@
     {
      "files": [
       "custom_components/heatpump_optimizer/translations/sv.json",
-      "RELEASE_NOTES.md"
+      "docs/dashboard-card.md"
      ],
      "steps": [
       "M1",
