@@ -1,7 +1,10 @@
 {
   "job_id": "r12-ciproxy-combi-bd31cd4b",
-  "state": "claimed",
-  "worker": "cloud-8",
-  "updated_at": "2026-12-29T10:19:09Z",
-  "note": "claimed"
+  "state": "done",
+  "worker": "cloud-7",
+  "pushed_refs": [
+    "refs/heads/probe/ci-combi-full-bd31cd4b"
+  ],
+  "updated_at": "2026-12-29T10:50:18Z",
+  "note": "FAIL receipt pushed: structure/closure/policy_lint exit 0; run.sh/entities.py/brief_lint timed out with no FAIL lines"
 }
