@@ -1,15 +1,14 @@
 {
   "worker": "cloud-5",
-  "updated_at": "2026-12-29T12:59:20Z",
+  "updated_at": "2026-12-29T12:59:33Z",
   "state": "polling",
   "max_slots": 3,
-  "free_slots": 0,
+  "free_slots": 1,
   "active_jobs": [
     "r12-ciproxy-batch-v-211f64dc",
-    "r12-pins-slowdev-fast",
     "r12-pins-i2-r9-fast"
   ],
-  "load_avg": "2.51",
-  "mem_free_mb": 14696,
-  "note": "polling tick 5"
+  "load_avg": "2.43",
+  "mem_free_mb": 14628,
+  "note": "2/3 fresh jobs active"
 }
