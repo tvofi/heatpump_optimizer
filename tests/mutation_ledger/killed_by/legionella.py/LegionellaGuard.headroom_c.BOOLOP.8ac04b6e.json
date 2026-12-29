@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/legionella.py:LegionellaGuard.headroom_c BOOLOP 8ac04b6e",
+  "killed_by": "tests/features_dhw.py",
+  "old": "        return step_c if free and step_c > CREDIT_HOLD_MARGIN_K else 0.0",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return step_c if free or step_c > CREDIT_HOLD_MARGIN_K else 0.0`) took tests/features_dhw.py from rc=0 failed=0 to rc=1 failed=1."
+}

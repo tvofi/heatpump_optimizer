@@ -1419,9 +1419,9 @@ hass-nabucasa==2.11.0 \
 home-assistant-bluetooth==2.0.0 \
     --hash=sha256:3febd16b194812b156024d9bc8ce8ec7622cdd8d159047cac504cc77ca034ea1 \
     --hash=sha256:8d7c2ac48c303adacad73cb6cdfe7710f2fccd2a367d4c3106acf301b0d22b91
-homeassistant==2026.12.3 \
-    --hash=sha256:4a2be11880af83af6b5aa4d05f11a5925c552f5f565e5c212b5cd8a1c502155d \
-    --hash=sha256:6c9b658bf847d2cc667052f1cb2009389d2e1892a47cacf60ff1653b06aec28a
+homeassistant==2026.12.4 \
+    --hash=sha256:6ae7df2b2a90bae19524e4b20333c69bc7823c8c89f63f9a9c76f37e4eaff586 \
+    --hash=sha256:6ed33630357e11c541640d67f3863630c590ed50b50cd96a99a0b43df4e5f435
 homeassistant-stubs==2026.9.3 \
     --hash=sha256:829563ada8b7f680a669b2cd9427c37af9d9d9acb9fada12741bb9edf9992576 \
     --hash=sha256:85e2446adbf15c102eb41bd5bbec9e1ca34f2febbd80be5f4fb3bcf82555fbdf

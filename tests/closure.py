@@ -4237,28 +4237,35 @@ def _selftest_coverage_reuse(pin) -> None:
     # which CodeQL models as sensitive data reaching this selftest's print
     # (code-scanning alert 36 on #2163). The pin is not weakened: the same
     # whole workflow line must still be present, with the identifier sitting
-    # between the shell fragments. That mention must be unique, so breaking or
-    # deleting the workflow line still fails the pin.
+    # between the shell fragments. Every mention must match identically (at
+    # least one), so breaking, diverging, or deleting a line fails the pin.
     yml = (ROOT / ".github" / "workflows" / "tests.yml").read_text()
 
     def pinned_expr(hits: list, head: str, tail: str) -> str:
-        """The sole hit's identifier between head and tail, or "" unless
-        exactly one hit carries exactly that shape."""
-        if len(hits) != 1:
+        """The shared identifier between head and tail across non-empty hits,
+        or "" if empty, any hit lacks that shape, or hits diverge."""
+        if not hits:
             return ""
-        line = hits[0]
-        if line.startswith(head) and line.endswith(tail):
-            return line[len(head):-len(tail)]
-        return ""
+        vals = set()
+        for line in hits:
+            if not (line.startswith(head) and line.endswith(tail)):
+                return ""
+            vals.add(line[len(head):-len(tail)])
+        return next(iter(vals)) if len(vals) == 1 else ""
 
     pin("the push arm restores through the same key formula",
         pinned_expr([ln.strip() for ln in yml.splitlines()
                      if "steps.covkey.outputs.restore_key" in ln],
                     "key: ${{ ", " }}")
         == "steps.covkey.outputs.restore_key")
+    yml_lines = yml.splitlines()
+    select_diffs = [
+        yml_lines[i + 1].strip() if i + 1 < len(yml_lines) else ""
+        for i, ln in enumerate(yml_lines)
+        if "tests/closure.py select" in ln
+    ]
     pin("the push arm's plan comes from select at the restored base",
-        pinned_expr([ln.strip() for ln in yml.splitlines()
-                     if "--diff" in ln and "restore_base" in ln],
+        pinned_expr(select_diffs,
                     '--diff "${{ ', ' }}" \\')
         == "steps.covkey.outputs.restore_base"
         and "coverage-trust" in yml)

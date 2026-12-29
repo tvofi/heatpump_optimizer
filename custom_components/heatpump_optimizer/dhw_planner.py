@@ -168,9 +168,9 @@ class Requirement(np.ndarray):
     owed: np.ndarray
 
 
-def owed_gaps(requirement: Any, temps: Any) -> np.ndarray:
+def owed_gaps(requirement: Any, temps: Any, *, dead_band: float = SHORTFALL_K) -> np.ndarray:
     """``hot_water_gaps`` under what a plan pays for missing (``Requirement.owed``), a plain requirement as it stands."""
-    return hot_water_gaps(getattr(requirement, "owed", requirement), temps)
+    return hot_water_gaps(getattr(requirement, "owed", requirement), temps, dead_band=dead_band)
 
 
 def hot_water_breach_cost(requirement: Any, temps: Any, prices: np.ndarray) -> float:
@@ -193,7 +193,7 @@ class _DhwLegionellaPlan(NamedTuple):
 
 @dataclass(frozen=True)
 class DhwPlan:
-    """The 14 keys ``_build_dhw_requirements`` already returns.
+    """The 13 keys ``_build_dhw_requirements`` already returns.
 
     Assembled at that method's ``return`` — not a state object threaded
     through the planner. Fields are exactly the published dict's keys.

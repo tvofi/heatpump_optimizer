@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/legionella.py:<module> CONST 4435aa7a",
+  "killed_by": "tests/features_dhw.py",
+  "old": "HOLD_GAP_MINUTES = 5.0",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CONST (`HOLD_GAP_MINUTES = 10.0`) took tests/features_dhw.py from rc=0 failed=0 to rc=1 failed=1."
+}

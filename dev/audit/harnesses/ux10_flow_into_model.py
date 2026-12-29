@@ -279,8 +279,13 @@ def fig(label, value):
     print(label, repr(value))
 
 
-fig("SCALE_UNSET", ns["_fm_unset"]._house_heat_loss_scale)
-fig("SCALE_PLANTED", ns["_fm_coord"]._house_heat_loss_scale)
+def scale(coord):
+    learned = getattr(coord, "_learned", None)  # none on the base tree's coordinator
+    return learned.house_heat_loss_scale if learned else coord._house_heat_loss_scale
+
+
+fig("SCALE_UNSET", scale(ns["_fm_unset"]))
+fig("SCALE_PLANTED", scale(ns["_fm_coord"]))
 fig("ROOM_UNSET", ns["_fm_unset_seen"]["state"].room_temperature)
 fig("ROOM_PLANTED", ns["_fm_seen"]["state"].room_temperature)
 fig("SLAB_UNSET", ns["_fm_unset_seen"]["state"].slab_temperature)

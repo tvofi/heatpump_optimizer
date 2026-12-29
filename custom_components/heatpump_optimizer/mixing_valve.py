@@ -118,10 +118,9 @@ def flow_setpoint(
     temperatures; the effective proportional gain is the emitter UA itself,
     in kW/K, which no step length can distort.
     """
-    q_hold = max(
-        0.0, heat_loss_coefficient * max(0.0, target_temp - outdoor_temp) - free_heat_kw
-    )
-    return target_temp + q_hold / max(emitter_ua, 1e-6)
+    dt = target_temp - outdoor_temp
+    q_hold = heat_loss_coefficient * (dt if dt > 0.0 else 0.0) - free_heat_kw
+    return target_temp + (q_hold if q_hold > 0.0 else 0.0) / (emitter_ua if emitter_ua > 1e-6 else 1e-6)
 
 
 def target_above_comfort(target: float, comfort_ceiling: float) -> bool:
