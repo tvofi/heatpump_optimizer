@@ -1,7 +1,8 @@
 {
-  "state": "claimed",
+  "state": "failed",
   "worker": "cloud-1",
   "worker_conv": "73f0c0f77d52c679e5bafae749d848ae",
-  "updated_at": "2026-12-29T10:12:36Z",
-  "note": "dispatched"
+  "pushed_refs": [],
+  "updated_at": "2026-12-29T12:23:59Z",
+  "note": "0 files pinned; 33/36 survived guard_pins+block_duty+features_cycle, 3 killed sites shared anchor with surviving twin; features_model.py hit ~591s command wall-clock limit; --max 0 rc=1 (326 unpinned vs 298 base, 36 added)"
 }
