@@ -978,3 +978,4 @@ wood_two_tank_smart_write  # baseline_cost down (129.251 -> 128.251): R12-SEAM-s
 # sensors.optimization_status control_connected, the two predicates the card
 # reads instead of guessing from slots. The committed files gain exactly those
 # leaves; every other leaf, and every plan and solver fixture, is untouched.
+config_flow # R12-OWNER-COMBI-LAYERED: config_flow schema leaves added for combi-layered options
