@@ -1,0 +1,18 @@
+{
+  "id": "r12-pin-combi-r3-s2of3-888fc080",
+  "kind": "fixer",
+  "role": "fixer",
+  "model": "helium",
+  "priority": 1,
+  "topic": "r12-pin-combi-r3-s2of3-888fc080",
+  "pr": null,
+  "ref": "refs/heads/handoff/r12-cloud-combi-r3",
+  "head": "888fc080abaf592c5d706ef17bf9a8129f13432c",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/r12-pin-combi-r3-s2of3-888fc080.md",
+  "prompt": "Pin shard 2/3 for Combined Batch R + R12-OWNER-COMBI-LAYERED (888fc080abaf592c5d706ef17bf9a8129f13432c) on Xeon! Checkout origin/handoff/r12-cloud-combi-r3 (888fc080abaf592c5d706ef17bf9a8129f13432c). Export TMPDIR=/var/tmp OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONPATH=tests/hastub. CRITICAL: EXCLUDE tests/env_drift.py! Run in ONE background script with generous timeout (do NOT cut at 600s \u2014 allow up to 35m): python3 -u tests/mutation_table.py --scope changed --base b9ff3afe386d9757ec42672c0ca2a583fd4bfdfb --pin-killed --shard 2/3 --jobs 4 --timeout 360 --scripts tests/optimality.py,tests/backtest.py,tests/features_model.py,tests/features_actuation.py,tests/features_plan.py,tests/features_dhw.py,tests/features_inputs.py. Commit ONLY newly added/updated tests/mutation_ledger/killed_by/ files (0 prod edits) and push to refs/heads/probe/pin-combi-r3-s2of3-888fc080.",
+  "return_refs": [
+    "refs/heads/probe/pin-combi-r3-s2of3-888fc080"
+  ],
+  "created_at": "2026-12-29T17:51:48Z"
+}
