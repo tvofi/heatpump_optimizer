@@ -36,7 +36,7 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R12-OWNER-CIRCULATION-PLANNING (stage in-progress, branch `handoff-wip/r12-fix-r12-owner-circulation-planning-comms`): `git fetch origin handoff-wip/r12-fix-r12-owner-circulation-planning-comms && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-OWNER-MERGE-METHODS (stage carries-open): no branch pushed yet, so nothing to fetch
 - R12-OWNER-CARD-MODULES (stage carries-open, branch `handoff/r12-owner-card-modules`): `git fetch origin handoff/r12-owner-card-modules && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R12-OWNER-DISINFECTION-CYCLE (stage in-progress, branch `handoff/r12-owner-disinfection-cycle`): `git fetch origin handoff/r12-owner-disinfection-cycle && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R12-OWNER-DISINFECTION-CYCLE (stage carries-open, branch `handoff/r12-owner-disinfection-cycle`): `git fetch origin handoff/r12-owner-disinfection-cycle && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R13-PREP-PER-ROOM-DESIGNS (stage design): no branch pushed yet, so nothing to fetch
 - R12-OWNER-SPECIAL-CASE-AUDIT (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-OUTSIDE-REPORT-LEARN-WHY (stage in-progress): no branch pushed yet, so nothing to fetch
@@ -58,7 +58,6 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R12-OWNER-COMBI-LAYERED-P0 (stage handoff, branch `handoff/r12-combi-layered-p0-text`): `git fetch origin handoff/r12-combi-layered-p0-text && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-SIMPLIFY-P04 (stage in-progress, branch `handoff/r12-simplify-p04`): `git fetch origin handoff/r12-simplify-p04 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-SIMPLIFY-P05 (stage in-progress): no branch pushed yet, so nothing to fetch
-- R12-SIMPLIFY-P09 (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-SIMPLIFY-P17 (stage in-progress, branch `handoff/r12-simplify-p17`): `git fetch origin handoff/r12-simplify-p17 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-ONE-ENGINE-CPU (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-SEAM-actuation-feedback-P2 (stage carries-open, branch `handoff-wip/r12-design-r12-seam-actuation-feedback-p2-comms`): `git fetch origin handoff-wip/r12-design-r12-seam-actuation-feedback-p2-comms && git worktree add --detach $SEAT/wt FETCH_HEAD`
