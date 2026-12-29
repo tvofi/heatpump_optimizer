@@ -3,10 +3,12 @@ Head: 11d04935b443af7a1801468afa55df1c2b9137e9
 Main: 0028090ae3103fbb7befac23ce97f565176c5000
 Status: PASS
 Gate-Status: PASS
-Gate-Checks: gate, governance / instrument-self-tests
+Gate-Checks: gate, governance / instrument-self-tests, tests / mutation
 Selftest-Status: PASS
 Selftest-Checks: closure-selftest, closure-no-copies, guard-pins, structure, env-drift-claims
-Carried-From: 301b3f9e5561112d4b5716d137f7b27d988c4996 (b170718fa5aad1f289709b6bb3cf0154c3984b61)
+Mutation-Check: mutation_table.py --base 0028090ae3103fbb7befac23ce97f565176c5000 PASS
+Golden-Ref: 0028090ae3103fbb7befac23ce97f565176c5000
+Carried-From: 301b3f9e5561112d4b5716d137f7b27d988c4996 (b170718fa5aad1f289709b6bb3cf0154c3984b61; mutation_table.py PASS from origin/probe/ci-4964-9ccce04a)
 
 # CI Receipt: `b170718fa5aad1f289709b6bb3cf0154c3984b61`
 
