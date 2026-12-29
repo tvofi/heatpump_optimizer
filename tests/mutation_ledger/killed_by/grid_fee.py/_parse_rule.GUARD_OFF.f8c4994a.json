@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/grid_fee.py:_parse_rule GUARD_OFF f8c4994a",
+  "killed_by": "tests/features_plan.py",
+  "old": "    if not sep:",
+  "reason": "GUARD_OFF (`if False:`) killed by parse_rules('0.5') in tests/features_plan.py (verified in isolated copy: accepted a rule with no '=' instead of raising GridFeeError, rc=1)."
+}

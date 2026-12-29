@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/valve_store.py:valve_flow_set CMP_BOUND df8c4180",
+  "killed_by": "tests/features_model.py",
+  "old": "    if p.emitter_evidence <= 0.0 or not p.valve_flow_written:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if p.emitter_evidence < 0.0 or not p.valve_flow_written:`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
+}

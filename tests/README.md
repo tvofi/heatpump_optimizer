@@ -412,28 +412,26 @@ about itself.
   unnoticed. It shares `card_rig.mjs` — and through it `dom_stub.mjs` — with
   `card.mjs`, and is skipped alongside them when `node` is absent.
 
-Some files in `tests/` are not tests at all and are excluded from the "every
-script must be wired into `run.sh`" accounting. The exclusion list lives in
-`tests/run.sh`'s `UNWIRED TEST` loop, with a reason on each entry — read it
-there rather than from a copy. Two entries constrain `run.sh`:
-`card_browser.mjs` and `nightly_ha.py` must never run in `run.sh` (no Chromium
-or Docker there); `nightly_ha.py` never gates a PR, whereas `card_browser.mjs`
-gates PRs via `tests / browser` (`tools/ci/gate.py`'s `REQUIRED`; see below).
-`replay.py` runs in the nightly `slow` job instead (`.github/workflows/nightly.yml`).
-`derive_closures.sh` is not excluded because it was never in scope: the loop
-globs `tests/*.py tests/*.mjs`, so a `.sh` is not a candidate for wiring.
+- **house_plant.py**, **generality_matrix.py**, **setup_outcomes.py** form the
+  whole-house suite (`NOT_A_TEST` in `closure.py`): shared plant, 163-row
+  breadth catalog/validators, two-axis taxonomy (5 plant cells; DHW/wood/
+  hybrid/room/tariff/pump tags), `refused`/`realistic`
+  (`dev/audit/config/setup_curated.json`)/`synthetic_breadth` tiers,
+  `SUSPECT_IDENTICAL`, and Pass 0 + 4-pass PR selector (nightly reach-map
+  artifact).
+
+Non-test files in `tests/` are excluded via `tests/run.sh`'s `UNWIRED TEST`
+loop (with per-entry reasons). `card_browser.mjs` and `nightly_ha.py` cannot run
+in `run.sh` (no Chromium/Docker); `nightly_ha.py` never gates PRs, while
+`card_browser.mjs` gates PRs via `tests / browser` (`tools/ci/gate.py`).
+`replay.py` runs in `.github/workflows/nightly.yml`. `derive_closures.sh` is out
+of scope (`.sh` is not matched by `tests/*.py tests/*.mjs`).
 
 ## Note on browser checks
 
-`card.mjs` renders against a DOM stub that returns a constant rectangle for
-every measurement, so it cannot catch a visual overflow, a font that failed to
-load, or anything else that depends on real layout. `tests/card_browser.mjs`
-covers that gap: it drives the card in an actual Chromium (via Playwright,
-resolved from `NODE_PATH`, under `PLAYWRIGHT_BROWSERS_PATH`) in its own
-`tests / browser` job (`.github/workflows/tests.yml`) on push, pull request,
-`merge_group` and `workflow_dispatch`, not in `run.sh`. The job always starts,
-while `STAND_DOWN` skips its steps (reporting success) when `closure-scope` sets
-`browser_skip` to `skip` or `tools/ci/prelude.py`'s `stand_down` lists `browser`
-on a light run reaching neither production nor `LIGHT_LANES` / `NODE_DRIVERS`
-for `browser`. That job verifies chart geometry; local runs need the same
-Playwright/Chromium setup CI uses.
+`card.mjs` uses a constant-rectangle DOM stub and cannot detect layout overflow
+or missing fonts. `tests/card_browser.mjs` runs real Chromium (Playwright via
+`NODE_PATH` and `PLAYWRIGHT_BROWSERS_PATH`) in `tests / browser`
+(`.github/workflows/tests.yml`). `STAND_DOWN` skips its steps when
+`browser_skip` is `skip` or `prelude.py` stands down `browser` on light runs.
+Local runs require the same Playwright/Chromium setup.

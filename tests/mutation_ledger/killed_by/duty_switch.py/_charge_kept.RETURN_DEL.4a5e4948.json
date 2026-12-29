@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/duty_switch.py:_charge_kept RETURN_DEL 4a5e4948",
-  "killed_by": "tests/typing_ruler.py",
-  "old": "    return bool(rec.charge or (held_open and (served or (rec.tank_unread and newest))))",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
-}

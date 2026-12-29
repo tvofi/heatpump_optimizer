@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/process_plant.py:_add_two_tank_hp_return GUARD_OFF 5de94db8",
-  "killed_by": "tests/features_surface.py",
-  "old": "    if joining:",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=4."
-}

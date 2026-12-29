@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/emitter_evidence.py:EmitterEvidence._judge CMP_BOUND 877f2319",
+  "killed_by": "tests/features_model.py",
+  "old": "            self.reason = \"store_not_the_limit\" if covered_h >= MIN_PAIR_H else \"collecting\"",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`self.reason = \"store_not_the_limit\" if covered_h > MIN_PAIR_H else \"collecting\"`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
+}

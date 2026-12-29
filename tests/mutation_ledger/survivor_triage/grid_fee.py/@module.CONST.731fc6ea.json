@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/grid_fee.py:<module> CONST 731fc6ea",
+  "old": "CATALOG_VERSION = 1",
+  "reason": "Equivalent / log-only (CONST, `CATALOG_VERSION = 1` -> `2`): referenced only once inside `_LOGGER.debug(\"Applying DSO catalog v%s product %s\", CATALOG_VERSION, product_id)` in apply_catalog; never returned, persisted, or branched on.",
+  "verdict": "equivalent"
+}

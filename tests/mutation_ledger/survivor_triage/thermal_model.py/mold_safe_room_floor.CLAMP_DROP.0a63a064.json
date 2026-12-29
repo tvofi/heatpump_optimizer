@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:mold_safe_room_floor CLAMP_DROP 0a63a064",
+  "old": "    rh = min(max(indoor_rh_percent, 0.0), 100.0) / 100.0",
+  "reason": "Equivalent (CLAMP_DROP): whenever `indoor_rh_percent < 0.0`, `rh < 0.0` and `saturation_vapor_pressure(room_temp_c) > 0.0`, so `e = rh * e_sat < 0.0 <= 1e-9` and the next line (`if e <= 1e-9: return -100.0`) returns `-100.0`, identical to `rh = 0.0`. For `indoor_rh_percent >= 0.0` or `NaN`, `max(..., 0.0)` is a no-op.",
+  "verdict": "equivalent"
+}
