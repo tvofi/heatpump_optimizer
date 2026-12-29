@@ -1213,13 +1213,13 @@ def _bd_lower_round_trip():
                       options={"two_zone_enabled": True, "lower_floor_temp_entity": "sensor.lower"})
     coord = _lf_co.HeatPumpOptimizerCoordinator(hass, entry)
     stored = {"lower_floor_loss_ratio": 1.4, "lower_floor_loss_samples": 9}
-    coord._load_scalar_learners(stored)
-    saved = coord._thermal_learning_payload()
+    coord._learned._load_scalars(stored)
+    saved = coord._learned.payload()
     pub = coord._learning_view()
     return (
         saved["lower_floor_loss_ratio"], saved["lower_floor_loss_samples"],
         pub["lower_floor_loss_ratio"], pub["lower_floor_loss_samples"],
-        coord._splits[_br_zl.LOWER].ratio, coord._splits[_br_zl.LOWER].samples,
+        coord._learned.splits[_br_zl.LOWER].ratio, coord._learned.splits[_br_zl.LOWER].samples,
     )
 
 
