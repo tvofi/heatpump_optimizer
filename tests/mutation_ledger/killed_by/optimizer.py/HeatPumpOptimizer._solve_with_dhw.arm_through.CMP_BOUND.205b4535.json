@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._solve_with_dhw.arm_through CMP_BOUND 205b4535",
-  "killed_by": "tests/guard_pins.py",
-  "old": "                (lambda sp, dw: _walked_breach(self, h, dhw_draw_rates, _walk_inputs(self, sp, dw, p_max)[2], dw, self._dhw_requirement) > 0.0,",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`(lambda sp, dw: _walked_breach(self, h, dhw_draw_rates, _walk_inputs(self, sp, dw, p_max)[2], dw, self._dhw_requirement) >= 0.0,`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

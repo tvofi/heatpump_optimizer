@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/valve_store.py:wood_share CMP_BOUND 5dfd3ad3",
-  "old": "    if hp_temp > flow_set:",
-  "reason": "Equivalent (CMP_BOUND, `hp_temp > flow_set` -> `>=`): exact scalar twin of _wood_share_vec:5ab630c7; when `wood_temp < flow_set` and `hp_temp == flow_set`, both region 2 (`f_w = 0.0`, `span >= 1e-6`) and region 3 (`hp_deficiency = 0.0`, `hotter = 0.0`) return 0.0 identically.",
-  "verdict": "equivalent"
-}

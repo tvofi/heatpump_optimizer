@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/optimizer.py:_combi_flux_exchange GUARD_OFF a4e5862d",
-  "old": "    if space_net is None:",
-  "reason": "Equivalent (GUARD_OFF on `if space_net is None: return dhw_power`): `_combi_flux_exchange` only reaches line 1951 with `space_net is None` when `store.limited` is False and the loop ran 0 iterations (no space power); lines 1953-1957 are gated by `if store.limited:` and fall straight through to `return dhw_power` identically.",
-  "verdict": "equivalent"
-}

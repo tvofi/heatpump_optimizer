@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/valve_store.py:_cap_store CMP_BOUND e61fd354",
-  "old": "    scale = np.where(drawn > bounded, bounded / np.where(drawn > 0.0, drawn, 1.0), 1.0)",
-  "reason": "Moved verbatim from series_lift.CMP_BOUND.e61fd354: equivalent on every input for the divisor guard (`drawn > 0.0` -> `>=`), because at drawn == 0.0 bounded = min(0, max(available, 0)) = 0 = drawn so the outer selector (`drawn > bounded`) takes 1.0; the outer `drawn > bounded` arm is killed by tests/features_model.py.",
-  "verdict": "equivalent"
-}
