@@ -95,17 +95,10 @@
 # one was restored.
 #
 #
-# may-drift: valve_storage_smart_write -- machine-sensitive; the DHW plan can reach it, per local optimum
-# may-drift: wood_two_tank -- machine-sensitive; the DHW plan can reach it, per local optimum
-# may-drift: wood_two_tank_smart_write -- machine-sensitive; the DHW plan can reach it, per local optimum
-# may-drift: wood_coil -- machine-sensitive; the DHW plan can reach it, per local optimum
-# may-drift: valve_upper_direct_slab -- machine-sensitive; the DHW plan can reach it, per local optimum
-# may-drift: winter_two_zone_no_dhw -- #1208 polish-every-candidate, owner
 # ruling #1208 comment 208bed25 (option (a)): the move's margin is inside the
 # noise band (objective rel -1.3365e-03, predicted_cost rel +8.39e-03),
 # runner-conditional for the same reason; judged keys still fail. Remove when
 # drift lanes are pinned or the polish improvement scale leaves 5e-5-2e-2.
-# may-drift: shoulder_two_zone -- #1208 polish-every-candidate, third name
 # sanctioned by the owner's in-session (i) ruling on the options recorded in
 # #1208 comment fd13246: 452 leaves moved on the first #1282 runner only
 # (byte-identical on the dev box), the one printed money leaf at 2.19e-2
@@ -126,7 +119,6 @@
 # runner-conditional for the same reason; judged keys still fail. Remove
 # when drift lanes are pinned or the polish improvement scale leaves
 # 5e-5-2e-2.
-# may-drift: everything_on -- #1207 keep-gate (2e-2 -> 2e-5), owner
 # directive #1207 comment c1329fe (2026-09-20): the move's margin is inside
 # the noise band (objective rel -5.2974e-03, deterministic on one box),
 # runner-conditional for the same reason; judged keys still fail. Remove
@@ -144,7 +136,6 @@
 # runner-conditional for the same reason; judged keys still fail. Remove
 # when drift lanes are pinned or the polish improvement scale leaves
 # 5e-5-2e-2.
-# may-drift: winter_two_zone_dhw -- #1207 keep-gate (2e-2 -> 2e-5), owner
 # directive #1207 comment c1329fe (2026-09-20): the move's margin is inside
 # the noise band (objective rel -5.0494e-05, 1.01x over its floor -- the
 # same adoption margin the parked #1272 rounds measured on this fixture,
@@ -177,14 +168,12 @@
 # on the dev box), runner-conditional for the same reason; judged keys
 # still fail. Remove when drift lanes are pinned or the polish improvement
 # scale leaves 5e-5-2e-2.
-# may-drift: tariff_plus_two_zone -- #1207 keep-gate (2e-2 -> 2e-5),
 # widened to the runner's union by the owner's ruling (i) on the options
 # recorded in #1207 comment 1ec15c8 (2026-09-20): 751 leaves moved on the
 # CI x86_64/py3.14 runner only (as recorded on that comment;
 # byte-identical on the dev box), runner-conditional for the same reason;
 # judged keys still fail. Remove when drift lanes are pinned or the polish
 # improvement scale leaves 5e-5-2e-2.
-# may-drift: valve_storage -- #1207 keep-gate (2e-2 -> 2e-5), widened to
 # the runner's union by the owner's ruling (i) on the options recorded in
 # #1207 comment 1ec15c8 (2026-09-20): 625 leaves moved on the CI
 # x86_64/py3.14 runner only (as recorded on that comment; byte-identical
@@ -913,3 +902,25 @@
 # sensors.dhw_temperature.extra_state_attributes.dhw_legionella_last_confirmed.
 # coord_dhw.json already carried both; the other five committed fixtures gain
 # those exact two keys by hand with no numeric leaf touched.
+
+# R12-PR4952 (solver objective + tank credit + frost hold + combi cure): exact 20 Xeon movers vs 15f1fb6415
+away_setback  # R12-PR4952: solver objective / baseline_cost + plan schedule move
+capacity_tariff  # R12-PR4952: solver objective / peak-tariff schedule move
+cool_rainy_summer  # R12-PR4952: solver objective / schedule move
+everything_on  # R12-PR4952: two-zone + valve + DHW baseline_cost and plan move
+horizon_48h  # R12-PR4952: 48h solver objective / schedule move
+mild_windy_rain  # R12-PR4952: solver objective / schedule move
+shoulder_two_zone  # R12-PR4952: two-zone reference baseline_cost and plan move
+start_below_band  # R12-PR4952: solver objective / recovery schedule move from below-band start
+tariff_plus_two_zone  # R12-PR4952: two-zone reference baseline_cost and plan move
+valve_storage  # R12-PR4952: valved store tank-credit baseline_cost and plan move
+valve_storage_flat_prices  # R12-PR4952: valved store tank-credit baseline_cost and plan move
+valve_storage_low_target  # R12-PR4952: valved store tank-credit baseline_cost and plan move
+valve_storage_small_tank  # R12-PR4952: valved store tank-credit baseline_cost and plan move
+valve_storage_smart_write  # R12-PR4952: valved store tank-credit baseline_cost and plan move
+valve_upper_direct_slab  # R12-PR4952: two-zone direct-slab tank-credit baseline_cost and plan move
+winter_two_zone_dhw  # R12-PR4952: two-zone reference baseline_cost and plan move
+winter_two_zone_no_dhw  # R12-PR4952: two-zone reference baseline_cost and plan move
+wood_coil  # R12-PR4952: two-tank wood-coil baseline_cost and plan move
+wood_two_tank  # R12-PR4952: two-tank tank-credit baseline_cost and plan move
+wood_two_tank_smart_write  # R12-PR4952: two-tank smart-write tank-credit baseline_cost and plan move

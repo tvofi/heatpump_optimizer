@@ -12810,29 +12810,29 @@ _oy_saved = _oy_cold._learned.payload()
 _oy_next = _oy_coord("oy-next")
 _oy_next._learned._load_folds(_oy_saved)
 R.check("the store carries it over a restart; a snapshot from before the learner restores the nameplate figure",
-        _oy_next._ctx._thermal_params.emitter_evidence == _oy_moved and _oy_ev.record_of(_oy_next).windows == _oy_ev.record_of(_oy_cold).windows
+        _oy_next._ctx._thermal_params.emitter_evidence == _oy_moved and _oy_ev.record_of(_oy_next._learned).windows == _oy_ev.record_of(_oy_cold._learned).windows
         and (_oy_next._apply_learner_payloads({"thermal_learning": {k: v for k, v in _oy_saved.items() if k != "emitter_evidence"}}),
-             _oy_next._ctx._thermal_params.emitter_evidence, _oy_ev.record_of(_oy_next).windows)[1:] == (0.0, 0))
+             _oy_next._ctx._thermal_params.emitter_evidence, _oy_ev.record_of(_oy_next._learned).windows)[1:] == (0.0, 0))
 R.check("a space circulation pump that reads off, and a defrost, void the draw",
-        all(_oy_ev.record_of(c).windows == 0 for c in (
+        all(_oy_ev.record_of(c._learned).windows == 0 for c in (
             _oy_run(_oy_coord("oy-stand", space_circulation_pump_entity="switch.pump"), hours=12, before=lambda c, i: c.hass.states._states.update(
                 {"switch.pump": FakeState("off", last_updated=_oy_t0 + timedelta(minutes=30 * i))})),
             _oy_run(_oy_coord("oy-frost", heat_pump_defrost_entity="binary_sensor.frost"), hours=12, before=lambda c, i: c.hass.states._states.update(
-                {"binary_sensor.frost": FakeState("on", last_updated=_oy_t0 + timedelta(minutes=30 * i))})))) and _oy_ev.record_of(_oy_cold).windows > 5)
+                {"binary_sensor.frost": FakeState("on", last_updated=_oy_t0 + timedelta(minutes=30 * i))})))) and _oy_ev.record_of(_oy_cold._learned).windows > 5)
 
 R.check("an immersion element on the pump's meter voids the draw: its heat is no pump's",
-        (lambda c: (_oy_ev.record_of(c).windows, c._immersion_active))(_oy_run(_oy_coord("oy-element"), hours=3, watts="9000")) == (0, True)
-        and _oy_ev.record_of(_oy_run(_oy_coord("oy-pump"), hours=3)).windows > 0)
+        (lambda c: (_oy_ev.record_of(c._learned).windows, c._immersion_active))(_oy_run(_oy_coord("oy-element"), hours=3, watts="9000")) == (0, True)
+        and _oy_ev.record_of(_oy_run(_oy_coord("oy-pump"._learned), hours=3)).windows > 0)
 _oy_saves, _oy_writer = [], _oy_coord("oy-save")
 
 
 async def _oy_save():
-    _oy_saves.append(_oy_ev.record_of(_oy_writer).windows)
+    _oy_saves.append(_oy_ev.record_of(_oy_writer._learned).windows)
 
 
 _oy_writer._learned.async_save = _oy_save
 _oy_run(_oy_writer, hours=6)
-R.check("each closed window is saved", set(range(1, _oy_ev.record_of(_oy_writer).windows + 1)) <= set(_oy_saves) and len(_oy_saves) > 1, f"{_oy_saves}")
+R.check("each closed window is saved", set(range(1, _oy_ev.record_of(_oy_writer._learned).windows + 1)) <= set(_oy_saves) and len(_oy_saves) > 1, f"{_oy_saves}")
 
 
 def _oy_restored(**extra):
@@ -12859,11 +12859,11 @@ R.check("a snapshot's hot-water profile and draws, price shape, comfort weight a
          list(_oy_snap._price_learner.model.days), _oy_snap._comfort_learner is _oy_held[2], _oy_snap._defrost is _oy_held[1]) == (True, False, [3, 1], False, False))
 R.check("a reading exactly a late hour's cycle after the last still pairs",
         len(_oy_ev.hourly_changes([(0.0, 1.0, 1.0), (_oy_ev.MAX_GAP_H, 2.0, 2.0)])[0]) == 1)
-_oy_live = _oy_ev.record_of(_oy_back)
+_oy_live = _oy_ev.record_of(_oy_back._learned)
 _oy_open = _oy_live._window = _oy_ev._Window(1.0, 30.0)
 _oy_back._learned._load_folds(_oy_saved)
 R.check("a restore into a live record keeps its open window and takes the stored position",
-        _oy_ev.record_of(_oy_back) is _oy_live and _oy_live._window is _oy_open and _oy_live.position == _oy_moved)
+        _oy_ev.record_of(_oy_back._learned) is _oy_live and _oy_live._window is _oy_open and _oy_live.position == _oy_moved)
 
 R.section("The setpoint sweep, on its own (#9)")
 
@@ -13022,10 +13022,10 @@ _oy_fmark = _oy_coord("oy-frost-mark")
 _oy_run(_oy_fmark, hours=3, before=lambda c, i: setattr(
     _oy_pa.state_for(c), "frost", _oy_fh.FrostRecord(ran_at=_oy_t0 + timedelta(minutes=30 * i - 10))))
 R.check("a frost-hold departure mark does not raise and refuses the emitter draw",
-        _oy_ev.record_of(_oy_fmark).windows == 0, f"windows={_oy_ev.record_of(_oy_fmark).windows}")
+        _oy_ev.record_of(_oy_fmark._learned).windows == 0, f"windows={_oy_ev.record_of(_oy_fmark._learned).windows}")
 
 _oy_unavail = _oy_run(_oy_coord("oy-buf-health"), hours=1)
-_oy_unavail_ev = _oy_ev.record_of(_oy_unavail)
+_oy_unavail_ev = _oy_ev.record_of(_oy_unavail._learned)
 _oy_unavail_ev._window = None
 _oy_unavail._input_health = _oy_inp.InputHealth(readings={
     **(_oy_unavail._input_health.readings if _oy_unavail._input_health else {}),
