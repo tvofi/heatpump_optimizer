@@ -2154,8 +2154,8 @@ async def page_save_table():
     writes what that row returns, nothing else (R11-AI-SETUP-ASSISTANT p1)."""
     R.section("options: every page's save is one row of the save table")
     saves = config_flow._SAVES
-    pages = {row.step for row in config_flow._OPTION_FIELDS} - {"modbus_prefill"}
-    R.check("the save table holds one row per registry page but the pre-fill page's own sequence",
+    pages = ({row.step for row in config_flow._OPTION_FIELDS} - {"modbus_prefill"}) | {"zone_groups"}
+    R.check("the save table holds one row per registry page but the pre-fill page's own sequence (plus zone_groups)",
             set(saves) == pages, f"extra={sorted(set(saves) - pages)} missing={sorted(pages - set(saves))}")
     calls = []
 
@@ -5632,7 +5632,7 @@ async def registry_drives_every_page():
         name[len("async_step_") :]
         for name in dir(Flow)
         if name.startswith("async_step_")
-    } - {"init", "back", *(n.step for n in config_flow._MENU_NODES
+    } - {"init", "back", "zone_group", *(n.step for n in config_flow._MENU_NODES
                           if isinstance(n, settings_index.Menu))}
     check(
         "registry",
@@ -5669,6 +5669,8 @@ async def registry_drives_every_page():
     transient["find_setting"] = {settings_index.FIND_FIELD}
     from heatpump_optimizer import assistant as _assistant_mod
     transient["assistant"] = {_assistant_mod.ANSWER_FIELD}
+    from heatpump_optimizer import zone_flow as _zone_flow_mod
+    transient["zone_groups"] = {_zone_flow_mod.FIELD_PICK}
     # The rest of that page's fields are not its own declarations but the
     # building pages': the questionnaire's one field list serves two flows by
     # design (``_questionnaire_fields``), and the two wood probes are the
@@ -6997,7 +6999,8 @@ _NOOP_ALT = {
 # by construction; config_flow.py is the writer under test; const.py names.
 # device_prefill.py reads no configuration: it is handed registry records, and
 # a key there is a role its tables resolve.
-_NOOP_STATIC_SKIP = ("config_flow.py", "const.py", "device_prefill.py", "diagnostics.py")
+# The zones page's submit lives in zone_flow.py, so it is skipped as a writer too.
+_NOOP_STATIC_SKIP = ("config_flow.py", "const.py", "device_prefill.py", "diagnostics.py", "zone_flow.py")
 
 
 def _noop_hass(now):
@@ -7432,15 +7435,22 @@ async def ordered_pairs_refuse_inversion():
                 seen.add((tag, step, low, high))
                 flow = fresh_flow() if tag == "config" else fresh_options()[0]
                 shown = await getattr(flow, f"async_step_{step}")(None)
-                posted = shown["data_schema"](_post_with(shown["data_schema"], {low: top, high: bottom}))
+                extra = {"zone_label": "Test"} if step == "zone_group" else {}
+                posted = shown["data_schema"](_post_with(shown["data_schema"], {low: top, high: bottom, **extra}))
                 result = await getattr(flow, f"async_step_{step}")(posted)
                 if not (shows(result, step) and result.get("errors")):
                     accepted.append(f"{tag}/{step} {low}={top} {high}={bottom}")
                 elif tag == "options":
                     # One submit finishes an options page; the config pages'
                     # codes are recovered by the walks that reach them.
-                    await recover(flow, step, {**shown["data_schema"](_untouched_post(shown["data_schema"])),
-                                               **SAVE_CLOSE})
+                    rest = (("zone_groups", {"zone_pick": "done", **SAVE_CLOSE}),) if step == "zone_group" else ()
+                    tail = {} if step == "zone_group" else SAVE_CLOSE
+                    await recover(flow, step, {**shown["data_schema"](_post_with(shown["data_schema"], extra)),
+                                               **tail}, rest)
+                elif step == "zone_group":
+                    # Finish the setup flow through dhw -> weather_sensitivity -> setup_overview.
+                    await recover(flow, step, shown["data_schema"](_post_with(shown["data_schema"], extra)),
+                                  (("zone_groups", {"zone_pick": "done"}), ("dhw", DHW_SCREEN_ANSWERS), *DHW_FINISH))
     check(
         "_census",
         "happy",
@@ -9887,7 +9897,11 @@ async def setup_widgets_are_the_registry_rows():
         for marker, widget in _schema_leaves(schema):
             key = str(marker)
             rows = [row for row in registry if row.key == key]
-            if isinstance(widget, config_flow.selector.EntitySelector):
+            if isinstance(widget, config_flow.selector.EntitySelector) and not (
+                step == "zone_group"
+                and key in {"zone_rooms", "zone_sensor", "zone_climate", "zone_valve"}
+            ):
+                # zone_group edits a repeating ZoneGroupSpec inside CONF_ZONE_GROUPS, not a flat registry key.
                 (pickers if rows else loose).add(key)
             if not rows:
                 continue
@@ -10747,9 +10761,9 @@ async def options_settings_index_generic():
                if any(r.step == p.step for r in config_flow._OPTION_FIELDS)]
     pages_without_rows = sorted({p.step for p in config_flow._OPTION_PAGES} - set(indexed))
     check("opt_all_settings", "happy",
-          "the pages with no registry row are the overview, Quick setup, assistant, reset, find and all_settings",
+          "the pages with no registry row are the overview, Quick setup, assistant, reset, find, all_settings and zone_groups",
           pages_without_rows == sorted(["setup_overview", "quick_setup", "assistant", "factory_reset",
-                                        "find_setting", "all_settings"]), str(pages_without_rows))
+                                        "find_setting", "all_settings", "zone_groups"]), str(pages_without_rows))
     transient = {"modbus_prefill": {config_flow._PREFILL_DEVICE}}
     mismatched, raised, text_off, find_off = {}, [], [], []
     for name, cfg in [*installs.items(), ("bare_options", None)]:
@@ -11748,7 +11762,7 @@ async def wizard_pages_keep_held_answers():
     for step in _HELD_PAGES:
         empty = await getattr(fresh_flow(), f"async_step_{step}")(None)
         widgets = {str(getattr(m, "schema", m)): w for m, w in _presented_fields(empty["data_schema"])}
-        shipped = {k: v for k, v in _shown_values(empty).items() if k not in ("two_zone", const.CONF_DHW_ENABLED)}
+        shipped = {k: v for k, v in _shown_values(empty).items() if k not in ("two_zone", "zone_editor", const.CONF_DHW_ENABLED)}
         held = {k: _another_value(k, v, widgets[k]) for k, v in shipped.items()}
         flow = fresh_flow(data=held)
         page = await getattr(flow, f"async_step_{step}")(None)
@@ -12105,6 +12119,7 @@ async def main() -> int:
     stored_options_of_the_wrong_type()
     await helper_boundaries()
     await options_room_source_steps()
+    await options_zone_groups_wizard()
 
     rendered, recovered = LEDGER.error_triples()
     residual = sorted(f"{k}/{s}/{c}" for k, s, c in rendered - recovered)
@@ -12217,6 +12232,109 @@ async def options_room_source_steps():
     check("opt_building", "happy", "changing an active room-source kind writes the new preset over a typed decay",
           data6.get(const.CONF_ROOM_SOURCE_A_DECAY_HOURS) == stove["decay_hours"] != 25.0
           and data6.get(const.CONF_ROOM_SOURCE_A_FIRING_KWH) == stove["firing_kwh"], str(data6))
+
+
+async def options_zone_groups_wizard():
+    """R13-NZONE-P6b: guided 1-room opt-in zone wizard (shadow-first, bypass, split, E8, C9, C3)."""
+    from heatpump_optimizer import zone_answers, zone_flow, zone_groups
+
+    # 1. Fresh unvalved house: newly bound climate defaults to Observe / Shadow ("monitor")
+    flow, entry, _ = fresh_options({const.CONF_ROOM_TEMPERATURE_ENTITIES: ["climate.living", "climate.bed"]})
+    await flow.async_step_zone_groups(None)
+    form = await flow.async_step_zone_groups({zone_flow.FIELD_PICK: zone_flow.PICK_ADD})
+    check("opt_zone_groups", "happy", "new zone defaults control_mode to Observe / Shadow (monitor)",
+          shows(form, "zone_group"), str(form))
+    await flow.async_step_zone_group({
+        zone_flow.FIELD_LABEL: "Living",
+        zone_flow.FIELD_ROOMS: ["climate.living"],
+        zone_flow.FIELD_EMITTER: "direct",
+        zone_flow.FIELD_AREA: 30.0,
+        zone_flow.FIELD_LOSS: 1.0,
+        zone_flow.FIELD_BYPASS: True,
+        zone_flow.FIELD_CONTROL_MODE: "monitor",
+    })
+    saved = await flow.async_step_zone_groups({zone_flow.FIELD_PICK: zone_flow.PICK_DONE, **SAVE_CLOSE})
+    zg = (saved.get("data") or {}).get(const.CONF_ZONE_GROUPS) or []
+    check("opt_zone_groups", "happy", "saving 1-room zone binds room climate in Observe / Shadow with bypass declared",
+          len(zg) == 1 and zg[0]["bypasses_valve"] is True
+          and zg[0]["actuation_slot"]["climate_entity"] == "climate.living"
+          and zg[0]["actuation_slot"]["control_mode"] == "monitor", str(zg))
+
+    # 2. Live graduation requires confirmation (E7), flow share or bypass (C9), and non-throttled plant (E8)
+    flow_unvalved, _, _ = fresh_options({const.CONF_ROOM_TEMPERATURE_ENTITIES: ["climate.study"]})
+    await flow_unvalved.async_step_zone_groups({zone_flow.FIELD_PICK: zone_flow.PICK_ADD})
+    err_c9 = await flow_unvalved.async_step_zone_group({
+        zone_flow.FIELD_LABEL: "Study", zone_flow.FIELD_ROOMS: ["climate.study"],
+        zone_flow.FIELD_CLIMATE: "climate.study", zone_flow.FIELD_CONTROL_MODE: "climate",
+        zone_flow.FIELD_FLOW_SHARE: 0.0, zone_flow.FIELD_GRADUATE: True,
+    })
+    err_e7 = await flow_unvalved.async_step_zone_group({
+        zone_flow.FIELD_LABEL: "Study", zone_flow.FIELD_ROOMS: ["climate.study"],
+        zone_flow.FIELD_CLIMATE: "climate.study", zone_flow.FIELD_CONTROL_MODE: "climate",
+        zone_flow.FIELD_FLOW_SHARE: 50.0, zone_flow.FIELD_GRADUATE: False,
+    })
+    await flow_unvalved.async_step_zone_group({
+        zone_flow.FIELD_LABEL: "Study", zone_flow.FIELD_ROOMS: ["climate.study"],
+        zone_flow.FIELD_CLIMATE: "climate.study", zone_flow.FIELD_CONTROL_MODE: "climate",
+        zone_flow.FIELD_FLOW_SHARE: 50.0, zone_flow.FIELD_GRADUATE: True,
+    })
+    live_res = await flow_unvalved.async_step_zone_groups({zone_flow.FIELD_PICK: zone_flow.PICK_DONE, **SAVE_CLOSE})
+    live_zg = (live_res.get("data") or {}).get(const.CONF_ZONE_GROUPS) or []
+    check("opt_zone_groups", "error", "C9 refuses Live mode without flow share or bypass; E7 requires graduation confirmation",
+          (err_c9.get("errors") or {}).get(zone_flow.FIELD_FLOW_SHARE) == "no_flow_share"
+          and (err_e7.get("errors") or {}).get(zone_flow.FIELD_GRADUATE) == "zone_graduate_confirm"
+          and live_zg[0]["actuation_slot"]["control_mode"] == "climate"
+          and live_zg[0]["actuation_slot"]["min_flow_share"] == 0.5,
+          f"c9={err_c9.get('errors')} e7={err_e7.get('errors')} saved={live_zg}")
+
+    # 3. E8 gates throttling-valve houses from Live mode
+    flow_valve, _, _ = fresh_options({
+        const.CONF_ROOM_TEMPERATURE_ENTITIES: ["climate.office"],
+        const.CONF_MIXING_VALVE_MODE: "manual",
+    })
+    await flow_valve.async_step_zone_groups({zone_flow.FIELD_PICK: zone_flow.PICK_ADD})
+    err_e8 = await flow_valve.async_step_zone_group({
+        zone_flow.FIELD_LABEL: "Office", zone_flow.FIELD_ROOMS: ["climate.office"],
+        zone_flow.FIELD_CLIMATE: "climate.office", zone_flow.FIELD_CONTROL_MODE: "climate",
+        zone_flow.FIELD_GRADUATE: True,
+    })
+    check("opt_zone_groups", "error", "E8 refuses Live mode behind a throttling mixing valve",
+          (err_e8.get("errors") or {}).get(zone_flow.FIELD_CONTROL_MODE) == "throttled_valve", str(err_e8.get("errors")))
+    await recover(flow_valve, "zone_group", {
+        zone_flow.FIELD_LABEL: "Office", zone_flow.FIELD_ROOMS: ["climate.office"],
+        zone_flow.FIELD_CLIMATE: "climate.office", zone_flow.FIELD_CONTROL_MODE: "monitor",
+    }, (("zone_groups", {zone_flow.FIELD_PICK: zone_flow.PICK_DONE, **SAVE_CLOSE}),))
+
+    # 4. Multi-room split keeps first group's id/history; stored "valve" preserved byte-for-byte; assistant never sets climate
+    split_in = (zone_answers.ZoneAnswer(label="Upstairs", rooms=("climate.a", "climate.b"), group_id="upstairs"),)
+    split_out = zone_answers.split_group_answers(split_in, 0)
+    valve_cfg = {
+        const.CONF_ROOM_TEMPERATURE_ENTITIES: ["sensor.bath"],
+        const.CONF_ZONE_GROUPS: zone_groups.serialize_zone_groups([
+            zone_groups.ZoneGroupSpec(
+                group_id="bath", label="Bath", rooms=("sensor.bath",),
+                actuation_slot=zone_groups.ZoneActuationSlot(valve_entity="number.bath_v", control_mode="valve", min_flow_share=0.2),
+            )
+        ]),
+    }
+    flow_keep, _, _ = fresh_options(valve_cfg)
+    await flow_keep.async_step_zone_groups({zone_flow.FIELD_PICK: "0"})
+    await flow_keep.async_step_zone_group({
+        zone_flow.FIELD_LABEL: "Bath", zone_flow.FIELD_ROOMS: ["sensor.bath"],
+        zone_flow.FIELD_VALVE: "number.bath_v", zone_flow.FIELD_CONTROL_MODE: "monitor",
+        zone_flow.FIELD_FLOW_SHARE: 20.0,
+    })
+    kept = ((await flow_keep.async_step_zone_groups({zone_flow.FIELD_PICK: zone_flow.PICK_DONE, **SAVE_CLOSE})).get("data") or {}).get(const.CONF_ZONE_GROUPS) or []
+    sugg = zone_answers.suggested_answers(
+        [{"label": "Living", "rooms": [1], "area_m2": 25, "climate_entity": "climate.a"}],
+        {const.CONF_ROOM_TEMPERATURE_ENTITIES: ["climate.a"]},
+    )
+    check("opt_zone_groups", "happy", "multi-room split keeps first id, valve slot preserved byte-for-byte, assistant stays monitor",
+          len(split_out) == 2 and split_out[0].group_id == "upstairs" and split_out[0].rooms == ("climate.a",)
+          and kept[0]["actuation_slot"]["control_mode"] == "valve"
+          and kept[0]["actuation_slot"]["valve_entity"] == "number.bath_v"
+          and sugg[0].control_mode == "monitor",
+          f"split={split_out} kept={kept} sugg={sugg}")
 
 
 sys.exit(asyncio.run(main()))

@@ -1202,6 +1202,43 @@ const STRINGS = {
     "editor.heat_space_help": "Electricity price divided by planned space-heating COP (per kWh of heat).",
     "editor.heat_dhw_help": "Electricity price divided by planned domestic hot water (DHW) COP (per kWh of heat).",
     "editor.heat_source_help": "Fuel cost of the second heat source per kWh of heat delivered.",
+    "rooms.title": "Room control",
+    "rooms.summary_shadow": "{n} shadow",
+    "rooms.summary_live": "{n} live",
+    "rooms.summary_override": "{n} override",
+    "rooms.summary_paused": "{n} paused",
+    "rooms.mode_shadow": "Shadow",
+    "rooms.mode_live": "Live",
+    "rooms.mode_monitor_only": "Monitor",
+    "rooms.bypass": "Bypass",
+    "rooms.state_watching": "Shadow",
+    "rooms.state_planned": "Live",
+    "rooms.state_person": "Override",
+    "rooms.state_paused": "Paused",
+    "rooms.desc_watching": "Measuring. Not controlled yet: {reason}",
+    "rooms.desc_watching_days": "Measuring ({days}/{window} days). Not controlled yet: {reason}",
+    "rooms.desc_planned": "Takes heat up to {c} °C",
+    "rooms.desc_person": "Set in the room to {c} °C until {time}",
+    "rooms.desc_paused": "Paused: {reason}",
+    "rooms.temps": "{temp} / {wanted} °C",
+    "rooms.chart_show": "Show ceiling on plan",
+    "rooms.chart_hide": "Hide ceiling on plan",
+    "rooms.ceiling_label": "{name} ceiling",
+    "rooms.reason_not_selected": "not enabled",
+    "rooms.reason_unsuitable": "thermostat unsuitable",
+    "rooms.reason_short_history": "too little history",
+    "rooms.reason_too_little_history": "too little history",
+    "rooms.reason_collinear": "follows another room",
+    "rooms.reason_minimum_flow": "minimum flow share needed",
+    "rooms.reason_no_flow_share": "minimum flow share needed",
+    "rooms.reason_pump_not_driven": "plan does not steer the pump",
+    "rooms.reason_no_gain": "no gain confirmed yet",
+    "rooms.reason_throttled_valve": "behind a throttling valve (E8)",
+    "rooms.reason_cooling": "cooling mode",
+    "rooms.reason_multi_room_group": "split group into single rooms",
+    "rooms.reason_monitor_only": "monitor only (valve, C3)",
+    "rooms.reason_silent": "thermostat or sensor silent",
+    "rooms.reason_off": "thermostat off",
   },
 
   sv: {
@@ -2304,6 +2341,43 @@ const STRINGS = {
     "editor.heat_space_help": "Elpris delat med planerad COP för uppvärmning (per kWh värme).",
     "editor.heat_dhw_help": "Elpris delat med planerad COP för varmvatten (per kWh värme).",
     "editor.heat_source_help": "Bränslekostnad för den externa värmekällan per levererad kWh värme.",
+    "rooms.title": "Rumsstyrning",
+    "rooms.summary_shadow": "{n} skugga",
+    "rooms.summary_live": "{n} live",
+    "rooms.summary_override": "{n} manuell",
+    "rooms.summary_paused": "{n} pausad",
+    "rooms.mode_shadow": "Skugga",
+    "rooms.mode_live": "Live",
+    "rooms.mode_monitor_only": "Bevaka",
+    "rooms.bypass": "Bypass",
+    "rooms.state_watching": "Skugga",
+    "rooms.state_planned": "Live",
+    "rooms.state_person": "Manuell",
+    "rooms.state_paused": "Pausad",
+    "rooms.desc_watching": "Mäter. Styrs inte ännu: {reason}",
+    "rooms.desc_watching_days": "Mäter ({days}/{window} dagar). Styrs inte ännu: {reason}",
+    "rooms.desc_planned": "Tar värme upp till {c} °C",
+    "rooms.desc_person": "Ändrad i rummet till {c} °C till {time}",
+    "rooms.desc_paused": "Pausad: {reason}",
+    "rooms.temps": "{temp} / {wanted} °C",
+    "rooms.chart_show": "Visa tak i plan",
+    "rooms.chart_hide": "Dölj tak i plan",
+    "rooms.ceiling_label": "{name} tak",
+    "rooms.reason_not_selected": "inte vald",
+    "rooms.reason_unsuitable": "olämplig termostat",
+    "rooms.reason_short_history": "för lite historik",
+    "rooms.reason_too_little_history": "för lite historik",
+    "rooms.reason_collinear": "följer ett annat rum",
+    "rooms.reason_minimum_flow": "flödesandel saknas",
+    "rooms.reason_no_flow_share": "flödesandel saknas",
+    "rooms.reason_pump_not_driven": "planen styr inte pumpen",
+    "rooms.reason_no_gain": "ingen vinst bekräftad ännu",
+    "rooms.reason_throttled_valve": "bakom strypande ventil (E8)",
+    "rooms.reason_cooling": "kylläge",
+    "rooms.reason_multi_room_group": "dela gruppen till enrum",
+    "rooms.reason_monitor_only": "endast bevakning (ventil, C3)",
+    "rooms.reason_silent": "tyst termostat eller givare",
+    "rooms.reason_off": "termostat av",
   },
 
   de: {
@@ -3226,6 +3300,43 @@ const STRINGS = {
     "editor.heat_space_help": "Strompreis geteilt durch den geplanten COP für Heizung (pro kWh Wärme).",
     "editor.heat_dhw_help": "Strompreis geteilt durch den geplanten COP für Warmwasser (pro kWh Wärme).",
     "editor.heat_source_help": "Brennstoffkosten der externen Wärmequelle pro gelieferter kWh Wärme.",
+    "rooms.title": "Raumsteuerung",
+    "rooms.summary_shadow": "{n} Schatten",
+    "rooms.summary_live": "{n} live",
+    "rooms.summary_override": "{n} manuell",
+    "rooms.summary_paused": "{n} pausiert",
+    "rooms.mode_shadow": "Schatten",
+    "rooms.mode_live": "Live",
+    "rooms.mode_monitor_only": "Beobachten",
+    "rooms.bypass": "Bypass",
+    "rooms.state_watching": "Schatten",
+    "rooms.state_planned": "Live",
+    "rooms.state_person": "Manuell",
+    "rooms.state_paused": "Pausiert",
+    "rooms.desc_watching": "Misst. Noch nicht geregelt: {reason}",
+    "rooms.desc_watching_days": "Misst ({days}/{window} Tage). Noch nicht geregelt: {reason}",
+    "rooms.desc_planned": "Nimmt Wärme bis {c} °C auf",
+    "rooms.desc_person": "Im Raum auf {c} °C bis {time} gestellt",
+    "rooms.desc_paused": "Pausiert: {reason}",
+    "rooms.temps": "{temp} / {wanted} °C",
+    "rooms.chart_show": "Grenze im Plan zeigen",
+    "rooms.chart_hide": "Grenze ausblenden",
+    "rooms.ceiling_label": "{name} Grenze",
+    "rooms.reason_not_selected": "nicht aktiviert",
+    "rooms.reason_unsuitable": "Thermostat ungeeignet",
+    "rooms.reason_short_history": "zu wenig Verlauf",
+    "rooms.reason_too_little_history": "zu wenig Verlauf",
+    "rooms.reason_collinear": "folgt anderem Raum",
+    "rooms.reason_minimum_flow": "Durchflussanteil fehlt",
+    "rooms.reason_no_flow_share": "Durchflussanteil fehlt",
+    "rooms.reason_pump_not_driven": "Plan steuert Pumpe nicht",
+    "rooms.reason_no_gain": "noch kein Vorteil bestätigt",
+    "rooms.reason_throttled_valve": "hinter Drosselmischer (E8)",
+    "rooms.reason_cooling": "Kühlmodus",
+    "rooms.reason_multi_room_group": "in Einzelräume aufteilen",
+    "rooms.reason_monitor_only": "nur Beobachtung (Ventil, C3)",
+    "rooms.reason_silent": "Thermostat oder Sensor stumm",
+    "rooms.reason_off": "Thermostat aus",
   },
 
   fi: {
@@ -4146,6 +4257,43 @@ const STRINGS = {
     "editor.heat_space_help": "Sähkön hinta jaettuna tilalämmityksen suunnitellulla COP-arvolla (per kWh lämpöä).",
     "editor.heat_dhw_help": "Sähkön hinta jaettuna käyttöveden suunnitellulla COP-arvolla (per kWh lämpöä).",
     "editor.heat_source_help": "Ulkoisen lämmönlähteen polttoainekustannus toimitettua lämmön kWh kohti.",
+    "rooms.title": "Huoneohjaus",
+    "rooms.summary_shadow": "{n} varjo",
+    "rooms.summary_live": "{n} live",
+    "rooms.summary_override": "{n} käsiohjaus",
+    "rooms.summary_paused": "{n} tauolla",
+    "rooms.mode_shadow": "Varjo",
+    "rooms.mode_live": "Live",
+    "rooms.mode_monitor_only": "Tarkkailu",
+    "rooms.bypass": "Ohitus",
+    "rooms.state_watching": "Varjo",
+    "rooms.state_planned": "Live",
+    "rooms.state_person": "Käsiohjaus",
+    "rooms.state_paused": "Tauolla",
+    "rooms.desc_watching": "Mittaa. Ei ohjata vielä: {reason}",
+    "rooms.desc_watching_days": "Mittaa ({days}/{window} pv). Ei ohjata vielä: {reason}",
+    "rooms.desc_planned": "Ottaa lämpöä enintään {c} °C",
+    "rooms.desc_person": "Asetettu huoneessa {c} °C asti {time}",
+    "rooms.desc_paused": "Tauolla: {reason}",
+    "rooms.temps": "{temp} / {wanted} °C",
+    "rooms.chart_show": "Näytä yläraja kaaviossa",
+    "rooms.chart_hide": "Piilota yläraja",
+    "rooms.ceiling_label": "{name} yläraja",
+    "rooms.reason_not_selected": "ei käytössä",
+    "rooms.reason_unsuitable": "termostaatti ei sovi",
+    "rooms.reason_short_history": "liian vähän historiaa",
+    "rooms.reason_too_little_history": "liian vähän historiaa",
+    "rooms.reason_collinear": "seuraa toista huonetta",
+    "rooms.reason_minimum_flow": "virtausosuus puuttuu",
+    "rooms.reason_no_flow_share": "virtausosuus puuttuu",
+    "rooms.reason_pump_not_driven": "suunnitelma ei ohjaa pumppua",
+    "rooms.reason_no_gain": "hyötyä ei vielä vahvistettu",
+    "rooms.reason_throttled_valve": "sekoitusventtiilin takana (E8)",
+    "rooms.reason_cooling": "jäähdytystila",
+    "rooms.reason_multi_room_group": "jaa yhden huoneen ryhmiin",
+    "rooms.reason_monitor_only": "vain tarkkailu (venttiili, C3)",
+    "rooms.reason_silent": "termostaatti tai anturi mykkä",
+    "rooms.reason_off": "termostaatti pois",
   },
 
   nb: {
@@ -5066,6 +5214,43 @@ const STRINGS = {
     "editor.heat_space_help": "Strømpris delt på planlagt COP for romoppvarming (per kWh varme).",
     "editor.heat_dhw_help": "Strømpris delt på planlagt COP for varmtvann (per kWh varme).",
     "editor.heat_source_help": "Brenselkostnad for den eksterne varmekilden per levert kWh varme.",
+    "rooms.title": "Romstyring",
+    "rooms.summary_shadow": "{n} skygge",
+    "rooms.summary_live": "{n} live",
+    "rooms.summary_override": "{n} manuell",
+    "rooms.summary_paused": "{n} pauset",
+    "rooms.mode_shadow": "Skygge",
+    "rooms.mode_live": "Live",
+    "rooms.mode_monitor_only": "Overvåk",
+    "rooms.bypass": "Bypass",
+    "rooms.state_watching": "Skygge",
+    "rooms.state_planned": "Live",
+    "rooms.state_person": "Manuell",
+    "rooms.state_paused": "Pauset",
+    "rooms.desc_watching": "Måler. Ikke styrt ennå: {reason}",
+    "rooms.desc_watching_days": "Måler ({days}/{window} dager). Ikke styrt ennå: {reason}",
+    "rooms.desc_planned": "Tar varme opp til {c} °C",
+    "rooms.desc_person": "Satt i rommet til {c} °C til {time}",
+    "rooms.desc_paused": "Pauset: {reason}",
+    "rooms.temps": "{temp} / {wanted} °C",
+    "rooms.chart_show": "Vis tak i plan",
+    "rooms.chart_hide": "Skjul tak i plan",
+    "rooms.ceiling_label": "{name} tak",
+    "rooms.reason_not_selected": "ikke aktivert",
+    "rooms.reason_unsuitable": "termostat uegnet",
+    "rooms.reason_short_history": "for lite historikk",
+    "rooms.reason_too_little_history": "for lite historikk",
+    "rooms.reason_collinear": "følger et annet rom",
+    "rooms.reason_minimum_flow": "strømningsandel mangler",
+    "rooms.reason_no_flow_share": "strømningsandel mangler",
+    "rooms.reason_pump_not_driven": "planen styrer ikke pumpen",
+    "rooms.reason_no_gain": "ingen gevinst bekreftet ennå",
+    "rooms.reason_throttled_valve": "bak blandeventil (E8)",
+    "rooms.reason_cooling": "kjølemodus",
+    "rooms.reason_multi_room_group": "del opp i enkeltrom",
+    "rooms.reason_monitor_only": "kun overvåking (ventil, C3)",
+    "rooms.reason_silent": "termostat eller sensor stille",
+    "rooms.reason_off": "termostat av",
   },
 
   da: {
@@ -5986,6 +6171,43 @@ const STRINGS = {
     "editor.heat_space_help": "Elpris divideret med planlagt COP for rumopvarmning (pr. kWh varme).",
     "editor.heat_dhw_help": "Elpris divideret med planlagt COP for varmt brugsvand (pr. kWh varme).",
     "editor.heat_source_help": "Brændselsomkostning for den eksterne varmekilde pr. leveret kWh varme.",
+    "rooms.title": "Rumstyring",
+    "rooms.summary_shadow": "{n} skygge",
+    "rooms.summary_live": "{n} live",
+    "rooms.summary_override": "{n} manuel",
+    "rooms.summary_paused": "{n} sat på pause",
+    "rooms.mode_shadow": "Skygge",
+    "rooms.mode_live": "Live",
+    "rooms.mode_monitor_only": "Overvåg",
+    "rooms.bypass": "Bypass",
+    "rooms.state_watching": "Skygge",
+    "rooms.state_planned": "Live",
+    "rooms.state_person": "Manuel",
+    "rooms.state_paused": "Pause",
+    "rooms.desc_watching": "Måler. Styres ikke endnu: {reason}",
+    "rooms.desc_watching_days": "Måler ({days}/{window} dage). Styres ikke endnu: {reason}",
+    "rooms.desc_planned": "Tager varme op til {c} °C",
+    "rooms.desc_person": "Sat i rummet til {c} °C indtil {time}",
+    "rooms.desc_paused": "Sat på pause: {reason}",
+    "rooms.temps": "{temp} / {wanted} °C",
+    "rooms.chart_show": "Vis loft i plan",
+    "rooms.chart_hide": "Skjul loft i plan",
+    "rooms.ceiling_label": "{name} loft",
+    "rooms.reason_not_selected": "ikke aktiveret",
+    "rooms.reason_unsuitable": "termostat uegnet",
+    "rooms.reason_short_history": "for lidt historik",
+    "rooms.reason_too_little_history": "for lidt historik",
+    "rooms.reason_collinear": "følger et andet rum",
+    "rooms.reason_minimum_flow": "flowandel mangler",
+    "rooms.reason_no_flow_share": "flowandel mangler",
+    "rooms.reason_pump_not_driven": "planen styrer ikke pumpen",
+    "rooms.reason_no_gain": "ingen gevinst bekræftet endnu",
+    "rooms.reason_throttled_valve": "bag blandeventil (E8)",
+    "rooms.reason_cooling": "køletilstand",
+    "rooms.reason_multi_room_group": "opdel i enkeltrum",
+    "rooms.reason_monitor_only": "kun overvågning (ventil, C3)",
+    "rooms.reason_silent": "termostat eller sensor tavs",
+    "rooms.reason_off": "termostat slukket",
   },
 };
 
@@ -12760,6 +12982,24 @@ function renderChart(frame, opts) {
     }
   }
 
+  const zc = opts.zoneCeiling;
+  const tempPanel = panelOf("temp");
+  if (zc && axes.temp && tempPanel) {
+    const pts = (zc.points || [])
+      .map((pt) => ({ t: parseStamp(pt), v: readNumber(pt.v) }))
+      .filter((pt) => pt.t !== null && pt.v !== null && pt.t >= windowStart && pt.t <= windowEnd)
+      .map((pt) => ({ x: scaleX(pt.t), y: scaleY(pt.v, "temp") }));
+    if (pts.length > 0) {
+      const stroke = "var(--hpo-accent, #026aa8)";
+      if (pts.length > 1) {
+        parts.push(`<path class="zone-ceiling" data-zone="${esc(zc.id)}" pointer-events="none" d="${steppedLine(pts)}" fill="none" stroke="${stroke}" stroke-width="1.6" stroke-dasharray="5 3"/>`);
+      }
+      const last = pts[pts.length - 1];
+      const ly = Math.max(tempPanel.top + font, Math.min(tempPanel.bottom - 4, last.y - 4));
+      parts.push(`<text class="zone-ceiling-label" x="${Math.min(plotR - 4, last.x).toFixed(1)}" y="${ly.toFixed(1)}" font-size="${font}" text-anchor="end" fill="${stroke}">${esc(L("rooms.ceiling_label", { name: zc.label }))}</text>`);
+    }
+  }
+
   // The lane labels go on AFTER the series (R4-D4-01, #935): the lanes'
   // own group is painted before them, so a label drawn there sat under
   // whatever bar the plot drew through the strip and took its contrast
@@ -15101,6 +15341,7 @@ function healthSignature(plan, minute) {
     sig(plan.statEntity("_last_optimization")), sig(plan.statEntity("_next_optimization")),
     ...HEALTH_WAITING.map(([, sfx]) => sig(plan.statEntity(sfx))),
     sig(plan.statEntity(HEALTH_MODEL_SUFFIX)),
+    JSON.stringify(zoneControlRows(plan)),
     minute ? Math.floor(minute / 60000) : 0].join("|");
 }
 
@@ -15521,6 +15762,120 @@ function healthDebugHtml(host) {
 // Scoped to the page that draws it, like RECEIPT_CSS: the card's shared style
 // block and every other page's markup stay as they were. The inputs span the
 // page in as many columns as fit (owner, item 2).
+const ZONE_CONTROL_CSS = `.zc-head {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 12px 0 6px;
+}
+.zc-head .health-h { margin: 0; }
+.zc-summary { display: flex; flex-wrap: wrap; gap: 6px; }
+.zc-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(17em, 1fr)); gap: 8px;
+}
+.zc-card {
+  display: flex; flex-direction: column; gap: 4px; padding: 8px 10px;
+  border: 1px solid var(--divider-color, rgba(0,0,0,.12)); border-radius: 8px;
+  background: var(--hpo-surface-2, #f7f9fb); min-width: 0; overflow-wrap: anywhere;
+}
+.zc-top, .zc-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; }
+.zc-name { font-weight: 600; font-size: var(--hpo-text-sm, 13px); color: var(--hpo-ink, #212121); }
+.zc-badges { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.zc-tag {
+  font-size: var(--hpo-text-xs, 11px); color: var(--hpo-ink-2, #555555);
+  border: 1px solid var(--divider-color, rgba(0,0,0,.16)); border-radius: 999px; padding: 1px 6px;
+}
+.zc-detail { font-size: var(--hpo-text-xs, 12px); color: var(--hpo-ink-2, #555555); line-height: 1.35; }
+.zc-temps { font-size: var(--hpo-text-xs, 12px); font-variant-numeric: tabular-nums; color: var(--hpo-ink, #212121); }
+.zc-card .fact-act { align-self: flex-start; margin-top: 2px; }`;
+
+const ZONE_TONE = { watching: "accent", planned: "ok", person: "warn", paused: "crit" };
+
+function zoneControlRows(plan) {
+  const raw = plan.attrRaw("zones", null);
+  return Array.isArray(raw) ? raw.filter((z) => z && z.control && typeof z.control === "object") : [];
+}
+
+function zoneReasonText(code) {
+  const key = `rooms.reason_${code || "not_selected"}`;
+  return STRINGS.en[key] !== undefined ? L(key) : String(code || "");
+}
+
+function zoneControlSentence(c) {
+  const st = c.state;
+  const reason = zoneReasonText(c.reason);
+  if (st === "planned") {
+    const ceil = readNumber(c.ceiling_c);
+    return ceil !== null ? L("rooms.desc_planned", { c: ceil.toFixed(1) }) : L("rooms.state_planned");
+  }
+  if (st === "person") {
+    const cmd = readNumber(c.command_c) ?? readNumber(c.wanted_c);
+    const until = expiryText(c.person_until) || "—";
+    return L("rooms.desc_person", { c: cmd !== null ? cmd.toFixed(1) : "—", time: until });
+  }
+  if (st === "paused") return L("rooms.desc_paused", { reason });
+  const days = readNumber(c.days);
+  if (days !== null) {
+    return L("rooms.desc_watching_days", {
+      days: Math.round(days), window: Math.round(readNumber(c.window_days) ?? 10), reason,
+    });
+  }
+  return L("rooms.desc_watching", { reason });
+}
+
+function zoneControlHtml(host) {
+  const rows = zoneControlRows(host.plan);
+  if (!rows.length) return "";
+  const counts = { watching: 0, planned: 0, person: 0, paused: 0 };
+  for (const z of rows) {
+    const st = z.control.state;
+    if (st in counts) counts[st] += 1;
+  }
+  const summary = [
+    ["watching", "accent", "rooms.summary_shadow"],
+    ["planned", "ok", "rooms.summary_live"],
+    ["person", "warn", "rooms.summary_override"],
+    ["paused", "crit", "rooms.summary_paused"],
+  ].filter(([k]) => counts[k] > 0)
+    .map(([k, tone, key]) => `<span class="status-pill tone-${tone}">${esc(L(key, { n: counts[k] }))}</span>`).join("");
+  const cards = rows.map((z) => {
+    const c = z.control;
+    const id = String(z.group_id || z.label || "");
+    const label = String(z.label || id);
+    const st = c.state in ZONE_TONE ? c.state : "watching";
+    const mode = c.mode === "monitor_only" ? "monitor_only" : (st === "watching" ? "shadow" : (c.mode === "shadow" ? "shadow" : "live"));
+    const temp = readNumber(z.temp_c);
+    const wanted = readNumber(c.wanted_c);
+    const temps = L("rooms.temps", {
+      temp: temp !== null ? temp.toFixed(1) : "—",
+      wanted: wanted !== null ? wanted.toFixed(1) : "—",
+    });
+    const hasChart = Array.isArray(c.ceiling_schedule) && c.ceiling_schedule.length > 0;
+    const picked = host._pickedZone === id;
+    const bypass = z.bypasses_valve ? `<span class="zc-tag">${esc(L("rooms.bypass"))}</span>` : "";
+    const btn = hasChart
+      ? `<button type="button" class="fact-act" data-act="pick_zone_chart" data-zone="${esc(id)}" aria-pressed="${picked}">${esc(L(picked ? "rooms.chart_hide" : "rooms.chart_show"))}</button>`
+      : "";
+    const modeTag = (mode === "monitor_only" || (mode === "live" && st !== "planned") || (mode === "shadow" && st !== "watching"))
+      ? `<span class="zc-tag">${esc(L(`rooms.mode_${mode}`))}</span>`
+      : "";
+    return `<div class="zc-card" data-zone-row="${esc(id)}" data-state="${st}" data-mode="${mode}">` +
+      `<div class="zc-top"><span class="zc-name">${esc(label)}</span>` +
+      `<span class="zc-badges">${bypass}${modeTag}` +
+      `<span class="status-pill tone-${ZONE_TONE[st]}">${esc(L(`rooms.state_${st}`))}</span></span></div>` +
+      `<div class="zc-meta"><span class="zc-temps">${esc(temps)}</span></div>` +
+      `<span class="zc-detail">${esc(zoneControlSentence(c))}</span>${btn}</div>`;
+  }).join("");
+  return `<style>${ZONE_CONTROL_CSS}</style><section class="zone-control" data-zone-count="${rows.length}">` +
+    `<div class="zc-head"><h3 class="health-h">${esc(L("rooms.title"))}</h3><div class="zc-summary">${summary}</div></div>` +
+    `<div class="zc-grid">${cards}</div></section>`;
+}
+
+function pickedZoneCeiling(host) {
+  const id = host._pickedZone;
+  if (!id) return null;
+  const hit = zoneControlRows(host.plan).find((z) => String(z.group_id || z.label || "") === id);
+  if (!hit || !Array.isArray(hit.control.ceiling_schedule) || !hit.control.ceiling_schedule.length) return null;
+  return { id, label: String(hit.label || id), points: hit.control.ceiling_schedule };
+}
+
 const HEALTH_CSS = `.health-inputs {
   display: grid; grid-template-columns: repeat(auto-fill, minmax(18em, 1fr)); gap: 0 12px;
 }`;
@@ -15533,7 +15888,7 @@ function healthPageHtml(host) {
       <div class="health-col">${healthLearningHtml(plan)}</div>
     </div>
     ${healthInputsHtml(plan)}
-    ${healthModelHtml(plan)}
+    ${healthModelHtml(plan)}${zoneControlHtml(host)}
     <div class="health-row health-support"><span class="fact-text">${esc(L("health.support_title"))}
       <span class="fact-sub">${esc(L("health.support_detail"))}</span></span>
       <button type="button" class="fact-act" data-act="diagnostics">${esc(L("health.act_diagnostics"))}</button></div>
@@ -16111,6 +16466,11 @@ function attachAdvisorInbox(host, root) {
       return;
     } else if (act === "diagnostics") {
       await downloadDiagnostics(host);
+      return;
+    } else if (act === "pick_zone_chart") {
+      const zid = btn.dataset.zone || "";
+      host._pickedZone = host._pickedZone === zid ? null : zid;
+      host._render();
       return;
     } else if (act === "debug_start") {
       // A finished collection is discarded by a start: the first press only
@@ -23128,6 +23488,7 @@ class HeatpumpOptimizerCard extends PlanCard {
       expanded,
       spaceBlocked,
       nowTemp,
+      zoneCeiling: pickedZoneCeiling(this),
       // Recorded as it is read, so `_refitCharts` can compare what
       // this render assumed against what the browser then did (D4-01).
       measuredWidth: () => {

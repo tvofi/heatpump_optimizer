@@ -175,7 +175,8 @@
           "window_area": "Fönsteryta mot solen",
           "solar_orientation_factor": "Solorientering (1.0=full söder)",
           "solar_heat_gain_coefficient": "Hur mycket solljus fönstren släpper in",
-          "two_zone": "Huset har två zoner (två våningar som värms separat)"
+          "two_zone": "Huset har två zoner (två våningar som värms separat)",
+          "zone_editor": "Konfigurera zongrupper och rumstermostater"
         },
         "data_description": {
           "upper_floor_thermal_mass": "Endast tvåzonssystem. Värme som lagras per grad i det radiatorvärmda övre planet. Oftast mycket lägre än plattan, så zonen reagerar snabbare.",
@@ -188,7 +189,8 @@
           "window_area": "Kvadratmeter glas som får direkt sol. Används för att förutse gratis solvärme.",
           "solar_orientation_factor": "Hur väl fönstren möter solen över dagen. 1,0 passar mest södervända fönster; sänk för öster- eller västerläge som bara får sol en del av dagen.",
           "solar_heat_gain_coefficient": "0,6 är typiskt för modern treglasruta. Högre värde ger mer gratis värme soliga dagar.",
-          "two_zone": "På: tvåzonsmodellen används och zonfälten nedan gäller. Av: huset modelleras som en zon oavsett fälten nedan."
+          "two_zone": "På: tvåzonsmodellen används och zonfälten nedan gäller. Av: huset modelleras som en zon oavsett fälten nedan.",
+          "zone_editor": "Öppna den guidade zongruppsredigeraren efter detta steg. Nya termostater startar i Observera / Skugga (E7)."
         }
       },
       "dhw": {
@@ -436,6 +438,58 @@
           "assistant_notes": "Fritext som läggs till i prompten ovan, till exempel våningar, uppvärmd yta, värmeavgivare. Sparas inte.",
           "ai_task_entity": "Home Assistant skickar texten som visas här och beskrivningen du skriver till den AI Task-entitet du väljer; dess leverantör, eller din egen lokala modell, tar emot den och tillämpar sin egen lagringstid. Lämna tomt för att gå tillbaka."
         }
+      },
+      "zone_groups": {
+        "title": "Zongrupper",
+        "description": "Dela upp huset i termiska zoner eller enskilda rum. Nya termostater startar i läget Observera / Skugga (E7: 7 av 10 dagar med bekräftad vinst före skrivningar).\n\n{zones}\n\nSparade zongrupper ersätter valet för en eller två zoner. Ta bort alla för att återgå.",
+        "data": {
+          "room_temperature_entities": "Rumstermometrar",
+          "zone_pick": "Vad härnäst?"
+        },
+        "data_description": {
+          "room_temperature_entities": "Rumsgivare eller termostater som kan tilldelas zoner.",
+          "zone_pick": "Välj en zon att ändra, lägg till en ny, spara alla eller ta bort alla."
+        }
+      },
+      "zone_group": {
+        "title": "En zon",
+        "description": "{control_note}",
+        "data": {
+          "zone_label": "Zonnamn",
+          "zone_rooms": "Rum i zonen",
+          "zone_emitter": "Värmegivare",
+          "zone_area_m2": "Golvyta",
+          "zone_loss_factor": "Relativ värmeförlust",
+          "zone_day_c": "Dagtemperatur",
+          "zone_night_c": "Nattemperatur",
+          "zone_sensor": "Rumstemperaturgivare",
+          "zone_bypasses_valve": "Bypass-slinga (förbi shuntventil)",
+          "zone_climate": "Rumstermostat (climate-entitet)",
+          "zone_valve": "Ventilställdon (number eller switch)",
+          "zone_control_mode": "Styrningsläge",
+          "zone_min_flow_share_pct": "Andel av pumpens minimiflöde",
+          "zone_graduate_live": "Bekräfta övergång till Live-läge",
+          "zone_split": "Dela till enrumsgrupper",
+          "zone_remove": "Ta bort zonen"
+        },
+        "data_description": {
+          "zone_label": "Kort namn på kortet och i diagnostik (maskas vid export).",
+          "zone_rooms": "Välj ett rum för termostatstyrning eller flera för en passiv zon.",
+          "zone_emitter": "Radiatorer svarar snabbt; golvvärme lagrar värme. Ingen betyder uppvärmd via grannrum.",
+          "zone_area_m2": "Endast proportionerna mellan zonerna spelar roll.",
+          "zone_loss_factor": "1,0 är genomsnitt; högre för utsatta hörn eller äldre fönster.",
+          "zone_day_c": "Lämna tomt för att följa husets dagmål.",
+          "zone_night_c": "Lämna tomt för att följa husets nattmål.",
+          "zone_sensor": "Valfri separat temperaturgivare för rummet.",
+          "zone_bypasses_valve": "Markera kretsen som bypass utanför shuntventilen (nekat med vedtank).",
+          "zone_climate": "Termostat för C3-säker takstyrning.",
+          "zone_valve": "Lagras som Observera / Skugga tills fail-open-ventil är godkänd (C3).",
+          "zone_control_mode": "Standard är Observera / Skugga (inga skrivningar). Live kräver 1-rumsgrupp, E8 och C9.",
+          "zone_min_flow_share_pct": "Krävs utan ackumulatortank och bypass (C9).",
+          "zone_graduate_live": "Bekräfta byte från Observera / Skugga (E7: 7 av 10 dagar) till Live.",
+          "zone_split": "Delar gruppen i enrumsgrupper; första rummet behåller id och historik.",
+          "zone_remove": "Ta bort zonen ur utkastet."
+        }
       }
     },
     "error": {
@@ -469,7 +523,26 @@
       "assistant_bad_format": "Svaret kunde inte tolkas som ett hpo-suggest/1 JSON-objekt. Klistra in assistentens JSON-svar och försök igen, eller lämna fältet tomt för att gå tillbaka.",
       "assistant_too_many": "Svaret innehåller fler än 12 poster. Be assistenten om högst 12 inställningar och klistra in igen.",
       "assistant_ai_task_unavailable": "Ingen AI Task-entitet som kan generera data är tillgänglig. Välj en annan entitet eller använd kopiera-och-klistra-assistenten.",
-      "assistant_ai_task_failed": "AI Task-entiteten returnerade inget användbart svar inom 60 sekunder. Försök igen, eller använd kopiera-och-klistra-assistenten."
+      "assistant_ai_task_failed": "AI Task-entiteten returnerade inget användbart svar inom 60 sekunder. Försök igen, eller använd kopiera-och-klistra-assistenten.",
+      "zone_groups_refused": "Zongrupperna kunde inte sparas.",
+      "zone_label_needed": "Ange ett zonnamn.",
+      "zone_label_too_long": "Högst 40 tecken.",
+      "zone_label_taken": "Namnet används redan.",
+      "zone_room_taken": "Ett av rummen tillhör redan en annan zon.",
+      "zone_target_needed": "Ange dagmål för zon utan värmegivare.",
+      "zone_night_needs_day": "Ange dagmål före nattmål.",
+      "zone_night_above_day": "Nattmål får inte överstiga dagmål.",
+      "zone_bypass_wood_tank": "Bypass-slinga tillåts inte med vedtank.",
+      "zone_flow_share_range": "Flödesandel måste vara 0–100 %.",
+      "zone_climate_forbidden": "Entiteten styrs redan av värmepump eller ventil.",
+      "zone_climate_taken": "Termostaten används redan.",
+      "zone_climate_needed": "Välj en climate-termostat för Live-läge.",
+      "zone_valve_forbidden": "Entiteten styrs redan av värmepump eller ventil.",
+      "zone_valve_taken": "Ventilställdonet används redan.",
+      "multi_room_group": "Dela gruppen i enrumsgrupper före Live-styrning.",
+      "throttled_valve": "Live-styrning blockeras bakom strypande shuntventil (E8).",
+      "no_flow_share": "Ange flödesandel > 0 % eller bypass-slinga (C9).",
+      "zone_graduate_confirm": "Bekräfta övergången till Live-läge (E7)."
     },
     "abort": {
       "already_configured": "Den här integrationen är redan konfigurerad.",
@@ -829,6 +902,7 @@
         "menu_options": {
           "thermal_model": "Termisk modell (expert)",
           "thermal_model_zones": "Tvåzonsmodell",
+          "zone_groups": "Zongrupper",
           "back": "Tillbaka"
         }
       },
@@ -2178,6 +2252,58 @@
           "internal_gains_learning_enabled": "Människor, matlagning och apparater värmer huset i en dygnsrytm som den platta konstanten inte ser. Detta lär en timprofil ur mörkertimmarnas prognosfel, begränsad mellan 0 och 3 gånger det konfigurerade värdet utan återdragning mot det.",
           "curve_learning_enabled": "De flesta värmekurvor ställdes in en gång, försiktigt, av en installatör som aldrig kom tillbaka. Detta lär en stående korrigering ur dagar som höll komforten med marginal — kryper svalare med högst sex tiondels grad per vecka, och återgår omedelbart till installatörens kurva vid varje komfortmiss. Den kan bara kyla en för het kurva, aldrig värma."
         }
+      },
+      "zone_groups": {
+        "title": "Zongrupper",
+        "description": "Konfigurera termiska zoner och valfria 1-rums termostatkopplingar. Nya termostater startar i Observera / Skugga (E7).\n\n{zones}\n\nSparade zongrupper ersätter valet för en eller två zoner. Ta bort alla för att återgå.",
+        "data": {
+          "zone_pick": "Vad härnäst?",
+          "after_save": "Efter sparande"
+        },
+        "data_description": {
+          "zone_pick": "Välj en zon att ändra, lägg till en ny, spara alla eller ta bort alla.",
+          "after_save": "Sparandet slår igenom direkt; detta val avgör vart dialogen går näst."
+        }
+      },
+      "zone_group": {
+        "title": "En zon",
+        "description": "{control_note}",
+        "data": {
+          "zone_label": "Zonnamn",
+          "zone_rooms": "Rum i zonen",
+          "zone_emitter": "Värmegivare",
+          "zone_area_m2": "Golvyta",
+          "zone_loss_factor": "Relativ värmeförlust",
+          "zone_day_c": "Dagtemperatur",
+          "zone_night_c": "Nattemperatur",
+          "zone_sensor": "Rumstemperaturgivare",
+          "zone_bypasses_valve": "Bypass-slinga (förbi shuntventil)",
+          "zone_climate": "Rumstermostat (climate-entitet)",
+          "zone_valve": "Ventilställdon (number eller switch)",
+          "zone_control_mode": "Styrningsläge",
+          "zone_min_flow_share_pct": "Andel av pumpens minimiflöde",
+          "zone_graduate_live": "Bekräfta övergång till Live-läge",
+          "zone_split": "Dela till enrumsgrupper",
+          "zone_remove": "Ta bort zonen"
+        },
+        "data_description": {
+          "zone_label": "Kort namn på kortet och i diagnostik (maskas vid export).",
+          "zone_rooms": "Välj ett rum för termostatstyrning eller flera för en passiv zon.",
+          "zone_emitter": "Radiatorer svarar snabbt; golvvärme lagrar värme. Ingen betyder uppvärmd via grannrum.",
+          "zone_area_m2": "Endast proportionerna mellan zonerna spelar roll.",
+          "zone_loss_factor": "1,0 är genomsnitt; högre för utsatta hörn eller äldre fönster.",
+          "zone_day_c": "Lämna tomt för att följa husets dagmål.",
+          "zone_night_c": "Lämna tomt för att följa husets nattmål.",
+          "zone_sensor": "Valfri separat temperaturgivare för rummet.",
+          "zone_bypasses_valve": "Markera kretsen som bypass utanför shuntventilen (nekat med vedtank).",
+          "zone_climate": "Termostat för C3-säker takstyrning.",
+          "zone_valve": "Lagras som Observera / Skugga tills fail-open-ventil är godkänd (C3).",
+          "zone_control_mode": "Standard är Observera / Skugga (inga skrivningar). Live kräver 1-rumsgrupp, E8 och C9.",
+          "zone_min_flow_share_pct": "Krävs utan ackumulatortank och bypass (C9).",
+          "zone_graduate_live": "Bekräfta byte från Observera / Skugga (E7: 7 av 10 dagar) till Live.",
+          "zone_split": "Delar gruppen i enrumsgrupper; första rummet behåller id och historik.",
+          "zone_remove": "Ta bort zonen ur utkastet."
+        }
       }
     },
     "error": {
@@ -2258,7 +2384,26 @@
       "assistant_ai_task_unavailable": "Ingen AI Task-entitet som kan generera data är tillgänglig. Välj en annan entitet eller använd kopiera-och-klistra-assistenten.",
       "assistant_ai_task_failed": "AI Task-entiteten returnerade inget användbart svar inom 60 sekunder. Försök igen, eller använd kopiera-och-klistra-assistenten.",
       "assistant_no_source": "Klistra in assistentens svar eller välj en AI Task-entitet och skicka sedan.",
-      "combi_store_max_below_dhw": "Ackumulatortankens högsta temperatur kan inte vara lägre än varmvattnets börvärde på en kombitank."
+      "combi_store_max_below_dhw": "Ackumulatortankens högsta temperatur kan inte vara lägre än varmvattnets börvärde på en kombitank.",
+      "zone_groups_refused": "Zongrupperna kunde inte sparas.",
+      "zone_label_needed": "Ange ett zonnamn.",
+      "zone_label_too_long": "Högst 40 tecken.",
+      "zone_label_taken": "Namnet används redan.",
+      "zone_room_taken": "Ett av rummen tillhör redan en annan zon.",
+      "zone_target_needed": "Ange dagmål för zon utan värmegivare.",
+      "zone_night_needs_day": "Ange dagmål före nattmål.",
+      "zone_night_above_day": "Nattmål får inte överstiga dagmål.",
+      "zone_bypass_wood_tank": "Bypass-slinga tillåts inte med vedtank.",
+      "zone_flow_share_range": "Flödesandel måste vara 0–100 %.",
+      "zone_climate_forbidden": "Entiteten styrs redan av värmepump eller ventil.",
+      "zone_climate_taken": "Termostaten används redan.",
+      "zone_climate_needed": "Välj en climate-termostat för Live-läge.",
+      "zone_valve_forbidden": "Entiteten styrs redan av värmepump eller ventil.",
+      "zone_valve_taken": "Ventilställdonet används redan.",
+      "multi_room_group": "Dela gruppen i enrumsgrupper före Live-styrning.",
+      "throttled_valve": "Live-styrning blockeras bakom strypande shuntventil (E8).",
+      "no_flow_share": "Ange flödesandel > 0 % eller bypass-slinga (C9).",
+      "zone_graduate_confirm": "Bekräfta övergången till Live-läge (E7)."
     },
     "abort": {
       "already_configured": "En annan post använder redan den här priskällan med de här enheterna, så inget sparades. Ändra den posten eller välj andra enheter här.",
@@ -2482,6 +2627,19 @@
         "layered": "Ja, varmvatten överst och värmevatten under",
         "uniform": "Ingen tydlig skillnad",
         "tank_in_tank": "Det är en tank-i-tank: en mindre varmvattentank inuti den större"
+      }
+    },
+    "zone_emitter": {
+      "options": {
+        "direct": "Radiatorer",
+        "slab": "Golvvärmeslinga",
+        "none": "Ingen värmegivare"
+      }
+    },
+    "zone_control_mode": {
+      "options": {
+        "monitor": "Observera / Skugga (inga skrivningar)",
+        "climate": "Live (låt optimeraren sätta tak)"
       }
     }
   },

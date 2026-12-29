@@ -175,7 +175,8 @@
           "window_area": "Aurinkoon päin olevien ikkunoiden pinta-ala",
           "solar_orientation_factor": "Aurinkosuuntakerroin",
           "solar_heat_gain_coefficient": "Kuinka paljon auringonvaloa ikkunat päästävät läpi",
-          "two_zone": "Talossa on kaksi vyöhykettä (kaksi erikseen lämmitettävää kerrosta)"
+          "two_zone": "Talossa on kaksi vyöhykettä (kaksi erikseen lämmitettävää kerrosta)",
+          "zone_editor": "Määritä vyöhykeryhmät ja huonetermostaatit"
         },
         "data_description": {
           "upper_floor_thermal_mass": "Vain kaksivyöhykejärjestelmille. Asteeseen varastoitunut lämpö pattereilla lämmitetyssä yläkerrassa. Yleensä paljon pienempi kuin laatassa, joten tämä vyöhyke reagoi nopeammin.",
@@ -188,7 +189,8 @@
           "window_area": "Neliömetreinä se lasipinta-ala, johon aurinko paistaa suoraan. Käytetään ilmaisen aurinkolämmön ennustamiseen.",
           "solar_orientation_factor": "Kuinka hyvin ikkunat ovat auringon suunnassa vuorokauden aikana. 1,0 sopii enimmäkseen etelään päin oleville ikkunoille; pienennä sitä itään tai länteen päin oleville ikkunoille, jotka saavat aurinkoa vain osan päivästä.",
           "solar_heat_gain_coefficient": "0,6 on tyypillinen nykyaikaiselle kolminkertaiselle lasitukselle. Suurempi arvo tarkoittaa enemmän ilmaista lämpöä aurinkoisina päivinä.",
-          "two_zone": "Päällä: kaksivyöhykemalli on käytössä ja alla olevat vyöhykekentät otetaan huomioon. Pois: talo mallinnetaan yhtenä vyöhykkeenä alla olevista kentistä riippumatta."
+          "two_zone": "Päällä: kaksivyöhykemalli on käytössä ja alla olevat vyöhykekentät otetaan huomioon. Pois: talo mallinnetaan yhtenä vyöhykkeenä alla olevista kentistä riippumatta.",
+          "zone_editor": "Avaa ohjatun vyöhyke-editorin. Uudet termostaatit alkavat Tarkkailu / Varjo -tilassa (E7)."
         }
       },
       "dhw": {
@@ -436,6 +438,58 @@
           "assistant_notes": "Vapaa teksti, joka lisätään yllä olevaan kehotteeseen, esimerkiksi kerrokset, lämmitetty ala, lämmönluovuttimet. Ei tallenneta.",
           "ai_task_entity": "Home Assistant lähettää tässä näytetyn tekstin ja kirjoittamasi kuvauksen valitsemallesi AI Task -entiteetille; sen palveluntarjoaja tai oma paikallinen mallisi vastaanottaa sen ja soveltaa omaa säilytysaikaansa. Jätä tyhjäksi palataksesi."
         }
+      },
+      "zone_groups": {
+        "title": "Vyöhykeryhmät",
+        "description": "Jaa talo vyöhykkeisiin tai yksittäisiin huoneisiin. Uudet termostaatit alkavat Tarkkailu / Varjo -tilassa (E7: 7/10 päivää).\n\n{zones}\n\nTallennetut ryhmät korvaavat yhden/kahden vyöhykkeen valinnan.",
+        "data": {
+          "room_temperature_entities": "Huonelämpömittarit",
+          "zone_pick": "Mitä seuraavaksi?"
+        },
+        "data_description": {
+          "room_temperature_entities": "Käytettävissä olevat huoneanturit tai termostaatit.",
+          "zone_pick": "Valitse vyöhyke, lisää uusi, tallenna tai poista kaikki."
+        }
+      },
+      "zone_group": {
+        "title": "Yksi vyöhyke",
+        "description": "{control_note}",
+        "data": {
+          "zone_label": "Vyöhykkeen nimi",
+          "zone_rooms": "Huoneet",
+          "zone_emitter": "Lämmönluovutin",
+          "zone_area_m2": "Pinta-ala",
+          "zone_loss_factor": "Suhteellinen lämpöhäviö",
+          "zone_day_c": "Päivätavoite",
+          "zone_night_c": "Yötavoite",
+          "zone_sensor": "Huoneanturi",
+          "zone_bypasses_valve": "Ohituspiiri (ohittaa sekoitusventtiilin)",
+          "zone_climate": "Huonetermostaatti (climate)",
+          "zone_valve": "Venttiili (number tai switch)",
+          "zone_control_mode": "Ohjaustila",
+          "zone_min_flow_share_pct": "Osuus minimivirtauksesta",
+          "zone_graduate_live": "Vahvista siirtyminen Live-tilaan",
+          "zone_split": "Jaa yhden huoneen ryhmiin",
+          "zone_remove": "Poista vyöhyke"
+        },
+        "data_description": {
+          "zone_label": "Lyhyt nimi kortissa ja diagnostiikassa.",
+          "zone_rooms": "Valitse yksi huone ohjaukseen.",
+          "zone_emitter": "Patterit reagoivat nopeasti; lattia varaa lämpöä.",
+          "zone_area_m2": "Vain suhteet merkitsevät.",
+          "zone_loss_factor": "1,0 on keskiarvo.",
+          "zone_day_c": "Tyhjä käyttää talon tavoitetta.",
+          "zone_night_c": "Tyhjä käyttää talon tavoitetta.",
+          "zone_sensor": "Valinnainen erillinen lämpötila-anturi.",
+          "zone_bypasses_valve": "Ohituspiiri venttiilin ulkopuolella (ei puuvaraajan kanssa).",
+          "zone_climate": "Termostaatti C3-turvalliseen ylärajaan.",
+          "zone_valve": "Tarkkailu / Varjo kunnes fail-open on hyväksytty (C3).",
+          "zone_control_mode": "Oletus: Tarkkailu / Varjo.",
+          "zone_min_flow_share_pct": "Vaaditaan ilman varaajaa ja ohitusta (C9).",
+          "zone_graduate_live": "Vahvista vaihto Live-tilaan (E7).",
+          "zone_split": "Jakaa ryhmän; ensimmäinen huone säilyttää historian.",
+          "zone_remove": "Poista luonnoksesta."
+        }
       }
     },
     "error": {
@@ -469,7 +523,26 @@
       "assistant_bad_format": "Vastausta ei voitu lukea hpo-suggest/1 JSON-objektina. Liitä avustajan JSON-vastaus uudelleen tai jätä kenttä tyhjäksi palataksesi.",
       "assistant_too_many": "Vastauksessa on yli 12 kohtaa. Pyydä avustajalta enintään 12 asetusta ja liitä vastaus uudelleen.",
       "assistant_ai_task_unavailable": "Dataa tuottamaan kykenevää AI Task -entiteettiä ei ole saatavilla. Valitse toinen entiteetti tai käytä kopioi ja liitä -avustajaa.",
-      "assistant_ai_task_failed": "AI Task -entiteetti ei palauttanut käyttökelpoista vastausta 60 sekunnissa. Yritä uudelleen tai käytä kopioi ja liitä -avustajaa."
+      "assistant_ai_task_failed": "AI Task -entiteetti ei palauttanut käyttökelpoista vastausta 60 sekunnissa. Yritä uudelleen tai käytä kopioi ja liitä -avustajaa.",
+      "zone_groups_refused": "Vyöhykeryhmiä ei voitu tallentaa.",
+      "zone_label_needed": "Anna nimi.",
+      "zone_label_too_long": "Enintään 40 merkkiä.",
+      "zone_label_taken": "Nimi on jo käytössä.",
+      "zone_room_taken": "Huone on jo toisessa vyöhykkeessä.",
+      "zone_target_needed": "Anna päivätavoite.",
+      "zone_night_needs_day": "Anna päivätavoite ensin.",
+      "zone_night_above_day": "Yötavoite ei saa ylittää päivätavoitetta.",
+      "zone_bypass_wood_tank": "Ohituspiiri ei sallittu puuvaraajan kanssa.",
+      "zone_flow_share_range": "Osuuden oltava 0–100 %.",
+      "zone_climate_forbidden": "Entiteetti on jo pumpun tai venttiilin käytössä.",
+      "zone_climate_taken": "Termostaatti on jo käytössä.",
+      "zone_climate_needed": "Valitse termostaatti Live-tilaan.",
+      "zone_valve_forbidden": "Entiteetti on jo pumpun tai venttiilin käytössä.",
+      "zone_valve_taken": "Venttiili on jo käytössä.",
+      "multi_room_group": "Jaa ryhmä yhden huoneen ryhmiin ennen Live-tilaa.",
+      "throttled_valve": "Live-tila estetty sekoitusventtiilin takana (E8).",
+      "no_flow_share": "Aseta virtausosuus > 0 % tai ohituspiiri (C9).",
+      "zone_graduate_confirm": "Vahvista siirtyminen Live-tilaan (E7)."
     },
     "abort": {
       "already_configured": "Tämä integraatio on jo otettu käyttöön.",
@@ -829,6 +902,7 @@
         "menu_options": {
           "thermal_model": "Lämpömalli (asiantuntija)",
           "thermal_model_zones": "Kaksivyöhykemalli",
+          "zone_groups": "Vyöhykeryhmät",
           "back": "Takaisin"
         }
       },
@@ -2178,6 +2252,58 @@
           "internal_gains_learning_enabled": "Ihmiset, ruoanlaitto ja laitteet lämmittävät taloa päivittäisellä rytmillä, jota tasainen vakio ei näe. Tämä oppii tuntikohtaisen profiilin pimeiden tuntien ennustevirheistä, rajattuna välille 0–3 kertaa määritetty arvo ilman vetoa takaisin sitä kohti.",
           "curve_learning_enabled": "Useimmat lämmityskäyrät asetettiin kerran, varovaisesti, asentajan toimesta, joka ei koskaan palannut. Tämä oppii pysyvän korjauksen päiviltä, jotka pitivät mukavuuden reilulla varalla — hiipien viileämmäksi enintään kuusi kymmenesosaa astetta viikossa ja palaten asentajan käyrään välittömästi mukavuuden pettäessä. Se voi vain jäähdyttää liian kuuman käyrän, ei koskaan lämmittää."
         }
+      },
+      "zone_groups": {
+        "title": "Vyöhykeryhmät",
+        "description": "Määritä vyöhykkeet ja valinnaiset 1 huoneen termostaatit. Uudet termostaatit alkavat Tarkkailu / Varjo -tilassa (E7).\n\n{zones}\n\nTallennetut ryhmät korvaavat yhden/kahden vyöhykkeen valinnan.",
+        "data": {
+          "zone_pick": "Mitä seuraavaksi?",
+          "after_save": "Tallennuksen jälkeen"
+        },
+        "data_description": {
+          "zone_pick": "Valitse vyöhyke, lisää uusi, tallenna tai poista kaikki.",
+          "after_save": "Tallennus kirjoitetaan heti; tämä valitsee, minne dialogi siirtyy seuraavaksi."
+        }
+      },
+      "zone_group": {
+        "title": "Yksi vyöhyke",
+        "description": "{control_note}",
+        "data": {
+          "zone_label": "Vyöhykkeen nimi",
+          "zone_rooms": "Huoneet",
+          "zone_emitter": "Lämmönluovutin",
+          "zone_area_m2": "Pinta-ala",
+          "zone_loss_factor": "Suhteellinen lämpöhäviö",
+          "zone_day_c": "Päivätavoite",
+          "zone_night_c": "Yötavoite",
+          "zone_sensor": "Huoneanturi",
+          "zone_bypasses_valve": "Ohituspiiri (ohittaa sekoitusventtiilin)",
+          "zone_climate": "Huonetermostaatti (climate)",
+          "zone_valve": "Venttiili (number tai switch)",
+          "zone_control_mode": "Ohjaustila",
+          "zone_min_flow_share_pct": "Osuus minimivirtauksesta",
+          "zone_graduate_live": "Vahvista siirtyminen Live-tilaan",
+          "zone_split": "Jaa yhden huoneen ryhmiin",
+          "zone_remove": "Poista vyöhyke"
+        },
+        "data_description": {
+          "zone_label": "Lyhyt nimi kortissa ja diagnostiikassa.",
+          "zone_rooms": "Valitse yksi huone ohjaukseen.",
+          "zone_emitter": "Patterit reagoivat nopeasti; lattia varaa lämpöä.",
+          "zone_area_m2": "Vain suhteet merkitsevät.",
+          "zone_loss_factor": "1,0 on keskiarvo.",
+          "zone_day_c": "Tyhjä käyttää talon tavoitetta.",
+          "zone_night_c": "Tyhjä käyttää talon tavoitetta.",
+          "zone_sensor": "Valinnainen erillinen lämpötila-anturi.",
+          "zone_bypasses_valve": "Ohituspiiri venttiilin ulkopuolella (ei puuvaraajan kanssa).",
+          "zone_climate": "Termostaatti C3-turvalliseen ylärajaan.",
+          "zone_valve": "Tarkkailu / Varjo kunnes fail-open on hyväksytty (C3).",
+          "zone_control_mode": "Oletus: Tarkkailu / Varjo.",
+          "zone_min_flow_share_pct": "Vaaditaan ilman varaajaa ja ohitusta (C9).",
+          "zone_graduate_live": "Vahvista vaihto Live-tilaan (E7).",
+          "zone_split": "Jakaa ryhmän; ensimmäinen huone säilyttää historian.",
+          "zone_remove": "Poista luonnoksesta."
+        }
       }
     },
     "error": {
@@ -2258,7 +2384,26 @@
       "assistant_ai_task_unavailable": "Dataa tuottamaan kykenevää AI Task -entiteettiä ei ole saatavilla. Valitse toinen entiteetti tai käytä kopioi ja liitä -avustajaa.",
       "assistant_ai_task_failed": "AI Task -entiteetti ei palauttanut käyttökelpoista vastausta 60 sekunnissa. Yritä uudelleen tai käytä kopioi ja liitä -avustajaa.",
       "assistant_no_source": "Liitä avustajan vastaus tai valitse AI Task -entiteetti ja lähetä sitten.",
-      "combi_store_max_below_dhw": "Puskurivaraajan enimmäislämpötila ei voi olla yhdistelmävaraajassa käyttöveden asetusarvoa alempi."
+      "combi_store_max_below_dhw": "Puskurivaraajan enimmäislämpötila ei voi olla yhdistelmävaraajassa käyttöveden asetusarvoa alempi.",
+      "zone_groups_refused": "Vyöhykeryhmiä ei voitu tallentaa.",
+      "zone_label_needed": "Anna nimi.",
+      "zone_label_too_long": "Enintään 40 merkkiä.",
+      "zone_label_taken": "Nimi on jo käytössä.",
+      "zone_room_taken": "Huone on jo toisessa vyöhykkeessä.",
+      "zone_target_needed": "Anna päivätavoite.",
+      "zone_night_needs_day": "Anna päivätavoite ensin.",
+      "zone_night_above_day": "Yötavoite ei saa ylittää päivätavoitetta.",
+      "zone_bypass_wood_tank": "Ohituspiiri ei sallittu puuvaraajan kanssa.",
+      "zone_flow_share_range": "Osuuden oltava 0–100 %.",
+      "zone_climate_forbidden": "Entiteetti on jo pumpun tai venttiilin käytössä.",
+      "zone_climate_taken": "Termostaatti on jo käytössä.",
+      "zone_climate_needed": "Valitse termostaatti Live-tilaan.",
+      "zone_valve_forbidden": "Entiteetti on jo pumpun tai venttiilin käytössä.",
+      "zone_valve_taken": "Venttiili on jo käytössä.",
+      "multi_room_group": "Jaa ryhmä yhden huoneen ryhmiin ennen Live-tilaa.",
+      "throttled_valve": "Live-tila estetty sekoitusventtiilin takana (E8).",
+      "no_flow_share": "Aseta virtausosuus > 0 % tai ohituspiiri (C9).",
+      "zone_graduate_confirm": "Vahvista siirtyminen Live-tilaan (E7)."
     },
     "abort": {
       "already_configured": "Toinen merkintä käyttää jo tätä hintalähdettä näiden entiteettien kanssa, joten mitään ei tallennettu. Muuta sitä merkintää tai valitse tässä muut entiteetit.",
@@ -2482,6 +2627,19 @@
         "layered": "Kyllä, lämmin vesi päällä ja lämmitysvesi alla",
         "uniform": "Ei selvää eroa",
         "tank_in_tank": "Kyseessä on säiliö säiliössä: pienempi käyttövesisäiliö suuremman sisällä"
+      }
+    },
+    "zone_emitter": {
+      "options": {
+        "direct": "Patterit",
+        "slab": "Lattialämmitys",
+        "none": "Ei lämmönluovutinta"
+      }
+    },
+    "zone_control_mode": {
+      "options": {
+        "monitor": "Tarkkailu / Varjo (ei kirjoituksia)",
+        "climate": "Live (optimoija asettaa ylärajan)"
       }
     }
   },

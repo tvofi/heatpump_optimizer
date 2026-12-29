@@ -44,8 +44,9 @@ class SelectSelector(_Selector):
         if not isinstance(value, str):
             raise ValueError(f"expected str, got {type(value).__name__}: {value!r}")
         options = self.config.get("options") or []
-        if options and value not in options:
-            raise ValueError(f"{value!r} is not one of {options}")
+        allowed = [o["value"] if isinstance(o, dict) else o for o in options]
+        if allowed and value not in allowed:
+            raise ValueError(f"{value!r} is not one of {allowed}")
         return value
 
 

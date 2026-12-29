@@ -175,7 +175,8 @@
           "window_area": "Vinduesareal mod solen",
           "solar_orientation_factor": "Solorienteringsfaktor",
           "solar_heat_gain_coefficient": "Hvor meget sollys vinduerne lukker ind",
-          "two_zone": "Huset har to zoner (to etager, der opvarmes hver for sig)"
+          "two_zone": "Huset har to zoner (to etager, der opvarmes hver for sig)",
+          "zone_editor": "Konfigurer zonegrupper og rumtermostater"
         },
         "data_description": {
           "upper_floor_thermal_mass": "Kun til systemer med to zoner. Varme lagret pr. grad i den radiatoropvarmede øverste etage. Normalt meget lavere end gulvpladen, så denne zone reagerer hurtigere.",
@@ -188,7 +189,8 @@
           "window_area": "Kvadratmeter glasareal, der får direkte sol. Bruges til at forudsige gratis solvarme.",
           "solar_orientation_factor": "Hvor godt vinduerne vender mod solen i løbet af en dag. 1,0 passer til overvejende sydvendte ruder; sæt den lavere for øst- eller vestvendte vinduer, som kun fanger en del af dagen.",
           "solar_heat_gain_coefficient": "0,6 er typisk for moderne trelagsruder. Højere betyder mere gratis varme på solrige dage.",
-          "two_zone": "Til: modellen med to zoner kører, og zonefelterne nedenfor gælder. Fra: huset modelleres som én zone, uanset hvad zonefelterne nedenfor siger."
+          "two_zone": "Til: modellen med to zoner kører, og zonefelterne nedenfor gælder. Fra: huset modelleres som én zone, uanset hvad zonefelterne nedenfor siger.",
+          "zone_editor": "Åbner den guidede zone-editor. Nye termostater starter i Observer / Skygge (E7)."
         }
       },
       "dhw": {
@@ -436,6 +438,58 @@
           "assistant_notes": "Fri tekst, der tilføjes til prompten ovenfor, for eksempel etager, opvarmet areal, varmeafgivere. Gemmes ikke.",
           "ai_task_entity": "Home Assistant sender teksten, der vises her, og beskrivelsen, du skriver, til den AI Task-entitet, du vælger; dens udbyder, eller din egen lokale model, modtager den og anvender sin egen opbevaring. Lad feltet stå tomt for at gå tilbage."
         }
+      },
+      "zone_groups": {
+        "title": "Zonegrupper",
+        "description": "Opdel huset i zoner eller enkeltrum. Nye termostater starter i Observer / Skygge (E7: 7 af 10 dage).\n\n{zones}\n\nGemte zoner erstatter et-/tozonevalget.",
+        "data": {
+          "room_temperature_entities": "Rumtermometre",
+          "zone_pick": "Hvad nu?"
+        },
+        "data_description": {
+          "room_temperature_entities": "Tilgængelige rumsensorer eller termostater.",
+          "zone_pick": "Vælg zone, tilføj, gem eller fjern alle."
+        }
+      },
+      "zone_group": {
+        "title": "Én zone",
+        "description": "{control_note}",
+        "data": {
+          "zone_label": "Zonenavn",
+          "zone_rooms": "Rum i zonen",
+          "zone_emitter": "Varmekilde",
+          "zone_area_m2": "Gulvareal",
+          "zone_loss_factor": "Relativt varmetab",
+          "zone_day_c": "Dagtemperatur",
+          "zone_night_c": "Nattemperatur",
+          "zone_sensor": "Rumtemperatursensor",
+          "zone_bypasses_valve": "Bypass-kreds (forbi blandeventil)",
+          "zone_climate": "Rumtermostat (climate)",
+          "zone_valve": "Ventilaktuator (number eller switch)",
+          "zone_control_mode": "Styringsmodus",
+          "zone_min_flow_share_pct": "Andel af minimumsflow",
+          "zone_graduate_live": "Bekræft skift til Live-tilstand",
+          "zone_split": "Opdel i enkeltrum",
+          "zone_remove": "Fjern zone"
+        },
+        "data_description": {
+          "zone_label": "Kort navn på kortet og i diagnostik.",
+          "zone_rooms": "Vælg ét rum til styring.",
+          "zone_emitter": "Radiatorer er hurtige; gulvvarme lagrer varme.",
+          "zone_area_m2": "Kun forholdet tæller.",
+          "zone_loss_factor": "1,0 er gennemsnit.",
+          "zone_day_c": "Tomt følger huset.",
+          "zone_night_c": "Tomt følger huset.",
+          "zone_sensor": "Valgfri egen temperatursensor.",
+          "zone_bypasses_valve": "Bypass uden for blandeventil (ikke med brændetank).",
+          "zone_climate": "Termostat til C3-sikker loftstyring.",
+          "zone_valve": "Observer / Skygge indtil fail-open er godkendt (C3).",
+          "zone_control_mode": "Standard: Observer / Skygge.",
+          "zone_min_flow_share_pct": "Kræves uden tank og bypass (C9).",
+          "zone_graduate_live": "Bekræft skift til Live-tilstand (E7).",
+          "zone_split": "Opdeler i enkeltrum; første rum beholder historik.",
+          "zone_remove": "Fjern fra kladde."
+        }
       }
     },
     "error": {
@@ -469,7 +523,26 @@
       "assistant_bad_format": "Svaret kunne ikke læses som et hpo-suggest/1 JSON-objekt. Indsæt assistentens JSON-svar igen, eller lad feltet stå tomt for at gå tilbage.",
       "assistant_too_many": "Svaret indeholder mere end 12 punkter. Bed assistenten om højst 12 indstillinger og indsæt svaret igen.",
       "assistant_ai_task_unavailable": "Ingen AI Task-entitet, der kan generere data, er tilgængelig. Vælg en anden entitet, eller brug kopiér-og-indsæt-assistenten.",
-      "assistant_ai_task_failed": "AI Task-entiteten returnerede ikke et brugbart svar inden for 60 sekunder. Prøv igen, eller brug kopiér-og-indsæt-assistenten."
+      "assistant_ai_task_failed": "AI Task-entiteten returnerede ikke et brugbart svar inden for 60 sekunder. Prøv igen, eller brug kopiér-og-indsæt-assistenten.",
+      "zone_groups_refused": "Zonegrupper kunne ikke gemmes.",
+      "zone_label_needed": "Angiv navn.",
+      "zone_label_too_long": "Højst 40 tegn.",
+      "zone_label_taken": "Navnet er i brug.",
+      "zone_room_taken": "Rummet er allerede i en anden zone.",
+      "zone_target_needed": "Angiv dagmål.",
+      "zone_night_needs_day": "Angiv dagmål først.",
+      "zone_night_above_day": "Natmål må ikke overstige dagmål.",
+      "zone_bypass_wood_tank": "Bypass ikke tilladt med brændetank.",
+      "zone_flow_share_range": "Andel skal være 0–100 %.",
+      "zone_climate_forbidden": "Entiteten bruges allerede af pumpe eller ventil.",
+      "zone_climate_taken": "Termostaten er i brug.",
+      "zone_climate_needed": "Vælg termostat til Live.",
+      "zone_valve_forbidden": "Entiteten bruges allerede af pumpe eller ventil.",
+      "zone_valve_taken": "Ventilaktuatoren er i brug.",
+      "multi_room_group": "Opdel i enkeltrum før Live.",
+      "throttled_valve": "Live-tilstand spærret bag blandeventil (E8).",
+      "no_flow_share": "Sæt andel > 0 % eller bypass (C9).",
+      "zone_graduate_confirm": "Bekræft skift til Live (E7)."
     },
     "abort": {
       "already_configured": "Denne integration er allerede sat op.",
@@ -829,6 +902,7 @@
         "menu_options": {
           "thermal_model": "Termisk model (ekspert)",
           "thermal_model_zones": "Model med to zoner",
+          "zone_groups": "Zonegrupper",
           "back": "Tilbage"
         }
       },
@@ -2178,6 +2252,58 @@
           "internal_gains_learning_enabled": "Personer, madlavning og apparater opvarmer huset i en daglig rytme, som den flade konstant ikke kan se. Dette lærer en profil pr. time ud fra forudsigelsesfejl i de mørke timer, begrænset mellem 0 og 3 gange den konfigurerede værdi uden træk tilbage mod den.",
           "curve_learning_enabled": "De fleste varmekurver blev sat én gang, forsigtigt, af en installatør, der aldrig kom tilbage. Dette lærer en stående korrektion af dage, der holdt komforten med god margin — kryber køligere med højst seks tiendedele af en grad om ugen og springer øjeblikkeligt tilbage til installatørens kurve ved ethvert komfortsvigt. Den kan kun køle en for varm kurve, aldrig opvarme."
         }
+      },
+      "zone_groups": {
+        "title": "Zonegrupper",
+        "description": "Konfigurer zoner og valgfrie 1-rums termostater. Nye termostater starter i Observer / Skygge (E7).\n\n{zones}\n\nGemte zoner erstatter et-/tozonevalget.",
+        "data": {
+          "zone_pick": "Hvad nu?",
+          "after_save": "Efter gem"
+        },
+        "data_description": {
+          "zone_pick": "Vælg zone, tilføj, gem eller fjern alle.",
+          "after_save": "Gem skriver straks igennem; dette vælger, hvor dialogen går hen bagefter."
+        }
+      },
+      "zone_group": {
+        "title": "Én zone",
+        "description": "{control_note}",
+        "data": {
+          "zone_label": "Zonenavn",
+          "zone_rooms": "Rum i zonen",
+          "zone_emitter": "Varmekilde",
+          "zone_area_m2": "Gulvareal",
+          "zone_loss_factor": "Relativt varmetab",
+          "zone_day_c": "Dagtemperatur",
+          "zone_night_c": "Nattemperatur",
+          "zone_sensor": "Rumtemperatursensor",
+          "zone_bypasses_valve": "Bypass-kreds (forbi blandeventil)",
+          "zone_climate": "Rumtermostat (climate)",
+          "zone_valve": "Ventilaktuator (number eller switch)",
+          "zone_control_mode": "Styringsmodus",
+          "zone_min_flow_share_pct": "Andel af minimumsflow",
+          "zone_graduate_live": "Bekræft skift til Live-tilstand",
+          "zone_split": "Opdel i enkeltrum",
+          "zone_remove": "Fjern zone"
+        },
+        "data_description": {
+          "zone_label": "Kort navn på kortet og i diagnostik.",
+          "zone_rooms": "Vælg ét rum til styring.",
+          "zone_emitter": "Radiatorer er hurtige; gulvvarme lagrer varme.",
+          "zone_area_m2": "Kun forholdet tæller.",
+          "zone_loss_factor": "1,0 er gennemsnit.",
+          "zone_day_c": "Tomt følger huset.",
+          "zone_night_c": "Tomt følger huset.",
+          "zone_sensor": "Valgfri egen temperatursensor.",
+          "zone_bypasses_valve": "Bypass uden for blandeventil (ikke med brændetank).",
+          "zone_climate": "Termostat til C3-sikker loftstyring.",
+          "zone_valve": "Observer / Skygge indtil fail-open er godkendt (C3).",
+          "zone_control_mode": "Standard: Observer / Skygge.",
+          "zone_min_flow_share_pct": "Kræves uden tank og bypass (C9).",
+          "zone_graduate_live": "Bekræft skift til Live-tilstand (E7).",
+          "zone_split": "Opdeler i enkeltrum; første rum beholder historik.",
+          "zone_remove": "Fjern fra kladde."
+        }
       }
     },
     "error": {
@@ -2258,7 +2384,26 @@
       "assistant_ai_task_unavailable": "Ingen AI Task-entitet, der kan generere data, er tilgængelig. Vælg en anden entitet, eller brug kopiér-og-indsæt-assistenten.",
       "assistant_ai_task_failed": "AI Task-entiteten returnerede ikke et brugbart svar inden for 60 sekunder. Prøv igen, eller brug kopiér-og-indsæt-assistenten.",
       "assistant_no_source": "Indsæt assistentens svar eller vælg en AI Task-entitet, og indsend derefter.",
-      "combi_store_max_below_dhw": "Buffertankens maksimale temperatur kan ikke være lavere end varmtvands-setpunktet på en kombitank."
+      "combi_store_max_below_dhw": "Buffertankens maksimale temperatur kan ikke være lavere end varmtvands-setpunktet på en kombitank.",
+      "zone_groups_refused": "Zonegrupper kunne ikke gemmes.",
+      "zone_label_needed": "Angiv navn.",
+      "zone_label_too_long": "Højst 40 tegn.",
+      "zone_label_taken": "Navnet er i brug.",
+      "zone_room_taken": "Rummet er allerede i en anden zone.",
+      "zone_target_needed": "Angiv dagmål.",
+      "zone_night_needs_day": "Angiv dagmål først.",
+      "zone_night_above_day": "Natmål må ikke overstige dagmål.",
+      "zone_bypass_wood_tank": "Bypass ikke tilladt med brændetank.",
+      "zone_flow_share_range": "Andel skal være 0–100 %.",
+      "zone_climate_forbidden": "Entiteten bruges allerede af pumpe eller ventil.",
+      "zone_climate_taken": "Termostaten er i brug.",
+      "zone_climate_needed": "Vælg termostat til Live.",
+      "zone_valve_forbidden": "Entiteten bruges allerede af pumpe eller ventil.",
+      "zone_valve_taken": "Ventilaktuatoren er i brug.",
+      "multi_room_group": "Opdel i enkeltrum før Live.",
+      "throttled_valve": "Live-tilstand spærret bag blandeventil (E8).",
+      "no_flow_share": "Sæt andel > 0 % eller bypass (C9).",
+      "zone_graduate_confirm": "Bekræft skift til Live (E7)."
     },
     "abort": {
       "already_configured": "En anden post bruger allerede denne priskilde med disse entiteter, så intet blev gemt. Ret den post, eller vælg andre entiteter her.",
@@ -2482,6 +2627,19 @@
         "layered": "Ja, varmt vand øverst og varmevand nederst",
         "uniform": "Ingen tydelig forskel",
         "tank_in_tank": "Det er en tank-i-tank: en mindre varmtvandstank inde i den større"
+      }
+    },
+    "zone_emitter": {
+      "options": {
+        "direct": "Radiatorer",
+        "slab": "Gulvvarme",
+        "none": "Ingen varmekilde"
+      }
+    },
+    "zone_control_mode": {
+      "options": {
+        "monitor": "Observer / Skygge (ingen skrivning)",
+        "climate": "Live (lad optimeren sætte loft)"
       }
     }
   },

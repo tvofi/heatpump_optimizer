@@ -357,7 +357,7 @@ opens this screen. Enter a valid token and price updates resume.
 
 **Settings → Devices & services → Heat Pump Optimizer → Configure.**
 
-There are **29 pages** in a three-level menu whose first level has seven
+There are **30 pages** in a three-level menu whose first level has seven
 entries: six groups and *Find a setting*. A group opens a menu of its pages,
 and three groups hold a further group, so a page can sit two levels down; every
 menu below the first ends with a *Back* entry. Three of the pages save
@@ -411,6 +411,7 @@ Each first-level entry and the pages it opens (a page two levels down is noted i
 | Heat curve control | MQTT topics, the offset entity, displace limits and the controller response time |
 | Thermal model (expert) | Under **Thermal model & zones (expert)**. The raw single-zone masses, losses, COP and power limits |
 | Two-zone model | Under **Thermal model & zones (expert)**. The two-zone switch and the per-floor numbers |
+| Zone groups | Under **Thermal model & zones (expert)**. Thermal zones and guided 1-room thermostat bindings (Observe / Shadow first under E7, optional graduation to Live when E8 and C9 allow; rooms that behave alike gain nothing, and unvalved houses without a store tank need flow shares or a bypass declaration) |
 
 | Sensors & heat pump | What lives there |
 |---|---|
@@ -1527,6 +1528,30 @@ energy meter beside it, which the page checks.
 | Share of heat going to radiators | see setup | 0–1 | Share of heat delivered through radiators rather than the slab. |
 | Upper floor area ratio | see setup | 0.1–0.9 | Splits the solar gain between the floors. |
 | Solar orientation factor | the setup value | 0.0–1.0 | How well the glazing faces the sun over a day. When solar aperture learning is on, changing it restarts the learned solar factor. |
+
+### Zone groups
+
+Guided 1-room opt-in zone groups and thermostat bindings (**Heating system & building → Thermal model & zones (expert) → Zone groups**). Newly bound thermostats default to **Observe / Shadow** (E7: 7 of 10 days confirming ceiling gain before live writes). Multi-room groups must be split into single-room groups before per-room control can be enabled. Stored `valve` slots are displayed as Observe / Shadow and preserved byte-for-byte until fail-open valves are confirmed (C3).
+
+| Setting | Default | Range | What it means |
+|---|---|---|---|
+| What next? | Save zones | existing zone · Add zone · Save zones · Remove all zones | Chooses whether to edit a zone, add a new zone, save the draft, or remove all zone groups. |
+| Zone name | required | 1–40 chars | Display name for the zone group. |
+| Rooms in this zone | none | configured room sensors | Room temperature entities assigned to this zone (1 room enables per-room control). |
+| Emitter type | Direct | Direct · Radiator · Slab | Selects direct, radiator, or slab emitter behaviour for the group. |
+| Floor area | 40 m² | 1–2000 m² | Heated floor area of the zone. |
+| Relative heat loss | 1.0 | 0.1–10 | Zone heat-loss weight relative to the rest of the house. |
+| Day target temperature | none | 5–30 °C | Optional zone-specific daytime comfort target. |
+| Night target temperature | none | 5–30 °C | Optional zone-specific night setback target (must not exceed day target). |
+| Room temperature sensor | none | temperature `sensor` | Dedicated room temperature sensor bound to this zone. |
+| Bypass loop (bypasses mixing valve) | off | on/off | Declares a permanently open bypass loop so the room satisfies C9 minimum-flow safety without a store tank. |
+| Room thermostat (climate entity) | none | `climate` | Room thermostat (TRV) bound to this 1-room zone. |
+| Valve actuator (number or switch) | none | `number` / `switch` | Optional valve actuator entity bound to this 1-room zone (kept read-only / Observe until C3). |
+| Control mode | Observe / Shadow | Observe / Shadow · Live | Newly bound rooms default to Observe / Shadow (E7). Live writes require E8 (no throttling mixing valve) and C9 (flow share or bypass when no store tank is present). |
+| Share of pump minimum flow | 0 % | 0–100 % | Shown when C9 requires minimum flow: share of the heat pump's minimum flow carried by this room. |
+| Confirm graduation to Live mode | off | on/off | Explicit confirmation required to graduate a 1-room zone from Observe / Shadow to Live mode (E7). |
+| Split into single-room groups | off | on/off | Shown for multi-room groups: splits the group into 1-room groups while keeping the first group's id and history. |
+| Remove this zone | off | on/off | Removes the zone group from the current draft. |
 
 ### Hot water tank and inlet
 

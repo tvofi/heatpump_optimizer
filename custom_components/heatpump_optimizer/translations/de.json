@@ -175,7 +175,8 @@
           "window_area": "Fensterfläche zur Sonne",
           "solar_orientation_factor": "Sonnenausrichtungsfaktor",
           "solar_heat_gain_coefficient": "Wie viel Sonnenlicht die Fenster durchlassen",
-          "two_zone": "Das Haus hat zwei Zonen (zwei getrennt beheizte Etagen)"
+          "two_zone": "Das Haus hat zwei Zonen (zwei getrennt beheizte Etagen)",
+          "zone_editor": "Zonengruppen und Raumthermostate einrichten"
         },
         "data_description": {
           "upper_floor_thermal_mass": "Nur für Zwei-Zonen-Systeme. Pro Grad gespeicherte Wärme im mit Heizkörpern beheizten Obergeschoss. Meist deutlich niedriger als beim Estrich, daher reagiert diese Zone schneller.",
@@ -188,7 +189,8 @@
           "window_area": "Quadratmeter Verglasung mit direkter Sonneneinstrahlung. Dient zur Vorhersage kostenloser Solarwärme.",
           "solar_orientation_factor": "Wie gut die Fenster im Tagesverlauf zur Sonne ausgerichtet sind. 1,0 passt zu überwiegend nach Süden gerichteter Verglasung; senke den Wert für Fenster nach Osten oder Westen, die nur einen Teil des Tages Sonne bekommen.",
           "solar_heat_gain_coefficient": "0,6 ist typisch für moderne Dreifachverglasung. Höher bedeutet mehr kostenlose Wärme an sonnigen Tagen.",
-          "two_zone": "Ein: Das Zwei-Zonen-Modell wird verwendet und die Zonenfelder unten gelten. Aus: Das Haus wird als eine Zone modelliert, unabhängig von den Feldern unten."
+          "two_zone": "Ein: Das Zwei-Zonen-Modell wird verwendet und die Zonenfelder unten gelten. Aus: Das Haus wird als eine Zone modelliert, unabhängig von den Feldern unten.",
+          "zone_editor": "Öffnet den geführten Zonen-Editor. Neue Thermostate starten im Modus Beobachten / Schatten (E7)."
         }
       },
       "dhw": {
@@ -436,6 +438,58 @@
           "assistant_notes": "Freitext, der der Eingabeaufforderung oben hinzugefügt wird, zum Beispiel Etagen, beheizte Fläche, Wärmeabgabe. Wird nicht gespeichert.",
           "ai_task_entity": "Home Assistant sendet den hier angezeigten Text und die von Ihnen eingegebene Beschreibung an die gewählte AI-Task-Entität; deren Anbieter oder Ihr eigenes lokales Modell erhält ihn und wendet seine eigene Aufbewahrung an. Leer lassen, um zurückzugehen."
         }
+      },
+      "zone_groups": {
+        "title": "Zonengruppen",
+        "description": "Teile das Haus in Zonen oder Einzelräume auf. Neue Thermostate starten im Modus Beobachten / Schatten (E7: 7 von 10 Tagen).\n\n{zones}\n\nGespeicherte Zonen ersetzen die Ein-/Zweizonenwahl.",
+        "data": {
+          "room_temperature_entities": "Raumthermometer",
+          "zone_pick": "Wie weiter?"
+        },
+        "data_description": {
+          "room_temperature_entities": "Verfügbare Raumsensoren oder Thermostate.",
+          "zone_pick": "Zone bearbeiten, hinzufügen, speichern oder alle entfernen."
+        }
+      },
+      "zone_group": {
+        "title": "Eine Zone",
+        "description": "{control_note}",
+        "data": {
+          "zone_label": "Zonenname",
+          "zone_rooms": "Räume in dieser Zone",
+          "zone_emitter": "Heizfläche",
+          "zone_area_m2": "Wohnfläche",
+          "zone_loss_factor": "Relativer Wärmeverlust",
+          "zone_day_c": "Tageszieltemperatur",
+          "zone_night_c": "Nachtzieltemperatur",
+          "zone_sensor": "Raumtemperatursensor",
+          "zone_bypasses_valve": "Bypass-Kreis (am Mischer vorbei)",
+          "zone_climate": "Raumthermostat (Climate-Entität)",
+          "zone_valve": "Ventilaktor (Number oder Switch)",
+          "zone_control_mode": "Regelmodus",
+          "zone_min_flow_share_pct": "Anteil am Mindestdurchfluss",
+          "zone_graduate_live": "Freigabe für Live-Modus bestätigen",
+          "zone_split": "In Einzelräume aufteilen",
+          "zone_remove": "Zone entfernen"
+        },
+        "data_description": {
+          "zone_label": "Kurzer Name auf der Karte und in der Diagnose.",
+          "zone_rooms": "Ein Raum für Steuerung, mehrere für passive Zone.",
+          "zone_emitter": "Heizkörper reagieren schnell; Estrich speichert Wärme.",
+          "zone_area_m2": "Nur das Verhältnis zählt.",
+          "zone_loss_factor": "1,0 ist Durchschnitt.",
+          "zone_day_c": "Leer lassen für Hauswert.",
+          "zone_night_c": "Leer lassen für Hauswert.",
+          "zone_sensor": "Optionaler eigener Temperatursensor.",
+          "zone_bypasses_valve": "Bypass-Kreis außerhalb des Mischers (nicht mit Holzspeicher).",
+          "zone_climate": "Thermostat für C3-sichere Obergrenzen.",
+          "zone_valve": "Nur Beobachten / Schatten bis Fail-Open freigegeben ist (C3).",
+          "zone_control_mode": "Standard: Beobachten / Schatten (keine Schreibvorgänge).",
+          "zone_min_flow_share_pct": "Pflicht ohne Pufferspeicher und Bypass (C9).",
+          "zone_graduate_live": "Wechsel von Beobachten / Schatten (E7) zu Live bestätigen.",
+          "zone_split": "Teilt in 1-Raum-Gruppen; erster Raum behält ID und Verlauf.",
+          "zone_remove": "Aus dem Entwurf entfernen."
+        }
       }
     },
     "error": {
@@ -469,7 +523,26 @@
       "assistant_bad_format": "Die Antwort konnte nicht als hpo-suggest/1 JSON-Objekt gelesen werden. Fügen Sie die JSON-Antwort erneut ein oder lassen Sie das Feld leer, um zurückzugehen.",
       "assistant_too_many": "Die Antwort enthält mehr als 12 Einträge. Bitten Sie den Assistenten um höchstens 12 Einstellungen und fügen Sie diese erneut ein.",
       "assistant_ai_task_unavailable": "Es ist keine AI-Task-Entität verfügbar, die Daten erzeugen kann. Wählen Sie eine andere Entität oder nutzen Sie den Kopieren-und-Einfügen-Assistenten.",
-      "assistant_ai_task_failed": "Die AI-Task-Entität hat innerhalb von 60 Sekunden keine brauchbare Antwort geliefert. Versuchen Sie es erneut oder nutzen Sie den Kopieren-und-Einfügen-Assistenten."
+      "assistant_ai_task_failed": "Die AI-Task-Entität hat innerhalb von 60 Sekunden keine brauchbare Antwort geliefert. Versuchen Sie es erneut oder nutzen Sie den Kopieren-und-Einfügen-Assistenten.",
+      "zone_groups_refused": "Zonengruppen konnten nicht gespeichert werden.",
+      "zone_label_needed": "Zonennamen angeben.",
+      "zone_label_too_long": "Maximal 40 Zeichen.",
+      "zone_label_taken": "Name bereits vergeben.",
+      "zone_room_taken": "Raum ist bereits vergeben.",
+      "zone_target_needed": "Tagesziel für Zone ohne Heizfläche nötig.",
+      "zone_night_needs_day": "Erst Tagesziel setzen.",
+      "zone_night_above_day": "Nachtziel darf nicht über Tagesziel liegen.",
+      "zone_bypass_wood_tank": "Bypass mit Holzspeicher nicht zulässig.",
+      "zone_flow_share_range": "Anteil muss zwischen 0 und 100 % liegen.",
+      "zone_climate_forbidden": "Entität wird bereits von Pumpe oder Mischer genutzt.",
+      "zone_climate_taken": "Thermostat bereits belegt.",
+      "zone_climate_needed": "Thermostat für Live-Modus wählen.",
+      "zone_valve_forbidden": "Entität wird bereits von Pumpe oder Mischer genutzt.",
+      "zone_valve_taken": "Ventilaktor bereits belegt.",
+      "multi_room_group": "Vor Live-Steuerung in Einzelräume aufteilen.",
+      "throttled_valve": "Live-Modus hinter drosselndem Mischer gesperrt (E8).",
+      "no_flow_share": "Durchflussanteil > 0 % oder Bypass angeben (C9).",
+      "zone_graduate_confirm": "Übergang zu Live bestätigen (E7)."
     },
     "abort": {
       "already_configured": "Diese Integration ist bereits eingerichtet.",
@@ -829,6 +902,7 @@
         "menu_options": {
           "thermal_model": "Thermisches Modell (Experten)",
           "thermal_model_zones": "Zwei-Zonen-Modell",
+          "zone_groups": "Zonengruppen",
           "back": "Zurück"
         }
       },
@@ -2178,6 +2252,58 @@
           "internal_gains_learning_enabled": "Menschen, Kochen und Geräte heizen das Haus in einem Tagesrhythmus, den die flache Konstante nicht sieht. Dies lernt ein Stundenprofil aus Vorhersagefehlern in den dunklen Stunden, zwischen dem 0- und dem 3-Fachen des konfigurierten Werts begrenzt, ohne Rückzug auf diesen Wert.",
           "curve_learning_enabled": "Die meisten Heizkurven wurden einmal vorsichtig von einem Installateur eingestellt, der nie wiederkam. Dies lernt eine dauerhafte Korrektur aus Tagen, an denen der Komfort mit Reserve gehalten wurde – höchstens sechs Zehntelgrad pro Woche kühler, und bei jeder Komfortverfehlung sofort zurück auf die Kurve des Installateurs. Es kann nur eine zu heiße Kurve abkühlen, nie erhöhen."
         }
+      },
+      "zone_groups": {
+        "title": "Zonengruppen",
+        "description": "Zonen und optionale 1-Raum-Thermostate konfigurieren. Neue Thermostate starten im Modus Beobachten / Schatten (E7).\n\n{zones}\n\nGespeicherte Zonen ersetzen die Ein-/Zweizonenwahl.",
+        "data": {
+          "zone_pick": "Wie weiter?",
+          "after_save": "Nach dem Speichern"
+        },
+        "data_description": {
+          "zone_pick": "Zone bearbeiten, hinzufügen, speichern oder alle entfernen.",
+          "after_save": "Das Speichern wirkt sofort; hier wählst du, wohin der Dialog danach führt."
+        }
+      },
+      "zone_group": {
+        "title": "Eine Zone",
+        "description": "{control_note}",
+        "data": {
+          "zone_label": "Zonenname",
+          "zone_rooms": "Räume in dieser Zone",
+          "zone_emitter": "Heizfläche",
+          "zone_area_m2": "Wohnfläche",
+          "zone_loss_factor": "Relativer Wärmeverlust",
+          "zone_day_c": "Tageszieltemperatur",
+          "zone_night_c": "Nachtzieltemperatur",
+          "zone_sensor": "Raumtemperatursensor",
+          "zone_bypasses_valve": "Bypass-Kreis (am Mischer vorbei)",
+          "zone_climate": "Raumthermostat (Climate-Entität)",
+          "zone_valve": "Ventilaktor (Number oder Switch)",
+          "zone_control_mode": "Regelmodus",
+          "zone_min_flow_share_pct": "Anteil am Mindestdurchfluss",
+          "zone_graduate_live": "Freigabe für Live-Modus bestätigen",
+          "zone_split": "In Einzelräume aufteilen",
+          "zone_remove": "Zone entfernen"
+        },
+        "data_description": {
+          "zone_label": "Kurzer Name auf der Karte und in der Diagnose.",
+          "zone_rooms": "Ein Raum für Steuerung, mehrere für passive Zone.",
+          "zone_emitter": "Heizkörper reagieren schnell; Estrich speichert Wärme.",
+          "zone_area_m2": "Nur das Verhältnis zählt.",
+          "zone_loss_factor": "1,0 ist Durchschnitt.",
+          "zone_day_c": "Leer lassen für Hauswert.",
+          "zone_night_c": "Leer lassen für Hauswert.",
+          "zone_sensor": "Optionaler eigener Temperatursensor.",
+          "zone_bypasses_valve": "Bypass-Kreis außerhalb des Mischers (nicht mit Holzspeicher).",
+          "zone_climate": "Thermostat für C3-sichere Obergrenzen.",
+          "zone_valve": "Nur Beobachten / Schatten bis Fail-Open freigegeben ist (C3).",
+          "zone_control_mode": "Standard: Beobachten / Schatten (keine Schreibvorgänge).",
+          "zone_min_flow_share_pct": "Pflicht ohne Pufferspeicher und Bypass (C9).",
+          "zone_graduate_live": "Wechsel von Beobachten / Schatten (E7) zu Live bestätigen.",
+          "zone_split": "Teilt in 1-Raum-Gruppen; erster Raum behält ID und Verlauf.",
+          "zone_remove": "Aus dem Entwurf entfernen."
+        }
       }
     },
     "error": {
@@ -2258,7 +2384,26 @@
       "assistant_ai_task_unavailable": "Es ist keine AI-Task-Entität verfügbar, die Daten erzeugen kann. Wählen Sie eine andere Entität oder nutzen Sie den Kopieren-und-Einfügen-Assistenten.",
       "assistant_ai_task_failed": "Die AI-Task-Entität hat innerhalb von 60 Sekunden keine brauchbare Antwort geliefert. Versuchen Sie es erneut oder nutzen Sie den Kopieren-und-Einfügen-Assistenten.",
       "assistant_no_source": "Fügen Sie die Antwort des Assistenten ein oder wählen Sie eine AI-Task-Entität und senden Sie dann ab.",
-      "combi_store_max_below_dhw": "Die maximale Pufferspeichertemperatur darf bei einem Kombispeicher nicht unter dem Warmwasser-Sollwert liegen."
+      "combi_store_max_below_dhw": "Die maximale Pufferspeichertemperatur darf bei einem Kombispeicher nicht unter dem Warmwasser-Sollwert liegen.",
+      "zone_groups_refused": "Zonengruppen konnten nicht gespeichert werden.",
+      "zone_label_needed": "Zonennamen angeben.",
+      "zone_label_too_long": "Maximal 40 Zeichen.",
+      "zone_label_taken": "Name bereits vergeben.",
+      "zone_room_taken": "Raum ist bereits vergeben.",
+      "zone_target_needed": "Tagesziel für Zone ohne Heizfläche nötig.",
+      "zone_night_needs_day": "Erst Tagesziel setzen.",
+      "zone_night_above_day": "Nachtziel darf nicht über Tagesziel liegen.",
+      "zone_bypass_wood_tank": "Bypass mit Holzspeicher nicht zulässig.",
+      "zone_flow_share_range": "Anteil muss zwischen 0 und 100 % liegen.",
+      "zone_climate_forbidden": "Entität wird bereits von Pumpe oder Mischer genutzt.",
+      "zone_climate_taken": "Thermostat bereits belegt.",
+      "zone_climate_needed": "Thermostat für Live-Modus wählen.",
+      "zone_valve_forbidden": "Entität wird bereits von Pumpe oder Mischer genutzt.",
+      "zone_valve_taken": "Ventilaktor bereits belegt.",
+      "multi_room_group": "Vor Live-Steuerung in Einzelräume aufteilen.",
+      "throttled_valve": "Live-Modus hinter drosselndem Mischer gesperrt (E8).",
+      "no_flow_share": "Durchflussanteil > 0 % oder Bypass angeben (C9).",
+      "zone_graduate_confirm": "Übergang zu Live bestätigen (E7)."
     },
     "abort": {
       "already_configured": "Ein anderer Eintrag verwendet diese Preisquelle bereits mit diesen Entitäten, daher wurde nichts gespeichert. Ändern Sie jenen Eintrag oder wählen Sie hier andere Entitäten.",
@@ -2482,6 +2627,19 @@
         "layered": "Ja, Warmwasser oben und Heizungswasser unten",
         "uniform": "Kein deutlicher Unterschied",
         "tank_in_tank": "Es ist ein Tank-in-Tank: ein kleinerer Warmwasserspeicher im größeren"
+      }
+    },
+    "zone_emitter": {
+      "options": {
+        "direct": "Heizkörper",
+        "slab": "Fußbodenheizung",
+        "none": "Keine Heizfläche"
+      }
+    },
+    "zone_control_mode": {
+      "options": {
+        "monitor": "Beobachten / Schatten (keine Schreibvorgänge)",
+        "climate": "Live (Obergrenze setzen)"
       }
     }
   },
