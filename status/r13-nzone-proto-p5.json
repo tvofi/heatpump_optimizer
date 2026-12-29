@@ -1,7 +1,8 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-1",
   "worker_conv": "41727a694c2f70d4981f84dc56f489fc",
-  "updated_at": "2026-12-29T10:12:36Z",
-  "note": "dispatched"
+  "pushed_refs": [],
+  "updated_at": "2026-12-29T10:53:56Z",
+  "note": "done: refs/heads/handoff/r13-nzone-p5-v1 @ 36bf3bc12fc825430c602a1218ebdb67fc6cb8b6; mypy strict rc=0, structure rc=0, guard_pins 936/936 rc=0, emitter slice 100/100 rc=0, ref_privacy rc=0"
 }

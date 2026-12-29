@@ -1,15 +1,14 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-29T10:52:54Z",
+  "updated_at": "2026-12-29T10:53:56Z",
   "state": "polling",
   "max_slots": 3,
-  "free_slots": 0,
+  "free_slots": 1,
   "active_jobs": [
     "r12-pins-batche-c487dd0e",
-    "r12-ciproxy-batch-qag-2179f8a7",
-    "r13-nzone-proto-p5"
+    "r12-ciproxy-batch-qag-2179f8a7"
   ],
-  "load_avg": "8.48",
-  "mem_free_mb": 12850,
-  "note": "polling queue"
+  "load_avg": "7.53",
+  "mem_free_mb": 12862,
+  "note": "2 active subagent(s); last r13-nzone-proto-p5 -> done"
 }
