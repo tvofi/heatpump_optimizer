@@ -1,6 +1,9 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker_conv": "cloud-5",
-  "updated_at": "2026-12-29T13:45:22Z",
-  "note": "claimed by cloud-5"
+  "pushed_refs": [
+    "refs/heads/handoff/r12-pins-slowdev-v3"
+  ],
+  "updated_at": "2026-12-29T15:51:17Z",
+  "note": "done: sha=dee2e9f3f1; mypy 9/9 PASS; pinned 3 (guard_pins.py); backtest.py 6/6 survived; 160 added remaining"
 }
