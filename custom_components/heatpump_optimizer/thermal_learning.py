@@ -145,31 +145,13 @@ def _sync_learned_settings(learner: ThermalLearning, prior_params: ThermalParame
     if (prior_params.heat_loss_coefficient, prior_params.upper_floor_heat_loss, prior_params.lower_floor_heat_loss) != (
         params.heat_loss_coefficient, params.upper_floor_heat_loss, params.lower_floor_heat_loss
     ):
-        prior = heat_loss_anchors(
-            prior_params, learner._ports.config(), learner._meter.earned, learner.splits[LOWER].ratio
-        ) | zone_learning.saved_splits(prior_params, learner.splits)
+        prior = heat_loss_anchors(prior_params, learner._ports.config(), learner._meter.earned, learner.splits[LOWER].ratio) | zone_learning.saved_splits(prior_params, learner.splits)
         changed = learner._reanchor(prior) or changed
     if _solar_aperture_product(prior_params) != _solar_aperture_product(params):
-        learner.reset_solar_aperture()
-        changed = True
+        learner.reset_solar_aperture(); changed = True
     if params.cop_map is None and _cop_nominal_anchor(prior_params) != _cop_nominal_anchor(params):
-        learner.reset_cop()
-        changed = True
+        learner.reset_cop(); changed = True
     return changed
-
-
-async def async_wait_for_keys(learner: ThermalLearning, keys: Collection[str]) -> None:
-    if THERMAL_LEARNER_KEYS & set(keys):
-        await learner.store.async_wait_for_read()
-
-
-async def async_apply_param_edit(learner: ThermalLearning, prior_params: ThermalParameters, params: Mapping[str, Any]) -> None:
-    save = _sync_learned_settings(learner, prior_params)
-    if CONF_BUFFER_COOLING_RATE in params:
-        learner.reset_buffer(float(params[CONF_BUFFER_COOLING_RATE]))
-        save = True
-    if save:
-        await learner.async_save()
 
 
 def _restore_solar_aperture(learner: ThermalLearning, stored: Mapping[str, Any]) -> None:
@@ -442,14 +424,15 @@ class ThermalLearning:
         self.curve_learner.open_day, self.curve_learner.open_worst = today.open_day, today.open_worst
         self._reanchor(stored)
 
+    def sync_settings(self, prior: ThermalParameters) -> bool: return _sync_learned_settings(self, prior)
+    async def async_wait_for_keys(self, keys: Collection[str]) -> None:
+        if THERMAL_LEARNER_KEYS & set(keys): await self.store.async_wait_for_read()
     def reset_cop(self) -> None:
         self._apply_cop_scale(self._ports.config().cop_scale)
         self.cop_samples = 0
-
     def reset_solar_aperture(self) -> None:
         self.solar_aperture = _fresh_solar_aperture()
         self._ports.publish(solar_aperture_scale=1.0)
-
 
 
     def reset_buffer(self, rate: float) -> None:
