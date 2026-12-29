@@ -1,14 +1,13 @@
 {
   "worker": "cloud-2",
-  "state": "busy",
+  "state": "polling",
   "max_slots": 3,
-  "free_slots": 0,
+  "free_slots": 1,
   "active_jobs": [
-    "r12-ciproxy-slowdev-503fab53",
     "r12-ciproxy-i2-r9-56f2e5b9",
     "r13-nzone-integration-v1"
   ],
-  "load_avg": 4.43,
-  "mem_free_mb": 9616,
-  "updated_at": "2026-12-29T15:38:35Z"
+  "load_avg": 5.43,
+  "mem_free_mb": 9544,
+  "updated_at": "2026-12-29T15:40:52Z"
 }

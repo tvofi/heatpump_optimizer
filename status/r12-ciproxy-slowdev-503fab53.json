@@ -1,6 +1,10 @@
 {
   "job_id": "r12-ciproxy-slowdev-503fab53",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "updated_at": "2026-12-29T10:12:24Z"
+  "pushed_refs": [
+    "refs/heads/probe/ci-slowdev-503fab53"
+  ],
+  "note": "ci-proxy FAIL (orphan bf1892213f): run.sh rc=1 (11 failed), entities.py rc=1 (12/3492), structure/closure-no-copies/lints rc=0",
+  "updated_at": "2026-12-29T15:40:52Z"
 }
