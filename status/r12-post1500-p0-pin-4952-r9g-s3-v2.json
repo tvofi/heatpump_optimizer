@@ -1,7 +1,8 @@
 {
   "job_id": "r12-post1500-p0-pin-4952-r9g-s3-v2",
-  "state": "claimed",
+  "state": "failed",
+  "requeue": true,
   "worker": "cloud-8",
-  "updated_at": "2026-12-28T22:15:38Z",
-  "note": "claimed"
+  "updated_at": "2026-12-29T09:16:58Z",
+  "note": "BLOCKED: sandbox daily time allowance exhausted during Stage A; nothing pushed"
 }

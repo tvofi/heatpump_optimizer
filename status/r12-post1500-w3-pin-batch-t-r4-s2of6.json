@@ -1,7 +1,8 @@
 {
   "job_id": "r12-post1500-w3-pin-batch-t-r4-s2of6",
-  "state": "claimed",
+  "state": "failed",
+  "requeue": true,
   "worker": "cloud-8",
-  "updated_at": "2026-12-28T22:15:38Z",
-  "note": "claimed"
+  "updated_at": "2026-12-29T09:16:58Z",
+  "note": "BLOCKED: sandbox daily time allowance exhausted during Stage B; Stage A finished (1 pinned, 44 unpinned); nothing pushed"
 }
