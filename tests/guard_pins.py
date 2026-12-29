@@ -9025,6 +9025,8 @@ def main() -> int:
         R.check(name, ok)
     for name, ok in _r12_slow_device_last12_pins().items():
         R.check(name, ok)
+    for name, ok in _r12_slow_device_exact4_pins().items():
+        R.check(name, ok)
     return R.close("GUARD PIN CHECKS")
 
 
@@ -12907,6 +12909,52 @@ def _r12_slow_device_last12_pins() -> dict[str, bool]:
         "r12-sd-12 work 269 exact reserve_k value": w269_ok,
         "r12-sd-12 work 317 exact need=8.0": w317_ok,
         "r12-sd-12 dhw_charges 761 & 764 exact boundaries": dc_ok,
+    }
+
+
+
+def _r12_slow_device_exact4_pins() -> dict[str, bool]:
+    """Exact bit-level boundary pins for work:317, dhw_charges:761, dhw_charges:764."""
+    from dataclasses import replace
+    from types import SimpleNamespace
+    import numpy as np
+    from heatpump_optimizer import dhw_charges, work
+    from heatpump_optimizer.optimizer import OptimizationConfig
+    from heatpump_optimizer.thermal_model import ThermalParameters
+
+    p_base = ThermalParameters(
+        dhw_enabled=False, two_zone_enabled=False, room_thermal_mass=6.4,
+        slab_thermal_mass=0.0, heat_loss_coefficient=0.05, max_electrical_power=5.0, min_electrical_power=1.0,
+    )
+    c_base = OptimizationConfig(target_temp=21.0, min_temp=19.0, max_temp=24.0)
+    inp_0 = SimpleNamespace(
+        forecast=SimpleNamespace(prices=np.linspace(0.5, 2.5, 96), outdoor_temps=np.zeros(96), wind_speeds=np.zeros(96), precipitation=np.zeros(96), solar_radiation=None),
+        state=SimpleNamespace(dhw_temperature=55.0),
+        limits=SimpleNamespace(off_steps=None, power_caps_extra=None, work_budget=None, min_temp_margins=None),
+    )
+    # slab_thermal_mass floors at 0.1 in ThermalParameters.__post_init__, so (6.4 + 0.1) * 2.0 = 13.0 exact, need = 18.0 exact => ask = 5.0 exact
+    w317_ok = (
+        work._day_refusal(p_base, c_base, inp_0) == ""
+        and work._day_refusal(replace(p_base, room_thermal_mass=6.41), c_base, inp_0) == "little_to_heat"
+    )
+
+    def _w(plan):
+        return np.array([50.0] + [50.0 + float(x) * 4.0 for x in np.cumsum(plan)])
+    # 761: room == trial[hour+1:] (0.4 == 0.4) AND room < least_kw - 1e-9 MUST NOT be zeroed
+    s_761_eq = dhw_charges.hold_to_the_hour(
+        np.array([0.0, 0.4, 0.0, 0.0]), _w, np.array([52.0, 50.0, 50.0, 50.0]), np.full(4, 60.0),
+        1.0, 0.5, lambda *_a: True, lambda t: np.array([5.0, 0.4, 5.0, 5.0]), 5.0,
+    )
+    # 764: exact left[1] == short[1] + 1e-3 (in exact binary/float: short=1.0, left=1.0 + 1e-3)
+    s_764_eq = dhw_charges.hold_to_the_hour(
+        np.zeros(4), lambda p_: np.array([0.0, float(p_[0]) * 1.0, -float(p_[0]) * 1e-3, 5.0, 5.0]),
+        np.array([1.0, 1.0, 0.0, 0.0]), np.full(4, 10.0),
+        1.0, 0.5, lambda *_a: True, lambda t: np.full(len(t), 5.0), 5.0,
+    )
+    return {
+        "r12-sd-exact4 work 317 ask == 5.0 exact": w317_ok,
+        "r12-sd-exact4 dhw_charges 761 room == trial kept": float(s_761_eq[1]) == 0.4,
+        "r12-sd-exact4 dhw_charges 764 left == short + 1e-3 accepted": float(s_764_eq[0]) == 1.0,
     }
 
 if __name__ == "__main__":
