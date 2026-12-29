@@ -13231,7 +13231,7 @@ def _single_valve_charge_landing():
                        buffer_tank_temperature=26.0, outdoor_temperature=-5.0)
     _sd = _thermostat_demand(
         _sm, _ss, 21.0, -5.0, 0.0, 0.0, 0.0, 0.25, _sp.slab_heat_transfer_floored)
-    _, _sdt, _, _ = single_valve_rates(_sp, 26.0, 25.0, _sd, -5.0, _su, None, 0.25)
+    _, _sdt, _, _ = single_valve_rates(_sp, 26.0, 25.0, _sd, -5.0, _su, None, 0.25, pump_kw=_sd)
     return 26.0 + float(_sdt) * 0.25, valve_flow_set(_sp, None, -5.0, _su, valve_ua(_sp))
 
 
@@ -16409,10 +16409,8 @@ R.section("Two-tank topology (issue #40)")
 # optimizer then planned around.
 
 from heatpump_optimizer import mixing_valve as _w2t_mv  # noqa: E402
-from heatpump_optimizer.valve_store import (  # noqa: E402
-    wood_share as _w2t_share,
-    _wood_share_vec as _w2t_share_vec,
-)
+from heatpump_optimizer.valve_store import wood_share as _w2t_share  # noqa: E402
+_w2t_share_vec = _w2t_share
 from heatpump_optimizer.const import (  # noqa: E402
     TOPOLOGY_NO_VALVE as _W2T_NO_VALVE,
     TOPOLOGY_SINGLE_TANK_VALVE as _W2T_ONE_TANK,
@@ -46200,7 +46198,7 @@ _g2_saved_extend = _G2Tm.extend_dhw_temps
 
 def _g2_extend_via_full_sim(
     self, temps, from_step, schedule, outdoor, draws, dt_hours=0.25, humidity=None,
-    exo_kw=None,
+    exo_kw=None, beside_kw=None,
 ):
     _G2Tm.extend_dhw_temps = _g2_saved_extend
     try:
@@ -46212,6 +46210,7 @@ def _g2_extend_via_full_sim(
             dt_hours=dt_hours,
             humidity=humidity,
             exo_kw=exo_kw,
+            beside_kw=beside_kw,
         )
     finally:
         _G2Tm.extend_dhw_temps = _g2_extend_via_full_sim
@@ -46371,7 +46370,7 @@ _mr_saved_extend = _G2Tm.extend_dhw_temps
 
 def _mr_extend_via_full_sim(
     self, temps, from_step, schedule, outdoor, draws, dt_hours=0.25, humidity=None,
-    exo_kw=None,
+    exo_kw=None, beside_kw=None,
 ):
     _G2Tm.extend_dhw_temps = _mr_saved_extend
     try:
@@ -46383,6 +46382,7 @@ def _mr_extend_via_full_sim(
             dt_hours=dt_hours,
             humidity=humidity,
             exo_kw=exo_kw,
+            beside_kw=beside_kw,
         )
     finally:
         _G2Tm.extend_dhw_temps = _mr_extend_via_full_sim
