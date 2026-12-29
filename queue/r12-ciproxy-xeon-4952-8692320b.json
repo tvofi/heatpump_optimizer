@@ -1,0 +1,18 @@
+{
+  "id": "r12-ciproxy-xeon-4952-8692320b",
+  "kind": "ci-runner",
+  "role": "ci-runner",
+  "model": "helium",
+  "priority": 1,
+  "topic": "r12-ciproxy-xeon-4952-8692320b",
+  "pr": null,
+  "ref": "refs/heads/handoff/r12-cloud-4952-maydrift",
+  "head": "8692320b1a203abc92a124cf8bdf96927ad810b9",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/r12-ciproxy-xeon-4952-8692320b.md",
+  "prompt": "Xeon AVX-512 fast verification of PR #4952 (8692320b1a203abc92a124cf8bdf96927ad810b9, RUNNER_CONDITIONAL_4952). Checkout origin/handoff/r12-cloud-4952-maydrift (8692320b1a203abc92a124cf8bdf96927ad810b9). Export TMPDIR=/var/tmp OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONPATH=tests/hastub. Run: (1) python3 tests/env_drift.py --all b9ff3afe386d9757ec42672c0ca2a583fd4bfdfb (2) python3 tests/mutation_table.py --scope changed --base b9ff3afe386d9757ec42672c0ca2a583fd4bfdfb --max 0 (3) python3 tests/structure.py (4) python3 tests/entities.py. Publish CI-RECEIPT.md with exact rc and verbatim PASS/FAIL/UNCLAIMED/STALE lines to refs/heads/probe/ci-4952-8692320b.",
+  "return_refs": [
+    "refs/heads/probe/ci-4952-8692320b"
+  ],
+  "created_at": "2026-12-29T17:16:33Z"
+}

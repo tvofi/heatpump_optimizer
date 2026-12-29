@@ -1,0 +1,18 @@
+{
+  "id": "r12-ciproxy-4962-r9-eb4cb4d9",
+  "kind": "ci-runner",
+  "role": "ci-runner",
+  "model": "helium",
+  "priority": 1,
+  "topic": "r12-ciproxy-4962-r9-eb4cb4d9",
+  "pr": null,
+  "ref": "refs/heads/handoff/r12-cloud-4962-r9",
+  "head": "eb4cb4d98948f5f84566209b0f6dcd89dea10126",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/r12-ciproxy-4962-r9-eb4cb4d9.md",
+  "prompt": "Stamp 2 #4962 r9 (eb4cb4d98948f5f84566209b0f6dcd89dea10126, over #4951 r9 d03a88e86fb10f1348a409d3e1979bc9350360c2) Xeon AVX-512 stand-in CI. Checkout origin/handoff/r12-cloud-4962-r9. Export TMPDIR=/var/tmp OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1. Run: (1) GATE_SCOPE=auto GOLDEN_MODE=drift GOLDEN_REF=d03a88e86fb10f1348a409d3e1979bc9350360c2 ./tests/run.sh (2) PYTHONPATH=tests/hastub python3 tests/structure.py (3) PYTHONPATH=tests/hastub python3 tests/typing_ruler.py --mypy (4) PYTHONPATH=tests/hastub python3 tests/mutation_table.py --scope changed --base d03a88e86fb10f1348a409d3e1979bc9350360c2 --max 0. Publish CI-RECEIPT.md to refs/heads/probe/ci-4962-eb4cb4d9.",
+  "return_refs": [
+    "refs/heads/probe/ci-4962-eb4cb4d9"
+  ],
+  "created_at": "2026-12-29T17:16:33Z"
+}

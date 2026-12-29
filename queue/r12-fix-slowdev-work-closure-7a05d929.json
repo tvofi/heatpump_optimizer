@@ -1,0 +1,18 @@
+{
+  "id": "r12-fix-slowdev-work-closure-7a05d929",
+  "kind": "fixer",
+  "role": "fixer",
+  "model": "helium",
+  "priority": 2,
+  "topic": "r12-fix-slowdev-work-closure-7a05d929",
+  "pr": null,
+  "ref": "refs/heads/handoff/r12-cloud-slowdev-r9",
+  "head": "7a05d92998b5881e45bf09da4f02bf3341f4c967",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/r12-fix-slowdev-work-closure-7a05d929.md",
+  "prompt": "Cure R12-OWNER-SLOW-DEVICE-FALLBACK (7a05d92998b5881e45bf09da4f02bf3341f4c967, over #4962 r9 eb4cb4d98948f5f84566209b0f6dcd89dea10126) on Linux Xeon: (1) Diagnose and fix the tests/features_cycle.py baseline failure (order: one plain run causes its effects in the one order, cut by the solving optimizer -> solve_failed). (2) Record Linux single-script closures for custom_components/heatpump_optimizer/work.py in tests/closures.json (currently NO recorded closure reaches work.py, leaving ~103 sites undrivable!) using tests/derive_closures.sh --single on the owning fast test scripts (e.g. tests/guard_pins.py, tests/features_surface.py, tests/features_cycle.py). (3) Run python3 -u tests/mutation_table.py --scope changed --base eb4cb4d98948f5f84566209b0f6dcd89dea10126 --pin-killed --jobs 4 (EXCLUDING env_drift.py!) across fast drivers to pin work.py + remaining sites, and kill/pin any surviving sites in tests/guard_pins.py (0 unnecessary prod edits) targeting 0 added unpinned sites. (4) Verify tests/features_cycle.py, tests/structure.py, tests/typing_ruler.py --mypy, tests/closure.py selftest & no-copies, and tests/entities.py. Push resulting commit to refs/heads/handoff/r12-slowdev-cloud-pinned.",
+  "return_refs": [
+    "refs/heads/handoff/r12-slowdev-cloud-pinned"
+  ],
+  "created_at": "2026-12-29T17:16:33Z"
+}

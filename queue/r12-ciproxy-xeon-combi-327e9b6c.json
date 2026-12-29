@@ -1,0 +1,18 @@
+{
+  "id": "r12-ciproxy-xeon-combi-327e9b6c",
+  "kind": "ci-runner",
+  "role": "ci-runner",
+  "model": "helium",
+  "priority": 2,
+  "topic": "r12-ciproxy-xeon-combi-327e9b6c",
+  "pr": null,
+  "ref": "refs/heads/handoff/r12-cloud-combi-r2",
+  "head": "327e9b6c09e1fb70714ef4ca7d484afe69212957",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/r12-ciproxy-xeon-combi-327e9b6c.md",
+  "prompt": "Stamp 3 Combined Batch R + Combi-Layered (327e9b6c09e1fb70714ef4ca7d484afe69212957) XEON AVX-512 env_drift --all calibration + entities.py + GATE_SCOPE=auto! Checkout origin/handoff/r12-cloud-combi-r2. Export TMPDIR=/var/tmp OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1. Run: (1) PYTHONPATH=tests/hastub python3 tests/env_drift.py --all b9ff3afe386d9757ec42672c0ca2a583fd4bfdfb (record EVERY UNCLAIMED / STALE / MAY-DRIFT line verbatim!) (2) PYTHONPATH=tests/hastub python3 tests/entities.py (3) GATE_SCOPE=auto GOLDEN_MODE=drift GOLDEN_REF=b9ff3afe386d9757ec42672c0ca2a583fd4bfdfb ./tests/run.sh (4) PYTHONPATH=tests/hastub python3 tests/typing_ruler.py --mypy. Publish CI-RECEIPT.md to refs/heads/probe/ci-combi-327e9b6c.",
+  "return_refs": [
+    "refs/heads/probe/ci-combi-327e9b6c"
+  ],
+  "created_at": "2026-12-29T17:16:33Z"
+}

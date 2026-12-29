@@ -1,0 +1,18 @@
+{
+  "id": "r12-ciproxy-qag7-zero-d55fe19c",
+  "kind": "ci-runner",
+  "role": "ci-runner",
+  "model": "helium",
+  "priority": 2,
+  "topic": "r12-ciproxy-qag7-zero-d55fe19c",
+  "pr": null,
+  "ref": "refs/heads/handoff/r12-cloud-qag7-zero",
+  "head": "d55fe19c9a8ca73c15feb725e75e0a80a0a9d364",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/r12-ciproxy-qag7-zero-d55fe19c.md",
+  "prompt": "Stamp 3 Batch Q-AG r7 0-site (d55fe19c9a8ca73c15feb725e75e0a80a0a9d364) Xeon AVX-512 stand-in CI. Checkout origin/handoff/r12-cloud-qag7-zero. Export TMPDIR=/var/tmp OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1. Run: (1) GATE_SCOPE=auto GOLDEN_MODE=drift GOLDEN_REF=b9ff3afe386d9757ec42672c0ca2a583fd4bfdfb ./tests/run.sh (2) PYTHONPATH=tests/hastub python3 tests/entities.py (3) PYTHONPATH=tests/hastub python3 tests/structure.py (4) PYTHONPATH=tests/hastub python3 tests/typing_ruler.py --mypy (5) PYTHONPATH=tests/hastub python3 tests/mutation_table.py --scope changed --base 7230e29346aadd6ba5f0a0d82ca12afeed836438 --max 0. Publish CI-RECEIPT.md to refs/heads/probe/ci-qag7-d55fe19c.",
+  "return_refs": [
+    "refs/heads/probe/ci-qag7-d55fe19c"
+  ],
+  "created_at": "2026-12-29T17:16:33Z"
+}
