@@ -9014,6 +9014,8 @@ def main() -> int:
         R.check(name, ok)
     for name, ok in _r12_pr4951_r9_duty_pins().items():
         R.check(name, ok)
+    for name, ok in _r12_frenck_worker_env_pins().items():
+        R.check(name, ok)
     return R.close("GUARD PIN CHECKS")
 
 
@@ -12146,6 +12148,41 @@ def _r12_pr4952_zero_sites_pins() -> dict[str, bool]:
     out["dp_min_cost_energy_max_floor"] = bool(lp_ub_min) and min(lp_ub_min) >= 1e-9
 
     return out
+
+def _r12_frenck_worker_env_pins() -> dict[str, bool]:
+    """Pin coordinator._worker_env against probing <config>/tests (hacs/default#14201)."""
+    import os
+    from pathlib import Path
+    from unittest import mock
+    from heatpump_optimizer import coordinator as cm
+
+    here = Path(cm.__file__).resolve().parent
+    tests_dir = str(here.parent.parent / "tests")
+    hastub_dir = str(here.parent.parent / "tests" / "hastub")
+    clean_env = {k: v for k, v in os.environ.items() if k != "PYTHONPATH"}
+    with mock.patch.dict(os.environ, clean_env, clear=True):
+        parts_unset = cm._worker_env()["PYTHONPATH"].split(os.pathsep)
+    no_tests_ok = (
+        Path(tests_dir).is_dir()
+        and str(here.parent) in parts_unset
+        and str(here.parent.parent) in parts_unset
+        and tests_dir not in parts_unset
+        and hastub_dir not in parts_unset
+    )
+    fake_pp = os.pathsep.join(["/tmp/fake_tests", "/tmp/fake_tests/hastub"])
+    with mock.patch.dict(os.environ, {**clean_env, "PYTHONPATH": fake_pp}, clear=True):
+        parts_set = cm._worker_env()["PYTHONPATH"].split(os.pathsep)
+    preserves_ok = (
+        str(here.parent) in parts_set
+        and str(here.parent.parent) in parts_set
+        and "/tmp/fake_tests" in parts_set
+        and "/tmp/fake_tests/hastub" in parts_set
+    )
+    return {
+        "hacs-14201 _worker_env omits <config>/tests when PYTHONPATH unset": no_tests_ok,
+        "hacs-14201 _worker_env preserves caller PYTHONPATH (null control)": preserves_ok,
+    }
+
 
 if __name__ == "__main__":
     raise SystemExit(main())
