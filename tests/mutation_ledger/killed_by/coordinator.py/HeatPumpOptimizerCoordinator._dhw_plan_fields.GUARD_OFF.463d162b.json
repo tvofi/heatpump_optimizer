@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._dhw_plan_fields GUARD_OFF 463d162b",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        if params.dhw_elastic_legionella_enabled and params.legionella_cycle_active and self._legionella.last_cycle is not None and self._prices:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}
