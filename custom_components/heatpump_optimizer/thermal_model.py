@@ -2189,66 +2189,6 @@ def _clamp_effectiveness(eps: float) -> float:
     val = const.finite_float(eps)
     return const.COMBI_DHW_EFFECTIVENESS_FLOOR if val is None else min(1.0, max(const.COMBI_DHW_EFFECTIVENESS_FLOOR, val))
 
-class StepEnd(NamedTuple):
-    """Where a store that also feeds the rooms ends a step: at ``bare_c`` without the hot-water charge, ``k_per_kw`` higher for each kW
-    of it. The rooms can take several K within a step, so a limit read at the start refused heat the store had room for."""
-
-    bare_c: Any
-    k_per_kw: Any
-    rating_c: float
-
-
-def charge_reads(store: DhwStore, temp: float, draw_nominal_kw: float, beside_kw: float, dt_hours: float) -> Any:
-    """What a charge's limits are read at (:func:`dhw_cap_per_cop_kw`): a separate tank's temperature, or a combi store's
-    :class:`StepEnd` beside the space side's flux ``beside_kw``."""
-    if not store.combi or store.capacity_kwh_per_c <= 0.0:
-        return temp
-    bare = store_step(store, temp, beside_kw, draw_nominal_kw, store.ambient_c, dt_hours)[0]
-    return StepEnd(bare, dt_hours / store.capacity_kwh_per_c, store.rating_max_temp)
-
-
-def _combi_flux_beside(
-    store: DhwStore, temp: float, dhw_kw: float, step: Any, draw_nominal_kw: float, charge_at: Any, dt_hours: float,
-) -> float:
-    """The hot water's net flux into a combi store at ``temp`` over one step: ``charge_at`` the end the space ``step`` itself reaches,
-    whose emitters take more from a warmer store."""
-    net = partial(_combi_net_kw, store, temp, draw_nominal_kw, dt_hours)
-    drawn = net(0.0)
-    if not dhw_kw > 0.0:
-        return drawn
-    bare = step(buffer_exo_kw=drawn).buffer_tank_temperature
-    reads = StepEnd(bare, dt_hours / store.capacity_kwh_per_c, store.rating_max_temp)
-    probe = charge_at(reads)
-    if not probe > 0.0:
-        return drawn
-    rise = (step(buffer_exo_kw=net(probe)).buffer_tank_temperature - bare) / probe
-    return net(charge_at(reads._replace(k_per_kw=rise)) if rise > 0.0 else probe)
-
-
-def _combi_net_kw(store: DhwStore, temp: float, draw_nominal_kw: float, dt_hours: float, charge_kw: float) -> float:
-    """A hot-water charge less the draw debited at the tap, held to what the store has over ``dt_hours`` (``combi_net_floored_kw``)."""
-    draw = draw_nominal_kw * dhw_draw_scale(store.tap_temp_for_store(temp), store.inlet_c)
-    return float(combi_net_floored_kw(store, temp, charge_kw - draw, dt_hours))
-
-
-def store_short_of_tap(params: Any, store_c: float, tap_c: float | None = None) -> bool:
-    """Whether the hot-water store at ``store_c`` is too cold to deliver ``tap_c``, the configured minimum when omitted; never with no hot water."""
-    return bool(params.dhw_enabled and store_c < params.dhw_store.store_temp_for_tap(params.dhw_min_temp if tap_c is None else tap_c))
-
-
-def combi_store_of(p: ThermalParameters) -> DhwStore | None:
-    """The combi store, or None off combi: read once per walk, never per step."""
-    if not p.combi_tank_active:
-        return None
-    return dhw_store_of(p)
-
-
-def _combi_effectiveness(p: ThermalParameters) -> float:
-    """A combi store's exchanger effectiveness, one that is not a number above the floor read as the floor."""
-    eps = float(p.combi_dhw_effectiveness)
-    return min(1.0, eps) if eps >= COMBI_DHW_EFFECTIVENESS_FLOOR else COMBI_DHW_EFFECTIVENESS_FLOOR
-
-
 def dhw_store_of(p: ThermalParameters) -> DhwStore:
     """``ThermalParameters.dhw_store``: the hot-water tank."""
     return DhwStore(
@@ -3105,14 +3045,16 @@ class ThermalModel:
 
     def flow_target_for_indoor(self, indoor_target: float, outdoor_temp: float, *, nameplate: bool = False) -> float:
         """The flow temperature the valve curve implies for `indoor_target` (#398): the plant's
-        own behind a throttling valve at zero wind; else `flow_setpoint` on the house'''s loss.
-        ``nameplate``: whatever the emitters''' evidence says."""
+        own behind a throttling valve at zero wind; else `flow_setpoint` on the house's loss.
+        ``nameplate``: whatever the emitters' evidence says."""
         p = replace(self.params, emitter_evidence=0.0) if nameplate and self.params.emitter_evidence else self.params
-        if p.mixing_valve_mode in mixing_valve.THROTTLING_MODES and not zone_bypasses_valve(p):
+        if p.mixing_valve_mode in mixing_valve.THROTTLING_MODES:
             return nzone_flow_set(p, zone_loss(self, [0.0], [0.0]), [outdoor_temp], [indoor_target])[0]
+        heat_loss = self.effective_heat_loss_coefficient(p.house_heat_loss_base)
+        design_power = p.max_electrical_power * p.cop_nominal_floored
         return mixing_valve.flow_setpoint(
             target_temp=indoor_target, outdoor_temp=outdoor_temp,
-            heat_loss_coefficient=self.effective_heat_loss_coefficient(p.house_heat_loss_base), emitter_ua=valve_ua(p))
+            heat_loss_coefficient=heat_loss, emitter_ua=design_power / p.emitter_design_delta_t_floored)
 
     def compute_solar_gain(self, solar_radiation: float) -> float:
         """Compute total solar heat gain in kW from solar radiation (W/m²).
@@ -3444,87 +3386,6 @@ class ThermalModel:
         pull = loss * state.outdoor_temperature + zones.conductance[1] @ air + zones.k_slab[1] * slab[1]
         free = zones.solar_share[1] * self.compute_solar_gain(state.solar_radiation) + zones.area_share[1] * self.internal_gains_at(hour_of_day)
         return float((pull + free) / (loss + zones.conductance[1].sum() + zones.k_slab[1]))
-
-    def _substeps_and_loss(
-        self, wind_speed: float, precipitation: float, dt_hours: float,
-        ua_valve: float | None = None, c_buf: float | None = None,
-    ) -> tuple[int, float, float]:
-        """Sub-steps that keep the coupled Euler step matrix monotone, and the
-        step's weather-adjusted loss coefficients they were judged with, as
-        ``(n_sub, first, second)``: the upper and lower floors' when two-zone,
-        else the single zone's and ``0.0``. The step integrates with those same
-        coefficients, so one call per step serves both (stress.py's
-        production-call channel prices a second one).
-
-        Each store's row of the step matrix is ``1 - h*a_ii`` on the diagonal
-        and ``h*c_ij/C_i`` towards every neighbour, where ``a_ii`` is total
-        conductance over mass (buffer row: emitter conductance only, no loss). With
-        ``h*a_ii`` at or under ``EULER_MONOTONE_MAX_RATIO`` every entry is
-        non-negative and every row sums to at most 1: the Gershgorin bound
-        on the coupled matrix, so the spectral radius stays at or under 1
-        and no store leaves the envelope of its neighbours. Judging each
-        store's ratio alone against 1.5 did not: a coupled pair at 1.5 each
-        has an eigenvalue near 3 and diverged (R9 D2-s1-01).
-
-        Where the valve throttles, the emitters are part of that matrix.
-        Each step draws ``ua*(t_mix - zone)`` out of the tank with the
-        conductance both circuits are backed out of the nameplate output at,
-        so the buffer's row carries both circuits and the upper zone and the
-        slab each carry their own (``t_mix`` is the tank while the valve is
-        wide open, the curve while it regulates; either way the zone's row
-        holds the conductance). Past a buffer row of 1 explicit Euler
-        overshoots the zone, and the discharge bound snaps the overshoot
-        (T_buf pinned to the coldest zone it feeds) -- the shipped 35 L
-        valved config lost 43.47 K on a +1 kW bump before the buffer was
-        judged. An unvalved buffer is a pass-through (``q =
-        rad_fraction*thermal_power`` does not depend on T_buf), so it adds
-        nothing to any row.
-        """
-        p = self.params
-        if p.two_zone_enabled:
-            u_upper, u_lower = self._zone_loss(wind_speed, precipitation)
-            ua_rad = ua_floor = buf_row = 0.0
-            if p.mixing_valve_mode in mixing_valve.THROTTLING_MODES:
-                # The same conductances and C_buf fallback the throttled
-                # branch of `_simulate_step_two_zone` builds, so the count
-                # matches the stiffness the step actually integrates.
-                ua = valve_ua(p) if ua_valve is None else ua_valve
-                share = p.radiator_power_fraction if p.emitter_evidence <= 0.0 else emitter_circuits(p).radiator_share
-                ua_rad, ua_floor = share * ua, (1.0 - share) * ua
-                buf_row = ua / (buffer_capacity(p) if c_buf is None else c_buf)
-            worst = max(
-                (u_upper + p.inter_zone_transfer + ua_rad)
-                / p.upper_floor_thermal_mass,
-                (u_lower + p.inter_zone_transfer + p.slab_heat_transfer)
-                / p.lower_floor_thermal_mass,
-                (p.slab_heat_transfer + ua_floor) / p.slab_thermal_mass,
-                buf_row,
-            )
-        else:
-            u_upper = self.effective_heat_loss_coefficient(
-                p.heat_loss_coefficient, wind_speed, precipitation
-            )
-            u_lower = 0.0
-            # `is_throttling` written out: a per-step call is priced on the
-            # unvalved path, and an unvalved buffer is a pass-through that
-            # adds nothing to any row. The batch hands both figures in (they
-            # are uniform across it); a direct caller gets them computed as
-            # the scalar branch does.
-            valve_row = 0.0
-            if p.mixing_valve_mode in mixing_valve.THROTTLING_MODES:
-                if ua_valve is None:
-                    ua_valve = valve_ua(p)
-                if c_buf is None:
-                    c_buf = buffer_capacity(p)
-                valve_row = ua_valve / c_buf
-            worst = max(
-                (u_upper + p.slab_heat_transfer) / p.room_thermal_mass,
-                (p.slab_heat_transfer + (ua_valve or 0.0)) / p.slab_thermal_mass,
-                valve_row,
-            )
-        ratio = worst * dt_hours / EULER_MONOTONE_MAX_RATIO
-        return 1 if ratio <= 1.0 else int(np.ceil(ratio)), u_upper, u_lower
-
 
     def simulate_trajectory(
         self,

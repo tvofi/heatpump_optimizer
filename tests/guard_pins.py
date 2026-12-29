@@ -11932,13 +11932,13 @@ def _r12_pr4952_zero_sites_pins() -> dict[str, bool]:
     )
 
     # 5. thermal_model.py:2279, 2391, 2612 (already pinned in Pass 1; keep)
-    p_hi = tm.ThermalParameters(dhw_enabled=True, dhw_combi_tank_enabled=True, mixing_valve_mode="manual", buffer_tank_volume=500.0, buffer_max_temp=70.0, dhw_min_temp=52.0, dhw_setpoint=50.0, combi_dhw_effectiveness=0.75)
-    p_lo = tm.ThermalParameters(dhw_enabled=True, dhw_combi_tank_enabled=True, mixing_valve_mode="manual", buffer_tank_volume=500.0, buffer_max_temp=52.0, dhw_min_temp=45.0, dhw_setpoint=50.0, combi_dhw_effectiveness=0.85)
+    p_hi = tm.ThermalParameters(dhw_enabled=True, one_store=True, mixing_valve_mode="manual", buffer_tank_volume=500.0, buffer_max_temp=70.0, dhw_min_temp=52.0, dhw_setpoint=50.0, dhw_effectiveness=0.75)
+    p_lo = tm.ThermalParameters(dhw_enabled=True, one_store=True, mixing_valve_mode="manual", buffer_tank_volume=500.0, buffer_max_temp=52.0, dhw_min_temp=45.0, dhw_setpoint=50.0, dhw_effectiveness=0.85)
     out["tm_combi_store_rating_clamps"] = (
         abs(tm.dhw_store_of(p_hi).rating_max_temp - min(max(p_hi.dhw_hard_max_temp, p_hi.dhw_everyday_max_c), 70.0)) < 1e-9
         and abs(tm.dhw_store_of(p_lo).rating_max_temp - 52.0) < 1e-9
     )
-    p_c2 = tm.ThermalParameters(dhw_enabled=True, dhw_combi_tank_enabled=True, mixing_valve_mode="manual", buffer_tank_volume=500.0, buffer_max_temp=60.0, dhw_min_temp=45.0, dhw_setpoint=50.0, max_electrical_power=4.0, cop_nominal=3.5, pump_max_outlet_c=60.0)
+    p_c2 = tm.ThermalParameters(dhw_enabled=True, one_store=True, mixing_valve_mode="manual", buffer_tank_volume=500.0, buffer_max_temp=60.0, dhw_min_temp=45.0, dhw_setpoint=50.0, max_electrical_power=4.0, cop_nominal=3.5, pump_max_outlet_c=60.0)
     m_c2, st_c2 = tm.ThermalModel(p_c2), tm.dhw_store_of(p_c2)
     top_c2 = min(st_c2.rating_max_temp, p_c2.pump_max_outlet_c)
     cr_calls: list[int] = []
@@ -11972,7 +11972,7 @@ def _r12_pr4952_zero_sites_pins() -> dict[str, bool]:
     out["om_slab_cap_non_nzone"] = cap_ns > 21.0 and zt_called == []
 
     # 8. optimizer.py:6171 GUARD_OFF in _deferred_energy_cost (non-combi DHW tank MUST apply tank_span_per_cop correction!)
-    p_sep = tm.ThermalParameters(dhw_enabled=True, dhw_combi_tank_enabled=False, dhw_tank_volume=200.0, max_electrical_power=4.0, cop_nominal=3.5)
+    p_sep = tm.ThermalParameters(dhw_enabled=True, one_store=False, dhw_tank_volume=200.0, max_electrical_power=4.0, cop_nominal=3.5)
     opt_sep = om.HeatPumpOptimizer(tm.ThermalModel(p_sep), om.OptimizationConfig(horizon_hours=4, time_step_minutes=15))
     st_d1 = tm.ThermalState(room_temperature=20.0, slab_temperature=20.0, dhw_temperature=58.0, outdoor_temperature=0.0)
     st_d2 = tm.ThermalState(room_temperature=20.0, slab_temperature=20.0, dhw_temperature=40.0, outdoor_temperature=0.0)
@@ -11984,7 +11984,7 @@ def _r12_pr4952_zero_sites_pins() -> dict[str, bool]:
 
     # 9. optimizer.py:975 GUARD_OFF in _settlement_schedule (buffer_temps populates buffer_tank_temperature in stored_kw_th)
     p_combi = tm.ThermalParameters(
-        dhw_enabled=True, dhw_combi_tank_enabled=True, mixing_valve_mode="manual",
+        dhw_enabled=True, one_store=True, mixing_valve_mode="manual",
         buffer_tank_volume=500.0, buffer_max_temp=65.0, dhw_min_temp=45.0, dhw_setpoint=50.0,
         max_electrical_power=4.0, min_electrical_power=0.5, cop_nominal=3.5,
     )
@@ -12067,7 +12067,7 @@ def _r12_pr4952_zero_sites_pins() -> dict[str, bool]:
 
     # 14. optimizer.py:4421 RETURN_DEL (_co_optimize combi early return)
     p_combi_pl = tm.ThermalParameters(
-        dhw_enabled=True, dhw_combi_tank_enabled=True, mixing_valve_mode="manual",
+        dhw_enabled=True, one_store=True, mixing_valve_mode="manual",
         buffer_tank_volume=500.0, buffer_max_temp=65.0, dhw_min_temp=45.0, dhw_setpoint=50.0,
         max_electrical_power=4.0, min_electrical_power=0.5, cop_nominal=3.5, cop_partload_derate=0.1,
     )

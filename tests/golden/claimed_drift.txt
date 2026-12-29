@@ -123,14 +123,12 @@ peak_masked  # baseline_cost up (124.869 -> 124.894): R12-ONE-ENGINE exact-step 
 precip_snow  # baseline_cost up (66.028 -> 66.051): R12-ONE-ENGINE exact-step unified engine
 price_risk  # baseline_cost up (124.869 -> 124.894): R12-ONE-ENGINE exact-step unified engine
 shoulder  # baseline_cost up (17.291 -> 17.295): R12-ONE-ENGINE exact-step unified engine
-start_below_band  # baseline_cost up (124.869 -> 124.894): R12-ONE-ENGINE exact-step unified engine
 summer_dhw_only  # baseline_cost up (2.347 -> 2.347): R12-ONE-ENGINE exact-step unified engine
 wide_band  # baseline_cost up (124.869 -> 124.894): R12-ONE-ENGINE exact-step unified engine
 winter_single_dhw  # baseline_cost up (124.869 -> 124.894): R12-ONE-ENGINE exact-step unified engine
 winter_single_no_dhw  # baseline_cost up (110.038 -> 110.062): R12-ONE-ENGINE exact-step unified engine
 capacity_tariff  # deferred_energy_cost up (27.017 -> 28.229): #4450
 cool_rainy_summer  # one slab temperature by 1e-6: #4450
-dhw_cold_tank  # deferred_energy_cost up (32.862 -> 32.877): #4450
 horizon_48h  # deferred_energy_cost up (32.608 -> 32.779): #4450
 start_above_band  # deferred_energy_cost up (44.883 -> 46.006): #4450
 valve_storage_flat_prices  # A: savings_percentage 19.427001->16.196762, predicted_savings 20.886603->17.413668, deferred_energy_cost -2.671827->0.801108; B: space_reasons cheap_price 73->68, preheat_weather 0->5; deferred_energy_cost down (-2.672 -> -2.838); baseline_cost up (107.513 -> 107.701), tank no longer charged: R12-SEAM-solver-tank-credit; predicted_savings down (18.421 -> 18.418), baseline_cost unmoved: R12-SIMPLIFY-P08, one continuation moves every zone's starts

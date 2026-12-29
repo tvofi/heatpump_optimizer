@@ -54,7 +54,7 @@ def evidence_stay(p: ThermalParameters) -> str | None:
         ("no_valve", not mixing_valve.is_throttling(p.mixing_valve_mode)),
         ("zone_groups", p.nzone_active),
         ("direct_slab", p.slab_fed_direct),
-        ("combi", p.dhw_combi_tank_enabled),
+        ("combi", p.one_store),
         ("wood", p.wood_furnace),
         ("second_source", p.second_source),
         ("emitters_unanswered", p.two_zone_enabled and None in answers),
