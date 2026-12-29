@@ -1,15 +1,11 @@
 {
   "worker": "cloud-6",
-  "updated_at": "2026-12-28T23:04:03Z",
-  "state": "busy",
+  "updated_at": "2026-12-29T09:15:46Z",
+  "state": "polling",
   "max_slots": 3,
-  "free_slots": 0,
-  "active_jobs": [
-    "r12-post1500-w2-ci-4955-head",
-    "r12-post1500-p0-pin-4952-r9g-m01of12",
-    "r12-post1500-p0-pin-4952-r9g-m02of12"
-  ],
-  "load_avg": 5.84,
-  "mem_free_mb": 14314,
-  "note": "claimed p0-pin-4952-r9g-m02of12; 3 active"
+  "free_slots": 3,
+  "active_jobs": [],
+  "load_avg": 12.11,
+  "mem_free_mb": 8597,
+  "note": "recovered after Dec 28 23:12Z sandbox shutdown; polling"
 }

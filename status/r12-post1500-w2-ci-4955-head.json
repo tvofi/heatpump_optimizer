@@ -1,7 +1,8 @@
 {
   "job_id": "r12-post1500-w2-ci-4955-head",
-  "state": "claimed",
+  "state": "failed",
+  "requeue": false,
   "worker": "cloud-6",
-  "updated_at": "2026-12-28T22:16:01Z",
-  "note": "claimed"
+  "updated_at": "2026-12-29T09:15:46Z",
+  "note": "PR #4955 already merged (5420958c86d8); interrupted by sandbox shutdown"
 }
