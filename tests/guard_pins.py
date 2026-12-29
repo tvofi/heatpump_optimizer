@@ -11648,8 +11648,8 @@ def _brc_last12_pins() -> dict[str, bool]:
                 f_cap = zp._valved_flows(p_2z, circ_w, None, np.zeros((1, 1)), np.array([40.0]), np.array([zp.WOOD_TANK_MAX_TEMP - 1.0]), True, np.array([0.0]), step_w, 1.0)
                 ok_min = abs(float(f_cap.wood[0]) - zp.WOOD_TANK_MAX_TEMP) < 1e-9
             with mock.patch.object(zp, "two_tank_rates", return_value=(np.array([0.0]), np.array([1.0]))):
-                f_dt0 = zp._valved_flows(p_2z, circ_w, None, np.zeros((1, 1)), np.array([40.0]), np.array([zp.WOOD_TANK_MAX_TEMP - 1.0]), True, np.array([0.0]), step_w, 0.0)
-                ok_dt0 = bool(np.all(np.isfinite(f_dt0.wood)))
+                f_dt0 = zp._valved_flows(p_2z, circ_w, None, np.zeros((1, 1)), np.array([40.0]), np.array([zp.WOOD_TANK_MAX_TEMP - 1.0]), True, np.array([0.0]), step_w, -1.0)
+                ok_dt0 = abs(float(f_dt0.wood[0]) - (zp.WOOD_TANK_MAX_TEMP - 2.0)) < 1e-9
     out["zone_physics:295 wood clamp"] = ok_max0 and ok_min and ok_dt0
 
     # 7. zone_physics:482 GUARD_OFF (_assemble_nzone_run divides booked by n_sub when n_sub != 1)
@@ -11686,6 +11686,26 @@ def _brc_last12_pins() -> dict[str, bool]:
         _, rec_sb = zp._run_span(sp, (np.zeros((1, 1)), np.array([40.0]), None), p_2z, z_arr, None, sky_sp, ops_sp, np.zeros((1, 1, 1)), [40.0], None, None, np.array([1.0]), False, 1, 1.0, lambda i, b, r: np.array([0.0]), 1, 1, ())
         _, rec_nsb = zp._run_span(sp, (np.zeros((1, 1)), np.array([40.0]), None), p_2z, z_arr, None, sky_sp, ops_sp, np.zeros((1, 1, 1)), [40.0], None, None, None, False, 1, 1.0, lambda i, b, r: np.array([0.0]), 1, 1, ())
     out["zone_physics:405 store_below_kw book 6"] = (6 in rec_sb[4]) and (abs(float(rec_sb[4][6][0, 0]) - 2.5) < 1e-9) and (6 not in rec_nsb[4])
+
+    # 11. coordinator:4521 GUARD_OFF (dhw_probe_isolated gates _dhw_learner.async_learn_dynamics)
+    from heatpump_optimizer import const as _c
+    hass_c = FakeHass()
+    hass_c.states.set("sensor.indoor", FakeState("21.4"))
+    hass_c.states.set("sensor.outdoor", FakeState("-3.0"))
+    hass_c.states.set("sensor.dhw", FakeState("50.0"))
+    coord_c = _crp_mod().HeatPumpOptimizerCoordinator(hass_c, FakeEntry(data={
+        _c.CONF_INDOOR_TEMP_ENTITY: "sensor.indoor",
+        _c.CONF_OUTDOOR_TEMP_ENTITY: "sensor.outdoor",
+        _c.CONF_DHW_TEMP_ENTITY: "sensor.dhw",
+        _c.CONF_DHW_ENABLED: True,
+        _c.CONF_DHW_TANK_VOLUME: 180.0}))
+    dhw_calls: list[float] = []
+    async def _fake_dhw_learn(tank, heat):
+        dhw_calls.append(float(tank))
+        return "frozen"
+    with mock.patch.object(coord_c._dhw_learner, "async_learn_dynamics", side_effect=_fake_dhw_learn):
+        asyncio.run(coord_c._update_current_state())
+    out["coordinator:4521 dhw_learner called"] = bool(dhw_calls)
 
     return out
 
