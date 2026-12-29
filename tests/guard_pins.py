@@ -11946,12 +11946,17 @@ def _brc_55c2_vs_pins() -> dict[str, bool]:
         f_nw = vs.nzone_flow_set(p_ev_nw, zl, [-15.0], [21.0])[0]
         f_hi = vs.nzone_flow_set(p_ev_hi, zl, [-15.0], [21.0])[0]
         f_lo = vs.nzone_flow_set(p_ev_lo, zl, [-15.0], [21.0])[0]
+        f_cold = vs.nzone_flow_set(p_ev_lo, zl, [-15.0], [21.0])[0]
+    p_ev_30 = tm.ThermalParameters(emitter_evidence=0.5, valve_flow_written=True, pump_max_outlet_c=30.0)
+    with mock.patch.object(vs, "emitter_circuits", return_value=NS(total=0.25)):
+        f_cold = vs.nzone_flow_set(p_ev_30, zl, [-15.0], [21.0])[0]
     with mock.patch.object(vs, "emitter_circuits", return_value=NS(total=2.0)):
         f_small = vs.nzone_flow_set(p_ev_hi, zl, [-15.0], [21.0])[0]
     out["valve_store:833-837 nzone_flow_set emitter_evidence"] = (
         f_nw > vs.FLOOR_FLOW_MAX_C
         and abs(f_hi - vs.FLOOR_FLOW_MAX_C) < 1e-9
         and abs(f_lo - 38.0) < 1e-9
+        and abs(f_cold - f_base) < 1e-9
         and f_small < f_base < vs.FLOOR_FLOW_MAX_C
     )
     return out
