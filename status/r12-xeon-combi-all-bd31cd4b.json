@@ -1,6 +1,9 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker_conv": "cloud-5",
-  "updated_at": "2026-12-29T10:33:09Z",
-  "note": "claimed by cloud-5"
+  "pushed_refs": [
+    "refs/heads/probe/ci-combi-xeon-all-bd31cd4b"
+  ],
+  "updated_at": "2026-12-29T11:13:19Z",
+  "note": "DRIFT-CAPTURED: sha=5ff424fdef; 1 unclaimed (config_flow 7 leaves), 1 stale fixture (config_flow), 55 claimed, 0 stale claims"
 }
