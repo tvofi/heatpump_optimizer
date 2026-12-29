@@ -8967,6 +8967,8 @@ def main() -> int:
         R.check(f"BRC-P3 {name}", ok)
     for name, ok in _brc_final_pins().items():
         R.check(f"BRC-FINAL {name}", ok)
+    for name, ok in _brc_sweep30_pins().items():
+        R.check(f"BRC-S30 {name}", ok)
     return R.close("GUARD PIN CHECKS")
 
 
@@ -11444,6 +11446,43 @@ def _brc_final_pins() -> dict[str, bool]:
     # coordinator:3506 GUARD_OFF (one_store=True returns {})
     c_sw = NS(_thermal_params=tm.ThermalParameters(dhw_enabled=True, one_store=True), _prices=[1.0])
     out["coordinator._dhw_setpoint_sweep one_store"] = cm.HeatPumpOptimizerCoordinator._dhw_setpoint_sweep(c_sw, 1.0) == {}
+    return out
+
+
+def _brc_sweep30_pins() -> dict[str, bool]:
+    import asyncio
+    from types import SimpleNamespace as NS
+    from unittest import mock
+    import numpy as np
+    import heatpump_optimizer as pkg
+    from harness import FakeEntry, FakeHass
+    from heatpump_optimizer import const as C, issues as iss, thermal_model as tm, valve_store as vs, zone_solver as zs
+    out: dict[str, bool] = {}
+    seen_iss = []
+    with mock.patch.object(iss, "set_issue", side_effect=lambda _h, _k, raised, **_kw: seen_iss.append(bool(raised))):
+        iss.sync_combi_store_issue(FakeHass(), FakeEntry(), True, C.COMBI_STORE_UNIFORM)
+        iss.sync_combi_store_issue(FakeHass(), FakeEntry(), False, C.COMBI_STORE_UNASKED)
+        iss.sync_combi_store_issue(FakeHass(), FakeEntry(), True, C.COMBI_STORE_UNASKED)
+    out["issues.sync_combi_store_issue"] = seen_iss == [False, False, True]
+    async def _chk_mig(minor):
+        e = FakeEntry(data={}, options={})
+        e.version = C.CONFIG_ENTRY_VERSION
+        e.minor_version = minor
+        h = FakeHass()
+        h.config_entries = NS(async_update_entry=lambda *a, **kw: None)
+        called = []
+        fake_tm = NS(store_as_two_tanks=lambda d: (called.append(True) or d))
+        with mock.patch.object(pkg, "_async_lazy", new=mock.AsyncMock(return_value=fake_tm)):
+            await pkg.async_migrate_entry(h, e)
+        return bool(called)
+    out["init.async_migrate_entry minor<4"] = asyncio.run(_chk_mig(3)) is True and asyncio.run(_chk_mig(4)) is False
+    p_dl = tm.ThermalParameters(mixing_valve_mode="manual", buffer_tank_volume=300.0, dhw_tank_volume=100.0)
+    dl_big = vs.direct_limits(p_dl, 100.0, held=True)
+    dl_zero = vs.direct_limits(p_dl, 0.0, held=True)
+    out["valve_store.direct_limits clamps"] = dl_big.sure < dl_big.ua and float(dl_zero.sure) > 0.0 and bool(np.isfinite(dl_zero.sure))
+    ct_a = zs.comfort_terms(np.array([[[20.5]]]), (np.array([21.0]), np.array([21.0]), np.array([23.0]), np.array([1.0])), (NS(cost_weight=1.0, name="m", index=0, is_main=True),), 1.0, (1.0, 1.0), width=-2.0)
+    ct_b = zs.comfort_terms(np.array([[[20.5]]]), (np.array([21.0]), np.array([21.0]), np.array([23.0]), np.array([1.0])), (NS(cost_weight=1.0, name="m", index=0, is_main=True),), 1.0, (1.0, 1.0), width=0.0)
+    out["zone_solver.comfort_terms half clamp"] = bool(np.allclose(ct_a[0], ct_b[0])) and float(ct_a[0][0]) > 0.0
     return out
 
 if __name__ == "__main__":
