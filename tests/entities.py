@@ -5740,8 +5740,8 @@ if _EntryConfig is not None:
 _EC_DISPOSITIONS = {
     ("coordinator.py", function, key): "the set_thermal_params service's call data"
     for function, key in (
-        ("async_update_thermal_params", "CONF_BUFFER_COOLING_RATE"),
-        ("_thermal_param_changes", "CONF_DHW_WINDOWS"))
+        ("_thermal_param_changes", "CONF_DHW_WINDOWS"),
+    )
 }
 _EC_DISPOSITIONS[("frost_hold.py", "outdoor_reading", "CONF_OUTDOOR_TEMP_ENTITY")] = (
     "the cycle's InputHealth readings, keyed by the slot's name; the slot itself is "
