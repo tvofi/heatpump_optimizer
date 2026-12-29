@@ -1,6 +1,10 @@
 {
   "job_id": "r13-nzone-proto-p6a",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "updated_at": "2026-12-29T10:12:24Z"
+  "updated_at": "2026-12-29T11:10:02Z",
+  "pushed_refs": [
+    "refs/heads/handoff/r13-nzone-p6a-v1"
+  ],
+  "note": "pushed c76fd1e50d to refs/heads/handoff/r13-nzone-p6a-v1; room_plant 55/55, mypy 0 errors, structure ratchet 0 raises (-20 class LOC, +0 coordinator_attrs), closure/policy/privacy PASS"
 }
