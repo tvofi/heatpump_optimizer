@@ -2720,8 +2720,8 @@ def _nh_tank_demand(tank, **house):
     return seen
 
 
-_nh_tank = [_nh_tank_demand(t, dhw_combi_tank_enabled=c) for c, t in ((True, 50.5), (True, 51.5), (False, 49.5), (False, 50.5))]
-R.check("a hot-water write is demand while the tank reads under the target written: 51.2 C in a combi store with a limit of 50 C; null: a tank of its own is judged by its limit",
+_nh_tank = [_nh_tank_demand(t, one_store=c, dhw_effectiveness=0.85 if c else 1.0) for c, t in ((True, 55.0), (True, 56.5), (False, 49.5), (False, 50.5))]
+R.check("a hot-water write is demand while the tank reads under the target written: 55.9 C in a combi store (effectiveness 0.85) with a limit of 50 C; null: a tank of its own is judged by its limit",
         _nh_tank == [[True], [False], [True], [False]], repr(_nh_tank))
 
 _nh_demands = {
@@ -7038,12 +7038,12 @@ def _zr_flow(coord):
     held, past = {}, []
     with _zr_mock.patch.object(_zr_cm, "log_held", lambda _c, key, on, *_a: held.setdefault(key, on) or True), \
             _zr_mock.patch.object(_zr_cm, "_space_let_go", lambda _c: False), _zr_mock.patch.object(_zr_cm, "_cop_fold_blocked", lambda _c: False), \
-            _zr_mock.patch.object(_zr_cm, "_store_admitted", lambda *_a: False), _zr_mock.patch.object(_zr_cm, "_space_evidence", lambda *_a, **_k: None), \
+            _zr_mock.patch.object(coord._learned, "_store_admitted", lambda *_a: False), _zr_mock.patch.object(coord._learned, "space_evidence", lambda *_a, **_k: None), \
             _zr_mock.patch.object(_zr_cm.heat_energy, "meter_of", lambda _c: SimpleNamespace(attribution=lambda _s: SimpleNamespace(space=1.0, dhw=0.0))), \
             _zr_mock.patch.object(coord, "_learning_frozen", lambda *_a, **_k: past.append(True) or "held"):
         _asyncio.run(coord._command_valve_target())
-        coord._flow_bias.last_supply_c = 35.0
-        _zr_cm._fold_flow_lift(coord, (2.0, 0.0))
+        coord._learned.flow_bias.last_supply_c = 35.0
+        coord._learned.fold_flow_lift((2.0, 0.0))
     return held.get("valve_flow_needs_two_zone"), past == [True]
 
 
