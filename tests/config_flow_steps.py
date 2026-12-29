@@ -12219,4 +12219,15 @@ async def options_room_source_steps():
           and data6.get(const.CONF_ROOM_SOURCE_A_FIRING_KWH) == stove["firing_kwh"], str(data6))
 
 
+
+def _brc_cf_pins() -> None:
+    from heatpump_optimizer import assistant as ast_mod, config_flow as cf_mod, const as C
+    assert cf_mod._combi_store_shown({C.CONF_COMBI_STORE: C.COMBI_STORE_UNASKED}) == C.COMBI_STORE_LAYERED
+    fl_cf, _e_cf, _ = fresh_options()
+    errs_cf = asyncio.run(fl_cf._plumbing_errors({C.CONF_DHW_ENABLED: True, C.CONF_COMBI_STORE: C.COMBI_STORE_LAYERED, C.CONF_MIXING_VALVE_MODE: "manual", C.CONF_BUFFER_TANK_VOLUME: 300.0, C.CONF_DHW_TANK_VOLUME: 100.0, C.CONF_BUFFER_MAX_TEMP: 50.0, C.CONF_DHW_SETPOINT: 50.0}, {}))
+    assert C.CONF_BUFFER_MAX_TEMP not in errs_cf, str(errs_cf)
+    res_as = ast_mod.parse_setup_answer("{}")
+    assert res_as is not None
+
+_brc_cf_pins()
 sys.exit(asyncio.run(main()))
