@@ -8839,6 +8839,8 @@ def main() -> int:
         R.check(f"R12-BATCH-E-TC {name}", ok)
     for name, ok in _r12_batch_e_tighten_d_pins().items():
         R.check(f"R12-BATCH-E-D {name}", ok)
+    for name, ok in _r12_batch_e_tail_pins().items():
+        R.check(f"R12-BATCH-E-TAIL {name}", ok)
     return R.close("GUARD PIN CHECKS")
 
 
@@ -10859,6 +10861,110 @@ def _r12_batch_e_tighten_d_pins() -> dict[str, bool]:
             and abs(sd_w_tiny - el.EXPONENT_SD * abs(math.log(1e-3))) < 1e-9
         ),
     }
+
+
+def _r12_batch_e_tail_pins() -> dict[str, bool]:
+    """Surgical tail pins killing Batch E v3 non-valve_store survivors."""
+    from types import SimpleNamespace
+    from heatpump_optimizer import (
+        away as tl_aw,
+        comfort_floor as tl_cf,
+        dhw_learning as tl_dl,
+        entry_config as tl_ec,
+        external_heat as tl_eh,
+        mixing_valve as tl_mv,
+        presets as tl_pr,
+        zone_groups as tl_zg,
+        zone_learning as tl_zl,
+    )
+    from heatpump_optimizer.thermal_model import ThermalParameters, ThermalState
+
+    checks: dict[str, bool] = {}
+
+    # away.py:381
+    cfg_aw = SimpleNamespace(min_temp=20.0, away_temp=16.0)
+    checks["away.floor_drop_c None without setback"] = (
+        tl_aw.floor_drop_c(cfg_aw, None) is None
+    )
+
+    # comfort_floor.py:47
+    low = np.array([20.0, 20.0])
+    high = np.array([22.0, 22.0])
+    held, comf, mold = tl_cf.raised_floor(low, high, np.array([1.0, 3.0]), np.array([19.0, 21.8]), 2)
+    checks["comfort_floor.raised_floor returns clamped held, comfort, mold"] = (
+        float(held[0]) == 21.0
+        and float(held[1]) == 22.0 - tl_cf.BAND_GAP_C
+        and float(comf[0]) == 21.0
+        and mold is not None and float(mold[1]) == 21.8
+    )
+
+    # entry_config.py:743 (distinguishes OFF from auto with two-zone field present)
+    _tz_k = next(iter(tl_ec.TWO_ZONE_FIELDS))
+    checks["entry_config.two_zone_from_config OFF overrides field presence"] = (
+        tl_ec.two_zone_from_config({"two_zone_mode": "off", _tz_k: "sensor.u"}) is False
+        and tl_ec.two_zone_from_config({"two_zone_mode": "auto", _tz_k: "sensor.u"}) is True
+        and tl_ec.two_zone_from_config({"two_zone_mode": "on"}) is True
+    )
+
+    # dhw_learning.py:919, 921
+    class _FakeStats:
+        def __init__(self, data):
+            self._d = data
+        def count(self, label):
+            return self._d[label][0]
+        def quantile(self, label, _q):
+            return self._d[label][1]
+
+    checks["dhw_learning.quantile_window_targets filters zero/None and returns None when empty"] = (
+        tl_dl.quantile_window_targets(_FakeStats({"a": (0, 5.0), "b": (3, None)}), ("a", "b")) is None
+        and tl_dl.quantile_window_targets(
+            _FakeStats({"a": (0, 5.0), "b": (3, None), "c": (4, 12.5)}), ("a", "b", "c")
+        ) == {"c": (12.5, 4)}
+    )
+
+    # external_heat.py:114
+    checks["external_heat.wood_surplus_k None and exact margin"] = (
+        tl_eh.wood_surplus_k(None, 40.0, 35.0) is None
+        and tl_eh.wood_surplus_k(60.0, 60.0, None) is None
+        and abs(tl_eh.wood_surplus_k(60.0, 60.0, 50.0) - (10.0 - tl_eh.WOOD_TANK_MIN_MARGIN)) < 1e-12
+    )
+
+    # presets.py:328, 331
+    p_1z = ThermalParameters()
+    p_2z_no_ans = ThermalParameters(two_zone_enabled=True, upper_floor_area_ratio=0.5)
+    p_2z_ans = ThermalParameters(
+        two_zone_enabled=True, upper_floor_area_ratio=0.5,
+        upper_floor_emitter=tl_pr.EMITTER_FLOOR, lower_floor_emitter=tl_pr.EMITTER_FLOOR,
+    )
+    checks["presets.setup_floors guards and floor mass subtraction"] = (
+        tl_pr.setup_floors(p_1z, {}) == {}
+        and tl_pr.setup_floors(p_2z_no_ans, {}) == {}
+        and isinstance(tl_pr.setup_floors(p_2z_ans, {}), dict)
+    )
+
+    # zone_learning.py:442, 443, 454, 466
+    p_nz = ThermalParameters(
+        mixing_valve_mode=tl_mv.MODE_MANUAL,
+        buffer_tank_volume=250.0,
+        zone_groups=tl_zg.deserialize_zone_groups([
+            {"group_id": "g0", "label": "Slab", "rooms": ["sensor.a"], "emitter_kind": "slab",
+             "slab_mass_kwh_per_k": 2.0, "slab_transfer_kw_per_k": 0.4},
+            {"group_id": "g1", "label": "Dir", "rooms": ["sensor.b"], "emitter_kind": "direct"},
+        ]),
+    )
+    st_hot = ThermalState(room_temperature=21.0, upper_floor_temperature=21.0, lower_floor_temperature=20.0,
+                          slab_temperature=23.0, buffer_tank_temperature=50.0, outdoor_temperature=0.0,
+                          zone_temperatures=(21.0, 20.0), zone_slab_temperatures=(24.0,))
+    kw_hot = tl_zl.zone_emitter_heat_kw(p_nz, st_hot, 45.0)
+    kw_cold = tl_zl.zone_emitter_heat_kw(p_nz, st_hot, 15.0)
+    sz_lo = tl_zl.SplitZone("lower", 0.2, 4.0)
+    checks["zone_learning.zone_emitter_heat_kw clamping and quarter_zones empty output"] = (
+        kw_hot["g0"] > 0.0 and kw_hot["g1"] > 0.0
+        and kw_cold["g0"] == 0.0 and kw_cold["g1"] == 0.0
+        and tl_zl.quarter_zones((sz_lo,), p_2z_ans, st_hot) == (sz_lo,)
+    )
+
+    return checks
 
 if __name__ == "__main__":
     raise SystemExit(main())
