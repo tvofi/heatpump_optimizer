@@ -1139,7 +1139,7 @@ async def _check_inputs_earned() -> None:
 
 def main() -> int:
     full = "--full" in sys.argv
-    sections = [boundary_pins, _run_qag7_zero2_pins, right_and_wrong_entries, lambda: crossed_axes(full), wrong_readings, limits, building_and_other_heat, added_checks, life_of_a_finding,
+    sections = [boundary_pins, _run_qag7_zero2_pins, _qag7_zero4_pins, right_and_wrong_entries, lambda: crossed_axes(full), wrong_readings, limits, building_and_other_heat, added_checks, life_of_a_finding,
                 tables_are_complete, texts_in_six_languages, lambda: asyncio.run(_first_setup()), lambda: asyncio.run(_device_first()),
                 lambda: asyncio.run(_options_page()), the_heater_answer, lambda: asyncio.run(_repairs()), lambda: asyncio.run(_check_reader()), shared_tank, check_waters_apart, figures,
                 suggested_rules, live_reader_and_schema, lambda: asyncio.run(_apply_and_validators()), lambda: asyncio.run(_check_inputs_earned())]
@@ -1362,6 +1362,76 @@ def _qag7_zero2_pins() -> dict[str, bool]:
 def _run_qag7_zero2_pins() -> None:
     for name, ok in _qag7_zero2_pins().items():
         R.check(name, ok)
+
+
+
+def _qag7_zero4_pins() -> None:
+    """Kill remaining setup_check/setup_history boundary & guard mutants."""
+    from datetime import datetime, timedelta, timezone
+    from types import SimpleNamespace
+    import numpy as np
+    from heatpump_optimizer import setup_check as sc, setup_history as sh
+    from heatpump_optimizer.thermal_model import ThermalParameters
+
+    # format_figure exact precision bounds 0.1 and 1.0
+    R.check("zero4 format_figure step boundaries",
+            sc.format_figure(1.234, 0.05, "kW") == "1.23 kW"
+            and sc.format_figure(1.234, 0.1, "kW") == "1.2 kW"
+            and sc.format_figure(1.234, 1.0, "C") == "1 C")
+
+    # _moves clamp max(0, i-2) when hot_water starts at index 1
+    hw1 = np.array([0, 1, 1, 0])
+    x1 = np.array([20.0, 28.0, 28.0, 20.0])
+    R.check("zero4 _moves index 1 clamp returns empty",
+            sc._moves(sc.Evidence(entity={}, c={"hot_water": x1}, hot_water=hw1), "hot_water", hw1) == [])
+
+    # hot_water_answer follower exact SENSORS_DIFFER_K boundary (house_return follows hot_water? check _FOLLOWS)
+    for role, follows in sc._FOLLOWS.items():
+        if role == "hot_water":
+            continue
+        delta = sc.SENSORS_DIFFER_K if follows else sc.ANSWER_K
+        hw_a = np.tile([0, 0, 1, 1, 0], sc.MIN_RUNS)
+        val = np.tile([20.0, 20.0, 20.0 + delta, 20.0 + delta, 20.0], sc.MIN_RUNS)
+        c = {role: val}
+        if role.startswith("pump"):
+            c["hot_water"] = np.full(len(hw_a), 50.0)
+        res = list(sc.hot_water_answer(sc.Evidence(entity={}, c=c, dhw=True, hot_water=hw_a, apart_supply=True, apart_return=True)))
+        if res and res[0].state != sc.UNCHECKED:
+            R.check(f"zero4 hot_water_answer exact bound {role}", res[0].state == sc.FITS, str(res[0]))
+
+    # _stops skips trailing run reaching len(hot_water)
+    hw_end = np.array([0, 1, 1])
+    st_s, st_t = sc._stops(sc.Evidence(entity={}, c={"hot_water": np.array([40.0, 45.0, 45.0]), "pump_supply": np.array([40.0, 50.0, 50.0])}, hot_water=hw_end), hw_end, np.full(3, 55.0))
+    R.check("zero4 _stops skips run ending at array end", st_s == [] and st_t == [])
+
+    # _max_power_suggestions: base == 0, entered == 0 fallback, exact AGREE_TOLERANCE upper/lower
+    live0 = sc.LiveFigures(learned_max_kw=None, learned_min_kw=None, min_reason="", house_heat_loss_effective=None, house_heat_loss_scale=None, house_heat_loss_samples=0, cop_observability="", metered_heat_basis=False, heat_counter=False, heat_basis_earned=False, plan_writes_power=False, single_zone=True)
+    R.check("zero4 _max_power_suggestions base==0 yields empty",
+            list(sc._max_power_suggestions(sc.Evidence(entity={}, c={}, max_kw=0.0), sc.Verdict("power", ("power",), sc.QUESTION, value=5.0), live0, {"heat_pump_max_power": 0.0})) == [])
+    R.check("zero4 _max_power_suggestions entered=0 falls back to max_kw",
+            list(sc._max_power_suggestions(sc.Evidence(entity={}, c={}, max_kw=10.0, heater_unseen=False), sc.Verdict("power", ("power",), sc.QUESTION, value=15.0), live0, {"heat_pump_max_power": 0.0}))[0].measured == 15.0)
+    tol = sc.AGREE_TOLERANCE
+    R.check("zero4 _max_power_suggestions exact AGREE_TOLERANCE upper/lower",
+            list(sc._max_power_suggestions(sc.Evidence(entity={}, c={}, max_kw=10.0), sc.Verdict("power", ("power",), sc.QUESTION, value=10.0 * (1 + tol)), sc.LiveFigures(**{**live0.__dict__, "learned_max_kw": 10.0 * (1 - tol)}), {"heat_pump_max_power": 10.0})) == [])
+
+    # _min_power_suggestion exact AGREE_TOLERANCE upper
+    R.check("zero4 _min_power_suggestion exact AGREE_TOLERANCE upper",
+            len(list(sc._min_power_suggestion(sc.LiveFigures(**{**live0.__dict__, "learned_min_kw": 10.0 * (1 + tol)}), {"heat_pump_min_power": 10.0}))) == 0)
+
+    # _outlet_suggestion exact SENSORS_DIFFER_K refusal bound
+    sg_out_eq = list(sc._outlet_suggestion({"outlet_limit": sc.Verdict("outlet_limit", ("pump_supply", "hot_water"), sc.QUESTION, value=50.0)}, {"heat_pump_max_outlet_temp": 55.0}))
+    R.check("zero4 _outlet_suggestion exact SENSORS_DIFFER_K bound", len(sg_out_eq) == 1 and sg_out_eq[0].why_refused == "")
+
+    # _loss_suggestion direction up vs down
+    live_dn = sc.LiveFigures(**{**live0.__dict__, "house_heat_loss_effective": 0.1, "house_heat_loss_scale": 0.7, "house_heat_loss_samples": sc.MIN_LOSS_SAMPLES, "cop_observability": sc.COP_SENSOR, "single_zone": True})
+    sg_dn = list(sc._loss_suggestion(live_dn, {"house_heat_loss_coefficient": 0.3}))
+    R.check("zero4 _loss_suggestion direction down", len(sg_dn) == 1 and sg_dn[0].direction == "down")
+
+    # setup_history: _temperature(None), _cooling(no_cooling_circuit=True), _heaters exact length
+    R.check("zero4 sh._temperature None is NaN", bool(np.isnan(sh._temperature("indoor", None))))
+    R.check("zero4 sh._cooling no_cooling_circuit zeroes", sh._cooling({"no_cooling_circuit": True}, ["dhw"], []).tolist() == [0.0])
+    _, unseen_all = sh._heaters(ThermalParameters(dhw_enabled=True), {"space_heater": [SimpleNamespace(state="off", entity_id="s.1")], "tank_heater": [SimpleNamespace(state="off", entity_id="s.2")]})
+    R.check("zero4 sh._heaters unseen False when both slots present", unseen_all is False)
 
 
 if __name__ == "__main__":
