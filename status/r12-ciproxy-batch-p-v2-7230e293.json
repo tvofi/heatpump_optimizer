@@ -1,6 +1,10 @@
 {
   "job_id": "r12-ciproxy-batch-p-v2-7230e293",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "updated_at": "2026-12-29T11:55:34Z"
+  "updated_at": "2026-12-29T13:50:17Z",
+  "pushed_refs": [
+    "refs/heads/probe/ci-batch-p-v2-7230e293"
+  ],
+  "note": "Status: FAIL (receipt 0d879e84b6 on refs/heads/probe/ci-batch-p-v2-7230e293; clean merge with 2bed3f05c318 preserving #5009 INERT_EXCEPT). 1) structure.py PASS (297.2s); 2) closure.py selftest PASS (18.4s, 137 pins); 3) entities.py TIMEOUT exit 124 (2400.2s, no failure prior to timeout); 4) run.sh (MODE: FULL, tests/closure.py changed) TIMEOUT exit 124 (2400.0s) with 2 FAILURES prior to timeout: golden.py exit 1 (21 unclaimed drifts vs origin/main + 8 MAY-DRIFT) and env_drift.py exit 1 (5 unclaimed .baseline_cost drifts vs origin/main); 5) mutation_table.py --scope changed --base origin/handoff/r12-pr4952-r9g-ready-v2 --max 0 PASS (12.0s, empty pool)."
 }
