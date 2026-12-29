@@ -1,0 +1,563 @@
+lane count: nproc=1 as the environment answers it, nproc=4 with OMP_NUM_THREADS and OMP_THREAD_LIMIT unset (OMP_NUM_THREADS='1'); lanes = min(that, 3)
+
+########## environment ##########
+  python   3.14.7 (linux)
+  cpu      Intel(R) Xeon(R) CPU @ 2.00GHz
+  blas     Haswell
+  stack    numpy 2.6.0rc1, scipy 1.18.1
+########## scoped gate ##########
+  MODE: FULL -- every test script runs, nothing is scoped out.
+  reason: .github/workflows/tests.yml changes the gate itself, so every closure is suspect
+
+########## 3 lanes in parallel: units golden e2e ##########
+  [10:34:56] start  python3 tests/env_drift.py --claims-only 7230e29346aadd6ba5f0a0d82ca12afeed836438
+  [10:34:56] start  python3 tests/validate.py
+  [10:34:56] start  python3 tests/env_drift.py --all 7230e29346aadd6ba5f0a0d82ca12afeed836438
+  [10:34:57] ok     python3 tests/env_drift.py --claims-only 7230e29346aadd6ba5f0a0d82ca12afeed836438 (1s)
+  [10:34:57] start  python3 tests/closure.py selftest
+  [10:35:07] ok     python3 tests/closure.py selftest (10s)
+  [10:35:07] start  python3 tests/features.py
+  [10:36:32] ok     python3 tests/validate.py (96s)
+  [10:36:32] start  python3 tests/edge.py
+  [10:38:36] ok     python3 tests/edge.py (124s)
+  [10:38:36] start  python3 tests/backtest.py
+  [10:41:34] ok     python3 tests/backtest.py (178s)
+  [10:41:34] start  python3 tests/boost_drift_replay.py
+  [10:46:45] ok     python3 tests/env_drift.py --all 7230e29346aadd6ba5f0a0d82ca12afeed836438 (709s)
+  [10:46:45] start  python3 tests/arch_score.py
+  [10:47:56] ok     python3 tests/boost_drift_replay.py (382s)
+  [10:47:57] start  python3 tests/optimality.py
+  [11:02:50] ok     python3 tests/optimality.py (893s)
+  [11:02:50] start  python3 tests/plan_view.py
+  [11:03:01] ok     python3 tests/plan_view.py (11s)
+  [11:03:01] start  python3 tests/frontend.py
+  [11:03:02] ok     python3 tests/frontend.py (1s)
+  [11:03:02] start  node tests/card.mjs
+  [11:19:05] ok     node tests/card.mjs (963s)
+  [11:19:05] start  node tests/setup_qa_render.mjs
+  [11:19:07] ok     node tests/setup_qa_render.mjs (2s)
+  [11:19:07] start  node tests/card_drift.mjs 7230e29346aadd6ba5f0a0d82ca12afeed836438
+  [11:19:29] ok     node tests/card_drift.mjs 7230e29346aadd6ba5f0a0d82ca12afeed836438 (22s)
+  [11:36:18] ok     python3 tests/arch_score.py (2973s)
+  [11:36:18] start  python3 tests/arch_score_head.py
+  [11:37:29] FAILED python3 tests/features.py (3742s)
+  [11:37:29] start  python3 tests/features_plan.py
+  [11:39:46] ok     python3 tests/arch_score_head.py (208s)
+  [12:24:31] FAILED python3 tests/features_plan.py (2822s)
+  [12:24:31] start  python3 tests/features_surface.py
+  [12:29:27] ok     python3 tests/features_surface.py (296s)
+  [12:29:27] start  python3 tests/features_inputs.py
+  [12:34:48] ok     python3 tests/features_inputs.py (321s)
+  [12:34:48] start  python3 tests/features_model.py
+  [12:51:37] ok     python3 tests/features_model.py (1009s)
+  [12:51:37] start  python3 tests/features_actuation.py
+  [12:55:23] FAILED python3 tests/features_actuation.py (226s)
+  [12:55:23] start  python3 tests/features_cycle.py
+  [12:55:34] ok     python3 tests/features_cycle.py (11s)
+  [12:55:34] start  python3 tests/features_dhw.py
+  [13:08:10] ok     python3 tests/features_dhw.py (756s)
+  [13:08:10] start  python3 tests/entities.py
+  [13:53:30] FAILED python3 tests/entities.py (2720s)
+  [13:53:30] start  python3 tests/block_duty.py
+  [13:54:27] ok     python3 tests/block_duty.py (57s)
+  [13:54:27] start  python3 tests/boost_duration.py
+  [13:54:30] ok     python3 tests/boost_duration.py (3s)
+  [13:54:30] start  python3 tests/doc_claims.py
+  [14:12:09] ok     python3 tests/doc_claims.py (1059s)
+  [14:12:09] start  node tests/md_tables.mjs
+  [14:12:10] ok     node tests/md_tables.mjs (0s)
+  [14:12:10] start  python3 tests/wood_advisor.py
+  [14:12:13] ok     python3 tests/wood_advisor.py (3s)
+  [14:12:13] start  python3 tests/config_flow_steps.py
+  [14:14:51] ok     python3 tests/config_flow_steps.py (158s)
+  [14:14:51] start  python3 tests/assistant.py
+  [14:15:05] ok     python3 tests/assistant.py (14s)
+  [14:15:05] start  python3 tests/cycle_lane.py
+  [14:23:19] FAILED python3 tests/cycle_lane.py (494s)
+  [14:23:19] start  python3 tests/structure.py
+  [14:25:06] ok     python3 tests/structure.py (107s)
+  [14:25:06] start  python3 tests/typing_ruler.py
+  [14:26:35] ok     python3 tests/typing_ruler.py (89s)
+  [14:26:35] start  python3 tests/ha_contract.py
+  [14:26:37] ok     python3 tests/ha_contract.py (2s)
+  [14:26:37] start  python3 tests/manual_plan.py
+  [14:27:44] ok     python3 tests/manual_plan.py (67s)
+  [14:27:44] start  python3 tests/open_meteo.py
+  [14:27:45] ok     python3 tests/open_meteo.py (1s)
+  [14:27:45] start  python3 tests/solar_alignment.py
+  [14:27:47] ok     python3 tests/solar_alignment.py (2s)
+  [14:27:47] start  python3 tests/guard_pins.py
+  [14:28:33] ok     python3 tests/guard_pins.py (46s)
+  [14:28:33] start  python3 tests/debug_collect.py
+  [14:28:38] ok     python3 tests/debug_collect.py (5s)
+  [14:28:38] start  python3 tests/finite_boundary.py
+  [14:35:16] ok     python3 tests/finite_boundary.py (398s)
+  [14:35:16] start  python3 tests/class_ratchet.py
+  [14:39:43] ok     python3 tests/class_ratchet.py (267s)
+  [14:39:43] start  python3 tests/layout.py
+  [14:40:01] ok     python3 tests/layout.py (18s)
+  [14:40:01] start  python3 tests/deployment_shape.py
+  [14:40:07] ok     python3 tests/deployment_shape.py (6s)
+
+########## alone on the box: stress, then harness_headers ##########
+  [14:40:07] start  python3 tests/stress.py
+  [15:20:58] FAILED python3 tests/stress.py (2451s)
+  [15:20:58] start  python3 tests/harness_headers.py
+  [15:28:16] FAILED python3 tests/harness_headers.py (438s)
+
+
+=== features.py ===
+Error fetching heatpump_optimizer data: Unexpected error fetching prices: no HTTP session available in the test stub
+Error fetching heatpump_optimizer data: Unexpected error fetching prices: no HTTP session available in the test stub
+Error fetching heatpump_optimizer data: Unexpected error fetching prices: no HTTP session available in the test stub
+  ok   a store loaded at a newer major version with no migration raises NotImplementedError
+  ok   a store saved at a newer major version than the code's raises UnsupportedStorageVersionError, with or without a migration
+  ok   a zero-UA install yields a finite flow setpoint, not ZeroDivisionError
+  FAIL a parameter call publishes one clamped snapshot before any await and leaves the snapshot it replaced whole (D7-s1-82)  [(samples, fields moved, torn, unclamped, edited in place): call (14, 7, 6, 0, 0), null (8, 0, 0, 0, 0)]
+  FAIL a new nameplate heat loss re-anchors what was learned against the old one (#4927)  [got (1.8, 50) want (0.9364169680087117, 50)]
+RESULT bill_oracle_cells=20 separating=14 count
+RESULT bill_oracle_plan_cells=20 separating=14 count
+Error fetching heatpump_optimizer data: Unexpected error fetching prices: no HTTP session available in the test stub
+Error fetching heatpump_optimizer data: Unexpected error fetching prices: no HTTP session available in the test stub
+Error fetching heatpump_optimizer data: Unexpected error fetching prices: no HTTP session available in the test stub
+Error fetching heatpump_optimizer data: Unexpected error fetching prices: no HTTP session available in the test stub
+Traceback (most recent call last):
+    raise ValueError("D1-01: malformed month wedges the freezer")
+ValueError: D1-01: malformed month wedges the freezer
+Traceback (most recent call last):
+    raise OSError("disk full")
+OSError: disk full
+Error fetching heatpump_optimizer data: Price entity is empty
+Error fetching heatpump_optimizer data: Price entity is empty
+Traceback (most recent call last):
+    raise RuntimeError("tariff exploded")
+RuntimeError: tariff exploded
+Error fetching heatpump_optimizer data: Error updating data; technical detail: tariff exploded
+Traceback (most recent call last):
+    raise RuntimeError("solver exploded")
+RuntimeError: solver exploded
+Error fetching heatpump_optimizer data: Tibber API error: 500
+Error fetching heatpump_optimizer data: Unexpected error fetching prices: no HTTP session available in the test stub
+  ok   an unresolvable recorded_at FAILS the ratchet, it is not merely noted (#361)
+  ok   external instant and number parsers reject unrepresentable edge values without OverflowError
+Error fetching weather forecast: weather integration broken. Plans continue on the last forecast, marked stale.
+Error fetching weather forecast: weather integration broken. Plans continue on the last forecast, marked stale.
+Error fetching weather forecast: weather integration broken. Plans continue on the last forecast, marked stale.
+Error publishing ECL110 direct displace MQTT command: broker gone
+Traceback (most recent call last):
+    raise RuntimeError("broker gone")
+RuntimeError: broker gone
+Error publishing ECL110 legacy MQTT command: broker gone
+Traceback (most recent call last):
+    raise RuntimeError("broker gone")
+RuntimeError: broker gone
+Traceback (most recent call last):
+    raise RuntimeError("store gone")
+RuntimeError: store gone
+Error fetching heatpump_optimizer data: Unexpected error fetching prices: no HTTP session available in the test stub
+Error fetching heatpump_optimizer data: Unexpected error fetching prices: no HTTP session available in the test stub
+Error fetching heatpump_optimizer data: Unexpected error fetching prices: no HTTP session available in the test stub
+Error fetching heatpump_optimizer data: Unexpected error fetching prices: no HTTP session available in the test stub
+Error fetching heatpump_optimizer data: Unexpected error fetching prices: no HTTP session available in the test stub
+Error fetching heatpump_optimizer data: Unexpected error fetching prices: no HTTP session available in the test stub
+Error fetching heatpump_optimizer data: Unexpected error fetching prices: no HTTP session available in the test stub
+Traceback (most recent call last):
+    raise RuntimeError("no space left on device")
+RuntimeError: no space left on device
+Traceback (most recent call last):
+    raise RuntimeError("no space left on device")
+RuntimeError: no space left on device
+Error fetching heatpump_optimizer data: Unexpected error fetching prices: no HTTP session available in the test stub
+Error fetching heatpump_optimizer data: Unexpected error fetching prices: no HTTP session available in the test stub
+Error fetching heatpump_optimizer data: Unexpected error fetching prices: no HTTP session available in the test stub
+Error fetching heatpump_optimizer data: Unexpected error fetching prices: no HTTP session available in the test stub
+Error fetching heatpump_optimizer data: Unexpected error fetching prices: no HTTP session available in the test stub
+Traceback (most recent call last):
+AttributeError: '_T6RaisingStore' object has no attribute 'async_wait_for_read'
+Traceback (most recent call last):
+    raise RuntimeError("no space left on device")
+RuntimeError: no space left on device
+Traceback (most recent call last):
+    raise RuntimeError("no space left on device")
+RuntimeError: no space left on device
+Traceback (most recent call last):
+AttributeError: '_T6RaisingStore' object has no attribute 'async_wait_for_read'
+Traceback (most recent call last):
+    raise RuntimeError("the solve is not the point here")
+RuntimeError: the solve is not the point here
+Traceback (most recent call last):
+    raise RuntimeError("store is read-only")
+RuntimeError: store is read-only
+Traceback (most recent call last):
+    raise RuntimeError("read-only")
+RuntimeError: read-only
+Traceback (most recent call last):
+    raise RuntimeError(f"{self.key} store read-only")
+RuntimeError: profile store read-only
+Traceback (most recent call last):
+    raise RuntimeError(f"{self.key} store read-only")
+RuntimeError: draws store read-only
+Traceback (most recent call last):
+    raise RuntimeError(f"{self.key} store read-only")
+RuntimeError: legionella store read-only
+Error fetching weather forecast: weather integration down. Plans continue on the last forecast, marked stale.
+Error fetching weather forecast: weather integration down. Plans continue on the last forecast, marked stale.
+Error fetching weather forecast: weather integration down. Plans continue on the last forecast, marked stale.
+Error fetching weather forecast: weather integration down. Plans continue on the last forecast, marked stale.
+Error fetching weather forecast: weather integration down. Plans continue on the last forecast, marked stale.
+Error fetching weather forecast: weather integration down. Plans continue on the last forecast, marked stale.
+Error fetching weather forecast: weather integration down. Plans continue on the last forecast, marked stale.
+  ok   the ratchet FAILS on an improvement instead of printing a note (#350)
+  ok   and print_report prints both, so the evidence and the RESULT line agree
+-- #524 — an unpicklable solve RESULT must raise, never become the plan
+  ok   a fresh interpreter's first await, cancelled before any job ran, raises CancelledError
+  ok   D1-s2-55: a spawn OSError is translated to ProcessWorkerUnavailable
+  FAIL every place the setup description homes a slot at is named in one of the card's box() declarations (#546)  [read 7 box() calls naming ['buffer_tank', 'dhw_tank', 'floor_loop', 'heat_pump', 'lower_zone', 'mixing_valve', 'outdoor', 'wood_tank']; homed but named in no box: ['upper_zone']]
+  ok   a pump command that FAILED is not remembered as done
+Traceback (most recent call last):
+    raise RuntimeError("disk full")
+RuntimeError: disk full
+Traceback (most recent call last):
+AttributeError: '_T1DictStore' object has no attribute 'async_wait_for_read'
+  FAIL a service write resetting both learners saves once, with both resets in it; either alone still saves once, and neither saves nothing  [both [(9, 0)]; alone {'house_heat_loss_coefficient': 1, 'buffer_cooling_rate': 1, 'dhw_idle_min_temperature': 0}]
+  FAIL #1523 class check: every learner feeder in coordinator.py and thermal_learning.py consults the freeze or carries a disposition, and no disposition is stale  [undispositioned []; stale ['sync_settings']; feeders 34]
+RESULT f21_p3_two_zone=1 j_plain=104.118299 j_continuation_off=104.394915 continuation_gain=+0.276616 j_seeded_half_price=104.115949
+RESULT f21_p3_two_zone=0 j_plain=90.643165 j_continuation_off=90.643165 continuation_gain=+0.000000 j_seeded_half_price=90.643165
+RESULT r10_solver_runs fused={'continuation': (6, 0), 'multi-start': (4, 0), 'committed': (3, 0)} scalar_valued={'continuation': (6, 577), 'multi-start': (4, 84), 'committed': (3, 133)}
+  ok   an interval's ratio divides by the ask clamped at 1e-6: a zero ask is a huge ratio for the tracking gate to refuse, not a ZeroDivisionError
+5 of 6441 FEATURE CHECKS FAILED
+>>> FAILED: python3 tests/features.py
+
+=== features_plan.py ===
+Error commanding compressor frequency: number.set_value failed
+Traceback (most recent call last):
+    raise RuntimeError("number.set_value failed")
+RuntimeError: number.set_value failed
+Error publishing ECL110 direct displace MQTT command: device timeout (injected once)
+Traceback (most recent call last):
+    raise RuntimeError("device timeout (injected once)")
+RuntimeError: device timeout (injected once)
+Traceback (most recent call last):
+    raise ValueError("cannot reshape array of size 0 into shape (0,newaxis)")
+ValueError: cannot reshape array of size 0 into shape (0,newaxis)
+Error fetching heatpump_optimizer data: Error updating data; technical detail: r12sc: stop before solve
+Error fetching heatpump_optimizer data: Error updating data; technical detail: r12sc: stop before solve
+  FAIL each step the two solve paths share has one call site; a step that is not found reads 0 and fails too  [{'_anticipatory_weights': 1, '_build_result': 1, '_compute_baseline_power': 2, '_planned_fuel_sek': 1, '_settle_horizon': 1, '_solve_objectives': 1, 'savings': 1}]
+1 of 675 FEATURE CHECKS (PLAN SEAM) FAILED
+>>> FAILED: python3 tests/features_plan.py
+
+=== features_actuation.py ===
+Traceback (most recent call last):
+    raise OSError("disk full")
+OSError: disk full
+Traceback (most recent call last):
+    raise RuntimeError("no plan")
+RuntimeError: no plan
+Traceback (most recent call last):
+    raise RuntimeError("no plan")
+RuntimeError: no plan
+Error publishing ECL110 legacy MQTT command: broker
+Traceback (most recent call last):
+    raise RuntimeError("broker")
+RuntimeError: broker
+Error publishing ECL110 legacy MQTT command: broker
+Traceback (most recent call last):
+    raise RuntimeError("broker")
+RuntimeError: broker
+Traceback (most recent call last):
+    raise AttributeError(
+AttributeError: <module 'heatpump_optimizer.coordinator' from '<worktree>/custom_components/heatpump_optimizer/coordinator.py'> does not have the attribute '_store_admitted'
+>>> ENDED BEFORE ITS SUMMARY: python3 tests/features_actuation.py (exit 1; last line reached: AttributeError: <module 'heatpump_optimizer.coordinator' from '<worktree>/custom_components/heatpump_optimizer/coordinator.py'> does not have the attribute '_store_admitted')
+
+=== entities.py ===
+stamp: read 1/4: HTTP Error 502: Bad Gateway; sleeping 5s
+stamp: read 2/4: HTTP Error 502: Bad Gateway; sleeping 15s
+stamp: read 3/4: HTTP Error 502: Bad Gateway; sleeping 45s
+  ok   non-string choice options are repaired on migration and never raise TypeError on parse (#4484)
+  ok   R11-HOTFIX-10416: scenario-savings entry first load: unload returns True, ends NOT_LOADED (not FAILED_UNLOAD) and leaves no backfill running
+  ok   R11-HOTFIX-10416: scenario-savings entry reload: unload returns True, ends NOT_LOADED (not FAILED_UNLOAD) and leaves no backfill running
+  ok   R11-HOTFIX-10416 harness fidelity: a truthy non-coroutine on_unload return raises TypeError, skips the earlier-registered callback and ends FAILED_UNLOAD
+  ok   the nightly A4 check lets an in-flight CancelledError propagate past a failed recovery
+  ok   the nightly demands A3 published-state checks by name
+  FAIL a3:roster  [1 registered, 84 in the committed collect() roster; missing=['binary_sensor.heat_pump_optimizer_away_mode', 'binary_sensor.heat_pump_optimizer_external_heat_source', 'binary_sensor.heat_pump_optimizer_input_problem', 'binary_sensor.heat_pump_optimizer_mold_floor_breach', 'binary_sensor.heat_pump_optimizer_open_window_detected', 'binary_sensor.heat_pump_optimizer_wood_cheaper', 'button.heat_pump_optimizer_learning_finalize_debug', 'button.heat_pump_optimizer_learning_measure_power_response', 'button.heat_pump_optimizer_learning_reset_comfort_weight', 'button.heat_pump_optimizer_learning_reset_heat_loss', 'button.heat_pump_optimizer_learning_run_system_identification', 'button.heat_pump_optimizer_optimize_now', 'button.heat_pump_optimizer_prediction_diagnose_last_interval', 'climate.heat_pump_optimizer', 'datetime.heat_pump_optimizer_away_return', 'sensor.heat_pump_optimizer_buffer_tank_temperature_model', 'sensor.heat_pump_optimizer_compressor_frequency_advisor', 'sensor.heat_pump_optimizer_compressor_starts', 'sensor.heat_pump_optimizer_cost_baseline', 'sensor.heat_pump_optimizer_cost_contract_comparison', 'sensor.heat_pump_optimizer_cost_current_electricity_price', 'sensor.heat_pump_optimizer_cost_monthly_peak_power', 'sensor.heat_pump_optimizer_cost_power_headroom', 'sensor.heat_pump_optimizer_cost_predicted', 'sensor.heat_pump_optimizer_dhw_cost', 'sensor.heat_pump_optimizer_dhw_energy', 'sensor.heat_pump_optimizer_dhw_heating_cost', 'sensor.heat_pump_optimizer_dhw_heating_schedule', 'sensor.heat_pump_optimizer_dhw_heavy_day_demand', 'sensor.heat_pump_optimizer_dhw_mixed_water', 'sensor.heat_pump_optimizer_dhw_setpoint_advisor', 'sensor.heat_pump_optimizer_dhw_temperature', 'sensor.heat_pump_optimizer_ecl110_displace', 'sensor.heat_pump_optimizer_ecl110_effective_displace', 'sensor.heat_pump_optimizer_floor_heating_return_temperature', 'sensor.heat_pump_optimizer_heat_pump_action', 'sensor.heat_pump_optimizer_indoor_temperature_optimizer', 'sensor.heat_pump_optimizer_indoor_temperature_predicted', 'sensor.heat_pump_optimizer_last_optimization', 'sensor.heat_pump_optimizer_learning_comfort_weight', 'sensor.heat_pump_optimizer_learning_estimated_cop', 'sensor.heat_pump_optimizer_learning_model_status', 'sensor.heat_pump_optimizer_learning_observed_cop', 'sensor.heat_pump_optimizer_lifetime_cost_total_heating', 'sensor.heat_pump_optimizer_lifetime_space_heating_cost', 'sensor.heat_pump_optimizer_lifetime_space_heating_energy', 'sensor.heat_pump_optimizer_lifetime_total_energy', 'sensor.heat_pump_optimizer_lower_floor_temperature', 'sensor.heat_pump_optimizer_measured_power', 'sensor.heat_pump_optimizer_model_restart_advisor', 'sensor.heat_pump_optimizer_next_optimization', 'sensor.heat_pump_optimizer_optimal_setpoint', 'sensor.heat_pump_optimizer_optimization_mode', 'sensor.heat_pump_optimizer_optimization_schedule', 'sensor.heat_pump_optimizer_optimization_schedule_steps', 'sensor.heat_pump_optimizer_optimization_status', 'sensor.heat_pump_optimizer_outdoor_temperature_optimizer', 'sensor.heat_pump_optimizer_plan_dhw_heating', 'sensor.heat_pump_optimizer_plan_monthly_savings', 'sensor.heat_pump_optimizer_plan_narrative', 'sensor.heat_pump_optimizer_plan_optimization_score', 'sensor.heat_pump_optimizer_plan_predicted_savings', 'sensor.heat_pump_optimizer_plan_savings_percentage', 'sensor.heat_pump_optimizer_plan_space_heating', 'sensor.heat_pump_optimizer_prediction_accuracy', 'sensor.heat_pump_optimizer_predictive_optimization_insight', 'sensor.heat_pump_optimizer_recommended_power', 'sensor.heat_pump_optimizer_sensor_gap_advisor', 'sensor.heat_pump_optimizer_slab_temperature_estimated', 'sensor.heat_pump_optimizer_solar_heat_gain', 'sensor.heat_pump_optimizer_solar_irradiance', 'sensor.heat_pump_optimizer_solar_surplus_forecast', 'sensor.heat_pump_optimizer_thermal_battery_charge', 'sensor.heat_pump_optimizer_thermal_battery_energy', 'sensor.heat_pump_optimizer_upper_floor_temperature', 'sensor.heat_pump_optimizer_valve_target_recommendation', 'sensor.heat_pump_optimizer_wood_burn_advisor', 'switch.heat_pump_optimizer_away', 'switch.heat_pump_optimizer_block_dhw', 'switch.heat_pump_optimizer_block_space', 'switch.heat_pump_optimizer_boost_space', 'switch.heat_pump_optimizer_dhw_boost', 'switch.heat_pump_optimizer_external_heat_ignore_block', 'switch.heat_pump_optimizer_optimizer_active']; extra=['sensor.not_ours']]
+  FAIL a3:orjson  [1 failed HA json_bytes; first: ['sensor.x:ValueError:orjson rejects non-finite floats']]
+  FAIL a3:finite  [1 non-finite; ['sensor.x.attributes.k=nan']]
+  FAIL a3:device_class_state_class  [1 forbidden pair(s): ['sensor.x:energy+measurement']]
+  FAIL a3:no_constructor_defaults  [1 constructor default(s) published as available: ['sensor.heat_pump_optimizer_indoor_temperature_optimizer:temperature=21.0']]
+  FAIL a3:no_constructor_defaults  [1 constructor default(s) published as available: ['climate.heat_pump_optimizer.current_temperature=21.0']]
+  FAIL a3:no_constructor_defaults  [3 constructor default(s) published as available: ['sensor.heat_pump_optimizer_dhw_temperature:temperature=55.0', "sensor.heat_pump_optimizer_dhw_mixed_water:available volume_storage='270.0'", 'climate.heat_pump_optimizer.dhw_temperature=55.0']]
+  FAIL a3:no_constructor_defaults  [empty sweep: no published states were judged]
+  ok   the nightly demands A4 fault-injection checks by name
+  ok   the nightly driver loads no unittest, which would leave out Home Assistant's blocking-call checks
+  FAIL a4:bridged  [last_update_success=False price_feed_stale_raised=True unavailable=none]
+  FAIL a4:bridged  [last_update_success=True price_feed_stale_raised=False unavailable=none]
+  FAIL a4:bridged  [last_update_success=True price_feed_stale_raised=True unavailable=['button.b', 'sensor.a']]
+  FAIL a4:bridged  [last_update_success=True price_feed_stale_raised=True unavailable=none-published-before]
+  FAIL a4:failed  [last_update_success=True]
+  FAIL a4:unavailable  [0 still published: []]
+  FAIL a4:unavailable  [1 still published: ['sensor.heat_pump_optimizer_indoor_temperature_optimizer']]
+  FAIL a4:buttons  [clickable after fail: ['button.heat_pump_optimizer_run_optimization']]
+  FAIL a4:buttons  [no button entity in the enabled roster]
+  FAIL a4:no_stale  [stale: ['sensor.heat_pump_optimizer_indoor_temperature_optimizer']]
+  FAIL a4:no_stale  [no available value before the break]
+  FAIL a4:recovered  [last_update_success=True stuck=['button.heat_pump_optimizer_run_optimization', 'sensor.heat_pump_optimizer_indoor_temperature_optimizer']]
+  FAIL a4:recovered  [last_update_success=False stuck=none-published-before]
+  ok   and passing A4 checks still keep their detail
+  ok   the nightly demands A10 privacy checks by name
+  FAIL a10:no_credential  [token(s) in payload: secret-token]
+  FAIL a10:no_precise_location  [1 coordinate(s) beyond 2 dp; ['config.solar.latitude=59.331234 (6 dp)']]
+  ok   the nightly demands A5/A8/A9 checks by name
+  FAIL a5:pages_ok  [raised=['learning:KeyError'] missing=['init', 'menu_overview_setup', 'menu_comfort_hot_water', 'menu_savings_energy', 'menu_heating_building', 'menu_sensors'] extra=[] not-save-or-menu=['learning:raise']]
+  FAIL a5:pages_ok  [raised=[] missing=[] extra=[] not-save-or-menu=['learning:refused']]
+  FAIL a5:byte_unchanged  [stored bytes moved: before=65B after=7B; added=[] changed=[] dropped=['external_heat_entity']]
+  FAIL a5:byte_unchanged  [stored bytes moved: before=39B after=36B; added=['fresh'] changed=["moved: 'before'->'after'"] dropped=['gone']]
+  FAIL a5:service_examples  [1 example(s) rejected: ["set_mode: MultipleInvalid: value must be one of ['auto', 'boost', 'comfort', 'economy', 'off'] for dictionary value @ data['mode']"]]
+  FAIL a5:service_bounds  [1 bound(s) rejected: ["set_thermal_parameters: MultipleInvalid: value must be at least 0.5 for dictionary value @ data['house_thermal_mass']"]]
+  FAIL a8:register_once  [21 registered after two entries; catalog 18; extra=['run_optimization__dup', 'set_boost__dup', 'set_thermal_parameters__dup']; missing=[]]
+  FAIL a8:deregister  [0 registered after unload; catalog 18; extra=[]; missing=['apply_manual_plan', 'apply_schedule', 'apply_topology', 'assign_entity', 'clear_manual_plan', 'debug_collect', 'diagnose_interval', 'export_tuning_brief', 'factory_reset', 'reset_heat_loss_learners', 'restore_learned_snapshot', 'run_optimization', 'set_away', 'set_boost', 'set_mode', 'set_thermal_parameters', 'simulate_plan', 'suggest_settings']]
+  FAIL a8:deregister  [19 registered after unload; catalog 18; extra=['leftover']; missing=[]]
+  FAIL a8:already_configured  [duplicate setup aborted as None]
+  FAIL a9:reload_loaded  [1 of 2 reload(s) loaded (need 5)]
+  FAIL a9:roster_unchanged  [before=1 after=2 only_before=[] only_after=['sensor.b']]
+  FAIL a9:no_growth  [ceiling tasks=1 listeners=4 stop=1; max t/l/s=3/4/3]
+  FAIL a9:no_growth  [ceiling tasks=1 listeners=1 stop=1; max t/l/s=6/1/1]
+  FAIL a9:no_growth  [ceiling tasks=1 listeners=1 stop=1; max t/l/s=6/1/1]
+  FAIL a9:no_growth  [ceiling tasks=1 listeners=1 stop=1; max t/l/s=6/1/1]
+  ok   and passing A5/A8/A9 checks still keep their detail
+  ok   the nightly demands the heartbeat checks by name
+  FAIL hb:changed_save  [max gap 1000.0 ms over 50 tick(s), bound 1000 ms; 0 dump(s); reloaded=True (want True)]
+  FAIL hb:changed_save  [max gap 10.0 ms over 50 tick(s), bound 1000 ms; 0 dump(s); reloaded=False (want True)]
+  FAIL hb:changed_save  [max gap 10.0 ms over 50 tick(s), bound 1000 ms; 0 dump(s); reloaded=True (want False)]
+  FAIL hb:changed_save  [max gap 10.0 ms over 0 tick(s), bound 1000 ms; 0 dump(s); reloaded=True (want True)]
+  FAIL hb:changed_save  [max gap 10.0 ms over 50 tick(s), bound 1000 ms; 0 dump(s); reloaded=True (want True); raised KeyError: x]
+  FAIL hb:positive_control  [a 600 ms spin read as 599.0 ms; dump names the spin: True; sampler rc=0 names it: True; try 1 of 1 (at most 3)]
+  FAIL hb:positive_control  [a 600 ms spin read as 600.0 ms; dump names the spin: False; sampler rc=0 names it: False; try 1 of 1 (at most 3)]
+  FAIL hb:positive_control  [a 600 ms spin read as 600.0 ms; dump names the spin: True; sampler rc=0 names it: False; try 1 of 1 (at most 3)]
+  FAIL hb:positive_control  [a 600 ms spin read as 600.0 ms; dump names the spin: True; sampler rc=0 names it: False; try 1 of 1 (at most 3)]
+  FAIL hb:positive_control  [a 600 ms spin read as 500.0 ms; dump names the spin: True; sampler rc=0 names it: True; try 2 of 2 (at most 3)]
+  FAIL hb:positive_control  [a 600 ms spin read as 600.0 ms; dump names the spin: True; sampler rc=0 names it: False; try 2 of 2 (at most 3)]
+  FAIL hb:positive_control  [a 600 ms spin read as 739.0 ms; dump names the spin: True; sampler rc=0 names it: False; try 3 of 3 (at most 3)]
+  FAIL hb:positive_control  [a 600 ms spin read as 600.7 ms; dump names the spin: True; sampler rc=0 names it: False; try 3 of 3 (at most 3)]
+  ok   a third run's checks reach the one merged marker
+  ok   the nightly demands the publication checks by name
+  FAIL pub:before_next_solve  [plans held: [{'plan': 1, 'wait': None, 'started': ['solve', 'solve']}, {'plan': 2, 'wait': None, 'started': ['solve']}]]
+  FAIL pub:in_time  [bound 3 s, solver slowed by 6 s; over it: [{'plan': 1, 'wait': None, 'started': ['solve', 'solve']}, {'plan': 2, 'wait': None, 'started': ['solve']}]; all: [None, None, 0.1]]
+  FAIL pub:before_extra_solve  [plans held: [{'plan': 3, 'wait': 6.1, 'started': ['extra']}]]
+  FAIL pub:in_time  [bound 3 s, solver slowed by 6 s; over it: [{'plan': 3, 'wait': 6.1, 'started': ['extra']}]; all: [0.1, 0.1, 6.1]]
+  FAIL pub:quiet  [no request, no extra solve: [{'plan': 1, 'wait': 3.1, 'started': []}]]
+  FAIL pub:in_time  [bound 3 s, solver slowed by 6 s; over it: [{'plan': 1, 'wait': 3.1, 'started': []}, {'plan': 2, 'wait': 3.1, 'started': []}, {'plan': 3, 'wait': 3.1, 'started': []}]; all: [3.1, 3.1, 3.1]]
+  FAIL pub:exercised  [3 main solves finished, 0 requests during one, 1 extra solves; both arms took 25 s]
+  FAIL pub:exercised  [3 main solves finished, 2 requests during one, 0 extra solves; both arms took 25 s]
+  FAIL pub:quiet  [no request, no extra solve: []]
+  FAIL pub:exercised  [0 main solves finished, 0 requests during one, 0 extra solves; both arms took 0 s]
+  FAIL pub:before_next_solve  [plans held: []]
+  FAIL pub:before_extra_solve  [plans held: []]
+  FAIL pub:in_time  [bound 3 s, solver slowed by 6 s; over it: []; all: []]
+  ok   the nightly demands A6/A11/A12/A13 checks by name
+  FAIL a6:list  [raised=True applied=False]
+  FAIL a6:list  [raised=False applied=True]
+  FAIL a6:loaded  [entry down after corrupt stores]
+  FAIL a11:invalid  [service no-op]
+  FAIL a12:migrates  [after=1 expected=7]
+  FAIL a13:currency  [coordinator='SEK' instance='EUR']
+  ok   forgery: exactly one job, ci.yml's `gate`, can report `gate`; no workflow grants checks: write or statuses: write; and every workflow declares read-only or empty top-level permissions
+  ok   pages.yml: the build checks out one commit and the release step fetches its one tag (#3885 U2)
+  ok   a regrown lane line escapes no guard form: 'HASTUB_TZ=Europe/Stockholm rec tests/dst_checks.py'
+  ok   every job driving a history-reading script checks out the history
+  ok   a run whose OWN conclusion is not a passing one is FAILED, whatever its jobs say
+  ok   a failed lane is superseded only by a NEWER in-flight run that concluded the same job green; every other arm stays FAILED
+  ok   main fetches the in-flight run's jobs and grades with them: a superseded failure exits 0, a newer failed or unreadable lane stays FAILED, and a green concluded run fetches nothing
+  ok   a run carrying no created_at is UNREADABLE, not a KeyError and not a verdict
+  ok   the contract lane passes the head's red checks to the body check
+  ok   and the scoped lane checks out the history its own diff needs
+  FAIL the pragma cap is not slack: no exemption is pre-authorised  [cap=9 measured=8; a cap above the count is headroom for an exemption nobody argued for]
+  FAIL and main() runs it before comparing anything  [a NaN floor must refuse the run the pragma row alone would pass; the committed table must still pass it (the null control)]
+  SKIP tests/typing_ruler.py (HPO_TYPING_PYTHON is unset, so it checks no mutant)
+  SKIP tests/typing_ruler.py (HPO_TYPING_PYTHON is unset, so it checks no mutant)
+  ok   the host probe's work is the recorded work (one round's checksum)
+  ok   after a floor-FAIL re-validation each coverage ledger holds one row per script and no `reused` row
+  ok   a red script whose output has no FAIL line still names its reason
+  ok   run_script returns the stdout whose FAIL line names the red check (#1134)
+  ok   debug ingest: an hpo-debug/1 bundle leaves trace and issued_forecasts checks unfinished, none passed
+  ok   debug ingest: an hpo-debug/2 bundle runs trace checks and leaves issued_forecasts unfinished
+  ok   the Pages workflow stages the round's plan page before it checks out the newest release, and adds it under plan/ only when one was staged
+  ok   mutpin: a waits-for-evidence subclass with no _waiting_for raises NotImplementedError on available, and every in-tree subclass overrides it
+  FAIL R11 N-confounded-learner barrier: the census returns 346 seams (consumer arm 148, mutator arm 122, tripwire 148), its preconditions hold, and every seam is dispositioned with its guard deciding a branch  [seams=346 live=['unlisted: settings_index.py::learned_note', 'unlisted: thermal_learning.py::_sync_learned_settings', 'unlisted: thermal_learning.py::async_apply_param_edit', 'stale: optimizer.py::HeatPumpOptimizer._solve_with_dhw.arm_through', 'stale: thermal_learning.py::ThermalLearning.sync_settings']]
+  FAIL R11 N-confounded-learner barrier controls: a new caller of each producer, and a new function under each tripwire name, is an unlisted seam  [planted=['unlisted: planted.py::_settle_defrost', 'unlisted: planted.py::attribute', 'unlisted: planted.py::identify', 'unlisted: planted.py::identify_slab', 'unlisted: planted.py::record_day', 'unlisted: planted.py::via_attribution', 'unlisted: planted.py::via_booked_dhw_share', 'unlisted: planted.py::via_delivered_ratio', 'unlisted: planted.py::via_measured_heat_kw', 'unlisted: planted.py::via_served_space_alone', 'unlisted: settings_index.py::learned_note', 'unlisted: thermal_learning.py::_sync_learned_settings', 'unlisted: thermal_learning.py::async_apply_param_edit', 'stale: optimizer.py::HeatPumpOptimizer._solve_with_dhw.arm_through', 'stale: thermal_learning.py::ThermalLearning.sync_settings']]
+  FAIL R11 N-confounded-learner barrier controls: deleting the branch tests of each guarded seam refuses it and nothing else; a meter consumer folding a learner unguarded, a store write outside the sink arm, a route through no guarded seam and a missing seed each refuse  [gutted=['unlisted: settings_index.py::learned_note', 'unlisted: thermal_learning.py::_sync_learned_settings', 'unlisted: thermal_learning.py::async_apply_param_edit', 'stale: optimizer.py::HeatPumpOptimizer._solve_with_dhw.arm_through', 'stale: thermal_learning.py::ThermalLearning.sync_settings', "guard-missing: accuracy.py::heat_loss_refit decides on no 'start is None or utc_elapsed_seconds(s.when, start) > 0'", "guard-missing: accuracy.py::heat_loss_refit decides on no 'pair is not None'", "guard-missing: coordinator.py::HeatPumpOptimizerCoordinator._record_accuracy decides on no '_accuracy_freeze_allows_sample(indoor_frozen, unplanned)'", 'guard-missing: coordinator.py::HeatPumpOptimizerCoordinator._record_accuracy decides on no "pending is not None and pending.get(\'split\') is not None"', "guard-missing: coordinator.py::HeatPumpOptimizerCoordinator._record_accuracy decides on no 'pairs_interval(elapsed, '", "guard-missing: coordinator.py::HeatPumpOptimizerCoordinator._record_accuracy decides on no 'power_frozen in'", "guard-missing: coordinator.py::HeatPumpOptimizerCoordinator._settle_defrost decides on no 'unplanned_charge=unplanned'", "guard-missing: coordinator.py::HeatPumpOptimizerCoordinator._settle_defrost decides on no 'in_frost_band'", "guard-missing: coordinator.py::HeatPumpOptimizerCoordinator._settle_defrost decides on no '_cop_fold_blocked'", "guard-missing: defrost.py::DefrostDerate.observe decides on no 'delivered_ratio <= 0'", "guard-missing: draw_range.py::_fold_window decides on no 'not ceiling_frozen'", "guard-missing: draw_range.py::_fold_window decides on no 'takes_ceiling'", "guard-missing: draw_range.py::_fold_window decides on no 'not sweep and idle'", "guard-missing: heat_energy.py::unplanned_charge decides on no 'unplanned_charge_rise_k'", "guard-missing: heat_energy.py::unplanned_charge decides on no 'a.observed'", "guard-missing: thermal_learning.py::ThermalLearning.fold_flow_lift decides on no 'space_evidence(split, room_heat=learning_freeze.ROOM_HEAT_EXCLUDED)'", "guard-missing: thermal_learning.py::ThermalLearning.fold_flow_lift decides on no 'admitted(CONF_BUFFER_TANK_TEMP_ENTITY if '", "guard-missing: thermal_learning.py::ThermalLearning.fold_flow_lift decides on no 'admitted(CONF_BUFFER_TANK_TEMP_ENTITY, CONF_POWER_ENTITY'", "guard-missing: thermal_learning.py::ThermalLearning.fold_flow_lift decides on no 'dhw_share'", "guard-missing: thermal_learning.py::ThermalLearning.fold_flow_lift decides on no 'draw_distorted'"] sneak=['store: .async_persist( writes outside the async_save sink arm', 'unlisted: settings_index.py::learned_note', 'unlisted: thermal_learning.py::_sync_learned_settings', 'unlisted: thermal_learning.py::async_apply_param_edit', 'stale: optimizer.py::HeatPumpOptimizer._solve_with_dhw.arm_through', 'stale: thermal_learning.py::ThermalLearning.sync_settings', "unguarded-fold: planted.py::sneak reads the meter or its split and calls ['defrost.py::DefrostDerate.observe']"] reroute=['unlisted: settings_index.py::learned_note', 'unlisted: thermal_learning.py::_sync_learned_settings', 'unlisted: thermal_learning.py::async_apply_param_edit', 'stale: optimizer.py::HeatPumpOptimizer._solve_with_dhw.arm_through', 'stale: thermal_learning.py::ThermalLearning.sync_settings', 'route-missing: thermal_learning.py::ThermalLearning.measured_heat_kw never reaches coordinator.py::_planned_split'] seedless=['seed: heat_energy.py::HeatEnergyMeter.attribution not defined', 'unlisted: heat_energy.py::HeatEnergyMeter.attributed', 'unlisted: settings_index.py::learned_note']]
+-- R12-SEAM-entity-metadata: #4740 and #4768 class sweeps and dr-4 enum checks
+  ok   HybridSourceSensor and DutyStepSensor pass enum, slug, all-language translation, and ValueError checks (dr-4)
+  FAIL a learner changes only through ThermalLearning's own methods: outside its module it is read, never set, filled, called to change or handed on  [[('coordinator.py', 'the whole object handed on: thermal_learning.async_wait_for_keys(self._learned, params)'), ('coordinator.py', 'the whole object handed on: thermal_learning.async_apply_param_edit(self._learned, prior_params, p')]]
+7 of 3497 ENTITY CHECKS FAILED
+>>> FAILED: python3 tests/entities.py
+
+=== cycle_lane.py ===
+RESULT winter/1z/space real_yields=8 floor=6 ok
+RESULT winter/1z/space solves=1 record=1 limit=1 ok
+RESULT winter/1z/space payload_b=35721 record=87349 limit=131024 ok
+RESULT winter/1z/space retained_b_per_cycle=20 record=87 limit=512 ok
+RESULT winter/1z/space yields=575 record=454 limit=302.7 ok
+RESULT winter/1z/space loop_calls=10675 record=8621 limit=12932 ok
+RESULT winter/1z/dhw real_yields=10 floor=7 ok
+RESULT winter/1z/dhw solves=2 record=1 limit=1 FAIL
+RESULT winter/1z/dhw payload_b=40401 record=90590 limit=135885 ok
+RESULT winter/1z/dhw retained_b_per_cycle=5 record=56 limit=512 ok
+RESULT winter/1z/dhw yields=841 record=472 limit=314.7 ok
+RESULT winter/1z/dhw loop_calls=10755 record=8716 limit=13074 ok
+RESULT winter/2z/dhw real_yields=9 floor=7 ok
+RESULT winter/2z/dhw solves=1 record=1 limit=1 ok
+RESULT winter/2z/dhw payload_b=44843 record=94345 limit=141518 ok
+RESULT winter/2z/dhw retained_b_per_cycle=11 record=38 limit=512 ok
+RESULT winter/2z/dhw yields=706 record=764 limit=509.3 ok
+RESULT winter/2z/dhw loop_calls=11091 record=9071 limit=13606 ok
+RESULT heavy_old/shoulder real_yields=8 floor=6 ok
+RESULT heavy_old/shoulder solves=1 record=1 limit=1 ok
+RESULT heavy_old/shoulder payload_b=41008 record=91236 limit=136854 ok
+RESULT heavy_old/shoulder retained_b_per_cycle=10 record=32 limit=512 ok
+RESULT heavy_old/shoulder yields=624 record=442 limit=294.7 ok
+RESULT heavy_old/shoulder loop_calls=10765 record=8709 limit=13064 ok
+RESULT winter/cycle real_yields=9 floor=7 ok
+RESULT winter/cycle solves=1 record=1 limit=1 ok
+RESULT winter/cycle payload_b=44843 record=94345 limit=141518 ok
+RESULT winter/cycle retained_b_per_cycle=13 record=62 limit=512 ok
+RESULT winter/cycle yields=706 record=764 limit=509.3 ok
+RESULT winter/cycle loop_calls=11091 record=9071 limit=13606 ok
+FAILED 1 of 30 checks
+>>> FAILED: python3 tests/cycle_lane.py
+
+=== stress.py ===
+  ok   coverage floors: both coverage checks take their floor from coverage_floors, so an override cannot reach one and not the other
+  FAIL no scenario exceeds its own recorded cost by the budget factor  [light_new/winter at 65.0x its reference vs its own budget 55.0x (recorded 18.3x x 3); confirmed at median 70.5x over 3 re-solves (min 68.9x, max 73.7x)]
+  FAIL its report costs less than one reference solve  [report 69.1 ms vs reference solve 66.5 ms]
+  FAIL the probed scenarios' memory peaks stay within their recorded budgets  [flat/2z/dhw traced peak 2.8 MiB vs recorded 1.8 MiB (x1.5); shoulder/2z/dhw traced peak 2.8 MiB vs recorded 1.8 MiB (x1.5); shoulder/cycle traced peak 2.9 MiB vs recorded 1.8 MiB (x1.5); shoulder/pv traced peak 2.8 MiB vs recorded 1.8 MiB (x1.5); shoulder/pv+cycle traced peak 2.9 MiB vs recorded 1.8 MiB (x1.5); shoulder/tariff traced peak 2.8 MiB vs recorded 1.8 MiB (x1.5); shoulder/tariff+cycle traced peak 2.9 MiB vs recorded 1.8 MiB (x1.5); shoulder/tariff+pv traced peak 2.8 MiB vs recorded 1.8 MiB (x1.5); shoulder/tariff+pv+cycle traced peak 2.9 MiB vs recorded 1.8 MiB (x1.5); winter/tariff traced peak 2.8 MiB vs recorded 1.8 MiB (x1.5); winter/tariff+cycle traced peak 2.9 MiB vs recorded 1.8 MiB (x1.5); winter/tariff+pv traced peak 2.8 MiB vs recorded 1.8 MiB (x1.5); winter/tariff+pv+cycle traced peak 2.9 MiB vs recorded 1.8 MiB (x1.5)]
+3 of 140 STRESS CHECKS FAILED
+>>> FAILED: python3 tests/stress.py
+
+=== harness_headers.py ===
+=== harness header EXPECTED vs RESULT (#817) ===
+  ok   dev/audit/rounds/round3/D2/dst_window_factors.py header names at least one EXPECTED RESULT
+  ok   dev/audit/rounds/round3/D2/dst_window_factors.py RESULT default_horizon_hours matches header
+  ok   dev/audit/rounds/round3/D2/dst_window_factors.py RESULT cells matches header
+  ok   dev/audit/rounds/round3/D2/dst_window_factors.py RESULT total_mismatched_cells matches header
+  ok   dev/audit/rounds/round3/D2/dst_window_factors.py RESULT mismatches_autumn_60min_peak_hours matches header
+  ok   dev/audit/rounds/round3/D2/dst_window_factors.py RESULT null_control_non_dst_day_mismatches matches header
+  ok   dev/audit/rounds/round3/D2/dst_window_factors.py RESULT no_mask_returns_none matches header
+  ok   dev/audit/rounds/round3/D2/window_size_sweep.py header names at least one EXPECTED RESULT
+  ok   dev/audit/rounds/round3/D2/window_size_sweep.py RESULT live_tracker_mismatch_autumn_15min matches header
+  ok   dev/audit/rounds/round3/D2/window_size_sweep.py RESULT live_tracker_mismatch_autumn_90min matches header
+  ok   dev/audit/rounds/round3/D2/window_size_sweep.py RESULT live_tracker_mismatch_control_15min matches header
+  ok   dev/audit/rounds/round3/D2/window_size_sweep.py RESULT catalog_window_minutes matches header
+  ok   dev/audit/rounds/round3/D2/window_size_sweep.py RESULT options_selector_choices matches header
+  ok   dev/audit/rounds/round3/D5/option_doc_coverage.py header names at least one EXPECTED RESULT
+  ok   dev/audit/rounds/round3/D5/option_doc_coverage.py RESULT option_pages_unrendered matches header
+  ok   dev/audit/rounds/round3/D5/option_doc_coverage.py RESULT option_fields_undocumented matches header
+  ok   dev/audit/rounds/round3/D5/option_doc_coverage.py RESULT wood_economics_fields_rendered matches header
+  FAIL dev/audit/rounds/round3/D5/option_doc_coverage.py RESULT wood_economics_doc_lines matches header  [header='10' printed='9']
+  ok   dev/audit/rounds/round4/D10/qs_rules.py header names at least one EXPECTED RESULT
+  ok   dev/audit/rounds/round4/D10/qs_rules.py RESULT rules_total matches header
+  ok   dev/audit/rounds/round4/D10/qs_rules.py RESULT declared_mismatch matches header
+  ok   dev/audit/rounds/round4/D6/claims.py header names at least one EXPECTED RESULT
+  FAIL dev/audit/rounds/round4/D6/claims.py exits 0  [rc=1  cpu=5.0s stderr=Traceback (most recent call last):
+AttributeError: 'NoneType' object has no attribute 'group'
+  FAIL dev/audit/rounds/round4/D6/claims.py RESULT claims_extracted matches header  [header='125' printed=None]
+  FAIL dev/audit/rounds/round4/D6/claims.py RESULT claims_checked matches header  [header='125' printed=None]
+  FAIL dev/audit/rounds/round4/D6/claims.py RESULT claims_true matches header  [header='123' printed=None]
+  FAIL dev/audit/rounds/round4/D6/claims.py RESULT claims_false matches header  [header='0' printed=None]
+  FAIL dev/audit/rounds/round4/D6/claims.py RESULT claims_stale matches header  [header='0' printed=None]
+  FAIL dev/audit/rounds/round4/D6/claims.py RESULT claims_unverifiable matches header  [header='2' printed=None]
+  FAIL dev/audit/rounds/round4/D6/claims.py RESULT config_defaults_compared matches header  [header='106' printed=None]
+  FAIL dev/audit/rounds/round4/D6/claims.py RESULT config_ranges_compared matches header  [header='112' printed=None]
+  FAIL dev/audit/rounds/round4/D6/claims.py RESULT arch_map_missing matches header  [header='0' printed=None]
+  FAIL dev/audit/rounds/round4/D6/claims.py RESULT arch_map_phantom matches header  [header='0' printed=None]
+  FAIL dev/audit/rounds/round4/D6/claims.py RESULT ha_importers_unnamed matches header  [header='0' printed=None]
+  ok   dev/audit/rounds/round4/D7/sysid_estimator_frontier.py header names at least one EXPECTED RESULT
+  FAIL dev/audit/rounds/round4/D7/sysid_estimator_frontier.py costs at most 50% of its CPU bound  [cpu=341.9s against 240s (50% of its 480s bound)]
+  ok   dev/audit/rounds/round4/D7/sysid_estimator_frontier.py RESULT gatepass_plants matches header
+  ok   dev/audit/rounds/round4/D7/sysid_estimator_frontier.py RESULT draws_per_cell matches header
+  ok   dev/audit/rounds/round4/D7/sysid_estimator_frontier.py RESULT fitted_typical_s001 matches header
+  ok   dev/audit/rounds/round4/D7/sysid_estimator_frontier.py RESULT within10_typical_s001 matches header
+  ok   dev/audit/rounds/round4/D7/sysid_estimator_frontier.py RESULT fitted_heavy_s001 matches header
+  ok   dev/audit/rounds/round4/D7/sysid_estimator_frontier.py RESULT within10_heavy_s001 matches header
+  ok   dev/audit/rounds/round4/D7/sysid_estimator_frontier.py RESULT interval_refused_typical_s005 matches header
+  ok   dev/audit/rounds/round4/D7/sysid_estimator_frontier.py RESULT interval_refused_heavy_s005 matches header
+  ok   dev/audit/rounds/round4/D7/sysid_estimator_frontier.py RESULT shipped_presets_armed matches header
+  ok   dev/audit/rounds/round4/D7/sysid_estimator_frontier.py RESULT shipped_presets_gate_named matches header
+  ok   dev/audit/rounds/round4/D7/sysid_estimator_frontier.py RESULT unridged_fitted_typical_s001 matches header
+  ok   dev/audit/rounds/round4/D9/h2_cycle.py header names at least one EXPECTED RESULT
+  ok   dev/audit/rounds/round4/D9/h2_cycle.py RESULT msm_entries_per_cycle matches header
+  ok   dev/audit/rounds/round4/D9/h7_memory_gate.py header names at least one EXPECTED RESULT
+  ok   dev/audit/rounds/round4/D9/h7_memory_gate.py RESULT scenarios_recorded matches header
+  ok   dev/audit/rounds/round4/D9/h7_memory_gate.py RESULT memory_budget_factor matches header
+  ok   dev/audit/rounds/round4/D9/h7_memory_gate.py RESULT detection_target matches header
+  ok   dev/audit/rounds/round4/D9/h7_memory_gate.py RESULT min_attrib_rss_multiple_required_to_fail matches header
+  ok   dev/audit/rounds/round4/D9/h7_memory_gate.py RESULT max_attrib_rss_multiple_required_to_fail matches header
+  ok   dev/audit/rounds/round4/D9/h7_memory_gate.py RESULT scenarios_where_2x_attrib_rss_fails matches header
+  ok   dev/audit/rounds/round4/D9/h7_memory_gate.py RESULT min_traced_multiple_required_to_fail matches header
+  ok   dev/audit/rounds/round4/D9/h7_memory_gate.py RESULT max_traced_multiple_required_to_fail matches header
+  ok   dev/audit/rounds/round4/D9/h7_memory_gate.py RESULT scenarios_where_2x_traced_fails matches header
+  ok   dev/audit/rounds/round4/D9/h7_memory_gate.py RESULT scenarios_memory_probed matches header
+  ok   dev/audit/rounds/round4/D9/h7_memory_gate.py RESULT scenarios_never_memory_probed matches header
+  ok   dev/audit/rounds/round4/D9/h7_memory_gate.py RESULT attrib_leader_label matches header
+  ok   dev/audit/rounds/round4/D9/h7_memory_gate.py RESULT attrib_fail_threshold_mb matches header
+  ok   dev/audit/rounds/round4/D9/h7_memory_gate.py RESULT traced_fail_threshold_mb matches header
+  ok   dev/audit/rounds/round4/D9/h7_memory_gate.py RESULT clean_attrib_rule_fires matches header
+  ok   dev/audit/rounds/round4/D9/h7_memory_gate.py RESULT inject2x_attrib_rule_fires matches header
+  ok   dev/audit/rounds/round4/D9/h9_batch_cost_loop.py header names at least one EXPECTED RESULT
+  ok   dev/audit/rounds/round4/D9/h9_batch_cost_loop.py RESULT cost_terms_batch_calls_per_gradient matches header
+  ok   dev/audit/rounds/round4/D9/h9_batch_cost_loop.py RESULT batch_rows_per_gradient matches header
+  ok   dev/audit/rounds/round4/D9/h9_batch_cost_loop.py RESULT null_control_batched_calls_per_gradient_delta matches header
+  ok   harness contract refuses planted numpy+process_time script without pins/RESULT/thread_factor
+  ok   harness contract refuses comment-only thread_factor/RESULT
+14 of 120 HARNESS HEADER CHECKS FAILED
+>>> FAILED: python3 tests/harness_headers.py
+
+########## wall clock ##########
+       1s  python3 tests/env_drift.py --claims-only 7230e29346aadd6ba5f0a0d82ca12afeed836438
+      10s  python3 tests/closure.py selftest
+    3742s  python3 tests/features.py
+    2822s  python3 tests/features_plan.py
+     296s  python3 tests/features_surface.py
+     321s  python3 tests/features_inputs.py
+    1009s  python3 tests/features_model.py
+     226s  python3 tests/features_actuation.py
+      11s  python3 tests/features_cycle.py
+     756s  python3 tests/features_dhw.py
+    2720s  python3 tests/entities.py
+      57s  python3 tests/block_duty.py
+       3s  python3 tests/boost_duration.py
+    1059s  python3 tests/doc_claims.py
+       1s  node tests/md_tables.mjs
+       3s  python3 tests/wood_advisor.py
+     158s  python3 tests/config_flow_steps.py
+      14s  python3 tests/assistant.py
+     494s  python3 tests/cycle_lane.py
+     107s  python3 tests/structure.py
+      89s  python3 tests/typing_ruler.py
+       2s  python3 tests/ha_contract.py
+      67s  python3 tests/manual_plan.py
+       1s  python3 tests/open_meteo.py
+       2s  python3 tests/solar_alignment.py
+      46s  python3 tests/guard_pins.py
+       5s  python3 tests/debug_collect.py
+     398s  python3 tests/finite_boundary.py
+     267s  python3 tests/class_ratchet.py
+      18s  python3 tests/layout.py
+       6s  python3 tests/deployment_shape.py
+     709s  python3 tests/env_drift.py --all 7230e29346aadd6ba5f0a0d82ca12afeed836438
+    2973s  python3 tests/arch_score.py
+     208s  python3 tests/arch_score_head.py
+      96s  python3 tests/validate.py
+     124s  python3 tests/edge.py
+     178s  python3 tests/backtest.py
+     382s  python3 tests/boost_drift_replay.py
+     893s  python3 tests/optimality.py
+      11s  python3 tests/plan_view.py
+       1s  python3 tests/frontend.py
+     963s  node tests/card.mjs
+       2s  node tests/setup_qa_render.mjs
+      22s  node tests/card_drift.mjs 7230e29346aadd6ba5f0a0d82ca12afeed836438
+    2451s  python3 tests/stress.py
+     438s  python3 tests/harness_headers.py
+   17601s  TOTAL (3 lane(s))
+
+7 TEST SCRIPT(S) FAILED
