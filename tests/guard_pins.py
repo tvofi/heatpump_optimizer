@@ -10419,7 +10419,7 @@ def _r12_4952_optimizer_solve_pins() -> dict[str, bool]:
     bs_ok = opt_mod._batch_scorer(lambda r: np.sum(r, axis=1), [(0.0, 1.0), (0.0, 1.0)], ())
     bs_none = opt_mod._batch_scorer(None, [(0.0, 1.0)], ())
     wc_1z = opt_mod._with_continuation(opt_1z, (lambda x: float(np.sum(x)), lambda r: np.sum(r, axis=1)), [(0.0, 2.0)], [np.array([1.0])], 5, ())
-    _q2 = (lambda x: float(np.sum((x - 1.0) ** 2)), lambda r: np.sum((r - 1.0) ** 2, axis=1))
+    _q2 = (lambda x: float(np.sum((x - 1.0) ** 2)), lambda r, held=False: np.sum((r - 1.0) ** 2, axis=1))
     wc_2z_b = opt_mod._with_continuation(opt_2z, _q2, [(0.0, 3.0), (0.0, 3.0)], [np.zeros(2), np.full(2, 0.5), np.full(2, 2.0)], 5, ())
     wc_2z_s = opt_mod._with_continuation(opt_2z, _q2, [(0.0, 3.0), (0.0, 3.0)], [np.zeros(2), np.full(2, 2.0)], 5, ())
     caps_arr = np.array([3.0, 3.0])
@@ -11011,7 +11011,7 @@ def _r12_4952_tighten_b_pins() -> dict[str, bool]:
             and rel_5443 == [2]
         ),
         "tighten optimizer L6194, 6198, 6205, 6431, 6437 tank-only deferred & stored": (
-            dec_buf_only > 0.0 and dec_buf_only < dec_buf_cap_cop * (300.0 / 40.0)
+            dec_buf_only > dec_buf_cap_cop and dec_buf_only > 0.0
             and abs(dec_combi_dhw_only) < 1e-9 and dec_sep_dhw_only > 0.0
             and ste_w50 > ste_w40 and ste_d50 > ste_d40
         ),
