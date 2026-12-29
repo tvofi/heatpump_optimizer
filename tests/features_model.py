@@ -12829,7 +12829,7 @@ R.check("a space circulation pump that reads off, and a defrost, void the draw",
 
 R.check("an immersion element on the pump's meter voids the draw: its heat is no pump's",
         (lambda c: (_oy_ev.record_of(c._learned).windows, c._immersion_active))(_oy_run(_oy_coord("oy-element"), hours=3, watts="9000")) == (0, True)
-        and _oy_ev.record_of(_oy_run(_oy_coord("oy-pump"._learned), hours=3)).windows > 0)
+        and _oy_ev.record_of(_oy_run(_oy_coord("oy-pump"), hours=3)._learned).windows > 0)
 _oy_saves, _oy_writer = [], _oy_coord("oy-save")
 
 
