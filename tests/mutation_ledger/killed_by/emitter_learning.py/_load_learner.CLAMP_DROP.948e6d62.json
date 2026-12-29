@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/emitter_learning.py:_load_learner CLAMP_DROP 948e6d62",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        lr.zone_counts = [max(0, int(zones[zid].get(\"count\", 0))) for zid in ids]",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`lr.zone_counts = [(0) for zid in ids]`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}
