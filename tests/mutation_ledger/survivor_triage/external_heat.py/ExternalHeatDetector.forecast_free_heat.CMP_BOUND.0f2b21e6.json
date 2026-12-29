@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/external_heat.py:ExternalHeatDetector.forecast_free_heat CMP_BOUND 0f2b21e6",
+  "old": "            if budget <= 0.0:",
+  "reason": "Equivalent (CMP_BOUND, `<=` -> `<`): this `break` is an early-exit optimization. When `budget == 0.0`, every remaining iteration computes `step_kwh = rate * fade * dt_hours > 0.0 == budget`, clamps `step_kw = max(0.0, 0.0 / dt_hours) = 0.0`, writes `0.0` into an `out` entry already initialized to `0.0`, and leaves `budget == 0.0` with no side effects.",
+  "verdict": "equivalent"
+}

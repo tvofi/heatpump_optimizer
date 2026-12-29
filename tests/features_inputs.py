@@ -638,7 +638,7 @@ def _wp_cycle(*, dhw_rise=0.0, buffer_rise=0.0, heat=None, cooling=False, disinf
                 coord.hass.states.set(ent, FakeState(f"{val}", last_updated=now, unit="°C"))
             if disinfect is not None:
                 coord.hass.states.set("switch.disinfect", FakeState(disinfect, last_updated=now))
-            coord._update_external_heat_detection()
+            coord._update_external_heat_detection(_nh_cm._live_reader(coord))
             active.append(coord._external_heat.state.active)
     finally:
         _wp_dt.freeze(None)
@@ -2114,6 +2114,7 @@ _OV_KEYS = {
     _in_const.CONF_ENERGY_ENTITY: ("read", "1234.5", "kWh"),
     _in_const.CONF_INDOOR_HUMIDITY_ENTITY: ("read", "45.0", "%"),
     _in_const.CONF_SOLAR_RADIATION_ENTITY: ("read", "650.0", "W/m²"),
+    _in_const.CONF_DHW_INLET_ENTITY: ("read", "11.0", "°C"),
 }
 _OV_SRC = (_OvPath(__file__).resolve().parents[1]
            / "custom_components/heatpump_optimizer/coordinator.py").read_text()
@@ -2780,7 +2781,7 @@ _rs_real_tl, _rs_real_now = _rs_co.tank_levels, _wp_dt.now
 _rs_co.tank_levels = lambda *a, **kw: _rs_tl.append(a[-1]) or _rs_real_tl(*a, **kw)
 _wp_dt.now = _rs_ticking
 try:
-    _rs_k._update_external_heat_detection()
+    _rs_k._update_external_heat_detection(_rs_co._live_reader(_rs_k))
 finally:
     _rs_co.tank_levels, _wp_dt.now = _rs_real_tl, _rs_real_now
 R.check(
@@ -3920,6 +3921,15 @@ R.check(
     f"{_ig_pre_nf}",
 )
 
+from plants import _BrSwap  # noqa: E402
+
+_ig_told = []
+with _BrSwap(_ig_in._LOGGER, debug=lambda text, *args: _ig_told.append(args[-1])):
+    for _ig_unit in ("furlong", "kW", None, "°C"):
+        _ig_in._value_in_model_units(FakeState("1", unit=_ig_unit), 1.0, _ig_in.InputReading("k", "sensor.x"))
+R.check("a unit no reader converts is named in the debug log; null: a power unit, no unit and a converted one are not",
+        _ig_told == ["furlong"], f"{_ig_told}")
+
 # #4720: a step-0 (or negative-step) set-point entity falls back to DEFAULT_SETPOINT_STEP
 # instead of dividing by zero in on_entity_grid.
 _ig_step_hass = FakeHass({
@@ -3942,7 +3952,7 @@ R.check(
 )
 
 # #4723 & #4691: read_state publishes text=None on refused reads and records them in
-# InputHealth via _begin_recorded; non-recording readers (read_room, read_entity_state) do not.
+# InputHealth in _begin; non-recording readers (read_room, read_entity_state) do not.
 _IG_MODE_KEY = _in_const.CONF_HEAT_PUMP_MODE_ENTITY
 _ig_rs_unconf = _ig_reader()
 _ig_m_unconf = _ig_rs_unconf.read_state(_IG_MODE_KEY)
@@ -4270,16 +4280,15 @@ try:
     _di_fut = FakeHass({"sensor.inlet": FakeState(
         "11.0", last_updated=_FR_NOW + _sl_td(minutes=5), unit="°C")})
     _di_none_cfg = FakeHass({"sensor.inlet": FakeState("11.0", last_updated=_FR_NOW, unit="°C")})
-    _di_none_reader = _InReader(_di_none_cfg, {_in_const.CONF_DHW_INLET_ENTITY: "sensor.inlet"}, now=lambda: _FR_NOW)
     _di_ok = (
         _in_const.INPUT_MAX_AGE_MINUTES.get(_in_const.CONF_DHW_INLET_ENTITY) == 1440.0
         and _in_const.INPUT_ON_CHANGE_MAX_AGE_MINUTES.get(_in_const.CONF_DHW_INLET_ENTITY) == _sl_math.inf
         and _in_const.INPUT_PLAUSIBLE_RANGE_C.get(_in_const.CONF_DHW_INLET_ENTITY) == (-5.0, 35.0)
-        and _di_fn(_di_none_cfg, None, reader=_di_none_reader) is None
-        and _di_fn(_di_quiet, "sensor.inlet") == 11.0
-        and _di_fn(_di_dead, "sensor.inlet") is None
-        and _di_fn(_di_fresh, "sensor.inlet") == 11.0
-        and _di_fn(_di_fut, "sensor.inlet") is None
+        and _di_fn(_InReader(_di_none_cfg, {}, now=lambda: _FR_NOW), None) is None
+        and _di_fn(_InReader(_di_quiet, {}, now=lambda: _FR_NOW), "sensor.inlet") == 11.0
+        and _di_fn(_InReader(_di_dead, {}, now=lambda: _FR_NOW), "sensor.inlet") is None
+        and _di_fn(_InReader(_di_fresh, {}, now=lambda: _FR_NOW), "sensor.inlet") == 11.0
+        and _di_fn(_InReader(_di_fut, {}, now=lambda: _FR_NOW), "sensor.inlet") is None
     )
 finally:
     _di_dt.freeze(None)
@@ -4445,7 +4454,7 @@ R.check(
     and _fc_c_fresh == (55.0, 20.0, 90.0, "number")
     and _fc_c_fut == (None, 20.0, 90.0, "number")
     and _fc_c_num_stale == (None, 20.0, 90.0, "number")
-    and _fc_mod.resolve_reading("number.gone", None, _fc_h_fresh.states.get, 20.0, 90.0) == (None, 0.0, 0.0, "number"),
+    and _fc_mod.resolve_reading("number.gone", None, _fc_h_fresh.states.get, 20.0, 90.0, _InReader(_fc_h_fresh, {})) == (None, 0.0, 0.0, "number"),
     f"stale={_fc_c_stale}, fresh={_fc_c_fresh}, fut={_fc_c_fut}, num_stale={_fc_c_num_stale}",
 )
 
@@ -4507,7 +4516,7 @@ try:
             "tibber_token": "x", "max_electrical_power": 5.0, **_qw_cfg}))
         _qs_rec = _qs_c._solve_record(_FR_NOW, _qs_hz)
         _qs_cfg, _qs_params, _qs_st = _qs_c._solve_hubs(4, banded=False)
-        _qs_what = _qs_c._whatif_solve({}, _qs_cfg, _qs_params, _qs_st, _qs_hz, _FR_NOW, False)[1]
+        _qs_what = _qs_c._whatif_solve({}, _qs_cfg, _qs_params, _qs_st, _qs_hz, _FR_NOW, False, _nh_cm._capture_whatif(_qs_c, _qs_hz))[1]
         _qs_got[_qs_age] = [None if x.limits.power_caps_extra is None else float(x.limits.power_caps_extra[0])
                             for x in (_qs_rec.inputs, _qs_what)]
 finally:
@@ -5896,7 +5905,7 @@ try:
             "tibber_token": "x", **({} if _ff_hz is None else {_in_const.CONF_COMPRESSOR_FREQ_SENSOR: "sensor.hz"})}))
         _ff_obs = []
         _ff_c._external_heat.update = lambda obs, real=_ff_c._external_heat.update, out=_ff_obs: out.append(obs) or real(obs)
-        _ff_c._update_external_heat_detection()
+        _ff_c._update_external_heat_detection(_nh_cm._live_reader(_ff_c))
         _ff_seen[_ff_hz] = _ff_obs[0].compressor_on
 finally:
     _ep_dt.freeze(None)
@@ -6279,7 +6288,7 @@ def _cd_told(legs, offset, reading_only):
         held = kw
         if minute % 30 == 0:
             cycle.close(at, kw)
-            told += 0.0 if minute == 0 else 0.5 * (kw if reading_only else cycle.closed[1])
+            told += 0.0 if minute == 0 else 0.5 * (kw if reading_only else cycle.closed)
     return told, sum(draw(m) for m in range(120)) / 60.0
 
 
@@ -6319,7 +6328,7 @@ _cd_clock.note(_CD_T0 - timedelta(minutes=4), 1.0)
 _cd_clock.note(_CD_T0 - timedelta(minutes=9), 3.0)
 _cd_clock.close(_CD_T0 - timedelta(minutes=8), 3.0)
 R.check("a reading stamped before the last credits no time to it",
-        _cd_near(_cd_clock.closed, [3.0, 4.0]), f"{_cd_clock.closed}")
+        _cd_near([_cd_clock.closed], [4.0]), f"{_cd_clock.closed}")
 _cd_brief = _cd.CycleDraw()
 for _cd_at, _cd_kw in ((0.0, 1.0), (0.5, 3.0), (1.0, 9.0)):
     _cd_brief.note(_CD_T0 + timedelta(seconds=_cd_at), _cd_kw)
@@ -6328,13 +6337,13 @@ _cd_first = _cd.CycleDraw()
 _cd_first.note(_CD_T0, 0.05)
 _cd_first.close(_CD_T0 + timedelta(minutes=30), 0.05)
 R.check("one reading held all cycle is its own mean bit for bit, on a cycle just made too",
-        _cd_first.closed == (0.05, 0.05), f"{_cd_first.closed}")
-R.check("readings half a second apart are weighted by their half seconds", _cd_brief.closed == (9.0, 2.0),
+        _cd_first.closed == 0.05, f"{_cd_first.closed}")
+R.check("readings half a second apart are weighted by their half seconds", _cd_brief.closed == 2.0,
         f"{_cd_brief.closed}")
 _cd_Unread = type("_cd_Unread", (), {})  # a coordinator before its first cycle
-R.check("a reading no cycle closed on is its own mean, and none stays none",
-        _cd.mean_kw(_cd_gapped.coord, 7.5) == 7.5 and _cd.mean_kw(_cd_Unread(), 7.5) == 7.5 and _cd.mean_kw(_cd_gapped.coord, None) is None
-        and _cd.mean_kw(_cd_gapped.coord, _cd_gapped.coord._measured_power) == _cd_gapped.drawn[-1],
+R.check("before a cycle has closed the reading is its own mean, and none stays none; after one its mean is told",
+        _cd.mean_kw(_cd_Unread(), 7.5) == 7.5 and _cd.mean_kw(_cd_Unread(), None) is None
+        and _cd.mean_kw(_cd_gapped.coord, 7.5) == _cd_gapped.drawn[-1],
         f"{_cd.mean_kw(_cd_gapped.coord, 7.5)}")
 _cd_idle = _cd_run(_cd_rests, asked=0.0)
 R.check("a cycle the plan asked nothing of has a predicted cost of nothing",
@@ -7004,6 +7013,176 @@ R.check(
     "N-missing-unit-scale: _forecast_in_model_units applies every row of TEMPERATURE_UNIT_TO_C, _WIND_UNIT_TO_MS and _PRECIPITATION_UNIT_TO_MM",
     not _mus_fc_bad,
     f"{len(_mus_fc_bad)} mismatch(es): {_mus_fc_bad[:5]}",
+)
+
+R.section("external_heat: boundary guards, activation transitions, forecast and serialization")
+from heatpump_optimizer import external_heat as _eh2_mod  # noqa: E402
+
+_eh2_t0 = datetime(2026, 12, 20, 8, 0, tzinfo=UTC)
+_eh2_cfg = ExternalHeatConfig(enabled=True, wood_tank_volume_l=1000.0)
+
+# _activate preserves initial `since` and _deactivate refreshes `last_active`.
+_eh2_act = ExternalHeatDetector(_eh2_cfg)
+_eh2_act.update(ExternalHeatObservation(now=_eh2_t0, override=True))
+_eh2_since_first = _eh2_act.state.since
+_eh2_act.update(ExternalHeatObservation(now=_eh2_t0 + timedelta(minutes=15), override=True))
+_eh2_t_off = _eh2_t0 + timedelta(minutes=30)
+_eh2_act.update(ExternalHeatObservation(now=_eh2_t_off, override=False))
+R.check(
+    "external heat: repeat activation keeps initial since, and deactivation stamps last_active at release",
+    _eh2_since_first == _eh2_t0 and _eh2_act.state.since is None and _eh2_act.state.last_active == _eh2_t_off,
+    f"since={_eh2_since_first}/{_eh2_act.state.since} last_active={_eh2_act.state.last_active}",
+)
+
+# _rate accepts a pair separated by exactly max_sample_hours.
+_eh2_rate_det = ExternalHeatDetector(_eh2_cfg)
+_eh2_rate_det.update(ExternalHeatObservation(now=_eh2_t0, dhw_temp=45.0, measured_power_kw=0.0))
+_eh2_rate_st = _eh2_rate_det.update(ExternalHeatObservation(
+    now=_eh2_t0 + timedelta(hours=_eh2_cfg.max_sample_hours), dhw_temp=48.0, measured_power_kw=0.0
+))
+R.check(
+    "external heat: samples exactly max_sample_hours apart yield a rise rate",
+    _eh2_rate_st.dhw_rise_c_per_h == 3.0 / _eh2_cfg.max_sample_hours,
+    f"{_eh2_rate_st.dhw_rise_c_per_h}",
+)
+
+# _update_activation reports source='inferred' once confirmed, not 'pending'.
+_eh2_inf = ExternalHeatDetector(_eh2_cfg)
+for _eh2_i in range(3):
+    _eh2_inf.update(ExternalHeatObservation(
+        now=_eh2_t0 + timedelta(minutes=20 * _eh2_i), dhw_temp=45.0 + _eh2_i * 1.0, measured_power_kw=0.0
+    ))
+R.check(
+    "external heat: confirmed inferred detection publishes source='inferred'",
+    _eh2_inf.state.active and _eh2_inf.state.source == "inferred",
+    f"active={_eh2_inf.state.active} source={_eh2_inf.state.source!r}",
+)
+
+# _collect_evidence handles missing/zero ceilings and exact capacity_margin boundary when pump is running.
+_eh2_ev_det = ExternalHeatDetector(_eh2_cfg)
+_eh2_ev_none, _eh2_undec_none = _eh2_ev_det._collect_evidence(
+    ExternalHeatObservation(now=_eh2_t0, measured_power_kw=2.0, dhw_max_rise_c_per_h=None), 4.0, None
+)
+_eh2_ev_zero, _ = _eh2_ev_det._collect_evidence(
+    ExternalHeatObservation(now=_eh2_t0, measured_power_kw=2.0, dhw_max_rise_c_per_h=0.0), 4.0, None
+)
+_eh2_ev_edge, _ = _eh2_ev_det._collect_evidence(
+    ExternalHeatObservation(now=_eh2_t0, measured_power_kw=2.0, dhw_max_rise_c_per_h=5.0),
+    5.0 * _eh2_cfg.capacity_margin, None,
+)
+R.check(
+    "external heat: running pump ignores None/zero ceiling and a rise exactly at ceiling * capacity_margin",
+    _eh2_ev_none == [] and _eh2_undec_none is False and _eh2_ev_zero == [] and _eh2_ev_edge == [],
+    f"{_eh2_ev_none} {_eh2_ev_zero} {_eh2_ev_edge}",
+)
+
+# _update_displacement edge guards: zero wood energy, exact min margin, and zero denominator.
+_eh2_d_zero = ExternalHeatDetector(_eh2_cfg).update(ExternalHeatObservation(
+    now=_eh2_t0, override=True, outlet_temp=46.0, hp_tank_temp=45.0, wood_top=48.0, wood_bottom=46.0,
+    space_demand_kw=4.0,
+))
+_eh2_d_edge = ExternalHeatDetector(_eh2_cfg).update(ExternalHeatObservation(
+    now=_eh2_t0, override=True, outlet_temp=47.0, hp_tank_temp=45.0, wood_top=47.0, wood_bottom=55.0,
+    space_demand_kw=4.0,
+))
+_eh2_d_flat = ExternalHeatDetector(_eh2_cfg).update(ExternalHeatObservation(
+    now=_eh2_t0, override=True, outlet_temp=46.0, hp_tank_temp=45.0, wood_top=46.0, wood_bottom=50.0,
+    space_demand_kw=4.0,
+))
+R.check(
+    "external heat: displacement is 0 when wood energy is 0 or denom < WOOD_TANK_MIN_MARGIN, and 1 at the margin",
+    _eh2_d_zero.wood_energy_kwh == 0.0 and _eh2_d_zero.displacement == 0.0 and _eh2_d_zero.free_heat_kw == 0.0
+    and _eh2_d_edge.displacement == 1.0 and _eh2_d_edge.free_heat_kw == 4.0
+    and _eh2_d_flat.wood_energy_kwh > 0.0 and _eh2_d_flat.displacement == 0.0 and _eh2_d_flat.free_heat_kw == 0.0,
+    f"zero={_eh2_d_zero.displacement} edge={_eh2_d_edge.displacement} flat={_eh2_d_flat.displacement}",
+)
+
+# forecast_free_heat guards, budget cap, and tank_modelled flag.
+_eh2_fc = ExternalHeatDetector(_eh2_cfg)
+_eh2_fc.state.free_heat_kw = 2.0
+_eh2_fc.state.wood_energy_kwh = None
+_eh2_fc_unbounded = _eh2_fc.forecast_free_heat(4, 1.0, tank_modelled=False)
+_eh2_fc_dt0 = _eh2_fc.forecast_free_heat(4, 0.0)
+_eh2_fc.state.wood_energy_kwh = 0.5
+_eh2_fc_capped = _eh2_fc.forecast_free_heat(4, 1.0, tank_modelled=False)
+_eh2_fc_modelled = _eh2_fc.forecast_free_heat(4, 1.0, tank_modelled=True)
+R.check(
+    "external heat: forecast handles dt=0, unbudgeted None energy, budget cap, and tank_modelled bypass",
+    _eh2_fc_dt0 == [0.0, 0.0, 0.0, 0.0]
+    and _eh2_fc_unbounded == [2.0, 1.0, 0.0, 0.0]
+    and _eh2_fc_capped == [0.5, 0.0, 0.0, 0.0]
+    and _eh2_fc_modelled == [2.0, 1.0, 0.0, 0.0],
+    f"dt0={_eh2_fc_dt0} unb={_eh2_fc_unbounded} cap={_eh2_fc_capped} mod={_eh2_fc_modelled}",
+)
+
+# _displacement_dict publishes displacement/free_heat_kw and wood_energy_kwh when present.
+_eh2_pub = _eh2_mod.ExternalHeatState(displacement=0.5, free_heat_kw=2.0, wood_energy_kwh=4.2).as_dict()
+R.check(
+    "external heat: as_dict publishes displacement, free_heat_kw, and wood_energy_kwh",
+    _eh2_pub.get("displacement") == 0.5 and _eh2_pub.get("free_heat_kw") == 2.0
+    and _eh2_pub.get("wood_energy_kwh") == 4.2,
+    repr(_eh2_pub),
+)
+
+R.section("R12-SURV-b3-inputs: exact age boundaries and unknown-unit debug log in inputs.py")
+_ib3_now = datetime(2026, 6, 1, 12, 0, tzinfo=UTC)
+_ib3_limit = 10.0
+_ib3_eq_state = FakeState("21.0", last_updated=_ib3_now - timedelta(minutes=_ib3_limit))
+_ib3_over_state = FakeState("21.0", last_updated=_ib3_now - timedelta(minutes=_ib3_limit + 0.1))
+_ib3_r_eq = _InReader(
+    FakeHass({"sensor.ib3_eq": _ib3_eq_state, "sensor.ib3_over": _ib3_over_state}),
+    {"k_eq": "sensor.ib3_eq", "k_over": "sensor.ib3_over"},
+    now=lambda: _ib3_now,
+)
+_ib3_rd_eq = _ib3_r_eq.read("k_eq", max_age_minutes=_ib3_limit)
+_ib3_rd_over = _ib3_r_eq.read("k_over", max_age_minutes=_ib3_limit)
+R.check(
+    "InputReader._age_gate accepts age equal to limit and marks strictly older stale",
+    _ib3_rd_eq.ok and _ib3_rd_eq.problem is None
+    and (not _ib3_rd_over.ok and _ib3_rd_over.problem == "stale"),
+    f"eq=({_ib3_rd_eq.ok},{_ib3_rd_eq.problem}) over=({_ib3_rd_over.ok},{_ib3_rd_over.problem})",
+)
+
+_ib3_zero_state = FakeState("21.0", last_updated=_ib3_now)
+_ib3_future_state = FakeState("21.0", last_updated=_ib3_now + timedelta(seconds=1))
+R.check(
+    "age_of returns timedelta(0) at age 0 and None for a future stamp",
+    _ig_in.age_of(_ib3_zero_state, _ib3_now) == timedelta(0)
+    and _ig_in.age_of(_ib3_future_state, _ib3_now) is None,
+    f"zero={_ig_in.age_of(_ib3_zero_state, _ib3_now)!r} future={_ig_in.age_of(_ib3_future_state, _ib3_now)!r}",
+)
+
+
+class _Ib3LogCap(_zg_logging.Handler):
+    def __init__(self):
+        super().__init__()
+        self.messages = []
+
+    def emit(self, record):
+        self.messages.append(record.getMessage())
+
+
+_ib3_cap = _Ib3LogCap()
+_ib3_prev_lvl = _ig_in._LOGGER.level
+_ib3_prev_prop = _ig_in._LOGGER.propagate
+_ig_in._LOGGER.addHandler(_ib3_cap)
+_ig_in._LOGGER.setLevel(_zg_logging.DEBUG)
+_ig_in._LOGGER.propagate = False
+try:
+    _ib3_cap.messages.clear()
+    _ig_in._value_in_model_units(FakeState("5.0", unit="W"), 5.0, _ig_in.InputReading("k", "sensor.p"))
+    _ib3_w_msgs = list(_ib3_cap.messages)
+    _ib3_cap.messages.clear()
+    _ig_in._value_in_model_units(FakeState("5.0", unit="bogus"), 5.0, _ig_in.InputReading("k", "sensor.p"))
+    _ib3_bogus_msgs = list(_ib3_cap.messages)
+finally:
+    _ig_in._LOGGER.removeHandler(_ib3_cap)
+    _ig_in._LOGGER.setLevel(_ib3_prev_lvl)
+    _ig_in._LOGGER.propagate = _ib3_prev_prop
+R.check(
+    "_value_in_model_units logs debug for an unknown unit and stays silent for a power unit",
+    not _ib3_w_msgs and len(_ib3_bogus_msgs) == 1 and "bogus" in _ib3_bogus_msgs[0],
+    f"w={_ib3_w_msgs!r} bogus={_ib3_bogus_msgs!r}",
 )
 
 sys.exit(R.close("FEATURE CHECKS (inputs)"))

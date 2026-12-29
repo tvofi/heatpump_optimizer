@@ -2318,7 +2318,7 @@
     "required": "str",
     "selector": "section"
    },
-   "indoor": {
+   "frost": {
     "config": {
      "collapsed": "True"
     },
@@ -2341,7 +2341,17 @@
       "default": "2.0",
       "required": "Optional",
       "selector": "NumberSelector"
-     },
+     }
+    },
+    "required": "str",
+    "selector": "section"
+   },
+   "indoor": {
+    "config": {
+     "collapsed": "True"
+    },
+    "default": null,
+    "fields": {
      "indoor_temp_entity": {
       "config": {
        "filter": "[{'domain': ['sensor', 'number'], 'device_class': ['temperature']}, {'domain': ['input_number']}]"
@@ -2488,14 +2498,6 @@
       "required": "Optional",
       "selector": "EntitySelector"
      },
-     "flow_meter_entity": {
-      "config": {
-       "filter": "[{'domain': ['sensor']}]"
-      },
-      "default": "'sensor.seed_flow_meter_entity'",
-      "required": "Optional",
-      "selector": "EntitySelector"
-     },
      "freq_control_mode": {
       "config": {
        "mode": "'dropdown'",
@@ -2505,6 +2507,24 @@
       "default": "'observe'",
       "required": "Optional",
       "selector": "SelectSelector"
+     }
+    },
+    "required": "str",
+    "selector": "section"
+   },
+   "flow": {
+    "config": {
+     "collapsed": "True"
+    },
+    "default": null,
+    "fields": {
+     "flow_meter_entity": {
+      "config": {
+       "filter": "[{'domain': ['sensor']}]"
+      },
+      "default": "'sensor.seed_flow_meter_entity'",
+      "required": "Optional",
+      "selector": "EntitySelector"
      },
      "house_flow_meter_entity": {
       "config": {
@@ -3518,7 +3538,17 @@
       "default": "5.0",
       "required": "Optional",
       "selector": "NumberSelector"
-     },
+     }
+    },
+    "required": "str",
+    "selector": "section"
+   },
+   "heavy_days": {
+    "config": {
+     "collapsed": "True"
+    },
+    "default": null,
+    "fields": {
      "dhw_quantile_targets_enabled": {
       "config": null,
       "default": "True",
@@ -5562,14 +5592,6 @@
      "required": "Optional",
      "selector": "EntitySelector"
     },
-    "flow_meter_entity": {
-     "config": {
-      "filter": "[{'domain': ['sensor']}]"
-     },
-     "default": null,
-     "required": "Optional",
-     "selector": "EntitySelector"
-    },
     "freq_control_mode": {
      "config": {
       "mode": "'dropdown'",
@@ -5579,6 +5601,24 @@
      "default": "'observe'",
      "required": "Optional",
      "selector": "SelectSelector"
+    }
+   },
+   "required": "str",
+   "selector": "section"
+  },
+  "flow": {
+   "config": {
+    "collapsed": "True"
+   },
+   "default": null,
+   "fields": {
+    "flow_meter_entity": {
+     "config": {
+      "filter": "[{'domain': ['sensor']}]"
+     },
+     "default": null,
+     "required": "Optional",
+     "selector": "EntitySelector"
     },
     "house_flow_meter_entity": {
      "config": {
@@ -6486,7 +6526,17 @@
      "default": "5.0",
      "required": "Optional",
      "selector": "NumberSelector"
-    },
+    }
+   },
+   "required": "str",
+   "selector": "section"
+  },
+  "heavy_days": {
+   "config": {
+    "collapsed": "True"
+   },
+   "default": null,
+   "fields": {
     "dhw_quantile_targets_enabled": {
      "config": null,
      "default": "False",

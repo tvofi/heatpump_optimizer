@@ -25,7 +25,7 @@ resets between calls: pin cd in every command. PYTHONPATH=tests/hastub for
 direct script runs; python3 tests/structure.py before every push; the five
 BLAS thread variables pinned to 1.
 
-THE LOCK IS FOR tests/stress.py, AND run.sh TAKES IT ITSELF.
+THE LOCK IS FOR tests/stress.py AND tests/harness_headers.py, AND run.sh TAKES IT ITSELF.
 /tmp/hpo-gate.lock exists because stress.py's solve-time guard measures this
 machine while it solves, and three concurrent stress runs at load 6.5 once
 destroyed the very budget table they were recording. Measure the scope:
@@ -42,7 +42,7 @@ destroyed the very budget table they were recording. Measure the scope:
     on a scoped run; a push to main that is not light runs GATE_SCOPE=full
     through the job environment, which skips the code that prints a mode
     line at all -- the only evidence in that log is the env line GATE_SCOPE: full.
-  * "$D/scope.run" names tests/stress.py  ->  run.sh as below.
+  * "$D/scope.run" names tests/stress.py or tests/harness_headers.py  ->  run.sh as below.
   * otherwise  ->  Run the scripts scope.run names, directly.
 
 run.sh is GATE_SCOPE=auto (or full) GOLDEN_MODE=drift

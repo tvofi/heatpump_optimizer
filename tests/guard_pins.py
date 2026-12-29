@@ -448,7 +448,7 @@ def _gchv_night_mode_pins() -> dict[str, bool]:
                 params=NS(min_electrical_power=0.4),
                 curve_flow_temp=lambda _o: 34.2,
             )
-            self._thermal_params = NS(dhw_setpoint=48.0, dhw_tank_setpoint=48.0, dhw_max_temp=48.0)
+            self._thermal_params = NS(dhw_setpoint=48.0, dhw_tank_setpoint=48.0, dhw_max_temp=48.0, dhw_everyday_max_c=48.0, min_electrical_power=0.4, max_electrical_power=None)
             self._current_state = NS(outdoor_temperature=2.0)
             self.entry = FakeEntry(entry_id=f"gp{next(ids)}")
             self.hass.states.set(flag, FakeState("off"))
@@ -902,7 +902,7 @@ def _slider_count(*, hold=False, on_step=None, steps=_SLIDER_STEPS, rows=_slider
     return driven, raised
 
 
-def _standing(hass):
+def _standing_ids(hass):
     """The issue ids standing on the stub registry (``hass.issues``)."""
     return {i[1] for i in getattr(hass, "issues", [])}
 
@@ -920,11 +920,11 @@ def _unreachable_yields_to_the_step_notice() -> bool:
     )
     unreachable = "dhw_legionella_unreachable"
     guard.raise_unreachable_issue(58.0, 62.0)
-    raised_before = unreachable in _standing(hass)
+    raised_before = unreachable in _standing_ids(hass)
     asyncio.run(guard.async_observe(None, None))
-    cleared = unreachable not in _standing(hass)
+    cleared = unreachable not in _standing_ids(hass)
     guard.raise_unreachable_issue(58.0, 62.0)
-    return raised_before and cleared and unreachable not in _standing(hass) and _STEP_ISSUE in _standing(hass)
+    return raised_before and cleared and unreachable not in _standing_ids(hass) and _STEP_ISSUE in _standing_ids(hass)
 
 
 def _credit_edges() -> dict[str, bool]:
@@ -980,10 +980,10 @@ def _off_step_notice_clears() -> bool:
         dhw_blocked=lambda: False,
     )
     asyncio.run(guard.async_observe(None, None))
-    raised = _STEP_ISSUE in _standing(hass)
+    raised = _STEP_ISSUE in _standing_ids(hass)
     params.dhw_legionella_temp = 65.0
     asyncio.run(guard.async_observe(None, None))
-    return raised and _STEP_ISSUE not in _standing(hass)
+    return raised and _STEP_ISSUE not in _standing_ids(hass)
 
 
 def _off_step_notice_pins() -> dict[str, bool]:
@@ -1090,7 +1090,7 @@ def _shortfall_standing(attrs, disinfection) -> set:
     )
     asyncio.run(guard.async_observe(None, None))
     guard.raise_unreachable_issue(58.0, disinfection)
-    return _standing(hass)
+    return _standing_ids(hass)
 
 
 def _range_census():
@@ -2125,6 +2125,22 @@ def _batch_k_pins() -> dict[str, bool]:
         _bkm8_empty and _bkm8_c._ecl110_displace_min == -7.5 and _bkm8_c._ecl110_displace_max == 7.5 and _bkm8_l(_bkm8_c).buffer_cooling_samples == 0
     )
 
+    # Pin R12-PR4951-R8 mold floor guard & cap
+    from heatpump_optimizer import whatif as _p4951_wi
+    import unittest.mock as _p4951_mock
+    _p4951_c = SimpleNamespace(
+        _ctx=SimpleNamespace(_config=SimpleNamespace(mold_guard_enabled=True, thermal_bridge_frsi=0.7, target_temperature=21.0),
+                             _current_state=SimpleNamespace(room_temperature=21.0)),
+        _indoor_humidity_value=lambda: 60.0,
+    )
+    with _p4951_mock.patch.object(_p4951_wi, "mold_floors_for", return_value=None):
+        _mf_none = _Bkm8C._mold_floor_series(_p4951_c, np.array([0.0]), target_cap=20.0)
+    with _p4951_mock.patch.object(_p4951_wi, "mold_floors_for", return_value=np.array([18.0, 22.0])):
+        _mf_cap = _Bkm8C._mold_floor_series(_p4951_c, np.array([0.0, 0.0]), target_cap=20.0)
+    out["R12-PR4951-R8 _mold_floor returns None when unset and clamps to cap"] = (
+        _mf_none is None and _mf_cap is not None and list(_mf_cap) == [18.0, 20.0]
+    )
+
     # 6. thermal_learning.py:191 CLAMP_DROP
     ap_stub = SimpleNamespace(
         _ports=SimpleNamespace(params=lambda: tp),
@@ -2571,13 +2587,13 @@ def _crp_fuse_answer(breach, base=None, sim=None):
 
 def _crp_pin_ceee2440():
     """A failed what-if on a fresh advisor records the error; on an advisor
-    that holds a verdict it keeps the verdict beside it."""
+    that holds a verdict it keeps the verdict."""
     fresh, n = _crp_fuse({"error": "solver_failed"})
     verdict = {"month": "2026-06", "candidate_kw": 13.8, "feasible": True}
     kept, _ = _crp_fuse({"error": "x"}, prior=verdict)
     return (n == 1 and fresh.get("error") == "solver_failed"
             and fresh.get("month") == "2026-07" and "candidate_fuse_a" in fresh
-            and kept == {**verdict, "error": "x"})
+            and kept == verdict)
 
 
 def _crp_pin_341d807c():
@@ -4102,7 +4118,7 @@ def _lrn_pin_f2a191b4():
             return SimpleNamespace(active=active, source="wood", evidence=["wood top rising 3.0 C/h"])
 
         with mock.patch.object(c._external_heat, "update", update):
-            return _lrn_logged("External heat source active", c._update_external_heat_detection)
+            return _lrn_logged("External heat source active", lambda: c._update_external_heat_detection(coordinator_mod._live_reader(c)))
     return debugs(True) == ["DEBUG"] and debugs(False) == []
 
 
@@ -6396,7 +6412,7 @@ def _srr_coord(setback, *, two_zone, mold, outdoor=5.0, room=18.0):
     if setback == "away":
         coord._away_state = replace(coord._away_state, active=True, target_temperature=15.0)
     holidays = frozenset({_ACT_T0.date()}) if setback == "holiday" else frozenset()
-    coord._mold_floor_series = lambda outdoor_c, target_cap=None: None if mold is None else np.array([mold])
+    coord._mold_floor_series = lambda outdoor_c: None if mold is None else np.array([mold])
     coord._current_state = replace(
         coord._current_state, room_temperature=room, outdoor_temperature=outdoor,
         upper_floor_temperature=zone, lower_floor_temperature=21.0)
@@ -6736,7 +6752,7 @@ def _inp_inlet(value, age, *, polled=False):
         kw["last_reported"] = _LRN_T0 - age
     hass = FakeHass({"sensor.inlet": FakeState(str(value), **kw)})
     with mock.patch.object(coordinator_mod.dt_util, "utcnow", lambda: _LRN_T0):
-        return coordinator_mod._dhw_inlet_c(hass, "sensor.inlet")
+        return coordinator_mod._dhw_inlet_c(coordinator_mod.entry_reader(hass, coordinator_mod.EntryConfig.from_mapping({}), now=coordinator_mod.dt_util.utcnow), "sensor.inlet")
 
 
 def _inp_pin_4fd094e9():
@@ -7049,7 +7065,7 @@ def _lgm_boost(peak, *, credit_at_start, free=True):
     # With a probe the boost holds until the bound closes it.
     with _lgm_at(legionella_mod.DHW_LEGIONELLA_BOOST_MAX_HOURS * 60.0 + 1.0):
         asyncio.run(guard.async_track_cycle(peak))
-    return guard.attempt, "dhw_legionella_unreachable" in _standing(hass)
+    return guard.attempt, "dhw_legionella_unreachable" in _standing_ids(hass)
 
 
 def _lgm_mode_block(hours_since):
@@ -7361,7 +7377,7 @@ def _pin_mpc_16fff8db_lower():
 def _mpc_forecast_humidity(rh):
     """_forecast_arrays' humidity with Open-Meteo reporting ``rh`` % for every step."""
     c = _mpc_coord()
-    c._price_series = lambda n, midnight, offset: (np.full(n, 1.0), np.ones(n, dtype=bool), np.zeros(n))
+    c._price_series = lambda n, midnight, offset: (np.full(n, 1.0), np.ones(n, dtype=bool), np.zeros(n), np.array([]))
     c._weather_series = lambda n, midnight, offset: ([0.0] * n, [0.0] * n, [0.0] * n, [0.0] * n, [80.0] * n)
     c._apply_open_meteo = lambda solar, n, midnight, offset: solar
     c._open_meteo = SimpleNamespace(available=True, humidity_for=lambda start, step: rh,
@@ -7757,20 +7773,20 @@ def _topology_pins() -> dict[str, bool]:
 
     pulse = {"name": "Tibber Pulse", "device_class": "power", "domain": "sensor"}
     return {
-        # _slot_lines: `if slot["place"] != place` (766)
+        # _slot_lines: `if slot["place"] != place`
         "each heading lists only the slots at its own place":
             full_sec["Outside"] == labels(full, "outdoor")
             and full_sec["Heat pump"] == labels(full, "heat_pump"),
-        # _slot_lines: the manual-setpoint arm (769)
+        # _slot_lines: the manual-setpoint arm
         "a valve target with no entity shows its manual setpoint":
             f"  - {valve_row['label']}: 21 °C" in full_text.split("\n"),
-        # render_text_summary: `if setup["two_zone"]` (812)
+        # render_text_summary: `if setup["two_zone"]`
         "a two-zone house lists the lower zone and floor loop, one zone does not":
             full_sec["House: two zones"]
             == labels(full, "upper_zone") + labels(full, "lower_zone")
             + labels(full, "floor_loop")
             and one_sec["House: one zone"] == labels(one, "upper_zone"),
-        # render_text_summary: `if valve` (833)
+        # render_text_summary: `if valve`
         "a throttling valve is named with its mode and its slots":
             "  * Mixing valve: manual" in full_text.split("\n")
             and "none (delivery is not throttled)" not in full_text
@@ -7782,17 +7798,17 @@ def _topology_pins() -> dict[str, bool]:
             and tank_rows(one_sec, "Buffer tank") is None
             and "Mixing valve" in (tank_rows(store_sec, "Buffer tank") or [])
             and tank_rows(store_sec, "System water") is None,
-        # render_text_summary: `if gap_lines` (873)
+        # render_text_summary: `if gap_lines`
         "a priced sensor gap adds the gap panel; an unpriced one does not":
             "Sensor-gap cost (empty slots, estimated extra / month)" in priced_text
             and "  - Whole-house power: 60" in priced_text.split("\n")
             and "Sensor-gap cost" not in full_text,
-        # outdoor_cop_miss_sek: `if cop_true <= 0.0 or cop_guess <= 0.0` (915)
+        # outdoor_cop_miss_sek: `if cop_true <= 0.0 or cop_guess <= 0.0`
         "a zero or negative COP prices no miss instead of dividing by it":
             cop_miss(0.0, 2.6) == 0.0 and cop_miss(3.2, 0.0) == 0.0
             and cop_miss(-1.0, 2.6) == 0.0 and cop_miss(3.2, -1.0) == 0.0
             and cop_miss(3.2, 2.6) > 0.0,
-        # suggest_house_power_entity: `if not entity_id` (1037)
+        # suggest_house_power_entity: `if not entity_id`
         "a Pulse-shaped candidate with no entity id is skipped, not proposed":
             topology.suggest_house_power_entity(
                 None, ({**pulse, "entity_id": ""},
@@ -8346,8 +8362,7 @@ def _mpo_8d062eb9():
 
 def _mpo_dhw_floor_level():
     """Two plans from 02:00, ahead of the 06:00 window. One is on a 0.125 kW nameplate, so its
-    blocks sit at the planner's 0.1 kW floor, which dhw_planner.py calls an infeasibility, not a
-    plan. The other is the default pump, and its block is real heating."""
+    blocks sit at the planner's 0.1 kW floor, below the planner's minimum power floor. The other is the default pump, and its block is real heating."""
     return _mpo_dhw_plan(0.125, hour=2), _mpo_dhw_plan(hour=2)
 
 
@@ -8831,6 +8846,8 @@ def _nightly_survivor_pins() -> dict[str, bool]:
 
 def main() -> int:
     R = Results("Guard pins (#805 non-coordinator)")
+    for name, ok in _r12_pr4952_zero_sites_pins().items():
+        R.check(f"R12-4952-ZERO {name}", ok)
     R.check(
         "an idle interval teaches the tank cooling rate",
         _idle_cooling_learned(),
@@ -8953,6 +8970,8 @@ def main() -> int:
         R.check(f"R12-MUTATION scenario_offer {name}", ok)
     for name, ok in _hot_water_gaps_pins().items():
         R.check(f"R12-MUTATION hot_water_gaps {name}", ok)
+    for name, ok in _r12_pr4962_pins().items():
+        R.check(f"R12-MUTATION pr4962 {name}", ok)
     for name, ok in _r12_4952_pins().items():
         R.check(f"R12-4952 {name}", ok)
 
@@ -8975,6 +8994,11 @@ def main() -> int:
         R.check(f"BRC-Z19 {name}", ok)
     for name, ok in _brc_last12_pins().items():
         R.check(f"BRC-L12 {name}", ok)
+
+    for name, ok in _r12_pr4951_r9_duty_pins().items():
+        R.check(name, ok)
+    for name, ok in _r12_frenck_worker_env_pins().items():
+        R.check(name, ok)
     return R.close("GUARD PIN CHECKS")
 
 
@@ -9285,6 +9309,86 @@ def _hot_water_gaps_pins() -> dict[str, bool]:
         "breach cost sums positive gaps only and empty is zero": (
             dp.hot_water_breach_cost([50.0, 50.0, 45.0], [99.0, 49.0, 49.96, 50.0], np.array([1.0, 1.0, 1.0])) == 2000.0
             and dp.hot_water_breach_cost([], [], np.array([])) == 0.0),
+    }
+
+
+def _r12_pr4962_pins() -> dict[str, bool]:
+    """Pin away._planned_fields, rooms.highest_target_c, pump_schedule.tank_stop, and off_restore.async_let_go."""
+    from heatpump_optimizer import away, off_restore, pump_arbiter, pump_schedule as ps, rooms as rooms_mod
+    from heatpump_optimizer.entry_config import EntryConfig
+    from heatpump_optimizer.optimizer import OptimizationConfig
+    _ = pump_arbiter  # registers pump_arbiter_supply stop=True consumer
+
+    t0 = datetime(2026, 1, 15, 0, 0, tzinfo=UTC)
+    t_ret = t0 + timedelta(hours=10)
+    opt_cfg = OptimizationConfig(horizon_hours=24.0)
+    planned = away._planned_fields(opt_cfg, away.AwayState(active=True, return_time=t_ret, hours_until_return=10.0), (0.0,))
+    away_ok = (isinstance(planned, dict)
+               and planned.get("away_until") == t_ret - timedelta(hours=away.RECOVERY_MARGIN_HOURS)
+               and isinstance(planned.get("away_band"), dict))
+
+    r_hi = rooms_mod.RoomReading("climate.a", 21.0, target_c=25.0, hvac_mode="heat")
+    r_lo = rooms_mod.RoomReading("climate.b", 21.0, target_c=19.0, hvac_mode="heat")
+    rooms_ok = rooms_mod.highest_target_c([r_hi], 22.0) == 22.0 and rooms_mod.highest_target_c([r_lo], 22.0) == 19.0
+
+    house = ps.TankHouse(allowed=True, rails=((22.0, 20.0),), outdoor_c=5.0, fired_c=35.0, ceiling_c=45.0, target_c=21.0, top_c=22.0)
+    was = ps.TankStop(False, t0, exercising=True)
+    t_end = t0 + timedelta(seconds=ps.EXERCISE_S)
+    stop_ok = (ps.tank_stop(house, was, t0 + timedelta(seconds=ps.EXERCISE_S - 1)) is was
+               and ps.tank_stop(house, was, t_end) == ps.TankStop(True, t_end))
+
+    async def _run_let_go() -> tuple[bool, bool, bool]:
+        async def _prep(eid: str, off_by_user: bool = False):
+            hass = FakeHass({"switch.hp": FakeState("on")})
+            entry = FakeEntry(data={"heat_pump_switch_entity": "switch.hp"}, entry_id=eid)
+            cfg = EntryConfig.from_mapping(entry.data)
+            await off_restore.async_arm(hass, entry, cfg, "pump_arbiter_supply")
+            st = FakeState("off")
+            if off_by_user:
+                st.context = SimpleNamespace(user_id="alice")
+                st.last_changed = st.last_updated = t0
+            hass.states.set("switch.hp", st)
+            calls = []
+            real = hass.services.async_call
+
+            async def rec(domain, service, data=None, **kw):
+                calls.append((domain, service, dict(data or {})))
+                if service == "turn_on":
+                    hass.states.set("switch.hp", FakeState("on"))
+                return await real(domain, service, data, **kw)
+
+            hass.services.async_call = rec
+            return hass, entry, cfg, calls
+
+        # 1. stop restores armed stop=True switch (kills 822 GUARD_OFF, 826 GUARD_OFF)
+        hass1, entry1, cfg1, calls1 = await _prep("gp_4962_stop")
+        await off_restore.async_let_go(hass1, entry1, cfg1, "stop")
+        restored_ok = any(s == "turn_on" for _d, s, _p in calls1) and "pump_arbiter_supply" not in off_restore.diagnostics(entry1)["armed"]
+
+        # 2. exact deadline boundary now == let_go_by returns early without restoring (kills 816 CMP_BOUND, 816 GUARD_OFF)
+        hass2, entry2, cfg2, calls2 = await _prep("gp_4962_deadline")
+        held2 = await off_restore._armed_record(hass2, entry2)
+        loop = asyncio.get_running_loop()
+        held2.let_go_by = 1234.5
+        with mock.patch.object(loop, "time", return_value=1234.5):
+            await off_restore.async_let_go(hass2, entry2, cfg2, "stop")
+        deadline_ok = calls2 == [] and "pump_arbiter_supply" in off_restore.diagnostics(entry2)["armed"]
+
+        # 3. remove disarms user-turned-off unwatched switch so it is not turned back on (kills 820 GUARD_OFF)
+        hass3, entry3, cfg3, calls3 = await _prep("gp_4962_remove", off_by_user=True)
+        await off_restore.async_let_go(hass3, entry3, cfg3, "remove")
+        remove_ok = calls3 == [] and "pump_arbiter_supply" not in off_restore.diagnostics(entry3)["armed"]
+
+        return restored_ok, deadline_ok, remove_ok
+
+    restored_ok, deadline_ok, remove_ok = asyncio.run(_run_let_go())
+    return {
+        "away._planned_fields returns away_until and away_band when return falls inside horizon": away_ok,
+        "rooms.highest_target_c clamps thermostat target to top_c": rooms_ok,
+        "pump_schedule.tank_stop ends exercising at exact EXERCISE_S boundary": stop_ok,
+        "off_restore.async_let_go restores armed stop switch on stop": restored_ok,
+        "off_restore.async_let_go returns early at exact let_go_by deadline": deadline_ok,
+        "off_restore.async_let_go disarms user-switched-off hold on remove": remove_ok,
     }
 
 
@@ -11708,6 +11812,354 @@ def _brc_last12_pins() -> dict[str, bool]:
     out["coordinator:4521 dhw_learner called"] = bool(dhw_calls)
 
     return out
+
+def _r12_pr4951_r9_duty_pins() -> dict[str, bool]:
+    """Pin _step_fresh, _update_run_open, and _effective override/open guard."""
+    from datetime import datetime, timedelta, timezone
+    from types import SimpleNamespace
+    from heatpump_optimizer import boost, duty_switch as ds, pump_arbiter as pa
+    from heatpump_optimizer.entry_config import EntryConfig
+
+    t0 = datetime(2026, 1, 15, 8, 0, tzinfo=timezone.utc)
+    fresh_ok = (
+        ds._step_fresh(t0, t0)
+        and ds._step_fresh(t0, t0 + timedelta(minutes=15))
+        and not ds._step_fresh(t0, t0 - timedelta(seconds=1))
+        and not ds._step_fresh(t0, t0 + timedelta(minutes=15, seconds=1))
+        and not ds._step_fresh(None, t0)
+    )
+    r_hold = ds._Record(None, None)
+    r_hold.run_step, r_hold.run_open = t0, True
+    ds._update_run_open(r_hold, 45.0, 50.0, False, None, t0)
+    hold_kept = r_hold.run_open is True and r_hold.run_step == t0
+    r_hold.run_step, r_hold.run_open = t0, True
+    ds._update_run_open(r_hold, 45.0, 50.0, False, None, t0 + timedelta(minutes=30))
+    hold_stale = r_hold.run_open is None and r_hold.run_step is None
+    r_hold.run_step, r_hold.run_open = t0, False
+    ds._update_run_open(r_hold, 45.0, 50.0, False, None, t0)
+    hold_closed = r_hold.run_open is None and r_hold.run_step is None
+
+    r_norm = ds._Record(None, None)
+    ds._update_run_open(r_norm, 45.0, 50.0, True, t0, None)
+    norm_opened = r_norm.run_open is True and r_norm.run_step == t0
+    r_norm.run_open = False
+    ds._update_run_open(r_norm, 45.0, 50.0, True, t0, None)
+    norm_stayed_closed = r_norm.run_open is False
+
+    hass = SimpleNamespace(states=SimpleNamespace(get=lambda _e: None))
+    plan = SimpleNamespace(
+        timestamps=[t0, t0 + timedelta(minutes=15)],
+        dhw_power_schedule=[2.0, 2.0],
+        power_schedule=[0.0, 0.0],
+        optimal_setpoints=[21.0, 21.0],
+        dhw_setpoint_schedule=[55.0, 55.0],
+    )
+    inp = SimpleNamespace(
+        hass=hass,
+        config=EntryConfig.from_mapping({}),
+        params=ThermalParameters(dhw_enabled=True, dhw_setpoint=55.0, dhw_min_temp=45.0),
+        plan=plan,
+        action={"dhw_reason": ""},
+        disinfecting=False,
+        plan_stale=False,
+        inputs_unhealthy=False,
+        target_temperature=21.0,
+        state=SimpleNamespace(),
+        mode="optimize",
+        entry_released=False,
+    )
+    held_b = SimpleNamespace(active=lambda ch, _now: ch == boost.CHANNEL_DHW)
+    r_eff = ds._Record(hass, None)
+    r_eff.run_step, r_eff.run_open = t0, True
+    eff_same = pa._effective(r_eff, held_b, inp, t0 + timedelta(minutes=1)) is inp
+
+    return {
+        "r12-4951-r9 duty_switch _step_fresh bounds": fresh_ok,
+        "r12-4951-r9 duty_switch _update_run_open hold_at & normal": (
+            hold_kept and hold_stale and hold_closed and norm_opened and norm_stayed_closed
+        ),
+        "r12-4951-r9 pump_arbiter _effective override returns inp": eff_same,
+    }
+
+
+def _r12_pr4952_zero_sites_pins() -> dict[str, bool]:
+    """Direct unit pins for the remaining PR #4952 mutation sites."""
+    from types import SimpleNamespace
+    from heatpump_optimizer import dhw_charges as dc, dhw_planner as dp, lockstep as ls, optimizer as om, tariff as tf, thermal_model as tm, zone_solver as zs
+    from profiles import solve_inputs as _p52_inputs
+
+    out: dict[str, bool] = {}
+
+    # 1. dhw_charges.py:503 CMP_BOUND (start < plan.size -> <=): fails immediately in <1ms!
+    seen_walk: list[tuple[int, int]] = []
+    class _WalkPlanner:
+        def _dhw_extend_temps(self, temps, start, plan_slice, *_a):
+            if start >= len(plan_slice):
+                raise AssertionError(f"start={start} >= len={len(plan_slice)}")
+            seen_walk.append((start, len(plan_slice)))
+            temps[start + 1 : len(plan_slice) + 1] = 55.0
+    wctx = SimpleNamespace(outdoor_temps=np.zeros(24), dt=0.25, humidity=None, tank_exo_kw=None)
+    hit_at_end = dc.walk_to_shortfall(_WalkPlanner(), wctx, np.full(5, 55.0), 4, np.zeros(4), np.zeros(4), np.full(4, 45.0), set())
+    hit_short = dc.walk_to_shortfall(_WalkPlanner(), wctx, np.full(3, 55.0), 0, np.zeros(2), np.zeros(2), np.full(2, 45.0), set())
+    out["dc_walk_to_shortfall_bounds"] = hit_at_end is None and hit_short is None and seen_walk == [(0, 2)]
+
+    # 2. lockstep.py:71 GUARD_OFF (stop before start: fails immediately in <1ms!)
+    lk = ls._Lane(lambda: None)
+    def _boom():
+        raise AssertionError("proceed called on unstarted lane")
+    lk.proceed = _boom  # type: ignore[method-assign]
+    lk.stop()
+    out["lockstep_stop_before_start"] = lk.thread.ident is None
+
+    # 3. zone_solver.py:239 BOOLOP (floor_c is None and zone.max_c is not None -> or raises TypeError when both None!)
+    z_cfg2 = om.OptimizationConfig(
+        min_temp=17.0, unwidened_min_temp=17.0, max_temp=22.0, target_temp=20.0,
+        zones=(
+            zs.ZoneComfort(group_id="g0", min_c=None, max_c=None),
+            zs.ZoneComfort(group_id="g1", min_c=None, max_c=20.0),
+        ),
+    )
+    drops2 = zs.zone_away_drops(z_cfg2, 4.0)
+    out["zs_away_drops_floor_and_max"] = drops2[0] is not None and drops2[1] is not None and abs(drops2[1] - 2.5) < 1e-9
+
+    # 4. zone_solver.py:461 CLAMP_DROP (already pinned in Pass 2; keep)
+    p_sl = tm.ThermalParameters(heat_loss_coefficient=0.2, room_thermal_mass=6.0, slab_thermal_mass=4.0, slab_heat_transfer=1.0)
+    st_warm = tm.ThermalState(room_temperature=19.0, slab_temperature=19.0, upper_floor_temperature=19.0, lower_floor_temperature=19.0, outdoor_temperature=30.0)
+    st_cold = tm.ThermalState(room_temperature=20.0, slab_temperature=20.0, upper_floor_temperature=20.0, lower_floor_temperature=20.0, outdoor_temperature=-10.0)
+    out["zs_thermostat_demand_slab_clamp"] = (
+        abs(zs.thermostat_demand_kw(tm.ThermalModel(p_sl), st_warm, 20.0, (30.0, 0.0, 0.0, 0.0), 0.25) - 48.0) < 1e-6
+        and zs.thermostat_demand_kw(tm.ThermalModel(p_sl), st_cold, 20.0, (-10.0, 0.0, 0.0, 0.0), 0.25) > 50.0
+    )
+
+    # 5. thermal_model.py:2279, 2391, 2612 (already pinned in Pass 1; keep)
+    p_hi = tm.ThermalParameters(dhw_enabled=True, dhw_combi_tank_enabled=True, mixing_valve_mode="manual", buffer_tank_volume=500.0, buffer_max_temp=70.0, dhw_min_temp=52.0, dhw_setpoint=50.0, combi_dhw_effectiveness=0.75)
+    p_lo = tm.ThermalParameters(dhw_enabled=True, dhw_combi_tank_enabled=True, mixing_valve_mode="manual", buffer_tank_volume=500.0, buffer_max_temp=52.0, dhw_min_temp=45.0, dhw_setpoint=50.0, combi_dhw_effectiveness=0.85)
+    out["tm_combi_store_rating_clamps"] = (
+        abs(tm.dhw_store_of(p_hi).rating_max_temp - min(max(p_hi.dhw_hard_max_temp, p_hi.dhw_everyday_max_c), 70.0)) < 1e-9
+        and abs(tm.dhw_store_of(p_lo).rating_max_temp - 52.0) < 1e-9
+    )
+    p_c2 = tm.ThermalParameters(dhw_enabled=True, dhw_combi_tank_enabled=True, mixing_valve_mode="manual", buffer_tank_volume=500.0, buffer_max_temp=60.0, dhw_min_temp=45.0, dhw_setpoint=50.0, max_electrical_power=4.0, cop_nominal=3.5, pump_max_outlet_c=60.0)
+    m_c2, st_c2 = tm.ThermalModel(p_c2), tm.dhw_store_of(p_c2)
+    top_c2 = min(st_c2.rating_max_temp, p_c2.pump_max_outlet_c)
+    cr_calls: list[int] = []
+    orig_cr = tm.charge_reads
+    with mock.patch.object(tm, "charge_reads", lambda *a, **kw: (cr_calls.append(1), orig_cr(*a, **kw))[1]):
+        tm.combi_dhw_net_series(m_c2, np.array([58.0, top_c2 - 1e-6]), np.array([3.0]), np.array([0.0]), np.array([0.0]), None, dt_hours=0.25)
+        n_eq = len(cr_calls)
+        tm.combi_dhw_net_series(m_c2, np.array([58.0, top_c2 - 1e-4]), np.array([3.0]), np.array([0.0]), np.array([0.0]), None, dt_hours=0.25)
+        n_under = len(cr_calls) - n_eq
+    out["tm_combi_dhw_net_series_under_bound"] = n_eq == 1 and n_under == 0
+    p_tap = tm.ThermalParameters(dhw_enabled=True, dhw_tank_volume=200.0, max_electrical_power=4.0, cop_nominal=3.5, pump_max_outlet_c=60.0, charge_offset_dhw_k=5.0)
+    out["tm_dhw_cap_per_cop_minimum"] = float(tm.dhw_cap_per_cop_kw(p_tap, tm.StepEnd(bare_c=59.5, rating_c=65.0, k_per_kw=0.5), 3.0)) < 1.0
+
+    # 6. optimizer.py:1100 CLAMP_DROP (min(outdoor, coldest) -> outdoor when outdoor > coldest)
+    p_th = tm.ThermalParameters(heat_loss_coefficient=0.5, room_thermal_mass=6.0, max_electrical_power=1.0, cop_nominal=2.0)
+    bis_lo: list[float] = []
+    def _spy_bis(held_at, _unr, lo, hi):
+        bis_lo.append(lo)
+        return held_at(lo)
+    with mock.patch.object(om, "_held_unreachable", lambda *_a: True), mock.patch.object(om, "_held_bisected", _spy_bis):
+        om._level_held_state(
+            tm.ThermalModel(p_th), tm.ThermalState(room_temperature=20.0, slab_temperature=20.0, outdoor_temperature=25.0),
+            tm.WeatherSeries(outdoor_temps=np.array([25.0]), wind_speeds=np.zeros(1), precipitation=np.zeros(1), solar_radiation=np.zeros(1)), 20.0,
+        )
+    out["om_level_held_state_min_bracket"] = bis_lo == [20.0]
+
+    # 7. optimizer.py:3625 GUARD_OFF in slab_settlement_cap (non-nzone must NOT call zone_table)
+    zt_called: list[int] = []
+    with mock.patch.object(om, "zone_table", lambda *a, **kw: zt_called.append(1) or []):
+        cap_ns = om.slab_settlement_cap(p_sl, 21.0, 0.0, None)
+    out["om_slab_cap_non_nzone"] = cap_ns > 21.0 and zt_called == []
+
+    # 8. optimizer.py:6171 GUARD_OFF in _deferred_energy_cost (non-combi DHW tank MUST apply tank_span_per_cop correction!)
+    p_sep = tm.ThermalParameters(dhw_enabled=True, dhw_combi_tank_enabled=False, dhw_tank_volume=200.0, max_electrical_power=4.0, cop_nominal=3.5)
+    opt_sep = om.HeatPumpOptimizer(tm.ThermalModel(p_sep), om.OptimizationConfig(horizon_hours=4, time_step_minutes=15))
+    st_d1 = tm.ThermalState(room_temperature=20.0, slab_temperature=20.0, dhw_temperature=58.0, outdoor_temperature=0.0)
+    st_d2 = tm.ThermalState(room_temperature=20.0, slab_temperature=20.0, dhw_temperature=40.0, outdoor_temperature=0.0)
+    cred_sep = opt_sep._deferred_energy_cost(st_d1, st_d2, np.full(16, 1.0), np.zeros(16), include_dhw=True)
+    # Without the DHW tank span correction (GUARD_OFF -> if False:), cred_sep == stored_gap / plain_cop!
+    plain_cop = max(opt_sep.model.compute_cop(0.0, humidity=None), 1e-3)
+    plain_gap = p_sep.dhw_store.capacity_kwh_per_c * (58.0 - 40.0)
+    out["om_stored_energy_credit_dhw_guard"] = abs(cred_sep - plain_gap / plain_cop) > 0.05
+
+    # 9. optimizer.py:975 GUARD_OFF in _settlement_schedule (buffer_temps populates buffer_tank_temperature in stored_kw_th)
+    p_combi = tm.ThermalParameters(
+        dhw_enabled=True, dhw_combi_tank_enabled=True, mixing_valve_mode="manual",
+        buffer_tank_volume=500.0, buffer_max_temp=65.0, dhw_min_temp=45.0, dhw_setpoint=50.0,
+        max_electrical_power=4.0, min_electrical_power=0.5, cop_nominal=3.5,
+    )
+    opt_buf = om.HeatPumpOptimizer(tm.ThermalModel(p_combi), om.OptimizationConfig(horizon_hours=2, time_step_minutes=15))
+    n8 = 8
+    r_buf = opt_buf.optimize(inputs=_p52_inputs(
+        initial_state=tm.ThermalState(room_temperature=20.0, slab_temperature=20.0, buffer_tank_temperature=45.0, dhw_temperature=45.0, outdoor_temperature=0.0),
+        prices=np.array([0.5, 0.5, 0.5, 0.5, 2.0, 2.0, 2.0, 2.0]), outdoor_temps=np.zeros(n8),
+        wind_speeds=np.zeros(n8), precipitation=np.zeros(n8), solar_radiation=np.zeros(n8),
+        start_time=datetime(2026, 1, 15, tzinfo=timezone.utc),
+    ))
+    h_buf = SimpleNamespace(
+        n_steps=n8, dt=0.25,
+        initial_state=tm.ThermalState(room_temperature=20.0, slab_temperature=20.0, buffer_tank_temperature=45.0, dhw_temperature=45.0, outdoor_temperature=0.0),
+        outdoor_temps=np.zeros(n8), wind_speeds=np.zeros(n8), precipitation=np.zeros(n8), solar_radiation=np.zeros(n8),
+        humidity=None, room_heat_kw=None, comfort_targets=None,
+    )
+    sched_const = om._settlement_schedule(
+        opt_buf, h_buf,
+        (np.full(n8 + 1, 20.0), np.full(n8 + 1, 20.0), np.full(n8 + 1, 20.0), np.full(n8 + 1, 20.0)),
+        np.linspace(45.0, 53.0, n8 + 1), np.zeros(n8),
+    )
+    out["om_settlement_schedule_buffer_track"] = len(r_buf.buffer_temp_trajectory) == n8 + 1 and float(sched_const[0]["stored_kw_th"]) > 1.0
+
+    # 10. optimizer.py:5919 GUARD_OFF (_within_limits called in publish on combi) & 4421 RETURN_DEL (_co_optimize combi return)
+    wl_calls: list[int] = []
+    orig_wl = om._within_limits
+    with mock.patch.object(om, "_within_limits", lambda *a, **kw: (wl_calls.append(1), orig_wl(*a, **kw))[1]):
+        opt_buf.optimize(inputs=_p52_inputs(
+            initial_state=tm.ThermalState(room_temperature=20.0, slab_temperature=20.0, buffer_tank_temperature=50.0, dhw_temperature=50.0, outdoor_temperature=0.0),
+            prices=np.full(n8, 1.0), outdoor_temps=np.zeros(n8),
+            wind_speeds=np.zeros(n8), precipitation=np.zeros(n8), solar_radiation=np.zeros(n8),
+            start_time=datetime(2026, 1, 15, tzinfo=timezone.utc),
+        ))
+    out["om_combi_publish_within_limits"] = len(wl_calls) >= 1
+
+    # 11. dhw_planner.py:1100 CLAMP_DROP (np.maximum(owed, runup_temps) -> owed when legionella run-up > owed)
+    p_leg = tm.ThermalParameters(
+        dhw_enabled=True, dhw_tank_volume=200.0, max_electrical_power=2.0, cop_nominal=3.0,
+        dhw_min_temp=45.0, dhw_setpoint=50.0,
+    )
+    opt_leg = om.HeatPumpOptimizer(tm.ThermalModel(p_leg), om.OptimizationConfig(horizon_hours=6, time_step_minutes=15))
+    n24 = 24
+    opt_leg.optimize(inputs=_p52_inputs(
+        initial_state=tm.ThermalState(room_temperature=20.0, slab_temperature=20.0, dhw_temperature=45.0, outdoor_temperature=0.0, dhw_hours_since_legionella=200.0),
+        prices=np.full(n24, 1.0), outdoor_temps=np.zeros(n24), wind_speeds=np.zeros(n24), precipitation=np.zeros(n24), solar_radiation=np.zeros(n24),
+        start_time=datetime(2026, 1, 15, tzinfo=timezone.utc),
+    ))
+    req_leg = opt_leg._dhw_requirement
+    out["dp_build_requirements_runup_max"] = req_leg is not None and float(np.max(req_leg - req_leg.owed)) > 1.0
+
+    # 12. tariff.py:860 CLAMP_DROP*2 + CMP_BOUND in _checked_bracket
+    # Capture surplus calls: when k=10.0 (all sums < 0), max(0-1, 0)=0 keeps root at lo=0.0; dropping max() sets cell=-1 -> levels[-1]=4.0!
+    seen_lv: list[float] = []
+    x1 = np.array([[1.0, 2.0, 3.0]])
+    sc1 = np.array([0.05])
+    def _surp10(lv):
+        seen_lv.append(float(lv[0]))
+        return tf.row_sums(tf._logistic_weights(x1, lv[:, None], sc1[:, None])) - 10.0
+    tf._checked_bracket(x1, 10.0, sc1, 0.0, 4.0, _surp10)
+    # With cell=0, root ~ 0.0 -> below ~ 0.0; if max(..., 0) dropped, cell=-1 -> levels[-1]=4.0 -> below ~ 4.0!
+    # Also test k=-1.0 (all sums > 0): with min(..., 63) dropped, cell=64 -> IndexError on sums[cell+1]!
+    tf._checked_bracket(x1, -1.0, sc1, 0.0, 4.0, lambda lv: tf.row_sums(tf._logistic_weights(x1, lv[:, None], sc1[:, None])) + 1.0)
+    out["tariff_checked_bracket_clamps"] = seen_lv[0] < 1.0
+
+    # 13. optimizer.py:5909 CMP_BOUND (_walked_breach > 0.0 -> >= 0.0): zero breach must NOT trigger shortfall re-solve!
+    breach_checks: list[bool] = []
+    orig_css = om.combi_shortfall_steps
+    def _spy_css(solve_space, space_of, arm, plan, ladder, checks):
+        breach_checks.append(checks[0](plan[0], plan[1]))
+        return orig_css(solve_space, space_of, arm, plan, ladder, checks)
+    with mock.patch.object(om, "combi_shortfall_steps", _spy_css):
+        opt_buf.optimize(inputs=_p52_inputs(
+            initial_state=tm.ThermalState(room_temperature=21.0, slab_temperature=21.0, buffer_tank_temperature=58.0, dhw_temperature=58.0, outdoor_temperature=10.0),
+            prices=np.full(n8, 1.0), outdoor_temps=np.full(n8, 10.0),
+            wind_speeds=np.zeros(n8), precipitation=np.zeros(n8), solar_radiation=np.zeros(n8),
+            start_time=datetime(2026, 1, 15, tzinfo=timezone.utc),
+        ))
+    out["om_combi_zero_breach_not_short"] = bool(breach_checks) and not any(breach_checks)
+
+    # 14. optimizer.py:4421 RETURN_DEL (_co_optimize combi early return)
+    p_combi_pl = tm.ThermalParameters(
+        dhw_enabled=True, dhw_combi_tank_enabled=True, mixing_valve_mode="manual",
+        buffer_tank_volume=500.0, buffer_max_temp=65.0, dhw_min_temp=45.0, dhw_setpoint=50.0,
+        max_electrical_power=4.0, min_electrical_power=0.5, cop_nominal=3.5, cop_partload_derate=0.1,
+    )
+    opt_cpl = om.HeatPumpOptimizer(tm.ThermalModel(p_combi_pl), om.OptimizationConfig(horizon_hours=2, time_step_minutes=15))
+    orig_co, orig_cfe, orig_db = om.HeatPumpOptimizer._co_optimize, om._combi_flux_exchange, om._dhw_build
+    in_co, in_cfe, cfe_calls, co_builds = [False], [False], [0], [0]
+    def _spy_co(self_, *a, **kw):
+        in_co[0] = True
+        try:
+            return orig_co(self_, *a, **kw)
+        finally:
+            in_co[0] = False
+    def _spy_cfe(*a, **kw):
+        cfe_calls[0] += 1
+        in_cfe[0] = True
+        try:
+            orig_cfe(*a, **kw)
+            return np.full(n8, 1.0)
+        finally:
+            in_cfe[0] = False
+    def _spy_db(*a, **kw):
+        if in_co[0] and not in_cfe[0]:
+            co_builds[0] += 1
+        return orig_db(*a, **kw)
+    with (
+        mock.patch.object(om.HeatPumpOptimizer, "_co_optimize", _spy_co),
+        mock.patch.object(om, "_combi_flux_exchange", _spy_cfe),
+        mock.patch.object(om, "_dhw_build", _spy_db),
+    ):
+        opt_cpl.optimize(inputs=_p52_inputs(
+            initial_state=tm.ThermalState(room_temperature=19.0, slab_temperature=19.0, buffer_tank_temperature=45.0, dhw_temperature=45.0, outdoor_temperature=0.0),
+            prices=np.full(n8, 1.0), outdoor_temps=np.zeros(n8),
+            wind_speeds=np.zeros(n8), precipitation=np.zeros(n8), solar_radiation=np.zeros(n8),
+            start_time=datetime(2026, 1, 15, tzinfo=timezone.utc),
+        ))
+    # With early return on line 4421, combi never falls through to _dhw_build inside _co_optimize.
+    out["om_combi_co_optimize_returns_early"] = cfe_calls[0] >= 1 and co_builds[0] == 0
+
+    # 15. dhw_planner.py:1442 CLAMP_DROP (energy_max = np.maximum(dhw_heat_kw(...)*dt, 1e-9))
+    p_dhw0 = tm.ThermalParameters(dhw_enabled=True, dhw_tank_volume=200.0, max_electrical_power=2.0, cop_nominal=3.5)
+    pl0 = dp.DhwPlanner(tm.ThermalModel(p_dhw0), om.OptimizationConfig(horizon_hours=2, time_step_minutes=15))
+    ctx0 = dp._DhwPlanContext(
+        prices=np.full(8, 1.0), import_prices=np.full(8, 1.0), outdoor_temps=np.zeros(8), humidity=None,
+        n_steps=8, dt=0.25, store=p_dhw0.dhw_store, p_dhw_max=2.0, min_run_power=0.0, max_lead_steps=8,
+        tank_exo_kw=None, beside_kw=None,
+    )
+    lp_ub_min: list[float] = []
+    orig_lp = dp.linprog
+    def _spy_lp(c, A_ub=None, b_ub=None, bounds=None, **kw):
+        if bounds is not None:
+            lp_ub_min.append(min(float(b[1]) for b in bounds[:8]))
+        return orig_lp(c, A_ub=A_ub, b_ub=b_ub, bounds=bounds, **kw)
+    with mock.patch.object(dp, "dhw_heat_kw", lambda *a, **kw: np.zeros(8)), mock.patch.object(dp, "linprog", _spy_lp):
+        pl0._plan_dhw_min_cost(ctx0, 45.0, np.full(8, 50.0), np.zeros(8), np.full(8, 60.0))
+    out["dp_min_cost_energy_max_floor"] = bool(lp_ub_min) and min(lp_ub_min) >= 1e-9
+
+    return out
+
+def _r12_frenck_worker_env_pins() -> dict[str, bool]:
+    """Pin coordinator._worker_env against probing <config>/tests (hacs/default#14201)."""
+    import os
+    from pathlib import Path
+    from unittest import mock
+    from heatpump_optimizer import coordinator as cm
+
+    here = Path(cm.__file__).resolve().parent
+    tests_dir = str(here.parent.parent / "tests")
+    hastub_dir = str(here.parent.parent / "tests" / "hastub")
+    clean_env = {k: v for k, v in os.environ.items() if k != "PYTHONPATH"}
+    with mock.patch.dict(os.environ, clean_env, clear=True):
+        parts_unset = cm._worker_env()["PYTHONPATH"].split(os.pathsep)
+    no_tests_ok = (
+        Path(tests_dir).is_dir()
+        and str(here.parent) in parts_unset
+        and str(here.parent.parent) in parts_unset
+        and tests_dir not in parts_unset
+        and hastub_dir not in parts_unset
+    )
+    fake_pp = os.pathsep.join(["/tmp/fake_tests", "/tmp/fake_tests/hastub"])
+    with mock.patch.dict(os.environ, {**clean_env, "PYTHONPATH": fake_pp}, clear=True):
+        parts_set = cm._worker_env()["PYTHONPATH"].split(os.pathsep)
+    preserves_ok = (
+        str(here.parent) in parts_set
+        and str(here.parent.parent) in parts_set
+        and "/tmp/fake_tests" in parts_set
+        and "/tmp/fake_tests/hastub" in parts_set
+    )
+    return {
+        "hacs-14201 _worker_env omits <config>/tests when PYTHONPATH unset": no_tests_ok,
+        "hacs-14201 _worker_env preserves caller PYTHONPATH (null control)": preserves_ok,
+    }
+
 
 if __name__ == "__main__":
     raise SystemExit(main())
