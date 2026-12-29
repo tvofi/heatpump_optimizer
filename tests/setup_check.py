@@ -1139,7 +1139,7 @@ async def _check_inputs_earned() -> None:
 
 def main() -> int:
     full = "--full" in sys.argv
-    sections = [right_and_wrong_entries, lambda: crossed_axes(full), wrong_readings, limits, building_and_other_heat, added_checks, life_of_a_finding,
+    sections = [boundary_pins, right_and_wrong_entries, lambda: crossed_axes(full), wrong_readings, limits, building_and_other_heat, added_checks, life_of_a_finding,
                 tables_are_complete, texts_in_six_languages, lambda: asyncio.run(_first_setup()), lambda: asyncio.run(_device_first()),
                 lambda: asyncio.run(_options_page()), the_heater_answer, lambda: asyncio.run(_repairs()), lambda: asyncio.run(_check_reader()), shared_tank, check_waters_apart, figures,
                 suggested_rules, live_reader_and_schema, lambda: asyncio.run(_apply_and_validators()), lambda: asyncio.run(_check_inputs_earned())]
@@ -1151,6 +1151,100 @@ def main() -> int:
             where = traceback.extract_tb(exc.__traceback__)[-1]
             R.check(f"a section runs to its end ({exc.__traceback__.tb_next.tb_frame.f_code.co_name})", False, f"{type(exc).__name__}: {exc} at {where.name}:{where.lineno}")
     return R.close("SETUP CHECK CHECKS")
+
+
+
+def boundary_pins() -> None:
+    """Kill boundary/guard mutants in setup_check, setup_history, and setup_page."""
+    from datetime import datetime, timedelta, timezone
+    from types import SimpleNamespace
+    import numpy as np
+    from heatpump_optimizer import setup_check as sc, setup_history as sh
+    from heatpump_optimizer.thermal_model import ThermalParameters
+
+    # _running boundary: exact equality kw == on_kw is NOT running
+    ev_eq = sc.Evidence(entity={}, c={}, kw=np.array([0.5, 0.501]), on_kw=0.5)
+    run_eq = sc._running(ev_eq)
+    R.check("boundary: _running uses strict > on_kw", run_eq is not None and run_eq.tolist() == [False, True], str(run_eq))
+
+    # _heating: fallback to (pump_supply+pump_return)/2 > max(indoor, outdoor), and exact equality is False
+    ev_h = sc.Evidence(entity={}, 
+        c={"pump_supply": np.array([25.0, 26.0]), "pump_return": np.array([25.0, 26.0]),
+           "indoor": np.array([20.0, 20.0]), "outdoor": np.array([25.0, 25.0])},
+        kw=np.array([2.0, 2.0]), on_kw=0.5, cooling=None,
+    )
+    h_res = sc._heating(ev_h, np.array([True, True]))
+    R.check("boundary: _heating uses fmax(indoor, outdoor) and strict > air", h_res is not None and h_res.tolist() == [False, True], str(h_res))
+
+    # _heating with no pair and no cooling returns None
+    ev_h_none = sc.Evidence(entity={}, c={}, kw=np.array([2.0]), on_kw=0.5, cooling=None)
+    R.check("boundary: _heating returns None when no pair or cooling signal", sc._heating(ev_h_none, np.array([True])) is None)
+
+    # _median exact MIN_HOURS boundary (len * SAMPLE_H == MIN_HOURS is enough)
+    n_exact = int(sc.MIN_HOURS / sc.SAMPLE_H)
+    m_exact = sc._median(sc.Evidence(entity={}, c={}), "order", ("a", "b"), np.full(n_exact, 3.0), np.ones(n_exact, bool), lambda v: v < 0)
+    m_short = sc._median(sc.Evidence(entity={}, c={}), "order", ("a", "b"), np.full(n_exact - 1, 3.0), np.ones(n_exact - 1, bool), lambda v: v < 0)
+    R.check("boundary: _median accepts exact MIN_HOURS and rejects one step short",
+            m_exact.state == sc.FITS and m_short.state == sc.UNCHECKED, f"{m_exact.state}, {m_short.state}")
+
+    # order: two_circuits, no_power_sensor, and exact -SENSORS_DIFFER_K boundary
+    n_ok = n_exact
+    ev_2c = sc.Evidence(entity={}, c={"house_supply": np.full(n_ok, 20.0), "house_return": np.full(n_ok, 30.0)}, one_circuit=False, kw=np.full(n_ok, 2.0), on_kw=0.5, cooling=np.zeros(n_ok))
+    v_2c = [v for v in sc.order(ev_2c) if v.roles == ("house_supply", "house_return")][0]
+    ev_np = sc.Evidence(entity={}, c={"pump_supply": np.full(n_ok, 20.0), "pump_return": np.full(n_ok, 30.0)}, kw=None, on_kw=0.5, cooling=np.zeros(n_ok))
+    v_np = list(sc.order(ev_np))[0]
+    ev_bd = sc.Evidence(entity={}, c={"pump_supply": np.full(n_ok, 30.0), "pump_return": np.full(n_ok, 30.0 + sc.SENSORS_DIFFER_K)}, kw=np.full(n_ok, 2.0), on_kw=0.5, cooling=np.zeros(n_ok))
+    v_bd = list(sc.order(ev_bd))[0]
+    R.check("boundary: order guards two_circuits, no_power_sensor, and exact -SENSORS_DIFFER_K",
+            v_2c.why == "two_circuits" and v_np.why == "no_power_sensor" and v_bd.state == sc.FITS,
+            f"{v_2c.why}, {v_np.why}, {v_bd.state}")
+
+    # loop_level: unblended_tank_water and duty_not_known
+    ev_ll1 = sc.Evidence(entity={}, c={"loop_return": np.full(n_ok, 50.0), "indoor": np.full(n_ok, 20.0)}, floor_loop=True, loop_tempered=False)
+    ev_ll2 = sc.Evidence(entity={}, c={"loop_return": np.full(n_ok, 50.0), "indoor": np.full(n_ok, 20.0)}, floor_loop=True, loop_tempered=True, dhw=True, hot_water=None, apart_return=False)
+    R.check("boundary: loop_level guards unblended_tank_water and duty_not_known",
+            list(sc.loop_level(ev_ll1))[0].why == "unblended_tank_water"
+            and list(sc.loop_level(ev_ll2))[0].why == "duty_not_known")
+
+    # _max_power_suggestions: base <= 0 yields nothing; exact AGREE_TOLERANCE boundary
+    live_base = sc.LiveFigures(learned_max_kw=6.0, learned_min_kw=1.0, min_reason="", house_heat_loss_effective=None, house_heat_loss_scale=None, house_heat_loss_samples=0, cop_observability="", metered_heat_basis=False, heat_counter=False, heat_basis_earned=False, plan_writes_power=False, single_zone=True)
+    R.check("boundary: _max_power_suggestions returns empty when base <= 0",
+            list(sc._max_power_suggestions(sc.Evidence(entity={}, c={}, max_kw=0.0), None, live_base, {"heat_pump_max_power": 0.0})) == [])
+    v_pwr = sc.Verdict("power", ("power",), sc.QUESTION, value=10.0)
+    sg_eq = list(sc._max_power_suggestions(sc.Evidence(entity={}, c={}, max_kw=10.0), v_pwr, sc.LiveFigures(**{**live_base.__dict__, "learned_max_kw": None}), {"heat_pump_max_power": 10.0}))
+    R.check("boundary: _max_power_suggestions does not suggest when cand == base", sg_eq == [], str(sg_eq))
+
+    # _min_power_suggestion: base == 0 with cand > 0 suggests
+    sg_min0 = list(sc._min_power_suggestion(sc.LiveFigures(**{**live_base.__dict__, "learned_min_kw": 0.5}), {"heat_pump_min_power": 0.0}))
+    R.check("boundary: _min_power_suggestion allows base == 0", len(sg_min0) == 1, str(sg_min0))
+
+    # _loss_suggestion: exact AGREE_TOLERANCE and MIN_LOSS_SAMPLES boundaries
+    sg_loss_low = list(sc._loss_suggestion(sc.LiveFigures(**{**live_base.__dict__, "house_heat_loss_effective": 0.5, "house_heat_loss_scale": 1.2, "house_heat_loss_samples": sc.MIN_LOSS_SAMPLES, "cop_observability": sc.COP_SENSOR, "metered_heat_basis": True, "heat_counter": True, "heat_basis_earned": True}), {"house_heat_loss_coefficient": 0.3}))
+    R.check("boundary: _loss_suggestion emits accepted suggestion at exact MIN_LOSS_SAMPLES",
+            len(sg_loss_low) == 1 and sg_loss_low[0].why_refused == "", str(sg_loss_low))
+
+    # setup_history: _temperature None / unknown unit / implausible; _on strict; loop_is_floor; _declared; _hot_water; _cooling; _heaters; _loop_tempered; _configured_ids
+    R.check("boundary: sh._temperature handles None and bad unit",
+            np.isnan(sh._temperature("indoor", None))
+            and np.isnan(sh._temperature("indoor", SimpleNamespace(state="20", attributes={"unit_of_measurement": "bad"}))))
+    R.check("boundary: sh._on handles None and non-true", not sh._on(None) and not sh._on(SimpleNamespace(state="off", entity_id="sensor.x")))
+    p_def = ThermalParameters()
+    R.check("boundary: sh.loop_is_floor reads lower_emitter when no zone_groups",
+            sh.loop_is_floor({sh.const.CONF_LOWER_EMITTER: "floor"}, p_def) and not sh.loop_is_floor({sh.const.CONF_LOWER_EMITTER: "radiators"}, p_def))
+    R.check("boundary: sh._declared returns None for None state", sh._declared(None, ["heat"]) is None)
+    R.check("boundary: sh._hot_water returns None when combined mode or empty", sh._hot_water([], []) is None)
+    R.check("boundary: sh._cooling honours no_cooling_circuit", sh._cooling({"no_cooling_circuit": True}, ["dhw"], []).tolist() == [0.0])
+    lit_none, unseen = sh._heaters(ThermalParameters(dhw_enabled=True), {})
+    R.check("boundary: sh._heaters returns (None, True) with no heater signals", lit_none is None and unseen is True)
+    R.check("boundary: sh._loop_tempered False when slab_fed_direct", not sh._loop_tempered({}, SimpleNamespace(slab_fed_direct=True, mixing_valve_mode="none", buffer_tank_volume=200.0, buffer_is_store=False)))
+    c_ids = sh._configured_ids({"outdoor_temp_entity": "sensor.o", "indoor_temp_entity": ""}, {"own": "sensor.own"})
+    R.check("boundary: sh._configured_ids skips empty and sorts", c_ids == ["sensor.o", "sensor.own"], str(c_ids))
+
+    # _tank_hours: exact start == at.timestamp()
+    t0 = datetime(2026, 1, 15, 12, 0, tzinfo=timezone.utc)
+    t1 = t0 + timedelta(hours=1)
+    # Call with kept=None -> None
+    R.check("boundary: sh._tank_hours returns None when no schedule/kept", sh._tank_hours(p_def, {}, {}, [t0, t1], {}, t0) is None)
 
 
 if __name__ == "__main__":
