@@ -9847,8 +9847,8 @@ def _r12_4952_valve_pins() -> dict[str, bool]:
     p_dl = ThermalParameters(two_zone_enabled=True, pump_max_outlet_c=50.0)
     dl = vs.direct_limits(p_dl, 0.25)
     p_2z = ThermalParameters(two_zone_enabled=True, mixing_valve_mode="smart_write")
-    vfs_dir = vs.valve_flow_set(p_2z, 21.0, 0.0, 0.15, 0.8, 0.10, (0.2, 0.1), direct=True)
-    vfs_mix = vs.valve_flow_set(p_2z, 21.0, 0.0, 0.15, 0.8, 0.10, (0.2, 0.1), direct=False)
+    vfs_dir = vs.valve_flow_set(p_2z, 21.0, 0.0, 0.15, 0.8, 0.10, (0.2, 0.1))
+    vfs_mix = vs.valve_flow_set(p_2z, 21.0, 0.0, 0.15, 0.8, 0.10, None)
     tbd1 = vs.tank_bounded_draw(100.0, 0.0, 0.0, 0.5, 40.0, 39.0, 1e-6)
     tbd2 = vs.tank_bounded_draw(100.0, 0.0, 0.0, 0.5, 40.0, 39.0, 5e-7)
     st0 = ThermalState(room_temperature=20.0, upper_floor_temperature=20.0, lower_floor_temperature=20.0,
@@ -11696,8 +11696,8 @@ def _r12_batch_i2_r10_pins() -> dict[str, bool]:
         mixing_valve_mode="manual",
         buffer_tank_volume=500.0,
     )
-    f_none = vs.valve_flow_set(p, 21.0, 0.0, 0.25, 0.4, lower_heat_loss_coefficient=0.2, room_heat_kw=None, direct=False)
-    f_gain = vs.valve_flow_set(p, 21.0, 0.0, 0.25, 0.4, lower_heat_loss_coefficient=0.2, room_heat_kw=(1.0, 1.0), direct=False)
+    f_none = vs.valve_flow_set(p, 21.0, 0.0, 0.25, 0.4, lower_heat_loss_coefficient=0.2, room_heat_kw=None)
+    f_gain = vs.valve_flow_set(p, 21.0, 0.0, 0.25, 0.4, lower_heat_loss_coefficient=0.2, room_heat_kw=(1.0, 1.0))
     return {"valve_flow_set two-zone indirect applies room_heat_kw": f_gain < f_none - 0.1}
 
 

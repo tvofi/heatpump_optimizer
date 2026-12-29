@@ -279,7 +279,7 @@ def valve_flow_set(
     p: ThermalParameters, valve_target: float | None, outdoor_temp: float,
     heat_loss_coefficient: float, emitter_ua: float,
     lower_heat_loss_coefficient: float = 0.0,
-    room_heat_kw: tuple[float, float] | None = None, *, direct: bool | None = None,
+    room_heat_kw: tuple[float, float] | None = None,
 ) -> float:
     """The flow temperature the valve regulates to this step. A per-step
     ``valve_target`` (how a commanded valve holds its charge) beats the
@@ -302,10 +302,6 @@ def valve_flow_set(
         free_heat_kw = p.internal_gains
         if room_heat_kw is not None:
             free_heat_kw += room_heat_kw[0] + room_heat_kw[1]
-    elif p.slab_fed_direct if direct is None else direct:
-        heat_loss_coefficient += lower_heat_loss_coefficient
-        if room_heat_kw is not None:
-            free_heat_kw = room_heat_kw[0] + room_heat_kw[1]
     else:
         r, c, k_slab = p.upper_floor_area_ratio, p.inter_zone_transfer, p.slab_heat_transfer_floored
         ua_rad = p.radiator_power_fraction * emitter_ua

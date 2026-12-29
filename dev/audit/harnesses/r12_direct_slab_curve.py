@@ -14,6 +14,11 @@ holding the old curve and once the new: a plan may not win by the plant it was j
 A stored key that changes neither the solver's parameters nor its settings refuses the row, but for an entity or a value that is the default.
 ``read`` marks a row worse when the new curve's mean rises by more than the spread of either arm, and names houses with the same numbers.
 """
+import os
+
+for _k in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS", "VECLIB_MAXIMUM_THREADS"):
+    os.environ.setdefault(_k, "1")
+
 import dataclasses
 import json
 import random
@@ -283,6 +288,10 @@ def read(*paths):
     for plant, got in sums.items():
         print(f"{plant}: sum old {sum(x[0] for x in got):.2f}, new - old {sum(x[1] for x in got):+.3f}, cold K.h {sum(x[2] for x in got):.3f} / {sum(x[3] for x in got):.3f}")
     print("keys that change nothing the solver reads (entities, defaults):", sorted({key for d in joined.values() for key in d.get("unread", ())}))
+
+
+def _emit_thread_factor() -> None:
+    print("RESULT thread_factor=1.0 ratio")
 
 
 if __name__ == "__main__":

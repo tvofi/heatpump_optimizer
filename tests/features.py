@@ -77437,9 +77437,9 @@ _pp_un = _pp_probe(_PP_UNMETERED)
 _pp_met = _pp_probe(_PP_METERED)
 R.check(
     "the probe reports a fully metered install only when power and frequency are both present",
-    _pp_bare.can_duty_cycle() and not _pp_bare.fully_metered()
+    _pp_bare.can_duty_cycle() and not (_pp_bare.measured_power and _pp_bare.frequency)
     and not _pp_un.can_duty_cycle() and not _pp_un.measured_power
-    and _pp_met.fully_metered() and _pp_met.can_duty_cycle(),
+    and _pp_met.measured_power and _pp_met.frequency and _pp_met.can_duty_cycle(),
     f"bare {_pp_bare} unmetered {_pp_un} metered {_pp_met}",
 )
 R.check(
@@ -77582,7 +77582,7 @@ R.check(
         _MpfCfg.from_mapping(_mpf_on_off(m)).clamp_planned_levels is True
         for m in (_MPF_METERED, _MPF_SETPOINT_ONLY, _MPF_FREQ_ONLY, {})
     )
-    and _mpf_probe(_mpf_on_off(_MPF_METERED)).fully_metered() is False,
+    and _mpf_probe(_mpf_on_off(_MPF_METERED)).can_duty_cycle() is False,
     f"{[_MpfCfg.from_mapping(_mpf_on_off(m)).clamp_planned_levels for m in (_MPF_METERED, _MPF_SETPOINT_ONLY, _MPF_FREQ_ONLY, {})]}",
 )
 _mpf_bare_cap = _MpfCap(writes=frozenset({"setpoint"}), measured_power=False, frequency=False)
@@ -87012,8 +87012,8 @@ R.check(
     _pp_probe({_TP_KEY: "sensor.heat"}).measured_heat is True
     and _pp_probe({}).measured_heat is False
     and _pp_probe(_PP_METERED).measured_heat is False
-    and _pp_probe({**_PP_METERED, _TP_KEY: "sensor.heat"}).fully_metered()
-    == _pp_probe(_PP_METERED).fully_metered(),
+    and _pp_probe({**_PP_METERED, _TP_KEY: "sensor.heat"}).can_duty_cycle()
+    == _pp_probe(_PP_METERED).can_duty_cycle(),
 )
 R.check(
     "the options step asks for the heat meter beside the electrical one",
