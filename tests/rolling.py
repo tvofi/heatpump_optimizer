@@ -79,10 +79,9 @@ def run_rolling(
     """Drive the optimizer round its own loop for ``days`` simulated days.
 
     ``plant_error`` is the ratio of the *real* house's heat loss to the one the
-    optimizer believes. A value of 1.0 would be a model that is exactly right,
-    which is the one case that never happens in the field; 1.25 means the house
-    leaks a quarter more than configured, which is the situation the
-    self-learning correction exists for.
+    optimizer believes. A value of 1.0 is an exact model, which never happens in the field. A value
+    of 1.25 means the house leaks a quarter more than configured, which the
+    self-learning correction handles.
     """
     cfg = house(two_zone=two_zone, dhw=dhw)
     cfg.update(config or {})
@@ -309,9 +308,8 @@ day_means = [
     for d in range(base["days"])
 ]
 # "Settles" is a statement about *convergence*, and max-minus-min is a poor
-# proxy for it: the simulation starts the house at its target and the first day
-# is largely the descent to wherever the plan actually holds it, so a scenario
-# that has plainly converged can still show a wide spread. What matters is that
+# proxy for it. The simulation starts at target, so day one is mostly descent
+# to where the plan holds it. A converged scenario can still show a wide spread. What matters is that
 # successive days stop differing -- and a genuine drift, where each day steps
 # down by the same amount, passes a spread test right up until it fails
 # catastrophically.
@@ -432,10 +430,9 @@ for label, spec in variants.items():
         f"{hist['room'].min():.1f}..{hist['warmest'].max():.1f} °C",
     )
 
-# A pessimistic model -- the house is *tighter* than configured -- must not
-# make the plan overheat, which is the failure mode symmetric to under-heating
-# and much easier to miss because nobody complains about a warm house until
-# the bill arrives.
+# A pessimistic model (house *tighter* than configured) must not overheat.
+# That failure mode is symmetric to under-heating and easier to miss, since
+# nobody complains about a warm house until the bill arrives.
 tight = run_rolling(days=2, plant_error=0.8)
 overshoot = float(
     np.sum(
@@ -463,7 +460,7 @@ R.section("Self-learning in the loop")
 # The comfort-breach comparison below only discriminates while the *real*
 # house's worst-hour demand exceeds the pump: with headroom, the 2-hourly
 # replanning alone holds the floor even on a wrong model, and both arms
-# breach by exactly zero. That property used to hold by accident -- the old
+# breach by exactly zero. That property used to hold by accident. The old
 # 0.15/m/s wind default inflated the loss until the 6 kW pump bound -- so it
 # is now set explicitly: at 4.25 kW the mis-modelled house genuinely cannot
 # coast through the cold nights, so the uncorrected arm breaches by a

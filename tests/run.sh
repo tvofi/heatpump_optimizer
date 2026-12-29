@@ -550,7 +550,7 @@ for f in tests/*.py tests/*.mjs; do
     # container image and runs the integration inside it. Docker is not
     # available to this suite, and it must never gate a pull request.
     nightly_ha.py) continue ;;
-    # The replay lane: a step of the nightly `slow` job, not a gate script.
+    # The replay lane: nightly slow job and scoped unrequired PR replay job, not run.sh.
     replay.py) continue ;;
     # The CI ratchet (round-9): the `ci-ratchet` job runs it on the push a
     # merge makes, over the ci-metrics artifacts this suite cannot see and

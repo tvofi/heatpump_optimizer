@@ -424,7 +424,7 @@ Non-test files in `tests/` are excluded via `tests/run.sh`'s `UNWIRED TEST`
 loop (with per-entry reasons). `card_browser.mjs` and `nightly_ha.py` cannot run
 in `run.sh` (no Chromium/Docker); `nightly_ha.py` never gates PRs, while
 `card_browser.mjs` gates PRs via `tests / browser` (`tools/ci/gate.py`).
-`replay.py` runs in `.github/workflows/nightly.yml`. `derive_closures.sh` is out
+`replay.py` runs in `.github/workflows/nightly.yml` and the scoped `replay` job (with `install_replay.py --self-test`). `derive_closures.sh` is out
 of scope (`.sh` is not matched by `tests/*.py tests/*.mjs`).
 
 ## Note on browser checks
