@@ -276,6 +276,55 @@ def nonreq_reds(pr: int, repo: str, sha: str, body: str, state_dir: Path, run=rb
     return owed
 
 
+def batch_issues_owed(pr: int, repo: str, body: str, roster: "dict | None",
+                      run=rb.sh, out=print) -> "list[tuple[str, str]]":
+    """Verify every constituent group's declared issues closed on GitHub after a
+    Track B / joined-batch merge (`## What it holds`). Unclosed or unreadable
+    issues emit `OWED batch-issues` (fail-closed)."""
+    import roster_sync as rs
+    gids = rs.resolve_batch_groups(roster or {"groups": []}, body or "")
+    if not gids:
+        return []
+    groups = roster_lib.groups_of(roster or {"groups": []})
+    declared: "list[tuple[int, str]]" = []
+    seen_nums: "set[int]" = set()
+    for gid in gids:
+        g = groups.get(gid) or {}
+        for raw_n in (g.get("fixes") or g.get("issues") or []):
+            if isinstance(raw_n, bool):
+                continue
+            if isinstance(raw_n, int):
+                num = raw_n
+            elif isinstance(raw_n, str) and raw_n.isdigit():
+                num = int(raw_n)
+            else:
+                continue
+            if num not in seen_nums:
+                seen_nums.add(num)
+                declared.append((num, gid))
+    if not declared:
+        return []
+    owed: "list[tuple[str, str]]" = []
+    for num, gid in declared:
+        code, o = run(["gh", "issue", "view", str(num), "--repo", repo, "--json", "state"])
+        try:
+            d = json.loads(o) if code == 0 else None
+        except ValueError:
+            d = None
+        state = d.get("state") if isinstance(d, dict) else None
+        if not isinstance(state, str) or not state:
+            why = f"#{num} ({gid}) unreadable state"
+            out(f"batch-issues OWED {why}")
+            owed.append(("batch-issues", why))
+        elif state.upper() != "CLOSED":
+            why = f"#{num} ({gid}) still {state.lower()} after batch #{pr}"
+            out(f"batch-issues OWED {why}")
+            owed.append(("batch-issues", why))
+    if not owed:
+        out(f"batch-issues ok: {len(declared)} constituent issue(s) closed")
+    return owed
+
+
 def postmerge(pr: int, repo: str, state_dir: Path, dry: bool, retry: bool = False,
               run=rb.sh, out=print, roster=None, check=None, sync: bool = True, kept=None) -> int:
     """The steps for one merge. `sync=False` is the drain's: the roster sync is
@@ -337,8 +386,12 @@ def postmerge(pr: int, repo: str, state_dir: Path, dry: bool, retry: bool = Fals
         for op in marks:
             out(f"DRY-RUN queue: {op}  # postmerge {sha}")
         out(f"DRY-RUN nonreq: classify non-required reds for #{pr} against parent {sha}^1")
+        import roster_sync as rs
+        if rs.resolve_batch_groups(roster_now or {"groups": []}, f.get("body", "")):
+            out(f"DRY-RUN batch-issues: verify constituent issue closures for #{pr}")
     else:
         owed += nonreq_reds(pr, repo, sha, f.get("body", ""), state_dir, run, out)  # mut:nonreq-call
+        owed += batch_issues_owed(pr, repo, f.get("body", ""), roster_now, run, out)  # mut:batch-issues-call
     for name, why in owed:
         out(f"OWED {name}: {why}")
     ledger = [*PY, f"{SEAT}/ledger.py"]
@@ -685,6 +738,9 @@ MUTANTS = {
     "nonreq_head_oid_unreadable_clean": ("            return [(\"nonreq\", f\"unreadable headRefOid for #{pr}\")]",
                                          "            return []",
                                          "nonreq unreadable: failed headRefOid read is OWED, never skipped green"),
+    "batch_issues_skipped": ("        owed += batch_issues_owed(pr, repo, f.get(\"body\", \"\"), roster_now, run, out)  # mut:batch-issues-call",
+                             "        pass  # mut:batch-issues-call",
+                             "batch-issues OWED: unclosed constituent issue marks OWED and exits 1"),
 }
 
 
@@ -707,7 +763,8 @@ def self_test(mutants: bool = True) -> int:
     check("refusal_detail of plain output is its last line (null control)",
           refusal_detail("a\nb\n") == "b" and refusal_detail("") == "no output")
 
-    def fake(rc=None, said=None, head_runs=None, parent_runs=None, ruleset_ok=True, head_oid=None, parent_oid=None):
+    def fake(rc=None, said=None, head_runs=None, parent_runs=None, ruleset_ok=True, head_oid=None, parent_oid=None,
+             issue_states=None):
         rc, said = rc or {}, said or {}
         head_oid = full if head_oid is None else head_oid
         parent_oid = full if parent_oid is None else parent_oid
@@ -716,6 +773,12 @@ def self_test(mutants: bool = True) -> int:
         def run(argv, stdin=None, cwd=None):
             log.append(list(argv))
             j = " ".join(map(str, argv))
+            if argv[:3] == ["gh", "issue", "view"]:
+                num = int(argv[3])
+                if rc.get(f"issue:{num}") or rc.get("issue"):
+                    return rc.get(f"issue:{num}", rc.get("issue", 1)), "boom"
+                st_val = (issue_states or {}).get(num, "CLOSED")
+                return 0, json.dumps({"state": st_val})
             if argv[:3] == ["gh", "pr", "view"]:
                 if "headRefOid" in j:
                     if rc.get("headRefOid"):
@@ -932,6 +995,7 @@ def self_test(mutants: bool = True) -> int:
           handed(owner + "\n- After each merge: run `roster_sync.py --apply`.") == ["roster_sync.py"])
     _drain_self_test(check, fake, full)
     _nonreq_self_test(check, go, full)
+    _batch_issues_self_test(check, go, full)
     if mutants:
         src = Path(__file__).read_text()
         code_part, sep, table = src.partition("\n#: (site, replacement")  # sites are counted in the code, not this table
@@ -1225,6 +1289,46 @@ def _nonreq_self_test(check, go, full) -> None:
     check("nonreq dry-run: prints DRY-RUN nonreq and makes no check-runs API call",
           code == 0 and any(l.startswith("DRY-RUN nonreq:") for l in lines)
           and not any("check-runs" in c for c in log), (lines, log))
+
+
+def _batch_issues_self_test(check, go, full) -> None:
+    """R12-OWNER-MERGE-METHODS: Track B / batch constituent post-merge issue closure audit."""
+    batch_body = (
+        "Joined batch.\n\n"
+        "## What it holds\n\n"
+        "| item | reviewed sha | merged by | its body | its verdict |\n"
+        "|---|---|---|---|---|\n"
+        "| R12-A | `1111111111111111111111111111111111111111` | `aaaa11112222` | hb | v1 |\n"
+        "| R12-B | `2222222222222222222222222222222222222222` | `bbbb11112222` | hb | v2 |\n"
+    )
+    b_ros = {"groups": [
+        {"group": "R12-A", "issues": [400, 401], "fixes": [401], "resume": {"branch": "fix/r12-a"}},
+        {"group": "R12-B", "issues": [402], "fixes": [], "resume": {"branch": "fix/r12-b"}},
+    ]}
+    # Null control: all constituent declared issues are CLOSED (and #400 outside fixes is not checked)
+    code, lines, log = go(body=batch_body, ros=b_ros, issue_states={401: "CLOSED", 402: "CLOSED", 400: "OPEN"})
+    check("batch-issues null: all constituent closing issues closed owes nothing (fixes narrows issues)",
+          code == 0 and "batch-issues ok: 2 constituent issue(s) closed" in lines
+          and not any(l.startswith("OWED") for l in lines)
+          and not any("gh issue view 400 " in c for c in log), (lines, log))
+    # Unclosed constituent issue -> OWED + rc=1 + ledger open
+    code, lines, log = go(body=batch_body, ros=b_ros, issue_states={401: "CLOSED", 402: "OPEN"})
+    check("batch-issues OWED: unclosed constituent issue marks OWED and exits 1",
+          code == 1 and "OWED batch-issues: #402 (R12-B) still open after batch #7" in lines
+          and any("ledger.py open postmerge-owed 7 " in c and "batch-issues:" in c for c in log), (lines, log))
+    # Unreadable issue read -> fail-closed OWED
+    code, lines, _ = go(rc={"issue:401": 1}, body=batch_body, ros=b_ros, issue_states={402: "CLOSED"})
+    check("batch-issues unreadable: failed issue read is OWED, never skipped green",
+          code == 1 and "OWED batch-issues: #401 (R12-A) unreadable state" in lines, lines)
+    # Dry-run prints DRY-RUN batch-issues and calls no gh issue view
+    code, lines, log = go(dry=True, body=batch_body, ros=b_ros)
+    check("batch-issues dry-run: prints DRY-RUN batch-issues and makes no issue API call",
+          code == 0 and "DRY-RUN batch-issues: verify constituent issue closures for #7" in lines
+          and not any("gh issue view" in c for c in log), (lines, log))
+    # Single PR (no What it holds) makes no gh issue view call
+    code, lines, log = go(body="Fixes #401\n", ros=b_ros)
+    check("batch-issues single PR null: no What-it-holds table makes no issue view call",
+          code == 0 and not any("gh issue view" in c for c in log), (lines, log))
 
 
 if __name__ == "__main__":

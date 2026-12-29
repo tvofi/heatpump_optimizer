@@ -32,7 +32,7 @@ sys.path.insert(0, "custom_components")
 
 import heatpump_optimizer.legionella as legionella_mod
 import solve_state  # noqa: E402,F401  (setters for the pipeline's read-only names)
-from harness import FakeEntry, FakeHass, FakeState, Results, UTC, learn_lower
+from harness import with_learners, LEARNERS_CODE, learners_of, FakeEntry, FakeHass, FakeState, Results, UTC, learn_lower
 from heatpump_optimizer.dhw_learning import DhwProfileLearner
 from heatpump_optimizer.optimizer import _Horizon
 from heatpump_optimizer.thermal_model import ThermalState
@@ -780,7 +780,7 @@ def _r10_arch_shapes_pins() -> dict[str, bool]:
         DHW_MIN_TEMP_SETPOINT_MARGIN,
         buffer_tank_surface_area,
     )
-    from heatpump_optimizer.coordinator import _at_least
+    #IMPORTGONE#
     from heatpump_optimizer.dhw_schedule import format_day_selector, format_clock
     from heatpump_optimizer.thermal_model import CHANNEL_ACTIVE_KW, channel_heating_steps
     from heatpump_optimizer.quiet_windows import _within_nameplate
@@ -813,7 +813,7 @@ def _r10_arch_shapes_pins() -> dict[str, bool]:
         "an unreadable tank volume has no surface, not a raise":
             tank_area("x") == 0.0 and (tank_area(200.0) or 0.0) > 0.0,
         "a stored aperture sum at its floor is kept, below it defaulted":
-            _at_least(0.0, 0.0, 7.0) == 0.0 and _at_least(-1.0, 0.0, 7.0) == 7.0,
+            LEARNERS_CODE._at_least(0.0, 0.0, 7.0) == 0.0 and LEARNERS_CODE._at_least(-1.0, 0.0, 7.0) == 7.0,
         "three contiguous days render as a range, two as a list":
             format_day_selector([0, 1, 2]) == "Mo-We"
             and format_day_selector([0, 1]) == "Mo,Tu",
@@ -1971,8 +1971,8 @@ def _mts_pin_envelope_flag():
         c._current_state.outdoor_temperature = -10.0
         c._current_action = {"power": 5.0}
         c._measured_power = power
-        c._fold_capacity_envelope(2.0, None)
-        return len(c._capacity_envelope)
+        learners_of(c)._fold_capacity(2.0, None)
+        return len(learners_of(c).capacity_envelope)
     return (env(True, 4.0), env(False, 4.0), env(True, None)) == (1, 0, 0)
 
 
@@ -2043,6 +2043,91 @@ def _money_pins() -> dict[str, bool]:
         "b539d450 empty attrs reason": _money_safe(_pin_b539d450),
 
     }
+
+
+def _batch_k_pins() -> dict[str, bool]:
+    """Kill the 10 remaining Batch K mutation sites (dhw_learning, plan_step, thermal_learning)."""
+    import asyncio, math
+    from types import SimpleNamespace
+    from heatpump_optimizer import dhw_learning as dl, plan_step as ps, thermal_learning as tl
+    from heatpump_optimizer.thermal_model import ThermalParameters
+
+    out: dict[str, bool] = {}
+
+    # 1. dhw_learning.py:316 BOOLOP + 319 RETURN_DEL
+    sc_none = dl.StandbyCooling(lambda: SimpleNamespace(dhw_cooling_rate=0.5), lambda **_k: None, lambda: None)
+    r_none = sc_none.superseded({"cooling_configured": 0.5, "cooling_tank_volume": 200.0})
+    out["dhw_learning.superseded returns exact False when tank_volume is None"] = (r_none is False)
+
+    # 2. dhw_learning.py:931 GUARD_OFF
+    calls: list[str] = []
+    async def _wait():
+        calls.append("wait")
+    spy_dhw = SimpleNamespace(async_wait_for_read=_wait)
+    asyncio.run(dl.async_wait_for_dhw_keys(spy_dhw, {"unrelated"}))
+    no_wait = not calls
+    asyncio.run(dl.async_wait_for_dhw_keys(spy_dhw, {"dhw_tank_volume"}))
+    out["dhw_learning.async_wait_for_dhw_keys skips unrelated keys"] = (no_wait and calls == ["wait"])
+
+    # 3. plan_step.py:110 CONST + 134 CMP_BOUND (both sites)
+    top = datetime(2026, 1, 5, 10, 0, tzinfo=UTC)
+    starts = [top + timedelta(minutes=15 * i) for i in range(9)]
+    series = [12.0, 12.0, 12.0, 12.0, 14.0, 14.0, 14.0, 14.0, 14.0]
+    got = ps.hold_current_hour(list(series), starts, 10.0, decay_hours=ps.OUTDOOR_ANCHOR_TAU_HOURS)
+    got_short = ps.hold_current_hour(list(series[:5]), starts[:4], 10.0, decay_hours=ps.OUTDOOR_ANCHOR_TAU_HOURS)
+    out["plan_step.hold_current_hour decay boundary & tau=6h"] = (
+        got[:4] == [10.0] * 4
+        and abs(got[4] - (14.0 - 2.0 * math.exp(-1.0 / 6.0))) < 1e-12
+        and abs(got[8] - (14.0 - 2.0 * math.exp(-2.0 / 6.0))) < 1e-12
+        and got_short == [10.0] * 4 + [14.0]
+    )
+
+    # 4. thermal_learning.py:166 GUARD_OFF
+    t_calls: list[str] = []
+    async def _t_wait():
+        t_calls.append("wait")
+    spy_tl = SimpleNamespace(store=SimpleNamespace(async_wait_for_read=_t_wait))
+    asyncio.run(tl.async_wait_for_keys(spy_tl, {"unrelated"}))
+    t_no = not t_calls
+    asyncio.run(tl.async_wait_for_keys(spy_tl, {"window_area"}))
+    out["thermal_learning.async_wait_for_keys skips unrelated keys"] = (t_no and t_calls == ["wait"])
+
+    # 5. thermal_learning.py:173 GUARD_OFF
+    tp = ThermalParameters()
+    buf_calls: list[float] = []
+    async def _noop_save():
+        pass
+    spy_edit = SimpleNamespace(
+        _ports=SimpleNamespace(params=lambda: tp, config=lambda: SimpleNamespace()),
+        reset_buffer=lambda v: buf_calls.append(v),
+        async_save=_noop_save,
+    )
+    asyncio.run(tl.async_apply_param_edit(spy_edit, tp, {}))
+    no_buf = not buf_calls
+    asyncio.run(tl.async_apply_param_edit(spy_edit, tp, {tl.CONF_BUFFER_COOLING_RATE: 0.25}))
+    out["thermal_learning.async_apply_param_edit resets buffer iff key present"] = (no_buf and buf_calls == [0.25])
+
+    # 6. thermal_learning.py:191 CLAMP_DROP
+    ap_stub = SimpleNamespace(
+        _ports=SimpleNamespace(params=lambda: tp),
+        solar_aperture={"n": 0.0, "mx": 0.0, "my": 0.0, "cov": 0.0, "var": 0.0, "scale": 1.0},
+    )
+    tl._restore_solar_aperture(ap_stub, {
+        "solar_aperture": {"n": 20.0, "scale": 99.0},
+        tl.SOLAR_APERTURE_ANCHOR_KEY: tl._solar_aperture_product(tp),
+    })
+    out["thermal_learning._restore_solar_aperture clamps scale"] = (
+        ap_stub.solar_aperture["scale"] == tl.SOLAR_APERTURE_MAX
+    )
+
+    # 7. thermal_learning.py:196 GUARD_OFF
+    cop_stub = SimpleNamespace(
+        _ports=SimpleNamespace(config=lambda: {"cop_learning_enabled": False}),
+    )
+    out["thermal_learning._cop_load_key returns None when learns_cop is False"] = (
+        tl._cop_load_key(cop_stub, {tl.COP_STORE_KEY: 1.1}, tp) is None
+    )
+    return out
 
 
 def _hold_hour_pins() -> dict[str, bool]:
@@ -2376,7 +2461,7 @@ def _crp_caps(p_max, heat_kw, outdoor=-3.0):
         _current_state=SimpleNamespace(buffer_tank_temperature=35.0),
         _capacity_envelope={int(np.floor(outdoor / 3.0)): [heat_kw, const.CAPACITY_MIN_SAMPLES]})
     out = _crp_mod().HeatPumpOptimizerCoordinator._capacity_caps(
-        me, np.array([outdoor, outdoor]))
+        with_learners(me), np.array([outdoor, outdoor]))
     return None if out is None else [float(v) for v in out]
 
 
@@ -3604,12 +3689,12 @@ def _lrn_pin_restore(field, value):
 # COP_LEARNING_MAX_STEP, read by _fold_cop_evidence: one outlier moves the scale 5 %.
 def _lrn_cop_scale(electrical_kw):
     c = _lrn_coord()
-    c._apply_cop_scale(1.0)
+    learners_of(c)._apply_cop_scale(1.0)
     # An inferred sample (the default config has no heat meter, which would refuse it first).
-    with mock.patch.object(coordinator_mod, "probe_install",
+    with mock.patch.object(LEARNERS_CODE, "probe_install",
                            lambda cfg: SimpleNamespace(cop_sample=lambda h, d: False, cop_sensor=False)):
-        c._fold_cop_evidence(3.0, electrical_kw, None, (3.0, False, None))
-    return round(float(c._cop_scale), 6)
+        learners_of(c)._fold_cop_evidence(3.0, electrical_kw, None, (3.0, False, None))
+    return round(float(learners_of(c).cop_scale), 6)
 
 
 def _lrn_pin_1165914e():
@@ -3625,20 +3710,20 @@ def _lrn_house(room0, outdoor, room1, vent=None):
     async def counted():
         saves.append(1)
 
-    c._async_save_thermal_learning = counted
+    learners_of(c).async_save = counted
     if vent is not None:
-        c._vent_cusum = SimpleNamespace(update=lambda now, r, ex: vent, tripped=True, stat=4.2,
+        learners_of(c).vent_cusum = SimpleNamespace(update=lambda now, r, ex: vent, tripped=True, stat=4.2,
                                         release_if_starved=lambda *a: False)
     base = ThermalState(room_temperature=room0, upper_floor_temperature=room0,
                         lower_floor_temperature=room0, slab_temperature=27.0,
                         outdoor_temperature=outdoor, solar_radiation=0.0)
-    c._last_house_sample = base
-    c._last_house_sample_time = dt_util.now() - timedelta(hours=0.5)
+    learners_of(c)._last_house_sample = base
+    learners_of(c)._last_house_sample_time = dt_util.now() - timedelta(hours=0.5)
     c._current_state = replace(base, room_temperature=room1, upper_floor_temperature=room1)
     c._current_action = {"power": 2.0}
-    interval = c._close_fabric_interval()
-    asyncio.run(c._async_learn_house_heat_loss(interval))
-    return c._house_heat_loss_samples, round(float(c._house_heat_loss_scale), 6), len(saves)
+    interval = learners_of(c)._close_interval()
+    asyncio.run(learners_of(c)._async_learn_house(interval))
+    return learners_of(c).house_heat_loss_samples, round(float(learners_of(c).house_heat_loss_scale), 6), len(saves)
 
 
 def _lrn_pin_355c3d7d():
@@ -3751,8 +3836,8 @@ def _lrn_pin_dff127b3():
         c._current_state.outdoor_temperature = -10.0
         c._current_action = {"power": 5.0}
         c._measured_power = 4.0
-        c._fold_capacity_envelope(observed, None)
-        return dict(c._capacity_envelope), c._thermal_model
+        learners_of(c)._fold_capacity(observed, None)
+        return dict(learners_of(c).capacity_envelope), c._thermal_model
     got, model = env(2.0)
     held = 8.0 * (model.compute_cop(-12.0) / model.compute_cop(-10.0))
     return env(0.0)[0] == {} and list(got) == [-4] and abs(got[-4][0] - held) < 1e-9 and got[-4][1] == 1
@@ -3764,13 +3849,13 @@ def _lrn_solar(irr=400.0, residual=0.4, dt_h=0.5, capacity=None, x=None, preset=
                    internal_gains_learning_enabled=True, capacity_curve_enabled=True)
     st = replace(c._current_state, solar_radiation=irr)
     if preset:
-        c._solar_aperture.update(preset)
-    with mock.patch.object(coordinator_mod, "_zone_capacity",
-                           (lambda p: capacity) if capacity is not None else coordinator_mod._zone_capacity), \
+        learners_of(c).solar_aperture.update(preset)
+    with mock.patch.object(LEARNERS_CODE, "_zone_capacity",
+                           (lambda p: capacity) if capacity is not None else LEARNERS_CODE._zone_capacity), \
          mock.patch.object(c._thermal_model, "compute_solar_gain",
                            (lambda i: x) if x is not None else c._thermal_model.compute_solar_gain):
-        c._fold_solar_aperture(st, residual, dt_h)
-    m = c._solar_aperture
+        learners_of(c)._fold_aperture(st, residual, dt_h)
+    m = learners_of(c).solar_aperture
     return (m["n"], round(m["scale"], 6), round(m["mx"], 9), m["my"] if not math.isfinite(m["my"]) else round(m["my"], 6))
 
 
@@ -3805,12 +3890,12 @@ def _lrn_pin_d3cad40f():
         c = _lrn_coord(base={"tibber_token": "x", "weather_entity": "weather.home", "target_temperature": 21.0,
                              "min_temperature": 17.0, "max_temperature": 23.0},
                        solar_aperture_learning_enabled=True)
-        cap = coordinator_mod._zone_capacity(c._thermal_params)
+        cap = LEARNERS_CODE._zone_capacity(c._thermal_params)
         for i in range(folds):
             irr = 200.0 + 20.0 * i
             y = 1.5 * c._thermal_model.compute_solar_gain(irr)
-            c._fold_solar_aperture(replace(c._current_state, solar_radiation=irr), y * 0.25 / cap, 0.25)
-        return round(float(c._solar_aperture["scale"]), 6)
+            learners_of(c)._fold_aperture(replace(c._current_state, solar_radiation=irr), y * 0.25 / cap, 0.25)
+        return round(float(learners_of(c).solar_aperture["scale"]), 6)
     return scale_after(coordinator_mod.SOLAR_APERTURE_MIN_SAMPLES) == 2.0 and scale_after(29) == 1.0
 
 
@@ -3833,16 +3918,16 @@ def _lrn_pin_b6ac2d53():
 # _observe_cop_health: the CUSUM judges from the 20th sample of a baseline above 0.5.
 def _lrn_cop_health(seq):
     c = _lrn_coord()
-    c._cop_baseline = {}
+    learners_of(c).cop_baseline = {}
     c._current_state.outdoor_temperature = 0.0
     raised = []
     c._raise_cop_issue = lambda b: raised.append(b)
     with mock.patch.object(coordinator_mod.dt_util, "now", lambda: _LRN_T0), \
          mock.patch.object(coordinator_mod.ir, "async_delete_issue", lambda *a: None):
         for cop in seq:
-            c._observe_cop_health(float(cop))
-    entry = next(iter(c._cop_baseline.values()))
-    return round(c._cop_health_cusum.stat, 9), round(entry[0], 9), int(entry[1])
+            learners_of(c)._observe_cop_health(float(cop))
+    entry = next(iter(learners_of(c).cop_baseline.values()))
+    return round(learners_of(c).cop_health_cusum.stat, 9), round(entry[0], 9), int(entry[1])
 
 
 def _lrn_pin_21a2563e():
@@ -3968,13 +4053,13 @@ def _lrn_pin_df697cc0():
 
 def _lrn_curve(margin, bias):
     c = _lrn_coord(_LRN_ROOMS, curve_learning_enabled=True, ecl110_displace_set_topic="ecl/set")
-    lr = c._curve_learner
+    lr = learners_of(c).curve_learner
     lr.bias, lr.comfortable_days, lr.resets = bias, 5, 0
-    with mock.patch.object(coordinator_mod, "worst_zone_margin_k", lambda temps, floor: margin), \
+    with mock.patch.object(LEARNERS_CODE, "worst_zone_margin_k", lambda temps, floor: margin), \
          mock.patch.object(c, "_learning_frozen", lambda *a, **k: None), \
-         mock.patch.object(coordinator_mod, "learner_room_unread", lambda cfg, whole=None: None):
-        c._curve_learner.open_day = _LRN_T0.date().isoformat()
-        c._track_curve_comfort(_LRN_T0)
+         mock.patch.object(LEARNERS_CODE, "learner_room_unread", lambda cfg, whole=None: None):
+        learners_of(c).curve_learner.open_day = _LRN_T0.date().isoformat()
+        learners_of(c).track_comfort(_LRN_T0)
     return round(lr.bias, 6), lr.comfortable_days, lr.resets
 
 
@@ -4007,7 +4092,7 @@ def _lrn_pin_738102c9():
     """D3-wave-738102c9ed0f89af: a supply reading with no usable curve (outdoor NaN) folds nothing and does not raise; -5 C folds (null)."""
     def fold(outdoor):
         c = _lrn_coord(_LRN_ROOMS)
-        c._flow_bias.observe_temps(45.0, 38.0)
+        learners_of(c).flow_bias.observe_temps(45.0, 38.0)
         c._current_state.outdoor_temperature = outdoor
         c._current_action = {"power": 3.0, "dhw_power": 0.0}
         # The gates before the curve held open: a commanded space draw above the floor, no freeze.
@@ -4015,8 +4100,8 @@ def _lrn_pin_738102c9():
              mock.patch.object(c, "_learning_frozen", lambda *a, **k: None), \
              mock.patch.object(coordinator_mod.draw_range, "power_floor_kw", lambda draw, params: 0.0), \
              mock.patch.object(coordinator_mod, "_cop_fold_blocked", lambda coord: False):
-            coordinator_mod._fold_flow_lift(c, c._commanded_split())
-        return c._flow_bias.samples
+            learners_of(c).fold_flow_lift(c._commanded_split())
+        return learners_of(c).flow_bias.samples
     return fold(float("nan")) == 0 and fold(-5.0) == 1
 
 
@@ -6917,7 +7002,7 @@ def _msv_pins() -> dict[str, bool]:
 
 # --- R11-MUTPIN-legionella
 # The seven legionella.py sites the mutpin drain at 004f30d3f5 left alive.
-# In async_track: the hold rule's cap, its threshold and its reset band. In
+# In async_track: the hold rule's gap, its threshold and its reset band. In
 # async_track_cycle: the credit instant and the reached-temperature edge. In
 # check_mode_block: the due edge and the notice memo. Each pin drives
 # LegionellaGuard on a frozen clock at the boundary the line states, with the
@@ -6954,13 +7039,18 @@ def _lgm_track(guard, readings):
 
 
 def _lgm_hold_credits(gap_min, hold_min=None):
-    """(credited, hold_minutes) after two hot readings ``gap_min`` apart, optionally under another hold."""
+    """(credited, hold_minutes) after a hot reading every minute for ``gap_min``, optionally under another hold."""
     guard = _lgm_guard()
     patch = (mock.patch.object(legionella_mod, "DHW_LEGIONELLA_HOLD_MINUTES", hold_min)
              if hold_min is not None else contextlib.nullcontext())
     with patch:
-        _lgm_track(guard, ((0.0, 60.0), (gap_min, 60.0)))
+        _lgm_track(guard, [(float(m), 60.0) for m in range(int(gap_min) + 1)])
     return guard.last_cycle is not None, guard.hold_minutes
+
+
+def _lgm_hold_gap(gap_min):
+    """hold_minutes after two hot readings ``gap_min`` apart."""
+    return _lgm_track(_lgm_guard(), ((0.0, 60.0), (gap_min, 60.0))).hold_minutes
 
 
 def _lgm_reset_band(reading):
@@ -6971,17 +7061,18 @@ def _lgm_reset_band(reading):
     return guard.hold_minutes
 
 
-def _lgm_boost(peak, *, credit_at_start):
+def _lgm_boost(peak, *, credit_at_start, free=True):
     """A commanded boost peaking at ``peak``, closed one cycle later: (attempt, unreachable raised)."""
-    action = {"dhw_reason": legionella_mod.REASON_LEGIONELLA}
+    action = {"dhw_reason": legionella_mod.REASON_LEGIONELLA, "cycle_shown": True}
     hass = FakeHass()
-    guard = _lgm_guard(action=lambda: action, hass=hass)
+    guard = _lgm_guard(free=free, action=lambda: action, hass=hass)
     if credit_at_start:
         guard.last_cycle = _LGM_T0
     with _lgm_at(0.0):
         asyncio.run(guard.async_track_cycle(peak))
     action.clear()
-    with _lgm_at(30.0):
+    # With a probe the boost holds until the bound closes it.
+    with _lgm_at(legionella_mod.DHW_LEGIONELLA_BOOST_MAX_HOURS * 60.0 + 1.0):
         asyncio.run(guard.async_track_cycle(peak))
     return guard.attempt, "dhw_legionella_unreachable" in _standing(hass)
 
@@ -7008,13 +7099,12 @@ def _lgm_mode_block_calls(states):
 def _lgm_pins() -> dict[str, bool]:
     hold = legionella_mod.DHW_LEGIONELLA_HOLD_MINUTES
     return {
-        # 20ba716f: a hot-to-hot gap claims at most 90 minutes; under a hold
-        # above 90 one 120-minute gap is not enough, an 80-minute one claims 80.
-        "20ba716f one long observation gap claims at most 90 min of hold": (
-            _lgm_hold_credits(120.0, hold_min=120.0) == (False, 90.0)
+        # A gap past HOLD_GAP_MINUTES between hot readings claims nothing.
+        "a gap one second past the hold gap starts the hold over": (
+            _lgm_hold_gap(legionella_mod.HOLD_GAP_MINUTES + 1.0 / 60.0) == 0.0
         ),
-        "null 20ba716f a gap under the cap claims all of it": (
-            _lgm_hold_credits(80.0, hold_min=120.0) == (False, 80.0)
+        "null a gap of the hold gap is held": (
+            _lgm_hold_gap(legionella_mod.HOLD_GAP_MINUTES) == legionella_mod.HOLD_GAP_MINUTES
         ),
         # 667a5f81: a hold of exactly DHW_LEGIONELLA_HOLD_MINUTES credits.
         "667a5f81 a hold of exactly the hold minutes credits the cycle": _lgm_hold_credits(hold)[0],
@@ -7029,12 +7119,18 @@ def _lgm_pins() -> dict[str, bool]:
         "null dc140971 an uncredited boost records its attempt": (
             _lgm_boost(59.0, credit_at_start=False)[0] is not None
         ),
-        # bb4d484e: a peak on target less 1.0 reached temperature.
-        "bb4d484e a peak on target less 1.0 raises no unreachable notice": (
-            _lgm_boost(59.0, credit_at_start=False)[1] is False
+        # bb4d484e: a peak on target less the credit margin in force reached temperature (0.5 K free, 1.0 K instant).
+        "bb4d484e free=True a peak on target less 0.5 raises no unreachable notice": (
+            _lgm_boost(59.5, credit_at_start=False, free=True)[1] is False
         ),
-        "null bb4d484e a peak under target less 1.0 raises it": (
-            _lgm_boost(58.99, credit_at_start=False)[1] is True
+        "null bb4d484e free=True a peak under target less 0.5 raises it": (
+            _lgm_boost(59.49, credit_at_start=False, free=True)[1] is True
+        ),
+        "bb4d484e free=False a peak on target less 1.0 raises no unreachable notice": (
+            _lgm_boost(59.0, credit_at_start=False, free=False)[1] is False
+        ),
+        "null bb4d484e free=False a peak under target less 1.0 raises it": (
+            _lgm_boost(58.99, credit_at_start=False, free=False)[1] is True
         ),
         # d21ebba6: due in exactly 0 h is due, not overdue.
         "d21ebba6 a cycle due this hour is not mode-blocked overdue": _lgm_mode_block(7 * 24.0) is None,
@@ -7158,7 +7254,7 @@ def _mpc_coord(states=None, **extra):
 def _mpc_mixed(inlet, flow=8.0):
     """_dhw_mixed_water for a 55 C separate tank refilled at ``inlet`` C, the shower at ``flow`` L/min."""
     host = SimpleNamespace(_thermal_params=ThermalParameters(dhw_enabled=True, dhw_inlet_current=inlet),
-                           _current_state=SimpleNamespace(dhw_temperature=55.0),
+                           _current_state=ThermalState(dhw_temperature=55.0),
                            _config=SimpleNamespace(shower_flow_lpm=flow))
     return _MPC._dhw_mixed_water(host)
 
@@ -7234,12 +7330,12 @@ def _pin_mpc_e55af298():
 
 
 def _mpc_cop_fold(modelled_cop):
-    return _mpc_coord()._fold_cop_evidence(3.0, 1.0, None, (modelled_cop, False, None))
+    return learners_of(_mpc_coord())._fold_cop_evidence(3.0, 1.0, None, (modelled_cop, False, None))
 
 
 def _pin_mpc_6deb0603():
     """_fold_cop_evidence: a modelled COP of exactly 0.1, or 0.05, is refused as modelled; 0.11 is judged on (6deb0603)."""
-    refused = coordinator_mod.COP_REFUSED_MODELLED
+    refused = LEARNERS_CODE.COP_REFUSED_MODELLED
     return _mpc_cop_fold(0.1) == refused and _mpc_cop_fold(0.05) == refused and _mpc_cop_fold(0.11) != refused
 
 
@@ -7247,15 +7343,15 @@ def _mpc_house_fed(room1):
     """_async_learn_house_heat_loss over a 30-minute interval ending at ``room1``; the residuals the
     open-window detector was fed."""
     c, fed = _mpc_coord(), []
-    c._vent_cusum = SimpleNamespace(update=lambda now, r, ex: fed.append(r) and False, tripped=False, stat=0.0,
+    learners_of(c).vent_cusum = SimpleNamespace(update=lambda now, r, ex: fed.append(r) and False, tripped=False, stat=0.0,
                                     release_if_starved=lambda *a: False)
     base = ThermalState(room_temperature=21.0, upper_floor_temperature=21.0, lower_floor_temperature=21.0,
                         slab_temperature=27.0, outdoor_temperature=-5.0, solar_radiation=0.0)
-    c._last_house_sample = base
-    c._last_house_sample_time = dt_util.now() - timedelta(hours=0.5)
+    learners_of(c)._last_house_sample = base
+    learners_of(c)._last_house_sample_time = dt_util.now() - timedelta(hours=0.5)
     c._current_state = replace(base, room_temperature=room1, upper_floor_temperature=room1)
     c._current_action = {"power": 2.0}
-    asyncio.run(c._async_learn_house_heat_loss(c._close_fabric_interval()))
+    asyncio.run(learners_of(c)._async_learn_house(learners_of(c)._close_interval()))
     return fed
 
 
@@ -7272,11 +7368,11 @@ def _mpc_lower_logged(lower1):
                    lower_floor_thermal_mass=8.0, lower_floor_temp_entity="sensor.lower")
     base = ThermalState(room_temperature=21.0, upper_floor_temperature=21.0, lower_floor_temperature=21.0,
                         slab_temperature=27.0, outdoor_temperature=-5.0, solar_radiation=0.0)
-    c._last_house_sample = base
-    c._last_house_sample_time = dt_util.now() - timedelta(hours=0.5)
+    learners_of(c)._last_house_sample = base
+    learners_of(c)._last_house_sample_time = dt_util.now() - timedelta(hours=0.5)
     c._current_state = replace(base, lower_floor_temperature=lower1)
     c._current_action = {"power": 2.0}
-    interval = c._close_fabric_interval()
+    interval = learners_of(c)._close_interval()
     return _lrn_logged("too large to be a heat loss error",
                        lambda: asyncio.run(learn_lower(c, interval)))
 
@@ -7438,13 +7534,13 @@ def _mpc_aperture(capacity=1.0, dt_h=0.25, gain=2.0, seed=None, alpha=None):
     host = SimpleNamespace(_config=SimpleNamespace(solar_aperture_learning_enabled=True), _thermal_params=None,
                            _thermal_model=SimpleNamespace(compute_solar_gain=lambda irradiance: gain),
                            _solar_aperture=m, _learning_frozen=lambda *keys, **ask: None)
-    patches = [mock.patch.object(coordinator_mod, "_zone_capacity", lambda params: capacity)]
+    patches = [mock.patch.object(LEARNERS_CODE, "_zone_capacity", lambda params: capacity)]
     if alpha is not None:
-        patches.append(mock.patch.object(coordinator_mod, "SOLAR_APERTURE_ALPHA", alpha))
+        patches.append(mock.patch.object(LEARNERS_CODE, "SOLAR_APERTURE_ALPHA", alpha))
     with contextlib.ExitStack() as stack:
         for p in patches:
             stack.enter_context(p)
-        _MPC._fold_solar_aperture(host, SimpleNamespace(solar_radiation=500.0), 0.3, dt_h)
+        learners_of(host)._fold_aperture(SimpleNamespace(solar_radiation=500.0), 0.3, dt_h)
     return m
 
 
@@ -8213,6 +8309,32 @@ def _mpo_e50408a5():
     return len(seen) == 1 and float(seen[0].min()) >= 2.0 and float(seen[0].max()) <= 6.0
 
 
+def _mpo_aaac6c45():
+    """_solve_space_only: power_caps tighten each step's upper bound below max_electrical_power (aaac6c45)."""
+    import heatpump_optimizer.optimizer as om
+    from heatpump_optimizer.optimizer import ForecastSeries, SolveInputs, SolveLimits
+    seen = []
+
+    class _Stop(Exception):
+        pass
+
+    def starts(*args, **kw):
+        seen.append(list(args[6]))
+        raise _Stop
+
+    o = _mpo_opt(min_electrical_power=2.0, max_electrical_power=6.0)
+    try:
+        with mock.patch.object(om, "_space_only_starts", starts):
+            o.optimize(inputs=SolveInputs(
+                state=ThermalState(room_temperature=21.0, slab_temperature=22.0, outdoor_temperature=0.0),
+                start_time=datetime(2026, 1, 15, 12, 0),
+                forecast=ForecastSeries(prices=np.full(6, 1.0), outdoor_temps=np.full(6, 0.0)),
+                limits=SolveLimits(power_caps_extra=np.full(6, 1.5))))
+    except _Stop:
+        pass
+    return len(seen) == 1 and max(hi for _lo, hi in seen[0]) <= 1.5 + 1e-9
+
+
 def _mpo_45535842():
     """_pv_surplus_list: a surplus of exactly 1e-6 kW publishes no series (45535842)."""
     o = _mpo_opt()
@@ -8358,6 +8480,7 @@ def _mpo_pins() -> dict[str, bool]:
         "32915bf0 off-block from step 0 released whole": _mpo_32915bf0,
         "37394cac short bounds leave the guess's tail": _mpo_37394cac,
         "e50408a5 price-shaped start inside the pump band": _mpo_e50408a5,
+        "aaac6c45 power_caps tighten each step's upper bound": _mpo_aaac6c45,
         "45535842 1e-6 kW surplus publishes no series": _mpo_45535842,
         "df43b236 1e-6 kW surplus consumes nothing": _mpo_df43b236,
         "cb686f74 long plan read on the surplus overlap": _mpo_cb686f74,
@@ -8796,6 +8919,8 @@ def main() -> int:
         R.check(name, ok)
     for name, ok in _money_pins().items():
         R.check(f"R11-D3-PINS-money {name}", ok)
+    for name, ok in _batch_k_pins().items():
+        R.check(f"R12-BATCH-K {name}", ok)
     for name, ok in _hold_hour_pins().items():
         R.check(f"R11-SEAM-inputs-freshness hold_current_hour: {name}", ok)
     for name, ok in _cycle_reporting_pins().items():
@@ -8854,6 +8979,9 @@ def main() -> int:
         R.check(f"R12-MUTATION hot_water_gaps {name}", ok)
     for name, ok in _r12_4952_pins().items():
         R.check(f"R12-4952 {name}", ok)
+
+    for name, ok in _blas_threads_pins().items():
+        R.check(name, ok)
     return R.close("GUARD PIN CHECKS")
 
 
@@ -9054,12 +9182,12 @@ def _cop_observed_refusal_pins() -> dict[str, bool]:
             const.CONF_POWER_ENTITY: "sensor.power",
         })
         health: list[float] = []
-        c._observe_cop_health = lambda obs, *_a: health.append(obs)
+        learners_of(c)._observe_cop_health = lambda obs, *_a: health.append(obs)
         refusals = [
-            c._fold_cop_evidence(2.0, 2.0, heat_kw, (3.0, False, None))
+            learners_of(c)._fold_cop_evidence(2.0, 2.0, heat_kw, (3.0, False, None))
             for _ in range(count)
         ]
-        return refusals, c._cop_scale, len(health)
+        return refusals, learners_of(c).cop_scale, len(health)
 
     r_zero, s_zero, h_zero = run_intervals(0.0, 10)
     r_nan, s_nan, h_nan = run_intervals(float("nan"), 1)
@@ -9067,7 +9195,7 @@ def _cop_observed_refusal_pins() -> dict[str, bool]:
     r_edge, s_edge, h_edge = run_intervals(0.2, 1)
     r_above, s_above, _h_above = run_intervals(0.22, 1)
     r_ok, s_ok, h_ok = run_intervals(6.0, 1)
-    refused = coordinator_mod.COP_REFUSED_OBSERVED
+    refused = LEARNERS_CODE.COP_REFUSED_OBSERVED
     return {
         "zero heat over 10 intervals returns COP_REFUSED_OBSERVED with scale and health untouched": (
             all(r == refused for r in r_zero) and s_zero == 1.0 and h_zero == 0
@@ -9397,25 +9525,28 @@ def _r12_4952_small_a_pins() -> dict[str, bool]:
     dem_cold = coord_mod.HeatPumpOptimizerCoordinator._space_demand_kw(fake_coord)
     fake_coord._current_state = ThermalState(room_temperature=20.0, outdoor_temperature=25.0)
     dem_warm = coord_mod.HeatPumpOptimizerCoordinator._space_demand_kw(fake_coord)
+    from heatpump_optimizer import thermal_learning as tl_mod
     froze_called: list[int] = []
-    fake_c2 = SimpleNamespace(
-        _thermal_params=ThermalParameters(mixing_valve_mode="smart_write", two_zone_enabled=False),
-        _thermal_model=ThermalModel(ThermalParameters()),
-        _current_state=ThermalState(room_temperature=21.0, outdoor_temperature=0.0),
-        _config=EntryConfig.from_mapping({}),
-        _accuracy=SimpleNamespace(draw=None),
-        _measured_power=1.0,
-        _COP_CURVE_SHARE=0.25,
-        _flow_bias=SimpleNamespace(heat_output_kw=None, last_supply_c=35.0,
-                                   fold_charge=lambda *a, **k: None, fold_coupling=lambda *a, **k: None),
-        _external_heat=SimpleNamespace(state=None),
-        _learning_frozen=lambda *a, **k: (froze_called.append(1), "frozen")[1],
+    fake_tl = SimpleNamespace(
+        _ports=SimpleNamespace(
+            config=lambda: EntryConfig.from_mapping({}),
+            params=lambda: ThermalParameters(mixing_valve_mode="smart_write", two_zone_enabled=False),
+            state=lambda: ThermalState(room_temperature=21.0, outdoor_temperature=0.0),
+            model=lambda: ThermalModel(ThermalParameters()),
+            draw=lambda: None,
+            draw_distorted=lambda: False,
+            measured_power=lambda: 1.0,
+            external_heat=lambda: None,
+            frozen=lambda *a, **k: (froze_called.append(1), "frozen")[1],
+            target_c=lambda: 21.0,
+        ),
+        flow_bias=SimpleNamespace(heat_output_kw=None, last_supply_c=35.0,
+                                  fold_charge=lambda *a, **k: None, fold_coupling=lambda *a, **k: None),
+        _meter=SimpleNamespace(attribution=lambda _s: SimpleNamespace(space=1.0, dhw=0.0)),
+        _store_admitted=lambda *a, **k: False,
+        space_evidence=lambda *a, **k: None,
     )
-    with mock.patch.object(coord_mod, "_cop_fold_blocked", return_value=False), \
-         mock.patch.object(coord_mod, "_store_admitted", return_value=False), \
-         mock.patch.object(coord_mod.heat_energy, "meter_of",
-                           return_value=SimpleNamespace(attribution=lambda _s: SimpleNamespace(space=1.0, dhw=0.0))):
-        coord_mod._fold_flow_lift(fake_c2, (1.0, 0.0))
+    tl_mod.ThermalLearning.fold_flow_lift(fake_tl, (1.0, 0.0))
 
     fs_dt0 = mixing_valve.flow_setpoint(target_temp=21.0, outdoor_temp=21.0, heat_loss_coefficient=0.2, emitter_ua=0.5)
     fs_q0 = mixing_valve.flow_setpoint(target_temp=21.0, outdoor_temp=11.0, heat_loss_coefficient=0.2, emitter_ua=0.5, free_heat_kw=2.0)
@@ -11487,6 +11618,107 @@ def _r12_4952_pins() -> dict[str, bool]:
     ):
         out.update(part())
     return out
+
+
+def _blas_threads_pins() -> dict[str, bool]:
+    """Pin fd_gradient's in-package ctypes BLAS thread controller and discovery."""
+    from unittest import mock
+    import io
+    import types
+    from heatpump_optimizer import fd_gradient as fg
+
+    # _matches_target
+    match_ok = fg._matches_target("/usr/lib/libscipy_openblas64_.so") and not fg._matches_target("/usr/lib/libc.so.6")
+
+    # _linux_loaded_libraries: <6 columns, non-.so, non-matching, valid matching
+    fake_maps = (
+        "short line\n"
+        "0-1 r-xp 0 0:0 /usr/lib/libopenblas.so\n"
+        "0-1 r-xp 0 0:0 0 /usr/lib/libopenblas.txt\n"
+        "0-1 r-xp 0 0:0 0 relative/libopenblas.so\n"
+        "0-1 r-xp 0 0:0 0 /usr/lib/libc.so.6\n"
+        "0-1 r-xp 0 0:0 0 /usr/lib/libopenblas_b.so\n"
+        "0-1 r-xp 0 0:0 0 /usr/lib/libopenblas_a.so\n"
+    )
+    with mock.patch("builtins.open", return_value=io.StringIO(fake_maps)):
+        linux_libs = fg._linux_loaded_libraries()
+    linux_ok = linux_libs == ["/usr/lib/libopenblas_a.so", "/usr/lib/libopenblas_b.so"]
+
+    # _darwin_loaded_libraries: None entry, non-matching, matching (sorted)
+    class _FakeSym:
+        argtypes = []
+        restype = None
+        def __init__(self, fn): self._fn = fn
+        def __call__(self, *a): return self._fn(*a)
+    names = [None, b"/usr/lib/libSystem.dylib", b"/opt/libomp_b.dylib", b"/opt/libomp_a.dylib"]
+    fake_proc = types.SimpleNamespace(
+        _dyld_image_count=_FakeSym(lambda: len(names)),
+        _dyld_get_image_name=_FakeSym(lambda i: names[i]),
+    )
+    with mock.patch.object(fg.ctypes, "CDLL", return_value=fake_proc):
+        darwin_libs = fg._darwin_loaded_libraries()
+    darwin_ok = darwin_libs == ["/opt/libomp_a.dylib", "/opt/libomp_b.dylib"]
+
+    # _loaded_libraries dispatch
+    with mock.patch.object(fg.sys, "platform", "linux"), mock.patch.object(fg, "_linux_loaded_libraries", return_value=["L"]):
+        disp_l = fg._loaded_libraries()
+    with mock.patch.object(fg.sys, "platform", "darwin"), mock.patch.object(fg, "_darwin_loaded_libraries", return_value=["D"]):
+        disp_d = fg._loaded_libraries()
+    with mock.patch.object(fg.sys, "platform", "win32"):
+        disp_w = fg._loaded_libraries()
+    disp_ok = disp_l == ["L"] and disp_d == ["D"] and disp_w == []
+
+    # _bind_handle missing symbols returns None
+    with mock.patch.object(fg.ctypes, "CDLL", return_value=object()):
+        bind_none = fg._bind_handle("/fake/empty.so") is None
+
+    # _discover_handles skips None and returns tuple
+    sentinel = fg._ThreadHandle("a.so", mock.Mock(), mock.Mock())
+    with mock.patch.object(fg, "_loaded_libraries", return_value=["none.so", "ok.so"]), mock.patch.object(
+        fg, "_bind_handle", side_effect=[None, sentinel]
+    ):
+        disc = fg._discover_handles()
+    disc_ok = disc == (sentinel,)
+
+    # limit(): clamp limits=0 -> 1, skip set when prev == cap, restore on exit/exception
+    state = {"n": 4, "sets": []}
+    class _G:
+        argtypes = []; restype = None
+        def __call__(self): return state["n"]
+    class _S:
+        argtypes = []; restype = None
+        def __call__(self, v): state["n"] = v; state["sets"].append(v)
+    ctrl = fg.BlasThreadController((fg._ThreadHandle("f.so", _G(), _S()),))
+    with ctrl.limit(limits=0):
+        during_zero = state["n"]
+    after_zero = state["n"]
+    with ctrl.limit(limits=2):
+        during_two = state["n"]
+    state["n"] = 1
+    state["sets"].clear()
+    with ctrl.limit(limits=1):
+        during_eq = state["n"]
+    eq_sets = list(state["sets"])
+    state["n"] = 2
+    state["sets"].clear()
+    try:
+        with ctrl.limit(limits=1):
+            during_exc = state["n"]
+            raise RuntimeError("boom")
+    except RuntimeError:
+        pass
+    exc_ok = during_exc == 1 and state["n"] == 2
+    limit_ok = during_zero == 1 and after_zero == 4 and during_two == 2 and during_eq == 1 and eq_sets == [] and exc_ok
+
+    return {
+        "blas_threads _matches_target filters target libraries": match_ok,
+        "blas_threads _linux_loaded_libraries parses /proc/self/maps strictly": linux_ok,
+        "blas_threads _darwin_loaded_libraries parses dyld image names strictly": darwin_ok,
+        "blas_threads _loaded_libraries dispatches by platform": disp_ok,
+        "blas_threads _bind_handle returns None when no symbols match": bind_none,
+        "blas_threads _discover_handles keeps only bound handles": disc_ok,
+        "blas_threads limit clamps to >=1, skips equal, restores on exit/exception": limit_ok,
+    }
 
 
 if __name__ == "__main__":
