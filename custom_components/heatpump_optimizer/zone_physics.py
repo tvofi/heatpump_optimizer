@@ -118,7 +118,7 @@ def held_rise(ops: StepOperators, free_kw: np.ndarray, outdoor: Sequence[float])
     """What the heat no plan moves raises each node by over each step, K ``[n, N, 1]``:
     ``free_kw`` into the air, ``[n, K]`` (sun, occupancy, a room's own source), and the outdoor air."""
     held = free_kw + ops.u_eff * np.asarray(outdoor)[:, None]
-    return np.einsum("nkj,nj->nk", ops.gain[:, :, :held.shape[1]], held)[:, :, None]
+    return np.asarray(np.einsum("nkj,nj->nk", ops.gain[:, :, :held.shape[1]], held)[:, :, None])
 
 
 def step_nodes(law: np.ndarray, driven: np.ndarray, rise: np.ndarray) -> np.ndarray:
@@ -465,8 +465,9 @@ def _assemble_nzone_run(
     slabs[:] = slab[:, None]
     buffers = np.empty((rows, n + 1))
     buffers[:, 0] = start.buffer_tank_temperature
-    woods = None if start.wood_tank_temperature is None else np.empty((rows, n + 1))
-    if woods is not None:
+    woods: np.ndarray | None = None
+    if start.wood_tank_temperature is not None:
+        woods = np.empty((rows, n + 1))
         woods[:, 0] = float(start.wood_tank_temperature)
     booked: dict[int, np.ndarray] = {}
     for entry in recorded:
@@ -535,14 +536,14 @@ def end_state(start: ThermalState, run: Mapping[str, Any], weather: WeatherSerie
     """The house at the end of a batch's first schedule (``simulate_trajectory_batch``) that opened at ``start``."""
     last = {name: float(run[name][0, -1]) for name in ("room", "slab", "upper", "lower", "buffer")}
     sun, at = weather.solar_radiation, run["room"].shape[1] - 2
-    zones = {} if "zone_air" not in run else {
-        "zone_temperatures": tuple(run["zone_air"][0, :, -1].tolist()),
-        "zone_slab_temperatures": tuple(run["zone_slab"][0, :, -1].tolist())}
+    has_zones = "zone_air" in run
     return replace(
         start, room_temperature=last["room"], slab_temperature=last["slab"], upper_floor_temperature=last["upper"],
         lower_floor_temperature=last["lower"], buffer_tank_temperature=last["buffer"],
         outdoor_temperature=float(weather.outdoor_temps[at]), solar_radiation=0.0 if sun is None else float(sun[at]),
-        wood_tank_temperature=start.wood_tank_temperature if run["wood"] is None else float(run["wood"][0, -1]), **zones)
+        wood_tank_temperature=start.wood_tank_temperature if run["wood"] is None else float(run["wood"][0, -1]),
+        zone_temperatures=tuple(run["zone_air"][0, :, -1].tolist()) if has_zones else start.zone_temperatures,
+        zone_slab_temperatures=tuple(run["zone_slab"][0, :, -1].tolist()) if has_zones else start.zone_slab_temperatures)
 
 
 def uncoupled_dhw_tracks(

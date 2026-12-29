@@ -9847,8 +9847,8 @@ def _r12_4952_valve_pins() -> dict[str, bool]:
     p_dl = ThermalParameters(two_zone_enabled=True, pump_max_outlet_c=50.0)
     dl = vs.direct_limits(p_dl, 0.25)
     p_2z = ThermalParameters(two_zone_enabled=True, mixing_valve_mode="smart_write")
-    vfs_dir = vs.valve_flow_set(p_2z, 21.0, 0.0, 0.15, 0.8, 0.10, (0.2, 0.1), direct=True)
-    vfs_mix = vs.valve_flow_set(p_2z, 21.0, 0.0, 0.15, 0.8, 0.10, (0.2, 0.1), direct=False)
+    vfs_dir = vs.nzone_flow_set(p_2z, np.array([[0.15, 0.15]]), [0.0], [21.0])[0]
+    vfs_mix = vs.nzone_flow_set(p_2z, np.array([[0.15, 0.15]]), [-10.0], [21.0])[0]
     tbd1 = vs.tank_bounded_draw(100.0, 0.0, 0.0, 0.5, 40.0, 39.0, 1e-6)
     tbd2 = vs.tank_bounded_draw(100.0, 0.0, 0.0, 0.5, 40.0, 39.0, 5e-7)
     st0 = ThermalState(room_temperature=20.0, upper_floor_temperature=20.0, lower_floor_temperature=20.0,
@@ -9862,8 +9862,8 @@ def _r12_4952_valve_pins() -> dict[str, bool]:
         ThermalModel(ThermalParameters(two_zone_enabled=True)),
         st0, w0, 6.0, lambda h, _q: h.upper_floor_temperature <= 21.0,
     )
-    ex_lo = vs.step_two_zone_excess(p_dl, dl, False, 0.1, 20.0, 22.0, 0.25)
-    ex_hi = vs.step_two_zone_excess(p_dl, dl, False, 50.0, 20.0, 48.0, 0.25)
+    ex_lo = vs.direct_excess_kw(0.1, 20.0, 0.8, 50.0, 2.0, 0.25)
+    ex_hi = vs.direct_excess_kw(50.0, 48.0, 0.8, 50.0, 2.0, 0.25)
     g1 = ZoneGroupSpec("g1", "G1", emitter_share=0.6, ua_share=0.6, area_share=0.6, emitter_kind="direct")
     g2 = ZoneGroupSpec("g2", "G2", emitter_share=0.4, ua_share=0.4, area_share=0.4, emitter_kind="slab",
                        slab_mass_kwh_per_k=3.0, slab_transfer_kw_per_k=0.5)
@@ -9880,7 +9880,7 @@ def _r12_4952_valve_pins() -> dict[str, bool]:
             sf_v.buffer_tank_temperature <= 55.0 and abs(sf_v.upper_floor_temperature - 21.0) < 0.2
             and abs(sf_d.upper_floor_temperature - 21.0) < 0.2
         ),
-        "valve_store: step_two_zone_excess zero below sure and positive above": ex_lo == (0.0, 0.0) and sum(ex_hi) > 0.0,
+        "valve_store: direct_excess_kw zero below sure and positive above": ex_lo == 0.0 and ex_hi > 0.0,
         "valve_store: _settled_groups unvalved and valved top-capped": (
             q_nov == 2.0 and q_val > 0.0 and sg_nov.zone_temperatures != sg_val.zone_temperatures
         ),
@@ -10306,7 +10306,7 @@ def _r12_4952_optimizer_core_pins() -> dict[str, bool]:
     rc_plain, _ = opt_mod._terminal_row_cost(1.0, 3.0, None, ((1.0, "room", 21.0, 21.0),))
     return {
         "optimizer: constants exact": (
-            opt_mod._CONTINUATION_WIDTH_K == 0.1 and opt_mod._CONTINUATION_KEPT == 2
+            opt_mod._CONTINUATION_WIDTH_K == 0.05 and opt_mod._CONTINUATION_KEPT == 2
             and opt_mod._COMFORT_PULL == 0.025 and opt_mod._COMBI_EXCHANGE_ROUNDS == 4
         ),
         "optimizer: _at_exo & _store_short 1d/2d": (
@@ -10333,8 +10333,7 @@ def _r12_4952_optimizer_core_pins() -> dict[str, bool]:
             lhs_empty is st_nz and lhs_wt.wood_tank_temperature == opt_mod._NO_WOOD_TANK_C
             and opt_mod._thermostat_held_state(m_nz, st_nz, w_ok, (21.0, 20.0)).zone_temperatures is not None
             and opt_mod._thermostat_held_state(ThermalModel(ThermalParameters()), st_nz, w_ok, 21.0).room_temperature == 21.0
-            and opt_mod._emitter_need(m_nz, st_nz, (21.0, 20.0), 0.0, 0.0, 0.0, 0.0, 0.25, 0.5) > 0.0
-            and opt_mod._thermostat_demand(ThermalModel(ThermalParameters(two_zone_enabled=True)), st_nz, 21.0, 0.0, 0.0, 0.0, 0.0, 0.25, 0.5) > 0.0
+            and opt_mod._thermostat_demand(ThermalModel(ThermalParameters(two_zone_enabled=True)), st_nz, 21.0, 0.0, 0.0, 0.0, 0.0, 0.25) > 0.0
             and opt_mod.slab_settlement_cap(p_nz, (21.0, 20.0), 0.0) > 20.0
             and opt_mod.slab_settlement_cap(ThermalParameters(), 21.0, 0.0) > 21.0
         ),
@@ -10434,10 +10433,10 @@ def _r12_4952_optimizer_solve_pins() -> dict[str, bool]:
     _, rel_dw = opt_c._safety_release_steps(res_z, np.array([19.0, 19.0]), np.array([np.nan, np.nan]), np.array([np.nan, 0.0, np.nan]))
     bs_ok = opt_mod._batch_scorer(lambda r: np.sum(r, axis=1), [(0.0, 1.0), (0.0, 1.0)], ())
     bs_none = opt_mod._batch_scorer(None, [(0.0, 1.0)], ())
-    wc_1z = opt_mod._with_continuation(opt_1z, (lambda x: float(np.sum(x)), lambda r: np.sum(r, axis=1)), [(0.0, 2.0)], [np.array([1.0])], 5, None)
-    _q2 = (lambda x: float(np.sum((x - 1.0) ** 2)), lambda r: np.sum((r - 1.0) ** 2, axis=1))
-    wc_2z_b = opt_mod._with_continuation(opt_2z, _q2, [(0.0, 3.0), (0.0, 3.0)], [np.zeros(2), np.full(2, 0.5), np.full(2, 2.0)], 5, _q2[1])
-    wc_2z_s = opt_mod._with_continuation(opt_2z, _q2, [(0.0, 3.0), (0.0, 3.0)], [np.zeros(2), np.full(2, 2.0)], 5, None)
+    wc_1z = opt_mod._with_continuation(opt_1z, (lambda x: float(np.sum(x)), lambda r, held=False: np.sum(r, axis=1)), [(0.0, 2.0)], [np.array([1.0])], 5)
+    _q2 = (lambda x: float(np.sum((x - 1.0) ** 2)), lambda r, held=False: np.sum((r - 1.0) ** 2, axis=1))
+    wc_2z_b = opt_mod._with_continuation(opt_2z, _q2, [(0.0, 3.0), (0.0, 3.0)], [np.zeros(2), np.full(2, 0.5), np.full(2, 2.0)], 5)
+    wc_2z_s = opt_mod._with_continuation(opt_2z, _q2, [(0.0, 3.0), (0.0, 3.0)], [np.zeros(2), np.full(2, 2.0)], 5)
     caps_arr = np.array([3.0, 3.0])
     tight = opt_c._tighten_buffer_caps(w_ok, st_ref, res_z, caps_arr, 0.25, _refused=(np.full(2, 2.0), np.zeros(2), np.array([1.0, 0.0])))
     sa_1z = opt_1z._start_anchor(np.array([1.2, 1.3]), w_ok, st_ref, 0.25, None)
@@ -10488,7 +10487,7 @@ def _r12_4952_optimizer_solve_pins() -> dict[str, bool]:
             and cn_hi is not None and sc_hi.legionella_step == 1 and cr_list == ["price", opt_mod.REASON_LEGIONELLA, "price"]
             and not sc_lo.legionella_due and cf_c is not None and cf_none is None
             and pf_val > 0.0 and hp_val > 0.0 and tk_val < 2.0 and rel_dw == [1]
-            and bs_ok is not None and bs_none is None and len(wc_1z) == 1 and len(wc_2z_b) == 2 and len(wc_2z_s) == 2
+            and bs_ok is not None and bs_none is None and len(wc_1z) == 1 and len(wc_2z_b) == 5 and len(wc_2z_s) == 4
             and tight and caps_arr[0] < 3.0 and np.array_equal(sa_1z, [1.2, 1.3]) and sa_2z.shape == (2,)
         ),
         "optimizer: breach report, _solve_space, cap repair, self_priced_descent, 4-step combi & nzone solves": (
@@ -10854,8 +10853,8 @@ def _r12_4952_tighten_b_pins() -> dict[str, bool]:
     lhs_ok = opt_mod._level_held_state(m_nz, st_nz, w_cold1, (21.0, 20.0))
     # L1312: _thermostat_demand adds buffer_loss_kw on two-zone unvalved
     m_2z_buf = ThermalModel(ThermalParameters(two_zone_enabled=True, buffer_tank_volume=300.0))
-    td_hot = opt_mod._thermostat_demand(m_2z_buf, replace(st_nz, buffer_tank_temperature=55.0), 21.0, 0.0, 0.0, 0.0, 0.0, 0.25, 0.5)
-    td_cold = opt_mod._thermostat_demand(m_2z_buf, replace(st_nz, buffer_tank_temperature=20.0), 21.0, 0.0, 0.0, 0.0, 0.0, 0.25, 0.5)
+    td_hot = opt_mod._thermostat_demand(m_2z_buf, replace(st_nz, buffer_tank_temperature=55.0), 21.0, 0.0, 0.0, 0.0, 0.0, 0.25)
+    td_cold = opt_mod._thermostat_demand(m_2z_buf, replace(st_nz, buffer_tank_temperature=20.0), 21.0, 0.0, 0.0, 0.0, 0.0, 0.25)
     # L1384: _unit_stride_minimize excludes active bound slopes
     units_seen: list[float] = []
     def _cap_min(scaled, start, **kw):
@@ -10867,14 +10866,10 @@ def _r12_4952_tighten_b_pins() -> dict[str, bool]:
         opt_mod._unit_stride_minimize(lambda x: (100.0, np.array([-10.0, -5.0])), np.array([3.0, 0.0]), args=(), bounds=[(0.0, 3.0), (0.0, 3.0)])
     # L1682, 1689, 1691, 1708: continuation guards & batch return
     c1 = [np.array([1.0])]
-    wc_1z = opt_mod._with_continuation(opt_1z, (lambda x: float(np.sum(x)), lambda r: np.sum(r, axis=1)), [(0.0, 2.0)], c1, 5, None)
-    with mock.patch.object(opt_mod, "batch_scores", side_effect=AssertionError("must not batch when score_batch is None")):
-        opt_mod._with_continuation(opt_2z, (lambda x: float(np.sum(x)), lambda r: np.sum(r, axis=1)), [(0.0, 2.0), (0.0, 2.0)], [np.zeros(2), np.ones(2)], 2, None)
-    # Reversed batch vs scalar scores: kills L1691 RETURN_DEL
-    _q_rev = (lambda x: float(np.sum(x)), lambda r: np.sum(r, axis=1))
+    _q_rev = (lambda x: float(-x[0]), lambda r, held=False: -r[:, 0])
+    wc_1z = opt_mod._with_continuation(opt_1z, _q_rev, [(0.0, 2.0)], c1, 5)
     with mock.patch.object(opt_mod, "_lbfgsb_run", side_effect=lambda _f, _b, s, *_a: OptimizeResult(x=s, fun=0.0)):
-        wc_rev = opt_mod._with_continuation(opt_2z, _q_rev, [(0.0, 3.0)], [np.array([0.0]), np.array([1.0]), np.array([2.0])], 2, lambda rows: -rows[:, 0])
-    wgc_1z = opt_mod._with_group_continuation(opt_1z, 0, _q_rev, [(0.0, 2.0)], c1, 2, ())
+        wc_rev = opt_mod._with_continuation(opt_2z, _q_rev, [(0.0, 3.0)], [np.array([0.0]), np.array([1.0]), np.array([2.0])], 2)
 
     # L1920, 1938, 1948, 1954, 1959, 1972: _combi_flux_exchange direct tests
     p_combi = ThermalParameters(
@@ -10987,9 +10982,9 @@ def _r12_4952_tighten_b_pins() -> dict[str, bool]:
     st_buf_lo = replace(st_ref, buffer_tank_temperature=40.0)
     st_dhw_lo = replace(st_ref, dhw_temperature=40.0)
     dec_buf_only = opt_c._deferred_energy_cost(st_ref, st_buf_lo, np.ones(2), np.zeros(2), include_dhw=False, caps={"buffer": 55.0})
-    # Compare against small-buffer formula (cap COP at 55°C is lower -> higher cost than span 40..46°C!)
-    opt_c_small = opt_mod.HeatPumpOptimizer(ThermalModel(replace(p_combi, buffer_tank_volume=40.0, dhw_combi_tank_enabled=False)), OptimizationConfig(time_step_minutes=15))
-    dec_buf_cap_cop = opt_c_small._deferred_energy_cost(st_ref, st_buf_lo, np.ones(2), np.zeros(2), include_dhw=False, caps={"buffer": 55.0})
+    # Compare Carnot span-COP refill against flat nameplate COP (higher lift at 40..46°C -> higher refill cost)
+    opt_c_flat = opt_mod.HeatPumpOptimizer(ThermalModel(replace(p_combi, cop_flow_carnot=False)), OptimizationConfig(time_step_minutes=15))
+    dec_buf_flat = opt_c_flat._deferred_energy_cost(st_ref, st_buf_lo, np.ones(2), np.zeros(2), include_dhw=False, caps={"buffer": 55.0})
     dec_combi_dhw_only = opt_c._deferred_energy_cost(st_ref, st_dhw_lo, np.ones(2), np.zeros(2), include_dhw=True)
     opt_sep = opt_mod.HeatPumpOptimizer(ThermalModel(ThermalParameters(two_zone_enabled=True, mixing_valve_mode="smart_write", buffer_tank_volume=40.0, dhw_enabled=True)), OptimizationConfig(time_step_minutes=15))
     dec_sep_dhw_only = opt_sep._deferred_energy_cost(st_ref, st_dhw_lo, np.ones(2), np.zeros(2), include_dhw=True)
@@ -11008,7 +11003,7 @@ def _r12_4952_tighten_b_pins() -> dict[str, bool]:
             and len(units_seen) == 2 and abs(units_seen[0] - 5.0) < 1e-9 and abs(units_seen[1] - 5.0) < 1e-9
         ),
         "tighten optimizer L1682, 1689, 1691, 1708 continuation & group": (
-            wc_1z is c1 and float(wc_rev[0][0]) == 2.0 and wgc_1z is c1
+            wc_1z is c1 and len(wc_rev) == 5 and float(wc_rev[3][0]) == 2.0 and float(wc_rev[4][0]) == 1.0
         ),
         "tighten optimizer L1920, 1938, 1948, 1954, 1959, 1972 _combi_flux_exchange": (
             bool(seen_sp_u) and float(seen_sp_u[0][0]) == 2.0
@@ -11027,7 +11022,7 @@ def _r12_4952_tighten_b_pins() -> dict[str, bool]:
             and rel_5443 == [2]
         ),
         "tighten optimizer L6194, 6198, 6205, 6431, 6437 tank-only deferred & stored": (
-            dec_buf_only > 0.0 and dec_buf_only < dec_buf_cap_cop * (300.0 / 40.0)
+            dec_buf_only > dec_buf_flat > 0.0
             and abs(dec_combi_dhw_only) < 1e-9 and dec_sep_dhw_only > 0.0
             and ste_w50 > ste_w40 and ste_d50 > ste_d40
         ),
@@ -11417,19 +11412,13 @@ def _r12_4952_tighten_c_optimizer_pins() -> dict[str, bool]:
 
     p_2z = ThermalParameters(two_zone_enabled=True, mixing_valve_mode="smart_write")
     opt_2z = HeatPumpOptimizer(ThermalModel(p_2z), OptimizationConfig())
-    sb_calls = [0]
-    def _sb_1(xs):
-        sb_calls[0] += 1
-        return np.arange(len(xs), dtype=float)[::-1]
-    pair_2 = (lambda x, *a: 0.0, None)
+    pair_2 = (lambda x, *a: float(-x[0]), lambda xs, *a, held=False: -xs[:, 0])
     with mock.patch.object(opt_mod, "_lbfgsb_run", side_effect=lambda *a, **k: SimpleNamespace(x=a[2], fun=0.0)):
-        wc_1 = opt_mod._with_continuation(opt_2z, pair_2, [(0.0, 3.0)]*2, [np.array([1.0, 1.0])], 5, _sb_1)
-        wc_2 = opt_mod._with_continuation(opt_2z, pair_2, [(0.0, 3.0)]*2, [np.array([1.0, 1.0]), np.array([2.0, 2.0])], 5, _sb_1)
+        wc_1 = opt_mod._with_continuation(opt_2z, pair_2, [(0.0, 3.0)]*2, [np.array([1.0, 1.0])], 5)
+        wc_2 = opt_mod._with_continuation(opt_2z, pair_2, [(0.0, 3.0)]*2, [np.array([1.0, 1.0]), np.array([2.0, 2.0])], 5)
     g1 = ZoneGroupSpec("g1", "G1", emitter_share=0.6, ua_share=0.6, area_share=0.6)
     g2 = ZoneGroupSpec("g2", "G2", emitter_share=0.4, ua_share=0.4, area_share=0.4)
     opt_nz = HeatPumpOptimizer(ThermalModel(ThermalParameters(zone_groups=(g1, g2))), OptimizationConfig())
-    with mock.patch.object(opt_mod, "_multi_start_minimize", return_value=SimpleNamespace(x=np.array([0.5, 0.5]))):
-        wgc = opt_mod._with_group_continuation(opt_nz, 0, (lambda x, *a: 0.0, lambda xs, *a, **k: np.zeros(len(xs))), [(0.0, 3.0)]*2, [np.array([1.0, 1.0])], 5)
 
     bs_called = [0]
     with mock.patch.object(opt_mod, "_batch_scorer", side_effect=lambda *a, **k: (bs_called.__setitem__(0, bs_called[0] + 1) or (lambda xs: np.zeros(len(xs))))):
@@ -11534,8 +11523,8 @@ def _r12_4952_tighten_c_optimizer_pins() -> dict[str, bool]:
             h_v0.buffer_tank_temperature == 50.0 and h_wk.room_temperature < 18.0 and us_ok
         ),
         "optimizer: L1689/1718/1778 continuation & batch_scorer": (
-            sb_calls[0] == 1 and wc_2[0][0] == 2.0 and len(wc_1) == 1
-            and isinstance(wgc, list) and len(wgc) == 2 and bs_called[0] == 1
+            len(wc_1) == 2 and len(wc_2) == 4 and float(wc_2[2][0]) == 2.0
+            and bs_called[0] == 1
         ),
         "optimizer: L2010/2158/2161/2172/2222/2237/2291/2310": (
             as_ret == ("sp_a", "dw_r")
