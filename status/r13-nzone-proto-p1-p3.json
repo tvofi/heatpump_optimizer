@@ -1,6 +1,9 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker_conv": "cloud-5",
-  "updated_at": "2026-12-29T10:04:30Z",
-  "note": "claimed by cloud-5"
+  "pushed_refs": [
+    "refs/heads/handoff/r13-nzone-proto-p1-p3"
+  ],
+  "updated_at": "2026-12-29T10:32:41Z",
+  "note": "done: head=40ece60994 body=refs/heads/handoff-body/r13-nzone-proto-p1-p3 (53b638dcd5); P1-P3+bench PASS"
 }
