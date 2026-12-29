@@ -929,7 +929,6 @@
 away_setback  # R12-PR4952: solver objective / baseline_cost + plan schedule move
 capacity_tariff  # R12-PR4952: solver objective / peak-tariff schedule move
 cool_rainy_summer  # R12-PR4952: solver objective / schedule move
-dhw_cold_tank  # R12-PR4952: ±1e-6 C on slab_temp_trajectory[34,81]
 everything_on  # R12-PR4952: two-zone + valve + DHW baseline_cost and plan move
 horizon_48h  # R12-PR4952: 48h solver objective / schedule move
 mild_windy_rain  # R12-PR4952: solver objective / schedule move
