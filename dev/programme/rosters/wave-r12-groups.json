@@ -3168,9 +3168,9 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
+    "stage": "carries-open",
     "branch": null,
-    "commit": "1d8f7cf7803437ba84e21ad6212e92a7fbfd172e",
+    "commit": "9021428bab5d98cdc69aac084878e8102e92ffd7",
     "last_step": null,
     "next_step": "part 2 on handoff-wip/r12-solver-starts: review, then batch E",
     "note": "Ruling 2026-12-24: solver-dhw-legs lands before #4871; #4871 may be signed, posted and approved but merges only right before solver-tank-credit-r2 (no release carries it without that repair); tank-credit lands after dhw-legs. Part 2 (coordinator, 02:30Z): handoff-wip/r12-solver-starts 94f917da on batch D 86a1a305, fixer aa6518b50e56b0732; lands in batch E, never holds batch D. The old ref handoff-wip/r12-seam-solver-objective 707b8abf is dead, replaced by #4871. The #4871 work (1d8f7cf7) is contained in batch D 9a52198a. Verdict audit 25 December, batch D body source: 1d8f7cf7 probe/pre-4871-1d8f7cf7-local. D\u2019s own repairs have no verdict at any head (0b8e18b7, c7d6c790, ff48499e, 58c359c2, 0c925c60, 860cf865, 8f0d61bf, 9fd52f9c, a8136212, 4a44a6f3); ordered to a1aa9b687ce30f357: merge unless said. Coordinator 25 December: batch D is split; this group\u2019s part is in D2 (tank credit, #4871, lockstep, eval cost, the zone solver, cycle surface 5f298b3f and cb41cd00, D\u2019s solver repairs), behind D1. | set-bugs 13 row(s)",
@@ -13148,9 +13148,9 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
+    "stage": "carries-open",
     "branch": "fix/r12-batch-g",
-    "commit": "ee96147bce31b056db207a4873fe42bd49046d72",
+    "commit": "5c02221e0631806c14849bac466b1954407f3f4f",
     "last_step": null,
     "next_step": "dispatch when its after edges have merged (revision 5)",
     "note": "p2 back to in-progress: batch F moved the fuse advisor to fuse_advisor.py, so port to fuse_advisor.py with p2b, one head (live seat fix-r12-class-close-product-p2b-replay; join base probe/r12-batch-g-join f0ebb9673cce8c28da3fa9c80c57ed9567822b94). | set-bugs 8 row(s)",
