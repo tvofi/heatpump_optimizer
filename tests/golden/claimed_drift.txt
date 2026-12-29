@@ -70,6 +70,7 @@
 # v11.3.2: Faster planning on slower machines. The stamp empties the list; the
 # next branch restates its own footprint, claims included.
 #
+config_flow  # R12-OWNER-NIGHT-MINIMUM: adds night_min_offset to setup, options, and find_setting
 # may-drift: flat_prices -- #1208 polish-every-candidate, owner ruling #1208 comment 208bed25
 # (option (a)): the move's margin is inside the noise band (objective rel
 # -1.2171e-03, deterministic on one box), so which runner sees it move is the
@@ -901,3 +902,9 @@
 # sensors.optimization_status control_connected, the two predicates the card
 # reads instead of guessing from slots. The committed files gain exactly those
 # leaves; every other leaf, and every plan and solver fixture, is untouched.
+
+# R12-OWNER-NIGHT-MINIMUM: config_flow alone moves, ADD-ONLY (5 leaves):
+# night_min_offset (K, default 0.5, range 0 to 3, step 0.1) is added to
+# _initial.temperature, comfort.band.fields, _seeded.comfort.band.fields,
+# and find_setting.setting.config.options (bare and seeded, 227 -> 228).
+# Every other fixture is untouched.

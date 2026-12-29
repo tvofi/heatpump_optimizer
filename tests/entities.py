@@ -4242,7 +4242,7 @@ def _p2_registry(sources):
                  "optimizer.py::HeatPumpOptimizer.get_current_action":
                      "dhw_heating_active: the DHW circuit's own activity, not "
                      "the pump's running verdict",
-                 "optimizer.py::HeatPumpOptimizer._optimize_with_dhw":
+                 "optimizer.py::HeatPumpOptimizer._solve_with_dhw":
                      "DHW-active step counts for the log and the out-of-window "
                      "figure: the DHW circuit's activity",
              }),
@@ -17873,7 +17873,7 @@ _band_cases = (
         "a night comfort below the band floor",
         {const.CONF_COMFORT_TEMP_NIGHT: 18.0},
         const.CONF_COMFORT_TEMP_NIGHT,
-        "comfort_outside_band",
+        "night_below_limit",
     ),
 )
 
@@ -53292,7 +53292,8 @@ _R11_CL_REGISTRY = {
     ('off_restore.py', '_save'): ('non_parameter', _R11_CL_WHY["sink"]),
     ('optimizer.py', 'HeatPumpOptimizer._co_optimize'): ('non_parameter', _R11_CL_WHY["plan"]),
     ('optimizer.py', 'HeatPumpOptimizer._optimize_with_dhw'): ('non_parameter', _R11_CL_WHY["plan"]),
-    ('optimizer.py', 'HeatPumpOptimizer._optimize_with_dhw.arm_through'): ('non_parameter', _R11_CL_WHY["plan"]),
+    ('optimizer.py', 'HeatPumpOptimizer._solve_with_dhw'): ('non_parameter', _R11_CL_WHY["plan"]),
+    ('optimizer.py', 'HeatPumpOptimizer._solve_with_dhw.arm_through'): ('non_parameter', _R11_CL_WHY["plan"]),
     ('optimizer.py', 'HeatPumpOptimizer._settle_horizon'): ('non_parameter', _R11_CL_WHY["plan"]),
     ('optimizer.py', 'HeatPumpOptimizer.optimize'): ('non_parameter', _R11_CL_WHY["plan"]),
     ('optimizer.py', 'HeatPumpOptimizer.optimize._solve'): ('non_parameter', _R11_CL_WHY["plan"]),

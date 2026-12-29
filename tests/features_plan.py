@@ -5519,14 +5519,20 @@ _CL_BAND_CASES = (
     ("weekday empty day", {"day_start_hour": 22, "day_end_hour": 6}, ("day_window_empty", {"start": "22", "end": "6"})),
     ("weekday day outside", {"comfort_temp_day": 23.5},
      ("day_outside_band", {"value": "23.5", "minimum": "19", "maximum": "23"})),
-    ("weekday night outside", {"comfort_temp_night": 18.0, "min_temperature": 18.5, "target_temperature": 21.0},
-     ("night_outside_band", {"value": "18", "minimum": "18.5", "maximum": "23"})),
+    ("weekday night below limit", {"comfort_temp_night": 18.0},
+     ("night_below_limit", {"night": "18", "limit": "18.5"})),
+    # Over the maximum the day is over it too and leads, so this is what a
+    # service raises when only the night is newly over it.
+    ("weekday night outside", {"comfort_temp_day": 23.5, "comfort_temp_night": 23.5},
+     ("night_outside_band", {"value": "23.5", "minimum": "19", "maximum": "23"})),
     ("weekend pair", _cl_wk, ("night_above_day", {"night": "26", "day": "25"})),
     ("holiday pair", _cl_hol, ("day_outside_band", {"value": "24", "minimum": "19", "maximum": "23"})),
 )
 _cl_band_bad, _cl_band_counts = [], {}
 for _cl_label, _cl_upd, (_cl_var, _cl_nums) in _CL_BAND_CASES:
     _cl_found = _cl_band.violations(_cl_upd, _CL_BASE)
+    if _cl_label == "weekday night outside":
+        _cl_found = [v for v in _cl_found if v.field == "comfort_temp_night"]
     _cl_ph = _cl_band.numbers(_cl_found)
     _cl_band_counts[_cl_label] = len(_cl_found)
     _cl_want = {**_cl_nums, "count": str(len(_cl_found))}
@@ -5544,7 +5550,7 @@ R.check(
     "both families with digits and the count; the log message keeps every finding (#3798)",
     not _cl_band_bad and {c[2][0] for c in _CL_BAND_CASES} == {
         "min_above_target", "max_below_target", "night_above_day", "day_window_empty", "day_outside_band",
-        "night_outside_band"}
+        "night_outside_band", "night_below_limit"}
     and _cl_band_counts["weekend pair"] == 4
     and _cl_band.describe(_cl_band.violations(_cl_wk, _CL_BASE)).count("; ") == 3,
     f"{_cl_band_bad} counts {_cl_band_counts}",
@@ -11711,6 +11717,249 @@ for _sm_name, _sm_extra, _sm_moving in (
             _sm_wrong == [[], []] and all(end.get(k) for *_, end, _full in _sm_cycles
                                           for k in ("insight", "battery", "energy_totals_counting_since", "currency")), str(_sm_wrong))
 
+R.section("one frame around both solve paths (R12-MOVE-M6-SOLVE-FRAME)")
+# Both paths take their shared steps from ``_framed``. The steps are counted in the source, and what crosses
+# the frame is read off real solves: a path that hands on another load, or a frame that drops one, moves a
+# figure below. A learned approach is what tells the draw received from the draw shipped.
+import ast as _fr_ast  # noqa: E402
+from collections import Counter as _FrCounter  # noqa: E402
+from pathlib import Path as _FrPath  # noqa: E402
+
+_FR_STEPS = {
+    "_compute_baseline_power", "_settle_horizon", "_planned_fuel_sek", "_solve_objectives",
+    "_anticipatory_weights", "_build_result",
+}
+
+
+def _fr_sites(source):
+    """Each shared step's call sites, and where the saving is worked out; the reference day is no solve path."""
+    found = _FrCounter()
+    for fn in _fr_ast.walk(_fr_ast.parse(source)):
+        if isinstance(fn, _fr_ast.FunctionDef) and fn.name != "reference_day":
+            for node in _fr_ast.walk(fn):
+                if isinstance(node, _fr_ast.Call):
+                    found[getattr(node.func, "attr", getattr(node.func, "id", None))] += 1
+                elif isinstance(node, _fr_ast.Assign) and isinstance(node.targets[0], _fr_ast.Name) and node.targets[0].id == "savings":
+                    found["savings"] += 1
+    return {step: found[step] for step in sorted(_FR_STEPS | {"savings"})}
+
+
+_fr_counted = _fr_sites(_FrPath(_dsp_om.__file__).read_text(encoding="utf-8"))
+R.check(
+    "each step the two solve paths share has one call site; a step that is not found reads 0 and fails too",
+    set(_fr_counted.values()) == {1}, repr(_fr_counted))
+
+
+def _fr_solve(params, state=None, approach=False, blocked=False, fuel=False):
+    """One solve of a cold winter morning, and what each step of it was handed (``got``) and gave (``gave``)."""
+    hot = params.get("dhw_enabled", False)
+    plant = _dsp_om.ThermalParameters.from_config(_un_house(dhw=hot))
+    for key, value in {"dhw_enabled": hot, **params}.items():
+        setattr(plant, key, value)
+    opt = _DspOpt(_dsp_om.ThermalModel(plant), _DspCfg(horizon_hours=8, time_step_minutes=15))
+    n, begins, got, gave = opt.config.n_steps, datetime(2026, 1, 10, tzinfo=UTC), {}, {}
+    out, wind, rain, sun = (np.asarray(series, dtype=float)[:n] for series in _un_weather("winter_cold", begins))
+    inputs = solve_inputs(
+        initial_state=_dsp_om.ThermalState(room_temperature=21.0, slab_temperature=22.0, outdoor_temperature=float(out[0]),
+                                           **{"buffer_tank_temperature": 40.0, "dhw_temperature": 50.0, **(state or {})}),
+        prices=np.asarray(_un_prices("winter_typical", begins), dtype=float)[:n], outdoor_temps=out, wind_speeds=wind,
+        precipitation=rain, solar_radiation=sun, start_time=begins, dhw_blocked=blocked)
+    if approach:
+        inputs = replace(inputs, approach=_dsp_om.runs.Approach(
+            entry=np.full(8, 3.0), ramp=np.zeros(0), age_h=0.0, bin_h=0.25))
+    if fuel:
+        inputs = replace(inputs, forecast=replace(
+            inputs.forecast, second_source=_dsp_om.SecondSource(capacity_kw=np.full(n, 2.0), design_spread_k=5.0),
+            source_cost=np.full(n, 0.02), external_heat_kw=np.full(n, 1.0), fuel_sek_per_kwh={"wood": 0.4}))
+
+    def spied(owner, name):
+        real = getattr(owner, name)
+
+        def call(*args, **kwargs):
+            out = real(*args, **kwargs)
+            got[name], gave[name] = (args, kwargs), out
+            if name == "_shipped_and_received" and args[2] is None:
+                got.setdefault("_shipped_space", []).append((args[1], out[2]))
+            return out
+        return _sa_mk.patch.object(owner, name, call)
+
+    with spied(_DspOpt, "_compute_baseline_power"), spied(_DspOpt, "_settle_horizon"), \
+            spied(_DspOpt, "_solve_objectives"), spied(_DspOpt, "_build_result"), spied(_dsp_om, "_planned_fuel_sek"), \
+            spied(_dsp_om, "_shipped_and_received"), spied(_dsp_om.DhwPlanner, "_baseline_dhw_economics"):
+        return opt.optimize(inputs=inputs), got, gave
+
+
+_FR_COMBI = {**_SA_MOD, "max_electrical_power": 5.0, "mixing_valve_mode": "smart_write", "valve_write_configured": True,
+             "buffer_tank_volume": 504.0, "dhw_enabled": True, "dhw_tank_volume": 200.0, "dhw_combi_tank_enabled": True,
+             "combi_dhw_effectiveness": 0.85, "combi_potable_volume_l": 40.0}
+_fr_runs = {
+    "space": _fr_solve({}, approach=True),
+    "space, a fuel beside the pump": _fr_solve({}, fuel=True),
+    "hot water": _fr_solve({"dhw_enabled": True}, approach=True),
+    "hot water, a fuel beside the pump": _fr_solve({"dhw_enabled": True}, fuel=True),
+    "hot water blocked on a cold tank": _fr_solve({"dhw_enabled": True}, state={"dhw_temperature": 15.0}, blocked=True),
+    "combi store": _fr_solve(_FR_COMBI),
+}
+
+
+def _fr_paid(name):
+    """The figures of one solve worked out from the steps' own answers, beside the published ones."""
+    result, got, gave = _fr_runs[name]
+    bill, reference = gave["_solve_objectives"][3], gave["_compute_baseline_power"][0]
+    if "_baseline_dhw_economics" in gave:
+        received, (extra, base, paid, _hot) = got["_baseline_dhw_economics"][0][6], gave["_baseline_dhw_economics"]
+    else:
+        shipped = np.asarray(result.power_schedule)
+        received = next(recv for sent, recv in got["_shipped_space"] if np.array_equal(sent, shipped))
+        extra = 0.0
+        base, paid = float(bill(reference)), float(bill(received))
+    return SimpleNamespace(
+        result=result, got=got, gave=gave, reference=reference, received=received, extra=extra, bill=bill,
+        figures=(paid, base, base - paid - gave["_settle_horizon"] - sum(gave["_planned_fuel_sek"].values())))
+
+
+_fr_all = {name: _fr_paid(name) for name in _fr_runs}
+R.check(
+    "a published bill is the draw as received, the reference's bill is the thermostat's, and the saving is what is "
+    "left of the two after the settlement and the fuels",
+    all((s.result.predicted_cost, s.result.baseline_cost, s.result.predicted_savings) == s.figures for s in _fr_all.values())
+    and all(sum(_fr_all[name].gave["_planned_fuel_sek"].values()) > 0.0 for name in _fr_all if "a fuel" in name),
+    repr({name: (s.result.predicted_cost, s.result.baseline_cost, s.result.predicted_savings, s.figures)
+          for name, s in _fr_all.items()}))
+_fr_space = _fr_all["space"]
+R.check(
+    "the space path bills the draw the house receives, not the one shipped: under a learned approach the two pay "
+    "differently (null: without one, they are the same draw)",
+    _fr_space.result.predicted_cost == float(_fr_space.bill(_fr_space.received))
+    != float(_fr_space.bill(np.asarray(_fr_space.result.power_schedule)))
+    and np.array_equal(_fr_all["space, a fuel beside the pump"].received,
+                       np.asarray(_fr_all["space, a fuel beside the pump"].result.power_schedule)),
+    f"{_fr_space.result.predicted_cost} {_fr_space.bill(np.asarray(_fr_space.result.power_schedule))}")
+R.check(
+    "the published baseline is the thermostat's draw; with hot water it is that and the always-hot tank's",
+    all(np.allclose(s.result.baseline_power_schedule, s.reference + s.extra, atol=1e-9) for s in _fr_all.values())
+    and all(np.any(np.asarray(s.extra) > 0.0) == ("space" not in name) for name, s in _fr_all.items()),
+    repr({name: float(np.sum(s.result.baseline_power_schedule)) for name, s in _fr_all.items()}))
+_fr_ends = {name: (s.got["_settle_horizon"][0], s.got["_settle_horizon"][1].get("dhw_caps")) for name, s in _fr_all.items()}
+R.check(
+    "the settlement is handed the tank's cap where there is a tank, and a reference that ends with it at the setpoint "
+    "without writing that into the baseline's own end",
+    all((caps is None) == ("space" in name) for name, (_a, caps) in _fr_ends.items())
+    and all("dhw" in caps and args[4].dhw_temperature == _fr_runs[name][1]["_solve_objectives"][0][0].model.params.dhw_setpoint
+            for name, (args, caps) in _fr_ends.items() if caps is not None)
+    and all(s.gave["_compute_baseline_power"][1].dhw_temperature != s.got["_settle_horizon"][0][4].dhw_temperature
+            for name, s in _fr_all.items() if "space" not in name),
+    repr({name: (args[4].dhw_temperature, caps) for name, (args, caps) in _fr_ends.items()}))
+_fr_stamped = {name: (s.result.dhw_breach_cost > 0.0, len(s.result.dhw_cop))
+               for name, s in _fr_all.items()}
+R.check(
+    "what the hot-water path alone works out reaches the result: the shortfall of a tank that may not heat, and the "
+    "tank's COP per step",
+    _fr_stamped["hot water"] == (False, 32) and _fr_stamped["hot water blocked on a cold tank"] == (True, 32)
+    and _fr_stamped["space"] == (False, 0), repr(_fr_stamped))
+
+R.section("R12-OWNER-NIGHT-MINIMUM: night_min_offset floor and comfort band")
+from datetime import date as _no_date  # noqa: E402
+from heatpump_optimizer import away as _no_away  # noqa: E402
+from heatpump_optimizer import const as _no_const  # noqa: E402
+
+_NO_DHW = SimpleNamespace(dhw_min_temp=45.0, dhw_idle_min_temp=42.0)
+
+# The night floor sits night_min_offset K under min_temperature.
+from heatpump_optimizer import comfort_band as _no_band  # noqa: E402
+
+
+def _no_floors(**stored):
+    cfg = _DspCfg.from_mapping({"min_temperature": 19.0, **stored})
+    return cfg.get_temp_bounds(3.0)[0], cfg.get_temp_bounds(12.0)[0]
+
+
+_no_got = [_no_floors(), _no_floors(night_min_offset=0), _no_floors(night_min_offset=1), _no_floors(night_min_offset=3)]
+R.check(
+    "the night floor is min_temperature less night_min_offset, 0.5 K unset; the day floor is not moved",
+    _no_got == [(18.5, 19.0), (19.0, 19.0), (18.0, 19.0), (16.0, 19.0)],
+    repr(_no_got),
+)
+_no_wide = [
+    _DspCfg(min_temp=m, unwidened_min_temp=u, night_min_offset=off).get_temp_bounds(3.0)[0]
+    for m, u, off in ((15.0, 16.0, 1.0), (16.5, 18.0, 1.0), (15.0, 15.5, 1.0), (15.0, 16.0, 0.0), (15.0, 16.0, 3.0))
+]
+R.check(
+    "a widened night floor stops at the lower of 15 C and the unwidened night floor across offsets",
+    _no_wide == [15.0, 15.5, 14.5, 15.0, 13.0],
+    repr(_no_wide),
+)
+_no_wide_solved = []
+for _no_m, _no_o in ((15.5, 1.0), (17.0, 1.0)):
+    _no_wc = _DspCfg(horizon_hours=1, min_temp=_no_m, night_min_offset=_no_o)
+    _no_wb, _ = _no_away.solve_bands(_no_wc, _NO_DHW, _no_away.AwayState(), (_no_const.ECONOMY_MIN_TEMP_WIDENING,))
+    _no_wide_solved.append(replace(_no_wc, **_no_wb).get_temp_bounds(3.0)[0])
+R.check(
+    "solve_bands widening applies night_min_offset on the unwidened night floor",
+    _no_wide_solved == [14.5, 15.0],
+    repr(_no_wide_solved),
+)
+_no_hol = _DspCfg(
+    horizon_hours=1, min_temp=19.0, night_min_offset=3.0, holiday_comfort_day=18.0, holiday_comfort_night=14.0,
+    holiday_dates=frozenset({_no_date(2026, 12, 25)}),
+)
+_no_hol_night = _no_hol.get_temp_bounds(3.0, when=datetime(2026, 12, 25, 3, 0, tzinfo=UTC))[0]
+R.check(
+    "a holiday setback below the night floor still wins at a 3 K offset",
+    _no_hol_night == 14.0 and _no_hol.get_temp_bounds(3.0)[0] == 16.0,
+    repr(_no_hol_night),
+)
+
+
+def _no_judged(night, key=_no_const.CONF_COMFORT_TEMP_NIGHT, **extra):
+    candidate = {_no_const.CONF_MIN_TEMP: 19.0, key: night, **extra}
+    return _no_band.errors(candidate, {}), _no_band.numbers(_no_band.violations(candidate, {}))
+
+
+_no_night = _no_const.CONF_COMFORT_TEMP_NIGHT
+_no_off = _no_const.CONF_NIGHT_MIN_OFFSET
+_no_under = _no_judged(18.0)
+R.check(
+    "a night temperature under the night limit is night_below_limit, with the night and the limit",
+    _no_under == ({_no_night: "night_below_limit"}, {"night": "18", "limit": "18.5", "count": "1"}),
+    repr(_no_under),
+)
+_no_zero = _no_judged(18.8, **{_no_off: 0})
+R.check(
+    "at offset 0 the night limit is the minimum itself",
+    _no_zero == ({_no_night: "night_below_limit"}, {"night": "18.8", "limit": "19", "count": "1"}),
+    repr(_no_zero),
+)
+_no_between = [_no_judged(18.5)[0], _no_judged(18.8)[0], _no_judged(18.0, **{_no_off: 1.0})[0]]
+R.check(
+    "from the night limit up to the minimum the night temperature is accepted",
+    _no_between == [{}] * 3,
+    repr(_no_between),
+)
+_no_float = _no_judged(18.9, **{_no_off: 0.1})[0]
+R.check(
+    "a night temperature on a limit that rounds in binary (19 - 0.1) is not below it",
+    _no_float == {},
+    repr(_no_float),
+)
+_no_day = _no_judged(18.8, key=_no_const.CONF_COMFORT_TEMP_DAY, **{_no_const.CONF_COMFORT_TEMP_NIGHT: 18.8})[0]
+R.check(
+    "the day temperature under the minimum is refused as before, whatever the night may do",
+    _no_day == {_no_const.CONF_COMFORT_TEMP_DAY: "comfort_outside_band"},
+    repr(_no_day),
+)
+_no_over = _no_judged(23.5, **{_no_const.CONF_COMFORT_TEMP_DAY: 23.5})[0]
+R.check(
+    "a night temperature over the maximum is still comfort_outside_band",
+    _no_over == {_no_const.CONF_COMFORT_TEMP_DAY: "comfort_outside_band", _no_night: "comfort_outside_band"},
+    repr(_no_over),
+)
+_no_clean = [_no_judged(19.0)[0], _no_judged(16.0, key=_no_const.CONF_HOLIDAY_COMFORT_NIGHT)[0]]
+R.check(
+    "a night on the minimum, and a holiday night under the limit, are no error",
+    _no_clean == [{}, {}],
+    repr(_no_clean),
+)
+
+
 sys.exit(R.close("FEATURE CHECKS (PLAN SEAM)"))
-
-
