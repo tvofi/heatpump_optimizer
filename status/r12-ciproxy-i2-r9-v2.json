@@ -1,6 +1,9 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker_conv": "cloud-5",
-  "updated_at": "2026-12-29T13:45:18Z",
-  "note": "claimed by cloud-5"
+  "pushed_refs": [
+    "refs/heads/handoff/r12-ciproxy-i2-r9-v2"
+  ],
+  "updated_at": "2026-12-29T15:54:21Z",
+  "note": "FAIL (entities.py 24/3496 pre-existing Batch I-2 gaps); sha=f522e20875; mutation_table/mypy/structure/closure/cycle_lane/guard_pins/features_surface all PASS"
 }
