@@ -1,0 +1,2 @@
+Independent Neon review by 9759c17b: Fix review: merge b3ca45285cc870a0d0337257c808c15e68d5a398 (tree-identical to daf5660042de989dad7264321f6c3daabe145d79 after merging origin/main 0cb9e028e76db4a6cfcfb5dac5683c8b6638d6a6).
+guard_pins 815/815, deployment_shape PASS, structure.py PASS (module_excess_loc 18013 -> 18009, 0 raises), typing_ruler --mypy 9/9, mutation_table --max 0 PASS (14/14), closure.py PASS, features_freeze HOLDS, claims hygiene ok.
