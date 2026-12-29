@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-29T17:58:22Z",
+  "updated_at": "2026-12-29T17:58:44Z",
   "state": "busy",
   "max_slots": 3,
   "free_slots": 0,
@@ -9,7 +9,7 @@
     "r12-ciproxy-4951-r9-d03a88e8",
     "r12-ciproxy-4962-r9-eb4cb4d9"
   ],
-  "load_avg": "13.50",
-  "mem_free_mb": 7632,
+  "load_avg": "13.84",
+  "mem_free_mb": 7627,
   "note": "3/3 slots busy running ciproxy checks"
 }
