@@ -4180,6 +4180,10 @@ def _p2_registry(sources):
                      "VALUE changed, where heat_energy.ModeDwell splits a span; "
                      "state_stamp answers when the entity was last heard from, "
                      "which a re-reported 'heat' resets",
+                 # R12-OWNER-ASSISTANT-GUIDE: recorder row timestamps placed on a historical grid, never a live age.
+                 "setup_history.py::_steps":
+                     "reads recorded states' last_updated timestamps to place each row "
+                     "on the historical grid via np.searchsorted; no live state age is decided",
                  # #2271: the replay half copies the recorder's rows, as the
                  # export copies them out of SQLite; no age is decided there.
                  "debugger.py::_since":
@@ -4552,6 +4556,13 @@ def _p2_registry(sources):
                      "publishes the spec text and the per-window stats; no instant",
                  "coordinator.py::HeatPumpOptimizerCoordinator.configured_dhw_windows":
                      "formats the configured spec for display; no instant",
+                 # R12-OWNER-ASSISTANT-GUIDE: presence check and change-key repr; no instant is tested.
+                 "setup_history.py::_hours_known":
+                     "checks whether a flat every-day schedule is entered at all before "
+                     "_asked calls windows_in_force; no instant is tested",
+                 "setup_history.py::_evidence":
+                     "formats the schedule tuple into repr(...) as a change key on "
+                     "Evidence.schedule; no instant is tested",
                  "published_plan.py::_resolved_windows":
                      "formats the resolved day spec for the card; no instant",
              }),
@@ -5302,6 +5313,10 @@ _FW_DISPOSITIONS = {
         "publishes the spec text; no instant",
     "coordinator.py::HeatPumpOptimizerCoordinator._dhw_view -> labels_for":
         "publishes the per-window stats; no instant",
+    "setup_history.py::_hours_known -> <UnaryOp>":
+        "whether a flat every-day schedule is entered at all; no instant",
+    "setup_history.py::_evidence -> <Tuple>":
+        "repr change key on Evidence.schedule; no instant",
     "coordinator.py::HeatPumpOptimizerCoordinator.configured_dhw_windows -> format_windows":
         "formats the configured spec for display; no instant",
     "published_plan.py::_resolved_windows -> format_resolved_day_spec":
