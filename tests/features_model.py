@@ -2016,7 +2016,7 @@ def _tr_emitter_drawn(room):
     """The mean draw, kW, an hour's fall of the tank from 40 to 36 °C is read as."""
     from heatpump_optimizer import emitter_evidence
     p = replace(_tr_params(room), two_zone_enabled=False, zone_groups=(), mixing_valve_mode="manual",
-                wood_furnace=False, second_source=False, dhw_combi_tank_enabled=False)
+                wood_furnace=False, second_source=False, one_store=False)
     learner = emitter_evidence.EmitterEvidence()
     for i, tank in enumerate((40.0, 38.0, 36.0)):
         learner.observe(p, emitter_evidence.Reading(i / 2.0, tank, tank, 2.0, 19.0, 19.0, -5.0, 19.0, 20.0, 25.0))
@@ -12246,7 +12246,7 @@ for _oe_name, _oe_p in (("two zones", _oe_two), ("one zone", _oe_one)):
 
 _oe_stays = {
     "no_valve": dict(mixing_valve_mode="none"), "direct_slab": dict(topology_layout_override=_oe_c.TOPOLOGY_VALVE_UPPER_DIRECT_SLAB),
-    "combi": dict(dhw_combi_tank_enabled=True), "wood": dict(wood_furnace=True), "second_source": dict(second_source=True),
+    "combi": dict(one_store=True), "wood": dict(wood_furnace=True), "second_source": dict(second_source=True),
     "emitters_unanswered": dict(upper_floor_emitter=None), "one_kind_two_floors": dict(upper_floor_emitter="floor"),
 }
 for _oe_why, _oe_fields in _oe_stays.items():

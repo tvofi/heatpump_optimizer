@@ -8628,7 +8628,7 @@ for _al_is in (True, False):
     _al_c, _al_r = _al_dhw(tank=None, mode=_BOTH_AL, buffer_tank_temp_entity="sensor.al_buffer")
     _al_c.hass.states.set("sensor.al_buffer", FakeState("45.0", unit="°C"))
     if _al_is:
-        _al_c._thermal_params.combi_tank_active = True
+        _al_c._thermal_params.one_store = True
     _al_combi.append((_al_step(_al_c, 1), _al_r.charge))
 R.check("a combi tank with no hot-water probe is judged on its buffer probe; null control: another plant's buffer is no tank reading",
         _al_combi == [(0.0, False), (2.0, True)], f"{_al_combi}")
@@ -9367,7 +9367,7 @@ R.check("a clock set back leaves the age unknowable: no wait is counted from it"
 
 _ts_p = _TS_Params(mixing_valve_mode="manual", buffer_tank_volume=500.0)
 _ts_entered = {"buffer_tank_volume": 500.0}
-_ts_combi = _ts_replace(_ts_p, dhw_combi_tank_enabled=True, dhw_enabled=True)
+_ts_combi = _ts_replace(_ts_p, one_store=True, dhw_enabled=True)
 _ts_tank = {
     "valve and tank": _ts_ps.tank_between(_ts_p, _ts_entered), "volume not entered": _ts_ps.tank_between(_ts_p, {}),
     "no valve": _ts_ps.tank_between(_ts_replace(_ts_p, mixing_valve_mode="none"), _ts_entered),
@@ -9377,7 +9377,7 @@ _ts_tank = {
     "wood tank in the plan": _ts_ps.tank_between(_ts_replace(_ts_p, two_zone_enabled=True, wood_tank_configured=True), _ts_entered),
     "wood tank the plan lacks": _ts_ps.tank_between(_ts_replace(_ts_p, wood_tank_configured=True), _ts_entered)}
 R.check("a tank is proven by a throttling valve and an entered volume of 100 L or more, never a combi store, zone groups or a wood tank the plan does not model",
-        _ts_combi.combi_tank_active and _ts_tank == {k: k in ("valve and tank", "100 L", "wood tank in the plan") for k in _ts_tank}, f"{_ts_tank}")
+        _ts_combi.one_store and _ts_tank == {k: k in ("valve and tank", "100 L", "wood tank in the plan") for k in _ts_tank}, f"{_ts_tank}")
 
 
 def _ts_health(**read):
@@ -9478,7 +9478,7 @@ def _ts_fault(coord):
 
 _TS_SAME = {
     "volume not entered": dict(buffer_tank_volume=None), "no throttling valve": dict(mixing_valve_mode="none"), "95 L": dict(buffer_tank_volume=95.0),
-    "combi store": dict(dhw_combi_tank_enabled=True, dhw_enabled=True),
+    "combi store": dict(one_store=True, dhw_enabled=True),
     "a wood tank the plan lacks": dict(wood_furnace_enabled=True, wood_tank_top_entity="sensor.w", states={"sensor.w": FakeState("60", unit="°C")}),
     "0.1 K under the top": dict(states={"sensor.indoor": FakeState("23.9", unit="°C")}),
     "freezing": dict(states={"sensor.outdoor": FakeState("-1.0", unit="°C")}), "outdoor lost": dict(states={"sensor.outdoor": FakeState("unavailable")}),
@@ -9648,7 +9648,7 @@ R.check("the learners hear nothing while the pump ran all through, still where i
         _ts_told == ["mixed", None, "mixed", "still", "mixed", "mixed", None, "mixed", "mixed", "mixed", "mixed", None], f"{_ts_told}")
 _ts_asis = {k: _ts_flows(f"flows_{i}", _TS_READS, **v) for i, (k, v) in enumerate({
     "no pump entity": dict(space_circulation_pump_entity=None), "no throttling valve": dict(mixing_valve_mode="none"), "volume not entered": dict(buffer_tank_volume=None),
-    "95 L": dict(buffer_tank_volume=95.0), "combi store": dict(dhw_combi_tank_enabled=True, dhw_enabled=True)}.items())}
+    "95 L": dict(buffer_tank_volume=95.0), "combi store": dict(one_store=True, dhw_enabled=True)}.items())}
 R.check("null control: in every row that stays as today they hear nothing, whatever the pump does",
         set(map(str, _ts_asis.values())) == {str([None] * len(_TS_READS))} and _ts_circ.flow_of(_ts_coord) is None, f"{_ts_asis}")
 
