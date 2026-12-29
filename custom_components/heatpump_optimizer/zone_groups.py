@@ -55,6 +55,18 @@ def is_zone_place(place: str) -> bool:
     return place in ("upper_zone", "lower_zone") or place.startswith("zone_")
 
 
+_CONTROL_MODES: tuple[str, ...] = ("monitor", "climate", "valve")
+_SLOT_KEYS: frozenset[str] = frozenset({
+    "climate_entity", "valve_entity", "control_mode", "min_flow_share",
+    "min_setpoint_c", "max_setpoint_c", "step_c", "deadband_c",
+    "override_hold_minutes", "trv_proportional_band_k",
+})
+_SLOT_FLOATS = (
+    "min_flow_share", "min_setpoint_c", "max_setpoint_c",
+    "step_c", "deadband_c", "trv_proportional_band_k",
+)
+
+
 @dataclass(frozen=True, slots=True)
 class ZoneActuationSlot:
     """Optional Stage B actuator binding on ``ZoneGroupSpec`` (``None`` = passive Stage A)."""
@@ -80,7 +92,7 @@ class ZoneGroupSpec:
     fields are above 0 for a slab and 0 without one. A circuit that
     ``bypasses_valve`` drinks raw tank water. A comfort temperature of ``None`` is
     the house's own. ``adjacency`` is ``(peer group id, kW/K)``.
-    ``actuation_slot`` is ``None`` for passive Stage A zones and omitted on serialize.
+    ``actuation_slot`` is omitted when ``None`` so passive Stage A groups stay unchanged.
     """
 
     group_id: str
@@ -142,6 +154,46 @@ def _adjacency(value: Any) -> tuple[tuple[str, float], ...]:
     return tuple(pairs)
 
 
+def _slot_entity(item: Mapping[str, Any], key: str, domains: tuple[str, ...]) -> str:
+    entity = _entity(item[key], f"actuation_slot.{key}")
+    if entity.split(".", 1)[0] not in domains:
+        raise ValueError(f"actuation_slot.{key} is none of {', '.join(domains)}")
+    return entity
+
+
+def _read_actuation_slot(value: Any) -> ZoneActuationSlot:
+    if not isinstance(value, Mapping):
+        raise ValueError("actuation_slot is not a mapping")
+    if unknown := [str(key) for key in value if key not in _SLOT_KEYS]:
+        raise ValueError(f"actuation_slot: unknown {', '.join(unknown)}")
+    parsed: dict[str, Any] = {key: _number(value, key) for key in _SLOT_FLOATS if key in value}
+    if value.get("climate_entity") is not None:
+        parsed["climate_entity"] = _slot_entity(value, "climate_entity", ("climate",))
+    if value.get("valve_entity") is not None:
+        parsed["valve_entity"] = _slot_entity(value, "valve_entity", ("number", "switch"))
+    if "control_mode" in value:
+        parsed["control_mode"] = _one_of(value["control_mode"], "actuation_slot.control_mode", _CONTROL_MODES)
+    if "override_hold_minutes" in value:
+        hold = value["override_hold_minutes"]
+        if isinstance(hold, bool) or not isinstance(hold, int) or hold < 120:
+            raise ValueError("actuation_slot.override_hold_minutes is below 120")
+        parsed["override_hold_minutes"] = hold
+    slot = ZoneActuationSlot(**parsed)
+    _check_actuation_slot(slot)
+    return slot
+
+
+def _check_actuation_slot(slot: ZoneActuationSlot) -> None:
+    if not 0.0 <= slot.min_flow_share <= 1.0:
+        raise ValueError("actuation_slot.min_flow_share is outside 0 to 1")
+    if slot.min_setpoint_c >= slot.max_setpoint_c:
+        raise ValueError("actuation_slot.min_setpoint_c is not below max_setpoint_c")
+    if slot.step_c <= 0.0 or slot.trv_proportional_band_k <= 0.0:
+        raise ValueError("actuation_slot step_c and trv_proportional_band_k must be above 0")
+    if slot.deadband_c < 0.0:
+        raise ValueError("actuation_slot.deadband_c is below 0")
+
+
 def _read_numbers(item: Mapping[str, Any]) -> dict[str, float]:
     read = {key: _number(item, key) for key in (*_POSITIVE, *_NOT_NEGATIVE) if key in item}
     read.update({key: _number(item, key) for key in _COMFORT if item.get(key) is not None})
@@ -152,52 +204,6 @@ def _read_numbers(item: Mapping[str, Any]) -> dict[str, float]:
         if key in read and read[key] < 0.0:
             raise ValueError(f"{key} is below 0")
     return read
-
-
-_ACTUATION_KEYS = frozenset({
-    "climate_entity", "valve_entity", "control_mode", "min_flow_share", "min_setpoint_c",
-    "max_setpoint_c", "step_c", "deadband_c", "override_hold_minutes", "trv_proportional_band_k",
-})
-_ACTUATION_MODES = ("monitor", "climate", "valve")
-
-
-def _check_actuation_slot(slot: ZoneActuationSlot) -> None:
-    if not 0.0 <= slot.min_flow_share <= 1.0:
-        raise ValueError("min_flow_share is outside 0 to 1")
-    if slot.min_setpoint_c >= slot.max_setpoint_c:
-        raise ValueError("min_setpoint_c is not below max_setpoint_c")
-    if slot.step_c <= 0.0:
-        raise ValueError("step_c is not above 0")
-    if slot.deadband_c < 0.0:
-        raise ValueError("deadband_c is below 0")
-    if slot.trv_proportional_band_k <= 0.0:
-        raise ValueError("trv_proportional_band_k is not above 0")
-
-
-def _read_actuation_slot(item: Any) -> ZoneActuationSlot:
-    """Parse and validate a stored ``actuation_slot`` mapping."""
-    if not isinstance(item, Mapping):
-        raise ValueError("actuation_slot is not a mapping")
-    if unknown := sorted(str(k) for k in item if k not in _ACTUATION_KEYS):
-        raise ValueError(f"actuation_slot: unknown {', '.join(unknown)}")
-    read: dict[str, Any] = {
-        key: _entity(item[key], f"actuation_slot.{key}")
-        for key in ("climate_entity", "valve_entity")
-        if item.get(key) is not None
-    }
-    if "control_mode" in item:
-        read["control_mode"] = _one_of(item["control_mode"], "actuation_slot.control_mode", _ACTUATION_MODES)
-    for key in ("min_flow_share", "min_setpoint_c", "max_setpoint_c", "step_c", "deadband_c", "trv_proportional_band_k"):
-        if key in item:
-            read[key] = _number(item, key)
-    if "override_hold_minutes" in item:
-        hold = item["override_hold_minutes"]
-        if not isinstance(hold, int) or isinstance(hold, bool) or hold < 120:
-            raise ValueError("override_hold_minutes is not an integer of at least 120")
-        read["override_hold_minutes"] = hold
-    slot = ZoneActuationSlot(**read)
-    _check_actuation_slot(slot)
-    return slot
 
 
 def _read_group(item: Mapping[str, Any]) -> ZoneGroupSpec:
@@ -291,15 +297,15 @@ def build_inter_zone_matrix(groups: Sequence[ZoneGroupSpec]) -> np.ndarray:
 
 
 def _check_unique_actuators(groups: Sequence[ZoneGroupSpec]) -> None:
-    actuators = [
-        entity
-        for group in groups
-        if group.actuation_slot is not None
-        for entity in (group.actuation_slot.climate_entity, group.actuation_slot.valve_entity)
-        if entity is not None
-    ]
-    if len(set(actuators)) != len(actuators):
-        raise ValueError("an actuator entity is bound to more than one group")
+    for field in ("climate_entity", "valve_entity"):
+        bound = [
+            entity
+            for group in groups
+            if group.actuation_slot is not None
+            and (entity := getattr(group.actuation_slot, field)) is not None
+        ]
+        if len(set(bound)) != len(bound):
+            raise ValueError(f"an actuation_slot.{field} is bound to two groups")
 
 
 def _check_house(groups: Sequence[ZoneGroupSpec]) -> None:

@@ -5795,7 +5795,7 @@ _EC_RESIDUAL = {
 _EC_NOT_ENTRY = {
     "config_flow.py", "quick_setup.py", "modbus_prefill.py", "services.py",
     "device_prefill.py", "prefill_offer.py", "const.py", "repairs.py", "scenario_offer.py",
-    "assistant.py", "assistant_flow.py",
+    "assistant.py", "assistant_flow.py", "zone_answers.py", "zone_flow.py",
 }
 _EC_MIGRATED = {
     "coordinator.py", "__init__.py", "binary_sensor.py", "optimizer.py", "climate.py",
@@ -10805,7 +10805,7 @@ for _step in _leaf_steps:
         if _sf._entry.options or _sf.hass.config_entries.updated:
             _unwritten_menus.append(_step)
         continue
-    if _step == "quick_setup":
+    if _step in ("quick_setup", "zone_groups"):
         # #1258 round 2 (#1273): the questions page's untouched submit writes
         # NOTHING. It suggests the entry's stored answers (never defaults,
         # which voluptuous would refill into a bare post), and a submission
@@ -10815,6 +10815,8 @@ for _step in _leaf_steps:
         # page here: menu hand-back, no write, byte-identical options. The
         # changed-answer arm -- which does write through -- is
         # config_flow_steps.py's null control.
+        # zone_groups shares the same contract: an empty draft with no stored
+        # zone groups writes {} so an untouched visit triggers no reload.
         if _sf._entry.options or _sf.hass.config_entries.updated:
             _unwritten_menus.append(_step)
         continue
@@ -12700,6 +12702,11 @@ def _collect_flow_form(flow_name, result):
 for step, schema in _option_pages.items():
     _collect_flow_form("options", {"step_id": step, "data_schema": schema})
 _collect_flow_form("options", _wood_on_form)
+_zg_flow = config_flow.HeatPumpOptimizerOptionsFlow(
+    FakeEntry(data={const.CONF_ROOM_TEMPERATURE_ENTITIES: ["sensor.room"]})
+)
+_zg_flow.hass = FakeHass()
+_collect_flow_form("options", asyncio.run(_zg_flow.async_step_zone_group(None)))
 for _row in config_flow._OPTION_FIELDS:
     _row_keys = (
         list(_row.widget({})) if _row.default is config_flow._DYNAMIC else [_row.key]

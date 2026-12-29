@@ -122,7 +122,7 @@ custom_components/heatpump_optimizer/
 │                         #   non-finite numeric leaves
 ├── store_schema.py       # What each store may hold: the declared domain of
 │                         #   every stored field
-├── config_flow.py        # Setup flow plus 29 option pages in a three-level menu
+├── config_flow.py        # Setup flow plus 30 option pages in a three-level menu
 ├── assistant.py          # Pure AI setup assistant core: catalog projection,
 │                         #   shape guard, redacted brief table, hpo-suggest/1 parser
 ├── assistant_flow.py     # Flow mixins and 5-minute single-use staging slot
@@ -238,6 +238,8 @@ custom_components/heatpump_optimizer/
 ├── zone_actuation.py     # Stage B per-zone TRV/valve actuation, C9 hydraulic floor, C14 shift and off_restore teardown
 ├── zone_groups.py        # What a heated zone is: the stored group list, its checks, the
 │                         #   one-zone and two-floor house in the same shape
+├── zone_answers.py       # Pure zone-group editor answers, E7/E8/C9/C3 checks and builder
+├── zone_flow.py          # Guided 1-room opt-in zone groups wizard (Observe/Shadow first)
 ├── zone_physics.py       # The zone groups' step: any number of zones solved together, at any step
 │                         #   length; and the older step of two floors
 ├── zone_solver.py        # The solver's arithmetic per zone: each group's own comfort, the breach cost, the
@@ -382,7 +384,7 @@ These modules import `homeassistant` at module level: `__init__`,
 platforms `sensor`, `binary_sensor`, `button`, `climate`, `switch`, `datetime`,
 and the supporting modules `accuracy`, `arbiter_record`, `assistant_flow`, `away`, `boost`, `circulation`, `currency`, `cycle_draw`, `debugger`, `defrost`,
 `dhw_learning`, `diagnostics`, `duty_switch`, `early_cutoff`, `entity`, `fault_hold`, `fault_log`, `frost_hold`, `heat_curve`, `issues`, `legionella`, `legionella_notices`, `notifier`, `number_restore`, `off_restore`, `pump_arbiter`, `pump_slots`, `repairs`, `room_record`, `running_signal`, `scenario_offer`, `services`, `settings_index`, `slab_keep`,
-`store`, `supply_hold`, `tank_memory`, `thermal_learning`. No module outside that set touches it: `inputs` takes
+`store`, `supply_hold`, `tank_memory`, `thermal_learning`, `zone_flow`. No module outside that set touches it: `inputs` takes
 its clock from its caller, and falls back to the standard library's UTC now.
 
 Every other module is deliberately free of it, so each can be driven

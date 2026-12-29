@@ -175,7 +175,8 @@
           "window_area": "Window area facing the sun",
           "solar_orientation_factor": "Solar orientation factor",
           "solar_heat_gain_coefficient": "How much sunlight the windows let through",
-          "two_zone": "The house has two zones (two floors heated separately)"
+          "two_zone": "The house has two zones (two floors heated separately)",
+          "zone_editor": "Configure zone groups and per-room thermostats"
         },
         "data_description": {
           "upper_floor_thermal_mass": "Two-zone systems only. Heat stored per degree in the radiator-heated upper floor. Usually much lower than the slab, so this zone reacts faster.",
@@ -188,7 +189,8 @@
           "window_area": "Square metres of glazing that gets direct sun. Used to predict free solar heating.",
           "solar_orientation_factor": "How well the windows face the sun over a day. 1.0 suits mostly south-facing glazing; lower it for east or west facing windows that only catch part of the day.",
           "solar_heat_gain_coefficient": "0.6 is typical for modern triple glazing. Higher means more free heat on sunny days.",
-          "two_zone": "On: the two-zone model runs and the zone fields below apply. Off: the house is modelled as one zone whatever the fields below say."
+          "two_zone": "On: the two-zone model runs and the zone fields below apply. Off: the house is modelled as one zone whatever the fields below say.",
+          "zone_editor": "Open the guided zone-group editor after this step. Newly bound thermostats start in Observe / Shadow mode (E7)."
         }
       },
       "dhw": {
@@ -436,6 +438,58 @@
           "assistant_notes": "Free text added to the prompt above, for example floors, heated area, emitters. Not stored.",
           "ai_task_entity": "Home Assistant sends the text shown here and the description you type to the AI Task entity you choose; its provider, or your own local model, receives it and applies its own retention. Leave empty to go back."
         }
+      },
+      "zone_groups": {
+        "title": "Zone groups",
+        "description": "Split the house into thermal zones or single rooms. Newly bound thermostats default to Observe / Shadow mode first (E7: 7 of 10 days confirming ceiling gain before live writes).\n\n{zones}\n\nStored zone groups replace the one-zone or two-zone choice. Remove them all to go back to it.",
+        "data": {
+          "room_temperature_entities": "Room thermometers",
+          "zone_pick": "What next?"
+        },
+        "data_description": {
+          "room_temperature_entities": "The room sensors or thermostats available to assign to zones.",
+          "zone_pick": "Pick a zone to edit, add a new one, save all zones, or remove them all."
+        }
+      },
+      "zone_group": {
+        "title": "One zone",
+        "description": "{control_note}",
+        "data": {
+          "zone_label": "Zone name",
+          "zone_rooms": "Rooms in this zone",
+          "zone_emitter": "Emitter type",
+          "zone_area_m2": "Floor area",
+          "zone_loss_factor": "Relative heat loss",
+          "zone_day_c": "Day target temperature",
+          "zone_night_c": "Night target temperature",
+          "zone_sensor": "Room temperature sensor",
+          "zone_bypasses_valve": "Bypass loop (bypasses mixing valve)",
+          "zone_climate": "Room thermostat (climate entity)",
+          "zone_valve": "Valve actuator (number or switch)",
+          "zone_control_mode": "Control mode",
+          "zone_min_flow_share_pct": "Share of pump minimum flow",
+          "zone_graduate_live": "Confirm graduation to Live mode",
+          "zone_split": "Split into single-room groups",
+          "zone_remove": "Remove this zone"
+        },
+        "data_description": {
+          "zone_label": "A short name shown on the card and in diagnostics (redacted when exported).",
+          "zone_rooms": "Pick one room to enable thermostat binding, or multiple rooms for a passive shared zone.",
+          "zone_emitter": "Radiators respond fast; heated slabs store heat. None means warmed only by neighbouring rooms.",
+          "zone_area_m2": "Only the ratios between zones matter, so estimates are fine.",
+          "zone_loss_factor": "1.0 is average; higher for exposed corners or older windows.",
+          "zone_day_c": "Leave empty to follow the house daytime target.",
+          "zone_night_c": "Leave empty to follow the house night-time target.",
+          "zone_sensor": "Optional dedicated temperature sensor for this room.",
+          "zone_bypasses_valve": "Declare this circuit as an always-open bypass loop outside the mixing valve (refused when a wood tank is configured).",
+          "zone_climate": "Preferred thermostat for C3-safe ceiling control. Defaults to the room entity when it is a climate entity.",
+          "zone_valve": "Stored as Observe / Shadow only until fail-open valve policy is approved (C3).",
+          "zone_control_mode": "Defaults to Observe / Shadow (never writes). Live mode writes ceilings only for 1-room groups passing E8 and C9.",
+          "zone_min_flow_share_pct": "Required on unvalved houses without a bypass loop (C9). Without a share or bypass, live control stays paused.",
+          "zone_graduate_live": "Acknowledge graduating from Observe / Shadow (E7: 7 of 10 shadow days recommended) to active Live writes.",
+          "zone_split": "Splits this multi-room group into 1-room groups; the first room keeps the existing group id and history.",
+          "zone_remove": "Delete this zone from the draft (nothing is stored until you save)."
+        }
       }
     },
     "error": {
@@ -469,7 +523,26 @@
       "assistant_bad_format": "That reply could not be read as an hpo-suggest/1 JSON object. Paste the assistant's JSON reply and try again, or leave it empty to go back.",
       "assistant_too_many": "The reply lists more than 12 items. Ask the assistant for at most 12 settings and paste again.",
       "assistant_ai_task_unavailable": "No AI Task entity that can generate data is available. Choose another entity or use the copy-and-paste assistant.",
-      "assistant_ai_task_failed": "The AI Task entity did not return a usable answer within 60 seconds. Try again, or use the copy-and-paste assistant."
+      "assistant_ai_task_failed": "The AI Task entity did not return a usable answer within 60 seconds. Try again, or use the copy-and-paste assistant.",
+      "zone_groups_refused": "These zone groups could not be saved. Check duplicate entities, bypass rooms beside a wood tank, and comfort ranges.",
+      "zone_label_needed": "Enter a name for this zone.",
+      "zone_label_too_long": "Use at most 40 characters for the zone name.",
+      "zone_label_taken": "Another zone already uses this name.",
+      "zone_room_taken": "One of those rooms is already assigned to another zone.",
+      "zone_target_needed": "A zone without an emitter needs its own daytime target temperature.",
+      "zone_night_needs_day": "Set a daytime target before setting a night-time target.",
+      "zone_night_above_day": "The night-time target cannot be above the daytime target.",
+      "zone_bypass_wood_tank": "A bypass loop cannot be declared when a wood tank is configured.",
+      "zone_flow_share_range": "Minimum flow share must be between 0 and 100 %.",
+      "zone_climate_forbidden": "That entity is controlled by the heat pump or valve and cannot be used as a room thermostat.",
+      "zone_climate_taken": "Another zone already uses that thermostat.",
+      "zone_climate_needed": "Select a room thermostat (climate entity) for Live mode.",
+      "zone_valve_forbidden": "That entity is controlled by the heat pump or valve and cannot be used as a room actuator.",
+      "zone_valve_taken": "Another zone already uses that valve actuator.",
+      "multi_room_group": "Split this group into 1-room groups before enabling Live control.",
+      "throttled_valve": "Live room control is gated behind a throttling mixing valve (E8). Keep Observe / Shadow mode.",
+      "no_flow_share": "Set a minimum flow share above 0 % or declare a bypass loop before enabling Live control (C9).",
+      "zone_graduate_confirm": "Tick the graduation confirmation box to switch from Observe / Shadow to Live mode (E7)."
     },
     "abort": {
       "already_configured": "This integration is already set up.",
@@ -829,6 +902,7 @@
         "menu_options": {
           "thermal_model": "Thermal model (expert)",
           "thermal_model_zones": "Two-zone model",
+          "zone_groups": "Zone groups",
           "back": "Back"
         }
       },
@@ -2178,6 +2252,58 @@
           "internal_gains_learning_enabled": "People, cooking and appliances heat the house on a daily rhythm the flat constant cannot see. This learns a per-hour profile from dark-hour prediction errors, bounded between 0 and 3 times the configured value with no pull back toward it.",
           "curve_learning_enabled": "Most heat curves were set once, conservatively, by an installer who never came back. This learns a standing correction from days that held comfort with room to spare — creeping cooler by at most six tenths of a degree per week, and snapping back to the installer's curve instantly on any comfort miss. It can only cool an over-hot curve, never heat."
         }
+      },
+      "zone_groups": {
+        "title": "Zone groups",
+        "description": "Configure thermal zones and optional 1-room thermostat bindings. Newly bound thermostats default to Observe / Shadow mode first (E7).\n\n{zones}\n\nStored zone groups replace the one-zone or two-zone choice. Remove them all to go back to it.",
+        "data": {
+          "zone_pick": "What next?",
+          "after_save": "After saving"
+        },
+        "data_description": {
+          "zone_pick": "Pick a zone to edit, add a new one, save all zones, or remove them all.",
+          "after_save": "Saving writes through immediately; this chooses where the dialog goes next."
+        }
+      },
+      "zone_group": {
+        "title": "One zone",
+        "description": "{control_note}",
+        "data": {
+          "zone_label": "Zone name",
+          "zone_rooms": "Rooms in this zone",
+          "zone_emitter": "Emitter type",
+          "zone_area_m2": "Floor area",
+          "zone_loss_factor": "Relative heat loss",
+          "zone_day_c": "Day target temperature",
+          "zone_night_c": "Night target temperature",
+          "zone_sensor": "Room temperature sensor",
+          "zone_bypasses_valve": "Bypass loop (bypasses mixing valve)",
+          "zone_climate": "Room thermostat (climate entity)",
+          "zone_valve": "Valve actuator (number or switch)",
+          "zone_control_mode": "Control mode",
+          "zone_min_flow_share_pct": "Share of pump minimum flow",
+          "zone_graduate_live": "Confirm graduation to Live mode",
+          "zone_split": "Split into single-room groups",
+          "zone_remove": "Remove this zone"
+        },
+        "data_description": {
+          "zone_label": "A short name shown on the card and in diagnostics (redacted when exported).",
+          "zone_rooms": "Pick one room to enable thermostat binding, or multiple rooms for a passive shared zone.",
+          "zone_emitter": "Radiators respond fast; heated slabs store heat. None means warmed only by neighbouring rooms.",
+          "zone_area_m2": "Only the ratios between zones matter, so estimates are fine.",
+          "zone_loss_factor": "1.0 is average; higher for exposed corners or older windows.",
+          "zone_day_c": "Leave empty to follow the house daytime target.",
+          "zone_night_c": "Leave empty to follow the house night-time target.",
+          "zone_sensor": "Optional dedicated temperature sensor for this room.",
+          "zone_bypasses_valve": "Declare this circuit as an always-open bypass loop outside the mixing valve (refused when a wood tank is configured).",
+          "zone_climate": "Preferred thermostat for C3-safe ceiling control. Defaults to the room entity when it is a climate entity.",
+          "zone_valve": "Stored as Observe / Shadow only until fail-open valve policy is approved (C3).",
+          "zone_control_mode": "Defaults to Observe / Shadow (never writes). Live mode writes ceilings only for 1-room groups passing E8 and C9.",
+          "zone_min_flow_share_pct": "Required on unvalved houses without a bypass loop (C9). Without a share or bypass, live control stays paused.",
+          "zone_graduate_live": "Acknowledge graduating from Observe / Shadow (E7: 7 of 10 shadow days recommended) to active Live writes.",
+          "zone_split": "Splits this multi-room group into 1-room groups; the first room keeps the existing group id and history.",
+          "zone_remove": "Delete this zone from the draft (nothing is stored until you save)."
+        }
       }
     },
     "error": {
@@ -2258,7 +2384,26 @@
       "assistant_ai_task_unavailable": "No AI Task entity that can generate data is available. Choose another entity or use the copy-and-paste assistant.",
       "assistant_ai_task_failed": "The AI Task entity did not return a usable answer within 60 seconds. Try again, or use the copy-and-paste assistant.",
       "assistant_no_source": "Paste the assistant's reply or choose an AI Task entity, then submit.",
-      "combi_store_max_below_dhw": "The buffer tank maximum temperature cannot be below the hot-water set-point on a combi store."
+      "combi_store_max_below_dhw": "The buffer tank maximum temperature cannot be below the hot-water set-point on a combi store.",
+      "zone_groups_refused": "These zone groups could not be saved. Check duplicate entities, bypass rooms beside a wood tank, and comfort ranges.",
+      "zone_label_needed": "Enter a name for this zone.",
+      "zone_label_too_long": "Use at most 40 characters for the zone name.",
+      "zone_label_taken": "Another zone already uses this name.",
+      "zone_room_taken": "One of those rooms is already assigned to another zone.",
+      "zone_target_needed": "A zone without an emitter needs its own daytime target temperature.",
+      "zone_night_needs_day": "Set a daytime target before setting a night-time target.",
+      "zone_night_above_day": "The night-time target cannot be above the daytime target.",
+      "zone_bypass_wood_tank": "A bypass loop cannot be declared when a wood tank is configured.",
+      "zone_flow_share_range": "Minimum flow share must be between 0 and 100 %.",
+      "zone_climate_forbidden": "That entity is controlled by the heat pump or valve and cannot be used as a room thermostat.",
+      "zone_climate_taken": "Another zone already uses that thermostat.",
+      "zone_climate_needed": "Select a room thermostat (climate entity) for Live mode.",
+      "zone_valve_forbidden": "That entity is controlled by the heat pump or valve and cannot be used as a room actuator.",
+      "zone_valve_taken": "Another zone already uses that valve actuator.",
+      "multi_room_group": "Split this group into 1-room groups before enabling Live control.",
+      "throttled_valve": "Live room control is gated behind a throttling mixing valve (E8). Keep Observe / Shadow mode.",
+      "no_flow_share": "Set a minimum flow share above 0 % or declare a bypass loop before enabling Live control (C9).",
+      "zone_graduate_confirm": "Tick the graduation confirmation box to switch from Observe / Shadow to Live mode (E7)."
     },
     "abort": {
       "already_configured": "Another entry already uses this price source with these entities, so nothing was saved. Change that entry, or choose other entities here.",
@@ -2482,6 +2627,19 @@
         "layered": "Yes, hot water on top and heating water below",
         "uniform": "No clear difference",
         "tank_in_tank": "It is a tank in tank: a smaller hot-water tank inside the larger one"
+      }
+    },
+    "zone_emitter": {
+      "options": {
+        "direct": "Radiators",
+        "slab": "Heated floor slab",
+        "none": "No emitter"
+      }
+    },
+    "zone_control_mode": {
+      "options": {
+        "monitor": "Observe / Shadow (no writes)",
+        "climate": "Live (let optimizer set ceiling)"
       }
     }
   },

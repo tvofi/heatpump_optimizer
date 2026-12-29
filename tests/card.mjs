@@ -14930,7 +14930,7 @@ check("without an indoor reading the corner now label is absent",
   // Every `act` branch the card's source can dispatch, by name.
   const ACTS = ["assign", "apply_dhw", "apply_valve", "try_degree", "adopt_refit",
     "restore_snapshot", "show_entities", "open_options", "dismiss_feedback", "diagnostics", "debug_start",
-    "add", "remove"];
+    "pick_zone_chart", "add", "remove"];
   const srcActs = [...new Set([...cardSrc.matchAll(/\bact\s*===\s*"([a-z_]+)"/g)].map((m) => m[1])
     .concat([...cardSrc.matchAll(/data-act="([a-z_]+)"/g)].map((m) => m[1])))].sort();
   const sourceOnly = srcActs.filter((a) => !ACTS.includes(a));
@@ -14952,6 +14952,11 @@ check("without an indoor reading the corner now label is absent",
     // render the page a source line calls from. With hot water, as the plan
     // it renders has a hot-water channel whose lane the slot menu presses.
     s[DEFAULT_SPACE].attributes.setup_topology = setupTopo({ dhw: true });
+    s[DEFAULT_SPACE].attributes.zones = [{
+      group_id: "living", label: "Living", temp_c: 21.0,
+      control: { state: "planned", mode: "live", wanted_c: 21.0, ceiling_c: 21.5,
+        ceiling_schedule: [{ t: "2026-01-01T00:00:00Z", v: 21.5 }, { t: "2026-01-01T01:00:00Z", v: 22.0 }] },
+    }];
     return s;
   };
   // The registry lookup the card makes for its own config entry; real HA
@@ -20663,6 +20668,56 @@ const cardOwner = (name) => { try { return fn(name); } catch (_) { return () => 
 
   const house = fn("processZones")({ parts: ["zone", "buffer", "zone"].map((kind, id) => ({ kind, id })) }).map((p) => p.id).join();
   check("a plant's zones keep the order they are piped in", house === "0,2", house);
+
+  // R13-NZONE-P6b: per-room control strings (6 languages), 4 states, null control, stepped ceiling line
+  const langs = ["en", "sv", "de", "fi", "nb", "da"];
+  const roomKeys = Object.keys(fn("STRINGS.en")).filter((k) => k.startsWith("rooms.")).sort();
+  const missingRoomKeys = langs.flatMap((l) => roomKeys.filter((k) => !fn(`STRINGS.${l}`)[k]).map((k) => `${l}:${k}`));
+  const reasonCodes = [
+    "not_selected", "unsuitable", "short_history", "too_little_history", "collinear",
+    "minimum_flow", "no_flow_share", "pump_not_driven", "no_gain", "throttled_valve",
+    "cooling", "multi_room_group", "monitor_only", "silent", "off",
+  ];
+  const missingReasons = reasonCodes.filter((r) => !fn("STRINGS.en")[`rooms.reason_${r}`]);
+  check("R13-NZONE-P6b: all 6 languages define every rooms.* key and reason code",
+    roomKeys.length >= 30 && missingRoomKeys.length === 0 && missingReasons.length === 0,
+    `missingKeys=${missingRoomKeys.join(",")} missingReasons=${missingReasons.join(",")}`);
+
+  const baseNoZones = build(slotStates);
+  baseNoZones._onCardClick({});
+  baseNoZones.dialog.page = "health";
+  baseNoZones._render();
+  check("R13-NZONE-P6b null control: house without controlled zones renders no .zone-control block",
+    !html(baseNoZones).includes("zone-control"));
+
+  const zStates = structuredClone(slotStates);
+  const t0 = Date.parse(plan.space_plan.forecast[0].t);
+  zStates[DEFAULT_SPACE].attributes.zones = [
+    { group_id: "living", label: "Living", temp_c: 21.1, bypasses_valve: true,
+      control: { state: "planned", mode: "live", wanted_c: 21.0, ceiling_c: 21.5,
+        ceiling_schedule: [{ t: new Date(t0).toISOString(), v: 21.5 }, { t: new Date(t0 + 3600000).toISOString(), v: 22.0 }] } },
+    { group_id: "study", label: "Study", temp_c: 20.4,
+      control: { state: "watching", mode: "shadow", reason: "no_gain", days: 4, window_days: 10, wanted_c: 20.5 } },
+    { group_id: "bed", label: "Bedroom", temp_c: 19.6,
+      control: { state: "person", mode: "live", wanted_c: 22.0, command_c: 22.0, person_until: new Date(t0 + 7200000).toISOString() } },
+    { group_id: "bath", label: "Bath", temp_c: 21.8,
+      control: { state: "paused", mode: "monitor_only", reason: "silent", wanted_c: 22.0 } },
+  ];
+  const zCard = build(zStates);
+  zCard._onCardClick({});
+  zCard.dialog.page = "health";
+  zCard._render();
+  const zHtml = html(zCard);
+  check("R13-NZONE-P6b: Health tab renders all 4 room states, bypass badge, shadow days, and monitor mode",
+    zHtml.includes('data-zone-count="4"') && zHtml.includes('data-state="planned"')
+    && zHtml.includes('data-state="watching"') && zHtml.includes('data-state="person"')
+    && zHtml.includes('data-state="paused"') && zHtml.includes("4/10 days")
+    && zHtml.includes("Bypass") && zHtml.includes('data-mode="monitor_only"'));
+  zCard._pickedZone = "living";
+  zCard.dialog.page = "plan";
+  zCard._render();
+  check("R13-NZONE-P6b: picking a room draws its stepped ceiling overlay path on the Plan chart",
+    html(zCard).includes('class="zone-ceiling" data-zone="living"'));
 }
 
 console.log(fails ? `\n${fails} CARD CHECK(S) FAILED` : "\nALL CARD CHECKS PASSED");

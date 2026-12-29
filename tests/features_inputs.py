@@ -5367,11 +5367,22 @@ _ZG_REFUSED = {
     "a peer that is no id": (_zg_with(adjacency=[["The attic", 0.1]]), "adjacency holds something"),
     "a key this version does not know": (_zg_with(1, floor=2), "zone group attic: unknown floor"),
     "an unknown key that holds a mapping": (_zg_with(1, floor={"n": 2}), "zone group attic: unknown floor"),
-    "a non-mapping actuation slot": (_zg_with(actuation_slot="monitor"), "actuation_slot is not a mapping"),
-    "an unknown actuation slot key": (_zg_with(actuation_slot={"control_mode": "monitor", "bogus": 1}), "actuation_slot: unknown bogus"),
-    "an invalid actuation mode": (_zg_with(actuation_slot={"control_mode": "auto"}), "actuation_slot.control_mode"),
+    "an actuation slot that is not a mapping": (_zg_with(actuation_slot="monitor"), "actuation_slot is not a mapping"),
+    "an unknown key inside actuation_slot": (_zg_with(actuation_slot={"bogus": 1}), "actuation_slot: unknown bogus"),
+    "an invalid actuation_slot control_mode": (_zg_with(actuation_slot={"control_mode": "auto"}), "control_mode is none of"),
+    "a non-climate actuation_slot climate_entity": (_zg_with(actuation_slot={"climate_entity": "sensor.bath"}), "climate_entity is none of"),
+    "a non-number/switch actuation_slot valve_entity": (_zg_with(actuation_slot={"valve_entity": "climate.bath"}), "valve_entity is none of"),
     "a min_flow_share above 1": (_zg_with(actuation_slot={"min_flow_share": 1.1}), "min_flow_share is outside 0 to 1"),
-    "an override hold below 120 min": (_zg_with(actuation_slot={"override_hold_minutes": 60}), "override_hold_minutes"),
+    "a min_setpoint_c at max_setpoint_c": (_zg_with(actuation_slot={"min_setpoint_c": 22.0, "max_setpoint_c": 22.0}), "min_setpoint_c is not below"),
+    "a step_c of 0": (_zg_with(actuation_slot={"step_c": 0.0}), "step_c and trv_proportional_band_k"),
+    "a negative deadband_c": (_zg_with(actuation_slot={"deadband_c": -0.1}), "deadband_c is below 0"),
+    "an override_hold_minutes below 120": (_zg_with(actuation_slot={"override_hold_minutes": 60}), "override_hold_minutes is below 120"),
+    "a boolean override_hold_minutes": (_zg_with(actuation_slot={"override_hold_minutes": True}), "override_hold_minutes is below 120"),
+    "a duplicate climate_entity across groups": (
+        [{**_zg_house()[0], "actuation_slot": {"climate_entity": "climate.a"}},
+         {**_zg_house()[1], "actuation_slot": {"climate_entity": "climate.a"}}],
+        "actuation_slot.climate_entity is bound to two groups",
+    ),
 }
 _zg_wrong = {name: got for name, (payload, words) in _ZG_REFUSED.items() if words not in (got := _zg_error(payload))}
 R.check("the reader refuses each payload one step outside a rule, naming the rule", not _zg_wrong, str(_zg_wrong))
@@ -5384,10 +5395,14 @@ _zg_admitted = {name: got for name, payload in {
     "a night at the minimum and a day at the maximum": _zg_with(comfort_night_c=20.0, comfort_day_c=24.0),
     "a null optional field": _zg_with(sensor_entity=None, comfort_min_c=None, actuation_slot=None),
     "a conductance of 0": _zg_with(adjacency=[["attic", 0.0]]),
-    "a partial monitor actuation slot": _zg_with(actuation_slot={"control_mode": "monitor"}),
-    "a valve actuation slot preserved": _zg_with(actuation_slot={"valve_entity": "number.v1", "control_mode": "valve", "min_flow_share": 0.25}),
+    "a monitor actuation slot omitting defaults": _zg_with(actuation_slot={"control_mode": "monitor", "climate_entity": "climate.bath"}),
+    "a stored valve actuation slot": _zg_with(actuation_slot={"control_mode": "valve", "valve_entity": "number.bath_valve", "min_flow_share": 0.25}),
 }.items() if (got := _zg_error(payload))}
 R.check("null control: the same payloads on the rules' own edges are admitted", not _zg_admitted, str(_zg_admitted))
+R.check(
+    "actuation_slot None is omitted from serialized Stage A payloads",
+    "actuation_slot" not in _zg.serialize_zone_groups([_zg.ZoneGroupSpec(group_id="a", label="A")])[0],
+)
 R.check("the most groups is the most room thermometers", _zg.ZONE_GROUPS_MAX == _zg_rooms.ROOMS_MAX,
         f"{_zg.ZONE_GROUPS_MAX} against {_zg_rooms.ROOMS_MAX}")
 
