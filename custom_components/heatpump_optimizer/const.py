@@ -798,6 +798,7 @@ HEAT_CURVE_TARGET_KINDS: Final = (HEAT_CURVE_KIND_OFFSET, HEAT_CURVE_KIND_PERSIS
 # Temperature settings
 CONF_TARGET_TEMP: Final = "target_temperature"
 CONF_MIN_TEMP: Final = "min_temperature"
+CONF_NIGHT_MIN_OFFSET: Final = "night_min_offset"  # K under min_temperature at night
 CONF_MAX_TEMP: Final = "max_temperature"
 CONF_COMFORT_TEMP_DAY: Final = "comfort_temp_day"
 CONF_COMFORT_TEMP_NIGHT: Final = "comfort_temp_night"
@@ -921,9 +922,6 @@ FLOW_LIMIT_C_MIN: Final = 30.0
 #: supply-over-return spread a supply target is anchored at.
 CONF_FLOW_MIN_LIFT_K: Final = "flow_min_lift_k"
 DEFAULT_FLOW_MIN_LIFT_K: Final = 5.0
-#: Close the water set-point on measured power (R10-WATER-SETPOINT-FEEDBACK):
-#: on by default, as tvofi ruled (2026-11-09) for an install with a water
-#: unit and a power meter, the only installs it acts on.
 #: Frost hold (``frost_hold``): on an install with a power switch, an idle
 #: step below this outdoor temperature, or with no outdoor reading, keeps the
 #: pump on instead of switching it off, so it can defrost and protect itself.
@@ -932,6 +930,9 @@ CONF_FROST_HOLD: Final = "frost_hold"
 DEFAULT_FROST_HOLD: Final = True
 CONF_FROST_HOLD_BELOW_C: Final = "frost_hold_below_c"
 DEFAULT_FROST_HOLD_BELOW_C: Final = 2.0
+#: Close the water set-point on measured power (R10-WATER-SETPOINT-FEEDBACK):
+#: on by default, as tvofi ruled (2026-11-09) for an install with a water
+#: unit and a power meter, the only installs it acts on.
 CONF_SPACE_SETPOINT_POWER_FEEDBACK: Final = "space_setpoint_power_feedback"
 DEFAULT_SPACE_SETPOINT_POWER_FEEDBACK: Final = True
 #: The controller's own lower and upper limit on the water set-point it is
@@ -1462,6 +1463,7 @@ CONF_COMFORT_WEIGHT: Final = "comfort_weight"
 DEFAULT_TARGET_TEMP: Final = 21.0
 DEFAULT_MIN_TEMP: Final = 19.0
 DEFAULT_MAX_TEMP: Final = 23.0
+DEFAULT_NIGHT_MIN_OFFSET: Final = 0.5  # K
 DEFAULT_COMFORT_TEMP_DAY: Final = 21.0
 DEFAULT_COMFORT_TEMP_NIGHT: Final = 19.5
 #: The day/night comfort selectors' own range. The cross-field rules in
@@ -1713,7 +1715,7 @@ LOWER_FLOOR_LOSS_RATIO_MAX: Final = 3.0
 # scale at span close alone, so it mixes nothing.
 HEAT_LOSS_BASES: Final = ("commanded", "metered", "measured_heat")
 #: The heat-loss learners by their store key: what the one void path
-#: (``_void_heat_loss_learners``) resets and the reset action's ``learners`` offers.
+#: (``ThermalLearning._void``) resets and the reset action's ``learners`` offers.
 HEAT_LOSS_LEARNERS: Final = ("house_heat_loss_scale", "lower_floor_loss_ratio")
 #: A factory reset's scopes (R10-FACTORY-RESET), the service's ``scope`` and the
 #: options step's choice: the settings, every learned store, or both.
@@ -1841,8 +1843,8 @@ SOLVING_MODES: Final = (MODE_AUTO, MODE_ECONOMY)
 OPTIMIZATION_MODE_STATES: Final = OPERATION_MODES
 
 #: Heat Pump Action publishes ``current_action["mode"]``.
-#: tests/entities.py derives this set from the producers in optimizer.py,
-#: coordinator.py and sysid.py, so a new mode fails there first.
+#: tests/entities.py derives this set from optimizer.py, coordinator.py,
+#: sysid.py, boost.py and manual_plan.py, so a new mode fails there first.
 HEAT_PUMP_ACTION_STATES: Final = (
     "boost", "comfort", "eco", "hot_water", "idle", "normal", "off", "pre_heat",
     "system_identification",

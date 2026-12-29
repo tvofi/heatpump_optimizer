@@ -1725,18 +1725,18 @@ async def apply(coord: Any, now: datetime | None = None) -> None:
 
 async def _arbitrate(coord: Any, held: ArbiterState, inp: ArbiterInputs, mode: str, now: datetime,
                      faulted: bool = False) -> None:
+    rec = duty_switch.record_for(coord)
     if not _controls(inp):
-        # Off writes nothing here: off_restore writes ROW and CONSUMER back at the mode
-        # change and from the cycle until they land (tvofi, 2026-11-15); what is left
-        # of the record is dropped here.
+        # Off writes nothing here: off_restore writes ROW and CONSUMER back at the mode change and
+        # from the cycle until they land (tvofi, 2026-11-15); the rest of the record is dropped here.
         if held.written or held.retry or held.space_before is not None:
             # A pending retry dies with control, and so does its warning.
             held.forget()
             issues.clear_issue(coord.hass, ISSUE_IGNORED, inp.entry_id)
             await _persist(coord)
         if inp.mode == MODE_OFF:
+            duty_switch.drop_run(rec, False)
             return
-    rec = duty_switch.record_for(coord)
     booked, inp = inp, _effective(rec, boost.held_for(coord), inp, now) if mode == DUTY_CONTROL else inp
     await duty_switch.note_pass(rec, now, _switch_context(boost.held_for(coord), held, inp, now))
     commands = mode == DUTY_CONTROL and not _pump_off(inp, held) and not _fault_stands(inp, held, faulted)

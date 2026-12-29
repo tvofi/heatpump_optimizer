@@ -286,7 +286,8 @@ _RECORDS: WeakKeyDictionary[Any, EmitterEvidence] = WeakKeyDictionary()
 
 
 def record_of(owner: Any) -> EmitterEvidence:
-    """``owner``'s (a coordinator's) evidence, made on first use."""
+    """``owner``'s (a coordinator's or learner's) evidence, made on first use."""
+    owner = getattr(owner, "_learned", owner)
     return _RECORDS.setdefault(owner, EmitterEvidence())
 
 

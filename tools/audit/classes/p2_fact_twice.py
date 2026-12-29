@@ -685,7 +685,10 @@ def control(root: Path):
         shutil.rmtree(tmp)
     missed = 0
     planted = {p[0] for p in PLANTS}
+    moved = (root / PKG_REL / "thermal_learning.py").exists()
     for fid, fam, file, sym in JUDGED:
+        if moved and sym == "_fold_capacity_envelope":
+            file, sym = "thermal_learning.py", "_fold_capacity"
         hit = [s for s in seams if s["family"] == fam and s["bad"] and s["file"].endswith("/" + file) and sym in s["symbol"]]
         print(f"CONTROL {fid} {fam} {file}:{sym or '*'} {'found' if hit else 'MISSED'}"
               f"{' (re-planted)' if fid in planted else ''}" + (f" line {hit[0]['line']}" if hit else ""))

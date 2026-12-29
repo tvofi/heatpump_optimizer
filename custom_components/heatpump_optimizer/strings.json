@@ -71,6 +71,7 @@
         "data": {
           "target_temperature": "Target indoor temperature",
           "min_temperature": "Coldest acceptable temperature",
+          "night_min_offset": "Allowed drop below the minimum at night",
           "max_temperature": "Warmest acceptable temperature",
           "comfort_temp_day": "Daytime comfort temperature",
           "comfort_temp_night": "Night-time comfort temperature",
@@ -79,7 +80,8 @@
         },
         "data_description": {
           "target_temperature": "The house's reference temperature: the thermostat (climate) entity shows and sets it. The plan itself aims for the daytime and night-time comfort temperatures below and only drifts away from them to avoid expensive hours. It has to sit between the coldest and warmest acceptable temperatures.",
-          "min_temperature": "The coldest the plan will take the house in the daytime; at night the limit is 0.5 K lower. The Economy optimization mode lowers it by a further 1.5 K, and a detected open window by 1 K when Ease heating while a window is open is on, never below 15 °C. A strongly priced bound rather than a hard constraint — a hard one would leave a cold morning the pump cannot heat through with no plan at all — but breaching it costs far more than the electricity saved, at prices a couple of orders of magnitude beyond real ones, so the plan holds above it. A wider gap to the comfort temperatures means more room to save.",
+          "min_temperature": "The coldest the plan will take the house in the daytime; at night the limit is lower by the allowed night-time drop (0.5 K unless changed). The Economy optimization mode lowers it by a further 1.5 K, and a detected open window by 1 K when Ease heating while a window is open is on, never below 15 °C. A strongly priced bound rather than a hard constraint — a hard one would leave a cold morning the pump cannot heat through with no plan at all — but breaching it costs far more than the electricity saved, at prices a couple of orders of magnitude beyond real ones, so the plan holds above it. A wider gap to the comfort temperatures means more room to save.",
+          "night_min_offset": "How much colder than the coldest acceptable temperature the house may get at night. The night-time comfort temperature is what the plan aims for; this is how far it may fall. 0 keeps the minimum at night too.",
           "max_temperature": "The warmest the plan will pre-heat the house to during cheap hours. Priced less firmly than the minimum: the plan may go slightly over it when that heat is worth more later (measured up to 0.18 K at the default comfort weight). A limit, never a target: the plan aims for the daytime and night-time comfort temperatures and only comes near this when cheap hours make storing heat worth it. It cannot hold back heat the house gets for free, so a sunny summer room may still drift above it.",
           "comfort_temp_day": "Preferred temperature during waking hours.",
           "comfort_temp_night": "Preferred temperature overnight. Setting this a degree or two lower saves money and usually improves sleep.",
@@ -452,8 +454,9 @@
       "min_above_target": "The minimum temperature is above the target temperature.",
       "max_below_target": "The maximum temperature is below the target temperature.",
       "night_above_day": "The night temperature is above the day temperature.",
+      "night_below_limit": "The night temperature is below what the house may fall to at night.",
       "day_window_empty": "The day would end at or before it starts, leaving no daytime period at all.",
-      "comfort_outside_band": "Day and night comfort temperatures must sit inside the comfort band",
+      "comfort_outside_band": "The day comfort temperature must sit inside the comfort band, and the night one must not be above it",
       "min_power_above_max": "The heat pump's minimum power is above its maximum power.",
       "stored_value_out_of_range": "Outside the range this normally accepts: {refused_fields}. The range was widened so the page can still be saved — check the value, and correct it if it looks wrong.",
       "flow_target_needs_two_zone": "\"Flow temperature\" derives from the two-zone building model's own flow curve, which this entry does not have configured. Configure the two-zone model first, or leave this at \"Indoor temperature\".",
@@ -543,6 +546,9 @@
     },
     "comfort_band_night_above_day": {
       "message": "A night-time comfort temperature of {night} °C is above the {day} °C daytime one. Contradictions in total: {count}."
+    },
+    "comfort_band_night_below_limit": {
+      "message": "A night-time comfort temperature of {night} °C is below the {limit} °C the house may fall to at night. Contradictions in total: {count}."
     },
     "comfort_band_day_window_empty": {
       "message": "The heating day would start at {start}:00 and end at {end}:00, leaving no daytime period at all. Contradictions in total: {count}."
@@ -913,7 +919,7 @@
               "frost_hold": "On by default; acts only where a heat-pump power switch is configured. On an idle step below the threshold below, or while the outdoor reading is stale or missing (with no outdoor sensor: the weather forecast), the power switch is left on, and switched back on if it reads off, so the pump can defrost and protect itself; it is switched off again once the reading is 1 K above the threshold. With Pump duty control at Control the space set-point is held at the pump's own minimum; otherwise the pump runs on its own curve while held, which can use energy the plan does not price, and learning pauses for those runs (for the whole hold without a power sensor). Turn it off to keep switching the pump off on idle steps. Warning: with it off, the pump can stay off for hours in freezing weather, and the heat pump and water-filled pipework can freeze.",
               "frost_hold_below_c": "The outdoor temperature below which an idle step keeps the pump on. +2 °C by default.",
               "space_setpoint_power_feedback": "On by default. Acts only with Pump duty control at Control, a Flow or Return temperature unit and a heat-pump power sensor; otherwise nothing changes. While running, the water set-point is held at the controlled temperature (return on Return, supply on Flow; unread supply turns the loop off) plus an in-memory sensor offset (within ±1.5 K) plus 1 K per kW the measured draw is under the planned level (floored at 10 % above minimum power, summed with hot water on a split two-leg step), bounded at 0.3 K below that temperature and by the ceiling/controller limits. A stopped pump asks for the start lift for 5 minutes before falling back to the open-loop value. Off, the set-point follows the planned power alone: the inlet plus the lift at the lowest power, rising to the heating flow ceiling at full power. Requirements on the controller: its heating hysteresis at most the lift (0.5 K on a Luxtronik, for example), or a stopped compressor is not started; its minimum return target below the heating-season return; its integration polling it at least every 10 minutes, and restoring its heating mode after a controller restart, since a controller can drop what was set when it goes unread (a Luxtronik Smart Home Interface, for one, drops every set value after 600 s without access); and no second tool writing the same registers (a Luxtronik, for one, then silently discards writes).",
-              "space_setpoint_low_limit_entity": "Optional. A temperature sensor that reports the lowest value the controller accepts for the set-point entity above (for example a Luxtronik through ha-luxtronik-shi: \"Temperature: return target minimum\", input 10104). With it, Follow the planned power never sends a value below it, instead of finding the limit when the controller cuts a write. Also used by Frost hold (raising the held space set-point to this floor).",
+              "space_setpoint_low_limit_entity": "Optional. A temperature sensor that reports the lowest value the controller accepts for the set-point entity above (for example a Luxtronik through ha-luxtronik-shi: \"Temperature: return target minimum\", input 10104). With it, Follow the planned power stays at or above it while running and raises the stopped start-hold lift to it without going above the open-loop value, instead of finding the limit when the controller cuts a write. Also used by Frost hold (raising the held space set-point to this floor).",
               "space_setpoint_high_limit_entity": "Optional. A temperature sensor that reports the highest value the controller accepts for the set-point entity above (for example a Luxtronik through ha-luxtronik-shi: \"Temperature: return limit\", input 10103). No space water set-point above it is written: Follow the planned power, a boost and every heating step stay under it, instead of finding the limit when the controller cuts a write. With a maximum set-point typed below as well, the lower of the two applies; left empty, nothing changes.",
               "space_setpoint_high_limit_c": "Optional. The highest value the pump accepts for the set-point entity above, where that is lower than the entity's own maximum. No space water set-point above it is written, a boost's included. With a maximum set-point sensor as well, the lower of the two applies. Left empty, the entity's own maximum applies."
             }
@@ -952,11 +958,13 @@
             "data": {
               "max_temperature": "Warmest acceptable temperature",
               "min_temperature": "Coldest acceptable temperature",
+              "night_min_offset": "Allowed drop below the minimum at night",
               "target_temperature": "Target indoor temperature"
             },
             "data_description": {
               "max_temperature": "The warmest the plan will pre-heat the house to during cheap hours. Priced less firmly than the minimum: the plan may go slightly over it when that heat is worth more later (measured up to 0.18 K at the default comfort weight). A limit, never a target: the plan aims for the daytime and night-time comfort temperatures and only comes near this when cheap hours make storing heat worth it. It cannot hold back heat the house gets for free, so a sunny summer room may still drift above it.",
-              "min_temperature": "The coldest the plan will take the house in the daytime; at night the limit is 0.5 K lower. The Economy optimization mode lowers it by a further 1.5 K, and a detected open window by 1 K when Ease heating while a window is open is on, never below 15 °C. A strongly priced bound rather than a hard constraint — a hard one would leave a cold morning the pump cannot heat through with no plan at all — but breaching it costs far more than the electricity saved, at prices a couple of orders of magnitude beyond real ones, so the plan holds above it. A wider gap to the comfort temperatures means more room to save.",
+              "min_temperature": "The coldest the plan will take the house in the daytime; at night the limit is lower by the allowed night-time drop (0.5 K unless changed). The Economy optimization mode lowers it by a further 1.5 K, and a detected open window by 1 K when Ease heating while a window is open is on, never below 15 °C. A strongly priced bound rather than a hard constraint — a hard one would leave a cold morning the pump cannot heat through with no plan at all — but breaching it costs far more than the electricity saved, at prices a couple of orders of magnitude beyond real ones, so the plan holds above it. A wider gap to the comfort temperatures means more room to save.",
+              "night_min_offset": "How much colder than the coldest acceptable temperature the house may get at night. The night-time comfort temperature is what the plan aims for; this is how far it may fall. 0 keeps the minimum at night too.",
               "target_temperature": "The house's reference temperature: the thermostat (climate) entity shows and sets it. The plan itself aims for the daytime and night-time comfort temperatures below and only drifts away from them to avoid expensive hours. It has to sit between the coldest and warmest acceptable temperatures."
             }
           },
@@ -1383,7 +1391,7 @@
       },
       "building_preset": {
         "title": "Building type and emitters",
-        "description": "Describe the building — what it is built from, roughly when it was built, its foundation, heated area and how each floor is heated — and the thermal model's numbers are worked out for you. These are starting values only — the self-learning model refines them from how your house actually behaves, so they do not have to be exact. Leave this off if you have real values from an energy declaration and prefer to enter them directly on the thermal model page.",
+        "description": "Describe the building — what it is built from, roughly when it was built, its foundation, heated area and how each floor is heated — and the thermal model's numbers are worked out for you. These are starting values only — the self-learning model refines them from how your house actually behaves, so they do not have to be exact. Leave this off if you have real values from an energy declaration and prefer to enter them directly on the thermal model page.\n\n{learned_note}",
         "data": {
           "after_save": "After saving"
         },
@@ -1429,16 +1437,16 @@
             },
             "data_description": {
               "rain_heat_loss_multiplier": "Extra heat loss while it is raining. 1.0 means rain makes no difference.",
-              "solar_heat_gain_coefficient": "0.6 is typical for modern triple glazing. Higher means more free heat on sunny days.",
+              "solar_heat_gain_coefficient": "0.6 is typical for modern triple glazing. Higher means more free heat on sunny days. When solar aperture learning is on, changing it restarts the learned solar factor from the new value.",
               "wind_sensitivity_factor": "How much extra heat the house loses per m/s of wind. Raise it if the house noticeably cools down on windy days, so the optimizer pre-heats beforehand.",
-              "window_area": "Square metres of glazing that gets direct sun. Used to predict free solar heating."
+              "window_area": "Square metres of glazing that gets direct sun. Used to predict free solar heating. When solar aperture learning is on, changing it restarts the learned solar factor from the new value."
             }
           }
         }
       },
       "thermal_model": {
         "title": "Thermal model (expert)",
-        "description": "The raw numbers behind the thermal model, otherwise only asked during setup. A field left empty keeps its current value and is never saved, so a single-zone house stays single-zone. The two-zone values are on the Two-zone model page: with Two-zone model set to Automatic, saving a zone value turns the two-zone model on, and On or Off forces it either way.\n\n{preset_warning}",
+        "description": "The raw numbers behind the thermal model, otherwise only asked during setup. A field left empty keeps its current value and is never saved, so a single-zone house stays single-zone. The two-zone values are on the Two-zone model page: with Two-zone model set to Automatic, saving a zone value turns the two-zone model on, and On or Off forces it either way.\n\n{preset_warning}\n\n{learned_note}",
         "data": {
           "house_thermal_mass": "House thermal mass (kWh/°C)",
           "house_heat_loss_coefficient": "Heat loss coefficient (kW/°C)",
@@ -1457,10 +1465,10 @@
         },
         "data_description": {
           "house_thermal_mass": "How much heat the room air, furnishings and light fabric store per degree — roughly 0.02 kWh/°C per m² of heated area for a timber house, 0.05 or more for stone. In a floor-heated house the heavy floor and heated slab are counted separately under Slab floor thermal mass, so this figure alone is not the whole building. In a one-zone radiator house the heavy floor is added to this figure instead, because the radiator circuit itself holds almost no heat. A two-zone house sets each floor's mass on the Two-zone model page instead, so this field is offered for one zone only.",
-          "house_heat_loss_coefficient": "How fast the house loses heat per degree of difference to outside. Multiply by the indoor-outdoor gap to get the heating power needed: 0.25 kW/°C at 20 degrees difference means about 5 kW.",
+          "house_heat_loss_coefficient": "How fast the house loses heat per degree of difference to outside. Multiply by the indoor-outdoor gap to get the heating power needed: 0.25 kW/°C at 20 degrees difference means about 5 kW. Changing it re-anchors the learned heat-loss factor by collected evidence (trusting the new value with no evidence, keeping the measured loss as evidence accumulates), here and in set_thermal_parameters.",
           "slab_thermal_mass": "Heat stored per degree in whatever the heat is delivered through: the concrete slab of a floor-heated house — the buffer that lets the floor be switched off during price peaks — or, with radiators, the water and steel of the radiator circuit, which is far smaller. A radiator house of 100 m² lands near 0.2 kWh/°C, a heated slab of the same size near 10.",
           "slab_heat_transfer": "How quickly heat moves from that store into the room. Lower values mean a slow, sluggish floor that has to be charged further in advance. A radiator circuit is faster even though its value is lower, because it holds far less heat: about 0.2 for 100 m², against about 1 for a floor of the same size.",
-          "heat_pump_cop_nominal": "Units of heat produced per unit of electricity under normal conditions. Check the data sheet; 3 to 4 is typical for air-to-water, 4 to 5 for ground source.",
+          "heat_pump_cop_nominal": "Units of heat produced per unit of electricity under normal conditions. Check the data sheet; 3 to 4 is typical for air-to-water, 4 to 5 for ground source. Without a COP map, changing it restarts the learned COP factor from the new value.",
           "heat_pump_max_power": "Electrical input at full output. Caps how much cheap electricity can be stored per hour.",
           "heat_pump_min_power": "Lowest electrical input the pump can run at without cycling on and off.",
           "heat_pump_max_outlet_temp": "The hottest water the pump delivers. A hot-water charge slows as the tank nears it and stops there; leave empty if unknown.",
@@ -1741,7 +1749,7 @@
       },
       "hot_water_tank": {
         "title": "Hot water tank and inlet",
-        "description": "Tank size, cold-water inlet and advanced DHW learning.",
+        "description": "Tank size, cold-water inlet and advanced DHW learning.\n\n{learned_note}",
         "data": {
           "after_save": "After saving"
         },
@@ -1760,7 +1768,7 @@
             "data_description": {
               "dhw_cooling_rate": "How fast the tank cools when nobody uses hot water, measured at 45 °C in a 20 °C room. This is only a starting point: the integration measures your tank's actual cooling and refines it automatically. A tank that holds heat well can be charged further ahead of time, so more of the heating lands in cheap hours. Changing it restarts the learning from the new value.",
               "dhw_daily_consumption": "Roughly how many litres of hot water your household uses per day. Used to work out how much to store before each period.",
-              "dhw_tank_volume": "Litres. A larger tank stores more cheap electricity and can skip more expensive hours.",
+              "dhw_tank_volume": "Litres. A larger tank stores more cheap electricity and can skip more expensive hours. Changing it restarts the learned tank heat loss from the configured rate.",
               "shower_flow_lpm": "Your shower head's flow. Only used to translate the tank's content into shower minutes on the DHW Mixed Water sensor."
             }
           },
@@ -1946,7 +1954,7 @@
       },
       "thermal_model_zones": {
         "title": "Two-zone model",
-        "description": "Zone split, inter-floor transfer and solar orientation.\n\n{preset_warning}",
+        "description": "Zone split, inter-floor transfer and solar orientation.\n\n{preset_warning}\n\n{learned_note}",
         "data": {
           "after_save": "After saving"
         },
@@ -1974,9 +1982,9 @@
             },
             "data_description": {
               "inter_zone_heat_transfer": "How much heat drifts between the two floors. Higher values mean heating one floor warms the other as well, typical for an open stairwell.",
-              "lower_floor_heat_loss": "Two-zone systems only. How fast the lower floor loses heat per degree of difference to outside.",
+              "lower_floor_heat_loss": "Two-zone systems only. How fast the lower floor loses heat per degree of difference to outside. Changing it re-anchors the learned heat-loss factor and zone ratio by collected evidence (trusting the new value with no evidence, keeping the measured loss as evidence accumulates).",
               "lower_floor_thermal_mass": "Two-zone systems only. Heat stored per degree in the slab-heated lower floor.",
-              "upper_floor_heat_loss": "Two-zone systems only. How fast the upper floor loses heat per degree of difference to outside.",
+              "upper_floor_heat_loss": "Two-zone systems only. How fast the upper floor loses heat per degree of difference to outside. Changing it re-anchors the learned heat-loss factor and zone ratio by collected evidence (trusting the new value with no evidence, keeping the measured loss as evidence accumulates).",
               "upper_floor_thermal_mass": "Two-zone systems only. Heat stored per degree in the radiator-heated upper floor. Usually much lower than the slab, so this zone reacts faster."
             }
           },
@@ -1989,7 +1997,7 @@
             },
             "data_description": {
               "radiator_power_fraction": "Two-zone systems only. 0 means all heat goes to the floor slab, 1 means all of it goes to the radiators. 0.4 means 40 percent to radiators.",
-              "solar_orientation_factor": "How well the windows face the sun over a day. 1.0 suits mostly south-facing glazing; lower it for east or west facing windows that only catch part of the day.",
+              "solar_orientation_factor": "How well the windows face the sun over a day. 1.0 suits mostly south-facing glazing; lower it for east or west facing windows that only catch part of the day. When solar aperture learning is on, changing it restarts the learned solar factor from the new value.",
               "upper_floor_area_ratio": "Share of the total floor area that sits upstairs. 0.5 means the two floors are the same size."
             }
           }
@@ -2212,8 +2220,9 @@
       "min_above_target": "The minimum temperature is above the target temperature.",
       "max_below_target": "The maximum temperature is below the target temperature.",
       "night_above_day": "The night temperature is above the day temperature.",
+      "night_below_limit": "The night temperature is below what the house may fall to at night.",
       "day_window_empty": "The day would end at or before it starts, leaving no daytime period at all.",
-      "comfort_outside_band": "Day and night comfort temperatures must sit inside the comfort band",
+      "comfort_outside_band": "The day comfort temperature must sit inside the comfort band, and the night one must not be above it",
       "partload_derate_above_limit": "This COP loss is too steep for the power band: delivered heat would fall as power rises towards maximum. Keep it below band / (band + maximum power), where band is maximum minus minimum power: below 0.44 for a 1-5 kW pump, below 0.16 for a 4-5 kW one.",
       "min_power_above_max": "The heat pump's minimum power is above its maximum power.",
       "stored_value_out_of_range": "Outside the range this normally accepts: {refused_fields}. The range was widened so the page can still be saved — check the value, and correct it if it looks wrong.",
@@ -2666,6 +2675,10 @@
     "comfort_band_contradiction_night_above_day": {
       "title": "Your comfort temperatures contradict each other",
       "description": "A night-time comfort temperature of {night} °C is above the {day} °C daytime one. Contradictions in total: {count}. Until version 5.1.7 the thermostat card's temperature slider ran one degree past the warmest acceptable temperature and saved whatever it was given, so a single tap on its top notch could store a target above the ceiling. Nothing is broken — the optimizer prices these bounds rather than enforcing them, so the plan keeps running without necessarily violating the comfort band. Nothing has been changed for you either: which of the two numbers is the wrong one is yours to say. Correct them under the temperature options and this notice clears on the next cycle."
+    },
+    "comfort_band_contradiction_night_below_limit": {
+      "title": "Your comfort temperatures contradict each other",
+      "description": "A night-time comfort temperature of {night} °C is below the {limit} °C the house may fall to at night. Contradictions in total: {count}. Nothing has been changed for you: which of the two numbers is the wrong one is yours to say. Correct them under the temperature options and this notice clears on the next cycle."
     },
     "comfort_band_contradiction_day_window_empty": {
       "title": "Your comfort temperatures contradict each other",
