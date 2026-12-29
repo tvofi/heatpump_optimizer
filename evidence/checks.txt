@@ -1,0 +1,7 @@
+closure.py selftest: 137/137 PASS
+canonical: PASS
+no-copies: PASS
+structure: 0 raises
+comment_ratchet: OK
+ci_ratchet: rc=0
+mypy: 9/9 PASS
