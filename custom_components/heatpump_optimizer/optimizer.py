@@ -64,7 +64,7 @@ from .const import (
 )
 from .batchmath import row_sums
 from .zone_groups import sum_groups
-from .dhw_charges import ChargeRuns, padded as _padded, planned_tank
+from .dhw_charges import ChargeRuns, padded as _padded, planned_tank, tank_shared
 from .dhw_planner import DhwPlanner, hot_water_breach_cost, hot_water_gaps
 from .drift import utc_step_starts
 from .ledger import savings_pct
@@ -5525,7 +5525,7 @@ class HeatPumpOptimizer:
             baseline_cost=baseline_cost,
             predicted_cost=predicted_cost,
             run_why=slot_drivers.judge_runs(
-                lambda space, dhw: played(space, dhw, _shipped_and_received(self, space, dhw, self._space_avail)[2]).score,
+                lambda space, dhw: played(space, dhw, _shipped_and_received(self, space, dhw, self._space_avail)[2], tank_shared(self.model)).score,
                 shipped.score, optimal_space, optimal_dhw, h.timestamps, dt),
             log=("DHW+Space optimization completed in %.0fms: cost=%.2f (DHW=%.2f in "
                  "%d steps), baseline=%.2f, savings=%s%%, windows=%s",
