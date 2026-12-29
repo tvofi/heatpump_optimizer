@@ -661,7 +661,7 @@ def valve_top_equilibrium(
         return _nzone_top_equilibrium(
             model, state, circuits, outdoor_temp, zone_loss(model, [wind_speed], [precipitation])[0], solar_radiation)
     top = [min(circuit.top_c, p.buffer_charge_max_c) for circuit in circuits]
-    loss, house, held = model._zone_loss(wind_speed, precipitation), house_emitters(p), slabs(p)
+    house, held, loss = house_emitters(p), slabs(p), model._zone_loss(wind_speed, precipitation)
 
     def heated(x: np.ndarray) -> list[Any]:
         return heated_by(house, (x[0], x[1]), _two_zone_nodes(held, x))

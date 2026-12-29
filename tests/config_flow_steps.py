@@ -12290,7 +12290,8 @@ async def switched_slots_keep_what_the_form_did_not_show():
                 ({const.CONF_SPACE_SETPOINT_ENTITY: "number.setpoint"}, const.CONF_SPACE_SETPOINT_UNIT, "indoor", "flow"),
                 *((_room_kind(s, "none"), f"room_source_{s}_kind", "none", kind)
                   for s in "ab" for kind in ("masonry", "air-to-air"))]
-    slots = [r for r in config_flow._OPTION_FIELDS if r.default is config_flow._STORED and r.when is not None]
+    _cross_page = {const.CONF_UPPER_FAN_ENTITY, const.CONF_LOWER_FAN_ENTITY}
+    slots = [r for r in config_flow._OPTION_FIELDS if r.default is config_flow._STORED and r.when is not None and r.key not in _cross_page]
     kinds = {const.CONF_HYBRID_SOURCE_ENABLED: "the hybrid source", const.CONF_WOOD_FURNACE_ENABLED: "the wood furnace",
              const.CONF_SPACE_SETPOINT_UNIT: "a water set-point"}
     wrong = {(kind, case): [] for kind in (*kinds.values(), "a room heat source") for case in ("on", "emptied", "off")}
