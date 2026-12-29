@@ -1265,6 +1265,10 @@ class _SpResult:
     predicted_cost: float = 0.0
     compressor_starts: int = 0
     projected_peak_kw: float = 0.0
+    work_budget: float | None = None
+    work_spent: float = 0.0
+    work_dropped: object = None
+    solve_time_ms: float = 0.0
 
 
 class _SpOwner:
