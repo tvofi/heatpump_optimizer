@@ -1,6 +1,8 @@
 {
   "job_id": "r12-pins-i2-r9-56f2e5b9",
-  "state": "claimed",
+  "state": "failed",
   "worker": "cloud-3",
-  "updated_at": "2026-12-29T10:07:48Z"
+  "updated_at": "2026-12-29T15:10:24Z",
+  "pushed_refs": [],
+  "note": "MUTATION TABLE INCONCLUSIVE: 24 stale killed_by entries fail completeness_problems; after removal, baseline tests/features_surface.py red (R12-ONE-ENGINE-P3: 25.628571 vs 27.079964) because merge 1402e9aa2a re-introduced elif p.slab_fed_direct in valve_store.py"
 }
