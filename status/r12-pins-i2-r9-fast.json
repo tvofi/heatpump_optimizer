@@ -1,6 +1,9 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker_conv": "cloud-5",
-  "updated_at": "2026-12-29T12:25:15Z",
-  "note": "claimed by cloud-5"
+  "pushed_refs": [
+    "refs/heads/handoff/r12-pins-i2-r9-fast"
+  ],
+  "updated_at": "2026-12-29T13:33:21Z",
+  "note": "done: sha=f62ee438e9; pruned 24 stale pins; 1 diff-added remaining (valve_store.py:318; features_surface.py baseline red)"
 }
