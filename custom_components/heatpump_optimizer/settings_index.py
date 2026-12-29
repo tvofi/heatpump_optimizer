@@ -32,7 +32,10 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers import selector
 from homeassistant.helpers.translation import async_get_cached_translations, async_get_translations
 
-from .const import CONF_AFTER_SAVE, DOMAIN, SOLAR_APERTURE_MIN_SAMPLES, finite_float
+from .const import (
+    CONF_AFTER_SAVE, CONF_SOLAR_APERTURE_LEARNING_ENABLED,
+    DEFAULT_SOLAR_APERTURE_LEARNING_ENABLED, DOMAIN, SOLAR_APERTURE_MIN_SAMPLES, finite_float,
+)
 
 if TYPE_CHECKING:
     from homeassistant.config_entries import ConfigFlowResult
@@ -397,25 +400,30 @@ _LEARNED_TEXT: Final = {
 }
 
 
-def learned_note(hass: Any, entry: Any, step_id: str) -> str:
+def learned_note(hass: Any, entry: Any, step_id: str, *, two_zone: bool = False) -> str:
     """Live learned-value notice for options pages whose edits re-anchor or restart a learner."""
     data = getattr(getattr(entry, "runtime_data", None), "data", None)
     if not isinstance(data, Mapping):
         return ""
+    merged = {**(getattr(entry, "data", None) or {}), **(getattr(entry, "options", None) or {})}
+    sol_on = bool(merged.get(CONF_SOLAR_APERTURE_LEARNING_ENABLED, DEFAULT_SOLAR_APERTURE_LEARNING_ENABLED))
     lang = (hass.config.language or "en").split("-")[0]
     text = _LEARNED_TEXT.get(lang, _LEARNED_TEXT["en"])
-    sol = data.get("solar_aperture") if isinstance(data.get("solar_aperture"), Mapping) else {}
+    raw_sol = data.get("solar_aperture")
+    sol: Mapping[str, Any] = raw_sol if isinstance(raw_sol, Mapping) else {}
+    sol_row = ("sol", sol.get("scale"), sol.get("samples") if sol_on else 0, SOLAR_APERTURE_MIN_SAMPLES)
     rows = {
         "hot_water_tank": (("dhw", data.get("dhw_cooling_rate"), data.get("dhw_cooling_samples"), 1),),
         "thermal_model": (
-            ("hl", data.get("house_heat_loss_scale"), data.get("house_heat_loss_samples"), 1),
+            ("hl", data.get("house_heat_loss_scale"), 0 if two_zone else data.get("house_heat_loss_samples"), 1),
             ("cop", data.get("cop_scale"), 0 if data.get("cop_basis") == "map" else data.get("cop_samples"), 1),
         ),
         "thermal_model_zones": (
             ("hl", data.get("house_heat_loss_scale"), data.get("house_heat_loss_samples"), 1),
             ("lr", data.get("lower_floor_loss_ratio"), data.get("lower_floor_loss_samples"), 1),
+            sol_row,
         ),
-        "building_preset": (("sol", sol.get("scale"), sol.get("samples"), SOLAR_APERTURE_MIN_SAMPLES),),
+        "building_preset": (sol_row,),
     }[step_id]
     return "\n".join(
         text[k].format(v=num, n=int(cnt))

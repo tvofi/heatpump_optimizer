@@ -8580,12 +8580,12 @@ for _d, _valve, _out in ((0.2, "none", 2.0), (0.2, "manual", -8.0), (0.0, "none"
 
     with mock.patch.object(_pl_opt, "_lowest_arm", _rk_lowest):
         _rk_r = _pl_opt.HeatPumpOptimizer(_rk_m, _pl_opt.OptimizationConfig()).optimize(inputs=_lx_inputs(
-            initial_state=_hm_tm.ThermalState(room_temperature=20.5, outdoor_temperature=_out, buffer_tank_temperature=35.0, dhw_temperature=50.0),
+            initial_state=_hm_tm.ThermalState(room_temperature=20.5, buffer_tank_temperature=35.0, dhw_temperature=50.0),
             prices=np.asarray(_rk_prices("winter_typical", _lx_start), dtype=float)[:96], outdoor_temps=np.full(96, _out), start_time=_lx_start))
     _rk_off, _rk_both = _rk_arms[:2]
     _rk_w = _hm_tm.WeatherSeries(outdoor_temps=np.full(96, _out))
     _rk_tank = _rk_m.simulate_trajectory_with_dhw(
-        _hm_tm.ThermalState(room_temperature=20.5, outdoor_temperature=_out, buffer_tank_temperature=35.0, dhw_temperature=50.0), np.asarray(_rk_both.heat),
+        _hm_tm.ThermalState(room_temperature=20.5, buffer_tank_temperature=35.0, dhw_temperature=50.0), np.asarray(_rk_both.heat),
         np.asarray(_rk_both.dhw), _rk_w, step_hours=np.arange(96) / 4.0)[4]
     _rk_got[_d, _valve] = (
         float(np.sum(_rk_r.power_schedule)) / 4.0 > 5.0,
@@ -12890,10 +12890,11 @@ R.check(
 )
 
 # #4926 follow-up: options pages surface live learned values via description_placeholders["learned_note"].
-def _oe_show_note(step_id, data, lang="en"):
+def _oe_show_note(step_id, data, lang="en", extra_cfg=None):
     hass = FakeHass({})
     hass.config.language = lang
-    entry = FakeEntry(data=dict(_OE_ONE), entry_id=f"oe_note_{step_id}_{lang}")
+    cfg = {**_OE_ONE, "solar_aperture_learning_enabled": True, **(extra_cfg or {})}
+    entry = FakeEntry(data=cfg, entry_id=f"oe_note_{step_id}_{lang}")
     entry.runtime_data = None if data is None else _le_ns(data=data)
     flow = _oe_cf.HeatPumpOptimizerOptionsFlow(entry)
     flow.hass = hass
@@ -12914,6 +12915,16 @@ _oe_pub_learned = {
     "solar_aperture": {"scale": 0.6, "samples": _tr_const.SOLAR_APERTURE_MIN_SAMPLES},
 }
 _oe_notes = {s: _oe_show_note(s, _oe_pub_learned) for s in ("hot_water_tank", "thermal_model", "thermal_model_zones", "building_preset")}
+_oe_sol_off_zones = _oe_show_note("thermal_model_zones", _oe_pub_learned, extra_cfg={"solar_aperture_learning_enabled": False})
+_oe_sol_off_preset = _oe_show_note("building_preset", _oe_pub_learned, extra_cfg={"solar_aperture_learning_enabled": False})
+_oe_two_zone_tm = _oe_show_note("thermal_model", _oe_pub_learned, extra_cfg={"two_zone_mode": "on", "upper_floor_heat_loss": 0.10, "lower_floor_heat_loss": 0.05})
+R.check("#4926 learned_note review cases: solar on thermal_model_zones gated by solar_aperture_learning_enabled, and hl hidden on thermal_model in two_zone mode",
+        "Learned solar factor in use" in (_oe_notes["thermal_model_zones"] or "")
+        and "Learned solar factor in use" not in (_oe_sol_off_zones or "")
+        and "Learned solar factor in use" not in (_oe_sol_off_preset or "")
+        and "Learned heat-loss factor in use" not in (_oe_two_zone_tm or "")
+        and "Learned COP factor in use" in (_oe_two_zone_tm or ""),
+        f"zones={_oe_notes["thermal_model_zones"]!r} sol_off=({_oe_sol_off_zones!r}, {_oe_sol_off_preset!r}) tz_tm={_oe_two_zone_tm!r}")
 _oe_notes_empty = {s: _oe_show_note(s, {"dhw_cooling_samples": 0, "house_heat_loss_samples": 0, "lower_floor_loss_samples": 0, "cop_samples": 0, "solar_aperture": {"scale": 1.0, "samples": _tr_const.SOLAR_APERTURE_MIN_SAMPLES - 1}}) for s in _oe_notes}
 _oe_note_none = _oe_show_note("hot_water_tank", None)
 _oe_note_map = _oe_show_note("thermal_model", {**_oe_pub_learned, "cop_basis": "map"})
@@ -12931,27 +12942,28 @@ R.check(
     f"notes={_oe_notes} empty={_oe_notes_empty} none={_oe_note_none!r} map={_oe_note_map!r} sv={_oe_note_sv!r}",
 )
 
-R.section("#4934: outdoor forecast anchoring to live thermometer")
-_oa_ot = np.array([15.0, 14.5, 14.0, 13.5, 13.0, 12.5, 12.0, 11.5])
-_oa_same = _pl_opt._anchor_outdoor(_oa_ot, 15.0, 0.25)
-_oa_cold = _pl_opt._anchor_outdoor(_oa_ot, 13.0, 0.25)
-_oa_warm = _pl_opt._anchor_outdoor(_oa_ot, 17.0, 0.25)
-_oa_none = _pl_opt._anchor_outdoor(_oa_ot, None, 0.25)
-_oa_nan = _pl_opt._anchor_outdoor(_oa_ot, float("nan"), 0.25)
-_oa_empty = _pl_opt._anchor_outdoor(np.array([], dtype=float), 13.0, 0.25)
-_oa_zero = np.array([0.0, 1.0])
-_oa_eps = _pl_opt._anchor_outdoor(_oa_zero, 1e-9, 0.25)
-_oa_expected = _oa_ot - 2.0 * np.exp(-np.arange(len(_oa_ot), dtype=float) * (0.25 / _pl_opt.OUTDOOR_ANCHOR_TAU_HOURS))
-R.check("#4934 null control: matching live thermometer returns forecast unchanged",
-        _oa_same is _oa_ot and _oa_none is _oa_ot and _oa_nan is _oa_ot and _oa_eps is _oa_zero and _oa_empty.size == 0)
-R.check("#4934: 2 K colder live thermometer anchors step 0 and decays exponentially with tau=6h",
-        np.allclose(_oa_cold, _oa_expected, atol=1e-12)
-        and abs(_oa_cold[0] - 13.0) < 1e-12
-        and abs((_oa_warm[0] - _oa_ot[0]) - 2.0) < 1e-12
-        and abs(_oa_cold[-1] - _oa_ot[-1]) < abs(_oa_cold[0] - _oa_ot[0]),
-        f"cold={_oa_cold[:4]} expected={_oa_expected[:4]}")
+R.section("#4934: outdoor forecast anchoring to live thermometer via plan_step.hold_current_hour")
+from heatpump_optimizer import plan_step as _oa_ps  # noqa: E402
+_oa_starts = [_lx_start + timedelta(minutes=15 * i) for i in range(16)]
+_oa_ot = [12.0] * 16
+_oa_same = _oa_ps.hold_current_hour(list(_oa_ot), _oa_starts, 12.0, decay_hours=_oa_ps.OUTDOOR_ANCHOR_TAU_HOURS)
+_oa_cold = _oa_ps.hold_current_hour(list(_oa_ot), _oa_starts, 10.0, decay_hours=_oa_ps.OUTDOOR_ANCHOR_TAU_HOURS)
+_oa_warm = _oa_ps.hold_current_hour(list(_oa_ot), _oa_starts, 14.0, decay_hours=_oa_ps.OUTDOOR_ANCHOR_TAU_HOURS)
+_oa_none = _oa_ps.hold_current_hour(list(_oa_ot), _oa_starts, None, decay_hours=_oa_ps.OUTDOOR_ANCHOR_TAU_HOURS)
+_oa_nan = _oa_ps.hold_current_hour(list(_oa_ot), _oa_starts, float("nan"), decay_hours=_oa_ps.OUTDOOR_ANCHOR_TAU_HOURS)
+_oa_short = _oa_ps.hold_current_hour(list(_oa_ot), _oa_starts[:6], 10.0, decay_hours=_oa_ps.OUTDOOR_ANCHOR_TAU_HOURS)
+_oa_no_decay = _oa_ps.hold_current_hour(list(_oa_ot), _oa_starts, 10.0)
+R.check("#4934 null control: matching live thermometer or None leaves forecast unchanged; decay_hours=0 keeps later hours raw",
+        _oa_same == _oa_ot and _oa_none == _oa_ot and _oa_no_decay == [10.0] * 4 + [12.0] * 12
+        and all(v == 12.0 for v in _oa_short[6:]) and _oa_short[4] < 12.0 and _oa_nan[4] == 12.0)
+R.check("#4934: 2 K colder live thermometer anchors hour 0 to 10 C and decays exponentially into hours 1+",
+        _oa_cold[:4] == [10.0] * 4
+        and abs(_oa_cold[4] - 10.0) < 1e-12
+        and 10.0 < _oa_cold[8] < _oa_cold[15] < 12.0
+        and 12.0 < _oa_warm[15] < _oa_warm[8] < 14.0,
+        f"cold={_oa_cold[:10]}")
 
-# Closed-loop solve check on a light house (1.0 kW/K, 50 L DHW, min_temp=17.0) on a day 2 K colder than forecast:
+# Live coordinator._weather_series end-to-end check (the exact path hold_current_hour owns):
 _oa_p = _hm_tm.ThermalParameters.from_config({
     "target_temperature": 21.0, "min_temperature": 17.0, "max_temperature": 23.0,
     "heat_pump_max_power": 6.0, "heat_pump_min_power": 1.0,
@@ -12959,26 +12971,24 @@ _oa_p = _hm_tm.ThermalParameters.from_config({
 })
 _oa_m = _hm_tm.ThermalModel(_oa_p)
 _oa_cfg = _pl_opt.OptimizationConfig(target_temp=21.0, min_temp=17.0, max_temp=23.0)
-_oa_fc = np.full(96, 12.0)
+_oa_fc_starts = [_lx_start + timedelta(minutes=15 * i) for i in range(96)]
+_oa_fc_raw = [12.0] * 96
+_oa_fc_anchored = np.asarray(_oa_ps.hold_current_hour(_oa_fc_raw, _oa_fc_starts, 10.0, decay_hours=_oa_ps.OUTDOOR_ANCHOR_TAU_HOURS), dtype=float)
 _oa_px = np.concatenate([np.full(24, 1.5), np.full(24, 1.0), np.full(24, 1.8), np.full(24, 1.1)])
-_oa_st_match = _hm_tm.ThermalState(room_temperature=17.3, slab_temperature=18.5, outdoor_temperature=12.0, buffer_tank_temperature=30.0, dhw_temperature=50.0)
 _oa_st_cold = _hm_tm.ThermalState(room_temperature=17.3, slab_temperature=18.5, outdoor_temperature=10.0, buffer_tank_temperature=30.0, dhw_temperature=50.0)
-_oa_r_match = _pl_opt.HeatPumpOptimizer(_oa_m, _oa_cfg).optimize(inputs=_lx_inputs(
-    initial_state=_oa_st_match, prices=_oa_px, outdoor_temps=_oa_fc, start_time=_lx_start))
-_oa_r_cold = _pl_opt.HeatPumpOptimizer(_oa_m, _oa_cfg).optimize(inputs=_lx_inputs(
-    initial_state=_oa_st_cold, prices=_oa_px, outdoor_temps=_oa_fc, start_time=_lx_start))
-# Step forward 2 hours under the real 10 C outdoor temperature using each plan:
-_oa_sim_cold = _oa_m.simulate_trajectory_with_dhw(
-    _oa_st_cold, np.asarray(_oa_r_cold.power_schedule[:16]), np.asarray(_oa_r_cold.dhw_power_schedule[:16]),
+_oa_r_raw = _pl_opt.HeatPumpOptimizer(_oa_m, _oa_cfg).optimize(inputs=_lx_inputs(
+    initial_state=_oa_st_cold, prices=_oa_px, outdoor_temps=np.asarray(_oa_fc_raw, dtype=float), start_time=_lx_start))
+_oa_r_anc = _pl_opt.HeatPumpOptimizer(_oa_m, _oa_cfg).optimize(inputs=_lx_inputs(
+    initial_state=_oa_st_cold, prices=_oa_px, outdoor_temps=_oa_fc_anchored, start_time=_lx_start))
+_oa_sim_anc = _oa_m.simulate_trajectory_with_dhw(
+    _oa_st_cold, np.asarray(_oa_r_anc.power_schedule[:16]), np.asarray(_oa_r_anc.dhw_power_schedule[:16]),
     _hm_tm.WeatherSeries(outdoor_temps=np.full(16, 10.0)), step_hours=np.arange(16) / 4.0)[0]
-_oa_sim_match = _oa_m.simulate_trajectory_with_dhw(
-    _oa_st_cold, np.asarray(_oa_r_match.power_schedule[:16]), np.asarray(_oa_r_match.dhw_power_schedule[:16]),
+_oa_sim_raw = _oa_m.simulate_trajectory_with_dhw(
+    _oa_st_cold, np.asarray(_oa_r_raw.power_schedule[:16]), np.asarray(_oa_r_raw.dhw_power_schedule[:16]),
     _hm_tm.WeatherSeries(outdoor_temps=np.full(16, 10.0)), step_hours=np.arange(16) / 4.0)[0]
-R.check("#4934: 2 K colder live outdoor temp plans more near-term heat and keeps light house warmer under real 10 C",
-        float(np.sum(_oa_r_cold.power_schedule[:16])) > float(np.sum(_oa_r_match.power_schedule[:16]))
-        and float(np.min(_oa_sim_cold)) > float(np.min(_oa_sim_match)),
-        f"cold_kwh={float(np.sum(_oa_r_cold.power_schedule[:16]))/4:.3f} match_kwh={float(np.sum(_oa_r_match.power_schedule[:16]))/4:.3f} min_cold={float(np.min(_oa_sim_cold)):.2f} min_match={float(np.min(_oa_sim_match)):.2f}")
+R.check("#4934: anchored forecast plans more near-term heat and keeps light house warmer under real 10 C",
+        float(np.sum(_oa_r_anc.power_schedule[:16])) > float(np.sum(_oa_r_raw.power_schedule[:16]))
+        and float(np.min(_oa_sim_anc)) > float(np.min(_oa_sim_raw)),
+        f"anc_kwh={float(np.sum(_oa_r_anc.power_schedule[:16]))/4:.3f} raw_kwh={float(np.sum(_oa_r_raw.power_schedule[:16]))/4:.3f} min_anc={float(np.min(_oa_sim_anc)):.2f} min_raw={float(np.min(_oa_sim_raw)):.2f}")
 
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))
-
-

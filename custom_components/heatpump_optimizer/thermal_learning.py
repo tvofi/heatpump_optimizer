@@ -10,7 +10,7 @@ import contextlib
 import functools
 import logging
 import math
-from collections.abc import Awaitable, Callable, Mapping, Sequence
+from collections.abc import Awaitable, Callable, Collection, Mapping, Sequence
 from dataclasses import dataclass, replace
 from datetime import datetime
 from typing import Any, cast, Final, NamedTuple
@@ -30,6 +30,7 @@ from .accuracy import (
     MeasuredCop, utc_elapsed_seconds,
 )
 from .const import (
+    CONF_BUFFER_COOLING_RATE,
     CAPACITY_FORGET, CONF_BUFFER_TANK_TEMP_ENTITY, CONF_COP_ENTITY, CONF_COP_SCALE, CONF_DHW_TEMP_ENTITY,
     CONF_INDOOR_TEMP_ENTITY, CONF_OUTDOOR_TEMP_ENTITY, CONF_POWER_ENTITY, CONF_SOLAR_RADIATION_ENTITY,
     CONF_THERMAL_POWER_ENTITY, COP_BASELINE_ALPHA, COP_BASELINE_MIN_SAMPLES, COP_HEALTH_DRIFT,
@@ -100,6 +101,13 @@ def _cop_nominal_anchor(params: ThermalParameters) -> float:
     return round(float(params.cop_nominal), 6)
 
 
+THERMAL_LEARNER_KEYS: Final = frozenset((
+    "house_heat_loss_coefficient", "upper_floor_heat_loss", "lower_floor_heat_loss",
+    CONF_BUFFER_COOLING_RATE, "window_area", "solar_heat_gain_coefficient",
+    "solar_orientation_factor", "heat_pump_cop_nominal",
+))
+
+
 def _anchor_moved(stored: Mapping[str, Any], anchor_key: str, live: float, samples: Any) -> bool:
     """Whether an edited setting supersedes a stored learned ratio (#4928, nominal COP).
 
@@ -108,7 +116,7 @@ def _anchor_moved(stored: Mapping[str, Any], anchor_key: str, live: float, sampl
     """
     began = stored.get(anchor_key)
     if began is None:
-        return samples == 0
+        return bool(samples == 0)
     val = finite_float(began)
     return val is not None and val != live
 
@@ -151,6 +159,22 @@ def _sync_learned_settings(learner: ThermalLearning, prior_params: ThermalParame
         learner.reset_cop()
         changed = True
     return changed
+
+
+async def async_wait_for_keys(learner: ThermalLearning, keys: Collection[str]) -> None:
+    """Wait for startup store read when ``keys`` touches any thermal learner."""
+    if THERMAL_LEARNER_KEYS & set(keys):
+        await learner.store.async_wait_for_read()
+
+
+async def async_apply_param_edit(learner: ThermalLearning, prior_params: ThermalParameters, params: Mapping[str, Any]) -> None:
+    """Re-anchor or reset thermal learners after a service parameter edit, saving if changed."""
+    save = _sync_learned_settings(learner, prior_params)
+    if CONF_BUFFER_COOLING_RATE in params:
+        learner.reset_buffer(float(params[CONF_BUFFER_COOLING_RATE]))
+        save = True
+    if save:
+        await learner.async_save()
 
 
 def _restore_solar_aperture(learner: ThermalLearning, stored: Mapping[str, Any]) -> None:
@@ -435,8 +459,7 @@ class ThermalLearning:
         self.solar_aperture = _fresh_solar_aperture()
         self._ports.publish(solar_aperture_scale=1.0)
 
-    def sync_settings(self, prior_params: ThermalParameters) -> bool:
-        return _sync_learned_settings(self, prior_params)
+
 
     def reset_buffer(self, rate: float) -> None:
         """An explicit rate replaces the learned one; the caller saves."""

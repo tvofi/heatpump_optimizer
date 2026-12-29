@@ -14,6 +14,8 @@ end rule held the last step's value at any instant past the plan.
 """
 from __future__ import annotations
 
+import math
+
 from bisect import bisect_right
 from collections.abc import Sequence
 from datetime import datetime, timedelta
@@ -105,17 +107,31 @@ def planned_value(result: Any, now: datetime, attr: str = "optimal_setpoints") -
     return points[i] if i is not None and i < len(points) else None
 
 
+OUTDOOR_ANCHOR_TAU_HOURS = 6.0
+
+
 def hold_current_hour(
-    series: list[float], starts: Sequence[datetime], value: float | None
+    series: list[float], starts: Sequence[datetime], value: float | None,
+    *, decay_hours: float = 0.0,
 ) -> list[float]:
     """``series`` with each step of the first step's hour set to ``value``.
 
-    A live outdoor sensor beats the forecast for the hour it is read in, and
-    later hours stay forecast (D17-s2-02). ``None`` leaves the series as is.
+    A live outdoor sensor beats the forecast for the hour it is read in
+    (D17-s2-02). When ``decay_hours > 0``, the step-0 bias ``value - series[0]``
+    decays exponentially into later hours (#4934); ``value == series[0]`` or
+    ``None`` leaves later hours byte-identical.
     """
     if value is None or not starts:
         return series
     first = starts[0].timestamp()
     end = first - first % 3600 + 3600  # absolute seconds: no wall-clock hour
-    return [value if i < len(starts) and starts[i].timestamp() < end else v
-            for i, v in enumerate(series)]
+    delta = (value - series[0]) if (decay_hours > 0.0 and series) else 0.0
+    if not math.isfinite(delta) or delta == 0.0:
+        return [value if i < len(starts) and starts[i].timestamp() < end else v
+                for i, v in enumerate(series)]
+    tau_s = decay_hours * 3600.0
+    return [
+        value if i < len(starts) and starts[i].timestamp() < end
+        else (v + delta * math.exp(-(starts[i].timestamp() - end) / tau_s) if i < len(starts) else v)
+        for i, v in enumerate(series)
+    ]

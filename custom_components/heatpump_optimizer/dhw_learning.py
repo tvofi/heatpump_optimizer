@@ -31,6 +31,7 @@ from homeassistant.util import dt as dt_util
 
 from .accuracy import utc_elapsed_seconds
 from .const import (
+    CONF_DHW_COOLING_RATE,
     CONF_DHW_TEMP_ENTITY,
     DHW_COOLING_RATE_MAX,
     DHW_COOLING_RATE_MIN,
@@ -537,6 +538,8 @@ class DhwProfileLearner:
         """
         await self.profile_store.async_wait_for_read()
 
+
+
     def draws_payload(self) -> dict[str, Any]:
         """The draw store's save shape, for the store and the weekly snapshot."""
         return {**self.draw_stats.as_dict(), "tank_entity": self._tank_entity}
@@ -921,3 +924,19 @@ def setpoint_sweep(
         "heaviest_window_kwh": round(heaviest, 2),
         "candidates": candidates,
     }
+
+
+async def async_wait_for_dhw_keys(learner: DhwProfileLearner, keys: Collection[str]) -> None:
+    """Wait for startup profile read when ``keys`` touches DHW cooling or tank volume."""
+    if CONF_DHW_COOLING_RATE in keys or "dhw_tank_volume" in keys:
+        await learner.async_wait_for_read()
+
+
+async def async_apply_dhw_param_edit(learner: DhwProfileLearner, prior_volume: float, new_volume: float, params: Mapping[str, Any]) -> None:
+    """Reset standby cooling after a service edit to cooling rate or tank volume."""
+    if CONF_DHW_COOLING_RATE in params:
+        learner.standby.reset(float(params[CONF_DHW_COOLING_RATE]))
+        await learner.async_save_profile()
+    elif "dhw_tank_volume" in params and new_volume != prior_volume:
+        learner.standby.reset(learner.standby.configured)
+        await learner.async_save_profile()

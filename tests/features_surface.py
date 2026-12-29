@@ -13859,17 +13859,46 @@ def _w4931_walk(node, enclosing="<module>"):
 
 _w4931_walk(_w4931_tree)
 _w4931_audited = {
-    "_await_off_loop", "_await_optimize", "_replay_interval", "_hybrid_replayed",
+    "_await_off_loop", "_await_optimize", "_learning_ports", "_hybrid_replayed",
     "_sysid_step_off_loop", "estimate", "_with_sensor_advisor",
     "_async_update_data", "_pipeline", "async_diagnose_interval",
     "async_simulate", "_held_solve",
 }
-_w4931_coord_txt = (_SP_PKG / "coordinator.py").read_text(encoding="utf-8")
+_w4931_run_wi_calls = [
+    n for n in _w4931_ast.walk(_w4931_tree)
+    if isinstance(n, _w4931_ast.Call) and isinstance(n.func, _w4931_ast.Name) and n.func.id == "_run_what_if"
+]
+_w4931_run_wi_ok = bool(_w4931_run_wi_calls) and all(
+    len(n.args) >= 4 or any(k.arg == "hass" for k in n.keywords) for n in _w4931_run_wi_calls
+)
+_w4931_be_worker_calls = [
+    n for n in _w4931_ast.walk(_w4931_tree)
+    if isinstance(n, _w4931_ast.Call) and isinstance(n.func, _w4931_ast.Name) and n.func.id == "_best_effort_cycle_step"
+    and any(
+        isinstance(sub, _w4931_ast.Call) and isinstance(sub.func, _w4931_ast.Name) and sub.func.id in _w4931_targets
+        for sub in _w4931_ast.walk(n)
+    )
+]
+_w4931_be_ok = bool(_w4931_be_worker_calls) and all(
+    any(k.arg == "hass" and not (isinstance(k.value, _w4931_ast.Constant) and k.value.value is None) for k in n.keywords)
+    for n in _w4931_be_worker_calls
+)
+_w4931_sim_fn = next(
+    n for n in _w4931_ast.walk(_w4931_tree)
+    if isinstance(n, _w4931_ast.AsyncFunctionDef) and n.name == "async_simulate"
+)
+_w4931_sim_warns_raw = any(
+    isinstance(n, _w4931_ast.Call) and isinstance(n.func, _w4931_ast.Attribute) and n.func.attr == "warning"
+    for n in _w4931_ast.walk(_w4931_sim_fn)
+)
+_w4931_sim_guarded = any(
+    isinstance(n, _w4931_ast.Call) and isinstance(n.func, _w4931_ast.Name) and n.func.id == "_warn_unless_stopping"
+    for n in _w4931_ast.walk(_w4931_sim_fn)
+)
 R.check("#4931 AST countermeasure: every worker caller in coordinator.py is audited and stop-guarded",
-        _w4931_callers == _w4931_audited
-        and '"Room history skipped: %s", hass=self.hass)' in _w4931_coord_txt
-        and '_warn_unless_stopping(self.hass, "What-if simulation failed: %s", err)' in _w4931_coord_txt,
-        f"callers={sorted(_w4931_callers)} diff={_w4931_callers ^ _w4931_audited}")
+        _w4931_callers == _w4931_audited and _w4931_run_wi_ok and _w4931_be_ok
+        and _w4931_sim_guarded and not _w4931_sim_warns_raw,
+        f"callers={sorted(_w4931_callers)} diff={_w4931_callers ^ _w4931_audited} rw={_w4931_run_wi_ok} be={_w4931_be_ok} sim={(_w4931_sim_guarded, _w4931_sim_warns_raw)}")
 
 sys.exit(R.close("FEATURE CHECKS (surface)"))
 

@@ -104,12 +104,10 @@ from .const import (
     CONF_DHW_SCHEDULE_ENABLED,
     CONF_DHW_WINDOWS,
     CONF_DHW_IDLE_MIN_TEMP,
-    CONF_DHW_COOLING_RATE,
     CONF_DHW_LEGIONELLA_ENABLED,
     CONF_DHW_LEGIONELLA_TEMP,
     CONF_DHW_LEGIONELLA_INTERVAL_DAYS,
     CONF_TARGET_TEMP,
-    CONF_BUFFER_COOLING_RATE,
     CONF_BUFFER_TANK_TEMP_ENTITY,
     HOUSE_LOSS_MAX_SAMPLE_HOURS,
     FACTORY_RESET_SCOPES,
@@ -269,7 +267,7 @@ from .price_model import (
 from . import sysid
 from .sysid import HousePlant, SysIdConfig, SystemIdentification, adoption_decision, step_detached
 from .plan_slots import paid_prices, solar_share
-from .plan_step import PLAN_STEP_MINUTES, covering_index, hold_current_hour, plan_step_start
+from .plan_step import OUTDOOR_ANCHOR_TAU_HOURS, PLAN_STEP_MINUTES, covering_index, hold_current_hour, plan_step_start
 from .tariff import CapacityTariff, PeakTracker, peak_tariff_hours, peak_tariff_months
 from .grid_fee import (
     MODE_ENTITY,
@@ -279,7 +277,7 @@ from .grid_fee import (
     max_abs_component as grid_fee_max_abs_component,
 )
 from .dhw_draws import labels_for
-from .dhw_learning import DhwProfileLearner, setpoint_sweep
+from .dhw_learning import DhwProfileLearner, async_apply_dhw_param_edit, async_wait_for_dhw_keys, setpoint_sweep
 from .legionella import LegionellaGuard
 from .disinfection import DisinfectionSwitch
 from .currency import adopted_currency, feed_currency, figure_currency, resolve_currency
@@ -2044,7 +2042,6 @@ _THERMAL_PARAM_FIELDS = {
     "ecl110_displace_min": "ecl110_displace_min",
     "ecl110_displace_max": "ecl110_displace_max",
 }
-_THERMAL_LEARNER_KEYS: Final = frozenset(("house_heat_loss_coefficient", "upper_floor_heat_loss", "lower_floor_heat_loss", CONF_BUFFER_COOLING_RATE, "window_area", "solar_heat_gain_coefficient", "solar_orientation_factor", "heat_pump_cop_nominal"))
 #: Service keys converted on the way in: (key, attribute, conversion).
 _THERMAL_PARAM_CONVERSIONS = (
     (CONF_DHW_SCHEDULE_ENABLED, "dhw_schedule_enabled", bool),
@@ -4384,35 +4381,20 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         half of it. A store it resets is read first (ls-r1): a write before
         its startup read lands is overwritten by that read.
         """
-        touches_thermal = bool(_THERMAL_LEARNER_KEYS & params.keys())
-        touches_dhw = CONF_DHW_COOLING_RATE in params or "dhw_tank_volume" in params
-        if touches_thermal:
-            await self._learned.store.async_wait_for_read()
-        if touches_dhw:
-            await self._dhw_learner.async_wait_for_read()
+        await thermal_learning.async_wait_for_keys(self._learned, params)
+        await async_wait_for_dhw_keys(self._dhw_learner, params)
         prior_params = _ctx_of(self)._thermal_params
         _publish_params(self, **_thermal_param_changes(params))
         if "ecl110_displace_min" in params:
             self._ecl110_displace_min = params["ecl110_displace_min"]
         if "ecl110_displace_max" in params:
             self._ecl110_displace_max = params["ecl110_displace_max"]
-        save_thermal = self._learned.sync_settings(prior_params)
-        if CONF_BUFFER_COOLING_RATE in params:
-            self._learned.reset_buffer(float(params[CONF_BUFFER_COOLING_RATE]))
-            save_thermal = True
-        save_dhw = False
-        if CONF_DHW_COOLING_RATE in params:
-            self._dhw_learner.standby.reset(float(params[CONF_DHW_COOLING_RATE]))
-            save_dhw = True
-        elif "dhw_tank_volume" in params and _ctx_of(self)._thermal_params.dhw_tank_volume != prior_params.dhw_tank_volume:
-            self._dhw_learner.standby.reset(self._dhw_learner.standby.configured)
-            save_dhw = True
+        await thermal_learning.async_apply_param_edit(self._learned, prior_params, params)
+        await async_apply_dhw_param_edit(
+            self._dhw_learner, prior_params.dhw_tank_volume, _ctx_of(self)._thermal_params.dhw_tank_volume, params
+        )
         ctx = _ctx_of(self)
         self._ctx = replace(ctx, _config=_with_quiet_keys(ctx._config, params))  # #1910
-        if save_thermal:
-            await self._learned.async_save()
-        if save_dhw:
-            await self._dhw_learner.async_save_profile()
 
         # D1-s2-53: entry options persist the call; the write reloads the entry.
         self.hass.config_entries.async_update_entry(
@@ -5083,9 +5065,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             humidity.append(rh)
 
         health = getattr(self, "_input_health", None)
-        outdoor = hold_current_hour(
-            outdoor, step_starts, health.live(CONF_OUTDOOR_TEMP_ENTITY) if health else None
-        )
+        outdoor = hold_current_hour(outdoor, step_starts, health.live(CONF_OUTDOOR_TEMP_ENTITY) if health else None, decay_hours=OUTDOOR_ANCHOR_TAU_HOURS)
         return outdoor, wind, precipitation, solar, humidity
 
     def _apply_open_meteo(
