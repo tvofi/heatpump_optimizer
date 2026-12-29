@@ -911,7 +911,6 @@ everything_on  # R12-PR4952: two-zone + valve + DHW baseline_cost and plan move
 horizon_48h  # R12-PR4952: 48h solver objective / schedule move
 mild_windy_rain  # R12-PR4952: solver objective / schedule move
 shoulder_two_zone  # R12-PR4952: two-zone reference baseline_cost and plan move
-start_below_band  # R12-PR4952: solver objective / recovery schedule move from below-band start
 tariff_plus_two_zone  # R12-PR4952: two-zone reference baseline_cost and plan move
 valve_storage  # R12-PR4952: valved store tank-credit baseline_cost and plan move
 valve_storage_flat_prices  # R12-PR4952: valved store tank-credit baseline_cost and plan move
@@ -924,3 +923,5 @@ winter_two_zone_no_dhw  # R12-PR4952: two-zone reference baseline_cost and plan 
 wood_coil  # R12-PR4952: two-tank wood-coil baseline_cost and plan move
 wood_two_tank  # R12-PR4952: two-tank tank-credit baseline_cost and plan move
 wood_two_tank_smart_write  # R12-PR4952: two-tank smart-write tank-credit baseline_cost and plan move
+config_flow # R12-BATCH-E: building_preset emitters fields (lower_emitter_kinds, lower_*_size) added
+dhw_cold_tank # R12-BATCH-E: DOWN -1e-6 on power_schedule[24] and slab_temp_trajectory[34]
