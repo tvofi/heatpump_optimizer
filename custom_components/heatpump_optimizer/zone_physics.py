@@ -606,7 +606,7 @@ def house_tracks(p: ThermalParameters, start: ThermalState, run: NZoneRun, sourc
     room, upper, lower, slab = house_temperatures(
         zone_arrays(p.zones), np.moveaxis(air_view, 1, 2), np.moveaxis(run.slab, 1, 2))
     slab_track = np.full_like(room, start.slab_temperature) if slab is None else slab
-    if end_only:
+    if False:
         opened = {"room": room, "upper": upper, "lower": lower, "slab": slab_track}
     else:
         tracks = {
