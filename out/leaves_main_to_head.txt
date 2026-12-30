@@ -1,0 +1,1032 @@
+### away_setback (539)
+  /baseline_cost n=1 up=1 dn=0 max 88.519227->88.524308
+  /deferred_energy_cost n=1 up=0 dn=1 max 30.540413->29.286551
+  /dhw_heating_cost n=1 up=1 dn=0 max 8.779495->9.180463
+  /dhw_power_schedule/* n=2 up=1 dn=1 max 0.0->0.6
+  /dhw_reasons/* n=4 e.g. idle_coasting -> idle_other_channel
+  /dhw_temp_trajectory/* n=34 up=29 dn=5 max 54.442644->54.999602
+  /displace_schedule/* n=46 up=18 dn=28 max -17.8->-12.6
+  /heat_pump_on_schedule/* n=3 up=3 dn=0 max False->True
+  /lower_temp_trajectory/* n=96 up=72 dn=24 max 15.736307->15.817292
+  /optimal_setpoints/* n=14 up=6 dn=8 max 17.2->20.4
+  /power_schedule/* n=28 up=11 dn=17 max 1e-06->2.987132
+  /predicted_cost n=1 up=1 dn=0 max 31.559726->33.375837
+  /predicted_savings n=1 up=0 dn=1 max 26.419088->25.86192
+  /predictive_info/dhw_planned_heating_hours/* n=11 up=0 dn=10 max 19.25->17.0
+  /predictive_info/dhw_preheat_hours n=1 up=1 dn=0 max 2.0->2.25
+  /room_temp_trajectory/* n=96 up=72 dn=24 max 15.736307->15.817292
+  /savings_percentage n=1 up=0 dn=1 max 29.845593->29.214484
+  /slab_temp_trajectory/* n=95 up=24 dn=71 max 19.041295->19.637341
+  /space_reasons/* n=7 e.g. idle_coasting -> cheap_price
+  /upper_temp_trajectory/* n=96 up=72 dn=24 max 15.736307->15.817292
+### building_preset (442)
+  /baseline_cost n=1 up=0 dn=1 max 128.828573->128.155058
+  /deferred_energy_cost n=1 up=0 dn=1 max 34.175769->34.138849
+  /dhw_heating_cost n=1 up=1 dn=0 max 8.779495->9.180463
+  /dhw_power_schedule/* n=2 up=1 dn=1 max 0.0->0.6
+  /dhw_reasons/* n=2 e.g. idle_coasting -> dhw_ready
+  /dhw_temp_trajectory/* n=34 up=29 dn=5 max 54.442644->54.999602
+  /heat_pump_on_schedule/* n=1 up=1 dn=0 max False->True
+  /lower_temp_trajectory/* n=96 up=31 dn=65 max 20.369438->20.421339
+  /predicted_cost n=1 up=1 dn=0 max 31.059032->31.46
+  /predicted_savings n=1 up=0 dn=1 max 63.593772->62.556209
+  /predictive_info/dhw_planned_heating_hours/* n=11 up=0 dn=10 max 19.25->17.0
+  /predictive_info/dhw_preheat_hours n=1 up=1 dn=0 max 2.0->2.25
+  /room_temp_trajectory/* n=96 up=31 dn=65 max 20.369438->20.421339
+  /savings_percentage n=1 up=0 dn=1 max 49.363096->48.812907
+  /slab_temp_trajectory/* n=96 up=69 dn=27 max 22.620716->22.61061
+  /space_reasons/* n=1 e.g. idle_dearer -> idle_other_channel
+  /upper_temp_trajectory/* n=96 up=31 dn=65 max 20.369438->20.421339
+### capacity_curve (388)
+  /baseline_cost n=1 up=1 dn=0 max 124.869053->124.893586
+  /deferred_energy_cost n=1 up=0 dn=1 max 33.899308->33.86907
+  /lower_temp_trajectory/* n=96 up=38 dn=58 max 20.423107->20.458686
+  /predicted_savings n=1 up=1 dn=0 max 62.455523->62.510294
+  /room_temp_trajectory/* n=96 up=38 dn=58 max 20.423107->20.458686
+  /savings_percentage n=1 up=1 dn=0 max 50.016815->50.050844
+  /slab_temp_trajectory/* n=96 up=63 dn=33 max 26.945956->26.874484
+  /upper_temp_trajectory/* n=96 up=38 dn=58 max 20.423107->20.458686
+### capacity_tariff (678)
+  /baseline_cost n=1 up=1 dn=0 max 124.869053->124.893586
+  /compressor_starts n=1 up=0 dn=1 max 9->5
+  /deferred_energy_cost n=1 up=0 dn=1 max 34.245745->31.2754
+  /dhw_heating_cost n=1 up=1 dn=0 max 8.779495->9.180463
+  /dhw_power_schedule/* n=2 up=1 dn=1 max 0.0->0.6
+  /dhw_reasons/* n=18 e.g. idle_coasting -> idle_other_channel
+  /dhw_temp_trajectory/* n=34 up=29 dn=5 max 54.442644->54.999602
+  /displace_schedule/* n=90 up=38 dn=52 max -19.3->-9.2
+  /heat_pump_on_schedule/* n=17 up=9 dn=8 max False->True
+  /lower_temp_trajectory/* n=96 up=96 dn=0 max 18.27327->18.517787
+  /optimal_setpoints/* n=38 up=18 dn=20 max 17.0->22.0
+  /power_schedule/* n=50 up=20 dn=30 max 0.095869->5.147404
+  /predicted_cost n=1 up=1 dn=0 max 29.737723->33.358366
+  /predicted_savings n=1 up=0 dn=1 max 60.885585->60.25982
+  /predictive_info/dhw_planned_heating_hours/* n=11 up=0 dn=10 max 19.25->17.0
+  /predictive_info/dhw_preheat_hours n=1 up=1 dn=0 max 2.0->2.25
+  /room_temp_trajectory/* n=96 up=96 dn=0 max 18.27327->18.517787
+  /savings_percentage n=1 up=0 dn=1 max 48.759547->48.248931
+  /slab_temp_trajectory/* n=96 up=78 dn=18 max 18.692705->19.841322
+  /space_reasons/* n=26 e.g. idle_coasting -> cheap_price
+  /upper_temp_trajectory/* n=96 up=96 dn=0 max 18.27327->18.517787
+### capacity_tariff_15min (657)
+  /baseline_cost n=1 up=1 dn=0 max 124.869053->124.893586
+  /compressor_starts n=1 up=1 dn=0 max 4->5
+  /deferred_energy_cost n=1 up=1 dn=0 max 27.812898->32.554639
+  /dhw_heating_cost n=1 up=1 dn=0 max 8.779495->9.180463
+  /dhw_power_schedule/* n=2 up=1 dn=1 max 0.0->0.6
+  /dhw_reasons/* n=8 e.g. idle_other_channel -> idle_coasting
+  /dhw_temp_trajectory/* n=34 up=29 dn=5 max 54.442644->54.999602
+  /displace_schedule/* n=79 up=47 dn=32 max -2.8->-9.5
+  /heat_pump_on_schedule/* n=8 up=1 dn=7 max True->False
+  /lower_temp_trajectory/* n=96 up=17 dn=79 max 17.127604->16.932501
+  /optimal_setpoints/* n=43 up=17 dn=26 max 21.8->19.7
+  /power_schedule/* n=66 up=23 dn=43 max 4.999918->3.223583
+  /predicted_cost n=1 up=0 dn=1 max 37.691185->33.044823
+  /predicted_savings n=1 up=0 dn=1 max 59.36497->59.294124
+  /predictive_info/dhw_planned_heating_hours/* n=11 up=0 dn=10 max 19.25->17.0
+  /predictive_info/dhw_preheat_hours n=1 up=1 dn=0 max 2.0->2.25
+  /room_temp_trajectory/* n=96 up=17 dn=79 max 17.127604->16.932501
+  /savings_percentage n=1 up=0 dn=1 max 47.54178->47.475716
+  /slab_temp_trajectory/* n=96 up=39 dn=57 max 21.522513->19.994369
+  /space_reasons/* n=14 e.g. cheap_price -> idle_coasting
+  /upper_temp_trajectory/* n=96 up=17 dn=79 max 17.127604->16.932501
+### confidence_margins (453)
+  /baseline_cost n=1 up=1 dn=0 max 124.869053->124.893586
+  /deferred_energy_cost n=1 up=1 dn=0 max 17.05329->17.084221
+  /dhw_heating_cost n=1 up=1 dn=0 max 8.779495->9.180463
+  /dhw_power_schedule/* n=2 up=1 dn=1 max 0.0->0.6
+  /dhw_reasons/* n=2 e.g. idle_coasting -> dhw_ready
+  /dhw_temp_trajectory/* n=34 up=29 dn=5 max 54.442644->54.999602
+  /displace_schedule/* n=7 up=0 dn=7 max -18.5->-18.8
+  /heat_pump_on_schedule/* n=1 up=1 dn=0 max False->True
+  /lower_temp_trajectory/* n=96 up=38 dn=58 max 20.436123->20.472753
+  /optimal_setpoints/* n=2 up=1 dn=1 max 17.3->17.0
+  /power_schedule/* n=2 up=1 dn=1 max 1.267171->0.969634
+  /predicted_cost n=1 up=1 dn=0 max 49.54482->49.886778
+  /predicted_savings n=1 up=0 dn=1 max 58.270943->57.922586
+  /predictive_info/dhw_planned_heating_hours/* n=11 up=0 dn=10 max 19.25->17.0
+  /predictive_info/dhw_preheat_hours n=1 up=1 dn=0 max 2.0->2.25
+  /room_temp_trajectory/* n=96 up=38 dn=58 max 20.436123->20.472753
+  /savings_percentage n=1 up=0 dn=1 max 46.66564->46.377551
+  /slab_temp_trajectory/* n=96 up=45 dn=51 max 27.547552->27.474112
+  /space_reasons/* n=1 e.g. idle_dearer -> idle_other_channel
+  /upper_temp_trajectory/* n=96 up=38 dn=58 max 20.436123->20.472753
+### config_flow (23)
+  /_seed/dhw_combi_tank_enabled n=1 e.g. True -> <none>
+  /_seeded/building/combi/fields/combi_store/config/mode n=1 e.g. <none> -> 'dropdown'
+  /_seeded/building/combi/fields/combi_store/config/options n=1 e.g. <none> -> ['separate', 'layered', 'uniform', 'tank_in_tank']
+  /_seeded/building/combi/fields/combi_store/config/translation_key n=1 e.g. <none> -> 'combi_store'
+  /_seeded/building/combi/fields/combi_store/default n=1 e.g. <none> -> 'separate'
+  /_seeded/building/combi/fields/combi_store/required n=1 e.g. <none> -> Optional
+  /_seeded/building/combi/fields/combi_store/selector n=1 e.g. <none> -> SelectSelector
+  /_seeded/building/combi/fields/dhw_combi_tank_enabled/config n=1 e.g. None -> <none>
+  /_seeded/building/combi/fields/dhw_combi_tank_enabled/default n=1 e.g. True -> <none>
+  /_seeded/building/combi/fields/dhw_combi_tank_enabled/required n=1 e.g. Optional -> <none>
+  /_seeded/building/combi/fields/dhw_combi_tank_enabled/selector n=1 e.g. BooleanSelector -> <none>
+  /_seeded/find_setting/setting/config/options n=1 e.g. [{'value': 'modbus_prefill/modbus_prefill_prefix', -> [{'value': 'modbus_prefill/modbus_prefill_prefix',
+  /building/combi/fields/combi_store/config/mode n=1 e.g. <none> -> 'dropdown'
+  /building/combi/fields/combi_store/config/options n=1 e.g. <none> -> ['separate', 'layered', 'uniform', 'tank_in_tank']
+  /building/combi/fields/combi_store/config/translation_key n=1 e.g. <none> -> 'combi_store'
+  /building/combi/fields/combi_store/default n=1 e.g. <none> -> 'separate'
+  /building/combi/fields/combi_store/required n=1 e.g. <none> -> Optional
+  /building/combi/fields/combi_store/selector n=1 e.g. <none> -> SelectSelector
+  /building/combi/fields/dhw_combi_tank_enabled/config n=1 e.g. None -> <none>
+  /building/combi/fields/dhw_combi_tank_enabled/default n=1 e.g. False -> <none>
+  /building/combi/fields/dhw_combi_tank_enabled/required n=1 e.g. Optional -> <none>
+  /building/combi/fields/dhw_combi_tank_enabled/selector n=1 e.g. BooleanSelector -> <none>
+  /find_setting/setting/config/options n=1 e.g. [{'value': 'modbus_prefill/modbus_prefill_prefix', -> [{'value': 'modbus_prefill/modbus_prefill_prefix',
+### cool_rainy_summer (448)
+  /baseline_cost n=1 up=1 dn=0 max 6.713868->6.71475
+  /deferred_energy_cost n=1 up=0 dn=1 max 1.679925->1.676498
+  /dhw_heating_cost n=1 up=0 dn=1 max 1.752989->1.709075
+  /dhw_power_schedule/* n=3 up=1 dn=2 max 0.0->0.6
+  /dhw_reasons/* n=2 e.g. idle_coasting -> dhw_ready
+  /dhw_temp_trajectory/* n=38 up=1 dn=37 max 54.03296->54.99925
+  /displace_schedule/* n=5 up=5 dn=0 max -12.3->-12.2
+  /heat_pump_on_schedule/* n=2 up=1 dn=1 max False->True
+  /lower_temp_trajectory/* n=96 up=39 dn=57 max 20.730345->20.745226
+  /optimal_setpoints/* n=1 up=1 dn=0 max 17.2->17.3
+  /power_schedule/* n=2 up=1 dn=1 max 1.2->1.275879
+  /predicted_cost n=1 up=0 dn=1 max 2.163773->2.122852
+  /predicted_savings n=1 up=1 dn=0 max 2.87017->2.9154
+  /predictive_info/dhw_planned_heating_hours/* n=1 up=0 dn=1 max 17.0->16.75
+  /predictive_info/dhw_preheat_hours n=1 up=1 dn=0 max 1.0->1.25
+  /projected_peak_kw n=1 up=0 dn=1 max 3.705->3.703
+  /room_temp_trajectory/* n=96 up=39 dn=57 max 20.730345->20.745226
+  /savings_percentage n=1 up=1 dn=0 max 42.749866->43.417845
+  /slab_temp_trajectory/* n=96 up=89 dn=7 max 22.524909->22.510359
+  /space_reasons/* n=2 e.g. idle_dearer -> idle_other_channel
+  /upper_temp_trajectory/* n=96 up=39 dn=57 max 20.730345->20.745226
+### coord_all_features (22)
+  /sensors/dhw_cost_total/extra_state_attributes/split_method n=1 e.g. apportioned by the time the mode entity shows in e -> apportioned by the time the mode entity shows in e
+  /sensors/dhw_energy/extra_state_attributes/split_method n=1 e.g. apportioned by the time the mode entity shows in e -> apportioned by the time the mode entity shows in e
+  /sensors/dhw_heating_plan/extra_state_attributes/sensor_advisor/candidates/*/key n=2 e.g. indoor_temp_entity -> buffer_tank_temp_entity
+  /sensors/dhw_heating_plan/extra_state_attributes/sensor_advisor/candidates/*/label n=2 e.g. Indoor temperature -> System water temperature
+  /sensors/dhw_heating_plan/extra_state_attributes/sensor_advisor/candidates/*/parameters/* n=2 e.g. house_heat_loss_scale -> buffer_cooling_rate
+  /sensors/dhw_heating_plan/extra_state_attributes/sensor_advisor/candidates/*/spread_c n=2 up=2 dn=0 max 5.46->14.99
+  /sensors/space_cost/extra_state_attributes/split_method n=1 e.g. apportioned by the time the mode entity shows in e -> apportioned by the time the mode entity shows in e
+  /sensors/space_energy/extra_state_attributes/split_method n=1 e.g. apportioned by the time the mode entity shows in e -> apportioned by the time the mode entity shows in e
+  /sensors/space_heating_plan/extra_state_attributes/sensor_advisor/candidates/*/key n=2 e.g. indoor_temp_entity -> buffer_tank_temp_entity
+  /sensors/space_heating_plan/extra_state_attributes/sensor_advisor/candidates/*/label n=2 e.g. Indoor temperature -> System water temperature
+  /sensors/space_heating_plan/extra_state_attributes/sensor_advisor/candidates/*/parameters/* n=2 e.g. house_heat_loss_scale -> buffer_cooling_rate
+  /sensors/space_heating_plan/extra_state_attributes/sensor_advisor/candidates/*/spread_c n=2 up=2 dn=0 max 5.46->14.99
+  /sensors/total_cost/extra_state_attributes/split_method n=1 e.g. apportioned by the time the mode entity shows in e -> apportioned by the time the mode entity shows in e
+  /sensors/total_energy/extra_state_attributes/split_method n=1 e.g. apportioned by the time the mode entity shows in e -> apportioned by the time the mode entity shows in e
+### coord_dhw (22)
+  /sensors/dhw_cost_total/extra_state_attributes/split_method n=1 e.g. apportioned by the time the mode entity shows in e -> apportioned by the time the mode entity shows in e
+  /sensors/dhw_energy/extra_state_attributes/split_method n=1 e.g. apportioned by the time the mode entity shows in e -> apportioned by the time the mode entity shows in e
+  /sensors/dhw_heating_plan/extra_state_attributes/sensor_advisor/candidates/*/key n=2 e.g. indoor_temp_entity -> buffer_tank_temp_entity
+  /sensors/dhw_heating_plan/extra_state_attributes/sensor_advisor/candidates/*/label n=2 e.g. Indoor temperature -> System water temperature
+  /sensors/dhw_heating_plan/extra_state_attributes/sensor_advisor/candidates/*/parameters/* n=2 e.g. house_heat_loss_scale -> buffer_cooling_rate
+  /sensors/dhw_heating_plan/extra_state_attributes/sensor_advisor/candidates/*/spread_c n=2 up=2 dn=0 max 5.46->14.99
+  /sensors/space_cost/extra_state_attributes/split_method n=1 e.g. apportioned by the time the mode entity shows in e -> apportioned by the time the mode entity shows in e
+  /sensors/space_energy/extra_state_attributes/split_method n=1 e.g. apportioned by the time the mode entity shows in e -> apportioned by the time the mode entity shows in e
+  /sensors/space_heating_plan/extra_state_attributes/sensor_advisor/candidates/*/key n=2 e.g. indoor_temp_entity -> buffer_tank_temp_entity
+  /sensors/space_heating_plan/extra_state_attributes/sensor_advisor/candidates/*/label n=2 e.g. Indoor temperature -> System water temperature
+  /sensors/space_heating_plan/extra_state_attributes/sensor_advisor/candidates/*/parameters/* n=2 e.g. house_heat_loss_scale -> buffer_cooling_rate
+  /sensors/space_heating_plan/extra_state_attributes/sensor_advisor/candidates/*/spread_c n=2 up=2 dn=0 max 5.46->14.99
+  /sensors/total_cost/extra_state_attributes/split_method n=1 e.g. apportioned by the time the mode entity shows in e -> apportioned by the time the mode entity shows in e
+  /sensors/total_energy/extra_state_attributes/split_method n=1 e.g. apportioned by the time the mode entity shows in e -> apportioned by the time the mode entity shows in e
+### coord_grid_fee (22)
+  /sensors/dhw_cost_total/extra_state_attributes/split_method n=1 e.g. apportioned by the time the mode entity shows in e -> apportioned by the time the mode entity shows in e
+  /sensors/dhw_energy/extra_state_attributes/split_method n=1 e.g. apportioned by the time the mode entity shows in e -> apportioned by the time the mode entity shows in e
+  /sensors/dhw_heating_plan/extra_state_attributes/sensor_advisor/candidates/*/key n=2 e.g. indoor_temp_entity -> buffer_tank_temp_entity
+  /sensors/dhw_heating_plan/extra_state_attributes/sensor_advisor/candidates/*/label n=2 e.g. Indoor temperature -> System water temperature
+  /sensors/dhw_heating_plan/extra_state_attributes/sensor_advisor/candidates/*/parameters/* n=2 e.g. house_heat_loss_scale -> buffer_cooling_rate
+  /sensors/dhw_heating_plan/extra_state_attributes/sensor_advisor/candidates/*/spread_c n=2 up=2 dn=0 max 5.46->14.99
+  /sensors/space_cost/extra_state_attributes/split_method n=1 e.g. apportioned by the time the mode entity shows in e -> apportioned by the time the mode entity shows in e
+  /sensors/space_energy/extra_state_attributes/split_method n=1 e.g. apportioned by the time the mode entity shows in e -> apportioned by the time the mode entity shows in e
+  /sensors/space_heating_plan/extra_state_attributes/sensor_advisor/candidates/*/key n=2 e.g. indoor_temp_entity -> buffer_tank_temp_entity
+  /sensors/space_heating_plan/extra_state_attributes/sensor_advisor/candidates/*/label n=2 e.g. Indoor temperature -> System water temperature
+  /sensors/space_heating_plan/extra_state_attributes/sensor_advisor/candidates/*/parameters/* n=2 e.g. house_heat_loss_scale -> buffer_cooling_rate
+  /sensors/space_heating_plan/extra_state_attributes/sensor_advisor/candidates/*/spread_c n=2 up=2 dn=0 max 5.46->14.99
+  /sensors/total_cost/extra_state_attributes/split_method n=1 e.g. apportioned by the time the mode entity shows in e -> apportioned by the time the mode entity shows in e
+  /sensors/total_energy/extra_state_attributes/split_method n=1 e.g. apportioned by the time the mode entity shows in e -> apportioned by the time the mode entity shows in e
+### coord_minimal (22)
+  /sensors/dhw_cost_total/extra_state_attributes/split_method n=1 e.g. apportioned by the time the mode entity shows in e -> apportioned by the time the mode entity shows in e
+  /sensors/dhw_energy/extra_state_attributes/split_method n=1 e.g. apportioned by the time the mode entity shows in e -> apportioned by the time the mode entity shows in e
+  /sensors/dhw_heating_plan/extra_state_attributes/sensor_advisor/candidates/*/key n=2 e.g. indoor_temp_entity -> buffer_tank_temp_entity
+  /sensors/dhw_heating_plan/extra_state_attributes/sensor_advisor/candidates/*/label n=2 e.g. Indoor temperature -> System water temperature
+  /sensors/dhw_heating_plan/extra_state_attributes/sensor_advisor/candidates/*/parameters/* n=2 e.g. house_heat_loss_scale -> buffer_cooling_rate
+  /sensors/dhw_heating_plan/extra_state_attributes/sensor_advisor/candidates/*/spread_c n=2 up=2 dn=0 max 5.46->14.99
+  /sensors/space_cost/extra_state_attributes/split_method n=1 e.g. apportioned by the time the mode entity shows in e -> apportioned by the time the mode entity shows in e
+  /sensors/space_energy/extra_state_attributes/split_method n=1 e.g. apportioned by the time the mode entity shows in e -> apportioned by the time the mode entity shows in e
+  /sensors/space_heating_plan/extra_state_attributes/sensor_advisor/candidates/*/key n=2 e.g. indoor_temp_entity -> buffer_tank_temp_entity
+  /sensors/space_heating_plan/extra_state_attributes/sensor_advisor/candidates/*/label n=2 e.g. Indoor temperature -> System water temperature
+  /sensors/space_heating_plan/extra_state_attributes/sensor_advisor/candidates/*/parameters/* n=2 e.g. house_heat_loss_scale -> buffer_cooling_rate
+  /sensors/space_heating_plan/extra_state_attributes/sensor_advisor/candidates/*/spread_c n=2 up=2 dn=0 max 5.46->14.99
+  /sensors/total_cost/extra_state_attributes/split_method n=1 e.g. apportioned by the time the mode entity shows in e -> apportioned by the time the mode entity shows in e
+  /sensors/total_energy/extra_state_attributes/split_method n=1 e.g. apportioned by the time the mode entity shows in e -> apportioned by the time the mode entity shows in e
+### coord_pv_forecast_sensor (22)
+  /sensors/dhw_cost_total/extra_state_attributes/split_method n=1 e.g. apportioned by the time the mode entity shows in e -> apportioned by the time the mode entity shows in e
+  /sensors/dhw_energy/extra_state_attributes/split_method n=1 e.g. apportioned by the time the mode entity shows in e -> apportioned by the time the mode entity shows in e
+  /sensors/dhw_heating_plan/extra_state_attributes/sensor_advisor/candidates/*/key n=2 e.g. indoor_temp_entity -> buffer_tank_temp_entity
+  /sensors/dhw_heating_plan/extra_state_attributes/sensor_advisor/candidates/*/label n=2 e.g. Indoor temperature -> System water temperature
+  /sensors/dhw_heating_plan/extra_state_attributes/sensor_advisor/candidates/*/parameters/* n=2 e.g. house_heat_loss_scale -> buffer_cooling_rate
+  /sensors/dhw_heating_plan/extra_state_attributes/sensor_advisor/candidates/*/spread_c n=2 up=2 dn=0 max 5.46->14.99
+  /sensors/space_cost/extra_state_attributes/split_method n=1 e.g. apportioned by the time the mode entity shows in e -> apportioned by the time the mode entity shows in e
+  /sensors/space_energy/extra_state_attributes/split_method n=1 e.g. apportioned by the time the mode entity shows in e -> apportioned by the time the mode entity shows in e
+  /sensors/space_heating_plan/extra_state_attributes/sensor_advisor/candidates/*/key n=2 e.g. indoor_temp_entity -> buffer_tank_temp_entity
+  /sensors/space_heating_plan/extra_state_attributes/sensor_advisor/candidates/*/label n=2 e.g. Indoor temperature -> System water temperature
+  /sensors/space_heating_plan/extra_state_attributes/sensor_advisor/candidates/*/parameters/* n=2 e.g. house_heat_loss_scale -> buffer_cooling_rate
+  /sensors/space_heating_plan/extra_state_attributes/sensor_advisor/candidates/*/spread_c n=2 up=2 dn=0 max 5.46->14.99
+  /sensors/total_cost/extra_state_attributes/split_method n=1 e.g. apportioned by the time the mode entity shows in e -> apportioned by the time the mode entity shows in e
+  /sensors/total_energy/extra_state_attributes/split_method n=1 e.g. apportioned by the time the mode entity shows in e -> apportioned by the time the mode entity shows in e
+### coord_two_zone (8)
+  /sensors/dhw_cost_total/extra_state_attributes/split_method n=1 e.g. apportioned by the time the mode entity shows in e -> apportioned by the time the mode entity shows in e
+  /sensors/dhw_energy/extra_state_attributes/split_method n=1 e.g. apportioned by the time the mode entity shows in e -> apportioned by the time the mode entity shows in e
+  /sensors/dhw_heating_plan/extra_state_attributes/sensor_advisor/candidates/*/spread_c n=1 up=0 dn=1 max 8.14->8.12
+  /sensors/space_cost/extra_state_attributes/split_method n=1 e.g. apportioned by the time the mode entity shows in e -> apportioned by the time the mode entity shows in e
+  /sensors/space_energy/extra_state_attributes/split_method n=1 e.g. apportioned by the time the mode entity shows in e -> apportioned by the time the mode entity shows in e
+  /sensors/space_heating_plan/extra_state_attributes/sensor_advisor/candidates/*/spread_c n=1 up=0 dn=1 max 8.14->8.12
+  /sensors/total_cost/extra_state_attributes/split_method n=1 e.g. apportioned by the time the mode entity shows in e -> apportioned by the time the mode entity shows in e
+  /sensors/total_energy/extra_state_attributes/split_method n=1 e.g. apportioned by the time the mode entity shows in e -> apportioned by the time the mode entity shows in e
+### cop_scale_learned (512)
+  /baseline_cost n=1 up=1 dn=0 max 101.508492->101.527082
+  /compressor_starts n=1 up=1 dn=0 max 6->7
+  /deferred_energy_cost n=1 up=0 dn=1 max 16.953519->16.833321
+  /dhw_heating_cost n=1 up=1 dn=0 max 6.87089->7.348357
+  /dhw_power_schedule/* n=4 up=2 dn=2 max 0.0->1.180078
+  /dhw_reasons/* n=3 e.g. dhw_preheat -> idle_other_channel
+  /dhw_temp_trajectory/* n=79 up=68 dn=11 max 54.997568->54.295589
+  /displace_schedule/* n=16 up=16 dn=0 max 18.1->18.7
+  /heat_pump_on_schedule/* n=2 up=2 dn=0 max False->True
+  /lower_temp_trajectory/* n=96 up=87 dn=9 max 20.68742->20.733146
+  /optimal_setpoints/* n=1 up=1 dn=0 max 22.3->23.0
+  /power_schedule/* n=1 up=1 dn=0 max 5.4->6.0
+  /predicted_cost n=1 up=1 dn=0 max 29.393663->29.96413
+  /predicted_savings n=1 up=0 dn=1 max 55.16131->54.729631
+  /predictive_info/dhw_planned_heating_hours/* n=12 up=1 dn=10 max 19.25->17.0
+  /predictive_info/dhw_preheat_hours n=1 up=1 dn=0 max 1.25->1.5
+  /room_temp_trajectory/* n=96 up=87 dn=9 max 20.68742->20.733146
+  /savings_percentage n=1 up=0 dn=1 max 54.341572->53.906436
+  /slab_temp_trajectory/* n=96 up=72 dn=24 max 29.283063->29.189015
+  /space_reasons/* n=2 e.g. idle_dearer -> idle_other_channel
+  /upper_temp_trajectory/* n=96 up=87 dn=9 max 20.68742->20.733146
+### cycling_cost (436)
+  /baseline_cost n=1 up=1 dn=0 max 124.869053->124.893586
+  /compressor_starts n=1 up=1 dn=0 max 3->4
+  /deferred_energy_cost n=1 up=0 dn=1 max 29.803962->29.77859
+  /dhw_heating_cost n=1 up=1 dn=0 max 9.474631->10.014727
+  /dhw_power_schedule/* n=2 up=1 dn=1 max 0.0->1.0
+  /dhw_reasons/* n=1 e.g. idle_coasting -> dhw_ready
+  /dhw_temp_trajectory/* n=33 up=29 dn=4 max 54.979203->54.304917
+  /heat_pump_on_schedule/* n=1 up=1 dn=0 max False->True
+  /lower_temp_trajectory/* n=96 up=43 dn=53 max 20.526031->20.563238
+  /predicted_cost n=1 up=1 dn=0 max 33.762131->34.302227
+  /predicted_savings n=1 up=0 dn=1 max 61.30296->60.812769
+  /predictive_info/dhw_planned_heating_hours/* n=6 up=0 dn=5 max 19.0->16.75
+  /predictive_info/dhw_preheat_hours n=1 up=1 dn=0 max 2.75->3.0
+  /room_temp_trajectory/* n=96 up=43 dn=53 max 20.526031->20.563238
+  /savings_percentage n=1 up=0 dn=1 max 49.093797->48.691667
+  /slab_temp_trajectory/* n=96 up=60 dn=36 max 27.4663->27.390885
+  /space_reasons/* n=1 e.g. idle_dearer -> idle_other_channel
+  /upper_temp_trajectory/* n=96 up=43 dn=53 max 20.526031->20.563238
+### dhw_cold_tank (492)
+  /baseline_cost n=1 up=1 dn=0 max 124.869053->124.893586
+  /deferred_energy_cost n=1 up=0 dn=1 max 32.862424->32.833563
+  /dhw_heating_cost n=1 up=1 dn=0 max 11.086102->11.494386
+  /dhw_power_schedule/* n=4 up=2 dn=2 max 0.0->0.734766
+  /dhw_reasons/* n=3 e.g. dhw_preheat -> idle_other_channel
+  /dhw_temp_trajectory/* n=74 up=68 dn=6 max 54.456889->54.999678
+  /displace_schedule/* n=1 up=0 dn=1 max -17.5->-17.6
+  /heat_pump_on_schedule/* n=1 up=1 dn=0 max False->True
+  /lower_temp_trajectory/* n=95 up=39 dn=56 max 20.190159->20.226116
+  /power_schedule/* n=8 up=4 dn=4 max 0.483747->0.188883
+  /predicted_cost n=1 up=1 dn=0 max 32.04204->32.446319
+  /predicted_savings n=1 up=0 dn=1 max 59.96459->59.613703
+  /predictive_info/dhw_planned_heating_hours/* n=12 up=1 dn=10 max 19.25->17.0
+  /predictive_info/dhw_preheat_hours n=1 up=1 dn=0 max 2.75->3.0
+  /room_temp_trajectory/* n=95 up=39 dn=56 max 20.190159->20.226116
+  /savings_percentage n=1 up=0 dn=1 max 48.021978->47.731597
+  /slab_temp_trajectory/* n=96 up=60 dn=36 max 26.876974->26.805429
+  /space_reasons/* n=1 e.g. idle_dearer -> idle_other_channel
+  /upper_temp_trajectory/* n=95 up=39 dn=56 max 20.190159->20.226116
+### dhw_large_tank (388)
+  /baseline_cost n=1 up=1 dn=0 max 139.789026->139.813559
+  /deferred_energy_cost n=1 up=0 dn=1 max 32.235769->32.205439
+  /lower_temp_trajectory/* n=96 up=40 dn=56 max 20.282018->20.318663
+  /predicted_savings n=1 up=1 dn=0 max 77.200757->77.255619
+  /room_temp_trajectory/* n=96 up=40 dn=56 max 20.282018->20.318663
+  /savings_percentage n=1 up=1 dn=0 max 55.226622->55.256171
+  /slab_temp_trajectory/* n=96 up=61 dn=35 max 27.26719->27.193845
+  /upper_temp_trajectory/* n=96 up=40 dn=56 max 20.282018->20.318663
+### dhw_learned_windows (405)
+  /baseline_cost n=1 up=1 dn=0 max 124.869053->124.893586
+  /deferred_energy_cost n=1 up=0 dn=1 max 30.720525->30.691695
+  /dhw_heating_cost n=1 up=1 dn=0 max 7.884819->7.887656
+  /dhw_power_schedule/* n=3 up=1 dn=2 max 0.0->0.938672
+  /dhw_reasons/* n=2 e.g. dhw_preheat -> idle_coasting
+  /dhw_temp_trajectory/* n=5 up=4 dn=1 max 54.979583->54.466127
+  /heat_pump_on_schedule/* n=2 up=1 dn=1 max True->False
+  /lower_temp_trajectory/* n=96 up=37 dn=59 max 20.431111->20.467697
+  /predicted_cost n=1 up=1 dn=0 max 30.071726->30.074562
+  /predicted_savings n=1 up=1 dn=0 max 64.076803->64.127329
+  /predictive_info/dhw_planned_heating_hours/* n=1 up=1 dn=0 max 5.5->5.75
+  /room_temp_trajectory/* n=96 up=37 dn=59 max 20.431111->20.467697
+  /savings_percentage n=1 up=1 dn=0 max 51.315199->51.345574
+  /slab_temp_trajectory/* n=96 up=62 dn=34 max 27.081644->27.008095
+  /space_reasons/* n=2 e.g. idle_other_channel -> idle_dearer
+  /upper_temp_trajectory/* n=96 up=37 dn=59 max 20.431111->20.467697
+### dhw_schedule_off (388)
+  /baseline_cost n=1 up=1 dn=0 max 124.869053->124.893586
+  /deferred_energy_cost n=1 up=0 dn=1 max 30.886096->30.857194
+  /lower_temp_trajectory/* n=96 up=37 dn=59 max 20.431265->20.467844
+  /predicted_savings n=1 up=1 dn=0 max 63.571134->63.62457
+  /room_temp_trajectory/* n=96 up=37 dn=59 max 20.431265->20.467844
+  /savings_percentage n=1 up=1 dn=0 max 50.91024->50.943024
+  /slab_temp_trajectory/* n=96 up=63 dn=33 max 27.081397->27.007862
+  /upper_temp_trajectory/* n=96 up=37 dn=59 max 20.431265->20.467844
+### direct_flow_carnot (558)
+  /deferred_energy_cost n=1 up=0 dn=1 max 70.933221->70.886093
+  /dhw_heating_cost n=1 up=1 dn=0 max 9.10245->9.571599
+  /dhw_power_schedule/* n=4 up=2 dn=2 max 0.0->1.100977
+  /dhw_reasons/* n=3 e.g. dhw_preheat -> idle_other_channel
+  /dhw_temp_trajectory/* n=77 up=69 dn=8 max 54.999027->54.470789
+  /displace_schedule/* n=57 up=8 dn=49 max 18.1->15.5
+  /lower_setpoints/* n=4 up=2 dn=2 max 23.0->19.7
+  /lower_temp_trajectory/* n=96 up=95 dn=1 max 17.300256->17.322035
+  /optimal_setpoints/* n=4 up=2 dn=2 max 23.0->19.7
+  /power_schedule/* n=4 up=2 dn=2 max 3.0->1.899023
+  /predicted_savings n=1 up=1 dn=0 max -56.102058->-56.05493
+  /predictive_info/dhw_planned_heating_hours/* n=12 up=1 dn=10 max 19.25->17.0
+  /predictive_info/dhw_preheat_hours n=1 up=1 dn=0 max 2.5->2.75
+  /room_temp_trajectory/* n=96 up=96 dn=0 max 15.74097->15.800397
+  /savings_percentage n=1 up=1 dn=0 max -46.78245->-46.74315
+  /slab_temp_trajectory/* n=96 up=22 dn=74 max 21.955663->21.899792
+  /upper_setpoints/* n=4 up=2 dn=2 max 23.0->19.7
+  /upper_temp_trajectory/* n=96 up=68 dn=28 max 14.763221->14.862762
+### everything_on (786)
+  /baseline_cost n=1 up=1 dn=0 max 131.565146->131.608157
+  /compressor_starts n=1 up=1 dn=0 max 3->4
+  /deferred_energy_cost n=1 up=1 dn=0 max 8.054643->8.235539
+  /dhw_heating_cost n=1 up=1 dn=0 max 7.877176->8.401919
+  /dhw_power_schedule/* n=2 up=1 dn=1 max 0.0->1.0
+  /dhw_reasons/* n=2 e.g. idle_other_channel -> idle_coasting
+  /dhw_temp_trajectory/* n=33 up=29 dn=4 max 54.979413->54.134514
+  /displace_schedule/* n=95 up=54 dn=41 max -15.5->-7.9
+  /heat_pump_on_schedule/* n=2 up=1 dn=1 max True->False
+  /lower_setpoints/* n=51 up=27 dn=24 max 17.0->19.3
+  /lower_temp_trajectory/* n=96 up=67 dn=29 max 19.229319->19.390209
+  /optimal_setpoints/* n=51 up=27 dn=24 max 17.0->19.3
+  /peak_cost n=1 up=0 dn=1 max 0.001->0.0
+  /power_schedule/* n=66 up=32 dn=34 max 1.038291->2.879491
+  /predicted_cost n=1 up=1 dn=0 max 61.036806->61.250558
+  /predicted_savings n=1 up=0 dn=1 max 62.473696->62.12206
+  /predictive_info/dhw_planned_heating_hours/* n=9 up=0 dn=8 max 19.0->16.75
+  /predictive_info/dhw_preheat_hours n=1 up=1 dn=0 max 1.0->1.25
+  /room_temp_trajectory/* n=96 up=53 dn=43 max 19.486348->19.674206
+  /savings_percentage n=1 up=0 dn=1 max 47.48499->47.202287
+  /slab_temp_trajectory/* n=96 up=38 dn=58 max 23.610275->23.90334
+  /space_reasons/* n=31 e.g. idle_coasting -> idle_dearer
+  /upper_setpoints/* n=51 up=27 dn=24 max 17.0->19.3
+  /upper_temp_trajectory/* n=96 up=50 dn=46 max 17.811952->18.176157
+### external_heat_active (441)
+  /baseline_cost n=1 up=1 dn=0 max 124.869053->124.893586
+  /deferred_energy_cost n=1 up=0 dn=1 max 29.338391->29.310964
+  /dhw_heating_cost n=1 up=1 dn=0 max 7.521596->7.921533
+  /dhw_power_schedule/* n=2 up=1 dn=1 max 0.0->0.6
+  /dhw_reasons/* n=1 e.g. idle_coasting -> dhw_ready
+  /dhw_temp_trajectory/* n=34 up=29 dn=5 max 54.446501->54.999499
+  /heat_pump_on_schedule/* n=1 up=1 dn=0 max False->True
+  /lower_temp_trajectory/* n=96 up=36 dn=60 max 20.526031->20.563238
+  /predicted_cost n=1 up=1 dn=0 max 30.801596->31.201533
+  /predicted_savings n=1 up=0 dn=1 max 64.729066->64.38109
+  /predictive_info/dhw_planned_heating_hours/* n=11 up=0 dn=10 max 19.25->17.0
+  /predictive_info/dhw_preheat_hours n=1 up=1 dn=0 max 0.75->1.0
+  /room_temp_trajectory/* n=96 up=36 dn=60 max 20.526031->20.563238
+  /savings_percentage n=1 up=0 dn=1 max 51.837557->51.548756
+  /slab_temp_trajectory/* n=96 up=62 dn=34 max 27.4663->27.390885
+  /space_reasons/* n=1 e.g. idle_dearer -> idle_other_channel
+  /upper_temp_trajectory/* n=96 up=36 dn=60 max 20.526031->20.563238
+### extreme_prices (432)
+  /baseline_cost n=1 up=1 dn=0 max 242.92801->242.965878
+  /deferred_energy_cost n=1 up=0 dn=1 max 32.17283->32.140683
+  /dhw_heating_cost n=1 up=1 dn=0 max 16.004475->17.658385
+  /dhw_power_schedule/* n=2 up=1 dn=1 max 0.0->1.069922
+  /dhw_reasons/* n=2 e.g. dhw_preheat -> idle_coasting
+  /dhw_temp_trajectory/* n=33 up=29 dn=4 max 54.996145->54.225458
+  /heat_pump_on_schedule/* n=2 up=1 dn=1 max True->False
+  /lower_temp_trajectory/* n=96 up=37 dn=59 max 20.436123->20.472753
+  /predicted_cost n=1 up=1 dn=0 max 55.952191->57.606101
+  /predicted_savings n=1 up=0 dn=1 max 154.80299->153.219095
+  /predictive_info/dhw_planned_heating_hours/* n=1 up=1 dn=0 max 15.75->16.75
+  /room_temp_trajectory/* n=96 up=37 dn=59 max 20.436123->20.472753
+  /savings_percentage n=1 up=0 dn=1 max 63.723812->63.06198
+  /slab_temp_trajectory/* n=96 up=58 dn=38 max 27.547552->27.474112
+  /space_reasons/* n=2 e.g. idle_other_channel -> idle_dearer
+  /upper_temp_trajectory/* n=96 up=37 dn=59 max 20.436123->20.472753
+### flat_prices (612)
+  /baseline_cost n=1 up=1 dn=0 max 101.816839->101.843779
+  /compressor_starts n=1 up=1 dn=0 max 5->6
+  /deferred_energy_cost n=1 up=0 dn=1 max 5.747417->5.143523
+  /dhw_heating_cost n=1 up=1 dn=0 max 8.441269->8.509142
+  /dhw_power_schedule/* n=2 up=1 dn=1 max 0.0->0.6
+  /dhw_reasons/* n=5 e.g. idle_other_channel -> idle_coasting
+  /dhw_temp_trajectory/* n=31 up=29 dn=2 max 54.978928->54.547573
+  /displace_schedule/* n=75 up=35 dn=40 max -17.8->-9.7
+  /heat_pump_on_schedule/* n=4 up=1 dn=3 max True->False
+  /lower_temp_trajectory/* n=96 up=44 dn=52 max 18.890258->19.005374
+  /optimal_setpoints/* n=38 up=18 dn=20 max 17.0->21.8
+  /power_schedule/* n=49 up=20 dn=29 max 0.894939->5.026856
+  /predicted_cost n=1 up=1 dn=0 max 75.714763->76.311689
+  /predicted_savings n=1 up=1 dn=0 max 20.354659->20.388568
+  /predictive_info/dhw_planned_heating_hours/* n=11 up=0 dn=10 max 19.25->17.0
+  /predictive_info/dhw_preheat_hours n=1 up=1 dn=0 max 2.0->2.25
+  /room_temp_trajectory/* n=96 up=44 dn=52 max 18.890258->19.005374
+  /savings_percentage n=1 up=1 dn=0 max 19.991446->20.019453
+  /slab_temp_trajectory/* n=96 up=40 dn=56 max 27.911328->28.503384
+  /space_reasons/* n=5 e.g. cheap_price -> idle_coasting
+  /upper_temp_trajectory/* n=96 up=44 dn=52 max 18.890258->19.005374
+### fuse_guard (467)
+  /baseline_cost n=1 up=1 dn=0 max 124.869053->124.893586
+  /deferred_energy_cost n=1 up=0 dn=1 max 34.704653->34.681706
+  /dhw_reasons/* n=1 e.g. idle_other_channel -> idle_coasting
+  /displace_schedule/* n=51 up=45 dn=6 max -16.5->-18.9
+  /heat_pump_on_schedule/* n=1 up=0 dn=1 max True->False
+  /lower_temp_trajectory/* n=95 up=93 dn=2 max 18.390262->18.417254
+  /optimal_setpoints/* n=10 up=9 dn=1 max 19.1->17.0
+  /power_schedule/* n=14 up=12 dn=2 max 2.782533->0.0
+  /predicted_cost n=1 up=0 dn=1 max 31.784264->31.773022
+  /predicted_savings n=1 up=1 dn=0 max 58.380136->58.438858
+  /predictive_info/dhw_floor_breach_c n=1 e.g. <none> -> 0.419
+  /predictive_info/dhw_floor_breach_causes/* n=1 e.g. <none> -> idle_fuse
+  /room_temp_trajectory/* n=95 up=93 dn=2 max 18.390262->18.417254
+  /savings_percentage n=1 up=1 dn=0 max 46.753086->46.79092
+  /slab_temp_trajectory/* n=96 up=52 dn=44 max 21.18929->21.005954
+  /space_reasons/* n=2 e.g. cheap_price -> idle_coasting
+  /upper_temp_trajectory/* n=95 up=93 dn=2 max 18.390262->18.417254
+### horizon_48h (1384)
+  /baseline_cost n=1 up=1 dn=0 max 245.357715->245.394082
+  /compressor_starts n=1 up=1 dn=0 max 9->15
+  /deferred_energy_cost n=1 up=1 dn=0 max 32.608419->32.737705
+  /dhw_heating_cost n=1 up=1 dn=0 max 18.500262->19.26924
+  /dhw_power_schedule/* n=29 up=17 dn=12 max 4.8->0.0
+  /dhw_reasons/* n=37 e.g. idle_other_channel -> idle_coasting
+  /dhw_temp_trajectory/* n=174 up=152 dn=22 max 55.0->45.127005
+  /displace_schedule/* n=150 up=74 dn=76 max -10.5->0.1
+  /heat_pump_on_schedule/* n=26 up=11 dn=15 max True->False
+  /lower_temp_trajectory/* n=191 up=187 dn=4 max 18.330603->18.68306
+  /optimal_setpoints/* n=42 up=21 dn=21 max 17.2->23.0
+  /power_schedule/* n=90 up=35 dn=55 max 1.2->6.0
+  /predicted_cost n=1 up=1 dn=0 max 87.921499->89.047655
+  /predicted_savings n=1 up=0 dn=1 max 124.827797->123.608721
+  /predictive_info/dhw_planned_heating_hours/* n=28 up=8 dn=16 max 23.0->0.0
+  /predictive_info/dhw_preheat_hours n=1 up=1 dn=0 max 4.25->4.5
+  /room_temp_trajectory/* n=191 up=187 dn=4 max 18.330603->18.68306
+  /savings_percentage n=1 up=0 dn=1 max 50.875839->50.371517
+  /slab_temp_trajectory/* n=192 up=115 dn=77 max 22.934889->24.22265
+  /space_reasons/* n=35 e.g. cheap_price -> idle_coasting
+  /upper_temp_trajectory/* n=191 up=187 dn=4 max 18.330603->18.68306
+### horizon_6h (100)
+  /baseline_cost n=1 up=1 dn=0 max 15.609787->15.610311
+  /deferred_energy_cost n=1 up=0 dn=1 max 3.709909->3.706435
+  /lower_temp_trajectory/* n=24 up=24 dn=0 max 20.538117->20.572371
+  /predicted_savings n=1 up=1 dn=0 max 3.529878->3.533877
+  /room_temp_trajectory/* n=24 up=24 dn=0 max 20.538117->20.572371
+  /savings_percentage n=1 up=1 dn=0 max 22.613236->22.638091
+  /slab_temp_trajectory/* n=24 up=0 dn=24 max 26.03655->25.968417
+  /upper_temp_trajectory/* n=24 up=24 dn=0 max 20.538117->20.572371
+### legionella_due (442)
+  /baseline_cost n=1 up=1 dn=0 max 124.869053->124.893586
+  /deferred_energy_cost n=1 up=0 dn=1 max 31.217875->31.188569
+  /dhw_heating_cost n=1 up=1 dn=0 max 8.484539->8.880053
+  /dhw_power_schedule/* n=2 up=1 dn=1 max 0.0->0.6
+  /dhw_reasons/* n=2 e.g. idle_coasting -> dhw_ready
+  /dhw_temp_trajectory/* n=34 up=29 dn=5 max 54.463566->54.999598
+  /heat_pump_on_schedule/* n=1 up=1 dn=0 max False->True
+  /lower_temp_trajectory/* n=96 up=38 dn=58 max 20.36566->20.402538
+  /predicted_cost n=1 up=1 dn=0 max 30.322415->30.717929
+  /predicted_savings n=1 up=0 dn=1 max 63.328764->62.987088
+  /predictive_info/dhw_planned_heating_hours/* n=11 up=0 dn=10 max 19.25->17.0
+  /predictive_info/dhw_preheat_hours n=1 up=1 dn=0 max 1.0->1.25
+  /room_temp_trajectory/* n=96 up=38 dn=58 max 20.36566->20.402538
+  /savings_percentage n=1 up=0 dn=1 max 50.71614->50.432605
+  /slab_temp_trajectory/* n=96 up=62 dn=34 max 27.355244->27.28109
+  /space_reasons/* n=1 e.g. idle_dearer -> idle_other_channel
+  /upper_temp_trajectory/* n=96 up=38 dn=58 max 20.36566->20.402538
+### legionella_due_low_setpoint (443)
+  /baseline_cost n=1 up=1 dn=0 max 123.314006->123.338538
+  /deferred_energy_cost n=1 up=0 dn=1 max 31.217875->31.188569
+  /dhw_heating_cost n=1 up=1 dn=0 max 8.538314->8.913086
+  /dhw_power_schedule/* n=2 up=1 dn=1 max 0.0->0.6
+  /dhw_reasons/* n=1 e.g. idle_coasting -> dhw_ready
+  /dhw_temp_trajectory/* n=34 up=29 dn=5 max 51.522871->51.999673
+  /heat_pump_on_schedule/* n=1 up=1 dn=0 max False->True
+  /lower_temp_trajectory/* n=96 up=38 dn=58 max 20.36566->20.402538
+  /predicted_cost n=1 up=1 dn=0 max 30.37619->30.750962
+  /predicted_savings n=1 up=0 dn=1 max 61.719941->61.399008
+  /predictive_info/dhw_planned_heating_hours/* n=13 up=0 dn=12 max 18.75->17.0
+  /predictive_info/dhw_preheat_hours n=1 up=1 dn=0 max 1.0->1.25
+  /room_temp_trajectory/* n=96 up=38 dn=58 max 20.36566->20.402538
+  /savings_percentage n=1 up=0 dn=1 max 50.051039->49.780878
+  /slab_temp_trajectory/* n=96 up=62 dn=34 max 27.355244->27.28109
+  /space_reasons/* n=1 e.g. idle_dearer -> idle_other_channel
+  /upper_temp_trajectory/* n=96 up=38 dn=58 max 20.36566->20.402538
+### legionella_off (435)
+  /baseline_cost n=1 up=1 dn=0 max 124.869053->124.893586
+  /deferred_energy_cost n=1 up=0 dn=1 max 30.604817->30.576106
+  /dhw_heating_cost n=1 up=1 dn=0 max 8.782673->9.210173
+  /dhw_power_schedule/* n=1 up=1 dn=0 max 0.0->0.6
+  /dhw_reasons/* n=1 e.g. idle_coasting -> dhw_ready
+  /dhw_temp_trajectory/* n=29 up=29 dn=0 max 54.451491->55.0
+  /heat_pump_on_schedule/* n=1 up=1 dn=0 max False->True
+  /lower_temp_trajectory/* n=96 up=37 dn=59 max 20.442643->20.479094
+  /predicted_cost n=1 up=1 dn=0 max 31.062242->31.489742
+  /predicted_savings n=1 up=0 dn=1 max 63.201995->62.827738
+  /predictive_info/dhw_planned_heating_hours/* n=11 up=0 dn=10 max 19.25->17.0
+  /predictive_info/dhw_preheat_hours n=1 up=1 dn=0 max 2.0->2.25
+  /room_temp_trajectory/* n=96 up=37 dn=59 max 20.442643->20.479094
+  /savings_percentage n=1 up=0 dn=1 max 50.614618->50.305016
+  /slab_temp_trajectory/* n=96 up=62 dn=34 max 27.557093->27.483419
+  /space_reasons/* n=1 e.g. idle_dearer -> idle_other_channel
+  /upper_temp_trajectory/* n=96 up=37 dn=59 max 20.442643->20.479094
+### mild_windy_rain (544)
+  /baseline_cost n=1 up=1 dn=0 max 66.844806->66.867952
+  /compressor_starts n=1 up=1 dn=0 max 6->7
+  /deferred_energy_cost n=1 up=0 dn=1 max 6.588149->6.381214
+  /dhw_heating_cost n=1 up=1 dn=0 max 6.425305->6.85188
+  /dhw_power_schedule/* n=4 up=2 dn=2 max 0.0->0.6
+  /dhw_reasons/* n=5 e.g. idle_other_channel -> idle_coasting
+  /dhw_temp_trajectory/* n=77 up=68 dn=9 max 54.406403->54.999965
+  /displace_schedule/* n=29 up=29 dn=0 max -3.6->-1.8
+  /heat_pump_on_schedule/* n=5 up=2 dn=3 max True->False
+  /lower_temp_trajectory/* n=96 up=95 dn=1 max 21.042786->21.116776
+  /optimal_setpoints/* n=3 up=3 dn=0 max 21.3->23.0
+  /power_schedule/* n=7 up=3 dn=4 max 4.584498->6.0
+  /predicted_cost n=1 up=1 dn=0 max 24.260881->24.860105
+  /predicted_savings n=1 up=0 dn=1 max 35.995776->35.626633
+  /predictive_info/dhw_planned_heating_hours/* n=17 up=0 dn=15 max 15.25->6.75
+  /predictive_info/dhw_preheat_hours n=1 up=1 dn=0 max 0.75->1.25
+  /room_temp_trajectory/* n=96 up=95 dn=1 max 21.042786->21.116776
+  /savings_percentage n=1 up=0 dn=1 max 53.849773->53.279086
+  /slab_temp_trajectory/* n=96 up=85 dn=11 max 21.939043->21.790483
+  /space_reasons/* n=5 e.g. cheap_price -> idle_coasting
+  /upper_temp_trajectory/* n=96 up=95 dn=1 max 21.042786->21.116776
+### narrow_band (676)
+  /baseline_cost n=1 up=1 dn=0 max 124.869053->124.893586
+  /compressor_starts n=1 up=1 dn=0 max 5->6
+  /deferred_energy_cost n=1 up=0 dn=1 max 1.002317->0.556718
+  /dhw_heating_cost n=1 up=1 dn=0 max 8.779495->9.371537
+  /dhw_power_schedule/* n=18 up=12 dn=6 max 0.6->1.446656
+  /dhw_reasons/* n=6 e.g. dhw_preheat -> idle_other_channel
+  /dhw_temp_trajectory/* n=90 up=38 dn=52 max 54.98728->53.659302
+  /displace_schedule/* n=87 up=37 dn=50 max -8.8->-4.2
+  /heat_pump_on_schedule/* n=3 up=3 dn=0 max False->True
+  /lower_temp_trajectory/* n=96 up=63 dn=33 max 20.480564->20.530052
+  /optimal_setpoints/* n=24 up=13 dn=11 max 23.0->22.3
+  /power_schedule/* n=41 up=27 dn=14 max 5.985651->4.262547
+  /predicted_cost n=1 up=1 dn=0 max 79.332493->80.448201
+  /predicted_savings n=1 up=0 dn=1 max 44.534244->43.888667
+  /predictive_info/dhw_planned_heating_hours/* n=9 up=8 dn=0 max 6.75->15.0
+  /room_temp_trajectory/* n=96 up=63 dn=33 max 20.480564->20.530052
+  /savings_percentage n=1 up=0 dn=1 max 35.664757->35.140849
+  /slab_temp_trajectory/* n=96 up=33 dn=63 max 26.666482->27.023917
+  /space_reasons/* n=7 e.g. comfort_floor -> cheap_price
+  /upper_temp_trajectory/* n=96 up=63 dn=33 max 20.480564->20.530052
+### negative_prices (387)
+  /baseline_cost n=1 up=1 dn=0 max 2.398274->2.398458
+  /deferred_energy_cost n=1 up=1 dn=0 max 1.10906->1.109244
+  /lower_temp_trajectory/* n=96 up=11 dn=85 max 24.196547->24.183309
+  /room_temp_trajectory/* n=96 up=11 dn=85 max 24.196547->24.183309
+  /savings_percentage n=1 up=0 dn=1 max 16.168811->16.16757
+  /slab_temp_trajectory/* n=96 up=72 dn=24 max 22.04835->22.065991
+  /upper_temp_trajectory/* n=96 up=11 dn=85 max 24.196547->24.183309
+### peak_masked (443)
+  /baseline_cost n=1 up=1 dn=0 max 124.869053->124.893586
+  /deferred_energy_cost n=1 up=0 dn=1 max 30.604508->30.575797
+  /dhw_heating_cost n=1 up=1 dn=0 max 8.779495->9.180463
+  /dhw_power_schedule/* n=2 up=1 dn=1 max 0.0->0.6
+  /dhw_reasons/* n=2 e.g. idle_coasting -> dhw_ready
+  /dhw_temp_trajectory/* n=34 up=29 dn=5 max 54.442644->54.999602
+  /heat_pump_on_schedule/* n=1 up=1 dn=0 max False->True
+  /lower_temp_trajectory/* n=96 up=37 dn=59 max 20.436123->20.472753
+  /predicted_cost n=1 up=1 dn=0 max 31.059032->31.46
+  /predicted_savings n=1 up=0 dn=1 max 63.205513->62.857789
+  /predictive_info/dhw_planned_heating_hours/* n=11 up=0 dn=10 max 19.25->17.0
+  /predictive_info/dhw_preheat_hours n=1 up=1 dn=0 max 2.0->2.25
+  /projected_peak_kw n=1 up=0 dn=1 max 4.138->4.115
+  /room_temp_trajectory/* n=96 up=37 dn=59 max 20.436123->20.472753
+  /savings_percentage n=1 up=0 dn=1 max 50.617436->50.329077
+  /slab_temp_trajectory/* n=96 up=62 dn=34 max 27.547552->27.474112
+  /space_reasons/* n=1 e.g. idle_dearer -> idle_other_channel
+  /upper_temp_trajectory/* n=96 up=37 dn=59 max 20.436123->20.472753
+### precip_snow (546)
+  /baseline_cost n=1 up=1 dn=0 max 66.028018->66.050772
+  /compressor_starts n=1 up=1 dn=0 max 6->7
+  /deferred_energy_cost n=1 up=0 dn=1 max 7.021632->6.795596
+  /dhw_heating_cost n=1 up=1 dn=0 max 6.425305->6.85188
+  /dhw_power_schedule/* n=4 up=2 dn=2 max 0.0->0.6
+  /dhw_reasons/* n=4 e.g. idle_coasting -> dhw_ready
+  /dhw_temp_trajectory/* n=77 up=68 dn=9 max 54.406403->54.999965
+  /displace_schedule/* n=32 up=31 dn=1 max -0.3->1.5
+  /heat_pump_on_schedule/* n=4 up=2 dn=2 max False->True
+  /lower_temp_trajectory/* n=96 up=96 dn=0 max 19.48458->19.560603
+  /optimal_setpoints/* n=5 up=4 dn=1 max 20.9->23.0
+  /power_schedule/* n=7 up=4 dn=3 max 4.224299->6.0
+  /predicted_cost n=1 up=1 dn=0 max 23.570614->24.185153
+  /predicted_savings n=1 up=0 dn=1 max 35.435771->35.070023
+  /predictive_info/dhw_planned_heating_hours/* n=17 up=0 dn=15 max 15.25->6.75
+  /predictive_info/dhw_preheat_hours n=1 up=1 dn=0 max 0.75->1.25
+  /room_temp_trajectory/* n=96 up=96 dn=0 max 19.48458->19.560603
+  /savings_percentage n=1 up=0 dn=1 max 53.66778->53.095553
+  /slab_temp_trajectory/* n=96 up=86 dn=10 max 23.028266->22.834156
+  /space_reasons/* n=4 e.g. idle_dearer -> idle_other_channel
+  /upper_temp_trajectory/* n=96 up=96 dn=0 max 19.48458->19.560603
+### price_risk (440)
+  /baseline_cost n=1 up=1 dn=0 max 124.869053->124.893586
+  /deferred_energy_cost n=1 up=0 dn=1 max 36.704739->36.674545
+  /dhw_heating_cost n=1 up=1 dn=0 max 9.331644->9.693844
+  /dhw_power_schedule/* n=2 up=1 dn=1 max 0.0->0.6
+  /dhw_reasons/* n=2 e.g. idle_coasting -> dhw_ready
+  /dhw_temp_trajectory/* n=33 up=29 dn=4 max 54.581886->54.999971
+  /heat_pump_on_schedule/* n=1 up=1 dn=0 max False->True
+  /lower_temp_trajectory/* n=96 up=37 dn=59 max 20.436123->20.472753
+  /predicted_cost n=1 up=1 dn=0 max 26.931181->27.293381
+  /predicted_savings n=1 up=0 dn=1 max 61.233133->60.92566
+  /predictive_info/dhw_planned_heating_hours/* n=10 up=0 dn=9 max 19.25->17.0
+  /predictive_info/dhw_preheat_hours n=1 up=1 dn=0 max 2.25->2.5
+  /room_temp_trajectory/* n=96 up=37 dn=59 max 20.436123->20.472753
+  /savings_percentage n=1 up=0 dn=1 max 49.037877->48.782057
+  /slab_temp_trajectory/* n=96 up=66 dn=30 max 27.547552->27.474112
+  /space_reasons/* n=1 e.g. idle_dearer -> idle_other_channel
+  /upper_temp_trajectory/* n=96 up=37 dn=59 max 20.436123->20.472753
+### shoulder (492)
+  /baseline_cost n=1 up=1 dn=0 max 17.290871->17.295177
+  /deferred_energy_cost n=1 up=1 dn=0 max 1.443197->1.564233
+  /dhw_heating_cost n=1 up=0 dn=1 max 3.328895->3.27065
+  /dhw_power_schedule/* n=3 up=1 dn=2 max 0.0->0.933398
+  /dhw_reasons/* n=3 e.g. dhw_preheat -> idle_other_channel
+  /dhw_temp_trajectory/* n=34 up=1 dn=33 max 55.0->53.964062
+  /displace_schedule/* n=3 up=1 dn=2 max -16.7->-18.0
+  /lower_temp_trajectory/* n=96 up=84 dn=12 max 21.603231->21.630041
+  /optimal_setpoints/* n=2 up=0 dn=2 max 19.4->18.6
+  /power_schedule/* n=41 up=27 dn=14 max 3.027317->2.344035
+  /predicted_cost n=1 up=0 dn=1 max 4.318741->4.054769
+  /predicted_savings n=1 up=1 dn=0 max 11.528933->11.676175
+  /predictive_info/dhw_planned_heating_hours/* n=13 up=12 dn=0 max 17.0->19.25
+  /pv_self_consumed_kwh n=1 up=1 dn=0 max 10.764->10.783
+  /room_temp_trajectory/* n=96 up=84 dn=12 max 21.603231->21.630041
+  /savings_percentage n=1 up=1 dn=0 max 66.676415->67.51116
+  /slab_temp_trajectory/* n=96 up=71 dn=25 max 23.437452->23.281819
+  /space_reasons/* n=2 e.g. solar_surplus -> idle_other_channel
+  /upper_temp_trajectory/* n=96 up=84 dn=12 max 21.603231->21.630041
+### shoulder_two_zone (487)
+  /baseline_cost n=1 up=1 dn=0 max 22.727951->22.778968
+  /compressor_starts n=1 up=0 dn=1 max 10->8
+  /deferred_energy_cost n=1 up=0 dn=1 max 3.082028->2.974166
+  /dhw_reasons/* n=3 e.g. idle_other_channel -> idle_coasting
+  /displace_schedule/* n=30 up=27 dn=3 max -6.6->-4.1
+  /heat_pump_on_schedule/* n=3 up=0 dn=3 max True->False
+  /lower_setpoints/* n=11 up=7 dn=4 max 21.2->22.3
+  /lower_temp_trajectory/* n=96 up=78 dn=18 max 20.588063->20.676221
+  /optimal_setpoints/* n=11 up=7 dn=4 max 21.2->22.3
+  /power_schedule/* n=25 up=9 dn=16 max 4.512965->5.414034
+  /predicted_cost n=1 up=1 dn=0 max 9.110895->9.194453
+  /predicted_savings n=1 up=1 dn=0 max 10.535027->10.610348
+  /projected_peak_kw n=1 up=1 dn=0 max 5.353->5.854
+  /room_temp_trajectory/* n=96 up=84 dn=12 max 20.35939->20.263737
+  /savings_percentage n=1 up=1 dn=0 max 46.352738->46.579584
+  /slab_temp_trajectory/* n=96 up=84 dn=12 max 21.811523->21.650581
+  /space_reasons/* n=3 e.g. cheap_price -> idle_coasting
+  /upper_setpoints/* n=11 up=7 dn=4 max 21.2->22.3
+  /upper_temp_trajectory/* n=95 up=85 dn=10 max 20.148011->19.9938
+### start_above_band (476)
+  /baseline_cost n=1 up=1 dn=0 max 124.869053->124.893586
+  /deferred_energy_cost n=1 up=1 dn=0 max 44.88313->45.961119
+  /dhw_heating_cost n=1 up=1 dn=0 max 8.779495->9.180463
+  /dhw_power_schedule/* n=2 up=1 dn=1 max 0.0->0.6
+  /dhw_reasons/* n=3 e.g. idle_coasting -> dhw_ready
+  /dhw_temp_trajectory/* n=34 up=29 dn=5 max 54.442644->54.999602
+  /displace_schedule/* n=29 up=0 dn=29 max -9.4->-15.9
+  /heat_pump_on_schedule/* n=2 up=1 dn=1 max False->True
+  /lower_temp_trajectory/* n=96 up=13 dn=83 max 19.676825->19.524527
+  /optimal_setpoints/* n=1 up=0 dn=1 max 23.0->17.0
+  /power_schedule/* n=1 up=0 dn=1 max 6.0->0.0
+  /predicted_cost n=1 up=0 dn=1 max 23.478477->22.949445
+  /predicted_savings n=1 up=0 dn=1 max 56.507446->55.983021
+  /predictive_info/dhw_planned_heating_hours/* n=11 up=0 dn=10 max 19.25->17.0
+  /predictive_info/dhw_preheat_hours n=1 up=1 dn=0 max 2.0->2.25
+  /room_temp_trajectory/* n=96 up=13 dn=83 max 19.676825->19.524527
+  /savings_percentage n=1 up=0 dn=1 max 45.253363->44.824577
+  /slab_temp_trajectory/* n=96 up=0 dn=96 max 23.268686->22.689454
+  /space_reasons/* n=2 e.g. idle_dearer -> idle_other_channel
+  /upper_temp_trajectory/* n=96 up=13 dn=83 max 19.676825->19.524527
+### start_below_band (436)
+  /baseline_cost n=1 up=1 dn=0 max 124.869053->124.893586
+  /deferred_energy_cost n=1 up=0 dn=1 max -13.579749->-14.409211
+  /displace_schedule/* n=25 up=25 dn=0 max 14.8->20.0
+  /lower_temp_trajectory/* n=96 up=96 dn=0 max 16.703337->16.807968
+  /optimal_setpoints/* n=2 up=1 dn=1 max 18.2->23.0
+  /power_schedule/* n=17 up=12 dn=5 max 1.997803->6.0
+  /predicted_cost n=1 up=1 dn=0 max 107.150152->108.362232
+  /predicted_savings n=1 up=0 dn=1 max 31.29865->30.940565
+  /room_temp_trajectory/* n=96 up=96 dn=0 max 16.703337->16.807968
+  /savings_percentage n=1 up=0 dn=1 max 25.065178->24.773542
+  /slab_temp_trajectory/* n=96 up=44 dn=52 max 25.326286->25.657854
+  /space_reasons/* n=3 e.g. idle_other_channel -> scheduled
+  /upper_temp_trajectory/* n=96 up=96 dn=0 max 16.703337->16.807968
+### summer_dhw_only (457)
+  /baseline_cost n=1 up=1 dn=0 max 2.34692->2.347301
+  /deferred_energy_cost n=1 up=0 dn=1 max 1.185675->1.184409
+  /dhw_heating_cost n=1 up=0 dn=1 max 0.833564->0.799662
+  /dhw_power_schedule/* n=3 up=1 dn=2 max 0.0->0.6
+  /dhw_reasons/* n=1 e.g. idle_coasting -> dhw_ready
+  /dhw_temp_trajectory/* n=45 up=44 dn=1 max 55.0->53.954225
+  /heat_pump_on_schedule/* n=1 up=1 dn=0 max False->True
+  /lower_temp_trajectory/* n=96 up=11 dn=85 max 24.196547->24.183309
+  /predicted_cost n=1 up=0 dn=1 max 0.833493->0.799591
+  /predicted_savings n=1 up=1 dn=0 max 0.327752->0.363301
+  /predictive_info/dhw_planned_heating_hours/* n=14 up=0 dn=13 max 12.0->6.25
+  /predictive_info/dhw_preheat_hours n=1 up=1 dn=0 max 0.75->1.0
+  /pv_self_consumed_kwh n=1 up=1 dn=0 max 2.071->2.214
+  /room_temp_trajectory/* n=96 up=11 dn=85 max 24.196547->24.183309
+  /savings_percentage n=1 up=1 dn=0 max 13.965207->15.477406
+  /slab_temp_trajectory/* n=96 up=72 dn=24 max 22.04835->22.065991
+  /space_reasons/* n=1 e.g. idle_coasting -> idle_other_channel
+  /upper_temp_trajectory/* n=96 up=11 dn=85 max 24.196547->24.183309
+### tariff_plus_two_zone (786)
+  /baseline_cost n=1 up=1 dn=0 max 147.515574->147.551234
+  /deferred_energy_cost n=1 up=0 dn=1 max 13.951867->11.752714
+  /dhw_heating_cost n=1 up=1 dn=0 max 8.779495->9.180463
+  /dhw_power_schedule/* n=2 up=1 dn=1 max 0.0->0.6
+  /dhw_reasons/* n=4 e.g. idle_coasting -> dhw_ready
+  /dhw_temp_trajectory/* n=34 up=29 dn=5 max 54.442644->54.999602
+  /displace_schedule/* n=94 up=50 dn=44 max -13.2->-1.9
+  /heat_pump_on_schedule/* n=4 up=1 dn=3 max False->True
+  /lower_setpoints/* n=51 up=31 dn=20 max 17.7->21.8
+  /lower_temp_trajectory/* n=96 up=44 dn=52 max 19.508306->19.285193
+  /optimal_setpoints/* n=51 up=31 dn=20 max 17.7->21.8
+  /power_schedule/* n=82 up=46 dn=36 max 1.578882->4.998626
+  /predicted_cost n=1 up=1 dn=0 max 70.087865->72.322123
+  /predicted_savings n=1 up=1 dn=0 max 63.475842->63.476396
+  /predictive_info/dhw_planned_heating_hours/* n=11 up=0 dn=10 max 19.25->17.0
+  /predictive_info/dhw_preheat_hours n=1 up=1 dn=0 max 2.0->2.25
+  /projected_peak_kw n=1 up=0 dn=1 max 7.0->6.998
+  /room_temp_trajectory/* n=96 up=41 dn=55 max 17.695453->17.996705
+  /savings_percentage n=1 up=0 dn=1 max 43.029925->43.019902
+  /slab_temp_trajectory/* n=96 up=22 dn=74 max 21.861842->22.401208
+  /space_reasons/* n=10 e.g. idle_coasting -> idle_other_channel
+  /upper_setpoints/* n=51 up=31 dn=20 max 17.7->21.8
+  /upper_temp_trajectory/* n=96 up=43 dn=53 max 16.911886->17.517639
+### valve_storage (572)
+  /baseline_cost n=1 up=1 dn=0 max 128.251414->128.742349
+  /buffer_temp_trajectory/* n=96 up=53 dn=43 max 20.903472->20.39778
+  /compressor_starts n=1 up=1 dn=0 max 5->6
+  /deferred_energy_cost n=1 up=1 dn=0 max 27.800175->27.845002
+  /displace_schedule/* n=27 up=25 dn=2 max -12.5->-11.9
+  /heat_pump_on_schedule/* n=3 up=1 dn=2 max False->True
+  /lower_setpoints/* n=7 up=4 dn=3 max 17.7->18.6
+  /lower_temp_trajectory/* n=96 up=46 dn=50 max 20.672268->20.708989
+  /optimal_setpoints/* n=7 up=4 dn=3 max 17.7->18.6
+  /power_schedule/* n=33 up=24 dn=9 max 0.893847->0.0
+  /predicted_cost n=1 up=0 dn=1 max 40.387724->40.345705
+  /predicted_savings n=1 up=1 dn=0 max 60.063515->60.551642
+  /room_temp_trajectory/* n=96 up=63 dn=33 max 18.249092->18.266469
+  /savings_percentage n=1 up=1 dn=0 max 46.832634->47.033196
+  /slab_temp_trajectory/* n=96 up=51 dn=45 max 23.496641->23.475086
+  /space_reasons/* n=3 e.g. idle_coasting -> cheap_price
+  /upper_setpoints/* n=7 up=4 dn=3 max 17.7->18.6
+  /upper_temp_trajectory/* n=95 up=50 dn=45 max 18.555659->18.505675
+### valve_storage_flat_prices (858)
+  /baseline_cost n=1 up=1 dn=0 max 107.700926->107.820204
+  /buffer_temp_trajectory/* n=96 up=50 dn=46 max 32.205812->33.157761
+  /compressor_starts n=1 up=0 dn=1 max 7->6
+  /deferred_energy_cost n=1 up=1 dn=0 max 3.308012->3.411958
+  /displace_schedule/* n=78 up=51 dn=27 max -13.2->-16.7
+  /heat_pump_on_schedule/* n=14 up=8 dn=6 max True->False
+  /lower_setpoints/* n=56 up=31 dn=25 max 17.8->19.3
+  /lower_temp_trajectory/* n=96 up=44 dn=52 max 19.389449->19.333362
+  /optimal_setpoints/* n=56 up=31 dn=25 max 17.8->19.3
+  /power_schedule/* n=94 up=52 dn=42 max 1.655867->2.946938
+  /predicted_cost n=1 up=0 dn=1 max 85.974579->85.895453
+  /predicted_savings n=1 up=1 dn=0 max 18.418336->18.512793
+  /projected_peak_kw n=1 up=0 dn=1 max 5.999->5.997
+  /room_temp_trajectory/* n=96 up=50 dn=46 max 19.102593->19.040201
+  /savings_percentage n=1 up=1 dn=0 max 17.101372->17.17006
+  /slab_temp_trajectory/* n=96 up=15 dn=81 max 20.542116->20.401572
+  /space_reasons/* n=17 e.g. cheap_price -> idle_coasting
+  /upper_setpoints/* n=56 up=31 dn=25 max 17.8->19.3
+  /upper_temp_trajectory/* n=96 up=28 dn=68 max 17.03026->17.150817
+### valve_storage_low_target (668)
+  /baseline_cost n=1 up=1 dn=0 max 128.109572->128.118135
+  /buffer_temp_trajectory/* n=96 up=42 dn=54 max 22.28281->21.181984
+  /compressor_starts n=1 up=0 dn=1 max 6->5
+  /deferred_energy_cost n=1 up=1 dn=0 max 26.496558->26.511871
+  /displace_schedule/* n=84 up=42 dn=42 max -5.9->-7.9
+  /heat_pump_on_schedule/* n=4 up=2 dn=2 max False->True
+  /lower_setpoints/* n=19 up=10 dn=9 max 19.6->17.0
+  /lower_temp_trajectory/* n=96 up=40 dn=56 max 19.815224->19.785721
+  /optimal_setpoints/* n=19 up=10 dn=9 max 19.6->17.0
+  /power_schedule/* n=33 up=17 dn=16 max 3.164576->0.952277
+  /predicted_cost n=1 up=0 dn=1 max 42.187104->42.072766
+  /predicted_savings n=1 up=1 dn=0 max 59.425911->59.533498
+  /room_temp_trajectory/* n=96 up=30 dn=66 max 17.515758->17.479859
+  /savings_percentage n=1 up=1 dn=0 max 46.386784->46.467659
+  /slab_temp_trajectory/* n=96 up=10 dn=86 max 20.15134->20.109841
+  /space_reasons/* n=5 e.g. idle_coasting -> cheap_price
+  /upper_setpoints/* n=19 up=10 dn=9 max 19.6->17.0
+  /upper_temp_trajectory/* n=95 up=41 dn=54 max 17.17602->17.121968
+### valve_storage_small_tank (738)
+  /baseline_cost n=1 up=1 dn=0 max 128.182543->128.184342
+  /buffer_temp_trajectory/* n=96 up=62 dn=34 max 31.106806->34.8182
+  /deferred_energy_cost n=1 up=0 dn=1 max 18.444373->18.393104
+  /displace_schedule/* n=82 up=37 dn=45 max 2.0->6.8
+  /heat_pump_on_schedule/* n=2 up=1 dn=1 max True->False
+  /lower_setpoints/* n=36 up=23 dn=13 max 20.0->21.4
+  /lower_temp_trajectory/* n=96 up=96 dn=0 max 19.385787->19.521431
+  /optimal_setpoints/* n=36 up=23 dn=13 max 20.0->21.4
+  /power_schedule/* n=59 up=33 dn=26 max 3.521298->4.664453
+  /predicted_cost n=1 up=1 dn=0 max 51.298159->51.406976
+  /predicted_savings n=1 up=0 dn=1 max 58.440011->58.384262
+  /room_temp_trajectory/* n=96 up=94 dn=2 max 19.492079->19.636682
+  /savings_percentage n=1 up=0 dn=1 max 45.591241->45.547109
+  /slab_temp_trajectory/* n=96 up=69 dn=27 max 24.413693->24.629772
+  /space_reasons/* n=2 e.g. cheap_price -> idle_coasting
+  /upper_setpoints/* n=36 up=23 dn=13 max 20.0->21.4
+  /upper_temp_trajectory/* n=96 up=56 dn=40 max 21.219139->21.448066
+### valve_storage_smart_write (607)
+  /baseline_cost n=1 up=1 dn=0 max 128.251414->128.742349
+  /buffer_temp_trajectory/* n=96 up=14 dn=82 max 19.603324->18.817402
+  /deferred_energy_cost n=1 up=1 dn=0 max 28.112038->28.169314
+  /displace_schedule/* n=40 up=38 dn=2 max -7.2->-5.3
+  /heat_pump_on_schedule/* n=8 up=0 dn=8 max True->False
+  /lower_setpoints/* n=11 up=7 dn=4 max 18.8->17.0
+  /lower_temp_trajectory/* n=96 up=28 dn=68 max 20.672268->20.708989
+  /optimal_setpoints/* n=11 up=7 dn=4 max 18.8->17.0
+  /power_schedule/* n=34 up=19 dn=15 max 2.536874->0.997615
+  /predicted_cost n=1 up=0 dn=1 max 39.922157->39.816656
+  /predicted_savings n=1 up=1 dn=0 max 60.217219->60.756379
+  /room_temp_trajectory/* n=96 up=47 dn=49 max 18.14512->18.078605
+  /savings_percentage n=1 up=1 dn=0 max 46.95248->47.192225
+  /slab_temp_trajectory/* n=96 up=57 dn=39 max 22.235716->22.209202
+  /space_reasons/* n=8 e.g. cheap_price -> idle_coasting
+  /upper_setpoints/* n=11 up=7 dn=4 max 18.8->17.0
+  /upper_temp_trajectory/* n=95 up=37 dn=58 max 17.550024->17.449239
+### valve_upper_direct_slab (574)
+  /baseline_cost n=1 up=1 dn=0 max 126.854855->127.762174
+  /buffer_temp_trajectory/* n=95 up=42 dn=53 max 20.713768->21.689633
+  /deferred_energy_cost n=1 up=1 dn=0 max 26.435059->27.46487
+  /displace_schedule/* n=27 up=23 dn=4 max -13.6->-11.5
+  /heat_pump_on_schedule/* n=6 up=3 dn=3 max True->False
+  /lower_setpoints/* n=8 up=4 dn=4 max 21.0->22.9
+  /lower_temp_trajectory/* n=96 up=36 dn=60 max 20.733995->20.774928
+  /optimal_setpoints/* n=8 up=4 dn=4 max 21.0->22.9
+  /power_schedule/* n=25 up=10 dn=15 max 2.383306->0.494189
+  /predicted_cost n=1 up=0 dn=1 max 40.164678->40.127535
+  /predicted_savings n=1 up=0 dn=1 max 60.255117->60.16977
+  /room_temp_trajectory/* n=96 up=63 dn=33 max 17.523796->17.503879
+  /savings_percentage n=1 up=0 dn=1 max 47.49926->47.095136
+  /slab_temp_trajectory/* n=96 up=21 dn=75 max 20.257438->20.299188
+  /space_reasons/* n=8 e.g. cheap_price -> idle_coasting
+  /upper_setpoints/* n=8 up=4 dn=4 max 21.0->22.9
+  /upper_temp_trajectory/* n=96 up=53 dn=43 max 18.512134->18.461419
+### wide_band (442)
+  /baseline_cost n=1 up=1 dn=0 max 124.869053->124.893586
+  /deferred_energy_cost n=1 up=0 dn=1 max 30.604508->30.575797
+  /dhw_heating_cost n=1 up=1 dn=0 max 8.779495->9.180463
+  /dhw_power_schedule/* n=2 up=1 dn=1 max 0.0->0.6
+  /dhw_reasons/* n=2 e.g. idle_coasting -> dhw_ready
+  /dhw_temp_trajectory/* n=34 up=29 dn=5 max 54.442644->54.999602
+  /heat_pump_on_schedule/* n=1 up=1 dn=0 max False->True
+  /lower_temp_trajectory/* n=96 up=37 dn=59 max 20.436123->20.472753
+  /predicted_cost n=1 up=1 dn=0 max 31.059032->31.46
+  /predicted_savings n=1 up=0 dn=1 max 63.205513->62.857789
+  /predictive_info/dhw_planned_heating_hours/* n=11 up=0 dn=10 max 19.25->17.0
+  /predictive_info/dhw_preheat_hours n=1 up=1 dn=0 max 2.0->2.25
+  /room_temp_trajectory/* n=96 up=37 dn=59 max 20.436123->20.472753
+  /savings_percentage n=1 up=0 dn=1 max 50.617436->50.329077
+  /slab_temp_trajectory/* n=96 up=62 dn=34 max 27.547552->27.474112
+  /space_reasons/* n=1 e.g. idle_dearer -> idle_other_channel
+  /upper_temp_trajectory/* n=96 up=37 dn=59 max 20.436123->20.472753
+### winter_single_dhw (442)
+  /baseline_cost n=1 up=1 dn=0 max 124.869053->124.893586
+  /deferred_energy_cost n=1 up=0 dn=1 max 30.604508->30.575797
+  /dhw_heating_cost n=1 up=1 dn=0 max 8.779495->9.180463
+  /dhw_power_schedule/* n=2 up=1 dn=1 max 0.0->0.6
+  /dhw_reasons/* n=2 e.g. idle_coasting -> dhw_ready
+  /dhw_temp_trajectory/* n=34 up=29 dn=5 max 54.442644->54.999602
+  /heat_pump_on_schedule/* n=1 up=1 dn=0 max False->True
+  /lower_temp_trajectory/* n=96 up=37 dn=59 max 20.436123->20.472753
+  /predicted_cost n=1 up=1 dn=0 max 31.059032->31.46
+  /predicted_savings n=1 up=0 dn=1 max 63.205513->62.857789
+  /predictive_info/dhw_planned_heating_hours/* n=11 up=0 dn=10 max 19.25->17.0
+  /predictive_info/dhw_preheat_hours n=1 up=1 dn=0 max 2.0->2.25
+  /room_temp_trajectory/* n=96 up=37 dn=59 max 20.436123->20.472753
+  /savings_percentage n=1 up=0 dn=1 max 50.617436->50.329077
+  /slab_temp_trajectory/* n=96 up=62 dn=34 max 27.547552->27.474112
+  /space_reasons/* n=1 e.g. idle_dearer -> idle_other_channel
+  /upper_temp_trajectory/* n=96 up=37 dn=59 max 20.436123->20.472753
+### winter_single_no_dhw (388)
+  /baseline_cost n=1 up=1 dn=0 max 110.03789->110.062423
+  /deferred_energy_cost n=1 up=0 dn=1 max 29.338391->29.310964
+  /lower_temp_trajectory/* n=96 up=36 dn=60 max 20.526031->20.563238
+  /predicted_savings n=1 up=1 dn=0 max 57.419499->57.471459
+  /room_temp_trajectory/* n=96 up=36 dn=60 max 20.526031->20.563238
+  /savings_percentage n=1 up=1 dn=0 max 52.181571->52.217149
+  /slab_temp_trajectory/* n=96 up=62 dn=34 max 27.4663->27.390885
+  /upper_temp_trajectory/* n=96 up=36 dn=60 max 20.526031->20.563238
+### winter_two_zone_dhw (669)
+  /baseline_cost n=1 up=1 dn=0 max 147.515574->147.551234
+  /deferred_energy_cost n=1 up=1 dn=0 max 10.657656->11.032539
+  /dhw_heating_cost n=1 up=1 dn=0 max 8.779495->9.180463
+  /dhw_power_schedule/* n=2 up=1 dn=1 max 0.0->0.6
+  /dhw_reasons/* n=1 e.g. idle_coasting -> dhw_ready
+  /dhw_temp_trajectory/* n=34 up=29 dn=5 max 54.442644->54.999602
+  /displace_schedule/* n=71 up=24 dn=47 max -16.0->-9.7
+  /heat_pump_on_schedule/* n=1 up=1 dn=0 max False->True
+  /lower_setpoints/* n=27 up=15 dn=12 max 18.1->23.0
+  /lower_temp_trajectory/* n=96 up=62 dn=34 max 19.249349->19.334184
+  /optimal_setpoints/* n=27 up=15 dn=12 max 18.1->23.0
+  /power_schedule/* n=46 up=23 dn=23 max 1.91991->6.0
+  /predicted_cost n=1 up=0 dn=1 max 69.126297->68.882402
+  /predicted_savings n=1 up=0 dn=1 max 67.731622->67.636293
+  /predictive_info/dhw_planned_heating_hours/* n=11 up=0 dn=10 max 19.25->17.0
+  /predictive_info/dhw_preheat_hours n=1 up=1 dn=0 max 2.0->2.25
+  /room_temp_trajectory/* n=96 up=50 dn=46 max 18.571283->18.679534
+  /savings_percentage n=1 up=0 dn=1 max 45.914895->45.839192
+  /slab_temp_trajectory/* n=96 up=23 dn=73 max 24.577068->24.764894
+  /space_reasons/* n=31 e.g. idle_coasting -> idle_dearer
+  /upper_setpoints/* n=27 up=15 dn=12 max 18.1->23.0
+  /upper_temp_trajectory/* n=96 up=42 dn=54 max 19.015191->19.241329
+### winter_two_zone_no_dhw (525)
+  /baseline_cost n=1 up=1 dn=0 max 132.684411->132.72007
+  /deferred_energy_cost n=1 up=1 dn=0 max 11.327742->11.407938
+  /displace_schedule/* n=46 up=8 dn=38 max 10.9->11.9
+  /lower_setpoints/* n=19 up=11 dn=8 max 23.0->21.9
+  /lower_temp_trajectory/* n=96 up=44 dn=52 max 20.71864->20.759241
+  /optimal_setpoints/* n=19 up=11 dn=8 max 23.0->21.9
+  /power_schedule/* n=33 up=24 dn=9 max 0.208674->1.257168
+  /predicted_cost n=1 up=0 dn=1 max 57.531913->57.407107
+  /predicted_savings n=1 up=1 dn=0 max 63.824756->63.905026
+  /room_temp_trajectory/* n=96 up=51 dn=45 max 17.990279->17.942306
+  /savings_percentage n=1 up=1 dn=0 max 48.102679->48.150235
+  /slab_temp_trajectory/* n=96 up=4 dn=92 max 22.186036->22.112297
+  /upper_setpoints/* n=19 up=11 dn=8 max 23.0->21.9
+  /upper_temp_trajectory/* n=96 up=57 dn=39 max 17.10995->17.031321
+### wood_coil (930)
+  /baseline_cost n=1 up=1 dn=0 max 143.082577->143.573512
+  /buffer_temp_trajectory/* n=96 up=49 dn=47 max 30.571235->32.431363
+  /compressor_starts n=1 up=0 dn=1 max 8->7
+  /deferred_energy_cost n=1 up=0 dn=1 max 28.011884->27.76884
+  /dhw_heating_cost n=1 up=1 dn=0 max 7.780587->8.184659
+  /dhw_power_schedule/* n=11 up=8 dn=3 max 0.0->0.6
+  /dhw_reasons/* n=11 e.g. idle_coasting -> idle_other_channel
+  /dhw_temp_trajectory/* n=70 up=65 dn=5 max 54.461179->54.999474
+  /displace_schedule/* n=74 up=40 dn=34 max -7.1->-12.6
+  /heat_pump_on_schedule/* n=11 up=7 dn=4 max False->True
+  /lower_setpoints/* n=25 up=15 dn=10 max 22.7->19.6
+  /lower_temp_trajectory/* n=96 up=72 dn=24 max 19.284476->19.371026
+  /optimal_setpoints/* n=25 up=15 dn=10 max 22.7->19.6
+  /power_schedule/* n=64 up=34 dn=30 max 5.71067->3.134145
+  /predicted_cost n=1 up=1 dn=0 max 38.391613->39.22591
+  /predicted_savings n=1 up=0 dn=1 max 76.67908->76.578762
+  /predictive_info/dhw_planned_heating_hours/* n=11 up=0 dn=10 max 19.5->17.0
+  /predictive_info/dhw_preheat_hours n=1 up=1 dn=0 max 1.75->2.0
+  /room_temp_trajectory/* n=96 up=73 dn=23 max 17.583894->17.457945
+  /savings_percentage n=1 up=0 dn=1 max 53.590788->53.337667
+  /slab_temp_trajectory/* n=96 up=45 dn=51 max 25.157941->25.29882
+  /space_reasons/* n=20 e.g. cheap_price -> idle_other_channel
+  /upper_setpoints/* n=25 up=15 dn=10 max 22.7->19.6
+  /upper_temp_trajectory/* n=96 up=57 dn=39 max 17.128904->16.938689
+  /wood_temp_trajectory/* n=95 up=45 dn=50 max 18.385501->18.222842
+### wood_two_tank (735)
+  /baseline_cost n=1 up=1 dn=0 max 128.251414->128.742349
+  /buffer_temp_trajectory/* n=96 up=26 dn=70 max 21.039973->18.604546
+  /compressor_starts n=1 up=0 dn=1 max 6->5
+  /deferred_energy_cost n=1 up=0 dn=1 max 27.858601->27.757189
+  /displace_schedule/* n=80 up=36 dn=44 max 0.2->-5.4
+  /heat_pump_on_schedule/* n=3 up=3 dn=0 max False->True
+  /lower_setpoints/* n=13 up=5 dn=8 max 21.9->17.0
+  /lower_temp_trajectory/* n=96 up=49 dn=47 max 20.588967->20.485686
+  /optimal_setpoints/* n=13 up=5 dn=8 max 21.9->17.0
+  /power_schedule/* n=27 up=17 dn=10 max 5.066664->0.623485
+  /predicted_cost n=1 up=1 dn=0 max 29.765016->29.825859
+  /predicted_savings n=1 up=1 dn=0 max 70.627797->71.159301
+  /room_temp_trajectory/* n=96 up=55 dn=41 max 18.50747->18.331372
+  /savings_percentage n=1 up=1 dn=0 max 55.0698->55.272645
+  /slab_temp_trajectory/* n=96 up=34 dn=62 max 25.12945->24.993471
+  /space_reasons/* n=5 e.g. idle_coasting -> cheap_price
+  /upper_setpoints/* n=13 up=5 dn=8 max 21.9->17.0
+  /upper_temp_trajectory/* n=96 up=40 dn=56 max 17.782125->17.527832
+  /wood_temp_trajectory/* n=95 up=36 dn=59 max 19.130417->18.953722
+### wood_two_tank_smart_write (712)
+  /baseline_cost n=1 up=1 dn=0 max 128.251414->128.742349
+  /buffer_temp_trajectory/* n=96 up=84 dn=12 max 61.037346->64.224919
+  /deferred_energy_cost n=1 up=1 dn=0 max 28.197973->28.313472
+  /displace_schedule/* n=63 up=34 dn=29 max 1.7->-4.7
+  /heat_pump_on_schedule/* n=1 up=1 dn=0 max False->True
+  /lower_setpoints/* n=12 up=6 dn=6 max 22.5->17.0
+  /lower_temp_trajectory/* n=96 up=14 dn=82 max 20.22841->20.091483
+  /optimal_setpoints/* n=12 up=6 dn=6 max 22.5->17.0
+  /power_schedule/* n=26 up=13 dn=13 max 5.578852->0.928497
+  /predicted_cost n=1 up=0 dn=1 max 29.134117->28.982257
+  /predicted_savings n=1 up=1 dn=0 max 70.919324->71.44662
+  /room_temp_trajectory/* n=96 up=12 dn=84 max 20.980571->21.176031
+  /savings_percentage n=1 up=1 dn=0 max 55.297109->55.495818
+  /slab_temp_trajectory/* n=96 up=2 dn=94 max 23.181565->22.864365
+  /space_reasons/* n=1 e.g. idle_coasting -> scheduled
+  /upper_setpoints/* n=12 up=6 dn=6 max 22.5->17.0
+  /upper_temp_trajectory/* n=95 up=15 dn=80 max 20.568826->20.208379
+  /valve_target_schedule/* n=6 up=3 dn=3 max 23.0->16.5
+  /wood_temp_trajectory/* n=95 up=12 dn=83 max 32.206889->36.755753
