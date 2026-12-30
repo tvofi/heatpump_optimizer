@@ -1,0 +1,25 @@
+  FAIL at no higher cost under the plan's own objective: the new plan scores no higher than the old plan does under the priced objective, at the median of five solves  [{'duty-cycle': [(31.795516648723783, 31.616973077212034), (31.79553772090808, 31.61697103305951), (31.79551786252783, 31.616975121364476), (31.795512511972483, 31.616968988907264), (31.79552029406637, 31.61697716551737)], 'modulating clamped': [(28.10
+-- none: 96 of 21379 statements, 67 s
+   [rc 0] none|at no higher cost under the plan's own objective
+[IndexError at line 48207: list index out of range]
+[KeyError at line 48208: '2026-02']
+[NameError at line 48209: name '_sb_meta' is not defined]
+[KeyError at line 48220: '2026-02']
+[IndexError at line 48223: list index out of range]
+[NameError at line 48224: name '_sb_disk_row' is not defined]
+[KeyError at line 48239: '2026-02']
+[KeyError at line 48245: 2.0]
+[NameError at line 48246: name '_sb_v2_row' is not defined]
+[KeyError at line 48253: 3.0]
+[NameError at line 48254: name '_sb_v3_row' is not defined]
+[KeyError at line 48261: 4.0]
+[NameError at line 48262: name '_sb_v4_row' is not defined]
+[KeyError at line 48269: 5.0]
+[KeyError at line 48273: 6.0]
+[KeyError at line 48277: 7.0]
+[NameError at line 48278: name '_sb_v7_row' is not defined]
+-- none: 27 of 21379 statements, 0 s
+   [rc 0] none|a month stamped|first savings booking stamps
+  FAIL at no higher cost under the plan's own objective: the new plan scores no higher than the old plan does under the priced objective, at the median of five solves  [{'duty-cycle': [(31.795516648723783, 32.91960725303756), (31.79553772090808, 32.91960574797059), (31.79551786252783, 32.91960875907573), (31.795512511972483, 32.919604241755636), (31.79552029406637, 32.919610265865074)], 'modulating clamped': [(28.103
+-- dear: 96 of 21379 statements, 39 s
+   [rc 0] dear|at no higher cost under the plan's own objective

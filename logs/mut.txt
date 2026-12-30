@@ -1,0 +1,45 @@
+  FAIL the emitters got what the valve outlet says they got  [recomputed 3.8064 kW into the slab against 3.8026 kW the slab's own dynamics show; a starved draw would show up here as a gap]
+  FAIL a ceiling-saturating burn leaves the whole-system identity closed  [worst per-step residual 4.19e-04 kWh; without the wood ceiling's refused ledger the same balance is off by the deleted amount on every clamped step]
+  FAIL a tank the burn cannot saturate books nothing and still balances  [3000 L ended 84.3 C with 0.0000 kWh booked -- the ledger keys on the cap, not on the burn]
+  FAIL the tank's rate divides by the capacity the tank has, not by the guard  [one step at 5 L (C_buf = 0.00580 kWh/K) closes to -9.373e-06 kWh; a max(C_buf, 0.01) divisor leaves the tank's own discharge partly unaccounted]
+  FAIL and is unchanged above the guard (10 L floor, 200 L null arm)  [200 L closes to -9.373e-06 kWh and 10 L -- the config flow's own floor, C_buf = 0.01160 -- to -9.373e-06: the repair is inert for every schema-reachable volume]
+  FAIL the wood tank's rate divides by its own capacity too  [one two-tank step at 5 L wood closes to -9.373e-06 kWh; the same max(C_w, 0.01) divisor was written on that store's rate]
+-- starve: 35 of 21376 statements, 0 s
+   [rc 0] starve|the emitters got what the valve|whole-system identity closed|books nothing and still balances|not by th
+  FAIL D2-s2-01: at the settlement cap the slab-fed zone holds the target under every learned heat-loss scale, one- and two-zone  [drift K/h ['-2.40e-03', '-4.80e-03', '-9.60e-03', '-3.20e-03', '-6.40e-03', '-1.28e-02']]
+-- loss: 12 of 21376 statements, 2 s
+   [rc 0] loss|at the settlement cap the slab-fed
+  FAIL a ceiling-saturating burn leaves the whole-system identity closed  [worst per-step residual 9.77e-03 kWh; without the wood ceiling's refused ledger the same balance is off by the deleted amount on every clamped step]
+  FAIL the booked reference reproduces its recorded digest on every pinned install (a change re-records it and bumps REFERENCE_BASIS)  [{'install +5': 'a593a2522bfe9332', 'install -15': '2071c2ebb241278b', 'one-tank +5': '1a286e716b452b04', 'one-tank -15': 'b99ac107b4e19a64', 'no valve +5': '8d5fad2a197c6dba', 'no valve -15': 'fe1f6cf197c8944d'}]
+  FAIL two-zone valve curve: unvalved keeps its bits; direct slab uses the zone curve  [{'direct_flow_carnot': (30.142857142857146, 35.85714285714286, 41.57142857142857), 'install direct slab': (23.394311333018198, 25.11949450484519, 26.84467767667218, 25.401626889141312, 30.084622644354642, 35.1370102071258, 43.90405459204515, 56.0)}]
+-- loss: 20 of 21376 statements, 1 s
+   [rc 0] loss|whole-system identity closed|booked reference reproduces|direct slab uses the zone curve
+[AttributeError at line 19205: 'SolveInputs' object has no attribute 'prices']
+[AttributeError at line 19206: 'SolveInputs' object has no attribute 'prices']
+[NameError at line 19213: name '_day_none' is not defined]
+[NameError at line 19215: name '_fee_null' is not defined]
+[NameError at line 19216: name '_day_flat' is not defined]
+-- fee: 11 of 21376 statements, 0 s
+   [rc 0] fee|a flat fee moves no energy INTO
+  FAIL …but a combi store with no potable water runs no cycle and gets no card  [issues []]
+-- card: 11 of 21376 statements, 1 s
+   [rc 0] card|no potable water runs no cycle
+  FAIL combi setup: dhw_source is combi and the hot water leaves the store; off, the pump feeds a tank of its own  [combi [['heat_pump', 'buffer_tank'], ['buffer_tank', 'mixing_valve'], ['mixing_valve', 'upper_zone'], ['heat_pump', 'dhw_tank']]]
+-- edge: 10 of 21376 statements, 0 s
+   [rc 0] edge|hot water leaves the store
+  FAIL valve target: on a layered combi entry a flow temperature typed as the target (30) moves the heating plan and leaves the hot water's alone: the valve draws from the zone below (R12-OWNER-COMBI-LAYERED); null control: the same target replans identically  [0=4.544907431721132 30=5.177613350867775 23=4.544907431721132]
+-- drain: 13 of 21376 statements, 4 s
+   [rc 0] drain|layered combi entry a flow
+  FAIL R9-F2.2 D9-s1-04: every min-run accept/refuse decision is the whole suffix's, on stepped ceilings and breaches on both sides of a chunk boundary  [seeds that moved [3, 11, 17, 21, 28, 30] of 20; first breaches at the boundary: 12 at +8, 9 at +9]
+-- ceiling: 18 of 21376 statements, 3 s
+   [rc 0] ceiling|every min-run accept/refuse
+  FAIL the two-zone house replay predicts a different upper floor on the measurement than on the commanded draw it replaces  [planted upper 20.936165337339958 unset upper 20.936165337339958]
+-- measured: 118 of 21376 statements, 2 s
+   [rc 0] measured|the two-zone house replay predicts
+[ModuleNotFoundError at line 46322: No module named 'custom_components']
+[NameError at line 46545: name '_g511_coord' is not defined]
+[NameError at line 46573: name '_g783_cap' is not defined]
+[KeyError at line 50973: ('heatpump_optimizer', 'apply_topology')]
+  FAIL through the arbiter, a set-point written between the stop and the restart censors the off time; null control, the same install with no such write keeps it  [(1, 0, 0, 0, [495.0]) (1, 0, 0, 0, [495.0])]
+-- nowrite: 474 of 21376 statements, 2 s
+   [rc 0] nowrite|a set-point written between

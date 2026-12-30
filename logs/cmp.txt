@@ -1,0 +1,100 @@
+head: 6578 checks | rc=1 
+base: 6602 checks | rc=0
+head @@CRASH 1 line 45936-45942: TypeError: ThermalModel.simulate_dhw_only() got an unexpected keyword argument 'exo_kw'
+head @@CRASH 2 line 45943-45947: NameError: name '_g2_mut_calls' is not defined
+head @@CRASH 3 line 46108-46113: TypeError: ThermalModel.simulate_dhw_only() got an unexpected keyword argument 'exo_kw'
+head @@CRASH 4 line 46114-46119: NameError: name '_mr_mut_calls' is not defined
+head @@CRASH 5 line 46120-46127: NameError: name '_mr_mut_out' is not defined
+head @@CRASH 6 line 72002-72009: ValueError: operands could not be broadcast together with shapes (4,2) (8,1)
+head @@CRASH 7 line 72326-72330: TypeError: ThermalModel.extend_dhw_temps() got an unexpected keyword argument 'exo_kw'
+head @@CRASH 8 line 97265-97271: ValueError: The truth value of an array with more than one element is ambiguous. Use a.any() or a.all()
+head @@CRASH 9 line 97293-97296: NameError: name '_dsp_accept' is not defined
+head @@CRASH 10 line 97321-97321: NameError: name '_dsp_accept' is not defined
+head @@CRASH 11 line 97322-97330: NameError: name '_dsp_accept_starts' is not defined
+head @@CRASH 12 line 97331-97345: NameError: name '_dsp_stage' is not defined
+head @@CRASH 13 line 97346-97351: NameError: name '_dsp_accept' is not defined
+head @@CRASH 14 line 97352-97360: ValueError: The truth value of an array with more than one element is ambiguous. Use a.any() or a.all()
+head @@CRASH 15 line 97885-97894: ValueError: The truth value of an array with more than one element is ambiguous. Use a.any() or a.all()
+head @@CRASH 16 line 97902-97902: ValueError: The truth value of an array with more than one element is ambiguous. Use a.any() or a.all()
+head @@CRASH 17 line 97904-97906: ValueError: The truth value of an array with more than one element is ambiguous. Use a.any() or a.all()
+head @@CRASH 18 line 97908-97915: NameError: name '_dsp_mc_rows' is not defined
+head @@CRASH 19 line 97924-97924: ValueError: The truth value of an array with more than one element is ambiguous. Use a.any() or a.all()
+head @@CRASH 20 line 97931-97933: ValueError: The truth value of an array with more than one element is ambiguous. Use a.any() or a.all()
+head @@CRASH 21 line 97934-97940: NameError: name '_dsp_fx_score' is not defined
+head @@CRASH 22 line 97941-97947: ValueError: The truth value of an array with more than one element is ambiguous. Use a.any() or a.all()
+  1 base=ABSENT combi setup: dhw_source is combi while both tanks keep the standard pump edges
+      combi [['heat_pump', 'buffer_tank'], ['buffer_tank', 'mixing_valve'], ['mixing_valve', 'upper_zone'], ['buffer_tank', 'dhw_tank'
+  2 base=ok the emitters got what the valve outlet says they got
+      recomputed 3.8064 kW into the slab against 3.7955 kW the slab's own dynamics show; a starved draw would show up here as a gap
+  3 base=ok a ceiling-saturating burn leaves the whole-system identity closed
+      worst per-step residual 1.78e-03 kWh; without the wood ceiling's refused ledger the same balance is off by the deleted amount on every clamped step
+  4 base=ok a tank the burn cannot saturate books nothing and still balances
+      3000 L ended 84.3 C with 0.0000 kWh booked -- the ledger keys on the cap, not on the burn
+  5 base=ok the tank's rate divides by the capacity the tank has, not by the guard
+      one step at 5 L (C_buf = 0.00580 kWh/K) closes to -1.725e-07 kWh; a max(C_buf, 0.01) divisor leaves the tank's own discharge partly unaccounted
+  6 base=ok and is unchanged above the guard (10 L floor, 200 L null arm)
+      200 L closes to -1.725e-07 kWh and 10 L -- the config flow's own floor, C_buf = 0.01160 -- to -1.725e-07: the repair is inert for every schema-reachable volume
+  7 base=ok the wood tank's rate divides by its own capacity too
+      one two-tank step at 5 L wood closes to -1.725e-07 kWh; the same max(C_w, 0.01) divisor was written on that store's rate
+  8 base=ok a flat fee moves no energy INTO either half of the day — the null control
+      day 48.33 -> 41.17 kWh, night 16.89 -> 18.81 kWh under a uniform fee
+  9 base=ok #779: first-order identify still admits 1 of the 64 two-state cells
+      2/64 completed — the identified UA stays a room-only lumped figure
+ 10 base=ok D2-s2-01: at the settlement cap the slab-fed zone holds the target under every learned heat-loss scale, one- and two-zone
+      drift K/h [-0.0001, -0.0003, -0.0006, -0.0004, -0.0009, -0.0019
+ 11 base=ok …but a combi store with no potable water runs no cycle and gets no card
+      issues ['dhw_legionella_above_setpoint'
+ 12 base=ok the booked reference reproduces its recorded digest on every pinned install (a change re-records it and bumps REFERENCE_BASIS)
+      {'install +5': '0b3c7e4d34af5355', 'install -15': 'ae2508bff5f73496', 'one-tank +5': 'b73ee8c5a75aa3db', 'one-tank -15': '4e22a52922810c95', 'no valve +5': 'c0553453d0610375', 'no valve -15': 'a4521b59e557a48a'}
+ 13 base=ok two-zone valve curve: unvalved keeps its bits; direct slab uses the zone curve
+      {'direct_flow_carnot': (30.142857142857146, 35.85714285714286, 41.57142857142857), 'install direct slab': (23.394311333018198, 25.11949450484519, 26.84467767667218, 25.401626889141312, 30.365263424771122, 35.368985167347304, 44.03564168352706, 56.0)}
+ 14 base=ok R9-F2.2 D9-s1-04: every min-run accept/refuse decision is the whole suffix's, on stepped ceilings and breaches on both sides of a chunk boundary
+      seeds that moved [] of 0; first breaches at the boundary: 0 at +8, 0 at +9
+ 15 base=ok R9-F2.3 D2-s1-01 (design delta-T 0.5 K): the count is the step's own stiffness -- monotone at n_sub, and one sub-step fewer is not
+      n_sub=7, min entry -0.0529, at n_sub-1 0.0000
+ 16 base=ok R9-F2.3 D2-s1-01 (COP 0.5, delta-T 0.5 K): the count is the step's own stiffness -- monotone at n_sub, and one sub-step fewer is not
+      n_sub=2, min entry -0.1534, at n_sub-1 0.0000
+ 17 base=ok the two-zone house replay predicts a different upper floor on the measurement than on the commanded draw it replaces
+      planted upper 20.95652112940228 unset upper 20.936165337339958
+ 18 base=ok through the arbiter, a set-point written between the stop and the restart censors the off time; null control, the same install with no such write keeps it
+      (1, 0, 0, 0, [495.0]) (1, 0, 0, 0, [495.0])
+ 19 base=ok valve target: on a combi entry a flow temperature typed as the target (30) moves the planned hot-water energy against 0, the trap the notice names; null control: the same target replans identically (the notice reads the plan, never changes it)
+      0=4.544907431721132 30=4.544907431721132 23=4.544907431721132
+head-only crashes/absent checks at head: 37
+   absent single-zone valve: the slab receives exactly what the tank delivered
+   absent combi: the DHW store is the buffer store, potable water included: one capacity, one loss
+   absent combi needs the store: no valve, a small tank, no hot water or the wood coil each leave the separate tank in force
+   absent combi battery: no dhw_tank beside the buffer_tank, whose capacity is the store's
+   absent combi settlement: two-zone and single-zone valved combi count the store once, as the buffer (DHW term 0.0); off, the separate tank's
+   absent combi: the published hot-water trajectory is the buffer trajectory, step for step; null control: off, the two tanks part
+   absent lp_flux: a 2 kW valve draw before the window raises the hot water the plan buys, and the store still meets every floor and the window's ready temperature
+   absent lp_flux null control: a separate tank's plan is unchanged by the same series
+   absent combi flux exchange: the joint plan's store meets the hot-water requirement the space side drains, and its published DHW and buffer trajectories are one
+   absent combi flux exchange null control: with no exchange round the space side drains the store below the requirement; with them it does not, the arms that cover a miss off in both
+   absent combi_flux_live census: every DHW walk the planner runs, and each of its three affine recursions, carries the space side's flux, and both space walks read the DHW side's
+   absent combi_store_of and the hot-water flux are None off combi and wherever its preconditions fail with the option on; null control: on, the store and an 8-step series
+   absent off the combi option the buffer's store volume, capacity and UA evaluate no combi predicate; null control: with the option on the volume evaluates it and adds the coil
+   absent combi: a 50 C buffer rating caps the store's charge limit and rating alike; null control: off, the separate tank keeps its own
+   absent combi_space_net_kw: a zero-length step books the standing loss and no gain, a finite series
+   absent combi flux exchange: the rounds end at the first build that repeats the plan before it, under a raised cap too, and where none does, at the cap; the raised cap stays within 0.1% of the 4-round objective (16 rounds/price levels lower it per _COMBI_EXCHANGE_ROUNDS); one still moving is published after exactly four plan builds
+   absent two-zone combi: a 2 kW hot-water flux warms the store in the scalar walk and the batch twin alike; behind no valve the same series moves no output of either
+   absent combi loader: the option reaches the store, 504 l plus the 40 l coil, eps from the entry; null control: without the switch the same mapping loads the separate tank, field for field
+   absent combi implies a throttling valve, so the buffer cooling learner (which returns under one) never reads a combi store: every valve mode over 504 l
+   absent combi seed: the buffer probe sets both levels, over the hot water probe
+   absent combi seed: with only the hot water probe, its measured level seeds the buffer too; null control: off combi the buffer follows the plan (41, 43) and the hot water its probe
+   absent combi seed: with no probe both levels follow the plan's buffer trajectory
+   absent combi: the separate tank's DHW learner takes no sample of the shared store; null control: off combi it samples the probe every cycle
+   absent combi setup: the hot water source is the buffer, and its edge leaves the buffer; null control: off, the separate tank fed by the pump
+   absent the stiff case genuinely exercises the subdivision
+   absent restoring full greedy re-simulation raises simulate_dhw_only count (mutation)
+   absent whole-horizon replay per weak slot reds both pins (mutation)
+   absent the incremental plan is byte-identical to the full replay's, at 24 weak slots and at one (mutation control)
+   absent acceptance: priced on the contributor's table the duty-cycle plan carries no higher a switch weight in starts and a lower one at the combined draw, and the unpriced plan of both installs carries a switch to price
+   absent acceptance: on both installs every candidate stage of the priced solve returns a plan that scores no higher under the priced objective of the scope it ships in than the projection of the relaxed plan it was handed, and strictly lower in at least one call; the plan that publishes is one a stage returned, at that score
+   absent at no higher cost under the plan's own objective: the new plan scores no higher than the old plan does under the priced objective
+   absent the published objective of a priced plan is its closure's value on the arrays that ship, with the vector the solve scored with
+   absent modulating clamped (item r15): the achieved objective is the closure on the shipped arrays with that vector, not on the delivered draw, which would charge the lost time twice
+   absent the scalar and the batch objective both price the energy of the delivered draw plus hot water, and agree bit for bit with a vector
+   absent fixed-speed: what pricing a start adds to a plan's score is cycling_cost x (the start count plus the switch weight at p_max x the running share)
+   absent fixed-speed: the batch objective is the scalar one bit for bit with a priced pair and a vector
+   absent on a combi store the candidate pass asks its planner nothing and returns the incumbent, its requirement and its availability in place, on an incumbent holding a priced switch

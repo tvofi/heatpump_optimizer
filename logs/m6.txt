@@ -1,0 +1,8 @@
+  ok   at no higher cost under the plan's own objective: over both installs and three weathers the new plans score no higher than the old plans do under the priced objective
+SHOW _dsp_scored {('duty-cycle', 0.0): (31.795516648723783, 31.616973077212034), ('modulating clamped', 0.0): (28.103722003705403, 28.123193636623103), ('duty-cycle', -2.0): (36.121424975219426, 36.11021176348555), ('duty-cycle', 2.0): (27.882307924439615, 27.580705152585516), ('modulating clamped', -2.0): (31.795516648723783, 31.618154554818513), ('modulating clamped', 2.0): (24.62149196457252, 24.62149196457252)}
+-- none: 96 of 21379 statements, 45 s
+   [rc 0] none|at no higher cost under the plan's own objective
+  FAIL at no higher cost under the plan's own objective: over both installs and three weathers the new plans score no higher than the old plans do under the priced objective  [{('duty-cycle', 0.0): (31.795516648723783, 32.91960725303756), ('modulating clamped', 0.0): (28.103722003705403, 30.26173080686557), ('duty-cycle', -2.0): (36.121424975219426, 37.60730310399476), ('duty-cycle', 2.0): (27.882307924439615, 30.277
+SHOW _dsp_scored {('duty-cycle', 0.0): (31.795516648723783, 32.91960725303756), ('modulating clamped', 0.0): (28.103722003705403, 30.26173080686557), ('duty-cycle', -2.0): (36.121424975219426, 37.60730310399476), ('duty-cycle', 2.0): (27.882307924439615, 30.27770260831079), ('modulating clamped', -2.0): (31.795516648723783, 34.44824916351884), ('modulating clamped', 2.0): (24.62149196457252, 26.645838760207685)}
+-- dear: 96 of 21379 statements, 24 s
+   [rc 0] dear|at no higher cost under the plan's own objective

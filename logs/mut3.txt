@@ -1,0 +1,19 @@
+  FAIL a flat fee moves no energy INTO either half of the day — the null control  [day 53.45, night 8.16 kWh under a uniform fee, against [(48.33, 16.89), (42.87, 19.68), (45.48, 18.01), (42.73, 21.07), (46.51, 18.34)] without one]
+-- fee: 11 of 21376 statements, 9 s
+   [rc 0] fee|a flat fee moves no energy INTO
+  ok   the published objective of a priced plan is its closure's value on the arrays that ship, with the vector the solve scored with
+  ok   modulating clamped (item r15): the achieved objective is the closure on the shipped arrays with that vector, not on the delivered draw, which would charge the lost time twice
+  ok   the scalar and the batch objective both price the energy of the delivered draw plus hot water, and agree bit for bit with a vector
+  ok   fixed-speed: what pricing a start adds to a plan's score is cycling_cost x (the start count plus the switch weight at p_max x the running share)
+  ok   fixed-speed: the batch objective is the scalar one bit for bit with a priced pair and a vector
+  ok   the true objective prices cycling_cost per start of the shipped plan: the published objective of a priced plan less the same plan's unpriced score is cycling_cost x its start count
+-- none: 122 of 21376 statements, 23 s
+   [rc 0] none|the published objective of a priced plan|modulating clamped (item r15)|agree bit for bit with a vector|wh
+  ok   the published objective of a priced plan is its closure's value on the arrays that ship, with the vector the solve scored with
+  FAIL modulating clamped (item r15): the achieved objective is the closure on the shipped arrays with that vector, not on the delivered draw, which would charge the lost time twice
+  ok   the scalar and the batch objective both price the energy of the delivered draw plus hot water, and agree bit for bit with a vector
+  ok   fixed-speed: what pricing a start adds to a plan's score is cycling_cost x (the start count plus the switch weight at p_max x the running share)
+  ok   fixed-speed: the batch objective is the scalar one bit for bit with a priced pair and a vector
+  ok   the true objective prices cycling_cost per start of the shipped plan: the published objective of a priced plan less the same plan's unpriced score is cycling_cost x its start count
+-- vector: 122 of 21376 statements, 22 s
+   [rc 0] vector|the published objective of a priced plan|modulating clamped (item r15)|agree bit for bit with a vector|

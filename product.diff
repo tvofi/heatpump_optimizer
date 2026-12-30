@@ -13,7 +13,7 @@ index 8cc44b4af5..e16c63b9dd 100644
  #: What ``migrate_ledger_v1`` stamps: every month a v1 store booked savings in predates it.
  OLD_REFERENCE_BASIS = 0
 diff --git a/custom_components/heatpump_optimizer/zone_physics.py b/custom_components/heatpump_optimizer/zone_physics.py
-index 84363cc1d9..83fb490e7a 100644
+index 84363cc1d9..dd2435f362 100644
 --- a/custom_components/heatpump_optimizer/zone_physics.py
 +++ b/custom_components/heatpump_optimizer/zone_physics.py
 @@ -151,17 +151,24 @@ def _worst_substep_rate(p: ThermalParameters, zones: ZoneArrays, two_tank: bool)
@@ -47,7 +47,28 @@ index 84363cc1d9..83fb490e7a 100644
      """
      if not mixing_valve.is_throttling(p.mixing_valve_mode):
          return 1
-@@ -675,7 +682,8 @@ class _PreparedPlant:
+@@ -262,6 +269,11 @@ class _Flows(NamedTuple):
+     wood_loss: Any = 0.0
+ 
+ 
++def idle_tank_c(p: ThermalParameters, tank_c: Any, dt: float) -> Any:
++    """What a tank nothing draws from, beside an unvalved house, has cooled to after ``dt`` hours."""
++    return tank_c - buffer_loss_kw(p, tank_c) * dt / buffer_capacity(p)
++
++
+ def _unvalved_flows(
+     p: ThermalParameters, shares: np.ndarray, masses: np.ndarray, limits: StepLimits | None, node: np.ndarray,
+     buffer: np.ndarray, wood: np.ndarray | None, pump_kw: np.ndarray, step: _Step, dt: float,
+@@ -271,7 +283,7 @@ def _unvalved_flows(
+     only stands and cools. ``limits`` is ``None`` for a metered step, whose heat did arrive."""
+     total_heat = pump_kw + step.ext
+     q = shares[:, None] * total_heat
+-    stood = buffer
++    stood = idle_tank_c(p, buffer, dt)
+     refused: Any = 0.0
+     if not float(shares.sum()):
+         return _Flows(q, stood, wood, total_heat)
+@@ -675,7 +687,8 @@ class _PreparedPlant:
  
      def __init__(self, model: ThermalModel, emitter_factor: float) -> None:
          p = model.params
@@ -57,3 +78,37 @@ index 84363cc1d9..83fb490e7a 100644
          zones = zone_arrays(p.zones)
          self.zones, self.circuits = zones, zone_circuits(p, emitter_factor)
          self.places = zones.heated if self.circuits.places is None else self.circuits.places
+@@ -814,7 +827,7 @@ def _direct_q_list(
+ 
+ 
+ def _pack_unvalved_state(
+-    plant: _PreparedPlant, state: ThermalState, step: StepInput, new_air: tuple[float, ...], new_slab: list[float],
++    plant: _PreparedPlant, state: ThermalState, step: StepInput, new_air: tuple[float, ...], new_slab: list[float], dt_hours: float,
+ ) -> ThermalState:
+     room = sum(a * w for a, w in zip(new_air, plant.area_share_t))
+     upper = new_air[0]
+@@ -831,6 +844,7 @@ def _pack_unvalved_state(
+         else:
+             slab_c = state.slab_temperature
+     out = copy.copy(state)
++    out.buffer_tank_temperature = idle_tank_c(plant.params, float(state.buffer_tank_temperature), dt_hours)
+     out.zone_temperatures = new_air if plant.nzone_active else None
+     out.zone_slab_temperatures = tuple(new_slab) if plant.nzone_active else None
+     out.room_temperature, out.upper_floor_temperature, out.lower_floor_temperature = room, upper, lower
+@@ -875,6 +889,7 @@ def _step_unvalved_1z(
+     out = copy.copy(state)
+     out.room_temperature = out.upper_floor_temperature = out.lower_floor_temperature = a0
+     out.slab_temperature, out.upper_slab_temperature = s0, None
++    out.buffer_tank_temperature = idle_tank_c(plant.params, float(state.buffer_tank_temperature), dt_hours)
+     out.zone_temperatures = out.zone_slab_temperatures = None
+     out.outdoor_temperature, out.solar_radiation = step.outdoor, step.sun
+     return out
+@@ -898,7 +913,7 @@ def _step_unvalved_fast(
+     new_slab = list(slab_t)
+     for pos, s_idx in enumerate(plant.slabs_t):
+         new_slab[s_idx] = new_x[plant.k + pos]
+-    return _pack_unvalved_state(plant, state, step, tuple(new_x[:plant.k]), new_slab)
++    return _pack_unvalved_state(plant, state, step, tuple(new_x[:plant.k]), new_slab, dt_hours)
+ 
+ 
+ def _step_valved_prep(

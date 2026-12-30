@@ -1,0 +1,1 @@
+cd $HOME/$1; OPENBLAS_NUM_THREADS=1 PYTHONPATH=tests/hastub GOLDEN_MODE=drift GOLDEN_REF=a5b4956115a9a399e00bf0a157b2f22779569653 timeout 1500 python3 tests/$2.py > $HOME/out/nb-$1-$2.txt 2>&1; echo "rc=$?" >> $HOME/out/nb-$1-$2.txt

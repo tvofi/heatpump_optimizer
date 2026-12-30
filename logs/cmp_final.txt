@@ -1,0 +1,43 @@
+head: 6210 checks | -- R10-DUTY-SWITCH-PLANNER-PRICE: the planner prices a duty switch that stops the compressor (pull request 3420, Bankaifan) 
+base: 6602 checks | rc=0
+head-only crashes/absent checks at head: 412
+   absent single-zone valve: the slab receives exactly what the tank delivered
+   absent combi: the DHW store is the buffer store, potable water included: one capacity, one loss
+   absent combi needs the store: no valve, a small tank, no hot water or the wood coil each leave the separate tank in force
+   absent combi battery: no dhw_tank beside the buffer_tank, whose capacity is the store's
+   absent combi settlement: two-zone and single-zone valved combi count the store once, as the buffer (DHW term 0.0); off, the separate tank's
+   absent combi: the published hot-water trajectory is the buffer trajectory, step for step; null control: off, the two tanks part
+   absent lp_flux: a 2 kW valve draw before the window raises the hot water the plan buys, and the store still meets every floor and the window's ready temperature
+   absent lp_flux null control: a separate tank's plan is unchanged by the same series
+   absent combi flux exchange: the joint plan's store meets the hot-water requirement the space side drains, and its published DHW and buffer trajectories are one
+   absent combi flux exchange null control: with no exchange round the space side drains the store below the requirement; with them it does not, the arms that cover a miss off in both
+   absent combi_flux_live census: every DHW walk the planner runs, and each of its three affine recursions, carries the space side's flux, and both space walks read the DHW side's
+   absent combi_store_of and the hot-water flux are None off combi and wherever its preconditions fail with the option on; null control: on, the store and an 8-step series
+   absent off the combi option the buffer's store volume, capacity and UA evaluate no combi predicate; null control: with the option on the volume evaluates it and adds the coil
+   absent combi: a 50 C buffer rating caps the store's charge limit and rating alike; null control: off, the separate tank keeps its own
+   absent combi_space_net_kw: a zero-length step books the standing loss and no gain, a finite series
+   absent combi flux exchange: the rounds end at the first build that repeats the plan before it, under a raised cap too, and where none does, at the cap; the raised cap stays within 0.1% of the 4-round objective (16 rounds/price levels lower it per _COMBI_EXCHANGE_ROUNDS); one still moving is published after exactly four plan builds
+   absent two-zone combi: a 2 kW hot-water flux warms the store in the scalar walk and the batch twin alike; behind no valve the same series moves no output of either
+   absent combi loader: the option reaches the store, 504 l plus the 40 l coil, eps from the entry; null control: without the switch the same mapping loads the separate tank, field for field
+   absent combi implies a throttling valve, so the buffer cooling learner (which returns under one) never reads a combi store: every valve mode over 504 l
+   absent combi seed: the buffer probe sets both levels, over the hot water probe
+   absent combi seed: with only the hot water probe, its measured level seeds the buffer too; null control: off combi the buffer follows the plan (41, 43) and the hot water its probe
+   absent combi seed: with no probe both levels follow the plan's buffer trajectory
+   absent combi: the separate tank's DHW learner takes no sample of the shared store; null control: off combi it samples the probe every cycle
+   absent combi setup: the hot water source is the buffer, and its edge leaves the buffer; null control: off, the separate tank fed by the pump
+   absent the stiff case genuinely exercises the subdivision
+   absent #779: first-order identify still admits 1 of the 64 two-state cells
+   absent a month stamped 6, the reference in force, keeps stating its saving as it books on
+   absent valve target: on a combi entry a flow temperature typed as the target (30) moves the planned hot-water energy against 0, the trap the notice names; null control: the same target replans identically (the notice reads the plan, never changes it)
+   absent at no higher cost under the plan's own objective: the new plan scores no higher than the old plan does under the priced objective
+   absent the published objective of a priced plan is its closure's value on the arrays that ship, with the vector the solve scored with
+   absent on the duty-cycle install the solved heating in every charged step is at most avail x p_max - dhw, and a charged step exists
+   absent and there the simulation is fed the shipped schedule itself: the bound carried the lost time
+   absent fixed-speed: every shipped total is 0 or p_max and the plan's duty floor is p_min, with a hot-water block followed by a charged heating step
+   absent fixed-speed: step_duty inside a charged step returns space, and the leaf weighs the block end into it p x 1 from the result's own schedules and floor
+   absent fixed-speed: the published room trajectory is the simulation at avail x p_max in the charged steps that hold heating and at the shipped level everywhere else, and differs from the one at p_max
+   absent fixed-speed: the published start count is runs.edge_count on the shipped total, unchanged by the pairs on the same arrays
+   absent fixed-speed null control: with a zero pair the simulation is fed the shipped schedule and no vector exists
+   absent a priced plan with a priced switch tries exactly one more hot-water plan, the first build's own arguments plus the ban, and no unpriced solve builds one
+   absent one leg rule in the leaf: a hot-water-to-heating pair alone serves space first (leg_rule), so its ban is only the step before heating, a two-leg step's inside switch is heating to hot water and weighs nothing, and the step is not charged; control, the default rule bans the heating step too, weighs and charges it
+   absent the ban is the steps heating runs in or runs in next, for hot water to heating, and mirrors onto the previous step for the other direction

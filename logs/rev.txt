@@ -1,0 +1,11 @@
+  FAIL R9-F2.3 D2-s1-01 (design delta-T 0.5 K): the count is the step's own stiffness -- monotone at n_sub, and one sub-step fewer is not  [n_sub=7, min entry -0.0529, at n_sub-1 -0.2170]
+  FAIL R9-F2.3 D2-s1-01 (COP 0.5, delta-T 0.5 K): the count is the step's own stiffness -- monotone at n_sub, and one sub-step fewer is not  [n_sub=2, min entry -0.1534, at n_sub-1 -0.9268]
+  ok   R9-F2.3 D2-s1-01 (empty buffer): the count is the step's own stiffness -- monotone at n_sub
+-- none: 15 of 21376 statements, 0 s
+   [rc 0] none|count is the step's own stiffness
+  FAIL R12-ONE-ENGINE: a model whose params changed in place walks the changed house (one zone for two)  [20.724871957217438 then 21.0, fresh 21.0]
+  FAIL R12-ONE-ENGINE: a model whose params changed in place walks the changed house (a learned loss)  [20.724871957217438 then 20.724871957217438, fresh 20.40068006848785]
+  FAIL R12-ONE-ENGINE: a model whose params changed in place walks the changed house (a lighter slab)  [20.724871957217438 then 20.724871957217438, fresh 20.727649327364222]
+  ok   R12-ONE-ENGINE: a model whose params changed in place walks the changed house (null arm, nothing)
+-- none: 16 of 21376 statements, 0 s
+   [rc 0] none|params changed in place walks
