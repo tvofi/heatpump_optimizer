@@ -1,3 +1,20 @@
+## v11.3.5
+
+**Hotfix for the Lovelace card syntax error introduced in `v11.3.4`, plus slow-device fallback.**
+
+**Do first:** upgrade from `v11.3.4` to restore the Lovelace dashboard card.
+
+**Fixed:** fixes the `Unexpected end of input` syntax error in `www/heatpump-optimizer-card.js` (#5022, verified by Playwright browser CI) and adds slow-device fallback handling (#5021).
+
+### Integration changes
+
+- #5022 Fixes the Lovelace card syntax error in `www/heatpump-optimizer-card.js` and updates translations, `.github/CODEOWNERS`, and guard checks.
+- #5021 Adds slow-device fallback handling (`R12-OWNER-SLOW-DEVICE-FALLBACK`).
+
+### Development and tests
+
+- #5022 Restores green `tests / browser` and `governance / policy-docs` checks over `v11.3.4`.
+
 ## v11.3.4
 
 **Combi tank physics and n-zone solver parity, cold-house emitter learning, circulation planning, platinum strict typing, card modules and docs polish, and full mutation/test hygiene.**
