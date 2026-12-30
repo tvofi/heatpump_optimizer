@@ -184,8 +184,7 @@ def _step_energy_residual(
             node = zones.node(*zg_mod.zone_temperatures(p, state))[:, None]
             tanks = (np.array([state.buffer_tank_temperature]),
                      np.array([state.wood_tank_temperature]) if two_tank and state.wood_tank_temperature is not None else None)
-            exo_eff = q_buf_exo if q_buf_exo >= 0.0 else float(valve_store.combi_net_floored_kw(p.dhw_store, state.buffer_tank_temperature, q_buf_exo, dt_hours))
-            charge = q_pump + (0.0 if two_tank else q_ext) + exo_eff
+            charge = q_pump + (0.0 if two_tank else q_ext) + q_buf_exo
             got = valve_store.nzone_valve_delivery(p, circ, node, tanks, flow_set, (np.array([charge]), np.array([q_buf_loss_pre]), q_ext), dt_hours, None)
             emit_kw = got.stores[:, 0] + (0.0 if got.source is None else got.source[:, 0])
         else:

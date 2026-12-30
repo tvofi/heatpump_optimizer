@@ -72,12 +72,19 @@ from heatpump_optimizer import ledger as ledger_mod
 from heatpump_optimizer.external_heat import ExternalHeatConfig
 from heatpump_optimizer.ledger import MonthlyLedger
 from heatpump_optimizer.optimizer import (
-    HeatPumpOptimizer, OptimizationConfig, _floor_demand_at_target, _reference_cop,
+    HeatPumpOptimizer, OptimizationConfig, _reference_cop,
     _settlement_at, _thermostat_held_state,
 )
 from heatpump_optimizer.thermal_model import (
     ThermalModel, ThermalParameters, ThermalState, WeatherSeries,
 )
+from heatpump_optimizer.zone_solver import demand_terms, zone_table
+
+
+def _floor_demand_at_target(model, target, outdoor_temp, wind_speed, precipitation, solar_radiation):
+    """Steady kW the lower (or only) zone needs at ``target``, from the tree's ``demand_terms``."""
+    u, a, b = demand_terms(model, zone_table(model.params), wind_speed, precipitation, solar_radiation)[-1]
+    return u * (target - outdoor_temp) - a - b
 
 START = datetime(2026, 1, 15, 0, 0)
 #: Intervals between solves; the reference is booked per interval regardless.

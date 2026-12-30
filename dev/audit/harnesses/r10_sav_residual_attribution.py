@@ -28,7 +28,7 @@ import sys
 sys.path.insert(0, "dev/audit/harnesses")
 import r10_sav_wood_reference as h
 from heatpump_optimizer.optimizer import (
-    _thermostat_held_state, _reference_cop, _floor_demand_at_target, WeatherSeries)
+    _thermostat_held_state, _reference_cop, WeatherSeries)
 from heatpump_optimizer.thermal_model import heat_per_cop_kw
 A = dict(q_p=0.0, ds_p=0.0, q_r=0.0, ds_r=0.0, st_r=0.0, st_p=0.0, n=0)
 orig = h._install
@@ -57,8 +57,8 @@ def _install(wood, two_zone=True):
         ref_next = real(held, b, out, wind, rain, sol, dt, **kw)
         A["q_r"] += _reference_cop(model, held, out, None) * heat_per_cop_kw(model.params, b) * dt
         A["ds_r"] += S(ref_next) - S(held)
-        A["st_r"] += _floor_demand_at_target(model, 21.0, out, wind, rain, sol) * dt
-        A["st_p"] += _floor_demand_at_target(model, nxt.room_temperature, out, wind, rain, sol) * dt
+        A["st_r"] += h._floor_demand_at_target(model, 21.0, out, wind, rain, sol) * dt
+        A["st_p"] += h._floor_demand_at_target(model, nxt.room_temperature, out, wind, rain, sol) * dt
         A["n"] += 1
         return nxt
     model.simulate_step = step

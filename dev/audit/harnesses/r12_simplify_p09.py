@@ -258,10 +258,7 @@ def followed(name: str, seed: int, loss: float, every: int, learn: int) -> dict[
     missed, water_kwh = 0.0, 0.0
     if hot:
         missed = float(hot_water_breach_cost(np.array(need), np.array(tank), day.prices) * config.price_weight)
-        if own.dhw_store.combi:
-            held += (own.dhw_store.capacity_kwh_per_c - own.buffer_is_store * own.buffer_tank_thermal_mass) * state.buffer_tank_temperature
-        else:
-            water_kwh = own.dhw_tank_thermal_mass * state.dhw_temperature / plant.compute_cop_dhw(out, own.dhw_setpoint)
+        water_kwh = own.dhw_tank_thermal_mass * state.dhw_temperature / plant.compute_cop_dhw(out, own.dhw_setpoint)
     bill = float(0.25 * day.prices @ np.array(power))
     end_credit = float((held / plant.compute_cop(out) + water_kwh) * om._refill_price(day.prices))
     score = bill + float(breach[0]) + float(pull[0]) + missed + starts * config.start_price - end_credit
@@ -313,7 +310,7 @@ def matrix():
         if built(row).several_zones:
             params = built(row, grouped)
             assert params.nzone_active, i
-            kind = (params.mixing_valve_mode, params.topology_layout, params.buffer_is_store, params.dhw_store.combi, params.dhw_enabled)
+            kind = (params.mixing_valve_mode, params.topology_layout, params.buffer_is_store, params.one_store, params.dhw_enabled)
             if kind not in kinds:
                 kinds.add(kind)
                 rows[f"d12g_{i:02d}"] = (row, grouped, 20.0)

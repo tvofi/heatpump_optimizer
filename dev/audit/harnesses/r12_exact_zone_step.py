@@ -147,13 +147,13 @@ def settled(params, cfg, w):
     model = TM.ThermalModel(params)
     state = TM.ThermalState(
         room_temperature=21.0, slab_temperature=23.0, upper_floor_temperature=21.0, lower_floor_temperature=21.0, outdoor_temperature=float(w[0][0]),
-        dhw_temperature=50.0, buffer_tank_temperature=50.0 if params.combi_tank_active else 38.0, dhw_hours_since_legionella=20.0,
+        dhw_temperature=50.0, buffer_tank_temperature=50.0 if params.one_store else 38.0, dhw_hours_since_legionella=20.0,
         wood_tank_temperature=45.0 if params.wood_tank_configured else None)
     for i in range(5 * N):
         x = i % N
         kw = float(np.clip(1.0 + 2.0 * (cfg.target_temp - state.room_temperature), 0.0, params.max_electrical_power))
         state = model.simulate_step(state, kw, float(w[0][x]), wind_speed=float(w[1][x]), precipitation=float(w[2][x]), solar_radiation=float(w[3][x]))
-    tanks = {} if params.combi_tank_active else {"dhw_temperature": 50.0}
+    tanks = {} if params.one_store else {"dhw_temperature": 50.0}
     return dataclasses.replace(state, dhw_hours_since_legionella=20.0, **tanks,
                                wood_tank_temperature=45.0 if params.wood_tank_configured else None)
 
@@ -211,7 +211,7 @@ def run(out, part, rows, variants=5):
             try:
                 problem, d["unread"] = problem_of(*how)
                 p = problem[0]
-                d |= {"valve": p.mixing_valve_mode, "dhw": p.dhw_enabled, "combi": bool(p.combi_tank_active), "wood": p.wood_tank_configured, "k": len(p.zone_groups)}
+                d |= {"valve": p.mixing_valve_mode, "dhw": p.dhw_enabled, "combi": bool(p.one_store), "wood": p.wood_tank_configured, "k": len(p.zone_groups)}
                 h = None
                 for v in range(int(variants)):
                     for name, law in (("old", OLD), ("new", NEW)):

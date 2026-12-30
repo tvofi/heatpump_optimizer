@@ -26,7 +26,8 @@ def main() -> int:
     from homeassistant.util import dt as du
     from heatpump_optimizer import thermal_model as TM
 
-    c = {"mixing_valve_mode": "manual", "dhw_enabled": True, "dhw_combi_tank_enabled": True, "dhw_legionella_enabled": True, "buffer_tank_volume": 300.0}
+    c = {"mixing_valve_mode": "manual", "dhw_enabled": True, "dhw_legionella_enabled": True,
+         "combi_store": "unasked", "buffer_tank_volume": 165.0, "dhw_tank_volume": 165.0, "buffer_cooling_rate": 0.1873907182787921, "dhw_cooling_rate": 0.1873907182787921}
     p = TM.ThermalParameters.from_config(c)
     a = {"dhw_reason": "idle"}
     t = datetime(2026, 1, 15, tzinfo=timezone.utc)

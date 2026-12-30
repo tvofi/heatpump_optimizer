@@ -990,32 +990,37 @@ def _hp_solve(params=None, profile="winter_typical", price_known=None, humidity=
     return model, res, (out, wind, rain, sun)
 
 
+from heatpump_optimizer.thermal_model import charging_outlet_c as _hp_outlet  # noqa: E402
+
+
 def _hp_sim_cops(model, res, weather, i, humidity=None):
     """The COPs ``simulate_step`` prices step ``i``'s heat at, from the plan's own start-of-step state.
 
-    Those are the calls whose flow is that state's tank behind a valve, or no flow without one.
+    Those are the calls whose flow is the outlet charging that state's tank behind a valve, or no flow without one.
     Other calls, such as a capacity bound's, price no step heat."""
     out, wind, rain, sun = weather
     buf = res.buffer_temp_trajectory[i] if res.buffer_temp_trajectory else 40.0
     state = _HpState(room_temperature=res.room_temp_trajectory[i], slab_temperature=res.slab_temp_trajectory[i],
                      outdoor_temperature=float(out[i]), buffer_tank_temperature=buf)
     seen = []
-    law = model._batch_cop
+    law, p = model.compute_cop, model.params
 
-    flow = buf if (res.buffer_temp_trajectory and _mv.is_throttling(model.params.mixing_valve_mode)) else None
+    flow = None
+    if res.buffer_temp_trajectory and _mv.is_throttling(p.mixing_valve_mode):
+        flow = float(_hp_outlet(buf, p.charge_offset_space_k, p.pump_max_outlet_c))
 
-    def spy(outdoor_c, humidity_c, tank, throttled):
-        cop = law(outdoor_c, humidity_c, tank, throttled)
-        if throttled == (flow is not None):
-            seen.append((float(tank[0]) if throttled else None, float(np.asarray(cop).reshape(-1)[0])))
+    def spy(outdoor_c, humidity=None, flow_temp=None):
+        cop = law(outdoor_c, humidity, flow_temp=flow_temp)
+        if (flow_temp is None) == (flow is None):
+            seen.append((None if flow_temp is None else float(flow_temp), float(cop)))
         return cop
 
-    model._batch_cop = spy
+    model.compute_cop = spy
     try:
         model.simulate_step(state, res.power_schedule[i] or 1.0, float(out[i]), float(wind[i]), float(rain[i]),
                             float(sun[i]), humidity=None if humidity is None else float(humidity[i]))
     finally:
-        del model._batch_cop
+        del model.compute_cop
     return flow, seen
 
 

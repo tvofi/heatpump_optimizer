@@ -58,7 +58,7 @@ class Plant:
     def __init__(s, c, p, four_way, real_emitters, seed, tank, coil=True):
         r = np.random.default_rng(seed); j = lambda x: float(x) * (1 + r.uniform(-0.15, 0.15))
         s.p, s.four, s.two = p, four_way, bool(p.two_zone_enabled); n = s.n = 2 if s.two else 1
-        s.wood_on = bool(c.get("wood_furnace_enabled") or p.wood_tank_configured); s.combi = bool(p.combi_tank_active)
+        s.wood_on = bool(c.get("wood_furnace_enabled") or p.wood_tank_configured); s.combi = bool(p.one_store)
         s.has_dhw, s.direct = bool(p.dhw_enabled), bool(p.slab_fed_direct)
         if s.two: s.ua_out, s.c_air = [j(p.upper_floor_heat_loss), j(p.lower_floor_heat_loss)], [j(p.upper_floor_thermal_mass), j(p.lower_floor_thermal_mass)]
         else: s.ua_out, s.c_air = [j(p.heat_loss_coefficient)], [j(p.room_thermal_mass)]
@@ -189,8 +189,8 @@ def cases(rows, fire=False):
     """Every row with a store behind a valve, those the stop leaves as today among them; ``fire``: the rows without a fire, given one into the buffer."""
     for kind, name, w in rows:
         if not isinstance(w, dict): continue
-        p = TM.ThermalParameters.from_config(w["config"])
-        store = p.buffer_is_store and "buffer_tank_volume" in w["config"] and not p.combi_tank_active and not p.nzone_active
+        p = TM.ThermalParameters.from_config(TM.store_as_two_tanks(w["config"]))
+        store = p.buffer_is_store and "buffer_tank_volume" in w["config"] and not p.one_store and not p.nzone_active
         if store and not (fire and (p.wood_tank_configured or w["config"].get("wood_furnace_enabled"))): yield f"{kind} {name}", w
 
 

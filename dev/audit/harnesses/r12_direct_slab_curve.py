@@ -141,7 +141,7 @@ def about(d, problem, unread):
             VS.nzone_flow_set(p, ZG.zone_loss(m, [0.0], [0.0]), [-15.0], None)[0],
             2,
         )
-    return d | {"unread": unread, "valve": p.mixing_valve_mode, "dhw": bool(p.dhw_enabled), "combi": bool(p.combi_tank_active), "curve": curve}
+    return d | {"unread": unread, "valve": p.mixing_valve_mode, "dhw": bool(p.dhw_enabled), "combi": bool(p.one_store), "curve": curve}
 
 
 def parity(part="0/1", only=""):

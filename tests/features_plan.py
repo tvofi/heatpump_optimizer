@@ -3308,10 +3308,7 @@ for _sa_name, _sa_p, _sa_kw in _SA_ROWS:
 # (_better_objective breach ranking itself is tested under R11-D0-COMBI-DHW-BREACH-PRICE).
 _sa_off_rows = sorted(name for name, (*_, s1, s0) in _sa_plants.items() if not np.any(s1.space))
 _sa_cb = _sa_plants["combi hot-water store"]
-_sa_exo = _sa_om._at_exo
-with _sa_mk.patch.object(_sa_om, "hot_water_breach_cost", lambda *_a: 0.0), \
-        _sa_mk.patch.object(_sa_om, "_at_exo", lambda exo, _price, *rest: _sa_exo(exo, None, *rest)), \
-        _sa_mk.patch.object(_sa_om, "_COMBI_EXCHANGE_ROUNDS", 4):
+with _sa_mk.patch.object(_sa_om, "hot_water_breach_cost", lambda *_a: 0.0):
     _sa_cb_unpriced = _sa_solve(_sa_cb[3], _sa_cb[0])
 R.check(
     "every row draws, and on the decoupled R12 combi store zeroing hot_water_breach_cost leaves the "
@@ -6423,17 +6420,15 @@ _ap_cases = {
     "defrost": _ap_one(later={"defrosting": True}),
     "not plan control": _ap_one(later={"plan_control": False}),
     "supply off": _ap_one(later={"supply_on": False}),
-    "combi turned on": _ap_one(later={"combi": True}),
-}
+}  # R12-OWNER-COMBI-LAYERED: a combi store is two ordinary tanks, so it no longer voids an episode.
 _ap_case_shape = {k: (v[0], len(v[1]), v[2] is None) for k, v in _ap_cases.items()}
 R.check(
     "the episode void set: the power-feedback loop keeps the episode, which closes passed; electric heat, defrost, "
-    "a non-plan mode, supply off or a combi store drop it unbooked; void_cause still names feedback_loop",
+    "a non-plan mode or supply off drop it unbooked; void_cause still names feedback_loop",
     _ap_case_shape == {"reference": (True, 1, True), "feedback loop moved": (True, 1, True),
                        "electric heat lit": (True, 0, True), "electric heat lit as supply passes": (True, 0, True),
                        "defrost": (True, 0, True),
-                       "not plan control": (True, 0, True), "supply off": (True, 0, True),
-                       "combi turned on": (True, 0, True)}
+                       "not plan control": (True, 0, True), "supply off": (True, 0, True)}
     and _ds_mod.SwitchContext(loop_moved=True).void_cause() == "feedback_loop",
     str(_ap_case_shape),
 )
@@ -6441,7 +6436,6 @@ _ap_opens = {
     "supply at the tank": _ap_one(first={"supply_c": 45.0})[0],
     "no supply reading": _ap_one(first={"supply_c": None})[0],
     "no tank reading": _ap_one(first={"tank_c": None})[0],
-    "combi store": _ap_one(combi=True)[0],
     "boost held": _ap_one(first={"boost_held": True})[0],
 }
 _ap_off = _ds_mod._Record(None, _ApStore())
@@ -6454,7 +6448,7 @@ _ap_resend = _ds_mod._Record(None, _ApStore(), leg=(_ML_D, _DS_T0, _ML_H))
 _ap_resend.loaded, _ap_resend.served_dhw_min = True, 10.0
 _ds_mod.note_mode_write(_ap_resend, _DS_T0, _ML_D, _ML_D, _ds_mod.SwitchContext(supply_c=30.0, tank_c=45.0))
 R.check(
-    "no episode opens with supply at or above the tank, a reading absent, a combi store, a void cause, the "
+    "no episode opens with supply at or above the tank, a reading absent, a void cause, the "  # R12-OWNER-COMBI-LAYERED: no combi void
     "hot-water minimum off (0 served), a store not loaded, or a re-send of hot water",
     _ap_opens == dict.fromkeys(_ap_opens, False) and _ap_off.approach_ep is None
     and _ap_unloaded.approach_ep is None and _ap_resend.approach_ep is None,
@@ -6507,11 +6501,11 @@ R.check(
 )
 
 
-def _ap_parity(approach, combi=False, cfg=None):
+def _ap_parity(approach, cfg=None):
     """The solve's rule and the arbiter's from one planner_fields call, with a learned approach."""
     c = _DsArb(_ML_ON)
     rec = _ds_mod.record_for(c)
-    rec.loaded, rec.combi = True, combi
+    rec.loaded = True
     rec.learner = _ds_mod.DutySwitchLearner(approach=approach)
     cfg = cfg or _DsConfig.from_mapping(c._config)
     solve = _ml_om._leg_rule(SimpleNamespace(config=_ml_om.OptimizationConfig(**_ds_mod.planner_fields(c, cfg))))
@@ -6519,14 +6513,14 @@ def _ap_parity(approach, combi=False, cfg=None):
 
 
 _ap_par = {"learned": _ap_parity(_ap.Approach(_AP_PASSES, True)), "empty": _ap_parity(_ap.Approach()),
-           "combi": _ap_parity(_ap.Approach(_AP_PASSES, True), combi=True),
+           # R12-OWNER-COMBI-LAYERED: a combi store no longer switches the approach off, so it has no null of its own.
            "minimum off": _ap_parity(_ap.Approach(_AP_PASSES, True), cfg=SimpleNamespace(
                mode_leg_heat_min_minutes=10.0, mode_leg_dhw_min_minutes=0.0))}
 R.check(
     "planner and arbiter read one latched approach: equal LegRules, the hot-water minimum raised to 10.75 and "
-    "served as such; null controls, an empty record, a combi store and a minimum of 0 serve what they serve today",
+    "served as such; null controls, an empty record and a minimum of 0 serve what they serve today",
     all(s == a for s, a, _ in _ap_par.values())
-    and [(v[0].dhw_min, v[2]) for v in _ap_par.values()] == [(10.75, 10.75), (10.0, 10.0), (10.0, 10.0), (0.0, 0.0)]
+    and [(v[0].dhw_min, v[2]) for v in _ap_par.values()] == [(10.75, 10.75), (10.0, 10.0), (0.0, 0.0)]
     and all(v[0].heat_min == 10.0 for v in _ap_par.values()),
     str({k: (v[0].dhw_min, v[1].dhw_min, v[2]) for k, v in _ap_par.items()}),
 )
@@ -7159,7 +7153,7 @@ R.check(
 )
 
 
-def _bp_solve(plant, priced=True, serve=True):
+def _bp_solve(plant, priced=True):
     """``plant`` at 0 C, every descent arm forced: per ``_lowest_arm`` call the shipped arm's tank walk and
     its worst hot-water shortfall, K, and the published tank trajectory; ``priced=False`` zeroes the price."""
     _bp_fields = {f.name for f in _sa_dc.fields(_dsp_om.ThermalParameters)}
@@ -7184,9 +7178,7 @@ def _bp_solve(plant, priced=True, serve=True):
     state = _dsp_om.ThermalState(room_temperature=21.0, slab_temperature=22.0, outdoor_temperature=0.0)
     inputs = solve_inputs(initial_state=state, prices=prices,
                           outdoor_temps=np.full(n, 0.0), start_time=datetime(2026, 1, 10, tzinfo=_bp_tz.utc))
-    at_exo = _dsp_om._at_exo
     with _sa_mk.patch.object(_dsp_om, "_lowest_arm", served), \
-            _sa_mk.patch.object(_dsp_om, "_at_exo", at_exo if serve else lambda exo, _price, *rest: at_exo(exo, None, *rest)), \
             _sa_mk.patch.object(_dsp_om, "hot_water_breach_cost", _dsp_om.hot_water_breach_cost if priced
                                 else (lambda *a: 0.0)):
         res = opt.optimize(inputs=inputs)
@@ -7956,8 +7948,8 @@ for _cr_fb_i in np.flatnonzero(_cr_fb_plan[0] > 0.5)[::-1]:  # the last space st
 _cr_fb_dhw1 = np.roll(_cr_fb_dhw0, 4)
 _cr_fb_avail0, _cr_fb_req0 = _cr_fb_opt._space_avail, _cr_fb_opt._dhw_requirement
 _cr_fb_avail1 = np.zeros(_cr_fb_h.n_steps)
-_cr_fb_wrong_sc = float(_cr_fb_obj(_cr_fb_sp0, _cr_fb_dhw0, None, _cr_fb_avail1))
-_cr_fb_none_sc = float(_cr_fb_obj(_cr_fb_sp0, _cr_fb_dhw0, None, None))
+_cr_fb_wrong_sc = float(_cr_fb_obj(_cr_fb_sp0, _cr_fb_dhw0, _cr_fb_avail1))
+_cr_fb_none_sc = float(_cr_fb_obj(_cr_fb_sp0, _cr_fb_dhw0, None))
 _cr_fb_dr = _cr_fb_opt.model.dhw_draw_rates(np.asarray(_cr_fb_h.step_hours, dtype=float) % 24.0)
 _cr_fb_solves, _cr_fb_scores, _cr_fb_obj_calls = [], [], []
 
@@ -7991,12 +7983,12 @@ with _sa_mk.patch.object(_wf_mod, "_dhw_build", _cr_fb_build), \
         lambda d, w: _cr_fb_solves.append(d) or (_cr_fb_sp0, "optimal", 0.0),
         _cr_fb_obj_spy, _cr_fb_pmax, (_cr_fb_sp0, _cr_fb_dhw0, _cr_fb_st0))
 R.check("when _self_priced_rounds breaks on round 0 (score is None), _self_priced_descent evaluates "
-        "objective(*plan[:2], None, avail) using each round's saved avail",
+        "objective(*plan[:2], avail) using each round's saved avail",
         _cr_fb_avail0 is not None and len(_cr_fb_solves) == 0 and len(_cr_fb_scores) == 1
         and len(_cr_fb_obj_calls) == 2 and abs(_cr_fb_scores[0][0] - _cr_fb_sc0) < 1e-12
         and abs(_cr_fb_scores[0][0] - _cr_fb_wrong_sc) > 1e-3
         and abs(_cr_fb_scores[0][0] - _cr_fb_none_sc) > 1e-3
-        and abs(_cr_fb_scores[0][1] - float(_cr_fb_obj(_cr_fb_sp0 * 0.5, _cr_fb_dhw1, None, _cr_fb_avail1))) < 1e-12
+        and abs(_cr_fb_scores[0][1] - float(_cr_fb_obj(_cr_fb_sp0 * 0.5, _cr_fb_dhw1, _cr_fb_avail1))) < 1e-12
         and _cr_fb_out[1] is not None and _cr_fb_opt._space_avail is _cr_fb_avail0
         and _cr_fb_opt._dhw_requirement is _cr_fb_req0,
         f"avail0 {_cr_fb_avail0 is not None}; solves {len(_cr_fb_solves)}; scores {_cr_fb_scores}; "
@@ -11000,61 +10992,46 @@ R.section("R12-SEAM-solver-tank-credit: a combi store serves the hot water where
 
 
 def _cbs_solve(ceiling, prices, outlet, cell="pump outlet 55 C, combi", volume=300.0, **house):
-    """The combi cell from 50 C, 12 h at 0 C: the result, and the price each space solve put on
-    the store's shortfall."""
-    from unittest import mock
-
+    """The combi cell from 50 C, 12 h at 0 C: the result."""
     opt = _PfOpt(_dsp_om.ThermalModel(_pf_plant(cell, buffer_tank_volume=volume, buffer_max_temp=70.0, pump_max_outlet_c=outlet,
                                                heat_loss_coefficient=0.2, **house)),
                  _PfCfg(horizon_hours=12, time_step_minutes=15, target_temp=21.0, min_temp=20.7, max_temp=ceiling))
-    priced, real = [], _dsp_om._at_exo
-
-    def at_exo(exo, price, *rest):
-        priced.append(price)
-        return real(exo, price, *rest)
-
-    with mock.patch.object(_dsp_om, "_at_exo", at_exo):
-        res = opt.optimize(inputs=_pf_inputs(
-            initial_state=_pf_state(50.0, None), prices=np.where(np.arange(48) < 16, *prices), outdoor_temps=np.full(48, 0.0),
-            wind_speeds=np.zeros(48), precipitation=np.zeros(48), solar_radiation=np.zeros(48), start_time=_pf_dt(2026, 1, 15)))
-    return res, priced
+    res = opt.optimize(inputs=_pf_inputs(
+        initial_state=_pf_state(50.0, None), prices=np.where(np.arange(48) < 16, *prices), outdoor_temps=np.full(48, 0.0),
+        wind_speeds=np.zeros(48), precipitation=np.zeros(48), solar_radiation=np.zeros(48), start_time=_pf_dt(2026, 1, 15)))
+    return (res,)
 
 
-def _cbs_exchange(misses, runs, short=(0.0, 0.0)):
-    """``_combi_flux_exchange`` on stub builds, plan k all k's, ``misses[k]`` its priced miss: the plan taken, its state."""
-    from unittest import mock
-
-    zero, built = np.zeros(4), []
-    opt = SimpleNamespace(
-        model=SimpleNamespace(params=SimpleNamespace(dhw_store=SimpleNamespace(limited=True), cop_partload_derate=None), simulate_trajectory=lambda **k: [zero] * 5),
-        config=None, _pv_surplus=None, _price_known=None, _space_avail=None, _dhw_requirement="req 0", _limits=None)
-    gaps = iter(short)
-    planner = SimpleNamespace(charge_runs=runs, limits=None, beside=lambda space: planner, _dhw_shortfall=lambda *a: (None, np.array([next(gaps)]), None))
-
-    def build(*a, **k):
-        built.append(1)
-        return SimpleNamespace(schedule=np.full(4, float(len(built)))), f"req {len(built)}"
-    with mock.patch.multiple(
-            _dsp_om, _dhw_build=build, _COMBI_EXCHANGE_ROUNDS=3, _combi_dhw_exo=lambda *a, **k: zero, _with_buffer_exo=lambda o, w, *a: w, 
-            combi_space_net_kw=lambda *a: zero, WeatherSeries=mock.MagicMock(), DhwPlanner=lambda *a, **k: planner,
-            _walked_breach=lambda o, h, d, sp, plan, req: misses[int(plan[0])]):
-        got = _dsp_om._combi_flux_exchange(opt, mock.MagicMock(dt=0.25, power_caps_extra=None), planner, zero, zero.copy(), zero, 5.0)
-    return int(got[0]), opt._dhw_requirement
+_cbs_opt = _PfOpt(_dsp_om.ThermalModel(_dsp_om.ThermalParameters(min_electrical_power=0.5, max_electrical_power=6.0)), _PfCfg())
 
 
-_cbs_rec = _dsp_om.PlanLimits(*(np.zeros(3, dtype=bool) for _ in range(3)), np.array([5.0, 4.0, 6.0]))
+def _cbs_beside(space, dhw, ceiling=None, cap=None):
+    """``space`` held to the bounds ``_space_scope`` gives heating beside ``dhw`` on a 6 kW pump."""
+    h = SimpleNamespace(power_caps=None if ceiling is None else np.array(ceiling),
+                        power_caps_extra=None if cap is None else np.array(cap), space_pins=None)
+    scope = _dsp_om._space_scope(_cbs_opt, h, None, np.array(dhw), 6.0, sum, sum)[1]
+    return [min(kw, high) for kw, (_low, high) in zip(space, scope[0])]
+
+
+_cbs_held = (_cbs_beside([6.0, 6.0, 1.0], [0.0, 4.5, 4.5], cap=[5.0, 4.0, 6.0]), _cbs_beside([6.0, 6.0, 1.0], [0.0, 4.5, 4.5]),
+             _cbs_beside([6.0], [0.5], ceiling=[2.0]))
 R.check("on a combi store heating keeps what hot water leaves the pump, and a capped step what it leaves the cap, never less for a heating ceiling the cap repair lowered; null: a pair within them stands",
-        _cbs_rec.beside(np.array([6.0, 6.0, 1.0]), np.array([0.0, 4.5, 4.5])).tolist() == [5.0, 0.0, 1.0])
+        _cbs_held == ([5.0, 0.0, 1.0], [6.0, 1.5, 1.0], [2.0]), repr(_cbs_held))
 _cbs_tk = np.array([99.0, 49.0, 49.98, 51.0])
-R.check("the space solve's shortfall is every kelvin under the requirement at the price it is given, no dead band; the initial tank and a warmer step pay nothing",
-        abs(_dsp_om._store_short(np.full(3, 50.0), 7.0, _cbs_tk) - 7.0 * 1.02) < 1e-9
-        and _dsp_om._store_short(np.full(3, 50.0), 7.0, np.array([_cbs_tk, _cbs_tk + 2.0])).tolist()
-        == [_dsp_om._store_short(np.full(3, 50.0), 7.0, _cbs_tk), 0.0])
-_cbs_ex = [_cbs_exchange(m, None) for m in ((9.0, 5.0, 1.0, 3.0), (0.0, 5.0, 1.0, 3.0), (2.0, 2.0, 2.0, 2.0))]
-_cbs_cm = [_cbs_exchange((9.0, 5.0, 1.0, 3.0, c), "runs", g)[0] for c, g in ((1.0, (0.0, 0.0)), (1.5, (0.0, 0.0)), (1.0, (0.06, 0.0)))]
-R.check("the flux exchange takes the round that misses least, the entry plan among them and the latest on a tie, with its state; the committed plan ships only where it misses no more and holds the slack",
-        _cbs_ex == [(2, "req 2"), (0, "req 0"), (3, "req 3")] and _cbs_cm == [4, 2, 2], repr((_cbs_ex, _cbs_cm)))
 
+
+from heatpump_optimizer.dhw_planner import owed_gaps as _cbs_owed  # noqa: E402
+
+
+def _cbs_short(temps):
+    """The kelvin ``owed_gaps`` leaves a walk under a flat 50 C requirement, with no dead band."""
+    return float(np.sum(np.maximum(0.0, _cbs_owed(np.full(3, 50.0), temps, dead_band=0.0))))
+
+
+R.check("a store's shortfall is every kelvin under the requirement, no dead band; the initial tank and a warmer step count nothing",
+        abs(_cbs_short(_cbs_tk) - 1.02) < 1e-9 and [_cbs_short(row) for row in (_cbs_tk, _cbs_tk + 2.0)] == [_cbs_short(_cbs_tk), 0.0],
+        repr([_cbs_short(row) for row in (_cbs_tk, _cbs_tk + 2.0)]))
+# R12-OWNER-COMBI-LAYERED: the flux exchange and its check are gone with the one-node combi store.
 
 
 def _cbs_descent(money, priced):
@@ -11064,7 +11041,7 @@ def _cbs_descent(money, priced):
     def day(rows, **_):
         stood.append(rows[0].copy())
         return money * (rows @ np.linspace(1.0, 2.0, 8) + 9000.0 * np.maximum(0.0, 8.4 - rows.sum(axis=1)))
-    batch = _dsp_om.partial(day, store_short=None if priced is None else _dsp_om._store_short)
+    batch = _dsp_om.partial(day, store_short=priced)  # ``_lbfgsb_run`` asks only whether the keyword is set
     start, box = np.r_[np.ones(7), 1.0], [(0.0, 6.0)] * 7 + [(0.0, 1.0)]
     res = _dsp_om._lbfgsb_run(lambda x: float(batch(x[None])[0]), batch, start, box, (), 300, {})
     return stood, float(res.fun), float(batch(np.asarray(res.x)[None])[0]), max(float(np.linalg.norm(x - start)) for x in stood[:3])
@@ -11140,15 +11117,7 @@ _cbs_big = [_cbs_tied(sign, (23.0, (0.5, 1.5), 55.0), volume=1000.0) for sign in
 R.check("nor is a 1000 L store, for which no round lowers a ceiling: 43.4 at 29.8 SEK",
         all(_cbs_late(r) < 0.05 and r.objective_value < 44.0 and r.predicted_cost < 30.5 and r.dhw_breach_cost == 0.0 for r in _cbs_big),
         repr([(r.objective_value, r.predicted_cost, r.dhw_breach_cost) for r in _cbs_big]))
-_cbs_rc = []
-for _cbs_step in (0.1, 0.0):
-    _cbs_n = [0]
-    _cbs_sp_out, *_ = _cbs_dc.combi_shortfall_steps(
-        lambda d, s, **k: (_cbs_n.__setitem__(0, _cbs_n[0] + 1), (s + _cbs_step, "optimal", 0.0))[1], None, "arm",
-        (np.zeros(2), np.zeros(2), "optimal"), (1.0, 100.0, 2), (lambda s, d: float(s[0]) < 0.75, lambda s, d: (s, d, s)))
-    _cbs_rc.append((_cbs_n[0], round(float(_cbs_sp_out[0]), 2)))
-R.check("the combi shortfall recenter keeps stepping past two rounds until the store clears, and stops once the plan stops moving",
-        _cbs_rc == [(8, 0.8), (3, 0.0)], repr(_cbs_rc))
+# R12-OWNER-COMBI-LAYERED: the combi shortfall price recentering (combi_shortfall_steps) is gone with the price.
 
 _cbs_hot, _cbs_sp = np.array([2.0, 2.0, 0.0, 0.0]), np.array([1.0, 1.0, 3.0, 4.0])
 
@@ -11185,7 +11154,7 @@ def _cbs_worked(house, plain=False):
 
     def buys(self, ctx, **k):
         got = greedy(self, ctx, **k)
-        asked = tuple(np.asarray(x, dtype=float).tobytes() for x in (ctx.p_dhw_max, *(k[key] for key in sorted(k)), *(() if ctx.tank_exo_kw is None else (ctx.tank_exo_kw,))))
+        asked = tuple(np.asarray(x, dtype=float).tobytes() for x in (ctx.p_dhw_max, *(k[key] for key in sorted(k))))
         bought.setdefault(asked, set()).add(got.tobytes())
         return got
 
@@ -11231,7 +11200,7 @@ def _cbs_loop(told, plans, first="optimal", first_refused=0.0):
         ref = entry[2] if len(entry) > 2 else 0.0
         ref_map[float((_cbs_sp + ref)[0])] = np.full(_cbs_sp.size, ref)
     me = SimpleNamespace(_space_avail=None, _dhw_requirement=5.0, _limits=None, _tighten_buffer_caps=lambda *a, **k: next(lowered),
-                         model=SimpleNamespace(params=SimpleNamespace(max_electrical_power=5.0),
+                         model=SimpleNamespace(params=SimpleNamespace(max_electrical_power=5.0, dhw_charge_below=0),
                                                simulate_trajectory=lambda power_schedule, **k: (None,) * 5 + (ref_map[float(power_schedule[0])], None, None)))
 
     def solve(starts):
@@ -11264,48 +11233,11 @@ R.check("a plan that sends less heat into a full store beats one whose lower sco
         _cbs_ref == [(1, 6.0, 6.0), (1, 5.0, 5.0), (1, 5.0, 5.0), (1, 4.0, 4.0), (1, 5.0, 5.0), (1, 6.0, 6.0)], repr(_cbs_ref))
 
 
-def _cbs_steps(cell, priced):
-    """Check both arms price store shortfall monotonically in even ratios from one kelvin at peak price to the ranking price."""
-    prices, params = np.where(np.arange(48) < 16, *cell[1]), _pf_plant("pump outlet 55 C, combi", buffer_tank_volume=300.0, buffer_max_temp=70.0, pump_max_outlet_c=cell[2])
-    cop = _dsp_om.ThermalModel(params).marginal_cop(0.0, "dhw", params.dhw_store.charge_max_temp, None)
-    levels = np.geomspace(max(cell[1]) * params.dhw_store.capacity_kwh_per_c / cop, _dsp_om.shortfall_price(prices), 4)
-    arms = [[]]
-    for price in priced:
-        arms.append([]) if price is None else arms[-1].append(price)
-    arms = [arm for arm in arms if arm]
-    return bool(arms) and all(np.allclose(sorted(set(arm)), levels, rtol=1e-9) and arm == sorted(arm) for arm in arms)
-
-
-R.check("a combi store's descent prices what its hot water misses from the cost of a kelvin of the store up to the ranking's price, in even ratios; the all-off arm prices none",
-        all(_cbs_steps(cell, priced) and None in priced for cell, (_, priced) in zip(_cbs_cells, _cbs_got)), repr([priced for _, priced in _cbs_got]))
-_cbs_free = {px: _cbs_solve(23.0, px, 55.0) for px in ((0.0, 0.0), (-0.3, -0.3), (-0.2, 0.0))}
-R.check("a day whose every price is 0, or below it, is solved as any other: a plan, no hot water missed, the store's shortfall priced in full at last; the heat costs nothing, and is first priced at nothing, only where every price is 0",
-        all(r.status == "optimal" and r.dhw_breach_cost == 0.0 and max(asked) == 1000.0 * (1.0 - min(px)) and (min(asked) == 0.0) == (px == (0.0, 0.0))
-            for px, (r, priced) in _cbs_free.items() for asked in ([p for p in priced if p is not None],)),
-        repr({px: (r.status, r.dhw_breach_cost) for px, (r, _) in _cbs_free.items()}))
-_cbs_sep = _cbs_solve(23.0, (0.5, 1.5), 55.0, dhw_enabled=True, dhw_combi_tank_enabled=False, dhw_tank_volume=200.0)
-_cbs_slab = _cbs_solve(23.0, (0.5, 1.5), 55.0, mixing_valve_mode="manual", two_zone_enabled=True, topology_layout_override="valve_upper_direct_slab")
-R.check("null: nothing prices a store's shortfall for a separate hot-water tank, nor where a floor takes the store's water around the valve",
-        all(got[1] and set(got[1]) == {None} for got in (_cbs_sep, _cbs_slab)), repr((_cbs_sep[1], _cbs_slab[1])))
-
-# The priced shortfall, scalar and batch: bit for bit, and exactly the ranked price beside the unpriced objective.
-_cbs_opt = _PfOpt(_dsp_om.ThermalModel(_pf_plant("pump outlet 55 C, combi", buffer_tank_volume=300.0)),
-                  _PfCfg(horizon_hours=12, time_step_minutes=15, target_temp=21.0))
-_cbs_pair, _cbs_real = [], _dsp_om._at_exo
-_dsp_om._at_exo = lambda *a: (_cbs_pair.append(a), _cbs_real(*a))[1]
-try:
-    _cbs_opt.optimize(inputs=_pf_inputs(
-        initial_state=_pf_state(50.0, None), prices=np.where(np.arange(48) < 16, 0.5, 1.5), outdoor_temps=np.full(48, 0.0),
-        wind_speeds=np.zeros(48), precipitation=np.zeros(48), solar_radiation=np.zeros(48), start_time=_pf_dt(2026, 1, 15)))
-finally:
-    _dsp_om._at_exo = _cbs_real
-_cbs_exo, _, *_cbs_rest = _cbs_pair[0]
-_cbs_xs, _cbs_d = np.random.default_rng(3).uniform(0.0, 5.0, (6, 48)), np.zeros(48)
-_cbs_s = [_cbs_real(_cbs_exo, q, *_cbs_rest) for q in (None, 100.0)]
-_cbs_v = [[float(f(x, _cbs_d)) for x in _cbs_xs] for f, _ in _cbs_s]
-R.check("the store's shortfall is priced alike, scalar and batch, bit for bit, and adds to the space objective",
-        all(np.array_equal(v, g(_cbs_xs, _cbs_d)) for v, (_, g) in zip(_cbs_v, _cbs_s)) and all(b >= a for a, b in zip(*_cbs_v)) and any(b > a for a, b in zip(*_cbs_v)),
-        repr(_cbs_v))
+# R12-OWNER-COMBI-LAYERED: no descent prices a store's shortfall, so the price ladder, its null and the priced twin are gone.
+_cbs_free = {px: _cbs_solve(23.0, px, 55.0)[0] for px in ((0.0, 0.0), (-0.3, -0.3), (-0.2, 0.0))}
+R.check("a day whose every price is 0, or below it, is solved as any other: a plan, no hot water missed",
+        all(r.status == "optimal" and r.dhw_breach_cost == 0.0 for r in _cbs_free.values()),
+        repr({px: (r.status, r.dhw_breach_cost) for px, r in _cbs_free.items()}))
 
 # --- R12-NZONE-SOLVER: each zone group's own comfort figures ------------------
 R.section("The work limit counts what one start after the other runs")
