@@ -19,7 +19,7 @@ GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/arch_score_head.py rc=0 (10
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/backtest.py rc=0 (68 s, logs/011.log)
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/rolling.py rc=0 (262 s, logs/012.log)
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" node tests/card.mjs rc=1 (0 s, logs/013.log)
-GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/harness_headers.py: NOT RUN
+GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/harness_headers.py rc=0 (175 s, logs/014.log)
 
     FAIL: plan payload /tmp/plandata-456ec4289a59.json not found — run tests/plan_view.py first
     the last lines:
