@@ -1,3 +1,4 @@
 1798644363 INIT r12-ciproxy-late-bbd66bd9-stress
 1798644376 HB alive
 1798644559 CKPT head checked out at bbd66bd9, plan written snapshot 75d5bec19d36
+1798644569 CKPT plan (3 lines): finite_boundary.py; stress.py; stress.py. Starting whole.py run at bbd66bd9 snapshot 6bb881063a17
