@@ -1,0 +1,14 @@
+{
+  "id": "r12-cloud-brc-ckpt2-topup",
+  "role": "fixer",
+  "model": "pro",
+  "topic": "R12-BRC-CKPT2-TOPUP",
+  "pr": null,
+  "head": "da370ea4b4e98ffd83309687ab4997c3d232bb52",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/r12-cloud-brc-ckpt2-topup.md",
+  "return_refs": [
+    "refs/heads/handoff-wip/r12-cloud-brc-ckpt2-freeze-cand"
+  ],
+  "created_at": "2026-12-30T20:57:15Z"
+}
