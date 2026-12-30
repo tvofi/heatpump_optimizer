@@ -79,3 +79,45 @@
   solver-work baseline: solving 54 scenarios from 5f85c2f1743fcf3e5db7ce83e10010721040c5d1 in a pristine worktree, to compare computed against computed (#387); this is the sweep's cost again
   solver-work baseline: 54 scenarios from 5f85c2f1743fcf3e5db7ce83e10010721040c5d1 (5f85c2f1743f), captured in 150 s on this machine
   solve-time guard: reference solve 22.1 ms of CPU on this machine, budget 387x that per scenario (= 8.5 s of CPU), sweep budget 69x, absolute wall ceiling 600000 ms
+  ok   all 54 combinations satisfy the invariants
+  ok   the comfort floor is never breached beyond what physics forces
+  ok   hot water is available when promised
+  ok   the solve-time guard calibrated against a reference solve per scenario
+  reference solve over the sweep: 20.9 / 22.6 / 24.4 ms of CPU (min/median/max of 61 samples); the same samples in wall clock: 20.9 / 22.6 / 24.4 ms -- the wall spread is the machine's load, the CPU spread is all the guard has to tolerate
+  calibration overhead: 1.4 s of wall clock for 61 samples
+  worst scenario: shoulder/tariff+pv+cycle used 5550 ms of CPU = 246.0x its 22.6 ms reference; budget is 387x
+  ok   every scenario's solve costs what it should, in CPU, for this machine
+  ok   every scenario has a per-scenario budget on record
+  FAIL no scenario exceeds its own recorded cost by the budget factor  [light_new/winter at 57.4x its reference vs its own budget 55.0x (recorded 18.3x x 3); confirmed at median 57.7x over 3 re-solves (min 57.5x, max 58.5x)]
+  ok   no scenario got dramatically cheaper without a re-record
+  no scenario in the kernel doubt band
+  ok   every scenario in the kernel doubt band was re-measured on both trees (round-5 D9-07)
+  solver work: 36 of 54 scenarios judged against the baseline captured beside this run, at 1.80x; 18 re-planned by this branch, 0 new here, 0 dropped
+    re-planned by this branch: flat/2z/dhw (objective 108.3046705 here vs 108.4312657 at the baseline; 1602 evaluations vs 2742)
+    re-planned by this branch: flat/2z/space (objective 99.60062522 here vs 100.0822073 at the baseline; 1130 evaluations vs 2338)
+    re-planned by this branch: shoulder/2z/dhw (objective 10.69901981 here vs 10.69113456 at the baseline; 1156 evaluations vs 1986)
+    re-planned by this branch: shoulder/2z/space (objective 6.876845366 here vs 6.879006417 at the baseline; 1100 evaluations vs 1910)
+    re-planned by this branch: shoulder/pv (objective 8.151848968 here vs 8.166118774 at the baseline; 2732 evaluations vs 5042)
+    re-planned by this branch: shoulder/tariff+cycle (objective 18.83981291 here vs 18.80128375 at the baseline; 2534 evaluations vs 4510)
+    re-planned by this branch: winter/2z/dhw (objective 87.79165426 here vs 87.52318183 at the baseline; 1454 evaluations vs 2710)
+    re-planned by this branch: winter/cycle (objective 91.06301505 here vs 91.29090996 at the baseline; 2052 evaluations vs 3988)
+    re-planned by this branch: winter/pv (objective 87.79165426 here vs 87.52318183 at the baseline; 1454 evaluations vs 2710)
+    re-planned by this branch: winter/pv+cycle (objective 91.06301505 here vs 91.29090996 at the baseline; 2052 evaluations vs 3988)
+    re-planned by this branch: winter/tariff (objective 153.2377622 here vs 154.3479646 at the baseline; 2302 evaluations vs 3352)
+    re-planned by this branch: winter/tariff+cycle (objective 152.9213958 here vs 152.7165388 at the baseline; 2004 evaluations vs 4092)
+    re-planned by this branch: winter/tariff+pv (objective 153.2377622 here vs 154.3479646 at the baseline; 2302 evaluations vs 3352)
+    re-planned by this branch: winter/tariff+pv+cycle (objective 152.9213958 here vs 152.7165388 at the baseline; 2004 evaluations vs 4092)
+    re-planned by this branch: winter_extreme/2z/dhw (objective 131.3572038 here vs 130.2946866 at the baseline; 1722 evaluations vs 2926)
+    re-planned by this branch: winter_extreme/2z/space (objective 111.4928926 here vs 111.4723675 at the baseline; 1322 evaluations vs 3226)
+    re-planned by this branch: winter_mild/2z/dhw (objective 36.29053348 here vs 36.23502967 at the baseline; 1796 evaluations vs 2736)
+    re-planned by this branch: winter_mild/2z/space (objective 29.61090112 here vs 29.60715686 at the baseline; 1360 evaluations vs 2584)
+  ok   the solver-work counter counted something for every scenario
+  ok   the simulate-work meter and the kernel-cost meter counted something for every scenario (#1229, round-5 D9-07)
+  ok   this tree's solver work has a baseline to be judged against
+  ok   the baseline capture carries simulate counts, kernel seconds and solve CPU this meter can read (#1229, round-5 D9-07, R10 D9-s3-01)
+  ok   no scenario's solver work grew on an unchanged plan
+  ok   no scenario's simulate work grew on an unchanged plan (#1229)
+  ok   no scenario's simulate kernel got slower per call on an unchanged plan (round-5 D9-07)
+  whole-solve CPU: median 0.985x of the baseline beside this run over 36 of 36 covered scenarios, on work the counts vouch for; factor 1.414x
+  ok   the whole-solve CPU channel judged every covered scenario (R10 D9-s3-01)
+  ok   the sweep's solves did not get slower per unit of counted work, median over the covered scenarios (R10 D9-s3-01)
