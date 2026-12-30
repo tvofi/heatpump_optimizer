@@ -18,7 +18,6 @@ from __future__ import annotations
 
 import math
 import pickle
-import time
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
 from functools import partial
@@ -451,8 +450,6 @@ class _StoreProgram:
         cost[row, cell], temp[row, cell] = 0.0, self.initial
         trail = []
         for k in range(n):
-            if not k % 8:
-                time.sleep(0)  # lets other threads in, as ``optimizer._gil_yield`` does
             work.current().charge(work.PROGRAM_STEP_UNITS)
 
             def place(t: np.ndarray, charged: bool, k: int = k) -> tuple[np.ndarray, np.ndarray]:
