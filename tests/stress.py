@@ -5053,7 +5053,7 @@ if __name__ == "__main__":
         f"gradient run twice",
     )
     # (g2) what the descent's softened capacity threshold costs or saves in the
-    # committed solve (R11-HOTFIX-SOLVE-COST), printed and not judged: over
+    # committed solve (R11-HOTFIX-SOLVE-COST). It is printed and not judged. Over
     # 160 random houses the softplus took 4.4 % MORE evaluations than the hard
     # hinge, so no saving is claimed for it. Both arms run here, on this
     # process's BLAS kernel. _mts_pin_descent_topk (guard_pins) holds the

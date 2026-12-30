@@ -9668,8 +9668,8 @@ def _r12_4952_small_a_pins() -> dict[str, bool]:
         and dpi["dhw_peak_usage_hours"] == [6, 7] and dpi["dhw_required_temperature_now"] == 48.0
     )
 
-    # The published target is the tank's own set-point: on a combi store the coil must still give the tap
-    # minimum plus margin from 10 degC inlet, so inlet + (45 + 4 - inlet) / 0.85, held to the store's maximum.
+    # The published target is the tank's own set-point. On a combi store the coil must still give the tap
+    # minimum plus margin from 10 degC inlet. So it is inlet + (45 + 4 - inlet) / 0.85, held to the store's maximum.
     def published_target(**kw: object) -> float:
         p = ThermalParameters(
             dhw_enabled=True, buffer_tank_volume=300.0, mixing_valve_mode="smart_write",
