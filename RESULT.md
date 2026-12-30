@@ -1,8 +1,8 @@
 Fix review: changes needed f7d6eeece8bff8b983dfed4678d42699336c720b
 
-Base a5b4956115a9a399e00bf0a157b2f22779569653. Repairs (54.2) and (51.2) do what they claim. (33) leaves its fault in the path a metered house uses, (39) writes a higher hot-water set-point on some combi stores, and the head turns two required scripts red. All have small repairs.
+Base a5b4956115a9a399e00bf0a157b2f22779569653. Repairs (54.2) and (51.2) do what they claim. (33) leaves its fault in the path a metered house uses, (39) writes a higher hot-water set-point on some combi stores, and the head turns three required scripts red. All have small repairs.
 
-**The branch moved during this review** to 65093fe1b9a0b1dabfd2a862e85faad79f1d7961. That commit respells the four live reads of finding 3 and rewrites the c33 test; no other product line changes. The verdict is for f7d6eeec. Findings 1, 2, 4 and 5 were run again on 65093fe1 with identical output, and `pump_arbiter.py` is unchanged there, so finding 3b stands too. `features_inputs.py` is running on it.
+**The branch moved during this review** to 65093fe1b9a0b1dabfd2a862e85faad79f1d7961. That commit respells the four live reads of finding 3 and rewrites the c33 test; no other product line changes. The verdict is for f7d6eeec. Findings 1, 2, 4 and 5 were run again on 65093fe1 with identical output, and `pump_arbiter.py` is unchanged there, so finding 3b stands too. `features_inputs.py` was run on it and is still red at the same check: a line ending in `r.ok_value` is no inline read of a named key either.
 
 ## Findings, worst first
 
@@ -25,6 +25,11 @@ Base a5b4956115a9a399e00bf0a157b2f22779569653. Repairs (54.2) and (51.2) do what
 
 3b. **`tests/features.py` stops with a traceback at this head** (return code 1) in the repair's own function: line 77479 calls `_flow_target` with a stand-in that has no `params`, and `pump_arbiter.py:811` reads `inp.params`. `_combi_heat_stop_c` does not exist on the base, so the repair causes it. Every check after that line did not run here, so their result is unknown.
    - Smallest repair: give that stand-in a `params`; then run the script to its end.
+   - Carry: R12-CLASS-CLOSE-PRODUCT
+
+3c. **`tests/entities.py` is red at this head**, 3 of 3497 checks. All three name lines of this diff or follow from one that does; the script was not run on the base.
+   - "P2 owners: elapsed_seconds_owner": `wood_fuel.py:404` in `wood_slots_to_kw` takes elapsed seconds itself (repair 54.2). The null-control check beside it fails with it. `wood_fuel.py` is unchanged on 65093fe1, so this stands there. Smallest repair: take the overlap through the owner, `utc_elapsed_seconds`, which the same file already uses.
+   - "every InputReader key is an options-flow entity field": `coordinator.py:3234` reads by the variable `k`. 65093fe1 names the keys there; `entities.py` was not run on it.
    - Carry: R12-CLASS-CLOSE-PRODUCT
 
 4. **A restore cut off between two keys writes the first original twice (51.2).** `custom_components/heatpump_optimizer/off_restore.py`, `async_restore` saves once, after the last key.
@@ -85,9 +90,9 @@ Mutants: 12 run, 9 turn a new pin red, 3 survive (finding 6); the unmutated copy
 | `python3 tests/guard_pins.py` | 0 |
 | `python3 tests/features_actuation.py` | 0 |
 | `python3 tests/features_dhw.py` | 0 |
-| `python3 tests/features_inputs.py`, head; base | 1; 0 |
+| `python3 tests/features_inputs.py`, f7d6eeec; base; 65093fe1 | 1; 0; 1 |
 | `python3 tests/features.py` | 1 (traceback) |
-| `python3 tests/entities.py` | still running |
+| `python3 tests/entities.py` | 1 (3 of 3497) |
 | `python3 <repro>/r33.py`, `r39.py`, `r39b.py`, `write.py`, `r51.py`, `r5460.py` | 0 on base and head |
 | `python3 <repro>/rcomb.py`, head and combined tree | 0, 0 |
 | `python3 <repro>/mut.py` | 0 |
