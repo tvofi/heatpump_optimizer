@@ -1,3 +1,4 @@
 1798665635 INIT r12-brc-on-m2-final
 1798665807 HB alive
 1798665937 CKPT late commits applied on the frozen batch snapshot 230ef51f3e22
+1798666014 HB waits for done-join1
