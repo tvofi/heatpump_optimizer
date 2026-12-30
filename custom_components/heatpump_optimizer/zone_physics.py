@@ -26,7 +26,7 @@ import numpy as np
 
 from . import mixing_valve
 from .const import WOOD_TANK_MAX_TEMP
-from .emitters import buffer_capacity, valve_ua, zone_conductances
+from .emitters import floor_slabs, buffer_capacity, house_emitters, valve_ua, zone_conductances
 from .valve_store import (
     SourceStep, StepLimits, ZoneCircuits, buffer_charged, buffer_loss_kw, coupling_phi, coupling_spread_k,
     direct_excess_kw, nzone_flow_set, shifted_flow_set, nzone_valve_delivery, source_lifts,
@@ -153,6 +153,8 @@ def nzone_substeps(p: ThermalParameters, zones: ZoneArrays, dt_hours: float, two
                          / coupling_spread_k(p.charge_offset_space_k))
             tanks += flow_kw_k * (1.0 / c_buf + 1.0 / c_w)
     worst = max(tanks, float((np.array(zone_conductances(p)) / zones.c_node).max()))
+    if not p.nzone_active:
+        worst = max(worst, house_emitters(p).stiffness)
     return max(1, math.ceil(worst * dt_hours / EULER_MONOTONE_MAX_RATIO))
 
 
@@ -251,22 +253,25 @@ class _Flows(NamedTuple):
 
 
 def _unvalved_flows(
-    p: ThermalParameters, zones: ZoneArrays, limits: StepLimits | None, node: np.ndarray,
+    p: ThermalParameters, shares: np.ndarray, masses: np.ndarray, limits: StepLimits | None, node: np.ndarray,
     buffer: np.ndarray, wood: np.ndarray | None, pump_kw: np.ndarray, step: _Step, dt: float,
 ) -> _Flows:
     """The plant without a valve: the pump's heat and the free hydronic heat
     reach the circuits by their shares, less what a circuit cannot pass at the hottest flow, and the tank
     only stands and cools. ``limits`` is ``None`` for a metered step, whose heat did arrive."""
-    q = zones.emitter_share[:, None] * (pump_kw + step.ext)
+    total_heat = pump_kw + step.ext
+    q = shares[:, None] * total_heat
     stood = buffer - buffer_loss_kw(p, buffer) / buffer_capacity(p) * dt
     refused: Any = 0.0
+    if not float(shares.sum()):
+        return _Flows(q, stood, wood, total_heat)
     if limits is None:
         return _Flows(q, stood, wood, refused)
     ua, ceiling = limits.ua, limits.ceiling_c
     if pump_kw.max() > limits.sure * (ceiling - node.max()):
         over = np.stack([
             direct_excess_kw(share * pump_kw, node[k], share * ua, ceiling, mass, dt)
-            for k, (share, mass) in enumerate(zip(zones.emitter_share.tolist(), zones.c_node.tolist()))
+            for k, (share, mass) in enumerate(zip(shares.tolist(), masses.tolist()))
         ])
         q, refused = q - over, sum_circuits(over)
     return _Flows(q, stood, wood, refused)
@@ -375,29 +380,31 @@ _SpanRecord = tuple[slice, np.ndarray, np.ndarray, np.ndarray | None, dict[int, 
 
 def _run_span(
     span: _Span, state: tuple[np.ndarray, np.ndarray, np.ndarray | None],
-    p: ThermalParameters, zones: ZoneArrays, circuits: ZoneCircuits | None,
-    sky: _Horizon, ops: StepOperators, rise: np.ndarray, curve: Sequence[float],
+    p: ThermalParameters, circuits: ZoneCircuits, throttled: bool,
+    sky: _Horizon, laws: tuple[np.ndarray, ...], rise: np.ndarray, curve: Sequence[float],
     lift: Any, limits: StepLimits | None, store_below_kw: np.ndarray | None,
     two_tank: bool, n_sub: int, dt: float, pump_heat: PumpHeat,
-    n_nodes: int, n_air: int, track_flows: Sequence[int],
+    n_nodes: int, places: np.ndarray, track_flows: Sequence[int],
 ) -> tuple[tuple[np.ndarray, np.ndarray, np.ndarray | None], _SpanRecord]:
     """Walk one span of shared-start schedules and return updated state plus the recorded arrays."""
     now, buffer, wood = state
     now, buffer, wood = now[:, span.came], buffer[span.came], None if wood is None else wood[span.came]
-    steps, driven = span.last - span.first, np.empty((n_nodes + n_air, len(span.rows)))
+    steps, driven = span.last - span.first, np.empty((n_nodes + len(places), len(span.rows)))
     after, stood, burnt = np.empty((steps, *now.shape)), np.empty((steps, len(buffer))), np.empty((steps, len(buffer)))
     books: dict[int, np.ndarray] = {}
+    shares: Any = circuits.share
+    masses: Any = circuits.masses
     for at, i in enumerate(range(span.first, span.last)):
         step = _Step(sky.ext[i], curve[i], None if lift is None else lift.at(i))
         held = limits
         for _ in range(n_sub):
             driven[:n_nodes] = now
-            node, pump_kw = driven[zones.heated], pump_heat(i, buffer, span.rows)
+            node, pump_kw = driven[places], pump_heat(i, buffer, span.rows)
             flows = _valved_flows(
                 p, circuits, held, node, buffer, wood, two_tank, pump_kw, step, dt,
-            ) if circuits is not None else _unvalved_flows(p, zones, held, node, buffer, wood, pump_kw, step, dt)
+            ) if throttled else _unvalved_flows(p, shares, masses, held, node, buffer, wood, pump_kw, step, dt)
             driven[n_nodes:] = flows.emitter_kw
-            now, buffer, wood = step_nodes(ops.laws[i], driven, rise[i]), flows.buffer, flows.wood
+            now, buffer, wood = step_nodes(laws[i], driven, rise[i]), flows.buffer, flows.wood
             for flow in track_flows:
                 kw = flows[3 + flow]
                 if not isinstance(kw, float):
@@ -516,10 +523,13 @@ def simulate_nzone(
     two_tank = two_tank_active(p, start)
     lift = weather.second_source if source_lifts(p, throttled, two_tank) else None
     curve = nzone_flow_set(p, sky.loss, sky.outdoor, valve_targets, sky.room) if throttled else [math.inf] * n
-    circuits = zone_circuits(p, emitter_factor) if throttled else None
+    circuits = zone_circuits(p, emitter_factor)
+    places = zones.heated if circuits.places is None else circuits.places
     n_sub = nzone_substeps(p, zones, dt_hours, two_tank)
     dt = dt_hours / n_sub
     ops = build_step_operators(zones, sky.loss, dt)
+    laws = ops.laws if np.array_equal(places, zones.heated) else tuple(
+        np.asfortranarray(law) for law in np.concatenate([ops.phi, ops.gain[:, :, places]], axis=2))
     rise = held_rise(ops, sky.free, sky.outdoor)
     track_flows: Sequence[int] = range(6) if full_tracks else ((2,) if lift is not None else ())
 
@@ -531,8 +541,8 @@ def simulate_nzone(
     recorded: list[_SpanRecord] = []
     for span in _horizon_spans(apart, rows, n):
         state, entry = _run_span(
-            span, state, p, zones, circuits, sky, ops, rise, curve, lift, limits,
-            weather.store_below_kw, two_tank, n_sub, dt, pump_heat, len(opened), len(air), track_flows)
+            span, state, p, circuits, throttled, sky, laws, rise, curve, lift, limits,
+            weather.store_below_kw, two_tank, n_sub, dt, pump_heat, len(opened), places, track_flows)
         recorded.append(entry)
     return _assemble_nzone_run(recorded, air, slab, start, shape, ops.slabs.tolist(), n_sub, full_tracks)
 
@@ -617,7 +627,16 @@ def house_tracks(p: ThermalParameters, start: ThermalState, run: NZoneRun, sourc
     air_view = run.air[:, :, -1:] if end_only else run.air
     room, upper, lower, slab = house_temperatures(
         zone_arrays(p.zones), np.moveaxis(air_view, 1, 2), np.moveaxis(run.slab, 1, 2))
-    slab_track = np.full_like(room, start.slab_temperature) if slab is None else slab
+    upper_slab_track: np.ndarray | None = None
+    if p.two_floors:
+        fl = floor_slabs(p)
+        if fl[0] is not None:
+            upper_slab_track = np.array(run.slab[:, 0, :])
+            slab_track = run.slab[:, 1, :] if fl[1] is not None else run.slab[:, 0, :]
+        else:
+            slab_track = run.slab[:, 1, :] if fl[1] is not None else np.full_like(room, start.slab_temperature)
+    else:
+        slab_track = np.full_like(room, start.slab_temperature) if slab is None else slab
     if end_only:
         opened = {"room": room, "upper": upper, "lower": lower, "slab": slab_track}
     else:
@@ -629,7 +648,7 @@ def house_tracks(p: ThermalParameters, start: ThermalState, run: NZoneRun, sourc
         for name, (_, first) in tracks.items():
             opened[name][:, 0] = first
     return {**opened, "buffer": run.buffer, "wood": run.wood, "refused": run.refused,
-            "source": run.source if sourced else None, "upper_slab": None, "zone_air": run.air, "zone_slab": run.slab}
+            "source": run.source if sourced else None, "upper_slab": upper_slab_track, "zone_air": run.air, "zone_slab": run.slab}
 
 
 def first_row(tracks: Mapping[str, Any]) -> tuple[Any, ...]:

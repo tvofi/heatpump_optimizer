@@ -48,6 +48,7 @@ from . import cop_law
 from . import mixing_valve
 from . import presets
 from .emitters import (
+    floor_slabs,
     House, THERMAL_MASS_FLOOR, ZoneEmitters, emitter_setup, read_fields,
 )
 from .valve_store import (
@@ -3571,7 +3572,9 @@ class ThermalModel:
         lower_temps = np.full(n_steps + 1, initial_state.lower_floor_temperature, dtype=float)
         buffer_temps = np.full(n_steps + 1, initial_state.buffer_tank_temperature, dtype=float)
         wood_temps = None if initial_state.wood_tank_temperature is None else np.full(n_steps + 1, initial_state.wood_tank_temperature, dtype=float)
-        upper_slab = None if initial_state.upper_slab_temperature is None else np.full(n_steps + 1, initial_state.upper_slab_temperature, dtype=float)
+        _has_upper_slab = self.params.two_floors and floor_slabs(self.params)[0] is not None
+        _u_init = initial_state.room_temperature + 1.0 if initial_state.upper_slab_temperature is None else initial_state.upper_slab_temperature
+        upper_slab = np.full(n_steps + 1, _u_init, dtype=float) if _has_upper_slab else None
         dhw_temps = np.zeros(n_steps + 1)
         dhw_temps[0] = initial_state.dhw_temperature
         lift, source_kw = source_steps(weather.second_source, n_steps)

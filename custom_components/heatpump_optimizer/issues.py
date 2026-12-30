@@ -215,7 +215,6 @@ def sync_combi_store_issue(
         ISSUE_COMBI_STORE_LAYERED,
         bool(one_store and combi_store == COMBI_STORE_UNASKED),
         fixable=True,
-        persistent=True,
         data={"entry_id": entry_id} if entry_id is not None else None,
         entry_id=entry_id,
     )

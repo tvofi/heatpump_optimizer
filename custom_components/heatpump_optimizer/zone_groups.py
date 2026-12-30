@@ -522,8 +522,11 @@ def zone_temperatures(p: ThermalParameters, state: ThermalState) -> tuple[np.nda
     """
     k = len(p.zones)
     if not p.zone_groups:
-        floors = (state.room_temperature,) if k == 1 else (state.upper_floor_temperature, state.lower_floor_temperature)
-        return np.array(floors, dtype=np.float64), np.full(k, float(state.slab_temperature))
+        if k <= 1:
+            return np.array((state.room_temperature,), dtype=np.float64), np.array((float(state.slab_temperature),), dtype=np.float64)
+        fl = floor_slabs(p)
+        s0 = float(state.slab_temperature if fl[0] is None else (state.room_temperature + 1.0 if state.upper_slab_temperature is None else state.upper_slab_temperature))
+        return np.array((state.upper_floor_temperature, state.lower_floor_temperature), dtype=np.float64), np.array((s0, float(state.slab_temperature)), dtype=np.float64)
 
     def read(values: tuple[float, ...] | None, house: float) -> np.ndarray:
         return np.full(k, house) if values is None or len(values) != k else np.array(values, dtype=np.float64)
@@ -566,11 +569,17 @@ def with_zone_temperatures(
 ) -> ThermalState:
     """``state`` with its groups at ``air`` and ``slab``, and the house's own temperatures to match."""
     room, upper, lower, house_slab = house_temperatures(zone_arrays(p.zones), air, slab)
+    if p.two_floors:
+        fl = floor_slabs(p)
+        upper_slab_c = float(slab[0]) if fl[0] is not None else None
+        slab_c = float(slab[1]) if fl[1] is not None else (float(slab[0]) if fl[0] is not None else state.slab_temperature)
+    else:
+        upper_slab_c, slab_c = None, (state.slab_temperature if house_slab is None else float(house_slab))
     return replace(
         state,
         zone_temperatures=tuple(air.tolist()) if p.nzone_active else None,
         zone_slab_temperatures=tuple(slab.tolist()) if p.nzone_active else None,
         room_temperature=float(room), upper_floor_temperature=float(upper), lower_floor_temperature=float(lower),
-        slab_temperature=state.slab_temperature if house_slab is None else float(house_slab),
+        slab_temperature=slab_c, upper_slab_temperature=upper_slab_c,
         **changes,
     )

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/valve_store.py:nzone_flow_set GUARD_OFF ccf32a02",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    if not p.nzone_active and not p.slab_fed_direct and house_emitters(p).bend:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

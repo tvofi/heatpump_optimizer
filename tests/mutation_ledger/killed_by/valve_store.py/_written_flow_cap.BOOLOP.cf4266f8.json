@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/valve_store.py:_written_flow_cap BOOLOP cf4266f8",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    has_floor = any(c.slab is not None and not d for c, d in zip(h.circuits, h.direct))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`has_floor = any(c.slab is not None or not d for c, d in zip(h.circuits, h.direct))`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

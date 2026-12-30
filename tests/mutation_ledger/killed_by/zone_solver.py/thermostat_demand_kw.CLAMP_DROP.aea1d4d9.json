@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/zone_solver.py:thermostat_demand_kw CLAMP_DROP aea1d4d9",
+  "killed_by": "tests/guard_pins.py",
+  "old": "            pos = max(0.0, need)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`pos = (0.0)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=2."
+}

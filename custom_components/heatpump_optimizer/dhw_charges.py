@@ -562,7 +562,7 @@ def ship_charges(
     Held only in a solve under a budget (``work``), which has too little left to place the hour's charge itself. A full
     solve ships the plan it chose. Not held on a combi store either: it is refused by ``work.refusal``."""
     plan = commit_charges(planner, plan, store, limits, forced_off, start_below, space_demand, charge_running)
-    if work.current().budget is None or planner.model.params.combi_tank_active:
+    if work.current().budget is None or planner.model.params.one_store:
         return plan
     ctx, ceiling = store[0], np.asarray(limits[1], dtype=float)
     # Where runs are planned a charge holds the pump's floor, as :func:`commit_charges` leaves it.

@@ -152,8 +152,8 @@ from .tariff import (
     window_factors,
 )
 from .dhw_schedule import weekdays_before_steps
-from . import duty_legs, heat_energy, plan_breach, runs, work
-from .lockstep import batch_scores, evaluations_in_order, ranked_starts, run_in_order, run_sequentially, run_together, scored_outcomes
+from . import duty_legs, plan_breach, runs, work
+from .lockstep import evaluations_in_order, ranked_starts, run_in_order, run_sequentially, run_together, scored_outcomes
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -1765,7 +1765,11 @@ def _walked_breach(opt: HeatPumpOptimizer, h: _Horizon, draw_rates: Any, space: 
     p = opt.model.params
     space, dhw = _realize_joint(opt.config.clamp_planned_levels, space, dhw, p.min_electrical_power, p.max_electrical_power)
     work.current().walked(len(space))
-    return hot_water_breach_cost(requirement, _joint_walk(opt, h, draw_rates, space, dhw)[4], h.prices) * opt.config.price_weight
+    tank = opt.model.simulate_trajectory_with_dhw(
+        initial_state=h.initial_state, space_power_schedule=space, dhw_power_schedule=dhw, dt_hours=h.dt,
+        weather=WeatherSeries.from_horizon(h), step_hours=h.step_hours, dhw_draw_rates=draw_rates,
+        valve_targets=h.valve_targets)[4]
+    return hot_water_breach_cost(requirement, tank, h.prices) * opt.config.price_weight
 
 
 def _hot_water_better(opt: HeatPumpOptimizer, h: _Horizon, draw_rates: Any, incumbent: tuple[Any, ...], candidate: tuple[Any, ...]) -> bool:

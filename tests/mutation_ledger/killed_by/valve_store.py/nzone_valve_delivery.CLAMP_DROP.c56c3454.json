@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/valve_store.py:nzone_valve_delivery CLAMP_DROP c56c3454",
-  "killed_by": "tests/features_surface.py",
-  "old": "            [(np.maximum(0.0, ua * (flow_set - zone)), zone) for ua, zone in zip(circuits.ua, node)],",
-  "reason": "Recorded by mutation_table.py --pin-killed at 888fc080abaf (zero prod diff to 1ef376fac9): CLAMP_DROP killed by tests/features_surface.py."
-}

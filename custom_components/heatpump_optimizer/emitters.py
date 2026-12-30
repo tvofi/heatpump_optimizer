@@ -50,6 +50,8 @@ SERIES_CAP = 4.0
 #: The hottest flow the plan may ask of a valve with a floor circuit behind it, degC.
 FLOOR_FLOW_MAX_C = 45.0
 #: The hottest flow the plan may ask of a valve with only non-floor circuits behind it, degC.
+RADIATOR_FLOW_MAX_C = 55.0
+#: The hottest flow the plan may ask of a valve with only non-floor circuits behind it, degC.
 #: A heated floor per m2: its slab's mass, kWh/K, and what that passes on to the room, kW/K.
 SLAB_MASS_PER_M2 = 0.045
 SLAB_TRANSFER_PER_M2 = 0.010
@@ -436,9 +438,7 @@ def evidence_stay(p: ThermalParameters) -> str | None:
     return next((why for why, stays in (
         ("no_valve", not mixing_valve.is_throttling(p.mixing_valve_mode)),
         ("zone_groups", p.nzone_active),
-        ("direct_slab", p.slab_fed_direct),
         ("combi", p.one_store),
-        ("wood", p.wood_tank_configured),
         ("second_source", p.second_source),
         ("emitters_unanswered", p.two_zone_enabled and bool(unanswered)),
         ("several_kinds", any(len(zone) > 1 for zone in zone_entries(p))),

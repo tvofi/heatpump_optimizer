@@ -1473,14 +1473,17 @@ def zone_arrays_of(params):
 
 
 def patch_direct_excess(fn):
-    """Patch ``direct_excess_kw`` on both ``zone_physics`` and ``valve_store``."""
-    from contextlib import ExitStack
+    """Patch direct_excess_kw on both zone_physics and valve_store."""
+    from contextlib import ExitStack, contextmanager
     from unittest import mock
     from heatpump_optimizer import valve_store, zone_physics
-    stack = ExitStack()
-    for mod in (zone_physics, valve_store):
-        stack.enter_context(mock.patch.object(mod, "direct_excess_kw", fn))
-    return stack
+    @contextmanager
+    def _cm():
+        with ExitStack() as stack:
+            for mod in (zone_physics, valve_store):
+                stack.enter_context(mock.patch.object(mod, "direct_excess_kw", fn))
+            yield
+    return _cm()
 
 
 def valve_monotone_dt(params) -> float:

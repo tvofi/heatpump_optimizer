@@ -453,6 +453,13 @@ def demand_terms(
     ) for zone in zones]
 
 
+def _slab_parts(p: ThermalParameters, n: int) -> tuple[float, ...]:
+    """Share of each zone's heat that enters its slab (1.0 when a zone has one circuit or nzone_active)."""
+    if p.nzone_active or (house := house_emitters(p)).alone:
+        return (1.0,) * n
+    return tuple(1.0 - a / kw if kw else 1.0 for kw, a in zip(*zone_heat(house, [c.share for c in house.circuits])))
+
+
 def thermostat_demand_kw(
     model: ThermalModel, state: ThermalState, target: Target, weather: StepWeather, dt: float,
 ) -> float:
@@ -468,14 +475,16 @@ def thermostat_demand_kw(
     zones = zone_table(p)
     out, *sky = weather
     air, slab = zone_state(p, state)
+    parts = _slab_parts(p, len(zones))
     total = 0.0
-    for k, (zone, own, (u, a, b)) in enumerate(zip(zones, per_zone(target, zones), demand_terms(model, zones, *sky))):
+    for k, (zone, own, part, (u, a, b)) in enumerate(zip(zones, per_zone(target, zones), parts, demand_terms(model, zones, *sky))):
         need = u * (own - out) - a - b - _exchange_kw(zone, air[k], air)
         if zone.slab is None:
             need = need + zone.air_mass * (own - air[k]) / dt
         else:
-            goal = own + max(0.0, need) / zone.slab_transfer + 2.0 * (own - air[k])
-            need = zone.slab_transfer * (slab[k] - air[k]) + zone.slab_mass * (goal - slab[k]) / dt
+            pos = max(0.0, need)
+            goal = own + pos * part / zone.slab_transfer + 2.0 * (own - air[k])
+            need = (1.0 - part) * pos + zone.slab_transfer * (slab[k] - air[k]) + zone.slab_mass * (goal - slab[k]) / dt
         total = total + max(0.0, need)
     return total
 
@@ -515,18 +524,12 @@ def held_zones(
     zones = zone_table(p)
     out, *sky = weather
     air = per_zone(target, zones)
-    parts: tuple[float, ...] = (1.0,) * len(zones)
-    if not p.nzone_active and not (house := house_emitters(p)).alone:
-        parts = tuple(1.0 - a / kw if kw else 1.0 for kw, a in zip(*zone_heat(house, [c.share for c in house.circuits])))
+    parts = _slab_parts(p, len(zones))
     slab = [
         own + max(0.0, u * (own - out) - a - b - _exchange_kw(zone, own, air)) * part / zone.slab_transfer
         if zone.slab is not None else own
         for zone, own, part, (u, a, b) in zip(zones, air, parts, demand_terms(model, zones, *sky))]
-    if p.nzone_active:
-        return with_zone_temperatures(p, state, np.array(air), np.array(slab))
-    return replace(
-        state, room_temperature=air[0], upper_floor_temperature=air[0], lower_floor_temperature=air[0],
-        slab_temperature=slab[-1])
+    return with_zone_temperatures(p, state, np.array(air), np.array(slab))
 
 
 def own_temperatures(p: ThermalParameters, held: ThermalState) -> Target:

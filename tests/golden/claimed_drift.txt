@@ -170,6 +170,7 @@ coord_pv_forecast_sensor  # sensor_advisor candidate order and spread_c (5.46 ->
 coord_two_zone  # sensor_advisor candidate spread_c (8.14 -> 8.12): R12-ONE-ENGINE exact-step unified engine
 cop_scale_learned  # baseline_cost up (101.508 -> 101.527): R12-ONE-ENGINE exact-step unified engine
 cycling_cost  # baseline_cost up (124.869 -> 124.894): R12-ONE-ENGINE exact-step unified engine
+dhw_cold_tank  # baseline_cost up (124.869 -> 124.894): R12-ONE-ENGINE exact-step unified engine
 dhw_large_tank  # baseline_cost up (139.789 -> 139.814): R12-ONE-ENGINE exact-step unified engine
 dhw_learned_windows  # baseline_cost up (124.869 -> 124.894): R12-ONE-ENGINE exact-step unified engine
 dhw_schedule_off  # baseline_cost up (124.869 -> 124.894): R12-ONE-ENGINE exact-step unified engine
@@ -188,6 +189,7 @@ peak_masked  # baseline_cost up (124.869 -> 124.894): R12-ONE-ENGINE exact-step 
 precip_snow  # baseline_cost up (66.028 -> 66.051): R12-ONE-ENGINE exact-step unified engine
 price_risk  # baseline_cost up (124.869 -> 124.894): R12-ONE-ENGINE exact-step unified engine
 shoulder  # baseline_cost up (17.291 -> 17.295): R12-ONE-ENGINE exact-step unified engine
+start_below_band  # baseline_cost up (124.869 -> 124.894): R12-ONE-ENGINE exact-step unified engine
 summer_dhw_only  # baseline_cost up (2.347 -> 2.347): R12-ONE-ENGINE exact-step unified engine
 wide_band  # baseline_cost up (124.869 -> 124.894): R12-ONE-ENGINE exact-step unified engine
 winter_single_dhw  # baseline_cost up (124.869 -> 124.894): R12-ONE-ENGINE exact-step unified engine
