@@ -1,6 +1,26 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "updated_at": "2026-12-30T22:29:50Z",
-  "note": "claimed and dispatched"
+  "pushed_refs": [
+    "refs/heads/probe/pre-t-brc-pins5-1"
+  ],
+  "scripts": [
+    {
+      "cmd": "PYTHONPATH=tests/hastub OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 python3 tests/mutation_table.py --scope changed --base a5b4956115a9a399e00bf0a157b2f22779569653 --pin-killed --shard 1/6",
+      "rc": 1,
+      "last_line": "    - custom_components/heatpump_optimizer/valve_store.py:_settled_groups CMP_BOUND 8d344196: disposition names no site the inventory generates (old pin '        open_ua = np.where(water > zones.node(air, slab), ua, 0.0)')",
+      "note": "MUTATION TABLE REFUSED at startup: 9 stale old-pin dispositions in pump_arbiter.py, tank_memory.py, valve_store.py; 0 sites driven, 0 killed, 0 surviving, 0 not run; full 11-line output saved in RESULT.md"
+    }
+  ],
+  "not_run": [
+    "all mutation driver scripts (0 executed due to mutation_table.py startup refusal)",
+    "tests/run.sh",
+    "tests/structure.py",
+    "tests/entities.py",
+    "tests/env_drift.py",
+    "tests/coverage_ratchet.py",
+    "tests/closure.py"
+  ],
+  "updated_at": "2026-12-30T22:31:55Z",
+  "note": "Pushed refs/heads/probe/pre-t-brc-pins5-1 @ abfd46a266b609ace5e4687dc34a857ae0d3e40d. Target 5870f5178e (merge-base N=a5b4956115a9a399e00bf0a157b2f22779569653). mutation_table.py refused to start (rc=1): ledger disagrees with deterministic inventory (9 stale old-pin dispositions in pump_arbiter.py, tank_memory.py, valve_store.py). Counts: 0 driven, 0 killed, 0 surviving, 0 not run. Full 11-line log recorded in RESULT.md; no ledger files modified."
 }
