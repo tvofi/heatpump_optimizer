@@ -3,3 +3,4 @@
 1798626240 HB waits for done-brc
 1798626513 HB waits for done-brc
 1798626786 HB waits for done-brc
+1798626898 CKPT DONE record refs/heads/ciproxy/ciproxy-brc-backtest-85255cf1 at cf8cf1a3: VERDICT FAIL (optimality.py 1 of 116 checks; backtest and features_dhw PASS) snapshot cf4feeca3b82
