@@ -1,0 +1,18 @@
+diff --git a/tests/optimality.py b/tests/optimality.py
+index a972541dfd..15183b66c9 100644
+--- a/tests/optimality.py
++++ b/tests/optimality.py
+@@ -761,6 +761,13 @@ def _cert_bar(name: str) -> float:
+ #: reaches the basin (obj 0.2548, 0.0000 %). The gate's platform is the one that
+ #: counts, so this claim reads stale on arm64 only.
+ _CERT_CLAIMS = {
++    "dhw|two|winter_extreme|winter_cold":
++        "the ladder reaches a basin 0.37 % cheaper on a two-zone hot-water day; "
++        "refused on cost (#1294, #4713).",
++    "dhw|two|winter_moderate|winter_cold":
++        "a start at three quarters of the headroom reaches a cheaper basin; "
++        "in closed loop that start earned no money its flat twin did not, so "
++        "it is refused as a production seed (#4713).",
+     "one|summer_negative|shoulder":
+         "the optimum stores more than the baseline's energy and production's "
+         "anchors stop at 1.0x it; closing needs the production anchor ladder, "

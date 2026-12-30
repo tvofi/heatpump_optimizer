@@ -1,0 +1,4 @@
+score_batch guard off: guard_pins rc=1 failed=2 26s
+one-zone guard off: guard_pins rc=1 failed=1 29s
+return deleted: guard_pins rc=1 failed=0 27s
+group return deleted: guard_pins rc=1 failed=1 23s
