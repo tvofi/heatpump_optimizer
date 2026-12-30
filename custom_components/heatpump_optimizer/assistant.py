@@ -465,7 +465,7 @@ def _check_shape_guard(
     Zone groups are left out on both sides: proposing them is not a shape change.
     """
 
-    def shape(config: Mapping[str, Any]) -> tuple[bool, bool, bool, bool, bool]:
+    def shape(config: Mapping[str, Any]) -> tuple[bool, bool, bool, bool]:
         return shape_fn({k: v for k, v in config.items() if k != CONF_ZONE_GROUPS})
 
     baseline = shape(stored)

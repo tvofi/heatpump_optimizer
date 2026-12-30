@@ -698,9 +698,9 @@ class _PreparedPlant:
         self.eigh0_2x2 = _eigh0_factors(rate0[0], mode0[0], back0[0], self.ratio_ratio, self.inv_root_prod, self.n_nodes)
         self.area_share_t = tuple(float(v) for v in zones.area_share.tolist())
         self.solar_share_t = tuple(float(v) for v in zones.solar_share.tolist())
-        self.share_t = tuple(float(v) for v in self.circuits.share.tolist())
+        self.share_t = () if self.circuits.share is None else tuple(float(v) for v in self.circuits.share.tolist())
         self.share_sum = sum(self.share_t)
-        self.masses_t = tuple(float(v) for v in self.circuits.masses.tolist())
+        self.masses_t = () if self.circuits.masses is None else tuple(float(v) for v in self.circuits.masses.tolist())
         self.two_floors_slabs = floor_slabs(p) if p.two_floors else (None, None)
         self.nzone_active, self.two_floors = p.nzone_active, p.two_floors
         self.worst_1t: float | None = None
