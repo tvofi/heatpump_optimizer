@@ -2012,12 +2012,6 @@ class DhwPlanner:
             ]
             if not candidates:
                 candidates = [j for j in range(0, k + 1) if usable(j)]
-            if not candidates:
-                # Nothing can fix this step; move on rather than abandoning the
-                # rest of the horizon.
-                unreachable.add(k)
-                walk_from = k + 1
-                continue
 
             def retained_fraction(j: int) -> float:
                 return max(0.15, 1.0 - loss_rate_per_hour * (k - j) * dt)
@@ -2071,7 +2065,7 @@ class DhwPlanner:
                 break
 
             if added <= 1e-9:
-                # No candidate could absorb energy for this step either.
+                # No candidate, or none could absorb energy: move on, keep the horizon.
                 unreachable.add(k)
                 walk_from = k + 1
 
