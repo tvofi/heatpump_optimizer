@@ -4,3 +4,4 @@
 1798629104 HB waits for done-ciproxy-g2g1-a5b49561-stress
 1798629377 HB waits for done-ciproxy-g2g1-a5b49561-stress
 1798629650 HB waits for done-ciproxy-g2g1-a5b49561-stress
+1798629746 CKPT DONE stress: VERDICT FAIL (stress.py rc=1, 7 of 140 checks: budget 57.4x vs 55.0x on light_new/winter; production-call 0.712x and solver-work coverage 36 of 54 vs floor 40 on re-planned winter families); no traceback; RESULT published at ciproxy/ciproxy-g2g1-a5b49561-stress snapshot 314b7fc048bc
