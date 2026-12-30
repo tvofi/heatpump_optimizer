@@ -49,3 +49,4 @@
 1798666016 CKPT joined head 334ce79f lacks 277b32a5ae and 7175ebbb1d snapshot 94a4636d4a25
 1798666022 HB waits for done-fm
 1798666294 HB alive
+1798666301 INBOX acked through 2
