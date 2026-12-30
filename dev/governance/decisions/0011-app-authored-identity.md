@@ -226,8 +226,9 @@ remain closed to `stamp.py` and `hpo-ledger`):
    `custom_components/`, or workflows).
 
 **Fail-closed invariants:** every class merges via a merge commit (`--merge`,
-matching `MERGE_SUBJECT_RE`) after `gate` passes; any code-owned path,
-`*_budgets.json` raise, `custom_components/` change, or `mypy --strict`
-failure is never auto-approved or auto-merged (`mypy` breakage opens a Draft
-PR). `hpo-approver` credentials live only in a `main`-restricted environment;
+matching `MERGE_SUBJECT_RE`) after `gate` passes; at the head the conditions
+were read at, any code-owned path, `*_budgets.json` raise,
+`custom_components/` change, or `mypy --strict` failure is never auto-approved
+or auto-merged (`mypy` breakage opens a Draft PR). In classes 2 and 3,
+`hpo-approver` credentials live only in a `main`-restricted environment;
 any job running `uv`, `pip`, or `mypy` holds zero secrets (D11-s1-03).
