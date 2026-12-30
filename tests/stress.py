@@ -2922,22 +2922,26 @@ for combo in specs:
     ).copy()
     warm_work = stress.SolverWork()
 
+    _si_params = inspect.signature(stress.solve_inputs).parameters
+    _warm_kw = {
+        "initial_state": run["initial"],
+        "prices": run["prices"],
+        "outdoor_temps": run["outdoor"],
+        "wind_speeds": run["wind"],
+        "precipitation": run["rain"],
+        "solar_radiation": run["solar"],
+        "start_time": stress.START,
+        "pv_surplus": run["surplus"],
+        "space_pins": run["space_pins"],
+        "power_caps_extra": run["power_caps_extra"],
+    }
+    for _opt_key in ("second_source", "source_cost"):
+        if _opt_key in _si_params:
+            _warm_kw[_opt_key] = run.get(_opt_key)
+
     def _run_warm():
         with warm_work:
-            return warm_opt.optimize(inputs=stress.solve_inputs(
-                initial_state=run["initial"],
-                prices=run["prices"],
-                outdoor_temps=run["outdoor"],
-                wind_speeds=run["wind"],
-                precipitation=run["rain"],
-                solar_radiation=run["solar"],
-                start_time=stress.START,
-                pv_surplus=run["surplus"],
-                space_pins=run["space_pins"],
-                power_caps_extra=run["power_caps_extra"],
-                second_source=run.get("second_source"),
-                source_cost=run.get("source_cost"),
-            ))
+            return warm_opt.optimize(inputs=stress.solve_inputs(**_warm_kw))
 
     warm_result, warm_files = production_calls(_run_warm, PACKAGE)
     rows[label] = {
