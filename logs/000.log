@@ -90,3 +90,16 @@ lane plan: 4 lane(s) for 46 script(s), bound 4
   [13:04:10] done   tests/manual_plan.py (exit 0)
   [13:04:10] record tests/block_duty.py 
   [13:04:36] done   tests/block_duty.py (exit 0)
+  [13:12:24] done   tests/entities.py (exit 1)
+  [13:12:24] record tests/layout.py 
+  [13:12:59] done   tests/layout.py (exit 0)
+  [13:12:59] record tests/debug_collect.py 
+  [13:13:04] done   tests/debug_collect.py (exit 0)
+  [13:13:04] record tests/golden.py --only __no_such_scenario__
+  [13:13:06] done   tests/golden.py (exit 0)
+  [13:13:06] record tests/ha_contract.py 
+  [13:13:07] done   tests/ha_contract.py (exit 0)
+  [13:13:07] record tests/frontend.py 
+  [13:13:07] done   tests/frontend.py (exit 0)
+
+recorded into $TMP/rt/closures; tests/closures.json left untouched (--record-only)
