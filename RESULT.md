@@ -13,9 +13,9 @@ wave-script: Show the agreement lane refusing each shape it exists to refuse rc=
 wave-script: Check the bug-class register against the rounds in the tree rc=0 (2 s, logs/005.log)
 node tools/policy/policy_lint.mjs rc=0 (92 s, logs/006.log)
 node tools/policy/brief_lint.mjs rc=0 (164 s, logs/007.log)
-python3 tests/closure.py no-copies: NOT RUN
-python3 tests/env_drift.py --claims-only: NOT RUN
-python3 tests/structure.py: NOT RUN
+python3 tests/closure.py no-copies rc=0 (17 s, logs/008.log)
+python3 tests/env_drift.py --claims-only rc=0 (0 s, logs/009.log)
+python3 tests/structure.py rc=2 (63 s, logs/010.log)
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/class_ratchet.py: NOT RUN
 self-test launch: NOT RUN
 self-test policy-lint-mutants: NOT RUN
@@ -115,5 +115,47 @@ self-test selftest-scope-mutants: NOT RUN
 self-test unread: NOT RUN
 wave-script rc=0 (5 of 5 steps)
 
+    the last lines:
+    |   ok   dead_nested_functions 0 <= 0
+    |   ok   dead_top_level_symbols 0 <= 0
+    |   ok   duplication_copies 0 <= 0
+    |   ok   functions_cc_over_15 23 <= 23
+    |   ok   functions_cc_over_25 6 <= 6
+    |   ok   import_cycle_modules 0 <= 0
+    |   ok   in_function_copies 0 <= 0
+    |   ok   inherited_excess_loc 756 <= 756
+    |   ok   max_cc 44 <= 44
+    |   ok   max_class_loc 5460 <= 5460
+    |   ok   max_method_loc 333 <= 333
+    |   ok   methods_over_150 9 <= 9
+    |   ok   methods_over_200 4 <= 4
+    |   gain module_excess_loc 17903 (budget 17904, -1; not yet recorded -- see below)
+    |   ok   name_kept_members 33 <= 33
+    |   ok   seam_cut_total 306 <= 306
+    |   ok   unloaded_package_imports 0 <= 0
+    | 
+    | ########## 2 metric(s) IMPROVED and not yet recorded ##########
+    |   metric                                 budget     measured      delta
+    |   class_excess_loc                        14728        14725         -3  BETTER (lower is better)
+    |   module_excess_loc                       17904        17903         -1  BETTER (lower is better)
+    | 
+    |   You made the tree better here, so write it down. The ratchet only
+    |   guards numbers that are recorded: for everything in the gap between
+    |   a budget and a better tree the gate is not loose, it is ABSENT, and
+    |   the improvement can be given back without anything failing (#350).
+    |   This belongs in the PR that earned it -- that is the only PR that can
+    |   say what moved and why.
+    | 
+    |   Run this, and commit the result with this change:
+    | 
+    |       python3 tests/structure.py --record
+    | 
+    |   Then say in the COMMIT message which rows moved and why -- the
+    |   history of main keeps a commit message, never a PR body.
+    | 
+    | 2 STRUCTURE BUDGET(S) IMPROVED AND NOT YET RECORDED
+    | Nothing here is a violation. Run the command above, commit the
+    | table with this change, and say in the commit which rows moved.
 NOTE the plan names no closures, no coverage, no stress, no mutation: ask another record or GitHub for these
+REASON: python3 tests/structure.py rc=2: table with this change, and say in the commit which rows moved.
 VERDICT: INCOMPLETE
