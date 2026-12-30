@@ -123,3 +123,21 @@
   whole-solve CPU: median 1.017x of the baseline beside this run over 36 of 36 covered scenarios, on work the counts vouch for; factor 1.414x
   ok   the whole-solve CPU channel judged every covered scenario (R10 D9-s3-01)
   ok   the sweep's solves did not get slower per unit of counted work, median over the covered scenarios (R10 D9-s3-01)
+  FAIL production calls were captured on this tree and the baseline  [no capture, so the production-call check compared nothing: a production-call capture exited 1:      ~~~~~~~~~~~~~~~~~~~^
+        initial_state=run["initial"],
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<10 lines>...
+        source_cost=run.get("source_cost"),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ))
+    ^
+TypeError: solve_inputs() got an unexpected keyword argument 'second_source']
+  FAIL the solver-work check still covers most of the sweep  [only 36 of 55 scenarios are judged, against a floor of 40: 18 were re-planned by this branch and 1 have no baseline solve (each printed above with both objectives). Those are properties of this diff, not of the runner -- the baseline solved the same scenarios on this same machine minutes ago -- so the golden drift gate is where a deliberate one is claimed, and this floor is the statement that so many of them leave the work check covering less than most of the sweep -- a statement about THIS DIFF, the same population tests/env_drift.py already makes a branch claim about. There is no environment variable that reaches this floor any more (#387 ruling, comment 5541519696): a branch that re-plans this much on purpose says so in its PR body -- how many plans moved and why -- the way a moved fixture is claimed, rather than reaching for a variable that no longer exists]
+  ok   the solver-work floor is a literal, not an environment override
+  ok   the room history at 32 rooms by 672 rows stores under 485 KiB at indent 2 and holds under 2.6 MiB
+  ok   a doubled room history fails both room-history limits
+  ok   its report costs less than one reference solve
+
+-- Memory (D9-04)
+  empty-probe baseline (same imports, no scenario): 120.7 MiB of RSS, subtracted from every probe below
+  ok   the empty probe's peak stays within 1.5x of the baseline tree's on this host (D9-s3-04)

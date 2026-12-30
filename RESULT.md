@@ -6,7 +6,7 @@ main=5f85c2f1743fcf3e5db7ce83e10010721040c5d1
 tree=26556bb3f122c103b25a904825245144eb4ee7e7
 
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/stress.py rc=1 (769 s, logs/000.log)
-GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/stress.py: NOT RUN to its end yet: running for 6 min, last line: ok   the sweep's solves did not get slower per unit of counted work, median over the covered scenarios (R10 D9-s3-01)
+GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/stress.py: NOT RUN to its end yet: running for 9 min, last line: ok   the empty probe's peak stays within 1.5x of the baseline tree's on this host (D9-s3-04)
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/finite_boundary.py: NOT RUN
 
     FAIL no scenario exceeds its own recorded cost by the budget factor  [light_new/winter at 60.5x its reference vs its own budget 55.0x (recorded 18.3x x 3); confirmed at median 62.8x over 3 re-solves (min 58.0x, max 65.2x)]
