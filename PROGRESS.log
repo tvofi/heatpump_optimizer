@@ -38,3 +38,4 @@
 1798638987 HB waits for done-ciproxy-brc
 1798639261 HB waits for done-ciproxy-brc
 1798639384 HB alive
+1798639438 CKPT DONE: whole run VERDICT: FAIL at 820242c6. Red: structure.py rc=1 (recorded_at 1c4141bbcb26 not ancestor of origin/main); self-test temp-or-machine-path rc=1 (3 refused in tests/guard_pins.py); self-test ci-shards rc=1 (#3902 READERS routing: tests/features.py). Result published at ciproxy/ciproxy-brc-820242c6-rest. snapshot 2089d57b5fde
