@@ -1229,7 +1229,9 @@ def store_as_two_tanks(config: Mapping[str, Any]) -> dict[str, Any]:
     if not (flag and old.dhw_enabled and old.buffer_is_store and not old.dhw_coil_active):
         return out
     volume, share = old.buffer_tank_volume + old.combi_potable_volume_l, const.COMBI_UPPER_SHARE
-    kind = out.pop(const.CONF_DHW_COMBI_TANK_TYPE, const.DEFAULT_DHW_COMBI_TANK_TYPE)
+    kind = out.get(const.CONF_DHW_COMBI_TANK_TYPE, const.DEFAULT_DHW_COMBI_TANK_TYPE)
+    if kind == const.COMBI_STORE_TANK_IN_TANK:
+        out.pop(const.CONF_DHW_COMBI_TANK_TYPE, None)
     out.setdefault(const.CONF_COMBI_DHW_EFFECTIVENESS, const.DEFAULT_COMBI_DHW_EFFECTIVENESS)  # what an unset one meant
     # Owner ruling 2026-12-26 (Option 1B): unasked combi stores are planned as layered (share 0) until the owner answers the repair notice.
     out.update(
