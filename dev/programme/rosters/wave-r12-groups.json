@@ -24017,7 +24017,7 @@
    "source": "user",
    "wave": 12,
    "resume": {
-    "stage": "carries-open",
+    "stage": "done",
     "branch": "handoff/r12-simplify-p14",
     "commit": "dfbf802919299ce411797f86236c64797bddbb83",
     "last_step": null,
@@ -24026,7 +24026,7 @@
     "note": "plan r12 revision 18: back in round 12 by the order of 2026-12-25; overlap admitted (R12-TEXT-product-strings, R12-TEXT-docs-setup, R12-TEXT-docs-mechanics, R12-TEXT-comments-production, R12-TEXT-verify-comments): Plan revision 21 (0a305e1fa3): row added with its edges."
    },
    "carry": [
-    "Coordinator's ruling: P14 does not merge before it stands on D2's cured head. M4 (d802c2075e) goes first. Then one box runs 27 special days on the joined head (the 10 internal-coil combi rows and the 17 rows of D2's list); it passes when those plans equal D2's own head bit for bit. Reason: ciproxy/job-special-days-120-p14 (aeeaa9d0) has 23 of 120 days worse than v11.2.0, most likely from the old batch D state P14 is built on."
+    "Coordinator's ruling: P14 does not merge before it stands on D2's cured head. M4 (d802c2075e) goes first. Then one box runs 27 special days on the joined head (the 10 internal-coil combi rows and the 17 rows of D2's list); it passes when those plans equal D2's own head bit for bit. Reason: ciproxy/job-special-days-120-p14 (aeeaa9d0) has 23 of 120 days worse than v11.2.0, most likely from the old batch D state P14 is built on. [implemented: 4e4ed9286ab45e40a9f239a91bd5dee61af37b28]"
    ]
   },
   {
