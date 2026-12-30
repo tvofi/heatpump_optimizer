@@ -1,0 +1,12 @@
+g: ok a store due at its ceiling after the cheap hours is served, tank or co {'tank': [(0.0, 0.0), (2077.163011658193, 0.0)], 'combi': [(0.0, 0.0), (2031.9385026737748, 0.0)], 'strong pump': [(0.0, 0.0), (15288.780922835598, 0.0)]}
+ok null: a store that misses nothing keeps its plan to the bit [0.0, 0.0]
+base: FAIL a store due at its ceiling after the cheap hours is served, tank or co {'tank': [(2077.163011658193, 0.0), (2077.163011658193, 0.0)], 'combi': [(2031.9385026737748, 0.0), (2031.9385026737748, 0.0)], 'strong pump': [(15288.780922835598, 0.0), (15288.780922835598, 0.0)]}
+ok null: a store that misses nothing keeps its plan to the bit [0.0, 0.0]
+m_gate_budget: FAIL a store due at its ceiling after the cheap hours is served, tank or co {'tank': [(2077.163011658193, 0.0), (2077.163011658193, 0.0)], 'combi': [(2031.9385026737748, 0.0), (2031.9385026737748, 0.0)], 'strong pump': [(15288.780922835598, 0.0), (15288.780922835598, 0.0)]}
+ok null: a store that misses nothing keeps its plan to the bit [0.0, 0.0]
+m_floor: FAIL a store due at its ceiling after the cheap hours is served, tank or co {'tank': [(2077.163011658193, 0.0), (2077.163011658193, 0.0)], 'combi': [(2031.9385026737748, 0.0), (2031.9385026737748, 0.0)], 'strong pump': [(15288.780922835598, 0.0), (15288.780922835598, 0.0)]}
+ok null: a store that misses nothing keeps its plan to the bit [0.0, 0.0]
+m_least: FAIL a store due at its ceiling after the cheap hours is served, tank or co {'tank': [(0.0, 0.0), (2077.163011658193, 0.0)], 'combi': [(0.0, 0.0), (2031.9385026737748, 0.0)], 'strong pump': [(0.0, -0.603), (15288.780922835598, 0.0)]}
+ok null: a store that misses nothing keeps its plan to the bit [0.0, 0.0]
+m_gate_store: FAIL a store due at its ceiling after the cheap hours is served, tank or co {'tank': [(0.0, 0.0), (2077.163011658193, 0.0)], 'combi': [(2031.9385026737748, 0.0), (2031.9385026737748, 0.0)], 'strong pump': [(0.0, 0.0), (15288.780922835598, 0.0)]}
+ok null: a store that misses nothing keeps its plan to the bit [0.0, 0.0]

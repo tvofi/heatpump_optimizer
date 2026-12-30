@@ -32,10 +32,10 @@ index a8467da012..86170c9284 100644
              trial, store[1], ctx.outdoor_temps, store[2], ctx.dt, ceiling, ctx.humidity), ctx.p_dhw_max)
  
 diff --git a/tests/features_dhw.py b/tests/features_dhw.py
-index c6395dd95f..2a5a483777 100644
+index c6395dd95f..f36863fcb0 100644
 --- a/tests/features_dhw.py
 +++ b/tests/features_dhw.py
-@@ -3233,4 +3233,36 @@ R.check(
+@@ -3233,4 +3233,37 @@ R.check(
      str(_nohw),
  )
  
@@ -45,7 +45,7 @@ index c6395dd95f..2a5a483777 100644
 +
 +def _gwy_solve(held, start_c=50.0, **store):
 +    """12 h with the cheap hours before the window: the plan with, or without, room made for a missed step, and its lowest step."""
-+    params = ThermalParameters(dhw_enabled=True, dhw_tank_volume=200.0, dhw_setpoint=55.0, **store)
++    params = ThermalParameters(**{"dhw_enabled": True, "dhw_tank_volume": 200.0, "dhw_setpoint": 55.0, **store})
 +    opt = HeatPumpOptimizer(ThermalModel(params), OptimizationConfig(horizon_hours=12, time_step_minutes=15))
 +    keep = _r12_dc.hold_to_the_hour
 +    _r12_dc.hold_to_the_hour = keep if held else (lambda plan, *a: plan)
@@ -61,7 +61,8 @@ index c6395dd95f..2a5a483777 100644
 +
 +
 +_gwy = {name: [_gwy_solve(held, **store) for held in (True, False)]
-+        for name, store in {"tank": {}, "combi": {"one_store": True, "dhw_effectiveness": 0.85}}.items()}
++        for name, store in {"tank": {}, "combi": {"one_store": True, "dhw_effectiveness": 0.85},
++                            "strong pump": {"dhw_tank_volume": 150.0, "min_electrical_power": 1.5}}.items()}
 +R.check("a store due at its ceiling after the cheap hours is served, tank or combi, in blocks the pump makes; null: with no room made both miss",
 +        all(on.dhw_breach_cost == 0.0 and spare >= -1e-9 and off.dhw_breach_cost > 0.0 for (on, spare), (off, _) in _gwy.values()),
 +        repr({k: [(r.dhw_breach_cost, round(s, 3)) for r, s in v] for k, v in _gwy.items()}))
@@ -72,6 +73,31 @@ index c6395dd95f..2a5a483777 100644
 +        and np.array_equal(*(r.power_schedule for r in _gwy_null)), repr([r.dhw_breach_cost for r in _gwy_null]))
 +
  sys.exit(R.close("FEATURE CHECKS (DHW SEAM)"))
+diff --git a/tests/guard_pins.py b/tests/guard_pins.py
+index 5a9fea3a59..4f50b8d948 100644
+--- a/tests/guard_pins.py
++++ b/tests/guard_pins.py
+@@ -16081,7 +16081,7 @@ def _brc_v1135_physics_pins() -> dict[str, bool]:
+     with _mk_pin.patch.object(dc_pin, "commit_charges", lambda _pl, pl, *_a, **_k: pl), _mk_pin.patch.object(dc_pin, "hold_to_the_hour", lambda *_a, **_k: (_dc_called.append(1), np.zeros(2))[1]):
+         _pl_f = SimpleNamespace(model=SimpleNamespace(params=SimpleNamespace(one_store=False, min_electrical_power=1.0)), charge_runs=None, _ctx_temps=lambda *_a: np.full(3, 50.0), _clamp_dhw_to_capacity=lambda x, *_a: x)
+         dc_pin.ship_charges(_pl_f, np.zeros(2), (SimpleNamespace(p_dhw_max=3.0, min_run_power=1.0, outdoor_temps=np.zeros(2), dt=0.25, humidity=None), 50.0, np.zeros(2)), (np.full(2, 45.0), np.full(2, 60.0)), None, None, None)
+-    tm_ok = tm_ok and not _dc_called
++    tm_ok = tm_ok and _dc_called == [1]  # a full solve makes room for a missed step too
+ 
+     # 5. valve_store.zone_circuits / nzone_valve_delivery bend & bypass + zone_physics substeps & standing fan
+     from heatpump_optimizer import emitters as _em_p, zone_groups as _zg_p, zone_physics as _zp_p, const as _c_p, valve_store as _vs_p
+diff --git a/tests/mutation_ledger/killed_by/dhw_charges.py/ship_charges.CLAMP_DROP.07aa1efe.json b/tests/mutation_ledger/killed_by/dhw_charges.py/ship_charges.CLAMP_DROP.07aa1efe.json
+deleted file mode 100644
+index 4704639204..0000000000
+--- a/tests/mutation_ledger/killed_by/dhw_charges.py/ship_charges.CLAMP_DROP.07aa1efe.json
++++ /dev/null
+@@ -1,6 +0,0 @@
+-{
+-  "anchor": "custom_components/heatpump_optimizer/dhw_charges.py:ship_charges CLAMP_DROP 07aa1efe",
+-  "killed_by": "tests/features_model.py",
+-  "old": "    held_kw = 0.0 if planner.charge_runs is None else min(ctx.p_dhw_max, runs.floor_kw(planner.model.params.min_electrical_power))",
+-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`held_kw = 0.0 if planner.charge_runs is None else (ctx.p_dhw_max)`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=2."
+-}
 diff --git a/tests/mutation_ledger/killed_by/dhw_charges.py/ship_charges.CLAMP_DROP.5b5f834f.json b/tests/mutation_ledger/killed_by/dhw_charges.py/ship_charges.CLAMP_DROP.5b5f834f.json
 deleted file mode 100644
 index f9b3b2858a..0000000000
@@ -83,4 +109,16 @@ index f9b3b2858a..0000000000
 -  "killed_by": "tests/features_model.py",
 -  "old": "        max(ctx.min_run_power, held_kw), held_kw or runs.LEAST_HOT_WATER_KW, may_charge,",
 -  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`(ctx.min_run_power), held_kw or runs.LEAST_HOT_WATER_KW, may_charge,`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
+-}
+diff --git a/tests/mutation_ledger/killed_by/dhw_charges.py/ship_charges.GUARD_OFF.ec53c45b.json b/tests/mutation_ledger/killed_by/dhw_charges.py/ship_charges.GUARD_OFF.ec53c45b.json
+deleted file mode 100644
+index 2d619d097b..0000000000
+--- a/tests/mutation_ledger/killed_by/dhw_charges.py/ship_charges.GUARD_OFF.ec53c45b.json
++++ /dev/null
+@@ -1,6 +0,0 @@
+-{
+-  "anchor": "custom_components/heatpump_optimizer/dhw_charges.py:ship_charges GUARD_OFF ec53c45b",
+-  "killed_by": "tests/guard_pins.py",
+-  "old": "    if work.current().budget is None or planner.model.params.one_store:",
+-  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
 -}

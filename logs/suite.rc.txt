@@ -1,0 +1,10 @@
+features_dhw rc=0 94s
+backtest rc=0 76s
+physics_metamorphic rc=0 8s
+guard_pins rc=1 1s
+optimality rc=1 270s
+features_model rc=1 307s
+features_plan rc=1 1506s
+features_dhw (final patch) rc=0
+stress base rc=1 753s
+stress g rc=1 662s

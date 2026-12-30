@@ -1,0 +1,49 @@
+
+=== Guard pins (#805 non-coordinator) ===
+  ok   an idle interval teaches the tank cooling rate
+  ok   a wood-coil install captions the hot-water tank
+  ok   a tz-aware wood slot against naive stamps still places energy
+  ok   a tenfold hour does not remain tenfold in the learned shape
+  ok   a legionella run-up stops once the ordinary floor already covers it
+  ok   a starting guess below a pinned bound is lifted to the bound
+  ok   an unchanged ceiling signature does not re-raise the notice
+  ok   a draw is folded, and skipped while external heat drives the tank
+  ok   the disinfection write-failed notice is raised once and cleared once
+Traceback (most recent call last):
+  File "<home>/g/tests/guard_pins.py", line 17155, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "<home>/g/tests/guard_pins.py", line 8898, in main
+    for name, ok in _gchv_night_mode_pins().items():
+                    ~~~~~~~~~~~~~~~~~~~~~^^
+  File "<home>/g/tests/guard_pins.py", line 512, in _gchv_night_mode_pins
+    run(on, 0)
+    ~~~^^^^^^^
+  File "<home>/g/tests/guard_pins.py", line 501, in run
+    asyncio.run(pump_arbiter.apply(coord, when + timedelta(minutes=minutes)))
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 128, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 720, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "<home>/g/custom_components/heatpump_optimizer/pump_arbiter.py", line 1728, in apply
+    await _arbitrate(coord, held, inp, mode, now, faulted)
+  File "<home>/g/custom_components/heatpump_optimizer/pump_arbiter.py", line 1763, in _arbitrate
+    _note_pass(held, inp, served, boosted, now, rec)
+    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<home>/g/custom_components/heatpump_optimizer/pump_arbiter.py", line 1248, in _note_pass
+    held.last_pass = _pass_record(held, inp, "idle" if held.frost_holding else duty, boosted, now, rec)
+                     ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<home>/g/custom_components/heatpump_optimizer/pump_arbiter.py", line 1259, in _pass_record
+    m = _map_inputs(inp, now, boosted, held.sweep_floor_c, _settle(held, inp), rec)
+  File "<home>/g/custom_components/heatpump_optimizer/pump_arbiter.py", line 840, in _map_inputs
+    stop_c = _combi_heat_stop_c(inp)
+  File "<home>/g/custom_components/heatpump_optimizer/pump_arbiter.py", line 813, in _combi_heat_stop_c
+    return None if (stop := inp.params.combi_heat_stop_c) is None else _as_target(inp.config, stop)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'types.SimpleNamespace' object has no attribute 'combi_heat_stop_c'

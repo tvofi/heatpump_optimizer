@@ -1,0 +1,8 @@
+cell (21.2, (0.1, 6.0), None) breach=0.0 missK_sum=0.00 max=0.00 steps=[] req=None tank=None obj=18.08 cost=8.71 status=optimal dhw_on={15: 3.2, 23: 0.6, 28: 0.6, 29: 0.8, 30: 0.8, 31: 0.8, 32: 0.6, 33: 0.6}
+cell (21.3, (0.1, 6.0), None) breach=0.0 missK_sum=0.00 max=0.00 steps=[] req=None tank=None obj=18.08 cost=8.71 status=optimal dhw_on={15: 3.2, 23: 0.6, 28: 0.6, 29: 0.8, 30: 0.8, 31: 0.8, 32: 0.6, 33: 0.6}
+cell (23.0, (0.1, 6.0), None) breach=0.0 missK_sum=0.00 max=0.00 steps=[] req=None tank=None obj=18.08 cost=8.71 status=optimal dhw_on={15: 3.2, 23: 0.6, 28: 0.6, 29: 0.8, 30: 0.8, 31: 0.8, 32: 0.6, 33: 0.6}
+cell (21.2, (0.5, 1.5), None) breach=0.0 missK_sum=0.00 max=0.00 steps=[] req=None tank=None obj=23.20 cost=8.87 status=optimal dhw_on={15: 3.2, 23: 0.6, 28: 0.6, 29: 0.8, 30: 0.8, 31: 0.8, 32: 0.6, 33: 0.6}
+cell (21.3, (0.5, 1.5), None) breach=0.0 missK_sum=0.00 max=0.00 steps=[] req=None tank=None obj=23.25 cost=8.88 status=optimal dhw_on={15: 3.2, 23: 0.6, 28: 0.6, 29: 0.8, 30: 0.8, 31: 0.8, 32: 0.6, 33: 0.6}
+cell (23.0, (0.5, 1.5), None) breach=0.0 missK_sum=0.00 max=0.00 steps=[] req=None tank=None obj=23.22 cost=8.84 status=optimal dhw_on={15: 3.2, 23: 0.6, 28: 0.6, 29: 0.8, 30: 0.8, 31: 0.8, 32: 0.6, 33: 0.6}
+cell (23.0, (0.5, 1.5), 55.0) breach=254.0 missK_sum=0.10 max=0.10 steps=[23] req=55.0 tank=54.9 obj=21.75 cost=8.83 status=optimal dhw_on={0: 2.4, 12: 0.6, 23: 0.6, 27: 0.6, 28: 0.8, 29: 0.8, 30: 0.8, 31: 0.8, 32: 0.6, 33: 0.6}
+cell (23.0, (0.1, 6.0), 55.0) breach=711.2 missK_sum=0.10 max=0.10 steps=[23] req=55.0 tank=54.9 obj=18.98 cost=9.65 status=optimal dhw_on={0: 2.4, 12: 0.6, 23: 0.6, 27: 0.6, 28: 0.8, 29: 0.8, 30: 0.8, 31: 0.8, 32: 0.6, 33: 0.6}
