@@ -1,3 +1,4 @@
 1798626623 INIT r12-review-late-4962
 1798626629 HB waits for done-fetch
 1798626646 HB alive
+1798626828 CKPT read product code; tests started snapshot e73b0d19ef35
