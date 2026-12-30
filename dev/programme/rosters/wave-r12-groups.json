@@ -24017,9 +24017,9 @@
    "source": "user",
    "wave": 12,
    "resume": {
-    "stage": "handoff",
+    "stage": "carries-open",
     "branch": "handoff/r12-simplify-p14",
-    "commit": "9ecadb1852c25da6b06ab7c5cf6a746e781c3259",
+    "commit": "dfbf802919299ce411797f86236c64797bddbb83",
     "last_step": null,
     "next_step": "Round 13, first in its fix phase (tvofi, 2026-12-30: \"Move all of it\"; \"I still want round 13 to start as early as feasible, defferals allowed\"). Plan v50. Before the move: fix review merge at 9ecadb1852 (fc296ae3); one commit on M4 d802c2075e; lands in the zone setup batch, not in batch G",
     "pr": null,
