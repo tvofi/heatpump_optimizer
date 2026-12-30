@@ -1,0 +1,17 @@
+{
+  "_comment": [
+    "Carry destination for issue #3800. Shape and required fields:",
+    "dev/governance/rules/finding-propagation.md. Linted by tools/policy/brief_lint.mjs."
+  ],
+  "issue": 3800,
+  "stage": "round 13: test doubles that agree with a wrong implementation",
+  "carries": [
+    {
+      "from": "the audit of leftover branches at the end of round 12 (probe/pre-t-audit-lost-work at 6c1a43fc8a0b1a9ec8f51e1b6bd17fde8309152e, item L3)",
+      "effect": "invalidates",
+      "control": "The harness part of commit 81fb073146 applies cleanly to main 5f85c2f174. Its check in tests/guard_pins.py fails on main and passes with it: a call to an unavailable entity is recorded and dispatched by the double, and skipped by Home Assistant.",
+      "remeasure": "Apply the harness part of 81fb073146 at your own merge base, run the check with and without it, then run the whole suite: its effect on the other scripts has not been measured.",
+      "brief": "The issue was closed on 29 December as resolved by a change that is not on main, and is open again. Until the double skips unavailable entities, a green check on a write says nothing about an entity that is unavailable."
+    }
+  ]
+}
