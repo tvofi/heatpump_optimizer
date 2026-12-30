@@ -8837,6 +8837,8 @@ def main() -> int:
     R = Results("Guard pins (#805 non-coordinator)")
     for name, ok in _r12_pr4952_zero_sites_pins().items():
         R.check(f"R12-4952-ZERO {name}", ok)
+    for name, ok in _r12_carries_phys_act_ledger_pins().items():
+        R.check(f"R12-CARRIES {name}", ok)
     R.check(
         "an idle interval teaches the tank cooling rate",
         _idle_cooling_learned(),
@@ -18170,6 +18172,42 @@ def _r12_late4997_buffer_pins() -> dict[str, bool]:
         "r12-late4997 _buffer_load_key resets on volume edit and keeps on unchanged": kept_ok and moved_ok,
         "r12-late4997 _sync_learned_settings resets buffer rate on volume edit": sync_ok,
     }
+
+
+def _r12_carries_phys_act_ledger_pins() -> dict[str, bool]:
+    """Pin for R12-LEDGERED-SURVIVORS / 4: optimizer._best_runs scores every end's projection."""
+    import numpy as np
+    from unittest.mock import patch
+    from heatpump_optimizer import optimizer as opt_mod
+    from heatpump_optimizer.thermal_model import ThermalModel, ThermalParameters
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+
+    params = ThermalParameters(min_electrical_power=1.0, max_electrical_power=4.0)
+    opt = HeatPumpOptimizer(ThermalModel(params), OptimizationConfig(horizon_hours=6, time_step_minutes=15))
+    n = 24
+    e0, e1 = np.full(n, 2.0), np.full(n, 3.0)
+    seen: list[np.ndarray] = []
+
+    def _batch_score(plans, *args):
+        seen.extend([p.copy() for p in plans])
+        return np.array([1.0 if float(np.mean(p)) > 2.5 else 100.0 for p in plans])
+
+    def _scalar_score(x, *args):
+        return 1.0 if float(np.mean(x)) > 2.5 else 100.0
+
+    scope = ((0.0, 4.0, 1.0, False), _scalar_score, _batch_score)
+    with (
+        patch.object(opt_mod, "_stage_box", return_value=(np.zeros(n), np.full(n, 4.0), np.zeros(n), np.zeros(n, dtype=bool))),
+        patch.object(opt_mod, "_run_plans", return_value=[]),
+        patch.object(opt_mod, "_resolved_runs", return_value=None),
+    ):
+        score, plan, _ = opt_mod._best_runs(opt, None, scope, np.vstack([e0, e1]), None, 5, None)
+    best_runs_ok = (len(seen) == 2 and score == 1.0 and abs(float(np.mean(plan)) - 3.0) < 1e-9)
+
+    return {
+        "r12-carries optimizer _best_runs scores every end projection": best_runs_ok,
+    }
+
 
 if __name__ == "__main__":
     raise SystemExit(main())
