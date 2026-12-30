@@ -1,13 +1,13 @@
 {
   "worker": "cloud-2",
-  "updated_at": "2026-12-30T20:07:05Z",
+  "updated_at": "2026-12-30T20:13:56Z",
   "state": "working",
   "max_slots": 3,
   "free_slots": 2,
   "active_jobs": [
     "r12-cloud-brc-abc-fixes"
   ],
-  "load_avg": 1.38,
-  "mem_free_mb": 14859,
-  "note": "finished r12-cloud-brc-ckpt2-join (done); 1/3 active"
+  "load_avg": 1.18,
+  "mem_free_mb": 14888,
+  "note": "working on r12-cloud-brc-abc-fixes; 1/3 active"
 }
