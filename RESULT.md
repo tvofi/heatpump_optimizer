@@ -81,7 +81,7 @@ self-test review-carry rc=0 (7 s, logs/072.log)
 self-test roster-editor rc=0 (42 s, logs/073.log)
 self-test roster-library rc=0 (5 s, logs/074.log)
 self-test roster-sync-reconciler rc=0 (3 s, logs/075.log)
-self-test seat-venv-recipe: NOT RUN
+self-test seat-venv-recipe rc=0 (1 s, logs/076.log)
 self-test gh-call-log-shim: NOT RUN
 self-test state-doc-writer: NOT RUN
 self-test outside-contract: NOT RUN
