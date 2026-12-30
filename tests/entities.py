@@ -12353,10 +12353,10 @@ for _lang, _texts in (("strings", strings), *files.items()):
             "options.step.comfort.sections.band.data_description.max_temperature",
         )
         if _R12_EQUAL_PRICE_BAD.search(_aw_leaf(_texts, _p))
-        or not re.search(r"0[.,]18\s*K", _aw_leaf(_texts, _p))
+        or re.search(r"0[.,]18\s*K", _aw_leaf(_texts, _p))
     ]
     R.check(
-        f"{_lang}: max_temperature states asymmetric pricing and 0.18 K (#4450)",
+        f"{_lang}: max_temperature states asymmetric pricing without ungrounded 0.18 K bound (#4450)",
         not _r12_max_bad,
         ", ".join(_r12_max_bad),
     )
