@@ -87,3 +87,6 @@ lane plan: 4 lane(s) for 46 script(s), bound 4
   [13:02:29] record tests/config_flow_steps.py 
   [13:03:42] done   tests/config_flow_steps.py (exit 0)
   [13:03:42] record tests/manual_plan.py 
+  [13:04:10] done   tests/manual_plan.py (exit 0)
+  [13:04:10] record tests/block_duty.py 
+  [13:04:36] done   tests/block_duty.py (exit 0)
