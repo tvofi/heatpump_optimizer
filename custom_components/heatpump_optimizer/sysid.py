@@ -57,7 +57,7 @@ from .thermal_model import (
     planned_draw_runs,
     power_for_heat_kw,
 )
-from .emitters import bent, house_emitters, House, opened_house, slabs, zone_conductances
+from .emitters import zone_heat, bent, house_emitters, House, opened_house, slabs, zone_conductances
 from .zone_groups import with_zone_temperatures, zone_arrays, zone_loss
 
 _LOGGER = logging.getLogger(__name__)
@@ -269,13 +269,19 @@ def _held_groups(model: ThermalModel, observed: float, outdoor: float) -> tuple[
         heat = gives * (driver - air)
     else:
         balance, gives = base_bal, zones.emitter_share
+        slab_share = gives
         if valved:
             ua = np.array(zone_conductances(p))
             gives = np.where(zones.is_slab, np.divide(ua * zones.k_slab, ua + zones.k_slab, out=np.zeros_like(ua), where=zones.is_slab & (zones.k_slab > 0.0)), ua)
             balance = balance + np.diag(gives)
+        elif h is not None and not h.alone:
+            every, beside = zone_heat(h, [c.share for c in h.circuits])
+            gives = np.array(every, dtype=np.float64)
+            slab_share = np.array([e - b for e, b in zip(every, beside)], dtype=np.float64)
         driver, air = _solve_held(balance, gives)
         heat = gives * (driver - air) if valved else gives * driver
-        slab = air + np.divide(heat, zones.k_slab, out=np.zeros_like(air), where=zones.is_slab & (zones.k_slab > 0.0))
+        slab_heat = heat if valved else slab_share * driver
+        slab = air + np.divide(slab_heat, zones.k_slab, out=np.zeros_like(air), where=zones.is_slab & (zones.k_slab > 0.0))
     tank = driver if valved else ThermalState.buffer_tank_temperature
     stood = p.buffer_tank_heat_loss_coefficient * (driver - p.buffer_room_temp) if valved else 0.0
     state = ThermalState(outdoor_temperature=outdoor, buffer_tank_temperature=float(tank))
