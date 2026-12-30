@@ -18383,7 +18383,13 @@ def _r12_batch_e_kill36_pins() -> dict[str, bool]:
         slab_temperature=24.0, upper_slab_temperature=None, buffer_tank_temperature=45.0,
     )
     st_after = m_2slab.simulate_step(st_2slab, 2.0, 0.0, dt_hours=0.25)
-    tm_3699 = st_after.upper_slab_temperature is not None and math.isfinite(st_after.upper_slab_temperature)
+    # A slab nobody has read starts where opened_house puts it: the step is the step of the filled-in state.
+    st_filled = m_2slab.simulate_step(em.opened_house(p_2slab, st_2slab)[1], 2.0, 0.0, dt_hours=0.25)
+    tm_3699 = (
+        st_after.upper_slab_temperature is not None and st_after.upper_slab_temperature > 20.5
+        and st_after.upper_slab_temperature == st_filled.upper_slab_temperature
+        and st_after.upper_floor_temperature == st_filled.upper_floor_temperature
+    )
     p_stiff = ThermalParameters(
         two_zone_enabled=False, mixing_valve_mode="none",
         room_thermal_mass=0.05, heat_loss_coefficient=0.5, lower_floor_emitter=EMITTER_RADIATORS,
@@ -18486,6 +18492,21 @@ def _r12_batch_e_kill36_pins() -> dict[str, bool]:
     # L409 CLAMP_DROP: dt_hours=0.0 must not raise ZeroDivisionError
     tbd_0 = vs.tank_bounded_draw(5.0, 2.0, 0.1, 0.23, 45.0, 20.0, 0.0)
     vs_409 = math.isfinite(tbd_0) and tbd_0 == 5.0
+    # L626 CLAMP_DROP & L640 CMP_BOUND: _settled_groups on a 1-slab two-zone house, a tank colder than the rooms and one just above them
+    p_vs2 = ThermalParameters(
+        two_zone_enabled=True, mixing_valve_mode="manual", buffer_tank_volume=200.0,
+        upper_floor_emitter=EMITTER_RADIATORS, lower_floor_emitter=EMITTER_FLOOR,
+        emitter_evidence=1.0, internal_gains=0.0,
+    )
+    m_vs2 = ThermalModel(p_vs2)
+    st_vs2 = ThermalState(room_temperature=20.0, upper_floor_temperature=20.0, lower_floor_temperature=20.0, slab_temperature=22.0, buffer_tank_temperature=35.0)
+    circs_vs2 = vs._valve_draw_circuits(m_vs2, st_vs2, 19.0, 0.0, 0.0)
+    st_cold_lvl, q_cold_lvl = vs._settled_groups(m_vs2, st_vs2, (20.0, 0.0, 0.0, 0.0), circs_vs2, 15.0)
+    st_tiny_lvl, q_tiny_lvl = vs._settled_groups(m_vs2, st_vs2, (20.0, 0.0, 0.0, 0.0), circs_vs2, 20.04)
+    vs_626_640 = (
+        q_cold_lvl == 0.0 and abs(st_cold_lvl.upper_floor_temperature - 20.0) < 1e-9
+        and 0.0 < q_tiny_lvl < 0.01 and 20.0 < st_tiny_lvl.slab_temperature < 20.04
+    )
     # L673 CLAMP_DROP & L680 CMP_BOUND*2: valve_top_equilibrium
     p_vte = ThermalParameters(
         two_zone_enabled=True, mixing_valve_mode="manual", buffer_tank_volume=200.0,
@@ -18528,7 +18549,7 @@ def _r12_batch_e_kill36_pins() -> dict[str, bool]:
         "batch-e-36 sysid L290 bent clamp & L757 identifiability bounds": sid_290 and sid_757,
         "batch-e-36 sensor L280 UpperSlabTempSensor 1 vs 2 slabs": sens_280,
         "batch-e-36 thermal_learning L627 0.05 boundary & L1485 no-slab guard": tl_627 and tl_1485,
-        "batch-e-36 valve_store L409 dt=0, L673/680 top_eq": vs_409 and vs_673_680,
+        "batch-e-36 valve_store L409 dt=0, L626/640 settled, L673/680 top_eq": vs_409 and vs_626_640 and vs_673_680,
     }
 
 
