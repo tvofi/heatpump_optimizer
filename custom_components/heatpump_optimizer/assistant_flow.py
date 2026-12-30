@@ -177,6 +177,8 @@ class FlowContext(NamedTuple):
     same_setting: Callable[[Any, Any], bool]
     dynamic_marker: Any
     multiline_text: Callable[[], Any]
+    #: The figures a page's refusal text names, from (hass, submit, stored).
+    refusal_figures: Callable[[Any, Mapping[str, Any], Mapping[str, Any]], dict[str, str]]
 
 
 class _StagedProposal(NamedTuple):
@@ -610,6 +612,7 @@ class OptionsAssistantMixin(_OptionsFlowBase):
             data_schema=schema,
             errors=errors or {},
             description_placeholders={
+                **ctx.refusal_figures(self.hass, submitted or {}, stored),
                 "stage_banner": banner,
                 "summary": _format_review_summary(valid_items, refused, stored, catalog),
             },

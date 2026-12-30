@@ -215,7 +215,7 @@
           "dhw_windows": "Ajat, jolloin lämmintä vettä pitää olla saatavilla, esim. 06:00-08:30, 17:00-22:00. Eri päiville voi antaa eri ajat päivävalitsimella: \"weekdays 06:00-08:30, weekend 08:00-09:30\", tai yksittäisille päiville: \"Mo 05:30-07:00, Tu-Fr 06:00-08:00, Sa,Su 08:00-09:30\". Ilman valitsinta ajat koskevat joka päivää.",
           "dhw_min_temperature": "Lämpötila, johon suunnitelma pyrkii varaajassa yllä olevina aikoina. Noin 45 °C riittää tavalliseen suihkuun.",
           "dhw_idle_min_temperature": "Kuinka kylmäksi varaaja saa mennä näiden aikojen ulkopuolella. Mitä alempi, sitä enemmän säästät. Oletus on suunnilleen huonelämpötila, jolloin energiaa ei kulu lainkaan.",
-          "dhw_setpoint": "Latauksen yläraja, ei tavoite. Ennen jokaista lämpimän veden jaksoa varaaja nostetaan lämpötilaan, jonka odotettu lämpimän veden käyttö vaatii, välille Tarvitsemasi lämpimän veden lämpötila ja tämä raja; sitä korkeammaksi se täytetään vain, kun ylimääräisen halvan lämmön varastointi kannattaa. Legionellakierto on poikkeus, ja se voi nostaa varaajan tämän rajan yli. Yhdistelmävaraajassa raja joustaa myös silloin, kun lämmitys tai Tarvitsemasi lämpimän veden lämpötila vaatii kuumemman varaajan.",
+          "dhw_setpoint": "Latauksen yläraja, ei tavoite. Ennen jokaista lämpimän veden jaksoa varaaja nostetaan lämpötilaan, jonka odotettu lämpimän veden käyttö vaatii, välille Tarvitsemasi lämpimän veden lämpötila ja tämä raja; sitä korkeammaksi se täytetään vain, kun ylimääräisen halvan lämmön varastointi kannattaa. Legionellakierto on poikkeus, ja se voi nostaa varaajan tämän rajan yli. Yhdistelmävaraajassa tämä on käyttövesiosan raja, ja se joustaa, kun Tarvitsemasi lämpimän veden lämpötila vaatii kuumemman varaajan; lämmitysosan saa ladata arvoon Puskurivaraajan enimmäislämpötila.",
           "dhw_tank_volume": "Litroina. Suurempi varaaja varastoi enemmän halpaa sähköä ja voi ohittaa enemmän kalliita tunteja.",
           "dhw_daily_consumption": "Suunnilleen kuinka monta litraa lämmintä vettä kotitaloutesi käyttää päivässä. Käytetään laskemaan, kuinka paljon varastoidaan ennen kutakin jaksoa.",
           "dhw_cooling_rate": "Kuinka nopeasti varaaja jäähtyy, kun kukaan ei käytä lämmintä vettä, mitattuna 45 °C:ssa 20 °C:n huoneessa. Tämä on vain lähtökohta: integraatio mittaa varaajasi todellisen jäähtymisen ja tarkentaa arvoa automaattisesti. Lämpöä hyvin pitävä varaaja voidaan ladata pidemmälle etukäteen, jolloin suurempi osa lämmityksestä osuu edullisiin tunteihin. Jos muutat arvoa, oppiminen alkaa alusta uudesta arvosta.",
@@ -1092,7 +1092,7 @@
       },
       "hot_water": {
         "title": "Lämmin vesi",
-        "description": "Kerro optimoijalle, milloin tarvitset lämmintä vettä. Se pyrkii pitämään käyttökelpoisen varaajan lämpötilan valmiina näinä aikoina ja lämmittää veden edullisimpina tunteina ennen niitä. Näiden aikojen ulkopuolella varaaja saa jäähtyä, joten energiaa ei kulu veden pitämiseen kuumana, kun kukaan ei sitä käytä.",
+        "description": "Kerro optimoijalle, milloin tarvitset lämmintä vettä. Se pyrkii pitämään käyttökelpoisen varaajan lämpötilan valmiina näinä aikoina ja lämmittää veden edullisimpina tunteina ennen niitä. Näiden aikojen ulkopuolella varaaja saa jäähtyä, joten energiaa ei kulu veden pitämiseen kuumana, kun kukaan ei sitä käytä.\n\n{combi_note}",
         "data": {
           "after_save": "Tallennuksen jälkeen"
         },
@@ -1147,7 +1147,7 @@
             "data_description": {
               "dhw_idle_min_temperature": "Kuinka kylmäksi varaaja saa mennä näiden aikojen ulkopuolella. Mitä alempi, sitä enemmän säästät. Oletus on suunnilleen huonelämpötila, jolloin energiaa ei kulu lainkaan.",
               "dhw_min_temperature": "Lämpötila, johon suunnitelma pyrkii varaajassa yllä olevina aikoina. Noin 45 °C riittää tavalliseen suihkuun.",
-              "dhw_setpoint": "Latauksen yläraja, ei tavoite. Ennen jokaista lämpimän veden jaksoa varaaja nostetaan lämpötilaan, jonka odotettu lämpimän veden käyttö vaatii, välille Tarvitsemasi lämpimän veden lämpötila ja tämä raja; sitä korkeammaksi se täytetään vain, kun ylimääräisen halvan lämmön varastointi kannattaa. Legionellakierto on poikkeus, ja se voi nostaa varaajan tämän rajan yli. Yhdistelmävaraajassa raja joustaa myös silloin, kun lämmitys tai Tarvitsemasi lämpimän veden lämpötila vaatii kuumemman varaajan.",
+              "dhw_setpoint": "Latauksen yläraja, ei tavoite. Ennen jokaista lämpimän veden jaksoa varaaja nostetaan lämpötilaan, jonka odotettu lämpimän veden käyttö vaatii, välille Tarvitsemasi lämpimän veden lämpötila ja tämä raja; sitä korkeammaksi se täytetään vain, kun ylimääräisen halvan lämmön varastointi kannattaa. Legionellakierto on poikkeus, ja se voi nostaa varaajan tämän rajan yli. Yhdistelmävaraajassa tämä on käyttövesiosan raja, ja se joustaa, kun Tarvitsemasi lämpimän veden lämpötila vaatii kuumemman varaajan; lämmitysosan saa ladata arvoon Puskurivaraajan enimmäislämpötila.",
               "dhw_setpoint_entity": "Valinnainen. Numero-, apu-, climate- tai water_heater-entiteetti, joka on pumpun oma lämpimän veden asetusarvo. Kun se on alempana kuin tässä määrittämäsi desinfiointilämpötila tai lämpimän veden vähimmäisarvo, korjauskortti tarjoutuu nostamaan sen kyseiseen lukuun."
             }
           },
@@ -1168,7 +1168,7 @@
       },
       "building": {
         "title": "Lämmitysjärjestelmä ja lämmönvarastointi",
-        "description": "Kaikki lämmönlähteiden ja luovuttimien välillä: sekoitusventtiili, puskurivaraaja varastona ja puukattilan varaaja antureineen. Jätä venttiili arvoon \"Ei sekoitusventtiiliä\", jos sinulla ei ole sellaista — malli on jo oikea sille tapaukselle. Venttiilin asetukset toimivat yhden ja kahden vyöhykkeen mallilla; vain Menoveden lämpötilan kirjoittaminen venttiilin ohjausentiteettiin vaatii kaksivyöhykemallin.",
+        "description": "Kaikki lämmönlähteiden ja luovuttimien välillä: sekoitusventtiili, puskurivaraaja varastona ja puukattilan varaaja antureineen. Jätä venttiili arvoon \"Ei sekoitusventtiiliä\", jos sinulla ei ole sellaista — malli on jo oikea sille tapaukselle. Venttiilin asetukset toimivat yhden ja kahden vyöhykkeen mallilla; vain Menoveden lämpötilan kirjoittaminen venttiilin ohjausentiteettiin vaatii kaksivyöhykemallin.\n\n{combi_note}",
         "data": {
           "after_save": "Tallennuksen jälkeen"
         },
@@ -1205,7 +1205,7 @@
             },
             "data_description": {
               "buffer_max_temperature": "Varaajaa ei koskaan ladata tämän yli, vaikka sähkö olisi kuinka halpaa.",
-              "buffer_tank_volume": "Litroina. Lämpöpumpun ja lämmityspiirien välinen varaaja. Optimoija suunnittelee sen halvan lämmön varastona vasta, kun asetuksissa on otettu käyttöön kuristava sekoitusventtiili ja varaaja on vähintään 100 litran kokoinen; muuten tilavuus vain mitoittaa varaajan mallissa. Yhdistelmävaraajassa: yhdessä ne ovat koko varaaja. Puolet kummallekin, jos et tiedä. Älä syötä koko varaajaa puskuriksi."
+              "buffer_tank_volume": "Litroina. Lämpöpumpun ja lämmityspiirien välinen varaaja. Optimoija suunnittelee sen halvan lämmön varastona vasta, kun asetuksissa on otettu käyttöön kuristava sekoitusventtiili ja varaaja on vähintään 100 litran kokoinen; muuten tilavuus vain mitoittaa varaajan mallissa. Yhdistelmävaraajassa tämä ja Käyttövesivaraajan koko (lämminvesivaraajan sivulla) ovat yhdessä koko varaaja: syötä kumpaankin puolet, jos et tiedä. Älä syötä koko varaajaa tähän."
             }
           },
           "plant_room": {
@@ -1233,7 +1233,7 @@
               "combi_dhw_effectiveness": "Kuinka lähelle varaajan lämpötilaa hanavesi pääsee tavallisella käyttövirtaamallasi, väliltä 0,1–1: (hana − kylmä tulo) / (varaaja − kylmä tulo). Noin 0,85 kierukalle, 0,95 säiliö säiliössä -ratkaisulle ja 0,75 tuorevesiasemalle. Aseman hyötysuhde laskee virtaaman kasvaessa, joten lue sen taulukko tyypillisellä virtaamallasi; valmistajat suosittelevat enintään 60 °C:ta primääripuolella kalkkeutumisen estämiseksi. Oman arvosi mittaamiseksi: anna lämpimän veden valua täydellä virtaamalla muutaman minuutin ajan lämpömittari virrassa samalla, kun luet samaa varaajan anturia, jota optimoija käyttää; tee se täyteen ladatulla varaajalla, koska varaaja, jonka yläosa on anturia lämpimämpi, lukee korkeammalle; tee sitten sama kylmällä hanalla ja syötä kylmä arvo kohtaan Käyttövesivaraaja ja sisääntulo → Kylmän veden tulolämpötila.",
               "combi_potable_volume_l": "Varaajan sisällä olevan talousveden litrat: kierukan sisältö tai sisäsäiliö (noin 100–250 l). 0 tuorevesiasemalle.",
               "dhw_combi_legionella_force": "Kun varaajassa on enintään 3 l talousvettä, ei ole seisovaa vettä desinfioitavaksi, joten legionellakierto on oletuksena pois; ota tämä käyttöön ajaaksesi sen silti. Se, tarvitseeko näin pieni varaaja kierron, noudattaa paikallisia ohjeita; kysy asentajaltasi.",
-              "combi_store": "Valitse, miten yhdistelmävaraajasi toimii, kun yksi varaaja palvelee sekä lämmitystä että lämmintä vettä. Onko vesi varaajan yläosassa selvästi lämpimämpää kuin alaosassa, yleensä yli 10 astetta? Kaksi erillistä varaajaa jättää tämän erillisiksi varaajiksi. Kerrostunut suunnittelee lämpimän veden ylös ja lämmitysveden alas (osuus 0); Ei selvää eroa lämmittää myös alaosaa (osuus 0,7); Säiliö säiliössä mallintaa pienemmän käyttövesisäiliön suuremman sisällä (osuus 0)."
+              "combi_store": "Yhdelle varaajalle, joka palvelee sekä lämmitystä että lämmintä vettä. Onko vesi yläosassa selvästi lämpimämpää kuin alaosassa, yleensä yli 10 astetta? Kyllä: lämmin vesi suunnitellaan ylös ja lämmitysvesi alas. Ei selvää eroa: lämpimän veden lataus lämmittää myös alaosaa. Säiliö säiliössä: pienempi käyttövesisäiliö suuremman sisällä. Kaksi erillistä varaajaa: tämä ei ole yhdistelmävaraaja. Yhdistelmävaraaja vaatii kuristavan sekoitusventtiilin, vähintään 100 l sen kahdessa osassa yhteensä, lämpimän veden käyttöön eikä puukierukkaa lämmittämässä lämmintä vettä."
             }
           },
           "wood": {
@@ -1533,7 +1533,7 @@
       },
       "thermal_model": {
         "title": "Lämpömalli (asiantuntija)",
-        "description": "Lämpömallin raa'at luvut, joita muuten kysytään vain asennuksen aikana. Tyhjäksi jätetty lukukenttä säilyttää nykyisen arvonsa eikä sitä koskaan tallenneta, joten yksivyöhykkeinen talo pysyy yksivyöhykkeisenä. Kaksivyöhykearvot ovat Kaksivyöhykemalli-sivulla: kun Kaksivyöhykemalli on tilassa Automaattinen, vyöhykearvon tallentaminen ottaa kaksivyöhykemallin käyttöön, ja Päällä tai Pois pakottaa sen kumpaankin suuntaan.\n\n{preset_warning}\n\n{learned_note}",
+        "description": "Lämpömallin raa'at luvut, joita muuten kysytään vain asennuksen aikana. Tyhjäksi jätetty lukukenttä säilyttää nykyisen arvonsa eikä sitä koskaan tallenneta, joten yksivyöhykkeinen talo pysyy yksivyöhykkeisenä. Kaksivyöhykearvot ovat Kaksivyöhykemalli-sivulla: kun Kaksivyöhykemalli on tilassa Automaattinen, vyöhykearvon tallentaminen ottaa kaksivyöhykemallin käyttöön, ja Päällä tai Pois pakottaa sen kumpaankin suuntaan.\n\n{preset_warning}\n\n{learned_note}\n\n{combi_note}",
         "data": {
           "house_thermal_mass": "Talon lämpömassa (kWh/°C)",
           "house_heat_loss_coefficient": "Lämpöhäviökerroin (kW/°C)",
@@ -1845,7 +1845,7 @@
       },
       "hot_water_tank": {
         "title": "Käyttövesivaraaja ja sisääntulo",
-        "description": "Varaajan koko, kylmävesisisääntulo ja edistynyt käyttöveden oppiminen.\n\n{learned_note}",
+        "description": "Varaajan koko, kylmävesisisääntulo ja edistynyt käyttöveden oppiminen.\n\n{learned_note}\n\n{combi_note}",
         "data": {
           "after_save": "Tallennuksen jälkeen"
         },
@@ -1864,7 +1864,7 @@
             "data_description": {
               "dhw_cooling_rate": "Kuinka nopeasti varaaja jäähtyy, kun kukaan ei käytä lämmintä vettä, mitattuna 45 °C:ssa 20 °C:n huoneessa. Tämä on vain lähtökohta: integraatio mittaa varaajasi todellisen jäähtymisen ja tarkentaa arvoa automaattisesti. Lämpöä hyvin pitävä varaaja voidaan ladata pidemmälle etukäteen, jolloin suurempi osa lämmityksestä osuu edullisiin tunteihin. Jos muutat arvoa, oppiminen alkaa alusta uudesta arvosta.",
               "dhw_daily_consumption": "Suunnilleen kuinka monta litraa lämmintä vettä kotitaloutesi käyttää päivässä. Käytetään laskemaan, kuinka paljon varastoidaan ennen kutakin jaksoa.",
-              "dhw_tank_volume": "Litroina. Suurempi varaaja varastoi enemmän halpaa sähköä ja voi ohittaa enemmän kalliita tunteja. Muuttaminen aloittaa opitun varaajan lämpöhäviön alusta asetetusta arvosta. Yhdistelmävaraajassa: yhdessä ne ovat koko varaaja. Puolet kummallekin, jos et tiedä. Älä syötä koko varaajaa puskuriksi.",
+              "dhw_tank_volume": "Litroina. Suurempi varaaja varastoi enemmän halpaa sähköä ja voi ohittaa enemmän kalliita tunteja. Muuttaminen aloittaa opitun varaajan lämpöhäviön alusta asetetusta arvosta. Yhdistelmävaraajassa tämä ja Puskurivaraajan koko (lämmitysjärjestelmän sivulla) ovat yhdessä koko varaaja: syötä kumpaankin puolet, jos et tiedä. Älä syötä koko varaajaa tähän.",
               "shower_flow_lpm": "Suihkupäänne virtaama. Käytetään vain muuntamaan varaajan sisältö suihkuminuuteiksi Käyttövesi: sekoitettu -anturissa."
             }
           },
@@ -2386,7 +2386,7 @@
       "prefill_device_unreadable": "Laitetta ei voitu lukea. Sen integraatiolle ei ole vielä määritystä täällä, tai mikään sen entiteeteistä ei sisällä arvoa. Jätä laite tyhjäksi ohittaaksesi esitäytön ja jatkaaksesi asennusta; Modbus-paketin etuliitereitti on asetussivulla kohdassa Esitäytä lämpöpumppulaitteesta.",
       "prefill_nothing_suggested": "Tästä lähteestä ei ole ehdotettavaa: millään sen entiteetillä ei ole arvoa, tai kaikki arvot on jo asetettu täällä. Tarkista etuliite tai valitse lämpöpumppulaite.",
       "dhw_windows_day_selector": "Tämä kenttä nimeää jo päivänsä, joten syötä pelkät kellonajat, esim. 06:00-08:30. Päivävalitsimet kuten \"weekdays 06:00-08:30\" kuuluvat yllä olevaan tavalliseen jaksokenttään.",
-      "combi_needs_store": "Yhdistelmävaraaja on itse puskurivarasto: se vaatii kuristavan sekoitusventtiilin, vähintään 100 l puskurivaraajan, lämpimän veden käyttöön ja ei puukierukkaa lämmittämässä lämmintä vettä. Muuta ne tai kytke yhdistelmävaraaja pois.",
+      "combi_needs_store": "Yhdistelmävaraaja vaatii kuristavan sekoitusventtiilin, vähintään 100 l sen kahdessa osassa yhteensä, lämpimän veden käyttöön eikä puukierukkaa lämmittämässä lämmintä vettä. Muuta ne tai valitse Yhdistelmävaraaja-kohdassa Kaksi erillistä varaajaa.",
       "heat_curve_not_offset": "Tämän entiteetin oma alue ei sisällä 0:aa, joten se ei ole siirtymä: se näyttää absoluuttiselta käyräpisteeltä. Valitse ohjaimen siirtymäentiteetti.",
       "heat_curve_unreadable": "Tämä entiteetti ei sisällä nyt lukemaa, joten arvo, johon se palautettaisiin pois-kytkettäessä, on tuntematon. Valitse entiteetti, joka ilmoittaa arvon, tai tallenna uudelleen, kun se ilmoittaa.",
       "heat_curve_out_of_range": "Tämä entiteetti lukee arvon oman ilmoitetun alueensa ulkopuolelta, joten sitä ei voi siirtää turvallisesti. Tarkista entiteetti ensin sen integraatiosta.",
@@ -2426,7 +2426,7 @@
       "zone_night_above_day": "Aseta yön tavoite enintään yhtä korkeaksi kuin päivän tavoite.",
       "emitter_kinds_against_answer": "Lattialämmityksen on oltava sekä tässä luettelossa että kerroksen vastauksessa yllä, tai ei kummassakaan: vastaus määrää, kuinka paljon lämpöä lattia varastoi.",
       "emitter_size_without_kind": "Tämä koko ei kuulu millekään luovuttimelle. Valitse laji saman kerroksen luettelosta tai tyhjennä koko.",
-      "combi_store_max_below_dhw": "Puskurivaraajan enimmäislämpötila ei voi olla yhdistelmävaraajassa käyttöveden asetusarvoa alempi."
+      "combi_store_max_below_dhw": "Näillä lämpimän veden asetuksilla yhdistelmävaraajan on saavutettava {store_needed} °C, mutta Puskurivaraajan enimmäislämpötila pysäyttää sen {store_max} °C:seen. Nosta enimmäislämpötila vähintään arvoon {store_needed} °C tai laske lämpimän veden lämpötiloja."
     },
     "abort": {
       "already_configured": "Toinen merkintä käyttää jo tätä hintalähdettä näiden entiteettien kanssa, joten mitään ei tallennettu. Muuta sitä merkintää tai valitse tässä muut entiteetit.",
@@ -3135,12 +3135,12 @@
         "step": {
           "confirm": {
             "title": "Onko vesi varaajan yläosassa selvästi lämpimämpää kuin alaosassa, yleensä yli 10 astetta?",
-            "description": "Yhdistelmävaraajat suunnitellaan nyt lämpimänä vetenä päällä ja lämmitysvetenä alla. Kunnes vastaat, optimoija suunnittelee varaajan kerrostuneena (osuus 0). Vastaa kerran varaajasi toiminnasta; tallennus lataa integraation uudelleen ja poistaa tämän ilmoituksen.",
+            "description": "Yhdistelmävaraajat suunnitellaan nyt niin, että lämmin vesi on ylhäällä ja lämmitysvesi alhaalla. Kunnes vastaat, varaajasi suunnitellaan näin. Vastaa kerran varaajasi toiminnasta; tallennus lataa integraation uudelleen ja poistaa tämän ilmoituksen.",
             "data": {
               "combi_store": "Miten yhdistelmävaraajasi toimii?"
             },
             "data_description": {
-              "combi_store": "Valitse ‘Kyllä, lämmin vesi päällä ja lämmitysvesi alla’ kerrostuneelle varaajalle (osuus 0), ‘Ei selvää eroa’ sekoittuneelle (osuus 0,7) tai ‘Säiliö säiliössä’ (osuus 0)."
+              "combi_store": "Valitse ‘Kyllä, lämmin vesi päällä ja lämmitysvesi alla’, jos yläosa on selvästi lämpimämpi, ‘Ei selvää eroa’, jos koko varaaja on suunnilleen yhtä lämmin, tai säiliö säiliössä, jos pienempi käyttövesisäiliö on suuremman sisällä."
             }
           }
         },
