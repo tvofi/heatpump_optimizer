@@ -22,3 +22,4 @@
 1798668576 CKPT fault in frozen _settled_groups: bend left out; patch on the result ref snapshot 52eb5c770d5c
 1798668594 INBOX acked through 4
 1798668746 CKPT checkpoint: joined head 788bd3bac6 pushed (parents 6b919c7866, 3d54748ca9, 9e0e1697e4); full run going snapshot 64e6879c0b70
+1798668761 HB waits for done-fin2
