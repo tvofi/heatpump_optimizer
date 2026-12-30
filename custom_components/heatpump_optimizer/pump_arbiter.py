@@ -189,7 +189,7 @@ from .const import (
     MODE_OFF,
     PUMP_DUTY_MODES,
     SOLVING_MODES,
-    SPACE_SETPOINT_WATER_UNITS,
+    SPACE_SETPOINT_WATER_UNITS, finite_float,
 )
 from .arbiter_record import (
     NIGHT_KEYS as _NIGHT_KEYS,
@@ -206,7 +206,6 @@ from .entry_config import EntryConfig
 from .entry_tasks import EntryTasks
 from .freq_control import defrost_interval
 from .modbus_prefill import night_mode_write_ids, package_prefix
-from .const import finite_float
 from .tank_memory import store_probes
 from .pump_slots import (
     SETPOINT_TOLERANCE as SETPOINT_TOLERANCE, differs as _differs, entities as _entities, observed,
@@ -1833,10 +1832,8 @@ def _effective(rec: Any, held: Any, inp: ArbiterInputs, now: datetime) -> Arbite
     step = inp.plan.timestamps[i] if i is not None and i < len(dhw) and dhw[i] > 0.0 else None
     top = _dhw_target(inp) if step else _observed(inp, "dhw_setpoint") or _dhw_target(inp)  # asked for none, the pump keeps its own
     hold_at = (plan_step_start(now) if i is None else inp.plan.timestamps[i]) if override else None
-    probes = store_probes(
-        inp.params.one_store, inp.config.get(CONF_DHW_TEMP_ENTITY), inp.config.get(CONF_BUFFER_TANK_TEMP_ENTITY),
-        read_lower=inp.params.combi_read_lower_probe,
-    )
+    probes = store_probes(inp.params.one_store, inp.config.get(CONF_DHW_TEMP_ENTITY),
+                          inp.config.get(CONF_BUFFER_TANK_TEMP_ENTITY), read_lower=inp.params.combi_read_lower_probe)
     duty_switch.note_charge(rec, _reader(inp.hass, inp.config), _entities(inp.config), "buffer" in probes.dhw,
                             supply_on(inp) is False, _dhw_start_below_c(inp, top), top, step, hold_at=hold_at)
     if i is None or override or rec.run_open is not False:

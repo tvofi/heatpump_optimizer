@@ -2198,7 +2198,7 @@ def _ep_row(duty_state, dhw_enabled, options=_EP_OPTS, config_key=True, served="
     ``duty_state``; ``mode_entity`` False configures no mode select, ``flow`` a flow-unit space set-point."""
     now = _ep_dt.utcnow()
     params = SimpleNamespace(dhw_setpoint=48.0, dhw_tank_setpoint=48.0, dhw_max_temp=60.0, dhw_cycle_temp=None, min_electrical_power=1.0,
-                             max_electrical_power=5.0)
+                             max_electrical_power=5.0, combi_heat_stop_c=None, one_store=False, combi_read_lower_probe=True)
     if dhw_enabled is not None:  # None: a params object that does not say
         params.dhw_enabled = dhw_enabled
     states = {"number.dhw": FakeState("50", attributes={"min": 20, "max": 60, "step": 1}),
