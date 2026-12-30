@@ -9017,6 +9017,8 @@ def main() -> int:
         R.check(name, ok)
     for name, ok in _r12_i2_over_batche_pins().items():
         R.check(name, ok)
+    for name, ok in _r12_prefull_cov_pins().items():
+        R.check(name, ok)
     return R.close("GUARD PIN CHECKS")
 
 
@@ -17158,6 +17160,104 @@ def _r12_main_green3_pins() -> dict[str, bool]:
         "r12-mg3 solve_gate Turn/what_if_time/took/tile_status": sg_cov_ok,
         "r12-mg3 price_tiles due/_shift_away_band/view": pt_ok,
         "r12-mg3 whatif dhw_windows/reference_cost/_live_key": wi_ok,
+    }
+
+
+def _r12_prefull_cov_pins() -> dict[str, bool]:
+    """Coverage & behavioral pins for worker_pipe, zone_physics.step_single_direct, and config_flow legionella guard."""
+    import os
+    import subprocess
+    import heatpump_optimizer.config_flow as cf_mod
+    import heatpump_optimizer.worker_pipe as wp_mod
+    from heatpump_optimizer.thermal_model import ThermalModel, ThermalParameters, ThermalState
+
+    class _SlowWorker:
+        def __init__(self) -> None:
+            self.killed = False
+        def kill(self) -> None:
+            self.killed = True
+        def wait(self, timeout: float | None = None) -> int:
+            raise subprocess.TimeoutExpired(cmd="worker", timeout=timeout or 0.0)
+    sw = _SlowWorker()
+    wp_mod.reap_killed(sw, 0.0)
+    err = wp_mod.broken(sw, EOFError("short"), None, 0.0)
+    wp_reap_ok = sw.killed and isinstance(err, wp_mod.ProcessWorkerUnavailable) and "rc=None" in str(err)
+
+    r_fd, w_fd = os.pipe()
+    try:
+        os.write(w_fd, b"abc\n")
+        os.close(w_fd)
+        w_fd = -1
+        fr = wp_mod.frame_reader(r_fd, 1.0)
+        line1 = fr.readline()
+        eof_bytes = fr.read(4)
+        os.close(r_fd)
+        r_fd = -1
+
+        r_fd, w_fd = os.pipe()
+        fr_to = wp_mod.frame_reader(r_fd, 0.0)
+        fr_timed_out = False
+        try:
+            fr_to.read(1)
+        except wp_mod.ProcessWorkerTimeout:
+            fr_timed_out = True
+
+        rr_deadline = False
+        try:
+            with os.fdopen(os.dup(r_fd), "rb") as rs:
+                wp_mod.read_reply(rs, 0.0)
+        except wp_mod.SolveDeadline:
+            rr_deadline = True
+
+        real_wfd = wp_mod._write_fd
+        calls = [0]
+        def _flaky_write(fd: int, buf: memoryview) -> int:
+            calls[0] += 1
+            if calls[0] == 1:
+                raise BlockingIOError()
+            return real_wfd(fd, buf)
+        wp_mod._write_fd = _flaky_write
+        try:
+            with os.fdopen(os.dup(w_fd), "wb") as ws:
+                wp_mod.send_job(ws, b"hi")
+        finally:
+            wp_mod._write_fd = real_wfd
+        got_hi = os.read(r_fd, 2)
+    finally:
+        if r_fd >= 0:
+            os.close(r_fd)
+        if w_fd >= 0:
+            os.close(w_fd)
+    wp_ok = wp_reap_ok and line1 == b"abc\n" and eof_bytes == b"" and fr_timed_out and rr_deadline and got_hi == b"hi" and calls[0] >= 2
+
+    p_slab = ThermalParameters(
+        two_zone_enabled=False, mixing_valve_mode="none",
+        room_thermal_mass=0.5, slab_thermal_mass=0.5, slab_heat_transfer=4.0,
+        heat_loss_coefficient=0.2,
+    )
+    m_slab = ThermalModel(p_slab)
+    st0 = ThermalState(room_temperature=20.0, slab_temperature=24.0, outdoor_temperature=0.0)
+    st_slab = m_slab.simulate_step(st0, 0.0, 0.0, dt_hours=0.5, measured_heat_kw=2.0, hour_of_day=12.0, room_heat_kw=(0.1, 0.2))
+    p_noslab = ThermalParameters(
+        two_zone_enabled=False, mixing_valve_mode="none",
+        upper_floor_emitter="radiators", lower_floor_emitter="radiators",
+        room_thermal_mass=0.2, slab_thermal_mass=0.0, slab_heat_transfer=0.0,
+        heat_loss_coefficient=2.0,
+    )
+    m_noslab = ThermalModel(p_noslab)
+    st_noslab = m_noslab.simulate_step(st0, 0.0, 0.0, dt_hours=0.5, measured_heat_kw=2.0)
+    zp_ok = (st_slab.room_temperature > 20.0 and st_slab.slab_temperature > 20.0
+             and st_noslab.room_temperature < 20.0 and st_noslab.slab_temperature == 24.0)
+
+    cf_none = cf_mod._dhw_legionella_warning(
+        {"dhw_legionella_enabled": True, "dhw_setpoint": 60.0, "dhw_legionella_temp": 55.0}, {},
+    )
+    cf_ok = cf_none is None
+
+    return {
+        "r12-prefull worker_pipe timeout/eof/readline/retry": wp_ok,
+        "r12-prefull zone_physics step_single_direct slab & noslab": zp_ok,
+        "r12-prefull config_flow legionella <= setpoint returns None": cf_ok,
     }
 
 if __name__ == "__main__":
