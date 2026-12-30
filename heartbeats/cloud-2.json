@@ -1,15 +1,14 @@
 {
   "worker": "cloud-2",
-  "updated_at": "2026-12-30T19:39:41Z",
-  "state": "busy",
+  "updated_at": "2026-12-30T19:45:45Z",
+  "state": "working",
   "max_slots": 3,
-  "free_slots": 0,
+  "free_slots": 1,
   "active_jobs": [
-    "r12-cloud-brc-hotwater-f1",
     "r12-cloud-brc-ckpt2-join",
     "r12-cloud-brc-ledger-hygiene"
   ],
-  "load_avg": 4.45,
-  "mem_free_mb": 14209,
-  "note": "claimed r12-cloud-brc-ledger-hygiene; 3/3 active"
+  "load_avg": 3.61,
+  "mem_free_mb": 13829,
+  "note": "finished r12-cloud-brc-hotwater-f1 (done); 2/3 active"
 }
