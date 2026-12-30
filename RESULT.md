@@ -1949,4 +1949,4 @@ tests/entities.py exit=1 inside coverage-ratchet, logs/001-entities.log
     | 7 of 3495 ENTITY CHECKS FAILED
 NOTE the plan names no closures, no stress, no mutation: ask another record or GitHub for these
 REASON: coverage-ratchet rc=1: FAIL every module >= 95.0 %  (13 below)
-VERDICT: INCOMPLETE
+VERDICT: FAIL
