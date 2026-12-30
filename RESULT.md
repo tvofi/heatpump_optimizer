@@ -71,4 +71,4 @@ GOLDEN_MODE=drift GOLDEN_REF="$PINNED" node tests/card_drift.mjs "$PINNED" rc=0 
     | 2 of 116 OPTIMALITY CHECKS FAILED
 NOTE the plan names no closures, no coverage, no stress, no mutation: ask another record or GitHub for these
 REASON: GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/optimality.py rc=1: FAIL dhw|two|winter_moderate|winter_cold: no unclaimed gap above the bar (re-polish + ladder)  [re-polish 0.4210%, ladder 0.9953%, bar 0.1000%]
-VERDICT: INCOMPLETE
+VERDICT: FAIL
