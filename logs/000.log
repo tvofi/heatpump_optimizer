@@ -77,3 +77,6 @@
 
 -- Combination sweep
   solver-work baseline: solving 55 scenarios from 5f85c2f1743fcf3e5db7ce83e10010721040c5d1 in a pristine worktree, to compare computed against computed (#387); this is the sweep's cost again
+  solver-work baseline: 54 scenarios from 5f85c2f1743fcf3e5db7ce83e10010721040c5d1 (5f85c2f1743f), captured in 222 s on this machine
+    NOTE: the baseline solved 54 scenarios and this tree runs 55; the difference is named scenario by scenario below
+  solve-time guard: reference solve 30.8 ms of CPU on this machine, budget 387x that per scenario (= 11.9 s of CPU), sweep budget 69x, absolute wall ceiling 600000 ms
