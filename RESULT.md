@@ -96,7 +96,7 @@ self-test batch-build rc=0 (12 s, logs/087.log)
 self-test carry-check-and-the rc=0 (1 s, logs/088.log)
 self-test pin-rule rc=0 (0 s, logs/089.log)
 self-test ci-prelude rc=0 (0 s, logs/090.log)
-self-test ci-shards: NOT RUN
+self-test ci-shards rc=0 (0 s, logs/091.log)
 self-test gantt-and-verdict-audit: NOT RUN
 self-test survivor-list: NOT RUN
 self-test mutant-router: NOT RUN
