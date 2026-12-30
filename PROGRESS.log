@@ -3,3 +3,4 @@
 1798628863 CKPT fetched whole.py and wait_for.sh; full unshallow and checkout started in background snapshot 736472595e6c
 1798628873 HB waits for done-ciproxy-g2g1-a5b49561-gate1
 1798629147 CKPT checkout at a5b49561 verified; plan.txt written from whole.py list --part 1/4 snapshot 31c26a577f01
+1798629158 CKPT whole.py run part 1/4 started detached; log at whole-run.log snapshot 60a312e63a45
