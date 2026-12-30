@@ -5,8 +5,8 @@ target=e6494df9f1ae41f006d10eac922fbf4f9bd0d47b
 main=5f85c2f1743fcf3e5db7ce83e10010721040c5d1
 tree=de1de4e972fd0611fcc6f3380b2c07eab4cb7ad8
 
-self-test launch: NOT RUN
-self-test policy-lint-mutants: NOT RUN
+self-test launch rc=0 (0 s, logs/000.log)
+self-test policy-lint-mutants: NOT RUN to its end yet: running for 3 min, last line: no output yet
 self-test fragment-check: NOT RUN
 self-test lane-skip-decision: NOT RUN
 self-test probe-bridge: NOT RUN
