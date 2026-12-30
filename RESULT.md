@@ -37,7 +37,7 @@ self-test field-coverage rc=0 (41 s, logs/028.log)
 self-test comment-poster rc=0 (0 s, logs/029.log)
 self-test push-script-decisions rc=0 (3 s, logs/030.log)
 self-test app-push rc=0 (75 s, logs/031.log)
-self-test app-approval: NOT RUN
+self-test app-approval rc=0 (56 s, logs/032.log)
 self-test merge-main-bot: NOT RUN
 self-test figure-block: NOT RUN
 self-test dependency-graph-census: NOT RUN
