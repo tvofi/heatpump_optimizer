@@ -2,7 +2,7 @@
 
 What the 370 `caused_by` rows of `dev/programme/rosters/wave-r12-groups.json`
 (`origin/handoff/audit-r12-roster`) are, and what they are not. Each row names
-this file in `confirmed_by`. **No reviewer confirmed the rows.** They are
+this file in `confirmed_by`. **No reviewer confirmed the rows as filled.** They are
 proposals read from line history, one per group; read none of them as the
 established cause of a single bug.
 
@@ -37,6 +37,11 @@ section 2 says which are known to be wrong:
 
 ## 2. What limits them
 
+- **A single row is a hint and not a finding**: the filled causes are one blame per
+  group. A second derivation, per bug, proposed causes for the 19 bugs with the best
+  support, and a second reader checked those by hand (`probe/pre-t-bug-cause-confirm`
+  at `bceadfcf31`): 7 held, 11 were wrong, 1 is open. Of the 7 that held, the row
+  filled here names the same cause once (`D14-k2-E5`) and another one six times.
 - **One cause per group.** In all 57 groups that hold more than one bug, every
   bug has the same cause. Neither method looked at a bug's own lines.
 - **`baseline-file-log` reads files, not lines.** It names a pull request that
