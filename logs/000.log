@@ -38,3 +38,8 @@ MUTATION TABLE -- scope changed: 1 production file(s) whose code this diff adds 
   tests/typing_ruler.py: baseline and null control deferred until a mutant run of it is red
   tests/validate.py: baseline and null control deferred until a mutant run of it is red
   tests/wood_advisor.py: baseline and null control deferred until a mutant run of it is red
+  baseline tests/env_drift.py: rc=1 failed=2 191s
+
+MUTATION TABLE INCONCLUSIVE
+  - the baseline is already red in tests/env_drift.py, so no mutant's verdict means anything. Fix the suite first. A script the scoped gate also selected carries this red on `fast`; one it scoped out does not, and is covered by the forced `full` run on `main` rather than by any check on this pull request.
+      tests/env_drift.py: machine where golden.py already reports them as DIFF.
