@@ -638,6 +638,7 @@ class ThermalLearning:
             self._ports.immersion_active() or immersion_over(measured, params, self._ports.commanded_power()),
             bool(self._ports.defrost_window().peek(now).any_defrost or signals.defrosting),
             room_frozen, bool(ext.active or ext.fading), bool(signals.mode_observed and signals.mode.cooling),
+            not self._store_admitted(split, since, CONF_BUFFER_TANK_TEMP_ENTITY),
         )
         sample = emitter_learning.build_cycle_sample(params, state, cfg, reader, meter, watch=watch, separable=zone_learning.separable_zones(self, params), flags=flags)
         closed = self.emitter_learner.observe(params, sample)
@@ -647,7 +648,6 @@ class ThermalLearning:
                 self._ports.publish(emitter_output=strengths, emitter_evidence=0.0)
         if closed:
             await self.async_save()
-
 
     async def async_learn_buffer(self, buffer_temp: float) -> None:
         """Refine the buffer tank standby loss from quiet decay.
