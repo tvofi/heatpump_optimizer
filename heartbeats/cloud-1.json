@@ -1,14 +1,15 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-30T18:21:10Z",
-  "state": "polling",
+  "updated_at": "2026-12-30T18:23:59Z",
+  "state": "busy",
   "max_slots": 3,
-  "free_slots": 1,
+  "free_slots": 0,
   "active_jobs": [
     "r12-cloud-brc-ckpt2",
-    "r12-cloud-brc-f3456"
+    "r12-cloud-brc-f3456",
+    "r12-cloud-m2-final-stack"
   ],
-  "load_avg": "5.70",
-  "mem_free_mb": 14175,
-  "note": "2/3 active: r12-cloud-brc-ckpt2, r12-cloud-brc-f3456"
+  "load_avg": "6.62",
+  "mem_free_mb": 13773,
+  "note": "3/3 active: r12-cloud-brc-ckpt2, r12-cloud-brc-f3456, r12-cloud-m2-final-stack"
 }
