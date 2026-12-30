@@ -92,9 +92,9 @@ anti-legionella cycle or a cheap-hour charge is too hot at the tap, is for you
 to judge. Scald protection, such as a thermostatic mixing valve, is part of
 your installation and not of this integration.
 
-**Savings figures are estimates.** Every cost, saving and percentage this
-integration reports is the output of a model, computed against forecast prices
-and forecast weather. Real savings depend on your building, your tariff, your
+**Savings figures are estimates.** Every saving, and every planned cost, is
+the output of a model computed against forecast prices and weather; cost totals
+use the measured draw where a power meter is set. Real savings depend on your building, your tariff, your
 heat pump, your habits and the weather actually occurring. Nothing here is a
 guarantee or a financial projection, and the baseline it compares against is a
 simulated conventional thermostat following the same comfort schedule —

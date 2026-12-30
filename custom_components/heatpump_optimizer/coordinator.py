@@ -2081,9 +2081,10 @@ def _audit_price_units(hass: HomeAssistant, config: Mapping[str, Any], entry_id:
             translation_placeholders={"entity": str(entity_id), "unit": str(unit)},
         )
     # #1657: the feed denominates every money figure, and the sensors say so
-    # (``unit_of_measurement`` and the ``currency`` attribute), but the money
-    # fields in the options dialog are labelled in the instance currency.
-    # Name the disagreement.
+    # (``unit_of_measurement`` and the ``currency`` attribute), and the money
+    # fields in the options dialog are labelled in the feed's currency too
+    # (config_flow._money); Home Assistant's own currency differs. Name the
+    # disagreement.
     declared = feed_currency(hass, price_feed(cfg))
     if declared is None or declared == resolve_currency(hass):
         issues.clear_issue(hass, "price_currency", entry_id)
@@ -4897,9 +4898,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
     ) -> list[float]:
         """Overlay Open-Meteo irradiance, aligned by wall-clock time.
 
-        The weather-entity path above aligns by *position*, which assumes its
-        first forecast entry is the current hour — not guaranteed. An
-        irradiance series carries its own timestamps, so match on those.
+        The weather-entity path above also matches by timestamp, and falls
+        back to position when no entry carries one. An irradiance series
+        carries its own timestamps, so match on those.
         """
         if self._open_meteo is None or not self._open_meteo.available:
             return solar
