@@ -1,7 +1,10 @@
 {
   "job_id": "r12-cloud-m2-rest-3-5",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-3",
-  "updated_at": "2026-12-30T18:48:56Z",
-  "note": "claimed by cloud-3; dispatching fixer subagent"
+  "pushed_refs": [
+    "refs/heads/handoff-wip/r12-cloud-m2-rest-3-5@277b32a5aed239da99b8ffb5ed6f6be3c03d0a63"
+  ],
+  "updated_at": "2026-12-30T18:53:34Z",
+  "note": "done at 277b32a5aed239da99b8ffb5ed6f6be3c03d0a63 (2 files +9/-2: tests/guard_pins.py wired _r12_batch_e_kill36_pins + _r12_batch_e_v13_pins with +25 checks; .github/workflows/governance.yml:292 updated 45->75m with measured runs). Checks: guard_pins.py baseline rc=0 'ALL 1055 GUARD PIN CHECKS PASSED', post-edit rc=0 'ALL 1080 GUARD PIN CHECKS PASSED'; comment_ratchet.py rc=0 'comment_ratchet: OK'; structure.py rc=0 'STRUCTURE RATCHET PASSED'; closure.py canonical rc=0 'is in the layout'; closure.py no-copies rc=0 'closure: no test file defines a symbol production also defines'. NOT RUN: entities.py, optimizer.py, thermal_model.py, selftest_scope.py, mypy, ruff, mutation suites."
 }
