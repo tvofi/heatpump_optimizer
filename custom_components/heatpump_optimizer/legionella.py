@@ -281,10 +281,10 @@ async def _close_disabled(guard: LegionellaGuard) -> None:
         await guard.async_save()
 
 
-def _cycle_limits_c(params: ThermalParameters, switch_controls: bool) -> tuple[float | None, float | None]:
+def _cycle_limits_c(params: ThermalParameters, switch: DisinfectionSwitch) -> tuple[float | None, float | None]:
     """Disinfection ceilings: (pump outlet limit, combi store maximum)."""
     return (
-        None if switch_controls else params.pump_max_outlet_c,
+        None if switch.controlling and switch.memo is True else params.pump_max_outlet_c,
         float(params.buffer_max_temp) if params.one_store else None,
     )
 
@@ -567,7 +567,7 @@ class LegionellaGuard:
                 DHW_LEGIONELLA_BOOST_MAX_HOURS,
             )
         params, cause, pending = self._params(), cycle.cause(why, expired or cycle.given_up(now), now), self._pending_attempt()
-        outlet_c, store_c = _cycle_limits_c(params, self.disinfect.controlling and self.disinfect.memo is True)
+        outlet_c, store_c = _cycle_limits_c(params, self.disinfect)
         return judge(
             peak=cycle.peak, target=float(params.dhw_legionella_temp), why=why, cause=cause,
             # A controlled switch whose ON does not hold at the close (refused, reverted,
@@ -793,7 +793,7 @@ class LegionellaGuard:
         self, peak: float, target: float, cause: str = "stopped", started: datetime | None = None
     ) -> None:
         """Say the cycle is not reaching temperature, unless ``off_step`` speaks for it."""
-        outlet_c, store_c = _cycle_limits_c(self._params(), self.disinfect.controlling and self.disinfect.memo is True)
+        outlet_c, store_c = _cycle_limits_c(self._params(), self.disinfect)
         legionella_notices.mark_unreachable(
             self.hass, self.entry_id, self.off_step.signature is None,
             peak, target, cause, self.disinfect.entity_id, started,
