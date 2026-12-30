@@ -2,3 +2,4 @@
 1798632439 CKPT setup: comms init done, starting job setup snapshot dce141c40510
 1798632567 HB alive
 1798632640 CKPT whole run started detached at 820242c6 (mutation plan) snapshot 0aec958cb5b0
+1798632648 HB waits for done-ciproxy-brc-820242c6-mut
