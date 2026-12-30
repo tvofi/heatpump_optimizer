@@ -1,0 +1,47 @@
+## shoulder/1z/space: limit 37.08, recorded 12.36, head median 24.54 -> WITHIN
+  head sorted: 14.46 16.50 16.72 17.91 18.62 24.54 27.95 28.42 30.59 31.96 33.98
+  head load after each (same order): 1.05 0.98 1.27 0.96 0.92 1.20 1.07 0.99 0.95 0.93 1.26
+  head2 sorted: 14.59 17.22 17.36 18.58 20.71 21.55 26.31 27.06 28.16 31.36 31.64
+  head2 load after each (same order): 1.17 0.97 1.23 0.97 0.99 0.81 1.24 0.92 1.06 0.94 0.99
+  head highest 33.98; /3 = 11.33; over limit: head 0/11, head2 0/11, before 6/11, old 0/11, main 0/11
+## flat/1z/dhw: limit 49.44, recorded 16.48, head median 29.29 -> WITHIN
+  head sorted: 19.68 19.69 19.98 22.80 26.72 29.29 31.53 34.95 36.58 37.84 39.53
+  head load after each (same order): 1.27 1.05 0.96 0.92 0.98 1.20 0.99 0.93 1.07 0.95 1.26
+  head2 sorted: 19.57 20.13 21.32 21.33 22.17 30.16 30.32 31.12 32.07 33.36 39.20
+  head2 load after each (same order): 1.17 0.97 1.23 0.97 0.99 0.92 1.24 0.94 0.81 1.06 0.99
+  head highest 39.53; /3 = 13.18; over limit: head 0/11, head2 0/11, before 5/11, old 1/11, main 0/11
+## light_new/winter: limit 54.96, recorded 18.32, head median 40.07 -> WITHIN
+  head sorted: 25.29 28.05 28.26 33.77 34.28 40.07 40.37 45.35 45.81 51.31 55.89
+  head load after each (same order): 1.27 0.96 1.05 0.98 0.92 1.07 1.20 0.93 0.99 0.95 1.26
+  head2 sorted: 26.63 27.22 27.47 28.48 32.09 41.08 41.15 42.00 42.29 45.73 50.91
+  head2 load after each (same order): 1.17 0.99 1.23 0.97 0.97 0.92 0.94 0.81 1.24 1.06 0.99
+  head highest 55.89; /3 = 18.63; over limit: head 1/11, head2 0/11, before 9/11, old 10/11, main 9/11
+## heavy_old/winter: limit 70.17, recorded 23.39, head median 39.34 -> WITHIN
+  head sorted: 29.39 31.99 32.49 34.82 37.11 39.34 39.79 39.94 40.10 40.72 41.72
+  head load after each (same order): 0.98 1.05 1.20 1.07 1.26 0.96 0.93 0.95 0.92 0.99 1.27
+  head2 sorted: 24.72 25.78 27.28 31.56 33.94 35.64 35.78 36.93 38.56 39.03 40.67
+  head2 load after each (same order): 0.97 0.97 0.99 1.23 1.17 1.06 1.24 0.94 0.81 0.92 0.99
+  head highest 41.72; /3 = 13.91; over limit: head 0/11, head2 0/11, before 0/11, old 0/11, main 0/11
+## shoulder/cycle: limit 238.95, recorded 79.65, head median 66.79 -> WITHIN
+  head sorted: 58.70 62.25 62.65 65.35 66.37 66.79 69.04 69.92 72.14 72.92 78.25
+  head load after each (same order): 0.98 0.96 0.99 1.20 0.93 1.26 0.92 0.95 1.07 1.27 1.05
+  head2 sorted: 49.32 57.71 60.20 62.09 63.65 64.96 65.20 66.15 66.57 71.57 73.32
+  head2 load after each (same order): 0.97 0.99 1.23 1.17 0.92 0.97 1.24 0.99 0.94 0.81 1.06
+  head highest 78.25; /3 = 26.08; over limit: head 0/11, head2 0/11, before 0/11, old 0/11, main 0/11
+## typical_slab/winter: limit 12.60, recorded 4.2, head median 6.39 -> WITHIN
+  head sorted: 5.92 5.94 6.05 6.24 6.28 6.39 6.43 6.49 7.32 7.35 7.44
+  head load after each (same order): 0.93 0.96 1.07 1.26 0.99 0.98 1.05 1.27 1.20 0.92 0.95
+  head2 sorted: 5.57 5.82 5.85 6.01 6.20 6.22 6.27 6.39 6.54 7.71 8.24
+  head2 load after each (same order): 1.23 0.99 0.97 1.24 0.99 0.92 0.94 0.97 0.81 1.17 1.06
+  head highest 7.44; /3 = 2.48; over limit: head 0/11, head2 0/11, before 0/11, old 0/11, main 0/11
+## summer/1z/space/valve: limit 4.62, recorded 1.54, head median 4.51 -> WITHIN
+  head sorted: 3.30 4.38 4.39 4.43 4.51 4.51 4.52 4.60 4.79 4.87 5.90
+  head load after each (same order): 1.20 1.08 1.34 1.09 1.31 1.40 1.22 1.24 1.37 1.26 1.10
+  head2 sorted: 3.05 4.12 4.39 4.47 4.49 4.55 4.73 5.09 5.30 5.49 5.61
+  head2 load after each (same order): 1.37 1.22 1.10 1.31 1.09 1.40 1.28 1.08 1.19 1.24 1.26
+  head highest 5.90; /3 = 1.97; over limit: head 3/11, head2 5/11, before 5/11, old 2/11, main 2/11
+  head: ratio median 4.51 (3.30-5.90) CPU ms 126.7 (120.1-143.7) evals [30] steps [103968] objective 9124.553009
+  head2: ratio median 4.55 (3.05-5.61) CPU ms 135.3 (122.1-155.4) evals [30] steps [103968] objective 9124.553009
+  before: ratio median 4.55 (2.57-6.02) CPU ms 132.4 (121.4-170.1) evals [30] steps [103968] objective 9124.553009
+  old: ratio median 3.90 (2.13-4.70) CPU ms 95.7 (89.0-129.4) evals [30] steps [103968] objective 9179.347750
+  main: ratio median 3.58 (1.84-4.77) CPU ms 95.6 (90.1-175.2) evals [30] steps [103968] objective 9179.347750

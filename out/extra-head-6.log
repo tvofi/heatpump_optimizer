@@ -1,0 +1,3 @@
+
+=== Stress and economics ===
+JSON {"arch": "Haswell", "scen": {"summer/1z/space/valve": {"ratio": 4.393912111642518, "cpu_ms": 120.0727789999998, "unit_ms": 27.327078000000004, "ref_ms": 27.991009999999818, "evals": 30, "steps": 103968, "objective": 9124.553008550336, "recorded": 1.54, "limit": 4.62}}}

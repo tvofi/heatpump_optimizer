@@ -1,6 +1,6 @@
 import glob, json, os, statistics as st
 B = os.path.expanduser("~/brc")
-names = ["head", "head2", "pbase", "patched", "old", "main"]
+names = ["head", "head2", "before", "old", "main"]
 data = {n: [json.loads(next(l for l in open(f"{B}/run-{n}-{i}.log") if l.startswith("JSON "))[5:]) for i in range(1, 12)] for n in names}
 med = st.median
 def f(v): return f"{med(v):.1f} ({min(v):.1f}-{max(v):.1f})"
