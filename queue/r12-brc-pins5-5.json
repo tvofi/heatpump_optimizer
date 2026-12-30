@@ -1,0 +1,14 @@
+{
+  "id": "r12-brc-pins5-5",
+  "role": "ci-runner",
+  "model": "flash",
+  "topic": "R12-BRC-PINS5-SHARD-5OF6",
+  "pr": null,
+  "head": "5870f5178e",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/r12-brc-pins5-5.md",
+  "return_refs": [
+    "refs/heads/probe/pre-t-brc-pins5-5"
+  ],
+  "created_at": "2026-12-30T22:30:05Z"
+}
