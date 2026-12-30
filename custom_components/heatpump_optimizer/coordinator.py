@@ -236,6 +236,7 @@ from .accuracy import (
     heat_loss_refit,
     utc_elapsed_seconds,
 )
+from .arbiter_record import LIVE_KEYS, live_state
 from .comfort_learning import ComfortLearner, OverrideEvent
 from .defrost import DefrostDerate, DefrostWindow, in_frost_band
 from . import worker_pipe
@@ -3231,13 +3232,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         ctx = _ctx_of(self)
         st = ctx._current_state
         if st is not None:
-            rdr = _live_reader(self)
-            buf, dhw = rdr.read(CONF_BUFFER_TANK_TEMP_ENTITY).ok_value, rdr.read(CONF_DHW_TEMP_ENTITY).ok_value
-            if ctx._thermal_params.combi_tank_active:
-                buf = dhw = buf if buf is not None else dhw
-            room_r, out_r = rdr.read(CONF_INDOOR_TEMP_ENTITY), rdr.read(CONF_OUTDOOR_TEMP_ENTITY)
-            live: dict[str, Any] = {f: v for f, v in (("dhw_temperature", dhw), ("buffer_tank_temperature", buf), ("room_temperature", room_r.value if room_r.ok else None), ("outdoor_temperature", out_r.value if out_r.ok else None)) if v is not None}
-            st = replace(st, **live) if live else st
+            combi, seen = ctx._thermal_params.combi_tank_active, [self.hass.states.get(ctx._config.get(key) or "") for key in LIVE_KEYS]
+            st = pump_arbiter.state_for(self).live.read((dt_util.utcnow().replace(second=0, microsecond=0), dict(vars(st)), combi, seen), lambda: live_state(st, _live_reader(self), combi))
         return pump_arbiter.ArbiterInputs(
             hass=self.hass, entry=self.entry, config=ctx._config, mode=self._mode, plan=self._optimization_result, plan_stale=self._plan_is_stale(),
             entry_released=self._entry_released, state=st, thermal=self._thermal_model, params=ctx._thermal_params, action=self._current_action,
