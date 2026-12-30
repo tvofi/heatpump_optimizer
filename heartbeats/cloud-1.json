@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-30T18:11:33Z",
+  "updated_at": "2026-12-30T18:21:10Z",
   "state": "polling",
   "max_slots": 3,
   "free_slots": 1,
@@ -8,7 +8,7 @@
     "r12-cloud-brc-ckpt2",
     "r12-cloud-brc-f3456"
   ],
-  "load_avg": "5.35",
-  "mem_free_mb": 14320,
-  "note": "r12-cloud-brc-small-rad done; 2/3 active: r12-cloud-brc-ckpt2, r12-cloud-brc-f3456"
+  "load_avg": "5.70",
+  "mem_free_mb": 14175,
+  "note": "2/3 active: r12-cloud-brc-ckpt2, r12-cloud-brc-f3456"
 }
