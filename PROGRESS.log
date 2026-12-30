@@ -1,2 +1,3 @@
 1798632398 INIT r12-ciproxy-brc-820242c6-gate2
 1798632412 HB alive
+1798632536 CKPT unshallow and checkout of 820242c6 started in the background; plan from whole.py list follows snapshot 6d4a49660b3e
