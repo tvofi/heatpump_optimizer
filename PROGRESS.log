@@ -7,3 +7,4 @@
 1798645182 HB alive
 1798645226 HB waits for done-ciproxy-brc
 1798645407 CKPT whole.py run ended VERDICT: FAIL (no RESULT published to ciproxy/ciproxy-brc-f24cf262-open); rc=1 for features_surface, features_model, config_flow_steps, guard_pins; features_dhw rc=0; reading the failure reasons snapshot 5f6c95d766e5
+1798645416 HB waits for done-never-appears
