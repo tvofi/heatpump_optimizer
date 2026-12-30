@@ -1,0 +1,47 @@
+Timeout (0:00:50)!
+Thread 0x00007f6041bbd740 [python3] (most recent call first):
+  File "w/prev/custom_components/heatpump_optimizer/zone_physics.py", line 481 in _run_span
+  File "w/prev/custom_components/heatpump_optimizer/zone_physics.py", line 632 in simulate_nzone
+  File "w/prev/custom_components/heatpump_optimizer/thermal_model.py", line 3516 in simulate_trajectory_batch
+  File "r/harness/solves.py", line 13 in sim
+  File "w/prev/custom_components/heatpump_optimizer/optimizer.py", line 5290 in objective_batch
+  File "w/prev/custom_components/heatpump_optimizer/optimizer.py", line 1327 in centred
+  File "w/prev/custom_components/heatpump_optimizer/fd_gradient.py", line 101 in batch_fd_gradient
+  File "w/prev/custom_components/heatpump_optimizer/optimizer.py", line 1331 in value_and_gradient
+  File "w/prev/custom_components/heatpump_optimizer/optimizer.py", line 1457 in fun
+  File "/opt/hpo/venv-ci/lib/python3.14/site-packages/scipy/optimize/_optimize.py", line 74 in _compute_if_needed
+  File "/opt/hpo/venv-ci/lib/python3.14/site-packages/scipy/optimize/_optimize.py", line 80 in __call__
+  File "/opt/hpo/venv-ci/lib/python3.14/site-packages/scipy/_lib/_util.py", line 544 in __call__
+  File "/opt/hpo/venv-ci/lib/python3.14/site-packages/scipy/optimize/_differentiable_functions.py", line 362 in _update_fun
+  File "/opt/hpo/venv-ci/lib/python3.14/site-packages/scipy/optimize/_differentiable_functions.py", line 412 in fun_and_grad
+  File "/opt/hpo/venv-ci/lib/python3.14/site-packages/scipy/optimize/_lbfgsb_py.py", line 420 in _minimize_lbfgsb
+  File "/opt/hpo/venv-ci/lib/python3.14/site-packages/scipy/optimize/_minimize.py", line 784 in minimize
+  File "w/prev/custom_components/heatpump_optimizer/optimizer.py", line 1282 in _scoped_minimize
+  File "w/prev/custom_components/heatpump_optimizer/fd_gradient.py", line 42 in run_once
+  File "w/prev/custom_components/heatpump_optimizer/optimizer.py", line 1390 in _lbfgsb_run
+  File "w/prev/custom_components/heatpump_optimizer/optimizer.py", line 1559 in run
+  File "w/prev/custom_components/heatpump_optimizer/optimizer.py", line 1668 in descend
+  File "w/prev/custom_components/heatpump_optimizer/lockstep.py", line 168 in run_together
+  File "w/prev/custom_components/heatpump_optimizer/lockstep.py", line 298 in run_sequentially
+  File "w/prev/custom_components/heatpump_optimizer/optimizer.py", line 1675 in _multi_start_minimize
+  File "w/prev/custom_components/heatpump_optimizer/optimizer.py", line 268 in _descend
+  File "w/prev/custom_components/heatpump_optimizer/optimizer.py", line 303 in descend
+  File "w/prev/custom_components/heatpump_optimizer/optimizer.py", line 307 in _relaxed_plans
+  File "w/prev/custom_components/heatpump_optimizer/optimizer.py", line 4896 in _solve_space
+  File "w/prev/custom_components/heatpump_optimizer/optimizer.py", line 5489 in solve_space
+  File "w/prev/custom_components/heatpump_optimizer/optimizer.py", line 5511 in arm_through
+  File "w/prev/custom_components/heatpump_optimizer/optimizer.py", line 1764 in <lambda>
+  File "w/prev/custom_components/heatpump_optimizer/work.py", line 132 in as_arm
+  File "w/prev/custom_components/heatpump_optimizer/optimizer.py", line 1764 in _lowest_arm
+  File "w/prev/custom_components/heatpump_optimizer/optimizer.py", line 5529 in _solve_with_dhw
+  File "w/prev/custom_components/heatpump_optimizer/optimizer.py", line 5458 in <lambda>
+  File "w/prev/custom_components/heatpump_optimizer/optimizer.py", line 3482 in _framed
+  File "w/prev/custom_components/heatpump_optimizer/optimizer.py", line 5458 in _optimize_with_dhw
+  File "w/prev/custom_components/heatpump_optimizer/optimizer.py", line 4547 in _solve
+  File "w/prev/custom_components/heatpump_optimizer/optimizer.py", line 4554 in optimize
+  File "r/harness/solves.py", line 41 in solve
+  File "r/harness/solves.py", line 50 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 98 in _run_module_code
+  File "<frozen runpy>", line 294 in run_path
+  File "<string>", line 2 in <module>

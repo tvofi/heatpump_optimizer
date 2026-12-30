@@ -1,0 +1,20 @@
+{"i": 14, "tag": "first", "dig": "c3bc4c674bd9", "obj": 4.941578967942546, "breach": 787.1362874460414, "cost": 1.0616326345890639, "steps": 52896, "status": "optimal"}
+{"i": 14, "tag": "again", "dig": "c3bc4c674bd9", "obj": 4.941578967942546, "breach": 787.1362874460414, "cost": 1.0616326345890639, "steps": 52896, "status": "optimal"}
+{"i": 14, "tag": "tank and weather", "dig": "6d45d0678716", "obj": 55.77515108128371, "breach": 29440.764222562586, "cost": 23.60373072597342, "steps": 62160, "status": "optimal"}
+{"i": 14, "tag": "other house", "dig": "c8b277e339b9", "obj": 5.584010613268465, "breach": 3120.3214210400242, "cost": 1.850391390221644, "steps": 55416, "status": "optimal"}
+{"i": 14, "tag": "first house again", "dig": "3c74bb233d19", "obj": 3.730786549368883, "breach": 0.0, "cost": -2.0499015699781884, "steps": 53448, "status": "optimal"}
+{"i": 15, "tag": "first", "dig": "3862f37283f6", "obj": 60.54706182511099, "breach": 1105.140885385071, "cost": 37.00941542440619, "steps": 277248, "status": "optimal"}
+{"i": 15, "tag": "again", "dig": "3862f37283f6", "obj": 60.54706182511099, "breach": 1105.140885385071, "cost": 37.00941542440619, "steps": 277248, "status": "optimal"}
+{"i": 15, "tag": "tank and weather", "dig": "371c37d4bba4", "obj": 72.8908127985269, "breach": 0.0, "cost": 48.17647898571113, "steps": 331584, "status": "optimal"}
+{"i": 15, "tag": "other house", "dig": "0117e44469b0", "obj": 24.83954379216215, "breach": 0.0, "cost": 22.481493526229478, "steps": 36216, "status": "optimal"}
+{"i": 15, "tag": "first house again", "dig": "7980f33c03a2", "obj": 60.14354808122922, "breach": 0.0, "cost": 36.75825531601498, "steps": 252192, "status": "optimal"}
+{"i": 16, "tag": "first", "dig": "7ceeff0433fd", "obj": 149.4397635252682, "breach": 755.9972244092335, "cost": 107.00565699709179, "steps": 9087744, "status": "optimal"}
+{"i": 16, "tag": "again", "dig": "7ceeff0433fd", "obj": 149.4397635252682, "breach": 755.9972244092335, "cost": 107.00565699709179, "steps": 9087744, "status": "optimal"}
+{"i": 16, "tag": "tank and weather", "dig": "501d6ff6845e", "obj": 29.931248043053504, "breach": 0.0, "cost": 23.864685809836367, "steps": 9456000, "status": "optimal"}
+{"i": 16, "tag": "other house", "dig": "393f84c144a0", "obj": 73.1328050199935, "breach": 0.0, "cost": 50.93686583306611, "steps": 1833936, "status": "optimal"}
+{"i": 16, "tag": "first house again", "dig": "0f42a4fe70ac", "obj": 160.49440818639812, "breach": 0.0, "cost": 109.00418048171935, "steps": 8671872, "status": "optimal"}
+{"i": 17, "tag": "first", "dig": "c8e0fce0fe9f", "obj": 26.000881189353937, "breach": 0.0, "cost": 11.230424650319716, "steps": 228768, "status": "optimal"}
+{"i": 17, "tag": "again", "dig": "c8e0fce0fe9f", "obj": 26.000881189353937, "breach": 0.0, "cost": 11.230424650319716, "steps": 228768, "status": "optimal"}
+{"i": 17, "tag": "tank and weather", "dig": "5694dfc31b74", "obj": -8.179664259988332, "breach": 0.0, "cost": -3.804232580178215, "steps": 37224, "status": "optimal"}
+{"i": 17, "tag": "other house", "dig": "cf45918602b2", "obj": 25.235793135130372, "breach": 0.0, "cost": 11.430556232013492, "steps": 298392, "status": "optimal"}
+{"i": 17, "tag": "first house again", "dig": "5851279d3a77", "obj": 28.301619109348543, "breach": 0.0, "cost": 11.798940159324744, "steps": 244344, "status": "optimal"}

@@ -1,0 +1,5 @@
+  hold: short 8.790 -> 6.053 kWh-steps 22.60 -> 23.34 changed steps [38, 41, 47, 57, 67]
+build: {'p_max': 'float', 'blocked': 'bool'} plan sum 23.345
+  hold: short 7.115 -> 6.857 kWh-steps 22.57 -> 22.66 changed steps [62, 67]
+build: {'p_max': 'float', 'blocked': 'bool', 'space_demand': 'ndarray'} plan sum 22.661
+{"i": 40, "tag": "first", "dig": "5b618fa8623e", "obj": 89.27562179745914, "breach": 20232.120797621417, "cost": 52.417221581385476, "steps": 3522672, "status": "optimal", "miss": 6.052, "cold": 0.0, "dhw_end": 53.21, "top": 55.88, "least": 0.9, "room": 19.93, "kwh": 59.797, "runs": 12, "cpu": 6.74, "house": "two tanks, layered tank_in_tank, z1, 36h/30, noisy, out None, 300.0 l set 52.0 start 42, pmin 1.5"}

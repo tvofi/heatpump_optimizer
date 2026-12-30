@@ -1,0 +1,2 @@
+cell (21.2, (0.1, 6.0), None) breach=5965.3 missK_sum=0.85 max=0.85 steps=[23] req=55.88 tank=55.03 obj=18.05 cost=8.68 status=optimal dhw_on={15: 3.4, 24: 0.6, 28: 0.6, 29: 0.8, 30: 0.8, 31: 0.8, 32: 0.6, 33: 0.6}
+cell (21.3, (0.1, 6.0), None) breach=5965.3 missK_sum=0.85 max=0.85 steps=[23] req=55.88 tank=55.03 obj=18.09 cost=8.71 status=optimal dhw_on={15: 3.4, 24: 0.6, 28: 0.6, 29: 0.8, 30: 0.8, 31: 0.8, 32: 0.6, 33: 0.6}

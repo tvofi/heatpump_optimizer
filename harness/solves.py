@@ -1,0 +1,57 @@
+"""solves.py LO HI: whole solves of random houses, one optimizer living through changes; one json line a solve. cwd = tree.
+Houses: 1 or 2 zones, no valve / valve / direct slab / two tanks, no hot water, own tank, each combi store, second source, outlet limit; prices, horizons, starts at random.
+MODE=hot: hot water always, one solve a house (part 2). MODE=bits: a life of four solves, digest and evaluations (part 1)."""
+import sys, os, json, time, hashlib
+sys.path[:0]=['tests/hastub','tests','custom_components']
+import numpy as np
+from datetime import datetime
+from profiles import solve_inputs
+import plant_cells as pc
+from heatpump_optimizer import thermal_model as tm, optimizer as om, dhw_planner as dp
+MODE=os.environ.get("MODE","bits"); ONLY=os.environ.get("ONLY")
+cnt=[0]; real=tm.ThermalModel.simulate_trajectory_batch
+def sim(self,initial_state,power_matrix,*a,**k): cnt[0]+=np.asarray(power_matrix).size; return real(self,initial_state,power_matrix,*a,**k)
+tm.ThermalModel.simulate_trajectory_batch=sim
+box={}; rb=dp.DhwPlanner._build_dhw_requirements
+STORES=[None,"tank","tank","layered internal_coil","layered tank_in_tank","layered external_station","layered custom"]
+for t in ([int(x) for x in ONLY.split(",")] if ONLY else range(int(sys.argv[1]),int(sys.argv[2]))):
+    rng=np.random.default_rng([4,t]); U=lambda a,b: float(rng.uniform(a,b)); B=lambda q: rng.random()<q; pick=lambda s: s[int(rng.integers(len(s)))]
+    try:
+        valve=pick(["none","none","manual","direct","two tanks"]); store=pick(STORES[1:] if MODE=="hot" else STORES)
+        if store and store.startswith("layered") and valve in("none",): valve="manual"
+        cfg=dict(two_zone_mode="on" if valve=="direct" or B(.4) else "off",heat_loss_coefficient=U(.08,.25),slab_thermal_mass=U(3,15),room_thermal_mass=U(3,10),buffer_tank_volume=pick([50.,200.,300.,500.,750.]))
+        if valve!="none": cfg["mixing_valve_mode"]="manual"
+        if valve=="direct": cfg["topology_layout"]="valve_upper_direct_slab"
+        if valve=="two tanks": cfg.update(topology_layout="two_tank_4way",wood_furnace_enabled=True,wood_tank_top_entity="sensor.w",buffer_tank_volume=300.)
+        if store: cfg.update(dhw_enabled=True,dhw_tank_volume=pick([80.,150.,200.,300.,500.]),dhw_setpoint=pick([48.,50.,52.,55.,58.]))
+        if store and store!="tank": cfg.update(combi_store="layered",dhw_combi_tank_type=store.split()[1])
+        if valve!="none" and B(.25): cfg["hybrid_source_enabled"]=True
+        if B(.4): cfg["heat_pump_max_outlet_temp"]=pick([50.,55.,60.])
+        if B(.2) and valve=="none": cfg.update(upper_floor_emitter="radiators",lower_floor_emitter="floor")
+        p=tm.ThermalParameters.from_config(cfg); p.min_electrical_power=pick([.5,1.,1.5]); p.max_electrical_power=pick([3.,4.,6.]); p.internal_gains=U(.1,.6)
+        hrs,mins=pick([12,24,36]),pick([15,30]); n=hrs*60//mins; k=n*mins//60
+        def day(n):
+            h=np.arange(n)*mins/60; kind=pick(["step","noisy","flat","neg"]); lo,hi=U(.05,1.),U(1.,6.); cheap=U(2,10)
+            pr={"step":np.where(h%24<cheap,lo,hi),"noisy":U(.3,1)+rng.uniform(0,2,n),"flat":np.full(n,U(.5,3))+1e-3*np.arange(n),"neg":np.where(h%24<cheap,-.2,hi)}[kind]
+            z=np.zeros(n); return kind,dict(prices=pr,outdoor_temps=U(-12,10)+4*np.sin(h/24*2*np.pi),wind_speeds=np.full(n,U(0,6)),precipitation=z,solar_radiation=np.maximum(0,300*np.sin((h-6)/12*np.pi))*B(.5),start_time=datetime(2026,1,15,int(rng.integers(24))))
+        tk=U(38,58); s=tm.ThermalState(room_temperature=U(19.5,22),slab_temperature=U(21,26),upper_floor_temperature=U(19.5,22),lower_floor_temperature=U(19.5,22),buffer_tank_temperature=tk if store and store!="tank" else U(25,45),dhw_temperature=tk,outdoor_temperature=0.,wood_tank_temperature=U(30,65) if valve=="two tanks" else None)
+        kind,w=day(n); house=f"{valve}, {store}, z{2 if p.two_zone_enabled else 1}, {hrs}h/{mins}, {kind}, out {cfg.get('heat_pump_max_outlet_temp')}, {cfg.get('dhw_tank_volume')} l set {cfg.get('dhw_setpoint')} start {tk:.0f}, pmin {p.min_electrical_power}"
+        cyc=pick([0.,.5]); mk=lambda p,hrs: om.HeatPumpOptimizer(tm.ThermalModel(p),om.OptimizationConfig(horizon_hours=hrs,time_step_minutes=mins,cycling_cost=cyc)); o=mk(p,hrs)
+        def solve(tag,o,s,w):
+            cnt[0]=0; c=time.process_time(); r=o.optimize(inputs=solve_inputs(initial_state=s,**w)); c=time.process_time()-c
+            a=[np.asarray(x if x is not None else [],float) for x in(r.power_schedule,r.dhw_power_schedule,r.room_temp_trajectory,r.dhw_temp_trajectory,r.buffer_temp_trajectory)]
+            d=dict(i=t,tag=tag,dig=hashlib.sha256(b"".join(x.tobytes() for x in a)+repr((float(r.objective_value),float(r.dhw_breach_cost or 0))).encode()).hexdigest()[:12],obj=float(r.objective_value),breach=float(r.dhw_breach_cost or 0),cost=float(r.predicted_cost),steps=cnt[0],status=r.status)
+            if MODE=="hot":
+                req=o._dhw_requirement; g=np.maximum(0.,dp.owed_gaps(req,a[3])) if req is not None and len(a[3]) else np.zeros(1)
+                lo_t=np.array([o.config.get_temp_bounds((w["start_time"].hour+i*mins/60)%24)[0] for i in range(len(a[2])-1)])
+                hot=a[1][a[1]>1e-6]
+                d.update(miss=round(float(g.sum()),3),cold=round(float(np.maximum(0,lo_t-a[2][1:]).sum()*mins/60),3),dhw_end=round(float(a[3][-1]),2) if len(a[3]) else 0,top=round(float(a[3].max()),2) if len(a[3]) else 0,least=round(float(hot.min()),3) if len(hot) else 9.,room=round(float(a[2].mean()),3),kwh=round(float((a[0].sum()+a[1].sum())*mins/60),3),runs=int(np.sum(np.diff(np.r_[0,a[1]>1e-6].astype(int))==1)),cpu=round(c,2),house=house)
+            print(json.dumps(d),flush=True)
+        solve("first",o,s,w)
+        if MODE=="bits":
+            solve("again",o,s,w)
+            o.model.params.buffer_tank_volume*=1.6
+            if store: o.model.params.dhw_tank_volume*=1.4
+            _,w2=day(n); solve("tank and weather",o,s,w2)
+            q=tm.ThermalParameters.from_config({**cfg,"heat_loss_coefficient":.3}); solve("other house",mk(q,12),s,{k:(v[:12*60//mins] if isinstance(v,np.ndarray) else v) for k,v in w.items()}); solve("first house again",o,s,w)
+    except Exception as e: print(json.dumps(dict(i=t,err=f"{type(e).__name__} {str(e)[:160]}")),flush=True)
