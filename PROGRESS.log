@@ -5,7 +5,5 @@
 1798649112 HB waits for done-selftail-b
 1798649385 HB waits for done-selftail-b
 1798649497 HB alive
-1798649658 HB waits for done-selftail-b
-1798649669 CKPT RESULT published and read back at ciproxy/ciproxy-g2g1-e6494df9-selftail-b (PART-PASS, 9 of 9 self-test steps rc 0); checking for a next short job snapshot 7e6df3a26f9b
-1798649682 DONE PART-PASS published at ciproxy/ciproxy-g2g1-e6494df9-selftail-b; 9 of 9 self-test steps rc 0; no next job (NO-JOB)
-1798649688 DONE finished
+1798649533 INIT r12-merge-1
+1798649752 CKPT whole.py run started detached at e6494df9; plan written snapshot 3426e1f65f33
