@@ -728,6 +728,9 @@
     "process_worker_timeout": {
       "message": "Optimointityöntekijä ei vastannut {minutes} minuutin kuluessa ja se käynnistettiin uudelleen; viimeisin suunnitelma pysyy voimassa"
     },
+    "process_worker_killed": {
+      "message": "Käyttöjärjestelmä pysäytti optimointityöntekijän, todennäköisesti muistin loppumisen vuoksi, ja se käynnistyy uudelleen seuraavalla kierroksella; viimeisin suunnitelma pysyy voimassa"
+    },
     "process_worker_unusable": {
       "message": "Optimointityöntekijä epäonnistui {cycles} peräkkäisellä kierroksella; viimeisin suunnitelma pysyy voimassa"
     },

@@ -728,6 +728,9 @@
     "process_worker_timeout": {
       "message": "The optimization worker gave no answer within {minutes} minutes and was restarted; the last plan stays in effect"
     },
+    "process_worker_killed": {
+      "message": "The optimization worker was stopped by the operating system, likely out of memory, and will restart next cycle; the last plan stays in effect"
+    },
     "process_worker_unusable": {
       "message": "The optimization worker failed for {cycles} consecutive cycles; the last plan stays in effect"
     },

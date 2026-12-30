@@ -728,6 +728,9 @@
     "process_worker_timeout": {
       "message": "Optimeringsarbejderen svarede ikke inden for {minutes} minutter og blev genstartet; den seneste plan forbliver gældende"
     },
+    "process_worker_killed": {
+      "message": "Optimeringsarbejderen blev stoppet af operativsystemet, sandsynligvis på grund af manglende hukommelse, og genstartes i næste cyklus; den seneste plan forbliver gældende"
+    },
     "process_worker_unusable": {
       "message": "Optimeringsarbejderen mislykkedes i {cycles} cyklusser i træk; den seneste plan forbliver gældende"
     },

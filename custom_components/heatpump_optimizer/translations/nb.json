@@ -728,6 +728,9 @@
     "process_worker_timeout": {
       "message": "Optimaliseringsarbeideren ga ikke svar innen {minutes} minutter og ble startet på nytt; den siste planen gjelder fortsatt"
     },
+    "process_worker_killed": {
+      "message": "Optimaliseringsarbeideren ble stoppet av operativsystemet, sannsynligvis på grunn av lite minne, og starter på nytt neste syklus; den siste planen gjelder fortsatt"
+    },
     "process_worker_unusable": {
       "message": "Optimaliseringsarbeideren feilet i {cycles} sykluser på rad; den siste planen gjelder fortsatt"
     },

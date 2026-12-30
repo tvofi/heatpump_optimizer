@@ -728,6 +728,9 @@
     "process_worker_timeout": {
       "message": "Der Optimierungs-Worker hat innerhalb von {minutes} Minuten nicht geantwortet und wurde neu gestartet; der letzte Plan bleibt in Kraft"
     },
+    "process_worker_killed": {
+      "message": "Der Optimierungs-Worker wurde vom Betriebssystem beendet, wahrscheinlich wegen Speichermangels, und startet im nächsten Zyklus neu; der letzte Plan bleibt in Kraft"
+    },
     "process_worker_unusable": {
       "message": "Der Optimierungs-Worker ist in {cycles} aufeinanderfolgenden Zyklen fehlgeschlagen; der letzte Plan bleibt in Kraft"
     },

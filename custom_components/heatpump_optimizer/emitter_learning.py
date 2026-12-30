@@ -27,12 +27,13 @@ import numpy as np
 from . import mixing_valve, slab_seed
 from .const import (
     CONF_BUFFER_TANK_TEMP_ENTITY, CONF_HOUSE_SUPPLY_TEMP_ENTITY, CONF_INDOOR_TEMP_ENTITY,
-    CONF_LOWER_FLOOR_TEMP_ENTITY, CONF_SPACE_PUMP_ENTITY,
+    CONF_LOWER_FLOOR_TEMP_ENTITY,
     CONF_VALVE_OUTLET_TEMP_ENTITY, CONF_WOOD_TANK_BOTTOM_ENTITY, CONF_WOOD_TANK_TOP_ENTITY,
 )
 from .emitters import (
     EMITTER_FLOOR, EMITTER_RADIATORS, LAWS, buffer_capacity,
-    emitter_ends, floor_slabs, heat_shares, nzone_first_ua, steepening, zone_entries, zone_ids,
+    emitter_ends, evidence_stay, floor_slabs, heat_shares, nzone_first_ua, steepening,
+    zone_conductances, zone_entries, zone_ids,
 )
 from .external_heat import wood_surplus_k
 from .valve_store import buffer_loss_kw
@@ -393,9 +394,7 @@ def _read_zone_vectors(
     else:
         rooms = (state.room_temperature if reader.read(CONF_INDOOR_TEMP_ENTITY).ok else None,)
         calls, moves = (None,), ("house" not in params.still_fans,)
-    pump_read = reader.read_bool(CONF_SPACE_PUMP_ENTITY) if cfg.space_circulation_pump_entity else None
-    stopped = slab_seed.loop_stopped(reader) or (pump_read is not None and pump_read.ok and pump_read.flag is False)
-    return rooms, calls, tuple(False for _ in moves) if stopped else moves
+    return rooms, calls, tuple(False for _ in moves) if slab_seed.loop_stopped(reader) else moves
 
 
 def _read_outlet(reader: Any) -> tuple[Any, bool]:
@@ -481,6 +480,19 @@ def _step_units(specs: tuple[ZoneSpec, ...], s: Sample, nodes: list[float], open
         rad_kw += rk
         rad_xw += xw
     return unit, rad_xw, rad_kw
+
+
+def _skip_unmetered_store(lr: EmitterLearner, s: Sample) -> bool:
+    """Drop the open store window when pump heat is unmetered or pump-off is unconfirmed."""
+    if s.has_heat_meter or (not s.pump_on and s.pump_heat_kw is not None):
+        return False
+    lr._store_win = None
+    if lr.count == 0 and not any(lr.zone_counts) and not lr.states_disagree:
+        if not s.pump_on:
+            lr.reason = "no_pump_heat"
+        elif lr.reason != "no_pump_heat":
+            lr.reason = "collecting"
+    return True
 
 
 def _void_learner(lr: EmitterLearner, why: str) -> bool:
@@ -615,7 +627,35 @@ def _load_learner(lr: EmitterLearner, raw: Any, p: ThermalParameters, raw_eviden
         lr._sync_specs(specs)
 
 
-def _zone_diag_row(lr: EmitterLearner, k: int, spec: ZoneSpec, sd: float) -> dict[str, Any]:
+def _plan_stay_reason(p: ThermalParameters) -> str | None:
+    """Why the plan keeps the nameplate conductance instead of learned emitter strength, or None."""
+    stay = evidence_stay(p)
+    if stay != "zone_groups":
+        return stay
+    if p.dhw_combi_tank_enabled:
+        return "combi"
+    return "second_source" if p.second_source else None
+
+
+def _stay_diag_row(
+    lr: EmitterLearner, k: int, spec: ZoneSpec, sd: float, stay: str, plan_ua: float | None,
+) -> dict[str, Any]:
+    val = spec.first_total if plan_ua is None else plan_ua
+    return {
+        "zone_id": spec.zone_id, "scale": 1.0, "value": round(float(val), 4),
+        "first_value": round(float(spec.first_total), 4), "uncertainty": round(float(sd), 4),
+        "source": "nameplate", "count": int(lr.count), "zone_count": int(lr.zone_counts[k]),
+        "reason": stay, "help": None,
+        "learned_up_to_c": round(PUBLISH_ROOM_C + lr.excess_max, 1) if lr.excess_max > 0.0 else None,
+    }
+
+
+def _zone_diag_row(
+    lr: EmitterLearner, k: int, spec: ZoneSpec, sd: float,
+    stay: str | None = None, plan_ua: float | None = None,
+) -> dict[str, Any]:
+    if stay is not None:
+        return _stay_diag_row(lr, k, spec, sd, stay, plan_ua)
     has_learned = lr.count > 0 or lr.zone_counts[k] > 0
     help_hint: str | None = None
     if lr.states_disagree:
@@ -642,14 +682,19 @@ def _zone_diag_row(lr: EmitterLearner, k: int, spec: ZoneSpec, sd: float) -> dic
 
 def _diagnostics_view(lr: EmitterLearner, p: ThermalParameters) -> dict[str, Any]:
     lr.ensure_specs(p)
-    rows = [_zone_diag_row(lr, k, sp, sd) for k, (sp, sd) in enumerate(zip(lr._specs, lr.rel_uncertainties()))]
+    stay = _plan_stay_reason(p)
+    plan_uas = zone_conductances(p) if stay is not None else ()
+    rows = [
+        _zone_diag_row(lr, k, sp, sd, stay, plan_uas[k] if k < len(plan_uas) else None)
+        for k, (sp, sd) in enumerate(zip(lr._specs, lr.rel_uncertainties()))
+    ]
     outputs = {f"{int(w)}c": {"kw": round(kw, 4), "rel_sd": round(sd, 4)} for w in PUBLISH_WATER_C for kw, sd in (lr.output_at(w),)}
     disagree = (
         {"on_mean": round(sum(lr.on_residuals) / len(lr.on_residuals), 4), "off_mean": round(sum(lr.off_residuals) / len(lr.off_residuals), 4)}
         if lr.states_disagree and lr.on_residuals and lr.off_residuals else None
     )
     return {
-        "zones": rows, "stands_still": lr.reason, "windows": int(lr.count),
+        "zones": rows, "stands_still": stay or lr.reason, "windows": int(lr.count),
         "excess_avg_k": round(lr.excess_avg_k, 2), "excess_max_k": round(lr.excess_max, 2),
         "learned_up_to_c": round(PUBLISH_ROOM_C + lr.excess_max, 1) if lr.excess_max > 0.0 else None,
         "outputs_at_c": outputs, "states_disagree": disagree,
@@ -748,15 +793,20 @@ class EmitterLearner:
     def _commit_store_window(self, s: Sample, w: _StoreWindow, el: float, drawn: float) -> bool:
         assert s.tank_c is not None
         self._store_win = _StoreWindow(s.hour, s.tank_c, np.zeros(len(w.unit_kwh), dtype=float))
-        self._record_state_residual(w, drawn)
         if self.states_disagree:
+            self._record_state_residual(w, drawn)
             return False
+        prev_scales = self.scales.copy()
         self._fade(s.hour)
         h_vec = w.unit_kwh
         var = STORE_CORR_FACTOR * ((STORE_ERR_BASE_KWH + STORE_ERR_DRAW_FRAC * drawn) ** 2)
         self.A = self.A + np.outer(h_vec, h_vec) / var
         self.B = self.B + h_vec * drawn / var
         self.scales = solve_bounded(self.A, self.B)
+        if np.any(np.abs(self.scales - prev_scales) > 0.15 * np.maximum(prev_scales, 1e-6)):
+            self.on_residuals.clear()
+            self.off_residuals.clear()
+        self._record_state_residual(w, drawn)
         self.count += 1
         self._draw_kw = drawn / el
         self.excess_sum += w.rad_excess_num
@@ -848,10 +898,7 @@ class EmitterLearner:
         nodes = _carry_slabs(self, specs, s, dt_h, open_parts)
         unit_kw, rad_xw, rad_kw = _step_units(specs, s, nodes, open_parts)
         closed = self._step_day(specs, s, dt_h, unit_kw, nodes) if not s.room_frozen else self._drop_day()
-        if (s.pump_on and not s.has_heat_meter) or (s.pump_heat_kw is None and s.pump_on):
-            self._store_win = None
-            if self.count == 0 and not any(self.zone_counts):
-                self.reason = "collecting"
+        if _skip_unmetered_store(self, s):
             return closed
         closed |= self._step_store(s, dt_h, unit_kw, rad_xw, rad_kw)
         self._update_reason()
