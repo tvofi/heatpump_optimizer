@@ -1,0 +1,16 @@
+cand2	{"kind": "layered", "zones": 1, "climate": "winter_cold", "prices": "winter_typical", "arm": "asis", "solve_min": 60, "trace": "SCRATCH/logs/cand2-asis-layered-1-winter_cold-winter_typical.npy"}
+cand2	{"kind": "uniform", "zones": 1, "climate": "winter_cold", "prices": "winter_typical", "arm": "asis", "solve_min": 60, "trace": "SCRATCH/logs/cand2-asis-uniform-1-winter_cold-winter_typical.npy"}
+cand2	{"kind": "tit", "zones": 1, "climate": "winter_cold", "prices": "winter_typical", "arm": "asis", "solve_min": 60, "trace": "SCRATCH/logs/cand2-asis-tit-1-winter_cold-winter_typical.npy"}
+cand2	{"kind": "separate", "zones": 1, "climate": "winter_cold", "prices": "winter_typical", "arm": "asis", "solve_min": 60, "trace": "SCRATCH/logs/cand2-asis-separate-1-winter_cold-winter_typical.npy"}
+cand2	{"kind": "layered", "zones": 1, "climate": "winter_cold", "prices": "flat", "arm": "asis", "solve_min": 60, "trace": "SCRATCH/logs/cand2-asis-layered-1-winter_cold-flat.npy"}
+cand2	{"kind": "uniform", "zones": 1, "climate": "winter_cold", "prices": "flat", "arm": "asis", "solve_min": 60, "trace": "SCRATCH/logs/cand2-asis-uniform-1-winter_cold-flat.npy"}
+cand2	{"kind": "tit", "zones": 1, "climate": "winter_cold", "prices": "flat", "arm": "asis", "solve_min": 60, "trace": "SCRATCH/logs/cand2-asis-tit-1-winter_cold-flat.npy"}
+cand2	{"kind": "separate", "zones": 1, "climate": "winter_cold", "prices": "flat", "arm": "asis", "solve_min": 60, "trace": "SCRATCH/logs/cand2-asis-separate-1-winter_cold-flat.npy"}
+cand2	{"kind": "layered", "zones": 1, "climate": "winter_mild", "prices": "winter_typical", "arm": "asis", "solve_min": 60, "trace": "SCRATCH/logs/cand2-asis-layered-1-winter_mild-winter_typical.npy"}
+cand2	{"kind": "uniform", "zones": 1, "climate": "winter_mild", "prices": "winter_typical", "arm": "asis", "solve_min": 60, "trace": "SCRATCH/logs/cand2-asis-uniform-1-winter_mild-winter_typical.npy"}
+cand2	{"kind": "tit", "zones": 1, "climate": "winter_mild", "prices": "winter_typical", "arm": "asis", "solve_min": 60, "trace": "SCRATCH/logs/cand2-asis-tit-1-winter_mild-winter_typical.npy"}
+cand2	{"kind": "separate", "zones": 1, "climate": "winter_mild", "prices": "winter_typical", "arm": "asis", "solve_min": 60, "trace": "SCRATCH/logs/cand2-asis-separate-1-winter_mild-winter_typical.npy"}
+cand2	{"kind": "layered", "zones": 1, "climate": "winter_mild", "prices": "flat", "arm": "asis", "solve_min": 60, "trace": "SCRATCH/logs/cand2-asis-layered-1-winter_mild-flat.npy"}
+cand2	{"kind": "uniform", "zones": 1, "climate": "winter_mild", "prices": "flat", "arm": "asis", "solve_min": 60, "trace": "SCRATCH/logs/cand2-asis-uniform-1-winter_mild-flat.npy"}
+cand2	{"kind": "tit", "zones": 1, "climate": "winter_mild", "prices": "flat", "arm": "asis", "solve_min": 60, "trace": "SCRATCH/logs/cand2-asis-tit-1-winter_mild-flat.npy"}
+cand2	{"kind": "separate", "zones": 1, "climate": "winter_mild", "prices": "flat", "arm": "asis", "solve_min": 60, "trace": "SCRATCH/logs/cand2-asis-separate-1-winter_mild-flat.npy"}
