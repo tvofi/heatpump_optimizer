@@ -3,3 +3,4 @@
 1798650375 CKPT setup done: head e6494df9 checked out, whole.py fetched snapshot 6b0044f5072d
 1798650395 HB waits for done-ciproxy-g2g1-e6494df9-nc
 1798650437 CKPT DONE ciproxy-g2g1-e6494df9-nc published: PART-PASS, no-copies rc=0 snapshot cf99046ad0cb
+1798650442 DONE finished: no-copies rc=0, PART-PASS published
