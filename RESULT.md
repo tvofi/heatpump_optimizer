@@ -26,4 +26,4 @@ GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/harness_headers.py rc=0 (17
     | FAIL: plan payload /tmp/plandata-456ec4289a59.json not found — run tests/plan_view.py first
 NOTE the plan names no closures, no coverage, no stress, no mutation: ask another record or GitHub for these
 REASON: GOLDEN_MODE=drift GOLDEN_REF="$PINNED" node tests/card.mjs rc=1: FAIL: plan payload /tmp/plandata-456ec4289a59.json not found — run tests/plan_view.py first
-VERDICT: INCOMPLETE
+VERDICT: FAIL
