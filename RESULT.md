@@ -56,7 +56,7 @@ self-test selftest-wiring rc=0 (96 s, logs/047.log)
 self-test review-strength-enumerator rc=0 (12 s, logs/048.log)
 self-test critical-path-and-flow rc=0 (3 s, logs/049.log)
 self-test dora-keys rc=0 (4 s, logs/050.log)
-self-test governance-cost: NOT RUN
+self-test governance-cost rc=0 (6 s, logs/051.log)
 self-test body-patch: NOT RUN
 self-test regret-oracle: NOT RUN
 self-test self-tests-outside-seat: NOT RUN
