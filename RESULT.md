@@ -9,4 +9,4 @@ mutation rc=0 (722 s, logs/000.log)
 mutation rc=0 (1 of 1 steps)
 
 NOTE the plan names no closures, no coverage, no stress: ask another record or GitHub for these
-VERDICT: INCOMPLETE
+VERDICT: PART-PASS ciproxy-g2g1-a5b49561-mut, the plan lacks run.sh, structure, class_ratchet, policy_lint, no-copies, fold_ledger, @wave, @selftests
