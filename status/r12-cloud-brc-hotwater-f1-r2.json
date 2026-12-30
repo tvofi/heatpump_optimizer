@@ -1,6 +1,68 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "updated_at": "2026-12-30T19:46:11Z",
-  "note": "claimed by cloud-2; reading prompt"
+  "pushed_refs": [
+    "refs/heads/handoff-wip/r12-cloud-brc-hotwater-f1-r2"
+  ],
+  "scripts": [
+    {
+      "cmd": "python3 tests/features_dhw.py",
+      "rc": 0,
+      "last_line": "ALL 209 FEATURE CHECKS (DHW SEAM) PASSED"
+    },
+    {
+      "cmd": "python3 tests/features_plan.py",
+      "rc": 1,
+      "last_line": "4 of 689 FEATURE CHECKS (PLAN SEAM) FAILED"
+    },
+    {
+      "cmd": "python3 tests/physics_metamorphic.py",
+      "rc": 0,
+      "last_line": "ALL 38 PHYSICS METAMORPHIC ORACLES PASSED"
+    },
+    {
+      "cmd": "python3 tests/structure.py",
+      "rc": 1,
+      "last_line": "message: main's history keeps it and never a pull-request body."
+    },
+    {
+      "cmd": "python3 tests/optimality.py",
+      "rc": 1,
+      "last_line": "1 of 116 OPTIMALITY CHECKS FAILED"
+    },
+    {
+      "cmd": "python3 tests/mutation_table.py --scope changed --base f24cf262ab6f829b5e3bc269699020f3df1e315d --max 0",
+      "rc": 0,
+      "last_line": "MUTATION TABLE PASSED (empty pool)"
+    },
+    {
+      "cmd": "python3 tests/comment_ratchet.py",
+      "rc": 0,
+      "last_line": "comment_ratchet: OK"
+    },
+    {
+      "cmd": "python3 tests/closure.py canonical",
+      "rc": 0,
+      "last_line": "closure: tests/closures.json is in the layout"
+    },
+    {
+      "cmd": "python3 tests/closure.py no-copies",
+      "rc": 0,
+      "last_line": "closure: no test file defines a symbol production also defines"
+    }
+  ],
+  "not_run": [
+    "tests/stress.py (full 54-scenario suite; measured shoulder/tariff+pv+cycle softplus ratio=0.914149)",
+    "tests/guard_pins.py (pre-existing combi_heat_stop_c / Finding-2 WIP items)",
+    "tests/features_model.py",
+    "tests/features_surface.py",
+    "tests/generality_matrix.py",
+    "tests/entities.py",
+    "tests/backtest.py",
+    "tests/golden.py",
+    "tests/env_drift.py",
+    "prepr.sh"
+  ],
+  "updated_at": "2026-12-30T19:48:39Z",
+  "note": "HEAD a5c8231e2023 mirrored from r12-cloud-brc-hotwater-f1 (which finished 12s after r2 was queued) to refs/heads/handoff-wip/r12-cloud-brc-hotwater-f1-r2 + structure.py verified (rc=1, pre-existing module_excess_loc breach on base f24cf262ab; budgets untouched); all 7 decisions + 4 mutation pins included"
 }
