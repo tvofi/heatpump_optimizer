@@ -5,6 +5,8 @@
     python3 -I tools/audit/seat/hooks/liveness.py --check-lease [FILE] [--name N]
         [--owner-session S --end-time T --sign-of-effect E]
         [--pinned-head H] [--live-head L | --head-ref R] [--repo DIR] [--now EPOCH]
+        [--register OUT]
+    python3 -I tools/audit/seat/hooks/liveness.py --watch-lease REGISTERED --pid PARENT
     python3 -I tools/audit/seat/hooks/liveness.py --check-leases [--state DIR] [--now EPOCH]
     python3 -I tools/audit/seat/hooks/liveness.py --self-test
 
@@ -53,6 +55,9 @@ it prints nothing and exits 0, so it can sit in a user's settings everywhere.
 It never fails the session: an unreadable input prints UNREADABLE for that part.
 The --check-lease and --check-leases modes run without orch-checkout: rc 0 valid,
 rc 1 ended (expired or head moved), rc 2 refused (missing, malformed or unreadable).
+--check-lease --register OUT also writes a valid lease to OUT, where --check-leases and
+--watch-lease read it; a lease FILE is read there again each time, so its owner renews in it.
+--watch-lease runs as a child of the loop and ends it (`watch_lease` states when).
 """
 from __future__ import annotations
 
@@ -181,10 +186,16 @@ def restart_beatd(state: Path, repo: str) -> str:
         return f"auto-restart FAILED beatd: {type(e).__name__}"
 
 
-LEASE_HEX_RE = re.compile(r"^[0-9a-f]{7,40}$")
 LEASE_NUM_RE = re.compile(r"^-?\d+(?:\.\d+)?$")
 MAX_LEASE_SECONDS = 30 * 86400
 SLEEP_GAP_S = 60.0
+WATCH_POLL_S = 5.0
+# Readings in a row that may fail before the watcher ends its loop: 5 minutes at WATCH_POLL_S (a
+# reading that hangs adds up to 20 s each), longer than a network fault or a half-written file.
+MAX_FAILED_READINGS = 60
+# What an owner gets to renew in once the machine is awake again. It acts only when its own wake
+# loop fires, at most 5 minutes apart, so this holds two of those passes.
+WAKE_GRACE_S = 600.0
 
 
 def _single_line_text(val: object) -> str | None:
@@ -239,6 +250,10 @@ def parse_end_time(val: object) -> float | None:
     return ts if math.isfinite(ts) and ts > 0 else None
 
 
+def _is_sha(s: str) -> bool:
+    return 7 <= len(s) <= 40 and set(s) <= set("0123456789abcdef")
+
+
 def _heads_match(pinned: str, live: str) -> bool:
     if len(pinned) == len(live):
         return pinned == live
@@ -246,53 +261,35 @@ def _heads_match(pinned: str, live: str) -> bool:
     return full.startswith(short)
 
 
-def _ls_remote_head(repo: str, remote_ref: str) -> tuple[int, str | None]:
+def _ls_remote_head(repo: str, remote_ref: str) -> str | None:
     rc, out = _git_timeout(repo, 15.0, "ls-remote", "--exit-code", "origin", remote_ref)
-    if rc == 0:
-        for ln in out.splitlines():
-            sha, sep, ref = ln.partition("\t")
-            sha = sha.strip()
-            if sep and ref.strip() == remote_ref and LEASE_HEX_RE.match(sha):
-                return 0, sha
-        return 2, None
-    return rc, None
+    for ln in out.splitlines() if rc == 0 else []:
+        sha, _, ref = ln.partition("\t")
+        if ref.strip() == remote_ref and _is_sha(sha):
+            return sha
+    return None
 
 
 def _resolve_head_ref(lease_repo: str, head_ref: str) -> tuple[str | None, str | None]:
-    if not lease_repo or not Path(lease_repo).is_dir():
-        return None, f"head unreadable ({head_ref})"
-    explicit_origin = False
-    if head_ref.startswith("refs/remotes/origin/"):
-        remote_ref, explicit_origin = "refs/heads/" + head_ref[len("refs/remotes/origin/"):], True
-    elif head_ref.startswith("origin/"):
-        remote_ref, explicit_origin = "refs/heads/" + head_ref[len("origin/"):], True
-    elif head_ref.startswith(("refs/heads/", "refs/tags/", "refs/pull/")):
-        remote_ref = head_ref
-    else:
-        remote_ref = ""
-    if remote_ref:
-        has_origin = _git_timeout(lease_repo, 5.0, "remote", "get-url", "origin")[0] == 0
-        if explicit_origin and not has_origin:
-            return None, f"head unreadable ({head_ref})"
-        if has_origin:
-            rc, sha = _ls_remote_head(lease_repo, remote_ref)
-            if rc == 0 and sha is not None:
-                return sha, None
-            if explicit_origin or rc != 2:
-                return None, f"head unreadable (origin {remote_ref})"
-    got = _git(lease_repo, "rev-parse", "--verify", head_ref)
-    cand = (got or "").strip()
-    return (cand, None) if LEASE_HEX_RE.match(cand) else (None, f"head unreadable ({head_ref})")
+    """The head `head_ref` names now. Where origin can hold it, only origin answers: a local
+    ref is as old as the last fetch, so it never stands in for an origin that does not."""
+    if not lease_repo:  # git -C "" would read the caller's own directory
+        return None, f"head unreadable ({head_ref}: no repo)"
+    remote_ref = re.sub(r"^(refs/remotes/)?origin/", "refs/heads/", head_ref)
+    if remote_ref != head_ref or (
+            head_ref.startswith(("refs/heads/", "refs/tags/", "refs/pull/"))
+            and _git_timeout(lease_repo, 5.0, "remote", "get-url", "origin")[0] == 0):
+        sha = _ls_remote_head(lease_repo, remote_ref)
+        return (sha, None) if sha else (None, f"head unreadable (origin {remote_ref})")
+    cand = (_git(lease_repo, "rev-parse", "--verify", head_ref) or "").strip()
+    return (cand, None) if _is_sha(cand) else (None, f"head unreadable ({head_ref})")
 
 
-def _resolve_live_head(lease: dict, repo: str | None, live_head: str | None) -> tuple[str | None, str | None]:
-    if live_head is not None:
-        cand = live_head.strip() if isinstance(live_head, str) else ""
-        return (cand, None) if LEASE_HEX_RE.match(cand) else (None, "invalid live_head")
+def _resolve_live_head(lease: dict, repo: str | None) -> tuple[str | None, str | None]:
     if "live_head" in lease and lease["live_head"] is not None:
         raw = lease["live_head"]
         cand = raw.strip() if isinstance(raw, str) else ""
-        return (cand, None) if LEASE_HEX_RE.match(cand) else (None, "invalid live_head")
+        return (cand, None) if _is_sha(cand) else (None, "invalid live_head")
     head_ref = _single_line_text(lease.get("head_ref"))
     if head_ref is not None:
         lease_repo = _single_line_text(lease.get("repo")) or repo or ""
@@ -301,10 +298,8 @@ def _resolve_live_head(lease: dict, repo: str | None, live_head: str | None) -> 
 
 
 def evaluate_lease(lease: object, *, name: str = "loop", repo: str | None = None,
-                   now: float | None = None, live_head: str | None = None,
-                   last_check: float | None = None, renew_used: bool = False,
-                   sleep_gap_s: float = SLEEP_GAP_S,
-                   max_lease_s: float = MAX_LEASE_SECONDS) -> tuple[int, str]:
+                   now: float | None = None, last_check: float | None = None,
+                   renew_used: bool = False) -> tuple[int, str]:
     """Validate one loop lease.
 
     Returns (rc, line):
@@ -319,8 +314,6 @@ def evaluate_lease(lease: object, *, name: str = "loop", repo: str | None = None
         return 2, f"LEASE REFUSE {nm}: lease must be a JSON object"
     nm = _single_line_text(lease.get("name")) or nm
     now_ts = time.time() if now is None else now
-    if not isinstance(now_ts, (int, float)) or isinstance(now_ts, bool) or not math.isfinite(now_ts):
-        return 2, f"LEASE REFUSE {nm}: invalid now"
     bad: list[str] = []
     owner = _single_line_text(lease.get("owner_session"))
     if owner is None:
@@ -334,21 +327,21 @@ def evaluate_lease(lease: object, *, name: str = "loop", repo: str | None = None
     if bad:
         return 2, f"LEASE REFUSE {nm}: missing/invalid {', '.join(bad)}"
     assert owner is not None and end_ts is not None and effect is not None
-    if end_ts - now_ts > max_lease_s:
-        return 2, f"LEASE REFUSE {nm}: end_time exceeds max lease duration ({int(max_lease_s // 86400)}d)"
+    if end_ts - now_ts > MAX_LEASE_SECONDS:
+        return 2, f"LEASE REFUSE {nm}: end_time exceeds max lease duration ({MAX_LEASE_SECONDS // 86400}d)"
     end_label = _fmt_utc(end_ts)
     if end_ts <= now_ts:
-        if (not renew_used and last_check is not None and math.isfinite(last_check)
-                and last_check < end_ts and (now_ts - last_check) >= sleep_gap_s):
+        if (not renew_used and last_check is not None
+                and last_check < end_ts and (now_ts - last_check) >= SLEEP_GAP_S):
             gap = int(now_ts - last_check)
             return 0, f"LEASE RENEW {nm}: end_time passed during sleep (end={end_label}, gap={gap}s); 1 pass to renew"
         return 1, f"LEASE END {nm}: lease expired (end={end_label})"
     if "pinned_head" in lease and lease["pinned_head"] is not None:
         raw_pin = lease["pinned_head"]
         pinned = raw_pin.strip() if isinstance(raw_pin, str) else ""
-        if not LEASE_HEX_RE.match(pinned):
+        if not _is_sha(pinned):
             return 2, f"LEASE REFUSE {nm}: invalid pinned_head"
-        live, err = _resolve_live_head(lease, repo, live_head)
+        live, err = _resolve_live_head(lease, repo)
         if err is not None or live is None:
             return 2, f"LEASE REFUSE {nm}: {err or 'head unreadable'}"
         if not _heads_match(pinned, live):
@@ -378,26 +371,35 @@ def _write_lease_state(sf: Path, last_check: float, grace_for: str | None) -> No
         pass
 
 
-def evaluate_lease_file(path: Path, *, repo: str | None = None, now: float | None = None,
-                        live_head: str | None = None, name: str | None = None,
-                        last_check: float | None = None, record_state: bool = False) -> tuple[int, str]:
-    nm = name or path.stem or "loop"
+def load_lease(path: Path) -> tuple[dict | None, str]:
+    """(lease, "") or (None, why). A registration naming a `source_lease` stands for that file as
+    it reads now, never for the copy: its owner renews in the file."""
     try:
         data = json.loads(path.read_text())
-    except (OSError, ValueError) as e:
-        return 2, f"LEASE REFUSE {nm}: unreadable lease ({type(e).__name__})"
+        if isinstance(data, dict) and data.get("source_lease"):
+            data = {"name": data.get("name"), "repo": data.get("repo"), **json.loads(Path(data["source_lease"]).read_text())}
+        if not isinstance(data, dict):
+            raise TypeError
+        return data, ""
+    except (OSError, ValueError, TypeError) as e:
+        return None, f"unreadable lease ({type(e).__name__})"
+
+
+def evaluate_lease_file(path: Path, *, repo: str | None = None, now: float | None = None,
+                        record_state: bool = False) -> tuple[int, str]:
+    data, err = load_lease(path)
+    if data is None:
+        return 2, f"LEASE REFUSE {path.stem}: {err}"
     sf = _lease_state_path(path) if record_state else None
     saved = _read_lease_state(sf) if sf is not None else {}
-    eff_last = last_check
-    if eff_last is None and isinstance(saved.get("last_check"), (int, float)) and not isinstance(saved.get("last_check"), bool):
-        eff_last = float(saved["last_check"])
-    end_ts = parse_end_time(data.get("end_time")) if isinstance(data, dict) else None
+    last = saved.get("last_check")
+    last_check = float(last) if isinstance(last, (int, float)) and not isinstance(last, bool) else None
+    end_ts = parse_end_time(data.get("end_time"))
     now_ts = time.time() if now is None else now
-    end_label = _fmt_utc(end_ts) if end_ts is not None and math.isfinite(now_ts) and end_ts - now_ts <= MAX_LEASE_SECONDS else None
+    end_label = _fmt_utc(end_ts) if end_ts is not None and end_ts - now_ts <= MAX_LEASE_SECONDS else None
     renew_used = end_label is not None and saved.get("grace_for") == end_label
-    rc, line = evaluate_lease(data, name=nm, repo=repo, now=now, live_head=live_head,
-                              last_check=eff_last, renew_used=renew_used)
-    if sf is not None and math.isfinite(now_ts):
+    rc, line = evaluate_lease(data, name=path.stem, repo=repo, now=now_ts, last_check=last_check, renew_used=renew_used)
+    if sf is not None:
         if line.startswith("LEASE OK "):
             _write_lease_state(sf, now_ts, None)
         elif line.startswith("LEASE RENEW "):
@@ -519,9 +521,8 @@ def _run_check_lease(argv: list[str]) -> int:
     inline: dict[str, object] = {}
     name = "loop"
     repo: str | None = None
-    live_head: str | None = None
+    register: str | None = None
     now: float | None = None
-    last_check: float | None = None
     i = 0
     if argv and not argv[0].startswith("--"):
         lease_file = argv[0]
@@ -544,33 +545,43 @@ def _run_check_lease(argv: list[str]) -> int:
         elif flag == "--pinned-head":
             inline["pinned_head"] = val
         elif flag == "--live-head":
-            live_head = val
+            inline["live_head"] = val
         elif flag == "--head-ref":
             inline["head_ref"] = val
         elif flag == "--repo":
             repo = val
+        elif flag == "--register":
+            register = val
         elif flag == "--now":
             now = _parse_finite_float(val)
             if now is None:
                 print(f"LEASE REFUSE {name}: invalid --now {val!r}", file=sys.stderr)
                 return 2
-        elif flag == "--last-check":
-            last_check = _parse_finite_float(val)
-            if last_check is None:
-                print(f"LEASE REFUSE {name}: invalid --last-check {val!r}", file=sys.stderr)
-                return 2
         else:
             print(f"LEASE REFUSE {name}: unknown option {flag!r}", file=sys.stderr)
             return 2
+    lease: dict | None = inline
     if lease_file is not None:
-        if any(k in inline for k in ("owner_session", "end_time", "sign_of_effect")):
+        if inline:  # a second place to look would be a field the running loop's watcher never reads again
             print(f"LEASE REFUSE {name}: pass either a lease file or inline lease fields, not both", file=sys.stderr)
             return 2
-        rc, line = evaluate_lease_file(Path(lease_file), repo=repo, now=now, live_head=live_head,
-                                       name=None if name == "loop" else name, last_check=last_check)
-    else:
-        rc, line = evaluate_lease(inline, name=name, repo=repo, now=now, live_head=live_head,
-                                  last_check=last_check)
+        lease, err = load_lease(Path(lease_file))
+        if lease is None:
+            print(f"LEASE REFUSE {name}: {err}", file=sys.stderr)
+            return 2
+    rc, line = evaluate_lease(lease, name=name, repo=repo, now=now)
+    if rc == 0 and register is not None:
+        record = {"name": name, "repo": repo, **lease}
+        if lease_file is not None:
+            record["source_lease"] = str(Path(lease_file).resolve())
+        out = Path(register)
+        tmp = out.with_name(f".{out.name}.{os.getpid()}.tmp")
+        try:
+            out.parent.mkdir(parents=True, exist_ok=True)
+            tmp.write_text(json.dumps(record, sort_keys=True) + "\n")
+            os.replace(tmp, out)
+        except OSError as e:
+            rc, line = 2, f"LEASE REFUSE {name}: could not register at {out} ({type(e).__name__})"
     print(line, file=sys.stdout if rc == 0 else sys.stderr)
     return rc
 
@@ -614,186 +625,59 @@ def _run_check_leases(state: str, argv: list[str]) -> int:
     return worst
 
 
-def _parse_kv_flags(argv: list[str]) -> tuple[dict[str, str], str | None]:
-    opts: dict[str, str] = {}
-    i = 0
-    while i < len(argv):
-        flag = argv[i]
-        if not flag.startswith("--") or i + 1 >= len(argv):
-            return {}, f"invalid flag {flag!r}"
-        opts[flag] = argv[i + 1]
-        i += 2
-    return opts, None
+def watch_lease(registered: Path, pid: int, poll_s: float) -> int:
+    """End the loop `pid`, this process's parent, by SIGTERM when its lease has ended.
 
-
-def _run_register_lease(argv: list[str]) -> int:
-    opts, err = _parse_kv_flags(argv)
-    if err or "--out" not in opts or "--pid" not in opts:
-        print(f"LEASE REFUSE register: {err or 'missing --out/--pid'}", file=sys.stderr)
-        return 2
-    try:
-        pid = int(opts["--pid"])
-        assert pid > 0
-    except (ValueError, AssertionError):
-        print(f"LEASE REFUSE register: invalid --pid {opts['--pid']!r}", file=sys.stderr)
-        return 2
-    if "--lease" in opts:
-        try:
-            data = json.loads(Path(opts["--lease"]).read_text())
-            assert isinstance(data, dict)
-        except (OSError, ValueError, AssertionError) as e:
-            print(f"LEASE REFUSE register: unreadable lease ({type(e).__name__})", file=sys.stderr)
-            return 2
-        data["source_lease"] = str(Path(opts["--lease"]).resolve())
-    else:
-        data = {
-            "owner_session": opts.get("--owner-session", ""),
-            "end_time": _cli_end_time(opts.get("--end-time", "")),
-            "sign_of_effect": opts.get("--sign-of-effect", ""),
-        }
-    data.setdefault("name", opts.get("--name") or f"train-{pid}")
-    data["pid"] = pid
-    if "--state-dir" in opts:
-        data["state_dir"] = opts["--state-dir"]
-    if "--pinned-head" in opts:
-        data["pinned_head"] = opts["--pinned-head"]
-    if "--head-ref" in opts:
-        data["head_ref"] = opts["--head-ref"]
-    if "--live-head" in opts:
-        data["live_head"] = opts["--live-head"]
-    if "--repo" in opts and not _single_line_text(data.get("repo")):
-        data["repo"] = opts["--repo"]
-    out_p = Path(opts["--out"])
-    try:
-        out_p.parent.mkdir(parents=True, exist_ok=True)
-        tmp = out_p.with_name(f".{out_p.name}.{os.getpid()}.tmp")
-        tmp.write_text(json.dumps(data, sort_keys=True) + "\n")
-        os.replace(tmp, out_p)
-    except OSError as e:
-        print(f"LEASE REFUSE register: {type(e).__name__}: {e}", file=sys.stderr)
-        return 2
-    return 0
-
-
-def _pid_alive(pid: int) -> bool:
-    try:
-        os.kill(pid, 0)
-        return True
-    except ProcessLookupError:
-        return False
-    except PermissionError:
-        return True
-
-
-def _watch_log(log_path: str | None, msg: str) -> None:
-    line = f"train.sh: {msg}\n"
-    if log_path:
-        try:
-            with open(log_path, "a") as fh:
-                fh.write(line)
-            return
-        except OSError:
-            pass
-    sys.stderr.write(line)
-    sys.stderr.flush()
-
-
-def watch_lease(lease_path: Path, pid: int, *, source_lease: Path | None = None,
-                repo: str | None = None, log_path: str | None = None,
-                poll_s: float = 1.0, head_poll_s: float = 5.0,
-                sleep_gap_s: float = SLEEP_GAP_S) -> int:
-    """Monitor a running loop's lease and SIGTERM `pid` on expiry or moved head."""
+    One reading each `poll_s`. The loop ends when its end time has passed, when its pinned head reads
+    as moved, or after MAX_FAILED_READINGS readings in a row that failed. A single failed reading
+    is logged and read again; the last good lease's end time holds meanwhile. An end time that passed
+    while the machine slept ends it only WAKE_GRACE_S after the wake, unless the lease is renewed.
+    The parent is compared, not probed by number: once it is gone its number may be a stranger's."""
     import signal
-    signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
-    last_wall = time.time()
-    last_mono = time.monotonic()
-    last_head_mono = last_mono
-    renew_used_for: str | None = None
-    while _pid_alive(pid):
-        active = source_lease if (source_lease is not None and source_lease.is_file()) else lease_path
-        try:
-            data = json.loads(active.read_text())
-            if not isinstance(data, dict):
-                raise ValueError("lease must be a JSON object")
-        except (OSError, ValueError) as e:
-            _watch_log(log_path, f"LEASE REFUSE loop: unreadable lease ({type(e).__name__}); ending pid {pid}")
-            try:
+    good: dict = {}
+    failed, last_wall, grace_until, ended = 0, time.time(), -math.inf, ""
+    while os.getppid() == pid:
+        wall = time.time()
+        lease, err = load_lease(registered)
+        rc, line = (2, f"LEASE REFUSE {registered.stem}: {err}") if lease is None else \
+            evaluate_lease({**lease, "pinned_head": None}, name=registered.stem, now=wall)
+        if lease is not None and rc != 2:
+            good = lease
+            if rc == 0:  # an end time that passed is judged below, with the grace
+                rc, line = evaluate_lease(lease, name=registered.stem, now=wall)
+                ended = line if rc == 1 else ""
+        failed = failed + 1 if rc == 2 else 0
+        if failed:
+            print(f"train.sh: {line}; failed reading {failed} of {MAX_FAILED_READINGS}", flush=True)
+            if failed >= MAX_FAILED_READINGS:
+                ended = line
+        end = parse_end_time(good.get("end_time")) or math.inf
+        if not ended and end <= wall:
+            nm = f"{good.get('name') or registered.stem}"
+            if last_wall < end and wall - last_wall >= SLEEP_GAP_S:
+                grace_until = time.monotonic() + WAKE_GRACE_S
+                print(f"train.sh: LEASE RENEW {nm}: end_time passed during sleep (end={_fmt_utc(end)}, "
+                      f"gap={int(wall - last_wall)}s); {int(WAKE_GRACE_S)} s to renew", flush=True)
+            if time.monotonic() >= grace_until:
+                ended = f"LEASE END {nm}: lease expired (end={_fmt_utc(end)})"
+        if ended:
+            print(f"train.sh: {ended}; ending pid {pid}", flush=True)
+            if os.getppid() == pid:
                 os.kill(pid, signal.SIGTERM)
-            except OSError:
-                pass
-            return 2
-        nm = _single_line_text(data.get("name")) or lease_path.stem or "loop"
-        end_ts = parse_end_time(data.get("end_time"))
-        wall_now = time.time()
-        mono_now = time.monotonic()
-        wall_delta = wall_now - last_wall
-        mono_delta = mono_now - last_mono
-        slept = (wall_delta >= sleep_gap_s) or ((wall_delta - mono_delta) >= sleep_gap_s)
-        if end_ts is None or end_ts - wall_now > MAX_LEASE_SECONDS:
-            _watch_log(log_path, f"LEASE REFUSE {nm}: invalid/excessive end_time; ending pid {pid}")
-            try:
-                os.kill(pid, signal.SIGTERM)
-            except OSError:
-                pass
-            return 2
-        end_label = _fmt_utc(end_ts)
-        if end_ts <= wall_now:
-            if slept and last_wall < end_ts and renew_used_for != end_label:
-                renew_used_for = end_label
-                _watch_log(log_path, f"LEASE RENEW {nm}: end_time passed during sleep (end={end_label}, gap={int(wall_delta)}s); 1 pass to renew")
-                last_wall, last_mono = wall_now, mono_now
-                time.sleep(poll_s)
-                continue
-            _watch_log(log_path, f"LEASE END {nm}: lease expired (end={end_label}); ending pid {pid}")
-            try:
-                os.kill(pid, signal.SIGTERM)
-            except OSError:
-                pass
             return 1
-        renew_used_for = None
-        if data.get("pinned_head") is not None and (mono_now - last_head_mono) >= head_poll_s:
-            last_head_mono = mono_now
-            lrc, msg = evaluate_lease(data, name=nm, repo=repo, now=wall_now)
-            if lrc != 0:
-                _watch_log(log_path, f"{msg}; ending pid {pid}")
-                try:
-                    os.kill(pid, signal.SIGTERM)
-                except OSError:
-                    pass
-                return lrc
-        last_wall, last_mono = wall_now, mono_now
-        sleep_for = min(poll_s, max(0.05, end_ts - wall_now))
-        time.sleep(sleep_for)
+        last_wall = wall
+        left = end - time.time()
+        time.sleep(max(0.05, min(poll_s, left)) if left > 0 else poll_s)
     return 0
 
 
 def _run_watch_lease(argv: list[str]) -> int:
-    if not argv or argv[0].startswith("--"):
-        print("LEASE REFUSE watch: missing lease file", file=sys.stderr)
-        return 2
-    lease_path = Path(argv[0])
-    opts, err = _parse_kv_flags(argv[1:])
-    if err or "--pid" not in opts:
-        print(f"LEASE REFUSE watch: {err or 'missing --pid'}", file=sys.stderr)
-        return 2
-    try:
-        pid = int(opts["--pid"])
-        assert pid > 0
-    except (ValueError, AssertionError):
-        print(f"LEASE REFUSE watch: invalid --pid {opts['--pid']!r}", file=sys.stderr)
-        return 2
-    poll_s = _parse_finite_float(opts.get("--poll-s", os.environ.get("HPO_LOOP_POLL_S", "1.0"))) or 1.0
-    head_default = os.environ.get("HPO_LOOP_HEAD_POLL_S", os.environ.get("HPO_LOOP_POLL_S", "5.0"))
-    head_poll_s = _parse_finite_float(opts.get("--head-poll-s", head_default)) or 5.0
-    sleep_gap_s = _parse_finite_float(opts.get("--sleep-gap-s", str(SLEEP_GAP_S))) or SLEEP_GAP_S
-    src = Path(opts["--source-lease"]) if "--source-lease" in opts else None
-    try:
-        return watch_lease(
-            lease_path, pid, source_lease=src, repo=opts.get("--repo"), log_path=opts.get("--log"),
-            poll_s=max(0.05, poll_s), head_poll_s=max(0.05, head_poll_s), sleep_gap_s=max(0.1, sleep_gap_s),
-        )
-    except SystemExit as e:
-        return int(e.code) if isinstance(e.code, int) else 0
+    import argparse
+    ap = argparse.ArgumentParser(prog="liveness.py --watch-lease")
+    ap.add_argument("registered", type=Path)
+    ap.add_argument("--pid", type=int, required=True)
+    a = ap.parse_args(argv)
+    return watch_lease(a.registered, a.pid, min(60.0, max(0.05, _env_min("HPO_LOOP_POLL_S", WATCH_POLL_S))))
 
 
 def _self_test_b5(ck, now: float, h1: str, st: Path) -> None:
@@ -808,10 +692,8 @@ def _self_test_b5(ck, now: float, h1: str, st: Path) -> None:
     ck("end_time upper limit rejects year 9999, 1e300, and epoch-ms without raising",
        all(evaluate_lease({"owner_session": "s", "end_time": v, "sign_of_effect": "e"}, now=now)[0] == 2
            for v in ("9999-12-31T23:59:59Z", 1e300, 1_800_000_000_000)))
-    ck("invalid live_head refuses rc 2 (arg and field)",
-       evaluate_lease({"owner_session": "s", "end_time": fut, "sign_of_effect": "e", "pinned_head": h1},
-                      live_head="not-a-sha", now=now)[0] == 2
-       and evaluate_lease({"owner_session": "s", "end_time": fut, "sign_of_effect": "e",
+    ck("invalid live_head refuses rc 2",
+       evaluate_lease({"owner_session": "s", "end_time": fut, "sign_of_effect": "e",
                            "pinned_head": h1, "live_head": "not-a-sha"}, now=now)[0] == 2)
     ok_st = st.parent / "b5-ok-state"
     (ok_st / "leases").mkdir(parents=True, exist_ok=True)
@@ -886,18 +768,204 @@ def _self_test_origin_and_sleep(ck, tmp: Path, now: float, throwaway_git_init) -
                              now=now + 10800, last_check=None)
     ck("expiry without sleep gap or without prior check ends immediately rc 1",
        no_sleep[0] == 1 and no_prev[0] == 1)
-    # watch_lease sends SIGTERM when end_time passes or head moves on origin.
-    wl = tmp / "watch.json"
-    wl.write_text(json.dumps({"name": "wt", "owner_session": "s", "end_time": time.time() + 0.3, "sign_of_effect": "e"}))
-    kid = subprocess.Popen([sys.executable, "-I", "-c", "import time; time.sleep(20)"])
+    _self_test_head_ref(ck, tmp, now, o, c, c1)
+
+
+def _self_test_head_ref(ck, tmp: Path, now: float, o: Path, c: Path, c1: str) -> None:
+    """Every local ref of clone `c` holds the pin, so an answer taken from one reads as OK."""
+    def said(ref: str, repo: Path | None = c) -> str:
+        return evaluate_lease({"owner_session": "s", "end_time": now + 3600, "sign_of_effect": "e",
+                               "pinned_head": c1, "head_ref": ref}, repo=repo and str(repo), now=now)[1]
+    subprocess.run(["git", "-C", str(c), "branch", "gone"], check=True)
+    ck("a head origin does not hold is unreadable, never the local ref's",
+       "head unreadable" in said("refs/heads/gone") and "head unreadable" in said("origin/gone"))
+    away = tmp / "orig-away"
+    o.rename(away)
+    ck("an unreachable origin is unreadable, never the local ref's",
+       all("head unreadable" in said(r) for r in ("refs/heads/main", "origin/main", "refs/remotes/origin/main")))
+    away.rename(o)
+    lone = tmp / "lone"
+    subprocess.run(["git", "clone", "-q", str(c), str(lone)], check=True)
+    subprocess.run(["git", "-C", str(lone), "update-ref", "refs/keep/main", c1], check=True)
+    subprocess.run(["git", "-C", str(lone), "remote", "remove", "origin"], check=True)
+    subprocess.run(["git", "-C", str(lone), "update-ref", "refs/remotes/origin/main", c1], check=True)
+    ck("without an origin remote an origin ref is unreadable; a local branch answers for itself",
+       "head unreadable" in said("refs/remotes/origin/main", lone) and "LEASE OK" in said("refs/heads/main", lone))
+    ck("a head_ref without a repo is refused, never read from the caller's directory", "no repo" in said("HEAD", None))
+
+
+def _self_test_register(ck, tmp: Path) -> None:
+    import contextlib
+    import io
+    reg, src = tmp / "reg" / "leases" / "train-1.json", tmp / "reg-src.json"
+    fields = ["--owner-session", "s", "--end-time", str(time.time() + 3600), "--sign-of-effect", "e"]
+
+    def cli(*argv: str) -> tuple[int, str]:
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+            try:
+                return main([*argv]), out.getvalue()
+            except SystemExit as e:
+                return int(str(e.code)), out.getvalue()
+    rc, _ = cli("--check-lease", *fields, "--name", "train-1", "--register", str(reg))
+    ck("--register writes the checked lease where --check-leases reads it",
+       rc == 0 and cli("--check-leases", "--state", str(reg.parents[1]))[0] in (0, 2) and evaluate_lease_file(reg)[1].startswith("LEASE OK train-1 "))
+    reg.unlink()
+    rc, _ = cli("--check-lease", *fields[:4], "--register", str(reg))
+    ck("a refused lease is not registered", rc == 2 and not reg.exists())
+    src.write_text(json.dumps({"owner_session": "s", "end_time": time.time() + 3600, "sign_of_effect": "e"}))
+    rc, _ = cli("--check-lease", str(src), "--name", "train-1", "--register", str(reg))
+    ok = evaluate_lease_file(reg)[0]
+    src.write_text(json.dumps({"owner_session": "s", "end_time": time.time() - 9, "sign_of_effect": "e"}))
+    ck("a registered lease FILE is read in that file each time", (rc, ok, evaluate_lease_file(reg)[0]) == (0, 0, 1))
+    ck("any field beside a lease FILE is refused, a pin too",
+       all("not both" in cli("--check-lease", str(src), k, "a" * 40)[1]
+           for k in ("--owner-session", "--end-time", "--sign-of-effect", "--pinned-head", "--head-ref", "--live-head")))
+    rc, out = cli("--check-lease", str(tmp / "no-such.json"))
+    ck("an unreadable lease FILE is refused by that name", rc == 2 and "unreadable lease (FileNotFoundError)" in out)
+    rc, out = cli("--check-lease", *fields, "--register", str(src / "x" / "r.json"))
+    ck("a lease that cannot be registered is refused", rc == 2 and "could not register" in out)
+    ck("--watch-lease without its parent's pid is refused", cli("--watch-lease", str(reg))[0] == 2)
+
+
+# The watched loop, and its child: the watcher with a short limit and grace, and a wall clock that a file moves.
+_LOOP = """import os, subprocess, sys, time
+subprocess.Popen([sys.executable, "-I", "-c", sys.argv[1], str(os.getpid()), *sys.argv[2:]]); time.sleep(90)"""
+_WATCHER = """import importlib.util, pathlib, sys, time
+pid, mod, reg, skew = sys.argv[1:]
+spec = importlib.util.spec_from_file_location("lv", mod); m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+m.MAX_FAILED_READINGS, m.WAKE_GRACE_S = 40, 5.0
+real, nap, skew = time.time, time.sleep, pathlib.Path(skew)
+time.time = lambda: real() + (10800 if skew.exists() else 0)
+time.sleep = lambda s: (print("pass", flush=True), nap(s))
+sys.exit(m.watch_lease(pathlib.Path(reg), int(pid), 0.1))"""
+
+
+def _self_test_watch(ck, tmp: Path, o: Path, c: Path) -> None:
+    import contextlib
+    import io
+    import signal
+    from concurrent.futures import ThreadPoolExecutor
+    head = (_git(str(o), "rev-parse", "HEAD") or "").strip()
+
+    def lease(end_in: float, **more: object) -> str:
+        return json.dumps({"owner_session": "s", "end_time": time.time() + end_in, "sign_of_effect": "e", **more})
+
+    loops: list[Loop] = []
+
+    class Loop:
+        def __init__(self, nm: str, text: str) -> None:
+            self.f, self.skew, self.out = tmp / f"w-{nm}.json", tmp / f"w-{nm}.skew", tmp / f"w-{nm}.log"
+            self.put(text)
+            with open(self.out, "w") as fh:
+                self.p = subprocess.Popen([sys.executable, "-I", "-c", _LOOP, _WATCHER, str(Path(__file__).resolve()),
+                                           str(self.f), str(self.skew)], stdout=fh, stderr=fh)
+            loops.append(self)
+            self.passes(1)
+
+        def put(self, text: str) -> None:
+            t = self.f.with_suffix(".new")
+            t.write_text(text)
+            t.replace(self.f)
+
+        def passes(self, n: int) -> None:  # n more passes of the watcher, so no arm counts on its speed
+            want, end = self.out.read_text().count("pass\n") + n, time.monotonic() + 20
+            while time.monotonic() < end and self.p.poll() is None and self.out.read_text().count("pass\n") < want:
+                time.sleep(0.05)
+
+        def says(self, what: str, secs: float = 20) -> bool:
+            end = time.monotonic() + secs
+            while time.monotonic() < end and what not in self.out.read_text():
+                time.sleep(0.05)
+            return what in self.out.read_text()
+
+        def ended(self, secs: float = 20) -> bool:
+            try:
+                return self.p.wait(secs) == -signal.SIGTERM
+            except subprocess.TimeoutExpired:
+                return False
+
+        def runs(self, secs: float) -> bool:
+            time.sleep(secs)
+            return self.p.poll() is None
+
+    def expiry() -> bool:
+        w = Loop("expiry", lease(1))
+        return w.ended() and w.says("lease expired", 0) and not w.says("to renew", 0)
+
+    def torn(nm: str, bad: str) -> bool:  # a few bad readings, a good one, then bad ones for good
+        w = Loop(nm, lease(3600))
+        w.put(bad)
+        once = w.says("failed reading 3 of 40")
+        w.put(lease(3600))
+        healthy = w.runs(5)  # longer than 40 failed passes take
+        n = w.out.read_text().count("failed reading")
+        w.put(bad)
+        return once and healthy and n < 40 and w.ended() and w.says("failed reading 40 of 40", 0)
+
+    def torn_past_end() -> bool:
+        w = Loop("torn-end", lease(3600))
+        w.put(lease(1.5))
+        w.passes(2)
+        w.put("{")
+        return w.ended() and w.says("lease expired", 0) and not w.says("failed reading 40", 0)
+
+    def origin() -> bool:
+        w = Loop("origin", lease(3600, repo=str(c), pinned_head=head, head_ref="origin/main"))
+        away = o.with_name("orig-out")
+        o.rename(away)
+        once = w.says("failed reading 2 of 40")
+        away.rename(o)
+        healthy = w.runs(2) and not w.says("failed reading 40", 0)
+        subprocess.run(["git", "-C", str(o), "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "--allow-empty", "-m", "c3"], check=True)
+        return once and healthy and w.ended() and w.says("head moved", 0)
+
+    def slept(renew: bool) -> bool:
+        w = Loop(f"slept-{renew}", lease(3600))
+        w.skew.touch()
+        granted = w.says("5 s to renew") and w.runs(1)
+        if renew:
+            w.put(lease(10800 + 3600))
+            return granted and w.runs(6)
+        return granted and w.ended() and w.says("lease expired", 0)
+
+    def stranger() -> bool:  # a live number that is not this process's parent
+        w = Loop("stranger", lease(3600))
+        past = tmp / "w-past.json"
+        past.write_text(lease(-5))
+        return watch_lease(past, w.p.pid, 0.1) == 0 and w.runs(0.3)
+
+    cases = {
+        "watcher: the end time ends the loop by SIGTERM, with no grace while awake": expiry,
+        "watcher: a half-written lease is read again, and ends the loop after the stated number in a row": lambda: torn("half", "{"),
+        "watcher: a lease that is no object likewise": lambda: torn("list", "[]"),
+        "watcher: a lease without an end time likewise": lambda: torn("no-end", '{"owner_session": "s", "sign_of_effect": "e"}'),
+        "watcher: a lease ending too far ahead likewise": lambda: torn("far", lease(MAX_LEASE_SECONDS * 2)),
+        "watcher: an unreadable lease does not outlive the end time last read": torn_past_end,
+        "watcher: an unreachable origin is read again; a moved head ends the loop": origin,
+        "watcher: after a sleep past the end time the owner has the grace to renew, then the loop ends": lambda: slept(False),
+        "watcher: a lease renewed in the grace keeps the loop": lambda: slept(True),
+        "watcher: a number that is not its parent's is never signalled": stranger,
+    }
     try:
-        wrc = watch_lease(wl, kid.pid, poll_s=0.1, head_poll_s=0.1)
-        kid.wait(timeout=3)
-        ck("watch_lease sends SIGTERM to target on expiry", wrc == 1 and kid.returncode == -signal.SIGTERM)
+        with ThreadPoolExecutor(len(cases)) as ex:
+            for label, got in [(k, ex.submit(fn)) for k, fn in cases.items()]:
+                ck(label, got.result())
     finally:
-        if kid.poll() is None:
-            kid.kill()
-            kid.wait()
+        for w in loops:
+            w.p.kill()
+            w.p.wait()
+    # The parent goes while the last reading is judged: its number is not signalled either.
+    past, sent, parents = tmp / "w-gone.json", [], iter([77, 1])
+    past.write_text(lease(-5))
+    real = os.getppid, os.kill
+    os.getppid, os.kill = lambda: next(parents), lambda *a: sent.append(a)
+    try:
+        with contextlib.redirect_stdout(io.StringIO()):
+            rc = watch_lease(past, 77, 0.1)
+    finally:
+        os.getppid, os.kill = real
+    ck("watcher: a parent that goes between the reading and the signal is not signalled", rc == 1 and sent == [])
 
 
 def self_test() -> int:
@@ -1052,6 +1120,8 @@ def self_test() -> int:
            and not any("quiet-watcher" in ln for ln in lines))
         _self_test_b5(ck, now, h1, st)
         _self_test_origin_and_sleep(ck, tmp, now, throwaway_git_init)
+        _self_test_register(ck, tmp)
+        _self_test_watch(ck, tmp, tmp / "orig", tmp / "clone")
 
     print(f"liveness self-test: {passed + failed} checks, {failed} failed")
     return 0 if failed == 0 else 1
@@ -1067,8 +1137,6 @@ def main(argv: list[str]) -> int:
         return _run_check_lease(argv[1:])
     if argv[:1] == ["--check-leases"]:
         return _run_check_leases(state, argv[1:])
-    if argv[:1] == ["--register-lease"]:
-        return _run_register_lease(argv[1:])
     if argv[:1] == ["--watch-lease"]:
         return _run_watch_lease(argv[1:])
     if not state:

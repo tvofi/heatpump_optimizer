@@ -476,15 +476,20 @@ if dog == 0:  # outside the session: at the deadline, or at EOF once the supervi
   end(kid)  # mut:dogend
   os._exit(0)
 os.close(r); os.close(tw)
+STOPS = (signal.SIGTERM, signal.SIGINT, signal.SIGHUP)
+def deaf():  # from here on this process reaps, and a stop that came after a reap would signal a freed number
+  for s in STOPS: signal.signal(s, signal.SIG_IGN)
 def stop(sig, _):
+  deaf()  # mut:deafstop
   try: os.kill(dog, signal.SIGKILL); os.waitpid(dog, 0)
   except OSError: pass
   end(kid)
   try: os.waitpid(kid, 0)
   except OSError: pass
   os._exit(128 + sig)
-for s in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP): signal.signal(s, stop)
+for s in STOPS: signal.signal(s, stop)
 wait_no_reap(kid)
+deaf()  # mut:deafexit
 os.kill(dog, signal.SIGKILL); os.waitpid(dog, 0)
 if select.select([tr], [], [], 0)[0] and os.read(tr, 1) == b"T": end(kid); os.waitpid(kid, 0); os._exit(124)
 left = 0
@@ -2471,6 +2476,37 @@ print(n)' "$1"
   brc=$?; lockstate "$t/bl" > "$t/bstate"; bndend
   ck "pr_bounded: hanging parent + SIGTERM-ignoring child holding flock are killed whole at deadline (rc 124, lock free)" \
      "$( [ "$brc" = 124 ] && [ -s "$t/bm" ] && [ "$(cat "$t/bstate")" = free ] && grep -qF 'bt: BOUND: the self-test passed 1 s' "$t/berr" && echo 0 || echo 1 )"
+  # A stop signal after a reap: the supervisor is sent TERM each time it has reaped a child, and a kill
+  # of a number it reaped is recorded instead of sent. `exit`: the self-test ends by itself; `stop`: a TERM ends it.
+  bndstale() { # <mutant> <exit|stop>
+    copyin "$1"; rm -f "$t/bstale"
+    python3 -I - "$m/tools/audit/seat/pr_args.sh" "$t/bstale" "$2" <<'PYEOF'
+import os, signal, sys, threading
+path, mark, mode = sys.argv[1:]
+body = open(path).read().split("PR_BOUND_PY='", 1)[1].split("\npr_bounded()", 1)[0].rsplit("'", 1)[0]
+me, reaped, wait, kill = os.getpid(), set(), os.waitpid, os.kill
+def waitpid(p, f):
+  r = wait(p, f)
+  if os.getpid() == me: reaped.add(p); open(mark, "a").write("reaped\n"); kill(me, signal.SIGTERM)
+  return r
+def checked(p, s):
+  if p in reaped: open(mark, "a").write("stale\n")
+  else: kill(p, s)
+os.waitpid, os.kill = waitpid, checked
+if mode == "stop": threading.Timer(0.5, lambda: kill(me, signal.SIGTERM)).start()
+sys.argv = ["x", "20", "bt", "sleep", "0.2" if mode == "exit" else "15"]
+exec(body, {})
+PYEOF
+    echo $? > "$t/brc"; sort -u "$t/bstale" | tr '\n' ' ' > "$t/bstate"
+  }
+  bndstale - exit
+  ck "pr_bounded: a stop after the self-test's end signals no reaped number, and its status stands" "$( [ "$(cat "$t/brc") $(cat "$t/bstate")" = "0 reaped " ] && echo 0 || echo 1 )"
+  bndstale - stop
+  ck "pr_bounded: a second stop during the first signals no reaped number" "$( [ "$(cat "$t/brc") $(cat "$t/bstate")" = "143 reaped " ] && echo 0 || echo 1 )"
+  bndstale deafexit exit
+  ck "  mutant mut:deafexit (its line deleted): the reaped watchdog's number is signalled" "$( [ "$(cat "$t/bstate")" = "reaped stale " ] && echo 0 || echo 1 )"
+  bndstale deafstop stop
+  ck "  mutant mut:deafstop (its line deleted): the reaped watchdog's number is signalled" "$( [ "$(cat "$t/bstate")" = "reaped stale " ] && echo 0 || echo 1 )"
   # B4: no os.killpg in PR_BOUND_PY, and end(kid) runs before os.waitpid(kid, 0) (never signalling a freed pid/sid).
   python3 -I - "$m/tools/audit/seat/pr_args.sh" <<'PYEOF'
 import os, sys
