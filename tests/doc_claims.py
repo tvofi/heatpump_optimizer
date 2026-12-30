@@ -5450,11 +5450,34 @@ def check_combi_dhw_split() -> None:
     R.check(
         "entity and docs no longer expose the deleted one-node dhw_split attribute",
         not hasattr(entity, "COMBI_DHW_SPLIT")
-        and "`dhw_split`" not in README
+        and "`dhw_split`" not in README + "".join(DOCS.values())
         and "layered" in combi
         and "unasked" in combi,
         combi[-200:],
     )
+    # The figures the docs give for a combi store, from the model: what the tap takes, what the plan holds,
+    # what the heating part may be charged to, and the share of a charge that warms it.
+    from heatpump_optimizer import const
+    from heatpump_optimizer.thermal_model import ThermalParameters
+
+    store = {const.CONF_DHW_ENABLED: True, const.CONF_COMBI_STORE: const.COMBI_STORE_LAYERED, const.CONF_MIXING_VALVE_MODE: "manual",
+             const.CONF_BUFFER_TANK_VOLUME: 265.0, const.CONF_DHW_TANK_VOLUME: 265.0, const.CONF_DHW_SETPOINT: 50.0, const.CONF_DHW_MIN_TEMP: 45.0}
+    params = ThermalParameters.from_config(store)
+    limits = {name: next((ln for ln in DOCS["configuration.md"].splitlines() if ln.startswith(f"| {name} |") and "combi store" in ln), "")
+              for name in ("Highest tank temperature to charge to", "Maximum buffer tank temperature")}
+    takes, holds = params.dhw_store.store_temp_for_tap(45.0), params.dhw_tank_setpoint
+    R.check(
+        "the docs' combi store figures are the model's (45 °C at the tap, and the heating part's own limit)",
+        params.one_store and params.buffer_charge_max_c == params.buffer_max_temp > params.dhw_setpoint
+        and f"about {takes:.0f} °C in the tank" in limits["Highest tank temperature to charge to"]
+        and f"up to {holds:.0f} °C" in limits["Highest tank temperature to charge to"]
+        and "The heating part may be charged to those two" in limits["Highest tank temperature to charge to"]
+        and "holds for both parts" in limits["Maximum buffer tank temperature"]
+        and f"{const.COMBI_CHARGE_BELOW_UNIFORM:.0%} of a hot-water charge".replace("%", " %") in combi,
+        f"takes={takes:.1f} holds={holds:.1f} {limits}",
+    )
+    null = ThermalParameters.from_config({**store, const.CONF_COMBI_STORE: None})
+    R.check("null control: two separate tanks hold the set-point itself", null.dhw_tank_setpoint == 50.0 and not null.one_store, str(null.dhw_tank_setpoint))
 
 
 # R10-CONFIG-FLOW-TEXT-VERIFY: the flow help text that quotes a number the

@@ -383,6 +383,7 @@ from .const import (
     CONF_HYBRID_SOURCE_OWNS_DHW,
     DEFAULT_HYBRID_SOURCE_DESIGN_SPREAD_K,
 )
+from .presets import PRESET_WARNING
 from .entry_config import placed
 from . import cop_law, quiet_windows, silent_mode
 from .flow_meter import cop_entity_needs_power, house_meter_page, house_meter_refusal, house_probe_suggestions, needs_probes
@@ -599,6 +600,18 @@ def _combi_store_finish(cleaned: dict[str, Any]) -> dict[str, Any]:
     return cleaned
 
 
+def _combi_store_saved(submit: Mapping[str, Any], current: Mapping[str, Any]) -> dict[str, Any]:
+    """What this save would leave stored, a newly chosen type's two preset numbers included."""
+    return {**current, **(_combi_preset_fill(dict(submit), current) if CONF_DHW_COMBI_TANK_TYPE in submit else submit)}
+
+
+def _combi_store_page_text(hass: Any, step: str, text: Mapping[str, str] | None, config: Mapping[str, Any]) -> Mapping[str, str] | None:
+    """A page's placeholders with ``comfort_band.combi_store_text`` where the page can break the store."""
+    if step not in comfort_band.COMBI_STORE_PAGES:
+        return text
+    return {**(text or {}), **comfort_band.combi_store_text((hass.config.language or "en").split("-")[0], config)}
+
+
 def _merge_options(entry_options: Mapping[str, Any], user_input: Mapping[str, Any]) -> dict[str, Any]:
     """Merge a page save onto ``entry_options``, removing combi keys when switched back to separate."""
     options = {**entry_options, **user_input}
@@ -700,19 +713,6 @@ RANGE_ZONE_THERMAL_MASS: Final = (0.25, 60.0)
 # lose more than the whole house, so the ceiling matches RANGE_HOUSE_HEAT_LOSS.
 RANGE_ZONE_HEAT_LOSS: Final = (0.001, 1.0)
 
-
-# Shown on the expert page while the questionnaire is armed, English the
-# fallback. hassfest rejects a free-standing sentence under a step (only
-# title/description/data/data_description/menu_options/submit/sections), and
-# the frontend substitutes a description *placeholder* verbatim: chosen here.
-PRESET_WARNING: Final = {
-    "en": "Deriving from the building type is switched on, so saving Building type and emitters recalculates the house thermal mass, heat loss, slab mass and slab transfer below (and the two-zone values) from the questionnaire, overwriting whatever is here. Changing any of those fields to a different value switches the derivation off, so your value stays; simply saving this page again does not.",
-    "sv": "Härledning från hustypen är påslagen, så när sidan Hustyp och värmesystem sparas räknas husets värmekapacitet, värmeförlust, plattans termiska massa och värmeöverföring nedan (samt tvåzonsvärdena) om från formuläret och skriver över det som står här. Ändrar du något av de fälten till ett annat värde stängs härledningen av, så att ditt värde blir kvar; att bara spara sidan igen gör det inte.",
-    "de": "Die Ableitung aus dem Gebäudetyp ist eingeschaltet. Beim Speichern der Seite „Gebäudetyp und Heizflächen“ werden deshalb die thermische Masse des Hauses, der Wärmeverlust sowie die thermische Masse und der Wärmeübergang des Estrichs unten (und die Zweizonenwerte) aus dem Fragebogen neu berechnet und überschreiben, was hier steht. Änderst du eines dieser Felder auf einen anderen Wert, wird die Ableitung ausgeschaltet und dein Wert bleibt erhalten; die Seite nur erneut zu speichern, genügt dafür nicht.",
-    "fi": "Johtaminen rakennustyypistä on päällä, joten kun sivu Rakennustyyppi ja lämmönluovuttimet tallennetaan, talon lämpömassa, lämpöhäviö, laatan lämpömassa ja laatan lämmönsiirto alla (sekä kahden vyöhykkeen arvot) lasketaan kyselyn perusteella uudelleen ja ne korvaavat tässä olevat arvot. Jos muutat jonkin näistä kentistä eri arvoon, johtaminen kytkeytyy pois päältä ja arvosi säilyy; pelkkä tämän sivun tallentaminen uudelleen ei kytke sitä pois.",
-    "nb": "Utledning fra bygningstypen er slått på, så når siden Bygningstype og varmeavgivere lagres, beregnes husets termiske masse, varmetap, platens termiske masse og platens varmeoverføring nedenfor (og verdiene for to soner) på nytt fra spørreskjemaet og overskriver det som står her. Endrer du ett av disse feltene til en annen verdi, slås utledningen av, slik at verdien din blir stående; å bare lagre denne siden på nytt gjør ikke det.",
-    "da": "Udledning fra bygningstypen er slået til, så når siden Bygningstype og varmeafgivere gemmes, genberegnes husets termiske masse, varmetab, pladens termiske masse og pladens varmeoverførsel nedenfor (og værdierne for to zoner) ud fra spørgeskemaet og overskriver det, der står her. Ændrer du et af disse felter til en anden værdi, slås udledningen fra, så din værdi bevares; blot at gemme denne side igen gør det ikke.",
-}
 
 # Everything ``presets.derive`` writes into the entry, in the order the
 # expert page shows them. The last six only exist in two-zone mode.
@@ -2685,7 +2685,7 @@ async def _registry_save(flow: Any, step: str, flat: dict[str, Any], stored: dic
     cleaned = _clear_absent(flat, step, merged)
     errors = await check(flow, cleaned, stored) if check is not None else {}
     if errors := errors or _written_entity_collision(merged) or needs_probes(cleaned, stored) or house_meter_refusal(
-            cleaned, stored) or cop_entity_needs_power(cleaned, stored):
+            cleaned, stored) or cop_entity_needs_power(cleaned, stored) or comfort_band.combi_store_errors(step, _combi_store_saved(cleaned, stored), stored):
         return errors, cleaned
     return {}, house_meter_page(cleaned if finish is None else finish(cleaned, merged, stored), stored)
 
@@ -3547,7 +3547,7 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
         than with the stored values the user was changing.
         """
         errors: dict[str, str] = {}
-        current = self._current
+        current, saved = self._current, dict[str, Any]()
         if user_input is not None:
             flat = _store_emptied(_flatten_section_input(user_input), step_id, current, self._rendered.get(step_id, current))
             errors, saved = await _SAVES[step_id](self, step_id, flat, current)
@@ -3555,6 +3555,7 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
                 return await self._save_or_menu(saved, step_id)
             current = {**current, **saved}
         self._rendered = {**self._rendered, step_id: current}
+        placeholders = _combi_store_page_text(self.hass, step_id, placeholders, _combi_store_saved(saved, self._current))
         if step_id in settings_index.LEARNED_PAGES:
             placeholders = {**(placeholders or {}), "learned_note": settings_index.learned_note(self.hass, self._entry, step_id, two_zone=two_zone_from_config(current))}
         return self.async_show_form(
@@ -3758,8 +3759,6 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
             # the priced flow; the model refuses the curve lift there too, so
             # saving it would be a switch that does nothing.
             errors[CONF_FLOW_CURVE_COP_ENABLED] = "flow_curve_needs_direct_plant"
-        if params.one_store and params.buffer_max_temp < max(params.dhw_setpoint, params.dhw_store.store_temp_for_tap(params.dhw_min_temp)):
-            errors[CONF_BUFFER_MAX_TEMP] = "combi_store_max_below_dhw"
         if refused := hy.refusal(merged):
             errors[CONF_HYBRID_SOURCE_ENABLED] = refused  # D7 (#4001)
         errors.update(rs.refusal(merged))
@@ -3982,9 +3981,9 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
             for key, value in _flatten_section_input(user_input).items()
             if value not in (None, "")
         }
-        errors = _prefill_errors(saved, current)
+        errors = _prefill_errors(saved, current) or comfort_band.combi_store_errors("modbus_prefill", {**current, **saved}, current)
         if errors:
-            return self._prefill_form(_prefill_schema(keys, saved, current), notes, errors)
+            return self._prefill_form(_prefill_schema(keys, saved, current), {**notes, **comfort_band.combi_store_text("en", {**current, **saved})}, errors)
         if self._prefill_offer is not None:
             # Carried from the first submit, and written with the rest of what
             # the page keeps: an off switch left off is an unchanged default
@@ -4051,5 +4050,5 @@ def assistant_runtime() -> assistant_flow.FlowContext:
         page_schema=_page_schema, prefill_fields=_prefill_fields, options_schema=_options_schema,
         saves=_SAVES, optional_entity_keys=_FLOW_OPTIONAL_ENTITY_KEYS, in_force=_in_force,
         flatten_input=_flatten_section_input, same_setting=same_setting,
-        dynamic_marker=_DYNAMIC, multiline_text=_multiline_text,
+        dynamic_marker=_DYNAMIC, multiline_text=_multiline_text, refusal_figures=lambda submit, stored: comfort_band.combi_store_text("en", _combi_store_saved(submit, stored)),
     )
