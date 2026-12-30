@@ -25,7 +25,7 @@ from .const import (
     TOPOLOGY_TWO_TANK_4WAY, WOOD_TANK_MAX_TEMP, WOOD_TANK_MIN_MARGIN,
 )
 from .emitters import (
-    BENT_MIN_K, BENT_REPEATS, CURVE_STEP_K, FLOOR_FLOW_MAX_C, RADIATOR_FLOW_MAX_C, REFERENCE_EXCESS_K, Circuit, House, bent, buffer_capacity, circuit_nodes, circuit_total,
+    BENT_MIN_K, BENT_REPEATS, CURVE_STEP_K, FLOOR_FLOW_MAX_C, RADIATOR_FLOW_MAX_C, REFERENCE_EXCESS_K, Circuit, House, Slab, bent, buffer_capacity, circuit_nodes, circuit_total,
     emitter_circuits, heated_by, house_emitters, kept_slabs, slabs, through_slabs, valve_ua as valve_ua, zone_conductances, zone_heat,
 )
 from .zone_groups import (
@@ -626,6 +626,16 @@ def _two_zone_balance(
     return np.array([*rate[:2], *(rate[2 + s.zone] for s in held)])
 
 
+def _two_zone_setup(
+    model: "ThermalModel", state: ThermalState, wind: float, rain: float,
+) -> tuple[tuple[float, float], House, tuple[Slab, ...], list[float], np.ndarray]:
+    """Shared loss, emitters, slabs and starting node vector for two-zone steady solves."""
+    p = model.params
+    loss, house, held = model._zone_loss(wind, rain), house_emitters(p), slabs(p)
+    at_nodes, x = _two_zone_x0(house.floors, held, state)
+    return loss, house, held, at_nodes, x
+
+
 def _settled_two_zone(
     model: "ThermalModel", state: ThermalState, weather0: tuple[float, float, float, float],
     circuits: list[DrawingCircuit] | None, level: float,
@@ -633,7 +643,7 @@ def _settled_two_zone(
     """``settled_floors``' steady state for a two-zone house at ``level``, and the heat its emitters get."""
     p = model.params
     outdoor, wind, rain, solar = weather0
-    loss, house, held = model._zone_loss(wind, rain), house_emitters(p), slabs(p)
+    loss, house, held, at_nodes, x = _two_zone_setup(model, state, wind, rain)
 
     def heats(x: np.ndarray) -> list[float]:
         if circuits is None:
@@ -648,7 +658,6 @@ def _settled_two_zone(
 
     # Newton: the rates are affine but for the circuits that draw nothing,
     # so each pass drops or adds one and the last is exact.
-    at_nodes, x = _two_zone_x0(house.floors, held, state)
     for _ in range(4):
         here = rates(x)
         x = x + np.linalg.solve(
@@ -678,12 +687,10 @@ def valve_top_equilibrium(
         return _nzone_top_equilibrium(
             model, state, circuits, outdoor_temp, zone_loss(model, [wind_speed], [precipitation])[0], solar_radiation)
     top = [min(circuit.top_c, p.buffer_charge_max_c) for circuit in circuits]
-    loss, house, held = model._zone_loss(wind_speed, precipitation), house_emitters(p), slabs(p)
+    loss, house, held, _, x0 = _two_zone_setup(model, state, wind_speed, precipitation)
 
     def heated(x: np.ndarray) -> list[Any]:
         return heated_by(house, (x[0], x[1]), _two_zone_nodes(held, x))
-
-    _, x0 = _two_zone_x0(house.floors, held, state)
     settled = x0
     for _ in range(BENT_REPEATS if house.bend else 1):
         uas = [bent(c.ua, max(t - node, BENT_MIN_K), c.bend) for c, t, node in zip(circuits, top, heated(settled))]
