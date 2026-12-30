@@ -396,7 +396,7 @@ def _horizon_spans(apart: np.ndarray | None, rows: int, n: int) -> list[_Span]:
     return [_Span(0, n, together, np.zeros(rows, dtype=np.intp), together)]
 
 
-_SpanRecord = tuple[slice, np.ndarray, np.ndarray, np.ndarray | None, dict[int, np.ndarray], np.ndarray]
+_SpanRecord = tuple[slice, np.ndarray, np.ndarray | None, np.ndarray | None, dict[int, np.ndarray], np.ndarray]
 
 
 class _SpanPlan(NamedTuple):
@@ -406,6 +406,7 @@ class _SpanPlan(NamedTuple):
     circuits: ZoneCircuits
     throttled: bool
     sky: _Horizon
+    ext_arr: np.ndarray | None
     laws: tuple[np.ndarray, ...]
     rise: np.ndarray
     curve: Sequence[float]
@@ -428,19 +429,27 @@ def _direct_span(
     """Nodes ``[steps, N, b]`` without a valve; ``books[0]`` takes refused heat."""
     shares, masses = cast(np.ndarray, plan.circuits.share), cast(np.ndarray, plan.circuits.masses)
     n_nodes, steps, limits = len(now), range(span.first, span.last), plan.limits
-    pump_kw = np.array([plan.pump_heat(i, stores[0], span.rows) for i in steps])
-    total = pump_kw + np.array([plan.sky.ext[i] for i in steps])[:, None]
+    known = getattr(plan.pump_heat, "known", None)
+    pump_kw = (
+        known[span.first:span.last, span.rows] if known is not None
+        else np.array([plan.pump_heat(i, stores[0], span.rows) for i in steps]))
+    total = pump_kw if plan.ext_arr is None else pump_kw + plan.ext_arr[span.first:span.last, None]
     walk = np.empty((len(steps) + 1, n_nodes + len(plan.places), len(span.rows)))
     walk[0, :n_nodes] = now
     walk[:-1, n_nodes:] = shares[:, None] * total[:, None, :]
     if not sum(shares.tolist()):
         limits, books[0] = None, total
     peaks = None if limits is None else np.maximum.reduce(pump_kw, axis=1).tolist()
+    if peaks is not None and max(peaks) <= 0.0:
+        peaks = None
+    laws, rise = plan.laws, plan.rise
     for at, (i, driven) in enumerate(zip(steps, walk)):
-        if limits is not None and peaks is not None and peaks[at] > limits.sure * (limits.ceiling_c - np.maximum.reduce(driven[:n_nodes], axis=None)):
+        if limits is not None and peaks is not None and peaks[at] > 0.0 and peaks[at] > limits.sure * (limits.ceiling_c - np.maximum.reduce(driven[:n_nodes], axis=None)):
             flows = _unvalved_flows(plan.p, shares, masses, limits, driven[plan.places], *stores, pump_kw[at], _Step(plan.sky.ext[i], math.inf, None), plan.dt)
             driven[n_nodes:], books[0][at] = flows.emitter_kw, flows.refused
-        walk[at + 1, :n_nodes] = step_nodes(plan.laws[i], driven, plan.rise[i])
+        dst = walk[at + 1, :n_nodes]
+        np.einsum("kj,jb->kb", laws[i], driven, out=dst)
+        dst += rise[i]
     return walk[1:, :n_nodes]
 
 
@@ -450,13 +459,16 @@ def _run_span(
     """Walk one span of shared-start schedules and return updated state plus the recorded arrays."""
     now, buffer, wood = state[0][:, span.came], state[1][span.came], None if state[2] is None else state[2][span.came]
     steps = range(span.first, span.last)
-    after, stood = np.empty((len(steps), *now.shape)), np.empty((len(steps), len(buffer)))
-    driven, burnt = np.empty((plan.n_nodes + len(plan.places), len(buffer))), None if wood is None else np.empty_like(stood)
-    books: dict[int, np.ndarray] = defaultdict(lambda: np.zeros_like(stood))
+    books: dict[int, np.ndarray] = defaultdict(lambda: np.zeros((len(steps), len(buffer))))
     if not plan.throttled:  # nodes walk at once; loop below cools the standing tank and books store_below_kw
-        refusals = books if 0 in plan.track_flows else books.copy()
-        after = _direct_span(span, now, (buffer, wood), plan, refusals)
+        after = _direct_span(span, now, (buffer, wood), plan, books if 0 in plan.track_flows else books.copy())
         now = after[-1]
+        if plan.store_below_kw is None:
+            return (now, buffer, wood), (slice(span.first + 1, span.last + 1), after, None, None, books, span.of)
+    else:
+        after = np.empty((len(steps), *now.shape))
+    stood = np.empty((len(steps), len(buffer)))
+    driven, burnt = np.empty((plan.n_nodes + len(plan.places), len(buffer))), None if wood is None else np.empty_like(stood)
     for at, i in enumerate(steps):
         if plan.throttled:
             step = _Step(plan.sky.ext[i], plan.curve[i], None if plan.lift is None else plan.lift.at(i))
@@ -503,7 +515,8 @@ def _scatter_span(
     if full_tracks:
         for j, k in enumerate(slab_indices):
             _scatter_values(after[:, n_air + j, :], of, slabs[:, k, t_slice], rows)
-    _scatter_values(stood, of, buffers[:, t_slice], rows)
+    if stood is not None:
+        _scatter_values(stood, of, buffers[:, t_slice], rows)
     if woods is not None and burnt_span is not None:
         _scatter_values(burnt_span, of, woods[:, t_slice], rows)
     step_slice = slice(t_slice.start - 1, t_slice.stop - 1)
@@ -530,6 +543,7 @@ def _scatter_end_slabs(
 def _assemble_nzone_run(
     recorded: list[_SpanRecord], air: np.ndarray, slab: np.ndarray, start: ThermalState,
     shape: tuple[int, int], slab_indices: list[int], n_sub: int, full_tracks: bool,
+    stood_1d: np.ndarray | None = None,
 ) -> NZoneRun:
     rows, n = shape
     airs = np.empty((rows, len(air), n + 1))
@@ -537,11 +551,14 @@ def _assemble_nzone_run(
     slabs = np.empty((rows, len(slab), n + 1 if full_tracks else 1))
     slabs[:] = slab[:, None]
     buffers = np.empty((rows, n + 1))
-    buffers[:, 0] = start.buffer_tank_temperature
+    if stood_1d is not None:
+        buffers[:] = stood_1d
+    else:
+        buffers[:, 0] = start.buffer_tank_temperature
     woods: np.ndarray | None = None
     if start.wood_tank_temperature is not None:
         woods = np.empty((rows, n + 1))
-        woods[:, 0] = float(start.wood_tank_temperature)
+        woods[:] = float(start.wood_tank_temperature)
     booked: dict[int, np.ndarray] = {}
     for entry in recorded:
         _scatter_span(entry, airs, slabs, buffers, woods, booked, slab_indices, rows, n, full_tracks)
@@ -578,21 +595,29 @@ def simulate_nzone(
     plant = _prepared_plant(model, model._emitter_factor)
     zones = plant.zones
     rows, n = shape
-    sky = _horizon(model, zones, weather, n, weather.step_hours)
-
     throttled = plant.throttled
     two_tank = two_tank_active(p, start)
+    n_sub = nzone_substeps(p, zones, dt_hours, two_tank)
+    dt = dt_hours / n_sub
+    sky, ext_arr, ops, laws, rise = plant.horizon_ops(model, weather, n, dt)
+
     lift = weather.second_source if source_lifts(p, throttled, two_tank) else None
     curve = nzone_flow_set(p, sky.loss, sky.outdoor, valve_targets, sky.room) if throttled else [math.inf] * n
     circuits = plant.circuits
     places = plant.places
-    n_sub = nzone_substeps(p, zones, dt_hours, two_tank)
-    dt = dt_hours / n_sub
-    ops = build_step_operators(zones, sky.loss, dt)
-    laws = ops.laws if np.array_equal(places, zones.heated) else tuple(
-        np.asfortranarray(law) for law in np.concatenate([ops.phi, ops.gain[:, :, places]], axis=2))
-    rise = held_rise(ops, sky.free, sky.outdoor)
     track_flows: Sequence[int] = range(6) if full_tracks else ((2,) if lift is not None else ())
+
+    stood_1d: np.ndarray | None = None
+    if not throttled and weather.store_below_kw is None:
+        b_cur, loss_c, room_c, cap = float(start.buffer_tank_temperature), p.buffer_tank_heat_loss_coefficient, p.buffer_room_temp, buffer_capacity(p)
+        if loss_c == 0.0:
+            stood_1d = np.full(n + 1, b_cur)
+        else:
+            stood_1d = np.empty(n + 1)
+            stood_1d[0] = b_cur
+            for i in range(n):
+                b_cur -= loss_c * (b_cur - room_c) / cap * dt
+                stood_1d[i + 1] = b_cur
 
     air, slab = zone_temperatures(p, start)
     opened = np.concatenate([air, slab[ops.slabs]])
@@ -600,13 +625,13 @@ def simulate_nzone(
         opened[:, None], np.array([float(start.buffer_tank_temperature)]),
         None if start.wood_tank_temperature is None else np.array([float(start.wood_tank_temperature)]))
     span_plan = _SpanPlan(
-        p, circuits, throttled, sky, laws, rise, curve, lift, limits,
+        p, circuits, throttled, sky, ext_arr, laws, rise, curve, lift, limits,
         weather.store_below_kw, two_tank, n_sub, dt, pump_heat, len(air), len(opened), places, track_flows)
     recorded: list[_SpanRecord] = []
     for span in _horizon_spans(apart, rows, n):
         state, entry = _run_span(span, state, span_plan)
         recorded.append(entry)
-    return _assemble_nzone_run(recorded, air, slab, start, shape, ops.slabs.tolist(), n_sub, full_tracks)
+    return _assemble_nzone_run(recorded, air, slab, start, shape, ops.slabs.tolist(), n_sub, full_tracks, stood_1d)
 
 
 def dhw_clock_hours(n_steps: int, dt_hours: float, step_hours: np.ndarray | None) -> np.ndarray:
@@ -697,7 +722,7 @@ class _PreparedPlant:
         "throttled", "k", "n_nodes", "u0", "u0_t", "u0_bytes", "eigh0",
         "ratio_ratio", "root_prod", "area_share_t", "solar_share_t", "share_t", "share_sum",
         "masses_t", "two_floors_slabs", "worst_1t", "worst_2t", "ops_cache",
-        "limits_cache", "nzone_active", "two_floors",
+        "limits_cache", "horizon_cache", "nzone_active", "two_floors",
     )
 
     def __init__(self, model: ThermalModel, emitter_factor: float) -> None:
@@ -728,6 +753,28 @@ class _PreparedPlant:
         self.worst_2t: float | None = None
         self.ops_cache: dict[tuple[bytes, float], tuple[np.ndarray, np.ndarray]] = {}
         self.limits_cache: dict[float, StepLimits] = {}
+        self.horizon_cache: dict[tuple[Any, ...], tuple[_Horizon, np.ndarray | None, StepOperators, tuple[np.ndarray, ...], np.ndarray]] = {}
+
+    def horizon_ops(
+        self, model: ThermalModel, weather: WeatherSeries, n: int, dt: float,
+    ) -> tuple[_Horizon, np.ndarray | None, StepOperators, tuple[np.ndarray, ...], np.ndarray]:
+        sig = lambda v: None if v is None else ((v.shape, v.tobytes()) if isinstance(v, np.ndarray) else tuple(v) if isinstance(v, (list, tuple)) else np.asarray(v, dtype=np.float64).tobytes())  # noqa: E731
+        key = (
+            n, dt, sig(weather.outdoor_temps), sig(weather.solar_radiation), sig(weather.wind_speeds),
+            sig(weather.precipitation), sig(weather.external_heat_kw), sig(weather.room_heat_kw), sig(weather.step_hours),
+        )
+        if (hit := self.horizon_cache.get(key)) is not None:
+            return hit
+        sky = _horizon(model, self.zones, weather, n, weather.step_hours)
+        ext_arr = np.asarray(sky.ext, dtype=float)
+        ops = build_step_operators(self.zones, sky.loss, dt)
+        laws = ops.laws if np.array_equal(self.places, self.zones.heated) else tuple(
+            np.asfortranarray(law) for law in np.concatenate([ops.phi, ops.gain[:, :, self.places]], axis=2))
+        res = (sky, ext_arr if ext_arr.any() else None, ops, laws, held_rise(ops, sky.free, sky.outdoor))
+        if len(self.horizon_cache) >= 16:
+            self.horizon_cache.clear()
+        self.horizon_cache[key] = res
+        return res
 
     def n_substeps(self, dt_hours: float, two_tank: bool) -> int:
         if not self.throttled:
