@@ -629,9 +629,9 @@ def hold_to_the_hour(
     A tank filled to its ceiling ahead of the hour cools under it, and the top-up that would hold it is
     less than the pump's lowest level, which no stage may place in a full tank. So the charge before gives
     up what one lowest step at the missed hour puts back (:func:`_hold_hour`), and ``clamp`` takes from the later ones
-    what the warmer tank has no room for. Kept only where the gaps together shrink and no step ends more than
-    ``SHORTFALL_K`` further under its need than in the best plan so far, so that the losses of several charges
-    never add up, in a step ``may_charge`` allows on the new plan's own walk.
+    what the warmer tank has no room for. Kept only where the gaps together shrink, in a step
+    ``may_charge`` allows on the new plan's own walk. No step may end more than ``SHORTFALL_K`` further under its
+    need than in the best plan so far: the losses of several charges never add up.
     """
     short = np.maximum(need - np.asarray(walk(plan))[1:], 0.0)
     least_short = short
