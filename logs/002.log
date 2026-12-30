@@ -1,0 +1,400 @@
+  ok   lead 6: set_thermal_parameters refuses each thermal mass the model would raise to its own floor, and each its own options page would
+  ok   lead 5 (does not reproduce): a what-if refuses a wood price or efficiency the options page would, on any fire
+  ok   assign_entity lead: a sensor the options page calls shared with a room heat source is refused, naming the slot that holds it; its own sensor, no source, a clear and an unrelated slot are stored
+
+-- R12-TEXT-act-wrong-first: each device pre-fill text names the route its suggestion really has
+  ok   every shipped catalogue has its two route phrases here
+  ok   strings: six device pre-fill texts name a route, each the real one
+  ok   da: six device pre-fill texts name a route, each the real one
+  ok   de: six device pre-fill texts name a route, each the real one
+  ok   en: six device pre-fill texts name a route, each the real one
+  ok   fi: six device pre-fill texts name a route, each the real one
+  ok   nb: six device pre-fill texts name a route, each the real one
+  ok   sv: six device pre-fill texts name a route, each the real one
+
+-- R12-SEAM-cycle-lifecycle: the offer flags, log latches, fenced causes and the solver process
+  ok   an offer answer saved while the flags are read stays; control: with no save the read is cached
+future_stamp:indoor:sensor.room1
+future_stamp:indoor:sensor.room10
+pump_mode_write:sensor.both
+future_stamp:room:sensor.nested
+ecl110_set_topic:a/set
+process_worker_timeout:lcA
+process_worker_timeout:lcB
+off_loop_timeout:rank
+future_stamp:indoor:sensor.room1
+future_stamp:indoor:sensor.room10
+pump_mode_write:sensor.both
+future_stamp:room:sensor.nested
+ecl110_set_topic:a/set
+process_worker_timeout:lcA
+process_worker_timeout:lcB
+off_loop_timeout:rank
+future_stamp:indoor:sensor.room1
+future_stamp:indoor:sensor.room10
+pump_mode_write:sensor.both
+future_stamp:room:sensor.nested
+ecl110_set_topic:a/set
+process_worker_timeout:lcA
+process_worker_timeout:lcB
+off_loop_timeout:rank
+future_stamp:indoor:sensor.room1
+future_stamp:indoor:sensor.room10
+pump_mode_write:sensor.both
+future_stamp:room:sensor.nested
+ecl110_set_topic:a/set
+process_worker_timeout:lcA
+process_worker_timeout:lcB
+off_loop_timeout:rank
+  ok   a leaving entry drops its own latches, nested and topic ones too, and no other loaded entry's; alone, all
+lc: cause 0 (first occurrence; repeats log at DEBUG)
+lc: cause 1 (first occurrence; repeats log at DEBUG)
+lc: cause 2 (first occurrence; repeats log at DEBUG)
+lc: cause 3 (first occurrence; repeats log at DEBUG)
+lc: cause 4 (first occurrence; repeats log at DEBUG)
+lc: cause 5 (first occurrence; repeats log at DEBUG)
+lc: cause 6 (first occurrence; repeats log at DEBUG)
+lc: cause 7 (first occurrence; repeats log at DEBUG)
+lc: cause 8 (first occurrence; repeats log at DEBUG)
+lc: cause 9 (first occurrence; repeats log at DEBUG)
+lc: cause 10 (first occurrence; repeats log at DEBUG)
+lc: cause 11 (first occurrence; repeats log at DEBUG)
+lc: cause 12 (first occurrence; repeats log at DEBUG)
+lc: cause 13 (first occurrence; repeats log at DEBUG)
+lc: cause 14 (first occurrence; repeats log at DEBUG)
+lc: cause 15 (first occurrence; repeats log at DEBUG)
+lc: cause 16 (first occurrence; repeats log at DEBUG)
+lc: cause 17 (first occurrence; repeats log at DEBUG)
+lc: cause 18 (first occurrence; repeats log at DEBUG)
+lc: cause 19 (first occurrence; repeats log at DEBUG)
+lc: cause 20 (first occurrence; repeats log at DEBUG)
+lc: cause 21 (first occurrence; repeats log at DEBUG)
+lc: cause 22 (first occurrence; repeats log at DEBUG)
+lc: cause 23 (first occurrence; repeats log at DEBUG)
+lc: cause 24 (first occurrence; repeats log at DEBUG)
+lc: cause 25 (first occurrence; repeats log at DEBUG)
+lc: cause 26 (first occurrence; repeats log at DEBUG)
+lc: cause 27 (first occurrence; repeats log at DEBUG)
+lc: cause 28 (first occurrence; repeats log at DEBUG)
+lc: cause 29 (first occurrence; repeats log at DEBUG)
+lc: cause 30 (first occurrence; repeats log at DEBUG)
+lc: cause 31 (first occurrence; repeats log at DEBUG)
+lc: cause 32 (first occurrence; repeats log at DEBUG)
+lc: cause 33 (first occurrence; repeats log at DEBUG)
+lc: cause 34 (first occurrence; repeats log at DEBUG)
+lc: cause 35 (first occurrence; repeats log at DEBUG)
+lc: cause 36 (first occurrence; repeats log at DEBUG)
+lc: cause 37 (first occurrence; repeats log at DEBUG)
+lc: cause 38 (first occurrence; repeats log at DEBUG)
+lc: cause 39 (first occurrence; repeats log at DEBUG)
+lc: cause 40 (first occurrence; repeats log at DEBUG)
+lc: cause 41 (first occurrence; repeats log at DEBUG)
+lc: cause 42 (first occurrence; repeats log at DEBUG)
+lc: cause 43 (first occurrence; repeats log at DEBUG)
+lc: cause 44 (first occurrence; repeats log at DEBUG)
+lc: cause 45 (first occurrence; repeats log at DEBUG)
+lc: cause 46 (first occurrence; repeats log at DEBUG)
+lc: cause 47 (first occurrence; repeats log at DEBUG)
+lc: cause 48 (first occurrence; repeats log at DEBUG)
+lc: cause 49 (first occurrence; repeats log at DEBUG)
+lc: cause 50 (first occurrence; repeats log at DEBUG)
+lc: cause 51 (first occurrence; repeats log at DEBUG)
+lc: cause 52 (first occurrence; repeats log at DEBUG)
+lc: cause 53 (first occurrence; repeats log at DEBUG)
+lc: cause 54 (first occurrence; repeats log at DEBUG)
+lc: cause 55 (first occurrence; repeats log at DEBUG)
+lc: cause 56 (first occurrence; repeats log at DEBUG)
+lc: cause 57 (first occurrence; repeats log at DEBUG)
+lc: cause 58 (first occurrence; repeats log at DEBUG)
+lc: cause 59 (first occurrence; repeats log at DEBUG)
+lc: cause 60 (first occurrence; repeats log at DEBUG)
+lc: cause 61 (first occurrence; repeats log at DEBUG)
+lc: cause 62 (first occurrence; repeats log at DEBUG)
+lc: cause 63 (first occurrence; repeats log at DEBUG)
+lc: cause 64 (first occurrence; repeats log at DEBUG)
+lc: cause 65 (first occurrence; repeats log at DEBUG)
+lc: cause 66 (first occurrence; repeats log at DEBUG)
+lc: cause 67 (first occurrence; repeats log at DEBUG)
+lc: cause 68 (first occurrence; repeats log at DEBUG)
+lc: cause 69 (first occurrence; repeats log at DEBUG)
+lc: cause 70 (first occurrence; repeats log at DEBUG)
+lc: cause 71 (first occurrence; repeats log at DEBUG)
+lc: cause 72 (first occurrence; repeats log at DEBUG)
+lc: cause 73 (first occurrence; repeats log at DEBUG)
+lc: cause 74 (first occurrence; repeats log at DEBUG)
+lc: cause 75 (first occurrence; repeats log at DEBUG)
+lc: cause 76 (first occurrence; repeats log at DEBUG)
+lc: cause 77 (first occurrence; repeats log at DEBUG)
+lc: cause 78 (first occurrence; repeats log at DEBUG)
+lc: cause 79 (first occurrence; repeats log at DEBUG)
+lc: cause 80 (first occurrence; repeats log at DEBUG)
+lc: cause 81 (first occurrence; repeats log at DEBUG)
+lc: cause 82 (first occurrence; repeats log at DEBUG)
+lc: cause 83 (first occurrence; repeats log at DEBUG)
+lc: cause 84 (first occurrence; repeats log at DEBUG)
+lc: cause 85 (first occurrence; repeats log at DEBUG)
+lc: cause 86 (first occurrence; repeats log at DEBUG)
+lc: cause 87 (first occurrence; repeats log at DEBUG)
+lc: cause 88 (first occurrence; repeats log at DEBUG)
+lc: cause 89 (first occurrence; repeats log at DEBUG)
+lc: cause 90 (first occurrence; repeats log at DEBUG)
+lc: cause 91 (first occurrence; repeats log at DEBUG)
+lc: cause 92 (first occurrence; repeats log at DEBUG)
+lc: cause 93 (first occurrence; repeats log at DEBUG)
+lc: cause 94 (first occurrence; repeats log at DEBUG)
+lc: cause 95 (first occurrence; repeats log at DEBUG)
+lc: cause 96 (first occurrence; repeats log at DEBUG)
+lc: cause 97 (first occurrence; repeats log at DEBUG)
+lc: cause 98 (first occurrence; repeats log at DEBUG)
+lc: cause 99 (first occurrence; repeats log at DEBUG)
+lc: cause 100 (first occurrence; repeats log at DEBUG)
+lc: cause 101 (first occurrence; repeats log at DEBUG)
+lc: cause 102 (first occurrence; repeats log at DEBUG)
+lc: cause 103 (first occurrence; repeats log at DEBUG)
+lc: cause 104 (first occurrence; repeats log at DEBUG)
+lc: cause 105 (first occurrence; repeats log at DEBUG)
+lc: cause 106 (first occurrence; repeats log at DEBUG)
+lc: cause 107 (first occurrence; repeats log at DEBUG)
+lc: cause 108 (first occurrence; repeats log at DEBUG)
+lc: cause 109 (first occurrence; repeats log at DEBUG)
+lc: cause 110 (first occurrence; repeats log at DEBUG)
+lc: cause 111 (first occurrence; repeats log at DEBUG)
+lc: cause 112 (first occurrence; repeats log at DEBUG)
+lc: cause 113 (first occurrence; repeats log at DEBUG)
+lc: cause 114 (first occurrence; repeats log at DEBUG)
+lc: cause 115 (first occurrence; repeats log at DEBUG)
+lc: cause 116 (first occurrence; repeats log at DEBUG)
+lc: cause 117 (first occurrence; repeats log at DEBUG)
+lc: cause 118 (first occurrence; repeats log at DEBUG)
+lc: cause 119 (first occurrence; repeats log at DEBUG)
+lc: cause 120 (first occurrence; repeats log at DEBUG)
+lc: cause 121 (first occurrence; repeats log at DEBUG)
+lc: cause 122 (first occurrence; repeats log at DEBUG)
+lc: cause 123 (first occurrence; repeats log at DEBUG)
+lc: cause 124 (first occurrence; repeats log at DEBUG)
+lc: cause 125 (first occurrence; repeats log at DEBUG)
+lc: cause 126 (first occurrence; repeats log at DEBUG)
+lc: cause 127 (first occurrence; repeats log at DEBUG)
+lc: cause 128 (first occurrence; repeats log at DEBUG)
+lc: cause 129 (first occurrence; repeats log at DEBUG)
+lc: cause 130 (first occurrence; repeats log at DEBUG)
+lc: cause 131 (first occurrence; repeats log at DEBUG)
+lc: cause 132 (first occurrence; repeats log at DEBUG)
+lc: cause 133 (first occurrence; repeats log at DEBUG)
+lc: cause 134 (first occurrence; repeats log at DEBUG)
+lc: cause 135 (first occurrence; repeats log at DEBUG)
+lc: cause 136 (first occurrence; repeats log at DEBUG)
+lc: cause 137 (first occurrence; repeats log at DEBUG)
+lc: cause 138 (first occurrence; repeats log at DEBUG)
+lc: cause 139 (first occurrence; repeats log at DEBUG)
+lc: cause 140 (first occurrence; repeats log at DEBUG)
+lc: cause 141 (first occurrence; repeats log at DEBUG)
+lc: cause 142 (first occurrence; repeats log at DEBUG)
+lc: cause 143 (first occurrence; repeats log at DEBUG)
+lc: cause 144 (first occurrence; repeats log at DEBUG)
+lc: cause 145 (first occurrence; repeats log at DEBUG)
+lc: cause 146 (first occurrence; repeats log at DEBUG)
+lc: cause 147 (first occurrence; repeats log at DEBUG)
+lc: cause 148 (first occurrence; repeats log at DEBUG)
+lc: cause 149 (first occurrence; repeats log at DEBUG)
+lc: cause 150 (first occurrence; repeats log at DEBUG)
+lc: cause 151 (first occurrence; repeats log at DEBUG)
+lc: cause 152 (first occurrence; repeats log at DEBUG)
+lc: cause 153 (first occurrence; repeats log at DEBUG)
+lc: cause 154 (first occurrence; repeats log at DEBUG)
+lc: cause 155 (first occurrence; repeats log at DEBUG)
+lc: cause 156 (first occurrence; repeats log at DEBUG)
+lc: cause 157 (first occurrence; repeats log at DEBUG)
+lc: cause 158 (first occurrence; repeats log at DEBUG)
+lc: cause 159 (first occurrence; repeats log at DEBUG)
+lc: cause 160 (first occurrence; repeats log at DEBUG)
+lc: cause 161 (first occurrence; repeats log at DEBUG)
+lc: cause 162 (first occurrence; repeats log at DEBUG)
+lc: cause 163 (first occurrence; repeats log at DEBUG)
+lc: cause 164 (first occurrence; repeats log at DEBUG)
+lc: cause 165 (first occurrence; repeats log at DEBUG)
+lc: cause 166 (first occurrence; repeats log at DEBUG)
+lc: cause 167 (first occurrence; repeats log at DEBUG)
+lc: cause 168 (first occurrence; repeats log at DEBUG)
+lc: cause 169 (first occurrence; repeats log at DEBUG)
+lc: cause 170 (first occurrence; repeats log at DEBUG)
+lc: cause 171 (first occurrence; repeats log at DEBUG)
+lc: cause 172 (first occurrence; repeats log at DEBUG)
+lc: cause 173 (first occurrence; repeats log at DEBUG)
+lc: cause 174 (first occurrence; repeats log at DEBUG)
+lc: cause 175 (first occurrence; repeats log at DEBUG)
+lc: cause 176 (first occurrence; repeats log at DEBUG)
+lc: cause 177 (first occurrence; repeats log at DEBUG)
+lc: cause 178 (first occurrence; repeats log at DEBUG)
+lc: cause 179 (first occurrence; repeats log at DEBUG)
+lc: cause 180 (first occurrence; repeats log at DEBUG)
+lc: cause 181 (first occurrence; repeats log at DEBUG)
+lc: cause 182 (first occurrence; repeats log at DEBUG)
+lc: cause 183 (first occurrence; repeats log at DEBUG)
+lc: cause 184 (first occurrence; repeats log at DEBUG)
+lc: cause 185 (first occurrence; repeats log at DEBUG)
+lc: cause 186 (first occurrence; repeats log at DEBUG)
+lc: cause 187 (first occurrence; repeats log at DEBUG)
+lc: cause 188 (first occurrence; repeats log at DEBUG)
+lc: cause 189 (first occurrence; repeats log at DEBUG)
+lc: cause 190 (first occurrence; repeats log at DEBUG)
+lc: cause 191 (first occurrence; repeats log at DEBUG)
+lc: cause 192 (first occurrence; repeats log at DEBUG)
+lc: cause 193 (first occurrence; repeats log at DEBUG)
+lc: cause 194 (first occurrence; repeats log at DEBUG)
+lc: cause 195 (first occurrence; repeats log at DEBUG)
+lc: cause 196 (first occurrence; repeats log at DEBUG)
+lc: cause 197 (first occurrence; repeats log at DEBUG)
+lc: cause 198 (first occurrence; repeats log at DEBUG)
+lc: cause 199 (first occurrence; repeats log at DEBUG)
+  ok   only the newest 64 fenced causes are kept
+  ok   a job whose worker Home Assistant's stop killed is not rerun; control: any other lost worker is
+  ok   a write in flight is marked until it ends, and the last one takes its key along
+  ok   a 2 MiB job to a worker that reads nothing times out; control: one that reads gets it whole
+
+-- R12-NZONE-LEARNER: zone groups learn their level and their shares on the coordinator's own cycle
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-04T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-04T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-04T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+  ok   rooms that call apart: every ratio within 0.05 and the level within 0.04 after four days, on radiators, slabs and both
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-04T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+  ok   eight groups: every ratio within 0.05 after three days, and what is configured of a group, its conductances too, stays as it was
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-03T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+  ok   ... null control: with the heat split as configured whoever calls, the same house is over 0.25 wrong
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-02T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-03T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+  ok   own thermostats that report no calling: the level stays within 0.04 of the truth whatever the first group's set-point, the open-window detector stays shut, and every ratio stays exactly 1.0
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-03T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+  ok   ... null control: read on the first group alone, the level of the warmer house is over 0.12 wrong
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-04T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-03T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+  ok   first group warmer, calling reported: the level within 0.08 and the ratios within 0.15, learned together with the slabs carried
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-03T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+  ok   a day without calling reports: the ratios stand still through it, and learn on undisturbed after it
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-05T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-04T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+  ok   a window open for three hours in one group trips the detector; null control, no window does not
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-04T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-01T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-01T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-01T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-01T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+  ok   one group whose calling is unknown, or a verdict other than separable: every ratio stays exactly 1.0 with no sample, each says why, and the level learns on
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-01T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+  ok   ... null control: the same house, every group reporting and separable, learns all three
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-01T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-01T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+  ok   a thermometer that does not read, or none at all, holds its own group alone; the neighbour that borders it learns
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-01T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+  ok   no outdoor reading freezes level and ratios by the lower floor's own reason
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-01T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+  ok   behind a mixing valve with the pump's heat metered, the ratios are within 0.05
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-03T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-05T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-05T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-02T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+  ok   two floors stated as two groups that report calling learn the lower floor's own ratio to 0.06, off by 1.15 and right
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-02T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-01T11:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-01T11:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-01T11:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-01T11:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-01T11:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-01T11:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-01T11:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+  ok   what freezes the lower floor's ratio freezes every group's, by the same reason: defrost, a stove, a window, cooling
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-01T11:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-01T11:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-01T11:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-01T11:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-01T11:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-01T11:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+  ok   ... null control: a day without any of them teaches both, and so does one that stops neither: away, or a valve on the commanded heat
+  ok   wizard zones page offers the editor; untouched it goes on to hot water and stores neither key
+  ok   wizard three zones: the list asks the rooms, done stores three groups with their rooms and goes on
+  ok   wizard: more rooms than the list holds is refused and nothing is stored
+  ok   options, no groups: done returns to the menu and writes nothing
+  ok   options: a taken label, a taken room, an emitterless zone without a target and a long label are refused
+  ok   options: the same emitterless zone with a target is accepted
+  ok   options add: done writes both zones
+  ok   options: zones none of which has an emitter are not stored
+  ok   options edit: the zone keeps its id and actuation slot under a new label
+  ok   no editor schema carries the actuation slot
+  ok   options remove: the removed zone is gone
+  ok   options: opening the list afresh shows the stored zones, not an abandoned draft
+  ok   options clear: the stored groups become None
+  ok   the two-zone question shows on both pages without stored groups and on neither with them
+  ok   the all-settings text lists the two-zone mode only while no groups are stored
+  ok   an assistant's zones are saved as groups, and an empty list is refused
+  ok   night above day is refused by the form and the assistant; night equal to day is taken
+  ok   a stored list no load would use shows as no zones and can still be cleared
+  ok   stored numbers off any grid are shown, take any step and submit untouched
+  ok   the combination cells reach two zones, a direct slab, a store, a wood tank and hot water
+  ok   every house x plant x hot water cell: saved zones load, rebuild unchanged, keep slab and coupling, clear back to the house, and an empty finish writes nothing
+  ok   zones saved in any plant, then any other: the plan runs the new plant at once and after a save, in every house shape, with a hybrid source, a stove in a zone or neither
+  ok   the card's layout choice reaches a house with stored zones in both directions, whatever its one- or two-zone answer; with a wood tank the direct slab is refused
+  ok   one stored zone is a one-zone house, which has no direct slab layout; zones without underfloor heating have no circuit to feed around the valve
+  ok   a wood tank saved on an options page over stored zones is simulated as a store at once
+  ok   every field of a stored zone is the user's own answer or derived from the house, and a save writes only the answers
+  ok   a changed house setting reaches the stored zones at once and after a second save: the band's four, the masses, the slab, the exchange and the plumbing, each of which does move a zone
+  ok   ... and so does every number the entry declares, in either direction
+  ok   the thermal parameters service moves the zones of the running plan, before the entry is read again
+  ok   away lowers each zone's floor from the one it has at home, the house's margin under its own target included
+  ok   a return inside the plan: each zone is set back until then, and has the band of a house at home, margins included, after it
+  ok   a heated zone of a share under one has its own target day and night and the ceiling of a heated zone; a comfort that says neither is a heated one's, held to the house's own bounds
+  ok   a zone's band holds both its targets, whichever is the warmer, with an emitter and without
+  ok   only the underfloor zones have a part of the house's slab
+  ok   in a house with zones every layout of the card's catalog has a drawing of its own, and each it may store is the one the house then runs, the direct slab among them
+  ok   the assistant's zones: each refusal names what is wrong
+  ok   the assistant's zones: a kept zone named twice is refused, and zone 1 is the first stored one
+  ok   the assistant's zones: a 40-character name and figures on both bounds are taken
+  ok   the assistant's zones: a zone carrying every key it may is accepted
+  ok   a list the store would refuse is never built
+  ok   new zones get distinct ids from their names, the second suffixed 2 and a long name cut to 28
+  ok   a stored zone reads back its loss factor to four places
+  ok   a house band narrower than its targets adds no margin to a zone's
+  ok   a save beside an unchanged target writes no floor or ceiling, and one stored there is refused; a stored share of the sun stays
+  ok   a room without an emitter may be as warm as the house: the plan does not cool the heated rooms to keep it near its own low target; given an emitter, its band follows its target
+  ok   a room without an emitter costs nothing for standing above its target, so the plan does not hold the heated rooms under theirs to cool it; below its target it does, and a heated room does on both sides
+  ok   in a two-zone house the zones share both floors' air mass
+  ok   a new zone's form: its fields, 20 m2 at factor 1, the rooms as a many-picker, m2 as the unit, no remove
+  ok   with no room thermometer the form has no room picker
+  ok   finishing nothing with close closes the dialog and writes no key
+  ok   the list numbers its zones from 1 and offers add, done and clear; an edit offers remove, unticked
+  ok   a 40-character name is taken and the list shows the zone's area and targets
+  ok   a draft the store refuses is shown as refused and nothing is written
+  ok   a full list offers no add
+  ok   the wizard offers the editor unticked, and an answer without it goes on to hot water
+  ok   the wizard takes 32 rooms; a cleared room list and cleared zones leave no key behind
+  ok   a room removed in the wizard leaves the zone that held it
+  ok   the review names unnamed zones from 1
+  ok   the structured reply's keys survive a one-shot iterable
+  ok   a structured zone that is no object is passed on for the validator to refuse
+  ok   a staged zone list equal to the stored zones is no change on review
+  ok   a zone's band is the house's own margins around its targets
+  ok   the assistant may propose as many zones as the list holds
+  ok   a structured zones value that is no list is passed on as it is
+  ok   no save gives a zone group the id "both": a new zone, a renamed one, and one already stored under it
+  ok   an entry holding the id "both" still loads its zones, and the save that renames it keeps what no form shows
+  ok   setup says in words that the zone stored as "both" gets another id at the next save; other ids say nothing
+
+-- R12-SEAM-card-visual-F: the status sensor has no attributes before the first refresh
+  ok   the status sensor publishes no attributes before the first refresh; null: with data it does
+
+-- The what-if preview takes a wood price the options page can hold, and no other
+  ok   a non-finite, negative or over-large wood price is refused by the preview
+  ok   ... null control: zero, a SEK price and the options page's largest in any currency are still taken
+
+-- R12-OUTSIDE-REPORT-LEARN-WHY: why now, judged by the plan's own objective
+  ok   the reported house heats at the dearest price for a floor it is above now: the reason is the later floor, and it names the upper zone, its minimum, and where and when it would be under it
+  ok   its rows are the objective's terms, one per zone for the minimum, largest first: the upper zone's minimum leads to running, the energy points to idle; the shares sum to 100
+  ok   a house heating in a cheap hour keeps the cheap price as its reason
+  ok   on 23 kinds of house the account is the objective's own, every circuit that heats has one, and no plan, cost or temperature moves for it
+  ok   the account walks the whole plan again only where the tank shares a store with the house; another tank walks alone
+  ok   a tank of its own is read to the bit as the house's walk has it at the hot water's own level and in the forecast's humidity, with a published walk and without, with a part-load derate and without
+  ok   a blocked circuit has no run to account for, and the other keeps its own
+  ok   a hot-water run is for the tank: its floor row leads, with the tank's own minimum
+  ok   a step both circuits run on carries both accounts; an idle one carries its reason alone, and a run's own ends bound it
+  ok   the shares are of all rows' magnitudes, signed; rows that all stand still read 0 and neutral
+  ok   a share is published to a tenth of a percent and its cost to a hundredth
+  ok   a row's direction is its own cost's sign, however small its share beside the others; only a cost of 0.00 points neither way
