@@ -875,7 +875,7 @@ def _zone_places(
         return _group_places(zone_groups)
     floors = ["upper_zone", "lower_zone"]
     around = [place for place, held in zip(floors, kinds) if EMITTER_FLOOR in held]
-    valved = [place for place, held in zip(floors, kinds) if place not in around or (EMITTER_FLOOR in held and len(held) > 1)]
+    valved = [place for place, held in zip(floors, kinds) if place not in around or len(held) > 1]
     return floors if two_zone else floors[:1], floors, valved, around
 
 

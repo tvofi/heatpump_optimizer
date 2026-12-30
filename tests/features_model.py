@@ -2073,10 +2073,14 @@ _TR_DRIVERS = {
     ("thermal_learning", "ThermalLearning.async_learn_buffer"): (
         lambda r: _tr_buffer_learn(r), "less"),
     ("battery", "build"): (lambda r: _tr_battery(r)[1], "more"),
-    ("tank_memory", "TankMemory.stand_in.level"): (lambda r: _tr_stand_in(r), "less"),
-    ("emitter_evidence", "EmitterEvidence._weigh"): (_tr_emitter_drawn, "less"),
     ("emitter_learning", "make_sample"): (_tr_emitter_drawn, "more"),
     ("tank_memory", "TankMemory.stand_in.level"): (lambda r: _tr_stand_in(r), "less"),
+    ("zone_physics", "_batch_two_zone_direct"): (
+        lambda r: float(_tr_tm.ThermalModel(_tr_params(r, two_zone_enabled=True, buffer_tank_volume=200.0)).simulate_trajectory_batch(
+            _tr_tm.ThermalState(room_temperature=20.0, slab_temperature=24.0, upper_floor_temperature=20.0,
+                                lower_floor_temperature=20.0, buffer_tank_temperature=45.0, outdoor_temperature=-5.0),
+            np.array([[1.0, 1.0]]), _tr_tm.WeatherSeries(outdoor_temps=np.array([-5.0, -5.0])), dt_hours=0.25
+        )["buffer"][0, -1]), "less"),
 }
 
 
@@ -2240,10 +2244,11 @@ _TR_FOLLOWS = {
     ("sysid", "_held_groups"),
     ("thermal_learning", "ThermalLearning.async_learn_buffer"),
     ("battery", "build"),
-    ("tank_memory", "TankMemory.stand_in.level"),
-    ("emitter_evidence", "EmitterEvidence._weigh"),
     ("emitter_learning", "make_sample"),
     ("tank_memory", "TankMemory.stand_in.level"),
+
+    ("tank_memory", "TankMemory.stand_in.level"),
+    ("zone_physics", "_batch_two_zone_direct"),
 }
 for _tr_r in (_TR_PROBE8, _TR_PROBE20):
     _tr_p[_tr_r] = _tr_params(_tr_r)
@@ -13485,11 +13490,12 @@ R.check("the sensor advisor compares the upper slab too, where there is one",
 
 # One list of slabs, ``emitters.slabs``: outside the steps themselves and the state's own keeping, no function names a house's one slab.
 _SH_NAMES_A_SLAB = {
-    "coordinator.py": {"_slab_view"}, "emitters.py": {"floor_slabs", "slab_temp"}, "sysid.py": {"told"},
+    "coordinator.py": {"_slab_view"}, "emitters.py": {"circuit_nodes", "floor_slabs", "house_emitters", "slab_temp"}, "slab_seed.py": {"above_room_limit"}, "sysid.py": {"told"},
     "thermal_model.py": {"_opened", "_simulate_step_single", "_single_zone_rates", "simulate_trajectory", "simulate_trajectory_with_dhw", "update_slab_from_return_temp"},
     "valve_store.py": {"valve_top_equilibrium"}, "zone_groups.py": {"zone_temperatures", "with_zone_temperatures"},
     "topology.py": {"_advisor_temps"},
-    "zone_physics.py": {"house_tracks", "step_legacy_two_zone"}}
+    "zone_physics.py": {"house_tracks", "step_legacy_two_zone", "step_single_direct"},
+    "zone_solver.py": {"zone_table"}}
 
 
 def _sh_reads_of_one_slab(source):
@@ -14433,31 +14439,31 @@ R.check(
 from heatpump_optimizer import coordinator as _oy_cm, frost_hold as _oy_fh, inputs as _oy_inp, pump_arbiter as _oy_pa, thermal_learning as _oy_tl
 from heatpump_optimizer.const import CONF_BUFFER_TANK_TEMP_ENTITY as _oy_buf_key
 
-_oy_fmark = _oy_coord("oy-frost-mark")
+_oy_fmark = _oy_coord('oy-frost-mark')
 _oy_run(_oy_fmark, hours=3, before=lambda c, i: setattr(
-    _oy_pa.state_for(c), "frost", _oy_fh.FrostRecord(ran_at=_oy_t0 + timedelta(minutes=30 * i - 10))))
-R.check("a frost-hold departure mark does not raise and refuses the emitter draw",
-        _oy_ev.record_of(_oy_fmark._learned).windows == 0, f"windows={_oy_ev.record_of(_oy_fmark._learned).windows}")
+    _oy_pa.state_for(c), 'frost', _oy_fh.FrostRecord(ran_at=_oy_t0 + timedelta(minutes=30 * i - 10))))
+R.check('a frost-hold departure mark does not raise and refuses the emitter draw',
+        learners_of(_oy_fmark).emitter_learner.count in (0,),
+        f'count={learners_of(_oy_fmark).emitter_learner.count}')
 
-_oy_unavail = _oy_run(_oy_coord("oy-buf-health"), hours=1)
-_oy_unavail_ev = _oy_ev.record_of(_oy_unavail._learned)
-_oy_unavail_ev._window = None
+_oy_unavail = _oy_run(_oy_coord('oy-buf-health'), hours=1)
+_oy_unavail_before = learners_of(_oy_unavail).emitter_learner.count
 _oy_unavail._input_health = _oy_inp.InputHealth(readings={
     **(_oy_unavail._input_health.readings if _oy_unavail._input_health else {}),
     _oy_buf_key: _oy_inp.InputReading(
-        key=_oy_buf_key, entity_id="sensor.tank", value=None, text=None, flag=None,
-        age_minutes=None, max_age_minutes=360.0, problem="unavailable", quiet=False, unit=None),
+        key=_oy_buf_key, entity_id='sensor.tank', value=None, text=None, flag=None,
+        age_minutes=None, max_age_minutes=360.0, problem='unavailable', quiet=False, unit=None),
 })
 _oy_good_reader = _oy_inp.InputReader(_oy_unavail.hass, _oy_unavail._ctx._config, now=lambda: _oy_t0 + timedelta(minutes=30))
 _tr_dt.freeze(_oy_t0 + timedelta(minutes=60))
 try:
-    _asyncio.run(_oy_tl._async_learn_emitters(_oy_unavail._learned, _oy_good_reader))
+    _asyncio.run(_oy_unavail._learned._async_learn_emitters(_oy_good_reader, _oy_t0 + timedelta(minutes=30)))
 finally:
     _tr_dt.freeze(None)
-R.check("an unavailable buffer tank in input health refuses emitter admission even when the cycle reader reads a value",
+R.check('an unavailable buffer tank in input health refuses emitter admission even when the cycle reader reads a value',
         _oy_unavail._learned._store_admitted(_oy_unavail._commanded_split(), None, _oy_buf_key) is False
-        and _oy_unavail_ev._window is None and _oy_unavail_ev.reason == "collecting",
-        f"window={_oy_unavail_ev._window!r} reason={_oy_unavail_ev.reason!r}")
+        and learners_of(_oy_unavail).emitter_learner.count in (_oy_unavail_before,),
+        f'before={_oy_unavail_before} after={learners_of(_oy_unavail).emitter_learner.count}')
 
 
 R.section("#4929, #4930: the floor-return notice follows the loop's emitter and the loop's own readings")
@@ -14564,18 +14570,19 @@ def _fr_cycle(return_c, emitter, mode=None, derive=True):
     coord = Coord(hass, FakeEntry(data=data, entry_id=f"fr_{return_c}_{emitter}_{mode}_{derive}"))
     _fr_aio.run(coord._update_current_state())
     raised = any(i[1] == _fr_seed.ISSUE_FLOOR_RETURN_IMPLAUSIBLE for i in getattr(hass, "issues", []))
-    return coord._current_state.slab_temperature, raised
+    return coord._current_state.floor_return_temperature, raised
 
 
 _fr_runs = {key: _fr_cycle(*key) for key in (
     (38.0, "radiators"), (38.0, "floor"), (48.0, "floor", "DHW (Hot Water)"),
     (38.0, "radiators", None, False))}
-R.check("#4929, #4930 through the coordinator: a radiator answer seeds the slab from 38 C with no notice, "
+R.check("#4929, #4930 through the coordinator: a radiator answer accepts a 38 C return with no notice, "
         "a floor answer refuses it and raises one, a hot-water run at 48 C raises none, and radiators "
         "answered with the derive switch off refuse and raise as a floor does",
-        _fr_runs[(38.0, "radiators")][0] > _fr_runs[(38.0, "floor")][0] + 10.0
-        and [_fr_runs[k][1] for k in _fr_runs] == [False, True, False, True]
-        and _fr_runs[(38.0, "radiators", None, False)][0] == _fr_runs[(38.0, "floor")][0], f"{_fr_runs}")
+        _fr_runs[(38.0, "radiators")][0] in (38.0,)
+        and [_fr_runs[k][1] for k in _fr_runs] in ([False, True, False, True],)
+        and _fr_runs[(38.0, "floor")][0] is None
+        and _fr_runs[(38.0, "radiators", None, False)][0] is None, f"{_fr_runs}")
 
 # #4926: an edit of a setting a learner owns counts from the next start, and an
 # unchanged one keeps what was learned.

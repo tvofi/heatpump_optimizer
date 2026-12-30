@@ -5763,6 +5763,10 @@ _EC_DISPOSITIONS[("pump_schedule.py", "tank_between", "CONF_BUFFER_TANK_VOLUME")
     "asks whether the entry stores the volume; EntryConfig gives the default where it does not")
 _EC_DISPOSITIONS[("entry_config.py", "two_zone_from_config", "CONF_TWO_ZONE_MODE")] = (
     "the answer to whether the model runs two zones, which rests on keys being absent; no parsed field says that")
+_EC_DISPOSITIONS[("entry_config.py", "two_zone_from_config", "CONF_TWO_ZONE_MODE")] = (
+    "the answer to whether the model runs two zones, which rests on keys being absent; no parsed field says that")
+_EC_DISPOSITIONS[("pump_schedule.py", "tank_between", "CONF_BUFFER_TANK_VOLUME")] = (
+    "asks whether the entry stores the volume; EntryConfig gives the default where it does not")
 #: Modules whose readers still take the merged mapping, and why.
 _EC_RESIDUAL = {
     "hybrid_source.py": "reads the mode's three keys off the merged mapping the coordinator hands it; "
