@@ -1,0 +1,30 @@
+
+=== Stress and economics ===
+{"mode": "sweep", "label": "winter_extreme/1z/dhw", "arm": "soft", "tariff": false, "cpu": 0.15, "evals": 80, "steps": 329158, "obj": 98.92716811690964}
+{"mode": "sweep", "label": "winter_extreme/1z/dhw", "arm": "none", "tariff": false, "cpu": 0.14, "evals": 80, "steps": 329158, "obj": 98.92716811690964}
+{"mode": "sweep", "label": "winter_extreme/1z/dhw", "arm": "tiny", "tariff": false, "cpu": 0.14, "evals": 80, "steps": 329158, "obj": 98.92716811690964}
+{"mode": "sweep", "label": "winter_extreme/1z/dhw", "arm": "wide", "tariff": false, "cpu": 0.14, "evals": 80, "steps": 329158, "obj": 98.92716811690964}
+{"mode": "sweep", "label": "shoulder/1z/dhw", "arm": "soft", "tariff": false, "cpu": 0.73, "evals": 1102, "steps": 4988641, "obj": 9.402486409807098}
+{"mode": "sweep", "label": "shoulder/1z/dhw", "arm": "none", "tariff": false, "cpu": 0.8, "evals": 1102, "steps": 4988641, "obj": 9.402486409807098}
+{"mode": "sweep", "label": "shoulder/1z/dhw", "arm": "tiny", "tariff": false, "cpu": 0.74, "evals": 1102, "steps": 4988641, "obj": 9.402486409807098}
+{"mode": "sweep", "label": "shoulder/1z/dhw", "arm": "wide", "tariff": false, "cpu": 0.74, "evals": 1102, "steps": 4988641, "obj": 9.402486409807098}
+{"mode": "sweep", "label": "summer_negative/1z/dhw", "arm": "soft", "tariff": false, "cpu": 0.08, "evals": 48, "steps": 174153, "obj": 6405.666738469781}
+{"mode": "sweep", "label": "summer_negative/1z/dhw", "arm": "none", "tariff": false, "cpu": 0.08, "evals": 48, "steps": 174153, "obj": 6405.666738469781}
+{"mode": "sweep", "label": "summer_negative/1z/dhw", "arm": "tiny", "tariff": false, "cpu": 0.08, "evals": 48, "steps": 174153, "obj": 6405.666738469781}
+{"mode": "sweep", "label": "summer_negative/1z/dhw", "arm": "wide", "tariff": false, "cpu": 0.08, "evals": 48, "steps": 174153, "obj": 6405.666738469781}
+{"mode": "sweep", "label": "winter/pv", "arm": "soft", "tariff": false, "cpu": 1.16, "evals": 1504, "steps": 6458984, "obj": 87.87570860786515}
+{"mode": "sweep", "label": "winter/pv", "arm": "none", "tariff": false, "cpu": 1.17, "evals": 1504, "steps": 6458984, "obj": 87.87570860786515}
+{"mode": "sweep", "label": "winter/pv", "arm": "tiny", "tariff": false, "cpu": 1.32, "evals": 1504, "steps": 6458984, "obj": 87.87570860786515}
+{"mode": "sweep", "label": "winter/pv", "arm": "wide", "tariff": false, "cpu": 1.16, "evals": 1504, "steps": 6458984, "obj": 87.87570860786515}
+{"mode": "sweep", "label": "shoulder/pv+cycle", "arm": "soft", "tariff": false, "cpu": 2.14, "evals": 2114, "steps": 9637778, "obj": 12.494330371143354}
+{"mode": "sweep", "label": "shoulder/pv+cycle", "arm": "none", "tariff": false, "cpu": 2.1, "evals": 2114, "steps": 9637778, "obj": 12.494330371143354}
+{"mode": "sweep", "label": "shoulder/pv+cycle", "arm": "tiny", "tariff": false, "cpu": 1.94, "evals": 2114, "steps": 9637778, "obj": 12.494330371143354}
+{"mode": "sweep", "label": "shoulder/pv+cycle", "arm": "wide", "tariff": false, "cpu": 1.92, "evals": 2114, "steps": 9637778, "obj": 12.494330371143354}
+{"mode": "sweep", "label": "heavy_old/shoulder", "arm": "soft", "tariff": false, "cpu": 0.69, "evals": 1122, "steps": 4276047, "obj": 21.6006615426827}
+{"mode": "sweep", "label": "heavy_old/shoulder", "arm": "none", "tariff": false, "cpu": 0.71, "evals": 1122, "steps": 4276047, "obj": 21.6006615426827}
+{"mode": "sweep", "label": "heavy_old/shoulder", "arm": "tiny", "tariff": false, "cpu": 0.68, "evals": 1122, "steps": 4276047, "obj": 21.6006615426827}
+{"mode": "sweep", "label": "heavy_old/shoulder", "arm": "wide", "tariff": false, "cpu": 0.68, "evals": 1122, "steps": 4276047, "obj": 21.6006615426827}
+{"mode": "sweep", "label": "summer/2z/space/wood-two-tank", "arm": "soft", "tariff": false, "cpu": 0.16, "evals": 22, "steps": 103392, "obj": 22415.126364905092}
+{"mode": "sweep", "label": "summer/2z/space/wood-two-tank", "arm": "none", "tariff": false, "cpu": 0.16, "evals": 22, "steps": 103392, "obj": 22415.126364905092}
+{"mode": "sweep", "label": "summer/2z/space/wood-two-tank", "arm": "tiny", "tariff": false, "cpu": 0.16, "evals": 22, "steps": 103392, "obj": 22415.126364905092}
+{"mode": "sweep", "label": "summer/2z/space/wood-two-tank", "arm": "wide", "tariff": false, "cpu": 0.16, "evals": 22, "steps": 103392, "obj": 22415.126364905092}

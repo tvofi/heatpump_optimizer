@@ -1,0 +1,22 @@
+
+=== Stress and economics ===
+{"mode": "houses", "label": "house2", "arm": "soft", "tariff": true, "cpu": 2.12, "evals": 2122, "steps": 9556671, "obj": 192.92076790249098}
+{"mode": "houses", "label": "house2", "arm": "none", "tariff": true, "cpu": 2.02, "evals": 2122, "steps": 9556671, "obj": 192.92076790249098}
+{"mode": "houses", "label": "house2", "arm": "tiny", "tariff": true, "cpu": 2.39, "evals": 2122, "steps": 9556671, "obj": 192.92076790249098}
+{"mode": "houses", "label": "house2", "arm": "wide", "tariff": true, "cpu": 2.42, "evals": 2122, "steps": 9556671, "obj": 192.92076790249098}
+{"mode": "houses", "label": "house10", "arm": "soft", "tariff": true, "cpu": 2.52, "evals": 2494, "steps": 11170790, "obj": 127.57615180425987}
+{"mode": "houses", "label": "house10", "arm": "none", "tariff": true, "cpu": 3.65, "evals": 3530, "steps": 15953443, "obj": 133.533616897166}
+{"mode": "houses", "label": "house10", "arm": "tiny", "tariff": true, "cpu": 2.49, "evals": 2356, "steps": 10714694, "obj": 127.52775990594603}
+{"mode": "houses", "label": "house10", "arm": "wide", "tariff": true, "cpu": 2.75, "evals": 2574, "steps": 11533766, "obj": 128.45514098051714}
+{"mode": "houses", "label": "house18", "arm": "soft", "tariff": true, "cpu": 2.06, "evals": 1958, "steps": 8818949, "obj": 232.05308415521986}
+{"mode": "houses", "label": "house18", "arm": "none", "tariff": true, "cpu": 1.96, "evals": 1958, "steps": 8818949, "obj": 232.05308415521986}
+{"mode": "houses", "label": "house18", "arm": "tiny", "tariff": true, "cpu": 1.87, "evals": 1958, "steps": 8818949, "obj": 232.05308415521986}
+{"mode": "houses", "label": "house18", "arm": "wide", "tariff": true, "cpu": 1.92, "evals": 1958, "steps": 8818949, "obj": 232.05308415521986}
+{"mode": "houses", "label": "house26", "arm": "soft", "tariff": true, "cpu": 2.48, "evals": 2406, "steps": 10758343, "obj": 174.9366518540409}
+{"mode": "houses", "label": "house26", "arm": "none", "tariff": true, "cpu": 2.78, "evals": 2406, "steps": 10758343, "obj": 174.9366518540409}
+{"mode": "houses", "label": "house26", "arm": "tiny", "tariff": true, "cpu": 2.3, "evals": 2406, "steps": 10758343, "obj": 174.9366518540409}
+{"mode": "houses", "label": "house26", "arm": "wide", "tariff": true, "cpu": 2.3, "evals": 2406, "steps": 10758343, "obj": 174.9366518540409}
+{"mode": "houses", "label": "house34", "arm": "soft", "tariff": true, "cpu": 2.44, "evals": 2358, "steps": 10829280, "obj": 11.847657848245778}
+{"mode": "houses", "label": "house34", "arm": "none", "tariff": true, "cpu": 5.01, "evals": 4818, "steps": 21992832, "obj": 11.778287651671892}
+{"mode": "houses", "label": "house34", "arm": "tiny", "tariff": true, "cpu": 3.28, "evals": 3808, "steps": 17309568, "obj": 11.777155008233485}
+{"mode": "houses", "label": "house34", "arm": "wide", "tariff": true, "cpu": 1.68, "evals": 2022, "steps": 8985888, "obj": 11.850231463642915}

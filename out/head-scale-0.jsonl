@@ -1,0 +1,17 @@
+
+=== Stress and economics ===
+{"mode": "scale", "label": "scale0", "arm": "soft", "tariff": true, "cpu": 3.38, "evals": 3588, "steps": 16419986, "obj": 17.457495756833357}
+{"mode": "scale", "label": "scale0", "arm": "none", "tariff": true, "cpu": 3.37, "evals": 3514, "steps": 15471122, "obj": 14.31892017255956}
+{"mode": "scale", "label": "scale0", "arm": "tiny", "tariff": true, "cpu": 4.17, "evals": 4876, "steps": 21657170, "obj": 17.457495756833357}
+{"mode": "scale", "label": "scale4", "arm": "soft", "tariff": true, "cpu": 3.55, "evals": 3368, "steps": 14400818, "obj": 17.455034813657633}
+{"mode": "scale", "label": "scale4", "arm": "none", "tariff": true, "cpu": 3.54, "evals": 3502, "steps": 15193394, "obj": 17.455034813657633}
+{"mode": "scale", "label": "scale4", "arm": "tiny", "tariff": true, "cpu": 4.78, "evals": 4358, "steps": 19139378, "obj": 17.455034813657633}
+{"mode": "scale", "label": "scale8", "arm": "soft", "tariff": true, "cpu": 3.27, "evals": 3250, "steps": 14504690, "obj": 17.457858322028592}
+{"mode": "scale", "label": "scale8", "arm": "none", "tariff": true, "cpu": 4.69, "evals": 4084, "steps": 18103538, "obj": 17.457858322028592}
+{"mode": "scale", "label": "scale8", "arm": "tiny", "tariff": true, "cpu": 3.62, "evals": 3960, "steps": 16841810, "obj": 17.457858322028592}
+{"mode": "scale", "label": "scale12", "arm": "soft", "tariff": true, "cpu": 3.44, "evals": 3274, "steps": 15017522, "obj": 17.45474801273851}
+{"mode": "scale", "label": "scale12", "arm": "none", "tariff": true, "cpu": 3.78, "evals": 3786, "steps": 16560530, "obj": 17.45474801273851}
+{"mode": "scale", "label": "scale12", "arm": "tiny", "tariff": true, "cpu": 3.29, "evals": 3704, "steps": 16014674, "obj": 17.45474801273851}
+{"mode": "scale", "label": "scale16", "arm": "soft", "tariff": true, "cpu": 4.4, "evals": 3504, "steps": 15754514, "obj": 17.464901631804796}
+{"mode": "scale", "label": "scale16", "arm": "none", "tariff": true, "cpu": 3.73, "evals": 3678, "steps": 15853106, "obj": 17.464901631804796}
+{"mode": "scale", "label": "scale16", "arm": "tiny", "tariff": true, "cpu": 4.03, "evals": 3820, "steps": 16812242, "obj": 17.464901631804796}

@@ -1,0 +1,1018 @@
+
+head bindjit:shoulder/tariff+cycle#price: 10 cases, 0 errors
+  soft/none: binds 10/10 total 1.441 geo 1.447 [1.283, 1.641] range 1.104..1.963 >0.9 10 | dJ mean -0.1120 range -1.082..+0.067 better 7 worse 3
+  soft/tiny: binds 10/10 total 1.001 geo 0.998 [0.944, 1.050] range 0.845..1.123 >0.9 8 | dJ mean -0.0104 range -0.065..+0.018 better 5 worse 3
+  wide/tiny: binds 10/10 total 1.009 geo 1.010 [0.948, 1.078] range 0.877..1.199 >0.9 8 | dJ mean +0.1259 range -0.013..+1.140 better 3 worse 6
+  wide/soft: binds 10/10 total 1.009 geo 1.012 [0.943, 1.104] range 0.881..1.402 >0.9 9 | dJ mean +0.1362 range -0.020..+1.140 better 3 worse 6
+  none/tiny: binds 10/10 total 0.694 geo 0.690 [0.626, 0.765] range 0.519..0.893 >0.9 0 | dJ mean +0.1017 range -0.067..+1.076 better 6 worse 4
+    shoulder/tariff+cycle#price0 soft=2408/18.832 none=1914/19.914 tiny=2144/18.838 wide=2570/18.825
+    shoulder/tariff+cycle#price2 soft=2420/18.769 none=1522/18.778 tiny=2436/18.788 wide=2326/18.845
+    shoulder/tariff+cycle#price4 soft=2466/18.770 none=1256/18.813 tiny=2418/18.798 wide=2172/18.837
+    shoulder/tariff+cycle#price6 soft=1912/18.843 none=1644/18.776 tiny=2264/18.843 wide=2680/19.983
+    shoulder/tariff+cycle#price8 soft=2780/18.769 none=1676/18.792 tiny=2640/18.834 wide=2660/18.837
+    shoulder/tariff+cycle#price1 soft=2528/18.782 none=1818/18.820 tiny=2650/18.768 wide=2324/18.803
+    shoulder/tariff+cycle#price3 soft=2856/18.766 none=1500/18.825 tiny=2560/18.765 wide=2612/18.765
+    shoulder/tariff+cycle#price5 soft=2360/18.814 none=1946/18.785 tiny=2276/18.797 wide=2480/18.795
+    shoulder/tariff+cycle#price7 soft=2630/18.803 none=1752/18.819 tiny=2680/18.837 wide=2490/18.841
+    shoulder/tariff+cycle#price9 soft=2290/18.846 none=2074/18.794 tiny=2562/18.830 wide=2548/18.826
+
+head bindjit:shoulder/tariff+cycle#start: 10 cases, 0 errors
+  soft/none: binds 10/10 total 1.340 geo 1.346 [1.196, 1.502] range 0.904..1.761 >0.9 10 | dJ mean -0.0949 range -0.972..+0.058 better 4 worse 6
+  soft/tiny: binds 10/10 total 1.030 geo 1.028 [0.972, 1.084] range 0.900..1.161 >0.9 10 | dJ mean -0.0057 range -0.060..+0.011 better 3 worse 2
+  wide/tiny: binds 10/10 total 0.981 geo 0.978 [0.918, 1.045] range 0.816..1.161 >0.9 8 | dJ mean -0.0059 range -0.047..+0.069 better 6 worse 4
+  wide/soft: binds 10/10 total 0.952 geo 0.952 [0.869, 1.043] range 0.743..1.285 >0.9 7 | dJ mean -0.0002 range -0.047..+0.086 better 6 worse 4
+  none/tiny: binds 10/10 total 0.768 geo 0.764 [0.695, 0.842] range 0.629..1.000 >0.9 3 | dJ mean +0.0892 range -0.058..+0.972 better 6 worse 4
+    shoulder/tariff+cycle#start0 soft=2496/18.796 none=1704/18.809 tiny=2556/18.798 wide=2382/18.795
+    shoulder/tariff+cycle#start2 soft=2432/18.807 none=1698/18.781 tiny=2526/18.796 wide=2424/18.792
+    shoulder/tariff+cycle#start4 soft=2150/18.836 none=2378/18.778 tiny=2378/18.836 wide=2762/18.793
+    shoulder/tariff+cycle#start6 soft=2658/18.827 none=1884/18.794 tiny=2652/18.825 wide=2164/18.839
+    shoulder/tariff+cycle#start8 soft=2746/18.761 none=2212/18.843 tiny=2366/18.821 wide=2350/18.847
+    shoulder/tariff+cycle#start1 soft=2946/18.797 none=1776/18.780 tiny=2670/18.806 wide=2658/18.765
+    shoulder/tariff+cycle#start3 soft=2944/18.797 none=1996/18.795 tiny=2570/18.797 wide=2186/18.813
+    shoulder/tariff+cycle#start5 soft=2584/18.771 none=2208/18.808 tiny=2870/18.771 wide=2806/18.840
+    shoulder/tariff+cycle#start7 soft=2670/18.843 none=1516/19.815 tiny=2410/18.843 wide=2774/18.797
+    shoulder/tariff+cycle#start9 soft=2300/18.841 none=1972/18.824 tiny=2180/18.841 wide=2182/18.795
+
+head bindjit:winter/tariff+cycle#price: 10 cases, 0 errors
+  soft/none: binds 10/10 total 0.897 geo 0.901 [0.825, 0.970] range 0.681..1.074 >0.9 5 | dJ mean -3.4919 range -4.777..-2.663 better 10 worse 0
+  soft/tiny: binds 10/10 total 0.968 geo 0.969 [0.917, 1.028] range 0.828..1.179 >0.9 9 | dJ mean +0.0888 range -0.075..+0.786 better 4 worse 6
+  wide/tiny: binds 10/10 total 0.962 geo 0.963 [0.930, 1.001] range 0.888..1.071 >0.9 8 | dJ mean +0.0772 range -0.150..+0.270 better 5 worse 5
+  wide/soft: binds 10/10 total 0.994 geo 0.994 [0.949, 1.039] range 0.872..1.117 >0.9 8 | dJ mean -0.0116 range -0.637..+0.313 better 4 worse 6
+  none/tiny: binds 10/10 total 1.079 geo 1.075 [0.987, 1.163] range 0.839..1.343 >0.9 8 | dJ mean +3.5807 range +2.674..+4.741 better 0 worse 10
+    winter/tariff+cycle#price0 soft=1850/152.421 none=2056/155.984 tiny=1848/152.416 wide=1826/152.612
+    winter/tariff+cycle#price2 soft=2308/152.682 none=2670/157.263 tiny=2312/152.522 wide=2288/152.760
+    winter/tariff+cycle#price4 soft=2332/152.331 none=2292/157.108 tiny=2210/152.374 wide=2034/152.644
+    winter/tariff+cycle#price6 soft=2140/152.506 none=2272/155.882 tiny=2126/152.413 wide=2278/152.263
+    winter/tariff+cycle#price8 soft=2420/152.499 none=2406/155.556 tiny=2052/152.573 wide=2178/152.512
+    winter/tariff+cycle#price1 soft=1982/152.722 none=2288/155.385 tiny=2166/152.711 wide=2088/152.701
+    winter/tariff+cycle#price3 soft=2114/153.123 none=2234/156.124 tiny=2552/152.337 wide=2362/152.487
+    winter/tariff+cycle#price5 soft=2040/152.442 none=2996/155.574 tiny=2230/152.467 wide=2102/152.445
+    winter/tariff+cycle#price7 soft=2188/152.765 none=2038/155.691 tiny=2428/152.746 wide=2156/152.738
+    winter/tariff+cycle#price9 soft=2110/152.699 none=2688/156.543 tiny=2264/152.742 wide=2034/152.911
+
+head bindjit:winter/tariff+cycle#start: 10 cases, 0 errors
+  soft/none: binds 10/10 total 0.944 geo 0.949 [0.839, 1.073] range 0.662..1.266 >0.9 6 | dJ mean -3.7545 range -5.449..-2.089 better 10 worse 0
+  soft/tiny: binds 10/10 total 0.997 geo 0.996 [0.939, 1.058] range 0.861..1.195 >0.9 8 | dJ mean +0.0070 range -0.449..+0.432 better 4 worse 5
+  wide/tiny: binds 10/10 total 0.977 geo 0.977 [0.926, 1.031] range 0.833..1.180 >0.9 8 | dJ mean +0.0105 range -0.530..+0.556 better 6 worse 4
+  wide/soft: binds 10/10 total 0.980 geo 0.980 [0.923, 1.046] range 0.844..1.181 >0.9 8 | dJ mean +0.0035 range -0.140..+0.145 better 6 worse 4
+  none/tiny: binds 10/10 total 1.056 geo 1.049 [0.946, 1.167] range 0.832..1.450 >0.9 8 | dJ mean +3.7614 range +2.299..+5.481 better 0 worse 10
+    winter/tariff+cycle#start0 soft=2328/152.758 none=2442/156.286 tiny=2338/152.863 wide=2234/152.618
+    winter/tariff+cycle#start2 soft=2350/152.727 none=1856/158.176 tiny=2216/152.695 wide=2274/152.688
+    winter/tariff+cycle#start4 soft=2220/152.560 none=1834/157.426 tiny=2204/152.549 wide=2170/152.537
+    winter/tariff+cycle#start6 soft=1890/152.615 none=2856/156.784 tiny=1970/152.542 wide=1764/152.761
+    winter/tariff+cycle#start8 soft=2098/152.788 none=2642/154.878 tiny=2378/152.579 wide=2322/152.740
+    winter/tariff+cycle#start1 soft=2066/153.183 none=2168/157.172 tiny=2400/152.751 wide=2000/153.307
+    winter/tariff+cycle#start3 soft=2426/152.748 none=2106/155.941 tiny=2030/152.830 wide=2048/152.783
+    winter/tariff+cycle#start5 soft=1996/152.782 none=2222/156.060 tiny=2158/152.782 wide=2130/152.781
+    winter/tariff+cycle#start7 soft=1874/152.822 none=2440/156.028 tiny=1876/153.271 wide=2214/152.741
+    winter/tariff+cycle#start9 soft=2290/152.778 none=2242/156.556 tiny=2038/152.828 wide=1946/152.841
+
+head houses: 40 cases, 0 errors
+  soft/none: binds 21/40 total 1.048 geo 1.053 [0.903, 1.220] range 0.489..1.955 >0.9 34 | dJ mean -0.6153 range -7.634..+0.524 better 16 worse 4
+  soft/tiny: binds 21/40 total 1.076 geo 1.060 [0.941, 1.215] range 0.619..2.564 >0.9 35 | dJ mean -0.0530 range -2.338..+0.383 better 10 worse 10
+  wide/tiny: binds 21/40 total 0.967 geo 0.935 [0.837, 1.050] range 0.531..1.471 >0.9 31 | dJ mean -0.0877 range -2.550..+0.927 better 10 worse 11
+  wide/soft: binds 21/40 total 0.898 geo 0.882 [0.805, 0.968] range 0.574..1.376 >0.9 31 | dJ mean -0.0348 range -1.718..+0.879 better 11 worse 8
+  none/tiny: binds 21/40 total 1.027 geo 1.007 [0.871, 1.148] range 0.399..1.677 >0.9 34 | dJ mean +0.5623 range -0.152..+7.524 better 8 worse 13
+    house0 soft=1856/266.742 none=1856/266.742 tiny=1856/266.742 wide=1856/266.742
+    house8 soft=3814/110.918 none=3814/110.918 tiny=3814/110.918 wide=3814/110.918
+    house16 soft=9062/122.616 none=5562/124.897 tiny=3534/124.954 wide=5198/122.404
+    house24 soft=1472/16.127 none=2024/16.098 tiny=1904/16.113 wide=1376/16.119
+    house32 soft=2690/41.220 none=1376/41.458 tiny=3452/41.017 wide=3702/41.098
+    house1 soft=1400/31.541 none=1400/31.541 tiny=1400/31.541 wide=1400/31.541
+    house9 soft=1638/357.044 none=1218/357.447 tiny=1652/356.812 wide=1586/357.045
+    house17 soft=1418/76.631 none=1418/76.631 tiny=1418/76.631 wide=1418/76.631
+    house25 soft=2072/31.611 none=2072/31.611 tiny=2072/31.611 wide=2072/31.611
+    house33 soft=2444/93.018 none=1528/93.666 tiny=2666/92.636 wide=1678/93.033
+    house2 soft=2122/192.921 none=2122/192.921 tiny=2122/192.921 wide=2122/192.921
+    house10 soft=2494/127.576 none=3530/133.534 tiny=2356/127.528 wide=2574/128.455
+    house18 soft=1958/232.053 none=1958/232.053 tiny=1958/232.053 wide=1958/232.053
+    house26 soft=2406/174.937 none=2406/174.937 tiny=2406/174.937 wide=2406/174.937
+    house34 soft=2358/11.848 none=4818/11.778 tiny=3808/11.777 wide=2022/11.850
+    house3 soft=1540/16.983 none=1594/17.042 tiny=1976/16.942 wide=1842/16.981
+    house11 soft=1158/22.224 none=1158/22.224 tiny=1158/22.224 wide=1158/22.224
+    house19 soft=1658/222.359 none=2724/229.993 tiny=1624/222.469 wide=1730/222.323
+    house27 soft=3848/24.031 none=2436/24.079 tiny=2572/24.166 wide=3732/22.313
+    house35 soft=3404/8.322 none=3404/8.322 tiny=3404/8.322 wide=3404/8.322
+    house4 soft=3726/24.104 none=2402/24.265 tiny=2392/24.335 wide=2550/24.123
+    house12 soft=1742/281.422 none=1742/281.422 tiny=1742/281.422 wide=1742/281.422
+    house20 soft=3470/10.471 none=3320/11.179 tiny=3986/10.539 wide=3146/11.145
+    house28 soft=2406/61.213 none=2406/61.213 tiny=2406/61.213 wide=2406/61.213
+    house36 soft=2950/17.892 none=2894/18.016 tiny=2860/17.823 wide=2352/17.810
+    house5 soft=4230/149.155 none=5254/149.307 tiny=3664/149.428 wide=2666/149.044
+    house13 soft=26/1165.599 none=26/1165.599 tiny=26/1165.599 wide=26/1165.599
+    house21 soft=2604/18.207 none=3030/18.287 tiny=2608/18.265 wide=2112/18.223
+    house29 soft=752/202.252 none=754/201.728 tiny=632/201.880 wide=764/202.254
+    house37 soft=3314/90.942 none=3314/90.942 tiny=3314/90.942 wide=3314/90.942
+    house6 soft=1606/13.468 none=1606/13.468 tiny=1606/13.468 wide=1606/13.468
+    house14 soft=4268/127.424 none=2490/130.023 tiny=2890/127.674 wide=4010/126.658
+    house22 soft=1788/262.702 none=1872/266.663 tiny=1780/262.702 wide=1798/262.942
+    house30 soft=1924/138.939 none=1924/138.939 tiny=1924/138.939 wide=1924/138.939
+    house38 soft=1894/13.178 none=2016/13.109 tiny=2044/13.121 wide=1672/13.136
+    house7 soft=1618/16.623 none=1788/16.623 tiny=1528/16.627 wide=1602/16.623
+    house15 soft=5212/73.982 none=4518/74.235 tiny=4654/74.124 wide=3350/73.844
+    house23 soft=1286/368.153 none=1286/368.153 tiny=1286/368.153 wide=1286/368.153
+    house31 soft=3302/21.739 none=3302/21.739 tiny=3302/21.739 wide=3302/21.739
+    house39 soft=1670/15.877 none=1670/15.877 tiny=1670/15.877 wide=1670/15.877
+
+head houses160: 160 cases, 0 errors
+  soft/none: binds 83/160 total 1.055 geo 1.067 [0.996, 1.145] range 0.489..2.023 >0.9 133 | dJ mean -0.7963 range -16.721..+6.461 better 57 worse 13
+  soft/tiny: binds 81/160 total 1.044 geo 1.042 [0.989, 1.101] range 0.619..2.564 >0.9 141 | dJ mean -0.0241 range -2.769..+6.038 better 37 worse 29
+  wide/tiny: binds 82/160 total 0.976 geo 0.971 [0.925, 1.018] range 0.531..1.779 >0.9 132 | dJ mean -0.0949 range -3.626..+1.491 better 42 worse 26
+  wide/soft: binds 82/160 total 0.935 geo 0.932 [0.892, 0.973] range 0.574..1.413 >0.9 129 | dJ mean -0.0709 range -6.520..+0.971 better 40 worse 25
+  none/tiny: binds 83/160 total 0.989 geo 0.976 [0.923, 1.035] range 0.399..2.125 >0.9 134 | dJ mean +0.7723 range -1.165..+16.728 better 23 worse 46
+    house0 soft=1856/266.742 none=1856/266.742 tiny=1856/266.742 wide=1856/266.742
+    house8 soft=3814/110.918 none=3814/110.918 tiny=3814/110.918 wide=3814/110.918
+    house16 soft=9062/122.616 none=5562/124.897 tiny=3534/124.954 wide=5198/122.404
+    house24 soft=1472/16.127 none=2024/16.098 tiny=1904/16.113 wide=1376/16.119
+    house32 soft=2690/41.220 none=1376/41.458 tiny=3452/41.017 wide=3702/41.098
+    house1 soft=1400/31.541 none=1400/31.541 tiny=1400/31.541 wide=1400/31.541
+    house9 soft=1638/357.044 none=1218/357.447 tiny=1652/356.812 wide=1586/357.045
+    house17 soft=1418/76.631 none=1418/76.631 tiny=1418/76.631 wide=1418/76.631
+    house25 soft=2072/31.611 none=2072/31.611 tiny=2072/31.611 wide=2072/31.611
+    house33 soft=2444/93.018 none=1528/93.666 tiny=2666/92.636 wide=1678/93.033
+    house2 soft=2122/192.921 none=2122/192.921 tiny=2122/192.921 wide=2122/192.921
+    house10 soft=2494/127.576 none=3530/133.534 tiny=2356/127.528 wide=2574/128.455
+    house18 soft=1958/232.053 none=1958/232.053 tiny=1958/232.053 wide=1958/232.053
+    house26 soft=2406/174.937 none=2406/174.937 tiny=2406/174.937 wide=2406/174.937
+    house34 soft=2358/11.848 none=4818/11.778 tiny=3808/11.777 wide=2022/11.850
+    house3 soft=1540/16.983 none=1594/17.042 tiny=1976/16.942 wide=1842/16.981
+    house11 soft=1158/22.224 none=1158/22.224 tiny=1158/22.224 wide=1158/22.224
+    house19 soft=1658/222.359 none=2724/229.993 tiny=1624/222.469 wide=1730/222.323
+    house27 soft=3848/24.031 none=2436/24.079 tiny=2572/24.166 wide=3732/22.313
+    house35 soft=3404/8.322 none=3404/8.322 tiny=3404/8.322 wide=3404/8.322
+    house4 soft=3726/24.104 none=2402/24.265 tiny=2392/24.335 wide=2550/24.123
+    house12 soft=1742/281.422 none=1742/281.422 tiny=1742/281.422 wide=1742/281.422
+    house20 soft=3470/10.471 none=3320/11.179 tiny=3986/10.539 wide=3146/11.145
+    house28 soft=2406/61.213 none=2406/61.213 tiny=2406/61.213 wide=2406/61.213
+    house36 soft=2950/17.892 none=2894/18.016 tiny=2860/17.823 wide=2352/17.810
+    house5 soft=4230/149.155 none=5254/149.307 tiny=3664/149.428 wide=2666/149.044
+    house13 soft=26/1165.599 none=26/1165.599 tiny=26/1165.599 wide=26/1165.599
+    house21 soft=2604/18.207 none=3030/18.287 tiny=2608/18.265 wide=2112/18.223
+    house29 soft=752/202.252 none=754/201.728 tiny=632/201.880 wide=764/202.254
+    house37 soft=3314/90.942 none=3314/90.942 tiny=3314/90.942 wide=3314/90.942
+    house6 soft=1606/13.468 none=1606/13.468 tiny=1606/13.468 wide=1606/13.468
+    house14 soft=4268/127.424 none=2490/130.023 tiny=2890/127.674 wide=4010/126.658
+    house22 soft=1788/262.702 none=1872/266.663 tiny=1780/262.702 wide=1798/262.942
+    house30 soft=1924/138.939 none=1924/138.939 tiny=1924/138.939 wide=1924/138.939
+    house38 soft=1894/13.178 none=2016/13.109 tiny=2044/13.121 wide=1672/13.136
+    house7 soft=1618/16.623 none=1788/16.623 tiny=1528/16.627 wide=1602/16.623
+    house15 soft=5212/73.982 none=4518/74.235 tiny=4654/74.124 wide=3350/73.844
+    house23 soft=1286/368.153 none=1286/368.153 tiny=1286/368.153 wide=1286/368.153
+    house31 soft=3302/21.739 none=3302/21.739 tiny=3302/21.739 wide=3302/21.739
+    house39 soft=1670/15.877 none=1670/15.877 tiny=1670/15.877 wide=1670/15.877
+    house40 soft=26/20622.331 none=26/20622.331 tiny=26/20622.331 wide=26/20622.331
+    house52 soft=1958/133.563 none=3236/135.685 tiny=2174/133.544 wide=2334/133.106
+    house64 soft=3126/13.152 none=3260/13.165 tiny=3182/13.156 wide=2652/13.118
+    house76 soft=3730/72.113 none=3730/72.113 tiny=3730/72.113 wide=3730/72.113
+    house88 soft=3428/37.647 none=2176/36.562 tiny=3376/37.520 wide=3598/37.495
+    house100 soft=2960/17.945 none=2960/17.945 tiny=2960/17.945 wide=2960/17.945
+    house112 soft=1996/176.272 none=1996/176.272 tiny=1996/176.272 wide=1996/176.272
+    house124 soft=3382/17.331 none=4788/17.356 tiny=4718/17.355 wide=2552/17.332
+    house136 soft=1088/84.312 none=1088/84.312 tiny=1088/84.312 wide=1088/84.312
+    house148 soft=1488/182.907 none=1814/184.502 tiny=1600/183.029 wide=1618/183.062
+    house41 soft=2904/55.479 none=1670/55.665 tiny=2902/56.298 wide=2564/56.276
+    house53 soft=1770/6.450 none=1418/6.450 tiny=1324/6.450 wide=1136/6.450
+    house65 soft=1220/23.735 none=1220/23.735 tiny=1220/23.735 wide=1220/23.735
+    house77 soft=4052/47.876 none=2652/47.948 tiny=3840/49.112 wide=4430/48.034
+    house89 soft=1314/10.071 none=1314/10.071 tiny=1314/10.071 wide=1314/10.071
+    house101 soft=1398/225.626 none=1090/228.775 tiny=1538/225.549 wide=1186/226.083
+    house113 soft=1686/50.798 none=1572/50.643 tiny=1688/50.590 wide=1814/50.502
+    house125 soft=2484/31.311 none=1754/32.274 tiny=2282/32.231 wide=2626/32.240
+    house137 soft=1822/12.048 none=2278/12.033 tiny=2488/12.046 wide=2002/12.046
+    house149 soft=1228/5.927 none=1228/5.927 tiny=1228/5.927 wide=1228/5.927
+    house50 soft=1160/5.294 none=1160/5.294 tiny=1160/5.294 wide=1160/5.294
+    house62 soft=1122/338.294 none=1122/338.294 tiny=1122/338.294 wide=1122/338.294
+    house74 soft=1756/34.382 none=1756/34.382 tiny=1756/34.382 wide=1756/34.382
+    house86 soft=5868/27.906 none=3628/28.148 tiny=3006/28.924 wide=3810/27.899
+    house98 soft=1386/253.401 none=968/257.664 tiny=1438/253.402 wide=1906/252.816
+    house110 soft=1608/17.905 none=1772/17.929 tiny=1696/17.915 wide=1488/17.891
+    house122 soft=2034/38.381 none=2034/38.381 tiny=2034/38.381 wide=2034/38.381
+    house134 soft=7472/87.956 none=3694/89.862 tiny=6466/90.724 wide=5276/87.098
+    house146 soft=1496/234.261 none=1496/234.261 tiny=1496/234.261 wide=1496/234.261
+    house158 soft=2154/297.439 none=2364/306.326 tiny=2298/297.705 wide=2058/297.769
+    house51 soft=3270/23.028 none=3928/23.090 tiny=3884/23.072 wide=2596/23.091
+    house63 soft=2148/95.041 none=2148/95.041 tiny=2148/95.041 wide=2148/95.041
+    house75 soft=2286/16.112 none=1970/16.175 tiny=2122/16.110 wide=2206/16.192
+    house87 soft=5858/29.895 none=5708/30.011 tiny=5062/29.874 wide=4610/29.617
+    house99 soft=5314/106.994 none=4850/109.311 tiny=5172/108.376 wide=4122/106.497
+    house111 soft=1446/330.474 none=1692/334.576 tiny=1924/329.222 wide=1498/330.713
+    house123 soft=2760/12.360 none=2760/12.360 tiny=2760/12.360 wide=2760/12.360
+    house135 soft=26/1165.239 none=26/1165.239 tiny=26/1165.239 wide=26/1165.239
+    house147 soft=3712/18.983 none=2940/19.417 tiny=3012/19.146 wide=2600/18.963
+    house159 soft=3052/37.322 none=2656/37.420 tiny=1888/37.450 wide=2382/37.262
+    house42 soft=1426/8.447 none=1724/8.526 tiny=1638/8.447 wide=1274/8.447
+    house54 soft=2678/104.436 none=3620/104.432 tiny=2894/103.838 wide=2748/104.346
+    house66 soft=2488/19.959 none=2188/19.985 tiny=1850/19.985 wide=2000/19.957
+    house78 soft=2612/39.607 none=1510/40.910 tiny=1818/39.724 wide=3234/39.454
+    house90 soft=2358/23.114 none=2102/23.348 tiny=1568/23.528 wide=2566/23.119
+    house102 soft=4060/19.846 none=2714/19.332 tiny=2414/19.311 wide=3502/19.845
+    house114 soft=3586/109.134 none=3586/109.134 tiny=3586/109.134 wide=3586/109.134
+    house126 soft=2350/358.924 none=1658/375.645 tiny=2416/358.917 wide=2202/358.972
+    house138 soft=1752/208.467 none=1284/213.892 tiny=2116/208.520 wide=2004/208.566
+    house150 soft=868/9.178 none=1072/9.178 tiny=810/9.178 wide=760/9.178
+    house43 soft=1432/15.051 none=1968/15.058 tiny=1704/15.059 wide=1534/15.012
+    house55 soft=30/3.464 none=30/3.464 tiny=30/3.464 wide=30/3.464
+    house67 soft=958/11.597 none=1422/11.597 tiny=952/11.597 wide=1130/11.597
+    house79 soft=4768/167.914 none=2632/171.596 tiny=3656/167.882 wide=3504/167.408
+    house91 soft=1400/120.035 none=1400/120.035 tiny=1400/120.035 wide=1400/120.035
+    house103 soft=1812/18.809 none=1786/18.846 tiny=1760/18.846 wide=2000/18.777
+    house115 soft=1456/10.701 none=1706/10.511 tiny=1880/10.523 wide=1732/10.595
+    house127 soft=1964/24.060 none=1964/24.060 tiny=1964/24.060 wide=1964/24.060
+    house139 soft=28/13.682 none=28/13.682 tiny=28/13.682 wide=28/13.682
+    house151 soft=2242/133.055 none=2242/133.055 tiny=2242/133.055 wide=2242/133.055
+    house44 soft=1262/9.243 none=1262/9.243 tiny=1262/9.243 wide=1262/9.243
+    house56 soft=978/405.219 none=978/405.219 tiny=978/405.219 wide=978/405.219
+    house68 soft=2290/46.071 none=1828/44.430 tiny=2482/44.385 wide=2436/43.162
+    house80 soft=26/34186.221 none=26/34186.221 tiny=26/34186.221 wide=26/34186.221
+    house92 soft=1866/11.523 none=1866/11.523 tiny=1866/11.523 wide=1866/11.523
+    house104 soft=3310/22.466 none=3310/22.466 tiny=3310/22.466 wide=3310/22.466
+    house116 soft=1122/31.111 none=890/31.111 tiny=1122/31.111 wide=1152/31.111
+    house128 soft=980/13.138 none=980/13.138 tiny=980/13.138 wide=980/13.138
+    house140 soft=1574/196.813 none=1574/196.813 tiny=1574/196.813 wide=1574/196.813
+    house152 soft=1926/14.824 none=1926/14.824 tiny=1926/14.824 wide=1926/14.824
+    house45 soft=1236/392.280 none=1236/392.280 tiny=1236/392.280 wide=1236/392.280
+    house57 soft=2004/142.545 none=2004/142.545 tiny=2004/142.545 wide=2004/142.545
+    house69 soft=2194/102.063 none=2194/102.063 tiny=2194/102.063 wide=2194/102.063
+    house81 soft=2568/235.828 none=2568/235.828 tiny=2568/235.828 wide=2568/235.828
+    house93 soft=1874/223.532 none=1602/232.248 tiny=1578/223.113 wide=1902/223.637
+    house105 soft=26/2255.791 none=26/2255.791 tiny=26/2255.791 wide=26/2255.791
+    house117 soft=1498/12.310 none=1498/12.310 tiny=1498/12.310 wide=1498/12.310
+    house129 soft=2472/11.150 none=2472/11.150 tiny=2472/11.150 wide=2472/11.150
+    house141 soft=2102/20.710 none=2102/20.710 tiny=2102/20.710 wide=2102/20.710
+    house153 soft=2070/51.459 none=2070/51.459 tiny=2070/51.459 wide=2070/51.459
+    house46 soft=1806/14.302 none=2076/14.302 tiny=2212/14.302 wide=1840/14.302
+    house58 soft=2346/261.593 none=1598/268.132 tiny=1778/262.752 wide=1870/262.564
+    house70 soft=1544/21.343 none=2080/21.307 tiny=1606/21.343 wide=1674/21.320
+    house82 soft=1016/275.571 none=2070/282.813 tiny=974/275.571 wide=990/275.571
+    house94 soft=3678/21.593 none=3678/21.593 tiny=3678/21.593 wide=3678/21.593
+    house106 soft=26/18971.070 none=26/18971.070 tiny=26/18971.070 wide=26/18971.070
+    house118 soft=1226/5.906 none=1226/5.906 tiny=1226/5.906 wide=1226/5.906
+    house130 soft=1818/191.193 none=1818/191.193 tiny=1818/191.193 wide=1818/191.193
+    house142 soft=3520/118.876 none=4284/119.436 tiny=4090/119.878 wide=4016/119.181
+    house154 soft=3730/9.604 none=3730/9.604 tiny=3730/9.604 wide=3730/9.604
+    house47 soft=2048/180.797 none=2758/182.081 tiny=2066/180.788 wide=2300/180.795
+    house59 soft=2094/28.922 none=2160/28.922 tiny=2020/28.922 wide=1946/28.922
+    house71 soft=2042/191.241 none=2360/198.971 tiny=2238/191.269 wide=2240/191.088
+    house83 soft=1578/13.042 none=1570/13.042 tiny=1580/13.042 wide=1498/13.042
+    house95 soft=1484/185.937 none=1484/185.937 tiny=1484/185.937 wide=1484/185.937
+    house107 soft=1204/15.598 none=1168/15.598 tiny=1206/15.598 wide=1242/15.598
+    house119 soft=1690/65.340 none=1690/65.340 tiny=1690/65.340 wide=1690/65.340
+    house131 soft=1874/97.176 none=1874/97.176 tiny=1874/97.176 wide=1874/97.176
+    house143 soft=18/1.727 none=18/1.727 tiny=18/1.727 wide=18/1.727
+    house155 soft=2288/177.613 none=2288/177.613 tiny=2288/177.613 wide=2288/177.613
+    house48 soft=1832/25.368 none=1832/25.368 tiny=1832/25.368 wide=1832/25.368
+    house60 soft=4386/191.502 none=2604/194.075 tiny=2914/191.685 wide=3134/190.868
+    house72 soft=1326/15.964 none=1326/15.964 tiny=1326/15.964 wide=1326/15.964
+    house84 soft=4718/138.289 none=3056/139.225 tiny=2882/139.284 wide=3316/138.058
+    house96 soft=2946/29.685 none=2536/29.685 tiny=3418/29.685 wide=3238/29.685
+    house108 soft=1626/19.593 none=1878/19.622 tiny=1830/19.627 wide=2298/19.552
+    house120 soft=1406/248.339 none=1406/248.339 tiny=1406/248.339 wide=1406/248.339
+    house132 soft=1024/25.328 none=1002/25.328 tiny=1024/25.328 wide=1024/25.328
+    house144 soft=3564/17.385 none=3564/17.385 tiny=3564/17.385 wide=3564/17.385
+    house156 soft=1744/67.014 none=1744/67.014 tiny=1744/67.014 wide=1744/67.014
+    house49 soft=4992/9.725 none=4992/9.725 tiny=4992/9.725 wide=4992/9.725
+    house61 soft=4100/131.791 none=2970/133.761 tiny=3248/131.605 wide=2492/131.573
+    house73 soft=32/2.843 none=32/2.843 tiny=32/2.843 wide=32/2.843
+    house85 soft=2646/95.867 none=1702/89.406 tiny=2346/89.829 wide=2418/89.348
+    house97 soft=4068/24.970 none=5274/24.970 tiny=4936/24.970 wide=3360/24.970
+    house109 soft=3444/13.150 none=4910/13.150 tiny=5078/13.150 wide=4166/13.150
+    house121 soft=2208/243.197 none=1618/251.707 tiny=2046/243.370 wide=2270/243.217
+    house133 soft=4824/101.368 none=4824/101.368 tiny=4824/101.368 wide=4824/101.368
+    house145 soft=1950/343.669 none=1748/352.333 tiny=2038/343.659 wide=1814/343.880
+    house157 soft=2872/162.482 none=2872/162.482 tiny=2872/162.482 wide=2872/162.482
+
+head jitter:base: 1 cases, 0 errors
+  soft/none: binds 1/1 total 0.914  range 0.914..0.914 >0.9 1 | dJ mean +0.0000 range +0.000..+0.000 better 0 worse 0
+  soft/tiny: binds 1/1 total 0.704  range 0.704..0.704 >0.9 0 | dJ mean +2.1265 range +2.126..+2.126 better 0 worse 1
+  wide/tiny: binds 1/1 total 0.539  range 0.539..0.539 >0.9 0 | dJ mean -0.9831 range -0.983..-0.983 better 1 worse 0
+  wide/soft: binds 1/1 total 0.765  range 0.765..0.765 >0.9 0 | dJ mean -3.1096 range -3.110..-3.110 better 1 worse 0
+  none/tiny: binds 1/1 total 0.770  range 0.770..0.770 >0.9 0 | dJ mean +2.1265 range +2.126..+2.126 better 0 worse 1
+    base soft=3450/17.454 none=3774/17.454 tiny=4900/15.327 wide=2640/14.344
+
+head jitter:price: 20 cases, 0 errors
+  soft/none: binds 20/20 total 0.892 geo 0.907 [0.842, 0.976] range 0.613..1.254 >0.9 8 | dJ mean +0.2631 range -0.074..+2.589 better 5 worse 5
+  soft/tiny: binds 20/20 total 0.915 geo 0.936 [0.867, 1.007] range 0.618..1.267 >0.9 13 | dJ mean +0.0886 range -0.673..+2.526 better 3 worse 4
+  wide/tiny: binds 20/20 total 0.878 geo 0.904 [0.811, 1.005] range 0.564..1.329 >0.9 12 | dJ mean +0.0544 range -0.796..+2.526 better 5 worse 4
+  wide/soft: binds 20/20 total 0.959 geo 0.967 [0.894, 1.040] range 0.631..1.250 >0.9 12 | dJ mean -0.0342 range -0.796..+0.082 better 4 worse 4
+  none/tiny: binds 20/20 total 1.025 geo 1.032 [0.961, 1.107] range 0.736..1.439 >0.9 16 | dJ mean -0.1744 range -2.038..+0.080 better 7 worse 3
+    price7 soft=3266/17.449 none=4328/17.449 tiny=4548/17.449 wide=2890/17.449
+    price15 soft=3576/17.449 none=4570/14.860 tiny=3558/14.922 wide=2622/17.449
+    price0 soft=2354/21.062 none=2528/21.071 tiny=2062/21.735 wide=2666/21.057
+    price8 soft=2312/20.939 none=2604/20.935 tiny=2232/20.946 wide=2638/20.949
+    price16 soft=2584/20.961 none=3010/20.953 tiny=2958/20.958 wide=2848/20.942
+    price1 soft=2426/20.340 none=2196/20.340 tiny=2454/20.340 wide=2276/20.340
+    price9 soft=2960/17.447 none=3528/15.409 tiny=4210/17.447 wide=2688/17.447
+    price17 soft=2720/20.340 none=2536/20.340 tiny=2310/20.340 wide=2394/20.340
+    price2 soft=2306/20.339 none=2986/20.339 tiny=2528/20.339 wide=2532/20.339
+    price10 soft=2962/20.937 none=2796/20.967 tiny=3002/20.932 wide=2548/20.943
+    price18 soft=2120/20.960 none=2548/21.034 tiny=2432/20.953 wide=2650/20.949
+    price3 soft=2838/21.253 none=2264/21.253 tiny=3076/21.253 wide=2404/21.253
+    price11 soft=2598/20.340 none=2848/20.340 tiny=2992/20.340 wide=2202/20.340
+    price19 soft=2910/17.447 none=4750/17.447 tiny=4708/17.447 wide=3186/17.447
+    price4 soft=2940/21.254 none=2626/21.254 tiny=2880/21.254 wide=2646/21.254
+    price12 soft=2698/21.255 none=2394/21.255 tiny=2672/21.255 wide=2706/21.255
+    price5 soft=2288/21.735 none=2854/20.932 tiny=2194/21.735 wide=2806/20.939
+    price13 soft=3710/17.448 none=4136/17.448 tiny=4150/17.448 wide=2340/17.448
+    price6 soft=2422/20.930 none=2726/20.947 tiny=2644/20.931 wide=2608/21.013
+    price14 soft=2594/20.930 none=2948/20.982 tiny=2048/21.017 wide=2722/20.979
+
+head jitter:start: 20 cases, 0 errors
+  soft/none: binds 20/20 total 0.761 geo 0.762 [0.713, 0.817] range 0.590..1.086 >0.9 3 | dJ mean +0.0000 range +0.000..+0.000 better 0 worse 0
+  soft/tiny: binds 20/20 total 0.773 geo 0.773 [0.727, 0.822] range 0.574..0.993 >0.9 3 | dJ mean +0.3075 range +0.000..+3.129 better 0 worse 2
+  wide/tiny: binds 20/20 total 0.620 geo 0.622 [0.593, 0.655] range 0.500..0.857 >0.9 0 | dJ mean +0.1523 range -3.105..+3.129 better 1 worse 2
+  wide/soft: binds 20/20 total 0.803 geo 0.804 [0.761, 0.849] range 0.611..1.047 >0.9 4 | dJ mean -0.1553 range -3.105..+0.000 better 1 worse 0
+  none/tiny: binds 20/20 total 1.016 geo 1.015 [0.948, 1.088] range 0.792..1.333 >0.9 14 | dJ mean +0.3075 range +0.000..+3.129 better 0 worse 2
+    start3 soft=3230/17.468 none=4094/17.468 tiny=4308/17.468 wide=2732/17.468
+    start11 soft=3338/17.458 none=4436/17.458 tiny=5120/17.458 wide=2558/17.458
+    start19 soft=2782/17.446 none=4466/17.446 tiny=4236/17.446 wide=2536/17.446
+    start4 soft=3178/17.450 none=4166/17.450 tiny=3200/17.450 wide=2742/17.450
+    start12 soft=3158/17.454 none=4058/17.454 tiny=4100/17.454 wide=2894/17.454
+    start5 soft=2968/17.463 none=4450/17.463 tiny=4600/17.463 wide=2632/17.463
+    start13 soft=3692/17.452 none=3400/17.452 tiny=4060/17.452 wide=2554/17.452
+    start6 soft=3792/17.453 none=3836/17.453 tiny=4388/17.453 wide=2602/17.453
+    start14 soft=2810/17.453 none=3886/17.453 tiny=3898/17.453 wide=2468/17.453
+    start7 soft=3136/17.447 none=4316/17.447 tiny=4196/17.447 wide=2548/17.447
+    start15 soft=3472/17.453 none=4338/17.453 tiny=3882/17.453 wide=2378/17.453
+    start0 soft=3558/17.461 none=4022/17.461 tiny=3930/14.332 wide=2806/17.461
+    start8 soft=3232/17.451 none=4874/17.451 tiny=3802/17.451 wide=2518/17.451
+    start16 soft=3078/17.447 none=4452/17.447 tiny=4568/17.447 wide=2712/14.342
+    start1 soft=3354/17.451 none=5680/17.451 tiny=4260/17.451 wide=2378/17.451
+    start9 soft=3862/17.459 none=4000/17.459 tiny=4558/17.459 wide=2358/17.459
+    start17 soft=3122/17.442 none=3692/17.442 tiny=4660/14.421 wide=2878/17.442
+    start2 soft=3158/17.448 none=4486/17.448 tiny=3790/17.448 wide=2508/17.448
+    start10 soft=2786/17.448 none=4090/17.448 tiny=4856/17.448 wide=2916/17.448
+    start18 soft=3470/17.445 none=4932/17.445 tiny=3926/17.445 wide=2586/17.445
+
+head more: 120 cases, 0 errors
+  soft/none: binds 62/120 total 1.058 geo 1.072 [0.991, 1.156] range 0.491..2.023 >0.9 99 | dJ mean -0.8567 range -16.721..+6.461 better 41 worse 9
+  soft/tiny: binds 60/120 total 1.032 geo 1.036 [0.981, 1.097] range 0.678..1.952 >0.9 106 | dJ mean -0.0144 range -2.769..+6.038 better 27 worse 19
+  wide/tiny: binds 61/120 total 0.979 geo 0.983 [0.934, 1.034] range 0.541..1.779 >0.9 101 | dJ mean -0.0973 range -3.626..+1.491 better 32 worse 15
+  wide/soft: binds 61/120 total 0.949 geo 0.949 [0.907, 0.994] range 0.608..1.413 >0.9 98 | dJ mean -0.0829 range -6.520..+0.971 better 29 worse 17
+  none/tiny: binds 62/120 total 0.976 geo 0.965 [0.908, 1.026] range 0.571..2.125 >0.9 100 | dJ mean +0.8423 range -1.165..+16.728 better 15 worse 33
+    house40 soft=26/20622.331 none=26/20622.331 tiny=26/20622.331 wide=26/20622.331
+    house52 soft=1958/133.563 none=3236/135.685 tiny=2174/133.544 wide=2334/133.106
+    house64 soft=3126/13.152 none=3260/13.165 tiny=3182/13.156 wide=2652/13.118
+    house76 soft=3730/72.113 none=3730/72.113 tiny=3730/72.113 wide=3730/72.113
+    house88 soft=3428/37.647 none=2176/36.562 tiny=3376/37.520 wide=3598/37.495
+    house100 soft=2960/17.945 none=2960/17.945 tiny=2960/17.945 wide=2960/17.945
+    house112 soft=1996/176.272 none=1996/176.272 tiny=1996/176.272 wide=1996/176.272
+    house124 soft=3382/17.331 none=4788/17.356 tiny=4718/17.355 wide=2552/17.332
+    house136 soft=1088/84.312 none=1088/84.312 tiny=1088/84.312 wide=1088/84.312
+    house148 soft=1488/182.907 none=1814/184.502 tiny=1600/183.029 wide=1618/183.062
+    house41 soft=2904/55.479 none=1670/55.665 tiny=2902/56.298 wide=2564/56.276
+    house53 soft=1770/6.450 none=1418/6.450 tiny=1324/6.450 wide=1136/6.450
+    house65 soft=1220/23.735 none=1220/23.735 tiny=1220/23.735 wide=1220/23.735
+    house77 soft=4052/47.876 none=2652/47.948 tiny=3840/49.112 wide=4430/48.034
+    house89 soft=1314/10.071 none=1314/10.071 tiny=1314/10.071 wide=1314/10.071
+    house101 soft=1398/225.626 none=1090/228.775 tiny=1538/225.549 wide=1186/226.083
+    house113 soft=1686/50.798 none=1572/50.643 tiny=1688/50.590 wide=1814/50.502
+    house125 soft=2484/31.311 none=1754/32.274 tiny=2282/32.231 wide=2626/32.240
+    house137 soft=1822/12.048 none=2278/12.033 tiny=2488/12.046 wide=2002/12.046
+    house149 soft=1228/5.927 none=1228/5.927 tiny=1228/5.927 wide=1228/5.927
+    house50 soft=1160/5.294 none=1160/5.294 tiny=1160/5.294 wide=1160/5.294
+    house62 soft=1122/338.294 none=1122/338.294 tiny=1122/338.294 wide=1122/338.294
+    house74 soft=1756/34.382 none=1756/34.382 tiny=1756/34.382 wide=1756/34.382
+    house86 soft=5868/27.906 none=3628/28.148 tiny=3006/28.924 wide=3810/27.899
+    house98 soft=1386/253.401 none=968/257.664 tiny=1438/253.402 wide=1906/252.816
+    house110 soft=1608/17.905 none=1772/17.929 tiny=1696/17.915 wide=1488/17.891
+    house122 soft=2034/38.381 none=2034/38.381 tiny=2034/38.381 wide=2034/38.381
+    house134 soft=7472/87.956 none=3694/89.862 tiny=6466/90.724 wide=5276/87.098
+    house146 soft=1496/234.261 none=1496/234.261 tiny=1496/234.261 wide=1496/234.261
+    house158 soft=2154/297.439 none=2364/306.326 tiny=2298/297.705 wide=2058/297.769
+    house51 soft=3270/23.028 none=3928/23.090 tiny=3884/23.072 wide=2596/23.091
+    house63 soft=2148/95.041 none=2148/95.041 tiny=2148/95.041 wide=2148/95.041
+    house75 soft=2286/16.112 none=1970/16.175 tiny=2122/16.110 wide=2206/16.192
+    house87 soft=5858/29.895 none=5708/30.011 tiny=5062/29.874 wide=4610/29.617
+    house99 soft=5314/106.994 none=4850/109.311 tiny=5172/108.376 wide=4122/106.497
+    house111 soft=1446/330.474 none=1692/334.576 tiny=1924/329.222 wide=1498/330.713
+    house123 soft=2760/12.360 none=2760/12.360 tiny=2760/12.360 wide=2760/12.360
+    house135 soft=26/1165.239 none=26/1165.239 tiny=26/1165.239 wide=26/1165.239
+    house147 soft=3712/18.983 none=2940/19.417 tiny=3012/19.146 wide=2600/18.963
+    house159 soft=3052/37.322 none=2656/37.420 tiny=1888/37.450 wide=2382/37.262
+    house42 soft=1426/8.447 none=1724/8.526 tiny=1638/8.447 wide=1274/8.447
+    house54 soft=2678/104.436 none=3620/104.432 tiny=2894/103.838 wide=2748/104.346
+    house66 soft=2488/19.959 none=2188/19.985 tiny=1850/19.985 wide=2000/19.957
+    house78 soft=2612/39.607 none=1510/40.910 tiny=1818/39.724 wide=3234/39.454
+    house90 soft=2358/23.114 none=2102/23.348 tiny=1568/23.528 wide=2566/23.119
+    house102 soft=4060/19.846 none=2714/19.332 tiny=2414/19.311 wide=3502/19.845
+    house114 soft=3586/109.134 none=3586/109.134 tiny=3586/109.134 wide=3586/109.134
+    house126 soft=2350/358.924 none=1658/375.645 tiny=2416/358.917 wide=2202/358.972
+    house138 soft=1752/208.467 none=1284/213.892 tiny=2116/208.520 wide=2004/208.566
+    house150 soft=868/9.178 none=1072/9.178 tiny=810/9.178 wide=760/9.178
+    house43 soft=1432/15.051 none=1968/15.058 tiny=1704/15.059 wide=1534/15.012
+    house55 soft=30/3.464 none=30/3.464 tiny=30/3.464 wide=30/3.464
+    house67 soft=958/11.597 none=1422/11.597 tiny=952/11.597 wide=1130/11.597
+    house79 soft=4768/167.914 none=2632/171.596 tiny=3656/167.882 wide=3504/167.408
+    house91 soft=1400/120.035 none=1400/120.035 tiny=1400/120.035 wide=1400/120.035
+    house103 soft=1812/18.809 none=1786/18.846 tiny=1760/18.846 wide=2000/18.777
+    house115 soft=1456/10.701 none=1706/10.511 tiny=1880/10.523 wide=1732/10.595
+    house127 soft=1964/24.060 none=1964/24.060 tiny=1964/24.060 wide=1964/24.060
+    house139 soft=28/13.682 none=28/13.682 tiny=28/13.682 wide=28/13.682
+    house151 soft=2242/133.055 none=2242/133.055 tiny=2242/133.055 wide=2242/133.055
+    house44 soft=1262/9.243 none=1262/9.243 tiny=1262/9.243 wide=1262/9.243
+    house56 soft=978/405.219 none=978/405.219 tiny=978/405.219 wide=978/405.219
+    house68 soft=2290/46.071 none=1828/44.430 tiny=2482/44.385 wide=2436/43.162
+    house80 soft=26/34186.221 none=26/34186.221 tiny=26/34186.221 wide=26/34186.221
+    house92 soft=1866/11.523 none=1866/11.523 tiny=1866/11.523 wide=1866/11.523
+    house104 soft=3310/22.466 none=3310/22.466 tiny=3310/22.466 wide=3310/22.466
+    house116 soft=1122/31.111 none=890/31.111 tiny=1122/31.111 wide=1152/31.111
+    house128 soft=980/13.138 none=980/13.138 tiny=980/13.138 wide=980/13.138
+    house140 soft=1574/196.813 none=1574/196.813 tiny=1574/196.813 wide=1574/196.813
+    house152 soft=1926/14.824 none=1926/14.824 tiny=1926/14.824 wide=1926/14.824
+    house45 soft=1236/392.280 none=1236/392.280 tiny=1236/392.280 wide=1236/392.280
+    house57 soft=2004/142.545 none=2004/142.545 tiny=2004/142.545 wide=2004/142.545
+    house69 soft=2194/102.063 none=2194/102.063 tiny=2194/102.063 wide=2194/102.063
+    house81 soft=2568/235.828 none=2568/235.828 tiny=2568/235.828 wide=2568/235.828
+    house93 soft=1874/223.532 none=1602/232.248 tiny=1578/223.113 wide=1902/223.637
+    house105 soft=26/2255.791 none=26/2255.791 tiny=26/2255.791 wide=26/2255.791
+    house117 soft=1498/12.310 none=1498/12.310 tiny=1498/12.310 wide=1498/12.310
+    house129 soft=2472/11.150 none=2472/11.150 tiny=2472/11.150 wide=2472/11.150
+    house141 soft=2102/20.710 none=2102/20.710 tiny=2102/20.710 wide=2102/20.710
+    house153 soft=2070/51.459 none=2070/51.459 tiny=2070/51.459 wide=2070/51.459
+    house46 soft=1806/14.302 none=2076/14.302 tiny=2212/14.302 wide=1840/14.302
+    house58 soft=2346/261.593 none=1598/268.132 tiny=1778/262.752 wide=1870/262.564
+    house70 soft=1544/21.343 none=2080/21.307 tiny=1606/21.343 wide=1674/21.320
+    house82 soft=1016/275.571 none=2070/282.813 tiny=974/275.571 wide=990/275.571
+    house94 soft=3678/21.593 none=3678/21.593 tiny=3678/21.593 wide=3678/21.593
+    house106 soft=26/18971.070 none=26/18971.070 tiny=26/18971.070 wide=26/18971.070
+    house118 soft=1226/5.906 none=1226/5.906 tiny=1226/5.906 wide=1226/5.906
+    house130 soft=1818/191.193 none=1818/191.193 tiny=1818/191.193 wide=1818/191.193
+    house142 soft=3520/118.876 none=4284/119.436 tiny=4090/119.878 wide=4016/119.181
+    house154 soft=3730/9.604 none=3730/9.604 tiny=3730/9.604 wide=3730/9.604
+    house47 soft=2048/180.797 none=2758/182.081 tiny=2066/180.788 wide=2300/180.795
+    house59 soft=2094/28.922 none=2160/28.922 tiny=2020/28.922 wide=1946/28.922
+    house71 soft=2042/191.241 none=2360/198.971 tiny=2238/191.269 wide=2240/191.088
+    house83 soft=1578/13.042 none=1570/13.042 tiny=1580/13.042 wide=1498/13.042
+    house95 soft=1484/185.937 none=1484/185.937 tiny=1484/185.937 wide=1484/185.937
+    house107 soft=1204/15.598 none=1168/15.598 tiny=1206/15.598 wide=1242/15.598
+    house119 soft=1690/65.340 none=1690/65.340 tiny=1690/65.340 wide=1690/65.340
+    house131 soft=1874/97.176 none=1874/97.176 tiny=1874/97.176 wide=1874/97.176
+    house143 soft=18/1.727 none=18/1.727 tiny=18/1.727 wide=18/1.727
+    house155 soft=2288/177.613 none=2288/177.613 tiny=2288/177.613 wide=2288/177.613
+    house48 soft=1832/25.368 none=1832/25.368 tiny=1832/25.368 wide=1832/25.368
+    house60 soft=4386/191.502 none=2604/194.075 tiny=2914/191.685 wide=3134/190.868
+    house72 soft=1326/15.964 none=1326/15.964 tiny=1326/15.964 wide=1326/15.964
+    house84 soft=4718/138.289 none=3056/139.225 tiny=2882/139.284 wide=3316/138.058
+    house96 soft=2946/29.685 none=2536/29.685 tiny=3418/29.685 wide=3238/29.685
+    house108 soft=1626/19.593 none=1878/19.622 tiny=1830/19.627 wide=2298/19.552
+    house120 soft=1406/248.339 none=1406/248.339 tiny=1406/248.339 wide=1406/248.339
+    house132 soft=1024/25.328 none=1002/25.328 tiny=1024/25.328 wide=1024/25.328
+    house144 soft=3564/17.385 none=3564/17.385 tiny=3564/17.385 wide=3564/17.385
+    house156 soft=1744/67.014 none=1744/67.014 tiny=1744/67.014 wide=1744/67.014
+    house49 soft=4992/9.725 none=4992/9.725 tiny=4992/9.725 wide=4992/9.725
+    house61 soft=4100/131.791 none=2970/133.761 tiny=3248/131.605 wide=2492/131.573
+    house73 soft=32/2.843 none=32/2.843 tiny=32/2.843 wide=32/2.843
+    house85 soft=2646/95.867 none=1702/89.406 tiny=2346/89.829 wide=2418/89.348
+    house97 soft=4068/24.970 none=5274/24.970 tiny=4936/24.970 wide=3360/24.970
+    house109 soft=3444/13.150 none=4910/13.150 tiny=5078/13.150 wide=4166/13.150
+    house121 soft=2208/243.197 none=1618/251.707 tiny=2046/243.370 wide=2270/243.217
+    house133 soft=4824/101.368 none=4824/101.368 tiny=4824/101.368 wide=4824/101.368
+    house145 soft=1950/343.669 none=1748/352.333 tiny=2038/343.659 wide=1814/343.880
+    house157 soft=2872/162.482 none=2872/162.482 tiny=2872/162.482 wide=2872/162.482
+
+head scale: 20 cases, 0 errors
+  soft/none: binds 20/20 total 0.812 geo 0.820 [0.756, 0.887] range 0.478..1.031 >0.9 8 | dJ mean +0.4553 range +0.000..+3.139 better 0 worse 3
+  soft/tiny: binds 20/20 total 0.790 geo 0.793 [0.746, 0.844] range 0.636..1.123 >0.9 4 | dJ mean +0.1520 range +0.000..+3.039 better 0 worse 1
+  none/tiny: binds 20/20 total 0.972 geo 0.966 [0.889, 1.055] range 0.721..1.347 >0.9 13 | dJ mean -0.3033 range -3.139..+0.023 better 2 worse 1
+    scale0 soft=3588/17.457 none=3514/14.319 tiny=4876/17.457
+    scale4 soft=3368/17.455 none=3502/17.455 tiny=4358/17.455
+    scale8 soft=3250/17.458 none=4084/17.458 tiny=3960/17.458
+    scale12 soft=3274/17.455 none=3786/17.455 tiny=3704/17.455
+    scale16 soft=3504/17.465 none=3678/17.465 tiny=3820/17.465
+    scale1 soft=3102/17.451 none=4438/14.501 tiny=4462/17.451
+    scale5 soft=2866/17.459 none=5990/17.459 tiny=4470/17.459
+    scale9 soft=3386/17.448 none=4336/14.432 tiny=3886/14.409
+    scale13 soft=3572/17.457 none=4504/17.457 tiny=4768/17.457
+    scale17 soft=3936/17.463 none=4314/17.463 tiny=3506/17.463
+    scale2 soft=3554/17.460 none=3786/17.460 tiny=5004/17.460
+    scale6 soft=3730/17.444 none=4312/17.444 tiny=4564/17.444
+    scale10 soft=3472/17.454 none=4586/17.454 tiny=3660/17.454
+    scale14 soft=3442/17.463 none=3340/17.463 tiny=4394/17.463
+    scale18 soft=3302/17.464 none=3320/17.464 tiny=4210/17.464
+    scale3 soft=3100/17.447 none=4482/17.447 tiny=4876/17.447
+    scale7 soft=3614/17.457 none=5294/17.457 tiny=3930/17.457
+    scale11 soft=3284/17.446 none=3380/17.446 tiny=4296/17.446
+    scale15 soft=3150/17.460 none=4644/17.460 tiny=4012/17.460
+    scale19 soft=3446/17.447 none=4334/17.447 tiny=5272/17.447
+
+head sweep: 54 cases, 0 errors; 46 of 46 untariffed identical on every arm
+  soft/none: binds 4/8 total 1.019 geo 1.055 [0.960, 1.112] range 0.914..1.112 >0.9 8 | dJ mean -1.0519 range -4.213..+0.011 better 2 worse 1
+  soft/tiny: binds 4/8 total 0.918 geo 0.901 [0.774, 1.026] range 0.704..1.026 >0.9 6 | dJ mean +0.2350 range -0.134..+2.126 better 2 worse 2
+  wide/tiny: binds 4/8 total 0.883 geo 0.855 [0.634, 1.031] range 0.539..1.031 >0.9 7 | dJ mean -0.1621 range -0.983..+0.000 better 4 worse 0
+  wide/soft: binds 4/8 total 0.962 geo 0.949 [0.819, 1.038] range 0.765..1.049 >0.9 7 | dJ mean -0.3970 range -3.110..+0.006 better 2 worse 2
+  none/tiny: binds 4/8 total 0.900 geo 0.855 [0.792, 0.923] range 0.770..1.000 >0.9 6 | dJ mean +1.2869 range +0.000..+4.079 better 0 worse 4
+    winter/tariff+cycle soft=2334/152.690 none=2098/156.903 tiny=2274/152.823 wide=2344/152.695
+    shoulder/tariff+pv soft=2232/13.098 none=2232/13.098 tiny=2232/13.098 wide=2232/13.098
+    winter/tariff+pv soft=1784/154.815 none=1784/154.815 tiny=1784/154.815 wide=1784/154.815
+    shoulder/tariff+pv+cycle soft=3450/17.454 none=3774/17.454 tiny=4900/15.327 wide=2640/14.344
+    winter/tariff+pv+cycle soft=2334/152.690 none=2098/156.903 tiny=2274/152.823 wide=2344/152.695
+    shoulder/tariff soft=1738/15.291 none=1738/15.291 tiny=1738/15.291 wide=1738/15.291
+    winter/tariff soft=1784/154.815 none=1784/154.815 tiny=1784/154.815 wide=1784/154.815
+    shoulder/tariff+cycle soft=2280/18.845 none=2086/18.835 tiny=2562/18.825 wide=2392/18.767
+
+main houses: 40 cases, 0 errors
+  soft/none: binds 21/40 total 1.057 geo 1.030 [0.879, 1.215] range 0.527..2.628 >0.9 32 | dJ mean -0.5778 range -6.258..+0.618 better 16 worse 5
+  soft/tiny: binds 21/40 total 1.083 geo 1.088 [0.947, 1.225] range 0.406..1.777 >0.9 38 | dJ mean -0.1804 range -5.000..+0.387 better 16 worse 4
+  none/tiny: binds 21/40 total 1.024 geo 1.057 [0.924, 1.199] range 0.480..1.936 >0.9 34 | dJ mean +0.3975 range -0.807..+6.563 better 8 worse 12
+    house0 soft=2062/266.620 none=2062/266.620 tiny=2062/266.620
+    house4 soft=3248/24.203 none=2676/24.270 tiny=3178/24.244
+    house8 soft=3130/108.957 none=3130/108.957 tiny=3130/108.957
+    house12 soft=1538/282.403 none=1538/282.403 tiny=1538/282.403
+    house16 soft=9128/121.759 none=4130/125.952 tiny=5136/126.759
+    house20 soft=4560/10.931 none=5290/10.695 tiny=3054/10.543
+    house24 soft=1488/16.118 none=1492/16.126 tiny=1326/16.124
+    house28 soft=1828/62.381 none=1828/62.381 tiny=1828/62.381
+    house32 soft=3832/41.104 none=1458/41.334 tiny=3040/41.163
+    house36 soft=3390/18.009 none=3232/17.989 tiny=3184/18.089
+    house1 soft=1632/31.616 none=1632/31.616 tiny=1632/31.616
+    house5 soft=4156/149.349 none=3736/149.505 tiny=3172/149.771
+    house9 soft=1396/357.313 none=1382/357.731 tiny=1442/357.303
+    house13 soft=452/1180.891 none=452/1180.891 tiny=452/1180.891
+    house17 soft=1512/77.141 none=1512/77.141 tiny=1512/77.141
+    house21 soft=2264/18.212 none=3012/18.243 tiny=2034/18.284
+    house25 soft=2510/31.388 none=2510/31.388 tiny=2510/31.388
+    house29 soft=734/202.367 none=846/201.749 tiny=760/202.474
+    house33 soft=3222/91.998 none=2680/92.811 tiny=1916/92.063
+    house37 soft=4994/90.883 none=4994/90.883 tiny=4994/90.883
+    house2 soft=1204/193.533 none=1204/193.533 tiny=1204/193.533
+    house6 soft=1602/13.360 none=1602/13.360 tiny=1602/13.360
+    house10 soft=2608/127.359 none=3206/131.010 tiny=2560/127.364
+    house14 soft=4094/127.602 none=3226/129.947 tiny=2888/128.735
+    house18 soft=1602/236.051 none=1602/236.051 tiny=1602/236.051
+    house22 soft=1772/263.527 none=1904/269.785 tiny=1830/263.221
+    house26 soft=1928/177.151 none=1928/177.151 tiny=1928/177.151
+    house30 soft=2496/140.003 none=2496/140.003 tiny=2496/140.003
+    house34 soft=2250/11.838 none=4268/11.779 tiny=5540/11.836
+    house38 soft=1502/13.301 none=2086/13.271 tiny=1632/13.301
+    house3 soft=1508/16.969 none=1628/17.049 tiny=1716/17.034
+    house7 soft=1498/16.581 none=1712/16.584 tiny=1646/16.584
+    house11 soft=1298/21.202 none=1298/21.202 tiny=1298/21.202
+    house15 soft=4432/72.528 none=3554/72.994 tiny=4368/72.996
+    house19 soft=1732/223.182 none=3152/228.166 tiny=1628/223.216
+    house23 soft=1276/370.314 none=1276/370.314 tiny=1276/370.314
+    house27 soft=3418/23.972 none=2078/24.346 tiny=2436/24.332
+    house31 soft=2756/21.825 none=2756/21.825 tiny=2756/21.825
+    house35 soft=4230/8.263 none=4230/8.263 tiny=4230/8.263
+    house39 soft=1252/15.800 none=1252/15.800 tiny=1252/15.800
+
+main jitter:base: 1 cases, 0 errors
+  soft/none: binds 1/1 total 0.850  range 0.850..0.850 >0.9 0 | dJ mean +0.0000 range +0.000..+0.000 better 0 worse 0
+  soft/tiny: binds 1/1 total 0.727  range 0.727..0.727 >0.9 0 | dJ mean +0.0000 range +0.000..+0.000 better 0 worse 0
+  none/tiny: binds 1/1 total 0.856  range 0.856..0.856 >0.9 0 | dJ mean +0.0000 range +0.000..+0.000 better 0 worse 0
+    base soft=3436/16.403 none=4044/16.403 tiny=4726/16.403
+
+main jitter:price: 20 cases, 0 errors
+  soft/none: binds 20/20 total 0.964 geo 0.984 [0.914, 1.062] range 0.675..1.396 >0.9 14 | dJ mean +0.0316 range -0.881..+1.462 better 3 worse 5
+  soft/tiny: binds 20/20 total 0.931 geo 0.947 [0.899, 0.996] range 0.792..1.187 >0.9 13 | dJ mean -0.0516 range -0.799..+0.043 better 5 worse 3
+  none/tiny: binds 19/20 total 0.966 geo 0.960 [0.877, 1.048] range 0.610..1.251 >0.9 14 | dJ mean -0.0831 range -1.419..+0.722 better 4 worse 3
+    price3 soft=2432/19.986 none=2364/19.986 tiny=2596/19.986
+    price7 soft=3458/16.398 none=3416/16.398 tiny=4368/16.398
+    price11 soft=2730/20.356 none=2864/20.356 tiny=2422/20.356
+    price15 soft=3866/16.398 none=4356/16.398 tiny=4756/16.398
+    price19 soft=3816/16.397 none=4082/16.397 tiny=4596/16.397
+    price0 soft=2594/18.863 none=2464/18.585 tiny=2580/18.864
+    price4 soft=2422/19.986 none=2366/19.986 tiny=2366/19.986
+    price8 soft=2364/19.016 none=2862/19.896 tiny=2288/19.175
+    price12 soft=2664/19.988 none=1908/19.988 tiny=3130/19.988
+    price16 soft=2854/17.557 none=2608/17.534 tiny=2844/17.553
+    price1 soft=2678/20.356 none=1954/20.356 tiny=2940/20.356
+    price5 soft=3098/18.916 none=2598/17.454 tiny=2654/18.873
+    price9 soft=3286/16.397 none=4278/16.397 tiny=3438/16.397
+    price13 soft=3212/16.397 none=4762/16.397 tiny=3956/16.397
+    price17 soft=2224/20.356 none=2548/20.356 tiny=2336/20.356
+    price2 soft=2580/20.354 none=2470/20.354 tiny=2174/20.354
+    price6 soft=2362/16.895 none=2926/16.793 tiny=2360/17.694
+    price10 soft=2646/16.751 none=2594/16.744 tiny=2774/16.745
+    price14 soft=2648/17.465 none=2658/17.673 tiny=3256/17.580
+    price18 soft=2548/17.549 none=2502/17.701 tiny=2838/17.559
+
+main jitter:start: 20 cases, 0 errors
+  soft/none: binds 20/20 total 0.752 geo 0.754 [0.709, 0.803] range 0.559..0.970 >0.9 3 | dJ mean +0.0000 range +0.000..+0.000 better 0 worse 0
+  soft/tiny: binds 20/20 total 0.789 geo 0.791 [0.745, 0.841] range 0.615..1.045 >0.9 4 | dJ mean +0.0000 range +0.000..+0.000 better 0 worse 0
+  none/tiny: binds 20/20 total 1.049 geo 1.049 [0.979, 1.123] range 0.760..1.501 >0.9 18 | dJ mean +0.0000 range +0.000..+0.000 better 0 worse 0
+    start3 soft=3192/16.418 none=4276/16.418 tiny=4586/16.418
+    start7 soft=3474/16.397 none=4742/16.397 tiny=4482/16.397
+    start11 soft=3552/16.407 none=4450/16.407 tiny=4576/16.407
+    start15 soft=3736/16.402 none=4574/16.402 tiny=3576/16.402
+    start19 soft=3286/16.396 none=4164/16.396 tiny=5044/16.396
+    start0 soft=3040/16.411 none=5070/16.411 tiny=3896/16.411
+    start4 soft=2934/16.400 none=4476/16.400 tiny=4770/16.400
+    start8 soft=3302/16.400 none=4662/16.400 tiny=4676/16.400
+    start12 soft=3226/16.404 none=5768/16.404 tiny=3844/16.404
+    start16 soft=3162/16.397 none=4480/16.397 tiny=4562/16.397
+    start1 soft=3736/16.400 none=4084/16.400 tiny=3620/16.400
+    start5 soft=3516/16.413 none=5110/16.413 tiny=4518/16.413
+    start9 soft=3458/16.409 none=4202/16.409 tiny=3802/16.409
+    start13 soft=3308/16.401 none=4956/16.401 tiny=4312/16.401
+    start17 soft=3712/16.392 none=3828/16.392 tiny=3904/16.392
+    start2 soft=3198/16.398 none=4760/16.398 tiny=4392/16.398
+    start6 soft=3794/16.403 none=4056/16.403 tiny=5338/16.403
+    start10 soft=3768/16.398 none=5042/16.398 tiny=4426/16.398
+    start14 soft=3634/16.403 none=4474/16.403 tiny=4272/16.403
+    start18 soft=3342/16.395 none=3726/16.395 tiny=4054/16.395
+
+orig jitter:base: 1 cases, 0 errors
+  soft/none: binds 1/1 total 0.628  range 0.628..0.628 >0.9 0 | dJ mean +0.0345 range +0.035..+0.035 better 0 worse 1
+  soft/tiny: binds 1/1 total 0.622  range 0.622..0.622 >0.9 0 | dJ mean +0.0345 range +0.035..+0.035 better 0 worse 1
+  none/tiny: binds 1/1 total 0.990  range 0.990..0.990 >0.9 1 | dJ mean +0.0000 range +0.000..+0.000 better 0 worse 0
+    base soft=1992/21.471 none=3172/21.436 tiny=3204/21.436
+
+orig jitter:price: 20 cases, 0 errors
+  soft/none: binds 18/20 total 0.924 geo 0.939 [0.874, 1.002] range 0.702..1.129 >0.9 16 | dJ mean -0.1885 range -3.811..+0.213 better 5 worse 3
+  soft/tiny: binds 19/20 total 0.923 geo 0.938 [0.868, 1.003] range 0.642..1.134 >0.9 15 | dJ mean -0.0080 range -0.137..+0.092 better 4 worse 4
+  none/tiny: binds 19/20 total 0.998 geo 0.996 [0.964, 1.029] range 0.867..1.188 >0.9 18 | dJ mean +0.1805 range -0.121..+3.811 better 3 worse 3
+    price3 soft=2042/21.240 none=1996/21.237 tiny=1956/21.237
+    price7 soft=2330/21.735 none=3106/21.650 tiny=3584/21.650
+    price11 soft=1676/20.556 none=1846/20.598 tiny=1844/20.598
+    price15 soft=1864/21.578 none=2556/21.607 tiny=2902/21.715
+    price19 soft=3008/21.512 none=3280/21.606 tiny=3180/21.592
+    price0 soft=1260/20.207 none=1260/20.207 tiny=1260/20.207
+    price4 soft=2064/21.217 none=2034/21.217 tiny=1858/21.218
+    price8 soft=1472/18.557 none=1516/18.557 tiny=1640/18.557
+    price12 soft=1708/21.272 none=1842/21.272 tiny=1808/21.219
+    price16 soft=1624/16.961 none=1698/16.961 tiny=1694/16.961
+    price1 soft=2014/20.640 none=1916/20.640 tiny=1960/20.640
+    price5 soft=1616/18.771 none=1616/18.771 tiny=1668/18.771
+    price9 soft=2386/21.512 none=3400/21.608 tiny=2862/21.646
+    price13 soft=2182/21.863 none=2974/21.650 tiny=2776/21.771
+    price17 soft=1946/20.673 none=1768/20.673 tiny=1716/20.673
+    price2 soft=1884/20.668 none=1682/20.668 tiny=1692/20.668
+    price6 soft=1712/16.897 none=1516/20.708 tiny=1676/16.896
+    price10 soft=1880/17.588 none=1914/17.588 tiny=1956/17.588
+    price14 soft=1628/18.914 none=1590/18.914 tiny=1564/18.914
+    price18 soft=1980/19.651 none=1900/19.651 tiny=1890/19.651
+
+orig jitter:start: 20 cases, 0 errors
+  soft/none: binds 20/20 total 0.750 geo 0.753 [0.703, 0.810] range 0.512..1.057 >0.9 2 | dJ mean -0.0946 range -0.562..+0.213 better 13 worse 7
+  soft/tiny: binds 20/20 total 0.765 geo 0.766 [0.715, 0.813] range 0.535..0.960 >0.9 2 | dJ mean -0.1015 range -0.293..+0.254 better 14 worse 6
+  none/tiny: binds 20/20 total 1.020 geo 1.016 [0.966, 1.066] range 0.772..1.189 >0.9 18 | dJ mean -0.0068 range -0.419..+0.573 better 6 worse 7
+    start3 soft=2572/21.729 none=3184/21.585 tiny=2678/21.475
+    start7 soft=2268/21.472 none=3080/22.034 tiny=3140/21.461
+    start11 soft=2368/21.635 none=2764/21.770 tiny=2840/21.770
+    start15 soft=2106/21.417 none=2412/21.710 tiny=2612/21.710
+    start19 soft=1662/21.419 none=3246/21.540 tiny=3104/21.539
+    start0 soft=2388/21.553 none=3584/21.681 tiny=3430/21.564
+    start4 soft=2098/21.697 none=2644/21.621 tiny=2488/21.621
+    start8 soft=2238/21.416 none=2118/21.617 tiny=2742/21.488
+    start12 soft=2434/21.514 none=2918/21.706 tiny=2840/21.706
+    start16 soft=2508/21.469 none=2976/21.554 tiny=2768/21.554
+    start1 soft=2162/21.417 none=2810/21.770 tiny=2750/21.634
+    start5 soft=2140/21.419 none=2672/21.561 tiny=3414/21.700
+    start9 soft=2124/21.636 none=2200/21.643 tiny=2400/21.903
+    start13 soft=2200/21.635 none=3304/21.679 tiny=3042/21.910
+    start17 soft=2242/21.632 none=2954/21.419 tiny=2676/21.837
+    start2 soft=2066/21.619 none=3012/21.554 tiny=2542/21.554
+    start6 soft=2166/21.722 none=3518/21.655 tiny=3098/21.648
+    start10 soft=2550/21.633 none=3198/21.569 tiny=3154/21.618
+    start14 soft=2112/21.488 none=3182/21.749 tiny=2786/21.626
+    start18 soft=1998/21.416 none=3456/21.414 tiny=3558/21.647
+
+pretopk jitter:base: 1 cases, 0 errors
+  soft/none: binds 1/1 total 0.801  range 0.801..0.801 >0.9 0 | dJ mean +0.0000 range +0.000..+0.000 better 0 worse 0
+  soft/tiny: binds 1/1 total 0.741  range 0.741..0.741 >0.9 0 | dJ mean +0.0000 range +0.000..+0.000 better 0 worse 0
+  none/tiny: binds 1/1 total 0.924  range 0.924..0.924 >0.9 1 | dJ mean +0.0000 range +0.000..+0.000 better 0 worse 0
+    base soft=3000/16.403 none=3744/16.403 tiny=4050/16.403
+
+pretopk jitter:price: 20 cases, 0 errors
+  soft/none: binds 20/20 total 0.990 geo 1.007 [0.945, 1.075] range 0.759..1.469 >0.9 17 | dJ mean -0.0994 range -1.524..+0.937 better 4 worse 1
+  soft/tiny: binds 20/20 total 0.945 geo 0.966 [0.901, 1.043] range 0.736..1.541 >0.9 15 | dJ mean -0.1578 range -3.551..+0.937 better 4 worse 3
+  none/tiny: binds 20/20 total 0.954 geo 0.959 [0.919, 0.999] range 0.760..1.154 >0.9 14 | dJ mean -0.0584 range -2.800..+1.643 better 2 worse 2
+    price3 soft=2564/19.986 none=2506/19.986 tiny=2516/19.986
+    price7 soft=3718/16.398 none=4858/16.398 tiny=5052/16.398
+    price11 soft=2480/20.356 none=2198/20.356 tiny=2248/20.356
+    price15 soft=3682/16.398 none=3738/16.398 tiny=4430/16.398
+    price19 soft=2908/16.397 none=3830/16.397 tiny=3812/16.397
+    price0 soft=2382/20.299 none=2288/20.450 tiny=2296/20.450
+    price4 soft=2574/19.986 none=2328/19.986 tiny=2364/19.986
+    price8 soft=2498/19.010 none=2542/19.010 tiny=2750/19.010
+    price12 soft=2834/19.988 none=2530/19.988 tiny=2582/19.988
+    price16 soft=2816/17.559 none=2890/17.559 tiny=2856/17.556
+    price1 soft=2298/20.356 none=2212/20.356 tiny=2502/20.356
+    price5 soft=2940/17.477 none=2902/17.477 tiny=2928/17.490
+    price9 soft=3612/16.397 none=3862/16.397 tiny=4418/16.397
+    price13 soft=3108/16.397 none=3590/16.397 tiny=4154/16.397
+    price17 soft=2720/20.356 none=2598/20.356 tiny=2950/20.356
+    price2 soft=3340/20.354 none=2274/20.354 tiny=2168/20.354
+    price6 soft=2422/16.897 none=1984/17.649 tiny=2610/20.448
+    price10 soft=2942/17.089 none=2960/17.588 tiny=2566/17.588
+    price14 soft=2586/18.914 none=2816/17.977 tiny=2456/17.977
+    price18 soft=2672/18.127 none=2768/19.651 tiny=2790/18.008
+
+pretopk jitter:start: 20 cases, 0 errors
+  soft/none: binds 20/20 total 0.747 geo 0.748 [0.710, 0.789] range 0.586..0.936 >0.9 1 | dJ mean +0.0000 range +0.000..+0.000 better 0 worse 0
+  soft/tiny: binds 20/20 total 0.731 geo 0.734 [0.691, 0.784] range 0.590..0.990 >0.9 2 | dJ mean +0.0000 range +0.000..+0.000 better 0 worse 0
+  none/tiny: binds 20/20 total 0.979 geo 0.982 [0.932, 1.044] range 0.801..1.389 >0.9 14 | dJ mean +0.0000 range +0.000..+0.000 better 0 worse 0
+    start3 soft=3206/16.418 none=4806/16.418 tiny=5432/16.418
+    start7 soft=2654/16.397 none=4526/16.397 tiny=4140/16.397
+    start11 soft=3096/16.407 none=4410/16.407 tiny=4710/16.407
+    start15 soft=2966/16.402 none=4126/16.402 tiny=4664/16.402
+    start19 soft=3182/16.396 none=4252/16.396 tiny=4584/16.396
+    start0 soft=3348/16.411 none=4202/16.411 tiny=4308/16.411
+    start4 soft=3212/16.400 none=3828/16.400 tiny=4178/16.400
+    start8 soft=3246/16.400 none=3980/16.400 tiny=4462/16.400
+    start12 soft=3126/16.404 none=3914/16.404 tiny=4888/16.404
+    start16 soft=3784/16.397 none=4350/16.397 tiny=4984/16.397
+    start1 soft=2800/16.400 none=4202/16.400 tiny=4114/16.400
+    start5 soft=3040/16.413 none=4660/16.413 tiny=4668/16.413
+    start9 soft=3284/16.409 none=4648/16.409 tiny=5114/16.409
+    start13 soft=3252/16.401 none=3476/16.401 tiny=3634/16.401
+    start17 soft=3522/16.392 none=4304/16.392 tiny=3910/16.392
+    start2 soft=3050/16.398 none=4712/16.398 tiny=3392/16.398
+    start6 soft=3004/16.403 none=3828/16.403 tiny=3596/16.403
+    start10 soft=3222/16.398 none=4794/16.398 tiny=4664/16.398
+    start14 soft=3744/16.403 none=4744/16.403 tiny=3782/16.403
+    start18 soft=2832/16.395 none=3340/16.395 tiny=3726/16.395
+
+prev jitter:base: 1 cases, 0 errors
+  soft/none: binds 1/1 total 0.781  range 0.781..0.781 >0.9 0 | dJ mean +0.0000 range +0.000..+0.000 better 0 worse 0
+  soft/tiny: binds 1/1 total 0.631  range 0.631..0.631 >0.9 0 | dJ mean +0.0000 range +0.000..+0.000 better 0 worse 0
+  none/tiny: binds 1/1 total 0.807  range 0.807..0.807 >0.9 0 | dJ mean +0.0000 range +0.000..+0.000 better 0 worse 0
+    base soft=3380/16.403 none=4328/16.403 tiny=5360/16.403
+
+prev jitter:price: 20 cases, 0 errors
+  soft/none: binds 20/20 total 0.971 geo 0.992 [0.931, 1.054] range 0.748..1.330 >0.9 16 | dJ mean -0.0643 range -2.803..+1.795 better 3 worse 5
+  soft/tiny: binds 20/20 total 0.904 geo 0.925 [0.866, 0.990] range 0.677..1.196 >0.9 11 | dJ mean -0.1143 range -1.246..+0.108 better 3 worse 4
+  none/tiny: binds 20/20 total 0.931 geo 0.933 [0.864, 1.002] range 0.654..1.172 >0.9 15 | dJ mean -0.0501 range -1.795..+2.869 better 5 worse 2
+    price3 soft=2418/19.986 none=2306/19.986 tiny=2506/19.986
+    price7 soft=3550/16.398 none=3960/16.398 tiny=4278/16.398
+    price11 soft=2330/20.356 none=2412/20.356 tiny=2074/20.356
+    price15 soft=3488/16.398 none=4660/16.398 tiny=5152/16.398
+    price19 soft=4026/16.397 none=4342/16.397 tiny=4748/16.397
+    price0 soft=2494/18.861 none=2676/17.066 tiny=2520/18.861
+    price4 soft=2450/19.986 none=2564/19.986 tiny=2808/19.986
+    price8 soft=2492/19.006 none=2768/19.762 tiny=2586/19.898
+    price12 soft=2678/19.988 none=2142/19.988 tiny=3274/19.988
+    price16 soft=3090/17.545 none=2718/20.348 tiny=2752/17.478
+    price1 soft=2424/20.356 none=2246/20.356 tiny=3236/20.356
+    price5 soft=2754/17.669 none=2504/17.483 tiny=2570/18.916
+    price9 soft=3150/16.397 none=3656/16.397 tiny=3518/16.397
+    price13 soft=3466/16.397 none=4510/16.397 tiny=4272/16.397
+    price17 soft=2352/20.356 none=2360/20.356 tiny=2014/20.356
+    price2 soft=2412/20.354 none=2170/20.354 tiny=2016/20.354
+    price6 soft=2514/16.895 none=2668/16.793 tiny=2548/17.272
+    price10 soft=2764/16.751 none=2550/16.744 tiny=2950/16.745
+    price14 soft=2494/17.629 none=2504/17.096 tiny=3282/17.580
+    price18 soft=2880/17.667 none=2166/18.017 tiny=3080/17.559
+
+prev jitter:start: 20 cases, 0 errors
+  soft/none: binds 20/20 total 0.785 geo 0.785 [0.734, 0.836] range 0.588..1.004 >0.9 4 | dJ mean +0.0000 range +0.000..+0.000 better 0 worse 0
+  soft/tiny: binds 20/20 total 0.790 geo 0.794 [0.735, 0.855] range 0.564..1.031 >0.9 6 | dJ mean +0.0000 range +0.000..+0.000 better 0 worse 0
+  none/tiny: binds 20/20 total 1.007 geo 1.012 [0.947, 1.088] range 0.747..1.369 >0.9 15 | dJ mean +0.0000 range +0.000..+0.000 better 0 worse 0
+    start3 soft=3394/16.418 none=4180/16.418 tiny=4412/16.418
+    start7 soft=3688/16.397 none=4310/16.397 tiny=4484/16.397
+    start11 soft=3704/16.407 none=3956/16.407 tiny=4110/16.407
+    start15 soft=3394/16.402 none=4232/16.402 tiny=3620/16.402
+    start19 soft=3086/16.396 none=4090/16.396 tiny=5474/16.396
+    start0 soft=2946/16.411 none=5012/16.411 tiny=3780/16.411
+    start4 soft=3032/16.400 none=4688/16.400 tiny=5036/16.400
+    start8 soft=3106/16.400 none=4808/16.400 tiny=4484/16.400
+    start12 soft=3046/16.404 none=4998/16.404 tiny=4004/16.404
+    start16 soft=3002/16.397 none=4420/16.397 tiny=4930/16.397
+    start1 soft=3506/16.400 none=4654/16.400 tiny=3400/16.400
+    start5 soft=3868/16.413 none=4750/16.413 tiny=4560/16.413
+    start9 soft=3384/16.409 none=4094/16.409 tiny=3594/16.409
+    start13 soft=3160/16.401 none=4174/16.401 tiny=4590/16.401
+    start17 soft=3810/16.392 none=3996/16.392 tiny=3724/16.392
+    start2 soft=3406/16.398 none=4126/16.398 tiny=4678/16.398
+    start6 soft=3700/16.403 none=4226/16.403 tiny=5226/16.403
+    start10 soft=3754/16.398 none=4650/16.398 tiny=4226/16.398
+    start14 soft=3500/16.403 none=3818/16.403 tiny=3684/16.403
+    start18 soft=3624/16.395 none=3608/16.395 tiny=4172/16.395
+
+topk jitter:base: 1 cases, 0 errors
+  soft/none: binds 1/1 total 0.869  range 0.869..0.869 >0.9 0 | dJ mean +0.0000 range +0.000..+0.000 better 0 worse 0
+  soft/tiny: binds 1/1 total 0.789  range 0.789..0.789 >0.9 0 | dJ mean +0.0000 range +0.000..+0.000 better 0 worse 0
+  none/tiny: binds 1/1 total 0.908  range 0.908..0.908 >0.9 1 | dJ mean +0.0000 range +0.000..+0.000 better 0 worse 0
+    base soft=3194/16.403 none=3674/16.403 tiny=4046/16.403
+
+topk jitter:price: 20 cases, 0 errors
+  soft/none: binds 20/20 total 0.935 geo 0.945 [0.887, 1.005] range 0.708..1.285 >0.9 11 | dJ mean +0.1165 range -0.749..+3.489 better 4 worse 4
+  soft/tiny: binds 20/20 total 0.921 geo 0.945 [0.874, 1.022] range 0.666..1.313 >0.9 12 | dJ mean +0.1227 range -0.916..+1.801 better 3 worse 3
+  none/tiny: binds 20/20 total 0.985 geo 0.999 [0.939, 1.063] range 0.799..1.327 >0.9 15 | dJ mean +0.0062 range -1.754..+1.804 better 4 worse 4
+    price3 soft=2220/19.986 none=2532/19.986 tiny=2230/19.986
+    price7 soft=3478/16.398 none=4914/16.398 tiny=5222/16.398
+    price11 soft=2512/20.356 none=2198/20.356 tiny=2644/20.356
+    price15 soft=3328/16.398 none=3700/16.398 tiny=3970/16.398
+    price19 soft=3868/16.397 none=3672/16.397 tiny=3884/16.397
+    price0 soft=2408/18.862 none=2242/18.865 tiny=2064/17.061
+    price4 soft=2310/19.986 none=2216/19.986 tiny=2370/19.986
+    price8 soft=2742/19.007 none=2484/18.557 tiny=2188/19.922
+    price12 soft=2176/19.988 none=2488/19.988 tiny=2994/19.988
+    price16 soft=2252/20.450 none=2808/16.961 tiny=2116/18.715
+    price1 soft=1952/20.356 none=2352/20.356 tiny=2420/20.356
+    price5 soft=2968/16.707 none=2782/17.457 tiny=2260/16.707
+    price9 soft=3568/16.397 none=3928/16.397 tiny=4750/16.397
+    price13 soft=3408/16.397 none=3790/16.397 tiny=4328/16.397
+    price17 soft=2442/20.356 none=2536/20.356 tiny=2190/20.356
+    price2 soft=2320/20.354 none=2330/20.354 tiny=2468/20.354
+    price6 soft=2370/16.795 none=1844/17.228 tiny=2308/16.797
+    price10 soft=2708/16.749 none=2896/16.744 tiny=2462/16.745
+    price14 soft=2322/18.061 none=2860/17.977 tiny=2598/18.060
+    price18 soft=2288/17.642 none=2788/18.152 tiny=2750/17.810
+
+topk jitter:start: 20 cases, 0 errors
+  soft/none: binds 20/20 total 0.740 geo 0.742 [0.692, 0.792] range 0.518..1.029 >0.9 2 | dJ mean +0.0000 range +0.000..+0.000 better 0 worse 0
+  soft/tiny: binds 20/20 total 0.708 geo 0.712 [0.668, 0.760] range 0.564..1.005 >0.9 1 | dJ mean +0.0000 range +0.000..+0.000 better 0 worse 0
+  none/tiny: binds 20/20 total 0.957 geo 0.959 [0.877, 1.044] range 0.691..1.317 >0.9 14 | dJ mean +0.0000 range +0.000..+0.000 better 0 worse 0
+    start3 soft=2892/16.418 none=4806/16.418 tiny=5130/16.418
+    start7 soft=2830/16.397 none=4470/16.397 tiny=3568/16.397
+    start11 soft=2988/16.407 none=4666/16.407 tiny=4134/16.407
+    start15 soft=3450/16.402 none=4180/16.402 tiny=4350/16.402
+    start19 soft=3010/16.396 none=4238/16.396 tiny=3834/16.396
+    start0 soft=3430/16.411 none=4166/16.411 tiny=3412/16.411
+    start4 soft=3222/16.400 none=3740/16.400 tiny=5416/16.400
+    start8 soft=2950/16.400 none=3920/16.400 tiny=4810/16.400
+    start12 soft=3036/16.404 none=3990/16.404 tiny=4922/16.404
+    start16 soft=3266/16.397 none=4366/16.397 tiny=4532/16.397
+    start1 soft=3162/16.400 none=4266/16.400 tiny=4704/16.400
+    start5 soft=2512/16.413 none=4846/16.413 tiny=4230/16.413
+    start9 soft=3408/16.409 none=4660/16.409 tiny=4742/16.409
+    start13 soft=3306/16.401 none=3352/16.401 tiny=4810/16.401
+    start17 soft=3412/16.392 none=4336/16.392 tiny=3930/16.392
+    start2 soft=3368/16.398 none=4900/16.398 tiny=5444/16.398
+    start6 soft=3232/16.403 none=3978/16.403 tiny=4940/16.403
+    start10 soft=3306/16.398 none=4914/16.398 tiny=3730/16.398
+    start14 soft=3252/16.403 none=4630/16.403 tiny=4152/16.403
+    start18 soft=3376/16.395 none=3280/16.395 tiny=4742/16.395
+
+wip jitter:base: 1 cases, 0 errors
+  soft/none: binds 1/1 total 0.750  range 0.750..0.750 >0.9 0 | dJ mean +0.0000 range +0.000..+0.000 better 0 worse 0
+  soft/tiny: binds 1/1 total 1.200  range 1.200..1.200 >0.9 1 | dJ mean +0.0000 range +0.000..+0.000 better 0 worse 0
+  none/tiny: binds 1/1 total 1.599  range 1.599..1.599 >0.9 1 | dJ mean +0.0000 range +0.000..+0.000 better 0 worse 0
+    base soft=3686/16.388 none=4912/16.388 tiny=3072/16.388
+
+wip jitter:price: 20 cases, 0 errors
+  soft/none: binds 20/20 total 0.949 geo 0.952 [0.903, 1.005] range 0.772..1.193 >0.9 10 | dJ mean -0.1076 range -1.805..+1.513 better 5 worse 4
+  soft/tiny: binds 20/20 total 0.911 geo 0.924 [0.879, 0.970] range 0.693..1.177 >0.9 12 | dJ mean -0.0984 range -1.714..+0.346 better 4 worse 3
+  none/tiny: binds 20/20 total 0.960 geo 0.970 [0.915, 1.027] range 0.761..1.208 >0.9 14 | dJ mean +0.0091 range -1.920..+1.805 better 4 worse 4
+    price3 soft=2682/19.970 none=2468/19.970 tiny=2572/19.970
+    price7 soft=3344/16.383 none=3752/16.383 tiny=4066/16.383
+    price11 soft=2598/20.340 none=2848/20.340 tiny=2992/20.340
+    price15 soft=3432/16.382 none=4170/16.382 tiny=4128/16.382
+    price19 soft=3354/16.381 none=3616/16.381 tiny=3992/16.381
+    price0 soft=2084/17.050 none=2520/18.855 tiny=2086/17.050
+    price4 soft=2436/19.971 none=2294/19.971 tiny=2910/19.971
+    price8 soft=2204/18.976 none=2532/19.019 tiny=2590/18.972
+    price12 soft=2652/19.972 none=2348/19.972 tiny=2736/19.972
+    price16 soft=2632/19.087 none=2474/17.574 tiny=2458/19.494
+    price1 soft=2426/20.340 none=2196/20.340 tiny=2454/20.340
+    price5 soft=2808/16.700 none=2634/17.498 tiny=2940/16.699
+    price9 soft=3250/14.667 none=3706/16.381 tiny=4688/16.381
+    price13 soft=3714/16.382 none=3114/16.382 tiny=4090/16.382
+    price17 soft=2720/20.340 none=2536/20.340 tiny=2310/20.340
+    price2 soft=2306/20.339 none=2986/20.339 tiny=2528/20.339
+    price6 soft=2414/16.692 none=2828/17.228 tiny=2520/16.889
+    price10 soft=2624/16.715 none=2918/16.264 tiny=2650/16.717
+    price14 soft=2536/18.045 none=2928/17.712 tiny=2520/18.045
+    price18 soft=2324/17.176 none=2592/16.729 tiny=2634/16.830
+
+wip jitter:start: 20 cases, 0 errors
+  soft/none: binds 20/20 total 0.846 geo 0.851 [0.791, 0.915] range 0.613..1.218 >0.9 5 | dJ mean +0.0000 range +0.000..+0.000 better 0 worse 0
+  soft/tiny: binds 20/20 total 0.807 geo 0.806 [0.765, 0.847] range 0.687..1.008 >0.9 3 | dJ mean +0.0000 range +0.000..+0.000 better 0 worse 0
+  none/tiny: binds 20/20 total 0.953 geo 0.947 [0.885, 1.015] range 0.700..1.197 >0.9 12 | dJ mean +0.0000 range +0.000..+0.000 better 0 worse 0
+    start3 soft=3740/16.402 none=3400/16.402 tiny=4174/16.402
+    start7 soft=3756/16.381 none=3560/16.381 tiny=4304/16.381
+    start11 soft=2958/16.392 none=4078/16.392 tiny=4068/16.392
+    start15 soft=3770/16.387 none=3094/16.387 tiny=4422/16.387
+    start19 soft=3572/16.380 none=3800/16.380 tiny=4004/16.380
+    start0 soft=3510/16.395 none=4668/16.395 tiny=3982/16.395
+    start4 soft=2826/16.384 none=3246/16.384 tiny=4016/16.384
+    start8 soft=3350/16.385 none=3946/16.385 tiny=3610/16.385
+    start12 soft=3746/16.388 none=4452/16.388 tiny=3718/16.388
+    start16 soft=3146/16.381 none=4052/16.381 tiny=4078/16.381
+    start1 soft=3406/16.385 none=3956/16.385 tiny=3864/16.385
+    start5 soft=3170/16.397 none=4188/16.397 tiny=4304/16.397
+    start9 soft=3222/16.393 none=3882/16.393 tiny=3908/16.393
+    start13 soft=3252/16.386 none=3150/16.386 tiny=4488/16.386
+    start17 soft=3272/16.376 none=3822/16.376 tiny=4470/16.376
+    start2 soft=3532/16.382 none=4032/16.382 tiny=4652/16.382
+    start6 soft=3164/16.387 none=3688/16.387 tiny=4496/16.387
+    start10 soft=3094/16.382 none=4820/16.382 tiny=4502/16.382
+    start14 soft=3096/16.387 none=5052/16.387 tiny=4430/16.387
+    start18 soft=3696/16.379 none=4604/16.379 tiny=3916/16.379
+
+wrote houses: 40 cases, 0 errors
+  soft/none: binds 21/40 total 1.107 geo 1.116 [0.973, 1.272] range 0.556..2.064 >0.9 35 | dJ mean -0.1485 range -3.838..+1.434 better 15 worse 5
+  soft/tiny: binds 21/40 total 1.066 geo 1.096 [0.940, 1.264] range 0.461..2.349 >0.9 36 | dJ mean -0.3463 range -5.252..+0.136 better 19 worse 2
+  none/tiny: binds 20/40 total 0.964 geo 0.981 [0.919, 1.046] range 0.729..1.263 >0.9 34 | dJ mean -0.1978 range -2.611..+0.227 better 14 worse 2
+    house0 soft=1104/274.787 none=1104/274.787 tiny=1104/274.787
+    house4 soft=2054/24.336 none=1594/24.410 tiny=1614/24.528
+    house8 soft=1982/112.879 none=1982/112.879 tiny=1982/112.879
+    house12 soft=760/280.062 none=760/280.062 tiny=760/280.062
+    house16 soft=6592/122.251 none=3194/126.088 tiny=2806/127.502
+    house20 soft=6202/10.931 none=5042/11.186 tiny=6096/11.198
+    house24 soft=1800/16.116 none=1256/16.159 tiny=1256/16.159
+    house28 soft=1070/62.550 none=1070/62.550 tiny=1070/62.550
+    house32 soft=1864/41.242 none=1436/41.285 tiny=1704/41.336
+    house36 soft=2798/17.972 none=2350/18.211 tiny=2402/18.211
+    house1 soft=1818/31.567 none=1818/31.567 tiny=1818/31.567
+    house5 soft=1954/149.437 none=2482/150.124 tiny=3404/149.897
+    house9 soft=1100/358.066 none=1280/358.226 tiny=1368/358.704
+    house13 soft=318/1180.891 none=318/1180.891 tiny=318/1180.891
+    house17 soft=1776/76.270 none=1776/76.270 tiny=1776/76.270
+    house21 soft=1492/18.231 none=1626/18.252 tiny=1622/18.252
+    house25 soft=1902/31.540 none=1902/31.540 tiny=1902/31.540
+    house29 soft=966/202.720 none=830/202.981 tiny=728/203.135
+    house33 soft=2666/92.003 none=1982/92.257 tiny=1928/92.267
+    house37 soft=2704/90.752 none=2704/90.752 tiny=2704/90.752
+    house2 soft=1096/195.199 none=1096/195.199 tiny=1096/195.199
+    house6 soft=2462/13.465 none=2462/13.465 tiny=2462/13.465
+    house10 soft=1278/134.352 none=1282/134.352 tiny=1210/134.354
+    house14 soft=4794/127.914 none=2564/129.875 tiny=2730/132.486
+    house18 soft=1210/234.835 none=1210/234.835 tiny=1210/234.835
+    house22 soft=1310/272.628 none=1056/271.194 tiny=1184/273.208
+    house26 soft=1084/179.183 none=1084/179.183 tiny=1084/179.183
+    house30 soft=1648/139.257 none=1648/139.257 tiny=1648/139.257
+    house34 soft=2552/12.457 none=4592/12.478 tiny=5534/12.506
+    house38 soft=1310/13.438 none=1318/13.271 tiny=1242/13.302
+    house3 soft=1056/17.039 none=1718/17.035 tiny=1360/17.118
+    house7 soft=1242/16.598 none=988/16.584 tiny=1016/16.584
+    house11 soft=1252/21.291 none=1252/21.291 tiny=1252/21.291
+    house15 soft=3110/72.403 none=2224/72.936 tiny=2846/72.816
+    house19 soft=1430/232.324 none=1636/231.222 tiny=1296/232.476
+    house23 soft=740/367.589 none=740/367.589 tiny=740/367.589
+    house27 soft=2192/24.077 none=1862/24.346 tiny=1594/24.346
+    house31 soft=1548/22.431 none=1548/22.431 tiny=1548/22.431
+    house35 soft=2244/8.279 none=2244/8.279 tiny=2244/8.279
+    house39 soft=896/15.811 none=896/15.811 tiny=896/15.811
+
+wrote jitter:base: 1 cases, 0 errors
+  soft/none: binds 1/1 total 0.628  range 0.628..0.628 >0.9 0 | dJ mean +0.0345 range +0.035..+0.035 better 0 worse 1
+  soft/tiny: binds 1/1 total 0.622  range 0.622..0.622 >0.9 0 | dJ mean +0.0345 range +0.035..+0.035 better 0 worse 1
+  none/tiny: binds 1/1 total 0.990  range 0.990..0.990 >0.9 1 | dJ mean +0.0000 range +0.000..+0.000 better 0 worse 0
+    base soft=1992/21.471 none=3172/21.436 tiny=3204/21.436
+
+wrote jitter:price: 20 cases, 0 errors
+  soft/none: binds 18/20 total 0.924 geo 0.939 [0.877, 1.002] range 0.702..1.129 >0.9 16 | dJ mean -0.1885 range -3.811..+0.213 better 5 worse 3
+  soft/tiny: binds 19/20 total 0.923 geo 0.938 [0.869, 1.001] range 0.642..1.134 >0.9 15 | dJ mean -0.0080 range -0.137..+0.092 better 4 worse 4
+  none/tiny: binds 19/20 total 0.998 geo 0.996 [0.965, 1.028] range 0.867..1.188 >0.9 18 | dJ mean +0.1805 range -0.121..+3.811 better 3 worse 3
+    price3 soft=2042/21.240 none=1996/21.237 tiny=1956/21.237
+    price7 soft=2330/21.735 none=3106/21.650 tiny=3584/21.650
+    price11 soft=1676/20.556 none=1846/20.598 tiny=1844/20.598
+    price15 soft=1864/21.578 none=2556/21.607 tiny=2902/21.715
+    price19 soft=3008/21.512 none=3280/21.606 tiny=3180/21.592
+    price0 soft=1260/20.207 none=1260/20.207 tiny=1260/20.207
+    price4 soft=2064/21.217 none=2034/21.217 tiny=1858/21.218
+    price8 soft=1472/18.557 none=1516/18.557 tiny=1640/18.557
+    price12 soft=1708/21.272 none=1842/21.272 tiny=1808/21.219
+    price16 soft=1624/16.961 none=1698/16.961 tiny=1694/16.961
+    price1 soft=2014/20.640 none=1916/20.640 tiny=1960/20.640
+    price5 soft=1616/18.771 none=1616/18.771 tiny=1668/18.771
+    price9 soft=2386/21.512 none=3400/21.608 tiny=2862/21.646
+    price13 soft=2182/21.863 none=2974/21.650 tiny=2776/21.771
+    price17 soft=1946/20.673 none=1768/20.673 tiny=1716/20.673
+    price2 soft=1884/20.668 none=1682/20.668 tiny=1692/20.668
+    price6 soft=1712/16.897 none=1516/20.708 tiny=1676/16.896
+    price10 soft=1880/17.588 none=1914/17.588 tiny=1956/17.588
+    price14 soft=1628/18.914 none=1590/18.914 tiny=1564/18.914
+    price18 soft=1980/19.651 none=1900/19.651 tiny=1890/19.651
+
+wrote jitter:start: 20 cases, 0 errors
+  soft/none: binds 20/20 total 0.750 geo 0.753 [0.700, 0.809] range 0.512..1.057 >0.9 2 | dJ mean -0.0946 range -0.562..+0.213 better 13 worse 7
+  soft/tiny: binds 20/20 total 0.765 geo 0.766 [0.713, 0.813] range 0.535..0.960 >0.9 2 | dJ mean -0.1015 range -0.293..+0.254 better 14 worse 6
+  none/tiny: binds 20/20 total 1.020 geo 1.016 [0.964, 1.068] range 0.772..1.189 >0.9 18 | dJ mean -0.0068 range -0.419..+0.573 better 6 worse 7
+    start3 soft=2572/21.729 none=3184/21.585 tiny=2678/21.475
+    start7 soft=2268/21.472 none=3080/22.034 tiny=3140/21.461
+    start11 soft=2368/21.635 none=2764/21.770 tiny=2840/21.770
+    start15 soft=2106/21.417 none=2412/21.710 tiny=2612/21.710
+    start19 soft=1662/21.419 none=3246/21.540 tiny=3104/21.539
+    start0 soft=2388/21.553 none=3584/21.681 tiny=3430/21.564
+    start4 soft=2098/21.697 none=2644/21.621 tiny=2488/21.621
+    start8 soft=2238/21.416 none=2118/21.617 tiny=2742/21.488
+    start12 soft=2434/21.514 none=2918/21.706 tiny=2840/21.706
+    start16 soft=2508/21.469 none=2976/21.554 tiny=2768/21.554
+    start1 soft=2162/21.417 none=2810/21.770 tiny=2750/21.634
+    start5 soft=2140/21.419 none=2672/21.561 tiny=3414/21.700
+    start9 soft=2124/21.636 none=2200/21.643 tiny=2400/21.903
+    start13 soft=2200/21.635 none=3304/21.679 tiny=3042/21.910
+    start17 soft=2242/21.632 none=2954/21.419 tiny=2676/21.837
+    start2 soft=2066/21.619 none=3012/21.554 tiny=2542/21.554
+    start6 soft=2166/21.722 none=3518/21.655 tiny=3098/21.648
+    start10 soft=2550/21.633 none=3198/21.569 tiny=3154/21.618
+    start14 soft=2112/21.488 none=3182/21.749 tiny=2786/21.626
+    start18 soft=1998/21.416 none=3456/21.414 tiny=3558/21.647
+
+wrote scale: 20 cases, 0 errors
+  soft/none: binds 20/20 total 0.821 geo 0.821 [0.769, 0.877] range 0.568..1.078 >0.9 5 | dJ mean +0.0539 range -0.316..+0.372 better 7 worse 13
+  soft/tiny: binds 20/20 total 0.782 geo 0.783 [0.736, 0.832] range 0.602..0.991 >0.9 4 | dJ mean +0.0464 range -0.366..+0.418 better 10 worse 10
+  none/tiny: binds 20/20 total 0.953 geo 0.954 [0.918, 0.992] range 0.787..1.132 >0.9 16 | dJ mean -0.0075 range -0.230..+0.266 better 10 worse 8
+    scale0 soft=2298/21.472 none=2848/21.589 tiny=2666/21.654
+    scale4 soft=2254/21.750 none=2626/21.638 tiny=3114/21.638
+    scale8 soft=2060/21.417 none=2634/21.539 tiny=2664/21.538
+    scale12 soft=2154/21.778 none=3044/21.557 tiny=3220/21.787
+    scale16 soft=2178/21.477 none=2676/21.761 tiny=2840/21.626
+    scale1 soft=2274/21.828 none=3058/21.456 tiny=2932/21.409
+    scale5 soft=2040/21.648 none=2624/21.427 tiny=2780/21.652
+    scale9 soft=2496/21.417 none=2746/21.666 tiny=2648/21.783
+    scale13 soft=2460/21.636 none=2426/21.651 tiny=2578/21.573
+    scale17 soft=2296/21.638 none=2598/21.562 tiny=2732/21.655
+    scale2 soft=2592/21.675 none=2404/21.483 tiny=2696/21.590
+    scale6 soft=2568/21.665 none=2764/21.380 tiny=3304/21.382
+    scale10 soft=2070/21.634 none=2764/21.556 tiny=2442/21.561
+    scale14 soft=2758/21.639 none=2558/21.761 tiny=2784/21.701
+    scale18 soft=2746/21.778 none=3456/21.633 tiny=3276/21.626
+    scale3 soft=2362/21.682 none=2774/21.647 tiny=3010/21.381
+    scale7 soft=1860/21.472 none=3274/21.788 tiny=3090/21.572
+    scale11 soft=2374/21.751 none=3238/21.619 tiny=3500/21.377
+    scale15 soft=2306/21.623 none=3088/21.403 tiny=3352/21.531
+    scale19 soft=2206/21.682 none=2862/21.468 tiny=3636/21.695

@@ -4,7 +4,7 @@ Arms set optimizer.DESCENT_HINGE_KW (the name each tree imports):
   soft  the shipped width        none  None: hard hinge AND the plan's own top-k rule (the check's "hard" arm)
   tiny  1e-9 kW: hard hinge in effect, the descent's top-k kept        wide  ten times the shipped width
 Modes: sweep (every sweep_combinations scenario), jitter (the red scenario, 1 + 20 price + 20 start variants),
-houses (40 random houses under a capacity tariff), more (120 further ones), bindjit.
+houses (40 random houses under a capacity tariff), more (120 further ones), bindjit, scale (20 whole-curve price factors).
 """
 import json, os, sys, time
 sys.path.insert(0, os.path.join(os.getcwd(), "tests"))
@@ -39,6 +39,10 @@ elif mode == "bindjit":  # the sweep's distinct scenarios where the hinge binds,
             cases.append((f"{lab}#price{i}", spec, 1 + np.random.default_rng(100 + i).uniform(-1e-3, 1e-3, 96), {}))
             r = np.random.default_rng(200 + i)
             cases.append((f"{lab}#start{i}", dict(spec, state={k: v + float(r.uniform(-.01, .01)) for k, v in START.items()}), None, {}))
+elif mode == "scale":  # the red scenario, the whole price curve times one factor: the flat blocks stay tied
+    red = {k: v for k, v in RED.items() if k != "label"}
+    for i in range(20):
+        cases.append((f"scale{i}", red, float(1 + np.random.default_rng(300 + i).uniform(-1e-3, 1e-3)), {}))
 else:  # houses: 0-39; more: 40-159
     for i in (range(40, 160) if mode == "more" else range(40)):
         r = np.random.default_rng(1000 + i); u = lambda a, b: float(r.uniform(a, b))

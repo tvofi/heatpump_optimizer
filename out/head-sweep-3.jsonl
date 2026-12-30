@@ -1,0 +1,30 @@
+
+=== Stress and economics ===
+{"mode": "sweep", "label": "winter/2z/dhw", "arm": "soft", "tariff": false, "cpu": 1.23, "evals": 1504, "steps": 6458984, "obj": 87.87570860786515}
+{"mode": "sweep", "label": "winter/2z/dhw", "arm": "none", "tariff": false, "cpu": 1.23, "evals": 1504, "steps": 6458984, "obj": 87.87570860786515}
+{"mode": "sweep", "label": "winter/2z/dhw", "arm": "tiny", "tariff": false, "cpu": 1.26, "evals": 1504, "steps": 6458984, "obj": 87.87570860786515}
+{"mode": "sweep", "label": "winter/2z/dhw", "arm": "wide", "tariff": false, "cpu": 1.22, "evals": 1504, "steps": 6458984, "obj": 87.87570860786515}
+{"mode": "sweep", "label": "winter_mild/2z/dhw", "arm": "soft", "tariff": false, "cpu": 1.35, "evals": 1574, "steps": 7101000, "obj": 36.57449605826674}
+{"mode": "sweep", "label": "winter_mild/2z/dhw", "arm": "none", "tariff": false, "cpu": 1.36, "evals": 1574, "steps": 7101000, "obj": 36.57449605826674}
+{"mode": "sweep", "label": "winter_mild/2z/dhw", "arm": "tiny", "tariff": false, "cpu": 1.39, "evals": 1574, "steps": 7101000, "obj": 36.57449605826674}
+{"mode": "sweep", "label": "winter_mild/2z/dhw", "arm": "wide", "tariff": false, "cpu": 1.37, "evals": 1574, "steps": 7101000, "obj": 36.57449605826674}
+{"mode": "sweep", "label": "summer/2z/dhw", "arm": "soft", "tariff": false, "cpu": 0.08, "evals": 30, "steps": 82303, "obj": 10515.485444232383}
+{"mode": "sweep", "label": "summer/2z/dhw", "arm": "none", "tariff": false, "cpu": 0.08, "evals": 30, "steps": 82303, "obj": 10515.485444232383}
+{"mode": "sweep", "label": "summer/2z/dhw", "arm": "tiny", "tariff": false, "cpu": 0.08, "evals": 30, "steps": 82303, "obj": 10515.485444232383}
+{"mode": "sweep", "label": "summer/2z/dhw", "arm": "wide", "tariff": false, "cpu": 0.08, "evals": 30, "steps": 82303, "obj": 10515.485444232383}
+{"mode": "sweep", "label": "flat/2z/dhw", "arm": "soft", "tariff": false, "cpu": 1.26, "evals": 1528, "steps": 6845212, "obj": 108.25510716710261}
+{"mode": "sweep", "label": "flat/2z/dhw", "arm": "none", "tariff": false, "cpu": 1.38, "evals": 1528, "steps": 6845212, "obj": 108.25510716710261}
+{"mode": "sweep", "label": "flat/2z/dhw", "arm": "tiny", "tariff": false, "cpu": 1.26, "evals": 1528, "steps": 6845212, "obj": 108.25510716710261}
+{"mode": "sweep", "label": "flat/2z/dhw", "arm": "wide", "tariff": false, "cpu": 1.26, "evals": 1528, "steps": 6845212, "obj": 108.25510716710261}
+{"mode": "sweep", "label": "shoulder/cycle", "arm": "soft", "tariff": false, "cpu": 1.52, "evals": 1626, "steps": 6585409, "obj": 14.53319456080513}
+{"mode": "sweep", "label": "shoulder/cycle", "arm": "none", "tariff": false, "cpu": 1.51, "evals": 1626, "steps": 6585409, "obj": 14.53319456080513}
+{"mode": "sweep", "label": "shoulder/cycle", "arm": "tiny", "tariff": false, "cpu": 1.58, "evals": 1626, "steps": 6585409, "obj": 14.53319456080513}
+{"mode": "sweep", "label": "shoulder/cycle", "arm": "wide", "tariff": false, "cpu": 1.73, "evals": 1626, "steps": 6585409, "obj": 14.53319456080513}
+{"mode": "sweep", "label": "light_new/shoulder", "arm": "soft", "tariff": false, "cpu": 0.06, "evals": 26, "steps": 70177, "obj": 1119.5897218517757}
+{"mode": "sweep", "label": "light_new/shoulder", "arm": "none", "tariff": false, "cpu": 0.06, "evals": 26, "steps": 70177, "obj": 1119.5897218517757}
+{"mode": "sweep", "label": "light_new/shoulder", "arm": "tiny", "tariff": false, "cpu": 0.06, "evals": 26, "steps": 70177, "obj": 1119.5897218517757}
+{"mode": "sweep", "label": "light_new/shoulder", "arm": "wide", "tariff": false, "cpu": 0.07, "evals": 26, "steps": 70177, "obj": 1119.5897218517757}
+{"mode": "sweep", "label": "summer/1z/space/valve", "arm": "soft", "tariff": false, "cpu": 0.1, "evals": 30, "steps": 103968, "obj": 9124.553008550336}
+{"mode": "sweep", "label": "summer/1z/space/valve", "arm": "none", "tariff": false, "cpu": 0.1, "evals": 30, "steps": 103968, "obj": 9124.553008550336}
+{"mode": "sweep", "label": "summer/1z/space/valve", "arm": "tiny", "tariff": false, "cpu": 0.13, "evals": 30, "steps": 103968, "obj": 9124.553008550336}
+{"mode": "sweep", "label": "summer/1z/space/valve", "arm": "wide", "tariff": false, "cpu": 0.1, "evals": 30, "steps": 103968, "obj": 9124.553008550336}

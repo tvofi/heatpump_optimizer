@@ -1,0 +1,30 @@
+
+=== Stress and economics ===
+{"mode": "sweep", "label": "winter/2z/space", "arm": "soft", "tariff": false, "cpu": 1.23, "evals": 1512, "steps": 6995136, "obj": 77.36171929196436}
+{"mode": "sweep", "label": "winter/2z/space", "arm": "none", "tariff": false, "cpu": 1.39, "evals": 1512, "steps": 6995136, "obj": 77.36171929196436}
+{"mode": "sweep", "label": "winter/2z/space", "arm": "tiny", "tariff": false, "cpu": 1.19, "evals": 1512, "steps": 6995136, "obj": 77.36171929196436}
+{"mode": "sweep", "label": "winter/2z/space", "arm": "wide", "tariff": false, "cpu": 1.18, "evals": 1512, "steps": 6995136, "obj": 77.36171929196436}
+{"mode": "sweep", "label": "winter_mild/2z/space", "arm": "soft", "tariff": false, "cpu": 0.93, "evals": 1226, "steps": 5654208, "obj": 29.594719367498712}
+{"mode": "sweep", "label": "winter_mild/2z/space", "arm": "none", "tariff": false, "cpu": 0.93, "evals": 1226, "steps": 5654208, "obj": 29.594719367498712}
+{"mode": "sweep", "label": "winter_mild/2z/space", "arm": "tiny", "tariff": false, "cpu": 0.93, "evals": 1226, "steps": 5654208, "obj": 29.594719367498712}
+{"mode": "sweep", "label": "winter_mild/2z/space", "arm": "wide", "tariff": false, "cpu": 0.93, "evals": 1226, "steps": 5654208, "obj": 29.594719367498712}
+{"mode": "sweep", "label": "summer/2z/space", "arm": "soft", "tariff": false, "cpu": 0.04, "evals": 24, "steps": 112320, "obj": 10513.859409139997}
+{"mode": "sweep", "label": "summer/2z/space", "arm": "none", "tariff": false, "cpu": 0.04, "evals": 24, "steps": 112320, "obj": 10513.859409139997}
+{"mode": "sweep", "label": "summer/2z/space", "arm": "tiny", "tariff": false, "cpu": 0.04, "evals": 24, "steps": 112320, "obj": 10513.859409139997}
+{"mode": "sweep", "label": "summer/2z/space", "arm": "wide", "tariff": false, "cpu": 0.04, "evals": 24, "steps": 112320, "obj": 10513.859409139997}
+{"mode": "sweep", "label": "flat/2z/space", "arm": "soft", "tariff": false, "cpu": 0.97, "evals": 1288, "steps": 5970720, "obj": 99.29749279009202}
+{"mode": "sweep", "label": "flat/2z/space", "arm": "none", "tariff": false, "cpu": 1.04, "evals": 1288, "steps": 5970720, "obj": 99.29749279009202}
+{"mode": "sweep", "label": "flat/2z/space", "arm": "tiny", "tariff": false, "cpu": 0.98, "evals": 1288, "steps": 5970720, "obj": 99.29749279009202}
+{"mode": "sweep", "label": "flat/2z/space", "arm": "wide", "tariff": false, "cpu": 0.97, "evals": 1288, "steps": 5970720, "obj": 99.29749279009202}
+{"mode": "sweep", "label": "winter/tariff+pv+cycle", "arm": "soft", "tariff": true, "cpu": 2.42, "evals": 2334, "steps": 10654760, "obj": 152.6897486972349}
+{"mode": "sweep", "label": "winter/tariff+pv+cycle", "arm": "none", "tariff": true, "cpu": 2.28, "evals": 2098, "steps": 9385972, "obj": 156.90285201220797}
+{"mode": "sweep", "label": "winter/tariff+pv+cycle", "arm": "tiny", "tariff": true, "cpu": 2.36, "evals": 2274, "steps": 10400456, "obj": 152.82339033442946}
+{"mode": "sweep", "label": "winter/tariff+pv+cycle", "arm": "wide", "tariff": true, "cpu": 2.48, "evals": 2344, "steps": 10720136, "obj": 152.69547665049177}
+{"mode": "sweep", "label": "light_new/winter", "arm": "soft", "tariff": false, "cpu": 0.9, "evals": 1208, "steps": 5489672, "obj": 32.55787635444605}
+{"mode": "sweep", "label": "light_new/winter", "arm": "none", "tariff": false, "cpu": 0.9, "evals": 1208, "steps": 5489672, "obj": 32.55787635444605}
+{"mode": "sweep", "label": "light_new/winter", "arm": "tiny", "tariff": false, "cpu": 0.89, "evals": 1208, "steps": 5489672, "obj": 32.55787635444605}
+{"mode": "sweep", "label": "light_new/winter", "arm": "wide", "tariff": false, "cpu": 0.89, "evals": 1208, "steps": 5489672, "obj": 32.55787635444605}
+{"mode": "sweep", "label": "winter/1z/space/pin-off", "arm": "soft", "tariff": false, "cpu": 0.05, "evals": 60, "steps": 231456, "obj": 60.10049226423929}
+{"mode": "sweep", "label": "winter/1z/space/pin-off", "arm": "none", "tariff": false, "cpu": 0.05, "evals": 60, "steps": 231456, "obj": 60.10049226423929}
+{"mode": "sweep", "label": "winter/1z/space/pin-off", "arm": "tiny", "tariff": false, "cpu": 0.05, "evals": 60, "steps": 231456, "obj": 60.10049226423929}
+{"mode": "sweep", "label": "winter/1z/space/pin-off", "arm": "wide", "tariff": false, "cpu": 0.06, "evals": 60, "steps": 231456, "obj": 60.10049226423929}

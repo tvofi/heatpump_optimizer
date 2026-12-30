@@ -1,0 +1,32 @@
+
+=== Stress and economics ===
+{"mode": "jitter", "label": "price0", "arm": "soft", "tariff": true, "cpu": 4.11, "evals": 2494, "steps": 11259886, "obj": 18.860828823655037}
+{"mode": "jitter", "label": "price0", "arm": "none", "tariff": true, "cpu": 4.26, "evals": 2676, "steps": 12058318, "obj": 17.065835583982974}
+{"mode": "jitter", "label": "price0", "arm": "tiny", "tariff": true, "cpu": 4.09, "evals": 2520, "steps": 11507950, "obj": 18.860828823655037}
+{"mode": "jitter", "label": "price4", "arm": "soft", "tariff": true, "cpu": 4.07, "evals": 2450, "steps": 11207082, "obj": 19.986143451584063}
+{"mode": "jitter", "label": "price4", "arm": "none", "tariff": true, "cpu": 4.19, "evals": 2564, "steps": 11690346, "obj": 19.986143451584063}
+{"mode": "jitter", "label": "price4", "arm": "tiny", "tariff": true, "cpu": 4.59, "evals": 2808, "steps": 12893898, "obj": 19.986143451584063}
+{"mode": "jitter", "label": "price8", "arm": "soft", "tariff": true, "cpu": 4.13, "evals": 2492, "steps": 11186476, "obj": 19.005576169995443}
+{"mode": "jitter", "label": "price8", "arm": "none", "tariff": true, "cpu": 4.38, "evals": 2768, "steps": 12511084, "obj": 19.76217970067161}
+{"mode": "jitter", "label": "price8", "arm": "tiny", "tariff": true, "cpu": 4.22, "evals": 2586, "steps": 11158924, "obj": 19.89808728222065}
+{"mode": "jitter", "label": "price12", "arm": "soft", "tariff": true, "cpu": 4.4, "evals": 2678, "steps": 12208780, "obj": 19.98788254271345}
+{"mode": "jitter", "label": "price12", "arm": "none", "tariff": true, "cpu": 3.52, "evals": 2142, "steps": 9685516, "obj": 19.98788254271345}
+{"mode": "jitter", "label": "price12", "arm": "tiny", "tariff": true, "cpu": 5.27, "evals": 3274, "steps": 14858572, "obj": 19.98788254271345}
+{"mode": "jitter", "label": "price16", "arm": "soft", "tariff": true, "cpu": 4.9, "evals": 3090, "steps": 13267136, "obj": 17.545228010443996}
+{"mode": "jitter", "label": "price16", "arm": "none", "tariff": true, "cpu": 4.3, "evals": 2718, "steps": 12078944, "obj": 20.347888669835992}
+{"mode": "jitter", "label": "price16", "arm": "tiny", "tariff": true, "cpu": 4.44, "evals": 2752, "steps": 11814752, "obj": 17.478484456362327}
+{"mode": "jitter", "label": "start0", "arm": "soft", "tariff": true, "cpu": 4.74, "evals": 2946, "steps": 12666290, "obj": 16.41070842766905}
+{"mode": "jitter", "label": "start0", "arm": "none", "tariff": true, "cpu": 7.99, "evals": 5012, "steps": 21872306, "obj": 16.41070842766905}
+{"mode": "jitter", "label": "start0", "arm": "tiny", "tariff": true, "cpu": 5.83, "evals": 3780, "steps": 16379954, "obj": 16.41070842766905}
+{"mode": "jitter", "label": "start4", "arm": "soft", "tariff": true, "cpu": 4.91, "evals": 3032, "steps": 13881266, "obj": 16.399866046247617}
+{"mode": "jitter", "label": "start4", "arm": "none", "tariff": true, "cpu": 7.35, "evals": 4688, "steps": 20022290, "obj": 16.399866046247617}
+{"mode": "jitter", "label": "start4", "arm": "tiny", "tariff": true, "cpu": 7.44, "evals": 5036, "steps": 21549746, "obj": 16.399866046247617}
+{"mode": "jitter", "label": "start8", "arm": "soft", "tariff": true, "cpu": 4.91, "evals": 3106, "steps": 14215634, "obj": 16.400151118262592}
+{"mode": "jitter", "label": "start8", "arm": "none", "tariff": true, "cpu": 7.66, "evals": 4808, "steps": 21380594, "obj": 16.400151118262592}
+{"mode": "jitter", "label": "start8", "arm": "tiny", "tariff": true, "cpu": 6.78, "evals": 4484, "steps": 19386386, "obj": 16.400151118262592}
+{"mode": "jitter", "label": "start12", "arm": "soft", "tariff": true, "cpu": 5.01, "evals": 3046, "steps": 13670834, "obj": 16.403780331727475}
+{"mode": "jitter", "label": "start12", "arm": "none", "tariff": true, "cpu": 8.14, "evals": 4998, "steps": 21896018, "obj": 16.403780331727475}
+{"mode": "jitter", "label": "start12", "arm": "tiny", "tariff": true, "cpu": 6.14, "evals": 4004, "steps": 17749106, "obj": 16.403780331727475}
+{"mode": "jitter", "label": "start16", "arm": "soft", "tariff": true, "cpu": 4.81, "evals": 3002, "steps": 13720274, "obj": 16.39670570785291}
+{"mode": "jitter", "label": "start16", "arm": "none", "tariff": true, "cpu": 7.36, "evals": 4420, "steps": 19425842, "obj": 16.39670570785291}
+{"mode": "jitter", "label": "start16", "arm": "tiny", "tariff": true, "cpu": 7.62, "evals": 4930, "steps": 21883730, "obj": 16.39670570785291}

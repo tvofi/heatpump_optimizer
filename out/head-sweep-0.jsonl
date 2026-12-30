@@ -1,0 +1,30 @@
+
+=== Stress and economics ===
+{"mode": "sweep", "label": "winter/1z/space", "arm": "soft", "tariff": false, "cpu": 0.05, "evals": 60, "steps": 233856, "obj": 60.10049226423929}
+{"mode": "sweep", "label": "winter/1z/space", "arm": "none", "tariff": false, "cpu": 0.05, "evals": 60, "steps": 233856, "obj": 60.10049226423929}
+{"mode": "sweep", "label": "winter/1z/space", "arm": "tiny", "tariff": false, "cpu": 0.05, "evals": 60, "steps": 233856, "obj": 60.10049226423929}
+{"mode": "sweep", "label": "winter/1z/space", "arm": "wide", "tariff": false, "cpu": 0.05, "evals": 60, "steps": 233856, "obj": 60.10049226423929}
+{"mode": "sweep", "label": "winter_mild/1z/space", "arm": "soft", "tariff": false, "cpu": 0.56, "evals": 900, "steps": 4034304, "obj": 23.40572441285106}
+{"mode": "sweep", "label": "winter_mild/1z/space", "arm": "none", "tariff": false, "cpu": 0.56, "evals": 900, "steps": 4034304, "obj": 23.40572441285106}
+{"mode": "sweep", "label": "winter_mild/1z/space", "arm": "tiny", "tariff": false, "cpu": 0.57, "evals": 900, "steps": 4034304, "obj": 23.40572441285106}
+{"mode": "sweep", "label": "winter_mild/1z/space", "arm": "wide", "tariff": false, "cpu": 0.56, "evals": 900, "steps": 4034304, "obj": 23.40572441285106}
+{"mode": "sweep", "label": "summer/1z/space", "arm": "soft", "tariff": false, "cpu": 0.03, "evals": 30, "steps": 103392, "obj": 6404.765297368914}
+{"mode": "sweep", "label": "summer/1z/space", "arm": "none", "tariff": false, "cpu": 0.03, "evals": 30, "steps": 103392, "obj": 6404.765297368914}
+{"mode": "sweep", "label": "summer/1z/space", "arm": "tiny", "tariff": false, "cpu": 0.03, "evals": 30, "steps": 103392, "obj": 6404.765297368914}
+{"mode": "sweep", "label": "summer/1z/space", "arm": "wide", "tariff": false, "cpu": 0.03, "evals": 30, "steps": 103392, "obj": 6404.765297368914}
+{"mode": "sweep", "label": "flat/1z/space", "arm": "soft", "tariff": false, "cpu": 0.41, "evals": 642, "steps": 2870400, "obj": 82.45176207855175}
+{"mode": "sweep", "label": "flat/1z/space", "arm": "none", "tariff": false, "cpu": 0.41, "evals": 642, "steps": 2870400, "obj": 82.45176207855175}
+{"mode": "sweep", "label": "flat/1z/space", "arm": "tiny", "tariff": false, "cpu": 0.41, "evals": 642, "steps": 2870400, "obj": 82.45176207855175}
+{"mode": "sweep", "label": "flat/1z/space", "arm": "wide", "tariff": false, "cpu": 0.41, "evals": 642, "steps": 2870400, "obj": 82.45176207855175}
+{"mode": "sweep", "label": "winter/tariff+cycle", "arm": "soft", "tariff": true, "cpu": 2.43, "evals": 2334, "steps": 10654760, "obj": 152.6897486972349}
+{"mode": "sweep", "label": "winter/tariff+cycle", "arm": "none", "tariff": true, "cpu": 2.23, "evals": 2098, "steps": 9385972, "obj": 156.90285201220797}
+{"mode": "sweep", "label": "winter/tariff+cycle", "arm": "tiny", "tariff": true, "cpu": 2.53, "evals": 2274, "steps": 10400456, "obj": 152.82339033442946}
+{"mode": "sweep", "label": "winter/tariff+cycle", "arm": "wide", "tariff": true, "cpu": 2.44, "evals": 2344, "steps": 10720136, "obj": 152.69547665049177}
+{"mode": "sweep", "label": "shoulder/tariff+pv", "arm": "soft", "tariff": true, "cpu": 1.9, "evals": 2232, "steps": 10234610, "obj": 13.09788424947092}
+{"mode": "sweep", "label": "shoulder/tariff+pv", "arm": "none", "tariff": true, "cpu": 1.86, "evals": 2232, "steps": 10234610, "obj": 13.09788424947092}
+{"mode": "sweep", "label": "shoulder/tariff+pv", "arm": "tiny", "tariff": true, "cpu": 1.89, "evals": 2232, "steps": 10234610, "obj": 13.09788424947092}
+{"mode": "sweep", "label": "shoulder/tariff+pv", "arm": "wide", "tariff": true, "cpu": 1.95, "evals": 2232, "steps": 10234610, "obj": 13.09788424947092}
+{"mode": "sweep", "label": "summer/1z/dhw/fuse-cap", "arm": "soft", "tariff": false, "cpu": 0.09, "evals": 48, "steps": 177119, "obj": 6406.457672977586}
+{"mode": "sweep", "label": "summer/1z/dhw/fuse-cap", "arm": "none", "tariff": false, "cpu": 0.09, "evals": 48, "steps": 177119, "obj": 6406.457672977586}
+{"mode": "sweep", "label": "summer/1z/dhw/fuse-cap", "arm": "tiny", "tariff": false, "cpu": 0.09, "evals": 48, "steps": 177119, "obj": 6406.457672977586}
+{"mode": "sweep", "label": "summer/1z/dhw/fuse-cap", "arm": "wide", "tariff": false, "cpu": 0.09, "evals": 48, "steps": 177119, "obj": 6406.457672977586}

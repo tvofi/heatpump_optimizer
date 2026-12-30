@@ -1,0 +1,26 @@
+
+=== Stress and economics ===
+{"mode": "sweep", "label": "winter_extreme/2z/space", "arm": "soft", "tariff": false, "cpu": 0.95, "evals": 1170, "steps": 5412096, "obj": 111.35269119813147}
+{"mode": "sweep", "label": "winter_extreme/2z/space", "arm": "none", "tariff": false, "cpu": 0.89, "evals": 1170, "steps": 5412096, "obj": 111.35269119813147}
+{"mode": "sweep", "label": "winter_extreme/2z/space", "arm": "tiny", "tariff": false, "cpu": 0.89, "evals": 1170, "steps": 5412096, "obj": 111.35269119813147}
+{"mode": "sweep", "label": "winter_extreme/2z/space", "arm": "wide", "tariff": false, "cpu": 0.89, "evals": 1170, "steps": 5412096, "obj": 111.35269119813147}
+{"mode": "sweep", "label": "shoulder/2z/space", "arm": "soft", "tariff": false, "cpu": 0.68, "evals": 932, "steps": 4331712, "obj": 6.882319207014247}
+{"mode": "sweep", "label": "shoulder/2z/space", "arm": "none", "tariff": false, "cpu": 0.68, "evals": 932, "steps": 4331712, "obj": 6.882319207014247}
+{"mode": "sweep", "label": "shoulder/2z/space", "arm": "tiny", "tariff": false, "cpu": 0.77, "evals": 932, "steps": 4331712, "obj": 6.882319207014247}
+{"mode": "sweep", "label": "shoulder/2z/space", "arm": "wide", "tariff": false, "cpu": 0.68, "evals": 932, "steps": 4331712, "obj": 6.882319207014247}
+{"mode": "sweep", "label": "summer_negative/2z/space", "arm": "soft", "tariff": false, "cpu": 0.04, "evals": 24, "steps": 112320, "obj": 10513.859409139997}
+{"mode": "sweep", "label": "summer_negative/2z/space", "arm": "none", "tariff": false, "cpu": 0.04, "evals": 24, "steps": 112320, "obj": 10513.859409139997}
+{"mode": "sweep", "label": "summer_negative/2z/space", "arm": "tiny", "tariff": false, "cpu": 0.04, "evals": 24, "steps": 112320, "obj": 10513.859409139997}
+{"mode": "sweep", "label": "summer_negative/2z/space", "arm": "wide", "tariff": false, "cpu": 0.07, "evals": 24, "steps": 112320, "obj": 10513.859409139997}
+{"mode": "sweep", "label": "winter/pv+cycle", "arm": "soft", "tariff": false, "cpu": 1.88, "evals": 1936, "steps": 8213192, "obj": 92.54741685790954}
+{"mode": "sweep", "label": "winter/pv+cycle", "arm": "none", "tariff": false, "cpu": 1.91, "evals": 1936, "steps": 8213192, "obj": 92.54741685790954}
+{"mode": "sweep", "label": "winter/pv+cycle", "arm": "tiny", "tariff": false, "cpu": 1.98, "evals": 1936, "steps": 8213192, "obj": 92.54741685790954}
+{"mode": "sweep", "label": "winter/pv+cycle", "arm": "wide", "tariff": false, "cpu": 1.82, "evals": 1936, "steps": 8213192, "obj": 92.54741685790954}
+{"mode": "sweep", "label": "shoulder/tariff", "arm": "soft", "tariff": true, "cpu": 1.62, "evals": 1738, "steps": 7763713, "obj": 15.290524638084799}
+{"mode": "sweep", "label": "shoulder/tariff", "arm": "none", "tariff": true, "cpu": 1.66, "evals": 1738, "steps": 7763713, "obj": 15.290524638084799}
+{"mode": "sweep", "label": "shoulder/tariff", "arm": "tiny", "tariff": true, "cpu": 1.68, "evals": 1738, "steps": 7763713, "obj": 15.290524638084799}
+{"mode": "sweep", "label": "shoulder/tariff", "arm": "wide", "tariff": true, "cpu": 1.58, "evals": 1738, "steps": 7763713, "obj": 15.290524638084799}
+{"mode": "sweep", "label": "typical_slab/winter", "arm": "soft", "tariff": false, "cpu": 0.14, "evals": 72, "steps": 292328, "obj": 87.83397460656963}
+{"mode": "sweep", "label": "typical_slab/winter", "arm": "none", "tariff": false, "cpu": 0.14, "evals": 72, "steps": 292328, "obj": 87.83397460656963}
+{"mode": "sweep", "label": "typical_slab/winter", "arm": "tiny", "tariff": false, "cpu": 0.14, "evals": 72, "steps": 292328, "obj": 87.83397460656963}
+{"mode": "sweep", "label": "typical_slab/winter", "arm": "wide", "tariff": false, "cpu": 0.14, "evals": 72, "steps": 292328, "obj": 87.83397460656963}
