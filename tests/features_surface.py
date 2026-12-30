@@ -11382,14 +11382,16 @@ def _nz_meter(groups, **entry):
 
 
 _nz_through = _nz_groups(3)
-_nz_around = [_nz_meter([_nz_replace(g, bypasses_valve=i == at) for i, g in enumerate(_nz_through)]) for at in range(3)]
 _nz_slab_house = {"two_zone_mode": "on", "topology_layout": "valve_upper_direct_slab"}
+_nz_around = [_nz_meter([_nz_replace(g, emitter_kind="slab" if i == at else "direct", slab_mass_kwh_per_k=2.0 if i == at else 0.0, slab_transfer_kw_per_k=0.5 if i == at else 0.0) for i, g in enumerate(_nz_through)], **_nz_slab_house) for at in range(3)]
+_nz_stale = [_nz_meter([_nz_replace(g, bypasses_valve=i == at) for i, g in enumerate(_nz_through)]) for at in range(3)]
 R.check("a house meter is refused where any group's circuit goes around the valve, whichever group it is, and with groups "
         "stored the two floors' layout has no say",
         _nz_around == [{"base": "house_flow_meter_direct_slab"}] * 3
+        and _nz_stale == [{}] * 3
         and _nz_meter(_nz_through) == {} == _nz_meter(_nz_through, **_nz_slab_house)
         and _nz_meter((), **_nz_slab_house) == {"base": "house_flow_meter_direct_slab"} and _nz_meter(()) == {},
-        f"{_nz_around} {_nz_meter(_nz_through)} {_nz_meter(_nz_through, **_nz_slab_house)}")
+        f"{_nz_around} {_nz_stale} {_nz_meter(_nz_through)} {_nz_meter(_nz_through, **_nz_slab_house)}")
 _nz_null = _NzP.from_config({"two_zone_mode": "on"})
 R.check("null control: an install that stores no groups has none in its parameters, its state or its trajectories",
         _nz_null.zone_groups == () == _nz_null.zone_loss_ratios and not _nz_null.nzone_active
@@ -12458,6 +12460,9 @@ _SF_UNATTRIBUTED = {
     "fault_hold.py::_move": "one domain-wide repair; the module keeps its own holders",
     "fault_hold.py::_clear": "deleted once no entry holds",
     "coordinator.py::_note_worker_fallback": "one domain-wide repair; _WORKER_FALLBACK_CAUSES keeps its holders",
+    "coordinator.py::_clear_worker_fallback": "deleted once no entry holds; _WORKER_FALLBACK_CAUSES keeps its holders",
+    "setup_history.py::async_repairs": "entry_id is embedded in the issue id; intentionally omits a holder so reload keeps ignored ids",
+    "setup_history.py::forget": "entry_id is embedded in the issue id; cleared on entry removal",
     "repairs.py::async_step_confirm": "a person's fix: every holder's, raised again where it stands",
     "repairs.py::_apply_connect": "the domain's one scenario offer, answered",
     "scenario_offer.py::*": "the domain's one scenario offer",

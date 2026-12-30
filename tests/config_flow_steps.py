@@ -10879,7 +10879,7 @@ async def options_valve_outlet_field():
 
     plain_text, wood_text = await with_catalogue(options_catalogue("en"), overview)
     check("opt_building", "happy", "the setup overview names the outlet under the label of the row the house shows",
-          "Temperature after the wood/heat-pump mixing valve (optional)" in plain_text
+          "Temperature after the mixing valve (optional)" in plain_text
           and "Valve outlet temperature" in wood_text,
           f"{[l for t in (plain_text, wood_text) for l in t.splitlines() if 'valve_outlet' in l or outlet in l]}")
 
@@ -12288,11 +12288,14 @@ async def switched_slots_keep_what_the_form_did_not_show():
     switches = [({**_HYBRID_ON, const.CONF_HYBRID_SOURCE_COST: 1.0}, const.CONF_HYBRID_SOURCE_ENABLED, False, True),
                 ({}, const.CONF_WOOD_FURNACE_ENABLED, False, True),
                 ({const.CONF_SPACE_SETPOINT_ENTITY: "number.setpoint"}, const.CONF_SPACE_SETPOINT_UNIT, "indoor", "flow"),
+                ({const.CONF_TWO_ZONE_MODE: "on"}, const.CONF_ZONE_EMITTERS, {}, {"upper": [{"kind": const.EMITTER_FAN_CONVECTORS}]}),
+                ({const.CONF_TWO_ZONE_MODE: "on"}, const.CONF_ZONE_EMITTERS, {}, {"lower": [{"kind": const.EMITTER_FAN_CONVECTORS}]}),
                 *((_room_kind(s, "none"), f"room_source_{s}_kind", "none", kind)
                   for s in "ab" for kind in ("masonry", "air-to-air"))]
     slots = [r for r in config_flow._OPTION_FIELDS if r.default is config_flow._STORED and r.when is not None]
     kinds = {const.CONF_HYBRID_SOURCE_ENABLED: "the hybrid source", const.CONF_WOOD_FURNACE_ENABLED: "the wood furnace",
-             const.CONF_SPACE_SETPOINT_UNIT: "a water set-point"}
+             const.CONF_SPACE_SETPOINT_UNIT: "a water set-point",
+             const.CONF_ZONE_EMITTERS: "fan convectors"}
     wrong = {(kind, case): [] for kind in (*kinds.values(), "a room heat source") for case in ("on", "emptied", "off")}
     driven = {}
     for row in slots:
