@@ -33,4 +33,4 @@ mutation rc=1 (1 of 1 steps)
     |     - custom_components/heatpump_optimizer/zone_physics.py:nzone_substeps RETURN_DEL 3d9430f5: disposition names no site the inventory generates (old pin '    return max(1, math.ceil(worst * dt_hours / EULER_MONOTONE_MAX_RATIO))')
 NOTE the plan names no closures, no coverage, no stress: ask another record or GitHub for these
 REASON: mutation rc=1: - custom_components/heatpump_optimizer/zone_physics.py:nzone_substeps RETURN_DEL 3d9430f5: disposition names no site the inventory generates (old pin '    return max(1, math.ceil(worst * dt_hours / EULER_MONOTONE_MAX_RATIO))')
-VERDICT: INCOMPLETE
+VERDICT: FAIL
