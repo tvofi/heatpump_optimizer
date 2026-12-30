@@ -510,7 +510,7 @@ def stable_pin_status(
     an unresolved stable tag, or a behind pin whose age nothing gave: a warning,
     never a refusal. When ``grace_hours > 0`` and ``have < latest``, the age is
     that of the oldest release past the pin (PyPI, with ``image_created`` as
-    fallback when PyPI is unreadable): ``<= grace_hours`` returns 'grace'
+    fallback when PyPI is unreadable). An age ``<= grace_hours`` returns 'grace'
     (notice, exit 0), older returns 'behind' (failsafe, exit 1)."""
     pin = lock_pins(lock_text).get("homeassistant", "")
     have, latest = _release_triple(pin), _release_triple(stable)
