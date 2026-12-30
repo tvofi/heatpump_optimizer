@@ -7226,4 +7226,23 @@ R.check(
     f"w={_ib3_w_msgs!r} bogus={_ib3_bogus_msgs!r}",
 )
 
+
+from heatpump_optimizer.heat_energy import HeatEnergyMeter as _brc_HEM  # noqa: E402
+_brc_hm = _brc_HEM()
+_brc_sh_planned = _brc_hm.booked_dhw_share((1.0, 1.0))
+_brc_hm_unp = _brc_HEM()
+_brc_hm_unp.tank_c = (45.0, 50.0)
+_brc_sh_unp = _brc_hm_unp.booked_dhw_share((2.0, 0.0))
+_brc_hm_dw = _brc_HEM()
+_brc_t0, _brc_t1 = datetime(2026, 3, 1, 12, 0, tzinfo=UTC), datetime(2026, 3, 1, 12, 15, tzinfo=UTC)
+_brc_hm_dw.dwell.observe(_brc_t0, "dhw", _brc_t0)
+_brc_hm_dw.dwell.observe(_brc_t1, "dhw", _brc_t0)
+_brc_hm_dw.cycle = (_brc_t0, _brc_t1)
+_brc_sh_dwell = _brc_hm_dw.booked_dhw_share((1.0, 0.0))
+R.check(
+    "HeatEnergyMeter.booked_dhw_share returns planned fraction, 1.0 on unplanned tank rise, and dwell share",
+    _brc_sh_planned == 0.5 and _brc_sh_unp == 1.0 and _brc_sh_dwell == 1.0,
+    f"planned={_brc_sh_planned} dwell={_brc_sh_dwell} unp={_brc_sh_unp}",
+)
+
 sys.exit(R.close("FEATURE CHECKS (inputs)"))
