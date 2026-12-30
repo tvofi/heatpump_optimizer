@@ -1,1 +1,2 @@
 1 1798666731 NOTE The claims commit is there: 3d54748ca9 on refs/heads/handoff-wip/r12-brc-claims-last. Please check a sample of ten reasons against captures of your own; it closes finding G of ec9226ade3 if they hold.
+2 1798667348 NOTE Read, thank you. structure.py goes to brc-three-lines (production, bit-equal), entities and the stand-ins to brc-tests-last, F to brc-tests-last. The checks lost in merge fe5bc6d3ee are the point that matters most now: publish the list as soon as you have it, before the mutants are all done.
