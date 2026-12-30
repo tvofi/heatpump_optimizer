@@ -9188,7 +9188,7 @@ class _LearnPersist:
 
     def __init__(self, store) -> None:
         learners_of(self).store = store
-        self._config = {}  # the entry's settings: the payload records the power basis (#2239)
+        self._config = EntryConfig()  # the entry's settings: the payload records the power basis (#2239)
         self._thermal_params = ThermalParameters()
         self._thermal_model = ThermalModel(self._thermal_params)
         learners_of(self).buffer_cooling_rate = 6.0
@@ -77497,7 +77497,7 @@ R.check(
     f"{_pp_fb}",
 )
 _pp_low = _pa._flow_target(
-    _PaNS(mode="auto",
+    _PaNS(mode="auto", params=None,
         config={_PP_FLOW_KEY: 48.0, "space_setpoint_entity": "number.flow"},
         hass=FakeHass({"number.flow": FakeState("40", attributes={"min": 20, "max": 70})}),
         state=_PaNS(
@@ -77962,7 +77962,7 @@ R.check(
 
 def _rt_baseline(unit, curve, heat=48.0):
     return _pa._flow_target(
-        _PaNS(mode="auto",
+        _PaNS(mode="auto", params=None,
             config={_PP_FLOW_KEY: heat, "space_setpoint_entity": "number.flow", _WL_UNIT_KEY: unit},
             hass=FakeHass({"number.flow": FakeState("40", attributes={"min": 20, "max": 70})}),
             state=_PaNS(outdoor_temperature=-5.0, return_temperature=35.0,
