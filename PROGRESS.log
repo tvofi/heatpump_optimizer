@@ -4,3 +4,4 @@
 1798670364 HB waits for done-mutate
 1798670530 HB alive
 1798670912 CKPT self-tests, ruler, structure, policy lint pass; entities running snapshot b8a14cd41f04
+1798670918 HB waits for done-checks
