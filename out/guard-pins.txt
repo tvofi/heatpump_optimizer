@@ -1,0 +1,9 @@
+guard_pins.py, fix taken out:
+  FAIL r12-late4997 _buffer_load_key case 1 first start without anchor keeps owner-set rate
+  FAIL r12-late4997 _buffer_load_key case 2 restart unchanged house keeps owner-set rate
+  FAIL r12-late4997 _buffer_load_key case 3 upgrade from v11.3.5 form keeps owner-set rate
+3 of 1092 GUARD PIN CHECKS FAILED
+rc=1
+guard_pins.py at the head's code (b16da3926b):
+ALL 1092 GUARD PIN CHECKS PASSED
+rc=0

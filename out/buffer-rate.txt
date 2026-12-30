@@ -1,0 +1,50 @@
+none prior 0.163 after the service 0.42 samples 0
+manual prior 0.163 after the service 0.42 samples 0
+== v1135
+none set        stored 0.420 (0 samples, anchor None) volume now 500: rate in force 0.420, plan's 0.420, saved again []
+none set        stored 0.420 (0 samples, anchor None) volume now 1000: rate in force 0.420, plan's 0.420, saved again []
+none learned    stored 0.420 (12 samples, anchor None) volume now 500: rate in force 0.420, plan's 0.420, saved again []
+none learned    stored 0.420 (12 samples, anchor None) volume now 1000: rate in force 0.420, plan's 0.420, saved again []
+manual set      stored 0.420 (0 samples, anchor None) volume now 500: rate in force 0.420, plan's 0.420, saved again []
+manual set      stored 0.420 (0 samples, anchor None) volume now 1000: rate in force 0.420, plan's 0.420, saved again []
+manual learned  stored 0.420 (12 samples, anchor None) volume now 500: rate in force 0.420, plan's 0.420, saved again []
+manual learned  stored 0.420 (12 samples, anchor None) volume now 1000: rate in force 0.420, plan's 0.420, saved again []
+== s3321
+none set        stored 0.420 (0 samples, anchor None) volume now 500: rate in force 0.163, plan's 0.163, saved again [0.163]
+none set        stored 0.420 (0 samples, anchor None) volume now 1000: rate in force 0.129, plan's 0.129, saved again [0.129]
+none learned    stored 0.420 (12 samples, anchor None) volume now 500: rate in force 0.420, plan's 0.420, saved again [0.42]
+none learned    stored 0.420 (12 samples, anchor None) volume now 1000: rate in force 0.420, plan's 0.420, saved again [0.42]
+manual set      stored 0.420 (0 samples, anchor None) volume now 500: rate in force 0.163, plan's 0.163, saved again [0.163]
+manual set      stored 0.420 (0 samples, anchor None) volume now 1000: rate in force 0.129, plan's 0.129, saved again [0.129]
+manual learned  stored 0.420 (12 samples, anchor None) volume now 500: rate in force 0.420, plan's 0.420, saved again [0.42]
+manual learned  stored 0.420 (12 samples, anchor None) volume now 1000: rate in force 0.420, plan's 0.420, saved again [0.42]
+== head
+none set        stored 0.420 (0 samples, anchor None) volume now 500: rate in force 0.420, plan's 0.420, saved again [0.42]
+none set        stored 0.420 (0 samples, anchor None) volume now 1000: rate in force 0.420, plan's 0.420, saved again [0.42]
+none learned    stored 0.420 (12 samples, anchor None) volume now 500: rate in force 0.420, plan's 0.420, saved again [0.42]
+none learned    stored 0.420 (12 samples, anchor None) volume now 1000: rate in force 0.420, plan's 0.420, saved again [0.42]
+manual set      stored 0.420 (0 samples, anchor None) volume now 500: rate in force 0.420, plan's 0.420, saved again [0.42]
+manual set      stored 0.420 (0 samples, anchor None) volume now 1000: rate in force 0.420, plan's 0.420, saved again [0.42]
+manual learned  stored 0.420 (12 samples, anchor None) volume now 500: rate in force 0.420, plan's 0.420, saved again [0.42]
+manual learned  stored 0.420 (12 samples, anchor None) volume now 1000: rate in force 0.420, plan's 0.420, saved again [0.42]
+== head, fix out
+none set        stored 0.420 (0 samples, anchor None) volume now 500: rate in force 0.163, plan's 0.163, saved again [0.163]
+none set        stored 0.420 (0 samples, anchor None) volume now 1000: rate in force 0.129, plan's 0.129, saved again [0.129]
+none learned    stored 0.420 (12 samples, anchor None) volume now 500: rate in force 0.420, plan's 0.420, saved again [0.42]
+none learned    stored 0.420 (12 samples, anchor None) volume now 1000: rate in force 0.420, plan's 0.420, saved again [0.42]
+manual set      stored 0.420 (0 samples, anchor None) volume now 500: rate in force 0.163, plan's 0.163, saved again [0.163]
+manual set      stored 0.420 (0 samples, anchor None) volume now 1000: rate in force 0.129, plan's 0.129, saved again [0.129]
+manual learned  stored 0.420 (12 samples, anchor None) volume now 500: rate in force 0.420, plan's 0.420, saved again [0.42]
+manual learned  stored 0.420 (12 samples, anchor None) volume now 1000: rate in force 0.420, plan's 0.420, saved again [0.42]
+none prior 0.163 after the service 0.42 samples 0
+manual prior 0.163 after the service 0.42 samples 0
+== head->head
+none set        stored 0.420 (0 samples, anchor 500.0) volume now 500: rate in force 0.420, plan's 0.420, saved again []
+none set        stored 0.420 (0 samples, anchor 500.0) volume now 1000: rate in force 0.129, plan's 0.129, saved again [0.129]
+none learned    stored 0.420 (12 samples, anchor 500.0) volume now 500: rate in force 0.420, plan's 0.420, saved again []
+none learned    stored 0.420 (12 samples, anchor 500.0) volume now 1000: rate in force 0.129, plan's 0.129, saved again [0.129]
+manual set      stored 0.420 (0 samples, anchor 500.0) volume now 500: rate in force 0.420, plan's 0.420, saved again []
+manual set      stored 0.420 (0 samples, anchor 500.0) volume now 1000: rate in force 0.129, plan's 0.129, saved again [0.129]
+manual learned  stored 0.420 (12 samples, anchor 500.0) volume now 500: rate in force 0.420, plan's 0.420, saved again []
+manual learned  stored 0.420 (12 samples, anchor 500.0) volume now 1000: rate in force 0.129, plan's 0.129, saved again [0.129]
+

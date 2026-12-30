@@ -1,0 +1,43 @@
+== null 
+_r12_p3_survivor_pins all true
+_sidM_night_hold_tie FALSE: np.True_
+_r12_late_repairs_pins all true
+_r12_safety_s0_pins all true
+_r12_batch_e_kill36_pins all true
+_r12_batch_e_v13_pins all true
+== ac2aab74 
+_r12_p3_survivor_pins FALSE: ['dhw_planner _repair_dhw_floor refuses headroom exactly at 1e-6 (ac2aab74)']
+== 45ad55d7 
+_r12_p3_survivor_pins FALSE: ['fabric_learning fold_joint clips UA scale at HOUSE_HEAT_LOSS_SCALE_MAX (45ad55d7)']
+== 9ffc3787 lo 
+_r12_p3_survivor_pins FALSE: ['freq_control FrequencyMap.observe accepts exact hz_min and hz_max*1.05 bounds (9ffc3787)']
+== 9ffc3787 hi 
+_r12_p3_survivor_pins FALSE: ['freq_control FrequencyMap.observe accepts exact hz_min and hz_max*1.05 bounds (9ffc3787)']
+== ece1b506 lo 
+_r12_p3_survivor_pins FALSE: ['repairs _apply_connect accepts exact 0.001 and 1000.0 currency factor bounds (ece1b506)']
+== ece1b506 hi 
+_r12_p3_survivor_pins FALSE: ['repairs _apply_connect accepts exact 0.001 and 1000.0 currency factor bounds (ece1b506)']
+== 1152705b 
+_r12_p3_survivor_pins FALSE: ['sysid _declared_night_halfwidth clamps negative warm-night hold to 0 on throttling house (1152705b)']
+_sidM_night_hold_tie FALSE: np.False_
+== c3677ae5 clamp 
+_r12_p3_survivor_pins FALSE: ['sysid _slab_drift_bias_halfwidth clips negative rho at 0 (c3677ae5 CLAMP_DROP)']
+== c3677ae5 den>=0 
+_r12_p3_survivor_pins RAISES ZeroDivisionError division by zero
+== c3677ae5 size>=1 (triaged equivalent) 
+_r12_p3_survivor_pins all true
+== de90014a off 
+_r12_p3_survivor_pins FALSE: ['sysid _slab_drift_bias_halfwidth returns 0 on non-finite base cost3 (de90014a GUARD_OFF)']
+== de90014a cost3<0 (triaged equivalent) 
+_r12_p3_survivor_pins all true
+== a6c27bbb off (triaged equivalent) 
+_r12_p3_survivor_pins all true
+== lift not averaged 
+_r12_late_repairs_pins FALSE: ['r12-late-4967-1b hybrid shortcut bit-parity, t_end/floor guards, and capped substep floor']
+== stale room used 
+_r12_safety_s0_pins FALSE: ['r12-s0 c39 D15-F2 ArbiterInputs live temps + outdoor + stale guard + combi one-level rule (null: fallback)']
+== stale outdoor used 
+_r12_safety_s0_pins FALSE: ['r12-s0 c39 D15-F2 ArbiterInputs live temps + outdoor + stale guard + combi one-level rule (null: fallback)']
+== feedback cap removed (houses finding 4) 
+_r12_safety_s0_pins FALSE: ['r12-s0 c33 combi written space flow capped at combi/outlet limits + feedback loop + return offset (nulls: sep/']
+rc=0

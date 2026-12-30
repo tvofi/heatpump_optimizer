@@ -1,0 +1,8 @@
+closeout rc=0 closeout self-test: 77 checks, 0 failed
+meter-and rc=0 ALL 1092 GUARD PIN CHECKS PASSED
+structure rc=0 STRUCTURE RATCHET PASSED
+classratchet rc=0 RESULT classes=27 controls_run=25 void=1 failed=0
+openmeteo rc=0 ALL OPEN-METEO CHECKS PASSED
+actuation rc=0 ALL 739 FEATURE CHECKS (ACTUATION SEAM) PASSED
+surface rc=0 ALL 1460 FEATURE CHECKS (surface) PASSED
+features rc=0 ALL 6442 FEATURE CHECKS PASSED
