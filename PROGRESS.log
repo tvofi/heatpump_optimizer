@@ -16,3 +16,4 @@
 1798646444 HB waits for done-cov
 1798646717 HB waits for done-cov
 1798646776 HB alive
+1798646791 CKPT DONE: whole run finished, VERDICT: PART-PASS ciproxy-g2g1-e6494df9-cov; coverage rc=0, coverage-ratchet rc=0; no non-zero rc lines snapshot 1916a0715d83
