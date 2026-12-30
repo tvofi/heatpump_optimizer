@@ -1,0 +1,169 @@
+diff --git a/tools/ci/gate.py b/tools/ci/gate.py
+index 19548d8..e168ca1 100644
+--- a/tools/ci/gate.py
++++ b/tools/ci/gate.py
+@@ -170,6 +170,64 @@ def fast_names(shards) -> tuple[list[str], str]:
+     return [f"{FAST[:-1]}, {s})" for s in shards], ""
+ 
+ 
++RECORD_UNITS = ("tests",)            # every other unit runs at GitHub, in the record run if nowhere else
++SETUP = ("Set up job", "Run actions/checkout@", "Run actions/setup-")   # a step of any other name is taken to test
++
++
++def began(steps: list) -> bool:
++    """Whether a cancelled job may have tested: a step that is not SETUP before, or at, its first cancelled step. A failed step
++    before that is a failure; one after it is the cancel's own echo (run 52526565268, `tests / mutation`)."""
++    for _, name, conclusion, *_ in steps:
++        if conclusion == "skipped":
++            continue
++        if not name.startswith(SETUP) or conclusion not in ("success", "cancelled"):
++            return True
++        if conclusion == "cancelled":
++            return False
++    return bool(steps)
++
++
++def lane(name: str) -> str:
++    """The required name a listed job belongs to: a shard, or the matrix GitHub never expanded, is the fast lane's."""
++    return f"tests / {FAST}" if shards.is_fast(name) or name.startswith("tests / fast (${{") else name
++
++
++def by_record(runs: list, unit: str, names: list, record: dict) -> list[str]:
++    """What still refuses `unit` where gate() found no source. `runs` are the runs that owed it, each with `history`: one mapping
++    per attempt, name -> (status, conclusion, runner, steps, start). Per required name the attempts are read newest first, back to
++    the last one that ended by itself. A red one refuses, record or not; so does one cancelled after its tests began. The record
++    answers only for a name no attempt since then has tested."""
++    bad = []
++    for full in (f"{unit} / {n}" for n in names):
++        tries = []
++        for r in runs:
++            for jobs in r["history"]:
++                mine = {k: v for k, v in jobs.items() if lane(k) == full}
++                tries.append((max(((v[4] or "") for v in (mine or jobs).values()), default=""), r["id"], mine, jobs))
++        why, answered = "", False
++        for i, (_, rid, mine, jobs) in enumerate(sorted(tries, key=lambda t: t[:2], reverse=True)):
++            ends = {v[1] if v[0] == "completed" else "pending" for v in mine.values()}
++            if not mine:
++                if (jobs.get("prelude") or ("", ""))[1] == "cancelled" and not any(k.startswith(f"{unit} / ") for k in jobs):
++                    continue                                                    # that attempt never reached the unit
++                why = f"ABSENT (run {rid})"
++            elif ends - {"success", "cancelled"}:
++                why = f"{sorted(ends - {'success', 'cancelled'})[0]} (run {rid})"
++            elif any(map(shards.is_fast, mine)) and set(mine) != set(shards.owed_fast(mine)):
++                why = f"a shard ABSENT (run {rid})"
++            elif ends == {"success"}:
++                answered = i == 0
++            elif any(v[1] == "cancelled" and v[2] and (not v[3] or began(v[3])) for v in mine.values()):
++                why = f"cancelled after its tests began, run it again (run {rid})"
++            else:
++                continue
++            break
++        if not why and not answered and record["names"].get(full) is not True:
++            why = "no verdict here, and " + ("the record is red" if full in record["names"] else "the record does not hold it")
++        bad += [f"{full}: {why}"] if why else []
++    return bad
++
++
+ def gate(ctx: dict, api: dict) -> tuple[bool, list[str]]:
+     """The 4.1 predicate over what gate.py read (gate_model.gate's `api` shape):
+     prelude, jobs (this run's, latest), runs_at_head (every OTHER run here,
+@@ -178,7 +236,10 @@ def gate(ctx: dict, api: dict) -> tuple[bool, list[str]]:
+     bad: list[str] = []
+     kind, pr, base = derive(ctx)
+     ev = ctx["event_name"]
+-    pre = api["prelude"]
++    pre, record = api["prelude"], api.get("record")     # a record record.py found valid for this head now, else None
++    cut = record is not None and pre.get("conclusion") == "cancelled"
++    if cut:                                 # a run that gave way: its outputs are empty, so all four come from the event
++        pre = {**pre, "conclusion": "success", "kind": kind, "pr": pr, "workset": set(), "fast_shards": None}
+     if pre.get("conclusion") != "success":
+         listed_unfinished = pre.get("status") not in (None, "completed")
+         return False, ["prelude" + OWN_PENDING if listed_unfinished else f"prelude: {pre.get('conclusion')}"]
+@@ -214,7 +275,7 @@ def gate(ctx: dict, api: dict) -> tuple[bool, list[str]]:
+         u, n = name.split(" / ", 1)
+         required.setdefault(u, []).append(n)
+     me = {"id": ctx["run_id"], "title": title(kind, pr, base, ctx.get("sha", "")), "status": "completed",
+-          "jobs": api["jobs"], "starts": api.get("starts") or {}}
++          "jobs": api["jobs"], "starts": api.get("starts") or {}, "history": api.get("history") or []}
+ 
+     def owes(r, unit) -> list[str]:
+         """The unit's job names run `r` owes. The fast lane is this run's prelude's shards for this
+@@ -239,7 +300,7 @@ def gate(ctx: dict, api: dict) -> tuple[bool, list[str]]:
+     # a gate the overlay released judges the re-running run's need where busy() read it.
+     others = [{**r, **dict(zip(("jobs", "starts"), standing(r)))} for r in others]
+     for unit in required:
+-        src = None
++        src, passed = None, cut and unit in workset(kind, pr)
+         for r in sorted(others + [me], key=lambda r: fresh(r, unit), reverse=True):
+             if r["status"] == "action_required":
+                 continue
+@@ -256,9 +317,21 @@ def gate(ctx: dict, api: dict) -> tuple[bool, list[str]]:
+             if r is not me and all(j is not None and j[1] in ("cancelled", "success") for j in js) and any(
+                     j[1] == "cancelled" for j in js):
+                 continue                    # a cancelled unit judged nothing whole; a red beside it is the source
++            raw = next((v for k, v in r["jobs"].items() if k.startswith("tests / fast (${{")), None) if unit == "tests" else None
++            if record is not None and r is me and all((j or raw or ("", ""))[1] in ("cancelled", "success") for j in js) and any(
++                    (j or raw)[1] == "cancelled" for j in js):
++                passed = True               # with a record, this run's own cancelled unit is passed over like another run's
++                continue
+             if r is me or all(j is not None and j[0] == "completed" for j in js):
+                 src = r                     # this run's own unit always counts (its needs ran it)
+                 break
++        if passed and src is not None and fresh(src, unit)[0] < (api.get("created") or "~"):
++            src = None                      # it judged before this run's event (a dismissed approval, an edited body)
++        if src is None and record is not None and unit in RECORD_UNITS:
++            owed = [r for r in others + [me] if r["status"] != "action_required"
++                    and (t := parse_title(r["title"])) and t[1:] == (pr, judge_base) and unit in workset(t[0], t[1])]
++            bad += by_record(owed, unit, required[unit], record) if owed else [f"{unit}: no run at this head owed it"]
++            continue
+         if src is None:
+             bad.append(f"{unit}: no run at this head judged base {judge_base!r}")
+             continue
+diff --git a/tools/ci/prelude.py b/tools/ci/prelude.py
+index 4766e0e..31886dd 100644
+--- a/tools/ci/prelude.py
++++ b/tools/ci/prelude.py
+@@ -185,6 +185,7 @@ def context(event_name: str, ev: dict, env: dict) -> dict:
+         or (mg.get("base_ref") or "").removeprefix("refs/heads/"),
+         "queue_pr": q.group(1) if q else "",
+         "input_pr": inputs.get("pr") or "", "input_base": inputs.get("base") or "",
++        "input_record": inputs.get("record") or "",
+         "head": (pr.get("head") or {}).get("sha") or mg.get("head_sha") or env.get("GITHUB_SHA", ""),
+         "sha": env.get("GITHUB_SHA", ""), "ref": env.get("GITHUB_REF", ""), "repo": env.get("GITHUB_REPOSITORY", ""),
+         "run_id": int(env.get("GITHUB_RUN_ID") or 0), "run_attempt": int(env.get("GITHUB_RUN_ATTEMPT") or 1),
+@@ -204,7 +205,7 @@ def derive(ctx: dict) -> tuple[str, str, str]:
+     if ev == "merge_group":
+         return "code", str(ctx.get("queue_pr") or ""), ctx.get("base_ref") or ""
+     if ev == "workflow_dispatch":
+-        return "code", ctx.get("input_pr") or "", ctx.get("input_base") or ""
++        return "record" if ctx.get("input_record") else "code", ctx.get("input_pr") or "", ctx.get("input_base") or ""
+     return "code", "", ""                    # push
+ 
+ 
+@@ -235,6 +236,8 @@ def workset(kind: str, pr: str, labels=()) -> set[str]:
+         return set(BODY_ON_REVIEW)
+     if kind == KP:
+         return {KP}
++    if kind == "record":                     # never `tests`: only a run that drew the job, or the record, judges it
++        return (set(CODE_UNITS) - {"tests"}) | set(BODY_UNITS)
+     if kind != "code":
+         return set()                         # another label: re-judges only
+     return set(CODE_UNITS) | (set(BODY_UNITS) if pr else set()) | ({KP} if KP in labels else set())
+@@ -372,7 +375,7 @@ def judging(run: dict) -> bool:
+ def waits_on(run_id: int, run: dict) -> bool:
+     """Whether a non-code run waits on `run` at its head: an earlier run, or a code run of any id."""
+     t = parse_title(run.get("title") or "")
+-    return run["id"] != run_id and (run["id"] < run_id or t is None or t[0] == "code")
++    return run["id"] != run_id and (run["id"] < run_id or t is None or t[0] in ("code", "record"))
+ 
+ 
+ def busy_sources(ctx: dict, get) -> list[int]:
+@@ -729,7 +732,7 @@ def outputs(ctx: dict, changed: list[str] | None, get, proof=proof_scope,
+                 return out, ""
+         except ghapi.ApiError as e:
+             return out, str(e)
+-    if not why and kind != "code" and set(out["workset"].split()) & SOURCE_READERS:
++    if not why and kind not in ("code", "record") and set(out["workset"].split()) & SOURCE_READERS:
+         try:
+             out["defer"] = " ".join(str(i) for i in busy_sources(ctx, get))
+         except ghapi.ApiError as e:

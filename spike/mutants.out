@@ -1,0 +1,13 @@
+caught   red before the record (sites 1): 2 DIFF, first: 20 red, then its re-run cancelled unstarted
+caught   a missing shard (sites 1): 1 DIFF, first: 1 a shard never listed
+caught   cancelled after its tests began (sites 1): 4 DIFF, first: 17 cancelled inside the suite
+caught   the cancel's own echo (sites 1): 2 DIFF, first: 16 cancelled in checkout, a later step failed by the ca
+caught   a source older than the event (sites 1): 2 DIFF, first: 5 green approval check, approval dismissed, that review
+caught   the record's own answer (sites 1): 2 DIFF, first: 13 a record without tests / typing
+caught   an own cancelled unit is passed over (sites 1): 3 DIFF, first: 5b the same, and a record run read the reviews afterwar
+caught   the unexpanded matrix (sites 1): 2 DIFF, first: 12b its own gate, re-run
+caught   only `tests` is replaced (sites 1): 1 DIFF, first: 15b a record that names a never-replaced check
+caught   a cut prelude reads from the event (sites 1): 1 DIFF, first: 11b its own gate, re-run
+caught   busy() stays (sites 1): 1 DIFF, first: 4 older green, newer still running that job
+caught   the record run never owns tests (sites 1): 10 DIFF, first: 10 only a record run, its tests jobs stood down as succ
+survivors 0
