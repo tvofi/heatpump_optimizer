@@ -110,7 +110,7 @@ THERMAL_LEARNER_KEYS: Final = frozenset((
     "solar_orientation_factor", "heat_pump_cop_nominal",
 ))
 
-def _anchor_moved(stored: Mapping[str, Any], anchor_key: str, live: float, samples: Any) -> bool:
+def _anchor_moved(stored: Mapping[str, Any], anchor_key: str, live: float, samples: Any = None) -> bool:
     """Whether an edited setting supersedes a stored learned ratio (#4926, #4928, nominal COP).
     A store written before the anchor existed gives way only when nothing had been learned, matching ``StandbyCooling.superseded``."""
     began = stored.get(anchor_key)
@@ -130,7 +130,7 @@ def _needs_anchor_save(stored: Mapping[str, Any], params: ThermalParameters, sen
         and _anchor_moved(stored, SOLAR_APERTURE_ANCHOR_KEY, _solar_aperture_product(params), raw_ap.get("n"))
     )
     buf_save = BUFFER_VOLUME_ANCHOR_KEY not in stored or _anchor_moved(
-        stored, BUFFER_VOLUME_ANCHOR_KEY, _buffer_volume_anchor(params), stored.get("buffer_cooling_samples"))
+        stored, BUFFER_VOLUME_ANCHOR_KEY, _buffer_volume_anchor(params))
     return (not isinstance(sensors, Mapping) or set(sensors) != set(live) or not all(k in stored for k in HEAT_LOSS_ANCHOR_KEYS)
             or cop_law.law_moved(stored, params.cop_map) or cop_save or sol_save or buf_save)
 
@@ -150,7 +150,7 @@ def _sync_learned_settings(learner: ThermalLearning, prior_params: ThermalParame
     return changed
 
 def _buffer_load_key(learner: ThermalLearning, stored: Mapping[str, Any], params: ThermalParameters) -> str | None:
-    if _anchor_moved(stored, BUFFER_VOLUME_ANCHOR_KEY, _buffer_volume_anchor(params), stored.get("buffer_cooling_samples")):
+    if _anchor_moved(stored, BUFFER_VOLUME_ANCHOR_KEY, _buffer_volume_anchor(params)):
         _LOGGER.info("The buffer tank volume changed; the learned buffer cooling rate starts again")
         learner.reset_buffer(_buffer_default_rate(params))
         return None
