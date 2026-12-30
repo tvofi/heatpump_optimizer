@@ -1874,6 +1874,43 @@ _r12_table("R12: a combi store's hot water stands in from the buffer's record", 
            ((), (True, (50.0, "kept"))))
 
 
+def _r12_no_lower_leak(two_zone, dhw_ok, read_lower):
+    """Option 1B read_lower=False: with result=None, buffer=31.0 never leaks into kept or dhw; null control: True still reads it."""
+    memory = _r12_mem.TankMemory(FakeHass(), f"r12_noleak_{two_zone}_{dhw_ok}_{read_lower}")
+    made = ThermalParameters(
+        dhw_enabled=True, one_store=True, combi_read_lower_probe=read_lower,
+        buffer_tank_volume=300.0, mixing_valve_mode="manual", two_zone_enabled=two_zone,
+    )
+    config = SimpleNamespace(dhw_temp_entity="sensor.dhw", buffer_tank_temp_entity="sensor.buffer")
+    dhw_r = SimpleNamespace(key="dhw", entity_id="sensor.dhw", ok=dhw_ok, value=50.0 if dhw_ok else None)
+    buf_r = SimpleNamespace(key="buffer", entity_id="sensor.buffer", ok=True, value=31.0)
+    fb = _asyncio.run(memory.async_fallback(config, made, dhw_r, buf_r))
+    got = _r12_mem.tank_levels(made.one_store, dhw_r, buf_r, None, _R12_T0, fb, read_lower=read_lower)
+    memory.records["buffer"] = _r12_mem._Kept(31.0, _R12_T0, "sensor.buffer")
+    stand_buf = memory.stand_in(made, config, _R12_T0)("buffer")
+    got_disk = _r12_mem.tank_levels(
+        made.one_store, dhw_r, buf_r, None, _R12_T0, memory.stand_in(made, config, _R12_T0), read_lower=read_lower,
+    )
+    return (
+        "buffer" in memory.read,
+        (got.dhw, got.dhw_source), (got.buffer, got.buffer_source),
+        (got_disk.dhw, got_disk.dhw_source), (got_disk.buffer, got_disk.buffer_source),
+        stand_buf,
+    )
+
+
+_r12_table(
+    "R12: tank_in_tank (read_lower=False) with no plan never records or leaks the lower probe; null control: read_lower=True still reads it",
+    _r12_no_lower_leak,
+    ((False, True, False), (False, (50.0, "read"), (20.0, "assumed"), (50.0, "read"), (20.0, "assumed"), (20.0, "assumed"))),
+    ((False, False, False), (False, (45.0, "assumed"), (20.0, "assumed"), (45.0, "assumed"), (20.0, "assumed"), (20.0, "assumed"))),
+    ((True, True, False), (False, (50.0, "read"), (20.0, "assumed"), (50.0, "read"), (20.0, "assumed"), (20.0, "assumed"))),
+    ((True, False, False), (False, (45.0, "assumed"), (20.0, "assumed"), (45.0, "assumed"), (20.0, "assumed"), (20.0, "assumed"))),
+    ((False, True, True), (True, (50.0, "read"), (31.0, "read"), (50.0, "read"), (31.0, "read"), (31.0, "kept"))),
+    ((False, False, True), (True, (31.0, "kept"), (31.0, "read"), (31.0, "kept"), (31.0, "read"), (31.0, "kept"))),
+)
+
+
 def _r12_published(source):
     coord = _dh_coord()
 
