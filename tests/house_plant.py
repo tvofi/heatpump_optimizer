@@ -110,7 +110,7 @@ class Plant:
         else:
             self.ua_out = [j(p.heat_loss_coefficient)]
             self.c_air = [j(p.room_thermal_mass)]
-        ua = valve_store.two_zone_uas(p) if self.two else (0.0, valve_store.valve_ua(p))
+        ua = tuple(c.ua for c in valve_store.emitter_circuits(p)[:2]) if self.two else (0.0, valve_store.valve_ua(p))
         loss = sum(self.ua_out)
         if real_emitters:
             ua = (

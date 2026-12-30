@@ -18755,6 +18755,14 @@ def _r12_batch_e_v13_pins() -> dict[str, bool]:
         and float(b2_sm_l["refused"][0, 0]) > 0.01
         and float(b2_sm_u["refused"][0, 0]) > 0.01
     )
+    from heatpump_optimizer import slab_seed as _ss_pin, presets as _pr_pin
+    _ss_cfg = {'upper_floor_thermal_mass': 4.0, 'lower_floor_thermal_mass': 4.0, 'upper_floor_area_ratio': 0.6, 'upper_floor_emitter': 'floor', 'lower_floor_emitter': 'radiators'}
+    _ss_p = ThermalParameters.from_config(_ss_cfg)
+    _ss_p = replace(_ss_p, slab_thermal_mass=_pr_pin.radiator_loop_mass(_pr_pin.preset_from_config(_ss_cfg, _ss_cfg)))
+    checks['slab_seed.above_room_limit radiator_power_fraction >= 1.0 boundary'] = (
+        _ss_pin.above_room_limit(_ss_cfg, replace(_ss_p, radiator_power_fraction=1.0)) in (_ss_pin.SLAB_SEED_MAX_ABOVE_ROOM_K,)
+        and math.isinf(_ss_pin.above_room_limit(_ss_cfg, replace(_ss_p, radiator_power_fraction=0.99)))
+    )
     return checks
 
 

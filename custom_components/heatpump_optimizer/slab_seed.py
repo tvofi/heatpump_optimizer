@@ -61,8 +61,8 @@ def above_room_limit(config: Any, params: Any) -> float:
     does where the model sends the pump's heat past that store, with zone groups
     or radiators alone on two floors: a reading there would add heat to nothing.
     """
-    fed = not params.zone_groups and not (params.two_zone_enabled and params.radiator_power_fraction >= 1.0)
     house = presets.preset_from_config(config, config)
+    fed = not params.zone_groups and not (params.two_zone_enabled and (params.radiator_power_fraction >= 1.0 or house.upper_emitter in (presets.EMITTER_RADIATORS,)))
     radiators = (fed and house.lower_emitter == presets.EMITTER_RADIATORS
                  and params.slab_thermal_mass <= presets.radiator_loop_mass(house))
     return math.inf if radiators else SLAB_SEED_MAX_ABOVE_ROOM_K

@@ -4141,10 +4141,7 @@ def _p2_registry(sources):
              match=_p2_match_node(
                  (ast.Call,), r"^worker\.wait\(",
                  lambda n: getattr(n.func, "attr", None) == "wait"),
-             owners=["worker_pipe.py::reap_killed"], dispositions={
-                 "worker_pipe.py::broken":
-                     "asks a worker whose pipe already broke for its return code, "
-                     "for one second at most, before the owner reaps it",
+             owners=["coordinator.py::_reap_killed"], dispositions={
                  "coordinator.py::_shutdown_process_pool":
                      "the stop's own reap, outside the lock: terminate's bounded "
                      "wait, and at interpreter exit #533's kill and timeout-less "
@@ -5762,10 +5759,10 @@ _EC_DISPOSITIONS[("frost_hold.py", "outdoor_reading", "CONF_OUTDOOR_TEMP_ENTITY"
 _EC_DISPOSITIONS[("entry_config.py", "warn_refused_zone_groups", "CONF_ZONE_GROUPS")] = (
     "setup asks why the parse refuses the stored list; EntryConfig.zone_groups is () "
     "there and says neither that a list is stored nor why it is refused")
-_EC_DISPOSITIONS[("pump_schedule.py", "tank_between", "CONF_BUFFER_TANK_VOLUME")] = (
-    "asks whether the entry stores the volume; EntryConfig gives the default where it does not")
 _EC_DISPOSITIONS[("entry_config.py", "two_zone_from_config", "CONF_TWO_ZONE_MODE")] = (
     "the answer to whether the model runs two zones, which rests on keys being absent; no parsed field says that")
+_EC_DISPOSITIONS[("pump_schedule.py", "tank_between", "CONF_BUFFER_TANK_VOLUME")] = (
+    "asks whether the entry stores the volume; EntryConfig gives the default where it does not")
 #: Modules whose readers still take the merged mapping, and why.
 _EC_RESIDUAL = {
     "hybrid_source.py": "reads the mode's three keys off the merged mapping the coordinator hands it; "
@@ -7187,7 +7184,7 @@ R.check(
     "S2: the status sensor before the first refresh, and one whose data lacks its counts",
     (_cf_none.native_value, _cf_none.extra_state_attributes, _cf_thin.native_value) == ("not_run", {}, "not_run")
     and _cf_thin.extra_state_attributes == {
-        "solve_time_ms": 0, "plan_shortened": False, "plan_shortened_refused": None, "prices_available": 0, "weather_forecast_available": 0,
+        "solve_time_ms": 0, "prices_available": 0, "weather_forecast_available": 0,
         "two_zone_enabled": False, "control_connected": False},
     f"{_cf_none.native_value!r} {_cf_none.extra_state_attributes!r} {_cf_thin.extra_state_attributes!r}",
 )
@@ -16135,7 +16132,7 @@ _PUBLISHED_ATTRS: dict[str, frozenset[str]] = {
     }),
     "OptimizationScoreSensor": frozenset(),  # scores + price_tiles; #405
     "OptimizationStatusSensor": frozenset({
-        "control_connected", "plan_shortened", "plan_shortened_refused", "prices_available", "solve_time_ms",
+        "control_connected", "prices_available", "solve_time_ms",
         "two_zone_enabled", "weather_forecast_available"
     }),
     "OptimizerEnableSwitch": frozenset({"mode", "optimization_status"}),

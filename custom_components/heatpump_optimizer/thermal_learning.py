@@ -20,8 +20,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.util import dt as dt_util
 
 from . import (
-    cop_law, draw_range, emitter_learning, flow_meter, heat_curve, heat_energy, learning_freeze, mixing_valve, room_source,
-    valve_store, zone_learning,
+    cop_law, draw_range, emitter_learning, flow_meter, heat_curve, heat_energy, learning_freeze, mixing_valve, room_source, valve_store, zone_learning,
 )
 from .emitters import read_fields, slab_estimates, slab_fields
 from .accuracy import (
@@ -444,7 +443,6 @@ class ThermalLearning:
         """An explicit rate replaces the learned one; the caller saves."""
         self._apply_buffer_rate(rate)
         self.buffer_cooling_samples = 0
-
     def adopt_house(self, scale: float, weight: float) -> None:
         """Blend an experiment's scale in at ``weight``; the caller saves."""
         self._apply_house_scale((1.0 - weight) * self.house_heat_loss_scale + weight * scale)
@@ -648,6 +646,7 @@ class ThermalLearning:
                 self._ports.publish(emitter_output=strengths, emitter_evidence=0.0)
         if closed:
             await self.async_save()
+
 
     async def async_learn_buffer(self, buffer_temp: float) -> None:
         """Refine the buffer tank standby loss from quiet decay.
@@ -1669,3 +1668,4 @@ class ThermalLearning:
             return None
         return float(self._ports.model().lift_factor(
             float(ctx_state.outdoor_temperature), supply)), cop_law.lift_curve(ctx_params.cop_map)
+
