@@ -18,7 +18,7 @@ GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/layout.py rc=0 (10 s, logs/
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/arch_score_head.py rc=1 (82 s, logs/010.log)
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/backtest.py rc=0 (56 s, logs/011.log)
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/rolling.py rc=0 (283 s, logs/012.log)
-GOLDEN_MODE=drift GOLDEN_REF="$PINNED" node tests/card.mjs: NOT RUN
+GOLDEN_MODE=drift GOLDEN_REF="$PINNED" node tests/card.mjs rc=1 (0 s, logs/013.log)
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/harness_headers.py: NOT RUN
 
     FAIL errors did not grow  [recorded 0, measured 3 (+3)]
@@ -105,7 +105,11 @@ GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/harness_headers.py: NOT RUN
     |   ok   ...and a listed case the run did not measure keeps no invented row
     | 
     | 2 of 18 ARCHITECTURE SCORE HEAD CHECKS FAILED
+    FAIL: plan payload /tmp/plandata-456ec4289a59.json not found — run tests/plan_view.py first
+    the last lines:
+    | FAIL: plan payload /tmp/plandata-456ec4289a59.json not found — run tests/plan_view.py first
 NOTE the plan names no closures, no coverage, no stress, no mutation: ask another record or GitHub for these
 REASON: GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/typing_ruler.py rc=1: FAIL errors did not grow  [recorded 0, measured 3 (+3)]
 REASON: GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/arch_score_head.py rc=1: FAIL every function over ten parameters is a dispositioned row (#1776)  [unlisted: ['zone_physics._run_span', 'zone_physics.simulate_nzone', 'zone_physics.uncoupled_dhw_tracks']: take the horizon, the weather series or a f
+REASON: GOLDEN_MODE=drift GOLDEN_REF="$PINNED" node tests/card.mjs rc=1: FAIL: plan payload /tmp/plandata-456ec4289a59.json not found — run tests/plan_view.py first
 VERDICT: INCOMPLETE
