@@ -53,9 +53,9 @@ from .emitters import (
 )
 from .valve_store import (
     MeteredStep, SecondSource, SourceStep, StepLimits, buffer_charged,
-    dhw_coil_debit, direct_limits, metered_step, source_lifts, source_steps, source_track,
+    dhw_coil_debit, direct_limits, metered_step, source_steps, source_track,
     charging_outlet_c, dhw_heat_cap_kw, PLUMBING_ANSWERS,
-    nzone_flow_set, two_tank_active, zone_bypasses_valve,
+    nzone_flow_set, zone_bypasses_valve,
 )
 from .mixing_valve import MODE_NONE as MIXING_VALVE_MODE_NONE
 from .const import (
