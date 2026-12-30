@@ -774,10 +774,6 @@ _CERT_CLAIMS = {
     "dhw|one|summer_negative|shoulder":
         "production stops short of its own fixed point on a plan worth about "
         "one krona; a tighter stop rule, refused on money (#1293, #4570).",
-    "dhw|two|winter_moderate|winter_cold":
-        "a start at three quarters of the headroom reaches a cheaper basin; "
-        "in closed loop that start earned no money its flat twin did not, so "
-        "it is refused as a production seed (#4713).",
 }
 
 
