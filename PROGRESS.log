@@ -2,3 +2,4 @@
 1798632451 HB alive
 1798632671 CKPT setup: checked out 820242c6, whole.py fetched snapshot 899bfc672f0f
 1798632683 CKPT whole.py run started detached, log in whole.log snapshot 521bded154ce
+1798632692 HB waits for done-ciproxy-brc
