@@ -48,7 +48,7 @@ class_ratchet.py: rc 1 (failed=1) at 960fe25716, rc 0 (failed=0) with the repair
 - mutation_table rc=0 | MUTATION TABLE PASSED (empty pool)
 - env_drift --claims-only rc=0 | claims hygiene: origin/main ok
 - closure no-copies rc=0 | closure: no test file defines a symbol production also defines
-- entities (not asked for): still running; an earlier try was cut by a time limit of mine
+- entities (not asked for): rc=0 | ALL 3501 ENTITY CHECKS PASSED
 
 ## Not run
 The full suite, stress.py, replay.py, prepr.sh. No pull request was opened, as ordered.
