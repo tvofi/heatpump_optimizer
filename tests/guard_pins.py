@@ -15773,7 +15773,7 @@ def _r12_slow_device_last17_pins() -> dict[str, bool]:
         np.array([0.0, 0.8, 0.8, 0.0]), _w, np.array([52.0, 50.0, 50.0, 50.0]), np.full(4, 60.0),
         1.0, 0.5, lambda *_a: True, lambda t: np.array([5.0, 0.5 - 1e-4, 0.5, 5.0]), 5.0,
     )
-    # 764: trial[hour] == least_kw accepted; sum(left) == sum(short) - 0.0005 rejected; left == short + 0.002 rejected
+    # 764: trial[hour] == least_kw accepted; sum(left) == sum(short) - 0.0005 rejected; left == short + 0.052 rejected
     s_eq_least = dhw_charges.hold_to_the_hour(
         np.zeros(4), _w, np.array([52.0, 50.0, 50.0, 50.0]), np.full(4, 60.0),
         1.0, 1.0, lambda *_a: True, lambda t: np.full(len(t), 5.0), 5.0,
@@ -15784,7 +15784,7 @@ def _r12_slow_device_last17_pins() -> dict[str, bool]:
         1.0, 0.5, lambda *_a: True, lambda t: np.full(len(t), 5.0), 5.0,
     )
     s_worse_step = dhw_charges.hold_to_the_hour(
-        np.zeros(4), lambda p_: np.array([50.0, 50.0 + float(p_[0]) * 1.0, 50.0 - float(p_[0]) * 0.002, 55.0, 55.0]),
+        np.zeros(4), lambda p_: np.array([50.0, 50.0 + float(p_[0]) * 1.0, 50.0 - float(p_[0]) * 0.052, 55.0, 55.0]),
         np.array([52.0, 52.0, 50.0, 50.0]), np.full(4, 60.0),
         1.0, 0.5, lambda *_a: True, lambda t: np.full(len(t), 5.0), 5.0,
     )
@@ -15949,16 +15949,23 @@ def _r12_slow_device_exact4_pins() -> dict[str, bool]:
         np.array([0.0, 0.4, 0.0, 0.0]), _w, np.array([52.0, 50.0, 50.0, 50.0]), np.full(4, 60.0),
         1.0, 0.5, lambda *_a: True, lambda t: np.array([5.0, 0.4, 5.0, 5.0]), 5.0,
     )
-    # 764: exact left[1] == short[1] + 1e-3 (in exact binary/float: short=1.0, left=1.0 + 1e-3)
+    # 764: exact left[1] == short[1] + SHORTFALL_K (in exact binary/float: short=0.0, left=SHORTFALL_K)
     s_764_eq = dhw_charges.hold_to_the_hour(
-        np.zeros(4), lambda p_: np.array([0.0, float(p_[0]) * 1.0, -float(p_[0]) * 1e-3, 5.0, 5.0]),
+        np.zeros(4), lambda p_: np.array([0.0, float(p_[0]) * 1.0, -float(p_[0]) * dhw_charges.SHORTFALL_K, 5.0, 5.0]),
         np.array([1.0, 1.0, 0.0, 0.0]), np.full(4, 10.0),
         1.0, 0.5, lambda *_a: True, lambda t: np.full(len(t), 5.0), 5.0,
     )
+    # Two charges that each cost a later step 0.03 K: the second is refused, for the losses count together.
+    s_adds_up = dhw_charges.hold_to_the_hour(
+        np.zeros(4), lambda p_: np.array([0.0, float(p_[0]), float(p_[1]), -0.03 * float(p_[0] + p_[1]), 5.0]),
+        np.array([1.0, 1.0, 0.0, 0.0]), np.full(4, 10.0),
+        1.0, 0.5, lambda *_a: True, lambda t: t, 5.0,
+    )
     return {
+        "dhw_charges hold: the losses of several charges never add up": s_adds_up.tolist() == [1.0, 0.0, 0.0, 0.0],
         "r12-sd-exact4 work 317 ask == 5.0 exact": w317_ok,
         "r12-sd-exact4 dhw_charges 761 room == trial kept": float(s_761_eq[1]) == 0.4,
-        "r12-sd-exact4 dhw_charges 764 left == short + 1e-3 accepted": float(s_764_eq[0]) == 1.0,
+        "r12-sd-exact4 dhw_charges 764 left == short + SHORTFALL_K accepted": float(s_764_eq[0]) == 1.0,
     }
 
 
