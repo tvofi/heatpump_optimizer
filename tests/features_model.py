@@ -14578,18 +14578,18 @@ R.check(
 )
 
 
-from heatpump_optimizer import coordinator as _oy_cm, frost_hold as _oy_fh, inputs as _oy_inp, pump_arbiter as _oy_pa, thermal_learning as _oy_tl
+from heatpump_optimizer import frost_hold as _oy_fh, inputs as _oy_inp, pump_arbiter as _oy_pa
 from heatpump_optimizer.const import CONF_BUFFER_TANK_TEMP_ENTITY as _oy_buf_key
 
 _oy_fmark = _oy_coord("oy-frost-mark")
 _oy_run(_oy_fmark, hours=3, before=lambda c, i: setattr(
     _oy_pa.state_for(c), "frost", _oy_fh.FrostRecord(ran_at=_oy_t0 + timedelta(minutes=30 * i - 10))))
 R.check("a frost-hold departure mark does not raise and refuses the emitter draw",
-        _oy_ev.record_of(_oy_fmark._learned).windows == 0, f"windows={_oy_ev.record_of(_oy_fmark._learned).windows}")
+        learners_of(_oy_fmark).emitter_learner.count == 0, f"count={learners_of(_oy_fmark).emitter_learner.count}")
 
 _oy_unavail = _oy_run(_oy_coord("oy-buf-health"), hours=1)
-_oy_unavail_ev = _oy_ev.record_of(_oy_unavail._learned)
-_oy_unavail_ev._window = None
+_oy_unavail_lr = learners_of(_oy_unavail).emitter_learner
+_oy_unavail_before = _oy_unavail_lr.count
 _oy_unavail._input_health = _oy_inp.InputHealth(readings={
     **(_oy_unavail._input_health.readings if _oy_unavail._input_health else {}),
     _oy_buf_key: _oy_inp.InputReading(
@@ -14599,13 +14599,13 @@ _oy_unavail._input_health = _oy_inp.InputHealth(readings={
 _oy_good_reader = _oy_inp.InputReader(_oy_unavail.hass, _oy_unavail._ctx._config, now=lambda: _oy_t0 + timedelta(minutes=30))
 _tr_dt.freeze(_oy_t0 + timedelta(minutes=60))
 try:
-    _asyncio.run(_oy_tl._async_learn_emitters(_oy_unavail._learned, _oy_good_reader))
+    _asyncio.run(_oy_unavail._learned._async_learn_emitters(_oy_good_reader))
 finally:
     _tr_dt.freeze(None)
-R.check("an unavailable buffer tank in input health refuses emitter admission even when the cycle reader reads a value",
+R.check("an unavailable buffer tank in input health refuses store admission even when the cycle reader reads a value",
         _oy_unavail._learned._store_admitted(_oy_unavail._commanded_split(), None, _oy_buf_key) is False
-        and _oy_unavail_ev._window is None and _oy_unavail_ev.reason == "collecting",
-        f"window={_oy_unavail_ev._window!r} reason={_oy_unavail_ev.reason!r}")
+        and _oy_unavail_lr.count == _oy_unavail_before,
+        f"admitted={_oy_unavail._learned._store_admitted(_oy_unavail._commanded_split(), None, _oy_buf_key)!r} count={_oy_unavail_lr.count}")
 
 
 R.section("#4929, #4930: the floor-return notice follows the loop's emitter and the loop's own readings")
@@ -14701,7 +14701,7 @@ R.check("#4930 null: rooms heated, 48 C raises and 26 C clears; an unreadable se
 
 
 def _fr_cycle(return_c, emitter, mode=None, derive=True):
-    """One production state update: (slab after, floor-return issue raised)."""
+    """One production state update: (slab after, recorded return temp, floor-return issue raised)."""
     data = {"indoor_temp_entity": "sensor.indoor", "floor_return_temp_entity": "sensor.ret",
             "heat_pump_mode_entity": "select.mode", **_fr_form(derive, lower_floor_emitter=emitter)}
     hass = FakeHass()
@@ -14712,17 +14712,21 @@ def _fr_cycle(return_c, emitter, mode=None, derive=True):
     coord = Coord(hass, FakeEntry(data=data, entry_id=f"fr_{return_c}_{emitter}_{mode}_{derive}"))
     _fr_aio.run(coord._update_current_state())
     raised = any(i[1] == _fr_seed.ISSUE_FLOOR_RETURN_IMPLAUSIBLE for i in getattr(hass, "issues", []))
-    return coord._current_state.slab_temperature, raised
+    return coord._current_state.slab_temperature, coord._current_state.floor_return_temperature, raised
 
 
+# Post-#5016: 1-zone radiators deliver directly to room air (emitters.slabs == ()), so a 38 C radiator
+# return raises no false floor-limit notice and records floor_return_temperature without inventing a slab;
+# a plausible 30 C floor return still seeds the floor slab, while 38 C floor and non-derived radiators raise.
 _fr_runs = {key: _fr_cycle(*key) for key in (
-    (38.0, "radiators"), (38.0, "floor"), (48.0, "floor", "DHW (Hot Water)"),
+    (38.0, "radiators"), (30.0, "floor"), (38.0, "floor"), (48.0, "floor", "DHW (Hot Water)"),
     (38.0, "radiators", None, False))}
-R.check("#4929, #4930 through the coordinator: a radiator answer seeds the slab from 38 C with no notice, "
-        "a floor answer refuses it and raises one, a hot-water run at 48 C raises none, and radiators "
-        "answered with the derive switch off refuse and raise as a floor does",
-        _fr_runs[(38.0, "radiators")][0] > _fr_runs[(38.0, "floor")][0] + 10.0
-        and [_fr_runs[k][1] for k in _fr_runs] == [False, True, False, True]
+R.check("#4929, #4930 through the coordinator: 38 C radiators raise no notice and record the return, "
+        "30 C floor seeds the slab, 38 C floor refuses and raises, a 48 C DHW run raises none, and "
+        "non-derived radiators refuse and raise as a floor does",
+        _fr_runs[(38.0, "radiators")][1] == 38.0
+        and _fr_runs[(30.0, "floor")][0] > _fr_runs[(38.0, "floor")][0] + 5.0
+        and [_fr_runs[k][2] for k in _fr_runs] == [False, False, True, False, True]
         and _fr_runs[(38.0, "radiators", None, False)][0] == _fr_runs[(38.0, "floor")][0], f"{_fr_runs}")
 
 # #4926: an edit of a setting a learner owns counts from the next start, and an
@@ -14956,9 +14960,9 @@ R.check("a group too cold to teach settles while its count grew since the snapsh
 _zl_dt.freeze(datetime(2026, 1, 3, tzinfo=UTC))  # the payload is stamped with the time it is made
 _oe_home = _zk_home((), **_ZK_TWO)
 set_lower_split(_oe_home, 1.4, 9)
-_oe_saved = _json.dumps(_oe_home._thermal_learning_payload())
+_oe_saved = _json.dumps(_oe_home._learned.payload())
 _oe_back = _zk_reload(_json.loads(_oe_saved), (), **_ZK_TWO)
-_oe_again = _json.dumps(_oe_back[3]._thermal_learning_payload())
+_oe_again = _json.dumps(_oe_back[3]._learned.payload())
 _zl_dt.freeze(None)
 _oe_now = _oe_back[3]._thermal_params
 R.check("a two-floor store loads, publishes the ratio it learned to the model, and saves back the same bytes",
@@ -14969,7 +14973,6 @@ R.check("a two-floor store loads, publishes the ratio it learned to the model, a
         f"{_oe_back[:3]} {_oe_now.zone_heat_losses}")
 
 
-sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))
 
 R.section("R12-OWNER-EMITTER-CONDUCTANCE part 2: the plan on radiators whose output bends")
 from heatpump_optimizer import emitters as _be_em  # noqa: E402
@@ -15065,7 +15068,6 @@ R.check("nzone zone_conductances holds nameplate when second_source, combi, or m
         and _oe_em.zone_conductances(_oe_replace(_r3_nz_learned, mixing_valve_mode="none")) == _r3_nz_base,
         f"base={_r3_nz_base} learned={_oe_em.zone_conductances(_r3_nz_learned)}")
 
-sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))
 
 # R12-MOVE-M8-LEARNER-STATE: direct boundary checks for thermal_learning methods.
 from heatpump_optimizer import heat_energy as _m8_he  # noqa: E402
@@ -15193,6 +15195,7 @@ def _oe_reads(coord):
     out["lower UA in use"] = p.lower_floor_heat_loss * p.house_heat_loss_scale * p.lower_floor_loss_ratio
     out["solar in use"] = p.window_area * p.solar_heat_gain_coefficient * p.solar_orientation_factor * p.solar_aperture_scale
     out["COP at 0 C"] = float(coord._thermal_model.compute_cop(0.0))
+    out["buffer UA in use"] = float(p.buffer_tank_heat_loss_coefficient)
     return out
 
 
@@ -15202,8 +15205,9 @@ def _oe_learn(house, entry_id, samples, *, house_scale=1.3, cop_scale=1.15, sola
     l = learners_of(a)
     l._apply_house_scale(house_scale)
     l._apply_cop_scale(cop_scale)
+    l._apply_buffer_rate(l.buffer_cooling_rate * dhw_mult)
     l.solar_aperture.update(n=float(samples), scale=solar_scale)
-    l.house_heat_loss_samples = l.cop_samples = samples
+    l.house_heat_loss_samples = l.cop_samples = l.buffer_cooling_samples = samples
     tank = a._dhw_learner.standby
     tank.apply(tank.rate * dhw_mult)
     tank.samples = samples
@@ -15334,7 +15338,7 @@ for _oe_hname, _oe_house in _OE_HOUSES.items():
     _oe_fresh = _oe_reads(_oe_make(_oe_house, {}, "oe_z0"))
     _oe_disk = _oe_learn(_oe_house, "oe_zb", 0, house_scale=1.3, cop_scale=1.15, solar_scale=0.6, dhw_mult=1.5)
     _oe_parsed = _oe_cfg.from_mapping(_oe_house)
-    for _oe_key in (*_OE_REANCHOR_KEYS, "window_area", "solar_heat_gain_coefficient", "solar_orientation_factor", "heat_pump_cop_nominal", "dhw_cooling_rate"):
+    for _oe_key in (*_OE_REANCHOR_KEYS, "window_area", "solar_heat_gain_coefficient", "solar_orientation_factor", "heat_pump_cop_nominal", "dhw_cooling_rate", "buffer_tank_volume"):
         if _oe_hname == "two zones" and _oe_key == "house_heat_loss_coefficient":
             continue
         _oe_v = getattr(_oe_parsed, _oe_key, None)
@@ -15580,5 +15584,40 @@ R.check(
     and all(v == "" for v in _oe_notes_empty.values()),
     f"notes={_oe_notes} empty={_oe_notes_empty} none={_oe_note_none!r} map={_oe_note_map!r} sv={_oe_note_sv!r}",
 )
+
+
+# #4926 follow-up (probe/pre-t-late-4997-5003 finding 2): editing buffer_tank_volume resets the buffer
+# standing-loss cooling rate to the new tank's prior (whether 0 or 300 samples were learned), while an
+# unchanged volume keeps the learned rate and writes zero extra saves on restart.
+_bv_ok = True
+_bv_detail = []
+for _bv_n, _bv_mult in ((0, 1.0), (300, 1.5)):
+    for _bv_a, _bv_b in ((500.0, 100.0), (100.0, 500.0), (300.0, 750.0), (500.0, 500.0)):
+        _bv_h = {**_OE_ONE, "buffer_tank_volume": _bv_a}
+        _bv_d = _oe_learn(_bv_h, f"bv_{_bv_n}_{int(_bv_a)}_{int(_bv_b)}", _bv_n, dhw_mult=_bv_mult)
+        _bv_c = _oe_load_coord(_bv_h, {"buffer_tank_volume": _bv_b}, f"bv_{_bv_n}_{int(_bv_a)}_{int(_bv_b)}", _bv_d)
+        _bv_fresh = _oe_make({**_bv_h, "buffer_tank_volume": _bv_b}, {}, "bv_fresh")
+        _bv_ratio = _bv_c._ctx._thermal_params.buffer_tank_heat_loss_coefficient / _bv_fresh._ctx._thermal_params.buffer_tank_heat_loss_coefficient
+        _bv_want_ratio = _bv_mult if (_bv_a == _bv_b and _bv_n > 0) else 1.0
+        _bv_want_n = _bv_n if _bv_a == _bv_b else 0
+        if abs(_bv_ratio - _bv_want_ratio) > 1e-4 or _bv_c._learned.buffer_cooling_samples != _bv_want_n:
+            _bv_ok = False
+            _bv_detail.append(f"n={_bv_n} {_bv_a}->{_bv_b}: ratio={_bv_ratio:.4f} want={_bv_want_ratio:.4f} n={_bv_c._learned.buffer_cooling_samples}")
+# Snapshot restore: a snapshot from an old buffer volume keeps the new volume's prior; same volume restores learned rate.
+_bv_snap_old = _oe_load_coord({**_OE_ONE, "buffer_tank_volume": 100.0}, {}, "bv_snap", _oe_learn({**_OE_ONE, "buffer_tank_volume": 100.0}, "bv_snap", 300, dhw_mult=1.5))._learned.payload()
+_bv_c500 = _oe_make({**_OE_ONE, "buffer_tank_volume": 500.0}, {}, "bv_snap_500")
+_bv_f500 = _oe_make({**_OE_ONE, "buffer_tank_volume": 500.0}, {}, "bv_snap_500f")
+_bv_c500._apply_learner_payloads({"thermal_learning": _bv_snap_old})
+if abs(_bv_c500._ctx._thermal_params.buffer_tank_heat_loss_coefficient - _bv_f500._ctx._thermal_params.buffer_tank_heat_loss_coefficient) > 1e-6 or _bv_c500._learned.buffer_cooling_samples != 0:
+    _bv_ok = False
+    _bv_detail.append(f"snap 100->500: ua={_bv_c500._ctx._thermal_params.buffer_tank_heat_loss_coefficient} vs {_bv_f500._ctx._thermal_params.buffer_tank_heat_loss_coefficient} n={_bv_c500._learned.buffer_cooling_samples}")
+_bv_c100 = _oe_make({**_OE_ONE, "buffer_tank_volume": 100.0}, {}, "bv_snap_100")
+_bv_f100 = _oe_make({**_OE_ONE, "buffer_tank_volume": 100.0}, {}, "bv_snap_100f")
+_bv_c100._apply_learner_payloads({"thermal_learning": _bv_snap_old})
+if abs(_bv_c100._ctx._thermal_params.buffer_tank_heat_loss_coefficient / _bv_f100._ctx._thermal_params.buffer_tank_heat_loss_coefficient - 1.5) > 1e-4 or _bv_c100._learned.buffer_cooling_samples != 300:
+    _bv_ok = False
+    _bv_detail.append(f"snap 100->100: ratio={_bv_c100._ctx._thermal_params.buffer_tank_heat_loss_coefficient / _bv_f100._ctx._thermal_params.buffer_tank_heat_loss_coefficient:.4f} n={_bv_c100._learned.buffer_cooling_samples}")
+R.check("#4926 buffer_tank_volume edit resets buffer standing loss on reload and snapshot; unchanged size keeps learned rate",
+        _bv_ok, "; ".join(_bv_detail))
 
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))
