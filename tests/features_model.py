@@ -16381,6 +16381,28 @@ _gwy_null = [_gwy_solve(held, start_c=54.0, dhw_min_temp=38.0, dhw_hourly_draw_p
 R.check("null: a store that misses nothing keeps its plan to the bit",
         _gwy_null[1].dhw_breach_cost == 0.0 and np.array_equal(*(r.dhw_power_schedule for r in _gwy_null))
         and np.array_equal(*(r.power_schedule for r in _gwy_null)), repr([r.dhw_breach_cost for r in _gwy_null]))
+from heatpump_optimizer import dhw_planner as _gwy_dp  # noqa: E402
+
+# A charge that serves a missed hour leaves a step hours later a few hundredths of a kelvin colder. Refused for that, the
+# house missed 8.8 K; v11.3.5 missed 2.6 K. A wood tank, a heating tank and a
+# hot-water tank of its own, an outlet limit at the set point, a pump that starts at 1.5 kW.
+_gwy_far_p = ThermalParameters.from_config({
+    "dhw_enabled": True, "dhw_tank_volume": 300.0, "dhw_setpoint": 50.0, "heat_pump_max_outlet_temp": 50.0,
+    "topology_layout": "two_tank_4way", "wood_furnace_enabled": True, "wood_tank_top_entity": "sensor.wood",
+    "buffer_tank_volume": 300.0, "mixing_valve_mode": "manual"})
+_gwy_far_p.min_electrical_power, _gwy_far_p.max_electrical_power = 1.5, 6.0
+_gwy_far = HeatPumpOptimizer(ThermalModel(_gwy_far_p), OptimizationConfig(horizon_hours=24, time_step_minutes=30))
+_gwy_far_res = _gwy_far.optimize(inputs=solve_inputs(
+    initial_state=ThermalState(room_temperature=21.0, slab_temperature=24.0, dhw_temperature=38.0, buffer_tank_temperature=39.0,
+                               wood_tank_temperature=53.0),
+    prices=np.array([1.97, 2.68, 1.84, 1.20, 2.59, 2.25, 2.25, 2.14, 1.24, 1.56, 1.90, 1.39, 2.31, 2.37, 1.67, 2.67,
+                     2.09, 2.76, 1.29, 1.68, 2.77, 2.00, 2.01, 1.93, 2.19, 2.21, 1.21, 0.82, 2.16, 1.88, 2.25, 1.90,
+                     2.20, 1.53, 1.30, 2.51, 1.19, 2.64, 1.92, 1.37, 1.79, 2.38, 2.01, 1.88, 1.39, 2.07, 2.72, 2.64]),
+    outdoor_temps=np.zeros(48), wind_speeds=np.zeros(48), precipitation=np.zeros(48), solar_radiation=np.zeros(48),
+    start_time=datetime(2026, 1, 15, 1)))
+_gwy_far_missed = float(np.sum(np.maximum(_gwy_dp.owed_gaps(_gwy_far._dhw_requirement, _gwy_far_res.dhw_temp_trajectory), 0.0)))
+R.check("a missed hour is served though a step hours later ends some hundredths of a kelvin colder",
+        _gwy_far_missed < 1.0, f"missed {_gwy_far_missed:.2f} K")
 _gwy_cap_m = ThermalModel(ThermalParameters(
     dhw_enabled=True, one_store=True, dhw_effectiveness=0.85, buffer_tank_volume=250.0,
     buffer_max_temp=70.0, pump_max_outlet_c=55.0, dhw_setpoint=55.0))
