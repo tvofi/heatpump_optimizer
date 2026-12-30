@@ -132,6 +132,14 @@ def state_doc_paths(n: int, doc: str) -> tuple:
                  for base in ("dev/programme", "dev/archive/rounds"))
 
 
+def living_round_docs(c: "Ctx", n: int) -> list:
+    """Tracked documents of round `n` still in `dev/programme/round<n>/`.
+    Before closure, round `n`'s documentation moves to `dev/archive/rounds/`
+    (`dev/audit/README.md`)."""
+    r = c.git("ls-tree", "-r", "--name-only", c.main, f"dev/programme/round{n}")
+    return [line for line in r.stdout.splitlines() if line]
+
+
 class Ctx:
     """The checkout, the roots and the readers. A test overrides the reads."""
 
@@ -432,6 +440,15 @@ def run(c: Ctx, apply: bool, out=print) -> int:
             + ", ".join(blockers))
         if apply:
             return 2
+    n = roster_lib.roster_round(c.roster_path)
+    living = living_round_docs(c, n)
+    if living:
+        out(("REFUSED" if apply else "DRY: --apply would REFUSE")
+            + f": {len(living)} round {n} document(s) still in dev/programme/round{n}/ "
+              "(move to dev/archive/rounds/ first): "
+            + ", ".join(living))
+        if apply:
+            return 2
     if apply:   # tip ages need the objects; an unread age keeps the ref (a dry run keeps them too)
         c.git("fetch", "--quiet", "--no-tags", c.remote, "+refs/heads/*:refs/remotes/origin/*")
     before = snapshot(c)
@@ -704,6 +721,22 @@ def self_test() -> int:
               rc == 2 and any("REFUSED" in x and "B" in x for x in lines))
         check("...and wrote nothing", remote_state() == before_r
               and not (tmp / "report").exists())
+        # move state docs to archive only after testing the living-folder refusal below
+        lines_liv0 = []
+        rc_liv0 = run(mk(all_done), True, lines_liv0.append)
+        check("--apply before archiving round docs refuses (rc 2) naming FLOW-BOARD.md",
+              rc_liv0 == 2 and any("REFUSED" in x and "dev/programme/round10/state/FLOW-BOARD.md" in x for x in lines_liv0))
+        lines_dry0 = []
+        run(mk(all_done), False, lines_dry0.append)
+        check("dry run reports it would REFUSE while round docs remain in dev/programme/round10/",
+              any("DRY: --apply would REFUSE" in x and "dev/programme/round10/" in x for x in lines_dry0))
+        # archive the state docs so downstream checks run on an archived round (null control)
+        (seat / "dev/archive/rounds/round10").mkdir(parents=True, exist_ok=True)
+        g("mv", "dev/programme/round10/state", "dev/archive/rounds/round10/state")
+        g("commit", "-q", "-m", "archive the state docs")
+        g("push", "-q", "origin", "main")
+        g("fetch", "-q", "origin")
+        before_r = remote_state()
         check("roster_blockers names every other open group and skips this one",
               roster_blockers(roster({"X": "not-started", "Y": "done", SELF_GROUP: "not-started"}), SELF_GROUP)
               == ["X"])
@@ -758,9 +791,12 @@ def self_test() -> int:
               and remote_state() == before_r)
         check("a blocked run still writes the report, marked BLOCKED",
               "BLOCKED" in (tmp / "report/CLOSEOUT-REPORT.md").read_text())
-        # a missing state doc blocks step 1
+
+        got = step_in_main(mk(all_done), set(), False)
+        check("state docs in the round's archive pass step 1", got == [])
+        # a missing archived state doc blocks step 1
         lines = []
-        mv = "dev/programme/round10/state/FLOW-BOARD.md"
+        mv = "dev/archive/rounds/round10/state/FLOW-BOARD.md"
         g("rm", "-q", mv)
         g("commit", "-q", "-m", "drop a state doc")
         g("push", "-q", "origin", "main")
@@ -768,15 +804,6 @@ def self_test() -> int:
         rc = run(mk(all_done), True, lines.append)
         check("a state doc missing from main blocks step 1",
               rc == 3 and any("FLOW-BOARD.md is not in" in x for x in lines))
-        g("revert", "--no-edit", "HEAD")
-        # an archived round's state docs are in main too
-        (seat / "dev/archive/rounds/round10").mkdir(parents=True)
-        g("mv", "dev/programme/round10/state", "dev/archive/rounds/round10/state")
-        g("commit", "-q", "-m", "archive the state docs")
-        g("push", "-q", "origin", "main")
-        g("fetch", "-q", "origin")
-        got = step_in_main(mk(all_done), set(), False)
-        check("state docs in the round's archive pass step 1", got == [])
         g("revert", "--no-edit", "HEAD")
         g("push", "-q", "origin", "main")
         g("fetch", "-q", "origin")
