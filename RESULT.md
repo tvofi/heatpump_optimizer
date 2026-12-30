@@ -1,4 +1,4 @@
-VERDICT: INCOMPLETE (features_model done)
+VERDICT: FAIL
 
 head=85255cf1e33cd19cdf69dc060c69cabedecd3052
 base=1e387fe8b43698ca7b421966c7eeb04cf19b835d
@@ -10,9 +10,11 @@ setup=ok
 ## Commands (name | rc | minutes)
 - pip-install | rc=0 | 0.1 min
 - features_model | rc=1 | 8.3 min
+- harness_headers | rc=1 | 8.8 min
 
 ## Failing lines
 --- features_model rc=1
+--- harness_headers rc=1
 ### features_model: every FAIL line with the 3 lines after it
     |   FAIL no function outside the named few reads the one slab a house may not have, or not alone: a reader loops over emitters.slabs  [{}]
     | 
@@ -59,3 +61,68 @@ setup=ok
     |     _oy_ev.record_of(_oy_fmark._learned).windows == 0, f"windows={_oy_ev.record_of(_oy_fmark._learned).windows}")
     |     ^^^^^^
     | NameError: name '_oy_ev' is not defined
+### harness_headers: every FAIL line with the 3 lines after it
+    |   FAIL dev/audit/rounds/round4/D7/sysid_estimator_frontier.py exits 0  [rc=-24 SIGXCPU: the 480 CPU-s bound was spent cpu=480.0s stderr=]
+    |   FAIL dev/audit/rounds/round4/D7/sysid_estimator_frontier.py costs at most 50% of its CPU bound  [cpu=480.0s against 240s (50% of its 480s bound)]
+    |   FAIL dev/audit/rounds/round4/D7/sysid_estimator_frontier.py RESULT gatepass_plants matches header  [header='2' printed=None]
+    |   FAIL dev/audit/rounds/round4/D7/sysid_estimator_frontier.py RESULT draws_per_cell matches header  [header='16' printed=None]
+    |   FAIL dev/audit/rounds/round4/D7/sysid_estimator_frontier.py RESULT fitted_typical_s001 matches header  [header='16' printed=None]
+    |   FAIL dev/audit/rounds/round4/D7/sysid_estimator_frontier.py RESULT within10_typical_s001 matches header  [header='16' printed=None]
+    |   FAIL dev/audit/rounds/round4/D7/sysid_estimator_frontier.py RESULT fitted_heavy_s001 matches header  [header='16' printed=None]
+    |   FAIL dev/audit/rounds/round4/D7/sysid_estimator_frontier.py RESULT within10_heavy_s001 matches header  [header='16' printed=None]
+    |   FAIL dev/audit/rounds/round4/D7/sysid_estimator_frontier.py RESULT interval_refused_typical_s005 matches header  [header='15' printed=None]
+    |   FAIL dev/audit/rounds/round4/D7/sysid_estimator_frontier.py RESULT interval_refused_heavy_s005 matches header  [header='7' printed=None]
+    |   FAIL dev/audit/rounds/round4/D7/sysid_estimator_frontier.py RESULT shipped_presets_armed matches header  [header='3' printed=None]
+    |   FAIL dev/audit/rounds/round4/D7/sysid_estimator_frontier.py RESULT shipped_presets_gate_named matches header  [header='0' printed=None]
+    |   FAIL dev/audit/rounds/round4/D7/sysid_estimator_frontier.py RESULT unridged_fitted_typical_s001 matches header  [header='0' printed=None]
+    |   ok   dev/audit/rounds/round4/D9/h2_cycle.py exists
+    |   ok   dev/audit/rounds/round4/D9/h2_cycle.py header names at least one EXPECTED RESULT
+    |   dev/audit/rounds/round4/D9/h2_cycle.py: cpu=7.8s of the 60s bound
+    | --
+    |   FAIL the executed harnesses leave their committed output byte-identical  [uncommitted:  M dev/audit/rounds/round4/D6/claims.json;  M dev/audit/rounds/round4/D6/claims.md]
+    |   ok   tests/harness.py from a foreign cwd finds its catalogues and its own tree's package
+    |   ok   tests/harness.py from a foreign cwd resolves a module the cwd's tests/ also holds to its own tests/
+    |   ok   tests/harness.py's sys.path inserts are exactly its own tests/ and custom_components/, absolute
+    | --
+    | 14 of 120 HARNESS HEADER CHECKS FAILED
+### harness_headers: last 40 lines
+    |   ok   dev/audit/rounds/round4/D9/h7_memory_gate.py RESULT scenarios_where_2x_attrib_rss_fails matches header
+    |   ok   dev/audit/rounds/round4/D9/h7_memory_gate.py RESULT min_traced_multiple_required_to_fail matches header
+    |   ok   dev/audit/rounds/round4/D9/h7_memory_gate.py RESULT max_traced_multiple_required_to_fail matches header
+    |   ok   dev/audit/rounds/round4/D9/h7_memory_gate.py RESULT scenarios_where_2x_traced_fails matches header
+    |   ok   dev/audit/rounds/round4/D9/h7_memory_gate.py RESULT scenarios_memory_probed matches header
+    |   ok   dev/audit/rounds/round4/D9/h7_memory_gate.py RESULT scenarios_never_memory_probed matches header
+    |   ok   dev/audit/rounds/round4/D9/h7_memory_gate.py RESULT attrib_leader_label matches header
+    |   ok   dev/audit/rounds/round4/D9/h7_memory_gate.py RESULT attrib_fail_threshold_mb matches header
+    |   ok   dev/audit/rounds/round4/D9/h7_memory_gate.py RESULT traced_fail_threshold_mb matches header
+    |   ok   dev/audit/rounds/round4/D9/h7_memory_gate.py RESULT clean_attrib_rule_fires matches header
+    |   ok   dev/audit/rounds/round4/D9/h7_memory_gate.py RESULT inject2x_attrib_rule_fires matches header
+    |   ok   dev/audit/rounds/round4/D9/h9_batch_cost_loop.py exists
+    |   ok   dev/audit/rounds/round4/D9/h9_batch_cost_loop.py header names at least one EXPECTED RESULT
+    |   dev/audit/rounds/round4/D9/h9_batch_cost_loop.py: cpu=13.7s of the 60s bound
+    |   ok   dev/audit/rounds/round4/D9/h9_batch_cost_loop.py exits 0
+    |   ok   dev/audit/rounds/round4/D9/h9_batch_cost_loop.py costs at most 50% of its CPU bound
+    |   ok   dev/audit/rounds/round4/D9/h9_batch_cost_loop.py RESULT cost_terms_batch_calls_per_gradient matches header
+    |   ok   dev/audit/rounds/round4/D9/h9_batch_cost_loop.py RESULT batch_rows_per_gradient matches header
+    |   ok   dev/audit/rounds/round4/D9/h9_batch_cost_loop.py RESULT null_control_batched_calls_per_gradient_delta matches header
+    |   ok   an idle child past the CPU limit is not killed by it
+    |   ok   a spinning child is killed at the CPU limit
+    |   ok   an idle child past the wall cap reports 124
+    |   ok   a bounded child runs with every BLAS pool pinned to one thread
+    |   ok   a recorded run does not grade the CPU headroom (closure.py's flag)
+    |   ok   an unrecorded run past half its bound still fails the headroom (null control)
+    |   ok   and an unrecorded run within it passes
+    |   FAIL the executed harnesses leave their committed output byte-identical  [uncommitted:  M dev/audit/rounds/round4/D6/claims.json;  M dev/audit/rounds/round4/D6/claims.md]
+    |   ok   tests/harness.py from a foreign cwd finds its catalogues and its own tree's package
+    |   ok   tests/harness.py from a foreign cwd resolves a module the cwd's tests/ also holds to its own tests/
+    |   ok   tests/harness.py's sys.path inserts are exactly its own tests/ and custom_components/, absolute
+    |   ok   harness contract refuses planted numpy+process_time script without pins/RESULT/thread_factor
+    |   ok   harness contract refuses a harness missing one pin or importing numpy before pins
+    |   ok   live-header regex matches line-anchored markers and ignores prose
+    |   ok   harness contract refuses comment-only thread_factor/RESULT
+    |   ok   harness contract passes loop-pinned, individually-pinned, and pure-helper scripts (null controls)
+    |   ok   harness contract refuses stale exemptions and new defect keys on grandfathered files
+    |   ok   harness contract passes a partial copy with no git that lacks an exempted file
+    |   ok   harness contract refuses a missing exempted file, and an empty corpus, in a checkout
+    | 
+    | 14 of 120 HARNESS HEADER CHECKS FAILED
