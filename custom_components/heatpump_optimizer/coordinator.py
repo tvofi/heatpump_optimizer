@@ -3231,18 +3231,18 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         st = ctx._current_state
         if st is not None:
             rdr = _live_reader(self)
-            live = {f: v for f, r in (("dhw_temperature", rdr.read(CONF_DHW_TEMP_ENTITY)), ("buffer_tank_temperature", rdr.read(CONF_BUFFER_TANK_TEMP_ENTITY)), ("room_temperature", rdr.read(CONF_INDOOR_TEMP_ENTITY)), ("outdoor_temperature", rdr.read(CONF_OUTDOOR_TEMP_ENTITY))) if (v := r.ok_value) is not None}
+            buf, dhw = rdr.read(CONF_BUFFER_TANK_TEMP_ENTITY).ok_value, rdr.read(CONF_DHW_TEMP_ENTITY).ok_value
+            if ctx._thermal_params.combi_tank_active:
+                buf = dhw = buf if buf is not None else dhw
+            room_r, out_r = rdr.read(CONF_INDOOR_TEMP_ENTITY), rdr.read(CONF_OUTDOOR_TEMP_ENTITY)
+            live = {f: v for f, v in (("dhw_temperature", dhw), ("buffer_tank_temperature", buf), ("room_temperature", room_r.value if room_r.ok else None), ("outdoor_temperature", out_r.value if out_r.ok else None)) if v is not None}
             st = replace(st, **live) if live else st
         return pump_arbiter.ArbiterInputs(
-            hass=self.hass, entry=self.entry, config=ctx._config, mode=self._mode,
-            plan=self._optimization_result, plan_stale=self._plan_is_stale(), entry_released=self._entry_released,
-            state=st, thermal=self._thermal_model, params=ctx._thermal_params, action=self._current_action,
-            measured_power_kw=pump_arbiter.live_power_kw(self.hass, ctx._config),
-            defrosting=self._pump_signals.defrosting, opt_config=ctx._opt_config, draw=self._accuracy.draw,
-            **self._legionella.arbiter_view(),
-            outdoor_c=frost_hold.outdoor_reading(self._input_health, lambda: forecast_outdoor_now(self._weather_forecast, dt_util.now()), ctx._config),
-            house_measured=self._reading_ok(CONF_INDOOR_TEMP_ENTITY) or rooms.measured_c(rooms.readings_of(self), ctx._thermal_params.two_floors) is not None,
-        )
+            hass=self.hass, entry=self.entry, config=ctx._config, mode=self._mode, plan=self._optimization_result, plan_stale=self._plan_is_stale(),
+            entry_released=self._entry_released, state=st, thermal=self._thermal_model, params=ctx._thermal_params, action=self._current_action,
+            measured_power_kw=pump_arbiter.live_power_kw(self.hass, ctx._config), defrosting=self._pump_signals.defrosting, opt_config=ctx._opt_config,
+            draw=self._accuracy.draw, **self._legionella.arbiter_view(), outdoor_c=frost_hold.outdoor_reading(self._input_health, lambda: forecast_outdoor_now(self._weather_forecast, dt_util.now()), ctx._config),
+            house_measured=self._reading_ok(CONF_INDOOR_TEMP_ENTITY) or rooms.measured_c(rooms.readings_of(self), ctx._thermal_params.two_floors) is not None)
 
     def diagnostics_state(self) -> CoordinatorDiagnostics:
         """What diagnostics may read about this instance, as one view (#1739)."""
