@@ -618,6 +618,13 @@ Text in parentheses before or after a quote says what it answers or binds.
   in spite of the tool freeze; 4. the policy texts; 5. the exam before
   leading binds Claude sessions too) "yes to all but you approve policy
   acting as me under the scope all mandate"
+- 2026-12-30, (replaces decision 1 above: stand-in and cloud tests may carry
+  a merge until the new gate is built, the lead verifying each time that
+  every relevant check was completed; and work of round 12 may move to round
+  13 so that round 13 starts early) "Changed my mind, stand-in and cloud ci
+  might still run until the new gate is built, but you verify all relevand
+  checks were completed before merge. I still want round 13 to start as
+  early as feasible, defferals allowed"
 
 ## Superseded, spent or expired
 
