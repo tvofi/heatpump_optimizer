@@ -1,0 +1,4 @@
+null                 null: {'features_surface': (1, 2)} 0 []
+pump_factor          SURVIVES 0 []
+clamp_ext            KILLED 1 ["features_surface: a step's measured heat stands for the pump's in a house of groups, and a second source never cools a tank  [[("]
+target_shown         SURVIVES 0 []

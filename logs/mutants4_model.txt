@@ -1,0 +1,3 @@
+null                 KILLED 1 ['features_model: STOPS Error fetching heatpump_optimizer data: Unexpected error fetching prices: no HTTP session available in the test stub']
+pump_factor          KILLED 3 ['features_model: part-load derate floors delivered COP at 1.0, derates two-leg steps at space+dhw, and bounds carnot_cop  [(5.0', "features_model: the space solve's simulations derate at space + hot water, scalar, batch and published walk to the bit  [[(Fal"]
+target_shown         KILLED 2 ["features_model: every dhw_setpoint read in production is on the tap-number allowlist (design §3, F11)  [['published_plan.py:dh", 'features_model: STOPS Error fetching heatpump_optimizer data: Unexpected error fetching prices: no HTTP session available in the test stub']

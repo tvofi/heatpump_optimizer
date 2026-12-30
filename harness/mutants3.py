@@ -24,7 +24,7 @@ M={
 }
 SCRIPTS=os.environ.get('SCRIPTS','guard_pins physics_metamorphic').split(); os.makedirs(O,exist_ok=True)
 def one(n):
-    d=f'{O}/t-{n}'; shutil.rmtree(d,ignore_errors=True); shutil.copytree(T,d,ignore=shutil.ignore_patterns('.git','__pycache__','docs','node_modules'),symlinks=True); shutil.copy(T+'/.git',d+'/.git')
+    d=f'{O}/t-{n}'; shutil.rmtree(d,ignore_errors=True); shutil.copytree(T,d,ignore=shutil.ignore_patterns('.git','__pycache__','node_modules'),symlinks=True); shutil.copy(T+'/.git',d+'/.git')
     if M[n]:
         f,a,b=M[n]; s=open(d+'/'+P+f).read(); assert s.count(a)==1,(n,s.count(a)); open(d+'/'+P+f,'w').write(s.replace(a,b))
     r={}
@@ -36,5 +36,5 @@ names=sys.argv[3:] or list(M)
 if 'null' not in names: names=['null']+names
 with ThreadPoolExecutor(int(os.environ.get('J','2'))) as ex: R=dict(ex.map(one,names))
 for n in names:
-    new=[f'{t}: {x[:110]}' for t in SCRIPTS for x in R[n][t][1] if x not in R['null'][t][1]]+[f'{t}: STOPS {R[n][t][2]}' for t in SCRIPTS if 'Error' in R[n][t][2]]
+    new=[f'{t}: {x[:110]}' for t in SCRIPTS for x in R[n][t][1] if x not in R['null'][t][1]]+[f'{t}: STOPS {R[n][t][2]}' for t in SCRIPTS if 'Error' in R[n][t][2] and 'Error' not in R['null'][t][2]]
     print(f"{n:20s} {'KILLED' if new else 'SURVIVES' if n!='null' else 'null: '+str({t:(R[n][t][0],len(R[n][t][1])) for t in SCRIPTS})} {len(new)} {new[:2]}",flush=True)
