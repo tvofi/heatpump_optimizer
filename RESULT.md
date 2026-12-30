@@ -8,7 +8,7 @@ tree=de1de4e972fd0611fcc6f3380b2c07eab4cb7ad8
 prep rc=0 (0 s, logs/000.log)
 self-test launch rc=0 (0 s, logs/001.log)
 self-test ci-predictor rc=0 (321 s, logs/002.log)
-self-test prepr: NOT RUN to its end yet: running for 52 min, last line: no output yet
+self-test prepr: NOT RUN to its end yet: running for 55 min, last line: no output yet
 self-test open-pr: NOT RUN
 self-test pr-args: NOT RUN
 self-test update-pr: NOT RUN
