@@ -269,10 +269,6 @@ _br_flows = [_br_say(_br_vs.nzone_valve_delivery, _br_floors, _br_fcirc, _br_fno
 R.check("two floors behind a valve draw from the buffer's own capacity",
         _br_fcirc.c_buf == _br_vs.buffer_capacity(_br_floors) and isinstance(_br_flows[0], _br_vs.ZoneDelivery)
         and float(_br_flows[0].stores[0, 0]) > 0.0, repr(_br_flows))
-_br_flows = [_br_say(_br_vs.valve_two_zone_delivery, _br_floors, _br_start, 3.0, 0.0, 0.1, 35.0, 0.25, False, **more)
-             for more in ({}, {"setup": (_br_vs.house_emitters(_br_floors)._replace(c_buf=_br_vs.buffer_capacity(_br_floors)), None)})]
-R.check("two floors behind a valve draw from the buffer's own capacity where none is handed in",
-        _br_flows[0] == _br_flows[1] and isinstance(_br_flows[0], tuple) and _br_flows[0][0] > 0.0, repr(_br_flows))
 
 _br_arrays = _br_zg.zone_arrays(_br_house.zone_groups)
 _br_kw = [_br_say(_br_zp._free_heat, _br_model, _br_arrays, [0.0], None, _br_np.array([row])) for row in ([0.4, 0.2], [0.4, 0.2, 0.2])]
