@@ -126,3 +126,11 @@ setup=ok
     |   ok   harness contract refuses a missing exempted file, and an empty corpus, in a checkout
     | 
     | 14 of 120 HARNESS HEADER CHECKS FAILED
+
+## Base comparison (1e387fe8b4, run once per failing script, after the head's runs)
+
+- features_model: the head's one FAIL line (`no function outside the named few reads the one slab a house may not have, or not alone`) also fails at the base, as a line of the same check with a different payload. The base has five further FAIL lines the head does not (hybrid source, the census and probe-reader checks, a direct slab check). Both runs end in the same NameError (`_oy_ev` not defined, tests/features_model.py line 14492 at head), so the script stops before its last checks. Inherited from the base, not this head's.
+- harness_headers: passes at the base (rc=0, 0 FAIL). At the head it fails 14 of 120 checks:
+  - 13 are sysid_estimator_frontier.py: the head run hit the 480 CPU-s bound (SIGXCPU, cpu=480.0s, 0 RESULT lines printed). The base run spent 146.5 CPU-s. This is the known slow script; its author is repairing it. Its wall time was about 8 min inside the 531 s harness run.
+  - 1 is `the executed harnesses leave their committed output byte-identical`: at the head run dev/audit/rounds/round4/D6/claims.json and claims.md were left modified (uncommitted) by the harness run. The base run did not leave them modified.
+- Nothing was edited, committed or pushed on the head; the head checkout is left with those two modified files from the run.
