@@ -3,3 +3,4 @@
 1798647209 INIT r12-ciproxy-g2g1-e6494df9-setup
 1798647226 CKPT set-up: plan written, starting whole.py run snapshot 6f026c06fbcd
 1798647243 HB alive
+1798647245 HB waits for done-ciproxy-g2g1-e6494df9-setup
