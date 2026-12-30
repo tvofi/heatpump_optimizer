@@ -560,6 +560,29 @@ Text in parentheses before or after a quote says what it answers or binds.
   for the realistic houses; a rare house that stays worse is an open issue with
   an owner group; the general rule of 2026-12-24 stands for everything else).
 
+- 2026-12-30 (`#4493`, PR #4855), on a backup-heater, booster, or
+  capacity-limited flag that reports only on change reading as stale after
+  30 minutes (`#4493` stays closed, nothing owed): "i agree with the 30 min
+  limit"
+- 2026-12-30 (Plan v47 section 6 answers — (1) reopen 13 issues and 19
+  groups from closure audit; (2) `#4658` one honest attempt in O3, ship
+  without it and keep open if backtest fails; (3) `#4451` clearer help text
+  suffices; (4) `record/*` and `handoff/selftest-absorb` exempt from
+  fix-review verdict, approving review stands in, Dependabot not exempt;
+  (5) all round 13 branches stay on `origin` above the 4-branch cap;
+  (6) keep ruleset switch-off for admin merges this round; (7) if Batch R +
+  Combi cannot be split, may merge over size limit alone with two
+  reviewers): "1. yes. 2. yes. 3. yes. 4. yes. 5. all round 13 branches
+  stay, they go above 4. 6. yes 7. yes, alone and with two reviewers"
+- 2026-12-30 (Plan v48 — one-time exception to the 2026-12-25 no-deferral
+  ruling: G1, G2, Batch R + Combi, L1, S0, W, Z, and the final organic
+  green FULL run stay in round 12; O1–O3, P1, P2, C1–C3, T-A, T-B,
+  V1–V4, K, and N move to round 13's fix phase, keeping unfinished stages
+  with next step and the owner's words via `roster_edit.py`, not `done`,
+  not `deferred`, 0 stranded carries; running-house defects are not
+  covered by the move): "Move all of it / Optimizer rest, assistant
+  removal, texts and tooling move; v12.0.0 around 2 January"
+
 ## Superseded, spent or expired
 
 Entries retired up to 2026-12-26 are in
@@ -570,3 +593,11 @@ Entries retired up to 2026-12-26 are in
   architecture score study done as soon as possible".
 - 2026-12-25, "Yes, remove the Cursor copy of the rules": superseded the same
   day by "Changed my mind on the cursor rules, they stay".
+
+- **2026-12-30** — `R12-OWNER-ASSISTANT-GUIDE` (Round 13 work; `C1` 11 setup checks + removing AI tuning-proposal button and AI pre-filling proceed as designed; deletion of the whole assistant stops pending a Round 13 study on diagnostics analysis and troubleshooting): "Do as designed, but instead of removing it, study how it can be made truly helpful, like analysing diagnostics data and help troubleshooting"
+
+- **2026-12-30** — Round 12 tandem finish (Antigravity leads building, merging, roster edits, records, and stamping; Claude Code runs one of the two Batch R + Combi Opus reviews, holds the `'accepted'` gate on closing R12 groups/issues/closeout/stamp, verifies S0 and Batch W, runs heavy tests on its 28 cloud seats, and takes over Batch R + Combi if two review rounds request code changes): "Split it that way, but consider taking over the big batch if it fails multiple review rounds. Your cloud capacity is 28 seats by the way. I can have antigravity fire up its own cloud as well if helpful"
+
+- **2026-12-30** — `R12-OWNER-ASSISTANT-GUIDE` settled after study (26 December design stands: `C1` 11 setup checks first, then `C2`/`C3` remove `assistant.py` and `assistant_flow.py` whole; all Round 13 work merging only in R13 fix phase; Claude Code briefs new R13 help-page-without-AI and AI-test groups): "Yes to all five / Plan the help page and the AI test for Round 13, with no AI if it fails"
+
+- **2026-12-30** — Round 12 closeout lead handoff (Claude Code leads Round 12 closeout: merges, reviews, PRs, roster, records, and tagging; Antigravity builds, fixes, runs quick local tests, and pushes `handoff/*` refs only): "Take over the lead / I merge, review, keep records and tag; Antigravity only builds and fixes"
