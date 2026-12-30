@@ -3171,7 +3171,7 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "done",
+    "stage": "carries-open",
     "branch": null,
     "commit": "9021428bab5d",
     "last_step": null,
@@ -9696,7 +9696,7 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "done",
+    "stage": "carries-open",
     "branch": null,
     "commit": "55c2b7f00858",
     "last_step": null,
@@ -10426,7 +10426,7 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "done",
+    "stage": "carries-open",
     "branch": null,
     "commit": "55c2b7f00858",
     "last_step": null,
@@ -15330,7 +15330,7 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "done",
+    "stage": "carries-open",
     "branch": null,
     "commit": "8ce61c0af35a",
     "last_step": null,
@@ -15752,7 +15752,7 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "done",
+    "stage": "carries-open",
     "branch": "handoff/r12-fix-nzone-config-flow-r3",
     "commit": "0cb9e028e76d",
     "last_step": null,
@@ -20513,7 +20513,7 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "done",
+    "stage": "carries-open",
     "branch": null,
     "commit": "4fe49cec1b177c99a1ce6b30aefd8552b31e5b49",
     "last_step": null,
@@ -21355,7 +21355,7 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "done",
+    "stage": "carries-open",
     "branch": null,
     "commit": "55c2b7f00858",
     "last_step": null,
@@ -21444,7 +21444,7 @@
    "carry": [],
    "wave": 12,
    "resume": {
-    "stage": "done",
+    "stage": "carries-open",
     "branch": null,
     "commit": "555db4e38bb400f5d30012912511ef78b0aa6c05",
     "last_step": null,
@@ -22215,7 +22215,7 @@
    "carry": [],
    "wave": 12,
    "resume": {
-    "stage": "done",
+    "stage": "carries-open",
     "branch": null,
     "commit": "55c2b7f00858",
     "last_step": null,
@@ -22629,7 +22629,7 @@
    "carry": [],
    "wave": 12,
    "resume": {
-    "stage": "done",
+    "stage": "carries-open",
     "branch": null,
     "commit": "55c2b7f00858",
     "last_step": null,
@@ -23110,7 +23110,7 @@
    "issues": [],
    "fixes": [],
    "resume": {
-    "stage": "done",
+    "stage": "carries-open",
     "branch": "handoff/r12-owner-disinfection-cycle",
     "note": "Sixth review: Fix review: blocked 2c4d51f60e0283d16a77a14e8c31b80d39da5e40 product-tradeoff-regression: a pump that tops out between 59.0 and 59.5 C is held again and again with no notice that it stopped, and the rooms get colder than on D2 alone at a higher bill. Repair queued as fix-r12-owner-disinfection-cycle-r7 with the coordinator rulings.",
     "commit": "9021428bab5d",
@@ -23400,7 +23400,7 @@
    "source": "programme",
    "brief": "Round 12\u2019s closeout, run at round end after every other round-12 group is closed and after the final text verification (each round owns its own closeout group). Archive, prune and clean up with the closeout instrument: dry plan first, then apply; archive tags before any delete; worktree and seat-scratch collection; the round\u2019s state docs and roster land on main first; the report with counts before and after.\n\nOwner orders, 25 December, verbatim: \"Can you make sure to cleanup the tree to maximum 4 branches\" and \"At round end, same as last round\". So origin holds at most 4 branches after it, tips archived first, open pull requests\u2019 heads kept, no pruning before the round\u2019s end; local branches and worktrees the same way (closeout.py, prune_refs.py). The instrument names an earlier round\u2019s group as its own exempt group (SELF_GROUP in closeout.py): re-check at the base that it derives this group from the roster before the apply run.",
    "resume": {
-    "stage": "done",
+    "stage": "carries-open",
     "note": "added 2026-12-25; overlap admitted (R12-TEXT-dev-docs): round closeout group, tvofi 25 December: at most 4 branches",
     "commit": "60032bc8ebd4111caea1bf870c59f3c9be7a737d"
    }
@@ -23581,7 +23581,7 @@
    ],
    "brief": "Owner group, tvofi 25 December, design first (opus), all this round. Part 1: a weekly set-up check of the sensors' history inside the house that says what does not fit, and a page of outcomes, both without a model. Part 2: the model turns the user's words into set-up answers, explains findings, and suggests figures from sensor data only where truly helpful. Part 3: trying values for price against comfort, only if the ten-house test and the time on a small computer hold. Shares files with R12-CLASS-CLOSE-PRODUCT's assistant faults, R12-NZONE-CONFIG-FLOW and R12-MOVE-M4; goes before the text groups.",
    "resume": {
-    "stage": "done",
+    "stage": "carries-open",
     "note": "overlap admitted (R12-TEXT-product-strings, R12-TEXT-docs-setup, R12-TEXT-comments-production, R12-TEXT-verify-comments): An owner group of 25 December; the text and docs groups that share its files are ordered after it. | set-files files ['custom_components/heatpump_optimizer/assistant.py', 'custom_components/heatpump_optimizer/assistant_flow.py', 'custom_components/heatpump_optimizer/config_flow.py'] -> ['custom_components/heatpump_optimizer/assistant.py', 'custom_components/heatpump_optimizer/assistant_flow.py', 'custom_components/heatpump_optimizer/config_flow.py', 'custom_components/heatpump_optimizer/strings.json', 'custom_components/heatpump_optimizer/translations/da.json', 'custom_components/heatpump_optimizer/translations/de.json', 'custom_components/heatpump_optimizer/translations/en.json', 'custom_components/heatpump_optimizer/translations/fi.json', 'custom_components/heatpump_optimizer/translations/nb.json', 'custom_components/heatpump_optimizer/translations/sv.json']; hot_files [] -> ['assistant.py', 'assistant_flow.py', 'config_flow.py', 'strings.json'] (cite origin/plan/r12-simplify@0a305e1fa3)",
     "branch": "handoff-wip/r12-fix-r12-owner-assistant-guide-1a-comms",
     "pr": 5017,
@@ -23944,7 +23944,7 @@
    "source": "user",
    "wave": 12,
    "resume": {
-    "stage": "done",
+    "stage": "carries-open",
     "branch": null,
     "commit": "0cb9e028e76d",
     "last_step": null,
@@ -24527,7 +24527,7 @@
    "source": "user",
    "wave": 12,
    "resume": {
-    "stage": "done",
+    "stage": "carries-open",
     "branch": null,
     "commit": "8405ade226d8",
     "last_step": null,
@@ -24641,7 +24641,7 @@
    "source": "user",
    "wave": 12,
    "resume": {
-    "stage": "done",
+    "stage": "carries-open",
     "branch": null,
     "commit": "369dd17db793c0fd31fdb35d69599273eddd303d",
     "last_step": null,
@@ -24744,7 +24744,7 @@
    "source": "user",
    "wave": 12,
    "resume": {
-    "stage": "done",
+    "stage": "carries-open",
     "branch": "handoff/r12-simplify-p17",
     "commit": "8405ade226d8",
     "last_step": null,
@@ -24804,7 +24804,7 @@
    "source": "user",
    "wave": 12,
    "resume": {
-    "stage": "done",
+    "stage": "carries-open",
     "branch": null,
     "commit": "9021428bab5d",
     "last_step": null,
@@ -24927,7 +24927,7 @@
    "source": "user",
    "wave": 12,
    "resume": {
-    "stage": "done",
+    "stage": "carries-open",
     "branch": "handoff-wip/r12-design-r12-seam-actuation-feedback-p2-comms",
     "commit": "9021428bab5d",
     "last_step": null,
