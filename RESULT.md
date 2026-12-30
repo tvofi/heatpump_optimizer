@@ -43,7 +43,7 @@ self-test figure-block rc=0 (0 s, logs/034.log)
 self-test dependency-graph-census rc=0 (0 s, logs/035.log)
 self-test app-verdict-poster rc=0 (15 s, logs/036.log)
 self-test verdict-bus rc=0 (220 s, logs/037.log)
-self-test budget-raise-gate: NOT RUN
+self-test budget-raise-gate rc=0 (11 s, logs/038.log)
 self-test machinery-ratchet: NOT RUN
 self-test codeql-leg-scope: NOT RUN
 self-test merge-fast-path: NOT RUN
