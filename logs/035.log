@@ -1,0 +1,25 @@
+  ok    pins: a hash-locked line, its name normalized
+  ok    npm: scoped and nested lock entries, root skipped
+  ok    actions: a pinned ref, local uses skipped
+  ok    null control: an SBOM equal to the pins is OK
+  ok    a stale version is STALE
+  ok      and names both sides
+  ok    a pin missing from the graph is STALE
+  ok    a graph package the tree dropped is STALE
+  ok    an unenumerated ecosystem refuses
+  ok    alerts: none open is OK
+  ok    alerts: an open alert the tree pins past is STALE
+  ok    alerts: patched == pinned counts as fixed
+  ok    alerts: a real open alert (pinned below patched) is not staleness
+  ok    alerts: 2026.10.19 orders above 2026.7.22, not as text
+  ok    alerts: an unorderable version refuses
+  ok    alerts: a package pinned nowhere refuses
+  ok    snapshot: one manifest per lock, named as Dependabot named it
+  ok    snapshot: every pin a direct purl
+  ok    snapshot: the required fields
+  ok    a range refuses
+  ok    workflow: the daily run submits after check (a lost push event, 084d325e)
+  ok      null control: a submit job gated off the schedule is refused
+  ok    the tree's pip locks parse, every one non-empty
+  ok    the tree's npm locks and actions parse
+depgraph self-test: 24 checks, 0 failed
