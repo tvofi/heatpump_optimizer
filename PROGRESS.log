@@ -11,3 +11,4 @@
 1798629985 HB waits for done-ciproxy-g2g1-a5b49561-gate1
 1798630258 HB waits for done-ciproxy-g2g1-a5b49561-gate1
 1798630532 HB waits for done-ciproxy-g2g1-a5b49561-gate1
+1798630623 CKPT DONE ciproxy-g2g1-a5b49561-gate1: RESULT published at ciproxy/ciproxy-g2g1-a5b49561-gate1 (706dc70d). 12 of 12 plan commands ran. VERDICT: FAIL, not PART-PASS. rc!=0: structure.py rc=2 (2 budgets improved, not recorded), env_drift.py --all rc=1 (2 unclaimed drifts vs main). Nothing re-recorded or repaired. snapshot ac85950dc1de
