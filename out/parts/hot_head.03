@@ -1,0 +1,1 @@
+{"i": 30, "tag": "first", "dig": "61ab4c3242b6", "obj": 7.246212331508372, "breach": 0.0, "cost": 0.3629379828107179, "steps": 678768, "status": "optimal", "miss": 0.0, "cold": 0.0, "dhw_end": 44.74, "top": 57.03, "least": 9.0, "room": 20.772, "kwh": 0.613, "runs": 0, "cpu": 2.27, "house": "manual, tank, z2, 12h/15, noisy, out None, 500.0 l set 50.0 start 57, pmin 0.5"}

@@ -3,7 +3,7 @@ import sys, os, json, time
 sys.path[:0] = ['custom_components', 'tests/hastub', 'tests']
 import numpy as np, stress as S
 part = int(os.environ.get("K", 0)); of = int(os.environ.get("N", 1)); ALL = os.environ.get("ALL"); j = 0
-WANT = ('winter/cycle', 'winter/pv+cycle', 'winter_extreme/2z/dhw', 'winter/tariff', 'winter/tariff+pv', 'shoulder/1z/space')
+WANT = tuple(os.environ['WANT'].split(',')) if os.environ.get('WANT') else ('winter/cycle', 'winter/pv+cycle', 'winter_extreme/2z/dhw', 'winter/tariff', 'winter/tariff+pv', 'shoulder/1z/space')
 for c in S.sweep_combinations():
     c = dict(c); l = c.pop('label')
     if not ALL and l not in WANT: continue

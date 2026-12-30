@@ -1,0 +1,20 @@
+
+=== Stress and economics ===
+   floor kW 1.0 max 6.0
+light_new/winter 
+   own plan  : obj 32.558 breach 0.00 missed K 0.00 in steps [] 
+   other plan: obj 32.194 breach 2145.68 missed K 0.56 in steps [67]
+    other plan's space heat under own hot water: [32.595, 0.0, 55.0, 0.0]
+    other plan with one charge more and no miss: None
+   floor kW 1.0 max 6.0
+heavy_old/winter 
+   own plan  : obj 175.600 breach 0.00 missed K 0.00 in steps [] 
+   other plan: obj 175.252 breach 2145.68 missed K 0.56 in steps [67]
+    other plan's space heat under own hot water: [175.653, 0.0, 55.0, 0.0]
+    other plan with one charge more and no miss: None
+   floor kW 1.0 max 6.0
+typical_slab/winter 
+   own plan  : obj 87.834 breach 0.00 missed K 0.00 in steps [] 
+   other plan: obj 87.433 breach 2145.68 missed K 0.56 in steps [67]
+    other plan's space heat under own hot water: [87.834, 0.0, 55.0, 0.0]
+    other plan with one charge more and no miss: None

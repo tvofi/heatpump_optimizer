@@ -4,7 +4,7 @@ sys.path[:0] = ['custom_components', 'tests/hastub', 'tests']
 import numpy as np, stress as S
 from heatpump_optimizer import optimizer as om, dhw_planner as dp
 P = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../out/parts/")
-rd = lambda t: {d["l"]: d for f in glob.glob(f"{P}scen_{t}.?") for d in map(json.loads, (x for x in open(f) if x.startswith("{")))}
+rd = lambda t: {d["l"]: d for f in glob.glob(f"{P}{os.environ.get('PRE', 'scen')}_{t}.?") for d in map(json.loads, (x for x in open(f) if x.startswith("{")))}
 own, other = rd(sys.argv[1]), rd(sys.argv[2]); box = {}; real = om._played_plan
 def played(opt, h, objective, weather, draws, *a, **k): box["c"] = (opt, h, objective, weather, draws); return real(opt, h, objective, weather, draws, *a, **k)
 om._played_plan = played

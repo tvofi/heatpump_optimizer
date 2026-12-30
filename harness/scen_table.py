@@ -1,6 +1,7 @@
 """scen_table.py A B: scen.py's output of two trees side by side."""
-import json, sys, glob, numpy as np
-rd = lambda t: {d["l"]: d for f in sorted(glob.glob(f"scen_{t}.*")) if not f.endswith("err") for d in map(json.loads, (x for x in open(f) if x.startswith("{")))}
+import json, os, sys, glob, numpy as np
+PRE = os.environ.get('PRE', 'scen')
+rd = lambda t: {d["l"]: d for f in sorted(glob.glob(f"{PRE}_{t}.*")) if not f.endswith("err") for d in map(json.loads, (x for x in open(f) if x.startswith("{")))}
 a, b = rd(sys.argv[1]), rd(sys.argv[2])
 for l in a:
     if l not in b: continue
