@@ -13569,6 +13569,8 @@ def _r12_4952_tighten_a_pins() -> dict[str, bool]:
     # 9. thermal_model.py:792, 1949, 2268, 2341, 2376, 2591, 2597, 3393, 3984
     with mock.patch.object(tm, "dhw_heat_cap_kw", side_effect=AssertionError("must not call")):
         cap_2591 = tm.dhw_cap_per_cop_kw(ThermalParameters(pump_max_outlet_c=None), 45.0, 3.0)
+    p_combi_low = replace(p_combi, dhw_effectiveness=0.1, dhw_min_temp=46.0, dhw_setpoint=48.0, pump_max_outlet_c=None)
+    p_combi_bigbuf = replace(p_combi_low, buffer_max_temp=75.0)
     m_c50 = ThermalModel(replace(p_combi, pump_max_outlet_c=50.0))
     t_3393 = m_c50.simulate_dhw_step(53.0, 20.0, 12.0, 0.25, draw_power=0.0)
     m_fc = ThermalModel(ThermalParameters(charge_offset_space_k=5.0, pump_max_outlet_c=50.0, cop_flow_carnot=True))
@@ -13636,6 +13638,9 @@ def _r12_4952_tighten_a_pins() -> dict[str, bool]:
         ),
         "tighten thermal_model L792, 1949, 2268, 2341, 2376, 2591, 2597, 3393, 3984": (
             type(ThermalParameters(cop_nominal=1).cop_nominal_floored) is float
+            and tm.dhw_step_target_c(p_combi_bigbuf, False, grid=None) == 70.0
+            and p_combi_low.dhw_store.rating_max_temp == 60.0
+            and p_combi_bigbuf.dhw_store.rating_max_temp == 70.0
             and cap_2591 is None
             and t_3393 > 52.0
             and float(np.asarray(cop_3984).flat[0]) > 1.0
