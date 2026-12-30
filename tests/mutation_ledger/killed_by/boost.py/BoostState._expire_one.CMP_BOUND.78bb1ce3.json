@@ -1,0 +1,5 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/boost.py:BoostState._expire_one CMP_BOUND 78bb1ce3",
+  "killed_by": "tests/features_actuation.py",
+  "old": "        elif utc_elapsed_seconds(end, now) > lead.total_seconds():"
+}

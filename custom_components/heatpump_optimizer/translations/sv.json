@@ -84,7 +84,7 @@
           "night_min_offset": "Hur mycket kallare än den kallaste acceptabla temperaturen huset får bli på natten. Nattens komforttemperatur är det planen siktar på; detta är hur långt den får falla. 0 behåller miniminivån även på natten.",
           "max_temperature": "Det varmaste planen förvärmer huset till under billiga timmar. Prissatt mindre fast än miniminivån: planen kan gå något över den när den värmen är värd mer senare (uppmätt upp till 0,18 K vid standardkomfortvikten). En gräns, aldrig ett mål: planen siktar på komforttemperaturerna för dag och natt och närmar sig den här bara när billiga timmar gör det värt att lagra värme. Den kan inte hålla tillbaka värme som huset får gratis, så ett soligt sommarrum kan ändå glida över den.",
           "comfort_temp_day": "Önskad temperatur under vakna timmar.",
-          "comfort_temp_night": "Önskad temperatur nattetid. Ett par grader lägre sparar pengar och ger oftast bättre sömn.",
+          "comfort_temp_night": "Önskad temperatur nattetid. Ett par grader lägre sparar pengar och ger oftast bättre sömn. För att nå den vid nattens början kan planen börja glida ner under kvällens sista timmar, särskilt med trög golvvärme.",
           "day_start_hour": "Timmen på morgonen då dagtemperaturen tar över.",
           "day_end_hour": "Timmen på kvällen då nattemperaturen tar över."
         }
@@ -2861,6 +2861,10 @@
     "dhw_legionella_unreachable_max_outlet": {
       "title": "Värmepumpens maximala framledningstemperatur är lägre än desinfektionstemperaturen",
       "description": "Legionellacykeln kördes och tanken nådde {reached} °C av {target} °C, medan värmepumpens inställning för maximal framledningstemperatur är {max_outlet} °C, så ingen desinfektion bekräftades. Höj inställningen för maximal framledningstemperatur om pumpen klarar mer, använd pumpens eget desinfektionsprogram eller en elpatron för de sista graderna, eller sänk desinfektionstemperaturen till något pumpen klarar. Cykeln provas igen efter ett helt intervall, eftersom en dag till inte skulle ändra det. Meddelandet försvinner när en cykel har bekräftats."
+    },
+    "dhw_legionella_unreachable_combi_direct_slab": {
+      "title": "Desinfektionstemperaturen kan inte nås i denna rörkoppling",
+      "description": "Anti-legionellacykeln kördes, men kombitanken nådde bara {reached} °C av {target} °C, så ingen desinfektion bekräftades. När golvvärmen matas direkt från tanken drar golvet bort värme snabbare än pumpen kan höja tanken till {target} °C, och optimeraren har inget ställdon på den kretsen för att hålla tillbaka golvet. Använd pumpens eget desinfektionsprogram eller stäng golvkretsen för hand medan det körs. Cykeln prövas igen efter ett helt intervall i stället för varje dag. Meddelandet försvinner när en cykel bekräftas."
     },
     "dhw_legionella_off_step": {
       "title": "Desinfektionstemperaturen ligger mellan varmvattenbörvärdets steg",

@@ -84,7 +84,7 @@
           "night_min_offset": "Hvor mye kaldere enn den kaldeste akseptable temperaturen huset kan bli om natten. Nattens komforttemperatur er det planen sikter mot; dette er hvor langt den kan falle. 0 beholder minimum også om natten.",
           "max_temperature": "Det varmeste planen forvarmer huset til i billige timer. Prissatt mindre fast enn minimum: planen kan gå litt over den når den varmen er mer verdt senere (målt opptil 0,18 K ved standard komfortvekt). En grense, aldri et mål: planen sikter mot komforttemperaturene for dag og natt, og kommer bare i nærheten av denne når billige timer gjør det verdt å lagre varme. Den kan ikke holde tilbake varme huset får gratis, så et solfylt rom om sommeren kan fortsatt drive over den.",
           "comfort_temp_day": "Foretrukket temperatur mens du er våken.",
-          "comfort_temp_night": "Foretrukket temperatur om natten. Setter du denne en grad eller to lavere, sparer du penger, og det bedrer som regel søvnen.",
+          "comfort_temp_night": "Foretrukket temperatur om natten. Setter du denne en grad eller to lavere, sparer du penger, og det bedrer som regel søvnen. For å nå den ved nattens start kan planen begynne å gli ned i løpet av de siste kveldstimene, særlig med treg gulvvarme.",
           "day_start_hour": "Timen om morgenen når dagtemperaturen tar over.",
           "day_end_hour": "Timen om kvelden når nattetemperaturen tar over."
         }
@@ -2861,6 +2861,10 @@
     "dhw_legionella_unreachable_max_outlet": {
       "title": "Varmepumpens maksimale turtemperatur er under desinfeksjonstemperaturen",
       "description": "Antilegionella-syklusen kjørte og tanken nådde {reached} °C av {target} °C, mens varmepumpens innstilling for maksimal turtemperatur er {max_outlet} °C, så ingen desinfeksjon ble bekreftet. Hev innstillingen for maksimal turtemperatur hvis pumpen klarer mer, bruk pumpens eget desinfeksjonsprogram eller en elkolbe for de siste gradene, eller senk desinfeksjonstemperaturen til noe pumpen når. Syklusen prøves igjen etter et helt intervall, siden én dag til ikke ville endre det. Varselet forsvinner når en syklus er bekreftet."
+    },
+    "dhw_legionella_unreachable_combi_direct_slab": {
+      "title": "Desinfeksjonstemperaturen er utenfor rekkevidde i dette rørleggingsoppsettet",
+      "description": "Anti-legionellasyklusen kjørte, men kombitanken nådde bare {reached} °C av {target} °C, så ingen desinfeksjon ble bekreftet. Når gulvsløyfen mates direkte fra tanken, trekker gulvet varme raskere enn pumpen kan løfte tanken til {target} °C, og optimalisereren har ingen aktuator på den kretsen for å holde gulvet tilbake. Bruk pumpens eget desinfeksjonsprogram, eller steng gulvkretsen for hånd mens den kjører. Syklusen prøves igjen etter et helt intervall i stedet for hver dag. Denne meldingen forsvinner når en syklus bekreftes."
     },
     "dhw_legionella_off_step": {
       "title": "Desinfeksjonstemperaturen ligger mellom trinnene til varmtvannssettpunktet",

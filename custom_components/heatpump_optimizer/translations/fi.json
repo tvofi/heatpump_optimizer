@@ -84,7 +84,7 @@
           "night_min_offset": "Kuinka paljon alinta hyväksyttävää lämpötilaa kylmemmäksi talo saa yöllä jäähtyä. Yön mukavuuslämpötila on suunnitelman tavoite; tämä on se, kuinka alas se saa laskea. 0 pitää vähimmäislämpötilan myös yöllä.",
           "max_temperature": "Korkein lämpötila, johon suunnitelma esilämmittää talon edullisina tunteina. Hinnoiteltu löysemmin kuin alaraja: suunnitelma voi ylittää sen hieman, kun kyseinen lämpö on myöhemmin arvokkaampaa (mitattu enintään 0,18 K oletusmukavuuspainolla). Raja, ei tavoite: suunnitelma tavoittelee päivän ja yön mukavuuslämpötiloja ja lähestyy tätä vain, kun edulliset tunnit tekevät lämmön varastoinnista kannattavaa. Se ei pysty pidättelemään lämpöä, jota talo saa ilmaiseksi, joten aurinkoinen kesähuone voi silti ylittää rajan.",
           "comfort_temp_day": "Toivottu lämpötila valveillaoloaikana.",
-          "comfort_temp_night": "Toivottu lämpötila yöllä. Asettamalla tämän asteen tai kaksi alemmaksi säästät rahaa ja yleensä nukut paremmin.",
+          "comfort_temp_night": "Toivottu lämpötila yöllä. Asettamalla tämän asteen tai kaksi alemmaksi säästät rahaa ja yleensä nukut paremmin. Yölämpötilan saavuttamiseksi yön alkaessa suunnitelma voi antaa lämpötilan laskea viimeisinä iltatunteina, erityisesti hitaan lattialämmityksen kanssa.",
           "day_start_hour": "Aamun tunti, jolloin päivälämpötila tulee voimaan.",
           "day_end_hour": "Illan tunti, jolloin yölämpötila tulee voimaan."
         }
@@ -2861,6 +2861,10 @@
     "dhw_legionella_unreachable_max_outlet": {
       "title": "Lämpöpumpun suurin menoveden lämpötila on desinfiointilämpötilaa matalampi",
       "description": "Legionellakierto ajettiin ja varaaja saavutti {reached} °C / {target} °C, kun lämpöpumpun asetettu suurin menoveden lämpötila on {max_outlet} °C, joten desinfiointia ei vahvistettu. Nosta suurinta menoveden lämpötilaa, jos pumppu pystyy korkeampaan, käytä pumpun omaa desinfiointiohjelmaa tai sähkövastusta viimeisille asteille, tai laske desinfiointilämpötila tasolle, jonka pumppu saavuttaa. Kiertoa yritetään uudelleen kokonaisen välin kuluttua, koska yksi päivä ei muuttaisi asiaa. Tämä ilmoitus poistuu, kun kierto on vahvistettu."
+    },
+    "dhw_legionella_unreachable_combi_direct_slab": {
+      "title": "Desinfiointilämpötilaa ei saavuteta tässä putkituksessa",
+      "description": "Legionellasykli ajettiin, mutta yhdistelmävaraaja saavutti vain {reached} °C tavoitteesta {target} °C, joten desinfiointia ei vahvistettu. Kun lattialämmitys syötetään suoraan varaajasta, lattia vie lämpöä nopeammin kuin pumppu ehtii nostaa varaajan {target} °C:een, eikä optimoijalla ole toimilaitetta kyseisessä piirissä lattian rajoittamiseen. Käytä pumpun omaa desinfiointiohjelmaa tai sulje lattiapiiri käsin ajon ajaksi. Sykliä yritetään uudelleen vasta koko välin jälkeen, ei joka päivä. Ilmoitus poistuu, kun sykli vahvistetaan."
     },
     "dhw_legionella_off_step": {
       "title": "Desinfiointilämpötila on lämpimän veden asetusarvon askelten välissä",

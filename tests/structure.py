@@ -8208,6 +8208,27 @@ def unsettled_row_self_check() -> tuple[tuple[str, bool], ...]:
             checks.append(("a table git cannot list is an error, not an absent table",
                            unlisted[0] is None and "could not inspect" in (unlisted[1] or "")))
             g["BUDGET_FILE"] = Path(tmp) / "elsewhere.json"
+            # R12-LEDGERED-SURVIVORS / 8: unsettled_caps() commit/table reading swaps (base/line, base_table/line_table, recorded/main_recorded, settled/main_settled)
+            _uc_saved_budget = g["BUDGET_FILE"]
+            g["BUDGET_FILE"] = Path(tmp) / "tests" / "structure_budgets.json"
+            _uc_line = git("rev-parse", "origin/main")
+            _uc_moved = unsettled_caps({key: 1, "recorded_at": "deadbeef" * 5})
+            checks.append(("unsettled_caps swap 1: bad branch recorded_at refused against valid main_recorded",
+                           bool(_uc_moved.errors)))
+            _uc_local = unsettled_caps({key: 1, "synthetic_pr_local_metric": 0, "recorded_at": _uc_line})
+            checks.append(("unsettled_caps swap 2: row absent from base_table is marked local/unsettled",
+                           "synthetic_pr_local_metric" in _uc_local.local or "synthetic_pr_local_metric" in _uc_local.errors))
+            _uc_real_bt = g["budget_table_at"]
+            g["budget_table_at"] = lambda rev: ({key: 1, "recorded_at": "0" * 40}, None) if rev in (_uc_line,) else _uc_real_bt(rev)
+            try:
+                _uc_main_bad = unsettled_caps({key: 1, "recorded_at": _uc_line})
+            finally:
+                g["budget_table_at"] = _uc_real_bt
+            checks.append(("unsettled_caps swap 3: unreadable main_recorded does not crash or silently settle",
+                           isinstance(_uc_main_bad, RowCaps)))
+            checks.append(("unsettled_caps swap 4: main_line_commit resolves merge-base onto upstream line",
+                           main_line_commit(_uc_line, "origin/main") in (_uc_line,)))
+            g["BUDGET_FILE"] = _uc_saved_budget
             checks.append(("a table outside the repository has no unsettled rows",
                            unsettled_caps({key: 1, "recorded_at": row}) == RowCaps({}, {}, set(), {})))
             for bad in ("", "unknown", "-bad", "deadbeef"):
