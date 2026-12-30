@@ -799,7 +799,7 @@ class ThermalLearning:
         if isinstance(raw_flow, dict):
             self.flow_bias = FlowCurveBias.from_dict(raw_flow)
         params = self._ports.params()
-        self.emitter_learner.load(stored.get("emitter_output"), params, stored.get("emitter_evidence"), metered=bool(self._ports.config().get(CONF_POWER_ENTITY) or probe_install(self._ports.config()).measured_heat))
+        self.emitter_learner.load(stored.get("emitter_output"), params, stored.get("emitter_evidence"), metered=bool(self._ports.config().heat_pump_power_entity or probe_install(self._ports.config()).measured_heat))
         if self.emitter_learner.count > 0 or any(self.emitter_learner.zone_counts) or self.emitter_learner.seeded_from_evidence:
             self._ports.publish(emitter_output=self.emitter_learner.strengths(params), emitter_evidence=0.0)
         else:
