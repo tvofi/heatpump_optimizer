@@ -1,7 +1,10 @@
 {
   "job_id": "r12-cloud-m2-houses-456",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-3",
-  "updated_at": "2026-12-30T18:51:56Z",
-  "note": "claimed by cloud-3; dispatching fixer subagent"
+  "pushed_refs": [
+    "refs/heads/handoff-wip/r12-cloud-m2-houses-456@7175ebbb1d1ea487eee70807856108b22e443950"
+  ],
+  "updated_at": "2026-12-30T18:57:45Z",
+  "note": "done at 7175ebbb1d1ea487eee70807856108b22e443950 (3 files +13/-8: item 4 guard_pins 4.3->2.8 kW; item 5 stale room/outdoor pins; item 6 emitter_learning.py docstring; features.py:77500 params=None). Item 4 proof at 2.8 kW (100 & 300 L): RED without valve_store.py:917 averaging (rc=1 '1 of 1055 GUARD PIN CHECKS FAILED', 100L equal=False, 300L equal=False) -> GREEN restored (rc=0 'ALL 1055 GUARD PIN CHECKS PASSED', 100L equal=True, 300L equal=True). Checks: guard_pins.py rc=0 'ALL 1055 GUARD PIN CHECKS PASSED'; comment_ratchet.py rc=0 'comment_ratchet: OK'; structure.py rc=0 'STRUCTURE RATCHET PASSED'; closure.py canonical rc=0 'is in the layout'; closure.py no-copies rc=0 'closure: no test file defines a symbol production also defines'. NOT RUN: features.py, features_inputs.py, features_actuation.py, features_model.py, features_dhw.py, features_plan.py, features_surface.py, entities.py, env_drift.py, golden.py, physics_metamorphic.py, stress.py."
 }
