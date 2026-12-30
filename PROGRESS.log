@@ -1,3 +1,4 @@
 1798659813 INIT r12-brc-preview-suite-b
 1798659829 HB alive
 1798659954 CKPT unshallow fetch started; preview tree d3371c25 to be checked out snapshot 0aaa05b0b9c1
+1798660139 CKPT preview tree checked out; full-mode driver started detached (all run.sh scripts except stress.py; entities in own clone) snapshot bb8abb7266ee
