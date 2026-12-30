@@ -628,6 +628,15 @@ Text in parentheses before or after a quote says what it answers or binds.
 - 2026-12-30, (Batch R + Combi is part of v12.0.0; the deferrals allowed the
   same day do not cover it) "The big batch stays in round 12 so v12 earns
   its version bump. It should land efficiently and optimally"
+- 2026-12-30, (three decisions for the close of round 12: 1. pull request
+  #5029 and Batch R + Combi may merge although `tests/stress.py` judges too
+  few unchanged plans, if speed is judged against main and against
+  2ac50c3b08 together, every scenario that neither judges is listed with
+  evaluation counts and times, and the last full run judges 54 of 54; 2. the
+  whole green full run means `gate` green in a run graded full, and a red
+  `ci-ratchet`, which only reports, gets a written cause and does not stop
+  the tag; 3. the records are finished before the tag, the branches are
+  cleaned up after it) "yes to all three"
 
 ## Superseded, spent or expired
 
