@@ -17982,12 +17982,15 @@ def _r12_safety_s0_pins() -> dict[str, bool]:
     dt_util.freeze(fresh_t)
     try:
         cb_kept = coord_cb.arbiter_inputs().state
-        coord_cb._thermal_params.dhw_combi_tank_enabled = False
+        coord_cb._thermal_params.combi_read_lower_probe = False
+        cb_top = coord_cb.arbiter_inputs().state
+        coord_cb._thermal_params.one_store = False
         cb_parted = coord_cb.arbiter_inputs().state
     finally:
-        coord_cb._thermal_params.dhw_combi_tank_enabled = True
+        coord_cb._thermal_params.one_store = coord_cb._thermal_params.combi_read_lower_probe = True
         dt_util.freeze(None)
-    cb_moved = cb_kept.dhw_temperature == 22.0 and cb_parted.dhw_temperature == 48.5  # the combi flag moves the kept state
+    # Within one minute the lower probe's rule, then the store's own flag, each move the kept state.
+    cb_moved = [x.buffer_tank_temperature for x in (cb_kept, cb_top, cb_parted)] == [22.0, 41.0, 22.0]
     cb_both = coord_cb.arbiter_inputs()
     hass_cb.states._states["sensor.buf"] = FakeState("unavailable")
     cb_dhw_only = coord_cb.arbiter_inputs()
