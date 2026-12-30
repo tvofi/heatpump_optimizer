@@ -801,21 +801,16 @@ def _flow_target(
     outdoor = float(inp.state.outdoor_temperature)
     curve = inp.thermal.curve_flow_temp(outdoor)
     stop_c = _combi_heat_stop_c(inp)
-    ceiling = _heat_ceiling_c(inp.config) if stop_c is None else min(_heat_ceiling_c(inp.config), stop_c)
-    # The hold and the curve are supply temperatures: moved to the entity's
-    # own terms before the ceiling, which already is in them, caps the curve.
-    # A flow target's bare hold stays uncapped, as it always was; a return
-    # target's is capped too, so it never sits above the ceiling it was given.
+    ceiling = min(_heat_ceiling_c(inp.config), math.inf if stop_c is None else stop_c)
+    # Move hold/curve to the entity's own terms before capping; bare flow hold stays uncapped.
     target = _as_target(inp.config, FLOW_HOLD_C if curve is None else max(curve, FLOW_HOLD_C))
-    capped = curve is not None or _return_unit(inp.config) or stop_c is not None
-    hold = min(target, ceiling) if capped else target
+    hold = min(target, ceiling) if (curve is not None or _return_unit(inp.config) or stop_c is not None) else target
     return _bounded(inp, "space_setpoint", hold, _gate_floor_c(inp.config), hi=_space_limit_c(inp))
 
 
 def _combi_heat_stop_c(inp: ArbiterInputs) -> float | None:
-    """Space-heating water ceiling for a combi store limited by its own maximum (R12-CLASS-CLOSE-PRODUCT[33])."""
-    stop = inp.params.combi_heat_stop_c
-    return None if stop is None else _as_target(inp.config, stop)
+    """Combi-store space ceiling in entity terms (R12-CLASS-CLOSE-PRODUCT[33])."""
+    return None if (stop := inp.params.combi_heat_stop_c) is None else _as_target(inp.config, stop)
 
 
 class MapInputs(NamedTuple):

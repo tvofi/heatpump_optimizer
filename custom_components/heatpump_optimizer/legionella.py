@@ -281,6 +281,12 @@ async def _close_disabled(guard: LegionellaGuard) -> None:
         await guard.async_save()
 
 
+def _cycle_limit_c(params: ThermalParameters, switch_controls: bool) -> float | None:
+    """Disinfection ceiling: combi store maximum and/or pump outlet limit."""
+    caps = [c for c in (None if switch_controls else params.pump_max_outlet_c, float(params.buffer_max_temp) if params.one_store else None) if c is not None]
+    return min(caps) if caps else None
+
+
 class LegionellaGuard:
     """The disinfection cycle's state, its ceilings and its repair notices."""
 
@@ -548,15 +554,6 @@ class LegionellaGuard:
             self._carry_out(verdict, now, started)
         await self.async_save()
 
-    @staticmethod
-    def _cycle_limit_c(params: ThermalParameters, switch_controls: bool) -> float | None:
-        """Upper temperature ceiling for a disinfection cycle: store maximum on a combi store and/or pump outlet limit."""
-        caps = [c for c in (
-            None if switch_controls else params.pump_max_outlet_c,
-            float(params.buffer_max_temp) if params.one_store else None,
-        ) if c is not None]
-        return min(caps) if caps else None
-
     def _judged(self, cycle: RunningCycle, why: str | None, expired: bool, now: datetime) -> Verdict:
         """What a cycle ending uncredited amounts to: the observer's credit is the only evidence of success, the same test
         on both sides of the free-disinfection flag."""
@@ -575,7 +572,7 @@ class LegionellaGuard:
             unhonoured=self.disinfect.controlling and self.disinfect.memo is not True and cause != "programme_off",
             probe=self._has_probe(),
             pending=pending is not None and utc_elapsed_seconds(now, pending) < self._retry_hours() * 3600.0,
-            attempt_peak=self.attempt_peak, margin_k=credit_margin_k(self._config), outlet_limit_c=self._cycle_limit_c(params, self.disinfect.controlling and self.disinfect.memo is True),
+            attempt_peak=self.attempt_peak, margin_k=credit_margin_k(self._config), outlet_limit_c=_cycle_limit_c(params, self.disinfect.controlling and self.disinfect.memo is True),
         )
 
     def _may_open(self, commanded: bool, now: datetime) -> bool:
@@ -794,7 +791,7 @@ class LegionellaGuard:
         """Say the cycle is not reaching temperature, unless ``off_step`` speaks for it."""
         legionella_notices.mark_unreachable(
             self.hass, self.entry_id, self.off_step.signature is None,
-            peak, target, cause, self.disinfect.entity_id, started, max_outlet_c=self._cycle_limit_c(self._params(), self.disinfect.controlling and self.disinfect.memo is True))
+            peak, target, cause, self.disinfect.entity_id, started, max_outlet_c=_cycle_limit_c(self._params(), self.disinfect.controlling and self.disinfect.memo is True))
 
     def clear_unreachable_issue(self) -> None:
         """Take the notice down once a cycle actually reaches temperature."""

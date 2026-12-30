@@ -953,16 +953,12 @@ class ThermalParameters:
 
     def _one_store_limit(self, want: float) -> float:
         """Cap a combi-store temperature at the store's and the pump's limits."""
-        if not self.one_store:
-            return want
-        return min(want, *(c for c in (self.buffer_max_temp, self.pump_max_outlet_c) if c is not None))
+        return min(want, *(c for c in (self.buffer_max_temp, self.pump_max_outlet_c) if c is not None)) if self.one_store else want
 
     @property
     def combi_heat_stop_c(self) -> float | None:
-        """Space-heating water ceiling on a combi store, °C: its maximum capped by the pump's outlet, or ``None`` off combi."""
-        if not self.one_store:
-            return None
-        return float(self.buffer_max_temp) if self.pump_max_outlet_c is None else min(float(self.buffer_max_temp), float(self.pump_max_outlet_c))
+        """Space-heating water ceiling on a combi store, °C, or ``None`` off combi."""
+        return float(self._one_store_limit(self.buffer_max_temp)) if self.one_store else None
 
     @property
     def dhw_tank_setpoint(self) -> float:
@@ -970,16 +966,11 @@ class ThermalParameters:
         if not self.one_store:
             return self.dhw_setpoint
         inlet = self.dhw_inlet_reference
-        want = max(self.dhw_setpoint, inlet + (self.dhw_min_temp + const.COMBI_TAP_MARGIN_K - inlet) / _clamp_effectiveness(self.dhw_effectiveness))
-        return self._one_store_limit(want)
+        return self._one_store_limit(max(self.dhw_setpoint, inlet + (self.dhw_min_temp + const.COMBI_TAP_MARGIN_K - inlet) / _clamp_effectiveness(self.dhw_effectiveness)))
 
     @property
     def dhw_hard_max_temp(self) -> float:
-        """The tank's rating, the hottest it may ever be driven: a cycle's
-        temperature where one runs, else the everyday ceiling. ``simulate_dhw_step``
-        clamps to it, so a pinned plan, a replay or a legionella boost is
-        bounded without the everyday limit capping a cycle at the set-point.
-        """
+        """Hottest tank rating: cycle temperature where one runs, else everyday ceiling."""
         top = self.dhw_cycle_temp
         return min(70.0, self.dhw_tank_setpoint if top is None else top)
 

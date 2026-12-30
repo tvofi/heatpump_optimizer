@@ -725,12 +725,9 @@ def wood_share(
 ) -> np.ndarray:
     """Fraction of the emitter draw the 4-way valve takes from the wood tank.
 
-    The valve's priority law is wood-while-usable (issue #40): draw from the
-    wood tank while it meets ``flow_set``, blending in just enough HP water when
-    ``hp_temp > flow_set > wood_temp`` (derated by wood heat above
-    ``floor_temp``), and smoothly switching to the hotter source over ``margin``
-    when both sit at or below the curve (round-4 D2-03, issue #927). One
-    branchless pass over guarded denominators selected with ``np.where``.
+    Draws from wood while it meets ``flow_set`` (#40). Blends HP water when
+    ``hp_temp > flow_set > wood_temp`` (derated above ``floor_temp``). Switches
+    smoothly to the hotter tank over ``margin`` below the curve (#927).
     """
     r1 = wood_temp >= flow_set
     r2 = (~r1) & (hp_temp > flow_set)
@@ -829,17 +826,13 @@ def _zone_balance(zones: ZoneArrays, zone_loss_kw_k: np.ndarray, ua: np.ndarray)
 
 
 def _curve_circuits(p: ThermalParameters) -> tuple[tuple[int, float, float], ...]:
-    """Each circuit's ``(zone, bend, air_ua)`` at the valve curve, kW/K from flow water to zone air."""
+    """Each circuit's ``(zone, bend, air_ua)`` at the valve curve, kW/K to zone air."""
     if p.nzone_active:
-        zones = zone_arrays(p.zones)
-        return tuple(
-            (k, 0.0, ua * k_s / (ua + k_s) if is_s and k_s > 0.0 and ua > 0.0 else ua)
-            for k, (ua, is_s, k_s) in enumerate(zip(zone_conductances(p), zones.is_slab.tolist(), zones.k_slab.tolist()))
-        )
-    return tuple(
-        (c.zone, c.bend, c.ua if c.slab is None else c.ua * c.slab.transfer / (c.ua + c.slab.transfer))
-        for c in house_emitters(p).circuits
-    )
+        z = zone_arrays(p.zones)
+        return tuple((k, 0.0, u * ks / (u + ks) if s and ks > 0.0 and u > 0.0 else u)
+                     for k, (u, s, ks) in enumerate(zip(zone_conductances(p), z.is_slab.tolist(), z.k_slab.tolist())))
+    return tuple((c.zone, c.bend, c.ua if c.slab is None else c.ua * c.slab.transfer / (c.ua + c.slab.transfer))
+                 for c in house_emitters(p).circuits)
 
 
 @lru_cache(maxsize=4)
@@ -1048,9 +1041,8 @@ def _nzone_top_equilibrium(
 
 
 class ZoneDelivery(NamedTuple):
-    """What the zone groups' circuits get in one step behind the valve, kW: from
-    the stores and from a second source, ``[K, B]`` or ``None`` without one, and the wood tank's draw and
-    standing loss, ``[B]``, 0 where it is not its own store."""
+    """Emitter heat behind the valve, kW: ``stores`` and optional ``source`` ``[K, B]``.
+    ``wood_draw`` and ``wood_loss`` are ``[B]``, or 0 without a separate wood store."""
 
     stores: np.ndarray
     source: np.ndarray | None = None
@@ -1059,9 +1051,8 @@ class ZoneDelivery(NamedTuple):
 
 
 class ZoneCircuits(NamedTuple):
-    """What the zone groups' circuits and tanks are for a whole trajectory: each circuit's conductance, kW/K, and whether it
-    goes around the valve, ``[C, 1]``, whether any does, the tank's and wood tank's heat capacity, kWh/K,
-    each circuit's output bend, whether any bends, and its share, heated node index, and node mass."""
+    """Per-trajectory circuit and tank constants: ``ua`` and ``bypasses_valve`` ``[C, 1]``,
+    ``c_buf`` and ``c_wood`` (kWh/K), output ``bend``, ``share``, ``places``, and ``masses``."""
 
     ua: np.ndarray
     bypasses_valve: np.ndarray
