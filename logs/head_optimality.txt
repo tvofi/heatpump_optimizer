@@ -1,0 +1,2 @@
+  FAIL dhw|one|winter_narrow|shoulder: no gap above the bar (re-polish + ladder)  [re-polish 0.0000%, ladder 0.1468%, bar 0.1000%]
+1 of 116 OPTIMALITY CHECKS FAILED

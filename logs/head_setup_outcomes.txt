@@ -1,0 +1,7 @@
+FAIL setup_outcomes breadth=breadth_000: over_max=0.5
+FAIL setup_outcomes house=0: over_max=0.5
+FAIL taxonomy Axis B covers core hardware tags: missing=['combi_hybrid', 'dhw_combi', 'dhw_exchanger']
+FAIL refused fixtures match expected_refusals without coordinator: [{"id": "refused_price_entity_missing", "tier": "refused", "ok": true, "actual": {"price_entity": "price_entity_required"}, "expected": {"price_entity": "price_entity_required"}, "config_hash": "13dab7a73e8a4323"}, {"id": "refused_fl
+FAIL _is_known_d2_combi_only allows only pre-D2 combi errors on combi houses: 
+FAIL ProcessPoolExecutor curated smoke passes across all 5 Axis A cells: [{"id": "stv_store_combi_hybrid", "errs": ["refused"]}]
+SELF-TEST failed (4/87 arms)

@@ -1,0 +1,1 @@
+  FAIL a combi store misses no hot water in the six cells without an outlet limit; under 55 C, where every plan misses, no more than the same store at full power in every step, and the tap stays >= dhw_min  [[((21.2, (0.1, 6.0), N

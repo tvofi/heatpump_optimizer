@@ -1,0 +1,3 @@
+FAIL module_excess_loc 16696 > 16693 (+3)
+  A budget is also BREACHED above, so --record would refuse this table
+1 STRUCTURE BUDGET(S) BREACHED

@@ -1,0 +1,2 @@
+  FAIL R12-4952 published_plan: dhw_target_temperature is the tank's set-point, combi and separate
+1 of 1095 GUARD PIN CHECKS FAILED
