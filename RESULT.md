@@ -103,7 +103,7 @@ self-test mutant-router rc=0 (0 s, logs/094.log)
 self-test ci-probe-instrument rc=0 (3 s, logs/095.log)
 self-test ci-predictor rc=0 (449 s, logs/096.log)
 self-test prepr rc=0 (825 s, logs/097.log)
-self-test open-pr: NOT RUN
+self-test open-pr rc=0 (0 s, logs/098.log)
 self-test pr-args: NOT RUN
 self-test beatd: NOT RUN
 self-test update-pr: NOT RUN
