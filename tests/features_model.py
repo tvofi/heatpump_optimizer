@@ -7649,25 +7649,6 @@ for _hc_up, _hc_sl in ((54.0, 25.0), (25.0, 54.0)):
     _hc_got[_hc_up] = (float(_hc_b["refused"][0, 0]) > 0.0, np.array_equal(_hc_b["upper"][0], _hc_r[2]), np.array_equal(_hc_b["slab"][0], _hc_r[1]))
 R.check("the batch's certificate reads the hotter circuit, upper floor or slab", set(_hc_got.values()) == {(True, True, True)}, repr(_hc_got))
 
-# A step called on its own, as the experiment calls it, takes the ceiling's limits of its length once
-# for the model; another length, or an edited house, takes its own.
-from heatpump_optimizer import zone_physics as _hm_zp  # noqa: E402
-
-for _tz_on in (False, True):
-    _rl_m = _hm_tm.ThermalModel(replace(
-        _hm_tm.ThermalParameters(), mixing_valve_mode="none", two_zone_enabled=_tz_on, slab_heat_transfer=60.0))
-    _rl_n: list[int] = []
-    with mock.patch.object(_hm_zp, "direct_limits", side_effect=_hm_zp.direct_limits) as _rl_seen:
-        for _rl_kw, _rl_dt, _rl_flow in ((0.0, 0.25, 55.0), (4.0, 0.25, 55.0), (4.0, 0.5, 55.0), (4.0, 0.25, 40.0)):
-            _rl_m.params.pump_max_outlet_c = _rl_flow
-            _rl_m.simulate_step(_hm_tm.ThermalState(), _rl_kw, 0.0, dt_hours=_rl_dt, external_heat_kw=3.0)
-            _rl_n.append(_rl_seen.call_count)
-    R.check(
-        f"a lone step takes the ceiling's limits once for its length and house, and anew for another (two_zone={_tz_on})",
-        _rl_n == [1, 1, 2, 3],
-        repr(_rl_n),
-    )
-
 R.check(
     "direct_excess_kw: nothing under the bound, all of it at the ceiling, and never past it in one step",
     _hm_vs.direct_excess_kw(5.0, 30.0, 1.0, 55.0, 4.0, 0.25) == 0.0
@@ -16343,5 +16324,75 @@ if abs(_bv_c100._ctx._thermal_params.buffer_tank_heat_loss_coefficient / _bv_f10
     _bv_detail.append(f"snap 100->100: ratio={_bv_c100._ctx._thermal_params.buffer_tank_heat_loss_coefficient / _bv_f100._ctx._thermal_params.buffer_tank_heat_loss_coefficient:.4f} n={_bv_c100._learned.buffer_cooling_samples}")
 R.check("#4926 buffer_tank_volume edit resets buffer standing loss on reload and snapshot; unchanged size keeps learned rate",
         _bv_ok, "; ".join(_bv_detail))
+R.section("A lone step takes the ceiling's limits once")
+
+# A step called on its own, as the experiment calls it, takes the ceiling's limits of its length once
+# for the model; another length, or an edited house, takes its own.
+from heatpump_optimizer import zone_physics as _hm_zp  # noqa: E402
+
+for _tz_on in (False, True):
+    _rl_m = _hm_tm.ThermalModel(replace(
+        _hm_tm.ThermalParameters(), mixing_valve_mode="none", two_zone_enabled=_tz_on, slab_heat_transfer=60.0))
+    _rl_n: list[int] = []
+    with mock.patch.object(_hm_zp, "direct_limits", side_effect=_hm_zp.direct_limits) as _rl_seen:
+        for _rl_kw, _rl_dt, _rl_flow in ((0.0, 0.25, 55.0), (4.0, 0.25, 55.0), (4.0, 0.5, 55.0), (4.0, 0.25, 40.0)):
+            _rl_m.params.pump_max_outlet_c = _rl_flow
+            _rl_m.simulate_step(_hm_tm.ThermalState(), _rl_kw, 0.0, dt_hours=_rl_dt, external_heat_kw=3.0)
+            _rl_n.append(_rl_seen.call_count)
+    R.check(
+        f"a lone step takes the ceiling's limits once for its length and house, and anew for another (two_zone={_tz_on})",
+        _rl_n == [1, 1, 2, 3],
+        repr(_rl_n),
+    )
+
+# --- A store filled to its ceiling before the hour it is due at ---------------
+R.section("A charge gives way to a block that holds the hour, in every solve")
+
+from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig  # noqa: E402
+from profiles import solve_inputs  # noqa: E402
+from heatpump_optimizer import dhw_charges as _r12_dc  # noqa: E402
+
+
+def _gwy_solve(held, start_c=50.0, **store):
+    """12 h with the cheap hours before the window: the plan with, or without, room made for a missed step, and its lowest step."""
+    params = ThermalParameters(**{"dhw_enabled": True, "dhw_tank_volume": 200.0, "dhw_setpoint": 55.0, **store})
+    opt = HeatPumpOptimizer(ThermalModel(params), OptimizationConfig(horizon_hours=12, time_step_minutes=15))
+    keep = _r12_dc.hold_to_the_hour
+    _r12_dc.hold_to_the_hour = keep if held else (lambda plan, *a: plan)
+    try:
+        res = opt.optimize(inputs=solve_inputs(
+            initial_state=ThermalState(room_temperature=21.0, slab_temperature=23.0, dhw_temperature=start_c, buffer_tank_temperature=40.0),
+            prices=np.where(np.arange(48) < 16, 0.1, 6.0), outdoor_temps=np.zeros(48), wind_speeds=np.zeros(48),
+            precipitation=np.zeros(48), solar_radiation=np.zeros(48), start_time=datetime(2026, 1, 15)))
+    finally:
+        _r12_dc.hold_to_the_hour = keep
+    hot = np.asarray(res.dhw_power_schedule)
+    return res, float(np.min(hot[hot > 1e-6], initial=9.0)) - 0.6 * params.min_electrical_power
+
+
+_gwy = {name: [_gwy_solve(held, **store) for held in (True, False)]
+        for name, store in {"tank": {}, "combi": {"one_store": True, "dhw_effectiveness": 0.85},
+                            "strong pump": {"dhw_tank_volume": 150.0, "min_electrical_power": 1.5}}.items()}
+R.check("a store due at its ceiling after the cheap hours is served, tank or combi, in blocks the pump makes; null: with no room made both miss",
+        all(on.dhw_breach_cost == 0.0 and spare >= -1e-9 and off.dhw_breach_cost > 0.0 for (on, spare), (off, _) in _gwy.values()),
+        repr({k: [(r.dhw_breach_cost, round(s, 3)) for r, s in v] for k, v in _gwy.items()}))
+_gwy_null = [_gwy_solve(held, start_c=54.0, dhw_min_temp=38.0, dhw_hourly_draw_pattern=[0.1] * 24)[0]
+             for held in (True, False)]
+R.check("null: a store that misses nothing keeps its plan to the bit",
+        _gwy_null[1].dhw_breach_cost == 0.0 and np.array_equal(*(r.dhw_power_schedule for r in _gwy_null))
+        and np.array_equal(*(r.power_schedule for r in _gwy_null)), repr([r.dhw_breach_cost for r in _gwy_null]))
+_gwy_cap_m = ThermalModel(ThermalParameters(
+    dhw_enabled=True, one_store=True, dhw_effectiveness=0.85, buffer_tank_volume=250.0,
+    buffer_max_temp=70.0, pump_max_outlet_c=55.0, dhw_setpoint=55.0))
+_gwy_steps = [0]
+_gwy_orig_step = _gwy_cap_m.simulate_dhw_step
+_gwy_cap_m.simulate_dhw_step = lambda *a, **k: (_gwy_steps.__setitem__(0, _gwy_steps[0] + 1), _gwy_orig_step(*a, **k))[1]
+_gwy_half = np.arange(48) / 4 % 12
+HeatPumpOptimizer(_gwy_cap_m, OptimizationConfig(horizon_hours=12, time_step_minutes=15)).optimize(inputs=solve_inputs(
+    initial_state=ThermalState(room_temperature=21.0, slab_temperature=23.0, dhw_temperature=50.0, buffer_tank_temperature=50.0),
+    prices=np.where((_gwy_half > 2) & (_gwy_half < 5), 0.4, 1.4), outdoor_temps=np.zeros(48), wind_speeds=np.zeros(48),
+    precipitation=np.zeros(48), solar_radiation=np.zeros(48), start_time=datetime(2026, 1, 15)))
+R.check("an outlet-capped store does not spin the greedy planner on a physically unreachable 0.1 K gap",
+        _gwy_steps[0] < 3000, f"steps={_gwy_steps[0]}")
 
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))
