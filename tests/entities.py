@@ -30536,6 +30536,31 @@ R.check(
     "and a claim naming it is refused",
 )
 R.check(
+    "may-drift carries the #5030 code-declared mover, with no claim-file line",
+    set(_env_drift.RUNNER_CONDITIONAL_5030) == {"valve_storage_low_target"}
+    and "valve_storage_low_target" in _env_drift._may_drift(".")
+    and "valve_storage_low_target" in _env_drift._may_drift(tempfile.gettempdir())
+    and "valve_storage_low_target" not in _env_drift._claimed(".")[1]
+    and not any(
+        "may-drift:" in ln and "valve_storage_low_target" in ln
+        for ln in Path(_env_drift.CLAIM_FILE).read_text().splitlines()
+    )
+    and "valve_storage_low_target" not in Path(_env_drift.CARD_CLAIM_FILE).read_text()
+    and _rc4183_unclaimed("valve_storage_low_target", _rc4183_moved) == 0
+    and _rc4183_unclaimed(
+        "valve_storage_low_target", dict(_rc4183_moved, prices=[0.2])) == 1
+    and _rc4183_unclaimed(
+        "valve_storage_low_target", dict(_rc4183_moved, baseline_cost=999.0)) == 1
+    and (_env_drift.may_drift_error(
+        _env_drift._may_drift("."), {"valve_storage_low_target": ["r"]}) or "")
+    .startswith("CLAIMED AND MAY-DRIFT")
+    and "valve_storage_low_target" in (
+        _env_drift.may_drift_error({"away_setback": "r"}, {}) or ""),
+    "a second name in the constant is an unruled widening; plan leaves pass "
+    "only on the named fixture, judged keys (prices, baseline_cost) still "
+    "fail, and a claim naming it is refused",
+)
+R.check(
     "and refuses every fixture whose floats DO travel",
     (_env_drift.may_drift_error({"away_setback": "r"}, {}) or "")
     .startswith("MAY-DRIFT OUT OF SCOPE")

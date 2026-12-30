@@ -153,7 +153,7 @@ from .tariff import (
 )
 from .dhw_schedule import weekdays_before_steps
 from . import duty_legs, heat_energy, plan_breach, runs, work
-from .lockstep import evaluations_in_order, ranked_starts, run_in_order, run_sequentially, run_together, scored_outcomes
+from .lockstep import batch_scores, evaluations_in_order, ranked_starts, run_in_order, run_sequentially, scored_outcomes
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -268,7 +268,8 @@ def _descend(
     res = _multi_start_minimize(
         pair[0], starts, bounds, args=(dhw_plan,), maxiter=300, batch_objective=pair[1],
         free_batch=partial(pair[1], held=False),
-        move_starts=partial(_with_continuation, opt, pair, bounds, args=(dhw_plan,)))
+        **({"move_starts": partial(_with_group_continuation, opt, 0, pair, bounds, args=(dhw_plan,))}
+           if opt.model.params.nzone_active else {}))
     return res
 
 
@@ -1345,10 +1346,8 @@ def _thermostat_demand(
 # bound instead of settling just below it.
 _COMFORT_FLOOR_L1 = 2.0
 
-#: The rounding of the bounds' corners a start is moved over, K a zone: each zone pays the linear price whole.
-_CONTINUATION_WIDTH_K = 0.05
-#: How many moved starts descend beside the originals, the lowest first.
-_CONTINUATION_KEPT = 2
+#: Rounding width for bounds' corners in continuation, K; and how many moved starts descend on the true objective.
+_CONTINUATION_WIDTH_K, _CONTINUATION_KEPT = 0.1, 2
 
 # Pull towards the comfort target (distinct from bound penalties); halved in
 # v3.9.0 (winter plan 28.55 -> 23.28 SEK; plateaus below half).
@@ -1692,33 +1691,36 @@ class _Descents:
 
 def _with_continuation(
     opt: HeatPumpOptimizer, pair: tuple[Any, Any], bounds: list[tuple[float, float]],
+    cands: list[np.ndarray], maxiter: int, score_batch: Callable[..., Any] | None = None,
+) -> list[np.ndarray]:
+    """Move two-zone starts over rounded comfort corners, returning the lowest ``_CONTINUATION_KEPT`` (R9-F2.1)."""
+    if not opt.model.params.several_zones:
+        return cands
+    opt._breach_width_k = _CONTINUATION_WIDTH_K
+    try:
+        moved = [np.asarray(_lbfgsb_run(*pair, start, bounds, (), maxiter).x, dtype=float) for start in cands]
+    finally:
+        opt._breach_width_k = 0.0
+    if score_batch is not None:
+        return [moved[i] for i in sorted(range(len(moved)), key=batch_scores(moved, pair[0], score_batch).__getitem__)[:_CONTINUATION_KEPT]]
+    return sorted(moved, key=pair[0])[:_CONTINUATION_KEPT]
+
+
+def _with_group_continuation(
+    opt: HeatPumpOptimizer, first: int, pair: tuple[Any, Any], bounds: list[tuple[float, float]],
     cands: list[np.ndarray], maxiter: int, args: tuple[Any, ...] = (),
 ) -> list[np.ndarray]:
-    """Continuation for the starts of a solve with several zones, two floors or groups (R9-F2.1).
-
-    A comfort bound's price has a corner at the bound, and a cheap plan rides the floor for hours, so a
-    descent stops where some step's corner refuses the joint move that would pay.
-    Each start runs one smoothed L-BFGS-B step first (kept if it lowers cost).
-    Corners round over ``_CONTINUATION_WIDTH_K`` for space-only solves.
-    Beside hot water, K zones use 1/K of their linear price.
-    The lowest ``_CONTINUATION_KEPT`` descend beside the originals, never in their place.
-    """
-    params = opt.model.params
-    if not params.several_zones:
+    """Move zone-group starts at 1/K linear floor price and keep the best beside ``cands[first]`` (#3881)."""
+    if not (params := opt.model.params).several_zones:
         return cands
-    zones = len(zone_table(params))
-    batch = partial(pair[1], held=False)
-
-    def move(start: np.ndarray, shared: Any) -> np.ndarray:
-        return np.asarray(_lbfgsb_run(pair[0], shared(batch), start, bounds, args, maxiter).x, dtype=float)
+    law = partial(pair[1])
+    batch = partial(lambda *a, **k: law.func(*a, **k), *law.args, **law.keywords)
+    opt._floor_l1_scale = 1.0 / len(zone_table(params))
     try:
-        opt._breach_width_k, opt._breach_price_share = (
-            (0.0, 1.0 / zones) if params.dhw_enabled else (_CONTINUATION_WIDTH_K * zones, 1.0))
-        with _one_blas_thread():
-            moved = [x for x in run_together([partial(move, start) for start in cands]) if not isinstance(x, Exception)]
+        best = _multi_start_minimize(pair[0], cands, bounds, args, maxiter, batch, free_batch=partial(batch, held=False))
     finally:
-        opt._breach_width_k, opt._breach_price_share = 0.0, 1.0
-    return [*cands, *sorted(moved, key=lambda x: float(pair[0](x, *args)))[:_CONTINUATION_KEPT]]
+        opt._floor_l1_scale = 1.0
+    return [np.asarray(best.x, dtype=float), cands[first]]
 
 
 def _gil_yield() -> None:
@@ -3863,8 +3865,8 @@ def _framed(opt: HeatPumpOptimizer, h: _Horizon, solve: Callable[[_Reference], _
 class HeatPumpOptimizer:
     """MPC-based heat pump cost optimizer with predictive weather anticipation and DHW."""
 
-    #: How ``_with_continuation`` eases a breach: the width its corner is rounded over, K, and its linear price's share.
-    _breach_width_k, _breach_price_share = 0.0, 1.0
+    #: Continuation breach-corner width (K) and zone-group linear floor price scale.
+    _breach_width_k, _floor_l1_scale = 0.0, 1.0
 
     def __init__(
         self,
@@ -4000,7 +4002,7 @@ class HeatPumpOptimizer:
         if zone_air is not None:
             return comfort_terms(
                 zone_air[:, :, 1:], (comfort_targets, temp_min_bounds, temp_max_bounds, comfort_band),
-                zone_table(params), weight, (_COMFORT_FLOOR_L1 * self._breach_price_share, _COMFORT_PULL),
+                zone_table(params), weight, (_COMFORT_FLOOR_L1 * self._floor_l1_scale, _COMFORT_PULL),
                 self._breach_width_k)
 
         room_t = room_temps[:, 1:]
@@ -5740,17 +5742,16 @@ class HeatPumpOptimizer:
 
         starts = _space_only_starts(
             self.model, h.initial_state, ua_mean(self.model.params, self.target), initial_power,
-            self._start_anchor(ref.baseline_power, ref.weather, h.initial_state, h.dt, h.comfort_targets), h.prices, bounds, p_max, h.dt,
-        )
+            ref.baseline_power, h.prices, bounds, p_max, h.dt)
         descent, descent_batch = _descent_pair(self, objective, objective_batch)
+        free_batch = partial(descent_batch, held=False)
+        move_starts = (
+            partial(_with_group_continuation, self, len(h.extra_starts or ()), (descent, descent_batch), bounds)
+            if self.model.params.nzone_active else partial(_with_continuation, self, (descent, free_batch), bounds, score_batch=descent_batch))
         starts = [*(h.extra_starts or ()), *starts]
         try:
             result = _multi_start_minimize(
-                descent, starts, bounds, maxiter=200,
-                batch_objective=descent_batch,
-                move_starts=partial(_with_continuation, self, (descent, descent_batch), bounds),
-                free_batch=partial(descent_batch, held=False),
-            )
+                descent, starts, bounds, maxiter=200, batch_objective=descent_batch, move_starts=move_starts, free_batch=free_batch)
             optimal_power = _commit_runs(
                 self, h, (bounds, objective, objective_batch, None),
                 [_committed_ends(self, result), _lower_bound_start(bounds)], None, 200,
@@ -5872,7 +5873,7 @@ class HeatPumpOptimizer:
         dhw_draw_rates = dhw_plan.draw_rates
         optimal_dhw = dhw_plan.schedule
 
-        anchor_power = self._start_anchor(ref.baseline_power, weather, initial_state, dt, h.comfort_targets)
+        anchor_power = ref.baseline_power
         init_base = np.clip(p_max * 0.6 * _price_guess_weights(prices) * ref.anticipatory_weights, ref.p_min * 0.5, p_max * 0.8)
 
         def solve_space(
@@ -6309,8 +6310,6 @@ class HeatPumpOptimizer:
 
         return baseline_power, state
 
-    def _start_anchor(self, base: np.ndarray, weather: WeatherSeries, state: ThermalState, dt: float, targets: np.ndarray | None) -> np.ndarray:
-        return self._compute_baseline_power(weather, state, dt, targets, start=_level_held_state(self.model, state, weather, _baseline_target(targets, 0, self.target)))[0] if self.model.params.several_zones else base
     def _settle_horizon(
         self,
         h: _Horizon,
