@@ -45,3 +45,24 @@ lane plan: 4 lane(s) for 46 script(s), bound 4
   [17:43:47] record tests/doc_claims.py 
   [17:43:49] done   tests/class_ratchet.py (exit 0)
   [17:43:49] record tests/features_inputs.py 
+  [17:45:31] done   tests/features_dhw.py (exit 0)
+  [17:45:31] record tests/setup_check.py 
+  [17:46:02] done   tests/features_inputs.py (exit 0)
+  [17:46:02] record tests/structure.py 
+  [17:46:15] done   tests/setup_check.py (exit 0)
+  [17:46:15] record tests/features_cycle.py 
+  [17:46:28] done   tests/features_cycle.py (exit 0)
+  [17:46:28] record tests/env_drift.py --cache-key 5f85c2f1743fcf3e5db7ce83e10010721040c5d1 --all
+  [17:46:29] done   tests/env_drift.py (exit 0)
+  [17:46:29] record tests/solar_alignment.py 
+  [17:46:30] done   tests/solar_alignment.py (exit 0)
+  [17:46:30] record tests/open_meteo.py 
+  [17:46:31] done   tests/open_meteo.py (exit 0)
+  [17:46:31] record tests/md_tables.mjs 
+  [17:46:31] done   tests/md_tables.mjs (exit 0)
+  [17:47:05] done   tests/structure.py (exit 0)
+  [17:47:05] record tests/typing_ruler.py 
+  [17:47:46] done   tests/typing_ruler.py (exit 0)
+  [17:47:46] record tests/guard_pins.py 
+  [17:48:11] done   tests/guard_pins.py (exit 0)
+  [17:48:11] record tests/assistant.py 
