@@ -39,8 +39,7 @@ from homeassistant.config_entries import ConfigEntry, ConfigEntryState
 from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryNotReady
 from heatpump_optimizer.thermal_model import ThermalParameters
 
-# What a house with a separate tank answers where the arbiter reads the parameters bare, taken from the real object:
-# a stand-in that names its own few fields adds these with `**SEPARATE_TANK`, so a field the arbiter starts to read is added here once.
+# The real object's answers for a separate tank: a hand-made params adds `**SEPARATE_TANK`.
 SEPARATE_TANK = {name: getattr(ThermalParameters(), name) for name in ("combi_heat_stop_c", "one_store", "combi_read_lower_probe")}
 
 UTC = timezone.utc
