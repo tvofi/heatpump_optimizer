@@ -10,7 +10,7 @@ GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/class_ratchet.py rc=0 (85 s
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_surface.py rc=1 (91 s, logs/002.log)
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_actuation.py rc=0 (262 s, logs/003.log)
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/setup_check.py rc=0 (35 s, logs/004.log)
-GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/doc_claims.py: NOT RUN to its end yet: running for 6 min, last line: No weather forecast available — using current conditions. Predictive optimization will be limited.
+GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/doc_claims.py rc=1 (404 s, logs/005.log)
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/config_flow_steps.py: NOT RUN
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/manual_plan.py: NOT RUN
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/guard_pins.py: NOT RUN
@@ -138,7 +138,65 @@ GOLDEN_MODE=drift GOLDEN_REF="$PINNED" node tests/card_drift.mjs "$PINNED": NOT 
     |     and abs(_nz_wood_kw - float(_nz_vs._wood_share_vec(np.array([31.0]), np.array([34.0]), _nz_curve, np.array([20.0]))[0]) * _nz_draw) < 1e-9 and _nz_wood_kw > 0.0
     |                                 ^^^^^^^^^^^^^^^^^^^^^^
     | AttributeError: module 'heatpump_optimizer.valve_store' has no attribute '_wood_share_vec'
+    FAIL every options field the docs name is a label the forms render  [["configuration.md 'Heating system and heat storage': Temperature after the wood/heat-pump mixing valve (optional)"]]
+    
+    -- a field the docs place on an options page is on that page (I5, D6-s1-02)
+    ok   the options forms have titled pages and labelled fields (anchor)
+    FAIL every surface has its home, or a reasoned exemption that still names one  [repair 'combi_store_layered' (Tell us how your combi store behaves): no home on README.md: no bold lead names its title]
+    (690 surface(s), 686 homed, 3 exempt: python3 tests/doc_claims.py --surfaces lists them)
+    ok   red fixture: a service planted in services.yaml with no home is the one finding
+    ok   red fixture: a Default cell that disagrees with the shipped default (away_dhw_min_temperature) is a finding
+    FAIL entity and docs no longer expose the deleted one-node dhw_split attribute  [(share 0). Existing combi stores migrate once to `unasked`, planned as layered (share 0) until answered via the Repairs notice. The store maximum temperature cannot be below the hot-water set-point. |]
+    ok   the HA-free claim set is derived and non-empty (anchor: grid_fee states it)
+    ok   the own-import-free set is derived (anchors: grid_fee in it, accuracy out)
+    ok   null control: a module importing Home Assistant itself fails under the refusal
+    FAIL no tests/ or production comment or docstring gains a sentence over 40 words (comment ratchet)  [REFUSE custom_components/heatpump_optimizer/valve_store.py: long units 2 -> 4; new: "The valve's priority law is wood-while-usable (issue #40): draw from the wood ..." | "What the zone groups' circui
+    
+    -- fault-slot help and Fault alarm rows carry the fault hold (R11-OWNER-FAULT-HOLD)
+    ok   every fault-slot help without the option beside it, and every Fault alarm row, names Fault hold and its 10 minutes
+    the last lines:
+    | No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+    | No weather forecast available — using current conditions. Predictive optimization will be limited.
+    | No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+    | No weather forecast available — using current conditions. Predictive optimization will be limited.
+    | No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+    | No weather forecast available — using current conditions. Predictive optimization will be limited.
+    | No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+    | No weather forecast available — using current conditions. Predictive optimization will be limited.
+    | No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+    | No weather forecast available — using current conditions. Predictive optimization will be limited.
+    | Heat-curve entity number.curve_offset is unavailable: not written
+    | No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+    | No weather forecast available — using current conditions. Predictive optimization will be limited.
+    |   ok   the null-control row: a plan is published on every install --installs prints
+    | No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+    | No weather forecast available — using current conditions. Predictive optimization will be limited.
+    | Optimization failed: planted solve failure
+    | Traceback (most recent call last):
+    |   File "./custom_components/heatpump_optimizer/solve_pipeline.py", line 131, in run_solve
+    |     reason = await self._plan_and_commit()
+    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "./custom_components/heatpump_optimizer/solve_pipeline.py", line 165, in _plan_and_commit
+    |     record = self.reads.build_record(solve_now, horizon)
+    |   File "./custom_components/heatpump_optimizer/coordinator.py", line 4124, in <lambda>
+    |     build_record=lambda start, horizon: solve_gate.paced(solve_gate.gate_for(self), self._solve_record(start, horizon), _interval_in_force(self)),
+    |                                                                                     ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+    |   File "./tests/doc_claims.py", line 6099, in <lambda>
+    |     coord._solve_record = lambda *a, **k: (_ for _ in ()).throw(RuntimeError("planted solve failure"))
+    |                                           ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "./tests/doc_claims.py", line 6099, in <genexpr>
+    |     coord._solve_record = lambda *a, **k: (_ for _ in ()).throw(RuntimeError("planted solve failure"))
+    | RuntimeError: planted solve failure
+    |   ok   the observable reads false when the solve raises (its null control)
+    |   ok   every options-field gate is a row's or a declared not-user-facing one
+    |   ok   a new gated field no row names is red (null control)
+    |   ok   every row's gate is still referenced in its owning module
+    |   ok   a gate its module no longer references is red (null control)
+    |   ok   enumerate.py --self-test --production: the d12-installs arms, which the bare --self-test leaves out because they import the integration
+    | 
+    | 4 of 491 checks FAILED
 NOTE the plan names no closures, no coverage, no stress, no mutation: ask another record or GitHub for these
 REASON: GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/structure.py rc=1: FAIL recorded_at 1c4141bbcb26 is not an ancestor of origin/main;
 REASON: GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_surface.py rc=1: FAIL a group whose emitter takes no share gets no heat and stops no other group's  ["stopped: TypeError: _unvalved_flows() missing 1 required positional argument: 'dt'"]
+REASON: GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/doc_claims.py rc=1: FAIL every options field the docs name is a label the forms render  [["configuration.md 'Heating system and heat storage': Temperature after the wood/heat-pump mixing valve (optional)"]]
 VERDICT: INCOMPLETE
