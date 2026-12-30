@@ -138,7 +138,8 @@ class SolvePipeline:
                 reason = "solve_failed"
         finally:
             gate = self.reads.gate()
-            rerun = solve_gate.end_solve(gate, self.reads.mode())
+            solve_gate.end_solve(gate, self.reads.mode())
+            rerun = solve_gate.take_rerun(gate)
             if not self.reads.released():
                 self.effects.announce()
         if not self.reads.released():
