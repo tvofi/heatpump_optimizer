@@ -1,0 +1,400 @@
+  ok   CAP5_document_write_captured_at_load: the plant changes the text
+  ok   CAP6_create_element_captured_at_load: anchor occurs once in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+  ok   CAP6_create_element_captured_at_load: the plant changes the text
+  ok   CAP6_create_element_captured_at_load: anchor occurs once in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+  ok   CAP6_create_element_captured_at_load: the plant changes the text
+  ok   CAP7_custom_event_captured_at_load: anchor occurs once in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+  ok   CAP7_custom_event_captured_at_load: the plant changes the text
+  ok   CAP7_custom_event_captured_at_load: anchor occurs once in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+  ok   CAP7_custom_event_captured_at_load: the plant changes the text
+  ok   CAP8_set_timeout_captured_at_load: anchor occurs once in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+  ok   CAP8_set_timeout_captured_at_load: the plant changes the text
+  ok   CAP8_set_timeout_captured_at_load: anchor occurs once in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+  ok   CAP8_set_timeout_captured_at_load: the plant changes the text
+  ok   CAP9_add_event_listener_captured_at_load: anchor occurs once in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+  ok   CAP9_add_event_listener_captured_at_load: the plant changes the text
+  ok   CAP9_add_event_listener_captured_at_load: anchor occurs once in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+  ok   CAP9_add_event_listener_captured_at_load: the plant changes the text
+  ok   CAP10_navigation_captured_at_load: anchor occurs once in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+  ok   CAP10_navigation_captured_at_load: the plant changes the text
+  ok   CAP10_navigation_captured_at_load: anchor occurs once in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+  ok   CAP10_navigation_captured_at_load: the plant changes the text
+  ok   CAP11_history_interface_captured_at_load: anchor occurs once in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+  ok   CAP11_history_interface_captured_at_load: the plant changes the text
+  ok   CAP11_history_interface_captured_at_load: anchor occurs once in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+  ok   CAP11_history_interface_captured_at_load: the plant changes the text
+  ok   CAP12_location_descriptor_captured_at_load: anchor occurs once in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+  ok   CAP12_location_descriptor_captured_at_load: the plant changes the text
+  ok   CAP12_location_descriptor_captured_at_load: anchor occurs once in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+  ok   CAP12_location_descriptor_captured_at_load: the plant changes the text
+  ok   CAP13_window_alias_captured_at_load: anchor occurs once in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+  ok   CAP13_window_alias_captured_at_load: the plant changes the text
+  ok   CAP13_window_alias_captured_at_load: anchor occurs once in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+  ok   CAP13_window_alias_captured_at_load: the plant changes the text
+  ok   TMX_history_back_eighty_timeouts_deep: anchor occurs once in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+  ok   TMX_history_back_eighty_timeouts_deep: the plant changes the text
+  ok   Y1_runtime_name_on_unresolved_selector_residual: anchor occurs once in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+  ok   Y1_runtime_name_on_unresolved_selector_residual: the plant changes the text
+  ok   Y1_runtime_name_on_unresolved_selector_residual: anchor occurs once in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+  ok   Y1_runtime_name_on_unresolved_selector_residual: the plant changes the text
+  ok   W1_guarded_unbound_global: anchor occurs once in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+  ok   W1_guarded_unbound_global: the plant changes the text
+  ok   W2_history_go_built: anchor occurs once in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+  ok   W2_history_go_built: the plant changes the text
+  ok   W3_unicode_global: anchor occurs once in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+  ok   W3_unicode_global: the plant changes the text
+  ok   X1_fixture_drops_feedback_row: anchor occurs once in tests/card.mjs
+  ok   X1_fixture_drops_feedback_row: the plant changes the text
+  ok   X1K5b_fixture_line_is_what_closes_K5b: anchor occurs once in tests/card.mjs
+  ok   X1K5b_fixture_line_is_what_closes_K5b: the plant changes the text
+  ok   X1K5b_fixture_line_is_what_closes_K5b: anchor occurs once in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+  ok   X1K5b_fixture_line_is_what_closes_K5b: the plant changes the text
+  ok   X2_card_gains_an_act_branch: anchor occurs once in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+  ok   X2_card_gains_an_act_branch: the plant changes the text
+  ok   X3_anchors_drop_action: anchor occurs once in tests/card.mjs
+  ok   X3_anchors_drop_action: the plant changes the text
+  ok   X3K2b_anchors_line_is_what_closes_K2b: anchor occurs once in tests/card.mjs
+  ok   X3K2b_anchors_line_is_what_closes_K2b: the plant changes the text
+  ok   X3K2b_anchors_line_is_what_closes_K2b: anchor occurs once in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+  ok   X3K2b_anchors_line_is_what_closes_K2b: the plant changes the text
+  ok   X4_recordEvent_disabled: anchor occurs once in tests/card.mjs
+  ok   X4_recordEvent_disabled: the plant changes the text
+  ok   X4K3t_recordEvent_line_is_what_closes_K3t: anchor occurs once in tests/card.mjs
+  ok   X4K3t_recordEvent_line_is_what_closes_K3t: the plant changes the text
+  ok   X4K3t_recordEvent_line_is_what_closes_K3t: anchor occurs once in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+  ok   X4K3t_recordEvent_line_is_what_closes_K3t: the plant changes the text
+  ok   X5_watch_swallows: anchor occurs once in tests/card.mjs
+  ok   X5_watch_swallows: the plant changes the text
+  ok   X5W1_watch_line_is_what_closes_W1: anchor occurs once in tests/card.mjs
+  ok   X5W1_watch_line_is_what_closes_W1: the plant changes the text
+  ok   X5W1_watch_line_is_what_closes_W1: anchor occurs once in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+  ok   X5W1_watch_line_is_what_closes_W1: the plant changes the text
+  ok   X6_surface_drops_the_open_name: anchor occurs once in tests/card.mjs
+  ok   X6_surface_drops_the_open_name: the plant changes the text
+  ok   X6Z_surface_member_is_what_closes_Z: anchor occurs once in tests/card.mjs
+  ok   X6Z_surface_member_is_what_closes_Z: the plant changes the text
+  ok   X6Z_surface_member_is_what_closes_Z: anchor occurs once in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+  ok   X6Z_surface_member_is_what_closes_Z: the plant changes the text
+  ok   X6Z2_surface_member_is_what_closes_Z2: anchor occurs once in tests/card.mjs
+  ok   X6Z2_surface_member_is_what_closes_Z2: the plant changes the text
+  ok   X6Z2_surface_member_is_what_closes_Z2: anchor occurs once in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+  ok   X6Z2_surface_member_is_what_closes_Z2: the plant changes the text
+  ok   X9_reach_enumerates_call_sites_not_names: anchor occurs once in tests/card.mjs
+  ok   X9_reach_enumerates_call_sites_not_names: the plant changes the text
+  ok   X9Z3_reach_line_is_what_closes_Z3: anchor occurs once in tests/card.mjs
+  ok   X9Z3_reach_line_is_what_closes_Z3: the plant changes the text
+  ok   X9Z3_reach_line_is_what_closes_Z3: anchor occurs once in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+  ok   X9Z3_reach_line_is_what_closes_Z3: the plant changes the text
+  ok   X7_sink_drops_navigation: anchor occurs once in tests/card.mjs
+  ok   X7_sink_drops_navigation: the plant changes the text
+  ok   X7K1b_surface_member_names_the_primitive_K1b: anchor occurs once in tests/card.mjs
+  ok   X7K1b_surface_member_names_the_primitive_K1b: the plant changes the text
+  ok   X7K1b_surface_member_names_the_primitive_K1b: anchor occurs once in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+  ok   X7K1b_surface_member_names_the_primitive_K1b: the plant changes the text
+  ok   X8_ascii_grammar: anchor occurs once in tests/card.mjs
+  ok   X8_ascii_grammar: the plant changes the text
+  ok   X8W3_grammar_line_is_what_closes_W3: anchor occurs once in tests/card.mjs
+  ok   X8W3_grammar_line_is_what_closes_W3: the plant changes the text
+  ok   X8W3_grammar_line_is_what_closes_W3: anchor occurs once in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+  ok   X8W3_grammar_line_is_what_closes_W3: the plant changes the text
+  ok   X14_read_shadow_root_only: anchor occurs once in tests/card.mjs
+  ok   X14_read_shadow_root_only: the plant changes the text
+  ok   X14RD9_document_read_is_what_closes_RD9: anchor occurs once in tests/card.mjs
+  ok   X14RD9_document_read_is_what_closes_RD9: the plant changes the text
+  ok   X14RD9_document_read_is_what_closes_RD9: anchor occurs once in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+  ok   X14RD9_document_read_is_what_closes_RD9: the plant changes the text
+  ok   X16RD4_made_tracking_also_closes_RD4: anchor occurs once in tests/card.mjs
+  ok   X16RD4_made_tracking_also_closes_RD4: the plant changes the text
+  ok   X16RD4_made_tracking_also_closes_RD4: anchor occurs once in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+  ok   X16RD4_made_tracking_also_closes_RD4: the plant changes the text
+  ok   X15_no_handler_drive: anchor occurs once in tests/card.mjs
+  ok   X15_no_handler_drive: the plant changes the text
+  ok   X15RV1_handler_drive_is_what_closes_RV1: anchor occurs once in tests/card.mjs
+  ok   X15RV1_handler_drive_is_what_closes_RV1: the plant changes the text
+  ok   X15RV1_handler_drive_is_what_closes_RV1: anchor occurs once in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+  ok   X15RV1_handler_drive_is_what_closes_RV1: the plant changes the text
+  ok   X16_made_untracked: anchor occurs once in tests/card.mjs
+  ok   X16_made_untracked: the plant changes the text
+  ok   X16RD7_made_tracking_is_what_closes_RD7: anchor occurs once in tests/card.mjs
+  ok   X16RD7_made_tracking_is_what_closes_RD7: the plant changes the text
+  ok   X16RD7_made_tracking_is_what_closes_RD7: anchor occurs once in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+  ok   X16RD7_made_tracking_is_what_closes_RD7: the plant changes the text
+  ok   X17_no_variants: anchor occurs once in tests/card.mjs
+  ok   X17_no_variants: the plant changes the text
+  ok   X18_selector_engine_unshimmed: anchor occurs once in tests/card.mjs
+  ok   X18_selector_engine_unshimmed: the plant changes the text
+  ok   X19_no_set_attribute_ns: anchor occurs once in tests/card.mjs
+  ok   X19_no_set_attribute_ns: the plant changes the text
+  ok   X19V12_set_attribute_ns_is_what_closes_V12: anchor occurs once in tests/card.mjs
+  ok   X19V12_set_attribute_ns_is_what_closes_V12: the plant changes the text
+  ok   X19V12_set_attribute_ns_is_what_closes_V12: anchor occurs once in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+  ok   X19V12_set_attribute_ns_is_what_closes_V12: the plant changes the text
+  ok   X20_no_alt_drive: anchor occurs once in tests/card.mjs
+  ok   X20_no_alt_drive: the plant changes the text
+  ok   X20AL1_alt_drive_is_what_closes_AL1: anchor occurs once in tests/card.mjs
+  ok   X20AL1_alt_drive_is_what_closes_AL1: the plant changes the text
+  ok   X20AL1_alt_drive_is_what_closes_AL1: anchor occurs once in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+  ok   X20AL1_alt_drive_is_what_closes_AL1: the plant changes the text
+  ok   X21_no_key_drive: anchor occurs once in tests/card.mjs
+  ok   X21_no_key_drive: the plant changes the text
+  ok   X21KD1_key_drive_is_what_closes_KD1: anchor occurs once in tests/card.mjs
+  ok   X21KD1_key_drive_is_what_closes_KD1: the plant changes the text
+  ok   X21KD1_key_drive_is_what_closes_KD1: anchor occurs once in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+  ok   X21KD1_key_drive_is_what_closes_KD1: the plant changes the text
+  ok   X22_own_target_only: anchor occurs once in tests/card.mjs
+  ok   X22_own_target_only: the plant changes the text
+  ok   X22RV1_targets_are_what_close_RV1: anchor occurs once in tests/card.mjs
+  ok   X22RV1_targets_are_what_close_RV1: the plant changes the text
+  ok   X22RV1_targets_are_what_close_RV1: anchor occurs once in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+  ok   X22RV1_targets_are_what_close_RV1: the plant changes the text
+  ok   X23_no_follow_through: anchor occurs once in tests/card.mjs
+  ok   X23_no_follow_through: the plant changes the text
+  ok   X23FT1_follow_through_is_what_closes_FT1: anchor occurs once in tests/card.mjs
+  ok   X23FT1_follow_through_is_what_closes_FT1: the plant changes the text
+  ok   X23FT1_follow_through_is_what_closes_FT1: anchor occurs once in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+  ok   X23FT1_follow_through_is_what_closes_FT1: the plant changes the text
+  ok   X24_inline_check_off: anchor occurs once in tests/card.mjs
+  ok   X24_inline_check_off: the plant changes the text
+  ok   X24ON1_inline_check_is_what_closes_ON1: anchor occurs once in tests/card.mjs
+  ok   X24ON1_inline_check_is_what_closes_ON1: the plant changes the text
+  ok   X24ON1_inline_check_is_what_closes_ON1: anchor occurs once in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+  ok   X24ON1_inline_check_is_what_closes_ON1: the plant changes the text
+  ok   X25_reach_counts_driven_sites_only: anchor occurs once in tests/card.mjs
+  ok   X25_reach_counts_driven_sites_only: the plant changes the text
+  ok   X25UL1_reach_line_is_what_closes_UL1: anchor occurs once in tests/card.mjs
+  ok   X25UL1_reach_line_is_what_closes_UL1: the plant changes the text
+  ok   X25UL1_reach_line_is_what_closes_UL1: anchor occurs once in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+  ok   X25UL1_reach_line_is_what_closes_UL1: the plant changes the text
+  ok   X26_location_records_href_only: anchor occurs once in tests/card.mjs
+  ok   X26_location_records_href_only: the plant changes the text
+  ok   X26OWN2_member_trap_is_what_closes_OWN2: anchor occurs once in tests/card.mjs
+  ok   X26OWN2_member_trap_is_what_closes_OWN2: the plant changes the text
+  ok   X26OWN2_member_trap_is_what_closes_OWN2: anchor occurs once in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+  ok   X26OWN2_member_trap_is_what_closes_OWN2: the plant changes the text
+  ok   X27_no_refresh_read: anchor occurs once in tests/card.mjs
+  ok   X27_no_refresh_read: the plant changes the text
+  ok   X27OWN1_refresh_read_is_what_closes_OWN1: anchor occurs once in tests/card.mjs
+  ok   X27OWN1_refresh_read_is_what_closes_OWN1: the plant changes the text
+  ok   X27OWN1_refresh_read_is_what_closes_OWN1: anchor occurs once in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+  ok   X27OWN1_refresh_read_is_what_closes_OWN1: the plant changes the text
+  ok   X28_no_markup_read: anchor occurs once in tests/card.mjs
+  ok   X28_no_markup_read: the plant changes the text
+  ok   X28UQ1_markup_read_is_what_closes_UQ1: anchor occurs once in tests/card.mjs
+  ok   X28UQ1_markup_read_is_what_closes_UQ1: the plant changes the text
+  ok   X28UQ1_markup_read_is_what_closes_UQ1: anchor occurs once in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+  ok   X28UQ1_markup_read_is_what_closes_UQ1: the plant changes the text
+  ok   X29_document_location_inert: anchor occurs once in tests/card.mjs
+  ok   X29_document_location_inert: the plant changes the text
+  ok   X29LD1_document_location_is_what_closes_LD1: anchor occurs once in tests/card.mjs
+  ok   X29LD1_document_location_is_what_closes_LD1: the plant changes the text
+  ok   X29LD1_document_location_is_what_closes_LD1: anchor occurs once in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+  ok   X29LD1_document_location_is_what_closes_LD1: the plant changes the text
+  ok   X30_no_settle: anchor occurs once in tests/card.mjs
+  ok   X30_no_settle: the plant changes the text
+  ok   X30TM1_settle_is_what_closes_TM1: anchor occurs once in tests/card.mjs
+  ok   X30TM1_settle_is_what_closes_TM1: the plant changes the text
+  ok   X30TM1_settle_is_what_closes_TM1: anchor occurs once in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+  ok   X30TM1_settle_is_what_closes_TM1: the plant changes the text
+  ok   X31_no_window_aliases: anchor occurs once in tests/card.mjs
+  ok   X31_no_window_aliases: the plant changes the text
+  ok   X31LT1_aliases_are_what_close_LT1: anchor occurs once in tests/card.mjs
+  ok   X31LT1_aliases_are_what_close_LT1: the plant changes the text
+  ok   X31LT1_aliases_are_what_close_LT1: anchor occurs once in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+  ok   X31LT1_aliases_are_what_close_LT1: the plant changes the text
+  ok   X31LT2_aliases_are_what_close_LT2: anchor occurs once in tests/card.mjs
+  ok   X31LT2_aliases_are_what_close_LT2: the plant changes the text
+  ok   X31LT2_aliases_are_what_close_LT2: anchor occurs once in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+  ok   X31LT2_aliases_are_what_close_LT2: the plant changes the text
+  ok   X32_history_interface_inert: anchor occurs once in tests/card.mjs
+  ok   X32_history_interface_inert: the plant changes the text
+  ok   X32IH1_interface_is_what_closes_IH1: anchor occurs once in tests/card.mjs
+  ok   X32IH1_interface_is_what_closes_IH1: the plant changes the text
+  ok   X32IH1_interface_is_what_closes_IH1: anchor occurs once in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+  ok   X32IH1_interface_is_what_closes_IH1: the plant changes the text
+  ok   X33_document_write_inert: anchor occurs once in tests/card.mjs
+  ok   X33_document_write_inert: the plant changes the text
+  ok   X33DW1_write_recorder_is_what_closes_DW1: anchor occurs once in tests/card.mjs
+  ok   X33DW1_write_recorder_is_what_closes_DW1: the plant changes the text
+  ok   X33DW1_write_recorder_is_what_closes_DW1: anchor occurs once in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+  ok   X33DW1_write_recorder_is_what_closes_DW1: the plant changes the text
+  ok   X34_card_loads_before_the_surface: anchor occurs once in tests/card.mjs
+  ok   X34_card_loads_before_the_surface: the plant changes the text
+  ok   X34_card_loads_before_the_surface: anchor occurs once in tests/card.mjs
+  ok   X34_card_loads_before_the_surface: the plant changes the text
+  ok   X34CAP4_load_order_is_what_closes_REV_CAP4: anchor occurs once in tests/card.mjs
+  ok   X34CAP4_load_order_is_what_closes_REV_CAP4: the plant changes the text
+  ok   X34CAP4_load_order_is_what_closes_REV_CAP4: anchor occurs once in tests/card.mjs
+  ok   X34CAP4_load_order_is_what_closes_REV_CAP4: the plant changes the text
+  ok   X34CAP4_load_order_is_what_closes_REV_CAP4: anchor occurs once in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+  ok   X34CAP4_load_order_is_what_closes_REV_CAP4: the plant changes the text
+  ok   X34CAP4_load_order_is_what_closes_REV_CAP4: anchor occurs once in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+  ok   X34CAP4_load_order_is_what_closes_REV_CAP4: the plant changes the text
+  ok   X35_settle_cap_drops_silently: anchor occurs once in tests/card.mjs
+  ok   X35_settle_cap_drops_silently: the plant changes the text
+  ok   X35TMX_cap_refusal_is_what_closes_TMX: anchor occurs once in tests/card.mjs
+  ok   X35TMX_cap_refusal_is_what_closes_TMX: the plant changes the text
+  ok   X35TMX_cap_refusal_is_what_closes_TMX: anchor occurs once in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+  ok   X35TMX_cap_refusal_is_what_closes_TMX: the plant changes the text
+  ok   X36_no_xlink_read: anchor occurs once in tests/card.mjs
+  ok   X36_no_xlink_read: the plant changes the text
+  ok   X36_no_xlink_read: anchor occurs once in tests/card.mjs
+  ok   X36_no_xlink_read: the plant changes the text
+  ok   X36XL1_xlink_read_is_what_closes_REV_XL1: anchor occurs once in tests/card.mjs
+  ok   X36XL1_xlink_read_is_what_closes_REV_XL1: the plant changes the text
+  ok   X36XL1_xlink_read_is_what_closes_REV_XL1: anchor occurs once in tests/card.mjs
+  ok   X36XL1_xlink_read_is_what_closes_REV_XL1: the plant changes the text
+  ok   X36XL1_xlink_read_is_what_closes_REV_XL1: anchor occurs once in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+  ok   X36XL1_xlink_read_is_what_closes_REV_XL1: the plant changes the text
+  ok   X16CAP6_made_hook_is_what_closes_CAP6: anchor occurs once in tests/card.mjs
+  ok   X16CAP6_made_hook_is_what_closes_CAP6: the plant changes the text
+  ok   X16CAP6_made_hook_is_what_closes_CAP6: anchor occurs once in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+  ok   X16CAP6_made_hook_is_what_closes_CAP6: the plant changes the text
+  ok   X16CAP6_made_hook_is_what_closes_CAP6: anchor occurs once in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+  ok   X16CAP6_made_hook_is_what_closes_CAP6: the plant changes the text
+  ok   X30CAP8_timer_hook_is_what_closes_CAP8: anchor occurs once in tests/card.mjs
+  ok   X30CAP8_timer_hook_is_what_closes_CAP8: the plant changes the text
+  ok   X30CAP8_timer_hook_is_what_closes_CAP8: anchor occurs once in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+  ok   X30CAP8_timer_hook_is_what_closes_CAP8: the plant changes the text
+  ok   X30CAP8_timer_hook_is_what_closes_CAP8: anchor occurs once in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+  ok   X30CAP8_timer_hook_is_what_closes_CAP8: the plant changes the text
+  ok   X33CAP5_write_recorder_is_what_closes_CAP5: anchor occurs once in tests/card.mjs
+  ok   X33CAP5_write_recorder_is_what_closes_CAP5: the plant changes the text
+  ok   X33CAP5_write_recorder_is_what_closes_CAP5: anchor occurs once in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+  ok   X33CAP5_write_recorder_is_what_closes_CAP5: the plant changes the text
+  ok   X33CAP5_write_recorder_is_what_closes_CAP5: anchor occurs once in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+  ok   X33CAP5_write_recorder_is_what_closes_CAP5: the plant changes the text
+  ok   every GREEN name is a plant
+  ok   every X_CLOSES_RED name is a plant
+  ok   RD8 is no longer in GREEN
+  ok   every paired X plant matches X_CLOSES_PAT ([])
+  ok   exit rows: a stale anchor
+  ok   exit rows: a survivor
+  ok   exit rows: a crash without FAIL
+  ok   exit rows: a clean kill
+  ok   exit rows: a green control staying green
+  ok   exit rows: a green control turning red
+  ok   exit rows: a stale green control
+  ok   exit rows: RD8 turning red
+  ok   exit rows: RD8 staying green
+  ok   exit rows: a standalone X plant left green
+  ok   exit rows: a standalone X plant turning red
+  ok   exit rows: a standalone X plant crashing
+  ok   exit rows: a paired closing X plant going green
+  ok   exit rows: a paired closing X plant staying red
+  ok   exit rows: a paired closing X plant ERR
+  ok   exit rows: X31LT1 staying red as documented
+  ok   exit rows: X31LT1 unexpectedly green
+  ok   run(): the unplanted run is green, a plant is killed with its FAIL, a stale anchor is ERR
+  ok   run(): the file is restored
+  ok   modified(): answers with git's status text
+  ok   main(): the restore guard is armed over every planted file before a plant, and only then
+  ok   main(): clean kill exits 0
+  ok   main(): survivor exits 1
+  ok   main(): null green exits 0
+  ok   main(): null red exits 1
+  ok   main(): unknown exits 2
+  ok   main(): dirty exits refusing
+  ok   main(): unplanted red exits 2
+r10_deeplink_mutants self-test: 626 checks, 0 failed
+  ok   merge_pr_head_moved: anchor unique in tools/audit/seat/merge_pr.sh
+  ok   merge_pr_head_moved: mutant differs
+  ok   fold_wrong_round: anchor unique in tools/audit/fold_ledger.py
+  ok   fold_wrong_round: mutant differs
+  ok   fold_wrong_round: mutated python parses
+  ok   fold_missing_nearest: anchor unique in tools/audit/fold_ledger.py
+  ok   fold_missing_nearest: mutant differs
+  ok   fold_missing_nearest: mutated python parses
+  ok   fold_empty_mechanism: anchor unique in tools/audit/fold_ledger.py
+  ok   fold_empty_mechanism: mutant differs
+  ok   fold_empty_mechanism: mutated python parses
+  ok   fold_sweep_unknown_class: anchor unique in tools/audit/fold_ledger.py
+  ok   fold_sweep_unknown_class: mutant differs
+  ok   fold_sweep_unknown_class: mutated python parses
+  ok   fold_missing_beyond_finding: anchor unique in tools/audit/fold_ledger.py
+  ok   fold_missing_beyond_finding: mutant differs
+  ok   fold_missing_beyond_finding: mutated python parses
+  ok   fold_inline_unresolved_ref: anchor unique in tools/audit/fold_ledger.py
+  ok   fold_inline_unresolved_ref: mutant differs
+  ok   fold_inline_unresolved_ref: mutated python parses
+  ok   fold_class_enum_missing: anchor unique in tools/audit/fold_ledger.py
+  ok   fold_class_enum_missing: mutant differs
+  ok   fold_class_enum_missing: mutated python parses
+  ok   fold_class_enum_bad_char: anchor unique in tools/audit/fold_ledger.py
+  ok   fold_class_enum_bad_char: mutant differs
+  ok   fold_class_enum_bad_char: mutated python parses
+  ok   dispatch_brief_unread_prompt: anchor unique in tools/audit/seat/agy_dispatch_brief.py
+  ok   dispatch_brief_unread_prompt: mutant differs
+  ok   dispatch_brief_unread_prompt: mutated python parses
+  ok   compact_done_missing_corpus: anchor unique in tools/audit/seat/agy_compact_done.sh
+  ok   compact_done_missing_corpus: mutant differs
+  ok   compact_done_missing_hooks: anchor unique in tools/audit/seat/agy_compact_done.sh
+  ok   compact_done_missing_hooks: mutant differs
+  ok   compact_done_dead_daemon: anchor unique in tools/audit/seat/agy_compact_done.sh
+  ok   compact_done_dead_daemon: mutant differs
+  ok   ci_pause_skip_fork: anchor unique in tools/audit/seat/ci_pause.py
+  ok   ci_pause_skip_fork: mutant differs
+  ok   ci_pause_skip_fork: mutated python parses
+  ok   ci_pause_unreadable_comments: anchor unique in tools/audit/seat/ci_pause.py
+  ok   ci_pause_unreadable_comments: mutant differs
+  ok   ci_pause_unreadable_comments: mutated python parses
+  ok   ci_probe_push_unreadable: anchor unique in tools/audit/seat/ci_probe.py
+  ok   ci_probe_push_unreadable: mutant differs
+  ok   ci_probe_push_unreadable: mutated python parses
+  ok   ci_probe_push_failed: anchor unique in tools/audit/seat/ci_probe.py
+  ok   ci_probe_push_failed: mutant differs
+  ok   ci_probe_push_failed: mutated python parses
+  ok   ci_probe_dispatch_bad_workflow: anchor unique in tools/audit/seat/ci_probe.py
+  ok   ci_probe_dispatch_bad_workflow: mutant differs
+  ok   ci_probe_dispatch_bad_workflow: mutated python parses
+  ok   ci_probe_bad_f_flag: anchor unique in tools/audit/seat/ci_probe.py
+  ok   ci_probe_bad_f_flag: mutant differs
+  ok   ci_probe_bad_f_flag: mutated python parses
+  ok   cloud_dispatch_unknown_model: anchor unique in tools/audit/seat/agy_cloud_dispatch.py
+  ok   cloud_dispatch_unknown_model: mutant differs
+  ok   cloud_dispatch_unknown_model: mutated python parses
+  ok   cloud_dispatch_reviewer_no_pr: anchor unique in tools/audit/seat/agy_cloud_dispatch.py
+  ok   cloud_dispatch_reviewer_no_pr: mutant differs
+  ok   cloud_dispatch_reviewer_no_pr: mutated python parses
+  ok   cloud_dispatch_cirunner_bad_args: anchor unique in tools/audit/seat/agy_cloud_dispatch.py
+  ok   cloud_dispatch_cirunner_bad_args: mutant differs
+  ok   cloud_dispatch_cirunner_bad_args: mutated python parses
+  ok   cloud_dispatch_unknown_role: anchor unique in tools/audit/seat/agy_cloud_dispatch.py
+  ok   cloud_dispatch_unknown_role: mutant differs
+  ok   cloud_dispatch_unknown_role: mutated python parses
+  ok   cloud_dispatch_empty_cid: anchor unique in tools/audit/seat/agy_cloud_dispatch.py
+  ok   cloud_dispatch_empty_cid: mutant differs
+  ok   cloud_dispatch_empty_cid: mutated python parses
+  ok   cloud_dispatch_no_repo_dir: anchor unique in tools/audit/seat/agy_cloud_dispatch.py
+  ok   cloud_dispatch_no_repo_dir: mutant differs
+  ok   cloud_dispatch_no_repo_dir: mutated python parses
+  ok   cloud_dispatch_bad_id: anchor unique in tools/audit/seat/agy_cloud_dispatch.py
+  ok   cloud_dispatch_bad_id: mutant differs
+  ok   cloud_dispatch_bad_id: mutated python parses
+  ok   text_ledger_plant_refusal: anchor unique in tools/audit/text_ledger.py
+  ok   text_ledger_plant_refusal: mutant differs
+  ok   text_ledger_plant_refusal: mutated python parses
+  ok   text_ledger_short_row: anchor unique in tools/audit/text_ledger.py
+  ok   text_ledger_short_row: mutant differs
+  ok   text_ledger_short_row: mutated python parses
+  ok   text_ledger_noclaim_verdict: anchor unique in tools/audit/text_ledger.py
+  ok   text_ledger_noclaim_verdict: mutant differs
+  ok   text_ledger_noclaim_verdict: mutated python parses
+  ok   text_ledger_unknown_kind: anchor unique in tools/audit/text_ledger.py
+  ok   text_ledger_unknown_kind: mutant differs
+  ok   text_ledger_unknown_kind: mutated python parses
+  ok   plan_audit_ablate: anchor unique in tools/audit/seat/plan_audit.py
+  ok   plan_audit_ablate: mutant differs
+  ok   plan_audit_ablate: mutated python parses
+  ok   plan_audit_stale_fork: anchor unique in tools/audit/seat/plan_audit.py
+  ok   plan_audit_stale_fork: mutant differs
+  ok   plan_audit_stale_fork: mutated python parses
+  ok   plan_audit_instrument_mismatch: anchor unique in tools/audit/seat/plan_audit.py
+  ok   plan_audit_instrument_mismatch: mutant differs
+  ok   plan_audit_instrument_mismatch: mutated python parses
+  ok   worktree_gc_class_c_unpushed: anchor unique in tools/audit/worktree_gc.sh
+  ok   worktree_gc_class_c_unpushed: mutant differs
+  ok   scorecard_window_cancel: anchor unique in tools/audit/seat/scorecard.py
+  ok   scorecard_window_cancel: mutant differs
+  ok   scorecard_window_cancel: mutated python parses
+  ok   mutant_guard: no defects on self
+selftest_mutants self-test: 103 checks, 0 failed

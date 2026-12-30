@@ -7,12 +7,12 @@ tree=de1de4e972fd0611fcc6f3380b2c07eab4cb7ad8
 
 prep rc=0 (0 s, logs/000.log)
 self-test launch rc=0 (0 s, logs/001.log)
-self-test beatd: NOT RUN to its end yet: running for 6 min, last line: no output yet
-self-test dev-controls: NOT RUN
-self-test seat-controls: NOT RUN
-self-test mutant-driver-anchors: NOT RUN
-self-test selftest-scope: NOT RUN
-self-test selftest-scope-mutants: NOT RUN
+self-test beatd rc=0 (385 s, logs/002.log)
+self-test dev-controls rc=0 (0 s, logs/003.log)
+self-test seat-controls rc=0 (3 s, logs/004.log)
+self-test mutant-driver-anchors rc=0 (2 s, logs/005.log)
+self-test selftest-scope rc=0 (15 s, logs/006.log)
+self-test selftest-scope-mutants rc=0 (126 s, logs/007.log)
 self-test unread: NOT RUN
 
 NOTE the plan names no closures, no coverage, no stress, no mutation: ask another record or GitHub for these
