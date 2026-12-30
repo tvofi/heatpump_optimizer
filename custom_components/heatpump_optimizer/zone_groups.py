@@ -365,14 +365,12 @@ def in_house(groups: tuple[ZoneGroupSpec, ...], p: ThermalParameters) -> tuple[Z
     pairs = {(a.group_id, b.group_id): a.area_share * b.area_share for a, b in combinations(groups, 2)}
     total = sum(pairs.values())
 
-    def slab(group: ZoneGroupSpec, whole: float) -> float:
-        return whole * (group.area_share / slab_area) if group.emitter_kind == "slab" else 0.0
-
-    slabs = [one for one in floor_slabs(p) if one is not None]
-    whole_mass, whole_transfer = sum(one.mass for one in slabs), sum(one.transfer for one in slabs)
+    slabs = tuple(filter(None, floor_slabs(p)))
+    w_mass, w_xfer = (sum(one.mass for one in slabs) / slab_area, sum(one.transfer for one in slabs) / slab_area) if slab_area else (0.0, 0.0)
     return tuple(replace(
         group, thermal_mass_kwh_per_k=air * group.area_share / area,
-        slab_mass_kwh_per_k=slab(group, whole_mass), slab_transfer_kw_per_k=slab(group, whole_transfer),
+        slab_mass_kwh_per_k=w_mass * group.area_share * (group.emitter_kind == "slab"),
+        slab_transfer_kw_per_k=w_xfer * group.area_share * (group.emitter_kind == "slab"),
         adjacency=tuple((b, p.inter_zone_transfer * weight / total) for (a, b), weight in pairs.items() if a == group.group_id),
     ) for group in groups)
 

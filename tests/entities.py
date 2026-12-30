@@ -4141,11 +4141,14 @@ def _p2_registry(sources):
              match=_p2_match_node(
                  (ast.Call,), r"^worker\.wait\(",
                  lambda n: getattr(n.func, "attr", None) == "wait"),
-             owners=["coordinator.py::_reap_killed"], dispositions={
+             owners=["worker_pipe.py::reap_killed"], dispositions={
                  "coordinator.py::_shutdown_process_pool":
                      "the stop's own reap, outside the lock: terminate's bounded "
                      "wait, and at interpreter exit #533's kill and timeout-less "
-                     "wait, when no peer's solve is left to wait"}),
+                     "wait, when no peer's solve is left to wait",
+                 "worker_pipe.py::broken":
+                     "bounded wait (_ENDING_S) to read an already-ending worker's "
+                     "exit code (-SIGKILL) immediately before reap_killed"}),
         # D1-s5-01: a state's age. inputs.state_stamp owns the stamp rule
         # (last_reported first, #775); age_of re-derived it.
         dict(fact="state_age", finding="D1-s5-01",
@@ -4185,6 +4188,10 @@ def _p2_registry(sources):
                      "VALUE changed, where heat_energy.ModeDwell splits a span; "
                      "state_stamp answers when the entity was last heard from, "
                      "which a re-reported 'heat' resets",
+                 # R12-OWNER-ASSISTANT-GUIDE: recorder row timestamps placed on a historical grid, never a live age.
+                 "setup_history.py::_steps":
+                     "reads recorded states' last_updated timestamps to place each row "
+                     "on the historical grid via np.searchsorted; no live state age is decided",
                  # #2271: the replay half copies the recorder's rows, as the
                  # export copies them out of SQLite; no age is decided there.
                  "debugger.py::_since":
@@ -4563,6 +4570,13 @@ def _p2_registry(sources):
                      "publishes the spec text and the per-window stats; no instant",
                  "coordinator.py::HeatPumpOptimizerCoordinator.configured_dhw_windows":
                      "formats the configured spec for display; no instant",
+                 # R12-OWNER-ASSISTANT-GUIDE: presence check and change-key repr; no instant is tested.
+                 "setup_history.py::_hours_known":
+                     "checks whether a flat every-day schedule is entered at all before "
+                     "_asked calls windows_in_force; no instant is tested",
+                 "setup_history.py::_evidence":
+                     "formats the schedule tuple into repr(...) as a change key on "
+                     "Evidence.schedule; no instant is tested",
                  "published_plan.py::_resolved_windows":
                      "formats the resolved day spec for the card; no instant",
              }),
@@ -5313,6 +5327,10 @@ _FW_DISPOSITIONS = {
         "publishes the spec text; no instant",
     "coordinator.py::HeatPumpOptimizerCoordinator._dhw_view -> labels_for":
         "publishes the per-window stats; no instant",
+    "setup_history.py::_hours_known -> <UnaryOp>":
+        "whether a flat every-day schedule is entered at all; no instant",
+    "setup_history.py::_evidence -> <Tuple>":
+        "repr change key on Evidence.schedule; no instant",
     "coordinator.py::HeatPumpOptimizerCoordinator.configured_dhw_windows -> format_windows":
         "formats the configured spec for display; no instant",
     "published_plan.py::_resolved_windows -> format_resolved_day_spec":
@@ -5776,6 +5794,12 @@ _EC_RESIDUAL = {
                    "the keys EntryConfig does not declare off the mapping ThermalParameters.from_config "
                    "hands it: the two emitter answers, the valve mode and the hybrid-source switch",
     "dhw_learning.py": "apply_dhw_param_edit reads CONF_DHW_COOLING_RATE off the set_thermal_params service call data",
+    "setup_history.py": "reads entry data/options keys off the config mapping handed in "
+                        "to build the historical Evidence snapshot",
+    "setup_page.py": "reads CONF_BUILDING_PRESET_ENABLED off the fresh merged mapping "
+                     "to render the apply confirmation note",
+    "zone_flow.py": "reads CONF_AFTER_SAVE, CONF_ROOM_TEMPERATURE_ENTITIES and "
+                    "CONF_ZONE_GROUPS off the live flow mapping during the editor draft",
     "settings_index.py": "learned_note checks options-page field keys against the learner display map",
     "dhw_schedule.py": "day_overrides_enabled also judges the options form's answers",
     "flow_meter.py": "read_heat_output_kw .gets the heat-counter and thermal-entity keys off "
@@ -7184,7 +7208,8 @@ R.check(
     "S2: the status sensor before the first refresh, and one whose data lacks its counts",
     (_cf_none.native_value, _cf_none.extra_state_attributes, _cf_thin.native_value) == ("not_run", {}, "not_run")
     and _cf_thin.extra_state_attributes == {
-        "solve_time_ms": 0, "prices_available": 0, "weather_forecast_available": 0,
+        "solve_time_ms": 0, "plan_shortened": False, "plan_shortened_refused": None,
+        "prices_available": 0, "weather_forecast_available": 0,
         "two_zone_enabled": False, "control_connected": False},
     f"{_cf_none.native_value!r} {_cf_none.extra_state_attributes!r} {_cf_thin.extra_state_attributes!r}",
 )
@@ -10866,7 +10891,7 @@ for _step in _leaf_steps:
     if not _sresult.get("menu_options"):
         _odd_outcomes.append(f"{_step}: menu without menu_options")
         continue
-    if _step in ("setup_overview", "factory_reset", "find_setting", "all_settings", "assistant"):
+    if _step in ("setup_overview", "setup_check", "zone_groups", "factory_reset", "find_setting", "all_settings", "assistant"):
         # The read-only pages: back to the menu with nothing written. The
         # overview, and the find and text pages (#4244), whose empty submit
         # returns the first menu. And the factory reset (R10-FACTORY-RESET):
@@ -12769,6 +12794,10 @@ def _collect_flow_form(flow_name, result):
 for step, schema in _option_pages.items():
     _collect_flow_form("options", {"step_id": step, "data_schema": schema})
 _collect_flow_form("options", _wood_on_form)
+for _extra_flow, _extra_step in (("config", "quick_setup"), ("options", "setup_check_apply"), ("options", "zone_group")):
+    _ebody = strings[_extra_flow]["step"].get(_extra_step) or {}
+    for _ek in _ebody.get("data") or ():
+        _flow_fields.add((_extra_flow, _extra_step, (), _ek))
 for _row in config_flow._OPTION_FIELDS:
     _row_keys = (
         list(_row.widget({})) if _row.default is config_flow._DYNAMIC else [_row.key]
@@ -16132,7 +16161,8 @@ _PUBLISHED_ATTRS: dict[str, frozenset[str]] = {
     }),
     "OptimizationScoreSensor": frozenset(),  # scores + price_tiles; #405
     "OptimizationStatusSensor": frozenset({
-        "control_connected", "prices_available", "solve_time_ms",
+        "control_connected", "plan_shortened", "plan_shortened_refused",
+        "prices_available", "solve_time_ms",
         "two_zone_enabled", "weather_forecast_available"
     }),
     "OptimizerEnableSwitch": frozenset({"mode", "optimization_status"}),
@@ -19025,7 +19055,7 @@ R.check(
 R.check(
     "an entry's setup defers the first solve to one entry background task, "
     "which Home Assistant cancels at unload",
-    _reg_entry.background_tasks == ["heatpump_optimizer_first_solve"],
+    _reg_entry.background_tasks == ["heatpump_optimizer_first_solve", "heatpump_optimizer_setup_check"],
     str(_reg_entry.background_tasks),
 )
 class _StartupHass(FakeHass):
@@ -19076,7 +19106,7 @@ async def _startup_setup():
             await asyncio.gather(*hass.running, return_exceptions=True)
 
     await ha_setup_entry(integration, hass, entry)
-    light = entry.runtime_data.data is not None and not hass.background[1:]
+    light = entry.runtime_data.data is not None and not [q for q in hass.background if q.rsplit(".", 1)[-1] in ("async_refresh", "_async_refresh", "_handle_timer_finish")] and hass.background == ["HeatPumpOptimizerCoordinator.async_request_refresh", "async_repairs"]
     await settle()
     coord, steps = entry.runtime_data, {}
     mark = len(hass.names)
@@ -49572,8 +49602,8 @@ _egb3_resolve = {
     "rooms.published(rooms.readings_of(self), rooms.lift_of(self))": ("rooms", "published"),
     "_plan_settings_view(ctx._opt_config)": ("coordinator", "_plan_settings_view"),
     "_slab_view(ctx._thermal_params, state)": ("coordinator", "_slab_view"),
-    "published_plan.unsolved_payload(self._current_action)": ("published_plan", "unsolved_payload"),
-    "published_plan.solved_payload(result, self._current_action, active=action_heating_channels(self._current_action), params=ctx._thermal_params, dt_hours=ctx._opt_config.dt_hours, dhw_accuracy=self._dhw_accuracy, cooling=cooling, source_field=hybrid_source.step_price_field(ctx._config, hybrid_source.flags_of(self), self.hass, entry_reader, dt_util.utcnow, cooling=cooling))": ("published_plan", "solved_payload"),
+    "published_plan.unsolved_payload(self._current_action, solve_gate.gate_for(self).refused)": ("published_plan", "unsolved_payload"),
+    "published_plan.solved_payload(result, self._current_action, active=action_heating_channels(self._current_action), params=ctx._thermal_params, refused=solve_gate.gate_for(self).refused, dt_hours=ctx._opt_config.dt_hours, dhw_accuracy=self._dhw_accuracy, cooling=cooling, source_field=hybrid_source.step_price_field(ctx._config, hybrid_source.flags_of(self), self.hass, entry_reader, dt_util.utcnow, cooling=cooling))": ("published_plan", "solved_payload"),
     # #3862: a producer that returns its owner's view whole (a listed source only).
     "extheat.view(self._external_heat, boost.extheat_block_ignored(self))": ("external_heat", "view"),
     # R11-OWNER-WOOD-COST-SAVING: the price the saving charges firewood at, on a wood house.
@@ -50840,8 +50870,10 @@ _R10_LOG_ALLOWED_BY_REASON = {
     "not reached per cycle: load, restore, migration, setup, frontend "
     "registration, a service call or shutdown": {
         ("__init__.py", "async_migrate_entry"): 3, ("accuracy.py", "from_dict"): 1,
-        # R12-NZONE-SCHEMA: one line per setup of an entry whose stored groups are refused.
-        ("entry_config.py", "warn_refused_zone_groups"): 1,
+        # R12-NZONE-SCHEMA: setup-only warnings for refused stored groups or reserved zone id.
+        ("entry_config.py", "warn_refused_zone_groups"): 2,
+        # R12-OWNER-ASSISTANT-GUIDE: setup-check recorder failure logged once per on-demand check.
+        ("setup_history.py", "async_check_inputs"): 1,
         ("defrost.py", "from_dict"): 1, ("ledger.py", "from_dict"): 1,
         ("price_model.py", "from_dict"): 1, ("price_model.py", "_stored_rows"): 1,
         ("price_model.py", "_in_domain"): 1, ("snapshots.py", "from_dict"): 1,
@@ -53133,6 +53165,7 @@ _R11_CL_REGISTRY = {
     ('away.py', 'persist_override'): ('non_parameter', _R11_CL_WHY["sink"]),
     ('battery.py', 'VirtualBattery.as_dict'): ('non_parameter', _R11_CL_WHY["view"]),
     ('boost.py', '_restore_settle'): ('non_parameter', 'restores a boost settle from its store; learns no parameter'),
+    ('boost.py', 'keep_pace'): ('non_parameter', _R11_CL_WHY["sink"]),
     ('boost.py', 'learning_freeze'): ('non_parameter', 'predicate returning boost freeze reason; updates no learned parameter'),
     ('boost.py', 'persist'): ('non_parameter', _R11_CL_WHY["sink"]),
     ('boost.py', 'persist_room_source'): ('non_parameter', _R11_CL_WHY["sink"]),
@@ -53390,6 +53423,16 @@ _R11_CL_REGISTRY = {
     ('settings_index.py', 'back_step.step'): ('non_parameter', _R11_CL_WHY["stepper"]),
     ('settings_index.py', 'menu_step.step'): ('non_parameter', _R11_CL_WHY["stepper"]),
     ('settings_index.py', 'learned_note'): ('non_parameter', 'options-page display helper reading learner state; writes no model parameter'),
+    ('learning_freeze.py', 'space_evidence'): ('non_parameter', 'decides whether space-learning evidence is admitted; writes no model parameter'),
+    ('setup_history.py', 'async_check_inputs'): ('non_parameter', 'reads recorder history for the setup check; writes no model parameter'),
+    ('setup_history.py', 'async_evidence'): ('non_parameter', 'builds read-only setup-check evidence from recorder history; writes no model parameter'),
+    ('setup_history.py', 'async_repairs'): ('non_parameter', 'publishes setup-check repair issues from read-only evidence; writes no model parameter'),
+    ('setup_history.py', 'async_report'): ('non_parameter', 'builds the setup-check report from read-only evidence; writes no model parameter'),
+    ('setup_page.py', 'apply_step.step'): ('non_parameter', _R11_CL_WHY["stepper"]),
+    ('setup_page.py', 'bind_steps'): ('non_parameter', _R11_CL_WHY["stepper"]),
+    ('setup_page.py', 'check_step'): ('non_parameter', _R11_CL_WHY["stepper"]),
+    ('setup_page.py', 'check_step.step'): ('non_parameter', _R11_CL_WHY["stepper"]),
+    ('setup_page.py', 'take_over_step.step'): ('non_parameter', _R11_CL_WHY["stepper"]),
     ('slab_keep.py', 'SlabKeep._persist'): ('learner', _R11_CL_WHY["learn"]),
     ('solve_pipeline.py', 'HubWriteBuffer.commit'): ('non_parameter', 'stores the landed plan with the band it was solved in; no learned parameter'),
     ('snapshots.py', 'SnapshotRing.from_dict'): ('no_fold', _R11_CL_WHY["restore"]),
@@ -53457,7 +53500,6 @@ _R11_CL_REGISTRY = {
     ('thermal_learning.py', 'ThermalLearning.__init__'): ('no_fold', _R11_CL_WHY["restore"]),
     ('thermal_learning.py', 'ThermalLearning._inert_folds'): ('no_fold', _R11_CL_WHY["restore"]),
     ('thermal_learning.py', 'ThermalLearning.adopt_house'): ('learner', _R11_CL_WHY["learn"]),
-    ('thermal_learning.py', '_async_learn_emitters'): ('no_fold', 'routes emitter window observations through emitter_evidence.record_of gated by _store_admitted and immersion_active'),
     ('thermal_learning.py', 'ThermalLearning.reset_cop'): ('no_fold', _R11_CL_WHY["restore"]),
     ('thermal_learning.py', 'ThermalLearning.reset_solar_aperture'): ('no_fold', _R11_CL_WHY["restore"]),
     ('thermal_learning.py', 'ThermalLearning.sync_settings'): ('no_fold', _R11_CL_WHY["restore"]),
