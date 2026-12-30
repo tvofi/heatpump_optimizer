@@ -19,15 +19,21 @@
   scratch drivers this replaces duplicated the invocation, and one session's
   copy ran prepr under the wrong interpreter and refused a clean branch.
   Refusal: a live pidfile (take over only by removing it after checking the
-  pid is dead), and a missing, invalid, expired or moved-head loop lease
+  pid is dead), and a missing, invalid, excessive, expired or moved-head loop lease
   (`--lease FILE` or `--owner-session`, `--end-time` and `--sign-of-effect`,
   with optional `--pinned-head` and `--live-head`/`--head-ref`, or the matching
   `HPO_LOOP_*` variables, validated by `hooks/liveness.py --check-lease` before
-  any pidfile or child launch; silence alone never refuses). `--self-test` fails
+  any pidfile or child launch; `head_ref` is read from `origin` via `ls-remote`;
+  silence alone never refuses). While running, the train registers its lease in
+  `$HPO_STATE_DIR/leases/train-<pid>.json` and monitors it via
+  `hooks/liveness.py --watch-lease`, ending its whole process tree through the
+  exit trap at expiry (with 1 renewal pass after machine sleep) or on a moved
+  head before removing `train.pid` and the lease registration. `--self-test` fails
   closed if `pr_args.sh`'s `pr_bounded` does not take, and drives the refusals
-  (including missing/partial/expired lease and moved head), the valid-lease
-  launch, the child argv shape offline, the child's cwd on a launch without
-  `--checkout`, and a bare launch's argv carrying no flag.
+  (including missing/partial/expired/mixed/unguarded leases and moved origin
+  heads), live registration and termination on expiry and moved origin head,
+  the valid-lease launch, the child argv shape offline, the child's cwd on a
+  launch without `--checkout`, and a bare launch's argv carrying no flag.
   `train.sh add <pr> <verdict> --repo R --state-dir D [--verdict-comment ID]
   [--front] [flags]` loads one pull request into that state dir's live train (its next
   batch; `--front`, merge_train.py `add --front`'s, first in it) or, with none live, starts one with those flags over every ready

@@ -53,9 +53,61 @@ HOOKS = [  # (id, script, events)
 PROJECT_GUARD = ("pre-bash guard", ".claude/hooks/pre-bash.sh", "HPO_PRE_BASH_GUARD_PY")
 
 
+def _tree_pids(root_pid: int) -> list[int]:
+    """Return `root_pid` and all live/zombie descendants via `ps -axo pid=,ppid=`."""
+    children: dict[int, list[int]] = {}
+    try:
+        r = subprocess.run(["ps", "-axo", "pid=,ppid="], capture_output=True, text=True, timeout=5)
+        for ln in r.stdout.splitlines():
+            f = ln.split()
+            if len(f) >= 2 and f[0].isdigit() and f[1].isdigit():
+                children.setdefault(int(f[1]), []).append(int(f[0]))
+    except (OSError, subprocess.TimeoutExpired):
+        return [root_pid]
+    seen: set[int] = set()
+    order: list[int] = []
+    stack = [root_pid]
+    while stack:
+        p = stack.pop()
+        if p in seen or p <= 1:
+            continue
+        seen.add(p)
+        order.append(p)
+        stack.extend(children.get(p, ()))
+    return order
+
+
+def _kill_tree(root_pid: int) -> None:
+    """Freeze-walk descendants (covering nested start_new_session groups) and SIGKILL all."""
+    me = os.getpid()
+    killed: list[int] = []
+    seen: set[int] = set()
+    for _ in range(3):
+        pids = _tree_pids(root_pid)
+        new = [p for p in pids if p not in seen and p != me]
+        if not new:
+            break
+        for p in new:
+            seen.add(p)
+            killed.append(p)
+            try:
+                os.kill(p, signal.SIGSTOP)
+            except OSError:
+                pass
+    try:
+        os.killpg(root_pid, signal.SIGKILL)  # outer group while leader is unreaped
+    except OSError:
+        pass
+    for p in reversed(killed):
+        try:
+            os.kill(p, signal.SIGKILL)
+        except OSError:
+            pass
+
+
 def _run_pg(cmd: list[str], *, timeout: float, env: dict | None = None,
             input: str | None = None, cwd: Path | str | None = None) -> subprocess.CompletedProcess:
-    """Run cmd in its own session/process group; kill the whole group on timeout (rc 124)."""
+    """Run cmd in its own session/process group; kill the whole tree on timeout (rc 124)."""
     proc = subprocess.Popen(
         cmd,
         stdin=subprocess.PIPE if input is not None else subprocess.DEVNULL,
@@ -70,10 +122,7 @@ def _run_pg(cmd: list[str], *, timeout: float, env: dict | None = None,
         out, err = proc.communicate(input=input, timeout=timeout)
         return subprocess.CompletedProcess(cmd, proc.returncode, out, err)
     except subprocess.TimeoutExpired:
-        try:
-            os.killpg(proc.pid, signal.SIGKILL)  # kill whole process group
-        except OSError:
-            pass
+        _kill_tree(proc.pid)  # kill whole process tree
         try:
             out, err = proc.communicate(timeout=2)
         except subprocess.TimeoutExpired:
@@ -556,14 +605,52 @@ def cases() -> dict[str, bool]:
             r_fast = _run_pg([sys.executable, "-I", "-c", "print('fast-ok')"], timeout=10)
             res["_run_pg: null control, fast child passes rc 0"] = (
                 r_fast.returncode == 0 and r_fast.stdout.strip() == "fast-ok")
+            # B3: nested _run_pg (inner start_new_session=True, timeout=30) must be killed by outer timeout=2
+            nest_lock, nest_pid = tmp / "nest.lock", tmp / "nest.pid"
+            inner_py = tmp / "nest_inner.py"
+            inner_py.write_text(
+                f"import sys; sys.path.insert(0, {str(SEAT)!r}); import hooks_setup\n"
+                "child_code = (\n"
+                "  'import fcntl, os, signal, sys, time; '\n"
+                "  'signal.signal(signal.SIGTERM, signal.SIG_IGN); '\n"
+                "  'f = open(sys.argv[1], \"a\"); fcntl.flock(f, fcntl.LOCK_EX); '\n"
+                "  'open(sys.argv[2], \"w\").write(str(os.getpid())); time.sleep(20)'\n"
+                ")\n"
+                f"hooks_setup._run_pg([sys.executable, '-I', '-c', child_code, {str(nest_lock)!r}, {str(nest_pid)!r}], timeout=30)\n"
+            )
+            r_nest = _run_pg([sys.executable, "-I", str(inner_py)], timeout=2.0)
+            nest_free = False
+            for _ in range(20):
+                lfd = os.open(nest_lock, os.O_RDWR | os.O_CREAT, 0o600)
+                try:
+                    fcntl.flock(lfd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    fcntl.flock(lfd, fcntl.LOCK_UN)
+                    nest_free = True
+                    break
+                except BlockingIOError:
+                    time.sleep(0.05)
+                finally:
+                    os.close(lfd)
+            nest_alive = False
+            if nest_pid.is_file() and nest_pid.read_text().strip().isdigit():
+                np = int(nest_pid.read_text().strip())
+                try:
+                    os.kill(np, 0)
+                    r_st = subprocess.run(["ps", "-o", "stat=", "-p", str(np)], capture_output=True, text=True)
+                    nest_alive = bool(r_st.stdout.strip()) and not r_st.stdout.strip().startswith("Z")
+                except OSError:
+                    nest_alive = False
+            res["_run_pg: nested _run_pg child (SIGTERM-ignoring, holding flock) is killed on outer timeout (rc 124, dead, lock free)"] = (
+                r_nest.returncode == 124 and "BOUND:" in r_nest.stderr and nest_pid.is_file() and not nest_alive and nest_free)
         finally:
-            if pg_pids.is_file():
-                for pid_s in pg_pids.read_text().splitlines():
-                    if pid_s.strip().isdigit():
-                        try:
-                            os.kill(int(pid_s.strip()), signal.SIGKILL)
-                        except OSError:
-                            pass
+            for pf in (pg_pids, tmp / "nest.pid"):
+                if pf.is_file():
+                    for pid_s in pf.read_text().splitlines():
+                        if pid_s.strip().isdigit():
+                            try:
+                                os.kill(int(pid_s.strip()), signal.SIGKILL)
+                            except OSError:
+                                pass
         for f in (fd, fd2, fd3):
             os.close(f)
         res["check reports the project guard missing in a tree without it"] = guard_missing
@@ -612,8 +699,9 @@ MUTANTS = [  # (label, old text, new text): each must turn at least one case red
     ("a missing core file still writes a corpus", "        if t is None:\n            return None\n        body +=", "        if t is None:\n            continue\n        body +="),
     ("the prompt arm never re-raises the proof", "        if (state / \"compact-owed\").exists():", "        if False:"),
     ("liveness ignores a moved head lease", "        if not _heads_match(pinned, live):", "        if False:"),
-    ("_run_pg kills only the parent on timeout", "            os.killpg(proc.pid, signal.SIGKILL)  # kill whole process group\n",
-     "            proc.kill()\n"),
+    ("_run_pg kills only the parent on timeout", "        _kill_tree(proc.pid)  # kill whole process tree\n",
+     "        proc.kill()\n"),
+    ("_run_pg does not walk nested process groups", "        pids = _tree_pids(root_pid)\n", "        pids = []\n"),
     ("beatd run never refuses an interpreter under the floor", "    if sys.version_info < FLOOR:\n", "    if False:\n"),
     ("beatd run records no launch", "(d / \"launch.json\").write_text(", "(d / \"launch.jsonX\").write_text("),
     ("seat-interpreter never reports", "    if r.returncode == 0:\n        return []\n", "    if True:\n        return []\n"),
