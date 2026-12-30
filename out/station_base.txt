@@ -1,0 +1,8 @@
+internal_coil one zone combi [{'id': 'dhw_tank', 'kind': 'dhw_tank', 'variant': 'internal_coil', 'volume_l': 40.0}]
+internal_coil two zones combi [{'id': 'dhw_tank', 'kind': 'dhw_tank', 'variant': 'internal_coil', 'volume_l': 40.0}]
+tank_in_tank one zone combi [{'id': 'dhw_tank', 'kind': 'dhw_tank', 'variant': 'tank_in_tank', 'volume_l': 40.0}]
+tank_in_tank two zones combi [{'id': 'dhw_tank', 'kind': 'dhw_tank', 'variant': 'tank_in_tank', 'volume_l': 40.0}]
+external_station one zone combi [{'id': 'dhw_tank', 'kind': 'dhw_tank', 'variant': 'external_station', 'volume_l': 40.0}]
+external_station two zones combi [{'id': 'dhw_tank', 'kind': 'dhw_tank', 'variant': 'external_station', 'volume_l': 40.0}]
+custom one zone combi [{'id': 'dhw_tank', 'kind': 'dhw_tank', 'variant': 'custom', 'volume_l': 40.0}]
+custom two zones combi [{'id': 'dhw_tank', 'kind': 'dhw_tank', 'variant': 'custom', 'volume_l': 40.0}]
