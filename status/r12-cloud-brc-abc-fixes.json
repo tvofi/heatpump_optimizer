@@ -1,6 +1,91 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "updated_at": "2026-12-30T19:53:32Z",
-  "note": "claimed by cloud-2; dispatching subagent"
+  "pushed_refs": [
+    "refs/heads/handoff-wip/r12-cloud-brc-abc-fixes"
+  ],
+  "scripts": [
+    {
+      "cmd": "python3 tests/features_surface.py",
+      "rc": 0,
+      "last_line": "ALL 1474 FEATURE CHECKS (surface) PASSED"
+    },
+    {
+      "cmd": "python3 tests/features_dhw.py",
+      "rc": 0,
+      "last_line": "ALL 211 FEATURE CHECKS (DHW SEAM) PASSED"
+    },
+    {
+      "cmd": "python3 tests/features_actuation.py",
+      "rc": 0,
+      "last_line": "ALL 738 FEATURE CHECKS (ACTUATION SEAM) PASSED"
+    },
+    {
+      "cmd": "python3 tests/physics_metamorphic.py",
+      "rc": 0,
+      "last_line": "ALL 38 PHYSICS METAMORPHIC ORACLES PASSED"
+    },
+    {
+      "cmd": "python3 tests/comment_ratchet.py",
+      "rc": 0,
+      "last_line": "comment_ratchet: OK"
+    },
+    {
+      "cmd": "python3 tests/closure.py canonical",
+      "rc": 0,
+      "last_line": "closure: tests/closures.json is in the layout"
+    },
+    {
+      "cmd": "python3 tests/closure.py no-copies",
+      "rc": 0,
+      "last_line": "closure: no test file defines a symbol production also defines"
+    },
+    {
+      "cmd": "python3 tests/features_model.py",
+      "rc": 1,
+      "last_line": "4 of 1186 FEATURE CHECKS (MODEL SEAM) FAILED (all 4 pre-existing on base d3371c25c8)"
+    },
+    {
+      "cmd": "python3 tests/features_inputs.py",
+      "rc": 1,
+      "last_line": "AttributeError: 'types.SimpleNamespace' object has no attribute 'combi_heat_stop_c' (pre-existing on base d3371c25c8)"
+    },
+    {
+      "cmd": "python3 tests/guard_pins.py",
+      "rc": 1,
+      "last_line": "IndexError: tuple index out of range (pre-existing at line 14580 on base d3371c25c8)"
+    },
+    {
+      "cmd": "python3 tests/structure.py",
+      "rc": 1,
+      "last_line": "message: main's history keeps it and never a pull-request body. (pre-existing breaches on base d3371c25c8; diff is net -1 module_excess_loc, 0 new cc>15)"
+    },
+    {
+      "cmd": "harness/surface_red.py (AFTER)",
+      "rc": 0,
+      "last_line": "max drawn/c_node 3.64583 /h at r0; max (drawn+own)/c_node 15504.1 /h at r0: drawn 0.0364583 own 155.005 mass 0.01 slab=False; worst rate used 3.64583"
+    },
+    {
+      "cmd": "harness/probes4.py (AFTER)",
+      "rc": 0,
+      "last_line": "layered       dhw only  buffer=48 50.00 / 48.00  0.000   4.316   12.802  12.285    12.285    2.595     optimal"
+    }
+  ],
+  "not_run": [
+    "tests/mutation_table.py (skipped per brief)",
+    "tests/features.py",
+    "tests/features_plan.py",
+    "tests/features_cycle.py",
+    "tests/typing_ruler.py",
+    "tests/block_duty.py",
+    "tests/config_flow_steps.py",
+    "tests/env_drift.py",
+    "tests/stress.py",
+    "tests/entities.py",
+    "tests/doc_claims.py",
+    "tests/gate.sh",
+    "tools/pr/prepr.sh"
+  ],
+  "updated_at": "2026-12-30T20:37:23Z",
+  "note": "HEAD 67048316ded5 pushed to refs/heads/handoff-wip/r12-cloud-brc-abc-fixes; Findings A+B fixed via single store_probes owner, Finding C fixed via _worst_substep_rate; TDD RED->GREEN + surface_red.py & probes4.py verified; features_surface/dhw/actuation/physics_metamorphic/comment_ratchet/closure all rc=0"
 }
