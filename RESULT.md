@@ -54,7 +54,7 @@ self-test push-names-the-host rc=0 (25 s, logs/045.log)
 self-test orchestrator-tick rc=0 (5 s, logs/046.log)
 self-test selftest-wiring rc=0 (80 s, logs/047.log)
 self-test review-strength-enumerator rc=0 (8 s, logs/048.log)
-self-test critical-path-and-flow: NOT RUN
+self-test critical-path-and-flow rc=0 (2 s, logs/049.log)
 self-test dora-keys: NOT RUN
 self-test governance-cost: NOT RUN
 self-test body-patch: NOT RUN
