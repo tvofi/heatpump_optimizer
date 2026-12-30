@@ -1,0 +1,65 @@
+RULE 2026-12-26.1 | HOT WATER, the same bar for both trees: short when it misses more than the other by over main's null and more than 0.5 K*h in the day; whatever the size,
+a miss inside a use window beyond main's null, or over 2 K under what a window asks for as it opens. Per price, paired: worse when the mean is or two prices alone are; one alone is played twice more.
+A dearer row where MAIN is short is not worse on the first day unless the rooms' extra warmth is over a tenth of the hot water gained; the day after has its say in tally.py.
+ROWS 47 | not worse on the first day: {'equal': 39}
+NOISE on main, spread over the variants (median, 95th percentile, most): {'number': [0.198, 76.994, 635.799], 'cold': [0.0, 0.038, 0.065], 'hot': [0.0, 3.442, 4.087], 'water': [0.01, 7.37, 18.532], 'over': [0.0, 0.0, 0.0], 'starts': [1.0, 3.7, 4.0]}
+PLANNED OVER THE PUMP'S MAXIMUM, not delivered and not paid for: rows over 0.05 kWh on main and on the head: [0, 0] | most, kWh: [0.0, 0.0]
+STORE OVER THE USER'S LIMIT ALONE, more on the head than on main (the head's own stop for emitters and tap allows it above that): 0 []
+ROOMS COLDER THAN MAIN'S, any K*h more under the minimum or 0.1 K lower at the coldest:
+3
+   extra two tank + valve smart_write, start price: under the minimum 0.00 -> 0.00 K*h, coldest 17.19 -> 17.00 C, minimum 17.0
+   extra valve_upper_direct_slab/zones=True/wood=False/dhw=combi internal_coil/buff: under the minimum 0.00 -> 0.00 K*h, coldest 19.44 -> 19.17 C, minimum 17.0
+   extra valve_upper_direct_slab/zones=True/wood=False/dhw=combi internal_coil/buff: under the minimum 0.00 -> 0.00 K*h, coldest 20.96 -> 20.85 C, minimum 17.0
+STORE KEPT HOT FOR NOTHING, over half of the head's extra store heat above what taps (windows and run-up) or emitters ask in the step:
+4
+   extra minimal + pump outlet 55 C, combi, own solar: K*h above what anything asks, main 312.6, head 319.6; the head's store holds 0.0 K*h more in all
+   extra valve_upper_direct_slab/zones=True/wood=False/dhw=combi internal_coil/buffer=large/v: K*h above what anything asks, main 127.5, head 128.8; the head's store holds 1.8 K*h more in all
+   extra valve_upper_direct_slab/zones=True/wood=False/dhw=combi internal_coil/buffer=large/v: K*h above what anything asks, main 107.2, head 112.8; the head's store holds 8.1 K*h more in all
+   extra valve_upper_direct_slab/zones=True/wood=False/dhw=combi internal_coil/buffer=large/v: K*h above what anything asks, main 129.8, head 131.7; the head's store holds -1.3 K*h more in all
+COMBI PLANS WITHOUT A STOP TEMPERATURE PER STEP (judged by the user's limit alone): 141
+HOT WATER WITH NO PUBLISHED REQUIREMENT (reads as never short): 0 []
+SECONDS {'main': 3955, 'head': 3489}
+PLANTS APART by more than 0.02 K for main's own plan: 9 [('extra valve_upper_direct_slab/zones=True/wood=False/dhw=combi internal_coil/buffer=large/valve=True, away', 1.01), ('extra valve_upper_direct_slab/zones=True/wood=False/dhw=combi internal_coil/buffer=large/valve=True, grid fee', 1.01), ('extra valve_upper_direct_slab/zones=True/wood=False/dhw=combi internal_coil/buffer=large/valve=True, learned leaky, pump worse', 0.68), ('extra valve_upper_direct_slab/zones=True/wood=False/dhw=combi internal_coil/buffer=large/valve=True, learned tight, pump better', 0.64), ('extra valve_upper_direct_slab/zones=True/wood=False/dhw=combi internal_coil/buffer=large/valve=True, own solar', 0.83), ('extra valve_upper_direct_slab/zones=True/wood=False/dhw=combi internal_coil/buffer=large/valve=True, pins', 0.81), ('extra valve_upper_direct_slab/zones=True/wood=False/dhw=combi internal_coil/buffer=large/valve=True, power tariff', 1.01), ('extra valve_upper_direct_slab/zones=True/wood=False/dhw=combi internal_coil/buffer=large/valve=True, quiet hours', 0.66), ('extra valve_upper_direct_slab/zones=True/wood=False/dhw=combi internal_coil/buffer=large/valve=True, start price', 0.82)]
+A PLAN'S OWN TREE DOES NOT GIVE BACK ITS PUBLISHED OBJECTIVE (0.01), any variant: 0 []
+
+INCOMPLETE: 0
+
+REFUSED: THE PLAN'S WALK IS NOT THE PUBLISHED ONE: 0
+
+NOT PLAYED: 0
+
+ONLY THE HEAD FAILS: 0
+
+ONLY MAIN FAILS: 0
+
+BOTH FAIL: 0
+
+HARD POINT WORSE: 2
+   extra valve_upper_direct_slab/zones=True/wood=False/dhw=combi internal_coil/buffer=large/valve=True, grid fee: hot water short by over 0.5 K*h; hot water short inside a use window: better: number -2.215 (150.87 -> 148.66; noise 0.645), bill 133.19 -> 129.56, water 204.16 -> 208.37, window 187.82 -> 189.71, opening 27.42 -> 27.37, starts 2.00 -> 2.00
+        by the head's own yardstick: better: number -2.498
+   extra valve_upper_direct_slab/zones=True/wood=False/dhw=combi internal_coil/buffer=large/valve=True, two days: hot water short by over 0.5 K*h; hot water short inside a use window; store over 2 K under what a window asks for as it opens: WORSE: number +2.025 (134.85 -> 136.88; noise 0.000), bill 301.44 -> 304.11, hot 79.58 -> 81.64, water 227.38 -> 237.89, window 209.30 -> 219.04, opening 22.39 -> 23.40, starts 7.00 -> 7.00
+        by the head's own yardstick: WORSE: number +2.025
+
+A HARD POINT IN ONE PRICE ALONE: 1
+   extra valve_upper_direct_slab/zones=True/wood=False/dhw=combi internal_coil/buffer=large/valve=True, pins: store over 2 K under what a window asks for as it opens: equal: number -61.528 (3058.01 -> 2996.49; noise 45.509), bill 17.86 -> 17.78, hot 28.27 -> 28.01, water 186.72 -> 186.82, window 174.31 -> 174.37, opening 25.30 -> 25.15, starts 8.50 -> 8.50
+        by the head's own yardstick: equal: number -66.052
+
+WORSE: 0
+
+ROOMS WARMER BY MORE THAN A TENTH OF THE HOT WATER GAINED: 0
+
+DEARER, BUT MAIN'S PLAN LEAVES HOT WATER SHORT: 0
+
+WORSE ON THE HEAD'S YARDSTICK ALONE: 0
+
+LEANS WORSE, WITHIN THE NOISE: 5
+   extra two tank + wood coil, learned leaky, pump worse: LEANS: number +0.154 (157.69 -> 157.84; noise 1.363), bill 97.02 -> 94.77, cold 0.05 -> 0.05, water 0.12 -> 0.12, opening 0.48 -> 0.47, starts 3.50 -> 2.00
+        by the head's own yardstick: LEANS: number +0.154
+   extra valve_upper_direct_slab/zones=True/wood=False/dhw=combi internal_coil/buffer=large/valve=True, learned leaky, pump worse: LEANS: number +101.534 (1580.27 -> 1681.80; noise 635.799), bill 29.25 -> 31.43, hot 21.58 -> 21.74, water 176.62 -> 169.80, window 166.76 -> 160.14, opening 23.04 -> 22.01, starts 5.50 -> 5.50
+        by the head's own yardstick: LEANS: number +115.397
+   extra valve_upper_direct_slab/zones=True/wood=False/dhw=combi internal_coil/buffer=large/valve=True, learned tight, pump better: LEANS: number +2.802 (194.49 -> 197.29; noise 15.650), bill 65.70 -> 65.11, hot 4.58 -> 4.59, water 184.71 -> 185.46, window 172.60 -> 173.17, opening 25.37 -> 25.08, starts 6.00 -> 6.00
+        by the head's own yardstick: LEANS: number +3.047
+   extra valve_upper_direct_slab/zones=True/wood=False/dhw=combi internal_coil/buffer=large/valve=True, own solar: LEANS: number +60.755 (2948.97 -> 3009.72; noise 68.348), bill 18.35 -> 18.42, hot 27.78 -> 28.00, water 189.57 -> 188.73, window 177.09 -> 176.43, opening 26.31 -> 24.81, starts 11.50 -> 11.50
+        by the head's own yardstick: LEANS: number +90.856
+   extra valve_upper_direct_slab/zones=True/wood=False/dhw=combi internal_coil/buffer=large/valve=True, power tariff: LEANS: number +2.606 (131.61 -> 134.22; noise 2.295), bill 116.35 -> 119.12, water 195.32 -> 193.53, window 179.50 -> 178.65, opening 26.76 -> 26.34, starts 4.00 -> 4.00
+        by the head's own yardstick: LEANS: number +2.613

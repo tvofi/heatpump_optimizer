@@ -1,0 +1,482 @@
+{
+ "extra minimal + pump outlet 55 C, combi, pins": {
+  "missing": 0,
+  "differs_in": [],
+  "errors": []
+ },
+ "extra minimal + pump outlet 55 C, combi, away": {
+  "missing": 0,
+  "differs_in": [],
+  "errors": []
+ },
+ "extra minimal + pump outlet 55 C, combi, quiet hours": {
+  "missing": 0,
+  "differs_in": [],
+  "errors": []
+ },
+ "extra minimal + pump outlet 55 C, combi, grid fee": {
+  "missing": 0,
+  "differs_in": [],
+  "errors": []
+ },
+ "extra minimal + pump outlet 55 C, combi, learned leaky, pump worse": {
+  "missing": 0,
+  "differs_in": [],
+  "errors": []
+ },
+ "extra minimal + pump outlet 55 C, combi, learned tight, pump better": {
+  "missing": 0,
+  "differs_in": [],
+  "errors": []
+ },
+ "extra minimal + pump outlet 55 C, combi, start price": {
+  "missing": 0,
+  "differs_in": [],
+  "errors": []
+ },
+ "extra minimal + pump outlet 55 C, combi, power tariff": {
+  "missing": 0,
+  "differs_in": [],
+  "errors": []
+ },
+ "extra minimal + pump outlet 55 C, combi, own solar": {
+  "missing": 0,
+  "differs_in": [],
+  "errors": []
+ },
+ "extra minimal + pump outlet 55 C, combi, two days": {
+  "missing": 0,
+  "differs_in": [],
+  "errors": []
+ },
+ "extra minimal + emitters radiators/floor, start price": {
+  "missing": 0,
+  "differs_in": [],
+  "errors": []
+ },
+ "extra two tank, pins": {
+  "missing": 0,
+  "differs_in": [],
+  "errors": []
+ },
+ "extra two tank, learned leaky, pump worse": {
+  "missing": 0,
+  "differs_in": [],
+  "errors": []
+ },
+ "extra two tank, learned tight, pump better": {
+  "missing": 0,
+  "differs_in": [
+   "bill",
+   "buffer",
+   "deferred",
+   "heat",
+   "lower",
+   "obj",
+   "room",
+   "slab",
+   "space",
+   "upper",
+   "wood"
+  ],
+  "errors": []
+ },
+ "extra two tank, start price": {
+  "missing": 0,
+  "differs_in": [],
+  "errors": []
+ },
+ "extra two tank, own solar": {
+  "missing": 0,
+  "differs_in": [],
+  "errors": []
+ },
+ "extra two tank + wood coil, pins": {
+  "missing": 0,
+  "differs_in": [],
+  "errors": []
+ },
+ "extra two tank + wood coil, quiet hours": {
+  "missing": 0,
+  "differs_in": [],
+  "errors": []
+ },
+ "extra two tank + wood coil, grid fee": {
+  "missing": 0,
+  "differs_in": [
+   "bill",
+   "buffer",
+   "deferred",
+   "dhw",
+   "heat",
+   "hot",
+   "lower",
+   "miss",
+   "need",
+   "obj",
+   "room",
+   "slab",
+   "space",
+   "upper",
+   "wood"
+  ],
+  "errors": []
+ },
+ "extra two tank + wood coil, learned leaky, pump worse": {
+  "missing": 0,
+  "differs_in": [
+   "bill",
+   "buffer",
+   "deferred",
+   "dhw",
+   "heat",
+   "hot",
+   "lower",
+   "miss",
+   "need",
+   "obj",
+   "room",
+   "slab",
+   "space",
+   "upper",
+   "wood"
+  ],
+  "errors": []
+ },
+ "extra two tank + wood coil, learned tight, pump better": {
+  "missing": 0,
+  "differs_in": [],
+  "errors": []
+ },
+ "extra two tank + wood coil, start price": {
+  "missing": 0,
+  "differs_in": [
+   "bill",
+   "buffer",
+   "deferred",
+   "dhw",
+   "heat",
+   "hot",
+   "lower",
+   "miss",
+   "need",
+   "obj",
+   "room",
+   "slab",
+   "space",
+   "upper",
+   "wood"
+  ],
+  "errors": []
+ },
+ "extra two tank + wood coil, power tariff": {
+  "missing": 0,
+  "differs_in": [],
+  "errors": []
+ },
+ "extra two tank + wood coil, own solar": {
+  "missing": 0,
+  "differs_in": [
+   "bill",
+   "buffer",
+   "deferred",
+   "dhw",
+   "heat",
+   "hot",
+   "lower",
+   "miss",
+   "need",
+   "obj",
+   "room",
+   "slab",
+   "space",
+   "upper",
+   "wood"
+  ],
+  "errors": []
+ },
+ "extra two tank + tanks 3000/3000/1500 L, away": {
+  "missing": 0,
+  "differs_in": [
+   "buffer",
+   "heat",
+   "room",
+   "slab",
+   "space",
+   "upper",
+   "wood"
+  ],
+  "errors": []
+ },
+ "extra two tank + tanks 3000/3000/1500 L, quiet hours": {
+  "missing": 0,
+  "differs_in": [],
+  "errors": []
+ },
+ "extra two tank + tanks 3000/3000/1500 L, grid fee": {
+  "missing": 0,
+  "differs_in": [],
+  "errors": []
+ },
+ "extra two tank + tanks 3000/3000/1500 L, learned leaky, pump worse": {
+  "missing": 0,
+  "differs_in": [],
+  "errors": []
+ },
+ "extra two tank + tanks 3000/3000/1500 L, learned tight, pump better": {
+  "missing": 0,
+  "differs_in": [],
+  "errors": []
+ },
+ "extra two tank + tanks 3000/3000/1500 L, start price": {
+  "missing": 0,
+  "differs_in": [],
+  "errors": []
+ },
+ "extra two tank + tanks 3000/3000/1500 L, power tariff": {
+  "missing": 0,
+  "differs_in": [],
+  "errors": []
+ },
+ "extra two tank + valve smart_write, away": {
+  "missing": 0,
+  "differs_in": [
+   "heat",
+   "room",
+   "space",
+   "upper",
+   "wood"
+  ],
+  "errors": []
+ },
+ "extra two tank + valve smart_write, quiet hours": {
+  "missing": 0,
+  "differs_in": [],
+  "errors": []
+ },
+ "extra two tank + valve smart_write, grid fee": {
+  "missing": 0,
+  "differs_in": [],
+  "errors": []
+ },
+ "extra two tank + valve smart_write, learned tight, pump better": {
+  "missing": 0,
+  "differs_in": [],
+  "errors": []
+ },
+ "extra two tank + valve smart_write, start price": {
+  "missing": 0,
+  "differs_in": [
+   "bill",
+   "buffer",
+   "deferred",
+   "dhw",
+   "heat",
+   "hot",
+   "lower",
+   "miss",
+   "obj",
+   "room",
+   "slab",
+   "space",
+   "upper",
+   "wood"
+  ],
+  "errors": []
+ },
+ "extra two tank + valve smart_write, power tariff": {
+  "missing": 0,
+  "differs_in": [
+   "heat",
+   "room",
+   "space",
+   "upper",
+   "wood"
+  ],
+  "errors": []
+ },
+ "extra valve_upper_direct_slab/zones=True/wood=False/dhw=combi internal_coil/buffer=large/valve=True, pins": {
+  "missing": 0,
+  "differs_in": [
+   "bill",
+   "buffer",
+   "dhw",
+   "heat",
+   "hot",
+   "lower",
+   "miss",
+   "obj",
+   "room",
+   "slab",
+   "space",
+   "upper"
+  ],
+  "errors": []
+ },
+ "extra valve_upper_direct_slab/zones=True/wood=False/dhw=combi internal_coil/buffer=large/valve=True, away": {
+  "missing": 0,
+  "differs_in": [
+   "bill",
+   "buffer",
+   "deferred",
+   "dhw",
+   "heat",
+   "hot",
+   "lower",
+   "miss",
+   "obj",
+   "room",
+   "slab",
+   "space",
+   "upper"
+  ],
+  "errors": []
+ },
+ "extra valve_upper_direct_slab/zones=True/wood=False/dhw=combi internal_coil/buffer=large/valve=True, quiet hours": {
+  "missing": 0,
+  "differs_in": [
+   "bill",
+   "buffer",
+   "deferred",
+   "dhw",
+   "heat",
+   "hot",
+   "lower",
+   "miss",
+   "obj",
+   "room",
+   "slab",
+   "space",
+   "upper"
+  ],
+  "errors": []
+ },
+ "extra valve_upper_direct_slab/zones=True/wood=False/dhw=combi internal_coil/buffer=large/valve=True, grid fee": {
+  "missing": 0,
+  "differs_in": [
+   "bill",
+   "buffer",
+   "deferred",
+   "dhw",
+   "heat",
+   "hot",
+   "lower",
+   "miss",
+   "obj",
+   "room",
+   "slab",
+   "space",
+   "upper"
+  ],
+  "errors": []
+ },
+ "extra valve_upper_direct_slab/zones=True/wood=False/dhw=combi internal_coil/buffer=large/valve=True, learned leaky, pump worse": {
+  "missing": 0,
+  "differs_in": [
+   "bill",
+   "buffer",
+   "dhw",
+   "heat",
+   "hot",
+   "lower",
+   "miss",
+   "obj",
+   "room",
+   "slab",
+   "space",
+   "upper"
+  ],
+  "errors": []
+ },
+ "extra valve_upper_direct_slab/zones=True/wood=False/dhw=combi internal_coil/buffer=large/valve=True, learned tight, pump better": {
+  "missing": 0,
+  "differs_in": [
+   "bill",
+   "buffer",
+   "dhw",
+   "heat",
+   "hot",
+   "lower",
+   "miss",
+   "obj",
+   "room",
+   "slab",
+   "space",
+   "upper"
+  ],
+  "errors": []
+ },
+ "extra valve_upper_direct_slab/zones=True/wood=False/dhw=combi internal_coil/buffer=large/valve=True, start price": {
+  "missing": 0,
+  "differs_in": [
+   "bill",
+   "buffer",
+   "dhw",
+   "heat",
+   "hot",
+   "lower",
+   "miss",
+   "obj",
+   "room",
+   "slab",
+   "space",
+   "upper"
+  ],
+  "errors": []
+ },
+ "extra valve_upper_direct_slab/zones=True/wood=False/dhw=combi internal_coil/buffer=large/valve=True, power tariff": {
+  "missing": 0,
+  "differs_in": [
+   "bill",
+   "buffer",
+   "deferred",
+   "dhw",
+   "heat",
+   "hot",
+   "lower",
+   "miss",
+   "obj",
+   "room",
+   "slab",
+   "space",
+   "upper"
+  ],
+  "errors": []
+ },
+ "extra valve_upper_direct_slab/zones=True/wood=False/dhw=combi internal_coil/buffer=large/valve=True, own solar": {
+  "missing": 0,
+  "differs_in": [
+   "bill",
+   "buffer",
+   "dhw",
+   "heat",
+   "hot",
+   "lower",
+   "miss",
+   "obj",
+   "room",
+   "slab",
+   "space",
+   "upper"
+  ],
+  "errors": []
+ },
+ "extra valve_upper_direct_slab/zones=True/wood=False/dhw=combi internal_coil/buffer=large/valve=True, two days": {
+  "missing": 0,
+  "differs_in": [
+   "bill",
+   "buffer",
+   "deferred",
+   "dhw",
+   "hot",
+   "lower",
+   "miss",
+   "obj",
+   "room",
+   "slab",
+   "space",
+   "upper"
+  ],
+  "errors": []
+ }
+}
