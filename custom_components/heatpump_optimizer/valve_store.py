@@ -884,8 +884,8 @@ def _cap_store(stores: list[Any], bound: Callable[[Any], Any]) -> list[Any]:
 
 def _lift_substeps(dt_hours: float, c_buf: float, capacity_kw: Any) -> int:
     """Substep count for :func:`_step_series_lift` from tank stiffness ``dt / c_buf``."""
-    factor = 4.0 if bool(np.any(np.isfinite(capacity_kw))) else 2.5
-    return min(8, max(1, math.ceil((dt_hours / c_buf) * factor)))
+    capped = bool(np.any(np.isfinite(capacity_kw)))
+    return min(8, max(2 if capped else 1, math.ceil((dt_hours / c_buf) * (4.0 if capped else 2.5))))
 
 
 def _prep_lift(
@@ -911,12 +911,12 @@ def _step_series_lift(
     lift_c = flow_c if source.hold_temp_c is None else np.maximum(flow_c, source.hold_temp_c)
     q_tot = circuit_total([q for q, _ in circuits])
     t_end = tank_c + (thermal_power - q_tot - q_buf_loss) * dt_hours / c_buf
+    n_sub = _lift_substeps(dt_hours, c_buf, source.capacity_kw)
     if bool(np.all((tank_c >= lift_c) & (t_end >= lift_c) & (t_end >= floor_c))):
         zero = 0.0 * (q_tot + tank_c)
-        return [q + zero for q, _ in circuits], [zero for _ in circuits]
+        return [circuit_total([q + zero] * n_sub) / n_sub for q, _ in circuits], [zero for _ in circuits]
     prep_pack = _prep_lift(circuits, flow_c, source, design_dt_k)
     g_tot = circuit_total([g for _, _, _, _, g in prep_pack[1]])
-    n_sub = _lift_substeps(dt_hours, c_buf, source.capacity_kw)
     dt, inv_c = dt_hours / n_sub, (dt_hours / n_sub) / c_buf
     t_cur, st_acc, src_acc = tank_c, [0.0] * len(circuits), [0.0] * len(circuits)
     for _ in range(n_sub):

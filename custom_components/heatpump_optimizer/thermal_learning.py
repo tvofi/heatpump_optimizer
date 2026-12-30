@@ -65,7 +65,7 @@ from .pump_signals import PumpSignals
 from .rooms import RoomReading
 from .store import QuarantiningStore, save_held
 from .thermal_model import (
-    immersion_over, is_sunlit_interval, learner_room_unread, planned_draw_runs, probe_install, pump_heat_now_kw,
+    channel_heating_steps, immersion_over, is_sunlit_interval, learner_room_unread, planned_draw_runs, probe_install, pump_heat_now_kw,
     ThermalModel, ThermalParameters, ThermalState,
 )
 from .valve_store import charging_outlet_c
@@ -379,10 +379,8 @@ def _emitter_pump_state(
 ) -> tuple[bool, float | None]:
     """Confirmed pump state and heat for emitter learning: heat meter, power meter, or running signal only."""
     heat_kw = pump_heat_now_kw(model, heat_out, outdoor_c, measured, tank_c)
-    if heat_out is not None:
-        return heat_out > 0.05, heat_kw
-    if measured is not None:
-        return measured > 0.05, heat_kw
+    if (reading := heat_out if heat_out is not None else measured) is not None:
+        return channel_heating_steps((reading,), runs=(True,))[0], heat_kw
     if pump_running is False:
         return False, 0.0
     return bool(pump_running), None
@@ -799,7 +797,7 @@ class ThermalLearning:
         if isinstance(raw_flow, dict):
             self.flow_bias = FlowCurveBias.from_dict(raw_flow)
         params = self._ports.params()
-        self.emitter_learner.load(stored.get("emitter_output"), params, stored.get("emitter_evidence"))
+        self.emitter_learner.load(stored.get("emitter_output"), params, stored.get("emitter_evidence"), metered=bool(self._ports.config().get(CONF_POWER_ENTITY) or probe_install(self._ports.config()).measured_heat))
         if self.emitter_learner.count > 0 or any(self.emitter_learner.zone_counts) or self.emitter_learner.seeded_from_evidence:
             self._ports.publish(emitter_output=self.emitter_learner.strengths(params), emitter_evidence=0.0)
         else:

@@ -4444,9 +4444,6 @@ def _p2_registry(sources):
                  "room_source.py::_is_releasing":
                      "room-source release floor (50 W) gating freeze and occupancy "
                      "evidence of room-side heaters, not a heat-pump channel draw",
-                 "thermal_learning.py::ThermalLearning._async_learn_emitters":
-                     "the emitter learner's own pump-running floor (50 W) on metered "
-                     "or commanded electrical draw, not a plan channel draw",
              }),
         # D7-s2-01 (R10-FREQ-DEFROST): a defrost interval is not the
         # compressor's own evidence -- the meter reads the cycle the pump runs
