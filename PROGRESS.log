@@ -7,3 +7,4 @@
 1798661977 HB alive
 1798662207 HB waits for done-brc-pins2-1
 1798662345 INBOX acked through 1
+1798662370 DONE STOPPED: brc-pins2-1 published probe/pre-t-brc-pins2-1 (0 sites driven; baselines red)
