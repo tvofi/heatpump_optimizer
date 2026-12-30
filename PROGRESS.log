@@ -1,3 +1,4 @@
 1798659109 INIT r12-brc-preview-stress
 1798659290 HB alive
 1798659297 CKPT checked out preview tree d3371c25 and confirmed stress.py present snapshot b1d8a47577f3
+1798659310 CKPT stress runs launched detached: GOLDEN_REF main then 2ac50c3b08, sequential snapshot 9dd5a56f3fad
