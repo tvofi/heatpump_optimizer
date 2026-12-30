@@ -1,3 +1,4 @@
 1798625866 INIT r12-ciproxy-5029-7444da32
 1798625880 HB alive
 1798626008 HB waits for done-setup
+1798626291 CKPT merged worktree ready at head 7444da32, starting checks snapshot 080929ad7b69
