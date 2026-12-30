@@ -12939,8 +12939,9 @@ def _fl_floor_heat(p, t, dt=_FL_DT):
     slabs = {"upper": (t.get("upper_slab"), 0.045 * 70.0),
              "lower": (t["slab"], p.slab_thermal_mass) if p.lower_floor_emitter == _FL_FLOOR else (None, 0.0)}
     heat = []
-    for name, sign, loss, mass in (("upper", 1.0, model._zone_loss(0.0, 0.0)[0], p.upper_floor_thermal_mass),
-                                   ("lower", -1.0, model._zone_loss(0.0, 0.0)[1], p.lower_floor_thermal_mass)):
+    _zl_ = _fl_vs.zone_loss(model, [0.0], [0.0])[0]
+    for name, sign, loss, mass in (("upper", 1.0, _zl_[0], p.upper_floor_thermal_mass),
+                                   ("lower", -1.0, _zl_[1], p.lower_floor_thermal_mass)):
         slab, slab_mass = slabs[name]
         stored = mass * np.diff(t[name]) + (0.0 if slab is None else slab_mass * np.diff(slab))
         heat.append(stored / dt + loss * (t[name][:-1] - out) - sign * between - gains)
@@ -12964,7 +12965,7 @@ for (_fl_plant, _fl_fields), (_fl_up, _fl_low) in _fl_it.product(_FL_PLANTS.item
         if not _fl_fields:
             _fl_want = [np.full(_FL_N, 0.5 * _FL_KW)] * 2
         else:
-            _fl_flow = np.asarray(_fl_vs.nzone_flow_set(_fl_p, np.asarray(_fl_loss), _FL_OUT, None))
+            _fl_flow = np.asarray(_fl_vs.nzone_flow_set(_fl_p, np.asarray(_fl_loss), [_FL_OUT], None)[0])
             _fl_ua, _fl_tank = 0.5 * 2.0 * 4.0 / 15.0, _fl_t["buffer"][:-1]
             _fl_top = [np.inf if kind == _FL_FLOOR and "around" in _fl_plant else _fl_flow for kind in (_fl_up, _fl_low)]
             _fl_want = [_fl_ua * np.maximum(0.0, np.minimum(_fl_tank, top) - node[:-1]) for top, node in zip(_fl_top, _fl_nodes(_fl_p, _fl_t))]
@@ -13077,7 +13078,7 @@ _FL_RNG = np.random.default_rng(4917)
 def _fl_old_step(m, x, kw, out, sun, dt):
     """The former two-zone step of (upper, lower, slab, tank), no wood tank: ``x`` floats or rows of a batch."""
     p, (up, low, slab, buf) = m.params, x
-    rad, u_up, u_low, buf_loss = p.radiator_power_fraction, *m._zone_loss(0.0, 0.0), _fl_vs.buffer_loss_kw(p, x[3])
+    rad, u_up, u_low, buf_loss = p.radiator_power_fraction, *_fl_vs.zone_loss(m, [0.0], [0.0])[0], _fl_vs.buffer_loss_kw(p, x[3])
     heat, c_buf = kw * m.compute_cop(out), _fl_vs.buffer_capacity(p)
     if p.mixing_valve_mode == "none":
         q_rad, q_floor = rad * heat, (1.0 - rad) * heat
