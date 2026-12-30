@@ -27,3 +27,4 @@
 1798634462 HB waits for done-ciproxy-g2g1-a5b49561-rest
 1798634736 HB waits for done-ciproxy-g2g1-a5b49561-rest
 1798634758 CKPT result published at ciproxy/ciproxy-g2g1-a5b49561-rest with VERDICT FAIL (structure.py rc=2: 2 budgets improved, not recorded; not re-recorded per brief) snapshot 8b2cf5425d7a
+1798634763 DONE finished
