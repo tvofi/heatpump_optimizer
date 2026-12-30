@@ -2,3 +2,4 @@
 1798625880 HB alive
 1798626008 HB waits for done-setup
 1798626291 CKPT merged worktree ready at head 7444da32, starting checks snapshot 080929ad7b69
+1798626359 CKPT replay chain started detached: run.sh, structure, lints, owed-reds, no-copies, 43-step selftest replay snapshot 6768f00a86a0
