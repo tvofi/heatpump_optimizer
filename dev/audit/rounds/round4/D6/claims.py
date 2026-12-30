@@ -743,7 +743,8 @@ def _toplevel(body):
             for h in node.handlers:
                 yield from _toplevel(h.body)
         elif isinstance(node, ast.If):
-            yield from _toplevel(node.body)
+            if not (isinstance(node.test, ast.Name) and node.test.id == "TYPE_CHECKING"):
+                yield from _toplevel(node.body)
             yield from _toplevel(node.orelse)
 
 

@@ -1239,6 +1239,8 @@ def _arch_toplevel(body):
             for handler in node.handlers:
                 yield from _arch_toplevel(handler.body)
         elif isinstance(node, ast.If):
+            if isinstance(node.test, ast.Name) and node.test.id == "TYPE_CHECKING":
+                continue
             yield from _arch_toplevel(node.body)
             yield from _arch_toplevel(node.orelse)
 
@@ -1311,11 +1313,13 @@ R.check(
 # The documented function-level touchers: one named module, or none (since
 # ADR-002 part 2 took `inputs` off Home Assistant's clock).
 _arch_touch = _re.search(
-    r"One module outside that set touches it at all:\s+`([a-z_]+)`", _arch
+    r"(?:One module outside that set touches it at all:\s+`([a-z_]+)`"
+    r"|No module outside that set imports it on load;\s+`([a-z_]+)` names its `HomeAssistant` type for type checking only)",
+    _arch,
 )
 _arch_documented = (
-    [_arch_touch.group(1)] if _arch_touch
-    else [] if _re.search(r"No module outside that set touches it", _arch)
+    [_arch_touch.group(1) or _arch_touch.group(2)] if _arch_touch
+    else [] if _re.search(r"No module outside that set (?:touches it|imports it on load)", _arch)
     else None
 )
 _arch_touchers = sorted(set(_arch_anywhere) - set(_arch_modlevel))
