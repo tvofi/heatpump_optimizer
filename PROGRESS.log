@@ -7,3 +7,4 @@
 1798633202 HB waits for done-ciproxy-brc
 1798633476 HB waits for done-ciproxy-brc
 1798633689 CKPT whole run finished: VERDICT FAIL on tests/features.py rc=1; reading log snapshot 57785b114502
+1798633704 CKPT DONE: ciproxy-brc-820242c6-features VERDICT FAIL (features.py rc=1, 1020 s). Traceback in _g2_extend_via_full_sim: TypeError simulate_dhw_only() got unexpected keyword exo_kw. RESULT.md published on ciproxy/ciproxy-brc-820242c6-features snapshot 13a1964d46e1
