@@ -14611,31 +14611,40 @@ R.check(
 from heatpump_optimizer import frost_hold as _oy_fh, inputs as _oy_inp, pump_arbiter as _oy_pa
 from heatpump_optimizer.const import CONF_BUFFER_TANK_TEMP_ENTITY as _oy_buf_key
 
-_oy_fmark = _oy_coord('oy-frost-mark')
-_oy_run(_oy_fmark, hours=3, before=lambda c, i: setattr(
+# Null control: 6 hours covers a 3 h pump-on charge + 3 h pump-off draw, closing 2 emitter store windows and keeping a day window.
+_oy_fmark_null = _oy_run(_oy_coord('oy-frost-null'), hours=6)
+_oy_fmark = _oy_run(_oy_coord('oy-frost-mark'), hours=6, before=lambda c, i: setattr(
     _oy_pa.state_for(c), 'frost', _oy_fh.FrostRecord(ran_at=_oy_t0 + timedelta(minutes=30 * i - 10))))
-R.check('a frost-hold departure mark does not raise and refuses the emitter draw',
-        learners_of(_oy_fmark).emitter_learner.count in (0,),
-        f'count={learners_of(_oy_fmark).emitter_learner.count}')
+R.check('a frost-hold departure mark does not raise and refuses the emitter draw (null: unmarked 6 h closes windows)',
+        learners_of(_oy_fmark_null).emitter_learner.count > 0
+        and learners_of(_oy_fmark_null).emitter_learner._day_win is not None
+        and learners_of(_oy_fmark).emitter_learner.count == 0
+        and learners_of(_oy_fmark).emitter_learner._day_win is None,
+        f'null=({learners_of(_oy_fmark_null).emitter_learner.count}, {learners_of(_oy_fmark_null).emitter_learner._day_win is not None}) '
+        f'marked=({learners_of(_oy_fmark).emitter_learner.count}, {learners_of(_oy_fmark).emitter_learner._day_win is not None})')
 
-_oy_unavail = _oy_run(_oy_coord('oy-buf-health'), hours=1)
-_oy_unavail_before = learners_of(_oy_unavail).emitter_learner.count
+_oy_unavail = _oy_run(_oy_coord('oy-buf-health'), hours=6)
+_oy_unavail_lr = learners_of(_oy_unavail).emitter_learner
+_oy_unavail_before = _oy_unavail_lr.count
 _oy_unavail._input_health = _oy_inp.InputHealth(readings={
     **(_oy_unavail._input_health.readings if _oy_unavail._input_health else {}),
     _oy_buf_key: _oy_inp.InputReading(
         key=_oy_buf_key, entity_id='sensor.tank', value=None, text=None, flag=None,
         age_minutes=None, max_age_minutes=360.0, problem='unavailable', quiet=False, unit=None),
 })
-_oy_good_reader = _oy_inp.InputReader(_oy_unavail.hass, _oy_unavail._ctx._config, now=lambda: _oy_t0 + timedelta(minutes=30))
-_tr_dt.freeze(_oy_t0 + timedelta(minutes=60))
+_oy_good_reader = _oy_inp.InputReader(_oy_unavail.hass, _oy_unavail._ctx._config, now=lambda: _oy_t0 + timedelta(hours=6))
+_tr_dt.freeze(_oy_t0 + timedelta(hours=6, minutes=30))
 try:
-    _asyncio.run(_oy_unavail._learned._async_learn_emitters(_oy_good_reader, _oy_t0 + timedelta(minutes=30)))
+    _asyncio.run(_oy_unavail._learned._async_learn_emitters(_oy_good_reader, _oy_t0 + timedelta(hours=6)))
 finally:
     _tr_dt.freeze(None)
-R.check('an unavailable buffer tank in input health refuses emitter admission even when the cycle reader reads a value',
+R.check('an unavailable buffer tank in input health refuses emitter admission and voids the open store window even when the cycle reader reads a value',
         _oy_unavail._learned._store_admitted(_oy_unavail._commanded_split(), None, _oy_buf_key) is False
-        and learners_of(_oy_unavail).emitter_learner.count in (_oy_unavail_before,),
-        f'before={_oy_unavail_before} after={learners_of(_oy_unavail).emitter_learner.count}')
+        and _oy_unavail_lr._store_win is None
+        and _oy_unavail_lr.count == _oy_unavail_before
+        and learners_of(_oy_fmark_null).emitter_learner._store_win is not None,
+        f'admitted={_oy_unavail._learned._store_admitted(_oy_unavail._commanded_split(), None, _oy_buf_key)!r} '
+        f'win={_oy_unavail_lr._store_win!r} null_win={learners_of(_oy_fmark_null).emitter_learner._store_win is not None}')
 
 
 R.section("#4929, #4930: the floor-return notice follows the loop's emitter and the loop's own readings")

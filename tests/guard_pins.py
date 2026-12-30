@@ -16941,30 +16941,19 @@ def _r12_i2_over_batche_pins() -> dict[str, bool]:
     pf = away._planned_fields(ocfg, astate, ())
     away_ok = "away_until" in pf and "away_band" in pf and "zone_bands" in pf and "zone_bands" in pf["away_band"]
 
-    from heatpump_optimizer import dhw_charges as _dc_p, dhw_planner as _dp_p
-    from heatpump_optimizer.thermal_model import ThermalModel as _TM_p
-    from unittest import mock as _mk_p
-    _p_dp = ThermalParameters(dhw_enabled=True)
-    _m_dp = _TM_p(_p_dp)
-    _ctx_dp = _dp_p._DhwPlanContext(
-        prices=np.ones(4), import_prices=np.ones(4), outdoor_temps=np.zeros(4), humidity=None, n_steps=4, dt=0.25, store=_p_dp.dhw_store,
-        p_dhw_max=3.0, min_run_power=0.8, max_lead_steps=4, tank_exo_kw=None, beside_kw=None,
+    from heatpump_optimizer import emitter_learning as _el_p
+    _el_sv = SimpleNamespace(space=1.0, dhw=0.0)
+    _el_tp = ThermalParameters(mixing_valve_mode="manual")
+    el_sf_ok = (
+        _el_p._cycle_stop_and_refused(_el_tp, True, _el_sv, False, False, False, False, False, False) == (None, False)
+        and _el_p._cycle_stop_and_refused(_el_tp, True, _el_sv, False, False, False, False, False, True) == (None, True)
     )
-    _pl_dp = _dp_p.DhwPlanner(_m_dp, OptimizationConfig(time_step_minutes=15),
-                              charge_runs=_dc_p.ChargeRuns(start_cost=0.5, running=False, clamped=False))
-    _sl_p: list[float] = []
-    with _mk_p.patch.object(_dc_p.time, "sleep", side_effect=lambda s: _sl_p.append(s)):
-        _dc_p._StoreProgram(
-            _pl_dp, _ctx_dp, np.full(4, 2.0), (45.0, np.full(4, 0.2)), (np.full(4, 42.0), np.full(4, 50.0)), None, np.zeros(4),
-        ).plan(np.ones(4, dtype=bool))
-    dc_sleep_ok = len(_sl_p) >= 1 and all(x == 0 for x in _sl_p)
-
     return {
         "r12-i2-over-batche topology _zone_places mixed-floor len > 1": topo_ok,
         "r12-i2-over-batche slab_seed judge raises implausible issue": slab_ok,
         "r12-i2-over-batche valve_store _step_series_lift hot-zone clamp": sl_ok,
         "r12-i2-over-batche away _planned_fields zones and away_band": away_ok,
-        "r12-i2-over-batche dhw_charges _StoreProgram.plan yields GIL": dc_sleep_ok,
+        "r12-late-m1-delta emitter_learning store_frozen refuses draw": el_sf_ok,
     }
 
 

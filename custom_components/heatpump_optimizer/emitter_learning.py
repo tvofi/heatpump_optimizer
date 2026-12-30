@@ -144,6 +144,7 @@ class CycleFlags(NamedTuple):
     room_frozen: bool = False
     fire: bool = False
     cooling: bool = False
+    store_frozen: bool = False
 
 
 @dataclass
@@ -404,10 +405,10 @@ def _read_outlet(reader: Any) -> tuple[Any, bool]:
     return outlet, outlet.problem != "not_configured" and outlet.ok_value is not None
 
 
-def _cycle_stop_and_refused(params: ThermalParameters, has_outlet: bool, served: Any, immersion: bool, defrost: bool, wood: bool, fire: bool = False, cooling: bool = False) -> tuple[str | None, bool]:
+def _cycle_stop_and_refused(params: ThermalParameters, has_outlet: bool, served: Any, immersion: bool, defrost: bool, wood: bool, fire: bool = False, cooling: bool = False, store_frozen: bool = False) -> tuple[str | None, bool]:
     stop_reason = "no_valve" if not mixing_valve.is_throttling(params.mixing_valve_mode) else ("no_outlet" if not has_outlet else None)
     mixed = (served.dhw > 0.0 and params.dhw_combi_tank_enabled) or (served.space > 0.0 and served.dhw > 0.0)
-    return stop_reason, bool(immersion or defrost or params.second_source or mixed or wood or fire or cooling)
+    return stop_reason, bool(immersion or defrost or params.second_source or mixed or wood or fire or cooling or store_frozen)
 
 
 def build_cycle_sample(
@@ -421,7 +422,7 @@ def build_cycle_sample(
     heat_kw = 0.0 if (meter.heat_kw is not None and meter.served.space <= 0.0 < meter.served.dhw) else meter.heat_kw
     wood = (wood_surplus_k(reader.read(CONF_WOOD_TANK_TOP_ENTITY).ok_value, reader.read(CONF_WOOD_TANK_BOTTOM_ENTITY).ok_value, tank_c) or 0.0) > 0.0
     stop_reason, refused = _cycle_stop_and_refused(
-        params, has_outlet, meter.served, flags.immersion, flags.defrost, wood, flags.fire, flags.cooling,
+        params, has_outlet, meter.served, flags.immersion, flags.defrost, wood, flags.fire, flags.cooling, flags.store_frozen,
     )
     rooms_c, calls, water_moves = _read_zone_vectors(params, state, reader, cfg, watch)
     return make_sample(
