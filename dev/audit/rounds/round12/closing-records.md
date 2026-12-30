@@ -66,7 +66,7 @@ Round 13's seat also called the evaluation step circular, because `check_scopes.
 
 ## 6. Carried to round 13
 
-The receiver of each is `R12-CLASS-CLOSE-GOV`; the lead enters them in the roster.
+The receiver of the first two is `R12-TEXT-verify-dev`, which is open and stands after the stamp; `R12-CLASS-CLOSE-GOV` is `carries-open` and takes no new carry. The lead enters them in the roster.
 
 - **Playbook**: say the six missing things of section 5 in `dev/audit/README.md`. It is policy text, which the owner reads before it merges.
 - **Round numbers in policy pages**: `brief_lint.mjs` refuses one in the playbook only; a page like `architect-planner.md` still passes. It needs a change to the linter and is not built here.
