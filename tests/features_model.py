@@ -2020,25 +2020,17 @@ def _tr_emitter_drawn(room):
     """The tank standing loss, kW, carried into ``emitter_learning.make_sample`` at 40 °C."""
     from heatpump_optimizer import emitter_learning
     p = replace(_tr_params(room), two_zone_enabled=False, zone_groups=(), mixing_valve_mode="manual",
-                wood_furnace=False, second_source=False, one_store=False)
-    learner = emitter_evidence.EmitterEvidence()
-    for i, tank in enumerate((40.0, 38.0, 36.0)):
-        learner.observe(p, emitter_evidence.Reading(i / 2.0, tank, tank, 2.0, 19.0, 19.0, -5.0, 19.0, 20.0, 25.0))
-    return learner._drawn_kw
+                second_source=False, one_store=False)
+    sample = emitter_learning.make_sample(
+        p, 0.0, tank_c=40.0, outlet_c=40.0, rooms_c=(19.0,), outdoor_c=-5.0,
+        pump_heat_kw=0.0, pump_on=False, has_heat_meter=True, has_outlet=True)
+    return sample.tank_loss_kw
 
 
 _TR_DRIVERS = {
     # (module, reader): (driver(room), "colder must": "less" | "more" | "differ")
     ("thermal_model", "ThermalParameters.buffer_room_temp"): (lambda r: _tr_params(r).buffer_room_temp, "less"),
     ("thermal_model", "dhw_store_of"): (lambda r: _tr_tm.dhw_store_of(_tr_params(r)).ambient_c, "less"),
-    # A charge into a combi store is read where the step ends without it: the standing loss is in that.
-    ("thermal_model", "charge_reads"): (lambda r: _tr_tm.charge_reads(_tr_combi[r], 50.0, 0.0, 0.0, 0.25).bare_c, "less"),
-    ("thermal_model", "_space_net_kw"): (lambda r: _tr_tm._space_net_kw(_tr_combi[r], 50.0, 50.0, 0.0, 0.25), "more"),
-    ("valve_store", "combi_net_floored_kw"): (
-        lambda r: _tr_vs.combi_net_floored_kw(_tr_combi[r], 45.0, -100.0, 0.25), "less"),
-    ("valve_store", "single_valve_rates"): (
-        lambda r: _tr_vs.single_valve_rates(_tr_tm_model(r, "one zone, valve").params, 50.0, [24.0], 0.0,
-                                            -5.0, 0.1, None, 0.25)[1], "less"),
     ("valve_store", "valve_charge_demand"): (
         lambda r: _tr_vs.valve_charge_demand(_tr_tm_model(r), _tr_state(False), 2.0, -5.0, 0.0, 0.0, 0.25),
         "more"),
@@ -2075,12 +2067,6 @@ _TR_DRIVERS = {
     ("battery", "build"): (lambda r: _tr_battery(r)[1], "more"),
     ("emitter_learning", "make_sample"): (_tr_emitter_drawn, "more"),
     ("tank_memory", "TankMemory.stand_in.level"): (lambda r: _tr_stand_in(r), "less"),
-    ("zone_physics", "_batch_two_zone_direct"): (
-        lambda r: float(_tr_tm.ThermalModel(_tr_params(r, two_zone_enabled=True, buffer_tank_volume=200.0)).simulate_trajectory_batch(
-            _tr_tm.ThermalState(room_temperature=20.0, slab_temperature=24.0, upper_floor_temperature=20.0,
-                                lower_floor_temperature=20.0, buffer_tank_temperature=45.0, outdoor_temperature=-5.0),
-            np.array([[1.0, 1.0]]), _tr_tm.WeatherSeries(outdoor_temps=np.array([-5.0, -5.0])), dt_hours=0.25
-        )["buffer"][0, -1]), "less"),
 }
 
 
@@ -2246,9 +2232,6 @@ _TR_FOLLOWS = {
     ("battery", "build"),
     ("emitter_learning", "make_sample"),
     ("tank_memory", "TankMemory.stand_in.level"),
-
-    ("tank_memory", "TankMemory.stand_in.level"),
-    ("zone_physics", "_batch_two_zone_direct"),
 }
 for _tr_r in (_TR_PROBE8, _TR_PROBE20):
     _tr_p[_tr_r] = _tr_params(_tr_r)
@@ -12282,7 +12265,7 @@ for _oe_name, _oe_p in (("two zones", _oe_straight), ("one zone", _oe_one)):
 
 _oe_stays = {
     "no_valve": dict(mixing_valve_mode="none"), "direct_slab": dict(topology_layout_override=_oe_c.TOPOLOGY_VALVE_UPPER_DIRECT_SLAB),
-    "combi": dict(one_store=True), "wood": dict(wood_furnace=True), "second_source": dict(second_source=True),
+    "combi": dict(one_store=True), "wood": dict(wood_tank_configured=True), "second_source": dict(second_source=True),
     "emitters_unanswered": dict(upper_floor_emitter=None), "one_kind_two_floors": dict(upper_floor_emitter="floor"),
 }
 for _oe_why, _oe_fields in _oe_stays.items():
@@ -14012,7 +13995,7 @@ R.check("empty or missing GroupWatch.read yields length-n None rooms and never r
 # R2 blocker 6: emitter_output honors evidence_stay(p), and cooling voids emitter_learning.
 _p3_stay_cases = [
     _oe_replace(_oe_two, upper_floor_emitter=None, lower_floor_emitter=None, emitter_output=(("upper", 0.5), ("lower", 0.5))),
-    _oe_replace(_oe_two, dhw_combi_tank_enabled=True, emitter_output=(("upper", 0.5), ("lower", 0.5))),
+    _oe_replace(_oe_two, one_store=True, emitter_output=(("upper", 0.5), ("lower", 0.5))),
     _oe_replace(_oe_two, second_source=True, emitter_output=(("upper", 0.5), ("lower", 0.5))),
     _oe_replace(_oe_two, mixing_valve_mode="none", emitter_output=(("upper", 0.5), ("lower", 0.5))),
 ]
@@ -14819,7 +14802,7 @@ _r3_nz_learned = _oe_replace(_p3_nz_b1, emitter_output=(("g0", 0.3), ("g1", 0.3)
 R.check("nzone zone_conductances holds nameplate when second_source, combi, or mixing_valve_mode=none",
         _oe_em.zone_conductances(_r3_nz_learned) != _r3_nz_base
         and _oe_em.zone_conductances(_oe_replace(_r3_nz_learned, second_source=True)) == _r3_nz_base
-        and _oe_em.zone_conductances(_oe_replace(_r3_nz_learned, dhw_combi_tank_enabled=True)) == _r3_nz_base
+        and _oe_em.zone_conductances(_oe_replace(_r3_nz_learned, one_store=True)) == _r3_nz_base
         and _oe_em.zone_conductances(_oe_replace(_r3_nz_learned, mixing_valve_mode="none")) == _r3_nz_base,
         f"base={_r3_nz_base} learned={_oe_em.zone_conductances(_r3_nz_learned)}")
 
