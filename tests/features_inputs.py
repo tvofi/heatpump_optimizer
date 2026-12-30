@@ -2392,7 +2392,7 @@ R.check(
 
 # The modulation floor's set-point (pump_arbiter._floor_on_c, which inlines the former _or_hold):
 # the floor where modulation_floor_flow_c names one, the rated hold as the entity's target on no inlet read.
-_ep_fp = SimpleNamespace(min_electrical_power=1.0, max_electrical_power=5.0)
+_ep_fp = SimpleNamespace(min_electrical_power=1.0, max_electrical_power=5.0, combi_heat_stop_c=None)
 _ep_fcfg = {"pump_duty_mode": "control", "space_setpoint_entity": "number.flow", "space_setpoint_unit": "flow"}
 _ep_finp = _ep_pa.ArbiterInputs(
     hass=FakeHass({"number.flow": FakeState("35", attributes={"min": 20, "max": 55, "step": 1})}), config=_ep_fcfg,

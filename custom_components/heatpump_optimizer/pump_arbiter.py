@@ -810,7 +810,7 @@ def _flow_target(
 
 def _combi_heat_stop_c(inp: ArbiterInputs) -> float | None:
     """Combi-store space ceiling in entity terms (R12-CLASS-CLOSE-PRODUCT[33])."""
-    return None if (stop := inp.params.combi_heat_stop_c) is None else _as_target(inp.config, stop)
+    return None if inp.params is None or (stop := inp.params.combi_heat_stop_c) is None else _as_target(inp.config, stop)
 
 
 class MapInputs(NamedTuple):

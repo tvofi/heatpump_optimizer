@@ -1822,7 +1822,7 @@ def hysteresis_checks() -> None:
         at = datetime(2026, 1, 10, 6, 0, tzinfo=UTC)
         return arb._flow_target(SimpleNamespace(
             mode="auto", config=full, hass=FakeHass(states), state=state, thermal=SimpleNamespace(params=None),
-            params=SimpleNamespace(min_electrical_power=1.5, max_electrical_power=5.5),
+            params=SimpleNamespace(min_electrical_power=1.5, max_electrical_power=5.5, combi_heat_stop_c=None),
             plan=SimpleNamespace(timestamps=[at], power_schedule=[1.5]), action=None,
         ), "space", at)
 
