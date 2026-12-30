@@ -1,4 +1,4 @@
-INCOMPLETE: the entity suite on the trial merges is still running; everything else below is final
+COMPLETE
 
 # review-r13-ha-deps
 
@@ -96,7 +96,7 @@ The last real release, live: 2026.12.4 at 47.6 h is `cooldown_ok=True`; the GitH
 
 Both merge onto main without a conflict (`git merge-tree`, exit 0; PR 2's includes PR 1). Main is 209 commits ahead of their base and changed three of the same files (CODEOWNERS, closures.json, entities.py).
 On the trial merge of both: `typing_ruler.py` 12 of 12; the pinned mypy census in the lock's own environment 9 of 9; `dependabot_merge.py --self-test` 0 failures; `rules_sync.mjs --check` ok; `--stable-ha 2026.12.4 --grace-hours 72` exit 0. `ha_typing_bump.py` has no self-test of its own.
-tests/entities.py: PR 2's five new checks pass when run on their own, and PR 1's changed check passes in the suite. @@SUITE@@
+tests/entities.py: PR 2's five new checks pass when run on their own, and PR 1's changed check passes in the suite. Whole suite on the trial merge, full history: all 3503 checks pass, exit 0 (main alone: 3498 of 3498).
 `policy_lint.mjs` and `tests/structure.py`: exit 0 on main and on the trial merge. `tests/closures.json` merges through the ledger driver, which asks for the gate that owns the file to run again before a push.
 Not run: the workflow itself and the scoped gate.
 
