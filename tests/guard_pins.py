@@ -17127,7 +17127,7 @@ def _r12_brc_engine_fix_pins() -> dict[str, bool]:
     tr_n2._open(now, now)
     tr_n2._note_peak(55.0, now)
     v_n2 = tr_n2._judged(tr_n2.cycle, None, True, now)
-    n2_ok = v_n2.notice == "store_max" and v_n2.stalled is True and lg._cycle_limits_c(p_n2, False) == (None, 55.0)
+    n2_ok = v_n2.notice == "store_max" and v_n2.stalled is True and lg._cycle_limits_c(p_n2, tr_n2._disinfect) == (None, 55.0)
 
 
     # F3: learned valve shift checks room air, not slab temperature, in _valved_flows
