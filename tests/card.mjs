@@ -4272,6 +4272,11 @@ check("the hand-scheduled reason has a label",
     /heating circuits/.test(setupPage) &&
     /\(without one\)/.test(setupPage));
   {
+    const svText = fn("STRINGS").sv["setup.wood_caption"];
+    check("the Swedish single-tank wood caption names heating circuits, not slab",
+      /värmekretsarna/.test(svText) && !/plattan/.test(svText), svText);
+  }
+  {
     // Issue #40, stage 5: with the two-tank model active the drawing is of
     // the real plumbing, not of the abstraction. One physical 4-way valve
     // that both stores feed and both floors are served from. So there is no wood
@@ -14791,7 +14796,8 @@ check("without an indoor reading the corner now label is absent",
           await tick();
           const wantUrl = `${useHassUrl ? "https://ha.local" : ""}/api/diagnostics/config_entry/${ENTRY_ID}?authSig=tok`;
           check(`UX-HEALTH G: Download diagnostics signs path and opens signed URL (hassUrl=${useHassUrl})`,
-            signCalls[0] === `/api/diagnostics/config_entry/${ENTRY_ID}` && fetched.length === 0
+            fetched[0] === `/api/diagnostics/config_entry/${ENTRY_ID}`
+            && signCalls[0] === `/api/diagnostics/config_entry/${ENTRY_ID}`
             && went.length === 1 && went[0][0] === wantUrl && /\.json$/.test(went[0][1] || ""),
             JSON.stringify({ signCalls, fetched, went }));
         }
@@ -14814,6 +14820,24 @@ check("without an indoor reading the corner now label is absent",
           naSigned.length === 0 && naFetched.length === 0
           && went.length === 1 && went[0][0] === fn("haLink")("options", ENTRY_ID) && !went[0][1],
           JSON.stringify({ naSigned, naFetched, went }));
+        // Admin user whose entry has no diagnostics (404): card checks endpoint before signing and opens entry page.
+        went.length = 0;
+        const a404Signed = [], a404Fetched = [];
+        const dg404 = mkHealth(healthStates());
+        dg404.c.hass = { ...dg404.c.hass,
+          user: { is_admin: true },
+          callWS: async (msg) => {
+            if (msg.type === "auth/sign_path") { a404Signed.push(msg.path); return { path: `${msg.path}?authSig=tok` }; }
+            return callWS(msg);
+          },
+          hassUrl: (p) => `https://ha.local${p}`,
+          fetchWithAuth: async (path) => { a404Fetched.push(path); return { ok: false, status: 404, blob: async () => "" }; } };
+        await pressAct(dg404, "diagnostics");
+        await tick();
+        check("UX-HEALTH G: admin diagnostics click opens entry page when endpoint returns 404",
+          a404Fetched[0] === `/api/diagnostics/config_entry/${ENTRY_ID}` && a404Signed.length === 0
+          && went.length === 1 && went[0][0] === fn("haLink")("options", ENTRY_ID) && !went[0][1],
+          JSON.stringify({ a404Fetched, a404Signed, went }));
         // Fallback when auth/sign_path throws or returns no path: fetchWithAuth -> blob:.
         for (const [status, ok, signMode] of [[200, true, "none"], [200, true, "throw"], [403, false, "none"]]) {
           went.length = 0;
