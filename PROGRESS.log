@@ -3,3 +3,4 @@
 1798644641 CKPT whole.py run started detached (plan: tests/features.py) snapshot 4a3947e953a1
 1798644650 HB waits for done-ciproxy-safety
 1798644923 HB waits for done-ciproxy-safety
+1798645196 HB waits for done-ciproxy-safety
