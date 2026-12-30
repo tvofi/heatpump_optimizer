@@ -1004,3 +1004,6 @@ config_flow  # R12-BATCH-Q-AG + R12-OWNER-COMBI-LAYERED: options/zone-groups + c
 #   deferred_energy_cost 18.383 -> 18.444, predicted_savings 58.408 -> 58.440,
 #   savings_percentage 45.567 -> 45.591, compressor_starts 4 -> 4.
 # Both fixtures are claimed once, above, with the figures of the joined engine; the figures here are those of the tree before it.
+
+# R12-L1 Part B (setup catalogue text, topology.py): the six coord_* fixtures claimed once above (all_features, dhw, grid_fee, minimal,
+# pv_forecast_sensor, two_zone) also move 4 text leaves each: the two-zone standing-loss and wood-tank-probe wording. No number moves by it.
