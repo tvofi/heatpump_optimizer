@@ -3,3 +3,4 @@
 1798644559 CKPT head checked out at bbd66bd9, plan written snapshot 75d5bec19d36
 1798644569 CKPT plan (3 lines): finite_boundary.py; stress.py; stress.py. Starting whole.py run at bbd66bd9 snapshot 6bb881063a17
 1798644571 HB waits for done-ciproxy-late
+1798644846 HB waits for done-ciproxy-late
