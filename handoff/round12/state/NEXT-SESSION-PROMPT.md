@@ -41,7 +41,6 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R12-SIMPLIFY-P08 (stage in-progress, branch `handoff-wip/r12-fix-r12-simplify-p08-comms`): `git fetch origin handoff-wip/r12-fix-r12-simplify-p08-comms && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-SIMPLIFY-P10 (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-SIMPLIFY-P11 (stage carries-open): no branch pushed yet, so nothing to fetch
-- R12-SIMPLIFY-P14 (stage handoff, branch `handoff/r12-simplify-p14`): `git fetch origin handoff/r12-simplify-p14 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-SIMPLIFY-P05 (stage carries-open): no branch pushed yet, so nothing to fetch
 - R12-SIMPLIFY-P09 (stage carries-open): no branch pushed yet, so nothing to fetch
 - R12-SIMPLIFY-P17 (stage carries-open, branch `handoff/r12-simplify-p17`): `git fetch origin handoff/r12-simplify-p17 && git worktree add --detach $SEAT/wt FETCH_HEAD`
