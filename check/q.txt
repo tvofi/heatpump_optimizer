@@ -1,0 +1,22 @@
+stamp: in list False | post True | after ['R12-CLOSEOUT-CLEANUP'] | next_step after the round 12 closeout: the v12.0.0 stamp on a whole green FULL run of main, by the lead; tools/release/stamp.py --round-close 12
+closeout after the stamp? False
+carries-open batches 28 in list 7 after the stamp 21 discharged 0
+their unmarked carries: in list 12 after the stamp 230
+open batches after the stamp 27 of them with no merge commit 6 ['R12-STAMP-ROUND-MAJOR', 'R12-TEXT-comments-tests', 'R12-TEXT-comments-tooling', 'R12-TEXT-tests-readme', 'R12-TEXT-verify-dev', 'R12-TEXT-verify-docs']
+moved 25 of them after the stamp now 25 with a commit now 20 stages Counter({'carries-open': 20, 'not-started': 3, 'in-review': 1, 'in-progress': 1})
+
+open count at 00:00/12:00 UTC against hours to the tag
+tags [('v10.0.0', '2026-11-15T06:22:47+01:00'), ('v11.0.0', '2026-12-21T16:14:23+01:00'), ('v12.0.0', '')]
+round 10 ref origin/main states read 36
+  hours to tag : open [(733, 52), (726, 54), (718, 56), (691, 56), (684, 56), (672, 38), (662, 38), (650, 45), (629, 47), (614, 48), (590, 56), (575, 79), (565, 78), (558, 70), (550, 76), (541, 74), (513, 77), (503, 72), (496, 72), (484, 67), (478, 64), (471, 62), (464, 58), (453, 65), (445, 65), (433, 58), (420, 58), (409, 59), (389, 59), (377, 49), (320, 71), (210, 50), (203, 54), (51, 54), (39, 33), (5, 1)]
+  states with <= 0 open: 0 
+  states with <= 5 open: 1 hours to tag max 5 median 5 min 5
+  states with <= 10 open: 1 hours to tag max 5 median 5 min 5
+  states with <= 14 open: 1 hours to tag max 5 median 5 min 5
+round 11 ref refs/remotes/origin/handoff/audit-r11-roster states read 86
+  hours to tag : open [(550, 35), (544, 33), (538, 34), (532, 32), (525, 28), (509, 28), (503, 21), (496, 24), (488, 25), (480, 23), (469, 23), (462, 26), (456, 38), (450, 42), (441, 46), (435, 33), (428, 36), (421, 35), (415, 32), (409, 30), (400, 26), (394, 26), (388, 31), (380, 29), (374, 43), (368, 48), (362, 59), (355, 59), (348, 60), (341, 47), (335, 47), (314, 46), (303, 46), (295, 50), (289, 48), (282, 44), (276, 41), (269, 37), (262, 34), (256, 31), (248, 29), (240, 34), (221, 36), (215, 36), (209, 32), (202, 25), (196, 23), (190, 25), (183, 24), (177, 20), (170, 17), (163, 19), (153, 16), (146, 15), (128, 17), (122, 18), (116, 16), (109, 15), (102, 12), (96, 11), (89, 10), (83, 10), (76, 12), (70, 10), (64, 10), (56, 8), (50, 8), (31, 5), (15, 5), (4, 5)]
+  states with <= 0 open: 0 
+  states with <= 5 open: 3 hours to tag max 31 median 15 min 4
+  states with <= 10 open: 9 hours to tag max 89 median 56 min 4
+  states with <= 14 open: 12 hours to tag max 102 median 67 min 4
+round 12 ref 073e388475fb7fd4efaa07f278733f02c06f17fb states read 25
