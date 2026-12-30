@@ -1,7 +1,10 @@
 {
   "job_id": "r12-brc-pins5-6",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-3",
-  "updated_at": "2026-12-30T22:31:32Z",
-  "note": "claimed by cloud-3"
+  "pushed_refs": [
+    "refs/heads/probe/pre-t-brc-pins5-6"
+  ],
+  "updated_at": "2026-12-30T22:33:28Z",
+  "note": "pushed refs/heads/probe/pre-t-brc-pins5-6@6c811c0680780d362e08a9dc64cadc77c9b03c7a (base N=a5b4956115a9a399e00bf0a157b2f22779569653); tests/mutation_table.py --scope changed --base N --pin-killed --shard 6/6 rc=1 (MUTATION TABLE REFUSED: 9 ledger/inventory mismatches; 0 driven, 0 killed, 0 surviving, 0 not run; full 10-line output in RESULT.md) last_line: '    - custom_components/heatpump_optimizer/valve_store.py:_settled_groups CMP_BOUND 8d344196: disposition names no site the inventory generates (old pin '\\''        open_ua = np.where(water > zones.node(air, slab), ua, 0.0)'\\'')'; NOT RUN: none"
 }
