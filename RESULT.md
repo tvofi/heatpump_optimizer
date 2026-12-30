@@ -13,9 +13,9 @@ wave-script: Show the agreement lane refusing each shape it exists to refuse rc=
 wave-script: Check the bug-class register against the rounds in the tree rc=0 (2 s, logs/005.log)
 node tools/policy/policy_lint.mjs rc=0 (103 s, logs/006.log)
 node tools/policy/brief_lint.mjs rc=0 (151 s, logs/007.log)
-python3 tests/closure.py no-copies: NOT RUN
-python3 tests/env_drift.py --claims-only: NOT RUN
-python3 tests/structure.py: NOT RUN
+python3 tests/closure.py no-copies rc=0 (17 s, logs/008.log)
+python3 tests/env_drift.py --claims-only rc=0 (0 s, logs/009.log)
+python3 tests/structure.py rc=1 (68 s, logs/010.log)
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/class_ratchet.py: NOT RUN
 self-test launch: NOT RUN
 self-test policy-lint-mutants: NOT RUN
@@ -115,5 +115,51 @@ self-test selftest-scope-mutants: NOT RUN
 self-test unread: NOT RUN
 wave-script rc=0 (5 of 5 steps)
 
+    FAIL recorded_at 1c4141bbcb26 is not an ancestor of origin/main;
+    the numbers cannot be traced to a tree anyone can check out.
+    Re-record with tests/structure.py --record, which stamps the
+    merge base -- a branch SHA is not on main yet (#361).
+    the last lines:
+    |   ok   class_excess_loc 14041 <= 14041
+    |   ok   const_modules_over_50 4 <= 4
+    |   ok   coordinator_attrs 101 <= 101
+    |   ok   coordinator_module_reach 9 <= 9
+    |   ok   coordinator_multiassigned_attrs 70 <= 70
+    |   ok   coordinator_private_reach 0 <= 0
+    |   ok   dead_class_constants 4 <= 4
+    |   ok   dead_methods 0 <= 0
+    |   ok   dead_nested_functions 0 <= 0
+    |   ok   dead_top_level_symbols 0 <= 0
+    |   ok   duplication_copies 0 <= 0
+    |   ok   functions_cc_over_15 23 <= 23
+    |   ok   functions_cc_over_25 5 <= 5
+    |   ok   import_cycle_modules 0 <= 0
+    |   ok   in_function_copies 0 <= 0
+    |   ok   inherited_excess_loc 747 <= 747
+    |   ok   max_cc 44 <= 44
+    |   ok   max_class_loc 5458 <= 5458
+    |   ok   max_method_loc 333 <= 333
+    |   ok   methods_over_150 8 <= 8
+    |   ok   methods_over_200 4 <= 4
+    |   ok   module_excess_loc 16700 <= 16700
+    |   ok   name_kept_members 33 <= 33
+    |   ok   seam_cut_total 306 <= 306
+    |   ok   unloaded_package_imports 0 <= 0
+    | 
+    | 1 STRUCTURE BUDGET(S) BREACHED
+    | Three responses, all of them deliberate: pay for the lines
+    | elsewhere; re-record because the tree genuinely improved; or, for
+    | a genuine new production FEATURE, RAISE the budget because the
+    | capability is worth the structure it costs. Paying is the first
+    | question; a raise is for when the honest answer is that you
+    | cannot. A raise needs the repository OWNER'S EXPLICIT CONFIRMATION
+    | before the branch is pushed -- stop and ask, do not push and
+    | explain.
+    | A budget may only be re-recorded deliberately, on a clean tree,
+    | with the reason in the COMMIT -- never to make a failure go away.
+    | --record refuses any row that moves the wrong way unless you pass
+    | --allow-regression="<reason>", and that reason belongs in the commit
+    | message: main's history keeps it and never a pull-request body.
 NOTE the plan names no closures, no coverage, no stress, no mutation: ask another record or GitHub for these
+REASON: python3 tests/structure.py rc=1: FAIL recorded_at 1c4141bbcb26 is not an ancestor of origin/main;
 VERDICT: INCOMPLETE
