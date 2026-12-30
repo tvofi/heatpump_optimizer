@@ -289,8 +289,10 @@ jobs:
       || (github.event_name == 'push' && inputs.light != 'true')
       || (inputs.machinery != 'false' && inputs.selftests != 'none')
     runs-on: ubuntu-latest
-    # 45 minutes on a pull request (P-R11-SELFTEST-TIMEOUT). A full-scope
-    # run, which a gate-file diff makes (all 128 steps), took 1783 s green on
+    # 75 minutes on a pull request (raised from 45 after 43.0m / 45m on run
+    # 52753276721 and 39.6m / 45m on run 52749029538; earlier 45 from
+    # P-R11-SELFTEST-TIMEOUT). A full-scope run, which a gate-file diff makes
+    # (all 128 steps), took 1783 s green on
     # #3868 at 2ac9d407. On #3880 at 29187b1e it was cancelled at the old 30,
     # at 1812 s and 1814 s, with no step hanging; the same work ran in 1292 s
     # on 2026-11-23. The old 30 came from this history. Run in line, this
