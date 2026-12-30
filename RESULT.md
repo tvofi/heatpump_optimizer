@@ -79,7 +79,7 @@ self-test record-row-generator rc=0 (1 s, logs/070.log)
 self-test review-packet rc=0 (7 s, logs/071.log)
 self-test review-carry rc=0 (7 s, logs/072.log)
 self-test roster-editor rc=0 (42 s, logs/073.log)
-self-test roster-library: NOT RUN
+self-test roster-library rc=0 (5 s, logs/074.log)
 self-test roster-sync-reconciler: NOT RUN
 self-test seat-venv-recipe: NOT RUN
 self-test gh-call-log-shim: NOT RUN
