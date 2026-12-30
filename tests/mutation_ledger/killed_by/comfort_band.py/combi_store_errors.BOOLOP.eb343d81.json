@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/comfort_band.py:combi_store_errors BOOLOP eb343d81",
+  "killed_by": "tests/config_flow_steps.py",
+  "old": "    if step == \"hot_water\" and combi_store_needs(after := ThermalParameters.from_config(merged)) == after.dhw_setpoint:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if step == \"hot_water\" or combi_store_needs(after := ThermalParameters.from_config(merged)) == after.dhw_setpoint:`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=4."
+}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/comfort_band.py:combi_store_fault RETURN_DEL aa2129d6",
+  "killed_by": "tests/config_flow_steps.py",
+  "old": "        return \"combi_needs_store\" if broken else None",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=7."
+}

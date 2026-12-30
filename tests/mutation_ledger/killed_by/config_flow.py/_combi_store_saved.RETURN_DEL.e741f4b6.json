@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/config_flow.py:_combi_store_saved RETURN_DEL e741f4b6",
+  "killed_by": "tests/config_flow_steps.py",
+  "old": "    return {**current, **(_combi_preset_fill(dict(submit), current) if CONF_DHW_COMBI_TANK_TYPE in submit else submit)}",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=1."
+}

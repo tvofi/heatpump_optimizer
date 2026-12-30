@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/zone_physics.py:step_nodes RETURN_DEL a38e0d7a",
+  "killed_by": "tests/validate.py",
+  "old": "    return cast(np.ndarray, np.einsum(\"kj,jb->kb\", law, driven) + rise)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/validate.py from rc=0 failed=0 to rc=1 failed=1."
+}

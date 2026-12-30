@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/comfort_band.py:combi_store_text RETURN_DEL 3cddc420",
+  "killed_by": "tests/config_flow_steps.py",
+  "old": "    return {\"store_needed\": str(needed), \"store_max\": f\"{params.buffer_max_temp:g}\", \"combi_note\": note}",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=1."
+}
