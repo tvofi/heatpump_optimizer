@@ -30,7 +30,7 @@ self-test session-yield rc=0 (13 s, logs/021.log)
 self-test plant-recall rc=0 (4 s, logs/022.log)
 self-test owner-only-launcher rc=0 (83 s, logs/023.log)
 self-test corpus-mirror rc=0 (185 s, logs/024.log)
-self-test owner-only-channel: NOT RUN
+self-test owner-only-channel: NOT RUN to its end yet: running for 3 min, last line: no output yet
 self-test early-red-replay: NOT RUN
 self-test loop-ledger: NOT RUN
 self-test field-coverage: NOT RUN
