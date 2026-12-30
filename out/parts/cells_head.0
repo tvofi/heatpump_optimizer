@@ -1,0 +1,40 @@
+cell (21.2, (0.1, 6.0), None) breach=0.0 missK_sum=0.00 max=0.00 steps=[] req=None tank=None obj=18.08 cost=8.71 status=optimal dhw_on={15: 3.2, 23: 0.6, 28: 0.6, 29: 0.8, 30: 0.8, 31: 0.8, 32: 0.6, 33: 0.6}
+    shipped re-scored: obj=18.08 breach=0.0 obj+breach=18.08 missK=0.00 tank_max=55.88 kWh_dhw=2.00 kWh_space=14.67 peak_kw=5.00
+    full power on hot water, all steps: obj=1865.96 breach=0.0 obj+breach=1865.96 missK=0.00 tank_max=60.00 kWh_dhw=60.00 kWh_space=0.00 peak_kw=5.00
+    greedy earlier charge + trim: obj=17.18 breach=0.0 obj+breach=17.18 missK=0.00 tank_max=55.88 kWh_dhw=1.85 kWh_space=14.67 peak_kw=5.00
+      dhw_on={15: 3.2, 23: 0.6, 28: 0.6, 29: 0.8, 30: 0.8, 31: 0.8, 32: 0.6}
+cell (21.3, (0.1, 6.0), None) breach=0.0 missK_sum=0.00 max=0.00 steps=[] req=None tank=None obj=18.08 cost=8.71 status=optimal dhw_on={15: 3.2, 23: 0.6, 28: 0.6, 29: 0.8, 30: 0.8, 31: 0.8, 32: 0.6, 33: 0.6}
+    shipped re-scored: obj=18.08 breach=0.0 obj+breach=18.08 missK=0.00 tank_max=55.88 kWh_dhw=2.00 kWh_space=14.67 peak_kw=5.00
+    full power on hot water, all steps: obj=1865.96 breach=0.0 obj+breach=1865.96 missK=0.00 tank_max=60.00 kWh_dhw=60.00 kWh_space=0.00 peak_kw=5.00
+    greedy earlier charge + trim: obj=17.18 breach=0.0 obj+breach=17.18 missK=0.00 tank_max=55.88 kWh_dhw=1.85 kWh_space=14.67 peak_kw=5.00
+      dhw_on={15: 3.2, 23: 0.6, 28: 0.6, 29: 0.8, 30: 0.8, 31: 0.8, 32: 0.6}
+cell (23.0, (0.1, 6.0), None) breach=0.0 missK_sum=0.00 max=0.00 steps=[] req=None tank=None obj=18.08 cost=8.71 status=optimal dhw_on={15: 3.2, 23: 0.6, 28: 0.6, 29: 0.8, 30: 0.8, 31: 0.8, 32: 0.6, 33: 0.6}
+    shipped re-scored: obj=18.08 breach=0.0 obj+breach=18.08 missK=0.00 tank_max=55.88 kWh_dhw=2.00 kWh_space=14.67 peak_kw=5.00
+    full power on hot water, all steps: obj=1865.96 breach=0.0 obj+breach=1865.96 missK=0.00 tank_max=60.00 kWh_dhw=60.00 kWh_space=0.00 peak_kw=5.00
+    greedy earlier charge + trim: obj=17.18 breach=0.0 obj+breach=17.18 missK=0.00 tank_max=55.88 kWh_dhw=1.85 kWh_space=14.67 peak_kw=5.00
+      dhw_on={15: 3.2, 23: 0.6, 28: 0.6, 29: 0.8, 30: 0.8, 31: 0.8, 32: 0.6}
+cell (21.2, (0.5, 1.5), None) breach=0.0 missK_sum=0.00 max=0.00 steps=[] req=None tank=None obj=23.20 cost=8.87 status=optimal dhw_on={15: 3.2, 23: 0.6, 28: 0.6, 29: 0.8, 30: 0.8, 31: 0.8, 32: 0.6, 33: 0.6}
+    shipped re-scored: obj=23.20 breach=0.0 obj+breach=23.20 missK=0.00 tank_max=55.88 kWh_dhw=2.00 kWh_space=13.25 peak_kw=5.00
+    full power on hot water, all steps: obj=1703.10 breach=0.0 obj+breach=1703.10 missK=0.00 tank_max=60.00 kWh_dhw=60.00 kWh_space=0.00 peak_kw=5.00
+    greedy earlier charge + trim: obj=22.97 breach=0.0 obj+breach=22.97 missK=0.00 tank_max=55.88 kWh_dhw=1.85 kWh_space=13.25 peak_kw=5.00
+      dhw_on={15: 3.2, 23: 0.6, 28: 0.6, 29: 0.8, 30: 0.8, 31: 0.8, 32: 0.6}
+cell (21.3, (0.5, 1.5), None) breach=0.0 missK_sum=0.00 max=0.00 steps=[] req=None tank=None obj=23.25 cost=8.88 status=optimal dhw_on={15: 3.2, 23: 0.6, 28: 0.6, 29: 0.8, 30: 0.8, 31: 0.8, 32: 0.6, 33: 0.6}
+    shipped re-scored: obj=23.25 breach=0.0 obj+breach=23.25 missK=0.00 tank_max=55.88 kWh_dhw=2.00 kWh_space=12.88 peak_kw=5.00
+    full power on hot water, all steps: obj=1703.10 breach=0.0 obj+breach=1703.10 missK=0.00 tank_max=60.00 kWh_dhw=60.00 kWh_space=0.00 peak_kw=5.00
+    greedy earlier charge + trim: obj=23.02 breach=0.0 obj+breach=23.02 missK=0.00 tank_max=55.88 kWh_dhw=1.85 kWh_space=12.88 peak_kw=5.00
+      dhw_on={15: 3.2, 23: 0.6, 28: 0.6, 29: 0.8, 30: 0.8, 31: 0.8, 32: 0.6}
+cell (23.0, (0.5, 1.5), None) breach=0.0 missK_sum=0.00 max=0.00 steps=[] req=None tank=None obj=23.22 cost=8.84 status=optimal dhw_on={15: 3.2, 23: 0.6, 28: 0.6, 29: 0.8, 30: 0.8, 31: 0.8, 32: 0.6, 33: 0.6}
+    shipped re-scored: obj=23.22 breach=0.0 obj+breach=23.22 missK=0.00 tank_max=55.88 kWh_dhw=2.00 kWh_space=13.24 peak_kw=5.00
+    full power on hot water, all steps: obj=1703.10 breach=0.0 obj+breach=1703.10 missK=0.00 tank_max=60.00 kWh_dhw=60.00 kWh_space=0.00 peak_kw=5.00
+    greedy earlier charge + trim: obj=22.99 breach=0.0 obj+breach=22.99 missK=0.00 tank_max=55.88 kWh_dhw=1.85 kWh_space=13.24 peak_kw=5.00
+      dhw_on={15: 3.2, 23: 0.6, 28: 0.6, 29: 0.8, 30: 0.8, 31: 0.8, 32: 0.6}
+cell (23.0, (0.5, 1.5), 55.0) breach=254.9 missK_sum=0.10 max=0.10 steps=[23] req=55.0 tank=54.9 obj=21.90 cost=8.97 status=optimal dhw_on={13: 2.9, 23: 0.6, 27: 0.6, 28: 0.8, 29: 0.8, 30: 0.8, 31: 0.8, 32: 0.6, 33: 0.6}
+    shipped re-scored: obj=21.90 breach=254.9 obj+breach=276.76 missK=0.10 tank_max=54.91 kWh_dhw=2.10 kWh_space=12.76 peak_kw=5.00
+    full power on hot water, all steps: obj=1701.66 breach=261.7 obj+breach=1963.37 missK=0.10 tank_max=54.91 kWh_dhw=60.00 kWh_space=0.00 peak_kw=5.00
+    greedy earlier charge + trim: obj=21.54 breach=254.9 obj+breach=276.40 missK=0.10 tank_max=54.91 kWh_dhw=1.86 kWh_space=12.76 peak_kw=5.00
+      dhw_on={13: 2.9, 23: 0.6, 27: 0.6, 28: 0.8, 29: 0.8, 30: 0.8, 31: 0.8, 32: 0.2}
+cell (23.0, (0.1, 6.0), 55.0) breach=713.6 missK_sum=0.10 max=0.10 steps=[23] req=55.0 tank=54.9 obj=19.03 cost=9.69 status=optimal dhw_on={13: 2.9, 23: 0.6, 27: 0.6, 28: 0.8, 29: 0.8, 30: 0.8, 31: 0.8, 32: 0.6, 33: 0.6}
+    shipped re-scored: obj=19.03 breach=713.6 obj+breach=732.65 missK=0.10 tank_max=54.91 kWh_dhw=2.10 kWh_space=13.74 peak_kw=5.00
+    full power on hot water, all steps: obj=1865.68 breach=732.8 obj+breach=2598.48 missK=0.10 tank_max=54.91 kWh_dhw=60.00 kWh_space=0.00 peak_kw=5.00
+    greedy earlier charge + trim: obj=17.58 breach=709.7 obj+breach=727.26 missK=0.10 tank_max=54.90 kWh_dhw=1.85 kWh_space=13.74 peak_kw=5.00
+      dhw_on={0: 0.2, 9: 0.5, 10: 1.0, 11: 0.8, 12: 0.4, 23: 0.6, 27: 0.6, 28: 0.8, 29: 0.8, 30: 0.8, 31: 0.8, 32: 0.2}

@@ -1,0 +1,20 @@
+88 one both ev, joined sub-steps 2 > 3, ms 18.5 > 25.9, largest difference 0.037 K
+95 two both ev, wood sub-steps 1 > 2, ms 18.6 > 32.6, largest difference 0.494 K
+97 one radiators ev, joined sub-steps 1 > 2, ms 13.8 > 18.9, largest difference 0.960 K
+103 two both ev, manual sub-steps 1 > 4, ms 11.1 > 37.2, largest difference 1.376 K
+105 one both ev, joined sub-steps 3 > 5, ms 17.3 > 41.4, largest difference 0.051 K
+113 two radiators/floor ev, direct sub-steps 2 > 3, ms 14.5 > 20.3, largest difference 0.018 K
+123 two both, manual sub-steps 1 > 2, ms 6.0 > 10.9, largest difference 0.084 K
+125 one both, wood sub-steps 1 > 4, ms 5.9 > 19.9, largest difference 0.160 K
+126 two None/None ev, direct sub-steps 1 > 3, ms 6.0 > 17.9, largest difference 0.560 K
+130 one both ev, joined sub-steps 1 > 3, ms 5.8 > 14.6, largest difference 0.465 K
+142 two radiators/radiators, manual sub-steps 2 > 3, ms 10.3 > 14.3, largest difference 0.281 K
+145 two None/None, direct sub-steps 1 > 2, ms 5.6 > 10.5, largest difference 0.870 K
+149 one both ev, joined sub-steps 1 > 2, ms 5.6 > 10.3, largest difference 1.346 K
+156 two radiators/floor ev, direct sub-steps 1 > 2, ms 9.0 > 14.8, largest difference 0.807 K
+159 one radiators ev, wood sub-steps 1 > 2, ms 7.6 > 13.0, largest difference 0.703 K
+168 two both, wood sub-steps 2 > 3, ms 22.6 > 30.2, largest difference 2.336 K
+175 two radiators/floor ev, direct sub-steps 1 > 2, ms 9.2 > 13.9, largest difference 0.486 K
+177 two radiators/radiators, wood sub-steps 1 > 2, ms 21.0 > 39.2, largest difference 0.783 K
+199 two both ev, wood sub-steps 1 > 3, ms 11.3 > 29.3, largest difference 1.123 K
+# most 5 {"walked_with_substeps": 52, "houses": 120, "valved": 95, "more": 19, "slower10": 19}
