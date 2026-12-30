@@ -6,3 +6,4 @@
 1798659337 HB alive
 1798659340 CKPT fetched history; checked out d3371c25 at N=a5b4956115 ; starting mutation shard 3/6 snapshot 753190b17073
 1798659355 HB waits for done-mut3
+1798659394 CKPT published RESULT.md on handoff/brc-pins-3 (mutation shard refused at start, rc 1) snapshot 7edefba3bd08
