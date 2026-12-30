@@ -19,3 +19,4 @@
 1798631735 HB waits for done-tail
 1798632016 HB waits for done-tail
 1798632100 HB both hidden crashes named; bisecting a hidden failing check
+1798632128 CKPT last arm: the unanchored forecast; then the record is published snapshot e51d6acdf035
