@@ -750,6 +750,10 @@ _CERT_BARS = {
     # (+0.5614%); Haswell ships 87.776365. Kept in _CERT_BARS, not _CERT_CLAIMS,
     # so Haswell does not read stale.
     "dhw|two|winter_typical|winter_cold": 0.006,
+    # R3 F6: bounded instead of exempt; measured 0.94% on arm64 (820242c65b), 1.0022% on x86_64 Linux.
+    "dhw|two|winter_extreme|winter_cold": 0.011,
+    # R3 F6: bounded instead of exempt; measured 0.66% on arm64 (820242c65b), 2.5481% on x86_64 Linux.
+    "dhw|two|winter_moderate|winter_cold": 0.026,
 }
 
 
@@ -765,19 +769,12 @@ _CERT_CLAIMS = {
         "the optimum stores more than the baseline's energy and production's "
         "anchors stop at 1.0x it; closing needs the production anchor ladder, "
         "refused on cost (#1294).",
-    "dhw|two|winter_extreme|winter_cold":
-        "the ladder reaches a basin 0.37 % cheaper on a two-zone hot-water day; "
-        "refused on cost (#1294, #4713).",
     "one|shoulder|winter_cold":
         "a start of the anchor ladder reaches a cheaper plan than production's "
         "set; the ladder, refused on cost (#1294).",
     "dhw|one|summer_negative|shoulder":
         "production stops short of its own fixed point on a plan worth about "
         "one krona; a tighter stop rule, refused on money (#1293, #4570).",
-    "dhw|two|winter_moderate|winter_cold":
-        "a start at three quarters of the headroom reaches a cheaper basin; "
-        "in closed loop that start earned no money its flat twin did not, so "
-        "it is refused as a production seed (#4713).",
 }
 
 
