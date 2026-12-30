@@ -31,3 +31,9 @@ lane plan: 4 lane(s) for 46 script(s), bound 4
   [12:39:14] record tests/card.mjs 
   [12:40:17] done   tests/doc_claims.py (exit 1)
   [12:40:17] record tests/boost_drift_replay.py 
+  [12:43:14] done   tests/optimality.py (exit 1)
+  [12:43:14] record tests/cycle_lane.py 
+  [12:45:05] done   tests/card.mjs (exit 0)
+  [12:45:05] record tests/card_drift.mjs 
+  [12:45:13] done   tests/card_drift.mjs (exit 0)
+  [12:45:13] record tests/class_ratchet.py 
