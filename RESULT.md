@@ -52,7 +52,7 @@ self-test temp-or-machine-path rc=1 (2 s, logs/043.log)
 self-test bare-array-expansion rc=0 (3 s, logs/044.log)
 self-test push-names-the-host rc=0 (63 s, logs/045.log)
 self-test orchestrator-tick rc=0 (7 s, logs/046.log)
-self-test selftest-wiring: NOT RUN
+self-test selftest-wiring rc=0 (96 s, logs/047.log)
 self-test review-strength-enumerator: NOT RUN
 self-test critical-path-and-flow: NOT RUN
 self-test dora-keys: NOT RUN
