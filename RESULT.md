@@ -84,7 +84,7 @@ self-test roster-sync-reconciler rc=0 (2 s, logs/075.log)
 self-test seat-venv-recipe rc=0 (1 s, logs/076.log)
 self-test gh-call-log-shim rc=0 (10 s, logs/077.log)
 self-test state-doc-writer rc=0 (17 s, logs/078.log)
-self-test outside-contract: NOT RUN
+self-test outside-contract rc=0 (7 s, logs/079.log)
 self-test tick-loop: NOT RUN
 self-test beat-job-rows: NOT RUN
 self-test selftest-absorb: NOT RUN
