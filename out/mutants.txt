@@ -35,3 +35,7 @@ MUT c-admin: rc=1 fails=1 last=1 CARD CHECK(S) FAILED
     FAIL  UX-HEALTH G: non-admin diagnostics click opens entry page even when auth/sign_path would sign (401)
 MUT c-sv: rc=1 fails=1 last=1 CARD CHECK(S) FAILED
     FAIL  the Swedish single-tank wood caption names heating circuits, not slab
+MUT resid-order: rc=0 fails=0 last=the operating system killed the process worker, most likely for its memory; keeping the last plan, a fresh worker starts next cycle
+MUT resid-clear: rc=1 fails=1 last=the operating system killed the process worker, most likely for its memory; keeping the last plan, a fresh worker starts next cycle
+    FAIL r12-late-5016-4b stay diagnostics outputs_at_c uses plan nameplate value, not learned scale
+MUT resid-half: rc 1 ['FAIL r12-late-5016-4b stay diagnostics outputs_at_c uses plan nameplate value, not learned scale']

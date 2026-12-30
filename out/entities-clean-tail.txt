@@ -1,0 +1,5 @@
+  ok   ... each planted change is refused; null control: reads, a copy and a named method are not
+  ok   no function is asked with a learner here and with the coordinator there: a record kept by its owner has one owner; the planted one is seen
+
+ALL 3501 ENTITY CHECKS PASSED
+rc=0
