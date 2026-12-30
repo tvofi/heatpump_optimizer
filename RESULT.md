@@ -1,6 +1,6 @@
 RESULT m4-records: ready to merge after the join; one product defect found on main
 
-Branch handoff/r12-m4-records on 42298b1bd5, five commits. No pull request opened, nothing under tests/ or in integration code changed, roster untouched.
+Branch handoff/r12-m4-records on 42298b1bd5, four commits. No pull request opened, nothing under tests/ or in integration code changed, roster untouched.
 
 ## Needs a decision or a fix before v12.0.0
 
@@ -20,7 +20,7 @@ Branch handoff/r12-m4-records on 42298b1bd5, five commits. No pull request opene
   - D4-s1-01, D4-s1-02, D4-s3-03: `caused_by` #4821 -> #4359, the only candidate old enough.
   - The 14 bugs of R12-GOV-metrics that name #4883: back to unread, or a reviewer reads them. Candidates #1433 #1919 #2629 #2673 #2954 #3285 #900.
 - R12-OWNER-PROCESS-FLOW-OVERHAUL `caused_by`: keep #4359. The roster at 5d6f3f166d already has it. Evidence: r11-process-flow-shipped-defect.md puts the strokes, routing and clipped labels in the view #4359 added; the unconnected pump goes back to #4331.
-  - On main the ledger refuses this group although the value is set; on the base it does not. I did not trace which of the base's changes clears it.
+  - Why main refuses it: the ledger wants the record to declare the group as its subject. The base deletes one blank line in that record, which joins the paragraph naming the group to the header the ledger reads. That commit must be part of the merge; do not restore the line.
 
 ## 2. Delivery rows
 
