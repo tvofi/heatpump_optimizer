@@ -1,0 +1,16 @@
+30 DAYS AFTER UPGRADE floor true 0.3 learned 0.1 windows 120 stands_still None source learned plan UA 0.0745 nameplate 0.9333
+   with a running signal: learned 0.1 windows 300 None
+   combi: reason combi value 0.9333 outputs_at_c {'35c': {'kw': 0.8938, 'rel_sd': 0.0475}, '45c': {'kw': 1.6386, 'rel_sd': 0.0475}, '55c': {'kw': 2.3834, 'rel_sd': 0.0475}}
+30 DAYS AFTER UPGRADE radiators true 0.3 learned 0.277 windows 148 stands_still collecting source learned plan UA 0.0424 nameplate 0.9333
+   with a running signal: learned 0.277 windows 596 None
+   combi: reason combi value 0.9333 outputs_at_c {'35c': {'kw': 0.4727, 'rel_sd': 0.0918}, '45c': {'kw': 0.9526, 'rel_sd': 0.0626}, '55c': {'kw': 1.4981, 'rel_sd': 0.064}}
+DISAGREE gap 0.0 named 0 of 20, median window None
+DISAGREE gap 0.1 named 0 of 20, median window None
+DISAGREE gap 0.2 named 0 of 20, median window None
+DISAGREE gap 0.3 named 20 of 20, median window 30
+DISAGREE gap 0.5 named 20 of 20, median window 20
+DISAGREE gap 0.8 named 20 of 20, median window 20
+STORE old row admitted True
+STORE new row admitted False
+STORE negative spent admitted False
+STORE dropped not a dict admitted False

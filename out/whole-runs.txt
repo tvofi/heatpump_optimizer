@@ -1,0 +1,7 @@
+python3 tests/debug_collect.py | rc=0 | 5s | ALL 238 DEBUG COLLECT CHECKS PASSED
+python3 tests/config_flow_steps.py | rc=0 | 140s | ALL 1389 checks PASSED
+python3 tests/plan_view.py | rc=0 | 12s | plan reason codes, price provenance and slot energy OK
+node tests/card.mjs | rc=0 | 596s | ALL CARD CHECKS PASSED
+node tests/card_drift.mjs e6494df9 | rc=0 | 14s | card_drift: 2 state(s) moved and claimed, 48 identical
+python3 tests/doc_claims.py | rc=0 | 1046s | ALL 494 checks PASSED
+python3 tests/env_drift.py --all e6494df9 | rc=1 | 548s | machine where golden.py already reports them as DIFF.

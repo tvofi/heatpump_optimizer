@@ -1,0 +1,37 @@
+MUT unmarked: rc=1 fails=1 last=the operating system killed the process worker, most likely for its memory; keeping the last plan, a fresh worker starts next cycle
+    FAIL r12-late-5016-3c unmetered pre-repair store dropped, metered kept, no_pump_heat named with windows
+MUT null-guard: rc=0 fails=0 last=the operating system killed the process worker, most likely for its memory; keeping the last plan, a fresh worker starts next cycle
+MUT schema: rc=1 fails=8 last=No weather forecast available — using current conditions. Predictive optimization will be limited.
+    FAIL a16:debug_inline  [the download 1556B against the 40000B cap; 0 row(s) inline]
+    FAIL a16:debug_capped  [bundle NoneB against the 40000B cap; the download 13847B]
+    FAIL a16:debug_inline  [TypeError('not serializable')]
+    FAIL a16:debug_capped  [bundle 269540B against the 40000B cap; the download -1B]
+MUT outputs: rc=1 fails=1 last=the operating system killed the process worker, most likely for its memory; keeping the last plan, a fresh worker starts next cycle
+    FAIL r12-late-5016-4b stay diagnostics outputs_at_c uses plan nameplate value, not learned scale
+MUT skipreason: rc=1 fails=3 last=the operating system killed the process worker, most likely for its memory; keeping the last plan, a fresh worker starts next cycle
+    FAIL r12-late-5016-3c unmetered pre-repair store dropped, metered kept, no_pump_heat named with windows
+    FAIL r12-late-5016-3a emitter learner refuses unconfirmed pump-off and names no_pump_heat
+    FAIL r12-late-5016-3b ThermalLearning requires meter or running signal for pump-off
+MUT cardsv: rc=1 fails=1 last=FAIL: plan payload <tmp> not found — run tests/plan_view.py first
+    FAIL: plan payload <tmp> not found — run tests/plan_view.py first
+MUT card404: rc=1 fails=1 last=FAIL: plan payload <tmp> not found — run tests/plan_view.py first
+    FAIL: plan payload <tmp> not found — run tests/plan_view.py first
+MUT cardadmin: rc=1 fails=1 last=FAIL: plan payload <tmp> not found — run tests/plan_view.py first
+    FAIL: plan payload <tmp> not found — run tests/plan_view.py first
+MUT killed: rc=1 fails=1 last=the operating system killed the process worker, most likely for its memory; keeping the last plan, a fresh worker starts next cycle
+    FAIL r12-late-5021-1 OOM SIGKILL reports process_worker_killed in 6 languages
+MUT null-act: rc=0 fails=50 last=Before-stop hook for the heating circulation pump failed: hook failed
+    Traceback (most recent call last):
+    Traceback (most recent call last):
+    Traceback (most recent call last):
+    Traceback (most recent call last):
+MUT null-model: rc=0 fails=0 last=Error fetching heatpump_optimizer data: Unexpected error fetching prices: no HTTP session available in the test stub
+MUT volume: rc=1 fails=2 last=Error fetching heatpump_optimizer data: Unexpected error fetching prices: no HTTP session available in the test stub
+    FAIL options-edit census: every numeric options-page setting matches its repair rule on reload and action across 1-zone and 2-zone houses  [summary=[('one zone', 40, 11, ["buffer_tank_volume:['buffer UA in use']"], []), ('two zone
+    FAIL #4926 buffer_tank_volume edit resets buffer standing loss on reload and snapshot; unchanged size keeps learned rate  [n=0 500.0->100.0: ratio=0.5848 want=1.0000 n=0; n=0 100.0->500.0: ratio=1.7100 want=1.0000 n=0; n=0 300.0->
+MUT c-404: rc=1 fails=1 last=1 CARD CHECK(S) FAILED
+    FAIL  UX-HEALTH G: admin diagnostics click opens entry page when endpoint returns 404
+MUT c-admin: rc=1 fails=1 last=1 CARD CHECK(S) FAILED
+    FAIL  UX-HEALTH G: non-admin diagnostics click opens entry page even when auth/sign_path would sign (401)
+MUT c-sv: rc=1 fails=1 last=1 CARD CHECK(S) FAILED
+    FAIL  the Swedish single-tank wood caption names heating circuits, not slab

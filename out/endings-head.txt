@@ -1,0 +1,81 @@
+## direct-slab combi direct_slab_fed = True combi = True
+DHW anti-legionella cycle reached only 49.0 °C against a 60 °C target; the completion was not confirmed
+  unshown                notice=~                      due again in 24.0 h
+DHW anti-legionella cycle reached only 48.0 °C against a 60 °C target; the completion was not confirmed
+  moved_disabled_midway  notice=~_moved                due again in 24.0 h
+  cut_off                notice=~_moved                due again in -0.5 h
+DHW anti-legionella cycle reached only 50.9 °C against a 60 °C target; the completion was not confirmed
+  stalled                notice=~_stopped              due again in 166.8 h
+DHW anti-legionella boost has run for 12 h without completing; recording what it achieved
+DHW anti-legionella cycle reached only 58.0 °C against a 60 °C target; the completion was not confirmed
+  bound                  notice=~_bound                due again in 24.0 h
+DHW anti-legionella cycle reached 60.2 °C but the completion could not be confirmed; it will be retried within a day
+  hot_not_credited       notice=None                   due again in 24.0 h
+DHW anti-legionella cycle ran with no usable tank reading; it cannot be confirmed and will be retried within a day
+  silent_probe           notice=None                   due again in 24.0 h
+DHW anti-legionella cycle reached only 49.0 °C against a 60 °C target; the completion was not confirmed
+  programme_off          notice=~_programme_off        due again in 22.8 h
+DHW anti-legionella cycle reached only 50.0 °C against a 60 °C target with heat_pump_max_outlet_temp set to 50 °C; the next try waits a whole interval
+  outlet50               notice=~_max_outlet           due again in 166.8 h
+  credited               notice=None                   due again in 168.0 h
+## combi, no direct slab direct_slab_fed = False combi = True
+DHW anti-legionella cycle reached only 49.0 °C against a 60 °C target; the completion was not confirmed
+  unshown                notice=~                      due again in 24.0 h
+DHW anti-legionella cycle reached only 48.0 °C against a 60 °C target; the completion was not confirmed
+  moved_disabled_midway  notice=~_moved                due again in 24.0 h
+  cut_off                notice=~_moved                due again in -0.5 h
+DHW anti-legionella cycle reached only 50.9 °C against a 60 °C target; the completion was not confirmed
+  stalled                notice=~_stopped              due again in 166.8 h
+DHW anti-legionella boost has run for 12 h without completing; recording what it achieved
+DHW anti-legionella cycle reached only 58.0 °C against a 60 °C target; the completion was not confirmed
+  bound                  notice=~_bound                due again in 24.0 h
+DHW anti-legionella cycle reached 60.2 °C but the completion could not be confirmed; it will be retried within a day
+  hot_not_credited       notice=None                   due again in 24.0 h
+DHW anti-legionella cycle ran with no usable tank reading; it cannot be confirmed and will be retried within a day
+  silent_probe           notice=None                   due again in 24.0 h
+DHW anti-legionella cycle reached only 49.0 °C against a 60 °C target; the completion was not confirmed
+  programme_off          notice=~_programme_off        due again in 22.8 h
+DHW anti-legionella cycle reached only 50.0 °C against a 60 °C target with heat_pump_max_outlet_temp set to 50 °C; the next try waits a whole interval
+  outlet50               notice=~_max_outlet           due again in 166.8 h
+  credited               notice=None                   due again in 168.0 h
+## direct slab, own tank direct_slab_fed = True combi = False
+DHW anti-legionella cycle reached only 49.0 °C against a 60 °C target; the completion was not confirmed
+  unshown                notice=~                      due again in 24.0 h
+DHW anti-legionella cycle reached only 48.0 °C against a 60 °C target; the completion was not confirmed
+  moved_disabled_midway  notice=~_moved                due again in 24.0 h
+  cut_off                notice=~_moved                due again in -0.5 h
+DHW anti-legionella cycle reached only 50.9 °C against a 60 °C target; the completion was not confirmed
+  stalled                notice=~_stopped              due again in 166.8 h
+DHW anti-legionella boost has run for 12 h without completing; recording what it achieved
+DHW anti-legionella cycle reached only 58.0 °C against a 60 °C target; the completion was not confirmed
+  bound                  notice=~_bound                due again in 24.0 h
+DHW anti-legionella cycle reached 60.2 °C but the completion could not be confirmed; it will be retried within a day
+  hot_not_credited       notice=None                   due again in 24.0 h
+DHW anti-legionella cycle ran with no usable tank reading; it cannot be confirmed and will be retried within a day
+  silent_probe           notice=None                   due again in 24.0 h
+DHW anti-legionella cycle reached only 49.0 °C against a 60 °C target; the completion was not confirmed
+  programme_off          notice=~_programme_off        due again in 22.8 h
+DHW anti-legionella cycle reached only 50.0 °C against a 60 °C target with heat_pump_max_outlet_temp set to 50 °C; the next try waits a whole interval
+  outlet50               notice=~_max_outlet           due again in 166.8 h
+  credited               notice=None                   due again in 168.0 h
+## radiators, own tank direct_slab_fed = False combi = False
+DHW anti-legionella cycle reached only 49.0 °C against a 60 °C target; the completion was not confirmed
+  unshown                notice=~                      due again in 24.0 h
+DHW anti-legionella cycle reached only 48.0 °C against a 60 °C target; the completion was not confirmed
+  moved_disabled_midway  notice=~_moved                due again in 24.0 h
+  cut_off                notice=~_moved                due again in -0.5 h
+DHW anti-legionella cycle reached only 50.9 °C against a 60 °C target; the completion was not confirmed
+  stalled                notice=~_stopped              due again in 166.8 h
+DHW anti-legionella boost has run for 12 h without completing; recording what it achieved
+DHW anti-legionella cycle reached only 58.0 °C against a 60 °C target; the completion was not confirmed
+  bound                  notice=~_bound                due again in 24.0 h
+DHW anti-legionella cycle reached 60.2 °C but the completion could not be confirmed; it will be retried within a day
+  hot_not_credited       notice=None                   due again in 24.0 h
+DHW anti-legionella cycle ran with no usable tank reading; it cannot be confirmed and will be retried within a day
+  silent_probe           notice=None                   due again in 24.0 h
+DHW anti-legionella cycle reached only 49.0 °C against a 60 °C target; the completion was not confirmed
+  programme_off          notice=~_programme_off        due again in 22.8 h
+DHW anti-legionella cycle reached only 50.0 °C against a 60 °C target with heat_pump_max_outlet_temp set to 50 °C; the next try waits a whole interval
+  outlet50               notice=~_max_outlet           due again in 166.8 h
+  credited               notice=None                   due again in 168.0 h
+rc=0

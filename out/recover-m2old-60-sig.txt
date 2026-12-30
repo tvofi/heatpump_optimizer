@@ -1,0 +1,1 @@
+UPGRADED floor house, true 0.3, stored 0.1 | running signal | after 60 days learned 0.12 windows 480 reason None

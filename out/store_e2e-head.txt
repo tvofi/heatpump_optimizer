@@ -1,0 +1,3 @@
+RESULT full plan rows written 24 rows kept after a restart 24
+RESULT shortened plan rows written 24 rows kept after a restart 24
+rc=0
