@@ -1,0 +1,7 @@
+  ok   file_class with nothing measured calls every budget file a budget (merge_train.py's batch routing)
+  ok   ... and a measured one is no class of its own (null control)
+./dev/audit/rounds/round6/D11/fix/codeowners_gap.py:1028: SyntaxWarning: "\;" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\;"? A raw string is also an option.
+  ("find -exec", _run("find tools -name '*.sh' -exec {} \;")),
+  ok   the grader specs are the restore pathspecs the workflows name
+  ok   this tree's workflows pin the governance programs
+merge_fastpath self-test: 4 checks, 0 failed
