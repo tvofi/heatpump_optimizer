@@ -1,6 +1,85 @@
 {
-  "state": "claimed",
+  "state": "done",
+  "head": "da370ea4b4e98ffd83309687ab4997c3d232bb52",
+  "base": "cef71798ff50cffbf611cc6627f8013a3be91afb",
+  "pushed_refs": [
+    "refs/heads/handoff-wip/r12-cloud-brc-ckpt2-joined"
+  ],
+  "commits": [
+    "078540cc4d23e2bb0896fc488cc100be21278c49 (cherry-pick ff56539147 r12-cloud-brc-ledger-hygiene)",
+    "7f44d775a520328bbddfc92709fc802b5ac6ee95 (cherry-pick 67048316de r12-cloud-brc-abc-fixes)",
+    "da370ea4b4e98ffd83309687ab4997c3d232bb52 (cherry-pick a5c8231e20 r12-cloud-brc-hotwater-f1, LAST)"
+  ],
+  "check_name_diff": {
+    "tests/features_dhw.py": "ZERO checks disappeared. cef71798ff R.check=106/_r12_table=66 -> HEAD R.check=109/_r12_table=68 (strict union of 67048316de +2 _r12_table and a5c8231e20 +3 R.check, retaining all cef71798ff R3 F3 + small-radiator + tank_in_tank checks).",
+    "tests/features_plan.py": "ZERO checks disappeared. cef71798ff R.check=615 -> HEAD R.check=615 (3 in-place updates from a5c8231e20 including bounded-work 0<builds<12 & steps<10_000; 3 in-place updates retained from cef71798ff)."
+  },
+  "checks": [
+    {
+      "cmd": "PYTHONPATH=tests/hastub:custom_components:tests python3 tests/features_dhw.py",
+      "rc": 0,
+      "last_line": "ALL 214 FEATURE CHECKS (DHW SEAM) PASSED"
+    },
+    {
+      "cmd": "PYTHONPATH=tests/hastub:custom_components:tests python3 tests/features_plan.py",
+      "rc": 1,
+      "last_line": "AttributeError: 'types.SimpleNamespace' object has no attribute 'one_store' (at pump_arbiter.py:1837 via _DsArb.params in tests/features_plan.py:331)"
+    },
+    {
+      "cmd": "targeted combi probe (4 checks on joined code)",
+      "rc": 0,
+      "last_line": "BOUNDED_WORK slow builds=2 steps=3434, paid builds=2 steps=8840; hot water stays served 247.636<=251.246 PASS; zero/neg price days (0,0) 104.069<=104.686, (-0.3,-0.3) 132.076<=136.092, (-0.2,0) 121.917<=125.623 all optimal PASS; 8-cell priced miss all <= full"
+    },
+    {
+      "cmd": "PYTHONPATH=tests/hastub:custom_components:tests python3 tests/features_surface.py",
+      "rc": 1,
+      "last_line": "1 of 1474 FEATURE CHECKS (surface) FAILED (tests/features_surface.py:11167 stiff-house substep expectation vs Finding C 67048316de revert)"
+    },
+    {
+      "cmd": "PYTHONPATH=tests/hastub:custom_components:tests python3 tests/guard_pins.py",
+      "rc": 1,
+      "last_line": "2 of 1094 GUARD PIN CHECKS FAILED (R11-D3-PINS-solver 5b123e9e; R12-BATCH-E-D el core)"
+    },
+    {
+      "cmd": "python3 tests/mutation_table.py --normalize",
+      "rc": 0,
+      "last_line": "NORMALIZED mutation_budgets.json and mutation_ledger/: 12724 disposition(s), 0 retired key(s) naming no site"
+    },
+    {
+      "cmd": "python3 -m py_compile tests/features_dhw.py tests/features_plan.py",
+      "rc": 0,
+      "last_line": "(empty output)"
+    }
+  ],
+  "not_run": [
+    "tests/features.py",
+    "tests/features_actuation.py",
+    "tests/features_cycle.py",
+    "tests/features_inputs.py",
+    "tests/features_model.py",
+    "tests/optimality.py",
+    "tests/physics_metamorphic.py",
+    "tests/structure.py",
+    "tests/comment_ratchet.py",
+    "tests/closure.py (canonical / no-copies)",
+    "tests/mutation_table.py --scope changed / --pin-killed",
+    "tests/stress.py",
+    "tests/typing_ruler.py",
+    "tests/block_duty.py",
+    "tests/config_flow_steps.py",
+    "tests/env_drift.py",
+    "tests/entities.py",
+    "tests/doc_claims.py",
+    "tests/generality_matrix.py",
+    "tests/backtest.py",
+    "tests/golden.py",
+    "tests/validate.py",
+    "tests/gate.sh",
+    "tools/pr/prepr.sh",
+    "tools/audit/archscore/",
+    "ref_privacy.py"
+  ],
+  "note": "Joined ledger-hygiene -> abc-fixes -> hotwater-f1 (LAST) strictly on top of cef71798ff -> da370ea4b4 (ZERO checks disappeared in features_dhw.py or features_plan.py; structure_budgets.json/stress_budgets.json untouched). Pushed to refs/heads/handoff-wip/r12-cloud-brc-ckpt2-joined. Smoke checks: features_dhw rc=0 (214/214), mutation_table --normalize rc=0 (0 retired), targeted combi checks PASS; 3 join-interaction follow-ups flagged (features_plan _DsArb.params.one_store, features_surface:11167 vs Finding C, guard_pins 2/1094).",
   "worker": "cloud-1",
-  "updated_at": "2026-12-30T20:39:47Z",
-  "note": "claimed by cloud-1"
+  "updated_at": "2026-12-30T20:55:53Z"
 }
