@@ -1,0 +1,4 @@
+  File "<trees>/gp/tests/guard_pins.py", line 451
+    <<<<<<< ours
+    ^^
+SyntaxError: invalid syntax

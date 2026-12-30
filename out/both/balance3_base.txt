@@ -1,0 +1,35 @@
+groups, wood                                 n   2 worst residual 0.0055 kWh in 48 h (0.006 % of the heat) refused 32.8 seed 53
+two None/floor, wood                         n   1 worst residual 0.0043 kWh in 48 h (0.006 % of the heat) refused 0.0 seed 33
+two both, wood                               n   3 worst residual 0.0043 kWh in 48 h (0.007 % of the heat) refused 0.0 seed 51
+groups, joined                               n   4 worst residual 0.0037 kWh in 48 h (0.002 % of the heat) refused 0.0 seed 58
+two radiators/radiators, wood                n   1 worst residual 0.0033 kWh in 48 h (0.001 % of the heat) refused 32.9 seed 55
+two radiators/None, joined                   n   1 worst residual 0.0030 kWh in 48 h (0.002 % of the heat) refused 0.0 seed 20
+one radiators, manual                        n   2 worst residual 0.0024 kWh in 48 h (0.001 % of the heat) refused 29.2 seed 14
+groups, manual                               n   3 worst residual 0.0023 kWh in 48 h (0.001 % of the heat) refused 62.2 seed 22
+two floor/floor, wood                        n   1 worst residual 0.0022 kWh in 48 h (0.003 % of the heat) refused 16.2 seed 16
+one both, joined                             n   2 worst residual 0.0020 kWh in 48 h (0.003 % of the heat) refused 0.0 seed 24
+one None, manual                             n   1 worst residual 0.0018 kWh in 48 h (0.003 % of the heat) refused 0.0 seed 35
+two floor/radiators, direct                  n   4 worst residual 0.0018 kWh in 48 h (0.003 % of the heat) refused 0.0 seed 43
+groups, manual +src                          n   1 worst residual 0.0015 kWh in 48 h (0.001 % of the heat) refused 144.5 seed 27
+two both, manual                             n   2 worst residual 0.0015 kWh in 48 h (0.001 % of the heat) refused 0.0 seed 47
+two radiators/floor, direct                  n   4 worst residual 0.0015 kWh in 48 h (0.002 % of the heat) refused 0.0 seed 59
+one floor, joined                            n   1 worst residual 0.0015 kWh in 48 h (0.001 % of the heat) refused 0.0 seed 19
+one None, manual +src                        n   1 worst residual 0.0014 kWh in 48 h (0.001 % of the heat) refused 0.0 seed 1
+groups, joined +src                          n   1 worst residual 0.0012 kWh in 48 h (0.000 % of the heat) refused 0.0 seed 45
+two floor/None, manual +src                  n   1 worst residual 0.0011 kWh in 48 h (0.001 % of the heat) refused 0.0 seed 21
+one both, wood                               n   1 worst residual 0.0009 kWh in 48 h (0.000 % of the heat) refused 42.0 seed 9
+one None, joined +src                        n   1 worst residual 0.0009 kWh in 48 h (0.001 % of the heat) refused 0.0 seed 2
+two floor/floor, manual +src                 n   1 worst residual 0.0007 kWh in 48 h (0.001 % of the heat) refused 0.0 seed 46
+two both, manual +src                        n   1 worst residual 0.0006 kWh in 48 h (0.000 % of the heat) refused 0.0 seed 6
+two None/None, direct                        n   1 worst residual 0.0006 kWh in 48 h (0.000 % of the heat) refused 0.0 seed 54
+one floor, wood                              n   1 worst residual 0.0003 kWh in 48 h (0.000 % of the heat) refused 0.0 seed 8
+one floor, none                              n   1 worst residual 0.0001 kWh in 48 h (0.000 % of the heat) refused 0.0 seed 0
+two None/radiators, none                     n   1 worst residual 0.0001 kWh in 48 h (0.000 % of the heat) refused 0.0 seed 40
+two both, none                               n   2 worst residual 0.0000 kWh in 48 h (0.000 % of the heat) refused 0.0 seed 37
+two radiators/floor, none                    n   1 worst residual 0.0000 kWh in 48 h (0.000 % of the heat) refused 0.0 seed 41
+one None, none                               n   1 worst residual 0.0000 kWh in 48 h (0.000 % of the heat) refused 0.0 seed 25
+groups, none                                 n   8 worst residual 0.0000 kWh in 48 h (0.000 % of the heat) refused 0.0 seed 12
+two floor/radiators, none                    n   1 worst residual 0.0000 kWh in 48 h (0.000 % of the heat) refused 0.0 seed 32
+two floor/floor, none                        n   2 worst residual 0.0000 kWh in 48 h (0.000 % of the heat) refused 0.0 seed 48
+two None/floor, none                         n   1 worst residual 0.0000 kWh in 48 h (0.000 % of the heat) refused 0.0 seed 4
+houses 60 worst 0.0055 errors {}

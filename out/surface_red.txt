@@ -1,0 +1,58 @@
+== head
+term1 (no valve == 1): got 1 want 1 -> True
+term2 (valve): got 3877 want 1 -> False
+valve_ua 1.16667 (of NzP() 1.16667) tanks ua/c_buf 0.201149 /h; ratio 1.0
+max drawn/c_node 3.64583 /h at r0; max (drawn+own)/c_node 15504.1 /h at r0: drawn 0.0364583 own 155.005 mass 0.01 slab=False; worst rate used 15504.1
+== base
+term1 (no valve == 1): got 1 want 1 -> True
+term2 (valve): got 1 want 1 -> True
+valve_ua 1.16667 (of NzP() 1.16667) tanks ua/c_buf 0.201149 /h; ratio 1.0
+max drawn/c_node 3.64583 /h at r0; max (drawn+own)/c_node 15504.1 /h at r0: drawn 0.0364583 own 155.005 mass 0.01 slab=False; worst rate used 3.64583
+== pre
+term1 (no valve == 1): got 1 want 1 -> True
+term2 (valve): got 3877 want 1 -> False
+valve_ua 1.16667 (of NzP() 1.16667) tanks ua/c_buf 0.201149 /h; ratio 1.0
+max drawn/c_node 3.64583 /h at r0; max (drawn+own)/c_node 15504.1 /h at r0: drawn 0.0364583 own 155.005 mass 0.01 slab=False; worst rate used 15504.1
+== d6
+term1 (no valve == 1): got 1 want 1 -> True
+term2 (valve): got 3877 want 1 -> False
+valve_ua 1.16667 (of NzP() 1.16667) tanks ua/c_buf 0.201149 /h; ratio 1.0
+max drawn/c_node 3.64583 /h at r0; max (drawn+own)/c_node 15504.1 /h at r0: drawn 0.0364583 own 155.005 mass 0.01 slab=False; worst rate used 15504.1
+base substeps dt=0.25 h: mean 1.24 median 1 max 8 total 248 dist {1: 176, 2: 16, 3: 3, 5: 1, 6: 3, 8: 1}
+head substeps dt=0.25 h: mean 1.24 median 1 max 8 total 248 dist {1: 176, 2: 16, 3: 3, 5: 1, 6: 3, 8: 1}
+  head>base 0, equal 200, head<base 0, max head/base 1.00
+base substeps dt=1 h: mean 2.87 median 2 max 29 total 574 dist {1: 80, 2: 53, 3: 24, 4: 19, 5: 7, 6: 4, 7: 3, 8: 2, 9: 1, 11: 2, 17: 1, 21: 1, 23: 2, 29: 1}
+head substeps dt=1 h: mean 2.87 median 2 max 29 total 574 dist {1: 80, 2: 53, 3: 24, 4: 19, 5: 7, 6: 4, 7: 3, 8: 2, 9: 1, 11: 2, 17: 1, 21: 1, 23: 2, 29: 1}
+  head>base 0, equal 200, head<base 0, max head/base 1.00
+max |base ref - head ref| end room/tank: 0 K
+base dt=0.25 h end room error K: worst 0.0837 (seed 143, two None/None ev, direct, n=1) mean 0.0067 >0.1K 0 >0.5K 0
+base dt=0.25 h end tank error K: worst 0.9030 (seed 77, one both ev, joined, n=1) mean 0.1214 >0.1K 84 >0.5K 7
+base dt=0.25 h end slab error K: worst 0.0553 (seed 6, two both ev, wood, n=1) mean 0.0057 >0.1K 0 >0.5K 0
+head dt=0.25 h end room error K: worst 0.0837 (seed 143, two None/None ev, direct, n=1) mean 0.0067 >0.1K 0 >0.5K 0
+head dt=0.25 h end tank error K: worst 0.9030 (seed 77, one both ev, joined, n=1) mean 0.1214 >0.1K 84 >0.5K 7
+head dt=0.25 h end slab error K: worst 0.0553 (seed 6, two both ev, wood, n=1) mean 0.0057 >0.1K 0 >0.5K 0
+base dt=1 h end room error K: worst 0.2390 (seed 157, two radiators/floor ev, direct, n=1) mean 0.0236 >0.1K 8 >0.5K 0
+base dt=1 h end tank error K: worst 2.1657 (seed 45, groups, wood, n=1) mean 0.3743 >0.1K 139 >0.5K 52
+base dt=1 h end slab error K: worst 0.3457 (seed 45, groups, wood, n=1) mean 0.0212 >0.1K 10 >0.5K 0
+head dt=1 h end room error K: worst 0.2390 (seed 157, two radiators/floor ev, direct, n=1) mean 0.0236 >0.1K 8 >0.5K 0
+head dt=1 h end tank error K: worst 2.1657 (seed 45, groups, wood, n=1) mean 0.3743 >0.1K 139 >0.5K 52
+head dt=1 h end slab error K: worst 0.3457 (seed 45, groups, wood, n=1) mean 0.0212 >0.1K 10 >0.5K 0
+base q: passes water in 0 houses (max 0.0000 K) ; zigzag>=3 in 2 houses [31 two both, joined 8] [92 two both, wood 6]
+base h: passes water in 0 houses (max 0.0000 K) ; zigzag>=3 in 142 houses [0 groups, wood 5] [1 two floor/None ev, wood 3] [2 two None/None ev, direct 9] [3 groups, manual 5] [4 groups, joined 3] [5 groups, joined 7] [6 two both ev, wood 3] [7 groups, wood 9]
+base ref: passes water in 0 houses (max 0.0000 K) ; zigzag>=3 in 0 houses 
+head q: passes water in 0 houses (max 0.0000 K) ; zigzag>=3 in 2 houses [31 two both, joined 8] [92 two both, wood 6]
+head h: passes water in 0 houses (max 0.0000 K) ; zigzag>=3 in 142 houses [0 groups, wood 5] [1 two floor/None ev, wood 3] [2 two None/None ev, direct 9] [3 groups, manual 5] [4 groups, joined 3] [5 groups, joined 7] [6 two both ev, wood 3] [7 groups, wood 9]
+head ref: passes water in 0 houses (max 0.0000 K) ; zigzag>=3 in 0 houses 
+worst rate head/base over 200: raised in 2 houses, lowered 0, max ratio 2.728
+base constant power, dt=1/1 h: zigzag>=3 in 1 houses, longest run 10
+base constant power, dt=1/4 h: zigzag>=3 in 3 houses, longest run 36
+base constant power, dt=1/60 h: zigzag>=3 in 0 houses, longest run 0
+head constant power, dt=1/1 h: zigzag>=3 in 1 houses, longest run 10
+head constant power, dt=1/4 h: zigzag>=3 in 3 houses, longest run 36
+head constant power, dt=1/60 h: zigzag>=3 in 0 houses, longest run 0
+base stiff house dt=1/1 h: substeps 4; end air 22.999..22.999 slab 23.189..23.189 tank 36.351; error vs head 1-min ref: room 0.0014 slab 0.0014 tank 0.0139 K; max node above water -13.258 K, node range 20.00..24.00, zigzag run 0
+base stiff house dt=1/4 h: substeps 1; end air 22.998..22.998 slab 23.188..23.188 tank 36.361; error vs head 1-min ref: room 0.0004 slab 0.0004 tank 0.0041 K; max node above water -13.197 K, node range 20.00..24.00, zigzag run 0
+base stiff house dt=1/60 h: substeps 1; end air 22.998..22.998 slab 23.188..23.188 tank 36.365; error vs head 1-min ref: room 0.0000 slab 0.0000 tank 0.0003 K; max node above water -13.179 K, node range 20.00..24.00, zigzag run 0
+head stiff house dt=1/1 h: substeps 15505; end air 22.998..22.998 slab 23.188..23.188 tank 36.365; error vs head 1-min ref: room 0.0000 slab 0.0000 tank 0.0000 K; max node above water -13.273 K, node range 20.00..24.00, zigzag run 0
+head stiff house dt=1/4 h: substeps 3877; end air 22.998..22.998 slab 23.188..23.188 tank 36.365; error vs head 1-min ref: room 0.0000 slab 0.0000 tank 0.0000 K; max node above water -13.201 K, node range 20.00..24.00, zigzag run 0
+head stiff house dt=1/60 h: substeps 259; end air 22.998..22.998 slab 23.188..23.188 tank 36.365; error vs head 1-min ref: room 0.0000 slab 0.0000 tank 0.0000 K; max node above water -13.179 K, node range 20.00..24.00, zigzag run 0

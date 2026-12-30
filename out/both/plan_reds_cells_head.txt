@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "<trees>/rev/1beb83b3f7/harness/plan_reds_cells.py", line 9, in <module>
+    i = PR.find(sub)[0]
+        ~~~~~~~~~~~~^^^
+IndexError: list index out of range

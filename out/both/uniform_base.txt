@@ -1,0 +1,9 @@
+uniform   share 0.7 start 46 out +0 24 h since 336 pump 5 kW | plan top 60.00 at step 3 of 48 low 44.01 | hw 16.2 max kW 4.00 space 5.7 | reached True
+uniform   share 0.7 start 46 out +0 48 h since 336 pump 5 kW | plan top 60.00 at step 3 of 96 low 48.85 | hw 29.6 max kW 4.00 space 21.8 | reached True
+uniform   share 0.7 start 50 out +7 24 h since 336 pump 5 kW | plan top 60.00 at step 2 of 48 low 52.61 | hw 12.7 max kW 4.00 space 0.0 | reached True
+uniform   share 0.7 start 46 out -10 24 h since 336 pump 5 kW | plan top 60.00 at step 4 of 48 low 40.09 | hw 21.7 max kW 4.00 space 24.8 | reached True
+uniform   share 0.3 start 46 out +0 24 h since 336 pump 5 kW | plan top 60.00 at step 1 of 48 low 47.69 | hw 7.0 max kW 3.77 space 10.2 | reached True
+uniform   share 0.5 start 46 out +0 24 h since 336 pump 5 kW | plan top 60.00 at step 2 of 48 low 43.81 | hw 9.6 max kW 4.00 space 8.5 | reached True
+uniform   share 0.7 start 46 out +0 24 h since 336 pump 9 kW | plan top 60.00 at step 1 of 48 low 47.23 | hw 16.0 max kW 7.20 space 6.2 | reached True
+uniform   share 0.7 start 46 out +0 24 h since 20 pump 5 kW | plan top 55.88 at step 11 of 48 low 46.76 | hw 15.7 max kW 4.00 space 5.7 | reached False
+layered   share 0.0 start 46 out +0 24 h since 336 pump 5 kW | plan top 60.00 at step 0 of 48 low 47.57 | hw 5.4 max kW 3.73 space 12.0 | reached True

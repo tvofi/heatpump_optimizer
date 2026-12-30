@@ -1,0 +1,36 @@
+no valve, combi switched on                          saved
+          before {'store': None, 'active': False, 'buffer': 500.0, 'dhw': 200.0, 'below': None, 'eff': None}
+          after  {'store': 'layered', 'active': False, 'buffer': 500.0, 'dhw': 200.0, 'below': 0.0, 'eff': None}
+35 L buffer, combi switched on                       saved
+          before {'store': None, 'active': False, 'buffer': 35.0, 'dhw': 50.0, 'below': None, 'eff': None}
+          after  {'store': 'layered', 'active': False, 'buffer': 35.0, 'dhw': 50.0, 'below': 0.0, 'eff': None}
+no hot water, combi switched on                      saved
+          before {'store': None, 'active': False, 'buffer': 500.0, 'dhw': 200.0, 'below': None, 'eff': None}
+          after  {'store': 'layered', 'active': False, 'buffer': 500.0, 'dhw': 200.0, 'below': 0.0, 'eff': None}
+valve and 500 L, combi switched on                   saved
+          before {'store': None, 'active': False, 'buffer': 500.0, 'dhw': 200.0, 'below': None, 'eff': None}
+          after  {'store': 'layered', 'active': True, 'buffer': 500.0, 'dhw': 200.0, 'below': 0.0, 'eff': None, 'held': 55.9, 'tap': 49.0}
+combi switched off again                             saved
+          before {'store': 'layered', 'active': True, 'buffer': 265.0, 'dhw': 265.0, 'below': 0.0, 'eff': 0.85, 'held': 55.9, 'tap': 49.0}
+          after  {'store': None, 'active': False, 'buffer': 265.0, 'dhw': 265.0, 'below': None, 'eff': 0.85}
+combi, valve removed                                 saved
+          before {'store': 'unasked', 'active': True, 'buffer': 265.0, 'dhw': 265.0, 'below': None, 'eff': 0.85, 'held': 55.9, 'tap': 49.0}
+          after  {'store': 'unasked', 'active': False, 'buffer': 265.0, 'dhw': 265.0, 'below': None, 'eff': 0.85}
+eff .6 max 55, only tank room changed                REFUSED {'buffer_max_temperature': 'combi_store_max_below_dhw', 'buffer': 'combi_store_max_below_dhw'}
+          before {'store': 'unasked', 'active': True, 'buffer': 265.0, 'dhw': 265.0, 'below': None, 'eff': 0.6, 'held': 55.0, 'tap': 37.0}
+          after  {'store': 'unasked', 'active': True, 'buffer': 265.0, 'dhw': 265.0, 'below': None, 'eff': 0.6, 'held': 55.0, 'tap': 37.0}
+eff .6 max 70, max lowered to 55                     REFUSED {'buffer_max_temperature': 'combi_store_max_below_dhw', 'buffer': 'combi_store_max_below_dhw'}
+          before {'store': 'unasked', 'active': True, 'buffer': 265.0, 'dhw': 265.0, 'below': None, 'eff': 0.6, 'held': 70.0, 'tap': 46.0}
+          after  {'store': 'unasked', 'active': True, 'buffer': 265.0, 'dhw': 265.0, 'below': None, 'eff': 0.6, 'held': 70.0, 'tap': 46.0}
+eff .6 max 70 outlet 55, tank room changed           saved
+          before {'store': 'unasked', 'active': True, 'buffer': 265.0, 'dhw': 265.0, 'below': None, 'eff': 0.6, 'held': 55.0, 'tap': 37.0}
+          after  {'store': 'unasked', 'active': True, 'buffer': 265.0, 'dhw': 265.0, 'below': None, 'eff': 0.6, 'held': 55.0, 'tap': 37.0}
+eff .8 max 55, minimum raised to 50 on hot water page REFUSED {'dhw_min_temperature': 'dhw_min_too_close', 'temperatures': 'dhw_min_too_close'}
+          before {'store': 'unasked', 'active': True, 'buffer': 265.0, 'dhw': 265.0, 'below': None, 'eff': 0.8, 'held': 55.0, 'tap': 46.0}
+          after  {'store': 'unasked', 'active': True, 'buffer': 265.0, 'dhw': 265.0, 'below': None, 'eff': 0.8, 'held': 55.0, 'tap': 46.0}
+eff .8 max 55, minimum raised on tank page           saved
+          before {'store': 'unasked', 'active': True, 'buffer': 265.0, 'dhw': 265.0, 'below': None, 'eff': 0.8, 'held': 55.0, 'tap': 46.0}
+          after  {'store': 'unasked', 'active': True, 'buffer': 265.0, 'dhw': 265.0, 'below': None, 'eff': 0.8, 'held': 55.0, 'tap': 46.0}
+combi eff .65, type chosen again as it was           saved
+          before {'store': 'unasked', 'active': True, 'buffer': 265.0, 'dhw': 265.0, 'below': None, 'eff': 0.65, 'held': 70.0, 'tap': 49.0}
+          after  {'store': 'unasked', 'active': True, 'buffer': 265.0, 'dhw': 265.0, 'below': None, 'eff': 0.65, 'held': 70.0, 'tap': 49.0}

@@ -1,0 +1,8 @@
+cases 160 wrong 0
+strings.json {'dhw_legionella_unreachable_store_max': ['reached', 'store_max', 'target']}
+translations/en.json {'dhw_legionella_unreachable_store_max': ['reached', 'store_max', 'target']}
+translations/sv.json {'dhw_legionella_unreachable_store_max': ['reached', 'store_max', 'target']}
+translations/de.json {'dhw_legionella_unreachable_store_max': ['reached', 'store_max', 'target']}
+translations/fi.json {'dhw_legionella_unreachable_store_max': ['reached', 'store_max', 'target']}
+translations/nb.json {'dhw_legionella_unreachable_store_max': ['reached', 'store_max', 'target']}
+translations/da.json {'dhw_legionella_unreachable_store_max': ['reached', 'store_max', 'target']}

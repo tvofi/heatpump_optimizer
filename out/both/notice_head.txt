@@ -1,0 +1,3 @@
+store max 55, tank stands still -> notice stopped waits a whole interval True
+store max 55, demand ends -> notice moved waits a whole interval False
+pump outlet 55 (entered) -> notice max_outlet waits a whole interval True

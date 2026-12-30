@@ -1,0 +1,27 @@
+WRONG combi True store 50.0 outlet None own programme False stopped -> told max_outlet should be {'store_max'}
+WRONG combi True store 50.0 outlet None own programme True stopped -> told max_outlet should be {'store_max'}
+WRONG combi True store 50.0 outlet 50.0 own programme True stopped -> told max_outlet should be {'store_max'}
+WRONG combi True store 50.0 outlet 55.0 own programme False stopped -> told max_outlet should be {'store_max'}
+WRONG combi True store 50.0 outlet 55.0 own programme True stopped -> told max_outlet should be {'store_max'}
+WRONG combi True store 50.0 outlet 65.0 own programme False stopped -> told max_outlet should be {'store_max'}
+WRONG combi True store 50.0 outlet 65.0 own programme True stopped -> told max_outlet should be {'store_max'}
+WRONG combi True store 55.0 outlet None own programme False stopped -> told max_outlet should be {'store_max'}
+WRONG combi True store 55.0 outlet None own programme True stopped -> told max_outlet should be {'store_max'}
+WRONG combi True store 55.0 outlet 50.0 own programme True stopped -> told max_outlet should be {'store_max'}
+WRONG combi True store 55.0 outlet 55.0 own programme True stopped -> told max_outlet should be {'store_max'}
+WRONG combi True store 55.0 outlet 65.0 own programme False stopped -> told max_outlet should be {'store_max'}
+WRONG combi True store 55.0 outlet 65.0 own programme True stopped -> told max_outlet should be {'store_max'}
+WRONG combi True store 59.4 outlet None own programme False stopped -> told max_outlet should be {'store_max'}
+WRONG combi True store 59.4 outlet None own programme True stopped -> told max_outlet should be {'store_max'}
+WRONG combi True store 59.4 outlet 50.0 own programme True stopped -> told max_outlet should be {'store_max'}
+WRONG combi True store 59.4 outlet 55.0 own programme True stopped -> told max_outlet should be {'store_max'}
+WRONG combi True store 59.4 outlet 65.0 own programme False stopped -> told max_outlet should be {'store_max'}
+WRONG combi True store 59.4 outlet 65.0 own programme True stopped -> told max_outlet should be {'store_max'}
+cases 160 wrong 19
+strings.json {}
+translations/en.json {}
+translations/sv.json {}
+translations/de.json {}
+translations/fi.json {}
+translations/nb.json {}
+translations/da.json {}
