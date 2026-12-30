@@ -1,10 +1,10 @@
 INCOMPLETE
 
-Head 820242c65b, base a5b4956115, `tests/features.py`. Interim; the two whole runs are still going.
+Head 820242c65b, base a5b4956115, `tests/features.py`. Base: ALL 6440 checks pass. Head, carried past its crashes: 19 of 6416 checks fail and 22 statements crash.
 
-No product fault shown so far. Judged so far as TEST:
-- heat balances (6 checks): the loss is charged at the temperature at the start of the step. Taken over the step they close to 1e-13 kWh at the head.
-- D2-s2-01 hold: the drift halves with the step length (first order in dt), so the cap itself is right.
-- flat fee: the null control is a draw also on the base (price noise of 2e-6 moves the base's day energy 42.74 to 44.95 kWh).
-- combi card: the check passes `one_store`, which is no config key; with `combi_store: layered` the cycle is off as before.
-- the crash: three stubs still carry `exo_kw`.
+PRODUCT, worst first (repairs in product.diff, applies to the head):
+1. `ledger.py:92` REFERENCE_BASIS stays 6 although the booked reference moved.
+2. `zone_physics.py:143` `_worst_substep_rate`: the sub-step count leaves out what the heated node itself loses, so the draw is not monotone (entries -0.053 and -0.153). None of 400 ordinary random houses feels it, 3 of 400 extreme ones do.
+3. `zone_physics.py:766` `_prepared_plant`: params changed in place compare equal to themselves, so the model keeps walking the old house. No production writer changes params in place; many tests do.
+
+Everything else judged TEST so far; the whole run with both diffs is under way.

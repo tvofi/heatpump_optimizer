@@ -1,0 +1,59 @@
+diff --git a/custom_components/heatpump_optimizer/ledger.py b/custom_components/heatpump_optimizer/ledger.py
+index 8cc44b4af5..e16c63b9dd 100644
+--- a/custom_components/heatpump_optimizer/ledger.py
++++ b/custom_components/heatpump_optimizer/ledger.py
+@@ -89,7 +89,8 @@ REFERENCE_BASIS_META = "reference_basis"
+ #: 5 opened a two-zone reference with its floors level, which no plant holds, and
+ #: priced a tank's stored heat at one COP (released in v10.1.5), where
+ #: R12-SEAM-solver-tank-credit opens it settled and prices the span.
+-REFERENCE_BASIS = 6
++#: 6 stepped the reference's air and slabs explicitly, where R12-ONE-ENGINE's step is exact.
++REFERENCE_BASIS = 7
+ 
+ #: What ``migrate_ledger_v1`` stamps: every month a v1 store booked savings in predates it.
+ OLD_REFERENCE_BASIS = 0
+diff --git a/custom_components/heatpump_optimizer/zone_physics.py b/custom_components/heatpump_optimizer/zone_physics.py
+index 84363cc1d9..83fb490e7a 100644
+--- a/custom_components/heatpump_optimizer/zone_physics.py
++++ b/custom_components/heatpump_optimizer/zone_physics.py
+@@ -151,17 +151,24 @@ def _worst_substep_rate(p: ThermalParameters, zones: ZoneArrays, two_tank: bool)
+             flow_kw_k = (coupling_phi(p, c_buf, c_w) * p.max_electrical_power * p.cop_nominal_floored
+                          / coupling_spread_k(p.charge_offset_space_k))
+             tanks += flow_kw_k * (1.0 / c_buf + 1.0 / c_w)
+-    worst = max(tanks, float((np.array(zone_conductances(p)) / zones.c_node).max()))
+-    return worst if p.nzone_active else max(worst, house_emitters(p).stiffness)
++    # A node the water heats also loses heat by its own exact step, so the draw may take less of it.
++    drawn, beside = np.array(zone_conductances(p)), np.array(p.zone_heat_losses) + zones.conductance.sum(axis=1)
++    own = np.where(zones.is_slab, zones.k_slab, beside)
++    worst = max(tanks, float(np.where(drawn > 0.0, (drawn + own) / zones.c_node, 0.0).max()))
++    if p.nzone_active:
++        return worst
++    house = house_emitters(p)
++    rows = [(ua + out) / mass for (ua, mass), out, slab in zip(house.air, beside, zones.k_slab) if ua > slab]
++    return float(max(worst, house.stiffness, *rows))
+ 
+ 
+ def nzone_substeps(p: ThermalParameters, zones: ZoneArrays, dt_hours: float, two_tank: bool) -> int:
+     """Sub-steps that keep the explicit draw through a valve monotone, 1 without one.
+ 
+-    Each circuit's conductance over the mass it heats, and all of them over each
+-    tank they draw from, times the sub-step stay within ``EULER_MONOTONE_MAX_RATIO``. Joined
+-    tanks add the rate at which the pump's flow evens them out, at its nominal
+-    heat. The air and the slabs add nothing: their step is exact.
++    Each circuit's conductance plus what its node loses to its neighbours, over the mass
++    it heats, and all circuits over each tank they draw from, times the sub-step stay within
++    ``EULER_MONOTONE_MAX_RATIO``. Joined tanks add the rate at which the pump's flow evens
++    them out, at its nominal heat. An air or a slab no water heats adds nothing: its step is exact.
+     """
+     if not mixing_valve.is_throttling(p.mixing_valve_mode):
+         return 1
+@@ -675,7 +682,8 @@ class _PreparedPlant:
+ 
+     def __init__(self, model: ThermalModel, emitter_factor: float) -> None:
+         p = model.params
+-        self.params, self.emitter_factor = p, emitter_factor
++        # A copy: params changed in place must not compare equal to themselves in ``_prepared_plant``.
++        self.params, self.emitter_factor = copy.copy(p), emitter_factor
+         zones = zone_arrays(p.zones)
+         self.zones, self.circuits = zones, zone_circuits(p, emitter_factor)
+         self.places = zones.heated if self.circuits.places is None else self.circuits.places

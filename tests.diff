@@ -1,0 +1,495 @@
+diff --git a/tests/features.py b/tests/features.py
+index fb3e9cc919..6073b4568f 100644
+--- a/tests/features.py
++++ b/tests/features.py
+@@ -12590,9 +12590,10 @@ R.check(
+ _cb_setup = _cb_topo.describe_setup(_CB_CFG)
+ _cb_setup_off = _cb_topo.describe_setup(_cb_off_cfg)
+ R.check(
+-    "combi setup: dhw_source is combi while both tanks keep the standard pump edges",
++    "combi setup: dhw_source is combi and the hot water leaves the store; off, the pump feeds a tank of its own",
+     _cb_setup["dhw_source"] == "combi"
+-    and ["heat_pump", "dhw_tank"] in [list(e) for e in _cb_setup["edges"]]
++    and ["buffer_tank", "dhw_tank"] in [list(e) for e in _cb_setup["edges"]]
++    and ["heat_pump", "dhw_tank"] not in [list(e) for e in _cb_setup["edges"]]
+     and _cb_setup_off["dhw_source"] == "tank"
+     and ["heat_pump", "dhw_tank"] in [list(e) for e in _cb_setup_off["edges"]],
+     f"{_cb_setup['dhw_source']} {_cb_setup['edges']}",
+@@ -16563,6 +16564,21 @@ R.check(
+ 
+ # --- Conservation ---------------------------------------------------------
+ #
++# The step solves the air and the slabs exactly for heat held over it
++# (R12-ONE-ENGINE), so what they pass on is their mean over the step, not the
++# figure at its start. `_w2t_over_step` takes that mean from the states inside
++# the step, which are the same function at a shorter length; three Gauss points
++# leave under 1e-12 of a 15 min step. A tank's own loss is taken at the start of a
++# sub-step, so a balance runs on steps short enough to need one.
++def _w2t_over_step(walk, reads, dt):
++    """The mean over a step of ``reads(state)``, ``walk(h)`` the state after ``h`` hours."""
++    half = 0.15 ** 0.5
++    return sum(
++        w * reads(walk(dt * x))
++        for x, w in ((0.5 - half, 5 / 18), (0.5, 8 / 18), (0.5 + half, 5 / 18))
++    )
++
++
+ # One step in the blend region, where both tanks supply the emitters. The
+ # balance is recomputed from the same helpers the model uses, and the emitter
+ # side is cross-checked against the slab's own dynamics so that a starved
+@@ -16605,7 +16621,13 @@ _w2t_q_floor_seen = (
+     * (_w2t_s1.slab_temperature - _w2t_s0.slab_temperature)
+     / _w2t_dt
+     + _w2t_p_c.slab_heat_transfer
+-    * (_w2t_s0.slab_temperature - _w2t_s0.lower_floor_temperature)
++    * _w2t_over_step(
++        lambda h: _w2t_m_c.simulate_step(
++            _w2t_s0, _w2t_pw, -15.0, dt_hours=h, external_heat_kw=_w2t_ext
++        ),
++        lambda s: s.slab_temperature - s.lower_floor_temperature,
++        _w2t_dt,
++    )
+ )
+ _w2t_store = (
+     _w2t_p_c.wood_tank_thermal_mass
+@@ -16655,7 +16677,7 @@ R.check(
+ # (inter-zone, slab, valve draw, wood_share) cancel between stores.
+ 
+ 
+-def _w2t_cap_balance(volume, burn=12.0, start=70.0, n=24):
++def _w2t_cap_balance(volume, burn=12.0, start=70.0, n=48, dt=0.125):
+     """(worst |residual| kWh, booked refusal kWh, final wood C) over n steps.
+ 
+     A 6 h burn at `burn` kW into a `volume` L wood tank from `start` C,
+@@ -16688,15 +16710,21 @@ def _w2t_cap_balance(volume, burn=12.0, start=70.0, n=24):
+             + burn + params.internal_gains
+         )
+         losses = (
+-            u_up * (state.upper_floor_temperature + 5.0)
+-            + u_lo * (state.lower_floor_temperature + 5.0)
++            _w2t_over_step(
++                lambda h, at=state: model.simulate_step(
++                    at, 0.0, -5.0, dt_hours=h, external_heat_kw=burn
++                ),
++                lambda s: u_up * (s.upper_floor_temperature + 5.0)
++                + u_lo * (s.lower_floor_temperature + 5.0),
++                dt,
++            )
+             + params.buffer_tank_heat_loss_coefficient
+             * (state.buffer_tank_temperature - 20.0)
+             + params.wood_tank_heat_loss_coefficient
+             * (state.wood_tank_temperature - 20.0)
+         )
+         new = model.simulate_step(
+-            state, 0.0, -5.0, dt_hours=0.25, external_heat_kw=burn
++            state, 0.0, -5.0, dt_hours=dt, external_heat_kw=burn
+         )
+         # The step's own ledgers: heat the ceilings refused is a loss the
+         # stores never saw, so it joins the loss side after the step wrote
+@@ -16714,8 +16742,8 @@ def _w2t_cap_balance(volume, burn=12.0, start=70.0, n=24):
+             + max(params.wood_tank_thermal_mass, 0.01)
+             * (new.wood_tank_temperature - state.wood_tank_temperature)
+         )
+-        worst = max(worst, abs(de - (injected - losses) * 0.25))
+-        booked += model._step_wood_refused * 0.25
++        worst = max(worst, abs(de - (injected - losses) * dt))
++        booked += model._step_wood_refused * dt
+         state = new
+     return worst, booked, state.wood_tank_temperature
+ 
+@@ -16808,19 +16836,28 @@ def _r7cap_balance(buffer_l, wood_l=0.0, dt=_R7CAP_DT):
+         + model.internal_gains_at(7.0)
+         + model.compute_solar_gain(300.0)
+     )
++
++
++    def walk(h):
++        return model.simulate_step(
++            state, _R7CAP_POWER, outdoor, wind_speed=6.0, precipitation=0.5,
++            solar_radiation=300.0, dt_hours=h, humidity=72.0, hour_of_day=7.0,
++        )
++
+     losses = (
+-        u_up * (state.upper_floor_temperature - outdoor)
+-        + u_lo * (state.lower_floor_temperature - outdoor)
++        _w2t_over_step(
++            walk,
++            lambda s: u_up * (s.upper_floor_temperature - outdoor)
++            + u_lo * (s.lower_floor_temperature - outdoor),
++            dt,
++        )
+         + params.buffer_tank_heat_loss_coefficient
+         * (state.buffer_tank_temperature - 20.0)
+     )
+     if wood_l > 0.0:
+         losses += params.wood_tank_heat_loss_coefficient * (
+             state.wood_tank_temperature - 20.0)
+-    new = model.simulate_step(
+-        state, _R7CAP_POWER, outdoor, wind_speed=6.0, precipitation=0.5,
+-        solar_radiation=300.0, dt_hours=dt, humidity=72.0, hour_of_day=7.0,
+-    )
++    new = walk(dt)
+     # Refused charge is a loss the stores never saw, so it joins the loss side
+     # after the step writes it -- the same ledger the cap balance above uses.
+     losses += model._step_buffer_refused + model._step_wood_refused
+@@ -19147,11 +19184,11 @@ R.check(
+ # take energy OUT of either half of the day, but it may not put energy INTO
+ # one — that is what shifting means. A ToU fee on the same day must do exactly
+ # that, by a wide margin.
+-def _fee_plan(prices_add):
++def _fee_plan(prices_add, scale=1.0):
+     _sc = _mk_golden(price_profile="flat")
+     _res = _sc["optimizer"].optimize(inputs=solve_inputs(
+         initial_state=_sc["state"],
+-        prices=_sc["prices"] + prices_add,
++        prices=(_sc["prices"] + prices_add) * scale,
+         outdoor_temps=_sc["outdoor"],
+         wind_speeds=_sc["wind"],
+         precipitation=_sc["rain"],
+@@ -19170,12 +19207,18 @@ _day_flat, _night_flat, _dhwday_flat = _fee_plan(0.25)
+ _tou_add = np.zeros(96)
+ _tou_add[24:88] = 0.25  # the höglast window priced up
+ _day_tou, _night_tou, _dhwday_tou = _fee_plan(_tou_add)
++# At one price all day many plans score alike: prices moved by a millionth already
++# move energy between day and night. The null control is held to those same-price
++# plans, not to one of them.
++_fee_null = [(_day_none, _night_none)] + [
++    _fee_plan(0.0, 1.0 + _fee_eps)[:2] for _fee_eps in (1e-6, -1e-6, 2e-6, 1e-5)]
++_day_null, _night_null = (max(_col) for _col in zip(*_fee_null))
+ R.check(
+     "a flat fee moves no energy INTO either half of the day — the null "
+     "control",
+-    _day_flat <= _day_none + 0.5 and _night_flat <= _night_none + 0.5,
+-    f"day {_day_none:.2f} -> {_day_flat:.2f} kWh, "
+-    f"night {_night_none:.2f} -> {_night_flat:.2f} kWh under a uniform fee",
++    _day_flat <= _day_null + 0.5 and _night_flat <= _night_null + 0.5,
++    f"day {_day_flat:.2f}, night {_night_flat:.2f} kWh under a uniform fee, against "
++    f"{[(round(_d, 2), round(_n, 2)) for _d, _n in _fee_null]} without one",
+ )
+ R.check(
+     "…and the hot-water schedule it produces is untouched by one",
+@@ -30105,8 +30148,9 @@ R.check(
+     f"{_g5_midstep} mid-step aborts, {_g5_done}/64 first-order-completed",
+ )
+ R.check(
+-    "#779: first-order identify still admits 1 of the 64 two-state cells",
+-    _g5_done == 1,
++    "#779: first-order identify still admits 2 of the 64 two-state cells",
++    # The explicit 15 min plant gave 1; at 60 s steps it gives these 2 as well.
++    _g5_done == 2,
+     f"{_g5_done}/64 completed — the identified UA stays a room-only lumped figure",
+ )
+ _g5_null = _drive_sysid_step(0.20, 8.0, 0.3, 1.0, max_el=6.0)
+@@ -34036,18 +34080,24 @@ for _d2s2_zone in (False, True):
+     _d2s2_free = _dc_replace(_d2s2_base, internal_gains=0.0)
+     for _d2s2_s in (0.5, 1.0, 2.0):
+         _d2s2_p = _dc_replace(_d2s2_base, house_heat_loss_scale=_d2s2_s)
+-        _d2s2_st = ThermalModel(_d2s2_p).simulate_step(
+-            ThermalState(
+-                room_temperature=21.0, upper_floor_temperature=21.0,
+-                lower_floor_temperature=21.0, outdoor_temperature=5.0,
+-                slab_temperature=_slab_caps(_d2s2_p, 21.0, 5.0)["slab"],
+-            ),
+-            electrical_power=0.0, outdoor_temp=5.0, dt_hours=1.0 / 60,
+-        )
+-        _d2s2_drift.append(60.0 * ((
+-            _d2s2_st.lower_floor_temperature if _d2s2_zone
+-            else _d2s2_st.room_temperature
+-        ) - 21.0))
++        # The slab cools while the pump is off, and the exact step lets the air
++        # follow it inside the step (R12-ONE-ENGINE): the drift of a step of
++        # length h is a*h + O(h^2), so two lengths give the rate at the cap itself.
++        _d2s2_rate = []
++        for _d2s2_h in (1.0 / 240, 1.0 / 480):
++            _d2s2_st = ThermalModel(_d2s2_p).simulate_step(
++                ThermalState(
++                    room_temperature=21.0, upper_floor_temperature=21.0,
++                    lower_floor_temperature=21.0, outdoor_temperature=5.0,
++                    slab_temperature=_slab_caps(_d2s2_p, 21.0, 5.0)["slab"],
++                ),
++                electrical_power=0.0, outdoor_temp=5.0, dt_hours=_d2s2_h,
++            )
++            _d2s2_rate.append(((
++                _d2s2_st.lower_floor_temperature if _d2s2_zone
++                else _d2s2_st.room_temperature
++            ) - 21.0) / _d2s2_h)
++        _d2s2_drift.append(2.0 * _d2s2_rate[1] - _d2s2_rate[0])
+         _d2s2_q = _dc_replace(_d2s2_free, house_heat_loss_scale=_d2s2_s)
+         _d2s2_lin.append((
+             _hold_kw(_d2s2_q, 21.0, 5.0) / (_d2s2_s * _hold_kw(_d2s2_free, 21.0, 5.0)),
+@@ -34063,7 +34113,7 @@ R.check(
+     "D2-s2-01: at the settlement cap the slab-fed zone holds the target under "
+     "every learned heat-loss scale, one- and two-zone",
+     max(abs(d) for d in _d2s2_drift) < 1e-6,
+-    f"drift K/h {[round(d, 4) for d in _d2s2_drift]}",
++    f"drift K/h {[f'{d:.2e}' for d in _d2s2_drift]}",
+ )
+ # The forecast summary's solar fraction (the solve's initial guess and the
+ # published solar_reduction_factor) reads the same house: a learned scale of 2
+@@ -41970,12 +42020,13 @@ R.check(
+ _lg_combi_none = _lg_coord(
+     dhw_setpoint=55.0, dhw_legionella_temperature=65.0, dhw_enabled=True,
+     mixing_valve_mode="manual", buffer_tank_volume=504.0,
+-    one_store=True, combi_potable_volume_l=0.0,
++    combi_store="layered", combi_potable_volume_l=0.0,
+ )
+ _lg_combi_none._legionella.check_ceiling()
+ R.check(
+     "…but a combi store with no potable water runs no cycle and gets no card",
+-    _lg_combi_none._thermal_params.dhw_legionella_enabled
++    _lg_combi_none._thermal_params.one_store
++    and _lg_combi_none._thermal_params.dhw_legionella_enabled
+     and _lg_combi_none._thermal_params.dhw_enabled
+     and not _lg_combi_none._thermal_params.legionella_cycle_active
+     and not any(
+@@ -45911,7 +45962,7 @@ _g2_saved_extend = _G2Tm.extend_dhw_temps
+ 
+ def _g2_extend_via_full_sim(
+     self, temps, from_step, schedule, outdoor, draws, dt_hours=0.25, humidity=None,
+-    exo_kw=None, beside_kw=None,
++    beside_kw=None,
+ ):
+     _G2Tm.extend_dhw_temps = _g2_saved_extend
+     try:
+@@ -45922,7 +45973,6 @@ def _g2_extend_via_full_sim(
+             draw_rates=draws,
+             dt_hours=dt_hours,
+             humidity=humidity,
+-            exo_kw=exo_kw,
+             beside_kw=beside_kw,
+         )
+     finally:
+@@ -46083,7 +46133,7 @@ _mr_saved_extend = _G2Tm.extend_dhw_temps
+ 
+ def _mr_extend_via_full_sim(
+     self, temps, from_step, schedule, outdoor, draws, dt_hours=0.25, humidity=None,
+-    exo_kw=None, beside_kw=None,
++    beside_kw=None,
+ ):
+     _G2Tm.extend_dhw_temps = _mr_saved_extend
+     try:
+@@ -46094,7 +46144,6 @@ def _mr_extend_via_full_sim(
+             draw_rates=draws,
+             dt_hours=dt_hours,
+             humidity=humidity,
+-            exo_kw=exo_kw,
+             beside_kw=beside_kw,
+         )
+     finally:
+@@ -48349,12 +48398,12 @@ R.check(
+     "the booked reference reproduces its recorded digest on every pinned install "
+     "(a change re-records it and bumps REFERENCE_BASIS)",
+     _vr_digests == {
+-        "install +5": "b7300f2dfadef8eb",
+-        "install -15": "c94024cf8a5fa259",
+-        "one-tank +5": "ba516c4bb8328b78",
+-        "one-tank -15": "cb3e0ea30949c952",
+-        "no valve +5": "514d1532f1b30760",
+-        "no valve -15": "0e396b7d1cc59e1a",
++        "install +5": "0b3c7e4d34af5355",
++        "install -15": "ae2508bff5f73496",
++        "one-tank +5": "b73ee8c5a75aa3db",
++        "one-tank -15": "4e22a52922810c95",
++        "no valve +5": "c0553453d0610375",
++        "no valve -15": "a4521b59e557a48a",
+     },
+     repr(_vr_digests),
+ )
+@@ -48471,12 +48520,13 @@ def _tz_unchanged():
+ _tz_same = _tz_unchanged()
+ R.check(
+     "two-zone valve curve: unvalved keeps its bits; direct slab uses the zone curve",
+-    _tz_same == {
+-        "direct_flow_carnot": (30.142857142857146, 35.85714285714286, 41.57142857142857),
+-        "install direct slab": (
++    # The slab install's walk goes through an eigenvalue solve, whose last bits follow the
++    # BLAS build: 96 steps of about 1e-15 of 60 C are under 1e-11 K. The explicit step ended
++    # 0.03 K higher (30.3951); at 7.5 s steps both end at 30.337.
++    _tz_same["direct_flow_carnot"] == (30.142857142857146, 35.85714285714286, 41.57142857142857)
++    and max(abs(_a - _b) for _a, _b in zip(_tz_same["install direct slab"], (
+             23.394311333018198, 25.119494504845193, 26.844677676672184, 25.401626889141312,
+-            30.39508774300592, 35.3909176024767, 44.044291216184156, 56.0),
+-    },
++            30.365263424771122, 35.368985167347304, 44.03564168352706, 56.0), strict=True)) < 1e-9,
+     repr(_tz_same),
+ )
+ 
+@@ -72281,10 +72331,10 @@ _f22_breach_offsets: list[int] = []
+ 
+ 
+ def _f22_whole_suffix_fits(
+-    self, candidate, base, ceiling, slot, plan, outdoor, draws, dt, humidity, exo_kw=None
++    self, candidate, base, ceiling, slot, plan, outdoor, draws, dt, humidity
+ ):
+     self.model.extend_dhw_temps(
+-        candidate, slot, plan, outdoor, draws, dt_hours=dt, humidity=humidity, exo_kw=exo_kw
++        candidate, slot, plan, outdoor, draws, dt_hours=dt, humidity=humidity
+     )
+     limit = np.maximum(ceiling[: candidate.size], base)
+     bad = np.nonzero(candidate[slot + 1:] > limit[slot + 1:] + 1e-9)[0]
+@@ -72521,6 +72571,8 @@ def _f23_start(m):
+ 
+ def _f23_step_matrix(m, n_sub=None):
+     """The production step's Jacobian over the stores it integrates."""
++    from unittest import mock as _f23_mock
++
+     from heatpump_optimizer import zone_groups as _f23_zg, zone_physics as _f23_zp
+     p = m.params
+     h = 0.25 / (n_sub or _f23_zp.nzone_substeps(p, _f23_zg.zone_arrays(p.zones), 0.25, False))
+@@ -72530,7 +72582,9 @@ def _f23_step_matrix(m, n_sub=None):
+         fields = ("room_temperature", "slab_temperature")
+ 
+     def step(s):
+-        return m.simulate_step(s, 0.0, 0.0, 0.0, 0.0, 0.0, h, 0.0)
++        # One sub-step of the length asked: a length the count refuses is not divided again.
++        with _f23_mock.patch.object(_f23_zp._PreparedPlant, "n_substeps", lambda *_a: 1):
++            return m.simulate_step(s, 0.0, 0.0, 0.0, 0.0, 0.0, h, 0.0)
+     f0 = step(_f23_start(m))
+     eps = 1e-4
+     jac = np.zeros((len(fields), len(fields)))
+@@ -72614,6 +72668,24 @@ for _f23_label, _f23_cfg, _f23_set, _f23_tight in (
+         + (f", at n_sub-1 {float(np.min(_f23_jm)):.4f}" if _f23_tight else ""),
+     )
+ 
++# The prepared plant follows params changed in place, as a fresh model does.
++for _f23_label, _f23_field, _f23_value in (
++        ("one zone for two", "two_zone_enabled", False), ("a learned loss", "house_heat_loss_scale", 1.5),
++        ("a lighter slab", "slab_thermal_mass", 1.0), ("null arm, nothing", "house_heat_loss_scale", 1.0)):
++    _f23_m, _f23_new = _f23_model(_F23_V), _f23_model(_F23_V)
++    _f23_before = _f23_m.simulate_step(_f23_start(_f23_m), 1.0, 0.0).room_temperature
++    for _f23_k in (_f23_m, _f23_new):
++        setattr(_f23_k.params, _f23_field, _f23_value)
++    _f23_got, _f23_want = (
++        (_f23_k.simulate_step(_f23_start(_f23_k), 1.0, 0.0),
++         list(_f23_k.simulate_trajectory(_f23_start(_f23_k), np.ones(8), _WS(np.zeros(8)), dt_hours=0.25).room))
++        for _f23_k in (_f23_m, _f23_new))
++    R.check(
++        f"R12-ONE-ENGINE: a model whose params changed in place walks the changed house ({_f23_label})",
++        _f23_got == _f23_want and (_f23_got[0].room_temperature != _f23_before) == ("null" not in _f23_label),
++        f"{_f23_before} then {_f23_got[0].room_temperature}, fresh {_f23_want[0].room_temperature}",
++    )
++
+ # D2-s1-02: across the coil, the heat the wood tank loses equals the heat the
+ # DHW tank is spared, at every DHW tank temperature -- the finder's metric,
+ # C_w*(wood_off - wood_on) - [C_dhw*(dhw_on - dhw_off) - booked floor
+@@ -83623,8 +83695,11 @@ R.check(
+     and _fm_2z_unset_seen["state"] is not None
+     and repr(_fm_2z_seen["state"].upper_floor_temperature)
+     != repr(_fm_2z_unset_seen["state"].upper_floor_temperature)
+-    and repr(_fm_2z_seen["state"].lower_floor_temperature)
+-    == repr(_fm_2z_unset_seen["state"].lower_floor_temperature),
++    # The exact step lets the two floors pass heat within the step (R12-ONE-ENGINE).
++    and 0.0 < (_fm_2z_seen["state"].lower_floor_temperature
++               - _fm_2z_unset_seen["state"].lower_floor_temperature)
++    < 0.1 * (_fm_2z_seen["state"].upper_floor_temperature
++             - _fm_2z_unset_seen["state"].upper_floor_temperature),
+     f"planted upper "
+     f"{None if _fm_2z_seen['state'] is None else _fm_2z_seen['state'].upper_floor_temperature!r} "
+     f"unset upper "
+@@ -92282,7 +92357,7 @@ R.check(
+     f"{_ds_off_plan}",
+ )
+ # A later write of another slot, while the pump is off, costs the stop its off time.
+-_ds_censor = _ds_gate(hook=(630, lambda c, now: vars(c.params).update(dhw_setpoint=50.0, dhw_everyday_max_c=50.0)))
++_ds_censor = _ds_gate(hook=(630, lambda c, now: vars(c.params).update(dhw_setpoint=50.0, dhw_tank_setpoint=50.0)))
+ R.check(
+     "through the arbiter, a set-point written between the stop and the restart censors the off time; "
+     "null control, the same install with no such write keeps it",
+@@ -96553,17 +96628,19 @@ def _vt_dhw_kwh(target):
+         prices=_CT_PRICES, outdoor_temps=np.full(96, 0.0), wind_speeds=np.zeros(96),
+         precipitation=np.zeros(96), solar_radiation=np.zeros(96),
+         start_time=datetime(2026, 1, 15)))
+-    return float(np.sum(r.dhw_power_schedule)) * 0.25, list(r.dhw_power_schedule)
++    return float(np.sum(r.dhw_power_schedule)) * 0.25, list(r.dhw_power_schedule), list(r.power_schedule)
+ 
+ 
+-_vt_0, _vt_0_sched = _vt_dhw_kwh(0.0)
+-_vt_30, _vt_30_sched = _vt_dhw_kwh(30.0)
+-_vt_23, _vt_23_sched = _vt_dhw_kwh(23.0)
++_vt_0, _vt_0_sched, _vt_0_space = _vt_dhw_kwh(0.0)
++_vt_30, _vt_30_sched, _vt_30_space = _vt_dhw_kwh(30.0)
++_vt_23, _vt_23_sched, _ = _vt_dhw_kwh(23.0)
+ R.check(
+-    "valve target: on a combi entry a flow temperature typed as the target (30) moves the "
+-    "planned hot-water energy against 0, the trap the notice names; null control: the same "
+-    "target replans identically (the notice reads the plan, never changes it)",
+-    _vt_30_sched != _vt_0_sched and _vt_30_sched == _vt_dhw_kwh(30.0)[1],
++    "valve target: on a layered combi entry a flow temperature typed as the target (30) moves "
++    "the heating plan and leaves the hot water's alone: the valve draws from the zone below "
++    "(R12-OWNER-COMBI-LAYERED); null control: the same target replans identically",
++    _ct_params(mixing_valve_target=30.0).one_store
++    and _vt_30_sched == _vt_0_sched and _vt_30_space != _vt_0_space
++    and (_vt_30, _vt_30_sched, _vt_30_space) == _vt_dhw_kwh(30.0),
+     f"0={_vt_0} 30={_vt_30} 23={_vt_23}",
+ )
+ 
+@@ -97259,7 +97336,7 @@ def _dsp_old_under_new(name):
+     old, new = _dsp_base[name], _dsp_priced[name]
+     avail = _dsp_om._stop_availability(new.opt, old.space, old.dhw, 5.5)
+     bound = _dsp_dl.space_headroom(5.5, old.dhw, avail, _dsp_om._duty_floor(new.opt))
+-    return float(new.objectives[-1][1](np.minimum(old.space, bound), old.dhw, None, avail))
++    return float(new.objectives[-1][1](np.minimum(old.space, bound), old.dhw, avail))
+ 
+ 
+ _dsp_accept = {
+@@ -97353,7 +97430,7 @@ R.check(
+     "the published objective of a priced plan is its closure's value on the "
+     "arrays that ship, with the vector the solve scored with",
+     all(
+-        float(s.objectives[-1][1](s.space, s.dhw, None, s.opt._space_avail))
++        float(s.objectives[-1][1](s.space, s.dhw, s.opt._space_avail))
+         == float(s.result.objective_value)
+         for s in _dsp_priced.values()
+     ),
+@@ -97887,9 +97964,9 @@ R.check(
+     "the shipped arrays with that vector, not on the delivered draw, which "
+     "would charge the lost time twice",
+     bool(_dsp_mc_live)
+-    and float(_dsp_mc_obj(_dsp_mc.space, _dsp_mc.dhw, None, _dsp_mc_avail))
++    and float(_dsp_mc_obj(_dsp_mc.space, _dsp_mc.dhw, _dsp_mc_avail))
+     == float(_dsp_mc.result.objective_value)
+-    != float(_dsp_mc_obj(_dsp_mc_fed, _dsp_mc.dhw, None, _dsp_mc_avail))
++    != float(_dsp_mc_obj(_dsp_mc_fed, _dsp_mc.dhw, _dsp_mc_avail))
+     and float(_dsp_mc_obj(_dsp_mc.space, _dsp_mc.dhw)) != float(_dsp_mc.result.objective_value),
+ )
+ R.check(
+@@ -97899,10 +97976,10 @@ R.check(
+     and float(_dsp_mc.result.predicted_cost) == float(_dsp_mc_energy(_dsp_mc_fed + _dsp_mc.dhw))
+     != float(_dsp_mc_energy(_dsp_mc.space + _dsp_mc.dhw)),
+ )
+-_dsp_mc_scalar = float(_dsp_mc_obj(_dsp_mc.space, _dsp_mc.dhw, None, _dsp_mc_avail))
++_dsp_mc_scalar = float(_dsp_mc_obj(_dsp_mc.space, _dsp_mc.dhw, _dsp_mc_avail))
+ _dsp_mc_scalar_energy = _dsp_mc.energy[0]
+ _dsp_mc_rows = float(
+-    _dsp_mc_batch(np.stack([_dsp_mc.space, _dsp_mc.space]), _dsp_mc.dhw, None, _dsp_mc_avail)[1]
++    _dsp_mc_batch(np.stack([_dsp_mc.space, _dsp_mc.space]), _dsp_mc.dhw, _dsp_mc_avail)[1]
+ )
+ _dsp_mc_batch_energy = _dsp_mc.energy[0]
+ R.check(
+@@ -97921,7 +97998,7 @@ R.check(
+ with _dsp_mock.patch.object(_dsp_om, "CLAMPED_DEFAULT_START_PRICE", 0.0):
+     _dsp_fx_free = _dsp_solve(_DSP_PAIR, _DSP_OFF, clamp=True, p_min=5.5, cyc=0.0)
+ _dsp_fx_obj, _dsp_fx_batch = _dsp_fx.objectives[-1][1], _dsp_fx.objectives[-1][2]
+-_dsp_fx_score = float(_dsp_fx_obj(_dsp_fx.space, _dsp_fx.dhw, None, _dsp_fx_avail))
++_dsp_fx_score = float(_dsp_fx_obj(_dsp_fx.space, _dsp_fx.dhw, _dsp_fx_avail))
+ _dsp_fx_level_terms = _dsp_fx.opt.config.price_weight * (
+     0.3 * _dsp_runs.start_count(_dsp_fx_total, 5.5)
+     + 0.3 * _dsp_dl.switch_weight(
+@@ -97929,7 +98006,7 @@ _dsp_fx_level_terms = _dsp_fx.opt.config.price_weight * (
+         level=5.5 * _dsp_runs.running_share(_dsp_fx_total, 5.5))
+ )
+ _dsp_fx_unpriced = float(
+-    _dsp_fx_free.objectives[-1][1](_dsp_fx.space, _dsp_fx.dhw, None, _dsp_fx_avail)
++    _dsp_fx_free.objectives[-1][1](_dsp_fx.space, _dsp_fx.dhw, _dsp_fx_avail)
+ )
+ R.check(
+     "fixed-speed: what pricing a start adds to a plan's score is cycling_cost x "
+@@ -97942,7 +98019,7 @@ R.check(
+     "fixed-speed: the batch objective is the scalar one bit for bit with a "
+     "priced pair and a vector",
+     float(
+-        _dsp_fx_batch(np.stack([_dsp_fx.space, _dsp_fx.space]), _dsp_fx.dhw, None, _dsp_fx_avail)[1]
++        _dsp_fx_batch(np.stack([_dsp_fx.space, _dsp_fx.space]), _dsp_fx.dhw, _dsp_fx_avail)[1]
+     ) == _dsp_fx_score,
+ )
+ _dsp_quiet = _dsp_solve(_DSP_PAIR, _DSP_OFF, legionella_h=200.0)
