@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:ThermalParameters._one_store_limit CLAMP_DROP 2bbf212e",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        return min(want, *(c for c in (self.buffer_max_temp, self.pump_max_outlet_c) if c is not None)) if self.one_store else want",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`return (want) if self.one_store else want`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=5."
+}

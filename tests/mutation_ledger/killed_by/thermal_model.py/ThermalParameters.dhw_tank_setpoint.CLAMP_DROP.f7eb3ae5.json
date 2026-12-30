@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:ThermalParameters.dhw_tank_setpoint CLAMP_DROP f7eb3ae5",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        return self._one_store_limit(max(self.dhw_setpoint, inlet + (self.dhw_min_temp + const.COMBI_TAP_MARGIN_K - inlet) / _clamp_effectiveness(self.dhw_effectiveness)))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`return self._one_store_limit((self.dhw_setpoint))`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=2."
+}

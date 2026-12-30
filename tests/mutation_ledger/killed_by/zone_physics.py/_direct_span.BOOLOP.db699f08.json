@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/zone_physics.py:_direct_span BOOLOP db699f08",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    if peaks is not None and max(peaks) <= 0.0:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if peaks is not None or max(peaks) <= 0.0:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}
