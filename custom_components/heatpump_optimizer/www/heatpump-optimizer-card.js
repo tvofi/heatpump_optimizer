@@ -931,12 +931,12 @@ const STRINGS = {
     "setup.box_house": "House",
     "setup.box_lower_floor": "Lower floor (slab)",
     "setup.box_lower_floor_radiators": "Lower floor (radiators)",
+    "setup.box_lower_floor_fan_convectors": "Lower floor (fan convectors)",
+    "setup.box_lower_floor_several": "Lower floor (several emitters)",
     "setup.zone_measured": "{t} °C, measured",
     "setup.zone_modelled": "{t} °C, from the model",
     "setup.zone_held": "Target {target} °C, lowest {min} °C",
     "setup.zone_unheated": "Nothing heats this zone.",
-    "setup.box_lower_floor_fan_convectors": "Lower floor (fan convectors)",
-    "setup.box_lower_floor_several": "Lower floor (several emitters)",
 
     // setup slot rows / live values
     "setup.unavailable": "unavailable",
@@ -2080,12 +2080,12 @@ const STRINGS = {
     "setup.box_house": "Hus",
     "setup.box_lower_floor": "Nedervåning (platta)",
     "setup.box_lower_floor_radiators": "Nedervåning (radiatorer)",
+    "setup.box_lower_floor_fan_convectors": "Nedervåning (fläktkonvektorer)",
+    "setup.box_lower_floor_several": "Nedervåning (flera värmare)",
     "setup.zone_measured": "{t} °C, uppmätt",
     "setup.zone_modelled": "{t} °C, från modellen",
     "setup.zone_held": "Mål {target} °C, lägst {min} °C",
     "setup.zone_unheated": "Inget värmer den här zonen.",
-    "setup.box_lower_floor_fan_convectors": "Nedervåning (fläktkonvektorer)",
-    "setup.box_lower_floor_several": "Nedervåning (flera värmare)",
 
     "setup.unavailable": "otillgänglig",
     "setup.source_weather": "väderprognos",
@@ -3103,12 +3103,12 @@ const STRINGS = {
     "setup.box_house": "Haus",
     "setup.box_lower_floor": "Untergeschoss (Estrich)",
     "setup.box_lower_floor_radiators": "Untergeschoss (Heizkörper)",
+    "setup.box_lower_floor_fan_convectors": "Untergeschoss (Gebläsekonvektoren)",
+    "setup.box_lower_floor_several": "Untergeschoss (mehrere Heizflächen)",
     "setup.zone_measured": "{t} °C, gemessen",
     "setup.zone_modelled": "{t} °C, aus dem Modell",
     "setup.zone_held": "Ziel {target} °C, min. {min} °C",
     "setup.zone_unheated": "Diese Zone wird nicht beheizt.",
-    "setup.box_lower_floor_fan_convectors": "Untergeschoss (Gebläsekonvektoren)",
-    "setup.box_lower_floor_several": "Untergeschoss (mehrere Heizflächen)",
     "setup.unavailable": "nicht verfügbar",
     "setup.source_weather": "Wettervorhersage",
     "setup.not_configured": "nicht konfiguriert",
@@ -4052,12 +4052,12 @@ const STRINGS = {
     "setup.box_house": "Talo",
     "setup.box_lower_floor": "Alakerta (laatta)",
     "setup.box_lower_floor_radiators": "Alakerta (patterit)",
+    "setup.box_lower_floor_fan_convectors": "Alakerta (puhallinkonvektorit)",
+    "setup.box_lower_floor_several": "Alakerta (useita luovuttimia)",
     "setup.zone_measured": "{t} °C, mitattu",
     "setup.zone_modelled": "{t} °C, mallista",
     "setup.zone_held": "Tavoite {target} °C, vähintään {min} °C",
     "setup.zone_unheated": "Mikään ei lämmitä tätä vyöhykettä.",
-    "setup.box_lower_floor_fan_convectors": "Alakerta (puhallinkonvektorit)",
-    "setup.box_lower_floor_several": "Alakerta (useita luovuttimia)",
     "setup.unavailable": "ei saatavilla",
     "setup.source_weather": "sääennuste",
     "setup.not_configured": "ei määritetty",
@@ -5001,12 +5001,12 @@ const STRINGS = {
     "setup.box_house": "Hus",
     "setup.box_lower_floor": "Nedre etasje (plate)",
     "setup.box_lower_floor_radiators": "Nedre etasje (radiatorer)",
+    "setup.box_lower_floor_fan_convectors": "Nedre etasje (viftekonvektorer)",
+    "setup.box_lower_floor_several": "Nedre etasje (flere avgivere)",
     "setup.zone_measured": "{t} °C, målt",
     "setup.zone_modelled": "{t} °C, fra modellen",
     "setup.zone_held": "Mål {target} °C, minst {min} °C",
     "setup.zone_unheated": "Ingenting varmer opp denne sonen.",
-    "setup.box_lower_floor_fan_convectors": "Nedre etasje (viftekonvektorer)",
-    "setup.box_lower_floor_several": "Nedre etasje (flere avgivere)",
     "setup.unavailable": "utilgjengelig",
     "setup.source_weather": "værvarsel",
     "setup.not_configured": "ikke konfigurert",
@@ -5950,12 +5950,12 @@ const STRINGS = {
     "setup.box_house": "Hus",
     "setup.box_lower_floor": "Underetage (gulv)",
     "setup.box_lower_floor_radiators": "Underetage (radiatorer)",
+    "setup.box_lower_floor_fan_convectors": "Underetage (ventilatorkonvektorer)",
+    "setup.box_lower_floor_several": "Underetage (flere varmeafgivere)",
     "setup.zone_measured": "{t} °C, målt",
     "setup.zone_modelled": "{t} °C, fra modellen",
     "setup.zone_held": "Mål {target} °C, mindst {min} °C",
     "setup.zone_unheated": "Intet opvarmer denne zone.",
-    "setup.box_lower_floor_fan_convectors": "Underetage (ventilatorkonvektorer)",
-    "setup.box_lower_floor_several": "Underetage (flere varmeafgivere)",
     "setup.unavailable": "utilgængelig",
     "setup.source_weather": "vejrprognose",
     "setup.not_configured": "ikke konfigureret",
@@ -21537,8 +21537,6 @@ const LAYOUT_COL_X = [16, 260, 504];
 const LAYOUT_COL_TOP = 16;
 const LAYOUT_COL_GAP = 14;
 const LAYOUT_PIPE_SAMPLES = 24;
-// The most orders Tidy up weighs: more than a house without zones has.
-const LAYOUT_TIDY_ORDERS = 120;
 // The distance one arrow-key press moves a box (viewBox units). Small
 // enough that a run of presses still reads as nudging, large enough that
 // crossing the diagram does not take dozens of them; the same order of
@@ -21709,71 +21707,106 @@ function layoutCost(boxes, edges) {
   return cost;
 }
 
-/** The boxes of three ordered columns, each column stacked from the top. */
-function layoutStack(ordered) {
-  const stacked = [];
-  ordered.forEach((boxes, col) => {
-    let y = LAYOUT_COL_TOP;
-    for (const b of boxes) {
-      stacked.push({ place: b.place, col, w: b.w, h: b.h, x: LAYOUT_COL_X[col], y });
-      y += b.h + LAYOUT_COL_GAP;
-    }
-  });
-  return stacked;
+const LAYOUT_EXHAUSTIVE_MAX = 72;
+const LAYOUT_BOUNDED_EVALS = 256;
+
+/** Factorial capped at `cap + 1`, so wide columns never overflow or spin. */
+function layoutFactCap(n, cap) {
+  let prod = 1;
+  for (let i = 2; i <= n; i++) {
+    prod *= i;
+    if (prod > cap) return cap + 1;
+  }
+  return prod;
 }
 
-/** Best in-column ordering; returns `{ place: [x, y], … }`.
- *
- * Every order where there are at most LAYOUT_TIDY_ORDERS of them. A house with
- * many zones has far more, and the page waits for the answer. There each zone
- * is put level with the boxes it is piped to, and then two boxes of a column
- * are swapped while that lowers the cost, over at most that many tries.
- * Neither depends on where the boxes stand.
- */
-function layoutArrange(boxes, edges) {
-  const cols = [0, 1, 2].map((col) => boxes.filter((b) => b.col === col));
-  let best = null;
-  let bestCost = Infinity;
-  const better = (ordered) => {
-    const stacked = layoutStack(ordered);
-    const cost = layoutCost(stacked, edges);
-    if (best && cost >= bestCost) return false;
-    best = stacked;
-    bestCost = cost;
-    return true;
-  };
-  let orders = 1;
-  for (const col of cols) for (let n = 2; n <= col.length; n++) orders *= n;
-  if (orders <= LAYOUT_TIDY_ORDERS) {
-    const perms = cols.map(layoutPermutations);
-    for (const col0 of perms[0]) {
-      for (const col1 of perms[1]) {
-        for (const col2 of perms[2]) better([col0, col1, col2]);
-      }
-    }
-  } else {
-    better(cols);
-    const rank = new Map(cols.flatMap((col) => col.map((b, i) => [b.place, i])));
-    const level = (b) => {
-      const near = edges.filter((e) => e.includes(b.place)).map((e) => rank.get(e[0] === b.place ? e[1] : e[0]) ?? 0);
-      return near.length ? near.reduce((sum, at) => sum + at, 0) / near.length : 0;
-    };
-    const levelled = [cols[0], cols[1], cols[2].slice().sort((a, b) => level(a) - level(b))];
-    if (better(levelled)) cols[2] = levelled[2];
-    const swaps = cols.flatMap((col, c) => col.flatMap((_, i) => col.slice(i + 1).map((__, k) => [c, i, i + 1 + k])));
-    // Ends after a whole round of swaps without a gain, or at the limit.
-    for (let tries = 1, idle = 0; tries < LAYOUT_TIDY_ORDERS && idle < swaps.length; tries++) {
-      const [c, i, j] = swaps[(tries - 1) % swaps.length];
-      const order = cols[c].slice();
-      [order[i], order[j]] = [order[j], order[i]];
-      const swapped = cols.map((col, at) => (at === c ? order : col));
-      if (better(swapped)) {
-        cols[c] = order;
-        idle = 0;
-      } else idle++;
+/** Stack three ordered columns at their fixed x positions and top/gap spacing. */
+function layoutStack(ordered) {
+  const candidate = [];
+  for (let col = 0; col < 3; col++) {
+    let y = LAYOUT_COL_TOP;
+    for (const b of ordered[col]) {
+      candidate.push({
+        place: b.place,
+        col,
+        w: b.w,
+        h: b.h,
+        x: LAYOUT_COL_X[col],
+        y,
+      });
+      y += b.h + LAYOUT_COL_GAP;
     }
   }
-  return Object.fromEntries(best.map((b) => [b.place, [b.x, b.y]]));
+  return candidate;
+}
+
+/** Deterministic bounded adjacent-swap search for wide columns (e.g. many zone groups). */
+function layoutArrangeBounded(cols, edges) {
+  const best = cols.map((col) => [...col]);
+  let bestCand = layoutStack(best);
+  let bestCost = layoutCost(bestCand, edges);
+  let evals = 1;
+  let improved = true;
+  while (improved && evals < LAYOUT_BOUNDED_EVALS) {
+    improved = false;
+    for (let c = 0; c < 3 && evals < LAYOUT_BOUNDED_EVALS; c++) {
+      const col = best[c];
+      for (let i = 0; i + 1 < col.length && evals < LAYOUT_BOUNDED_EVALS; i++) {
+        [col[i], col[i + 1]] = [col[i + 1], col[i]];
+        const cand = layoutStack(best);
+        const cost = layoutCost(cand, edges);
+        evals++;
+        if (cost < bestCost) {
+          bestCost = cost;
+          bestCand = cand;
+          improved = true;
+        } else {
+          [col[i], col[i + 1]] = [col[i + 1], col[i]];
+        }
+      }
+    }
+  }
+  return bestCand;
+}
+
+/** Best in-column ordering; returns `{ place: [x, y], … }`. */
+function layoutArrange(boxes, edges) {
+  const cols = [[], [], []];
+  for (const b of boxes) {
+    const c = b.col;
+    if (c >= 0 && c < 3) cols[c].push(b);
+  }
+  let total = 1;
+  for (const col of cols) {
+    total *= layoutFactCap(col.length, LAYOUT_EXHAUSTIVE_MAX);
+    if (total > LAYOUT_EXHAUSTIVE_MAX) break;
+  }
+  if (total > LAYOUT_EXHAUSTIVE_MAX) {
+    const out = {};
+    for (const b of layoutArrangeBounded(cols, edges)) out[b.place] = [b.x, b.y];
+    return out;
+  }
+  const perms = cols.map((col) => layoutPermutations(col));
+  let bestCost = Infinity;
+  let bestIdx = Infinity;
+  let bestPositions = null;
+  let idx = 0;
+  for (const col0 of perms[0]) {
+    for (const col1 of perms[1]) {
+      for (const col2 of perms[2]) {
+        const candidate = layoutStack([col0, col1, col2]);
+        const cost = layoutCost(candidate, edges);
+        if (cost < bestCost || (cost === bestCost && idx < bestIdx)) {
+          bestCost = cost;
+          bestIdx = idx;
+          bestPositions = {};
+          for (const b of candidate) bestPositions[b.place] = [b.x, b.y];
+        }
+        idx++;
+      }
+    }
+  }
+  return bestPositions || {};
 }
 
 // `host.plan`, `host.hass`, `host.shadowRoot` and `host.render()`.
@@ -22367,8 +22400,8 @@ class LayoutEditor {
   /** Re-stack every box in its column at the lowest crossing cost.
    *
    * Positions only: edges and the matched layout key are untouched, so
-   * Save stays available whenever it was before. `layoutArrange` bounds
-   * the search.
+   * Save stays available whenever it was before. The search is exhaustive
+   * up to 72 permutations; wider columns use bounded adjacent swaps.
    */
   tidy() {
     const ed = this.openEdit();

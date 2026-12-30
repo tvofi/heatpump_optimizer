@@ -853,17 +853,26 @@ def _slot_labels(p: ThermalParameters, zone_emitters: Mapping[str, str | None]) 
     return labels
 
 
+def _group_places(
+    zone_groups: Sequence[ZoneGroupSpec],
+) -> tuple[list[str], list[str], list[str], list[str]]:
+    """Heated group places split into valved and bypass lists."""
+    heated = [group for group in zone_groups if group.emitter_share > 0.0]
+    places = [zone_place(group.group_id) for group in heated]
+    around = [zone_place(group.group_id) for group in heated if group.bypasses_valve]
+    return places, places, [place for place in places if place not in around], around
+
+
 def _zone_places(
     two_zone: bool, zone_groups: Sequence[ZoneGroupSpec],
     kinds: Sequence[Collection[str]] = ((EMITTER_RADIATORS,), (EMITTER_FLOOR,)),
 ) -> tuple[list[str], list[str], list[str], list[str]]:
-    """Return ``(drawn, every, valved, around)`` zone places.
-    Heated groups route slabs around the valve; two floors follow ``kinds``."""
+    """The zones' places: the ones this house heats, every one a layout draws,
+    those behind its valve, and those a layout with a way around the valve feeds
+    there. The groups by their own answer, else the upper and the lower floor by their ``kinds``: only
+    floor heating goes around the valve, and where no floor has it the lower one stands for it, as the layout's name says."""
     if zone_groups:
-        heated = [group for group in zone_groups if group.emitter_share > 0.0]
-        places = [zone_place(group.group_id) for group in heated]
-        around = [zone_place(group.group_id) for group in heated if group.emitter_kind == "slab"]
-        return places, places, [place for place in places if place not in around], around
+        return _group_places(zone_groups)
     floors = ["upper_zone", "lower_zone"]
     around = [place for place, held in zip(floors, kinds) if EMITTER_FLOOR in held]
     valved = [place for place, held in zip(floors, kinds) if place not in around or len(held) > 1]
@@ -901,7 +910,7 @@ def layout_edges(
 
     ``zone_groups`` are drawn in place of the floors where a house has them,
     each at its own ``zone_place``. A layout that feeds one floor around the
-    valve feeds the underfloor groups that way, and of two floors those with
+    valve feeds the groups that bypass it that way, and of two floors those with
     floor heating: ``kinds`` is what the upper floor has, then the lower.
     """
     drawn, every, valved, around = _zone_places(two_zone, zone_groups, kinds)
