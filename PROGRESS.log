@@ -1,2 +1,3 @@
 1798632403 INIT r12-ciproxy-brc-820242c6-gate3
 1798632530 HB alive
+1798632534 CKPT setup: identity set, addendum read, comms init, heartbeat armed; fetching history and checking out 820242c6 snapshot 43a5cb116482
