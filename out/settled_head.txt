@@ -1,0 +1,6 @@
+('bent', 'one') cases 56 median K/h 0.1254 worst [(0.5197, 41, 45.0), (0.6197, 12, 55.0), (0.6995, 41, 55.0)] over 0.02: 55
+('bent', 'two') cases 40 median K/h 0.1446 worst [(0.4418, 56, 55.0), (2.5195, 86, 45.0), (5.8304, 86, 55.0)] over 0.02: 40
+('straight', 'groups') cases 232 median K/h 0.1172 worst [(1.0663, 27, 35.0), (1.0663, 27, 45.0), (1.0663, 27, 55.0)] over 0.02: 155
+('straight', 'one') cases 96 median K/h 0.0391 worst [(0.4297, 160, 55.0), (1.5846, 80, 45.0), (1.5846, 80, 55.0)] over 0.02: 53
+('straight', 'two') cases 148 median K/h 0.0392 worst [(0.8472, 67, 35.0), (0.8601, 67, 45.0), (0.8601, 67, 55.0)] over 0.02: 87
+digest 7de08411cabc errors {'ValueError operands could not be broadcast together with shapes (4,) (2,) ': 27, "ValueError non-broadcastable output operand with shape (1,) doesn't match the broadcast shape (2,)": 30}
