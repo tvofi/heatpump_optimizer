@@ -9,3 +9,4 @@
 1798645379 HB waits for done-ciproxy-late
 1798645653 HB waits for done-ciproxy-late
 1798645926 HB waits for done-ciproxy-late
+1798646140 CKPT DONE: whole.py finished, RESULT.md published to ciproxy/ciproxy-late-bbd66bd9-entities. Last line: VERDICT: FAIL. Only non-zero line: GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/entities.py rc=1 (1556 s). Reason: no migrated module reads a key off a mapping outside a dispositioned site (STRAY thermal_learning.py _load_folds CONF_POWER_ENTITY). 139 FAIL lines in total; largest families hb:positive_control 17, hb:changed_save 12, a4:bridged 10, a3:no_constructor_defaults 10, pub:in_time 9, a9:no_growth 7. Full FAIL lines with the 3 lines after each are in RESULT.md on the ref. snapshot c19cdde4bf3e
