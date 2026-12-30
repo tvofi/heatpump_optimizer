@@ -1,0 +1,13 @@
+diff --git a/tests/features.py b/tests/features.py
+index 44f5235c6d..264b332601 100644
+--- a/tests/features.py
++++ b/tests/features.py
+@@ -77299,7 +77299,7 @@ _pp_fb = _pa._flow_target(
+             floor_return_temperature=None,
+         ),
+         thermal=_PaNS(curve_flow_temp=lambda _o: 60.0),
+-        params=None, plan=None,
++        plan=None,
+     ),
+     None,
+     _PA_T0,

@@ -1,0 +1,4 @@
+{"tree":"join","r":"{\"kind\": \"layered\", \"zones\": 1, \"climate\": \"winter_cold\", \"prices\": \"winter_typical\", \"days\": 7, \"solve_min\": 60, \"store_max\": 45.0, \"fb\": true} "}
+{"tree":"join","r":"{\"kind\": \"layered\", \"zones\": 1, \"climate\": \"winter_mild\", \"prices\": \"winter_typical\", \"days\": 7, \"solve_min\": 60, \"store_max\": 45.0, \"fb\": true} "}
+{"tree":"join","r":"{\"kind\": \"layered\", \"zones\": 1, \"climate\": \"winter_mild\", \"prices\": \"winter_typical\", \"days\": 7, \"solve_min\": 60, \"store_max\": null, \"fb\": true} "}
+{"tree":"join","r":"{\"kind\": \"layered\", \"zones\": 1, \"climate\": \"winter_cold\", \"prices\": \"winter_typical\", \"days\": 7, \"solve_min\": 60, \"store_max\": null, \"fb\": true} "}

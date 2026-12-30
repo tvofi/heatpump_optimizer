@@ -66,7 +66,8 @@ c_air = [(p.upper_floor_thermal_mass if two else p.room_thermal_mass) * (1 if tw
 c_slab, k_slab = p.slab_thermal_mass, p.slab_heat_transfer
 # emitters sized for 48 C (radiators, two zones) and 38 C (floor) at 36 K over outdoors
 k_rad, k_floor = ua[0] * 36.0 / 24.0, ua[-1] * 36.0 / 12.0
-S = NS(low=40.0, top=45.0, T=[21.0] * len(frac), slab=23.0, supply=40.0, P=0.0, on=False, dhw_on=False)
+j0 = float(rng.uniform(-0.3, 0.3)) if A["seed"] else 0.0  # a repeat: the store starts a little elsewhere
+S = NS(low=40.0 + j0, top=45.0 + j0, T=[21.0] * len(frac), slab=23.0, supply=40.0, P=0.0, on=False, dhw_on=False)
 c_low, c_top = V_LOW * KW, V_TOP * KW
 draw = np.zeros(1440); draw[390:450] = 1; draw[1080:1200] = 1
 draw = draw / draw.sum() * 180.0 * KW * 28.0 * 60.0  # kW, 40 C at the tap from 12 C
@@ -175,7 +176,7 @@ asked = R[:, 9] > R[:, 7]  # the plan's own store at the step's end is above the
 peak = R[:, 10]
 mean_p = float(PR.mean())
 end = (S.low - 40) * c_low + (S.top - 45) * c_top + (S.slab - 23) * c_slab + sum((t - 21) * c for t, c in zip(S.T, c_air))
-out = {**{k: A[k] for k in ("kind", "zones", "climate", "prices", "loss", "arm", "store_max", "days", "seed")}, "cost": round(tot.cost, 2), "kwh": round(tot.kwh, 2),
+out = {**{k: A[k] for k in ("kind", "zones", "climate", "prices", "loss", "arm", "store_max", "days", "seed", "sp", "solve_min")}, "cost": round(tot.cost, 2), "kwh": round(tot.kwh, 2),
        "end_kwh": round(end, 2), "cost_adj": round(tot.cost - end / 3.0 * mean_p, 2), "cold_Kh": round(tot.cold, 2), "tap_Kh": round(tot.tap, 2), "starts": tot.starts,
        "loop_min": int(loop.sum()), "loop_hot_min": int(hot.sum()), "loop_hot_asked": int((hot & asked).sum()),
        "over_plan_peak": int((hot & (R[:, 6] > peak + 0.5)).sum()), "w_max_loop": float(R[loop, 6].max()) if loop.any() else None, "w_max": float(R[:, 6].max()),

@@ -1,0 +1,16 @@
+fix	{"solve_min": 60, "arm": "asis", "kind": "uniform", "zones": 1, "climate": "winter_mild", "prices": "winter_typical", "trace": "SCRATCH/logs/fix-uniform-1-winter_mild-winter_typical.npy"}
+fix	{"solve_min": 60, "arm": "asis", "kind": "tit", "zones": 1, "climate": "winter_mild", "prices": "winter_typical", "trace": "SCRATCH/logs/fix-tit-1-winter_mild-winter_typical.npy"}
+fix	{"solve_min": 60, "arm": "asis", "kind": "layered", "zones": 1, "climate": "winter_cold", "prices": "winter_typical", "trace": "SCRATCH/logs/fix-layered-1-winter_cold-winter_typical.npy"}
+fix	{"solve_min": 60, "arm": "asis", "kind": "separate", "zones": 1, "climate": "winter_mild", "prices": "winter_typical", "trace": "SCRATCH/logs/fix-separate-1-winter_mild-winter_typical.npy"}
+fix	{"solve_min": 60, "arm": "asis", "kind": "uniform", "zones": 2, "climate": "winter_mild", "prices": "winter_typical", "trace": "SCRATCH/logs/fix-uniform-2-winter_mild-winter_typical.npy"}
+fix	{"solve_min": 60, "arm": "asis", "kind": "uniform", "zones": 2, "climate": "winter_mild", "prices": "flat", "trace": "SCRATCH/logs/fix-uniform-2-winter_mild-flat.npy"}
+join	{"solve_min": 60, "arm": "asis", "kind": "layered", "zones": 1, "climate": "winter_cold", "prices": "winter_typical", "sp": 40.0, "trace": "SCRATCH/logs/join-sp40-layered-1-winter_cold-winter_typical.npy"}
+join	{"solve_min": 60, "arm": "asis", "kind": "layered", "zones": 1, "climate": "winter_mild", "prices": "winter_typical", "sp": 40.0, "trace": "SCRATCH/logs/join-sp40-layered-1-winter_mild-winter_typical.npy"}
+join	{"solve_min": 60, "arm": "asis", "kind": "uniform", "zones": 1, "climate": "winter_cold", "prices": "winter_typical", "sp": 40.0, "trace": "SCRATCH/logs/join-sp40-uniform-1-winter_cold-winter_typical.npy"}
+join	{"solve_min": 60, "arm": "asis", "kind": "uniform", "zones": 1, "climate": "winter_mild", "prices": "winter_typical", "sp": 40.0, "trace": "SCRATCH/logs/join-sp40-uniform-1-winter_mild-winter_typical.npy"}
+join	{"solve_min": 60, "arm": "asis", "kind": "uniform", "zones": 1, "climate": "winter_mild", "prices": "winter_typical", "loss": 0.6, "trace": "SCRATCH/logs/join-loss6-uniform-1-winter_mild-winter_typical.npy"}
+fix	{"solve_min": 60, "arm": "asis", "kind": "layered", "zones": 1, "climate": "winter_cold", "prices": "winter_typical", "sp": 40.0, "trace": "SCRATCH/logs/fix-sp40-layered-1-winter_cold-winter_typical.npy"}
+fix	{"solve_min": 60, "arm": "asis", "kind": "layered", "zones": 1, "climate": "winter_mild", "prices": "winter_typical", "sp": 40.0, "trace": "SCRATCH/logs/fix-sp40-layered-1-winter_mild-winter_typical.npy"}
+fix	{"solve_min": 60, "arm": "asis", "kind": "uniform", "zones": 1, "climate": "winter_cold", "prices": "winter_typical", "sp": 40.0, "trace": "SCRATCH/logs/fix-sp40-uniform-1-winter_cold-winter_typical.npy"}
+fix	{"solve_min": 60, "arm": "asis", "kind": "uniform", "zones": 1, "climate": "winter_mild", "prices": "winter_typical", "sp": 40.0, "trace": "SCRATCH/logs/fix-sp40-uniform-1-winter_mild-winter_typical.npy"}
+fix	{"solve_min": 60, "arm": "asis", "kind": "uniform", "zones": 1, "climate": "winter_mild", "prices": "winter_typical", "loss": 0.6, "trace": "SCRATCH/logs/fix-loss6-uniform-1-winter_mild-winter_typical.npy"}

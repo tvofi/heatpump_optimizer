@@ -1,0 +1,4 @@
+{'feedback': True} starts 1 writes 33 c3c0b8307beb
+{'feedback': True, 'unit': 'flow'} starts 1 writes 33 c3c0b8307beb
+{'feedback': True, 'plan_kw': 1.2, 'ceiling': 40.0} starts 1 writes 29 83b822169ef6
+{'feedback': False} starts 1 writes 17 50090aa582e5

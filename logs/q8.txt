@@ -1,0 +1,8 @@
+base	{"kind": "layered", "zones": 2, "climate": "winter_cold", "prices": "winter_typical", "arm": "asis", "solve_min": 60, "trace": "SCRATCH/logs/base-asis-layered-2-winter_cold-winter_typical.npy"}
+base	{"kind": "uniform", "zones": 2, "climate": "winter_cold", "prices": "winter_typical", "arm": "asis", "solve_min": 60, "trace": "SCRATCH/logs/base-asis-uniform-2-winter_cold-winter_typical.npy"}
+base	{"kind": "tit", "zones": 2, "climate": "winter_cold", "prices": "winter_typical", "arm": "asis", "solve_min": 60, "trace": "SCRATCH/logs/base-asis-tit-2-winter_cold-winter_typical.npy"}
+base	{"kind": "separate", "zones": 2, "climate": "winter_cold", "prices": "winter_typical", "arm": "asis", "solve_min": 60, "trace": "SCRATCH/logs/base-asis-separate-2-winter_cold-winter_typical.npy"}
+base	{"kind": "layered", "zones": 2, "climate": "winter_mild", "prices": "winter_typical", "arm": "asis", "solve_min": 60, "trace": "SCRATCH/logs/base-asis-layered-2-winter_mild-winter_typical.npy"}
+base	{"kind": "uniform", "zones": 2, "climate": "winter_mild", "prices": "winter_typical", "arm": "asis", "solve_min": 60, "trace": "SCRATCH/logs/base-asis-uniform-2-winter_mild-winter_typical.npy"}
+base	{"kind": "tit", "zones": 2, "climate": "winter_mild", "prices": "winter_typical", "arm": "asis", "solve_min": 60, "trace": "SCRATCH/logs/base-asis-tit-2-winter_mild-winter_typical.npy"}
+base	{"kind": "separate", "zones": 2, "climate": "winter_mild", "prices": "winter_typical", "arm": "asis", "solve_min": 60, "trace": "SCRATCH/logs/base-asis-separate-2-winter_mild-winter_typical.npy"}

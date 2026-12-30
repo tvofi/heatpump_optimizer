@@ -1,0 +1,17 @@
+join	{"solve_min": 60, "arm": "asis", "climate": "winter_mild", "prices": "winter_typical", "kind": "uniform", "zones": 1, "seed": 1}
+fix	{"solve_min": 60, "arm": "asis", "climate": "winter_mild", "prices": "winter_typical", "kind": "uniform", "zones": 1, "seed": 1}
+base	{"solve_min": 60, "arm": "asis", "climate": "winter_mild", "prices": "winter_typical", "kind": "uniform", "zones": 1, "seed": 1}
+join	{"solve_min": 60, "arm": "asis", "climate": "winter_mild", "prices": "winter_typical", "kind": "uniform", "zones": 1, "seed": 2}
+fix	{"solve_min": 60, "arm": "asis", "climate": "winter_mild", "prices": "winter_typical", "kind": "uniform", "zones": 1, "seed": 2}
+base	{"solve_min": 60, "arm": "asis", "climate": "winter_mild", "prices": "winter_typical", "kind": "uniform", "zones": 1, "seed": 2}
+join	{"solve_min": 60, "arm": "asis", "climate": "winter_mild", "prices": "winter_typical", "kind": "uniform", "zones": 1, "seed": 3}
+fix	{"solve_min": 60, "arm": "asis", "climate": "winter_mild", "prices": "winter_typical", "kind": "uniform", "zones": 1, "seed": 3}
+base	{"solve_min": 60, "arm": "asis", "climate": "winter_mild", "prices": "winter_typical", "kind": "uniform", "zones": 1, "seed": 3}
+join	{"solve_min": 60, "arm": "asis", "climate": "winter_mild", "prices": "winter_typical", "kind": "uniform", "zones": 2, "seed": 1}
+fix	{"solve_min": 60, "arm": "asis", "climate": "winter_mild", "prices": "winter_typical", "kind": "uniform", "zones": 2, "seed": 1}
+base	{"solve_min": 60, "arm": "asis", "climate": "winter_mild", "prices": "winter_typical", "kind": "uniform", "zones": 2, "seed": 1}
+join	{"solve_min": 60, "arm": "asis", "climate": "winter_mild", "prices": "winter_typical", "kind": "uniform", "zones": 2, "seed": 2}
+fix	{"solve_min": 60, "arm": "asis", "climate": "winter_mild", "prices": "winter_typical", "kind": "uniform", "zones": 2, "seed": 2}
+base	{"solve_min": 60, "arm": "asis", "climate": "winter_mild", "prices": "winter_typical", "kind": "uniform", "zones": 2, "seed": 2}
+join	{"solve_min": 30, "arm": "asis", "climate": "winter_mild", "prices": "winter_typical", "kind": "uniform", "zones": 1}
+fix	{"solve_min": 30, "arm": "asis", "climate": "winter_mild", "prices": "winter_typical", "kind": "uniform", "zones": 1}
