@@ -16,3 +16,259 @@ DRIFT BASELINE CACHE MISS (no entry for this key) -- capturing 5f85c2f1743fcf3e5
     sensitive        541346c5f2b4
 ==========================================================================
   captured 57 scenarios from branch
+  captured 57 scenarios from baseline
+  cached   the 5f85c2f1743fcf3e5db7ce83e10010721040c5d1 baseline under key da27e267eab6d3e2 in ~/.cache/heatpump_optimizer/drift-baseline/da27e267eab6d3e2b94894db4a858faa534b48e9dc9da81744727c4a9e9701de.json
+
+########## committed fixtures: staleness (#347) ##########
+  57 fixture(s) compared against this tree's capture; 1 of them float-free and compared exactly.
+
+  values (reported, never failed): 56 fixture(s), 38996 leaf/leaves differ from the committed files in value alone.
+  A float-bearing fixture can only be re-recorded honestly in the environment
+  that records them all; a dev box would poison it. Nothing here is failed on.
+  no committed fixture is stale
+  CLAIMED away_setback: 506 leaves moved (deferred_energy_cost down (30.540 -> 29.498): #4450)
+         away_setback.baseline_cost: 88.519227 vs 88.524308
+         away_setback.deferred_energy_cost: 30.540413 vs 29.806639
+         away_setback.dhw_reasons[42]: 'idle_coasting' vs 'idle_other_channel'
+  CLAIMED building_preset: 388 leaves moved (baseline_cost down (128.829 -> 128.155): R12-ONE-ENGINE exact-step unified engine)
+         building_preset.baseline_cost: 128.828573 vs 128.155058
+         building_preset.deferred_energy_cost: 34.175769 vs 34.138849
+         building_preset.lower_temp_trajectory[1]: 20.834418 vs 20.846117
+  CLAIMED capacity_curve: 388 leaves moved (baseline_cost up (124.869 -> 124.894): R12-ONE-ENGINE exact-step unified engine)
+         capacity_curve.baseline_cost: 124.869053 vs 124.893586
+         capacity_curve.deferred_energy_cost: 33.899308 vs 33.86907
+         capacity_curve.lower_temp_trajectory[1]: 20.910462 vs 20.913487
+  CLAIMED capacity_tariff: 645 leaves moved (deferred_energy_cost up (27.017 -> 28.229): #4450)
+         capacity_tariff.baseline_cost: 124.869053 vs 124.893586
+         capacity_tariff.compressor_starts: 9 vs 5
+         capacity_tariff.deferred_energy_cost: 34.245745 vs 30.74503
+  CLAIMED capacity_tariff_15min: 532 leaves moved (baseline_cost up (124.869 -> 124.894): R12-ONE-ENGINE exact-step unified engine)
+         capacity_tariff_15min.baseline_cost: 124.869053 vs 124.893586
+         capacity_tariff_15min.compressor_starts: 4 vs 5
+         capacity_tariff_15min.deferred_energy_cost: 27.812898 vs 31.98555
+  CLAIMED confidence_margins: 404 leaves moved (baseline_cost up (124.869 -> 124.894): R12-ONE-ENGINE exact-step unified engine)
+         confidence_margins.baseline_cost: 124.869053 vs 124.893586
+         confidence_margins.deferred_energy_cost: 17.05329 vs 17.085959
+         confidence_margins.displace_schedule[57]: -18.5 vs -18.7
+  CLAIMED config_flow: 7 leaves moved (R12-BATCH-Q-AG + R12-OWNER-COMBI-LAYERED: options/zone-groups + combi-layered schema leaves)
+         config_flow._seed.dhw_combi_tank_enabled: present on one side only
+         config_flow._seeded.building.combi.fields.combi_store: present on one side only
+         config_flow._seeded.building.combi.fields.dhw_combi_tank_enabled: present on one side only
+  CLAIMED cool_rainy_summer: 398 leaves moved (one slab temperature by 1e-6: #4450)
+         cool_rainy_summer.baseline_cost: 6.713868 vs 6.71475
+         cool_rainy_summer.deferred_energy_cost: 1.679925 vs 1.676611
+         cool_rainy_summer.displace_schedule[57]: -18.8 vs -18.7
+  CLAIMED coord_all_features: 6 leaves moved (sensor_advisor candidate order and spread_c (5.46 -> 14.99): R12-ONE-ENGINE exact-step unified engine)
+         coord_all_features.sensors.dhw_cost_total.extra_state_attributes.split_method: 'apportioned by the time the mode entity shows in each duty, else from the planned space/DHW power split; on a combi store hot water is counted by use and space heat drawn from the store books as space; the total is measured when a power entity is configured' vs 'apportioned by the time the mode entity shows in each duty, else from the planned space/DHW power split; the total is measured when a power entity is configured'
+         coord_all_features.sensors.dhw_energy.extra_state_attributes.split_method: 'apportioned by the time the mode entity shows in each duty, else from the planned space/DHW power split; on a combi store hot water is counted by use and space heat drawn from the store books as space; the total is measured when a power entity is configured' vs 'apportioned by the time the mode entity shows in each duty, else from the planned space/DHW power split; the total is measured when a power entity is configured'
+         coord_all_features.sensors.space_cost.extra_state_attributes.split_method: 'apportioned by the time the mode entity shows in each duty, else from the planned space/DHW power split; on a combi store hot water is counted by use and space heat drawn from the store books as space; the total is measured when a power entity is configured' vs 'apportioned by the time the mode entity shows in each duty, else from the planned space/DHW power split; the total is measured when a power entity is configured'
+  CLAIMED coord_dhw: 6 leaves moved (sensor_advisor candidate order and spread_c (5.46 -> 14.99): R12-ONE-ENGINE exact-step unified engine)
+         coord_dhw.sensors.dhw_cost_total.extra_state_attributes.split_method: 'apportioned by the time the mode entity shows in each duty, else from the planned space/DHW power split; on a combi store hot water is counted by use and space heat drawn from the store books as space; the total is measured when a power entity is configured' vs 'apportioned by the time the mode entity shows in each duty, else from the planned space/DHW power split; the total is measured when a power entity is configured'
+         coord_dhw.sensors.dhw_energy.extra_state_attributes.split_method: 'apportioned by the time the mode entity shows in each duty, else from the planned space/DHW power split; on a combi store hot water is counted by use and space heat drawn from the store books as space; the total is measured when a power entity is configured' vs 'apportioned by the time the mode entity shows in each duty, else from the planned space/DHW power split; the total is measured when a power entity is configured'
+         coord_dhw.sensors.space_cost.extra_state_attributes.split_method: 'apportioned by the time the mode entity shows in each duty, else from the planned space/DHW power split; on a combi store hot water is counted by use and space heat drawn from the store books as space; the total is measured when a power entity is configured' vs 'apportioned by the time the mode entity shows in each duty, else from the planned space/DHW power split; the total is measured when a power entity is configured'
+  CLAIMED coord_grid_fee: 6 leaves moved (sensor_advisor candidate order and spread_c (5.46 -> 14.99): R12-ONE-ENGINE exact-step unified engine)
+         coord_grid_fee.sensors.dhw_cost_total.extra_state_attributes.split_method: 'apportioned by the time the mode entity shows in each duty, else from the planned space/DHW power split; on a combi store hot water is counted by use and space heat drawn from the store books as space; the total is measured when a power entity is configured' vs 'apportioned by the time the mode entity shows in each duty, else from the planned space/DHW power split; the total is measured when a power entity is configured'
+         coord_grid_fee.sensors.dhw_energy.extra_state_attributes.split_method: 'apportioned by the time the mode entity shows in each duty, else from the planned space/DHW power split; on a combi store hot water is counted by use and space heat drawn from the store books as space; the total is measured when a power entity is configured' vs 'apportioned by the time the mode entity shows in each duty, else from the planned space/DHW power split; the total is measured when a power entity is configured'
+         coord_grid_fee.sensors.space_cost.extra_state_attributes.split_method: 'apportioned by the time the mode entity shows in each duty, else from the planned space/DHW power split; on a combi store hot water is counted by use and space heat drawn from the store books as space; the total is measured when a power entity is configured' vs 'apportioned by the time the mode entity shows in each duty, else from the planned space/DHW power split; the total is measured when a power entity is configured'
+  CLAIMED coord_minimal: 6 leaves moved (sensor_advisor candidate order and spread_c (5.46 -> 14.99): R12-ONE-ENGINE exact-step unified engine)
+         coord_minimal.sensors.dhw_cost_total.extra_state_attributes.split_method: 'apportioned by the time the mode entity shows in each duty, else from the planned space/DHW power split; on a combi store hot water is counted by use and space heat drawn from the store books as space; the total is measured when a power entity is configured' vs 'apportioned by the time the mode entity shows in each duty, else from the planned space/DHW power split; the total is measured when a power entity is configured'
+         coord_minimal.sensors.dhw_energy.extra_state_attributes.split_method: 'apportioned by the time the mode entity shows in each duty, else from the planned space/DHW power split; on a combi store hot water is counted by use and space heat drawn from the store books as space; the total is measured when a power entity is configured' vs 'apportioned by the time the mode entity shows in each duty, else from the planned space/DHW power split; the total is measured when a power entity is configured'
+         coord_minimal.sensors.space_cost.extra_state_attributes.split_method: 'apportioned by the time the mode entity shows in each duty, else from the planned space/DHW power split; on a combi store hot water is counted by use and space heat drawn from the store books as space; the total is measured when a power entity is configured' vs 'apportioned by the time the mode entity shows in each duty, else from the planned space/DHW power split; the total is measured when a power entity is configured'
+  CLAIMED coord_pv_forecast_sensor: 6 leaves moved (sensor_advisor candidate order and spread_c (5.46 -> 14.99): R12-ONE-ENGINE exact-step unified engine)
+         coord_pv_forecast_sensor.sensors.dhw_cost_total.extra_state_attributes.split_method: 'apportioned by the time the mode entity shows in each duty, else from the planned space/DHW power split; on a combi store hot water is counted by use and space heat drawn from the store books as space; the total is measured when a power entity is configured' vs 'apportioned by the time the mode entity shows in each duty, else from the planned space/DHW power split; the total is measured when a power entity is configured'
+         coord_pv_forecast_sensor.sensors.dhw_energy.extra_state_attributes.split_method: 'apportioned by the time the mode entity shows in each duty, else from the planned space/DHW power split; on a combi store hot water is counted by use and space heat drawn from the store books as space; the total is measured when a power entity is configured' vs 'apportioned by the time the mode entity shows in each duty, else from the planned space/DHW power split; the total is measured when a power entity is configured'
+         coord_pv_forecast_sensor.sensors.space_cost.extra_state_attributes.split_method: 'apportioned by the time the mode entity shows in each duty, else from the planned space/DHW power split; on a combi store hot water is counted by use and space heat drawn from the store books as space; the total is measured when a power entity is configured' vs 'apportioned by the time the mode entity shows in each duty, else from the planned space/DHW power split; the total is measured when a power entity is configured'
+  CLAIMED coord_two_zone: 30 leaves moved (sensor_advisor candidate spread_c (8.14 -> 8.12): R12-ONE-ENGINE exact-step unified engine)
+         coord_two_zone.sensors.dhw_cost_total.extra_state_attributes.split_method: 'apportioned by the time the mode entity shows in each duty, else from the planned space/DHW power split; on a combi store hot water is counted by use and space heat drawn from the store books as space; the total is measured when a power entity is configured' vs 'apportioned by the time the mode entity shows in each duty, else from the planned space/DHW power split; the total is measured when a power entity is configured'
+         coord_two_zone.sensors.dhw_energy.extra_state_attributes.split_method: 'apportioned by the time the mode entity shows in each duty, else from the planned space/DHW power split; on a combi store hot water is counted by use and space heat drawn from the store books as space; the total is measured when a power entity is configured' vs 'apportioned by the time the mode entity shows in each duty, else from the planned space/DHW power split; the total is measured when a power entity is configured'
+         coord_two_zone.sensors.dhw_heating_plan.extra_state_attributes.sensor_advisor.candidates[0].key: 'buffer_tank_temp_entity' vs 'indoor_temp_entity'
+  CLAIMED cop_scale_learned: 388 leaves moved (baseline_cost up (101.508 -> 101.527): R12-ONE-ENGINE exact-step unified engine)
+         cop_scale_learned.baseline_cost: 101.508492 vs 101.527082
+         cop_scale_learned.deferred_energy_cost: 16.953519 vs 16.936977
+         cop_scale_learned.lower_temp_trajectory[1]: 20.910462 vs 20.914397
+  CLAIMED cycling_cost: 388 leaves moved (baseline_cost up (124.869 -> 124.894): R12-ONE-ENGINE exact-step unified engine)
+         cycling_cost.baseline_cost: 124.869053 vs 124.893586
+         cycling_cost.deferred_energy_cost: 29.803962 vs 29.77859
+         cycling_cost.lower_temp_trajectory[1]: 20.910462 vs 20.917034
+  CLAIMED dhw_cold_tank: 398 leaves moved (baseline_cost up (124.869 -> 124.894): R12-ONE-ENGINE exact-step unified engine)
+         dhw_cold_tank.baseline_cost: 124.869053 vs 124.893586
+         dhw_cold_tank.deferred_energy_cost: 32.862424 vs 32.833615
+         dhw_cold_tank.displace_schedule[38]: -17.5 vs -17.6
+  CLAIMED dhw_large_tank: 388 leaves moved (baseline_cost up (139.789 -> 139.814): R12-ONE-ENGINE exact-step unified engine)
+         dhw_large_tank.baseline_cost: 139.789026 vs 139.813559
+         dhw_large_tank.deferred_energy_cost: 32.235769 vs 32.205439
+         dhw_large_tank.lower_temp_trajectory[1]: 20.910462 vs 20.912305
+  CLAIMED dhw_learned_windows: 388 leaves moved (baseline_cost up (124.869 -> 124.894): R12-ONE-ENGINE exact-step unified engine)
+         dhw_learned_windows.baseline_cost: 124.869053 vs 124.893586
+         dhw_learned_windows.deferred_energy_cost: 30.720525 vs 30.691695
+         dhw_learned_windows.lower_temp_trajectory[1]: 20.910462 vs 20.912568
+  CLAIMED dhw_schedule_off: 388 leaves moved (baseline_cost up (124.869 -> 124.894): R12-ONE-ENGINE exact-step unified engine)
+         dhw_schedule_off.baseline_cost: 124.869053 vs 124.893586
+         dhw_schedule_off.deferred_energy_cost: 30.886096 vs 30.857194
+         dhw_schedule_off.lower_temp_trajectory[1]: 20.910462 vs 20.912568
+  MAY-DRIFT direct_flow_carnot: 483 leaves moved (#1207 keep-gate (2e-2 -> 2e-5), widened)
+         direct_flow_carnot.buffer_temp_trajectory[1]: 39.955713 vs 40.0
+         direct_flow_carnot.buffer_temp_trajectory[2]: 39.911525 vs 40.0
+         direct_flow_carnot.buffer_temp_trajectory[3]: 39.867434 vs 40.0
+         direct_flow_carnot.buffer_temp_trajectory[4]: 39.823441 vs 40.0
+         direct_flow_carnot.buffer_temp_trajectory[5]: 39.779545 vs 40.0
+         direct_flow_carnot.buffer_temp_trajectory[6]: 39.735747 vs 40.0
+         direct_flow_carnot.buffer_temp_trajectory[7]: 39.692045 vs 40.0
+         direct_flow_carnot.buffer_temp_trajectory[8]: 39.648441 vs 40.0
+         direct_flow_carnot.buffer_temp_trajectory[9]: 39.604932 vs 40.0
+         direct_flow_carnot.buffer_temp_trajectory[10]: 39.561521 vs 40.0
+  CLAIMED everything_on: 822 leaves moved (baseline_cost down (137.182 -> 131.565): R12-SEAM-solver-tank-credit; predicted_savings up (62.050 -> 62.675), baseline_cost unmoved: R12-SIMPLIFY-P08, one continuation moves every zone's starts)
+         everything_on.baseline_cost: 131.565146 vs 131.62004
+         everything_on.buffer_temp_trajectory[1]: 39.955713 vs 40.0
+         everything_on.buffer_temp_trajectory[2]: 39.911525 vs 40.0
+  CLAIMED external_heat_active: 388 leaves moved (baseline_cost up (124.869 -> 124.894): R12-ONE-ENGINE exact-step unified engine)
+         external_heat_active.baseline_cost: 124.869053 vs 124.893586
+         external_heat_active.deferred_energy_cost: 29.338391 vs 29.310964
+         external_heat_active.lower_temp_trajectory[1]: 20.910462 vs 20.917034
+  CLAIMED extreme_prices: 388 leaves moved (baseline_cost up (242.928 -> 242.966): R12-ONE-ENGINE exact-step unified engine)
+         extreme_prices.baseline_cost: 242.92801 vs 242.965878
+         extreme_prices.deferred_energy_cost: 32.17283 vs 32.140683
+         extreme_prices.lower_temp_trajectory[1]: 20.910462 vs 20.912624
+  CLAIMED flat_prices: 572 leaves moved (baseline_cost up (101.817 -> 101.844): R12-ONE-ENGINE exact-step unified engine)
+         flat_prices.baseline_cost: 101.816839 vs 101.843779
+         flat_prices.compressor_starts: 5 vs 6
+         flat_prices.deferred_energy_cost: 5.747417 vs 3.431736
+  CLAIMED fuse_guard: 467 leaves moved (baseline_cost up (124.869 -> 124.894), dhw_floor_breach_c=0.419 at fuse cap: R12-ONE-ENGINE exact-step unified engine)
+         fuse_guard.baseline_cost: 124.869053 vs 124.893586
+         fuse_guard.deferred_energy_cost: 34.704653 vs 34.681706
+         fuse_guard.dhw_reasons[56]: 'idle_other_channel' vs 'idle_coasting'
+  CLAIMED horizon_48h: 1096 leaves moved (deferred_energy_cost up (32.608 -> 32.779): #4450)
+         horizon_48h.baseline_cost: 245.357715 vs 245.394082
+         horizon_48h.compressor_starts: 9 vs 15
+         horizon_48h.deferred_energy_cost: 32.608419 vs 32.629555
+  CLAIMED horizon_6h: 100 leaves moved (baseline_cost up (15.610 -> 15.610): R12-ONE-ENGINE exact-step unified engine)
+         horizon_6h.baseline_cost: 15.609787 vs 15.610311
+         horizon_6h.deferred_energy_cost: 3.709909 vs 3.706435
+         horizon_6h.lower_temp_trajectory[1]: 20.910462 vs 20.917034
+  CLAIMED legionella_due: 388 leaves moved (baseline_cost up (124.869 -> 124.894): R12-ONE-ENGINE exact-step unified engine)
+         legionella_due.baseline_cost: 124.869053 vs 124.893586
+         legionella_due.deferred_energy_cost: 31.217875 vs 31.188569
+         legionella_due.lower_temp_trajectory[1]: 20.910462 vs 20.912345
+  CLAIMED legionella_due_low_setpoint: 388 leaves moved (baseline_cost up (123.314 -> 123.339): R12-ONE-ENGINE exact-step unified engine)
+         legionella_due_low_setpoint.baseline_cost: 123.314006 vs 123.338538
+         legionella_due_low_setpoint.deferred_energy_cost: 31.217875 vs 31.188569
+         legionella_due_low_setpoint.lower_temp_trajectory[1]: 20.910462 vs 20.912345
+  CLAIMED legionella_off: 388 leaves moved (baseline_cost up (124.869 -> 124.894): R12-ONE-ENGINE exact-step unified engine)
+         legionella_off.baseline_cost: 124.869053 vs 124.893586
+         legionella_off.deferred_energy_cost: 30.604817 vs 30.576106
+         legionella_off.lower_temp_trajectory[1]: 20.910462 vs 20.912624
+  CLAIMED mild_windy_rain: 429 leaves moved (baseline_cost up (66.845 -> 66.868): R12-ONE-ENGINE exact-step unified engine)
+         mild_windy_rain.baseline_cost: 66.844806 vs 66.867952
+         mild_windy_rain.deferred_energy_cost: 6.588149 vs 6.42197
+         mild_windy_rain.dhw_reasons[2]: 'idle_other_channel' vs 'idle_coasting'
+  CLAIMED narrow_band: 493 leaves moved (baseline_cost up (124.869 -> 124.894): R12-ONE-ENGINE exact-step unified engine)
+         narrow_band.baseline_cost: 124.869053 vs 124.893586
+         narrow_band.deferred_energy_cost: 1.002317 vs 1.099646
+         narrow_band.displace_schedule[29]: 17.9 vs 18.0
+  CLAIMED negative_prices: 387 leaves moved (baseline_cost up (2.398 -> 2.398): R12-ONE-ENGINE exact-step unified engine)
+         negative_prices.baseline_cost: 2.398274 vs 2.398458
+         negative_prices.deferred_energy_cost: 1.10906 vs 1.109244
+         negative_prices.lower_temp_trajectory[1]: 21.036667 vs 21.035842
+  CLAIMED peak_masked: 388 leaves moved (baseline_cost up (124.869 -> 124.894): R12-ONE-ENGINE exact-step unified engine)
+         peak_masked.baseline_cost: 124.869053 vs 124.893586
+         peak_masked.deferred_energy_cost: 30.604508 vs 30.575797
+         peak_masked.lower_temp_trajectory[1]: 20.910462 vs 20.912624
+  CLAIMED precip_snow: 432 leaves moved (baseline_cost up (66.028 -> 66.051): R12-ONE-ENGINE exact-step unified engine)
+         precip_snow.baseline_cost: 66.028018 vs 66.050772
+         precip_snow.deferred_energy_cost: 7.021632 vs 6.79517
+         precip_snow.dhw_reasons[3]: 'idle_other_channel' vs 'idle_coasting'
+  CLAIMED price_risk: 388 leaves moved (baseline_cost up (124.869 -> 124.894): R12-ONE-ENGINE exact-step unified engine)
+         price_risk.baseline_cost: 124.869053 vs 124.893586
+         price_risk.deferred_energy_cost: 36.704739 vs 36.674545
+         price_risk.lower_temp_trajectory[1]: 20.910462 vs 20.912624
+  CLAIMED shoulder: 435 leaves moved (baseline_cost up (17.291 -> 17.295): R12-ONE-ENGINE exact-step unified engine)
+         shoulder.baseline_cost: 17.290871 vs 17.295177
+         shoulder.deferred_energy_cost: 1.443197 vs 1.480654
+         shoulder.displace_schedule[43]: -18.4 vs -18.5
+  CLAIMED shoulder_two_zone: 582 leaves moved (baseline_cost down (23.546 -> 22.728): R12-SEAM-solver-tank-credit)
+         shoulder_two_zone.baseline_cost: 22.727951 vs 22.785905
+         shoulder_two_zone.buffer_temp_trajectory[1]: 39.955713 vs 40.0
+         shoulder_two_zone.buffer_temp_trajectory[2]: 39.911525 vs 40.0
+  CLAIMED start_above_band: 423 leaves moved (deferred_energy_cost up (44.883 -> 46.006): #4450)
+         start_above_band.baseline_cost: 124.869053 vs 124.893586
+         start_above_band.deferred_energy_cost: 44.88313 vs 45.961119
+         start_above_band.dhw_reasons[9]: 'idle_other_channel' vs 'idle_coasting'
+  CLAIMED start_below_band: 435 leaves moved (baseline_cost up (124.869 -> 124.894): R12-ONE-ENGINE exact-step unified engine)
+         start_below_band.baseline_cost: 124.869053 vs 124.893586
+         start_below_band.deferred_energy_cost: -13.579749 vs -14.415855
+         start_below_band.displace_schedule[52]: 14.8 vs 20.0
+  CLAIMED summer_dhw_only: 388 leaves moved (baseline_cost up (2.347 -> 2.347): R12-ONE-ENGINE exact-step unified engine)
+         summer_dhw_only.baseline_cost: 2.34692 vs 2.347301
+         summer_dhw_only.deferred_energy_cost: 1.185675 vs 1.184409
+         summer_dhw_only.lower_temp_trajectory[1]: 21.036667 vs 21.035842
+  CLAIMED tariff_plus_two_zone: 874 leaves moved (baseline_cost down (153.879 -> 147.516): R12-SEAM-solver-tank-credit; predicted_savings up (61.436 -> 63.139), baseline_cost unmoved: R12-SIMPLIFY-P08, one continuation moves every zone's starts)
+         tariff_plus_two_zone.baseline_cost: 147.515574 vs 147.56482
+         tariff_plus_two_zone.buffer_temp_trajectory[1]: 39.955713 vs 40.0
+         tariff_plus_two_zone.buffer_temp_trajectory[2]: 39.911525 vs 40.0
+  CLAIMED valve_storage: 589 leaves moved (baseline_cost down (129.251 -> 128.251): R12-SEAM-solver-tank-credit; predicted_savings up (60.051 -> 60.064), baseline_cost unmoved: R12-SIMPLIFY-P08, one continuation moves every zone's starts)
+         valve_storage.baseline_cost: 128.251414 vs 128.742349
+         valve_storage.buffer_temp_trajectory[2]: 32.601988 vs 32.599233
+         valve_storage.buffer_temp_trajectory[3]: 32.94379 vs 32.936265
+  CLAIMED valve_storage_flat_prices: 877 leaves moved (A: savings_percentage 19.427001->16.196762, predicted_savings 20.886603->17.413668, deferred_energy_cost -2.671827->0.801108; B: space_reasons cheap_price 73->68, preheat_weather 0->5; deferred_energy_cost down (-2.672 -> -2.838); baseline_cost up (107.513 -> 107.701), tank no longer charged: R12-SEAM-solver-tank-credit; predicted_savings down (18.421 -> 18.418), baseline_cost unmoved: R12-SIMPLIFY-P08, one continuation moves every zone's starts)
+         valve_storage_flat_prices.baseline_cost: 107.700926 vs 107.820204
+         valve_storage_flat_prices.buffer_temp_trajectory[1]: 32.281585 vs 32.283151
+         valve_storage_flat_prices.buffer_temp_trajectory[2]: 32.596782 vs 32.597315
+  CLAIMED valve_storage_low_target: 668 leaves moved (A: savings_percentage 45.47343->45.957524, predicted_savings 58.157361->58.776483, deferred_energy_cost 26.052591->25.433468; baseline_cost up (127.893 -> 128.110): R12-SEAM-solver-tank-credit)
+         valve_storage_low_target.baseline_cost: 128.109572 vs 128.118135
+         valve_storage_low_target.buffer_temp_trajectory[1]: 33.193944 vs 32.825218
+         valve_storage_low_target.buffer_temp_trajectory[2]: 34.009943 vs 33.509266
+  CLAIMED valve_storage_small_tank: 702 leaves moved (baseline_cost up (127.884 -> 128.183): R12-SEAM-solver-tank-credit; predicted_savings down (58.381 -> 58.340), baseline_cost unmoved: R12-SIMPLIFY-P08, one continuation moves every zone's starts)
+         valve_storage_small_tank.baseline_cost: 128.182543 vs 128.184342
+         valve_storage_small_tank.buffer_temp_trajectory[1]: 32.932979 vs 34.577715
+         valve_storage_small_tank.buffer_temp_trajectory[2]: 33.064411 vs 34.212697
+  CLAIMED valve_storage_smart_write: 571 leaves moved (baseline_cost down (129.251 -> 128.251): R12-SEAM-solver-tank-credit; predicted_savings down (60.242 -> 60.217), baseline_cost unmoved: R12-SIMPLIFY-P08, one continuation moves every zone's starts)
+         valve_storage_smart_write.baseline_cost: 128.251414 vs 128.742349
+         valve_storage_smart_write.buffer_temp_trajectory[1]: 32.283412 vs 32.283618
+         valve_storage_smart_write.buffer_temp_trajectory[2]: 32.599803 vs 32.599233
+  CLAIMED valve_upper_direct_slab: 581 leaves moved (baseline_cost down (126.301 -> 126.207): R12-SEAM-solver-tank-credit; predicted_savings down (59.337 -> 59.275), baseline_cost unmoved: R12-SIMPLIFY-P08, one continuation moves every zone's starts)
+         valve_upper_direct_slab.baseline_cost: 126.854855 vs 127.762174
+         valve_upper_direct_slab.buffer_temp_trajectory[2]: 31.500642 vs 31.497395
+         valve_upper_direct_slab.buffer_temp_trajectory[3]: 31.424465 vs 31.416583
+  CLAIMED wide_band: 388 leaves moved (baseline_cost up (124.869 -> 124.894): R12-ONE-ENGINE exact-step unified engine)
+         wide_band.baseline_cost: 124.869053 vs 124.893586
+         wide_band.deferred_energy_cost: 30.604508 vs 30.575797
+         wide_band.lower_temp_trajectory[1]: 20.910462 vs 20.912624
+  CLAIMED winter_single_dhw: 388 leaves moved (baseline_cost up (124.869 -> 124.894): R12-ONE-ENGINE exact-step unified engine)
+         winter_single_dhw.baseline_cost: 124.869053 vs 124.893586
+         winter_single_dhw.deferred_energy_cost: 30.604508 vs 30.575797
+         winter_single_dhw.lower_temp_trajectory[1]: 20.910462 vs 20.912624
+  CLAIMED winter_single_no_dhw: 388 leaves moved (baseline_cost up (110.038 -> 110.062): R12-ONE-ENGINE exact-step unified engine)
+         winter_single_no_dhw.baseline_cost: 110.03789 vs 110.062423
+         winter_single_no_dhw.deferred_energy_cost: 29.338391 vs 29.310964
+         winter_single_no_dhw.lower_temp_trajectory[1]: 20.910462 vs 20.917034
+  CLAIMED winter_two_zone_dhw: 713 leaves moved (baseline_cost down (153.879 -> 147.516): R12-SEAM-solver-tank-credit; predicted_savings up (67.731 -> 68.169), baseline_cost unmoved: R12-SIMPLIFY-P08, one continuation moves every zone's starts)
+         winter_two_zone_dhw.baseline_cost: 147.515574 vs 147.56482
+         winter_two_zone_dhw.buffer_temp_trajectory[1]: 39.955713 vs 40.0
+         winter_two_zone_dhw.buffer_temp_trajectory[2]: 39.911525 vs 40.0
+  CLAIMED winter_two_zone_no_dhw: 630 leaves moved (baseline_cost down (139.048 -> 132.684): R12-SEAM-solver-tank-credit; the plan moves too, its starts refined over rounded comfort corners; predicted_savings up (63.813 -> 63.835), baseline_cost unmoved: R12-SIMPLIFY-P08, one continuation moves every zone's starts)
+         winter_two_zone_no_dhw.baseline_cost: 132.684411 vs 132.733657
+         winter_two_zone_no_dhw.buffer_temp_trajectory[1]: 39.955713 vs 40.0
+         winter_two_zone_no_dhw.buffer_temp_trajectory[2]: 39.911525 vs 40.0
+  CLAIMED wood_coil: 936 leaves moved (baseline_cost down (144.082 -> 143.083): R12-SEAM-solver-tank-credit; predicted_savings up (76.580 -> 76.680), baseline_cost unmoved: R12-SIMPLIFY-P08, one continuation moves every zone's starts)
+         wood_coil.baseline_cost: 143.082577 vs 143.573512
+         wood_coil.buffer_temp_trajectory[1]: 32.864057 vs 32.629607
+         wood_coil.buffer_temp_trajectory[2]: 36.280713 vs 35.895745
+  CLAIMED wood_two_tank: 733 leaves moved (baseline_cost down (129.251 -> 128.251): R12-SEAM-solver-tank-credit; predicted_savings up (70.572 -> 70.628), baseline_cost unmoved: R12-SIMPLIFY-P08, one continuation moves every zone's starts)
+         wood_two_tank.baseline_cost: 128.251414 vs 128.742349
+         wood_two_tank.buffer_temp_trajectory[1]: 35.437292 vs 35.081348
+         wood_two_tank.buffer_temp_trajectory[2]: 38.814679 vs 38.485214
+  CLAIMED wood_two_tank_smart_write: 718 leaves moved (baseline_cost down (129.251 -> 128.251): R12-SEAM-solver-tank-credit; predicted_savings down (70.926 -> 70.919), baseline_cost unmoved: R12-SIMPLIFY-P08, one continuation moves every zone's starts)
+         wood_two_tank_smart_write.baseline_cost: 128.251414 vs 128.742349
+         wood_two_tank_smart_write.buffer_temp_trajectory[1]: 35.447068 vs 35.45157
+         wood_two_tank_smart_write.buffer_temp_trajectory[2]: 38.831368 vs 38.835578
+
+1 MAY-DRIFT SCENARIO(S) MOVED, plan only
+These fixtures are non-reproducible across BLAS builds; only
+diffs outside MAY_DRIFT_JUDGED_KEYS are exempt. Plan drift
+is printed rather than judged:
+  direct_flow_carnot: #1207 keep-gate (2e-2 -> 2e-5), widened
+Read the leaf diffs above. Never re-record them on a
+machine where golden.py already reports them as DIFF.
+
+NO UNCLAIMED DRIFT: 57 scenario(s) checked against 5f85c2f1743fcf3e5db7ce83e10010721040c5d1
+NO STALE FIXTURE: 57 committed fixture(s) still match what this tree computes
