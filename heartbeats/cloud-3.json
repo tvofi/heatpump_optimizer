@@ -1,6 +1,6 @@
 {
   "worker": "cloud-3",
-  "updated_at": "2026-12-30T17:48:15Z",
+  "updated_at": "2026-12-30T17:57:35Z",
   "state": "working",
   "max_slots": 3,
   "free_slots": 1,
@@ -8,7 +8,7 @@
     "r12-cloud-m2-a1-and-l2",
     "r12-cloud-m2-late-text"
   ],
-  "load_avg": "3.62,4.37,4.48",
-  "mem_free_mb": 11215,
-  "note": "r12-cloud-m2-c1-actuation done; working 2/3 slots"
+  "load_avg": "3.08,3.44,3.94",
+  "mem_free_mb": 10426,
+  "note": "working on 2/3 slots: r12-cloud-m2-a1-and-l2, r12-cloud-m2-late-text"
 }
