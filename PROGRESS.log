@@ -26,3 +26,4 @@
 1798633015 HB waits for done-ciproxy-g2g1-a5b49561-gate3
 1798633288 HB waits for done-ciproxy-g2g1-a5b49561-gate3
 1798633318 CKPT TRACEBACK: tests/features_model.py rc=1 NameError '_oy_ev' is not defined (known red at a5b4956). run VERDICT: FAIL (REASON named: features_model.py rc=1); the other 9 scripts of the plan rc=0. RESULT published on ciproxy/ciproxy-g2g1-a5b49561-gate3. snapshot baf4b39d1da3
+1798633323 CKPT DONE ciproxy-g2g1-a5b49561-gate3: RESULT published, VERDICT: FAIL (not PART-PASS). rc!=0: tests/features_model.py rc=1 (NameError _oy_ev, FAIL lines in RESULT.md). Last line: VERDICT: FAIL snapshot 41df32a16ba5
