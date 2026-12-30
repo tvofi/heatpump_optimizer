@@ -720,7 +720,7 @@ class _PreparedPlant:
 
     def __init__(self, model: ThermalModel, emitter_factor: float) -> None:
         p = model.params
-        self.params, self.emitter_factor = copy.copy(p), emitter_factor  # its own copy, so that an edit of the model's is seen
+        self.params, self.emitter_factor = copy.deepcopy(p), emitter_factor  # its own copy, so that an edit of the model's is seen
         zones = zone_arrays(p.zones)
         self.zones, self.circuits = zones, zone_circuits(p, emitter_factor)
         self.places = zones.heated if self.circuits.places is None else self.circuits.places
