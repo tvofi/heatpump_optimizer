@@ -1,4 +1,4 @@
-INCOMPLETE (tests/features.py whole run at the head still running)
+DONE: four reds repaired, all checks asked for are green at the head
 Head: 9e0e1697e44ccbc84a8b5af4095840bd53213c43 on refs/heads/handoff-wip/r12-m2-three-reds, four commits on 960fe257160de808328b51f3c9435e398dc3452e. No budget raised.
 
 ## What was wrong
@@ -39,7 +39,16 @@ Checks 1-3 were run as a slice of tests/features.py (each check with the stateme
 class_ratchet.py: rc 1 (failed=1) at 960fe25716, rc 0 (failed=0) with the repair.
 
 ## Whole scripts at the head (rc, last line)
-guard_pins rc=0 | ALL 1092 GUARD PIN CHECKS PASSED
-comment_ratchet rc=0 | comment_ratchet: OK
-structure rc=0 | STRUCTURE RATCHET PASSED
-features: running
+- features rc=0 | ALL 6442 FEATURE CHECKS PASSED (at 960fe25716: rc=1 | 3 of 6440 FEATURE CHECKS FAILED, the three above)
+- guard_pins rc=0 | ALL 1092 GUARD PIN CHECKS PASSED
+- comment_ratchet rc=0 | comment_ratchet: OK
+- structure rc=0 | STRUCTURE RATCHET PASSED
+- features_model rc=0 | ALL 1167 FEATURE CHECKS (MODEL SEAM) PASSED
+- class_ratchet rc=0 | RESULT classes=27 controls_run=25 void=1 failed=0
+- mutation_table rc=0 | MUTATION TABLE PASSED (empty pool)
+- env_drift --claims-only rc=0 | claims hygiene: origin/main ok
+- closure no-copies rc=0 | closure: no test file defines a symbol production also defines
+- entities (not asked for): still running; an earlier try was cut by a time limit of mine
+
+## Not run
+The full suite, stress.py, replay.py, prepr.sh. No pull request was opened, as ordered.
