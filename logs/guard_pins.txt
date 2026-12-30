@@ -1,0 +1,1 @@
+AttributeError: 'types.SimpleNamespace' object has no attribute 'combi_heat_stop_c'

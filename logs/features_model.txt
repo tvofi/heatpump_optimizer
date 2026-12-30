@@ -1,0 +1,8 @@
+  ok   a coordinator that cannot be weakly referenced reads the default flags and observation, never a TypeError
+Error fetching heatpump_optimizer data: Unexpected error fetching prices: no HTTP session available in the test stub
+=== PHYSICS METAMORPHIC ORACLES ===
+ALL 38 PHYSICS METAMORPHIC ORACLES PASSED
+  ok   empty or missing GroupWatch.read yields length-n None rooms and never raises IndexError in EmitterLearner
+Error fetching heatpump_optimizer data: Unexpected error fetching prices: no HTTP session available in the test stub
+  FAIL active combi migrates to unasked planned as layered (share 0), volumes sum to store + potable, idempotent (Option 1B)  [mig=unasked share=0.0 sum=530.0]
+1 of 1186 FEATURE CHECKS (MODEL SEAM) FAILED

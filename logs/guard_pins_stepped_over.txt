@@ -1,0 +1,3 @@
+  FAIL BRC-55C2 valve_store:833-837 nzone_flow_set emitter_evidence
+  FAIL brc-over-main step and trajectory agree, measured heat is booked, held groups, cycle cap
+2 of 1094 GUARD PIN CHECKS FAILED

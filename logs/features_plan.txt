@@ -1,0 +1,23 @@
+Error commanding compressor frequency: number.set_value failed
+    raise RuntimeError("number.set_value failed")
+RuntimeError: number.set_value failed
+Error publishing ECL110 direct displace MQTT command: device timeout (injected once)
+    raise RuntimeError("device timeout (injected once)")
+RuntimeError: device timeout (injected once)
+  FAIL and the choice is live: on some commit call the unpriced descent's committed plan scores below the operand's, so shipping the first descent's plan would ship the higher  [[[24.601205, 24.60316], [24.44187, 24.444485], [29.861612, 29.911651], [29.275349, 29.275349]]]
+    raise ValueError("solver")
+ValueError: solver
+  FAIL combi store at 0 C: R12 two-tank arms hold hot water and stay byte-identical priced and unpriced  [calls [0.0] published [0.0] unpriced [0.0]]
+    raise ValueError("cannot reshape array of size 0 into shape (0,newaxis)")
+ValueError: cannot reshape array of size 0 into shape (0,newaxis)
+Error fetching heatpump_optimizer data: Error updating data; technical detail: r12sc: stop before solve
+Error fetching heatpump_optimizer data: Error updating data; technical detail: r12sc: stop before solve
+  FAIL a plan pays for the hold a combi store's cycle is credited on as for the cycle; null: a tank of its own is asked for no hold  [{True: (0, 0), False: (0, 0)}]
+  FAIL a combi store's plan serves the hot water in every cell where a plan can, the pump's outlet limit entered or not  [[((21.2, (0.1, 6.0), None), 5965.317181595658), ((21.3, (0.1, 6.0), None), 5965.317181595658), ((23.0, (0.1, 6.0), None), 5965.317181595658), ((21.2, (0.5, 1.5), None), 2130.470421998449), ((21.3, (0.5, 1.5), None), 2130.470421998449), ((23.0, (0.5, 1.5), None), 2130.470421998449), ((23.0, (0.5, 1.5), 55.0), 7133.541486922557), ((23.0, (0.1, 6.0), 55.0), 19973.916163383157)]]
+  FAIL a combi store is not heated on to the day's end: no late heat, the lower objective and no miss in four cells, whichever way the processor orders equal prices  [{(21.2, 1): (0.0, 21.58, 8.67), (21.2, -1): (0.0, 21.62, 8.72), (21.3, 1): (0.0, 21.63, 8.71), (21.3, -1): (0.0, 21.51, 8.59), (21.5, 1): (0.0, 21.58, 8.68), (21.5, -1): (0.0, 21.56, 8.72), (23.0, 1): (0.0, 21.62, 8.75), (23.0, -1): (0.0, 21.63, 8.71)}]
+  FAIL nor is a 1000 L store, for which no round lowers a ceiling: 43.4 at 29.8 SEK  [[(22.140723630552333, 4.615852816300086, 7133.541486922557), (21.761751318208926, 4.398820257999558, 7133.541486922557)]]
+  FAIL the work is bounded in counts, no clock: 250 L filled to its limit over two price dips is solved once, in under 12 hot-water builds and 10 000 tank steps; null: with every walk to the horizon's end it takes more steps  [({'solves': 1, 'builds': 1, 'steps': 14104, 'searches': 12, 'evals': 405}, {'solves': 1, 'builds': 1, 'steps': 30576, 'searches': 12, 'evals': 405})]
+  FAIL and that house's hot water stays served  [(2653.354989495199, 27.44496828747866)]
+  FAIL reuse and the tank walk that ends at the first shortfall change the work alone: the same purchases for each greedy pass, the same plan and value to the last bit  [[{'solves': 1, 'builds': 1, 'steps': 14384, 'searches': 12, 'evals': 419}, {'solves': 1, 'builds': 1, 'steps': 30936, 'searches': 12, 'evals': 419}]]
+  FAIL a day whose every price is 0, or below it, is solved as any other: a plan, no hot water missed  [{(0.0, 0.0): ('optimal', 1235.8612537537183), (-0.3, -0.3): ('optimal', 1606.6196298798338), (-0.2, 0.0): ('optimal', 1865.6675301773532)}]
+10 of 689 FEATURE CHECKS (PLAN SEAM) FAILED

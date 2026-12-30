@@ -6,7 +6,10 @@ import dataclasses, json, math, os, sys, time
 from datetime import datetime, timedelta
 for v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"): os.environ[v] = "1"
 HERE = os.path.dirname(os.path.abspath(__file__)); tree, house, day, shape, seed = sys.argv[1:6]; seed = int(seed)
-side = os.path.basename(tree.rstrip("/")); os.chdir(tree); sys.path[:0] = [HERE, "tests", "tests/hastub", "custom_components"]
+side = os.path.basename(tree.rstrip("/"))
+try: os.mkdir(os.path.expanduser(f"~/run/lock/{side}_{house}_{day}_{seed}"))  # two queues share the list
+except FileExistsError: sys.exit("TAKEN by the other queue")
+os.chdir(tree); sys.path[:0] = [HERE, "tests", "tests/hastub", "custom_components"]
 import numpy as np
 import settings, shapes
 from houses import ANSWER, DAYS, HOUSES, PRICES, TAPS

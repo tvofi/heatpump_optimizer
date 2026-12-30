@@ -1,0 +1,14 @@
+groups joined      n   68 worst step-batch 0.00e+00            row alone-row of three 0.00e+00
+groups manual      n   80 worst step-batch 0.00e+00            row alone-row of three 0.00e+00
+groups none        n   81 worst step-batch 0.00e+00            row alone-row of three 0.00e+00
+groups wood        n   86 worst step-batch 0.00e+00            row alone-row of three 0.00e+00
+one joined         n   66 worst step-batch 1.42e-14 seed 739   row alone-row of three 0.00e+00
+one manual         n   79 worst step-batch 9.24e-14 seed 488   row alone-row of three 0.00e+00
+one none           n   84 worst step-batch 1.78e-14 seed 1014  row alone-row of three 0.00e+00
+one wood           n   82 worst step-batch 1.78e-14 seed 221   row alone-row of three 0.00e+00
+two direct         n  258 worst step-batch 0.00e+00            row alone-row of three 0.00e+00
+two joined         n   86 worst step-batch 0.00e+00            row alone-row of three 0.00e+00
+two manual         n   82 worst step-batch 0.00e+00            row alone-row of three 0.00e+00
+two none           n   71 worst step-batch 0.00e+00            row alone-row of three 0.00e+00
+two wood           n   77 worst step-batch 0.00e+00            row alone-row of three 0.00e+00
+houses 1200 without a valve 236 rooms or refusal moved by the tank alone 0.0 errors {}

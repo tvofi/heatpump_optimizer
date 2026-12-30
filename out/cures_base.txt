@@ -1,0 +1,8 @@
+F3 one zone, floor tank drop batch, step: no shift (2.87, 2.87) shift +4 (2.87, 2.87)
+F3 one zone, radiators (null) tank drop batch, step: no shift (2.61, 2.61) shift +4 (4.63, 4.63)
+F3 two zones, floor tank drop batch, step: no shift (1.84, 1.84) shift +4 (1.84, 1.84)
+F4 one zone no valve, 500 l from 45 C after 48 h 45.0
+F4 two zones no valve, 500 l from 45 C after 48 h 45.0
+N2 store max 55, no pump outlet limit entered, the pump's own programme False -> limit None notice stopped
+N2 store max 55, no pump outlet limit entered, the pump's own programme True -> limit None notice stopped
+F6 type kept: None | tank in tank: {'combi_store': 'tank_in_tank'} | again: True

@@ -1,0 +1,38 @@
+== solve head 22fe976d3a
+
+=== Stress and economics ===
+spec {'season': 'shoulder', 'building': 'light_new', 'dhw': True}
+{"objective": 1119.5897218517757, "predicted_cost": 3.8116746436500266, "sched_cost": 3.8116746436500266, "dhw_heating_cost": 3.8116746436500266, "kwh": 4.604019218719945, "space_kwh": 0.0, "dhw_kwh": 4.604019218719945, "min_room": 19.680059663530496, "kh": 0.0, "end_room": 23.499172765065396, "end_slab": 23.678440520199945, "end_dhw": 47.19646483031562, "end_buffer": null, "status": "optimal", "evals": 26, "simulate_steps": 70081, "evals_all": [26, 26, 26, 26, 26], "obj_all": [1119.5897218517757, 1119.5897218517757, 1119.5897218517757, 1119.5897218517757, 1119.5897218517757], "cpu_ms": 198.664132, "cpu_all": [247, 210, 199, 153, 133], "thread_ms": 198.66706200000016, "ref_ms": 83.11781000000008, "cpu_ratio": 2.3901511842046825, "floor": [16.5, 17.0]}
+== solve base 820242c65b
+
+=== Stress and economics ===
+spec {'season': 'shoulder', 'building': 'light_new', 'dhw': True}
+{"objective": 1119.5897218517757, "predicted_cost": 3.8116746436500266, "sched_cost": 3.8116746436500266, "dhw_heating_cost": 3.8116746436500266, "kwh": 4.604019218719945, "space_kwh": 0.0, "dhw_kwh": 4.604019218719945, "min_room": 19.680059663530496, "kh": 0.0, "end_room": 23.499172765065396, "end_slab": 23.678440520199945, "end_dhw": 47.19646483031562, "end_buffer": null, "status": "optimal", "evals": 26, "simulate_steps": 70081, "evals_all": [26, 26, 26, 26, 26], "obj_all": [1119.5897218517757, 1119.5897218517757, 1119.5897218517757, 1119.5897218517757, 1119.5897218517757], "cpu_ms": 164.73489400000008, "cpu_all": [165, 184, 129, 162, 171], "thread_ms": 161.67667500000005, "ref_ms": 42.87169400000002, "cpu_ratio": 3.8425095588711753, "floor": [16.5, 17.0]}
+== solve main 5f85c2f174
+
+=== Stress and economics ===
+spec {'season': 'shoulder', 'building': 'light_new', 'dhw': True}
+{"objective": 1131.655903319316, "predicted_cost": 3.8213402663091918, "sched_cost": 3.8213402663091918, "dhw_heating_cost": 3.8116746436500266, "kwh": 4.616101247043901, "space_kwh": 0.012082028323956329, "dhw_kwh": 4.604019218719945, "min_room": 19.67753743758026, "kh": 0.0, "end_room": 23.503913800505117, "end_slab": 23.873296250911604, "end_dhw": 47.19646483031562, "end_buffer": null, "status": "optimal", "evals": 364, "simulate_steps": 1543009, "evals_all": [364, 364, 364, 364, 364], "obj_all": [1131.655903319316, 1131.655903319316, 1131.655903319316, 1131.655903319316, 1131.655903319316], "cpu_ms": 1109.5039039999995, "cpu_all": [1071, 844, 1110, 1137, 1159], "thread_ms": 1109.503783, "ref_ms": 86.61976700000018, "cpu_ratio": 12.808899659127427, "floor": [16.5, 17.0]}
+== solve v1135 84f71d783d
+
+=== Stress and economics ===
+spec {'season': 'shoulder', 'building': 'light_new', 'dhw': True}
+{"objective": 1131.655903319316, "predicted_cost": 3.8213402663091918, "sched_cost": 3.8213402663091918, "dhw_heating_cost": 3.8116746436500266, "kwh": 4.616101247043901, "space_kwh": 0.012082028323956329, "dhw_kwh": 4.604019218719945, "min_room": 19.67753743758026, "kh": 0.0, "end_room": 23.503913800505117, "end_slab": 23.873296250911604, "end_dhw": 47.19646483031562, "end_buffer": null, "status": "optimal", "evals": 364, "simulate_steps": 1543009, "evals_all": [364, 364, 364, 364, 364], "obj_all": [1131.655903319316, 1131.655903319316, 1131.655903319316, 1131.655903319316, 1131.655903319316], "cpu_ms": 924.6903040000003, "cpu_all": [1177, 1173, 899, 925, 834], "thread_ms": 924.6898890000006, "ref_ms": 91.60175299999995, "cpu_ratio": 10.09467912693768, "floor": [16.5, 17.0]}
+== replay on head simulator
+
+=== Stress and economics ===
+plan_head.json {"cost": 3.8116746436500266, "kwh": 4.604019218719945, "min_room": 19.680059663530496, "kh": 0.0, "end_room": 23.499172765065396, "end_slab": 23.678440520199945, "end_dhw": 47.19646483031562, "end_buffer": 36.166168635947656, "max_abs_room_diff_vs_published": 0.0}
+plan_main.json {"cost": 3.8213402663091918, "kwh": 4.616101247043901, "min_room": 19.680059663530496, "kh": 0.0, "end_room": 23.50060915575623, "end_slab": 23.845207230516856, "end_dhw": 47.19646483031562, "end_buffer": 36.166168635947656, "max_abs_room_diff_vs_published": 0.006754074895152229}
+== replay on main simulator
+
+=== Stress and economics ===
+plan_head.json {"cost": 3.8116746436500266, "kwh": 4.604019218719945, "min_room": 19.67753743758026, "kh": 0.0, "end_room": 23.503913800505117, "end_slab": 23.684945991684707, "end_dhw": 47.19646483031562, "end_buffer": 40.0, "max_abs_room_diff_vs_published": 0.006754074895152229}
+plan_main.json {"cost": 3.8213402663091918, "kwh": 4.616101247043901, "min_room": 19.67753743758026, "kh": 0.0, "end_room": 23.503913800505117, "end_slab": 23.873296250911604, "end_dhw": 47.19646483031562, "end_buffer": 40.0, "max_abs_room_diff_vs_published": 0.0}
+== lives.log
+head field -10 1 rc=0 1788s
+v1120 field -10 1 rc=0 2227s
+v1135 field -10 1 rc=0 4354s
+main field -10 1 rc=0 4358s
+== lives2.log
+v1120 field-tank 7 1 rc=0 687s
+ 16:24:52 up  1:52,  0 user,  load average: 5.35, 5.47, 5.76
