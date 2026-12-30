@@ -307,4 +307,4 @@ REASON: GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/doc_claims.py rc=1:
 REASON: GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/guard_pins.py rc=1: FAIL R12-4952 thermal_model: combi-layered charge_below_kw, _top_charge_share, dhw_probe_isolated, store_as_two_tanks
 REASON: GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/optimality.py rc=1: FAIL dhw|one|winter_narrow|shoulder: a recorded claim still has a gap (not stale)  [claimed but gap 0.0000% is at or below the bar -- the claim closed and should be removed]
 REASON: GOLDEN_MODE=drift GOLDEN_REF="$PINNED" node tests/card_drift.mjs "$PINNED" rc=1: FAIL: plan payload /tmp/plandata-456ec4289a59.json not found -- run tests/plan_view.py first
-VERDICT: INCOMPLETE
+VERDICT: FAIL
