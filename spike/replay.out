@@ -1,0 +1,32 @@
+ok   door       #5013 want REFUSE got REFUSE  record lacks pr,base,tree,machine,versions,owed,rows,draw,signature; 3 GitHub-only waiting: policy-docs, budget-raise-gate, pr-contract
+ok   door       #5022 want REFUSE got REFUSE  red: tests / fast (3.14, 3/4); red: tests / arch-instrument; record lacks pr,base,tree,machine,versions,owed,rows,draw,signature; 1 GitHub-only waiting: pr-contract
+ok   door       #5024 want REFUSE got REFUSE  red: tests / fast (3.14, 1/4); record lacks pr,base,tree,machine,versions,owed,rows,draw,signature; 1 GitHub-only waiting: pr-contract
+ok   door       #5026 want REFUSE got REFUSE  record lacks pr,base,tree,machine,versions,owed,rows,draw,signature; 1 GitHub-only waiting: pr-contract
+ok   door       #4994 want REFUSE got REFUSE  red: tests / fast (3.14, 1/4); record lacks base,tree,machine,versions,owed,rows,draw,signature; 1 GitHub-only waiting: pr-contract
+ok   door       #4975 want PASS got PASS  0 waiting
+ok   door       #5030 want PASS got PASS  0 waiting
+ok   door       #4952 want PASS got PASS  0 waiting
+ok   door       #5015 want PASS got PASS  0 waiting
+ok   door       #5010 want PASS got PASS  0 waiting
+ok   door       #4989 want PASS got PASS  0 waiting
+ok   door       #4984 want PASS got PASS  0 waiting
+ok   door       #4981 want PASS got PASS  0 waiting
+ok   door       #4972 want PASS got PASS  0 waiting
+ok   door       #4976 want PASS got PASS  0 waiting
+ok   door       #4977 want PASS got PASS  0 waiting
+ok   door       #4971 want PASS got PASS  0 waiting
+ok   door       #4965 want PASS got PASS  0 waiting
+ok   door       #4968 want PASS got PASS  0 waiting
+ok   door       #4973 want PASS got PASS  0 waiting
+ok   door       #4974 want PASS got PASS  0 waiting
+ok   door       #4959 want PASS got PASS  0 waiting
+ok   door       #4969 want PASS got PASS  0 waiting
+ok   door       #4947 want PASS got PASS  0 waiting
+ok   door       #4954 want PASS got PASS  0 waiting
+ok   door       #4957 want PASS got PASS  0 waiting
+     if-complete #5013 REFUSE  3 GitHub-only waiting: policy-docs, budget-raise-gate, pr-contract
+     if-complete #5022 REFUSE  red: tests / fast (3.14, 3/4); red: tests / arch-instrument; 1 GitHub-only waiting: pr-contract
+     if-complete #5024 REFUSE  red: tests / fast (3.14, 1/4); 1 GitHub-only waiting: pr-contract
+     if-complete #5026 REFUSE  1 GitHub-only waiting: pr-contract
+     if-complete #4994 REFUSE  red: tests / fast (3.14, 1/4); 1 GitHub-only waiting: pr-contract
+DIFF 0
