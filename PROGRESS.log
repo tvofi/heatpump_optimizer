@@ -4,3 +4,4 @@
 1798633031 HB alive
 1798633077 CKPT matrix running; B1 forms measured; lives queued snapshot 459f5f6d9adc
 1798633226 CKPT uniform store cycle misses 60 C; null matrix clean snapshot 1eed9185e8d9
+1798633307 HB waits for done-lives
