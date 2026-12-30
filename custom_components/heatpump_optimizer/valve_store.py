@@ -828,15 +828,31 @@ def _zone_balance(zones: ZoneArrays, zone_loss_kw_k: np.ndarray, ua: np.ndarray)
     return own[..., None] * np.eye(own.shape[-1]) - zones.conductance, series
 
 
+def _curve_circuits(p: ThermalParameters) -> tuple[tuple[int, float, float], ...]:
+    """Each circuit's ``(zone, bend, air_ua)`` at the valve curve, kW/K from flow water to zone air."""
+    if p.nzone_active:
+        zones = zone_arrays(p.zones)
+        return tuple(
+            (k, 0.0, ua * k_s / (ua + k_s) if is_s and k_s > 0.0 and ua > 0.0 else ua)
+            for k, (ua, is_s, k_s) in enumerate(zip(zone_conductances(p), zones.is_slab.tolist(), zones.k_slab.tolist()))
+        )
+    return tuple(
+        (c.zone, c.bend, c.ua if c.slab is None else c.ua * c.slab.transfer / (c.ua + c.slab.transfer))
+        for c in house_emitters(p).circuits
+    )
+
+
 @lru_cache(maxsize=4)
-def _flow_balance(zones: ZoneArrays, losses: bytes, ua: tuple[float, ...]) -> tuple[np.ndarray, tuple[float, ...], tuple[float, ...]]:
+def _flow_balance(zones: ZoneArrays, losses: bytes, series: tuple[float, ...]) -> tuple[np.ndarray, tuple[float, ...], tuple[float, ...]]:
     """Cached ``weights`` and their weighted loss/emitter sums for :func:`nzone_flow_set`."""
     zone_loss_kw_k = np.frombuffer(losses, dtype=np.float64).reshape(-1, len(zones.c_air))
-    matrix, series = _zone_balance(zones, zone_loss_kw_k, np.array(ua, dtype=np.float64))
+    ser = np.array(series, dtype=np.float64)
+    own = zone_loss_kw_k + ser + zones.conductance.sum(axis=1)
+    matrix = own[..., None] * np.eye(own.shape[-1]) - zones.conductance
     weights = np.linalg.solve(matrix, np.broadcast_to(zones.area_share, zone_loss_kw_k.shape)[..., None])[..., 0]
     weights = weights / sum_groups(weights)[:, None]
     weights.setflags(write=False)
-    return weights, tuple(sum_groups(weights * zone_loss_kw_k).tolist()), tuple(sum_groups(weights * series).tolist())
+    return weights, tuple(sum_groups(weights * zone_loss_kw_k).tolist()), tuple(sum_groups(weights * ser).tolist())
 
 
 
@@ -873,18 +889,18 @@ def _bent_curve(
 
 
 def _bent_flows(
-    p: ThermalParameters, h: House, zone_loss_kw_k: np.ndarray, outdoor: Sequence[float],
+    p: ThermalParameters, circs: tuple[tuple[int, float, float], ...], zone_loss_kw_k: np.ndarray, outdoor: Sequence[float],
     targets: Sequence[float | None] | np.ndarray, default: float, room_heat_kw: np.ndarray | None,
 ) -> list[float]:
     """Per-step valve flow curve for a house with a bent emitter circuit."""
     loss_arr = np.asarray(zone_loss_kw_k, dtype=np.float64)
     room_arr = None if room_heat_kw is None else np.asarray(room_heat_kw, dtype=np.float64)
-    circs = [(c.zone, c.bend, ua) for c, ua in zip(h.circuits, h.through)]
+    max_bend, circ_list = max(b for _, b, _ in circs), list(circs)
     if p.two_zone_enabled:
         r, ex = p.upper_floor_area_ratio, p.inter_zone_transfer
         return [
             _bent_curve(
-                h.bend, circs, default if tgt is None else float(tgt), out,
+                max_bend, circ_list, default if tgt is None else float(tgt), out,
                 (float(loss_arr[i, 0]), float(loss_arr[i, 1])),
                 (r * p.internal_gains + (0.0 if room_arr is None else float(room_arr[i, 0])),
                  (1.0 - r) * p.internal_gains + (0.0 if room_arr is None else float(room_arr[i, 1]))),
@@ -893,7 +909,7 @@ def _bent_flows(
         ]
     return [
         _bent_curve(
-            h.bend, circs, default if tgt is None else float(tgt), out,
+            max_bend, circ_list, default if tgt is None else float(tgt), out,
             (float(loss_arr[i, 0]), 1.0),
             (p.internal_gains + (0.0 if room_arr is None else float(room_arr[i, 0])),
              (default if tgt is None else float(tgt)) - out))
@@ -910,13 +926,16 @@ def _written_flow_cap(p: ThermalParameters) -> float:
 
 
 def _straight_flows(
-    p: ThermalParameters, zone_loss_kw_k: np.ndarray, outdoor: Sequence[float],
+    p: ThermalParameters, circs: tuple[tuple[int, float, float], ...], zone_loss_kw_k: np.ndarray, outdoor: Sequence[float],
     targets: Sequence[float | None] | np.ndarray, default: float, room_heat_kw: np.ndarray | None,
 ) -> list[float]:
     """Per-step valve flow curve for a house whose circuits follow straight-line conductances."""
     zones = zone_arrays(p.zones)
+    per_zone = [0.0] * len(zones.c_air)
+    for z, _, air_ua in circs:
+        per_zone[z] += air_ua
     weights, loss_sums, series_sums = _flow_balance(
-        zones, np.asarray(zone_loss_kw_k, dtype=np.float64).tobytes(), tuple(zone_conductances(p)))
+        zones, np.asarray(zone_loss_kw_k, dtype=np.float64).tobytes(), tuple(per_zone))
     free_kw = zones.area_share * p.internal_gains + (0.0 if room_heat_kw is None else room_heat_kw)
     free_sums = sum_groups(weights * free_kw).tolist()
     return [
@@ -933,17 +952,17 @@ def nzone_flow_set(
 ) -> list[float]:
     """The curve the valve holds over the zone groups at each of ``n`` steps, degC.
 
-    For any number of zones: the flow whose steady state
-    holds the groups' area-weighted mean at the target. Each group's loss,
-    conductance and free heat weigh as they do in that mean, through
-    :func:`_zone_balance`. A circuit around the valve is taken at the curve too.
-    ``zone_loss_kw_k`` and ``room_heat_kw`` are ``[n, K]``."""
+    For any number of zones and any number of circuits per zone: each circuit's
+    conductance to air enters directly or in series with its own slab, straight
+    or bent, whether or not a slab bypasses the valve. ``zone_loss_kw_k`` and
+    ``room_heat_kw`` are ``[n, K]``."""
     default = p.mixing_valve_target or p.comfort_ceiling
     targets = [None] * len(outdoor) if valve_targets is None else valve_targets
-    if not p.nzone_active and not p.slab_fed_direct and house_emitters(p).bend:
-        flows = _bent_flows(p, house_emitters(p), zone_loss_kw_k, outdoor, targets, default, room_heat_kw)
+    circs = _curve_circuits(p)
+    if not p.nzone_active and any(b for _, b, _ in circs):
+        flows = _bent_flows(p, circs, zone_loss_kw_k, outdoor, targets, default, room_heat_kw)
     else:
-        flows = _straight_flows(p, zone_loss_kw_k, outdoor, targets, default, room_heat_kw)
+        flows = _straight_flows(p, circs, zone_loss_kw_k, outdoor, targets, default, room_heat_kw)
     if (p.emitter_evidence <= 0.0 and not p.emitter_output) or not p.valve_flow_written:
         return flows
     limit, today = _written_flow_cap(p), replace(p, emitter_evidence=0.0, emitter_output=())
