@@ -1,0 +1,13 @@
+raced: on disk after restore: {} log [('number.b', 40.0)]
+raced: restart 1 writes: [] B now 50 (person's 50 must stand)
+raced: restart 2 writes: []
+cancelled: log [('number.a', 35.0)] disk {'rev_b': {'entity_id': 'number.b', 'value': 40.0}} memory {'rev_b': {'entity_id': 'number.b', 'value': 40.0}}
+cancelled: restart 1 writes: [('number.b', 40.0)] disk {} A now 50
+cancelled: restart 2 writes: []
+Restore of number.b to 40.0 on off failed: the entity is unavailable, so Home Assistant would drop the call
+failed: run 1 log [('number.a', 35.0)] disk {'rev_b': {'entity_id': 'number.b', 'value': 40.0}}
+Restore of number.b to 40.0 on off failed: the entity is unavailable, so Home Assistant would drop the call
+failed: run 2 writes [] disk {'rev_b': {'entity_id': 'number.b', 'value': 40.0}}
+failed: run 3 writes [('number.b', 40.0)] disk {}
+rearm: arm accepted during B's restore: True disk {'rev_b': {'entity_id': 'number.b', 'value': 40.0}, 'rev_a': {'entity_id': 'number.a', 'value': 35.0}}
+rearm: memory {'rev_a': {'entity_id': 'number.a', 'value': 35.0}} disk {'rev_a': {'entity_id': 'number.a', 'value': 35.0}}

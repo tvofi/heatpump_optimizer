@@ -1,0 +1,10 @@
+ok   hybrid source: curve 35, spread 5 K, slab 24, tank 30 at a design flow-to-zone of 11 K returns at 30, so the s 
+ok   hybrid source: a source holding its section at 50 lowers the store's share at a 40 tank as the water side has  
+ok   hybrid source: a capacity clip never sends the emitters below zero (the store then takes only the source's hea 
+ok   hybrid source in the kernel, single- and two-zone: zero capacity is the source off bit for bit; an uncapped so 
+ok   hybrid source at the law's edges: a circuit half a kelvin under the curve splits as the water side has it; a z 
+ok   hybrid source: each circuit's emitter heat is its store plus its source share, a tenth of a kelvin under the c 
+ok   hybrid source: a hold under the curve lifts to the curve; a zone above the curve gets nothing from the store o 
+ok   hybrid source step-averaged series_lift: monotonic across tank_c=lift_c, continuous across alpha=1, integrates 
+ok   hybrid source, single-zone step: with the tank at return and net power zero the source carries the whole curve 
+9 checks, 0 failed

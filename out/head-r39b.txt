@@ -1,0 +1,6 @@
+combi                      probes: hot-water 29.0, buffer 20.0 | cycle's hot water 20.0 | gate asked 20.0
+combi                      probes: hot-water 48.5, buffer 22.0 | cycle's hot water 22.0 | gate asked 22.0
+combi                      probes: hot-water 22.0, buffer 22.0 | cycle's hot water 22.0 | gate asked 22.0
+two separate tanks (null)  probes: hot-water 29.0, buffer 20.0 | cycle's hot water 29.0 | gate asked 29.0
+two separate tanks (null)  probes: hot-water 48.5, buffer 22.0 | cycle's hot water 48.5 | gate asked 30.0
+two separate tanks (null)  probes: hot-water 22.0, buffer 22.0 | cycle's hot water 22.0 | gate asked 22.0

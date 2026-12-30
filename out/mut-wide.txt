@@ -1,0 +1,4 @@
+clean -> [('features_actuation', 'rc', 0, 'fails', 0, [], ''), ('features_inputs', 'rc', 0, 'fails', 0, [], '')]
+33 loop not capped -> [('features_actuation', 'rc', 0, 'fails', 0, [], ''), ('features_inputs', 'rc', 0, 'fails', 0, [], '')]
+39 stale room used -> [('features_actuation', 'rc', 0, 'fails', 0, [], ''), ('features_inputs', 'rc', 0, 'fails', 0, [], '')]
+39 stale outdoor used -> [('features_actuation', 'rc', 0, 'fails', 0, [], ''), ('features_inputs', 'rc', 0, 'fails', 0, [], '')]

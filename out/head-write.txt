@@ -1,0 +1,7 @@
+combi, probes 48.5 / 22, heating step            hot-water set-point 22.0  heating set-point 43.0
+combi, probes 22 / 22 (null)                     hot-water set-point 22.0  heating set-point 43.0
+two tanks, 48.5 / 22 (null)                      hot-water set-point 30.0  heating set-point 46.0
+combi limit 45, loop on, supply 45.0             hot-water set-point 30.0  heating set-point 48.0
+combi limit 45, loop on, supply 48.0             hot-water set-point 30.0  heating set-point 51.0
+combi limit 45, loop on, supply 52.0             hot-water set-point 30.0  heating set-point 51.0
+combi limit 45, loop off, supply 48 (null)       hot-water set-point 30.0  heating set-point 51.0

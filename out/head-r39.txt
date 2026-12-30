@@ -1,0 +1,18 @@
+unmoved  one zone                           cycle {'room_temperature': 21.4, 'dhw_temperature': 48.5, 'buffer_tank_temperature': 41.0, 'outdoor_temperature': -12.0}  arbiter differs: {}
+unmoved  two floors, lower sensor 18        cycle {'room_temperature': 21.4, 'dhw_temperature': 48.5, 'buffer_tank_temperature': 41.0, 'outdoor_temperature': -12.0}  arbiter differs: {}
+unmoved  combi store                        cycle {'room_temperature': 21.4, 'dhw_temperature': 41.0, 'buffer_tank_temperature': 41.0, 'outdoor_temperature': -12.0}  arbiter differs: {}
+unmoved  combi store, no buffer sensor      cycle {'room_temperature': 21.4, 'dhw_temperature': 48.5, 'buffer_tank_temperature': 48.5, 'outdoor_temperature': -12.0}  arbiter differs: {}
+unmoved  combi store, buffer sensor only    cycle {'room_temperature': 21.4, 'dhw_temperature': 41.0, 'buffer_tank_temperature': 41.0, 'outdoor_temperature': -12.0}  arbiter differs: {}
+unmoved  fahrenheit                         cycle {'room_temperature': 21.111, 'dhw_temperature': 48.889, 'buffer_tank_temperature': 41.0, 'outdoor_temperature': -12.222}  arbiter differs: {}
+unmoved  stale outdoor/tank (400 h)         cycle {'room_temperature': 21.4, 'dhw_temperature': 45.0, 'buffer_tank_temperature': 41.0, 'outdoor_temperature': 5.0}  arbiter differs: {}
+moved    dhw moved to 30        arbiter sees {'dhw_temperature': (48.5, 30.0)}  dhw gate 30.0  cycle state untouched True
+moved    buffer to 50           arbiter sees {'buffer_tank_temperature': (41.0, 50.0)}  dhw gate 30.0  cycle state untouched True
+moved    room to 17             arbiter sees {'room_temperature': (21.4, 17.0)}  dhw gate 30.0  cycle state untouched True
+moved    outdoor to -25         arbiter sees {'outdoor_temperature': (-12.0, -25.0)}  dhw gate 30.0  cycle state untouched True
+moved    dhw unavailable        arbiter sees {}  dhw gate 30.0  cycle state untouched True
+moved    dhw stale 20           arbiter sees {}  dhw gate 30.0  cycle state untouched True
+moved    dhw absurd 900         arbiter sees {}  dhw gate 30.0  cycle state untouched True
+moved    dhw nan                arbiter sees {}  dhw gate 30.0  cycle state untouched True
+moved    outdoor absurd -200    arbiter sees {}  dhw gate 30.0  cycle state untouched True
+combi, both probes: store falls 41 -> 25 before the next cycle; arbiter's hot water 25.0, buffer 25.0 (cycle had 41.0)
+combi, buffer probe only: store falls 41 -> 25 before the next cycle; arbiter's hot water 25.0, buffer 25.0 (cycle had 41.0)

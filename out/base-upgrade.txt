@@ -1,0 +1,4 @@
+combi              kept at nameplate because combi; diagnostics say stands_still=collecting
+second source      kept at nameplate because second_source; diagnostics say stands_still=collecting
+floors unanswered  kept at nameplate because emitters_unanswered; diagnostics say stands_still=collecting
+no valve           kept at nameplate because no_valve; diagnostics say stands_still=collecting

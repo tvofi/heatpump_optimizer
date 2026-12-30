@@ -1,0 +1,4 @@
+clean -> [('features_model', 'rc', 0, 'fails', 0, [], '')]
+learner: store draws not frozen -> [('features_model', 'rc', 1, 'fails', 2, ['FAIL a frost-hold departure mark does not raise and refuses the emitter draw (null: unmarked 6 h closes windows)  [null=(2, True) ', 'FAIL an unavailable buffer tank in input health refuses emitter admission and voids the open store window even when the cycle read'], '')]
+buffer: no anchor on load -> [('features_model', 'rc', 1, 'fails', 2, ['FAIL options-edit census: every numeric options-page setting matches its repair rule on reload and action across 1-zone and 2-zone', 'FAIL #4926 buffer_tank_volume edit resets buffer standing loss on reload and snapshot; unchanged size keeps learned rate  [n=0 500'], '')]
+buffer: old store without an anchor kept (the repair of finding 1) -> [('features_model', 'rc', 0, 'fails', 0, [], '')]

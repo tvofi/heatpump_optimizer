@@ -1,0 +1,18 @@
+edge_nv_large_tank_onoff_solar | zones 1 tank 35.0 valve none wood False hybrid False combi False | [('59aceb224651bd', 0.0, 0.0), ('36fc7ada4d59b4', 0.0, 0.0)] 
+edge_stv_hybrid_low_cap_peak | zones 1 tank 500.0 valve manual wood False hybrid True combi False | [('05bb79ce478dda', 170.608, 0.0), ('2c50bd5b7ca36f', 158.165, 0.0)] 
+edge_stv_store_high_risk_lambda | zones 1 tank 500.0 valve manual wood False hybrid False combi False | [('1c718cb4fd1cfe', 203.011, 0.0), ('7d303147a41d24', 187.649, 0.0)] 
+edge_vuds_grid_fee_rules | zones 2 tank 500.0 valve manual wood False hybrid False combi False | [('3f14ef6fab577f', 53.933, 0.0), ('bd8593759d19e3', 42.167, 0.0)] 
+nv_dhw_grid_fee_entity | zones 1 tank 35.0 valve none wood False hybrid False combi False | [('76c98adf3926a7', 19.595, 0.0), ('4aa939633323ce', 17.686, 0.0)] 
+nv_dhw_own_solar | zones 1 tank 35.0 valve none wood False hybrid False combi False | [('0c6d43ab7299a7', 0.0, 0.0), ('9b8619e775f21b', 0.0, 0.0)] 
+nv_dhw_pump_held_off | zones 1 tank 35.0 valve none wood False hybrid False combi False | [('84eeaebc1f3053', 108.367, 0.0), ('44f3d2ebb13682', 102.381, 0.0)] 
+nv_dhw_tank_winter | zones 1 tank 35.0 valve none wood False hybrid False combi False | [('d6e5b7d21e8842', 112.199, 0.0), ('6f5d8f7ad4b999', 106.878, 0.0)] 
+nv_onoff_duty_control | zones 1 tank 35.0 valve none wood False hybrid False combi False | [('885f32aee8ff75', 111.683, 0.0), ('58821a61a64efb', 107.593, 0.0)] 
+nv_room_source_b_instant | zones 1 tank 35.0 valve none wood False hybrid False combi False | [('60e6131942d365', 111.568, 0.0), ('21991c46bab764', 105.822, 0.0)] 
+refused_flow_curve_with_valve | zones 1 tank None valve manual wood False hybrid False combi False | [] KeyError 'climate'
+refused_hybrid_no_valve | zones 1 tank None valve none wood False hybrid True combi False | [] KeyError 'climate'
+refused_room_source_no_input | zones 1 tank None valve None wood False hybrid False combi False | [] KeyError 'climate'
+stv_small_no_dhw | zones 1 tank 60.0 valve manual wood False hybrid False combi False | [('694fa5cda3da4e', 33.594, 0.0), ('9008158ad4e204', 31.751, 0.0)] 
+stv_store_combi_internal_coil | zones 1 tank 500.0 valve manual wood False hybrid False combi True | [('535ecbf30b419a', 113.818, 0.0), ('459ecd0505a0aa', 154.303, 0.0)] 
+stv_store_dhw_tank | zones 1 tank 500.0 valve manual wood False hybrid False combi False | [('964f0fe32eeede', 102.734, 0.0), ('d5cce6f4367d88', 92.057, 0.0)] 
+two_tank_wood_coil | zones 2 tank 500.0 valve manual wood True hybrid False combi False | [('b6db9df1d5889c', 78.203, 0.0), ('b56452f6ef6ca5', 75.781, 0.0)] 
+vuds_two_zone_dhw_tank | zones 2 tank 500.0 valve manual wood False hybrid False combi False | [('569245b048224b', 42.098, 0.0), ('37c2d332b363f9', 30.266, 0.0)] 

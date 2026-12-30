@@ -1,0 +1,8 @@
+two zones true (0.5, 0.5) day source True -> ([0.564, 0.479], 503, [20, 20], 'total_only', -1.6, 'rooms', [np.float64(18.0), np.float64(20.6)]) (scales, windows, reason, total error %)
+two zones true (0.5, 0.5) day source False -> ([0.86, 0.4], 503, [0, 0], 'total_only', -5.4, 'rooms', [np.float64(18.0), np.float64(20.6)]) (scales, windows, reason, total error %)
+two zones true (0.4, 1.2) day source True -> ([0.68, 1.066], 503, [20, 20], 'total_only', -6.4, 'rooms', [np.float64(19.1), np.float64(22.5)]) (scales, windows, reason, total error %)
+two zones true (0.4, 1.2) day source False -> ([0.962, 0.965], 503, [0, 0], 'total_only', -10.2, 'rooms', [np.float64(19.1), np.float64(22.5)]) (scales, windows, reason, total error %)
+two zones true (1.5, 0.6) day source True -> ([1.374, 0.64], 503, [20, 20], None, 1.8, 'rooms', [np.float64(19.9), np.float64(21.4)]) (scales, windows, reason, total error %)
+two zones true (1.5, 0.6) day source False -> ([0.999, 0.742], 503, [0, 0], 'total_only', 5.4, 'rooms', [np.float64(19.9), np.float64(21.4)]) (scales, windows, reason, total error %)
+house flow meter reads 0: water moves = (True, True) (the design voids the window)
+shift from the same reading: -7.188984504747282

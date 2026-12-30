@@ -1,0 +1,10 @@
+radiators  true 0.3, hidden 0 kW in 0% of the day: learned 0.276 (-8%) windows 207 None
+radiators  true 0.3, hidden 1.5 kW in 30% of the day: learned 0.222 (-26%) windows 140 None
+radiators  true 0.3, hidden 3.0 kW in 10% of the day: learned 0.276 (-8%) windows 180 None
+radiators  true 0.3, hidden 3.0 kW in 20% of the day: learned 0.277 (-8%) windows 170 None
+radiators  true 0.3, hidden 3.0 kW in 30% of the day: learned 0.277 (-8%) windows 148 None
+floor      true 0.3, hidden 0 kW in 0% of the day: learned 0.285 (-5%) windows 99 None
+floor      true 0.3, hidden 1.5 kW in 30% of the day: learned 0.198 (-34%) windows 110 None
+floor      true 0.3, hidden 3.0 kW in 10% of the day: learned 0.118 (-61%) windows 110 None
+floor      true 0.3, hidden 3.0 kW in 20% of the day: learned 0.106 (-65%) windows 100 None
+floor      true 0.3, hidden 3.0 kW in 30% of the day: learned 0.100 (-67%) windows 120 None

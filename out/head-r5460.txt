@@ -1,0 +1,29 @@
+energy booked / energy burnt: mid-step 60 min 1.0 | 5 min inside a step 1.0 | aligned hour (null) 1.0 | hour steps, 30 min slot 1.0 | starts 30 min before the horizon 0.5
+worst error over 400 random slots 0.0
+across the autumn clock change 1.0
+3.5 kWh                              {'actual_kwh': [3.5]}
+3500 Wh, handed over as 3.5          {'actual_kwh': [3.5]}
+0.0035 MWh, as 3.5                   {'actual_kwh': [3.5]}
+power 3500 W, as 3.5                 {'actual_kwh': [3.5]}
+power 3.5 kW                         {'actual_kwh': [3.5]}
+large house 120 kWh                  {}
+standby -0.01 kW (meter offset)      {}
+outdoor -52                          {'outdoor_temp': [-52.0]}
+outdoor -71.2 (record)               {}
+outdoor -58 F, as -50                {'outdoor_temp': [-50.0]}
+outdoor 104 F, as 40                 {'outdoor_temp': [40.0]}
+outdoor 999                          {}
+SEK 1.2/kWh                          {'scenario_price': [1.2]}
+EUR 800/MWh                          {'scenario_price': [0.8]}
+HUF 1600/kWh (cap hour 4 EUR)        {'scenario_price': [1600.0]}
+HUF 60000/MWh                        {'scenario_price': [60.0]}
+KRW 180                              {'scenario_price': [180.0]}
+IDR 1445/kWh (house tariff)          {'scenario_price': [1445.0]}
+VND 2500/kWh                         {'scenario_price': [2500.0]}
+COP 900/kWh                          {'scenario_price': [900.0]}
+raw 45000 HUF/MWh                    {'spot_price': [45.0]}
+raw 120 EUR/MWh                      {'spot_price': [0.12]}
+spike 1e6                            {}
+spike 50000 kWh                      {}
+spike 500 SEK/kWh                    {'scenario_price': [500.0]}
+spike 90 kWh in one hour             {'actual_kwh': [90.0]}

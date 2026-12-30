@@ -1,0 +1,14 @@
+rc=0 127s | python3 tests/features_inputs.py | ALL 400 FEATURE CHECKS (inputs) PASSED
+rc=0 357s | python3 tests/features_actuation.py | ALL 738 FEATURE CHECKS (ACTUATION SEAM) PASSED
+rc=0 643s | python3 tests/features_model.py | ALL 1167 FEATURE CHECKS (MODEL SEAM) PASSED
+rc=0 31s | python3 tests/guard_pins.py | ALL 1055 GUARD PIN CHECKS PASSED
+rc=0 9s | python3 tests/physics_metamorphic.py | ALL 38 PHYSICS METAMORPHIC ORACLES PASSED
+rc=0 895s | python3 tests/features_dhw.py | ALL 253 FEATURE CHECKS (DHW SEAM) PASSED
+rc=1 1010s | python3 tests/env_drift.py --all | machine where golden.py already reports them as DIFF.
+rc=0 2142s | python3 tests/entities.py | ALL 3501 ENTITY CHECKS PASSED
+rc=1 35s | python3 tests/features.py | AttributeError: 'dict' object has no attribute 'heat_pump_power_entity'
+rc=0 183s | python3 tests/features_surface.py | ALL 1460 FEATURE CHECKS (surface) PASSED
+rc=1 503s | python3 tests/env_drift.py --all e6494df9f1ae41f006d10eac922fbf4f9bd0d47b | machine where golden.py already reports them as DIFF.
+rc=0 2687s | python3 tests/features_plan.py | ALL 702 FEATURE CHECKS (PLAN SEAM) PASSED
+rc=1 1240s | python3 tests/features.py | AttributeError: 'types.SimpleNamespace' object has no attribute 'params'
+rc=1 | features.py with the stand-in repaired | AttributeError: 'types.SimpleNamespace' object has no attribute 'params'

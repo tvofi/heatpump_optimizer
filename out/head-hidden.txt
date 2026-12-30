@@ -1,0 +1,10 @@
+radiators  true 0.3, hidden 0 kW in 0% of the day: learned 1.000 (+233%) windows 0 no_pump_heat
+radiators  true 0.3, hidden 1.5 kW in 30% of the day: learned 1.000 (+233%) windows 0 no_pump_heat
+radiators  true 0.3, hidden 3.0 kW in 10% of the day: learned 1.000 (+233%) windows 0 no_pump_heat
+radiators  true 0.3, hidden 3.0 kW in 20% of the day: learned 1.000 (+233%) windows 0 no_pump_heat
+radiators  true 0.3, hidden 3.0 kW in 30% of the day: learned 1.000 (+233%) windows 0 no_pump_heat
+floor      true 0.3, hidden 0 kW in 0% of the day: learned 1.000 (+233%) windows 0 no_pump_heat
+floor      true 0.3, hidden 1.5 kW in 30% of the day: learned 1.000 (+233%) windows 0 no_pump_heat
+floor      true 0.3, hidden 3.0 kW in 10% of the day: learned 1.000 (+233%) windows 0 no_pump_heat
+floor      true 0.3, hidden 3.0 kW in 20% of the day: learned 1.000 (+233%) windows 0 no_pump_heat
+floor      true 0.3, hidden 3.0 kW in 30% of the day: learned 1.000 (+233%) windows 0 no_pump_heat
