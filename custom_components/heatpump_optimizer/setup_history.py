@@ -275,7 +275,7 @@ async def async_check_inputs(hass: HomeAssistant, entry: HeatPumpOptimizerConfig
             try:
                 history, _schema = await async_history(hass, start, start + timedelta(days=1), entity_ids)
             except Exception as err:  # noqa: BLE001 - the check is best-effort
-                _LOGGER.debug("Setup check: history unread: %s", err)
+                _LOGGER.warning("Setup check: history unread: %s", err)
                 history = {}
             for entity_id in entity_ids:
                 rows[entity_id] += _steps(history.get(entity_id, []), grid)
