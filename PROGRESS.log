@@ -2,3 +2,4 @@
 1798627725 HB waits for done-fetch
 1798627743 HB alive
 1798628029 CKPT trees built, tests and A/B matrix running snapshot fc5c5a12a95d
+1798628038 HB waits for done-head-optimality
