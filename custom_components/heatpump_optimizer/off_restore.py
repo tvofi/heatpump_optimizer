@@ -581,8 +581,8 @@ async def async_restore(
     True; ``let_go``, a runtime the unload let go of, is handed to a
     release as a :class:`LetGo`. In registration order, one attempt per key, a key
     whose restore is in flight left to that restore, each after the writes in
-    flight on it have landed (:func:`writing`); saved only when the
-    armed set changed. An unconfigured neutral consumer is disarmed unwritten;
+    flight on it have landed (:func:`writing`); saved after each key that
+    changed the armed set, so a pass cut short never repeats a landed one. An unconfigured neutral consumer is disarmed unwritten;
     a baseline entry writes via ``_WRITERS`` if registered, else disarms.
     """
     held = await _armed_record(hass, entry)

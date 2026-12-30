@@ -15296,7 +15296,7 @@ _FR_FACTS = {
         "house_heat_loss_scale", "house_heat_loss_samples", "lower_floor_loss_ratio",
         "lower_floor_loss_samples", "house_heat_loss_anchor", "house_heat_loss_basis",
         "lower_floor_loss_anchor", "heat_loss_zone_entities", "cop_nominal_anchor",
-        "solar_aperture_anchor", "measured_cop", "snow_accum_cm",
+        "solar_aperture_anchor", "buffer_tank_volume_anchor", "measured_cop", "snow_accum_cm",
         "snow_accum_last", "last_heavy_snow", "freq_fallback", "updated_at",
     },
     "accuracy": {"peaks", "mode", "learner_entities"},
@@ -17944,7 +17944,7 @@ _np = _topo.describe_setup(_np_cfg)
 _np_entry = next(c for c in _np["catalog"] if c["key"] == "two_tank_4way")
 R.check(
     "without the probe the entry is invalid and the requirement says why",
-    not _np_entry["valid"] and "wood-tank top probe" in _np_entry["requirement"],
+    not _np_entry["valid"] and "a wood-tank probe (top or bottom)" in _np_entry["requirement"],
     f"got valid={_np_entry['valid']} requirement={_np_entry.get('requirement')!r}",
 )
 
@@ -67104,7 +67104,8 @@ async def _r11ar_registry_scn():
         await _r11ar_or.async_arm(hass, entry, {}, key)
     off = await _r11ar_or.async_cycle(hass, entry, {}, True, False)
     out["cycle_off"] = (off, list(order), _r11ar_or.diagnostics(entry)["armed"])
-    # (d) a pass that restores nothing does not save; one that restores saves once
+    # (d) a pass that restores nothing does not save; one that restores saves once for each key it
+    # landed (a pass cut short keeps what it did), and the next pass, with nothing left, not at all
     hass, entry, order = _r11ar_unit()
     store_key = _r11ar_or._store(hass, entry.entry_id)._key
     await _r11ar_or.async_restore(hass, entry, {}, "mode_off")
@@ -67113,7 +67114,9 @@ async def _r11ar_registry_scn():
         await _r11ar_or.async_arm(hass, entry, {}, key)
     before = _r11ar_saves.get(store_key, 0)
     await _r11ar_or.async_restore(hass, entry, {}, "mode_off")
-    out["saves"] = (idle_saves, _r11ar_saves.get(store_key, 0) - before)
+    landed = _r11ar_saves.get(store_key, 0)
+    await _r11ar_or.async_restore(hass, entry, {}, "mode_off")
+    out["saves"] = (idle_saves, landed - before, _r11ar_saves.get(store_key, 0) - landed)
     # (f) removing an entry with a neutral key still armed names it
     hass, entry, order = _r11ar_unit()
     await _r11ar_or.async_arm(hass, entry, {}, "_r11ar_a")
@@ -67148,8 +67151,9 @@ R.check(
     f"{_r11ar_reg!r}",
 )
 R.check(
-    "registry (d): a pass that restores nothing does not save the store, one that restores saves it once",
-    _r11ar_ok(_r11ar_reg, lambda r: r["saves"] == (0, 1)),
+    "registry (d): a pass that restores nothing does not save the store, before or after one that restores, "
+    "which saves it once for each of its two keys",
+    _r11ar_ok(_r11ar_reg, lambda r: r["saves"] == (0, 2, 0)),
     f"{_r11ar_reg!r}",
 )
 R.check(
