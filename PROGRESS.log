@@ -6,3 +6,4 @@
 1798627468 CKPT merge audit done, law mutants and plan cost running snapshot db7a4d770f66
 1798627484 HB waits for done-cur
 1798627556 HB waits for done-mut
+1798627859 CKPT stale hybrid checks on main traced to 5026; survivor scripts running snapshot 8a27766957dd
