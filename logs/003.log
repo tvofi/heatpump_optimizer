@@ -1,6 +1,3 @@
-  ok   the sample shows the placeholder, not a literal version
-  ok   a literal version planted in the sample is refused (null control)
-
 -- service counts stated in __init__.py and services.py are the registry's (D5-s3-51)
   ok   the registration path registers services (anchor)
   ok   no comment or docstring states a whole-registry count that differs from it
@@ -398,3 +395,6 @@ RuntimeError: planted solve failure
   ok   a new gated field no row names is red (null control)
   ok   every row's gate is still referenced in its owning module
   ok   a gate its module no longer references is red (null control)
+  ok   enumerate.py --self-test --production: the d12-installs arms, which the bare --self-test leaves out because they import the integration
+
+ALL 494 checks PASSED
