@@ -5,3 +5,4 @@
 1798644923 HB waits for done-ciproxy-safety
 1798645196 HB waits for done-ciproxy-safety
 1798645470 HB waits for done-ciproxy-safety
+1798645612 CKPT TRACEBACK in tests/features.py at d7fe903f: AttributeError 'types.SimpleNamespace' object has no attribute 'params' (pump_arbiter._combi_heat_stop_c); VERDICT: FAIL, RESULT.md published snapshot f6cf706b736f
