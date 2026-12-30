@@ -18507,6 +18507,10 @@ def _r12_batch_e_kill36_pins() -> dict[str, bool]:
         q_cold_lvl == 0.0 and abs(st_cold_lvl.upper_floor_temperature - 20.0) < 1e-9
         and 0.0 < q_tiny_lvl < 0.01 and 20.0 < st_tiny_lvl.slab_temperature < 20.04
     )
+    # Bent radiators above floor heating: the settled house stands still in the plant's own step.
+    st_warm, _ = vs._settled_groups(m_vs2, st_vs2, (0.0, 0.0, 0.0, 0.0), vs._valve_draw_circuits(m_vs2, st_vs2, 0.0, 0.0, 0.0), 30.0)
+    st_warm = replace(st_warm, buffer_tank_temperature=30.0, outdoor_temperature=0.0)
+    vs_626_640 = vs_626_640 and abs(m_vs2.simulate_step(st_warm, 0.0, 0.0, dt_hours=0.05).upper_floor_temperature - st_warm.upper_floor_temperature) < 1e-6
     # L673 CLAMP_DROP & L680 CMP_BOUND*2: valve_top_equilibrium
     p_vte = ThermalParameters(
         two_zone_enabled=True, mixing_valve_mode="manual", buffer_tank_volume=200.0,

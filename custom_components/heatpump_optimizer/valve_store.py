@@ -1006,11 +1006,11 @@ def _settled_groups(
         return with_zone_temperatures(model.params, state, *steady(
             np.zeros(len(zones.c_air)), np.zeros(len(zones.c_air)), zones.emitter_share * level)), level
     ua, water = np.array([c.ua for c in circuits]), np.array([min(level, c.top_c) for c in circuits])
-    open_ua = ua
-    for _ in circuits:
+    open_ua, air, slab = ua, *steady(ua, water)
+    for _ in range(len(circuits) + (40 if any(c.bend for c in circuits) else 0)):
+        node = zones.node(air, slab)
+        open_ua = np.where(water > node, [bent(u, max(w - n, 0.1), c.bend) for u, w, n, c in zip(ua, water, node, circuits)], 0.0)
         air, slab = steady(open_ua, water)
-        open_ua = np.where(water > zones.node(air, slab), ua, 0.0)
-    air, slab = steady(open_ua, water)
     return with_zone_temperatures(model.params, state, air, slab), float(np.sum(open_ua * (water - zones.node(air, slab))))
 
 
