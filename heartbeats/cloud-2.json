@@ -1,13 +1,13 @@
 {
   "worker": "cloud-2",
-  "updated_at": "2026-12-30T21:04:56Z",
+  "updated_at": "2026-12-30T21:11:32Z",
   "state": "polling",
   "max_slots": 3,
   "free_slots": 2,
   "active_jobs": [
     "r12-cloud-brc-ckpt2-topup"
   ],
-  "load_avg": 1.14,
-  "mem_free_mb": 15123,
+  "load_avg": 1.03,
+  "mem_free_mb": 15135,
   "note": "running r12-cloud-brc-ckpt2-topup; 2 free slots"
 }
