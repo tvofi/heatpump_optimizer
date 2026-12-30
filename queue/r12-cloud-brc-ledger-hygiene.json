@@ -1,0 +1,14 @@
+{
+  "id": "r12-cloud-brc-ledger-hygiene",
+  "role": "fixer",
+  "model": "inherit",
+  "topic": "r12-cloud-brc-ledger-hygiene",
+  "pr": null,
+  "head": "d3371c25c8",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/r12-cloud-brc-ledger-hygiene.md",
+  "return_refs": [
+    "refs/heads/handoff-wip/r12-cloud-brc-ledger-hygiene"
+  ],
+  "created_at": "2026-12-30T19:39:03Z"
+}
