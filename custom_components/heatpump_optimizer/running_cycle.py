@@ -140,15 +140,12 @@ def _limit_cause(
     outlet_limit_c: float | None, store_max_c: float | None, threshold_c: float, cause: str | None,
 ) -> tuple[str, float] | None:
     """Which configured ceiling prevents reaching ``threshold_c``, if any (lower limit wins)."""
-    if cause == "programme_off":
-        return None
-    outlet_c = outlet_limit_c if outlet_limit_c is not None and outlet_limit_c < threshold_c else None
-    store_c = store_max_c if store_max_c is not None and store_max_c < threshold_c else None
-    if store_c is not None and (outlet_c is None or store_c < outlet_c):
-        return "store_max", store_c
-    if outlet_c is not None:
-        return "max_outlet", outlet_c
-    return None
+    caps = [
+        (limit_c, name)
+        for limit_c, name in ((outlet_limit_c, "max_outlet"), (store_max_c, "store_max"))
+        if cause != "programme_off" and limit_c is not None and limit_c < threshold_c
+    ]
+    return (min(caps)[1], min(caps)[0]) if caps else None
 
 
 def judge(
