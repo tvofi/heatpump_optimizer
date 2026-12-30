@@ -5,13 +5,13 @@ target=a5b4956115a9a399e00bf0a157b2f22779569653
 main=5f85c2f1743fcf3e5db7ce83e10010721040c5d1
 tree=b811721390a188de171cc045ac4ceb5e776e0a92
 
-python3 -I tools/audit/fold_ledger.py check: NOT RUN
-wave-script: Restore the check source from the base commit: NOT RUN
-wave-script: Drive the wave script's branching: NOT RUN
-wave-script: Refuse two readers of one concept that disagree: NOT RUN
-wave-script: Show the agreement lane refusing each shape it exists to refuse: NOT RUN
-wave-script: Check the bug-class register against the rounds in the tree: NOT RUN
-node tools/policy/policy_lint.mjs: NOT RUN
+python3 -I tools/audit/fold_ledger.py check rc=0 (1 s, logs/000.log)
+wave-script: Restore the check source from the base commit rc=0 (0 s, logs/001.log)
+wave-script: Drive the wave script's branching rc=0 (5 s, logs/002.log)
+wave-script: Refuse two readers of one concept that disagree rc=0 (37 s, logs/003.log)
+wave-script: Show the agreement lane refusing each shape it exists to refuse rc=0 (1 s, logs/004.log)
+wave-script: Check the bug-class register against the rounds in the tree rc=0 (2 s, logs/005.log)
+node tools/policy/policy_lint.mjs rc=0 (92 s, logs/006.log)
 node tools/policy/brief_lint.mjs: NOT RUN
 python3 tests/closure.py no-copies: NOT RUN
 python3 tests/env_drift.py --claims-only: NOT RUN
@@ -113,6 +113,7 @@ self-test mutant-driver-anchors: NOT RUN
 self-test selftest-scope: NOT RUN
 self-test selftest-scope-mutants: NOT RUN
 self-test unread: NOT RUN
+wave-script rc=0 (5 of 5 steps)
 
 NOTE the plan names no closures, no coverage, no stress, no mutation: ask another record or GitHub for these
 VERDICT: INCOMPLETE
