@@ -6,7 +6,7 @@ main=5f85c2f1743fcf3e5db7ce83e10010721040c5d1
 tree=541474eda5339147295584fd79615d2a54bb2380
 
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_model.py rc=1 (280 s, logs/000.log)
-GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_dhw.py: NOT RUN
+GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_dhw.py rc=1 (32 s, logs/001.log)
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/boost_duration.py: NOT RUN
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/wood_advisor.py: NOT RUN
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/cycle_lane.py: NOT RUN
@@ -125,6 +125,48 @@ GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/finite_boundary.py: NOT RUN
     |     _cl_rep0 = _cl_coord._replay_step(_cl_tm.ThermalModel(_cl_p0), _cl_rs0, 1.5, 0.0, (0.0, 0.0), 0.25, 12.0, None)
     |                ^^^^^^^^^^^^^^^^^^^^^^
     | AttributeError: module 'heatpump_optimizer.coordinator' has no attribute '_replay_step'
+    the last lines:
+    | heatpump_optimizer_al_dis_slab_state: stored instant 2026-01-10T07:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+    | Disinfection switch switch.al_old has been unreadable for 30 min; the optimizer can no longer turn it off, and it may still be on
+    |   ok   a lost disinfection switch that reads on again takes its repair down (observe, None configured, restarted=True): on is turned off, off is left alone; null: while it has no state the repair stands and nothing is saved or written (#4464)
+    | heatpump_optimizer_al_dis_slab_state: stored instant 2026-01-10T07:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+    | Disinfection switch switch.al_old has been unreadable for 30 min; the optimizer can no longer turn it off, and it may still be on
+    |   ok   a lost disinfection switch that reads off again takes its repair down (control, switch.al_old configured, restarted=False): on is turned off, off is left alone; null: while it has no state the repair stands and nothing is saved or written (#4464)
+    | heatpump_optimizer_al_dis_slab_state: stored instant 2026-01-10T07:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+    | Disinfection switch switch.al_old has been unreadable for 30 min; the optimizer can no longer turn it off, and it may still be on
+    |   ok   a lost disinfection switch that reads off again takes its repair down (control, switch.al_old configured, restarted=True): on is turned off, off is left alone; null: while it has no state the repair stands and nothing is saved or written (#4464)
+    | heatpump_optimizer_al_dis_slab_state: stored instant 2026-01-10T07:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+    | Disinfection switch switch.al_old has been unreadable for 30 min; the optimizer can no longer turn it off, and it may still be on
+    |   ok   a lost disinfection switch that reads on again takes its repair down (control, switch.al_old configured, restarted=False): on is turned off, off is left alone; null: while it has no state the repair stands and nothing is saved or written (#4464)
+    | heatpump_optimizer_al_dis_slab_state: stored instant 2026-01-10T07:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+    | Disinfection switch switch.al_old has been unreadable for 30 min; the optimizer can no longer turn it off, and it may still be on
+    |   ok   a lost disinfection switch that reads on again takes its repair down (control, switch.al_old configured, restarted=True): on is turned off, off is left alone; null: while it has no state the repair stands and nothing is saved or written (#4464)
+    |   ok   a stored lost record keeps its entity ids and drops the rest; a malformed one reads as none
+    | heatpump_optimizer_al_dis_slab_state: stored instant 2026-01-10T07:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+    | Disinfection switch switch.al_old has been unreadable for 30 min; the optimizer can no longer turn it off, and it may still be on
+    | Disinfection switch switch.al_old has been unreadable for 30 min; the optimizer can no longer turn it off, and it may still be on
+    |   ok   a switch lost twice is one record and one repair
+    |   ok   a guard whose record was never read saves nothing while it owns no switch
+    | heatpump_optimizer_al_dis_slab_state: stored instant 2026-01-10T07:40:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+    | Disinfection switch switch.al_old has been unreadable for 30 min; the optimizer can no longer turn it off, and it may still be on
+    |   ok   every field of the document that keeps a lost switch is declared
+    |   ok   recover owns again only a switch that reads on, and that once; one still unread stays lost
+    |   ok   the greedy hot-water planner buys on the walked tank, not on the one it started from, and a tank at the tolerance itself is served
+    | 
+    | -- R12-SURVIVORS-B1: dhw_planner boundary and guard checks
+    |   ok   _apply_dhw_min_run clips non-weak plans, caps run_power at p_dhw_max, and keeps both weak-range bounds strict
+    |   ok   _dhw_legionella_due skips zero horizons and non-positive intervals, and shops up to deadline_step
+    |   ok   _dhw_legionella_ceilings floors zero decay in run-up walk and skips zero-capacity or empty horizons
+    |   ok   external heat suppresses covered DHW slots inside the 2 h horizon only, and never the legionella step
+    |   ok   _repair_dhw_floor enforces exact room_c, min_run_power - 1e-9, and runnable headroom boundaries
+    | Disinfection switch switch.old has been unreadable for 30 min; the optimizer can no longer turn it off, and it may still be on
+    |   ok   a non-configured owned switch that stays unavailable ages out and is recorded as lost
+    | Traceback (most recent call last):
+    |   File "./tests/features_dhw.py", line 3113, in <module>
+    |     _r12c_p = ThermalParameters.from_config(_r12c__r12c_tm.store_as_two_tanks({
+    |                                             ^^^^^^^^^^^^^^
+    | NameError: name '_r12c__r12c_tm' is not defined
 NOTE the plan names no closures, no coverage, no stress, no mutation: ask another record or GitHub for these
 REASON: GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_model.py rc=1: FAIL a colder room ends every buffer colder (the unvalved one-zone idle tank cools in the zone engine)  [{'one zone, no valve': 0.0, 'one zone, valve': 0.0258390349401445, 'two zones, no valve': 0.0, 'two zones, valve': 0.0
+REASON: GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_dhw.py rc=1: NameError: name '_r12c__r12c_tm' is not defined
 VERDICT: INCOMPLETE
