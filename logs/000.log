@@ -73,3 +73,5 @@ lane plan: 4 lane(s) for 46 script(s), bound 4
   [11:53:30] done   tests/boost_duration.py (exit 0)
   [11:53:30] record tests/wood_advisor.py 
   [11:53:32] done   tests/wood_advisor.py (exit 0)
+  [11:55:44] done   tests/doc_claims.py (exit 0)
+  [11:55:44] record tests/boost_drift_replay.py 
