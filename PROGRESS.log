@@ -32,3 +32,4 @@
 1798653871 HB waits for done-ciproxy-g2g1
 1798654145 HB waits for done-ciproxy-g2g1
 1798654207 HB alive
+1798654318 CKPT RESULT published ciproxy/ciproxy-g2g1-e6494df9-cl: VERDICT PASS, derive_closures rc=0, closure-check rc=0 snapshot cd1e8078bf73
