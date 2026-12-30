@@ -1,0 +1,286 @@
+
+=== Stress and economics ===
+
+-- Plant-axis coverage (round 9, D9-s2-71)
+  54 built plants read in 0.1 s
+  ok   every production plant axis value is sampled by the sweep
+  ok   plant-axis coverage: an axis nobody samples is named
+  ok   a timing miss fails a graded run and only prints under the closure recorder, where a pass still counts (#1987)
+  ok   with HPO_CLOSURE_RECORDING unset a timing miss fails, and only "1" exempts it -- the environment, not a default, decides (#2018)
+
+-- Single-scenario detection (#346, #387)
+  ok   production calls: an identical count is not over
+  ok   production calls: #985's per-row twin against its vectorised fix is over
+  ok   production calls: growth the evaluation count vouches for is not over
+  ok   production calls: a spec the baseline cannot build is new, and a capture that counted nothing is unmetered
+  ok   warm production calls: unbuildable routes to only_here and work_drift_compare catches 2x warm evals
+  ok   production calls: the population is one member of every sweep family
+  ok   coverage floors: an override lowers the production-call floor with the solver-work floor, and a malformed one is the literal for both
+  ok   coverage floors: an override naming both floors is held to both, and a malformed production-call floor is the share rule
+  ok   coverage floors: both coverage checks take their floor from coverage_floors, so an override cannot reach one and not the other
+  ok   the live ceiling covers the measured CI ruler-vs-real expansion
+  ok   and the wobble still leaves a 2x detection floor on the recorded worst
+  ok   an unchanged sweep fires the work check on no scenario, on any channel, and covers all of them
+  ok   a 2x regression confined to one scenario is seen
+  ok   ...and it is still under the per-scenario CPU factor, so this is the gap #346 records and not a different one
+  ok   a cost-only regression confined to one scenario is seen on the simulate channel, with the evaluation count flat (#1229)
+  ok   a per-call kernel slowdown confined to one scenario is seen on the kernel-cost channel, with both count channels flat (round-5 D9-07)
+  ok   ...and kernel seconds that grow only with the counts do not fire it: the vouching is what makes this a per-CALL channel
+  ok   a 2x whole-solve slowdown with every count flat fires the solve-CPU channel, and an unchanged sweep does not (R10 D9-s3-01)
+  ok   ...solve CPU that grows only with the counts does not fire it, and one scenario's reading does not move the median
+  ok   a kernel reading between the doubt floor and the factor is sent to the re-solve and fails nothing on its own (round-5 D9-07)
+  ok   a single kernel reading over the factor whose re-measured medians read clean on both trees fails nothing (round-9 #1947: the nightly's 2.13x null)
+  ok   ...and a reading over the factor whose re-measured medians sit over it still fails, so a genuinely slower kernel is caught through the same path (round-5 D9-07's intent)
+  ok   an over-budget budget-channel reading whose re-solves read within the budget on their median is reported, not failed (round-9 #1947: the nightly's 8.0x against a 7.9x budget)
+  ok   ...and a scenario that re-measures over its own budget still fails it, its over line naming the confirming median
+  ok   the budget re-measure takes a fresh reference sample before each re-solve and divides by the unit as it then stands, not one frozen at call time (round-9 #1954)
+  ok   the per-call-cost arm solves one batch outside the kernel doubt band and up to KERNEL_ARM_BATCHES inside it, on the medians of every round (round-5 D9-07, stubbed readings)
+  ok   a runner whose basins are in no table changes no verdict at all
+  ok   ...and it still sees the one-scenario 2x from there, which is what makes it a check rather than a machine that always says yes
+  ok   ...and every scenario moving at once is still not a coverage collapse, however far the objectives move
+  ok   a scenario this branch re-planned is exempted and named, not judged
+  ok   ...and 2.28x is still inside the loose per-scenario CPU factor, so the gate stays green on it rather than exempting it twice
+  ok   the basin tolerance sits between float drift and the smallest measured flip
+  ok   a missing or non-finite fingerprint is 'cannot tell', never 'agrees'
+  ok   a comparison with no baseline covers nothing, and says so
+  ok   a scenario on only one side is named, not judged against nothing
+  ok   a simulate allowance excuses its scenario while the baseline predates the change
+  ok   ...and is inert once the baseline carries the change
+  ok   ...and never widens the gate on a scenario without one
+  ok   a malformed simulate allowance is refused by the budget table check
+  ok   a doubled import-time peak fails the floor rule and run noise passes
+  ok   an attributable-RSS budget below 1.0 MiB is refused while the committed table passes (P807)
+  ok   per-row blas_ratios selects Haswell without weakening SkylakeX and refuses malformed entries
+  ok   the same-host sweep check passes the recorded readings of an unchanged solver, fails a slowdown over the factor, and falls back to SWEEP_BUDGET_RATIO without a baseline (P845)
+  ok   the same-host sweep check fails a slowdown confined to the dearest scenarios, re-planned or not, which the median does not see (P845)
+  ok   a figure more than the stale factor cheaper is still caught
+  ok   ...and one less than the stale factor cheaper is still allowed
+  ok   a memory peak more than the stale factor cheaper is caught, on both axes (round-5 D9-08)
+  ok   ...and one less than the stale factor cheaper is still allowed on the memory axes
+  ok   ...and an attributable RSS at the instrument's floor reads nothing: a probe clamped to 0.00 MiB against the empty probe is the RSS arm's blindness, not a >3.5x cheaper tree, so it fires nothing against a positive record (round-5 D9-08)
+  ok   ...and a tick above that floor is the same blindness, not a third thing: the CI reading of 0.50 MiB against a 12.90 MiB record is the platform's import floor, because the probe did not fall below its own record's 82.3 MiB (round-5 D9-08, round-1 follow-up)
+  ok   ...and the same attributable with a fallen watermark DOES fire, which is what keeps this a check: a scenario whose own RSS fell lowers the probe watermark with it
+  ok   ...and a regression back to a stale record passes the over side, which is why the stale rule has to fire while the tree is cheap
+  ok   the solver-work counter sees a real solve, and doubles with it
+  ok   the simulate-work meter sees a real solve, and doubles on the cost-only arm the evaluation count is blind to (#1229)
+  ok   the descent's softplus threshold costs shoulder/tariff+pv+cycle's committed solve at most 0.9x the evaluations of the same solve on the hard hinge (R11-HOTFIX-SOLVE-COST)
+  ok   ...and the hook is restored, so nothing downstream is left wrapped
+  ok   the simulation surface is non-empty -- the source scan found the model's state-advancing methods to cut over
+  ok   every call-graph leaf of the simulation surface is metered, or reached only through metered seams (round-6 D9-02)
+  ok   ...and dropping a metered seam from the hook set moves its leaves to uncovered (green is not unconditional)
+  ok   ...and a leaf primitive added to the model is reported even with the DHW seam metered (it is a closure, not one seam)
+  ok   a real 2x on one scenario reaches the rule the sweep applies, and an unchanged one does not
+  ok   the cost-only arm reaches the rule the sweep applies, and an unchanged solve does not (#1229)
+  ok   the per-call-cost arm reaches the rule the sweep applies, with both count channels flat, and an unchanged solve does not (round-5 D9-07)
+  ok   a real per-call regression read once inside the kernel doubt band is re-solved on both trees and confirmed by the rule the sweep applies (round-5 D9-07)
+  ok   ...and one whose single reading is over the factor -- the nightly null's 2.13x (#1947) -- takes the same real re-solve and is confirmed on the medians, not waved through
+
+-- Combination sweep
+  solver-work baseline: solving 54 scenarios from 2ac50c3b08bd79e181e8e53e4b1c2d8fc2cfd205 in a pristine worktree, to compare computed against computed (#387); this is the sweep's cost again
+  solver-work baseline: 54 scenarios from 2ac50c3b08bd79e181e8e53e4b1c2d8fc2cfd205 (2ac50c3b08bd), captured in 173 s on this machine
+  solve-time guard: reference solve 38.2 ms of CPU on this machine, budget 387x that per scenario (= 14.8 s of CPU), sweep budget 69x, absolute wall ceiling 600000 ms
+  ok   all 54 combinations satisfy the invariants
+  ok   the comfort floor is never breached beyond what physics forces
+  ok   hot water is available when promised
+  ok   the solve-time guard calibrated against a reference solve per scenario
+  reference solve over the sweep: 36.1 / 38.4 / 73.4 ms of CPU (min/median/max of 61 samples); the same samples in wall clock: 36.1 / 38.4 / 73.4 ms -- the wall spread is the machine's load, the CPU spread is all the guard has to tolerate
+  calibration overhead: 2.5 s of wall clock for 61 samples
+  worst scenario: shoulder/tariff+pv+cycle used 9478 ms of CPU = 241.4x its 39.3 ms reference; budget is 387x
+  ok   every scenario's solve costs what it should, in CPU, for this machine
+  ok   every scenario has a per-scenario budget on record
+  FAIL no scenario exceeds its own recorded cost by the budget factor  [shoulder/1z/space at 38.0x its reference vs its own budget 37.1x (recorded 12.4x x 3); confirmed at median 44.3x over 3 re-solves (min 42.5x, max 46.2x); flat/1z/dhw at 54.7x its reference vs its own budget 49.4x (recorded 16.5x x 3); confirmed at median 53.6x over 3 re-solves (min 51.6x, max 76.5x); light_new/winter at 80.9x its reference vs its own budget 55.0x (recorded 18.3x x 3); confirmed at median 59.6x over 3 re-solves (min 58.0x, max 60.7x)]
+  ok   no scenario got dramatically cheaper without a re-record
+  no scenario in the kernel doubt band
+  ok   every scenario in the kernel doubt band was re-measured on both trees (round-5 D9-07)
+  solver work: 0 of 54 scenarios judged against the baseline captured beside this run, at 1.80x; 54 re-planned by this branch, 0 new here, 0 dropped
+    re-planned by this branch: flat/1z/dhw (objective 91.38162061 here vs 91.39279067 at the baseline; 1032 evaluations vs 850)
+    re-planned by this branch: flat/1z/space (objective 82.45176208 here vs 82.46331412 at the baseline; 670 evaluations vs 700)
+    re-planned by this branch: flat/2z/dhw (objective 108.3098125 here vs 108.4700936 at the baseline; 1634 evaluations vs 1498)
+    re-planned by this branch: flat/2z/space (objective 99.29749279 here vs 100.0822073 at the baseline; 1288 evaluations vs 1088)
+    re-planned by this branch: heavy_old/shoulder (objective 21.60066154 here vs 21.5933446 at the baseline; 1122 evaluations vs 1162)
+    re-planned by this branch: heavy_old/winter (objective 175.2516422 here vs 175.2304536 at the baseline; 976 evaluations vs 776)
+    re-planned by this branch: light_new/shoulder (objective 1119.589722 here vs 1131.655903 at the baseline; 26 evaluations vs 364)
+    re-planned by this branch: light_new/winter (objective 32.19368687 here vs 32.24928076 at the baseline; 1426 evaluations vs 1596)
+    re-planned by this branch: shoulder/1z/dhw (objective 9.40248641 here vs 9.492855037 at the baseline; 1118 evaluations vs 876)
+    re-planned by this branch: shoulder/1z/space (objective 5.730761829 here vs 5.730861911 at the baseline; 898 evaluations vs 536)
+    re-planned by this branch: shoulder/2z/dhw (objective 10.68833607 here vs 10.69113467 at the baseline; 1366 evaluations vs 1166)
+    re-planned by this branch: shoulder/2z/space (objective 6.882319207 here vs 6.879006417 at the baseline; 932 evaluations vs 914)
+    re-planned by this branch: shoulder/cycle (objective 14.53319456 here vs 14.5365545 at the baseline; 1626 evaluations vs 1398)
+    re-planned by this branch: shoulder/pv (objective 8.167487936 here vs 8.166175064 at the baseline; 2526 evaluations vs 2632)
+    re-planned by this branch: shoulder/pv+cycle (objective 12.15278883 here vs 12.21968709 at the baseline; 2268 evaluations vs 2814)
+    re-planned by this branch: shoulder/tariff (objective 15.29052464 here vs 15.33798935 at the baseline; 1738 evaluations vs 1990)
+    re-planned by this branch: shoulder/tariff+cycle (objective 18.84547394 here vs 18.80128375 at the baseline; 2280 evaluations vs 2524)
+    re-planned by this branch: shoulder/tariff+pv (objective 13.034002 here vs 13.0285442 at the baseline; 2002 evaluations vs 2156)
+    re-planned by this branch: shoulder/tariff+pv+cycle (objective 16.38756007 here vs 16.40315929 at the baseline; 3686 evaluations vs 3380)
+    re-planned by this branch: summer/1z/dhw (objective 6406.43856 here vs 6437.293437 at the baseline; 48 evaluations vs 58)
+    re-planned by this branch: summer/1z/dhw/fuse-cap (objective 6406.50511 here vs 6437.359986 at the baseline; 48 evaluations vs 58)
+    re-planned by this branch: summer/1z/space (objective 6404.765297 here vs 6435.620174 at the baseline; 30 evaluations vs 34)
+    re-planned by this branch: summer/1z/space/valve (objective 9124.553009 here vs 9179.34775 at the baseline; 30 evaluations vs 30)
+    re-planned by this branch: summer/2z/dhw (objective 10515.53267 here vs 10599.64082 at the baseline; 30 evaluations vs 30)
+    re-planned by this branch: summer/2z/dhw/pin-off (objective 10515.53267 here vs 10599.64082 at the baseline; 30 evaluations vs 30)
+    re-planned by this branch: summer/2z/space (objective 10513.85941 here vs 10597.96756 at the baseline; 24 evaluations vs 24)
+    re-planned by this branch: summer/2z/space/valve-direct-slab (objective 14472.4004 here vs 14579.90138 at the baseline; 52 evaluations vs 38)
+    re-planned by this branch: summer/2z/space/wood-two-tank (objective 22415.12636 here vs 22573.29223 at the baseline; 22 evaluations vs 22)
+    re-planned by this branch: summer_negative/1z/dhw (objective 6405.666738 here vs 6436.521615 at the baseline; 48 evaluations vs 58)
+    re-planned by this branch: summer_negative/1z/space (objective 6404.765297 here vs 6435.620174 at the baseline; 30 evaluations vs 34)
+    re-planned by this branch: summer_negative/2z/dhw (objective 10514.76085 here vs 10598.869 at the baseline; 30 evaluations vs 30)
+    re-planned by this branch: summer_negative/2z/space (objective 10513.85941 here vs 10597.96756 at the baseline; 24 evaluations vs 24)
+    re-planned by this branch: typical_slab/shoulder (objective 11.20443846 here vs 11.20791917 at the baseline; 1556 evaluations vs 1588)
+    re-planned by this branch: typical_slab/winter (objective 87.43300659 here vs 87.44771391 at the baseline; 72 evaluations vs 76)
+    re-planned by this branch: winter/1z/dhw (objective 69.47153351 here vs 69.47964532 at the baseline; 78 evaluations vs 78)
+    re-planned by this branch: winter/1z/space (objective 60.10049226 here vs 60.10427848 at the baseline; 60 evaluations vs 58)
+    re-planned by this branch: winter/1z/space/pin-off (objective 60.10049226 here vs 60.10427848 at the baseline; 60 evaluations vs 58)
+    re-planned by this branch: winter/2z/dhw (objective 87.6917199 here vs 87.77947308 at the baseline; 1742 evaluations vs 1668)
+    re-planned by this branch: winter/2z/space (objective 77.36171929 here vs 77.40337278 at the baseline; 1512 evaluations vs 1326)
+    re-planned by this branch: winter/cycle (objective 91.66752705 here vs 91.06301505 at the baseline; 2356 evaluations vs 2120)
+    re-planned by this branch: winter/pv (objective 87.6917199 here vs 87.77947308 at the baseline; 1742 evaluations vs 1668)
+    re-planned by this branch: winter/pv+cycle (objective 91.66752705 here vs 91.06301505 at the baseline; 2356 evaluations vs 2120)
+    re-planned by this branch: winter/tariff (objective 154.0966712 here vs 154.3479646 at the baseline; 1742 evaluations vs 2128)
+    re-planned by this branch: winter/tariff+cycle (objective 152.9413392 here vs 153.0681727 at the baseline; 2036 evaluations vs 2044)
+    re-planned by this branch: winter/tariff+pv (objective 154.0966712 here vs 154.3479646 at the baseline; 1742 evaluations vs 2128)
+    re-planned by this branch: winter/tariff+pv+cycle (objective 152.9413392 here vs 153.0681727 at the baseline; 2036 evaluations vs 2044)
+    re-planned by this branch: winter_extreme/1z/dhw (objective 97.27325819 here vs 97.29321853 at the baseline; 80 evaluations vs 80)
+    re-planned by this branch: winter_extreme/1z/space (objective 80.72584872 here vs 80.74055626 at the baseline; 76 evaluations vs 76)
+    re-planned by this branch: winter_extreme/2z/dhw (objective 131.8977559 here vs 131.3572038 at the baseline; 1292 evaluations vs 1624)
+    re-planned by this branch: winter_extreme/2z/space (objective 111.3526912 here vs 111.4723675 at the baseline; 1170 evaluations vs 1760)
+    re-planned by this branch: winter_mild/1z/dhw (objective 29.91402016 here vs 29.90087113 at the baseline; 726 evaluations vs 1012)
+    re-planned by this branch: winter_mild/1z/space (objective 23.40572441 here vs 23.40427101 at the baseline; 898 evaluations vs 858)
+    re-planned by this branch: winter_mild/2z/dhw (objective 36.26108912 here vs 36.29053348 at the baseline; 1834 evaluations vs 1510)
+    re-planned by this branch: winter_mild/2z/space (objective 29.59471937 here vs 29.60715686 at the baseline; 1226 evaluations vs 1430)
+  ok   the solver-work counter counted something for every scenario
+  ok   the simulate-work meter and the kernel-cost meter counted something for every scenario (#1229, round-5 D9-07)
+  ok   this tree's solver work has a baseline to be judged against
+  ok   the baseline capture carries simulate counts, kernel seconds and solve CPU this meter can read (#1229, round-5 D9-07, R10 D9-s3-01)
+  ok   no scenario's solver work grew on an unchanged plan
+  ok   no scenario's simulate work grew on an unchanged plan (#1229)
+  ok   no scenario's simulate kernel got slower per call on an unchanged plan (round-5 D9-07)
+  whole-solve CPU: median n/a of the baseline beside this run over 0 of 0 covered scenarios, on work the counts vouch for; factor 1.414x
+  FAIL the whole-solve CPU channel judged every covered scenario (R10 D9-s3-01)  [0 of 0 judged]
+  ok   the sweep's solves did not get slower per unit of counted work, median over the covered scenarios (R10 D9-s3-01)
+  ok   production calls were captured on this tree and the baseline
+  production calls: 0 of 20 family members judged against 2ac50c3b08bd79e181e8e53e4b1c2d8fc2cfd205 (2ac50c3b08bd) in 153 s; re-planned: ['heavy_old/winter', 'light_new/shoulder', 'shoulder/cycle', 'summer/1z/dhw', 'summer/1z/dhw/fuse-cap', 'summer/1z/space', 'summer/1z/space/valve', 'summer/2z/dhw', 'summer/2z/dhw/pin-off', 'summer/2z/space', 'summer/2z/space/valve-direct-slab', 'summer/2z/space/wood-two-tank', 'typical_slab/winter', 'winter/1z/space/pin-off', 'winter/pv', 'winter/pv+cycle', 'winter/tariff', 'winter/tariff+cycle', 'winter/tariff+pv', 'winter/tariff+pv+cycle']; new on this branch: []
+  ok   the production-call meter counted every scenario on both trees
+  ok   no scenario's production calls grew past what its work counts vouch for, on an unchanged plan (round 9)
+  FAIL the production-call check covers at least 15 of 20 families  [0 covered; re-planned: heavy_old/winter, light_new/shoulder, shoulder/cycle, summer/1z/dhw, summer/1z/dhw/fuse-cap, summer/1z/space, summer/1z/space/valve, summer/2z/dhw, summer/2z/dhw/pin-off, summer/2z/space, summer/2z/space/valve-direct-slab, summer/2z/space/wood-two-tank, typical_slab/winter, winter/1z/space/pin-off, winter/pv, winter/pv+cycle, winter/tariff, winter/tariff+cycle, winter/tariff+pv, winter/tariff+pv+cycle]
+  warm production calls: 0 of 20 family members judged; re-planned: ['heavy_old/winter', 'light_new/shoulder', 'shoulder/cycle', 'summer/1z/dhw', 'summer/1z/dhw/fuse-cap', 'summer/1z/space', 'summer/1z/space/valve', 'summer/2z/dhw', 'summer/2z/dhw/pin-off', 'summer/2z/space', 'summer/2z/space/valve-direct-slab', 'summer/2z/space/wood-two-tank', 'typical_slab/winter', 'winter/1z/space/pin-off', 'winter/pv', 'winter/pv+cycle', 'winter/tariff', 'winter/tariff+cycle', 'winter/tariff+pv', 'winter/tariff+pv+cycle']; new on this branch: []
+  ok   the warm production-call meter counted every scenario on both trees
+  ok   no warm scenario's production calls grew past what its work counts vouch for
+  FAIL the warm production-call check covers at least 15 of 20 families  [0 covered; re-planned: heavy_old/winter, light_new/shoulder, shoulder/cycle, summer/1z/dhw, summer/1z/dhw/fuse-cap, summer/1z/space, summer/1z/space/valve, summer/2z/dhw, summer/2z/dhw/pin-off, summer/2z/space, summer/2z/space/valve-direct-slab, summer/2z/space/wood-two-tank, typical_slab/winter, winter/1z/space/pin-off, winter/pv, winter/pv+cycle, winter/tariff, winter/tariff+cycle, winter/tariff+pv, winter/tariff+pv+cycle]
+  ok   no warm scenario's solver evaluations grew past SCENARIO_WORK_FACTOR
+  ok   no warm scenario's simulate steps grew past SCENARIO_WORK_FACTOR
+  FAIL the warm solver-work check covers at least 15 of 20 families  [0 covered; re-planned: heavy_old/winter (objective 175.2516406 here vs 175.2304536 at the baseline; 1046 evaluations vs 776), light_new/shoulder (objective 1119.589722 here vs 1131.655897 at the baseline; 26 evaluations vs 402), shoulder/cycle (objective 14.53319456 here vs 14.5365545 at the baseline; 1742 evaluations vs 1578), summer/1z/dhw (objective 6406.43856 here vs 6437.293437 at the baseline; 48 evaluations vs 58), summer/1z/dhw/fuse-cap (objective 6406.50511 here vs 6437.359986 at the baseline; 48 evaluations vs 58), summer/1z/space (objective 6404.765297 here vs 6435.620174 at the baseline; 30 evaluations vs 34), summer/1z/space/valve (objective 9124.553009 here vs 9179.34775 at the baseline; 30 evaluations vs 30), summer/2z/dhw (objective 10515.53267 here vs 10599.64082 at the baseline; 30 evaluations vs 30), summer/2z/dhw/pin-off (objective 10515.53267 here vs 10599.64082 at the baseline; 30 evaluations vs 30), summer/2z/space (objective 10513.85941 here vs 10597.96756 at the baseline; 26 evaluations vs 26), summer/2z/space/valve-direct-slab (objective 14472.4004 here vs 14579.90138 at the baseline; 54 evaluations vs 40), summer/2z/space/wood-two-tank (objective 22415.12636 here vs 22573.29223 at the baseline; 24 evaluations vs 24), typical_slab/winter (objective 87.43300659 here vs 87.44771391 at the baseline; 72 evaluations vs 76), winter/1z/space/pin-off (objective 60.10049226 here vs 60.10427848 at the baseline; 60 evaluations vs 58), winter/pv (objective 87.69171384 here vs 87.77947308 at the baseline; 1792 evaluations vs 1708), winter/pv+cycle (objective 91.66752705 here vs 91.06301333 at the baseline; 2414 evaluations vs 2298), winter/tariff (objective 154.0752705 here vs 153.952412 at the baseline; 1956 evaluations vs 2298), winter/tariff+cycle (objective 152.7059747 here vs 152.8045086 at the baseline; 2522 evaluations vs 2008), winter/tariff+pv (objective 154.0752705 here vs 153.952412 at the baseline; 1956 evaluations vs 2298), winter/tariff+pv+cycle (objective 152.7059747 here vs 152.8045086 at the baseline; 2522 evaluations vs 2008)]
+  FAIL the solver-work check still covers most of the sweep  [only 0 of 54 scenarios are judged, against a floor of 40: 54 were re-planned by this branch and 0 have no baseline solve (each printed above with both objectives). Those are properties of this diff, not of the runner -- the baseline solved the same scenarios on this same machine minutes ago -- so the golden drift gate is where a deliberate one is claimed, and this floor is the statement that so many of them leave the work check covering less than most of the sweep -- a statement about THIS DIFF, the same population tests/env_drift.py already makes a branch claim about. There is no environment variable that reaches this floor any more (#387 ruling, comment 5541519696): a branch that re-plans this much on purpose says so in its PR body -- how many plans moved and why -- the way a moved fixture is claimed, rather than reaching for a variable that no longer exists]
+  ok   the solver-work floor is a literal, not an environment override
+  ok   the room history at 32 rooms by 672 rows stores under 485 KiB at indent 2 and holds under 2.6 MiB
+  ok   a doubled room history fails both room-history limits
+  ok   its report costs less than one reference solve
+
+-- Memory (D9-04)
+  empty-probe baseline (same imports, no scenario): 121.4 MiB of RSS, subtracted from every probe below
+  ok   the empty probe's peak stays within 1.5x of the baseline tree's on this host (D9-s3-04)
+  flat/1z/dhw                        RSS peak   121.4 MiB, attributable   0.0 MiB, traced   2.0 MiB (recorded 84 / 8 / 2.0)
+  flat/1z/space                      RSS peak   121.4 MiB, attributable   0.0 MiB, traced   1.4 MiB (recorded 79 / 3 / 1.7)
+  flat/2z/dhw                        RSS peak   121.4 MiB, attributable   0.0 MiB, traced   2.1 MiB (recorded 83 / 7 / 1.8)
+  flat/2z/space                      RSS peak   121.4 MiB, attributable   0.0 MiB, traced   1.2 MiB (recorded 79 / 3 / 2.2)
+  heavy_old/shoulder                 RSS peak   121.4 MiB, attributable   0.0 MiB, traced   3.5 MiB (recorded 82 / 13 / 3.5)
+  heavy_old/winter                   RSS peak   121.4 MiB, attributable   0.0 MiB, traced   3.5 MiB (recorded 83 / 7 / 3.5)
+  light_new/shoulder                 RSS peak   121.4 MiB, attributable   0.0 MiB, traced   1.9 MiB (recorded 82 / 6 / 1.8)
+  light_new/winter                   RSS peak   121.4 MiB, attributable   0.0 MiB, traced   2.1 MiB (recorded 83 / 8 / 2.0)
+  shoulder/1z/dhw                    RSS peak   121.4 MiB, attributable   0.0 MiB, traced   1.9 MiB (recorded 84 / 8 / 1.8)
+  shoulder/1z/space                  RSS peak   121.4 MiB, attributable   0.0 MiB, traced   1.6 MiB (recorded 79 / 3 / 1.5)
+  shoulder/2z/dhw                    RSS peak   121.4 MiB, attributable   0.0 MiB, traced   2.1 MiB (recorded 83 / 7 / 1.8)
+  shoulder/2z/space                  RSS peak   121.4 MiB, attributable   0.0 MiB, traced   1.1 MiB (recorded 78 / 2 / 2.2)
+  shoulder/cycle                     RSS peak   121.4 MiB, attributable   0.0 MiB, traced   2.2 MiB (recorded 84 / 8 / 1.8)
+  shoulder/pv                        RSS peak   121.4 MiB, attributable   0.0 MiB, traced   2.1 MiB (recorded 83 / 7 / 1.8)
+  shoulder/pv+cycle                  RSS peak   121.4 MiB, attributable   0.0 MiB, traced   2.2 MiB (recorded 83 / 7 / 1.8)
+  shoulder/tariff                    RSS peak   121.4 MiB, attributable   0.0 MiB, traced   2.1 MiB (recorded 83 / 7 / 1.8)
+  shoulder/tariff+cycle              RSS peak   121.4 MiB, attributable   0.0 MiB, traced   2.2 MiB (recorded 84 / 8 / 1.8)
+  shoulder/tariff+pv                 RSS peak   121.4 MiB, attributable   0.0 MiB, traced   2.1 MiB (recorded 84 / 9 / 1.8)
+  shoulder/tariff+pv+cycle           RSS peak   121.4 MiB, attributable   0.0 MiB, traced   2.2 MiB (recorded 83 / 7 / 1.8)
+  summer/1z/dhw                      RSS peak   121.4 MiB, attributable   0.0 MiB, traced   1.9 MiB (recorded 81 / 6 / 1.8)
+  summer/1z/dhw/fuse-cap             RSS peak   121.4 MiB, attributable   0.0 MiB, traced   1.9 MiB (recorded 81 / 5 / 1.8)
+  summer/1z/space                    RSS peak   121.4 MiB, attributable   0.0 MiB, traced   0.8 MiB (recorded 76 / 1 / 0.9)
+  summer/1z/space/valve              RSS peak   121.4 MiB, attributable   0.0 MiB, traced   0.8 MiB (recorded 76 / 1 / 0.8)
+  summer/2z/dhw                      RSS peak   121.4 MiB, attributable   0.0 MiB, traced   1.9 MiB (recorded 84 / 8 / 1.8)
+  summer/2z/dhw/pin-off              RSS peak   121.4 MiB, attributable   0.0 MiB, traced   1.9 MiB (recorded 82 / 6 / 1.8)
+  summer/2z/space                    RSS peak   121.4 MiB, attributable   0.0 MiB, traced   1.0 MiB (recorded 77 / 1 / 1.3)
+  summer/2z/space/valve-direct-slab  RSS peak   121.4 MiB, attributable   0.0 MiB, traced   0.9 MiB (recorded 80 / 3 / 1.3)
+  summer/2z/space/wood-two-tank      RSS peak   121.4 MiB, attributable   0.0 MiB, traced   1.0 MiB (recorded 78 / 2 / 1.4)
+  summer_negative/1z/dhw             RSS peak   121.4 MiB, attributable   0.0 MiB, traced   1.9 MiB (recorded 81 / 6 / 1.8)
+  summer_negative/1z/space           RSS peak   121.4 MiB, attributable   0.0 MiB, traced   0.8 MiB (recorded 76 / 1 / 0.9)
+  summer_negative/2z/dhw             RSS peak   121.4 MiB, attributable   0.0 MiB, traced   1.9 MiB (recorded 84 / 8 / 1.8)
+  summer_negative/2z/space           RSS peak   121.4 MiB, attributable   0.0 MiB, traced   1.0 MiB (recorded 79 / 3 / 1.3)
+  typical_slab/shoulder              RSS peak   121.4 MiB, attributable   0.0 MiB, traced   1.9 MiB (recorded 85 / 9 / 1.8)
+  typical_slab/winter                RSS peak   121.4 MiB, attributable   0.0 MiB, traced   3.4 MiB (recorded 92 / 14 / 3.4)
+  winter/1z/dhw                      RSS peak   121.4 MiB, attributable   0.0 MiB, traced   3.4 MiB (recorded 84 / 12 / 3.4)
+  winter/1z/space                    RSS peak   121.4 MiB, attributable   0.0 MiB, traced   0.8 MiB (recorded 78 / 2 / 0.9)
+  winter/1z/space/pin-off            RSS peak   121.4 MiB, attributable   0.0 MiB, traced   0.8 MiB (recorded 78 / 2 / 0.9)
+  winter/2z/dhw                      RSS peak   121.4 MiB, attributable   0.0 MiB, traced   3.5 MiB (recorded 83 / 7 / 3.5)
+  winter/2z/space                    RSS peak   121.4 MiB, attributable   0.0 MiB, traced   1.3 MiB (recorded 79 / 3 / 2.0)
+  winter/cycle                       RSS peak   121.4 MiB, attributable   0.0 MiB, traced   3.6 MiB (recorded 84 / 9 / 3.5)
+  winter/pv                          RSS peak   121.4 MiB, attributable   0.0 MiB, traced   3.5 MiB (recorded 83 / 8 / 3.5)
+  winter/pv+cycle                    RSS peak   121.4 MiB, attributable   0.0 MiB, traced   3.6 MiB (recorded 82 / 13 / 3.5)
+  winter/tariff                      RSS peak   121.4 MiB, attributable   0.0 MiB, traced   2.1 MiB (recorded 83 / 8 / 1.8)
+  winter/tariff+cycle                RSS peak   121.4 MiB, attributable   0.0 MiB, traced   2.3 MiB (recorded 84 / 8 / 1.8)
+  winter/tariff+pv                   RSS peak   121.4 MiB, attributable   0.0 MiB, traced   2.1 MiB (recorded 83 / 7 / 1.8)
+  winter/tariff+pv+cycle             RSS peak   121.4 MiB, attributable   0.0 MiB, traced   2.3 MiB (recorded 85 / 9 / 1.8)
+  winter_extreme/1z/dhw              RSS peak   121.4 MiB, attributable   0.0 MiB, traced   3.4 MiB (recorded 88 / 12 / 3.4)
+  winter_extreme/1z/space            RSS peak   121.4 MiB, attributable   0.0 MiB, traced   0.9 MiB (recorded 79 / 3 / 0.9)
+  winter_extreme/2z/dhw              RSS peak   121.4 MiB, attributable   0.0 MiB, traced   3.5 MiB (recorded 83 / 7 / 3.5)
+  winter_extreme/2z/space            RSS peak   121.4 MiB, attributable   0.0 MiB, traced   1.1 MiB (recorded 78 / 2 / 2.2)
+  winter_mild/1z/dhw                 RSS peak   121.4 MiB, attributable   0.0 MiB, traced   3.4 MiB (recorded 84 / 8 / 3.5)
+  winter_mild/1z/space               RSS peak   121.4 MiB, attributable   0.0 MiB, traced   1.6 MiB (recorded 78 / 3 / 1.8)
+  winter_mild/2z/dhw                 RSS peak   121.4 MiB, attributable   0.0 MiB, traced   2.1 MiB (recorded 85 / 9 / 3.3)
+  winter_mild/2z/space               RSS peak   121.4 MiB, attributable   0.0 MiB, traced   1.3 MiB (recorded 77 / 1 / 2.2)
+  ok   no probed solve imports a module inside the traced window (first-call setup is the import's cost, not the scenario's)
+  interned-table fill (summer/1z/space): 36777 interns to the rebuild; filled to 1 short: traced 0.82 MiB, 3.95 without the probe's headroom step, 0.83 clean
+  ok   the interned-table fill perturbation lands: without the probe's headroom step a nearly-full table charges the solve its rebuild
+  ok   a probe's traced peak does not depend on where the runner's import fill left the interned-string table
+  retained growth (summer/1z/space, one process, after 200 untraced + 180 traced solves): 67.9 B/solve over 60 solves; 2068.5 B/solve with 2048 B retained per optimize(); B4 199.5 B/solve; 470 optimize() calls
+  ok   the retention arm's perturbation lands: 2048 B retained per solve reads over B4
+  ok   the retention arm solved in one process: every warm-up, window and perturbed solve reached optimize()
+  ok   a long-lived process retains no more per solve than B4 (10 MiB over a year of 10-minute cycles)
+  parent RSS watermark growth over the memory pass: 0.0 MiB (ru_maxrss is a high-water mark; growth here means the pass itself retained memory)
+  ok   the memory pass probes every recorded row
+  attributable RSS: 54 of 54 probe(s) read at this platform's import floor, so the stale arm says nothing about them (probe watermark not below the record): flat/1z/dhw; flat/1z/space; flat/2z/dhw; flat/2z/space; heavy_old/shoulder; heavy_old/winter; light_new/shoulder; light_new/winter; shoulder/1z/dhw; shoulder/1z/space; shoulder/2z/dhw; shoulder/2z/space; shoulder/cycle; shoulder/pv; shoulder/pv+cycle; shoulder/tariff; shoulder/tariff+cycle; shoulder/tariff+pv; shoulder/tariff+pv+cycle; summer/1z/dhw; summer/1z/dhw/fuse-cap; summer/1z/space; summer/1z/space/valve; summer/2z/dhw; summer/2z/dhw/pin-off; summer/2z/space; summer/2z/space/valve-direct-slab; summer/2z/space/wood-two-tank; summer_negative/1z/dhw; summer_negative/1z/space; summer_negative/2z/dhw; summer_negative/2z/space; typical_slab/shoulder; typical_slab/winter; winter/1z/dhw; winter/1z/space; winter/1z/space/pin-off; winter/2z/dhw; winter/2z/space; winter/cycle; winter/pv; winter/pv+cycle; winter/tariff; winter/tariff+cycle; winter/tariff+pv; winter/tariff+pv+cycle; winter_extreme/1z/dhw; winter_extreme/1z/space; winter_extreme/2z/dhw; winter_extreme/2z/space; winter_mild/1z/dhw; winter_mild/1z/space; winter_mild/2z/dhw; winter_mild/2z/space
+  ok   the probed scenarios' memory peaks stay within their recorded budgets
+  ok   no probed scenario's memory got dramatically cheaper without a re-record
+  ok   every memory-pass scenario has recorded peaks
+  ok   the memory pass retains less than 512 MiB of RSS in the parent
+  whole sweep: 131.1 s of solver CPU against 2.2 s of reference CPU = 58.81x; same-host sweep CPU: 131.1 s vs baseline 164.5 s = 0.7972x over 54 scenario(s); factor is 1.414x (reference ratio 58.81x vs fallback 68.54x)
+  ok   the sweep as a whole costs what it has always cost, relative to this machine
+  detection against the RECORDED costs: per-scenario ceiling 1.38x, sweep budget 1.49x, per-scenario table 3.00x -- the smallest of those is the smallest UNIFORM regression this gate can see where it was recorded; a regression confined to one scenario is seen at 1.80x of that scenario's recorded solver work instead, or at 1.80x of the kernel CPU the baseline spent beside it (round-5 D9-07)
+  detection for MEMORY: attributable-RSS budget 1.50x, traced budget 1.50x of the recorded peak, over the 54 scenario(s) this pass probes -- a regression smaller than these multiples passes the memory section green
+  detection on THIS machine: per-scenario ceiling 1.60x (352x x 1.1 wobble), sweep budget 1.17x -- these move with the machine because the reference solve does not scale with the real ones (measured 1.7x of ratio compression between an M1 and a CI runner); re-record here to get the figures above
+  ok   the budgets are tight enough to see a 2x regression, uniform or confined to one scenario
+  thread factor (process CPU / this-thread CPU): reference 1.000, scenarios 1.000 -- these must match for the ratio above to be a pure work ratio that travels to another machine
+  ok   the reference and the scenarios are parallelised alike, so the thread factor cancels in the ratio
+  ok   no scenario hits the absolute pathological-solve ceiling
+
+-- Economics
+  ok   winter: cheaper than holding the setpoint
+  ok   winter_extreme: cheaper than holding the setpoint
+  ok   shoulder: cheaper than holding the setpoint
+  ok   a flat price curve produces no fictitious saving
+  ok   a flat price curve still respects comfort
+  ok   a wider price spread yields a larger saving
+  ok   a higher comfort weight is warmer, across the documented range
+  ok   a higher comfort weight saves less, across the documented range
+  ok   the README's comfort-weight table still holds
+  ok   solver noise under an economically nil perturbation stays small
+  ok   a capacity tariff lowers the projected peak
+  ok   and does not wreck comfort doing it
+  ok   a cycling cost reduces compressor starts
+  ok   PV surplus is self-consumed
+  ok   a more efficient heat pump is never worse, and is better somewhere
+  ok   a leakier, larger house costs more to heat
+
+-- Edge conditions
+  ok   all 17 edge conditions produce a sound plan
+  ok   an undersized pump runs flat out rather than giving up
+  ok   negative prices are exploited rather than ignored
+  ok   the baseline scenario plans electric hot water inside the 2 h horizon
+  ok   an external heat source suppresses electric hot water
+  ok   suppression lowers total electric DHW energy, not just moves it
+
+6 of 140 STRESS CHECKS FAILED
