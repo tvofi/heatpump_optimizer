@@ -1,0 +1,193 @@
+== one n=0
+ fresh   {'ua': 0.15, 'hs': 1.0, 'hn': 0, 'cop': 2.8875, 'cs': 1.0, 'cn': 0, 'sol': 4.9, 'ss': 1.0, 'sn': 0.0, 'tank': 0.3, 'tn': 0}
+ upgrade {'ua': 0.195, 'hs': 1.3, 'hn': 0, 'cop': 2.8875, 'cs': 1.0, 'cn': 0, 'sol': 4.9, 'ss': 1.0, 'sn': 0.0, 'tank': 0.3, 'tn': 0}
+ restart same extra_saves=0
+  house_heat_loss_coefficient=0.225 page {'ua': (0.195, 0.225), 'hs': (1.3, 1.0)}
+  upper_floor_heat_loss=0.12 page {'ua': (0.195, 0.19), 'hs': (1.3, 1.0)}
+  lower_floor_heat_loss=0.105 page {'ua': (0.195, 0.185), 'hs': (1.3, 1.0)}
+  window_area=6.0 page {'sol': (4.9, 2.94)}
+  solar_orientation_factor=0.4 page {'sol': (4.9, 2.8)}
+  heat_pump_cop_nominal=4.2 page {'cop': (2.8875, 3.465)}
+  dhw_cooling_rate=0.9 page {'tank': (0.3, 0.9)}
+  dhw_tank_volume=300.0 page nothing moves
+== one n=300
+ fresh   {'ua': 0.15, 'hs': 1.0, 'hn': 0, 'cop': 2.8875, 'cs': 1.0, 'cn': 0, 'sol': 4.9, 'ss': 1.0, 'sn': 0.0, 'tank': 0.3, 'tn': 0}
+ upgrade {'ua': 0.195, 'hs': 1.3, 'hn': 300, 'cop': 3.3206, 'cs': 1.15, 'cn': 300, 'sol': 2.94, 'ss': 0.6, 'sn': 300.0, 'tank': 0.45, 'tn': 300}
+ restart same extra_saves=0
+  house_heat_loss_coefficient=0.225 page {'ua': (0.195, 0.1951), 'hs': (1.3, 0.867)}
+  upper_floor_heat_loss=0.12 page {'hs': (1.3, 1.0263)}
+  lower_floor_heat_loss=0.105 page {'hs': (1.3, 1.0539)}
+  window_area=6.0 page {'ss': (0.6, 1.0), 'sn': (300.0, 0.0)}
+  solar_orientation_factor=0.4 page {'sol': (2.94, 2.8), 'ss': (0.6, 1.0), 'sn': (300.0, 0.0)}
+  heat_pump_cop_nominal=4.2 page {'cop': (3.3206, 3.465), 'cs': (1.15, 1.0), 'cn': (300, 0)}
+  dhw_cooling_rate=0.9 page {'tank': (0.45, 0.9), 'tn': (300, 0)}
+  dhw_tank_volume=300.0 page {'tank': (0.45, 0.3), 'tn': (300, 0)}
+== two n=0
+ fresh   {'ua': 0.15, 'hs': 1.0, 'hn': 0, 'cop': 2.8875, 'cs': 1.0, 'cn': 0, 'sol': 4.9, 'ss': 1.0, 'sn': 0.0, 'tank': 0.3, 'tn': 0}
+ upgrade {'ua': 0.195, 'hs': 1.3, 'hn': 0, 'cop': 2.8875, 'cs': 1.0, 'cn': 0, 'sol': 4.9, 'ss': 1.0, 'sn': 0.0, 'tank': 0.3, 'tn': 0}
+ restart same extra_saves=0
+  house_heat_loss_coefficient=0.225 page nothing moves
+  upper_floor_heat_loss=0.12 page {'ua': (0.195, 0.19), 'hs': (1.3, 1.0)}
+  lower_floor_heat_loss=0.105 page {'ua': (0.195, 0.185), 'hs': (1.3, 1.0)}
+  window_area=6.0 page {'sol': (4.9, 2.94)}
+  solar_orientation_factor=0.4 page {'sol': (4.9, 2.8)}
+  heat_pump_cop_nominal=4.2 page {'cop': (2.8875, 3.465)}
+  dhw_cooling_rate=0.9 page {'tank': (0.3, 0.9)}
+  dhw_tank_volume=300.0 page nothing moves
+== two n=300
+ fresh   {'ua': 0.15, 'hs': 1.0, 'hn': 0, 'cop': 2.8875, 'cs': 1.0, 'cn': 0, 'sol': 4.9, 'ss': 1.0, 'sn': 0.0, 'tank': 0.3, 'tn': 0}
+ upgrade {'ua': 0.195, 'hs': 1.3, 'hn': 300, 'cop': 3.3206, 'cs': 1.15, 'cn': 300, 'sol': 2.94, 'ss': 0.6, 'sn': 300.0, 'tank': 0.45, 'tn': 300}
+ restart same extra_saves=0
+  house_heat_loss_coefficient=0.225 page nothing moves
+  upper_floor_heat_loss=0.12 page {'hs': (1.3, 1.0263)}
+  lower_floor_heat_loss=0.105 page {'hs': (1.3, 1.0539)}
+  window_area=6.0 page {'ss': (0.6, 1.0), 'sn': (300.0, 0.0)}
+  solar_orientation_factor=0.4 page {'sol': (2.94, 2.8), 'ss': (0.6, 1.0), 'sn': (300.0, 0.0)}
+  heat_pump_cop_nominal=4.2 page {'cop': (3.3206, 3.465), 'cs': (1.15, 1.0), 'cn': (300, 0)}
+  dhw_cooling_rate=0.9 page {'tank': (0.45, 0.9), 'tn': (300, 0)}
+  dhw_tank_volume=300.0 page {'tank': (0.45, 0.3), 'tn': (300, 0)}
+== groups n=0
+ fresh   {'ua': 0.15, 'hs': 1.0, 'hn': 0, 'cop': 2.8875, 'cs': 1.0, 'cn': 0, 'sol': 4.9, 'ss': 1.0, 'sn': 0.0, 'tank': 0.3, 'tn': 0}
+ upgrade {'ua': 0.195, 'hs': 1.3, 'hn': 0, 'cop': 2.8875, 'cs': 1.0, 'cn': 0, 'sol': 4.9, 'ss': 1.0, 'sn': 0.0, 'tank': 0.3, 'tn': 0}
+ restart same extra_saves=0
+  house_heat_loss_coefficient=0.225 page {'ua': (0.195, 0.225), 'hs': (1.3, 1.0)}
+  upper_floor_heat_loss=0.12 page {'ua': (0.195, 0.19), 'hs': (1.3, 1.0)}
+  lower_floor_heat_loss=0.105 page {'ua': (0.195, 0.185), 'hs': (1.3, 1.0)}
+  window_area=6.0 page {'sol': (4.9, 2.94)}
+  solar_orientation_factor=0.4 page {'sol': (4.9, 2.8)}
+  heat_pump_cop_nominal=4.2 page {'cop': (2.8875, 3.465)}
+  dhw_cooling_rate=0.9 page {'tank': (0.3, 0.9)}
+  dhw_tank_volume=300.0 page nothing moves
+== groups n=300
+ fresh   {'ua': 0.15, 'hs': 1.0, 'hn': 0, 'cop': 2.8875, 'cs': 1.0, 'cn': 0, 'sol': 4.9, 'ss': 1.0, 'sn': 0.0, 'tank': 0.3, 'tn': 0}
+ upgrade {'ua': 0.195, 'hs': 1.3, 'hn': 300, 'cop': 3.3206, 'cs': 1.15, 'cn': 300, 'sol': 2.94, 'ss': 0.6, 'sn': 300.0, 'tank': 0.45, 'tn': 300}
+ restart same extra_saves=0
+  house_heat_loss_coefficient=0.225 page {'ua': (0.195, 0.1951), 'hs': (1.3, 0.867)}
+  upper_floor_heat_loss=0.12 page {'hs': (1.3, 1.0263)}
+  lower_floor_heat_loss=0.105 page {'hs': (1.3, 1.0539)}
+  window_area=6.0 page {'ss': (0.6, 1.0), 'sn': (300.0, 0.0)}
+  solar_orientation_factor=0.4 page {'sol': (2.94, 2.8), 'ss': (0.6, 1.0), 'sn': (300.0, 0.0)}
+  heat_pump_cop_nominal=4.2 page {'cop': (3.3206, 3.465), 'cs': (1.15, 1.0), 'cn': (300, 0)}
+  dhw_cooling_rate=0.9 page {'tank': (0.45, 0.9), 'tn': (300, 0)}
+  dhw_tank_volume=300.0 page {'tank': (0.45, 0.3), 'tn': (300, 0)}
+== preset n=0
+ fresh   {'ua': 0.15, 'hs': 1.0, 'hn': 0, 'cop': 2.8875, 'cs': 1.0, 'cn': 0, 'sol': 4.9, 'ss': 1.0, 'sn': 0.0, 'tank': 0.3, 'tn': 0}
+ upgrade {'ua': 0.195, 'hs': 1.3, 'hn': 0, 'cop': 2.8875, 'cs': 1.0, 'cn': 0, 'sol': 4.9, 'ss': 1.0, 'sn': 0.0, 'tank': 0.3, 'tn': 0}
+ restart same extra_saves=0
+  house_heat_loss_coefficient=0.225 page {'ua': (0.195, 0.225), 'hs': (1.3, 1.0)}
+  upper_floor_heat_loss=0.12 page {'ua': (0.195, 0.19), 'hs': (1.3, 1.0)}
+  lower_floor_heat_loss=0.105 page {'ua': (0.195, 0.185), 'hs': (1.3, 1.0)}
+  window_area=6.0 page {'sol': (4.9, 2.94)}
+  solar_orientation_factor=0.4 page {'sol': (4.9, 2.8)}
+  heat_pump_cop_nominal=4.2 page {'cop': (2.8875, 3.465)}
+  dhw_cooling_rate=0.9 page {'tank': (0.3, 0.9)}
+  dhw_tank_volume=300.0 page nothing moves
+== preset n=300
+ fresh   {'ua': 0.15, 'hs': 1.0, 'hn': 0, 'cop': 2.8875, 'cs': 1.0, 'cn': 0, 'sol': 4.9, 'ss': 1.0, 'sn': 0.0, 'tank': 0.3, 'tn': 0}
+ upgrade {'ua': 0.195, 'hs': 1.3, 'hn': 300, 'cop': 3.3206, 'cs': 1.15, 'cn': 300, 'sol': 2.94, 'ss': 0.6, 'sn': 300.0, 'tank': 0.45, 'tn': 300}
+ restart same extra_saves=0
+  house_heat_loss_coefficient=0.225 page {'ua': (0.195, 0.1951), 'hs': (1.3, 0.867)}
+  upper_floor_heat_loss=0.12 page {'hs': (1.3, 1.0263)}
+  lower_floor_heat_loss=0.105 page {'hs': (1.3, 1.0539)}
+  window_area=6.0 page {'ss': (0.6, 1.0), 'sn': (300.0, 0.0)}
+  solar_orientation_factor=0.4 page {'sol': (2.94, 2.8), 'ss': (0.6, 1.0), 'sn': (300.0, 0.0)}
+  heat_pump_cop_nominal=4.2 page {'cop': (3.3206, 3.465), 'cs': (1.15, 1.0), 'cn': (300, 0)}
+  dhw_cooling_rate=0.9 page {'tank': (0.45, 0.9), 'tn': (300, 0)}
+  dhw_tank_volume=300.0 page {'tank': (0.45, 0.3), 'tn': (300, 0)}
+== preset2 n=0
+ fresh   {'ua': 0.15, 'hs': 1.0, 'hn': 0, 'cop': 2.8875, 'cs': 1.0, 'cn': 0, 'sol': 4.9, 'ss': 1.0, 'sn': 0.0, 'tank': 0.3, 'tn': 0}
+ upgrade {'ua': 0.195, 'hs': 1.3, 'hn': 0, 'cop': 2.8875, 'cs': 1.0, 'cn': 0, 'sol': 4.9, 'ss': 1.0, 'sn': 0.0, 'tank': 0.3, 'tn': 0}
+ restart same extra_saves=0
+  house_heat_loss_coefficient=0.225 page nothing moves
+  upper_floor_heat_loss=0.12 page {'ua': (0.195, 0.19), 'hs': (1.3, 1.0)}
+  lower_floor_heat_loss=0.105 page {'ua': (0.195, 0.185), 'hs': (1.3, 1.0)}
+  window_area=6.0 page {'sol': (4.9, 2.94)}
+  solar_orientation_factor=0.4 page {'sol': (4.9, 2.8)}
+  heat_pump_cop_nominal=4.2 page {'cop': (2.8875, 3.465)}
+  dhw_cooling_rate=0.9 page {'tank': (0.3, 0.9)}
+  dhw_tank_volume=300.0 page nothing moves
+== preset2 n=300
+ fresh   {'ua': 0.15, 'hs': 1.0, 'hn': 0, 'cop': 2.8875, 'cs': 1.0, 'cn': 0, 'sol': 4.9, 'ss': 1.0, 'sn': 0.0, 'tank': 0.3, 'tn': 0}
+ upgrade {'ua': 0.195, 'hs': 1.3, 'hn': 300, 'cop': 3.3206, 'cs': 1.15, 'cn': 300, 'sol': 2.94, 'ss': 0.6, 'sn': 300.0, 'tank': 0.45, 'tn': 300}
+ restart same extra_saves=0
+  house_heat_loss_coefficient=0.225 page nothing moves
+  upper_floor_heat_loss=0.12 page {'hs': (1.3, 1.0263)}
+  lower_floor_heat_loss=0.105 page {'hs': (1.3, 1.0539)}
+  window_area=6.0 page {'ss': (0.6, 1.0), 'sn': (300.0, 0.0)}
+  solar_orientation_factor=0.4 page {'sol': (2.94, 2.8), 'ss': (0.6, 1.0), 'sn': (300.0, 0.0)}
+  heat_pump_cop_nominal=4.2 page {'cop': (3.3206, 3.465), 'cs': (1.15, 1.0), 'cn': (300, 0)}
+  dhw_cooling_rate=0.9 page {'tank': (0.45, 0.9), 'tn': (300, 0)}
+  dhw_tank_volume=300.0 page {'tank': (0.45, 0.3), 'tn': (300, 0)}
+== nodhw n=0
+ fresh   {'ua': 0.15, 'hs': 1.0, 'hn': 0, 'cop': 2.8875, 'cs': 1.0, 'cn': 0, 'sol': 4.9, 'ss': 1.0, 'sn': 0.0, 'tank': 0.3, 'tn': 0}
+ upgrade {'ua': 0.195, 'hs': 1.3, 'hn': 0, 'cop': 2.8875, 'cs': 1.0, 'cn': 0, 'sol': 4.9, 'ss': 1.0, 'sn': 0.0, 'tank': 0.3, 'tn': 0}
+ restart same extra_saves=0
+  house_heat_loss_coefficient=0.225 page {'ua': (0.195, 0.225), 'hs': (1.3, 1.0)}
+  upper_floor_heat_loss=0.12 page {'ua': (0.195, 0.19), 'hs': (1.3, 1.0)}
+  lower_floor_heat_loss=0.105 page {'ua': (0.195, 0.185), 'hs': (1.3, 1.0)}
+  window_area=6.0 page {'sol': (4.9, 2.94)}
+  solar_orientation_factor=0.4 page {'sol': (4.9, 2.8)}
+  heat_pump_cop_nominal=4.2 page {'cop': (2.8875, 3.465)}
+  dhw_cooling_rate=0.9 page {'tank': (0.3, 0.9)}
+  dhw_tank_volume=300.0 page nothing moves
+== nodhw n=300
+ fresh   {'ua': 0.15, 'hs': 1.0, 'hn': 0, 'cop': 2.8875, 'cs': 1.0, 'cn': 0, 'sol': 4.9, 'ss': 1.0, 'sn': 0.0, 'tank': 0.3, 'tn': 0}
+ upgrade {'ua': 0.195, 'hs': 1.3, 'hn': 300, 'cop': 3.3206, 'cs': 1.15, 'cn': 300, 'sol': 2.94, 'ss': 0.6, 'sn': 300.0, 'tank': 0.45, 'tn': 300}
+ restart same extra_saves=0
+  house_heat_loss_coefficient=0.225 page {'ua': (0.195, 0.1951), 'hs': (1.3, 0.867)}
+  upper_floor_heat_loss=0.12 page {'hs': (1.3, 1.0263)}
+  lower_floor_heat_loss=0.105 page {'hs': (1.3, 1.0539)}
+  window_area=6.0 page {'ss': (0.6, 1.0), 'sn': (300.0, 0.0)}
+  solar_orientation_factor=0.4 page {'sol': (2.94, 2.8), 'ss': (0.6, 1.0), 'sn': (300.0, 0.0)}
+  heat_pump_cop_nominal=4.2 page {'cop': (3.3206, 3.465), 'cs': (1.15, 1.0), 'cn': (300, 0)}
+  dhw_cooling_rate=0.9 page {'tank': (0.45, 0.9), 'tn': (300, 0)}
+  dhw_tank_volume=300.0 page {'tank': (0.45, 0.3), 'tn': (300, 0)}
+== nobuffer n=0
+ fresh   {'ua': 0.15, 'hs': 1.0, 'hn': 0, 'cop': 2.8875, 'cs': 1.0, 'cn': 0, 'sol': 4.9, 'ss': 1.0, 'sn': 0.0, 'tank': 0.3, 'tn': 0}
+ upgrade {'ua': 0.195, 'hs': 1.3, 'hn': 0, 'cop': 2.8875, 'cs': 1.0, 'cn': 0, 'sol': 4.9, 'ss': 1.0, 'sn': 0.0, 'tank': 0.3, 'tn': 0}
+ restart same extra_saves=0
+  house_heat_loss_coefficient=0.225 page {'ua': (0.195, 0.225), 'hs': (1.3, 1.0)}
+  upper_floor_heat_loss=0.12 page {'ua': (0.195, 0.19), 'hs': (1.3, 1.0)}
+  lower_floor_heat_loss=0.105 page {'ua': (0.195, 0.185), 'hs': (1.3, 1.0)}
+  window_area=6.0 page {'sol': (4.9, 2.94)}
+  solar_orientation_factor=0.4 page {'sol': (4.9, 2.8)}
+  heat_pump_cop_nominal=4.2 page {'cop': (2.8875, 3.465)}
+  dhw_cooling_rate=0.9 page {'tank': (0.3, 0.9)}
+  dhw_tank_volume=300.0 page nothing moves
+== nobuffer n=300
+ fresh   {'ua': 0.15, 'hs': 1.0, 'hn': 0, 'cop': 2.8875, 'cs': 1.0, 'cn': 0, 'sol': 4.9, 'ss': 1.0, 'sn': 0.0, 'tank': 0.3, 'tn': 0}
+ upgrade {'ua': 0.195, 'hs': 1.3, 'hn': 300, 'cop': 3.3206, 'cs': 1.15, 'cn': 300, 'sol': 2.94, 'ss': 0.6, 'sn': 300.0, 'tank': 0.45, 'tn': 300}
+ restart same extra_saves=0
+  house_heat_loss_coefficient=0.225 page {'ua': (0.195, 0.1951), 'hs': (1.3, 0.867)}
+  upper_floor_heat_loss=0.12 page {'hs': (1.3, 1.0263)}
+  lower_floor_heat_loss=0.105 page {'hs': (1.3, 1.0539)}
+  window_area=6.0 page {'ss': (0.6, 1.0), 'sn': (300.0, 0.0)}
+  solar_orientation_factor=0.4 page {'sol': (2.94, 2.8), 'ss': (0.6, 1.0), 'sn': (300.0, 0.0)}
+  heat_pump_cop_nominal=4.2 page {'cop': (3.3206, 3.465), 'cs': (1.15, 1.0), 'cn': (300, 0)}
+  dhw_cooling_rate=0.9 page {'tank': (0.45, 0.9), 'tn': (300, 0)}
+  dhw_tank_volume=300.0 page {'tank': (0.45, 0.3), 'tn': (300, 0)}
+== plain n=0
+ fresh   {'ua': 0.15, 'hs': 1.0, 'hn': 0, 'cop': 2.8875, 'cs': 1.0, 'cn': 0, 'sol': 4.9, 'ss': 1.0, 'sn': 0.0, 'tank': 0.3, 'tn': 0}
+ upgrade {'ua': 0.195, 'hs': 1.3, 'hn': 0, 'cop': 2.8875, 'cs': 1.0, 'cn': 0, 'sol': 4.9, 'ss': 1.0, 'sn': 0.0, 'tank': 0.3, 'tn': 0}
+ restart same extra_saves=0
+  house_heat_loss_coefficient=0.225 page {'ua': (0.195, 0.225), 'hs': (1.3, 1.0)}
+  upper_floor_heat_loss=0.12 page {'ua': (0.195, 0.19), 'hs': (1.3, 1.0)}
+  lower_floor_heat_loss=0.105 page {'ua': (0.195, 0.185), 'hs': (1.3, 1.0)}
+  window_area=6.0 page {'sol': (4.9, 2.94)}
+  solar_orientation_factor=0.4 page {'sol': (4.9, 2.8)}
+  heat_pump_cop_nominal=4.2 page {'cop': (2.8875, 3.465)}
+  dhw_cooling_rate=0.9 page {'tank': (0.3, 0.9)}
+  dhw_tank_volume=300.0 page nothing moves
+== plain n=300
+ fresh   {'ua': 0.15, 'hs': 1.0, 'hn': 0, 'cop': 2.8875, 'cs': 1.0, 'cn': 0, 'sol': 4.9, 'ss': 1.0, 'sn': 0.0, 'tank': 0.3, 'tn': 0}
+ upgrade {'ua': 0.195, 'hs': 1.3, 'hn': 300, 'cop': 3.3206, 'cs': 1.15, 'cn': 300, 'sol': 2.94, 'ss': 0.6, 'sn': 300.0, 'tank': 0.45, 'tn': 300}
+ restart same extra_saves=0
+  house_heat_loss_coefficient=0.225 page {'ua': (0.195, 0.1951), 'hs': (1.3, 0.867)}
+  upper_floor_heat_loss=0.12 page {'hs': (1.3, 1.0263)}
+  lower_floor_heat_loss=0.105 page {'hs': (1.3, 1.0539)}
+  window_area=6.0 page {'ss': (0.6, 1.0), 'sn': (300.0, 0.0)}
+  solar_orientation_factor=0.4 page {'sol': (2.94, 2.8), 'ss': (0.6, 1.0), 'sn': (300.0, 0.0)}
+  heat_pump_cop_nominal=4.2 page {'cop': (3.3206, 3.465), 'cs': (1.15, 1.0), 'cn': (300, 0)}
+  dhw_cooling_rate=0.9 page {'tank': (0.45, 0.9), 'tn': (300, 0)}
+  dhw_tank_volume=300.0 page {'tank': (0.45, 0.3), 'tn': (300, 0)}
+RESULT bad 0

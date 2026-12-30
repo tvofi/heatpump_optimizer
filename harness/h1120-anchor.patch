@@ -1,0 +1,16 @@
+--- h1120.py
++++ h1120.py
+@@ -303,7 +303,12 @@
+         if i % int(HOURS * 4) == 0 and not (arm == "kill" and cyc == 1) and (arm != "alone" or not cyc):
+             m = TM.ThermalModel(p); opt = O.HeatPumpOptimizer(m, cfg)
+             units = float(arm) if arm[0].isdigit() else NEED[kind, name] / 2 if arm == "once" and cyc == 1 else 1.0 if arm == "alone" else None     # alone: only for the comfort series of the day
+-            f = [x[i:i + n] for x in (ot, wi, ra, so)]; roll = {k: np.roll(x, -i) for k, x in more.items()}
++            roll = {k: np.roll(x, -i) for k, x in more.items()}; f = [x[i:i + n] for x in (ot, wi, ra, so)]
++            if os.environ.get("ANCHOR"):
++                from heatpump_optimizer.plan_step import hold_current_hour
++                starts_ = [START + timedelta(minutes=15 * (i + q)) for q in range(n)]
++                sun_ = float(os.environ.get("SUN", 0)) * float(so[i]) / max(float(np.max(so)), 1e-9)
++                f[0] = np.asarray(hold_current_hour([float(v_) for v_ in f[0]], starts_, float(real_ot[i]) + sun_, decay_hours=float(os.environ["ANCHOR"])))
+             t = time.process_time()
+             asks = solve_inputs(initial_state=measured(s, real_ot[i]) if not groups else dataclasses.replace(measured(s, real_ot[i]), zone_temperatures=tuple(s.air), zone_slab_temperatures=(s.gs,) * 3), prices=asked[i:i + n], outdoor_temps=f[0], wind_speeds=f[1], precipitation=f[2], solar_radiation=f[3], start_time=START + timedelta(minutes=15 * i), **roll)
+             r = opt.optimize(inputs=asks)
