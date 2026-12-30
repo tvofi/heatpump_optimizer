@@ -271,7 +271,7 @@ def _unvalved_flows(
     only stands and cools. ``limits`` is ``None`` for a metered step, whose heat did arrive."""
     total_heat = pump_kw + step.ext
     q = shares[:, None] * total_heat
-    stood = buffer
+    stood = buffer - buffer_loss_kw(p, buffer) / buffer_capacity(p) * dt
     refused: Any = 0.0
     if not float(shares.sum()):
         return _Flows(q, stood, wood, total_heat)
@@ -675,7 +675,7 @@ class _PreparedPlant:
 
     def __init__(self, model: ThermalModel, emitter_factor: float) -> None:
         p = model.params
-        self.params, self.emitter_factor = p, emitter_factor
+        self.params, self.emitter_factor = copy.copy(p), emitter_factor  # its own copy, so that an edit of the model's is seen
         zones = zone_arrays(p.zones)
         self.zones, self.circuits = zones, zone_circuits(p, emitter_factor)
         self.places = zones.heated if self.circuits.places is None else self.circuits.places
@@ -813,8 +813,14 @@ def _direct_q_list(
     return q_list, refused
 
 
+def _stood(p: ThermalParameters, state: ThermalState, dt_hours: float) -> float:
+    """The tank of a house without a valve after a step in which it only stood and cooled, as ``_unvalved_flows`` has it."""
+    tank = float(state.buffer_tank_temperature)
+    return float(tank - buffer_loss_kw(p, tank) / buffer_capacity(p) * dt_hours)
+
+
 def _pack_unvalved_state(
-    plant: _PreparedPlant, state: ThermalState, step: StepInput, new_air: tuple[float, ...], new_slab: list[float],
+    plant: _PreparedPlant, state: ThermalState, step: StepInput, new_air: tuple[float, ...], new_slab: list[float], dt_hours: float,
 ) -> ThermalState:
     room = sum(a * w for a, w in zip(new_air, plant.area_share_t))
     upper = new_air[0]
@@ -831,6 +837,7 @@ def _pack_unvalved_state(
         else:
             slab_c = state.slab_temperature
     out = copy.copy(state)
+    out.buffer_tank_temperature = _stood(plant.params, state, dt_hours)
     out.zone_temperatures = new_air if plant.nzone_active else None
     out.zone_slab_temperatures = tuple(new_slab) if plant.nzone_active else None
     out.room_temperature, out.upper_floor_temperature, out.lower_floor_temperature = room, upper, lower
@@ -873,6 +880,7 @@ def _step_unvalved_1z(
         a0, s0 = r0[0] * x0 + r0[1] * q0 + gair_t[0][0] * h0, x1
     model._step_buffer_refused = refused
     out = copy.copy(state)
+    out.buffer_tank_temperature = _stood(plant.params, state, dt_hours)
     out.room_temperature = out.upper_floor_temperature = out.lower_floor_temperature = a0
     out.slab_temperature, out.upper_slab_temperature = s0, None
     out.zone_temperatures = out.zone_slab_temperatures = None
@@ -898,7 +906,7 @@ def _step_unvalved_fast(
     new_slab = list(slab_t)
     for pos, s_idx in enumerate(plant.slabs_t):
         new_slab[s_idx] = new_x[plant.k + pos]
-    return _pack_unvalved_state(plant, state, step, tuple(new_x[:plant.k]), new_slab)
+    return _pack_unvalved_state(plant, state, step, tuple(new_x[:plant.k]), new_slab, dt_hours)
 
 
 def _step_valved_prep(
