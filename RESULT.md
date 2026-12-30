@@ -5,7 +5,7 @@ target=a5b4956115a9a399e00bf0a157b2f22779569653
 main=5f85c2f1743fcf3e5db7ce83e10010721040c5d1
 tree=b811721390a188de171cc045ac4ceb5e776e0a92
 
-GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_plan.py: NOT RUN to its end yet: running for 9 min, last line: ok   part-load derate smart_write: result.dhw_breach_cost books the published walk while _lowest_arm and _better_objective keep dhw_alone
+GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_plan.py: NOT RUN to its end yet: running for 12 min, last line: ok   T7: with space blocked by the pump's mode the coil's all-off arm converges and, forced, ships in P1's caps
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_actuation.py: NOT RUN
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/setup_check.py: NOT RUN
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" node tests/md_tables.mjs: NOT RUN
