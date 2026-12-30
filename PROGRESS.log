@@ -1,3 +1,4 @@
 1798632402 INIT r12-ciproxy-brc-820242c6-features
 1798632415 HB alive
 1798632632 CKPT checked out head 820242c6, plan written snapshot 5aba601c6a19
+1798632652 HB waits for done-ciproxy-brc
