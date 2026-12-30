@@ -47,7 +47,7 @@ self-test dora-keys rc=0 (2 s, logs/038.log)
 self-test governance-cost rc=0 (3 s, logs/039.log)
 self-test body-patch rc=0 (30 s, logs/040.log)
 self-test regret-oracle rc=0 (34 s, logs/041.log)
-self-test self-tests-outside-seat: NOT RUN to its end yet: running for 3 min, last line: leaving out d12-installs: tests/doc_claims.py runs its arms
+self-test self-tests-outside-seat: NOT RUN to its end yet: running for 6 min, last line: all passed
 self-test cloud-dispatcher: NOT RUN
 self-test cloud-relay: NOT RUN
 self-test obligations-ledger: NOT RUN
