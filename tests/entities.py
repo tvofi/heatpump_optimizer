@@ -54100,4 +54100,322 @@ _ow_plant = _ow_two_owners({"coordinator.py": _PKG_TREES["coordinator.py"], "the
 R.check("no function is asked with a learner here and with the coordinator there: a record kept by its owner has one owner; the planted one is seen",
         _ow_mixed == [] and _ow_plant == ["mean_kw"], f"{_ow_mixed} {_ow_plant}")
 
+
+# --- HA typing-lock bumper (decision 0011, post-v12) -------------------------
+R.section("HA typing-lock bumper (decision 0011, post-v12)")
+import importlib.util as _htb_util  # noqa: E402
+import io as _htb_io  # noqa: E402
+import urllib.error as _htb_uerr  # noqa: E402
+from datetime import datetime as _htb_dt, timedelta as _htb_td, timezone as _htb_tz  # noqa: E402
+
+_htb_spec = _htb_util.spec_from_file_location(
+    "ha_typing_bump",
+    Path(__file__).resolve().parents[1] / "tools" / "ci" / "ha_typing_bump.py",
+)
+_htb = _htb_util.module_from_spec(_htb_spec)
+_htb_spec.loader.exec_module(_htb)
+
+_HTB_WF_PATH = Path(__file__).resolve().parents[1] / ".github" / "workflows" / "ha-typing-bump.yml"
+_HTB_WF_TEXT = _HTB_WF_PATH.read_text(encoding="utf-8")
+_HTB_WF_DOC = _yaml.safe_load(_HTB_WF_TEXT) or {}
+
+
+def _htb_wf_defects(text: str) -> list[str]:
+    out: list[str] = []
+    doc = _yaml.safe_load(text) or {}
+    if doc.get("permissions") != {}:
+        out.append(f"top-level permissions={doc.get('permissions')!r}, want {{}}")
+    on = doc.get(True) or doc.get("on") or {}
+    if set(on) != {"schedule", "workflow_dispatch"}:
+        out.append(f"triggers={sorted(on)}, want schedule+workflow_dispatch")
+    jobs = doc.get("jobs") or {}
+    if set(jobs) != {"prepare", "publish"}:
+        out.append(f"jobs={sorted(jobs)}, want prepare+publish")
+        return out
+    prep_txt = _workflow_job(text, "prepare")
+    pub_txt = _workflow_job(text, "publish")
+    if "secrets." in prep_txt or "\n    environment:" in prep_txt:
+        out.append("prepare must hold zero secrets and no environment")
+    if "cache: pip" not in prep_txt or "cache-dependency-path: tests/requirements-*.txt" not in prep_txt:
+        out.append("prepare setup-python missing CI-17 pip cache")
+    if "--out tests/requirements-typing.txt" not in prep_txt:
+        out.append("prepare must compile in-place to tests/requirements-typing.txt")
+    if "github.ref == 'refs/heads/main'" not in pub_txt:
+        out.append("publish missing refs/heads/main guard")
+    if "environment: record-writer" not in pub_txt:
+        out.append("publish missing main-only environment")
+    if "persist-credentials: false" not in pub_txt:
+        out.append("publish checkout missing persist-credentials: false")
+    if "--force-with-lease=refs/heads/chore/ha-typing-bump:" not in pub_txt:
+        out.append("publish missing --force-with-lease push")
+    if 'for d in "$A" "$B"; do [ -z "$d" ] || PRIV=$d mint_cleanup; done' not in pub_txt:
+        out.append("publish missing A/B mint_cleanup revocation loop")
+    if 'git show "$PR_HEAD:tests/requirements-typing.txt"' not in pub_txt:
+        out.append("publish arm-only path missing PR_HEAD lock extraction")
+    if "verify-bundle" not in pub_txt or "verify-automerge" not in pub_txt:
+        out.append("publish missing independent verify-bundle / verify-automerge")
+    if "gh pr ready " not in pub_txt or "gh pr ready --undo" not in pub_txt:
+        out.append("publish missing GraphQL gh pr ready / --undo transitions")
+    if 'GH_TOKEN="$APPROVER_TOK" gh pr merge' not in pub_txt:
+        out.append("publish must arm --auto --merge with APPROVER_TOK")
+    return out
+
+
+_HTB_WF_PLANTS = {
+    "secrets in prepare": _HTB_WF_TEXT.replace(
+        "TARGET: ${{ steps.target.outputs.version }}",
+        "TARGET: ${{ secrets.HPO_RECORD_PEM }}",
+        1,
+    ),
+    "drop main guard on publish": _HTB_WF_TEXT.replace(
+        "github.ref == 'refs/heads/main'", "true", 1
+    ),
+    "drop A/B mint_cleanup": _HTB_WF_TEXT.replace(
+        'for d in "$A" "$B"; do [ -z "$d" ] || PRIV=$d mint_cleanup; done', "true", 1
+    ),
+    "drop arm-only PR_HEAD bytes": _HTB_WF_TEXT.replace(
+        'git show "$PR_HEAD:tests/requirements-typing.txt"', 'cp "$BUNDLE/requirements-typing.txt"', 1
+    ),
+    "drop pip cache": _HTB_WF_TEXT.replace("          cache: pip\n", "", 1),
+}
+_HTB_WF_MISSED = [k for k, v in _HTB_WF_PLANTS.items() if not _htb_wf_defects(v)]
+_HTB_EX_DEFECTS = [
+    f"{st}: {bad}"
+    for _, _, st, run in _ex_run_blocks(Path(__file__).resolve().parents[1])
+    if "ha-typing-bump" in st or run in _HTB_WF_TEXT
+    for _, bad in [_ex_hazards(run)]
+    if bad
+]
+R.check(
+    "ha-typing-bump.yml satisfies privilege-split, CI-17, #1548, _ex_scan, token revocation, and arm-only PR_HEAD bytes (with planted mutants)",
+    _htb_wf_defects(_HTB_WF_TEXT) == []
+    and _HTB_WF_MISSED == []
+    and _HTB_EX_DEFECTS == [],
+    f"defects={_htb_wf_defects(_HTB_WF_TEXT)} missed_plants={_HTB_WF_MISSED} ex={_HTB_EX_DEFECTS}",
+)
+
+# 2. check-release & verify-bundle cooldown / sdist / race / yanked matrix
+_HTB_NOW = _htb_dt(2026, 12, 30, 12, 0, 0, tzinfo=_htb_tz.utc)
+_HTB_H64 = "a" * 64
+_HTB_H64B = "b" * 64
+_HTB_BUDGET = {
+    "ruler": {
+        "mypy": "2.4.1",
+        "homeassistant_stubs": "2026.9.3",
+        "python_min": "3.14.2",
+        "python_version_flag": "3.14",
+        "third_party": ["aiohttp"],
+    }
+}
+_HTB_OLD = (
+    "# Typing lock header (no equals-equals comments)\n\n"
+    f"aiohttp==3.14.5 \\\n    --hash=sha256:{_HTB_H64}\n"
+    f"homeassistant==2026.12.4 \\\n    --hash=sha256:{_HTB_H64}\n"
+    f"homeassistant-stubs==2026.9.3 \\\n    --hash=sha256:{_HTB_H64}\n"
+    f"mypy==2.4.1 \\\n    --hash=sha256:{_HTB_H64}\n"
+)
+_HTB_NEW_PURE = _HTB_OLD.replace("homeassistant==2026.12.4", "homeassistant==2026.12.5")
+_HTB_NEW_TRANS = _HTB_NEW_PURE.replace("aiohttp==3.14.5", "aiohttp==3.14.6")
+_HTB_NEW_SDIST = (
+    _HTB_NEW_PURE
+    + f"newpkg==1.0.0 \\\n    --hash=sha256:{_HTB_H64B}\n"
+)
+
+
+class _HtbResp:
+    def __init__(self, status: int, body: dict):
+        self.status = status
+        self._raw = json.dumps(body).encode("utf-8")
+
+    def read(self) -> bytes:
+        return self._raw
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_a):
+        return False
+
+
+def _htb_opener(routes: dict):
+    def _open(req, timeout=15):
+        url = req.full_url if hasattr(req, "full_url") else str(req)
+        entry = routes.get(url)
+        if entry is None:
+            raise _htb_uerr.HTTPError(url, 404, "not found", {}, _htb_io.BytesIO(b""))
+        code, body = entry
+        if code >= 400:
+            raise _htb_uerr.HTTPError(url, code, "err", {}, _htb_io.BytesIO(b""))
+        return _HtbResp(code, body)
+    return _open
+
+
+def _pypi_body(age_h: float, *, wheel: bool = True, yanked: bool = False):
+    ts = (_HTB_NOW - _htb_td(hours=age_h)).isoformat().replace("+00:00", "Z")
+    urls = [{"packagetype": "sdist", "filename": "x-1.tar.gz", "upload_time_iso_8601": ts, "yanked": yanked}]
+    if wheel:
+        urls.append({"packagetype": "bdist_wheel", "filename": "x-1-py3-none-any.whl", "upload_time_iso_8601": ts, "yanked": yanked})
+    return {"info": {"yanked": yanked}, "urls": urls}
+
+
+_HA_URL = "https://pypi.org/pypi/homeassistant/2026.12.5/json"
+_GH_URL = "https://api.github.com/repos/home-assistant/core/releases/tags/2026.12.5"
+_AIO_URL = "https://pypi.org/pypi/aiohttp/3.14.6/json"
+_NEW_URL = "https://pypi.org/pypi/newpkg/1.0.0/json"
+
+_cr_404 = _htb.check_release(_HTB_OLD, "2026.12.5", opener=_htb_opener({}))[0]
+_cr_ok = _htb.check_release(_HTB_OLD, "2026.12.4", opener=_htb_opener({}))[0]
+_cr_ready = _htb.check_release(_HTB_OLD, "2026.12.5", opener=_htb_opener({_HA_URL: (200, _pypi_body(1))}))[0]
+_base_sha = _htb.sha256_text(_HTB_OLD)
+
+_vb_race = _htb.verify_bundle(_HTB_OLD, _HTB_NEW_PURE, "0" * 64, _HTB_BUDGET, "2026.12.5", now=_HTB_NOW, opener=_htb_opener({}))[0]
+_vb_yank = _htb.verify_bundle(_HTB_OLD, _HTB_NEW_PURE, _base_sha, _HTB_BUDGET, "2026.12.5", now=_HTB_NOW, opener=_htb_opener({_HA_URL: (200, _pypi_body(10, yanked=True))}))
+_vb_tri_ok = _htb.verify_bundle(_HTB_OLD, _HTB_NEW_PURE, _base_sha, _HTB_BUDGET, "2026.12.5", docker_ver="2026.12.5", now=_HTB_NOW, opener=_htb_opener({_HA_URL: (200, _pypi_body(7)), _GH_URL: (200, {})}))
+_vb_single_wait = _htb.verify_bundle(_HTB_OLD, _HTB_NEW_PURE, _base_sha, _HTB_BUDGET, "2026.12.5", docker_ver="", now=_HTB_NOW, opener=_htb_opener({_HA_URL: (200, _pypi_body(7))}))
+_vb_single_ok = _htb.verify_bundle(_HTB_OLD, _HTB_NEW_PURE, _base_sha, _HTB_BUDGET, "2026.12.5", docker_ver="", now=_HTB_NOW, opener=_htb_opener({_HA_URL: (200, _pypi_body(25))}))
+_vb_trans_71 = _htb.verify_bundle(_HTB_OLD, _HTB_NEW_TRANS, _base_sha, _HTB_BUDGET, "2026.12.5", docker_ver="2026.12.5", now=_HTB_NOW, opener=_htb_opener({_HA_URL: (200, _pypi_body(80)), _GH_URL: (200, {}), _AIO_URL: (200, _pypi_body(71))}))
+_vb_trans_73 = _htb.verify_bundle(_HTB_OLD, _HTB_NEW_TRANS, _base_sha, _HTB_BUDGET, "2026.12.5", docker_ver="2026.12.5", now=_HTB_NOW, opener=_htb_opener({_HA_URL: (200, _pypi_body(80)), _GH_URL: (200, {}), _AIO_URL: (200, _pypi_body(73))}))
+_vb_sdist = _htb.verify_bundle(_HTB_OLD, _HTB_NEW_SDIST, _base_sha, _HTB_BUDGET, "2026.12.5", docker_ver="2026.12.5", now=_HTB_NOW, opener=_htb_opener({_HA_URL: (200, _pypi_body(80)), _GH_URL: (200, {}), _NEW_URL: (200, _pypi_body(80, wheel=False))}))
+
+R.check(
+    "ha_typing_bump check-release and verify-bundle enforce PyPI wait, base-SHA race (exit 4), yanked refusal, new-sdist detection, and 6h/24h/72h cooldown tiers",
+    (_cr_404, _cr_ok, _cr_ready) == ("waiting-pypi", "up-to-date", "ready")
+    and _vb_race == 4
+    and _vb_yank[0] == 1 and _vb_yank[1]["any_yanked"] is True
+    and _vb_tri_ok[0] == 0 and _vb_tri_ok[1]["triple_origin"] is True and _vb_tri_ok[1]["cooldown_ok"] is True
+    and _vb_single_wait[0] == 0 and _vb_single_wait[1]["triple_origin"] is False and _vb_single_wait[1]["cooldown_ok"] is False
+    and _vb_single_ok[0] == 0 and _vb_single_ok[1]["cooldown_ok"] is True
+    and _vb_trans_71[0] == 0 and _vb_trans_71[1]["cooldown_ok"] is False
+    and _vb_trans_73[0] == 0 and _vb_trans_73[1]["cooldown_ok"] is True
+    and _vb_sdist[0] == 0 and _vb_sdist[1]["new_sdist_only"] == ["newpkg==1.0.0"],
+    f"cr={(_cr_404, _cr_ok, _cr_ready)} race={_vb_race} yank={_vb_yank[0]} "
+    f"tri={_vb_tri_ok[1]['cooldown_ok']} s7={_vb_single_wait[1]['cooldown_ok']} s25={_vb_single_ok[1]['cooldown_ok']} "
+    f"t71={_vb_trans_71[1]['cooldown_ok']} t73={_vb_trans_73[1]['cooldown_ok']} sdist={_vb_sdist[1]['new_sdist_only']}",
+)
+
+# 3. Lock postprocess: orjson stripping + byte-identical header + stale-hash refusal
+_PP_WITH_M = (
+    f"aiohttp==3.14.5 \\\n    --hash=sha256:{_HTB_H64}\n"
+    f"homeassistant==2026.12.5 \\\n    --hash=sha256:{_HTB_H64}\n"
+    f"homeassistant-stubs==2026.9.3 \\\n    --hash=sha256:{_HTB_H64}\n"
+    f"meteorjson-orjson==3.13.0 \\\n    --hash=sha256:{_HTB_H64}\n"
+    f"mypy==2.4.1 \\\n    --hash=sha256:{_HTB_H64}\n"
+    f"orjson==3.13.0 \\\n    --hash=sha256:{_HTB_H64}\n"
+)
+_PP_NO_M = _PP_WITH_M.replace(f"meteorjson-orjson==3.13.0 \\\n    --hash=sha256:{_HTB_H64}\n", "")
+_pp_stripped = _htb.postprocess_lock(_HTB_OLD, _PP_WITH_M, _HTB_BUDGET, "2026.12.5")
+_pp_kept = _htb.postprocess_lock(_HTB_OLD, _PP_NO_M, _HTB_BUDGET, "2026.12.5")
+_pp_bad_hdr = False
+try:
+    _htb.postprocess_lock("# bad aiohttp==3.14.5\n\n" + _HTB_OLD.split("\n\n", 1)[1], _PP_WITH_M, _HTB_BUDGET, "2026.12.5")
+except ValueError:
+    _pp_bad_hdr = True
+R.check(
+    "ha_typing_bump postprocess_lock strips orjson iff meteorjson-orjson is present, keeps header byte-identical, and refuses stale-hash comments",
+    not re.search(r"^orjson==", _pp_stripped, re.M)
+    and bool(re.search(r"^meteorjson-orjson==", _pp_stripped, re.M))
+    and bool(re.search(r"^orjson==", _pp_kept, re.M))
+    and _htb.split_lock(_pp_stripped)[0] == _htb.split_lock(_HTB_OLD)[0]
+    and _pp_bad_hdr is True,
+    f"stripped_has_orjson={'orjson==3.13.0' in _pp_stripped} kept_has_orjson={'orjson==3.13.0' in _pp_kept} bad_hdr={_pp_bad_hdr}",
+)
+
+# 4. All 9 clauses of verify-automerge + 7 decide-pr-action states + bus.sh P850
+_HTB_HEAD = "1" * 40
+_HTB_REPO = "tvofi/heatpump_optimizer"
+_HTB_PR = {
+    "number": 9999,
+    "state": "open",
+    "draft": False,
+    "mergeable": True,
+    "auto_merge": None,
+    "user": {"login": "hpo-author[bot]", "type": "Bot", "id": 331381602},
+    "head": {"ref": "chore/ha-typing-bump", "sha": _HTB_HEAD, "repo": {"full_name": _HTB_REPO}},
+    "base": {"ref": "main", "repo": {"full_name": _HTB_REPO}},
+}
+_HTB_FILES = [{"filename": "tests/requirements-typing.txt", "status": "modified", "previous_filename": None}]
+_HTB_COMMITS = [{"sha": _HTB_HEAD}]
+_HTB_CO = "/.github/workflows/ @tvofi\n/tests/requirements-build.txt @tvofi\n"
+_HTB_OK_REP = _vb_tri_ok[1]
+
+_va_pass = _htb.verify_automerge(_HTB_PR, _HTB_FILES, _HTB_COMMITS, _HTB_OLD, _HTB_NEW_PURE, _HTB_BUDGET, _HTB_CO, _HTB_OK_REP, 0, "on", _HTB_REPO)
+_va_muts = {
+    "c1_draft": _htb.verify_automerge({**_HTB_PR, "draft": True}, _HTB_FILES, _HTB_COMMITS, _HTB_OLD, _HTB_NEW_PURE, _HTB_BUDGET, _HTB_CO, _HTB_OK_REP, 0, "on", _HTB_REPO),
+    "c2_extra_file": _htb.verify_automerge(_HTB_PR, _HTB_FILES + [{"filename": "tests/typing_budgets.json", "status": "modified"}], _HTB_COMMITS, _HTB_OLD, _HTB_NEW_PURE, _HTB_BUDGET, _HTB_CO, _HTB_OK_REP, 0, "on", _HTB_REPO),
+    "c3_owned": _htb.verify_automerge(_HTB_PR, _HTB_FILES, _HTB_COMMITS, _HTB_OLD, _HTB_NEW_PURE, _HTB_BUDGET, _HTB_CO + "/tests/requirements-typing.txt @tvofi\n", _HTB_OK_REP, 0, "on", _HTB_REPO),
+    "c4_header": _htb.verify_automerge(_HTB_PR, _HTB_FILES, _HTB_COMMITS, _HTB_OLD, "# changed\n\n" + _HTB_NEW_PURE.split("\n\n", 1)[1], _HTB_BUDGET, _HTB_CO, _HTB_OK_REP, 0, "on", _HTB_REPO),
+    "c5_unhashed": _htb.verify_automerge(_HTB_PR, _HTB_FILES, _HTB_COMMITS, _HTB_OLD, _HTB_NEW_PURE + "foo==1.0\n", _HTB_BUDGET, _HTB_CO, _HTB_OK_REP, 0, "on", _HTB_REPO),
+    "c6_sdist": _htb.verify_automerge(_HTB_PR, _HTB_FILES, _HTB_COMMITS, _HTB_OLD, _HTB_NEW_PURE, _HTB_BUDGET, _HTB_CO, {**_HTB_OK_REP, "new_sdist_only": ["newpkg==1.0.0"]}, 0, "on", _HTB_REPO),
+    "c7_mypy": _htb.verify_automerge(_HTB_PR, _HTB_FILES, _HTB_COMMITS, _HTB_OLD, _HTB_NEW_PURE, _HTB_BUDGET, _HTB_CO, _HTB_OK_REP, 1, "on", _HTB_REPO),
+    "c8_cooldown": _htb.verify_automerge(_HTB_PR, _HTB_FILES, _HTB_COMMITS, _HTB_OLD, _HTB_NEW_PURE, _HTB_BUDGET, _HTB_CO, {**_HTB_OK_REP, "cooldown_ok": False}, 0, "on", _HTB_REPO),
+    "c9_var_off": _htb.verify_automerge(_HTB_PR, _HTB_FILES, _HTB_COMMITS, _HTB_OLD, _HTB_NEW_PURE, _HTB_BUDGET, _HTB_CO, _HTB_OK_REP, 0, "off", _HTB_REPO),
+}
+_da_got = {
+    "open_ready": _htb.decide_pr_action(None, "", "2026.12.5", 0, True, True),
+    "open_draft": _htb.decide_pr_action(None, "", "2026.12.5", 1, True, True),
+    "arm_only": _htb.decide_pr_action(_HTB_PR, "2026.12.5", "2026.12.5", 0, True, True),
+    "already_armed": _htb.decide_pr_action({**_HTB_PR, "auto_merge": {"merge_method": "MERGE"}}, "2026.12.5", "2026.12.5", 0, True, True),
+    "already_wait": _htb.decide_pr_action(_HTB_PR, "2026.12.5", "2026.12.5", 0, False, True),
+    "already_draft": _htb.decide_pr_action({**_HTB_PR, "draft": True}, "2026.12.5", "2026.12.5", 1, True, True),
+    "draft_to_ready": _htb.decide_pr_action({**_HTB_PR, "draft": True}, "2026.12.5", "2026.12.5", 0, True, True),
+    "ready_to_draft": _htb.decide_pr_action(_HTB_PR, "2026.12.5", "2026.12.5", 1, True, True),
+    "older_ver": _htb.decide_pr_action(_HTB_PR, "2026.12.4", "2026.12.5", 0, True, True),
+}
+_BUS_TXT = (Path(__file__).resolve().parents[1] / "tools" / "audit" / "seat" / "bus.sh").read_text(encoding="utf-8")
+R.check(
+    "ha_typing_bump verify-automerge (all 9 clauses), decide-pr-action (incl. arm-only), and bus.sh P850 fail closed",
+    _va_pass == []
+    and all(bool(v) for v in _va_muts.values())
+    and _da_got == {
+        "open_ready": "open-ready",
+        "open_draft": "open-draft",
+        "arm_only": "arm-only",
+        "already_armed": "already-open",
+        "already_wait": "already-open",
+        "already_draft": "already-open",
+        "draft_to_ready": "update-ready",
+        "ready_to_draft": "update-draft",
+        "older_ver": "update-ready",
+    }
+    and "ha_typing_bump_exempt()" in _BUS_TXT
+    and 'ha_typing_bump_exempt "$pr" "$h"' in _BUS_TXT,
+    f"va_pass={_va_pass} unrefused={[k for k, v in _va_muts.items() if not v]} da={_da_got}",
+)
+
+# 5. Generated PR body passes policy_lint.mjs --pr-body (and broken mutants fail)
+with _tempfile.TemporaryDirectory() as _htb_td:
+    _htb_tdp = Path(_htb_td)
+    _b_ok = _htb_tdp / "body.md"
+    _b_bad_head = _htb_tdp / "bad_head.md"
+    _b_no_red = _htb_tdp / "no_red.md"
+    _body_txt = _htb.print_body(_HTB_OK_REP, _HTB_HEAD, "2" * 40, mypy_rc=0)
+    _b_ok.write_text(_body_txt, encoding="utf-8")
+    _b_bad_head.write_text(_body_txt.replace(_HTB_HEAD, "3" * 40), encoding="utf-8")
+    _b_no_red.write_text(_body_txt.replace("## Red checks\n", ""), encoding="utf-8")
+
+    def _pl_rc(body_file: Path, red: str = "nightly-status") -> int:
+        return subprocess.run(
+            [
+                "node",
+                "tools/policy/policy_lint.mjs",
+                "--pr-body",
+                str(body_file),
+                "--head",
+                _HTB_HEAD,
+                "--author",
+                "hpo-author[bot]",
+                "--red",
+                red,
+            ],
+            capture_output=True,
+            text=True,
+        ).returncode
+
+    _pl_got = (_pl_rc(_b_ok), _pl_rc(_b_bad_head), _pl_rc(_b_no_red))
+R.check(
+    "ha_typing_bump generated PR body passes policy_lint.mjs --pr-body (and head/red mutants fail)",
+    _pl_got == (0, 1, 1),
+    f"policy_lint exit codes (ok, bad_head, no_red)={_pl_got}",
+)
+
 sys.exit(R.close("ENTITY CHECKS"))
