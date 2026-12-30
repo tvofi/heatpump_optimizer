@@ -3265,7 +3265,7 @@ class ThermalModel:
         draws = np.asarray(draw_rates, dtype=float)
         temp, p = float(temps[from_step]), self.params
         store = p.dhw_store
-        tank_law = (p.pump_max_outlet_c is None and not p.cop_partload_derate
+        tank_law = (p.pump_max_outlet_c is None and not p.cop_partload_derate and not p.dhw_charge_below
                     and charging_outlet_c(0.0, p.charge_offset_dhw_k) == 0.0)
         for i in range(from_step, power.size):
             h = None if humidity is None else humidity[i]
