@@ -1,11 +1,14 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-30T15:16:15Z",
+  "updated_at": "2026-12-30T15:25:54Z",
   "state": "polling",
   "max_slots": 3,
-  "free_slots": 3,
-  "active_jobs": [],
+  "free_slots": 1,
+  "active_jobs": [
+    "r12-cloud-brc-ckpt2",
+    "r12-cloud-m2-joined"
+  ],
   "load_avg": "0.00",
-  "mem_free_mb": 15314,
-  "note": "ready for 2026-12-30T11:30Z+ jobs"
+  "mem_free_mb": 15272,
+  "note": "2/3 active: r12-cloud-brc-ckpt2, r12-cloud-m2-joined"
 }
