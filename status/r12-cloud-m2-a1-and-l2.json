@@ -1,7 +1,10 @@
 {
   "job_id": "r12-cloud-m2-a1-and-l2",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-3",
-  "updated_at": "2026-12-30T16:28:34Z",
-  "note": "claimed by cloud-3; dispatching fixer subagent"
+  "pushed_refs": [
+    "refs/heads/handoff-wip/r12-cloud-m2-a1-and-l2@129ff01183d2aef89998b6eb48597357b2f430a1"
+  ],
+  "updated_at": "2026-12-30T18:11:10Z",
+  "note": "done at 129ff01183d2aef89998b6eb48597357b2f430a1 (3 atomic commits: 2ccffb1567 stress.py CALLS_PROBE_DRIVER signature guard; 0675061164 thermal_learning.py probe_install meter check; 129ff01183 L2 13-site mutation pins excl L3 FakeServices). Checks: stress.capture_calls_pair null control rc=0 'NULL CONTROL PASS: 5f85c2f1743fcf3e5db7ce83e10010721040c5d1 (5f85c2f1743f)'; entities.py rc=0 'ALL 3497 ENTITY CHECKS PASSED'; guard_pins.py rc=0 'ALL 1055 GUARD PIN CHECKS PASSED'; debug_collect.py rc=0 'ALL 238 DEBUG COLLECT CHECKS PASSED'; structure.py rc=0 'STRUCTURE RATCHET PASSED'; comment_ratchet.py rc=0 'comment_ratchet: OK'; closure.py canonical rc=0 'is in the layout'; closure.py no-copies rc=0 'closure: no test file defines a symbol production also defines'; mutation_table.py --scope changed --base bbd66bd967 --max 0 rc=0 'MUTATION TABLE PASSED (empty pool)'. NOT RUN: full stress.py sweep, features.py, doc_claims.py, env_drift.py, harness_headers.py, replay.py, playwright/UI, mypy/ruff."
 }
