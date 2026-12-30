@@ -7,7 +7,7 @@ tree=541474eda5339147295584fd79615d2a54bb2380
 
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/structure.py rc=1 (41 s, logs/000.log)
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/class_ratchet.py rc=0 (85 s, logs/001.log)
-GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_surface.py: NOT RUN
+GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_surface.py rc=1 (91 s, logs/002.log)
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_actuation.py: NOT RUN
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/setup_check.py: NOT RUN
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/doc_claims.py: NOT RUN
@@ -65,6 +65,80 @@ GOLDEN_MODE=drift GOLDEN_REF="$PINNED" node tests/card_drift.mjs "$PINNED": NOT 
     | --record refuses any row that moves the wrong way unless you pass
     | --allow-regression="<reason>", and that reason belongs in the commit
     | message: main's history keeps it and never a pull-request body.
+    FAIL a group whose emitter takes no share gets no heat and stops no other group's  ["stopped: TypeError: _unvalved_flows() missing 1 required positional argument: 'dt'"]
+    ok   the house's air is its groups' by floor area and its slab its slabs'; a house without a slab has none
+    ok   the slab a stopped house starts from is its slab groups' where they have been stepped, else the house's own
+    ok   a floor that is not drawn stands on the first zone drawn, a lower one on the second where there is one
+    FAIL a step's measured heat stands for the pump's in a house of groups, and a second source never cools a tank  [[((<function <lambda> at 0x7f656aa42090>,), False, True), ((<function <lambda> at 0x7f656aa422a0>,), False, True)]]
+    ok   a metered house's step is run again at the factor that passes the meter's heat, and once where it cannot
+    ok   the pump's heat into the wood tank is a figure where the tanks are joined and all three are read, else none
+    ok   a step is cut finer for a small wood tank, finer still where the pump's flow goes through it, and once without a valve or in no time
+    FAIL without a valve a metered step's heat arrives whole, and a planned one's up to what the circuits can pass at their hottest  [[((None,), "stopped: TypeError: _unvalved_flows() missing 1 required positional argument: 'dt'", (True, False)), (((0.05, 35.0, 0.0),), "stopped: TypeError: _unvalved_flo
+    ok   a leg is short of its minimum by more than a millionth of a minute
+    
+    -- Batch C: an unload in the middle of the offer's lookup leaves the next setup its answer
+    FAIL a house's plant weighs its zones: its groups where stored, else its floors or its room  [[((ThermalParameters(room_thermal_mass=7.0, slab_thermal_mass=5.0, heat_loss_coefficient=0.15, house_heat_loss_scale=1.0, slab_heat_transfer=0.8, upper_floor_thermal_mass=3.0, lower_floor_thermal_mass=8.0, 
+    ok   a house of several groups has no fit of its own, and says so
+    
+    -- The pump's fault record (R11-OWNER-FAULT-TEXT)
+    FAIL R11-OWNER-SETUP-PROCESS-VIEW P1-a: every cell's plant is distinct and complete, each pipe a drawn edge (997 cells)  [{'no_valve/zones=False/wood=False/dhw=combi internal_coil/buffer=absent/valve=True': ['part diverter present=False, expected True'], 'no_valve/zones=False/wood=False/dhw=combi in
+    ok   R12-OWNER-PROCESS-FLOW-OVERHAUL D-2 Option B: diverter legs match non-two-tank and two_tank_4way (j_buf_mid / combined untagged return into heat_pump.in) (562 cells, 64 two-tank)
+    ok   R11-OWNER-SETUP-PROCESS-VIEW P1-a: the buffer's presence follows its four predicates at each edge
+    ok   R12-OWNER-COMBI-LAYERED: a separate tank with no exchanger answer reads coil, typical; a combi store has no answer
+    FAIL (g) the exchanger answer is refused with no hot-water tank, and accepted on a combi store modelled as two tanks  [{'no hot-water tank': ([], ServiceValidationError('The hot-water exchanger applies only to a separate hot-water tank')), 'the same call switches the tank off': ([], ServiceValidatio
+    ok   (g) a call that switches the separate tank on may answer its exchanger in the same write
+    ok   (g) null control: a save naming no exchanger writes no exchanger key; the plant reads the typical coil
+    FAIL an unrecognised stored exchanger reads as the typical coil; a combi store draws its exchanger
+    FAIL an unrecognised stored exchanger reads as the typical coil; a combi store draws its exchanger
+    
+    -- R11-ROOM-SOURCE-ROLE-SLOTS: room-source roles as setup slots
+    ok   room-source roles are setup slots exactly when the model reads them
+    FAIL each of the 192 setups: a schedule alone, stepped or run whole, is its row of a batch of nine, bit for bit  [192 [(2, 'none', None, False, False, False), (2, 'none', None, False, False, True), (2, 'none', None, False, True, False), (2, 'none', None, False, True, True), (2, 'none', 'separate', F
+    ok   groups lay the plant out: two tanks behind a valve, one without a wood tank, none without a valve, and a group around the valve keeps the wood tank from being its own store
+    Traceback (most recent call last):
+    File "./tests/features_surface.py", line 11081, in <module>
+    the last lines:
+    |   ok   the cause of a breach: a cap 0.02 kW under nameplate is nameplate
+    |   ok   the cause of a breach: a cap 0.03 kW under nameplate is a cap
+    |   ok   the cause of a breach: an Off step
+    |   ok   the cause of a breach: an Off step and the fuse
+    |   ok   the cause of a breach: a mode block outranks the cap under it
+    |   ok   null control: a held floor adds nothing under a binding cap
+    |   ok   a room exactly at its floor is not under it: the breach starts after that step
+    |   ok   a room under its floor from the first step is judged from the first step
+    |   ok   a cap that holds the tank under its requirement publishes the hot-water figure and its cause
+    |   ok   a figure the solve already published is not written twice
+    |   ok   a figure that is absent, or no number, is no breach; the hot-water one is not the room's
+    |   ok   a notice needs more than 0.5 K, names one known limit, and names none for none or several
+    |   ok   each cause has its notice, with both figures, in strings.json and all six languages
+    | 
+    | -- A stored record lacking a key its consumer indexes is skipped by it (#4480, #4482)
+    |   ok   #4480: a tile day row missing its day, sum or count is dropped alone, and the tile still publishes
+    |   ok   #4480: billed_total skips a stored receipt line without sek, or an empty one; a whole line is billed
+    |   ok   #4482: a draw record's load drops the rows starting after now_min and keeps the rest
+    |   ok   #4482: the accuracy load drops a map row ahead of the clock
+    | 
+    | -- R12-SEAM-entry-config: every reader of a parsed option agrees with EntryConfig (#4710)
+    |   ok   every reader of a parsed number reads what EntryConfig reads, a stored zero, None, text and list included (#4710)
+    |   ok   a stored hot water volume of 0 is no tank to the model, never the default tank
+    |   ok   a stored wood tank volume or nominal COP of 0 is its default, and a volume of 50 l itself (#4710)
+    | 
+    | -- the zone groups' physics: any number of zones on one exact step, and in the diagram (R12-NZONE-PHYSICS)
+    |   ok   32 rooms of 10 Wh/K joined at 5 kW/K: no coefficient of the step is negative, heat raises one node by another as it does the other by the one, and a house at the outdoor temperature stays there
+    |   ok   without heat no air and no slab leaves the envelope of the stores and the outdoor air
+    |   ok   the control: one explicit step of the same house leaves that envelope by thousands of kelvin
+    |   ok   the stores gain exactly the heat in less the loss: under 1e-12 kWh for 32 rooms in a row, and under 1e-10 with every room joined to every other, where the step's matrix is worse conditioned
+    |   ok   a group without a slab keeps its slab's place unmoved
+    |   ok   a 50 Wh/K room behind 0.5 kW/K climbs to its 45 °C flow and never past it; taken in one sub-step it passes 60 °C
+    |   ok   a circuit heats its slab or its air by its emitter, and draws at the curve or at the tank by its bypass
+    |   FAIL each of the 192 setups: a schedule alone, stepped or run whole, is its row of a batch of nine, bit for bit  [192 [(2, 'none', None, False, False, False), (2, 'none', None, False, False, True), (2, 'none', None, False, True, False), (2, 'none', None, False, True, True), (2, 'none', 'separate
+    |   ok   groups lay the plant out: two tanks behind a valve, one without a wood tank, none without a valve, and a group around the valve keeps the wood tank from being its own store
+    | Traceback (most recent call last):
+    |   File "./tests/features_surface.py", line 11081, in <module>
+    |     and abs(_nz_wood_kw - float(_nz_vs._wood_share_vec(np.array([31.0]), np.array([34.0]), _nz_curve, np.array([20.0]))[0]) * _nz_draw) < 1e-9 and _nz_wood_kw > 0.0
+    |                                 ^^^^^^^^^^^^^^^^^^^^^^
+    | AttributeError: module 'heatpump_optimizer.valve_store' has no attribute '_wood_share_vec'
 NOTE the plan names no closures, no coverage, no stress, no mutation: ask another record or GitHub for these
 REASON: GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/structure.py rc=1: FAIL recorded_at 1c4141bbcb26 is not an ancestor of origin/main;
+REASON: GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_surface.py rc=1: FAIL a group whose emitter takes no share gets no heat and stops no other group's  ["stopped: TypeError: _unvalved_flows() missing 1 required positional argument: 'dt'"]
 VERDICT: INCOMPLETE
