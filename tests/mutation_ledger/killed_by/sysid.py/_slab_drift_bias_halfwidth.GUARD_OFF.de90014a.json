@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/sysid.py:_slab_drift_bias_halfwidth GUARD_OFF de90014a",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    if not np.isfinite(cost3) or cost3 <= 0.0:",
+  "reason": "GUARD_OFF (`if False:`) killed by tests/guard_pins.py via mutant_run.py --copy-tree (SURVIVED NULL, KILLED sysid_de90014a_GUARD_OFF): with non-finite base cost3 (inf) and finite neighboring path_error, _lm_solve moves via _ridged's 1e12 fallback to finite cost4 and returns a non-zero half-width instead of 0.0."
+}
