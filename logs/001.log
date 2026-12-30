@@ -84,3 +84,74 @@ DHW anti-legionella cycle reached only 54.0 °C with its disinfection switch not
   ok   a cycle that waits for a cheap spell on a day at -8 C starts its run-up in time: from 50 C the store meets what every step of it asks, reaches 60 C and holds it
   ok   a cycle that waits for a cheap spell on a day at -8 C starts its run-up in time: from 45 C the store meets what every step of it asks, reaches 60 C and holds it
   ok   a plan whose cheapest steps open on an Off hour runs its due disinfection cycle where the whole hold fits: 60 C for three steps, asked of the store at no Off step, and the pump rests through the Off hour
+  ok   with a disinfection cycle due, every plan of a combi store keeps to the mode, the user's pins, the off windows and the pump's 6 kW, and lifts the store over the limit at no step the cycle may not run at
+  ok   a mode without hot water plans no cycle and claims none, pinned or not, and releases nothing; nor does an Off window release a step
+  ok   a manual plan holds a cycle's time only: beside the held slots where a stretch before its deadline fits, releasing none; else it takes the fewest of them, says so in released_dhw and reaches 60 C
+  ok   nor does heating pinned on hold a cycle back past its deadline, and beside it the cycle takes other steps
+  ok   no step of a combi store's plan asks a 6 kW pump for more than 6 kW, heating and hot water together: at one price, pinned on for both, with a least draw, and through a disinfection cycle
+  ok   nor a 5 kW pump for more than 5 kW over 300 l with one cheap night or 500 l with two cheap periods a day, where v11.2.0 asked for 7.27 and 8.41 kW (#4938)
+  ok   where every third step is Off no stretch holds a cycle: none is planned, none is claimed, and nothing goes over the user's limit; the timer still runs, so it stays due
+  ok   a cycle is placed where the pump may run for its whole hold: with steps 3 and 7 Off a hold of two more steps starts at 0 or 4 alone; a tank already hot may finish its hold at step 0; no such stretch, no start; null: a tank of its own, or no Off window, is asked as before
+  ok   the batch walks a combi store to the same limit as the scalar step, one zone, two and zone groups: over the user's only for small radiators in the cold
+  ok   cut_combi_dhw keeps power_schedule at 0.0 when space_blocked or power_caps <= 0 and clamps freed power to power_caps for modulating 3..6 kW and fixed-speed 4 kW pumps
+  ok   a combi store's plan that fills the store to its limit pays for no heat the full store refuses
+  ok   with no disinfection cycle due neither side of the pump charges a combi store over the user's limit, hot water that would coast through an idle step before a window included
+  ok   a walk taken up at the first step its plans change equals the whole walk to the bit, in one zone, two, two groups, with a cycle due and with the pump derated, for well under all the steps
+  ok   what every plan of a combi store ships through only takes heat away, and a second time changes nothing
+  ok   after it no step asks the pump for more than its 6 kW, no hot water runs where a pin or the mode allows none, no charge lifts the store over the limit but for a cycle, and none runs under the least draw
+  ok   the cap repair reads a combi store beside its hot water, so after that pass it finds nothing refused; null: without the draws the same plan reads as overfull
+  ok   at the steps a cycle asks a combi store over the limit heating is booked as hot water, since only a hot-water step is written the cycle's temperature; null: beside them heating stays heating
+  ok   the heat a full combi store refuses comes off the heating plan, at the steps it refuses it
+  ok   a cycle over the user's pins is counted by the pins its climb really takes: those it must charge through, its own step and its hold; a store still hot from the start takes none of a pin that lies between, and an Off window in the climb reaches back over a pin before it
+  ok   a store its heating drains faster than the pump can charge takes only the pins of the cycle's own steps: no climb is asked for that cannot arrive
+  ok   a slab piped straight to a combi store drinks its water: the user's limit does not bind that store; null: behind the valve it does. In both a kelvin at the top costs more than one at the bottom, at one ratio
+  ok   a combi store whose limit of 50 C lies under the 51.2 C that 45 C at the tap takes is charged to that and no further, and serves every window
+  ok   without a cycle a combi store stops, and the pump is asked to stop, at the user's limit or at what the tap minimum takes of the store where that is higher, never above 70 C or the pump's outlet; a cycle keeps its own temperature; null: a separate tank keeps the user's limit
+  ok   a disinfection cycle that comes due takes a combi store with a limit of 50 C to 60 C and holds it there for the 20 minutes that credit it, while the heating draws on it
+  ok   so does one that comes due in a combi store with a limit of 55 C, where the readiness before a window is capped under that limit
+  ok   where the tap takes more of a combi store than the user's limit the written set-point is that need rounded up onto the entity's step, inside its range, and a cycle never writes less than an ordinary step; null: the user's own limit is rounded down
+  ok   a hot-water charge holds a combi store at the cycle's 60 C beside the heating's own draw, neither under it nor over; null: with no cycle the everyday limit refuses as before, short of 55 C by the heating's draw
+  ok   a separate tank's charge reaches the cycle's 60 C beside a draw of 4 kW in the same step
+  ok   #4437: the coordinator's solve copy takes the away values over its learned target and margin
+  ok   #4437 null control: at home the same coordinator plans its learned target and margin
+  ok   a refused raise is walked back out of the reference track before the next slot is judged
+  ok   an unbanded solve copy is built, with no away values to lay over it
+  ok   a combi store filled to its limit in cheap hours and cooled a little before the window is ready: nothing is missed, with no room heat to hold it hot
+  ok   a combi store is asked before a window for no more than a full one keeps, its limit less what the pump's smallest charge adds; a readiness under that stands and 0.27 K short of it is priced, a window's floor stands, and a pump that can charge by any amount is asked for the limit
+  ok   a combi store whose limit lies under what the tap takes of it is asked before a window for that need, never for the limit
+  ok   null: a tank of its own is asked for its limit as before
+
+-- Ledgered survivors, dhw seam: the window grammar's edges, a stored draw of zero and the wood advice
+  ok   no spec and an empty one are no windows; an empty segment is skipped, touching windows join, a window to midnight is one
+  ok   each malformed spec is refused for its own reason, a triple in a list too; null: a pair is read
+  ok   a spec that is absent or empty names no weekdays; null: one with a day does
+  ok   a day name broken by a space is no day; null: a whole one is, and a range may hold spaces
+  ok   a window reaching past the day's end stops at 24:00
+  ok   a weekday past a short override list keeps the schedule; null: one with an override takes it
+  ok   a short override list still renders seven days
+  ok   an hour a rounding below midnight reads as 24:00 and is in the window ending there
+  ok   an interval over midnight counts the window after it, one of 30 h a day at most, and one of a nanohour none
+  ok   a window whose end is its start is measured round the clock
+  ok   and a draw at noon is booked to it; null: not to one that ended
+  ok   a stored window with no draw keeps its zero; null: a negative and an unreadable one are dropped
+  ok   a wood tank without a span has no charge; null: half of 60 K is 0.5
+  ok   a furnace efficiency of 10 and of 95 % prices wood; null: one past either does not
+  ok   wood at no price has none, and a priced one not ready counts no cheaper hour
+  ok   wood slots that are no list are refused as such; null: an empty list and one good slot are not
+  ok   a what-if takes a furnace at 10 and at 95 %; null: past either it does not
+  ok   a two-step plan ends its last wood step an hour on; null: one step has no length to add
+  ok   the night runs from 18:00 to before 06:00; it lights at the first of two equal best hours, and never for no gain
+  ok   a tank at 40 % needs no fire; null: one below does
+  ok   a full tank skips when tomorrow's pump is cheaper than wood; null: at 80 %, or when only today's is, it does not
+  ok   tomorrow's pump 0.05 cheaper skips nothing; null: 0.06 cheaper does
+  ok   a price past the last step time is not read
+
+-- D2-k3-14: a ceiling draw at the floor in force, or a store two samples contradict, is not the learned top
+  ok   D2-k3-14 seam (a): a store-only record and a window keyed to another range read the live configured minimum as the running floor; a 5.0 kW draw, a draw above the keyed window's floor and an unset minimum are not at it (null controls)
+  ok   D2-k3-14 seams (b), (c): a store its own samples contradict learns no top and books the configured 6.0 kW, reason contradicted; null controls keep the median, lapsed reads lapsed, and eleven samples read awaiting_probe
+  ok   D2-k3-14 domain: of twelve samples, two to six at the top refuse the store and seven or more learn the top; none or one learns the low draw, which a pump that small leaves too (the stated residue)
+  ok   D2-k3-14 residue: the low top is dropped by the second ordinary ceiling-written interval that overdraws it, not by one at it or by the first
+  ok   D2-k3-14 through the coordinator's cycle: a store-only record refuses an experiment draw at the live configured minimum, and stores a 5.0 kW one (null control)
+
+-- R12: the disinfection cycle is held to its end
+  ok   R12: closed loop, slow top, 1 K/h loss and space heating together: the cycle is confirmed within 1.5 h and the pump stays on hot water
