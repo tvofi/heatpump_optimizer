@@ -2731,8 +2731,6 @@ class WeatherSeries:
     dhw_alone: bool = False
     #: The heat the hot-water plan's charges leave in the buffer tank, kW (:func:`charge_below_kw`); ``None`` off.
     store_below_kw: np.ndarray | None = None
-    #: 1 where the space pump moves the water behind a valve, 0 where it stands; ``None``: never.
-    space_flow: np.ndarray | None = None
 
     @classmethod
     def from_horizon(cls, h: Any) -> "WeatherSeries":
@@ -2748,7 +2746,6 @@ class WeatherSeries:
             external_heat_kw=h.external_heat_kw,
             second_source=h.second_source,
             room_heat_kw=getattr(h, "room_heat_kw", None),
-            space_flow=getattr(h, "space_flow", None),
         )
 
 
@@ -3316,7 +3313,6 @@ class ThermalModel:
         room_heat_kw: tuple[float, float] | None = None,
         level_kw: float | None = None,
         limits: StepLimits | None = None, house: House | None = None,
-        space_flow: float = 1.0,
     ) -> ThermalState:
         """Simulate one time step (dispatches to single or two-zone).
 

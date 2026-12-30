@@ -15036,7 +15036,7 @@ def _r3_2z_parity(space_flow_val: float, ef: float, with_source: bool = False) -
     n = 4
     pw = np.full(n, 2.0)
     src = _p4_vs.SecondSource(capacity_kw=np.full(n, 3.0), design_spread_k=5.0) if with_source else None
-    w = _R3Weather(outdoor_temps=np.zeros(n), space_flow=np.full(n, space_flow_val), second_source=src)
+    w = _R3Weather(outdoor_temps=np.zeros(n), second_source=src)
     sc = m.simulate_trajectory(st, pw, w, dt_hours=0.25)
     bt = m.simulate_trajectory_batch(st, pw[None, :], w, dt_hours=0.25)
     buf_diff = float(np.max(np.abs(sc.buffer - bt["buffer"][0])))
