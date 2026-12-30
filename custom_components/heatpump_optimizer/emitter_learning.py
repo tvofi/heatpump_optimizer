@@ -1,8 +1,8 @@
 """Per-zone emitter strength learner driven by the store's heat balance and daily zone use.
 
-One dimensionless strength factor per zone (0.1 to 5.0 times its first value),
-for any number of zones and any mix of emitter kinds within a zone. Inside a
-mixed zone the entered proportions between kinds stay as configured.
+One dimensionless strength factor per zone (0.1 to 5.0 times its first value)
+for any number of single-kind zones; a zone with mixed emitter kinds stays at
+its nameplate.
 
 Source 1 (the store's energy balance) pins the house's total draw without
 reading room slopes, so 0.5 K room sensors suffice and other learners' room

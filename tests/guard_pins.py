@@ -17774,9 +17774,9 @@ def _r12_late_repairs_pins() -> dict[str, bool]:
     _src_cap = vs.SourceStep(12.0, None, 5.0)
     _parity_exact_ok = True
     for _cb in (_p_s100, _p_s300):
-        _ss, _rs = vs._step_series_lift([(4.3, 21.0)], 38.0, 50.0, 21.0, 6.0, 0.05, _cb, 0.25, _src_cap, 15.0)
+        _ss, _rs = vs._step_series_lift([(2.8, 21.0)], 38.0, 50.0, 21.0, 6.0, 0.05, _cb, 0.25, _src_cap, 15.0)
         _sb, _rb = vs._step_series_lift(
-            [(np.array([4.3, 4.3]), np.array([21.0, 21.0]))],
+            [(np.array([2.8, 2.8]), np.array([21.0, 21.0]))],
             np.array([38.0, 38.0]), np.array([50.0, 25.0]), np.array([21.0, 21.0]),
             np.array([6.0, 0.0]), np.array([0.05, 0.05]), _cb, 0.25, _src_cap, 15.0,
         )
@@ -17987,8 +17987,10 @@ def _r12_safety_s0_pins() -> dict[str, bool]:
     coord._current_state = ThermalState(room_temperature=20.0, slab_temperature=21.0, outdoor_temperature=0.0,
                                         buffer_tank_temperature=36.0, dhw_temperature=45.0)
     live_inp = coord.arbiter_inputs()
-    # Stale reading must NOT overwrite _current_state (kills .ok_value -> .value mutant)
+    # Stale readings must NOT overwrite _current_state (kills .ok_value/.ok -> .value mutants)
     hass_live.states._states["sensor.dhw"] = FakeState("59.0", attributes={"unit_of_measurement": "°C"}, last_updated=stale_t)
+    hass_live.states._states["sensor.in"] = FakeState("26.0", attributes={"unit_of_measurement": "°C"}, last_updated=stale_t)
+    hass_live.states._states["sensor.out"] = FakeState("-19.0", attributes={"unit_of_measurement": "°C"}, last_updated=stale_t)
     stale_inp = coord.arbiter_inputs()
     hass_live.states._states["sensor.dhw"] = FakeState("unavailable")
     null_inp = coord.arbiter_inputs()
@@ -18015,7 +18017,10 @@ def _r12_safety_s0_pins() -> dict[str, bool]:
         and abs(live_inp.state.buffer_tank_temperature - 41.0) < 1e-6
         and abs(live_inp.state.room_temperature - 21.4) < 1e-6
         and abs(live_inp.state.outdoor_temperature - (-7.5)) < 1e-6
-        and stale_inp.state is not None and abs(stale_inp.state.dhw_temperature - 45.0) < 1e-6
+        and stale_inp.state is not None
+        and abs(stale_inp.state.dhw_temperature - 45.0) < 1e-6
+        and abs(stale_inp.state.room_temperature - 20.0) < 1e-6
+        and abs(stale_inp.state.outdoor_temperature - 0.0) < 1e-6
         and null_inp.state is not None and abs(null_inp.state.dhw_temperature - 45.0) < 1e-6
         and cb_both.state is not None and abs(cb_both.state.dhw_temperature - 22.0) < 1e-6 and abs(cb_both.state.buffer_tank_temperature - 22.0) < 1e-6
         and cb_dhw_only.state is not None and abs(cb_dhw_only.state.dhw_temperature - 48.5) < 1e-6 and abs(cb_dhw_only.state.buffer_tank_temperature - 48.5) < 1e-6
