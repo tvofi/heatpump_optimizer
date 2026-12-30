@@ -6,10 +6,10 @@ main=5f85c2f1743fcf3e5db7ce83e10010721040c5d1
 tree=b811721390a188de171cc045ac4ceb5e776e0a92
 
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_plan.py rc=0 (1335 s, logs/000.log)
-GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_actuation.py: NOT RUN to its end yet: running for 3 min, last line: No weather forecast available — using current conditions. Predictive optimization will be limited.
-GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/setup_check.py: NOT RUN
-GOLDEN_MODE=drift GOLDEN_REF="$PINNED" node tests/md_tables.mjs: NOT RUN
-GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/cycle_lane.py: NOT RUN
+GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_actuation.py rc=0 (195 s, logs/001.log)
+GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/setup_check.py rc=0 (32 s, logs/002.log)
+GOLDEN_MODE=drift GOLDEN_REF="$PINNED" node tests/md_tables.mjs rc=0 (0 s, logs/003.log)
+GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/cycle_lane.py rc=0 (132 s, logs/004.log)
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/manual_plan.py: NOT RUN
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/debug_collect.py: NOT RUN
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/deployment_shape.py: NOT RUN
