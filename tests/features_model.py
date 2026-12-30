@@ -13441,7 +13441,7 @@ for _ls_k in range(720):
     if _ls_m.params.mixing_valve_mode == "none":
         _ls_tank[_ls_k] = float(_ls_b["buffer"][0, -1]) - 20.0 - (_ls_s.buffer_tank_temperature - 20.0) * (
             1.0 - 0.25 * _ls_m.params.buffer_tank_heat_loss_coefficient / _oe_vs.buffer_capacity(_ls_m.params))
-# A node is a sum of at most 20 products of figures under 60 with weights that add up to 1 or to a few K/kW, taken in another order: 20 * 60 * 2.2e-16 a rounding, 1e-11 for all of them.
+# Each node sums at most 20 products of figures under 60 with weights summing to ~1. Reordering costs ~20 * 60 * 2.2e-16 per step, well under 1e-11.
 R.check("a lone step is the batch's first step in 720 random houses: every circuit's heat, every zone's weather, the groups' slab by mass, the idle tank",
         _ls_seen == 720 and not _ls_off, f"{_ls_seen} {len(_ls_off)} {dict(list(_ls_off.items())[:4])}")
 R.check("without a valve the idle tank cools towards its room by its own loss, in every kind of house",
