@@ -1,0 +1,17 @@
+==========================================================================
+DRIFT BASELINE CACHE MISS (no entry for this key) -- capturing 5f85c2f1743fcf3e5db7ce83e10010721040c5d1 from scratch
+  key       261f9f84a436a16c90ff59dd4403de173a56b14aa232c8ddcde00e218b4864eb
+  entry     ~/.cache/heatpump_optimizer/drift-baseline/261f9f84a436a16c90ff59dd4403de173a56b14aa232c8ddcde00e218b4864eb.json
+    baseline_commit  b9ad83e2344c
+    baseline_tree    ce021f57a94a
+    cache_format     391552c099c1
+    driver_sha256    1ac4eb89e8b3
+    environment      6c0b911d7e89
+    interpreter      2c0d5a52c59a
+    mode             5cf7504d9781
+    numeric_probe    554d2f4cd907
+    numpy_build      706d9da04a53
+    packages         bfa001fc65da
+    platform         51b61d499a33
+    sensitive        541346c5f2b4
+==========================================================================

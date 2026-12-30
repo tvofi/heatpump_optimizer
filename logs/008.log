@@ -1,0 +1,400 @@
+  ok   R11-MUTPIN-optimizer 36d40b7b short outdoor series holds its last
+  ok   R11-MUTPIN-optimizer 40f9510e smoothed displace stays in its band
+  ok   R11-MUTPIN-optimizer 3b62d281 empty plan is the idle action
+  ok   R11-HOTFIX-nightly-2survivors 0ce0b9e4 buffer_cooling_rate_bounds never falls down to non-positive volume
+  ok   R11-HOTFIX-nightly-2survivors ea16c6a8 GuardState.throttled enforces 10.0 s minimum event spacing
+  ok   R12-SEAM-learners-sysid #4717 zero heat over 10 intervals returns COP_REFUSED_OBSERVED with scale and health untouched
+  ok   R12-SEAM-learners-sysid #4717 NaN heat returns COP_REFUSED_OBSERVED with scale and health untouched
+  ok   R12-SEAM-learners-sysid #4717 sub-threshold heat (observed COP 0.075) is refused
+  ok   R12-SEAM-learners-sysid #4717 boundary heat (observed COP exactly 0.1) is refused
+  ok   R12-SEAM-learners-sysid #4717 just above boundary (observed COP 0.11) is accepted
+  ok   R12-SEAM-learners-sysid #4717 healthy heat (observed COP 3.0) is accepted and reaches health watch
+Dropped 1 price row(s) exceeding 1000 per kWh (largest magnitude 5.5e+03)
+Dropped 1 price row(s) exceeding 1000 per kWh (largest magnitude 1.1e+301)
+Dropped 1 price row(s) exceeding 1000 per kWh (largest magnitude 1e+03)
+Dropped 1 price row(s) exceeding 1000 per kWh (largest magnitude 1e+03)
+Dropped 1 price row(s) exceeding 1000 per kWh (largest magnitude 1.5e+03)
+Dropped 1 price row(s) exceeding 1000 per kWh (largest magnitude 1.5e+03)
+Dropped 2 price row(s) exceeding 1000 per kWh (largest magnitude 7e+03)
+  ok   R12-SEAM-money-tariff coverage at window edges and across days
+  ok   R12-SEAM-money-tariff coverage by month and weekday
+  ok   R12-SEAM-money-tariff coverage across DST changes
+  ok   R12-SEAM-money-tariff interval fee by mode
+  ok   R12-SEAM-money-tariff interval fee to the second
+  ok   R12-SEAM-money-tariff scenario rows judged once
+  ok   R12-SEAM-money-tariff price plausibility bound
+  ok   R12-SEAM-money-tariff refused price rows and their warning
+  ok   R12-SEAM-money-tariff peak threshold and today's peak
+  ok   R12-SEAM-money-tariff logistic, row and tie-blend kernels
+  ok   R12-SEAM-money-tariff window thresholds on today
+  ok   R12-SEAM-money-tariff plateau-aware top-k
+  ok   R12-SEAM-money-tariff a descent's peak slopes under the highest window
+  ok   R12-SEAM-money-tariff the batched bisection reads no more than it must
+  ok   R12-SEAM-money-tariff smooth top-k batch dedup and k==m parity
+  ok   R12-SEAM-money-tariff capacity envelope guard
+Disinfection switch switch.d has been unreadable for 30 min; the optimizer can no longer turn it off, and it may still be on
+binary_sensor.f has reported a fault since 2026-10-25T02:50:00+02:00: the optimizer stops actuating the pump until it clears
+  ok   R12-SEAM-kernel-time accuracy replay/from_dict/_stored_promise
+  ok   R12-SEAM-kernel-time coordinator _stored_isoformat/_outage_reading/_immersion_dhw_margin
+  ok   R12-SEAM-kernel-time dhw_approach source_stamp/passed_minutes
+  ok   R12-SEAM-kernel-time disinfection release boundary
+  ok   R12-SEAM-kernel-time draw_range take_pass SEGMENT_MAX_MIN
+  ok   R12-SEAM-kernel-time duty_switch served_leg boundary
+  ok   R12-SEAM-kernel-time fault_hold holding boundary
+  ok   R12-SEAM-kernel-time heat_curve _age_s
+  ok   R12-SEAM-kernel-time plan_step covering_index DST/bounds
+  ok   R12-SEAM-kernel-time price_tiles take bounds
+  ok   R12-SEAM-kernel-time pump_arbiter _leased boundary
+  ok   R12-SEAM-kernel-time snapshots due boundary
+  ok   R12-SEAM-kernel-time supply_hold _ends_soon boundary
+  ok   R12-SEAM-kernel-time an entry holds until the next begins
+  ok   R12-SEAM-kernel-time an inner gap wider than its predecessor's span is still covered
+  ok   R12-SEAM-kernel-time the last entry's end is excluded, one predecessor's span on
+  ok   R12-SEAM-kernel-time a lone entry holds for the lone span
+  ok   R12-SEAM-kernel-time epoch seconds read the same
+  ok   R12-SEAM-kernel-time both ends of the UTC range are stored instants
+  ok   R12-SEAM-kernel-time past either end is none
+  ok   R12-SEAM-kernel-time a naive stamp kept naive is no range question
+  ok   R12-MUTATION scenario_offer switching the scenario on over a stored entity that is gone is refused
+  ok   R12-MUTATION scenario_offer control: a scenario already on keeps its stored entity
+  ok   R12-MUTATION scenario_offer an entity scenario with no entity asks for no state
+  ok   R12-MUTATION scenario_offer a flat scenario does not read the entity stored beside it
+  ok   R12-MUTATION scenario_offer control: an entity scenario reads its entity
+  ok   R12-MUTATION hot_water_gaps SHORTFALL_K dead band zeroes 0.04 and 0.05, keeps 0.06 and -5.0
+  ok   R12-MUTATION hot_water_gaps dead_band=0.0 keeps raw positive gaps
+  ok   R12-MUTATION hot_water_gaps breach cost sums positive gaps only and empty is zero
+  ok   R12-MUTATION pr4962 away._planned_fields returns away_until and away_band when return falls inside horizon
+  ok   R12-MUTATION pr4962 rooms.highest_target_c clamps thermostat target to top_c
+  ok   R12-MUTATION pr4962 pump_schedule.tank_stop ends exercising at exact EXERCISE_S boundary
+  ok   R12-MUTATION pr4962 off_restore.async_let_go restores armed stop switch on stop
+  ok   R12-MUTATION pr4962 off_restore.async_let_go returns early at exact let_go_by deadline
+  ok   R12-MUTATION pr4962 off_restore.async_let_go disarms user-switched-off hold on remove
+  ok   R12-BATCH-E-VALVE direct_limits sure clamp & dt floor
+  ok   R12-BATCH-E-VALVE valve_flow_set & _bent_curve
+  ok   R12-BATCH-E-VALVE single_valve_rates shift/source/shortfall & _coldest
+  ok   R12-BATCH-E-VALVE valve_hold_temperature, _two_zone_equilibrium, valve_top_equilibrium, settled_floors
+  ok   R12-BATCH-E-VALVE lift, two_zone delivery/batch, step/batch_excess & nzone_equilibrium
+  ok   R12-BATCH-E-VALVE valve_sample_owner, ValveCurveShift, shifted_flow_set, observe_valve_shift
+  ok   R12-BATCH-E-V5-A away.floor_drop_c
+  ok   R12-BATCH-E-V5-A config_flow emitter_fields & preset_save errors
+  ok   R12-BATCH-E-V5-A presets.setup_floors upper slab mass subtraction
+  ok   R12-BATCH-E-V5-A topology slot_labels, zone_places, zone_emitters, advisor_spread
+  ok   R12-BATCH-E-V5-A coordinator slab_view, event_memory, cop_watch, corrections, dhw_plan, floor_widening
+  ok   R12-BATCH-E-V5-A valve_store Part A tighten
+  ok   R12-BATCH-E-V5B emitters._raw_uas_and_bends e<=0 vs e>0
+  ok   R12-BATCH-E-V5B emitters.zone_conductances total_w<=0 with/without learned
+  ok   R12-BATCH-E-V5B emitters.still_fans returns empty under nzone_active
+  ok   R12-BATCH-E-V5B slab_seed._slab_circuit held and zone_temperatures guard
+  ok   R12-BATCH-E-V5B sysid._held_equilibrium clamps negative excess to BENT_MIN_K
+  ok   R12-BATCH-E-V5B sysid.slab_mode_one_state_identifiability no-slab bounds
+  ok   R12-BATCH-E-V5B zone_physics.nzone_substeps dominated by zone conductance ratio
+  ok   R12-BATCH-E-V5B zone_physics.step_legacy_two_zone lifted=0 leaves _step_source_kw==0
+  ok   R12-BATCH-E-V5B zone_solver.held_zones clamps negative need and splits shared circuit
+  ok   R12-BATCH-E-V5B emitter_learning.seed_scales valid bounds
+  ok   R12-BATCH-E-V5B emitter_learning._zone_unit_draw open_part<=0 returns zeros
+  ok   R12-BATCH-E-V5B emitter_learning.build_cycle_sample wood_surplus_k threshold
+  ok   R12-BATCH-E-V5B emitter_learning._carry_slabs clamps loss at 0 when outdoor>room
+  ok   R12-BATCH-E-V5B emitter_learning._commit_store_window keeps max excess_max
+  ok   R12-BATCH-E-V5B emitter_learning._commit_day no-op when no zone updated
+  ok   R12-BATCH-E-V5B emitter_learning._load_learner clamps negative counts and excess
+  ok   R12-BATCH-E-V5B emitter_learning.covariance empty A returns (0,0)
+  ok   R12-BATCH-E-V5B emitter_learning.output_at clamps var>=0 and adds exponent term
+  ok   R12-BATCH-E-V5B zone_learning._apply_replay_open learned/throttled boolop
+  ok   R12-BATCH-E-V5B zone_learning._apply_replay_open zone_water_moves c>0
+  ok   R12-BATCH-E-V5B zone_learning.replay_params evidence>0 counts as learned
+  ok   R12-BATCH-E-V5B zone_learning.emitter_under_quarter circuit_count<=1 and loss_kw<=1e-9
+  ok   R12-BATCH-E-V5B zone_learning._group_node_temp bounds
+  ok   R12-BATCH-E-V5B zone_learning._circuit_heat_kw slab is None and clamp>=0
+  ok   R12-BATCH-E-V5B zone_learning.quarter_zones no emitter_output returns input
+  ok   R12-BATCH-E-V5B thermal_learning.observe_valve_shift delegates
+  ok   R12-BATCH-E-V5B thermal_learning._async_learn_emitters no publish/save when empty
+  ok   R12-BATCH-E-V5B thermal_learning.async_learn_buffer skips throttling
+  ok   R12-BATCH-E-V5B thermal_learning._load_folds clears emitter_output when empty
+  ok   R12-BATCH-E-V5B thermal_learning._close_interval rejects too-short dt_h
+  ok   R12-BATCH-E-V5B thermal_learning._fold_cop refuses distorted
+  ok   R12-BATCH-E-V5B thermal_learning._observe_cop_health holds baseline while tripped
+  ok   R12-BATCH-E-V5B thermal_learning._fold_aperture disabled guard
+  ok   R12-BATCH-E-V5B thermal_learning.fold_flow_lift throttling guard
+  ok   R12-BATCH-E-V5B thermal_learning._space_interval rejects non-positive dt_h
+  ok   R12-BATCH-E-V5B thermal_learning._propagated_slab empty fields returns {}
+  ok   R12-BATCH-E-V6 optimizer settlement_tracks, thermostat_demand_single, emitter_need, deduct_room_heat
+  ok   R12-BATCH-E-V6 thermal_model nameplate, dual-slab trajectories/batch/dhw, stiffness, update_slab
+  ok   R12-BATCH-E-V6 emitter_learning from_dict clamps, empty covariance, diagnostics guards
+  ok   R12-BATCH-E-V6 emitters L644/L679 & zone_learning L425/L428/L442/L466
+  ok   R12-BATCH-E-V6 valve_store v6 tighten
+  ok   R12-BATCH-E emitters steepening array clamps <=0 and equals 1 at 30K
+  ok   R12-BATCH-E emitters steepening scalar clamps negative and respects bend
+  ok   R12-BATCH-E emitters bent identity at zero bend and scales with steepening
+  ok   R12-BATCH-E emitters steepest_slope zero bend and positive bend
+  ok   R12-BATCH-E emitters read_zone_emitters skips invalid, tracks unknown, drops non-positive size
+  ok   R12-BATCH-E emitters setup_heat_share bounded in (0, 1) and upper_heat_share fallback
+  ok   R12-BATCH-E emitters house_emitters, circuits, nameplate_ua, configured_loss, buffer_capacity
+  ok   R12-BATCH-E emitters slab helpers and opened_house
+  ok   R12-BATCH-E emitters evidence_stay and heat_shares
+  ok   R12-BATCH-E emitter_learning ZoneSpec has_slab, first_total, ua_fingerprint
+  ok   R12-BATCH-E emitter_learning solve_bounded empty, 1D clamped, 2D SPD, singular guard
+  ok   R12-BATCH-E emitter_learning zone_specs, exchange_matrix, prior_mats
+  ok   R12-BATCH-E emitter_learning seed_scales_from_evidence rejects invalid payloads
+  ok   R12-BATCH-E emitter_learning _zone_unit_draw closed valve and excess clamping
+  ok   R12-BATCH-E emitter_learning _cycle_stop_and_refused reasons
+  ok   R12-BATCH-E emitter_learning EmitterLearner observe, diagnostics, output_at, round-trip
+  ok   R12-BATCH-E valve_store valve_sample_owner separates drop, shift, and None
+  ok   R12-BATCH-E valve_store ValveCurveShift observe, freshness, and shifted_flow_set
+  ok   R12-BATCH-E valve_store cap_deferred_cost, less_heats, source_active, end_price
+  ok   R12-BATCH-E zone_learning clipped clamps bounds
+  ok   R12-BATCH-E zone_learning measurable dark, sunlit, low-delta, held
+  ok   R12-BATCH-E zone_learning fold_splits moves ratio upward when room cooled faster than predicted
+  ok   R12-BATCH-E zone_learning GroupWatch observe, close, over
+  ok   R12-BATCH-E zone_learning house_slab_c, carried, carry, stored/saved/swapped
+  ok   R12-BATCH-E-TB valve_store valve_sample_owner mixed, drop, shift, missing
+  ok   R12-BATCH-E-TB valve_store ValveCurveShift mode, margin, clamps, freshness, expiry
+  ok   R12-BATCH-E-TB valve_store shifted_flow_set array and scalar paths
+  ok   R12-BATCH-E-TB valve_store two_zone_flow_set bent vs linear and room_heat_kw
+  ok   R12-BATCH-E-TB valve_store shared_heat with and without excess_kw
+  ok   R12-BATCH-E-TB valve_store valve_two_zone_delivery returns bounded heats
+  ok   R12-BATCH-E-TB zone_learning replay_params preserves or scales zone emitters
+  ok   R12-BATCH-E-TB zone_learning zone_emitter_heat_kw None vs warm water
+  ok   R12-BATCH-E-TB zone_learning quarter_zones and separable_zones
+  ok   R12-BATCH-E-TB comfort_floor floor_series returns held, comfort, mold
+  ok   R12-BATCH-E-TB dhw_learning draw table empty vs populated
+  ok   R12-BATCH-E-TB entry_config two_zone_configured handles on and off
+  ok   R12-BATCH-E-TB presets emitter_answers handles non-two-zone
+  ok   R12-BATCH-E-TB topology emitter_kind helpers
+  ok   R12-BATCH-E-TB optimizer zone_caps drops room key
+  ok   R12-BATCH-E-TB away margin helper returns None without floor
+  ok   R12-BATCH-E-TB external_heat tank margin positive above hp_tank
+  ok   R12-BATCH-E-TL COP_CURVE_SHARE constant
+  ok   R12-BATCH-E-TL clamps buffer_cooling_rate and house_heat_loss_scale
+  ok   R12-BATCH-E-TL adopt_house, emitter_diagnostics, measured_heat_kw, observe_valve_shift
+  ok   R12-BATCH-E-TL _cop_reference unobserved vs observed DHW branch
+  ok   R12-BATCH-E-TL _watch_lift guards for DHW, disabled option, missing supply
+  ok   R12-BATCH-E-TL _space_interval guards missing opening and out-of-range dt
+  ok   R12-BATCH-E-TL _propagated_slab with no slab fields
+  ok   R12-BATCH-E-TL fold_flow_lift distorted and COP_CURVE_SHARE boundary
+  ok   R12-BATCH-E-TL _fold_aperture and track_comfort disabled guards
+  ok   R12-BATCH-E-TL _async_earn_basis None vs positive heat_kw
+  ok   R12-BATCH-E-TL _observe_cop_health handles tripped CUSUM
+  ok   R12-BATCH-E-TL async_learn_buffer no-op without valve
+  ok   R12-BATCH-E-TL _load_folds handles empty dict
+  ok   R12-BATCH-E-A emitters constants, read_zone_emitters, told_entries
+  ok   R12-BATCH-E-A emitters form, answered_emitters, lists_*_fan
+  ok   R12-BATCH-E-A emitters slabs, with_upper_slab, slab_estimates, circuit_nodes, read_fields, kept_slabs, upper_heat_share
+  ok   R12-BATCH-E-A emitters evidence_stay, _series_first, nzone_first_ua, _first_value
+  ok   R12-BATCH-E-A emitters circuits, moved, buffer_capacity, house_emitters, stiffness, zone_heat, conductances, still_fans
+  ok   R12-BATCH-E-A el core: constants, ZoneSpec.has_slab, solve_bounded
+  ok   R12-BATCH-E-A el core: zone_specs, seed_scales, _zone_unit_draw, _exchange_matrix
+  ok   R12-BATCH-E-A el core: vectors, outlet, stop_and_refused, build_cycle_sample
+  ok   R12-BATCH-E-A el core: _fade, _sync_specs, _open_parts, _carry_slabs, _step_units, _void_learner
+  ok   R12-BATCH-E-A el windows: _gate_reason exact boundaries
+  ok   R12-BATCH-E-A el windows: _record_state_residual & _update_window_excess
+  ok   R12-BATCH-E-A el windows: _step_store & _commit_store_window
+  ok   R12-BATCH-E-A el windows: _accumulate_day, _commit_day, _step_day, _drop_day
+  ok   R12-BATCH-E-A el windows: _update_reason & _observe_sample
+  ok   R12-BATCH-E-A el io: empty, _parse_matrices, _load_learner, seed_from_evidence
+  ok   R12-BATCH-E-A el io: covariance singular, rel_uncertainties clamps, output_at branches
+  ok   R12-BATCH-E-A el diag: _zone_diag_row & _diagnostics_view all branches
+  ok   R12-BATCH-E-TC zone_learning QUARTER_EMITTER_SHARE constant
+  ok   R12-BATCH-E-TC zone_learning emitter_under_quarter exact boundaries
+  ok   R12-BATCH-E-TC zone_learning _group_node_temp slab vs air and bounds
+  ok   R12-BATCH-E-TC zone_learning zone_emitter_heat_kw nzone, slab_fed_direct, clamping
+  ok   R12-BATCH-E-TC zone_learning quarter_zones filters when emitter_output set
+  ok   R12-BATCH-E-TC zone_learning replay_params nzone lengths and emitter_output
+  ok   R12-BATCH-E-TC valve_store shift constants
+  ok   R12-BATCH-E-TC valve_store flow_set bent, linear, room_heat, direct, floor clamp
+  ok   R12-BATCH-E-TC valve_store delivery starves on cold tank and serves on warm tank
+  ok   R12-BATCH-E-TC valve_store shared_heat routes excess_kw
+  ok   R12-BATCH-E-TC valve_store ValveCurveShift exact shift and expiry boundary
+  ok   R12-BATCH-E-TC thermal_learning _async_earn_basis exact basis values
+  ok   R12-BATCH-E-TC thermal_learning emitter_learner.count guard and _load_folds
+  ok   R12-BATCH-E-TC thermal_learning fold_flow_lift exact COP_CURVE_SHARE boundary
+  ok   R12-BATCH-E-D emitters: L506 rad e=0, L568 c_buf=1e-6, L617 alone tuple, L644 cancel, L679 nzone fan
+  ok   R12-BATCH-E-D el core: L158/163/164/169 solve_bounded, L196/226/244/246/255/265
+  ok   R12-BATCH-E-D el core: L318/357/370/372/391/405/457/458/459
+  ok   R12-BATCH-E-D el windows: L492/505/507/537/560/604/612/615/645/647/649
+  ok   R12-BATCH-E-D el io/diag: L706/716-720/741/742/752/819/845/851/853/854/855
+  ok   R12-BATCH-E-TAIL away.floor_drop_c None without setback
+  ok   R12-BATCH-E-TAIL comfort_floor.raised_floor returns clamped held, comfort, mold
+  ok   R12-BATCH-E-TAIL entry_config.two_zone_from_config OFF overrides field presence
+  ok   R12-BATCH-E-TAIL dhw_learning.quantile_window_targets filters zero/None and returns None when empty
+  ok   R12-BATCH-E-TAIL external_heat.wood_surplus_k None and exact margin
+  ok   R12-BATCH-E-TAIL presets.setup_floors guards and floor mass subtraction
+  ok   R12-BATCH-E-TAIL zone_learning.zone_emitter_heat_kw clamping and quarter_zones empty output
+  ok   R12-4952 env_drift: may-drift fuse_guard accepts presence-only power_cap_breach_causes
+  ok   R12-4952 env_drift: may-drift accepts presence-only dhw_floor_breach_{c,causes}
+  ok   R12-4952 env_drift null control: non-may-drift refuses presence-only breach fields
+  ok   R12-4952 env_drift null control: may-drift refuses non-breach presence diff
+  ok   R12-4952 env_drift null control: may-drift refuses type change on breach field
+  ok   R12-4952 tariff: logistic weights finite at +-1e5 and monotone
+  ok   R12-4952 tariff: checked_bracket rejects +-2e-6 boundary and accepts +-3e-6
+  ok   R12-4952 tariff: smooth_topk_sum_batch matches top-2 sums
+  ok   R12-4952 tariff: descent_topk_sum k=1 uses _DESCENT_MAX_TAU=0.03 and k=2 falls back
+  ok   R12-4952 tariff: descent_topk_sum_batch handles m=0, zero, m=1, tiny peak and wide gap
+  ok   R12-4952 lockstep: PAUSE_S, MAX_BATCH_ROWS, and unstarted lane stop exact
+  ok   R12-4952 lockstep: chunking keeps 97 together and splits 98
+  ok   R12-4952 lockstep: run_together returns Exception and re-raises BaseException
+  ok   R12-4952 lockstep: batch_scores dedups, hits memo, scalar for 1, batch for >1
+  ok   R12-4952 lockstep: ranked_starts sorts, falls back on error, raises on all-nan
+  ok   R12-4952 lockstep: run_in_order sleeps only multi-part and reruns overtaken lane
+  ok   R12-4952 lockstep: evaluations_in_order, _turned, run_sequentially exact
+  ok   R12-4952 cop_law.derated_cop exact scalar/array floor
+  ok   R12-4952 published_plan plain_types, _resolved_windows, dhw_plan_info
+  ok   R12-4952 batchmath.rounded_hinge width=0 exact and width>0 smooth
+  ok   R12-4952 coordinator _sim_coldest, _space_demand_kw, _fold_flow_lift
+  ok   R12-4952 mixing_valve flow_setpoint boundaries & audit_target combi notice
+  ok   R12-4952 pump_schedule floor_rails & space_pump_should_run boundary
+  ok   R12-4952 away delivered_floors_c, _widened, _solve_fields
+  ok   R12-4952 comfort_floor BAND_GAP_C=0.5 and raised_floor clamps to high-0.5
+  ok   R12-4952 heat_price.tank_span_per_cop antisymmetric and positive
+  ok   R12-4952 inputs.room_temperature_c climate vs sensor
+  ok   R12-4952 manual_plan.judge_now PIN_OFF strict < floor boundary
+  ok   R12-4952 plan_rows._memo_rows caches per horizon and returns fresh list
+  ok   R12-4952 zone_physics.WalkTrail.taken_up copies unchanged prefix
+  ok   R12-4952 fd_gradient.run_once unwraps partial args into memo key
+  ok   R12-4952 ledger.REFERENCE_BASIS == 6
+  ok   R12-4952 price_tiles.specs shifts targets and adds zone_shift_c only with zones
+  ok   R12-4952 early_cutoff: thermometer, threshold, planned_room, _other_zone_cold, arm, on_room_event
+  ok   R12-4952 room_source: _zone_weights, _residual_weight, interval_kw, fold_coefficient
+  ok   R12-4952 rooms: resolve, floor_limits, _lift_series
+  ok   R12-4952 slot_drivers: zone_scores, score_groups, away_floor_drops
+  ok   R12-4952 valve_store: tank_charge_rate clamps stop and dt floor
+  ok   R12-4952 valve_store: limits_at & direct_limits valid
+  ok   R12-4952 valve_store: valve_flow_set direct vs mixed differs
+  ok   R12-4952 valve_store: tank_bounded_draw clamps tiny dt
+  ok   R12-4952 valve_store: settled_floors converges valved and direct
+  ok   R12-4952 valve_store: step_two_zone_excess zero below sure and positive above
+  ok   R12-4952 valve_store: _settled_groups unvalved and valved top-capped
+  ok   R12-4952 dhw_charges: PlanLimits.of, beside, asked, hold_steps, off_for_a_cycle
+  ok   R12-4952 dhw_charges: combi_initial_state & walk_to_shortfall boundary
+  ok   R12-4952 dhw_charges: cut_combi_dhw & combi_shortfall_steps
+  ok   R12-4952 dhw_planner: _ready_when_full, legionella, window_floors, _StoreProgram, min_cost
+  ok   R12-4952 thermal_model: topology properties nzone_active, two_floors, several_zones
+  ok   R12-4952 thermal_model: combi limits pump_heat_stop_c, buffer_store_max_c, dhw_everyday_max_c
+  ok   R12-4952 thermal_model: floored cop_nominal and emitter_design_delta_t
+  ok   R12-4952 thermal_model: dhw_step_target_c cycle, grid, lifted combi max
+  ok   R12-4952 thermal_model: charge_reads, _combi_flux_beside, combi_dhw_net/space_net
+  ok   R12-4952 thermal_model: partload_factor scalar/0d/1d exact clamps
+  ok   R12-4952 thermal_model: dhw_cap_per_cop_kw scalar, StepEnd, outlet taper
+  ok   R12-4952 thermal_model: simulate_dhw_step, _batch_cop, trajectory_batch wood, with_dhw combi
+  ok   R12-4952 zone_solver: schedule_targets, widened_floor, _band_edges, own_figures
+  ok   R12-4952 zone_solver: _entries, _band, zone_configs, zone_mold_floors, zone_away_drops
+  ok   R12-4952 zone_solver: zone_table, zone_state, zone_room_heat, _exchange_kw
+  ok   R12-4952 zone_solver: comfort_terms, stored_heat_kwh, named_tracks, zone_caps
+  ok   R12-4952 zone_solver: demand, shortfall, held_zones, steady_loss, ua_mean, binding
+  ok   R12-4952 optimizer: constants exact
+  ok   R12-4952 optimizer: _at_exo & _store_short 1d/2d
+  ok   R12-4952 optimizer: _baseline_target, _first_step_weather, _horizon_weather
+  ok   R12-4952 optimizer: _unit_stride_minimize converges to interior optimum
+  ok   R12-4952 optimizer: _better_arrived & _refused_kwh
+  ok   R12-4952 optimizer: held states, _emitter_need, _thermostat_demand, slab_settlement_cap
+  ok   R12-4952 optimizer: _settlement_schedule, _judged, _terminal_row_cost
+  ok   R12-4952 optimizer: comfort, deferred, stored, cycle, caps, continuation, start_anchor
+  ok   R12-4952 optimizer: breach report, _solve_space, cap repair, self_priced_descent, 4-step combi & nzone solves
+  ok   R12-4952 tighten cop_law int/float/mixed
+  ok   R12-4952 tighten dhw_charges L506, L611, L615, L637, L643
+  ok   R12-4952 tighten dhw_planner L520, L714, L735, L780, L783, L805, L1100, L1429, L1442
+  ok   R12-4952 tighten early_cutoff L191, fd_gradient L37, lockstep L205/242
+  ok   R12-4952 tighten room_source L368, rooms L416, slot_drivers L207
+  ok   R12-4952 tighten tariff L860, L862
+  ok   R12-4952 tighten thermal_model L792, 1949, 2268, 2341, 2376, 2591, 2597, 3393, 3984
+  ok   R12-4952 tighten valve_store L534, L559, L1331
+  ok   R12-4952 tighten zone_solver L91, 125, 127, 169, 186, 187, 191, 240, 417, 423, 461
+  ok   R12-4952 tighten optimizer L975, 1048, 1084, 1085, 1095, 1312, 1384
+  ok   R12-4952 tighten optimizer L1682, 1689, 1691, 1708 continuation & group
+  ok   R12-4952 tighten optimizer L1920, 1938, 1948, 1954, 1959, 1972 _combi_flux_exchange
+  ok   R12-4952 tighten optimizer L2105, 2159, 2179, 2219, 2236, 2237, 2291
+  ok   R12-4952 tighten optimizer L4348, 4350, 5443
+  ok   R12-4952 tighten optimizer L6194, 6198, 6205, 6431, 6437 tank-only deferred & stored
+  ok   R12-4952 small: heat_price, early_cutoff, room_source, slot_drivers
+  ok   R12-4952 zone_solver: L128 holiday clamp, L152 shift, L239 away_drops
+  ok   R12-4952 zone_solver: L421/422 zone_caps, L458/461 demand, L488 shortfall
+  ok   R12-4952 thermal_model: L706/715/1957/2205/2226/2267/2268/2380/2393/2601
+  ok   R12-4952 valve_store: L215x2 tank_charge_rate, L534x2 feeds, L566 held_at
+  ok   R12-4952 tariff: L860x3 & L862 _checked_bracket clamps and flat denominator
+  ok   R12-4952 dhw_charges: L294/503/611/620/624
+  ok   R12-4952 dhw_charges: L645/648/651 combi_shortfall_steps
+  ok   R12-4952 dhw_planner: L586/641/717/735/787/886/1100/1426/1442
+  ok   R12-4952 optimizer: L972/4350/5898/5909/5919 combi solve
+  ok   R12-4952 optimizer: L1085/1097 held_state, L1382/1384 unit_stride
+  ok   R12-4952 optimizer: L1689/1718/1778 continuation & batch_scorer
+  ok   R12-4952 optimizer: L2010/2158/2161/2172/2222/2237/2291/2310
+  ok   R12-4952 optimizer: L3630/3897/4174/6198/6209/6435/1952/1959
+  ok   blas_threads _matches_target filters target libraries
+  ok   blas_threads _linux_loaded_libraries parses /proc/self/maps strictly
+  ok   blas_threads _darwin_loaded_libraries parses dyld image names strictly
+  ok   blas_threads _loaded_libraries dispatches by platform
+  ok   blas_threads _bind_handle returns None when no symbols match
+  ok   blas_threads _discover_handles keeps only bound handles
+  ok   blas_threads limit clamps to >=1, skips equal, restores on exit/exception
+  ok   valve_flow_set two-zone indirect applies room_heat_kw
+  ok   r12-4951-r9 duty_switch _step_fresh bounds
+  ok   r12-4951-r9 duty_switch _update_run_open hold_at & normal
+  ok   r12-4951-r9 pump_arbiter _effective override returns inp
+  ok   r12-sd work.py meter/unspent/ran/affords/repair/cap/descents/options/cur
+  ok   r12-sd work.py Pace/stored_pace/budget/after_solve/after_timeout
+  ok   r12-sd work.py refusal/reserve_k/shortened
+  ok   r12-sd issues.py note_shortened
+  ok   r12-sd boost.py keep_pace/restore_pace
+  ok   r12-sd worker_pipe.py broken
+  ok   r12-sd solve_gate.py end_solve/paced/solve_failed
+  ok   r12-sd dhw_charges.py hold_to_the_hour constants
+  ok   r12-sd solve_pipeline.py rerun & keep_pace
+  ok   r12-sd-tight work constants & descents fit
+  ok   r12-sd-tight work _fits boundaries
+  ok   r12-sd-tight work budget refused & clamps
+  ok   r12-sd-tight work refusal off_steps/low_pump/flat/slab/band/dhw/day
+  ok   r12-sd-tight boost keep_pace skips zero-kill change
+  ok   r12-sd-tight solve_gate _refusal returns reason
+  ok   r12-sd-tight solve_pipeline suppresses rerun on fixed mode
+  ok   r12-sd-final work 202/255/269/287/292/294
+  ok   r12-sd-final work day_refusal 307/309/312/313/316/317/324
+  ok   r12-sd-final dhw_charges hold_to_the_hour edges
+  ok   r12-sd-final solve_pipeline rerun runs when not superseded
+  ok   r12-sd-final optimizer _repair_throttled_buffer_caps obeys affords_repair
+  ok   r12-sd-final coordinator worker_stopping
+  ok   r12-sd-zero work 202 min(_paced)
+  ok   r12-sd-zero work 269 slab_mass/transfer > 0
+  ok   r12-sd-zero work 287 exact reserve_k == band
+  ok   r12-sd-zero work 292 exact drawn == cap
+  ok   r12-sd-zero work 307 negative lost_kw clamped
+  ok   r12-sd-zero work 317 exact need/ask threshold
+  ok   r12-sd-zero dhw_charges 756/757/761/763/764
+  ok   r12-sd-17 work 269 slab_mass/transfer strict compare
+  ok   r12-sd-17 work 317 exact ask=5.0 boundary
+  ok   r12-sd-17 dhw_charges 692 ship_charges clamps need
+  ok   r12-sd-17 dhw_charges 756/757/761/763/764 exact boundaries
+  ok   r12-sd-17 optimizer 2314 _played_plan walked iff whole
+  ok   r12-sd-17 coordinator 1460 transport raises broken
+  ok   r12-sd-17 coordinator 1650 worker_stopping skips fallback
+  ok   r12-sd-12 work 269 exact reserve_k value
+  ok   r12-sd-12 work 317 exact need=8.0
+  ok   r12-sd-12 dhw_charges 761 & 764 exact boundaries
+  ok   r12-sd-exact4 work 317 ask == 5.0 exact
+  ok   r12-sd-exact4 dhw_charges 761 room == trial kept
+  ok   r12-sd-exact4 dhw_charges 764 left == short + 1e-3 accepted
+  ok   r12-sd-last8 work 269 slab_mass/transfer > 0 excludes zero
+  ok   r12-sd-last8 dhw_charges 764 sum(left) == sum(short) - 1e-3 rejected
+  ok   hacs-14201 _worker_env omits <config>/tests when PYTHONPATH unset
+  ok   hacs-14201 _worker_env preserves caller PYTHONPATH (null control)
+  ok   qag7 setup_check format_figure precision boundaries
+  ok   qag7 zone_groups _read_actuation_slot guards and exact bounds
+  ok   qag7 wood_fuel _sane_fuel price and efficiency boundaries
+  ok   qag7 valve_store wood_valve_position r2/v3 boundaries
+  ok   qag7 heat_energy unplanned_charge guards and paths
+  ok   r12-sd-be slab_seed 146 unread reading clears notice
+  ok   r12-sd-be valve_store 933 drawn==bounded & drawn>0.0 mask
+No heating plan 15 minutes after the start; the first optimization is still running
+  ok   r12-mg3 batchmath.rounded_hinge scalar & array
+  ok   r12-mg3 issues.async_warn_unplanned
+  ok   r12-mg3 solve_gate Turn/what_if_time/took/tile_status
+  ok   r12-mg3 price_tiles due/_shift_away_band/view
+  ok   r12-mg3 whatif dhw_windows/reference_cost/_live_key
+  ok   r12-i2-over-batche topology _zone_places mixed-floor len > 1
+  ok   r12-i2-over-batche slab_seed judge raises implausible issue
+  ok   r12-i2-over-batche valve_store _step_series_lift hot-zone clamp
+  ok   r12-i2-over-batche away _planned_fields zones and away_band
+  ok   r12-i2-over-batche dhw_charges _StoreProgram.plan yields GIL
+  ok   r12-prefull worker_pipe timeout/eof/readline/retry
+  ok   r12-prefull zone_physics step_single_direct slab & noslab
+  ok   r12-prefull config_flow legionella <= setpoint returns None
+
+ALL 1029 GUARD PIN CHECKS PASSED
