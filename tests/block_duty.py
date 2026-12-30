@@ -19,7 +19,7 @@ from types import SimpleNamespace
 sys.path.insert(0, "tests")
 sys.path.insert(0, "custom_components")
 
-from harness import EndedTask, FakeEntry, FakeHass, FakeState, Results  # noqa: E402
+from harness import SEPARATE_TANK, EndedTask, FakeEntry, FakeHass, FakeState, Results  # noqa: E402
 from heatpump_optimizer import boost as boost_mod  # noqa: E402
 from heatpump_optimizer import duty_ledger  # noqa: E402
 from heatpump_optimizer import entity as entity_mod  # noqa: E402
@@ -1822,7 +1822,7 @@ def hysteresis_checks() -> None:
         at = datetime(2026, 1, 10, 6, 0, tzinfo=UTC)
         return arb._flow_target(SimpleNamespace(
             mode="auto", config=full, hass=FakeHass(states), state=state, thermal=SimpleNamespace(params=None),
-            params=SimpleNamespace(min_electrical_power=1.5, max_electrical_power=5.5, combi_heat_stop_c=None),
+            params=SimpleNamespace(min_electrical_power=1.5, max_electrical_power=5.5, **SEPARATE_TANK),
             plan=SimpleNamespace(timestamps=[at], power_schedule=[1.5]), action=None,
         ), "space", at)
 
