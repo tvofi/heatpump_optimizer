@@ -48,3 +48,7 @@
   the group before anything is read or written. `set-stage`, `append-group`,
   `set-resume` and `mark-carry` stay directly callable. Setting the variable by
   hand forges the lane and is out of scope.
+
+## The done check at the push
+
+Every write of a roster from round 13 on re-derives each `done` stage (`roster_lib.derive_done`) before the commit: an unproven one is written `carries-open` and printed with its reason. A shallow clone refuses the write instead.

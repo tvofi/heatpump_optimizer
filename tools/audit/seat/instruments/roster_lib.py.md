@@ -14,3 +14,7 @@
   raises `RosterNotFound`, never a fallback to another round's.
   `brief-lines <roster-ref> <branch>` prints the live consumers and the `enumeration` command
   a fixer's brief and `prepr.sh` show (`consumers_of`, `brief_lines`).
+
+## Derived "done" (rosters from round 13)
+
+A group reads done only if it has a carry and every carry is marked `[implemented: <sha>]` with a commit on `origin/main` that touches one of the group's `files`. Otherwise `show_roster` and `load_roster_file` return `carries-open`. A moved, dismissed or unmarked carry, a sha a batch merge re-cut, and a group with no carry all read open: none names a commit on main. For a re-cut sha, drop the carry, append it again and mark it with the sha on main. A batch merge on main's first-parent line keeps the branch's own commits on main. `done_why` gives the reason.

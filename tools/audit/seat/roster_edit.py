@@ -1461,6 +1461,13 @@ def write_roster(checkout, ref, branch, worktree, roster_path, msg, push,
         before = json.loads(base_text)
         if not edit(roster, rel):
             return 0
+        reopened = roster_lib.derive_done(roster, str(checkout), rel)
+        if reopened and run(["git", "-C", str(checkout), "rev-parse",
+                             "--is-shallow-repository"]).strip() == "true":
+            raise Refuse("a shallow clone cannot show which commits are on main "
+                         "(git fetch --unshallow origin); nothing written")
+        for gid, why in reopened:
+            print(f"{gid}: not done, written carries-open: {why}")
         why = triage_refusal(added_texts(before, roster),
                              ruling_reader(worktree, checkout))
         if why:
@@ -2020,6 +2027,18 @@ def _self_test() -> int:
                         + (["--push"] if push else []))
         except SystemExit as e:
             return e.code  # argparse refuses (unknown op/field) as SystemExit
+
+    # DERIVED DONE at the push: with the marks' first round lowered to this
+    # fixture's, a `done` no carry proves is written carries-open.
+    first, roster_lib.DERIVED_DONE_ROUND = roster_lib.DERIVED_DONE_ROUND, 9
+    try:
+        rc = edit("set-stage", "R9-B", "done", branch="edit-derived", wt="wt-derived")
+        pushed = json.loads(run(["git", "-C", str(origin), "show", f"edit-derived:{FIXTURE_ROSTER}"]))
+    finally:
+        roster_lib.DERIVED_DONE_ROUND = first
+    got = {g["group"]: g["resume"]["stage"] for g in pushed["groups"]}
+    check("a pushed `done` with no commit on main is written carries-open",
+          rc == 0 and got["R9-B"] == "carries-open", (rc, got))
 
     def sysrc(call):
         """The exit code of a call that may refuse through argparse's
