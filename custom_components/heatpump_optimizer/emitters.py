@@ -18,12 +18,13 @@ from __future__ import annotations
 import math
 from collections.abc import Mapping, Sequence
 from dataclasses import replace
-from typing import TYPE_CHECKING, Any, Literal, NamedTuple
+from typing import TYPE_CHECKING, Any, Final, Literal, NamedTuple
 
 import numpy as np
 
 from . import mixing_valve
 from .const import (
+    CONF_HOUSE_FLOW_METER_ENTITY, CONF_SPACE_PUMP_ENTITY,
     CONF_LOWER_EMITTER, CONF_LOWER_FAN_ENTITY, CONF_MIXING_VALVE_MODE, CONF_UPPER_EMITTER,
     CONF_UPPER_FAN_ENTITY, CONF_ZONE_EMITTERS, EMITTER_FAN_CONVECTORS, EMITTER_FLOOR as EMITTER_FLOOR, EMITTER_RADIATORS as EMITTER_RADIATORS, finite_float,
 )
@@ -725,3 +726,29 @@ def emitter_setup(config: Mapping[str, Any], parsed: EntryConfig, two_zone: bool
         and parsed.mixing_valve_write_target_kind == mixing_valve.WRITE_TARGET_FLOW
         and not mixing_valve.flow_needs_two_zone(parsed.mixing_valve_write_target_kind, two_zone),
     }
+
+
+#: Minimum house-loop flow counted as moving water, kg/s (matches ``flow_meter.MIN_RUN_FLOW_KG_S``).
+LOOP_MIN_FLOW_KG_S: Final = 0.02
+
+
+def loop_stopped(reader: Any) -> bool:
+    """Whether the space loop reads stopped now (#4239, note 2; #5016).
+
+    True when the space circulation pump reads off or the house circuit flow
+    meter reads below :data:`LOOP_MIN_FLOW_KG_S`; unreadable entities say nothing.
+    """
+    read_bool = getattr(reader, "read_bool", None)
+    if read_bool is not None:
+        pump = read_bool(CONF_SPACE_PUMP_ENTITY)
+        if pump.ok and pump.flag is False:
+            return True
+    read_flow = getattr(reader, "read_flow_kg_s", None) or getattr(reader, "read", None)
+    if read_flow is None:
+        return False
+    try:
+        flow = read_flow(CONF_HOUSE_FLOW_METER_ENTITY)
+    except KeyError:
+        return False
+    val = getattr(flow, "ok_value", getattr(flow, "value", None))
+    return bool(flow.ok and val is not None and val < LOOP_MIN_FLOW_KG_S)

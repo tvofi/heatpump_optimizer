@@ -17,9 +17,9 @@ from datetime import datetime
 from typing import TYPE_CHECKING, Any, Final
 
 from . import presets
-from .const import CONF_SPACE_PUMP_ENTITY, finite_float
+from .const import finite_float
 from .drift import stored_instant, utc_elapsed_seconds
-from .emitters import Slab, slabs
+from .emitters import Slab, loop_stopped as loop_stopped, slabs
 from .freq_control import defrost_interval
 
 if TYPE_CHECKING:
@@ -86,18 +86,6 @@ def hot_water_run(signals: Any) -> bool:
     """
     mode = signals.mode
     return bool(signals.mode_observed and mode.dhw and not mode.space_heat)
-
-
-def loop_stopped(reader: Any) -> bool:
-    """Whether the space circulation pump reads off now (#4239, note 2).
-
-    Behind a hydraulic separator that pump stops while the heat pump idles,
-    and the return probe then reads standing pipe water. Only a usable ``off``
-    counts: no pump mapped, or no usable state, says nothing.
-    """
-    pump = reader.read_bool(CONF_SPACE_PUMP_ENTITY)
-    return bool(pump.ok and pump.flag is False)
-
 
 def set_aside(signals: Any, stopped: bool = False) -> str | None:
     """Why no reading taken now is the loop's own, or ``None`` when it is."""

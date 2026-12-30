@@ -4268,7 +4268,8 @@ check("the hand-scheduled reason has a label",
   // match its fragments rather than the whole sentence.
   check("the wood box admits the single-tank abstraction",
     /modelled as wood heat into the/.test(setupPage) &&
-    /buffer \(with a valve\) or slab/.test(setupPage) &&
+    /buffer \(with a valve\)/.test(setupPage) &&
+    /heating circuits/.test(setupPage) &&
     /\(without one\)/.test(setupPage));
   {
     // Issue #40, stage 5: with the two-tank model active the drawing is of
@@ -4320,7 +4321,7 @@ check("the hand-scheduled reason has a label",
       !/Wood mixing valve/.test(ttPage),
       "with two modelled stores 'buffer tank' no longer says which one");
     check("and drops the single-tank caption, which is no longer true",
-      !/modelled as heat into the/.test(ttPage),
+      !/modelled as wood heat into the/.test(ttPage),
       "the box is the physics now, so the abstraction note would lie");
     // Each box is its own <g>, so ask which box the row landed in rather
     // than whether the page mentions it anywhere.
@@ -14794,6 +14795,25 @@ check("without an indoor reading the corner now label is absent",
             && went.length === 1 && went[0][0] === wantUrl && /\.json$/.test(went[0][1] || ""),
             JSON.stringify({ signCalls, fetched, went }));
         }
+        // Non-admin user: auth/sign_path still signs for any user, but /api/diagnostics returns 401;
+        // card must open the integration page instead of handing a signed 401 URL to the browser (#4992 F1).
+        went.length = 0;
+        const naSigned = [], naFetched = [];
+        const dgNa = mkHealth(healthStates());
+        dgNa.c.hass = { ...dgNa.c.hass,
+          user: { is_admin: false },
+          callWS: async (msg) => {
+            if (msg.type === "auth/sign_path") { naSigned.push(msg.path); return { path: `${msg.path}?authSig=tok` }; }
+            return callWS(msg);
+          },
+          hassUrl: (p) => `https://ha.local${p}`,
+          fetchWithAuth: async (path) => { naFetched.push(path); return { ok: false, status: 401, blob: async () => "" }; } };
+        await pressAct(dgNa, "diagnostics");
+        await tick();
+        check("UX-HEALTH G: non-admin diagnostics click opens entry page even when auth/sign_path would sign (401)",
+          naSigned.length === 0 && naFetched.length === 0
+          && went.length === 1 && went[0][0] === fn("haLink")("options", ENTRY_ID) && !went[0][1],
+          JSON.stringify({ naSigned, naFetched, went }));
         // Fallback when auth/sign_path throws or returns no path: fetchWithAuth -> blob:.
         for (const [status, ok, signMode] of [[200, true, "none"], [200, true, "throw"], [403, false, "none"]]) {
           went.length = 0;
