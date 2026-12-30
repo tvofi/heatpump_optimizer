@@ -5,7 +5,7 @@ target=a5b4956115a9a399e00bf0a157b2f22779569653
 main=5f85c2f1743fcf3e5db7ce83e10010721040c5d1
 tree=b811721390a188de171cc045ac4ceb5e776e0a92
 
-coverage (the coverage job's measuring step): NOT RUN to its end yet: running for 40 min, last line: ran tests/structure.py exit=2 wall=92s
+coverage (the coverage job's measuring step): NOT RUN to its end yet: running for 43 min, last line: ran tests/cycle_lane.py exit=0 wall=295s
 coverage-ratchet: NOT RUN
 
 tests/features_model.py exit=1 inside coverage (the coverage job's measuring step), logs/000-features-model.log
