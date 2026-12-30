@@ -5,7 +5,7 @@ target=820242c65bb0f6e8631a0d9b985768e3d2442776
 main=5f85c2f1743fcf3e5db7ce83e10010721040c5d1
 tree=541474eda5339147295584fd79615d2a54bb2380
 
-coverage (the coverage job's measuring step): NOT RUN to its end yet: running for 15 min, last line: ran tests/debug_collect.py exit=0 wall=3s
+coverage (the coverage job's measuring step): NOT RUN to its end yet: running for 18 min, last line: ran tests/frontend.py exit=0 wall=0s
 coverage-ratchet: NOT RUN
 
 tests/features_plan.py exit=1 inside coverage (the coverage job's measuring step), logs/000-features-plan.log
@@ -508,5 +508,63 @@ tests/guard_pins.py exit=1 inside coverage (the coverage job's measuring step), 
     |   ok   brc-over-main thermal_learning _store_admitted refuses emitter sample
     | 
     | 2 of 937 GUARD PIN CHECKS FAILED
+tests/doc_claims.py exit=1 inside coverage (the coverage job's measuring step), logs/000-doc-claims.log
+    FAIL every options field the docs name is a label the forms render  [["configuration.md 'Heating system and heat storage': Temperature after the wood/heat-pump mixing valve (optional)"]]
+    
+    -- a field the docs place on an options page is on that page (I5, D6-s1-02)
+    ok   the options forms have titled pages and labelled fields (anchor)
+    FAIL every surface has its home, or a reasoned exemption that still names one  [repair 'combi_store_layered' (Tell us how your combi store behaves): no home on README.md: no bold lead names its title]
+    (690 surface(s), 686 homed, 3 exempt: python3 tests/doc_claims.py --surfaces lists them)
+    ok   red fixture: a service planted in services.yaml with no home is the one finding
+    ok   red fixture: a Default cell that disagrees with the shipped default (away_dhw_min_temperature) is a finding
+    FAIL entity and docs no longer expose the deleted one-node dhw_split attribute  [(share 0). Existing combi stores migrate once to `unasked`, planned as layered (share 0) until answered via the Repairs notice. The store maximum temperature cannot be below the hot-water set-point. |]
+    ok   the HA-free claim set is derived and non-empty (anchor: grid_fee states it)
+    ok   the own-import-free set is derived (anchors: grid_fee in it, accuracy out)
+    ok   null control: a module importing Home Assistant itself fails under the refusal
+    FAIL no tests/ or production comment or docstring gains a sentence over 40 words (comment ratchet)  [REFUSE custom_components/heatpump_optimizer/valve_store.py: long units 2 -> 4; new: "The valve's priority law is wood-while-usable (issue #40): draw from the wood ..." | "What the zone groups' circui
+    
+    -- fault-slot help and Fault alarm rows carry the fault hold (R11-OWNER-FAULT-HOLD)
+    ok   every fault-slot help without the option beside it, and every Fault alarm row, names Fault hold and its 10 minutes
+    the last lines:
+    | No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+    | No weather forecast available — using current conditions. Predictive optimization will be limited.
+    | No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+    | No weather forecast available — using current conditions. Predictive optimization will be limited.
+    | No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+    | No weather forecast available — using current conditions. Predictive optimization will be limited.
+    | No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+    | No weather forecast available — using current conditions. Predictive optimization will be limited.
+    | No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+    | No weather forecast available — using current conditions. Predictive optimization will be limited.
+    | Heat-curve entity number.curve_offset is unavailable: not written
+    | No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+    | No weather forecast available — using current conditions. Predictive optimization will be limited.
+    |   ok   the null-control row: a plan is published on every install --installs prints
+    | No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+    | No weather forecast available — using current conditions. Predictive optimization will be limited.
+    | Optimization failed: planted solve failure
+    | Traceback (most recent call last):
+    |   File "./custom_components/heatpump_optimizer/solve_pipeline.py", line 131, in run_solve
+    |     reason = await self._plan_and_commit()
+    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "./custom_components/heatpump_optimizer/solve_pipeline.py", line 165, in _plan_and_commit
+    |     record = self.reads.build_record(solve_now, horizon)
+    |   File "./custom_components/heatpump_optimizer/coordinator.py", line 4124, in <lambda>
+    |     build_record=lambda start, horizon: solve_gate.paced(solve_gate.gate_for(self), self._solve_record(start, horizon), _interval_in_force(self)),
+    |                                                                                     ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+    |   File "./tests/doc_claims.py", line 6099, in <lambda>
+    |     coord._solve_record = lambda *a, **k: (_ for _ in ()).throw(RuntimeError("planted solve failure"))
+    |                                           ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "./tests/doc_claims.py", line 6099, in <genexpr>
+    |     coord._solve_record = lambda *a, **k: (_ for _ in ()).throw(RuntimeError("planted solve failure"))
+    | RuntimeError: planted solve failure
+    |   ok   the observable reads false when the solve raises (its null control)
+    |   ok   every options-field gate is a row's or a declared not-user-facing one
+    |   ok   a new gated field no row names is red (null control)
+    |   ok   every row's gate is still referenced in its owning module
+    |   ok   a gate its module no longer references is red (null control)
+    |   ok   enumerate.py --self-test --production: the d12-installs arms, which the bare --self-test leaves out because they import the integration
+    | 
+    | 4 of 491 checks FAILED
 NOTE the plan names no closures, no stress, no mutation: ask another record or GitHub for these
 VERDICT: INCOMPLETE
