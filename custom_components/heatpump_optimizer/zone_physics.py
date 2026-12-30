@@ -16,6 +16,7 @@ time, which imports this module.
 """
 from __future__ import annotations
 
+import copy
 import math
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, replace
@@ -29,7 +30,7 @@ from .const import WOOD_TANK_MAX_TEMP
 from .emitters import floor_slabs, buffer_capacity, house_emitters, valve_ua, zone_conductances
 from .valve_store import (
     SourceStep, StepLimits, ZoneCircuits, buffer_charged, buffer_loss_kw, coupling_phi, coupling_spread_k,
-    direct_excess_kw, nzone_flow_set, shifted_flow_set, nzone_valve_delivery, source_lifts,
+    direct_excess_kw, direct_limits, nzone_flow_set, shifted_flow_set, nzone_valve_delivery, source_lifts,
     tank_charge_rate, tanks_coupled, two_tank_active, two_tank_coupling_kw, two_tank_rates, zone_circuits,
 )
 from .zone_groups import (
@@ -96,8 +97,9 @@ def build_step_operators(zones: ZoneArrays, u_eff: np.ndarray, dt_hours: float) 
     return _operators(zones, u_eff.tobytes(), dt_hours)
 
 
-@lru_cache(maxsize=4)
-def _operators(zones: ZoneArrays, losses: bytes, dt_hours: float) -> StepOperators:
+@lru_cache(maxsize=64)
+def _eigh_modes(zones: ZoneArrays, losses: bytes) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """The ``dt``-independent eigendecomposition of ``C^-1/2 G C^-1/2`` for ``losses``."""
     u_eff = np.frombuffer(losses).reshape(-1, len(zones.c_air))
     k, slabs = len(zones.c_air), np.flatnonzero(zones.is_slab)
     air, node = np.arange(k), k + np.arange(len(slabs))
@@ -108,8 +110,13 @@ def _operators(zones: ZoneArrays, losses: bytes, dt_hours: float) -> StepOperato
     g[:, node, node] = zones.k_slab[slabs]
     root = np.sqrt(np.concatenate([zones.c_air, zones.c_slab[slabs]]))
     rate, mode = np.linalg.eigh(g / (root[:, None] * root))
+    return u_eff, rate, mode, np.swapaxes(mode, 1, 2), root
+
+
+@lru_cache(maxsize=16)
+def _operators(zones: ZoneArrays, losses: bytes, dt_hours: float) -> StepOperators:
+    u_eff, rate, mode, back, root = _eigh_modes(zones, losses)
     decay = np.maximum(rate * dt_hours, np.finfo(np.float64).tiny)  # a house without a loss has a mode at rate 0, whose limit this is
-    back = np.swapaxes(mode, 1, 2)
     phi = np.maximum((mode * np.exp(-decay)[:, None, :]) @ back * (root / root[:, None]), 0.0)
     gain = np.maximum((mode * (-np.expm1(-decay) / decay * dt_hours)[:, None, :]) @ back / (root[:, None] * root), 0.0)
     return StepOperators.of(phi, gain, u_eff, zones)
@@ -133,16 +140,8 @@ def step_nodes(law: np.ndarray, driven: np.ndarray, rise: np.ndarray) -> np.ndar
     return np.asarray(np.einsum("kj,jb->kb", law, driven) + rise)
 
 
-def nzone_substeps(p: ThermalParameters, zones: ZoneArrays, dt_hours: float, two_tank: bool) -> int:
-    """Sub-steps that keep the explicit draw through a valve monotone, 1 without one.
-
-    Each circuit's conductance over the mass it heats, and all of them over each
-    tank they draw from, times the sub-step stay within ``EULER_MONOTONE_MAX_RATIO``. Joined
-    tanks add the rate at which the pump's flow evens them out, at its nominal
-    heat. The air and the slabs add nothing: their step is exact.
-    """
-    if not mixing_valve.is_throttling(p.mixing_valve_mode):
-        return 1
+def _worst_substep_rate(p: ThermalParameters, zones: ZoneArrays, two_tank: bool) -> float:
+    """Maximum explicit-Euler decay rate across tanks and emitter circuits, 1/h."""
     ua, c_buf = valve_ua(p), buffer_capacity(p)
     tanks = ua / c_buf
     if two_tank:
@@ -153,9 +152,20 @@ def nzone_substeps(p: ThermalParameters, zones: ZoneArrays, dt_hours: float, two
                          / coupling_spread_k(p.charge_offset_space_k))
             tanks += flow_kw_k * (1.0 / c_buf + 1.0 / c_w)
     worst = max(tanks, float((np.array(zone_conductances(p)) / zones.c_node).max()))
-    if not p.nzone_active:
-        worst = max(worst, house_emitters(p).stiffness)
-    return max(1, math.ceil(worst * dt_hours / EULER_MONOTONE_MAX_RATIO))
+    return worst if p.nzone_active else max(worst, house_emitters(p).stiffness)
+
+
+def nzone_substeps(p: ThermalParameters, zones: ZoneArrays, dt_hours: float, two_tank: bool) -> int:
+    """Sub-steps that keep the explicit draw through a valve monotone, 1 without one.
+
+    Each circuit's conductance over the mass it heats, and all of them over each
+    tank they draw from, times the sub-step stay within ``EULER_MONOTONE_MAX_RATIO``. Joined
+    tanks add the rate at which the pump's flow evens them out, at its nominal
+    heat. The air and the slabs add nothing: their step is exact.
+    """
+    if not mixing_valve.is_throttling(p.mixing_valve_mode):
+        return 1
+    return max(1, math.ceil(_worst_substep_rate(p, zones, two_tank) * dt_hours / EULER_MONOTONE_MAX_RATIO))
 
 
 class NZoneRun(NamedTuple):
@@ -261,7 +271,7 @@ def _unvalved_flows(
     only stands and cools. ``limits`` is ``None`` for a metered step, whose heat did arrive."""
     total_heat = pump_kw + step.ext
     q = shares[:, None] * total_heat
-    stood = buffer - buffer_loss_kw(p, buffer) / buffer_capacity(p) * dt
+    stood = buffer
     refused: Any = 0.0
     if not float(shares.sum()):
         return _Flows(q, stood, wood, total_heat)
@@ -515,16 +525,17 @@ def simulate_nzone(
     schedules share their starts. ``full_tracks=False`` keeps only the final step of
     ``slab`` (``[B, K, 1]``) and skips unused flow books."""
     p = model.params
-    zones = zone_arrays(p.zones)
+    plant = _prepared_plant(model, emitter_factor)
+    zones = plant.zones
     rows, n = shape
     sky = _horizon(model, zones, weather, n, hours)
 
-    throttled = mixing_valve.is_throttling(p.mixing_valve_mode)
+    throttled = plant.throttled
     two_tank = two_tank_active(p, start)
     lift = weather.second_source if source_lifts(p, throttled, two_tank) else None
     curve = nzone_flow_set(p, sky.loss, sky.outdoor, valve_targets, sky.room) if throttled else [math.inf] * n
-    circuits = zone_circuits(p, emitter_factor)
-    places = zones.heated if circuits.places is None else circuits.places
+    circuits = plant.circuits
+    places = plant.places
     n_sub = nzone_substeps(p, zones, dt_hours, two_tank)
     dt = dt_hours / n_sub
     ops = build_step_operators(zones, sky.loss, dt)
@@ -558,9 +569,11 @@ def end_state(start: ThermalState, run: Mapping[str, Any], weather: WeatherSerie
     last = {name: float(run[name][0, -1]) for name in ("room", "slab", "upper", "lower", "buffer")}
     sun, at = weather.solar_radiation, run["room"].shape[1] - 2
     has_zones = "zone_air" in run
+    upper_slab = run.get("upper_slab")
     return replace(
         start, room_temperature=last["room"], slab_temperature=last["slab"], upper_floor_temperature=last["upper"],
         lower_floor_temperature=last["lower"], buffer_tank_temperature=last["buffer"],
+        upper_slab_temperature=start.upper_slab_temperature if upper_slab is None else float(upper_slab[0, -1]),
         outdoor_temperature=float(weather.outdoor_temps[at]), solar_radiation=0.0 if sun is None else float(sun[at]),
         wood_tank_temperature=start.wood_tank_temperature if run["wood"] is None else float(run["wood"][0, -1]),
         zone_temperatures=tuple(run["zone_air"][0, :, -1].tolist()) if has_zones else start.zone_temperatures,
@@ -598,25 +611,352 @@ def uncoupled_dhw_tracks(
     return room, slab, upper, lower, temps, buffer, wood, source, upper_slab
 
 
-def step_implicit_nzone(
-    model: ThermalModel, state: ThermalState, pump_heat: PumpHeat, weather: WeatherSeries, dt_hours: float,
-    valve_target: float | None, hour_of_day: float | None, limits: StepLimits | None,
-) -> ThermalState:
-    """One step of the zone groups: :func:`simulate_nzone`'s own first step, so a
-    schedule stepped one step at a time is the batch's row. ``weather`` holds the
-    one step. It books the step's refusals and flows on ``model``, as the other steps do."""
-    run = simulate_nzone(
-        model, state, pump_heat, weather, (1, 1), dt_hours, valve_targets=[valve_target],
-        hours=None if hour_of_day is None else [hour_of_day], limits=limits, emitter_factor=model._emitter_factor)
-    (model._step_buffer_refused, model._step_wood_refused, model._step_source_kw, emitted_kw,
-     model._step_wood_draw_kw, model._step_wood_loss_kw) = (float(kw[0, 0]) for kw in run[4:10])
-    model._step_emitter_kwh += emitted_kw * dt_hours
-    return with_zone_temperatures(
-        model.params, state, run.air[0, :, 1], run.slab[0, :, 1],
-        outdoor_temperature=float(weather.outdoor_temps[0]), buffer_tank_temperature=float(run.buffer[0, 1]),
-        wood_tank_temperature=None if run.wood is None else float(run.wood[0, 1]),
-        solar_radiation=float(cast(np.ndarray, weather.solar_radiation)[0]))
+class StepInput(NamedTuple):
+    """Scalar inputs for one prepared single step."""
 
+    electrical_power: float
+    outdoor: float
+    wind: float
+    rain: float
+    sun: float
+    humidity: float | None
+    ext_kw: float
+    source: SourceStep | None
+    room_heat_kw: tuple[float, ...] | None
+    level_kw: float | None
+    measured_kw: float | None
+    valve_target: float | None
+    hour_of_day: float | None
+
+
+def _eigh0_factors(r0: np.ndarray, m0: np.ndarray, b0: np.ndarray, rr: np.ndarray, irp: np.ndarray, n: int) -> Any:
+    """Rank-1 mode factors for scalar evaluation on uneven ``dt`` when ``n <= 2``."""
+    if n > 2:
+        return None
+    p_fac = tuple(tuple(tuple(float(m0[i, m] * b0[m, j] * rr[i, j]) for m in range(n)) for j in range(n)) for i in range(n))
+    g_fac = tuple(tuple(tuple(float(m0[i, m] * b0[m, j] * irp[i, j]) for m in range(n)) for j in range(n)) for i in range(n))
+    return tuple(float(v) for v in r0.tolist()), p_fac, g_fac
+
+
+def _eval_small_tuples(plant: _PreparedPlant, dt: float) -> tuple[tuple[tuple[float, ...], ...], tuple[tuple[float, ...], ...]]:
+    """Evaluate 1x1 or 2x2 step law tuples from precomputed eigenmodes without numpy dispatch."""
+    rates, p_fac, g_fac = plant.eigh0_2x2
+    tiny = 2.2250738585072014e-308
+    exps = tuple(math.exp(-max(r * dt, tiny)) for r in rates)
+    gains_m = tuple(-math.expm1(-d) / d * dt for d in (max(r * dt, tiny) for r in rates))
+    if plant.n_nodes == 2:
+        e0, e1 = exps
+        gm0, gm1 = gains_m
+        law_t = tuple(
+            (
+                max(p_fac[i][0][0] * e0 + p_fac[i][0][1] * e1, 0.0),
+                max(p_fac[i][1][0] * e0 + p_fac[i][1][1] * e1, 0.0),
+                *(max(g_fac[i][pl][0] * gm0 + g_fac[i][pl][1] * gm1, 0.0) for pl in plant.places_t),
+            )
+            for i in range(2)
+        )
+        gair_t = tuple((max(g_fac[i][0][0] * gm0 + g_fac[i][0][1] * gm1, 0.0),) for i in range(2))
+        return law_t, gair_t
+    e0, gm0 = exps[0], gains_m[0]
+    law_t = ((max(p_fac[0][0][0] * e0, 0.0), *(max(g_fac[0][pl][0] * gm0, 0.0) for pl in plant.places_t)),)
+    return law_t, ((max(g_fac[0][0][0] * gm0, 0.0),),)
+
+
+class _PreparedPlant:
+    """Per-model prepared zone geometry, circuits, and ``dt``-independent eigendecomposition."""
+
+    __slots__ = (
+        "params", "emitter_factor", "zones", "circuits", "places", "places_t", "slabs", "slabs_t",
+        "throttled", "k", "n_nodes", "u0", "u0_t", "u0_bytes", "eigh0", "eigh0_2x2",
+        "ratio_ratio", "inv_root_prod", "area_share_t", "solar_share_t", "share_t", "share_sum",
+        "masses_t", "two_floors_slabs", "worst_1t", "worst_2t", "ops_cache", "tuple_ops_cache",
+        "limits_cache", "nzone_active", "two_floors",
+    )
+
+    def __init__(self, model: ThermalModel, emitter_factor: float) -> None:
+        p = model.params
+        self.params, self.emitter_factor = p, emitter_factor
+        zones = zone_arrays(p.zones)
+        self.zones, self.circuits = zones, zone_circuits(p, emitter_factor)
+        self.places = zones.heated if self.circuits.places is None else self.circuits.places
+        self.places_t = tuple(int(i) for i in self.places.tolist())
+        self.slabs = np.flatnonzero(zones.is_slab)
+        self.slabs_t = tuple(int(i) for i in self.slabs.tolist())
+        self.throttled = mixing_valve.is_throttling(p.mixing_valve_mode)
+        self.k, self.n_nodes = len(zones.c_air), len(zones.c_air) + len(self.slabs)
+        self.u0 = zone_loss(model, [0.0], [0.0])
+        self.u0_t, self.u0_bytes = tuple(float(v) for v in self.u0[0].tolist()), self.u0.tobytes()
+        _, rate0, mode0, back0, root0 = _eigh_modes(zones, self.u0_bytes)
+        self.eigh0 = (rate0[0], mode0[0], back0[0])
+        self.ratio_ratio = root0 / root0[:, None]
+        self.inv_root_prod = 1.0 / (root0[:, None] * root0)
+        self.eigh0_2x2 = _eigh0_factors(rate0[0], mode0[0], back0[0], self.ratio_ratio, self.inv_root_prod, self.n_nodes)
+        self.area_share_t = tuple(float(v) for v in zones.area_share.tolist())
+        self.solar_share_t = tuple(float(v) for v in zones.solar_share.tolist())
+        self.share_t = tuple(float(v) for v in self.circuits.share.tolist())
+        self.share_sum = sum(self.share_t)
+        self.masses_t = tuple(float(v) for v in self.circuits.masses.tolist())
+        self.two_floors_slabs = floor_slabs(p) if p.two_floors else (None, None)
+        self.nzone_active, self.two_floors = p.nzone_active, p.two_floors
+        self.worst_1t: float | None = None
+        self.worst_2t: float | None = None
+        self.ops_cache: dict[tuple[bytes, float], tuple[np.ndarray, np.ndarray]] = {}
+        self.tuple_ops_cache: dict[tuple[bytes, float], tuple[tuple[tuple[float, ...], ...], tuple[tuple[float, ...], ...]]] = {}
+        self.limits_cache: dict[float, StepLimits] = {}
+
+    def n_substeps(self, dt_hours: float, two_tank: bool) -> int:
+        if not self.throttled:
+            return 1
+        worst = self.worst_2t if two_tank else self.worst_1t
+        if worst is None:
+            worst = _worst_substep_rate(self.params, self.zones, two_tank)
+            if two_tank:
+                self.worst_2t = worst
+            else:
+                self.worst_1t = worst
+        return max(1, math.ceil(worst * dt_hours / EULER_MONOTONE_MAX_RATIO))
+
+    def step_mats(self, u_bytes: bytes, dt: float) -> tuple[np.ndarray, np.ndarray]:
+        key = (u_bytes, dt)
+        hit = self.ops_cache.get(key)
+        if hit is not None:
+            return hit
+        if u_bytes == self.u0_bytes:
+            rate, mode, back = self.eigh0
+        else:
+            _, rate_a, mode_a, back_a, _ = _eigh_modes(self.zones, u_bytes)
+            rate, mode, back = rate_a[0], mode_a[0], back_a[0]
+        decay = np.maximum(rate * dt, np.finfo(np.float64).tiny)
+        phi = np.maximum((mode * np.exp(-decay)) @ back * self.ratio_ratio, 0.0)
+        gain = np.maximum((mode * (-np.expm1(-decay) / decay * dt)) @ back * self.inv_root_prod, 0.0)
+        res = (np.asfortranarray(np.concatenate([phi, gain[:, self.places]], axis=1)), gain[:, :self.k])
+        if len(self.ops_cache) >= 32:
+            self.ops_cache.clear()
+        self.ops_cache[key] = res
+        return res
+
+    def step_tuples(self, u_bytes: bytes, dt: float) -> tuple[tuple[tuple[float, ...], ...], tuple[tuple[float, ...], ...]]:
+        key = (u_bytes, dt)
+        hit = self.tuple_ops_cache.get(key)
+        if hit is not None:
+            return hit
+        if u_bytes == self.u0_bytes and self.eigh0_2x2 is not None:
+            res_t = _eval_small_tuples(self, dt)
+        else:
+            law, gain_air = self.step_mats(u_bytes, dt)
+            res_t = (
+                tuple(tuple(float(v) for v in row) for row in law.tolist()),
+                tuple(tuple(float(v) for v in row) for row in gain_air.tolist()),
+            )
+        if len(self.tuple_ops_cache) >= 32:
+            self.tuple_ops_cache.clear()
+        self.tuple_ops_cache[key] = res_t
+        return res_t
+
+    def direct_limits(self, dt_hours: float) -> StepLimits:
+        hit = self.limits_cache.get(dt_hours)
+        if hit is None:
+            hit = direct_limits(self.params, dt_hours)
+            if len(self.limits_cache) >= 16:
+                self.limits_cache.clear()
+            self.limits_cache[dt_hours] = hit
+        return hit
+
+
+def _prepared_plant(model: ThermalModel, emitter_factor: float) -> _PreparedPlant:
+    p = model.params
+    cached: _PreparedPlant | None = model._prepared_plant
+    if cached is not None and cached.params == p and cached.emitter_factor == emitter_factor:
+        return cached
+    plant = _PreparedPlant(model, emitter_factor)
+    model._prepared_plant = plant
+    return plant
+
+
+def _state_tuples(plant: _PreparedPlant, state: ThermalState) -> tuple[tuple[float, ...], tuple[float, ...]]:
+    k = plant.k
+    if not plant.nzone_active:
+        if k <= 1:
+            return (float(state.room_temperature),), (float(state.slab_temperature),)
+        fl0 = plant.two_floors_slabs[0]
+        s0 = float(state.slab_temperature if fl0 is None else (
+            state.room_temperature + 1.0 if state.upper_slab_temperature is None else state.upper_slab_temperature))
+        return (float(state.upper_floor_temperature), float(state.lower_floor_temperature)), (s0, float(state.slab_temperature))
+    zt, zs = state.zone_temperatures, state.zone_slab_temperatures
+    air_t = zt if (zt is not None and len(zt) == k) else (float(state.room_temperature),) * k
+    slab_t = zs if (zs is not None and len(zs) == k) else (float(state.slab_temperature),) * k
+    return air_t, slab_t
+
+
+def _held_list(plant: _PreparedPlant, step: StepInput, u_t: tuple[float, ...], sun_kw: float, ig: float) -> list[float]:
+    k, rm = plant.k, step.room_heat_kw
+    if rm is None:
+        return [sun_kw * plant.solar_share_t[j] + ig * plant.area_share_t[j] + u_t[j] * step.outdoor for j in range(k)]
+    if len(rm) == k:
+        return [sun_kw * plant.solar_share_t[j] + ig * plant.area_share_t[j] + float(rm[j]) + u_t[j] * step.outdoor for j in range(k)]
+    rm_sum = float(sum(rm))
+    return [sun_kw * plant.solar_share_t[j] + (ig + rm_sum) * plant.area_share_t[j] + u_t[j] * step.outdoor for j in range(k)]
+
+
+def _direct_q_list(
+    plant: _PreparedPlant, x_list: list[float], pump_kw: float, total_heat: float, dt_hours: float, held_limits: StepLimits | None,
+) -> tuple[list[float], float]:
+    if not plant.share_sum:
+        return [0.0] * len(plant.share_t), total_heat
+    q_list = [sh * total_heat for sh in plant.share_t]
+    refused = 0.0
+    if held_limits is not None and pump_kw > held_limits.sure * (held_limits.ceiling_c - max(x_list[pl] for pl in plant.places_t)):
+        for idx_c, (sh, ms, pl) in enumerate(zip(plant.share_t, plant.masses_t, plant.places_t)):
+            ov = float(direct_excess_kw(np.array([sh * pump_kw]), np.array([x_list[pl]]), sh * held_limits.ua, held_limits.ceiling_c, ms, dt_hours)[0])
+            q_list[idx_c] -= ov
+            refused += ov
+    return q_list, refused
+
+
+def _pack_unvalved_state(
+    plant: _PreparedPlant, state: ThermalState, step: StepInput, new_air: tuple[float, ...], new_slab: list[float],
+) -> ThermalState:
+    room = sum(a * w for a, w in zip(new_air, plant.area_share_t))
+    upper = new_air[0]
+    lower = new_air[1] if plant.k > 1 else upper
+    if plant.two_floors:
+        fl0, fl1 = plant.two_floors_slabs
+        upper_slab_c = new_slab[0] if fl0 is not None else None
+        slab_c = new_slab[1] if fl1 is not None else (new_slab[0] if fl0 is not None else state.slab_temperature)
+    else:
+        upper_slab_c = None
+        if plant.slabs_t:
+            w_sum = sum(plant.area_share_t[s] for s in plant.slabs_t)
+            slab_c = sum(new_slab[s] * plant.area_share_t[s] for s in plant.slabs_t) / w_sum
+        else:
+            slab_c = state.slab_temperature
+    out = copy.copy(state)
+    out.zone_temperatures = new_air if plant.nzone_active else None
+    out.zone_slab_temperatures = tuple(new_slab) if plant.nzone_active else None
+    out.room_temperature, out.upper_floor_temperature, out.lower_floor_temperature = room, upper, lower
+    out.slab_temperature, out.upper_slab_temperature = slab_c, upper_slab_c
+    out.outdoor_temperature, out.solar_radiation = step.outdoor, step.sun
+    return out
+
+
+def _step_unvalved_1z(
+    model: ThermalModel, plant: _PreparedPlant, state: ThermalState, step: StepInput, dt_hours: float, limits: StepLimits | None,
+) -> ThermalState:
+    if step.wind == 0.0 and step.rain == 0.0:
+        u0, u_bytes = plant.u0_t[0], plant.u0_bytes
+    else:
+        u_arr = zone_loss(model, [step.wind], [step.rain])
+        u0, u_bytes = float(u_arr[0, 0]), u_arr.tobytes()
+    law_t, gair_t = plant.step_tuples(u_bytes, dt_hours)
+    sun_kw = model.compute_solar_gain(step.sun) if step.sun != 0.0 else 0.0
+    h0 = sun_kw * plant.solar_share_t[0] + model.internal_gains_at(step.hour_of_day) * plant.area_share_t[0] + u0 * step.outdoor
+    if step.room_heat_kw is not None:
+        h0 += float(step.room_heat_kw[0]) if len(step.room_heat_kw) == 1 else float(sum(step.room_heat_kw)) * plant.area_share_t[0]
+    pump_kw = model._step_pump_heat(step, float(state.buffer_tank_temperature), False)
+    total_heat = pump_kw + step.ext_kw
+    x0, x1 = float(state.room_temperature), float(state.slab_temperature)
+    held_limits = (limits or plant.direct_limits(dt_hours)) if step.measured_kw is None else None
+    q_list, refused = _direct_q_list(plant, [x0, x1] if plant.slabs_t else [x0], pump_kw, total_heat, dt_hours, held_limits)
+    q0 = q_list[0]
+    if plant.slabs_t:
+        r0, r1 = law_t
+        a0 = r0[0] * x0 + r0[1] * x1 + r0[2] * q0 + gair_t[0][0] * h0
+        s0 = r1[0] * x0 + r1[1] * x1 + r1[2] * q0 + gair_t[1][0] * h0
+    else:
+        r0 = law_t[0]
+        a0, s0 = r0[0] * x0 + r0[1] * q0 + gair_t[0][0] * h0, x1
+    model._step_buffer_refused = refused
+    out = copy.copy(state)
+    out.room_temperature = out.upper_floor_temperature = out.lower_floor_temperature = a0
+    out.slab_temperature, out.upper_slab_temperature = s0, None
+    out.zone_temperatures = out.zone_slab_temperatures = None
+    out.outdoor_temperature, out.solar_radiation = step.outdoor, step.sun
+    return out
+
+
+def _step_unvalved_fast(
+    model: ThermalModel, plant: _PreparedPlant, state: ThermalState, step: StepInput, dt_hours: float, limits: StepLimits | None,
+) -> ThermalState:
+    """Zero-allocation single unthrottled step for any number of zones using prepared tuple operators."""
+    if not plant.nzone_active and plant.k == 1:
+        return _step_unvalved_1z(model, plant, state, step, dt_hours, limits)
+    if step.wind == 0.0 and step.rain == 0.0:
+        u_t, u_bytes = plant.u0_t, plant.u0_bytes
+    else:
+        u_arr = zone_loss(model, [step.wind], [step.rain])
+        u_t, u_bytes = tuple(float(v) for v in u_arr[0].tolist()), u_arr.tobytes()
+    law_t, gair_t = plant.step_tuples(u_bytes, dt_hours)
+    sun_kw = model.compute_solar_gain(step.sun) if step.sun != 0.0 else 0.0
+    held = _held_list(plant, step, u_t, sun_kw, model.internal_gains_at(step.hour_of_day))
+    pump_kw = model._step_pump_heat(step, float(state.buffer_tank_temperature), False)
+    air_t, slab_t = _state_tuples(plant, state)
+    x_list = [*air_t, *(slab_t[s] for s in plant.slabs_t)]
+    held_limits = (limits or plant.direct_limits(dt_hours)) if step.measured_kw is None else None
+    q_list, refused = _direct_q_list(plant, x_list, pump_kw, pump_kw + step.ext_kw, dt_hours, held_limits)
+    driven = x_list + q_list
+    new_x = [sum(c * v for c, v in zip(row, driven)) + sum(g * h for g, h in zip(grow, held)) for row, grow in zip(law_t, gair_t)]
+    model._step_buffer_refused = refused
+    new_slab = list(slab_t)
+    for pos, s_idx in enumerate(plant.slabs_t):
+        new_slab[s_idx] = new_x[plant.k + pos]
+    return _pack_unvalved_state(plant, state, step, tuple(new_x[:plant.k]), new_slab)
+
+
+def step_implicit_nzone(
+    model: ThermalModel, state: ThermalState, step: StepInput, dt_hours: float, limits: StepLimits | None,
+) -> ThermalState:
+    """One step of the zone groups using a prepared plant, matching :func:`simulate_nzone`'s first step."""
+    p = model.params
+    plant = _prepared_plant(model, model._emitter_factor)
+    if not plant.throttled:
+        return _step_unvalved_fast(model, plant, state, step, dt_hours, limits)
+
+    zones = plant.zones
+    u_eff = plant.u0 if (step.wind == 0.0 and step.rain == 0.0) else zone_loss(model, [step.wind], [step.rain])
+    u_bytes = plant.u0_bytes if u_eff is plant.u0 else u_eff.tobytes()
+    two_tank = two_tank_active(p, state)
+    n_sub = plant.n_substeps(dt_hours, two_tank)
+    dt = dt_hours / n_sub
+    law, gain_air = plant.step_mats(u_bytes, dt)
+
+    sun_kw = model.compute_solar_gain(step.sun) if step.sun != 0.0 else 0.0
+    free = sun_kw * zones.solar_share + model.internal_gains_at(step.hour_of_day) * zones.area_share
+    room_arg: np.ndarray | None = None
+    if step.room_heat_kw is not None:
+        rm = np.asarray(step.room_heat_kw, dtype=np.float64)
+        rm = rm if rm.shape[0] == plant.k else float(rm.sum()) * zones.area_share
+        free, room_arg = free + rm, rm[None, :]
+    rise = gain_air @ (free + u_eff[0] * step.outdoor)
+
+    air_t, slab_t = _state_tuples(plant, state)
+    air, slab = np.array(air_t, dtype=np.float64), np.array(slab_t, dtype=np.float64)
+    x = np.concatenate([air, slab[plant.slabs]])
+    driven = np.empty(plant.n_nodes + len(plant.places), dtype=np.float64)
+    flow_set = nzone_flow_set(p, u_eff, [step.outdoor], [step.valve_target], room_arg)[0]
+    vstep = _Step(step.ext_kw, flow_set, step.source if source_lifts(p, True, two_tank) else None)
+    held_limits = (limits or plant.direct_limits(dt_hours)) if step.measured_kw is None else None
+    buffer = np.array([float(state.buffer_tank_temperature)], dtype=np.float64)
+    wood = None if state.wood_tank_temperature is None else np.array([float(state.wood_tank_temperature)], dtype=np.float64)
+    acc = np.zeros(6, dtype=np.float64)
+    for _ in range(n_sub):
+        driven[:plant.n_nodes] = x
+        pump_arr = np.array([model._step_pump_heat(step, float(buffer[0]), True)], dtype=np.float64)
+        flows = _valved_flows(p, plant.circuits, held_limits, driven[plant.places][:, None], buffer, wood, two_tank, pump_arr, vstep, dt)
+        driven[plant.n_nodes:] = flows.emitter_kw[:, 0]
+        x = np.einsum("kj,j->k", law, driven) + rise
+        buffer, wood = flows.buffer, flows.wood
+        for idx, val in enumerate(flows[3:9]):
+            acc[idx] += float(val[0]) if isinstance(val, np.ndarray) else float(val)
+    acc /= n_sub
+    (model._step_buffer_refused, model._step_wood_refused, model._step_source_kw, emitted_kw,
+     model._step_wood_draw_kw, model._step_wood_loss_kw) = (float(v) for v in acc)
+    model._step_emitter_kwh += emitted_kw * dt_hours
+    new_slab = slab.copy()
+    new_slab[plant.slabs] = x[plant.k:]
+    return with_zone_temperatures(
+        p, state, x[:plant.k], new_slab, zones=zones,
+        outdoor_temperature=step.outdoor, buffer_tank_temperature=float(buffer[0]),
+        wood_tank_temperature=None if wood is None else float(wood[0]), solar_radiation=step.sun)
 
 def house_tracks(p: ThermalParameters, start: ThermalState, run: NZoneRun, sourced: bool) -> dict[str, Any]:
     """``run`` as ``simulate_trajectory_batch`` returns one: the house's own

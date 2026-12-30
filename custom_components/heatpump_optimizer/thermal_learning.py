@@ -640,6 +640,8 @@ class ThermalLearning:
             room_frozen, bool(ext.active or ext.fading), bool(signals.mode_observed and signals.mode.cooling),
         )
         sample = emitter_learning.build_cycle_sample(params, state, cfg, reader, meter, watch=watch, separable=zone_learning.separable_zones(self, params), flags=flags)
+        if not self._store_admitted(split, since, CONF_BUFFER_TANK_TEMP_ENTITY):
+            sample = replace(sample, refused=True)
         closed = self.emitter_learner.observe(params, sample)
         if self.emitter_learner.count > 0 or any(self.emitter_learner.zone_counts) or self.emitter_learner.seeded_from_evidence:
             strengths = self.emitter_learner.strengths(params)

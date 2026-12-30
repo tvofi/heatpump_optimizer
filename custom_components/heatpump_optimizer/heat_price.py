@@ -90,8 +90,8 @@ def space_cops(
 
     Behind a throttling valve the tank is the flow, so the law reads the
     planned tank temperature at the step's start (``buffer_temps[i]``), as
-    ``_simulate_step_single`` and ``_simulate_step_two_zone`` do; where
-    ``_substeps_and_loss`` splits a step, this is its first sub-step's COP.
+    :func:`zone_physics.simulate_nzone` does; where
+    :func:`zone_physics.nzone_substeps` splits a step, this is its first sub-step's COP.
     ``marginal_cop`` reads the tank at its charging outlet, as both steps do.
     A throttled plan without a tank trajectory to read returns ``[]``.
     """

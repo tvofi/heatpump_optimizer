@@ -1023,11 +1023,11 @@ def _nzone_top_equilibrium(
             else:
                 ua_air[z_idx] += u_eff
                 rhs_air[z_idx] += u_eff * t_c
-        series = np.divide(ua_slab * zones.k_slab, ua_slab + zones.k_slab, out=np.zeros(k_n), where=zones.is_slab)
+        series = np.divide(ua_slab * zones.k_slab, ua_slab + zones.k_slab, out=np.zeros(k_n), where=zones.is_slab & (zones.k_slab > 0.0))
         mat = np.diag(zone_loss_kw_k + ua_air + series + zones.conductance.sum(axis=1)) - zones.conductance
-        slab_to_air = np.divide(rhs_slab * zones.k_slab, ua_slab + zones.k_slab, out=np.zeros(k_n), where=zones.is_slab)
+        slab_to_air = np.divide(rhs_slab * zones.k_slab, ua_slab + zones.k_slab, out=np.zeros(k_n), where=zones.is_slab & (zones.k_slab > 0.0))
         air = np.linalg.solve(mat, rhs_air + slab_to_air)
-        slab = np.divide(rhs_slab + zones.k_slab * air, ua_slab + zones.k_slab, out=slab.copy(), where=zones.is_slab)
+        slab = np.divide(rhs_slab + zones.k_slab * air, ua_slab + zones.k_slab, out=slab.copy(), where=zones.is_slab & (ua_slab + zones.k_slab > 0.0))
     if any((slab[z_idx] if is_sl else air[z_idx]) >= t_c for (z_idx, is_sl), dc, t_c in zip(specs, circuits, top.tolist()) if dc.ua > 0.0):
         return None
     return with_zone_temperatures(p, state, air, slab)

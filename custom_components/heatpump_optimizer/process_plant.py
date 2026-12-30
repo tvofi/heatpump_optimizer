@@ -23,7 +23,12 @@ from .const import (
     CONF_DHW_EXCHANGER,
     TANK_COUPLING_SEPARATE,
     BUFFER_STORE_MIN_VOLUME,
+    COMBI_STORE_TANK_IN_TANK,
+    COMBI_TANK_CUSTOM,
+    COMBI_TANK_PRESETS,
     CONF_BUFFER_TANK_TEMP_ENTITY,
+    CONF_COMBI_STORE,
+    CONF_DHW_COMBI_TANK_TYPE,
     CONF_DHW_ENABLED,
     CONF_EXTERNAL_HEAT_ENABLED,
     CONF_HEAT_METER_SEES_DHW,
@@ -32,6 +37,7 @@ from .const import (
     CONF_PV_ENABLED,
     CONF_VVC_PUMP_ENTITY,
     DEFAULT_BUFFER_TANK_VOLUME,
+    DEFAULT_DHW_COMBI_TANK_TYPE,
     PUMP_INLET_BUFFER_BOTTOM,
     PUMP_INLET_JOINING_PIPE,
     TOPOLOGY_TWO_TANK_4WAY,
@@ -195,21 +201,31 @@ def dhw_answers_refused(answers: Mapping[str, Any], config: Mapping[str, Any], d
     if not DHW_ANSWERS.keys() & answers.keys():
         return False
     p = ThermalParameters.from_config(config if dhw is None else {**config, CONF_DHW_ENABLED: dhw})
-    return not p.dhw_enabled
+    return not p.dhw_enabled or p.one_store
+
+
+def _combi_type(config: Mapping[str, Any]) -> str:
+    """The combi store's exchanger type; tank_in_tank from combi_store, else the stored type or default."""
+    if config.get(CONF_COMBI_STORE) == COMBI_STORE_TANK_IN_TANK:
+        return COMBI_STORE_TANK_IN_TANK
+    value = config.get(CONF_DHW_COMBI_TANK_TYPE, DEFAULT_DHW_COMBI_TANK_TYPE)
+    return value if value in COMBI_TANK_PRESETS or value == COMBI_TANK_CUSTOM else DEFAULT_DHW_COMBI_TANK_TYPE
 
 
 def _add_dhw(b: _Builder, config: Mapping[str, Any], p: ThermalParameters) -> None:
-    """The hot water tank and the diverter it is charged through."""
-    answered = config.get(CONF_DHW_EXCHANGER) in DHW_EXCHANGERS
+    """The hot water tank, and the diverter a separate one is charged through."""
+    separate = not p.one_store
+    answered = separate and config.get(CONF_DHW_EXCHANGER) in DHW_EXCHANGERS
     has_vvc = bool(config.get(CONF_VVC_PUMP_ENTITY))
     recirc = ("recirc_in",) if has_vvc else ()
-    b.part("diverter", "diverter", ("ab", "a", "b"))
+    if separate:
+        b.part("diverter", "diverter", ("ab", "a", "b"))
     b.part(
         "dhw_tank", "dhw_tank", ("coil_in", "coil_out", "cold_in", "hot_out", *recirc),
-        variant="separate",
+        variant="separate" if separate else _combi_type(config),
         # apply_topology's stored answer; unanswered, the typical coil, and says so.
-        exchanger=config[CONF_DHW_EXCHANGER] if answered else DHW_EXCHANGERS[0],
-        typical=not answered,
+        exchanger=(config[CONF_DHW_EXCHANGER] if answered else DHW_EXCHANGERS[0]) if separate else None,
+        typical=separate and not answered,
         wood_coil=p.dhw_coil_active,
         volume_l=p.dhw_tank_volume,
     )

@@ -12726,7 +12726,40 @@ async def options_room_source_steps():
 
 def _brc_cf_pins() -> None:
     from heatpump_optimizer import assistant as ast_mod, config_flow as cf_mod, const as C
-    assert cf_mod._combi_store_shown({C.CONF_COMBI_STORE: C.COMBI_STORE_UNASKED}) == C.COMBI_STORE_LAYERED
+    assert cf_mod._combi_store_shown({C.CONF_COMBI_STORE: C.COMBI_STORE_UNASKED}) is None
+    # B2: saving another field on Building keeps combi_store unasked and does not write combi_charge_below
+    _b2_entry = FakeEntry(data={
+        C.CONF_DHW_ENABLED: True, C.CONF_MIXING_VALVE_MODE: "smart_write",
+        C.CONF_BUFFER_TANK_VOLUME: 260.0, C.CONF_COMBI_STORE: C.COMBI_STORE_UNASKED,
+    })
+    _b2_flow = cf_mod.HeatPumpOptimizerOptionsFlow(_b2_entry)
+    _b2_flow.hass = FakeHass()
+    _b2_form = asyncio.run(_b2_flow.async_step_building(None))
+    _b2_post = {}
+    for _k, _v in _b2_form["data_schema"].schema.items():
+        if isinstance(_v, dict) and "schema" in _v:
+            _sub = {}
+            for _sk in _v["schema"].schema:
+                _d = getattr(_sk, "default", vol.UNDEFINED)
+                if _d is not vol.UNDEFINED:
+                    _sub[str(_sk)] = _d()
+            _b2_post[str(_k)] = _sub
+        else:
+            _d = getattr(_k, "default", vol.UNDEFINED)
+            if _d is not vol.UNDEFINED:
+                _b2_post[str(_k)] = _d()
+    _b2_post["plant_room"][C.CONF_TANK_ROOM_TEMP] = 19.0
+    _b2_post[C.CONF_AFTER_SAVE] = cf_mod.AFTER_SAVE_CLOSE
+    _b2_res = asyncio.run(_b2_flow.async_step_building(_b2_post))
+    _b2_after = {**_b2_entry.data, **(_b2_res.get("data") or {})}
+    assert _b2_after.get(C.CONF_COMBI_STORE) == C.COMBI_STORE_UNASKED and C.CONF_COMBI_CHARGE_BELOW not in _b2_after, _b2_after
+    # N3: combi store max below what exchanger needs to serve dhw_min_temp is refused
+    _n3_errs = cf_mod.HeatPumpOptimizerOptionsFlow._building_validate(
+        {C.CONF_DHW_ENABLED: True, C.CONF_DHW_SETPOINT: 50.0, C.CONF_DHW_MIN_TEMP: 45.0,
+         C.CONF_BUFFER_TANK_VOLUME: 500.0, C.CONF_MIXING_VALVE_MODE: "manual"},
+        {C.CONF_COMBI_STORE: C.COMBI_STORE_LAYERED, C.CONF_COMBI_DHW_EFFECTIVENESS: 0.6, C.CONF_BUFFER_MAX_TEMP: 55.0},
+    )
+    assert _n3_errs.get(C.CONF_BUFFER_MAX_TEMP) == "combi_store_max_below_dhw", _n3_errs
     fl_cf, _e_cf, _ = fresh_options()
     errs_cf = asyncio.run(fl_cf._plumbing_errors({C.CONF_DHW_ENABLED: True, C.CONF_COMBI_STORE: C.COMBI_STORE_LAYERED, C.CONF_MIXING_VALVE_MODE: "manual", C.CONF_BUFFER_TANK_VOLUME: 300.0, C.CONF_DHW_TANK_VOLUME: 100.0, C.CONF_BUFFER_MAX_TEMP: 50.0, C.CONF_DHW_SETPOINT: 50.0}, {}))
     assert C.CONF_BUFFER_MAX_TEMP not in errs_cf, str(errs_cf)

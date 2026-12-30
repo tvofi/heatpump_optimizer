@@ -130,7 +130,7 @@ from .zone_groups import ZoneGroupSpec, in_house, in_plant, legacy_zone_groups, 
 from .zone_physics import (
     WalkTrail,
     PumpHeat, dhw_clock_hours, first_row, house_tracks, parted, simulate_nzone,
-    step_implicit_nzone, uncoupled_dhw_tracks,
+    StepInput, step_implicit_nzone, uncoupled_dhw_tracks,
 )
 from .dhw_schedule import (
     DHWWindowError,
@@ -951,6 +951,12 @@ class ThermalParameters:
         """
         return min(70.0, self.dhw_tank_setpoint)
 
+    def _one_store_limit(self, want: float) -> float:
+        """Cap a combi-store temperature at the store's and the pump's limits."""
+        if not self.one_store:
+            return want
+        return min(want, *(c for c in (self.buffer_max_temp, self.pump_max_outlet_c) if c is not None))
+
     @property
     def dhw_tank_setpoint(self) -> float:
         """The set-point as the tank's own: raised where the tap minimum needs it, within the store's and the pump's limits."""
@@ -958,7 +964,7 @@ class ThermalParameters:
             return self.dhw_setpoint
         inlet = self.dhw_inlet_reference
         want = max(self.dhw_setpoint, inlet + (self.dhw_min_temp + const.COMBI_TAP_MARGIN_K - inlet) / _clamp_effectiveness(self.dhw_effectiveness))
-        return min(want, *(c for c in (self.buffer_max_temp, self.pump_max_outlet_c) if c is not None))
+        return self._one_store_limit(want)
 
     @property
     def dhw_hard_max_temp(self) -> float:
@@ -978,9 +984,9 @@ class ThermalParameters:
     @property
     def dhw_cycle_temp(self) -> float | None:
         """°C held through a cycle: the higher of the everyday charge (``dhw_tank_setpoint``) and the
-        disinfection temperature plus headroom, as a cycle never lowers the tank; else ``None``."""
+        disinfection temperature plus headroom, held to the same store limits as ``dhw_tank_setpoint``; else ``None``."""
         target = self.dhw_disinfection_temp
-        return None if target is None else max(self.dhw_tank_setpoint, target + self.dhw_cycle_headroom_c)
+        return None if target is None else self._one_store_limit(max(self.dhw_tank_setpoint, target + self.dhw_cycle_headroom_c))
 
     def effective_dhw_draw_pattern(self) -> list[float]:
         """Hourly draw multipliers restricted to the configured demand windows.
@@ -2133,29 +2139,6 @@ def _nzone_pump_heat(model: ThermalModel, power: np.ndarray, level: Any, weather
     return heat
 
 
-def _step_horizon(
-    model: ThermalModel, electrical_power: float, air: tuple[float, float, float, float], humidity: float | None,
-    external_heat_kw: float, source: SourceStep | None,
-    room_heat_kw: tuple[float, ...] | None, level_kw: float | None, measured_kw: float | None,
-) -> tuple[PumpHeat, WeatherSeries]:
-    """One step's scalars as the zone groups' step takes them: the pump's heat,
-    a meter's figure where one read it, and a horizon of one step. ``air`` is
-    the outdoor temperature, wind, rain and sun."""
-    outdoor, wind, rain, sun = (np.array([value], dtype=float) for value in air)
-    weather = WeatherSeries(
-        outdoor_temps=outdoor, wind_speeds=wind, precipitation=rain, solar_radiation=sun,
-        humidity=None if humidity is None else np.array([humidity]),
-        external_heat_kw=np.array([external_heat_kw]),
-        second_source=None if source is None else SecondSource(
-            capacity_kw=np.array([source.capacity_kw]), hold_temp_c=source.hold_temp_c,
-            design_spread_k=source.design_spread_k),
-        room_heat_kw=None if room_heat_kw is None else np.array([room_heat_kw]))
-    if measured_kw is not None:
-        return (lambda _i, tank, _rows: np.full_like(tank, measured_kw)), weather
-    power = np.array([[float(electrical_power)]])
-    return _nzone_pump_heat(model, power, power if level_kw is None else level_kw, weather), weather
-
-
 @dataclass(frozen=True, slots=True)
 class DhwStore:
     """The hot-water tank the recursions integrate.
@@ -2799,10 +2782,24 @@ class ThermalModel:
         self._step_wood_refused = 0.0
         self._step_store_below_refused: float = 0.0
         self._last_store_below_refused: np.ndarray | None = None
+        self._prepared_plant: Any = None
 
     # ------------------------------------------------------------------
     # Common helpers
     # ------------------------------------------------------------------
+
+    def _step_pump_heat(self, step: StepInput, tank_c: float, throttled: bool) -> float:
+        """Scalar thermal output (kW) for one prepared step, matching :func:`_nzone_pump_heat`."""
+        if step.measured_kw is not None:
+            return float(step.measured_kw)
+        if step.electrical_power == 0.0:
+            return 0.0
+        p = self.params
+        flow_c = float(charging_outlet_c(tank_c, p.charge_offset_space_k, p.pump_max_outlet_c)) if throttled else None
+        cop = self.compute_cop(step.outdoor, step.humidity, flow_temp=flow_c)
+        level = step.electrical_power if step.level_kw is None else step.level_kw
+        factor = partload_factor(p, level) if p.cop_partload_derate else None
+        return float(delivered_heat_kw(p, cop, step.electrical_power, factor=factor))
 
     def compute_cop(
         self,
@@ -3364,13 +3361,12 @@ class ThermalModel:
         self._step_source_kw = 0.0
         self._step_emitter_kwh = 0.0
         p = self.params
-        lifts = source_lifts(p, mixing_valve.is_throttling(p.mixing_valve_mode), two_tank_active(p, state))
         return step_implicit_nzone(
-            self, state, *_step_horizon(
-                self, electrical_power, (outdoor_temp, wind_speed, precipitation, solar_radiation), humidity,
-                external_heat_kw, source if lifts else None, room_heat_kw, level_kw, measured_heat_kw),
-            dt_hours, valve_target, hour_of_day,
-            (limits or direct_limits(p, dt_hours)) if measured_heat_kw is None else None)
+            self, state, StepInput(
+                float(electrical_power), float(outdoor_temp), float(wind_speed), float(precipitation),
+                float(solar_radiation), humidity, float(external_heat_kw), source, room_heat_kw,
+                level_kw, measured_heat_kw, valve_target, hour_of_day,
+            ), dt_hours, limits)
 
 
     def lower_zone_at_rest(self, state: ThermalState, wind_speed: float, precipitation: float, hour_of_day: float) -> float:

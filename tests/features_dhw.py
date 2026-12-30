@@ -667,24 +667,18 @@ for _aw_name in _aw_setups:
         f"#4437 ({_aw_name}): away, a tank under the away minimum is still charged to it",
         _aw_cold > 0.0 and _aw_top >= 20.0, f"{_aw_cold:.3f} kWh to {_aw_top:.1f} C",
     )
-    # A combi store's step refuses the charge over the store's rating (``rating_max_temp``, 60 C here) and then
-    # gives the house its heat, so its published peak reads 59.52 C, at home too. The plan is judged without that
-    # refusal: it reaches the temperature, and the published plan buys the same energy.
+    # R12-CLASS-CLOSE-PRODUCT 8: away with no return or a return in 60 h still reaches the disinfection
+    # temperature directly without disabling any tank limit, combi store included.
     _, _aw_leg, _aw_top = _aw_plan(_aw_name, _aw_away, hours_since=1000.0)
-    _aw_full, _aw_home_top = (_aw_leg, _aw_top), _aw_plan(_aw_name, None, hours_since=1000.0)[2]
-    if _aw_hp.one_store:
-        _aw_step = _lim_tm.store_step
-        _lim_tm.store_step = lambda *a: (lambda s: (s[0], 0.0, *s[2:]))(_aw_step(*a))
-        try:
-            _aw_full = _aw_plan(_aw_name, _aw_away, hours_since=1000.0)[1:]
-        finally:
-            _lim_tm.store_step = _aw_step
+    _aw_home_top = _aw_plan(_aw_name, None, hours_since=1000.0)[2]
+    _aw_ret60 = _dh_away.AwayState(active=True, dhw_min_temperature=20.0, return_time=datetime(2026, 1, 17, 18, 0, tzinfo=UTC))
+    _, _aw_leg60, _aw_top60 = _aw_plan(_aw_name, _aw_ret60, hours_since=1000.0)
     R.check(
-        f"#4437 ({_aw_name}): away, a due legionella cycle still reaches the disinfection temperature",
-        _aw_leg > 0.0 and _aw_full[1] >= _aw_hp.dhw_legionella_temp - 0.1 and abs(_aw_leg - _aw_full[0]) <= 0.05
+        f"#4437 ({_aw_name}): away (no return and return in 60 h), a due legionella cycle reaches disinfection temperature without switching off limits",
+        _aw_leg > 0.0 and _aw_top >= _aw_hp.dhw_legionella_temp - 0.1
+        and _aw_leg60 > 0.0 and _aw_top60 >= _aw_hp.dhw_legionella_temp - 0.1
         and _aw_top >= _aw_home_top - 0.1,
-        f"{_aw_leg:.3f} kWh to {_aw_top:.2f} C, unrefused {_aw_full[0]:.3f} kWh to {_aw_full[1]:.2f} C, "
-        f"at home {_aw_home_top:.2f} C",
+        f"no_ret={_aw_leg:.3f} kWh to {_aw_top:.2f} C, ret60={_aw_leg60:.3f} kWh to {_aw_top60:.2f} C, home={_aw_home_top:.2f} C",
     )
 
 
@@ -3104,6 +3098,98 @@ R.check(
     "a non-configured owned switch that stays unavailable ages out and is recorded as lost",
     _r12d_waiting and _r12d_sw.owned == [] and _r12d_sw.lost == ["switch.old"],
     f"waiting={_r12d_waiting} owned={_r12d_sw.owned} lost={_r12d_sw.lost}",
+)
+
+
+# R12-SEAM-solver-tank-credit 0 & R12-OWNER-COMBI-LAYERED 2: 23 C ceiling cell (0.5/1.5 vs 0.1/6.0)
+# and winter hot water with a small direct group on a layered combi store.
+_r12c_cfg = OptimizationConfig(target_temp=21.0, min_temp=20.0, max_temp=23.0)
+_r12c_p = ThermalParameters.from_config({
+    "dhw_enabled": True, "combi_store": "layered", "buffer_tank_volume": 300.0, "dhw_tank_volume": 300.0,
+    "mixing_valve_mode": "smart_write", "topology_layout": "single_tank_valve",
+    "dhw_setpoint": 45.0, "dhw_min_temperature": 40.0, "dhw_daily_consumption": 160.0,
+    "dhw_windows": "06:00-08:30, 17:00-22:00", "heat_pump_max_power": 3.5, "heat_pump_min_power": 1.0,
+    "combi_dhw_effectiveness": 0.85, "dhw_legionella_enabled": False,
+})
+_r12c_taps = {}
+for _r12c_lbl, _r12c_lo, _r12c_hi in (("0.5/1.5", 0.5, 1.5), ("0.1/6.0", 0.1, 6.0)):
+    _r12c_px = np.array([_r12c_lo if (i // 4) < 6 or (i // 4) >= 22 else _r12c_hi for i in range(96)], dtype=float)
+    _r12c_res = HeatPumpOptimizer(ThermalModel(_r12c_p), _r12c_cfg).optimize(inputs=SolveInputs(
+        state=ThermalState(room_temperature=21.0, slab_temperature=23.0, dhw_temperature=_r12c_p.dhw_tank_setpoint,
+                           buffer_tank_temperature=32.0, outdoor_temperature=-2.0),
+        forecast=ForecastSeries(prices=_r12c_px, outdoor_temps=np.full(96, -2.0),
+                                wind_speeds=np.zeros(96), precipitation=np.zeros(96), solar_radiation=np.zeros(96)),
+        start_time=datetime(2026, 1, 15, 0, 0)))
+    _r12c_in = _r12c_p.dhw_inlet_reference
+    _r12c_taps[_r12c_lbl] = (
+        min(_r12c_in + _r12c_p.dhw_effectiveness * max(0.0, t - _r12c_in) for t in _r12c_res.dhw_temp_trajectory),
+        float(np.sum(_r12c_res.dhw_power_schedule)) * 0.25,
+    )
+R.check(
+    "R12-SEAM-solver-tank-credit 0: 23 C ceiling combi cell holds tap above minimum at both 0.5/1.5 and 0.1/6.0 prices",
+    all(tap >= 40.0 - 0.5 and kwh > 1.0 for tap, kwh in _r12c_taps.values())
+    and abs(_r12c_taps["0.5/1.5"][0] - _r12c_taps["0.1/6.0"][0]) < 1.0,
+    str(_r12c_taps),
+)
+
+_r12d_p = ThermalParameters.from_config({
+    "dhw_enabled": True, "combi_store": "layered", "buffer_tank_volume": 300.0, "dhw_tank_volume": 300.0,
+    "mixing_valve_mode": "smart_write", "two_zone_mode": "on", "topology_layout": "valve_upper_direct_slab",
+    "dhw_setpoint": 45.0, "dhw_min_temperature": 40.0, "dhw_daily_consumption": 160.0,
+    "dhw_windows": "06:00-08:30, 17:00-22:00", "heat_pump_max_power": 6.0, "heat_pump_min_power": 1.0,
+    "combi_dhw_effectiveness": 0.85, "dhw_legionella_enabled": False,
+    "zone_groups": [
+        {"group_id": "main", "label": "Main", "emitter_kind": "radiators", "area_share": 0.85, "emitter_share": 0.85, "bypasses_valve": False},
+        {"group_id": "bath", "label": "Bath", "emitter_kind": "slab", "area_share": 0.15, "emitter_share": 0.15, "bypasses_valve": True},
+    ],
+})
+_r12d_res = HeatPumpOptimizer(ThermalModel(_r12d_p), _r12c_cfg).optimize(inputs=SolveInputs(
+    state=ThermalState(room_temperature=21.0, upper_floor_temperature=21.0, lower_floor_temperature=21.0,
+                       slab_temperature=24.0, dhw_temperature=_r12d_p.dhw_tank_setpoint, buffer_tank_temperature=35.0,
+                       outdoor_temperature=-10.0),
+    forecast=ForecastSeries(prices=np.array([0.5] * 24 + [1.5] * 48 + [0.8] * 24, dtype=float),
+                            outdoor_temps=np.full(96, -10.0), wind_speeds=np.zeros(96),
+                            precipitation=np.zeros(96), solar_radiation=np.zeros(96)),
+    start_time=datetime(2026, 1, 15, 0, 0)))
+_r12d_in = _r12d_p.dhw_inlet_reference
+_r12d_tap = [_r12d_in + _r12d_p.dhw_effectiveness * max(0.0, t - _r12d_in) for t in _r12d_res.dhw_temp_trajectory]
+_r12d_miss = sum(max(0.0, 40.0 - t) * 0.25 for t in _r12d_tap)
+R.check(
+    "R12-OWNER-COMBI-LAYERED 2: winter combi store with a small direct group serves hot water without multi-hour miss while rooms hold",
+    _r12d_p.one_store and _r12d_miss < 1.0 and min(_r12d_res.room_temp_trajectory) >= 19.5
+    and float(np.sum(_r12d_res.dhw_power_schedule)) * 0.25 > 1.0,
+    f"miss={_r12d_miss:.2f} K*h tap_min={min(_r12d_tap):.2f} room_min={min(_r12d_res.room_temp_trajectory):.2f} dhw_kwh={float(np.sum(_r12d_res.dhw_power_schedule))*0.25:.2f}",
+)
+
+
+# R12-OWNER-COMBI-LAYERED B1: due disinfection on a combi store is held to buffer_max_temp & pump_max_outlet_c
+# (same shared limit rule as dhw_tank_setpoint), and running_cycle.judge warns when target is not reached.
+from heatpump_optimizer import running_cycle as _b1_rc  # noqa: E402
+_b1_base = {
+    "dhw_enabled": True, "combi_store": "layered", "buffer_tank_volume": 500.0, "dhw_tank_volume": 250.0,
+    "mixing_valve_mode": "manual", "dhw_legionella_enabled": True, "dhw_legionella_temp": 60.0,
+    "dhw_setpoint": 45.0, "dhw_min_temperature": 40.0, "combi_dhw_effectiveness": 0.85,
+}
+_b1_p50 = ThermalParameters.from_config({**_b1_base, "buffer_max_temperature": 50.0})
+_b1_p55 = ThermalParameters.from_config({**_b1_base, "buffer_max_temperature": 55.0})
+_b1_pout = ThermalParameters.from_config({**_b1_base, "buffer_max_temperature": 70.0, "heat_pump_max_outlet_temp": 55.0})
+_b1_p70 = ThermalParameters.from_config({**_b1_base, "buffer_max_temperature": 70.0})
+_b1_psep = ThermalParameters.from_config({**{k: v for k, v in _b1_base.items() if k != "combi_store"}, "buffer_max_temperature": 55.0})
+_b1_res55 = HeatPumpOptimizer(ThermalModel(_b1_p55), OptimizationConfig()).optimize(inputs=SolveInputs(
+    state=ThermalState(room_temperature=21.0, slab_temperature=23.0, dhw_temperature=45.0, buffer_tank_temperature=35.0,
+                       outdoor_temperature=0.0, dhw_hours_since_legionella=1000.0),
+    forecast=ForecastSeries(prices=np.full(96, 1.0), outdoor_temps=np.zeros(96), wind_speeds=np.zeros(96),
+                            precipitation=np.zeros(96), solar_radiation=np.zeros(96)),
+    start_time=datetime(2026, 1, 15, 0, 0)))
+_b1_peak55 = max(_b1_res55.dhw_temp_trajectory)
+_b1_v_buf = _b1_rc.judge(peak=_b1_peak55, target=60.0, why="ended", cause=None, unhonoured=False, probe=True, pending=False, attempt_peak=None, margin_k=2.0)
+_b1_v_out = _b1_rc.judge(peak=55.0, target=60.0, why="ended", cause=None, unhonoured=False, probe=True, pending=False, attempt_peak=None, margin_k=2.0, outlet_limit_c=55.0)
+R.check(
+    "R12-OWNER-COMBI-LAYERED B1: combi disinfection respects buffer_max_temp & pump_max_outlet_c, null controls reach 60 C, and running_cycle warns when short",
+    _b1_p50.dhw_cycle_temp == 50.0 and _b1_p55.dhw_cycle_temp == 55.0 and _b1_pout.dhw_cycle_temp == 55.0
+    and _b1_p70.dhw_cycle_temp == 60.0 and _b1_psep.dhw_cycle_temp == 60.0
+    and _b1_peak55 <= 55.05 and _b1_v_buf.stamp and _b1_v_buf.log is not None and _b1_v_out.notice == "max_outlet",
+    f"c50={_b1_p50.dhw_cycle_temp} c55={_b1_p55.dhw_cycle_temp} cout={_b1_pout.dhw_cycle_temp} c70={_b1_p70.dhw_cycle_temp} csep={_b1_psep.dhw_cycle_temp} peak55={_b1_peak55:.2f}",
 )
 
 sys.exit(R.close("FEATURE CHECKS (DHW SEAM)"))

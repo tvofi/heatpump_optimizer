@@ -581,11 +581,11 @@ def _room_source_preset_fill(cleaned: dict[str, Any], stored: Mapping[str, Any])
     return cleaned
 
 
-def _combi_store_shown(cur: Mapping[str, Any]) -> str:
-    """The combi store answer shown in Options: unasked shows layered (Option 1B), absent shows separate."""
+def _combi_store_shown(cur: Mapping[str, Any]) -> str | None:
+    """The combi store answer shown in Options: unasked stays unset until answered, absent shows separate."""
     val = cur.get(CONF_COMBI_STORE)
     if val == COMBI_STORE_UNASKED:
-        return COMBI_STORE_LAYERED
+        return None
     return val if val in COMBI_STORE_MODES else COMBI_STORE_SEPARATE
 
 
@@ -2014,7 +2014,8 @@ def _field_marker(row: _F, current: dict[str, Any], hass: HomeAssistant) -> Any:
         # number field accepts back.
         else default if (stored := current.get(row.key)) is None else stored
     )
-    return (vol.Required if row.required else vol.Optional)(row.key, default=value)
+    marker = vol.Required if row.required else vol.Optional
+    return marker(row.key) if value is None else marker(row.key, default=value)
 
 
 def _page_rows(step: str, current: dict[str, Any]) -> list[_F]:
@@ -3757,7 +3758,7 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
             # the priced flow; the model refuses the curve lift there too, so
             # saving it would be a switch that does nothing.
             errors[CONF_FLOW_CURVE_COP_ENABLED] = "flow_curve_needs_direct_plant"
-        if params.one_store and params.buffer_max_temp < params.dhw_setpoint:
+        if params.one_store and params.buffer_max_temp < max(params.dhw_setpoint, params.dhw_store.store_temp_for_tap(params.dhw_min_temp)):
             errors[CONF_BUFFER_MAX_TEMP] = "combi_store_max_below_dhw"
         if refused := hy.refusal(merged):
             errors[CONF_HYBRID_SOURCE_ENABLED] = refused  # D7 (#4001)

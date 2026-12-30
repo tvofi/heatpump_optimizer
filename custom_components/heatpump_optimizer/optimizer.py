@@ -1210,7 +1210,7 @@ def _thermostat_demand(
 ) -> float:
     """Thermal power the reference thermostat's pump makes this step.
 
-    :func:`_emitter_need` is what the emitters need. Behind a valve the pump
+    The curve's delivery is what the emitters need. Behind a valve the pump
     charges the tank, never the emitters, so the need goes through the tank
     law the step's own draw inverts (``valve_charge_demand``). Unvalved, the
     reference of several zones also replaces what the buffer tank leaks so it does
@@ -4035,7 +4035,7 @@ class HeatPumpOptimizer:
         into dearer ones. Now that the space profile is known, that contention
         can be priced and the tank re-planned around it.
 
-        On non-combi stores the second plan is adopted **only if it ranks better** (``_hot_water_better``; combi stores return ``_combi_flux_exchange`` directly), so this pass
+        The second plan is adopted **only if it ranks better** (``_hot_water_better``), so this pass
         can never make the plan worse, which makes a single extra iteration safe rather than something
         to run to convergence. The wood-tank coil (#400) re-plans here against the solved space heating's
         wood trajectory; no compressor pin required.

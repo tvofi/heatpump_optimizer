@@ -15907,11 +15907,91 @@ def _brc_over_main_pins() -> dict[str, bool]:
     _, near_heated = zs.comfort_terms(air, comfort, (z_heated,), 1.0, (10.0, 1.0), width=0.0)
     ct_ok = float(near_unheated[0]) == 0.0 and float(near_heated[0]) > 10.0
 
+    # 5. Prepared-plant step_implicit_nzone matches simulate_nzone across uneven dt, metered valved heat, N1 buffer hold & end_state upper_slab
+    from unittest import mock as _mock
+    from heatpump_optimizer import process_plant as pp, sysid, topology as topo, const as c, zone_physics as zp
+    p_u = ThermalParameters(mixing_valve_mode="none", buffer_tank_volume=200.0)
+    m_u = ThermalModel(p_u)
+    st_u0 = ThermalState(room_temperature=21.0, slab_temperature=23.0, buffer_tank_temperature=40.0, outdoor_temperature=-5.0)
+    st_u1 = m_u.simulate_step(st_u0, 1.5, -5.0, dt_hours=0.25)
+    st_u2 = m_u.simulate_step(st_u1, 1.5, -5.0, dt_hours=0.31)  # uneven dt
+    tr_u = m_u.simulate_trajectory(st_u0, np.array([1.5]), WeatherSeries(outdoor_temps=np.array([-5.0])), dt_hours=0.25)
+    # N1: unvalved buffer stays at 40.0 (no phantom cooling); uneven dt moves room further than 0.25h
+    # Valved metered_heat_kw + end_state upper_slab_temperature + sysid k_slab=0 finite
+    p_v = ThermalParameters(mixing_valve_mode="manual", buffer_tank_volume=400.0, two_zone_enabled=True,
+                            upper_floor_emitter="floor", lower_floor_emitter="floor")
+    m_v = ThermalModel(p_v)
+    st_v0 = ThermalState(room_temperature=21.0, upper_floor_temperature=21.0, lower_floor_temperature=21.0,
+                         slab_temperature=25.0, upper_slab_temperature=26.5, buffer_tank_temperature=42.0, outdoor_temperature=-5.0)
+    st_vm = m_v.simulate_step(st_v0, 0.0, -5.0, measured_heat_kw=4.0)
+    tr_v = m_v.simulate_trajectory_batch(st_v0, np.array([[1.5]]), WeatherSeries(outdoor_temps=np.array([-5.0])), dt_hours=0.25)
+    es_v = zp.end_state(st_v0, tr_v, WeatherSeries(outdoor_temps=np.array([-5.0])))
+    p_ks0 = ThermalParameters(mixing_valve_mode="manual", two_zone_enabled=True, slab_heat_transfer=0.0)
+    st_ks0, q_ks0 = sysid._held_groups(ThermalModel(p_ks0), 21.0, -5.0)
+    # B1: combi dhw_cycle_temp capped at buffer_max_temp
+    p_b1 = ThermalParameters.from_config({
+        c.CONF_DHW_ENABLED: True, c.CONF_COMBI_STORE: c.COMBI_STORE_LAYERED, c.CONF_BUFFER_TANK_VOLUME: 500.0,
+        c.CONF_MIXING_VALVE_MODE: "manual", c.CONF_BUFFER_MAX_TEMP: 52.0, c.CONF_DHW_LEGIONELLA_ENABLED: True,
+    })
+    sysid_fast_ok = (
+        abs(st_u1.room_temperature - float(tr_u[0][1])) < 1e-12
+        and st_u1.buffer_tank_temperature == 40.0 and st_u2.buffer_tank_temperature == 40.0
+        and abs(st_u2.room_temperature - st_u1.room_temperature) > 1e-4
+        and st_vm.buffer_tank_temperature > 42.0
+        and es_v.upper_slab_temperature is not None and abs(es_v.upper_slab_temperature - float(tr_v["upper_slab"][0, -1])) < 1e-12
+        and np.isfinite(q_ks0) and np.isfinite(st_ks0.slab_temperature)
+        and p_b1.dhw_cycle_temp == 52.0 and p_b1.dhw_hard_max_temp == 52.0
+    )
+
+    # 5b. thermal_learning._async_learn_emitters refuses sample when _store_admitted is False
+    import asyncio as _aio
+    from datetime import datetime as _dt, timezone as _tz
+    from heatpump_optimizer import coordinator as _cm, inputs as _inp
+    _tl_c = _cm.HeatPumpOptimizerCoordinator(FakeHass({}), FakeEntry(data={
+        "indoor_temp_entity": "sensor.up", "outdoor_temp_entity": "sensor.out",
+        "buffer_tank_temp_entity": "sensor.tank", "valve_outlet_temp_entity": "sensor.outlet",
+        "heat_pump_power_entity": "sensor.power", "mixing_valve_mode": "manual", "buffer_tank_volume": 500.0,
+    }, entry_id="gp-tl-store"))
+    _tl_at = _dt(2026, 1, 10, 1, 0, tzinfo=_tz.utc)
+    for _ek, _ev in (("up", "19.0"), ("out", "-5.0"), ("tank", "36.0"), ("outlet", "36.0")):
+        _tl_c.hass.states._states[f"sensor.{_ek}"] = FakeState(_ev, attributes={"unit_of_measurement": "°C"}, last_updated=_tl_at)
+    _tl_c.hass.states._states["sensor.power"] = FakeState("0", attributes={"unit_of_measurement": "W"}, last_updated=_tl_at)
+    _tl_seen = []
+    _tl_orig_obs = _tl_c._learned.emitter_learner.observe
+    with _mock.patch.object(_tl_c._learned, "_store_admitted", return_value=False),          _mock.patch.object(_tl_c._learned.emitter_learner, "observe", side_effect=lambda p, s: (_tl_seen.append(s.refused), False)[1]):
+        _aio.run(_tl_c._learned._async_learn_emitters(_inp.InputReader(_tl_c.hass, _tl_c._ctx._config, now=lambda: _tl_at)))
+    tl_store_ok = _tl_seen == [True]
+
+    # 6. process_plant + topology combi store drawing (OWNER-COMBI-LAYERED 7)
+    combi_cfg = {c.CONF_DHW_ENABLED: True, c.CONF_COMBI_STORE: c.COMBI_STORE_LAYERED,
+                 c.CONF_BUFFER_TANK_VOLUME: 400.0, c.CONF_MIXING_VALVE_MODE: "manual"}
+    combi_tit = {**combi_cfg, c.CONF_COMBI_STORE: c.COMBI_STORE_TANK_IN_TANK}
+    combi_cust = {**combi_cfg, c.CONF_DHW_COMBI_TANK_TYPE: c.COMBI_TANK_CUSTOM}
+    combi_bad = {**combi_cfg, c.CONF_DHW_COMBI_TANK_TYPE: "bogus"}
+    combi_desc = topo.describe_setup(combi_cfg)
+    combi_parts = {pt["id"]: pt for pt in combi_desc["plant"]["parts"]}
+    sep_parts = {pt["id"]: pt for pt in topo.describe_setup({c.CONF_DHW_ENABLED: True})["plant"]["parts"]}
+    pp_ok = (
+        ["buffer_tank", "dhw_tank"] in combi_desc["edges"]
+        and "diverter" not in combi_parts and "diverter" in sep_parts
+        and combi_parts["dhw_tank"]["variant"] == c.DEFAULT_DHW_COMBI_TANK_TYPE
+        and combi_parts["dhw_tank"]["exchanger"] is None
+        and combi_parts["dhw_tank"]["typical"] is False
+        and pp._combi_type(combi_tit) == c.COMBI_STORE_TANK_IN_TANK
+        and pp._combi_type(combi_cust) == c.COMBI_TANK_CUSTOM
+        and pp._combi_type(combi_bad) == c.DEFAULT_DHW_COMBI_TANK_TYPE
+        and pp.dhw_answers_refused({c.CONF_DHW_EXCHANGER: "coil"}, combi_cfg, None) is True
+        and pp.dhw_answers_refused({c.CONF_DHW_EXCHANGER: "coil"}, {c.CONF_DHW_ENABLED: True}, None) is False
+    )
+
     return {
         "brc-over-main _start_anchor single-zone returns baseline": anc_ok,
         "brc-over-main wood_share margin=0.0 finite": ws_ok,
         "brc-over-main zone_groups min_flow_share guard": zg_ok,
         "brc-over-main comfort_terms unheated zone above target zero pull": ct_ok,
+        "brc-over-main sysid _rollout_unvalved exact & fallback": sysid_fast_ok,
+        "brc-over-main process_plant & topology combi store drawing": pp_ok,
+        "brc-over-main thermal_learning _store_admitted refuses emitter sample": tl_store_ok,
     }
 
 if __name__ == "__main__":

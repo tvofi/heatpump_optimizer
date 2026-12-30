@@ -896,6 +896,7 @@ def layout_edges(
     wood: bool,
     dhw_coil: bool = False,
     dhw: bool = False,
+    combi: bool = False,
     zone_groups: Sequence[ZoneGroupSpec] = (),
     kinds: Sequence[Collection[str]] = ((EMITTER_RADIATORS,), (EMITTER_FLOOR,)),
 ) -> list[tuple[str, str]]:
@@ -965,8 +966,10 @@ def layout_edges(
     # pipe entirely, leaving the tank floating unconnected (#40 feedback,
     # item 2) — with a coil, the only pipe shown was the wood one, which
     # implied the tank had no electric heat source at all.
+    # A combi store (#3225) makes hot water from the same store, so its hot-water
+    # edge leaves the buffer rather than a separate diverter off the heat pump.
     if dhw:
-        edges.append(("heat_pump", "dhw_tank"))
+        edges.append(("buffer_tank" if combi else "heat_pump", "dhw_tank"))
     return edges
 
 
@@ -1073,6 +1076,7 @@ def describe_setup(
         wood=wood,
         dhw_coil=p.dhw_coil_active,
         dhw=p.dhw_enabled,
+        combi=p.one_store,
         zone_groups=p.zone_groups,
         kinds=_floors_kinds(p),
     )

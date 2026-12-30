@@ -262,16 +262,16 @@ def _held_groups(model: ThermalModel, observed: float, outdoor: float) -> tuple[
                     ua_air[c.zone] += u_eff
                 else:
                     ua_slab[c.zone] += u_eff
-            series = np.divide(ua_slab * zones.k_slab, ua_slab + zones.k_slab, out=np.zeros(k_n), where=zones.is_slab)
+            series = np.divide(ua_slab * zones.k_slab, ua_slab + zones.k_slab, out=np.zeros(k_n), where=zones.is_slab & (zones.k_slab > 0.0))
             gives = ua_air + series
             driver, air = _solve_held(base_bal + np.diag(gives), gives)
-            slab = np.divide(ua_slab * driver + zones.k_slab * air, ua_slab + zones.k_slab, out=air.copy(), where=zones.is_slab)
+            slab = np.divide(ua_slab * driver + zones.k_slab * air, ua_slab + zones.k_slab, out=air.copy(), where=zones.is_slab & (ua_slab + zones.k_slab > 0.0))
         heat = gives * (driver - air)
     else:
         balance, gives = base_bal, zones.emitter_share
         if valved:
             ua = np.array(zone_conductances(p))
-            gives = ua / (1.0 + np.divide(ua, zones.k_slab, out=np.zeros_like(ua), where=zones.is_slab))
+            gives = np.where(zones.is_slab, np.divide(ua * zones.k_slab, ua + zones.k_slab, out=np.zeros_like(ua), where=zones.is_slab & (zones.k_slab > 0.0)), ua)
             balance = balance + np.diag(gives)
         driver, air = _solve_held(balance, gives)
         heat = gives * (driver - air) if valved else gives * driver

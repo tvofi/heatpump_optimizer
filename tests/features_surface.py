@@ -9571,9 +9571,9 @@ _pv_exchanger = {
                       _pv_c.CONF_BUFFER_TANK_VOLUME: 300.0, _pv_c.CONF_MIXING_VALVE_MODE: "manual"}, "dhw_tank"),
 }
 R.check(
-    "R12-OWNER-COMBI-LAYERED: separate and combi hot-water tanks both draw as ordinary separate tanks (coil, typical)",
+    "R12-OWNER-COMBI-LAYERED: a separate tank with no exchanger answer reads coil, typical; a combi store has no answer",
     [(_pv_exchanger[k]["variant"], _pv_exchanger[k]["exchanger"], _pv_exchanger[k]["typical"]) for k in ("separate", "combi")]
-    == [("separate", "coil", True), ("separate", "coil", True)],
+    == [("separate", "coil", True), ("internal_coil", None, False)],
     str(_pv_exchanger),
 )
 # Each published field at each level of its D12 row. The emitter per zone,
@@ -9602,8 +9602,11 @@ _pv_variants = {
     for kind in (*_pv_combi_kinds, "not_a_type")
 }
 R.check(
-    "R12-OWNER-COMBI-LAYERED: every combi type draws its hot-water zone as an ordinary separate tank",
-    set(_pv_variants.values()) == {"separate"},
+    "R12-OWNER-COMBI-LAYERED: a combi store's variant is its own type for every type, tank_in_tank from combi_store, and an unknown type the default",
+    _pv_variants == {**{kind: kind for kind in _pv_combi_kinds}, "not_a_type": _pv_c.DEFAULT_DHW_COMBI_TANK_TYPE}
+    and _pv_part({_pv_c.CONF_DHW_ENABLED: True, _pv_c.CONF_COMBI_STORE: _pv_c.COMBI_STORE_TANK_IN_TANK,
+                  _pv_c.CONF_BUFFER_TANK_VOLUME: 300.0, _pv_c.CONF_MIXING_VALVE_MODE: "manual"}, "dhw_tank")["variant"] == "tank_in_tank"
+    and len(set(_pv_variants.values())) == len(_pv_combi_kinds) > 1,
     str(_pv_variants),
 )
 _pv_wood_coil = {
@@ -9889,10 +9892,12 @@ def _pv_single_stub_ports(plant):
 R.check(
     "R12-OWNER-PROCESS-FLOW-OVERHAUL D-2 Option B: two_tank_4way joining_pipe/buffer_bottom variants emit exact tees with fanInOut == 1",
     sorted(_pv_runs(_pv_two_tank_join)) == _pv_join_want
-    and sorted(_pv_runs(_pv_two_tank_join_combi)) == _pv_join_want
+    and "supply j_buf_mid -> dhw_tank.coil_in" in _pv_runs(_pv_two_tank_join_combi)
+    and "return dhw_tank.coil_out -> j_return_mixing_valve" in _pv_runs(_pv_two_tank_join_combi)
+    and "return j_return_mixing_valve -> j_inlet" in _pv_runs(_pv_two_tank_join_combi)
     and "return j_return_mixing_valve -> j_inlet" in _pv_runs(_pv_two_tank_join_nodhw)
-    and "supply heat_pump.out -> dhw_tank.coil_in via diverter" in _pv_runs(_pv_two_tank_bot_combi)
-    and "return dhw_tank.coil_out -> j_hp_return" in _pv_runs(_pv_two_tank_bot_combi)
+    and "supply j_buf_mid -> dhw_tank.coil_in" in _pv_runs(_pv_two_tank_bot_combi)
+    and "return j_buf_bot -> heat_pump.in" in _pv_runs(_pv_two_tank_bot_combi)
     and "return j_buf_bot -> heat_pump.in" in _pv_runs(_pv_two_tank_bot_nodhw)
     and "supply buffer_tank.supply -> j_buf_mid" in _pv_runs(_pv_two_tank_join_absent)
     and "return j_bottom_buf -> buffer_tank.return" in _pv_runs(_pv_two_tank_join_absent)

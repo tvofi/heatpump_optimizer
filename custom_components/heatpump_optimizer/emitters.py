@@ -404,7 +404,7 @@ class House(NamedTuple):
     """The zones' slabs and the circuits, and what follows from them alone: a trajectory reads it once for all its steps.
 
     By circuit: ``places``, where what it heats stands among the zones' air and then their nodes
-    (:func:`heated_by`); ``direct``, whether it drinks raw tank water, around the valve; ``masses`` it heats, kWh/K.
+    (:func:`circuit_nodes`); ``direct``, whether it drinks raw tank water, around the valve; ``masses`` it heats, kWh/K.
     ``alone`` where each zone has one circuit, so its heat is the zone's. ``bend`` is the largest of theirs.
 
     ``ua`` is every circuit's conductance behind a valve, kW/K, and ``curve_ua`` the one the trajectory's curve

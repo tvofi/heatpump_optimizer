@@ -2042,7 +2042,6 @@ _TR_DRIVERS = {
         lambda r: _tr_tm_model(r).dhw_coast_hours(55.0, 45.0), "less"),
     ("thermal_model", "ThermalModel.simulate_dhw_step"): (
         lambda r: _tr_tm_model(r).simulate_dhw_step(55.0, 0.0, 0.0, draw_power=0.0), "less"),
-    ("zone_physics", "_unvalved_flows"): (lambda r: _tr_groups(r, "none").buffer[0, -1], "less"),
     ("zone_physics", "_valved_flows"): (lambda r: _tr_groups(r, "manual").buffer[0, -1], "less"),
     ("valve_store", "_stores_backing"): (
         lambda r: _tr_walks[(r, "two zones, valve, wood tank")][1]["wood"][0][-1], "less"),
@@ -2226,7 +2225,6 @@ _TR_PROBE8, _TR_PROBE20 = ("probe", 8.0), ("probe", 20.0)
 _TR_FOLLOWS = {
     ("thermal_model", "ThermalParameters.buffer_room_temp"),
     ("valve_store", "valve_charge_demand"),
-    ("zone_physics", "_unvalved_flows"),
     ("zone_physics", "_valved_flows"),
     ("optimizer", "_thermostat_demand"),
     ("optimizer", "HeatPumpOptimizer._buffer_survival"),
@@ -13530,7 +13528,7 @@ R.check("the sensor advisor compares the upper slab too, where there is one",
 _SH_NAMES_A_SLAB = {
     "coordinator.py": {"_slab_view"}, "emitters.py": {"circuit_nodes", "floor_slabs", "house_emitters", "slab_temp"}, "slab_seed.py": {"above_room_limit"}, "sysid.py": {"told"},
     "thermal_model.py": {"simulate_trajectory_with_dhw", "update_slab_from_return_temp"},
-    "work.py": {"_day_refusal"}, "zone_groups.py": {"zone_temperatures", "with_zone_temperatures"},
+    "zone_groups.py": {"zone_temperatures", "with_zone_temperatures"},
     "topology.py": {"_advisor_temps"},
     "zone_physics.py": {"house_tracks"},
     "zone_solver.py": {"zone_table"}}
@@ -14489,11 +14487,11 @@ _oy_fmark = _oy_coord("oy-frost-mark")
 _oy_run(_oy_fmark, hours=3, before=lambda c, i: setattr(
     _oy_pa.state_for(c), "frost", _oy_fh.FrostRecord(ran_at=_oy_t0 + timedelta(minutes=30 * i - 10))))
 R.check("a frost-hold departure mark does not raise and refuses the emitter draw",
-        _oy_ev.record_of(_oy_fmark._learned).windows == 0, f"windows={_oy_ev.record_of(_oy_fmark._learned).windows}")
+        _oy_fmark._learned.emitter_learner.count == 0, f"count={_oy_fmark._learned.emitter_learner.count}")
 
 _oy_unavail = _oy_run(_oy_coord("oy-buf-health"), hours=1)
-_oy_unavail_ev = _oy_ev.record_of(_oy_unavail._learned)
-_oy_unavail_ev._window = None
+_oy_unavail_el = _oy_unavail._learned.emitter_learner
+_oy_unavail_el._store_win = None
 _oy_unavail._input_health = _oy_inp.InputHealth(readings={
     **(_oy_unavail._input_health.readings if _oy_unavail._input_health else {}),
     _oy_buf_key: _oy_inp.InputReading(
@@ -14503,13 +14501,13 @@ _oy_unavail._input_health = _oy_inp.InputHealth(readings={
 _oy_good_reader = _oy_inp.InputReader(_oy_unavail.hass, _oy_unavail._ctx._config, now=lambda: _oy_t0 + timedelta(minutes=30))
 _tr_dt.freeze(_oy_t0 + timedelta(minutes=60))
 try:
-    _asyncio.run(_oy_tl._async_learn_emitters(_oy_unavail._learned, _oy_good_reader))
+    _asyncio.run(_oy_unavail._learned._async_learn_emitters(_oy_good_reader))
 finally:
     _tr_dt.freeze(None)
 R.check("an unavailable buffer tank in input health refuses emitter admission even when the cycle reader reads a value",
         _oy_unavail._learned._store_admitted(_oy_unavail._commanded_split(), None, _oy_buf_key) is False
-        and _oy_unavail_ev._window is None and _oy_unavail_ev.reason == "collecting",
-        f"window={_oy_unavail_ev._window!r} reason={_oy_unavail_ev.reason!r}")
+        and _oy_unavail_el._store_win is None and _oy_unavail_el.reason == "collecting",
+        f"window={_oy_unavail_el._store_win!r} reason={_oy_unavail_el.reason!r}")
 
 
 R.section("#4929, #4930: the floor-return notice follows the loop's emitter and the loop's own readings")
@@ -15789,7 +15787,7 @@ else:
     _cl_jt = _cl_um.simulate_trajectory_with_dhw(_cl_us, _cl_sp, _cl_hw, _cl_uw)
     _cl_ji = _cl_um.simulate_trajectory_with_dhw(_cl_us, _cl_sp, np.zeros(8), _cl_uw)
     _cl_heat_below = _cl_tm.charge_below_kw(_cl_up, _cl_tm.dhw_charge_kw(_cl_um, 45.0, 1.5, 0.0, None, 1.5)) * 0.25
-    _cl_gain = (_cl_jt[5][1] - _cl_ji[5][1]) * _cl_tm.buffer_capacity(_cl_up)
+    _cl_gain = (_cl_jt[5][1] - _cl_ji[5][1]) * __import__('heatpump_optimizer.emitters', fromlist=['buffer_capacity']).buffer_capacity(_cl_up)
     _cl_wood_d = abs(_cl_jt[6][1] - _cl_ji[6][1]) if _cl_jt[6] is not None else 0.0
     _cl_plan_w = _cl_opt._with_dhw_power(_cl_uw, _cl_hw, _cl_um)
     _cl_sc = _cl_um.simulate_trajectory(_cl_us, _cl_sp, _cl_plan_w)
@@ -15816,7 +15814,7 @@ else:
         _cl_zpw = _cl_opt._with_dhw_power(_cl_za, _cl_hw, _cl_zm)
         _cl_zb = _cl_zm.simulate_trajectory_batch(_cl_zs, np.stack([np.full(8, 0.5), np.full(8, 0.5)]), _cl_zpw)["buffer"][0][1]
         _cl_z0 = _cl_zm.simulate_trajectory_batch(_cl_zs, np.stack([np.full(8, 0.5), np.full(8, 0.5)]), _cl_za)["buffer"][0][1]
-        _cl_z_ok = _cl_z_ok and abs((_cl_ja - _cl_jb) * _cl_tm.buffer_capacity(_cl_zp) - _cl_zh) < 0.02 * _cl_zh and abs((_cl_zb - _cl_z0) * _cl_tm.buffer_capacity(_cl_zp) - float(_cl_zpw.store_below_kw[0]) * 0.25) < 0.02 * float(_cl_zpw.store_below_kw[0]) * 0.25
+        _cl_z_ok = _cl_z_ok and abs((_cl_ja - _cl_jb) * __import__('heatpump_optimizer.emitters', fromlist=['buffer_capacity']).buffer_capacity(_cl_zp) - _cl_zh) < 0.02 * _cl_zh and abs((_cl_zb - _cl_z0) * __import__('heatpump_optimizer.emitters', fromlist=['buffer_capacity']).buffer_capacity(_cl_zp) - float(_cl_zpw.store_below_kw[0]) * 0.25) < 0.02 * float(_cl_zpw.store_below_kw[0]) * 0.25
     R.check("share 0.7 warms buffer in 2- and 3-group joint and batch walks", _cl_z_ok)
 
     # F2b: buffer_charged clamps at buffer_max_temp AND pump_max_outlet_c without dragging hotter tank down
@@ -16015,7 +16013,7 @@ for _clr_off, _clr_dt, _clr_dhwt in ((5.0, 1.0, 50.0), (0.0, 0.25, 54.5)):
     _clr_b1_on = _clr_b1_m.simulate_trajectory_with_dhw(_clr_b1_s, np.zeros(1), np.array([4.0]), _clr_b1_w, dt_hours=_clr_dt, dhw_draw_rates=np.zeros(1))
     _clr_b1_off = _clr_b1_m.simulate_trajectory_with_dhw(_clr_b1_s, np.zeros(1), np.zeros(1), _clr_b1_w, dt_hours=_clr_dt, dhw_draw_rates=np.zeros(1))
     _clr_b1_dhw_e = (_clr_b1_on[4][1] - _clr_b1_off[4][1]) * _clr_b1_p.dhw_store.capacity_kwh_per_c
-    _clr_b1_buf_e = (_clr_b1_on[5][1] - _clr_b1_off[5][1]) * _cl_tm.buffer_capacity(_clr_b1_p)
+    _clr_b1_buf_e = (_clr_b1_on[5][1] - _clr_b1_off[5][1]) * __import__('heatpump_optimizer.emitters', fromlist=['buffer_capacity']).buffer_capacity(_clr_b1_p)
     _clr_b1_want_buf_e = _cl_tm.charge_below_kw(_clr_b1_p, _clr_b1_bnd) * _clr_dt
     _clr_b1_share = _clr_b1_buf_e / (_clr_b1_buf_e + _clr_b1_dhw_e)
     if not (

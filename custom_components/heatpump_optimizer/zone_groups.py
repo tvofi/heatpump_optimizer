@@ -658,10 +658,11 @@ def house_temperatures(
 
 
 def with_zone_temperatures(
-    p: ThermalParameters, state: ThermalState, air: np.ndarray, slab: np.ndarray, **changes: Any,
+    p: ThermalParameters, state: ThermalState, air: np.ndarray, slab: np.ndarray,
+    *, zones: ZoneArrays | None = None, **changes: Any,
 ) -> ThermalState:
     """``state`` with its groups at ``air`` and ``slab``, and the house's own temperatures to match."""
-    room, upper, lower, house_slab = house_temperatures(zone_arrays(p.zones), air, slab)
+    room, upper, lower, house_slab = house_temperatures(zone_arrays(p.zones) if zones is None else zones, air, slab)
     if p.two_floors:
         fl = floor_slabs(p)
         upper_slab_c = float(slab[0]) if fl[0] is not None else None
