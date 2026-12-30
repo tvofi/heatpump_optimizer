@@ -1,0 +1,3 @@
+head typical_slab s=0.01 draw=0 {'held/step': 1032, 'lm_solve/step': 22, 'rollout/step': 1030, 'simulate_nzone/other': 20, 'simulate_nzone/step': 62644, 'simulate_step/other': 20, 'simulate_step/step': 62644} ua/true=0.964039449863 hw=0.028458926815613624 ok
+head typical_slab s=0.01 draw=1 {'held/step': 1133, 'lm_solve/step': 22, 'rollout/step': 1131, 'simulate_nzone/other': 20, 'simulate_nzone/step': 68713, 'simulate_step/other': 20, 'simulate_step/step': 68713} ua/true=0.972454730061 hw=0.02869395777479362 ok
+head typical_slab s=0.01 draw=2 {'held/step': 1107, 'lm_solve/step': 22, 'rollout/step': 1105, 'simulate_nzone/other': 20, 'simulate_nzone/step': 67123, 'simulate_step/other': 20, 'simulate_step/step': 67123} ua/true=0.977797611120 hw=0.028015371633369673 ok

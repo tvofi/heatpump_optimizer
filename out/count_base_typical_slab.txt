@@ -1,0 +1,3 @@
+base typical_slab s=0.01 draw=0 {'held/step': 1026, 'lm_solve/step': 22, 'rollout/step': 1024, 'simulate_step/other': 20, 'simulate_step/step': 62200} ua/true=0.964042742876 hw=0.028455468258029856 ok
+base typical_slab s=0.01 draw=1 {'held/step': 1091, 'lm_solve/step': 22, 'rollout/step': 1089, 'simulate_step/other': 20, 'simulate_step/step': 66184} ua/true=0.972455325040 hw=0.02869095101024877 ok
+base typical_slab s=0.01 draw=2 {'held/step': 1111, 'lm_solve/step': 22, 'rollout/step': 1109, 'simulate_step/other': 20, 'simulate_step/step': 67378} ua/true=0.977799620416 hw=0.028012199252863218 ok

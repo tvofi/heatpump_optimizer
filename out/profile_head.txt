@@ -1,0 +1,77 @@
+
+=== Stress and economics ===
+--- by cumulative
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        1    0.001    0.001   30.598   30.598 dev/audit/rounds/round4/D7/sysid_estimator_frontier.py:168(_drive)
+       21    0.000    0.000   30.584    1.456 sysid.py:2136(step)
+     1030    0.218    0.000   30.442    0.030 sysid.py:771(_simulate_slab_path)
+     1029    0.016    0.000   30.431    0.030 sysid.py:1005(error)
+     1026    0.014    0.000   30.366    0.030 sysid.py:1049(residual)
+       22    0.024    0.001   30.273    1.376 sysid.py:842(_lm_solve)
+    62644    0.106    0.000   29.640    0.000 sysid.py:317(_valve_drive)
+    62664    0.455    0.000   29.528    0.000 thermal_model.py:3303(simulate_step)
+    62664    0.708    0.000   25.939    0.000 zone_physics.py:601(step_implicit_nzone)
+        1    0.000    0.000   22.241   22.241 sysid.py:2239(_finish)
+        1    0.000    0.000   22.241   22.241 sysid.py:2629(identify_slab)
+    62664    1.277    0.000   21.798    0.000 zone_physics.py:501(simulate_nzone)
+        1    0.000    0.000   18.797   18.797 sysid.py:2711(_slab_outcome)
+      187    0.007    0.000   17.481    0.093 sysid.py:827(_fdjac)
+727595/414382    0.167    0.000   12.926    0.000 {built-in method builtins.max}
+        2    0.000    0.000   12.832    6.416 sysid.py:1153(_slab_ua_told_halfwidth)
+       18    0.000    0.000   12.832    0.713 sysid.py:1165(<genexpr>)
+        1    0.000    0.000    8.342    8.342 sysid.py:2062(_begin_step_phase)
+        1    0.000    0.000    8.335    8.335 sysid.py:2104(_unadoptable)
+        1    0.000    0.000    8.335    8.335 sysid.py:1245(_declared_night_halfwidth)
+        1    0.000    0.000    8.005    8.005 sysid.py:1174(_slab_drift_bias_halfwidth)
+      250    0.002    0.000    7.954    0.032 sysid.py:1183(shifted_error)
+    62664    1.146    0.000    5.989    0.000 valve_store.py:1064(zone_circuits)
+    62664    0.369    0.000    4.572    0.000 zone_physics.py:217(_horizon)
+    62664    1.409    0.000    4.526    0.000 zone_physics.py:381(_run_span)
+   506474    1.134    0.000    4.346    0.000 zone_groups.py:379(legacy_zone_groups)
+        2    0.000    0.000    4.193    2.097 sysid.py:1132(_slab_ua_prior_halfwidth)
+        4    0.000    0.000    4.193    1.048 sysid.py:1141(_shifted)
+   442777    0.241    0.000    4.065    0.000 thermal_model.py:640(zones)
+    63696    0.467    0.000    3.310    0.000 zone_groups.py:660(with_zone_temperatures)
+    63696    0.653    0.000    3.011    0.000 zone_groups.py:495(zone_loss)
+    63440    0.433    0.000    2.819    0.000 emitters.py:521(emitter_circuits)
+
+
+--- by tottime
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+    62664    1.409    0.000    4.526    0.000 zone_physics.py:381(_run_span)
+    62664    1.277    0.000   21.798    0.000 zone_physics.py:501(simulate_nzone)
+    62664    1.146    0.000    5.989    0.000 valve_store.py:1064(zone_circuits)
+   506474    1.134    0.000    4.346    0.000 zone_groups.py:379(legacy_zone_groups)
+  1140322    0.801    0.000    0.801    0.000 {built-in method numpy.array}
+   571746    0.736    0.000    1.427    0.000 emitters.py:273(floor_slabs)
+    62664    0.708    0.000   25.939    0.000 zone_physics.py:601(step_implicit_nzone)
+    62664    0.661    0.000    1.462    0.000 zone_physics.py:255(_unvalved_flows)
+    63696    0.653    0.000    3.011    0.000 zone_groups.py:495(zone_loss)
+    63696    0.632    0.000    0.927    0.000 dataclasses.py:1782(_replace)
+    62664    0.606    0.000    1.571    0.000 zone_physics.py:470(_assemble_nzone_run)
+    62664    0.547    0.000    1.763    0.000 valve_store.py:225(direct_limits)
+    62664    0.543    0.000    0.685    0.000 zone_physics.py:312(_free_heat)
+   125328    0.529    0.000    0.529    0.000 {built-in method numpy._core._multiarray_umath.c_einsum}
+   443768    0.470    0.000    0.470    0.000 {method 'reduce' of 'numpy.ufunc' objects}
+    63696    0.467    0.000    3.310    0.000 zone_groups.py:660(with_zone_temperatures)
+    62664    0.455    0.000   29.528    0.000 thermal_model.py:3303(simulate_step)
+    62664    0.449    0.000    0.893    0.000 zone_physics.py:118(held_rise)
+    63440    0.439    0.000    0.950    0.000 emitters.py:431(evidence_stay)
+    63440    0.433    0.000    2.819    0.000 emitters.py:521(emitter_circuits)
+   126885    0.423    0.000    0.589    0.000 emitters.py:152(told_entries)
+    62664    0.402    0.000    1.229    0.000 thermal_model.py:2136(_step_horizon)
+    62664    0.376    0.000    0.672    0.000 zone_physics.py:434(_scatter_span)
+    62664    0.369    0.000    4.572    0.000 zone_physics.py:217(_horizon)
+  1146164    0.355    0.000    0.355    0.000 {method 'get' of 'dict' objects}
+    62664    0.325    0.000    0.379    0.000 thermal_model.py:3413(_batch_cop)
+   315629    0.318    0.000    0.318    0.000 <string>:27(__eq__)
+   313320    0.311    0.000    0.491    0.000 zone_physics.py:221(series)
+    63696    0.286    0.000    0.824    0.000 zone_groups.py:644(house_temperatures)
+    62664    0.267    0.000    0.628    0.000 zone_physics.py:125(step_nodes)
+    63440    0.258    0.000    0.847    0.000 emitters.py:482(_entry_circuits)
+   187992    0.243    0.000    0.276    0.000 zone_physics.py:426(_scatter_values)
+
+
+operator builds 62664 distinct 745

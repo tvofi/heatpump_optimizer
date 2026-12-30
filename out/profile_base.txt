@@ -1,0 +1,77 @@
+
+=== Stress and economics ===
+--- by cumulative
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        1    0.000    0.000    1.779    1.779 dev/audit/rounds/round4/D7/sysid_estimator_frontier.py:168(_drive)
+       21    0.000    0.000    1.776    0.085 sysid.py:2184(step)
+       22    0.013    0.001    1.757    0.080 sysid.py:890(_lm_solve)
+     1020    0.006    0.000    1.720    0.002 sysid.py:1097(residual)
+     1023    0.010    0.000    1.701    0.002 sysid.py:1053(error)
+     1024    0.091    0.000    1.692    0.002 sysid.py:819(_simulate_slab_path)
+    62200    0.052    0.000    1.435    0.000 sysid.py:365(_valve_drive)
+    62220    0.272    0.000    1.374    0.000 thermal_model.py:3604(simulate_step)
+        1    0.000    0.000    1.304    1.304 sysid.py:2287(_finish)
+        1    0.000    0.000    1.304    1.304 sysid.py:2677(identify_slab)
+        1    0.000    0.000    1.090    1.090 sysid.py:2759(_slab_outcome)
+      190    0.005    0.000    1.018    0.005 sysid.py:875(_fdjac)
+   188403    0.374    0.000    0.825    0.000 thermal_model.py:3453(_simulate_step_single)
+403429/238856    0.061    0.000    0.782    0.000 {built-in method builtins.max}
+        2    0.000    0.000    0.746    0.373 sysid.py:1201(_slab_ua_told_halfwidth)
+       18    0.000    0.000    0.746    0.041 sysid.py:1213(<genexpr>)
+        1    0.000    0.000    0.471    0.471 sysid.py:2110(_begin_step_phase)
+        1    0.000    0.000    0.470    0.470 sysid.py:2152(_unadoptable)
+        1    0.000    0.000    0.470    0.470 sysid.py:1293(_declared_night_halfwidth)
+        1    0.000    0.000    0.461    0.461 sysid.py:1222(_slab_drift_bias_halfwidth)
+      279    0.001    0.000    0.443    0.002 sysid.py:1231(shifted_error)
+   188403    0.154    0.000    0.346    0.000 zone_physics.py:425(copy_state_with)
+        2    0.000    0.000    0.247    0.123 sysid.py:1180(_slab_ua_prior_halfwidth)
+        4    0.000    0.000    0.247    0.062 sysid.py:1189(_shifted)
+   376806    0.156    0.000    0.156    0.000 {method 'update' of 'dict' objects}
+    61980    0.035    0.000    0.124    0.000 thermal_model.py:2953(compute_cop)
+    62220    0.082    0.000    0.106    0.000 thermal_model.py:3806(_substeps_and_loss)
+        1    0.000    0.000    0.102    0.102 sysid.py:1106(_slab_ua_profile_halfwidth)
+        2    0.000    0.000    0.092    0.046 sysid.py:1122(_profiled_cost)
+     1025    0.001    0.000    0.092    0.000 sysid.py:333(_held_state)
+     1026    0.007    0.000    0.091    0.000 sysid.py:229(_held_equilibrium)
+       53    0.000    0.000    0.090    0.002 sysid.py:1123(_inner)
+
+
+--- by tottime
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+   188403    0.374    0.000    0.825    0.000 thermal_model.py:3453(_simulate_step_single)
+    62220    0.272    0.000    1.374    0.000 thermal_model.py:3604(simulate_step)
+   376806    0.156    0.000    0.156    0.000 {method 'update' of 'dict' objects}
+   188403    0.154    0.000    0.346    0.000 zone_physics.py:425(copy_state_with)
+     1024    0.091    0.000    1.692    0.002 sysid.py:819(_simulate_slab_path)
+    62220    0.082    0.000    0.106    0.000 thermal_model.py:3806(_substeps_and_loss)
+403429/238856    0.061    0.000    0.782    0.000 {built-in method builtins.max}
+    61980    0.060    0.000    0.089    0.000 thermal_model.py:3016(_cop_law)
+   188403    0.054    0.000    0.054    0.000 thermal_model.py:3722(_single_zone_rates)
+    62200    0.052    0.000    1.435    0.000 sysid.py:365(_valve_drive)
+   192268    0.039    0.000    0.039    0.000 {built-in method __new__ of type object at 0x160bbb0}
+    61980    0.035    0.000    0.124    0.000 thermal_model.py:2953(compute_cop)
+   125210    0.025    0.000    0.025    0.000 {built-in method builtins.all}
+   188403    0.024    0.000    0.024    0.000 valve_store.py:1373(step_two_zone_excess)
+     2071    0.017    0.000    0.085    0.000 emitters.py:586(house_emitters)
+     1047    0.015    0.000    0.038    0.000 thermal_model.py:280(clamp)
+    62220    0.014    0.000    0.014    0.000 thermal_model.py:3157(effective_heat_loss_coefficient)
+       22    0.013    0.001    1.757    0.080 sysid.py:890(_lm_solve)
+    62220    0.012    0.000    0.012    0.000 {built-in method builtins.any}
+    62220    0.011    0.000    0.011    0.000 thermal_model.py:3200(compute_solar_gain)
+    63997    0.011    0.000    0.011    0.000 mixing_valve.py:81(is_throttling)
+    61997    0.011    0.000    0.011    0.000 {built-in method builtins.min}
+     1023    0.010    0.000    1.701    0.002 sysid.py:1053(error)
+     1047    0.008    0.000    0.014    0.000 zone_groups.py:352(in_house)
+     1026    0.007    0.000    0.091    0.000 sysid.py:229(_held_equilibrium)
+     1020    0.006    0.000    1.720    0.002 sysid.py:1097(residual)
+      770    0.006    0.000    0.012    0.000 emitters.py:440(evidence_stay)
+     1545    0.006    0.000    0.008    0.000 emitters.py:154(told_entries)
+     1025    0.005    0.000    0.055    0.000 sysid.py:786(_candidate_model)
+      388    0.005    0.000    0.012    0.000 _linalg.py:374(solve)
+      770    0.005    0.000    0.036    0.000 emitters.py:530(emitter_circuits)
+     3617    0.005    0.000    0.010    0.000 emitters.py:275(floor_slabs)
+
+
+operator builds 0 distinct 0

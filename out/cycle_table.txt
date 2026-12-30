@@ -1,0 +1,119 @@
+house run | cycle CPU s head/base ratio
+slab_1z_dhw cycle0 | 2.26 0.91 x2.49
+slab_1z_dhw cycle1 | 2.84 1.65 x1.73
+radiators_1z cycle0 | 1.08 0.55 x1.96
+radiators_1z cycle1 | 1.00 0.62 x1.63
+no_tank_1z cycle0 | 2.45 1.06 x2.31
+no_tank_1z cycle1 | 2.15 1.07 x2.00
+two_zone cycle0 | 4.95 4.96 x1.00
+two_zone cycle1 | 5.76 6.58 x0.87
+two_zone_dhw cycle0 | 5.49 6.83 x0.80
+two_zone_dhw cycle1 | 7.69 7.67 x1.00
+valve_1z cycle0 | 4.30 3.44 x1.25
+valve_1z cycle1 | 5.99 4.05 x1.48
+valve_2z cycle0 | 18.83 19.88 x0.95
+valve_2z cycle1 | 24.79 27.71 x0.89
+combi_1z cycle0 | 5.77 11.55 x0.50
+combi_1z cycle1 | 10.17 16.12 x0.63
+combi_2z cycle0 | 23.65 22.36 x1.06
+combi_2z cycle1 | 29.52 33.66 x0.88
+groups_3 cycle0 | 5.70 10.64 x0.54
+groups_3 cycle1 | 6.19 12.69 x0.49
+slab_1z cycle0 | 2.55 1.16 x2.20
+slab_1z cycle1 | 2.50 1.29 x1.94
+null cycle0 | 2.35 0.91 x2.59
+null cycle1 | 2.82 1.74 x1.62
+
+house | entry < caller | calls head/base | ms head/base | per call x
+slab_1z_dhw | step < optimizer._compute_baseline_power | 96/96 | 21.3/1.1 | x20.3
+slab_1z_dhw | step < thermal_learning.replay_step | 1/1 | 0.6/0.0 | x14.2
+slab_1z_dhw | step < topology._advisor_replay | 96/96 | 18.4/0.9 | x21.1
+slab_1z_dhw | trajectory < optimizer._space_traj | 32/26 | 69.8/20.8 | x2.7
+slab_1z_dhw | trajectory_batch < optimizer.objective_batch | 803/753 | 2199.8/1119.5 | x1.8
+slab_1z_dhw | trajectory_with_dhw < optimizer._joint_walk | 0/2 | 0.0/3.3 | -
+slab_1z_dhw | trajectory_with_dhw < optimizer._played_plan | 2/2 | 7.3/3.3 | x2.2
+slab_1z_dhw | trajectory_with_dhw < optimizer._walked_breach | 2/0 | 5.7/0.0 | -
+radiators_1z | step < optimizer._compute_baseline_power | 96/96 | 19.3/1.0 | x19.3
+radiators_1z | step < thermal_learning.replay_step | 1/1 | 0.5/0.0 | x13.2
+radiators_1z | step < topology._advisor_replay | 96/96 | 17.9/0.8 | x21.0
+radiators_1z | trajectory < optimizer._space_traj | 19/20 | 39.3/14.3 | x2.9
+radiators_1z | trajectory_batch < optimizer.objective_batch | 294/303 | 737.2/407.8 | x1.9
+radiators_1z | trajectory_with_dhw < optimizer._played_plan | 2/2 | 5.6/3.1 | x1.8
+no_tank_1z | step < optimizer._compute_baseline_power | 96/96 | 20.1/1.1 | x18.2
+no_tank_1z | step < thermal_learning.replay_step | 1/1 | 0.5/0.0 | x12.8
+no_tank_1z | step < topology._advisor_replay | 96/96 | 18.4/0.9 | x21.1
+no_tank_1z | trajectory < optimizer._space_traj | 16/19 | 34.6/14.8 | x2.8
+no_tank_1z | trajectory_batch < optimizer.objective_batch | 657/508 | 1717.5/753.9 | x1.8
+no_tank_1z | trajectory_with_dhw < optimizer._played_plan | 2/2 | 5.8/3.2 | x1.8
+two_zone | step < optimizer._compute_baseline_power | 192/192 | 51.6/3.7 | x13.8
+two_zone | step < thermal_learning.replay_step | 2/2 | 1.0/0.1 | x10.7
+two_zone | step < topology._advisor_replay | 192/192 | 47.5/2.4 | x20.0
+two_zone | trajectory < optimizer._space_traj | 35/32 | 79.6/47.5 | x1.5
+two_zone | trajectory_batch < optimizer.objective_batch | 1488/1618 | 4428.3/5146.7 | x0.9
+two_zone | trajectory_with_dhw < optimizer._played_plan | 2/2 | 6.2/5.3 | x1.2
+two_zone_dhw | step < optimizer._compute_baseline_power | 192/192 | 51.8/3.9 | x13.4
+two_zone_dhw | step < thermal_learning.replay_step | 2/2 | 1.0/0.1 | x9.3
+two_zone_dhw | step < topology._advisor_replay | 192/192 | 47.5/2.7 | x17.7
+two_zone_dhw | trajectory < optimizer._space_traj | 40/40 | 92.8/58.6 | x1.6
+two_zone_dhw | trajectory_batch < optimizer.objective_batch | 1941/1921 | 5961.6/5936.1 | x1.0
+two_zone_dhw | trajectory_with_dhw < optimizer._joint_walk | 0/2 | 0.0/5.6 | -
+two_zone_dhw | trajectory_with_dhw < optimizer._played_plan | 2/2 | 6.8/6.0 | x1.1
+two_zone_dhw | trajectory_with_dhw < optimizer._walked_breach | 2/0 | 5.8/0.0 | -
+valve_1z | step < optimizer._compute_baseline_power | 96/96 | 39.0/3.7 | x10.4
+valve_1z | step < thermal_learning.replay_step | 1/1 | 0.8/0.1 | x7.2
+valve_1z | step < topology._advisor_replay | 96/96 | 36.9/2.5 | x14.7
+valve_1z | trajectory < optimizer._refused_heat | 1/1 | 10.2/2.6 | x3.9
+valve_1z | trajectory < optimizer._space_traj | 22/22 | 231.6/56.3 | x4.1
+valve_1z | trajectory_batch < optimizer.objective_batch | 473/411 | 5316.0/3678.7 | x1.3
+valve_1z | trajectory_with_dhw < optimizer._played_plan | 2/2 | 22.4/7.8 | x2.9
+valve_2z | step < optimizer._compute_baseline_power | 192/192 | 95.9/17.1 | x5.6
+valve_2z | step < thermal_learning.replay_step | 2/2 | 1.7/0.2 | x7.5
+valve_2z | step < topology._advisor_replay | 192/192 | 89.5/11.8 | x7.6
+valve_2z | trajectory < optimizer._refused_heat | 1/1 | 11.2/7.9 | x1.4
+valve_2z | trajectory < optimizer._space_traj | 35/33 | 445.5/212.5 | x2.0
+valve_2z | trajectory_batch < optimizer.objective_batch | 1729/1659 | 22559.2/25493.1 | x0.8
+valve_2z | trajectory_with_dhw < optimizer._played_plan | 2/2 | 32.6/16.8 | x1.9
+combi_1z | step < optimizer._compute_baseline_power | 96/96 | 45.2/2.3 | x19.3
+combi_1z | step < thermal_learning.replay_step | 1/1 | 0.9/0.1 | x12.7
+combi_1z | step < topology._advisor_replay | 96/96 | 56.5/1.8 | x31.2
+combi_1z | trajectory < optimizer._refused_heat | 1/1 | 11.3/2.5 | x4.5
+combi_1z | trajectory < optimizer._space_traj | 26/50 | 439.5/142.4 | x5.9
+combi_1z | trajectory < optimizer._within_limits | 0/6 | 0.0/13.9 | -
+combi_1z | trajectory < optimizer.net_under | 0/9 | 0.0/20.4 | -
+combi_1z | trajectory_batch < optimizer.objective_batch | 493/1800 | 8942.5/12751.3 | x2.6
+combi_1z | trajectory_with_dhw < optimizer._cycle_flux | 0/1 | 0.0/11.0 | -
+combi_1z | trajectory_with_dhw < optimizer._joint_walk | 0/27 | 0.0/107.3 | -
+combi_1z | trajectory_with_dhw < optimizer._played_plan | 2/4 | 28.8/19.7 | x2.9
+combi_1z | trajectory_with_dhw < optimizer._walked_breach | 2/0 | 26.1/0.0 | -
+combi_2z | step < optimizer._compute_baseline_power | 192/192 | 90.4/6.8 | x13.4
+combi_2z | step < thermal_learning.replay_step | 2/2 | 1.7/0.2 | x7.4
+combi_2z | step < topology._advisor_replay | 192/192 | 94.4/5.2 | x18.0
+combi_2z | trajectory < optimizer._refused_heat | 1/1 | 12.5/3.8 | x3.3
+combi_2z | trajectory < optimizer._space_traj | 47/81 | 529.8/317.9 | x2.9
+combi_2z | trajectory < optimizer._within_limits | 0/6 | 0.0/22.7 | -
+combi_2z | trajectory < optimizer.net_under | 0/9 | 0.0/33.8 | -
+combi_2z | trajectory_batch < optimizer.objective_batch | 2187/3536 | 26729.6/27298.2 | x1.6
+combi_2z | trajectory_with_dhw < optimizer._cycle_flux | 0/1 | 0.0/14.4 | -
+combi_2z | trajectory_with_dhw < optimizer._joint_walk | 0/27 | 0.0/147.3 | -
+combi_2z | trajectory_with_dhw < optimizer._played_plan | 2/4 | 24.3/30.0 | x1.6
+combi_2z | trajectory_with_dhw < optimizer._walked_breach | 2/0 | 24.1/0.0 | -
+groups_3 | step < optimizer._compute_baseline_power | 192/192 | 34.6/40.2 | x0.9
+groups_3 | step < thermal_learning.replay_step | 1/1 | 0.7/0.6 | x1.2
+groups_3 | step < topology._advisor_replay | 192/192 | 33.1/35.2 | x0.9
+groups_3 | trajectory_batch < optimizer._zone_walk | 1/1 | 2.1/4.8 | x0.4
+groups_3 | trajectory_batch < optimizer.objective_batch | 1543/1557 | 4691.3/11014.5 | x0.4
+groups_3 | trajectory_with_dhw < optimizer._played_plan | 2/2 | 6.0/45.6 | x0.1
+slab_1z | step < optimizer._compute_baseline_power | 96/96 | 22.9/1.0 | x22.9
+slab_1z | step < thermal_learning.replay_step | 1/1 | 0.6/0.0 | x15.5
+slab_1z | step < topology._advisor_replay | 96/96 | 19.6/1.5 | x13.2
+slab_1z | trajectory < optimizer._space_traj | 16/19 | 39.7/20.1 | x2.3
+slab_1z | trajectory_batch < optimizer.objective_batch | 657/508 | 2012.0/902.4 | x1.7
+slab_1z | trajectory_with_dhw < optimizer._played_plan | 2/2 | 8.0/4.0 | x2.0
+null | step < optimizer._compute_baseline_power | 96/96 | 21.5/1.3 | x16.9
+null | step < thermal_learning.replay_step | 1/1 | 0.6/0.1 | x11.8
+null | step < topology._advisor_replay | 96/96 | 18.5/0.9 | x21.3
+null | trajectory < optimizer._space_traj | 32/26 | 70.9/20.9 | x2.8
+null | trajectory_batch < optimizer.objective_batch | 803/753 | 2177.6/1193.8 | x1.7
+null | trajectory_with_dhw < optimizer._joint_walk | 0/2 | 0.0/3.7 | -
+null | trajectory_with_dhw < optimizer._played_plan | 2/2 | 6.2/4.3 | x1.4
+null | trajectory_with_dhw < optimizer._walked_breach | 2/0 | 6.1/0.0 | -

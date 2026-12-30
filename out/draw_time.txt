@@ -1,0 +1,24 @@
+tree=head pass=1
+typical_slab s=0.01 draw=0 wall=11.875 cpu=11.872 ua/true=0.964039449863 hw=0.028458926815613624 ok
+typical_slab s=0.01 draw=1 wall=13.524 cpu=13.489 ua/true=0.972454730061 hw=0.02869395777479362 ok
+tree=head pass=1
+heavy_old s=0.05 draw=0 wall=10.672 cpu=10.668 ua/true=0.882079891995 hw=inf ok
+heavy_old s=0.05 draw=1 wall=10.267 cpu=10.265 ua/true=0.941879768522 hw=inf ok
+tree=base pass=1
+typical_slab s=0.01 draw=0 wall=0.644 cpu=0.644 ua/true=0.964042742876 hw=0.028455468258029856 ok
+typical_slab s=0.01 draw=1 wall=0.681 cpu=0.680 ua/true=0.972455325040 hw=0.02869095101024877 ok
+tree=base pass=1
+heavy_old s=0.05 draw=0 wall=0.537 cpu=0.537 ua/true=0.882106285881 hw=inf ok
+heavy_old s=0.05 draw=1 wall=0.401 cpu=0.401 ua/true=0.945032618648 hw=inf ok
+tree=head pass=2
+typical_slab s=0.01 draw=0 wall=11.923 cpu=11.907 ua/true=0.964039449863 hw=0.028458926815613624 ok
+typical_slab s=0.01 draw=1 wall=13.619 cpu=13.613 ua/true=0.972454730061 hw=0.02869395777479362 ok
+tree=head pass=2
+heavy_old s=0.05 draw=0 wall=11.241 cpu=11.240 ua/true=0.882079891995 hw=inf ok
+heavy_old s=0.05 draw=1 wall=10.564 cpu=10.560 ua/true=0.941879768522 hw=inf ok
+tree=base pass=2
+typical_slab s=0.01 draw=0 wall=0.678 cpu=0.678 ua/true=0.964042742876 hw=0.028455468258029856 ok
+typical_slab s=0.01 draw=1 wall=0.684 cpu=0.684 ua/true=0.972455325040 hw=0.02869095101024877 ok
+tree=base pass=2
+heavy_old s=0.05 draw=0 wall=0.581 cpu=0.581 ua/true=0.882106285881 hw=inf ok
+heavy_old s=0.05 draw=1 wall=0.427 cpu=0.427 ua/true=0.945032618648 hw=inf ok

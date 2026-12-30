@@ -1,0 +1,3 @@
+head heavy_old s=0.05 draw=0 {'held/step': 933, 'lm_solve/step': 22, 'rollout/step': 931, 'simulate_nzone/other': 20, 'simulate_nzone/step': 56542, 'simulate_step/other': 20, 'simulate_step/step': 56542} ua/true=0.882079891995 hw=inf ok
+head heavy_old s=0.05 draw=1 {'held/step': 888, 'lm_solve/step': 22, 'rollout/step': 886, 'simulate_nzone/other': 20, 'simulate_nzone/step': 53791, 'simulate_step/other': 20, 'simulate_step/step': 53791} ua/true=0.941879768522 hw=inf ok
+head heavy_old s=0.05 draw=2 {'held/step': 910, 'lm_solve/step': 22, 'rollout/step': 908, 'simulate_nzone/other': 20, 'simulate_nzone/step': 55165, 'simulate_step/other': 20, 'simulate_step/step': 55165} ua/true=0.914939623237 hw=0.06732584653928364 ok

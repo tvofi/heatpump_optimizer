@@ -1,0 +1,164 @@
+head|slab_1z|away.estimate_recovery_hours (never reaches)|17.452|96
+head|slab_1z|diagnosis.attribute-like 6 x _room_after|1.130|6
+head|slab_1z|simulate_step alone x100|18.900|100
+head|slab_1z|trajectory B=1 n=96|1.870|0
+head|slab_1z|trajectory_batch B=97 n=96|2.729|0
+head|radiators_1z|away.estimate_recovery_hours (never reaches)|17.082|96
+head|radiators_1z|diagnosis.attribute-like 6 x _room_after|1.210|6
+head|radiators_1z|simulate_step alone x100|17.303|100
+head|radiators_1z|trajectory B=1 n=96|1.803|0
+head|radiators_1z|trajectory_batch B=97 n=96|2.628|0
+head|no_tank_1z|away.estimate_recovery_hours (never reaches)|18.268|96
+head|no_tank_1z|diagnosis.attribute-like 6 x _room_after|1.135|6
+head|no_tank_1z|simulate_step alone x100|19.161|100
+head|no_tank_1z|trajectory B=1 n=96|1.813|0
+head|no_tank_1z|trajectory_batch B=97 n=96|2.731|0
+head|two_zone|away.estimate_recovery_hours (never reaches)|23.287|96
+head|two_zone|diagnosis.attribute-like 6 x _room_after|1.704|6
+head|two_zone|simulate_step alone x100|23.837|100
+head|two_zone|trajectory B=1 n=96|2.009|0
+head|two_zone|trajectory_batch B=97 n=96|3.045|0
+head|valve_1z|away.estimate_recovery_hours (never reaches)|36.095|96
+head|valve_1z|diagnosis.attribute-like 6 x _room_after|2.243|6
+head|valve_1z|simulate_step alone x100|36.995|100
+head|valve_1z|trajectory B=1 n=96|9.914|0
+head|valve_1z|trajectory_batch B=97 n=96|11.269|0
+head|valve_2z|away.estimate_recovery_hours (never reaches)|43.113|96
+head|valve_2z|diagnosis.attribute-like 6 x _room_after|2.739|6
+head|valve_2z|simulate_step alone x100|58.146|100
+head|valve_2z|trajectory B=1 n=96|16.496|0
+head|valve_2z|trajectory_batch B=97 n=96|19.064|0
+head|combi_1z|away.estimate_recovery_hours (never reaches)|56.540|96
+head|combi_1z|diagnosis.attribute-like 6 x _room_after|3.797|6
+head|combi_1z|simulate_step alone x100|38.272|100
+head|combi_1z|trajectory B=1 n=96|10.655|0
+head|combi_1z|trajectory_batch B=97 n=96|11.146|0
+head|groups_3|away.estimate_recovery_hours (never reaches)|14.065|96
+head|groups_3|diagnosis.attribute-like 6 x _room_after|0.890|6
+head|groups_3|simulate_step alone x100|14.841|100
+head|groups_3|trajectory B=1 n=96|1.876|0
+head|groups_3|trajectory_batch B=97 n=96|3.220|0
+head|harness typical_slab jittered|one draw|31952.6|-
+base|slab_1z|away.estimate_recovery_hours (never reaches)|0.738|96
+base|slab_1z|diagnosis.attribute-like 6 x _room_after|0.082|6
+base|slab_1z|simulate_step alone x100|0.748|100
+base|slab_1z|trajectory B=1 n=96|0.640|96
+base|slab_1z|trajectory_batch B=97 n=96|1.283|0
+base|radiators_1z|away.estimate_recovery_hours (never reaches)|0.739|96
+base|radiators_1z|diagnosis.attribute-like 6 x _room_after|0.081|6
+base|radiators_1z|simulate_step alone x100|0.745|100
+base|radiators_1z|trajectory B=1 n=96|0.605|96
+base|radiators_1z|trajectory_batch B=97 n=96|1.237|0
+base|no_tank_1z|away.estimate_recovery_hours (never reaches)|0.718|96
+base|no_tank_1z|diagnosis.attribute-like 6 x _room_after|0.081|6
+base|no_tank_1z|simulate_step alone x100|0.797|100
+base|no_tank_1z|trajectory B=1 n=96|1.109|96
+base|no_tank_1z|trajectory_batch B=97 n=96|2.329|0
+base|two_zone|away.estimate_recovery_hours (never reaches)|1.775|96
+base|two_zone|diagnosis.attribute-like 6 x _room_after|0.150|6
+base|two_zone|simulate_step alone x100|1.781|100
+base|two_zone|trajectory B=1 n=96|1.890|96
+base|two_zone|trajectory_batch B=97 n=96|5.310|0
+base|valve_1z|away.estimate_recovery_hours (never reaches)|3.408|96
+base|valve_1z|diagnosis.attribute-like 6 x _room_after|0.300|6
+base|valve_1z|simulate_step alone x100|3.531|100
+base|valve_1z|trajectory B=1 n=96|3.969|96
+base|valve_1z|trajectory_batch B=97 n=96|15.359|0
+base|valve_2z|away.estimate_recovery_hours (never reaches)|5.242|96
+base|valve_2z|diagnosis.attribute-like 6 x _room_after|0.396|6
+base|valve_2z|simulate_step alone x100|5.075|100
+base|valve_2z|trajectory B=1 n=96|6.150|96
+base|valve_2z|trajectory_batch B=97 n=96|12.276|0
+base|combi_1z|away.estimate_recovery_hours (never reaches)|1.388|96
+base|combi_1z|diagnosis.attribute-like 6 x _room_after|0.139|6
+base|combi_1z|simulate_step alone x100|1.363|100
+base|combi_1z|trajectory B=1 n=96|1.496|96
+base|combi_1z|trajectory_batch B=97 n=96|4.875|0
+base|groups_3|away.estimate_recovery_hours (never reaches)|24.159|96
+base|groups_3|diagnosis.attribute-like 6 x _room_after|1.572|6
+base|groups_3|simulate_step alone x100|25.367|100
+base|groups_3|trajectory B=1 n=96|6.835|0
+base|groups_3|trajectory_batch B=97 n=96|10.068|0
+base|harness typical_slab jittered|one draw|1178.0|-
+head|slab_1z|away.estimate_recovery_hours (never reaches)|17.760|96
+head|slab_1z|diagnosis.attribute-like 6 x _room_after|1.340|6
+head|slab_1z|simulate_step alone x100|23.426|100
+head|slab_1z|trajectory B=1 n=96|1.961|0
+head|slab_1z|trajectory_batch B=97 n=96|2.992|0
+head|radiators_1z|away.estimate_recovery_hours (never reaches)|20.164|96
+head|radiators_1z|diagnosis.attribute-like 6 x _room_after|1.131|6
+head|radiators_1z|simulate_step alone x100|21.960|100
+head|radiators_1z|trajectory B=1 n=96|2.728|0
+head|radiators_1z|trajectory_batch B=97 n=96|3.058|0
+head|no_tank_1z|away.estimate_recovery_hours (never reaches)|18.262|96
+head|no_tank_1z|diagnosis.attribute-like 6 x _room_after|1.155|6
+head|no_tank_1z|simulate_step alone x100|19.625|100
+head|no_tank_1z|trajectory B=1 n=96|2.561|0
+head|no_tank_1z|trajectory_batch B=97 n=96|4.806|0
+head|two_zone|away.estimate_recovery_hours (never reaches)|27.285|96
+head|two_zone|diagnosis.attribute-like 6 x _room_after|1.799|6
+head|two_zone|simulate_step alone x100|27.875|100
+head|two_zone|trajectory B=1 n=96|2.026|0
+head|two_zone|trajectory_batch B=97 n=96|3.094|0
+head|valve_1z|away.estimate_recovery_hours (never reaches)|52.948|96
+head|valve_1z|diagnosis.attribute-like 6 x _room_after|3.840|6
+head|valve_1z|simulate_step alone x100|58.222|100
+head|valve_1z|trajectory B=1 n=96|15.939|0
+head|valve_1z|trajectory_batch B=97 n=96|18.042|0
+head|valve_2z|away.estimate_recovery_hours (never reaches)|69.651|96
+head|valve_2z|diagnosis.attribute-like 6 x _room_after|4.203|6
+head|valve_2z|simulate_step alone x100|71.456|100
+head|valve_2z|trajectory B=1 n=96|16.868|0
+head|valve_2z|trajectory_batch B=97 n=96|12.227|0
+head|combi_1z|away.estimate_recovery_hours (never reaches)|37.934|96
+head|combi_1z|diagnosis.attribute-like 6 x _room_after|2.405|6
+head|combi_1z|simulate_step alone x100|39.050|100
+head|combi_1z|trajectory B=1 n=96|10.309|0
+head|combi_1z|trajectory_batch B=97 n=96|11.665|0
+head|groups_3|away.estimate_recovery_hours (never reaches)|14.382|96
+head|groups_3|diagnosis.attribute-like 6 x _room_after|0.923|6
+head|groups_3|simulate_step alone x100|15.149|100
+head|groups_3|trajectory B=1 n=96|1.850|0
+head|groups_3|trajectory_batch B=97 n=96|3.346|0
+head|harness typical_slab jittered|one draw|30119.7|-
+base|slab_1z|away.estimate_recovery_hours (never reaches)|0.718|96
+base|slab_1z|diagnosis.attribute-like 6 x _room_after|0.076|6
+base|slab_1z|simulate_step alone x100|0.712|100
+base|slab_1z|trajectory B=1 n=96|0.632|96
+base|slab_1z|trajectory_batch B=97 n=96|1.428|0
+base|radiators_1z|away.estimate_recovery_hours (never reaches)|0.704|96
+base|radiators_1z|diagnosis.attribute-like 6 x _room_after|0.079|6
+base|radiators_1z|simulate_step alone x100|0.736|100
+base|radiators_1z|trajectory B=1 n=96|0.629|96
+base|radiators_1z|trajectory_batch B=97 n=96|1.201|0
+base|no_tank_1z|away.estimate_recovery_hours (never reaches)|0.703|96
+base|no_tank_1z|diagnosis.attribute-like 6 x _room_after|0.077|6
+base|no_tank_1z|simulate_step alone x100|0.747|100
+base|no_tank_1z|trajectory B=1 n=96|0.662|96
+base|no_tank_1z|trajectory_batch B=97 n=96|1.279|0
+base|two_zone|away.estimate_recovery_hours (never reaches)|1.041|96
+base|two_zone|diagnosis.attribute-like 6 x _room_after|0.102|6
+base|two_zone|simulate_step alone x100|1.067|100
+base|two_zone|trajectory B=1 n=96|1.013|96
+base|two_zone|trajectory_batch B=97 n=96|2.799|0
+base|valve_1z|away.estimate_recovery_hours (never reaches)|1.974|96
+base|valve_1z|diagnosis.attribute-like 6 x _room_after|0.179|6
+base|valve_1z|simulate_step alone x100|2.163|100
+base|valve_1z|trajectory B=1 n=96|2.188|96
+base|valve_1z|trajectory_batch B=97 n=96|8.397|0
+base|valve_2z|away.estimate_recovery_hours (never reaches)|3.291|96
+base|valve_2z|diagnosis.attribute-like 6 x _room_after|0.251|6
+base|valve_2z|simulate_step alone x100|3.450|100
+base|valve_2z|trajectory B=1 n=96|4.020|96
+base|valve_2z|trajectory_batch B=97 n=96|11.312|0
+base|combi_1z|away.estimate_recovery_hours (never reaches)|2.385|96
+base|combi_1z|diagnosis.attribute-like 6 x _room_after|0.185|6
+base|combi_1z|simulate_step alone x100|1.429|100
+base|combi_1z|trajectory B=1 n=96|1.476|96
+base|combi_1z|trajectory_batch B=97 n=96|5.068|0
+base|groups_3|away.estimate_recovery_hours (never reaches)|15.843|96
+base|groups_3|diagnosis.attribute-like 6 x _room_after|1.046|6
+base|groups_3|simulate_step alone x100|16.295|100
+base|groups_3|trajectory B=1 n=96|4.292|0
+base|groups_3|trajectory_batch B=97 n=96|6.882|0
+base|harness typical_slab jittered|one draw|802.1|-

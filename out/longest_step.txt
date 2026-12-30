@@ -1,0 +1,22 @@
+== base
+light_new k_s x1 jitter=False: ['settling->aborted 0.13s'] -> even a noise-free night on the declared plant places the heat-loss interval at +-17 %, wid
+light_new k_s x1 jitter=True: ['settling->aborted 0.12s'] -> even a noise-free night on the declared plant places the heat-loss interval at +-17 %, wid
+typical_slab k_s x1 jitter=False: ['settling->step 0.11s', 'relax->done 0.23s'] -> ok
+typical_slab k_s x1 jitter=True: ['settling->step 0.13s', 'relax->done 0.24s'] -> ok
+heavy_old k_s x1 jitter=False: ['settling->step 0.09s', 'relax->done 0.24s'] -> ok
+heavy_old k_s x1 jitter=True: ['settling->step 0.11s', 'relax->done 0.31s'] -> ok
+typical_slab k_s x100 jitter=False: ['settling->step 0.18s', 'relax->done 0.82s'] -> ok
+typical_slab k_s x100 jitter=True: ['settling->step 0.30s', 'relax->done 0.93s'] -> ok
+heavy_old k_s x100 jitter=False: ['settling->step 0.20s', 'relax->done 0.67s'] -> ok
+heavy_old k_s x100 jitter=True: ['settling->step 0.26s', 'relax->done 0.72s'] -> ok
+== head
+light_new k_s x1 jitter=False: ['settling->aborted 5.33s'] -> even a noise-free night on the declared plant places the heat-loss interval at +-17 %, wid
+light_new k_s x1 jitter=True: ['settling->aborted 7.38s'] -> even a noise-free night on the declared plant places the heat-loss interval at +-17 %, wid
+typical_slab k_s x1 jitter=False: ['settling->step 6.92s', 'relax->done 14.74s'] -> ok
+typical_slab k_s x1 jitter=True: ['settling->step 9.19s', 'relax->done 13.03s'] -> ok
+heavy_old k_s x1 jitter=False: ['settling->step 3.95s', 'relax->done 10.62s'] -> ok
+heavy_old k_s x1 jitter=True: ['settling->step 6.28s', 'relax->done 20.00s'] -> ok
+typical_slab k_s x100 jitter=False: ['settling->step 6.73s', 'relax->done 15.15s'] -> ok
+typical_slab k_s x100 jitter=True: ['settling->step 8.59s', 'relax->done 24.58s'] -> ok
+heavy_old k_s x100 jitter=False: ['settling->step 4.76s', 'relax->done 13.89s'] -> ok
+heavy_old k_s x100 jitter=True: ['settling->step 5.97s', 'relax->done 20.93s'] -> ok

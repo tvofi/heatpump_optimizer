@@ -1,0 +1,8 @@
+typical_slab s=0.01 jitter=False stepped: cpu=21.15s rollouts=1030 ua/true=0.964039449863213 hw=0.028458926815613624 told=0.015826682189923995 ok
+typical_slab s=0.01 jitter=False batched: cpu=2.00s rollouts=1025 ua/true=0.964039449863213 hw=0.028458926815613624 told=0.015826682189923995 ok
+typical_slab s=0.01 jitter=True stepped: cpu=20.83s rollouts=1077 ua/true=0.966735507889247 hw=0.022681823918703003 told=0.014999272434975466 ok
+typical_slab s=0.01 jitter=True batched: cpu=9.71s rollouts=1081 ua/true=0.966735507889247 hw=0.022681823918703003 told=0.014999272434975466 ok
+heavy_old s=0.05 jitter=False stepped: cpu=12.80s rollouts=931 ua/true=0.882079891994978 hw=inf told=0.014470555338162903 ok
+heavy_old s=0.05 jitter=False batched: cpu=1.78s rollouts=934 ua/true=0.882079891994978 hw=inf told=0.01447055464587099 ok
+heavy_old s=0.05 jitter=True stepped: cpu=17.54s rollouts=925 ua/true=0.881243693543324 hw=0.05754307022385516 told=0.014282715974000566 ok
+heavy_old s=0.05 jitter=True batched: cpu=9.35s rollouts=927 ua/true=0.881243693543324 hw=0.05754307022385516 told=0.0142827112488386 ok

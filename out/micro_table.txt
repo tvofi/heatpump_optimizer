@@ -1,0 +1,42 @@
+house | job | head ms (pass 1, 2) | base ms (pass 1, 2) | head/base of the minima | steps head/base
+slab_1z | away.estimate_recovery_hours (never reaches) | [17.452, 17.76] | [0.738, 0.718] | x24.3 | 96/96
+slab_1z | diagnosis.attribute-like 6 x _room_after | [1.13, 1.34] | [0.082, 0.076] | x14.9 | 6/6
+slab_1z | simulate_step alone x100 | [18.9, 23.426] | [0.748, 0.712] | x26.5 | 100/100
+slab_1z | trajectory B=1 n=96 | [1.87, 1.961] | [0.64, 0.632] | x3.0 | 0/96
+slab_1z | trajectory_batch B=97 n=96 | [2.729, 2.992] | [1.283, 1.428] | x2.1 | 0/0
+radiators_1z | away.estimate_recovery_hours (never reaches) | [17.082, 20.164] | [0.739, 0.704] | x24.3 | 96/96
+radiators_1z | diagnosis.attribute-like 6 x _room_after | [1.21, 1.131] | [0.081, 0.079] | x14.3 | 6/6
+radiators_1z | simulate_step alone x100 | [17.303, 21.96] | [0.745, 0.736] | x23.5 | 100/100
+radiators_1z | trajectory B=1 n=96 | [1.803, 2.728] | [0.605, 0.629] | x3.0 | 0/96
+radiators_1z | trajectory_batch B=97 n=96 | [2.628, 3.058] | [1.237, 1.201] | x2.2 | 0/0
+no_tank_1z | away.estimate_recovery_hours (never reaches) | [18.268, 18.262] | [0.718, 0.703] | x26.0 | 96/96
+no_tank_1z | diagnosis.attribute-like 6 x _room_after | [1.135, 1.155] | [0.081, 0.077] | x14.7 | 6/6
+no_tank_1z | simulate_step alone x100 | [19.161, 19.625] | [0.797, 0.747] | x25.7 | 100/100
+no_tank_1z | trajectory B=1 n=96 | [1.813, 2.561] | [1.109, 0.662] | x2.7 | 0/96
+no_tank_1z | trajectory_batch B=97 n=96 | [2.731, 4.806] | [2.329, 1.279] | x2.1 | 0/0
+two_zone | away.estimate_recovery_hours (never reaches) | [23.287, 27.285] | [1.775, 1.041] | x22.4 | 96/96
+two_zone | diagnosis.attribute-like 6 x _room_after | [1.704, 1.799] | [0.15, 0.102] | x16.7 | 6/6
+two_zone | simulate_step alone x100 | [23.837, 27.875] | [1.781, 1.067] | x22.3 | 100/100
+two_zone | trajectory B=1 n=96 | [2.009, 2.026] | [1.89, 1.013] | x2.0 | 0/96
+two_zone | trajectory_batch B=97 n=96 | [3.045, 3.094] | [5.31, 2.799] | x1.1 | 0/0
+valve_1z | away.estimate_recovery_hours (never reaches) | [36.095, 52.948] | [3.408, 1.974] | x18.3 | 96/96
+valve_1z | diagnosis.attribute-like 6 x _room_after | [2.243, 3.84] | [0.3, 0.179] | x12.5 | 6/6
+valve_1z | simulate_step alone x100 | [36.995, 58.222] | [3.531, 2.163] | x17.1 | 100/100
+valve_1z | trajectory B=1 n=96 | [9.914, 15.939] | [3.969, 2.188] | x4.5 | 0/96
+valve_1z | trajectory_batch B=97 n=96 | [11.269, 18.042] | [15.359, 8.397] | x1.3 | 0/0
+valve_2z | away.estimate_recovery_hours (never reaches) | [43.113, 69.651] | [5.242, 3.291] | x13.1 | 96/96
+valve_2z | diagnosis.attribute-like 6 x _room_after | [2.739, 4.203] | [0.396, 0.251] | x10.9 | 6/6
+valve_2z | simulate_step alone x100 | [58.146, 71.456] | [5.075, 3.45] | x16.9 | 100/100
+valve_2z | trajectory B=1 n=96 | [16.496, 16.868] | [6.15, 4.02] | x4.1 | 0/96
+valve_2z | trajectory_batch B=97 n=96 | [19.064, 12.227] | [12.276, 11.312] | x1.1 | 0/0
+combi_1z | away.estimate_recovery_hours (never reaches) | [56.54, 37.934] | [1.388, 2.385] | x27.3 | 96/96
+combi_1z | diagnosis.attribute-like 6 x _room_after | [3.797, 2.405] | [0.139, 0.185] | x17.3 | 6/6
+combi_1z | simulate_step alone x100 | [38.272, 39.05] | [1.363, 1.429] | x28.1 | 100/100
+combi_1z | trajectory B=1 n=96 | [10.655, 10.309] | [1.496, 1.476] | x7.0 | 0/96
+combi_1z | trajectory_batch B=97 n=96 | [11.146, 11.665] | [4.875, 5.068] | x2.3 | 0/0
+groups_3 | away.estimate_recovery_hours (never reaches) | [14.065, 14.382] | [24.159, 15.843] | x0.9 | 96/96
+groups_3 | diagnosis.attribute-like 6 x _room_after | [0.89, 0.923] | [1.572, 1.046] | x0.9 | 6/6
+groups_3 | simulate_step alone x100 | [14.841, 15.149] | [25.367, 16.295] | x0.9 | 100/100
+groups_3 | trajectory B=1 n=96 | [1.876, 1.85] | [6.835, 4.292] | x0.4 | 0/0
+groups_3 | trajectory_batch B=97 n=96 | [3.22, 3.346] | [10.068, 6.882] | x0.5 | 0/0
+harness typical_slab jittered | one draw | [31952.6, 30119.7] | [1178.0, 802.1] | x37.6 | -/-

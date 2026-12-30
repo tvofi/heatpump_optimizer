@@ -1,0 +1,64 @@
+
+=== Stress and economics ===
+scenarios 54 replanned, so not judged 54 cost_over [] cost_doubt []
+judged: []
+solve_cpu_median over the judged (None, 0)
+scenario | kernel ms head/base | steps head/base | kernel per step x | solve CPU x
+winter/1z/space | 110/62 | 233856/224544 | x1.71 | x1.42
+winter/1z/dhw | 150/91 | 316616/316616 | x1.64 | x1.15
+winter/2z/space | 4671/4577 | 11672256/10572960 | x0.92 | x1.00
+winter/2z/dhw | 5202/5405 | 13114952/12332936 | x0.90 | x0.96
+winter_extreme/1z/space | 164/62 | 308352/308352 | x2.63 | x2.03
+winter_extreme/1z/dhw | 161/84 | 325702/325702 | x1.91 | x1.20
+winter_extreme/2z/space | 4449/6567 | 11160480/14820096 | x0.90 | x0.67
+winter_extreme/2z/dhw | 5855/5666 | 13888198/13180198 | x0.98 | x1.02
+winter_mild/1z/space | 1883/812 | 4025088/3838464 | x2.21 | x2.01
+winter_mild/1z/dhw | 1182/953 | 3219720/4569384 | x1.76 | x1.10
+winter_mild/2z/space | 4808/5483 | 11662848/11783904 | x0.89 | x0.86
+winter_mild/2z/dhw | 6431/6098 | 14721384/12524232 | x0.90 | x1.04
+shoulder/1z/space | 1572/541 | 3940992/2404704 | x1.77 | x2.50
+shoulder/1z/dhw | 1879/928 | 4988545/3955297 | x1.61 | x1.74
+shoulder/2z/space | 4007/4105 | 10731648/8710848 | x0.79 | x0.95
+shoulder/2z/dhw | 4533/3866 | 11973889/9004225 | x0.88 | x1.14
+summer/1z/space | 62/26 | 103392/122016 | x2.84 | x1.71
+summer/1z/dhw | 115/55 | 173503/220063 | x2.65 | x1.47
+summer/2z/space | 148/93 | 160032/160032 | x1.59 | x1.32
+summer/2z/dhw | 195/130 | 211711/211711 | x1.51 | x1.25
+summer_negative/1z/space | 74/28 | 103392/122016 | x3.15 | x2.02
+summer_negative/1z/dhw | 119/71 | 174057/220617 | x2.12 | x1.22
+summer_negative/2z/space | 156/93 | 160032/160032 | x1.68 | x1.39
+summer_negative/2z/dhw | 178/130 | 212265/212265 | x1.37 | x1.11
+flat/1z/space | 880/574 | 2870400/3121920 | x1.67 | x1.33
+flat/1z/dhw | 1728/737 | 4891832/3811448 | x1.83 | x1.92
+flat/2z/space | 4080/4644 | 11598048/10620288 | x0.80 | x0.87
+flat/2z/dhw | 5563/5091 | 13646744/12450460 | x1.00 | x1.08
+winter/cycle | 6140/7835 | 16854632/17592488 | x0.82 | x0.79
+winter/pv | 4965/5461 | 13114952/12332936 | x0.85 | x0.91
+winter/pv+cycle | 6295/7444 | 16854632/17592488 | x0.88 | x0.84
+winter/tariff | 5948/5661 | 17600308/15104692 | x0.90 | x1.06
+winter/tariff+cycle | 6446/7631 | 18743336/18874376 | x0.85 | x0.85
+winter/tariff+pv | 6097/6387 | 17600308/15104692 | x0.82 | x0.97
+winter/tariff+pv+cycle | 6497/8193 | 18743336/18874376 | x0.80 | x0.81
+shoulder/cycle | 5227/4602 | 11727361/9445057 | x0.91 | x1.09
+shoulder/pv | 7805/9764 | 20878034/23354834 | x0.89 | x0.79
+shoulder/pv+cycle | 6703/10318 | 18043634/24212018 | x0.87 | x0.66
+shoulder/tariff | 4914/7363 | 14683873/17291041 | x0.79 | x0.66
+shoulder/tariff+cycle | 6997/8546 | 20144641/19868257 | x0.81 | x0.82
+shoulder/tariff+pv | 6082/8235 | 16650194/19145810 | x0.85 | x0.74
+shoulder/tariff+pv+cycle | 9863/12475 | 30418610/28519058 | x0.74 | x0.80
+light_new/winter | 1873/1217 | 6292372/7236680 | x1.77 | x1.31
+light_new/shoulder | 72/272 | 70081/1543009 | x5.81 | x0.30
+heavy_old/winter | 1337/655 | 4182085/3512072 | x1.71 | x1.68
+heavy_old/shoulder | 1516/986 | 4275855/4778511 | x1.72 | x1.31
+typical_slab/winter | 146/86 | 288680/307304 | x1.81 | x1.20
+typical_slab/shoulder | 1840/1236 | 6348193/7093537 | x1.66 | x1.29
+summer/1z/dhw/fuse-cap | 94/63 | 171935/218015 | x1.87 | x0.95
+summer/2z/dhw/pin-off | 175/152 | 209599/209599 | x1.15 | x0.99
+winter/1z/space/pin-off | 99/55 | 231456/222240 | x1.71 | x1.36
+summer/1z/space/valve | 155/92 | 103968/103968 | x1.68 | x1.45
+summer/2z/space/valve-direct-slab | 465/412 | 402240/411552 | x1.16 | x1.08
+summer/2z/space/wood-two-tank | 545/501 | 207552/207552 | x1.09 | x1.04
+median 1z 17 kernel per step x1.83 solve CPU x1.45
+median 2z 17 kernel per step x0.98 solve CPU x1.04
+median other 20 kernel per step x0.88 solve CPU x0.84
+sum of solve CPU head/base x0.90

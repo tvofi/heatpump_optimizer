@@ -1,0 +1,3 @@
+base heavy_old s=0.05 draw=0 {'held/step': 917, 'lm_solve/step': 22, 'rollout/step': 915, 'simulate_step/other': 20, 'simulate_step/step': 55567} ua/true=0.882106285881 hw=inf ok
+base heavy_old s=0.05 draw=1 {'held/step': 1014, 'lm_solve/step': 22, 'rollout/step': 1012, 'simulate_step/other': 20, 'simulate_step/step': 61357} ua/true=0.945032618648 hw=inf ok
+base heavy_old s=0.05 draw=2 {'held/step': 858, 'lm_solve/step': 22, 'rollout/step': 856, 'simulate_step/other': 20, 'simulate_step/step': 51955} ua/true=0.914962038720 hw=0.0673072287103193 ok
