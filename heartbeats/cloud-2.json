@@ -1,13 +1,13 @@
 {
   "worker": "cloud-2",
-  "updated_at": "2026-12-30T22:08:03Z",
+  "updated_at": "2026-12-30T22:14:46Z",
   "state": "polling",
   "max_slots": 3,
   "free_slots": 2,
   "active_jobs": [
     "r12-cloud-brc-freeze-tests"
   ],
-  "load_avg": 1.01,
-  "mem_free_mb": 15067,
+  "load_avg": 1.2,
+  "mem_free_mb": 14993,
   "note": "running r12-cloud-brc-freeze-tests; 2 free slots"
 }
