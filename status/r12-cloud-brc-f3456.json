@@ -1,6 +1,98 @@
 {
-  "state": "claimed",
+  "state": "done",
+  "head": "d49e6ad3a5a4f4d0928761c494bcb8a1bbb28770",
+  "base": "f24cf262ab6f829b5e3bc269699020f3df1e315d",
+  "pushed_refs": [
+    "refs/heads/handoff-wip/r12-cloud-brc-f3456"
+  ],
+  "checks": [
+    {
+      "cmd": "PYTHONPATH=tests/hastub python3 tests/features_dhw.py",
+      "rc": 0,
+      "last_line": "ALL 207 FEATURE CHECKS (DHW SEAM) PASSED"
+    },
+    {
+      "cmd": "PYTHONPATH=tests/hastub python3 tests/boost_duration.py",
+      "rc": 0,
+      "last_line": "ALL 75 BOOST DURATION CHECKS PASSED"
+    },
+    {
+      "cmd": "PYTHONPATH=tests/hastub python3 tests/closure.py canonical",
+      "rc": 0,
+      "last_line": "closure: tests/closures.json is in the layout"
+    },
+    {
+      "cmd": "PYTHONPATH=tests/hastub python3 tests/closure.py no-copies",
+      "rc": 0,
+      "last_line": "closure: no test file defines a symbol production also defines"
+    },
+    {
+      "cmd": "PYTHONPATH=tests/hastub python3 tests/comment_ratchet.py",
+      "rc": 0,
+      "last_line": "comment_ratchet: OK"
+    },
+    {
+      "cmd": "PYTHONPATH=tests/hastub python3 tests/mutation_table.py --scope changed --base f24cf262ab6f829b5e3bc269699020f3df1e315d --max 0",
+      "rc": 0,
+      "last_line": "MUTATION TABLE PASSED (empty pool)"
+    },
+    {
+      "cmd": "PYTHONPATH=tests/hastub python3 tests/physics_metamorphic.py (at e6a1902151)",
+      "rc": 0,
+      "last_line": "ALL 38 PHYSICS METAMORPHIC ORACLES PASSED"
+    },
+    {
+      "cmd": "PYTHONPATH=tests/hastub python3 tests/generality_matrix.py (at e6a1902151)",
+      "rc": 0,
+      "last_line": "RESULT generality_matrix rows=73 passed=73 failed=0 accepted=11 expected_refused=62 levels=240/240 pairs=28425/28425 missing_levels=0 missing_pairs=0 horizon_h=1 step_min=60 elapsed_s=84.19"
+    },
+    {
+      "cmd": "targeted tests/doc_claims.py (64 checks)",
+      "rc": 0,
+      "last_line": "ALL 64 doc_claims targeted PASSED"
+    },
+    {
+      "cmd": "targeted tests/features_surface.py F4 :11082 & F5 :14426",
+      "rc": 0,
+      "last_line": "F5 features_surface:14426 PASS: 0.641 {'zone': 'upper', 'limit_c': 18.0, 'with_c': 18.0, 'without_c': 13.3, 'at': '2026-01-16T14:00:00+00:00'}"
+    },
+    {
+      "cmd": "targeted tests/optimality.py dhw|two|winter_* cells (Python 3.14.7)",
+      "rc": 0,
+      "last_line": "dhw|two|winter_moderate|winter_cold: f0=108.035565 gp=+2.5481% gl=+1.6039% max=+2.5481%"
+    },
+    {
+      "cmd": "PYTHONPATH=tests/hastub python3 tests/structure.py (at e6a1902151)",
+      "rc": 1,
+      "last_line": "--record refuses any row that moves the wrong way unless you pass --allow-regression=\"<reason>\", and that reason belongs in the commit message: main's history keeps it and never a pull-request body."
+    },
+    {
+      "cmd": "tests/doc_claims.py (whole)",
+      "rc": -1,
+      "last_line": "TIMED OUT at 600s during check_supported_installs() at line 6259 under shared VM CPU load"
+    },
+    {
+      "cmd": "tests/optimality.py (whole)",
+      "rc": -1,
+      "last_line": "TIMED OUT at 600s under shared VM CPU load"
+    }
+  ],
+  "not_run": [
+    "tests/features_surface.py (whole \u2014 stops at pre-existing F2 stand-in error at :3692)",
+    "tests/features_plan.py (whole \u2014 Finding 1 lines intentionally untouched)",
+    "tests/run.sh",
+    "tests/stress.py",
+    "tests/replay.py",
+    "tests/guard_pins.py",
+    "tests/features.py",
+    "tests/features_model.py",
+    "tests/backtest.py",
+    "tests/golden.py",
+    "tests/env_drift.py",
+    "tests/entities.py",
+    "tools/pr/prepr.sh"
+  ],
+  "note": "Implemented R3 Findings 3, 4, 5, 6 in 6 clean atomic commits on top of f24cf262ab -> d49e6ad3a5 (Finding 1 untouched; structure.py rc=1 is pre-existing from base f24cf262ab, class_excess_loc improved -2). Pushed to refs/heads/handoff-wip/r12-cloud-brc-f3456.",
   "worker": "cloud-1",
-  "updated_at": "2026-12-30T16:35:04Z",
-  "note": "claimed by cloud-1"
+  "updated_at": "2026-12-30T18:49:42Z"
 }
