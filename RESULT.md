@@ -78,4 +78,4 @@ GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/stress.py rc=1 (605 s, logs
     | 7 of 140 STRESS CHECKS FAILED
 NOTE the plan names no closures, no coverage, no mutation: ask another record or GitHub for these
 REASON: GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/stress.py rc=1: FAIL no scenario exceeds its own recorded cost by the budget factor  [light_new/winter at 57.4x its reference vs its own budget 55.0x (recorded 18.3x x 3); confirmed at median 57.7x over 3 re-solves (min 57.5x, max 58.5x)]
-VERDICT: INCOMPLETE
+VERDICT: FAIL
