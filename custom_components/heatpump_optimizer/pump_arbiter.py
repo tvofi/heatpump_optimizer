@@ -800,15 +800,26 @@ def _flow_target(
         return _gate_c(inp)
     outdoor = float(inp.state.outdoor_temperature)
     curve = inp.thermal.curve_flow_temp(outdoor)
-    ceiling = _heat_ceiling_c(inp.config)
+    stop_c = _combi_heat_stop_c(inp)
+    ceiling = _heat_ceiling_c(inp.config) if stop_c is None else min(_heat_ceiling_c(inp.config), stop_c)
     # The hold and the curve are supply temperatures: moved to the entity's
     # own terms before the ceiling, which already is in them, caps the curve.
     # A flow target's bare hold stays uncapped, as it always was; a return
     # target's is capped too, so it never sits above the ceiling it was given.
     target = _as_target(inp.config, FLOW_HOLD_C if curve is None else max(curve, FLOW_HOLD_C))
-    capped = curve is not None or _return_unit(inp.config)
+    capped = curve is not None or _return_unit(inp.config) or stop_c is not None
     hold = min(target, ceiling) if capped else target
     return _bounded(inp, "space_setpoint", hold, _gate_floor_c(inp.config), hi=_space_limit_c(inp))
+
+
+def _combi_heat_stop_c(inp: ArbiterInputs) -> float | None:
+    """Space-heating water ceiling for a combi store limited by its own maximum (R12-CLASS-CLOSE-PRODUCT[33])."""
+    if not inp.params.one_store:
+        return None
+    limit = float(inp.params.buffer_max_temp)
+    if inp.params.pump_max_outlet_c is not None:
+        limit = min(limit, float(inp.params.pump_max_outlet_c))
+    return _as_target(inp.config, limit)
 
 
 class MapInputs(NamedTuple):
@@ -834,8 +845,9 @@ def _map_inputs(
     ``settle``: the served record (:func:`_settle`), whose swap anchors the floor (:mod:`.flow_anchor`)."""
     p_min, p_max = _band_kw(inp)
     boost_c = _boost_ceiling_c(inp) if boosted else None
-    # The level map's top is one the pump takes: under the high limit.
-    heat_c = min(_heat_ceiling_c(inp.config) if boost_c is None else boost_c, _space_limit_c(inp) or math.inf)
+    # The level map's top is one the pump takes: under the high limit and any combi-store ceiling.
+    stop_c = _combi_heat_stop_c(inp)
+    heat_c = min(_heat_ceiling_c(inp.config) if boost_c is None else boost_c, _space_limit_c(inp) or math.inf, math.inf if stop_c is None else stop_c)
     live = _flow_inlet_c(inp)
     anchor = live if settle is None else settle.anchor_c(
         live, _flow_inlet_c(inp, flow_anchor.SPACE_SIDE_KEYS), now, FEEDBACK_START_HOLD, timedelta(minutes=LEASE_MINUTES))
