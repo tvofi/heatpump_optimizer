@@ -587,7 +587,6 @@ class DhwPlanner:
         legionella_due: bool,
         legionella_hour: float | None,
         legionella_step: int | None,
-        off_steps: np.ndarray | None = None,
     ) -> _DhwLegionellaPlan:
         """The tank ceilings and run-up floor the cycle needs, verbatim.
 
@@ -725,7 +724,6 @@ class DhwPlanner:
             legionella_due=legionella_due,
             legionella_hour=legionella_hour,
             legionella_step=legionella_step,
-            off_steps=off_steps,
         )
 
     def _dhw_coil_wood_forecast(
