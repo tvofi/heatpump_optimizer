@@ -6,7 +6,7 @@ main=5f85c2f1743fcf3e5db7ce83e10010721040c5d1
 tree=6b593a66ddcf76282674b7194561f1929688190c
 
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_surface.py rc=1 (9 s, logs/000.log)
-GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_model.py: NOT RUN to its end yet: running for 6 min, last line: heatpump_optimizer_xi_30_finish_slab_state: stored instant 2026-01-16T02:00:50+00:00 is ahead of the clock; bounded to 2026-01-15T21:00:00+00:00
+GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_model.py rc=1 (407 s, logs/001.log)
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_dhw.py: NOT RUN
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/config_flow_steps.py: NOT RUN
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/guard_pins.py: NOT RUN
@@ -52,6 +52,56 @@ GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/guard_pins.py: NOT RUN
     |     return None if inp.params is None or (stop := inp.params.combi_heat_stop_c) is None else _as_target(inp.config, stop)
     |                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
     | AttributeError: 'types.SimpleNamespace' object has no attribute 'combi_heat_stop_c'
+    FAIL active combi migrates to unasked planned as layered (share 0), volumes sum to store + potable, idempotent (Option 1B)  [mig=unasked share=0.0 sum=530.0]
+    ok   tank_in_tank migrates to tank_in_tank with share 0 and lower probe unread
+    ok   inactive combi migration drops old flag and keeps equal ThermalParameters
+    ok   a space charge leaves the combi upper hot-water temperature unchanged
+    FAIL every dhw_setpoint read in production is on the tap-number allowlist (design §3, F11)  [['comfort_band.py:combi_store_needs:163']]
+    ok   tank_levels covers all 4 combi answers x 5 probe shapes (F1, Option 1B)
+    ok   one_store puts both halves of the shell in buffer_room_temp; separate tanks stay on tank_room_temp (F5)
+    ok   replay_step and _valve_drive ignore combi dhw_charge_below=0.7 (F10)
+    the last lines:
+    | -- R12-OWNER-LEARNED-EDITS: #4927, #4928, nominal COP, #4926 follow-ups, and P2 options-edit census
+    |   ok   options-edit census: every numeric options-page setting matches its repair rule on reload and action across 1-zone and 2-zone houses
+    |   ok   #4927: house_heat_loss_coefficient matches #86 re-anchor across page and action at 0, 10, 25, 300 samples
+    | Error fetching heatpump_optimizer data: Unexpected error fetching prices: no HTTP session available in the test stub
+    |   ok   #4927: a sub-5% heat-loss edit keeps the scale, samples and anchor on both page and action
+    |   ok   #4928: solar_aperture resets on aperture edit, action edit, pre-fix zero-sample store, and stale snapshot; keeps on unchanged product
+    |   ok   heat_pump_cop_nominal: cop_scale resets on nominal COP edit (page, action, rollback, pre-fix), unchanged under COP map
+    |   ok   #4926 follow-up: editing dhw_tank_volume resets the learned tank cooling rate to its configured rate
+    |   ok   #4926 learned_note review cases: solar on thermal_model_zones gated by solar_aperture_learning_enabled, and hl hidden on thermal_model in two_zone mode
+    |   ok   #4926 follow-up: options pages display live learned values when samples exist and empty string otherwise
+    |   ok   slab_heat_transfer=0.0 uses slab_heat_transfer_floored across 1z/2z equilibrium, settled_floors, and flow_target_for_indoor; direct k_slab=0 stays finite
+    | 
+    | -- R12-OWNER-COMBI-LAYERED: two-tank combi store, buffer_charged, Option 1B
+    |   FAIL active combi migrates to unasked planned as layered (share 0), volumes sum to store + potable, idempotent (Option 1B)  [mig=unasked share=0.0 sum=530.0]
+    |   ok   tank_in_tank migrates to tank_in_tank with share 0 and lower probe unread
+    |   ok   inactive combi migration drops old flag and keeps equal ThermalParameters
+    |   ok   a space charge leaves the combi upper hot-water temperature unchanged
+    |   ok   from_config guards one_store, clamps share < 1.0, and defaults unset effectiveness to 0.85 (F4)
+    |   ok   share 0.7 with wood tank modelled warms buffer and never wood tank across joint, scalar and batch walks
+    |   ok   share 0.7 warms buffer in 2- and 3-group joint and batch walks
+    |   ok   buffer_charged refuses heat at buffer_max_temp and pump_max_outlet_c, never drags hotter tank down, guards dt=0 (F2b)
+    |   ok   store_below_kw refusal is booked separately and does not inflate space buffer_refused (F2a, F2c)
+    |   ok   _with_dhw_power reads at tank minimum (F3) and stays > 0 on a pump limited to the set-point
+    |   ok   dhw_tank_setpoint holds tap margin, caps at store/pump limits, and cycle never drops below everyday tank temp
+    |   FAIL every dhw_setpoint read in production is on the tap-number allowlist (design §3, F11)  [['comfort_band.py:combi_store_needs:163']]
+    |   ok   tank_levels covers all 4 combi answers x 5 probe shapes (F1, Option 1B)
+    |   ok   one_store puts both halves of the shell in buffer_room_temp; separate tanks stay on tank_room_temp (F5)
+    |   ok   replay_step and _valve_drive ignore combi dhw_charge_below=0.7 (F10)
+    |   ok   _dhw_setpoint_sweep returns empty dict on one_store (F6)
+    |   ok   F5 matrix: hybrid, disinfection switch, VVC pump and cooling mode keep one_store and buffer_room_temp ambient
+    |   ok   simulate_trajectory_with_dhw clips charge via outlet_bounded_kw before buffer_charged so upper/lower share stays 0.7
+    |   ok   objective_batch matches objective and 2-group simulate_nzone matches scalar under cop_partload_derate=0.25 and dhw_charge_below=0.7
+    |   ok   coordinator skips DHW dynamics learning on uniform, tank_in_tank, and direct dhw_charge_below > 0 while learning separate/layered/unasked
+    | 
+    | -- R12-OWNER-COMBI-LAYERED: combi store runs as two ordinary tanks with no recount
+    |   ok   R12-OWNER-COMBI-LAYERED: heat_energy, OptimizationResult and current action drop combi_dhw_fraction/recount_dhw
+    |   ok   the current action's predictive factors: absent from the solve's insight they read 1.0, 1.0 and 0.0, and the combi day's action carries all three
+    |   ok   settled ledger books the duty split directly on planned, dwell and unplanned intervals
+    | 
+    | 2 of 1186 FEATURE CHECKS (MODEL SEAM) FAILED
 NOTE the plan names no closures, no coverage, no stress, no mutation: ask another record or GitHub for these
 REASON: GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_surface.py rc=1: AttributeError: 'types.SimpleNamespace' object has no attribute 'combi_heat_stop_c'
+REASON: GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_model.py rc=1: FAIL active combi migrates to unasked planned as layered (share 0), volumes sum to store + potable, idempotent (Option 1B)  [mig=unasked share=0.0 sum=530.0]
 VERDICT: INCOMPLETE
