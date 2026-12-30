@@ -57,7 +57,7 @@ self-test review-strength-enumerator rc=0 (8 s, logs/048.log)
 self-test critical-path-and-flow rc=0 (2 s, logs/049.log)
 self-test dora-keys rc=0 (3 s, logs/050.log)
 self-test governance-cost rc=0 (4 s, logs/051.log)
-self-test body-patch: NOT RUN
+self-test body-patch rc=0 (46 s, logs/052.log)
 self-test regret-oracle: NOT RUN
 self-test self-tests-outside-seat: NOT RUN
 self-test cloud-dispatcher: NOT RUN
