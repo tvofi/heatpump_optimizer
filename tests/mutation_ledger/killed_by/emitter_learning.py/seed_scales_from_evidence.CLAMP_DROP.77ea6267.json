@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/emitter_learning.py:seed_scales_from_evidence CLAMP_DROP 77ea6267",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        num = sum((max(float(today_tail[idx + j]), 1e-9) ** (1.0 - pos)) * (max(float(first_tail[idx + j]), 1e-9) ** pos) for j in range(len(z_entries)))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`num = sum(((float(today_tail[idx + j])) ** (1.0 - pos)) * (max(float(first_tail[idx + j]), 1e-9) ** pos) for j in range(len(z_entries)))`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1. Each of the 2 sites under this anchor was killed."
+}

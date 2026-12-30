@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/valve_store.py:valve_top_equilibrium CLAMP_DROP 7cc9030f",
-  "killed_by": "tests/features_model.py",
-  "old": "    t_rad, t_floor = min(top_rad, p.buffer_charge_max_c), min(top_floor, p.buffer_charge_max_c)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`t_rad, t_floor = (top_rad), min(top_floor, p.buffer_charge_max_c)`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1. Each of the 2 sites under this anchor was killed."
-}

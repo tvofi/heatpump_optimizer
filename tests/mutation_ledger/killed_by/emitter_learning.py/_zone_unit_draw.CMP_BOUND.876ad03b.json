@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/emitter_learning.py:_zone_unit_draw CMP_BOUND 876ad03b",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        elif bend > 0.0:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`elif bend >= 0.0:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

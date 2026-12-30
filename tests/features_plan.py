@@ -93,12 +93,12 @@ def _br_slab_now(hours):
     async def replay(_coord, since, _label, _heat):
         return _br_replace(_br_start, slab_temperature=30.0 + since.dt_h)
 
-    with _BrSwap(_br_co, _open_loop_plan_value=lambda *_args: "the plan's"), _BrSwap(LEARNERS_CODE, _replay_interval=replay):
-        return _br_at_noon(lambda: learners_of(coord)._propagated_slab(_br_start, None if hours is None else _br_min(-60.0 * hours)))
+    with _BrSwap(_br_co, _open_loop_plan_value=lambda *_args: 24.25), _BrSwap(LEARNERS_CODE, _replay_interval=replay):
+        return _br_at_noon(lambda: learners_of(coord)._propagated_slab(_br_start, None if hours is None else _br_min(-60.0 * hours)))["slab_temperature"]
 
 
 _br_table("the slab is carried over an interval of up to an hour and a half, that one included, and read off the plan over none or a longer one",
-          _br_slab_now, ((0.5,), 30.5), ((1.5,), 31.5), ((1.51,), "the plan's"), ((0.0,), "the plan's"), ((-0.1,), "the plan's"), ((None,), "the plan's"))
+          _br_slab_now, ((0.5,), 30.5), ((1.5,), 31.5), ((1.51,), 24.25), ((0.0,), 24.25), ((-0.1,), 24.25), ((None,), 24.25))
 
 
 # The lower floor's own loss.
@@ -4945,7 +4945,7 @@ def _mb_build(state, *, comfort=(19.0, 23.0), slab_max=None, **fields):
     return _mb_bat.build(
         _mb_om.ThermalParameters(**fields), state,
         comfort_min=comfort[0], comfort_max=comfort[1],
-        dhw_min=45.0, dhw_max=60.0, cop=3.0, slab_max=slab_max,
+        dhw_min=45.0, dhw_max=60.0, cop=3.0, slab_max=None if slab_max is None else {"slab": slab_max},
     )
 
 
@@ -12135,13 +12135,21 @@ R.check(
 _nz_weak_slab = [_nz_pair(False)[0], _nz_replace(_nz_pair(True)[1], slab_transfer_kw_per_k=0.001)]
 _nz_wp = _nz_opt(_nz_weak_slab).model.params
 _nz_wc = _nz_zs.zone_caps(_nz_wp, (21.0, 19.0), -5.0)
-_nz_mean = _dsp_om.slab_settlement_cap(_nz_o.model.params, 21.0, -5.0)
+def _nz_slab_cap(params, target, out_mean, room_heat_kw=None):
+    caps = _dsp_om.slab_settlement_caps(params, target, out_mean, room_heat_kw)
+    slabs = [(z.slab_mass, caps[z.slab]) for z in _nz_zs.zone_table(params) if z.slab is not None]
+    if not slabs:
+        return target
+    return slabs[0][1] if len(slabs) == 1 else sum(m * c for m, c in slabs) / sum(m for m, _ in slabs)
+
+
+_nz_mean = _nz_slab_cap(_nz_o.model.params, 21.0, -5.0)
 _nz_alike = _nz_zs.zone_caps(_nz_o.model.params, 21.0, -5.0)
 R.check(
     "a direct group has no slab to cap, a weak slab's cap stops at the store's own; the house's one slab cap is the groups' mean by mass",
     set(_nz_wc) == {"air:a", "air:b", "slab:b"} and _nz_wc["slab:b"] == _nz_wp.buffer_max_temp
     and abs(_nz_mean - 0.5 * (_nz_alike["slab:a"] + _nz_alike["slab:b"])) < 1e-9
-    and _dsp_om.slab_settlement_cap(_nz_opt(_nz_pair(False)).model.params, 21.0, -5.0) == 21.0,
+    and _nz_slab_cap(_nz_opt(_nz_pair(False)).model.params, 21.0, -5.0) == 21.0,
     f"{_nz_wc} {_nz_mean} {_nz_alike}",
 )
 _nz_tanked = _nz_opt(_nz_pair(True), dhw=True, **_NZ_VALVED)
@@ -12158,7 +12166,7 @@ R.check(
     _nz_owed["none"] == 0.0 and all(abs(_nz_owed[name] - kwh) < 1e-6 for name, kwh in _nz_priced.items()),
     f"{_nz_owed} {_nz_priced}",
 )
-_nz_stock_caps = [(_dsp_om.slab_settlement_cap(_nz_two_p, 21.0, out), _nz_zs.zone_caps(_nz_two_p, 21.0, out)["slab"])
+_nz_stock_caps = [(_nz_slab_cap(_nz_two_p, 21.0, out), _nz_zs.zone_caps(_nz_two_p, 21.0, out)["slab"])
                   for _nz_two_p in (_DspTP.from_config(_nz_plant(two_zone=flag)) for flag in (False, True)) for out in np.linspace(-20.0, 5.0, 60)]
 R.check("the house's one slab cap is its zone's own, to the bit, without groups",
         all(a == b for a, b in _nz_stock_caps) and len({a for a, _ in _nz_stock_caps}) > 100, repr(_nz_stock_caps[:2]))
@@ -12188,7 +12196,7 @@ _nz_frozen = [
     *_nz_two._comfort_terms(_nz_air[0][0], *(a[0] for a in _nz_air), np.full(3, 21.0), np.full(3, 19.0), np.full(3, 23.0), np.full(3, 2.0)),
     _dsp_om._emitter_need(_nz_two.model, _nz_kstate, 21.0, -4.0, 5.0, 0.7, 120.0, 0.25, 1.0),
     _nz_two._stored_thermal_energy(_nz_kstate, caps={"room": 20.0, "slab": 23.0}),
-    _dsp_om.slab_settlement_cap(_nz_two.model.params, 21.0, -4.0, (0.1, 0.2)),
+    _nz_slab_cap(_nz_two.model.params, 21.0, -4.0, (0.1, 0.2)),
     _nz_two._terminal_cost(np.linspace(0.5, 1.5, 3), np.full(3, -4.0))[0](*(_nz_air[i][0] for i in (0, 1, 0, 1, 1))),
 ]
 R.check(
