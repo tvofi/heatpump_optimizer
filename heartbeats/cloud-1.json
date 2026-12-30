@@ -1,15 +1,14 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-30T22:30:49Z",
-  "state": "busy",
+  "updated_at": "2026-12-30T22:33:24Z",
+  "state": "polling",
   "max_slots": 3,
-  "free_slots": 0,
+  "free_slots": 1,
   "active_jobs": [
     "r12-cloud-m2-final-stack",
-    "r12-brc-pins5-3",
     "r12-brc-pins5-4"
   ],
-  "load_avg": "1.15",
-  "mem_free_mb": 13775,
-  "note": "3/3 active: r12-cloud-m2-final-stack, r12-brc-pins5-3, r12-brc-pins5-4"
+  "load_avg": "1.46",
+  "mem_free_mb": 13838,
+  "note": "r12-brc-pins5-3 done; 2/3 active: r12-cloud-m2-final-stack, r12-brc-pins5-4"
 }
