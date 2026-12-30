@@ -1,0 +1,8 @@
+unmutated green
+second fixture in the constant RED [False]
+constant emptied RED [False]
+judged key baseline_cost dropped RED [False]
+judged key outdoor_temps dropped green
+judged key price_known dropped green
+judged key prices dropped RED [False]
+may_drift_error silenced RED [False]

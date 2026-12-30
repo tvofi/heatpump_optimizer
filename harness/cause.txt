@@ -1,0 +1,6 @@
+SkylakeX main sum 68.604245 {'predicted_cost': 42.065426, 'deferred_energy_cost': 26.538819, 'predicted_savings': 59.505327, 'compressor_starts': 6, 'baseline_cost': 128.109572} keys differing from head: 17
+SkylakeX main_noanchor sum 68.689075 {'predicted_cost': 42.176357, 'deferred_energy_cost': 26.512718, 'predicted_savings': 59.420497, 'compressor_starts': 5, 'baseline_cost': 128.109572} keys differing from head: 0
+SkylakeX head sum 68.689075 {'predicted_cost': 42.176357, 'deferred_energy_cost': 26.512718, 'predicted_savings': 59.420497, 'compressor_starts': 5, 'baseline_cost': 128.109572} keys differing from head: 0
+Haswell main sum 68.683662 {'predicted_cost': 42.187104, 'deferred_energy_cost': 26.496558, 'predicted_savings': 59.425911, 'compressor_starts': 6, 'baseline_cost': 128.109572} keys differing from head: 0
+Haswell main_noanchor sum 68.683662 {'predicted_cost': 42.187104, 'deferred_energy_cost': 26.496558, 'predicted_savings': 59.425911, 'compressor_starts': 6, 'baseline_cost': 128.109572} keys differing from head: 0
+Haswell head sum 68.683662 {'predicted_cost': 42.187104, 'deferred_energy_cost': 26.496558, 'predicted_savings': 59.425911, 'compressor_starts': 6, 'baseline_cost': 128.109572} keys differing from head: 0
