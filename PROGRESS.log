@@ -45,3 +45,4 @@
 1798632555 HB alive
 1798632751 CKPT A (ease the lowest end alone) clears the CPU budget rows on CI's BLAS kernel; revert control and A's feature scripts running snapshot 499886ac5175
 1798632759 HB waits for done-gateA
+1798633036 HB waits for done-gateA
