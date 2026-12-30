@@ -32,7 +32,7 @@ This is the one the builder names. While the switch is off and always has been: 
 Smallest repair: in `land`, read `gate` first, approve only when it is green, and dismiss again when the merge does not answer 200. The approval then lives for seconds. `bus.sh`'s exemption follows the approval, so a waiting pull request could then be sent a reviewer: harmless, but say so.
 Carry: r13-ha-deps
 
-**F4 (blocks, tests). mutation-vacuous: three survivors.** `tests/entities.py`, the HA section. I ran 57 deletions and changes; all of the first review's 15 survivors now fail a test. Five of mine survive. Two change nothing that can happen (a non-200 answer never carries data; a release with every file yanked is unavailable anyway). Three are real:
+**F4 (blocks, tests). mutation-vacuous: three survivors.** `tests/entities.py`, the HA section. I ran 57 deletions and changes; 14 of the first review's 15 survivors now fail a test; the line of the fifteenth is gone, since a release that cannot be read has no age and is refused (tested). Five of mine survive. Two change nothing that can happen (a non-200 answer never carries data; a release with every file yanked is unavailable anyway). Three are real:
 - `if old_meta["http_status"] != 200 or old_meta["has_wheel"]` (`:501`) made never true: a package that had a wheel and now has only a source build is no longer refused;
 - the same line without its first half: an unread old release passes;
 - `available` (`:256`) without `has_py314`: a release with no file for this Python is `ready`.
@@ -59,7 +59,7 @@ Before is `8d15621ee5` (PR 2) and `2814d8740e` (PR 1). After is the two heads.
 | F1 armed and left | armed, switch off: `already-open` | `land`; a moved head gets 409, nothing is armed | yes; the approval remains, F3 |
 | F2 seat's commit | pushed over | not pushed | yes |
 | F3 no reviewer | exempt for approved, none, dismissed, older head, other user: all five | the approved one alone | yes |
-| F4 vacuous tests | 15 of 17 survive (its count) | those 15 fail a test | yes; three others, F4 |
+| F4 vacuous tests | 15 of 17 survive (its count) | 14 fail a test, one line is gone | yes; three others, F4 |
 | N1 failed step | an empty action pushes | stops, nothing pushed | yes |
 | N2 not the head's | no comparison | another head and an unchecked lock are both refused | yes |
 | N3 switch | `ON` and ` on` pass | both refused | yes |
@@ -98,7 +98,18 @@ Repair: a permissions argument for `mint_token`; `nightly.yml:1048-1078` already
 
 ## 4. Joined with main `dfbf802919`
 
-@@PART4@@
+Both join without a conflict (`git merge-tree` rc 0 for each; `tests/closures.json` through its ledger driver). PR 2's joined tree, `e560d59fff`, holds PR 1 too.
+
+| check | PR 2 (and 1) + main | PR 1 + main |
+|---|---|---|
+| `tests/entities.py` | rc 0, all 3512 checks pass | not run alone |
+| `tests/typing_ruler.py` | rc 0, 12 of 12 | rc 0 |
+| `tests/structure.py` | rc 0 | rc 0 |
+| `policy_lint.mjs` | rc 0, 0 errors | rc 0 |
+| `rules_sync.mjs --check`, `dependabot_merge.py --self-test` | not run | rc 0, 0 failures |
+| closures, all scripts recorded anew, then `closure.py check` | @@CLOS@@ | not run alone |
+
+Neither head touches `VERSION`, the notes, a claim file, a golden, a budget or `custom_components/`.
 
 ## 5. What a dry run must show before the switch goes on
 
