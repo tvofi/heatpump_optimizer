@@ -8,3 +8,4 @@
 1798660165 CKPT evidence read, table being written snapshot d3f7a44c1644
 1798660184 HB alive
 1798660245 CKPT table of 50 checks verified against v12 snapshot a66276416e81
+1798660351 HB waits for done-scouts
