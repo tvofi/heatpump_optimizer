@@ -8,3 +8,4 @@
 1798633137 HB alive
 1798633408 HB waits for done-ciproxy-brc-820242c6-gate3
 1798633681 HB waits for done-ciproxy-brc-820242c6-gate3
+1798633698 CKPT whole.py run finished VERDICT: FAIL; features_model and features_dhw rc=1; extracting their failure lines snapshot 1c10b38751f1
