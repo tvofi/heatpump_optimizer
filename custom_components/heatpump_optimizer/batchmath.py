@@ -72,5 +72,13 @@ def rounded_hinge(over: np.ndarray, width: float) -> np.ndarray:
     """``max(0, over)``, its corner a parabola of ``width`` where one is given; elementwise."""
     if width <= 0.0:
         return np.asarray(np.maximum(0, over))
-    bend = np.clip(over + 0.5 * width, 0.0, width)
-    return np.asarray(bend * bend / (2.0 * width) + np.maximum(0.0, over - 0.5 * width))
+    bend = np.array(over, dtype=float)
+    bend += 0.5 * width
+    np.clip(bend, 0.0, width, out=bend)
+    np.multiply(bend, bend, out=bend)
+    bend /= 2.0 * width
+    tail = np.array(over, dtype=float)
+    tail -= 0.5 * width
+    np.maximum(0.0, tail, out=tail)
+    bend += tail
+    return bend

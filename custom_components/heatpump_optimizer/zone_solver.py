@@ -375,17 +375,25 @@ def comfort_terms(
     target, low, high, band = comfort
     breach_price, pull = prices
     plans, rows, n = air.shape
-    under, over = rounded_hinge(low - air, width), rounded_hinge(air - high, width)
-
-    off_target = (air - target) / band
-    if not all(zone.heated for zone in zones):
-        off_target = np.where([[zone.heated] for zone in zones], off_target, np.minimum(off_target, 0.0))
-
     def sums(series: np.ndarray) -> np.ndarray:
         return row_sums(series.reshape(plans * rows, n)).reshape(plans, rows)
 
-    under_sq, over_sq, under_l1, off = (
-        sums(series) for series in (under ** 2, over ** 2, under, off_target ** 2))
+    under = rounded_hinge(low - air, width)
+    under_l1 = sums(under)
+    np.square(under, out=under)
+    under_sq = sums(under)
+    del under
+    over = rounded_hinge(air - high, width)
+    np.square(over, out=over)
+    over_sq = sums(over)
+    del over
+    off_target = air - target
+    off_target /= band
+    if not all(zone.heated for zone in zones):
+        off_target = np.where([[zone.heated] for zone in zones], off_target, np.minimum(off_target, 0.0))
+    np.square(off_target, out=off_target)
+    off = sums(off_target)
+    del off_target
     quadratic = linear = near = np.zeros(plans)
     for k, zone in enumerate(zones):
         quadratic = quadratic + zone.cost_weight * under_sq[:, k] * 10.0 + zone.cost_weight * over_sq[:, k] * 5.0

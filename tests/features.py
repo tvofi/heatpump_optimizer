@@ -16419,7 +16419,10 @@ R.section("Two-tank topology (issue #40)")
 # optimizer then planned around.
 
 from heatpump_optimizer import mixing_valve as _w2t_mv  # noqa: E402
-from heatpump_optimizer.valve_store import _wood_share_vec as _w2t_share_vec, wood_share as _w2t_share  # noqa: E402
+from heatpump_optimizer.valve_store import (  # noqa: E402
+    wood_share as _w2t_share,
+    _wood_share_vec as _w2t_share_vec,
+)
 from heatpump_optimizer.const import (  # noqa: E402
     TOPOLOGY_NO_VALVE as _W2T_NO_VALVE,
     TOPOLOGY_SINGLE_TANK_VALVE as _W2T_ONE_TANK,
@@ -51163,7 +51166,7 @@ _t546_drawn = sorted({
 # that ride the same physical box and can never be dragged on their own.
 _t546_box_calls = [
     _places for _call in _t546_re.findall(
-        r"\bbox\(\s*\d+\s*,[^;]*?,\s*(?:[^;\[]*\?\s*)?\[([^\]]*)\]", _card_src_cl, _t546_re.S
+        r"\bbox\(\s*\d+\s*,[^;]*?,\s*\[([^\]]*)\]", _card_src_cl, _t546_re.S
     )
     for _places in [_t546_re.findall(r'"([a-z_]+)"', _call)]
     if _places
@@ -101896,7 +101899,7 @@ R.check(
     "solve_gate: an idle request is not absorbed and sets nothing; one during a refresh "
     "trails it once; a second solve start is refused and recorded the same way",
     _sg_idle is False and _sg_idle_flags == (False, False) and _sg_refreshing is True
-    and (_sg_first, _sg_second) == (True, False) and _sg_ends == (False, True)
+    and (_sg_first, _sg_second) == (True, False) and _sg_ends == (None, True)
     and _sg_trails == (True, False) and not _sg_g.solving,
     f"idle={_sg_idle} {_sg_idle_flags} refreshing={_sg_refreshing} starts={(_sg_first, _sg_second)} "
     f"ends={_sg_ends} trails={_sg_trails}",

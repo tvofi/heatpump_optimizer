@@ -287,12 +287,16 @@ def worker_stopping(hass: Any) -> bool:
     return isinstance(data, dict) and bool(data.get(WORKER_STOPPING))
 
 
-def end_solve(gate: SolveGate, mode: str) -> bool:
-    """End the main solve; whether an immediate retry was recorded during it (taken)."""
+def end_solve(gate: SolveGate, mode: str) -> None:
+    """End the main solve; clear a trailing request if a fixed mode superseded it."""
     gate.solving, gate.record = False, None
     gate.plan_s = time.monotonic() - gate.solve_began
     if mode_superseded(gate, mode):
         gate.trailing = False
+
+
+def take_rerun(gate: SolveGate) -> bool:
+    """Consume and return whether an immediate retry was recorded during the solve."""
     rerun, gate.rerun = gate.rerun, False
     return rerun
 
