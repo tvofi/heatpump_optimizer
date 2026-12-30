@@ -1,3 +1,38 @@
+## v11.3.4
+
+**Combi tank physics and n-zone solver parity, cold-house emitter learning, circulation planning, platinum strict typing, card modules and docs polish, and full mutation/test hygiene.**
+
+**Do first:** nothing is required. No setting is renamed or removed.
+
+**Improved:** combi tank physics and multi-zone solver parity (#4952, folding #4871), cold-house emitter learning and diagnostics (#5016), circulation planning and emitter conductance/learned-edit simplifications (#4962, folding #4951), options schema, n-zone config flow, and assistant guide (#5017), dashboard card modules, product strings, comments, and docs polish (#5019), platinum strict typing quality scale (#4992), iOS dashboard card diagnostics (#5006), worker PYTHONPATH hardening (#5018), and Batch K fixes (#4997).
+
+### Integration changes
+
+- #4952 Fixes combi tank physics and restores multi-zone solver parity (folding #4871).
+- #5016 Adds cold-house emitter learner and resolves Azure BLAS runner-conditional may-drift (Batch E v13).
+- #4962 Adds circulation planning and folds emitter conductance, learned edits, and P03/P04/P05/P12/P16/P17 simplifications from #4951 (Batch H).
+- #5017 Extracts options schema, updates n-zone config flow, adds assistant guide, and simplifies P11 (Batch P r8).
+- #5019 Splits dashboard card modules and polishes docs, product strings, and comments (Unified Batch V r3).
+- #5018 Omits `<config>/tests` from worker `PYTHONPATH` in `_worker_env()` (`hacs/default#14201`).
+- #5006 Fixes iOS dashboard card diagnostics rendering.
+- #4997 Applies Batch K fixes across thermal/DHW learning and tests.
+- #4992 Achieves Home Assistant integration `platinum` strict typing quality scale.
+
+### Development and tests
+
+- #4967 Completes setup-tests P2 suite and pins mutation sites (r11).
+- #4958 Reduces unpinned mutation survivors from 241 to 14 with zero production edits.
+- #5015 Absorbs selftest fixes.
+- #5013 Drops stale `entities.py` `_EC_DISPOSITIONS` entry and updates `winter/1z/dhw.solves` budget 1 -> 2.
+- #5009 Classifies `dev/audit/config/bundles.json` in `tests/closure.py` and `tests/closures.json`.
+- #5003 Cures `#4997` Batch K x `#4966` M8 `main`-red regressions and closures.
+- #4999 Fixes `settings_index.py:403` entry type for `doc_claims.py`.
+- #4995 Fixes `tests/features.py` dual-import `BlasThreadController` check and folds `entities.py`/`closures.json` cures.
+- #4994 Registers `thermal_learning` in `features_freeze.py` model seam.
+- #4993 Renames `_ThreadHandle._library` to `library` to clear `archscore.unread_private_globals`.
+- #4989 Records delivery rows (autofix).
+- #5010 Records delivery rows (autofix).
+
 ## v11.3.3
 
 **Configurable night-minimum setback, confirmed DHW disinfection cycles, editable learned parameters, and cleaner learner/actuation internals.**

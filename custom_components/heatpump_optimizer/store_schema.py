@@ -509,7 +509,8 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
             ("candidate_fuse_a", Domain("real", _POS)), ("candidate_kw", Domain("real", _POS)),
             ("feasible", _FLAG), ("comfort_shortfall_c", _Z), ("worst_margin_kw", _R),
             ("cost_delta_sek_month", _N), ("error", _TEXT))},
-        "fuse_advisor_at": _AT0,
+        # "_at" is the last-asked stamp written before "_due": read, never written.
+        "fuse_advisor_at": _AT0, "fuse_advisor_due": Domain("instant", null=True, ahead_h=7 * 24),
         # The price tiles' horizon (price_tiles.py): the shadow solve's
         # overrides, and per local day the sum and count of its monthly figures.
         "price_tiles/~": Domain("choice", choices=TILE_NAMES),
@@ -573,6 +574,8 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
     },
     "away": {"active": _FLAG, "return_time": _AT0, "migrated_helpers": _FLAG},
     "hybrid_source": {"enabled": _FLAG, "manual": _FLAG},
+    # What this entry's solves took and how many were killed (``work.Pace``).
+    "solve_pace": {"need": _Z, "speed": _Z, "kills": _COUNT, "row": _COUNT, "waited": _COUNT},
     "pump_duty": {
         # Each written slot is one (value, at) record: ``load_record`` keeps
         # the pair whole or drops it, a value without its time being no write.

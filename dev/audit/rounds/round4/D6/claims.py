@@ -1021,10 +1021,12 @@ _opt_src = (PKG / "optimizer.py").read_text()
 # its solve bounds and its published compressor_starts already used, and
 # thermal_model owns it now, so the evidence reads that owner rather than a line
 # of the optimizer that no longer exists.
+_const_src = (PKG / "const.py").read_text()
 _tm_src = (PKG / "thermal_model.py").read_text()
 eq("C77", "docs/ecl110.md", "a step is ON when the power the plan books for it, "
    "space plus hot water, is above 0.1 kW", CMD, True,
-   "MIN_RUNNING_DRAW_KW = 0.1" in _tm_src
+   "MIN_RUNNING_DRAW_KW = 0.1" in _const_src
+   and "from .const import MIN_RUNNING_DRAW_KW" in _tm_src
    and "((space + dhw) > MIN_RUNNING_DRAW_KW).tolist()" in _tm_src)
 eq("C78", "docs/ecl110.md", "the weather anticipation bias applies over the first eight hours",
    CMD, True, "int(max(1, 8 / self.config.dt_hours))" in _opt_src)
