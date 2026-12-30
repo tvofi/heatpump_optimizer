@@ -1,7 +1,10 @@
 {
   "job_id": "r12-cloud-m2-c1-actuation",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-3",
-  "updated_at": "2026-12-30T17:35:57Z",
-  "note": "claimed by cloud-3; dispatching fixer subagent"
+  "pushed_refs": [
+    "refs/heads/handoff-wip/r12-cloud-m2-c1-actuation@1a48707ef86513bd7e7f22a2dbf7eff17ab36473"
+  ],
+  "updated_at": "2026-12-30T17:48:12Z",
+  "note": "done at 1a48707ef86513bd7e7f22a2dbf7eff17ab36473 (1 file: tests/features_actuation.py +26 lines, check C1 verbatim before R12-SEAM-actuation-release-F). Checks: features_actuation.py rc=0 'ALL 738 FEATURE CHECKS (ACTUATION SEAM) PASSED'; comment_ratchet.py rc=0 'comment_ratchet: OK'; structure.py rc=0 'STRUCTURE RATCHET PASSED'; closure.py canonical rc=0 'is in the layout'; closure.py no-copies rc=0 'closure: no test file defines a symbol production also defines'. NOT RUN: features.py, features_surface.py, features_inputs.py, features_cycle.py, features_dhw.py, features_model.py, entities.py, config_flow_steps.py, debug_collect.py, prepr.sh."
 }
