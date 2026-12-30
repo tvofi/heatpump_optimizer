@@ -23,3 +23,4 @@
 1798673494 CKPT NOTE 1 read: P4 on PR 1, F5 on PR 2 snapshot 1076ba6f4a71
 1798673587 HB alive
 1798673666 CKPT P4 and F5 pushed; whole closure recordings run snapshot d64594a9b4dd
+1798673672 HB waits for done-j2
