@@ -1467,7 +1467,7 @@ def _ba_old(basis):
 
 # The basis is a figure in the users' stores: this row moves only with a new one.
 _br_table("a stored month of the sixth reference states its saving, and one of any other is of an old basis",
-          _ba_old, ((6.0,), False), ((5.0,), True), ((7.0,), True))
+          _ba_old, ((7.0,), False), ((6.0,), True), ((8.0,), True))
 
 
 def _ba_memo(share):
