@@ -1,0 +1,2 @@
+Heat-curve entity sensor.matrix_heat_curve_displace is a sensor, not a number: not written
+{"combi_24h": {"checked": 55, "failures": [], "ok": true}, "combi_4942": {"rows": [{"row": 6, "p_max": 5.0, "cap_kw": 3.0, "max_tot": 3.0, "over_cap": 0.0, "over_max": -2.0, "ok": true}], "ok": true}, "combi_4939_4941": {"cases": [{"case": "default_outlet", "diff_buf_c": 0.1428, "diff_dhw_c": 0.0, "ok": true}, {"case": "no_outlet_limit_near_rating", "diff_buf_c": 0.5613, "diff_dhw_c": 0.0, "ok": true}], "ok": true}}

@@ -1,0 +1,5 @@
+
+=== Feature modules: the dhw seam ===
+  ok   R12-SEAM-solver-tank-credit 0: under a 23 C room ceiling a combi store gives 45 C at the tap through both windows and opens each on a tank full to within one least run, at 0.5/1.5 and at 0.1/6.0 prices; null: a separate tank, and no ceiling, do the same
+
+ALL 1 x PASSED

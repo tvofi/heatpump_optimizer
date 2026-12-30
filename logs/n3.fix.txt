@@ -1,0 +1,5 @@
+
+=== Feature modules: the dhw seam ===
+  ok   a pump mode without hot water plans no disinfection cycle and names none, on a combi store and on a tank of its own; null: with hot water the same due cycle is named, and reaches 60 C
+
+ALL 1 FEATURE CHECKS (DHW SEAM) PASSED

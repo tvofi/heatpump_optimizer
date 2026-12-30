@@ -1,0 +1,33 @@
+checks 9 stmts 182
+CRASH L31 ['off_for_a_cycle']: ImportError: cannot import name 'off_for_a_cycle' from 'heatpump_optimizer.dhw_charges' (<home>/fix/custom_components/heatpump_optimizer/dhw_charges.py) @base_features_dhw:31
+
+=== Feature modules: the dhw seam ===
+
+-- R11-DHW-DISINFECTION-RETRY: a refused or reverted disinfection ON, the planned cycle block and the held boost
+The disinfection switch switch.pump_disinfection was switched back off by the device after the optimizer turned it on; the heat pump may only accept it in a hot-water mode
+DHW anti-legionella boost has run for 12 h without completing; recording what it achieved
+DHW anti-legionella cycle reached only 54.0 °C with its disinfection switch not on; retried within a day
+DHW anti-legionella boost has run for 12 h without completing; recording what it achieved
+DHW anti-legionella cycle reached only 54.0 °C against a 60 °C target; the completion was not confirmed
+DHW anti-legionella boost has run for 12 h without completing; recording what it achieved
+DHW anti-legionella cycle reached only 54.0 °C against a 60 °C target; the completion was not confirmed
+  FAIL the pump's space heat stops a combi store at the user's limit, or at the pump's outlet or the buffer's maximum where that is lower; other heat passes the limit up to the buffer's maximum; a store already above it cools as it would
+slow L774 26s
+CRASH L776 ['_lim_free_full', 'limit']: AttributeError: <class 'heatpump_optimizer.thermal_model.ThermalParameters'> does not have the attribute 'combi_store_limited' @mock.py:1480
+CRASH L778 ['_lim_free', 'limit', 'vals']: NameError: name '_lim_free_full' is not defined @base_features_dhw:778
+  FAIL emitters that need cooler water than the limit leave the store at the limit through the cheap night  [(0.574, 40.0, 37.34)]
+CRASH L824 ['_lim_walks', 'a']: TypeError: WeatherSeries.__init__() got an unexpected keyword argument 'store_need_c' @base_features_dhw:817
+  FAIL a plan whose cheapest steps open on an Off hour runs its due disinfection cycle where the whole hold fits: 60 C for three steps, asked of the store at no Off step, and the pump rests through the Off hour  [[41.1, 37.2, 33.4, 29.6, 26.9, 26.2, 26.0, 25.8, 25.6, 25.4, 25.3, 25.1, 25.0, 24.8, 24.7, 24.6, 24.5, 24.3, 24.2, 24.1, 24.0, 23.9, 23.8, 23.7, 23.6, 23.5, 23.4, 25.9, 26.4, 25.9, 25.0, 23.9, 23.6, 23.4, 23.3, 23.2, 23.1, 23.1, 23.0, 22.9, 35.0, 42.8, 36.0, 29.5, 25.1, 24.2, 29.8, 30.1, 30.3, 30.0, 27.9, 25.7, 24.9, 24.7, 24.5, 24.4, 24.2, 24.1, 24.0, 23.8, 23.7, 23.6, 23.5, 23.4, 23.3, 23.2, 23.1, 23.0, 22.9, 22.8, 22.7, 22.7, 22.6, 22.5, 22.4, 22.3, 22.3, 22.2, 22.1, 22.1, 22.0, 21.9, 21.9, 21.8, 21.7, 21.7, 21.6, 21.5, 21.5, 21.4, 21.4, 21.3, 21.3, 21.2, 21.1, 21.1] asked at [1, 23, 67]]
+slow L903 153s
+slow L945 37s
+slow L965 62s
+  ok   nor a 5 kW pump for more than 5 kW over 300 l with one cheap night or 500 l with two cheap periods a day, where v11.2.0 asked for 7.27 and 8.41 kW (#4938)
+  FAIL with no disinfection cycle due neither side of the pump charges a combi store over the user's limit, hot water that would coast through an idle step before a window included  [cheap night 45.00 C, one price 45.00 C]
+CRASH L1144 ['_lim_steps', 'house', 'k']: AttributeError: <module 'heatpump_optimizer.optimizer' from '<home>/fix/custom_components/heatpump_optimizer/optimizer.py'> does not have the attribute '_within_limits' @mock.py:1480
+CRASH L1168 ['_lim_passed', 'house', 'k']: AttributeError: <module 'heatpump_optimizer.optimizer' from '<home>/fix/custom_components/heatpump_optimizer/optimizer.py'> does not have the attribute '_within_limits' @mock.py:1480
+CRASH L1189 ['_lim_full']: NameError: name '_lim_passed' is not defined @base_features_dhw:1189
+CRASH L1190 CHECK ['the heat a full combi store refuses comes off the heating plan, at the steps it refuses it']: NameError: name '_lim_full' is not defined @base_features_dhw:1191
+CRASH L1243 ['_lim_days', 'a', 'k']: AttributeError: 'ThermalParameters' object has no attribute 'pump_heat_stop_c' @base_features_dhw:1240
+  FAIL a disinfection cycle that comes due takes a combi store with a limit of 50 C to 60 C and holds it there for the 20 minutes that credit it, while the heating draws on it  [store to 45.00 C, 0 readings in a row at 59.5 C]
+  ok   #4437 null control: at home the same coordinator plans its learned target and margin
+CRASH L1429 CHECK ['null: a tank of its own is asked for its limit as before']: AttributeError: 'DhwPlanner' object has no attribute '_ready_when_full' @base_features_dhw:1412

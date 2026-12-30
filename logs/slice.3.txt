@@ -1,0 +1,40 @@
+checks 9 stmts 186
+CRASH L31 ['off_for_a_cycle']: ImportError: cannot import name 'off_for_a_cycle' from 'heatpump_optimizer.dhw_charges' (<home>/fix/custom_components/heatpump_optimizer/dhw_charges.py) @base_features_dhw:31
+
+=== Feature modules: the dhw seam ===
+
+-- R11-DHW-DISINFECTION-RETRY: a refused or reverted disinfection ON, the planned cycle block and the held boost
+The disinfection switch switch.pump_disinfection was switched back off by the device after the optimizer turned it on; the heat pump may only accept it in a hot-water mode
+DHW anti-legionella boost has run for 12 h without completing; recording what it achieved
+DHW anti-legionella cycle reached only 54.0 °C with its disinfection switch not on; retried within a day
+DHW anti-legionella boost has run for 12 h without completing; recording what it achieved
+DHW anti-legionella cycle reached only 54.0 °C against a 60 °C target; the completion was not confirmed
+DHW anti-legionella boost has run for 12 h without completing; recording what it achieved
+DHW anti-legionella cycle reached only 54.0 °C against a 60 °C target; the completion was not confirmed
+CRASH L710 CHECK ['null control: a separate hot-water tank leaves the buffer its own maximum']: AttributeError: 'ThermalParameters' object has no attribute 'buffer_store_max_c' @base_features_dhw:713
+slow L774 26s
+CRASH L776 ['_lim_free_full', 'limit']: AttributeError: <class 'heatpump_optimizer.thermal_model.ThermalParameters'> does not have the attribute 'combi_store_limited' @mock.py:1480
+CRASH L778 ['_lim_free', 'limit', 'vals']: NameError: name '_lim_free_full' is not defined @base_features_dhw:778
+CRASH L796 CHECK ["at a step whose hot water asks for a disinfection cycle's 60 C the pump's space heat goes to that and no further, never over the pump's outlet; null: a need o: TypeError: tank_charge_rate() got an unexpected keyword argument 'limits' @base_features_dhw:799
+CRASH L824 ['_lim_walks', 'a']: TypeError: WeatherSeries.__init__() got an unexpected keyword argument 'store_need_c' @base_features_dhw:817
+slow L903 154s
+  ok   with a disinfection cycle due, every plan of a combi store keeps to the mode, the user's pins, the off windows and the pump's 6 kW, and lifts the store over the limit at no step the cycle may not run at
+slow L945 36s
+  FAIL where every third step is Off no stretch holds a cycle: none is planned, none is claimed, and nothing goes over the user's limit; the timer still runs, so it stays due  [top 41.07, asked at [1, 23, 67]]
+CRASH L1144 ['_lim_steps', 'house', 'k']: AttributeError: <module 'heatpump_optimizer.optimizer' from '<home>/fix/custom_components/heatpump_optimizer/optimizer.py'> does not have the attribute '_within_limits' @mock.py:1480
+CRASH L1146 CHECK ['a walk taken up at the first step its plans change equals the whole walk to the bit, in one zone, two, two groups, with a cycle due and with the pump derated,: NameError: name '_lim_steps' is not defined @base_features_dhw:1148
+CRASH L1168 ['_lim_passed', 'house', 'k']: AttributeError: <module 'heatpump_optimizer.optimizer' from '<home>/fix/custom_components/heatpump_optimizer/optimizer.py'> does not have the attribute '_within_limits' @mock.py:1480
+CRASH L1202 ['_lim_cold_at', '_lim_gap_at', '_lim_hot_at']: AttributeError: <module 'heatpump_optimizer.optimizer' from '<home>/fix/custom_components/heatpump_optimizer/optimizer.py'> does not have the attribute '_within_limits' @mock.py:1480
+CRASH L1203 CHECK ["a cycle over the user's pins is counted by the pins its climb really takes: those it must charge through, its own step and its hold; a store still hot from th: NameError: name '_lim_cold_at' is not defined @base_features_dhw:1206
+  FAIL so does one that comes due in a combi store with a limit of 55 C, where the readiness before a window is capped under that limit  [store to 45.00 C, 0 readings in a row at 59.5 C]
+  FAIL a refused raise is walked back out of the reference track before the next slot is judged  [worst 0.000000 K]
+
+-- Ledgered survivors, dhw seam: the window grammar's edges, a stored draw of zero and the wood advice
+
+-- D2-k3-14: a ceiling draw at the floor in force, or a store two samples contradict, is not the learned top
+
+-- R12: the disinfection cycle is held to its end
+  ok   R12: closed loop, slow top, 1 K/h loss and space heating together: the cycle is confirmed within 1.5 h and the pump stays on hot water
+  ok   R12: closed loop, a slow top alone: the cycle is confirmed within 1.5 h and the pump stays on hot water
+  ok   R12: closed loop, 1 K/h loss alone: the cycle is confirmed within 1.5 h and the pump stays on hot water
+  ok   R12: closed loop, space heating wanting the pump alone: the cycle is confirmed within 1.5 h and the pump stays on hot water

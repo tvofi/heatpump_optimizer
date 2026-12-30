@@ -1,0 +1,2 @@
+Heat-curve entity sensor.matrix_heat_curve_displace is a sensor, not a number: not written
+{"rows": [{"row": 6, "p_max": 5.0, "cap_kw": 3.0, "max_tot": 3.033, "over_cap": 0.033, "over_max": -1.967, "ok": false}], "ok": false}

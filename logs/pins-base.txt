@@ -1,0 +1,8 @@
+OLD combi free | due True hour 9.5 | kWh 29.18 on steps 22 | top 60.0 | released 0  | leg reasons 18
+OLD combi no hot-water mode | due False hour None | kWh 0.0 on steps 0 | top 51.2 | released 0  | leg reasons 0
+OLD combi pinned off 14-32 | due True hour 9.5 | kWh 29.18 on steps 22 | top 60.0 | released 18 (14, 31) | leg reasons 18
+OLD combi pinned off all day | due True hour 9.5 | kWh 29.07 on steps 20 | top 60.0 | released 41 (0, 40) | leg reasons 18
+OLD sep free | due True hour 0.5 | kWh 5.78 on steps 21 | top 60.0 | released 0  | leg reasons 3
+OLD sep no hot-water mode | due True hour 0.5 | kWh 0.0 on steps 0 | top 45.0 | released 0  | leg reasons 0
+OLD sep pinned off 14-32 | due True hour 0.5 | kWh 5.71 on steps 18 | top 60.0 | released 0  | leg reasons 3
+OLD sep pinned off all day | due True hour 0.5 | kWh 5.78 on steps 21 | top 60.0 | released 88 (0, 87) | leg reasons 3

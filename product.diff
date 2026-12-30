@@ -1,0 +1,15 @@
+diff --git a/custom_components/heatpump_optimizer/dhw_planner.py b/custom_components/heatpump_optimizer/dhw_planner.py
+index 394bbb27..71795383 100644
+--- a/custom_components/heatpump_optimizer/dhw_planner.py
++++ b/custom_components/heatpump_optimizer/dhw_planner.py
+@@ -1190,8 +1190,8 @@ class DhwPlanner:
+             # user may well have set before switching the pump to a mode that
+             # cannot honour it. A pin expresses a preference; the mode is the
+             # hardware. Cheap, and it means no future addition to this method
+-            # can quietly reopen a channel the pump refuses to serve.
+-            schedule = np.zeros_like(schedule)
++            # can quietly reopen a channel the pump refuses to serve, nor name a cycle.
++            schedule, legionella_due, legionella_hour, legionella_step = np.zeros_like(schedule), False, None, None
+         if off_steps is not None:
+             # #1910: the same invariant for the Off window's steps, restated
+             # for the same reason — a manual force-on pin inside a window

@@ -1,0 +1,16 @@
+
+=== Feature modules: the dhw seam ===
+OLD combi idle 2h in 0 stored -0.013 {'room': 0.195, 'slab': 0.128, 'buff': -3.661, 'dhw_': 0.0}
+OLD combi space 1.5 kW x 2h in 3.0 stored 2.9836 {'room': 0.195, 'slab': 0.128, 'buff': 1.307, 'dhw_': 0.0}
+tracks [('room', (5,)), ('slab', (5,)), ('upper', (5,)), ('lower', (5,)), ('dhw', (5,)), ('buffer', (5,)), ('wood', ()), ('source', ()), ('upper_slab', ())]
+OLD combi dhw idle in -0.0 stored -2.7649 {'room': 0.099, 'slab': 0.069, 'buff': -1.894, 'dhw_': -11.894}
+OLD combi dhw charge 1 kW el x 1h in -0.0 stored 3.7739 {'room': 0.099, 'slab': 0.069, 'buff': 5.935, 'dhw_': -4.065}
+OLD combi draw 1 kW x 1h in -1.0 stored -3.5074 {'room': 0.099, 'slab': 0.069, 'buff': -2.783, 'dhw_': -12.783}
+OLD combi draw 0.5+charge in -0.5 stored 3.3421 {'room': 0.099, 'slab': 0.069, 'buff': 5.418, 'dhw_': -4.582}
+OLD sep idle 2h in 0 stored -0.0077 {'room': 0.195, 'slab': 0.128, 'buff': -6.331, 'dhw_': 0.0}
+OLD sep space 1.5 kW x 2h in 3.0 stored 2.9882 {'room': 0.195, 'slab': 0.128, 'buff': 2.278, 'dhw_': 0.0}
+tracks [('room', (5,)), ('slab', (5,)), ('upper', (5,)), ('lower', (5,)), ('dhw', (5,)), ('buffer', (5,)), ('wood', ()), ('source', ()), ('upper_slab', ())]
+OLD sep dhw idle in -0.0 stored -0.0123 {'room': 0.099, 'slab': 0.069, 'buff': -3.276, 'dhw_': -0.04}
+OLD sep dhw charge 1 kW el x 1h in -0.0 stored 2.317 {'room': 0.099, 'slab': 0.069, 'buff': -3.276, 'dhw_': 10.0}
+OLD sep draw 1 kW x 1h in -1.0 stored -0.9584 {'room': 0.099, 'slab': 0.069, 'buff': -3.276, 'dhw_': -4.118}
+OLD sep draw 0.5+charge in -0.5 stored 2.317 {'room': 0.099, 'slab': 0.069, 'buff': -3.276, 'dhw_': 10.0}

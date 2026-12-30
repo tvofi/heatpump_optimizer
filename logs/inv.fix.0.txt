@@ -1,0 +1,7 @@
+
+=== Feature modules: the dhw seam ===
+(*, work_budget: 'float | None' = None, space_pins: 'np.ndarray | None' = None, dhw_pins: 'np.ndarray | None' = None, power_caps_extra: 'np.ndarray | None' = None, power_caps_reasons: 'np.ndarray | None' = None, min_temp_margins: 'np.ndarray | None' = None, min_temp_floors: 'np.ndarray | None' = None, space_blocked: 'bool' = False, dhw_blocked: 'bool' = False, off_steps: 'np.ndarray | None' = None, quiet_actions: 'np.ndarray | None' = None, away_floor_drop_c: 'float | None' = None, room_lifts: 'np.ndarray | None' = None, zone_lifts: 'np.ndarray | None' = None) -> None
+NEW 500l due -8 | pmax 6.0 peak sum 6.0 | dhw max 60.0 steps>=59.9 2 | tap miss Kh 0.0 | kWh 52.57 5.57 | blocked dhw 0 | dhw steps 30-39 0.0 room 19.48
+NEW 300l 5kW night | pmax 5.0 peak sum 5.0 | dhw max 55.88 steps>=59.9 0 | tap miss Kh 0.0 | kWh 51.33 5.16 | blocked dhw 0 | dhw steps 30-39 2.585 room 19.48
+NEW 500l 5kW fixed | pmax 5.0 peak sum 5.0 | dhw max 55.88 steps>=59.9 0 | tap miss Kh 0.0 | kWh 50.85 5.68 | blocked dhw 0 | dhw steps 30-39 3.955 room 19.47
+NEW 500l due, hot water pinned off 30-39 | pmax 6.0 peak sum 6.0 | dhw max 60.0 steps>=59.9 2 | tap miss Kh 0.0 | kWh 52.57 5.57 | blocked dhw 0 | dhw steps 30-39 0.0 room 19.48

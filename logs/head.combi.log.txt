@@ -1,0 +1,1 @@
+{"combi_24h": {"checked": 19, "failures": [], "ok": true}, "combi_4942": {"rows": [], "ok": false}, "combi_4939_4941": {"cases": [{"case": "default_outlet", "diff_buf_c": 0.0567, "diff_dhw_c": 0.0, "ok": true}, {"case": "no_outlet_limit_near_rating", "diff_buf_c": 0.0, "diff_dhw_c": 0.0, "ok": true}], "ok": true}}

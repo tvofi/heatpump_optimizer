@@ -1,0 +1,33 @@
+checks 9 stmts 173
+CRASH L31 ['off_for_a_cycle']: ImportError: cannot import name 'off_for_a_cycle' from 'heatpump_optimizer.dhw_charges' (<home>/fix/custom_components/heatpump_optimizer/dhw_charges.py) @base_features_dhw:31
+
+=== Feature modules: the dhw seam ===
+
+-- R11-DHW-DISINFECTION-RETRY: a refused or reverted disinfection ON, the planned cycle block and the held boost
+The disinfection switch switch.pump_disinfection was switched back off by the device after the optimizer turned it on; the heat pump may only accept it in a hot-water mode
+DHW anti-legionella boost has run for 12 h without completing; recording what it achieved
+DHW anti-legionella cycle reached only 54.0 °C with its disinfection switch not on; retried within a day
+DHW anti-legionella boost has run for 12 h without completing; recording what it achieved
+DHW anti-legionella cycle reached only 54.0 °C against a 60 °C target; the completion was not confirmed
+DHW anti-legionella boost has run for 12 h without completing; recording what it achieved
+DHW anti-legionella cycle reached only 54.0 °C against a 60 °C target; the completion was not confirmed
+  ok   a combi store after its disinfection cycle: no step without a hot-water charge warms it over the user's 55 C limit
+CRASH L776 ['_lim_free_full', 'limit']: AttributeError: <class 'heatpump_optimizer.thermal_model.ThermalParameters'> does not have the attribute 'combi_store_limited' @mock.py:1480
+CRASH L778 ['_lim_free', 'limit', 'vals']: NameError: name '_lim_free_full' is not defined @base_features_dhw:778
+CRASH L782 CHECK ['small radiators that need 47.8 C water keep the rooms as warm under a hot-water limit of 40, 45 or 50 C as without one, to 0.1 kelvin-hours a day under 0.64, : NameError: name '_lim_free' is not defined @base_features_dhw:786
+CRASH L824 ['_lim_walks', 'a']: TypeError: WeatherSeries.__init__() got an unexpected keyword argument 'store_need_c' @base_features_dhw:817
+  FAIL a cycle that waits for a cheap spell on a day at -8 C starts its run-up in time: from 50 C the store meets what every step of it asks, reaches 60 C and holds it  [miss 0, asked at [23, 31, 32, 67], [40.5, 31.4, 27.6, 26.8, 26.5, 26.3, 26.1, 25.9, 25.7, 25.5, 25.4, 25.2, 25.0, 24.9, 24.7, 24.5, 24.4, 24.2, 24.1, 24.0, 23.8, 23.7, 23.5, 23.4, 23.3, 23.5, 30.7, 32.2, 32.9, 32.6, 32.6, 29.0, 27.8, 33.1, 34.3, 34.8, 34.8, 35.3, 36.2, 37.3, 38.8, 40.3, 41.8, 43.2, 44.5, 45.9, 46.0, 39.5, 32.5, 29.2, 28.4, 28.0, 27.6, 27.4, 27.1, 26.8, 26.6, 26.3, 26.1, 25.9, 25.6, 25.4, 25.2, 25.0, 24.8, 24.6, 24.5, 24.3, 24.1, 24.0, 23.8, 23.6, 23.5, 23.3, 23.2, 23.0, 25.6, 30.0, 31.0, 31.5, 32.1, 32.4, 32.8, 33.1, 32.0, 34.2, 34.9, 35.8, 36.8, 37.9, 33.4, 28.3, 27.2, 26.8, 26.5, 26.2]]
+  FAIL a cycle that waits for a cheap spell on a day at -8 C starts its run-up in time: from 45 C the store meets what every step of it asks, reaches 60 C and holds it  [miss 0, asked at [23, 31, 32, 67], [35.5, 28.5, 26.9, 26.5, 26.3, 26.1, 25.9, 25.7, 25.5, 25.3, 25.1, 25.0, 24.8, 24.7, 24.5, 24.3, 24.2, 24.1, 23.9, 23.8, 23.6, 23.5, 23.4, 23.3, 25.0, 28.7, 31.8, 32.8, 33.3, 33.0, 32.9, 29.3, 28.2, 33.4, 34.6, 34.6, 34.7, 35.6, 37.1, 38.6, 40.1, 41.5, 42.9, 43.9, 45.3, 45.4, 42.4, 37.7, 31.0, 28.9, 28.3, 27.9, 27.6, 27.3, 27.0, 26.8, 26.5, 26.3, 26.1, 25.8, 25.6, 25.4, 25.2, 25.0, 24.8, 24.6, 24.4, 24.3, 24.1, 23.9, 23.8, 23.6, 23.5, 23.3, 23.2, 23.4, 25.3, 29.2, 30.8, 31.4, 32.0, 32.4, 32.7, 33.1, 31.9, 34.2, 34.9, 35.7, 36.2, 34.6, 30.2, 27.5, 26.8, 26.5, 26.2, 25.9]]
+slow L862 24s
+slow L903 134s
+slow L945 39s
+  ok   no step of a combi store's plan asks a 6 kW pump for more than 6 kW, heating and hot water together: at one price, pinned on for both, with a least draw, and through a disinfection cycle
+  FAIL a combi store's plan that fills the store to its limit pays for no heat the full store refuses  [0.000 kWh refused in 96 steps, store to 45.00 C]
+CRASH L1144 ['_lim_steps', 'house', 'k']: AttributeError: <module 'heatpump_optimizer.optimizer' from '<home>/fix/custom_components/heatpump_optimizer/optimizer.py'> does not have the attribute '_within_limits' @mock.py:1480
+CRASH L1168 ['_lim_passed', 'house', 'k']: AttributeError: <module 'heatpump_optimizer.optimizer' from '<home>/fix/custom_components/heatpump_optimizer/optimizer.py'> does not have the attribute '_within_limits' @mock.py:1480
+CRASH L1184 ['_lim_booked']: NameError: name '_lim_passed' is not defined @base_features_dhw:1184
+CRASH L1185 CHECK ["at the steps a cycle asks a combi store over the limit heating is booked as hot water, since only a hot-water step is written the cycle's temperature; null: b: NameError: name '_lim_booked' is not defined @base_features_dhw:1187
+CRASH L1243 ['_lim_days', 'a', 'k']: AttributeError: 'ThermalParameters' object has no attribute 'pump_heat_stop_c' @base_features_dhw:1240
+CRASH L1246 CHECK ["without a cycle a combi store stops, and the pump is asked to stop, at the user's limit or at what the tap minimum takes of the store where that is higher, ne: NameError: name '_lim_days' is not defined @base_features_dhw:1249
+  ok   #4437: the coordinator's solve copy takes the away values over its learned target and margin
+  FAIL a combi store whose limit lies under what the tap takes of it is asked before a window for that need, never for the limit  [55.88235294117647]

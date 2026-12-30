@@ -1,0 +1,48 @@
+checks 9 stmts 196
+CRASH L31 ['off_for_a_cycle']: ImportError: cannot import name 'off_for_a_cycle' from 'heatpump_optimizer.dhw_charges' (<home>/fix/custom_components/heatpump_optimizer/dhw_charges.py) @base_features_dhw:31
+
+=== Feature modules: the dhw seam ===
+
+-- R11-DHW-DISINFECTION-RETRY: a refused or reverted disinfection ON, the planned cycle block and the held boost
+The disinfection switch switch.pump_disinfection was switched back off by the device after the optimizer turned it on; the heat pump may only accept it in a hot-water mode
+DHW anti-legionella boost has run for 12 h without completing; recording what it achieved
+DHW anti-legionella cycle reached only 54.0 °C with its disinfection switch not on; retried within a day
+DHW anti-legionella boost has run for 12 h without completing; recording what it achieved
+DHW anti-legionella cycle reached only 54.0 °C against a 60 °C target; the completion was not confirmed
+DHW anti-legionella boost has run for 12 h without completing; recording what it achieved
+DHW anti-legionella cycle reached only 54.0 °C against a 60 °C target; the completion was not confirmed
+CRASH L730 CHECK ['a floor circuit piped straight to a store that also makes the hot water is told so, as the lower floor or as a zone group']: KeyError: 'combi_store_direct_slab' @base_features_dhw:725
+slow L774 23s
+CRASH L776 ['_lim_free_full', 'limit']: AttributeError: <class 'heatpump_optimizer.thermal_model.ThermalParameters'> does not have the attribute 'combi_store_limited' @mock.py:1480
+CRASH L778 ['_lim_free', 'limit', 'vals']: NameError: name '_lim_free_full' is not defined @base_features_dhw:778
+CRASH L824 ['_lim_walks', 'a']: TypeError: WeatherSeries.__init__() got an unexpected keyword argument 'store_need_c' @base_features_dhw:817
+CRASH L825 CHECK ["the scalar, the batched and the joint walk of a plan let the pump's space heat take a combi store over the limit of 55 C at the steps a cycle asks for it, and: NameError: name '_lim_walks' is not defined @base_features_dhw:829
+slow L903 158s
+  FAIL a mode without hot water plans no cycle and claims none, pinned or not, and releases nothing; nor does an Off window release a step  [{'a mode that makes no hot water': ({}, True, 0.0, 50.1, []), 'that mode, and pinned off as well': ({}, True, 0.0, 50.1, []), 'off windows all day but two hours': ({}, True, 2.8, 42.6, []), 'pinned off, time beside it': ({}, True, 7.7, 47.7, [14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31]), 'pinned off, no time beside it': ({}, True, 7.7, 48.8, []), 'pinned off all day': ({}, True, 7.7, 48.8, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87]), 'heating pinned on, time beside it': ({}, True, 7.7, 49.1, []), 'heating pinned on, no time beside it': ({}, True, 7.7, 47.3, []), 'an off window over it, two zones': ({}, True, 7.7, 45.7, []), 'a pin and an off window, a least draw': ({}, True, 5.9, 42.8, [30, 31, 32, 33, 34, 35])}]
+slow L945 32s
+CRASH L973 CHECK ['a cycle is placed where the pump may run for its whole hold: with steps 3 and 7 Off a hold of two more steps starts at 0 or 4 alone; a tank already hot may fi: NameError: name 'off_for_a_cycle' is not defined @base_features_dhw:977
+CRASH L1144 ['_lim_steps', 'house', 'k']: AttributeError: <module 'heatpump_optimizer.optimizer' from '<home>/fix/custom_components/heatpump_optimizer/optimizer.py'> does not have the attribute '_within_limits' @mock.py:1480
+CRASH L1168 ['_lim_passed', 'house', 'k']: AttributeError: <module 'heatpump_optimizer.optimizer' from '<home>/fix/custom_components/heatpump_optimizer/optimizer.py'> does not have the attribute '_within_limits' @mock.py:1480
+CRASH L1171 CHECK ['what every plan of a combi store ships through only takes heat away, and a second time changes nothing']: NameError: name '_lim_passed' is not defined @base_features_dhw:1173
+CRASH L1208 CHECK ["a store its heating drains faster than the pump can charge takes only the pins of the cycle's own steps: no climb is asked for that cannot arrive"]: AttributeError: <module 'heatpump_optimizer.optimizer' from '<home>/fix/custom_components/heatpump_optimizer/optimizer.py'> does not have the attribute '_within_limits' @mock.py:1480
+  FAIL where the tap takes more of a combi store than the user's limit the written set-point is that need rounded up onto the entity's step, inside its range, and a cycle never writes less than an ordinary step; null: the user's own limit is rounded down  [{'the tap takes 51.2': [(55.5, 55.5), (55.0, 55.0), (55.0, 55.0)], 'the entity ends at 52': [(52.0, 52.0), (50.0, 50.0)], 'the limit is higher': [(57.0, 57.0), (55.0, 55.0)], "a cycle under the tap's need": [(61.0, 61.0), (60.0, 60.0)], 'a cycle over it': [(55.0, 60.0), (55.0, 55.0)], 'a tank of its own': [(50.0, 50.0)]}]
+  ok   an unbanded solve copy is built, with no away values to lay over it
+
+-- Ledgered survivors, dhw seam: the window grammar's edges, a stored draw of zero and the wood advice
+
+-- D2-k3-14: a ceiling draw at the floor in force, or a store two samples contradict, is not the learned top
+
+-- R12: the disinfection cycle is held to its end
+DHW anti-legionella boost has run for 12 h without completing; recording what it achieved
+DHW anti-legionella cycle reached only 56.5 °C against a 60 °C target; the completion was not confirmed
+DHW anti-legionella cycle reached only 55.0 °C against a 60 °C target; the completion was not confirmed
+DHW anti-legionella boost has run for 12 h without completing; recording what it achieved
+DHW anti-legionella cycle reached only 53.0 °C against a 60 °C target; the completion was not confirmed
+  ok   R12: closing cause, held to the bound
+  ok   R12: closing cause, bound
+  ok   R12: closing cause, stalled duty
+  ok   R12: closing cause, stopped
+  ok   R12: closing cause, moved
+  ok   R12: closing cause, hand
+  ok   R12: closing cause, hand gone
+  ok   R12: closing cause, programme_off

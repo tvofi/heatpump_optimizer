@@ -1,0 +1,16 @@
+before 1f910b79df21 NEW sep free | due True hour 0.5 | kWh 5.78 on steps 21 | top 60.0 | released 0  | leg reasons 3
+before dc3de0c0c1f0 NEW sep no hot-water mode | due True hour 0.5 | kWh 0.0 on steps 0 | top 45.0 | released 0  | leg reasons 0
+before 384e49478c5f NEW sep pinned off 14-32 | due True hour 0.5 | kWh 5.71 on steps 18 | top 60.0 | released 0  | leg reasons 3
+before 1f910b79df21 NEW sep pinned off all day | due True hour 0.5 | kWh 5.78 on steps 21 | top 60.0 | released 88 (0, 87) | leg reasons 3
+before ff613ad9d358 NEW combi free | due True hour 0.5 | kWh 6.49 on steps 21 | top 60.0 | released 0  | leg reasons 3
+before b67c067a6178 NEW combi no hot-water mode | due True hour 0.5 | kWh 0.0 on steps 0 | top 45.0 | released 0  | leg reasons 0
+before 73365a99d8d7 NEW combi pinned off 14-32 | due True hour 0.5 | kWh 6.36 on steps 20 | top 60.0 | released 0  | leg reasons 3
+before ff613ad9d358 NEW combi pinned off all day | due True hour 0.5 | kWh 6.49 on steps 21 | top 60.0 | released 88 (0, 87) | leg reasons 3
+after 1f910b79df21 NEW sep free | due True hour 0.5 | kWh 5.78 on steps 21 | top 60.0 | released 0  | leg reasons 3
+after dc3de0c0c1f0 NEW sep no hot-water mode | due False hour None | kWh 0.0 on steps 0 | top 45.0 | released 0  | leg reasons 0
+after 384e49478c5f NEW sep pinned off 14-32 | due True hour 0.5 | kWh 5.71 on steps 18 | top 60.0 | released 0  | leg reasons 3
+after 1f910b79df21 NEW sep pinned off all day | due True hour 0.5 | kWh 5.78 on steps 21 | top 60.0 | released 88 (0, 87) | leg reasons 3
+after ff613ad9d358 NEW combi free | due True hour 0.5 | kWh 6.49 on steps 21 | top 60.0 | released 0  | leg reasons 3
+after b67c067a6178 NEW combi no hot-water mode | due False hour None | kWh 0.0 on steps 0 | top 45.0 | released 0  | leg reasons 0
+after 73365a99d8d7 NEW combi pinned off 14-32 | due True hour 0.5 | kWh 6.36 on steps 20 | top 60.0 | released 0  | leg reasons 3
+after ff613ad9d358 NEW combi pinned off all day | due True hour 0.5 | kWh 6.49 on steps 21 | top 60.0 | released 88 (0, 87) | leg reasons 3

@@ -1,0 +1,26 @@
+NEW combi-cold start 50.88 pmin 1.0 breach 805.2 short [(33, 0.09)] obj 34.036 sp 23.57 dhw 4.64 cost 21.32 endroom 19.59 minroom 19.59
+NEW combi-cold start 52.88 pmin 1.0 breach 805.2 short [(33, 0.09)] obj 33.596 sp 28.82 dhw 4.38 cost 23.89 endroom 19.82 minroom 19.82
+NEW combi-pmin start 55.88 pmin 0.1 breach 803.0 short [(33, 0.09)] obj 32.711 sp 22.72 dhw 3.51 cost 20.01 endroom 19.62 minroom 19.62
+NEW no dhw, no buffer 1z dt30 (21.972, 26.401, 35.0) dt15 (21.972, 26.401, 35.0) dt1 (21.972, 26.401, 35.0)
+NEW no dhw, no buffer 2z dt30 (21.972, 26.401, 35.0) dt15 (21.972, 26.401, 35.0) dt1 (21.972, 26.401, 35.0)
+NEW no valve, buffer 100 1z dt30 (21.972, 26.401, 35.0) dt15 (21.972, 26.401, 35.0) dt1 (21.972, 26.401, 35.0)
+NEW no valve, buffer 100 2z dt30 (21.972, 26.401, 35.0) dt15 (21.972, 26.401, 35.0) dt1 (21.972, 26.401, 35.0)
+NEW sep start 50.0 pmin 1.0 breach 5675.3 short [(11, 1.92)] obj 33.344 sp 28.72 dhw 3.86 cost 22.89 endroom 19.8 minroom 19.8
+NEW sep-cold start 45.0 pmin 1.0 breach 958.9 short [] obj 33.512 sp 23.06 dhw 4.3 cost 20.41 endroom 19.63 minroom 19.63
+NEW sep-cold start 47.0 pmin 1.0 breach 958.9 short [] obj 33.406 sp 28.83 dhw 4.13 cost 22.08 endroom 19.65 minroom 19.65
+NEW sep-pmin start 50.0 pmin 0.1 breach 900.0 short [] obj 32.461 sp 24.23 dhw 3.4 cost 19.3 endroom 19.62 minroom 19.62
+NEW valve+buffer 300 1z dt30 (21.758, 26.282, 29.713) dt15 (21.758, 26.282, 29.713) dt1 (21.784, 26.307, 29.562)
+NEW valve+buffer 300 2z dt30 (21.758, 26.282, 29.713) dt15 (21.758, 26.282, 29.713) dt1 (21.784, 26.307, 29.562)
+OLD combi-cold start 45.0 pmin 1.0 breach 0.0 short [(33, 2.38)] obj 84.008 sp 51.2 dhw 10.57 cost 70.26 endroom 22.21 minroom 20.68
+OLD combi-cold start 47.0 pmin 1.0 breach 0.0 short [(33, 2.38)] obj 84.008 sp 51.2 dhw 10.57 cost 70.26 endroom 22.21 minroom 20.68
+OLD combi-pmin start 50.0 pmin 0.1 breach 0.0 short [] obj 90.032 sp 54.48 dhw 10.22 cost 74.53 endroom 22.42 minroom 20.68
+OLD no dhw, no buffer 1z dt30 (21.989, 26.39, 35.0) dt15 (21.98, 26.396, 35.0) dt1 (21.972, 26.401, 35.0)
+OLD no dhw, no buffer 2z dt30 (21.989, 26.39, 35.0) dt15 (21.98, 26.396, 35.0) dt1 (21.972, 26.401, 35.0)
+OLD no valve, buffer 100 1z dt30 (21.989, 26.39, 35.0) dt15 (21.98, 26.396, 35.0) dt1 (21.972, 26.401, 35.0)
+OLD no valve, buffer 100 2z dt30 (21.989, 26.39, 35.0) dt15 (21.98, 26.396, 35.0) dt1 (21.972, 26.401, 35.0)
+OLD sep start 50.0 pmin 1.0 breach 5675.3 short [(11, 1.92)] obj 33.164 sp 23.84 dhw 3.86 cost 19.85 endroom 19.6 minroom 19.6
+OLD sep-cold start 45.0 pmin 1.0 breach 958.9 short [] obj 33.392 sp 28.69 dhw 4.3 cost 23.15 endroom 19.79 minroom 19.79
+OLD sep-cold start 47.0 pmin 1.0 breach 958.9 short [] obj 33.357 sp 23.67 dhw 4.13 cost 20.75 endroom 19.65 minroom 19.65
+OLD sep-pmin start 50.0 pmin 0.1 breach 900.0 short [] obj 32.486 sp 28.71 dhw 3.4 cost 21.48 endroom 19.63 minroom 19.63
+OLD valve+buffer 300 1z dt30 (21.761, 26.281, 29.711) dt15 (21.761, 26.281, 29.711) dt1 (21.784, 26.307, 29.562)
+OLD valve+buffer 300 2z dt30 (21.761, 26.281, 29.711) dt15 (21.761, 26.281, 29.711) dt1 (21.784, 26.307, 29.562)

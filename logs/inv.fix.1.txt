@@ -1,0 +1,6 @@
+
+=== Feature modules: the dhw seam ===
+(*, work_budget: 'float | None' = None, space_pins: 'np.ndarray | None' = None, dhw_pins: 'np.ndarray | None' = None, power_caps_extra: 'np.ndarray | None' = None, power_caps_reasons: 'np.ndarray | None' = None, min_temp_margins: 'np.ndarray | None' = None, min_temp_floors: 'np.ndarray | None' = None, space_blocked: 'bool' = False, dhw_blocked: 'bool' = False, off_steps: 'np.ndarray | None' = None, quiet_actions: 'np.ndarray | None' = None, away_floor_drop_c: 'float | None' = None, room_lifts: 'np.ndarray | None' = None, zone_lifts: 'np.ndarray | None' = None) -> None
+NEW 500l due -8 buffermax55 | pmax 6.0 peak sum 6.0 | dhw max 55.0 steps>=59.9 0 | tap miss Kh 0.0 | kWh 52.43 5.46 | blocked dhw 0 | dhw steps 30-39 1.8 room 19.48
+NEW 500l 5kW two | pmax 5.0 peak sum 5.0 | dhw max 55.88 steps>=59.9 0 | tap miss Kh 0.0 | kWh 51.31 5.55 | blocked dhw 0 | dhw steps 30-39 2.793 room 19.51
+NEW 500l due, mode without hot water | pmax 6.0 peak sum 6.0 | dhw max 50.0 steps>=59.9 0 | tap miss Kh 88.21 | kWh 52.85 0.0 | blocked dhw 0 | dhw steps 30-39 0.0 room 19.48

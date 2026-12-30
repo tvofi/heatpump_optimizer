@@ -1,0 +1,22 @@
+
+=== Feature modules: the dhw seam ===
+  FAIL #4437: a set-back solve's hot-water fields are the floors and no draws, learned target or margin  [{}]
+  FAIL #4437 null control: at home and recovering the fields are the two configured floors alone  [{'away': {}, 'home': {}, 'recovering': {}}]
+  FAIL #4437 (separate tank, one zone): away, a 40 C tank over a 20 C away minimum plans no hot water  [away 3.740 kWh]
+  ok   #4437 null control (separate tank, one zone): the same house at home plans hot water
+  ok   #4437 (separate tank, one zone): away, a tank under the away minimum is still charged to it
+  FAIL #4437 (separate tank, one zone): away (no return and return in 60 h), a due legionella cycle reaches disinfection temperature without switching off limits, on less energy than at home  [no_ret=3.668 kWh to 60.00 C, home 3.668 kWh, ret60=3.668 kWh to 60.00 C, home=60.00 C]
+  FAIL #4437 (separate tank, two zones): away, a 40 C tank over a 20 C away minimum plans no hot water  [away 3.740 kWh]
+  ok   #4437 null control (separate tank, two zones): the same house at home plans hot water
+  ok   #4437 (separate tank, two zones): away, a tank under the away minimum is still charged to it
+  FAIL #4437 (separate tank, two zones): away (no return and return in 60 h), a due legionella cycle reaches disinfection temperature without switching off limits, on less energy than at home  [no_ret=3.668 kWh to 60.00 C, home 3.668 kWh, ret60=3.668 kWh to 60.00 C, home=60.00 C]
+  FAIL #4437 (combi store): away, a 40 C tank over a 20 C away minimum plans no hot water  [away 4.334 kWh]
+  ok   #4437 null control (combi store): the same house at home plans hot water
+  ok   #4437 (combi store): away, a tank under the away minimum is still charged to it
+  FAIL #4437 (combi store): away (no return and return in 60 h), a due legionella cycle reaches disinfection temperature without switching off limits, on less energy than at home  [no_ret=4.339 kWh to 60.00 C, home 4.339 kWh, ret60=4.339 kWh to 60.00 C, home=60.00 C]
+  FAIL #4437 (wood tank with coil): away, a 40 C tank over a 20 C away minimum plans no hot water  [away 3.319 kWh]
+  ok   #4437 null control (wood tank with coil): the same house at home plans hot water
+  ok   #4437 (wood tank with coil): away, a tank under the away minimum is still charged to it
+  FAIL #4437 (wood tank with coil): away (no return and return in 60 h), a due legionella cycle reaches disinfection temperature without switching off limits, on less energy than at home  [no_ret=3.593 kWh to 60.00 C, home 3.593 kWh, ret60=3.593 kWh to 60.00 C, home=60.00 C]
+
+10 of 18 x FAILED
