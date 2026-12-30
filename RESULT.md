@@ -12,7 +12,7 @@ GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_cycle.py rc=0 (6 s
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/block_duty.py rc=0 (17 s, logs/004.log)
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/wood_advisor.py rc=0 (0 s, logs/005.log)
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/open_meteo.py rc=0 (0 s, logs/006.log)
-GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/env_drift.py --all "$PINNED": NOT RUN to its end yet: running for 6 min, last line: captured 57 scenarios from branch
+GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/env_drift.py --all "$PINNED" rc=1 (422 s, logs/007.log)
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/edge.py: NOT RUN
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/rolling.py: NOT RUN
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/harness_headers.py: NOT RUN
@@ -59,6 +59,48 @@ GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/finite_boundary.py: NOT RUN
     | 2 STRUCTURE BUDGET(S) IMPROVED AND NOT YET RECORDED
     | Nothing here is a violation. Run the command above, commit the
     | table with this change, and say in the commit which rows moved.
+    the last lines:
+    |          wood_two_tank.buffer_temp_trajectory[6]: 50.306193 vs 50.299361
+    |          wood_two_tank.buffer_temp_trajectory[7]: 52.435318 vs 51.523659
+    |          wood_two_tank.buffer_temp_trajectory[8]: 53.984468 vs 53.959826
+    |          wood_two_tank.buffer_temp_trajectory[9]: 55.021694 vs 54.395912
+    |          wood_two_tank.buffer_temp_trajectory[10]: 55.611302 vs 54.346888
+    |   MAY-DRIFT wood_two_tank_smart_write: 654 leaves moved (machine-sensitive; the DHW plan can reach it, per local optimum)
+    |          wood_two_tank_smart_write.buffer_temp_trajectory[1]: 35.447068 vs 35.4468
+    |          wood_two_tank_smart_write.buffer_temp_trajectory[2]: 38.831368 vs 38.831118
+    |          wood_two_tank_smart_write.buffer_temp_trajectory[3]: 41.978385 vs 41.978148
+    |          wood_two_tank_smart_write.buffer_temp_trajectory[4]: 44.928686 vs 44.929309
+    |          wood_two_tank_smart_write.buffer_temp_trajectory[5]: 47.712147 vs 47.712986
+    |          wood_two_tank_smart_write.buffer_temp_trajectory[6]: 50.351684 vs 50.352294
+    |          wood_two_tank_smart_write.buffer_temp_trajectory[7]: 52.865134 vs 52.865142
+    |          wood_two_tank_smart_write.buffer_temp_trajectory[8]: 55.266689 vs 55.26578
+    |          wood_two_tank_smart_write.buffer_temp_trajectory[9]: 57.5679 vs 57.565798
+    |          wood_two_tank_smart_write.buffer_temp_trajectory[10]: 59.778343 vs 59.715934
+    | 
+    | 10 MAY-DRIFT SCENARIO(S) MOVED, plan only
+    | These fixtures are non-reproducible across BLAS builds; only
+    | diffs outside MAY_DRIFT_JUDGED_KEYS are exempt. Plan drift
+    | is printed rather than judged:
+    |   everything_on: #1207 keep-gate (2e-2 -> 2e-5), owner
+    |   shoulder_two_zone: #1208 polish-every-candidate, third name
+    |   tariff_plus_two_zone: #1207 keep-gate (2e-2 -> 2e-5),
+    |   valve_storage: #1207 keep-gate (2e-2 -> 2e-5), widened to
+    |   valve_storage_smart_write: machine-sensitive; the DHW plan can reach it, per local optimum
+    |   valve_upper_direct_slab: machine-sensitive; the DHW plan can reach it, per local optimum
+    |   winter_two_zone_dhw: #1207 keep-gate (2e-2 -> 2e-5), owner
+    |   wood_coil: machine-sensitive; the DHW plan can reach it, per local optimum
+    |   wood_two_tank: machine-sensitive; the DHW plan can reach it, per local optimum
+    |   wood_two_tank_smart_write: machine-sensitive; the DHW plan can reach it, per local optimum
+    | Read the leaf diffs above. Never re-record them on a
+    | machine where golden.py already reports them as DIFF.
+    | 
+    | 2 UNCLAIMED DRIFT(S) vs 5f85c2f1743fcf3e5db7ce83e10010721040c5d1
+    | This branch moved scenarios the baseline does not move in
+    | this environment: a regression, or a change that must be
+    | claimed in tests/golden/claimed_drift.txt and justified in
+    | the PR. Never re-record the five sensitive fixtures on a
+    | machine where golden.py already reports them as DIFF.
 NOTE the plan names no closures, no coverage, no stress, no mutation: ask another record or GitHub for these
 REASON: GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/structure.py rc=2: table with this change, and say in the commit which rows moved.
+REASON: GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/env_drift.py --all "$PINNED" rc=1: machine where golden.py already reports them as DIFF.
 VERDICT: INCOMPLETE
