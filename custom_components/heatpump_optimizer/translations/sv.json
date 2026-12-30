@@ -215,7 +215,7 @@
           "dhw_windows": "Tider då varmvatten måste finnas, t.ex. 06:00-08:30, 17:00-22:00. Olika dagar kan få olika tider med en dagväljare: \"weekdays 06:00-08:30, weekend 08:00-09:30\" eller \"Mo 05:30-07:00, Tu-Fr 06:00-08:00, Sa,Su 08:00-09:30\". Utan väljare gäller tiderna varje dag.",
           "dhw_min_temperature": "Temperaturen planen siktar på att beredaren når under perioderna ovan. Runt 45 °C räcker för en vanlig dusch.",
           "dhw_idle_min_temperature": "Hur kall beredaren får bli utanför dessa perioder. Lägre sparar mer. Standardvärdet motsvarar ungefär rumstemperatur, alltså att ingen energi alls läggs på beredaren.",
-          "dhw_setpoint": "En övre gräns för laddning, inte ett mål. Före varje varmvattenperiod värms beredaren till den temperatur som den väntade varmvattenanvändningen kräver, mellan Varmvattentemperatur du behöver och den här gränsen; den fylls högre än så bara när det lönar sig att lagra extra billig värme. Legionellacykeln är undantaget och kan ta beredaren över den här gränsen. I en kombitank ger gränsen också vika när värmen, eller Varmvattentemperatur du behöver, kräver en varmare tank.",
+          "dhw_setpoint": "En övre gräns för laddning, inte ett mål. Före varje varmvattenperiod värms beredaren till den temperatur som den väntade varmvattenanvändningen kräver, mellan Varmvattentemperatur du behöver och den här gränsen; den fylls högre än så bara när det lönar sig att lagra extra billig värme. Legionellacykeln är undantaget och kan ta beredaren över den här gränsen. I en kombitank är detta gränsen för varmvattendelen, och den ger vika när Varmvattentemperatur du behöver kräver en varmare tank; värmedelen får laddas till Högsta temperatur i ackumulatortanken.",
           "dhw_tank_volume": "Liter. En större beredare lagrar mer billig el och kan hoppa över fler dyra timmar.",
           "dhw_daily_consumption": "Ungefär hur många liter varmvatten hushållet använder per dygn. Används för att räkna ut hur mycket som behöver lagras före varje period.",
           "dhw_cooling_rate": "Hur snabbt beredaren svalnar när ingen använder varmvatten, mätt vid 45 °C i ett 20-gradigt rum. Detta är bara en startpunkt: integrationen mäter beredarens faktiska avsvalning och justerar värdet automatiskt. En beredare som håller värmen väl kan laddas längre i förväg, så att mer av uppvärmningen hamnar på billiga timmar. Ändrar du värdet börjar inlärningen om från det nya värdet.",
@@ -1092,7 +1092,7 @@
       },
       "hot_water": {
         "title": "Varmvatten",
-        "description": "Tala om när du faktiskt behöver varmvatten. Optimeringen siktar då på en användbar temperatur under de perioderna och värmer vattnet under de billigaste timmarna innan. Utanför perioderna får beredaren svalna, så inget läggs på att hålla vatten varmt som ingen använder.",
+        "description": "Tala om när du faktiskt behöver varmvatten. Optimeringen siktar då på en användbar temperatur under de perioderna och värmer vattnet under de billigaste timmarna innan. Utanför perioderna får beredaren svalna, så inget läggs på att hålla vatten varmt som ingen använder.\n\n{combi_note}",
         "data": {
           "after_save": "Efter sparande"
         },
@@ -1147,7 +1147,7 @@
             "data_description": {
               "dhw_idle_min_temperature": "Hur kall beredaren får bli utanför dessa perioder. Lägre sparar mer. Standardvärdet motsvarar ungefär rumstemperatur, alltså att ingen energi alls läggs på beredaren.",
               "dhw_min_temperature": "Temperaturen planen siktar på att beredaren når under perioderna ovan. Runt 45 °C räcker för en vanlig dusch.",
-              "dhw_setpoint": "En övre gräns för laddning, inte ett mål. Före varje varmvattenperiod värms beredaren till den temperatur som den väntade varmvattenanvändningen kräver, mellan Varmvattentemperatur du behöver och den här gränsen; den fylls högre än så bara när det lönar sig att lagra extra billig värme. Legionellacykeln är undantaget och kan ta beredaren över den här gränsen. I en kombitank ger gränsen också vika när värmen, eller Varmvattentemperatur du behöver, kräver en varmare tank.",
+              "dhw_setpoint": "En övre gräns för laddning, inte ett mål. Före varje varmvattenperiod värms beredaren till den temperatur som den väntade varmvattenanvändningen kräver, mellan Varmvattentemperatur du behöver och den här gränsen; den fylls högre än så bara när det lönar sig att lagra extra billig värme. Legionellacykeln är undantaget och kan ta beredaren över den här gränsen. I en kombitank är detta gränsen för varmvattendelen, och den ger vika när Varmvattentemperatur du behöver kräver en varmare tank; värmedelen får laddas till Högsta temperatur i ackumulatortanken.",
               "dhw_setpoint_entity": "Valfritt. Number-, helper-, climate- eller water_heater-enheten som är pumpens eget varmvattenbörvärde. När det ligger under desinfektionstemperaturen eller varmvattenminimum du ställt in här erbjuder ett reparationskort att höja det till den siffran."
             }
           },
@@ -1168,7 +1168,7 @@
       },
       "building": {
         "title": "Värmesystem och värmelagring",
-        "description": "Allt mellan värmekällorna och värmeavgivarna: shuntventilen, ackumulatortanken som lager och vedpannans tank med sina givare. Lämna ventilen på \"Ingen shuntventil\" om du inte har någon — modellen är redan korrekt för det fallet. Ventilinställningarna fungerar med både enzons- och tvåzonsmodellen; bara att skriva en Framledningstemperatur till ventilens styrentitet kräver tvåzonsmodellen.",
+        "description": "Allt mellan värmekällorna och värmeavgivarna: shuntventilen, ackumulatortanken som lager och vedpannans tank med sina givare. Lämna ventilen på \"Ingen shuntventil\" om du inte har någon — modellen är redan korrekt för det fallet. Ventilinställningarna fungerar med både enzons- och tvåzonsmodellen; bara att skriva en Framledningstemperatur till ventilens styrentitet kräver tvåzonsmodellen.\n\n{combi_note}",
         "data": {
           "after_save": "Efter sparande"
         },
@@ -1205,7 +1205,7 @@
             },
             "data_description": {
               "buffer_max_temperature": "Tanken laddas aldrig över detta, hur billig elen än är.",
-              "buffer_tank_volume": "Liter. Tanken mellan värmepumpen och värmekretsarna. Optimeraren planerar kring den som ett lager av billig värme först när en strypande shuntventil är inställd under Inställningar och tanken rymmer minst 100 liter; annars dimensionerar volymen bara tanken i modellen. På en kombitank: tillsammans är de hela tanken. Hälften var om du inte vet. Ange inte hela tanken som ackumulatortank."
+              "buffer_tank_volume": "Liter. Tanken mellan värmepumpen och värmekretsarna. Optimeraren planerar kring den som ett lager av billig värme först när en strypande shuntventil är inställd under Inställningar och tanken rymmer minst 100 liter; annars dimensionerar volymen bara tanken i modellen. På en kombitank är detta och Varmvattenberedarens volym (på sidan för varmvattentanken) tillsammans hela tanken: ange hälften i varje om du inte vet. Ange inte hela tanken här."
             }
           },
           "plant_room": {
@@ -1233,7 +1233,7 @@
               "combi_dhw_effectiveness": "Hur nära tanktemperaturen tappvattnet kommer vid ditt vanliga tappflöde, från 0,1 till 1: (tapp − kallvatten) / (tank − kallvatten). Ungefär 0,85 för en slinga, 0,95 för tank-i-tank och 0,75 för en färskvattenmodul. En moduls verkningsgrad sjunker när flödet ökar, så läs dess tabell vid ditt typiska flöde; tillverkarna rekommenderar högst 60 °C på primärsidan mot kalkavlagring. Så här mäter du ditt värde: låt varmvattnet rinna med fullt flöde i några minuter med en termometer i strålen medan du läser av samma tankgivare som optimeraren använder, gör det med fulladdad tank, eftersom en tank som är varmare upptill ger högre värden; gör sedan likadant med kallvattnet och ange det under Varmvattentank och inlopp → Kallvattnets inloppstemperatur.",
               "combi_potable_volume_l": "Liter tappvatten som står inne i tanken: slingans innehåll eller innertanken (ungefär 100–250 L). 0 för en färskvattenmodul.",
               "dhw_combi_legionella_force": "Med 3 L tappvatten eller mindre i tanken står inget vatten kvar att desinficera, så legionellacykeln är av som standard; slå på detta för att köra den ändå. Om en så liten tank behöver cykeln avgörs av lokala riktlinjer; fråga din installatör.",
-              "combi_store": "Välj hur din kombitank beter sig när en tank försörjer både värme och varmvatten. Är vattnet högst upp i tanken tydligt varmare än i botten, vanligen mer än 10 grader? Två separata tankar lämnar detta som separata tankar. Skiktad planerar varmvatten överst och värmevatten under (andel 0); Ingen tydlig skillnad värmer även den nedre zonen (andel 0,7); Tank-i-tank modellerar en mindre varmvattentank inuti den större (andel 0)."
+              "combi_store": "För en tank som försörjer både värme och varmvatten. Är vattnet högst upp tydligt varmare än i botten, vanligen mer än 10 grader? Ja: varmvatten planeras överst och värmevatten under. Ingen tydlig skillnad: en varmvattenladdning värmer även den nedre delen. Tank-i-tank: en mindre varmvattentank inuti den större. Två separata tankar: det är ingen kombitank. En kombitank kräver en strypande shuntventil, minst 100 L i sina två delar tillsammans, varmvatten påslaget och ingen vedslinga som värmer varmvattnet."
             }
           },
           "wood": {
@@ -1533,7 +1533,7 @@
       },
       "thermal_model": {
         "title": "Termisk modell (expert)",
-        "description": "Råvärdena bakom den termiska modellen, som annars bara efterfrågas vid installationen. Ett tomt talfält behåller sitt nuvarande värde och sparas aldrig, så ett enzonshus förblir enzons. Tvåzonsvärdena finns på sidan Tvåzonsmodell: med Tvåzonsmodell satt till Automatiskt slår sparandet av ett zonvärde på tvåzonsmodellen, och På eller Av tvingar den åt endera hållet.\n\n{preset_warning}\n\n{learned_note}",
+        "description": "Råvärdena bakom den termiska modellen, som annars bara efterfrågas vid installationen. Ett tomt talfält behåller sitt nuvarande värde och sparas aldrig, så ett enzonshus förblir enzons. Tvåzonsvärdena finns på sidan Tvåzonsmodell: med Tvåzonsmodell satt till Automatiskt slår sparandet av ett zonvärde på tvåzonsmodellen, och På eller Av tvingar den åt endera hållet.\n\n{preset_warning}\n\n{learned_note}\n\n{combi_note}",
         "data": {
           "house_thermal_mass": "Husets termiska massa (kWh/°C)",
           "house_heat_loss_coefficient": "Värmeförlustkoefficient (kW/°C)",
@@ -1845,7 +1845,7 @@
       },
       "hot_water_tank": {
         "title": "Varmvattentank och inlopp",
-        "description": "Tankstorlek, kallvatten och avancerad varmvatteninlärning.\n\n{learned_note}",
+        "description": "Tankstorlek, kallvatten och avancerad varmvatteninlärning.\n\n{learned_note}\n\n{combi_note}",
         "data": {
           "after_save": "Efter sparande"
         },
@@ -1864,7 +1864,7 @@
             "data_description": {
               "dhw_cooling_rate": "Hur snabbt beredaren svalnar när ingen använder varmvatten, mätt vid 45 °C i ett 20-gradigt rum. Detta är bara en startpunkt: integrationen mäter beredarens faktiska avsvalning och justerar värdet automatiskt. En beredare som håller värmen väl kan laddas längre i förväg, så att mer av uppvärmningen hamnar på billiga timmar. Ändrar du värdet börjar inlärningen om från det nya värdet.",
               "dhw_daily_consumption": "Ungefär hur många liter varmvatten hushållet använder per dygn. Används för att räkna ut hur mycket som behöver lagras före varje period.",
-              "dhw_tank_volume": "Liter. En större beredare lagrar mer billig el och kan hoppa över fler dyra timmar. Om du ändrar den startar den inlärda tankförlusten om från det inställda värdet. På en kombitank: tillsammans är de hela tanken. Hälften var om du inte vet. Ange inte hela tanken som ackumulatortank.",
+              "dhw_tank_volume": "Liter. En större beredare lagrar mer billig el och kan hoppa över fler dyra timmar. Om du ändrar den startar den inlärda tankförlusten om från det inställda värdet. På en kombitank är detta och Ackumulatortankens volym (på sidan för värmesystemet) tillsammans hela tanken: ange hälften i varje om du inte vet. Ange inte hela tanken här.",
               "shower_flow_lpm": "Ditt duschmunstyckes flöde. Används bara för att räkna om tankens innehåll till duschminuter på sensorn \"Varmvatten blandat\"."
             }
           },
@@ -2386,7 +2386,7 @@
       "prefill_device_unreadable": "Enheten kunde inte läsas. Dess integration har ingen mappning här ännu, eller så har ingen av dess entiteter något värde. Lämna enheten tom för att hoppa över förifyllningen och fortsätta installationen; vägen via Modbus-paketets prefix finns på sidan Inställningar, under Förifyll från en värmepumpsenhet.",
       "prefill_nothing_suggested": "Det finns inget att föreslå från den källan: ingen entitet den mappar har något värde, eller så är alla värden redan inställda här. Kontrollera prefixet eller välj värmepumpsenheten.",
       "dhw_windows_day_selector": "Fältet namnger redan sin dag — skriv bara tider, t.ex. 06:00-08:30. Dagväljare som \"weekdays 06:00-08:30\" hör hemma i fältet för de vanliga fönstren ovan.",
-      "combi_needs_store": "En kombitank är själva ackumulatortanken: den kräver en strypande shuntventil, en ackumulatortank på minst 100 L, varmvatten påslaget och ingen vedslinga som värmer varmvattnet. Ändra det eller stäng av kombitanken.",
+      "combi_needs_store": "En kombitank kräver en strypande shuntventil, minst 100 L i sina två delar tillsammans, varmvatten påslaget och ingen vedslinga som värmer varmvattnet. Ändra det, eller välj Två separata tankar under Kombitank.",
       "heat_curve_not_offset": "Den entitetens eget intervall innehåller inte 0, så den är ingen förskjutning: den ser ut som en absolut kurvpunkt. Välj styrningens förskjutningsentitet.",
       "heat_curve_unreadable": "Den entiteten har inget värde just nu, så värdet den skulle återställas till vid avstängning är okänt. Välj en entitet som rapporterar ett värde, eller spara igen när den gör det.",
       "heat_curve_out_of_range": "Den entiteten visar ett värde utanför sitt eget angivna intervall, så den kan inte förskjutas säkert. Kontrollera entiteten i dess integration först.",
@@ -2426,7 +2426,7 @@
       "zone_night_above_day": "Sätt nattmålet högst lika högt som dagmålet.",
       "emitter_kinds_against_answer": "Golvvärme måste finnas både i listan och i svaret för våningen ovan, eller i ingetdera: svaret avgör hur mycket värme golvet lagrar.",
       "emitter_size_without_kind": "Storleken hör inte till någon värmare. Välj sorten i listan för samma våning, eller töm storleken.",
-      "combi_store_max_below_dhw": "Ackumulatortankens högsta temperatur kan inte vara lägre än varmvattnets börvärde på en kombitank."
+      "combi_store_max_below_dhw": "Med de här varmvatteninställningarna måste kombitanken nå {store_needed} °C, men Högsta temperatur i ackumulatortanken stoppar den vid {store_max} °C. Höj den gränsen till minst {store_needed} °C, eller sänk varmvattentemperaturerna."
     },
     "abort": {
       "already_configured": "En annan post använder redan den här priskällan med de här enheterna, så inget sparades. Ändra den posten eller välj andra enheter här.",
@@ -3135,12 +3135,12 @@
         "step": {
           "confirm": {
             "title": "Är vattnet högst upp i tanken tydligt varmare än i botten, vanligen mer än 10 grader?",
-            "description": "Kombitankar planeras nu som varmvatten överst och värmevatten under. Tills du svarar planerar optimeraren tanken som skiktad (andel 0). Svara en gång på hur din tank beter sig; när du sparar laddas integrationen om och den här notisen rensas.",
+            "description": "Kombitankar planeras nu som varmvatten överst och värmevatten under. Tills du svarar planeras din tank så. Svara en gång på hur din tank beter sig; när du sparar laddas integrationen om och den här notisen rensas.",
             "data": {
               "combi_store": "Hur beter sig din kombitank?"
             },
             "data_description": {
-              "combi_store": "Välj ‘Ja, varmvatten överst och värmevatten under’ för en skiktad tank (andel 0), ‘Ingen tydlig skillnad’ för en blandad tank (andel 0,7) eller ‘Tank-i-tank’ (andel 0)."
+              "combi_store": "Välj ‘Ja, varmvatten överst och värmevatten under’ om toppen är tydligt varmare, ‘Ingen tydlig skillnad’ om hela tanken är ungefär lika varm, eller tank-i-tank om en mindre varmvattentank sitter inuti den större."
             }
           }
         },

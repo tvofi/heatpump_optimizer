@@ -215,7 +215,7 @@
           "dhw_windows": "Times hot water must be available, e.g. 06:00-08:30, 17:00-22:00. Different days can get different times with a day selector: \"weekdays 06:00-08:30, weekend 08:00-09:30\", or specific days: \"Mo 05:30-07:00, Tu-Fr 06:00-08:00, Sa,Su 08:00-09:30\". Without a selector the times apply every day.",
           "dhw_min_temperature": "The temperature the plan aims to reach in the tank during the periods above. Around 45 °C is enough for a normal shower.",
           "dhw_idle_min_temperature": "How cold the tank is allowed to get outside those periods. Lower saves more. The default is roughly room temperature, meaning no energy is spent at all.",
-          "dhw_setpoint": "An upper limit on charging, not a target. Before each hot water period the tank is brought to the temperature the expected hot water use needs, between Hot water temperature you need and this limit; it is filled higher than that only when storing extra cheap heat pays off. The anti-legionella cycle is the exception and can take the tank above this limit. In a combi tank the limit also gives way where the heating, or the Hot water temperature you need, takes a hotter tank.",
+          "dhw_setpoint": "An upper limit on charging, not a target. Before each hot water period the tank is brought to the temperature the expected hot water use needs, between Hot water temperature you need and this limit; it is filled higher than that only when storing extra cheap heat pays off. The anti-legionella cycle is the exception and can take the tank above this limit. On a combi store this is the limit of the hot-water part, and it gives way where Hot water temperature you need takes a hotter tank; the heating part may be charged to Maximum buffer tank temperature.",
           "dhw_tank_volume": "Litres. A larger tank stores more cheap electricity and can skip more expensive hours.",
           "dhw_daily_consumption": "Roughly how many litres of hot water your household uses per day. Used to work out how much to store before each period.",
           "dhw_cooling_rate": "How fast the tank cools when nobody uses hot water, measured at 45 °C in a 20 °C room. This is only a starting point: the integration measures your tank's actual cooling and refines it automatically. A tank that holds heat well can be charged further ahead of time, so more of the heating lands in cheap hours. Changing it restarts the learning from the new value.",
@@ -1092,7 +1092,7 @@
       },
       "hot_water": {
         "title": "Hot water",
-        "description": "Tell the optimizer when you actually need hot water. It then aims to have a usable tank temperature ready during those periods and heats the water in the cheapest hours beforehand. Outside those periods the tank may cool, so nothing is spent keeping water hot that nobody uses.",
+        "description": "Tell the optimizer when you actually need hot water. It then aims to have a usable tank temperature ready during those periods and heats the water in the cheapest hours beforehand. Outside those periods the tank may cool, so nothing is spent keeping water hot that nobody uses.\n\n{combi_note}",
         "data": {
           "after_save": "After saving"
         },
@@ -1147,7 +1147,7 @@
             "data_description": {
               "dhw_idle_min_temperature": "How cold the tank is allowed to get outside those periods. Lower saves more. The default is roughly room temperature, meaning no energy is spent at all.",
               "dhw_min_temperature": "The temperature the plan aims to reach in the tank during the periods above. Around 45 °C is enough for a normal shower.",
-              "dhw_setpoint": "An upper limit on charging, not a target. Before each hot water period the tank is brought to the temperature the expected hot water use needs, between Hot water temperature you need and this limit; it is filled higher than that only when storing extra cheap heat pays off. The anti-legionella cycle is the exception and can take the tank above this limit. In a combi tank the limit also gives way where the heating, or the Hot water temperature you need, takes a hotter tank.",
+              "dhw_setpoint": "An upper limit on charging, not a target. Before each hot water period the tank is brought to the temperature the expected hot water use needs, between Hot water temperature you need and this limit; it is filled higher than that only when storing extra cheap heat pays off. The anti-legionella cycle is the exception and can take the tank above this limit. On a combi store this is the limit of the hot-water part, and it gives way where Hot water temperature you need takes a hotter tank; the heating part may be charged to Maximum buffer tank temperature.",
               "dhw_setpoint_entity": "Optional. The number, helper, climate or water_heater entity that is the pump's own hot-water set-point. When it sits below the disinfection temperature or the hot-water minimum you configured here, a repair card offers to raise it to that figure."
             }
           },
@@ -1168,7 +1168,7 @@
       },
       "building": {
         "title": "Heating system and heat storage",
-        "description": "Everything between the heat sources and the emitters: the mixing valve, the buffer tank as a store, and the wood furnace tank with its probes. Leave the valve at \"No mixing valve\" if you do not have one — the model is already correct for that case. The valve settings work with the single-zone and the two-zone model; only writing a Flow temperature to the valve control entity needs the two-zone model.",
+        "description": "Everything between the heat sources and the emitters: the mixing valve, the buffer tank as a store, and the wood furnace tank with its probes. Leave the valve at \"No mixing valve\" if you do not have one — the model is already correct for that case. The valve settings work with the single-zone and the two-zone model; only writing a Flow temperature to the valve control entity needs the two-zone model.\n\n{combi_note}",
         "data": {
           "after_save": "After saving"
         },
@@ -1205,7 +1205,7 @@
             },
             "data_description": {
               "buffer_max_temperature": "The tank is never charged above this, however cheap electricity is.",
-              "buffer_tank_volume": "Litres. The tank between the heat pump and the heating circuits. The optimizer plans around it as a store of cheap heat only once a throttling mixing valve is set up in Options and the tank holds at least 100 litres; otherwise the volume only sizes the tank in the model. On a combi store: together they are the whole tank. Half each if you do not know. Do not enter the whole tank as the buffer."
+              "buffer_tank_volume": "Litres. The tank between the heat pump and the heating circuits. The optimizer plans around it as a store of cheap heat only once a throttling mixing valve is set up in Options and the tank holds at least 100 litres; otherwise the volume only sizes the tank in the model. On a combi store, this and Hot water tank size (on the hot water tank page) are together the whole tank: enter half in each if you do not know. Do not enter the whole tank here."
             }
           },
           "plant_room": {
@@ -1233,7 +1233,7 @@
               "combi_dhw_effectiveness": "How close the tap water gets to the tank temperature at your usual draw flow, from 0.1 to 1: (tap − cold inlet) / (tank − cold inlet). About 0.85 for a coil, 0.95 for a tank-in-tank and 0.75 for a fresh-water station. A station's effectiveness falls as the flow rises, so read its table at your typical flow; manufacturers recommend at most 60 °C on the primary side against scaling. To measure yours: let hot water run at full flow for a few minutes with a thermometer in the stream while you read the same tank sensor the optimizer uses, do it with a fully charged tank, since a tank that is warmer at the top than at the sensor reads higher; then do the same with the cold tap, and enter the cold value under Hot water tank and inlet → Cold water inlet temperature.",
               "combi_potable_volume_l": "Litres of drinking water standing inside the tank: the coil's content, or the inner tank (about 100–250 L). 0 for a fresh-water station.",
               "dhw_combi_legionella_force": "With 3 L or less of drinking water in the tank there is none standing to disinfect, so the legionella cycle is off by default; turn this on to run it anyway. Whether a tank this small needs the cycle follows local guidance; ask your installer.",
-              "combi_store": "Choose how your combi store behaves when one tank serves both heating and hot water. Is the water at the top of the tank clearly warmer than at the bottom, usually by more than 10 degrees? Two separate tanks leaves this as separate tanks. Layered plans hot water on top and heating water below (share 0); No clear difference warms the lower zone too (share 0.7); Tank-in-tank models a smaller potable tank inside the larger vessel (share 0)."
+              "combi_store": "For one tank that serves both heating and hot water. Is the water at the top clearly warmer than at the bottom, usually by more than 10 degrees? Yes: hot water is planned on top and heating water below. No clear difference: a hot water charge also warms the lower part. Tank in tank: a smaller hot-water tank inside the larger one. Two separate tanks: this is no combi store. A combi store needs a throttling mixing valve, at least 100 L in its two parts together, hot water turned on and no wood coil heating the hot water."
             }
           },
           "wood": {
@@ -1533,7 +1533,7 @@
       },
       "thermal_model": {
         "title": "Thermal model (expert)",
-        "description": "The raw numbers behind the thermal model, otherwise only asked during setup. A number left empty keeps its current value and is never saved, so a single-zone house stays single-zone. The two-zone values are on the Two-zone model page: with Two-zone model set to Automatic, saving a zone value turns the two-zone model on, and On or Off forces it either way.\n\n{preset_warning}\n\n{learned_note}",
+        "description": "The raw numbers behind the thermal model, otherwise only asked during setup. A number left empty keeps its current value and is never saved, so a single-zone house stays single-zone. The two-zone values are on the Two-zone model page: with Two-zone model set to Automatic, saving a zone value turns the two-zone model on, and On or Off forces it either way.\n\n{preset_warning}\n\n{learned_note}\n\n{combi_note}",
         "data": {
           "house_thermal_mass": "House thermal mass (kWh/°C)",
           "house_heat_loss_coefficient": "Heat loss coefficient (kW/°C)",
@@ -1845,7 +1845,7 @@
       },
       "hot_water_tank": {
         "title": "Hot water tank and inlet",
-        "description": "Tank size, cold-water inlet and advanced DHW learning.\n\n{learned_note}",
+        "description": "Tank size, cold-water inlet and advanced DHW learning.\n\n{learned_note}\n\n{combi_note}",
         "data": {
           "after_save": "After saving"
         },
@@ -1864,7 +1864,7 @@
             "data_description": {
               "dhw_cooling_rate": "How fast the tank cools when nobody uses hot water, measured at 45 °C in a 20 °C room. This is only a starting point: the integration measures your tank's actual cooling and refines it automatically. A tank that holds heat well can be charged further ahead of time, so more of the heating lands in cheap hours. Changing it restarts the learning from the new value.",
               "dhw_daily_consumption": "Roughly how many litres of hot water your household uses per day. Used to work out how much to store before each period.",
-              "dhw_tank_volume": "Litres. A larger tank stores more cheap electricity and can skip more expensive hours. Changing it restarts the learned tank heat loss from the configured rate. On a combi store: together they are the whole tank. Half each if you do not know. Do not enter the whole tank as the buffer.",
+              "dhw_tank_volume": "Litres. A larger tank stores more cheap electricity and can skip more expensive hours. Changing it restarts the learned tank heat loss from the configured rate. On a combi store, this and Buffer tank size (on the heating system page) are together the whole tank: enter half in each if you do not know. Do not enter the whole tank here.",
               "shower_flow_lpm": "Your shower head's flow. Only used to translate the tank's content into shower minutes on the DHW Mixed Water sensor."
             }
           },
@@ -2386,7 +2386,7 @@
       "prefill_device_unreadable": "That device could not be read. Its integration has no mapping here yet, or none of its entities holds a value. Leave the device empty to skip the pre-fill and continue setup; the Modbus package prefix route is on the options page, under Pre-fill from a heat pump device.",
       "prefill_nothing_suggested": "There is nothing to suggest from that source: no entity it maps holds a value, or every value is already set here. Check the prefix, or pick the heat pump device.",
       "dhw_windows_day_selector": "This field already names its day, so enter plain times only, e.g. 06:00-08:30. Day selectors like \"weekdays 06:00-08:30\" belong in the ordinary windows field above.",
-      "combi_needs_store": "A combi tank is the buffer store itself: it needs a throttling mixing valve, a buffer tank of at least 100 L, hot water turned on and no wood coil heating the hot water. Change those or turn the combi tank off.",
+      "combi_needs_store": "A combi store needs a throttling mixing valve, at least 100 L in its two parts together, hot water turned on and no wood coil heating the hot water. Change those, or set Combi store to Two separate tanks.",
       "heat_curve_not_offset": "That entity's own range does not include 0, so it is not an offset: it looks like an absolute curve point. Choose the controller's offset entity.",
       "heat_curve_unreadable": "That entity holds no reading now, so the value it would be returned to on off is unknown. Choose an entity that reports a value, or save again once it does.",
       "heat_curve_out_of_range": "That entity reads a value outside its own declared range, so it cannot be displaced safely. Check the entity in its integration first.",
@@ -2426,7 +2426,7 @@
       "zone_night_above_day": "Set the night target no higher than the day target.",
       "emitter_kinds_against_answer": "Floor heating must be in both this list and this floor's answer above, or in neither: the answer sets how much heat the floor stores.",
       "emitter_size_without_kind": "This size has no emitter to belong to. Pick its kind in the list for the same floor, or clear the size.",
-      "combi_store_max_below_dhw": "The buffer tank maximum temperature cannot be below the hot-water set-point on a combi store."
+      "combi_store_max_below_dhw": "With these hot water settings the combi store has to reach {store_needed} °C, but Maximum buffer tank temperature stops it at {store_max} °C. Raise that maximum to {store_needed} °C or more, or lower the hot water temperatures."
     },
     "abort": {
       "already_configured": "Another entry already uses this price source with these entities, so nothing was saved. Change that entry, or choose other entities here.",
@@ -3135,12 +3135,12 @@
         "step": {
           "confirm": {
             "title": "Is the water at the top of the tank clearly warmer than at the bottom, usually by more than 10 degrees?",
-            "description": "Combi tanks are now planned as hot water on top and heating water below. Until you answer, the optimizer plans your store as layered (share 0). Answer once how your tank behaves; saving reloads the integration and clears this notice.",
+            "description": "Combi tanks are now planned as hot water on top and heating water below. Until you answer, your store is planned that way. Answer once how your tank behaves; saving reloads the integration and clears this notice.",
             "data": {
               "combi_store": "How does your combi store behave?"
             },
             "data_description": {
-              "combi_store": "Choose ‘Yes, hot water on top and heating water below’ for a layered store (share 0), ‘No clear difference’ for a mixed store (share 0.7), or ‘Tank in tank’ (share 0)."
+              "combi_store": "Choose ‘Yes, hot water on top and heating water below’ if the top is clearly warmer, ‘No clear difference’ if the whole tank is about equally warm, or tank in tank if a smaller hot-water tank sits inside the larger one."
             }
           }
         },

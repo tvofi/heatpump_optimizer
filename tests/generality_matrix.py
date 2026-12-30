@@ -400,7 +400,11 @@ def expected_refusals(cfg: Mapping[str, Any], params: ThermalParameters) -> dict
     ):
         want[const.CONF_FLOW_CURVE_COP_ENABLED] = "flow_curve_needs_direct_plant"
 
-    if params.one_store and params.buffer_max_temp < params.dhw_setpoint:
+    if cfg.get(const.CONF_COMBI_STORE) in const.COMBI_STORE_VALUES and not params.one_store:
+        want[const.CONF_COMBI_STORE] = "combi_needs_store"
+    # Written out, so the matrix does not ask production's own helper: effectiveness 1 is no exchanger.
+    tap = params.dhw_inlet_temp + (params.dhw_min_temp - params.dhw_inlet_temp) / params.dhw_effectiveness
+    if params.one_store and params.buffer_max_temp < max(params.dhw_setpoint, tap):
         want[const.CONF_BUFFER_MAX_TEMP] = "combi_store_max_below_dhw"
 
     if hy_ref := hybrid_source.refusal(cfg):
@@ -546,20 +550,20 @@ def combi_rows() -> list[tuple[str, dict[str, Any], float]]:
     due = 14 * 24.0 - 1.0
     return [
         (f"{name}, limit {limit:g} C, {'a cycle due' if since == due else 'no cycle due'}", {
-            const.CONF_WOOD_TANK_TOP_ENTITY: None, **plant, const.CONF_DHW_ENABLED: True, const.CONF_DHW_COMBI_TANK_ENABLED: True, const.CONF_DHW_COMBI_LEGIONELLA_FORCE: True,
-            const.CONF_MIXING_VALVE_MODE: mixing_valve.MODE_MANUAL, const.CONF_BUFFER_TANK_VOLUME: 500.0, const.CONF_DHW_SETPOINT: limit, const.CONF_FLOW_CURVE_COP_ENABLED: False,
+            const.CONF_WOOD_TANK_TOP_ENTITY: None, **plant, const.CONF_DHW_ENABLED: True, const.CONF_COMBI_STORE: const.COMBI_STORE_LAYERED, const.CONF_DHW_COMBI_LEGIONELLA_FORCE: True,
+            const.CONF_MIXING_VALVE_MODE: mixing_valve.MODE_MANUAL, const.CONF_BUFFER_TANK_VOLUME: 300.0, const.CONF_DHW_TANK_VOLUME: 200.0, const.CONF_DHW_SETPOINT: limit, const.CONF_FLOW_CURVE_COP_ENABLED: False,
         }, since)
         for name, plant in COMBI_PLANTS.items() for limit in (50.0, 55.0) for since in (20.0, due)]
 
 
 def check_combi_plan(res: Any, params: ThermalParameters, *, start_c: float, cycle_due: bool) -> tuple[bool, str]:
-    """One pump and one store serve both sides: no step asks for more than the pump draws. Where the user's limit binds the store no
-    charge lifts it over that, but for a disinfection cycle, which ends at its own temperature. Nothing passes the pump's outlet limit."""
+    """One pump and one store serve both sides: no step asks for more than the pump draws. No charge lifts the store over its everyday
+    limit, but for a disinfection cycle, which may go to the tank's rating. Nothing passes the pump's outlet limit."""
     both = np.asarray(res.power_schedule, dtype=float) + np.asarray(res.dhw_power_schedule, dtype=float)
     if float(both.max()) > params.max_electrical_power + 1e-3:
         return False, f"both_over_max={float(both.max()):.4f}>{params.max_electrical_power:.4f}"
     store, top = params.dhw_store, float(np.max(np.asarray(res.dhw_temp_trajectory, dtype=float)[1:]))
-    most = store.rating_max_temp if cycle_due or not store.limited else store.charge_max_temp
+    most = store.rating_max_temp if cycle_due else store.charge_max_temp
     most = max(start_c, min(most, params.pump_max_outlet_c or most))
     if top > most + 0.05:
         return False, f"store_over_limit={top:.2f}>{most:.2f}"
@@ -575,7 +579,8 @@ async def run_config_validators(
     flow.hass = FakeHass()
     errs: dict[str, str] = {}
     errs.update(await flow._entities_errors(data, data))
-    errs.update(await flow._plumbing_errors(data, data))
+    # Over nothing stored: the combi store rule refuses what a save makes worse, and a first save makes all of it.
+    errs.update(await flow._plumbing_errors(data, {}))
     errs.update(await flow._metering_errors(data, data))
     errs.update(await flow._disinfection_errors(data, data))
     errs.update(await flow._grid_fee_errors(data, data))
@@ -722,12 +727,12 @@ def execute_row(
     if ok_opt:
         ok_opt, cost_detail = check_reference_cost(res, step_min / 60.0)
         opt_detail = cost_detail or opt_detail
-    if ok_opt and params.dhw_store.combi:
+    if ok_opt and params.one_store:
         ok_opt, store_detail = check_combi_plan(res, params, start_c=50.0, cycle_due=since_h > 300.0)
         opt_detail = f"{opt_detail} {store_detail}"
     if not ok_opt:
         return False, f"opt_fail:{opt_detail}", False
-    if plant is not None and not params.dhw_store.combi:
+    if plant is not None and not params.one_store:
         return False, "plant_without_a_combi_store", False
 
     pw_sum = float(np.asarray(res.power_schedule, dtype=float).sum()) * (step_min / 60.0)
@@ -894,7 +899,7 @@ BASE_AXES_OWNED_BY_DAY: frozenset[str] = frozenset({
     "grid_fee_mode",  # day owns CONF_GRID_FEE_MODE so ordinary_twin_row never confounds it.
 })
 OWNED_BY_HOUSE_AXES: frozenset[str] = frozenset({
-    "CONF_DHW_COMBI_TANK_ENABLED",  # hot_water == "combi"
+    "CONF_DHW_COMBI_TANK_ENABLED",  # legacy switch; hot_water == "combi" sets const.CONF_COMBI_STORE
     "CONF_AWAY_ENABLED",            # day == "away"
     "CONF_PEAK_TARIFF_ENABLED",     # day == "power_tariff"
     "CONF_PV_ENABLED",              # day == "own_solar"
@@ -1059,9 +1064,9 @@ def house_config(
     c[const.CONF_BUFFER_TANK_VOLUME] = {"absent": 35.0, "small": 60.0, "store": 500.0}[buf]
     c[const.CONF_DHW_ENABLED] = hw != "none"
     if hw == "combi":
-        c[const.CONF_DHW_COMBI_TANK_ENABLED] = True
+        c[const.CONF_COMBI_STORE] = const.COMBI_STORE_LAYERED
     else:
-        c.pop(const.CONF_DHW_COMBI_TANK_ENABLED, None)
+        c.pop(const.CONF_COMBI_STORE, None)
 
     # Apply derived feature switches, collecting companion defaults and applying
     # them AFTER the switch loop so a later iteration cannot clobber them.
@@ -1105,7 +1110,7 @@ def gate_switches_by_forms(cfg: Mapping[str, Any]) -> tuple[dict[str, Any], list
         if not sw_errs:
             break
         for k in sw_errs:
-            if k == const.CONF_DHW_COMBI_TANK_ENABLED and out.get(const.CONF_DHW_WOOD_COIL_ENABLED):
+            if k == const.CONF_COMBI_STORE and out.get(const.CONF_DHW_WOOD_COIL_ENABLED):
                 # Prefer keeping structural hot_water=combi over the wood-coil switch.
                 out[const.CONF_DHW_WOOD_COIL_ENABLED] = False
                 dropped.append(const.CONF_DHW_WOOD_COIL_ENABLED)
@@ -1488,7 +1493,7 @@ def run_self_test() -> int:
     gated_combi, dropped_combi = gate_switches_by_forms(house_config(combi_row, h_spec))
     arm(
         "gate_switches_by_forms keeps combi and drops incompatible switches",
-        gated_combi.get(const.CONF_DHW_COMBI_TANK_ENABLED) is True
+        gated_combi.get(const.CONF_COMBI_STORE) == const.COMBI_STORE_LAYERED
         and const.CONF_DHW_WOOD_COIL_ENABLED in dropped_combi
         and const.CONF_FLOW_CURVE_COP_ENABLED in dropped_combi
         and not asyncio.run(run_config_validators(gated_combi)),

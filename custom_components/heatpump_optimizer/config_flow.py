@@ -78,7 +78,7 @@ from .const import (
     CONF_RADIATOR_POWER_FRACTION, CONF_UPPER_FLOOR_AREA_RATIO, CONF_BUFFER_TANK_VOLUME, CONF_TANK_ROOM_TEMP,
     CONF_BUFFER_ROOM_TEMP_ENTITY, COMBI_TANK_CUSTOM, COMBI_TANK_PRESETS, CONF_COMBI_DHW_EFFECTIVENESS,
     COMBI_CHARGE_BELOW_UNIFORM, COMBI_STORE_MODES, COMBI_STORE_SEPARATE,
-    COMBI_STORE_UNASKED, COMBI_STORE_UNIFORM, CONF_COMBI_CHARGE_BELOW,
+    COMBI_STORE_UNASKED, COMBI_STORE_UNIFORM, COMBI_STORE_VALUES, CONF_COMBI_CHARGE_BELOW,
     CONF_COMBI_POTABLE_VOLUME_L, CONF_COMBI_STORE, CONF_DHW_COMBI_LEGIONELLA_FORCE,
     CONF_DHW_COMBI_TANK_TYPE, DEFAULT_COMBI_DHW_EFFECTIVENESS, DEFAULT_COMBI_POTABLE_VOLUME_L,
     DEFAULT_DHW_COMBI_LEGIONELLA_FORCE, DEFAULT_DHW_COMBI_TANK_TYPE,
@@ -387,6 +387,7 @@ from .entry_config import placed
 from . import cop_law, quiet_windows, silent_mode
 from .flow_meter import cop_entity_needs_power, house_meter_page, house_meter_refusal, house_probe_suggestions, needs_probes
 from .thermal_model import (
+    store_short_of_tap,
     TWO_ZONE_FIELDS,
     ThermalParameters,
     dhw_enabled_from_config,
@@ -599,6 +600,49 @@ def _combi_store_finish(cleaned: dict[str, Any]) -> dict[str, Any]:
     return cleaned
 
 
+def _combi_store_saved(submit: Mapping[str, Any], current: Mapping[str, Any]) -> dict[str, Any]:
+    """What this save would leave stored, a newly chosen type's two preset numbers included."""
+    return {**current, **(_combi_preset_fill(dict(submit), current) if CONF_DHW_COMBI_TANK_TYPE in submit else submit)}
+
+
+def _combi_store_needs(params: ThermalParameters) -> float:
+    """°C a combi store has to reach for the hot-water settings: the set-point, or more where the tap minimum takes it."""
+    return max(params.dhw_setpoint, params.dhw_store.store_temp_for_tap(params.dhw_min_temp))
+
+
+def _combi_store_fault(submit: Mapping[str, Any], current: Mapping[str, Any]) -> str | None:
+    """The one rule on a combi store, for every page that can break it: the reason to refuse this save, else ``None``.
+
+    Judged by the model's own predicate over what would be stored, and only for what the save makes worse: a house
+    that already stands so, an upgraded one above all, can still save the rest of the page.
+    """
+    merged = _combi_store_saved(submit, current)
+    before, after = ThermalParameters.from_config(current), ThermalParameters.from_config(merged)
+    if not after.one_store:
+        answer = merged.get(CONF_COMBI_STORE)
+        broken = answer in COMBI_STORE_VALUES and (before.one_store or answer != current.get(CONF_COMBI_STORE))
+        return "combi_needs_store" if broken else None
+    short = [max(0.0, _combi_store_needs(p) - p.buffer_max_temp) if p.one_store else 0.0 for p in (before, after)]
+    return "combi_store_max_below_dhw" if short[1] > short[0] else None
+
+
+def _combi_store_placeholders(hass: Any, submit: Mapping[str, Any], current: Mapping[str, Any]) -> dict[str, str]:
+    """The figures ``combi_store_max_below_dhw`` names, and the note on a store held too cool for the tap."""
+    params = ThermalParameters.from_config(_combi_store_saved(submit, current))
+    figures = {"store_needed": f"{math.ceil(_combi_store_needs(params) - 1e-6)}", "store_max": f"{params.buffer_max_temp:g}"}
+    held, note = params.dhw_tank_setpoint, ""
+    if params.one_store and store_short_of_tap(params, held):
+        lang = (hass.config.language or "en").split("-")[0]
+        note = COMBI_STORE_NOTE.get(lang, COMBI_STORE_NOTE["en"]).format(
+            held=f"{held:g}", minimum=f"{params.dhw_min_temp:g}", tap=f"{params.dhw_store.tap_temp_for_store(held):.0f}",
+            needed=math.ceil(params.dhw_store.store_temp_for_tap(params.dhw_min_temp) - 1e-6))
+    return {**figures, "combi_note": note}
+
+
+#: The pages holding a setting ``_combi_store_fault`` or its note reads.
+_COMBI_STORE_PAGES: Final = frozenset({"building", "hot_water", "hot_water_tank", "thermal_model"})
+
+
 def _merge_options(entry_options: Mapping[str, Any], user_input: Mapping[str, Any]) -> dict[str, Any]:
     """Merge a page save onto ``entry_options``, removing combi keys when switched back to separate."""
     options = {**entry_options, **user_input}
@@ -712,6 +756,17 @@ PRESET_WARNING: Final = {
     "fi": "Johtaminen rakennustyypistä on päällä, joten kun sivu Rakennustyyppi ja lämmönluovuttimet tallennetaan, talon lämpömassa, lämpöhäviö, laatan lämpömassa ja laatan lämmönsiirto alla (sekä kahden vyöhykkeen arvot) lasketaan kyselyn perusteella uudelleen ja ne korvaavat tässä olevat arvot. Jos muutat jonkin näistä kentistä eri arvoon, johtaminen kytkeytyy pois päältä ja arvosi säilyy; pelkkä tämän sivun tallentaminen uudelleen ei kytke sitä pois.",
     "nb": "Utledning fra bygningstypen er slått på, så når siden Bygningstype og varmeavgivere lagres, beregnes husets termiske masse, varmetap, platens termiske masse og platens varmeoverføring nedenfor (og verdiene for to soner) på nytt fra spørreskjemaet og overskriver det som står her. Endrer du ett av disse feltene til en annen verdi, slås utledningen av, slik at verdien din blir stående; å bare lagre denne siden på nytt gjør ikke det.",
     "da": "Udledning fra bygningstypen er slået til, så når siden Bygningstype og varmeafgivere gemmes, genberegnes husets termiske masse, varmetab, pladens termiske masse og pladens varmeoverførsel nedenfor (og værdierne for to zoner) ud fra spørgeskemaet og overskriver det, der står her. Ændrer du et af disse felter til en anden værdi, slås udledningen fra, så din værdi bevares; blot at gemme denne side igen gør det ikke.",
+}
+
+#: The note on the pages that can cause it: a combi store held cooler than its hot-water minimum takes, whichever
+#: limit holds it. A placeholder for the reason ``PRESET_WARNING`` is one.
+COMBI_STORE_NOTE: Final = {
+    "en": "The combi store is held at {held} °C at most, by Maximum buffer tank temperature or by Heat pump maximum outlet temperature. That gives about {tap} °C at the tap; Hot water temperature you need, {minimum} °C, takes {needed} °C in the tank. Raise the limit that holds it, if your equipment allows, or lower the hot water temperature.",
+    "sv": "Kombitanken hålls vid högst {held} °C, av Högsta temperatur i ackumulatortanken eller av Värmepumpens maximala framledningstemperatur. Det ger ungefär {tap} °C i kranen; Varmvattentemperatur du behöver, {minimum} °C, kräver {needed} °C i tanken. Höj gränsen som håller den, om din utrustning tillåter det, eller sänk varmvattentemperaturen.",
+    "nb": "Kombitanken holdes på høyst {held} °C, av Maksimal temperatur i buffertanken eller av Varmepumpens maksimale turtemperatur. Det gir omtrent {tap} °C i kranen; Varmtvannstemperatur du trenger, {minimum} °C, krever {needed} °C i tanken. Hev grensen som holder den, hvis utstyret ditt tillater det, eller senk varmtvannstemperaturen.",
+    "da": "Kombitanken holdes på højst {held} °C, af Maksimal temperatur i buffertanken eller af Varmepumpens maksimale fremløbstemperatur. Det giver omkring {tap} °C i hanen; Temperatur på varmt vand, du har brug for, {minimum} °C, kræver {needed} °C i tanken. Hæv den grænse, der holder den, hvis dit udstyr tillader det, eller sænk temperaturen på det varme vand.",
+    "de": "Der Kombispeicher wird auf höchstens {held} °C gehalten, begrenzt durch „Maximale Pufferspeichertemperatur“ oder „Maximale Vorlauftemperatur der Wärmepumpe“. Das ergibt etwa {tap} °C am Hahn; „Benötigte Warmwassertemperatur“, {minimum} °C, erfordert {needed} °C im Speicher. Erhöhe die Grenze, die ihn hält, wenn deine Anlage das zulässt, oder senke die Warmwassertemperatur.",
+    "fi": "Yhdistelmävaraaja pidetään enintään {held} °C:ssa; rajana on Puskurivaraajan enimmäislämpötila tai Lämpöpumpun suurin menoveden lämpötila. Se antaa hanaan noin {tap} °C; Tarvitsemasi lämpimän veden lämpötila, {minimum} °C, vaatii varaajaan {needed} °C. Nosta rajaa, joka sitä pitää, jos laitteistosi sallii, tai laske lämpimän veden lämpötilaa.",
 }
 
 # Everything ``presets.derive`` writes into the entry, in the order the
@@ -2490,6 +2545,8 @@ def _prefill_errors(saved: dict[str, Any], current: dict[str, Any]) -> dict[str,
         saved, current
     ):
         errors["base"] = "dhw_min_too_close"
+    if "base" not in errors and (fault := _combi_store_fault(saved, current)):
+        errors["base"] = fault
     # Either half of the band moves the derate's limit, and the form shows
     # neither the floor nor the derate, so each refusal lands on ``base``.
     if {CONF_HEAT_PUMP_MIN_POWER, CONF_HEAT_PUMP_MAX_POWER} & saved.keys():
@@ -3547,7 +3604,8 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
         than with the stored values the user was changing.
         """
         errors: dict[str, str] = {}
-        current = self._current
+        current = stored = self._current
+        saved: dict[str, Any] = {}
         if user_input is not None:
             flat = _store_emptied(_flatten_section_input(user_input), step_id, current, self._rendered.get(step_id, current))
             errors, saved = await _SAVES[step_id](self, step_id, flat, current)
@@ -3555,6 +3613,8 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
                 return await self._save_or_menu(saved, step_id)
             current = {**current, **saved}
         self._rendered = {**self._rendered, step_id: current}
+        if step_id in _COMBI_STORE_PAGES:
+            placeholders = {**(placeholders or {}), **_combi_store_placeholders(self.hass, saved, stored)}
         if step_id in settings_index.LEARNED_PAGES:
             placeholders = {**(placeholders or {}), "learned_note": settings_index.learned_note(self.hass, self._entry, step_id, two_zone=two_zone_from_config(current))}
         return self.async_show_form(
@@ -3713,6 +3773,9 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
         errors.update(_dhw_day_field_errors(submit))
         if not errors and _dhw_min_too_close(submit, current):
             errors[CONF_DHW_MIN_TEMP] = "dhw_min_too_close"
+        if not errors and (fault := _combi_store_fault(submit, current)):
+            params = ThermalParameters.from_config({**current, **submit})
+            errors[CONF_DHW_MIN_TEMP if _combi_store_needs(params) > params.dhw_setpoint else CONF_DHW_SETPOINT] = fault
         return errors or _off_window_errors(submit, current)
 
     # Tank size, inlet water, advanced DHW learning and the pump's switch.
@@ -3730,6 +3793,8 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
             CONF_DHW_DISINFECTION_SWITCH_ENTITY
         ):
             errors[CONF_DHW_DISINFECTION_MODE] = "disinfection_control_needs_entity"
+        if fault := _combi_store_fault(submit, current):
+            errors[CONF_DHW_TANK_VOLUME if fault == "combi_needs_store" else CONF_DHW_INLET_TEMP] = fault
         return errors
 
     async_step_hot_water_pumps = _registry_step("hot_water_pumps")
@@ -3758,8 +3823,8 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
             # the priced flow; the model refuses the curve lift there too, so
             # saving it would be a switch that does nothing.
             errors[CONF_FLOW_CURVE_COP_ENABLED] = "flow_curve_needs_direct_plant"
-        if params.one_store and params.buffer_max_temp < max(params.dhw_setpoint, params.dhw_store.store_temp_for_tap(params.dhw_min_temp)):
-            errors[CONF_BUFFER_MAX_TEMP] = "combi_store_max_below_dhw"
+        if fault := _combi_store_fault(submit, current):
+            errors[CONF_COMBI_STORE if fault == "combi_needs_store" else CONF_BUFFER_MAX_TEMP] = fault
         if refused := hy.refusal(merged):
             errors[CONF_HYBRID_SOURCE_ENABLED] = refused  # D7 (#4001)
         errors.update(rs.refusal(merged))
@@ -3984,7 +4049,8 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
         }
         errors = _prefill_errors(saved, current)
         if errors:
-            return self._prefill_form(_prefill_schema(keys, saved, current), notes, errors)
+            figures = _combi_store_placeholders(self.hass, saved, current)
+            return self._prefill_form(_prefill_schema(keys, saved, current), {**notes, **figures}, errors)
         if self._prefill_offer is not None:
             # Carried from the first submit, and written with the rest of what
             # the page keeps: an off switch left off is an unchanged default
@@ -4051,5 +4117,5 @@ def assistant_runtime() -> assistant_flow.FlowContext:
         page_schema=_page_schema, prefill_fields=_prefill_fields, options_schema=_options_schema,
         saves=_SAVES, optional_entity_keys=_FLOW_OPTIONAL_ENTITY_KEYS, in_force=_in_force,
         flatten_input=_flatten_section_input, same_setting=same_setting,
-        dynamic_marker=_DYNAMIC, multiline_text=_multiline_text,
+        dynamic_marker=_DYNAMIC, multiline_text=_multiline_text, refusal_figures=_combi_store_placeholders,
     )
