@@ -25,3 +25,8 @@ hot cure m7 46s
 v1135 field -10 1 rc=0 1238s
 head field-uniform 7 1 rc=0 246s
 head field 7 1 rc=0 356s
+head field-tank 7 1 rc=0 388s
+v1135 no-combi 7 1 rc=0 314s
+v1135 no-tank 7 1 rc=0 101s
+head no-tank 7 1 rc=0 87s
+head no-combi 7 1 rc=0 404s

@@ -1,0 +1,20 @@
+pprev > head: houses 200, moved 43, errors [] []
+  miss           2759.33 >        2293.17
+  breach     11394889.73 >     9344744.25
+  obj            9309.44 >        9328.95
+  cost           4582.38 >        4598.99
+  cold              0.16 >           0.16
+  kwh            4190.89 >        4196.81
+  steps     814487880.00 >   829367304.00
+  cpu            1860.30 >        2284.04
+  runs           1198.00 >        1209.00
+  slower by more than a tenth (cpu, and simulated steps up): [(18, 37.49, 59.11, 1.34), (21, 7.53, 12.74, 1.43), (109, 1.18, 1.53, 1.11), (111, 2.69, 4.55, 1.78), (153, 2.11, 4.25, 1.32), (167, 9.2, 28.04, 2.55), (170, 29.9, 42.72, 1.17), (178, 23.49, 84.04, 2.98), (181, 16.71, 21.77, 1.15)]
+  worse 21 direct, layered tank_in_tank, z2, 24h/15, noisy, out 55.0, 80.0 l set 48.0 start 41, pmin 1.5 miss 0.20>1.35 breach 687.88>4573.48 obj 76.98>74.66 cost 53.39>52.05 cold 0.00>0.00 kwh 52.16>51.46
+  worse 32 manual, layered internal_coil, z1, 12h/15, flat, out 55.0, 150.0 l set 48.0 start 39, pmin 1.0 miss 0.10>0.10 breach 304.99>310.80 obj 8.14>7.99 cost 6.85>6.70 cold 0.00>0.00 kwh 3.50>3.42
+  worse 94 manual, layered external_station, z1, 36h/15, neg, out 50.0, 80.0 l set 52.0 start 50, pmin 0.5 miss 272.14>297.14 breach 1138382.07>1242984.99 obj 26.96>24.64 cost 5.98>3.66 cold 0.00>0.00 kwh 7.57>6.81
+  worse 111 two tanks, tank, z1, 24h/30, noisy, out 50.0, 300.0 l set 50.0 start 38, pmin 1.5 miss 1.86>4.59 breach 7003.18>17295.91 obj 97.69>95.88 cost 52.91>49.31 cold 0.00>0.00 kwh 38.69>37.27
+  worse 143 manual, layered tank_in_tank, z2, 24h/30, flat, out 55.0, 150.0 l set 48.0 start 43, pmin 1.5 miss 0.37>0.38 breach 1138.15>1157.07 obj 94.52>92.73 cost 51.09>46.47 cold 0.00>0.00 kwh 25.35>23.00
+  worse 168 direct, layered tank_in_tank, z2, 24h/15, neg, out 55.0, 150.0 l set 55.0 start 38, pmin 0.5 miss 10.04>10.04 breach 43382.19>43388.94 obj 17.49>17.23 cost 6.93>6.78 cold 0.00>0.00 kwh 21.17>20.92
+  worse 170 manual, layered tank_in_tank, z1, 36h/30, flat, out 50.0, 80.0 l set 55.0 start 42, pmin 1.0 miss 178.88>178.88 breach 404249.52>404249.52 obj 36.15>37.06 cost 23.00>24.40 cold 0.00>0.00 kwh 18.83>19.95
+  worse 174 direct, layered internal_coil, z2, 24h/30, noisy, out 55.0, 80.0 l set 52.0 start 39, pmin 1.5 miss 51.20>57.32 breach 192096.13>215045.07 obj 53.17>54.02 cost 41.20>39.21 cold 0.00>0.00 kwh 35.52>33.27
+  worse 181 direct, layered custom, z2, 24h/30, step, out 55.0, 500.0 l set 52.0 start 38, pmin 1.0 miss 20.50>20.72 breach 46254.53>46752.95 obj 22.51>22.50 cost 13.87>13.79 cold 0.00>0.00 kwh 33.96>34.23

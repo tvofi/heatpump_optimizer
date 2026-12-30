@@ -1,0 +1,2 @@
+v1135 > head, 54 houses: less 31, more 1, miss 831.4 > 241.1, obj 2864.0 > 2877.5, cost 1510.9 > 1529.9, cold 0.00 > 0.00, cpu 580 > 695
+  more miss 111 two tanks, tank, z1, 24h/30, noisy, out 50.0, 300.0 l set 50.0 start 38, pmin 1.5 miss 2.55>4.59 obj 95.76>95.88 cost 51.48>49.31 kwh 37.94>37.27
