@@ -1,0 +1,119 @@
+{
+ "_rule": "Round 12 objective record, decision 0018 section 6: per term of dev/audit/config/objective.json either a `value` with the `enumerator`, a command on a tracked script, that printed it, or `no_read` with `would_read` and `builder`. Pre-assembled before Round 12 closeout stamp (v12.0.0) at origin/main 0028090ae3103fbb7befac23ce97f565176c5000; refresh window/tree/roster and pending post-v11.3.5 terms in the final pass.",
+ "round": 12,
+ "window": {
+  "from": "v11.0.0",
+  "from_sha": "8178ae9f363ace2c6a66a59ee2322d0c08012cb7",
+  "from_time": "2026-12-21T15:14:23Z",
+  "until": "origin/main",
+  "until_sha": "0028090ae3103fbb7befac23ce97f565176c5000",
+  "until_time": "2026-12-29T00:39:19Z",
+  "why": "0018 section 2: window runs from previous closeout stamp v11.0.0 to Round 12 closeout stamp v12.0.0. Pre-stamp draft ends at 0028090ae3103fbb7befac23ce97f565176c5000 (142 first-parent merges: 44 production, 84 machinery, 14 record); refresh at v11.3.5 before v12.0.0."
+ },
+ "roster": {
+  "ref": "f4462dd7285def5adfef08e36a060e103d7805dd:dev/programme/rosters/wave-r12-groups.json",
+  "groups": 232,
+  "why": "tip of origin/handoff/audit-r12-roster when measured (synced into tree in Batch W)"
+ },
+ "tree": "0028090ae3103fbb7befac23ce97f565176c5000",
+ "terms": {
+  "regret": {
+   "no_read": "deferred to final post-v11.3.5 refresh so the grid read measures the closed Round 12 solver tree after Wave gamma lands",
+   "would_read": "python3 tools/audit/regret_oracle.py grid --repo . --jobs 2",
+   "builder": "R12-CLOSEOUT-CLEANUP"
+  },
+  "operation": {
+   "no_read": "deferred to final post-v11.3.5 refresh after actuation/solver merges complete",
+   "would_read": "python3 tools/audit/product_reads.py operation --ledger dev/audit/rounds/round12/product-reads/operation.tsv --repo . --jobs 1",
+   "builder": "R12-CLOSEOUT-CLEANUP"
+  },
+  "generality": {
+   "no_read": "deferred to final post-v11.3.5 refresh after generality-matrix merges complete",
+   "would_read": "python3 tools/audit/product_reads.py generality --ledger dev/audit/rounds/round12/product-reads/generality.tsv --repo . --jobs 1",
+   "builder": "R12-CLOSEOUT-CLEANUP",
+   "beside": {
+    "denominator": {
+     "levels": 236,
+     "pairs": 27477,
+     "no_read_axes": 0
+    },
+    "command": "python3 -I tools/audit/check_scopes.py --repo . --ref 0028090ae3103fbb7befac23ce97f565176c5000 --population"
+   }
+  },
+  "unowned": {
+   "value": 0,
+   "enumerator": "python3 -I tools/audit/seat/loop_ledger.py --roster-ref origin/handoff/audit-r12-roster --require-recorded --round 12",
+   "counts": "escapes 0 by found_by {} by owned_by {}; bugs unread: none"
+  },
+  "escapes": {
+   "value": 0,
+   "enumerator": "python3 -I tools/audit/seat/loop_ledger.py --roster-ref origin/handoff/audit-r12-roster --require-recorded --round 12",
+   "counts": "escapes 0 by found_by {} by owned_by {}; hotfix share 0"
+  },
+  "injected": {
+   "value": {
+    "group_injected": 0,
+    "bug_injected": 361,
+    "bug_total": 370,
+    "bug_original": 9,
+    "bug_external": 0,
+    "bug_unread": 0
+   },
+   "enumerator": "python3 -I tools/audit/seat/loop_ledger.py --roster-ref origin/handoff/audit-r12-roster --require-recorded --round 12",
+   "counts": "bugs 370 with or owing a cause; bugs injected 361 of 370 (confirmed 361, proposed-unconfirmed 0; original 9, external 0, unread 0)"
+  },
+  "product_green": {
+   "no_read": "deferred to final post-v11.3.5 refresh via round_metrics.py produce/report over the closed Round 12 window",
+   "would_read": "python3 tools/audit/seat/round_metrics.py report --dir <produced> --repo . --round 12",
+   "builder": "R12-CLOSEOUT-CLEANUP"
+  },
+  "coverage": {
+   "value": {
+    "package_percent_floor": 96.0,
+    "config_flow_percent_floor": 100.0,
+    "module_percent_floor": 95.0
+   },
+   "enumerator": "cat tests/coverage_budgets.json",
+   "counts": "package_percent_floor=96.0 config_flow_percent_floor=100.0 module_percent_floor=95.0 (live run refreshed at v11.3.5)"
+  },
+  "unexamined": {
+   "no_read": "deferred to final post-v11.3.5 refresh via round_metrics.py report",
+   "would_read": "python3 tools/audit/seat/round_metrics.py report --dir <produced> --repo . --round 12",
+   "builder": "R12-CLOSEOUT-CLEANUP",
+   "beside": {
+    "production_merges_in_window": 44,
+    "machinery_merges_in_window": 84,
+    "record_merges_in_window": 14,
+    "total_merges_in_window": 142,
+    "command": "python3 -I tools/audit/machinery_ratchet.py --measure --repo . --head 0028090ae3103fbb7befac23ce97f565176c5000 --window 142"
+   }
+  },
+  "first_pass": {
+   "value": {
+    "flow_metrics": 0.8404,
+    "review_strength": 0.8378
+   },
+   "enumerator": "python3 -I tools/audit/seat/flow_metrics.py --repo . --window 2026-12-21T15:14:23Z..2026-12-29T00:39:19Z --roster origin/handoff/audit-r12-roster:dev/programme/rosters/wave-r12-groups.json --prefix R12-",
+   "second_enumerator": "python3 -I tools/audit/seat/review_strength.py --repo . --window r12=2026-12-21T15:14:23Z..2026-12-29T00:39:19Z --roster origin/handoff/audit-r12-roster:dev/programme/rosters/wave-r12-groups.json",
+   "counts": {
+    "flow_metrics": "first-pass yield 79/94 (0.84); merged with no bus verdict 33",
+    "review_strength": "first-pass 93/111; real-catch incidence 11/111 (0.10)"
+   }
+  },
+  "lead_time": {
+   "no_read": "deferred to final post-v11.3.5 refresh via round_metrics.py produce/report (requires GitHub API snapshot at stamp time)",
+   "would_read": "python3 tools/audit/seat/round_metrics.py report --dir <produced> --repo . --round 12",
+   "builder": "R12-CLOSEOUT-CLEANUP"
+  },
+  "closure_slip": {
+   "no_read": "deferred to final post-v11.3.5 refresh via round_metrics.py produce/report",
+   "would_read": "python3 tools/audit/seat/round_metrics.py report --dir <produced> --repo . --round 12",
+   "builder": "R12-CLOSEOUT-CLEANUP"
+  },
+  "tokens_per_change": {
+   "no_read": "deferred to final post-v11.3.5 refresh via token_ledger.py collect + round_metrics.py report",
+   "would_read": "python3 tools/audit/seat/token_ledger.py collect && python3 tools/audit/seat/round_metrics.py report --dir <produced> --repo . --round 12",
+   "builder": "R12-CLOSEOUT-CLEANUP"
+  }
+ }
+}
