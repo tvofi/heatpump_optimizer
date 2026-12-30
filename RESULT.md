@@ -44,7 +44,7 @@ self-test dependency-graph-census rc=0 (0 s, logs/035.log)
 self-test app-verdict-poster rc=0 (17 s, logs/036.log)
 self-test verdict-bus rc=0 (272 s, logs/037.log)
 self-test budget-raise-gate rc=0 (14 s, logs/038.log)
-self-test machinery-ratchet: NOT RUN
+self-test machinery-ratchet rc=0 (12 s, logs/039.log)
 self-test codeql-leg-scope: NOT RUN
 self-test merge-fast-path: NOT RUN
 self-test p3-move-ledger-and: NOT RUN
