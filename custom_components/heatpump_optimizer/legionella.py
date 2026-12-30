@@ -281,11 +281,6 @@ async def _close_disabled(guard: LegionellaGuard) -> None:
         await guard.async_save()
 
 
-def _direct_slab_combi(params: ThermalParameters) -> bool:
-    """A combi store whose slab hangs directly on it has no valve to hold the slab back."""
-    return bool(params.dhw_store.combi and params.slab_fed_direct)
-
-
 class LegionellaGuard:
     """The disinfection cycle's state, its ceilings and its repair notices."""
 
@@ -784,10 +779,10 @@ class LegionellaGuard:
         self.ceiling_notice = legionella_notices.ceiling(
             self.hass, self.entry_id, self._params(), self.ceiling_notice)
 
-    def raise_unreachable_issue(self, peak: float, target: float, cause: str = "stopped", started: datetime | None = None) -> None:
+    def raise_unreachable_issue(
+        self, peak: float, target: float, cause: str = "stopped", started: datetime | None = None
+    ) -> None:
         """Say the cycle is not reaching temperature, unless ``off_step`` speaks for it."""
-        if _direct_slab_combi(self._params()) and cause not in ("programme_off", "unshown"):
-            cause = "combi_direct_slab"
         legionella_notices.mark_unreachable(
             self.hass, self.entry_id, self.off_step.signature is None,
             peak, target, cause, self.disinfect.entity_id, started, max_outlet_c=self._params().pump_max_outlet_c)
@@ -837,7 +832,7 @@ class LegionellaGuard:
     def _retry_hours(self) -> float:
         """How long after an attempt the cycle is due again (``hours_since``)."""
         interval_h = max(0.0, float(self._params().dhw_legionella_interval_days) * 24.0)
-        soon = self._has_probe() and not self.attempt_stalled and not _direct_slab_combi(self._params())
+        soon = self._has_probe() and not self.attempt_stalled
         return min(interval_h, DHW_LEGIONELLA_RETRY_HOURS) if soon else interval_h
 
     def view(self) -> LegionellaView:

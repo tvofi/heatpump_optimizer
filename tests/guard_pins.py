@@ -17262,15 +17262,13 @@ def _r12_prefull_cov_pins() -> dict[str, bool]:
 
 
 def _r12_carries_phys_act_ledger_pins() -> dict[str, bool]:
-    """Pins for R12 carries: _best_runs scores every end's projection & legionella direct-slab combi."""
+    """Pin for R12-LEDGERED-SURVIVORS / 4: optimizer._best_runs scores every end's projection."""
     import numpy as np
     from unittest.mock import patch
-    from harness import FakeHass
-    from heatpump_optimizer import legionella as leg_mod, optimizer as opt_mod
+    from heatpump_optimizer import optimizer as opt_mod
     from heatpump_optimizer.thermal_model import ThermalModel, ThermalParameters
     from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
 
-    # 1. optimizer._best_runs: every relaxed end's projection is a scored candidate, not only the first/lowest end's.
     params = ThermalParameters(min_electrical_power=1.0, max_electrical_power=4.0)
     opt = HeatPumpOptimizer(ThermalModel(params), OptimizationConfig(horizon_hours=6, time_step_minutes=15))
     n = 24
@@ -17289,57 +17287,8 @@ def _r12_carries_phys_act_ledger_pins() -> dict[str, bool]:
         score, plan, _ = opt_mod._best_runs(opt, None, scope, np.vstack([e0, e1]), None, 5, None)
     best_runs_ok = (len(seen) == 2 and score == 1.0 and abs(float(np.mean(plan)) - 3.0) < 1e-9)
 
-    # 2. legionella._direct_slab_combi, raise_unreachable_issue, and _retry_hours boundaries.
-    p_dsc = ThermalParameters(
-        dhw_enabled=True, dhw_combi_tank_enabled=True, buffer_tank_volume=300.0, mixing_valve_mode="manual",
-        two_zone_enabled=True, topology_layout_override="valve_upper_direct_slab",
-        dhw_legionella_interval_days=7,
-    )
-    p_nocombi = ThermalParameters(
-        dhw_enabled=True, dhw_combi_tank_enabled=False, buffer_tank_volume=300.0, mixing_valve_mode="manual",
-        two_zone_enabled=True, topology_layout_override="valve_upper_direct_slab",
-        dhw_legionella_interval_days=7,
-    )
-    p_noslab = ThermalParameters(
-        dhw_enabled=True, dhw_combi_tank_enabled=True, buffer_tank_volume=300.0, mixing_valve_mode="manual",
-        two_zone_enabled=True, topology_layout_override="single_tank_valve",
-        dhw_legionella_interval_days=7,
-    )
-    h1, h2, h3 = FakeHass(), FakeHass(), FakeHass()
-    cfg_probe = {"dhw_temp_entity": "sensor.dhw_tank"}
-    _sw = lambda: leg_mod.DisinfectionSwitch({}, lambda *a, **k: None, lambda e: None)
-    g_dsc = leg_mod.LegionellaGuard(h1, "gp_dsc", lambda: p_dsc, cfg_probe, action=lambda: {}, disinfect=_sw(), dhw_blocked=lambda: False)
-    g_nc = leg_mod.LegionellaGuard(h2, "gp_nc", lambda: p_nocombi, cfg_probe, action=lambda: {}, disinfect=_sw(), dhw_blocked=lambda: False)
-    g_ns = leg_mod.LegionellaGuard(h3, "gp_ns", lambda: p_noslab, cfg_probe, action=lambda: {}, disinfect=_sw(), dhw_blocked=lambda: False)
-
-    g_dsc.raise_unreachable_issue(51.0, 60.0, "stopped")
-    k_dsc_stop = [i[2]["translation_key"] for i in h1.issues if i[1] == "dhw_legionella_unreachable"][-1]
-    g_dsc.raise_unreachable_issue(51.0, 60.0, "programme_off")
-    k_dsc_poff = [i[2]["translation_key"] for i in h1.issues if i[1] == "dhw_legionella_unreachable"][-1]
-    g_dsc.raise_unreachable_issue(51.0, 60.0, "unshown")
-    k_dsc_unsh = [i[2]["translation_key"] for i in h1.issues if i[1] == "dhw_legionella_unreachable"][-1]
-    g_nc.raise_unreachable_issue(51.0, 60.0, "stopped")
-    k_nc_stop = [i[2]["translation_key"] for i in h2.issues if i[1] == "dhw_legionella_unreachable"][-1]
-    g_ns.raise_unreachable_issue(51.0, 60.0, "stopped")
-    k_ns_stop = [i[2]["translation_key"] for i in h3.issues if i[1] == "dhw_legionella_unreachable"][-1]
-
-    leg_ok = (
-        leg_mod._direct_slab_combi(p_dsc) is True
-        and leg_mod._direct_slab_combi(p_nocombi) is False
-        and leg_mod._direct_slab_combi(p_noslab) is False
-        and k_dsc_stop == "dhw_legionella_unreachable_combi_direct_slab"
-        and k_dsc_poff == "dhw_legionella_unreachable_programme_off"
-        and k_dsc_unsh == "dhw_legionella_unreachable"
-        and k_nc_stop == "dhw_legionella_unreachable_stopped"
-        and k_ns_stop == "dhw_legionella_unreachable_stopped"
-        and g_dsc._retry_hours() == 168.0
-        and g_nc._retry_hours() == leg_mod.DHW_LEGIONELLA_RETRY_HOURS
-        and g_ns._retry_hours() == leg_mod.DHW_LEGIONELLA_RETRY_HOURS
-    )
-
     return {
         "r12-carries optimizer _best_runs scores every end projection": best_runs_ok,
-        "r12-carries legionella direct_slab_combi notice and retry": leg_ok,
     }
 
 

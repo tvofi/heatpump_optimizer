@@ -3845,40 +3845,4 @@ R.check(
     f"waiting={_r12d_waiting} owned={_r12d_sw.owned} lost={_r12d_sw.lost}",
 )
 
-# R12-OWNER-DISINFECTION-CYCLE NOTE 2: direct-slab combi store unreachable 60 C disinfection.
-# Three failing direct-slab combi houses (topping out at 50.9, 52.3, 45.6 C) + one reaching-60 C null control.
-def _r12_dsc_run(house, peak_c, *, reach_60=False, pump_max_c=50.0, vol=300.0):
-    rig = _R12Rig(f"r12_dsc_{house}")
-    rig.params = _dh_replace(
-        rig.params, **{**_R12_PIPED, "buffer_tank_volume": vol}, pump_max_outlet_c=pump_max_c,
-        dhw_legionella_interval_days=7, dhw_legionella_temp=60.0,
-    )
-    rig.start(45.0)
-    if reach_60:
-        for hrs in (0.25, 0.5, 0.75, 1.0):
-            _dh_dt.freeze(_R12_T0 + timedelta(hours=hrs))
-            _asyncio.run(rig.guard.async_track(60.2))
-            rig.at(hrs, 60.2, _DH_LEG)
-    else:
-        rig.at(0.5, peak_c, _DH_LEG)
-        rig.at(1.5, peak_c, _DH_LEG)
-    found = [i[2] for i in getattr(rig.hass, "issues", []) if i[1] == "dhw_legionella_unreachable"]
-    key = found[0]["translation_key"] if found else None
-    retry_h = rig.guard._retry_hours()
-    return (rig.guard.last_cycle is not None, key, retry_h)
-
-
-_r12_dsc_h1 = _r12_dsc_run("house1_509", 50.9, vol=300.0, pump_max_c=50.0)
-_r12_dsc_h2 = _r12_dsc_run("house2_523", 52.3, vol=500.0, pump_max_c=50.0)
-_r12_dsc_h3 = _r12_dsc_run("house3_456_stall", 45.6, vol=400.0, pump_max_c=65.0)
-_r12_dsc_ok = _r12_dsc_run("house4_null_60", 60.2, reach_60=True, vol=300.0, pump_max_c=65.0)
-R.check(
-    "R12 NOTE 2 direct-slab combi: three failing houses are never credited, raise combi_direct_slab notice, and retry only after full interval; reaching 60 C null control credits and raises no notice",
-    _r12_dsc_h1 == (False, "dhw_legionella_unreachable_combi_direct_slab", 168.0)
-    and _r12_dsc_h2 == (False, "dhw_legionella_unreachable_combi_direct_slab", 168.0)
-    and _r12_dsc_h3 == (False, "dhw_legionella_unreachable_combi_direct_slab", 168.0)
-    and _r12_dsc_ok == (True, None, 168.0),
-    f"h1={_r12_dsc_h1} h2={_r12_dsc_h2} h3={_r12_dsc_h3} ok={_r12_dsc_ok}",
-)
-
 sys.exit(R.close("FEATURE CHECKS (DHW SEAM)"))
