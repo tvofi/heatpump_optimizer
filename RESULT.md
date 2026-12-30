@@ -7,7 +7,7 @@ tree=26556bb3f122c103b25a904825245144eb4ee7e7
 
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/stress.py rc=1 (769 s, logs/000.log)
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/stress.py rc=1 (765 s, logs/001.log)
-GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/finite_boundary.py: NOT RUN
+GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/finite_boundary.py rc=0 (164 s, logs/002.log)
 
     FAIL no scenario exceeds its own recorded cost by the budget factor  [light_new/winter at 60.5x its reference vs its own budget 55.0x (recorded 18.3x x 3); confirmed at median 62.8x over 3 re-solves (min 58.0x, max 65.2x)]
     ok   no scenario got dramatically cheaper without a re-record
