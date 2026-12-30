@@ -240,4 +240,4 @@ NOTE the plan names no closures, no coverage, no stress, no mutation: ask anothe
 REASON: python3 tests/structure.py rc=1: FAIL recorded_at 1c4141bbcb26 is not an ancestor of origin/main;
 REASON: self-test temp-or-machine-path rc=1: tmp_paths: 3 refused, 0 stale allow entries at HEAD, ledger lines added since 5f85c2f1743f
 REASON: self-test ci-shards rc=1: FAIL #3902: every file naming the fast job is routed in READERS, and every READERS file names it: got ([], ['tests/features.py']), want ([], [])
-VERDICT: INCOMPLETE
+VERDICT: FAIL
