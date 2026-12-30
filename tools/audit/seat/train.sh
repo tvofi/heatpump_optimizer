@@ -2,6 +2,8 @@
 # The merge-train launcher: one invocation shape for `merge_train.py batch`.
 #
 #   tools/audit/seat/train.sh --queue Q.json --repo OWNER/REPO --state-dir DIR \
+#                             (--lease FILE | --owner-session S --end-time T --sign-of-effect E) \
+#                             [--pinned-head SHA] [--live-head SHA | --head-ref REF] \
 #                             [--checkout DIR] [--min-runs N] [--mandate ID | --no-mandate] \
 #                             [--ignore-red CONTEXT]... [--no-overlap] [--no-approval-carry] \
 #                             [--no-skip-bad] [--no-free-holders] [--no-bot-prs] \
@@ -79,6 +81,30 @@ checkout_fresh() { # <checkout>: rc 0 with any NOTICE printed, else the REFUSE v
   [ -z "$f" ] || printf '%s\n' "$f" >&2
 }
 
+# Every background train launch carries a loop lease (owner session, end time, one named sign of
+# effect), checked through the one owner hooks/liveness.py before writing train.pid or launching.
+lease_check() { # <checkout>: sets lease_note or refuses via die (fail closed)
+  local guard out="" rc=0
+  local la=()
+  guard=$(dirname -- "$0")/hooks/liveness.py
+  [ -f "$guard" ] || die "no loopguard at $guard; refusing to start without lease check"
+  la=("--check-lease")
+  if [ -n "$lease_file" ]; then
+    [ -z "$owner_session" ] && [ -z "$end_time" ] && [ -z "$sign_of_effect" ] \
+      || die "pass either --lease FILE or inline --owner-session/--end-time/--sign-of-effect, not both"
+    la+=("$lease_file")
+  else
+    la+=("--name" "train" "--owner-session" "$owner_session" "--end-time" "$end_time" "--sign-of-effect" "$sign_of_effect")
+  fi
+  [ -z "$pinned_head" ] || la+=("--pinned-head" "$pinned_head")
+  [ -z "$live_head" ] || la+=("--live-head" "$live_head")
+  [ -z "$head_ref" ] || la+=("--head-ref" "$head_ref")
+  [ -z "$1" ] || la+=("--repo" "$1")
+  out=$(python3 -I "$guard" ${la[@]+"${la[@]}"} 2>&1) || rc=$?
+  [ "$rc" = 0 ] || die "$out"
+  lease_note=$out
+}
+
 selftest=0
 add_pr="" add_verdict="" add_comment="" add_prio="" add_front="" add_only="" add_flags=()
 if [ "${1:-}" = add ]; then
@@ -103,6 +129,9 @@ if [ "${1:-}" = add ]; then
   done
 fi
 queue="" repo="" checkout="" state="" minruns=1 mandate="" nomandate=""
+lease_file=${HPO_LOOP_LEASE:-} owner_session=${HPO_LOOP_OWNER:-} end_time=${HPO_LOOP_END_TIME:-}
+sign_of_effect=${HPO_LOOP_EFFECT:-} pinned_head=${HPO_LOOP_PINNED_HEAD:-}
+live_head=${HPO_LOOP_LIVE_HEAD:-} head_ref=${HPO_LOOP_HEAD_REF:-} lease_note=""
 off=" " opts=()
 ignores=()
 while [ $# -gt 0 ]; do
@@ -113,6 +142,13 @@ while [ $# -gt 0 ]; do
     --checkout) [ $# -ge 2 ] || die "--checkout needs a value"; checkout=$2; shift 2 ;;
     --min-runs) [ $# -ge 2 ] || die "--min-runs needs a value"; minruns=$2; shift 2 ;;
     --mandate) [ $# -ge 2 ] || die "--mandate needs a value"; mandate=$2; shift 2 ;;
+    --lease) [ $# -ge 2 ] || die "--lease needs a value"; lease_file=$2; shift 2 ;;
+    --owner-session) [ $# -ge 2 ] || die "--owner-session needs a value"; owner_session=$2; shift 2 ;;
+    --end-time) [ $# -ge 2 ] || die "--end-time needs a value"; end_time=$2; shift 2 ;;
+    --sign-of-effect) [ $# -ge 2 ] || die "--sign-of-effect needs a value"; sign_of_effect=$2; shift 2 ;;
+    --pinned-head) [ $# -ge 2 ] || die "--pinned-head needs a value"; pinned_head=$2; shift 2 ;;
+    --live-head) [ $# -ge 2 ] || die "--live-head needs a value"; live_head=$2; shift 2 ;;
+    --head-ref) [ $# -ge 2 ] || die "--head-ref needs a value"; head_ref=$2; shift 2 ;;
     --ignore-red) [ $# -ge 2 ] || die "--ignore-red needs a value"
       ignores+=("--ignore-red" "$2"); shift 2 ;;
     --no-mandate) nomandate=1; shift ;;
@@ -150,7 +186,8 @@ fi
 effective="${set_flags[*]:-none}"
 
 if [ "$selftest" = 1 ]; then
-  [ -n "${PR_BOUND:-}" ] || { . "$(dirname -- "$0")/pr_args.sh"; pr_bounded train bash "$0" --self-test; }  # pr_args.sh's self-test bound
+  [ -n "${PR_BOUND:-}" ] || { . "$(dirname -- "$0")/pr_args.sh" && pr_bounded train bash "$0" --self-test; echo "train.sh: REFUSE: pr_args.sh bound did not take; self-test not run" >&2; exit 2; }  # mut:trainbound
+  unset HPO_LOOP_LEASE HPO_LOOP_OWNER HPO_LOOP_END_TIME HPO_LOOP_EFFECT HPO_LOOP_PINNED_HEAD HPO_LOOP_LIVE_HEAD HPO_LOOP_HEAD_REF
   # 0. every arm runs this script from a throwaway clone of a local origin, so each launch's
   #    checkout_fresh fetches that origin, never this repository's: a branch behind main would
   #    otherwise refuse its own self-test. The copy is of "$0", so a mutant is what runs. The
@@ -158,8 +195,9 @@ if [ "$selftest" = 1 ]; then
   . "$(dirname -- "$0")/../../../tests/throwaway_git.sh" && throwaway_git_env
   if [ -z "${TRAIN_FX:-}" ]; then
     fx=$(mktemp -d)
-    throwaway_git_init "$fx/o" -q -b main && mkdir -p "$fx/o/tools/audit/seat" "$fx/o/tests" \
+    throwaway_git_init "$fx/o" -q -b main && mkdir -p "$fx/o/tools/audit/seat/hooks" "$fx/o/tests" \
       && cp "$0" "$fx/o/tools/audit/seat/train.sh" \
+      && cp "$(dirname -- "$0")/hooks/liveness.py" "$fx/o/tools/audit/seat/hooks/liveness.py" \
       && cp "$(dirname -- "$0")/pr_args.sh" "$(dirname -- "$0")/merge_train.py" "$(dirname -- "$0")/toolchain.py" "$fx/o/tools/audit/seat/" \
       && cp "$(dirname -- "$0")/../../../tests/throwaway_git.sh" "$fx/o/tests/" \
       && git -C "$fx/o" add -A && git -C "$fx/o" commit -qm fixture && git -C "$fx/o" branch toolchain/stable \
@@ -169,9 +207,13 @@ if [ "$selftest" = 1 ]; then
     rm -rf "$fx"; exit "$rc"
   fi
   fxclone() { throwaway_git_clone -q "$TRAIN_FX/o" "$1"; }  # a checkout of the fixture's origin
-  # A stub venv python3 hands toolchain.py's freshness call (checkout_fresh) to the real interpreter, so
-  # each stub records the child's argv alone.
-  tcpy="case \"\$2\" in */toolchain.py) exec $(command -v python3) \"\$@\" ;; esac"
+  # A stub venv python3 hands toolchain.py's freshness call and liveness.py's lease check to the
+  # real interpreter, so each stub records the child's argv alone.
+  tcpy="case \"\$2\" in */toolchain.py|*/liveness.py) exec $(command -v python3) \"\$@\" ;; esac"
+  st_now=$(date -u +%s)
+  st_end=$((st_now + 3600))
+  st_past=$((st_now - 60))
+  st_lease=(--owner-session st-owner --end-time "$st_end" --sign-of-effect merge-completed)
   # 1. missing required arguments refuse.
   for miss in "--repo x" "--state-dir x"; do
     if "$0" --queue /dev/null $miss >/dev/null 2>&1; then
@@ -203,7 +245,7 @@ if [ "$selftest" = 1 ]; then
   chmod +x "$st/venv-ci/bin/python3"
   : > "$st/queue.json"
   if ! HPO_STATE_DIR="$st" "$0" --queue "$st/queue.json" --repo x/r \
-      --state-dir "$st/state" --ignore-red ctx >/dev/null 2>&1; then
+      --state-dir "$st/state" ${st_lease[@]+"${st_lease[@]}"} --ignore-red ctx >/dev/null 2>&1; then
     rm -rf "$st"
     die "self-test: the stubbed --ignore-red run did not succeed"
   fi
@@ -251,7 +293,7 @@ if [ "$selftest" = 1 ]; then
   chmod +x "$st/venv-ci/bin/python3"
   : > "$st/queue.json"
   if ! HPO_STATE_DIR="$st" "$0" --queue "$st/queue.json" --repo x/r \
-      --state-dir "$st/state" --skip-bad --overlap >/dev/null 2>&1; then
+      --state-dir "$st/state" ${st_lease[@]+"${st_lease[@]}"} --skip-bad --overlap >/dev/null 2>&1; then
     rm -rf "$st"
     die "self-test: the stubbed --skip-bad/--overlap run did not succeed"
   fi
@@ -278,7 +320,7 @@ if [ "$selftest" = 1 ]; then
     > "$st/venv-ci/bin/python3"
   chmod +x "$st/venv-ci/bin/python3"
   : > "$st/queue.json"
-  HPO_STATE_DIR="$st" "$0" --queue "$st/queue.json" --repo x/r --state-dir "$st/state" \
+  HPO_STATE_DIR="$st" "$0" --queue "$st/queue.json" --repo x/r --state-dir "$st/state" ${st_lease[@]+"${st_lease[@]}"} \
     --approval-carry --bot-prs --pre-flight --free-holders --main-moved-tries 2 >/dev/null 2>&1
   top=$(git -C "$(dirname "$0")" rev-parse --show-toplevel)
   ran=$(cat "$st/cwd" 2>/dev/null)
@@ -302,7 +344,7 @@ if [ "$selftest" = 1 ]; then
     > "$st/venv-ci/bin/python3"
   chmod +x "$st/venv-ci/bin/python3"
   : > "$st/queue.json"
-  bare=$(HPO_STATE_DIR="$st" "$0" --queue "$st/queue.json" --repo x/r --state-dir "$st/state" 2>&1)
+  bare=$(HPO_STATE_DIR="$st" "$0" --queue "$st/queue.json" --repo x/r --state-dir "$st/state" ${st_lease[@]+"${st_lease[@]}"} 2>&1)
   flags=$(tr '\n' '|' < "$st/argv" 2>/dev/null)
   want="--overlap|--approval-carry|--skip-bad|--free-holders|--bot-prs|--pre-flight"
   case $flags in
@@ -315,7 +357,7 @@ if [ "$selftest" = 1 ]; then
   esac
   # 8a. --no-skip-bad removes exactly that one; the old spelling beside it is a no-op.
   : > "$st/argv"
-  HPO_STATE_DIR="$st" "$0" --queue "$st/queue.json" --repo x/r --state-dir "$st/state" \
+  HPO_STATE_DIR="$st" "$0" --queue "$st/queue.json" --repo x/r --state-dir "$st/state" ${st_lease[@]+"${st_lease[@]}"} \
     --no-skip-bad --overlap >/dev/null 2>&1
   flags=$(tr '\n' '|' < "$st/argv" 2>/dev/null)
   case $flags in
@@ -326,7 +368,7 @@ if [ "$selftest" = 1 ]; then
   #     --no-mandate turns it off; an explicit --mandate beats the file; a bad file refuses.
   echo 4242 > "$st/state/mandate"
   : > "$st/argv"
-  out=$(HPO_STATE_DIR="$st" "$0" --queue "$st/queue.json" --repo x/r --state-dir "$st/state" 2>&1)
+  out=$(HPO_STATE_DIR="$st" "$0" --queue "$st/queue.json" --repo x/r --state-dir "$st/state" ${st_lease[@]+"${st_lease[@]}"} 2>&1)
   flags=$(tr '\n' '|' < "$st/argv" 2>/dev/null)
   case $flags in
     *"|--pre-flight|--mandate|4242|") : ;;
@@ -337,18 +379,18 @@ if [ "$selftest" = 1 ]; then
     *) rm -rf "$st"; die "self-test: the mandate source was not printed: $out" ;;
   esac
   : > "$st/argv"
-  HPO_STATE_DIR="$st" "$0" --queue "$st/queue.json" --repo x/r --state-dir "$st/state" --no-mandate >/dev/null 2>&1
+  HPO_STATE_DIR="$st" "$0" --queue "$st/queue.json" --repo x/r --state-dir "$st/state" ${st_lease[@]+"${st_lease[@]}"} --no-mandate >/dev/null 2>&1
   case $(tr '\n' '|' < "$st/argv") in
     *"--mandate"*) rm -rf "$st"; die "self-test: --no-mandate still passed a mandate" ;;
   esac
   : > "$st/argv"
-  HPO_STATE_DIR="$st" "$0" --queue "$st/queue.json" --repo x/r --state-dir "$st/state" --mandate 7 >/dev/null 2>&1
+  HPO_STATE_DIR="$st" "$0" --queue "$st/queue.json" --repo x/r --state-dir "$st/state" ${st_lease[@]+"${st_lease[@]}"} --mandate 7 >/dev/null 2>&1
   case $(tr '\n' '|' < "$st/argv") in
     *"|--mandate|7|") : ;;
     *) rm -rf "$st"; die "self-test: an explicit --mandate did not win over the file" ;;
   esac
   echo "not a number" > "$st/state/mandate"
-  if HPO_STATE_DIR="$st" "$0" --queue "$st/queue.json" --repo x/r --state-dir "$st/state" >/dev/null 2>&1; then
+  if HPO_STATE_DIR="$st" "$0" --queue "$st/queue.json" --repo x/r --state-dir "$st/state" ${st_lease[@]+"${st_lease[@]}"} >/dev/null 2>&1; then
     rm -rf "$st"; die "self-test: a malformed mandate file did not refuse"
   fi
   rm -rf "$st"
@@ -360,7 +402,7 @@ if [ "$selftest" = 1 ]; then
   printf '#!/bin/bash\n%s\nexit 3\n' "$tcpy" > "$st/venv-ci/bin/python3"
   chmod +x "$st/venv-ci/bin/python3"
   : > "$st/queue.json"
-  HPO_STATE_DIR="$st" "$0" --queue "$st/queue.json" --repo x/r --state-dir "$st/state" >/dev/null 2>&1; rc=$?
+  HPO_STATE_DIR="$st" "$0" --queue "$st/queue.json" --repo x/r --state-dir "$st/state" ${st_lease[@]+"${st_lease[@]}"} >/dev/null 2>&1; rc=$?
   src=$(cat "$st/state/rc" 2>/dev/null); lrc=$(grep -o 'TRAIN_RC=[0-9]*' "$st/state/train.log" 2>/dev/null)
   rm -rf "$st"
   [ "$rc $src $lrc" = "3 3 TRAIN_RC=3" ] \
@@ -381,7 +423,7 @@ if [ "$selftest" = 1 ]; then
     printf 'import os, subprocess\nopen("%s", "a").write("%%d\\n" %% os.getpid())\nsubprocess.Popen(["bash", "%s"]).wait()\n' \
       "$st/pids" "$st/tree.sh" > "$st/C/tools/audit/seat/merge_train.py"
     : > "$st/queue.json"; : > "$st/pids"
-    HPO_STATE_DIR="$st" "$0" --queue "$st/queue.json" --repo x/r --state-dir "$st/state" --checkout "$st/C" >/dev/null 2>&1 &
+    HPO_STATE_DIR="$st" "$0" --queue "$st/queue.json" --repo x/r --state-dir "$st/state" --checkout "$st/C" ${st_lease[@]+"${st_lease[@]}"} >/dev/null 2>&1 &
     lp=$!; k=0
     while [ "$(wc -l < "$st/pids")" -lt 5 ] && [ $k -lt 200 ]; do sleep 0.05; k=$((k + 1)); done
     tn=$(wc -l < "$st/pids" | tr -d ' '); held=$(cat "$st/state/train.pid" 2>/dev/null)
@@ -412,7 +454,7 @@ if [ "$selftest" = 1 ]; then
   printf 'import os, signal, subprocess, sys, time\nopen("%s/pids", "a").write("%%d\\n" %% os.getpid())\ng = subprocess.Popen(["bash", "-c", "trap \\"echo G >> %s/marks; exit 0\\" TERM; while :; do sleep 0.1; done"])\nopen("%s/pids", "a").write("%%d\\n" %% g.pid)\ndef stop(*_):\n    time.sleep(0.5)\n    if "G" in open("%s/marks").read(): open("%s/marks", "a").write("early\\n")\n    g.terminate(); g.wait(); sys.exit(143)\nsignal.signal(signal.SIGTERM, stop)\nwhile True: time.sleep(0.1)\n' \
     "$st" "$st" "$st" "$st" "$st" > "$st/C/tools/audit/seat/merge_train.py"
   : > "$st/queue.json"; : > "$st/pids"; : > "$st/marks"
-  HPO_STATE_DIR="$st" "$0" --queue "$st/queue.json" --repo x/r --state-dir "$st/state" --checkout "$st/C" >/dev/null 2>&1 &
+  HPO_STATE_DIR="$st" "$0" --queue "$st/queue.json" --repo x/r --state-dir "$st/state" --checkout "$st/C" ${st_lease[@]+"${st_lease[@]}"} >/dev/null 2>&1 &
   lp=$!; k=0
   while [ "$(wc -l < "$st/pids")" -lt 2 ] && [ $k -lt 200 ]; do sleep 0.05; k=$((k + 1)); done
   kill -TERM "$(cat "$st/state/train.pid" 2>/dev/null)" 2>/dev/null
@@ -460,22 +502,103 @@ if [ "$selftest" = 1 ]; then
   promote() { git -C "$TRAIN_FX/o" branch -f toolchain/stable main; }
   launch() { rm -f "$st/argv"; out=$(HPO_STATE_DIR="$st" "$@" 2>&1); rc=$?; ran=$([ -s "$st/argv" ] && echo ran || echo unrun); }
   mainadds docs/zz && promote
-  launch "$0" --queue "$st/queue.json" --repo x/r --state-dir "$st/state"
+  launch "$0" --queue "$st/queue.json" --repo x/r --state-dir "$st/state" ${st_lease[@]+"${st_lease[@]}"}
   case "$rc $ran $out" in "0 ran "*STALE*) bad="docs: $rc $ran stale" ;; "0 ran "*) bad="" ;; *) bad="docs: $rc $ran $out" ;; esac
   mainadds tools/pr/zz
-  launch "$0" --queue "$st/queue.json" --repo x/r --state-dir "$st/state"
+  launch "$0" --queue "$st/queue.json" --repo x/r --state-dir "$st/state" ${st_lease[@]+"${st_lease[@]}"}
   case "$rc $ran $out" in "0 ran "*STALE*) bad="$bad|unpromoted: $rc $ran stale" ;; "0 ran "*) : ;; *) bad="$bad|unpromoted: $rc $ran $out" ;; esac
   promote
-  launch "$0" --queue "$st/queue.json" --repo x/r --state-dir "$st/state"
+  launch "$0" --queue "$st/queue.json" --repo x/r --state-dir "$st/state" ${st_lease[@]+"${st_lease[@]}"}
   case "$rc $ran $out" in "2 unrun "*"train.sh: REFUSE: STALE CHECKOUT "*" behind toolchain/stable "*" by 1 commit(s) touching tools/audit/seat tools/pr tools/audit/carry_audit.py"*) : ;; *) bad="$bad|stale: $rc $ran $out" ;; esac
   launch "$0" add 7 "$sha" --repo x/r --state-dir "$st/state"
   case "$rc $ran $out" in "2 unrun "*"REFUSE: STALE CHECKOUT"*) : ;; *) bad="$bad|add: $rc $ran $out" ;; esac
-  HPO_ALLOW_STALE_TOOLS=1 launch "$0" --queue "$st/queue.json" --repo x/r --state-dir "$st/state"
+  HPO_ALLOW_STALE_TOOLS=1 launch "$0" --queue "$st/queue.json" --repo x/r --state-dir "$st/state" ${st_lease[@]+"${st_lease[@]}"}
   case "$rc $ran $out" in "0 ran "*"train.sh: NOTICE: STALE CHECKOUT"*) : ;; *) bad="$bad|allow: $rc $ran $out" ;; esac
   rm -rf "$st"
   [ -z "$bad" ] || die "self-test: the checkout's freshness misjudged: $bad"
+  # 13. loop lease required: missing, partial (each field), and expired leases refuse rc 2
+  #     before writing train.pid or launching merge_train.py.
+  st=$(mktemp -d)
+  mkdir -p "$st/venv-ci/bin" "$st/state"
+  printf '#!/bin/bash\n%s\nfor a in "$@"; do printf "%%s\\n" "$a" >> "%s/argv"; done\nexit 0\n' "$tcpy" "$st" \
+    > "$st/venv-ci/bin/python3"
+  chmod +x "$st/venv-ci/bin/python3"
+  : > "$st/queue.json"
+  bad=""
+  for spec in \
+    "none|" \
+    "no-owner|--end-time|$st_end|--sign-of-effect|merge-completed" \
+    "no-end|--owner-session|s|--sign-of-effect|merge-completed" \
+    "no-effect|--owner-session|s|--end-time|$st_end" \
+    "expired|--owner-session|s|--end-time|$st_past|--sign-of-effect|merge-completed"; do
+    tag=${spec%%|*}; rest=${spec#*|}
+    rm -f "$st/argv" "$st/state/train.pid"
+    if [ -n "$rest" ]; then
+      IFS='|' read -r -a lopts <<< "$rest"
+      out=$(HPO_STATE_DIR="$st" "$0" --queue "$st/queue.json" --repo x/r --state-dir "$st/state" ${lopts[@]+"${lopts[@]}"} 2>&1); rc=$?
+    else
+      out=$(HPO_STATE_DIR="$st" "$0" --queue "$st/queue.json" --repo x/r --state-dir "$st/state" 2>&1); rc=$?
+    fi
+    if [ "$rc" != 2 ] || [ -s "$st/argv" ] || [ -f "$st/state/train.pid" ]; then
+      bad="$bad|$tag: rc=$rc ran=$([ -s "$st/argv" ] && echo y || echo n) pid=$([ -f "$st/state/train.pid" ] && echo y || echo n)"
+    fi
+  done
+  # 14. moved head refuses rc 2 (both inline --live-head and --head-ref against a moved repo ref).
+  old_h=$(printf '1%.0s' $(seq 40)); new_h=$(printf '2%.0s' $(seq 40))
+  rm -f "$st/argv" "$st/state/train.pid"
+  out=$(HPO_STATE_DIR="$st" "$0" --queue "$st/queue.json" --repo x/r --state-dir "$st/state" ${st_lease[@]+"${st_lease[@]}"} \
+    --pinned-head "$old_h" --live-head "$new_h" 2>&1); rc=$?
+  case "$rc:$out:$([ -s "$st/argv" ] && echo y || echo n):$([ -f "$st/state/train.pid" ] && echo y || echo n)" in
+    2:*"head moved"*:n:n) : ;;
+    *) bad="$bad|moved-inline: rc=$rc out=$out" ;;
+  esac
+  # 15. valid --lease FILE (including a watcher silent for 24h) starts rc 0 and logs LEASE OK.
+  fxclone "$st/C"
+  cur_h=$(git -C "$st/C" rev-parse HEAD)
+  touch -t 202001010000 "$st/quiet.log" 2>/dev/null || :
+  printf '{"name":"quiet-train","owner_session":"orch-s13","end_time":%s,"sign_of_effect":"merge-completed","log":"%s/quiet.log","pinned_head":"%s","head_ref":"refs/heads/main"}\n' \
+    "$st_end" "$st" "$cur_h" > "$st/lease.json"
+  rm -f "$st/argv" "$st/state/train.pid"
+  out=$(HPO_STATE_DIR="$st" "$0" --queue "$st/queue.json" --repo x/r --state-dir "$st/state" --checkout "$st/C" --lease "$st/lease.json" 2>&1); rc=$?
+  case "$rc:$out:$([ -s "$st/argv" ] && echo y || echo n)" in
+    0:*"LEASE OK quiet-train"*:y) : ;;
+    *) bad="$bad|valid-lease: rc=$rc out=$out" ;;
+  esac
+  # Moved head via --head-ref against the fixture checkout refuses rc 2.
+  printf '{"name":"moved-train","owner_session":"orch-s13","end_time":%s,"sign_of_effect":"merge-completed","pinned_head":"%s","head_ref":"refs/heads/main"}\n' \
+    "$st_end" "$old_h" > "$st/moved.json"
+  rm -f "$st/argv" "$st/state/train.pid"
+  out=$(HPO_STATE_DIR="$st" "$0" --queue "$st/queue.json" --repo x/r --state-dir "$st/state" --checkout "$st/C" --lease "$st/moved.json" 2>&1); rc=$?
+  case "$rc:$out:$([ -s "$st/argv" ] && echo y || echo n):$([ -f "$st/state/train.pid" ] && echo y || echo n)" in
+    2:*"head moved"*:n:n) : ;;
+    *) bad="$bad|moved-ref: rc=$rc out=$out" ;;
+  esac
+  rm -rf "$st"
+  [ -z "$bad" ] || die "self-test: loop lease guard failed: $bad"
+  # 16. self-test bound fails closed: missing pr_args.sh or invalid PR_SELFTEST_SECONDS (0, abc)
+  #     refuses rc 2 and never runs the self-test body unbounded.
+  st=$(mktemp -d)
+  mkdir -p "$st/no-bound/tools/audit/seat/hooks" "$st/bad-lim/tools/audit/seat/hooks"
+  for d in no-bound bad-lim; do
+    cp "$0" "$st/$d/tools/audit/seat/train.sh"
+    cp "$(dirname -- "$0")/merge_train.py" "$(dirname -- "$0")/toolchain.py" "$st/$d/tools/audit/seat/"
+    cp "$(dirname -- "$0")/hooks/liveness.py" "$st/$d/tools/audit/seat/hooks/liveness.py"
+    awk -v m="$st/$d/ran" '{print} /^  # 0\. every arm runs/ {print "  : > \"" m "\"; exit 99"}' \
+      "$st/$d/tools/audit/seat/train.sh" > "$st/$d/tools/audit/seat/train.sh.new"
+    mv "$st/$d/tools/audit/seat/train.sh.new" "$st/$d/tools/audit/seat/train.sh"
+  done
+  cp "$(dirname -- "$0")/pr_args.sh" "$st/bad-lim/tools/audit/seat/pr_args.sh"
+  bad=""
+  env -u PR_BOUND bash "$st/no-bound/tools/audit/seat/train.sh" --self-test >/dev/null 2>&1; rc=$?
+  [ "$rc" = 2 ] && [ ! -e "$st/no-bound/ran" ] || bad="no-pr-args: rc=$rc ran=$([ -e "$st/no-bound/ran" ] && echo y || echo n)"
+  for lim in 0 abc; do
+    env -u PR_BOUND PR_SELFTEST_SECONDS="$lim" bash "$st/bad-lim/tools/audit/seat/train.sh" --self-test >/dev/null 2>&1; rc=$?
+    [ "$rc" = 2 ] && [ ! -e "$st/bad-lim/ran" ] || bad="$bad|lim=$lim: rc=$rc ran=$([ -e "$st/bad-lim/ran" ] && echo y || echo n)"
+  done
+  rm -rf "$st"
+  [ -z "$bad" ] || die "self-test: pr_bounded fail-closed check failed: $bad"
   echo "train.sh self-test: effective set of a bare launch: $want"
-  echo "train.sh self-test: ok (5 refusals shown, root and options reach the child, a bare launch runs the six-flag recommended set, --no-<flag> and the mandate file switch it, the child's exit is the train's, a stop reaps the tree, merge_train.py first, add takes no pidfile, a checkout behind the promoted toolchain/stable under the seat paths refuses)"
+  echo "train.sh self-test: ok (5 refusals shown, root and options reach the child, a bare launch runs the six-flag recommended set, --no-<flag> and the mandate file switch it, the child's exit is the train's, a stop reaps the tree, merge_train.py first, add takes no pidfile, a checkout behind the promoted toolchain/stable under the seat paths refuses, missing/partial/expired leases and moved heads refuse before pidfile/launch, valid quiet lease launches, self-test bound fails closed)"
   exit 0
 fi
 
@@ -503,25 +626,6 @@ fi
 [ -n "$state" ] || usage
 [ -f "$queue" ] || die "queue file not found: $queue"
 
-mkdir -p "$state" || die "cannot create state dir $state"
-pidfile=$state/train.pid
-if [ -f "$pidfile" ]; then
-  held=$(cat "$pidfile" 2>/dev/null || true)
-  [ -n "$held" ] && kill -0 "$held" 2>/dev/null &&
-    die "a live train holds $pidfile (pid $held); one train per state dir"
-  echo "train.sh: stale pidfile ($held), taking over" >&2
-fi
-echo $$ > "$pidfile"
-# A stopped train ends its whole tree, and frees the state dir only after
-# that (R10-PUSHER-REAP). pr_args.sh's EXIT trap runs when TERM, INT or HUP end this
-# shell, TERMs merge_train.py first as the lead. Its own stop TERMs the tool it
-# runs and releases the train's hold. The trap then reaps whatever is left, and only
-# then removes the pidfile. A bare `rm` trap removed it at once, while the
-# child, which no signal reached, went on pushing.
-. "$(dirname -- "$0")/pr_args.sh"
-PR_AFTER_REAP='rm -f "$pidfile"'
-pr_exit_trap
-
 # The pinned seat interpreter first: the checks merge_train drives through
 # prepr and no-copies need the repo's 3.14, not an ambient 3.11. There is no
 # ambient fallback: this launcher exists to keep the train off the ambient
@@ -541,10 +645,32 @@ if [ -z "$checkout" ]; then
   checkout=$(git -C "$(dirname "$0")" rev-parse --show-toplevel) || die "no repository around $0; pass --checkout"
 fi
 [ -d "$checkout" ] || die "checkout directory not found: $checkout"
+
+mkdir -p "$state" || die "cannot create state dir $state"
+pidfile=$state/train.pid
+if [ -f "$pidfile" ]; then
+  held=$(cat "$pidfile" 2>/dev/null || true)
+  [ -n "$held" ] && kill -0 "$held" 2>/dev/null &&
+    die "a live train holds $pidfile (pid $held); one train per state dir"
+  echo "train.sh: stale pidfile ($held), taking over" >&2
+fi
+lease_check "$checkout"
+echo $$ > "$pidfile"
+# A stopped train ends its whole tree, and frees the state dir only after
+# that (R10-PUSHER-REAP). pr_args.sh's EXIT trap runs when TERM, INT or HUP end this
+# shell, TERMs merge_train.py first as the lead. Its own stop TERMs the tool it
+# runs and releases the train's hold. The trap then reaps whatever is left, and only
+# then removes the pidfile. A bare `rm` trap removed it at once, while the
+# child, which no signal reached, went on pushing.
+. "$(dirname -- "$0")/pr_args.sh"
+PR_AFTER_REAP='rm -f "$pidfile"'
+pr_exit_trap
+
 checkout_fresh "$checkout"
 
 log=$state/train.log
 echo "train.sh: queue=$queue repo=$repo state=$state pid=$$ start=$(date -u +%FT%TZ)" >> "$log"
+echo "train.sh: $lease_note" | tee -a "$log"
 echo "train.sh: set: $effective" | tee -a "$log"
 echo "mandate: $mandate_note" | tee -a "$log"
 (

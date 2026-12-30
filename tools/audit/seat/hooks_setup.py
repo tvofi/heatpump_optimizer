@@ -34,6 +34,7 @@ from __future__ import annotations
 import json
 import os
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -42,12 +43,43 @@ from pathlib import Path
 
 SEAT = Path(__file__).resolve().parent
 ROOT = SEAT.parents[2]
+HOOK_TIMEOUT_S = 30
+MUTANT_TIMEOUT_S = 120
 HOOKS = [  # (id, script, events)
     ("liveness", "liveness.py", ("SessionStart", "PostCompact", "UserPromptSubmit")),
     ("seat-interpreter", "seat_interpreter.py", ("SessionStart",)),
     ("git-identity", "git_identity.py", ("SessionStart",)),
 ]
 PROJECT_GUARD = ("pre-bash guard", ".claude/hooks/pre-bash.sh", "HPO_PRE_BASH_GUARD_PY")
+
+
+def _run_pg(cmd: list[str], *, timeout: float, env: dict | None = None,
+            input: str | None = None, cwd: Path | str | None = None) -> subprocess.CompletedProcess:
+    """Run cmd in its own session/process group; kill the whole group on timeout (rc 124)."""
+    proc = subprocess.Popen(
+        cmd,
+        stdin=subprocess.PIPE if input is not None else subprocess.DEVNULL,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+        env=env,
+        cwd=cwd,
+        start_new_session=True,
+    )
+    try:
+        out, err = proc.communicate(input=input, timeout=timeout)
+        return subprocess.CompletedProcess(cmd, proc.returncode, out, err)
+    except subprocess.TimeoutExpired:
+        try:
+            os.killpg(proc.pid, signal.SIGKILL)  # kill whole process group
+        except OSError:
+            pass
+        try:
+            out, err = proc.communicate(timeout=2)
+        except subprocess.TimeoutExpired:
+            out, err = "", ""
+        msg = f"\nhooks_setup: BOUND: passed {timeout} s, process group ended\n"
+        return subprocess.CompletedProcess(cmd, 124, out or "", (err or "") + msg)
 
 
 def expected(script: str, root: Path = ROOT) -> str:
@@ -182,10 +214,10 @@ def _run_hook(script: str, state: Path, payload: dict | None = None, *, env: dic
     """The hook's stdout, plus an `EXIT <rc>` line when it exits non-zero (a hook must not)."""
     tr = state.parent / "transcript.jsonl"
     payload = dict({"hook_event_name": "SessionStart", "transcript_path": str(tr)}, **(payload or {}))
-    r = subprocess.run([sys.executable, "-I", str(seat / "hooks" / script),
-                        *(["--state", str(state)] if args is None else args)],
-                       input=json.dumps(payload), env=dict(os.environ, **(env or {})),
-                       capture_output=True, text=True)
+    r = _run_pg([sys.executable, "-I", str(seat / "hooks" / script),
+                 *(["--state", str(state)] if args is None else args)],
+                timeout=HOOK_TIMEOUT_S,
+                input=json.dumps(payload), env=dict(os.environ, **(env or {})))
     return r.stdout + (f"EXIT {r.returncode}\n" if r.returncode else "")
 
 
@@ -444,10 +476,10 @@ def cases() -> dict[str, bool]:
         # beatd run, executed: the floor refusal and the recorded launch the restart above replays
         bst, jobs = tmp / "beatd-run", tmp / "empty-jobs.json"
         jobs.write_text(json.dumps({"version": 1, "jobs": []}))
-        drive = lambda floor, *extra, env=None: subprocess.run(  # noqa: E731
+        drive = lambda floor, *extra, env=None: _run_pg(  # noqa: E731
             [sys.executable, "-I", "-c", "import sys; sys.path.insert(0, sys.argv[1]); import beatd; beatd.FLOOR = %r; "
              "sys.exit(beatd.main(['run', '--state', sys.argv[2], '--jobs', sys.argv[3], '--once', *sys.argv[4:]]))" % (floor,),
-             str(SEAT), str(bst), str(jobs), *extra], capture_output=True, text=True, cwd=tmp, timeout=60,
+             str(SEAT), str(bst), str(jobs), *extra], cwd=tmp, timeout=60,
             env={**os.environ, **(env or {})})
         r = drive((99, 0))
         res["beatd: run under an interpreter older than the floor is refused naming it, and starts nothing"] = (
@@ -458,6 +490,80 @@ def cases() -> dict[str, bool]:
         res["beatd: run at the floor starts, and records its cwd, argv and HPO_* environment (null control for the refusal)"] = (
             r.returncode == 0 and "REFUSE" not in r.stderr and rec.get("cwd") == str(tmp) and rec.get("argv", [None])[0] == sys.executable
             and rec.get("env", {}).get("HPO_X") == "kept" and "NOT_HPO" not in rec.get("env", {}))
+        # loop leases via liveness.py: relay and 24h-silent watcher stay quiet; moved head emits END loop
+        import fcntl
+        sl, fdl = _fixture_state(tmp / "leases-check")
+        try:
+            (sl / "leases").mkdir()
+            fut = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() + 3600))
+            wlog = sl / "watcher.log"
+            wlog.write_text("started\n")
+            old = time.time() - 86400
+            os.utime(wlog, (old, old))
+            (sl / "leases" / "relay.json").write_text(json.dumps({
+                "name": "cloud-relay", "owner_session": "orch-s13",
+                "end_time": fut, "sign_of_effect": "cloud-relay.log",
+            }))
+            (sl / "leases" / "watcher.json").write_text(json.dumps({
+                "name": "quiet-watcher", "owner_session": "orch-s13",
+                "end_time": fut, "sign_of_effect": "pr-alert",
+                "log": str(wlog), "last_write_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(old)),
+            }))
+            ok_out = _run_hook("liveness.py", sl)
+            res["lease: healthy relay and 24h-silent watcher emit no END/REFUSE"] = (
+                "END loop" not in ok_out and "REFUSE loop" not in ok_out)
+            (sl / "leases" / "moved.json").write_text(json.dumps({
+                "name": "pr-waiter", "owner_session": "orch-s13",
+                "end_time": fut, "sign_of_effect": "pr-head-settled",
+                "pinned_head": "1" * 40, "live_head": "2" * 40,
+            }))
+            res["lease: moved head emits END loop"] = "END loop pr-waiter: head moved" in _run_hook("liveness.py", sl)
+        finally:
+            os.close(fdl)
+        # _run_pg kills a hanging self-test's whole process group (SIGTERM-ignoring grandchild holding flock)
+        pg_lock, pg_pids = tmp / "pg.lock", tmp / "pg.pids"
+        grand = tmp / "pg_grand.py"
+        grand.write_text(
+            "import fcntl, os, signal, sys, time\n"
+            "signal.signal(signal.SIGTERM, signal.SIG_IGN)\n"
+            "f = open(sys.argv[1], 'a'); fcntl.flock(f, fcntl.LOCK_EX)\n"
+            "open(sys.argv[2], 'a').write(f'{os.getpid()}\\n'); time.sleep(20)\n"
+        )
+        parent = tmp / "pg_parent.py"
+        parent.write_text(
+            "import os, signal, subprocess, sys, time\n"
+            "signal.signal(signal.SIGTERM, signal.SIG_IGN)\n"
+            f"subprocess.Popen([sys.executable, '-I', {str(grand)!r}, sys.argv[1], sys.argv[2]])\n"
+            "open(sys.argv[2], 'a').write(f'{os.getpid()}\\n'); time.sleep(20)\n"
+        )
+        try:
+            r_pg = _run_pg([sys.executable, "-I", str(parent), str(pg_lock), str(pg_pids)], timeout=1.5)
+            pg_free = False
+            for _ in range(20):
+                lfd = os.open(pg_lock, os.O_RDWR | os.O_CREAT, 0o600)
+                try:
+                    fcntl.flock(lfd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    fcntl.flock(lfd, fcntl.LOCK_UN)
+                    pg_free = True
+                    break
+                except BlockingIOError:
+                    time.sleep(0.05)
+                finally:
+                    os.close(lfd)
+            saw_both = pg_pids.is_file() and len(pg_pids.read_text().split()) >= 2
+            res["_run_pg: hanging child + SIGTERM-ignoring grandchild are killed whole (rc 124, lock free)"] = (
+                r_pg.returncode == 124 and "BOUND:" in r_pg.stderr and saw_both and pg_free)
+            r_fast = _run_pg([sys.executable, "-I", "-c", "print('fast-ok')"], timeout=10)
+            res["_run_pg: null control, fast child passes rc 0"] = (
+                r_fast.returncode == 0 and r_fast.stdout.strip() == "fast-ok")
+        finally:
+            if pg_pids.is_file():
+                for pid_s in pg_pids.read_text().splitlines():
+                    if pid_s.strip().isdigit():
+                        try:
+                            os.kill(int(pid_s.strip()), signal.SIGKILL)
+                        except OSError:
+                            pass
         for f in (fd, fd2, fd3):
             os.close(f)
         res["check reports the project guard missing in a tree without it"] = guard_missing
@@ -466,8 +572,8 @@ def cases() -> dict[str, bool]:
             cmd_install(deep) == 0 and check(load(deep))[0] == 0 and cmd_install(deep) == 0)
         bad = tmp / "list.json"
         bad.write_text("[]\n")
-        cli = lambda *a: subprocess.run([sys.executable, "-I", str(SEAT / "hooks_setup.py"), *a],  # noqa: E731
-                                        capture_output=True, text=True)
+        cli = lambda *a: _run_pg([sys.executable, "-I", str(SEAT / "hooks_setup.py"), *a],  # noqa: E731
+                                 timeout=HOOK_TIMEOUT_S)
         res["the command line: --check, --install, a non-object file refused, no mode"] = (
             cli("--check", "--settings", str(deep)).returncode == 0
             and cli("--install", "--settings", str(tmp / "cli" / "s.json")).returncode == 0
@@ -505,6 +611,9 @@ MUTANTS = [  # (label, old text, new text): each must turn at least one case red
     ("the rules are read by change", "FULL = (\".claude/rules/\",)\nBY_CHANGE = (", "FULL = ()\nBY_CHANGE = (\".claude/rules/\", "),
     ("a missing core file still writes a corpus", "        if t is None:\n            return None\n        body +=", "        if t is None:\n            continue\n        body +="),
     ("the prompt arm never re-raises the proof", "        if (state / \"compact-owed\").exists():", "        if False:"),
+    ("liveness ignores a moved head lease", "        if not _heads_match(pinned, live):", "        if False:"),
+    ("_run_pg kills only the parent on timeout", "            os.killpg(proc.pid, signal.SIGKILL)  # kill whole process group\n",
+     "            proc.kill()\n"),
     ("beatd run never refuses an interpreter under the floor", "    if sys.version_info < FLOOR:\n", "    if False:\n"),
     ("beatd run records no launch", "(d / \"launch.json\").write_text(", "(d / \"launch.jsonX\").write_text("),
     ("seat-interpreter never reports", "    if r.returncode == 0:\n        return []\n", "    if True:\n        return []\n"),
@@ -537,8 +646,8 @@ def self_test(run_mutants: bool = True) -> int:
                     print(f"  FAIL mutant '{label}': its target text is gone")
                     fails.append(label)
                     continue
-                r = subprocess.run([sys.executable, "-I", str(tgt / "tools/audit/seat/hooks_setup.py"), "--self-test"],
-                                   capture_output=True, text=True, env=dict(os.environ, HPO_HOOKS_MUTANT="1"))
+                r = _run_pg([sys.executable, "-I", str(tgt / "tools/audit/seat/hooks_setup.py"), "--self-test"],
+                            timeout=MUTANT_TIMEOUT_S, env=dict(os.environ, HPO_HOOKS_MUTANT="1"))
                 n += 1
                 if (r.returncode == 0) != (old is None):
                     print(f"  FAIL mutant '{label}' " + ("is red: " + " | ".join(

@@ -19,10 +19,15 @@
   scratch drivers this replaces duplicated the invocation, and one session's
   copy ran prepr under the wrong interpreter and refused a clean branch.
   Refusal: a live pidfile (take over only by removing it after checking the
-  pid is dead). `--self-test` drives the five refusals and the child argv
-  shape offline (missing required arg, live pidfile, unknown argument, the
-  `--ignore-red` argv shape, the absent-venv refusal), the child's cwd on a
-  launch without `--checkout`, and a bare launch's argv carrying no flag.
+  pid is dead), and a missing, invalid, expired or moved-head loop lease
+  (`--lease FILE` or `--owner-session`, `--end-time` and `--sign-of-effect`,
+  with optional `--pinned-head` and `--live-head`/`--head-ref`, or the matching
+  `HPO_LOOP_*` variables, validated by `hooks/liveness.py --check-lease` before
+  any pidfile or child launch; silence alone never refuses). `--self-test` fails
+  closed if `pr_args.sh`'s `pr_bounded` does not take, and drives the refusals
+  (including missing/partial/expired lease and moved head), the valid-lease
+  launch, the child argv shape offline, the child's cwd on a launch without
+  `--checkout`, and a bare launch's argv carrying no flag.
   `train.sh add <pr> <verdict> --repo R --state-dir D [--verdict-comment ID]
   [--front] [flags]` loads one pull request into that state dir's live train (its next
   batch; `--front`, merge_train.py `add --front`'s, first in it) or, with none live, starts one with those flags over every ready

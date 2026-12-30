@@ -400,12 +400,32 @@ pr_wait() { # <pid> <log>: wait for the asynchronous pusher -- a stop signal int
 # pusher's tree, which shares its group with its caller). A self-test re-execs
 # itself through it once (PR_BOUND guards the second entry), so `--self-test`
 # keeps its name; a bound that ends one prints `<name>: BOUND: ...` and exits 124.
-PR_BOUND_PY='import os, select, signal, sys, time
-lim, name, cmd = float(sys.argv[1]), sys.argv[2], sys.argv[3:]
+PR_BOUND_PY='import math, os, select, signal, sys, time
+name, cmd = sys.argv[2], sys.argv[3:]
+try: lim = float(sys.argv[1])
+except ValueError: lim = 0.0
+if not math.isfinite(lim) or lim <= 0:
+  sys.stderr.write("%s: BOUND: REFUSE: invalid timeout %r (need finite seconds > 0)\n" % (name, sys.argv[1]))
+  sys.exit(2)
 def members(sid):  # live pids of the session; a zombie is no member, it holds nothing
   if not os.path.isdir("/proc"):
     import subprocess
-    return [int(x) for x in subprocess.run(["pgrep", "-s", str(sid)], capture_output=True, text=True).stdout.split()]
+    try:
+      r = subprocess.run(["pgrep", "-s", str(sid)], capture_output=True, text=True)
+      if r.returncode in (0, 1):
+        return [int(x) for x in r.stdout.split() if x.isdigit()]
+    except OSError:
+      pass
+    try:
+      r = subprocess.run(["ps", "-axo", "pid=,pgid=,stat="], capture_output=True, text=True)
+      out = []
+      for ln in r.stdout.splitlines():
+        f = ln.split()
+        if len(f) >= 3 and f[0].isdigit() and f[1].isdigit() and int(f[1]) == sid and not f[2].startswith("Z"):
+          out.append(int(f[0]))
+      return out
+    except OSError:
+      return []
   out = []
   for d in os.listdir("/proc"):
     try:
@@ -413,21 +433,30 @@ def members(sid):  # live pids of the session; a zombie is no member, it holds n
       if int(st[3]) == sid and st[0] != "Z": out.append(int(d))
     except (OSError, IndexError, ValueError): pass
   return out
-def end(sid):  # KILL the whole session, by pid, in rounds, for a child forked mid-sweep: how many
+def end(sid):  # KILL the whole session and process group, in rounds, for a child forked mid-sweep: how many
   n = 0
   for _ in range(20):
     ps = members(sid)
-    if not ps: break
+    if not ps:
+      try: os.killpg(sid, signal.SIGKILL)
+      except OSError: pass
+      break
     for p in ps:
       try: os.kill(p, signal.SIGKILL); n += 1
       except OSError: pass
+    try: os.killpg(sid, signal.SIGKILL)
+    except OSError: pass
     time.sleep(0.05)
   return n
 r, w = os.pipe(); tr, tw = os.pipe()  # the supervisor alive, to the watchdog; the deadline passed, back
 kid = os.fork()
 if kid == 0:
   for f in (r, w, tr, tw): os.close(f)
-  os.setsid(); os.environ["PR_BOUND"] = "1"; os.execvp(cmd[0], cmd)
+  os.setsid(); os.environ["PR_BOUND"] = "1"
+  try: os.execvp(cmd[0], cmd)
+  except OSError as exc:
+    sys.stderr.write("%s: BOUND: exec %r failed: %s\n" % (name, cmd[0], exc))
+    os._exit(127)
 dog = os.fork()
 if dog == 0:  # outside the session: at the deadline, or at EOF once the supervisor is gone, a SIGKILLed one too
   os.close(w); os.close(tr)
@@ -2409,6 +2438,22 @@ print(n)' "$1"
   else
     echo "  skip pr_bounded: the group-KILL arm counts a session through /proc, which this host lacks"
   fi
+  # Invalid/non-positive PR_SELFTEST_SECONDS refuses rc 2 without running the child.
+  for badlim in 0 -1 abc nan; do
+    rm -f "$t/badlim.ran" "$t/badlim.err"
+    PR_SELFTEST_SECONDS=$badlim bash -c 'p=$1; shift; . "$p"; pr_bounded bt touch "$@"' bnd "$m/tools/audit/seat/pr_args.sh" "$t/badlim.ran" 2> "$t/badlim.err"
+    brc=$?
+    ck "pr_bounded: invalid PR_SELFTEST_SECONDS=$badlim refuses rc 2 without running child" \
+       "$( [ "$brc" = 2 ] && [ ! -e "$t/badlim.ran" ] && grep -qF 'bt: BOUND: REFUSE: invalid timeout' "$t/badlim.err" && echo 0 || echo 1 )"
+  done
+  # A self-test that hangs with a SIGTERM-ignoring parent and grandchild holding a lock is killed whole at the deadline.
+  rm -f "$t/bl" "$t/bm" "$t/berr"
+  PR_SELFTEST_SECONDS=1 bash -c 'p=$1; shift; . "$p"; pr_bounded bt bash "$@"' bnd "$m/tools/audit/seat/pr_args.sh" \
+    -c 'trap "" TERM; python3 -I -c "import fcntl, os, signal, sys, time; signal.signal(signal.SIGTERM, signal.SIG_IGN); f = open(sys.argv[1], \"a\"); fcntl.flock(f, fcntl.LOCK_EX); open(sys.argv[2], \"w\").write(\"%d\\n\" % os.getpid()); time.sleep(20)" "$1" "$2" & k=0; while [ ! -s "$2" ] && [ $k -lt 400 ]; do sleep 0.05; k=$((k + 1)); done; sleep 20' \
+    _ "$t/bl" "$t/bm" 2> "$t/berr"
+  brc=$?; lockstate "$t/bl" > "$t/bstate"; bndend
+  ck "pr_bounded: hanging parent + SIGTERM-ignoring child holding flock are killed whole at deadline (rc 124, lock free)" \
+     "$( [ "$brc" = 124 ] && [ -s "$t/bm" ] && [ "$(cat "$t/bstate")" = free ] && grep -qF 'bt: BOUND: the self-test passed 1 s' "$t/berr" && echo 0 || echo 1 )"
   # A `# mut:` line is a whole statement: `copyin` deletes one line. So a predicate continued from
   # the line above leaves that line running on into the next (round 2's first mut:fggc did, and its
   # arm read the broken copy as a pass). mutshape <files...>: exit 1 naming each such line.
