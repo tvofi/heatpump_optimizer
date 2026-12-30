@@ -1,5 +1,5 @@
 Fix review: changes needed 6714408ab1130e389cd39c3db30268efe2f6d3bf
-STATUS: complete but for one run (entities.py on the joined tree, see the table)
+STATUS: complete
 
 L1 part B at 6714408ab1130e389cd39c3db30268efe2f6d3bf against base a5b4956115a9a399e00bf0a157b2f22779569653.
 Answer to the decision: not as it stands. By itself the branch is green. What stops it is one untrue text, which the late repairs already hold in its true form at the same lines, and a join that turns the structure ratchet red. Both repairs are small.
@@ -64,6 +64,14 @@ Carry: R12-LEDGERED-SURVIVORS
 In `_r12_carries_phys_act_ledger_pins`. Layout only.
 Carry: dismissed: layout only, no effect on the check
 
+### 8. NOTE, for the other two branches. The joined tree is red on five checks of tests/entities.py, none from this branch
+This branch touches none of the files the checks name; the source is read from those files, the other branches were not run alone.
+- From fe8fa4f60f: tests/README.md says 54 stress combinations, the sweep has 55; thermal_learning.py:383 and 385 decide `channel_active_kw` outside its owner, and one disposition is stale; seven marks for `series_lift` and `_step_series_lift` in valve_store.py name mutants that no longer exist.
+- From 65093fe1b9: wood_fuel.py:404 in `wood_slots_to_kw` counts elapsed seconds outside its owner.
+- The fifth, the null control of the owner rules, is red because of those two owner findings.
+Smallest repair: in those branches, before the join. As they stand, M2 is red with or without this branch.
+Carry: R12-LEDGERED-SURVIVORS
+
 ## The seven questions
 
 1. **Part A gone?** Yes. legionella.py, running_cycle.py, tests/features_dhw.py and tests/structure.py equal the base; no translation key is added or removed; no added line in code, texts, docs, tests or ledger describes it. The notice `combi_store_direct_slab` is the base's own and older.
@@ -91,14 +99,14 @@ Carry: dismissed: layout only, no effect on the check
 | with | conflicts | silent |
 |---|---|---|
 | 897ad68493 | none | finding 2 |
-| 65093fe1b9 (safety-s0) | tests/guard_pins.py | finding 2 |
-| fe8fa4f60f (late-repairs) | topology.py (5), tests/guard_pins.py | findings 1 and 2 |
+| 65093fe1b9 (safety-s0) | tests/guard_pins.py | findings 2 and 8 |
+| fe8fa4f60f (late-repairs) | topology.py (5), tests/guard_pins.py | findings 1, 2 and 8 |
 
 ## Runs, whole, with return codes
 
 | script | head | base | joined |
 |---|---|---|---|
-| tests/entities.py | 0 | 0 | PENDING |
+| tests/entities.py | 0 | 0 | 1 (5 of 3497), note 8 |
 | tests/doc_claims.py | 0 | 0 | 0 |
 | tests/features_actuation.py | 0 (738) | not run | not run |
 | tests/features_surface.py | 0 (1460) | 0 | not run |
