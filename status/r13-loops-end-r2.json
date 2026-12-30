@@ -1,6 +1,73 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "updated_at": "2026-12-30T22:22:07Z",
-  "note": "claimed and dispatched"
+  "pushed_refs": [
+    "refs/heads/handoff-wip/r13-loops-end"
+  ],
+  "scripts": [
+    {
+      "cmd": "python3 -I tools/audit/seat/hooks/liveness.py --self-test",
+      "rc": 0,
+      "last_line": "liveness self-test: 37 checks, 0 failed"
+    },
+    {
+      "cmd": "bash tools/audit/seat/train.sh --self-test",
+      "rc": 0,
+      "last_line": "train.sh self-test: ok (5 refusals shown, root and options reach the child, a bare launch runs the six-flag recommended set, --no-<flag> and the mandate file switch it, the child's exit is the train's, a stop reaps the tree, merge_train.py first, add takes no pidfile, a checkout behind the promoted toolchain/stable under the seat paths refuses, missing/partial/expired/mixed/unguarded leases and moved origin heads refuse before pidfile/launch, valid quiet lease registers and cleans up, live train ends on expiry and moved origin head, self-test bound fails closed)"
+    },
+    {
+      "cmd": "python3 -I tools/audit/seat/hooks_setup.py --self-test",
+      "rc": 0,
+      "last_line": "hooks_setup self-test: 82 checks, 0 failed"
+    },
+    {
+      "cmd": "python3 -I tools/audit/seat/merge_train.py --self-test",
+      "rc": 0,
+      "last_line": "merge_train self-test: 1003 checks, 0 failed"
+    },
+    {
+      "cmd": "bash tools/audit/seat/pr_args.sh --self-test",
+      "rc": 0,
+      "last_line": "pr_args self-test: 315 checks, 0 failed"
+    },
+    {
+      "cmd": "python3 tests/structure.py",
+      "rc": 0,
+      "last_line": "STRUCTURE RATCHET PASSED"
+    },
+    {
+      "cmd": "python3 -I tools/audit/seat/bare_array.py --check",
+      "rc": 0,
+      "last_line": ""
+    },
+    {
+      "cmd": "python3 -I tools/audit/seat/shell_hazard.py --check",
+      "rc": 0,
+      "last_line": ""
+    },
+    {
+      "cmd": "python3 -I tools/audit/seat/tmp_paths.py --check",
+      "rc": 0,
+      "last_line": "tmp_paths: 0 refused, 0 stale allow entries at HEAD, ledger lines added since 5f85c2f1743f"
+    },
+    {
+      "cmd": "python3 -I tools/audit/seat/selftest_wiring.py --check",
+      "rc": 0,
+      "last_line": "selftest_wiring: 0 index gap(s)"
+    },
+    {
+      "cmd": "python3 -I tools/audit/seat/ref_privacy.py guard --ref refs/heads/handoff-wip/r13-loops-end --commits HEAD --over 947d39862bffb4ce0533d3b949aa124ab808b6d1 --strict",
+      "rc": 0,
+      "last_line": ""
+    }
+  ],
+  "not_run": [
+    "macOS host execution (Linux only; bare_array.py, shell_hazard.py, and ps fallback with /proc hidden passed)",
+    "unshare -p PID-namespace replay for B4 (unprivileged container EPERM; verified no killpg and wait_no_reap->end->waitpid ordering)",
+    "tools/audit/seat/bus.sh --self-test (not modified)",
+    "tools/audit/seat/tick_loop.sh --self-test (not modified)",
+    "Part 2 seven loops without lease (explicitly out of scope)"
+  ],
+  "updated_at": "2026-12-30T22:41:04Z",
+  "note": "Pushed refs/heads/handoff-wip/r13-loops-end @ 9ef04ece79fd4295f4bab41732f5dc1e4e64cc00 (FF over 947d39862b, no PR, no budgets raised, Part 2 not started). Resolved B1-B5 + all 3 notes (30d max lease, origin ls-remote head check, 1-pass sleep renewal); updated 4 instrument pages; 14/14 mutation proofs killed. Own replays BEFORE->AFTER green for B1/B2/B3/B4/upper-limit/origin-moved/sleep-3h. All self-tests + structure.py + bare_array + shell_hazard + tmp_paths + selftest_wiring + ref_privacy rc=0."
 }
