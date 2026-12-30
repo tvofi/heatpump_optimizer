@@ -6,10 +6,10 @@ main=5f85c2f1743fcf3e5db7ce83e10010721040c5d1
 tree=bef81bb8320a515bdfadb35f3eab9a93bae0e1c7
 
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_model.py rc=0 (421 s, logs/000.log)
-GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_dhw.py: NOT RUN to its end yet: running for 6 min, last line: ok   R12: closed loop, slow top, 1 K/h loss and space heating together: the cycle is confirmed within 1.5 h and the pump stays on hot water
-GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/boost_duration.py: NOT RUN
-GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/wood_advisor.py: NOT RUN
-GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/cycle_lane.py: NOT RUN
+GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_dhw.py rc=0 (377 s, logs/001.log)
+GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/boost_duration.py rc=0 (0 s, logs/002.log)
+GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/wood_advisor.py rc=0 (0 s, logs/003.log)
+GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/cycle_lane.py rc=0 (163 s, logs/004.log)
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/ha_contract.py: NOT RUN
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/solar_alignment.py: NOT RUN
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/deployment_shape.py: NOT RUN
