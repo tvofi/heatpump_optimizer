@@ -1,14 +1,15 @@
 {
   "worker": "cloud-3",
-  "updated_at": "2026-12-30T17:14:30Z",
-  "state": "working",
+  "updated_at": "2026-12-30T17:22:17Z",
+  "state": "busy",
   "max_slots": 3,
-  "free_slots": 1,
+  "free_slots": 0,
   "active_jobs": [
     "r12-cloud-m2-a1-and-l2",
-    "r12-cloud-m2-late-text"
+    "r12-cloud-m2-late-text",
+    "r12-cloud-m2-polish"
   ],
-  "load_avg": "2.29,3.18,3.75",
-  "mem_free_mb": 13910,
-  "note": "r12-cloud-m2-1152705b done; working 2/3 slots"
+  "load_avg": "6.33,4.49,3.98",
+  "mem_free_mb": 12943,
+  "note": "3/3 slots busy: r12-cloud-m2-a1-and-l2, r12-cloud-m2-late-text, r12-cloud-m2-polish"
 }
