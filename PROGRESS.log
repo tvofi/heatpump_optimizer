@@ -22,3 +22,4 @@
 1798653112 HB waits for done-merge1
 1798653385 HB waits for done-merge1
 1798653658 HB waits for done-merge1
+1798653825 HB DONE ciproxy-g2g1-e6494df9-selftail-a: VERDICT PART-PASS; all 7 self-test steps rc=0 (ci-predictor 321 s, prepr 4188 s); no non-zero rc; result ref c0587045 on origin
