@@ -1,0 +1,5 @@
+SOLVE new 49.44
+SOLVE new 66.04
+SOLVE new 46.17
+RESULT {"house": "stv_store_hybrid_dhw_tank", "arm": "new", "cpu_s": 161.8, "solves_s": [49.44, 66.04, 46.17], "errs": [], "owner": {"total": 217.164141, "bill": 198.341902, "grid_energy_cost": 116.709097, "grid_fee_share": 0.0, "pv_opp_cost": 0.0, "peak_cost": 0.0, "source_fuel_cost": 81.632804, "fuel_cost": 81.632804, "fuel_cost_by_source": {"hybrid": 81.632804}, "comfort_penalty": 0.0, "comfort_pull": 29.903945, "comfort_terms": 29.903945, "end_heat_value": 11.081706, "finite": true}, "plant": {"missed_hw_h": 0.0, "plan_max_buf_c": 57.4086, "plant_max_buf_c": 95.0, "buffer_max_temp": 70.0, "dhw_floor_min_c": 45.0, "dhw_floor_target_c": 45.0, "dhw_req_max_gap_k": 0.5461, "dhw_breach_cost": 2102.483282, "dhw_floor_violated": false, "source_kw_sum": 272.1093, "step_minutes": 15, "aligned_start": true, "target_c": 21.0}}
+rc=0

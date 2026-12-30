@@ -1,0 +1,17 @@
+c_buf 0.116 cap inf mixed: 52 of 600 differ, max 1.8e-15
+c_buf 0.116 cap inf hot: 138 of 600 differ, max 3.6e-15
+c_buf 0.116 cap 2.0 mixed: 97 of 600 differ, max 1.8e-15
+c_buf 0.116 cap 2.0 hot: 196 of 600 differ, max 1.8e-15
+c_buf 0.348 cap inf mixed: 0 of 600 differ, max 0.0e+00
+c_buf 0.348 cap inf hot: 0 of 600 differ, max 0.0e+00
+c_buf 0.348 cap 2.0 mixed: 45 of 600 differ, max 1.8e-15
+c_buf 0.348 cap 2.0 hot: 78 of 600 differ, max 1.8e-15
+c_buf 0.58 cap inf mixed: 0 of 600 differ, max 0.0e+00
+c_buf 0.58 cap inf hot: 0 of 600 differ, max 0.0e+00
+c_buf 0.58 cap 2.0 mixed: 0 of 600 differ, max 0.0e+00
+c_buf 0.58 cap 2.0 hot: 0 of 600 differ, max 0.0e+00
+c_buf 0.87 cap inf mixed: 0 of 600 differ, max 0.0e+00
+c_buf 0.87 cap inf hot: 0 of 600 differ, max 0.0e+00
+c_buf 0.87 cap 2.0 mixed: 0 of 600 differ, max 0.0e+00
+c_buf 0.87 cap 2.0 hot: 0 of 600 differ, max 0.0e+00
+rc=0

@@ -1,0 +1,16 @@
+two_zone=False 100 L cap inf: 0 of 24 trajectories differ, max 0.0e+00 K
+two_zone=False 100 L cap 4.0: 13 of 24 trajectories differ, max 1.4e-14 K
+two_zone=False 300 L cap inf: 0 of 24 trajectories differ, max 0.0e+00 K
+two_zone=False 300 L cap 4.0: 5 of 24 trajectories differ, max 2.1e-14 K
+two_zone=False 500 L cap inf: 0 of 24 trajectories differ, max 0.0e+00 K
+two_zone=False 500 L cap 4.0: 0 of 24 trajectories differ, max 0.0e+00 K
+two_zone=False 1000 L cap inf: 0 of 24 trajectories differ, max 0.0e+00 K
+two_zone=False 1000 L cap 4.0: 0 of 24 trajectories differ, max 0.0e+00 K
+two_zone=True 100 L cap inf: 0 of 24 trajectories differ, max 0.0e+00 K
+two_zone=True 100 L cap 4.0: 10 of 24 trajectories differ, max 1.4e-14 K
+two_zone=True 300 L cap inf: 0 of 24 trajectories differ, max 0.0e+00 K
+two_zone=True 300 L cap 4.0: 7 of 24 trajectories differ, max 1.4e-14 K
+two_zone=True 500 L cap inf: 0 of 24 trajectories differ, max 0.0e+00 K
+two_zone=True 500 L cap 4.0: 0 of 24 trajectories differ, max 0.0e+00 K
+two_zone=True 1000 L cap inf: 0 of 24 trajectories differ, max 0.0e+00 K
+two_zone=True 1000 L cap 4.0: 0 of 24 trajectories differ, max 0.0e+00 K

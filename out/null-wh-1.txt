@@ -1,0 +1,19 @@
+none two_zone=off out=3.0 shift=0.0 370e67b2a42ab99b kWh=14.105
+none two_zone=on out=-8.0 shift=0.0 4af03d9ca8f7f41e kWh=46.704
+none two_zone=on out=12.0 shift=0.0 ecc113b8e12d49ee kWh=3.907
+manual two_zone=off out=-8.0 shift=-6.0 a0687eb6ec1b5486 kWh=33.565
+manual two_zone=off out=3.0 shift=-6.0 107de025016f2826 kWh=10.243
+manual two_zone=off out=12.0 shift=-6.0 24b9c00d2f471c39 kWh=4.000
+manual two_zone=on out=-8.0 shift=-6.0 99073a470953e935 kWh=26.302
+manual two_zone=on out=3.0 shift=-6.0 6fea8e976e8c78bd kWh=3.985
+manual two_zone=on out=12.0 shift=-6.0 973b235752a620b2 kWh=4.190
+smart_read two_zone=off out=-8.0 shift=-6.0 a0687eb6ec1b5486 kWh=33.565
+smart_read two_zone=off out=3.0 shift=-6.0 107de025016f2826 kWh=10.243
+smart_read two_zone=off out=12.0 shift=-6.0 24b9c00d2f471c39 kWh=4.000
+smart_read two_zone=on out=-8.0 shift=-6.0 99073a470953e935 kWh=26.302
+smart_read two_zone=on out=3.0 shift=-6.0 6fea8e976e8c78bd kWh=3.985
+smart_read two_zone=on out=12.0 shift=-6.0 973b235752a620b2 kWh=4.190
+smart_write two_zone=off out=3.0 shift=0.0 d33b4c5fdf97361b kWh=10.627
+smart_write two_zone=on out=-8.0 shift=0.0 ab3c2a2e545be4c2 kWh=35.713
+smart_write two_zone=on out=12.0 shift=0.0 a25b6b0c9dde8b72 kWh=0.863
+rc=0

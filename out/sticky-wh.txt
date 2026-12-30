@@ -1,0 +1,8 @@
+h 0.00 loop runs, valve regulates                 outlet 30.0 tank 45.0 curve 30.0 -> shift +0.0
+h 0.50 pump stands, probe cools                   outlet 22.0 tank 34.0 curve 30.0 -> shift -8.0
+h 1.00 pump runs, valve open, tank under curve    outlet 27.0 tank 27.0 curve 30.0 -> shift -3.0
+h 2.00 pump runs, valve open, tank under curve    outlet 27.0 tank 27.0 curve 30.0 -> shift +0.0
+h 4.00 pump runs, valve open, tank under curve    outlet 27.0 tank 27.0 curve 30.0 -> shift +0.0
+h 8.00 pump runs, valve open, tank under curve    outlet 27.0 tank 27.0 curve 30.0 -> shift +0.0
+h 9.00 tank charged, valve regulates              outlet 30.0 tank 40.0 curve 30.0 -> shift +0.0
+rc=0

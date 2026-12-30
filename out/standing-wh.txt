@@ -1,0 +1,136 @@
+=== A: valve_store.observe_valve_shift, unit ===
+mode=manual: mixing_valve_target=0.0 comfort_ceiling=23.0 learner target=23.0 day target=21.0 curve=25.04 C, two_zone=False buffer_is_store=True
+  room= 21.0 owner=shift  shift(outlet 24, standing)=  -1.04 K   shift(outlet=curve, null)= +0.00 K
+  room= 21.5 owner=shift  shift(outlet 24, standing)=  -1.04 K   shift(outlet=curve, null)= +0.00 K
+  room= 22.0 owner=shift  shift(outlet 24, standing)=  -1.04 K   shift(outlet=curve, null)= +0.00 K
+  room= 22.9 owner=shift  shift(outlet 24, standing)=  -1.04 K   shift(outlet=curve, null)= +0.00 K
+  room= 23.0 owner=None   shift(outlet 24, standing)=  +0.00 K   shift(outlet=curve, null)= +0.00 K
+  room= 23.5 owner=drop   shift(outlet 24, standing)=  +0.00 K   shift(outlet=curve, null)= +0.00 K
+mode=smart_read: mixing_valve_target=0.0 comfort_ceiling=23.0 learner target=23.0 day target=21.0 curve=25.04 C, two_zone=False buffer_is_store=True
+  room= 21.0 owner=shift  shift(outlet 24, standing)=  -1.04 K   shift(outlet=curve, null)= +0.00 K
+  room= 21.5 owner=shift  shift(outlet 24, standing)=  -1.04 K   shift(outlet=curve, null)= +0.00 K
+  room= 22.0 owner=shift  shift(outlet 24, standing)=  -1.04 K   shift(outlet=curve, null)= +0.00 K
+  room= 22.9 owner=shift  shift(outlet 24, standing)=  -1.04 K   shift(outlet=curve, null)= +0.00 K
+  room= 23.0 owner=None   shift(outlet 24, standing)=  +0.00 K   shift(outlet=curve, null)= +0.00 K
+  room= 23.5 owner=drop   shift(outlet 24, standing)=  +0.00 K   shift(outlet=curve, null)= +0.00 K
+mode=smart_write: mixing_valve_target=0.0 comfort_ceiling=23.0 learner target=23.0 day target=21.0 curve=25.04 C, two_zone=False buffer_is_store=True
+  room= 21.0 owner=shift  shift(outlet 24, standing)=  +0.00 K   shift(outlet=curve, null)= +0.00 K
+  room= 21.5 owner=shift  shift(outlet 24, standing)=  +0.00 K   shift(outlet=curve, null)= +0.00 K
+  room= 22.0 owner=shift  shift(outlet 24, standing)=  +0.00 K   shift(outlet=curve, null)= +0.00 K
+  room= 22.9 owner=shift  shift(outlet 24, standing)=  +0.00 K   shift(outlet=curve, null)= +0.00 K
+  room= 23.0 owner=None   shift(outlet 24, standing)=  +0.00 K   shift(outlet=curve, null)= +0.00 K
+  room= 23.5 owner=drop   shift(outlet 24, standing)=  +0.00 K   shift(outlet=curve, null)= +0.00 K
+--- A2: size of the taught shift, manual valve, rooms 22 (curve depends on house and weather)
+  loss=0.15 kW/K outdoor= +2.0: curve=25.04  shift at standing pipe 20/24/30 C = -5.04 / -1.04 / +4.96
+  loss=0.15 kW/K outdoor=-10.0: curve=26.32  shift at standing pipe 20/24/30 C = -6.32 / -2.32 / +3.68
+  loss=0.15 kW/K outdoor=-20.0: curve=27.39  shift at standing pipe 20/24/30 C = -7.39 / -3.39 / +2.61
+  loss=0.30 kW/K outdoor= +2.0: curve=27.29  shift at standing pipe 20/24/30 C = -7.29 / -3.29 / +2.71
+  loss=0.30 kW/K outdoor=-10.0: curve=29.86  shift at standing pipe 20/24/30 C = -9.86 / -5.86 / +0.14
+  loss=0.30 kW/K outdoor=-20.0: curve=32.00  shift at standing pipe 20/24/30 C = -12.00 / -8.00 / -2.00
+
+=== B: coordinator _update_current_state + _async_drive_pumps ===
+-- standing: curve at 23.0 C = 25.04
+  t+  0 room=23.5 outlet=25.04 pump=on: stand=True alone=True sent=['turn_off'] flow_of=mixed frozen=space_pump_mixed params.shift=+0.00 model.shift=+0.00
+  t+ 15 room=22.0 outlet=24.0 pump=off: stand=True alone=True sent=[] flow_of=mixed frozen=space_pump_mixed params.shift=+0.00 model.shift=+0.00
+  t+ 30 room=22.0 outlet=24.0 pump=off: stand=True alone=True sent=[] flow_of=still frozen=space_pump_still params.shift=+0.00 model.shift=+0.00
+  t+ 45 room=22.0 outlet=24.0 pump=off: stand=True alone=True sent=[] flow_of=still frozen=space_pump_still params.shift=+0.00 model.shift=+0.00
+  t+ 90 room=20.9 outlet=24.0 pump=off: stand=False alone=False sent=['turn_on'] flow_of=still frozen=space_pump_still params.shift=+0.00 model.shift=+0.00
+  t+105 room=20.9 outlet=25.04 pump=on: stand=False alone=False sent=[] flow_of=mixed frozen=space_pump_mixed params.shift=+0.00 model.shift=+0.00
+-- null_pump_on: curve at 23.0 C = 25.04
+  t+  0 room=22.0 outlet=25.04 pump=on: stand=False alone=False sent=['turn_on'] flow_of=mixed frozen=space_pump_mixed params.shift=+0.00 model.shift=+0.00
+  t+ 15 room=22.0 outlet=25.04 pump=on: stand=False alone=False sent=[] flow_of=None frozen=None params.shift=+0.00 model.shift=+0.00
+  t+ 30 room=22.0 outlet=25.04 pump=on: stand=False alone=False sent=[] flow_of=None frozen=None params.shift=-0.02 model.shift=-0.02
+
+=== C: optimizer, shift 0 vs learnt -1.04 K (1e-9 is the solver-noise control; -6 and -15 are injected, not learnt here); outdoor 2.0 C, winter_typical prices, 24 h ===
+-- start room=22.0, tank=55.0
+  plan shift= +0.00: status=optimal min_room=19.29 end_room=19.70 kWh=10.08 cost=9.32 predicted_cost=9.32 max_tank=55.00 end_tank=40.59
+  plan shift= +0.00: status=optimal min_room=19.29 end_room=19.70 kWh=10.08 cost=9.32 predicted_cost=9.32 max_tank=55.00 end_tank=40.59
+  plan shift= -1.04: status=optimal min_room=19.31 end_room=19.62 kWh=11.11 cost=8.06 predicted_cost=8.06 max_tank=55.00 end_tank=42.22
+  plan shift= -6.00: status=optimal min_room=17.80 end_room=17.80 kWh=6.00 cost=4.68 predicted_cost=4.68 max_tank=55.00 end_tank=54.89
+  plan shift=-15.00: status=optimal min_room=16.55 end_room=16.55 kWh=6.30 cost=4.09 predicted_cost=4.09 max_tank=70.00 end_tank=67.52
+  TRUE model (shift 0) runs plan made with  +0.00: room min=19.29 max=22.51 end=19.70 h_below_21=13.00 h_above_23=0.00 cost=9.32 kWh=10.08 end_tank=40.59 | vs shift-0 plan: 0/96 steps differ, max 0.00 kW, first 4 steps [0.0, 0.0, 0.0, 0.0]
+  TRUE model (shift 0) runs plan made with  +0.00: room min=19.29 max=22.51 end=19.70 h_below_21=13.00 h_above_23=0.00 cost=9.32 kWh=10.08 end_tank=40.59 | vs shift-0 plan: 0/96 steps differ, max 0.00 kW, first 4 steps [0.0, 0.0, 0.0, 0.0]
+  TRUE model (shift 0) runs plan made with  -1.04: room min=19.38 max=22.74 end=19.78 h_below_21=8.50 h_above_23=0.00 cost=8.06 kWh=11.11 end_tank=40.81 | vs shift-0 plan: 24/96 steps differ, max 6.00 kW, first 4 steps [0.0, 0.0, 0.0, 0.0]
+  TRUE model (shift 0) runs plan made with  -6.00: room min=18.25 max=22.51 end=18.79 h_below_21=13.25 h_above_23=0.00 cost=4.68 kWh=6.00 end_tank=38.03 | vs shift-0 plan: 20/96 steps differ, max 1.28 kW, first 4 steps [0.0, 0.0, 0.0, 0.0]
+  TRUE model (shift 0) runs plan made with -15.00: room min=19.14 max=22.72 end=19.18 h_below_21=9.00 h_above_23=0.00 cost=4.09 kWh=6.30 end_tank=21.59 | vs shift-0 plan: 44/96 steps differ, max 4.92 kW, first 4 steps [0.83, 0.85, 0.87, 0.89]
+  hourly mean kW, shift 0     : [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.2, 0.0, 0.0, 0.0, 0.0, 0.3, 0.8, 0.8, 0.9, 1.1, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 6.0]
+  hourly mean kW, learnt shift: [0.0, 0.0, 0.0, 0.0, 4.7, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.4, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 6.0]
+-- start room=21.3, tank=55.0
+  plan shift= +0.00: status=optimal min_room=19.28 end_room=19.70 kWh=12.19 cost=11.20 predicted_cost=11.20 max_tank=55.00 end_tank=40.58
+  plan shift= +0.00: status=optimal min_room=19.28 end_room=19.70 kWh=12.19 cost=11.20 predicted_cost=11.20 max_tank=55.00 end_tank=40.58
+  plan shift= -1.04: status=optimal min_room=19.30 end_room=19.61 kWh=13.05 cost=9.77 predicted_cost=9.77 max_tank=55.00 end_tank=42.19
+  plan shift= -6.00: status=optimal min_room=17.72 end_room=17.72 kWh=6.00 cost=4.68 predicted_cost=4.68 max_tank=55.00 end_tank=49.55
+  plan shift=-15.00: status=optimal min_room=16.06 end_room=16.06 kWh=6.30 cost=4.09 predicted_cost=4.09 max_tank=70.00 end_tank=67.52
+  TRUE model (shift 0) runs plan made with  +0.00: room min=19.28 max=22.07 end=19.70 h_below_21=12.25 h_above_23=0.00 cost=11.20 kWh=12.19 end_tank=40.58 | vs shift-0 plan: 0/96 steps differ, max 0.00 kW, first 4 steps [0.0, 0.0, 0.0, 0.0]
+  TRUE model (shift 0) runs plan made with  +0.00: room min=19.28 max=22.07 end=19.70 h_below_21=12.25 h_above_23=0.00 cost=11.20 kWh=12.19 end_tank=40.58 | vs shift-0 plan: 0/96 steps differ, max 0.00 kW, first 4 steps [0.0, 0.0, 0.0, 0.0]
+  TRUE model (shift 0) runs plan made with  -1.04: room min=19.36 max=22.51 end=19.77 h_below_21=9.50 h_above_23=0.00 cost=9.77 kWh=13.05 end_tank=40.77 | vs shift-0 plan: 22/96 steps differ, max 6.00 kW, first 4 steps [0.0, 0.0, 0.0, 0.0]
+  TRUE model (shift 0) runs plan made with  -6.00: room min=17.78 max=22.07 end=18.36 h_below_21=15.75 h_above_23=0.00 cost=4.68 kWh=6.00 end_tank=36.73 | vs shift-0 plan: 18/96 steps differ, max 6.00 kW, first 4 steps [0.0, 0.0, 0.0, 0.0]
+  TRUE model (shift 0) runs plan made with -15.00: room min=18.72 max=22.44 end=18.76 h_below_21=11.00 h_above_23=0.00 cost=4.09 kWh=6.30 end_tank=21.17 | vs shift-0 plan: 42/96 steps differ, max 6.00 kW, first 4 steps [0.83, 0.85, 0.87, 0.89]
+  hourly mean kW, shift 0     : [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 3.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.5, 0.8, 0.7, 1.2, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 6.0]
+  hourly mean kW, learnt shift: [0.0, 0.0, 0.0, 0.2, 5.5, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.1, 0.1, 1.2, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 6.0]
+
+=== D: loss 0.30 kW/K, outdoor +1 C, pipe 22 C; curve 27.50, learnt shift -5.50 K ===
+comfort target by hour: [19.5, 21.0] C (day 7-22); C_tank=0.580 C_room=10.00 C_slab=5.00 kWh/K; COP for end heat=3.50
+all rows: plan run under the TRUE model (shift 0). obj_tank = cost - end tank heat above 20 C / COP * price; obj_all adds end room and slab heat. price = horizon mean (cheap: horizon minimum). degh = degree-hours under target.
+-- winter_typical tank=55 room=22.0
+        0: cost= 33.20 kWh=31.72 min_room=18.62 end_room=19.12 end_tank=34.36 obj_tank= 29.72 obj_tank_cheap= 31.72 obj_all= 28.17 degh=  9.21 first_kW=0.00
+     1e-9: cost= 33.17 kWh=31.71 min_room=18.61 end_room=19.12 end_tank=34.34 obj_tank= 29.70 obj_tank_cheap= 31.70 obj_all= 28.18 degh=  9.13 first_kW=0.00
+    -0.05: cost= 33.14 kWh=31.70 min_room=18.60 end_room=19.11 end_tank=34.33 obj_tank= 29.68 obj_tank_cheap= 31.67 obj_all= 28.18 degh=  9.01 first_kW=0.00
+    +0.05: cost= 32.95 kWh=31.53 min_room=18.57 end_room=19.08 end_tank=34.25 obj_tank= 29.51 obj_tank_cheap= 31.49 obj_all= 28.14 degh=  9.40 first_kW=0.00
+   learnt: cost= 35.03 kWh=29.27 min_room=18.71 end_room=18.87 end_tank=23.73 obj_tank= 34.12 obj_tank_cheap= 34.64 obj_all= 33.64 degh= 20.68 first_kW=1.79
+   learnt minus 0: obj_tank +4.40 (floor 0.22) HARM; obj_tank_cheap +2.92 (floor 0.23) HARM; obj_all +5.47 (floor 0.03) HARM; degh +11.47 (floor 0.20) HARM
+-- winter_typical tank=55 room=21.3
+        0: cost= 34.62 kWh=33.73 min_room=18.62 end_room=19.13 end_tank=34.37 obj_tank= 31.14 obj_tank_cheap= 33.14 obj_all= 31.03 degh=  9.49 first_kW=0.00
+     1e-9: cost= 34.47 kWh=33.63 min_room=18.58 end_room=19.09 end_tank=34.28 obj_tank= 31.01 obj_tank_cheap= 33.00 obj_all= 31.06 degh=  9.21 first_kW=0.00
+    -0.05: cost= 34.49 kWh=33.66 min_room=18.60 end_room=19.11 end_tank=34.32 obj_tank= 31.03 obj_tank_cheap= 33.02 obj_all= 31.00 degh=  9.50 first_kW=0.00
+    +0.05: cost= 34.49 kWh=33.64 min_room=18.60 end_room=19.10 end_tank=34.31 obj_tank= 31.03 obj_tank_cheap= 33.02 obj_all= 31.02 degh=  9.57 first_kW=0.00
+   learnt: cost= 40.55 kWh=33.54 min_room=18.71 end_room=19.56 end_tank=29.77 obj_tank= 38.19 obj_tank_cheap= 39.55 obj_all= 36.27 degh= 24.39 first_kW=1.11
+   learnt minus 0: obj_tank +7.04 (floor 0.13) HARM; obj_tank_cheap +6.40 (floor 0.14) HARM; obj_all +5.24 (floor 0.03) HARM; degh +14.90 (floor 0.29) HARM
+-- winter_typical tank=45 room=22.0
+        0: cost= 34.32 kWh=33.42 min_room=18.61 end_room=19.11 end_tank=34.34 obj_tank= 30.86 obj_tank_cheap= 32.85 obj_all= 29.34 degh=  9.42 first_kW=0.00
+     1e-9: cost= 34.49 kWh=33.56 min_room=18.64 end_room=19.14 end_tank=34.41 obj_tank= 31.01 obj_tank_cheap= 33.01 obj_all= 29.37 degh=  9.28 first_kW=0.00
+    -0.05: cost= 34.42 kWh=33.50 min_room=18.63 end_room=19.13 end_tank=34.37 obj_tank= 30.94 obj_tank_cheap= 32.94 obj_all= 29.36 degh=  9.31 first_kW=0.00
+    +0.05: cost= 34.22 kWh=33.35 min_room=18.59 end_room=19.09 end_tank=34.29 obj_tank= 30.77 obj_tank_cheap= 32.76 obj_all= 29.34 degh=  9.44 first_kW=0.00
+   learnt: cost= 40.52 kWh=31.95 min_room=18.74 end_room=19.27 end_tank=25.99 obj_tank= 39.07 obj_tank_cheap= 39.90 obj_all= 36.89 degh= 20.73 first_kW=1.19
+   learnt minus 0: obj_tank +8.21 (floor 0.15) HARM; obj_tank_cheap +7.05 (floor 0.16) HARM; obj_all +7.56 (floor 0.03) HARM; degh +11.31 (floor 0.14) HARM
+-- winter_typical tank=45 room=21.3
+        0: cost= 35.59 kWh=35.34 min_room=18.59 end_room=19.09 end_tank=34.29 obj_tank= 32.14 obj_tank_cheap= 34.12 obj_all= 32.17 degh=  9.69 first_kW=0.00
+     1e-9: cost= 35.72 kWh=35.45 min_room=18.61 end_room=19.12 end_tank=34.35 obj_tank= 32.25 obj_tank_cheap= 34.25 obj_all= 32.17 degh=  9.46 first_kW=0.00
+    -0.05: cost= 35.53 kWh=35.44 min_room=18.59 end_room=19.10 end_tank=34.31 obj_tank= 32.07 obj_tank_cheap= 34.06 obj_all= 32.06 degh=  9.26 first_kW=0.00
+    +0.05: cost= 35.63 kWh=35.52 min_room=18.62 end_room=19.12 end_tank=34.35 obj_tank= 32.16 obj_tank_cheap= 34.16 obj_all= 32.08 degh=  9.20 first_kW=0.00
+   learnt: cost= 38.42 kWh=37.80 min_room=19.17 end_room=19.73 end_tank=36.29 obj_tank= 34.48 obj_tank_cheap= 36.75 obj_all= 31.87 degh= 15.69 first_kW=1.23
+   learnt minus 0: obj_tank +2.34 (floor 0.12) HARM; obj_tank_cheap +2.62 (floor 0.12) HARM; obj_all -0.30 (floor 0.10) BETTER; degh +6.00 (floor 0.49) HARM
+-- winter_extreme tank=55 room=22.0
+        0: cost= 48.84 kWh=30.39 min_room=18.91 end_room=19.68 end_tank=21.33 obj_tank= 48.21 obj_tank_cheap= 48.64 obj_all= 40.60 degh= 15.92 first_kW=0.00
+     1e-9: cost= 48.66 kWh=30.13 min_room=18.89 end_room=19.61 end_tank=21.26 obj_tank= 48.06 obj_tank_cheap= 48.47 obj_all= 41.03 degh= 15.89 first_kW=0.00
+    -0.05: cost= 49.71 kWh=31.10 min_room=18.88 end_room=19.41 end_tank=28.85 obj_tank= 45.50 obj_tank_cheap= 48.39 obj_all= 40.10 degh= 14.41 first_kW=0.00
+    +0.05: cost= 53.71 kWh=34.74 min_room=18.88 end_room=19.90 end_tank=38.05 obj_tank= 45.12 obj_tank_cheap= 51.02 obj_all= 35.66 degh= 13.51 first_kW=0.00
+   learnt: cost= 51.52 kWh=35.34 min_room=19.00 end_room=19.81 end_tank=36.81 obj_tank= 43.52 obj_tank_cheap= 49.01 obj_all= 34.82 degh= 16.17 first_kW=1.53
+   learnt minus 0: obj_tank -4.69 (floor 3.09) BETTER; obj_tank_cheap +0.37 (floor 2.37) within; obj_all -5.78 (floor 4.94) BETTER; degh +0.25 (floor 2.41) within
+-- winter_extreme tank=55 room=21.3
+        0: cost= 50.94 kWh=32.89 min_room=18.88 end_room=19.62 end_tank=21.24 obj_tank= 50.35 obj_tank_cheap= 50.76 obj_all= 46.12 degh=  9.96 first_kW=0.00
+     1e-9: cost= 50.94 kWh=32.89 min_room=18.88 end_room=19.62 end_tank=21.24 obj_tank= 50.35 obj_tank_cheap= 50.76 obj_all= 46.12 degh=  9.96 first_kW=0.00
+    -0.05: cost= 49.88 kWh=31.62 min_room=18.88 end_room=19.39 end_tank=20.85 obj_tank= 49.47 obj_tank_cheap= 49.75 obj_all= 47.12 degh= 13.33 first_kW=0.00
+    +0.05: cost= 48.22 kWh=30.87 min_room=18.88 end_room=19.07 end_tank=20.48 obj_tank= 47.99 obj_tank_cheap= 48.15 obj_all= 48.21 degh= 11.04 first_kW=0.00
+   learnt: cost= 50.48 kWh=34.49 min_room=19.07 end_room=19.33 end_tank=29.68 obj_tank= 45.87 obj_tank_cheap= 49.03 obj_all= 44.00 degh= 14.86 first_kW=1.81
+   learnt minus 0: obj_tank -4.48 (floor 2.36) BETTER; obj_tank_cheap -1.72 (floor 2.61) within; obj_all -2.12 (floor 2.09) BETTER; degh +4.90 (floor 3.37) HARM
+-- winter_extreme tank=45 room=22.0
+        0: cost= 52.56 kWh=33.90 min_room=18.88 end_room=19.57 end_tank=31.03 obj_tank= 47.31 obj_tank_cheap= 50.91 obj_all= 40.57 degh= 14.08 first_kW=0.00
+     1e-9: cost= 51.90 kWh=33.37 min_room=18.88 end_room=19.39 end_tank=30.34 obj_tank= 46.98 obj_tank_cheap= 50.36 obj_all= 41.72 degh= 12.50 first_kW=0.00
+    -0.05: cost= 50.97 kWh=32.75 min_room=18.88 end_room=19.59 end_tank=21.29 obj_tank= 50.35 obj_tank_cheap= 50.77 obj_all= 43.46 degh=  8.35 first_kW=0.00
+    +0.05: cost= 50.00 kWh=31.34 min_room=18.90 end_room=19.33 end_tank=21.55 obj_tank= 49.26 obj_tank_cheap= 49.77 obj_all= 44.52 degh= 13.09 first_kW=0.00
+   learnt: cost= 47.22 kWh=33.51 min_room=18.89 end_room=18.89 end_tank=27.87 obj_tank= 43.48 obj_tank_cheap= 46.05 obj_all= 42.35 degh= 17.37 first_kW=3.05
+   learnt minus 0: obj_tank -3.83 (floor 3.04) BETTER; obj_tank_cheap -4.86 (floor 1.14) BETTER; obj_all +1.78 (floor 3.95) within; degh +3.29 (floor 5.73) within
+-- winter_extreme tank=45 room=21.3
+        0: cost= 51.98 kWh=33.70 min_room=18.88 end_room=19.52 end_tank=20.67 obj_tank= 51.66 obj_tank_cheap= 51.88 obj_all= 48.22 degh= 14.17 first_kW=0.00
+     1e-9: cost= 51.78 kWh=33.55 min_room=18.88 end_room=19.49 end_tank=20.73 obj_tank= 51.43 obj_tank_cheap= 51.67 obj_all= 48.27 degh= 14.50 first_kW=0.00
+    -0.05: cost= 50.28 kWh=31.60 min_room=18.88 end_room=18.98 end_tank=20.20 obj_tank= 50.19 obj_tank_cheap= 50.25 obj_all= 51.20 degh= 15.51 first_kW=0.00
+    +0.05: cost= 54.30 kWh=35.27 min_room=18.88 end_room=19.48 end_tank=30.89 obj_tank= 49.12 obj_tank_cheap= 52.68 obj_all= 46.03 degh= 16.77 first_kW=0.00
+   learnt: cost= 54.33 kWh=35.75 min_room=19.24 end_room=19.59 end_tank=23.19 obj_tank= 52.82 obj_tank_cheap= 53.86 obj_all= 48.83 degh= 12.79 first_kW=1.54
+   learnt minus 0: obj_tank +1.15 (floor 2.54) within; obj_tank_cheap +1.98 (floor 1.63) HARM; obj_all +0.61 (floor 2.98) within; degh -1.37 (floor 2.60) within
+--- D summary over 8 scenarios, learnt minus shift-0 against the noise floor (positive is worse)
+  obj_tank      : HARM 4, BETTER 3, within 1; delta -4.69..+8.21, floor up to 3.09
+  obj_tank_cheap: HARM 5, BETTER 1, within 2; delta -4.86..+7.05, floor up to 2.61
+  obj_all       : HARM 3, BETTER 3, within 2; delta -5.78..+7.56, floor up to 4.94
+  degh          : HARM 5, BETTER 0, within 3; delta -1.37..+14.90, floor up to 5.73
+rc=0

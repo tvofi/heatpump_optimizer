@@ -1,0 +1,6 @@
+
+=== Stress and economics ===
+1: 3344 ms, reference 31.2/28.7 ms, ratio 111.7, evals 606, sim 2777568, cost 77.1104
+1: 3140 ms, reference 27.9/28.4 ms, ratio 111.5, evals 606, sim 2777568, cost 77.1104
+1: 3080 ms, reference 28.1/33.9 ms, ratio 99.5, evals 606, sim 2777568, cost 77.1104
+rc=0

@@ -1,0 +1,8 @@
+
+=== Stress and economics ===
+Traceback (most recent call last):
+  File "<HOME>/mine/budget.py", line 10, in <module>
+    x=dict(c[0]);x.pop("label"); u0=S.reference_solve()[1]; run=S.build_case(**x); u1=S.reference_solve()[1]
+           ~^^^
+IndexError: list index out of range
+rc=1

@@ -1,0 +1,8 @@
+  h  6 room 19.93 tank 47.0 probe 23.8 shift -6.0 pump on
+  h 12 room 19.61 tank 45.5 probe 22.8 shift -6.0 pump on
+  h 18 room 19.37 tank 33.5 probe 22.7 shift -6.0 pump on
+  h 24 room 19.08 tank 36.8 probe 23.7 shift +0.0 pump on
+  h 30 room 18.90 tank 46.8 probe 23.8 shift -6.0 pump on
+  h 36 room 18.87 tank 45.3 probe 22.8 shift -6.0 pump on
+hold     true shift -6 outdoor 3.0: 36 h, 23.3 kWh, cost 14.11, stored heat change -21.9 kWh, coldest 18.87, h under 20: 30.50, plans off the true shift by over 1 K: 6/36, pump off 2.5 h
+rc=0

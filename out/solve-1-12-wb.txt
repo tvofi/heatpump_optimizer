@@ -1,0 +1,5 @@
+zones=1 outdoor=12.0 curve=26.1 target=23.0
+  no shift                     shift   +0.0 | first step 0.00 kW, 24 h   0.8 kWh, cost   0.35 | plan shows coldest 20.43 | house: coldest 20.43, h under 20: 0.00, max 20.97, tank end 20.9
+  loop runs, outlet on curve   shift   +0.0 | first step 0.00 kW, 24 h   0.8 kWh, cost   0.35 | plan shows coldest 20.43 | house: coldest 20.43, h under 20: 0.00, max 20.97, tank end 20.9
+  space pump OFF, probe 22 C   shift   -4.1 | first step 0.00 kW, 24 h   1.0 kWh, cost   0.40 | plan shows coldest 20.18 | house: coldest 20.48, h under 20: 0.00, max 21.02, tank end 21.0
+rc=0

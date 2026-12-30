@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "<HOME>/mine/stale.py", line 23, in <module>
+    kw={"loop_still":f.told is not None} if "loop_still" in V.observe_valve_shift.__kwdefaults__.__iter__().__class__.__name__ or True else {}
+                                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'NoneType' object has no attribute '__iter__'. Did you mean: '__str__'?
