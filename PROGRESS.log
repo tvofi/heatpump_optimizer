@@ -5,3 +5,4 @@
 1798629234 HB waits for done-ciproxy-g2g1-a5b49561-mut
 1798629508 HB waits for done-ciproxy-g2g1-a5b49561-mut
 1798629566 HB alive
+1798629703 DONE DONE ciproxy-g2g1-a5b49561-mut: VERDICT PART-PASS (mutation rc=0, 722 s); result ref 697c5394 read back
