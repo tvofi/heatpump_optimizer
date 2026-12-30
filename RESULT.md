@@ -69,7 +69,7 @@ self-test roster-queue-runner rc=0 (5 s, logs/060.log)
 self-test topic-grammar rc=0 (0 s, logs/061.log)
 self-test mutant-driver rc=0 (48 s, logs/062.log)
 self-test handover-prompt rc=0 (0 s, logs/063.log)
-self-test pr-merger: NOT RUN
+self-test pr-merger rc=0 (44 s, logs/064.log)
 self-test moved-path-reader: NOT RUN
 self-test plan-page: NOT RUN
 self-test open-driver: NOT RUN
