@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/assistant_flow.py:_pop_staged_proposal CMP_BOUND 2d03bc1d",
-  "killed_by": "tests/assistant.py",
-  "old": "    if utc_elapsed_seconds(ref_now, slot.staged_at) > assistant.STAGING_TTL_SECONDS:",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if utc_elapsed_seconds(ref_now, slot.staged_at) >= assistant.STAGING_TTL_SECONDS:`) took tests/assistant.py from rc=0 failed=0 to rc=1 failed=1."
-}

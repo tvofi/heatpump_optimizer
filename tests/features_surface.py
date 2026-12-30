@@ -3829,8 +3829,6 @@ _ad_admin = {
     "debug_collect": "handle_debug_collect",  # entry option on start, bundle on stop
     "reset_heat_loss_learners": "handle_reset_heat_loss",  # learned state
     "restore_learned_snapshot": "handle_restore_snapshot",  # learned state
-    "export_tuning_brief": "handle_export_tuning_brief",  # redacted tuning brief (SupportsResponse.ONLY)
-    "suggest_settings": "handle_suggest_settings",  # assistant validation/staging (SupportsResponse.ONLY)
 }
 _ad_read_only = {
     "simulate_plan": "handle_simulate_plan",
@@ -3930,8 +3928,6 @@ def _ad_payloads(entry_id: str) -> dict[str, dict]:
         "debug_collect": {"entry_id": entry_id, "action": "status"},
         "reset_heat_loss_learners": {"entry_id": entry_id},
         "restore_learned_snapshot": {"entry_id": entry_id},
-        "export_tuning_brief": {"entry_id": entry_id},
-        "suggest_settings": {"entry_id": entry_id, "answer": '{"format":"hpo-suggest/1","items":[]}'},
         "factory_reset": {"entry_id": entry_id, "scope": "learners"},
     }
 
@@ -4034,13 +4030,13 @@ def _ad_registry_census() -> None:
         if getattr(handler, "func", None) is _ad_ha_service._async_admin_handler
     }
     R.check(
-        "the admin gate wraps the eight write actions and two assistant actions",
+        "the admin gate wraps the eight write actions",
         gated == set(_ad_admin),
         f"gated {sorted(gated)}",
     )
     R.check(
-        "every other registered action is plain (registered: eighteen)",
-        set(registered) - gated == set(registered) - set(_ad_admin) and len(registered) == 18,
+        "every other registered action is plain (registered: sixteen)",
+        set(registered) - gated == set(registered) - set(_ad_admin) and len(registered) == 16,
         f"plain {sorted(set(registered) - gated)}",
     )
     responses = {
@@ -4052,7 +4048,7 @@ def _ad_registry_census() -> None:
             name: (
                 "none"
                 if name == "set_thermal_parameters"
-                else ("only" if name in ("export_tuning_brief", "suggest_settings") else "optional")
+                else "optional"
             )
             for name in _ad_admin
         },
@@ -14028,7 +14024,6 @@ R.check("in a house with zones every layout of the card's catalog has a drawing 
 
 
 # The editor's edges, each a behaviour a changed line would alter.
-from heatpump_optimizer import assistant as _ze_as, assistant_flow as _ze_af  # noqa: E402
 
 
 def _ze_refusal(value, config=_ze_base):
@@ -14189,22 +14184,7 @@ _ze_run(_ze_w, "zone_groups", {_ze_c.CONF_ROOM_TEMPERATURE_ENTITIES: _ZE_ROOMS[1
 R.check("a room removed in the wizard leaves the zone that held it",
         vars(_ze_w)["_zone_editor"].draft[0].rooms == (), str(vars(_ze_w)["_zone_editor"].draft))
 
-# The assistant's side.
-_ze_told = _ze_as.describe_zones([{"area_m2": 20}, {"area_m2": 10}])
-R.check("the review names unnamed zones from 1", _ze_told.startswith("zone 1,") and "; zone 2," in _ze_told, _ze_told)
-_ze_made = _ze_as.suggest_structure(k for k in ("a", _ze_c.CONF_ZONE_GROUPS))
-_ze_fields = _ze_made["items"]["selector"]["object"]["fields"]
-R.check("the structured reply's keys survive a one-shot iterable",
-        _ze_fields["key"]["selector"]["select"]["options"] == ["a", _ze_c.CONF_ZONE_GROUPS] and "value_zones" in _ze_fields)
-_ze_item = {"key": _ze_c.CONF_ZONE_GROUPS, "value_zones": ["junk"], "reason": "r"}
-R.check("a structured zone that is no object is passed on for the validator to refuse",
-        _ze_as._item_from_structured(_ze_item)["value"] == ["junk"])
-_ze_same = _ze_as.stored_value(_ze_c.CONF_ZONE_GROUPS, _ze_stored_two)
-_ze_catalog = _ze_as.with_zones(_ze_as.CatalogSnapshot({}, frozenset(), frozenset(), {}), _ze_stored_two)
-_ze_left = _ze_af._revalidate_items(
-    [_ze_as.AcceptedSuggestion(_ze_c.CONF_ZONE_GROUPS, _ze_same, "r", "zone_groups")], [], _ze_catalog,
-    _ze_stored_two, lambda a, b: a == b)[0]
-R.check("a staged zone list equal to the stored zones is no change on review", _ze_left == (), str(_ze_left))
+
 _ze_wide_house = {
     **_ze_base, _ze_c.CONF_MIN_TEMP: 18.0, _ze_c.CONF_COMFORT_TEMP_NIGHT: 20.0,
     _ze_c.CONF_COMFORT_TEMP_DAY: 21.0, _ze_c.CONF_MAX_TEMP: 24.0}
@@ -14213,9 +14193,63 @@ R.check("a zone's band is the house's own margins around its targets",
         _ze_wide[:2] == (15.0, 22.0), str(_ze_wide))
 R.check("the assistant may propose as many zones as the list holds",
         _ze_refusal([{"label": f"Z{n}", "area_m2": 20} for n in range(32)]) == "")
-R.check("a structured zones value that is no list is passed on as it is",
-        _ze_as._item_from_structured({"key": "k", "value_zones": "ab"})["value"] == "ab")
 
+
+# R12-NZONE-CONFIG-FLOW (carry 6, judge b752a0e03207): groups saved by the flow
+# run through the coordinator to one published plan and one written cycle.
+async def _ze_flow_to_cycle():
+    from harness import FakeHass as _ZeHass, FakeState as _ZeState, seed_prices as _ze_seed_prices
+    from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as _ZeCoord
+    from homeassistant.util import dt as _ze_dt
+
+    hass = _ZeHass()
+    _ze_seed_prices(hass)
+    hass.states.async_set("sensor.in", "21.0", {"unit_of_measurement": "°C"})
+    hass.states.async_set("sensor.r1", "21.0", {"unit_of_measurement": "°C"})
+    hass.states.async_set("sensor.r2", "20.5", {"unit_of_measurement": "°C"})
+    hass.states.async_set("sensor.out", "2.0", {"unit_of_measurement": "°C"})
+    hass.states.async_set("weather.home", "cloudy", {"temperature": 2.0})
+    hass.states.async_set("number.setpoint", "21.0", {"min": 15.0, "max": 26.0, "step": 0.5})
+    base = {
+        "tibber_token": "x", "weather_entity": "weather.home",
+        _ze_c.CONF_INDOOR_TEMP_ENTITY: "sensor.in",
+        _ze_c.CONF_OUTDOOR_TEMP_ENTITY: "sensor.out",
+        _ze_c.CONF_ROOM_TEMPERATURE_ENTITIES: ["sensor.r1", "sensor.r2"],
+        _ze_c.CONF_SPACE_SETPOINT_ENTITY: "number.setpoint",
+    }
+    opt, entry = _ze_options(base)
+    await opt.async_step_zone_groups()
+    await opt.async_step_zone_groups({_ze_zf.FIELD_PICK: _ze_zf.PICK_ADD})
+    await opt.async_step_zone_group({
+        _ze_zf.FIELD_LABEL: "Upstairs", _ze_zf.FIELD_ROOMS: ["sensor.r1"],
+        _ze_zf.FIELD_EMITTER: "direct", _ze_zf.FIELD_AREA: 60.0, _ze_zf.FIELD_LOSS: 1.0,
+        _ze_zf.FIELD_DAY: 21.0, _ze_zf.FIELD_NIGHT: 19.5,
+    })
+    await opt.async_step_zone_groups({_ze_zf.FIELD_PICK: _ze_zf.PICK_ADD})
+    await opt.async_step_zone_group({
+        _ze_zf.FIELD_LABEL: "Downstairs", _ze_zf.FIELD_ROOMS: ["sensor.r2"],
+        _ze_zf.FIELD_EMITTER: "slab", _ze_zf.FIELD_AREA: 80.0, _ze_zf.FIELD_LOSS: 1.0,
+        _ze_zf.FIELD_DAY: 21.0, _ze_zf.FIELD_NIGHT: 20.0,
+    })
+    saved = await opt.async_step_zone_groups({_ze_zf.FIELD_PICK: _ze_zf.PICK_SAVE, _ze_c.CONF_AFTER_SAVE: _ze_cf.AFTER_SAVE_CLOSE})
+    groups = (entry.options or {}).get(_ze_c.CONF_ZONE_GROUPS) or []
+    coord = _ZeCoord(hass, entry)
+    coord._last_weather = {"outdoor_temp": 2.0, "wind_speed": 1.0, "precipitation": 0.0, "solar_radiation": 0.0}
+    coord._forecast_cache = [
+        {"datetime": (_ze_dt.now() + _ze_dt.timedelta(hours=h)).isoformat(), "temperature": 2.0, "wind_speed": 1.0, "precipitation": 0.0}
+        for h in range(25)
+    ]
+    await coord.async_refresh()
+    plan = coord._optimization_result
+    writes = [c for c in hass.services.calls if c[0] == "number" and c[1] == "set_value"]
+    return saved.get("type") == "create_entry", len(groups), plan is not None and len(plan.power_schedule) > 0, len(writes)
+
+_ze_e2e_ok, _ze_e2e_n, _ze_e2e_plan, _ze_e2e_writes = _ze_aio.run(_ze_flow_to_cycle())
+R.check(
+    "R12-NZONE-CONFIG-FLOW (b752a0e03207): zone groups saved by zone_flow run through the coordinator to one published plan and one written cycle",
+    _ze_e2e_ok and _ze_e2e_n == 2 and _ze_e2e_plan and _ze_e2e_writes >= 1,
+    f"saved={_ze_e2e_ok} groups={_ze_e2e_n} plan={_ze_e2e_plan} writes={_ze_e2e_writes}",
+)
 
 import heatpump_optimizer.entry_config as _ze_ec  # noqa: E402
 

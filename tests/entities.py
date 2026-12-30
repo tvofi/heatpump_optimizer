@@ -5836,7 +5836,6 @@ _EC_RESIDUAL = {
 _EC_NOT_ENTRY = {
     "config_flow.py", "quick_setup.py", "modbus_prefill.py", "services.py",
     "device_prefill.py", "prefill_offer.py", "const.py", "repairs.py", "scenario_offer.py",
-    "assistant.py", "assistant_flow.py",
 }
 _EC_MIGRATED = {
     "coordinator.py", "__init__.py", "binary_sensor.py", "optimizer.py", "climate.py", "pump_schedule.py",
@@ -8791,7 +8790,7 @@ for key in (
 ):
     R.check(
         f"{key} can be cleared again once set",
-        key in config_flow._FLOW_OPTIONAL_ENTITY_KEYS,
+        key in tuple(dict.fromkeys(row.key for row in config_flow._OPTION_FIELDS if row.default is config_flow._STORED)),
         "options merge over setup data, so an absent key restores the old value",
     )
 
@@ -9385,7 +9384,7 @@ for _key in (const.CONF_DHW_DISINFECTION_SWITCH_ENTITY, const.CONF_DHW_DISINFECT
     )
 R.check(
     "the disinfection switch can be cleared again once set",
-    const.CONF_DHW_DISINFECTION_SWITCH_ENTITY in config_flow._FLOW_OPTIONAL_ENTITY_KEYS,
+    const.CONF_DHW_DISINFECTION_SWITCH_ENTITY in tuple(dict.fromkeys(row.key for row in config_flow._OPTION_FIELDS if row.default is config_flow._STORED)),
     "options merge over setup data, so an absent key restores the old value",
 )
 R.check(
@@ -10891,7 +10890,7 @@ for _step in _leaf_steps:
     if not _sresult.get("menu_options"):
         _odd_outcomes.append(f"{_step}: menu without menu_options")
         continue
-    if _step in ("setup_overview", "setup_check", "zone_groups", "factory_reset", "find_setting", "all_settings", "assistant"):
+    if _step in ("setup_overview", "setup_check", "zone_groups", "factory_reset", "find_setting", "all_settings"):
         # The read-only pages: back to the menu with nothing written. The
         # overview, and the find and text pages (#4244), whose empty submit
         # returns the first menu. And the factory reset (R10-FACTORY-RESET):
@@ -12154,7 +12153,6 @@ _R12_CONSTRAINED_LEAVES = (
     "services.set_thermal_parameters.fields.house_thermal_mass.description",
     "services.set_thermal_parameters.fields.house_heat_loss_coefficient.description",
     "options.step.thermal_model.data_description.house_thermal_mass",
-    "options.step.assistant.data_description.house_thermal_mass",
 )
 _R12_EQUAL_PRICE_BAD = re.compile(
     r"Priced the same way|Prissat på samme måde|Prissatt på samma sätt"
@@ -12234,7 +12232,6 @@ for _lang, _texts in (("strings", strings), *files.items()):
     _r12_ap_bad = [
         _p for _p in (
             "options.step.learning_features.sections.model.data_description.solar_aperture_learning_enabled",
-            "options.step.assistant.data_description.solar_aperture_learning_enabled",
         )
         if _R12_THIRD_BAD.search(_aw_leaf(_texts, _p))
         or not re.search(r"\b0[.,]3\b", _aw_leaf(_texts, _p))
@@ -12261,7 +12258,6 @@ for _lang, _texts in (("strings", strings), *files.items()):
         _p for _p in (
             "config.step.thermal.data_description.comfort_weight",
             "options.step.tuning.sections.weights.data_description.comfort_weight",
-            "options.step.assistant.data_description.comfort_weight",
         )
         if _R12_TWENTY_MORE_BAD.search(_aw_leaf(_texts, _p))
     ]
@@ -12315,14 +12311,9 @@ R.check(
 R.check(
     "sv: referenced UI items use rendered sv.json labels (D6-k2-37, D6-s6-83)",
     _aw_leaf(files["sv"], "services.simulate_plan.fields.comfort_weight.name") != "Inlärning komfortvikt"
-    and "DHW Mixed Water" not in _aw_leaf(files["sv"], "options.step.assistant.data_description.shower_flow_lpm")
     and "DHW Mixed Water" not in _aw_leaf(files["sv"], "options.step.hot_water_tank.sections.tank.data_description.shower_flow_lpm")
     and "rumstemperaturspridning" not in _aw_leaf(files["sv"], "options.step.rooms.data_description.room_lift_enabled")
     and "Prognosträffsäkerhet" not in _aw_leaf(files["sv"], "services.diagnose_interval.description"),
-)
-R.check(
-    "fi: assistant_answer names the rendered quick-setup title (D6-s6-83)",
-    "pika-asetuksen" not in _aw_leaf(files["fi"], "config.step.assistant_setup.data_description.assistant_answer"),
 )
 R.check(
     "nb: apply_schedule comfort_temp_day says oppvarmingsdagen, not døgnet (D6-k2-33)",
@@ -13075,36 +13066,6 @@ _ai_answers = _p11_snap["answers"]
 R.check("no services.yaml entity selector filters on a supported_features string whose module the 2025.6.0 floor "
         "lacks (the ai_task_entity selector carries no filter)",
         not (_ai_bad := _ai_filter_findings(services, _ai_answers)), repr(_ai_bad))
-_ai_planted = json.loads(json.dumps(services))
-_ai_planted["suggest_settings"]["fields"]["ai_task_entity"]["selector"]["entity"]["supported_features"] = [
-    "ai_task.AITaskEntityFeature.GENERATE_DATA"]
-R.check("null control: a planted supported_features filter naming ai_task is refused while the floor records no "
-        "ai_task module, and accepted once it records one",
-        len(_ai_filter_findings(_ai_planted, _ai_answers)) == 1
-        and not _ai_filter_findings(
-            _ai_planted, {**_ai_answers, "module:homeassistant.components.ai_task": True}),
-        repr(_ai_filter_findings(_ai_planted, _ai_answers)))
-
-import homeassistant.components.ai_task as _ai_up
-from heatpump_optimizer import assistant as _ai_assistant, assistant_flow as _ai_const
-
-R.check("assistant_flow's AI_TASK_* literals equal the upstream names the stub carries and tests/ha_contract.py pins at "
-        "real Home Assistant (the module is absent at the floor, so they are not imported)",
-        (_ai_const.AI_TASK_DOMAIN, _ai_const.AI_TASK_SERVICE_GENERATE_DATA, _ai_const.AI_TASK_FEATURE_GENERATE_DATA)
-        == (_ai_up.DOMAIN, _ai_up.SERVICE_GENERATE_DATA, int(_ai_up.AITaskEntityFeature.GENERATE_DATA)))
-_ai_contract_src = pathlib.Path("tests/ha_contract.py").read_text()
-_ai_ns: dict = {}
-exec(ast.get_source_segment(_ai_contract_src, next(
-    n for n in ast.parse(_ai_contract_src).body if isinstance(n, ast.FunctionDef) and n.name == "_suggest_structure")),
-    _ai_ns)
-R.check("tests/ha_contract.py's inlined structure equals assistant.suggest_structure for a pair of keys and for the "
-        "setup catalog, so the selectors it validates upstream are the ones sent",
-        all(_ai_ns["_suggest_structure"](keys) == _ai_assistant.suggest_structure(keys)
-            for keys in (["a", "b"], _ai_assistant.SETUP_KEYS)))
-R.check("services.yaml suggest_settings.ai_task_entity is an entity selector on domain ai_task, exactly the selector "
-        "ha_contract validates upstream, and the manifest lists ai_task among after_dependencies",
-        services["suggest_settings"]["fields"]["ai_task_entity"]["selector"] == {"entity": {"domain": "ai_task"}}
-        and "ai_task" in json.loads((ROOT / "manifest.json").read_text())["after_dependencies"])
 try:
     _UT_SCHEMAS["set_thermal_parameters"]({"planted_probe": 1.0})
     _ut_probe_refused = False
@@ -17637,7 +17598,7 @@ try:
         _dup_first_result.get("type") == "menu"
         and _dup_first_result.get("step_id") == "finish_setup"
         and tuple(_dup_first_result.get("menu_options", {}))
-        == ("quick_setup", "assistant_setup", "temperature", "finish_now"),
+        == ("quick_setup", "temperature", "finish_now"),
         str(_dup_first_result)[:160],
     )
     R.check(
@@ -20290,16 +20251,6 @@ R.check(
     "which read live parameters and the interval record off the loop",
 )
 
-_asst_brief = _svc_call(const.SERVICE_EXPORT_TUNING_BRIEF)
-_asst_sug = _svc_call(
-    const.SERVICE_SUGGEST_SETTINGS,
-    {"answer": '{"format": "hpo-suggest/1", "items": []}', "stage": False},
-)
-R.check(
-    "export_tuning_brief and suggest_settings return responses without touching options",
-    "brief" in _asst_brief and "prompt" in _asst_brief and _asst_sug.get("staged") is False,
-    f"brief={_asst_brief} sug={_asst_sug}",
-)
 
 _svc_registered = set(
     _svc_hass.services.async_services().get(const.DOMAIN, {})
@@ -20321,8 +20272,6 @@ _svc_covered = {
     const.SERVICE_DEBUG_COLLECT,
     const.SERVICE_RESET_HEAT_LOSS,
     const.SERVICE_FACTORY_RESET,
-    const.SERVICE_EXPORT_TUNING_BRIEF,
-    const.SERVICE_SUGGEST_SETTINGS,
 }
 R.check(
     "every registered service was invoked above",
@@ -53637,7 +53586,7 @@ R.check(
     _pvf_k == "pv_forecast_entities"
     and const.INPUT_MAX_AGE_MINUTES.get(_pvf_k) == 1440.0
     and const.INPUT_ON_CHANGE_MAX_AGE_MINUTES.get(_pvf_k) == 1440.0
-    and _pvf_k in _pvf_cf._FLOW_OPTIONAL_ENTITY_KEYS
+    and _pvf_k in tuple(dict.fromkeys(row.key for row in _pvf_cf._OPTION_FIELDS if row.default is _pvf_cf._STORED))
     and _pvf_k in _pvf_ec.FACTORY_KEPT
     and hasattr(_pvf_mod, "read_forecast") and hasattr(_pvf_mod, "save_errors"),
     f"k={_pvf_k!r} age={const.INPUT_MAX_AGE_MINUTES.get(_pvf_k)!r}",

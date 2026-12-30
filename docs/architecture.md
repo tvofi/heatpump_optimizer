@@ -122,9 +122,6 @@ custom_components/heatpump_optimizer/
 ├── store_schema.py       # What each store may hold: the declared domain of
 │                         #   every stored field
 ├── config_flow.py        # Setup flow plus 31 option pages in a three-level menu
-├── assistant.py          # Pure AI setup assistant core: catalog projection,
-│                         #   shape guard, redacted brief table, hpo-suggest/1 parser
-├── assistant_flow.py     # Flow mixins and 5-minute single-use staging slot
 ├── settings_index.py     # Every option field across the pages: find a setting, and all
 │                         #   settings as redacted text
 ├── coordinator.py        # The update loop: read, fetch, solve, actuate, learn, publish
@@ -466,7 +463,7 @@ declared Python 3.13, and it is comfortably above the 2024.6.0 that
 
 **The floor is now 2025.6.0, set by an API again.** The eight actions that change an
 installation's configuration or learned state, plus the two read-only AI setup
-assistant actions (`export_tuning_brief` and `suggest_settings`), are registered
+actions, are registered
 admin-only, through
 Home Assistant's `async_register_admin_service`. At 2025.2.0 that helper takes no
 `supports_response` and drops the handler's return value, so nine of those

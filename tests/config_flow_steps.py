@@ -129,7 +129,7 @@ from golden import (  # noqa: E402
     schema_fingerprint,
 )
 
-from heatpump_optimizer import assistant_flow, config_flow, const, quick_setup, room_source, settings_index, setup_slots, topology  # noqa: E402
+from heatpump_optimizer import config_flow, const, quick_setup, room_source, settings_index, setup_slots, topology  # noqa: E402
 from heatpump_optimizer.dhw_schedule import day_overrides_enabled  # noqa: E402
 from heatpump_optimizer.freq_control import (  # noqa: E402
     FREQ_MODE_CONTROL,
@@ -699,7 +699,7 @@ def shows(result, step_id):
     return result.get("type") == "form" and result.get("step_id") == step_id
 
 
-FINISH_SETUP_OPTIONS = ("quick_setup", "assistant_setup", "temperature", "finish_now")
+FINISH_SETUP_OPTIONS = ("quick_setup", "temperature", "finish_now")
 
 
 def offers_finish_setup(result):
@@ -5442,16 +5442,6 @@ async def options_cross_page_save_scope():
                 flow.hass.states.set(entity_id, state)
             result = await recover(flow, page, answers, rest=((page, dict(SAVE_CLOSE)),))
             recovered = result.get("type") == "create_entry"
-        if _nightly.empty_submit_refused(page, result):
-            # R11-HOTFIX-AI-ASK-SILENT: the assistant page offers no setting and
-            # refuses an empty submit on the page; the user pastes a reply and
-            # saves its review, on the same flow.
-            from heatpump_optimizer import assistant as _assistant_mod
-            reply = json.dumps({"format": "hpo-suggest/1", "items": [
-                {"key": const.CONF_PRICE_WEIGHT, "value": 2.5, "reason": "r"}]})
-            result = await recover(flow, page, {_assistant_mod.ANSWER_FIELD: reply}, rest=(
-                (page, {const.CONF_PRICE_WEIGHT: 2.5, const.CONF_AFTER_SAVE: config_flow.AFTER_SAVE_CLOSE}),))
-            recovered = result.get("type") == "create_entry"
         clobbered = {
             key: entry.options.get(key)
             for key, value in CROSS_PAGE_SEED.items()
@@ -5630,8 +5620,6 @@ async def registry_drives_every_page():
     # The zone list's pick opens a zone or finishes; the groups it saves are
     # the editor's draft, never a posted field.
     transient["zone_groups"] = {"zone_pick"}
-    from heatpump_optimizer import assistant as _assistant_mod
-    transient["assistant"] = {_assistant_mod.ANSWER_FIELD}
     # The rest of that page's fields are not its own declarations but the
     # building pages': the questionnaire's one field list serves two flows by
     # design (``_questionnaire_fields``), and the two wood probes are the
@@ -5744,7 +5732,7 @@ async def registry_drives_every_page():
                     two_armed.setdefault(key, [])
                     if page not in two_armed[key]:
                         two_armed[key].append(page)
-    roster = set(config_flow._FLOW_OPTIONAL_ENTITY_KEYS)
+    roster = set(tuple(dict.fromkeys(row.key for row in config_flow._OPTION_FIELDS if row.default is config_flow._STORED)))
     check(
         "registry",
         "happy",
@@ -10613,10 +10601,6 @@ async def helper_boundaries():
     alike = [const.same_setting(s, p) for s, p in (("5", 5), (5, 5.0), (True, True))]
     check("_helpers", "error", "a boolean is never a number's other type; null: 5 as text or a float, and True twice, are",
           mixed == [False] * 4 and alike == [True] * 3, f"{mixed} {alike}")
-    kept = [assistant_flow._kept_review_changes({"k": new}, {"k"}, {"k": old}, const.same_setting)
-            for old, new in ((1, True), (5, "5"), (True, True))]
-    check("_helpers", "error", "the assistant's review keeps True posted over a stored 1; null: it drops \"5\" over 5",
-          kept == [{"k": True}, {}, {}], repr(kept))
 
     # The widened bound, 1.5 from a declared 0: only a real number is a grid, and its base too.
     grid = [config_flow._on_grid(0.0, 1.5, 0.0, step, math.floor)
@@ -10731,8 +10715,8 @@ async def options_settings_index_generic():
                if any(r.step == p.step for r in config_flow._OPTION_FIELDS)]
     pages_without_rows = sorted({p.step for p in config_flow._OPTION_PAGES} - set(indexed))
     check("opt_all_settings", "happy",
-          "the pages with no registry row are the overview, the set-up check, Quick setup, assistant, reset, find and all_settings",
-          pages_without_rows == sorted(["setup_overview", "setup_check", "quick_setup", "assistant", "factory_reset",
+          "the pages with no registry row are the overview, the set-up check, Quick setup, reset, find and all_settings",
+          pages_without_rows == sorted(["setup_overview", "setup_check", "quick_setup", "factory_reset",
                                         "find_setting", "all_settings", "zone_groups"]), str(pages_without_rows))
     transient = {"modbus_prefill": {config_flow._PREFILL_DEVICE}}
     mismatched, raised, text_off, find_off = {}, [], [], []
@@ -11267,7 +11251,7 @@ async def options_settings_index_optional_slots():
     from heatpump_optimizer.diagnostics import AWAY_ENTITY_KEYS, REDACTED
 
     R.section("options: every optional entity slot, absent and mapped (#4244, D12)")
-    slots = config_flow._FLOW_OPTIONAL_ENTITY_KEYS
+    slots = tuple(dict.fromkeys(row.key for row in config_flow._OPTION_FIELDS if row.default is config_flow._STORED))
     wrong = {}
     for key in slots:
         absent = fresh_options(pre_options={key: None})[0]

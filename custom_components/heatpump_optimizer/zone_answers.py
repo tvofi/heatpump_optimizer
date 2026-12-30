@@ -175,36 +175,6 @@ def build_groups(
 # -- the assistant's form of the same answers --------------------------------
 
 
-def suggestion_of(config: Mapping[str, Any]) -> list[dict[str, Any]] | None:
-    """The stored zones as an assistant sees them, or None where none is stored.
-
-    A zone and its rooms are numbers: a label or an entity id may name a person.
-    """
-    rooms = configured_rooms(config)
-    zones = [
-        {
-            "zone": number,
-            "rooms": [rooms.index(room) + 1 for room in answer.rooms],
-            "emitter": answer.emitter,
-            "area_m2": answer.area_m2,
-            "loss_factor": answer.loss_factor,
-            **({"day_c": answer.day_c} if answer.day_c is not None else {}),
-            **({"night_c": answer.night_c} if answer.night_c is not None else {}),
-        }
-        for number, answer in enumerate(answers_of(config), 1)
-    ]
-    return zones or None
-
-
-_SUGGESTED_KEYS: Final = frozenset(
-    {"zone", "label", "rooms", "emitter", "area_m2", "loss_factor", "day_c", "night_c"}
-)
-#: The range of each number a suggested zone may carry.
-SUGGESTED_RANGES: Final = {
-    "area_m2": AREA_M2, "loss_factor": LOSS_FACTOR, "day_c": TARGET_C, "night_c": TARGET_C,
-}
-
-
 def _whole(value: Any, highest: int, name: str) -> int:
     if type(value) is not int or not 1 <= value <= highest:
         raise ValueError(f"{name} is not a number from 1 to {highest}")

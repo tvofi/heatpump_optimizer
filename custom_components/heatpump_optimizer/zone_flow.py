@@ -289,7 +289,7 @@ class _OptionsEditor(ZoneEditor):
         return current
 
     def form(self, fields: dict[Any, Any]) -> vol.Schema:
-        schema: vol.Schema = self.flow._assistant_ctx.options_schema(fields)
+        schema: vol.Schema = self.flow._options_schema(fields)
         return schema
 
     async def finish(self, write: dict[str, Any], user_input: Mapping[str, Any]) -> ConfigFlowResult:
