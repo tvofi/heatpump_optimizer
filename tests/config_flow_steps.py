@@ -12294,7 +12294,11 @@ async def switched_slots_keep_what_the_form_did_not_show():
     slots = [r for r in config_flow._OPTION_FIELDS if r.default is config_flow._STORED and r.when is not None and r.key not in _cross_page]
     kinds = {const.CONF_HYBRID_SOURCE_ENABLED: "the hybrid source", const.CONF_WOOD_FURNACE_ENABLED: "the wood furnace",
              const.CONF_SPACE_SETPOINT_UNIT: "a water set-point"}
-    wrong = {(kind, case): [] for kind in (*kinds.values(), "a room heat source") for case in ("on", "emptied", "off")}
+    cross_page = [
+        (const.CONF_ZONE_EMITTERS, {}, {"upper": [{"kind": const.EMITTER_FAN_CONVECTORS}]}),
+        (const.CONF_ZONE_EMITTERS, {}, {"lower": [{"kind": const.EMITTER_FAN_CONVECTORS}]}),
+    ]
+    wrong = {(kind, case): [] for kind in (*kinds.values(), "a room heat source", "fan convectors on another page") for case in ("on", "emptied", "off")}
     driven = {}
     for row in slots:
         value = 45.0 if _number_config(row) else "sensor.stored"
@@ -12309,6 +12313,18 @@ async def switched_slots_keep_what_the_form_did_not_show():
                 got = await _page_walk(row.step, start, change)
                 if "errors" in got or got.get(row.key) != want:
                     wrong[kind, case].append((row.key, got.get("errors", got.get(row.key))))
+        if row.key not in driven:
+            for switch, off, on in cross_page:
+                hidden, shown = {row.key: value, switch: off}, {row.key: value, switch: on}
+                if row.when(hidden) or not row.when(shown):
+                    continue
+                kind = driven[row.key] = "fan convectors on another page"
+                for case, start, change, want in (("on", hidden, {}, value),
+                                                  ("emptied", shown, {row.key: None}, None),
+                                                  ("off", shown, {}, value)):
+                    got = await _page_walk(row.step, start, change)
+                    if "errors" in got or got.get(row.key) != want:
+                        wrong[kind, case].append((row.key, got.get("errors", got.get(row.key))))
     check("opt_slots", "happy", "every entity slot under a switch is driven, and every kind of switch",
           {r.key for r in slots} == set(driven) and {k for k, _ in wrong} == set(driven.values()),
           f"undriven={sorted({r.key for r in slots} - set(driven))}")

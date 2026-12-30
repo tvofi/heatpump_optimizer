@@ -8314,8 +8314,40 @@ for _tz_on in (False, True):
             and all(np.isfinite(_lf[0][k]).all() for k in ("room", "slab", "upper", "lower", "buffer", "refused")),
             repr((float(_lf[0]["refused"].max()), float(_lf[1]["refused"].min()))))
 
-_nb_res = _pl_opt._multi_start_minimize(lambda x: float(np.sum((x - 1.0) ** 2)), [np.zeros(3)], [(0.0, 2.0)] * 3)
-R.check("a multi-start given no batch objective descends on the scalar one", np.allclose(_nb_res.x, 1.0, atol=1e-3), repr(_nb_res.x))
+# A run stands on the lifted batch's value AT the point it ended on: the
+# memo's, or one row where the memo has dropped it. The result's ``fun`` is
+# another point's after a failed line search, so it decides nothing.
+_ds_out = {}
+for _name, _kept, _lifted, _fun in (("fun is another point's", True, 5.0, 4.0), ("memo dropped it", False, 5.0, 5.0), ("heat refused", True, 4.0, 5.0),
+                                    ("heat refused, memo dropped it", False, 4.0, 5.0)):
+    _ds_runs, _ds_rows, _ds_x = [], [], np.array([1.0, 2.0])
+
+    def _ds_free(rows: np.ndarray, *a: object, _v: float = _lifted, _r: list = _ds_rows) -> np.ndarray:
+        _r.append(len(rows))
+        return np.full(len(rows), _v)
+
+    def _ds_run(obj: object, batch: object, x0: object, bounds: object, args: object, maxiter: object, memo: dict, _cap: object = None,
+                *, _k: bool = _kept, _v: float = _lifted, _f: float = _fun, _runs: list = _ds_runs, _free: object = _ds_free) -> object:
+        _runs.append(("free" if batch is _free else "law", len(memo)))
+        if _k:
+            memo[np.array([1.0, 2.0]).tobytes()] = (_v, None)
+        return _NS_P6(x=np.array([1.0, 2.0]), fun=_f)
+
+    with mock.patch.object(_pl_opt, "_lbfgsb_run", _ds_run), mock.patch.object(_pl_opt, "_lbfgsb_restart", lambda res, *a: res):
+        _ds = _pl_opt._Descents(lambda x, *a: 5.0, lambda rows, *a: np.full(len(rows), 5.0), _ds_free, [(0.0, 3.0)] * 2, (), 9)
+        _ds.run(_ds_x)
+        _ds.run(_ds_x)
+    _ds_out[_name] = (_ds_runs, _ds_rows)
+R.check("a run stands where the law reads the lifted batch's value at its own end point; else its start and every later one run under the law, on an empty memo",
+        _ds_out == {"fun is another point's": ([("free", 0), ("free", 1)], []), "memo dropped it": ([("free", 0), ("free", 0)], [1, 1]),
+                    "heat refused": ([("free", 0), ("law", 0), ("law", 1)], []),
+                    "heat refused, memo dropped it": ([("free", 0), ("law", 0), ("law", 0)], [1])}, repr(_ds_out))
+
+_nb_calls: list[int] = []
+_nb_res = _pl_opt._multi_start_minimize(
+    lambda x: float(np.sum((x - 1.0) ** 2)), [np.zeros(3)], [(0.0, 2.0)] * 3, free_batch=lambda rows: _nb_calls.append(1) or np.sum(rows ** 2, axis=1))
+R.check("a multi-start given no batch objective makes no batch call, a lifted one offered or not",
+        _nb_calls == [] and np.allclose(_nb_res.x, 1.0, atol=1e-3), repr((_nb_calls, _nb_res.x)))
 
 _sc_c = _pl_bat.StorageComponent("a", 2.0, 22.0, 20.0, 24.0)
 _sc_vb = _pl_bat.VirtualBattery([_sc_c])

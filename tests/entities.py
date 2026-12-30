@@ -4141,11 +4141,14 @@ def _p2_registry(sources):
              match=_p2_match_node(
                  (ast.Call,), r"^worker\.wait\(",
                  lambda n: getattr(n.func, "attr", None) == "wait"),
-             owners=["coordinator.py::_reap_killed"], dispositions={
+             owners=["worker_pipe.py::reap_killed"], dispositions={
                  "coordinator.py::_shutdown_process_pool":
                      "the stop's own reap, outside the lock: terminate's bounded "
                      "wait, and at interpreter exit #533's kill and timeout-less "
-                     "wait, when no peer's solve is left to wait"}),
+                     "wait, when no peer's solve is left to wait",
+                 "worker_pipe.py::broken":
+                     "bounded wait (_ENDING_S) to read an already-ending worker's "
+                     "exit code (-SIGKILL) immediately before reap_killed"}),
         # D1-s5-01: a state's age. inputs.state_stamp owns the stamp rule
         # (last_reported first, #775); age_of re-derived it.
         dict(fact="state_age", finding="D1-s5-01",
@@ -7205,7 +7208,8 @@ R.check(
     "S2: the status sensor before the first refresh, and one whose data lacks its counts",
     (_cf_none.native_value, _cf_none.extra_state_attributes, _cf_thin.native_value) == ("not_run", {}, "not_run")
     and _cf_thin.extra_state_attributes == {
-        "solve_time_ms": 0, "prices_available": 0, "weather_forecast_available": 0,
+        "solve_time_ms": 0, "plan_shortened": False, "plan_shortened_refused": None,
+        "prices_available": 0, "weather_forecast_available": 0,
         "two_zone_enabled": False, "control_connected": False},
     f"{_cf_none.native_value!r} {_cf_none.extra_state_attributes!r} {_cf_thin.extra_state_attributes!r}",
 )
@@ -16154,7 +16158,8 @@ _PUBLISHED_ATTRS: dict[str, frozenset[str]] = {
     }),
     "OptimizationScoreSensor": frozenset(),  # scores + price_tiles; #405
     "OptimizationStatusSensor": frozenset({
-        "control_connected", "prices_available", "solve_time_ms",
+        "control_connected", "plan_shortened", "plan_shortened_refused",
+        "prices_available", "solve_time_ms",
         "two_zone_enabled", "weather_forecast_available"
     }),
     "OptimizerEnableSwitch": frozenset({"mode", "optimization_status"}),
@@ -49594,8 +49599,8 @@ _egb3_resolve = {
     "rooms.published(rooms.readings_of(self), rooms.lift_of(self))": ("rooms", "published"),
     "_plan_settings_view(ctx._opt_config)": ("coordinator", "_plan_settings_view"),
     "_slab_view(ctx._thermal_params, state)": ("coordinator", "_slab_view"),
-    "published_plan.unsolved_payload(self._current_action)": ("published_plan", "unsolved_payload"),
-    "published_plan.solved_payload(result, self._current_action, active=action_heating_channels(self._current_action), params=ctx._thermal_params, dt_hours=ctx._opt_config.dt_hours, dhw_accuracy=self._dhw_accuracy, cooling=cooling, source_field=hybrid_source.step_price_field(ctx._config, hybrid_source.flags_of(self), self.hass, entry_reader, dt_util.utcnow, cooling=cooling))": ("published_plan", "solved_payload"),
+    "published_plan.unsolved_payload(self._current_action, solve_gate.gate_for(self).refused)": ("published_plan", "unsolved_payload"),
+    "published_plan.solved_payload(result, self._current_action, active=action_heating_channels(self._current_action), params=ctx._thermal_params, refused=solve_gate.gate_for(self).refused, dt_hours=ctx._opt_config.dt_hours, dhw_accuracy=self._dhw_accuracy, cooling=cooling, source_field=hybrid_source.step_price_field(ctx._config, hybrid_source.flags_of(self), self.hass, entry_reader, dt_util.utcnow, cooling=cooling))": ("published_plan", "solved_payload"),
     # #3862: a producer that returns its owner's view whole (a listed source only).
     "extheat.view(self._external_heat, boost.extheat_block_ignored(self))": ("external_heat", "view"),
     # R11-OWNER-WOOD-COST-SAVING: the price the saving charges firewood at, on a wood house.
@@ -50864,6 +50869,8 @@ _R10_LOG_ALLOWED_BY_REASON = {
         ("__init__.py", "async_migrate_entry"): 2, ("accuracy.py", "from_dict"): 1,
         # R12-NZONE-SCHEMA: setup-only warnings for refused stored groups or reserved zone id.
         ("entry_config.py", "warn_refused_zone_groups"): 2,
+        # R12-OWNER-ASSISTANT-GUIDE: setup-check recorder failure logged once per on-demand check.
+        ("setup_history.py", "async_check_inputs"): 1,
         ("defrost.py", "from_dict"): 1, ("ledger.py", "from_dict"): 1,
         ("price_model.py", "from_dict"): 1, ("price_model.py", "_stored_rows"): 1,
         ("price_model.py", "_in_domain"): 1, ("snapshots.py", "from_dict"): 1,
@@ -53155,6 +53162,7 @@ _R11_CL_REGISTRY = {
     ('away.py', 'persist_override'): ('non_parameter', _R11_CL_WHY["sink"]),
     ('battery.py', 'VirtualBattery.as_dict'): ('non_parameter', _R11_CL_WHY["view"]),
     ('boost.py', '_restore_settle'): ('non_parameter', 'restores a boost settle from its store; learns no parameter'),
+    ('boost.py', 'keep_pace'): ('non_parameter', _R11_CL_WHY["sink"]),
     ('boost.py', 'learning_freeze'): ('non_parameter', 'predicate returning boost freeze reason; updates no learned parameter'),
     ('boost.py', 'persist'): ('non_parameter', _R11_CL_WHY["sink"]),
     ('boost.py', 'persist_room_source'): ('non_parameter', _R11_CL_WHY["sink"]),

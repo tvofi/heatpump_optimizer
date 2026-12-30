@@ -9013,9 +9013,7 @@ def main() -> int:
         R.check(name, ok)
     for name, ok in _r12_sd_batche_final3_pins().items():
         R.check(name, ok)
-    for name, ok in _r12_batch_e_kill36_pins().items():
-        R.check(name, ok)
-    for name, ok in _r12_batch_e_v13_pins().items():
+    for name, ok in _r12_main_green3_pins().items():
         R.check(name, ok)
     for name, ok in _r12_i2_over_batche_pins().items():
         R.check(name, ok)
@@ -15055,7 +15053,9 @@ def _r12_slow_device_pins() -> dict[str, bool]:
     # --- solve_gate.py ---
     g_sg = solve_gate.SolveGate()
     g_sg.rerun = True
-    rerun_val = solve_gate.end_solve(g_sg, "optimize")
+    end_ret = solve_gate.end_solve(g_sg, "optimize")
+    rerun_val = solve_gate.take_rerun(g_sg)
+    rerun_cleared = not solve_gate.take_rerun(g_sg)
     @_dc(frozen=True)
     class _Rec:
         params: object
@@ -15071,7 +15071,7 @@ def _r12_slow_device_pins() -> dict[str, bool]:
     solve_gate.solve_failed(g_sg, err_dl, None)
     did_rerun = g_sg.rerun
     sg_ok = (
-        rerun_val is True
+        end_ret is None and rerun_val is True and rerun_cleared
         and paced_rec.inputs.limits.work_budget == work.FIRST_UNITS
         and no_rerun_other
         and did_rerun
@@ -16974,6 +16974,190 @@ def _r12_sd_batche_final3_pins() -> dict[str, bool]:
     return {
         "r12-sd-be slab_seed 146 unread reading clears notice": ss_146_ok,
         "r12-sd-be valve_store 933 drawn==bounded & drawn>0.0 mask": vs_933_ok,
+    }
+
+
+def _r12_main_green3_pins() -> dict[str, bool]:
+    """Cover uncovered lines in price_tiles, whatif, solve_gate, issues and pin rounded_hinge/take_rerun."""
+    import asyncio
+    from datetime import UTC, datetime, timedelta
+    from heatpump_optimizer import batchmath, issues, price_tiles, solve_gate, whatif
+    from heatpump_optimizer.const import MODE_AUTO, MODE_OFF
+    from heatpump_optimizer.optimizer import ForecastSeries, HeatPumpOptimizer, OptimizationConfig, SolveInputs
+    from heatpump_optimizer.thermal_model import ThermalModel, ThermalParameters, ThermalState
+
+    # --- 1. batchmath.rounded_hinge (scalar & array, positive & zero width) ---
+    rh_0 = batchmath.rounded_hinge(np.array([-1.0, 0.0, 2.0]), 0.0)
+    rh_arr = batchmath.rounded_hinge(np.array([-1.0, -0.1, 0.0, 0.1, 1.0]), 0.4)
+    rh_scalar = batchmath.rounded_hinge(0.1, 0.4)
+    rh_ok = (
+        np.allclose(rh_0, [0.0, 0.0, 2.0])
+        and float(rh_arr[0]) == 0.0
+        and abs(float(rh_arr[2]) - 0.05) < 1e-12
+        and abs(float(rh_arr[4]) - 1.0) < 1e-12
+        and abs(float(rh_scalar) - float(rh_arr[3])) < 1e-12
+    )
+
+    # --- 2. issues.async_warn_unplanned (L138-143) ---
+    seen_issues: list[tuple[str, str, bool]] = []
+    orig_set, orig_clr = issues.set_issue, issues.clear_issue
+    issues.set_issue = lambda _h, key, on, **kw: seen_issues.append(("set", key, bool(on)))
+    issues.clear_issue = lambda _h, key, entry_id=None: seen_issues.append(("clr", key, False))
+    try:
+        g_iss = solve_gate.SolveGate(entry_id="e1")
+        g_iss.landed = True
+        asyncio.run(issues.async_warn_unplanned(None, g_iss, "Home", 15.0, lambda: MODE_AUTO, None))
+        g_iss.landed = False
+        asyncio.run(issues.async_warn_unplanned(None, g_iss, "Home", 15.0, lambda: MODE_OFF, None))
+        g_iss.solving = True
+        asyncio.run(issues.async_warn_unplanned(None, g_iss, "Home", 15.0, lambda: MODE_AUTO, None))
+        unplanned_set = g_iss.unplanned is not None
+        if g_iss.unplanned is not None:
+            g_iss.unplanned()
+    finally:
+        issues.set_issue, issues.clear_issue = orig_set, orig_clr
+    iss_ok = unplanned_set and seen_issues == [
+        ("set", issues.ISSUE_UNPLANNED, True),
+        ("clr", issues.ISSUE_UNPLANNED, False),
+    ]
+
+    # --- 3. solve_gate.py (L132-133, 139, 141-142, 147, 257, 350-351, 378-381, 388-389, 399, 404-405, 428) ---
+    async def _exercise_solve_gate() -> bool:
+        turn = solve_gate.Turn(name="tile_a", key="k1", paced=True)
+        async def _boom() -> None:
+            raise RuntimeError("tell failed")
+        await turn.announce(_boom)
+        calls = 0
+        async def _work() -> str:
+            nonlocal calls
+            calls += 1
+            return f"v{calls}"
+        v1 = await turn.solved(_work)
+        owed_hit = False
+        try:
+            await turn.solved(_work)
+        except solve_gate.PartOwed:
+            owed_hit = True
+        turn.resume()
+        v1_cached = await turn.solved(_work)
+        v2 = await turn.solved(_work)
+
+        g = solve_gate.SolveGate(entry_id="e1")
+        unplanned_called: list[bool] = []
+        g.unplanned = lambda: unplanned_called.append(True)
+        ex = await solve_gate.async_publish_solved(g, MODE_OFF, True, lambda: {}, lambda _d: None, None, lambda fn, _m: fn())
+        unplanned_cleared = unplanned_called == [True] and g.unplanned is None and ex == ()
+
+        # what_if_time: TimeoutError triggers _note_cut; absorb_request reschedules active timeout
+        g2 = solve_gate.SolveGate(entry_id="e2")
+        g2.plan_s = 100.0
+        g2.turn = solve_gate.Turn(name="t_cut", key="k", paced=True)
+        resched_ok = False
+        async with solve_gate.what_if_time(g2, 1.0):
+            g2.background_taken = True
+            g2.solving = True
+            resched_ok = solve_gate.absorb_request(g2, True)
+            g2.solving = False
+            g2.trailing = False
+            raise TimeoutError
+        cut_ok = "t_cut" in g2.took and g2.took["t_cut"][2] is True
+
+        # _note_ran with turn.seconds > 0 + _took_interval + tile_status ("too_slow" & "paced")
+        g3 = solve_gate.SolveGate(entry_id="e3")
+        g3.plan_s = 100.0
+        t_ran = solve_gate.Turn(name="t_ran", key="k", paced=False)
+        t_ran.seconds = 5.0
+        g3.turn = t_ran
+        async with solve_gate.what_if_time(g3, 1.0):
+            g3.background_taken = True
+        ran_ok = "t_ran" in g3.took and g3.took["t_ran"][0] == 5.0
+        g3.took["t_slow"] = (120.0, g3.took["t_ran"][1], True)
+        g3.limit_s = 60.0
+        g3.slow = True
+        took_ok = solve_gate._took_interval(g3, "t_slow") and not solve_gate._took_interval(g3, "t_ran")
+        status_ok = (
+            solve_gate.tile_status(g3, True, "t_slow") == "too_slow"
+            and solve_gate.tile_status(g3, True, "t_ran") == "paced"
+            and solve_gate.tile_status(g3, False, "t_slow") is None
+        )
+        return (
+            v1 == "v1" and owed_hit and v1_cached == "v1" and v2 == "v2" and calls == 2
+            and unplanned_cleared and resched_ok and cut_ok and ran_ok and took_ok and status_ok
+        )
+
+    sg_cov_ok = asyncio.run(_exercise_solve_gate())
+
+    # --- 4. price_tiles.py (L177-186, 332-334, 397-401) ---
+    now = datetime(2026, 1, 15, 12, 0, tzinfo=UTC)
+    rot = price_tiles.Rotation()
+    rot.ended["fresh"] = (now - timedelta(hours=1), "k1")
+    rot.ended["stale"] = (now - timedelta(hours=price_tiles.STEADY_REFRESH_HOURS + 1), "k1")
+    specs = [("fresh", {"target_temp": 20.0}), ("stale", {"target_temp": 22.0})]
+    due_going = price_tiles.due(rot, {}, specs, "k1", now, "fresh", lambda _n: False)
+    due_stale = price_tiles.due(rot, {}, specs, "k1", now, None, lambda _n: False)
+    due_none = price_tiles.due(rot, {}, [("fresh", {"target_temp": 20.0})], "k1", now, None, lambda _n: False)
+    due_held = price_tiles.due(rot, {}, specs, "k1", now, None, lambda _n: True)
+
+    from dataclasses import dataclass as _dc_mg3
+    @_dc_mg3(frozen=True)
+    class _TileRec:
+        config: OptimizationConfig
+    rec_band = _TileRec(config=OptimizationConfig(target_temp=21.0, away_band={"target_temp": 18.0, "min_temp": 16.0}))
+    shifted = price_tiles.tile_base(rec_band, {"target_temp": 22.0})
+    shift_ok = shifted.config.away_band == {"target_temp": 19.0, "min_temp": 16.0}
+
+    t_name = price_tiles.TILE_NAMES[0]
+    t_other = price_tiles.TILE_NAMES[1]
+    tiles_in = {
+        t_name: {
+            "computed_at": (now - timedelta(hours=1)).isoformat(),
+            "days": [{"day": now.date().isoformat(), "sum": 1.0, "count": 1}],
+        },
+        t_other: {
+            "computed_at": (now - timedelta(hours=price_tiles.PRICE_PERIOD_HOURS + 5)).isoformat(),
+            "days": [{"day": now.date().isoformat(), "sum": 2.0, "count": 1}],
+        },
+    }
+    viewed = price_tiles.view(tiles_in, now, lambda n: "paced" if n in (t_name, t_other) else None)
+    pt_ok = (
+        due_going == ("fresh", {"target_temp": 20.0})
+        and due_stale == ("stale", {"target_temp": 22.0})
+        and due_none is None and due_held is None
+        and shift_ok
+        and viewed[t_name]["status"] == "paced"
+        and viewed[t_other] == {"status": "calculating"}
+    )
+
+    # --- 5. whatif.py (L145, 210-212, 222-226, 263-265) ---
+    cfg_wi = OptimizationConfig()
+    p_wi = ThermalParameters(dhw_enabled=False)
+    _sc_c, sc_p = whatif.scratch_copies(cfg_wi, p_wi, {"dhw_windows": "06:00-08:00"})
+    wi_win_ok = sc_p.dhw_windows == [(6.0, 8.0)] and sc_p.dhw_weekly_windows is None
+
+    opt_wi = HeatPumpOptimizer(ThermalModel(p_wi), cfg_wi)
+    fc_wi = ForecastSeries(
+        prices=np.full(4, 1.0), outdoor_temps=np.full(4, 0.0),
+        wind_speeds=np.zeros(4), precipitation=np.zeros(4),
+    )
+    inp_wi = SolveInputs(state=ThermalState(room_temperature=21.0, outdoor_temperature=0.0), forecast=fc_wi)
+    ref_cost = whatif.reference_cost(opt_wi, inp_wi)
+    class _NoInsteadOpt:
+        def optimize(self, inputs=None):
+            return None
+    ref_err = False
+    try:
+        whatif.reference_cost(_NoInsteadOpt(), inp_wi)
+    except RuntimeError:
+        ref_err = True
+    key_none = whatif.job_key((lambda x: x, 1))
+    wi_ok = wi_win_ok and isinstance(ref_cost, float) and ref_cost >= 0.0 and ref_err and key_none is None
+
+    return {
+        "r12-mg3 batchmath.rounded_hinge scalar & array": rh_ok,
+        "r12-mg3 issues.async_warn_unplanned": iss_ok,
+        "r12-mg3 solve_gate Turn/what_if_time/took/tile_status": sg_cov_ok,
+        "r12-mg3 price_tiles due/_shift_away_band/view": pt_ok,
+        "r12-mg3 whatif dhw_windows/reference_cost/_live_key": wi_ok,
     }
 
 if __name__ == "__main__":

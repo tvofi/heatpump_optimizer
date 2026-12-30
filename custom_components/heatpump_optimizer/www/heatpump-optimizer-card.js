@@ -13,7 +13,7 @@ const CARD_TAG = "heatpump-optimizer-card";
 const EDITOR_TAG = "heatpump-optimizer-card-editor";
 const PROCESS_CARD_TAG = "heatpump-optimizer-process-card";
 const PROCESS_EDITOR_TAG = "heatpump-optimizer-process-card-editor";
-const CARD_VERSION = "11.3.3";
+const CARD_VERSION = "11.3.5";
 
 // Home Assistant's default --primary-color (#03a9f4) is 2.63:1 on a white
 // card — too light for text or for white label text on a filled button.
@@ -8518,13 +8518,15 @@ function setupSvgHtml(topo, ctx) {
     topo.wood && topo.wood.present ? coilWords[coilState].map((k) => L(k)) : []);
   // A house of zone groups: the house's own inputs stay in the house's box,
   // which no pipe reaches, and every group is a box of its own.
-  box(2, L(topo.two_zone && !topo.groups ? "setup.box_upper_floor" : "setup.box_house"),
-    topo.groups ? ["upper_zone", "lower_zone", "floor_loop"] : ["upper_zone"]);
   if (topo.groups) {
+    box(2, L("setup.box_house"), ["upper_zone", "lower_zone", "floor_loop"]);
     for (const g of topo.groups) box(2, g.label, [g.place], zoneFacts(g.row));
-  } else if (topo.two_zone) {
-    box(2, L(SETUP_LOWER_FLOOR[(topo.zone_emitters || {}).lower_zone] || "setup.box_lower_floor"),
-      ["lower_zone", "floor_loop"]);
+  } else {
+    box(2, L(topo.two_zone ? "setup.box_upper_floor" : "setup.box_house"), ["upper_zone"]);
+    if (topo.two_zone) {
+      box(2, L(SETUP_LOWER_FLOOR[(topo.zone_emitters || {}).lower_zone] || "setup.box_lower_floor"),
+        ["lower_zone", "floor_loop"]);
+    }
   }
 
   // ---- what each box draws ------------------------------------------------
