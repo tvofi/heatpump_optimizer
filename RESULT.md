@@ -34,7 +34,7 @@ self-test owner-only-channel rc=0 (185 s, logs/025.log)
 self-test early-red-replay rc=0 (1 s, logs/026.log)
 self-test loop-ledger rc=0 (68 s, logs/027.log)
 self-test field-coverage rc=0 (41 s, logs/028.log)
-self-test comment-poster: NOT RUN
+self-test comment-poster rc=0 (0 s, logs/029.log)
 self-test push-script-decisions: NOT RUN
 self-test app-push: NOT RUN
 self-test app-approval: NOT RUN
