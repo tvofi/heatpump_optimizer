@@ -828,8 +828,9 @@ def automerge_check(repo: str, number: int, head: str, token: str,
     """`automerge_refusals` over the live API; `hold` adds the required-check
     reds, which decide whether a beat may leave an open pull request alone
     (a `gate` red while a ci.yml run is still judging is `pending:` instead).
-    `green` adds every required context not yet passed at the head, each as
-    a `pending:` line, which decide whether the beat may merge now.
+    `green` adds every required context not yet passed at the head, and `gate`
+    whether required or not unless it concluded success, each as a `pending:`
+    line, which decide whether the beat may merge now.
     `moved` is for replaying a pull request older than the row directory's
     move: each filename is read through `tests/layout.json`'s move map
     (`delivery_status.locate`). So a row written at the old path is judged as
@@ -856,6 +857,7 @@ def automerge_check(repo: str, number: int, head: str, token: str,
             facts[int(m.group(1))] = _api(repo, f"/pulls/{m.group(1)}", token)
     why = automerge_refusals(pr, files, facts)
     if hold or green:
+        import merge_train  # noqa: PLC0415  it imports this module lazily
         rules = _api(repo, "/rules/branches/main", token)
         required = {c["context"] for r in rules
                     if r.get("type") == "required_status_checks"
@@ -865,7 +867,6 @@ def automerge_check(repo: str, number: int, head: str, token: str,
         red = failed_required(runs, required)
         if "gate" in red:
             # A deferred gate red is a wait, read as merge_train reads it.
-            import merge_train  # noqa: PLC0415  it imports this module lazily
             ci = _api(repo, "/actions/workflows/ci.yml/runs?head_sha="
                       f"{pr['head']['sha']}&per_page=100", token)["workflow_runs"]
             busy = (merge_train.gate_busy(ci, runs)
@@ -875,7 +876,10 @@ def automerge_check(repo: str, number: int, head: str, token: str,
                 why.append(f"pending: gate deferred to run(s) {list(busy)}")
         why += [f"required check {n} failed" for n in red]
         if green and not why:
-            why += [f"pending: {n}" for n in not_green(runs, required)]
+            why += [f"pending: {n}" for n in not_green(runs, required - {"gate"})]
+            # By name, and by merge_train's reading: `required` lists no `gate` while its rule is off.
+            if merge_train.run_state(merge_train.latest_runs(runs).get("gate") or {}) != "green":  # mut:rowgate
+                why.append("pending: gate")
     return why
 
 
@@ -1668,7 +1672,8 @@ def self_test() -> int:
             return _fake_api(repo, path, token)
         return _api_stub
     _red = [{"name": "fast (3.14)", "id": 1, "conclusion": "failure"}]
-    _half = [{"name": "fast (3.14)", "id": 1, "conclusion": "success"}]
+    _gate = {"name": "gate", "id": 9, "status": "completed", "conclusion": "success"}
+    _half = [{"name": "fast (3.14)", "id": 1, "conclusion": "success"}, _gate]
     _got = []
     try:
         for _runs in (_red, _half, _half + [{"name": "closures", "id": 2,
@@ -1683,6 +1688,24 @@ def self_test() -> int:
     ok("and lists the contexts not yet passed once nothing refused, none when "
        "all passed (null control)",
        _got[1:] == [["pending: closures"], []])
+    # R13-GATE step 1a: `gate` is asked by name -- _green_api's rules require it not, as with its
+    # rule off -- and read as merge_train reads it: per check suite, success alone passing.
+    _all = _half[:1] + [{"name": "closures", "id": 2, "conclusion": "success"}]
+    _suite = lambda s, **kw: dict(_gate, id=s, check_suite={"id": s}, started_at=str(s), **kw)  # noqa: E731
+    _arms = {"absent": [], "failure": [dict(_gate, conclusion="failure")],
+             "cancelled": [dict(_gate, conclusion="cancelled")],
+             "skipped": [dict(_gate, conclusion="skipped")],
+             "pending": [dict(_gate, status="in_progress", conclusion=None)],
+             "red in an older suite beside a green one": [_suite(1, conclusion="failure"), _suite(2)],
+             "success (null control)": [_gate]}
+    try:
+        for _name, _g in _arms.items():
+            globals()["_api"] = _green_api(_all + _g)
+            _got = automerge_check(DEFAULT_REPO, 2002, "b" * 40, "t", False, green=True)
+            ok(f"--require-green: gate {_name} at the head, every other fact green (got {_got})",
+               _got == ([] if "null" in _name else ["pending: gate"]))
+    finally:
+        globals()["_api"] = _real_api
     _rc = globals().get("automerge_rc", lambda _w: None)
     ok("automerge_rc: a refusal beside a pending context exits 1, pending "
        "alone 3, nothing 0",
@@ -2027,7 +2050,7 @@ def main() -> int:
                          "required check (may a beat leave the PR alone?)")
     ap.add_argument("--require-green", action="store_true",
                     help="with --automerge-check: exit 3 while a required "
-                         "context is not yet passed at the head")
+                         "context, or `gate`, is not yet passed at the head")
     ap.add_argument("--replay-moved", action="store_true",
                     help="with --automerge-check: read pre-move row paths "
                          "through tests/layout.json (replay of old PRs)")
