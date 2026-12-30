@@ -293,7 +293,7 @@ def _unvalved_flows(
 
 
 def _valved_flows(
-    p: ThermalParameters, circuits: ZoneCircuits, limits: StepLimits | None, node: np.ndarray,
+    p: ThermalParameters, circuits: ZoneCircuits, rooms: np.ndarray | None, node: np.ndarray,
     buffer: np.ndarray, wood: np.ndarray | None, two_tank: bool, pump_kw: np.ndarray, step: _Step, dt: float,
 ) -> _Flows:
     """The plant behind a valve: the pump charges the tank, the circuits draw from
@@ -302,7 +302,7 @@ def _valved_flows(
     c_buf, c_w = circuits.c_buf, circuits.c_wood
     modelled = wood if two_tank else None
     charge, loss = pump_kw + (0.0 if two_tank else step.ext), buffer_loss_kw(p, buffer)
-    flow_set = shifted_flow_set(step.flow_set, p, list(node)) if p.valve_curve_shift_k != 0.0 else step.flow_set
+    flow_set = shifted_flow_set(step.flow_set, p, list(node if rooms is None else rooms)) if p.valve_curve_shift_k != 0.0 else step.flow_set
     got = nzone_valve_delivery(
         p, circuits, node, (buffer, modelled), flow_set, (charge, loss, step.ext), dt, step.source)
     drawn = sum_circuits(got.stores)
@@ -410,6 +410,7 @@ class _SpanPlan(NamedTuple):
     n_sub: int
     dt: float
     pump_heat: PumpHeat
+    n_air: int
     n_nodes: int
     places: np.ndarray
     track_flows: Sequence[int]
@@ -433,7 +434,7 @@ def _run_span(
             driven[:plan.n_nodes] = now
             node, pump_kw = driven[plan.places], plan.pump_heat(i, buffer, span.rows)
             flows = _valved_flows(
-                plan.p, plan.circuits, held, node, buffer, wood, plan.two_tank, pump_kw, step, plan.dt,
+                plan.p, plan.circuits, driven[:plan.n_air], node, buffer, wood, plan.two_tank, pump_kw, step, plan.dt,
             ) if plan.throttled else _unvalved_flows(plan.p, shares, masses, held, node, buffer, wood, pump_kw, step, plan.dt)
             driven[plan.n_nodes:] = flows.emitter_kw
             now, buffer, wood = step_nodes(plan.laws[i], driven, plan.rise[i]), flows.buffer, flows.wood
@@ -573,7 +574,7 @@ def simulate_nzone(
         None if start.wood_tank_temperature is None else np.array([float(start.wood_tank_temperature)]))
     span_plan = _SpanPlan(
         p, circuits, throttled, sky, laws, rise, curve, lift, limits,
-        weather.store_below_kw, two_tank, n_sub, dt, pump_heat, len(opened), places, track_flows)
+        weather.store_below_kw, two_tank, n_sub, dt, pump_heat, len(air), len(opened), places, track_flows)
     recorded: list[_SpanRecord] = []
     for span in _horizon_spans(apart, rows, n):
         state, entry = _run_span(span, state, span_plan)
@@ -891,7 +892,7 @@ def _step_valved_fast(
     for _ in range(n_sub):
         driven[:plant.n_nodes] = x
         pump_arr = np.array([model._step_pump_heat(step, float(buffer[0]), True)], dtype=np.float64)
-        flows = _valved_flows(p, plant.circuits, held_limits, driven[plant.places][:, None], buffer, wood, two_tank, pump_arr, vstep, dt)
+        flows = _valved_flows(p, plant.circuits, driven[:plant.k][:, None], driven[plant.places][:, None], buffer, wood, two_tank, pump_arr, vstep, dt)
         driven[plant.n_nodes:] = flows.emitter_kw[:, 0]
         x = np.einsum("kj,j->k", law, driven) + rise
         buffer, wood = flows.buffer, flows.wood
