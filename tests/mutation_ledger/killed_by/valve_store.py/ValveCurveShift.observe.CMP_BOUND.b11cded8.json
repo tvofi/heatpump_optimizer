@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/valve_store.py:ValveCurveShift.observe CMP_BOUND b11cded8",
-  "killed_by": "tests/guard_pins.py",
-  "old": "        raw = outlet - curve if outlet <= tank - VALVE_REGULATING_MARGIN_K else max(self.shift_k, outlet - curve)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`raw = outlet - curve if outlet < tank - VALVE_REGULATING_MARGIN_K else max(self.shift_k, outlet - curve)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

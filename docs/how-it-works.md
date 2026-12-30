@@ -746,8 +746,8 @@ Everything here is inert until configured or until evidence exists:
   the average. The blend ramps with evidence, so a fresh install answers with
   the average and one early outlier cannot yank the target. It needs *configured*
   frames: with learned-profile frames there is no stable frame to attach
-  statistics to. Watch **DHW Heavy Day Demand** (disabled by default; it needs
-  weeks of data).
+  statistics to. Watch **DHW Heavy Day Demand** (disabled by default; available after one draw occurrence; needs
+  weeks of data to settle).
 - **The tank in shower terms**: **DHW Mixed Water** translates tank temperature
   into litres of 40 °C water and minutes of shower, and the **DHW Setpoint
   Advisor** reports the cheapest setpoint that still covers your learned heavy

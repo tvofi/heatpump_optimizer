@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/valve_store.py:_prep_lift CMP_BOUND 16013c6b",
+  "killed_by": "tests/guard_pins.py",
+  "old": "         pos := (sp := lift_c - ret) > 0.0, safe_sp := np.where(pos, sp, 1.0),",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`pos := (sp := lift_c - ret) >= 0.0, safe_sp := np.where(pos, sp, 1.0),`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}
