@@ -1,3 +1,4 @@
 1798635171 INIT r12-review-m2-rest-fe8fa4f6
 1798635175 HB alive
 1798635531 CKPT harnesses run at both ends; mutants running
+1798635536 HB waits for done-q3
