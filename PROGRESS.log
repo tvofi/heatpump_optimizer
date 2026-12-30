@@ -22,3 +22,4 @@
 1798628711 HB waits for done-cpu
 1798628862 HB alive
 1798628965 CKPT two candidate patches: B lowest start and end, A lowest end; full scripts on B snapshot 70dd1d5b92b9
+1798628971 HB waits for done-gateB
