@@ -1,14 +1,18 @@
-VERDICT: INCOMPLETE (three runs still going: see "Runs")
+VERDICT: COMPLETE. 6 groups proved closable; 14 not
 
 # m4-group-proof: which round-12 groups are done
 
 Read at main `5f85c2f174`, first merge = `a5b4956115` (#5029), big batch = `handoff/r12-batch-r-combi`, read at `85255cf1` and at its present head `820242c65b`. Roster `5d6f3f166d`.
 
-**Six groups can close before the big batch**, with 35 roster edits in `edits.sh` (not run; each accepted on an in-memory copy): R12-GOV-selftest-refusals, R12-OWNER-INSTALL-REPLAY, R12-ONE-ENGINE-P1, R12-ONE-ENGINE-P3, R12-NZONE-SOLVER, R13-PREP-PER-ROOM-DESIGNS. After them `closeout.py` still refuses for 14.
+**Six groups can close before the big batch**, with 34 roster edits in `edits.sh` (not run; each accepted on an in-memory copy): R12-GOV-selftest-refusals, R12-OWNER-INSTALL-REPLAY, R12-OWNER-RELEASE-SPEED, R12-ONE-ENGINE-P1, R12-NZONE-SOLVER, R13-PREP-PER-ROOM-DESIGNS. After them `closeout.py` still refuses for 14.
 
 ## Act on these first
 
-1. **`tests/features_model.py` crashes on main and on the first merge.** Line 14588 uses `_oy_ev`, which nothing imports: `NameError`, exit 1. The 52 `R.check(` lines after it are never reached. It was there neither at `2ac50c3b08` nor in the big batch's present head; #5026 brought it in. Repair: `from heatpump_optimizer import emitter_evidence as _oy_ev`. (pending) Belongs in #5029.
+1. **`tests/features_model.py` crashes on main, and the first merge has the same lines.** Two stops, one behind the other:
+   - line 14588 uses `_oy_ev`: `NameError`, exit 1. The name stood for `emitter_evidence`, a module main no longer has (gone in `d18153d741`), so an import does not cure it. Everything after it is never run (52 `R.check(` lines).
+   - with lines 14584-14608 blanked in a scratch copy it stops again at 14959, on `_thermal_learning_payload`, a method the coordinator lost in `a06cd0e014`. 19 more check lines lie behind that one and were not run by anyone, me included.
+
+   Seven checks fail besides: the two hybrid ones of the late review, the two readers' censuses, "a direct slab sums the floors' losses ..." (it asks for the law P3 removed), "no function outside the named few reads the one slab ...", and, hidden by the first stop, "#4929, #4930 through the coordinator ...". The big batch's present head has neither crashing line (not run). If #5029 is to be green by itself, it needs both repairs.
 2. **R12-SIMPLIFY-P08 was partly undone.** Its head `f6ffcce2a1` is an ancestor of main, but main again holds code that head had removed. The merge `801d6d7a50` (P08 onto #4952) took the other side.
 
    | removed by P08 | main | first merge | big batch, present head |
@@ -31,12 +35,12 @@ Places: **main** = done on main; **first merge**; **late** = late repairs; **bat
 | | 0 | main, mark | `627b671c1a`, `install_replay.py:446,492,550`; register in the closures `44db137336`. Three of the review's four surviving mutants planted here: all killed; the fourth (raised cycle) has its check at `:696`, not planted |
 | **R12-ONE-ENGINE-P1** | brief | **main: close** | `77fbf7443a`, `1ddb1da33f`; `thermal_model.py:679-710`, `zone_learning.py:82` |
 | | 0 | main, mark | Recorded here before (`77fbf7443a^`) and after (`1ddb1da33f`): 57 of 57 golden fixtures equal to the bit, the six `coord_*` included |
-| **R12-ONE-ENGINE-P3** | brief | **main: close** | `01808f99c1`, `valve_store.py:268`. The big batch had lost this law at `85255cf1` and restored it in `a4d55e0595`: check again after that merge |
+| **R12-ONE-ENGINE-P3** | brief | law on main; tests late or batch | `01808f99c1`, `valve_store.py:268`. Measured here: a direct slab and a valve-fed one get the same flow (27.08 C). Not closable: its own check is gone from `tests/features_model.py`, and line 12816 there still asks for the removed law and fails. The batch had lost the law at `85255cf1`, restored it in `a4d55e0595`, and drops the old check; it brings no P3 check back |
 | **R12-NZONE-SOLVER** | brief | **main: close** | #4952 `9021428bab`; `zone_solver.py:359,410,478`, `optimizer.py:3974`, `rooms.py:262`. `_terminal_cost` and `_settlement_schedule` stayed in `optimizer.py` and call the new module |
 | | 2 | dismiss, mark | a standing text rule, no work of its own |
 | | 3 | main, mark | `9021428bab` edits `away.py`, `whatif.py`, `price_tiles.py`, as the note says |
 | **R13-PREP-PER-ROOM-DESIGNS** | brief | **main: close** | `9d5c348ffe`, `dev/audit/rounds/round12/design-nzone-r13/r13-per-room/` (note and three parts); approved in `design-verdict/r13-per-room` for `50a1936267`. Main's wording differs a little from the approved text; the four owner decisions at `design.md:225-232` are open and go with the round-13 build |
-| **R12-OWNER-RELEASE-SPEED** | brief | (pending) |
+| **R12-OWNER-RELEASE-SPEED** | brief | **main: close** | `608996f649`, repaired `30d0087e96`; `tools/replay/release_speed.py`. The known case, v11.1.0 against v11.2.0 on `install-away`, run here for one round: 67704 against 71386 evaluations, 1.054 times, where the null moved 1.003. That is the figure of its handoff, whose widest null was 1.022. I stopped the run after round 1 (about 10 minutes a replay), so the tool printed no verdict of its own here |
 | **R12-LEDGERED-SURVIVORS** | brief, #4700 | main | live count 0 in the four modules (`f4eb135aaa`) |
 | | brief, every ledgered survivor | R13 | 8 rows left in `tests/mutation_survivors.json` (sysid 5, dhw_planner 1, fabric_learning 1, repairs 1) and 2 more sites with neither pin nor row (freq_control `9ffc3787`, sysid `de90014a` CMP_BOUND). All newer than the carries |
 | | 0 | main, mark | every named site has a pin or a triage row (last `84a7e7baab`); two were re-keyed; `bf9c0638` no longer exists |
@@ -52,7 +56,7 @@ Places: **main** = done on main; **first merge**; **late** = late repairs; **bat
 | | 8 | R13 | four swaps not shown red |
 | | 16 | R13 | #3800 is closed, but no test was found that does it; D9-s3-05 not built; D9-s3-07 is carry 7 |
 | **R12-SEAM-solver-tank-credit** | brief | main, but the held state: first merge | tank price `eacf481480`; `heat_price.py:51,64`, `optimizer.py:4170,6187`. Held state: `optimizer.py:1117` is in, but `_start_anchor` is back, and both checks "where a two-floor reference opens moves the published saving ..." (`tests/features_plan.py:11163`) fail on main (57.65 against 58.54; 67.53 against 68.42). #5029 names this check as repaired |
-| | 0 | main, mark | `e693d46722`, `tests/features_plan.py:11396`. (pending) |
+| | 0 | main, mark | `e693d46722`, `tests/features_plan.py:11396`. The check passes here |
 | | 1 | main, mark | v11.3.4 (`386216eff3`) holds #4871 and the repair together |
 | | 2 | batch | the comparison against v11.2.0 on the known combi installation is nowhere, and v11.3.4 and v11.3.5 were stamped without it |
 | | 3 | main, mark | `b42056ea7e`, `dev/programme/RULINGS.md:557` |
@@ -66,7 +70,7 @@ Places: **main** = done on main; **first merge**; **late** = late repairs; **bat
 | | 7 | R13, or late | the process view knows no combi store, in the batch either |
 | **R12-ONE-ENGINE** | brief | batch | main still has two step functions (`thermal_model.py:3453,3547`) |
 | | 0 | batch | functions exist (`zone_learning.py:344,396`); whether the four rows are merged into one is for the batch's review |
-| | 1 | main, mark | `77fbf7443a`, `tests/features_model.py:14957`. (pending) |
+| | 1 | late or batch | the check is written (`77fbf7443a`, `tests/features_model.py:14964`) but crashes on main before it is reached (finding 1): not proved |
 | | 2 | R13, or late | `SplitZone.air_c` and `house_slab_c` unchanged, in the batch too (`zone_learning.py:68,269`) |
 | **R12-SIMPLIFY-P08** | brief | first merge + batch + late or R13 | finding 2 above. Do not close on `f6ffcce2a1` |
 | **R12-SIMPLIFY-P10** | brief | M4 | the exact score failed its own limit (+0.95 % against +0.5 %, `dev/audit/harnesses/r12_simplify_p10_exact_bill.py`), so by the brief the blend stays (`tariff.py:793`). M30 is gone. Missing: the record that M32 was asked again |
@@ -124,6 +128,18 @@ With the groups closed it would stop at these, in order:
 
 ## Runs
 
-(pending)
+All on a copy of main `5f85c2f174`, Linux, one thread each.
 
-Not checked: mutant kills are read from the ledger, not run again; nothing was run on macOS; `R12-SEAM-solver-tank-credit`'s settlement mutants and D12 matrix were not repeated.
+| run | result |
+|---|---|
+| `tests/features_actuation.py` | 737 of 737 pass |
+| `tests/features_plan.py` | 2 of 707 fail (the held state, see R12-SEAM-solver-tank-credit) |
+| `tests/features_model.py` | as on main: 6 fail, then the crash at 14588. Past it: 7 fail, then the crash at 14959 |
+| `tools/audit/seat/selftest_mutants.py` | 35 of 35 killed |
+| `tools/replay/install_replay.py --self-test` | 31 of 31; three planted mutants killed, null clean |
+| `tests/golden.py --record`, before and after R12-ONE-ENGINE-P1 | 57 of 57 equal |
+| `release_speed.py v11.1.0 v11.2.0`, `install-away` | one round of three |
+| `closeout.py`, dry | exit 0; the refusals above |
+
+
+Not checked: mutant kills are read from the ledger, not run again; nothing was run on macOS, on the first merge or on the big batch (their trees were read, not tested); `R12-SEAM-solver-tank-credit`'s settlement mutants and D12 matrix were not repeated.

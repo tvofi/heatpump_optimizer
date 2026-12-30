@@ -14,7 +14,7 @@ re mark-carry R12-OWNER-INSTALL-REPLAY 0 implemented 627b671c1a
 re set-stage R12-OWNER-INSTALL-REPLAY done --at-sha 627b671c1a
 re mark-carry R12-ONE-ENGINE-P1 0 implemented 1ddb1da33f
 re set-stage R12-ONE-ENGINE-P1 done --at-sha 1ddb1da33f
-re set-stage R12-ONE-ENGINE-P3 done --at-sha 01808f99c1
+re set-stage R12-OWNER-RELEASE-SPEED done --at-sha 30d0087e96
 re mark-carry R12-NZONE-SOLVER 2 dismissed "standing text rule, no work of its own; the findings stay with their text groups"
 re mark-carry R12-NZONE-SOLVER 3 implemented 9021428bab
 re set-stage R12-NZONE-SOLVER done --at-sha 9021428bab
@@ -41,7 +41,6 @@ re mark-carry R12-SEAM-actuation-feedback-P2 6 implemented d03a88e86f
 re mark-carry R12-SEAM-actuation-feedback-P2 8 implemented d03a88e86f
 re mark-carry R12-SEAM-actuation-feedback-P2 11 implemented 0a62438dcd
 re mark-carry R12-SEAM-actuation-feedback-P2 12 implemented 1397b4ebcb
-re mark-carry R12-ONE-ENGINE 1 implemented 77fbf7443a
 re mark-carry R12-OWNER-STATELESS-DOCS 1 implemented e5f88abab7
 re mark-carry R12-OWNER-ROUND-PLAYBOOK 1 implemented 26b42ae50c
 re mark-carry R12-OWNER-SETUP-TESTS 0 implemented 7ac9786796
