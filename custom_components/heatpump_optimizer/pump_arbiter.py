@@ -946,7 +946,7 @@ def _feedback_bounds(rec: FeedbackRun, inp: ArbiterInputs, level: float) -> tupl
     or the controller's upper limit."""
     clear, lowest = _heating_floor_c(inp)
     lo = max(v for v in (level - FEEDBACK_DOWN_K, rec.cut_lo_c, clear, _setpoint_limits_c(inp)[0]) if v is not None)
-    highs = [_heat_ceiling_c(inp.config)]
+    highs = [v for v in (_heat_ceiling_c(inp.config), _combi_heat_stop_c(inp)) if v is not None]
     highs += [v for v in (rec.cut_hi_c, _space_limit_c(inp)) if v is not None and v >= lowest]
     return lo, min(highs)
 
