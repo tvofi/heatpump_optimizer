@@ -16,3 +16,4 @@
 1798672492 HB waits for done-joined
 1798672773 CKPT entities passes joined with main; 2 reds on the older base being named snapshot c6c0cbaa8da9
 1798672780 HB waits for done-derive
+1798672971 HB alive
