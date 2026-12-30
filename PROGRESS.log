@@ -45,3 +45,4 @@
 1798670906 HB alive
 1798670976 HB waits for done-1a-ent
 1798671226 CKPT step 1a snapshot: entities 3498 pass; adding the gate read to selftest_absorb's merge call snapshot 98bd9b7c6414
+1798671233 HB waits for done-none
