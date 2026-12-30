@@ -1,6 +1,57 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "updated_at": "2026-12-30T16:07:47Z",
-  "note": "claimed by cloud-2; dispatching subagent"
+  "pushed_refs": [
+    "refs/heads/handoff-wip/r12-cloud-brc-speed-c"
+  ],
+  "scripts": [
+    {
+      "cmd": "python3 tests/comment_ratchet.py",
+      "rc": 0,
+      "last_line": "comment_ratchet: OK"
+    },
+    {
+      "cmd": "python3 tests/physics_metamorphic.py",
+      "rc": 0,
+      "last_line": "ALL 38 PHYSICS METAMORPHIC ORACLES PASSED"
+    },
+    {
+      "cmd": "python3 tests/backtest.py",
+      "rc": 0,
+      "last_line": "ALL 25 BACKTEST CHECKS PASSED"
+    },
+    {
+      "cmd": "python3 tests/features_dhw.py",
+      "rc": 0,
+      "last_line": "ALL 206 FEATURE CHECKS (DHW SEAM) PASSED"
+    },
+    {
+      "cmd": "python3 tests/structure.py",
+      "rc": 1,
+      "last_line": "message: main's history keeps it and never a pull-request body."
+    },
+    {
+      "cmd": "python3 tests/optimality.py",
+      "rc": -1,
+      "last_line": "ALL 116 OPTIMALITY CHECKS PASSED (timed out at 10m before exit)"
+    },
+    {
+      "cmd": "python3 tests/features_plan.py",
+      "rc": -1,
+      "last_line": "  ok   a first solve under a space-power cap that does not throttle still branches over the descent arms and publishes at most each arm run alone (R11-SEAM-solver-coopt; Bankaifan, pull request 3529)"
+    }
+  ],
+  "not_run": [
+    "tests/stress.py (full sweep; ran 5-rep paired benchmark on 6 target scenarios)",
+    "tests/golden.py",
+    "tests/validate.py",
+    "tests/features_model.py",
+    "tests/features.py",
+    "tests/guard_pins.py",
+    "tests/entities.py",
+    "tests/features_plan.py (incomplete: hit 10m timeout)",
+    "tests/optimality.py (printed ALL 116 OPTIMALITY CHECKS PASSED right at 10m timeout)"
+  ],
+  "updated_at": "2026-12-30T17:51:43Z",
+  "note": "HEAD ba0c4087f679 pushed to refs/heads/handoff-wip/r12-cloud-brc-speed-c; -35% ratio on shoulder/1z/space (30.9->20.0) and flat/1z/dhw (39.7->25.8), bitwise-identical objectives; structure.py rc=1 (+10 module_excess_loc over pre-existing f24cf262ab breach; budgets untouched)"
 }
