@@ -6742,7 +6742,7 @@ R.check("a probe's close says why: unread, at temperature within 1 K of the targ
 
 
 
-R.section("one sensor as the pump return and the floor loop return: warned where the two waters differ")
+R.section("one sensor as the pump return and the floor loop return: owned by setup_check, silent in setpoint_check")
 from heatpump_optimizer import setpoint_check as _rs  # noqa: E402
 from heatpump_optimizer import const as _rsc  # noqa: E402
 from heatpump_optimizer import mixing_valve as _rsmv  # noqa: E402
@@ -6757,24 +6757,20 @@ def _rs_run(pump="sensor.ret", floor="sensor.ret", **plant):
         "thermal_params": _RsParams(**plant), "entry": FakeEntry(data={}),
     })()
     _rs.evaluate(coord)
-    return any(i[:2] == (_rsc.DOMAIN, _rs.ISSUE_RETURN_SHARED) for i in getattr(hass, "issues", []))
+    return any(i[:2] == (_rsc.DOMAIN, "return_sensor_shared") for i in getattr(hass, "issues", []))
 
 
-# The default plant is a direct floor: a 35 L tank, no throttling valve, no hot water.
+# setup_check.same_sensor is the sole owner of shared pump/loop return (tests/setup_check.py);
+# setpoint_check.evaluate must never raise the retired return_sensor_shared notice.
 _RS_STORE, _RS_VALVE, _RS_DHW = {"buffer_tank_volume": 200.0}, {"mixing_valve_mode": sorted(_rsmv.THROTTLING_MODES)[0]}, {"dhw_enabled": True}
-for _rs_name, _rs_got, _rs_want in (
-    ("a direct floor plant may share one sensor", _rs_run(), False),
-    ("a direct two-zone floor plant may share one sensor", _rs_run(two_zone_enabled=True), False),
-    ("a buffer store", _rs_run(**_RS_STORE), True),
-    ("a buffer store of exactly the smallest volume that counts", _rs_run(buffer_tank_volume=_rsc.BUFFER_STORE_MIN_VOLUME), True),
-    ("a mixing valve", _rs_run(**_RS_VALVE), True),
-    ("a direct floor plant with hot water: the tank takes the pump's water in turns", _rs_run(**_RS_DHW), False),
-    ("a buffer store with hot water", _rs_run(**_RS_STORE, **_RS_DHW), True),
-    ("null control: two sensors on a plant with all three", _rs_run(floor="sensor.floor", **_RS_STORE, **_RS_VALVE, **_RS_DHW), False),
-    ("null control: no floor loop return", _rs_run(floor=None, **_RS_STORE), False),
-    ("null control: neither return configured", _rs_run(pump=None, floor=None, **_RS_STORE), False),
+for _rs_name, _rs_got in (
+    ("a direct floor plant", _rs_run()),
+    ("a buffer store", _rs_run(**_RS_STORE)),
+    ("a mixing valve", _rs_run(**_RS_VALVE)),
+    ("a buffer store with hot water", _rs_run(**_RS_STORE, **_RS_DHW)),
+    ("two sensors", _rs_run(floor="sensor.floor", **_RS_STORE, **_RS_VALVE, **_RS_DHW)),
 ):
-    R.check(f"shared return sensor: {_rs_name} -> {'warned' if _rs_want else 'silent'}", _rs_got == _rs_want, f"{_rs_got}")
+    R.check(f"retired return_sensor_shared silent in setpoint_check: {_rs_name}", _rs_got is False, f"{_rs_got}")
 
 
 R.section("R12-MOVE-M8-LEARNER-STATE: the learners fold on plain ports, with no coordinator")

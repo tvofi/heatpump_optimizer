@@ -5464,9 +5464,7 @@ class HeatPumpOptimizer:
         The heat pump can allocate power to space OR DHW, with total
         constrained by max capacity.
         """
-        initial_state, prices, dt, n_steps = (
-            h.initial_state, h.prices, h.dt, h.n_steps
-        )
+        prices, dt, n_steps = h.prices, h.dt, h.n_steps
         outdoor_temps = h.outdoor_temps
         weather, step_hours = ref.weather, h.step_hours
         objective, objective_batch = ref.objective, ref.objective_batch
