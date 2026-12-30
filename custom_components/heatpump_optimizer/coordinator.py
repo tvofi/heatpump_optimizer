@@ -4427,8 +4427,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         if buffer_reading.ok and (buffer_value := buffer_reading.value) is not None:
             await self._learned.async_learn_buffer(buffer_value)
 
-        slab_sensed = slab_seed.judge(self._config_notices, self.hass, floor_return,
-                                      _ctx_of(self)._current_state.room_temperature, self._pump_signals, *loop)
+        slab_sensed = slab_seed.judge(floor_return, _ctx_of(self)._current_state.room_temperature,
+                                      self._pump_signals, *loop)
         # Seed Cycle 0 before ThermalLearning.async_learn snapshots its baseline (#4239, R11-D12-TWOZONE-LEARNER-P2).
         if self.slab_keep.noted is None:
             first_seed = await self.slab_keep.async_first_seed(
