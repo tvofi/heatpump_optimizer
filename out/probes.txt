@@ -1,0 +1,21 @@
+ok  layered two (48.0, 33.0, 'read', 'read') learns True
+ok  layered top_only (48.0, 31.0, 'read', 'plan') learns True
+ok  layered buffer_only (33.0, 31.0, 'read', 'plan') learns True
+ok  layered same (44.0, 31.0, 'read', 'plan') learns True
+ok  layered none (51.0, 31.0, 'plan', 'plan') learns True
+ok  unasked two (48.0, 33.0, 'read', 'read') learns True
+ok  unasked top_only (48.0, 31.0, 'read', 'plan') learns True
+ok  unasked buffer_only (33.0, 31.0, 'read', 'plan') learns True
+ok  unasked same (44.0, 31.0, 'read', 'plan') learns True
+ok  unasked none (51.0, 31.0, 'plan', 'plan') learns True
+ok  uniform two (48.0, 31.0, 'read', 'plan') learns False
+ok  uniform top_only (48.0, 31.0, 'read', 'plan') learns False
+ok  uniform buffer_only (33.0, 31.0, 'read', 'plan') learns False
+ok  uniform same (44.0, 31.0, 'read', 'plan') learns False
+ok  uniform none (51.0, 31.0, 'plan', 'plan') learns False
+ok  tank_in_tank two (48.0, 31.0, 'read', 'plan') learns False
+ok  tank_in_tank top_only (48.0, 31.0, 'read', 'plan') learns False
+ok  tank_in_tank buffer_only (33.0, 31.0, 'read', 'plan') learns False
+ok  tank_in_tank same (44.0, 31.0, 'read', 'plan') learns False
+ok  tank_in_tank none (51.0, 31.0, 'plan', 'plan') learns False
+bad 0

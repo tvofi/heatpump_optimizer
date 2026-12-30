@@ -1,0 +1,181 @@
+111 definitions gone; 1682 lines; 68 new
+dhw_charges.py:164 PlanLimits (37) base-uses=12 ['dhw_charges.py', 'dhw_planner.py', 'optimizer.py'] tests=14 ['features_dhw.py', 'features_model.py', 'features_plan.py', 'guard_pins.py'] now=- STILL-NAMED prod=0[] tests=1['features_plan.py']
+dhw_charges.py:181 PlanLimits.of (7) base-uses=2050 ['__init__.py', 'accuracy.py', 'approach.py', 'arbiter_record.py'] tests=4171 ['arch_score.py', 'arch_score_head.py', 'assistant.py', 'backtest.py'] now=['config_flow.py:_money.of', 'coordinator.py:CoordinatorDiagnostics.of', 'ledger.py:SettledPart.priced.of', 'zone_physics.py:StepOperators.of']
+dhw_charges.py:189 PlanLimits.beside (4) base-uses=176 ['accuracy.py', 'approach.py', 'assistant_flow.py', 'circulation.py'] tests=386 ['arch_score.py', 'assistant.py', 'block_duty.py', 'boost_duration.py'] now=['dhw_planner.py:DhwPlanner.beside']
+dhw_charges.py:194 PlanLimits.asked (7) base-uses=156 ['accuracy.py', 'approach.py', 'boost.py', 'climate.py'] tests=457 ['arch_score.py', 'block_duty.py', 'boost_duration.py', 'closure.py'] now=- STILL-NAMED prod=149['accuracy.py', 'approach.py', 'boost.py', 'climate.py', 'comfort_learning.py', 'config_flow.py', 'coordinator.py', 'debugger.py', 'dhw_charges.py', 'dhw_planner.py', 'dhw_schedule.py', 'draw_range.py', 'emitters.py', 'fault_log.py', 'freq_control.py', 'fuse_advisor.py', 'heat_curve.py', 'heat_energy.py', 'inputs.py', 'ledger.py', 'legionella.py', 'lockstep.py', 'manual_plan.py', 'optimizer.py', 'payload.py', 'presets.py', 'price_tiles.py', 'pump_arbiter.py', 'pump_schedule.py', 'pump_signals.py', 'quiet_windows.py', 'runs.py', 'sensor.py', 'services.py', 'setup_check.py', 'setup_history.py', 'snapshots.py', 'solve_gate.py', 'supply_hold.py', 'sysid.py', 'topology.py', 'valve_store.py', 'whatif.py', 'zone_flow.py', 'zone_solver.py'] tests=432['arch_score.py', 'block_duty.py', 'boost_duration.py', 'closure.py', 'config_flow_steps.py', 'deployment_shape.py', 'entities.py', 'env_drift.py', 'features.py', 'features_actuation.py', 'features_cycle.py', 'features_inputs.py', 'features_model.py', 'features_plan.py', 'features_surface.py', 'golden.py', 'guard_pins.py', 'ha_floor.py', 'manual_plan.py', 'nightly_ha.py', 'open_meteo.py', 'plants.py', 'setup_check.py', 'setup_outcomes.py', 'worker_deadlines.py']
+dhw_charges.py:289 off_for_a_cycle (10) base-uses=2 ['dhw_planner.py'] tests=7 ['features_dhw.py', 'guard_pins.py'] now=-
+dhw_charges.py:597 combi_initial_state (5) base-uses=2 ['optimizer.py'] tests=3 ['guard_pins.py'] now=-
+dhw_charges.py:604 cut_combi_dhw (25) base-uses=2 ['optimizer.py'] tests=9 ['features_dhw.py', 'guard_pins.py'] now=-
+dhw_charges.py:631 combi_shortfall_steps (27) base-uses=2 ['optimizer.py'] tests=13 ['features_plan.py', 'guard_pins.py'] now=- STILL-NAMED prod=0[] tests=1['features_plan.py']
+dhw_planner.py:135 _exo_at (3) base-uses=8 ['dhw_planner.py'] tests=2 ['features.py'] now=-
+dhw_planner.py:264 _DhwPlanContext.charge_reads (5) base-uses=11 ['dhw_charges.py', 'dhw_planner.py', 'thermal_model.py'] tests=12 ['features_model.py', 'guard_pins.py'] now=- STILL-NAMED prod=0[] tests=1['features_model.py']
+dhw_planner.py:722 DhwPlanner._pinned_by_a_cycle (18) base-uses=2 ['dhw_planner.py'] tests=4 ['features_dhw.py', 'guard_pins.py'] now=-
+dhw_planner.py:766 DhwPlanner._dhw_legionella_plan.due (12) base-uses=80 ['accuracy.py', 'boost.py', 'coordinator.py', 'dhw_learning.py'] tests=185 ['block_duty.py', 'doc_claims.py', 'dst_checks.py', 'entities.py'] now=['price_tiles.py:due', 'snapshots.py:SnapshotRing.due']
+dhw_planner.py:878 DhwPlanner._ready_when_full (10) base-uses=1 ['dhw_planner.py'] tests=6 ['features_dhw.py', 'guard_pins.py'] now=- STILL-NAMED prod=0[] tests=1['guard_pins.py']
+emitters.py:360 kept_slabs (7) base-uses=6 ['sysid.py', 'thermal_model.py', 'valve_store.py'] tests=4 ['guard_pins.py'] now=-
+emitters.py:639 heated_by (4) base-uses=13 ['emitters.py', 'thermal_model.py', 'valve_store.py', 'zone_physics.py'] tests=0 [] now=-
+emitters.py:659 split_heat (3) base-uses=5 ['thermal_model.py', 'zone_physics.py'] tests=0 [] now=-
+entity.py:523 dhw_split_attributes (10) base-uses=5 ['climate.py', 'sensor.py'] tests=0 [] now=- STILL-NAMED prod=0[] tests=1['entities.py']
+heat_energy.py:340 combi_dhw_fraction (18) base-uses=16 ['coordinator.py', 'dhw_planner.py', 'heat_energy.py', 'heat_price.py'] tests=37 ['entities.py', 'features_inputs.py', 'features_plan.py', 'features_surface.py'] now=- STILL-NAMED prod=0[] tests=4['features_model.py']
+heat_energy.py:360 recount_dhw (8) base-uses=6 ['coordinator.py', 'dhw_planner.py', 'heat_energy.py'] tests=1 ['entities.py'] now=- STILL-NAMED prod=0[] tests=2['features_model.py']
+lockstep.py:140 _drive (17) base-uses=1 ['lockstep.py'] tests=6 ['entities.py', 'features.py', 'finite_boundary.py', 'worker_deadlines.py'] now=- STILL-NAMED prod=0[] tests=6['entities.py', 'features.py', 'finite_boundary.py', 'worker_deadlines.py']
+mixing_valve.py:153 emitter_delivery (6) base-uses=1 ['valve_store.py'] tests=6 ['features.py'] now=-
+optimizer.py:380 _at_exo (10) base-uses=1 ['optimizer.py'] tests=14 ['features_plan.py', 'guard_pins.py'] now=- STILL-NAMED prod=0[] tests=9['features_plan.py']
+optimizer.py:392 _store_short (5) base-uses=1 ['optimizer.py'] tests=7 ['features_plan.py', 'guard_pins.py'] now=- STILL-NAMED prod=0[] tests=4['features_plan.py']
+optimizer.py:902 _floor_demand_at_target (16) base-uses=1 ['optimizer.py'] tests=0 [] now=-
+optimizer.py:1231 _thermostat_demand_single (37) base-uses=1 ['optimizer.py'] tests=5 ['arch_score_head.py', 'guard_pins.py'] now=- STILL-NAMED prod=0[] tests=4['arch_score_head.py', 'guard_pins.py']
+optimizer.py:1280 _emitter_need (30) base-uses=4 ['optimizer.py'] tests=4 ['guard_pins.py'] now=- STILL-NAMED prod=0[] tests=3['guard_pins.py']
+optimizer.py:1827 _cycle_need (3) base-uses=6 ['optimizer.py'] tests=5 ['guard_pins.py'] now=-
+optimizer.py:1832 _with_buffer_exo (9) base-uses=8 ['optimizer.py'] tests=6 ['features_model.py', 'features_plan.py', 'guard_pins.py'] now=- STILL-NAMED prod=0[] tests=1['features_plan.py']
+optimizer.py:1843 _combi_dhw_exo (20) base-uses=2 ['optimizer.py'] tests=6 ['features.py', 'features_model.py', 'features_plan.py'] now=- STILL-NAMED prod=0[] tests=1['features_plan.py']
+optimizer.py:1880 _cycle_flux (15) base-uses=1 ['optimizer.py'] tests=1 ['guard_pins.py'] now=-
+optimizer.py:1897 _combi_flux_exchange (83) base-uses=2 ['optimizer.py'] tests=26 ['features.py', 'features_inputs.py', 'features_model.py', 'features_plan.py'] now=- STILL-NAMED prod=0[] tests=5['features_plan.py', 'plants.py']
+optimizer.py:1925 _combi_flux_exchange.beside (3) base-uses=176 ['accuracy.py', 'approach.py', 'assistant_flow.py', 'circulation.py'] tests=386 ['arch_score.py', 'assistant.py', 'block_duty.py', 'boost_duration.py'] now=['dhw_planner.py:DhwPlanner.beside']
+optimizer.py:1929 _combi_flux_exchange.net_under (8) base-uses=3 ['optimizer.py'] tests=0 [] now=-
+optimizer.py:1938 _combi_flux_exchange.build (4) base-uses=34 ['assistant_flow.py', 'comfort_floor.py', 'coordinator.py', 'debugger.py'] tests=200 ['arch_score.py', 'closure.py', 'cycle_lane.py', 'debug_collect.py'] now=['battery.py:build', 'narrative.py:build']
+optimizer.py:1943 _combi_flux_exchange.walked (3) base-uses=41 ['boost.py', 'config_flow.py', 'dhw_charges.py', 'dhw_planner.py'] tests=83 ['boost_drift_replay.py', 'ci_ratchet.py', 'config_flow_steps.py', 'debug_collect.py'] now=['work.py:Work.walked']
+optimizer.py:1970 _combi_flux_exchange.short (7) base-uses=90 ['assistant.py', 'boost.py', 'coordinator.py', 'defrost.py'] tests=266 ['ci_ratchet.py', 'comment_ratchet.py', 'config_flow_steps.py', 'cycle_lane.py'] now=- STILL-NAMED prod=76['assistant.py', 'boost.py', 'coordinator.py', 'defrost.py', 'dhw_approach.py', 'dhw_charges.py', 'dhw_draws.py', 'dhw_planner.py', 'dhw_start.py', 'duty_legs.py', 'duty_switch.py', 'early_cutoff.py', 'heat_price.py', 'inputs.py', 'legionella.py', 'name_match.py', 'optimizer.py', 'pump_signals.py', 'replay_doc.py', 'rooms.py', 'running_cycle.py', 'runs.py', 'setpoint_check.py', 'setup_check.py', 'slot_drivers.py', 'store_schema.py', 'thermal_model.py', 'wear.py', 'zone_solver.py'] tests=253['ci_ratchet.py', 'comment_ratchet.py', 'config_flow_steps.py', 'cycle_lane.py', 'debug_collect.py', 'entities.py', 'env_drift.py', 'features.py', 'features_actuation.py', 'features_cycle.py', 'features_dhw.py', 'features_inputs.py', 'features_model.py', 'features_plan.py', 'features_surface.py', 'gate_lock.py', 'guard_pins.py', 'ha_contract.py', 'open_meteo.py', 'optimality.py', 'replay.py', 'rolling.py', 'setup_check.py', 'stress.py']
+optimizer.py:2163 _shipped_cycle (9) base-uses=1 ['optimizer.py'] tests=6 ['guard_pins.py'] now=-
+optimizer.py:2174 _cycle_reasons (9) base-uses=1 ['optimizer.py'] tests=2 ['guard_pins.py'] now=-
+optimizer.py:2185 _power_for (5) base-uses=1 ['optimizer.py'] tests=2 ['guard_pins.py'] now=-
+optimizer.py:2192 _joint_walk (6) base-uses=4 ['optimizer.py'] tests=4 ['features_dhw.py', 'guard_pins.py'] now=-
+optimizer.py:2200 _joint_flux (6) base-uses=1 ['optimizer.py'] tests=0 [] now=-
+optimizer.py:2208 _heat_price (5) base-uses=1 ['optimizer.py'] tests=1 ['guard_pins.py'] now=-
+optimizer.py:2215 _within_limits (36) base-uses=2 ['optimizer.py'] tests=12 ['features_dhw.py', 'features_plan.py', 'guard_pins.py'] now=-
+sensor.py:1364 DHWHeatingCostSensor.extra_state_attributes (3) base-uses=2 ['entity.py', 'sensor.py'] tests=265 ['block_duty.py', 'boost_duration.py', 'debug_collect.py', 'entities.py'] now=['binary_sensor.py:InputHealthBinarySensor.extra_state_attributes', 'binary_sensor.py:VentilationBinarySensor.extra_state_attributes', 'binary_sensor.py:MoldFloorBreachBinarySensor.extra_state_attributes', 'binary_sensor.py:ExternalHeatBinarySensor.extra_state_attributes', 'binary_sensor.py:AwayModeBinarySensor.extra_state_attributes', 'binary_sensor.py:WoodCheaperBinarySensor.extra_state_attributes', 'button.py:DebugFinalizeButton.extra_state_attributes', 'climate.py:HeatPumpOptimizerClimate.extra_state_attributes', 'sensor.py:OptimizationStatusSensor.extra_state_attributes', 'sensor.py:PredictedSavingsSensor.extra_state_attributes', 'sensor.py:MonthlySavingsSensor.extra_state_attributes', 'sensor.py:SavingsPercentageSensor.extra_state_attributes', 'sensor.py:CurrentSetpointSensor.extra_state_attributes', 'sensor.py:CurrentPowerSensor.extra_state_attributes', 'sensor.py:IndoorTempSensor.extra_state_attributes', 'sensor.py:RoomAverageTempSensor.extra_state_attributes', 'sensor.py:RoomSeparabilitySensor.extra_state_attributes', 'sensor.py:RoomSpreadSensor.extra_state_attributes', 'sensor.py:OutdoorTempSensor.extra_state_attributes', 'sensor.py:SolarIrradianceSensor.extra_state_attributes', 'sensor.py:HeatPumpActionSensor.extra_state_attributes', 'sensor.py:DutyStepSensor.extra_state_attributes', 'sensor.py:HybridSourceSensor.extra_state_attributes', 'sensor.py:ScheduleSensor.extra_state_attributes', 'sensor.py:UpperFloorTempSensor.extra_state_attributes', 'sensor.py:SolarHeatGainSensor.extra_state_attributes', 'sensor.py:DHWTemperatureSensor.extra_state_attributes', 'sensor.py:DHWScheduleSensor.extra_state_attributes', 'sensor.py:PredictiveInsightSensor.extra_state_attributes', 'sensor.py:ECL110EffectiveDisplaceSensor.extra_state_attributes', 'sensor.py:_PlanSensorBase.extra_state_attributes', 'sensor.py:MeasuredPowerSensor.extra_state_attributes', 'sensor.py:ObservedCOPSensor.extra_state_attributes', 'sensor.py:_AccumulatingSensor.extra_state_attributes', 'sensor.py:PredictionAccuracySensor.extra_state_attributes', 'sensor.py:PredictedIndoorTempSensor.extra_state_attributes', 'sensor.py:ModelStatusSensor.extra_state_attributes', 'sensor.py:MonthlyPeakSensor.extra_state_attributes', 'sensor.py:PVSurplusSensor.extra_state_attributes', 'sensor.py:ThermalBatterySensor.extra_state_attributes', 'sensor.py:ThermalBatteryEnergySensor.extra_state_attributes', 'sensor.py:ValveTargetRecommendationSensor.extra_state_attributes', 'sensor.py:ComfortWeightSensor.extra_state_attributes', 'sensor.py:ContractComparisonSensor.extra_state_attributes', 'sensor.py:PowerHeadroomSensor.extra_state_attributes', 'sensor.py:DHWSetpointAdvisorSensor.extra_state_attributes', 'sensor.py:MixedHotWaterSensor.extra_state_attributes', 'sensor.py:DHWHeavyDaySensor.extra_state_attributes', 'sensor.py:PlanNarrativeSensor.extra_state_attributes', 'sensor.py:OptimizationScoreSensor.extra_state_attributes', 'sensor.py:CompressorStartsSensor.extra_state_attributes', 'sensor.py:FrequencyAdvisorSensor.extra_state_attributes', 'sensor.py:SensorGapAdvisorSensor.extra_state_attributes', 'sensor.py:WoodBurnAdvisorSensor.extra_state_attributes', 'sensor.py:ModelRestartAdvisorSensor.extra_state_attributes', 'switch.py:OptimizerEnableSwitch.extra_state_attributes', 'switch.py:TimedDutySwitch.extra_state_attributes', 'switch.py:ExternalHeatIgnoreBlockSwitch.extra_state_attributes']
+thermal_model.py:351 ThermalParameters.combi_tank_active (6) base-uses=27 ['assistant.py', 'assistant_flow.py', 'config_flow.py', 'coordinator.py'] tests=45 ['config_flow_steps.py', 'debug_collect.py', 'entities.py', 'features.py'] now=-
+thermal_model.py:368 ThermalParameters.buffer_store_volume (5) base-uses=3 ['thermal_model.py'] tests=6 ['features.py'] now=-
+thermal_model.py:722 ThermalParameters.combi_store_limited (7) base-uses=5 ['mixing_valve.py', 'thermal_model.py'] tests=3 ['features_dhw.py', 'guard_pins.py'] now=-
+thermal_model.py:730 ThermalParameters.pump_heat_stop_c (8) base-uses=2 ['valve_store.py'] tests=6 ['features_dhw.py', 'guard_pins.py'] now=-
+thermal_model.py:740 ThermalParameters.buffer_store_max_c (4) base-uses=2 ['battery.py', 'optimizer.py'] tests=8 ['features_dhw.py', 'guard_pins.py'] now=-
+thermal_model.py:991 ThermalParameters.dhw_everyday_max_c (7) base-uses=13 ['dhw_planner.py', 'thermal_model.py'] tests=21 ['features.py', 'features_actuation.py', 'features_inputs.py', 'features_plan.py'] now=- STILL-NAMED prod=0[] tests=8['features.py', 'features_actuation.py', 'guard_pins.py', 'plants.py']
+thermal_model.py:2135 _step_horizon (21) base-uses=1 ['thermal_model.py'] tests=0 [] now=-
+thermal_model.py:2196 DhwStore.space_flux (4) base-uses=1 ['dhw_planner.py'] tests=0 [] now=-
+thermal_model.py:2202 StepEnd (7) base-uses=9 ['dhw_planner.py', 'thermal_model.py'] tests=9 ['guard_pins.py'] now=-
+thermal_model.py:2211 charge_reads (7) base-uses=11 ['dhw_charges.py', 'dhw_planner.py', 'thermal_model.py'] tests=12 ['features_model.py', 'guard_pins.py'] now=- STILL-NAMED prod=0[] tests=1['features_model.py']
+thermal_model.py:2220 _combi_flux_beside (16) base-uses=1 ['thermal_model.py'] tests=6 ['guard_pins.py'] now=-
+thermal_model.py:2238 _combi_net_kw (4) base-uses=2 ['thermal_model.py'] tests=1 ['guard_pins.py'] now=-
+thermal_model.py:2249 combi_store_of (5) base-uses=1 ['thermal_model.py'] tests=5 ['features.py', 'physics_metamorphic.py'] now=-
+thermal_model.py:2256 _combi_effectiveness (4) base-uses=2 ['thermal_model.py'] tests=1 ['guard_pins.py'] now=-
+thermal_model.py:2349 combi_dhw_net_kw (10) base-uses=2 ['thermal_model.py'] tests=8 ['features_model.py', 'guard_pins.py'] now=-
+thermal_model.py:2384 combi_dhw_net_series (19) base-uses=7 ['optimizer.py'] tests=12 ['features_dhw.py', 'features_model.py', 'guard_pins.py'] now=-
+thermal_model.py:2405 _space_net_kw (3) base-uses=2 ['thermal_model.py'] tests=5 ['features_model.py', 'guard_pins.py'] now=-
+thermal_model.py:2410 combi_space_net_kw (10) base-uses=6 ['optimizer.py', 'thermal_model.py'] tests=7 ['features.py', 'features_dhw.py', 'features_inputs.py', 'features_plan.py'] now=- STILL-NAMED prod=0[] tests=1['features_plan.py']
+thermal_model.py:2422 _opened (12) base-uses=17 ['defrost.py', 'heat_energy.py', 'thermal_model.py'] tests=2 ['features_model.py'] now=- STILL-NAMED prod=14['defrost.py', 'heat_energy.py'] tests=1['features_model.py']
+thermal_model.py:3237 ThermalModel.solar_gain_per_zone (11) base-uses=1 ['thermal_model.py'] tests=4 ['features.py', 'features_model.py'] now=- STILL-NAMED prod=0[] tests=3['features.py', 'features_model.py']
+thermal_model.py:3453 ThermalModel._simulate_step_single (89) base-uses=2 ['heat_price.py', 'thermal_model.py'] tests=10 ['arch_score_head.py', 'features.py', 'features_model.py'] now=-
+thermal_model.py:3547 ThermalModel._simulate_step_two_zone (52) base-uses=3 ['flow_lift.py', 'heat_price.py', 'thermal_model.py'] tests=5 ['arch_score_head.py', 'features.py', 'guard_pins.py'] now=-
+thermal_model.py:3722 ThermalModel._single_zone_rates (15) base-uses=3 ['thermal_model.py', 'zone_physics.py'] tests=3 ['features_model.py', 'physics_metamorphic.py'] now=-
+thermal_model.py:3738 ThermalModel._single_zone_step (7) base-uses=3 ['thermal_model.py'] tests=0 [] now=-
+thermal_model.py:3746 ThermalModel._zone_loss (13) base-uses=7 ['thermal_model.py', 'valve_store.py'] tests=12 ['features_model.py', 'features_surface.py', 'guard_pins.py', 'physics_metamorphic.py'] now=-
+thermal_model.py:3760 ThermalModel._two_zone_rates (35) base-uses=10 ['thermal_model.py', 'valve_store.py', 'zone_physics.py'] tests=0 [] now=-
+thermal_model.py:3806 ThermalModel._substeps_and_loss (52) base-uses=5 ['heat_price.py', 'thermal_model.py', 'zone_physics.py'] tests=35 ['features.py', 'features_model.py', 'features_plan.py', 'guard_pins.py'] now=- STILL-NAMED prod=0[] tests=3['features.py', 'guard_pins.py']
+thermal_model.py:3989 ThermalModel._batch_unvalved_heat (6) base-uses=1 ['thermal_model.py'] tests=0 [] now=-
+valve_store.py:50 floor_weighted_room (4) base-uses=5 ['sysid.py', 'thermal_model.py', 'valve_store.py'] tests=2 ['features_model.py'] now=-
+valve_store.py:56 combi_net_floored_kw (8) base-uses=7 ['thermal_model.py', 'zone_physics.py'] tests=8 ['features_model.py'] now=- STILL-NAMED prod=0[] tests=1['physics_metamorphic.py']
+valve_store.py:229 limits_at (3) base-uses=6 ['thermal_model.py', 'zone_physics.py'] tests=2 ['guard_pins.py'] now=-
+valve_store.py:268 valve_flow_set (34) base-uses=11 ['thermal_model.py', 'valve_store.py', 'zone_physics.py'] tests=47 ['features.py', 'features_model.py', 'features_surface.py', 'guard_pins.py'] now=- STILL-NAMED prod=0[] tests=14['features_model.py', 'guard_pins.py']
+valve_store.py:304 _held_flow (33) base-uses=1 ['valve_store.py'] tests=1 ['guard_pins.py'] now=- STILL-NAMED prod=0[] tests=1['guard_pins.py']
+valve_store.py:398 _single_valve_source (12) base-uses=1 ['valve_store.py'] tests=0 [] now=-
+valve_store.py:412 single_valve_rates (52) base-uses=5 ['thermal_model.py', 'valve_store.py'] tests=27 ['arch_score_head.py', 'features.py', 'features_model.py', 'guard_pins.py'] now=- STILL-NAMED prod=0[] tests=12['guard_pins.py']
+valve_store.py:466 _drawn (4) base-uses=4 ['valve_store.py'] tests=3 ['entities.py'] now=- STILL-NAMED prod=0[] tests=3['entities.py']
+valve_store.py:472 _coldest (6) base-uses=3 ['valve_store.py'] tests=2 ['guard_pins.py'] now=- STILL-NAMED prod=0[] tests=2['guard_pins.py']
+valve_store.py:576 _two_zone_nodes (4) base-uses=4 ['valve_store.py'] tests=0 [] now=-
+valve_store.py:582 _two_zone_state (11) base-uses=2 ['valve_store.py'] tests=0 [] now=-
+valve_store.py:595 _two_zone_x0 (4) base-uses=1 ['valve_store.py'] tests=0 [] now=-
+valve_store.py:601 _two_zone_balance (9) base-uses=3 ['valve_store.py'] tests=0 [] now=-
+valve_store.py:612 _two_zone_setup (8) base-uses=2 ['valve_store.py'] tests=0 [] now=-
+valve_store.py:622 _settled_two_zone (28) base-uses=1 ['valve_store.py'] tests=5 ['guard_pins.py'] now=- STILL-NAMED prod=0[] tests=3['guard_pins.py']
+valve_store.py:631 _settled_two_zone.heats (7) base-uses=156 ['coordinator.py', 'dhw_approach.py', 'diagnosis.py', 'disinfection.py'] tests=55 ['doc_claims.py', 'features.py', 'features_actuation.py', 'features_dhw.py'] now=- STILL-NAMED prod=85['coordinator.py', 'dhw_approach.py', 'diagnosis.py', 'disinfection.py', 'draw_range.py', 'early_cutoff.py', 'emitters.py', 'entity.py', 'entry_config.py', 'external_heat.py', 'flow_anchor.py', 'flow_lift.py', 'manual_plan.py', 'optimizer.py', 'plan_slots.py', 'price_tiles.py', 'published_plan.py', 'pump_arbiter.py', 'pump_schedule.py', 'quiet_windows.py', 'setup_check.py', 'slab_seed.py', 'slot_drivers.py', 'supply_hold.py', 'sysid.py', 'thermal_model.py', 'topology.py', 'valve_store.py', 'whatif.py', 'zone_answers.py', 'zone_groups.py', 'zone_physics.py'] tests=54['doc_claims.py', 'features.py', 'features_actuation.py', 'features_dhw.py', 'features_model.py', 'features_plan.py', 'features_surface.py', 'guard_pins.py', 'manual_plan.py', 'plan_view.py', 'replay.py', 'stress.py', 'validate.py']
+valve_store.py:639 _settled_two_zone.rates (2) base-uses=17 ['learner_progress.py', 'thermal_model.py', 'valve_store.py', 'wear.py'] tests=27 ['dst_checks.py', 'entities.py', 'features.py', 'features_model.py'] now=- STILL-NAMED prod=16['learner_progress.py', 'thermal_model.py', 'valve_store.py', 'wear.py', 'zone_physics.py'] tests=27['dst_checks.py', 'entities.py', 'features.py', 'features_model.py', 'features_surface.py', 'physics_metamorphic.py']
+valve_store.py:675 valve_top_equilibrium.heated (2) base-uses=113 ['assistant.py', 'config_flow.py', 'coordinator.py', 'dhw_draws.py'] tests=55 ['assistant.py', 'doc_claims.py', 'entities.py', 'features.py'] now=- STILL-NAMED prod=66['assistant.py', 'config_flow.py', 'coordinator.py', 'dhw_draws.py', 'dhw_learning.py', 'disinfection.py', 'duty_switch.py', 'early_cutoff.py', 'emitters.py', 'external_heat.py', 'heat_energy.py', 'ledger.py', 'optimizer.py', 'presets.py', 'room_history.py', 'sensor.py', 'services.py', 'supply_hold.py', 'thermal_learning.py', 'thermal_model.py', 'topology.py', 'valve_store.py', 'wood_fuel.py', 'zone_groups.py', 'zone_physics.py', 'zone_solver.py'] tests=65['assistant.py', 'doc_claims.py', 'entities.py', 'features.py', 'features_actuation.py', 'features_inputs.py', 'features_model.py', 'features_plan.py', 'features_surface.py', 'guard_pins.py', 'physics_metamorphic.py', 'setup_check.py', 'zone_rows.py']
+valve_store.py:857 source_active (3) base-uses=2 ['valve_store.py'] tests=2 ['guard_pins.py'] now=-
+valve_store.py:961 two_zone_lift (19) base-uses=4 ['thermal_model.py', 'valve_store.py'] tests=4 ['features_model.py'] now=-
+valve_store.py:990 two_zone_flow_set (11) base-uses=3 ['thermal_model.py', 'valve_store.py'] tests=21 ['features_model.py', 'features_surface.py', 'guard_pins.py'] now=- STILL-NAMED prod=0[] tests=7['guard_pins.py']
+valve_store.py:1003 lift_delivery (19) base-uses=2 ['zone_physics.py'] tests=7 ['features_model.py', 'guard_pins.py'] now=- STILL-NAMED prod=0[] tests=1['guard_pins.py']
+valve_store.py:1175 valve_two_zone_delivery (72) base-uses=5 ['valve_store.py', 'zone_physics.py'] tests=16 ['features_model.py', 'features_surface.py', 'guard_pins.py'] now=- STILL-NAMED prod=0[] tests=4['guard_pins.py']
+valve_store.py:1249 valve_two_zone_batch (30) base-uses=2 ['thermal_model.py'] tests=6 ['arch_score_head.py', 'guard_pins.py'] now=- STILL-NAMED prod=0[] tests=2['guard_pins.py']
+valve_store.py:1322 less_heats (5) base-uses=6 ['thermal_model.py', 'valve_store.py', 'zone_physics.py'] tests=2 ['guard_pins.py'] now=-
+valve_store.py:1353 direct_two_zone_excess (9) base-uses=6 ['valve_store.py', 'zone_physics.py'] tests=0 [] now=-
+valve_store.py:1364 shared_heat (7) base-uses=6 ['thermal_model.py', 'zone_physics.py'] tests=6 ['guard_pins.py'] now=- STILL-NAMED prod=0[] tests=3['guard_pins.py']
+valve_store.py:1373 step_two_zone_excess (13) base-uses=5 ['thermal_model.py', 'valve_store.py', 'zone_physics.py'] tests=6 ['guard_pins.py'] now=- STILL-NAMED prod=0[] tests=3['guard_pins.py']
+valve_store.py:1388 batch_excess (7) base-uses=3 ['thermal_model.py'] tests=4 ['guard_pins.py'] now=- STILL-NAMED prod=0[] tests=4['guard_pins.py']
+zone_groups.py:437 ZoneArrays.c_node (2) base-uses=3 ['zone_physics.py'] tests=0 [] now=- STILL-NAMED prod=6['valve_store.py', 'zone_groups.py', 'zone_physics.py'] tests=2['features_model.py', 'plants.py']
+zone_physics.py:115 step_air_slab (20) base-uses=1 ['zone_physics.py'] tests=5 ['features_surface.py'] now=-
+zone_physics.py:425 copy_state_with (15) base-uses=4 ['thermal_model.py', 'zone_physics.py'] tests=0 [] now=-
+zone_physics.py:442 _step_legacy_throttled (43) base-uses=1 ['zone_physics.py'] tests=1 ['guard_pins.py'] now=-
+zone_physics.py:487 step_legacy_two_zone (79) base-uses=4 ['thermal_model.py', 'zone_physics.py'] tests=7 ['arch_score_head.py', 'features_model.py', 'guard_pins.py'] now=- STILL-NAMED prod=0[] tests=2['guard_pins.py']
+zone_physics.py:568 step_single_direct (29) base-uses=2 ['thermal_model.py'] tests=3 ['guard_pins.py'] now=- STILL-NAMED prod=0[] tests=2['guard_pins.py']
+zone_physics.py:599 _batch_single_direct (38) base-uses=1 ['zone_physics.py'] tests=0 [] now=-
+zone_physics.py:639 _batch_two_zone_direct (47) base-uses=1 ['zone_physics.py'] tests=0 [] now=-
+zone_physics.py:688 batch_direct (11) base-uses=2 ['thermal_model.py'] tests=0 [] now=-
+zone_solver.py:378 comfort_terms.sums (2) base-uses=16 ['batchmath.py', 'fabric_learning.py', 'narrative.py', 'tariff.py'] tests=19 ['entities.py', 'features.py', 'features_actuation.py', 'features_inputs.py'] now=- STILL-NAMED prod=12['batchmath.py', 'fabric_learning.py', 'narrative.py', 'tariff.py', 'thermal_learning.py', 'valve_store.py'] tests=18['entities.py', 'features.py', 'features_actuation.py', 'features_inputs.py', 'features_plan.py', 'features_surface.py', 'guard_pins.py', 'stress.py']
+NEW
+  config_flow.py _combi_store_shown 6
+  config_flow.py _combi_store_finish 8
+  config_flow.py _merge_options 7
+  dhw_planner.py _beside_at 3
+  issues.py sync_combi_store_issue 13
+  lockstep.py _step_drive 17
+  optimizer.py _with_dhw_power 19
+  repairs.py _save_and_reload 7
+  repairs.py CombiStoreRepairFlow 42
+  repairs.py CombiStoreRepairFlow.async_step_init 4
+  repairs.py CombiStoreRepairFlow.async_step_confirm 34
+  sysid.py _held_groups._solve_held 4
+  thermal_model.py ThermalParameters.zone_ratios 5
+  thermal_model.py ThermalParameters._one_store_limit 5
+  thermal_model.py ThermalParameters.dhw_tank_setpoint 7
+  thermal_model.py _combi_store_values 16
+  thermal_model.py store_as_two_tanks 19
+  thermal_model.py _clamp_effectiveness 4
+  thermal_model.py dhw_probe_isolated 3
+  thermal_model.py _top_charge_share 3
+  thermal_model.py charge_below_kw 3
+  thermal_model.py ThermalModel._step_pump_heat 12
+  valve_store.py buffer_charged 11
+  valve_store.py _flow_balance 8
+  valve_store.py _bent_flows 27
+  valve_store.py _written_flow_cap 6
+  valve_store.py _straight_flows 16
+  valve_store.py ZoneCircuits 15
+  valve_store.py zone_circuits 19
+  zone_groups.py sum_circuits 7
+  zone_groups.py _weighted_sum_last 11
+  zone_physics.py StepOperators.of 5
+  zone_physics.py _eigh_modes 13
+  zone_physics.py held_rise 5
+  zone_physics.py step_nodes 9
+  zone_physics.py _worst_substep_rate 13
+  zone_physics.py _Span 9
+  zone_physics.py parted 8
+  zone_physics.py _zone_spans 12
+  zone_physics.py _horizon_spans 8
+  zone_physics.py _run_span 43
+  zone_physics.py _scatter_values 6
+  zone_physics.py _scatter_span 20
+  zone_physics.py _scatter_end_slabs 12
+  zone_physics.py _assemble_nzone_run 29
+  zone_physics.py dhw_clock_hours 4
+  zone_physics.py end_state 14
+  zone_physics.py uncoupled_dhw_tracks 29
+  zone_physics.py StepInput 16
+  zone_physics.py _eigh0_factors 7
+  zone_physics.py _eval_small_tuples 22
+  zone_physics.py _PreparedPlant 99
+  zone_physics.py _PreparedPlant.__init__ 30
+  zone_physics.py _PreparedPlant.n_substeps 11
+  zone_physics.py _PreparedPlant.step_mats 18
+  zone_physics.py _PreparedPlant.step_tuples 17
+  zone_physics.py _PreparedPlant.direct_limits 8
+  zone_physics.py _prepared_plant 8
+  zone_physics.py _state_tuples 13
+  zone_physics.py _held_list 8
+  zone_physics.py _direct_q_list 13
+  zone_physics.py _pack_unvalved_state 24
+  zone_physics.py _step_unvalved_prep 12
+  zone_physics.py _step_unvalved_1z 25
+  zone_physics.py _step_unvalved_fast 19
+  zone_physics.py _step_valved_prep 21
+  zone_physics.py _step_valved_fast 32
+  zone_solver.py _slab_parts 5

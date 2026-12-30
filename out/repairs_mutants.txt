@@ -1,0 +1,30 @@
+config_flow_steps  none                                     rc=1 146s ok=1196 FAIL=0 ["FileNotFoundError: [Errno 2] No such file or directory: '<tmp>"]
+config_flow_steps  B1 cycle not held to the store limits    rc=1 147s ok=1196 FAIL=0 ["FileNotFoundError: [Errno 2] No such file or directory: '<tmp>"]
+config_flow_steps  B2 unasked shown as layered              rc=1 3s ok=3 FAIL=0 []
+config_flow_steps  N3 compares with the set-point only      rc=1 4s ok=3 FAIL=0 ['AssertionError: {}']
+config_flow_steps  extra: lower probe never read            rc=1 98s ok=1196 FAIL=0 ["FileNotFoundError: [Errno 2] No such file or directory: '<tmp>"]
+config_flow_steps  extra: migration keeps separate tanks    rc=1 98s ok=1196 FAIL=0 ["FileNotFoundError: [Errno 2] No such file or directory: '<tmp>"]
+config_flow_steps  extra: notice never raised               rc=1 126s ok=1196 FAIL=0 ["FileNotFoundError: [Errno 2] No such file or directory: '<tmp>"]
+guard_pins         none                                     rc=1 64s ok=935 FAIL=2 []
+       FAIL R12-4952 thermal_model: combi-layered charge_below_kw, _top_charge_share, dhw_probe_isolated, store_as_two_tanks
+       FAIL brc-over-main sysid _rollout_unvalved exact & fallback
+guard_pins         B1 cycle not held to the store limits    rc=1 116s ok=935 FAIL=2 []
+       FAIL R12-4952 thermal_model: combi-layered charge_below_kw, _top_charge_share, dhw_probe_isolated, store_as_two_tanks
+       FAIL brc-over-main sysid _rollout_unvalved exact & fallback
+guard_pins         B2 unasked shown as layered              rc=1 105s ok=935 FAIL=2 []
+       FAIL R12-4952 thermal_model: combi-layered charge_below_kw, _top_charge_share, dhw_probe_isolated, store_as_two_tanks
+       FAIL brc-over-main sysid _rollout_unvalved exact & fallback
+guard_pins         N3 compares with the set-point only      rc=1 120s ok=935 FAIL=2 []
+       FAIL R12-4952 thermal_model: combi-layered charge_below_kw, _top_charge_share, dhw_probe_isolated, store_as_two_tanks
+       FAIL brc-over-main sysid _rollout_unvalved exact & fallback
+guard_pins         extra: lower probe never read            rc=1 103s ok=935 FAIL=2 []
+       FAIL R12-4952 thermal_model: combi-layered charge_below_kw, _top_charge_share, dhw_probe_isolated, store_as_two_tanks
+       FAIL brc-over-main sysid _rollout_unvalved exact & fallback
+guard_pins         extra: migration keeps separate tanks    rc=1 83s ok=934 FAIL=3 []
+       FAIL R12-4952 thermal_model: combi-layered charge_below_kw, _top_charge_share, dhw_probe_isolated, store_as_two_tanks
+       FAIL BRC-S30 init.async_migrate_entry minor<4
+       FAIL brc-over-main sysid _rollout_unvalved exact & fallback
+guard_pins         extra: notice never raised               rc=1 97s ok=934 FAIL=3 []
+       FAIL R12-4952 thermal_model: combi-layered charge_below_kw, _top_charge_share, dhw_probe_isolated, store_as_two_tanks
+       FAIL BRC-S30 issues.sync_combi_store_issue
+       FAIL brc-over-main sysid _rollout_unvalved exact & fallback

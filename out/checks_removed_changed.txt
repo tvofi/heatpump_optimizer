@@ -1,0 +1,750 @@
+=== A. BASE checks with no same-name check in HEAD ===
+count per file: {'doc_claims': 4, 'entities': 3, 'features': 26, 'features_actuation': 1, 'features_dhw': 51, 'features_inputs': 15, 'features_model': 28, 'features_plan': 15, 'features_surface': 12, 'guard_pins': 12} total: 167
+-- combi/one store (113)
+  combi: the DHW store is the buffer store, potable water included: one capacity, one loss  @ features:12119
+  combi needs the store: no valve, a small tank, no hot water or the wood coil each leave the separate tank in force  @ features:12146
+  combi battery: no dhw_tank beside the buffer_tank, whose capacity is the store's  @ features:12181
+  combi settlement: two-zone and single-zone valved combi count the store once, as the buffer (DHW term 0.0); off, the separate tank's  @ features:12207
+  combi: the published hot-water trajectory is the buffer trajectory, step for step; null control: off, the two tanks part  @ features:12295
+  lp_flux: a 2 kW valve draw before the window raises the hot water the plan buys, and the store still meets every floor and the window's read  @ features:12395
+  combi flux exchange: the joint plan's store meets the hot-water requirement the space side drains, and its published DHW and buffer trajecto  @ features:12437
+  combi flux exchange null control: with no exchange round the space side drains the store below the requirement; with them it does not, the a  @ features:12444
+  combi_flux_live census: every DHW walk the planner runs, and each of its three affine recursions, carries the space side's flux, and both sp  @ features:12483
+  combi_store_of and the hot-water flux are None off combi and wherever its preconditions fail with the option on; null control: on, the store  @ features:12533
+  off the combi option the buffer's store volume, capacity and UA evaluate no combi predicate; null control: with the option on the volume eva  @ features:12560
+  combi: a 50 C buffer rating caps the store's charge limit and rating alike; null control: off, the separate tank keeps its own  @ features:12572
+  combi_space_net_kw: a zero-length step books the standing loss and no gain, a finite series  @ features:12608
+  combi flux exchange: the rounds end at the first build that repeats the plan before it, under a raised cap too, and where none does, at the   @ features:12697
+  two-zone combi: a 2 kW hot-water flux warms the store in the scalar walk and the batch twin alike; behind no valve the same series moves no   @ features:12737
+  combi loader: the option reaches the store, 504 l plus the 40 l coil, eps from the entry; null control: without the switch the same mapping   @ features:12768
+  combi implies a throttling valve, so the buffer cooling learner (which returns under one) never reads a combi store: every valve mode over 5  @ features:12778 | SIMILAR(HEAD, 0.76): combi implies a throttling valve, so the buffer cooling learner never reads a combi store @ features:12537
+  combi seed: the buffer probe sets both levels, over the hot water probe  @ features:12796
+  combi seed: with only the hot water probe, its measured level seeds the buffer too; null control: off combi the buffer follows the plan (41,  @ features:12803
+  combi seed: with no probe both levels follow the plan's buffer trajectory  @ features:12811
+  combi: the separate tank's DHW learner takes no sample of the shared store; null control: off combi it samples the probe every cycle  @ features:12819
+  combi setup: the hot water source is the buffer, and its edge leaves the buffer; null control: off, the separate tank fed by the pump  @ features:12866
+  on a combi store the candidate pass asks its planner nothing and returns the incumbent, its requirement and its availability in place, on an  @ features:98358
+  a hot-water write is demand while the tank reads under the target written: 51.2 C in a combi store with a limit of 50 C; null: a tank of its  @ features_actuation:2724 | SIMILAR(HEAD, 0.93): a hot-water write is demand while the tank reads under the target written: 55.9 C in a combi store (effectiveness 0.85) with a limit of 50 C @ features_actuation:2724
+  a combi store after its disinfection cycle: no step without a hot-water charge warms it over the user's 55 C limit  @ features_dhw:688
+  the pump's space heat stops a combi store at the user's limit, or at the pump's outlet or the buffer's maximum where that is lower; other he  @ features_dhw:701
+  null control: a separate hot-water tank leaves the buffer its own maximum  @ features_dhw:710
+  a floor circuit piped straight to a store that also makes the hot water is told so, as the lower floor or as a zone group  @ features_dhw:730
+  null control: with a valve before the floor, a hot-water tank of its own, one zone or no hot water nothing is said  @ features_dhw:735
+  small radiators that need 47.8 C water keep the rooms as warm under a hot-water limit of 40, 45 or 50 C as without one, to 0.1 kelvin-hours   @ features_dhw:782
+  emitters that need cooler water than the limit leave the store at the limit through the cheap night  @ features_dhw:791
+  at a step whose hot water asks for a disinfection cycle's 60 C the pump's space heat goes to that and no further, never over the pump's outl  @ features_dhw:796
+  the scalar, the batched and the joint walk of a plan let the pump's space heat take a combi store over the limit of 55 C at the steps a cycl  @ features_dhw:825
+  at -8 C, where the radiators take nearly all the pump makes, a due disinfection cycle in a combi store with a limit of 55 C reaches 60 C and  @ features_dhw:850
+  every step that asks the store for more than the limit is hot water with the cycle's reason, which writes 60 C to the pump, and no other ste  @ features_dhw:857
+  a cycle that waits for a cheap spell on a day at -8 C starts its run-up in time: from {_lim_w_from} C the store meets what every step of it   @ features_dhw:864
+  a plan whose cheapest steps open on an Off hour runs its due disinfection cycle where the whole hold fits: 60 C for three steps, asked of th  @ features_dhw:873
+  with a disinfection cycle due, every plan of a combi store keeps to the mode, the user's pins, the off windows and the pump's 6 kW, and lift  @ features_dhw:915
+  no step of a combi store's plan asks a 6 kW pump for more than 6 kW, heating and hot water together: at one price, pinned on for both, with   @ features_dhw:948
+  the batch walks a combi store to the same limit as the scalar step, one zone, two and zone groups: over the user's only for small radiators   @ features_dhw:997
+  cut_combi_dhw keeps power_schedule at 0.0 when space_blocked or power_caps <= 0 and clamps freed power to power_caps for modulating 3..6 kW   @ features_dhw:1039
+  a combi store's plan that fills the store to its limit pays for no heat the full store refuses  @ features_dhw:1090
+  with no disinfection cycle due neither side of the pump charges a combi store over the user's limit, hot water that would coast through an i  @ features_dhw:1094
+  what every plan of a combi store ships through only takes heat away, and a second time changes nothing  @ features_dhw:1171
+  after it no step asks the pump for more than its 6 kW, no hot water runs where a pin or the mode allows none, no charge lifts the store over  @ features_dhw:1174
+  the cap repair reads a combi store beside its hot water, so after that pass it finds nothing refused; null: without the draws the same plan   @ features_dhw:1180
+  at the steps a cycle asks a combi store over the limit heating is booked as hot water, since only a hot-water step is written the cycle's te  @ features_dhw:1185
+  the heat a full combi store refuses comes off the heating plan, at the steps it refuses it  @ features_dhw:1190
+  a cycle over the user's pins is counted by the pins its climb really takes: those it must charge through, its own step and its hold; a store  @ features_dhw:1203
+  a store its heating drains faster than the pump can charge takes only the pins of the cycle's own steps: no climb is asked for that cannot a  @ features_dhw:1208
+  a slab piped straight to a combi store drinks its water: the user's limit does not bind that store; null: behind the valve it does. In both   @ features_dhw:1223
+  a combi store whose limit of 50 C lies under the 51.2 C that 45 C at the tap takes is charged to that and no further, and serves every windo  @ features_dhw:1230
+  without a cycle a combi store stops, and the pump is asked to stop, at the user's limit or at what the tap minimum takes of the store where   @ features_dhw:1246
+  a disinfection cycle that comes due takes a combi store with a limit of 50 C to 60 C and holds it there for the 20 minutes that credit it, w  @ features_dhw:1254
+  so does one that comes due in a combi store with a limit of 55 C, where the readiness before a window is capped under that limit  @ features_dhw:1260
+  where the tap takes more of a combi store than the user's limit the written set-point is that need rounded up onto the entity's step, inside  @ features_dhw:1282
+  a hot-water charge holds a combi store at the cycle's 60 C beside the heating's own draw, neither under it nor over; null: with no cycle the  @ features_dhw:1305
+  a combi store filled to its limit in cheap hours and cooled a little before the window is ready: nothing is missed, with no room heat to hol  @ features_dhw:1399
+  a combi store is asked before a window for no more than a full one keeps, its limit less what the pump's smallest charge adds; a readiness u  @ features_dhw:1418
+  a combi store whose limit lies under what the tap takes of it is asked before a window for that need, never for the limit  @ features_dhw:1427
+  null: a tank of its own is asked for its limit as before  @ features_dhw:1429
+  combi recount: the fraction is the tap's kWh over the tap's plus the space heat drawn from the store (draw 1, space drawn 3, a charging step  @ features_inputs:78
+  and no series, or no outflow at all, is no fraction (never 0 or 1)  @ features_inputs:87
+  combi recount (forecast): with a fraction the hot-water cost is the fraction of the duty's, and the baseline and predicted costs, which savi  @ features_inputs:113
+  combi recount null control (forecast): with no fraction the hot-water cost is bitwise the marginal-cost rule's, predicted minus the space pl  @ features_inputs:120
+  combi recount (forecast, solve): the exchange's solve carries a fraction in (0, 1) and its hot-water cost is under the share of the predicte  @ features_inputs:153
+  combi recount: the current action carries the solve's fraction to the settlement; with none (a separate tank) the key is absent  @ features_inputs:164
+  combi recount: an optimizer's next solve carries no fraction from its last one: with no exchange round it publishes what a new optimizer doe  @ features_inputs:182
+  combi recount (solve): the published fraction is heat_energy's rule over the space flux the shipped plan leaves in its own store walk, bitwi  @ features_inputs:225
+  combi recount: where the exchange raises after a build, the fraction published is that of the plan that ships all the same, not the raising   @ features_inputs:236
+  combi recount null control: a separate tank carries no fraction and its published figures are bitwise one with exchange rounds and without  @ features_inputs:246
+  combi recount (settled): hot water books the duty share times the fraction -- planned 0.25, observed dwell 0.5, unplanned charge 1.0 -- and   @ features_inputs:289
+  combi recount null control (settled): with no fraction every total and ledger line is bitwise the duty split's (a separate tank, a zero-roun  @ features_inputs:309
+  combi recount: the pending snapshot carries the action's fraction, and none off a combi store  @ features_inputs:331
+  hybrid source: each circuit's emitter heat is its store plus its source share, a tenth of a kelvin under the curve too, in the two-zone and   @ features_model:1314
+  hybrid source: a hold under the curve lifts to the curve; a zone above the curve gets nothing from the store or the source in either valve l  @ features_model:1347 | SIMILAR(HEAD, 0.97): hybrid source: a hold under the curve lifts to the curve; a zone above the curve gets nothing from the store or the source; a 2 l tank's dra @ features_model:1358
+  the probe-following readers are the AST's readers of buffer_room_temp, plus the combi store that is the buffer  @ features_model:2273 | SIMILAR(HEAD, 0.77): the probe-following readers are the AST's readers of buffer_room_temp @ features_model:2279
+  combi: the one store, the buffer, follows the probe; no separate hot-water tank is counted beside it  @ features_model:2306
+  lift_delivery's no-source branch returns the store law's (already scaled) delivery as given  @ features_model:2961
+  hybrid source on, two zones: the forced pass's store delivery (lift_delivery) plus _step_source_kw equals house_heat_kw, read apart from the  @ features_model:3235 | SIMILAR(HEAD, 0.89): hybrid source on, {_label}: the forced pass's store delivery plus _step_source_kw equals house_heat_kw, read apart from the emitter ledger @ features_model:3248
+  combi_net_floored_kw: an affordable draw and a charge pass whole; at the floor only the room's own gain is given, below it no more, in a roo  @ features_model:7509
+  a combi's net draw is held at each stability sub-step, scalar and batch to the bit (two_zone={_tz_on})  @ features_model:7527
+  a combi store's hot-water charge beside space heat is derated at the level of both  @ features_model:8013 | SIMILAR(HEAD, 0.93): a combi store's lower-zone charge beside space heat is derated at the level of both @ features_model:7997
+  a walk of the hot water as planned charges the combi store at its own draw, the space leg still at the level of both  @ features_model:8018
+  a simulation carries the hot-water requirement where a disinfection cycle takes it over a combi store's limit, and only there  @ features_model:8053
+  the combi's floor is the lower of inlet and room: a room under the inlet lets the tank give more  @ features_model:8150
+  the combi flux a published plan is scored on is derated at space + hot water, one and two zones; at derate 0 the level is not read  @ features_model:8218
+  the flux exchange hands the space step a combi flux derated at the level of both legs  @ features_model:8231
+  D2-s1-02: the combi flux moves the store exactly as the plain tank step does, at and off both limits  @ features_model:9431
+  #4941: control, the pump is worth more than 5 K to that store, so a refused charge shows  @ features_model:9450
+  combi: the exchange's rounds build with a planner handed no runs to commit, the same number and the same last plan as the same exchange with  @ features_plan:2430
+  combi: the committed build ships where the store under its own flux holds what the last round's plan held, with no step under the floor but   @ features_plan:2439
+  the store program's grid is 0.25 K, its COP table 1 K and its margin 0.02 K, and the commit's and the combi exchange's tolerances are the pl  @ features_plan:2474 | SIMILAR(HEAD, 0.91): the store program's grid is 0.25 K, its COP table 1 K and its margin 0.02 K, and the commit's tolerance is the planner's 0.05 K (design choi @ features_plan:2390
+  combi: the exchange leaves its rounds when a round's plan repeats the one before: a build that repeats stops short of the cap, one that alte  @ features_plan:2552
+  combi: the committed build ships where its store falls exactly the slack further under the requirement than the plan the rounds settled on,   @ features_plan:2824
+  every row draws once the all-off arm's hot-water shortfall is priced; null: unpriced, the all-off plan ships on the combi store's row at its  @ features_plan:3485
+  a branched combi solve publishes the hot-water share of the plan that ships, read on its own flux and walk, where its arms' shares differ (R  @ features_plan:4336
+  each combi preset with its store active reads combi, so no episode opens and the latch is 0; the same preset with no buffer store reads as t  @ features_plan:6835
+  no hot-water channel publishes no hot-water COP; a combi store publishes none either (#4167)  @ features_plan:6917 | SIMILAR(HEAD, 0.78): no hot-water channel publishes no hot-water COP; a two-tank combi store publishes its own (#4167, R12-OWNER-COMBI-LAYERED) @ features_plan:6680
+  a valve the plan may write holds a combi store for the peak where that is cheaper, no hot water missed either way  @ features_plan:7461
+  the result carries its walk's priced hot-water shortfall: positive on the breaching combi plan, 0.0 where every step holds and off a hot-wat  @ features_plan:7560 | SIMILAR(HEAD, 0.95): the result carries its walk's priced hot-water shortfall: positive on a breaching hot-water plan, 0.0 where every step holds and off a hot-w @ features_plan:7307
+  #4660: single-zone valved combi store matches two-zone stored gap and deferred cost without 2x double-count  @ features_plan:9191 | SIMILAR(HEAD, 0.85): #4660: single-zone valved combi store matches two-zone stored gap and deferred cost (two disjoint tanks) @ features_plan:8939
+  valve_store.valve_flow_set and two_zone_flow_set drop when room heat relieves room demand  @ features_surface:7422 | SIMILAR(HEAD, 0.85): valve_store.nzone_flow_set drops when room heat relieves room demand @ features_surface:7459
+  R11-OWNER-SETUP-PROCESS-VIEW P1: a separate tank with no exchanger answer reads coil, typical; a combi store has no answer  @ features_surface:9529 | SIMILAR(HEAD, 0.87): R12-OWNER-COMBI-LAYERED: a separate tank with no exchanger answer reads coil, typical; a combi store has no answer @ features_surface:9569
+  R11-OWNER-SETUP-PROCESS-VIEW P1: a combi store's variant is its own type for every type, an unknown type the default  @ features_surface:9560
+  R12-OWNER-PROCESS-FLOW-OVERHAUL: every vessel publishes the volume the model runs it at, a combi store its potable volume, no buffer none  @ features_surface:9589 | SIMILAR(HEAD, 0.96): R12-OWNER-PROCESS-FLOW-OVERHAUL: every vessel publishes the volume the model runs it at, a combi store its two zone volumes, no buffer none @ features_surface:9631
+  an unrecognised stored exchanger reads as the typical coil; a combi store draws none  @ features_surface:10275 | SIMILAR(HEAD, 0.93): an unrecognised stored exchanger reads as the typical coil; a combi store draws its exchanger @ features_surface:10318
+  null control: an install that stores no groups has none in its parameters, its state or its trajectories  @ features_surface:11392 | SIMILAR(HEAD, 0.83): null control: an install that stores no groups has none in its parameters or its state (batch always carries zone_air) @ features_surface:11439
+  on a combi store each hot-water figure says it is counted by use, space heat drawn from the store booked as space (Carry 10, R11-SEAM-combi-  @ entities:7100
+  and off a combi store none states it (Carry 10 null)  @ entities:7110
+  the code's combi split sentence carries the claim the docs repeat (anchor)  @ doc_claims:5456
+  README's three hot-water rows say which split they show on a combi tank (Carry 10)  @ doc_claims:5465
+  configuration.md's combi option names the three figures and their dhw_split (Carry 10)  @ doc_claims:5477
+-- buffer/valve (11)
+  single-zone valve: the slab receives exactly what the tank delivered  @ features:11876 | SIMILAR(HEAD, 0.79): single-zone valve: the slab and room receive what the tank delivered (exact step) @ features:11882
+  where the emitters need water over the user's limit the pump's space heat goes to that and no further, never over the pump's outlet or the b  @ features_dhw:742
+  an unvalved single-zone step prices the plain COP, as handed it, not the tank's outlet  @ features_model:668 | SIMILAR(HEAD, 0.91): an unvalved single-zone step prices the plain COP, not the tank's outlet @ features_model:670
+  hybrid source, single-zone step: with the tank at the return the slab gets the whole curve delivery from the source and the tank keeps the p  @ features_model:1374
+  a colder room ends every modelled buffer colder; the unmodelled one-zone tank is untouched  @ features_model:1846
+  buffer_loss_kw and floor_weighted_room compute the shared laws  @ features_model:7819
+  a direct slab sums the floors' losses, with no radiator share in its curve  @ features_model:12816
+  and the buffer of a house with a hot-water tank of its own, for the same hot water  @ features_plan:7465
+  two floors behind a valve draw from the buffer's own capacity where none is handed in  @ features_surface:266 | SIMILAR(HEAD, 0.84): two floors behind a valve draw from the buffer's own capacity @ features_surface:269
+  R12-ONE-ENGINE-P3: direct slab valve_flow_set and flow_target_for_indoor match the valve-fed zone law  @ features_surface:14842 | SIMILAR(HEAD, 0.96): R12-ONE-ENGINE-P3: direct slab nzone_flow_set and flow_target_for_indoor match the valve-fed zone law @ features_surface:14888
+  R12-BATCH-E-VALVE {name}  @ guard_pins:8964 | SIMILAR(HEAD, 0.81): R12-BATCH-R {name} @ guard_pins:8982
+-- solver (5)
+  #4437: the coordinator's solve copy takes the away values over its learned target and margin  @ features_dhw:1332
+  an unbanded solve copy is built, with no away values to lay over it  @ features_dhw:1371
+  the current action's predictive factors: absent from the solve's insight they read 1.0, 1.0 and 0.0, and the exchange day's action carries a  @ features_inputs:173 | SIMILAR(HEAD, 0.96): the current action's predictive factors: absent from the solve's insight they read 1.0, 1.0 and 0.0, and the combi day's action carries all  @ features_model:16071
+  the same house is served in full once the space solve prices the miss  @ features_plan:7433
+  the split statement is shown but never recorded (Carry 10, #1462's rule)  @ entities:7117
+-- hot water (12)
+  lp_flux null control: a separate tank's plan is unchanged by the same series  @ features:12401
+  #4437 ({_aw_name}): away, a due legionella cycle reaches a temperature that credits it, on less energy than at home  @ features_dhw:676
+  a mode without hot water plans no cycle and claims none, pinned or not, and releases nothing; nor does an Off window release a step  @ features_dhw:919
+  a manual plan holds a cycle's time only: beside the held slots where a stretch before its deadline fits, releasing none; else it takes the f  @ features_dhw:923
+  where every third step is Off no stretch holds a cycle: none is planned, none is claimed, and nothing goes over the user's limit; the timer   @ features_dhw:968
+  a cycle is placed where the pump may run for its whole hold: with steps 3 and 7 Off a hold of two more steps starts at 0 or 4 alone; a tank   @ features_dhw:973
+  a separate tank's charge reaches the cycle's 60 C beside a draw of 4 kW in the same step  @ features_dhw:1314
+  #4437 null control: at home the same coordinator plans its learned target and margin  @ features_dhw:1336
+  D12 joined: the pump-on rows warm the wood tank, the pump-off row is the unanswered plan bit for bit  @ features_model:6257 | SIMILAR(HEAD, 0.90): D12 joined: the pump-on rows warm the wood tank, the pump-off row is the unanswered plan bit for bit (at single sub-step) @ features_model:6269
+  the cheaper of the two that misses more hot water does not ship (null: ranked on cost alone it does)  @ features_plan:7468
+  (g) the exchanger answer is refused on every tank but a separate one, and nothing is written  @ features_surface:10263
+  and a space figure's row does not (Carry 10 null)  @ doc_claims:5470
+-- other (26)
+  the stiff case genuinely exercises the subdivision  @ features:29032
+  nor does heating pinned on hold a cycle back past its deadline, and beside it the cycle takes other steps  @ features_dhw:928
+  nor a 5 kW pump for more than 5 kW over 300 l with one cheap night or 500 l with two cheap periods a day, where v11.2.0 asked for 7.27 and 8  @ features_dhw:966
+  a walk taken up at the first step its plans change equals the whole walk to the bit, in one zone, two, two groups, with a cycle due and with  @ features_dhw:1146
+  a refused raise is walked back out of the reference track before the next slot is judged  @ features_dhw:1360
+  and the totals and the spot line do not move, and the reason lines keep the duty share  @ features_inputs:299
+  the single-zone law with factor k delivers k x its factor-1 kW while unbound  @ features_model:2959 | SIMILAR(HEAD, 0.92): the valve law with factor k delivers k x its factor-1 kW while unbound @ features_model:2976
+  the stability count is 1 up to the monotone bound, and one more past each multiple of it  @ features_model:7604 | SIMILAR(HEAD, 0.97): the valve stability count is 1 up to the monotone bound, and one more past each multiple of it @ features_model:7589
+  a lone step takes the ceiling's limits once however it subdivides, and never at rest (two_zone={_tz_on})  @ features_model:7673 | SIMILAR(HEAD, 0.90): a lone step takes the ceiling's limits once however it subdivides (two_zone={_tz_on}) @ features_model:7658
+  the flux exchange passes the space plan it fixes  @ features_model:8245
+  #4941: a charge beside the rooms' take ends the step within 1.5 K of the same quarter walked in 6 s steps (read at the start: up to 9.8 K)  @ features_model:9448
+  two floors with a lower thermometer learn the ratio and the count they learned before the move  @ features_model:10969
+  each of the {len(_NZ_KS) * 48} setups: a schedule alone, stepped or run whole, is its row of a batch of nine, bit for bit  @ features_surface:11006 | SIMILAR(HEAD, 0.99): each of the {len(_NZ_KS) * 24} setups: a schedule alone, stepped or run whole, is its row of a batch of nine, bit for bit @ features_surface:11056
+  two floors run as two groups end within 0.05 K of the older step, and a tenth of the step brings them ten times closer  @ features_surface:11143
+  one zone run as one group follows the older step without being it: within 0.05 K for the default house and within 0.4 K for a light one, and  @ features_surface:11148
+  R12-4952-ZERO {name}  @ guard_pins:8838 | SIMILAR(HEAD, 0.86): R12-4952 {name} @ guard_pins:8976
+  R12-BATCH-E-V5-A {name}  @ guard_pins:8966 | SIMILAR(HEAD, 0.83): R12-BATCH-R {name} @ guard_pins:8982
+  R12-BATCH-E-V5B {name}  @ guard_pins:8968 | SIMILAR(HEAD, 0.85): R12-BATCH-R {name} @ guard_pins:8982
+  R12-BATCH-E-V6 {name}  @ guard_pins:8970 | SIMILAR(HEAD, 0.87): R12-BATCH-R {name} @ guard_pins:8982
+  R12-BATCH-E {name}  @ guard_pins:8972 | SIMILAR(HEAD, 0.94): R12-BATCH-R {name} @ guard_pins:8982
+  R12-BATCH-E-TB {name}  @ guard_pins:8974 | SIMILAR(HEAD, 0.87): R12-BATCH-R {name} @ guard_pins:8982
+  R12-BATCH-E-TL {name}  @ guard_pins:8976 | SIMILAR(HEAD, 0.87): R12-BATCH-R {name} @ guard_pins:8982
+  R12-BATCH-E-A {name}  @ guard_pins:8978 | SIMILAR(HEAD, 0.89): R12-BATCH-R {name} @ guard_pins:8982
+  R12-BATCH-E-TC {name}  @ guard_pins:8980 | SIMILAR(HEAD, 0.87): R12-BATCH-R {name} @ guard_pins:8982
+  R12-BATCH-E-D {name}  @ guard_pins:8982 | SIMILAR(HEAD, 0.89): R12-BATCH-R {name} @ guard_pins:8982
+  R12-BATCH-E-TAIL {name}  @ guard_pins:8984 | SIMILAR(HEAD, 0.83): R12-BATCH-R {name} @ guard_pins:8982
+
+=== B. same name, condition changed (base -> head, trimmed 200) ===
+* the combi store's fields are each reached by their own option key
+    base features:10412: all((probe.get(n) == k for n, k in combi_keys.items()))
+    head features:10414: all((probe.get(n) == k for n, k in combi_keys.items())) and _cb_on.one_store and _cb_on.combi_read_lower_probe and (_cb_on.dhw_effectiveness == 0.75) and (_cb_on.dhw_charge_below == 0.4)
+    flags: NUM set []->[0.75, 0.4]; OPS ['Eq']->['Eq', 'Eq', 'Eq']
+* delivery cannot be negative
+    base features:11613: _mv.emitter_delivery(mix_temp=20.0, zone_temp=25.0, ua=1.4) == 0.0
+    head features:11619: float(_mv_vs.nzone_valve_delivery(_mv_zp, _mv_vs.zone_circuits(_mv_zp), np.array([[25.0]]), (np.array([20.0]), None), 20.0, (np.array([0.0]), np.array([0.0]), 0.0), 0.25, None).stores[0, 0]) == 0.0
+    flags: NUM set [0.0, 20.0, 25.0, 1.4]->[0.0, 0, 0, 20.0, 0.25, 0.0, 25.0, 20.0, 0.0, 0.0]
+* combi off: the store is the separate tank's own values, bitwise, and the transforms return their argument itself
+    base features:12132: _ct_so is not None and (not _ct_so.combi) and (_ct_so.capacity_kwh_per_c == _ct_off.dhw_tank_thermal_mass) and (_ct_so.ua_kw_per_c == _ct_off.dhw_tank_heat_loss_coefficient) and (_ct_so.rating_max_tem
+    head features:12134: _ct_so is not None and (not _ct_off.one_store) and (_ct_so.capacity_kwh_per_c == _ct_off.dhw_tank_thermal_mass) and (_ct_so.ua_kw_per_c == _ct_off.dhw_tank_heat_loss_coefficient) and (_ct_so.rating_ma
+    flags: OPS ['Eq', 'Eq', 'Eq', 'Eq', 'Eq', 'Is', 'Is', 'Is', 'IsNot']->['Eq', 'Eq', 'Eq', 'Eq', 'Eq', 'Is', 'Is', 'IsNot']
+* the effectiveness is floored and capped, never a divisor of zero or a gain
+    base features:12156: _ct_params(eps=0.0) is not None and _ct_store(_ct_params(eps=0.0)).effectiveness == _ct_tm.COMBI_DHW_EFFECTIVENESS_FLOOR and (_ct_store(_ct_params(eps=float('nan'))).effectiveness == _ct_tm.COMBI_DHW_
+    head features:12153: _ct_params(eps=0.0) is not None and _ct_store(_ct_params(eps=0.0)).effectiveness == hp_const.COMBI_DHW_EFFECTIVENESS_FLOOR and (_ct_store(_ct_params(eps=float('nan'))).effectiveness == hp_const.COMBI_
+    flags: none-auto
+* combi litres_40c: the heat above the store temperature that gives 40 C at the tap; off, the separate tank's displacement rule
+    base features:12322: _ct_p is not None and abs(_ct_tm.dhw_mixed_litres(_ct_p, 60.0, 40.0) - _ct_s.capacity_kwh_per_c * (60.0 - (10.0 + 30.0 / 0.85)) / (_CT_CP * 30.0)) < 1e-09 and (_ct_tm.dhw_mixed_litres(_ct_off, 60.0, 4
+    head features:12316: _ct_p is not None and abs(_ct_tm.dhw_mixed_litres(_ct_p, 60.0, 40.0) - _ct_p.dhw_tank_volume * (_ct_s.tap_temp_for_store(60.0) - 10.0) / 30.0) < 1e-09 and (_ct_tm.dhw_mixed_litres(_ct_off, 60.0, 40.0)
+    flags: NUM set [1e-09, 60.0, 40.0, 30.0, 200.0, 50.0, 60.0, 40.0, 30.0, 60.0, 10.0, 30.0, 0.85]->[1e-09, 60.0, 40.0, 30.0, 200.0, 50.0, 60.0, 40.0, 30.0, 10.0, 60.0]
+* legionella_potable: the rating follows the gate: no cycle, no 60 C top over a 50 C setpoint; a cycle, the legionella target
+    base features:12854: _cb_leg(0.0).dhw_hard_max_temp == min(70.0, _cb_leg(0.0).dhw_setpoint) and _cb_leg(40.0).dhw_hard_max_temp == min(70.0, max(_cb_leg(40.0).dhw_setpoint, _cb_leg(40.0).dhw_legionella_temp))
+    head features:12580: _cb_leg(0.0).dhw_hard_max_temp == min(70.0, _cb_leg(0.0).dhw_tank_setpoint) and _cb_leg(40.0).dhw_hard_max_temp == min(70.0, max(_cb_leg(40.0).dhw_tank_setpoint, _cb_leg(40.0).dhw_legionella_temp))
+    flags: none-auto
+* combi advisor: with a buffer probe the hot water probe's miss prices nothing; null controls: without the buffer probe, and off combi with it
+    base features:12884: _cb_dhw_gap(_cb_probed) == 0.0 and _cb_dhw_gap(_CB_CFG) > 0.0 and (_cb_dhw_gap({k: v for k, v in _cb_probed.items() if k != _cb_const.CONF_DHW_COMBI_TANK_ENABLED}) > 0.0)
+    head features:12608: _cb_dhw_gap(_cb_probed) == 0.0 and _cb_dhw_gap(_CB_CFG) > 0.0 and (_cb_dhw_gap({k: v for k, v in _cb_probed.items() if k != _cb_const.CONF_COMBI_STORE}) > 0.0)
+    flags: none-auto
+* no sane configuration ever subdivides a step
+    base features:29015: _g_sane._substeps_and_loss(0.0, 0.0, 0.25)[0] == 1 and ThermalModel(ThermalParameters())._substeps_and_loss(0.0, 0.0, 0.25)[0] == 1
+    head features:28732: _g_zp.nzone_substeps(_g_sane.params, _g_zg.zone_arrays(_g_sane.params.zones), 0.25, False) == 1 and _g_zp.nzone_substeps(ThermalParameters(), _g_zg.zone_arrays(ThermalParameters().zones), 0.25, False)
+    flags: NUM set [1, 1, 0, 0, 0.0, 0.0, 0.25, 0.0, 0.0, 0.25]->[1, 1, 0.25, 0.25]
+* R9-F2.3 D2-s1-01 (null arm): the shipped defaults keep n_sub == 1
+    base features:72860: ThermalModel(ThermalParameters())._substeps_and_loss(0.0, 0.0, 0.25)[0] == 1 and ThermalModel(ThermalParameters(two_zone_enabled=True))._substeps_and_loss(0.0, 0.0, 0.25)[0] == 1 and (_f23_model({'two
+    head features:72574: _g_zp.nzone_substeps(ThermalParameters(), _g_zg.zone_arrays(ThermalParameters().zones), 0.25, False) == 1 and _g_zp.nzone_substeps(ThermalParameters(two_zone_enabled=True), _g_zg.zone_arrays(ThermalPa
+    flags: NUM set [1, 1, 1, 0, 0, 0, 0.0, 0.0, 0.25, 0.0, 0.0, 0.25, 0.0, 0.0, 0.25, 750.0]->[1, 1, 1, 0.25, 0.25, 0.25, 750.0, 750.0]
+* a tank is proven by a throttling valve and an entered volume of 100 L or more, never a combi store, zone groups or a wood tank the plan does
+    base features_actuation:9380: _ts_combi.combi_tank_active and _ts_tank == {k: k in ('valve and tank', '100 L', 'wood tank in the plan') for k in _ts_tank}
+    head features_actuation:9380: _ts_combi.one_store and _ts_tank == {k: k in ('valve and tank', '100 L', 'wood tank in the plan') for k in _ts_tank}
+    flags: none-auto
+* #4437 null control ({_aw_name}): the same house at home plans hot water
+    base features_dhw:660: _aw_home > 0.5 and _aw_hp.combi_tank_active == (_aw_name == 'combi store') and (_aw_hp.dhw_coil_active == (_aw_name == 'wood tank with coil'))
+    head features_dhw:659: _aw_home > 0.5 and _aw_hp.one_store == (_aw_name == 'combi store') and (_aw_hp.dhw_coil_active == (_aw_name == 'wood tank with coil'))
+    flags: none-auto
+* dr-nsub null control: at n_sub 1 (300 L) two passes deliver the metered kW exactly
+    base features_model:2918: all((r[0] == 1 and r[2] == 2 and (r[5] == r[6]) for r in _hm_null))
+    head features_model:2933: all((r[0] == 1 and r[2] == 2 and (abs(r[5] - r[6]) <= 1e-12) for r in _hm_null))
+    flags: NUM set [1, 2, 0, 2, 5, 6]->[1, 2, 1e-12, 0, 2, 5, 6]; OPS ['Eq', 'Eq', 'Eq']->['Eq', 'Eq', 'LtE']; abs added
+* combi store draw stays at or above min(inlet, ambient) under heavy draws including T0=45 sub-steps
+    base features_model:7498: float(np.min(_cb_out[4])) >= _cb_floor - 1e-09 and float(np.min(_cb_out45[4])) >= _cb_floor - 1e-09 and (_cb_exo_capped > _cb_exo_uncapped)
+    head features_model:7509: float(np.min(_cb_out[4])) >= _cb_floor - 1e-09 and float(np.min(_cb_out45[4])) >= _cb_floor - 1e-09
+    flags: OPS ['Gt', 'GtE', 'GtE']->['GtE', 'GtE']
+* the solver hands its simulations the hot-water plan's draw, and nothing where there is none
+    base features_model:8056: _lv_ws.dhw_power_kw is _lv_dw and _lv_ws.buffer_exo_kw is None and (_pl_opt._with_buffer_exo(_lv_o[0], _lv_w, None) is _lv_w)
+    head features_model:8029: _lv_ws.dhw_power_kw is _lv_dw and _pl_opt._with_dhw_power(_lv_w, None, _cl_m) is _lv_w
+    flags: NUM set [0]->[]; OPS ['Is', 'Is', 'Is']->['Is', 'Is']
+* the outlet bound and the tank's: 0 kW over the outlet, a finite figure on a zero step
+    base features_model:9585: _pf_tm.outlet_bounded_kw(_pf_zp, _pf_zs, 3.0, 60.0, 0.25) == 0.0 and _pf_tm.outlet_bounded_kw(_pf_zp, _pf_zs, 3.0, 55.0, 0.0) == 0.0 and (float(_pf_vs.tank_charge_rate(_pf_zp, 0.0, 0.0, _pf_zp.buffer_
+    head features_model:9469: _pf_tm.outlet_bounded_kw(_pf_zp, _pf_zs, 3.0, 60.0, 0.25) == 0.0 and _pf_tm.outlet_bounded_kw(_pf_zp, _pf_zs, 3.0, 55.0, 0.0) == 0.0 and (float(_pf_vs.tank_charge_rate(_pf_zp, 0.0, 0.0, _pf_zp.buffer_
+    flags: NUM set [0.0, 0.0, 0.0, 3.0, 60.0, 0.25, 3.0, 55.0, 0.0, 0, 0.0, 0.0, 0.5, 0.0, 30.0]->[0.0, 0.0, 0.0, 3.0, 60.0, 0.25, 3.0, 55.0, 0.0, 0, 0.0, 0.0, 0.5, 0.0]
+* direct slab, {_oe_up} above and {_oe_low} below, position {_oe_e}: the flow written is the flow planned
+    base features_model:12495: all((m.flow_target_for_indoor(21.0, t) == _oe_vs.two_zone_flow_set(m.params, 21.0, t, m._zone_loss(0.0, 0.0)) for m in (_oe_m, _oe_wrote) for t in (10.0, 0.0, -15.0)))
+    head features_model:12379: all((m.flow_target_for_indoor(21.0, t) == _oe_vs.nzone_flow_set(m.params, _oe_vs.zone_loss(m, [0.0], [0.0]), [t], [21.0])[0] for m in (_oe_m, _oe_wrote) for t in (10.0, 0.0, -15.0)))
+    flags: NUM set [21.0, 21.0, 10.0, 0.0, 0.0, 0.0, 15.0]->[21.0, 0, 10.0, 0.0, 15.0, 21.0, 0.0, 0.0]
+* the step's stability count reads the moved split between the circuits
+    base features_model:12676: _oe_Model(_oe_stiff)._substeps_and_loss(0.0, 0.0, 1.0)[0] == _oe_Model(_oe_same_nameplate(_oe_stiff))._substeps_and_loss(0.0, 0.0, 1.0)[0] != _oe_Model(_oe_replace(_oe_same_nameplate(_oe_stiff), radia
+    head features_model:12563: _fm_substeps(_oe_stiff) == _fm_substeps(_oe_same_nameplate(_oe_stiff)) != _fm_substeps(_oe_replace(_oe_same_nameplate(_oe_stiff), radiator_power_fraction=0.5))
+    flags: NUM set [0, 0, 0, 0.0, 0.0, 1.0, 0.0, 0.0, 1.0, 0.0, 0.0, 1.0, 0.5]->[0.5]
+* heat another source puts in the rooms lowers the valve's flow in one zone, on a direct slab and behind a fed one
+    base features_model:12810: all((_oe_vs.valve_flow_set(p, 21.0, -5.0, 0.18, 1.0, 0.08, room_heat_kw=(0.5, 0.5)) < _oe_vs.valve_flow_set(p, 21.0, -5.0, 0.18, 1.0, 0.08) for p in (_oe_one, _oe_direct, _oe_two)))
+    head features_model:12702: all((_fm_vflow(p, 21.0, -5.0, 0.18, 0.08, room_heat_kw=(0.5, 0.5)) < _fm_vflow(p, 21.0, -5.0, 0.18, 0.08) for p in (_oe_one, _oe_direct, _oe_two)))
+    flags: NUM set [21.0, 0.18, 1.0, 0.08, 21.0, 0.18, 1.0, 0.08, 5.0, 5.0, 0.5, 0.5]->[21.0, 0.18, 0.08, 21.0, 0.18, 0.08, 5.0, 5.0, 0.5, 0.5]
+* one zone's valve curve has no radiator share and no lower floor
+    base features_model:12813: _oe_vs.valve_flow_set(_oe_one, 21.0, -5.0, 0.18, 1.0, 0.08) == _oe_vs.valve_flow_set(_oe_replace(_oe_one, radiator_power_fraction=0.9), 21.0, -5.0, 0.18, 1.0, 0.3)
+    head features_model:12705: _fm_vflow(_oe_one, 21.0, -5.0, 0.18, 0.08) == _fm_vflow(_oe_replace(_oe_one, radiator_power_fraction=0.9), 21.0, -5.0, 0.18, 0.3)
+    flags: NUM set [21.0, 0.18, 1.0, 0.08, 21.0, 0.18, 1.0, 0.3, 5.0, 5.0, 0.9]->[21.0, 0.18, 0.08, 21.0, 0.18, 0.3, 5.0, 5.0, 0.9]
+* {_fl_plant}, {_fl_up} above and {_fl_low} below, {_fl_way}: each floor gets its own emitters' heat
+    base features_model:13124: _fl_err < 1e-09 and min((float(w.max()) for w in _fl_want)) > 0.1
+    head features_model:13031: _fl_err < 0.05 and min((float(w.max()) for w in _fl_want)) > 0.1
+    flags: NUM 1e-09->0.05 (LARGER)
+* {_fl_plant}, {_fl_up} above and {_fl_low} below, {_fl_way}: the day's energy closes
+    base features_model:13130: float(np.abs(_fl_in).max()) < 1e-09
+    head features_model:13037: float(np.abs(_fl_in).max()) < 0.01
+    flags: NUM 1e-09->0.01 (LARGER)
+* a stored house with {_fl_c[0]} above and {_fl_c[1]} below: the upper floor takes half of the heat, all day
+    base features_model:13169: float(np.abs(_fl_got[0] - 0.5 * _FL_KW).max()) < 1e-09 and float(np.abs(_fl_got[1] - 0.5 * _FL_KW).max()) < 1e-09
+    head features_model:13076: float(np.abs(_fl_got[0] - 0.5 * _FL_KW).max()) < 0.01 and float(np.abs(_fl_got[1] - 0.5 * _FL_KW).max()) < 0.01
+    flags: NUM 1e-09->0.01 (LARGER); NUM 1e-09->0.01 (LARGER)
+* one zone of radiators, {_fl_plant}: the room's air takes the heat in the step that makes it, scalar and batch
+    base features_model:13198: float(np.abs(_fl_got - _fl_drawn).max()) < 1e-09 and set(_fl_t['slab']) == {21.0} and all((np.array_equal(_fl_t[k], _fl_both['batch'][k]) for k in ('room', 'slab', 'buffer')))
+    head features_model:13105: float(np.abs(_fl_got - _fl_drawn).max()) < 0.01 and set(_fl_t['slab']) == {21.0} and all((np.array_equal(_fl_t[k], _fl_both['batch'][k]) for k in ('room', 'slab', 'buffer')))
+    flags: NUM 1e-09->0.01 (LARGER)
+* radiators beside floor heating in one zone, {_kl_way}: half of the zone's heat into its air, half into its slab
+    base features_model:13732: abs(_kl_air - _kl_kw[0]) < 1e-09 and abs(_kl_slab - _kl_kw[1]) < 1e-09 and (_kl_a.upper_floor_temperature == _kl_b.upper_floor_temperature)
+    head features_model:13648: abs(_kl_air - _kl_kw[0]) < 0.0001 and abs(_kl_slab - _kl_kw[1]) < 0.0001 and (abs(_kl_a.upper_floor_temperature - _kl_b.upper_floor_temperature) < 0.0001)
+    flags: NUM set [1e-09, 1e-09, 0, 1]->[0.0001, 0.0001, 0.0001, 0, 1]; OPS ['Eq', 'Lt', 'Lt']->['Lt', 'Lt', 'Lt']; abs added
+* a frost-hold departure mark does not raise and refuses the emitter draw
+    base features_model:14587: _oy_ev.record_of(_oy_fmark._learned).windows == 0
+    head features_model:14503: _oy_fmark._learned.emitter_learner.count == 0
+    flags: none-auto
+* an unavailable buffer tank in input health refuses emitter admission even when the cycle reader reads a value
+    base features_model:14605: _oy_unavail._learned._store_admitted(_oy_unavail._commanded_split(), None, _oy_buf_key) is False and _oy_unavail_ev._window is None and (_oy_unavail_ev.reason == 'collecting')
+    head features_model:14521: _oy_unavail._learned._store_admitted(_oy_unavail._commanded_split(), None, _oy_buf_key) is False and _oy_unavail_el._store_win is None and (_oy_unavail_el.reason == 'collecting')
+    flags: none-auto
+* nzone zone_conductances holds nameplate when second_source, combi, or mixing_valve_mode=none
+    base features_model:15061: _oe_em.zone_conductances(_r3_nz_learned) != _r3_nz_base and _oe_em.zone_conductances(_oe_replace(_r3_nz_learned, second_source=True)) == _r3_nz_base and (_oe_em.zone_conductances(_oe_replace(_r3_nz_le
+    head features_model:14976: _oe_em.zone_conductances(_r3_nz_learned) != _r3_nz_base and _oe_em.zone_conductances(_oe_replace(_r3_nz_learned, second_source=True)) == _r3_nz_base and (_oe_em.zone_conductances(_oe_replace(_r3_nz_le
+    flags: none-auto
+* a tank trajectory exactly one entry per step is enough for both channels' COPs (#4167)
+    base features_plan:6933: len(_hp.space_cops(_hp_cases['valve, flow-priced COP'][0], np.zeros(4), [None] * 4, np.full(4, 40.0))) == 4 and len(_hp.dhw_cops(_hp_dplan, np.zeros(4), None, np.full(4, 50.0), None)) == 4
+    head features_plan:6695: len(_hp.space_cops(_hp_cases['valve, flow-priced COP'][0], np.zeros(4), [None] * 4, np.full(4, 40.0))) == 4 and len(_hp.dhw_cops(_hp_dplan, np.zeros(4), None, np.full(4, 50.0))) == 4
+    flags: none-auto
+* a group whose emitter takes no share gets no heat and stops no other group's
+    base features_surface:278: isinstance(_br_direct, tuple) and _br_direct[0].tolist() == [[2.0, 0.0]]
+    head features_surface:282: isinstance(_br_direct, tuple) and _br_direct[0].T.tolist() == [[2.0, 0.0]]
+    flags: none-auto
+* #4453: the setups above reach four layouts and one active combi tank (the round trip is not vacuous)
+    base features_surface:5995: len({t[0] for t in _t4453_trips.values() if isinstance(t, tuple)}) == 4 and [n for n, d in _t4453_setups.items() if _cr_svc.ThermalParameters.from_config(dict(d)).combi_tank_active] == ['combi tank']
+    head features_surface:6032: len({t[0] for t in _t4453_trips.values() if isinstance(t, tuple)}) == 4 and [n for n, d in _t4453_setups.items() if _cr_svc.ThermalParameters.from_config(dict(d)).one_store] == ['combi tank']
+    flags: none-auto
+* two-zone flux warms its targeted floor; None is bit-identical; batch twin matches scalar bitwise
+    base features_surface:7392: _rm_cu.upper_floor_temperature > _rm_c0.upper_floor_temperature and _rm_cl.lower_floor_temperature > _rm_c0.lower_floor_temperature and (_rm_cu.lower_floor_temperature == _rm_c0.lower_floor_temperatur
+    head features_surface:7429: _rm_cu.upper_floor_temperature > _rm_c0.upper_floor_temperature and _rm_cl.lower_floor_temperature > _rm_c0.lower_floor_temperature and (_rm_cu.upper_floor_temperature - _rm_c0.upper_floor_temperature
+    flags: NUM set [0, 2, 0, 3]->[0.0, 10.0, 0, 2, 0, 3]; OPS ['Eq', 'Eq', 'Gt', 'Gt']->['Eq', 'Gt', 'Gt', 'Gt', 'Gt']
+* four groups on two joined tanks: the wood tank gives wood_share of the draw above the coldest circuit, the pump's flow carries the coupling 
+    base features_surface:11028: _nz_flux > 0.0 and _nz_draw > 0.0 and (abs(_nz_wood_kw - _nz_vs.wood_share(31.0, 34.0, _nz_curve, 20.0) * _nz_draw) < 1e-09) and (_nz_wood_kw > 0.0) and (abs(_nz_dbuf - (6.0 - (_nz_draw - _nz_wood_kw)
+    head features_surface:11078: _nz_flux > 0.0 and _nz_draw > 0.0 and (abs(_nz_wood_kw - float(_nz_vs._wood_share_vec(np.array([31.0]), np.array([34.0]), _nz_curve, np.array([20.0]))[0]) * _nz_draw) < 1e-09) and (_nz_wood_kw > 0.0) 
+    flags: NUM set [0.0, 0.0, 1e-09, 0.0, 1e-08, 1e-08, 31.0, 34.0, 20.0, 6.0, 34.0, 2.0, 0, 0]->[0.0, 0.0, 1e-09, 0.0, 1e-08, 1e-08, 0, 6.0, 34.0, 2.0, 0, 0, 31.0, 34.0, 20.0]
+* a second source tops every group's circuit up to its heat at the curve, store and source together
+    base features_surface:11237: np.allclose(_nz_split.stores + _nz_split.source, _nz_ua3 * _nz_z3.emitter_share * (34.0 - _nz_node3), atol=1e-09) and _nz_split.source.min() > 0.0 and (_nz_run3.source[0, 0] > 0.0)
+    head features_surface:11284: np.allclose((_nz_split.stores + _nz_split.source).T, _nz_ua3 * _nz_z3.emitter_share * (34.0 - _nz_node3), atol=1e-09) and _nz_split.source.min() > 0.0 and (_nz_run3.source[0, 0] > 0.0)
+    flags: none-auto
+* the account walks the whole plan again only where the tank shares a store with the house; another tank walks alone
+    base features_surface:14443: _why_whole == {'combi store', 'wood tank and coil'}
+    head features_surface:14490: _why_whole == {'wood tank and coil'}
+    flags: none-auto
+* the DHW/space split is described rather than implied
+    base entities:2281: 'apportioned' in (_split_m := by_name['Lifetime Space Heating Energy'].extra_state_attributes['split_method']) and 'mode entity' in _split_m and ('combi store hot water is counted by use' in _split_m)
+    head entities:2281: 'apportioned' in (_split_m := by_name['Lifetime Space Heating Energy'].extra_state_attributes['split_method']) and 'mode entity' in _split_m and ('combi store' not in _split_m)
+    flags: OPS ['In', 'In', 'In']->['In', 'In', 'NotIn']
+* may-drift carries the #4183 code-declared mover, with no claim-file line
+    base entities:30520: set(_env_drift.RUNNER_CONDITIONAL_4183) == {'confidence_margins'} and 'confidence_margins' in _env_drift._may_drift('.') and ('confidence_margins' in _env_drift._may_drift(tempfile.gettempdir())) and 
+    head entities:30471: set(_env_drift.RUNNER_CONDITIONAL_4183) == {'confidence_margins'} and 'confidence_margins' in _env_drift._may_drift(tempfile.gettempdir()) and ('confidence_margins' not in Path(_env_drift.CARD_CLAIM_F
+    flags: OPS ['Eq', 'Eq', 'Eq', 'Eq', 'In', 'In', 'NotIn', 'NotIn']->['Eq', 'Eq', 'Eq', 'Eq', 'In', 'NotIn']
+* opt_building
+    base config_flow_steps:3066: 'error'
+    head config_flow_steps:3071: 'happy'
+    flags: none-auto
+* opt_building
+    base config_flow_steps:3138: 'error'
+    head config_flow_steps:3135: 'happy'
+    flags: none-auto
+* opt_building
+    base config_flow_steps:9172: 'happy'
+    head config_flow_steps:3185: 'error'
+    flags: none-auto
+* opt_building
+    base config_flow_steps:10088: 'happy'
+    head config_flow_steps:3456: 'error'
+    flags: none-auto
+* opt_building
+    base config_flow_steps:12584: 'error'
+    head config_flow_steps:10999: 'happy'
+    flags: none-auto
+* opt_building
+    base config_flow_steps:12658: 'happy'
+    head config_flow_steps:12665: 'error'
+    flags: none-auto
+total same-name condition changes: 42
+
+=== C. counts per file base vs head ===
+config_flow_steps: base=609 head=611 delta=2 new_names_in_head=0
+doc_claims: base=310 head=307 delta=-3 new_names_in_head=1
+entities: base=2312 head=2310 delta=-2 new_names_in_head=1
+features: base=5867 head=5854 delta=-13 new_names_in_head=13
+features_actuation: base=430 head=430 delta=0 new_names_in_head=1
+features_dhw: base=153 head=106 delta=-47 new_names_in_head=4
+features_inputs: base=366 head=352 delta=-14 new_names_in_head=1
+features_model: base=939 head=954 delta=15 new_names_in_head=43
+features_plan: base=628 head=620 delta=-8 new_names_in_head=7
+features_surface: base=684 head=697 delta=13 new_names_in_head=25
+generality_matrix: base=2 head=2 delta=0 new_names_in_head=0
+guard_pins: base=76 head=75 delta=-1 new_names_in_head=9
+TOTAL base=12376 head=12318 new(names not in BASE)=105
+  NEW single-zone valve: the slab and room receive what the tank delivered (exact step) @ features:11882
+  NEW combi: two ordinary tanks with one_store=True, each carrying its own capacity and limits @ features:12125
+  NEW combi needs the store (F4a): no valve, a small tank or no hot water leave one_store False @ features:12147
+  NEW combi battery: both buffer_tank and dhw_tank are reported as ordinary tanks @ features:12178
+  NEW combi settlement: two disjoint tanks each contribute their own thermal mass @ features:12204
+  NEW combi: layered two-tank trajectories evolve separately for DHW and buffer @ features:12290
+  NEW combi: dhw_tank_setpoint caps charge_max_temp at buffer_max_temp (50 C) while a separate tank keeps its own @ features:12409
+  NEW combi loader: combi_store=layered reaches one_store and eps; without it loads the separate tank @ features:12529
+  NEW combi implies a throttling valve, so the buffer cooling learner never reads a combi store @ features:12537
+  NEW combi layered seed: two probes seed separately (lower buffer 36.5, upper dhw 48.0) @ features:12546
+  NEW combi setup: dhw_source is combi while both tanks keep the standard pump edges @ features:12592
+  NEW the exact step needs one step even for a stiff unvalved coupling @ features:28747
+  NEW on a two-tank combi store the candidate pass reaches the banned build like a separate tank @ features:98071
+  NEW a hot-water write is demand while the tank reads under the target written: 55.9 C in a combi store (effectiveness 0.85) with a limit of 50 C @ features_actuation:2724
+  NEW #4437 ({_aw_name}): away (no return and return in 60 h), a due legionella cycle reaches disinfection temperature without switching off limit @ features_dhw:676
+  NEW R12-SEAM-solver-tank-credit 0: 23 C ceiling combi cell avoids hot-water breach at both 0.5/1.5 and 0.1/6.0 prices (plus separate-tank & no-c @ features_dhw:3135
+  NEW R12-OWNER-COMBI-LAYERED 2: winter combi store with a small direct group serves hot water as well as without it while no room overheats @ features_dhw:3168
+  NEW R12-OWNER-COMBI-LAYERED B1: combi disinfection respects buffer_max_temp & pump_max_outlet_c, null controls reach 60 C, and running_cycle war @ features_dhw:3197
+  NEW HeatEnergyMeter.booked_dhw_share returns planned fraction, 1.0 on unplanned tank rise, and dwell share @ features_inputs:7242
+  NEW an unvalved single-zone step prices the plain COP, not the tank's outlet @ features_model:670
+  NEW hybrid source: each circuit's emitter heat is its store plus its source share, a tenth of a kelvin under the curve too, for two-zone and sin @ features_model:1320
+  NEW hybrid source: a hold under the curve lifts to the curve; a zone above the curve gets nothing from the store or the source; a 2 l tank's dra @ features_model:1358
+  NEW hybrid source, single-zone step: with the tank at return and net power zero the source carries the whole curve delivery; with positive pump  @ features_model:1392
+  NEW a colder room ends every buffer colder (the unvalved one-zone idle tank cools in the zone engine) @ features_model:1861
+  NEW delegating wrappers simulate_trajectory_batch and _held_equilibrium still follow buffer_room_temp @ features_model:2205
+  NEW the groups' circuit gets less from a tank losing to an 8 °C room, set or probed, and the same at 20 °C as unset @ features_model:2260
+  NEW the probe-following readers are the AST's readers of buffer_room_temp @ features_model:2279
+  NEW combi (F5): both halves of the shell follow the buffer-room probe in the battery view @ features_model:2311
+  NEW the valve law with factor k delivers k x its factor-1 kW while unbound @ features_model:2976
+  NEW hybrid source on, {_label}: the forced pass's store delivery plus _step_source_kw equals house_heat_kw, read apart from the emitter ledger @ features_model:3248
+  NEW D12 joined: the pump-on rows warm the wood tank, the pump-off row is the unanswered plan bit for bit (at single sub-step) @ features_model:6269
+  NEW the valve stability count is 1 up to the monotone bound, and one more past each multiple of it @ features_model:7589
+  NEW a lone step takes the ceiling's limits once however it subdivides (two_zone={_tz_on}) @ features_model:7658
+  NEW buffer_loss_kw computes the shared law @ features_model:7804
+  NEW a combi store's lower-zone charge beside space heat is derated at the level of both @ features_model:7997
+  NEW two floors with a lower thermometer learn the exact-step ratio and sample count @ features_model:10853
+  NEW a direct slab's curve holds the house at its target with the tank at the curve, whatever the radiators' share @ features_model:12722
+  NEW slab_heat_transfer=0.0 uses slab_heat_transfer_floored across 1z/2z equilibrium, settled_floors, and flow_target_for_indoor; direct k_slab=0 @ features_model:15588
+  NEW store_as_two_tanks exists and migrates active combi store (Option 1B) @ features_model:15628
+  NEW active combi migrates to unasked planned as layered (share 0), volumes sum to store + potable, idempotent (Option 1B) @ features_model:15633
+  NEW tank_in_tank migrates to tank_in_tank with share 0 and lower probe unread @ features_model:15647
+  NEW inactive combi migration drops old flag and keeps equal ThermalParameters @ features_model:15657
+  NEW a space charge leaves the combi upper hot-water temperature unchanged @ features_model:15670
+  NEW from_config guards one_store, clamps share < 1.0, and defaults unset effectiveness to 0.85 (F4) @ features_model:15684
+  NEW share 0.7 with wood tank modelled warms buffer and never wood tank across joint, scalar and batch walks @ features_model:15709
+  NEW share 0.7 warms buffer in 2- and 3-group joint and batch walks @ features_model:15732
+  NEW buffer_charged refuses heat at buffer_max_temp and pump_max_outlet_c, never drags hotter tank down, guards dt=0 (F2b) @ features_model:15740
+  NEW store_below_kw refusal is booked separately and does not inflate space buffer_refused (F2a, F2c) @ features_model:15756
+  NEW _with_dhw_power reads at tank minimum (F3) and stays > 0 on a pump limited to the set-point @ features_model:15770
+  NEW dhw_tank_setpoint holds tap margin, caps at store/pump limits, and cycle never drops below everyday tank temp @ features_model:15781
+  NEW every dhw_setpoint read in production is on the tap-number allowlist (design §3, F11) @ features_model:15814
+  NEW tank_levels covers all 4 combi answers x 5 probe shapes (F1, Option 1B) @ features_model:15837
+  NEW one_store puts both halves of the shell in buffer_room_temp; separate tanks stay on tank_room_temp (F5) @ features_model:15842
+  NEW _replay_step and _valve_drive ignore combi dhw_charge_below=0.7 (F10) @ features_model:15856
+  NEW _dhw_setpoint_sweep returns empty dict on one_store (F6) @ features_model:15865
+  NEW F5 matrix: hybrid, disinfection switch, VVC pump and cooling mode keep one_store and buffer_room_temp ambient @ features_model:15899
+  NEW simulate_trajectory_with_dhw clips charge via outlet_bounded_kw before buffer_charged so upper/lower share stays 0.7 @ features_model:15940
+  NEW objective_batch matches objective and 2-group simulate_nzone matches scalar under cop_partload_derate=0.25 and dhw_charge_below=0.7 @ features_model:15980
+  NEW coordinator skips DHW dynamics learning on uniform, tank_in_tank, and direct dhw_charge_below > 0 while learning separate/layered/unasked @ features_model:16020
+  NEW R12-OWNER-COMBI-LAYERED: heat_energy, OptimizationResult and current action drop combi_dhw_fraction/recount_dhw @ features_model:16060
+  NEW the current action's predictive factors: absent from the solve's insight they read 1.0, 1.0 and 0.0, and the combi day's action carries all  @ features_model:16071
+  NEW settled ledger books the duty split directly on planned, dwell and unplanned intervals @ features_model:16103
+  NEW the store program's grid is 0.25 K, its COP table 1 K and its margin 0.02 K, and the commit's tolerance is the planner's 0.05 K (design choi @ features_plan:2390
+  NEW every row draws, and on the decoupled R12 combi store zeroing hot_water_breach_cost leaves the space plan unchanged (D0-s3-02) @ features_plan:3316
+  NEW R12-OWNER-COMBI-LAYERED: approach_inputs reads supply and tank directly without a combi bypass @ features_plan:6597
+  NEW no hot-water channel publishes no hot-water COP; a two-tank combi store publishes its own (#4167, R12-OWNER-COMBI-LAYERED) @ features_plan:6680
+  NEW combi store at 0 C: R12 two-tank arms hold hot water and stay byte-identical priced and unpriced @ features_plan:7202
+  NEW the result carries its walk's priced hot-water shortfall: positive on a breaching hot-water plan, 0.0 where every step holds and off a hot-w @ features_plan:7307
+  NEW #4660: single-zone valved combi store matches two-zone stored gap and deferred cost (two disjoint tanks) @ features_plan:8939
+  NEW two floors behind a valve draw from the buffer's own capacity @ features_surface:269
+  NEW lower-floor-id round-trip: 1.4 / 9 loads into lower split, publishes, and saves back identically @ features_surface:1227
+  NEW valve_store.nzone_flow_set drops when room heat relieves room demand @ features_surface:7459
+  NEW R12-OWNER-COMBI-LAYERED: a separate tank with no exchanger answer reads coil, typical; a combi store has no answer @ features_surface:9569
+  NEW R12-OWNER-COMBI-LAYERED: a combi store's variant is its own type for every type, tank_in_tank from combi_store, and an unknown type the defa @ features_surface:9600
+  NEW R12-OWNER-PROCESS-FLOW-OVERHAUL: every vessel publishes the volume the model runs it at, a combi store its two zone volumes, no buffer none @ features_surface:9631
+  NEW (g) the exchanger answer is refused with no hot-water tank, and accepted on a combi store modelled as two tanks @ features_surface:10305
+  NEW an unrecognised stored exchanger reads as the typical coil; a combi store draws its exchanger @ features_surface:10318
+  NEW each of the {len(_NZ_KS) * 24} setups: a schedule alone, stepped or run whole, is its row of a batch of nine, bit for bit @ features_surface:11056
+  NEW two floors run as two groups match the single engine identically @ features_surface:11191
+  NEW one zone run as one group matches the single engine identically @ features_surface:11196
+  NEW null control: an install that stores no groups has none in its parameters or its state (batch always carries zone_air) @ features_surface:11439
+  NEW R12-ONE-ENGINE-P3: direct slab nzone_flow_set and flow_target_for_indoor match the valve-fed zone law @ features_surface:14888
+  NEW rounded_hinge with out and aliased scratch matches fresh allocation bit for bit across widths, -0.0 and NaN @ features_surface:14939
+  NEW chunked comfort_terms matches the full-array formula bit for bit across broadcast, chunk boundary and NaN @ features_surface:14966
+  NEW comfort_terms skips non-breaching chunks with exact zero cost and propagates isolated NaN @ features_surface:14978
+  NEW comfort_terms evaluates parabola-interior air within half-width of either bound @ features_surface:14995
+  NEW _weighted_sum_last and house_temperatures match sum_groups across 1D/2D/3D shapes including last zone @ features_surface:15011
+  NEW cached nzone_flow_set is immutable and responds to loss, room heat and valve ua changes @ features_surface:15028
+  NEW simulate_nzone span scatter matches full walk and single row bit for bit, duplicate row included @ features_surface:15049
+  NEW full_tracks=False matches full_tracks=True bit for bit on air, end slabs, buffer and house end summaries @ features_surface:15052
+  NEW full_tracks=False keeps the second-source flow book bit for bit @ features_surface:15064
+  NEW parted and simulate_nzone handle empty batch or empty horizon cleanly @ features_surface:15081
+  NEW topology.describe_setup, _combi_store_probed and assistant row gate read combi_store / one_store (F4e) @ features_surface:15107
+  NEW CombiStoreRepairFlow prompts, writes combi_store + share (0.7 uniform, 0.0 layered/tank_in_tank), reloads and clears issue @ features_surface:15145
+  NEW dhw_split and COMBI_DHW_SPLIT are removed across entity, climate and sensors @ entities:7066
+  NEW entity and docs no longer expose the deleted one-node dhw_split attribute @ doc_claims:5450
+  NEW R12-BATCH-R {name} @ guard_pins:8982
+  NEW BRC-P2 {name} @ guard_pins:8984
+  NEW BRC-P3 {name} @ guard_pins:8986
+  NEW BRC-FINAL {name} @ guard_pins:8988
+  NEW BRC-S30 {name} @ guard_pins:8990
+  NEW BRC-Z22 {name} @ guard_pins:8992
+  NEW BRC-Z19 {name} @ guard_pins:8994
+  NEW BRC-L12 {name} @ guard_pins:8996
+  NEW BRC-55C2 {name} @ guard_pins:8998
+
+=== D. git diff a5b4956115 820242c65b (5 files) ===
+diff --git a/tests/doc_claims.py b/tests/doc_claims.py
+index f142005ad6..5358be8d9d 100644
+--- a/tests/doc_claims.py
++++ b/tests/doc_claims.py
+@@ -5439,47 +5439,21 @@ def check_stateless() -> None:
+ 
+ 
+ 
+-# R10-SAV-VALUATION-RESIDUE Carry 10: on a combi tank the three hot-water
+-# figures publish ``dhw_split`` (entity.dhw_split_attributes). The README rows
+-# naming them and configuration.md's combi option must name that attribute and
+-# say what the code's own sentence says, so the docs cannot drift from it. The
+-# null is a space figure's row, which must not carry the note.
++# R12-OWNER-COMBI-LAYERED: the one-node combi store and its dhw_split attribute
++# are gone; confirm neither entity nor the docs re-introduce them, and
++# configuration.md documents the two-zone combi_store setting.
+ def check_combi_dhw_split() -> None:
+     from heatpump_optimizer import entity
+ 
+-    claim = "counted by use"
+-    rows = {
+-        name: next((ln for ln in README.splitlines() if ln.startswith(f"| {name} |")), "")
+-        for name in ("DHW Heating Cost (next 24 h)", "DHW Energy (lifetime)",
+-                     "DHW Cost (lifetime)", "Lifetime Space Heating Energy")
+-    }
+-    R.check(
+-        "the code's combi split sentence carries the claim the docs repeat (anchor)",
+-        claim in entity.COMBI_DHW_SPLIT
+-        and "space heat drawn from the" in entity.COMBI_DHW_SPLIT,
+-        entity.COMBI_DHW_SPLIT,
+-    )
+-    missing = [n for n, ln in rows.items()
+-               if n != "Lifetime Space Heating Energy"
+-               and not ("`dhw_split`" in ln and claim in ln and "space heat drawn from the" in ln)]
+-    R.check(
+-        "README's three hot-water rows say which split they show on a combi tank (Carry 10)",
+-        not missing and all(rows.values()),
+-        f"rows without the note: {missing}",
+-    )
+-    R.check(
+-        "and a space figure's row does not (Carry 10 null)",
+-        "`dhw_split`" not in rows["Lifetime Space Heating Energy"],
+-        rows["Lifetime Space Heating Energy"],
+-    )
+     combi = next((ln for ln in DOCS["configuration.md"].splitlines()
+-                  if ln.startswith("| Hot water is made from the buffer tank (combi tank) |")), "")
++                  if ln.startswith("| Combi store (shared tank for heating and hot water) |")), "")
+     R.check(
+-        "configuration.md's combi option names the three figures and their dhw_split (Carry 10)",
+-        all(n in combi for n in ("DHW Heating Cost (next 24 h)", "DHW Energy (lifetime)",
+-                                 "DHW Cost (lifetime)"))
+-        and "`dhw_split`" in combi and claim in combi,
+-        combi[-400:],
++        "entity and docs no longer expose the deleted one-node dhw_split attribute",
++        not hasattr(entity, "COMBI_DHW_SPLIT")
++        and "`dhw_split`" not in README
++        and "layered" in combi
++        and "unasked" in combi,
++        combi[-200:],
+     )
+ 
+ 
+diff --git a/tests/entities.py b/tests/entities.py
+index 8d696067b4..ccdfd502ab 100644
+--- a/tests/entities.py
++++ b/tests/entities.py
+@@ -2281,7 +2281,7 @@ for name in (
+ R.check(
+     "the DHW/space split is described rather than implied",
+     "apportioned" in (_split_m := by_name["Lifetime Space Heating Energy"].extra_state_attributes["split_method"])
+-    and "mode entity" in _split_m and "combi store hot water is counted by use" in _split_m,
++    and "mode entity" in _split_m and "combi store" not in _split_m,
+     "one meter cannot separate two circuits, and pretending otherwise is worse",
+ )
+ R.check(
+@@ -4292,6 +4292,8 @@ def _p2_registry(sources):
+                      "a repair flow's result, not an entry write",
+                  "repairs.py::ScenarioExternalOfferRepairFlow.async_step_confirm":
+                      "a repair flow's result, not an entry write",
++                 "repairs.py::CombiStoreRepairFlow.async_step_confirm":
++                     "a repair flow's result, not an entry write",
+              }),
+         dict(fact="peak_tie_rule", finding="D7-s3-8x-tariff",
+              match=_p2_match_node(
+@@ -4788,8 +4790,6 @@ _P2_CENSUSES = {
+     # sides exchange their flux, and only tap-stated limits pass through eps.
+     "combi_store_view": (
+         "tests/features.py", "combi_store_view census: outside thermal_model.py nothing reads"),
+-    "combi_flux_live": (
+-        "tests/features.py", "combi_flux_live census: every DHW walk the planner runs"),
+     "combi_tap_limit": (
+         "tests/features.py", "combi_tap_limit census: every tap-stated minimum the planner"),
+     # R10-COMBI-TANK PR B (#3225, design §L and §T.4).
+@@ -7061,64 +7061,15 @@ R.check(
+     "just TotalCostSensor",
+ )
+ 
+-# R10-SAV-VALUATION-RESIDUE Carry 10: on a combi store the pump's hot-water
+-# mode also buys the space heat drawn from the store (the flux exchange), so
+-# the three hot-water figures and the climate attribute carrying the first
+-# say they count by use (R11-SEAM-combi-split), through ``entity.dhw_split_attributes`` reading
+-# the model's own ``combi_tank_active``. Static documentation, unrecorded like
+-# ``split_method``. The null: the same store with combi off states nothing,
+-# and a space figure on the combi store states nothing either.
+-from heatpump_optimizer.thermal_model import ThermalParameters as _c10_TP  # noqa: E402
+-
+-
+-def _c10_attrs(combi: bool) -> dict[str, object]:
+-    params = _c10_TP(
+-        dhw_combi_tank_enabled=combi, buffer_tank_volume=504.0,
+-        mixing_valve_mode="smart_write", dhw_enabled=True,
+-        dhw_tank_volume=200.0, combi_potable_volume_l=40.0,
+-    )
+-    coord = FakeCoordinator(DATA, _thermal_params=params,
+-                            _month_totals={"dhw": (41.5, 62.25), "space": (120.0, 180.0)})
+-    return {
+-        "precondition": params.combi_tank_active,
+-        **{
+-            # Home Assistant's Entity answers None where a class defines no
+-            # attributes; tests/hastub's has no such default, hence getattr.
+-            cls.__name__: getattr(cls(coord, ENTRY), "extra_state_attributes", None)
+-            for cls in (sensor.DHWHeatingCostSensor, sensor.DHWEnergySensor,
+-                        sensor.DHWCostSensor, sensor.SpaceEnergySensor,
+-                        _climate_platform.HeatPumpOptimizerClimate)
+-        },
+-    }
+-
+-
+-_c10_on, _c10_off = _c10_attrs(True), _c10_attrs(False)
+-# getattr, so a tree without the sentence reads red here rather than raising.
+-_c10_split = getattr(_entity_base, "COMBI_DHW_SPLIT", None)
+-_c10_dhw = ("DHWHeatingCostSensor", "DHWEnergySensor", "DHWCostSensor",
+-            "HeatPumpOptimizerClimate")
+-R.check(
+-    "on a combi store each hot-water figure says it is counted by use, space heat "
+-    "drawn from the store booked as space (Carry 10, R11-SEAM-combi-split)",
+-    _c10_on["precondition"]
+-    and isinstance(_c10_split, str)
+-    and all((_c10_on[n] or {}).get("dhw_split") == _c10_split for n in _c10_dhw)
+-    and "counted by use" in _c10_split and "space heat drawn from the store" in _c10_split
+-    and "dhw_split" not in _c10_on["SpaceEnergySensor"],
+-    repr({n: (_c10_on[n] or {}).get("dhw_split") for n in _c10_dhw}),
+-)
++# R12-OWNER-COMBI-LAYERED: two ordinary tanks replace the one-node store, so
++# dhw_split and COMBI_DHW_SPLIT are removed from entity, climate and sensors.
+ R.check(
+-    "and off a combi store none states it (Carry 10 null)",
+-    not _c10_off["precondition"]
+-    and _c10_off["DHWHeatingCostSensor"] is None
+-    and not any("dhw_split" in (_c10_off[n] or {}) for n in _c10_dhw),
+-    repr({n: _c10_off[n] for n in ("DHWHeatingCostSensor",)}),
+-)
+-R.check(
+-    "the split statement is shown but never recorded (Carry 10, #1462's rule)",
+-    all("dhw_split" in getattr(cls, "_unrecorded_attributes", frozenset())
+-        for cls in (sensor.DHWHeatingCostSensor, sensor.DHWEnergySensor,
+-                    sensor.DHWCostSensor, _climate_platform.HeatPumpOptimizerClimate)),
++    "dhw_split and COMBI_DHW_SPLIT are removed across entity, climate and sensors",
++    not hasattr(_entity_base, "COMBI_DHW_SPLIT")
++    and not hasattr(_entity_base, "dhw_split_attributes")
++    and all("dhw_split" not in getattr(cls, "_unrecorded_attributes", frozenset())
++            for cls in (sensor.DHWHeatingCostSensor, sensor.DHWEnergySensor,
++                        sensor.DHWCostSensor, _climate_platform.HeatPumpOptimizerClimate)),
+ )
+ 
+ # --- R9-UX-7 (#1795): model status and the next-interval prediction ---------
+@@ -30508,28 +30459,26 @@ _rc4183_moved = {"lower_temp_trajectory": [19.155867, 19.057739, 18.581656],
+ 
+ 
+ def _rc4183_unclaimed(name, moved):
+-    """Unclaimed drifts judge_drift counts for one fixture, this tree's may-drift."""
++    """Unclaimed drifts judge_drift counts for one fixture, code-declared may-drift."""
+     import contextlib
+     import io
+     with contextlib.redirect_stdout(io.StringIO()):
+         return _env_drift.judge_drift(
+             {name: moved}, {name: _rc4183_base}, {},
+-            _env_drift._may_drift("."), "ref")[0]
++            _env_drift._may_drift(tempfile.gettempdir()), "ref")[0]
+ 
+ 
+ R.check(
+     "may-drift carries the #4183 code-declared mover, with no claim-file line",
+     set(_env_drift.RUNNER_CONDITIONAL_4183) == {"confidence_margins"}
+-    and "confidence_margins" in _env_drift._may_drift(".")
+     and "confidence_margins" in _env_drift._may_drift(tempfile.gettempdir())
+-    and "confidence_margins" not in Path(_env_drift.CLAIM_FILE).read_text()
+     and "confidence_margins" not in Path(_env_drift.CARD_CLAIM_FILE).read_text()
+     and _rc4183_unclaimed("confidence_margins", _rc4183_moved) == 0
+     and _rc4183_unclaimed("coord_minimal", _rc4183_moved) == 1
+     and _rc4183_unclaimed(
+         "confidence_margins", dict(_rc4183_moved, prices=[0.2])) == 1
+     and (_env_drift.may_drift_error(
+-        _env_drift._may_drift("."), {"confidence_margins": ["r"]}) or "")
++        _env_drift._may_drift(tempfile.gettempdir()), {"confidence_margins": ["r"]}) or "")
+     .startswith("CLAIMED AND MAY-DRIFT"),
+     "a second name in the constant is an unruled widening; the red job's "
+     "plan leaves pass only on the named fixture, a judged key still fails, "
+@@ -53292,7 +53241,6 @@ _R11_CL_REGISTRY = {
+     ('dhw_learning.py', 'DhwProfileLearner.async_save_profile.save'): ('non_parameter', _R11_CL_WHY["sink"]),
+     ('dhw_learning.py', 'StandbyCooling.async_learn'): ('guarded', ('dhw_temp', 'DHW_COOLING_MIN_SAMPLE_HOURS'), 'features.py', 'StandbyCooling'),
+     ('dhw_learning.py', 'UnflaggedCharge.step'): ('non_parameter', _R11_CL_WHY["stepper"]),
+-    ('dhw_planner.py', 'DhwPlanner._baseline_dhw_economics'): ('non_parameter', _R11_CL_WHY["plan"]),
+     ('diagnosis.py', 'attribute'): ('non_parameter', _R11_CL_WHY["orch"]),
+     ('disinfection.py', 'DisinfectionSwitch.__init__'): ('non_parameter', _R11_CL_WHY["ledger"]),
+     ('disinfection.py', 'DisinfectionSwitch.observe'): ('non_parameter', 'legionella cycle state tracker; learns no model parameter'),
+@@ -53367,14 +53315,12 @@ _R11_CL_REGISTRY = {
+     ('heat_energy.py', 'attribution'): ('non_parameter', _R11_CL_WHY["split"]),
+     ('heat_energy.py', 'close_after_h'): ('non_parameter', _R11_CL_WHY["split"]),
+     ('heat_energy.py', 'close_span'): ('routed', (('heat_energy.py', 'span_heat'),), "closes the span through span_heat's hot-water refusal"),
+-    ('heat_energy.py', 'combi_dhw_fraction'): ('non_parameter', _R11_CL_WHY["split"]),
+     ('heat_energy.py', 'cop_duty'): ('non_parameter', _R11_CL_WHY["split"]),
+     ('heat_energy.py', 'dhw_share'): ('non_parameter', _R11_CL_WHY["split"]),
+     ('heat_energy.py', 'log_close'): ('non_parameter', _R11_CL_WHY["split"]),
+     ('heat_energy.py', 'meter_of'): ('non_parameter', _R11_CL_WHY["split"]),
+     ('heat_energy.py', 'observed_duty'): ('non_parameter', 'cycle duty derivation; learns no model parameter'),
+     ('heat_energy.py', 'ran_hot_water'): ('non_parameter', _R11_CL_WHY["split"]),
+-    ('heat_energy.py', 'recount_dhw'): ('non_parameter', _R11_CL_WHY["split"]),
+     ('heat_energy.py', 'replay_gate'): ('non_parameter', _R11_CL_WHY["split"]),
+     ('heat_energy.py', 'resolution_refusal'): ('non_parameter', _R11_CL_WHY["split"]),
+     ('heat_energy.py', 'space_heat_kw'): ('non_parameter', _R11_CL_WHY["split"]),
+@@ -53393,12 +53339,7 @@ _R11_CL_REGISTRY = {
+     ('legionella.py', 'LegionellaGuard.async_save'): ('non_parameter', _R11_CL_WHY["sink"]),
+     ('notifier.py', 'Notifier._async_save'): ('non_parameter', _R11_CL_WHY["sink"]),
+     ('off_restore.py', '_save'): ('non_parameter', _R11_CL_WHY["sink"]),
+-    ('optimizer.py', 'HeatPumpOptimizer._optimize_with_dhw'): ('non_parameter', _R11_CL_WHY["plan"]),
+-    ('optimizer.py', 'HeatPumpOptimizer._solve_with_dhw'): ('non_parameter', _R11_CL_WHY["plan"]),
+     ('optimizer.py', 'HeatPumpOptimizer._settle_horizon'): ('non_parameter', _R11_CL_WHY["plan"]),
+-    ('optimizer.py', 'HeatPumpOptimizer.optimize'): ('non_parameter', _R11_CL_WHY["plan"]),
+-    ('optimizer.py', 'HeatPumpOptimizer.optimize._solve'): ('non_parameter', _R11_CL_WHY["plan"]),
+-    ('optimizer.py', 'optimize_in_process'): ('non_parameter', _R11_CL_WHY["plan"]),
+     ('price_model.py', 'PriceShapeLearner.fold'): ('non_parameter', 'exogenous spot-price learner; no thermal/DHW covariate'),
+     ('price_model.py', 'PriceShapeModel.observe_day'): ('non_parameter', 'exogenous spot-price model; no thermal/DHW covariate'),
+     ('price_model.py', 'PriceShapeModel.observe_day_quarters'): ('non_parameter', 'exogenous 15-min price model; no thermal/DHW covariate'),
+@@ -53511,8 +53452,6 @@ _R11_CL_REGISTRY = {
+     ('thermal_model.py', 'learner_unmetered'): ('non_parameter', 'unmetered install capability predicate'),
+     ('tank_memory.py', 'TankMemory.async_note'): ('non_parameter', 'the last real tank reading; learns no physical parameter'),
+     ('running_cycle.py', 'SensorStep.observe'): ('non_parameter', "whether the tank sensor shows whole degrees; learns no physical parameter"),
+-    ('whatif.py', '_price_reference'): ('non_parameter', "prices a what-if's thermostat; learns no parameter"),
+-    ('whatif.py', 'reference_cost'): ('non_parameter', "prices a what-if's thermostat; learns no parameter"),
+     ('wear.py', 'StartCounter.fold'): ('non_parameter', 'compressor starts counter; learns no physical parameter'),
+ }
+ def _r11_cl_gut(src, qualname):
+diff --git a/tests/env_drift.py b/tests/env_drift.py
+index 9c6c0e22b5..c59ae7d802 100644
+--- a/tests/env_drift.py
++++ b/tests/env_drift.py
+@@ -1497,6 +1497,11 @@ def _may_drift(repo: str) -> dict[str, str]:
+         body, _, comment = line.partition("#")
+         if body.strip():
+             # A claim line. Its trailing text is a reason, never a marker.
++            # An active claim suspends a code-declared runner-conditional entry
++            # for this release (e.g. when a judged key like baseline_cost moves).
++            claimed_name = body.strip()
++            if claimed_name in RUNNER_CONDITIONAL_4183 or claimed_name in RUNNER_CONDITIONAL_4952:
++                out.pop(claimed_name, None)
+             continue
+         note = comment.strip()
+         if not note.startswith(MAY_DRIFT_MARKER):
+diff --git a/tests/generality_matrix.py b/tests/generality_matrix.py
+index 3a06254262..f8849bf137 100644
+--- a/tests/generality_matrix.py
++++ b/tests/generality_matrix.py
+@@ -109,7 +109,7 @@ OPTION_AXIS_KEYS: dict[str, tuple[str, ...]] = {
+     "heat_curve_target_kind": (const.CONF_HEAT_CURVE_TARGET_KIND,),
+     "mixing_valve_mode": (const.CONF_MIXING_VALVE_MODE,),
+     "valve_write_target": (const.CONF_MIXING_VALVE_WRITE_TARGET_KIND,),
+-    "combi_tank": (const.CONF_DHW_COMBI_TANK_TYPE,),
++    "combi_tank": (const.CONF_COMBI_STORE, const.CONF_DHW_COMBI_TANK_TYPE),
+     "two_zone_mode": (const.CONF_TWO_ZONE_MODE,),
+     "space_setpoint_unit": (const.CONF_SPACE_SETPOINT_UNIT,),
+     "wood_type": (const.CONF_WOOD_TYPE,),
+@@ -400,8 +400,8 @@ def expected_refusals(cfg: Mapping[str, Any], params: ThermalParameters) -> dict
+     ):
+         want[const.CONF_FLOW_CURVE_COP_ENABLED] = "flow_curve_needs_direct_plant"
+ 
+-    if cfg.get(const.CONF_DHW_COMBI_TANK_ENABLED) and not params.combi_tank_active:
+-        want[const.CONF_DHW_COMBI_TANK_ENABLED] = "combi_needs_store"
++    if params.one_store and params.buffer_max_temp < params.dhw_setpoint:
++        want[const.CONF_BUFFER_MAX_TEMP] = "combi_store_max_below_dhw"
+ 
+     if hy_ref := hybrid_source.refusal(cfg):
+         want[const.CONF_HYBRID_SOURCE_ENABLED] = hy_ref

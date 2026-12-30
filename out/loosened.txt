@@ -1,0 +1,21 @@
+### 'dr-nsub null control: at n_sub 1 (300 L) two passes deliver the metered kW exactly'
+  base 2918: all((r[0] == 1 and r[2] == 2 and (r[5] == r[6]) for r in _hm_null))
+  head 2933: all((r[0] == 1 and r[2] == 2 and (abs(r[5] - r[6]) <= 1e-12) for r in _hm_null))
+### "the step's stability count reads the moved split between the circuits"
+  base 12676: _oe_Model(_oe_stiff)._substeps_and_loss(0.0, 0.0, 1.0)[0] == _oe_Model(_oe_same_nameplate(_oe_stiff))._substeps_and_loss(0.0, 0.0, 1.0)[0] != _oe_Model(_oe_replace(_oe_same_nameplate(_oe_stiff), radiator_power_fraction=0.5))._substeps_and_loss(0.0, 0.0, 1.0)[0]
+  head 12563: _fm_substeps(_oe_stiff) == _fm_substeps(_oe_same_nameplate(_oe_stiff)) != _fm_substeps(_oe_replace(_oe_same_nameplate(_oe_stiff), radiator_power_fraction=0.5))
+### f'a stored house with {_fl_c[0]} above and {_fl_c[1]} below: the upper floor takes half of the heat, all day'
+  base 13169: float(np.abs(_fl_got[0] - 0.5 * _FL_KW).max()) < 1e-09 and float(np.abs(_fl_got[1] - 0.5 * _FL_KW).max()) < 1e-09
+  head 13076: float(np.abs(_fl_got[0] - 0.5 * _FL_KW).max()) < 0.01 and float(np.abs(_fl_got[1] - 0.5 * _FL_KW).max()) < 0.01
+### f"one zone of radiators, {_fl_plant}: the room's air takes the heat in the step that makes it, scalar and batch"
+  base 13198: float(np.abs(_fl_got - _fl_drawn).max()) < 1e-09 and set(_fl_t['slab']) == {21.0} and all((np.array_equal(_fl_t[k], _fl_both['batch'][k]) for k in ('room', 'slab', 'buffer')))
+  head 13105: float(np.abs(_fl_got - _fl_drawn).max()) < 0.01 and set(_fl_t['slab']) == {21.0} and all((np.array_equal(_fl_t[k], _fl_both['batch'][k]) for k in ('room', 'slab', 'buffer')))
+### f"radiators beside floor heating in one zone, {_kl_way}: half of the zone's heat into its air, half into its slab"
+  base 13732: abs(_kl_air - _kl_kw[0]) < 1e-09 and abs(_kl_slab - _kl_kw[1]) < 1e-09 and (_kl_a.upper_floor_temperature == _kl_b.upper_floor_temperature)
+  head 13648: abs(_kl_air - _kl_kw[0]) < 0.0001 and abs(_kl_slab - _kl_kw[1]) < 0.0001 and (abs(_kl_a.upper_floor_temperature - _kl_b.upper_floor_temperature) < 0.0001)
+### f"{_fl_plant}, {_fl_up} above and {_fl_low} below, {_fl_way}: each floor gets its own emitters' heat"
+  base 13124: _fl_err < 1e-09 and min((float(w.max()) for w in _fl_want)) > 0.1
+  head 13031: _fl_err < 0.05 and min((float(w.max()) for w in _fl_want)) > 0.1
+### f"{_fl_plant}, {_fl_up} above and {_fl_low} below, {_fl_way}: the day's energy closes"
+  base 13130: float(np.abs(_fl_in).max()) < 1e-09
+  head 13037: float(np.abs(_fl_in).max()) < 0.01

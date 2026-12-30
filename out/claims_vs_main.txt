@@ -1,0 +1,58 @@
+away_setback                 claimed                leaves moved  506, past 1e-4  484; deferred_energy_cost: claim 30.540->29.498, measured 30.540413->29.806639 WRONG
+building_preset              claimed                leaves moved  388, past 1e-4  302; baseline_cost: claim 128.829->128.155, measured 128.828573->128.155058 OK
+capacity_curve               claimed                leaves moved  388, past 1e-4  341; baseline_cost: claim 124.869->124.894, measured 124.869053->124.893586 OK
+capacity_tariff              claimed                leaves moved  645, past 1e-4  636; deferred_energy_cost: claim 27.017->28.229, measured 34.245745->30.74503 WRONG
+capacity_tariff_15min        claimed                leaves moved  532, past 1e-4  528; baseline_cost: claim 124.869->124.894, measured 124.869053->124.893586 OK
+confidence_margins           claimed                leaves moved  404, past 1e-4  377; baseline_cost: claim 124.869->124.894, measured 124.869053->124.893586 OK
+config_flow                  claimed                leaves moved   21, past 1e-4   21; 
+cool_rainy_summer            claimed                leaves moved  398, past 1e-4  159; 
+coord_all_features           claimed                leaves moved    6, past 1e-4    6; spread_c: claim 5.46->14.99, measured 5.46->5.46 WRONG
+coord_dhw                    claimed                leaves moved    6, past 1e-4    6; spread_c: claim 5.46->14.99, measured 5.46->5.46 WRONG
+coord_grid_fee               claimed                leaves moved    6, past 1e-4    6; spread_c: claim 5.46->14.99, measured 5.46->5.46 WRONG
+coord_minimal                claimed                leaves moved    6, past 1e-4    6; spread_c: claim 5.46->14.99, measured 5.46->5.46 WRONG
+coord_pv_forecast_sensor     claimed                leaves moved    6, past 1e-4    6; spread_c: claim 5.46->14.99, measured 5.46->5.46 WRONG
+coord_two_zone               claimed                leaves moved   30, past 1e-4   30; spread_c: claim 8.14->8.12, measured 14.99->8.12 END-OK
+cop_scale_learned            claimed                leaves moved  388, past 1e-4  369; baseline_cost: claim 101.508->101.527, measured 101.508492->101.527082 OK
+cycling_cost                 claimed                leaves moved  388, past 1e-4  368; baseline_cost: claim 124.869->124.894, measured 124.869053->124.893586 OK
+dhw_cold_tank                claimed                leaves moved  398, past 1e-4  350; baseline_cost: claim 124.869->124.894, measured 124.869053->124.893586 OK
+dhw_large_tank               claimed                leaves moved  388, past 1e-4  338; baseline_cost: claim 139.789->139.814, measured 139.789026->139.813559 OK
+dhw_learned_windows          claimed                leaves moved  388, past 1e-4  346; baseline_cost: claim 124.869->124.894, measured 124.869053->124.893586 OK
+dhw_schedule_off             claimed                leaves moved  388, past 1e-4  346; baseline_cost: claim 124.869->124.894, measured 124.869053->124.893586 OK
+direct_flow_carnot           NOT CLAIMED            leaves moved  483, past 1e-4  477; 
+everything_on                claimed                leaves moved  822, past 1e-4  821; baseline_cost: claim 137.182->131.565, measured 131.565146->131.62004 WRONG | predicted_savings: claim 62.050->62.675, measured 62.610149->63.57269 WRONG
+external_heat_active         claimed                leaves moved  388, past 1e-4  350; baseline_cost: claim 124.869->124.894, measured 124.869053->124.893586 OK
+extreme_prices               claimed                leaves moved  388, past 1e-4  358; baseline_cost: claim 242.928->242.966, measured 242.92801->242.965878 OK
+flat_prices                  claimed                leaves moved  572, past 1e-4  568; baseline_cost: claim 101.817->101.844, measured 101.816839->101.843779 OK
+fuse_guard                   claimed                leaves moved  467, past 1e-4  415; baseline_cost: claim 124.869->124.894, measured 124.869053->124.893586 OK
+horizon_48h                  claimed                leaves moved 1096, past 1e-4 1067; deferred_energy_cost: claim 32.608->32.779, measured 32.608419->32.629555 WRONG
+horizon_6h                   claimed                leaves moved  100, past 1e-4   96; baseline_cost: claim 15.610->15.610, measured 15.609787->15.610311 OK
+legionella_due               claimed                leaves moved  388, past 1e-4  338; baseline_cost: claim 124.869->124.894, measured 124.869053->124.893586 OK
+legionella_due_low_setpoint  claimed                leaves moved  388, past 1e-4  338; baseline_cost: claim 123.314->123.339, measured 123.314006->123.338538 OK
+legionella_off               claimed                leaves moved  388, past 1e-4  346; baseline_cost: claim 124.869->124.894, measured 124.869053->124.893586 OK
+mild_windy_rain              claimed                leaves moved  429, past 1e-4  410; baseline_cost: claim 66.845->66.868, measured 66.844806->66.867952 OK
+narrow_band                  claimed                leaves moved  493, past 1e-4  473; baseline_cost: claim 124.869->124.894, measured 124.869053->124.893586 OK
+negative_prices              claimed                leaves moved  387, past 1e-4  326; baseline_cost: claim 2.398->2.398, measured 2.398274->2.398458 OK
+peak_masked                  claimed                leaves moved  388, past 1e-4  346; baseline_cost: claim 124.869->124.894, measured 124.869053->124.893586 OK
+precip_snow                  claimed                leaves moved  432, past 1e-4  410; baseline_cost: claim 66.028->66.051, measured 66.028018->66.050772 OK
+price_risk                   claimed                leaves moved  388, past 1e-4  338; baseline_cost: claim 124.869->124.894, measured 124.869053->124.893586 OK
+shoulder                     claimed                leaves moved  435, past 1e-4  273; baseline_cost: claim 17.291->17.295, measured 17.290871->17.295177 OK
+shoulder_two_zone            claimed                leaves moved  582, past 1e-4  507; baseline_cost: claim 23.546->22.728, measured 22.727951->22.785905 WRONG
+start_above_band             claimed                leaves moved  423, past 1e-4  420; deferred_energy_cost: claim 44.883->46.006, measured 44.88313->45.961119 WRONG
+start_below_band             claimed                leaves moved  435, past 1e-4  435; baseline_cost: claim 124.869->124.894, measured 124.869053->124.893586 OK
+summer_dhw_only              claimed                leaves moved  388, past 1e-4  329; baseline_cost: claim 2.347->2.347, measured 2.34692->2.347301 OK
+tariff_plus_two_zone         claimed                leaves moved  874, past 1e-4  865; baseline_cost: claim 153.879->147.516, measured 147.515574->147.56482 WRONG | predicted_savings: claim 61.436->63.139, measured 63.386285->62.125856 WRONG
+valve_storage                claimed                leaves moved  589, past 1e-4  532; baseline_cost: claim 129.251->128.251, measured 128.251414->128.742349 WRONG | predicted_savings: claim 60.051->60.064, measured 60.050754->60.551642 WRONG
+valve_storage_flat_prices    claimed                leaves moved  877, past 1e-4  864; savings_percentage: claim 19.427001->16.196762, measured 17.104266->17.17006 WRONG | predicted_savings: claim 20.886603->17.413668, measured 18.421453->18.512793 WRONG | deferred_energy_cost: claim -2.671827->0.801108, measured 3.184223->3.411958 WRONG | deferred_energy_cost: claim -2.672->-2.838, measured 3.184223->3.411958 WRONG | baseline_cost: claim 107.513->107.701, measured 107.700926->107.820204 WRONG | predicted_savings: claim 18.421->18.418, measured 18.421453->18.512793 WRONG
+valve_storage_low_target     claimed                leaves moved  668, past 1e-4  642; savings_percentage: claim 45.47343->45.957524, measured 46.386784->46.467659 WRONG | predicted_savings: claim 58.157361->58.776483, measured 59.425911->59.533498 WRONG | deferred_energy_cost: claim 26.052591->25.433468, measured 26.496558->26.511871 WRONG | baseline_cost: claim 127.893->128.110, measured 128.109572->128.118135 WRONG
+valve_storage_small_tank     claimed                leaves moved  702, past 1e-4  590; baseline_cost: claim 127.884->128.183, measured 128.182543->128.184342 WRONG | predicted_savings: claim 58.381->58.340, measured 58.408351->58.384262 WRONG
+valve_storage_smart_write    claimed                leaves moved  571, past 1e-4  527; baseline_cost: claim 129.251->128.251, measured 128.251414->128.742349 WRONG | predicted_savings: claim 60.242->60.217, measured 60.241623->60.756379 WRONG
+valve_upper_direct_slab      claimed                leaves moved  581, past 1e-4  558; baseline_cost: claim 126.301->126.207, measured 126.854855->127.762174 WRONG | predicted_savings: claim 59.337->59.275, measured 60.282511->60.16977 WRONG
+wide_band                    claimed                leaves moved  388, past 1e-4  346; baseline_cost: claim 124.869->124.894, measured 124.869053->124.893586 OK
+winter_single_dhw            claimed                leaves moved  388, past 1e-4  346; baseline_cost: claim 124.869->124.894, measured 124.869053->124.893586 OK
+winter_single_no_dhw         claimed                leaves moved  388, past 1e-4  350; baseline_cost: claim 110.038->110.062, measured 110.03789->110.062423 OK
+winter_two_zone_dhw          claimed                leaves moved  713, past 1e-4  706; baseline_cost: claim 153.879->147.516, measured 147.515574->147.56482 WRONG | predicted_savings: claim 67.731->68.169, measured 68.093347->67.697914 WRONG
+winter_two_zone_no_dhw       claimed                leaves moved  630, past 1e-4  606; baseline_cost: claim 139.048->132.684, measured 132.684411->132.733657 WRONG | predicted_savings: claim 63.813->63.835, measured 63.824756->63.910698 WRONG
+wood_coil                    claimed                leaves moved  936, past 1e-4  835; baseline_cost: claim 144.082->143.083, measured 143.082577->143.573512 WRONG | predicted_savings: claim 76.580->76.680, measured 76.579636->76.463183 WRONG
+wood_two_tank                claimed                leaves moved  733, past 1e-4  713; baseline_cost: claim 129.251->128.251, measured 128.251414->128.742349 WRONG | predicted_savings: claim 70.572->70.628, measured 70.571859->71.159301 WRONG
+wood_two_tank_smart_write    claimed                leaves moved  718, past 1e-4  688; baseline_cost: claim 129.251->128.251, measured 128.251414->128.742349 WRONG | predicted_savings: claim 70.926->70.919, measured 70.926325->71.44662 WRONG
+{'claimed': 56, 'NOT CLAIMED': 1} claims for no fixture []

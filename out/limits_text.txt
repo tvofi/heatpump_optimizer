@@ -1,0 +1,3 @@
+set-point 50.0, maximum 70.0, floor: hot-water part held to 50.0, heating part may be charged to 70.0
+set-point 50.0, maximum 70.0, radiators: hot-water part held to 50.0, heating part may be charged to 70.0
+set-point 45.0, maximum 65.0, radiators: hot-water part held to 50.0, heating part may be charged to 65.0

@@ -1,0 +1,98 @@
+## unasked {'dhw_enabled': True, 'mixing_valve_mode': 'smart_write', 'buffer_tank_volume': 260.0, 'combi_potable_volume_l': 20, 'dhw_setpoint': 50.0, 'combi_dhw_effectiveness': 0.77, 'combi_store': 'unasked', 'dhw_tank_volume': 260.0, 'buffer_cooling_rate': 0.1610342572999392, 'dhw_cooling_rate': 0.1610342572999392}
+entities               close changed price_vat: combi_store=unasked diff={'price_vat': ('<absent>', 2.0)}
+entities               menu  changed price_vat: combi_store=unasked diff={'price_vat': ('<absent>', 2.0)}
+entities_metering      close changed latitude: combi_store=unasked diff={'solar_location': ('<absent>', {'latitude': 60.33, 'longitude': 18.07})}
+entities_metering      menu  changed latitude: combi_store=unasked diff={'solar_location': ('<absent>', {'latitude': 60.33, 'longitude': 18.07})}
+entities_pump          close changed mode_leg_heat_min_minutes: combi_store=unasked diff={'mode_leg_heat_min_minutes': ('<absent>', 11.0)}
+entities_pump          menu  changed mode_leg_heat_min_minutes: combi_store=unasked diff={'mode_leg_heat_min_minutes': ('<absent>', 11.0)}
+rooms                  close changed room_lift_enabled: combi_store=unasked diff={'room_lift_enabled': ('<absent>', True)}
+rooms                  menu  changed room_lift_enabled: combi_store=unasked diff={'room_lift_enabled': ('<absent>', True)}
+comfort                close changed target_temperature: combi_store=unasked diff={'target_temperature': ('<absent>', 22.0)}
+comfort                menu  changed target_temperature: combi_store=unasked diff={'target_temperature': ('<absent>', 22.0)}
+Hot water: the anti-legionella cycle at 60 °C is above the 50 °C charge limit, so the tank is taken above that limit every 7 days
+hot_water              close changed dhw_schedule_enabled: combi_store=unasked diff={'dhw_schedule_enabled': ('<absent>', False), 'dhw_windows': ('<absent>', '06:00-08:30, 17:00-22:00')}
+Hot water: the anti-legionella cycle at 60 °C is above the 50 °C charge limit, so the tank is taken above that limit every 7 days
+hot_water              menu  changed dhw_schedule_enabled: combi_store=unasked diff={'dhw_schedule_enabled': ('<absent>', False), 'dhw_windows': ('<absent>', '06:00-08:30, 17:00-22:00')}
+hot_water_tank         close changed dhw_tank_volume: combi_store=unasked diff={'dhw_tank_volume': (260.0, 261.0)}
+hot_water_tank         menu  changed dhw_tank_volume: combi_store=unasked diff={'dhw_tank_volume': (260.0, 261.0)}
+hot_water_pumps        close changed vvc_lead_minutes: combi_store=unasked diff={'vvc_lead_minutes': ('<absent>', 21)}
+hot_water_pumps        menu  changed vvc_lead_minutes: combi_store=unasked diff={'vvc_lead_minutes': ('<absent>', 21)}
+building               close changed mixing_valve_target: combi_store=unasked diff={'mixing_valve_target': ('<absent>', 1.0)}
+building               menu  changed mixing_valve_target: combi_store=unasked diff={'mixing_valve_target': ('<absent>', 1.0)}
+thermal_model          close changed heat_pump_cop_map_includes_defrost: combi_store=unasked diff={'heat_pump_cop_map_includes_defrost': ('<absent>', False)}
+thermal_model          menu  changed heat_pump_cop_map_includes_defrost: combi_store=unasked diff={'heat_pump_cop_map_includes_defrost': ('<absent>', False)}
+thermal_model_zones    close changed None: combi_store=unasked diff={}
+thermal_model_zones    menu  changed None: combi_store=unasked diff={}
+zone_groups            close changed None: combi_store=unasked diff={}
+zone_groups            menu  changed None: combi_store=unasked diff={}
+tuning                 close changed price_weight: combi_store=unasked diff={'price_weight': ('<absent>', 2.0)}
+tuning                 menu  changed price_weight: combi_store=unasked diff={'price_weight': ('<absent>', 2.0)}
+heat_curve             close changed ecl110_mqtt_qos: combi_store=unasked diff={'ecl110_mqtt_qos': ('<absent>', 2)}
+heat_curve             menu  changed ecl110_mqtt_qos: combi_store=unasked diff={'ecl110_mqtt_qos': ('<absent>', 2)}
+building_preset        close changed heated_area_m2: combi_store=unasked diff={'lower_floor_emitter': ('<absent>', 'floor'), 'heated_area_m2': ('<absent>', 141.0), 'upper_floor_emitter': ('<absent>', 'radiators')}
+building_preset        menu  changed heated_area_m2: combi_store=unasked diff={'lower_floor_emitter': ('<absent>', 'floor'), 'heated_area_m2': ('<absent>', 141.0), 'upper_floor_emitter': ('<absent>', 'radiators')}
+grid                   close changed peak_tariff_price_per_kw: combi_store=unasked diff={'peak_tariff_price_per_kw': ('<absent>', 46.0)}
+grid                   menu  changed peak_tariff_price_per_kw: combi_store=unasked diff={'peak_tariff_price_per_kw': ('<absent>', 46.0)}
+grid_connection        close changed main_fuse_amperes: combi_store=unasked diff={'main_fuse_amperes': ('<absent>', 1)}
+grid_connection        menu  changed main_fuse_amperes: combi_store=unasked diff={'main_fuse_amperes': ('<absent>', 1)}
+grid_fees              close changed grid_fee_fixed: combi_store=unasked diff={'grid_fee_fixed': ('<absent>', 1.0)}
+grid_fees              menu  changed grid_fee_fixed: combi_store=unasked diff={'grid_fee_fixed': ('<absent>', 1.0)}
+scenario_savings       close changed scenario_flat_price: combi_store=unasked diff={'scenario_flat_price': ('<absent>', 2.0)}
+scenario_savings       menu  changed scenario_flat_price: combi_store=unasked diff={'scenario_flat_price': ('<absent>', 2.0)}
+solar_pv               close changed pv_peak_kw: combi_store=unasked diff={'pv_peak_kw': ('<absent>', 1.0)}
+solar_pv               menu  changed pv_peak_kw: combi_store=unasked diff={'pv_peak_kw': ('<absent>', 1.0)}
+away                   close changed away_temperature: combi_store=unasked diff={'away_temperature': ('<absent>', 17.0)}
+away                   menu  changed away_temperature: combi_store=unasked diff={'away_temperature': ('<absent>', 17.0)}
+learning               close changed staleness_max_age_scale: combi_store=unasked diff={'staleness_max_age_scale': ('<absent>', 2.0)}
+learning               menu  changed staleness_max_age_scale: combi_store=unasked diff={'staleness_max_age_scale': ('<absent>', 2.0)}
+learning_features      close changed outage_recovery_enabled: combi_store=unasked diff={'outage_recovery_enabled': ('<absent>', True)}
+learning_features      menu  changed outage_recovery_enabled: combi_store=unasked diff={'outage_recovery_enabled': ('<absent>', True)}
+## tank_in_tank {'dhw_enabled': True, 'mixing_valve_mode': 'smart_write', 'buffer_tank_volume': 350.0, 'combi_potable_volume_l': 200, 'dhw_setpoint': 50.0, 'combi_dhw_effectiveness': 0.77, 'combi_store': 'tank_in_tank', 'dhw_tank_volume': 350.0, 'buffer_cooling_rate': 0.14584337610155815, 'dhw_cooling_rate': 0.14584337610155815}
+entities               close changed price_vat: combi_store=tank_in_tank diff={'price_vat': ('<absent>', 2.0)}
+entities               menu  changed price_vat: combi_store=tank_in_tank diff={'price_vat': ('<absent>', 2.0)}
+entities_metering      close changed latitude: combi_store=tank_in_tank diff={'solar_location': ('<absent>', {'latitude': 60.33, 'longitude': 18.07})}
+entities_metering      menu  changed latitude: combi_store=tank_in_tank diff={'solar_location': ('<absent>', {'latitude': 60.33, 'longitude': 18.07})}
+entities_pump          close changed mode_leg_heat_min_minutes: combi_store=tank_in_tank diff={'mode_leg_heat_min_minutes': ('<absent>', 11.0)}
+entities_pump          menu  changed mode_leg_heat_min_minutes: combi_store=tank_in_tank diff={'mode_leg_heat_min_minutes': ('<absent>', 11.0)}
+rooms                  close changed room_lift_enabled: combi_store=tank_in_tank diff={'room_lift_enabled': ('<absent>', True)}
+rooms                  menu  changed room_lift_enabled: combi_store=tank_in_tank diff={'room_lift_enabled': ('<absent>', True)}
+comfort                close changed target_temperature: combi_store=tank_in_tank diff={'target_temperature': ('<absent>', 22.0)}
+comfort                menu  changed target_temperature: combi_store=tank_in_tank diff={'target_temperature': ('<absent>', 22.0)}
+Hot water: the anti-legionella cycle at 60 °C is above the 50 °C charge limit, so the tank is taken above that limit every 7 days
+hot_water              close changed dhw_schedule_enabled: combi_store=tank_in_tank diff={'dhw_schedule_enabled': ('<absent>', False), 'dhw_windows': ('<absent>', '06:00-08:30, 17:00-22:00')}
+Hot water: the anti-legionella cycle at 60 °C is above the 50 °C charge limit, so the tank is taken above that limit every 7 days
+hot_water              menu  changed dhw_schedule_enabled: combi_store=tank_in_tank diff={'dhw_schedule_enabled': ('<absent>', False), 'dhw_windows': ('<absent>', '06:00-08:30, 17:00-22:00')}
+hot_water_tank         close changed dhw_tank_volume: combi_store=tank_in_tank diff={'dhw_tank_volume': (350.0, 351.0)}
+hot_water_tank         menu  changed dhw_tank_volume: combi_store=tank_in_tank diff={'dhw_tank_volume': (350.0, 351.0)}
+hot_water_pumps        close changed vvc_lead_minutes: combi_store=tank_in_tank diff={'vvc_lead_minutes': ('<absent>', 21)}
+hot_water_pumps        menu  changed vvc_lead_minutes: combi_store=tank_in_tank diff={'vvc_lead_minutes': ('<absent>', 21)}
+building               close changed mixing_valve_target: combi_store=tank_in_tank diff={'combi_charge_below': ('<absent>', 0.0), 'mixing_valve_target': ('<absent>', 1.0)}
+building               menu  changed mixing_valve_target: combi_store=tank_in_tank diff={'combi_charge_below': ('<absent>', 0.0), 'mixing_valve_target': ('<absent>', 1.0)}
+thermal_model          close changed heat_pump_cop_map_includes_defrost: combi_store=tank_in_tank diff={'heat_pump_cop_map_includes_defrost': ('<absent>', False)}
+thermal_model          menu  changed heat_pump_cop_map_includes_defrost: combi_store=tank_in_tank diff={'heat_pump_cop_map_includes_defrost': ('<absent>', False)}
+thermal_model_zones    close changed None: combi_store=tank_in_tank diff={}
+thermal_model_zones    menu  changed None: combi_store=tank_in_tank diff={}
+zone_groups            close changed None: combi_store=tank_in_tank diff={}
+zone_groups            menu  changed None: combi_store=tank_in_tank diff={}
+tuning                 close changed price_weight: combi_store=tank_in_tank diff={'price_weight': ('<absent>', 2.0)}
+tuning                 menu  changed price_weight: combi_store=tank_in_tank diff={'price_weight': ('<absent>', 2.0)}
+heat_curve             close changed ecl110_mqtt_qos: combi_store=tank_in_tank diff={'ecl110_mqtt_qos': ('<absent>', 2)}
+heat_curve             menu  changed ecl110_mqtt_qos: combi_store=tank_in_tank diff={'ecl110_mqtt_qos': ('<absent>', 2)}
+building_preset        close changed heated_area_m2: combi_store=tank_in_tank diff={'lower_floor_emitter': ('<absent>', 'floor'), 'heated_area_m2': ('<absent>', 141.0), 'upper_floor_emitter': ('<absent>', 'radiators')}
+building_preset        menu  changed heated_area_m2: combi_store=tank_in_tank diff={'lower_floor_emitter': ('<absent>', 'floor'), 'heated_area_m2': ('<absent>', 141.0), 'upper_floor_emitter': ('<absent>', 'radiators')}
+grid                   close changed peak_tariff_price_per_kw: combi_store=tank_in_tank diff={'peak_tariff_price_per_kw': ('<absent>', 46.0)}
+grid                   menu  changed peak_tariff_price_per_kw: combi_store=tank_in_tank diff={'peak_tariff_price_per_kw': ('<absent>', 46.0)}
+grid_connection        close changed main_fuse_amperes: combi_store=tank_in_tank diff={'main_fuse_amperes': ('<absent>', 1)}
+grid_connection        menu  changed main_fuse_amperes: combi_store=tank_in_tank diff={'main_fuse_amperes': ('<absent>', 1)}
+grid_fees              close changed grid_fee_fixed: combi_store=tank_in_tank diff={'grid_fee_fixed': ('<absent>', 1.0)}
+grid_fees              menu  changed grid_fee_fixed: combi_store=tank_in_tank diff={'grid_fee_fixed': ('<absent>', 1.0)}
+scenario_savings       close changed scenario_flat_price: combi_store=tank_in_tank diff={'scenario_flat_price': ('<absent>', 2.0)}
+scenario_savings       menu  changed scenario_flat_price: combi_store=tank_in_tank diff={'scenario_flat_price': ('<absent>', 2.0)}
+solar_pv               close changed pv_peak_kw: combi_store=tank_in_tank diff={'pv_peak_kw': ('<absent>', 1.0)}
+solar_pv               menu  changed pv_peak_kw: combi_store=tank_in_tank diff={'pv_peak_kw': ('<absent>', 1.0)}
+away                   close changed away_temperature: combi_store=tank_in_tank diff={'away_temperature': ('<absent>', 17.0)}
+away                   menu  changed away_temperature: combi_store=tank_in_tank diff={'away_temperature': ('<absent>', 17.0)}
+learning               close changed staleness_max_age_scale: combi_store=tank_in_tank diff={'staleness_max_age_scale': ('<absent>', 2.0)}
+learning               menu  changed staleness_max_age_scale: combi_store=tank_in_tank diff={'staleness_max_age_scale': ('<absent>', 2.0)}
+learning_features      close changed outage_recovery_enabled: combi_store=tank_in_tank diff={'outage_recovery_enabled': ('<absent>', True)}
+learning_features      menu  changed outage_recovery_enabled: combi_store=tank_in_tank diff={'outage_recovery_enabled': ('<absent>', True)}
