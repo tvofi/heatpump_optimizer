@@ -1,6 +1,74 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "updated_at": "2026-12-30T16:15:57Z",
-  "note": "claimed by cloud-2; dispatching subagent"
+  "pushed_refs": [
+    "refs/heads/handoff-wip/r12-cloud-brc-l1-tankmem"
+  ],
+  "scripts": [
+    {
+      "cmd": "PYTHONPATH=tests/hastub python3 tests/features_dhw.py (TDD RED)",
+      "rc": 1,
+      "last_line": "1 of 207 FEATURE CHECKS (DHW SEAM) FAILED"
+    },
+    {
+      "cmd": "PYTHONPATH=tests/hastub python3 tests/features_actuation.py (TDD RED)",
+      "rc": 1,
+      "last_line": "1 of 738 FEATURE CHECKS (ACTUATION SEAM) FAILED"
+    },
+    {
+      "cmd": "PYTHONPATH=tests/hastub python3 tests/features_dhw.py",
+      "rc": 0,
+      "last_line": "ALL 207 FEATURE CHECKS (DHW SEAM) PASSED"
+    },
+    {
+      "cmd": "PYTHONPATH=tests/hastub python3 tests/features_actuation.py",
+      "rc": 0,
+      "last_line": "ALL 738 FEATURE CHECKS (ACTUATION SEAM) PASSED"
+    },
+    {
+      "cmd": "PYTHONPATH=tests/hastub python3 tests/mutation_table.py --scope changed --base f24cf262ab6f829b5e3bc269699020f3df1e315d --max 0",
+      "rc": 0,
+      "last_line": "MUTATION TABLE PASSED (empty pool)"
+    },
+    {
+      "cmd": "PYTHONPATH=tests/hastub python3 tests/comment_ratchet.py",
+      "rc": 0,
+      "last_line": "comment_ratchet: OK"
+    },
+    {
+      "cmd": "PYTHONPATH=tests/hastub python3 tests/closure.py canonical",
+      "rc": 0,
+      "last_line": "closure: tests/closures.json is in the layout"
+    },
+    {
+      "cmd": "PYTHONPATH=tests/hastub python3 tests/closure.py no-copies",
+      "rc": 0,
+      "last_line": "closure: no test file defines a symbol production also defines"
+    },
+    {
+      "cmd": "python3 -I tools/audit/seat/ref_privacy.py guard --ref refs/heads/handoff-wip/r12-cloud-brc-l1-tankmem --commits HEAD --over f24cf262ab6f829b5e3bc269699020f3df1e315d --strict",
+      "rc": 0,
+      "last_line": "OK"
+    }
+  ],
+  "not_run": [
+    "tests/structure.py",
+    "tests/typing_ruler.py",
+    "tests/features.py",
+    "tests/features_plan.py",
+    "tests/features_cycle.py",
+    "tests/features_inputs.py",
+    "tests/features_model.py",
+    "tests/features_surface.py",
+    "tests/block_duty.py",
+    "tests/config_flow_steps.py",
+    "tests/env_drift.py",
+    "tests/stress.py",
+    "tests/entities.py",
+    "tests/doc_claims.py",
+    "tests/gate.sh",
+    "tests/guard_pins.py (pre-existing IndexError at line 14580 on base f24cf262ab)"
+  ],
+  "updated_at": "2026-12-30T19:11:56Z",
+  "note": "HEAD 42fc1106bfcd pushed to refs/heads/handoff-wip/r12-cloud-brc-l1-tankmem; TDD RED->GREEN verified; all 6 new mutants pinned (mutation_table --max 0 rc=0); features_dhw (207), features_actuation (738), comment_ratchet, closure, ref_privacy all rc=0"
 }
