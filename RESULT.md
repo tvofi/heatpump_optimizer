@@ -145,4 +145,4 @@ GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/stress.py rc=1 (663 s, logs
 NOTE the plan names no closures, no coverage, no mutation: ask another record or GitHub for these
 REASON: GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/stress.py rc=1: FAIL no scenario exceeds its own recorded cost by the budget factor  [shoulder/1z/space at 40.8x its reference vs its own budget 37.1x (recorded 12.4x x 3); confirmed at median 45.5x over 3 re-solves (min 40.0x, max 46.0x); flat/1z
 REASON: GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/stress.py rc=1: FAIL no scenario exceeds its own recorded cost by the budget factor  [shoulder/1z/space at 41.7x its reference vs its own budget 37.1x (recorded 12.4x x 3); confirmed at median 42.8x over 3 re-solves (min 41.9x, max 43.6x); flat/1z
-VERDICT: INCOMPLETE
+VERDICT: FAIL
