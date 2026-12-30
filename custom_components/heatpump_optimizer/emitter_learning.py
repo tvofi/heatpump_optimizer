@@ -487,11 +487,10 @@ def _skip_unmetered_store(lr: EmitterLearner, s: Sample) -> bool:
     if s.has_heat_meter or (not s.pump_on and s.pump_heat_kw is not None):
         return False
     lr._store_win = None
-    if lr.count == 0 and not any(lr.zone_counts) and not lr.states_disagree:
-        if not s.pump_on:
-            lr.reason = "no_pump_heat"
-        elif lr.reason != "no_pump_heat":
-            lr.reason = "collecting"
+    if not s.pump_on:
+        lr.reason = "no_pump_heat"
+    elif lr.count == 0 and not any(lr.zone_counts) and not lr.states_disagree and lr.reason != "no_pump_heat":
+        lr.reason = "collecting"
     return True
 
 
@@ -551,7 +550,7 @@ def _learner_as_dict(lr: EmitterLearner) -> dict[str, Any]:
         "states_disagree": bool(lr.states_disagree),
         "on_residuals": [round(float(x), 4) for x in lr.on_residuals[-50:]],
         "off_residuals": [round(float(x), 4) for x in lr.off_residuals[-50:]],
-        "seeded_from_evidence": bool(lr.seeded_from_evidence),
+        "seeded_from_evidence": bool(lr.seeded_from_evidence), "pump_off_confirmed": True,
     }
 
 
@@ -595,21 +594,22 @@ def _parse_zone_payload(zones: dict[str, Any], ids: tuple[str, ...]) -> tuple[di
     return fps, counts
 
 
-def _load_learner(lr: EmitterLearner, raw: Any, p: ThermalParameters, raw_evidence: Any = None) -> None:
+def _load_learner(lr: EmitterLearner, raw: Any, p: ThermalParameters, raw_evidence: Any = None, *, metered: bool = False) -> None:
     specs = zone_specs(p)
     if not isinstance(raw, dict) or not raw.get("zones"):
         lr._sync_specs(specs)
         lr.seed_from_evidence(raw_evidence, p)
         return
     ids, zones = tuple(s.zone_id for s in specs), raw.get("zones")
-    if not isinstance(zones, dict) or set(zones) != set(ids):
+    confirmed = raw.get("pump_off_confirmed", False)
+    if not (isinstance(zones, dict) and set(zones) == set(ids) and isinstance(confirmed, bool) and (confirmed or metered)):
         lr._sync_specs(specs)
         return
     try:
         a_mat, b_vec, prior = _parse_matrices(raw, len(ids))
         fps, z_counts = _parse_zone_payload(zones, ids)
         cnt, sd_flag, seed_flag = raw.get("count", 0), raw.get("states_disagree", False), raw.get("seeded_from_evidence", False)
-        if isinstance(cnt, bool) or not isinstance(cnt, int) or not isinstance(sd_flag, bool) or not isinstance(seed_flag, bool):
+        if type(cnt) is not int or not all(isinstance(f, bool) for f in (sd_flag, seed_flag)):
             raise ValueError("header")
         esum, ewt, emax = _finite_real(raw.get("excess_sum", 0.0)), _finite_real(raw.get("excess_weight", 0.0)), _finite_real(raw.get("excess_max", 0.0))
         on_r = [_finite_real(x) for x in raw.get("on_residuals", ())][-50:]
@@ -660,8 +660,8 @@ def _zone_diag_row(
     help_hint: str | None = None
     if lr.states_disagree:
         why: str | None = "states_disagree"
-    elif lr.reason == "no_outlet":
-        why = "no_outlet"
+    elif lr.reason in ("no_outlet", "no_pump_heat"):
+        why = lr.reason
     elif sd > TOTAL_ONLY_SD and has_learned:
         why = "total_only"
         help_hint = (
@@ -688,7 +688,8 @@ def _diagnostics_view(lr: EmitterLearner, p: ThermalParameters) -> dict[str, Any
         _zone_diag_row(lr, k, sp, sd, stay, plan_uas[k] if k < len(plan_uas) else None)
         for k, (sp, sd) in enumerate(zip(lr._specs, lr.rel_uncertainties()))
     ]
-    outputs = {f"{int(w)}c": {"kw": round(kw, 4), "rel_sd": round(sd, 4)} for w in PUBLISH_WATER_C for kw, sd in (lr.output_at(w),)}
+    stay_sc = np.array([u / sp.first_total for u, sp in zip(plan_uas, lr._specs)], dtype=float) if stay is not None else None
+    outputs = {f"{int(w)}c": {"kw": round(kw, 4), "rel_sd": round(sd, 4)} for w in PUBLISH_WATER_C for kw, sd in (lr.output_at(w, scales=stay_sc),)}
     disagree = (
         {"on_mean": round(sum(lr.on_residuals) / len(lr.on_residuals), 4), "off_mean": round(sum(lr.off_residuals) / len(lr.off_residuals), 4)}
         if lr.states_disagree and lr.on_residuals and lr.off_residuals else None
@@ -803,7 +804,7 @@ class EmitterLearner:
         self.A = self.A + np.outer(h_vec, h_vec) / var
         self.B = self.B + h_vec * drawn / var
         self.scales = solve_bounded(self.A, self.B)
-        if np.any(np.abs(self.scales - prev_scales) > 0.15 * np.maximum(prev_scales, 1e-6)):
+        if np.any(np.abs(self.scales - prev_scales) > 0.15 * prev_scales):
             self.on_residuals.clear()
             self.off_residuals.clear()
         self._record_state_residual(w, drawn)
@@ -932,13 +933,14 @@ class EmitterLearner:
     def excess_avg_k(self) -> float:
         return self.excess_sum / self.excess_weight if self.excess_weight > 0.0 else 0.0
 
-    def output_at(self, water_c: float, room_c: float = PUBLISH_ROOM_C) -> tuple[float, float]:
+    def output_at(self, water_c: float, room_c: float = PUBLISH_ROOM_C, scales: np.ndarray | None = None) -> tuple[float, float]:
         if not self._specs:
             return 0.0, 0.0
+        sc = self.scales if scales is None else scales
         draws = [_zone_unit_draw(sp, water_c, room_c, room_c + 2.0 if sp.has_slab else None, 1.0) for sp in self._specs]
         h_vec = np.array([d[0] for d in draws], dtype=float)
-        q_rad = sum(float(self.scales[k]) * draws[k][2] for k in range(len(self._specs)))
-        total = float(h_vec @ self.scales)
+        q_rad = sum(float(sc[k]) * draws[k][2] for k in range(len(self._specs)))
+        total = float(h_vec @ sc)
         if total <= 1e-9:
             return 0.0, 0.0
         var = max(0.0, float(h_vec @ self.covariance() @ h_vec))
@@ -950,8 +952,8 @@ class EmitterLearner:
     def as_dict(self) -> dict[str, Any]:
         return _learner_as_dict(self)
 
-    def load(self, raw: Any, p: ThermalParameters, raw_evidence: Any = None) -> None:
-        _load_learner(self, raw, p, raw_evidence)
+    def load(self, raw: Any, p: ThermalParameters, raw_evidence: Any = None, *, metered: bool = False) -> None:
+        _load_learner(self, raw, p, raw_evidence, metered=metered)
 
     def diagnostics_view(self, p: ThermalParameters) -> dict[str, Any]:
         return _diagnostics_view(self, p)

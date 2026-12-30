@@ -3892,7 +3892,7 @@ def sweep_combinations() -> list[dict]:
         )
     # Hybrid second source behind a mixing valve (#4967 late review): a winter
     # house whose tank drops under the curve so _step_series_lift runs on the
-    # active path and catches a substep-count or kernel regression.
+    # active path and catches a kernel-cost regression (substep count is pinned in guard_pins.py).
     combinations.append(
         dict(season="winter", two_zone=False, dhw=False,
              config={"buffer_tank_volume": 500.0, "buffer_max_temperature": 70.0,

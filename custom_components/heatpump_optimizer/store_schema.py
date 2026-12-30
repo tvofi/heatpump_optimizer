@@ -398,10 +398,10 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
         "emitter_output/excess_sum": Domain("real", 0.0, whole=_EMITTERS),
         "emitter_output/excess_weight": Domain("real", 0.0, whole=_EMITTERS),
         "emitter_output/excess_max": Domain("real", 0.0, whole=_EMITTERS),
-        "emitter_output/states_disagree": Domain("choice", choices=(True, False), whole=_EMITTERS),
+        **{f"emitter_output/{k}": Domain("choice", choices=(True, False), whole=_EMITTERS, unread="written True on save; _load_learner drops unconfirmed unmetered records" if k == "pump_off_confirmed" else "")
+           for k in ("states_disagree", "seeded_from_evidence", "pump_off_confirmed")},
         "emitter_output/on_residuals/#": Domain("real", whole=_EMITTERS),
         "emitter_output/off_residuals/#": Domain("real", whole=_EMITTERS),
-        "emitter_output/seeded_from_evidence": Domain("choice", choices=(True, False), whole=_EMITTERS),
         "emitter_output/zones/~": _TEXT._replace(whole=_EMITTERS),
         "emitter_output/zones/*/value": Domain("real", 0.1, 5.0, unread="derived on save; _load_learner reconstructs scales from precision and rhs"),
         "emitter_output/zones/*/first_value": Domain("real", 0.0, unread="derived on save from zone specs"),
@@ -707,7 +707,7 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
             "t": _AT, "mode": _TEXT, "action_mode": _TEXT, "heat_pump_on": _FLAG,
             **{k: _R for k in ("action_kw", "weather_stale_h", "indoor_temp", "outdoor_temp", "dhw_temp")},
             **{k: _Z for k in ("solve_wall_ms", "payload_solve_time_ms", "work_budget", "work_spent")},
-            "work_dropped/*": _COUNT,
+            "work_dropped/~": _TEXT, "work_dropped/*": _COUNT,
             **{k: _COUNT for k in ("solve_failures", "prices_rows")},
             # The accuracy tracker's own sample declarations.
             **{f"accuracy_sample/{k[len('samples/#/'):]}": d
