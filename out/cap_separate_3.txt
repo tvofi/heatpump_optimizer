@@ -1,0 +1,5 @@
+separate 3 zones 300.0 night -8.0 | all day: over 0, top in limit 3.000, hot 5.6 kWh, both>0 in 23 steps, optimal | 00-06: over 0, top in limit 3.000, hot 5.6 kWh, both>0 in 23 steps, optimal | none: over 0, top in limit 5.000, hot 5.6 kWh, both>0 in 24 steps, optimal
+separate 3 zones 300.0 dips 2.0 | all day: over 0, top in limit 2.995, hot 4.7 kWh, both>0 in 24 steps, optimal | 00-06: over 0, top in limit 3.000, hot 4.7 kWh, both>0 in 23 steps, optimal
+separate 3 zones 500.0 night 2.0 | all day: over 0, top in limit 3.000, hot 4.6 kWh, both>0 in 18 steps, optimal | 00-06: over 0, top in limit 2.516, hot 4.6 kWh, both>0 in 19 steps, optimal
+separate 3 zones 500.0 dips -8.0 | all day: over 0, top in limit 3.000, hot 5.4 kWh, both>0 in 20 steps, optimal | 00-06: over 0, top in limit 3.000, hot 5.4 kWh, both>0 in 21 steps, optimal
+RESULT separate steps over 0

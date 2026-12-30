@@ -1,0 +1,5 @@
+tank_in_tank 3 zones 300.0 night -8.0 | all day: over 0, top in limit 3.000, hot 6.5 kWh, both>0 in 32 steps, optimal | 00-06: over 0, top in limit 3.000, hot 6.5 kWh, both>0 in 32 steps, optimal | none: over 0, top in limit 5.000, hot 6.5 kWh, both>0 in 31 steps, optimal
+tank_in_tank 3 zones 300.0 dips 2.0 | all day: over 0, top in limit 2.997, hot 5.4 kWh, both>0 in 32 steps, optimal | 00-06: over 0, top in limit 2.388, hot 5.4 kWh, both>0 in 32 steps, optimal
+tank_in_tank 3 zones 500.0 night 2.0 | all day: over 0, top in limit 3.000, hot 5.8 kWh, both>0 in 28 steps, optimal | 00-06: over 0, top in limit 3.000, hot 5.8 kWh, both>0 in 28 steps, optimal
+tank_in_tank 3 zones 500.0 dips -8.0 | all day: over 0, top in limit 3.000, hot 7.0 kWh, both>0 in 28 steps, optimal | 00-06: over 0, top in limit 3.000, hot 7.0 kWh, both>0 in 28 steps, optimal
+RESULT tank_in_tank steps over 0
