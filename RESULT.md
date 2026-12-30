@@ -16,7 +16,7 @@ node tools/policy/brief_lint.mjs rc=0 (151 s, logs/007.log)
 python3 tests/closure.py no-copies rc=0 (17 s, logs/008.log)
 python3 tests/env_drift.py --claims-only rc=0 (0 s, logs/009.log)
 python3 tests/structure.py rc=1 (68 s, logs/010.log)
-GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/class_ratchet.py: NOT RUN
+GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/class_ratchet.py rc=0 (159 s, logs/011.log)
 self-test launch: NOT RUN
 self-test policy-lint-mutants: NOT RUN
 self-test fragment-check: NOT RUN
