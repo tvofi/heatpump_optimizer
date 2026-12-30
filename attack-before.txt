@@ -1,0 +1,18 @@
+control good: verify-bundle rc=0 changed=['homeassistant'] cooldown_ok=True | automerge refusals=[]
+-- first review's cases
+N3 'ON': ["HA_TYPING_AUTOMERGE is 'ON', not 'on'"] | ' on': ["HA_TYPING_AUTOMERGE is ' on', not 'on'"]
+N4 removed pin: verify-bundle rc=0 changed=['homeassistant'] cooldown_ok=True | automerge refusals=["pin(s) removed from the lock: ['zeroconf']"]
+N4 below: verify-bundle rc=0 changed=['homeassistant'] cooldown_ok=True | automerge refusals=["pin(s) below the target's own requirement (None: unread): ['zeroconf==1.0 < 1.1']"]
+F1 armed+switch off -> land
+-- hidden or replaced content
+A1 option line behind a comment ending in backslash: verify-bundle rc=0 changed=['homeassistant'] cooldown_ok=True | automerge refusals=[]
+A1 control, plain option line: verify-bundle rc=1 changed=['homeassistant'] cooldown_ok=False | automerge refusals=['unhashed or unpinned requirement: --extra-index-url https://evil.invalid/simple', 'pin(s) removed from the lock: None', "pin(s) below the target's own requirement (None: unread): None", 'release-age cooldown not yet satisfied']
+A2 new hash on an unchanged pin: verify-bundle rc=0 changed=['homeassistant'] cooldown_ok=True | automerge refusals=[]
+A3 file added to the release 6 min ago, first file 80 h old: verify-bundle rc=0 changed=['homeassistant'] cooldown_ok=True | automerge refusals=[]
+A4 no hash equals PyPI's digest: verify-bundle rc=0 changed=['homeassistant'] cooldown_ok=True | automerge refusals=[]
+-- target
+A5 older target: check-release ('up-to-date', 'the typing lock pins homeassistant 2026.12.4; the stable image runs 2026.12.1')
+A5 older target: verify-bundle rc=0 changed=['homeassistant'] cooldown_ok=True | automerge refusals=[]
+-- runs that never reach land
+A6 yanked after approval: check-release waiting-pypi  verify-bundle rc 1
+A6 stable rolled back: check-release up-to-date  unread: skip-unread
