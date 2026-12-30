@@ -71,7 +71,7 @@ self-test mutant-driver rc=0 (48 s, logs/062.log)
 self-test handover-prompt rc=0 (0 s, logs/063.log)
 self-test pr-merger rc=0 (44 s, logs/064.log)
 self-test moved-path-reader rc=0 (0 s, logs/065.log)
-self-test plan-page: NOT RUN
+self-test plan-page rc=0 (1 s, logs/066.log)
 self-test open-driver: NOT RUN
 self-test ref-pruner: NOT RUN
 self-test round-closeout: NOT RUN
