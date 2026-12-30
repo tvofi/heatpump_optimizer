@@ -1,0 +1,69 @@
+{
+"plan": [
+"D.plan_age_minutes",
+"D.plan_stale"
+],
+"prices": [
+"R.links.price.last"
+],
+"forecast": [
+"R.links.sun.last",
+"R.links.weather.last"
+],
+"sensors": [
+"H.*.ok"
+],
+"your_choice": [
+"D.away_active",
+"D.current_action",
+"D.system_identification.phase"
+],
+"setup": [
+"R.setup_check.at"
+],
+"notices": [
+"R.notices"
+],
+"versions": [
+"C.card",
+"C.program"
+],
+"run_pump": [
+"C.answers.*"
+],
+"holds": [
+"V.frost_hold.reading_c"
+],
+"pump": [
+"C.mode_live",
+"D.heat_pump_signals.fault",
+"D.heat_pump_signals.online",
+"H.heat_pump_fault_entity.ok",
+"H.heat_pump_online_entity.ok"
+],
+"plan_cold": [
+"D.predictive_info.power_cap_breach_c"
+],
+"obeyed": [
+"V.pump_duty.ledger.steps"
+],
+"other_heat": [
+"D.external_heat.dhw_rise_c_per_h"
+],
+"learned": [
+"D.house_heat_loss_learned",
+"D.insight.model_restart.drift_alarm"
+],
+"plan_dhw": [
+"D.predictive_info.dhw_floor_breach_c"
+],
+"bacteria": [
+"D.dhw_legionella_due_in_hours",
+"D.dhw_legionella_last_confirmed"
+],
+"efficiency": [
+"D.cop_health.watched_buckets",
+"D.measured_cop",
+"D.measured_cop_at"
+]
+}
