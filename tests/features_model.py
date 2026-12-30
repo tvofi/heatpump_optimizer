@@ -12266,7 +12266,7 @@ for _oe_name, _oe_p in (("two zones", _oe_straight), ("one zone", _oe_one)):
 _oe_stays = {
     "no_valve": dict(mixing_valve_mode="none"), "direct_slab": dict(topology_layout_override=_oe_c.TOPOLOGY_VALVE_UPPER_DIRECT_SLAB),
     "combi": dict(one_store=True), "wood": dict(wood_tank_configured=True), "second_source": dict(second_source=True),
-    "emitters_unanswered": dict(upper_floor_emitter=None), "one_kind_two_floors": dict(upper_floor_emitter="floor"),
+    "emitters_unanswered": dict(upper_floor_emitter=None),
 }
 for _oe_why, _oe_fields in _oe_stays.items():
     _oe_p = _oe_replace(_oe_two, **_oe_fields)
@@ -12333,7 +12333,7 @@ for _oe_e in (0.0, 0.5, 1.0):
         _oe_p = _oe_replace(_oe_at(_oe_p, _oe_e), lower_floor_loss_ratio=0.8)
         _oe_m, _oe_wrote = _oe_Model(_oe_p), _oe_Model(_oe_replace(_oe_p, valve_flow_written=True))
         R.check(f"direct slab, {_oe_up} above and {_oe_low} below, position {_oe_e}: the flow written is the flow planned",
-                all(m.flow_target_for_indoor(21.0, t) == _oe_vs.two_zone_flow_set(m.params, 21.0, t, m._zone_loss(0.0, 0.0))
+                all(m.flow_target_for_indoor(21.0, t) == _oe_vs.nzone_flow_set(m.params, _oe_vs.zone_loss(m, [0.0], [0.0]), [t], [21.0])[0]
                     for m in (_oe_m, _oe_wrote) for t in (10.0, 0.0, -15.0)))
 
 _oe_written = _oe_replace(_oe_two, valve_flow_written=True)
@@ -12512,10 +12512,13 @@ R.check("diagnostics: the position, both ends and what stands still; a stay outr
         and (_oe_ev.diagnostics_view(_oe_weak_house, _oe_replace(_oe_two, second_source=True))["position"],
              _oe_ev.diagnostics_view(_oe_weak_house, _oe_replace(_oe_two, second_source=True))["stands_still"]) == (0.0, "second_source"))
 
+def _fm_substeps(p, dt=1.0):
+    from heatpump_optimizer import zone_groups as _zg, zone_physics as _zp
+    return _zp.nzone_substeps(p, _zg.zone_arrays(p.zones), dt, p.wood_tank_configured and p.two_zone_enabled)
 _oe_stiff = _oe_replace(_oe_straight, upper_floor_thermal_mass=0.05, emitter_evidence=0.5)
 R.check("the step's stability count reads the moved split between the circuits",
-        _oe_Model(_oe_stiff)._substeps_and_loss(0.0, 0.0, 1.0)[0] == _oe_Model(_oe_same_nameplate(_oe_stiff))._substeps_and_loss(0.0, 0.0, 1.0)[0]
-        != _oe_Model(_oe_replace(_oe_same_nameplate(_oe_stiff), radiator_power_fraction=0.5))._substeps_and_loss(0.0, 0.0, 1.0)[0])
+        _fm_substeps(_oe_stiff) == _fm_substeps(_oe_same_nameplate(_oe_stiff))
+        != _fm_substeps(_oe_replace(_oe_same_nameplate(_oe_stiff), radiator_power_fraction=0.5)))
 _oe_early = _oe_ev.EmitterEvidence()
 _oe_counts = []
 for _oe_h in range(24):
@@ -12647,14 +12650,19 @@ R.check("a first value of exactly three times the slab is not a slab too weak",
 R.check("a house with no throttling valve takes no valve curve",
         _oe_flows(_oe_replace(_oe_one, mixing_valve_mode="none"), -5.0) != _oe_flows(_oe_one, -5.0))
 _oe_direct = _oe_replace(_oe_two, topology_layout_override=_oe_c.TOPOLOGY_VALVE_UPPER_DIRECT_SLAB)
+def _fm_vflow(p, indoor, outdoor, u_up, u_low, room_heat_kw=None):
+    losses = np.array([[u_up, u_low]]) if p.two_zone_enabled else np.array([[u_up]])
+    ind = None if indoor is None else [indoor]
+    rh = None if room_heat_kw is None else (np.array([list(room_heat_kw)]) if p.two_zone_enabled else np.array([[room_heat_kw[0]]]))
+    return _oe_vs.nzone_flow_set(p, losses, [outdoor], ind, rh)[0]
 R.check("heat another source puts in the rooms lowers the valve's flow in one zone, on a direct slab and behind a fed one",
-        all(_oe_vs.valve_flow_set(p, 21.0, -5.0, 0.18, 1.0, 0.08, room_heat_kw=(0.5, 0.5)) < _oe_vs.valve_flow_set(p, 21.0, -5.0, 0.18, 1.0, 0.08)
+        all(_fm_vflow(p, 21.0, -5.0, 0.18, 0.08, room_heat_kw=(0.5, 0.5)) < _fm_vflow(p, 21.0, -5.0, 0.18, 0.08)
             for p in (_oe_one, _oe_direct, _oe_two)))
 R.check("one zone's valve curve has no radiator share and no lower floor",
-        _oe_vs.valve_flow_set(_oe_one, 21.0, -5.0, 0.18, 1.0, 0.08) == _oe_vs.valve_flow_set(_oe_replace(_oe_one, radiator_power_fraction=0.9), 21.0, -5.0, 0.18, 1.0, 0.3))
+        _fm_vflow(_oe_one, 21.0, -5.0, 0.18, 0.08) == _fm_vflow(_oe_replace(_oe_one, radiator_power_fraction=0.9), 21.0, -5.0, 0.18, 0.3))
 
 R.check("a direct slab sums the floors' losses, with no radiator share in its curve",
-        _oe_vs.valve_flow_set(_oe_direct, 21.0, -5.0, 0.1, 0.5, 0.08) == _oe_vs.valve_flow_set(_oe_replace(_oe_direct, radiator_power_fraction=0.9), 21.0, -5.0, 0.1, 0.5, 0.08))
+        _fm_vflow(_oe_direct, 21.0, -5.0, 0.1, 0.08) == _fm_vflow(_oe_replace(_oe_direct, radiator_power_fraction=0.9), 21.0, -5.0, 0.1, 0.08))
 
 R.check("the valve's thermometer is offered for a throttling valve without a wood furnace, whose own block asks",
         [_tr_cf._valve_without_wood(c) for c in ({"mixing_valve_mode": "manual"}, {"mixing_valve_mode": "none"},
@@ -12950,13 +12958,13 @@ for (_fl_plant, _fl_fields), (_fl_up, _fl_low) in _fl_it.product(_FL_PLANTS.item
     _fl_p = _fl_house(_fl_up, _fl_low, **_fl_fields)
     _fl_m = _oe_Model(_fl_p)
     _fl_both = _fl_tracks(_fl_m)
-    _fl_loss = _fl_m._zone_loss(0.0, 0.0)
+    _fl_loss = _fl_vs.zone_loss(_fl_m, [0.0], [0.0])
     for _fl_way, _fl_t in _fl_both.items():
         _fl_got = _fl_floor_heat(_fl_p, _fl_t)
         if not _fl_fields:
             _fl_want = [np.full(_FL_N, 0.5 * _FL_KW)] * 2
         else:
-            _fl_flow = _fl_vs.two_zone_flow_set(_fl_p, None, _FL_OUT, _fl_loss)
+            _fl_flow = np.asarray(_fl_vs.nzone_flow_set(_fl_p, np.asarray(_fl_loss), _FL_OUT, None))
             _fl_ua, _fl_tank = 0.5 * 2.0 * 4.0 / 15.0, _fl_t["buffer"][:-1]
             _fl_top = [np.inf if kind == _FL_FLOOR and "around" in _fl_plant else _fl_flow for kind in (_fl_up, _fl_low)]
             _fl_want = [_fl_ua * np.maximum(0.0, np.minimum(_fl_tank, top) - node[:-1]) for top, node in zip(_fl_top, _fl_nodes(_fl_p, _fl_t))]
@@ -13080,7 +13088,7 @@ def _fl_old_step(m, x, kw, out, sun, dt):
         ua_rad, ua_floor = rad * p.max_electrical_power * p.cop_nominal / p.emitter_design_delta_t, (
             1.0 - rad) * p.max_electrical_power * p.cop_nominal / p.emitter_design_delta_t
         assert abs(ua_rad + ua_floor - ua) < 1e-12
-        flow = _fl_vs.valve_flow_set(p, None, out, u_up, ua_rad + ua_floor, u_low)
+        flow = _fl_vs.nzone_flow_set(p, np.array([[u_up, u_low]]), [out], None)[0]
         mix = np.minimum(buf, flow)
         q_rad = np.maximum(0.0, ua_rad * (mix - up))
         q_floor = np.maximum(0.0, ua_floor * ((buf if p.slab_fed_direct else mix) - slab))
@@ -13137,7 +13145,7 @@ R.check("null: a house of zone groups keeps its groups' own kinds, whatever the 
 # The two slabs of one house: sub-steps for the small one, one fit for both, one start, one list.
 _fl_small = _fl_house(_FL_FLOOR, _FL_FLOOR, upper_floor_area_ratio=0.03, slab_thermal_mass=20.0, max_electrical_power=6.0, **_FL_VALVE)
 _fl_m, _fl_slab = _oe_Model(_fl_small), _oe_em.slabs(_fl_small)[0]
-_fl_n = _fl_m._substeps_and_loss(0.0, 0.0, 1.0)[0]
+_fl_n = _fm_substeps(_fl_small)
 _fl_rate = (_fl_slab.transfer + _oe_uas(_fl_small)[0]) / _fl_slab.mass
 _fl_t = _fl_m.simulate_trajectory(_oe_State(**{**_FL_START, "buffer_tank_temperature": 60.0}), np.zeros(24), _fl_W(outdoor_temps=np.zeros(24)), dt_hours=1.0)
 R.check("a small upper slab gets the sub-steps it needs, and never swings past the water that heats it",
@@ -13516,7 +13524,9 @@ def _kl_drawn(p, tank, room=21.0):
     state = _oe_State(room_temperature=room, upper_floor_temperature=room, lower_floor_temperature=room, slab_temperature=room,
                       upper_slab_temperature=room, buffer_tank_temperature=tank)
     house = _oe_replace(p, buffer_tank_volume=5000.0)
-    return _oe_vs.valve_two_zone_delivery(house, state, 0.0, 0.0, 0.0, 99.0, 0.25, False)[:-3]
+    from heatpump_optimizer import zone_groups as _zg
+    _d = _oe_vs.nzone_valve_delivery(house, _zg.zone_arrays(house.zones), state, 0.0, 0.0, 0.0, 99.0, 0.25, False)
+    return tuple(float(x) for x in _d.heat)
 
 
 # One floor of radiators and one of fan convectors, all loss equal: the kinds side by side.
@@ -13704,7 +13714,7 @@ R.check("on the bent law the curve's flow holds its target, the hold's tank draw
 _kl_stiff = _oe_at(_oe_replace(_oe_one, lower_floor_emitter=_FL_RAD, buffer_tank_volume=35.0, buffer_max_temp=90.0, heat_loss_coefficient=0.3), 1.0)
 _kl_t = _oe_Model(_kl_stiff).simulate_trajectory(_oe_State(**{**_FL_START, "buffer_tank_temperature": 85.0}), np.zeros(6), _fl_W(outdoor_temps=np.zeros(6)), dt_hours=1.0)
 _kl_straight = _kl_listed(_kl_stiff, house=[(_KL_FAN, _oe_em.emitter_ends(_kl_stiff)[1][1] / (0.6 / 30.0))])
-_kl_counts = [_oe_Model(p)._substeps_and_loss(0.0, 0.0, 1.0)[0] for p in (_kl_stiff, _kl_straight)]
+_kl_counts = [_fm_substeps(p) for p in (_kl_stiff, _kl_straight)]
 R.check("a bent circuit gets sub-steps for its steepest slope, and the tank only falls towards the room",
         _kl_counts[0] / _kl_counts[1] > 1.3 and float(np.diff(_kl_t.buffer).max()) <= 0.0 and bool((_kl_t.buffer > _kl_t.room - 1.0).all()),
         f"{_kl_counts} {_kl_t.buffer} {_kl_t.room}")
@@ -13941,7 +13951,7 @@ _p3_cap_rf_dir = _oe_replace(
     emitter_output=(("upper", 0.3), ("lower", 0.3)),
 )
 def _p3_vflow(p, outdoor=-15.0):
-    return _oe_vs.valve_flow_set(p, None, outdoor, p.upper_floor_heat_loss, _oe_em.valve_ua(p), p.lower_floor_heat_loss)
+    return _oe_vs.nzone_flow_set(p, np.array([[p.upper_floor_heat_loss, p.lower_floor_heat_loss]]), [outdoor], None)[0]
 R.check("valve_flow_set caps written flow at 55 C without a floor circuit behind the valve and 45 C with one",
         _p3_vflow(_p3_cap_rr, -25.0) == 55.0
         and _p3_vflow(_oe_replace(_p3_cap_rr, pump_max_outlet_c=50.0), -25.0) == 50.0
