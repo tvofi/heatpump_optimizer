@@ -13,3 +13,4 @@
 1798636037 HB waits for done-ciproxy-g2g1-897ad684-gate1
 1798636314 HB alive
 1798636317 HB waits for done-ciproxy-g2g1-897ad684-gate1
+1798636469 CKPT DONE: whole.py run ended VERDICT: FAIL at head 897ad684 (13 of 14 plan lines rc=0; tests/card_drift.mjs rc=1: FAIL: plan payload /tmp/plandata-456ec4289a59.json not found -- run tests/plan_view.py first). RESULT.md published to ciproxy/ciproxy-g2g1-897ad684-gate1, it holds one box /tmp path, not scrubbed. snapshot 94dc639aed13
