@@ -1,0 +1,68 @@
+== base
+radiators  0.15 long store cycle    0.150    +0.0% n= 166 d=[6] None            dis= 166.0h first=117.5 days=[0.15, 0.15, 0.15, 0.
+radiators  0.15 ideal               0.150    +0.0% n= 332 d=[13] None            dis=   0.0h first=None days=[0.151, 0.151, 0.15, 
+radiators   0.3 long store cycle    0.300    -0.1% n= 325 d=[13] None            dis=  10.0h first=79.25 days=[0.302, 0.301, 0.3, 
+radiators   0.3 ideal               0.300    +0.0% n= 335 d=[13] None            dis=   0.0h first=None days=[0.303, 0.301, 0.301,
+radiators   1.0 long store cycle    0.998    -0.2% n= 335 d=[13] None            dis=   0.0h first=None days=[0.995, 0.997, 0.998,
+radiators   1.0 ideal               1.000    -0.0% n= 335 d=[13] None            dis=   0.0h first=None days=[0.999, 0.999, 0.999,
+radiators   2.0 long store cycle    1.992    -0.4% n= 335 d=[13] None            dis=   0.0h first=None days=[1.91, 1.954, 1.969, 
+radiators   2.0 ideal               1.993    -0.3% n= 335 d=[13] None            dis=   0.0h first=None days=[1.911, 1.955, 1.97, 
+floor      0.15 long store cycle    0.150    -0.1% n= 274 d=[11] None            dis=  61.0h first=34.25 days=[0.15, 0.15, 0.15, 0
+floor      0.15 ideal               0.150    -0.0% n= 335 d=[13] None            dis=   0.0h first=None days=[0.15, 0.15, 0.15, 0.
+floor       0.3 long store cycle    0.300    -0.1% n= 335 d=[13] None            dis=   0.0h first=None days=[0.298, 0.3, 0.299, 0
+floor       0.3 ideal               0.300    -0.0% n= 335 d=[13] None            dis=   0.0h first=None days=[0.298, 0.299, 0.3, 0
+floor       1.0 long store cycle    0.998    -0.2% n= 335 d=[13] None            dis=   0.0h first=None days=[0.965, 0.983, 0.989,
+floor       1.0 ideal               0.998    -0.2% n= 335 d=[13] None            dis=   0.0h first=None days=[0.965, 0.983, 0.989,
+floor       2.0 long store cycle    1.985    -0.7% n= 335 d=[13] None            dis=   0.0h first=None days=[1.794, 1.89, 1.926, 
+floor       2.0 ideal               1.985    -0.7% n= 335 d=[13] None            dis=   0.0h first=None days=[1.794, 1.89, 1.926, 
+== head
+radiators  0.15 long store cycle    0.150    -0.0% n= 332 d=[13] None            dis=   0.0h first=None days=[0.15, 0.15, 0.15, 0.
+radiators  0.15 ideal               0.150    +0.0% n= 332 d=[13] None            dis=   0.0h first=None days=[0.151, 0.151, 0.15, 
+radiators   0.3 long store cycle    0.300    -0.1% n= 335 d=[13] None            dis=   0.0h first=None days=[0.302, 0.301, 0.3, 0
+radiators   0.3 ideal               0.300    +0.0% n= 335 d=[13] None            dis=   0.0h first=None days=[0.303, 0.301, 0.301,
+radiators   1.0 long store cycle    0.998    -0.2% n= 335 d=[13] None            dis=   0.0h first=None days=[0.995, 0.997, 0.998,
+radiators   1.0 ideal               1.000    -0.0% n= 335 d=[13] None            dis=   0.0h first=None days=[0.999, 0.999, 0.999,
+radiators   2.0 long store cycle    1.992    -0.4% n= 335 d=[13] None            dis=   0.0h first=None days=[1.91, 1.954, 1.969, 
+radiators   2.0 ideal               1.993    -0.3% n= 335 d=[13] None            dis=   0.0h first=None days=[1.911, 1.955, 1.97, 
+floor      0.15 long store cycle    0.150    -0.0% n= 335 d=[13] None            dis=   0.0h first=None days=[0.15, 0.15, 0.15, 0.
+floor      0.15 ideal               0.150    -0.0% n= 335 d=[13] None            dis=   0.0h first=None days=[0.15, 0.15, 0.15, 0.
+floor       0.3 long store cycle    0.300    -0.1% n= 335 d=[13] None            dis=   0.0h first=None days=[0.298, 0.3, 0.299, 0
+floor       0.3 ideal               0.300    -0.0% n= 335 d=[13] None            dis=   0.0h first=None days=[0.298, 0.299, 0.3, 0
+floor       1.0 long store cycle    0.998    -0.2% n= 335 d=[13] None            dis=   0.0h first=None days=[0.965, 0.983, 0.989,
+floor       1.0 ideal               0.998    -0.2% n= 335 d=[13] None            dis=   0.0h first=None days=[0.965, 0.983, 0.989,
+floor       2.0 long store cycle    1.985    -0.7% n= 335 d=[13] None            dis=   0.0h first=None days=[1.794, 1.89, 1.926, 
+floor       2.0 ideal               1.985    -0.7% n= 335 d=[13] None            dis=   0.0h first=None days=[1.794, 1.89, 1.926, 
+== mut1
+radiators  0.15 long store cycle    0.150    -0.0% n= 332 d=[13] None            dis=   0.0h first=None days=[0.15, 0.15, 0.15, 0.
+radiators  0.15 ideal               0.150    +0.0% n= 332 d=[13] None            dis=   0.0h first=None days=[0.151, 0.151, 0.15, 
+radiators   0.3 long store cycle    0.300    -0.1% n= 335 d=[13] None            dis=   0.0h first=None days=[0.302, 0.301, 0.3, 0
+radiators   0.3 ideal               0.300    +0.0% n= 335 d=[13] None            dis=   0.0h first=None days=[0.303, 0.301, 0.301,
+radiators   1.0 long store cycle    0.998    -0.2% n= 335 d=[13] None            dis=   0.0h first=None days=[0.995, 0.997, 0.998,
+radiators   1.0 ideal               1.000    -0.0% n= 335 d=[13] None            dis=   0.0h first=None days=[0.999, 0.999, 0.999,
+radiators   2.0 long store cycle    1.992    -0.4% n= 335 d=[13] None            dis=   0.0h first=None days=[1.91, 1.954, 1.969, 
+radiators   2.0 ideal               1.993    -0.3% n= 335 d=[13] None            dis=   0.0h first=None days=[1.911, 1.955, 1.97, 
+floor      0.15 long store cycle    0.150    -0.0% n= 335 d=[13] None            dis=   0.0h first=None days=[0.15, 0.15, 0.15, 0.
+floor      0.15 ideal               0.150    -0.0% n= 335 d=[13] None            dis=   0.0h first=None days=[0.15, 0.15, 0.15, 0.
+floor       0.3 long store cycle    0.300    -0.1% n= 335 d=[13] None            dis=   0.0h first=None days=[0.298, 0.3, 0.299, 0
+floor       0.3 ideal               0.300    -0.0% n= 335 d=[13] None            dis=   0.0h first=None days=[0.298, 0.299, 0.3, 0
+floor       1.0 long store cycle    0.998    -0.2% n= 335 d=[13] None            dis=   0.0h first=None days=[0.965, 0.983, 0.989,
+floor       1.0 ideal               0.998    -0.2% n= 335 d=[13] None            dis=   0.0h first=None days=[0.965, 0.983, 0.989,
+floor       2.0 long store cycle    1.985    -0.7% n= 335 d=[13] None            dis=   0.0h first=None days=[1.794, 1.89, 1.926, 
+floor       2.0 ideal               1.985    -0.7% n= 335 d=[13] None            dis=   0.0h first=None days=[1.794, 1.89, 1.926, 
+== mut2
+radiators  0.15 long store cycle    0.150    -0.0% n= 332 d=[13] None            dis=   0.0h first=None days=[0.15, 0.15, 0.15, 0.
+radiators  0.15 ideal               0.150    +0.0% n= 332 d=[13] None            dis=   0.0h first=None days=[0.151, 0.151, 0.15, 
+radiators   0.3 long store cycle    0.300    -0.1% n= 335 d=[13] None            dis=   0.0h first=None days=[0.302, 0.301, 0.3, 0
+radiators   0.3 ideal               0.300    +0.0% n= 335 d=[13] None            dis=   0.0h first=None days=[0.303, 0.301, 0.301,
+radiators   1.0 long store cycle    0.998    -0.2% n= 335 d=[13] None            dis=   0.0h first=None days=[0.995, 0.997, 0.998,
+radiators   1.0 ideal               1.000    -0.0% n= 335 d=[13] None            dis=   0.0h first=None days=[0.999, 0.999, 0.999,
+radiators   2.0 long store cycle    1.992    -0.4% n= 335 d=[13] None            dis=   0.0h first=None days=[1.91, 1.954, 1.969, 
+radiators   2.0 ideal               1.993    -0.3% n= 335 d=[13] None            dis=   0.0h first=None days=[1.911, 1.955, 1.97, 
+floor      0.15 long store cycle    0.150    -0.0% n= 335 d=[13] None            dis=   0.0h first=None days=[0.15, 0.15, 0.15, 0.
+floor      0.15 ideal               0.150    -0.0% n= 335 d=[13] None            dis=   0.0h first=None days=[0.15, 0.15, 0.15, 0.
+floor       0.3 long store cycle    0.300    -0.1% n= 335 d=[13] None            dis=   0.0h first=None days=[0.298, 0.3, 0.299, 0
+floor       0.3 ideal               0.300    -0.0% n= 335 d=[13] None            dis=   0.0h first=None days=[0.298, 0.299, 0.3, 0
+floor       1.0 long store cycle    0.998    -0.2% n= 335 d=[13] None            dis=   0.0h first=None days=[0.965, 0.983, 0.989,
+floor       1.0 ideal               0.998    -0.2% n= 335 d=[13] None            dis=   0.0h first=None days=[0.965, 0.983, 0.989,
+floor       2.0 long store cycle    1.985    -0.7% n= 335 d=[13] None            dis=   0.0h first=None days=[1.794, 1.89, 1.926, 
+floor       2.0 ideal               1.985    -0.7% n= 335 d=[13] None            dis=   0.0h first=None days=[1.794, 1.89, 1.926, 

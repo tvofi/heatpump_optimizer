@@ -44,3 +44,6 @@ head worker_deadlines rc=0 1s
 head features_model rc=1 377s
 head card rc=0 221s
 base features_model rc=1 352s
+mut3 debug_collect rc=0 2s
+mut2 pins rc=0 15s
+head debug_collect rc=0 3s

@@ -3,12 +3,28 @@ MUTANT killed_key_off | tests/guard_pins.py | rc=1 | failing=1 | ['FAIL r12-late
 MUTANT broken_plain_timeout | tests/guard_pins.py | rc=1 | failing=1 | ['FAIL r12-late-5021-1 OOM SIGKILL reports process_worker_killed in 6 languages']
 MUTANT diag_row_gone | tests/guard_pins.py | rc=1 | failing=1 | ['FAIL r12-late-5021-3 work_budget work_spent work_dropped in diagnostics and debugger']
 MUTANT schema_dropped_gone | tests/guard_pins.py | rc=0 | failing=0 | []
+MUTANT schema_dropped_gone | tests/finite_boundary.py | rc=0 | failing=0 | []
+MUTANT nz_second_source | tests/guard_pins.py | rc=1 | failing=1 | ['FAIL r12-late-5016-4 emitter diagnostics name stay reason and never report learned when unused']
+Traceback (most recent call last):
+  File "<scratch>/mutate.py", line 29, in <module>
+    assert not a or src.count(a)==1,(n,src.count(a))
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ('residuals_kept', 2)
 MUTANT debug_dropped_gone | tests/guard_pins.py | rc=1 | failing=1 | ['FAIL r12-late-5021-3 work_budget work_spent work_dropped in diagnostics and debugger']
 MUTANT gate_not_recorded | tests/guard_pins.py | rc=1 | failing=1 | ['FAIL r12-late-5021-3 work_budget work_spent work_dropped in diagnostics and debugger']
 MUTANT schema_budget_gone | tests/guard_pins.py | rc=0 | failing=0 | []
+MUTANT schema_budget_gone | tests/finite_boundary.py | rc=0 | failing=0 | []
+MUTANT sv_key_gone | tests/guard_pins.py | rc=1 | failing=1 | ['FAIL r12-late-5019-1+4 topology t() keys complete in all tables and wood caption names heating circuits']
+MUTANT unmetered_off_counts | tests/guard_pins.py | rc=1 | failing=2 | ['FAIL r12-late-5016-3a emitter learner refuses unconfirmed pump-off and names no_pump_heat', 'FAIL r12-late-5016-3b ThermalLearning requires meter or running signal for pump-off']
+MUTANT flow_ignored | tests/guard_pins.py | rc=1 | failing=2 | ['FAIL r12-late-5016-1a valve shift stops on standing pump or zero house flow, keeps shift running', 'FAIL r12-late-5016-5 _read_zone_vectors checks house flow meter']
+MUTANT residuals_always_cleared | tests/guard_pins.py | rc=1 | failing=1 | ['FAIL r12-late-5016-6 states_disagree clears unconverged leftovers, keeps true disagreement']
 MUTANT unknown_running_is_off | tests/guard_pins.py | rc=1 | failing=1 | ['FAIL r12-late-5016-3b ThermalLearning requires meter or running signal for pump-off']
 MUTANT running_never_kept | tests/guard_pins.py | rc=1 | failing=1 | ['FAIL r12-late-5016-3b ThermalLearning requires meter or running signal for pump-off']
 MUTANT stay_not_named | tests/guard_pins.py | rc=1 | failing=1 | ['FAIL r12-late-5016-4 emitter diagnostics name stay reason and never report learned when unused']
 MUTANT card_admin_gate_off | tests/card.mjs | rc=1 | failing=1 | ['FAIL: plan payload <tmp>/plandata-0c58701eb7bb.json not found — run tests/plan_view.py first']
 MUTANT card_caption_old | tests/card.mjs | rc=1 | failing=1 | ['FAIL: plan payload <tmp>/plandata-0c58701eb7bb.json not found — run tests/plan_view.py first']
 MUTANT card_caption_sv_old | tests/card.mjs | rc=1 | failing=1 | ['FAIL: plan payload <tmp>/plandata-0c58701eb7bb.json not found — run tests/plan_view.py first']
+MUTANT card_admin_gate_off | tests/card.mjs | rc=1 | failing=1 | ['FAIL  UX-HEALTH G: non-admin diagnostics click opens entry page even when auth/sign_path would sign (401)']
+MUTANT card_caption_old | tests/card.mjs | rc=1 | failing=1 | ['FAIL  the wood box admits the single-tank abstraction']
+MUTANT card_caption_sv_old | tests/card.mjs | rc=0 | failing=0 | []
+MUTANT residuals_kept | tests/guard_pins.py | rc=0 | failing=0 | []

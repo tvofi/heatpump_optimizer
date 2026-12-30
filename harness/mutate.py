@@ -17,7 +17,7 @@ M={
 "stay_not_named":("emitter_learning.py",'"stands_still": stay or lr.reason','"stands_still": lr.reason'),
 "nz_second_source":("emitter_learning.py",'return "second_source" if p.second_source else None','return None'),
 "flow_ignored":("emitters.py","return bool(flow.ok and val is not None and val < LOOP_MIN_FLOW_KG_S)","return False"),
-"residuals_kept":("emitter_learning.py","            self.on_residuals.clear()\n            self.off_residuals.clear()\n","            pass\n"),
+"residuals_kept":("emitter_learning.py","maximum(prev_scales, 1e-6)):\n            self.on_residuals.clear()\n            self.off_residuals.clear()\n","maximum(prev_scales, 1e-6)):\n            pass\n"),
 "residuals_always_cleared":("emitter_learning.py","> 0.15 * np.maximum(prev_scales, 1e-6)","> 0.001 * np.maximum(prev_scales, 1e-6)"),
 "card_admin_gate_off":(C,"if (endpoint && !(hass && hass.user && hass.user.is_admin === false)) {","if (endpoint) {"),
 "card_caption_old":(C,"(with a valve) or the heating circuits (without one)","(with a valve) or slab (without one)"),

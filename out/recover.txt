@@ -1,0 +1,3 @@
+UPGRADED floor house, true 0.3, stored 0.1 | running signal | after 60 days learned 0.12 windows 480 reason None
+UPGRADED floor house, true 0.3, stored 0.1 | no meter, no running signal | after 60 days learned 0.1 windows 120 reason None
+UPGRADED floor house, true 0.3, stored 0.1 | running signal | after 150 days learned 0.172 windows 1020 reason None
