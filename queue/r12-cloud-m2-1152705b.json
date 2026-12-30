@@ -1,0 +1,14 @@
+{
+  "id": "r12-cloud-m2-1152705b",
+  "role": "fixer",
+  "model": "inherit",
+  "topic": "r12-cloud-m2-1152705b",
+  "pr": null,
+  "head": "e6494df9f1ae41f006d10eac922fbf4f9bd0d47b",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/r12-cloud-m2-1152705b.md",
+  "return_refs": [
+    "refs/heads/handoff-wip/r12-cloud-m2-1152705b"
+  ],
+  "created_at": "2026-12-30T16:57:03Z"
+}
