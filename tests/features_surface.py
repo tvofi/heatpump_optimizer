@@ -14217,6 +14217,62 @@ R.check("a structured zones value that is no list is passed on as it is",
         _ze_as._item_from_structured({"key": "k", "value_zones": "ab"})["value"] == "ab")
 
 
+# R12-NZONE-CONFIG-FLOW (carry 6, judge b752a0e03207): groups saved by the flow
+# run through the coordinator to one published plan and one written cycle.
+async def _ze_flow_to_cycle():
+    from harness import FakeHass as _ZeHass, seed_prices as _ze_seed_prices
+    from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as _ZeCoord
+    from homeassistant.util import dt as _ze_dt
+
+    hass = _ZeHass()
+    _ze_seed_prices(hass)
+    hass.states.async_set("sensor.in", "21.0", {"unit_of_measurement": "°C"})
+    hass.states.async_set("sensor.r1", "21.0", {"unit_of_measurement": "°C"})
+    hass.states.async_set("sensor.r2", "20.5", {"unit_of_measurement": "°C"})
+    hass.states.async_set("sensor.out", "2.0", {"unit_of_measurement": "°C"})
+    hass.states.async_set("weather.home", "cloudy", {"temperature": 2.0})
+    hass.states.async_set("number.setpoint", "21.0", {"min": 15.0, "max": 26.0, "step": 0.5})
+    base = {
+        "tibber_token": "x", "weather_entity": "weather.home",
+        _ze_c.CONF_INDOOR_TEMP_ENTITY: "sensor.in",
+        _ze_c.CONF_OUTDOOR_TEMP_ENTITY: "sensor.out",
+        _ze_c.CONF_ROOM_TEMPERATURE_ENTITIES: ["sensor.r1", "sensor.r2"],
+        _ze_c.CONF_SPACE_SETPOINT_ENTITY: "number.setpoint",
+    }
+    opt, entry = _ze_options(base)
+    await opt.async_step_zone_groups()
+    await opt.async_step_zone_groups({_ze_zf.FIELD_PICK: _ze_zf.PICK_ADD})
+    await opt.async_step_zone_group({
+        _ze_zf.FIELD_LABEL: "Upstairs", _ze_zf.FIELD_ROOMS: ["sensor.r1"],
+        _ze_zf.FIELD_EMITTER: "direct", _ze_zf.FIELD_AREA: 60.0, _ze_zf.FIELD_LOSS: 1.0,
+        _ze_zf.FIELD_DAY: 21.0, _ze_zf.FIELD_NIGHT: 19.5,
+    })
+    await opt.async_step_zone_groups({_ze_zf.FIELD_PICK: _ze_zf.PICK_ADD})
+    await opt.async_step_zone_group({
+        _ze_zf.FIELD_LABEL: "Downstairs", _ze_zf.FIELD_ROOMS: ["sensor.r2"],
+        _ze_zf.FIELD_EMITTER: "slab", _ze_zf.FIELD_AREA: 80.0, _ze_zf.FIELD_LOSS: 1.0,
+        _ze_zf.FIELD_DAY: 21.0, _ze_zf.FIELD_NIGHT: 20.0,
+    })
+    saved = await opt.async_step_zone_groups({_ze_zf.FIELD_PICK: _ze_zf.PICK_SAVE, _ze_c.CONF_AFTER_SAVE: _ze_cf.AFTER_SAVE_CLOSE})
+    groups = (entry.options or {}).get(_ze_c.CONF_ZONE_GROUPS) or []
+    coord = _ZeCoord(hass, entry)
+    coord._last_weather = {"outdoor_temp": 2.0, "wind_speed": 1.0, "precipitation": 0.0, "solar_radiation": 0.0}
+    coord._forecast_cache = [
+        {"datetime": (_ze_dt.now() + _ze_dt.timedelta(hours=h)).isoformat(), "temperature": 2.0, "wind_speed": 1.0, "precipitation": 0.0}
+        for h in range(25)
+    ]
+    await coord.async_refresh()
+    plan = coord._optimization_result
+    writes = [c for c in hass.services.calls if c[0] == "number" and c[1] == "set_value"]
+    return saved.get("type") == "create_entry", len(groups), plan is not None and len(plan.power_schedule) > 0, len(writes)
+
+_ze_e2e_ok, _ze_e2e_n, _ze_e2e_plan, _ze_e2e_writes = _ze_aio.run(_ze_flow_to_cycle())
+R.check(
+    "R12-NZONE-CONFIG-FLOW (b752a0e03207): zone groups saved by zone_flow run through the coordinator to one published plan and one written cycle",
+    _ze_e2e_ok and _ze_e2e_n == 2 and _ze_e2e_plan and _ze_e2e_writes >= 1,
+    f"saved={_ze_e2e_ok} groups={_ze_e2e_n} plan={_ze_e2e_plan} writes={_ze_e2e_writes}",
+)
+
 import heatpump_optimizer.entry_config as _ze_ec  # noqa: E402
 
 # A room source reads the zone name "both" as every zone, so no group may answer to it.

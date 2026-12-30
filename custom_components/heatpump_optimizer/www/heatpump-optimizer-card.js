@@ -974,6 +974,7 @@ const STRINGS = {
     "setup.page_entities_pump": "Heat pump telemetry",
     "setup.page_building": "Heating system and heat storage",
     "setup.page_hot_water_tank": "Hot water tank and inlet",
+    "setup.page_zone_groups": "Zone groups",
 
     // entity picker
     "setup.picker_aria": "Entity for {slot}",
@@ -2119,6 +2120,7 @@ const STRINGS = {
     "setup.page_entities_pump": "Värmepumps telemetri",
     "setup.page_building": "Värmesystem och värmelagring",
     "setup.page_hot_water_tank": "Varmvattentank och inlopp",
+    "setup.page_zone_groups": "Zongrupper",
 
     "setup.picker_aria": "Entitet för {slot}",
     "setup.picker_none": "(inte konfigurerad)",
@@ -3136,6 +3138,7 @@ const STRINGS = {
     "setup.page_entities_pump": "Wärmepumpen-Telemetrie",
     "setup.page_building": "Heizsystem und Wärmespeicher",
     "setup.page_hot_water_tank": "Warmwasserspeicher und Zulauf",
+    "setup.page_zone_groups": "Zonengruppen",
     "setup.picker_aria": "Entität für {slot}",
     "setup.picker_none": "(nicht konfiguriert)",
     "setup.assign": "Zuweisen",
@@ -4085,6 +4088,7 @@ const STRINGS = {
     "setup.page_entities_pump": "Lämpöpumpun telemetria",
     "setup.page_building": "Lämmitysjärjestelmä ja lämmönvarastointi",
     "setup.page_hot_water_tank": "Käyttövesivaraaja ja sisääntulo",
+    "setup.page_zone_groups": "Vyöhykeryhmät",
     "setup.picker_aria": "Entiteetti: {slot}",
     "setup.picker_none": "(ei määritetty)",
     "setup.assign": "Liitä",
@@ -5034,6 +5038,7 @@ const STRINGS = {
     "setup.page_entities_pump": "Varmepumpetelemetri",
     "setup.page_building": "Varmesystem og varmelager",
     "setup.page_hot_water_tank": "Varmtvannsbereder og tilløp",
+    "setup.page_zone_groups": "Sonegrupper",
     "setup.picker_aria": "Entitet for {slot}",
     "setup.picker_none": "(ikke konfigurert)",
     "setup.assign": "Tildel",
@@ -5983,6 +5988,7 @@ const STRINGS = {
     "setup.page_entities_pump": "Varmepumpetelemetri",
     "setup.page_building": "Varmesystem og varmelager",
     "setup.page_hot_water_tank": "Varmtvandsbeholder og indløb",
+    "setup.page_zone_groups": "Zonegrupper",
     "setup.picker_aria": "Entitet til {slot}",
     "setup.picker_none": "(ikke konfigureret)",
     "setup.assign": "Tildel",
@@ -8597,7 +8603,7 @@ function setupSvgHtml(topo, ctx) {
     // for (one the backend added ahead of it) names the place instead: a
     // button that cannot say which step it opens says what it is for,
     // rather than "undefined".
-    const page = SETUP_CONFIGURE_PAGE[b.place];
+    const page = SETUP_CONFIGURE_PAGE[b.place] || (b.place.startsWith(ZONE_PLACE) ? "setup.page_zone_groups" : null);
     b.cfgPage = page ? L(page) : placeLabel(b.place, topo);
     const cfgW = inner - 2 * SETUP_CHIP_PAD;
     b.cfgLines = wrapText(b.cfgPage, cfgW, cfgW, 3, 12);

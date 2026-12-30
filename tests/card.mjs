@@ -16986,6 +16986,25 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
     JSON.stringify({ paths: srcPaths.length, dChips }));
 }
 
+// --- R12-NZONE-CONFIG-FLOW (39839af6): zone group box Configure button names Zone groups ---
+{
+  const gTopo = {
+    layout: "no_valve",
+    groups: [{ place: "zone_up", label: "Upstairs", row: {} }, { place: "zone_down", label: "Downstairs", row: {} }],
+    zone_emitters: { zone_up: "radiator", zone_down: "slab" },
+    zone_labels: { zone_up: "Upstairs", zone_down: "Downstairs" },
+    slots: [
+      { key: "outdoor_temp_entity", place: "outdoor", entity_id: "sensor.out" },
+      { key: "indoor_temp_entity", place: "zone_up", entity_id: "sensor.up" },
+    ],
+    edges: [["heat_pump", "zone_up"], ["heat_pump", "zone_down"]],
+  };
+  const drawn = fn("setupSvgHtml")(gTopo, {});
+  check("zone group box Configure button names Zone groups (39839af6)",
+    Boolean(drawn && drawn.html && drawn.html.includes("Zone groups")),
+    String(drawn && drawn.html && drawn.html.slice(0, 200)));
+}
+
 // --- AI setup assistant section on Setup tab (R11-AI-SETUP-ASSISTANT-P2) ---
 {
   const st = mkStates(DEFAULT_SPACE, DEFAULT_DHW, true);

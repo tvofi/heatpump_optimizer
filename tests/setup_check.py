@@ -1147,9 +1147,55 @@ async def _check_inputs_earned() -> None:
     R.check("_tank_hours includes the exact since boundary instant", th is not None and th.tolist() == [True], str(th))
 
 
+def first_setup_11_answers_matrix() -> None:
+    """R12-OWNER-ASSISTANT-GUIDE (C1, tvofi 2026-12-26): every one of the 11 first-setup
+    answers has either a deterministic check (fires on wrong / proposes on sensor, silent on
+    right) or explicit help text across all 6 languages where it cannot be known."""
+    from heatpump_optimizer import quick_setup as qs
+
+    R.section("R12-OWNER-ASSISTANT-GUIDE (C1): 11 first-setup answers simple checks + null controls")
+    R.check("11-answers null: no sensors proposes nothing", qs.proposed_answers({}) == {})
+    for field, key, ent in (
+        (qs.FIELD_TWO_ZONE, C.CONF_LOWER_FLOOR_TEMP_ENTITY, "sensor.lower"),
+        (qs.FIELD_BUFFER_TANK, C.CONF_BUFFER_TANK_TEMP_ENTITY, "sensor.buf"),
+        (qs.FIELD_DHW_TANK, C.CONF_DHW_TEMP_ENTITY, "sensor.dhw"),
+        (qs.FIELD_WOOD_FURNACE, C.CONF_WOOD_TANK_TOP_ENTITY, "sensor.wood_top"),
+        (qs.FIELD_WOOD_BUFFER_TANK, C.CONF_WOOD_TANK_TOP_ENTITY, "sensor.wood_top"),
+    ):
+        got = qs.proposed_answers({key: ent})
+        R.check(f"11-answers form proposal: {field} fires when {key} is chosen", got.get(field) == ent, str(got))
+
+    R.check("11-answers building (structure/era/foundation/area): fires on 0.25x learned ratio",
+            _building(0.25).state == sc.QUESTION)
+    R.check("11-answers building (structure/era/foundation/area): silent on right 1.0x ratio",
+            _building(1.0).state == sc.FITS)
+
+    n = 120
+    ev_bad = sc.Evidence(
+        c={"indoor": np.full(n, 21.0), "loop_return": np.full(n, 38.0)},
+        entity={"indoor": "sensor.in", "loop_return": "sensor.loop"},
+        running=np.ones(n, bool),
+        floor_loop=True,
+    )
+    ev_ok = replace(ev_bad, floor_loop=False)
+    R.check("11-answers lower_floor_emitter: loop_level fires on 38 C loop answered as floor",
+            any(v.rule == "loop_level" and v.state == sc.QUESTION for v in sc.review(ev_bad)))
+    R.check("11-answers lower_floor_emitter: loop_level silent on 38 C loop answered as radiator",
+            all(v.state != sc.QUESTION for v in sc.review(ev_ok) if v.rule == "loop_level"))
+
+    trans_dir = Path(__file__).resolve().parents[1] / "custom_components" / "heatpump_optimizer" / "translations"
+    missing_help = []
+    for lp in sorted(trans_dir.glob("*.json")):
+        doc = json.loads(lp.read_text())
+        desc = (doc.get("config", {}).get("step", {}).get("quick_setup", {}).get("data_description") or {}).get(C.CONF_UPPER_FLOOR_EMITTER, "")
+        if not desc.strip():
+            missing_help.append(lp.name)
+    R.check("11-answers upper_floor_emitter: non-empty help text in all 6 languages", not missing_help, str(missing_help))
+
+
 def main() -> int:
     full = "--full" in sys.argv
-    sections = [boundary_pins, _run_qag7_zero2_pins, _qag7_zero4_pins, _qag7_zero5_pins, _qag7_last16_pins, right_and_wrong_entries, lambda: crossed_axes(full), wrong_readings, limits, building_and_other_heat, added_checks, life_of_a_finding,
+    sections = [first_setup_11_answers_matrix, boundary_pins, _run_qag7_zero2_pins, _qag7_zero4_pins, _qag7_zero5_pins, _qag7_last16_pins, right_and_wrong_entries, lambda: crossed_axes(full), wrong_readings, limits, building_and_other_heat, added_checks, life_of_a_finding,
                 tables_are_complete, texts_in_six_languages, lambda: asyncio.run(_first_setup()), lambda: asyncio.run(_device_first()),
                 lambda: asyncio.run(_options_page()), the_heater_answer, lambda: asyncio.run(_repairs()), lambda: asyncio.run(_check_reader()), shared_tank, check_waters_apart, figures,
                 suggested_rules, live_reader_and_schema, lambda: asyncio.run(_apply_and_validators()), lambda: asyncio.run(_check_inputs_earned())]
