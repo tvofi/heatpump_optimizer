@@ -1,6 +1,154 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "updated_at": "2026-12-30T15:40:04Z",
-  "note": "claimed by cloud-2; dispatching subagent"
+  "pushed_refs": [
+    "refs/heads/handoff-wip/r12-cloud-m2-joined-r2"
+  ],
+  "scripts": [
+    {
+      "cmd": "python3 tests/structure.py",
+      "rc": 0,
+      "last_line": "STRUCTURE RATCHET PASSED"
+    },
+    {
+      "cmd": "python3 tools/policy/budget_raise_gate.py --base e6494df9f1ae41f006d10eac922fbf4f9bd0d47b --head HEAD --pr 0",
+      "rc": 0,
+      "last_line": "PASS: no budget raise; no owner review is owed"
+    },
+    {
+      "cmd": "python3 tests/mutation_table.py --scope changed --base e6494df9f1ae41f006d10eac922fbf4f9bd0d47b --max 0",
+      "rc": 0,
+      "last_line": "MUTATION TABLE PASSED (empty pool)"
+    },
+    {
+      "cmd": "python3 tests/comment_ratchet.py",
+      "rc": 0,
+      "last_line": "comment_ratchet: OK"
+    },
+    {
+      "cmd": "python3 tests/closure.py canonical",
+      "rc": 0,
+      "last_line": "closure: tests/closures.json is in the layout"
+    },
+    {
+      "cmd": "python3 tests/closure.py no-copies",
+      "rc": 0,
+      "last_line": "closure: no test file defines a symbol production also defines"
+    },
+    {
+      "cmd": "python3 dev/audit/harnesses/features_freeze.py --check",
+      "rc": 0,
+      "last_line": "FEATURES FREEZE: HOLDS (0 refusal(s))"
+    },
+    {
+      "cmd": "python3 tests/env_drift.py --claims-only e6494df9f1ae41f006d10eac922fbf4f9bd0d47b",
+      "rc": 0,
+      "last_line": "claims hygiene: e6494df9f1ae41f006d10eac922fbf4f9bd0d47b ok"
+    },
+    {
+      "cmd": "python3 tests/guard_pins.py",
+      "rc": 0,
+      "last_line": "ALL 1055 GUARD PIN CHECKS PASSED"
+    },
+    {
+      "cmd": "python3 tests/doc_claims.py",
+      "rc": 0,
+      "last_line": "ALL 494 checks PASSED"
+    },
+    {
+      "cmd": "python3 tests/debug_collect.py",
+      "rc": 0,
+      "last_line": "ALL 238 DEBUG COLLECT CHECKS PASSED"
+    },
+    {
+      "cmd": "python3 tests/setup_check.py",
+      "rc": 0,
+      "last_line": "ALL 393 SETUP CHECK CHECKS PASSED"
+    },
+    {
+      "cmd": "python3 tests/wood_advisor.py",
+      "rc": 0,
+      "last_line": "ALL 38 wood-advisor checks PASSED"
+    },
+    {
+      "cmd": "python3 tests/host_probe.py --self-test",
+      "rc": 0,
+      "last_line": "HOST PROBE SELF-TEST PASSED"
+    },
+    {
+      "cmd": "python3 tools/ci/shards.py --self-test",
+      "rc": 0,
+      "last_line": "shards self-test: 28 checks, 0 failed"
+    },
+    {
+      "cmd": "python3 tools/audit/seat/closeout.py --self-test",
+      "rc": 0,
+      "last_line": "closeout self-test: 75 checks, 0 failed"
+    },
+    {
+      "cmd": "python3 tests/features_inputs.py",
+      "rc": 0,
+      "last_line": "ALL 400 FEATURE CHECKS (inputs) PASSED"
+    },
+    {
+      "cmd": "python3 tests/features_actuation.py",
+      "rc": 0,
+      "last_line": "ALL 738 FEATURE CHECKS (ACTUATION SEAM) PASSED"
+    },
+    {
+      "cmd": "python3 tests/features_surface.py",
+      "rc": 0,
+      "last_line": "ALL 1460 FEATURE CHECKS (surface) PASSED"
+    },
+    {
+      "cmd": "python3 tests/finite_boundary.py",
+      "rc": 0,
+      "last_line": "ALL 167 FINITE BOUNDARY CHECKS PASSED"
+    },
+    {
+      "cmd": "python3 tests/plan_view.py",
+      "rc": 0,
+      "last_line": "plan reason codes, price provenance and slot energy OK"
+    },
+    {
+      "cmd": "node tests/card.mjs",
+      "rc": 0,
+      "last_line": "ALL CARD CHECKS PASSED"
+    },
+    {
+      "cmd": "node tests/card_drift.mjs e6494df9f1ae41f006d10eac922fbf4f9bd0d47b",
+      "rc": 0,
+      "last_line": "card_drift: 2 state(s) moved and claimed, 48 identical"
+    },
+    {
+      "cmd": "python3 tests/entities.py",
+      "rc": 0,
+      "last_line": "ALL 3501 ENTITY CHECKS PASSED"
+    },
+    {
+      "cmd": "harness/wood_heat.py (from origin/probe/pre-t-review-l1-partb-6714408a)",
+      "rc": 0,
+      "last_line": "2 zone(s) valve=manual radiators slab-emitters=[] gains: {'buffer_tank_temperature': 2.586}"
+    },
+    {
+      "cmd": "harness/closeout_plants.py (from origin/probe/pre-t-review-l1-partb-6714408a)",
+      "rc": 0,
+      "last_line": "-- this tree, round 12: refuses for ['dev/programme/rosters/wave-r10-groups.json', 'dev/programme/rosters/wave-r11-groups.json', 'dev/programme/rosters/wave-r9-groups.json', 'dev/programme/triage/r12-friction-status.md', 'dev/programme/triage/r12-roundend.md'] warns for ['dev/programme/plan-2026-09-open-issues.md']"
+    }
+  ],
+  "not_run": [
+    "tests/run.sh (WHOLE)",
+    "tests/stress.py",
+    "tests/env_drift.py --all",
+    "tests/features.py",
+    "tests/features_model.py",
+    "tests/features_plan.py",
+    "tests/features_dhw.py",
+    "tests/optimality.py",
+    "tests/config_flow_steps.py",
+    "tests/nightly_ha.py",
+    "tools/policy/policy_lint.mjs"
+  ],
+  "updated_at": "2026-12-30T19:31:29Z",
+  "note": "HEAD 490d654c628b pushed to refs/heads/handoff-wip/r12-cloud-m2-joined-r2 (16 commits over e6494df9f1); all 7 branches joined + all 5 L1 Part B review fixes + join-interaction fixes; all 26 verification scripts & harnesses rc=0 including entities.py (3501), structure.py, budget_raise_gate.py, mutation_table --max 0"
 }
