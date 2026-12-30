@@ -9024,6 +9024,8 @@ def main() -> int:
         R.check(name, ok)
     for name, ok in _r12_late_repairs_pins().items():
         R.check(name, ok)
+    for name, ok in _r12_late4997_buffer_pins().items():
+        R.check(name, ok)
     return R.close("GUARD PIN CHECKS")
 
 
@@ -18152,6 +18154,38 @@ def _r12_safety_s0_pins() -> dict[str, bool]:
         "r12-s0 c54(2) wood_slots_to_kw proportional overlap sums to 100% (null: aligned quarter)": c54_ok,
         "r12-s0 c51(2) off_restore persists disarm per-key and after post-snapshot arm (null: no-op)": c51_ok,
         "r12-s0 c60(d) scenario_offer rejects spiked LTS rows and keeps normal/VND/boundary hours": c60_ok,
+    }
+
+
+def _r12_late4997_buffer_pins() -> dict[str, bool]:
+    """Kill mutation sites in buffer_tank_volume anchor reset (_buffer_load_key, _sync_learned_settings)."""
+    from dataclasses import replace
+    from harness import FakeEntry, FakeHass
+    from heatpump_optimizer import thermal_learning as tl
+    from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as Coord
+
+    c500 = Coord(FakeHass(), FakeEntry(data={"buffer_tank_volume": 500.0}, entry_id="gp_bv500"))
+    p100 = replace(c500._ctx._thermal_params, buffer_tank_volume=100.0)
+    p500 = c500._ctx._thermal_params
+
+    # _buffer_load_key: moved anchor resets buffer rate and returns None; same anchor returns "buffer_cooling_rate".
+    c500._learned._apply_buffer_rate(0.9)
+    c500._learned.buffer_cooling_samples = 40
+    k_same = tl._buffer_load_key(c500._learned, {tl.BUFFER_VOLUME_ANCHOR_KEY: 500.0, "buffer_cooling_samples": 40}, p500)
+    kept_ok = k_same == "buffer_cooling_rate" and c500._learned.buffer_cooling_samples == 40
+    k_moved = tl._buffer_load_key(c500._learned, {tl.BUFFER_VOLUME_ANCHOR_KEY: 100.0, "buffer_cooling_samples": 40}, p500)
+    moved_ok = k_moved is None and c500._learned.buffer_cooling_samples == 0
+
+    # _sync_learned_settings: volume change resets buffer rate and returns True; unchanged returns False.
+    c500._learned._apply_buffer_rate(0.9)
+    c500._learned.buffer_cooling_samples = 30
+    sync_same = tl._sync_learned_settings(c500._learned, p500)
+    sync_moved = tl._sync_learned_settings(c500._learned, p100)
+    sync_ok = sync_same is False and sync_moved is True and c500._learned.buffer_cooling_samples == 0
+
+    return {
+        "r12-late4997 _buffer_load_key resets on volume edit and keeps on unchanged": kept_ok and moved_ok,
+        "r12-late4997 _sync_learned_settings resets buffer rate on volume edit": sync_ok,
     }
 
 if __name__ == "__main__":
