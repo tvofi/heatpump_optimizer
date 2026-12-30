@@ -46,3 +46,4 @@
 1798665332 HB alive
 1798665464 HB waits for done-jobs2
 1798665770 HB waits for done-fin
+1798666016 CKPT joined head 334ce79f lacks 277b32a5ae and 7175ebbb1d snapshot 94a4636d4a25
