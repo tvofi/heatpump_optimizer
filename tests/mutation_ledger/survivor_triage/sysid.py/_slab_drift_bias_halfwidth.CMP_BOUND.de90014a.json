@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/sysid.py:_slab_drift_bias_halfwidth CMP_BOUND de90014a",
+  "old": "    if not np.isfinite(cost3) or cost3 <= 0.0:",
+  "reason": "Equivalent on every pure path_error (CMP_BOUND, `cost3 <= 0.0` -> `cost3 < 0.0`): cost3 = float(base_err @ base_err) is a real dot product, so it is non-finite (handled by `not np.isfinite(cost3)` on both sides), strictly positive (neither returns), or 0.0. At cost3 == 0.0 the original returns 0.0; the mutant enters _lm_solve and either exits 0.0 on non-finite x4/cost4 (lines 1204/1208) or computes f_eff = (0.0 - cost4) / max(cost4 / max(n - 4, 1), 1e-18) * (1 - rho) / (1 + rho) <= 0.0 <= _PROFILE_CHI2_95 (since cost4 >= 0 and rho in [0, 0.99]), also returning 0.0.",
+  "verdict": "equivalent"
+}

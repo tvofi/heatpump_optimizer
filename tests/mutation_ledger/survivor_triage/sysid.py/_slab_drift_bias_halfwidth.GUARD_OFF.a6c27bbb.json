@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/sysid.py:_slab_drift_bias_halfwidth GUARD_OFF a6c27bbb",
+  "old": "    if not bool(np.all(np.isfinite(x4))):",
+  "reason": "Equivalent defensive guard (GUARD_OFF, `if False:`): _lm_solve clips x4[0..2] to finite bounds and only accepts candidates whose ridged cost is finite and strictly lower; any non-finite x4 returned leaves err4 = shifted_error(x4) non-finite (or unchanged x4 == x0 with cost4 == cost3 and f_eff == 0.0 <= _PROFILE_CHI2_95), so line 1208 (`if not np.isfinite(cost4): return 0.0`) or line 1214 returns 0.0 identically.",
+  "verdict": "equivalent"
+}
