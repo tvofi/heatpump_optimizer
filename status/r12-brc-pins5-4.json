@@ -1,6 +1,32 @@
 {
-  "state": "claimed",
+  "state": "done",
+  "head": "834355b9a7f677805c413168f7c166bbfdaa2408",
+  "target": "5870f5178e",
+  "merge_base": "a5b4956115a9a399e00bf0a157b2f22779569653",
+  "pushed_refs": [
+    "refs/heads/probe/pre-t-brc-pins5-4"
+  ],
+  "checks": [
+    {
+      "cmd": "PYTHONPATH=tests/hastub OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 venv-ci/bin/python tests/mutation_table.py --scope changed --base a5b4956115a9a399e00bf0a157b2f22779569653 --pin-killed --shard 4/6",
+      "rc": 1,
+      "last_line": "    - custom_components/heatpump_optimizer/valve_store.py:_settled_groups CMP_BOUND 8d344196: disposition names no site the inventory generates (old pin '        open_ua = np.where(water > zones.node(air, slab), ua, 0.0)')"
+    }
+  ],
+  "counts": {
+    "driven": 0,
+    "killed": 0,
+    "surviving": 0,
+    "not_run": 0
+  },
+  "not_run": [
+    "other mutation_table.py --shard shards (1/6, 2/6, 3/6, 5/6, 6/6)",
+    "tests/mutation_table.py --normalize / --carry-rows / --scope full",
+    "tests/run.sh",
+    "tools/pr/prepr.sh",
+    "individual test drivers under tests/"
+  ],
+  "note": "mutation_table.py refused to start at 5870f5178e (rc=1: MUTATION TABLE REFUSED -- 9 stale ledger entries disagree with inventory). Per prompt instructions, recorded full verbatim refusal output in RESULT.md (0 sites driven, 0 ledger files written) and pushed to refs/heads/probe/pre-t-brc-pins5-4.",
   "worker": "cloud-1",
-  "updated_at": "2026-12-30T22:30:26Z",
-  "note": "claimed by cloud-1"
+  "updated_at": "2026-12-30T22:33:58Z"
 }
