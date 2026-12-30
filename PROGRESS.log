@@ -4,3 +4,4 @@
 1798632580 CKPT plan.txt written (14 scripts); starting whole.py run detached at 820242c6 snapshot a0e22ab4f7de
 1798632589 HB waits for done-ciproxy-brc-820242c6-gate3
 1798632862 HB waits for done-ciproxy-brc-820242c6-gate3
+1798633136 HB waits for done-ciproxy-brc-820242c6-gate3
