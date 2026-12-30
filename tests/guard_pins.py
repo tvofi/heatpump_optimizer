@@ -9017,6 +9017,8 @@ def main() -> int:
         R.check(name, ok)
     for name, ok in _r12_i2_over_batche_pins().items():
         R.check(name, ok)
+    for name, ok in _r12_safety_s0_pins().items():
+        R.check(name, ok)
     for name, ok in _r12_prefull_cov_pins().items():
         R.check(name, ok)
     return R.close("GUARD PIN CHECKS")
@@ -17256,6 +17258,221 @@ def _r12_prefull_cov_pins() -> dict[str, bool]:
         "r12-prefull worker_pipe timeout/eof/readline/retry": wp_ok,
         "r12-prefull zone_physics step_single_direct slab & noslab": zp_ok,
         "r12-prefull config_flow legionella <= setpoint returns None": cf_ok,
+    }
+
+
+def _r12_safety_s0_pins() -> dict[str, bool]:
+    """TDD pins for R12 S0 running-house safety fixes (c33 combi over-temp, c39 D15-F2 live state, c54(2) wood overlap)."""
+    from datetime import datetime, timedelta, timezone
+    from harness import FakeEntry, FakeHass, FakeState
+    from heatpump_optimizer import const as C, coordinator as coord_mod, pump_arbiter as pa, wood_fuel as wf
+    from heatpump_optimizer.thermal_model import ThermalModel, ThermalParameters, ThermalState
+
+    # 1. R12-CLASS-CLOSE-PRODUCT[33]: Combi tank over-temperature actuation
+    now = datetime(2026, 1, 15, 12, 0, tzinfo=timezone.utc)
+    def _arb_map(combi: bool, dhw_max: float):
+        hass = FakeHass({
+            "number.flow": FakeState("35.0", attributes={"min": 20.0, "max": 65.0, "step": 0.5, "unit_of_measurement": "°C"}),
+            "sensor.supply": FakeState("35.0", attributes={"unit_of_measurement": "°C"}),
+        })
+        cfg = {
+            C.CONF_SPACE_SETPOINT_ENTITY: "number.flow",
+            C.CONF_SPACE_SETPOINT_UNIT: "flow",
+            C.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY: "sensor.supply",
+            C.CONF_DHW_COMBI_TANK_ENABLED: combi,
+            C.CONF_DHW_ENABLED: True,
+            C.CONF_MIXING_VALVE_MODE: "manual",
+            C.CONF_BUFFER_TANK_VOLUME: 500.0,
+            C.CONF_DHW_SETPOINT: dhw_max,
+        }
+        tp = ThermalParameters(
+            dhw_combi_tank_enabled=combi, dhw_enabled=True, mixing_valve_mode="manual",
+            buffer_tank_volume=500.0, dhw_setpoint=dhw_max, dhw_min_temp=35.0,
+        )
+        tm = ThermalModel(tp)
+        st = ThermalState(room_temperature=21.0, slab_temperature=22.0, outdoor_temperature=0.0,
+                          buffer_tank_temperature=35.0, dhw_temperature=35.0)
+        inp = pa.ArbiterInputs(
+            hass=hass, entry=FakeEntry(data=cfg), config=cfg, mode=C.MODE_AUTO,
+            plan=None, plan_stale=False, entry_released=False, state=st, thermal=tm, params=tp,
+            action=None, measured_power_kw=None, defrosting=False, disinfecting=False,
+        )
+        return pa._map_inputs(inp, now, boosted=False).heat_c, pa._flow_target(inp, None, now)
+
+    def _arb_map_curve(combi: bool, dhw_max: float, curve_c: float | None, *, with_state: bool = True, max_out: float | None = None):
+        hass = FakeHass({
+            "number.flow": FakeState("35.0", attributes={"min": 20.0, "max": 65.0, "step": 0.5, "unit_of_measurement": "°C"}),
+            "sensor.supply": FakeState("35.0", attributes={"unit_of_measurement": "°C"}),
+        })
+        cfg = {
+            C.CONF_SPACE_SETPOINT_ENTITY: "number.flow", C.CONF_SPACE_SETPOINT_UNIT: "flow",
+            C.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY: "sensor.supply",
+            C.CONF_DHW_COMBI_TANK_ENABLED: combi, C.CONF_DHW_ENABLED: True,
+            C.CONF_MIXING_VALVE_MODE: "manual", C.CONF_BUFFER_TANK_VOLUME: 500.0, C.CONF_DHW_SETPOINT: dhw_max,
+        }
+        tp = ThermalParameters(
+            dhw_combi_tank_enabled=combi, dhw_enabled=True, mixing_valve_mode="manual",
+            buffer_tank_volume=500.0, dhw_setpoint=dhw_max, dhw_min_temp=min(35.0, dhw_max - 12.0),
+            pump_max_outlet_c=max_out,
+        )
+        tm = ThermalModel(tp)
+        tm.curve_flow_temp = lambda _t, _c=curve_c: _c
+        st = ThermalState(room_temperature=21.0, slab_temperature=22.0, outdoor_temperature=-10.0,
+                          buffer_tank_temperature=35.0, dhw_temperature=35.0) if with_state else None
+        inp = pa.ArbiterInputs(
+            hass=hass, entry=FakeEntry(data=cfg), config=cfg, mode=C.MODE_AUTO,
+            plan=None, plan_stale=False, entry_released=False, state=st, thermal=tm, params=tp,
+            action=None, measured_power_kw=None, defrosting=False, disinfecting=False,
+        )
+        return pa._map_inputs(inp, now, boosted=False).heat_c, (pa._flow_target(inp, None, now) if with_state else None)
+
+    c33_combi_45, c33_hold_45 = _arb_map(True, 45.0)
+    c33_sep_45, _ = _arb_map(False, 45.0)
+    c33_combi_60, _ = _arb_map(True, 60.0)
+    c33_cap45, c33_h45 = _arb_map_curve(True, 45.0, 50.0, max_out=45.0)
+    c33_c48, c33_h48 = _arb_map_curve(True, 45.0, 48.0)
+    c33_nostate, _ = _arb_map_curve(True, 45.0, 48.0, with_state=False)
+    c33_c30, c33_h30 = _arb_map_curve(True, 32.0, 30.0)
+    c33_ok = (
+        abs(c33_combi_45 - 45.0) < 1e-6
+        and c33_hold_45 is not None and c33_hold_45 <= 45.0
+        and abs(c33_sep_45 - 55.0) < 1e-6
+        and abs(c33_combi_60 - 55.0) < 1e-6
+        and abs(c33_cap45 - 45.0) < 1e-6 and abs(c33_h45 - 45.0) < 1e-6
+        and abs(c33_c48 - 48.0) < 1e-6 and abs(c33_h48 - 48.0) < 1e-6
+        and abs(c33_nostate - 45.0) < 1e-6
+        and abs(c33_c30 - 35.0) < 1e-6 and abs(c33_h30 - 35.0) < 1e-6
+    )
+
+    # 2. R12-CLASS-CLOSE-PRODUCT[39] (D15-F2): ArbiterInputs uses live sensor temps, not stale ctx._current_state
+    hass_live = FakeHass({
+        "sensor.dhw": FakeState("48.5", attributes={"unit_of_measurement": "°C"}),
+        "sensor.buf": FakeState("41.0", attributes={"unit_of_measurement": "°C"}),
+        "sensor.in": FakeState("21.4", attributes={"unit_of_measurement": "°C"}),
+    })
+    cfg_live = {
+        "tibber_token": "x", "weather_entity": "weather.home",
+        C.CONF_DHW_TEMP_ENTITY: "sensor.dhw",
+        C.CONF_BUFFER_TANK_TEMP_ENTITY: "sensor.buf",
+        C.CONF_INDOOR_TEMP_ENTITY: "sensor.in",
+    }
+    entry_live = FakeEntry(data=cfg_live)
+    coord = coord_mod.HeatPumpOptimizerCoordinator(hass_live, entry_live)
+    coord._current_state = ThermalState(room_temperature=20.0, slab_temperature=21.0, outdoor_temperature=0.0,
+                                        buffer_tank_temperature=36.0, dhw_temperature=45.0)
+    live_inp = coord.arbiter_inputs()
+    hass_live.states._states["sensor.dhw"] = FakeState("unavailable")
+    null_inp = coord.arbiter_inputs()
+    c39_ok = (
+        live_inp.state is not None
+        and abs(live_inp.state.dhw_temperature - 48.5) < 1e-6
+        and abs(live_inp.state.buffer_tank_temperature - 41.0) < 1e-6
+        and abs(live_inp.state.room_temperature - 21.4) < 1e-6
+        and null_inp.state is not None
+        and abs(null_inp.state.dhw_temperature - 45.0) < 1e-6
+    )
+
+    # 3. R12-CLASS-CLOSE-PRODUCT[54](2): wood_slots_to_kw proportional overlap (100%, not 125%)
+    t0 = datetime(2026, 1, 15, 0, 0, tzinfo=timezone.utc)
+    stamps = [t0 + timedelta(minutes=15 * i) for i in range(8)]
+    total_kwh = wf.liters_to_kwh(20.0, "birch", "packed", 75.0)
+    mid_slot = [{"start": (t0 + timedelta(minutes=7, seconds=30)).isoformat(),
+                 "end": (t0 + timedelta(minutes=67, seconds=30)).isoformat(), "liters": 20.0}]
+    aligned_slot = [{"start": t0.isoformat(), "end": (t0 + timedelta(hours=1)).isoformat(), "liters": 20.0}]
+    mid_kw = wf.wood_slots_to_kw(mid_slot, stamps, 0.25, "birch", "packed", 75.0)
+    aligned_kw = wf.wood_slots_to_kw(aligned_slot, stamps, 0.25, "birch", "packed", 75.0)
+    c54_ok = (
+        abs(sum(mid_kw) * 0.25 - total_kwh) < 1e-9
+        and abs(mid_kw[0] - 0.5 * total_kwh) < 1e-9
+        and abs(mid_kw[4] - 0.5 * total_kwh) < 1e-9
+        and abs(sum(aligned_kw) * 0.25 - total_kwh) < 1e-9
+    )
+
+    # 4. R12-CLASS-CLOSE-PRODUCT[51] part 2: off_restore saves disk record when in-flight write arms after before-snapshot
+    import asyncio
+    from heatpump_optimizer import off_restore as or_mod
+
+    async def _chk_c51() -> bool:
+        hass_or = FakeHass({"number.sp": FakeState("35.0", attributes={"min": 20.0, "max": 60.0})})
+        entry_or = FakeEntry(entry_id="s0_c51", data={C.CONF_SPACE_SETPOINT_ENTITY: "number.sp"})
+        saves: list[dict] = []
+        orig_save = or_mod._save
+        async def _rec_save(held):
+            saves.append(dict(held.armed))
+        or_mod._save = _rec_save
+        try:
+            held = await or_mod._armed_record(hass_or, entry_or)
+            held.armed.clear()
+            gate = asyncio.Event()
+            async def _writer():
+                async with or_mod.writing(hass_or, entry_or, pa.SUPPLY):
+                    await gate.wait()
+                    # Arm space_setpoint while async_restore is waiting on SUPPLY (after before-snapshot)
+                    armed_ok = await or_mod.async_arm(hass_or, entry_or, entry_or.data, pa.CONSUMER)
+                    assert armed_ok
+            t = asyncio.create_task(_writer())
+            await asyncio.sleep(0)
+            async with or_mod.writing(hass_or, entry_or, pa.CONSUMER):
+                rt = asyncio.create_task(or_mod.async_restore(hass_or, entry_or, entry_or.data, "off"))
+                await asyncio.sleep(0)
+                gate.set()
+                await t
+            await rt
+            # First save armed CONSUMER; last save MUST persist disarmed {}!
+            saved_empty = len(saves) >= 2 and pa.CONSUMER in saves[0] and saves[-1] == {}
+            # Null control: second restore_all when nothing armed does not write again
+            n_before = len(saves)
+            await or_mod.async_restore(hass_or, entry_or, entry_or.data, "off")
+            return saved_empty and len(saves) == n_before
+        finally:
+            or_mod._save = orig_save
+    c51_ok = asyncio.run(_chk_c51())
+
+    # 5. R12-CLASS-CLOSE-PRODUCT[60] part d: scenario_offer rejects spiked LTS values, keeps normal hours
+    from heatpump_optimizer import scenario_offer as so_mod, scenario_savings as ss_mod
+    from heatpump_optimizer.entry_config import EntryConfig
+    from heatpump_optimizer.grid_fee import GridFeeSchedule
+    ts_ok, ts_bad, ts_lo, ts_hi = 1768435200, 1768438800, 1768442400, 1768446000
+    stats = {
+        "sensor.kwh": [{"start": ts_ok, "change": 3.5}, {"start": ts_bad, "change": 50000.0},
+                       {"start": ts_lo, "change": 0.0}, {"start": ts_hi, "change": 100.0}],
+        "sensor.out": [{"start": ts_ok, "mean": -5.0}, {"start": ts_bad, "mean": 999.0}],
+        "sensor.scen": [{"start": ts_ok, "mean": 1.2}, {"start": ts_bad, "mean": 1e6}, {"start": ts_hi, "mean": 1000.0}],
+        "sensor.curp": [{"start": ts_ok, "mean": 2.0}, {"start": ts_bad, "mean": -1e6}],
+        "sensor.rawp": [{"start": ts_hi, "mean": 1000.0}, {"start": ts_bad, "mean": 1000.1}],
+        "sensor.fee": [{"start": ts_ok, "mean": 0.5}, {"start": ts_bad, "mean": 1e6}],
+    }
+    meta = {
+        "sensor.kwh": (1, {"unit_of_measurement": "kWh"}),
+        "sensor.out": (2, {"unit_of_measurement": "°C"}),
+        "sensor.scen": (3, {"unit_of_measurement": "SEK/kWh"}),
+        "sensor.curp": (4, {"unit_of_measurement": "SEK/kWh"}),
+        "sensor.rawp": (6, {"unit_of_measurement": "SEK/kWh"}),
+        "sensor.fee": (5, {"unit_of_measurement": "SEK/kWh"}),
+    }
+    targets = {
+        "tot_id": "sensor.kwh", "eng_id": None, "pwr_id": None,
+        "tout_id": "sensor.out", "tout_fb_id": None,
+        "scen_ent_id": "sensor.scen", "ext_stat_id": None,
+        "cur_price_id": "sensor.curp", "raw_price_id": "sensor.rawp",
+    }
+    ec = EntryConfig.from_mapping({C.CONF_GRID_FEE_ENTITY: "sensor.fee"})
+    bctx = ss_mod.BackfillContext(cfg=ec, schedule=GridFeeSchedule.from_config(ec), opt_config=None, thermal_model=None, vat=1.0, surcharge=0.0)
+    hmaps = so_mod._build_hourly_maps(stats, meta, targets, bctx, timezone.utc)
+    c60_ok = (
+        ts_ok in hmaps["actual_kwh"] and ts_lo in hmaps["actual_kwh"] and ts_hi in hmaps["actual_kwh"] and ts_bad not in hmaps["actual_kwh"]
+        and ts_ok in hmaps["outdoor_temp"] and ts_bad not in hmaps["outdoor_temp"]
+        and ts_ok in hmaps["scenario_price"] and ts_hi in hmaps["scenario_price"] and ts_bad not in hmaps["scenario_price"]
+        and ts_ok in hmaps["spot_price"] and ts_hi in hmaps["spot_price"] and ts_bad not in hmaps["spot_price"]
+        and ts_ok in hmaps["grid_fee"] and ts_bad not in hmaps["grid_fee"]
+    )
+
+    return {
+        "r12-s0 c33 combi pump_heat_stop_c caps space flow at 45 C (nulls: sep/60 C stay 55 C)": c33_ok,
+        "r12-s0 c39 D15-F2 ArbiterInputs reads live tank/buffer/room temps (null: fallback on unavailable)": c39_ok,
+        "r12-s0 c54(2) wood_slots_to_kw proportional overlap sums to 100% (null: aligned quarter)": c54_ok,
+        "r12-s0 c51(2) off_restore persists disarm when in-flight write arms after snapshot (null: no-op)": c51_ok,
+        "r12-s0 c60(d) scenario_offer rejects spiked LTS energy/temp/price rows (null: normal hour kept)": c60_ok,
     }
 
 if __name__ == "__main__":

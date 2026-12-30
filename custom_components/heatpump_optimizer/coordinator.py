@@ -3228,26 +3228,20 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         ``_plan_is_stale`` owns (``ArbiterInputs`` says why the plan rides along).
         """
         ctx = _ctx_of(self)
+        st = ctx._current_state
+        if st is not None:
+            rdr = _live_reader(self)
+            live = {f: v for f, k in (("dhw_temperature", CONF_DHW_TEMP_ENTITY), ("buffer_tank_temperature", CONF_BUFFER_TANK_TEMP_ENTITY), ("room_temperature", CONF_INDOOR_TEMP_ENTITY), ("outdoor_temperature", CONF_OUTDOOR_TEMP_ENTITY)) if (v := rdr.read(k).ok_value) is not None}
+            st = replace(st, **live) if live else st
         return pump_arbiter.ArbiterInputs(
-            hass=self.hass,
-            entry=self.entry,
-            config=ctx._config,
-            mode=self._mode,
-            plan=self._optimization_result,
-            plan_stale=self._plan_is_stale(),
-            entry_released=self._entry_released,
-            state=ctx._current_state,
-            thermal=self._thermal_model,
-            params=ctx._thermal_params,
-            action=self._current_action,
+            hass=self.hass, entry=self.entry, config=ctx._config, mode=self._mode,
+            plan=self._optimization_result, plan_stale=self._plan_is_stale(), entry_released=self._entry_released,
+            state=st, thermal=self._thermal_model, params=ctx._thermal_params, action=self._current_action,
             measured_power_kw=pump_arbiter.live_power_kw(self.hass, ctx._config),
-            defrosting=self._pump_signals.defrosting,
-            opt_config=ctx._opt_config,
-            draw=self._accuracy.draw,
+            defrosting=self._pump_signals.defrosting, opt_config=ctx._opt_config, draw=self._accuracy.draw,
             **self._legionella.arbiter_view(),
             outdoor_c=frost_hold.outdoor_reading(self._input_health, lambda: forecast_outdoor_now(self._weather_forecast, dt_util.now()), ctx._config),
-            house_measured=self._reading_ok(CONF_INDOOR_TEMP_ENTITY)
-            or rooms.measured_c(rooms.readings_of(self), ctx._thermal_params.two_floors) is not None,
+            house_measured=self._reading_ok(CONF_INDOOR_TEMP_ENTITY) or rooms.measured_c(rooms.readings_of(self), ctx._thermal_params.two_floors) is not None,
         )
 
     def diagnostics_state(self) -> CoordinatorDiagnostics:

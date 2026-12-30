@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/pump_arbiter.py:_flow_target CLAMP_DROP 02a92427",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    hold = min(target, ceiling) if (curve is not None or _return_unit(inp.config) or stop_c is not None) else target",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`hold = (target) if (curve is not None or _return_unit(inp.config) or stop_c is not None) else target`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

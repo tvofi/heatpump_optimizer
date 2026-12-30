@@ -588,7 +588,7 @@ async def async_restore(
     held = await _armed_record(hass, entry)
     if held.closing and reason not in _CLOSING_REASONS:
         return 0  # the unload, stop or removal restores what is armed itself
-    before, sent = dict(held.armed), 0
+    before, sent, changed = dict(held.armed), 0, False
     keys = before.keys() | held.writing.keys()  # a write in flight may not have armed yet
     for key in [k for k in _STALE if k in keys] + [k for k in keys if k not in _STALE]:
         if key in held.busy or (only is not None and not only.get(key)):
@@ -597,13 +597,15 @@ async def async_restore(
         try:
             await _landed(held, key)
             if key in held.armed:
+                was = dict(held.armed)
                 async with writing(hass, entry, key):  # an unload waits for this restore too
                     sent += await _restore_key(hass, entry, config, held, key, reason, let_go)
+                changed |= held.armed != was
         finally:
             held.busy.discard(key)
     held.restores += sent
     held.last_restore = reason if sent else held.last_restore
-    if held.armed != before:
+    if changed | (held.armed != before):
         await _save(held)
     return sent
 
