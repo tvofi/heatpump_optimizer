@@ -2,3 +2,4 @@ ran tests/features_inputs.py exit=0 wall=110s
 ran tests/features_surface.py exit=0 wall=175s
 ran tests/features_actuation.py exit=0 wall=308s
 ran tests/features_cycle.py exit=0 wall=8s
+ran tests/features_model.py exit=0 wall=478s
