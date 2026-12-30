@@ -14,3 +14,4 @@
 1798627268 HB waits for done-gate2
 1798627644 HB alive
 1798627746 HB waits for done-cert
+1798627982 CKPT late-ease patch fails two hot-water certificate cells; looking for a general rule that also closes them snapshot 188fae83236a
