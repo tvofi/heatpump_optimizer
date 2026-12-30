@@ -1,0 +1,2 @@
+Independent Neon review by 468ce5c4: Fix review: merge 0fc2ec3d8475d4876b493e2c7f18c3ec66631d1e.
+mypy 9/9, structure 3 metrics down 0 raises, 13 <= 13 unpinned 0 added MUTATION TABLE PASSED, guard_pins 1037/1037, features_cycle 105/105, worker_deadlines 47/47 ok, harness_headers 120/120, D6 claims_stale=0, r12_slow_device_cycles self_test=ok / refused_weeks_moved=0, features_freeze HOLDS, comment_ratchet OK.
