@@ -1463,7 +1463,7 @@ class _SwCoord:
         })
         self._current_action = {"mode": "eco", "power": 2.0}
         self._thermal_params = _PaNS(dhw_setpoint=48.0, dhw_tank_setpoint=48.0, dhw_max_temp=48.0, min_electrical_power=1.0,
-                                     max_electrical_power=4.0)
+                                     max_electrical_power=4.0, combi_heat_stop_c=None, one_store=False, combi_read_lower_probe=True)
         self._optimization_result = _PaNS(
             timestamps=[_SW_T0 + timedelta(minutes=15 * i) for i in range(48)], power_schedule=[2.0] * 48,
             dhw_power_schedule=[0.0] * 48, optimal_setpoints=[21.0] * 48)
@@ -8633,6 +8633,15 @@ for _al_is in (True, False):
     _al_combi.append((_al_step(_al_c, 1), _al_r.charge))
 R.check("a combi tank with no hot-water probe is judged on its buffer probe; null control: another plant's buffer is no tank reading",
         _al_combi == [(0.0, False), (2.0, True)], f"{_al_combi}")
+_al_combi_rl = []
+for _al_rl in (False, True):
+    _al_c, _al_r = _al_dhw(tank=None, mode=_BOTH_AL, buffer_tank_temp_entity="sensor.al_buffer")
+    _al_c.hass.states.set("sensor.al_buffer", FakeState("45.0", unit="°C"))
+    _al_c._thermal_params.one_store = True
+    _al_c._thermal_params.combi_read_lower_probe = _al_rl
+    _al_combi_rl.append((_al_step(_al_c, 1), _al_r.charge))
+R.check("a combi tank with combi_read_lower_probe=False does not fall back to the lower probe in note_charge; null control: True still does",
+        _al_combi_rl == [(2.0, True), (0.0, False)], f"{_al_combi_rl}")
 
 
 _al_lc, _al_lr = _al_dhw(tank=45.0, dhw=(0.0, 0.5, 0.5, 0.0))
@@ -9970,6 +9979,7 @@ def _af_coord(*, unit="flow", water=47.0, sup_water=None, flow_heat_c=45.0, high
     params = SimpleNamespace(
         dhw_setpoint=45.0, dhw_tank_setpoint=45.0, dhw_max_temp=55.0, dhw_everyday_max_c=55.0, dhw_cycle_temp=None,
         min_electrical_power=floor_kw, max_electrical_power=p_max, dhw_enabled=True,
+        combi_heat_stop_c=None, one_store=False, combi_read_lower_probe=True,
     )
     hass = FakeHass(states)
     entry = FakeEntry(entry_id=f"af{next(_af_ids)}")

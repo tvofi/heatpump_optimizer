@@ -191,7 +191,7 @@ class TankMemory(EntryRecord):
                     return None, None
                 rate = store.ua_kw_per_c / store.capacity_kwh_per_c
                 room, assumed = store.ambient_c, store.store_temp_for_tap(params.dhw_min_temp)
-                if params.one_store:
+                if params.one_store and params.combi_read_lower_probe:
                     names = _TANKS
             else:
                 if (not mixing_valve.buffer_modelled(params.two_zone_enabled, params.mixing_valve_mode)
@@ -199,6 +199,8 @@ class TankMemory(EntryRecord):
                     return None, None
                 rate = params.buffer_tank_heat_loss_coefficient / params.buffer_tank_thermal_mass
                 room = assumed = params.buffer_room_temp
+                if params.one_store and not params.combi_read_lower_probe:
+                    return assumed, "assumed"
             usable = [kept for name in names
                       if (kept := self.records.get(name)) is not None and kept.entity_id == entities[name]
                       and utc_elapsed_seconds(now, kept.at) >= 0.0]
@@ -218,7 +220,8 @@ class TankMemory(EntryRecord):
         """
         now = dt_util.now()
         await self.store().async_wait_for_read()
-        await self.async_note(now, ((dhw, config.dhw_temp_entity), (buffer, config.buffer_tank_temp_entity)))
+        buf_id = None if (params.one_store and not params.combi_read_lower_probe) else config.buffer_tank_temp_entity
+        await self.async_note(now, ((dhw, config.dhw_temp_entity), (buffer, buf_id)))
         return self.stand_in(params, config, now)
 
     def adopt(self, state: ThermalState, levels: TankLevels) -> None:
