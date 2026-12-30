@@ -10,3 +10,7 @@ ran tests/boost_duration.py exit=0 wall=2s
 ran tests/doc_claims.py exit=0 wall=566s
 ran tests/plan_view.py exit=0 wall=4s
 ran tests/wood_advisor.py exit=0 wall=1s
+ran tests/features.py exit=0 wall=2248s
+ran tests/assistant.py exit=0 wall=21s
+ran tests/config_flow_steps.py exit=0 wall=97s
+ran tests/structure.py exit=2 wall=92s
