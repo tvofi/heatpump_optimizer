@@ -1,0 +1,16 @@
+statements 32 goals [11116, 11136, 11141, 11207, 11264]
+
+=== Feature modules: the plan seam ===
+  FAIL a combi store's priced miss is no more than that of the same store charged at full power in every step and keeps tap >= dhw_min at the need  [[((21.2, (0.1, 6.0), None), 5965.32, 0.0, 48.28), ((21.3, (0.1, 6.0), None), 5965.32, 0.0, 48.28), ((23.0, (0.1, 6.0), None), 5965.32, 0.0, 48.28), ((21.2, (0.5, 1.5), None), 2130.47, 0.0, 48.28), ((21.3, (0.5, 1.5), None), 2130.47, 0.0, 48.28), ((23.0, (0.5, 1.5), None), 2130.47, 0.0, 48.28), ((23.0, (0.5, 1.5), 55.0), 2799.82, 261.71, 47.3), ((23.0, (0.1, 6.0), 55.0), 7839.5, 732.8, 47.3)]]
+  ok   a combi store is not heated on to the day's end: no late heat, the lower objective and tap >= dhw_min in four cells, whichever way the processor orders equal prices
+  ok   nor is a 1000 L store, for which no round lowers a ceiling: 43.4 at 29.8 SEK
+  FAIL and that house's hot water stays served  [(1702.2829147671075, 251.24626121635742, 26.98747348117317)]
+  FAIL a day whose every price is 0, or below it, is solved as any other: a plan, no hot water missed beyond full power  [{(0.0, 0.0): ('optimal', 414.47, 104.69), (-0.3, -0.3): ('optimal', 1606.62, 136.09), (-0.2, 0.0): ('optimal', 1865.67, 125.62)}]
+priced miss, full power, (worst miss K, tap at need, tap min, eff): (5965.317181595658, 0.0, (0.8521881687993798, 48.27564005652053, 45.0, 0.85))
+priced miss, full power, (worst miss K, tap at need, tap min, eff): (5965.317181595658, 0.0, (0.8521881687993798, 48.27564005652053, 45.0, 0.85))
+priced miss, full power, (worst miss K, tap at need, tap min, eff): (5965.317181595658, 0.0, (0.8521881687993798, 48.27564005652053, 45.0, 0.85))
+priced miss, full power, (worst miss K, tap at need, tap min, eff): (2130.470421998449, 0.0, (0.8521881687993798, 48.27564005652053, 45.0, 0.85))
+priced miss, full power, (worst miss K, tap at need, tap min, eff): (2130.470421998449, 0.0, (0.8521881687993798, 48.27564005652053, 45.0, 0.85))
+priced miss, full power, (worst miss K, tap at need, tap min, eff): (2130.470421998449, 0.0, (0.8521881687993798, 48.27564005652053, 45.0, 0.85))
+priced miss, full power, (worst miss K, tap at need, tap min, eff): (2799.8212427038284, 261.7148554337057, (1.1199284970815313, 47.2980607774807, 45.0, 0.85))
+priced miss, full power, (worst miss K, tap at need, tap min, eff): (7839.499479570719, 732.8015952143758, (1.1199284970815313, 47.2980607774807, 45.0, 0.85))

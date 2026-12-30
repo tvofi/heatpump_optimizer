@@ -1,0 +1,8 @@
+
+=== Stress and economics ===
+winter settled start (old) plan 23.28 reference 88.96 credit -25.54 | raw passes True | net passes True
+winter same start (new) plan 23.28 reference 96.14 credit -25.54 | raw passes True | net passes True
+winter_extreme settled start (old) plan 41.40 reference 170.35 credit -31.79 | raw passes True | net passes True
+winter_extreme same start (new) plan 41.40 reference 180.56 credit -31.79 | raw passes True | net passes True
+shoulder settled start (old) plan 4.57 reference 3.96 credit +0.44 | raw passes False | net passes False
+shoulder same start (new) plan 4.57 reference 5.07 credit +0.44 | raw passes True | net passes True

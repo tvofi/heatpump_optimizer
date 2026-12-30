@@ -7,7 +7,8 @@ def names(node, ctx): return {x.id for x in ast.walk(node) if isinstance(x, ast.
 def binds(n):
     if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)): return {n.name}
     if isinstance(n, (ast.Import, ast.ImportFrom)): return {(a.asname or a.name).split('.')[0] for a in n.names}
-    return names(n, ast.Store)
+    if isinstance(n, (ast.Assign, ast.AnnAssign)): return {x for t in (n.targets if isinstance(n, ast.Assign) else [n.target]) for x in names(t, ast.Store)}
+    return set()
 body = tree.body; WANT = ("a combi store's priced miss is no more", "a day whose every price is 0", "that house's hot water stays served", "is not heated on to the day", "1000 L")
 goals = [i for i, n in enumerate(body) if isinstance(n, ast.Expr) and any(w in (ast.get_source_segment(src, n) or '') for w in WANT)]
 need = set(); todo = [(i, names(body[i], ast.Load)) for i in goals]; need |= set(goals)
@@ -32,5 +33,6 @@ if fault:
         if getattr(m, 'ship_charges', None) is real: m.ship_charges = unheld
 m = types.ModuleType('__main__'); m.__file__ = os.path.abspath(f); g = m.__dict__; g['__name__'] = '__main__'; sys.modules['__main__'] = m; sys.argv = [f]
 for i in sorted(need):
-    exec(compile(ast.Module([body[i]], []), f, 'exec'), g)
+    try: exec(compile(ast.Module([body[i]], []), f, 'exec'), g)
+    except Exception as e: print('skipped', body[i].lineno, repr(e)[:120])
 for r in g['_cbs_cmp']: print('priced miss, full power, (worst miss K, tap at need, tap min, eff):', r)

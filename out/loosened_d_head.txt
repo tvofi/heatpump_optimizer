@@ -1,0 +1,16 @@
+statements 32 goals [11116, 11136, 11141, 11207, 11264]
+
+=== Feature modules: the plan seam ===
+  ok   a combi store's priced miss is no more than that of the same store charged at full power in every step and keeps tap >= dhw_min at the need
+  ok   a combi store is not heated on to the day's end: no late heat, the lower objective and tap >= dhw_min in four cells, whichever way the processor orders equal prices
+  ok   nor is a 1000 L store, for which no round lowers a ceiling: 43.4 at 29.8 SEK
+  ok   and that house's hot water stays served
+  ok   a day whose every price is 0, or below it, is solved as any other: a plan, no hot water missed beyond full power
+priced miss, full power, (worst miss K, tap at need, tap min, eff): (0.0, 0.0, (0.0005389425124988634, 48.99954189886437, 45.0, 0.85))
+priced miss, full power, (worst miss K, tap at need, tap min, eff): (0.0, 0.0, (0.0005389425124988634, 48.99954189886437, 45.0, 0.85))
+priced miss, full power, (worst miss K, tap at need, tap min, eff): (0.0, 0.0, (0.0005389425124988634, 48.99954189886437, 45.0, 0.85))
+priced miss, full power, (worst miss K, tap at need, tap min, eff): (0.0, 0.0, (0.0005389425124988634, 48.99954189886437, 45.0, 0.85))
+priced miss, full power, (worst miss K, tap at need, tap min, eff): (0.0, 0.0, (0.0005389425124988634, 48.99954189886437, 45.0, 0.85))
+priced miss, full power, (worst miss K, tap at need, tap min, eff): (0.0, 0.0, (0.0005389425124988634, 48.99954189886437, 45.0, 0.85))
+priced miss, full power, (worst miss K, tap at need, tap min, eff): (254.86513166688596, 261.7148554337057, (0.10194605266675438, 48.16334585523326, 45.0, 0.85))
+priced miss, full power, (worst miss K, tap at need, tap min, eff): (713.6223686672806, 732.8015952143758, (0.10194605266675438, 48.16334585523326, 45.0, 0.85))

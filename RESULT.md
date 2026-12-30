@@ -1,9 +1,9 @@
 INCOMPLETE
 
-Review of everything but the engine at 948da55b12ecec673ed78b4488912f4f82f06f70. No verdict yet. Checkpoint 1.
+Review of everything but the engine at 948da55b12ecec673ed78b4488912f4f82f06f70. No verdict yet. Checkpoint 2.
 
-- C: cured. The building page saved untouched stores no tank type in 10 houses (d3371c25c8: it stored internal_coil). out/untouched_type_head.txt
-- 2: settings from v11.2.0 and v11.3.5 and learned state from both: nothing lost, no crash, one and three zones, downgrade included. out/upgrade-*, out/learned-*
-- 6: card and process flow drawn for four kinds of store and separate tanks, one, two, three zones, six languages: no text outside the drawing, no raw key, no page error.
-- Whole files so far: guard_pins (1094), config_flow_steps, generality_matrix, features_dhw, features_surface pass. features_plan and features_inputs stop on a stand-in that lacks the new fields; with the fields features_inputs passes.
-- Running: D, #4942 per kind of store, the list of weaker checks, the list of scenarios of tests/stress.py.
+- C cured, D cured (strict again: fails with the old fault back, 3 of 5 checks), E green (guard_pins 1094, features_model whole), F open (the old published target passes guard_pins and generality_matrix).
+- #4942: no step over the limit so far (three zones, uniform and unasked, 4 cases each). More running.
+- Red at this head: tests/structure.py module_excess_loc 16696 against 16693; tests/entities.py, two setting reads in pump_arbiter._effective not on its list; features_plan and features_inputs stop on stand-ins.
+- Checks lost in merge fe5bc6d3ee while their code stands: being measured by mutants.
+- Claims commit 3d54748ca9: captures running.
