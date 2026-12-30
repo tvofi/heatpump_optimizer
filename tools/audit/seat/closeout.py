@@ -142,8 +142,7 @@ LIVING_EXEMPTIONS: dict = {
     "dev/programme/delivery/": "per-PR delivery records across rounds",
     "dev/programme/rosters/critical-path.json": "live critical-path config across rounds",
 }
-_PRIOR_ROSTER_RE = re.compile(r"^dev/programme/rosters/wave-r(\d+)-groups\.json$")
-_ROUND_TAG_RE = lambda n: re.compile(rf"(?<![0-9a-zA-Z])(?:round|r){n}(?![0-9a-zA-Z])", re.I)
+_ROUND_TAG_RE = re.compile(r"(?<![0-9a-zA-Z])(?:round|r)[-_]?(\d+)(?![0-9a-zA-Z])", re.I)
 
 
 def _is_living_exempt(path: str, n: int) -> bool:
@@ -157,29 +156,21 @@ def _is_living_exempt(path: str, n: int) -> bool:
 
 
 def living_round_docs(c: "Ctx", n: int) -> list:
-    """Tracked documents of round `n` (or finished prior rosters) still under
-    `dev/programme/`. Fails closed (raises ValueError) if `git ls-tree` fails,
-    so an unreadable `main` never reads as no documents."""
+    """Tracked documents of rounds `1..n` still under `dev/programme/`
+    (outside `LIVING_EXEMPTIONS` and the active closing roster). Fails closed
+    (raises ValueError) if `git ls-tree` fails, so an unreadable `main` never
+    reads as no documents."""
     r = c.git("ls-tree", "-r", "--name-only", c.main, "dev/programme")
     if r.returncode != 0:
         detail = (r.stderr or r.stdout or "").strip()
         raise ValueError(f"git ls-tree failed on {c.main}:dev/programme (rc={r.returncode}): {detail}")
-    tag_re = _ROUND_TAG_RE(n)
     found = []
     for path in r.stdout.splitlines():
         if not path or _is_living_exempt(path, n):
             continue
-        if path.startswith(f"dev/programme/round{n}/"):
+        rel = path.removeprefix("dev/programme/")
+        if any(1 <= int(m.group(1)) <= n for m in _ROUND_TAG_RE.finditer(rel)):
             found.append(path)
-            continue
-        m = _PRIOR_ROSTER_RE.match(path)
-        if m and int(m.group(1)) < n:
-            found.append(path)
-            continue
-        if path.startswith(("dev/programme/carries/", "dev/programme/triage/",
-                            "dev/programme/plans/", "dev/programme/designs/")):
-            if tag_re.search(os.path.basename(path)):
-                found.append(path)
     return sorted(found)
 
 
@@ -774,7 +765,8 @@ def self_test() -> int:
         # roster cannot tell the derived group from the R10 constant)
         (seat / "dev/archive/rounds/round10").mkdir(parents=True, exist_ok=True)
         g("mv", "dev/programme/rosters/wave-r10-groups.json", "dev/archive/rounds/round10/wave-r10-groups.json")
-        g("commit", "-q", "-m", "archive r10 roster for r11 dry run")
+        g("mv", "dev/programme/round10/state", "dev/archive/rounds/round10/state")
+        g("commit", "-q", "-m", "archive r10 docs for r11 dry run")
         g("push", "-q", "origin", "main")
         g("fetch", "-q", "origin")
         r11_done = {"A": "done", "B": "done", "R11-CLOSEOUT-CLEANUP": "not-started"}
@@ -816,11 +808,19 @@ def self_test() -> int:
         g("push", "-q", "origin", "main")
         g("fetch", "-q", "origin")
         before_r = remote_state()
-        # (a) triage/carry/finished-roster docs still in dev/programme/ refuse even with NO dev/programme/round10/ folder
+        # (a) round docs (rounds 1..n, whole path, optional -/_ separator) refuse even with NO dev/programme/round10/ folder
         for stray in (
             "dev/programme/triage/r10-roundend.md",
             "dev/programme/carries/r10-carry.json",
             "dev/programme/rosters/wave-r9-groups.json",
+            "dev/programme/r10-plan.md",
+            "dev/programme/triage/round10/roundend.md",
+            "dev/programme/triage/round-10-roundend.md",
+            "dev/programme/triage/round_10_notes.md",
+            "dev/programme/rosters/r10-notes.json",
+            "dev/programme/proposals/r10-proposals.md",
+            "dev/programme/round9/state/FLOW-BOARD.md",
+            "dev/programme/triage/r9-roundend.md",
         ):
             fp = seat / stray
             fp.parent.mkdir(parents=True, exist_ok=True)
@@ -844,10 +844,13 @@ def self_test() -> int:
         rc_u = run(bad_c, True, lines_u.append)
         check("unreadable main in living_round_docs fails closed (rc 2)",
               rc_u == 2 and any("REFUSED" in x and "ls-tree" in x for x in lines_u))
-        # (c) live-by-design files do not trigger the refusal (null control)
+        # (c) live-by-design and non-round files do not trigger the refusal (null control)
         for live in ("dev/programme/HANDOVER.md", "dev/programme/RULINGS.md",
-                     "dev/programme/register/audit.md", "dev/programme/delivery/1.md",
-                     "dev/programme/rosters/critical-path.json"):
+                     "dev/programme/register/audit.md", "dev/programme/register/r10-audit.md",
+                     "dev/programme/delivery/1.md", "dev/programme/delivery/r10.md",
+                     "dev/programme/rosters/critical-path.json",
+                     "dev/programme/triage/issue-5012.md",
+                     "dev/programme/carries/carry-1774.json"):
             fp = seat / live
             fp.parent.mkdir(parents=True, exist_ok=True)
             fp.write_text("live\n")
@@ -855,7 +858,7 @@ def self_test() -> int:
         g("commit", "-q", "-m", "add live-by-design docs")
         g("push", "-q", "origin", "main")
         g("fetch", "-q", "origin")
-        check("live-by-design docs and active roster pass living_round_docs (null control)",
+        check("live-by-design, non-round docs, and active roster pass living_round_docs (null control)",
               living_round_docs(mk(all_done), 10) == [])
         # (d) unclassified file directly under dev/programme/ emits non-blocking WARNING naming it
         uncls = "dev/programme/plan-2026-09-open-issues.md"
