@@ -9,3 +9,26 @@
 1798662587 HB waits for done-gate
 1798662695 HB waits for done-gate2
 1798662708 HB waits for done-gate2
+1798662849 CKPT PR2 pushed; running entities snapshot 882a73767523
+1798662854 HB waits for never-scout
+1798662925 HB waits for done-gate2
+1798663187 HB alive
+1798663200 HB waits for done-gate2
+1798663477 HB alive
+1798663477 HB waits for done-gate2
+1798663755 CKPT entities running snapshot 1347e576f803
+1798663818 HB alive
+1798663828 HB waits for done-gate2
+1798664103 HB waits for done-gate2
+1798664377 HB waits for done-gate2
+1798664579 HB waits for done-gate3
+1798664855 HB waits for done-gate3
+1798665128 HB waits for done-gate3
+1798665401 HB waits for done-gate3
+1798665674 HB waits for done-gate3
+1798665947 HB waits for done-gate3
+1798666273 CKPT RESULT published snapshot d7a3d220975e
+1798666336 INBOX acked through 1
+1798666398 DONE finished
+1798666463 DONE finished
+1798666530 DONE finished
