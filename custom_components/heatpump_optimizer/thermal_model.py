@@ -2131,9 +2131,19 @@ def _nzone_pump_heat(model: ThermalModel, power: np.ndarray, level: Any, weather
     by_step, factors = power.T.copy(order="C"), None if factor is None else factor.T.copy(order="C")
     outdoor, humidity = _step_floats(len(by_step), weather.outdoor_temps), _step_floats(len(by_step), weather.humidity, None)
     if not throttled:  # no tank to read: the whole horizon's heat is known before the walk
-        cops = np.array([float(model._batch_cop(outdoor[i], humidity[i], kw, False)) for i, kw in enumerate(by_step)])
+        can_cache = type(model)._batch_cop is ThermalModel._batch_cop and "_batch_cop" not in model.__dict__
+        cop_key = (tuple(outdoor), tuple(humidity)) if can_cache else None
+        cached = getattr(model, "_direct_cop_cache", None) if can_cache else None
+        if cached is not None and cached[:2] == (p, cop_key):
+            cops = cached[2]
+        else:
+            cops = np.array([float(model._batch_cop(outdoor[i], humidity[i], kw, False)) for i, kw in enumerate(by_step)])
+            if can_cache:
+                setattr(model, "_direct_cop_cache", (replace(p), cop_key, cops))
         known = delivered_heat_kw(p, cops[:, None], by_step, factor=factors)
-        return lambda i, tank, rows: cast(np.ndarray, known[i][rows])
+        direct_heat: PumpHeat = lambda i, tank, rows: cast(np.ndarray, known[i][rows])  # noqa: E731
+        setattr(direct_heat, "known", known)
+        return direct_heat
     runs = by_step.any(axis=1).tolist()
 
     def heat(i: int, tank: np.ndarray, rows: Any) -> np.ndarray:
