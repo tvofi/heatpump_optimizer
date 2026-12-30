@@ -245,7 +245,7 @@ from . import duty_switch, early_cutoff, fault_hold, frost_hold, pump_arbiter, p
 from . import issues, setpoint_check
 from . import quiet_windows
 from . import room_record, rooms, slab_keep, slab_seed, tank_memory
-from .tank_memory import open_loop_plan_value as _open_loop_plan_value, tank_levels
+from .tank_memory import open_loop_plan_value as _open_loop_plan_value, store_probes, tank_levels
 from . import price_tiles
 from . import solve_gate, whatif, work
 from .pump_mode import FULL_CAPABILITY, ModeCapability
@@ -1647,10 +1647,10 @@ async def _await_optimize(
         # says "Resolved" on the first solve it carries again (R10 N-log-flood).
         log_held(hass, f"process_worker_timeout:{entry_id}", True,
                  "%s; keeping the last plan, a fresh worker starts next cycle", err)
-        _raise_update_failed(
-            "process_worker_timeout", f"{err}; the last plan stays in effect", err,
-            minutes=f"{PROCESS_REPLY_TIMEOUT_S / 60:.0f}",
-        )
+        killed = isinstance(err, worker_pipe.ProcessWorkerKilled)
+        _raise_update_failed("process_worker_killed" if killed else "process_worker_timeout",
+                             f"{err}; the last plan stays in effect", err,
+                             **({} if killed else {"minutes": f"{PROCESS_REPLY_TIMEOUT_S / 60:.0f}"}))
     except ProcessWorkerUnavailable as err:
         if solve_gate.worker_stopping(hass):
             raise  # the stop killed the worker: no notice, no in-process rerun
@@ -2080,9 +2080,10 @@ def _audit_price_units(hass: HomeAssistant, config: Mapping[str, Any], entry_id:
             translation_placeholders={"entity": str(entity_id), "unit": str(unit)},
         )
     # #1657: the feed denominates every money figure, and the sensors say so
-    # (``unit_of_measurement`` and the ``currency`` attribute), but the money
-    # fields in the options dialog are labelled in the instance currency.
-    # Name the disagreement.
+    # (``unit_of_measurement`` and the ``currency`` attribute), and the money
+    # fields in the options dialog are labelled in the feed's currency too
+    # (config_flow._money); Home Assistant's own currency differs. Name the
+    # disagreement.
     declared = feed_currency(hass, price_feed(cfg))
     if declared is None or declared == resolve_currency(hass):
         issues.clear_issue(hass, "price_currency", entry_id)
@@ -3227,27 +3228,19 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         ``_plan_is_stale`` owns (``ArbiterInputs`` says why the plan rides along).
         """
         ctx = _ctx_of(self)
+        st = ctx._current_state
+        if st is not None:
+            rdr, tp = _live_reader(self), ctx._thermal_params
+            dhw, buf = (r.ok_value for r in store_probes(tp.one_store, rdr.read(CONF_DHW_TEMP_ENTITY), rdr.read(CONF_BUFFER_TANK_TEMP_ENTITY), tp.combi_read_lower_probe))
+            room_r, out_r = rdr.read(CONF_INDOOR_TEMP_ENTITY), rdr.read(CONF_OUTDOOR_TEMP_ENTITY)
+            live = {f: v for f, v in (("dhw_temperature", dhw), ("buffer_tank_temperature", buf), ("room_temperature", room_r.value if room_r.ok else None), ("outdoor_temperature", out_r.value if out_r.ok else None)) if v is not None}
+            st = replace(st, **live) if live else st
         return pump_arbiter.ArbiterInputs(
-            hass=self.hass,
-            entry=self.entry,
-            config=ctx._config,
-            mode=self._mode,
-            plan=self._optimization_result,
-            plan_stale=self._plan_is_stale(),
-            entry_released=self._entry_released,
-            state=ctx._current_state,
-            thermal=self._thermal_model,
-            params=ctx._thermal_params,
-            action=self._current_action,
-            measured_power_kw=pump_arbiter.live_power_kw(self.hass, ctx._config),
-            defrosting=self._pump_signals.defrosting,
-            opt_config=ctx._opt_config,
-            draw=self._accuracy.draw,
-            **self._legionella.arbiter_view(),
-            outdoor_c=frost_hold.outdoor_reading(self._input_health, lambda: forecast_outdoor_now(self._weather_forecast, dt_util.now()), ctx._config),
-            house_measured=self._reading_ok(CONF_INDOOR_TEMP_ENTITY)
-            or rooms.measured_c(rooms.readings_of(self), ctx._thermal_params.two_floors) is not None,
-        )
+            hass=self.hass, entry=self.entry, config=ctx._config, mode=self._mode, plan=self._optimization_result, plan_stale=self._plan_is_stale(),
+            entry_released=self._entry_released, state=st, thermal=self._thermal_model, params=ctx._thermal_params, action=self._current_action,
+            measured_power_kw=pump_arbiter.live_power_kw(self.hass, ctx._config), defrosting=self._pump_signals.defrosting, opt_config=ctx._opt_config,
+            draw=self._accuracy.draw, **self._legionella.arbiter_view(), outdoor_c=frost_hold.outdoor_reading(self._input_health, lambda: forecast_outdoor_now(self._weather_forecast, dt_util.now()), ctx._config),
+            house_measured=self._reading_ok(CONF_INDOOR_TEMP_ENTITY) or rooms.measured_c(rooms.readings_of(self), ctx._thermal_params.two_floors) is not None)
 
     def diagnostics_state(self) -> CoordinatorDiagnostics:
         """What diagnostics may read about this instance, as one view (#1739)."""
@@ -4407,15 +4400,15 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
 
         # The defrost derate's humidity bucket is resolved from this, so it has
         # to be current before anything calls compute_cop.
+        circulation.observe_flow(self, self.hass, ctx._config, _ctx_of(self)._thermal_params)
         _publish_params(self, ambient_humidity=self._current_humidity(), still_fans=emitters.still_fans(reader, _ctx_of(self)._thermal_params),
-                        valve_curve_shift_k=self._learned.observe_valve_shift(reader, self._thermal_model, _ctx_of(self)._current_state, dt_util.now().timestamp() / 3600.0))
+                        valve_curve_shift_k=self._learned.observe_valve_shift(reader, self._thermal_model, _ctx_of(self)._current_state, dt_util.now().timestamp() / 3600.0, loop_still=circulation.flow_of(self) is not None))
 
         # External heat runs before health/arm so its slots join both (#4494).
         self._update_external_heat_detection(reader)
         # Complete the health snapshot before any learner consults it.
         self._input_health = reader.health
         self._input_returns.arm(reader.health)
-        circulation.observe_flow(self, self.hass, ctx._config, _ctx_of(self)._thermal_params)
         self._learner_freezes = FreezeRecord()
 
         # #2 (gated): the curve learner's daily comfort evidence. Moved here,
@@ -4432,8 +4425,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         if buffer_reading.ok and (buffer_value := buffer_reading.value) is not None:
             await self._learned.async_learn_buffer(buffer_value)
 
-        slab_sensed = slab_seed.judge(self._config_notices, self.hass, floor_return,
-                                      _ctx_of(self)._current_state.room_temperature, self._pump_signals, *loop)
+        slab_sensed = slab_seed.judge(floor_return, _ctx_of(self)._current_state.room_temperature,
+                                      self._pump_signals, *loop)
         # Seed Cycle 0 before ThermalLearning.async_learn snapshots its baseline (#4239, R11-D12-TWOZONE-LEARNER-P2).
         if self.slab_keep.noted is None:
             first_seed = await self.slab_keep.async_first_seed(
@@ -4896,9 +4889,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
     ) -> list[float]:
         """Overlay Open-Meteo irradiance, aligned by wall-clock time.
 
-        The weather-entity path above aligns by *position*, which assumes its
-        first forecast entry is the current hour — not guaranteed. An
-        irradiance series carries its own timestamps, so match on those.
+        The weather-entity path above also matches by timestamp, and falls
+        back to position when no entry carries one. An irradiance series
+        carries its own timestamps, so match on those.
         """
         if self._open_meteo is None or not self._open_meteo.available:
             return solar

@@ -1,6 +1,18 @@
 {
+<<<<<<<< HEAD:tests/mutation_ledger/killed_by/dhw_charges.py/ship_charges.GUARD_OFF.ec53c45b.json
   "anchor": "custom_components/heatpump_optimizer/dhw_charges.py:ship_charges GUARD_OFF ec53c45b",
+|||||||| a5b4956115:tests/mutation_ledger/killed_by/dhw_charges.py/_StoreProgram.plan.GUARD_OFF.433166cf.json
+  "anchor": "custom_components/heatpump_optimizer/dhw_charges.py:_StoreProgram.plan GUARD_OFF 433166cf",
+========
+  "anchor": "custom_components/heatpump_optimizer/emitter_learning.py:_zone_diag_row GUARD_OFF 3c9f7c08",
+>>>>>>>> 3321d46ddbdfb4b95b8ee18c4b5d18e83ac9785d:tests/mutation_ledger/killed_by/emitter_learning.py/_zone_diag_row.GUARD_OFF.3c9f7c08.json
   "killed_by": "tests/guard_pins.py",
+<<<<<<<< HEAD:tests/mutation_ledger/killed_by/dhw_charges.py/ship_charges.GUARD_OFF.ec53c45b.json
   "old": "    if work.current().budget is None or planner.model.params.one_store:",
+|||||||| a5b4956115:tests/mutation_ledger/killed_by/dhw_charges.py/_StoreProgram.plan.GUARD_OFF.433166cf.json
+  "old": "            if not k % 8:",
+========
+  "old": "    if stay is not None:",
+>>>>>>>> 3321d46ddbdfb4b95b8ee18c4b5d18e83ac9785d:tests/mutation_ledger/killed_by/emitter_learning.py/_zone_diag_row.GUARD_OFF.3c9f7c08.json
   "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
 }

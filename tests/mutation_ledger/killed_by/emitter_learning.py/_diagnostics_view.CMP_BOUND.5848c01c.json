@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/emitter_learning.py:_diagnostics_view CMP_BOUND 5848c01c",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        _zone_diag_row(lr, k, sp, sd, stay, plan_uas[k] if k < len(plan_uas) else None)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`_zone_diag_row(lr, k, sp, sd, stay, plan_uas[k] if k <= len(plan_uas) else None)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

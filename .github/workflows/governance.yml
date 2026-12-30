@@ -342,7 +342,7 @@ jobs:
     # checkout (policy-lint-mutants) or race the clock in their own
     # fixtures (cloud-relay, verdict-bus). Re-derive:
     # dev/audit/harnesses/r11_selftest_timeout.py SINCE UNTIL [SINCE UNTIL].
-    timeout-minutes: ${{ github.event_name == 'push' && 150 || 45 }}
+    timeout-minutes: ${{ github.event_name == 'push' && 150 || 75 }}
     env:
       HPO_JOB_GRADES: nothing
       # A light push (#3885) is scoped as a pull request is and traces nothing: its
