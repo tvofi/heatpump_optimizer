@@ -1,0 +1,61 @@
+HEAD=ff5653914737eb098b188cf9931dfa50e7ae45cc N=a5b4956115a9a399e00bf0a157b2f22779569653
+  173 unpinned site(s) of 13363 candidate sites, 13 at the ratchet base a5b4956115a9a399e00bf0a157b2f22779569653; the ledger agrees with the deterministic inventory
+MUTATION TABLE -- scope changed: 48 production file(s) whose code this diff adds or modifies
+pin drivers: 42 of 42 recorded closures (scope changed: the scoped gate's selection; --scope full drives every closure)
+PIN SHARD 1/6 -- 29 of 160 site(s), split by anchor
+PIN KILLED -- 29 new unpinned site(s) against a5b4956115a9a399e00bf0a157b2f22779569653 to drive
+  29 mutant(s) over 48 file(s); drivers in play: tests/arch_score_head.py, tests/assistant.py, tests/backtest.py, tests/block_duty.py, tests/boost_drift_replay.py, tests/boost_duration.py, tests/class_ratchet.py, tests/config_flow_steps.py, tests/cycle_lane.py, tests/debug_collect.py, tests/deployment_shape.py, tests/doc_claims.py, tests/edge.py, tests/entities.py, tests/env_drift.py, tests/features.py, tests/features_actuation.py, tests/features_cycle.py, tests/features_dhw.py, tests/features_inputs.py, tests/features_model.py, tests/features_plan.py, tests/features_surface.py, tests/finite_boundary.py, tests/guard_pins.py, tests/harness_headers.py, tests/manual_plan.py, tests/optimality.py, tests/plan_view.py, tests/setup_check.py, tests/solar_alignment.py, tests/stress.py, tests/structure.py, tests/typing_ruler.py, tests/validate.py, tests/wood_advisor.py
+  ref-driven drivers compare against 'a5b4956115a9a399e00bf0a157b2f22779569653' (run.sh's GOLDEN_REF resolution)
+  null control: custom_components/heatpump_optimizer/comfort_band.py:82 NULL_COMMENT, a comment-only edit every driver in play must let survive
+  tests/harness_headers.py: baseline and null control deferred until a mutant survives every shared driver
+  tests/stress.py: baseline and null control deferred until a mutant survives every shared driver
+  tests/arch_score_head.py: baseline and null control deferred until a mutant run of it is red
+  tests/assistant.py: baseline and null control deferred until a mutant run of it is red
+  tests/backtest.py: baseline and null control deferred until a mutant run of it is red
+  tests/block_duty.py: baseline and null control deferred until a mutant run of it is red
+  tests/boost_drift_replay.py: baseline and null control deferred until a mutant run of it is red
+  tests/boost_duration.py: baseline and null control deferred until a mutant run of it is red
+  tests/class_ratchet.py: baseline and null control deferred until a mutant run of it is red
+  tests/config_flow_steps.py: baseline and null control deferred until a mutant run of it is red
+  tests/cycle_lane.py: baseline and null control deferred until a mutant run of it is red
+  tests/debug_collect.py: baseline and null control deferred until a mutant run of it is red
+  tests/deployment_shape.py: baseline and null control deferred until a mutant run of it is red
+  tests/doc_claims.py: baseline and null control deferred until a mutant run of it is red
+  tests/edge.py: baseline and null control deferred until a mutant run of it is red
+  tests/entities.py: baseline and null control deferred until a mutant run of it is red
+  tests/features.py: baseline and null control deferred until a mutant run of it is red
+  tests/features_actuation.py: baseline and null control deferred until a mutant run of it is red
+  tests/features_cycle.py: baseline and null control deferred until a mutant run of it is red
+  tests/features_dhw.py: baseline and null control deferred until a mutant run of it is red
+  tests/features_inputs.py: baseline and null control deferred until a mutant run of it is red
+  tests/features_model.py: baseline and null control deferred until a mutant run of it is red
+  tests/features_plan.py: baseline and null control deferred until a mutant run of it is red
+  tests/features_surface.py: baseline and null control deferred until a mutant run of it is red
+  tests/finite_boundary.py: baseline and null control deferred until a mutant run of it is red
+  tests/guard_pins.py: baseline and null control deferred until a mutant run of it is red
+  tests/manual_plan.py: baseline and null control deferred until a mutant run of it is red
+  tests/optimality.py: baseline and null control deferred until a mutant run of it is red
+  tests/plan_view.py: baseline and null control deferred until a mutant run of it is red
+  tests/setup_check.py: baseline and null control deferred until a mutant run of it is red
+  tests/solar_alignment.py: baseline and null control deferred until a mutant run of it is red
+  tests/structure.py: baseline and null control deferred until a mutant run of it is red
+  tests/typing_ruler.py: baseline and null control deferred until a mutant run of it is red
+  tests/validate.py: baseline and null control deferred until a mutant run of it is red
+  tests/wood_advisor.py: baseline and null control deferred until a mutant run of it is red
+  baseline tests/env_drift.py: rc=0 failed=0 301s
+  null control custom_components/heatpump_optimizer/comfort_band.py:82 NULL_COMMENT survived every driver
+  baseline tests/typing_ruler.py: rc=1 failed=1 26s
+  baseline tests/guard_pins.py: rc=1 failed=1 28s
+
+MUTATION TABLE INCONCLUSIVE
+  - the baseline is already red in tests/typing_ruler.py, so no mutant's verdict means anything. Fix the suite first. A script the scoped gate also selected carries this red on `fast`; one it scoped out does not, and is covered by the forced `full` run on `main` rather than by any check on this pull request.
+      tests/typing_ruler.py: errors did not grow  [recorded 0, measured 2 (+2)]; by_code[no-untyped-call] did not grow  [recorded 0, measured 2 (+2)]; the pinned census passed under HPO_TYPING_PYTHON  [/opt/hpo/venv-ha/bin/python exited 1; its own output is above. A non-zero exit is the census growing, or guard 2 refusing an unpinned interpreter]
+
+MUTATION TABLE INCONCLUSIVE
+  - the baseline is already red in tests/guard_pins.py, so no mutant's verdict means anything. Fix the suite first. A script the scoped gate also selected carries this red on `fast`; one it scoped out does not, and is covered by the forced `full` run on `main` rather than by any check on this pull request.
+      tests/guard_pins.py: IndexError: tuple index out of range
+  baseline tests/config_flow_steps.py: rc=1 failed=2 59s
+
+MUTATION TABLE INCONCLUSIVE
+  - the baseline is already red in tests/config_flow_steps.py, so no mutant's verdict means anything. Fix the suite first. A script the scoped gate also selected carries this red on `fast`; one it scoped out does not, and is covered by the forced `full` run on `main` rather than by any check on this pull request.
+      tests/config_flow_steps.py: an install from the full initial walk: no untouched page reloads  [reloaded ['building']]; null control: one changed value on one page reloads exactly that page  [reloaded ['tuning', 'building']]
