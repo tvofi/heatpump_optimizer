@@ -2043,7 +2043,7 @@ def check_combi_24h_lane(*, max_rows: int | None = None) -> dict[str, Any]:
     checked = 0
     over_pmax: list[dict[str, Any]] = []
     for i, r in enumerate(rows):
-        cfg = {**M.row_to_config(r, spec), C.CONF_DHW_COMBI_TANK_ENABLED: True}
+        cfg = TM.store_as_two_tanks({**M.row_to_config(r, spec), C.CONF_DHW_COMBI_TANK_ENABLED: True})
         p = TM.ThermalParameters.from_config(cfg)
         if not p.one_store:
             continue
@@ -2089,14 +2089,14 @@ def check_combi_cap_4942(row_indices: tuple[int, ...] = (6,)) -> dict[str, Any]:
     results = []
     for idx in row_indices:
         r = rows[idx]
-        cfg = {
+        cfg = TM.store_as_two_tanks({
             **M.row_to_config(r, spec),
             C.CONF_DHW_COMBI_TANK_ENABLED: True,
             C.CONF_HEAT_PUMP_MAX_POWER: 5.0,
             C.CONF_QUIET_SILENT_WINDOWS: "00:00-24:00",
             C.CONF_SILENT_MODE_FRACTION: 0.6,
             C.CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY: "switch.matrix_cap",
-        }
+        })
         p = TM.ThermalParameters.from_config(cfg)
         if not p.one_store:
             continue
@@ -2127,11 +2127,11 @@ def check_combi_step_size_4939_4941() -> dict[str, Any]:
     rows = M.generate_covering_array(axes)
     target_cfg = None
     for r in rows:
-        cand = {
+        cand = TM.store_as_two_tanks({
             **M.row_to_config(r, spec),
             C.CONF_DHW_COMBI_TANK_ENABLED: True,
             C.CONF_HEAT_PUMP_MAX_POWER: 6.0,
-        }
+        })
         p = TM.ThermalParameters.from_config(cand)
         if p.one_store:
             target_cfg = cand
