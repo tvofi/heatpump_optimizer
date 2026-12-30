@@ -1,38 +1,3 @@
-diff --git a/custom_components/heatpump_optimizer/emitters.py b/custom_components/heatpump_optimizer/emitters.py
-index 1d600b8157..369420b16a 100644
---- a/custom_components/heatpump_optimizer/emitters.py
-+++ b/custom_components/heatpump_optimizer/emitters.py
-@@ -648,6 +648,7 @@ def zone_conductances(p: ThermalParameters) -> list[float]:
-     if p.nzone_active:
-         weights = [group.emitter_share for group in p.zone_groups]
-         total_w = sum(weights)
-+        power, design_dt = p.max_electrical_power * p.cop_nominal_floored, p.emitter_design_delta_t_floored
-         learned = dict(p.emitter_output) if mixing_valve.is_throttling(p.mixing_valve_mode) and not p.one_store and not p.second_source else {}
-         moves = dict(p.zone_water_moves)
-         open_parts = dict(p.zone_open_parts)
-@@ -662,7 +663,8 @@ def zone_conductances(p: ThermalParameters) -> list[float]:
-                 part = open_parts.get(group.group_id, p.emitter_open_part)
-                 out.append(nzone_first_ua(p, group) * float(learned[group.group_id]) * part)
-             else:
--                out.append((nameplate_ua(p) * (weight / total_w) if total_w > 0.0 else 0.0) * p.emitter_open_part)
-+                # a circuit's own expression (``_raw_uas_and_bends``), so a floor run as a group draws on the same float
-+                out.append((weight / total_w * power / design_dt if total_w > 0.0 else 0.0) * p.emitter_open_part)
-         return out
-     return zone_heat(house := house_emitters(p), [c.ua for c in house.circuits])[0]
- 
-diff --git a/custom_components/heatpump_optimizer/sysid.py b/custom_components/heatpump_optimizer/sysid.py
-index 08575b23de..a1a2b0ad8b 100644
---- a/custom_components/heatpump_optimizer/sysid.py
-+++ b/custom_components/heatpump_optimizer/sysid.py
-@@ -428,7 +428,7 @@ class HousePlant:
-         fit -- the whole-house figures are a single-zone model's, which a
-         two-zone install neither runs nor is offered."""
-         two_zone = p.two_zone_enabled
--        if p.several_zones and p.nzone_active:
-+        if p.nzone_active:
-             mass = sum(g.thermal_mass_kwh_per_k for g in p.zone_groups)
-         else:
-             mass = p.upper_floor_thermal_mass + p.lower_floor_thermal_mass if two_zone else p.room_thermal_mass
 diff --git a/custom_components/heatpump_optimizer/thermal_model.py b/custom_components/heatpump_optimizer/thermal_model.py
 index ba56510c35..c34d647155 100644
 --- a/custom_components/heatpump_optimizer/thermal_model.py
@@ -47,7 +12,7 @@ index ba56510c35..c34d647155 100644
              ), dt_hours, limits)
  
 diff --git a/custom_components/heatpump_optimizer/zone_physics.py b/custom_components/heatpump_optimizer/zone_physics.py
-index 84363cc1d9..1488b44117 100644
+index 84363cc1d9..17fb55c300 100644
 --- a/custom_components/heatpump_optimizer/zone_physics.py
 +++ b/custom_components/heatpump_optimizer/zone_physics.py
 @@ -629,47 +629,14 @@ class StepInput(NamedTuple):
@@ -192,10 +157,10 @@ index 84363cc1d9..1488b44117 100644
          u_arr = zone_loss(model, [step.wind], [step.rain])
          u_t, u_bytes = tuple(float(v) for v in u_arr[0].tolist()), u_arr.tobytes()
 -    law_t, gair_t = plant.step_tuples(u_bytes, dt_hours)
-+    law, gain_air = plant.step_mats(u_bytes, dt_hours)
      sun_kw = model.compute_solar_gain(step.sun) if step.sun != 0.0 else 0.0
      pump_kw = model._step_pump_heat(step, float(state.buffer_tank_temperature), False)
 -    return u_t, law_t, gair_t, sun_kw, pump_kw
++    law, gain_air = plant.step_mats(u_bytes, dt_hours)
 +    return u_t, law, gain_air, sun_kw, pump_kw
  
  

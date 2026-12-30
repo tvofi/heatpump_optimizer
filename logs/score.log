@@ -1,0 +1,28 @@
+base one|winter_typical|winter_cold {'base.ship': 60.1043, 'base.seamx': 60.1043, 'base.ladder': 60.1043, 'head.ship': 60.1043, 'head.seamx': 60.1043, 'head.ladder': 60.1043}
+base one|summer_negative|shoulder {'base.ship': 0.3058, 'base.seamx': 0.3058, 'base.ladder': 0.2719, 'head.ship': 0.3117, 'head.seamx': 0.3117, 'head.ladder': 0.2679}
+base one|winter_narrow|shoulder {'base.ship': 11.4507, 'base.seamx': 11.4507, 'base.ladder': 11.4507, 'head.ship': 11.6247, 'head.seamx': 11.6247, 'head.ladder': 11.6247}
+base dhw|one|summer_negative|shoulder {'base.ship': 1.2262, 'base.seamx': 1.2262, 'base.ladder': 1.208, 'head.ship': 1.2265, 'head.seamx': 1.2265, 'head.ladder': 1.2051}
+base dhw|one|shoulder|winter_cold {'base.ship': 54.8976, 'base.seamx': 54.8976, 'base.ladder': 54.8976, 'head.ship': 55.0036, 'head.seamx': 55.0036, 'head.ladder': 55.0094}
+base dhw|two|winter_moderate|winter_cold {'base.ship': 107.0872, 'base.seamx': 107.0872, 'base.ladder': 106.0213, 'head.ship': 107.6851, 'head.seamx': 107.6851, 'head.ladder': 106.44}
+rc=0
+base two|winter_typical|winter_cold {'base.ship': 77.4034, 'base.seamx': 77.4034, 'base.ladder': 77.9451, 'head.ship': 77.4712, 'head.seamx': 77.4712, 'head.ladder': 77.503}
+base one|shoulder|winter_cold {'base.ship': 48.4113, 'base.seamx': 48.4113, 'base.ladder': 48.3523, 'head.ship': 48.5851, 'head.seamx': 48.5851, 'head.ladder': 48.4044}
+base dhw|one|winter_narrow|shoulder {'base.ship': 19.007, 'base.seamx': 19.007, 'base.ladder': 18.9616, 'head.ship': 19.1545, 'head.seamx': 19.1545, 'head.ladder': 19.1545}
+base dhw|one|winter_typical|winter_cold {'base.ship': 69.4796, 'base.seamx': 69.4796, 'base.ladder': 69.4796, 'head.ship': 69.4796, 'head.seamx': 69.4796, 'head.ladder': 69.4796}
+base dhw|two|winter_typical|winter_cold {'base.ship': 87.7917, 'base.seamx': 87.7917, 'base.ladder': 87.7218, 'head.ship': 87.7684, 'head.seamx': 87.7684, 'head.ladder': 87.7684}
+base dhw|two|winter_extreme|winter_cold {'base.ship': 131.3572, 'base.seamx': 131.3572, 'base.ladder': 130.8702, 'head.ship': 132.0285, 'head.seamx': 132.0285, 'head.ladder': 130.7802}
+rc=0
+head one|winter_typical|winter_cold {'base.ship': 60.1005, 'base.seamx': 60.1005, 'base.ladder': 60.1005, 'head.ship': 60.1005, 'head.seamx': 60.1005, 'head.ladder': 60.1005}
+head one|summer_negative|shoulder {'base.ship': 0.2937, 'base.seamx': 0.2937, 'base.ladder': 0.2611, 'head.ship': 0.2937, 'head.seamx': 0.2937, 'head.ladder': 0.2511}
+head one|winter_narrow|shoulder {'base.ship': 11.4506, 'base.seamx': 11.4506, 'base.ladder': 11.4506, 'head.ship': 11.5204, 'head.seamx': 11.5204, 'head.ladder': 11.5204}
+head dhw|one|summer_negative|shoulder {'base.ship': 1.2141, 'base.seamx': 1.2141, 'base.ladder': 1.1966, 'head.ship': 1.2088, 'head.seamx': 1.2088, 'head.ladder': 1.1878}
+head dhw|one|shoulder|winter_cold {'base.ship': 54.9139, 'base.seamx': 54.9139, 'base.ladder': 54.9139, 'head.ship': 54.9504, 'head.seamx': 54.9504, 'head.ladder': 54.9443}
+head dhw|two|winter_moderate|winter_cold {'base.ship': 107.0421, 'base.seamx': 107.0421, 'base.ladder': 106.005, 'head.ship': 106.9297, 'head.seamx': 106.9297, 'head.ladder': 106.2232}
+rc=0
+head two|winter_typical|winter_cold {'base.ship': 77.378, 'base.seamx': 77.378, 'base.ladder': 77.9204, 'head.ship': 77.3626, 'head.seamx': 77.3626, 'head.ladder': 77.4045}
+head one|shoulder|winter_cold {'base.ship': 48.4307, 'base.seamx': 48.4307, 'base.ladder': 48.3666, 'head.ship': 48.5697, 'head.seamx': 48.5697, 'head.ladder': 48.3672}
+head dhw|one|winter_narrow|shoulder {'base.ship': 19.0047, 'base.seamx': 19.0047, 'base.ladder': 18.9612, 'head.ship': 19.05, 'head.seamx': 19.05, 'head.ladder': 19.05}
+head dhw|one|winter_typical|winter_cold {'base.ship': 69.4715, 'base.seamx': 69.4715, 'base.ladder': 69.4715, 'head.ship': 69.4715, 'head.seamx': 69.4715, 'head.ladder': 69.4715}
+head dhw|two|winter_typical|winter_cold {'base.ship': 87.77, 'base.seamx': 87.77, 'base.ladder': 87.6988, 'head.ship': 87.7309, 'head.seamx': 87.7309, 'head.ladder': 87.7309}
+head dhw|two|winter_extreme|winter_cold {'base.ship': 131.3392, 'base.seamx': 131.3392, 'base.ladder': 130.8521, 'head.ship': 131.8116, 'head.seamx': 131.8116, 'head.ladder': 130.5722}
+rc=0

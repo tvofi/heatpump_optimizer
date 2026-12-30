@@ -1,0 +1,28 @@
+base one|winter_typical|winter_cold reported 60.1042784820211 seam 60.1042784820211 best cand0 60.1042784820211
+base one|summer_negative|shoulder reported 0.3058088925192668 seam 0.3058088925192668 best 0.75ub 0.27191993524943026
+base one|winter_narrow|shoulder reported 11.450718897059998 seam 11.450718897059998 best cand3 11.450718897059998
+base dhw|one|summer_negative|shoulder reported 1.2261576321250218 seam 1.2261576321250218 best 0.75ub 1.2080113378141573
+base dhw|one|shoulder|winter_cold reported 54.897556576693354 seam 54.897556576693354 best cand0 54.897556576693354
+base dhw|two|winter_moderate|winter_cold reported 107.08721844525613 seam 107.08721844525613 best 0.75ub 106.02134138786138
+rc=0
+base two|winter_typical|winter_cold reported 77.40337278116874 seam 77.40337278116874 best cand3 77.94513354455162
+base one|shoulder|winter_cold reported 48.411306197317955 seam 48.411306197317955 best ladder0.7 48.35234973924479
+base dhw|one|winter_narrow|shoulder reported 19.007031237241378 seam 19.007031237241378 best ladder2 18.96155691590259
+base dhw|one|winter_typical|winter_cold reported 69.47964532244129 seam 69.47964532244129 best cand0 69.47964532244129
+base dhw|two|winter_typical|winter_cold reported 87.79165425820683 seam 87.79165425820683 best ladder2 87.72180432882139
+base dhw|two|winter_extreme|winter_cold reported 131.35720380649678 seam 131.35720380649678 best ladder1.5 130.87019830884557
+rc=0
+head one|winter_typical|winter_cold reported 60.10049226423929 seam 60.10049226423929 best cand0 60.10049226423929
+head one|summer_negative|shoulder reported 0.2936516207079656 seam 0.2936516207079656 best ladder1.5 0.2511417035081347
+head one|winter_narrow|shoulder reported 11.520395992202916 seam 11.520395992202916 best cand2 11.520395992202916
+head dhw|one|summer_negative|shoulder reported 1.2088442519502662 seam 1.2088442519502662 best 0.75ub 1.1877524583141705
+head dhw|one|shoulder|winter_cold reported 54.95043953821528 seam 54.95043953821528 best ladder2 54.944262442670805
+head dhw|two|winter_moderate|winter_cold reported 106.92965578762045 seam 106.92965578762045 best ladder1.25 106.22317953325876
+rc=0
+head two|winter_typical|winter_cold reported 77.36255817513666 seam 77.36255817513666 best ladder0.1 77.404471080094
+head one|shoulder|winter_cold reported 48.56972703304124 seam 48.56972703304124 best ladder2 48.367171468726596
+head dhw|one|winter_narrow|shoulder reported 19.050041511394916 seam 19.050041511394916 best cand1 19.050041511394916
+head dhw|one|winter_typical|winter_cold reported 69.47153350601835 seam 69.47153350601835 best cand0 69.47153350601835
+head dhw|two|winter_typical|winter_cold reported 87.7308958672275 seam 87.7308958672275 best cand1 87.7308958672275
+head dhw|two|winter_extreme|winter_cold reported 131.81161400662214 seam 131.81161400662214 best ladder2 130.57221476263692
+rc=0

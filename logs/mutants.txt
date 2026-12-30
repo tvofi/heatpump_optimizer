@@ -1,0 +1,62 @@
+== mut-clamp
+  FAIL a step's measured heat stands for the pump's in a house of groups, and a second source never cools a tank  [[((<function <lambda> at 0x7f2892623060>,), False, True), ((<function <lambda> at 0x7f2892623270>,), False, True)]]
+1 of 1474 FEATURE CHECKS (surface) FAILED
+rc=1
+== mut-diverter
+  FAIL R11-OWNER-SETUP-PROCESS-VIEW P1-a: every cell's plant is distinct and complete, each pipe a drawn edge (997 cells)  [{'no_valve/zones=False/wood=False/dhw=combi internal_coil/buffer=absent/valve=True': ['part diverter present=True, expected False'], 'no
+  FAIL R12-OWNER-PROCESS-FLOW-OVERHAUL D-2 Option B: diverter legs match non-two-tank and two_tank_4way (j_buf_mid / combined untagged return into heat_pump.in) (820 cells, 113 two-tank)  [['no_valve/zones=False/wood=False/dhw=combi internal_coil/buffer=absent
+  FAIL R12-OWNER-COMBI-LAYERED: a separate tank with no exchanger answer reads coil, typical; a combi store has no answer  [{'separate': {'id': 'dhw_tank', 'kind': 'dhw_tank', 'ports': ['coil_in', 'coil_out', 'cold_in', 'hot_out'], 'variant': 'separate', 'exch
+  FAIL R12-OWNER-COMBI-LAYERED: a combi store's variant is its own type for every type, tank_in_tank from combi_store, and an unknown type the default  [{'internal_coil': 'separate', 'tank_in_tank': 'separate', 'external_station': 'separate', 'custom': 'separa
+  FAIL an unrecognised stored exchanger reads as the typical coil; a combi store draws none
+5 of 1474 FEATURE CHECKS (surface) FAILED
+rc=1
+== mut-metered
+  FAIL without a valve a metered step's heat arrives whole, and a planned one's up to what the circuits can pass at their hottest  [[((None,), (False, True), (True, False))]]
+  FAIL without a valve the one group half a kelvin under the hottest flow refuses its own excess and no other does; heat a meter read is refused nowhere  [[[1.93162393]] 1.9316239316239314]
+2 of 1474 FEATURE CHECKS (surface) FAILED
+rc=1
+== mut-noshare
+  FAIL a group whose emitter takes no share gets no heat and stops no other group's  [_Flows(emitter_kw=array([[2. ],
+  FAIL each of the 192 setups: a schedule alone, stepped or run whole, is its row of a batch of nine, bit for bit  [192 [(8, 'none', None, False, False, False), (8, 'none', None, False, False, True), (8, 'none', None, False, True, False), (8, 'none', None, Fal
+2 of 1474 FEATURE CHECKS (surface) FAILED
+rc=1
+== mut-onegroup
+  FAIL a house's plant weighs its groups where it has several, else its floors or its room  [[((ThermalParameters(room_thermal_mass=7.0, slab_thermal_mass=5.0, heat_loss_coefficient=0.15, house_heat_loss_scale=1.0, slab_heat_transfer=0.8, upper_floor_thermal_m
+1 of 1474 FEATURE CHECKS (surface) FAILED
+rc=1
+== mut-refuse
+  FAIL (g) the exchanger answer is refused with no hot-water tank and on a combi store, whose upper zone the pump heats directly, and accepted once the same house answers that its tanks are two  [{'no hot-water tank': ([], ServiceValidationError('The hot-water
+1 of 1474 FEATURE CHECKS (surface) FAILED
+rc=1
+== mut-refuseall
+  FAIL (g) apply_topology stores the separate tank's exchanger answer, and the plant draws it answered  [[] ServiceValidationError('The hot-water exchanger applies only to a separate hot-water tank')]
+  FAIL (g) the exchanger answer is the hot-water tank's, not the two-tank layout's: stored on single_tank_valve  [[] ServiceValidationError('The hot-water exchanger applies only to a separate hot-water tank')]
+  FAIL (g) the exchanger answer is refused with no hot-water tank and on a combi store, whose upper zone the pump heats directly, and accepted once the same house answers that its tanks are two  [{'no hot-water tank': ([], ServiceValidationError('The hot-water
+  FAIL (g) a call that switches the separate tank on may answer its exchanger in the same write  [[] ServiceValidationError('The hot-water exchanger applies only to a separate hot-water tank')]
+4 of 1474 FEATURE CHECKS (surface) FAILED
+rc=1
+== mut-slabweight
+  FAIL the house's air is its groups' by floor area and its slab its slabs'; a house without a slab has none  [[(np.float64(20.5), array(21.), array(19.), np.float64(18.75)), (np.float64(20.0), array(21.), array(19.), None)]]
+  FAIL the groups' slabs read as the one slab there is; none without groups, without a state and before one is carried  [[((ThermalParameters(room_thermal_mass=10.0, slab_thermal_mass=5.0, heat_loss_coefficient=0.15, house_heat_loss_scale=1.0, slab_heat_transf
+  FAIL a house stepped is the same house run whole to the last bit, its slab temperature too, which weighs the slabs by mass  [{'one zone, valve none': 0.0, 'two floors, valve none': 0.0, 'two unlike slabs, valve none': 4.559907143418638, 'one zone, valve manu
+  FAIL the two floors settle at the valve's top where the older solve puts them, and the zones with them
+  FAIL the house's own readings follow its groups: the room by area, the floors the first two, the slab the slabs'
+5 of 1474 FEATURE CHECKS (surface) FAILED
+rc=1
+== mut-stepsum
+  FAIL each of the 192 setups: a schedule alone, stepped or run whole, is its row of a batch of nine, bit for bit  [192 [(3, 'none', 'separate', False, False, False), (3, 'none', 'separate', False, True, False)]]
+1 of 1474 FEATURE CHECKS (surface) FAILED
+rc=1
+== mut-uakey
+  FAIL cached nzone_flow_set is immutable and responds to loss, room heat and valve ua changes  [28.009360819525316 31.20686315703628 26.29783932429778 28.009360819525316]
+1 of 1474 FEATURE CHECKS (surface) FAILED
+rc=1
+== mut-ulp
+  FAIL two floors run as two groups match the single engine identically  [{'none': (0.0, 0.0), 'manual': (3.552713678800501e-15, 3.552713678800501e-15)}]
+  FAIL one zone run as one group matches the single engine identically  [{('the default house', 'none'): (0.0, 0.0), ('the default house', 'manual'): (0.0, 0.0), ('a light one', 'none'): (0.0, 0.0), ('a light one', 'manual'): (1.7763568394002505e-14, 1.4210854
+2 of 1474 FEATURE CHECKS (surface) FAILED
+rc=1
+== mut-writeable
+  FAIL cached nzone_flow_set is immutable and responds to loss, room heat and valve ua changes  [29.20775552210176 33.124177073360954 27.09196539632645 26.655949952823416]
+1 of 1474 FEATURE CHECKS (surface) FAILED
+rc=1
