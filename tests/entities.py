@@ -11908,6 +11908,196 @@ for name, data in files.items():
     )
 
 
+def _r12_check_raised_issues_translated(pkg: Path, lang_docs: dict[str, dict[str, object]]) -> tuple[list[str], list[str], list[str]]:
+    """Return ``(key_count, unresolved_sites, missing_entries)`` across every raisable repair issue."""
+    from heatpump_optimizer import plan_breach, pump_mode, setup_check, supply_hold
+
+    consts: dict[tuple[str, str], str] = {}
+    trees: dict[str, ast.Module] = {}
+    for py_path in sorted(pkg.glob("*.py")):
+        tree = ast.parse(py_path.read_text(encoding="utf-8"), str(py_path))
+        trees[py_path.name] = tree
+        for stmt in tree.body:
+            if isinstance(stmt, ast.Assign) and len(stmt.targets) == 1:
+                tgt = stmt.targets[0]
+                if isinstance(tgt, ast.Name) and isinstance(stmt.value, ast.Constant) and isinstance(stmt.value.value, str):
+                    consts[(py_path.name, tgt.id)] = stmt.value.value
+                elif isinstance(tgt, ast.Tuple) and isinstance(stmt.value, ast.Tuple) and len(tgt.elts) == len(stmt.value.elts):
+                    for n_el, v_el in zip(tgt.elts, stmt.value.elts):
+                        if isinstance(n_el, ast.Name) and isinstance(v_el, ast.Constant) and isinstance(v_el.value, str):
+                            consts[(py_path.name, n_el.id)] = v_el.value
+            elif isinstance(stmt, ast.AnnAssign) and isinstance(stmt.target, ast.Name):
+                if isinstance(stmt.value, ast.Constant) and isinstance(stmt.value.value, str):
+                    consts[(py_path.name, stmt.target.id)] = stmt.value.value
+
+    def _resolve_static(fname: str, node: ast.AST) -> set[str] | None:
+        if isinstance(node, ast.Constant) and isinstance(node.value, str):
+            return {node.value}
+        if isinstance(node, ast.Name) and (fname, node.id) in consts:
+            return {consts[(fname, node.id)]}
+        if isinstance(node, ast.IfExp):
+            a = _resolve_static(fname, node.body)
+            b = _resolve_static(fname, node.orelse)
+            if a is not None and b is not None:
+                return a | b
+        return None
+
+    def _dynamic_keys(fname: str, call: ast.Call, key_expr: ast.AST) -> set[str] | None:
+        src = ast.unparse(key_expr)
+        if fname == "coordinator.py" and "pump_mode_unreadable_" in src:
+            return {f"pump_mode_unreadable_{c.text_key}" for c in (*pump_mode.MODES.values(), pump_mode.FULL_CAPABILITY)}
+        if fname == "coordinator.py" and "comfort_band.variant_key" in src:
+            variants = {
+                n.args[1].value
+                for n in ast.walk(trees["comfort_band.py"])
+                if isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id == "BandViolation"
+                and len(n.args) >= 2 and isinstance(n.args[1], ast.Constant) and isinstance(n.args[1].value, str)
+            }
+            expanded = set()
+            for v in variants:
+                expanded |= {"day_outside_band", "night_outside_band"} if v == "comfort_outside_band" else {v}
+            return {"comfort_band_contradiction"} | {f"comfort_band_contradiction_{v}" for v in expanded}
+        if fname == "issues.py" and src == "key":
+            first_arg = ast.unparse(call.args[1]) if len(call.args) >= 2 else ""
+            if "issue" in first_arg:
+                causes = {plan_breach.CAUSE_QUIET_OFF, plan_breach.REASON_IDLE_FUSE, plan_breach.REASON_PUMP_MODE,
+                          "idle_capacity", "idle_silent_mode"}
+                return set(plan_breach.ISSUES.values()) | {
+                    f"{iss}_{c}" for iss in plan_breach.ISSUES.values() for c in causes
+                }
+            if "price_feed_stale" in first_arg:
+                suffixes = {
+                    n.args[1].id if isinstance(n.args[1], ast.Name) else n.args[1].value
+                    for p_tree in trees.values()
+                    for n in ast.walk(p_tree)
+                    if isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id == "PriceFailure"
+                    and len(n.args) >= 2 and isinstance(n.args[1], (ast.Name, ast.Constant))
+                }
+                out = {"price_feed_stale"}
+                for s in suffixes:
+                    val = consts.get(("price_model.py", s), s)
+                    if isinstance(val, str) and val and val not in ("raw", "auth"):
+                        out.add(f"price_feed_stale_{val}")
+                return out
+        if fname == "legionella.py" and src == "translation_key":
+            out = set()
+            for n in ast.walk(trees["legionella.py"]):
+                if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute) and n.func.attr == "_interval_notice":
+                    if n.args and isinstance(n.args[0], ast.Constant) and isinstance(n.args[0].value, str):
+                        out.add(n.args[0].value)
+                    if len(n.args) >= 5:
+                        for sub in ast.walk(n.args[4]):
+                            if isinstance(sub, ast.Constant) and isinstance(sub.value, str):
+                                out.add(sub.value)
+            return out or None
+        if fname == "legionella_notices.py" and "dhw_legionella_unreachable" in src:
+            causes = {
+                n.value.value
+                for n in ast.walk(trees["legionella_notices.py"])
+                if isinstance(n, ast.Return) and isinstance(n.value, ast.Constant) and isinstance(n.value.value, str)
+            }
+            return {"dhw_legionella_unreachable"} | {f"dhw_legionella_unreachable_{c}" for c in causes if c and c != "unshown"}
+        if fname == "setup_history.py" and "verdict.rule" in src:
+            return {f"setup_check_{fn.__name__}" for fn in setup_check.RULES}
+        if fname == "store.py" and src == "key":
+            return {
+                n.args[0].value
+                for n in ast.walk(trees["store.py"])
+                if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute) and n.func.attr == "_surface_version"
+                and n.args and isinstance(n.args[0], ast.Constant) and isinstance(n.args[0].value, str)
+            }
+        if fname == "supply_hold.py" and ("ISSUE_COOLING" in src or "ISSUE_RETURN" in src):
+            pref = supply_hold.ISSUE_COOLING if "ISSUE_COOLING" in src else supply_hold.ISSUE_RETURN
+            return {f"{pref}_{c.text_key}" for c in pump_mode.MODES.values() if c.cooling}
+        return None
+
+    raised: dict[str, set[str]] = {}
+    unresolved: list[str] = []
+    for fname, tree in trees.items():
+        for node in ast.walk(tree):
+            if not isinstance(node, ast.Call):
+                continue
+            fn = node.func
+            name = fn.id if isinstance(fn, ast.Name) else (fn.attr if isinstance(fn, ast.Attribute) else "")
+            is_notice_report = name == "report" and isinstance(fn, ast.Attribute) and "notice" in ast.unparse(fn.value).lower()
+            if name not in ("set_issue", "create_issue", "_create_issue", "async_create_issue") and not is_notice_report:
+                continue
+            if fname == "issues.py" and name in ("create_issue", "async_create_issue"):
+                continue
+            if fname == "setpoint_check.py" and name == "set_issue" and len(node.args) >= 2 and isinstance(node.args[1], ast.Name) and node.args[1].id == "issue_id":
+                continue
+            if name == "set_issue" and len(node.args) >= 3 and isinstance(node.args[2], ast.Constant) and node.args[2].value is False:
+                continue
+            if is_notice_report and len(node.args) >= 3 and isinstance(node.args[2], ast.Constant) and node.args[2].value is None:
+                continue
+            kw = {k.arg: k.value for k in node.keywords if k.arg}
+            if "translation_key" in kw:
+                key_expr = kw["translation_key"]
+            elif is_notice_report and len(node.args) >= 5:
+                key_expr = node.args[4]
+            elif name in ("create_issue", "_create_issue", "async_create_issue") and len(node.args) >= 3:
+                key_expr = node.args[2]
+            elif len(node.args) >= 2:
+                key_expr = node.args[1]
+            else:
+                unresolved.append(f"{fname}:{node.lineno}: {ast.unparse(node)}")
+                continue
+            keys = _resolve_static(fname, key_expr)
+            if keys is None:
+                keys = _dynamic_keys(fname, node, key_expr)
+            if not keys:
+                unresolved.append(f"{fname}:{node.lineno}: {ast.unparse(key_expr)}")
+                continue
+            for k in keys:
+                raised.setdefault(k, set()).add(f"{fname}:{node.lineno}")
+
+    def _has_text(entry: object) -> bool:
+        if not isinstance(entry, dict):
+            return False
+        title = entry.get("title")
+        if not isinstance(title, str) or not title.strip():
+            return False
+        desc = entry.get("description")
+        if isinstance(desc, str) and desc.strip():
+            return True
+        confirm = (((entry.get("fix_flow") or {}).get("step") or {}).get("confirm") or {})
+        cdesc = confirm.get("description") if isinstance(confirm, dict) else None
+        return isinstance(cdesc, str) and bool(cdesc.strip())
+
+    missing: list[str] = []
+    for lang, issues_map in sorted(lang_docs.items()):
+        for key in sorted(raised):
+            if key not in issues_map or not _has_text(issues_map[key]):
+                missing.append(f"{lang}:{key} ({','.join(sorted(raised[key]))})")
+    return sorted(raised), unresolved, missing
+
+
+_ri_lang_docs = {
+    "strings.json": strings.get("issues", {}),
+    **{f"translations/{name}.json": data.get("issues", {}) for name, data in files.items()},
+}
+_ri_keys, _ri_unresolved, _ri_missing = _r12_check_raised_issues_translated(ROOT, _ri_lang_docs)
+R.check(
+    "class pin: every repair-issue raising call site resolves cleanly",
+    not _ri_unresolved and len(_ri_keys) >= 80,
+    f"count={len(_ri_keys)} unresolved={_ri_unresolved}",
+)
+R.check(
+    "class pin: every raisable repair issue has title and description in strings.json and every translation",
+    not _ri_missing and len(_ri_lang_docs) == 7,
+    f"langs={len(_ri_lang_docs)} missing={_ri_missing[:20]} (total {len(_ri_missing)})",
+)
+# Null control: dropping one key or blanking one language's description must be caught.
+_ri_sample_key = _ri_keys[0]
+_ri_mut_drop = {**{k: dict(v) for k, v in _ri_lang_docs.items()}, "translations/sv.json": {k: v for k, v in _ri_lang_docs["translations/sv.json"].items() if k != _ri_sample_key}}
+_ri_mut_blank = {**{k: dict(v) for k, v in _ri_lang_docs.items()}, "translations/de.json": {**_ri_lang_docs["translations/de.json"], _ri_sample_key: {"title": "t", "description": "  "}}}
+R.check(
+    "class pin null control: missing key or blank description in one language is caught",
+    any(f"translations/sv.json:{_ri_sample_key}" in m for m in _r12_check_raised_issues_translated(ROOT, _ri_mut_drop)[2])
+    and any(f"translations/de.json:{_ri_sample_key}" in m for m in _r12_check_raised_issues_translated(ROOT, _ri_mut_blank)[2]),
+)
+
+
 def leaf_values(data, prefix=""):
     """``{dotted path: leaf}`` for every non-dict leaf."""
     out = {}

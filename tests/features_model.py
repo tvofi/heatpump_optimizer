@@ -14620,22 +14620,11 @@ from heatpump_optimizer.thermal_model import ThermalParameters as _fr_TP  # noqa
 from heatpump_optimizer.zone_groups import ZoneGroupSpec as _fr_ZoneGroupSpec  # noqa: E402
 
 
-class _FrNotices:
-    """What ``judge`` reported this cycle: a list of offending entities or None."""
-
-    def __init__(self):
-        self.seen = []
-
-    def report(self, hass, issue_id, offending, placeholders=None, translation_key=None):
-        self.seen.append(offending)
-
-
 def _fr_judge(value, limit=_fr_seed.SLAB_SEED_MAX_ABOVE_ROOM_K, dhw=False, defrost=None, stopped=False):
-    """(reading used, what was reported) for one cycle at a 21 C room."""
+    """Whether ``value`` seeds the slab for one cycle at a 21 C room (notices belong to setup_check)."""
     signals = _fr_NS(mode_observed=True, mode=_fr_NS(dhw=dhw, space_heat=not dhw), defrosting=defrost)
-    notices = _FrNotices()
     reading = _fr_NS(ok=value is not None, value=value, entity_id="sensor.ret")
-    return _fr_seed.judge(notices, None, reading, 21.0, signals, stopped, limit), notices.seen
+    return _fr_seed.judge(reading, 21.0, signals, stopped, limit)
 
 
 def _fr_form(derive, stored=None, **answers):
@@ -14659,8 +14648,8 @@ def _fr_groups(*kinds):
 _FR_RAD = {"lower_floor_emitter": "radiators"}
 _FR_TWO_ZONE = {"upper_floor_thermal_mass": 4.0, "lower_floor_thermal_mass": 4.0, "upper_floor_area_ratio": 0.6}
 _fr_derived = _fr_form(True, **_FR_RAD)
-R.check("#4929: a radiator lower floor with derived values uses a 38 C return at a 21 C room and reports nothing wrong",
-        _fr_judge(38.0, _fr_limit(_fr_derived)) == (True, [None]), f"{_fr_limit(_fr_derived)} {_fr_derived}")
+R.check("#4929: a radiator lower floor with derived values accepts a 38 C return at a 21 C room",
+        _fr_judge(38.0, _fr_limit(_fr_derived)) is True, f"{_fr_limit(_fr_derived)} {_fr_derived}")
 _fr_two = _fr_form(True, _FR_TWO_ZONE, upper_floor_emitter="floor", **_FR_RAD)
 R.check("#4929: a two-zone house's derived radiator loop is its lower floor's share, and has no limit either "
         "while the pump's heat enters it, one zone's whatever the unused split says",
@@ -14678,8 +14667,8 @@ _fr_kept = {
     "radiators derived, a slab zone group": _fr_limit(_fr_derived, zone_groups=_fr_groups("direct", "slab")),
     "radiators derived, radiator zone groups": _fr_limit(_fr_derived, zone_groups=_fr_groups("direct", "direct")),
 }
-R.check("#4929 null: every store that is not a radiator loop's keeps 12 K, and a 38 C return is refused and named",
-        set(_fr_kept.values()) == {12.0} and _fr_judge(38.0, 12.0) == (False, ["sensor.ret"]), f"{_fr_kept}")
+R.check("#4929 null: every store that is not a radiator loop's keeps 12 K, and a 38 C return is refused",
+        set(_fr_kept.values()) == {12.0} and _fr_judge(38.0, 12.0) is False, f"{_fr_kept}")
 R.check("#4929: a radiator-size mass counts whoever entered it",
         _fr_limit(_fr_form(False, {"slab_thermal_mass": 0.3}, **_FR_RAD)) == _fr_math.inf)
 R.check("#4929: the store derived for a radiator loop is that loop's mass at every area, zoned or not, and a floor's is heavier", all(
@@ -14690,12 +14679,11 @@ R.check("#4929: the store derived for a radiator loop is that loop's mass at eve
 _fr_aside = {name: [_fr_judge(v, **kw) for v in (48.0, 26.0)]
              for name, kw in (("hot water", {"dhw": True}), ("defrost", {"defrost": True}),
                               ("stopped pump", {"stopped": True}))}
-R.check("#4930: a reading set aside for hot water, a defrost or a stopped pump is not used and neither "
-        "raises nor clears the notice", all(got == [(False, []), (False, [])] for got in _fr_aside.values()),
-        f"{_fr_aside}")
-R.check("#4930 null: rooms heated, 48 C raises and 26 C clears; an unreadable sensor clears in any mode",
-        _fr_judge(48.0) == (False, ["sensor.ret"]) and _fr_judge(26.0) == (True, [None])
-        and _fr_judge(None, dhw=True) == (False, [None]) and _fr_judge(33.0) == (True, [None]),
+R.check("#4930: a reading set aside for hot water, a defrost or a stopped pump is not used",
+        all(got == [False, False] for got in _fr_aside.values()), f"{_fr_aside}")
+R.check("#4930 null: rooms heated, 48 C is refused, 26 C and 33 C are accepted, unread is refused",
+        _fr_judge(48.0) is False and _fr_judge(26.0) is True
+        and _fr_judge(None, dhw=True) is False and _fr_judge(33.0) is True,
         f"{_fr_judge(48.0)} {_fr_judge(26.0)} {_fr_judge(None, dhw=True)} {_fr_judge(33.0)}")
 
 
@@ -14711,18 +14699,18 @@ def _fr_cycle(return_c, emitter, mode=None, derive=True):
     hass.states.set("select.mode", FakeState(mode or "Heating"))
     coord = Coord(hass, FakeEntry(data=data, entry_id=f"fr_{return_c}_{emitter}_{mode}_{derive}"))
     _fr_aio.run(coord._update_current_state())
-    raised = any(i[1] == _fr_seed.ISSUE_FLOOR_RETURN_IMPLAUSIBLE for i in getattr(hass, "issues", []))
-    return coord._current_state.slab_temperature, raised
+    raised = any(i[1] == "floor_return_implausible" for i in getattr(hass, "issues", []))
+    return coord._current_state.slab_temperature, coord._current_state.floor_return_temperature, raised
 
 
 _fr_runs = {key: _fr_cycle(*key) for key in (
-    (38.0, "radiators"), (38.0, "floor"), (48.0, "floor", "DHW (Hot Water)"),
+    (38.0, "radiators"), (30.0, "floor"), (38.0, "floor"), (48.0, "floor", "DHW (Hot Water)"),
     (38.0, "radiators", None, False))}
-R.check("#4929, #4930 through the coordinator: a radiator answer seeds the slab from 38 C with no notice, "
-        "a floor answer refuses it and raises one, a hot-water run at 48 C raises none, and radiators "
-        "answered with the derive switch off refuse and raise as a floor does",
-        _fr_runs[(38.0, "radiators")][0] > _fr_runs[(38.0, "floor")][0] + 10.0
-        and [_fr_runs[k][1] for k in _fr_runs] == [False, True, False, True]
+R.check("#4929, #4930 through the coordinator: no retired floor_return_implausible notice is raised, "
+        "30 C floor seeds the slab, 38 C floor and non-derived radiators refuse seeding",
+        _fr_runs[(38.0, "radiators")][1] == 38.0
+        and _fr_runs[(30.0, "floor")][0] > _fr_runs[(38.0, "floor")][0] + 5.0
+        and all(_fr_runs[k][2] is False for k in _fr_runs)
         and _fr_runs[(38.0, "radiators", None, False)][0] == _fr_runs[(38.0, "floor")][0], f"{_fr_runs}")
 
 # #4926: an edit of a setting a learner owns counts from the next start, and an
