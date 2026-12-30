@@ -8,3 +8,4 @@
 1798645226 HB waits for done-ciproxy-brc
 1798645407 CKPT whole.py run ended VERDICT: FAIL (no RESULT published to ciproxy/ciproxy-brc-f24cf262-open); rc=1 for features_surface, features_model, config_flow_steps, guard_pins; features_dhw rc=0; reading the failure reasons snapshot 5f6c95d766e5
 1798645416 HB waits for done-never-appears
+1798645484 CKPT TRACEBACK in tests/guard_pins.py: IndexError: tuple index out of range (guard_pins.py mock side_effect a[9]), log line 1034 of /tmp/whole-oqa3r34f/log; run ended VERDICT: FAIL, no RESULT.md published to origin; features_surface, features_model, config_flow_steps rc=1 with no output captured; PINNED is unset in the plan lines (GOLDEN_REF=$PINNED) snapshot 04bbb59c8fae
