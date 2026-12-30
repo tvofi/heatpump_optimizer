@@ -1033,7 +1033,7 @@ index 4630583c..af87c2be 100644
      )
  
 diff --git a/tests/features_plan.py b/tests/features_plan.py
-index 2a7b6554..8c37611a 100644
+index 2a7b6554..67b8d8c4 100644
 --- a/tests/features_plan.py
 +++ b/tests/features_plan.py
 @@ -3308,10 +3308,7 @@ for _sa_name, _sa_p, _sa_kw in _SA_ROWS:
@@ -1290,6 +1290,15 @@ index 2a7b6554..8c37611a 100644
          bought.setdefault(asked, set()).add(got.tobytes())
          return got
  
+@@ -11231,7 +11200,7 @@ def _cbs_loop(told, plans, first="optimal", first_refused=0.0):
+         ref = entry[2] if len(entry) > 2 else 0.0
+         ref_map[float((_cbs_sp + ref)[0])] = np.full(_cbs_sp.size, ref)
+     me = SimpleNamespace(_space_avail=None, _dhw_requirement=5.0, _limits=None, _tighten_buffer_caps=lambda *a, **k: next(lowered),
+-                         model=SimpleNamespace(params=SimpleNamespace(max_electrical_power=5.0),
++                         model=SimpleNamespace(params=SimpleNamespace(max_electrical_power=5.0, dhw_charge_below=0),
+                                                simulate_trajectory=lambda power_schedule, **k: (None,) * 5 + (ref_map[float(power_schedule[0])], None, None)))
+ 
+     def solve(starts):
 @@ -11264,48 +11233,11 @@ R.check("a plan that sends less heat into a full store beats one whose lower sco
          _cbs_ref == [(1, 6.0, 6.0), (1, 5.0, 5.0), (1, 5.0, 5.0), (1, 4.0, 4.0), (1, 5.0, 5.0), (1, 6.0, 6.0)], repr(_cbs_ref))
  

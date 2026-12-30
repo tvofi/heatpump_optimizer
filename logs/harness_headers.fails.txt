@@ -1,0 +1,3 @@
+  FAIL the executed harnesses leave their committed output byte-identical  [uncommitted:  M dev/audit/rounds/round4/D6/claims.json;  M dev/audit/rounds/round4/D6/claims.md]
+1 of 120 HARNESS HEADER CHECKS FAILED
+rc 1 151s

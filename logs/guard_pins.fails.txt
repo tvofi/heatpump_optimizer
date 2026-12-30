@@ -1,0 +1,5 @@
+  FAIL R12-BATCH-E-VALVE nzone_flow_set asks one curve of a direct slab and a valved one, bent
+  FAIL R12-BATCH-E-VALVE nzone_flow_set holds the house at the target, two circuits in a zone
+  FAIL R12-BATCH-E-VALVE the learned curve shift opens the valve in a cold room only, floor heating
+3 of 1086 GUARD PIN CHECKS FAILED
+rc 1 27s
