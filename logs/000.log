@@ -37,3 +37,7 @@ lane plan: 4 lane(s) for 46 script(s), bound 4
   [11:44:18] record tests/edge.py 
   [11:45:06] done   tests/edge.py (exit 0)
   [11:45:06] record tests/features_dhw.py 
+  [11:47:27] done   tests/card.mjs (exit 0)
+  [11:47:27] record tests/card_drift.mjs 
+  [11:47:34] done   tests/card_drift.mjs (exit 0)
+  [11:47:34] record tests/class_ratchet.py 
