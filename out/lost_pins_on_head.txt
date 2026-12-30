@@ -1,0 +1,42 @@
+needs changed code _r12_batch_e_kill36_pins 16085 AttributeError module 'heatpump_optimizer.thermal_model' has no attribute 'opened_house'
+needs changed code _r12_batch_e_kill36_pins 16087 NameError name 'm_oh' is not defined
+needs changed code _r12_batch_e_kill36_pins 16096 AttributeError 'ThermalModel' object has no attribute '_substeps_and_loss'
+needs changed code _r12_batch_e_kill36_pins 16097 NameError name 'n_stiff' is not defined
+needs changed code _r12_batch_e_kill36_pins 16199 AttributeError module 'heatpump_optimizer.valve_store' has no attribute '_settled_two_zone'
+needs changed code _r12_batch_e_kill36_pins 16201 AttributeError module 'heatpump_optimizer.valve_store' has no attribute '_settled_two_zone'
+needs changed code _r12_batch_e_kill36_pins 16203 NameError name 'q_cold_lvl' is not defined
+holds | batch-e-36 emitter_learning L243 seed negative clamp
+holds | batch-e-36 emitter_learning L255 zero open_part
+holds | batch-e-36 emitter_learning L459 warm outdoor slab clamp
+holds | batch-e-36 emitter_learning L560 excess_max monotonic
+holds | batch-e-36 emitter_learning L604 commit_day updates scales
+holds | batch-e-36 emitter_learning L717-720 from_dict negative clamps
+holds | batch-e-36 emitter_learning L829 empty covariance guard
+holds | batch-e-36 emitter_learning L853-854 var clamp & zero excess_weight
+holds | batch-e-36 emitters L679 still_fans nzone guard
+holds | batch-e-36 zone_learning L428 exact 1e-9 loss_kw
+cannot run: name 'tm_3699' is not defined | batch-e-36 thermal_model L3699 opened_house & L3865 stiff n_sub
+holds | batch-e-36 sysid L290 bent clamp & L757 identifiability bounds
+holds | batch-e-36 sensor L280 UpperSlabTempSensor 1 vs 2 slabs
+holds | batch-e-36 thermal_learning L627 0.05 boundary & L1485 no-slab guard
+cannot run: name 'vs_626_640' is not defined | batch-e-36 valve_store L409 dt=0, L626/640 settled, L673/680 top_eq
+needs changed code _r12_batch_e_v13_pins 16705 AttributeError module 'heatpump_optimizer.valve_store' has no attribute 'single_valve_rates'
+needs changed code _r12_batch_e_v13_pins 16708 AttributeError module 'heatpump_optimizer.valve_store' has no attribute 'valve_two_zone_batch'
+needs changed code _r12_batch_e_v13_pins 16711 NameError name 'src_inact' is not defined
+needs changed code _r12_batch_e_v13_pins 16746 TypeError WeatherSeries.__init__() got an unexpected keyword argument 'buffer_exo_kw'
+needs changed code _r12_batch_e_v13_pins 16747 TypeError WeatherSeries.__init__() got an unexpected keyword argument 'buffer_exo_kw'
+needs changed code _r12_batch_e_v13_pins 16765 NameError name 'b_exo1' is not defined
+needs changed code _r12_batch_e_v13_pins 16781 AttributeError module 'heatpump_optimizer.valve_store' has no attribute 'two_zone_flow_set'
+needs changed code _r12_batch_e_v13_pins 16836 AttributeError module 'heatpump_optimizer.valve_store' has no attribute 'valve_flow_set'
+needs changed code _r12_batch_e_v13_pins 16840 AttributeError module 'heatpump_optimizer.zone_physics' has no attribute '_step_legacy_throttled'
+needs changed code _r12_batch_e_v13_pins 16848 NameError name 'f_1z_exp' is not defined
+holds | v13 el _finite_real rejects bool, str, inf, nan
+holds | v13 el _parse_matrices L563 enforces both SCALE_MIN and SCALE_MAX
+holds | v13 el _load_learner validates zone dict/fp/count and header flags
+holds | v13 emitters _cache_put caps cache at 64 entries
+holds | v13 thermal_model measured_heat_kw + step_single_direct ext clamp + slab/rad
+cannot run: name 'src_inact' is not defined | v13 valve_store inactive SourceStep + valve_two_zone_batch coldest floor
+cannot run: name 'b_exo1' is not defined | v13 batch 1z/2z unvalved ext/ceiling/upper_slab + throttled exo/wood/source
+cannot run: module 'heatpump_optimizer.valve_store' has no attribute 'two_zone_flow_set' | v13 flow_target_for_indoor 2z matches two_zone_flow_set
+holds | v13 final 12 pins: 1z flow, +ext, no-tt wood, _stores_backing clamps, wood burn cap, 2z h0>h1
+cannot run: name 'f_1z_exp' is not defined | v13 final 7 pins: 1z slab flow, _stores_backing inner clamp, wood dt=0, 2z small-power max(h0,h1)

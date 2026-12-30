@@ -1,0 +1,1 @@
+tank_in_tank 1 zones 300.0 night -8.0 | all day: over 0, top in limit 3.000, hot 6.5 kWh, both>0 in 30 steps, optimal | 00-06: over 0, top in limit 3.000, hot 6.5 kWh, both>0 in 25 steps, optimal | none: over 0, top in limit 5.000, hot 6.5 kWh, both>0 in 20 steps, optimal

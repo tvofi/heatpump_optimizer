@@ -1,0 +1,13 @@
+
+=== Feature modules: the dhw seam ===
+ok   a separate tank's charge reaches the cycle's 60 C beside a draw of 4 kW in the same step | 60.0
+ok   #4437: the coordinator's solve copy takes the away values over its learned target and margin | {'dhw_daily_consumption': 0.0, 'dhw_window_ready_energy': None, 'dhw_ready_margin_c': 0.0}
+ok   #4437 null control: at home the same coordinator plans its learned target and margin | {'dhw_daily_consumption': 150.0, 'dhw_window_ready_energy': {'06:00-09:00': (3.0, 10)}, 'dhw_ready_margin_c': 3.0}
+ok   a refused raise is walked back out of the reference track before the next slot is judged | worst 0.000000 K
+ok   an unbanded solve copy is built, with no away values to lay over it | ThermalParameters(room_thermal_mass=10.0, slab_thermal_mass=5.0, heat_loss_coefficient=0.15, house_heat_loss_scale=1.0, slab_heat_transfer=0.8, upper_floor_thermal_mass=3.0, lower_floor_thermal_mass=8
+ok   5 (separate and layered): resumed walk equals whole walk to the bit | {'separate, one zone': {}, 'separate, two zones': {}, 'layered, one zone': {}, 'layered, two zones': {}}
+FAIL 5 (separate and layered): the walk is resumed, for under 0.8 of all steps | {'separate, one zone': ('taken_up calls', 0, 'share', 0.0), 'separate, two zones': ('taken_up calls', 0, 'share', 0.0), 'layered, one zone': ('taken_up calls', 0, 'share', 0.0), 'layered, two zones': ('taken_up calls', 0, 'share', 0.0)}
+ok   5 (uniform and wood coil): resumed walk equals whole walk to the bit | {'uniform (charge_below 0.7), one zone': {}, 'uniform (charge_below 0.7), two zones': {}, 'wood coil, one zone': {}, 'wood coil, two zones': {}}
+FAIL 5 (uniform and wood coil): the walk is resumed, for under 0.8 of all steps | {'uniform (charge_below 0.7), one zone': ('taken_up calls', 30, 'share', 0.504), 'uniform (charge_below 0.7), two zones': ('taken_up calls', 30, 'share', 0.504), 'wood coil, one zone': ('taken_up calls', 0, 'share', 0.0), 'wood coil, two zones': ('taken_up calls', 30, 'share', 0.504)}
+ok   6 and the buffer of a house with a hot-water tank of its own, for the same hot water | ([(120.92651005198951, 2416.090909090903), (120.08390531938619, 2416.090909090903)], True)
+TOTAL 10 fail 2

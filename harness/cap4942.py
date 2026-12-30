@@ -25,6 +25,7 @@ def run(zones, litres, price, out, cap):
     return both, lim, hot, r
 bad = 0; t = time.time()
 for zones, litres, price, out in itertools.product(ZN, (300., 500.), ('night', 'dips'), (-8., 2.)):
+    if ((litres == 500.) + (price == 'dips') + (out > 0)) % 2: continue  # half fraction: every pair of size, price and weather once
     if time.time() - t > 900: print('TIME', zones, litres, price, out); break
     row = []
     for name, cap in (('all day', np.full(n, 3.)), ('00-06', np.where(h < 6, 3., 99.))) + ((('none', None),) if out < 0 and price == 'night' else ()):
