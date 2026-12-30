@@ -3690,7 +3690,8 @@ def run_fixture(path: Path, step_minutes: int | None, inject: str | None = None)
     results["cycle_cost"] = uncovered_files(traced)
     measured = {} if probe is None else {
         "plan": plan, "read": sorted(probe.read),
-        "held": {k: getattr(probe.solved[-1], k, probe.solved[-1].raw.get(k))
+        "held": {k: probe.solved[-1].raw.get(k) if k == const.CONF_ZONE_GROUPS  # parsed to objects
+                 else getattr(probe.solved[-1], k, probe.solved[-1].raw.get(k))
                  for k in config} if probe.solved else {}}
     return {**measured, "fixture": path.name, "cycles": cycles, "entities": len(entities),
             "cost": {**figures, **share, "timed": len(cycle_cpu), "traced": len(peaks),
