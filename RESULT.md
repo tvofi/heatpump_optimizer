@@ -1,6 +1,6 @@
 Fix review: changes needed fe8fa4f60fc878a3f49cb28bae8e34de30d080ef
 
-Part REST, base a5b4956115a9a399e00bf0a157b2f22779569653. One line in the debug store must be repaired (finding 1). Finding 2 is a gap the repair leaves in houses that already run v11.3.4 or v11.3.5. The other repairs in this part do what they claim, apart from the smaller points below.
+Part REST, base a5b4956115a9a399e00bf0a157b2f22779569653. One line in the debug store must be repaired (finding 1), and `tests/entities.py` is red (finding 3). Finding 2 is a gap the repair leaves in houses that already run v11.3.4 or v11.3.5. The other repairs in this part do what they claim, apart from the smaller points below.
 
 ## Findings, worst first
 
@@ -22,21 +22,29 @@ Part REST, base a5b4956115a9a399e00bf0a157b2f22779569653. One line in the debug 
    - Repair: small. Mark the store with the new rule. On loading a record without the mark in a house with neither meter, drop the learned part, and name `no_pump_heat` also when windows exist.
    - Carry: R12-OWNER-EMITTER-P3
 
-3. **The commit says #4962 items 2 to 4 are repaired; item 2 is not.**
+3. **The suite is red on this commit: `tests/entities.py` ends with 1, and four of its own checks fail.** On the base it ends with 0 and all four pass.
+   - Two are one fault in the code. `thermal_learning.py:383` and `:385` (`_emitter_pump_state`) decide again whether the pump is running (`> 0.05`), where one owner should decide it (P2, `channel_active_kw`). The exemption still names `ThermalLearning._async_learn_emitters`, where the decision stood before. The control check beside it fails for the same reason.
+   - `tests/README.md` says the stress sweep has 54 cases; it has 55 with the new valve-hybrid case.
+   - Seven triage marks for `_step_series_lift` and `series_lift` name mutants that no longer exist. That code belongs to the other part of this review.
+   - The other FAIL lines in the log come from the suite's planted controls.
+   - Repair: small. Call the owner, or move the exemption with its reason; correct the count; refresh the marks.
+   - Carry: R12-OWNER-EMITTER-P3
+
+4. **The commit says #4962 items 2 to 4 are repaired; item 2 is not.**
    - Where: `pump_schedule.py`, module text: "It is forced ON whenever the plan wants heat now or next step". Since #4962 the pump can also stand behind a proven tank. The file is not in the diff. Items 3 and 4 are repaired.
    - Repair: small, text only.
    - Carry: R12-OWNER-CIRCULATION-PLANNING
 
-4. Note: **an administrator whose entry has no diagnostics (404) still gets a cancelled download and no page.** `www/heatpump-optimizer-card.js:15334`. #4992/#5006 finding 1 named this case too; only the 401 half is repaired. The comment above the function still says the page opens when both paths fail. Repair: small, correct the comment, or ask for the file before handing over the address.
+5. Note: **an administrator whose entry has no diagnostics (404) still gets a cancelled download and no page.** `www/heatpump-optimizer-card.js:15334`. #4992/#5006 finding 1 named this case too; only the 401 half is repaired. The comment above the function still says the page opens when both paths fail. Repair: small, correct the comment, or ask for the file before handing over the address.
    - Carry: #5006
 
-5. Note: **the combi, second-source and several-kinds view still shows learned output.** `_diagnostics_view`: the zone rows now read `nameplate`, but `outputs_at_c` in the same view is still computed from the learned factor (0.89 kW at 35 °C with the plan at the nameplate). Repair: small.
+6. Note: **the combi, second-source and several-kinds view still shows learned output.** `_diagnostics_view`: the zone rows now read `nameplate`, but `outputs_at_c` in the same view is still computed from the learned factor (0.89 kW at 35 °C with the plan at the nameplate). Repair: small.
    - Carry: R12-OWNER-EMITTER-P3
 
-6. Note: **one documentation picture has an old wood caption.** `docs/img/model/hydronic-single-buffer.svg:270` says "modelled as heat into the heat-pump tank". It was out of date before this commit. The golden states moved; the picture did not. Repair: draw it again.
+7. Note: **one documentation picture has an old wood caption.** `docs/img/model/hydronic-single-buffer.svg:270` says "modelled as heat into the heat-pump tank". It was out of date before this commit. The golden states moved; the picture did not. Repair: draw it again.
    - Carry: R12-TEXT-verify-card
 
-7. Note: **two weak tests.**
+8. Note: **two weak tests.**
    - The `states_disagree` repair has two parts: the residual is recorded after the update, and the old ones are cleared. Either alone gives 0 false hours in the finder's grid, and removing either alone fails no guard pin. The fault itself stays pinned.
    - A Swedish card caption put back to the old text fails no card check; the English one fails 1.
    - Carry: dismissed: the behaviour is right today
@@ -56,7 +64,7 @@ Part REST, base a5b4956115a9a399e00bf0a157b2f22779569653. One line in the debug 
 | #5016 item 3, unseen pump (`hidden.py`) | learns 0.100 to 0.118 for 0.3 | learns nothing, says `no_pump_heat` | 3 of 3 caught |
 | #5016 item 4, reasons (`upgrade_view.py`, `sizes.py`) | `collecting`, `learned` | own reason, `nameplate`, the plan's value | 2 of 2 caught |
 | #5016 item 5, flow meter at 0 (`nzone.py`) | counts as moving | does not | caught |
-| #5016 item 6, `states_disagree` (`grid.py`) | 166, 61 and 10 h | 0 h | see finding 7 |
+| #5016 item 6, `states_disagree` (`grid.py`) | 166, 61 and 10 h | 0 h | see finding 8 |
 | #4962 item 4, circulation harness, two-zone row | AttributeError | plays | none run |
 
 - A real difference between on and off windows is still named: gaps of 0.3, 0.5 and 0.8 in 20 of 20 runs each. With no gap, the false alarms went from 2 of 20 to 0 of 20.
@@ -68,12 +76,12 @@ Part REST, base a5b4956115a9a399e00bf0a157b2f22779569653. One line in the debug 
 
 `guard_pins.py` 0 (1042 checks; base 0), `card.mjs` 0, `card_drift.mjs a5b49561` 0, `features_surface.py` 0, `finite_boundary.py` 0, `worker_deadlines.py` 0, `debug_collect.py` 0, `structure.py` 0.
 `features_model.py` 1 on both trees: the same six failures, then a NameError (`_oy_ev`) near the end, so the checks after that point run on neither tree.
-`features.py` is still running; its result follows.
+`features.py` 0, `features_inputs.py` 0, `config_flow_steps.py` 0, `entities.py` 1 (finding 3).
 The full list is in `out/return-codes.txt`. Rows with code 1 for hidden, upg, sizes, nzone, grid and blaslive are my first calls without their argument. All but blaslive were run again. The first card runs failed only for a missing test payload.
 
 ## Not covered
 
-- `entities.py`, `stress.py`, `config_flow_steps.py`, `features_inputs.py`, `env_drift.py --all`, the full gate and the mutation table.
+- `stress.py`, `env_drift.py --all`, the full gate and the mutation table.
 - The other part of this review: the valve shift, the probe warming time, the lift substeps and the solver.
 - A real Home Assistant, a real non-admin login, a phone, macOS. The new BLAS check wants at least one bound library; I did not test it where numpy uses Apple's own.
 - The wording in the five other languages was not read by a native speaker.
