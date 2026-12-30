@@ -170,4 +170,4 @@ instrument self-tests rc=0 (1 of 1 steps)
 NOTE the plan names no closures, no coverage, no stress, no mutation: ask another record or GitHub for these
 REASON: GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_model.py rc=1: FAIL a colder room ends every buffer colder (the unvalved one-zone idle tank cools in the zone engine)  [{'one zone, no valve': 0.0, 'one zone, valve': 0.0258390349401445, 'two zones, no valve': 0.0, 'two zones, valve': 0.0
 REASON: GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_dhw.py rc=1: NameError: name '_r12c__r12c_tm' is not defined
-VERDICT: INCOMPLETE
+VERDICT: FAIL
