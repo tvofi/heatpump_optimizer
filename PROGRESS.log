@@ -7,3 +7,4 @@
 1798626818 HB waits for done-brc-model
 1798627091 HB waits for done-brc-model
 1798627365 HB waits for done-brc-model
+1798627616 CKPT RESULT published: VERDICT FAIL (features_model inherited NameError, harness_headers sysid CPU bound at head only) snapshot eb34b5fd77b8
