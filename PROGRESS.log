@@ -1,12 +1,11 @@
 1798648874 INIT r12-merge-1
 1798648881 CKPT claimed ciproxy-g2g1-e6494df9-selftail-b; setup and plan writing snapshot 256543f9de96
 1798648891 HB alive
-1798649106 CKPT whole.py run started at e6494df9 (plan written, detached) snapshot b5b328741c98
-1798649112 HB waits for done-selftail-b
-1798649385 HB waits for done-selftail-b
-1798649497 HB alive
-1798649533 INIT r12-merge-1
-1798649752 CKPT whole.py run started detached at e6494df9; plan written snapshot 3426e1f65f33
-1798649762 HB alive
-1798649762 HB waits for done-ciproxy-g2g1
-1798650036 HB waits for done-ciproxy-g2g1
+1798648999 INIT r12-merge-1
+1798649012 HB alive
+1798649012 HB INIT merge-1: claimed ciproxy-g2g1-e6494df9-selftail-a; setup at e6494df9, running whole.py plan of 7 self-test steps
+1798649280 HB waits for done-merge1
+1798649555 HB alive
+1798649556 HB waits for done-merge1
+1798649829 HB waits for done-merge1
+1798650103 HB waits for done-merge1
