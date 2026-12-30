@@ -4,3 +4,5 @@
 1798633881 CKPT harness and profile done: cause is per-step fixed work in the batch walk (1.6x per call) and 1.7x evaluations; writing the patch snapshot 78ed469e2717
 1798634128 HB alive
 1798634145 CKPT patch drafted, plans bit-identical so far; one-zone batch about 30% cheaper; tuning the valve walk snapshot 887b21b868e2
+1798634483 HB waits for done-new-physics_metamorphic
+1798634484 HB waits for done-old-physics_metamorphic
