@@ -8,4 +8,4 @@ tree=de1de4e972fd0611fcc6f3380b2c07eab4cb7ad8
 setup-outcomes rc=0 (825 s, logs/000.log)
 
 NOTE the plan names no closures, no coverage, no stress, no mutation: ask another record or GitHub for these
-VERDICT: INCOMPLETE
+VERDICT: PART-PASS ciproxy-g2g1-e6494df9-setup, the plan lacks run.sh, structure, class_ratchet, policy_lint, no-copies, fold_ledger, @wave, @selftests
