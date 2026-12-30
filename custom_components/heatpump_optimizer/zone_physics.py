@@ -609,14 +609,14 @@ def simulate_nzone(
 
     stood_1d: np.ndarray | None = None
     if not throttled and weather.store_below_kw is None:
-        b_cur, loss_c, room_c, cap = float(start.buffer_tank_temperature), p.buffer_tank_heat_loss_coefficient, p.buffer_room_temp, buffer_capacity(p)
-        if loss_c == 0.0:
+        b_cur = float(start.buffer_tank_temperature)
+        if p.buffer_tank_heat_loss_coefficient == 0.0:
             stood_1d = np.full(n + 1, b_cur)
         else:
             stood_1d = np.empty(n + 1)
             stood_1d[0] = b_cur
             for i in range(n):
-                b_cur -= loss_c * (b_cur - room_c) / cap * dt
+                b_cur = _stood(p, b_cur, dt)
                 stood_1d[i + 1] = b_cur
 
     air, slab = zone_temperatures(p, start)
