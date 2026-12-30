@@ -1,400 +1,400 @@
-  ok   a tank's terminal credit survives intact when the house is drawing hard
-  ok   and collapses to nothing when the house needs no bought heat at all
-  ok   with no cliff between the two: the discount is continuous in demand
-  ok   a better-insulated tank is discounted less than a bare one
-  ok   a tank that loses nothing keeps its whole credit, even with no demand
-  ok   the discount does not depend on the end temperature the solver picks
-  ok   free gains that cover the whole loss leave no hold demand
-  ok   and solar is only counted when the caller asks for it
-  ok   so in summer the tank's terminal credit is switched off entirely
-  ok   while at -5 C the same tank keeps essentially all of it
-  ok   and without a valve the discount is exactly 1.0, changing nothing
-  ok   without a valve the terminal cost ignores the tank
-  ok   a 35 L tank behind a valve is not a store
-  ok   a buffer of exactly the minimum store volume behind a valve is a store (D3-wave-cde383447b865539)
-  ok   so its settlement cap stays the slab's
-  ok   and the terminal cost ignores it
-  ok   while a real accumulator on the same valve is one
-  ok   simulate_trajectory returns the buffer trajectory
-  ok   terminal cost is stable when the buffer came from the return value (#280)
+  ok   #2816: a house with no configured era grades exactly as one configured with the form's default era, drivers included, and the points still account for the distance from 50
+  ok   no thermal mass, or no loss, is no envelope evidence (None), not a grade
+  ok   #2258: a converged learner on a massless house, or one at the loss floor, has no house model -- not a grade of 0
+  ok   no COP evidence means no machine grade, not a failing one
+  ok   the machine grade starts at exactly COP_BASELINE_MIN_SAMPLES samples
+  ok   a healthy watched machine grades 100
+  ok   a machine at the alarm threshold grades 0
+  ok   a machine past the alarm threshold still grades 0, never below (#2258)
+  ok   a COP bucket at exactly the minimum sample count is watched, and the machine is graded (#12, #2258)
+  ok   a refit exactly on its own band edge agrees with the scale; only one past it disagrees (#2258)
+  ok   a machine past the alarm threshold still grades 0, not below
+  ok   buying 20% under the day's mean spot replays to a perfect operation day
+  ok   a day with too little energy teaches nothing and is skipped
+  ok   a DHW-only cheap day under 1 kWh still grades operation
+  ok   a stray free-price day freezes the winter EMA in place, never wipes it
+  ok   19 consecutive free days still freeze the EMA
+  ok   the 20th consecutive free day resets the stale EMA to no evidence
+  ok   after the span reset the next priced day seeds fresh
+  ok   a low-energy day breaks the free run and keeps the freeze
+  ok   the free run rides the persisted day book across a restart
+  ok   a fresh install grades nothing, and says why for each part (#2258): with no heat reading the heat pump is never graded (R10-HOTFIX-COP-UNMEASURED); a metered one is still learning
+  ok   R10-GRADE-DRIVERS: an ungraded heat pump says what it waits on -- samples per outdoor band against the requirement, and freeze refusals -- and no part publishes a driver without a grade
+  ok   R10-GRADE-DRIVERS: the heat pump's evidence lists each band's samples, most first, and counts only the intervals a freeze refused
+  ok   R10-GRADE-DRIVERS: a graded heat pump drops its evidence and carries one driver, its distance below its own COP history: none at 100, and a Cusum a quarter of the way to its alarm takes 25 points
+  ok   R10-GRADE-DRIVERS: the Driving grade's drivers split it exactly -- energy bought under the day's mean pushes it up, energy bought over pulls it down -- and keep summing to it through the EMA
+  ok   R10-GRADE-DRIVERS null control: buying flat through the day scores 0 and no driver moves it a point
+  ok   R10-GRADE-DRIVERS: the Driving drivers ride the store across a restart, and a grade stored before they were kept reads as earlier days, never as a driver it did not measure
+  ok   a house six times its typical loss is not 5/100 overall while nothing has been driven
+  ok   #2258: a two-zone house is graded on the Health tab's heat loss, learned split included
+  ok   #2258: at split 1.0 the configured total and the model's figure agree (null arm)
+  ok   #2258: the grade dashes exactly while the Health tab reads the learner as learning
+  ok   #2258: Health's learned and the score's heat_loss_learning are one predicate, and the unscored sensor stays available with the coordinator's code
+  ok   #2258: converged is one EWMA time constant, 1/alpha samples, from the prior
+  ok   #2258: an unconverged learner with a refit outside the band reads learning alone
+  ok   #2258: no house loss reads no_house_model alone, learner state aside
+  ok   #2258: a converged learner the refit disagrees with is dashed, not graded
+  ok   #2258: a refit inside its own band does not dash the grade
+  ok   #2258: a bucket with a non-finite count is not watched, here or on Health
+  ok   #2258: after a free-price reset the operation part says so
+  ok   #2258: across every view built here, a None carries a reason and a value none
+  ok   #2258: one advice per cycle, none per advisor-sensor write
+  ok   R10-LEARNER-ETA: the gates are counted on the learners' own predicates
+  ok   R10-LEARNER-ETA: a counting gate's ETA is its remaining count at the measured rate
+  ok   R10-LEARNER-ETA: no settling learner carries a day count, on any weather or rate
+  ok   R10-LEARNER-ETA: settling progress is the learner's own EWMA walk, never a time
+  ok   R10-LEARNER-ETA: a stalled learner says what weather it waits for, with no day count
+  ok   R10-LEARNER-ETA: in the sun the dark-gated learners wait for dark, and the aperture counts
+  ok   R10-LEARNER-ETA: off when disabled or unmeasurable; zero evidence counts with no ETA
+  ok   R10-LEARNER-ETA: a non-finite aperture count reads as zero samples, with no day count
+  ok   R10-LEARNER-ETA: no rate from a future stamp, a count rolled back or a window under a day
+  ok   R10-LEARNER-ETA: a malformed or count-less snapshot gives no rate and never raises
+  ok   R10-LEARNER-ETA: the ΔT and irradiance edges admit a sample, and the gate count settles
+  ok   R10-LEARNER-ETA: the lower learner is off unless both the two-zone model and its sensor exist
+  ok   R10-LEARNER-ETA: the Health tab's source sensor publishes learner_progress as the view has it
+  ok   every template language carries every reason key (en)
+  ok   every template language carries every reason key (sv)
+  ok   every template language carries every reason key (de)
+  ok   every template language carries every reason key (fi)
+  ok   every template language carries every reason key (nb)
+  ok   every template language carries every reason key (da)
+  ok   every template language uses en's placeholders per key, one per shipped catalogue
+  ok   the narrative groups both channels and orders by spend
+  ok   the groups are arithmetic over the same steps the plan publishes
+  ok   an unknown reason degrades to a missing sentence, not a crash
+  ok   the coordinator's narrative view renders lines for the current plan
+  ok   no narrative template hardcodes a currency word
+  ok   every money-bearing template names the currency it is given
+  ok   render speaks the currency it is handed (en)
+  ok   render speaks the currency it is handed (sv)
+  ok   render speaks the currency it is handed (de)
+  ok   render speaks the currency it is handed (fi)
+  ok   render speaks the currency it is handed (nb)
+  ok   render speaks the currency it is handed (da)
+  ok   the narrative view prices the plan in the instance's currency
+  ok   and an unconfigured instance still prices the plan in SEK
+  ok   D14-s3-01: the narrative prices a EUR feed on a SEK instance in EUR, and a SEK feed in SEK
+Compressor efficiency has drifted 20% below its own baseline (~180 EUR/month at current usage)
+Compressor efficiency has drifted 20% below its own baseline (~180 SEK/month at current usage)
+  ok   R10-CURRENCY: the COP notice prices a EUR feed on a SEK instance in EUR, and a SEK feed in SEK
+  ok   a colder realised outdoor explains a colder room
+  ok   an unmeasured input attributes nothing
+  ok   predicted + contributions + unexplained always accounts for actual
+  ok   no settled interval means no diagnosis, not a crash
+  ok   the coordinator's diagnosis runs the settled triple and publishes it
+  ok   a two-zone model attributes against the upper floor, never the slab room
+  ok   a non-finite actual temperature makes attribution impossible, not a crash
+  ok   a baseline simulation that raises is diagnosed as 'nothing to report', not fatal
+  ok   a swap whose re-simulation raises is skipped, not fatal to the whole report
+  ok   a realised value that will not parse as a float is skipped like a missing one
+  ok   a non-finite realised value is skipped, never handed to the swapped solve
+  ok   a realised value identical to the planned one attributes nothing to it
+  ok   a malformed record degrades to no diagnosis rather than raising in the worker
+No electricity price data available; skipping optimization until prices can be fetched
+  ok   with the flag off no tile ever computes, whatever solves happen
+No electricity price data available; skipping optimization until prices can be fetched
+  ok   one solve refreshes exactly one tile, in rotation
+  ok   #1753: the tile solves through the user-limit-free path, so its turn is always spent
+  ok   the tile set is fixed at three perturbations
+  ok   the insight view publishes every T6 surface, inert on a fresh install
+  ok   starts, receipts and the operation score ride the ledger store
+  ok   a pre-T6 ledger store loads with every insight rider inert
+  ok   a corrupt day book is dropped at load and settlement carries on
+  ok   the diagnosis plans with the space channel, not the commanded total
+  ok   the realised power in the settled triple is the space share of the meter
+  ok   the diagnosis never touches the live thermal model
+No electricity price data available; skipping optimization until prices can be fetched
+  ok   #1753: the tile takes the limited=False path -- no borrow to restore
+No electricity price data available; skipping optimization until prices can be fetched
+  ok   the target tiles follow the live target through an away setback
+No electricity price data available; skipping optimization until prices can be fetched
+  ok   an erroring tile spec advances the rotation instead of stalling it
+No electricity price data available; skipping optimization until prices can be fetched
+  ok   gate off means gone: no stale what-if money outlives the flag
+  ok   a month with no reason lines reconciles to None, not to failure
+  ok   a perfectly partitioned month reconciles whatever the rounding does
+Skipping malformed ledger month 2026-03 while freezing monthly receipts; recording an empty receipt instead
+Traceback (most recent call last):
+  File "./custom_components/heatpump_optimizer/ledger.py", line 1201, in roll_receipts
+    kept[month] = freeze(month)
+                  ~~~~~~^^^^^^^
+  File "./tests/features.py", line 26856, in _exploding_freeze
+    raise ValueError("D1-01: malformed month wedges the freezer")
+ValueError: D1-01: malformed month wedges the freezer
+  ok   a crashing month no longer takes _roll_month down with it
+  ok   the crashed month is marked closed with an empty receipt
+  ok   and it is never retried: the second roll freezes nothing
+  ok   a meter outage resets the debounce
+  ok   signed SEK and a known-price-only baseline score the day correctly
 
--- Mixing valve and the buffer tank as a store (items 27/29)
-  ok   without a valve the tank ignores the heat pump entirely
-  ok   with a valve, running the pump hard charges the tank
-  ok   and with the pump off the tank discharges into the house
-  ok   charging hard does not overheat the house
-  ok   which is exactly what an unvalved system fails to do
-  ok   the tank cannot be charged past its ceiling
-  ok   an unconfigured valve target throttles at the comfort ceiling
-  ok   and the tank still charges on the default target
-  ok   a tank read above its cap cools physically, not by teleport
-  ok   charging the tank hot costs COP
-  ok   but stays physically plausible rather than collapsing to a floor
-  ok   and the penalty is inert unless it is switched on
-  ok   Carnot flow correction leaves COP non-decreasing in outdoor temperature
-  ok   and the nameplate curve itself is already non-decreasing
-  ok   space COP never models below the resistive floor (shipped scale)
-  ok   DHW COP never models below the resistive floor (shipped scale)
-  ok   COP is non-decreasing in outdoor through the floored band (shipped scale)
-  ok   space COP never models below the resistive floor (cop_scale on its floor)
-  ok   DHW COP never models below the resistive floor (cop_scale on its floor)
-  ok   COP is non-decreasing in outdoor through the floored band (cop_scale on its floor)
-  ok   the settlement price rides the same floor
-  ok   the batched twin carries the COP floor: two-zone throttled, tank on its cap
-  ok   the batched twin carries the COP floor: two-zone throttled, tank just above the Carnot reference
-  ok   the batched twin carries the COP floor: single-zone, learned scale on its floor
-  ok   a dumb valve is recommended the top of the comfort band
-  ok   and the recommendation says what it costs, not just what to set
+-- T7 — inverter frequency (#61)
+  ok   a stopped compressor, a dead meter and a wild reading all teach nothing
+  ok   readings fold into their own frequency decile
+  ok   a seeded bucket moves by its EWMA step, not to the outlier
+  ok   the recommendation is the LOWEST evidenced frequency that delivers
+  ok   a target the plan calls off asks the map for nothing (D8-s1-01)
+  ok   evidence below a target the plan calls off is not exhaustion (D8-s1-01)
+  ok   above every bucket's reach the answer is TRUE flat out, and says so
+  ok   no evidence, or nothing to deliver, is None — never a write
+  ok   the map rides its store round trip
+  ok   a corrupt map loads what survives
+  ok   transient divergence during a ramp is not a fault
+  ok   three CONSECUTIVE divergent ticks trip the watchdog, exactly then
+  ok   a missing report is a stale input, never divergence evidence
+  ok   an observed cycle folds (frequency, kW) into the map
+  ok   immersion intervals never teach the map
+  ok   reverse-cycle cooling never teaches the frequency map
+  ok   a pinned stale power reading never teaches the frequency map
+  ok   external heat never teaches the frequency map
+  ok   a defrost interval never teaches the frequency map
+  ok   null control: a non-defrost interval still folds
+  ok   an offline, faulted or cooling pump's interval never teaches the frequency map
+  ok   an unavailable frequency reading teaches nothing and strikes nothing, observing or controlling
+  ok   without the entity the stage is unconfigured and the view says so
+  ok   observe is the stage in force unless control is explicitly chosen
+  ok   control writes the recommendation via number.set_value
+  ok   a second write inside five minutes is rate-limited away
+  ok   re-commanding the same value is deduplicated, not re-sent
+  ok   observe mode never writes, however good the map
+  ok   a map with no evidence writes nothing — None is never a frequency
+Compressor frequency control stood down: number.freq reports 90.0 Hz against a commanded 45.0 Hz for 3 ticks
+  ok   persistent divergence stands control down to observe and latches
+  ok   a stood-down controller makes no further writes
+  ok   switching the mode to observe is the acknowledgement that re-arms
+  ok   the map and the stand-down latch both survive a restart
+  ok   a pre-T7 snapshot rolls the map back to inert but keeps the latch
+  ok   overnight idle never trips the watchdog
+  ok   defrost ticks never stand control down
+  ok   a setpoint change eats no strike on its own command tick
+Compressor frequency control stood down: number.freq reports 90.0 Hz against a commanded 45.0 Hz for 3 ticks
+  ok   with a real feedback sensor the watchdog sees through the echo
+  ok   a configured but missing feedback sensor reads as no reading at all
+  ok   clearing the entity re-arms the latch instead of orphaning it
+  ok   only a stored True is a stand-down; garbage is not
+  ok   the first five minutes after any start write nothing
+  ok   the view says when the recommendation is extrapolation, not evidence
+  ok   resolve_reading: the number owns the range, a sensor alone takes the options' range
+  ok   a frequency sensor alone observes, on the options' range, and learns a map
+  ok   control needs a number: a sensor-only install stored as control observes and writes nothing
+  ok   no number, no watchdog: a sensor diverging from a stale command never stands anything down
+  ok   a number install publishes source=number beside its unchanged keys
+  ok   an unconfigured view gains no key, so the published unconfigured dict is unchanged
+  ok   the advisor on a sensor-only install waits for a map sample, not for an entity
 
--- The discharge law: the valve regulates flow temperature (item 29)
-  ok   the flow setpoint is the target plus the standing loss over the emitter UA
-  ok   and collapses to the target when there is nothing to hold against
-  ok   delivery cannot be negative
-  ok   a zero-UA install yields a finite flow setpoint, not ZeroDivisionError
-  ok   a charged tank survives hours, not steps
-  ok   and while it lasts the tank alone carries the house
-  ok   the trajectory does not depend on the step length
-  ok   below the curve the valve saturates wide open
-  ok   energy is conserved: the tank's loss is the delivery plus standing loss
-  ok   with a price spread the optimizer charges through the cheap night
-  ok   and deliberately lifts the tank to do it, above the curve it feeds
-  ok   and coasts both price peaks on stored heat
-  ok   the null control: flat prices produce no night concentration
-  ok   single-zone: the valved tank is charged for the cheap night
-  ok   single-zone: the plan buys less across the price peaks than at flat prices
-  ok   single-zone null control: flat prices concentrate nothing at night
-  ok   single-zone valve: the tank's loss is the slab's delivery plus standing loss
-  ok   single-zone valve: the slab and room receive what the tank delivered (exact step)
-  ok   single-zone valve: a small tank coasting one step never falls below the slab
-  ok   single-zone valve: the stability count subdivides for the tank's own row
-  ok   single-zone valve: charging stops at buffer_max_temp and books the refusal
-  ok   single-zone: the terminal cost credits a valved store tank
-  ok   single-zone valve: the step prices the COP at the tank's own temperature
-  ok   zoned store census: the valve moves the tank in every zoning (#2500)
-  ok   zoned store census: the cap books what it refuses in every zoning (#2500)
-  ok   zoned store census: the terminal cost credits the tank in every zoning (#2500)
-  ok   batch twin: charging into buffer_max_temp matches the scalar step bit-for-bit
+-- v4.0.2 — entry lifecycle, the solve boundary, store writes
+  ok   async_setup registers every service services.yaml documents, before any entry
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  ok   an entry's setup neither adds a service nor replaces a handler
+  ok   setup hands the coordinator to the entry as runtime_data
+Restore of switch.space_pump to 0.0 on unload failed: the entity is unavailable, so Home Assistant would drop the call
+Restore of switch.vvc to 0.0 on unload failed: the entity is unavailable, so Home Assistant would drop the call
+Restore of number.freq to 45.0 on unload failed: the entity is unavailable, so Home Assistant would drop the call
+  ok   every service is still registered after the last entry unloads
+  ok   and the unload took the coordinator with it
+No electricity price data available; skipping optimization until prices can be fetched
+  ok   the snapshot state is a copy, not the live state
+  ok   the snapshot optimizer carries its own parameter copy
+  ok   and its own model, so per-solve scratch stays off the live one
+  ok   a mid-solve write on the live parameters cannot reach the snapshot
+  ok   an unchanged accuracy payload is written exactly once
+  ok   a changed payload is written again
+Could not persist accuracy history: disk full
+Traceback (most recent call last):
+  File "./custom_components/heatpump_optimizer/store.py", line 299, in save_held
+    await save()
+  File "./custom_components/heatpump_optimizer/coordinator.py", line 5825, in save
+    await self._accuracy_store.async_save_if_changed(
+    ...<13 lines>...
+    )
+  File "./custom_components/heatpump_optimizer/store.py", line 547, in async_save_if_changed
+    await self.async_save(data)
+  File "./tests/features.py", line 27677, in _fl_boom
+    raise OSError("disk full")
+OSError: disk full
+  ok   a failed save is retried on the next cycle, not skipped as written
+  ok   the price fetch rides the shared aiohttp session
+  ok   token validation rides the shared aiohttp session
 
--- R10-COMBI-TANK-STORE: the combi store, one node for space and hot water
-  ok   combi: two ordinary tanks with one_store=True, each carrying its own capacity and limits
-  ok   combi off: the store is the separate tank's own values, bitwise, and the transforms return their argument itself
-  ok   combi needs the store (F4a): no valve, a small tank or no hot water leave one_store False
-  ok   the effectiveness is floored and capped, never a divisor of zero or a gain
-  ok   combi battery: both buffer_tank and dhw_tank are reported as ordinary tanks
-  ok   combi battery null control: off, the separate tank is its own dhw_tank component
-  ok   combi settlement: two disjoint tanks each contribute their own thermal mass
-  ok   combi_energy_balance: C * dT equals charge + space flux - draw - loss over a day, to 1e-9 kWh
-  ok   combi_energy_balance null control: with UA = 0 the store conserves its fluxes to 1e-12
-  ok   combi eps null control: with the tap above the mixer, eps 0.6 and 1.0 walk the same store; below it, the colder tap debits less
-  ok   combi: layered two-tank trajectories evolve separately for DHW and buffer
-  ok   combi: a 45 C tap minimum is a 51.18 C store floor at eps 0.85 (inlet 10 C), in the planner's floors and the hold horizon alike
-  ok   combi litres_40c: the heat above the store temperature that gives 40 C at the tap; off, the separate tank's displacement rule
-  ok   legionella_eps: the cycle's step, hour and target are the same at eps 0.6 and 1.0
-  ok   combi_store_view census: outside thermal_model.py nothing reads the separate tank's capacity or loss; every reader takes the store view
-  ok   combi_tap_limit census: every tap-stated minimum the planner and the hold horizon read enters the store frame, and the legionella target never does
+-- service operational failures raise (D10-04, #294)
+  ok   factory_reset over an unload Home Assistant refuses raises a translated operational failure
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  ok   the driven coordinator really has no prices, plan or snapshot
+Error fetching heatpump_optimizer data: Price entity is empty
+  ok   run_optimization with no usable prices raises a translated operational error
 
--- R10-COMBI-TANK: the combi store's guards and clamps, at the inputs that move them
-  ok   combi: dhw_tank_setpoint caps charge_max_temp at buffer_max_temp (50 C) while a separate tank keeps its own
-  ok   store_step: no capacity holds the temperature and books nothing; a charge below the rating warms the store and refuses nothing; a store above its rating cools by its loss and refuses nothing; a zero-length step from below the floor returns the floor without dividing by zero
-  ok   combi hold horizon: a store floor above the charge limit coasts from a kelvin above the floor, a positive horizon
-  ok   idle floor: a 50 C idle minimum above a 45 C window minimum floors idle steps at the window minimum's store temperature, combi and off
-  ok   legionella ceilings: with the rating at the charge limit no step's ceiling moves and no run-up floor is set; null control: below the rating the cycle runs up
-
--- R10-COMBI-TANK: the combi option, seed, learners and legionella default
-  ok   combi loader: combi_store=layered reaches one_store and eps; without it loads the separate tank
-  ok   combi implies a throttling valve, so the buffer cooling learner never reads a combi store
-  ok   combi layered seed: two probes seed separately (lower buffer 36.5, upper dhw 48.0)
-  ok   legionella_potable: a combi store with 0 or 3.0 l of potable water runs no cycle, 3.01 l and a forced one do; null control: off combi 0 l runs it, and a disabled cycle never runs
-  ok   legionella_potable: the rating follows the gate: no cycle, no 60 C top over a 50 C setpoint; a cycle, the legionella target
-  FAIL combi setup: dhw_source is combi while both tanks keep the standard pump edges  [combi [['heat_pump', 'buffer_tank'], ['buffer_tank', 'mixing_valve'], ['mixing_valve', 'upper_zone'], ['buffer_tank', 'dhw_tank']]]
-  ok   combi advisor: with a buffer probe the hot water probe's miss prices nothing; null controls: without the buffer probe, and off combi with it, it prices the coast
-  ok   combi pre-fill: a changed type writes its preset's two numbers; a kept type keeps the user's 40 l; custom writes nothing
-  ok   combi presets: the coil preset's 45 C tap minimum is a 51.2 C store floor (design §T.2)
-  ok   combi_legionella_gate census: outside thermal_model.py no behaviour reads the raw legionella flag, only legionella_cycle_active; the census sees the diagnostics read, so it reaches the package
-  ok   combi_type_branch census: no preset slug outside const.py's table and the options flow, and no product or vendor name in the package's Python; the census sees the table's own slugs
-  ok   single-zone: the savings reference never charges its valved tank into the cap
-  ok   single-zone: a valved reference costs the unvalved one plus the tank's loss
-  ok   two-zone: the savings reference never charges its valved tank into the cap
-  ok   two-zone: a valved reference costs the unvalved one plus the tank's loss
-  ok   the tank law never charges past the curve, however much the emitters need
-  ok   the tank law idles the pump when the emitters need nothing
-  ok   the tank law charges to the temperature whose draw is the need
-  ok   behind a direct slab the tank law stops at buffer_max_temp
-  ok   single-zone valve: a tank above buffer_max_temp cools at its physical rate
-  ok   two-zone, no valve: the reference replaces the tank's standing loss
-  ok   single-zone valve: the reference charges the tank onto its curve, never past it
-  ok   two-zone valve: the reference charges for the radiators' need over a hot slab
-  ok   the valved reference prices its draw at the step's own tank-flow COP
-
--- The valve hold schedule (item 29)
-  ok   a price spread earns a hold schedule
-  ok   and the schedule is fully resolved -- real temperatures, no sentinels
-  ok   it holds the valve down between charging and the peak
-  ok   and it never asks for a house below the comfort floor
-  ok   the null control: flat prices earn no schedule at all
-  ok   a valve the integration cannot command gets no schedule
-  ok   and neither does a tank too small to be a store
-  ok   no candidate is derived where prices are flat
-  ok   nor where the plan never charges
-  ok   a charging plan against a spread does derive one
-  ok   the peak itself is never held down
-  ok   a held valve really does keep heat in the tank
-  ok   and no schedule is byte-for-byte the configured target
-  ok   charging a full tank at full power is refused by the physics
-  ok   the tighten loop cuts the ceiling at the refusing steps
-  ok   even free electricity cannot plan past the tank's ceiling
-  ok   every planned step carries a set-point: optimal_setpoints is as long as the power schedule
-  ok   and the trajectory itself respects the cap
-  ok   extra_starts are prepended ahead of the usual candidates
-  ok   cap-tighten re-solve seeds extra_starts with clipped and bang-bang
-  ok   the bang-bang extra_start is equal-energy price-ranked then capped
-  ok   cap-tighten re-solve runs once a round, seeded, and ships where it ranks lower
-  ok   a cap-tighten re-solve that ranks higher leaves the plan before it and ends the rounds
-  ok   the valve recommendation reaches the coordinator's data
-  ok   with the reasoning attached, not just a number
-  ok   and stays out of the data entirely without a valve to set
-  ok   two published prices give the valve a price ratio
-  ok   one published price is too few to state a ratio
-
--- smart_write: the optimizer commands the valve (item 29)
-  ok   smart_write is selectable now that it can act
-  ok   a number entity is commanded through set_value
-  ok   and the commanded number is the comfort ceiling, the same value the dumb-valve recommendation gives
-  ok   an unchanged target is not rewritten
-  ok   while a changed comfort band reaches the valve
-  ok   a climate entity is commanded through set_temperature
-  ok   a configured static target wins over the ceiling
-  ok   no entity, another mode, or an uncommandable domain all write nothing
-  ok   #2351: a write the valve refused is not remembered as commanded, so the next cycle retries it rather than skipping it as unchanged
-  ok   a hold schedule is what actually reaches the valve
-  ok   the current action carries the valve target for the step it is about
-
--- Unit-correct write target for flow set-point entities (#398)
-  ok   the default preserves today's behaviour exactly
-  ok   an explicit 'indoor' kind writes the same value as an absent key
-  ok   'flow' commands the flow curve's temperature, not the raw indoor target
-  ok   an unrecognised kind is validated away to 'indoor' rather than trusted
-  ok   and single-zone is exactly the install that has none -- fixture check
-mixing_valve_write_target_kind=flow needs two-zone
-  ok   single-zone with 'flow' selected skips the write rather than commanding an indoor value to a flow set-point
-
--- Per-step external heat reaches the model and the plan (item 28)
-  ok   free heat warms the house with the compressor off
-  ok   and it is heat, not electricity: a zero burn is the old model exactly
-  ok   a burn forecast reduces electric heating during the burn
-  ok   an all-zero forecast is byte-identical to no forecast
-  ok   a short burn forecast is padded with zeros: it plans exactly as the full-length forecast
-
--- Setup topology: one description for every picture (items 32/33)
-  ok   the topology derives from the model's own inference
-  ok   a full topology shows every place
-  ok   empty slots are shown empty, not omitted
-  ok   a minimal setup does not grow places it does not have
-  ok   an explicit wood-off flag hides the wood tank despite leftover probes
-  ok   an explicit DHW-off flag hides the hot-water tank despite leftover volume
-
--- R9 N-language: setup text takes the install's language (D4-s2-81)
-  ok   every slot label differs from English on a Swedish install
-  ok   the text summary carries no English heading on a Swedish install
-  ok   every slot label and no summary heading is English on a sv install
-  ok   every slot label and no summary heading is English on a de install
-  ok   every slot label and no summary heading is English on a fi install
-  ok   every slot label and no summary heading is English on a nb install
-  ok   every slot label and no summary heading is English on a da install
-  ok   setup text ships every translated catalogue's language, and no other
-  ok   null control: English and an unknown language read as before
-  ok   the layout catalog and sensor gaps follow the language too
-  ok   a region-tagged Swedish locale counts as Swedish
-  ok   every assignable slot carries the domains it accepts
-  ok   a temperature slot does not accept a switch
-  ok   a mixing valve without a target entity still publishes its place
-  ok   and the published slot carries the manual setpoint
-  ok   ThermalParameters.from_config uses that number when no entity is set
-  ok   the flow overview is a fenced monospaced block
-  ok   with configured sensors named and empty slots called out
-  ok   and the storage claim matches the model
-  ok   a modelled wood tank is claimed as its own store
-  ok   the wood abstraction is admitted in prose where it still runs
-  ok   a 10 L tank cannot discharge below what it is feeding
-  ok   a 35 L tank cannot discharge below what it is feeding
-  ok   a 750 L tank cannot discharge below what it is feeding
-  ok   more power never leaves the 35 L valved buffer cooler
-  ok   ending colder than the reference is charged for
-  ok   and ending warmer is credited by exactly the same amount
-
--- Buffer tank standby loss scales with the tank (items 27/29)
-  ok   a bigger tank loses more in absolute terms
-  ok   but far less than in proportion to its volume
-  ok   UA grows with surface area, not with volume
-  ok   the prior is no worse than an uninsulated tank
-  ok   the learner may reach a real accumulator's standby loss
-  ok   which the old flat floor would have forbidden
-  ok   an explicitly configured rate is honoured
-  ok   and from_config leaves it unset rather than injecting a 35 L number
-
--- Two-zone loss split learning (item 31)
-  ok   the split defaults to the configured one
-  ok   and the learned lower loss is then just the configured value
-  ok   without a lower-floor sensor nothing is learned
-  ok   a lower zone colder than predicted raises its share of the loss
-  ok   and a warmer one lowers it
-  ok   a single interval cannot move the split more than the step limit
-  ok   equal residuals either side of the prediction are both learned from
-  ok   and they move the split in opposite directions
-  ok   and by exactly the same amount, or noise still ratchets the split
-  ok   an implausible residual is rejected, not absorbed
-  ok   the split is clamped to a physical range
-  ok   external heat freezes the split learner too
-  ok   the split is persisted alongside the other learned parameters
-  ok   the fabric interval is closed once, so the house learner run first does not silence the split learner
-
--- A zone-sensor swap and the reset action void the heat-loss learners
-Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
-  ok   a lower-floor sensor swap voids the ratio and leaves the scale intact
-Learned vent_cusum starts again: its temperature sensor changed
-Learned solar_aperture starts again: its temperature sensor changed
-Learned curve_learner starts again: its temperature sensor changed
-Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
-  ok   an indoor sensor swap voids the scale and leaves the ratio intact
-Learned vent_cusum starts again: its temperature sensor changed
-Learned solar_aperture starts again: its temperature sensor changed
-Learned curve_learner starts again: its temperature sensor changed
-Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
-Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
-  ok   moving a sensor from indoor to the lower floor voids both learners
-  ok   an unrelated options change keeps both learners verbatim and writes nothing
-  ok   a store without recorded zone sensors keeps both learners and adopts the ids
-Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
-  ok   a reload over the swapped sensor voids nothing more
-  ok   a record without the lower-floor key keeps the ratio through a lower-floor swap
-Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
-Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
-  ok   a lower-floor swap with a nameplate edit past the gate, in one load, keeps the ratio voided and lands where the two changes in two loads land
-Learned vent_cusum starts again: its temperature sensor changed
-Learned solar_aperture starts again: its temperature sensor changed
-Learned curve_learner starts again: its temperature sensor changed
-Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
-Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
-Learned vent_cusum starts again: its temperature sensor changed
-Learned solar_aperture starts again: its temperature sensor changed
-Learned curve_learner starts again: its temperature sensor changed
-Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
-Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
-  ok   both swapped with a nameplate edit past the gate, in one load, keeps the ratio voided and lands where the two changes in two loads land
-Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
-  ok   a pre-swap snapshot restored onto a swapped, edited configuration keeps the ratio voided
-Learned house_heat_loss_scale reset to the configuration: reset on request
-Learned lower_floor_loss_ratio reset to the configuration: reset on request
-  ok   the reset returns both learners to 1.0 with no samples, and saves it
-  ok   the reset leaves the comfort weight and the DHW, COP and defrost learners as they were
-Learned lower_floor_loss_ratio reset to the configuration: reset on request
-  ok   resetting the ratio alone leaves the scale and its samples intact
-Learned house_heat_loss_scale reset to the configuration: reset on request
-  ok   resetting the scale alone leaves the ratio and its samples intact
-Learned house_heat_loss_scale reset to the configuration: reset on request
-Learned lower_floor_loss_ratio reset to the configuration: reset on request
-Learned lower_floor_loss_ratio reset to the configuration: reset on request
-  ok   the service resets both by default, then re-plans on the reset values
-  ok   the service's learners field resets one learner alone
-  ok   the service refuses a learner it does not reset
-Learned house_heat_loss_scale reset to the configuration: reset on request
-Learned lower_floor_loss_ratio reset to the configuration: reset on request
-  ok   the next fold after a reset starts from the configuration
-
--- A factory reset returns settings, learners or both to their defaults
-  ok   the kept keys are the listed wiring and every entity assignment, each an option key
-Factory reset (settings) applied; restore_learned_snapshot undoes it
-  ok   after a settings reset every tunable option reads its default
-  ok   after a settings reset every kept key is unchanged, and the topology it implied with it
-  ok   a settings reset writes no learned store: each is as it was when the entry is set up again
-Learned house_heat_loss_scale reset to the configuration: reset on request
-Learned lower_floor_loss_ratio reset to the configuration: reset on request
-Factory reset (learners) applied; restore_learned_snapshot undoes it
-  ok   the learned state before the reset is not the initial one, learner by learner (the control)
-  ok   after a learners reset every learner reads what one that never learned reads
-  ok   before a learners reset every learned store is on disk and holds learned keys beyond its facts (the control)
-  ok   a learners reset drops every learned key, key by key, and keeps every fact, before the entry is set up again
-  ok   a learners reset keeps the settings and the stores' facts: the watchdog latch, peaks, mode
-Learned house_heat_loss_scale reset to the configuration: reset on request
-Learned lower_floor_loss_ratio reset to the configuration: reset on request
-Factory reset (both) applied; restore_learned_snapshot undoes it
-  ok   a reset of both leaves the wiring alone and every learner at its initial state
-  ok   the drift rollback never takes the reset's undo point; the restore does, while it is newest
-  ok   the house is auto-mode before the reset and pinned two-zone by it (the undo's control)
-  ok   restore_learned_snapshot undoes the reset: every learner, the accuracy history and the settings exactly as before it
-  ok   the undo asks the coordinator it unloaded for nothing more: no refresh, no learner applied after it
-  ok   an undo puts each pinned key back where and as it was stored, over the pins the reset wrote
-  ok   an undo record missing either half, or holding a malformed one, undoes no settings
-  ok   the spent undo point stays as an ordinary snapshot, so a second restore is the ordinary one
-Learned house_heat_loss_scale reset to the configuration: reset on request
-Learned lower_floor_loss_ratio reset to the configuration: reset on request
-Factory reset (learners) applied; restore_learned_snapshot undoes it
-  ok   restore_learned_snapshot undoes a learners reset: every learner back, the settings untouched
-Learned house_heat_loss_scale reset to the configuration: reset on request
-Learned lower_floor_loss_ratio reset to the configuration: reset on request
-Factory reset (learners) applied; restore_learned_snapshot undoes it
-  ok   learning since the last save is in memory only before the reset: COP scale 1.21 held, 1.13 stored (the control)
-  ok   the undo restores what the learners knew at the reset, learning since the last save included: COP scale 1.21
-Learned house_heat_loss_scale reset to the configuration: reset on request
-Learned lower_floor_loss_ratio reset to the configuration: reset on request
-Factory reset (learners) applied; restore_learned_snapshot undoes it
+-- stuck prices skip the service solve (#239)
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No published prices cover the planning horizon; skipping
+  ok   a stale list that covers no horizon step returns None, not a prior
+  ok   no price_known-false step reaches a horizon that can still solve
+  ok   async_run_optimization reports no_prices on that list
+Error fetching heatpump_optimizer data: Price entity is empty
+  ok   run_optimization on a stale list raises the same no-prices error
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  ok   a covering list still builds a series (the #239 null)
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+  ok   and the service path still solves on that covering list
+  ok   simulate_plan with no plan raises a translated operational error
 No snapshot qualifies for restore (healthy inputs and in-band accuracy at capture time are required)
-  ok   after an unhealthy snapshot newer than the undo point, the restore takes neither: nothing qualifies, the reset stays
-  ok   a refused unload changes nothing: settings, every store, the snapshot ring and the heat-loss pair as before
-  ok   a refused unload refuses the undo too, saying so and not that no snapshot qualifies, and the earlier reset's undo point stays
-Learned house_heat_loss_scale reset to the configuration: reset on request
-Learned lower_floor_loss_ratio reset to the configuration: reset on request
-Factory reset (learners) applied; restore_learned_snapshot undoes it
-  ok   a weekly snapshot newer than the undo point takes the restore back from it
-  ok   the options step shows the scope and the confirmation; unconfirmed, nothing changes (null control)
-Learned house_heat_loss_scale reset to the configuration: reset on request
-Learned lower_floor_loss_ratio reset to the configuration: reset on request
-Factory reset (both) applied; restore_learned_snapshot undoes it
-  ok   confirmed, the options step resets, sets the entry up again and closes
-Factory reset (both) not applied: Home Assistant refused to unload the entry
-Factory reset (learners) not applied: Home Assistant refused to unload the entry
-  ok   a refused unload is said as not applied, by the options step and by the service, never as done
-  ok   an entry that is not running is not reset, confirmed or not
-  ok   the learning menu offers the reset, labelled by the translations
-Factory reset (settings) applied; restore_learned_snapshot undoes it
-  ok   the service needs an entry and a known scope, and resets that entry
-Learned house_heat_loss_scale reset to the configuration: reset on request
-Learned lower_floor_loss_ratio reset to the configuration: reset on request
-Factory reset (learners) applied; restore_learned_snapshot undoes it
-  ok   a learners reset leaves no stored duty-switch estimate and no latch, and the learner the entry is set up with reads none; null control, a plain restart keeps the stored record, its weight and its latch
-  ok   every store the integration persists has a factory-reset disposition
+  ok   restore_learned_snapshot with no qualifying snapshot raises a translated operational error
+No heat-loss refit is on offer: it needs an active drift alarm and 3 settled days of evidence
+  ok   #1936: restore_learned_snapshot from the refit with none on offer raises a translated operational error
+  ok   #1936: the restore source is one of the two restart points, nothing else
+  ok   set_thermal_parameters with unparseable windows refuses the call (sweep finding: the write used to be dropped with a WARNING)
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+  ok   set_thermal_parameters accepts a comma-list day selector (#321/#329: both parsers now read the selector's comma)
+  ok   and the write LANDED on Saturday and Sunday only -- not dropped with a WARNING, not spread across the week
+  ok   set_thermal_parameters still refuses a comma-list selector with a bad time
+  ok   and that refusal left Saturday and Sunday as the accepted call set them
+  ok   set_thermal_parameters with a single-day weekly spec still succeeds
+  ok   and the single-day spec reached both window structures
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+Optimization failed: tariff exploded
+Traceback (most recent call last):
+  File "./custom_components/heatpump_optimizer/solve_pipeline.py", line 131, in run_solve
+    reason = await self._plan_and_commit()
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./custom_components/heatpump_optimizer/solve_pipeline.py", line 165, in _plan_and_commit
+    record = self.reads.build_record(solve_now, horizon)
+  File "./custom_components/heatpump_optimizer/coordinator.py", line 4124, in <lambda>
+    build_record=lambda start, horizon: solve_gate.paced(solve_gate.gate_for(self), self._solve_record(start, horizon), _interval_in_force(self)),
+                                                                                    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "./custom_components/heatpump_optimizer/coordinator.py", line 4062, in _solve_record
+    config, params, state = self._solve_hubs(n, banded=True, band=band)
+                            ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./custom_components/heatpump_optimizer/coordinator.py", line 3993, in _solve_hubs
+    tariff = self._capacity_tariff()
+  File "./tests/features.py", line 28047, in _tariff_boom
+    raise RuntimeError("tariff exploded")
+RuntimeError: tariff exploded
+Realised-peak tracking skipped: tariff exploded (first occurrence; repeats log at DEBUG)
+Error fetching heatpump_optimizer data: Error updating data; technical detail: tariff exploded
+  ok   run_optimization when the solve raises raises a translated operational error
+  ok   the coordinator reports the solve crash as a reason, not an exception
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  ok   the solver gets the tariff's distinct-days rule from the config (#1512)
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  ok   the coordinator passes the learner's read to the solve's configuration copy: zeros on a pump never arbitrated, both pairs once latched, and the configured hub keeps its zeros
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  ok   the coordinator passes the unlatched mask with the pairs: none on a pump never arbitrated (both directions unlatched, priced zero), the latched learner's read latched, and an unlatched record's stop priced at k / (n + PRIOR_N) beside its mask, its off time unread
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No electricity price data available; skipping optimization until prices can be fetched
+  ok   simulate_plan with a plan but no prices raises the no-prices error
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+  ok   simulate_plan with unparseable windows refuses the call
+  ok   run_optimization returns normally when the solve ran
+  ok   simulate_plan returns its response when the what-if ran, and asks for the steady figure (#2257): without that argument the panel shows no money
+  ok   restore_learned_snapshot returns {restored: [...]} when a snapshot applied
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+  ok   set_thermal_parameters with parseable windows still succeeds
+  ok   and the valid windows reached the coordinator
+  ok   every operational-failure key exists in strings.json and every translation
+  ok   each operational-failure message names exactly its placeholders, unquoted
+  ok   the new keys keep strings.json and en.json parity
 
--- Runtime parameter updates
+-- services.py is the service-handler module (#222)
+  ok   heatpump_optimizer.services exists and imports
+  ok   every service handler and resolver lives at module level in services.py
+  ok   __init__.py no longer defines any service handler or resolver
+  ok   __init__.py keeps the registration path (_async_register_services)
+  ok   each handler takes (hass, call) explicitly, the one sanctioned change
+  ok   async_setup registers every service services.yaml documents, unchanged
+  ok   the registration path registers the services module's own functions
+  ok   every registration site lives in services.py, none in __init__.py
+  ok   structure.py stamps recorded_at from the merge base, never from HEAD (#361)
+  ok   an unresolvable recorded_at FAILS the ratchet, it is not merely noted (#361)
+  ok   recorded_at_sha prefers the upstream merge base and falls back to HEAD (#361)
 
--- Economy mode (audit item 4)
-  ok   economy is a real mode, not a label
-  ok   and it is not a licence to freeze the house
-  ok   economy widens the solve's band and never the configured floor
-  ok   every mode the service accepts can be persisted and restored
-Error fetching heatpump_optimizer data: Unexpected error fetching prices: no HTTP session available in the test stub
-  ok   a mapped parameter is applied
-  ok   a renamed parameter is applied
-  ok   COP nominal is applied
-  ok   a two-zone parameter is applied
-  ok   the live model reads the snapshot the call published
-Error fetching heatpump_optimizer data: Unexpected error fetching prices: no HTTP session available in the test stub
-Error fetching heatpump_optimizer data: Unexpected error fetching prices: no HTTP session available in the test stub
-  ok   a parameter call publishes one clamped snapshot before any await and leaves the snapshot it replaced whole (D7-s1-82)
-Error fetching heatpump_optimizer data: Unexpected error fetching prices: no HTTP session available in the test stub
-Error fetching heatpump_optimizer data: Unexpected error fetching prices: no HTTP session available in the test stub
-  ok   set_thermal_parameters re-anchors the learned heat loss survives the store read in flight at startup
-Error fetching heatpump_optimizer data: Unexpected error fetching prices: no HTTP session available in the test stub
-Error fetching heatpump_optimizer data: Unexpected error fetching prices: no HTTP session available in the test stub
-  ok   set_thermal_parameters resets the buffer cooling rate survives the store read in flight at startup
-Error fetching heatpump_optimizer data: Unexpected error fetching prices: no HTTP session available in the test stub
-Error fetching heatpump_optimizer data: Unexpected error fetching prices: no HTTP session available in the test stub
-  ok   set_thermal_parameters' explicit DHW cooling rate survives the store read in flight at startup
-Error fetching heatpump_optimizer data: Unexpected error fetching prices: no HTTP session available in the test stub
-Error fetching heatpump_optimizer data: Unexpected error fetching prices: no HTTP session available in the test stub
-  ok   restore_snapshot's restored DHW profile survives the store read in flight at startup
-  ok   the price shape's folded day (#2674 lead 4) survives the store read in flight at startup
-  ok   an observed disinfection cycle (#2674's legionella observer) survives the store read in flight at startup
-  ok   a thermal save issued mid-load keeps the stored COP and T4b learners in every payload
-Error fetching heatpump_optimizer data: Unexpected error fetching prices: no HTTP session available in the test stub
-Error fetching heatpump_optimizer data: Unexpected error fetching prices: no HTTP session available in the test stub
-  ok   a restore issued right after setup applies the newest snapshot, sample counts included
+-- v4.0.3 — stale-plan guards, billed peaks, boundary clamps
+  ok   a skew within one step length clamps to the FIRST step, not the last
+  ok   beyond one step the plan says nothing about now: idle
+  ok   the pre-horizon idle IS the empty-plan fallback, one shared dict
+  ok   past the horizon the last step still answers, unchanged
+  ok   before any solve the plan has no age and is not stale
+Optimization failed: solver exploded
+Traceback (most recent call last):
+  File "./custom_components/heatpump_optimizer/solve_pipeline.py", line 131, in run_solve
+    reason = await self._plan_and_commit()
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./custom_components/heatpump_optimizer/solve_pipeline.py", line 155, in _plan_and_commit
+    solve_now, horizon, provenance = plan_step_start(now), self.reads.horizon(now), self.reads.provenance()
+                                                           ~~~~~~~~~~~~~~~~~~^^^^^
+  File "./custom_components/heatpump_optimizer/coordinator.py", line 4121, in <lambda>
+    horizon=lambda now: self._forecast_arrays(now),
+                        ~~~~~~~~~~~~~~~~~~~~~^^^^^
+  File "./tests/features.py", line 28597, in _g_boom
+    raise RuntimeError("solver exploded")
+RuntimeError: solver exploded
+  ok   three consecutive failed solves raise exactly one repair issue
+  ok   the issue carries its translation key and placeholders
+  ok   an hour-old plan is not yet stale (90-minute floor)
+  ok   past three missed cycles the plan is stale
+  ok   the threshold scales with the configured update interval
+Restore of switch.space_pump to 0.0 on plan_stale failed: the entity is unavailable, so Home Assistant would drop the call
+Restore of number.freq to 45.0 on plan_stale failed: the entity is unavailable, so Home Assistant would drop the call
+  ok   a stale plan's schedule step is not applied
+  ok   a fresh plan actuates exactly as before
+  ok   fixed-rule modes carry no horizon and ignore staleness
+  ok   new snapshots no longer carry the peak tracker at all
+  ok   a learner rollback leaves the month's realised peaks alone
+  ok   an old snapshot still carrying the key is simply ignored
+  ok   from_config clamps zero and negative masses to the physical floor
+  ok   direct construction runs through the same clamp
+  ok   the service-write chokepoint re-clamps after attribute assignment
+  ok   no sane configuration ever subdivides a step
+  ok   the exact step needs one step even for a stiff unvalved coupling
+  ok   a 24 h trajectory on the stiff house stays finite and bounded
+  ok   a legacy naive last_fed loads as aware UTC
+  ok   and release_if_starved subtracts it without raising
+  ok   a fresh humidity reading feeds the mold floor
+  ok   a frozen humidity sensor reads as no reading — the mold floor vanishes
+  ok   a live inlet probe still wins
+  ok   a polled probe silent for two days degrades to the seasonal model (#4563)
+  ok   an unreachable Tibber is a connectivity verdict, not an auth one
+
+-- v4.0.4 — DST-day exclusion from price learning
+  ok   a Fri-Mon wrap covers Friday through Monday, inclusive
+  ok   Saturday, Sunday and Monday are all inside a Fri-Mon wrap
+  ok   Tuesday is outside a Fri-Mon wrap
+  ok   a Fri-Mon wrap is not silently empty
+  ok   the synthetic fold day really carries 25 hourly entries
+  ok   a plain 24-hour day trains the hourly shape
+  ok   the 25-hour autumn fold day is excluded — its collapse used to pass the 24-hour gate with a fabricated hour 2
+  ok   the 23-hour spring gap day is excluded by the same predicate
+  ok   quarter learning sees the same exclusion: plain day in, fold day out
+  ok   naive timestamps carry one offset (None) and keep learning
+
+-- v4.0.4 — negative-mean initial guess
+  ok   a positive-mean horizon gets the historical formula bit for bit
+  ok   all-negative prices: the cheapest (most negative) step starts highest
+  ok   and the guess is monotone in price rank, inside the same 0.2-1.0 band
+  ok   the un-guarded formula really did invert on this input
+  ok   a near-zero mean takes the rank path instead of saturating the clip
+  ok   sun entirely past the solve horizon moves no warm-start weight (#933)
+  ok   the same sun inside the horizon does discount (#933 null control)
+  ok   a zero-step lookahead leaves every weight at one (#933)
+
+-- v4.0.4 — grid-fee magnitude repair issue
+  ok   max_abs_component finds the öre-as-SEK rule and names its source
+  ok   an inactive layer has nothing to warn about
+  ok   entity mode inspects the live value, rules mode ignores it
+  ok   a 25 SEK/kWh rule — öre in a SEK field — raises the repair issue
+  ok   warn-only: the plan still prices with exactly what was typed
+  ok   the issue is raised once per offending value, not every cycle
+  ok   a corrected configuration clears the issue on the next cycle
+  ok   0.25 SEK/kWh — the value that was meant — raises nothing
+  ok   a fee sensor publishing öre trips the same issue, attributed to it
+  ok   a stored negative rule raises the sign notice, attributed to the rules
+  ok   warn-only: the plan still prices with the negative value it was given
+  ok   the sign notice is raised once per offending value, not every cycle
+  ok   and a negative rate of ordinary size is not mistaken for a magnitude slip
+  ok   correcting the sign clears the notice on the next cycle
+  ok   a fee sensor publishing a negative value trips the same notice, attributed to it
+  ok   the magnitude notice and the sign notice are independent: -25 raises both
+  ok   0.25 SEK/kWh raises neither
+
+-- v4.0.4 — the quarter snap and DST windows, under a real timezone
