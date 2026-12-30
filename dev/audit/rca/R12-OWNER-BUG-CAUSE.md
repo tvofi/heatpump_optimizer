@@ -33,7 +33,7 @@ section 2 says which are known to be wrong:
 | `#2006`, `#2647`, `#4192` | 15 each |
 | `#4883` | 14 |
 | `#1273` | 12 |
-| `#4154`, `#4325` | 10 each |
+| `#4154`, `#4301`, `#4325` | 10 each |
 
 ## 2. What limits them
 
