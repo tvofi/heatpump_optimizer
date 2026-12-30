@@ -18099,6 +18099,70 @@ def _r12_late4997_buffer_pins() -> dict[str, bool]:
     k_moved = tl._buffer_load_key(c500._learned, {tl.BUFFER_VOLUME_ANCHOR_KEY: 100.0, "buffer_cooling_samples": 40}, p500)
     moved_ok = k_moved is None and c500._learned.buffer_cooling_samples == 0
 
+    # 4-case TDD checks for owner-set buffer standing-loss rate (buffer_cooling_samples == 0):
+    import asyncio
+    from heatpump_optimizer.const import default_buffer_cooling_rate
+
+    class _MemStore:
+        def __init__(self, initial=None):
+            self.data = dict(initial) if isinstance(initial, dict) else initial
+        async def async_load(self):
+            return dict(self.data) if isinstance(self.data, dict) else self.data
+        async def async_save(self, payload):
+            self.data = dict(payload)
+        async def async_wait_for_read(self):
+            return None
+
+    def _mk_buf(vol: float, store: _MemStore, rate_cfg: float | None = None):
+        data = {"buffer_tank_volume": vol}
+        if rate_cfg is not None:
+            data["buffer_cooling_rate"] = rate_cfg
+        c = Coord(FakeHass(), FakeEntry(data=data, entry_id=f"gp_bv_{int(vol)}"))
+        c._learned.store = store
+        return c
+
+    # Case 1: First start with no stored anchor key (owner-set rate 0.9, 0 samples) keeps 0.9 and records anchor.
+    st_first = _MemStore({"buffer_cooling_rate": 0.9, "buffer_cooling_samples": 0})
+    c_first = _mk_buf(500.0, st_first)
+    asyncio.run(c_first._learned.async_load())
+    case1_first_ok = (
+        abs(c_first._learned.buffer_cooling_rate - 0.9) < 1e-9
+        and c_first._learned.buffer_cooling_samples == 0
+        and st_first.data.get(tl.BUFFER_VOLUME_ANCHOR_KEY) == 500.0
+    )
+
+    # Case 2: Restart of unchanged house from persisted store keeps owner-set 0.9.
+    c_restart = _mk_buf(500.0, st_first)
+    asyncio.run(c_restart._learned.async_load())
+    case2_restart_ok = (
+        abs(c_restart._learned.buffer_cooling_rate - 0.9) < 1e-9
+        and c_restart._learned.buffer_cooling_samples == 0
+    )
+
+    # Case 3: Upgrade from v11.3.5 stored form (no buffer_tank_volume_anchor key) keeps owner-set 0.9.
+    st_v1135 = _MemStore({
+        "buffer_cooling_rate": 0.9,
+        "buffer_cooling_samples": 0,
+        "house_heat_loss_scale": 1.0,
+        "house_heat_loss_samples": 0,
+    })
+    c_v1135 = _mk_buf(500.0, st_v1135)
+    asyncio.run(c_v1135._learned.async_load())
+    case3_upgrade_ok = (
+        abs(c_v1135._learned.buffer_cooling_rate - 0.9) < 1e-9
+        and c_v1135._learned.buffer_cooling_samples == 0
+        and st_v1135.data.get(tl.BUFFER_VOLUME_ANCHOR_KEY) == 500.0
+    )
+
+    # Case 4: Truly changed tank (500 L -> 100 L) resets to 100 L default prior.
+    c_changed = _mk_buf(100.0, st_first)
+    asyncio.run(c_changed._learned.async_load())
+    case4_changed_ok = (
+        abs(c_changed._learned.buffer_cooling_rate - default_buffer_cooling_rate(100.0)) < 1e-9
+        and c_changed._learned.buffer_cooling_samples == 0
+        and st_first.data.get(tl.BUFFER_VOLUME_ANCHOR_KEY) == 100.0
+    )
+
     # _sync_learned_settings: volume change resets buffer rate and returns True; unchanged returns False.
     c500._learned._apply_buffer_rate(0.9)
     c500._learned.buffer_cooling_samples = 30
@@ -18108,6 +18172,10 @@ def _r12_late4997_buffer_pins() -> dict[str, bool]:
 
     return {
         "r12-late4997 _buffer_load_key resets on volume edit and keeps on unchanged": kept_ok and moved_ok,
+        "r12-late4997 _buffer_load_key case 1 first start without anchor keeps owner-set rate": case1_first_ok,
+        "r12-late4997 _buffer_load_key case 2 restart unchanged house keeps owner-set rate": case2_restart_ok,
+        "r12-late4997 _buffer_load_key case 3 upgrade from v11.3.5 form keeps owner-set rate": case3_upgrade_ok,
+        "r12-late4997 _buffer_load_key case 4 truly changed buffer_tank_volume resets to new prior": case4_changed_ok,
         "r12-late4997 _sync_learned_settings resets buffer rate on volume edit": sync_ok,
     }
 
