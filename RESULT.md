@@ -21,7 +21,7 @@ The tree is the preview. "With the patch" is the preview plus `905afe72cb`'s `pa
 
 **2. The speed commit's memories do not see a value edited in place. Note: no path of the product I could find does that to a model that simulates.**
 - `_nzone_pump_heat` (`thermal_model.py`, `_direct_cop_cache`) and `_PreparedPlant.horizon_ops` (`zone_physics.py`) decide on `params ==` a shallow copy. The learned defrost table and the hourly gains list are the same objects in both, so after an edit in place the old COP or gains are used. The parent read them afresh.
-- Measured: 0 stale walks at the parent. At ba0c4087f6 every house whose table or list was edited goes stale in at least part of the cases, and lone steps then differ from the batch by up to 1.6 K.
+- Measured: 0 stale walks at the parent. At ba0c4087f6 106 of 240 houses differ from the parent, all of them only after such an edit, and lone steps then differ from the batch by up to 1.6 K.
 - Why it does not reach the owner today: the defrost learner does edit in place (`defrost.py`, `observe`, `observe_duty`), on the object the live model shares. But solves, what-ifs and replays run on deep copies, and nothing found simulates a trajectory on the live model. This was traced by reading, not driven. The gains list is replaced, not edited.
 - Smallest repair, tried: `out/cure_stale.diff`, a deep copy in both places. 0 stale walks in 25 houses, same bits as the parent, CPU within the noise.
 - Carry: R12-ONE-ENGINE
@@ -38,7 +38,7 @@ The tree is the preview. "With the patch" is the preview plus `905afe72cb`'s `pa
 **6. One law is now written in more places. Note.** `simulate_nzone` spells out the tank's cooling instead of calling `_stood`, and `_direct_span` spells out `step_nodes`' `einsum`. A change to either law must now be made twice. The array `known` travels as an attribute on a lambda, and the COP memory is set with `setattr`, not declared in `ThermalModel.__init__`.
 - Carry: R12-ONE-ENGINE
 
-**7. One house of 175 misses slightly more with the patch. Note.** House 40, two joined-up tanks: 5.66 to 6.05 K, breach 18 928 to 20 232. `hold_to_the_hour` made each hot-water build better on its own walk (8.79 to 6.05, 7.12 to 6.86). The other first build led to another space plan, and the second build started worse. It is tipping between solves, not a fault in the step (`out/trace40_*.txt`).
+**7. One house of 175 misses slightly more with the patch. Note.** House 40, a wood tank beside a tank-in-tank store: 5.66 to 6.05 K, breach 18 928 to 20 232. `hold_to_the_hour` made each hot-water build better on its own walk (8.79 to 6.05, 7.12 to 6.86). The other first build led to another space plan, and the second build started worse. It is tipping between solves, not a fault in the step (`out/trace40_*.txt`).
 - Carry: dismissed: tipping between solves, breach falls in the sum
 
 **8. One other red in the preview. Note.** `tests/features_surface.py`, "without a valve one step serves any house, however stiff; behind one a light room's own circuit counts". It is red with the speed commit's two files put back as well, so not from it. Cause not looked for.
@@ -62,7 +62,7 @@ The tree is the preview. "With the patch" is the preview plus `905afe72cb`'s `pa
 
 **The eight cells: confirmed to the figure.** Six go from 0.85 K to 0. The two with a 55 C outlet go from 2.85 K over seven steps to 0.10 K in one (breach 7134 to 254, 19 974 to 711). Objectives as in its table. `out/parts/cells_*`.
 
-**200 random houses of my own** (80 to 500 l, set-points 48 to 58 C, starts 38 to 58 C, 12 to 36 h, 15 and 30 minutes, four kinds of price day, outlet none, 50, 55 or 60 C; 158 combi or tank houses of every valve kind). `out/random_houses.txt`:
+**200 random houses of my own** (80 to 500 l, set-points 48 to 58 C, starts 38 to 58 C, 12 to 36 h, 15 and 30 minutes, four kinds of price day, outlet none, 50, 55 or 60 C; 54 with a separate tank, 146 with a layered combi store, every valve kind). `out/random_houses.txt`:
 
 | | missed nothing before | missed before |
 |---|---|---|
