@@ -2916,7 +2916,7 @@
     },
     "valve_target_above_comfort": {
       "title": "Ventilens börvärde över komfortintervallet",
-      "description": "Blandningsventilens börvärde är {target} °C, vilket ligger över toppen av ditt komfortintervall på {ceiling} °C. Värdet läses som inomhustemperaturen som blandningskretsen håller, inte som en vattentemperatur, så en framledningstemperatur som skrivs där får planen att värma huset mot den, och med en kombitank kan den förbruka varmvattnet till det. Ingenting har ändrats åt dig: ett börvärde över komfort kan vara avsiktligt, till exempel vid laddning av betongplatta. Om det inte är det, sätt det till din rumstemperatur eller 0 (toppen av komfortintervallet); meddelandet försvinner vid nästa cykel."
+      "description": "Blandningsventilens börvärde är {target} °C, vilket ligger över toppen av ditt komfortintervall på {ceiling} °C. Värdet läses som inomhustemperaturen som blandningskretsen håller, inte som en vattentemperatur, så en framledningstemperatur som skrivs där får planen att värma huset mot den. Ingenting har ändrats åt dig: ett börvärde över komfort kan vara avsiktligt, till exempel vid laddning av betongplatta. Om det inte är det, sätt det till din rumstemperatur eller 0 (toppen av komfortintervallet); meddelandet försvinner vid nästa cykel."
     },
     "comfort_band_contradiction": {
       "title": "Dina komforttemperaturer motsäger varandra",

@@ -2916,7 +2916,7 @@
     },
     "valve_target_above_comfort": {
       "title": "Valve target above comfort",
-      "description": "The mixing-valve target is {target} °C, which is above the {ceiling} °C top of your comfort band. That value is read as the indoor temperature the mixing circuit holds, not as a water temperature, so a flow temperature typed there makes the plan heat the house toward it, and with a combi tank it can spend the hot water on doing so. Nothing is changed for you: a target above comfort can be deliberate, for example slab charging. If it is not, set it to your room temperature or to 0 (the top of your comfort band); this notice clears on the next cycle."
+      "description": "The mixing-valve target is {target} °C, which is above the {ceiling} °C top of your comfort band. That value is read as the indoor temperature the mixing circuit holds, not as a water temperature, so a flow temperature typed there makes the plan heat the house toward it. Nothing is changed for you: a target above comfort can be deliberate, for example slab charging. If it is not, set it to your room temperature or to 0 (the top of your comfort band); this notice clears on the next cycle."
     },
     "comfort_band_contradiction": {
       "title": "Your comfort temperatures contradict each other",

@@ -2916,7 +2916,7 @@
     },
     "valve_target_above_comfort": {
       "title": "Venttiilin tavoite mukavuuden yläpuolella",
-      "description": "Sekoitusventtiilin tavoite on {target} °C, mikä on yli mukavuusalueesi ylärajan {ceiling} °C. Tämä arvo luetaan sisälämpötilana, jota sekoituspiiri pitää, ei vesilämpötilana, joten siihen kirjoitettu menoveden lämpötila saa suunnitelman lämmittämään taloa sitä kohti, ja yhdistelmävaraajan kanssa se voi kuluttaa lämpimän veden siihen. Mitään ei muuteta puolestasi: mukavuuden yläpuolella oleva tavoite voi olla tarkoituksellinen, esimerkiksi laatan lataus. Jos se ei ole, aseta se huonelämpötilaasi tai arvoon 0 (mukavuusalueesi yläraja); tämä ilmoitus poistuu seuraavalla kierroksella."
+      "description": "Sekoitusventtiilin tavoite on {target} °C, mikä on yli mukavuusalueesi ylärajan {ceiling} °C. Tämä arvo luetaan sisälämpötilana, jota sekoituspiiri pitää, ei vesilämpötilana, joten siihen kirjoitettu menoveden lämpötila saa suunnitelman lämmittämään taloa sitä kohti. Mitään ei muuteta puolestasi: mukavuuden yläpuolella oleva tavoite voi olla tarkoituksellinen, esimerkiksi laatan lataus. Jos se ei ole, aseta se huonelämpötilaasi tai arvoon 0 (mukavuusalueesi yläraja); tämä ilmoitus poistuu seuraavalla kierroksella."
     },
     "comfort_band_contradiction": {
       "title": "Mukavuuslämpötilasi ovat ristiriidassa keskenään",

@@ -1133,7 +1133,7 @@ def describe_setup(
         # wood furnace (``ThermalParameters.from_config`` clears it there).
         "dhw_wood_coil_configured": p.dhw_wood_coil_enabled,
         "buffer": {
-            "volume_l": p.buffer_tank_volume,
+            "volume_l": p.buffer_tank_volume + p.dhw_tank_volume if p.one_store else p.buffer_tank_volume,
             "is_store": p.buffer_is_store,
             "max_temp": p.buffer_max_temp,
         },

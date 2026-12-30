@@ -2916,7 +2916,7 @@
     },
     "valve_target_above_comfort": {
       "title": "Ventilens mål er over komfort",
-      "description": "Blandeventilens mål er {target} °C, hvilket er over de {ceiling} °C, som er toppen af dit komfortbånd. Den værdi læses som den indendørs temperatur, blandekredsen holder, ikke som en vandtemperatur, så en fremløbstemperatur skrevet der får planen til at opvarme huset mod den, og med en kombitank kan den bruge det varme vand på det. Intet er ændret for dig: et mål over komfort kan være bevidst, for eksempel opladning af gulvpladen. Hvis det ikke er det, så sæt det til din rumtemperatur eller til 0 (toppen af dit komfortbånd); denne meddelelse forsvinder ved næste cyklus."
+      "description": "Blandeventilens mål er {target} °C, hvilket er over de {ceiling} °C, som er toppen af dit komfortbånd. Den værdi læses som den indendørs temperatur, blandekredsen holder, ikke som en vandtemperatur, så en fremløbstemperatur skrevet der får planen til at opvarme huset mod den. Intet er ændret for dig: et mål over komfort kan være bevidst, for eksempel opladning af gulvpladen. Hvis det ikke er det, så sæt det til din rumtemperatur eller til 0 (toppen af dit komfortbånd); denne meddelelse forsvinder ved næste cyklus."
     },
     "comfort_band_contradiction": {
       "title": "Dine komforttemperaturer modsiger hinanden",

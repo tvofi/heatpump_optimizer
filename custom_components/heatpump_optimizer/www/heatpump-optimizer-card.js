@@ -6540,7 +6540,7 @@ const SERIES_DEFS = [
   // channel, since space heat and hot water run at different COPs in one
   // step. `hiddenByDefault` keeps every existing card's chart as it was
   // until the user turns one on; `chipNeedsData` drops the chip where the
-  // install has no such price (no hot-water channel, a combi store, cooling).
+  // install has no such price (no hot-water channel, cooling).
   {
     key: "heat_space",
     labelKey: "series.heat_space",

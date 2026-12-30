@@ -2916,7 +2916,7 @@
     },
     "valve_target_above_comfort": {
       "title": "Ventilmålet er over komfort",
-      "description": "Målet for shuntventilen er {target} °C, som er over de {ceiling} °C som er toppen av komfortbåndet ditt. Den verdien leses som innetemperaturen shuntkretsen holder, ikke som en vanntemperatur, så en turtemperatur skrevet der får planen til å varme huset mot den, og med en kombitank kan den bruke opp varmtvannet på det. Ingenting endres for deg: et mål over komfort kan være bevisst, for eksempel ved lading av platen. Hvis det ikke er det, sett det til romtemperaturen din eller til 0 (toppen av komfortbåndet); dette varselet fjernes ved neste syklus."
+      "description": "Målet for shuntventilen er {target} °C, som er over de {ceiling} °C som er toppen av komfortbåndet ditt. Den verdien leses som innetemperaturen shuntkretsen holder, ikke som en vanntemperatur, så en turtemperatur skrevet der får planen til å varme huset mot den. Ingenting endres for deg: et mål over komfort kan være bevisst, for eksempel ved lading av platen. Hvis det ikke er det, sett det til romtemperaturen din eller til 0 (toppen av komfortbåndet); dette varselet fjernes ved neste syklus."
     },
     "comfort_band_contradiction": {
       "title": "Komforttemperaturene dine motsier hverandre",

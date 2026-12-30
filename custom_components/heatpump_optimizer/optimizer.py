@@ -502,6 +502,7 @@ def _avoid_priced_switches(
     manual pin does not force on, and holds its own requirement wherever the
     incumbent holds its. A refused candidate leaves the incumbent's
     requirement and availability in place.
+    Applies to layered combi stores too, since their hot water is a scored candidate.
     Built at ``wood_temps`` where given, else at the zero-power coil forecast.
     """
     space, dhw, _ = incumbent

@@ -2916,7 +2916,7 @@
     },
     "valve_target_above_comfort": {
       "title": "Ventilziel über dem Komfortbereich",
-      "description": "Das Ziel des Mischventils beträgt {target} °C und liegt damit über der Obergrenze deines Komfortbereichs von {ceiling} °C. Der Wert gilt als Raumtemperatur, die der Mischkreis hält, nicht als Wassertemperatur; eine dort eingetragene Vorlauftemperatur lässt den Plan das Haus darauf heizen, und mit einem Kombispeicher kann er dafür das Warmwasser aufbrauchen. Es wurde nichts für dich geändert: Ein Ziel über dem Komfortbereich kann Absicht sein, etwa beim Aufladen der Bodenplatte. Wenn nicht, setze es auf deine Raumtemperatur oder auf 0 (Obergrenze des Komfortbereichs); dieser Hinweis verschwindet im nächsten Zyklus."
+      "description": "Das Ziel des Mischventils beträgt {target} °C und liegt damit über der Obergrenze deines Komfortbereichs von {ceiling} °C. Der Wert gilt als Raumtemperatur, die der Mischkreis hält, nicht als Wassertemperatur; eine dort eingetragene Vorlauftemperatur lässt den Plan das Haus darauf heizen. Es wurde nichts für dich geändert: Ein Ziel über dem Komfortbereich kann Absicht sein, etwa beim Aufladen der Bodenplatte. Wenn nicht, setze es auf deine Raumtemperatur oder auf 0 (Obergrenze des Komfortbereichs); dieser Hinweis verschwindet im nächsten Zyklus."
     },
     "comfort_band_contradiction": {
       "title": "Deine Komforttemperaturen widersprechen sich",
