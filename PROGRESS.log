@@ -1,3 +1,4 @@
 1798632380 INIT r12-m4-records
 1798632383 HB alive
 1798632595 CKPT base checked, ledger measured 371 to 0, census under check snapshot 64d9437d5762
+1798632857 HB waits for done-base
