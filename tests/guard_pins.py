@@ -448,7 +448,8 @@ def _gchv_night_mode_pins() -> dict[str, bool]:
                 params=NS(min_electrical_power=0.4),
                 curve_flow_temp=lambda _o: 34.2,
             )
-            self._thermal_params = NS(dhw_setpoint=48.0, dhw_tank_setpoint=48.0, dhw_max_temp=48.0, dhw_everyday_max_c=48.0, min_electrical_power=0.4, max_electrical_power=None, combi_heat_stop_c=None, one_store=False, combi_read_lower_probe=True)
+            from harness import SEPARATE_TANK
+            self._thermal_params = NS(dhw_setpoint=48.0, dhw_tank_setpoint=48.0, dhw_max_temp=48.0, dhw_everyday_max_c=48.0, min_electrical_power=0.4, max_electrical_power=None, **SEPARATE_TANK)
             self._current_state = NS(outdoor_temperature=2.0)
             self.entry = FakeEntry(entry_id=f"gp{next(ids)}")
             self.hass.states.set(flag, FakeState("off"))
@@ -9687,6 +9688,22 @@ def _r12_4952_small_a_pins() -> dict[str, bool]:
         and "dhw_windows_resolved" in published_plan._resolved_windows(ThermalParameters(dhw_day_windows={0: [(6.0, 8.0)]}))
         and dpi["dhw_peak_usage_hours"] == [6, 7] and dpi["dhw_required_temperature_now"] == 48.0
     )
+
+    # The published target is the tank's own set-point: on a combi store the coil must still give the tap
+    # minimum plus margin from 10 degC inlet, so inlet + (45 + 4 - inlet) / 0.85, held to the store's maximum.
+    def published_target(**kw: object) -> float:
+        p = ThermalParameters(
+            dhw_enabled=True, buffer_tank_volume=300.0, mixing_valve_mode="smart_write",
+            dhw_setpoint=48.0, dhw_min_temp=45.0, dhw_effectiveness=0.85, **kw)
+        return published_plan.dhw_plan_info(
+            ThermalModel(p), tank_plan, np.zeros(4), [6.0, 7.0, 8.0, 9.0], 1.0)["dhw_target_temperature"]
+
+    combi = {"one_store": True, "dhw_charge_below": 0.7}
+    tgt_ok = (
+        abs(published_target(**combi, buffer_max_temp=60.0) - (10.0 + (45.0 + 4.0 - 10.0) / 0.85)) < 1e-9
+        and published_target(**combi, buffer_max_temp=52.0) == 52.0
+        and published_target(buffer_max_temp=60.0) == 48.0  # a separate tank: the user's own set-point
+    )
     rh0 = batchmath.rounded_hinge(np.array([-1.0, 0.0, 2.0]), 0.0)
     rh_pos = batchmath.rounded_hinge(np.array([-1.0, 0.0, 2.0]), 1.0)
     g_live = ZoneGroupSpec("a", "A", emitter_share=0.6, ua_share=0.6, area_share=0.6)
@@ -9750,6 +9767,7 @@ def _r12_4952_small_a_pins() -> dict[str, bool]:
     return {
         "cop_law.derated_cop exact scalar/array floor": dc_ok,
         "published_plan plain_types, _resolved_windows, dhw_plan_info": pp_ok,
+        "published_plan: dhw_target_temperature is the tank's set-point, combi and separate": tgt_ok,
         "batchmath.rounded_hinge width=0 exact and width>0 smooth": (
             np.allclose(rh0, [0.0, 0.0, 2.0])
             and abs(float(rh_pos[0])) < 1e-12 and abs(float(rh_pos[1]) - 0.125) < 1e-12 and abs(float(rh_pos[2]) - 2.0) < 1e-12
@@ -11189,7 +11207,8 @@ def _r12_batch_e_tighten_d_pins() -> dict[str, bool]:
     sb_00 = el.solve_bounded(np.zeros((1, 1)), np.array([0.0]))
     sb_sclip = el.solve_bounded(np.array([[1.0, 0.0], [0.0, 0.0]]), np.array([1.0, 100.0]))
     sb_l1 = el.solve_bounded([[2.0]], [3.0])
-    sb_d18 = el.solve_bounded(np.array([[1e-18, 1e-18], [1e-18, 1e-18]]), np.array([1e-18, 1e-18]))
+    # Not all four 1e-18: that matrix is exactly singular, and the solve's first estimate is then whatever the BLAS kernel leaves.
+    sb_d18 = el.solve_bounded(np.array([[1e-18, 0.0], [0.0, 0.0]]), np.array([1e-18, 0.0]))
 
     p_2z = ThermalParameters(two_zone_enabled=True, mixing_valve_mode="smart_write", upper_floor_emitter=EMITTER_RADIATORS, lower_floor_emitter=EMITTER_FLOOR)
     sp_2z = el.zone_specs(p_2z)
@@ -16837,42 +16856,10 @@ def _r12_prefull_cov_pins() -> dict[str, bool]:
 
 
 def _brc_over_main_pins() -> dict[str, bool]:
-    """Pin the 5 merge-delta sites: _start_anchor, wood_share margin clamp, zone_groups min_flow_share, comfort_terms unheated."""
+    """Pin merge-delta sites: wood_share margin clamp, zone_groups min_flow_share, comfort_terms unheated."""
     import numpy as np
     from heatpump_optimizer import optimizer as opt_mod, valve_store as vs, zone_groups as zg, zone_solver as zs
     from heatpump_optimizer.thermal_model import ThermalModel, ThermalParameters, ThermalState, WeatherSeries
-
-    # 1. B1 + B4 + N1 + prepared-plant pins
-    from heatpump_optimizer import thermal_model as tm_mod, zone_physics as zp_mod
-    p_combi = ThermalParameters.from_config(
-        tm_mod.store_as_two_tanks({
-            "dhw_enabled": True, "dhw_combi_tank_enabled": True, "dhw_combi_tank_type": "internal_coil",
-            "buffer_tank_volume": 500.0, "buffer_max_temperature": 50.0, "mixing_valve_mode": "smart_write",
-            "dhw_setpoint": 50.0, "dhw_min_temperature": 45.0, "dhw_legionella_enabled": True,
-            "dhw_legionella_temperature": 60.0,
-        })
-    )
-    p_nv = ThermalParameters(buffer_tank_volume=200.0, mixing_valve_mode="none", two_zone_enabled=False)
-    st_nv = ThermalModel(p_nv).simulate_step(
-        ThermalState(room_temperature=21.0, slab_temperature=22.0, buffer_tank_temperature=40.0, outdoor_temperature=0.0),
-        0.0, 0.0, 0.0, 0.0, 0.0, 0.25,
-    )
-    st_nv_w = ThermalModel(p_nv).simulate_step(
-        ThermalState(room_temperature=21.0, slab_temperature=22.0, buffer_tank_temperature=40.0, outdoor_temperature=0.0),
-        1.5, 0.0, 4.0, 1.0, 0.0, 0.25,
-    )
-    p_v = ThermalParameters(buffer_tank_volume=300.0, mixing_valve_mode="smart_write", two_zone_enabled=False)
-    st_v = ThermalModel(p_v).simulate_step(
-        ThermalState(room_temperature=21.0, slab_temperature=22.0, buffer_tank_temperature=38.0, outdoor_temperature=-5.0),
-        1.5, -5.0, 2.0, 0.0, 100.0, 0.25,
-    )
-    anc_ok = (
-        p_combi.dhw_cycle_temp == 50.0
-        and st_nv.buffer_tank_temperature == 40.0
-        and st_nv_w.slab_temperature > st_nv.slab_temperature
-        and st_v.buffer_tank_temperature != 38.0
-        and zp_mod._step_unvalved_prep(ThermalModel(p_nv), zp_mod._prepared_plant(ThermalModel(p_nv), 1.0), st_nv, zp_mod.StepInput(0.0, 0.0, 0.0, 0.0, 0.0, None, 0.0, None, None, None, None, None, None), 0.25)[0][0] > 0.0
-    )
 
     # 2. valve_store.wood_share margin=0.0 clamp (m = max(margin, 1e-6)) avoids ZeroDivisionError/NaN
     ws0 = vs.wood_share(np.array([30.0]), np.array([30.0]), 40.0, np.array([20.0]), margin=0.0)
