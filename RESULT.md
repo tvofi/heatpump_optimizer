@@ -80,7 +80,7 @@ self-test review-packet rc=0 (7 s, logs/071.log)
 self-test review-carry rc=0 (7 s, logs/072.log)
 self-test roster-editor rc=0 (42 s, logs/073.log)
 self-test roster-library rc=0 (5 s, logs/074.log)
-self-test roster-sync-reconciler: NOT RUN
+self-test roster-sync-reconciler rc=0 (3 s, logs/075.log)
 self-test seat-venv-recipe: NOT RUN
 self-test gh-call-log-shim: NOT RUN
 self-test state-doc-writer: NOT RUN
