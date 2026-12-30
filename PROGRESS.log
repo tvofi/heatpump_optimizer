@@ -4,3 +4,4 @@
 1798632857 HB waits for done-base
 1798632989 HB alive
 1798633025 CKPT five commits made, checks running at base and head snapshot a6e9b7707cc5
+1798633070 HB waits for done-head
