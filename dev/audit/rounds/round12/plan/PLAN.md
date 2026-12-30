@@ -3213,3 +3213,13 @@ Recorded with its reason (`orchestrator.md` section 2b). This entry is an append
 - **R12-OWNER-BUG-CAUSE** (M), **R12-OWNER-FINDER-PAIRS** (M, after it) and **R12-OWNER-SETUP-TESTS** (L, design first, after R12-SIMPLIFY-P08, so after batch D2), all before the playbook and the closeout, 2026-12-26: the cause of every bug recorded, two independent finders per product area, outcome tests over all setups within a time budget. Reason: the owner's order; built during the instrument freeze.
 - **R12-GOV-selftest-refusals** (M, before R12-CLASS-CLOSE-GOV), 2026-12-26: one shared mutant driver for the self-tests that stay green with a refusal neutered (#4616, #4621 to #4629, #4631). Reason: one shape, one group; no scope added.
 - **R12-CLASS-CLOSE-PRODUCT**, 2026-12-26: #4931 is widened to every caller of the worker, asked where all of them pass, with one test reading the callers from the syntax tree (faulty since v11.1.0); #4934's cause is not established and the run over the matrix comes first. Reason: the root-cause record of the released plan faults.
+
+### Deviation, 2026-12-30: the closeout plan (v47 to v51)
+
+Owner decisions of 2026-12-30, in `dev/programme/RULINGS.md` on the records branch; by=orch.
+
+- Three groups join the roster: R12-OWNER-PLATINUM-STRICT-TYPING (built and closed), R12-LATE-REPAIRS (faults that reviews after the merge found in released changes) and R12-STAMP-ROUND-MAJOR (v12.0.0 itself).
+- What is left of round 12 outside the four closing merges moves to round 13, each carry named on the roster. R12-CLASS-CLOSE-PRODUCT rows 14 and 53 move there too.
+- The four closing merges: #5030 (main green again), the late repairs with the safety repair and the text rows, Batch R + Combi alone with two reviewers, the records.
+- The records are finished before the tag, the branches are cleaned up after it. All round 13 branches stay.
+- Critical chain: #5030, late repairs, Batch R + Combi, records, one full green run, the tag.
