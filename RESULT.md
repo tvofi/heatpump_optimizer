@@ -2,7 +2,7 @@ Fix review: changes needed 3321d46ddbdfb4b95b8ee18c4b5d18e83ac9785d
 
 Part HOUSES, difference review of e6494df9f1ae41f006d10eac922fbf4f9bd0d47b..3321d46ddbdfb4b95b8ee18c4b5d18e83ac9785d, first round on the joined tree. Lines are the head's. Harnesses are in `harness/`, output in `out/`.
 
-**In short.** The production repairs the two reviews asked for are here and work (one test repair, 3b, is not whole): each reproduction that was red at its old head is green. The join lost nothing and doubled nothing. No case was found where the new commits write a higher temperature or start a pump that was held off. Five things need a change, all small: one learned or set value is lost in a house that has not changed (1), a required script stops at a tenth of its length and is red behind that (2), the fixture check is red (3), and two repairs can be removed without a test turning red (4, 5).
+**In short.** The production repairs the two reviews asked for are here and work (one test repair, 3b, is not whole): each reproduction that was red at its old head is green. The join lost nothing and doubled nothing. No case was found where the new commits write a higher temperature or start a pump that was held off. Five things need a change, all small: one learned or set value is lost in a house that has not changed (1), a required script stops at a tenth of its length and is red behind that (2), the fixture check is red (3), and two repairs can be removed without any script I ran turning red (4, 5).
 
 ## New findings, worst first
 
@@ -21,7 +21,7 @@ Part HOUSES, difference review of e6494df9f1ae41f006d10eac922fbf4f9bd0d47b..3321
   - "a learners reset drops every learned key ...": the new key `buffer_tank_volume_anchor` stays after a reset, as the other anchors do. The test's list of kept facts lacks it.
   - "without the probe the entry is invalid and the requirement says why": the old wording; f00b78feaf changed it.
   - "registry (d): ... one that restores saves it once": two entities now give two saves (a0ecb90f99). That is the repair of the safety review's finding 4; the check states the old rule.
-- The rest of the script, with both stops taken out of the way, is still running; its outcome will be added.
+- That is all: with both stops taken out of the way on a copy, the script runs to its end and exactly these 3 of 6440 checks fail. The base passes all 6440.
 - Smallest repair: the two stand-ins (`EntryConfig.from_mapping({})`; `params=None`), then those three expectations, then run the script to its end.
 - Carry: R12-CLASS-CLOSE-PRODUCT
 
@@ -31,7 +31,7 @@ Part HOUSES, difference review of e6494df9f1ae41f006d10eac922fbf4f9bd0d47b..3321
 - Smallest repair: claim the six in `tests/golden/claimed_drift.txt` with that reason, and update the text leaves as the fixture rules allow.
 - Carry: #4965
 
-### 4. The cap on the power-feedback loop (33) can be removed and nothing turns red
+### 4. The cap on the power-feedback loop (33) can be removed and none of three scripts turns red
 - Where: `pump_arbiter.py:949`, `_feedback_bounds`; the pin is `tests/guard_pins.py:17955`.
 - The product is right. The pin's loop never runs: `_feedback_on` wants the planned power under the pump's maximum, and the pin plans 5.0 kW on a pump whose maximum is 5.0.
 - See it: without the cap a combi store limited to 45 °C is written 46 to 55 °C again (`repro/r33.py` of the safety review), and `guard_pins.py`, `features_actuation.py` and `features_inputs.py` all stay green. It is the only guard on the finding that review put first.
@@ -40,7 +40,7 @@ Part HOUSES, difference review of e6494df9f1ae41f006d10eac922fbf4f9bd0d47b..3321
 
 ### 5. The exact scalar-against-batch check does not see its own repair removed
 - Where: `tests/guard_pins.py`, the pin `r12-late-4967-1b`; the product line is `valve_store.py:917`, in `_step_series_lift`.
-- The product is right: 0 differences in all 32 rows. But the pin compares at 4.3 kW, a value whose repeated sum happens to round to itself. With the averaging removed, up to 196 of 600 steps differ again and `guard_pins.py` stays green.
+- The product is right: 0 differences in all 32 rows. But the pin compares at 4.3 kW, a value whose repeated sum happens to round to itself. With the averaging removed, up to 196 of 600 steps differ again and `guard_pins.py` stays green. `features_model.py` stays green too.
 - Smallest repair: 2.8 kW instead of 4.3. Tried (`harness/parity_pin.py`): equal with the repair, unequal without it, at 100 and 300 L.
 - Carry: #4967
 
@@ -166,6 +166,9 @@ Patch against patch, every added and removed line (`harness/join.py`):
 | `python3 tests/entities.py` | 0 | ALL 3501 ENTITY CHECKS PASSED |
 | `python3 tests/structure.py` | not kept (piped) | STRUCTURE RATCHET PASSED |
 | `python3 tests/features.py` | 1 | AttributeError: 'dict' object has no attribute 'heat_pump_power_entity' |
+| the same at the base | 0 | ALL 6440 FEATURE CHECKS PASSED |
+| the same at b6c476d2ee, the commit before the head | 1 | AttributeError: 'types.SimpleNamespace' object has no attribute 'params' |
+| the same at the head, both stops taken out of the way on a copy | 1 | 3 of 6440 FEATURE CHECKS FAILED |
 
 Every reproduction ended with 0 at both ends (`out/rc.txt`). `VERSION`, the manifest and the release notes are untouched. The head merges into `origin/main` (5f85c2f174) without a conflict.
 
@@ -173,10 +176,10 @@ Mutants: 30 of the repairs, each in its own copy against `guard_pins.py`; the un
 
 ## Not covered
 
-- `tests/features.py` beyond what the table says; `tests/golden.py`, `tests/stress.py`, the card and the full gate.
+- `tests/golden.py`, `tests/stress.py`, the card and the full gate.
 - The closed loop with a pump sensor over 36 h was not run again; the heat review's figures for it stand for the older head.
 - The solve cost was taken beside other work, on one house, not on a Pi.
 - Three or more zone groups with a hybrid source; the texts and the closeout tool of f00b78feaf beyond the fixtures.
-- The survivors of findings 4 and 6 were judged by three scripts, not by `features.py`, which does not run.
+- The survivors of findings 4 and 6 were judged by three scripts; `features.py` was not run on them.
 - The red history of the branch's checks was not read here.
 - The harnesses named in "New findings" are this reviewer's own.
