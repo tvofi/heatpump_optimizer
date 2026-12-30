@@ -445,7 +445,7 @@
         "mixing_valve_target": 21.0,
         "two_zone_mode": "off",
         "dhw_enabled": true,
-        "dhw_combi_tank_enabled": true,
+        "combi_store": "layered",
         "combi_dhw_effectiveness": 0.85,
         "combi_potable_volume_l": 30.0,
         "buffer_tank_volume": 500.0,
@@ -480,7 +480,7 @@
         "mixing_valve_target": 21.0,
         "two_zone_mode": "off",
         "dhw_enabled": true,
-        "dhw_combi_tank_enabled": true,
+        "combi_store": "tank_in_tank",
         "combi_dhw_effectiveness": 0.95,
         "combi_potable_volume_l": 150.0,
         "buffer_tank_volume": 500.0,
@@ -551,7 +551,7 @@
         "mixing_valve_target": 21.0,
         "two_zone_mode": "off",
         "dhw_enabled": true,
-        "dhw_combi_tank_enabled": true,
+        "combi_store": "layered",
         "combi_dhw_effectiveness": 0.85,
         "combi_potable_volume_l": 30.0,
         "buffer_tank_volume": 500.0,
@@ -787,7 +787,7 @@
         "mixing_valve_target": 21.0,
         "two_zone_mode": "off",
         "dhw_enabled": true,
-        "dhw_combi_tank_enabled": true,
+        "combi_store": "layered",
         "combi_dhw_effectiveness": 0.75,
         "combi_potable_volume_l": 0.0,
         "buffer_tank_volume": 500.0,
@@ -1145,7 +1145,7 @@
         "mixing_valve_mode": "none",
         "buffer_tank_volume": 60.0,
         "dhw_enabled": true,
-        "dhw_combi_tank_enabled": true
+        "combi_store": "layered"
       }
     },
     {
