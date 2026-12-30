@@ -1,0 +1,13 @@
+layered, direct          n   3 worst day 1.2157 kWh, its worst step 0.0129 seed 15 dt 0.25
+layered, one             n   2 worst day 1.1739 kWh, its worst step 0.0129 seed 18 dt 0.25
+layered, two             n   2 worst day 1.2691 kWh, its worst step 0.0133 seed 20 dt 0.25
+tank_in_tank, direct     n   1 worst day 1.4203 kWh, its worst step 0.0310 seed 12 dt 0.5
+tank_in_tank, one        n   1 worst day 1.2551 kWh, its worst step 0.0137 seed 11 dt 0.25
+tank_in_tank, two        n   3 worst day 1.2185 kWh, its worst step 0.0260 seed 7 dt 0.5
+unasked, direct          n   2 worst day 1.1888 kWh, its worst step 0.0253 seed 23 dt 0.5
+unasked, one             n   1 worst day 1.2276 kWh, its worst step 0.0259 seed 22 dt 0.5
+unasked, two             n   2 worst day 1.2857 kWh, its worst step 0.0272 seed 19 dt 0.5
+uniform, direct          n   2 worst day 1.2587 kWh, its worst step 0.0265 seed 17 dt 0.5
+uniform, one             n   3 worst day 1.2781 kWh, its worst step 0.0133 seed 6 dt 0.25
+uniform, two             n   2 worst day 1.3332 kWh, its worst step 0.0284 seed 4 dt 0.5
+houses 24 {}

@@ -1,0 +1,9 @@
+share 0.3 out -15.0 curve 27.78 house 21.0
+share 0.3 out -5.0 curve 25.78 house 21.0
+share 0.3 out 5.0 curve 23.79 house 21.0
+share 0.5 out -15.0 curve 26.63 house 21.0
+share 0.5 out -5.0 curve 24.98 house 21.0
+share 0.5 out 5.0 curve 23.32 house 21.0
+share 0.9 out -15.0 curve 26.7 house 21.0
+share 0.9 out -5.0 curve 25.02 house 21.0
+share 0.9 out 5.0 curve 23.34 house 21.0

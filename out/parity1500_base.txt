@@ -1,0 +1,10 @@
+groups 2, none                          23 of  50 differ, worst 0.2103 K in slab
+groups 3, none                          22 of  40 differ, worst 0.3621 K in slab
+groups 4, none                          23 of  38 differ, worst 0.2708 K in slab
+one None +both, none                    21 of  21 differ, worst 0.4210 K in slab
+one floor +both, none                   18 of  18 differ, worst 0.4887 K in slab
+one radiators +both, none               15 of  15 differ, worst 0.1508 K in slab
+two radiators/radiators, none            6 of  10 differ, worst 0.0900 K in lower
+houses 1500 differ 128
+
+rc=0

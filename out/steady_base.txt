@@ -1,0 +1,5 @@
+one zone (null)                (curve C, room C) at -15 / -5 / 5: (31.75, 21.0) (28.59, 21.0) (25.43, 21.0)
+two zones (null)               (curve C, room C) at -15 / -5 / 5: (27.08, 21.0) (25.29, 21.0) (23.5, 21.0)
+direct slab                    (curve C, room C) at -15 / -5 / 5: (27.08, 18.84) (25.29, 19.41) (23.5, 19.98)
+one zone, radiators + floor    (curve C, room C) at -15 / -5 / 5: (31.75, 25.31) (28.59, 24.04) (25.43, 22.77)
+two zones, both + both         (curve C, room C) at -15 / -5 / 5: (28.86, 23.24) (26.55, 22.58) (24.24, 21.92)
