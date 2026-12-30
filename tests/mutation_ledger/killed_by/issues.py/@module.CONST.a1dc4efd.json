@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/issues.py:<module> CONST a1dc4efd",
+  "killed_by": "tests/guard_pins.py",
+  "old": "SHORTENED_NOTICE_AFTER = 48",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CONST (`SHORTENED_NOTICE_AFTER = 96`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

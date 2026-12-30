@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/work.py:_day_refusal CLAMP_DROP 88a2635d",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        allowed_kw[:capped.size] = np.minimum(allowed_kw[:capped.size], capped)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`allowed_kw[:capped.size] = (allowed_kw[:capped.size])`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

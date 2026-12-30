@@ -32,12 +32,14 @@ import numpy as np
 
 from .batchmath import AFTER, BEFORE, row_sums
 from .drift import utc_elapsed_seconds
-from .thermal_model import MIN_RUNNING_DRAW_KW
+from .const import MIN_RUNNING_DRAW_KW
 
 #: The shortest run and pause: the supply gate lets no write end a younger
 #: one, the early cut-off cuts none, and :func:`candidates` plans none.
 MIN_RUN = timedelta(minutes=10)
 MIN_PAUSE = timedelta(minutes=10)
+#: The least level hot water is planned at, kW, however low the pump can run.
+LEAST_HOT_WATER_KW = 0.15
 #: How long after a pump's supply switch reads on its set-point entities may still show the
 #: numbers it reports while off: Home Assistant's default 30 s poll and its answer.
 SUPPLY_SETTLE_S = 45.0
