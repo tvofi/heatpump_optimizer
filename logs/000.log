@@ -24,3 +24,4 @@ ran tests/debug_collect.py exit=0 wall=4s
 ran tests/cycle_lane.py exit=0 wall=295s
 ran tests/class_ratchet.py exit=0 wall=199s
 ran tests/deployment_shape.py exit=0 wall=8s
+ran tests/finite_boundary.py exit=0 wall=353s
