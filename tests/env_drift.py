@@ -247,16 +247,16 @@ RUNNER_CONDITIONAL_4952 = {
 #: #5030 SkylakeX BLAS mover (mandate 7995383668, pending owner confirmation).
 #: Haswell: 0 leaf diffs (predicted_cost=42.187104, deferred_energy_cost=26.496558,
 #: predicted_savings=59.425911, compressor_starts=6). SkylakeX (run 52753276721):
-#: 68.604 -> 68.689 (+0.124 %, within main's 0.116 % kernel spread).
+#: 68.604 -> 68.689 (+0.124 %, about the size of main's 0.116 % kernel spread).
 #: MAY_DRIFT_JUDGED_KEYS still fail on it; remove when Batch R + Combi lands
 #: or the drift lanes are pinned to one kernel.
 RUNNER_CONDITIONAL_5030 = {
     "valve_storage_low_target": (
-        "SkylakeX kernel: the revert of #5026 ships a plan 0.124 % dearer "
-        "(68.604 to 68.689), Haswell identical; within main's own spread "
-        "between the kernels, 0.116 %, and the revert's reviewed price; "
-        "mandate 7995383668, pending owner confirmation; remove when Batch R "
-        "+ Combi lands"
+        "SkylakeX kernel: the removal of _start_anchor from optimizer.py "
+        "ships a plan 0.124 % dearer (68.604 to 68.689), Haswell identical; "
+        "about the size of main's own spread between the kernels, 0.116 %, "
+        "and the removal's reviewed price; mandate 7995383668, pending owner "
+        "confirmation; remove when Batch R + Combi lands"
     ),
 }
 
