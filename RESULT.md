@@ -28,7 +28,7 @@ self-test round-metrics rc=0 (95 s, logs/019.log)
 self-test token-ledger rc=0 (38 s, logs/020.log)
 self-test session-yield rc=0 (11 s, logs/021.log)
 self-test plant-recall rc=0 (4 s, logs/022.log)
-self-test owner-only-launcher: NOT RUN
+self-test owner-only-launcher rc=0 (79 s, logs/023.log)
 self-test corpus-mirror: NOT RUN
 self-test owner-only-channel: NOT RUN
 self-test early-red-replay: NOT RUN
