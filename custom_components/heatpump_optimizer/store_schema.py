@@ -304,7 +304,7 @@ _SENSOR_ID = Domain("text", null=True)
 
 DOMAINS: dict[str, dict[str, Domain | str]] = {
     "thermal_learning": {
-        "buffer_cooling_rate": Domain("real", _POS),  # tank-dependent clamp inside this
+        "buffer_cooling_rate": Domain("real", _POS), "buffer_tank_volume_anchor": Domain("real", 0.0, unread="re-derived from buffer_tank_volume on save; load resets cooling rate on size edit"),
         "house_heat_loss_anchor": Domain("real", _POS, unread=(
             "re-derived from the configured loss on save; the load reads it to re-anchor the scale")),
         "house_heat_loss_scale": Domain("real", c.HOUSE_HEAT_LOSS_SCALE_MIN, c.HOUSE_HEAT_LOSS_SCALE_MAX),
