@@ -92,3 +92,7 @@ lane plan: 4 lane(s) for 46 script(s), bound 4
   [12:04:10] record tests/features_actuation.py 
   [12:08:18] done   tests/features_actuation.py (exit 0)
   [12:08:18] record tests/finite_boundary.py 
+  [12:12:12] done   tests/finite_boundary.py (exit 0)
+  [12:12:12] record tests/validate.py 
+  [12:12:48] done   tests/validate.py (exit 0)
+  [12:12:48] record tests/config_flow_steps.py 
