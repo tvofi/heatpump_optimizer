@@ -3,3 +3,4 @@
 1798659297 CKPT checked out preview tree d3371c25 and confirmed stress.py present snapshot b1d8a47577f3
 1798659310 CKPT stress runs launched detached: GOLDEN_REF main then 2ac50c3b08, sequential snapshot 9dd5a56f3fad
 1798659329 CKPT stress run 1 failed at import: homeassistant missing in venv-ci; scout is locating the documented install snapshot 4df62bd9bea6
+1798659405 CKPT relaunched stress runs detached with PYTHONPATH=tests/hastub (repo's documented wiring) snapshot 078119fb6f39
