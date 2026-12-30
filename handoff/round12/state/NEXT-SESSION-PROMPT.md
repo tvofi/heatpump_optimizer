@@ -57,7 +57,7 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R12-OWNER-SETUP-TESTS (stage carries-open, branch `handoff-wip/r12-design-r12-owner-setup-tests-comms`): `git fetch origin handoff-wip/r12-design-r12-owner-setup-tests-comms && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-GOV-selftest-refusals (stage in-progress): no branch pushed yet, so nothing to fetch
 
-Ready next (after-edges satisfied; nothing open constrains them): R12-GOV-merge-classes, R12-GOV-selftest-refusals, R12-LEDGERED-SURVIVORS, R12-NZONE-CARD-DOCS, R12-ONE-ENGINE-P3, R12-OWNER-BUG-CAUSE, R12-OWNER-DISINFECTION-CYCLE, R12-OWNER-INSTALL-REPLAY, R12-OWNER-RELEASE-SPEED, R12-SEAM-actuation-feedback-P2, R12-SEAM-solver-objective, R12-SIMPLIFY-P05, R12-SIMPLIFY-P17, R13-PREP-PER-ROOM-DESIGNS
+Ready next (after-edges satisfied; nothing open constrains them): R12-GOV-selftest-refusals, R12-LEDGERED-SURVIVORS, R12-ONE-ENGINE-P3, R12-OWNER-BUG-CAUSE, R12-OWNER-INSTALL-REPLAY, R12-OWNER-RELEASE-SPEED, R12-OWNER-STATELESS-DOCS, R12-SEAM-actuation-feedback-P2, R12-SEAM-solver-tank-credit, R12-SIMPLIFY-P05, R13-PREP-PER-ROOM-DESIGNS
 
 ## Resume steps
 
