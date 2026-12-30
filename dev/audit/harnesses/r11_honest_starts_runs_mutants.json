@@ -198,6 +198,18 @@
     "new": "    pass\n"
   },
   {
+    "name": "COORD_ARGUMENT",
+    "file": "custom_components/heatpump_optimizer/coordinator.py",
+    "old": "            **duty_switch.solve_fields(duty_switch.record_for(self), state, self._pump_signals, self._current_action, pump_signals.observed_duty(self._pump_signals.duty, self._pump_signals.duty_since, params.dhw_enabled)),\n",
+    "new": "            state=state,\n"
+  },
+  {
+    "name": "WHATIF_ARGUMENT",
+    "file": "custom_components/heatpump_optimizer/coordinator.py",
+    "old": "            **duty_switch.solved_fields(snap, state),\n",
+    "new": "            state=state,\n"
+  },
+  {
     "name": "UNPRICED_DESCENT_COST_ARM",
     "file": "custom_components/heatpump_optimizer/optimizer.py",
     "old": "    if arm != _OPERAND and priced:\n        free_room, free = rescope(None)\n",
