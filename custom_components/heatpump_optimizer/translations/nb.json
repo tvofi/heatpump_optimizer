@@ -1134,7 +1134,7 @@
               "mixing_valve_target_entity": "Sensor for ventilens mål",
               "mixing_valve_write_entity": "Ventilens styringsentitet",
               "mixing_valve_write_target_kind": "Hva styringsentiteten forventer",
-              "valve_outlet_temp_entity": "Temperatur etter shuntventilen for ved/varmepumpe (valgfritt)"
+              "valve_outlet_temp_entity": "Temperatur etter shuntventilen (valgfritt)"
             },
             "data_description": {
               "flow_curve_cop_enabled": "Av som standard. For et system uten shuntventil, der pumpen mater radiatorene eller gulvslyngene direkte. Når den er på, tar planer og kostnader hensyn til at pumpen jobber hardere for å lage varmere vann: turtemperaturen hentes fra modellens egen værkurve, pluss avviket lært fra sensoren for turvanntemperatur hvis du har en. Med den sensoren vurderer effektivitetsovervåkingen også pumpen ved en felles vanntemperatur, slik at en varmere tur ikke meldes som en kompressor som svikter, og den hopper over alle intervaller der sensoren ikke har en fersk måling, så mens sensoren er utilgjengelig vurderer overvåkingen ikke romoppvarming i det hele tatt. Det lærte avviket kan senke turen høyst 15 K under modellens kurve og heve den høyst til en tur på 75 °C. Ikke tilgjengelig med en shuntventil, hvis tanktemperatur allerede bestemmer prisen.",
@@ -2600,6 +2600,10 @@
     "solve_failures": {
       "title": "Optimaliseringen feiler gjentatte ganger; planen blir utdatert",
       "description": "De siste {count} optimaliseringskjøringene feilet, så integrasjonen viser fortsatt — og handlet inntil nylig på — en plan beregnet {last_success}. Når planen er eldre enn noen få oppdateringsintervaller, overlates varmepumpen til sin egen varmekurve i stedet for å styres fra en utdatert plan. De vanlige mistenkte er tapt pris- eller værforbindelse, eller en feil i loggen fra selve løseren. Dette varselet fjernes ved neste vellykkede optimalisering."
+    },
+    "solve_shortened": {
+      "title": "Denne datamaskinen er for treg til en full plan",
+      "description": "De siste 48 varmeplanene ble forkortet, fordi en full beregning ikke blir ferdig på denne datamaskinen innen 30 minutter. Planene er komplette og holder temperaturene og varmtvannet ditt, men de kan koste litt mer. Annet tungt arbeid på samme datamaskin, eller et tregt minnekort, kan være årsaken; en raskere datamaskin løser det. Dette varselet fjernes av seg selv med den første fulle planen."
     },
     "solve_worker_fallback": {
       "title": "Planleggingen falt tilbake til den trege løseren i samme prosess",

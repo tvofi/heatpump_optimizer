@@ -29,7 +29,7 @@ import numpy as np
 from .batchmath import AFTER as _AFTER, BEFORE as _BEFORE, row_sums
 from .const import finite_float
 from .plan_step import PLAN_STEP_MINUTES
-from .thermal_model import MIN_RUNNING_DRAW_KW
+from .const import MIN_RUNNING_DRAW_KW
 
 #: The shortest single-duty share of a both step; a shorter share goes to
 #: the other duty for the whole step (valve travel and compressor cycling).

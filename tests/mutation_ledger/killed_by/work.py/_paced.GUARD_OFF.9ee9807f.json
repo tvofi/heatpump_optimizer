@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/work.py:_paced GUARD_OFF 9ee9807f",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    if pace.speed <= 0.0:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=2."
+}

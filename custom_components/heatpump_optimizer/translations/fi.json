@@ -1134,7 +1134,7 @@
               "mixing_valve_target_entity": "Venttiilin tavoiteanturi",
               "mixing_valve_write_entity": "Venttiilin ohjausentiteetti",
               "mixing_valve_write_target_kind": "Mitä ohjausentiteetti odottaa",
-              "valve_outlet_temp_entity": "Lämpötila puun/lämpöpumpun sekoitusventtiilin jälkeen (valinnainen)"
+              "valve_outlet_temp_entity": "Lämpötila sekoitusventtiilin jälkeen (valinnainen)"
             },
             "data_description": {
               "flow_curve_cop_enabled": "Oletuksena pois. Järjestelmälle ilman sekoitusventtiiliä, jossa pumppu syöttää patterit tai lattiapiirit suoraan. Kun päällä, suunnitelmat ja kustannukset huomioivat pumpun tekevän enemmän työtä kuumemman veden tuottamiseksi: menoveden lämpötila otetaan mallin omasta säätökäyrästä plus menoveden lämpötila-anturista opittu poikkeama, jos sinulla on sellainen. Anturin kanssa hyötysuhteen terveysvalvonta arvioi pumppua myös yhteisessä vesilämpötilassa, joten kuumempaa menovettä ei raportoida kompressorin vikaantumisena, ja se ohittaa jokaisen jakson, jolla anturilla ei ole tuoretta lukemaa, joten anturin ollessa pois käytöstä valvonta ei arvioi tilalämmitystä lainkaan. Opittu poikkeama voi laskea menovettä enintään 15 K mallin käyrän alapuolelle ja nostaa sen enintään 75 °C:n menoveteen. Ei käytettävissä sekoitusventtiilin kanssa, jonka varaajan lämpötila jo määrää hinnan.",
@@ -2600,6 +2600,10 @@
     "solve_failures": {
       "title": "Optimointi epäonnistuu jatkuvasti; suunnitelma vanhenee",
       "description": "Viimeiset {count} optimointiajoa epäonnistuivat, joten integraatio näyttää — ja vielä äskettäin toimi — ajalla {last_success} lasketun suunnitelman mukaan. Kun suunnitelma on vanhempi kuin muutama päivitysväli, lämpöpumppu luovutetaan takaisin omalle lämmityskäyrälleen sen sijaan, että sitä ajettaisiin vanhentuneen aikataulun mukaan. Tavallisia syitä ovat menetetty hinta- tai sääyhteys tai virhe lokissa itse ratkaisimesta. Tämä ilmoitus poistuu seuraavan onnistuneen optimoinnin yhteydessä."
+    },
+    "solve_shortened": {
+      "title": "Tämä tietokone on liian hidas täyteen suunnitelmaan",
+      "description": "Viimeiset 48 lämmityssuunnitelmaa lyhennettiin, koska täysi laskenta ei valmistu tällä tietokoneella 30 minuutissa. Suunnitelmat ovat kokonaisia ja pitävät lämpötilasi ja lämpimän veden, mutta ne voivat maksaa hieman enemmän. Syynä voi olla muu raskas työ samalla tietokoneella tai hidas muistikortti; nopeampi tietokone korjaa asian. Tämä ilmoitus poistuu itsestään ensimmäisen täyden suunnitelman myötä."
     },
     "solve_worker_fallback": {
       "title": "Suunnittelu palasi hitaaseen prosessinsisäiseen ratkaisimeen",

@@ -1134,7 +1134,7 @@
               "mixing_valve_target_entity": "Valve target sensor",
               "mixing_valve_write_entity": "Valve control entity",
               "mixing_valve_write_target_kind": "What the control entity expects",
-              "valve_outlet_temp_entity": "Temperature after the wood/heat-pump mixing valve (optional)"
+              "valve_outlet_temp_entity": "Temperature after the mixing valve (optional)"
             },
             "data_description": {
               "flow_curve_cop_enabled": "Off by default. For a system with no mixing valve, where the pump feeds the radiators or floor loops directly. When on, plans and costs account for the pump working harder to make hotter water: the supply temperature is taken from the model's own weather curve, plus the offset learned from the supply water temperature sensor if you have one. With that sensor, the efficiency health watch also judges the pump at a common water temperature, so a hotter supply is not reported as a failing compressor, and it skips any interval where the sensor has no fresh reading, so while that sensor is unavailable the watch does not judge space heating at all. The learned offset can lower the supply at most 15 K below the model's curve and can raise it at most to a 75 °C supply. Not available with a mixing valve, whose tank temperature already sets the price.",
@@ -2600,6 +2600,10 @@
     "solve_failures": {
       "title": "Optimization keeps failing; the plan is going stale",
       "description": "The last {count} optimization runs failed, so the integration is still showing — and until recently acting on — a plan computed at {last_success}. Once the plan is older than a few update intervals the heat pump is handed back to its own heating curve rather than driven from an outdated schedule. The usual suspects are a lost price or weather connection, or an error in the log from the solver itself. This notice clears on the next successful optimization."
+    },
+    "solve_shortened": {
+      "title": "This computer is too slow for a full plan",
+      "description": "The last 48 heating plans were shortened, because a full calculation does not finish on this computer within 30 minutes. The plans are complete and keep your temperatures and hot water, but they can cost slightly more. Other heavy work on the same computer, or a slow memory card, can be the cause; a faster computer cures it. This notice clears by itself with the first full plan."
     },
     "solve_worker_fallback": {
       "title": "Planning fell back to the slow in-process solver",

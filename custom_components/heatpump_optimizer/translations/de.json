@@ -1134,7 +1134,7 @@
               "mixing_valve_target_entity": "Zielwert-Sensor des Ventils",
               "mixing_valve_write_entity": "Steuerentität des Ventils",
               "mixing_valve_write_target_kind": "Was die Steuerentität erwartet",
-              "valve_outlet_temp_entity": "Temperatur nach dem Mischventil Holz/Wärmepumpe (optional)"
+              "valve_outlet_temp_entity": "Temperatur nach dem Mischventil (optional)"
             },
             "data_description": {
               "flow_curve_cop_enabled": "Standardmäßig aus. Für eine Anlage ohne Mischventil, bei der die Pumpe die Heizkörper oder Fußbodenheizkreise direkt speist. Wenn aktiviert, berücksichtigen Pläne und Kosten, dass die Pumpe für heißeres Wasser härter arbeitet: Die Vorlauftemperatur ergibt sich aus der eigenen Wetterkurve des Modells plus dem Versatz, der aus dem Vorlauftemperatursensor gelernt wird, falls vorhanden. Mit diesem Sensor beurteilt die Effizienzüberwachung die Pumpe zudem bei einer gemeinsamen Wassertemperatur, sodass ein heißerer Vorlauf nicht als defekter Verdichter gemeldet wird, und sie überspringt jedes Intervall, in dem der Sensor keinen frischen Wert hat; solange der Sensor nicht verfügbar ist, beurteilt die Überwachung die Raumheizung also gar nicht. Der gelernte Versatz kann den Vorlauf höchstens um 15 K unter die Kurve des Modells senken und höchstens auf einen Vorlauf von 75 °C anheben. Nicht verfügbar mit Mischventil, dessen Speichertemperatur den Preis bereits festlegt.",
@@ -2600,6 +2600,10 @@
     "solve_failures": {
       "title": "Die Optimierung schlägt wiederholt fehl; der Plan wird veraltet",
       "description": "Die letzten {count} Optimierungsläufe sind fehlgeschlagen, daher zeigt die Integration weiterhin – und bis vor Kurzem handelte sie auch danach – einen Plan, der um {last_success} berechnet wurde. Ist der Plan älter als einige Aktualisierungsintervalle, wird die Wärmepumpe wieder ihrer eigenen Heizkurve überlassen, statt nach einem veralteten Zeitplan gesteuert zu werden. Die üblichen Verdächtigen sind eine verlorene Preis- oder Wetterverbindung oder ein Fehler des Solvers selbst im Protokoll. Dieser Hinweis verschwindet bei der nächsten erfolgreichen Optimierung."
+    },
+    "solve_shortened": {
+      "title": "Dieser Rechner ist zu langsam für einen vollständigen Plan",
+      "description": "Die letzten 48 Heizpläne wurden gekürzt, weil eine vollständige Berechnung auf diesem Rechner nicht innerhalb von 30 Minuten fertig wird. Die Pläne sind vollständig und halten deine Temperaturen und dein Warmwasser ein, können aber etwas mehr kosten. Andere aufwendige Arbeit auf demselben Rechner oder eine langsame Speicherkarte können die Ursache sein; ein schnellerer Rechner behebt es. Dieser Hinweis verschwindet von selbst mit dem ersten vollständigen Plan."
     },
     "solve_worker_fallback": {
       "title": "Die Planung ist auf den langsamen prozessinternen Solver zurückgefallen",

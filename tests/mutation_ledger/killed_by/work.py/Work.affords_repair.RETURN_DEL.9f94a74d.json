@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/work.py:Work.affords_repair RETURN_DEL 9f94a74d",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        return self.budget is None or self.affords(\"repair\", 0.2 * self.budget if first else self.arm)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

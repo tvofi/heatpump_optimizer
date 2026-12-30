@@ -65,6 +65,7 @@
 # about one release's diff, it does not expire with the stamp and is not part
 # of the inherited-claims comparison.
 #
+# claims-for: 11.3.5
 # suspended (claimed by Batch R + Combi-Layered below): may-drift: valve_storage_smart_write -- machine-sensitive; the DHW plan can reach it, per local optimum
 # suspended (claimed by Batch R + Combi-Layered below): may-drift: wood_two_tank -- machine-sensitive; the DHW plan can reach it, per local optimum
 # suspended (claimed by Batch R + Combi-Layered below): may-drift: wood_two_tank_smart_write -- machine-sensitive; the DHW plan can reach it, per local optimum
@@ -76,9 +77,8 @@
 # suspended (claimed by Batch R + Combi-Layered below): may-drift: winter_two_zone_dhw -- #1207 keep-gate (2e-2 -> 2e-5), owner
 # suspended (claimed by Batch R + Combi-Layered below): may-drift: tariff_plus_two_zone -- #1207 keep-gate (2e-2 -> 2e-5),
 # suspended (claimed by Batch R + Combi-Layered below): may-drift: valve_storage -- #1207 keep-gate (2e-2 -> 2e-5), widened to
-# claims-for: 11.3.4
 #
-# v11.3.4: Combi tank physics, cold-house emitter learning, circulation planning, platinum typing, card modules and docs polish. The stamp empties the list; the
+# v11.3.5: Fix v11.3.4 Lovelace card syntax error and add slow-device fallback. The stamp empties the list; the
 # next branch restates its own footprint, claims included.
 #
 # suspended (claimed by Batch R + Combi-Layered below): may-drift: flat_prices -- #1208 polish-every-candidate, owner ruling #1208 comment 208bed25
@@ -157,6 +157,60 @@
 # rel -2.2972e-03, is one of the five SENSITIVE fixtures above; its
 # machine-sensitive entry is the one that carries it, so no second line
 # exists here.)
+away_setback  # deferred_energy_cost down (30.540 -> 29.498): #4450
+building_preset  # baseline_cost down (128.829 -> 128.155): R12-ONE-ENGINE exact-step unified engine
+capacity_curve  # baseline_cost up (124.869 -> 124.894): R12-ONE-ENGINE exact-step unified engine
+capacity_tariff_15min  # baseline_cost up (124.869 -> 124.894): R12-ONE-ENGINE exact-step unified engine
+confidence_margins  # baseline_cost up (124.869 -> 124.894): R12-ONE-ENGINE exact-step unified engine
+coord_all_features  # sensor_advisor candidate order and spread_c (5.46 -> 14.99): R12-ONE-ENGINE exact-step unified engine
+coord_dhw  # sensor_advisor candidate order and spread_c (5.46 -> 14.99): R12-ONE-ENGINE exact-step unified engine
+coord_grid_fee  # sensor_advisor candidate order and spread_c (5.46 -> 14.99): R12-ONE-ENGINE exact-step unified engine
+coord_minimal  # sensor_advisor candidate order and spread_c (5.46 -> 14.99): R12-ONE-ENGINE exact-step unified engine
+coord_pv_forecast_sensor  # sensor_advisor candidate order and spread_c (5.46 -> 14.99): R12-ONE-ENGINE exact-step unified engine
+coord_two_zone  # sensor_advisor candidate spread_c (8.14 -> 8.12): R12-ONE-ENGINE exact-step unified engine
+cop_scale_learned  # baseline_cost up (101.508 -> 101.527): R12-ONE-ENGINE exact-step unified engine
+cycling_cost  # baseline_cost up (124.869 -> 124.894): R12-ONE-ENGINE exact-step unified engine
+dhw_large_tank  # baseline_cost up (139.789 -> 139.814): R12-ONE-ENGINE exact-step unified engine
+dhw_learned_windows  # baseline_cost up (124.869 -> 124.894): R12-ONE-ENGINE exact-step unified engine
+dhw_schedule_off  # baseline_cost up (124.869 -> 124.894): R12-ONE-ENGINE exact-step unified engine
+external_heat_active  # baseline_cost up (124.869 -> 124.894): R12-ONE-ENGINE exact-step unified engine
+extreme_prices  # baseline_cost up (242.928 -> 242.966): R12-ONE-ENGINE exact-step unified engine
+flat_prices  # baseline_cost up (101.817 -> 101.844): R12-ONE-ENGINE exact-step unified engine
+fuse_guard  # baseline_cost up (124.869 -> 124.894), dhw_floor_breach_c=0.419 at fuse cap: R12-ONE-ENGINE exact-step unified engine
+horizon_6h  # baseline_cost up (15.610 -> 15.610): R12-ONE-ENGINE exact-step unified engine
+legionella_due  # baseline_cost up (124.869 -> 124.894): R12-ONE-ENGINE exact-step unified engine
+legionella_due_low_setpoint  # baseline_cost up (123.314 -> 123.339): R12-ONE-ENGINE exact-step unified engine
+legionella_off  # baseline_cost up (124.869 -> 124.894): R12-ONE-ENGINE exact-step unified engine
+mild_windy_rain  # baseline_cost up (66.845 -> 66.868): R12-ONE-ENGINE exact-step unified engine
+narrow_band  # baseline_cost up (124.869 -> 124.894): R12-ONE-ENGINE exact-step unified engine
+negative_prices  # baseline_cost up (2.398 -> 2.398): R12-ONE-ENGINE exact-step unified engine
+peak_masked  # baseline_cost up (124.869 -> 124.894): R12-ONE-ENGINE exact-step unified engine
+precip_snow  # baseline_cost up (66.028 -> 66.051): R12-ONE-ENGINE exact-step unified engine
+price_risk  # baseline_cost up (124.869 -> 124.894): R12-ONE-ENGINE exact-step unified engine
+shoulder  # baseline_cost up (17.291 -> 17.295): R12-ONE-ENGINE exact-step unified engine
+summer_dhw_only  # baseline_cost up (2.347 -> 2.347): R12-ONE-ENGINE exact-step unified engine
+wide_band  # baseline_cost up (124.869 -> 124.894): R12-ONE-ENGINE exact-step unified engine
+winter_single_dhw  # baseline_cost up (124.869 -> 124.894): R12-ONE-ENGINE exact-step unified engine
+winter_single_no_dhw  # baseline_cost up (110.038 -> 110.062): R12-ONE-ENGINE exact-step unified engine
+capacity_tariff  # deferred_energy_cost up (27.017 -> 28.229): #4450
+cool_rainy_summer  # one slab temperature by 1e-6: #4450
+horizon_48h  # deferred_energy_cost up (32.608 -> 32.779): #4450
+start_above_band  # deferred_energy_cost up (44.883 -> 46.006): #4450
+valve_storage_flat_prices  # A: savings_percentage 19.427001->16.196762, predicted_savings 20.886603->17.413668, deferred_energy_cost -2.671827->0.801108; B: space_reasons cheap_price 73->68, preheat_weather 0->5; deferred_energy_cost down (-2.672 -> -2.838); baseline_cost up (107.513 -> 107.701), tank no longer charged: R12-SEAM-solver-tank-credit; predicted_savings down (18.421 -> 18.418), baseline_cost unmoved: R12-SIMPLIFY-P08, one continuation moves every zone's starts
+valve_storage_low_target  # A: savings_percentage 45.47343->45.957524, predicted_savings 58.157361->58.776483, deferred_energy_cost 26.052591->25.433468; baseline_cost up (127.893 -> 128.110): R12-SEAM-solver-tank-credit
+everything_on  # baseline_cost down (137.182 -> 131.565): R12-SEAM-solver-tank-credit; predicted_savings up (62.050 -> 62.675), baseline_cost unmoved: R12-SIMPLIFY-P08, one continuation moves every zone's starts
+shoulder_two_zone  # baseline_cost down (23.546 -> 22.728): R12-SEAM-solver-tank-credit
+tariff_plus_two_zone  # baseline_cost down (153.879 -> 147.516): R12-SEAM-solver-tank-credit; predicted_savings up (61.436 -> 63.139), baseline_cost unmoved: R12-SIMPLIFY-P08, one continuation moves every zone's starts
+valve_storage  # baseline_cost down (129.251 -> 128.251): R12-SEAM-solver-tank-credit; predicted_savings up (60.051 -> 60.064), baseline_cost unmoved: R12-SIMPLIFY-P08, one continuation moves every zone's starts
+valve_storage_small_tank  # baseline_cost up (127.884 -> 128.183): R12-SEAM-solver-tank-credit; predicted_savings down (58.381 -> 58.340), baseline_cost unmoved: R12-SIMPLIFY-P08, one continuation moves every zone's starts
+valve_storage_smart_write  # baseline_cost down (129.251 -> 128.251): R12-SEAM-solver-tank-credit; predicted_savings down (60.242 -> 60.217), baseline_cost unmoved: R12-SIMPLIFY-P08, one continuation moves every zone's starts
+valve_upper_direct_slab  # baseline_cost down (126.301 -> 126.207): R12-SEAM-solver-tank-credit; predicted_savings down (59.337 -> 59.275), baseline_cost unmoved: R12-SIMPLIFY-P08, one continuation moves every zone's starts
+winter_two_zone_dhw  # baseline_cost down (153.879 -> 147.516): R12-SEAM-solver-tank-credit; predicted_savings up (67.731 -> 68.169), baseline_cost unmoved: R12-SIMPLIFY-P08, one continuation moves every zone's starts
+winter_two_zone_no_dhw  # baseline_cost down (139.048 -> 132.684): R12-SEAM-solver-tank-credit; the plan moves too, its starts refined over rounded comfort corners; predicted_savings up (63.813 -> 63.835), baseline_cost unmoved: R12-SIMPLIFY-P08, one continuation moves every zone's starts
+wood_coil  # baseline_cost down (144.082 -> 143.083): R12-SEAM-solver-tank-credit; predicted_savings up (76.580 -> 76.680), baseline_cost unmoved: R12-SIMPLIFY-P08, one continuation moves every zone's starts
+wood_two_tank  # baseline_cost down (129.251 -> 128.251): R12-SEAM-solver-tank-credit; predicted_savings up (70.572 -> 70.628), baseline_cost unmoved: R12-SIMPLIFY-P08, one continuation moves every zone's starts
+wood_two_tank_smart_write  # baseline_cost down (129.251 -> 128.251): R12-SEAM-solver-tank-credit; predicted_savings down (70.926 -> 70.919), baseline_cost unmoved: R12-SIMPLIFY-P08, one continuation moves every zone's starts
+config_flow # R12-OWNER-COMBI-LAYERED: config_flow schema leaves added for combi-layered options
 # may-drift: direct_flow_carnot -- #1207 keep-gate (2e-2 -> 2e-5), widened
 # to the runner's union by the owner's ruling (i) on the options recorded
 # in #1207 comment 1ec15c8 (2026-09-20): 425 leaves moved on the CI
@@ -917,57 +971,3 @@
 # R12-PR4952 (solver objective + tank credit + frost hold + combi cure): exact 20 Xeon movers vs 15f1fb6415
 
 # Batch R + Combi-Layered (R12-ONE-ENGINE + R12-SEAM-solver-tank-credit + R12-SIMPLIFY-P08 + R12-OWNER-COMBI-LAYERED):
-away_setback  # deferred_energy_cost down (30.540 -> 29.498): #4450
-building_preset  # baseline_cost down (128.829 -> 128.155): R12-ONE-ENGINE exact-step unified engine
-capacity_curve  # baseline_cost up (124.869 -> 124.894): R12-ONE-ENGINE exact-step unified engine
-capacity_tariff_15min  # baseline_cost up (124.869 -> 124.894): R12-ONE-ENGINE exact-step unified engine
-confidence_margins  # baseline_cost up (124.869 -> 124.894): R12-ONE-ENGINE exact-step unified engine
-coord_all_features  # sensor_advisor candidate order and spread_c (5.46 -> 14.99): R12-ONE-ENGINE exact-step unified engine
-coord_dhw  # sensor_advisor candidate order and spread_c (5.46 -> 14.99): R12-ONE-ENGINE exact-step unified engine
-coord_grid_fee  # sensor_advisor candidate order and spread_c (5.46 -> 14.99): R12-ONE-ENGINE exact-step unified engine
-coord_minimal  # sensor_advisor candidate order and spread_c (5.46 -> 14.99): R12-ONE-ENGINE exact-step unified engine
-coord_pv_forecast_sensor  # sensor_advisor candidate order and spread_c (5.46 -> 14.99): R12-ONE-ENGINE exact-step unified engine
-coord_two_zone  # sensor_advisor candidate spread_c (8.14 -> 8.12): R12-ONE-ENGINE exact-step unified engine
-cop_scale_learned  # baseline_cost up (101.508 -> 101.527): R12-ONE-ENGINE exact-step unified engine
-cycling_cost  # baseline_cost up (124.869 -> 124.894): R12-ONE-ENGINE exact-step unified engine
-dhw_large_tank  # baseline_cost up (139.789 -> 139.814): R12-ONE-ENGINE exact-step unified engine
-dhw_learned_windows  # baseline_cost up (124.869 -> 124.894): R12-ONE-ENGINE exact-step unified engine
-dhw_schedule_off  # baseline_cost up (124.869 -> 124.894): R12-ONE-ENGINE exact-step unified engine
-external_heat_active  # baseline_cost up (124.869 -> 124.894): R12-ONE-ENGINE exact-step unified engine
-extreme_prices  # baseline_cost up (242.928 -> 242.966): R12-ONE-ENGINE exact-step unified engine
-flat_prices  # baseline_cost up (101.817 -> 101.844): R12-ONE-ENGINE exact-step unified engine
-fuse_guard  # baseline_cost up (124.869 -> 124.894), dhw_floor_breach_c=0.419 at fuse cap: R12-ONE-ENGINE exact-step unified engine
-horizon_6h  # baseline_cost up (15.610 -> 15.610): R12-ONE-ENGINE exact-step unified engine
-legionella_due  # baseline_cost up (124.869 -> 124.894): R12-ONE-ENGINE exact-step unified engine
-legionella_due_low_setpoint  # baseline_cost up (123.314 -> 123.339): R12-ONE-ENGINE exact-step unified engine
-legionella_off  # baseline_cost up (124.869 -> 124.894): R12-ONE-ENGINE exact-step unified engine
-mild_windy_rain  # baseline_cost up (66.845 -> 66.868): R12-ONE-ENGINE exact-step unified engine
-narrow_band  # baseline_cost up (124.869 -> 124.894): R12-ONE-ENGINE exact-step unified engine
-negative_prices  # baseline_cost up (2.398 -> 2.398): R12-ONE-ENGINE exact-step unified engine
-peak_masked  # baseline_cost up (124.869 -> 124.894): R12-ONE-ENGINE exact-step unified engine
-precip_snow  # baseline_cost up (66.028 -> 66.051): R12-ONE-ENGINE exact-step unified engine
-price_risk  # baseline_cost up (124.869 -> 124.894): R12-ONE-ENGINE exact-step unified engine
-shoulder  # baseline_cost up (17.291 -> 17.295): R12-ONE-ENGINE exact-step unified engine
-summer_dhw_only  # baseline_cost up (2.347 -> 2.347): R12-ONE-ENGINE exact-step unified engine
-wide_band  # baseline_cost up (124.869 -> 124.894): R12-ONE-ENGINE exact-step unified engine
-winter_single_dhw  # baseline_cost up (124.869 -> 124.894): R12-ONE-ENGINE exact-step unified engine
-winter_single_no_dhw  # baseline_cost up (110.038 -> 110.062): R12-ONE-ENGINE exact-step unified engine
-capacity_tariff  # deferred_energy_cost up (27.017 -> 28.229): #4450
-cool_rainy_summer  # one slab temperature by 1e-6: #4450
-horizon_48h  # deferred_energy_cost up (32.608 -> 32.779): #4450
-start_above_band  # deferred_energy_cost up (44.883 -> 46.006): #4450
-valve_storage_flat_prices  # A: savings_percentage 19.427001->16.196762, predicted_savings 20.886603->17.413668, deferred_energy_cost -2.671827->0.801108; B: space_reasons cheap_price 73->68, preheat_weather 0->5; deferred_energy_cost down (-2.672 -> -2.838); baseline_cost up (107.513 -> 107.701), tank no longer charged: R12-SEAM-solver-tank-credit; predicted_savings down (18.421 -> 18.418), baseline_cost unmoved: R12-SIMPLIFY-P08, one continuation moves every zone's starts
-valve_storage_low_target  # A: savings_percentage 45.47343->45.957524, predicted_savings 58.157361->58.776483, deferred_energy_cost 26.052591->25.433468; baseline_cost up (127.893 -> 128.110): R12-SEAM-solver-tank-credit
-everything_on  # baseline_cost down (137.182 -> 131.565): R12-SEAM-solver-tank-credit; predicted_savings up (62.050 -> 62.675), baseline_cost unmoved: R12-SIMPLIFY-P08, one continuation moves every zone's starts
-shoulder_two_zone  # baseline_cost down (23.546 -> 22.728): R12-SEAM-solver-tank-credit
-tariff_plus_two_zone  # baseline_cost down (153.879 -> 147.516): R12-SEAM-solver-tank-credit; predicted_savings up (61.436 -> 63.139), baseline_cost unmoved: R12-SIMPLIFY-P08, one continuation moves every zone's starts
-valve_storage  # baseline_cost down (129.251 -> 128.251): R12-SEAM-solver-tank-credit; predicted_savings up (60.051 -> 60.064), baseline_cost unmoved: R12-SIMPLIFY-P08, one continuation moves every zone's starts
-valve_storage_small_tank  # baseline_cost up (127.884 -> 128.183): R12-SEAM-solver-tank-credit; predicted_savings down (58.381 -> 58.340), baseline_cost unmoved: R12-SIMPLIFY-P08, one continuation moves every zone's starts
-valve_storage_smart_write  # baseline_cost down (129.251 -> 128.251): R12-SEAM-solver-tank-credit; predicted_savings down (60.242 -> 60.217), baseline_cost unmoved: R12-SIMPLIFY-P08, one continuation moves every zone's starts
-valve_upper_direct_slab  # baseline_cost down (126.301 -> 126.207): R12-SEAM-solver-tank-credit; predicted_savings down (59.337 -> 59.275), baseline_cost unmoved: R12-SIMPLIFY-P08, one continuation moves every zone's starts
-winter_two_zone_dhw  # baseline_cost down (153.879 -> 147.516): R12-SEAM-solver-tank-credit; predicted_savings up (67.731 -> 68.169), baseline_cost unmoved: R12-SIMPLIFY-P08, one continuation moves every zone's starts
-winter_two_zone_no_dhw  # baseline_cost down (139.048 -> 132.684): R12-SEAM-solver-tank-credit; the plan moves too, its starts refined over rounded comfort corners; predicted_savings up (63.813 -> 63.835), baseline_cost unmoved: R12-SIMPLIFY-P08, one continuation moves every zone's starts
-wood_coil  # baseline_cost down (144.082 -> 143.083): R12-SEAM-solver-tank-credit; predicted_savings up (76.580 -> 76.680), baseline_cost unmoved: R12-SIMPLIFY-P08, one continuation moves every zone's starts
-wood_two_tank  # baseline_cost down (129.251 -> 128.251): R12-SEAM-solver-tank-credit; predicted_savings up (70.572 -> 70.628), baseline_cost unmoved: R12-SIMPLIFY-P08, one continuation moves every zone's starts
-wood_two_tank_smart_write  # baseline_cost down (129.251 -> 128.251): R12-SEAM-solver-tank-credit; predicted_savings down (70.926 -> 70.919), baseline_cost unmoved: R12-SIMPLIFY-P08, one continuation moves every zone's starts
-config_flow # R12-OWNER-COMBI-LAYERED: config_flow schema leaves added for combi-layered options
