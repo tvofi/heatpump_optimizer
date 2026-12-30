@@ -1,3 +1,4 @@
 1798666655 INIT r12-m2-three-reds
 1798666673 HB alive
 1798666673 HB waits for done-fetch
+1798666907 CKPT three baseline features runs started; causes being read snapshot c123466b0b16
