@@ -18,7 +18,7 @@ GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/env_drift.py --all "$PINNED
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/edge.py rc=0 (54 s, logs/010.log)
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/optimality.py rc=1 (250 s, logs/011.log)
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/frontend.py rc=0 (0 s, logs/012.log)
-GOLDEN_MODE=drift GOLDEN_REF="$PINNED" node tests/card_drift.mjs "$PINNED": NOT RUN
+GOLDEN_MODE=drift GOLDEN_REF="$PINNED" node tests/card_drift.mjs "$PINNED" rc=1 (0 s, logs/013.log)
 
     FAIL recorded_at 1c4141bbcb26 is not an ancestor of origin/main;
     the numbers cannot be traced to a tree anyone can check out.
@@ -297,10 +297,14 @@ GOLDEN_MODE=drift GOLDEN_REF="$PINNED" node tests/card_drift.mjs "$PINNED": NOT 
     |   ok   every start of the DHW path's space set lies inside the DHW charge's headroom
     | 
     | 3 of 116 OPTIMALITY CHECKS FAILED
+    FAIL: plan payload /tmp/plandata-456ec4289a59.json not found -- run tests/plan_view.py first
+    the last lines:
+    | FAIL: plan payload /tmp/plandata-456ec4289a59.json not found -- run tests/plan_view.py first
 NOTE the plan names no closures, no coverage, no stress, no mutation: ask another record or GitHub for these
 REASON: GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/structure.py rc=1: FAIL recorded_at 1c4141bbcb26 is not an ancestor of origin/main;
 REASON: GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_surface.py rc=1: FAIL a group whose emitter takes no share gets no heat and stops no other group's  ["stopped: TypeError: _unvalved_flows() missing 1 required positional argument: 'dt'"]
 REASON: GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/doc_claims.py rc=1: FAIL every options field the docs name is a label the forms render  [["configuration.md 'Heating system and heat storage': Temperature after the wood/heat-pump mixing valve (optional)"]]
 REASON: GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/guard_pins.py rc=1: FAIL R12-4952 thermal_model: combi-layered charge_below_kw, _top_charge_share, dhw_probe_isolated, store_as_two_tanks
 REASON: GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/optimality.py rc=1: FAIL dhw|one|winter_narrow|shoulder: a recorded claim still has a gap (not stale)  [claimed but gap 0.0000% is at or below the bar -- the claim closed and should be removed]
+REASON: GOLDEN_MODE=drift GOLDEN_REF="$PINNED" node tests/card_drift.mjs "$PINNED" rc=1: FAIL: plan payload /tmp/plandata-456ec4289a59.json not found -- run tests/plan_view.py first
 VERDICT: INCOMPLETE
