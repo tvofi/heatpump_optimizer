@@ -1,0 +1,27 @@
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-15T06:30:00+00:00 is ahead of the clock; bounded to 2026-01-15T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-15T06:30:00+00:00 is ahead of the clock; bounded to 2026-01-15T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-15T06:30:00+00:00 is ahead of the clock; bounded to 2026-01-15T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-15T06:30:00+00:00 is ahead of the clock; bounded to 2026-01-15T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-15T06:30:00+00:00 is ahead of the clock; bounded to 2026-01-15T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-15T06:30:00+00:00 is ahead of the clock; bounded to 2026-01-15T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-15T06:30:00+00:00 is ahead of the clock; bounded to 2026-01-15T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-15T06:30:00+00:00 is ahead of the clock; bounded to 2026-01-15T06:00:00+00:00
+Pump duty: the pump's mode reads Cooling on an install with no cooling circuit; writing heat
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-15T06:30:00+00:00 is ahead of the clock; bounded to 2026-01-15T06:00:00+00:00
+Pump duty: the pump's mode reads Cooling and hot water on an install with no cooling circuit; writing HEATDHW
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-15T06:30:00+00:00 is ahead of the clock; bounded to 2026-01-15T06:00:00+00:00
+Pump duty: the pump's mode reads Cooling on an install with no cooling circuit; writing heat
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-15T06:30:00+00:00 is ahead of the clock; bounded to 2026-01-15T06:00:00+00:00
+Pump duty: the pump's mode reads Cooling and hot water on an install with no cooling circuit; writing HEATDHW
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-15T06:30:00+00:00 is ahead of the clock; bounded to 2026-01-15T06:00:00+00:00
+Pump duty: the pump's mode reads Cooling and hot water on an install with no cooling circuit; writing HEATDHW
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-15T06:30:00+00:00 is ahead of the clock; bounded to 2026-01-15T06:00:00+00:00
+Pump duty: the pump's mode reads Cooling and hot water on an install with no cooling circuit; writing HEATDHW
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-15T06:30:00+00:00 is ahead of the clock; bounded to 2026-01-15T06:00:00+00:00
+Pump duty: the pump's mode reads Cooling and hot water on an install with no cooling circuit; writing HEATDHW
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-15T06:30:00+00:00 is ahead of the clock; bounded to 2026-01-15T06:00:00+00:00
+Pump duty: the pump's mode reads Cooling on an install with no cooling circuit; writing heat
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-15T06:30:00+00:00 is ahead of the clock; bounded to 2026-01-15T06:00:00+00:00
+Heat-curve entity sensor.matrix_heat_curve_displace is a sensor, not a number: not written
+reach artifact missing; fallback runs curated+probes directly (['module-level statement/constant changed: custom_components/heatpump_optimizer/optimizer.py'])
+reached 30, run 30, left to the night 0 passes={'pass1': 30, 'pass2': 0, 'pass3': 0, 'pass4': 0}
