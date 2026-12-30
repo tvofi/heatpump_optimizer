@@ -1,15 +1,11 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-30T14:24:01Z",
-  "state": "busy",
+  "updated_at": "2026-12-30T14:29:53Z",
+  "state": "polling",
   "max_slots": 3,
-  "free_slots": 0,
-  "active_jobs": [
-    "r12-ciproxy-4958-v2-c5f63ab8",
-    "r12-ciproxy-4951-r9-d03a88e8",
-    "r12-ciproxy-4962-r9-eb4cb4d9"
-  ],
-  "load_avg": "16.15",
-  "mem_free_mb": 8368,
-  "note": "3/3 slots busy running ciproxy checks"
+  "free_slots": 3,
+  "active_jobs": [],
+  "load_avg": "0.08",
+  "mem_free_mb": 15313,
+  "note": "ready for 2026-12-30T11:30Z+ jobs"
 }
