@@ -215,3 +215,157 @@ error: failed to push some refs to '/tmp/tmp.slQ3vNedPN/origin.git'
   ok   a second class-open block on one axis refuses at round two, a ## Re-cut body notwithstanding, and records nothing
   ok   --past-three dispatches past a repeated axis
   ok   null control: two blocks on two different axes dispatch
+  ok   null control: an axis block re-posted at one head is one block and dispatches
+  ok   null control: two blocks on one axis, then a later block of another class, dispatch
+error: src refspec verdict/7 does not match any
+error: failed to push some refs to '/tmp/tmp.slQ3vNedPN/origin.git'
+  ok   dispatch renders the packet at its head with the finder's harness and names its path
+error: src refspec verdict/7 does not match any
+error: failed to push some refs to '/tmp/tmp.slQ3vNedPN/origin.git'
+  ok   a refused packet refuses the dispatch, names the signal, and records nothing
+error: src refspec verdict/7 does not match any
+error: failed to push some refs to '/tmp/tmp.slQ3vNedPN/origin.git'
+  ok   a packet naming another head dispatches, names no packet, and says why
+error: src refspec verdict/7 does not match any
+error: failed to push some refs to '/tmp/tmp.slQ3vNedPN/origin.git'
+  ok   a renderer this seat cannot run dispatches, names no packet, and says why
+error: src refspec verdict/7 does not match any
+error: failed to push some refs to '/tmp/tmp.slQ3vNedPN/origin.git'
+  ok   null control (part B): a required red the head introduced is not dispatched, owes its fixer a repair (rc 5, REPAIR-OWED, no REFUSE), records nothing, and the review stage was asked
+error: src refspec verdict/7 does not match any
+error: failed to push some refs to '/tmp/tmp.slQ3vNedPN/origin.git'
+  ok   an introduced instrument-self-tests red owes REPAIR-OWED naming its class
+error: src refspec verdict/7 does not match any
+error: failed to push some refs to '/tmp/tmp.slQ3vNedPN/origin.git'
+  ok   row R as it stands: an inherited required red is not reviewable and names its class
+error: src refspec verdict/7 does not match any
+error: failed to push some refs to '/tmp/tmp.slQ3vNedPN/origin.git'
+  ok   a moved head refuses (dispatch at the live head), owes no repair and records nothing
+error: src refspec verdict/7 does not match any
+error: failed to push some refs to '/tmp/tmp.slQ3vNedPN/origin.git'
+  ok   null control: the same dispatch at a ready head mints and records
+error: src refspec verdict/7 does not match any
+error: failed to push some refs to '/tmp/tmp.slQ3vNedPN/origin.git'
+  ok   part B: a head whose required checks still run (review pending) mints no nonce, records nothing, names what it waits on, rc 3
+  ok   P345: a raise whose only red is its owed approval (APPROVAL-OWED) dispatches, records, and prints the line
+error: src refspec verdict/7 does not match any
+error: failed to push some refs to '/tmp/tmp.slQ3vNedPN/origin.git'
+  ok   an unreadable classification refuses the dispatch, never ready
+error: src refspec verdict/7 does not match any
+error: failed to push some refs to '/tmp/tmp.slQ3vNedPN/origin.git'
+  ok   R11: a pending head inheriting main's red (main tip red) holds (rc 3), names it, and records nothing
+error: src refspec verdict/7 does not match any
+error: failed to push some refs to '/tmp/tmp.slQ3vNedPN/origin.git'
+  ok   R11: a pending head at an inherited red with main's tip green owes a remerge (rc 5, REPAIR-OWED) and records nothing
+error: src refspec verdict/7 does not match any
+error: failed to push some refs to '/tmp/tmp.slQ3vNedPN/origin.git'
+  ok   R11: a pending head with an unread inherited-red answer mints nothing, never read as CLEAR
+error: src refspec verdict/7 does not match any
+error: failed to push some refs to '/tmp/tmp.slQ3vNedPN/origin.git'
+  ok   null control (R11): a pending head with the inherited read CLEAR prints main's PENDING line unchanged
+error: src refspec verdict/7 does not match any
+error: failed to push some refs to '/tmp/tmp.slQ3vNedPN/origin.git'
+  ok   R11: a red the classifier reads introduced at main's tip but the run inherited from its merged base names the remerge
+error: src refspec verdict/7 does not match any
+error: failed to push some refs to '/tmp/tmp.slQ3vNedPN/origin.git'
+  ok   R11: a red inherited with main's tip still red names the wait for main's fix
+error: src refspec verdict/7 does not match any
+error: failed to push some refs to '/tmp/tmp.slQ3vNedPN/origin.git'
+  ok   null control (R11): a red with the inherited read CLEAR says nothing of inheritance
+error: src refspec verdict/7 does not match any
+error: failed to push some refs to '/tmp/tmp.slQ3vNedPN/origin.git'
+  ok   R11: a moved head refuses before any inherited read
+error: src refspec verdict/7 does not match any
+error: failed to push some refs to '/tmp/tmp.slQ3vNedPN/origin.git'
+  ok   dr-10: claimnotes-conflict skips inherited_read and returns rc 3
+error: src refspec verdict/7 does not match any
+error: failed to push some refs to '/tmp/tmp.slQ3vNedPN/origin.git'
+  ok   dr-10: ci_source=ciproxy skips inherited_read and names source in REPAIR-OWED
+error: src refspec verdict/7 does not match any
+error: failed to push some refs to '/tmp/tmp.slQ3vNedPN/origin.git'
+  ok   dr-10: ci_source=both runs inherited_read and names source in REPAIR-OWED
+error: src refspec verdict/7 does not match any
+error: failed to push some refs to '/tmp/tmp.slQ3vNedPN/origin.git'
+  ok   P833: packet REFUSE logs MINT-REFUSED to mint-events.jsonl
+  ok   P847: dispatch logs MINTED and --nonce logs MINT-CONFIRMED to mint-events.jsonl
+  ok   P837: dispatch with prior merge verdict != head appends carry-shadow.jsonl
+  ok   P838: mechanical_block folds tests-red -> ci-red via policy_lint --verdict-aliases
+  ok   P838: mechanical_block fails closed (rc 1) when --verdict-aliases fails
+error: src refspec verdict/7 does not match any
+error: failed to push some refs to '/tmp/tmp.slQ3vNedPN/origin.git'
+  ok   dispatch takes one finder's harness, never two
+  ok   the packet renderer passes its self-test (each refusal signal, independence, byte identity)
+  ok   push-design lands the note as design.md on design/<topic>
+  ok   push-design refuses a topic outside the ref grammar
+  ok   push-design-verdict lands verdict.md on design-verdict/<topic>
+  ok   a verdict naming a sha other than the design tip is refused
+  ok   a verdict first line outside the grammar is refused
+  ok   a verdict for a topic with no design ref is refused
+error: src refspec verdict/7 does not match any
+error: failed to push some refs to '/tmp/tmp.slQ3vNedPN/origin.git'
+  ok   dispatch refuses a body carry its group does not hold, printing the roster op, recording nothing (CARRY 0)
+error: src refspec verdict/7 does not match any
+error: failed to push some refs to '/tmp/tmp.slQ3vNedPN/origin.git'
+  ok   and dispatches once the group's carries name the pull request (P310, the null control)
+  ok   a body's own-group status line passes when the head ref is the group's branch (CARRY-LANDED-OWN-TOPIC)
+  ok   null control: the same line under another group's head ref is still refused
+  ok   an unreadable body is still reported by carry_landed, and the dispatch goes on (CARRY-LANDED-UNREAD)
+  ok   the sentinel fixture's token is no group id under roster_lib.GROUP_NAME, and its cut form is one (CARRY-LANDED-SENTINEL premise)
+  ok   a body ending in a literal x is read whole, not cut by the sentinel strip (CARRY-LANDED-SENTINEL)
+  ok   P850: table-only handoff/selftest-absorb PR by hpo-author[bot] dispatches no reviewer and records nothing
+  ok   P850 fail-closed (wrong-id): dispatches full review
+  ok   P850 fail-closed (wrong-login): dispatches full review
+  ok   P850 fail-closed (wrong-type): dispatches full review
+  ok   P850 fail-closed (wrong-head-ref): dispatches full review
+  ok   P850 fail-closed (fork-repo): dispatches full review
+  ok   P850 fail-closed (wrong-base): dispatches full review
+  ok   P850 fail-closed (head-sha-mismatch): dispatches full review
+  ok   P850 fail-closed (closed-pr): dispatches full review
+  ok   P850 fail-closed (conflict-pr): dispatches full review
+  ok   P850 fail-closed (changed-files-2): dispatches full review
+  ok   P850 fail-closed (changed-files-bool): dispatches full review
+  ok   P850 fail-closed (second-path): dispatches full review
+  ok   P850 fail-closed (renamed-table): dispatches full review
+  ok   P850 fail-closed (deleted-table): dispatches full review
+  ok   P850 fail-closed (empty-files): dispatches full review
+  ok   P850 fail-closed (bad-pr-json): dispatches full review
+  ok   P850 fail-closed (list-pr-json): dispatches full review
+  ok   P850 fail-closed (bad-files-json): dispatches full review
+  ok   P850 fail-closed (dict-files-json): dispatches full review
+  ok   P850 fail-closed (null-file-entry): dispatches full review
+  ok   P850 fail-closed (pulls API error): dispatches full review
+  ok   P850 fail-closed (files API error): dispatches full review
+  ok   P850: omitted changed_files and mergeable=null stay exempt when /files holds only the modified table
+  ok   P850: --nonce re-record is left alone on an exempt PR
+  ok   watch --once under a live watcher's lock refuses and names its pid (P102)
+  ok   null control: a dead watcher's lock is taken over, the pass runs, and its exit releases the lock
+  ok   adopt: an allowlisted contributor's merge verdict on a class-F head is proposed on review/7
+  ok   ... its first line the contributor's, with the provenance line and the fork's evidence
+  ok   ... under a dispatch record whose reviewer is outside:<login>
+  ok   ... after main's policy_lint --pr-body and carry_audit.py ran over the live body
+  ok   ... and the throwaway worktree of main is gone
+  ok   ... and bus.sh confirm signs and posts it as any reviewer's proposal
+  ok   adopt refuses a head touching the class-R path tools/pr/x.py, moving nothing
+  ok   adopt refuses a head touching the class-R path .github/workflows/x.yml, moving nothing
+  ok   adopt refuses a head touching the class-R path tests/closures.json, moving nothing
+  ok   adopt refuses a head touching the class-R path tests/golden/x.json, moving nothing
+  ok   adopt refuses a head touching the class-R path tests/structure_budgets.json, moving nothing
+  ok   adopt refuses a head touching the class-R path dev/governance/config/outside_contributors.json, moving nothing
+  ok   adopt refuses a head touching the class-R path newroot.txt, moving nothing
+  ok   adopt refuses a head touching the class-R path scripts/x.sh, moving nothing
+  ok   adopt refuses a head touching a class-O path with no owner read, moving nothing
+  ok   adopt refuses a verdict naming a commit that is not the live head, moving nothing
+  ok   adopt refuses a blocked verdict, moving nothing
+  ok   adopt refuses a comment whose first line is outside the grammar, moving nothing
+  ok   adopt refuses a VERDICT.md whose first line is not the comment's, moving nothing
+  ok   adopt refuses a review commit holding a file beside VERDICT.md and ev/, moving nothing
+  ok   adopt refuses an evidence path with a space, moving nothing
+  ok   adopt refuses a body main's policy_lint refuses, moving nothing
+  ok   adopt refuses a body main's carry_audit refuses, moving nothing
+  ok   adopt refuses a comment by an account that is not the allowlist entry, moving nothing
+  ok   adopt refuses a head branch name a shell would expand, moving nothing
+  ok   adopt refuses by MAIN's copy of outside.py, not this checkout's (which admits), moving nothing
+  ok   adopt-from-main refuses to run from a tree that is not the main it was handed
+  ok   adopt refuses when main holds no outside contract, moving nothing
+  ok   no probe pipes a captured output into grep -q under pipefail (job 132617815989)
+bus self-test: 314 checks, 0 failed
