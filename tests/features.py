@@ -17468,8 +17468,10 @@ R.check(
     np.array_equal(_coil_off_dhw, _coil_null_dhw)
     # 6.531307 before R8-P3 (#1530): the tank now pays the buffer's Carnot lift
     # under this valve, so the same plan buys more hot-water electricity.
-    and abs(float(np.sum(_coil_off_dhw) * _coil_dt) - 7.082905) < 1e-6,
-    f"off {float(np.sum(_coil_off_dhw)*_coil_dt):.6f} kWh vs HEAD 7.082905; "
+    # 7.082905 before da370ea4b4: that plan reached 54.44 of the 55 C due at the evening window; a last block now holds the hour.
+    and _coil_off_res.dhw_breach_cost == 0.0
+    and abs(float(np.sum(_coil_off_dhw) * _coil_dt) - 7.209834) < 1e-6,
+    f"off {float(np.sum(_coil_off_dhw)*_coil_dt):.6f} kWh vs HEAD 7.209834, breach {_coil_off_res.dhw_breach_cost}; "
     f"max|diff|={float(np.max(np.abs(_coil_off_dhw - _coil_null_dhw)))}",
 )
 
