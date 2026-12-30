@@ -761,6 +761,9 @@ _CERT_BARS = {
     "one|summer_negative|shoulder": 0.1448,
     "one|shoulder|winter_cold": 0.0042,
     "dhw|one|summer_negative|shoulder": 0.0175,
+    # Stated by the lead: 0.147 % on Haswell and SkylakeX, and the plan itself is
+    # 0.6 % cheaper than the one that measured 0 % (18.931 against 19.050).
+    "dhw|one|winter_narrow|shoulder": 0.0016,
 }
 
 
