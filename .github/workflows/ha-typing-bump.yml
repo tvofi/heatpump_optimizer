@@ -13,10 +13,13 @@ name: HA typing bump
 #   * publish -- main-only `record-writer` environment. Independently verifies
 #     the base-lock SHA-256 race guard and Clauses 4-6 & 8 directly against
 #     origin/main and PyPI/GitHub under `python3 -I` (never trusting prepare
-#     metadata), pushes chore/ha-typing-bump with --force-with-lease, opens or
-#     updates the standing PR (Ready or Draft on mypy breakage), and approves +
-#     arms `gh pr merge --auto --merge` as hpo-approver[bot] ONLY when all 9
-#     verify-automerge clauses pass (and HA_TYPING_AUTOMERGE == 'on').
+#     metadata), pushes chore/ha-typing-bump with --force-with-lease only over its
+#     own one lock commit, and opens or updates the standing PR (Ready, or Draft
+#     on mypy breakage). Nothing is armed: in each run, when all 9
+#     verify-automerge clauses pass (HA_TYPING_AUTOMERGE == 'on' among them),
+#     hpo-approver[bot] approves, and the head is merged by API with its sha once
+#     `gate` is green there, else by a later scheduled run; any refusal
+#     dismisses the App's approval.
 
 on:
   schedule:
@@ -162,6 +165,7 @@ jobs:
     timeout-minutes: 15
     permissions:
       contents: read
+      checks: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -179,7 +183,7 @@ jobs:
           name: ha-typing-bump-bundle
           path: ${{ runner.temp }}/bundle
 
-      - name: Independently verify bundle and publish or arm PR
+      - name: Independently verify bundle, publish the PR and merge at a verified head
         env:
           REPO: ${{ github.repository }}
           OWNER: ${{ github.repository_owner }}
@@ -191,6 +195,7 @@ jobs:
           AUTHOR_APPID: ${{ secrets.HPO_RECORD_APPID }}
           APPROVER_PEM: ${{ secrets.HPO_APPROVER_PEM }}
           APPROVER_APPID: ${{ secrets.HPO_APPROVER_APPID }}
+          CHECKS_TOKEN: ${{ github.token }}
         run: |
           { set +x; } 2>/dev/null
           set -uo pipefail
@@ -202,8 +207,10 @@ jobs:
             || die "HPO_RECORD_PEM or HPO_RECORD_APPID missing in record-writer environment"
 
           BUNDLE="$RUNNER_TEMP/bundle"
-          BASE_SHA_EXPECT=$(cat "$BUNDLE/base_lock_sha256")
-          git show origin/main:tests/requirements-typing.txt > "$RUNNER_TEMP/old-lock.txt"
+          BASE_SHA_EXPECT=$(cat "$BUNDLE/base_lock_sha256") || die "bundle has no base lock sha"
+          git show origin/main:tests/requirements-typing.txt > "$RUNNER_TEMP/old-lock.txt" \
+            || die "main's lock unread"
+          printf 'Authorization: Bearer %s\n' "$CHECKS_TOKEN" > "$RUNNER_TEMP/checks.h"
 
           # Independently verify base-lock race + Clauses 4-6 & 8 under python3 -I.
           vb_rc=0
@@ -223,7 +230,7 @@ jobs:
 
           # Mint hpo-author (A) and optional hpo-approver (B) via app_mint.sh; revoke both on EXIT.
           export HPO_IDENTITY_DIR="$RUNNER_TEMP/identity"
-          mkdir -m 700 "$HPO_IDENTITY_DIR"
+          mkdir -m 700 "$HPO_IDENTITY_DIR" || die "identity directory not made"
           printf '%s\n' "$AUTHOR_PEM" > "$HPO_IDENTITY_DIR/hpo-author.pem"
           printf '%s\n' "$AUTHOR_APPID" > "$HPO_IDENTITY_DIR/hpo-author.appid.txt"
           A="" B=""
@@ -246,140 +253,142 @@ jobs:
             B=$PRIV
           fi
 
-          AUTHOR_TOK=$(sed 's/^Authorization: Bearer //' "$A/token.h")
+          AUTHOR_TOK=$(sed 's/^Authorization: Bearer //' "$A/token.h") && [ -n "$AUTHOR_TOK" ] \
+            || die "no hpo-author token"
           echo "::add-mask::$AUTHOR_TOK"
           BASIC=$(printf 'x-access-token:%s' "$AUTHOR_TOK" | base64 -w0)
           echo "::add-mask::$BASIC"
-          APPROVER_TOK=""
+          APPROVER_HDR=""
           if [ -n "$B" ]; then
+            APPROVER_HDR="$B/token.h"
             APPROVER_TOK=$(sed 's/^Authorization: Bearer //' "$B/token.h")
             echo "::add-mask::$APPROVER_TOK"
           fi
+          AUTHOR_GIT=(git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $BASIC")
 
           # Inspect any existing open PR on chore/ha-typing-bump.
           curl -fsS -H @"$A/token.h" -H "$ACCEPT" \
             "$API/repos/$REPO/pulls?head=${OWNER}:chore/ha-typing-bump&state=open" \
-            > "$RUNNER_TEMP/open-prs.json"
-          OPEN_NUM=$(python3 -I -c 'import json,sys; a=json.load(open(sys.argv[1])); print(a[0]["number"] if a else "")' "$RUNNER_TEMP/open-prs.json")
+            > "$RUNNER_TEMP/open-prs.json" || die "open pull request list unread"
+          OPEN_NUM=$(python3 -I -c 'import json,sys; a=json.load(open(sys.argv[1])); print(a[0]["number"] if a else "")' "$RUNNER_TEMP/open-prs.json") \
+            || die "open pull request list unparsed"
           OPEN_PR_HA=""
+          # The standing branch may not exist yet; "not there" and "unread" differ.
+          ls_rc=0
+          "${AUTHOR_GIT[@]}" ls-remote --exit-code origin refs/heads/chore/ha-typing-bump >/dev/null || ls_rc=$?
+          case "$ls_rc" in
+            0) "${AUTHOR_GIT[@]}" fetch -q origin "+refs/heads/chore/ha-typing-bump:refs/remotes/origin/chore/ha-typing-bump" \
+                 || die "standing branch not fetched" ;;
+            2) ;;
+            *) die "standing branch unread (ls-remote rc=$ls_rc)" ;;
+          esac
           if [ -n "$OPEN_NUM" ]; then
             curl -fsS -H @"$A/token.h" -H "$ACCEPT" \
-              "$API/repos/$REPO/pulls/$OPEN_NUM" > "$RUNNER_TEMP/open-pr.json"
-            git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $BASIC" \
-              fetch -q origin "+refs/heads/chore/ha-typing-bump:refs/remotes/origin/chore/ha-typing-bump" || true
-            OPEN_PR_HA=$(git show origin/chore/ha-typing-bump:tests/requirements-typing.txt 2>/dev/null \
-              | python3 -I -c 'import sys; sys.path.insert(0, "tests"); import typing_ruler as tr; print(tr.lock_pins(sys.stdin.read()).get("homeassistant", ""))' || true)
+              "$API/repos/$REPO/pulls/$OPEN_NUM" > "$RUNNER_TEMP/open-pr.json" || die "#$OPEN_NUM unread"
+            OPEN_PR_HA=$(git show origin/chore/ha-typing-bump:tests/requirements-typing.txt \
+              | python3 -I -c 'import sys; sys.path.insert(0, "tests"); import typing_ruler as tr; print(tr.lock_pins(sys.stdin.read()).get("homeassistant", ""))') \
+              || die "the open pull request's lock is unread"
           else
             printf 'null\n' > "$RUNNER_TEMP/open-pr.json"
           fi
 
-          COOLDOWN_OK=$(python3 -I -c 'import json,sys; print("true" if json.load(open(sys.argv[1])).get("cooldown_ok") else "false")' "$RUNNER_TEMP/publish-report.json")
-          AUTOMERGE_ENABLED="false"
-          [ "$AUTOMERGE_VAR" = "on" ] && AUTOMERGE_ENABLED="true"
           ACTION=$(python3 -I tools/ci/ha_typing_bump.py decide-pr-action \
             --open-pr-json "$RUNNER_TEMP/open-pr.json" \
             --open-pr-ha "$OPEN_PR_HA" \
             --target "$TARGET" \
-            --mypy-rc "$MYPY_RC" \
-            --cooldown-ok "$COOLDOWN_OK" \
-            --automerge-enabled "$AUTOMERGE_ENABLED")
+            --mypy-rc "$MYPY_RC") || die "decide-pr-action failed"
           echo "HA_TYPING_BUMP ACTION=$ACTION OPEN_NUM=${OPEN_NUM:-none}"
 
-          dismiss_approver() {
-            local pr_n=$1
-            curl -fsS -H @"$A/token.h" -H "$ACCEPT" \
-              "$API/repos/$REPO/pulls/$pr_n/reviews?per_page=100" \
-              | python3 -I -c 'import json,sys; [print(r["id"]) for r in json.load(sys.stdin) if r.get("state")=="APPROVED" and (r.get("user") or {}).get("login")=="hpo-approver[bot]"]' \
-              | while read -r rid; do
-                  [ -n "$rid" ] || continue
-                  curl -fsS -o /dev/null -X PUT -H @"$A/token.h" -H "$ACCEPT" \
-                    -d '{"message":"Head changed or failed auto-merge guard; review dismissed.","event":"DISMISS"}' \
-                    "$API/repos/$REPO/pulls/$pr_n/reviews/$rid/dismissals" || true
-                done
-          }
-
-          try_arm_automerge() {
-            local pr_n=$1 pr_head=$2 lock_file=$3 report_file=$4
-            [ -n "$APPROVER_TOK" ] || { echo "::notice::no hpo-approver token; leaving #$pr_n for manual review"; return 0; }
-            curl -fsS -H @"$A/token.h" -H "$ACCEPT" "$API/repos/$REPO/pulls/$pr_n" > "$RUNNER_TEMP/pr.json"
-            curl -fsS -H @"$A/token.h" -H "$ACCEPT" "$API/repos/$REPO/pulls/$pr_n/files?per_page=100" > "$RUNNER_TEMP/files.json"
-            curl -fsS -H @"$A/token.h" -H "$ACCEPT" "$API/repos/$REPO/pulls/$pr_n/commits?per_page=100" > "$RUNNER_TEMP/commits.json"
-            va_rc=0
-            python3 -I tools/ci/ha_typing_bump.py verify-automerge \
-              --pr-json "$RUNNER_TEMP/pr.json" \
-              --files-json "$RUNNER_TEMP/files.json" \
-              --commits-json "$RUNNER_TEMP/commits.json" \
+          land() { # pr head lock-file report-file: approve and merge at head, or dismiss
+            python3 -I tools/ci/ha_typing_bump.py land \
+              --pr "$1" --head "$2" \
               --old-lock "$RUNNER_TEMP/old-lock.txt" \
-              --new-lock "$lock_file" \
+              --new-lock "$3" \
+              --checked-lock "$BUNDLE/requirements-typing.txt" \
               --budget tests/typing_budgets.json \
               --codeowners .github/CODEOWNERS \
-              --report "$report_file" \
+              --report "$4" \
               --mypy-rc "$MYPY_RC" \
               --automerge-var "$AUTOMERGE_VAR" \
-              --repo "$REPO" || va_rc=$?
-            if [ "$va_rc" -ne 0 ]; then
-              dismiss_approver "$pr_n"
-              GH_TOKEN="$APPROVER_TOK" gh pr merge "$pr_n" --repo "$REPO" --disable-auto >/dev/null 2>&1 || true
-              return 0
-            fi
-            have=$(curl -fsS -H @"$A/token.h" -H "$ACCEPT" "$API/repos/$REPO/pulls/$pr_n/reviews?per_page=100" \
-              | python3 -I -c 'import json,sys; h=sys.argv[1]; print(any(r.get("state")=="APPROVED" and r.get("commit_id")==h and (r.get("user") or {}).get("login")=="hpo-approver[bot]" for r in json.load(sys.stdin)))' "$pr_head")
-            if [ "$have" != True ]; then
-              python3 -I -c 'import json,sys; print(json.dumps({"commit_id": sys.argv[1], "event": "APPROVE", "body": "Automated HA typing-lock bump at " + sys.argv[1] + ": all 9 verify-automerge clauses passed (decision 0011)."}))' "$pr_head" \
-                > "$RUNNER_TEMP/review.json"
-              curl -fsS -o /dev/null -X POST -H @"$B/token.h" -H "$ACCEPT" \
-                -d @"$RUNNER_TEMP/review.json" "$API/repos/$REPO/pulls/$pr_n/reviews"
-            fi
-            GH_TOKEN="$APPROVER_TOK" gh pr merge "$pr_n" --repo "$REPO" --auto --merge --match-head-commit "$pr_head"
+              --repo "$REPO" \
+              --author-header "$A/token.h" \
+              --approver-header "$APPROVER_HDR" \
+              --checks-header "$RUNNER_TEMP/checks.h" \
+              || die "land failed for #$1 at $2"
           }
 
-          if [ "$ACTION" = already-open ]; then
-            echo "::notice title=ha-typing-bump::PR #$OPEN_NUM already open and current for $TARGET"
-            exit 0
-          fi
+          case "$ACTION" in
+            already-open)
+              echo "::notice title=ha-typing-bump::PR #$OPEN_NUM already open and current for $TARGET"
+              exit 0 ;;
+            land)
+              PR_HEAD=$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["head"]["sha"])' "$RUNNER_TEMP/open-pr.json") \
+                || die "#$OPEN_NUM has no head"
+              "${AUTHOR_GIT[@]}" fetch -q origin "$PR_HEAD" || die "head $PR_HEAD not fetched"
+              # Verify exact bytes committed at PR_HEAD, never prepare's freshly compiled copy.
+              git show "$PR_HEAD:tests/requirements-typing.txt" > "$RUNNER_TEMP/pr-head-lock.txt" \
+                || die "no lock at $PR_HEAD"
+              arm_rc=0
+              python3 -I tools/ci/ha_typing_bump.py verify-bundle \
+                --old-lock "$RUNNER_TEMP/old-lock.txt" \
+                --new-lock "$RUNNER_TEMP/pr-head-lock.txt" \
+                --expected-base-sha "" \
+                --budget tests/typing_budgets.json \
+                --target "$TARGET" \
+                --docker-ver "$DOCKER_VER" \
+                --report-out "$RUNNER_TEMP/head-report.json" || arm_rc=$?
+              # rc 1 still writes a report, and land refuses it and dismisses.
+              [ "$arm_rc" -le 1 ] && [ -s "$RUNNER_TEMP/head-report.json" ] \
+                || die "verify-bundle failed for #$OPEN_NUM at $PR_HEAD (rc=$arm_rc)"
+              land "$OPEN_NUM" "$PR_HEAD" "$RUNNER_TEMP/pr-head-lock.txt" "$RUNNER_TEMP/head-report.json"
+              exit 0 ;;
+            open-ready|open-draft|update-ready|update-draft) ;;
+            *) die "unknown action '$ACTION'" ;;
+          esac
 
-          if [ "$ACTION" = arm-only ]; then
-            PR_HEAD=$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["head"]["sha"])' "$RUNNER_TEMP/open-pr.json")
-            git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $BASIC" \
-              fetch -q origin "$PR_HEAD"
-            # Verify exact bytes committed at PR_HEAD, never prepare's freshly compiled copy.
-            git show "$PR_HEAD:tests/requirements-typing.txt" > "$RUNNER_TEMP/pr-head-lock.txt"
-            arm_rc=0
-            python3 -I tools/ci/ha_typing_bump.py verify-bundle \
-              --old-lock "$RUNNER_TEMP/old-lock.txt" \
-              --new-lock "$RUNNER_TEMP/pr-head-lock.txt" \
-              --expected-base-sha "" \
-              --budget tests/typing_budgets.json \
-              --target "$TARGET" \
-              --docker-ver "$DOCKER_VER" \
-              --report-out "$RUNNER_TEMP/arm-report.json" || arm_rc=$?
-            [ "$arm_rc" -eq 0 ] || die "arm-only verify-bundle refused PR #$OPEN_NUM at $PR_HEAD (rc=$arm_rc)"
-            try_arm_automerge "$OPEN_NUM" "$PR_HEAD" "$RUNNER_TEMP/pr-head-lock.txt" "$RUNNER_TEMP/arm-report.json"
-            exit 0
-          fi
+          dismiss_approver() { # pr
+            curl -fsS -H @"$A/token.h" -H "$ACCEPT" "$API/repos/$REPO/pulls/$1/reviews?per_page=100" \
+              > "$RUNNER_TEMP/reviews.json" || die "reviews of #$1 unread"
+            ids=$(python3 -I -c 'import json,sys; [print(r["id"]) for r in json.load(open(sys.argv[1])) if r.get("state")=="APPROVED" and (r.get("user") or {}).get("login")=="hpo-approver[bot]"]' "$RUNNER_TEMP/reviews.json") \
+              || die "reviews of #$1 unparsed"
+            for rid in $ids; do
+              curl -fsS -o /dev/null -X PUT -H @"$A/token.h" -H "$ACCEPT" \
+                -d '{"message":"Head changed or failed auto-merge guard; review dismissed.","event":"DISMISS"}' \
+                "$API/repos/$REPO/pulls/$1/reviews/$rid/dismissals" || die "dismissal of review $rid failed"
+            done
+          }
 
-          # open-ready | open-draft | update-ready | update-draft
           git config user.name "hpo-author[bot]"
           git config user.email "331381602+hpo-author[bot]@users.noreply.github.com"
-          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $BASIC" \
-            fetch -q origin main
-          git reset -q --hard origin/main
-          BASE_SHA=$(git rev-parse HEAD)
-          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $BASIC" \
-            fetch -q origin "+refs/heads/chore/ha-typing-bump:refs/remotes/origin/chore/ha-typing-bump" || true
+          "${AUTHOR_GIT[@]}" fetch -q origin main || die "main not fetched"
+          git reset -q --hard origin/main || die "reset to origin/main failed"
+          BASE_SHA=$(git rev-parse HEAD) || die "no base sha"
+          now_sha=$(sha256sum tests/requirements-typing.txt | cut -d' ' -f1) || die "lock not hashed"
+          if [ "$now_sha" != "$BASE_SHA_EXPECT" ]; then
+            echo "::notice title=ha-typing-bump::skip-base-moved (main's lock moved before the push)"
+            exit 0
+          fi
           EXPECT=$(git rev-parse -q --verify refs/remotes/origin/chore/ha-typing-bump || :)
+          if [ -n "$EXPECT" ]; then
+            br_rc=0
+            python3 -I tools/ci/ha_typing_bump.py verify-branch --repo-dir . --base origin/main --head "$EXPECT" || br_rc=$?
+            if [ "$br_rc" -ne 0 ]; then
+              [ -z "$OPEN_NUM" ] || dismiss_approver "$OPEN_NUM"
+              echo "::notice title=ha-typing-bump::chore/ha-typing-bump holds more than the bot's own lock commit; left as it is"
+              exit 0
+            fi
+          fi
 
-          cp "$BUNDLE/requirements-typing.txt" tests/requirements-typing.txt
-          CHANGED_FILES=$(git status --porcelain --untracked-files=all)
+          cp "$BUNDLE/requirements-typing.txt" tests/requirements-typing.txt || die "candidate lock not copied"
+          CHANGED_FILES=$(git status --porcelain --untracked-files=all) || die "status unread"
           [ "$CHANGED_FILES" = " M tests/requirements-typing.txt" ] \
             || die "unexpected write set before commit: $CHANGED_FILES"
-          git add tests/requirements-typing.txt
-          TITLE=$(python3 -I tools/ci/ha_typing_bump.py print-title --target "$TARGET")
-          git commit -q -m "$TITLE"
-          NEW_HEAD=$(git rev-parse HEAD)
-          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $BASIC" \
-            push --force-with-lease=refs/heads/chore/ha-typing-bump:"$EXPECT" \
-            origin HEAD:refs/heads/chore/ha-typing-bump
+          git add tests/requirements-typing.txt || die "add failed"
+          TITLE=$(python3 -I tools/ci/ha_typing_bump.py print-title --target "$TARGET") || die "no title"
+          git commit -q -m "$TITLE" || die "commit failed"
+          NEW_HEAD=$(git rev-parse HEAD) || die "no new head"
+          "${AUTHOR_GIT[@]}" push --force-with-lease=refs/heads/chore/ha-typing-bump:"$EXPECT" \
+            origin HEAD:refs/heads/chore/ha-typing-bump || die "push refused"
 
           # Commit-before-body ordering: ## Head always carries the exact pushed SHA.
           CENSUS_ARG=()
@@ -390,13 +399,13 @@ jobs:
             --base "$BASE_SHA" \
             --mypy-rc "$MYPY_RC" \
             --mypy-log "$BUNDLE/mypy-output.txt" \
-            "${CENSUS_ARG[@]}" > "$RUNNER_TEMP/pr-body.md"
+            "${CENSUS_ARG[@]}" > "$RUNNER_TEMP/pr-body.md" || die "no pull request body"
 
           WANT_DRAFT=false
           case "$ACTION" in open-draft|update-draft) WANT_DRAFT=true ;; esac
 
           if [ -z "$OPEN_NUM" ]; then
-            python3 -I - "$TITLE" "$RUNNER_TEMP/pr-body.md" "$WANT_DRAFT" <<'PY' > "$RUNNER_TEMP/create.json"
+            python3 -I - "$TITLE" "$RUNNER_TEMP/pr-body.md" "$WANT_DRAFT" <<'PY' > "$RUNNER_TEMP/create.json" || die "no create payload"
           import json, sys
           print(json.dumps({
               "title": sys.argv[1],
@@ -407,12 +416,15 @@ jobs:
           }))
           PY
             curl -fsS -X POST -H @"$A/token.h" -H "$ACCEPT" \
-              -d @"$RUNNER_TEMP/create.json" "$API/repos/$REPO/pulls" > "$RUNNER_TEMP/created.json"
-            PR_NUM=$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["number"])' "$RUNNER_TEMP/created.json")
+              -d @"$RUNNER_TEMP/create.json" "$API/repos/$REPO/pulls" > "$RUNNER_TEMP/created.json" \
+              || die "pull request not opened"
+            PR_NUM=$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["number"])' "$RUNNER_TEMP/created.json") \
+              || die "no pull request number"
           else
             PR_NUM=$OPEN_NUM
-            WAS_DRAFT=$(python3 -I -c 'import json,sys; print("true" if json.load(open(sys.argv[1])).get("draft") else "false")' "$RUNNER_TEMP/open-pr.json")
-            python3 -I - "$TITLE" "$RUNNER_TEMP/pr-body.md" <<'PY' > "$RUNNER_TEMP/patch.json"
+            WAS_DRAFT=$(python3 -I -c 'import json,sys; print("true" if json.load(open(sys.argv[1])).get("draft") else "false")' "$RUNNER_TEMP/open-pr.json") \
+              || die "draft state unread"
+            python3 -I - "$TITLE" "$RUNNER_TEMP/pr-body.md" <<'PY' > "$RUNNER_TEMP/patch.json" || die "no patch payload"
           import json, sys
           print(json.dumps({
               "title": sys.argv[1],
@@ -420,21 +432,17 @@ jobs:
           }))
           PY
             curl -fsS -X PATCH -H @"$A/token.h" -H "$ACCEPT" \
-              -d @"$RUNNER_TEMP/patch.json" "$API/repos/$REPO/pulls/$PR_NUM" >/dev/null
+              -d @"$RUNNER_TEMP/patch.json" "$API/repos/$REPO/pulls/$PR_NUM" >/dev/null || die "body not updated"
             if [ "$WAS_DRAFT" = true ] && [ "$WANT_DRAFT" = false ]; then
-              GH_TOKEN="$AUTHOR_TOK" gh pr ready "$PR_NUM" --repo "$REPO"
+              GH_TOKEN="$AUTHOR_TOK" gh pr ready "$PR_NUM" --repo "$REPO" || die "not marked ready"
             elif [ "$WAS_DRAFT" = false ] && [ "$WANT_DRAFT" = true ]; then
               dismiss_approver "$PR_NUM"
-              if [ -n "$APPROVER_TOK" ]; then
-                GH_TOKEN="$APPROVER_TOK" gh pr merge "$PR_NUM" --repo "$REPO" --disable-auto >/dev/null 2>&1 || true
-              fi
-              GH_TOKEN="$AUTHOR_TOK" gh pr ready --undo "$PR_NUM" --repo "$REPO"
+              GH_TOKEN="$AUTHOR_TOK" gh pr ready --undo "$PR_NUM" --repo "$REPO" || die "not returned to draft"
             fi
           fi
 
           if [ "$WANT_DRAFT" = false ]; then
-            git show "$NEW_HEAD:tests/requirements-typing.txt" > "$RUNNER_TEMP/head-lock.txt"
-            try_arm_automerge "$PR_NUM" "$NEW_HEAD" "$RUNNER_TEMP/head-lock.txt" "$RUNNER_TEMP/publish-report.json"
+            land "$PR_NUM" "$NEW_HEAD" "$BUNDLE/requirements-typing.txt" "$RUNNER_TEMP/publish-report.json"
           else
             echo "::warning title=mypy breakage on HA $TARGET::PR #$PR_NUM opened/updated as Draft"
           fi
