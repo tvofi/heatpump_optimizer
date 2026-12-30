@@ -67,7 +67,7 @@ self-test post-merge-record-line rc=0 (0 s, logs/058.log)
 self-test post-merge-bookkeeping rc=0 (6 s, logs/059.log)
 self-test roster-queue-runner rc=0 (3 s, logs/060.log)
 self-test topic-grammar rc=0 (0 s, logs/061.log)
-self-test mutant-driver: NOT RUN
+self-test mutant-driver rc=0 (39 s, logs/062.log)
 self-test handover-prompt: NOT RUN
 self-test pr-merger: NOT RUN
 self-test moved-path-reader: NOT RUN
