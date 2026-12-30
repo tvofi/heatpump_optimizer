@@ -1,0 +1,1 @@
+1 1798664362 NOTE The final join exists: refs/heads/handoff-wip/r12-cloud-brc-ckpt2-joined da370ea4b4 (cef71798ff + ledger + findings A to C + hot water). Put your commits on it, prove that they apply there, and push what is proven now; the freeze waits for your branch alone. What is not proven within 30 minutes: name it, leave it out, it goes into the review.
