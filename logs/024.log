@@ -1,0 +1,2 @@
+./tools/audit/seat/corpus_mirror.py:245: UserWarning: Overlapped entries: 'a' (possible zip bomb)
+  with zf.open(info) as src:

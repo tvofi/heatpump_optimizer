@@ -29,7 +29,7 @@ self-test token-ledger rc=0 (42 s, logs/020.log)
 self-test session-yield rc=0 (13 s, logs/021.log)
 self-test plant-recall rc=0 (4 s, logs/022.log)
 self-test owner-only-launcher rc=0 (83 s, logs/023.log)
-self-test corpus-mirror: NOT RUN
+self-test corpus-mirror: NOT RUN to its end yet: running for 3 min, last line: with zf.open(info) as src:
 self-test owner-only-channel: NOT RUN
 self-test early-red-replay: NOT RUN
 self-test loop-ledger: NOT RUN
