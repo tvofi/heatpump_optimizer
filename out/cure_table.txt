@@ -1,1 +1,1 @@
-head > cure, 95 houses: less 7, more 0, miss 1856.7 > 1840.3, obj 3978.0 > 3985.6, cost 2061.6 > 2069.8, cold 0.00 > 0.00, cpu 437 > 417
+head > cure, 171 houses: less 10, more 0, miss 2302.5 > 2260.6, obj 7398.5 > 7410.8, cost 3883.2 > 3895.6, cold 0.00 > 0.00, cpu 820 > 790

@@ -1,0 +1,2 @@
+v1135 > cure, 100 houses: less 52, more 0, miss 1677.7 > 653.2, obj 4726.0 > 4741.3, cost 2627.6 > 2633.9, cold 0.00 > 0.00, cpu 573 > 526
+  dearer, no less missed 474 direct, tank, z2, 12h/30, neg, out 50.0, 150.0 l set 50.0 start 56, pmin 1.0 miss 0.00>0.00 obj -2.71>-2.46 cost -2.56>-4.91 kwh 12.82>24.56 cold 0.00>0.00 room 20.37>20.73
