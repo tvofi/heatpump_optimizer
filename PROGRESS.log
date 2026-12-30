@@ -1,3 +1,4 @@
 1798646903 INIT r12-late-4965-4968-4974
 1798646907 HB alive
 1798646919 HB waits for done-unshallow
+1798647165 CKPT coverage mapped; sentence checks start snapshot 883327e3c811
