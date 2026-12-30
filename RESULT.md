@@ -1,41 +1,38 @@
 COMPLETE
 
-design: r13-one-date-v2. Read design.md first; it is the note. Base `origin/main` dfbf802919299ce411797f86236c64797bddbb83; answers the review e5ee314163a4 of ed4b7e498a.
+design: r13-one-date-v3. Read design.md; it is the note. Base `origin/main` dfbf802919299ce411797f86236c64797bddbb83; answers the review 9690d57c46 of 471e94ebb5d.
 
-- One rule, the fall of the open count over 72 h, shown always as a range from the simple rule's date to D2 with the open batches. Nothing tried in the roster tells the end of a round from its middle.
-- The range held the true close, with 1.65 (in sample): round 10 middle 14 of 15 dated points, last five days 3 of 3; round 11 middle 39 of 52, last five days 15 of 17.
-- **The one test forward in time fails**: the factor fitted on round 10 (1.20) held at 0.56 in round 11's middle; 0.70 is needed. The text therefore states no percentage until round 12, which no constant has seen, is scored at its tag.
-- On round 12's roster at 31 December 00:00 UTC (last state 30 December 20:04) the tool gives no date: 51 unmarked carries less than 72 h old on 17 closed batches.
+A list of what is left, with no date, no range and no refusal. `replan.py` writes the facts into `plan.json`, `plan_page.py` alone draws them, `plan_public.py` publishes the same bytes.
 
-## The seven revise points
+## The four revise points and the two notes
 
-1. Carry refusal: changed (design.md "No date", table B). Only a carry that was not there 72 h ago refuses; a `moved` mark lifts it at once. Round 11 goes from 27 to 52 dated middle points; round 10's last five days from 0 to 3, whose D1 misses by 940 h.
-2. "Not checked" expiry: changed (`checked_why`). A check ends after 72 h, and when the batch's `files` are edited. An end at any change on main was measured and rejected: 0.86 and 0.83 of the open batches have one within 24 h (`checked.txt`). Self-test cases at 72 h and 73 h. Still no back-test: no round has the record.
-3. Exits that are not closing work: changed (`fall`). A batch that left the list unfinished shortens the list and is taken out of the rate. Round 10's middle miss goes from 121 h to 106 h; round 11 does not move. On 30 December 18:00 UTC, 26 such exits are left out.
-4. The tie: changed (`reasons`). A fall of 0 refuses under the inflow reason; 30 in and 30 out is a self-test case. It was a tie at 3 points of round 10 and 2 of round 11.
-5. main's success rate: dropped, the 3 h kept. No figure from `durations.json` can now be old. The effect of the 3 h alone: round 11's middle holds 0.75 with it and 0.69 without.
-6. The fact reader: changed (`closing_facts`, `fixture`). Two states are read instead of a history, so a roster read often or seldom gives the same facts; the self-test runs it on a small roster history. On rounds 10 to 12 open count, chain, carries and net flow equal version 1's at all 242 points.
-7. Sibling sites: changed (design.md, table). Each named line has a fate, and `plan_page.py:1719` with its parser in `round_metrics.py` was found besides. The new wording for decision 0018's `closure_slip` is a proposal in the note; nothing was changed.
+1. Derived reading: no range is shown; the list reads the roster through `show_roster`, which carries that reading from round 13.
+2. "Not checked": no refusal; the number of open batches without `resume.checked` is shown.
+3. Carry refusal: gone; the counts are shown, closed batches and `carries-open` batches apart, because the derived reading moves carries from the first to the second.
+4. `done` without a commit: derived-done owns the repair, in the review's order; until it is repaired such a batch stands in the list as `carries-open`.
+- Note show-roster: done; the round-13 fixture holds a `done` with no commit and fails under main's reader.
+- Note metrics-guide: `round_metrics.py.md:15` changes one term, and the parser at `round_metrics.py:145` must read the old and the new wording, or `closure_slip` loses rounds 10 to 12.
 
-The review's other items: table labels say in sample, forward or backward; the refusal text gives the count and names the batches; version 1's claim "161 h against 121 h", which no table printed, is gone.
+## Measured
 
-## Found on the way
+- `facts.py --self-test` with derived-done's reader (fef53619c5): 15 of 15 cases; under main's reader the same fixture fails 6. `--mutants`: 7 of 7 refused.
+- Round 12's newest roster (073e388475fb): 14 open batches, chain 5, 73 open 72 h before, 36 finished, 25 moved out, 51 unmarked carries on closed batches. All equal version 2's `points.json` row for the first point after that roster commit. New: 242 unmarked carries on `carries-open` batches; 2 came in.
+- One more roster read under the round-13 rule: 2.4 s.
 
-- Derived-done makes round 13 read a merged batch with an unmarked carry as open. Round 11's tables do not move under that reading; round 10's middle falls to 0.42 (table D).
-- Under derived-done a `done` with no commit recorded stays in the open list for ever: 46 of round 10's 497, 11 of round 11's 336, 8 of round 12's 156. Owed by that group, before this one starts.
+## For the reader
 
-## Decisions for the owner
-
-- The wording for decision 0018. The schedule's figure slipped 1.20 days per day in round 11 on record; the range's early end 0.81; the ceiling is 0.2.
+- The page's own schedule for the same roster ends on 13 January 2027 and its closing stamp stands on 5 January. The first counts what follows the stamp, the second does not. This is why both are renamed and the header says what is counted.
+- The count of unchecked batches says "N of N" until seats write `resume.checked`. Nobody is named to write it; drop the line if nobody will.
+- One rule is added: `plan_phases.py` refuses a `forecast` on the phase `closure`, so that a date stated by hand has one place.
+- The inbox note of 30 December (both plan pages, one producer, the refresh, what the public page leaves out) is answered in design.md under "Shape", "The public page" and "Evidence plan".
 
 ## Limits
 
-- Two rounds are two. 72 h for the carry adds no constant, but it was chosen with both rounds in view.
-- "Absorbed" and "refused" count as moved out, not as finished.
-- Repairs are counted by branch name, as in version 1.
-- Not run: archscore, the structure ratchet, the gate (no production code changed); `brief_lint.mjs` (it reads roster files only; the files the note names were checked to exist at the base).
-- The note is longer than version 1 (10 kB against 8 kB), over the two pages of the contract: the fates of the sites and the policy wording were asked for in it.
+- The byte-identity case wraps the block in a small page and runs the real `plan_public.stage` over a faked git. The real `render` does not hold the block yet; evidence plan item 2 asks for that.
+- Not checked: whether `roster_sync.py` keeps an unknown top-level roster key through a merge. The fixer tests it for `closing_estimate` first.
+- The page was drawn without a capacity record and without GitHub state, so the lines for pauses and the issues chart were found by reading the code only.
+- Not run: archscore, the structure ratchet, the gate (no production code changed), `brief_lint.mjs`.
+- `facts.py` needs a whole `tools/` folder of fef53619c5: `git archive fef53619c5 tools | tar -x -C <dir>`, then `SEAT=<dir>/tools/audit/seat python3 facts.py --self-test` from the root of a full clone.
+- The note is longer than one page and a half would be without its table: every site by line was asked for in it.
+- `ref_privacy` does not know people's names, so a name typed into the words of a hand estimate would pass.
 - Seat token count: not reported by the harness.
-
-Files: `tables.txt` (tables A to H), `one_date.py` (`--test`, `--now`, `--self-test`), `points.json`, `extract.py` (its facts, from a full clone), `checked.py` and `checked.txt`, `mutants.py` and `mutants.txt`.
-Run from the root of a full clone: `one_date.py` reads `tools/audit/seat/roster_lib.py` there.

@@ -1,0 +1,48 @@
+== self-test, derived-done reader (fef53619c5)
+ok   a round-13 done with no commit is in the list, as carries-open
+ok   a done whose carry names a commit on main is not in the list
+ok   a batch after the closing stamp is not in the list
+ok   the list is B C D H and the stamp, the chain C D stamp
+ok   72 h: 4 then, 3 in, 1 finished, 1 moved, 5 now
+ok   unmarked carries: one on a closed batch, one on a done that reads carries-open
+ok   every open batch without a check is counted
+ok   the roster's age is 5 h
+ok   a roster younger than 72 h says not known, and the list still stands
+ok   same commits, same bytes
+ok   no date is given, said in words
+ok   the hand estimate carries the word, the role, the time and the roster
+ok   null: no hand estimate, no line
+ok   the public page carries the block byte for byte
+ok   a host path in the hand estimate refuses the public page
+RESULT ok
+== mutants
+refused: post-closure kept in -> a batch after the closing stamp is not in the list
+refused: read past show_roster -> a round-13 done with no commit is in the list, as carries-open
+refused: moves counted as finished -> 72 h: 4 then, 3 in, 1 finished, 1 moved, 5 now
+refused: carries only on closed batches -> unmarked carries: one on a closed batch, one on a done that reads carries-open
+refused: window ignored -> 72 h: 4 then, 3 in, 1 finished, 1 moved, 5 now
+refused: estimate without its word -> the hand estimate carries the word, the role, the time and the roster
+refused: missing 72 h shown as zero -> a roster younger than 72 h says not known, and the list still stands
+== the same fixture under main's reader (dfbf802919): expected to fail
+FAIL a round-13 done with no commit is in the list, as carries-open
+FAIL the list is B C D H and the stamp, the chain C D stamp
+FAIL 72 h: 4 then, 3 in, 1 finished, 1 moved, 5 now
+FAIL unmarked carries: one on a closed batch, one on a done that reads carries-open
+FAIL every open batch without a check is counted
+FAIL a roster younger than 72 h says not known, and the list still stands
+RESULT FAILED
+== round 12, newest roster
+{"read_at": 1798661070, "roster_at": 1798661070, "roster_commit": "073e388475fb", "open": 14, "chain": 5, "carries": {"closed": 51, "merged": 242}, "unchecked": 14, "flow": {"then": 73, "in": 2, "finished": 36, "moved": 25}, "estimate": null}
+<section id="closing">
+  <h2>What is left before the round can close</h2>
+  <p>No closing date is given.</p>
+  <dl>
+    <dt>Open batches</dt><dd>14: R12-SEAM-solver-tank-credit (in-progress), R12-OWNER-MERGE-METHODS (carries-open), R12-OWNER-COMBI-LAYERED (in-progress), R12-CLOSEOUT-CLEANUP (carries-open), R12-OWNER-STATELESS-DOCS (in-progress), R12-OWNER-ROUND-PLAYBOOK (carries-open), R12-SIMPLIFY-P08 (in-progress), R12-SIMPLIFY-P10 (in-progress), R12-SIMPLIFY-P05 (carries-open), R12-SEAM-actuation-feedback-P2 (carries-open), R12-ONE-ENGINE (in-progress), R12-OWNER-BUG-CAUSE (carries-open), R12-OWNER-SETUP-TESTS (carries-open), R12-LATE-REPAIRS (in-progress)</dd>
+    <dt>Longest chain</dt><dd>5: R12-SEAM-solver-tank-credit → R12-SIMPLIFY-P08 → R12-OWNER-SETUP-TESTS → R12-OWNER-ROUND-PLAYBOOK → R12-CLOSEOUT-CLEANUP</dd>
+    <dt>Last 72 hours</dt><dd>73 open then, 14 now (-59): 2 came in, 36 finished, 25 moved out of the round</dd>
+    <dt>Unmarked carries</dt><dd>51 on closed batches, 242 on batches that read carries-open</dd>
+    <dt>Open batches with no recorded check against main</dt><dd>14 of 14</dd>
+    <dt>Roster</dt><dd>073e388475fb, written 0.0 h before it was read (Wed 30 Dec 20:04 UTC)</dd>
+  </dl>
+</section>
+
