@@ -16,7 +16,7 @@ GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/env_drift.py --all "$PINNED
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/edge.py rc=0 (50 s, logs/008.log)
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/rolling.py rc=0 (329 s, logs/009.log)
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/harness_headers.py rc=0 (186 s, logs/010.log)
-GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/finite_boundary.py: NOT RUN
+GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/finite_boundary.py rc=0 (169 s, logs/011.log)
 
     the last lines:
     |   ok   dead_nested_functions 0 <= 0
