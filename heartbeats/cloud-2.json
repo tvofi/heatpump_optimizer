@@ -1,11 +1,11 @@
 {
   "worker": "cloud-2",
-  "updated_at": "2026-12-30T20:37:23Z",
+  "updated_at": "2026-12-30T20:44:33Z",
   "state": "polling",
   "max_slots": 3,
   "free_slots": 3,
   "active_jobs": [],
-  "load_avg": 0.45,
-  "mem_free_mb": 15254,
-  "note": "finished r12-cloud-brc-abc-fixes (done); 0/3 active"
+  "load_avg": 0.08,
+  "mem_free_mb": 15283,
+  "note": "ready for 2026-12-30T11:30Z+ jobs"
 }
