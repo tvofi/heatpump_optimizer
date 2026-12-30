@@ -62,7 +62,7 @@ self-test regret-oracle rc=0 (45 s, logs/053.log)
 self-test self-tests-outside-seat rc=0 (708 s, logs/054.log)
 self-test cloud-dispatcher rc=0 (21 s, logs/055.log)
 self-test cloud-relay rc=0 (269 s, logs/056.log)
-self-test obligations-ledger: NOT RUN
+self-test obligations-ledger rc=0 (4 s, logs/057.log)
 self-test post-merge-record-line: NOT RUN
 self-test post-merge-bookkeeping: NOT RUN
 self-test roster-queue-runner: NOT RUN
