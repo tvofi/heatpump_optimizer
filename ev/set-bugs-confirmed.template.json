@@ -1,0 +1,1067 @@
+{
+ "R12-CLASS-CLOSE-PRODUCT": {
+  "D16-s1-02": {
+   "caused_by": {
+    "cause": "#4952",
+    "confirmed_by": "reviewer:CONFIRMER_REF@CONFIRMER_SHA",
+    "note": "hunks inside the functions the finding cites, on the whole merge (no commit names this id); #4962"
+   },
+   "proposed": {
+    "candidates": [
+     "#4952"
+    ],
+    "cause": "#4952",
+    "lines": 1
+   }
+  }
+ },
+ "R12-EVAL-REGRET-INSTALLS-F": {
+  "D0-s3-04": {
+   "caused_by": {
+    "cause": "#3704",
+    "confirmed_by": "reviewer:CONFIRMER_REF@CONFIRMER_SHA",
+    "note": "tool --files on commit(s) naming only this id; #4924"
+   },
+   "proposed": {
+    "candidates": [
+     "#3704"
+    ],
+    "cause": "#3704",
+    "lines": 5
+   }
+  }
+ },
+ "R12-GOV-ci-hazards": {
+  "D14-k1-7": {
+   "caused_by": {
+    "cause": "#3571",
+    "confirmed_by": "reviewer:CONFIRMER_REF@CONFIRMER_SHA",
+    "note": "tool --files on commit(s) naming only this id; #4887"
+   },
+   "proposed": {
+    "candidates": [
+     "#3571"
+    ],
+    "cause": "#3571",
+    "lines": 1
+   }
+  },
+  "D14-k1-9": {
+   "caused_by": {
+    "cause": "#3359",
+    "confirmed_by": "reviewer:CONFIRMER_REF@CONFIRMER_SHA",
+    "note": "tool --files on commit(s) naming only this id; #4887"
+   },
+   "proposed": {
+    "candidates": [
+     "#3359"
+    ],
+    "cause": "#3359",
+    "lines": 1
+   }
+  },
+  "D14-k2-D3": {
+   "caused_by": {
+    "cause": "#4575",
+    "confirmed_by": "reviewer:CONFIRMER_REF@CONFIRMER_SHA",
+    "note": "tool --files on commit(s) naming only this id; #4887"
+   },
+   "proposed": {
+    "candidates": [
+     "#4575"
+    ],
+    "cause": "#4575",
+    "lines": 6
+   }
+  },
+  "D14-k2-E1": {
+   "caused_by": {
+    "cause": "#2585",
+    "confirmed_by": "reviewer:CONFIRMER_REF@CONFIRMER_SHA",
+    "note": "tool --files on commit(s) naming only this id; #4887"
+   },
+   "proposed": {
+    "candidates": [
+     "#2029",
+     "#2061",
+     "#2585"
+    ],
+    "cause": "#2585",
+    "lines": 9
+   }
+  },
+  "D14-k2-E5": {
+   "caused_by": {
+    "cause": "#2622",
+    "confirmed_by": "reviewer:CONFIRMER_REF@CONFIRMER_SHA",
+    "note": "tool --files on commit(s) naming only this id; #4887"
+   },
+   "proposed": {
+    "candidates": [
+     "#2622",
+     "#2668"
+    ],
+    "cause": "#2622",
+    "lines": 11
+   }
+  }
+ },
+ "R12-GOV-inherited-red": {
+  "D13-s2-01": {
+   "caused_by": {
+    "cause": "#3846",
+    "confirmed_by": "reviewer:CONFIRMER_REF@CONFIRMER_SHA",
+    "note": "tool --files on commit(s) naming only this id; #4924"
+   },
+   "proposed": {
+    "candidates": [
+     "#3476",
+     "#3846",
+     "#4027"
+    ],
+    "cause": "#3846",
+    "lines": 14
+   }
+  }
+ },
+ "R12-GOV-metrics": {
+  "D13-k3-1": {
+   "caused_by": {
+    "cause": "#900",
+    "confirmed_by": "reviewer:CONFIRMER_REF@CONFIRMER_SHA",
+    "note": "unanimous: every replaced line of the commit(s) naming this id is one pull request; #4924"
+   },
+   "proposed": {
+    "candidates": [
+     "#900"
+    ],
+    "cause": "#900",
+    "lines": 20
+   }
+  },
+  "D13-k3-4": {
+   "caused_by": {
+    "cause": "#900",
+    "confirmed_by": "reviewer:CONFIRMER_REF@CONFIRMER_SHA",
+    "note": "unanimous: every replaced line of the commit(s) naming this id is one pull request; #4924"
+   },
+   "proposed": {
+    "candidates": [
+     "#900"
+    ],
+    "cause": "#900",
+    "lines": 20
+   }
+  },
+  "D13-k3-5": {
+   "caused_by": {
+    "cause": "#900",
+    "confirmed_by": "reviewer:CONFIRMER_REF@CONFIRMER_SHA",
+    "note": "unanimous: every replaced line of the commit(s) naming this id is one pull request; #4924"
+   },
+   "proposed": {
+    "candidates": [
+     "#900"
+    ],
+    "cause": "#900",
+    "lines": 20
+   }
+  },
+  "D13-s1-01": {
+   "caused_by": {
+    "cause": "#2645",
+    "confirmed_by": "reviewer:CONFIRMER_REF@CONFIRMER_SHA",
+    "note": "tool --files on commit(s) naming only this id; #4924"
+   },
+   "proposed": {
+    "candidates": [
+     "#2645"
+    ],
+    "cause": "#2645",
+    "lines": 10
+   }
+  },
+  "D13-s3-05": {
+   "caused_by": {
+    "cause": "#900",
+    "confirmed_by": "reviewer:CONFIRMER_REF@CONFIRMER_SHA",
+    "note": "hunks inside the functions the finding cites, on the whole merge (no commit names this id); #4924"
+   },
+   "proposed": {
+    "candidates": [
+     "#900"
+    ],
+    "cause": "#900",
+    "lines": 2
+   }
+  }
+ },
+ "R12-GOV-scan-coverage": {
+  "D14-s1-83": {
+   "caused_by": {
+    "cause": "#4883",
+    "confirmed_by": "reviewer:CONFIRMER_REF@CONFIRMER_SHA",
+    "note": "hunks inside the functions the finding cites, on the whole merge (no commit names this id); #4924"
+   },
+   "proposed": {
+    "candidates": [
+     "#4883"
+    ],
+    "cause": "#4883",
+    "lines": 3
+   }
+  }
+ },
+ "R12-GOV-selftest-seat": {
+  "D5-s5-01": {
+   "caused_by": {
+    "cause": "#4034",
+    "confirmed_by": "reviewer:CONFIRMER_REF@CONFIRMER_SHA",
+    "note": "hunks inside the functions the finding cites, on the whole merge (no commit names this id); #4924"
+   },
+   "proposed": {
+    "candidates": [
+     "#4034"
+    ],
+    "cause": "#4034",
+    "lines": 3
+   }
+  }
+ },
+ "R12-INSTR-CLASS-BARRIERS": {
+  "D16-s1-05": {
+   "caused_by": {
+    "cause": "#3665",
+    "confirmed_by": "reviewer:CONFIRMER_REF@CONFIRMER_SHA",
+    "note": "hunks inside the functions the finding cites, on the commit(s) naming this id; #4839"
+   },
+   "proposed": {
+    "candidates": [
+     "#3665"
+    ],
+    "cause": "#3665",
+    "lines": 1
+   }
+  }
+ },
+ "R12-MOVE-M1-INPUT-BOUNDARY": {
+  "D1-s2-79": {
+   "caused_by": {
+    "cause": "#1704",
+    "confirmed_by": "reviewer:CONFIRMER_REF@CONFIRMER_SHA",
+    "note": "hunks inside the functions the finding cites, on the commit(s) naming this id; #4919"
+   },
+   "proposed": {
+    "candidates": [
+     "#1704"
+    ],
+    "cause": "#1704",
+    "lines": 1
+   }
+  }
+ },
+ "R12-MOVE-M3-DUPLICATION": {
+  "D7-s3-02": {
+   "caused_by": {
+    "cause": "#4333",
+    "confirmed_by": "reviewer:CONFIRMER_REF@CONFIRMER_SHA",
+    "note": "hunks inside the functions the finding cites, on the commit(s) naming this id; #4923"
+   },
+   "proposed": {
+    "candidates": [
+     "#4333"
+    ],
+    "cause": "#4333",
+    "lines": 5
+   }
+  }
+ },
+ "R12-MOVE-M4-OPTIONS-SCHEMA": {
+  "D17-s1-05": {
+   "caused_by": {
+    "cause": "#597",
+    "confirmed_by": "reviewer:CONFIRMER_REF@CONFIRMER_SHA",
+    "note": "hunks inside the functions the finding cites, on the commit(s) naming this id; #5017"
+   },
+   "proposed": {
+    "candidates": [
+     "#597"
+    ],
+    "cause": "#597",
+    "lines": 4
+   }
+  }
+ },
+ "R12-SEAM-actuation-release-F": {
+  "D1-s2-08": {
+   "caused_by": {
+    "cause": "#3402",
+    "confirmed_by": "reviewer:CONFIRMER_REF@CONFIRMER_SHA",
+    "note": "hunks inside the functions the finding cites, on the whole merge (no commit names this id); #4923"
+   },
+   "proposed": {
+    "candidates": [
+     "#3402"
+    ],
+    "cause": "#3402",
+    "lines": 7
+   }
+  },
+  "D16-s3-04": {
+   "caused_by": {
+    "cause": "#3812",
+    "confirmed_by": "reviewer:CONFIRMER_REF@CONFIRMER_SHA",
+    "note": "hunks inside the functions the finding cites, on the whole merge (no commit names this id); #4923"
+   },
+   "proposed": {
+    "candidates": [
+     "#3812"
+    ],
+    "cause": "#3812",
+    "lines": 1
+   }
+  },
+  "D16-s3-05": {
+   "caused_by": {
+    "cause": "#3812",
+    "confirmed_by": "reviewer:CONFIRMER_REF@CONFIRMER_SHA",
+    "note": "hunks inside the functions the finding cites, on the whole merge (no commit names this id); #4923"
+   },
+   "proposed": {
+    "candidates": [
+     "#3812"
+    ],
+    "cause": "#3812",
+    "lines": 2
+   }
+  }
+ },
+ "R12-SEAM-climate-state": {
+  "D8-s1-02": {
+   "caused_by": {
+    "cause": "#1997",
+    "confirmed_by": "reviewer:CONFIRMER_REF@CONFIRMER_SHA",
+    "note": "hunks inside the functions the finding cites, on the whole merge (no commit names this id); #4915"
+   },
+   "proposed": {
+    "candidates": [
+     "#1997"
+    ],
+    "cause": "#1997",
+    "lines": 1
+   }
+  },
+  "D8-s1-03": {
+   "caused_by": {
+    "cause": "#506",
+    "confirmed_by": "reviewer:CONFIRMER_REF@CONFIRMER_SHA",
+    "note": "hunks inside the functions the finding cites, on the whole merge (no commit names this id); #4915"
+   },
+   "proposed": {
+    "candidates": [
+     "#506"
+    ],
+    "cause": "#506",
+    "lines": 1
+   }
+  },
+  "D8-s1-05": {
+   "caused_by": {
+    "cause": "original",
+    "confirmed_by": "reviewer:CONFIRMER_REF@CONFIRMER_SHA",
+    "note": "hunks inside the functions the finding cites, on the whole merge (no commit names this id); #4915"
+   },
+   "proposed": {
+    "candidates": [
+     "#4845",
+     "original"
+    ],
+    "cause": "original",
+    "lines": 3
+   }
+  },
+  "D8-s1-06": {
+   "caused_by": {
+    "cause": "original",
+    "confirmed_by": "reviewer:CONFIRMER_REF@CONFIRMER_SHA",
+    "note": "hunks inside the functions the finding cites, on the whole merge (no commit names this id); #4915"
+   },
+   "proposed": {
+    "candidates": [
+     "#4845",
+     "original"
+    ],
+    "cause": "original",
+    "lines": 3
+   }
+  }
+ },
+ "R12-SEAM-config-flow-input": {
+  "D4-k2-A2": {
+   "caused_by": {
+    "cause": "#2912",
+    "confirmed_by": "reviewer:CONFIRMER_REF@CONFIRMER_SHA",
+    "note": "tool --files on commit(s) naming only this id; #4923"
+   },
+   "proposed": {
+    "candidates": [
+     "#2912"
+    ],
+    "cause": "#2912",
+    "lines": 2
+   }
+  }
+ },
+ "R12-SEAM-config-validation": {
+  "D17-s1-04": {
+   "caused_by": {
+    "cause": "#1273",
+    "confirmed_by": "reviewer:CONFIRMER_REF@CONFIRMER_SHA",
+    "note": "hunks inside the functions the finding cites, on the whole merge (no commit names this id); #4918"
+   },
+   "proposed": {
+    "candidates": [
+     "#1251",
+     "#1273",
+     "#1281"
+    ],
+    "cause": "#1273",
+    "lines": 39
+   }
+  },
+  "D17-s2-02": {
+   "caused_by": {
+    "cause": "#1156",
+    "confirmed_by": "reviewer:CONFIRMER_REF@CONFIRMER_SHA",
+    "note": "hunks inside the functions the finding cites, on the whole merge (no commit names this id); #4918"
+   },
+   "proposed": {
+    "candidates": [
+     "#1156",
+     "#1273"
+    ],
+    "cause": "#1156",
+    "lines": 17
+   }
+  },
+  "D4-s2-04": {
+   "caused_by": {
+    "cause": "#643",
+    "confirmed_by": "reviewer:CONFIRMER_REF@CONFIRMER_SHA",
+    "note": "hunks inside the functions the finding cites, on the whole merge (no commit names this id); #4918"
+   },
+   "proposed": {
+    "candidates": [
+     "#4339",
+     "#643"
+    ],
+    "cause": "#643",
+    "lines": 14
+   }
+  }
+ },
+ "R12-SEAM-cycle": {
+  "D1-s1-01": {
+   "caused_by": {
+    "cause": "#1788",
+    "confirmed_by": "reviewer:CONFIRMER_REF@CONFIRMER_SHA",
+    "note": "hunks inside the functions the finding cites, on the whole merge (no commit names this id); #4872"
+   },
+   "proposed": {
+    "candidates": [
+     "#1788"
+    ],
+    "cause": "#1788",
+    "lines": 1
+   }
+  }
+ },
+ "R12-SEAM-cycle-lifecycle": {
+  "D1-s1-04": {
+   "caused_by": {
+    "cause": "#4298",
+    "confirmed_by": "reviewer:CONFIRMER_REF@CONFIRMER_SHA",
+    "note": "hunks inside the functions the finding cites, on the commit(s) naming this id; #4919"
+   },
+   "proposed": {
+    "candidates": [
+     "#4298"
+    ],
+    "cause": "#4298",
+    "lines": 11
+   }
+  },
+  "D1-s1-05": {
+   "caused_by": {
+    "cause": "#4298",
+    "confirmed_by": "reviewer:CONFIRMER_REF@CONFIRMER_SHA",
+    "note": "hunks inside the functions the finding cites, on the commit(s) naming this id; #4919"
+   },
+   "proposed": {
+    "candidates": [
+     "#4298",
+     "#4860"
+    ],
+    "cause": "#4298",
+    "lines": 7
+   }
+  },
+  "D1-s3-76": {
+   "caused_by": {
+    "cause": "#3481",
+    "confirmed_by": "reviewer:CONFIRMER_REF@CONFIRMER_SHA",
+    "note": "hunks inside the functions the finding cites, on the commit(s) naming this id; #4919"
+   },
+   "proposed": {
+    "candidates": [
+     "#3481",
+     "#3738"
+    ],
+    "cause": "#3481",
+    "lines": 3
+   }
+  },
+  "D9-s2-02": {
+   "caused_by": {
+    "cause": "#1751",
+    "confirmed_by": "reviewer:CONFIRMER_REF@CONFIRMER_SHA",
+    "note": "hunks inside the functions the finding cites, on the commit(s) naming this id; #4919"
+   },
+   "proposed": {
+    "candidates": [
+     "#1751"
+    ],
+    "cause": "#1751",
+    "lines": 2
+   }
+  }
+ },
+ "R12-SEAM-entry-config-F": {
+  "D1-s2-71": {
+   "caused_by": {
+    "cause": "#4897",
+    "confirmed_by": "reviewer:CONFIRMER_REF@CONFIRMER_SHA",
+    "note": "hunks inside the functions the finding cites, on the whole merge (no commit names this id); #4915"
+   },
+   "proposed": {
+    "candidates": [
+     "#4897"
+    ],
+    "cause": "#4897",
+    "lines": 10
+   }
+  },
+  "D1-s2-72": {
+   "caused_by": {
+    "cause": "#1707",
+    "confirmed_by": "reviewer:CONFIRMER_REF@CONFIRMER_SHA",
+    "note": "hunks inside the functions the finding cites, on the commit(s) naming this id; #4915"
+   },
+   "proposed": {
+    "candidates": [
+     "#1707",
+     "#1805"
+    ],
+    "cause": "#1707",
+    "lines": 3
+   }
+  },
+  "D1-s2-74": {
+   "caused_by": {
+    "cause": "#1869",
+    "confirmed_by": "reviewer:CONFIRMER_REF@CONFIRMER_SHA",
+    "note": "hunks inside the functions the finding cites, on the commit(s) naming this id; #4915"
+   },
+   "proposed": {
+    "candidates": [
+     "#1869"
+    ],
+    "cause": "#1869",
+    "lines": 1
+   }
+  },
+  "D17-s3-01": {
+   "caused_by": {
+    "cause": "#3047",
+    "confirmed_by": "reviewer:CONFIRMER_REF@CONFIRMER_SHA",
+    "note": "hunks inside the functions the finding cites, on the commit(s) naming this id; #4915"
+   },
+   "proposed": {
+    "candidates": [
+     "#3047"
+    ],
+    "cause": "#3047",
+    "lines": 1
+   }
+  },
+  "D7-s3-04": {
+   "caused_by": {
+    "cause": "#4333",
+    "confirmed_by": "reviewer:CONFIRMER_REF@CONFIRMER_SHA",
+    "note": "hunks inside the functions the finding cites, on the commit(s) naming this id; #4915"
+   },
+   "proposed": {
+    "candidates": [
+     "#4333"
+    ],
+    "cause": "#4333",
+    "lines": 15
+   }
+  }
+ },
+ "R12-SEAM-inputs-freshness-F": {
+  "D1-s2-78": {
+   "caused_by": {
+    "cause": "#2070",
+    "confirmed_by": "reviewer:CONFIRMER_REF@CONFIRMER_SHA",
+    "note": "hunks inside the functions the finding cites, on the commit(s) naming this id; #4923"
+   },
+   "proposed": {
+    "candidates": [
+     "#2070"
+    ],
+    "cause": "#2070",
+    "lines": 4
+   }
+  }
+ },
+ "R12-SEAM-learners-admission": {
+  "D17-k3-6": {
+   "caused_by": {
+    "cause": "#4456",
+    "confirmed_by": "reviewer:CONFIRMER_REF@CONFIRMER_SHA",
+    "note": "tool --files on commit(s) naming only this id; #4843"
+   },
+   "proposed": {
+    "candidates": [
+     "#4456"
+    ],
+    "cause": "#4456",
+    "lines": 2
+   }
+  }
+ },
+ "R12-SEAM-learners-admission-F": {
+  "D14-s3-11": {
+   "caused_by": {
+    "cause": "#50",
+    "confirmed_by": "reviewer:CONFIRMER_REF@CONFIRMER_SHA",
+    "note": "hunks inside the functions the finding cites, on the commit(s) naming this id; #4915"
+   },
+   "proposed": {
+    "candidates": [
+     "#206",
+     "#2620",
+     "#3845",
+     "#50"
+    ],
+    "cause": "#50",
+    "lines": 21
+   }
+  },
+  "D2-s3-03": {
+   "caused_by": {
+    "cause": "#51",
+    "confirmed_by": "reviewer:CONFIRMER_REF@CONFIRMER_SHA",
+    "note": "hunks inside the functions the finding cites, on the commit(s) naming this id; #4915"
+   },
+   "proposed": {
+    "candidates": [
+     "#51"
+    ],
+    "cause": "#51",
+    "lines": 1
+   }
+  },
+  "D2-s3-04": {
+   "caused_by": {
+    "cause": "#3022",
+    "confirmed_by": "reviewer:CONFIRMER_REF@CONFIRMER_SHA",
+    "note": "hunks inside the functions the finding cites, on the commit(s) naming this id; #4915"
+   },
+   "proposed": {
+    "candidates": [
+     "#3022"
+    ],
+    "cause": "#3022",
+    "lines": 2
+   }
+  },
+  "D7-s2-02": {
+   "caused_by": {
+    "cause": "#4301",
+    "confirmed_by": "reviewer:CONFIRMER_REF@CONFIRMER_SHA",
+    "note": "hunks inside the functions the finding cites, on the commit(s) naming this id; #4915"
+   },
+   "proposed": {
+    "candidates": [
+     "#4301"
+    ],
+    "cause": "#4301",
+    "lines": 1
+   }
+  },
+  "D7-s2-03": {
+   "caused_by": {
+    "cause": "#4333",
+    "confirmed_by": "reviewer:CONFIRMER_REF@CONFIRMER_SHA",
+    "note": "hunks inside the functions the finding cites, on the commit(s) naming this id; #4915"
+   },
+   "proposed": {
+    "candidates": [
+     "#4308",
+     "#4333"
+    ],
+    "cause": "#4333",
+    "lines": 8
+   }
+  },
+  "D7-s2-04": {
+   "caused_by": {
+    "cause": "#51",
+    "confirmed_by": "reviewer:CONFIRMER_REF@CONFIRMER_SHA",
+    "note": "hunks inside the functions the finding cites, on the commit(s) naming this id; #4915"
+   },
+   "proposed": {
+    "candidates": [
+     "#51"
+    ],
+    "cause": "#51",
+    "lines": 2
+   }
+  }
+ },
+ "R12-SEAM-learners-sysid-F": {
+  "D5-s3-09": {
+   "caused_by": {
+    "cause": "#4333",
+    "confirmed_by": "reviewer:CONFIRMER_REF@CONFIRMER_SHA",
+    "note": "hunks inside the functions the finding cites, on the commit(s) naming this id; #4919"
+   },
+   "proposed": {
+    "candidates": [
+     "#4333"
+    ],
+    "cause": "#4333",
+    "lines": 17
+   }
+  },
+  "D7-s2-01": {
+   "caused_by": {
+    "cause": "#1581",
+    "confirmed_by": "reviewer:CONFIRMER_REF@CONFIRMER_SHA",
+    "note": "hunks inside the functions the finding cites, on the commit(s) naming this id; #4919"
+   },
+   "proposed": {
+    "candidates": [
+     "#1581"
+    ],
+    "cause": "#1581",
+    "lines": 2
+   }
+  }
+ },
+ "R12-SEAM-money-scenario-hybrid": {
+  "D7-k3-13": {
+   "caused_by": {
+    "cause": "#2819",
+    "confirmed_by": "reviewer:CONFIRMER_REF@CONFIRMER_SHA",
+    "note": "tool --files on commit(s) naming only this id; #4853"
+   },
+   "proposed": {
+    "candidates": [
+     "#2819",
+     "#707"
+    ],
+    "cause": "#2819",
+    "lines": 3
+   }
+  }
+ },
+ "R12-SEAM-money-scenario-hybrid-F": {
+  "D17-s2-01": {
+   "caused_by": {
+    "cause": "#4298",
+    "confirmed_by": "reviewer:CONFIRMER_REF@CONFIRMER_SHA",
+    "note": "hunks inside the functions the finding cites, on the commit(s) naming this id; #4911"
+   },
+   "proposed": {
+    "candidates": [
+     "#4298"
+    ],
+    "cause": "#4298",
+    "lines": 1
+   }
+  }
+ },
+ "R12-SEAM-money-tariff-F": {
+  "D17-s1-01": {
+   "caused_by": {
+    "cause": "#4271",
+    "confirmed_by": "reviewer:CONFIRMER_REF@CONFIRMER_SHA",
+    "note": "hunks inside the functions the finding cites, on the commit(s) naming this id; #4923"
+   },
+   "proposed": {
+    "candidates": [
+     "#4271"
+    ],
+    "cause": "#4271",
+    "lines": 1
+   }
+  }
+ },
+ "R12-SEAM-plant-shape-F": {
+  "D2-s1-02": {
+   "caused_by": {
+    "cause": "#3358",
+    "confirmed_by": "reviewer:CONFIRMER_REF@CONFIRMER_SHA",
+    "note": "hunks inside the functions the finding cites, on the commit(s) naming this id; #4908"
+   },
+   "proposed": {
+    "candidates": [
+     "#3358",
+     "#4333"
+    ],
+    "cause": "#3358",
+    "lines": 12
+   }
+  },
+  "D2-s1-03": {
+   "caused_by": {
+    "cause": "#4333",
+    "confirmed_by": "reviewer:CONFIRMER_REF@CONFIRMER_SHA",
+    "note": "hunks inside the functions the finding cites, on the commit(s) naming this id; #4908"
+   },
+   "proposed": {
+    "candidates": [
+     "#4333"
+    ],
+    "cause": "#4333",
+    "lines": 3
+   }
+  },
+  "D2-s1-04": {
+   "caused_by": {
+    "cause": "#1723",
+    "confirmed_by": "reviewer:CONFIRMER_REF@CONFIRMER_SHA",
+    "note": "hunks inside the functions the finding cites, on the commit(s) naming this id; #4908"
+   },
+   "proposed": {
+    "candidates": [
+     "#1723"
+    ],
+    "cause": "#1723",
+    "lines": 8
+   }
+  },
+  "D2-s2-04": {
+   "caused_by": {
+    "cause": "#4106",
+    "confirmed_by": "reviewer:CONFIRMER_REF@CONFIRMER_SHA",
+    "note": "hunks inside the functions the finding cites, on the commit(s) naming this id; #4908"
+   },
+   "proposed": {
+    "candidates": [
+     "#4106",
+     "#4301"
+    ],
+    "cause": "#4106",
+    "lines": 7
+   }
+  }
+ },
+ "R12-SEAM-services-repairs": {
+  "D17-k3-2": {
+   "caused_by": {
+    "cause": "#340",
+    "confirmed_by": "reviewer:CONFIRMER_REF@CONFIRMER_SHA",
+    "note": "tool --files on commit(s) naming only this id; #4860"
+   },
+   "proposed": {
+    "candidates": [
+     "#3331",
+     "#340",
+     "#3567",
+     "#4192",
+     "#4359",
+     "#44",
+     "#599",
+     "#735"
+    ],
+    "cause": "#340",
+    "lines": 43
+   }
+  }
+ },
+ "R12-SEAM-services-repairs-F": {
+  "D17-s3-02": {
+   "caused_by": {
+    "cause": "#1960",
+    "confirmed_by": "reviewer:CONFIRMER_REF@CONFIRMER_SHA",
+    "note": "hunks inside the functions the finding cites, on the whole merge (no commit names this id); #4918"
+   },
+   "proposed": {
+    "candidates": [
+     "#1960",
+     "#4104",
+     "#4853"
+    ],
+    "cause": "#1960",
+    "lines": 23
+   }
+  },
+  "D17-s3-03": {
+   "caused_by": {
+    "cause": "#4860",
+    "confirmed_by": "reviewer:CONFIRMER_REF@CONFIRMER_SHA",
+    "note": "hunks inside the functions the finding cites, on the whole merge (no commit names this id); #4918"
+   },
+   "proposed": {
+    "candidates": [
+     "#4860"
+    ],
+    "cause": "#4860",
+    "lines": 1
+   }
+  },
+  "D17-s3-05": {
+   "caused_by": {
+    "cause": "#340",
+    "confirmed_by": "reviewer:CONFIRMER_REF@CONFIRMER_SHA",
+    "note": "hunks inside the functions the finding cites, on the commit(s) naming this id; #4918"
+   },
+   "proposed": {
+    "candidates": [
+     "#340"
+    ],
+    "cause": "#340",
+    "lines": 1
+   }
+  }
+ },
+ "R12-SEAM-solver-dhw-legs": {
+  "D12-s3-04": {
+   "caused_by": {
+    "cause": "#4276",
+    "confirmed_by": "reviewer:CONFIRMER_REF@CONFIRMER_SHA",
+    "note": "tool --files on commit(s) naming only this id; #4919"
+   },
+   "proposed": {
+    "candidates": [
+     "#4276"
+    ],
+    "cause": "#4276",
+    "lines": 2
+   }
+  },
+  "D16-k2-9": {
+   "caused_by": {
+    "cause": "#3869",
+    "confirmed_by": "reviewer:CONFIRMER_REF@CONFIRMER_SHA",
+    "note": "tool --files on commit(s) naming only this id; #4919"
+   },
+   "proposed": {
+    "candidates": [
+     "#3526",
+     "#3869",
+     "#4223"
+    ],
+    "cause": "#3869",
+    "lines": 16
+   }
+  },
+  "D2-s2-05": {
+   "caused_by": {
+    "cause": "#1858",
+    "confirmed_by": "reviewer:CONFIRMER_REF@CONFIRMER_SHA",
+    "note": "tool --files on commit(s) naming only this id; #4919"
+   },
+   "proposed": {
+    "candidates": [
+     "#1858",
+     "#4254",
+     "#4276"
+    ],
+    "cause": "#1858",
+    "lines": 37
+   }
+  },
+  "D9-s1-02": {
+   "caused_by": {
+    "cause": "#3805",
+    "confirmed_by": "reviewer:CONFIRMER_REF@CONFIRMER_SHA",
+    "note": "tool --files on commit(s) naming only this id; #4919"
+   },
+   "proposed": {
+    "candidates": [
+     "#3805"
+    ],
+    "cause": "#3805",
+    "lines": 2
+   }
+  }
+ },
+ "R12-SEAM-structure-counters-F": {
+  "D7-s1-02": {
+   "caused_by": {
+    "cause": "#1838",
+    "confirmed_by": "reviewer:CONFIRMER_REF@CONFIRMER_SHA",
+    "note": "hunks inside the functions the finding cites, on the commit(s) naming this id; #4935"
+   },
+   "proposed": {
+    "candidates": [
+     "#1838"
+    ],
+    "cause": "#1838",
+    "lines": 91
+   }
+  },
+  "D7-s1-05": {
+   "caused_by": {
+    "cause": "#1851",
+    "confirmed_by": "reviewer:CONFIRMER_REF@CONFIRMER_SHA",
+    "note": "hunks inside the functions the finding cites, on the commit(s) naming this id; #4935"
+   },
+   "proposed": {
+    "candidates": [
+     "#1851",
+     "#1958"
+    ],
+    "cause": "#1851",
+    "lines": 14
+   }
+  }
+ },
+ "R12-SEAM-test-gates-F": {
+  "D3-s3-01": {
+   "caused_by": {
+    "cause": "#1810",
+    "confirmed_by": "reviewer:CONFIRMER_REF@CONFIRMER_SHA",
+    "note": "hunks inside the functions the finding cites, on the commit(s) naming this id; #4924"
+   },
+   "proposed": {
+    "candidates": [
+     "#1810",
+     "#4817",
+     "#885"
+    ],
+    "cause": "#1810",
+    "lines": 12
+   }
+  },
+  "D9-s3-07": {
+   "caused_by": {
+    "cause": "#3825",
+    "confirmed_by": "reviewer:CONFIRMER_REF@CONFIRMER_SHA",
+    "note": "hunks inside the functions the finding cites, on the whole merge (no commit names this id); #4924"
+   },
+   "proposed": {
+    "candidates": [
+     "#3825"
+    ],
+    "cause": "#3825",
+    "lines": 2
+   }
+  }
+ }
+}
