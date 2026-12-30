@@ -1,8 +1,3 @@
-  ok   hash-pin barrier arm: the finder's version-pinned install -> 1 refusal(s)
-  ok   hash-pin barrier arm: a bare package spec beside the flags -> 1 refusal(s)
-  ok   hash-pin barrier arm: a lock generated at run time -> 1 refusal(s)
-  ok   hash-pin barrier arm: an install with no build constraint -> 1 refusal(s)
-  ok   hash-pin barrier arm: a continued npm install and npx -> 2 refusal(s)
   ok   hash-pin barrier arm: the hashed installs this workflow uses -> 0 refusal(s)
   ok   hash-pin barrier arm: a hashed install narrowed by --no-deps -> 0 refusal(s)
   ok   hash-pin barrier arm: an install named only in a comment -> 0 refusal(s)
@@ -398,3 +393,8 @@ release_speed self-test: 13 passed, 0 failed
   ok   a diff touching only tests/case_closures.json scopes to no script (the table is INERT, no gate file), while the same diff with tests/case_select.py runs every script
 
 -- The tests/features.py freeze (R11-OWNER-FEATURES-SPLIT)
+  ok   tests/features.py keeps the freeze: every span id is in tests/features_frozen_budgets.json, its line count is at or below the manifest's, and every seam script's spans are at home
+  ok   the freeze manifest is its recorder's shape: an integer `lines`, a `seam_pins` map of span-id lists, and unique span ids covering every span case_select.split yields from tests/features.py
+  ok   null control (span ids): a section appended, inserted mid-file, or repeating an existing title is refused by name; the live text under the same manifest is not
+  ok   null control (lines): one line added inside an existing span is refused on `lines` alone; one line removed passes, so the freeze never refuses a move down
+  ok   null control (seam home): a dhw span in features_model.py is refused naming features_dhw.py; in features_dhw.py, or pinned in seam_pins, it passes; a seam header importing features.py and a script named for no seam are refused
