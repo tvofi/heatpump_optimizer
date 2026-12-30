@@ -80,3 +80,64 @@
   solver-work baseline: 54 scenarios from 5f85c2f1743fcf3e5db7ce83e10010721040c5d1 (5f85c2f1743f), captured in 222 s on this machine
     NOTE: the baseline solved 54 scenarios and this tree runs 55; the difference is named scenario by scenario below
   solve-time guard: reference solve 30.8 ms of CPU on this machine, budget 387x that per scenario (= 11.9 s of CPU), sweep budget 69x, absolute wall ceiling 600000 ms
+  ok   all 55 combinations satisfy the invariants
+  ok   the comfort floor is never breached beyond what physics forces
+  ok   hot water is available when promised
+  ok   the solve-time guard calibrated against a reference solve per scenario
+  reference solve over the sweep: 24.1 / 28.7 / 53.9 ms of CPU (min/median/max of 62 samples); the same samples in wall clock: 24.1 / 28.7 / 53.9 ms -- the wall spread is the machine's load, the CPU spread is all the guard has to tolerate
+  calibration overhead: 1.9 s of wall clock for 62 samples
+  worst scenario: shoulder/tariff+pv+cycle used 7302 ms of CPU = 262.2x its 27.8 ms reference; budget is 387x
+  ok   every scenario's solve costs what it should, in CPU, for this machine
+  ok   every scenario has a per-scenario budget on record
+  FAIL no scenario exceeds its own recorded cost by the budget factor  [light_new/winter at 60.5x its reference vs its own budget 55.0x (recorded 18.3x x 3); confirmed at median 62.8x over 3 re-solves (min 58.0x, max 65.2x)]
+  ok   no scenario got dramatically cheaper without a re-record
+  no scenario in the kernel doubt band
+  ok   every scenario in the kernel doubt band was re-measured on both trees (round-5 D9-07)
+  solver work: 36 of 55 scenarios judged against the baseline captured beside this run, at 1.80x; 18 re-planned by this branch, 1 new here, 0 dropped
+    re-planned by this branch: flat/2z/dhw (objective 108.3046705 here vs 108.4312657 at the baseline; 1602 evaluations vs 2742)
+    re-planned by this branch: flat/2z/space (objective 99.60062522 here vs 100.0822073 at the baseline; 1130 evaluations vs 2338)
+    re-planned by this branch: shoulder/2z/dhw (objective 10.69901981 here vs 10.69113456 at the baseline; 1156 evaluations vs 1986)
+    re-planned by this branch: shoulder/2z/space (objective 6.876845366 here vs 6.879006417 at the baseline; 1100 evaluations vs 1910)
+    re-planned by this branch: shoulder/pv (objective 8.151848968 here vs 8.166118774 at the baseline; 2732 evaluations vs 5042)
+    re-planned by this branch: shoulder/tariff+cycle (objective 18.83981291 here vs 18.80128375 at the baseline; 2534 evaluations vs 4510)
+    re-planned by this branch: winter/2z/dhw (objective 87.79165426 here vs 87.52318183 at the baseline; 1454 evaluations vs 2710)
+    re-planned by this branch: winter/cycle (objective 91.06301505 here vs 91.29090996 at the baseline; 2052 evaluations vs 3988)
+    re-planned by this branch: winter/pv (objective 87.79165426 here vs 87.52318183 at the baseline; 1454 evaluations vs 2710)
+    re-planned by this branch: winter/pv+cycle (objective 91.06301505 here vs 91.29090996 at the baseline; 2052 evaluations vs 3988)
+    re-planned by this branch: winter/tariff (objective 153.2377622 here vs 154.3479646 at the baseline; 2302 evaluations vs 3352)
+    re-planned by this branch: winter/tariff+cycle (objective 152.9213958 here vs 152.7165388 at the baseline; 2004 evaluations vs 4092)
+    re-planned by this branch: winter/tariff+pv (objective 153.2377622 here vs 154.3479646 at the baseline; 2302 evaluations vs 3352)
+    re-planned by this branch: winter/tariff+pv+cycle (objective 152.9213958 here vs 152.7165388 at the baseline; 2004 evaluations vs 4092)
+    re-planned by this branch: winter_extreme/2z/dhw (objective 131.3572038 here vs 130.2946866 at the baseline; 1722 evaluations vs 2926)
+    re-planned by this branch: winter_extreme/2z/space (objective 111.4928926 here vs 111.4723675 at the baseline; 1322 evaluations vs 3226)
+    re-planned by this branch: winter_mild/2z/dhw (objective 36.29053348 here vs 36.23502967 at the baseline; 1796 evaluations vs 2736)
+    re-planned by this branch: winter_mild/2z/space (objective 29.61090112 here vs 29.60715686 at the baseline; 1360 evaluations vs 2584)
+    new here, no baseline solve to compare: winter/1z/space/valve-hybrid
+  ok   the solver-work counter counted something for every scenario
+  ok   the simulate-work meter and the kernel-cost meter counted something for every scenario (#1229, round-5 D9-07)
+  ok   this tree's solver work has a baseline to be judged against
+  ok   the baseline capture carries simulate counts, kernel seconds and solve CPU this meter can read (#1229, round-5 D9-07, R10 D9-s3-01)
+  ok   no scenario's solver work grew on an unchanged plan
+  ok   no scenario's simulate work grew on an unchanged plan (#1229)
+  ok   no scenario's simulate kernel got slower per call on an unchanged plan (round-5 D9-07)
+  whole-solve CPU: median 0.928x of the baseline beside this run over 36 of 36 covered scenarios, on work the counts vouch for; factor 1.414x
+  ok   the whole-solve CPU channel judged every covered scenario (R10 D9-s3-01)
+  ok   the sweep's solves did not get slower per unit of counted work, median over the covered scenarios (R10 D9-s3-01)
+  FAIL production calls were captured on this tree and the baseline  [no capture, so the production-call check compared nothing: a production-call capture exited 1:      ~~~~~~~~~~~~~~~~~~~^
+        initial_state=run["initial"],
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<10 lines>...
+        source_cost=run.get("source_cost"),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ))
+    ^
+TypeError: solve_inputs() got an unexpected keyword argument 'second_source']
+  FAIL the solver-work check still covers most of the sweep  [only 36 of 55 scenarios are judged, against a floor of 40: 18 were re-planned by this branch and 1 have no baseline solve (each printed above with both objectives). Those are properties of this diff, not of the runner -- the baseline solved the same scenarios on this same machine minutes ago -- so the golden drift gate is where a deliberate one is claimed, and this floor is the statement that so many of them leave the work check covering less than most of the sweep -- a statement about THIS DIFF, the same population tests/env_drift.py already makes a branch claim about. There is no environment variable that reaches this floor any more (#387 ruling, comment 5541519696): a branch that re-plans this much on purpose says so in its PR body -- how many plans moved and why -- the way a moved fixture is claimed, rather than reaching for a variable that no longer exists]
+  ok   the solver-work floor is a literal, not an environment override
+  ok   the room history at 32 rooms by 672 rows stores under 485 KiB at indent 2 and holds under 2.6 MiB
+  ok   a doubled room history fails both room-history limits
+  ok   its report costs less than one reference solve
+
+-- Memory (D9-04)
+  empty-probe baseline (same imports, no scenario): 122.1 MiB of RSS, subtracted from every probe below
+  ok   the empty probe's peak stays within 1.5x of the baseline tree's on this host (D9-s3-04)
