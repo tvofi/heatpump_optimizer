@@ -1,0 +1,4 @@
+  ok   architecture.md's HA boundary names exactly the module-level importers
+  ok   architecture.md's function-level touchers are the tree's
+  ok   architecture.md's HA-free remainder is the tree's: every module but the named importers and the documented touchers
+  ok   the structure ratchet's unsettled-row rules hold in real repositories

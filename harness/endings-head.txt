@@ -1,0 +1,44 @@
+## direct-slab combi direct_slab_fed = True combi = True
+  unshown                notice=~                      due again in 168.0 h
+  moved_disabled_midway  notice=~_moved                due again in 168.0 h
+  cut_off                notice=~_combi_direct_slab    due again in -0.5 h
+  stalled                notice=~_combi_direct_slab    due again in 166.8 h
+  bound                  notice=~_combi_direct_slab    due again in 168.0 h
+  hot_not_credited       notice=None                   due again in 168.0 h
+  silent_probe           notice=None                   due again in 168.0 h
+  programme_off          notice=~_programme_off        due again in 166.8 h
+  outlet50               notice=~_combi_direct_slab    due again in 166.8 h
+  credited               notice=None                   due again in 168.0 h
+## combi, no direct slab direct_slab_fed = False combi = True
+  unshown                notice=~                      due again in 24.0 h
+  moved_disabled_midway  notice=~_moved                due again in 24.0 h
+  cut_off                notice=~_moved                due again in -0.5 h
+  stalled                notice=~_stopped              due again in 166.8 h
+  bound                  notice=~_bound                due again in 24.0 h
+  hot_not_credited       notice=None                   due again in 24.0 h
+  silent_probe           notice=None                   due again in 24.0 h
+  programme_off          notice=~_programme_off        due again in 22.8 h
+  outlet50               notice=~_max_outlet           due again in 166.8 h
+  credited               notice=None                   due again in 168.0 h
+## direct slab, own tank direct_slab_fed = True combi = False
+  unshown                notice=~                      due again in 24.0 h
+  moved_disabled_midway  notice=~_moved                due again in 24.0 h
+  cut_off                notice=~_moved                due again in -0.5 h
+  stalled                notice=~_stopped              due again in 166.8 h
+  bound                  notice=~_bound                due again in 24.0 h
+  hot_not_credited       notice=None                   due again in 24.0 h
+  silent_probe           notice=None                   due again in 24.0 h
+  programme_off          notice=~_programme_off        due again in 22.8 h
+  outlet50               notice=~_max_outlet           due again in 166.8 h
+  credited               notice=None                   due again in 168.0 h
+## radiators, own tank direct_slab_fed = False combi = False
+  unshown                notice=~                      due again in 24.0 h
+  moved_disabled_midway  notice=~_moved                due again in 24.0 h
+  cut_off                notice=~_moved                due again in -0.5 h
+  stalled                notice=~_stopped              due again in 166.8 h
+  bound                  notice=~_bound                due again in 24.0 h
+  hot_not_credited       notice=None                   due again in 24.0 h
+  silent_probe           notice=None                   due again in 24.0 h
+  programme_off          notice=~_programme_off        due again in 22.8 h
+  outlet50               notice=~_max_outlet           due again in 166.8 h
+  credited               notice=None                   due again in 168.0 h

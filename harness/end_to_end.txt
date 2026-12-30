@@ -1,0 +1,24 @@
+DHW anti-legionella cycle reached only 45.0 °C against a 60 °C target with heat_pump_max_outlet_temp set to 50 °C; the next try waits a whole interval
+-10 C 300 l outlet 50: commanded steps [0]..1 peak 45.0 shown=False notices={'dhw_legionella_unreachable_combi_direct_slab': 1} retry_h=168.0 due_in=144.8
+DHW anti-legionella cycle reached only 45.0 °C against a 60 °C target with heat_pump_max_outlet_temp set to 50 °C; the next try waits a whole interval
+-10 C 500 l outlet 50: commanded steps [0]..1 peak 45.0 shown=False notices={'dhw_legionella_unreachable_combi_direct_slab': 1} retry_h=168.0 due_in=144.8
+DHW anti-legionella cycle reached only 45.0 °C against a 60 °C target; the completion was not confirmed
+-10 C 400 l outlet 65: commanded steps [0, 1, 2]..29 peak 45.0 shown=False notices={'dhw_legionella_unreachable': 1} retry_h=168.0 due_in=151.8
+DHW anti-legionella cycle reached only 45.0 °C against a 60 °C target with heat_pump_max_outlet_temp set to 50 °C; the next try waits a whole interval
++5 C 300 l outlet 50: commanded steps [0]..1 peak 45.0 shown=False notices={'dhw_legionella_unreachable_combi_direct_slab': 1} retry_h=168.0 due_in=144.8
+DHW anti-legionella cycle reached only 45.0 °C against a 60 °C target with heat_pump_max_outlet_temp set to 50 °C; the next try waits a whole interval
++5 C 500 l outlet 50: commanded steps [0]..1 peak 45.0 shown=False notices={'dhw_legionella_unreachable_combi_direct_slab': 1} retry_h=168.0 due_in=144.8
+DHW anti-legionella cycle reached only 45.0 °C against a 60 °C target; the completion was not confirmed
++5 C 400 l outlet 65: commanded steps [0, 1, 2]..24 peak 45.0 shown=False notices={'dhw_legionella_unreachable': 1} retry_h=168.0 due_in=150.5
+DHW anti-legionella cycle reached only 45.0 °C against a 60 °C target with heat_pump_max_outlet_temp set to 50 °C; the next try waits a whole interval
++18 C 300 l outlet 50: commanded steps [0]..1 peak 45.0 shown=False notices={'dhw_legionella_unreachable_combi_direct_slab': 1} retry_h=168.0 due_in=144.8
+DHW anti-legionella cycle reached only 45.0 °C against a 60 °C target with heat_pump_max_outlet_temp set to 50 °C; the next try waits a whole interval
++18 C 500 l outlet 50: commanded steps [0]..1 peak 45.2 shown=False notices={'dhw_legionella_unreachable_combi_direct_slab': 1} retry_h=168.0 due_in=144.8
+DHW anti-legionella cycle reached only 48.0 °C against a 60 °C target; the completion was not confirmed
++18 C 400 l outlet 65: commanded steps [0, 1, 2]..18 peak 48.0 shown=False notices={'dhw_legionella_unreachable': 1} retry_h=168.0 due_in=149.0
+DHW anti-legionella cycle reached only 45.7 °C against a 60 °C target with heat_pump_max_outlet_temp set to 50 °C; the next try waits a whole interval
++28 C 300 l outlet 50: commanded steps [0]..1 peak 46.3 shown=False notices={'dhw_legionella_unreachable_combi_direct_slab': 1} retry_h=168.0 due_in=144.8
+DHW anti-legionella cycle reached only 45.4 °C against a 60 °C target with heat_pump_max_outlet_temp set to 50 °C; the next try waits a whole interval
++28 C 500 l outlet 50: commanded steps [0]..1 peak 46.8 shown=False notices={'dhw_legionella_unreachable_combi_direct_slab': 1} retry_h=168.0 due_in=144.8
+DHW anti-legionella cycle reached only 50.5 °C against a 60 °C target; the completion was not confirmed
++28 C 400 l outlet 65: commanded steps [0, 1, 2]..15 peak 50.5 shown=False notices={'dhw_legionella_unreachable': 1} retry_h=168.0 due_in=148.2
