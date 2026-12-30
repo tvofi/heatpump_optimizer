@@ -1,4 +1,4 @@
-INCOMPLETE
+patch ready
 
 Patch for 820242c65bb0f6e8631a0d9b985768e3d2442776 (`git apply patch.diff`). Findings 2, 3 and 5 of `probe/pre-t-review-brc2-rest-820242c6` are repaired, with the text part of finding 9. The physics, `features*.py`, `guard_pins.py` and the claims are untouched.
 
@@ -154,6 +154,22 @@ python3 tests/plan_view.py | rc=0 | 4 s | plan reason codes, price provenance an
 node tests/setup_qa_render.mjs | rc=0 | 0 s | QA RENDERS WRITTEN
 node tests/md_tables.mjs | rc=0 | 0 s | RESULT doc_misrendered_lines=0 count
 python3 tests/doc_claims.py | rc=1 | 550 s | 1 of 493 checks FAILED
+python3 tests/entities.py | rc=1 | 1801 s | 3 of 3495 ENTITY CHECKS FAILED
 ```
 
-NOTES_HERE
+**The remaining reds are the head's own; the patch adds none.**
+
+- `entities.py`: 3 of 3495, the same checks as on the unpatched head.
+- `doc_claims.py`: 1 of 493, the comments in `valve_store.py`. The unpatched head had 4 of 491.
+- `structure.py`: `recorded_at` names a commit that is not on main, as on the head. Every budget holds.
+- `guard_pins.py`: 2 of 937, the same two as on the head. Run for comparison, not one of my files.
+
+**Notes on the runs.**
+
+- `tests/config_flow.py`, named in the job, is not in this tree. The option tests are in `tests/config_flow_steps.py`.
+- `setup_qa_render.mjs` needs `tests/plan_view.py` run first; without it, it stops on a missing file.
+- The mutant "the tap minimum is not in the comparison" shows 0 FAIL with rc 1: it stops the script at the older N3 assertion, before the first check.
+- A first set of mutants was thrown away, because two runs shared a folder. The list above is one clean run on the final tree.
+
+**Not run**: `features*.py`, `setup_outcomes.py` (it uses `generality_matrix.run_config_validators`, which changed), `stress`, `mutation`, `closure`, the typing ruler, and a live Home Assistant. That Home Assistant fills placeholders into an error text was taken from knowledge of its frontend, not seen here. The mutation ledger names lines of `config_flow.py` that have moved, so it has to be re-recorded with the rest.
+
