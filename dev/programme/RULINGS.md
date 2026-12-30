@@ -625,6 +625,9 @@ Text in parentheses before or after a quote says what it answers or binds.
   might still run until the new gate is built, but you verify all relevand
   checks were completed before merge. I still want round 13 to start as
   early as feasible, defferals allowed"
+- 2026-12-30, (Batch R + Combi is part of v12.0.0; the deferrals allowed the
+  same day do not cover it) "The big batch stays in round 12 so v12 earns
+  its version bump. It should land efficiently and optimally"
 
 ## Superseded, spent or expired
 
