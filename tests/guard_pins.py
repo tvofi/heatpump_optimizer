@@ -17953,9 +17953,16 @@ def _r12_safety_s0_pins() -> dict[str, bool]:
         kept_edited = coord.arbiter_inputs().state
         dt_util.freeze(fresh_t + timedelta(hours=48))
         kept_later = coord.arbiter_inputs().state
+        # A slot an earlier release stored as a list or a dict reads as unset and raises nowhere (D1-s2-05).
+        kept_slots = []
+        for slot in (C.CONF_BUFFER_TANK_TEMP_ENTITY, C.CONF_DHW_TEMP_ENTITY, C.CONF_INDOOR_TEMP_ENTITY, C.CONF_OUTDOOR_TEMP_ENTITY):
+            for stored in (["sensor.dhw"], {"entity": "sensor.dhw"}):
+                odd = coord_mod.HeatPumpOptimizerCoordinator(hass_live, FakeEntry(entry_id="s0_c39_slot", data={**cfg_live, slot: stored}))
+                odd._current_state = coord._current_state
+                kept_slots.append(odd.arbiter_inputs().state is not None)
     finally:
         dt_util.freeze(None)
-    kept_ok = (kept.dhw_temperature == 48.5 and kept_again is kept and kept_edited.slab_temperature == 23.0
+    kept_ok = (len(kept_slots) == 8 and all(kept_slots) and kept.dhw_temperature == 48.5 and kept_again is kept and kept_edited.slab_temperature == 23.0
                and kept_edited.dhw_temperature == 48.5 and kept_later.dhw_temperature == 45.0)
     # Layered store with two probes (buffer 22.0, dhw 48.5): each layer takes its own; an unavailable buffer probe leaves the cycle's 41.0.
     # A uniform store reads the top probe alone, and one probe alone reads for the hot water, as the cycle does (tank_memory.store_probes).
@@ -17972,6 +17979,15 @@ def _r12_safety_s0_pins() -> dict[str, bool]:
     coord_cb = coord_mod.HeatPumpOptimizerCoordinator(hass_cb, FakeEntry(entry_id="s0_c39_cb", data=cfg_cb))
     coord_cb._current_state = ThermalState(room_temperature=20.0, slab_temperature=21.0, outdoor_temperature=0.0,
                                            buffer_tank_temperature=41.0, dhw_temperature=41.0)
+    dt_util.freeze(fresh_t)
+    try:
+        cb_kept = coord_cb.arbiter_inputs().state
+        coord_cb._thermal_params.dhw_combi_tank_enabled = False
+        cb_parted = coord_cb.arbiter_inputs().state
+    finally:
+        coord_cb._thermal_params.dhw_combi_tank_enabled = True
+        dt_util.freeze(None)
+    cb_moved = cb_kept.dhw_temperature == 22.0 and cb_parted.dhw_temperature == 48.5  # the combi flag moves the kept state
     cb_both = coord_cb.arbiter_inputs()
     hass_cb.states._states["sensor.buf"] = FakeState("unavailable")
     cb_dhw_only = coord_cb.arbiter_inputs()
@@ -17991,7 +18007,7 @@ def _r12_safety_s0_pins() -> dict[str, bool]:
         and _cb_levels(**{C.CONF_COMBI_STORE: None}) == (48.5, 22.0)
     )
     c39_ok = (
-        kept_ok and live_inp.state is not None
+        kept_ok and cb_moved and live_inp.state is not None
         and abs(live_inp.state.dhw_temperature - 48.5) < 1e-6
         and abs(live_inp.state.buffer_tank_temperature - 41.0) < 1e-6
         and abs(live_inp.state.room_temperature - 21.4) < 1e-6
