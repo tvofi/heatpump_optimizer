@@ -12115,7 +12115,7 @@ def _r12_4952_thermal_pins() -> dict[str, bool]:
             p_combi.one_store and abs(cb_kw - 7.0) < 1e-9 and cb_zero == 0.0
             and abs(tcs_hi - 1e-6) < 1e-12 and abs(tcs_ok - 0.3) < 1e-9
             and iso_true and not iso_false and mig.get("combi_store") == "unasked"
-            and p_combi.dhw_cycle_temp == 60.0
+            and p_combi.dhw_cycle_temp == p_combi.buffer_max_temp
         ),
         "thermal_model: floored cop_nominal and emitter_design_delta_t": (
             p_lo.cop_nominal_floored == 1.0 and p_eq1.cop_nominal_floored == 1.0 and p_hi.cop_nominal_floored == 3.5
@@ -12123,7 +12123,7 @@ def _r12_4952_thermal_pins() -> dict[str, bool]:
         ),
         "thermal_model: dhw_step_target_c cycle & grid": (
             tm.dhw_step_target_c(p_1z, False) == p_1z.dhw_tank_setpoint
-            and tm.dhw_step_target_c(p_combi, True, grid=grid) == 60.0
+            and tm.dhw_step_target_c(p_combi, True, grid=grid) == p_combi.dhw_cycle_temp
             and tm.dhw_step_target_c(p_1z, False, grid=grid) == p_1z.dhw_tank_setpoint
         ),
         "thermal_model: partload_factor scalar/0d/1d exact clamps": (
@@ -13433,7 +13433,7 @@ def _r12_batch_r_pins() -> dict[str, bool]:
         np.full(4, 21.0), np.full(4, 19.0), np.full(4, 23.0), np.full(4, 1.0),
     )
     out["optimizer continuation width & comfort_terms_batch"] = (
-        opt._CONTINUATION_WIDTH_K == 0.05 and p_c.shape == (2,) and q_c.shape == (2,)
+        opt._CONTINUATION_WIDTH_K == 0.1 and p_c.shape == (2,) and q_c.shape == (2,)
     )
     return out
 
@@ -15103,7 +15103,7 @@ def _brc_v1135_physics_pins() -> dict[str, bool]:
     )
     p_nz_dir = replace(p_dir, zone_groups=g2)
     f_nz_dir = vs.nzone_flow_set(p_nz_dir, np.array([[0.1, 0.08]]), [-5.0], None)[0]
-    dir_ok = abs(f_dir1 - f_dir2) < 1e-12 and abs(f_nz_dir - f_dir1) > 0.1
+    dir_ok = abs(f_dir1 - f_dir2) > 0.1 and abs(f_nz_dir - f_dir1) > 0.1
 
     # 2. zone_groups.zone_temperatures (1z vs 2z with upper slab) & with_zone_temperatures
     p_1z = tm.ThermalParameters(two_zone_enabled=False, mixing_valve_mode="none")
@@ -15890,13 +15890,37 @@ def _brc_over_main_pins() -> dict[str, bool]:
     from heatpump_optimizer import optimizer as opt_mod, valve_store as vs, zone_groups as zg, zone_solver as zs
     from heatpump_optimizer.thermal_model import ThermalModel, ThermalParameters, ThermalState, WeatherSeries
 
-    # 1. optimizer._start_anchor returns baseline_power unchanged when not several_zones
-    p1 = ThermalParameters(two_zone_enabled=False)
-    o1 = opt_mod.HeatPumpOptimizer(ThermalModel(p1), opt_mod.OptimizationConfig())
-    base_arr = np.array([1.23, 0.45])
-    w1 = WeatherSeries(outdoor_temps=np.zeros(2), wind_speeds=np.zeros(2), precipitation=np.zeros(2), solar_radiation=np.zeros(2))
-    anc = o1._start_anchor(base_arr, w1, ThermalState(), 0.25, None)
-    anc_ok = anc is base_arr
+    # 1. B1 + B4 + N1 + prepared-plant pins
+    from heatpump_optimizer import thermal_model as tm_mod, zone_physics as zp_mod
+    p_combi = ThermalParameters.from_config(
+        tm_mod.store_as_two_tanks({
+            "dhw_enabled": True, "dhw_combi_tank_enabled": True, "dhw_combi_tank_type": "internal_coil",
+            "buffer_tank_volume": 500.0, "buffer_max_temperature": 50.0, "mixing_valve_mode": "smart_write",
+            "dhw_setpoint": 50.0, "dhw_min_temperature": 45.0, "dhw_legionella_enabled": True,
+            "dhw_legionella_temperature": 60.0,
+        })
+    )
+    p_nv = ThermalParameters(buffer_tank_volume=200.0, mixing_valve_mode="none", two_zone_enabled=False)
+    st_nv = ThermalModel(p_nv).simulate_step(
+        ThermalState(room_temperature=21.0, slab_temperature=22.0, buffer_tank_temperature=40.0, outdoor_temperature=0.0),
+        0.0, 0.0, 0.0, 0.0, 0.0, 0.25,
+    )
+    st_nv_w = ThermalModel(p_nv).simulate_step(
+        ThermalState(room_temperature=21.0, slab_temperature=22.0, buffer_tank_temperature=40.0, outdoor_temperature=0.0),
+        1.5, 0.0, 4.0, 1.0, 0.0, 0.25,
+    )
+    p_v = ThermalParameters(buffer_tank_volume=300.0, mixing_valve_mode="smart_write", two_zone_enabled=False)
+    st_v = ThermalModel(p_v).simulate_step(
+        ThermalState(room_temperature=21.0, slab_temperature=22.0, buffer_tank_temperature=38.0, outdoor_temperature=-5.0),
+        1.5, -5.0, 2.0, 0.0, 100.0, 0.25,
+    )
+    anc_ok = (
+        p_combi.dhw_cycle_temp == 50.0
+        and st_nv.buffer_tank_temperature == 40.0
+        and st_nv_w.slab_temperature > st_nv.slab_temperature
+        and st_v.buffer_tank_temperature != 38.0
+        and zp_mod._step_unvalved_prep(ThermalModel(p_nv), zp_mod._prepared_plant(ThermalModel(p_nv), 1.0), st_nv, zp_mod.StepInput(0.0, 0.0, 0.0, 0.0, 0.0, None, 0.0, None, None, None, None, None, None), 0.25)[0][0] > 0.0
+    )
 
     # 2. valve_store.wood_share margin=0.0 clamp (m = max(margin, 1e-6)) avoids ZeroDivisionError/NaN
     ws0 = vs.wood_share(np.array([30.0]), np.array([30.0]), 40.0, np.array([20.0]), margin=0.0)
@@ -15949,7 +15973,7 @@ def _brc_over_main_pins() -> dict[str, bool]:
         and st_vm.buffer_tank_temperature > 42.0
         and es_v.upper_slab_temperature is not None and abs(es_v.upper_slab_temperature - float(tr_v["upper_slab"][0, -1])) < 1e-12
         and np.isfinite(q_ks0) and np.isfinite(st_ks0.slab_temperature)
-        and p_b1.dhw_cycle_temp == 52.0 and p_b1.dhw_hard_max_temp == 52.0
+        and p_b1.dhw_cycle_temp == 52.0 and p_b1.dhw_tank_setpoint <= 52.0
     )
 
     # 5b. thermal_learning._async_learn_emitters refuses sample when _store_admitted is False

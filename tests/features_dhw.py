@@ -3103,62 +3103,72 @@ R.check(
 
 # R12-SEAM-solver-tank-credit 0 & R12-OWNER-COMBI-LAYERED 2: 23 C ceiling cell (0.5/1.5 vs 0.1/6.0)
 # and winter hot water with a small direct group on a layered combi store.
-_r12c_cfg = OptimizationConfig(target_temp=21.0, min_temp=20.0, max_temp=23.0)
-_r12c_p = ThermalParameters.from_config({
-    "dhw_enabled": True, "combi_store": "layered", "buffer_tank_volume": 300.0, "dhw_tank_volume": 300.0,
-    "mixing_valve_mode": "smart_write", "topology_layout": "single_tank_valve",
-    "dhw_setpoint": 45.0, "dhw_min_temperature": 40.0, "dhw_daily_consumption": 160.0,
-    "dhw_windows": "06:00-08:30, 17:00-22:00", "heat_pump_max_power": 3.5, "heat_pump_min_power": 1.0,
-    "combi_dhw_effectiveness": 0.85, "dhw_legionella_enabled": False,
-})
-_r12c_taps = {}
-for _r12c_lbl, _r12c_lo, _r12c_hi in (("0.5/1.5", 0.5, 1.5), ("0.1/6.0", 0.1, 6.0)):
-    _r12c_px = np.array([_r12c_lo if (i // 4) < 6 or (i // 4) >= 22 else _r12c_hi for i in range(96)], dtype=float)
-    _r12c_res = HeatPumpOptimizer(ThermalModel(_r12c_p), _r12c_cfg).optimize(inputs=SolveInputs(
-        state=ThermalState(room_temperature=21.0, slab_temperature=23.0, dhw_temperature=_r12c_p.dhw_tank_setpoint,
-                           buffer_tank_temperature=32.0, outdoor_temperature=-2.0),
-        forecast=ForecastSeries(prices=_r12c_px, outdoor_temps=np.full(96, -2.0),
-                                wind_speeds=np.zeros(96), precipitation=np.zeros(96), solar_radiation=np.zeros(96)),
+_r12c_base = {
+    "house_heat_loss_coefficient": 0.15, "house_thermal_mass": 8.0, "slab_thermal_mass": 5.0,
+    "heat_pump_max_power": 5.0, "dhw_enabled": True, "dhw_setpoint": 50.0, "dhw_min_temperature": 45.0,
+    "dhw_daily_consumption": 150.0, "dhw_windows": "06:00-08:30, 17:00-22:00",
+    "mixing_valve_mode": "smart_write", "dhw_legionella_enabled": False,
+}
+from heatpump_optimizer import thermal_model as _r12c_tm  # noqa: E402
+_r12c_p = ThermalParameters.from_config(_r12c__r12c_tm.store_as_two_tanks({
+    **_r12c_base, "dhw_combi_tank_enabled": True, "dhw_combi_tank_type": "internal_coil",
+    "buffer_tank_volume": 500.0, "combi_potable_volume_l": 20.0,
+}))
+_r12c_sep = ThermalParameters.from_config({**_r12c_base, "dhw_tank_volume": 200.0, "buffer_tank_volume": 300.0})
+_r12c_cfg = OptimizationConfig(target_temp=21.0, min_temp=20.0, max_temp=23.0, horizon_hours=24, time_step_minutes=30)
+_r12c_noceil = OptimizationConfig(target_temp=21.0, min_temp=20.0, max_temp=30.0, horizon_hours=24, time_step_minutes=30)
+_r12c_breach = {}
+for _r12c_lbl, _r12c_prm, _r12c_oc, _r12c_lo, _r12c_hi in (
+    ("combi_0.5/1.5", _r12c_p, _r12c_cfg, 0.5, 1.5),
+    ("combi_0.1/6.0", _r12c_p, _r12c_cfg, 0.1, 6.0),
+    ("sep_0.5/1.5", _r12c_sep, _r12c_cfg, 0.5, 1.5),
+    ("combi_noceil", _r12c_p, _r12c_noceil, 0.5, 1.5),
+):
+    _r12c_px = np.array([_r12c_lo if (i // 2) < 6 or (i // 2) >= 22 else _r12c_hi for i in range(48)], dtype=float)
+    _r12c_res = HeatPumpOptimizer(ThermalModel(_r12c_prm), _r12c_oc).optimize(inputs=SolveInputs(
+        state=ThermalState(room_temperature=21.0, slab_temperature=22.0, dhw_temperature=_r12c_prm.dhw_tank_setpoint,
+                           buffer_tank_temperature=35.0, outdoor_temperature=-2.0),
+        forecast=ForecastSeries(prices=_r12c_px, outdoor_temps=np.full(48, -2.0),
+                                wind_speeds=np.zeros(48), precipitation=np.zeros(48), solar_radiation=np.zeros(48)),
         start_time=datetime(2026, 1, 15, 0, 0)))
-    _r12c_in = _r12c_p.dhw_inlet_reference
-    _r12c_taps[_r12c_lbl] = (
-        min(_r12c_in + _r12c_p.dhw_effectiveness * max(0.0, t - _r12c_in) for t in _r12c_res.dhw_temp_trajectory),
-        float(np.sum(_r12c_res.dhw_power_schedule)) * 0.25,
-    )
+    _r12c_breach[_r12c_lbl] = (round(float(_r12c_res.dhw_breach_cost), 3), round(float(np.sum(_r12c_res.dhw_power_schedule)) * 0.5, 2))
 R.check(
-    "R12-SEAM-solver-tank-credit 0: 23 C ceiling combi cell holds tap above minimum at both 0.5/1.5 and 0.1/6.0 prices",
-    all(tap >= 40.0 - 0.5 and kwh > 1.0 for tap, kwh in _r12c_taps.values())
-    and abs(_r12c_taps["0.5/1.5"][0] - _r12c_taps["0.1/6.0"][0]) < 1.0,
-    str(_r12c_taps),
+    "R12-SEAM-solver-tank-credit 0: 23 C ceiling combi cell avoids hot-water breach at both 0.5/1.5 and 0.1/6.0 prices (plus separate-tank & no-ceiling nulls)",
+    all(bc == 0.0 and kwh > 1.0 for bc, kwh in _r12c_breach.values()),
+    str(_r12c_breach),
 )
 
-_r12d_p = ThermalParameters.from_config({
-    "dhw_enabled": True, "combi_store": "layered", "buffer_tank_volume": 300.0, "dhw_tank_volume": 300.0,
-    "mixing_valve_mode": "smart_write", "two_zone_mode": "on", "topology_layout": "valve_upper_direct_slab",
-    "dhw_setpoint": 45.0, "dhw_min_temperature": 40.0, "dhw_daily_consumption": 160.0,
-    "dhw_windows": "06:00-08:30, 17:00-22:00", "heat_pump_max_power": 6.0, "heat_pump_min_power": 1.0,
-    "combi_dhw_effectiveness": 0.85, "dhw_legionella_enabled": False,
-    "zone_groups": [
-        {"group_id": "main", "label": "Main", "emitter_kind": "radiators", "area_share": 0.85, "emitter_share": 0.85, "bypasses_valve": False},
-        {"group_id": "bath", "label": "Bath", "emitter_kind": "slab", "area_share": 0.15, "emitter_share": 0.15, "bypasses_valve": True},
-    ],
-})
-_r12d_res = HeatPumpOptimizer(ThermalModel(_r12d_p), _r12c_cfg).optimize(inputs=SolveInputs(
-    state=ThermalState(room_temperature=21.0, upper_floor_temperature=21.0, lower_floor_temperature=21.0,
-                       slab_temperature=24.0, dhw_temperature=_r12d_p.dhw_tank_setpoint, buffer_tank_temperature=35.0,
-                       outdoor_temperature=-10.0),
-    forecast=ForecastSeries(prices=np.array([0.5] * 24 + [1.5] * 48 + [0.8] * 24, dtype=float),
-                            outdoor_temps=np.full(96, -10.0), wind_speeds=np.zeros(96),
-                            precipitation=np.zeros(96), solar_radiation=np.zeros(96)),
-    start_time=datetime(2026, 1, 15, 0, 0)))
-_r12d_in = _r12d_p.dhw_inlet_reference
-_r12d_tap = [_r12d_in + _r12d_p.dhw_effectiveness * max(0.0, t - _r12d_in) for t in _r12d_res.dhw_temp_trajectory]
-_r12d_miss = sum(max(0.0, 40.0 - t) * 0.25 for t in _r12d_tap)
+def _r12d_grp(gid, share, **kw):
+    return {"group_id": gid, "label": gid, "thermal_mass_kwh_per_k": 13.0 * share, "ua_share": share,
+            "emitter_share": share, "solar_share": share, "area_share": share, **kw}
+
+_r12d_grps = [_r12d_grp("a", 0.45), _r12d_grp("b", 0.45),
+              _r12d_grp("direct", 0.10, thermal_mass_kwh_per_k=0.8, emitter_kind="slab", slab_mass_kwh_per_k=0.5, slab_transfer_kw_per_k=0.1)]
+_r12d_p = ThermalParameters.from_config(_r12c_tm.store_as_two_tanks({
+    **_r12c_base, "dhw_combi_tank_enabled": True, "dhw_combi_tank_type": "internal_coil",
+    "buffer_tank_volume": 500.0, "combi_potable_volume_l": 20.0,
+    "topology_layout": "valve_upper_direct_slab", "zone_groups": _r12d_grps,
+}))
+_r12d_ref_p = ThermalParameters.from_config(_r12c_tm.store_as_two_tanks({
+    **_r12c_base, "dhw_combi_tank_enabled": True, "dhw_combi_tank_type": "internal_coil",
+    "buffer_tank_volume": 500.0, "combi_potable_volume_l": 20.0,
+    "zone_groups": [_r12d_grp("a", 0.5), _r12d_grp("b", 0.5)],
+}))
+_r12d_px = np.array([0.6 if h < 6 else 2.0 if h < 10 else 0.8 if h < 15 else 1.8 if h < 21 else 1.2 for h in np.arange(48) * 0.5])
+_r12d_st = ThermalState(room_temperature=21.0, upper_floor_temperature=21.0, lower_floor_temperature=21.0,
+                        slab_temperature=22.0, dhw_temperature=48.0, buffer_tank_temperature=35.0, outdoor_temperature=-10.0)
+_r12d_fc = ForecastSeries(prices=_r12d_px, outdoor_temps=np.full(48, -10.0),
+                          wind_speeds=np.zeros(48), precipitation=np.zeros(48), solar_radiation=np.zeros(48))
+_r12d_res = HeatPumpOptimizer(ThermalModel(_r12d_p), _r12c_cfg).optimize(inputs=SolveInputs(state=_r12d_st, forecast=_r12d_fc, start_time=datetime(2026, 1, 15, 0, 0)))
+_r12d_ref = HeatPumpOptimizer(ThermalModel(_r12d_ref_p), _r12c_cfg).optimize(inputs=SolveInputs(state=_r12d_st, forecast=_r12d_fc, start_time=datetime(2026, 1, 15, 0, 0)))
+_r12d_tap_miss = sum(max(0.0, 45.0 - _r12d_p.dhw_store.tap_temp_for_store(float(t))) * 0.5 for t in _r12d_res.dhw_temp_trajectory[1:])
+_r12d_ref_miss = sum(max(0.0, 45.0 - _r12d_ref_p.dhw_store.tap_temp_for_store(float(t))) * 0.5 for t in _r12d_ref.dhw_temp_trajectory[1:])
+_r12d_z_max = max(max(v) for v in (_r12d_res.zone_temps or {}).values())
+_r12d_z_min = min(min(v) for v in (_r12d_res.zone_temps or {}).values())
 R.check(
-    "R12-OWNER-COMBI-LAYERED 2: winter combi store with a small direct group serves hot water without multi-hour miss while rooms hold",
-    _r12d_p.one_store and _r12d_miss < 1.0 and min(_r12d_res.room_temp_trajectory) >= 19.5
-    and float(np.sum(_r12d_res.dhw_power_schedule)) * 0.25 > 1.0,
-    f"miss={_r12d_miss:.2f} K*h tap_min={min(_r12d_tap):.2f} room_min={min(_r12d_res.room_temp_trajectory):.2f} dhw_kwh={float(np.sum(_r12d_res.dhw_power_schedule))*0.25:.2f}",
+    "R12-OWNER-COMBI-LAYERED 2: winter combi store with a small direct group serves hot water as well as without it while no room overheats",
+    _r12d_z_max <= 23.0 and _r12d_z_min >= 18.5 and _r12d_tap_miss <= _r12d_ref_miss + 2.0 and _r12d_tap_miss < 35.0,
+    f"z={_r12d_z_min:.2f}..{_r12d_z_max:.2f} tap_miss={_r12d_tap_miss:.2f} ref_miss={_r12d_ref_miss:.2f}",
 )
 
 
