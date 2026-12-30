@@ -1,0 +1,47 @@
+21 | extra minimal + pump outlet 55 C, combi, pins | tally WORSE | coil
+22 | extra minimal + pump outlet 55 C, combi, away | coil
+23 | extra minimal + pump outlet 55 C, combi, quiet hours | coil
+24 | extra minimal + pump outlet 55 C, combi, grid fee | coil
+25 | extra minimal + pump outlet 55 C, combi, learned leaky, pump worse | tally WORSE | coil
+26 | extra minimal + pump outlet 55 C, combi, learned tight, pump better | coil
+27 | extra minimal + pump outlet 55 C, combi, start price | coil
+28 | extra minimal + pump outlet 55 C, combi, power tariff | coil
+29 | extra minimal + pump outlet 55 C, combi, own solar | coil
+30 | extra minimal + pump outlet 55 C, combi, two days | coil
+37 | extra minimal + emitters radiators/floor, start price | compare WORSE
+51 | extra two tank, pins | compare WORSE
+55 | extra two tank, learned leaky, pump worse | compare WORSE
+56 | extra two tank, learned tight, pump better | compare WORSE
+57 | extra two tank, start price | compare WORSE
+59 | extra two tank, own solar | compare WORSE
+61 | extra two tank + wood coil, pins | compare WORSE
+63 | extra two tank + wood coil, quiet hours | tally WORSE
+64 | extra two tank + wood coil, grid fee | compare WORSE
+65 | extra two tank + wood coil, learned leaky, pump worse | tally WORSE
+66 | extra two tank + wood coil, learned tight, pump better | compare WORSE
+67 | extra two tank + wood coil, start price | tally WORSE
+68 | extra two tank + wood coil, power tariff | compare WORSE
+69 | extra two tank + wood coil, own solar | compare WORSE
+72 | extra two tank + tanks 3000/3000/1500 L, away | compare WORSE
+73 | extra two tank + tanks 3000/3000/1500 L, quiet hours | compare WORSE
+74 | extra two tank + tanks 3000/3000/1500 L, grid fee | compare WORSE
+75 | extra two tank + tanks 3000/3000/1500 L, learned leaky, pump worse | compare WORSE
+76 | extra two tank + tanks 3000/3000/1500 L, learned tight, pump better | compare WORSE
+77 | extra two tank + tanks 3000/3000/1500 L, start price | compare WORSE
+78 | extra two tank + tanks 3000/3000/1500 L, power tariff | compare WORSE
+82 | extra two tank + valve smart_write, away | compare WORSE
+83 | extra two tank + valve smart_write, quiet hours | tally WORSE
+84 | extra two tank + valve smart_write, grid fee | compare WORSE
+86 | extra two tank + valve smart_write, learned tight, pump better | compare WORSE
+87 | extra two tank + valve smart_write, start price | compare WORSE
+88 | extra two tank + valve smart_write, power tariff | compare WORSE
+111 | extra valve_upper_direct_slab/zones=True/wood=False/dhw=combi internal_coil/buffer=large/valve=True, pins | compare WORSE | coil
+112 | extra valve_upper_direct_slab/zones=True/wood=False/dhw=combi internal_coil/buffer=large/valve=True, away | compare WORSE | coil
+113 | extra valve_upper_direct_slab/zones=True/wood=False/dhw=combi internal_coil/buffer=large/valve=True, quiet hours | compare WORSE | coil
+114 | extra valve_upper_direct_slab/zones=True/wood=False/dhw=combi internal_coil/buffer=large/valve=True, grid fee | compare WORSE | coil
+115 | extra valve_upper_direct_slab/zones=True/wood=False/dhw=combi internal_coil/buffer=large/valve=True, learned leaky, pump worse | compare WORSE | coil
+116 | extra valve_upper_direct_slab/zones=True/wood=False/dhw=combi internal_coil/buffer=large/valve=True, learned tight, pump better | compare WORSE | coil
+117 | extra valve_upper_direct_slab/zones=True/wood=False/dhw=combi internal_coil/buffer=large/valve=True, start price | compare WORSE | coil
+118 | extra valve_upper_direct_slab/zones=True/wood=False/dhw=combi internal_coil/buffer=large/valve=True, power tariff | compare WORSE | coil
+119 | extra valve_upper_direct_slab/zones=True/wood=False/dhw=combi internal_coil/buffer=large/valve=True, own solar | compare WORSE | coil
+120 | extra valve_upper_direct_slab/zones=True/wood=False/dhw=combi internal_coil/buffer=large/valve=True, two days | compare WORSE | coil
