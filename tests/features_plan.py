@@ -38,7 +38,7 @@ from types import SimpleNamespace
 import numpy as np
 from homeassistant.util import dt as _sa_dt
 
-from harness import EndedTask, with_learners, learners_of, LEARNERS_CODE, FakeEntry as _DsFakeEntry, FakeHass, FakeState, Results, UTC, with_rows
+from harness import SEPARATE_TANK, EndedTask, with_learners, learners_of, LEARNERS_CODE, FakeEntry as _DsFakeEntry, FakeHass, FakeState, Results, UTC, with_rows
 from plants import _run_supply  # noqa: E402
 from profiles import house as _un_house, prices as _un_prices, solve_inputs, weather as _un_weather
 
@@ -330,7 +330,7 @@ class _DsArb:
             dhw_power_schedule=[1.0, 0.0], optimal_setpoints=[21.0, 21.0])
         self.params = SimpleNamespace(
             dhw_setpoint=48.0, dhw_tank_setpoint=48.0, dhw_max_temp=60.0, dhw_cycle_temp=None, min_electrical_power=1.0,
-            max_electrical_power=5.0)
+            max_electrical_power=5.0, **SEPARATE_TANK)
         # A FakeEntry, weak-referenceable as a real entry is: off_restore keys its record on it.
         self.entry = _DsFakeEntry(entry_id=entry_id or f"ds{id(self)}")
         self.passes = 0
@@ -11113,8 +11113,11 @@ def _cbs_full_breach(res, opt):
 _cbs_cells = [(c, px, None) for px in ((0.1, 6.0), (0.5, 1.5)) for c in (21.2, 21.3, 23.0)] + [(23.0, (0.5, 1.5), 55.0), (23.0, (0.1, 6.0), 55.0)]
 _cbs_got = [_cbs_solve(*cell) for cell in _cbs_cells]
 _cbs_cmp = [(res.dhw_breach_cost, _cbs_full_breach(res, opt), _cbs_miss_and_tap(res, opt)) for res, opt in _cbs_got]
-R.check("a combi store's priced miss is no more than that of the same store charged at full power in every step and keeps tap >= dhw_min at the need",
-        all(got <= full + 1e-6 and mt[1] >= mt[2] for got, full, mt in _cbs_cmp),
+# Without an outlet limit a plan that misses nothing exists in all six cells (5 kW for the five steps before the need is one), so nothing else
+# may ship. Under 55 C none does: the step of the need loses 0.084 K beside the draw from the coldest store, and full power leaves 0.105 K.
+R.check("a combi store misses no hot water in the six cells without an outlet limit; under 55 C, where every plan misses, no more than the same store "
+        "at full power in every step, and the tap stays >= dhw_min",
+        all((got == 0.0 if cell[2] is None else 0.0 < got <= full + 1e-6) and mt[1] >= mt[2] for cell, (got, full, mt) in zip(_cbs_cells, _cbs_cmp)),
         repr([(c, round(got, 2), round(full, 2), round(mt[1], 2)) for c, (got, full, mt) in zip(_cbs_cells, _cbs_cmp)]))
 
 
