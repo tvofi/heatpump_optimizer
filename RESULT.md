@@ -84,8 +84,8 @@ I first wrote a new step inside the floor repair and dropped it: it cured the ce
 | script | rc | last line | against the head |
 |---|---|---|---|
 | features_dhw (final patch) | 0 | ALL 208 FEATURE CHECKS (DHW SEAM) PASSED | green |
-| physics_metamorphic | 0 | in log | green |
-| backtest | 0 | in log | green |
+| physics_metamorphic | 0 | ALL 38 PHYSICS METAMORPHIC ORACLES PASSED | green |
+| backtest | 0 | ALL 25 BACKTEST CHECKS PASSED | green |
 | features_model | 1 | 1 of 1186 FAILED | same single check |
 | features_plan | 1 | 10 of 689 FAILED | same ten checks |
 | optimality | 1 | 2 of 116 FAILED | head rc 0 on this box: **two new** |
