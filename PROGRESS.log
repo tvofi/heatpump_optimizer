@@ -3,3 +3,4 @@
 1798633228 CKPT tree checked out, baselines running, mapping old to new snapshot 9d8ed59a83f8
 1798633242 HB waits for done-base
 1798633310 HB waits for done-base
+1798633574 CKPT guard_pins: ten batch-E pin functions found unplugged from main; writing repairs snapshot 652dd26b78c6
