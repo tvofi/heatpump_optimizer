@@ -958,6 +958,13 @@ class ThermalParameters:
         return min(want, *(c for c in (self.buffer_max_temp, self.pump_max_outlet_c) if c is not None))
 
     @property
+    def combi_heat_stop_c(self) -> float | None:
+        """Space-heating water ceiling on a combi store, °C: its maximum capped by the pump's outlet, or ``None`` off combi."""
+        if not self.one_store:
+            return None
+        return float(self.buffer_max_temp) if self.pump_max_outlet_c is None else min(float(self.buffer_max_temp), float(self.pump_max_outlet_c))
+
+    @property
     def dhw_tank_setpoint(self) -> float:
         """The set-point as the tank's own: raised where the tap minimum needs it, within the store's and the pump's limits."""
         if not self.one_store:

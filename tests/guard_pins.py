@@ -16129,6 +16129,9 @@ def _r12_brc_engine_fix_pins() -> dict[str, bool]:
                 written = pa._flow_target(inp, duty, now, boosted=boosted)
                 if written is None or written > bound + 1e-6:
                     c33_ok = False
+            _fb_lo, _fb_hi = pa._feedback_bounds(pa.FeedbackRun(now, 40.0, 0), inp, 40.0)
+            if _fb_hi > bound + 1e-6:
+                c33_ok = False
     hass_sep = FakeHass({
         "number.flow": FakeState("35.0", attributes={"min": 20.0, "max": 65.0, "step": 0.5, "unit_of_measurement": "°C"}),
         "sensor.supply": FakeState("35.0", attributes={"unit_of_measurement": "°C"}),

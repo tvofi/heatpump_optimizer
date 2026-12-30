@@ -814,12 +814,8 @@ def _flow_target(
 
 def _combi_heat_stop_c(inp: ArbiterInputs) -> float | None:
     """Space-heating water ceiling for a combi store limited by its own maximum (R12-CLASS-CLOSE-PRODUCT[33])."""
-    if not inp.params.one_store:
-        return None
-    limit = float(inp.params.buffer_max_temp)
-    if inp.params.pump_max_outlet_c is not None:
-        limit = min(limit, float(inp.params.pump_max_outlet_c))
-    return _as_target(inp.config, limit)
+    stop = inp.params.combi_heat_stop_c
+    return None if stop is None else _as_target(inp.config, stop)
 
 
 class MapInputs(NamedTuple):
@@ -954,6 +950,8 @@ def _feedback_bounds(rec: FeedbackRun, inp: ArbiterInputs, level: float) -> tupl
     clear, lowest = _heating_floor_c(inp)
     lo = max(v for v in (level - FEEDBACK_DOWN_K, rec.cut_lo_c, clear, _setpoint_limits_c(inp)[0]) if v is not None)
     highs = [_heat_ceiling_c(inp.config)]
+    if (stop_c := _combi_heat_stop_c(inp)) is not None:
+        highs.append(stop_c)
     highs += [v for v in (rec.cut_hi_c, _space_limit_c(inp)) if v is not None and v >= lowest]
     return lo, min(highs)
 
