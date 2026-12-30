@@ -1,27 +1,91 @@
-checks 50 of which with a value today 48 only new ['commands', 'refused']
-texts 213 bytes 6368 new evidence used by {'3': 3, '1': 2, '6': 1, '5': 2, '4': 1, '2': 2}
-judged 35 shown only 15
-per symptom {'A': 30, 'B': 22, 'C': 8, 'D': 20, 'E': 20, 'F': 21, 'G': 13, 'H': 4, 'I': 8, 'J': 12}
-ok: every value read exists []
-
-=== Stress and economics ===
-reference_solve: wall median of 5=27.40 ms (min=27.08 max=27.69); cpu median=27.41 ms; pi_ms=137.01
-solve: async_run_optimization returned None; optimization_status='optimal'; space slots=4 dhw slots=4; data keys=182
-rows=50 D: reads=85 non-None=60 text chars=13908 searched private values=0
-(a) rows: D reads + format_map: median=0.3306 p95=0.4356 max=0.5064 ms | pi_ms median=1.6528 p95=2.1781 max=2.5320 | ref_units median=0.012063 p95=0.015897
-(b) pump_duty: median=0.0720 p95=0.1170 max=0.1978 ms | pi_ms median=0.3599 p95=0.5852 max=0.9892 | ref_units median=0.002627 p95=0.004271
-(b) early_cutoff: median=0.0013 p95=0.0017 max=0.1358 ms | pi_ms median=0.0065 p95=0.0086 max=0.6791 | ref_units median=0.000047 p95=0.000063
-(b) fault_hold: median=0.0008 p95=0.0010 max=0.0015 ms | pi_ms median=0.0039 p95=0.0050 max=0.0076 | ref_units median=0.000028 p95=0.000037
-(b) frost_hold: median=0.0648 p95=0.1069 max=0.1569 ms | pi_ms median=0.3238 p95=0.5345 max=0.7845 | ref_units median=0.002363 p95=0.003901
-(b) swap_passes: median=0.0006 p95=0.0011 max=0.0312 ms | pi_ms median=0.0032 p95=0.0053 max=0.1558 | ref_units median=0.000023 p95=0.000039
-(b) draw_range: median=0.0902 p95=0.1409 max=0.1867 ms | pi_ms median=0.4508 p95=0.7046 max=0.9333 | ref_units median=0.003290 p95=0.005142
-(b) cop_learner: median=0.0041 p95=0.0054 max=0.0337 ms | pi_ms median=0.0204 p95=0.0272 max=0.1685 | ref_units median=0.000149 p95=0.000198
-(b) emitters: median=0.0916 p95=0.1495 max=0.1987 ms | pi_ms median=0.4581 p95=0.7475 max=0.9935 | ref_units median=0.003343 p95=0.005456
-(b) fault_log [returns None]: median=0.0004 p95=0.0005 max=0.0008 ms | pi_ms median=0.0018 p95=0.0025 max=0.0042 | ref_units median=0.000013 p95=0.000019
-(b) external_heat_block_ignore: median=0.0006 p95=0.0007 max=0.0012 ms | pi_ms median=0.0032 p95=0.0037 max=0.0062 | ref_units median=0.000023 p95=0.000027
-(b) diagnostics_state: median=0.0590 p95=0.0930 max=0.1402 ms | pi_ms median=0.2948 p95=0.4648 max=0.7009 | ref_units median=0.002152 p95=0.003393
-(b) all 11 views in one call: median=0.3390 p95=0.5225 max=0.6265 ms | pi_ms median=1.6950 p95=2.6126 max=3.1326 | ref_units median=0.012371 p95=0.019068
-(c) redacted(joined text): median=0.1497 p95=0.1917 max=0.2178 ms | pi_ms median=0.7487 p95=0.9584 max=1.0892 | ref_units median=0.005465 p95=0.006995
-(d) coord.data json chars=40157
-(d) control: json.dumps(data) + deepcopy(data): median=0.7205 p95=0.8108 max=1.2258 ms | pi_ms median=3.6025 p95=4.0542 max=6.1288 | ref_units median=0.026293 p95=0.029590
-F: names in rows.py not timed (not a coordinator-only view in diagnostics._VIEWS): diagnosis.attribute, frontend.async_register_frontend, heat_curve.diagnostics, issues.set_issue, plan_breach.breach_of, pump_arbiter.duty_mode, pump_slots.entities, quick_setup.stored_answers, quiet_windows.inside_silent, quiet_windows.next_gchv_window, setup_check.review, setup_history.async_repairs
+ok   28 rows, 11 symptoms, each id once
+ok   every part has a text: 149 texts, missing: []
+ok   the table names a result for every text: []
+ok   goldens: every row answers: []
+ok   goldens: no row is Fine: []
+ok   solved houses: every row answers: []
+     radiators_no_tank    Look here: run_pump.plans_only
+     separate_tank        Look here: run_pump.plans_only
+     combi_layered        Look here: run_pump.plans_only
+     combi_uniform        Look here: run_pump.plans_only
+     combi_tank_in_tank   Look here: run_pump.plans_only
+     combi_unasked        Look here: run_pump.plans_only
+     two_zones            Look here: run_pump.plans_only
+     wood_boiler          Look here: run_pump.plans_only
+     onoff_switch         Look here: none
+     duty_control         Look here: none
+     mode_pump            Look here: run_pump.plans_only
+     mode_dhw_only        Look here: pump.space_blocked, run_pump.plans_only
+     peak_fee             Look here: run_pump.plans_only
+     peak_fee_meter       Look here: run_pump.plans_only
+     pv_house             Look here: run_pump.plans_only
+     price_sensor         Look here: run_pump.plans_only
+     mixing_valve         Look here: run_pump.plans_only
+     no_optional_sensor   Look here: run_pump.plans_only
+ok   solved houses: no false alarm: []
+ok   a Fine without its proof is no Fine: 3270 removals, 24 kinds of Fine, still Fine: []
+ok   every Fine the code can write was tried: 22 written, never seen: []
+ok   silent houses: only the program's own state is Fine: ['plan.made', 'your_choice.no_away', 'your_choice.no_own_plan', 'your_choice.no_test', 'your_choice.none_asked']
+ok   silent houses and goldens: a kept, planned or start temperature is never shown as read: []
+ok   #4438 too cold after an absence (program): no Fine: plan_cold Shown, rooms Look here
+ok   #4242 no hot water, the pump did not deliver: obeyed.missed is Shown
+ok   #3849 runs at a high price, stops cost nothing: starts.switch_free is Shown
+ok   #3849 case 4 does not start: obeyed.missed is Shown
+ok   #4239 higher bill, plan only: run_pump.plans_only is Look here
+ok   #4456 nothing after a restart (program): no Fine: your_choice Shown, refused Shown
+ok   a warm summer day is no alarm
+ok   a tank cooling between two windows is no alarm
+ok   a pump on hot water only is right for D, and the cause for A
+ok   pump control off with a power switch: the program does run the pump
+ok   frost hold: the cause for G, not for F
+ok   frost_hold.gate without a reading, asked for OFF: a running pump is left on, a stopped one is switched on: [None, True]
+ok   a peak fee before the first peak claims no free power
+ok   every payload key read is in payload.py or a solved payload: 63 keys, unknown: []
+ok   every notice a row stands for exists
+ok   where the program says the floor is kept, the lowest point shown agrees: {'mode_dhw_only': (17.15, 17.0)}
+ok   a cool night above the night's own floor is no alarm, under it is one: 16.5 at night, 17.0 in the settings
+ok   report: seven planted private values, none printed: []
+ok   report: the same text whether or not the house is empty
+     parts never in the report: [('your_choice', 'no_away')]
+results for symptom A over the solved houses: {'Look here': 17, 'Fine': 131, 'Shown': 160, 'Not in this house': 164, 'Cannot tell': 32}
+run and report, 200 times: median 0.126 ms, 95th percentile 0.155 ms
+rows per symptom: {'A': 16, 'B': 15, 'C': 6, 'D': 13, 'E': 17, 'F': 14, 'G': 11, 'H': 3, 'I': 5, 'J': 8, 'K': 14}
+report of duty_control, symptom F:
+Fine              Does the program run the pump [run_pump.commands] path=power_switch
+Fine              Does the program run the pump [run_pump.commands] path=pump_control
+Fine              The plan: age, success, length [plan.made] age=0
+Fine              Electricity prices [prices.known] hours=24
+Fine              Weather and sun forecast [forecast.reaches] hours=48
+Fine              Sensors the program reads [sensors.seen] n=3
+Shown             Reason for heating now, or not [why_heat.heat] reason=cheap_price
+Shown             Reason and next heating of the water [why_water.water] reason=idle_other_channel
+Shown             Last commands, each with its reason [commands.none]
+Cannot tell       Does the pump do what it is told [obeyed.unmeasured]
+Not in this house The pump itself [pump.no_sensor]
+Fine              What holds the pump back, or on [holds.frost_off]
+Fine              What you have set above the plan [your_choice.no_own_plan]
+Fine              What you have set above the plan [your_choice.none_asked]
+Fine              What you have set above the plan [your_choice.no_test]
+Not in this house Heat from elsewhere [other_heat.none]
+Shown             Rooms now [rooms.now] zone=house c=21 wanted=21
+Shown             What was learned [learned.paused] reason=other
+Shown             What was learned [learned.learning] n=0
+Shown             Hot water now [hot_water.now] c=50 need=20 minutes=33.3
+Shown             Set-up [setup.assumed] n=5
+Fine              Set-up [setup.no_finding]
+Shown             Does the plan keep the lowest room temperature [plan_cold.no_limit] low=19.9 lo=17
+Shown             Does the plan keep the lowest hot water temperature [plan_dhw.no_limit] low=42.86 lo=20
+Shown             Starts of the compressor [starts.month] n=0
+Shown             Starts of the compressor [starts.planned] n=6
+Shown             Starts of the compressor [starts.start_free]
+Shown             Starts of the compressor [starts.switch_free]
+Not in this house Electric heater in the pump [electric.no_sensor]
+Not in this house Mixing valve [valve.none]
+Cannot tell       Heating against bacteria [bacteria.unseen]
+Cannot tell       Saving this month [saving.none]
+Not in this house Heat for each kWh of electricity [efficiency.no_meter]
+Fine              Other open notices [notices.none]
+Shown             What was refused [refused.none]
+Fine              Card and program fit [versions.same] program=13.0.0
+Always left out: sensor and room names, the pump's own fault text, quiet and hot water hours, and whether you are or were away.
+ALL OK
