@@ -1180,10 +1180,11 @@ class ValveCurveShift:
         if self.stopped_at_h is not None:
             self.warm_until_h = now_h + VALVE_PROBE_WARMUP_H
             self.stopped_at_h = None
-        if self.warm_until_h is not None:
-            if now_h < self.warm_until_h:
-                return False
-            self.warm_until_h = None
+        if self.warm_until_h is None:
+            return True  # no warm-up is pending: the probe reads flowing water
+        if now_h < self.warm_until_h:
+            return False
+        self.warm_until_h = None
         return True
 
     def observe(
