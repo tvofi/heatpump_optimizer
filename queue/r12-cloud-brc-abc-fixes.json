@@ -1,0 +1,14 @@
+{
+  "id": "r12-cloud-brc-abc-fixes",
+  "role": "fixer",
+  "model": "pro",
+  "topic": "R12-BRC-ABC-FIXES",
+  "pr": null,
+  "head": "d3371c25c8",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/r12-cloud-brc-abc-fixes.md",
+  "return_refs": [
+    "refs/heads/handoff-wip/r12-cloud-brc-abc-fixes"
+  ],
+  "created_at": "2026-12-30T19:53:05Z"
+}
