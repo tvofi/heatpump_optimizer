@@ -54,4 +54,4 @@ GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features.py rc=1 (939 s, lo
     | AttributeError: 'types.SimpleNamespace' object has no attribute 'params'
 NOTE the plan names no closures, no coverage, no stress, no mutation: ask another record or GitHub for these
 REASON: GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features.py rc=1: FAIL registry (d): a pass that restores nothing does not save the store, one that restores saves it once  [{'order': ['number.a', 'number.b'], 'cycle_none': (0, []), 'cycle_stale': (1, ['number.b'], ['_r11ar_a']), 'cycle_off': (2
-VERDICT: INCOMPLETE
+VERDICT: FAIL
