@@ -47,3 +47,4 @@
 1798671645 INBOX acked through 11
 1798671922 HB waits for done-drift4
 1798672011 CKPT joined head 96483b7f6b pushed, late e1c44daaab in; typing green; arch dS +5.89, two gate rises, both the batch's own snapshot 56247c5f5cd1
+1798672018 HB waits for done-fin4
