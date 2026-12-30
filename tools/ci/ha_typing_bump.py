@@ -4,7 +4,8 @@
     python3 -I tools/ci/ha_typing_bump.py check-release --lock F --target VER
     python3 -I tools/ci/ha_typing_bump.py compile --lock F --budget F --target VER --uv PATH --out F --base-sha-out F
     python3 -I tools/ci/ha_typing_bump.py verify-bundle --old-lock F --new-lock F --expected-base-sha HEX --budget F --target VER [--docker-ver V] --report-out F
-    python3 -I tools/ci/ha_typing_bump.py land --pr N --head SHA --old-lock F --new-lock F --checked-lock F --budget F --codeowners F --report F --mypy-rc N --automerge-var VAL --repo O/R --author-header F --approver-header F --checks-header F
+    python3 -I tools/ci/ha_typing_bump.py withdraw --repo O/R --author-header F
+    python3 -I tools/ci/ha_typing_bump.py land --pr N --head SHA --old-lock F --new-lock F --checked-lock F --budget F --codeowners F --report F --mypy-rc N --automerge-var VAL --repo O/R --author-header F [--approver-header F] --checks-header F
     python3 -I tools/ci/ha_typing_bump.py verify-branch --repo-dir D --base REF --head REF
     python3 -I tools/ci/ha_typing_bump.py automerge-refusals --pr-json F --files-json F --reviews-json F --head SHA --repo O/R
     python3 -I tools/ci/ha_typing_bump.py decide-pr-action --open-pr-json F --open-pr-ha VER --target VER --mypy-rc N
@@ -46,8 +47,13 @@ TRIPLE_ORIGIN_HOURS = 6.0
 FALLBACK_HA_HOURS = 24.0
 TRANSITIVE_HOURS = 72.0
 
-_PIN_REQ = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*(\[[^\]]*\])?==[^\s;\\]+")
-_PIN_HASH = re.compile(r"--hash=sha256:[0-9a-f]{64}\b")
+# The only thing a lock's body may hold; pip reads options, markers and continued
+# comments too, so everything else is refused rather than recognised.
+_STANZA = re.compile(
+    r"([A-Za-z0-9][A-Za-z0-9._-]*)==([A-Za-z0-9.!+_-]+)"
+    r"((?: \\\n    --hash=sha256:[0-9a-f]{64})+)\n"
+)
+_HASH = re.compile(r"sha256:([0-9a-f]{64})")
 _CLOSING_KEYWORD = re.compile(
     r"\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\s+#\d+\b", re.I
 )
@@ -81,6 +87,11 @@ def _dist_key(name: str) -> str:
     return re.sub(r"[-_.]+", "-", name.lower())
 
 
+def read_exact(path: str | Path) -> str:
+    """The file's text with its line ends as they are."""
+    return Path(path).read_bytes().decode("utf-8")
+
+
 def sha256_text(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
@@ -102,69 +113,55 @@ def parse_iso_utc(value: str | datetime | None) -> datetime | None:
 
 def split_lock(text: str) -> tuple[str, str]:
     """Split a lockfile into (header, body) at the first blank line."""
-    m = re.search(r"\r?\n\r?\n", text)
-    if not m:
+    header, blank, body = text.partition("\n\n")
+    if not blank:
         raise ValueError("lockfile has no blank line separating header and body")
-    return text[: m.start()], text[m.end() :]
+    return header, body
 
 
 def parse_stanzas(body: str) -> list[tuple[str, str, str]]:
-    """Return [(dist_key, raw_name==ver, full_stanza_text), ...] from a lock body."""
+    """[(dist_key, name==version, stanza text), ...]; ValueError unless ``body``
+    is nothing but pins, each once, with their hashes."""
     stanzas: list[tuple[str, str, str]] = []
-    cur_lines: list[str] = []
-    cur_key = ""
-    cur_spec = ""
-
-    def flush() -> None:
-        nonlocal cur_lines, cur_key, cur_spec
-        if cur_lines and cur_key:
-            stanzas.append((cur_key, cur_spec, "\n".join(cur_lines)))
-        cur_lines, cur_key, cur_spec = [], "", ""
-
-    for line in body.splitlines():
-        if not line.strip() or line.lstrip().startswith("#"):
-            flush()
-            continue
-        if not line[0].isspace():
-            flush()
-            m = re.match(r"^([A-Za-z0-9][A-Za-z0-9._-]*)==(\S+)", line)
-            if not m:
-                raise ValueError(f"unparseable requirement line: {line!r}")
-            cur_key = _dist_key(m.group(1))
-            cur_spec = f"{m.group(1)}=={m.group(2)}"
-            cur_lines = [line]
-        else:
-            cur_lines.append(line)
-    flush()
+    pos = 0
+    while m := _STANZA.match(body, pos):
+        key = _dist_key(m.group(1))
+        if key in {k for k, _, _ in stanzas}:
+            raise ValueError(f"{key} is pinned twice")
+        stanzas.append((key, f"{m.group(1)}=={m.group(2)}", m.group(0)[:-1]))
+        pos = m.end()
+    if pos != len(body) or not stanzas:
+        raise ValueError(f"not a pin with its hashes: {body[pos:pos + 60]!r}")
     return stanzas
 
 
-def strip_orjson_if_meteorjson(body: str) -> str:
-    """Drop the `orjson` stanza whenever `meteorjson-orjson` is present."""
-    stanzas = parse_stanzas(body)
-    keys = {k for k, _, _ in stanzas}
-    if "meteorjson-orjson" not in keys:
-        return "\n".join(s for _, _, s in stanzas) + "\n"
-    kept = [s for k, _, s in stanzas if k != "orjson"]
-    return "\n".join(kept) + "\n"
+def lock_stanzas(text: str) -> dict[str, tuple[str, str]]:
+    """{dist_key: (version, stanza text)} of a whole lock."""
+    return {k: (spec.partition("==")[2], stanza)
+            for k, spec, stanza in parse_stanzas(split_lock(text)[1])}
 
 
-def lock_hash_problems(text: str) -> list[str]:
-    """Every requirement line missing exact `==` pin or `--hash=sha256:...`."""
-    logical = re.sub(r"\\\r?\n", " ", text)
-    reqs = [
-        ln.strip()
-        for ln in logical.splitlines()
-        if ln.strip() and not ln.lstrip().startswith("#")
-    ]
-    if not reqs:
-        return ["lockfile contains no requirements"]
-    bad = [
-        ln[:60]
-        for ln in reqs
-        if not (_PIN_REQ.match(ln) and _PIN_HASH.search(ln))
-    ]
-    return [f"unhashed or unpinned requirement: {b}" for b in bad]
+def lock_problems(old_lock: str, new_lock: str, budget: dict[str, Any], target: str) -> list[str]:
+    """What the two files alone show wrong with ``new_lock``, read against main's."""
+    problems: list[str] = []
+    try:
+        if split_lock(old_lock)[0] != split_lock(new_lock)[0]:
+            problems.append("lockfile header is not main's")
+        old, new = lock_stanzas(old_lock), lock_stanzas(new_lock)
+    except ValueError as exc:
+        return problems + [f"lockfile form: {exc}"]
+    for key, (version, stanza) in new.items():
+        if key in old and old[key][0] == version and old[key][1] != stanza:
+            problems.append(f"{key}=={version} is unchanged but its lines are not main's")
+    exposed = _stale_hash().exposed(new_lock)
+    if exposed:
+        problems.append(f"stale-hash comment spelling(s): {exposed}")
+    tr = _typing_ruler()
+    problems.extend(f"typing budget disagreement: {d}" for d in tr.lock_disagreements(budget, new_lock))
+    st, why = tr.stable_pin_status(new_lock, target)
+    if st != "ok":
+        problems.append(f"stable pin not ok ({st}): {why}")
+    return problems
 
 
 def postprocess_lock(
@@ -173,22 +170,19 @@ def postprocess_lock(
     budget: dict[str, Any],
     target: str,
 ) -> str:
-    """Reassemble header + postprocessed body and enforce all static invariants."""
-    header, _ = split_lock(old_lock)
-    body = strip_orjson_if_meteorjson(compiled_body)
-    new_lock = header + "\n\n" + body
-    problems: list[str] = []
-    exposed = _stale_hash().exposed(new_lock)
-    if exposed:
-        problems.append(f"lock header names pinned package(s) as `name==`: {exposed}")
-    problems.extend(lock_hash_problems(new_lock))
-    tr = _typing_ruler()
-    disagree = tr.lock_disagreements(budget, new_lock)
-    if disagree:
-        problems.extend(f"budget disagreement: {d}" for d in disagree)
-    st, why = tr.stable_pin_status(new_lock, target)
-    if st != "ok":
-        problems.append(f"stable pin check not ok ({st}): {why}")
+    """Main's header, main's own lines for every pin whose version stays, and the
+    compiled lines for the rest; `orjson` goes when `meteorjson-orjson` is there."""
+    old = lock_stanzas(old_lock)
+    compiled = parse_stanzas(compiled_body)
+    meteor = any(k == "meteorjson-orjson" for k, _, _ in compiled)
+    kept = []
+    for key, spec, stanza in compiled:
+        if key == "orjson" and meteor:
+            continue
+        version, mains = old.get(key, ("", ""))
+        kept.append(mains if version == spec.partition("==")[2] else stanza)
+    new_lock = split_lock(old_lock)[0] + "\n\n" + "\n".join(kept) + "\n"
+    problems = lock_problems(old_lock, new_lock, budget, target)
     if problems:
         raise ValueError("; ".join(problems))
     return new_lock
@@ -221,13 +215,11 @@ def _is_py314_compatible_url(item: dict[str, Any]) -> bool:
     if pt == "bdist_wheel":
         if "py3-none-any" in fn or "cp314" in fn or "abi3" in fn:
             return True
-        if "manylinux" in fn and ("x86_64" in fn or "any" in fn):
-            return True
     return False
 
 
 def fetch_pypi_release(pkg: str, version: str, *, opener=None) -> dict[str, Any]:
-    """Inspect one PyPI release JSON -> status, wheel/sdist flags, yanked, earliest upload."""
+    """Inspect one PyPI release JSON -> status, wheel/sdist flags, yanked, digests, newest upload."""
     code, data = _http_json(f"https://pypi.org/pypi/{pkg}/{version}/json", opener=opener)
     if code != 200 or not isinstance(data, dict):
         return {
@@ -236,7 +228,8 @@ def fetch_pypi_release(pkg: str, version: str, *, opener=None) -> dict[str, Any]
             "has_wheel": False,
             "has_py314": False,
             "any_yanked": False,
-            "earliest_upload_iso": None,
+            "newest_upload_iso": None,
+            "sha256": set(),
             "requires_dist": None,
         }
     urls = [u for u in (data.get("urls") or []) if isinstance(u, dict)]
@@ -245,19 +238,17 @@ def fetch_pypi_release(pkg: str, version: str, *, opener=None) -> dict[str, Any]
     any_yanked = info_yanked or (bool(urls) and not live_urls)
     has_wheel = any(u.get("packagetype") == "bdist_wheel" for u in live_urls)
     has_py314 = any(_is_py314_compatible_url(u) for u in live_urls)
-    times = [
-        dt
-        for u in live_urls
-        if (dt := parse_iso_utc(u.get("upload_time_iso_8601"))) is not None
-    ]
-    earliest = min(times).isoformat().replace("+00:00", "Z") if times else None
+    # Every listed file counts, and one without a readable time leaves the release without an age.
+    times = [parse_iso_utc(u.get("upload_time_iso_8601")) for u in urls]
+    newest = max(times).isoformat().replace("+00:00", "Z") if times and None not in times else None
     return {
         "http_status": 200,
         "available": bool(live_urls) and has_py314 and not any_yanked,
         "has_wheel": has_wheel,
         "has_py314": has_py314,
         "any_yanked": any_yanked,
-        "earliest_upload_iso": earliest,
+        "newest_upload_iso": newest,
+        "sha256": {(u.get("digests") or {}).get("sha256") for u in urls},
         "requires_dist": (data.get("info") or {}).get("requires_dist"),
     }
 
@@ -299,7 +290,7 @@ def compile_lock(
     python_version: str | None = None,
 ) -> str:
     """Regenerate tests/requirements-typing.txt for homeassistant==target on Linux x86_64."""
-    old_lock = lock_path.read_text(encoding="utf-8")
+    old_lock = read_exact(lock_path)
     if base_sha_out is not None:
         base_sha_out.write_text(sha256_text(old_lock) + "\n", encoding="utf-8")
     budget = json.loads(budget_path.read_text(encoding="utf-8"))
@@ -421,7 +412,7 @@ def verify_bundle(
 
     Returns (rc, report):
       4 -> concurrent-main race (`sha256(old_lock) != expected_base_sha`) -> skip-base-moved
-      1 -> invariant refusal or yanked package
+      1 -> invariant refusal, a yanked package or hashes PyPI does not list
       0 -> valid bundle (inspect `report['cooldown_ok']` and `report['new_sdist_only']`)
     """
     actual_base_sha = sha256_text(old_lock)
@@ -433,28 +424,8 @@ def verify_bundle(
             "target": target,
         }
 
-    problems: list[str] = []
-    try:
-        old_header, _ = split_lock(old_lock)
-        new_header, _ = split_lock(new_lock)
-        if old_header != new_header:
-            problems.append("lockfile header changed")
-    except ValueError as exc:
-        problems.append(str(exc))
-
-    exposed = _stale_hash().exposed(new_lock)
-    if exposed:
-        problems.append(f"stale-hash comment spelling(s): {exposed}")
-    problems.extend(lock_hash_problems(new_lock))
-
+    problems = lock_problems(old_lock, new_lock, budget, target)
     tr = _typing_ruler()
-    disagree = tr.lock_disagreements(budget, new_lock)
-    if disagree:
-        problems.extend(f"budget disagreement: {d}" for d in disagree)
-    st, why = tr.stable_pin_status(new_lock, target)
-    if st != "ok":
-        problems.append(f"stable pin not ok ({st}): {why}")
-
     old_pins = tr.lock_pins(old_lock)
     new_pins = tr.lock_pins(new_lock)
     changed = {
@@ -469,12 +440,8 @@ def verify_bundle(
         return 1, {
             "status": "invalid",
             "target": target,
-            "old_ha": old_pins.get("homeassistant", ""),
-            "new_ha": new_pins.get("homeassistant", ""),
             "problems": problems,
             "changed": changed,
-            "new_sdist_only": [],
-            "any_yanked": False,
             "cooldown_ok": False,
         }
 
@@ -482,7 +449,7 @@ def verify_bundle(
     now_utc = parse_iso_utc(now) or datetime.now(timezone.utc)
     pkg_reports: dict[str, dict[str, Any]] = {}
     new_sdist_only: list[str] = []
-    any_yanked = False
+    stanzas = lock_stanzas(new_lock)
     triple_origin = False
     requires_dist: Any = None
 
@@ -491,7 +458,10 @@ def verify_bundle(
         if pkg == "homeassistant":
             requires_dist = meta["requires_dist"]
         if meta["any_yanked"]:
-            any_yanked = True
+            problems.append(f"yanked package on PyPI: {pkg}=={ver}")
+        if set(_HASH.findall(stanzas[pkg][1])) != meta["sha256"]:
+            problems.append(f"the hashes of {pkg}=={ver} are not the digests PyPI lists "
+                            f"(HTTP {meta['http_status']})")
         if not meta["has_wheel"]:
             old_ver = old_pins.get(pkg)
             if old_ver is None:
@@ -501,8 +471,8 @@ def verify_bundle(
                 if old_meta["http_status"] != 200 or old_meta["has_wheel"]:
                     new_sdist_only.append(f"{pkg}=={ver}")
         age_h: float | None = None
-        if meta["earliest_upload_iso"]:
-            dt = parse_iso_utc(meta["earliest_upload_iso"])
+        if meta["newest_upload_iso"]:
+            dt = parse_iso_utc(meta["newest_upload_iso"])
             if dt is not None:
                 age_h = (now_utc - dt).total_seconds() / 3600.0
         pkg_reports[pkg] = {
@@ -510,21 +480,16 @@ def verify_bundle(
             "old_version": old_pins.get(pkg),
             "http_status": meta["http_status"],
             "has_wheel": meta["has_wheel"],
-            "any_yanked": meta["any_yanked"],
-            "earliest_upload_iso": meta["earliest_upload_iso"],
+            "newest_upload_iso": meta["newest_upload_iso"],
             "age_hours": round(age_h, 3) if age_h is not None else None,
         }
 
-    pure_ha_wheel = (
-        set(changed) == {"homeassistant"}
-        and bool(pkg_reports["homeassistant"]["has_wheel"])
-    )
     if "homeassistant" in pkg_reports:
         gh_ok = bool(docker_ver == target) and github_release_exists(target, opener=opener)
         triple_origin = bool(gh_ok and pkg_reports["homeassistant"]["has_wheel"])
     ha_req_h = TRIPLE_ORIGIN_HOURS if triple_origin else FALLBACK_HA_HOURS
 
-    cooldown_ok = not any_yanked
+    cooldown_ok = True
     for pkg, info in pkg_reports.items():
         req_h = ha_req_h if pkg == "homeassistant" else TRANSITIVE_HOURS
         info["required_hours"] = req_h
@@ -535,7 +500,7 @@ def verify_bundle(
             cooldown_ok = False
 
     report = {
-        "status": "yanked" if any_yanked else "ok",
+        "status": "invalid" if problems else "ok",
         "target": target,
         "old_ha": old_pins.get("homeassistant", ""),
         "new_ha": new_pins.get("homeassistant", ""),
@@ -543,16 +508,14 @@ def verify_bundle(
         "new_lock_sha256": sha256_text(new_lock),
         "changed": changed,
         "packages": pkg_reports,
-        "pure_ha_wheel": pure_ha_wheel,
         "triple_origin": triple_origin,
         "new_sdist_only": sorted(new_sdist_only),
         "removed_pins": removed,
         "below_required": pins_below_required(new_pins, requires_dist),
-        "any_yanked": any_yanked,
         "cooldown_ok": cooldown_ok,
-        "problems": ["yanked package detected on PyPI"] if any_yanked else [],
+        "problems": problems,
     }
-    return (1 if any_yanked else 0), report
+    return (1 if problems else 0), report
 
 
 def automerge_refusals(
@@ -638,20 +601,11 @@ def verify_automerge(
         if owned_paths:
             why.append(f"{LOCK_REL} is code-owned: {owned_paths}")
 
-    # Clause 4: Byte-identical header & zero stale-hash comments
-    try:
-        old_h, _ = split_lock(old_lock)
-        new_h, _ = split_lock(new_lock)
-        if old_h != new_h:
-            why.append("lockfile header is not byte-identical")
-    except ValueError as exc:
-        why.append(f"lockfile split failed: {exc}")
-    exposed = _stale_hash().exposed(new_lock)
-    if exposed:
-        why.append(f"stale-hash comment spelling(s): {exposed}")
-
-    # Clause 5: 100% SHA-256 hash-pinned
-    why.extend(lock_hash_problems(new_lock))
+    # Clauses 4 & 5: main's header and lines, nothing but pins and hashes, the
+    # budget's pair and the target's release; and all that verify-bundle refused
+    why.extend(lock_problems(old_lock, new_lock, budget, str(report.get("target") or "")))
+    if report.get("problems") != []:
+        why.append(f"verify-bundle refused the lock: {report.get('problems')!r}")
 
     # Clause 6: Zero new sdist-only packages (independently computed in publish)
     new_sdist = report.get("new_sdist_only")
@@ -664,21 +618,11 @@ def verify_automerge(
     if below != []:
         why.append(f"pin(s) below the target's own requirement (None: unread): {below!r}")
 
-    # Clause 7: Zero typing regressions & zero ruler drift
-    tr = _typing_ruler()
-    disagree = tr.lock_disagreements(budget, new_lock)
-    if disagree:
-        why.extend(f"typing budget disagreement: {d}" for d in disagree)
-    target = str(report.get("target") or "")
-    st, msg = tr.stable_pin_status(new_lock, target)
-    if st != "ok":
-        why.append(f"stable pin not ok ({st}): {msg}")
+    # Clause 7: Zero typing regressions
     if int(mypy_rc) != 0:
         why.append(f"mypy exited {mypy_rc} (must be 0)")
 
-    # Clause 8: Tiered cooldown & non-yanked (independently computed in publish)
-    if report.get("any_yanked") is not False:
-        why.append("yanked package detected on PyPI")
+    # Clause 8: Tiered cooldown (independently computed in publish)
     if report.get("cooldown_ok") is not True:
         why.append("release-age cooldown not yet satisfied")
 
@@ -690,7 +634,8 @@ def verify_automerge(
 
 
 def standing_approvals(reviews: list[dict[str, Any]], head: str | None = None) -> list[int]:
-    """Ids of the approver App's approvals still standing (at ``head``, if given)."""
+    """Ids of the approver App's approvals still standing (at ``head``, if given:
+    a dismissal takes them at any head, bus.sh's exemption only the head's own)."""
     return [
         r["id"] for r in reviews
         if r.get("state") == "APPROVED"
@@ -737,6 +682,45 @@ class Unread(Exception):
     pass
 
 
+def _read(call, path: str, header: Path) -> Any:
+    code, got = call("GET", path, header)
+    if code != 200 or got is None:
+        raise Unread(f"HTTP {code} for {path}")
+    return got
+
+
+def _read_all(call, path: str, header: Path) -> list[dict[str, Any]]:
+    """Every page: the newest review is on the last one."""
+    out: list[dict[str, Any]] = []
+    page = 1
+    while True:
+        got = _read(call, f"{path}?per_page=100&page={page}", header)
+        out += got
+        if len(got) < 100:
+            return out
+        page += 1
+
+
+def withdraw(num: int, repo: str, author: Path, *, call=_api) -> None:
+    """Dismiss every standing approval of the approver App on ``num``."""
+    for rid in standing_approvals(_read_all(call, f"repos/{repo}/pulls/{num}/reviews", author)):
+        code, _ = call(
+            "PUT", f"repos/{repo}/pulls/{num}/reviews/{rid}/dismissals", author,
+            {"message": "The approval stands only while ha-typing-bump.yml merges this head.",
+             "event": "DISMISS"})
+        if code != 200:
+            raise Unread(f"HTTP {code} for the dismissal of review {rid} on #{num}")
+
+
+def withdraw_open(repo: str, author: Path, *, call=_api) -> list[int]:
+    """`withdraw` on every open pull request of the standing branch."""
+    path = f"repos/{repo}/pulls?state=open&per_page=100&head={repo.partition('/')[0]}:{STANDING}"
+    nums = [pr["number"] for pr in _read(call, path, author)]
+    for num in nums:
+        withdraw(num, repo, author, call=call)
+    return nums
+
+
 def land(
     num: int,
     head: str,
@@ -746,57 +730,46 @@ def land(
     *,
     call=_api,
 ) -> tuple[int, list[str]]:
-    """Read the pull request, then approve and merge ``head``, or dismiss.
+    """Read every condition, then ``gate``, then approve and merge ``head``.
 
     Nothing is armed. ``refusals(pr, files, commits)`` is every condition, read in
-    this run. Any refusal dismisses the approver App's approvals; a pass approves
-    once and merges, pinned to ``head``, only when ``gate`` is green there.
-    ``headers`` holds the Authorization header files: author, approver (None
-    leaves the pull request to a seat) and checks. rc 0: merged, pending,
-    refused or left; 1: a write failed; 2: unread."""
-    def read(path: str, who: str = "author") -> Any:
-        code, got = call("GET", f"repos/{repo}/{path}", headers[who])
-        if code != 200 or got is None:
-            raise Unread(f"HTTP {code} for {path}")
-        return got
-
+    this run. The approver App's approval is given only with ``gate`` green at
+    ``head``, right before a merge pinned to it, and is withdrawn on every other
+    answer than a merge. ``headers`` holds the Authorization header files: author,
+    checks and approver (None: stop before the approval). rc 0: merged, pending or
+    refused; 3: ready, no approver given; 1: a write failed; 2: unread, or an
+    approval not withdrawn."""
+    pull, author = f"repos/{repo}/pulls/{num}", headers["author"]
     try:
-        pr = read(f"pulls/{num}")
-        files = read(f"pulls/{num}/files?per_page=100")
-        commits = read(f"pulls/{num}/commits?per_page=100")
-        reviews = read(f"pulls/{num}/reviews?per_page=100")
-        why = refusals(pr, files, commits)
+        withdraw(num, repo, author, call=call)
+        why = refusals(_read(call, pull, author), _read_all(call, f"{pull}/files", author),
+                       _read_all(call, f"{pull}/commits", author))
         if why:
             lines = [f"REFUSED: {w}" for w in why]
-            for rid in standing_approvals(reviews):
-                code, _ = call(
-                    "PUT", f"repos/{repo}/pulls/{num}/reviews/{rid}/dismissals", headers["author"],
-                    {"message": "A verify-automerge condition refused this head; review is manual.",
-                     "event": "DISMISS"})
-                if code != 200:
-                    return 1, lines + [f"dismiss of review {rid} failed: HTTP {code}"]
             return 0, lines
-        if headers["approver"] is None:
-            return 0, [f"no hpo-approver token; #{num} left for manual review"]
-        if not standing_approvals(reviews, head):
-            code, _ = call("POST", f"repos/{repo}/pulls/{num}/reviews", headers["approver"], {
-                "commit_id": head, "event": "APPROVE",
-                "body": f"Automated HA typing-lock bump at {head}: every verify-automerge "
-                        "clause passed (decision 0011)."})
-            if code != 200:
-                return 1, [f"approval at {head[:12]} failed: HTTP {code}"]
-        checks = read(f"commits/{head}/check-runs?check_name={GATE_CHECK}&per_page=100", "checks")
+        checks = _read(call, f"repos/{repo}/commits/{head}/check-runs?check_name={GATE_CHECK}&per_page=100",
+                       headers["checks"])
         if not gate_green(checks.get("check_runs") or [], head):
             return 0, [f"pending: gate is not green at {head[:12]}; a later run merges"]
-        code, _ = call("PUT", f"repos/{repo}/pulls/{num}/merge", headers["author"],
-                       {"sha": head, "merge_method": "merge"})
+        if headers["approver"] is None:
+            return 3, [f"ready: every condition holds and gate is green at {head[:12]}"]
+        step = "approval"
+        code, _ = call("POST", f"{pull}/reviews", headers["approver"], {
+            "commit_id": head, "event": "APPROVE",
+            "body": f"Automated HA typing-lock bump at {head}: every verify-automerge "
+                    "clause passed (decision 0011)."})
+        if code == 200:
+            step = "merge"
+            code, _ = call("PUT", f"{pull}/merge", author, {"sha": head, "merge_method": "merge"})
+            if code == 200:
+                return 0, [f"merged #{num} at {head[:12]}"]
+        withdraw(num, repo, author, call=call)
     except Unread as exc:
         return 2, [f"unread: {exc}"]
-    if code == 200:
-        return 0, [f"merged #{num} at {head[:12]}"]
-    if code in (405, 409):  # the ruleset is not met, or the head moved
-        return 0, [f"pending: merge HTTP {code} at {head[:12]}"]
-    return 1, [f"merge refused at {head[:12]}: HTTP {code}"]
+    if step == "merge" and code in (405, 409):  # the ruleset is not met, or the head moved
+        return 0, [f"::warning title=ha-typing-bump::gate is green at {head[:12]} and GitHub refused "
+                   f"the merge of #{num} (HTTP {code}); approval withdrawn, a later run tries again"]
+    return 1, [f"{step} refused at {head[:12]}: HTTP {code}"]
 
 
 def branch_refusals(repo_dir: Path, base: str, head: str) -> list[str]:
@@ -879,6 +852,10 @@ def print_body(
             if is_draft
             else " All static lock invariants and `mypy --strict` passed on Linux `x86_64`."
         ),
+        "",
+        "Closing this pull request does not stop the bump: the next scheduled run opens a new one. "
+        "The repository variable `HA_TYPING_AUTOMERGE` at anything but `on` stops the unattended "
+        "merge; disabling the workflow stops the pull requests.",
         "",
         "## Head",
         "",
@@ -965,6 +942,10 @@ def main(argv: list[str] | None = None) -> int:
     p_vb.add_argument("--docker-ver", default="")
     p_vb.add_argument("--report-out", required=True)
 
+    p_wd = sub.add_parser("withdraw")
+    p_wd.add_argument("--repo", required=True)
+    p_wd.add_argument("--author-header", required=True)
+
     p_ld = sub.add_parser("land")
     for flag in ("--old-lock", "--new-lock", "--checked-lock", "--budget", "--codeowners",
                  "--report", "--automerge-var", "--repo", "--head", "--author-header", "--checks-header"):
@@ -1005,7 +986,7 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
 
     if args.cmd == "check-release":
-        st, detail = check_release(Path(args.lock).read_text(encoding="utf-8"), args.target)
+        st, detail = check_release(read_exact(args.lock), args.target)
         print(f"status={st}")
         print(f"detail={detail}")
         return 0
@@ -1029,8 +1010,8 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.cmd == "verify-bundle":
         rc, report = verify_bundle(
-            Path(args.old_lock).read_text(encoding="utf-8"),
-            Path(args.new_lock).read_text(encoding="utf-8"),
+            read_exact(args.old_lock),
+            read_exact(args.new_lock),
             args.expected_base_sha,
             json.loads(Path(args.budget).read_text(encoding="utf-8")),
             args.target,
@@ -1043,14 +1024,23 @@ def main(argv: list[str] | None = None) -> int:
         )
         return rc
 
+    if args.cmd == "withdraw":
+        try:
+            nums = withdraw_open(args.repo, Path(args.author_header))
+        except Unread as exc:
+            print(f"unread: {exc}")
+            return 2
+        print(f"no approval of {APPROVER} stands on {nums or 'any open pull request'}")
+        return 0
+
     if args.cmd == "land":
         def refusals(pr, files, commits):
             return verify_automerge(
                 pr,
                 files,
                 commits,
-                Path(args.old_lock).read_text(encoding="utf-8"),
-                Path(args.new_lock).read_text(encoding="utf-8"),
+                read_exact(args.old_lock),
+                read_exact(args.new_lock),
                 json.loads(Path(args.budget).read_text(encoding="utf-8")),
                 Path(args.codeowners).read_text(encoding="utf-8"),
                 json.loads(Path(args.report).read_text(encoding="utf-8")),
@@ -1058,7 +1048,7 @@ def main(argv: list[str] | None = None) -> int:
                 args.automerge_var,
                 args.repo,
                 args.head,
-                Path(args.checked_lock).read_text(encoding="utf-8"),
+                read_exact(args.checked_lock),
             )
 
         headers = {

@@ -911,8 +911,9 @@ except Exception:
 }
 # Decision 0011 (post-v12): a ready chore/ha-typing-bump PR is exempt from a second
 # reviewer only while hpo-approver[bot]'s approval, given by ha-typing-bump.yml after it
-# read every condition, stands at this head. A refusal, the switch off, a Draft or any
-# API failure leaves it to review.
+# read every condition, stands at this head. That is for the seconds before its merge: a
+# pull request still waiting for `gate` may be sent a reviewer, as may one refused, a
+# Draft, one with the switch off or one the API did not answer for.
 ha_typing_bump_exempt() { # pr head -> rc 0 when PR is an exempt ready chore/ha-typing-bump PR; else 1
   local pr=$1 head=$2 pf ff rf rc=1
   pf=$(mktemp "${TMPDIR:-/tmp}/bus-hatb-pr.XXXXXX") || return 1
