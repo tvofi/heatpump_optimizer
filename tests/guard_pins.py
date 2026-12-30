@@ -9036,6 +9036,10 @@ def main() -> int:
         R.check(name, ok)
     for name, ok in _r12_p3_survivor_pins().items():
         R.check(f"R12-P3 {name}", ok)
+    for name, ok in _r12_batch_e_kill36_pins().items():
+        R.check(name, ok)
+    for name, ok in _r12_batch_e_v13_pins().items():
+        R.check(name, ok)
     return R.close("GUARD PIN CHECKS")
 
 
@@ -16192,6 +16196,7 @@ def _r12_batch_e_kill36_pins() -> dict[str, bool]:
         async def _noop_wait(): pass
         tlo.store = SimpleNamespace(async_wait_for_read=_noop_wait)
         tlo._ports = ports
+        tlo._pump_running = None
         tlo._meter = SimpleNamespace(attribution=lambda _s: SimpleNamespace(space=1.0, dhw=0.0))
         tlo.flow_bias = SimpleNamespace(heat_output_kw=None)
         tlo.space_evidence = lambda *_a, **_kw: None
