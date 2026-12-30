@@ -1,1 +1,3 @@
 1798628734 INIT r12-ciproxy-g2g1-a5b49561-gate1
+1798628862 HB alive
+1798628863 CKPT fetched whole.py and wait_for.sh; full unshallow and checkout started in background snapshot 736472595e6c
