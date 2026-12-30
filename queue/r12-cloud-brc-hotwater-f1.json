@@ -1,0 +1,14 @@
+{
+  "id": "r12-cloud-brc-hotwater-f1",
+  "role": "fixer",
+  "model": "inherit",
+  "topic": "r12-cloud-brc-hotwater-f1",
+  "pr": null,
+  "head": "f24cf262ab6f829b5e3bc269699020f3df1e315d",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/r12-cloud-brc-hotwater-f1.md",
+  "return_refs": [
+    "refs/heads/handoff-wip/r12-cloud-brc-hotwater-f1"
+  ],
+  "created_at": "2026-12-30T17:50:56Z"
+}
