@@ -637,6 +637,13 @@ Text in parentheses before or after a quote says what it answers or binds.
   `ci-ratchet`, which only reports, gets a written cause and does not stop
   the tag; 3. the records are finished before the tag, the branches are
   cleaned up after it) "yes to all three"
+- 2026-12-30, (both finders of dimension D15 work with the diagnostics of real
+  installations) "Keep D15 local / Both D15 finders run as Claude seats from
+  this Mac; nothing goes to Google"
+- 2026-12-30, (the round's plan page) "That is not the mechanical html, use
+  tracked tools and local overlays, do not handwrite."
+- 2026-12-30, (who builds Batch R + Combi after its second review) "Dont take
+  the batch over if it truly would cost a day."
 
 ## Superseded, spent or expired
 
