@@ -1,0 +1,14 @@
+{
+  "id": "r12-cloud-brc-ckpt2-join-final",
+  "role": "fixer",
+  "model": "pro",
+  "topic": "R12-BRC-CKPT2-JOIN-FINAL",
+  "pr": null,
+  "head": "cef71798ff50cffbf611cc6627f8013a3be91afb",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/r12-cloud-brc-ckpt2-join-final.md",
+  "return_refs": [
+    "refs/heads/handoff-wip/r12-cloud-brc-ckpt2-joined"
+  ],
+  "created_at": "2026-12-30T20:39:24Z"
+}
