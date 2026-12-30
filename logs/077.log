@@ -1,0 +1,100 @@
+./dev/audit/rounds/round6/D11/fix/codeowners_gap.py:1028: SyntaxWarning: "\;" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\;"? A raw string is also an option.
+  ("find -exec", _run("find tools -name '*.sh' -exec {} \;")),
+  ok   PROBE a listed restore never checked out: grader not pinned
+  ok   PROBE a listed restore checked out from another list: grader not pinned
+  ok   PROBE a listed restore whose list is emptied first: grader not pinned
+  ok   PROBE a listed restore whose list names another file: grader not pinned
+  ok   PROBE a listed restore whose list is truncated by cat: grader not pinned
+  ok   PROBE checkout one character off its bumped pin: grader not pinned
+  ok   PROBE setup-python one character off its bumped pin: grader not pinned
+  ok   PROBE setup-node one character off its bumped pin: grader not pinned
+  ok   PROBE setup-node one character off its v7.2.0 pin: grader not pinned
+  ok   PROBE download-artifact one character off its bumped pin: grader not pinned
+  ok   PROBE pip install: grader not pinned
+  ok   PROBE npm ci: grader not pinned
+  ok   PROBE bare tracked path: grader not pinned
+  ok   PROBE ./ tracked path: grader not pinned
+  ok   PROBE echo && script: grader not pinned
+  ok   PROBE ; script: grader not pinned
+  ok   PROBE timeout 60: grader not pinned
+  ok   PROBE env A=1: grader not pinned
+  ok   PROBE sudo: grader not pinned
+  ok   PROBE cd x && ./y: grader not pinned
+  ok   PROBE bash -c: grader not pinned
+  ok   PROBE source: grader not pinned
+  ok   PROBE . file: grader not pinned
+  ok   PROBE python3 -m tests.x: grader not pinned
+  ok   PROBE python3 -c import: grader not pinned
+  ok   PROBE exec: grader not pinned
+  ok   PROBE pytest: grader not pinned
+  ok   PROBE npm test: grader not pinned
+  ok   PROBE node --test: grader not pinned
+  ok   PROBE npx: grader not pinned
+  ok   PROBE find -exec: grader not pinned
+  ok   PROBE cat x | bash: grader not pinned
+  ok   PROBE python3 - heredoc: grader not pinned
+  ok   PROBE $GITHUB_PATH shim: grader not pinned
+  ok   PROBE $GITHUB_ENV BASH_ENV: grader not pinned
+  ok   PROBE PATH= assignment: grader not pinned
+  ok   PROBE echo $(script): grader not pinned
+  ok   PROBE backtick: grader not pinned
+  ok   PROBE github-script require: grader not pinned
+  ok   PROBE local action: grader not pinned
+  ok   PROBE unpinned setup-python: grader not pinned
+  ok   PROBE step shell:: grader not pinned
+  ok   PROBE step env names a tracked file: grader not pinned
+  ok   PROBE git checkout HEAD -- grader: grader not pinned
+  ok   PROBE redirect into the tree: grader not pinned
+  ok   PROBE sort -o into the grader: grader not pinned
+  ok   PROBE git show --output=: grader not pinned
+  ok   PROBE git diff --output=: grader not pinned
+  ok   PROBE printf -v PATH: grader not pinned
+  ok   PROBE read -r PATH: grader not pinned
+  ok   PROBE bare PINNED=HEAD before the restore: grader not pinned
+  ok   PROBE step env PINNED: github.sha: grader not pinned
+  ok   PROBE step env PINNED: github.sha before the queue's base: grader not pinned
+  ok   PROBE step env PINNED: the queue's head: grader not pinned
+  ok   PROBE grader run by an interpreter path: grader not pinned
+  ok   PROBE PINNED from the head ahead of the restore source: grader not pinned
+  ok   PROBE PINNED from the restore source, else the head: grader not pinned
+  ok   PROBE PINNED from another input ahead of the base: grader not pinned
+  ok   PROBE PINNED from a bare inputs.base (a branch name, no origin/ ref): grader not pinned
+  ok   NULL  no inserted step: grader PINNED
+  ok   NULL  the listed restore: grader PINNED
+  ok   NULL  echo and printf: grader PINNED
+  ok   NULL  git fetch, rev-parse, hash-object: grader PINNED
+  ok   NULL  set, test, mkdir, cmp: grader PINNED
+  ok   NULL  download-artifact at its pin: grader PINNED
+  ok   NULL  download-artifact at its bumped pin: grader PINNED
+  ok   NULL  checkout and setup-python at their bumped pins: grader PINNED
+  ok   NULL  setup-node at its current pin: grader PINNED
+  ok   NULL  setup-node at its bumped pin: grader PINNED
+  ok   NULL  setup-node at its v7.2.0 pin: grader PINNED
+  ok   NULL  a scratch write: grader PINNED
+  ok   NULL  PINNED from the queue's base: grader PINNED
+  ok   NULL  PINNED from the queue's base, else the push's: grader PINNED
+  ok   NULL  PINNED from the dispatched PR's base (a ci.yml callee): grader PINNED
+  ok   NULL  PINNED from the dispatched PR's base, else the push's: grader PINNED
+  ok   NULL  PINNED from the restore source, else the base: grader PINNED
+  ok   NULL  PINNED from the prelude's restore source, else the dispatched PR's base or the push's: grader PINNED
+  ok   NULL  PINNED from the gate's restore source, else the base: grader PINNED
+  ok   NULL  PINNED from the step's resolved source, else the base: grader PINNED
+  ok   EXEC  if/then prefers the old path: ['.claude/workflows/policy_lint.mjs', 'tools/policy/policy_lint.mjs']
+  ok   EXEC  python3 -I dev/audit/rounds/x/fix.py --check: dev/audit/rounds/x/fix.py
+  ok   EXEC  python3 -I tools/audit/x.py: tools/audit/x.py
+  ok   EXEC  python3 -I docs/x.py: not an execution
+  ok   REACH a callee of a pull_request caller is PR-reachable: True
+  ok   REACH a callee only a push workflow calls is not (null): False
+  ok   REACH an uncalled callee is not (null): False
+  ok   GRADER a cap path in a code string is a read: True
+  ok   GRADER a quoted cap name in a comment is not (null): False
+  ok   GRADER a cap name in a docstring is not (null): False
+  ok   GRADER another file's name is not (null): False
+  ok   GRADER a script run.sh runs that quotes a cap is a grader: ['tests/structure.py']
+  ok   GRADER a commented-out run is not (null): []
+  ok   RESIDUE a derived, unowned residue entry applies: (['tests/x.py'], [])
+  ok   RESIDUE an entry H no longer derives is stale (null): ([], ['tests/x.py'])
+  ok   RESIDUE an entry an owner now holds is stale (null): ([], ['tests/x.py'])
+  ok   OWNER an owned directory owns its file: ['dev/governance/roles/COMMON.md']
+  ok   OWNER a later ownerless line un-owns it (the #4595 shape): []
+SELF-TEST: 59 probe(s), 20 null(s), 0 wrong
