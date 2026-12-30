@@ -1,0 +1,42 @@
+== d b4977
+one zone tank          {"plan": "012dbee65c", "obj": 135.81524, "booked": 0.0, "walk": 4002.669, "floor": null, "causes": null, "status": "optimal", "missing": []}
+null no derate         {"plan": "8491c987c8", "obj": 97.29322, "booked": 3544.154, "walk": 3544.154, "floor": null, "causes": null, "status": "optimal", "missing": []}
+smart valve            {"plan": "3c1546e3de", "obj": 144.52171, "booked": 0.0, "walk": 3512.156, "floor": null, "causes": null, "status": "optimal", "missing": []}
+no valve buffer        {"plan": "012dbee65c", "obj": 135.81524, "booked": 0.0, "walk": 4002.669, "floor": null, "causes": null, "status": "optimal", "missing": []}
+combi store            {"plan": "012dbee65c", "obj": 135.81524, "booked": 0.0, "walk": 4002.669, "floor": null, "causes": null, "status": "optimal", "missing": ["dhw_tank_type"]}
+small tank big draw    {"plan": "72ec4595d0", "obj": 179.87783, "booked": 0.0, "walk": 8558.874, "floor": null, "causes": null, "status": "optimal", "missing": []}
+two zones              {"plan": "012dbee65c", "obj": 135.81524, "booked": 0.0, "walk": 4002.669, "floor": null, "causes": null, "status": "optimal", "missing": ["two_zone_mode"]}
+no hot water           {"plan": "bbef6b9e35", "obj": 115.82353, "booked": 0.0, "walk": 0.0, "floor": null, "causes": null, "status": "optimal", "missing": []}
+== e b4977
+winter_two_zone_dhw    {"plan": "71a3276f0e", "obj": 125.51678, "booked": 0.0, "walk": 1812.54, "floor": null, "causes": null, "status": "optimal", "missing": []}
+dhw_cold_tank          {"plan": "e59cb01dd2", "obj": 102.53446, "booked": 0.0, "walk": 4073.886, "floor": null, "causes": null, "status": "optimal", "missing": []}
+legionella_due         {"plan": "17ae5078bb", "obj": 97.57423, "booked": 715.966, "walk": 1212.554, "floor": null, "causes": null, "status": "optimal", "missing": []}
+wood_coil              {"plan": "7c98ebe3ca", "obj": 108.34195, "booked": 0.0, "walk": 2407.368, "floor": null, "causes": null, "status": "optimal", "missing": []}
+valve_storage_smart_write {"plan": "962129b167", "obj": 118.0829, "booked": 0.0, "walk": 0.0, "floor": null, "causes": null, "status": "optimal", "missing": []}
+everything_on          {"plan": "d2cac38db8", "obj": 103.98894, "booked": 0.0, "walk": 1874.883, "floor": null, "causes": null, "status": "optimal", "missing": []}
+combi store            {"plan": "012dbee65c", "obj": 135.81524, "booked": 0.0, "walk": 4002.669, "floor": null, "causes": null, "status": "optimal", "missing": []}
+two zones null         {"plan": "f34e10eb9d", "obj": 87.77636, "booked": 2145.819, "walk": 2145.819, "floor": null, "causes": null, "status": "optimal", "missing": []}
+== f b4977
+combi valve store      {"plan": "3c51d0318d", "obj": 156.59838, "booked": 2597116.144, "walk": 2741873.583, "floor": null, "causes": null, "status": "optimal", "combi": true}
+combi null no derate   {"plan": "3481b6e836", "obj": 153.82172, "booked": 2130241.778, "walk": 2130241.778, "floor": null, "causes": null, "status": "optimal", "combi": true}
+valve slab + tank      {"plan": "25f2628bf1", "obj": 132.06512, "booked": 0.0, "walk": 1609.738, "floor": null, "causes": null, "status": "optimal", "combi": false}
+wood two tank + dhw    {"plan": "07b82390e5", "obj": 109.70456, "booked": 0.0, "walk": 1841.517, "floor": null, "causes": null, "status": "optimal", "combi": false}
+== e a4977
+winter_two_zone_dhw    {"plan": "71a3276f0e", "obj": 125.51678, "booked": 1812.54, "walk": 1812.54, "floor": null, "causes": null, "status": "optimal", "missing": []}
+dhw_cold_tank          {"plan": "e59cb01dd2", "obj": 102.53446, "booked": 4073.886, "walk": 4073.886, "floor": null, "causes": null, "status": "optimal", "missing": []}
+legionella_due         {"plan": "17ae5078bb", "obj": 97.57423, "booked": 1212.554, "walk": 1212.554, "floor": null, "causes": null, "status": "optimal", "missing": []}
+wood_coil              {"plan": "7c98ebe3ca", "obj": 108.34195, "booked": 2407.368, "walk": 2407.368, "floor": null, "causes": null, "status": "optimal", "missing": []}
+valve_storage_smart_write {"plan": "962129b167", "obj": 118.0829, "booked": 0.0, "walk": 0.0, "floor": null, "causes": null, "status": "optimal", "missing": []}
+everything_on          {"plan": "d2cac38db8", "obj": 103.98894, "booked": 1874.883, "walk": 1874.883, "floor": null, "causes": null, "status": "optimal", "missing": []}
+combi store            {"plan": "012dbee65c", "obj": 135.81524, "booked": 4002.669, "walk": 4002.669, "floor": null, "causes": null, "status": "optimal", "missing": []}
+two zones null         {"plan": "f34e10eb9d", "obj": 87.77636, "booked": 2145.819, "walk": 2145.819, "floor": null, "causes": null, "status": "optimal", "missing": []}
+== f a4977
+combi valve store      {"plan": "3c51d0318d", "obj": 156.59838, "booked": 2741873.583, "walk": 2741873.583, "floor": null, "causes": null, "status": "optimal", "combi": true}
+combi null no derate   {"plan": "3481b6e836", "obj": 153.82172, "booked": 2130241.778, "walk": 2130241.778, "floor": null, "causes": null, "status": "optimal", "combi": true}
+valve slab + tank      {"plan": "25f2628bf1", "obj": 132.06512, "booked": 1609.738, "walk": 1609.738, "floor": null, "causes": null, "status": "optimal", "combi": false}
+wood two tank + dhw    {"plan": "07b82390e5", "obj": 109.70456, "booked": 1841.517, "walk": 1841.517, "floor": null, "causes": null, "status": "optimal", "combi": false}
+== f main
+combi valve store      {"plan": "eadb91ed5c", "obj": 212.82063, "booked": 2717909.603, "walk": 2717909.603, "floor": null, "causes": null, "status": "optimal", "combi": true}
+combi null no derate   {"plan": "48f553b71b", "obj": 205.19717, "booked": 735331.873, "walk": 735331.873, "floor": null, "causes": null, "status": "optimal", "combi": true}
+valve slab + tank      {"plan": "a59e0d08ed", "obj": 128.85405, "booked": 1609.738, "walk": 1609.738, "floor": null, "causes": null, "status": "optimal", "combi": false}
+wood two tank + dhw    {"plan": "dae9b2ffdc", "obj": 106.9644, "booked": 1665.319, "walk": 1665.319, "floor": null, "causes": null, "status": "optimal", "combi": false}
