@@ -42,7 +42,7 @@ self-test merge-main-bot rc=0 (1 s, logs/033.log)
 self-test figure-block rc=0 (0 s, logs/034.log)
 self-test dependency-graph-census rc=0 (0 s, logs/035.log)
 self-test app-verdict-poster rc=0 (15 s, logs/036.log)
-self-test verdict-bus: NOT RUN to its end yet: running for 3 min, last line: ok   P850 fail-closed (wrong-login): dispatches full review
+self-test verdict-bus rc=0 (220 s, logs/037.log)
 self-test budget-raise-gate: NOT RUN
 self-test machinery-ratchet: NOT RUN
 self-test codeql-leg-scope: NOT RUN
