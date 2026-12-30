@@ -4,3 +4,4 @@
 1798666524 HB waits for done-m2a
 1798666545 CKPT first run failed at import (system python lacked homeassistant); rerun under /opt/hpo/venv-ha snapshot 16667707bef4
 1798666552 HB waits for done-m2a
+1798666563 CKPT suite blocked: venv-ha lacks paho and venv-ci/venv-ha lack scipy; locating declared deps snapshot 63f4d05ac8d5
