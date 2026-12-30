@@ -1,0 +1,12 @@
+head/Haswell       (-6.0, 18.6) c1 13/13 c2 13/13 p0 0.138..0.734 J 87.0594 range 0.2042 | off-on min -0.0476 mean +0.0137 max +0.0611 {'later_floor'}
+head/Prescott      (-6.0, 18.6) c1 12/13 c2 12/13 p0 0.073..0.616 J 87.0608 range 0.1893 {'later_floor', 'idle_coasting'}
+head/Sandybridge   (-6.0, 18.6) c1 11/13 c2 11/13 p0 0.000..0.681 J 87.0601 range 0.2046 {'later_floor', 'idle_coasting'}
+head/SkylakeX      (-6.0, 18.6) c1 11/13 c2 11/13 p0 0.002..0.670 J 87.0602 range 0.1908 | off-on min -0.0269 mean +0.0082 max +0.0412 {'later_floor', 'idle_coasting'}
+main/Haswell       (-6.0, 18.6) c1 13/13 c2 13/13 p0 0.138..0.612 J 87.0548 range 0.1908 | off-on min -0.0228 mean +0.0081 max +0.0375 {'later_floor'}
+main/Prescott      (-6.0, 18.6) c1 12/13 c2 12/13 p0 0.000..0.596 J 87.0607 range 0.2186 {'later_floor', 'idle_coasting'}
+main/Sandybridge   (-6.0, 18.6) c1 13/13 c2 13/13 p0 0.160..0.615 J 87.0654 range 0.1657 {'later_floor'}
+main/SkylakeX      (-6.0, 18.6) c1 12/13 c2 12/13 p0 0.008..0.591 J 87.0566 range 0.1803 | off-on min -0.0240 mean +0.0065 max +0.0305 {'later_floor', 'idle_coasting'}
+old/Haswell        (-6.0, 18.6) c1 13/13 c2 13/13 p0 0.138..0.612 J 87.0548 range 0.1908 | off-on min -0.0228 mean +0.0081 max +0.0375 {'later_floor'}
+old/Prescott       (-6.0, 18.6) c1 12/13 c2 12/13 p0 0.000..0.596 J 87.0607 range 0.2186 {'later_floor', 'idle_coasting'}
+old/Sandybridge    (-6.0, 18.6) c1 13/13 c2 13/13 p0 0.160..0.615 J 87.0654 range 0.1657 {'later_floor'}
+old/SkylakeX       (-6.0, 18.6) c1 12/13 c2 12/13 p0 0.008..0.591 J 87.0566 range 0.1803 | off-on min -0.0240 mean +0.0065 max +0.0305 {'later_floor', 'idle_coasting'}
