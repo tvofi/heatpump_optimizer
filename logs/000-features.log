@@ -1,0 +1,400 @@
+  ok   …and it raises no Repairs card
+  ok   a pair the owner edited to differ still gets it (mutation check)
+  ok   …and so does a raised disinfection temperature on the default limit
+  FAIL …but a combi store with no potable water runs no cycle and gets no card  [issues ['dhw_legionella_above_setpoint']]
+
+-- Weather staleness is surfaced (M2)
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  ok   a failed weather fetch latches the outage and marks the forecast stale
+  ok   a second failed cycle counts the outage but keeps one staleness start
+Error fetching weather forecast: weather integration broken. Plans continue on the last forecast, marked stale.
+  ok   the fabricated fallback forecast exists and is stale from birth
+  ok   a successful fetch clears the outage and the staleness
+Empty forecast returned for weather.home. Plans continue on the last forecast, marked stale.
+  ok   an empty result keeps the previous forecast, marked stale
+Error fetching weather forecast: weather integration broken. Plans continue on the last forecast, marked stale.
+  ok   a raising fetch with a previous forecast keeps it, marked stale
+Error fetching weather forecast: weather integration broken. Plans continue on the last forecast, marked stale.
+  ok   a raising fetch with no forecast and no entity state fabricates nothing
+  ok   a non-numeric solar_irradiance entry does not latch the fresh forecast stale
+  ok   a non-numeric solar_irradiance entry does not tear the solar series
+  ok   a non-numeric native_solar_irradiance entry does not latch the fresh forecast stale
+  ok   a non-numeric native_solar_irradiance entry does not tear the solar series
+
+-- exception translations (D10-17, #217)
+  ok   clear_manual_plan with an unknown entry_id raises a translatable error
+  ok   clear_manual_plan with a known but unloaded entry_id raises a translatable error
+  ok   clear_manual_plan with no loaded entry at all raises a translatable error
+  ok   every action resolves its config entries before it returns: an unknown entry_id, or none loaded, is refused by all of them (D10-s1-51)
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+The last run ended without switching the heat pump's power switch back on; the first plan decides on it now
+  ok   apply_schedule on a known, loaded entry still answers an empty call and applies a valid one (the D10-s1-51 census's null control)
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+The last run ended without switching the heat pump's power switch back on; the first plan decides on it now
+  ok   set_thermal_parameters with a deadband-less hot water minimum raises a translatable error
+  ok   assign_entity with a nonexistent entity raises a translatable error
+  ok   assign_entity with a wrong-domain entity raises a translatable error
+  ok   apply_topology with a layout this system cannot use raises a translatable error
+  ok   apply_schedule with unparseable hot water windows raises a translatable error
+  ok   apply_schedule that introduces a comfort-band violation raises a translatable error
+  ok   apply_schedule with a deadband-less hot water minimum raises a translatable error
+  ok   apply_schedule with unparseable quiet windows raises a translatable error
+  ok   set_thermal_parameters with unparseable quiet windows raises a translatable error
+  ok   simulate_plan with unparseable quiet windows raises a translatable error
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+The last run ended without switching the heat pump's power switch back on; the first plan decides on it now
+  ok   apply_schedule whose off window overlaps the hot-water windows the same call stores raises a translatable error
+  ok   apply_schedule accepts valid quiet rows and the fraction, canonicalised into the entry's options
+  ok   apply_schedule without the fraction keeps a stored 0.6
+  ok   apply_schedule with an explicit 1.0 resets a stored 0.6 to 1.0
+  ok   the what-if and live-config folds apply an explicit 1.0 over a stored 0.6 and keep it when absent
+  ok   set_thermal_parameters refuses a 71 °C disinfection temperature and accepts 70
+  ok   set_thermal_parameters accepts a 55 °C disinfection temperature and refuses 54
+  ok   set_thermal_parameters routes the quiet keys into the live config and the options
+  ok   simulate_plan with valid quiet rows runs past quiet validation and refuses on the missing plan, its own next lane
+  ok   apply_manual_plan with an unparseable expires_at raises a translatable error
+  ok   set_away with an unparseable return_time raises a translatable error (D10-s1-01)
+  ok   apply_manual_plan with an invalid slot raises a translatable error
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+The last run ended without switching the heat pump's power switch back on; the first plan decides on it now
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+  ok   set_thermal_parameters accepts a hot water minimum exactly at the deadband ceiling and refuses one 0.01 past it (#1533)
+  ok   apply_schedule accepts a hot water minimum exactly at the deadband ceiling and refuses one 0.01 past it (#1533)
+  ok   climate.set_temperature outside the comfort band raises a translatable error
+  ok   every exception key is raised by an _et_check above or named as not driven here
+  ok   every raised exception key exists in strings.json and every translation
+  ok   each exception message names exactly the placeholders its raise passes
+  ok   the exceptions section stays parity-identical between strings.json and en.json
+
+-- Dead symbols stay deleted (#226)
+  ok   the ten #226 symbols no longer exist in production
+  ok   grid_fee.max_abs_component and grid_fee.min_component stay (aliased imports)
+  ok   the four getattr-read CONF keys stay live in from_config
+  ok   an unset GOLDEN_MODE gets the drift comparison, not the strict one
+  ok   and compares against the fork point when no ref was named
+  ok   the default is stated in one place both this file and golden.py read
+  ok   GOLDEN_MODE=strict still gets the strict comparison, ref or no ref
+  ok   a misspelt mode falls to strict here exactly as it does in run.sh
+  ok   GOLDEN_MODE=drift takes the named ref verbatim
+  ok   and delegates to the same script and arguments run.sh's drift lane uses
+  ok   --only with no GOLDEN_MODE set selects strict, as derive_closures needs
+  ok   --record with no GOLDEN_MODE set selects strict too
+  ok   --record against an explicit GOLDEN_MODE=drift is refused, not guessed
+  ok   tests/run.sh exports GOLDEN_MODE and GOLDEN_REF to the scripts it runs
+  ok   golden.py's entry point hands a drift run to the drift comparison
+  ok   run_drift runs exactly the command drift_command names, from the repo root
+  ok   and reports the comparison's own exit status, not its own opinion of it
+
+-- #369/#370/#1738 — the duplication window can fire, and --record refuses a laundered regression
+  ok   a copy in ANOTHER module is one copy, whatever its locals are called (#1738 a)
+  ok   a third copy costs one more, not two more: copies, not pairs
+  ok   a re-wrap or a comment moves nothing: the window is the AST, not the lines
+  ok   the node floor holds: two short shared statements are not a copy
+  ok   the shipped window is 2 statements of at least 30 nodes (#1738)
+  ok   regression_rows names the metric that moved the wrong way, old and new (#370)
+  ok   cross_seam_edges moving up IS a regression row: the retired ratio's band is gone
+  ok   --record REFUSES a worsened metric by default and leaves the table untouched
+  ok   an explicit --allow-regression reason lets it through and writes the new value
+  ok   a blank reason is refused, so the flag cannot decay into pasted boilerplate
+  ok   a pure tightening still records with no flag -- that is the point of the exercise
+  ok   and the path that proceeds still stamps a resolvable recorded_at (#363)
+  ok   cross_seam_edges is recorded like every other row -- a tightening lands
+  ok   --allow-regression is a flag that demands a reason, not a bare switch
+
+-- #350/#374 — an improvement must be recorded, and the worst method has a budget
+  ok   improvement_rows names every metric with headroom, budget and measured (#350)
+  ok   and is the exact mirror of regression_rows: a worsening is not an improvement
+  ok   a level metric is neither an improvement nor a regression
+  ok   no metric is exempt from the ratchet: the two retired categories are gone
+  ok   improvement_rows names cross_seam_edges like any other row when it falls
+  ok   the ratchet FAILS on an improvement instead of printing a note (#350)
+  ok   and the improvement block names all three, so the author knows what to write down
+  ok   and prints the exact runnable command, not just the numbers
+  ok   and frames it as 'you made this better, write it down', not as a breach
+  ok   a zero-headroom tree still passes silently -- eleven of the last eighteen commits
+  ok   a worsening still fails, and still as a breach
+  ok   headroom on cross_seam_edges alone is an unrecorded improvement, so the run fails
+  ok   an unrecorded improvement is not a violation at the exit code (#808)
+  ok   with a breach in the same diff the improvement is still named but --record is not offered
+  ok   table_maxima reports the worst row of each table measure() already sorts (#374)
+  ok   and it is a MAX, not the first row -- an unsorted table still reports the worst
+  ok   an empty table reads 0, which tightens the gate rather than opening a hole
+  ok   and measure() wires both budget keys to it (#374)
+  ok   both are plain counts, so the existing current > budget arm handles them
+  ok   one extra `and` clause inside a function costs exactly 1 of CC -- the vector, priced
+  ok   and print_report prints both, so the evidence and the RESULT line agree
+  ok   sum_cc is rejected IN THE CODE, with the reason and the issue it would break (#374)
+  ok   the dead-member census exempts the names HA looks up on an instance (#1395)
+  ok   a @property nothing reads is a dead member; one a live member reads is not (D7-s3-02)
+  ok   and measure() carries the count and print_report prints an evidence line (#1395)
+
+-- #283 numpy scalars at compute_solar_gain and _deferred_energy_cost
+  ok   compute_solar_gain returns a builtin float when irradiance is numpy (#283)
+  ok   the zero-sun early return is already a builtin float (#283)
+  ok   _deferred_energy_cost returns a builtin float when stores are numpy (#283)
+  ok   predicted_savings subtraction of that cost stays a builtin float (#283)
+  ok   get_current_action solar_gain_kw is a builtin float after compute_solar_gain (#283)
+
+-- #284 legacy schedule publishes the full horizon
+  ok   _build_data_dict publishes the full 24 h schedule, not 6 h (#284)
+  ok   and the DHW schedule matches that span (#284)
+
+-- #193 S3 — the two payload halves stay key-identical
+  ok   the plan views spread into the solved half are non-empty, so the key-set check below is not vacuous (#193)
+  ok   solved and not-run payload halves publish the same key set (#193)
+  ok   the solved half reads dhw_heating_active off the current_action passed in (#193)
+  ok   the solved half carries the plan views the coordinator publishes (#193)
+
+-- #193 S3 — the ECL110 publish helpers, over plain values
+  ok   ecl110_legacy_payload builds its context from the action passed in (#193)
+  ok   and the payload's top-level keys are exactly the published five (#193)
+  ok   publish_ecl110_topics writes nothing when neither topic is configured (#193)
+  ok   the /set topic carries the plain integer and the legacy topic the JSON (#193)
+  ok   a failed /set write does not suppress the legacy publish (#193)
+  ok   and that failure is logged, not swallowed silently (#193)
+  ok   both arms publish blocking, so a broker failure reaches the arm's own except (#193)
+
+-- R10-GENERIC-HEAT-CURVE — the displace through a number entity, kind offset
+  ok   no topic and an offset entity: one publish of 5 sends one set_value of 5 (R10-GENERIC-HEAT-CURVE)
+  ok   the entity option empty: no set_value, and the /set topic still carries the integer (W7)
+  ok   both configured: MQTT first with the full integer, the entity bounded by the 3 K default band
+  ok   a kelvin entity is sent -2 for -2, never 271.15 through the absolute helpers (T1)
+  ok   a Fahrenheit entity is sent the difference x9/5: 2 K is 3.6 °F (T1)
+  ok   an entity range narrower than the displace saturates and is latched once, naming it (W6)
+  ok   a reading already at the target is not written (W1)
+  ok   inside the grace a differing reading proves nothing: no second write (W2)
+  ok   after the grace the first miss is written once more (W2)
+  ok   a second miss for the same target latches a warning and sends nothing (W3)
+  ok   and a new target is written again (W3)
+  ok   the 24 h write guard is 2 x 1440 / interval: 96 at the default 30 min (W4)
+  ok   at the guard nothing is written and it is latched; one below it the write goes (W4)
+  ok   absent, unavailable, a non-temperature unit, a sensor, a range without 0 or a raising service: no value lands, the failure is latched, the MQTT arm still publishes
+  ok   MODE_OFF after a write writes one 0 (the off rule)
+  ok   and while off the arm writes nothing, nor does a second off
+  ok   nothing written, nothing restored; an unconfigured entity is never written
+  ok   unload after a write writes one 0, through async_unload_entry (the off rule)
+  ok   MODE_OFF and unload leave displace 0 standing on both ECL110 topics, retain on and off
+  ok   the legacy neutral body releases supply: heat_pump_on true, displace 0, reason off_restore
+  ok   publish_ecl110_topics with no topic configured publishes nothing and reports success
+  ok   an MQTT arm never published is not restored; one published is restored once, not per off
+Error publishing ECL110 direct displace MQTT command: broker gone
+Traceback (most recent call last):
+  File "./custom_components/heatpump_optimizer/heat_curve.py", line 287, in publish_ecl110_topics
+    await hass.services.async_call(
+    ...<9 lines>...
+    )
+  File "./tests/features.py", line 44337, in _gmf_refuse
+    raise RuntimeError("broker gone")
+RuntimeError: broker gone
+Restore of ecl/set to 0.0 on mode_off failed: an ECL110 topic refused the neutral displace
+Error publishing ECL110 legacy MQTT command: broker gone
+Traceback (most recent call last):
+  File "./custom_components/heatpump_optimizer/heat_curve.py", line 310, in publish_ecl110_topics
+    await hass.services.async_call(
+    ...<9 lines>...
+    )
+  File "./tests/features.py", line 44337, in _gmf_refuse
+    raise RuntimeError("broker gone")
+RuntimeError: broker gone
+Restore of ecl/set to 0.0 on mode_off failed: an ECL110 topic refused the neutral displace
+  ok   a topic refusing the neutral leaves the MQTT arm armed and counts no restore
+  ok   an MQTT arm whose topics were cleared is disarmed unwritten, no restore counted
+  ok   the legacy payload's heat_pump_on is the switch's write, inside its step and a step late; no write and no key: off
+  ok   a write left armed by a crash is restored by the next run's first off
+  ok   a stand-in second consumer registers without editing the hook: its baseline, captured before its first write, survives a restart and is what the restore writes
+No baseline readable from number.space_setpoint: not written, nothing to restore it to
+  ok   and an unreadable baseline refuses the consumer's write: nothing to restore it to
+  ok   an unregistered consumer, or one its factory reads as unconfigured, refuses the write and leaves no record behind
+  ok   a restore whose write raises sends nothing, stays armed and latches a warning naming the entity
+  ok   and the next off retries it: one write of the neutral 0, disarmed and counted
+  ok   an armed consumer no longer configured is disarmed unwritten: its entity is not the optimizer's
+Could not persist the off-restore store: store gone
+Traceback (most recent call last):
+  File "./custom_components/heatpump_optimizer/store.py", line 299, in save_held
+    await save()
+  File "./tests/features.py", line 44517, in _ghc_store_gone
+    raise RuntimeError("store gone")
+RuntimeError: store gone
+  ok   a store that cannot save still arms the write, and one that cannot be removed does not raise
+  ok   T2 at its bounds: a range starting or ending at 0 is an offset, one starting at 0.5 or ending at -0.5 is not
+  ok   every refusal of the pure convert names why and is never read as saturated
+Heat-curve entity number.heating_offset range narrower than the displace -3 K: sending -2.0
+  ok   a range narrower than the displace saturates on the low side too: -3 K sends -2 (W6)
+  ok   a reading exactly half a step from the target holds: 2.25 against 2 at step 0.5 is not written (W1)
+  ok   a target within half a step of the last write is that write, still in its grace: 3 after 2 at step 2 sends nothing (W2)
+  ok   a reading that held clears the misses, and the grace is 90 s: a miss 91 s after the write is written once more, not given up (W1, W2)
+  ok   writes older than 24 h leave the guard: a full day of them 24 h and 1 s old blocks nothing (W4)
+Heat-curve entity number.heating_offset: 96 writes in 24 h reached the guard, refused
+  ok   at exactly 90 s the grace is over: a miss then is written once more (W2's bound)
+  ok   and a write exactly 24 h old still counts: a full day of them at that age blocks the write (W4's bound)
+Heat-curve entity number.heating_offset: 96 writes in 24 h reached the guard, refused
+Heat-curve entity number.heating_offset is unavailable: not written
+  ok   the entity arm answers True only for a write sent: held, capped and unreadable are False
+Heat-curve entity number.heating_offset write failed: integration gone
+  ok   a write that succeeds clears the failure latch, and so does a readable entity: the next failure is warned again, not swallowed
+  ok   the heat-curve diagnostics: zeros before any write, the write and its 24 h count after one
+  ok   publish called without mode_off writes the entity: only the off mode suppresses the arm
+  ok   a restore that succeeded cleared its latch: the next failed restore is warned again
+  ok   and after the retry succeeds no failure is held for that consumer
+  ok   a write the restore hook refuses to arm is never sent: the arm refuses before the write
+  ok   a heat-curve write armed before its entity option was cleared is disarmed unwritten at the next off
+  ok   a mode change that is not into off, or off to off, restores nothing and answers 0
+Removed with heat_curve still armed: what it wrote keeps the optimizer's value
+  ok   a restore is persisted, so the next run does not restore it again; a forgotten entry's armed set is gone from the store
+  ok   the persisted armed set is read once per entry, not at every arm
+  ok   the off-restore store is at version 1: a bump strands every persisted armed set without a migration
+  ok   a factory reset keeps the heat-curve kind beside its entity (ghc-d03)
+  ok   off then on inside the grace, plan unchanged: the re-enable rewrites 2 over the restore's 0, never held as W2's grace of the write before the off
+  ok   a rewrite that held, then off and on at the same target: 2 is written again and W3 does not latch against the restore's own 0
+  ok   null control, the same history without the off and on: the held 2 is not rewritten, nothing warned
+  ok   unload, then the reloaded coordinator for the same entry inside the grace: 2 is written over the restore's 0
+  ok   a re-enable at 0 right after a restore that did not hold is inside the restore's own grace (W2)
+  ok   and after its grace the restore's first miss is written once more, not given up on the plan's earlier miss (W3)
+Restore of number.heating_offset to 0.0 on mode_off failed: integration gone
+  ok   a restore whose write raised leaves the arm's record at the plan's write
+  ok   the peak guard's engage writes the plan less the nudge to the entity, its release the plan again
+  ok   boost writes the displace maximum to the entity, the boost mode and the space boost overlay alike
+  ok   the learned curve bias reaches the entity: 3 with a -1 bias sends 2; with curve learning off, 3
+  ok   the chokepoint called while off writes no entity value; the MQTT arm still carries the integer
+
+-- R10-GENERIC-HEAT-CURVE-PERSISTENT — kind persistent: a stored curve parameter
+  ok   kind persistent: displace 2 on a 22 °C parameter writes 24 and records {number.x, 22} before it
+  ok   kind persistent's defaults are the research's: a 3 K band, 12 writes a day, a 60 min dwell (O5)
+Heat-curve entity number.x range narrower than the displace 2 K: sending 23.0
+  ok   the band bounds the displace: 8 K on a 22 °C baseline writes 25, never 30 (I1)
+  ok   a Fahrenheit parameter is displaced by whole steps inside the band: 2 K is 3.6 °F, sent as 3.5 (I1)
+  ok   the entity's own range bounds it too: max 23 sends 23
+  ok   a reading that holds the last write is ours, never an edit: the baseline is not re-saved
+  ok   a reading already at the target is not written, armed or not (W1)
+  ok   the dwell holds a second change for 60 min after the last write, and releases it after (P5)
+  ok   budget 2: one displace and its restore; a second displace, or a return to the baseline the restore would repeat, is refused, so the day's writes never pass the budget (P4, I2)
+  ok   budget 0, and budget 1 whose one write is the one kept back, write nothing, so nothing is armed and nothing restored, as the docs say (fix review 1 of #3402). Null control: budget 2 writes 24 above
+  ok   a new local day starts the count afresh: yesterday's full budget blocks nothing, today's one write does
+  ok   kind persistent does not consult W4: a full offset guard blocks nothing (ghcp-r2)
+  ok   MODE_OFF and unload each write the baseline 22 once, and the restore is the record's last write
+  ok   the dwell and the count survive a restart, and the crash residue's 24 is never re-captured: the new run writes 25 from 22, and off restores 22 (O3)
+Heat-curve entity number.x write failed: integration gone
+  ok   a reading still at the write before is the write missing, never the user's edit: rewritten once from the kept baseline 22
+  ok   and a second miss of the same target latches a warning and sends nothing (W3)
+Heat-curve entity number.x write failed: integration gone
+  ok   a rewrite that held clears the miss: a later revert is rewritten once more, not latched (W1, W3)
+  ok   a reading of 21 while 24 was written, after the grace, is the user's edit: the baseline becomes 19, which holds 21 at displace 2, and off restores 19 (P6)
+  ok   inside the grace a differing reading proves nothing: the baseline is kept, nothing written
+  ok   range 20..35, 22 displaced +3 to 25, set to 21 by hand: the baseline is the floor 20, not 18, and off restores 20; the plan's +3 then writes 23, the floor's own +3 (P6 bounded by I1). Null control: an edit to 24 adopts 21, holds 24 unwritten and off restores 21
+  ok   range 20..35, 32 displaced -3 to 29, set to 34 by hand: the baseline is the ceiling 35, not 37, and off restores 35. Null control: an edit to 31 adopts 34 and off restores 34
+  ok   after the floor edit the neutral writes the baseline off restores, 20, unsaturated: displace 0 and off agree. Null control: after an edit to 24 the neutral writes 21 and off restores 21
+  ok   absent, unavailable, a non-temperature unit, a sensor or a reading outside its own range: nothing written, nothing armed, the refusal latched
+  ok   the persistent diagnostics: the last write, today's count against the budget, the armed hook
+  ok   at exactly 90 s the grace is over: a differing reading then is the user's edit (the grace's bound)
+  ok   and at exactly 60 min the dwell is over: the second change is written (the dwell's bound)
+Heat-curve entity number.x write failed: integration gone
+  ok   half a step from the last write is still ours, and half a step from the write before is still missed: neither moves the baseline (classify's bounds)
+Heat-curve entity number.x range narrower than the displace -3 K: sending 5.0
+  ok   the range bounds the low side too: -3 K from 6 on 5..35 sends 5; a reading on either of its own bounds is inside its range and is written from
+  ok   a refusal by the day's budget is logged once a day, not at every publish
+  ok   a unit refusal names the unit
+  ok   a record with today's day and no count holds no writes
+Heat-curve entity number.x is unavailable: not written
+  ok   the persistent arm answers True only for a write sent: held (W1), held by the dwell, unreadable, over the budget and refused by the hook are False, and the refused arm writes nothing
+  ok   armed on A, options to B, restart: off restores A to its 22 and leaves B untouched; B is then armed with its own baseline 40 and written 42 (rule R, I5)
+  ok   and with no off between, B's first arm restores A first, then captures B; the record counts B's write alone, never A's restore as B's
+  ok   the A restore fails: B's write is refused, the failure latched, and A stays armed
+  ok   the entity cleared with A armed: off restores A through the writer the heat curve registered
+  ok   kind persistent armed on A, options to kind offset on A: A is restored to its baseline before the first offset write arms the neutral entry
+  ok   a neutral entry left by kind offset, options to kind persistent: disarmed unwritten, the baseline captured afresh, and 0 never written to the stored parameter
+  ok   a baseline restore whose write answers False (no set-point service) is a failure: latched, still armed
+  ok   a baseline entry whose consumer is unconfigured and registered no writer is disarmed unwritten, naming the entity and the value to set by hand
+  ok   async_rebaseline on another entity or an unarmed key answers False and saves nothing; on the armed entity it moves the baseline and saves
+The value stored to restore for no_value is unusable ({'entity_id': 'number.q'}): nothing is restored
+The value stored to restore for no_entity is unusable ({'value': 21}): nothing is restored
+The value stored to restore for text is unusable ('x'): nothing is restored
+  ok   a stored entry reads as a baseline only with an entity and a value; a bare number stays #3299's number, anything else is dropped and restores nothing (D1-s2-08)
+  ok   a bare-number entry #3299 stored keeps its value at the next arm, never re-captured
+  ok   a stored #3299 record {armed: {heat_curve: null}} loads and restores as at e066a630: one 0, then {armed: {}}
+  ok   remove with a baseline still armed names the entity and the value to set by hand, writes nothing and deletes the record; a neutral entry still armed is named once, with no value (C4, ADR-004)
+  ok   the consumer's state section survives the restore that pops its arm, and remove drops it (C3)
+
+-- R5-D12-01 — the ECL110 MQTT surface exists only when configured
+  ok   a config with no ecl110_* topic key publishes no MQTT displace command (R5-D12-01)
+  ok   and reports no command or state topic it would ever write or read (R5-D12-01)
+  ok   topics stored blank stay a no-publish, as before (R5-D12-01)
+  ok   a configured install still publishes /set and legacy JSON to its own topics (R5-D12-01 null control)
+  ok   a state topic stored alone subscribes but publishes nothing -- no topic any other key stands in (R5-D12-01, design choice)
+  ok   an install carrying the shipped default topics STORED keeps its two publishes (R5-D12-01)
+  ok   an unconfigured install subscribes to no ECL110 state topic -- not even the shipped default (R5-D12-01)
+  ok   a blank-stored state topic subscribes nowhere either (R5-D12-01)
+  ok   a configured state topic still subscribes (R5-D12-01 null control)
+
+-- W3-G2 — DHW planner re-simulation count (#289)
+  ok   winter single-zone planning uses fewer than 64 simulate_dhw_only calls (judge baseline per _build_dhw_requirements)
+Traceback (most recent call last):
+  File "./tests/features.py", line 45938, in <module>
+    _g2_mut_calls = _g2_planning_sim_calls(
+        price_profile="winter_typical", weather_profile="winter_cold"
+    )
+  File "./tests/features.py", line 45885, in _g2_planning_sim_calls
+    _dhw_planner(opt)._build_dhw_requirements(
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        _dhw_horizon(prices=built["prices"], outdoor=built["outdoor"],
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                     n=n, dt=0.25, step_hours=step_hours, state=st),
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        p_max=opt.model.params.max_electrical_power,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "./custom_components/heatpump_optimizer/dhw_planner.py", line 990, in _build_dhw_requirements
+    ) = self._dhw_legionella_plan(
+        ~~~~~~~~~~~~~~~~~~~~~~~~~^
+        h,
+        ^^
+    ...<7 lines>...
+        off_steps=off_steps,
+        ^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "./custom_components/heatpump_optimizer/dhw_planner.py", line 710, in _dhw_legionella_plan
+    legionella_due, legionella_hour, legionella_step = self._dhw_legionella_due(
+                                                       ~~~~~~~~~~~~~~~~~~~~~~~~^
+        h,
+        ^^
+    ...<6 lines>...
+        off_steps=off_steps,
+        ^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "./custom_components/heatpump_optimizer/dhw_planner.py", line 493, in _dhw_legionella_due
+    ramp = self._dhw_plan_temps(
+        legionella_charge(n_steps, p_dhw_run, off),
+        float(initial_state.dhw_temperature), outdoor_temps, draw_rates, dt, humidity)
+  File "./custom_components/heatpump_optimizer/dhw_planner.py", line 1485, in _dhw_plan_temps
+    self.model.simulate_dhw_only(
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        initial_temp=initial_temp,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+        **walk_beside(self._beside_kw),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "./tests/features.py", line 45866, in _g2_count_sim
+    return _g2_sim_orig(self, *a, **k)
+  File "./custom_components/heatpump_optimizer/thermal_model.py", line 3240, in simulate_dhw_only
+    return self.extend_dhw_temps(
+           ~~~~~~~~~~~~~~~~~~~~~^
+        temps,
+        ^^^^^^
+    ...<6 lines>...
+        **({} if beside_kw is None else {"beside_kw": beside_kw}),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "./tests/features.py", line 45918, in _g2_extend_via_full_sim
+    new = self.simulate_dhw_only(
+        initial_temp=float(temps[0]),
+    ...<6 lines>...
+        beside_kw=beside_kw,
+    )
+  File "./tests/features.py", line 45866, in _g2_count_sim
+    return _g2_sim_orig(self, *a, **k)
+TypeError: ThermalModel.simulate_dhw_only() got an unexpected keyword argument 'exo_kw'
