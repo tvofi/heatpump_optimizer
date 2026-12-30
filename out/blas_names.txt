@@ -1,0 +1,8 @@
+numpy wheel                      in-package=True  threadpoolctl=True
+scipy wheel                      in-package=True  threadpoolctl=True
+alpine/debian system             in-package=True  threadpoolctl=True
+ILP64 64_ suffix                 in-package=True  threadpoolctl=True
+ILP64 _64 suffix                 in-package=False threadpoolctl=True
+path with a space                in-package=False threadpoolctl=True
+Debian alternatives name         in-package=False threadpoolctl=False
+system cblas+lapack merged       in-package=False threadpoolctl=True

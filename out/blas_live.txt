@@ -1,0 +1,9 @@
+== a3e096eafd^1
+{"controller": "ThreadpoolController", "held_at_import": ["libscipy_openblas64_", "libscipy_openblas"], "before": {"libscipy_openblas64_": 4, "libscipy_openblas": 4}, "during": {"libscipy_openblas64_": 1, "libscipy_openblas": 1}, "after": {"libscipy_openblas64_": 4, "libscipy_openblas": 4}, "x": 5.0161239367914334e-09}
+{"overlap_during_B_after_A_left": {"libscipy_openblas64_": 4, "libscipy_openblas": 4}, "overlap_after": {"libscipy_openblas64_": 1, "libscipy_openblas": 1}}
+== a3e096eafd
+{"controller": "BlasThreadController", "held_at_import": ["libscipy_openblas64_", "libscipy_openblas"], "before": {"libscipy_openblas64_": 4, "libscipy_openblas": 4}, "during": {"libscipy_openblas64_": 1, "libscipy_openblas": 1}, "after": {"libscipy_openblas64_": 4, "libscipy_openblas": 4}, "x": 5.0161239367914334e-09}
+{"overlap_during_B_after_A_left": {"libscipy_openblas64_": 4, "libscipy_openblas": 4}, "overlap_after": {"libscipy_openblas64_": 4, "libscipy_openblas": 4}}
+== main 5f85c2f174
+{"controller": "BlasThreadController", "held_at_import": ["libscipy_openblas64_", "libscipy_openblas"], "before": {"libscipy_openblas64_": 4, "libscipy_openblas": 4}, "during": {"libscipy_openblas64_": 1, "libscipy_openblas": 1}, "after": {"libscipy_openblas64_": 4, "libscipy_openblas": 4}, "x": 5.0161239367914334e-09}
+{"overlap_during_B_after_A_left": {"libscipy_openblas64_": 4, "libscipy_openblas": 4}, "overlap_after": {"libscipy_openblas64_": 4, "libscipy_openblas": 4}}

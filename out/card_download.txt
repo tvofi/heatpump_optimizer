@@ -1,0 +1,12 @@
+old | admin | downloads=[["heatpump_optimizer-E1.json","saved"]] | tabs left=0 [] | card tab at /
+new | admin | downloads=[["config_entry-heatpump_optimizer-E1.json","saved"]] | tabs left=0 [] | card tab at /
+old | entry without diagnostics | downloads=[] | tabs left=0 [] | card tab at /config/integrations/integration/heatpump_optimizer#config_entry=E1
+new | entry without diagnostics | downloads=[["heatpump_optimizer-E1.json","canceled"]] | tabs left=0 [] | card tab at /
+old | sign_path answers after 6 s | downloads=[["heatpump_optimizer-E1.json","saved"]] | tabs left=0 [] | card tab at /
+new | sign_path answers after 6 s | downloads=[["config_entry-heatpump_optimizer-E1.json","saved"]] | tabs left=0 [] | card tab at /
+old | sign_path refused, admin | downloads=[["heatpump_optimizer-E1.json","saved"]] | tabs left=0 [] | card tab at /
+new | sign_path refused, admin | downloads=[["heatpump_optimizer-E1.json","saved"]] | tabs left=0 [] | card tab at /
+old | sign_path refused, no admin | downloads=[] | tabs left=0 [] | card tab at /config/integrations/integration/heatpump_optimizer#config_entry=E1
+new | sign_path refused, no admin | downloads=[] | tabs left=0 [] | card tab at /config/integrations/integration/heatpump_optimizer#config_entry=E1
+old | user without admin rights | downloads=[] | tabs left=0 [] | card tab at /config/integrations/integration/heatpump_optimizer#config_entry=E1
+new | user without admin rights | downloads=[["heatpump_optimizer-E1.json","canceled"]] | tabs left=0 [] | card tab at /

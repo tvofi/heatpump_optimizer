@@ -1,0 +1,11 @@
+ROWS async-dependency=done inject-websession=done strict-typing=done
+RESULT cells_examined=181 files
+RESULT platinum_rows_missing=0 rows
+RESULT untyped_requirements=0 requirements
+RESULT untyped_requirements_under_done_row=0 requirements
+RESULT coordinator_subclasses=1 classes
+RESULT coordinator_untyped_config_entry=0 classes
+RESULT coordinator_untyped_under_done_row=0 classes
+RESULT entry_point_bare=0 params
+RESULT unshared_http_sessions=0 sites
+RESULT blocking_io_imports=0 imports
