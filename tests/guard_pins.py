@@ -13365,7 +13365,7 @@ def _r12_4952_optimizer_core_pins() -> dict[str, bool]:
     rc_plain, _ = opt_mod._terminal_row_cost(1.0, 3.0, None, ((1.0, "room", 21.0, 21.0),))
     return {
         "optimizer: constants exact": (
-            opt_mod._CONTINUATION_WIDTH_K == 0.05 and opt_mod._CONTINUATION_KEPT == 2
+            opt_mod._CONTINUATION_WIDTH_K == 0.1 and opt_mod._CONTINUATION_KEPT == 2
             and opt_mod._COMFORT_PULL == 0.025 and opt_mod._COMBI_EXCHANGE_ROUNDS == 4
         ),
         "optimizer: _at_exo & _store_short 1d/2d": (
@@ -13493,14 +13493,12 @@ def _r12_4952_optimizer_solve_pins() -> dict[str, bool]:
     _, rel_dw = opt_c._safety_release_steps(res_z, np.array([19.0, 19.0]), np.array([np.nan, np.nan]), np.array([np.nan, 0.0, np.nan]))
     bs_ok = opt_mod._batch_scorer(lambda r: np.sum(r, axis=1), [(0.0, 1.0), (0.0, 1.0)], ())
     bs_none = opt_mod._batch_scorer(None, [(0.0, 1.0)], ())
-    wc_1z = opt_mod._with_continuation(opt_1z, (lambda x: float(np.sum(x)), lambda r: np.sum(r, axis=1)), [(0.0, 2.0)], [np.array([1.0])], 5, ())
-    _q2 = (lambda x: float(np.sum((x - 1.0) ** 2)), lambda r, held=False: np.sum((r - 1.0) ** 2, axis=1))
-    wc_2z_b = opt_mod._with_continuation(opt_2z, _q2, [(0.0, 3.0), (0.0, 3.0)], [np.zeros(2), np.full(2, 0.5), np.full(2, 2.0)], 5, ())
-    wc_2z_s = opt_mod._with_continuation(opt_2z, _q2, [(0.0, 3.0), (0.0, 3.0)], [np.zeros(2), np.full(2, 2.0)], 5, ())
+    wc_1z = opt_mod._with_continuation(opt_1z, (lambda x: float(np.sum(x)), lambda r: np.sum(r, axis=1)), [(0.0, 2.0)], [np.array([1.0])], 5, None)
+    _q2 = (lambda x: float(np.sum((x - 1.0) ** 2)), lambda r: np.sum((r - 1.0) ** 2, axis=1))
+    wc_2z_b = opt_mod._with_continuation(opt_2z, _q2, [(0.0, 3.0), (0.0, 3.0)], [np.zeros(2), np.full(2, 0.5), np.full(2, 2.0)], 5, _q2[1])
+    wc_2z_s = opt_mod._with_continuation(opt_2z, _q2, [(0.0, 3.0), (0.0, 3.0)], [np.zeros(2), np.full(2, 2.0)], 5, None)
     caps_arr = np.array([3.0, 3.0])
     tight = opt_c._tighten_buffer_caps(w_ok, st_ref, res_z, caps_arr, 0.25, _refused=(np.full(2, 2.0), np.zeros(2), np.array([1.0, 0.0])))
-    sa_1z = opt_1z._start_anchor(np.array([1.2, 1.3]), w_ok, st_ref, 0.25, None)
-    sa_2z = opt_2z._start_anchor(np.array([1.2, 1.3]), w_ok, st_ref, 0.25, None)
 
     res_br = replace(res_z, zone_temps={}, predictive_info={})
     opt_1z._publish_breach_reports(res_br, np.array([1.0]), False, False, 2, np.array([22.0]))
@@ -13547,8 +13545,8 @@ def _r12_4952_optimizer_solve_pins() -> dict[str, bool]:
             and cn_hi is not None and sc_hi.legionella_step == 1 and cr_list == ["price", opt_mod.REASON_LEGIONELLA, "price"]
             and not sc_lo.legionella_due and cf_c is not None and cf_none is None
             and pf_val > 0.0 and hp_val > 0.0 and tk_val < 2.0 and rel_dw == [1]
-            and bs_ok is not None and bs_none is None and len(wc_1z) == 1 and len(wc_2z_b) == 5 and len(wc_2z_s) == 4
-            and tight and caps_arr[0] < 3.0 and np.array_equal(sa_1z, [1.2, 1.3]) and sa_2z.shape == (2,)
+            and bs_ok is not None and bs_none is None and len(wc_1z) == 1 and len(wc_2z_b) == 2 and len(wc_2z_s) == 2
+            and tight and caps_arr[0] < 3.0
         ),
         "optimizer: breach report, _solve_space, cap repair, self_priced_descent, 4-step combi & nzone solves": (
             len(res_combi.power_schedule) == 4 and res_combi.dhw_power_schedule is not None
@@ -13926,14 +13924,14 @@ def _r12_4952_tighten_b_pins() -> dict[str, bool]:
         opt_mod._unit_stride_minimize(lambda x: (100.0, np.array([-10.0, -5.0])), np.array([3.0, 0.0]), args=(), bounds=[(0.0, 3.0), (0.0, 3.0)])
     # L1682, 1689, 1691, 1708: continuation guards & batch return
     c1 = [np.array([1.0])]
-    wc_1z = opt_mod._with_continuation(opt_1z, (lambda x: float(np.sum(x)), lambda r: np.sum(r, axis=1)), [(0.0, 2.0)], c1, 5, ())
-    with mock.patch("heatpump_optimizer.lockstep.batch_scores", side_effect=AssertionError("must not batch when score_batch is None")):
-        opt_mod._with_continuation(opt_2z, (lambda x: float(np.sum(x)), lambda r: np.sum(r, axis=1)), [(0.0, 2.0), (0.0, 2.0)], [np.zeros(2), np.ones(2)], 2, ())
+    wc_1z = opt_mod._with_continuation(opt_1z, (lambda x: float(np.sum(x)), lambda r: np.sum(r, axis=1)), [(0.0, 2.0)], c1, 5, None)
+    with mock.patch.object(opt_mod, "batch_scores", side_effect=AssertionError("must not batch when score_batch is None")):
+        opt_mod._with_continuation(opt_2z, (lambda x: float(np.sum(x)), lambda r: np.sum(r, axis=1)), [(0.0, 2.0), (0.0, 2.0)], [np.zeros(2), np.ones(2)], 2, None)
     # Reversed batch vs scalar scores: kills L1691 RETURN_DEL
     _q_rev = (lambda x: float(np.sum(x)), lambda r: np.sum(r, axis=1))
     with mock.patch.object(opt_mod, "_lbfgsb_run", side_effect=lambda _f, _b, s, *_a: OptimizeResult(x=s, fun=0.0)):
-        wc_rev = opt_mod._with_continuation(opt_2z, (lambda x: -float(np.sum(x)), lambda r: -np.sum(r, axis=1)), [(0.0, 3.0)], [np.array([0.0]), np.array([1.0]), np.array([2.0])], 2, ())
-    wgc_1z = opt_mod._with_continuation(opt_1z, _q_rev, [(0.0, 2.0)], c1, 2, ())
+        wc_rev = opt_mod._with_continuation(opt_2z, _q_rev, [(0.0, 3.0)], [np.array([0.0]), np.array([1.0]), np.array([2.0])], 2, lambda rows: -rows[:, 0])
+    wgc_1z = opt_mod._with_group_continuation(opt_1z, 0, _q_rev, [(0.0, 2.0)], c1, 2, ())
 
     # L1920, 1938, 1948, 1954, 1959, 1972: _combi_flux_exchange direct tests
     p_combi = ThermalParameters(
@@ -14067,7 +14065,7 @@ def _r12_4952_tighten_b_pins() -> dict[str, bool]:
             and len(units_seen) == 2 and abs(units_seen[0] - 5.0) < 1e-9 and abs(units_seen[1] - 5.0) < 1e-9
         ),
         "tighten optimizer L1682, 1689, 1691, 1708 continuation & group": (
-            wc_1z is c1 and float(wc_rev[3][0]) == 2.0 and wgc_1z is c1
+            wc_1z is c1 and float(wc_rev[0][0]) == 2.0 and wgc_1z is c1
         ),
         "tighten optimizer L1920, 1938, 1948, 1954, 1959, 1972 _combi_flux_exchange": (
             bool(seen_sp_u) and float(seen_sp_u[0][0]) == 2.0
@@ -14480,15 +14478,15 @@ def _r12_4952_tighten_c_optimizer_pins() -> dict[str, bool]:
     def _sb_1(xs):
         sb_calls[0] += 1
         return np.arange(len(xs), dtype=float)[::-1]
-    pair_2 = (lambda x, *a: 0.0, lambda xs, *a, **k: _sb_1(xs))
+    pair_2 = (lambda x, *a: 0.0, None)
     with mock.patch.object(opt_mod, "_lbfgsb_run", side_effect=lambda *a, **k: SimpleNamespace(x=a[2], fun=0.0)):
-        wc_1 = opt_mod._with_continuation(opt_2z, pair_2, [(0.0, 3.0)]*2, [np.array([1.0, 1.0])], 5, ())
-        wc_2 = opt_mod._with_continuation(opt_2z, pair_2, [(0.0, 3.0)]*2, [np.array([1.0, 1.0]), np.array([2.0, 2.0])], 5, ())
+        wc_1 = opt_mod._with_continuation(opt_2z, pair_2, [(0.0, 3.0)]*2, [np.array([1.0, 1.0])], 5, _sb_1)
+        wc_2 = opt_mod._with_continuation(opt_2z, pair_2, [(0.0, 3.0)]*2, [np.array([1.0, 1.0]), np.array([2.0, 2.0])], 5, _sb_1)
     g1 = ZoneGroupSpec("g1", "G1", emitter_share=0.6, ua_share=0.6, area_share=0.6)
     g2 = ZoneGroupSpec("g2", "G2", emitter_share=0.4, ua_share=0.4, area_share=0.4)
     opt_nz = HeatPumpOptimizer(ThermalModel(ThermalParameters(zone_groups=(g1, g2))), OptimizationConfig())
     with mock.patch.object(opt_mod, "_multi_start_minimize", return_value=SimpleNamespace(x=np.array([0.5, 0.5]))):
-        wgc = opt_mod._with_continuation(opt_nz, (lambda x, *a: 0.0, lambda xs, *a, **k: np.zeros(len(xs))), [(0.0, 3.0)]*2, [np.array([1.0, 1.0])], 5, ())
+        wgc = opt_mod._with_group_continuation(opt_nz, 0, (lambda x, *a: 0.0, lambda xs, *a, **k: np.zeros(len(xs))), [(0.0, 3.0)]*2, [np.array([1.0, 1.0])], 5)
 
     bs_called = [0]
     with mock.patch.object(opt_mod, "_batch_scorer", side_effect=lambda *a, **k: (bs_called.__setitem__(0, bs_called[0] + 1) or (lambda xs: np.zeros(len(xs))))):
@@ -14593,7 +14591,7 @@ def _r12_4952_tighten_c_optimizer_pins() -> dict[str, bool]:
             h_v0.buffer_tank_temperature == 50.0 and h_wk.room_temperature < 18.0 and us_ok
         ),
         "optimizer: L1689/1718/1778 continuation & batch_scorer": (
-            sb_calls[0] == 0 and len(wc_2) == 4 and len(wc_1) == 2
+            sb_calls[0] == 1 and wc_2[0][0] == 2.0 and len(wc_1) == 1
             and isinstance(wgc, list) and len(wgc) == 2 and bs_called[0] == 1
         ),
         "optimizer: L2010/2158/2161/2172/2222/2237/2291/2310": (
@@ -16601,14 +16599,14 @@ def _r12_frenck_worker_env_pins() -> dict[str, bool]:
         and tests_dir not in parts_unset
         and hastub_dir not in parts_unset
     )
-    fake_pp = os.pathsep.join(["/tmp/fake_tests", "/tmp/fake_tests/hastub"])
+    fake_pp = os.pathsep.join(["/opt/fake_tests", "/opt/fake_tests/hastub"])
     with mock.patch.dict(os.environ, {**clean_env, "PYTHONPATH": fake_pp}, clear=True):
         parts_set = cm._worker_env()["PYTHONPATH"].split(os.pathsep)
     preserves_ok = (
         str(here.parent) in parts_set
         and str(here.parent.parent) in parts_set
-        and "/tmp/fake_tests" in parts_set
-        and "/tmp/fake_tests/hastub" in parts_set
+        and "/opt/fake_tests" in parts_set
+        and "/opt/fake_tests/hastub" in parts_set
     )
     return {
         "hacs-14201 _worker_env omits <config>/tests when PYTHONPATH unset": no_tests_ok,
