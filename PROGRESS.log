@@ -2,3 +2,4 @@
 1798625841 CKPT setup and three runs started detached (entities, structure, closure no-copies) snapshot 81603906213d
 1798625851 HB alive
 1798625851 HB waits for done-ciproxy
+1798626124 HB waits for done-ciproxy
