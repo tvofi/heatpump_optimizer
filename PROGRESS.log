@@ -7,3 +7,4 @@
 1798628349 HB alive
 1798628402 CKPT optimality.py red at head: two reopened gaps unclaimed snapshot 6f716640020d
 1798628410 HB waits for done-head-features_plan
+1798628685 HB waits for done-head-features_plan
