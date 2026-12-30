@@ -8,3 +8,4 @@
 1798633704 HB waits for done-ciproxy-brc
 1798633977 HB waits for done-ciproxy-brc
 1798634165 CKPT DONE: whole run finished VERDICT: FAIL (3 of 3495 entity checks failed; first REASON a3:roster). Result ref bd58a80592 published, path scan clean snapshot a91a12f4191a
+1798634169 DONE finished
