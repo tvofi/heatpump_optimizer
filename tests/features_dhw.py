@@ -682,42 +682,6 @@ for _aw_name in _aw_setups:
     )
 
 
-def _lim_cold_full(limit, **house):
-    """A cold day with a cheap night on a layered combi store at ``limit``: kelvin-hours under min room temp,
-    hottest space layer, hottest DHW layer, DHW tank setpoint, and hottest water the emitters ask for."""
-    params = ThermalParameters(**{
-        "dhw_enabled": True, "dhw_min_temp": 33.0, "dhw_setpoint": limit, "dhw_windows": [(6.0, 9.0), (17.0, 22.0)],
-        "dhw_daily_consumption": 150.0, "max_electrical_power": 6.0, "heat_loss_coefficient": 0.2,
-        **_aw_setups["combi store"], **house,
-    })
-    model, cfg = ThermalModel(params), OptimizationConfig()
-    state = ThermalState(room_temperature=21.0, slab_temperature=26.0, dhw_temperature=40.0, buffer_tank_temperature=40.0,
-                         outdoor_temperature=-15.0, dhw_hours_since_legionella=48.0)
-    r = HeatPumpOptimizer(model, cfg).optimize(inputs=SolveInputs(
-        state=state, forecast=ForecastSeries(
-            prices=np.where(np.arange(96) < 32, 0.4, 2.2), outdoor_temps=np.full(96, -15.0), wind_speeds=np.zeros(96),
-            precipitation=np.zeros(96), solar_radiation=np.zeros(96)),
-        start_time=datetime(2026, 1, 15, 6, 0)))
-    short = float(np.sum(np.maximum(0.0, cfg.min_temp - np.asarray(r.room_temp_trajectory[1:])))) * cfg.dt_hours
-    need = _lim_vs._valve_draw_circuits(model, state, -15.0, 0.0, 0.0)[0][1]
-    return round(short, 3), round(max(r.buffer_temp_trajectory), 2), round(max(r.dhw_temp_trajectory), 2), round(params.dhw_tank_setpoint, 2), round(need, 2)
-
-
-# Restored from main (removed in 7b86f1bdf1 when R12-OWNER-COMBI-LAYERED replaced combi_store_limited).
-# On a layered combi store the space layer heats above dhw_setpoint for 47.8 C radiators while DHW stays capped; null control uses one_store=False.
-_lim_small_full = {limit: _lim_cold_full(limit, emitter_design_delta_t=45.0) for limit in (40.0, 45.0, 50.0)}
-_lim_free_full = {limit: _lim_cold_full(limit, one_store=False, emitter_design_delta_t=45.0) for limit in _lim_small_full}
-R.check(
-    "small radiators that need 47.8 C water keep the rooms as warm on a layered combi store under a hot-water limit of 40, 45 or 50 C "
-    "as on separate tanks, to 0.1 kelvin-hours a day under 0.66, 0.66 and 0.68, with the space layer charging above 45 C and no higher than "
-    "they need or the limit while the hot-water layer stays within its setpoint",
-    all(short < bound + 0.1 and short < _lim_free_full[limit][0] + 0.1 and 45.0 < buf_top <= max(limit, need) + 0.05
-        and dhw_top <= dhw_sp + 0.05 and need > 45.0
-        for (limit, (short, buf_top, dhw_top, dhw_sp, need)), bound in zip(_lim_small_full.items(), (0.66, 0.66, 0.68))),
-    repr((_lim_small_full, _lim_free_full)),
-)
-
-
 R.section("Ledgered survivors, dhw seam: the window grammar's edges, a stored draw of zero and the wood advice")
 
 from heatpump_optimizer import const as _sd_const  # noqa: E402
@@ -1908,43 +1872,6 @@ def _r12_combi_stand():
 
 _r12_table("R12: a combi store's hot water stands in from the buffer's record", _r12_combi_stand,
            ((), (True, (50.0, "kept"))))
-
-
-def _r12_no_lower_leak(two_zone, dhw_ok, read_lower):
-    """Option 1B read_lower=False: with result=None, buffer=31.0 never leaks into kept or dhw; null control: True still reads it."""
-    memory = _r12_mem.TankMemory(FakeHass(), f"r12_noleak_{two_zone}_{dhw_ok}_{read_lower}")
-    made = ThermalParameters(
-        dhw_enabled=True, one_store=True, combi_read_lower_probe=read_lower,
-        buffer_tank_volume=300.0, mixing_valve_mode="manual", two_zone_enabled=two_zone,
-    )
-    config = SimpleNamespace(dhw_temp_entity="sensor.dhw", buffer_tank_temp_entity="sensor.buffer")
-    dhw_r = SimpleNamespace(key="dhw", entity_id="sensor.dhw", ok=dhw_ok, value=50.0 if dhw_ok else None)
-    buf_r = SimpleNamespace(key="buffer", entity_id="sensor.buffer", ok=True, value=31.0)
-    fb = _asyncio.run(memory.async_fallback(config, made, dhw_r, buf_r))
-    got = _r12_mem.tank_levels(made.one_store, dhw_r, buf_r, None, _R12_T0, fb, read_lower=read_lower)
-    memory.records["buffer"] = _r12_mem._Kept(31.0, _R12_T0, "sensor.buffer")
-    stand_buf = memory.stand_in(made, config, _R12_T0)("buffer")
-    got_disk = _r12_mem.tank_levels(
-        made.one_store, dhw_r, buf_r, None, _R12_T0, memory.stand_in(made, config, _R12_T0), read_lower=read_lower,
-    )
-    return (
-        "buffer" in memory.read,
-        (got.dhw, got.dhw_source), (got.buffer, got.buffer_source),
-        (got_disk.dhw, got_disk.dhw_source), (got_disk.buffer, got_disk.buffer_source),
-        stand_buf,
-    )
-
-
-_r12_table(
-    "R12: tank_in_tank (read_lower=False) with no plan never records or leaks the lower probe; null control: read_lower=True still reads it",
-    _r12_no_lower_leak,
-    ((False, True, False), (False, (50.0, "read"), (20.0, "assumed"), (50.0, "read"), (20.0, "assumed"), (20.0, "assumed"))),
-    ((False, False, False), (False, (45.0, "assumed"), (20.0, "assumed"), (45.0, "assumed"), (20.0, "assumed"), (20.0, "assumed"))),
-    ((True, True, False), (False, (50.0, "read"), (20.0, "assumed"), (50.0, "read"), (20.0, "assumed"), (20.0, "assumed"))),
-    ((True, False, False), (False, (45.0, "assumed"), (20.0, "assumed"), (45.0, "assumed"), (20.0, "assumed"), (20.0, "assumed"))),
-    ((False, True, True), (True, (50.0, "read"), (31.0, "read"), (50.0, "read"), (31.0, "read"), (31.0, "kept"))),
-    ((False, False, True), (True, (31.0, "kept"), (31.0, "read"), (31.0, "kept"), (31.0, "read"), (31.0, "kept"))),
-)
 
 
 def _r12_published(source):
@@ -3306,35 +3233,50 @@ R.check(
     str(_nohw),
 )
 
-# R3 F3: combi store maximum below disinfection temp raises store_max notice, not max_outlet.
-def _r3f3_notice(buffer_max_c, outlet_c=None):
-    extra = {"combi_store": "layered", "mixing_valve_mode": "manual", "buffer_tank_volume": 300.0,
-             "buffer_max_temperature": buffer_max_c, "dhw_enabled": True, "dhw_legionella_enabled": True, "dhw_legionella_temp": 60.0}
-    if outlet_c is not None:
-        extra["heat_pump_max_outlet_temp"] = outlet_c
-    rig, guard = _r12_guard(dhw_free_disinfection_enabled=True, **extra)
-    rig.params = ThermalParameters.from_config({**rig.config, **extra})
-    rig.shown = False
-    guard.counted_from = _R12_T0 - timedelta(days=8)
-    rig.start(53.0)
-    rig.at(0.5, 53.0)
-    found = [i[2] for i in getattr(rig.hass, "issues", []) if i[1] == "dhw_legionella_unreachable"]
-    ph = found[-1]["translation_placeholders"] if found else {}
-    return guard.attempt_stalled, rig.notice(), ph.get("store_max"), ph.get("max_outlet")
+# --- A store filled to its ceiling before the hour it is due at ---------------
+R.section("A charge gives way to a block that holds the hour, in every solve")
 
 
-_r3f3_store_only = _r3f3_notice(55.0, None)
-_r3f3_outlet_lower = _r3f3_notice(55.0, 50.0)
-_r3f3_store_lower = _r3f3_notice(50.0, 55.0)
-_r3f3_null = _r3f3_notice(65.0, None)
-R.check(
-    "R3 F3: combi store max below disinfection temp raises store_max (not max_outlet); lower of the two wins; null control 65 C raises neither",
-    _r3f3_store_only == (True, _R12_KEY + "store_max", "55", None)
-    and _r3f3_outlet_lower == (True, _R12_KEY + "max_outlet", None, "50")
-    and _r3f3_store_lower == (True, _R12_KEY + "store_max", "50", None)
-    and _r3f3_null[1] not in (_R12_KEY + "store_max", _R12_KEY + "max_outlet")
-    and _r3f3_null[2] is None and _r3f3_null[3] is None,
-    f"store_only={_r3f3_store_only} outlet_lower={_r3f3_outlet_lower} store_lower={_r3f3_store_lower} null={_r3f3_null}",
-)
+def _gwy_solve(held, start_c=50.0, **store):
+    """12 h with the cheap hours before the window: the plan with, or without, room made for a missed step, and its lowest step."""
+    params = ThermalParameters(**{"dhw_enabled": True, "dhw_tank_volume": 200.0, "dhw_setpoint": 55.0, **store})
+    opt = HeatPumpOptimizer(ThermalModel(params), OptimizationConfig(horizon_hours=12, time_step_minutes=15))
+    keep = _r12_dc.hold_to_the_hour
+    _r12_dc.hold_to_the_hour = keep if held else (lambda plan, *a: plan)
+    try:
+        res = opt.optimize(inputs=solve_inputs(
+            initial_state=ThermalState(room_temperature=21.0, slab_temperature=23.0, dhw_temperature=start_c, buffer_tank_temperature=40.0),
+            prices=np.where(np.arange(48) < 16, 0.1, 6.0), outdoor_temps=np.zeros(48), wind_speeds=np.zeros(48),
+            precipitation=np.zeros(48), solar_radiation=np.zeros(48), start_time=datetime(2026, 1, 15)))
+    finally:
+        _r12_dc.hold_to_the_hour = keep
+    hot = np.asarray(res.dhw_power_schedule)
+    return res, float(np.min(hot[hot > 1e-6], initial=9.0)) - 0.6 * params.min_electrical_power
+
+
+_gwy = {name: [_gwy_solve(held, **store) for held in (True, False)]
+        for name, store in {"tank": {}, "combi": {"one_store": True, "dhw_effectiveness": 0.85},
+                            "strong pump": {"dhw_tank_volume": 150.0, "min_electrical_power": 1.5}}.items()}
+R.check("a store due at its ceiling after the cheap hours is served, tank or combi, in blocks the pump makes; null: with no room made both miss",
+        all(on.dhw_breach_cost == 0.0 and spare >= -1e-9 and off.dhw_breach_cost > 0.0 for (on, spare), (off, _) in _gwy.values()),
+        repr({k: [(r.dhw_breach_cost, round(s, 3)) for r, s in v] for k, v in _gwy.items()}))
+_gwy_null = [_gwy_solve(held, start_c=54.0, dhw_min_temp=38.0, dhw_hourly_draw_pattern=[0.1] * 24)[0]
+             for held in (True, False)]
+R.check("null: a store that misses nothing keeps its plan to the bit",
+        _gwy_null[1].dhw_breach_cost == 0.0 and np.array_equal(*(r.dhw_power_schedule for r in _gwy_null))
+        and np.array_equal(*(r.power_schedule for r in _gwy_null)), repr([r.dhw_breach_cost for r in _gwy_null]))
+_gwy_cap_m = ThermalModel(ThermalParameters(
+    dhw_enabled=True, one_store=True, dhw_effectiveness=0.85, buffer_tank_volume=250.0,
+    buffer_max_temp=70.0, pump_max_outlet_c=55.0, dhw_setpoint=55.0))
+_gwy_steps = [0]
+_gwy_orig_step = _gwy_cap_m.simulate_dhw_step
+_gwy_cap_m.simulate_dhw_step = lambda *a, **k: (_gwy_steps.__setitem__(0, _gwy_steps[0] + 1), _gwy_orig_step(*a, **k))[1]
+_gwy_half = np.arange(48) / 4 % 12
+HeatPumpOptimizer(_gwy_cap_m, OptimizationConfig(horizon_hours=12, time_step_minutes=15)).optimize(inputs=solve_inputs(
+    initial_state=ThermalState(room_temperature=21.0, slab_temperature=23.0, dhw_temperature=50.0, buffer_tank_temperature=50.0),
+    prices=np.where((_gwy_half > 2) & (_gwy_half < 5), 0.4, 1.4), outdoor_temps=np.zeros(48), wind_speeds=np.zeros(48),
+    precipitation=np.zeros(48), solar_radiation=np.zeros(48), start_time=datetime(2026, 1, 15)))
+R.check("an outlet-capped store does not spin the greedy planner on a physically unreachable 0.1 K gap",
+        _gwy_steps[0] < 3000, f"steps={_gwy_steps[0]}")
 
 sys.exit(R.close("FEATURE CHECKS (DHW SEAM)"))

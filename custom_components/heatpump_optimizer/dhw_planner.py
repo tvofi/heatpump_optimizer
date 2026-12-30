@@ -1958,15 +1958,9 @@ class DhwPlanner:
         unlike a gradient solve, it produces blocks the heat pump can actually
         run.
         """
-        prices = ctx.prices
-        outdoor_temps = ctx.outdoor_temps
-        humidity = ctx.humidity
-        n_steps = ctx.n_steps
-        dt = ctx.dt
-        p_dhw_max = ctx.p_dhw_max
-        min_run_power = ctx.min_run_power
-        max_lead_steps = ctx.max_lead_steps
-        c_dhw = ctx.c_dhw
+        prices, outdoor_temps, humidity = ctx.prices, ctx.outdoor_temps, ctx.humidity
+        n_steps, dt, p_dhw_max, min_run_power, max_lead_steps, c_dhw = (
+            ctx.n_steps, ctx.dt, ctx.p_dhw_max, ctx.min_run_power, ctx.max_lead_steps, ctx.c_dhw)
         if initial_plan is None:
             plan = np.zeros(n_steps)
         else:
@@ -1984,11 +1978,17 @@ class DhwPlanner:
         loss_rate_per_hour = ctx.store.ua_kw_per_c / c_dhw
 
         unreachable: set[int] = set()
+        blocked: dict[int, int] = {}
+        last: tuple[int, int, float, float] | None = None
         temps, walk_from = np.full(n_steps + 1, float(initial_temp)), 0
         for _ in range(400):
             k = walk_to_shortfall(self, ctx, temps, walk_from, plan, draw_rates, requirement, unreachable)
             if k is None:
                 break
+            if last is not None and k == last[0] and float(temps[k + 1]) <= last[3]:
+                plan[last[1]], blocked[k], walk_from, last = last[2], last[1], last[1], None
+                continue
+            last = None
 
             needed_kwh = float(requirement[k] - temps[k + 1]) * c_dhw
 
@@ -2000,6 +2000,8 @@ class DhwPlanner:
             ceiling = np.maximum(max_temp - 1.0, float(requirement[k]))
 
             def usable(j: int) -> bool:
+                if j <= blocked.get(k, -1):
+                    return False
                 if forced_off is not None and forced_off[j]:
                     return False
                 return bool(
@@ -2058,12 +2060,13 @@ class DhwPlanner:
                 )
                 if take <= 1e-6:
                     continue
+                prev_p = float(plan[j])
                 plan[j] += dhw_added_power_kw(params, float(temps[j]), plan[j], take / (cop * dt), cop, beside)
                 # Never plan a run below the pump's practical minimum: a
                 # fraction of a kW cannot be delivered by an on/off DHW valve.
                 if 0.0 < plan[j] < min_run_power:
                     plan[j] = min_run_power
-                added = take
+                added, last = take, (k, j, prev_p, float(temps[k + 1]))
                 # Charging one slot changes every later tank temperature, so
                 # the next round walks on from it. This is what keeps the plan
                 # from overshooting the tank's maximum temperature.

@@ -16081,7 +16081,7 @@ def _brc_v1135_physics_pins() -> dict[str, bool]:
     with _mk_pin.patch.object(dc_pin, "commit_charges", lambda _pl, pl, *_a, **_k: pl), _mk_pin.patch.object(dc_pin, "hold_to_the_hour", lambda *_a, **_k: (_dc_called.append(1), np.zeros(2))[1]):
         _pl_f = SimpleNamespace(model=SimpleNamespace(params=SimpleNamespace(one_store=False, min_electrical_power=1.0)), charge_runs=None, _ctx_temps=lambda *_a: np.full(3, 50.0), _clamp_dhw_to_capacity=lambda x, *_a: x)
         dc_pin.ship_charges(_pl_f, np.zeros(2), (SimpleNamespace(p_dhw_max=3.0, min_run_power=1.0, outdoor_temps=np.zeros(2), dt=0.25, humidity=None), 50.0, np.zeros(2)), (np.full(2, 45.0), np.full(2, 60.0)), None, None, None)
-    tm_ok = tm_ok and not _dc_called
+    tm_ok = tm_ok and _dc_called == [1]  # a full solve makes room for a missed step too
 
     # 5. valve_store.zone_circuits / nzone_valve_delivery bend & bypass + zone_physics substeps & standing fan
     from heatpump_optimizer import emitters as _em_p, zone_groups as _zg_p, zone_physics as _zp_p, const as _c_p, valve_store as _vs_p

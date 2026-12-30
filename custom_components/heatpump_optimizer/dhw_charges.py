@@ -559,14 +559,13 @@ def ship_charges(
 ) -> np.ndarray:
     """The planner's finished ``plan`` committed (:func:`commit_charges`) and held to the hour (:func:`hold_to_the_hour`).
 
-    Held only in a solve under a budget (``work``), which has too little left to place the hour's charge itself. A full
-    solve ships the plan it chose. Not held on a combi store either: it is refused by ``work.refusal``."""
+    Held in every solve and for every store: the stages before only add heat or cut it, so none of them can make room
+    before a missed step."""
     plan = commit_charges(planner, plan, store, limits, forced_off, start_below, space_demand, charge_running)
-    if work.current().budget is None or planner.model.params.one_store:
-        return plan
     ctx, ceiling = store[0], np.asarray(limits[1], dtype=float)
-    # Where runs are planned a charge holds the pump's floor, as :func:`commit_charges` leaves it.
-    held_kw = 0.0 if planner.charge_runs is None else min(ctx.p_dhw_max, runs.floor_kw(planner.model.params.min_electrical_power))
+    # The least block the stages before place. Where runs are planned a charge holds the pump's floor, as :func:`commit_charges` leaves it.
+    block_kw = max(ctx.min_run_power, 0.0 if planner.charge_runs is None else min(
+        ctx.p_dhw_max, runs.floor_kw(planner.model.params.min_electrical_power)))
 
     def may_charge(trial: np.ndarray, temps: np.ndarray, hour: int) -> bool:
         """Neither forced off nor on a tank too warm for the pump to start on."""
@@ -574,7 +573,7 @@ def ship_charges(
 
     return hold_to_the_hour(
         plan, partial(planner._ctx_temps, *store), np.minimum(np.asarray(limits[0], dtype=float), ceiling), ceiling,
-        max(ctx.min_run_power, held_kw), held_kw or runs.LEAST_HOT_WATER_KW, may_charge,
+        block_kw, block_kw, may_charge,
         lambda trial: planner._clamp_dhw_to_capacity(
             trial, store[1], ctx.outdoor_temps, store[2], ctx.dt, ceiling, ctx.humidity), ctx.p_dhw_max)
 

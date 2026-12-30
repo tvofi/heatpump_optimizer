@@ -752,8 +752,15 @@ _CERT_BARS = {
     "dhw|two|winter_typical|winter_cold": 0.006,
     # R3 F6: bounded instead of exempt; measured 0.94% on arm64 (820242c65b), 1.0022% on x86_64 Linux.
     "dhw|two|winter_extreme|winter_cold": 0.011,
-    # R3 F6: bounded instead of exempt; measured 0.66% on arm64 (820242c65b), 2.5481% on x86_64 Linux.
-    "dhw|two|winter_moderate|winter_cold": 0.026,
+    # R3 F6 bounded it at the unrepaired 2.55 %; with hot water held to the hour in every
+    # solve (a5c8231e20) it measures 0 on Haswell and 0.26 % on SkylakeX.
+    "dhw|two|winter_moderate|winter_cold": 0.004,
+    # Claimed cells: the limit on a gap that is allowed to stay, the larger of the
+    # Haswell and SkylakeX figures on d53acb9's tree (14.4763/12.9443 %,
+    # 0.4170/0.4168 %, 1.7448/1.7447 %).
+    "one|summer_negative|shoulder": 0.1448,
+    "one|shoulder|winter_cold": 0.0042,
+    "dhw|one|summer_negative|shoulder": 0.0175,
 }
 
 
@@ -925,13 +932,13 @@ for _dhw, _tz, _pp, _wp in [(False, *c) for c in _CERT_CELLS] + [(True, *c) for 
     print(f" cert {_name:32s} obj {_f0:9.6f}  re-polish {100*_gp:+.4f}%  "
           f"ladder {100*_gl:+.4f}%  claimed={_claimed}")
     _bar = _cert_bar(_name)
-    R.check(f"{_name}: no unclaimed gap above the bar (re-polish + ladder)",
-            _claimed or _gap <= _bar,
+    R.check(f"{_name}: no gap above the bar (re-polish + ladder)",
+            _gap <= _bar,
             f"re-polish {100*_gp:.4f}%, ladder {100*_gl:.4f}%, bar "
             f"{100*_bar:.4f}%")
     R.check(f"{_name}: a recorded claim still has a gap (not stale)",
-            (not _claimed) or _gap > _bar,
-            f"claimed but gap {100*_gap:.4f}% is at or below the bar -- the "
+            (not _claimed) or _gap > _CERT_BAR,
+            f"claimed but gap {100*_gap:.4f}% is at or below {100*_CERT_BAR:.4f}% -- the "
             f"claim closed and should be removed")
 for _dhw in (False, True):
     R.check(f"the {'hot-water' if _dhw else 'space-only'} grid holds both a clean (null) and a claimed (gapped) cell",
