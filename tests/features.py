@@ -65902,7 +65902,7 @@ def _fcap_coord(kw=1.0, how=None, attrs=None, option=None, sensor=None, low_sens
     coord.hass.states.set("number.water_set", FakeState("40", attributes=attrs or {"min": 25, "max": 70}))
     coord._optimization_result.power_schedule = [kw, kw]
     coord._thermal_params = _PaNS(dhw_setpoint=48.0, dhw_tank_setpoint=48.0, dhw_max_temp=48.0, dhw_cycle_temp=None,
-                                  min_electrical_power=0.4, max_electrical_power=2.0)
+                                  min_electrical_power=0.4, max_electrical_power=2.0, **SEPARATE_TANK)
     extra = {"space_setpoint_unit": unit}
     if option is not None:
         extra[_FL_KEY] = option
@@ -65966,7 +65966,7 @@ def _fl_ceiling_coord(option):
     coord.hass.states.set("number.water_set", FakeState("40", attributes={"min": 25, "max": 60}))
     coord._optimization_result.power_schedule = [2.0, 2.0]
     coord._thermal_params = _PaNS(dhw_setpoint=48.0, dhw_tank_setpoint=48.0, dhw_max_temp=48.0, dhw_cycle_temp=None,
-                                  min_electrical_power=0.4, max_electrical_power=2.0)
+                                  min_electrical_power=0.4, max_electrical_power=2.0, **SEPARATE_TANK)
     extra = {"space_setpoint_unit": "flow", "flow_heat_c": 70}
     if option is not None:
         extra[_FL_KEY] = option
@@ -83815,7 +83815,7 @@ class _EcCoord(_PaCoord):
         self._optimization_result = _ec_plan(duties, planned)
         self._current_action = {"heat_pump_on": True}
         self._thermal_params = _PaNS(
-            dhw_enabled=True, dhw_store=_PaNS(store_temp_for_tap=float), dhw_min_temp=40.0, two_zone_enabled=False, dhw_setpoint=48.0, dhw_tank_setpoint=48.0, dhw_max_temp=48.0, dhw_everyday_max_c=48.0, min_electrical_power=0.4, max_electrical_power=None)
+            dhw_enabled=True, dhw_store=_PaNS(store_temp_for_tap=float), dhw_min_temp=40.0, two_zone_enabled=False, dhw_setpoint=48.0, dhw_tank_setpoint=48.0, dhw_max_temp=48.0, dhw_everyday_max_c=48.0, min_electrical_power=0.4, max_electrical_power=None, **SEPARATE_TANK)
         self._current_state = _PaNS(
             dhw_temperature=50.0, lower_floor_temperature=21.0, outdoor_temperature=2.0)
         self.entry = FakeEntry_ec(entry_id=f"ec{next(_PA_IDS)}")
@@ -84330,7 +84330,7 @@ R.check(
 # 275 two-zone cold lower floor: the cut is blocked when a second zone is below target.
 _ec_zone = _EcCoord()
 _ec_zone._thermal_params = _PaNS(
-    dhw_enabled=True, dhw_store=_PaNS(store_temp_for_tap=float), dhw_min_temp=40.0, two_zone_enabled=True, dhw_setpoint=48.0, dhw_tank_setpoint=48.0, dhw_max_temp=48.0, dhw_everyday_max_c=48.0, min_electrical_power=0.4, max_electrical_power=None)
+    dhw_enabled=True, dhw_store=_PaNS(store_temp_for_tap=float), dhw_min_temp=40.0, two_zone_enabled=True, dhw_setpoint=48.0, dhw_tank_setpoint=48.0, dhw_max_temp=48.0, dhw_everyday_max_c=48.0, min_electrical_power=0.4, max_electrical_power=None, **SEPARATE_TANK)
 _ec_zone._current_state = _PaNS(
     dhw_temperature=50.0, lower_floor_temperature=18.0, outdoor_temperature=2.0)
 _ec_zone.arm()
@@ -84344,7 +84344,7 @@ R.check(
 # 275 CMP_BOUND: _other_zone_cold at the exact lower == limit - MARGIN_K boundary.
 _ec_sz = _EcCoord()
 _ec_sz._thermal_params = _PaNS(
-    dhw_enabled=True, dhw_store=_PaNS(store_temp_for_tap=float), dhw_min_temp=40.0, two_zone_enabled=True, dhw_setpoint=48.0, dhw_tank_setpoint=48.0, dhw_max_temp=48.0, dhw_everyday_max_c=48.0, min_electrical_power=0.4, max_electrical_power=None)
+    dhw_enabled=True, dhw_store=_PaNS(store_temp_for_tap=float), dhw_min_temp=40.0, two_zone_enabled=True, dhw_setpoint=48.0, dhw_tank_setpoint=48.0, dhw_max_temp=48.0, dhw_everyday_max_c=48.0, min_electrical_power=0.4, max_electrical_power=None, **SEPARATE_TANK)
 _ec_sz._current_state = _PaNS(
     dhw_temperature=50.0, lower_floor_temperature=21.0, outdoor_temperature=2.0)
 R.check(
@@ -93165,7 +93165,7 @@ class _CpArb:
             timestamps=[_CP_T0], power_schedule=list(power_schedule),
             dhw_power_schedule=[0.0], optimal_setpoints=[21.0],
         )
-        self._thermal_params = _CpNS(dhw_setpoint=48.0, dhw_tank_setpoint=48.0, dhw_max_temp=48.0, min_electrical_power=1.0, max_electrical_power=5.0)
+        self._thermal_params = _CpNS(dhw_setpoint=48.0, dhw_tank_setpoint=48.0, dhw_max_temp=48.0, min_electrical_power=1.0, max_electrical_power=5.0, **SEPARATE_TANK)
         self._thermal_model = _CpNS(params=self._thermal_params, curve_flow_temp=lambda _o: 34.2)
         self.entry = _pa_entry(entry_id=f"cp{id(self)}")
 
