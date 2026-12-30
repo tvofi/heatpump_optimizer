@@ -2,3 +2,4 @@
 1798632537 CKPT setup: head checked out, whole.py fetched, unshallow fetch running snapshot 1abcd0d71221
 1798632600 CKPT whole run started: entities plan, head 820242c6 snapshot 693ce96c7703
 1798632609 HB waits for done-ciproxy-brc
+1798632883 HB waits for done-ciproxy-brc
