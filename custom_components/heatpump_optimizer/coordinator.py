@@ -3233,7 +3233,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             rdr, tp = _live_reader(self), ctx._thermal_params
             dhw, buffer = probe_readings(tp.one_store, rdr.read(CONF_DHW_TEMP_ENTITY), rdr.read(CONF_BUFFER_TANK_TEMP_ENTITY), tp.combi_read_lower_probe)
             room_r, out_r = rdr.read(CONF_INDOOR_TEMP_ENTITY), rdr.read(CONF_OUTDOOR_TEMP_ENTITY)
-            live = {f: v for f, v in (("dhw_temperature", dhw.ok_value), ("buffer_tank_temperature", buffer.ok_value), ("room_temperature", room_r.value if room_r.ok else None), ("outdoor_temperature", out_r.value if out_r.ok else None)) if v is not None}
+            live: dict[str, Any] = {f: v for f, v in (("dhw_temperature", dhw.ok_value), ("buffer_tank_temperature", buffer.ok_value), ("room_temperature", room_r.value if room_r.ok else None), ("outdoor_temperature", out_r.value if out_r.ok else None)) if v is not None}
             st = replace(st, **live) if live else st
         return pump_arbiter.ArbiterInputs(
             hass=self.hass, entry=self.entry, config=ctx._config, mode=self._mode, plan=self._optimization_result, plan_stale=self._plan_is_stale(),
