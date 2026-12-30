@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/comfort_band.py:combi_store_fault CMP_BOUND d43366da",
+  "killed_by": "tests/config_flow_steps.py",
+  "old": "    return \"combi_store_max_below_dhw\" if short[1] > short[0] else None",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`return \"combi_store_max_below_dhw\" if short[1] >= short[0] else None`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=1."
+}

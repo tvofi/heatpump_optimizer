@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/zone_physics.py:_direct_span RETURN_DEL 2d40b769",
+  "killed_by": "tests/validate.py",
+  "old": "    return walk[1:, :n_nodes]",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/validate.py from rc=0 failed=0 to rc=1 failed=1."
+}
