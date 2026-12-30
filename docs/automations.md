@@ -6,9 +6,9 @@ your own automations to act on ([configuration.md](configuration.md) says
 exactly that where the trade-off is made). The examples below are complete and
 use the entities, services and events this integration creates alongside
 placeholder targets of your own (such as `switch.ev_charger` and `notify.*`).
-Entity ids are fixed at `sensor.heat_pump_optimizer_*` regardless of the name
-you gave the entry, so they read `sensor.heat_pump_optimizer_cost_power_headroom`
-on every install.
+Entity ids are fixed at `sensor.heat_pump_optimizer_*` on a first entry
+regardless of the name you gave it, so they read `sensor.heat_pump_optimizer_cost_power_headroom`
+there (a second entry's ids end in `_2`, unless renamed).
 
 ## Automation example: charge an EV from the Cost Power Headroom sensor
 
