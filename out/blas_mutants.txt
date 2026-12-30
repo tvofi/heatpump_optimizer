@@ -1,0 +1,4 @@
+null -> ['PINS 0', 'FEAT 0', 'HANDLES 2']
+symbol table: the wheels' two pairs dropped -> ['PINS 1', 'FEAT 0', 'HANDLES 0']
+_bind_handle never binds -> ['PINS 1', 'FEAT 0', 'HANDLES 0']
+control: clamp dropped -> ['PINS 1', 'FEAT 0', 'HANDLES 2']
