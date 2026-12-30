@@ -1,0 +1,1 @@
+[{"name": "lo", "file": "custom_components/heatpump_optimizer/repairs.py", "old": "not (0.001 <= factor <= 1000.0)", "new": "not (0.001 < factor <= 1000.0)"}, {"name": "hi", "file": "custom_components/heatpump_optimizer/repairs.py", "old": "not (0.001 <= factor <= 1000.0)", "new": "not (0.001 <= factor < 1000.0)"}]

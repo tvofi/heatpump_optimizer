@@ -1,0 +1,202 @@
+[
+ {
+  "name": "emitter_learning L243 seed negative clamp CLAMP_DROP",
+  "check": "batch-e-36 emitter_learning L243 seed negative clamp",
+  "func": "_r12_batch_e_kill36_pins",
+  "file": "custom_components/heatpump_optimizer/emitter_learning.py",
+  "old": "max(float(today_tail[idx + j]), 1e-9) ** (1.0 - pos)",
+  "new": "float(today_tail[idx + j]) ** (1.0 - pos)"
+ },
+ {
+  "name": "emitter_learning L255 zero open_part CMP_BOUND",
+  "check": "batch-e-36 emitter_learning L255 zero open_part",
+  "func": "_r12_batch_e_kill36_pins",
+  "file": "custom_components/heatpump_optimizer/emitter_learning.py",
+  "old": "if open_part <= 0.0:",
+  "new": "if open_part < 0.0:"
+ },
+ {
+  "name": "emitter_learning L459 warm outdoor slab clamp CLAMP_DROP",
+  "check": "batch-e-36 emitter_learning L459 warm outdoor slab clamp",
+  "func": "_r12_batch_e_kill36_pins",
+  "file": "custom_components/heatpump_optimizer/emitter_learning.py",
+  "old": "max(0.0, rooms[k] - s.outdoor_c))",
+  "new": "(rooms[k] - s.outdoor_c))"
+ },
+ {
+  "name": "emitter_learning L560 excess_max monotonic CLAMP_DROP",
+  "check": "batch-e-36 emitter_learning L560 excess_max monotonic",
+  "func": "_r12_batch_e_kill36_pins",
+  "file": "custom_components/heatpump_optimizer/emitter_learning.py",
+  "old": "self.excess_max = max(self.excess_max, w.excess_max)",
+  "new": "self.excess_max = self.excess_max"
+ },
+ {
+  "name": "emitter_learning L604 commit_day updates scales GUARD_OFF",
+  "check": "batch-e-36 emitter_learning L604 commit_day updates scales",
+  "func": "_r12_batch_e_kill36_pins",
+  "file": "custom_components/heatpump_optimizer/emitter_learning.py",
+  "old": "            updated = True\n        if updated:\n",
+  "new": "            updated = True\n        if False:\n"
+ },
+ {
+  "name": "emitter_learning L717-720 from_dict negative clamps CLAMP_DROP",
+  "check": "batch-e-36 emitter_learning L717-720 from_dict negative clamps",
+  "func": "_r12_batch_e_kill36_pins",
+  "file": "custom_components/heatpump_optimizer/emitter_learning.py",
+  "old": "max(0.0, esum), max(0.0, ewt)",
+  "new": "esum, max(0.0, ewt)"
+ },
+ {
+  "name": "emitter_learning L829 empty covariance guard GUARD_OFF",
+  "check": "batch-e-36 emitter_learning L829 empty covariance guard",
+  "func": "_r12_batch_e_kill36_pins",
+  "file": "custom_components/heatpump_optimizer/emitter_learning.py",
+  "old": "if len(self.A) == 0:\n            return np.zeros((0, 0))",
+  "new": "if False:\n            return np.zeros((0, 0))"
+ },
+ {
+  "name": "emitter_learning L853-854 var clamp & zero excess_weight CMP_BOUND",
+  "check": "batch-e-36 emitter_learning L853-854 var clamp & zero excess_weight",
+  "func": "_r12_batch_e_kill36_pins",
+  "file": "custom_components/heatpump_optimizer/emitter_learning.py",
+  "old": "if self.excess_weight > 0.0 and q_rad > 0.0:",
+  "new": "if self.excess_weight >= 0.0 and q_rad > 0.0:"
+ },
+ {
+  "name": "emitters L679 still_fans nzone guard GUARD_OFF",
+  "check": "batch-e-36 emitters L679 still_fans nzone guard",
+  "func": "_r12_batch_e_kill36_pins",
+  "file": "custom_components/heatpump_optimizer/emitters.py",
+  "old": "    if p.nzone_active:\n        return ()\n    reads = [",
+  "new": "    if False:\n        return ()\n    reads = ["
+ },
+ {
+  "name": "zone_learning L428 exact 1e-9 loss_kw CMP_BOUND",
+  "check": "batch-e-36 zone_learning L428 exact 1e-9 loss_kw",
+  "func": "_r12_batch_e_kill36_pins",
+  "file": "custom_components/heatpump_optimizer/zone_learning.py",
+  "old": "if loss_kw <= 1e-9:",
+  "new": "if loss_kw < 1e-9:"
+ },
+ {
+  "name": "thermal_model L3699 opened_house & L3865 stiff n_sub GUARD_OFF",
+  "check": "batch-e-36 thermal_model L3699 opened_house & L3865 stiff n_sub",
+  "func": "_r12_batch_e_kill36_pins",
+  "file": "custom_components/heatpump_optimizer/thermal_model.py",
+  "old": "if house is None:\n            house, state = opened_house(self.params, state)",
+  "new": "if False:\n            house, state = opened_house(self.params, state)"
+ },
+ {
+  "name": "sysid L290 bent clamp & L757 identifiability bounds CMP_BOUND",
+  "check": "batch-e-36 sysid L290 bent clamp & L757 identifiability bounds",
+  "func": "_r12_batch_e_kill36_pins",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "if c_s == k_s == 0.0 < c_r and settle_band > 1e-9:",
+  "new": "if c_s == k_s == 0.0 < c_r and settle_band >= 1e-9:"
+ },
+ {
+  "name": "sensor L280 UpperSlabTempSensor 1 vs 2 slabs CMP_BOUND",
+  "check": "batch-e-36 sensor L280 UpperSlabTempSensor 1 vs 2 slabs",
+  "func": "_r12_batch_e_kill36_pins",
+  "file": "custom_components/heatpump_optimizer/sensor.py",
+  "old": "if len(slabs(ThermalParameters.from_config(coordinator.effective_config))) > 1:",
+  "new": "if len(slabs(ThermalParameters.from_config(coordinator.effective_config))) >= 1:"
+ },
+ {
+  "name": "thermal_learning L627 0.05 boundary & L1485 no-slab guard GUARD_OFF",
+  "check": "batch-e-36 thermal_learning L627 0.05 boundary & L1485 no-slab guard",
+  "func": "_r12_batch_e_kill36_pins",
+  "file": "custom_components/heatpump_optimizer/thermal_learning.py",
+  "old": "if not fields:\n            return {}\n        if (carried",
+  "new": "if False:\n            return {}\n        if (carried"
+ },
+ {
+  "name": "valve_store L409 dt=0, L626/640 settled, L673/680 top_eq CLAMP_DROP",
+  "check": "batch-e-36 valve_store L409 dt=0, L626/640 settled, L673/680 top_eq",
+  "func": "_r12_batch_e_kill36_pins",
+  "file": "custom_components/heatpump_optimizer/valve_store.py",
+  "old": "        / max(dt_hours, 1e-6)\n    )\n    return least(drawn",
+  "new": "        / dt_hours\n    )\n    return least(drawn"
+ },
+ {
+  "name": "el _finite_real GUARD_OFF",
+  "check": "v13 el _finite_real rejects bool, str, inf, nan",
+  "func": "_r12_batch_e_v13_pins",
+  "file": "custom_components/heatpump_optimizer/emitter_learning.py",
+  "old": "if not math.isfinite(out):\n        raise ValueError(\"non-finite\")",
+  "new": "if False:\n        raise ValueError(\"non-finite\")"
+ },
+ {
+  "name": "el _parse_matrices BOOLOP",
+  "check": "v13 el _parse_matrices L563 enforces both SCALE_MIN and SCALE_MAX",
+  "func": "_r12_batch_e_v13_pins",
+  "file": "custom_components/heatpump_optimizer/emitter_learning.py",
+  "old": "(prior >= SCALE_MIN).all() and (prior <= SCALE_MAX).all()",
+  "new": "(prior >= SCALE_MIN).all() or (prior <= SCALE_MAX).all()"
+ },
+ {
+  "name": "el _load_learner BOOLOP",
+  "check": "v13 el _load_learner validates zone dict/fp/count and header flags",
+  "func": "_r12_batch_e_v13_pins",
+  "file": "custom_components/heatpump_optimizer/emitter_learning.py",
+  "old": "if isinstance(c, bool) or not isinstance(c, int):",
+  "new": "if not isinstance(c, int):"
+ },
+ {
+  "name": "emitters _cache_put CMP_BOUND",
+  "check": "v13 emitters _cache_put caps cache at 64 entries",
+  "func": "_r12_batch_e_v13_pins",
+  "file": "custom_components/heatpump_optimizer/emitters.py",
+  "old": "if len(cache) >= 64:",
+  "new": "if len(cache) > 64:"
+ },
+ {
+  "name": "measured_heat_kw/step_single_direct CLAMP_DROP",
+  "check": "v13 thermal_model measured_heat_kw + step_single_direct ext clamp + slab/rad",
+  "func": "_r12_batch_e_v13_pins",
+  "file": "custom_components/heatpump_optimizer/thermal_model.py",
+  "old": "float(measured_heat_kw or 0.0) + max(0.0, external_heat_kw)",
+  "new": "float(measured_heat_kw or 0.0) + external_heat_kw"
+ },
+ {
+  "name": "valve_two_zone_batch coldest CLAMP_DROP",
+  "check": "v13 valve_store inactive SourceStep + valve_two_zone_batch coldest floor",
+  "func": "_r12_batch_e_v13_pins",
+  "file": "custom_components/heatpump_optimizer/valve_store.py",
+  "old": "cold = np.minimum(heated[0], heated[1]) if len(heated) == 2 else _coldest(heated)",
+  "new": "cold = np.maximum(heated[0], heated[1]) if len(heated) == 2 else _coldest(heated)"
+ },
+ {
+  "name": "batch 2z direct ext CLAMP_DROP",
+  "check": "v13 batch 1z/2z unvalved ext/ceiling/upper_slab + throttled exo/wood/source",
+  "func": "_r12_batch_e_v13_pins",
+  "file": "custom_components/heatpump_optimizer/zone_physics.py",
+  "old": "max(0.0, ext_kw[i]),\n",
+  "new": "ext_kw[i],\n"
+ },
+ {
+  "name": "flow_target_for_indoor 2z GUARD_OFF",
+  "check": "v13 flow_target_for_indoor 2z matches two_zone_flow_set",
+  "func": "_r12_batch_e_v13_pins",
+  "file": "custom_components/heatpump_optimizer/thermal_model.py",
+  "old": "            if p.two_zone_enabled:\n                return float(two_zone_flow_set(",
+  "new": "            if False:\n                return float(two_zone_flow_set("
+ },
+ {
+  "name": "_stores_backing outer CLAMP_DROP",
+  "check": "v13 final 12 pins: 1z flow, +ext, no-tt wood, _stores_backing clamps, wood burn cap, 2z h0>h1",
+  "func": "_r12_batch_e_v13_pins",
+  "file": "custom_components/heatpump_optimizer/valve_store.py",
+  "old": "avail_buf = np.maximum(thermal_power - q_buf_loss + C_buf * np.maximum(0.0, T_buf - floor_temp) / max(dt, 1e-6), 0.0)",
+  "new": "avail_buf = thermal_power - q_buf_loss + C_buf * np.maximum(0.0, T_buf - floor_temp) / max(dt, 1e-6)"
+ },
+ {
+  "name": "batch 2z max(h0,h1) CLAMP_DROP",
+  "check": "v13 final 7 pins: 1z slab flow, _stores_backing inner clamp, wood dt=0, 2z small-power max(h0,h1)",
+  "func": "_r12_batch_e_v13_pins",
+  "file": "custom_components/heatpump_optimizer/zone_physics.py",
+  "old": "ceil_c - max(h0.max(), h1.max())",
+  "new": "ceil_c - h0.max()"
+ }
+]

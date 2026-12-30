@@ -1,0 +1,2 @@
+4.3 kW: scalar equals batch at 100 and 300 L: [True, True]
+2.8 kW: scalar equals batch at 100 and 300 L: [True, True]

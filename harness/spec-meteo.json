@@ -1,0 +1,1 @@
+[{"name": "07b78c43", "file": "custom_components/heatpump_optimizer/open_meteo.py", "old": "if self._failures:\n                _LOGGER.info(\n                    \"Open-Meteo solar irradiance recovered", "new": "if True:\n                _LOGGER.info(\n                    \"Open-Meteo solar irradiance recovered"}]

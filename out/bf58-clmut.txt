@@ -1,0 +1,16 @@
+== null rc 0 ['closeout: REFUSE: --orch-root is required (it names the state directory this run may collect; there is no default)'] []
+== no separator rc 1 ['closeout: REFUSE: --orch-root is required (it names the state directory this run may collect; there is no default)'] ['  FAIL  stray dev/programme/triage/round-10-roundend.md with no round10/ folder refuses (rc 2) naming it', '  FAIL  stray dev/programme/triage/round_10_notes.md with no round10/ folder refuses (rc 2) naming it', '  FAIL  a policy file still citing a doomed ref blocks step 1, naming the retarget', '  FAIL  the unpushed branch is not deleted, and the final worktree_gc ran once']
+== only round n rc 1 ['closeout: REFUSE: --orch-root is required (it names the state directory this run may collect; there is no default)'] ['  FAIL  stray dev/programme/rosters/wave-r9-groups.json with no round10/ folder refuses (rc 2) naming it', '  FAIL  stray dev/programme/round9/state/FLOW-BOARD.md with no round10/ folder refuses (rc 2) naming it', '  FAIL  stray dev/programme/triage/r9-roundend.md with no round10/ folder refuses (rc 2) naming it', '  FAIL  a policy file still citing a doomed ref blocks step 1, naming the retarget']
+== basename only rc 1 ['closeout: REFUSE: --orch-root is required (it names the state directory this run may collect; there is no default)'] ['  FAIL  --apply before archiving round docs refuses (rc 2) naming FLOW-BOARD.md', '  FAIL  dry run reports it would REFUSE while round docs remain in dev/programme/round10/', '  FAIL  stray dev/programme/triage/round10/roundend.md with no round10/ folder refuses (rc 2) naming it', '  FAIL  stray dev/programme/round9/state/FLOW-BOARD.md with no round10/ folder refuses (rc 2) naming it']
+== future rounds too rc 0 ['closeout: REFUSE: --orch-root is required (it names the state directory this run may collect; there is no default)'] []
+== exemptions ignored rc 1 ["FileNotFoundError: [Errno 2] No such file or directory: '<tmp>'"] []
+real tree, closing round 12: 8 refused
+dev/programme/rosters/wave-r10-groups.json
+dev/programme/rosters/wave-r11-groups.json
+dev/programme/rosters/wave-r9-groups.json
+dev/programme/triage/r10-round-end.md
+dev/programme/triage/r11-fold-in.md
+dev/programme/triage/r11-roundend.md
+dev/programme/triage/r12-friction-status.md
+dev/programme/triage/r12-roundend.md
+unclassified: ['dev/programme/plan-2026-09-open-issues.md']

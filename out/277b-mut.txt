@@ -1,0 +1,26 @@
+NULL :: 15 checks; false: [] | 10 checks; false: []
+KILLED emitter_learning L243 seed negative clamp CLAMP_DROP :: 15 checks; false: ['batch-e-36 emitter_learning L243 seed negative clamp']
+KILLED emitter_learning L255 zero open_part CMP_BOUND :: 15 checks; false: ['batch-e-36 emitter_learning L255 zero open_part']
+KILLED emitter_learning L459 warm outdoor slab clamp CLAMP_DROP :: 15 checks; false: ['batch-e-36 emitter_learning L459 warm outdoor slab clamp']
+KILLED emitter_learning L560 excess_max monotonic CLAMP_DROP :: 15 checks; false: ['batch-e-36 emitter_learning L560 excess_max monotonic']
+KILLED emitter_learning L604 commit_day updates scales GUARD_OFF :: 15 checks; false: ['batch-e-36 emitter_learning L604 commit_day updates scales']
+KILLED emitter_learning L717-720 from_dict negative clamps CLAMP_DROP :: 15 checks; false: ['batch-e-36 emitter_learning L717-720 from_dict negative clamps']
+KILLED emitter_learning L829 empty covariance guard GUARD_OFF :: RAISES python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/unittest/mock.py", line 1241, in _execute_mock_call |     raise effect | AssertionError: inv called on empty A
+KILLED emitter_learning L853-854 var clamp & zero excess_weight CMP_BOUND :: 15 checks; false: ['batch-e-36 emitter_learning L853-854 var clamp & zero excess_weight']
+SURVIVED emitters L679 still_fans nzone guard GUARD_OFF :: 15 checks; false: []
+KILLED zone_learning L428 exact 1e-9 loss_kw CMP_BOUND :: 15 checks; false: ['batch-e-36 zone_learning L428 exact 1e-9 loss_kw']
+KILLED thermal_model L3699 opened_house & L3865 stiff n_sub GUARD_OFF :: RAISES g_valve_mode not in mixing_valve.THROTTLING_MODES)): |                                      ^^^^^^^^^^^ | AttributeError: 'NoneType' object has no attribute 'alone'
+KILLED sysid L290 bent clamp & L757 identifiability bounds CMP_BOUND :: 15 checks; false: ['batch-e-36 sysid L290 bent clamp & L757 identifiability bounds']
+KILLED sensor L280 UpperSlabTempSensor 1 vs 2 slabs CMP_BOUND :: 15 checks; false: ['batch-e-36 sensor L280 UpperSlabTempSensor 1 vs 2 slabs']
+KILLED thermal_learning L627 0.05 boundary & L1485 no-slab guard GUARD_OFF :: RAISES til.now(), self._ports.signals() |                                   ^^^^^^^^^^^^^^^^^^^ | AttributeError: 'types.SimpleNamespace' object has no attribute 'signals'
+KILLED valve_store L409 dt=0, L626/640 settled, L673/680 top_eq CLAMP_DROP :: RAISES    + c_buf |       ~~~~~ |     * most(0.0, T_buf - floor_temp) |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ |     / dt_hours |     ^~~~~~~~~~ | ZeroDivisionError: division by zero
+KILLED el _finite_real GUARD_OFF :: 10 checks; false: ['v13 el _finite_real rejects bool, str, inf, nan']
+KILLED el _parse_matrices BOOLOP :: 10 checks; false: ['v13 el _parse_matrices L563 enforces both SCALE_MIN and SCALE_MAX']
+KILLED el _load_learner BOOLOP :: 10 checks; false: ['v13 el _load_learner validates zone dict/fp/count and header flags']
+KILLED emitters _cache_put CMP_BOUND :: 10 checks; false: ['v13 emitters _cache_put caps cache at 64 entries']
+KILLED measured_heat_kw/step_single_direct CLAMP_DROP :: 10 checks; false: ['v13 thermal_model measured_heat_kw + step_single_direct ext clamp + slab/rad']
+KILLED valve_two_zone_batch coldest CLAMP_DROP :: 10 checks; false: ['v13 valve_store inactive SourceStep + valve_two_zone_batch coldest floor']
+KILLED batch 2z direct ext CLAMP_DROP :: 10 checks; false: ['v13 batch 1z/2z unvalved ext/ceiling/upper_slab + throttled exo/wood/source']
+KILLED flow_target_for_indoor 2z GUARD_OFF :: 10 checks; false: ['v13 flow_target_for_indoor 2z matches two_zone_flow_set']
+KILLED _stores_backing outer CLAMP_DROP :: 10 checks; false: ['v13 final 12 pins: 1z flow, +ext, no-tt wood, _stores_backing clamps, wood burn cap, 2z h0']
+KILLED batch 2z max(h0,h1) CLAMP_DROP :: 10 checks; false: ['v13 final 7 pins: 1z slab flow, _stores_backing inner clamp, wood dt=0, 2z small-power max']
