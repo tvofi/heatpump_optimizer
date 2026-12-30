@@ -6,3 +6,4 @@
 1798632853 HB waits for done-ciproxy-gate2
 1798633019 HB alive
 1798633126 HB waits for done-ciproxy-gate2
+1798633294 CKPT DONE: gate2 VERDICT: FAIL (not PART-PASS). rc!=0: typing_ruler.py (census +3 errors, return-value +1, union-attr +2), arch_score_head.py (zone_physics 10+ param functions unlisted, stale row optimizer._thermostat_demand_single), card.mjs (plan payload /tmp/plandata-* missing: plan_view.py not in the sampled plan), harness_headers.py (uncommitted M in dev/audit/rounds/round4/D6/claims.*). Result published at ciproxy-brc-820242c6-gate2, head 820242c6. Nothing repaired. snapshot aa4a7f3c0ea0
