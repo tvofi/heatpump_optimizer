@@ -915,3 +915,4 @@
 # those exact two keys by hand with no numeric leaf touched.
 
 # R12-PR4952 (solver objective + tank credit + frost hold + combi cure): exact 20 Xeon movers vs 15f1fb6415
+config_flow  # R12-BATCH-Q-AG: options/zone-groups schema leaves updated (11 leaves moved vs 84f71d783df4)

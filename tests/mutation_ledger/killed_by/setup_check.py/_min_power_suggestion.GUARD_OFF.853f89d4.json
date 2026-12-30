@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/setup_check.py:_min_power_suggestion GUARD_OFF 853f89d4",
+  "killed_by": "tests/setup_check.py",
+  "old": "    if live.plan_writes_power or live.learned_min_kw is None:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/setup_check.py from rc=0 failed=0 to rc=1 failed=3."
+}

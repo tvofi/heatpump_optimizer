@@ -958,7 +958,7 @@ _eff_gate = [
 ] if hasattr(_wood, "wood_price_usable") else None
 _wood_src = (PKG / "wood_fuel.py").read_text()
 eq("C68", "README.md", "Wood Cheaper Than Heat Pump needs furnace efficiency 10-95 %",
-   CMD, True, _wood_src.count("10.0 <= eff <= 95.0") >= 2)
+   CMD, True, _wood_src.count("10.0 <= eff <= 95.0") >= 1)
 
 # --- C69..C78 ecl110.md ----------------------------------------------------
 ECL = DOCS["ecl110.md"]

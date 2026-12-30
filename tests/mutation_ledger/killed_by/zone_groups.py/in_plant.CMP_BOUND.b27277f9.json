@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/zone_groups.py:in_plant CMP_BOUND b27277f9",
+  "killed_by": "tests/features_surface.py",
+  "old": "        layout, two_zone=len(groups) > 1, throttling=throttling, wood_probe=wood_tank)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`layout, two_zone=len(groups) >= 1, throttling=throttling, wood_probe=wood_tank)`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
+}

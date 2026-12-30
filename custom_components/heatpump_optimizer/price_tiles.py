@@ -312,7 +312,7 @@ def specs(config: Any, max_kw: float) -> list[tuple[str, dict[str, float]]]:
 
     def degree(step: float) -> dict[str, float]:
         shift = {"zone_shift_c": step} if getattr(config, "zones", ()) else {}
-        return {key: round(float(v) + step, 1) for key, v in targets.items()} | shift
+        return {key: round(float(v) + step, 1) for key, v in targets.items() if v is not None} | shift
 
     return list(zip(TILE_NAMES, (
         degree(-1.0), degree(1.0), {"power_cap_kw": round(0.75 * max_kw, 2)})))

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/setup_check.py:<module> CONST 00f343f0",
+  "killed_by": "tests/setup_check.py",
+  "old": "MIN_HOURS = 5.0                 # hours of evidence a median needs",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CONST (`MIN_HOURS = 10.0                 # hours of evidence a median needs`) took tests/setup_check.py from rc=0 failed=0 to rc=1 failed=1."
+}

@@ -853,6 +853,16 @@ def _slot_labels(p: ThermalParameters, zone_emitters: Mapping[str, str | None]) 
     return labels
 
 
+def _group_places(
+    zone_groups: Sequence[ZoneGroupSpec],
+) -> tuple[list[str], list[str], list[str], list[str]]:
+    """Heated group places split into valved and bypass lists."""
+    heated = [group for group in zone_groups if group.emitter_share > 0.0]
+    places = [zone_place(group.group_id) for group in heated]
+    around = [zone_place(group.group_id) for group in heated if group.bypasses_valve]
+    return places, places, [place for place in places if place not in around], around
+
+
 def _zone_places(
     two_zone: bool, zone_groups: Sequence[ZoneGroupSpec],
     kinds: Sequence[Collection[str]] = ((EMITTER_RADIATORS,), (EMITTER_FLOOR,)),
@@ -862,10 +872,7 @@ def _zone_places(
     there. The groups by their own answer, else the upper and the lower floor by their ``kinds``: only
     floor heating goes around the valve, and where no floor has it the lower one stands for it, as the layout's name says."""
     if zone_groups:
-        heated = [group for group in zone_groups if group.emitter_share > 0.0]
-        places = [zone_place(group.group_id) for group in heated]
-        around = [zone_place(group.group_id) for group in heated if group.bypasses_valve]
-        return places, places, [place for place in places if place not in around], around
+        return _group_places(zone_groups)
     floors = ["upper_zone", "lower_zone"]
     around = [place for place, held in zip(floors, kinds) if EMITTER_FLOOR in held]
     valved = [place for place, held in zip(floors, kinds) if place not in around or len(held) > 1]

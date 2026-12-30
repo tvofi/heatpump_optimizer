@@ -396,13 +396,13 @@ flowchart TD
     B --> M{"3 · Finish setup now? A menu:<br/>Quick setup (recommended) ·<br/>AI setup assistant ·<br/>AI setup assistant with an AI Task entity ·<br/>Continue setup · Finish setup now"}
     B -. "only if another entry turned the pre-fill<br/>offer on and a device qualifies" .-> P0["Heat pump entities<br/>read from a device<br/>(leave the pick empty to skip)"]
     P0 --> M
-    M -- "Quick setup (recommended)" --> Q["Quick setup<br/>five house toggles and<br/>the building questionnaire"]
+    M -- "Quick setup (recommended)" --> P["Heat pump entities<br/>read from a device<br/>(leave the pick empty to skip)"]
     M -- "AI setup assistant" --> AI["AI setup assistant<br/>a pasted hpo-suggest/1 reply<br/>pre-fills Quick setup"]
     M -. "AI setup assistant with an AI Task entity" .-> AT["Only when an AI Task entity<br/>can generate data: it answers<br/>the same brief, pre-fills Quick setup"]
-    AI --> Q
-    AT --> Q
-    Q --> P["Heat pump entities<br/>read from a device<br/>(leave the pick empty to skip)"]
-    P -- "back to the menu,<br/>without Quick setup" --> M
+    AI --> P
+    AT --> P
+    P --> Q["Quick setup<br/>five house toggles and<br/>the building questionnaire"]
+    Q -- "back to the menu,<br/>without Quick setup" --> M
     M -- "Finish setup now" --> R["Review and confirm<br/>(read-only summary)"]
     M -- "Continue setup" --> T["4 · Temperatures<br/>target, band, day and night comfort,<br/>day hours"]
     T --> C{"5 · How do you want to<br/>describe your building?"}
@@ -883,7 +883,7 @@ Full theory, with every mechanism and its defaults:
 
 ## Changing settings after setup
 
-Open the integration and choose **Configure**. Instead of one long form you get a menu of 29 pages: 25 settings pages, two read-only pages (system overview and all settings as text), one search page (**Find a setting**), and one action page (**Reset to factory defaults**). The three-level menu has seven first-level entries — six groups and **Find a setting** — and each settings page saves independently. **Find a setting** opens the page a setting
+Open the integration and choose **Configure**. Instead of one long form you get a menu of 31 pages: 26 settings pages, three read-only pages (system overview, setup check, and all settings as text), one search page (**Find a setting**), and one action page (**Reset to factory defaults**). The three-level menu has seven first-level entries — six groups and **Find a setting** — and each settings page saves independently. **Find a setting** opens the page a setting
 lives on from a word of its name, so you need not know which page holds it.
 **System overview & setup → AI setup assistant** lets you copy a redacted brief to an external assistant and paste back up to 12 `hpo-suggest/1` suggestions for review before saving. Comfort and hot-water temperatures are never proposed, and suggestions may be wrong.
 
@@ -1014,6 +1014,15 @@ Each clears itself once the cause is gone.
 - **Disinfection goes above your hot water charge limit** — the disinfection temperature is above the charge limit. That is allowed; the notice says so, so the one hot day per interval is no surprise.
 - **The price feed and Home Assistant name different currencies** — costs are published in the feed's currency. Set Home Assistant's currency to match, or choose a price sensor in it.
 - **An emitter kind is not known** — the settings name a kind of emitter this version does not have, and it counts as radiators. Pick the right kind on *Building type and emitters* and save, or update the integration.
+- **The house does not lose heat as the building answers say** — the learned heat loss disagrees with the area, era, foundation and structure entered under *Building type and emitters*; check those answers on *Set-up check*.
+- **A sensor does not react to hot water as its place should** — a tank or pump temperature sensor did not move as expected during hot-water runs; check the sensor assignment on *Set-up check*.
+- **A floor loop is warmer than floor heating gets** — the loop return stays well above the room; if the loop feeds radiators, switch its emitter kind under *Building type and emitters*.
+- **Two temperature sensors look swapped** — while the pump heats, the supply and return (or paired) sensors read in the opposite order; check their assignments on *Set-up check*.
+- **Hot water stops below the planned temperature** — the pump ends hot-water runs before the tank reaches the planned set-point; check the pump's own outlet limit on *Set-up check*.
+- **The heat pump draws more than its entered highest power** — measured electrical power exceeded the configured maximum; verify the power entity and *Heat pump maximum power* on *Set-up check*.
+- **One sensor is chosen for two different waters** — the same sensor entity is assigned to two distinct water or air places; assign separate sensors on *Set-up check*.
+- **The loop return sensor follows the heat pump's own return** — the loop return tracks the heat pump return despite a buffer tank between them; verify the sensor placement on *Set-up check*.
+- **The hot water sensor reads far under your minimum** — the tank probe stays well below your hot-water minimum during demand hours; check the tank sensor assignment on *Set-up check*.
 - **A price entity reports a unit the optimizer cannot read** — the number is used as published. Choose a sensor that prices per kWh, MWh or Wh in a currency or its hundredth.
 - **A configured grid fee looks 100× too large** — almost always öre or cents entered where whole currency was meant. Correct it on **Transfer fees and contract**.
 - **A configured grid fee is negative** — almost always a sign slip. Correct it on **Transfer fees and contract**.

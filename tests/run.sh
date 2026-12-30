@@ -627,6 +627,8 @@ lane_units() {
   # legionella cycle, the disinfection switch and the planner's block.
   run "$PYTHON" tests/features_dhw.py
   run "$PYTHON" tests/entities.py
+  # R12-OWNER-ASSISTANT-GUIDE: the set-up check and the first set-up's answers, without a solve.
+  run "$PYTHON" tests/setup_check.py
   # The block-switch mutants, without features.py's solves (R9-SW-5). A
   # selectable script left out of every lane fails the gate twice: unwired
   # at the start, and never-ran at the accounting.

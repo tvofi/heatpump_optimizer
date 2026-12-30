@@ -1065,7 +1065,7 @@ def _layout_in_force(hass: HomeAssistant, layout: str | None, config: Mapping[st
         return p.topology_layout
     if topology_layout_valid(
         layout,
-        two_zone=p.two_zone_enabled,
+        two_zone=p.several_zones,
         throttling=mixing_valve.is_throttling(p.mixing_valve_mode),
         wood_probe=p.wood_tank_configured,
     ):
@@ -1576,7 +1576,7 @@ async def handle_suggest_settings(hass: HomeAssistant, call: ServiceCall) -> dic
         "entry_id": entry.entry_id,
         "brief": brief,
         "accepted": [
-            {"key": i.key, "value": i.value, "current": stored.get(i.key, "unset"), "reason": i.reason, "page": i.page}
+            {"key": i.key, "value": i.value, "current": assistant_flow.shown_current(i.key, stored), "reason": i.reason, "page": i.page}
             for i in parsed.accepted
         ],
         "refused": [

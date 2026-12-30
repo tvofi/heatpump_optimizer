@@ -118,8 +118,16 @@ def _zone_groups(value: Any, default: tuple[ZoneGroupSpec, ...]) -> tuple[ZoneGr
 
 
 def warn_refused_zone_groups(stored: Mapping[str, Any]) -> None:
-    """Log why ``stored``'s zone groups are not used, if they are refused. Setup calls it once."""
-    reason = _read_zone_groups(stored.get(const.CONF_ZONE_GROUPS))[1]
+    """Log why ``stored``'s zone groups are not used, if they are refused, and
+    name a zone no room source can name. Setup calls it once."""
+    groups, reason = _read_zone_groups(stored.get(const.CONF_ZONE_GROUPS))
+    for group in groups:
+        if group.group_id == const.ROOM_SOURCE_ZONE_BOTH:
+            _LOGGER.warning(
+                "The zone %s is stored under the id %s, which a room heat source reads as every zone."
+                " Open Zone groups under Configure and save the zones to give it another id",
+                group.label, group.group_id,
+            )
     if reason:
         _LOGGER.warning("The stored zone groups are not used, the house is read from its other settings: %s", reason)
 

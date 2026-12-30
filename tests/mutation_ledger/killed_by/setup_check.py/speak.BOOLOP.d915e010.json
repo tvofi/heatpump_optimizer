@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/setup_check.py:speak BOOLOP d915e010",
+  "killed_by": "tests/setup_check.py",
+  "old": "        if v.state == QUESTION and v.roles[0] not in asked:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if v.state == QUESTION or v.roles[0] not in asked:`) took tests/setup_check.py from rc=0 failed=0 to rc=1 failed=12."
+}

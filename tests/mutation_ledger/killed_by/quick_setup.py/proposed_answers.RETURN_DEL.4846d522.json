@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/quick_setup.py:proposed_answers RETURN_DEL 4846d522",
+  "killed_by": "tests/config_flow_steps.py",
+  "old": "    return {field: str(chosen[found]) for field, keys in _ANSWERED_BY.items() if (found := next((key for key in keys if chosen.get(key)), None))}",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=1."
+}

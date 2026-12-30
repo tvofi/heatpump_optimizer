@@ -44,6 +44,9 @@ from .const import (
 )
 from .thermal_model import is_sunlit_interval
 from .draw_range import (
+    COP_HEAT_METERED as COP_HEAT_METERED,  # re-export from draw_range
+    COP_NO_ELECTRIC as COP_NO_ELECTRIC,
+    COP_SENSOR as COP_SENSOR,
     ASK_FOLLOWS,
     ASK_IGNORED,
     ASK_PENDING,
@@ -899,12 +902,9 @@ PROBE_VOID_CAP = 3
 #: an electrical one, neither of them a vendor's model, measures it. Without a
 #: heat reading the ratio of draw to ask still trains the COP scale, but it is
 #: the model's own COP scaled by plan tracking, never a measurement.
-COP_HEAT_METERED = "heat_metered"
 COP_ESTIMATED = "estimated_inputs"
 COP_NOT_MEASURABLE = "not_measurable"
-COP_NO_ELECTRIC = "no_electric_meter"
 #: A COP sensor answers (#4002): a meter's ratio, or one marked an estimate.
-COP_SENSOR = "sensor"
 COP_SENSOR_ESTIMATE = "sensor_estimate"
 
 
