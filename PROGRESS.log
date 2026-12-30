@@ -55,3 +55,4 @@
 1798672998 INBOX acked through 12
 1798673329 CKPT joined head f7477f0092 pushed: every landed piece in, combi bound left out; last whole run going. For the planner: 49f6d69ba0 store_over_need_k raises TypeError when the plan has no tank track and there is no curve (max of one float) snapshot 41ba34f44707
 1798673337 HB waits for done-fin7
+1798673612 HB waits for done-fin7
