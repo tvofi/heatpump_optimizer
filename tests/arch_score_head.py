@@ -88,6 +88,21 @@ PARAMS_OVER_10_LEFT = {
     "valve_store.single_valve_rates":
         "the single-zone mixing-valve step law; existing positional callers "
         "fix its ten leading arguments while room_heat_kw extends free heat",
+    "emitter_learning.make_sample":
+        "keyword-only cycle/test sample constructor; every optional is one "
+        "field of the Sample NamedTuple it assembles",
+    "optimizer._thermostat_demand_single":
+        "per-step single-zone thermostat demand kernel taking pre-extracted "
+        "scalars in the inner loop without allocating a per-step record",
+    "thermal_model.ThermalModel.simulate_trajectory_with_dhw":
+        "public trajectory simulator taking initial state, schedules, weather "
+        "and optional physical overrides; splitting would duplicate defaults",
+    "valve_store.valve_two_zone_batch":
+        "vectorized two-zone store step kernel taking pre-extracted arrays in "
+        "the hot solver loop where per-step record allocation regresses CPU",
+    "zone_physics.step_legacy_two_zone":
+        "per-step two-zone physics kernel taking scalars and grouped tuples; "
+        "same hot-path disposition as _simulate_step_two_zone",
 }
 
 #: The seven planted parameters the control appends to hold_demand_kw's
