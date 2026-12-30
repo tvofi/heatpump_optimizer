@@ -96,7 +96,7 @@ self-test batch-build rc=0 (16 s, logs/087.log)
 self-test carry-check-and-the rc=0 (1 s, logs/088.log)
 self-test pin-rule rc=0 (0 s, logs/089.log)
 self-test ci-prelude rc=0 (1 s, logs/090.log)
-self-test ci-shards: NOT RUN
+self-test ci-shards rc=1 (0 s, logs/091.log)
 self-test gantt-and-verdict-audit: NOT RUN
 self-test survivor-list: NOT RUN
 self-test mutant-router: NOT RUN
@@ -201,7 +201,42 @@ wave-script rc=0 (5 of 5 steps)
     | REFUSE tests/guard_pins.py:13906: [tmp] and "/tmp/fake_tests" in parts_set
     | REFUSE tests/guard_pins.py:13907: [tmp] and "/tmp/fake_tests/hastub" in parts_set
     | tmp_paths: 3 refused, 0 stale allow entries at HEAD, ledger lines added since 5f85c2f1743f
+    FAIL #3902: every file naming the fast job is routed in READERS, and every READERS file names it: got ([], ['tests/features.py']), want ([], [])
+    ok   #3902: is_fast reads the unsharded job, a shard and their caller-prefixed names, and nothing else
+    ok   #3902: owed_fast owes every shard of the one listed count, else the unsharded name
+    ok   #3902: run.sh's routing over a 2-shard plan runs every script once across the shards, an unnamed one in shard 1
+    the last lines:
+    |   ok   run.sh's run lines, a comment and `$@` named by none
+    |   ok   the tree's run.sh names features.py, stress.py and the setup render
+    |   ok   the tree's run_always lines include harness_headers.py
+    |   ok   timings drop a failed run, a stub, a NaN and a zero; span sums stand for their script
+    |   ok   an untimed script is priced at the upper quartile, never dropped
+    |   ok   count: clamped below
+    |   ok   count: ceil(seconds / target)
+    |   ok   count: clamped above
+    |   ok   a full plan is a partition of every script
+    |   ok   a full plan's count is the estimate's
+    |   ok   the two longest scripts land in different shards
+    |   ok   every payload reader shares the writer's shard
+    |   ok   a scoped plan still assigns every script, sized by the selection
+    |   ok   route: the plan's lines for a shard of it
+    |   ok   route refuses a shard of another count
+    |   ok   route refuses a shard past n
+    |   ok   route refuses a malformed shard
+    |   ok   route refuses no plan
+    |   ok   route refuses a script mapped past n
+    |   ok   route refuses an empty shard
+    |   ok   route refuses a non-test key
+    |   FAIL #3902: every file naming the fast job is routed in READERS, and every READERS file names it: got ([], ['tests/features.py']), want ([], [])
+    |   ok   #3902: is_fast reads the unsharded job, a shard and their caller-prefixed names, and nothing else
+    |   ok   #3902: owed_fast owes every shard of the one listed count, else the unsharded name
+    |   ok   #3902: run.sh's routing over a 2-shard plan runs every script once across the shards, an unnamed one in shard 1
+    |   ok   #3902: ... and over a 3-shard plan, each shard exactly its own
+    |   ok   #3902: run.sh with no shard runs every script (the unsharded job; null control)
+    |   ok   #3902: run.sh refuses a shard its plan does not hold, and runs nothing
+    | shards self-test: 28 checks, 1 failed
 NOTE the plan names no closures, no coverage, no stress, no mutation: ask another record or GitHub for these
 REASON: python3 tests/structure.py rc=1: FAIL recorded_at 1c4141bbcb26 is not an ancestor of origin/main;
 REASON: self-test temp-or-machine-path rc=1: tmp_paths: 3 refused, 0 stale allow entries at HEAD, ledger lines added since 5f85c2f1743f
+REASON: self-test ci-shards rc=1: FAIL #3902: every file naming the fast job is routed in READERS, and every READERS file names it: got ([], ['tests/features.py']), want ([], [])
 VERDICT: INCOMPLETE
