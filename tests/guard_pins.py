@@ -17151,6 +17151,16 @@ def _r12_brc_engine_fix_pins() -> dict[str, bool]:
     _f3_d0 = 55.0 - __f3_tm.ThermalModel(_f3_p0).simulate_step(_f3_st, 0.0, 0.0, dt_hours=0.25).buffer_tank_temperature
     _f3_d4 = 55.0 - __f3_tm.ThermalModel(_f3_p4).simulate_step(_f3_st, 0.0, 0.0, dt_hours=0.25).buffer_tank_temperature
     _f3_b4 = 55.0 - float(__f3_tm.ThermalModel(_f3_p4).simulate_trajectory_batch(_f3_st, __f3_np.zeros((1, 1)), __f3_tm.WeatherSeries(outdoor_temps=__f3_np.array([0.0])), dt_hours=0.25)["buffer"][0, -1])
+    # Bent radiators above floor heating: the settled house stands still in the plant's own step.
+    from heatpump_optimizer import valve_store as _sb_vs
+    _sb_m = __f3_tm.ThermalModel(__f3_tm.ThermalParameters(
+        two_zone_enabled=True, mixing_valve_mode="manual", buffer_tank_volume=200.0, upper_floor_emitter="radiators",
+        lower_floor_emitter="floor", emitter_evidence=1.0, internal_gains=0.0))
+    _sb_s = __f3_tm.ThermalState(room_temperature=20.0, upper_floor_temperature=20.0, lower_floor_temperature=20.0,
+                                 slab_temperature=22.0, buffer_tank_temperature=35.0)
+    _sb_at, _ = _sb_vs._settled_groups(_sb_m, _sb_s, (0.0, 0.0, 0.0, 0.0), _sb_vs._valve_draw_circuits(_sb_m, _sb_s, 0.0, 0.0, 0.0), 30.0)
+    _sb_at = _brc_replace(_sb_at, buffer_tank_temperature=30.0, outdoor_temperature=0.0)
+    _sb_drift = _sb_m.simulate_step(_sb_at, 0.0, 0.0, dt_hours=0.05).upper_floor_temperature - _sb_at.upper_floor_temperature
     return {
         "R12-BRC F3: valve_curve_shift_k opens valve on cold floor room (step & batch)": (_f3_d4 > _f3_d0 + 1.5 and abs(_f3_d4 - _f3_b4) < 1e-12),
         "r12-brc-engine F1 multi-circuit valve curve 1z+2z settles at 21 C": f1_1z_ok and f1_2z_ok,
@@ -17160,6 +17170,7 @@ def _r12_brc_engine_fix_pins() -> dict[str, bool]:
         "r12-brc-engine F3a sysid unvalved multi-circuit _held_groups exact": sys_mc_ok,
         "r12-brc-engine N1 extend_dhw_temps respects dhw_charge_below": n1_ok,
         "r12-brc-engine N2 legionella judge knows combi store maximum": n2_ok,
+        "r12-brc settled two-zone house takes the radiators' bend": abs(_sb_drift) < 1e-6,
     }
 
 
