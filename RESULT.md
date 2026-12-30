@@ -6,6 +6,6 @@ main=5f85c2f1743fcf3e5db7ce83e10010721040c5d1
 tree=541474eda5339147295584fd79615d2a54bb2380
 
 derive_closures rc=0 (3697 s, logs/000.log)
-closure-check: NOT RUN
+closure-check rc=0 (0 s, logs/001.log)
 
-VERDICT: INCOMPLETE
+VERDICT: PASS
