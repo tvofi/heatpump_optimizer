@@ -1,0 +1,14 @@
+{
+  "id": "r13-loops-end",
+  "role": "fixer",
+  "model": "pro",
+  "topic": "R13-LOOPS-end",
+  "pr": null,
+  "head": "origin/main",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/r13-loops-end.md",
+  "return_refs": [
+    "refs/heads/handoff-wip/r13-loops-end"
+  ],
+  "created_at": "2026-12-30T19:43:00Z"
+}
