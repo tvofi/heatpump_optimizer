@@ -1,6 +1,6 @@
 {
   "worker": "cloud-2",
-  "updated_at": "2026-12-30T23:42:00Z",
+  "updated_at": "2026-12-30T23:48:54Z",
   "state": "working",
   "max_slots": 3,
   "free_slots": 0,
@@ -9,7 +9,7 @@
     "r12-brc-pins6-2",
     "r12-brc-pins6-3"
   ],
-  "load_avg": 12.3,
-  "mem_free_mb": 5664,
+  "load_avg": 13.1,
+  "mem_free_mb": 6382,
   "note": "running r12-brc-pins6-1,2,3 (3/3 active)"
 }
