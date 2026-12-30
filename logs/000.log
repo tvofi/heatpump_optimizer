@@ -90,3 +90,5 @@ lane plan: 4 lane(s) for 46 script(s), bound 4
   [17:58:35] record tests/arch_score_head.py 
   [18:00:57] done   tests/arch_score_head.py (exit 0)
   [18:00:57] record tests/features_actuation.py 
+  [18:05:07] done   tests/features_actuation.py (exit 0)
+  [18:05:07] record tests/finite_boundary.py 
