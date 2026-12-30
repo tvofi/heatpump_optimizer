@@ -582,6 +582,30 @@ Text in parentheses before or after a quote says what it answers or binds.
   not `deferred`, 0 stranded carries; running-house defects are not
   covered by the move): "Move all of it / Optimizer rest, assistant
   removal, texts and tooling move; v12.0.0 around 2 January"
+- 2026-12-30, `R12-OWNER-ASSISTANT-GUIDE` (Round 13 work; `C1` 11 setup
+  checks + removing AI tuning-proposal button and AI pre-filling proceed as
+  designed; deletion of the whole assistant stops pending a Round 13 study
+  on diagnostics analysis and troubleshooting): "Do as designed, but instead
+  of removing it, study how it can be made truly helpful, like analysing
+  diagnostics data and help troubleshooting"
+- 2026-12-30, `R12-OWNER-ASSISTANT-GUIDE` settled after study (26 December
+  design stands: `C1` 11 setup checks first, then `C2`/`C3` remove
+  `assistant.py` and `assistant_flow.py` whole; all Round 13 work merging
+  only in R13 fix phase; Claude Code briefs new R13 help-page-without-AI and
+  AI-test groups): "Yes to all five / Plan the help page and the AI test for
+  Round 13, with no AI if it fails"
+- 2026-12-30, Round 12 closeout lead handoff (Claude Code leads Round 12
+  closeout: merges, reviews, PRs, roster, records, and tagging; Antigravity
+  builds, fixes, runs quick local tests, and pushes `handoff/*` refs only):
+  "Take over the lead / I merge, review, keep records and tag; Antigravity
+  only builds and fixes"
+- 2026-12-30, (two design defects of `R12-CLASS-CLOSE-PRODUCT`, rows 14 and
+  53, that is the pump starting by itself in a planned pause on flow
+  set-point installations, and two checks that judge missed hot water
+  differently: designed during round 13's finder phase, built first in its
+  fix phase) "shall the two design defects (the pump starting during a
+  planned pause, and the two checks on missed hot water) move to Round 13?
+  yes"
 
 ## Superseded, spent or expired
 
@@ -593,11 +617,12 @@ Entries retired up to 2026-12-26 are in
   architecture score study done as soon as possible".
 - 2026-12-25, "Yes, remove the Cursor copy of the rules": superseded the same
   day by "Changed my mind on the cursor rules, they stay".
-
-- **2026-12-30** — `R12-OWNER-ASSISTANT-GUIDE` (Round 13 work; `C1` 11 setup checks + removing AI tuning-proposal button and AI pre-filling proceed as designed; deletion of the whole assistant stops pending a Round 13 study on diagnostics analysis and troubleshooting): "Do as designed, but instead of removing it, study how it can be made truly helpful, like analysing diagnostics data and help troubleshooting"
-
-- **2026-12-30** — Round 12 tandem finish (Antigravity leads building, merging, roster edits, records, and stamping; Claude Code runs one of the two Batch R + Combi Opus reviews, holds the `'accepted'` gate on closing R12 groups/issues/closeout/stamp, verifies S0 and Batch W, runs heavy tests on its 28 cloud seats, and takes over Batch R + Combi if two review rounds request code changes): "Split it that way, but consider taking over the big batch if it fails multiple review rounds. Your cloud capacity is 28 seats by the way. I can have antigravity fire up its own cloud as well if helpful"
-
-- **2026-12-30** — `R12-OWNER-ASSISTANT-GUIDE` settled after study (26 December design stands: `C1` 11 setup checks first, then `C2`/`C3` remove `assistant.py` and `assistant_flow.py` whole; all Round 13 work merging only in R13 fix phase; Claude Code briefs new R13 help-page-without-AI and AI-test groups): "Yes to all five / Plan the help page and the AI test for Round 13, with no AI if it fails"
-
-- **2026-12-30** — Round 12 closeout lead handoff (Claude Code leads Round 12 closeout: merges, reviews, PRs, roster, records, and tagging; Antigravity builds, fixes, runs quick local tests, and pushes `handoff/*` refs only): "Take over the lead / I merge, review, keep records and tag; Antigravity only builds and fixes"
+- 2026-12-30, Round 12 tandem finish (Antigravity leads building, merging,
+  roster edits, records, and stamping; Claude Code runs one of the two Batch
+  R + Combi Opus reviews, holds the `'accepted'` gate on closing R12
+  groups/issues/closeout/stamp, verifies S0 and Batch W, runs heavy tests on
+  its 28 cloud seats, and takes over Batch R + Combi if two review rounds
+  request code changes): "Split it that way, but consider taking over the
+  big batch if it fails multiple review rounds. Your cloud capacity is 28
+  seats by the way. I can have antigravity fire up its own cloud as well if
+  helpful" Superseded the same day by "Take over the lead".
