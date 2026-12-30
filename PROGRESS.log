@@ -19,3 +19,4 @@
 1798667914 HB waits for done-fin
 1798668233 HB waits for done-fin
 1798668345 HB alive
+1798668576 CKPT fault in frozen _settled_groups: bend left out; patch on the result ref snapshot 52eb5c770d5c
