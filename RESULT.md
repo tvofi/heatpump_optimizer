@@ -48,8 +48,8 @@ self-test governance-cost rc=0 (3 s, logs/039.log)
 self-test body-patch rc=0 (30 s, logs/040.log)
 self-test regret-oracle rc=0 (34 s, logs/041.log)
 self-test self-tests-outside-seat rc=0 (445 s, logs/042.log)
-self-test cloud-dispatcher: NOT RUN
-self-test cloud-relay: NOT RUN
+self-test cloud-dispatcher rc=0 (12 s, logs/043.log)
+self-test cloud-relay: NOT RUN to its end yet: running for 3 min, last line: ok   carry 0: none of these is also SEAT ENDED NO RETURN (each moved code after its fire)
 self-test obligations-ledger: NOT RUN
 self-test post-merge-record-line: NOT RUN
 self-test post-merge-bookkeeping: NOT RUN
