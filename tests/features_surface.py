@@ -277,7 +277,7 @@ R.check("a stove's heat handed in per group stays in its group; handed in for ot
         repr(_br_kw))
 _br_idle = _br_zg.zone_arrays((_br_slab, _br_replace(_br_rads, emitter_share=0.0)))
 with _br_np.errstate(all="raise"):
-    _br_direct = _br_say(_br_zp._unvalved_flows, _br_house, _br_idle, _br_vs.StepLimits(0.5, 45.0, 0.0, -_br_math.inf), _br_np.array([[24.0], [20.0]]),
+    _br_direct = _br_say(_br_zp._unvalved_flows, _br_house, _br_idle.emitter_share, _br_idle.c_node, _br_vs.StepLimits(0.5, 45.0, 0.0, -_br_math.inf), _br_np.array([[24.0], [20.0]]),
                          _br_np.array([45.0]), None, _br_np.array([2.0]), _br_zp._Step(0.0, 35.0, None), 0.25)
 R.check("a group whose emitter takes no share gets no heat and stops no other group's",
         isinstance(_br_direct, tuple) and _br_direct[0].T.tolist() == [[2.0, 0.0]], repr(_br_direct))
@@ -896,7 +896,7 @@ _br_table("the house's two floors are the first two groups, the only one twice",
 
 def _br_unvalved(limits):
     """Whether 9 kW at two groups arrives whole, and whether some is refused."""
-    got = _br_zp._unvalved_flows(_br_house, _br_arrays, limits and _br_vs.StepLimits(*limits, need_c=-_br_math.inf), _br_np.full((2, 1), 30.0), _br_np.array([45.0]), None, _br_np.array([9.0]),
+    got = _br_zp._unvalved_flows(_br_house, _br_arrays.emitter_share, _br_arrays.c_node, limits and _br_vs.StepLimits(*limits, need_c=-_br_math.inf), _br_np.full((2, 1), 30.0), _br_np.array([45.0]), None, _br_np.array([9.0]),
                                  _br_zp._Step(0.0, 40.0, None), 0.25)
     return bool(abs(got.emitter_kw.sum() - 9.0) < 1e-9), bool(_br_np.any(_br_np.asarray(got.refused) > 0.0))
 
@@ -9425,7 +9425,7 @@ def _pv_problems(config, setup):
     p = _pv_topo.ThermalParameters.from_config(config)
     expected = {
         "wood_tank": any("wood_tank" in e for e in edges),
-        "diverter": p.dhw_enabled,
+        "diverter": p.dhw_enabled and not p.one_store,
         "hybrid_source": bool(config.get(_pv_c.CONF_HYBRID_SOURCE_ENABLED)),
         "pv": bool(config.get(_pv_c.CONF_PV_ENABLED)),
         "cooling": bool(config.get(_pv_c.CONF_HEAT_PUMP_MODE_ENTITY)) and not config.get(_pv_c.CONF_NO_COOLING_CIRCUIT),
@@ -10300,9 +10300,12 @@ R.check("(g) the exchanger answer is the hot-water tank's, not the two-tank layo
 _hx_refusals = {
     "no hot-water tank": _tc_apply("two_tank_4way", {_HX_KEY: "jacket"}),
     "the same call switches the tank off": _tc_apply("two_tank_4way", {"dhw": False, _HX_KEY: "coil"}, options=_HX_SEP),
+    "a combi store": _tc_apply("two_tank_4way", {_HX_KEY: "jacket"}, options=_HX_COMBI),
 }
-_hx_wc, _hx_errc = _tc_apply("two_tank_4way", {_HX_KEY: "jacket"}, options=_HX_COMBI)
-R.check("(g) the exchanger answer is refused with no hot-water tank, and accepted on a combi store modelled as two tanks",
+_hx_wc, _hx_errc = _tc_apply(
+    "two_tank_4way", {_HX_KEY: "jacket"}, options={**_HX_COMBI, _hx_c.CONF_COMBI_STORE: _hx_c.COMBI_STORE_SEPARATE})
+R.check("(g) the exchanger answer is refused with no hot-water tank and on a combi store, whose upper zone the pump heats directly, "
+        "and accepted once the same house answers that its tanks are two",
         all(err is not None and getattr(err, "translation_key", None) == "apply_topology_exchanger_tank" and not w
             for w, err in _hx_refusals.values())
         and _hx_errc is None and _hx_wc and _hx_wc[-1].get(_HX_KEY) == "jacket", f"{_hx_refusals} {_hx_wc} {_hx_errc!r}")
@@ -10315,10 +10318,10 @@ R.check("(g) null control: a save naming no exchanger writes no exchanger key; t
         _hx_err3 is None and _hx_w3 and _HX_KEY not in _hx_w3[-1]
         and {k: _hx_part({**_TC_CFG, **_hx_w3[-1]})[k] for k in ("exchanger", "typical")}
         == {"exchanger": "coil", "typical": True}, f"{_hx_w3} {_hx_err3!r}")
-R.check("an unrecognised stored exchanger reads as the typical coil; a combi store draws its exchanger",
+R.check("an unrecognised stored exchanger reads as the typical coil; a combi store draws none",
         {k: _hx_part({**_TC_CFG, **_HX_SEP, _HX_KEY: "bogus"})[k] for k in ("exchanger", "typical")}
         == {"exchanger": "coil", "typical": True}
-        and _hx_part({**_TC_CFG, **_HX_COMBI, _HX_KEY: "jacket"})["exchanger"] == "jacket")
+        and _hx_part({**_TC_CFG, **_HX_COMBI, _HX_KEY: "jacket"})["exchanger"] is None)
 
 
 R.section("R11-ROOM-SOURCE-ROLE-SLOTS: room-source roles as setup slots")
@@ -11055,6 +11058,29 @@ for _nz_k, (_nz_valve, _nz_wood, _nz_by), _nz_lift, _nz_room in _nz_it.product(
         _nz_bad.append((_nz_k, _nz_valve, _nz_wood, _nz_by, _nz_lift, _nz_room))
 R.check(f"each of the {len(_NZ_KS) * 24} setups: a schedule alone, stepped or run whole, is its row of a batch of nine, bit for bit",
         not _nz_bad and _nz_cells == len(_NZ_KS) * 24, f"{_nz_cells} {_nz_bad[:5]}")
+
+
+def _nz_step_apart(params):
+    """The largest difference, K, between a house stepped 24 times and the same schedule run whole: air, floors and slab."""
+    model, state, w = _NzM(params), _NzS(), _nz_weather(24)
+    pw = np.random.default_rng(5).uniform(0.0, 3.0, 24)
+    whole, apart = model.simulate_trajectory(state, pw, w), 0.0
+    for i in range(24):
+        state = model.simulate_step(
+            state, pw[i], w.outdoor_temps[i], w.wind_speeds[i], w.precipitation[i], w.solar_radiation[i])
+        apart = max(apart, *(abs(float(track[i + 1]) - got) for track, got in zip(whole, (
+            state.room_temperature, state.slab_temperature, state.upper_floor_temperature, state.lower_floor_temperature))))
+    return apart
+
+
+# Two slabs whose masses and floor areas rank the other way round: the house's slab is the heat they hold.
+_nz_unlike = tuple(_nz_zg.ZoneGroupSpec(
+    name, name, thermal_mass_kwh_per_k=3.0, emitter_kind="slab", slab_mass_kwh_per_k=mass, slab_transfer_kw_per_k=0.4,
+    area_share=area, emitter_share=area) for name, mass, area in (("a", 8.0, 1.0), ("b", 1.0, 3.0)))
+_nz_apart_k = {f"{house}, valve {valve}": _nz_step_apart(_NzP(mixing_valve_mode=valve, **more)) for valve in ("none", "manual")
+               for house, more in (("one zone", {}), ("two floors", {"two_zone_enabled": True}), ("two unlike slabs", {"zone_groups": _nz_unlike}))}
+R.check("a house stepped is the same house run whole to the last bit, its slab temperature too, which weighs the slabs by mass",
+        set(_nz_apart_k.values()) == {0.0}, f"{_nz_apart_k}")
 _nz_kept = {k: _nz_plant(4, *k).params for k in (("manual", "separate"), ("manual", None), ("none", "separate"), ("manual", "separate", True))}
 R.check("groups lay the plant out: two tanks behind a valve, one without a wood tank, none without a valve, and a group around "
         "the valve keeps the wood tank from being its own store",
@@ -11078,7 +11104,7 @@ _nz_dwood = _nz_caps[1] * float(_nz_r2.wood[0, 1] - 31.0) / _nz_h
 R.check("four groups on two joined tanks: the wood tank gives wood_share of the draw above the coldest circuit, the pump's "
         "flow carries the coupling flux across, and each tank's change is its flows",
         _nz_flux > 0.0 and _nz_draw > 0.0
-        and abs(_nz_wood_kw - float(_nz_vs._wood_share_vec(np.array([31.0]), np.array([34.0]), _nz_curve, np.array([20.0]))[0]) * _nz_draw) < 1e-9 and _nz_wood_kw > 0.0
+        and abs(_nz_wood_kw - float(_nz_vs.wood_share(np.array([31.0]), np.array([34.0]), _nz_curve, np.array([20.0]))[0]) * _nz_draw) < 1e-9 and _nz_wood_kw > 0.0
         and abs(_nz_dbuf - (6.0 - (_nz_draw - _nz_wood_kw) - _nz_vs.buffer_loss_kw(_nz_p2, 34.0) - _nz_flux)) < 1e-8
         and abs(_nz_dwood - (2.0 + _nz_flux - _nz_wood_kw - float(_nz_r2.wood_loss[0, 0]))) < 1e-8,
         f"{_nz_flux} {_nz_draw} {_nz_wood_kw} {_nz_dbuf} {_nz_dwood}")

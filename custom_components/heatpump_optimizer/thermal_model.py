@@ -3364,7 +3364,7 @@ class ThermalModel:
         return step_implicit_nzone(
             self, state, StepInput(
                 float(electrical_power), float(outdoor_temp), float(wind_speed), float(precipitation),
-                float(solar_radiation), humidity, float(external_heat_kw), source, room_heat_kw,
+                float(solar_radiation), humidity, max(0.0, float(external_heat_kw)), source, room_heat_kw,
                 level_kw, measured_heat_kw, valve_target, hour_of_day,
             ), dt_hours, limits)
 

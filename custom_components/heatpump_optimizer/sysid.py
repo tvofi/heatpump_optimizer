@@ -428,7 +428,7 @@ class HousePlant:
         fit -- the whole-house figures are a single-zone model's, which a
         two-zone install neither runs nor is offered."""
         two_zone = p.two_zone_enabled
-        if p.several_zones and p.nzone_active:
+        if p.nzone_active:
             mass = sum(g.thermal_mass_kwh_per_k for g in p.zone_groups)
         else:
             mass = p.upper_floor_thermal_mass + p.lower_floor_thermal_mass if two_zone else p.room_thermal_mass
