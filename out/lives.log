@@ -1,2 +1,27 @@
 v1135 no-dhw 2 1 rc=0 304s
 v1135 no-combi 2 1 rc=0 383s
+head no-dhw 2 1 rc=0 409s
+head no-tank 2 1 rc=0 137s
+head no-combi 2 1 rc=0 474s
+hot v1135 t2 104s
+hot v1135 t3 106s
+hot v1135 t1 196s
+hot v1135 t0 311s
+head field -10 1 rc=0 489s
+head field-uniform -10 1 rc=0 478s
+head field-tank -10 1 rc=0 527s
+v1135 no-tank -10 1 rc=0 103s
+v1135 no-combi -10 1 rc=0 383s
+head no-tank -10 1 rc=0 89s
+hot cure m0 61s
+hot cure m1 64s
+hot cure m2 56s
+head no-combi -10 1 rc=0 463s
+hot cure m3 52s
+hot cure m4 55s
+hot cure m5 53s
+hot cure m6 47s
+hot cure m7 46s
+v1135 field -10 1 rc=0 1238s
+head field-uniform 7 1 rc=0 246s
+head field 7 1 rc=0 356s
