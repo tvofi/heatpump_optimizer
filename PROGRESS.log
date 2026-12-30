@@ -16,3 +16,4 @@
 1798667156 CKPT step 2 committed locally, entities.py running snapshot b684a0dd39b8
 1798667163 HB waits for done-base-entities
 1798667204 HB waits for done-trial-chk
+1798667408 HB waits for done-trial-chk
