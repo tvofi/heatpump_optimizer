@@ -1,3 +1,4 @@
 1798665724 INIT r12-brc-claims-last
 1798665731 HB alive
 1798665877 CKPT captures of main and head started snapshot 6b4d569ac4b4
+1798665883 HB waits for done-cap
