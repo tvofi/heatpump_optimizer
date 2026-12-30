@@ -473,19 +473,22 @@ def _parse_iso_utc(value: str | datetime | None) -> datetime | None:
     return dt.astimezone(timezone.utc) if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
 
 
-def _pypi_release_published_at(version: str, *, opener=None) -> datetime | None:
-    url = f"https://pypi.org/pypi/homeassistant/{version}/json"
+def _pypi_oldest_newer_published_at(pin: tuple[int, int, int], *, opener=None) -> datetime | None:
+    """Publish time of the oldest plain homeassistant release past ``pin``: how
+    long the lock has been behind. A later release does not move it."""
+    url = "https://pypi.org/pypi/homeassistant/json"
     fetch = opener or urllib.request.urlopen
     try:
         with fetch(url, timeout=10) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
-    except (OSError, urllib.error.URLError, ValueError, TypeError):
+            releases = json.loads(resp.read().decode("utf-8")).get("releases") or {}
+        newer = [files for v, files in releases.items() if (_release_triple(v) or pin) > pin]
+        times = [
+            dt for files in newer for item in files
+            if not item.get("yanked")
+            and (dt := _parse_iso_utc(item.get("upload_time_iso_8601"))) is not None
+        ]
+    except (OSError, urllib.error.URLError, ValueError, TypeError, AttributeError):
         return None
-    times = [
-        dt for item in (data.get("urls") or [])
-        if isinstance(item, dict) and not item.get("yanked")
-        and (dt := _parse_iso_utc(item.get("upload_time_iso_8601"))) is not None
-    ]
     return min(times) if times else None
 
 
@@ -504,11 +507,11 @@ def stable_pin_status(
     to (tvofi, 2026-12-06; 72h grace decoupling post-v12).
 
     'behind' refuses; a lock with no readable pin is refused too. 'unread' is
-    an unresolved stable tag: never a refusal. When ``grace_hours > 0`` and
-    ``have < latest``, releases published ``<= grace_hours`` ago (resolved from
-    PyPI with ``image_created`` fallback when PyPI is unreadable) return
-    'grace' (notice, exit 0); releases older than ``grace_hours`` return
-    'behind' (failsafe, exit 1)."""
+    an unresolved stable tag, or a behind pin whose age nothing gave: a warning,
+    never a refusal. When ``grace_hours > 0`` and ``have < latest``, the age is
+    that of the oldest release past the pin (PyPI, with ``image_created`` as
+    fallback when PyPI is unreadable): ``<= grace_hours`` returns 'grace'
+    (notice, exit 0), older returns 'behind' (failsafe, exit 1)."""
     pin = lock_pins(lock_text).get("homeassistant", "")
     have, latest = _release_triple(pin), _release_triple(stable)
     if have is None:
@@ -520,22 +523,22 @@ def stable_pin_status(
             ts = _parse_iso_utc(published_at)
             source = "pypi"
             if ts is None:
-                ts = _pypi_release_published_at(stable, opener=opener)
+                ts = _pypi_oldest_newer_published_at(have, opener=opener)
             if ts is None:
                 ts = _parse_iso_utc(image_created)
                 source = "image"
             if ts is None:
-                return "grace", (
+                return "unread", (
                     f"the typing lock pins homeassistant {pin}, behind stable {stable}, "
                     f"but neither PyPI nor image metadata gave a publish time; "
-                    f"treating as within {grace_hours:g}h grace window"
+                    f"not refused"
                 )
             now_utc = _parse_iso_utc(now) or datetime.now(timezone.utc)
             age_h = (now_utc - ts).total_seconds() / 3600.0
             if age_h <= grace_hours:
                 return "grace", (
                     f"the typing lock pins homeassistant {pin}, behind stable {stable} "
-                    f"({age_h:.1f}h old via {source} <= {grace_hours:g}h grace window; "
+                    f"({age_h:.1f}h behind via {source} <= {grace_hours:g}h grace window; "
                     f"awaiting ha-typing-bump)"
                 )
             return "behind", (
