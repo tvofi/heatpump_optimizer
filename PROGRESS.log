@@ -56,3 +56,4 @@
 1798635919 HB waits for done-extract4
 1798635993 CKPT replay fault fixed (selftest-scope.txt was not written, so launch started nothing); replay rerun snapshot e2ef556bd3cf
 1798636001 HB waits for done-replay3
+1798636276 HB waits for done-replay3
