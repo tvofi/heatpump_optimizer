@@ -10,3 +10,4 @@
 1798633861 HB waits for done-ciproxy-brc-820242c6-gate1
 1798634135 HB waits for done-ciproxy-brc-820242c6-gate1
 1798634408 HB waits for done-ciproxy-brc-820242c6-gate1
+1798634596 CKPT TRACEBACK in tests/features_surface.py line 11081: AttributeError, valve_store has no attribute _wood_share_vec. Run ended VERDICT: FAIL (not PART-PASS). Non-zero rc: structure, features_surface, doc_claims, guard_pins, optimality, card_drift. Last line: card_drift FAIL plan payload /tmp/plandata-456ec4289a59.json not found. RESULT.md on ciproxy/ciproxy-brc-820242c6-gate1 holds that /tmp path, not repaired (no other push). snapshot f01783ad2713
