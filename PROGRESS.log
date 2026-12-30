@@ -1,3 +1,4 @@
 1798659024 INIT r12-brc-pins-3
 1798659033 HB alive
 1798659037 CKPT claimed brc-pins-3, comms initialised; fetching full history snapshot 712f8554e2f4
+1798659057 HB waits for done-fetch
