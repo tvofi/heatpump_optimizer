@@ -1,7 +1,10 @@
 {
   "job_id": "r12-cloud-m2-polish",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-3",
-  "updated_at": "2026-12-30T17:21:55Z",
-  "note": "claimed by cloud-3; dispatching fixer subagent"
+  "pushed_refs": [
+    "refs/heads/handoff-wip/r12-cloud-m2-polish@bf5863b844dfd383ce9714d1732511a7faeefe27"
+  ],
+  "updated_at": "2026-12-30T17:31:14Z",
+  "note": "done at bf5863b844dfd383ce9714d1732511a7faeefe27 (2 atomic commits: 874b7d6d3a env_drift text fixes; bf5863b844 closeout.py refuses 7/7 planted round 1..n docs across dev/programme/ while 4/4 valid pass). Checks: closeout.py --self-test rc=0 'closeout self-test: 77 checks, 0 failed'; closeout_plants.py rc=0 (7/7 refused, 4/4 valid pass, last line: '-- this tree, round 12: refuses for [...] warns for [...]'); env_drift.py --claims-only 5f85c2f174 rc=0 'claims hygiene: 5f85c2f1743fcf3e5db7ce83e10010721040c5d1 ok'; comment_ratchet.py rc=0 'comment_ratchet: OK'; structure.py rc=0 'STRUCTURE RATCHET PASSED'; closure.py canonical rc=0 'is in the layout'; closure.py no-copies rc=0 'closure: no test file defines a symbol production also defines'. NOT RUN: env_drift.py --all, entities.py, golden.py, features_*.py, run.sh, policy_lint.mjs."
 }
