@@ -1,0 +1,64 @@
+== s_1.-8
+zones=1 outdoor=-8.0 curve=33.1 target=23.0
+  no shift                     shift   +0.0 | first step 0.00 kW, 24 h  33.6 kWh, cost  19.35 | plan shows coldest 19.53 | house: coldest 19.53, h under 20: 2.00, max 21.13, tank end 21.7
+  loop runs, outlet on curve   shift   +0.0 | first step 0.00 kW, 24 h  33.6 kWh, cost  19.35 | plan shows coldest 19.53 | house: coldest 19.53, h under 20: 2.00, max 21.13, tank end 21.7
+  space pump OFF, probe 22 C   shift  -11.1 | first step 0.00 kW, 24 h  13.2 kWh, cost   7.10 | plan shows coldest 16.47 | house: coldest 17.01, h under 20: 20.25, max 20.60, tank end 20.4
+== s_1.5
+zones=1 outdoor=5.0 curve=28.6 target=23.0
+  no shift                     shift   +0.0 | first step 0.00 kW, 24 h   8.1 kWh, cost   3.55 | plan shows coldest 20.07 | house: coldest 20.07, h under 20: 0.00, max 21.02, tank end 21.2
+  loop runs, outlet on curve   shift   +0.0 | first step 0.00 kW, 24 h   8.1 kWh, cost   3.55 | plan shows coldest 20.07 | house: coldest 20.07, h under 20: 0.00, max 21.02, tank end 21.2
+  space pump OFF, probe 22 C   shift   -6.6 | first step 0.00 kW, 24 h   3.5 kWh, cost   1.40 | plan shows coldest 18.88 | house: coldest 19.30, h under 20: 5.50, max 20.60, tank end 20.3
+== s_2.-8
+zones=2 outdoor=-8.0 curve=29.2 target=23.0
+  no shift                     shift   +0.0 | first step 0.00 kW, 24 h  35.6 kWh, cost  28.15 | plan shows coldest 19.90 | house: coldest 19.50, h under 20: 2.50, max 21.21, tank end 21.9
+  loop runs, outlet on curve   shift   +0.0 | first step 0.00 kW, 24 h  35.6 kWh, cost  28.15 | plan shows coldest 19.90 | house: coldest 19.50, h under 20: 2.50, max 21.21, tank end 21.9
+  space pump OFF, probe 22 C   shift   -7.2 | first step 1.66 kW, 24 h  19.5 kWh, cost  16.91 | plan shows coldest 17.89 | house: coldest 17.75, h under 20: 17.50, max 20.65, tank end 22.3
+== s_2.5
+zones=2 outdoor=5.0 curve=26.4 target=23.0
+  no shift                     shift   +0.0 | first step 0.00 kW, 24 h   8.2 kWh, cost   5.48 | plan shows coldest 20.02 | house: coldest 19.62, h under 20: 1.75, max 21.15, tank end 20.0
+  loop runs, outlet on curve   shift   +0.0 | first step 0.00 kW, 24 h   8.2 kWh, cost   5.48 | plan shows coldest 20.02 | house: coldest 19.62, h under 20: 1.75, max 21.15, tank end 20.0
+  space pump OFF, probe 22 C   shift   -4.4 | first step 0.00 kW, 24 h   7.3 kWh, cost   3.05 | plan shows coldest 19.64 | house: coldest 19.15, h under 20: 5.75, max 21.33, tank end 19.4
+== L_product.3
+  h  6 room 20.26 tank 39.1 probe 29.8 shift +0.0 pump on
+  h 12 room 20.74 tank 34.5 probe 21.0 shift -7.8 pump off
+  h 18 room 20.36 tank 33.9 probe 21.0 shift -7.7 pump off
+  h 24 room 19.84 tank 21.5 probe 21.5 shift -0.0 pump on
+  h 30 room 19.99 tank 49.2 probe 29.8 shift +0.0 pump on
+  h 36 room 20.77 tank 27.5 probe 21.9 shift -1.4 pump off
+  h 42 room 20.62 tank 27.2 probe 21.0 shift -7.7 pump off
+  h 48 room 19.93 tank 23.4 probe 23.4 shift -7.0 pump on
+  h 54 room 19.87 tank 37.6 probe 29.8 shift +0.0 pump on
+product  outdoor 3.0: 54 h, 44.0 kWh, cost 21.75, stored heat change -0.7 kWh, coldest 19.67, h under 20: 12.75, plans made with shift under -1 K: 28/54, pump off 22.5 h
+== L_zero.3
+  h  6 room 20.26 tank 35.6 probe 29.8 shift +0.0 pump on
+  h 12 room 20.74 tank 33.8 probe 21.0 shift +0.0 pump off
+  h 18 room 20.36 tank 33.3 probe 21.0 shift +0.0 pump off
+  h 24 room 19.82 tank 21.5 probe 21.5 shift +0.0 pump on
+  h 30 room 19.98 tank 37.7 probe 29.8 shift +0.0 pump on
+  h 36 room 20.66 tank 32.5 probe 21.2 shift +0.0 pump off
+  h 42 room 20.36 tank 32.1 probe 21.0 shift +0.0 pump off
+  h 48 room 19.82 tank 22.3 probe 22.3 shift +0.0 pump on
+  h 54 room 20.00 tank 40.7 probe 29.8 shift +0.0 pump on
+zero     outdoor 3.0: 54 h, 44.4 kWh, cost 22.33, stored heat change +4.3 kWh, coldest 19.66, h under 20: 13.50, plans made with shift under -1 K: 0/54, pump off 21.5 h
+== L_product.7
+  h  6 room 20.39 tank 35.0 probe 28.4 shift +0.0 pump on
+  h 12 room 20.48 tank 38.4 probe 21.0 shift -6.5 pump off
+  h 18 room 20.27 tank 22.9 probe 22.9 shift -0.0 pump on
+  h 24 room 19.98 tank 21.2 probe 21.2 shift -0.0 pump on
+  h 30 room 20.04 tank 35.1 probe 28.4 shift +0.0 pump on
+  h 36 room 20.69 tank 25.2 probe 23.6 shift -5.8 pump off
+  h 42 room 20.61 tank 25.0 probe 21.0 shift -6.3 pump off
+  h 48 room 20.11 tank 25.1 probe 25.1 shift -4.0 pump on
+  h 54 room 20.21 tank 35.0 probe 28.4 shift +0.0 pump on
+product  outdoor 7.0: 54 h, 28.2 kWh, cost 14.03, stored heat change -1.3 kWh, coldest 19.79, h under 20: 4.75, plans made with shift under -1 K: 30/54, pump off 24.0 h
+== L_zero.7
+  h  6 room 20.31 tank 36.2 probe 28.4 shift +0.0 pump on
+  h 12 room 20.51 tank 36.6 probe 21.0 shift +0.0 pump off
+  h 18 room 20.26 tank 23.8 probe 23.8 shift +0.0 pump on
+  h 24 room 19.99 tank 21.2 probe 21.2 shift +0.0 pump on
+  h 30 room 20.04 tank 40.4 probe 28.4 shift +0.0 pump on
+  h 36 room 20.57 tank 31.9 probe 21.0 shift +0.0 pump off
+  h 42 room 20.33 tank 31.4 probe 21.0 shift +0.0 pump off
+  h 48 room 19.97 tank 21.2 probe 21.2 shift +0.0 pump on
+  h 54 room 20.04 tank 35.0 probe 28.4 shift +0.0 pump on
+zero     outdoor 7.0: 54 h, 27.7 kWh, cost 12.87, stored heat change -2.7 kWh, coldest 19.78, h under 20: 9.50, plans made with shift under -1 K: 0/54, pump off 23.0 h

@@ -1,0 +1,214 @@
+== grid
+radiators  0.15 ideal               0.150    +0.0% n= 332 d=[13] None            dis=   0.0h first=None days=[0.151, 0.151, 0.15, 0.15]
+radiators  0.15 tank .5K steps      0.147    -1.8% n= 327 d=[13] None            dis=   0.0h first=None days=[0.151, 0.148, 0.147, 0.147]
+radiators  0.15 tank .1K noise      0.149    -0.9% n= 332 d=[13] None            dis=   0.0h first=None days=[0.151, 0.149, 0.149, 0.149]
+radiators  0.15 no heat meter       0.151    +0.9% n= 220 d=[13] None            dis=   0.0h first=None days=[0.153, 0.152, 0.152, 0.152]
+radiators  0.15 5 min               0.144    -4.3% n= 332 d=[14] None            dis=   0.0h first=None days=[1.0, 1.0, 0.145, 0.145]
+radiators  0.15 sun 4 kW            0.151    +0.7% n= 322 d=[13] None            dis=   0.0h first=None days=[0.152, 0.151, 0.151, 0.151]
+radiators  0.15 sun4 no meter       0.153    +1.8% n= 226 d=[13] None            dis=   0.0h first=None days=[0.154, 0.153, 0.152, 0.152]
+radiators  0.15 no sun, mild        0.150    +0.0% n= 328 d=[13] None            dis=   0.0h first=None days=[0.152, 0.151, 0.15, 0.15]
+radiators  0.15 mild no meter       0.151    +0.8% n= 234 d=[13] None            dis=   0.0h first=None days=[0.154, 0.152, 0.152, 0.152]
+radiators  0.15 long store cycle    0.150    +0.0% n= 166 d=[6] None            dis= 166.0h first=117.5 days=[0.15, 0.15, 0.15, 0.15]
+radiators   0.3 ideal               0.300    +0.0% n= 335 d=[13] None            dis=   0.0h first=None days=[0.303, 0.301, 0.301, 0.3]
+radiators   0.3 tank .5K steps      0.298    -0.8% n= 335 d=[13] None            dis=   0.0h first=None days=[0.3, 0.298, 0.298, 0.298]
+radiators   0.3 tank .1K noise      0.299    -0.3% n= 335 d=[13] None            dis=   0.0h first=None days=[0.302, 0.3, 0.299, 0.299]
+radiators   0.3 no heat meter       0.305    +1.5% n= 164 d=[13] None            dis=   0.0h first=None days=[0.309, 0.307, 0.306, 0.305]
+radiators   0.3 5 min               0.288    -4.1% n= 336 d=[14] None            dis=   0.0h first=None days=[1.0, 1.0, 0.29, 0.29]
+radiators   0.3 sun 4 kW            0.301    +0.5% n= 335 d=[13] None            dis=   0.0h first=None days=[0.303, 0.302, 0.302, 0.301]
+radiators   0.3 sun4 no meter       0.307    +2.2% n= 196 d=[13] None            dis=   0.0h first=None days=[0.309, 0.307, 0.306, 0.306]
+radiators   0.3 no sun, mild        0.300    +0.0% n= 335 d=[13] None            dis=   0.0h first=None days=[0.303, 0.301, 0.301, 0.3]
+radiators   0.3 mild no meter       0.304    +1.5% n= 149 d=[13] None            dis=   0.0h first=None days=[0.309, 0.306, 0.305, 0.305]
+radiators   0.3 long store cycle    0.300    -0.1% n= 325 d=[13] None            dis=  10.0h first=79.25 days=[0.302, 0.301, 0.3, 0.3]
+radiators   1.0 ideal               1.000    -0.0% n= 335 d=[13] None            dis=   0.0h first=None days=[0.999, 0.999, 0.999, 0.999]
+radiators   1.0 tank .5K steps      0.998    -0.2% n= 335 d=[13] None            dis=   0.0h first=None days=[0.997, 0.997, 0.997, 0.997]
+radiators   1.0 tank .1K noise      0.999    -0.1% n= 335 d=[13] None            dis=   0.0h first=None days=[0.998, 0.999, 0.999, 0.999]
+radiators   1.0 no heat meter       1.000    -0.0% n=   0 d=[13] None            dis=   0.0h first=None days=[1.0, 1.0, 1.0, 1.0]
+radiators   1.0 5 min               0.960    -4.0% n= 336 d=[14] None            dis=   0.0h first=None days=[1.0, 1.0, 0.96, 0.96]
+radiators   1.0 sun 4 kW            1.003    +0.3% n= 335 d=[13] None            dis=   0.0h first=None days=[1.0, 1.002, 1.003, 1.003]
+radiators   1.0 sun4 no meter       1.015    +1.5% n=  75 d=[13] None            dis=   0.0h first=None days=[1.001, 1.013, 1.014, 1.014]
+radiators   1.0 no sun, mild        1.000    -0.0% n= 335 d=[13] None            dis=   0.0h first=None days=[0.999, 1.0, 1.0, 1.0]
+radiators   1.0 mild no meter       1.001    +0.1% n=  26 d=[13] None            dis=   0.0h first=None days=[1.001, 1.001, 1.001, 1.001]
+radiators   1.0 long store cycle    0.998    -0.2% n= 335 d=[13] None            dis=   0.0h first=None days=[0.995, 0.997, 0.998, 0.998]
+radiators   2.0 ideal               1.993    -0.3% n= 335 d=[13] None            dis=   0.0h first=None days=[1.911, 1.955, 1.97, 1.977]
+radiators   2.0 tank .5K steps      1.990    -0.5% n= 335 d=[13] None            dis=   0.0h first=None days=[1.908, 1.951, 1.966, 1.974]
+radiators   2.0 tank .1K noise      1.992    -0.4% n= 335 d=[13] None            dis=   0.0h first=None days=[1.91, 1.954, 1.969, 1.976]
+radiators   2.0 no heat meter       1.681   -15.9% n=   0 d=[13] None            dis=   0.0h first=None days=[1.0, 1.143, 1.25, 1.333]
+radiators   2.0 5 min               1.914    -4.3% n= 336 d=[14] None            dis=   0.0h first=None days=[1.0, 1.0, 1.847, 1.847]
+radiators   2.0 sun 4 kW            1.998    -0.1% n= 335 d=[13] None            dis=   0.0h first=None days=[1.894, 1.948, 1.967, 1.976]
+radiators   2.0 sun4 no meter       1.991    -0.5% n=  75 d=[13] None            dis=   0.0h first=None days=[1.405, 1.729, 1.842, 1.897]
+radiators   2.0 no sun, mild        1.992    -0.4% n= 335 d=[13] None            dis=   0.0h first=None days=[1.896, 1.947, 1.964, 1.973]
+radiators   2.0 mild no meter       1.925    -3.8% n=  30 d=[13] None            dis=   0.0h first=None days=[1.405, 1.605, 1.702, 1.761]
+radiators   2.0 long store cycle    1.992    -0.4% n= 335 d=[13] None            dis=   0.0h first=None days=[1.91, 1.954, 1.969, 1.976]
+floor      0.15 ideal               0.150    -0.0% n= 335 d=[13] None            dis=   0.0h first=None days=[0.15, 0.15, 0.15, 0.15]
+floor      0.15 tank .5K steps      0.150    -0.3% n= 335 d=[13] None            dis=   0.0h first=None days=[0.15, 0.149, 0.15, 0.149]
+floor      0.15 tank .1K noise      0.150    -0.2% n= 335 d=[13] None            dis=   0.0h first=None days=[0.15, 0.15, 0.15, 0.15]
+floor      0.15 no heat meter       0.149    -0.6% n=   2 d=[13] None            dis=   0.0h first=None days=[0.161, 0.16, 0.158, 0.157]
+floor      0.15 5 min               0.143    -4.6% n= 336 d=[14] None            dis=   0.0h first=None days=[1.0, 1.0, 0.143, 0.143]
+floor      0.15 sun 4 kW            0.150    +0.3% n= 335 d=[13] None            dis=   0.0h first=None days=[0.15, 0.15, 0.15, 0.15]
+floor      0.15 sun4 no meter       0.154    +2.5% n= 119 d=[13] None            dis=   0.0h first=None days=[0.154, 0.154, 0.154, 0.154]
+floor      0.15 no sun, mild        0.150    -0.1% n= 335 d=[13] None            dis=   0.0h first=None days=[0.15, 0.15, 0.15, 0.15]
+floor      0.15 mild no meter       0.152    +1.6% n=  19 d=[13] None            dis=   0.0h first=None days=[0.153, 0.153, 0.153, 0.153]
+floor      0.15 long store cycle    0.150    -0.1% n= 274 d=[11] None            dis=  61.0h first=34.25 days=[0.15, 0.15, 0.15, 0.15]
+floor       0.3 ideal               0.300    -0.0% n= 335 d=[13] None            dis=   0.0h first=None days=[0.298, 0.299, 0.3, 0.3]
+floor       0.3 tank .5K steps      0.299    -0.2% n= 335 d=[13] None            dis=   0.0h first=None days=[0.297, 0.298, 0.299, 0.299]
+floor       0.3 tank .1K noise      0.300    -0.1% n= 335 d=[13] None            dis=   0.0h first=None days=[0.298, 0.299, 0.299, 0.299]
+floor       0.3 no heat meter       0.316    +5.2% n=   0 d=[13] None            dis=   0.0h first=None days=[1.0, 0.41, 0.362, 0.344]
+floor       0.3 5 min               0.285    -5.1% n= 336 d=[14] None            dis=   0.0h first=None days=[1.0, 1.0, 0.285, 0.285]
+floor       0.3 sun 4 kW            0.301    +0.3% n= 335 d=[13] None            dis=   0.0h first=None days=[0.298, 0.3, 0.3, 0.301]
+floor       0.3 sun4 no meter       0.300    -0.1% n=  75 d=[13] None            dis=   0.0h first=None days=[0.314, 0.306, 0.305, 0.303]
+floor       0.3 no sun, mild        0.300    +0.0% n= 335 d=[13] None            dis=   0.0h first=None days=[0.298, 0.299, 0.299, 0.3]
+floor       0.3 mild no meter       0.288    -4.2% n=  37 d=[13] None            dis=   0.0h first=None days=[0.314, 0.304, 0.298, 0.292]
+floor       0.3 long store cycle    0.300    -0.1% n= 335 d=[13] None            dis=   0.0h first=None days=[0.298, 0.3, 0.299, 0.3]
+floor       1.0 ideal               0.998    -0.2% n= 335 d=[13] None            dis=   0.0h first=None days=[0.965, 0.983, 0.989, 0.992]
+floor       1.0 tank .5K steps      0.997    -0.3% n= 335 d=[13] None            dis=   0.0h first=None days=[0.964, 0.982, 0.987, 0.99]
+floor       1.0 tank .1K noise      0.998    -0.2% n= 335 d=[13] None            dis=   0.0h first=None days=[0.966, 0.983, 0.989, 0.992]
+floor       1.0 no heat meter       1.052    +5.2% n=   0 d=[13] None            dis=   0.0h first=None days=[1.0, 0.999, 1.006, 1.016]
+floor       1.0 5 min               0.925    -7.5% n= 336 d=[14] None            dis=   0.0h first=None days=[1.0, 1.0, 0.916, 0.916]
+floor       1.0 sun 4 kW            1.001    +0.1% n= 335 d=[13] None            dis=   0.0h first=None days=[0.957, 0.982, 0.99, 0.993]
+floor       1.0 sun4 no meter       0.955    -4.5% n=  75 d=[13] None            dis=   0.0h first=None days=[0.993, 0.982, 0.978, 0.965]
+floor       1.0 no sun, mild        0.998    -0.2% n= 335 d=[13] None            dis=   0.0h first=None days=[0.955, 0.977, 0.985, 0.989]
+floor       1.0 mild no meter       0.864   -13.6% n=  37 d=[13] None            dis=   0.0h first=None days=[0.993, 0.963, 0.924, 0.889]
+floor       1.0 long store cycle    0.998    -0.2% n= 335 d=[13] None            dis=   0.0h first=None days=[0.965, 0.983, 0.989, 0.992]
+floor       2.0 ideal               1.985    -0.7% n= 335 d=[13] None            dis=   0.0h first=None days=[1.794, 1.89, 1.926, 1.944]
+floor       2.0 tank .5K steps      1.983    -0.8% n= 335 d=[13] None            dis=   0.0h first=None days=[1.792, 1.888, 1.922, 1.941]
+floor       2.0 tank .1K noise      1.985    -0.8% n= 335 d=[13] None            dis=   0.0h first=None days=[1.797, 1.891, 1.927, 1.944]
+floor       2.0 no heat meter       1.789   -10.6% n=   0 d=[13] None            dis=   0.0h first=None days=[1.0, 1.168, 1.281, 1.367]
+floor       2.0 5 min               1.779   -11.1% n= 336 d=[14] None            dis=   0.0h first=None days=[1.0, 1.0, 1.697, 1.697]
+floor       2.0 sun 4 kW            1.988    -0.6% n= 335 d=[13] None            dis=   0.0h first=None days=[1.755, 1.871, 1.915, 1.937]
+floor       2.0 sun4 no meter       1.771   -11.4% n=  75 d=[13] None            dis=   0.0h first=None days=[1.503, 1.686, 1.731, 1.723]
+floor       2.0 no sun, mild        1.982    -0.9% n= 335 d=[13] None            dis=   0.0h first=None days=[1.749, 1.861, 1.905, 1.929]
+floor       2.0 mild no meter       1.487   -25.6% n=  37 d=[13] None            dis=   0.0h first=None days=[1.503, 1.578, 1.544, 1.497]
+floor       2.0 long store cycle    1.985    -0.7% n= 335 d=[13] None            dis=   0.0h first=None days=[1.794, 1.89, 1.926, 1.944]
+== wiring
+round trip [0.30025946] [0.30025946] 119 None
+published ua: nameplate 0.9333 learned 0.0459 true at 30K 0.0459
+change heat loss +10% scales [1.] count 119 [0] publishes True
+change learned house scale scales [0.30025946] count 119 [4] publishes True
+change cop scales [0.30025946] count 119 [4] publishes True
+change two zones scales [1. 1.] count 0 [0, 0] publishes False
+upgrade from position 0 seeded False scale [1.] ua old 0.9333 ua new 0.9333
+upgrade from position 0.5 seeded True scale [2.47010046] ua old 0.3779 ua new 0.3779
+upgrade from position 1 seeded True scale [1.] ua old 0.153 ua new 0.153
+upgrade from position x seeded False scale [1.] ua old 0.9333 ua new 0.9333
+upgrade from position None seeded False scale [1.] ua old 0.9333 ua new 0.9333
+upgrade from position nan seeded False scale [1.] ua old 0.9333 ua new 0.9333
+bad store ok [1.] 0 collecting
+bad store ok [1.] 0 collecting
+bad store ok [1.] 0 collecting
+bad store ok [0.1] 119 None
+bad store ok [5.] 119 total_only
+bad store ok [1.] 0 collecting
+bad store ok [1.] 0 collecting
+bad store ok [1.] 0 collecting
+bad store ok [1.] 0 collecting
+== hidden
+radiators  true 0.3, hidden 0 kW in 0% of the day: learned 0.276 (-8%) windows 207 None
+radiators  true 0.3, hidden 1.5 kW in 30% of the day: learned 0.222 (-26%) windows 140 None
+radiators  true 0.3, hidden 3.0 kW in 10% of the day: learned 0.276 (-8%) windows 180 None
+radiators  true 0.3, hidden 3.0 kW in 20% of the day: learned 0.277 (-8%) windows 170 None
+radiators  true 0.3, hidden 3.0 kW in 30% of the day: learned 0.277 (-8%) windows 148 None
+floor      true 0.3, hidden 0 kW in 0% of the day: learned 0.285 (-5%) windows 99 None
+floor      true 0.3, hidden 1.5 kW in 30% of the day: learned 0.198 (-34%) windows 110 None
+floor      true 0.3, hidden 3.0 kW in 10% of the day: learned 0.118 (-61%) windows 110 None
+floor      true 0.3, hidden 3.0 kW in 20% of the day: learned 0.106 (-65%) windows 100 None
+floor      true 0.3, hidden 3.0 kW in 30% of the day: learned 0.100 (-67%) windows 120 None
+== nzone
+two zones true (0.5, 0.5) day source True -> ([0.564, 0.479], 503, [20, 20], 'total_only', -1.6, 'rooms', [np.float64(18.0), np.float64(20.6)]) (scales, windows, reason, total error %)
+two zones true (0.5, 0.5) day source False -> ([0.86, 0.4], 503, [0, 0], 'total_only', -5.4, 'rooms', [np.float64(18.0), np.float64(20.6)]) (scales, windows, reason, total error %)
+two zones true (0.4, 1.2) day source True -> ([0.68, 1.066], 503, [20, 20], 'total_only', -6.4, 'rooms', [np.float64(19.1), np.float64(22.5)]) (scales, windows, reason, total error %)
+two zones true (0.4, 1.2) day source False -> ([0.962, 0.965], 503, [0, 0], 'total_only', -10.2, 'rooms', [np.float64(19.1), np.float64(22.5)]) (scales, windows, reason, total error %)
+two zones true (1.5, 0.6) day source True -> ([1.374, 0.64], 503, [20, 20], None, 1.8, 'rooms', [np.float64(19.9), np.float64(21.4)]) (scales, windows, reason, total error %)
+two zones true (1.5, 0.6) day source False -> ([0.999, 0.742], 503, [0, 0], 'total_only', 5.4, 'rooms', [np.float64(19.9), np.float64(21.4)]) (scales, windows, reason, total error %)
+house flow meter reads 0: water moves = (True, True) (the design voids the window)
+shift from the same reading: -7.188984504747282
+== sizes
+one zone, one kind, no size                    stay=None                 ua unlearned 0.9333 | ua learned x0.5 0.0765 | diagnostics: value 0.153 source learned reason total_only
+one zone, radiators 2 kW                       stay=None                 ua unlearned 0.9333 | ua learned x0.5 0.0172 | diagnostics: value 0.0343 source learned reason total_only
+one zone, radiators 20 kW                      stay=None                 ua unlearned 0.9333 | ua learned x0.5 0.1717 | diagnostics: value 0.3433 source learned reason total_only
+one zone, radiators 3 kW + fans 2 kW           stay=several_kinds        ua unlearned 0.9333 | ua learned x0.5 0.9333 | diagnostics: value 0.0915 source learned reason total_only
+one zone, radiators 9 kW + floor 80 m2         stay=several_kinds        ua unlearned 0.9333 | ua learned x0.5 0.9333 | diagnostics: value 0.9545 source learned reason total_only
+two zones, one kind each                       stay=None                 ua unlearned 0.9333 | ua learned x0.5 0.1934 | diagnostics: value 0.0612 source learned reason total_only
+two zones, upper has two kinds                 stay=several_kinds        ua unlearned 0.9333 | ua learned x0.5 0.9333 | diagnostics: value 0.0915 source learned reason total_only
+two zones, floors unanswered                   stay=emitters_unanswered  ua unlearned 0.9333 | ua learned x0.5 0.9333 | diagnostics: value 0.0612 source learned reason total_only
+combi tank                                     stay=combi                ua unlearned 0.9333 | ua learned x0.5 0.9333 | diagnostics: value 0.153 source learned reason total_only
+== sticky
+h 0.00 loop runs, valve regulates                 outlet 30.0 tank 45.0 curve 30.0 -> shift +0.0
+h 0.50 pump stands, probe cools                   outlet 22.0 tank 34.0 curve 30.0 -> shift -8.0
+h 1.00 pump runs, valve open, tank under curve    outlet 27.0 tank 27.0 curve 30.0 -> shift -3.0
+h 2.00 pump runs, valve open, tank under curve    outlet 27.0 tank 27.0 curve 30.0 -> shift -3.0
+h 4.00 pump runs, valve open, tank under curve    outlet 27.0 tank 27.0 curve 30.0 -> shift -3.0
+h 8.00 pump runs, valve open, tank under curve    outlet 27.0 tank 27.0 curve 30.0 -> shift -3.0
+h 9.00 tank charged, valve regulates              outlet 30.0 tank 40.0 curve 30.0 -> shift +0.0
+== mutant
+pump on         main -6.7 K, with the check -6.7 K
+pump off        main -6.7 K, with the check +0.0 K
+no pump entity  main -6.7 K, with the check -6.7 K
+== upgrade_view base
+combi              kept at nameplate because combi; diagnostics say stands_still=combi
+second source      kept at nameplate because second_source; diagnostics say stands_still=second_source
+floors unanswered  kept at nameplate because emitters_unanswered; diagnostics say stands_still=emitters_unanswered
+no valve           kept at nameplate because no_valve; diagnostics say stands_still=no_valve
+== upgrade_view main
+combi              kept at nameplate because combi; diagnostics say stands_still=collecting
+second source      kept at nameplate because second_source; diagnostics say stands_still=collecting
+floors unanswered  kept at nameplate because emitters_unanswered; diagnostics say stands_still=collecting
+no valve           kept at nameplate because no_valve; diagnostics say stands_still=collecting
+outdoor -8.0 true 0.3 learned 0.3:  45.4 kWh, house coldest 19.62, h under 20 3.75, max 20.60
+outdoor -8.0 true 0.3 learned 0.1:  49.0 kWh, house coldest 19.84, h under 20 19.75, max 20.60
+outdoor -8.0 true 1.0 learned 1.0:  33.7 kWh, house coldest 19.54, h under 20 2.00, max 21.07
+outdoor -8.0 true 1.0 learned 0.1:  49.0 kWh, house coldest 20.24, h under 20 0.00, max 20.86
+outdoor 5.0 true 0.3 learned 0.3:   9.3 kWh, house coldest 20.06, h under 20 0.00, max 20.82
+outdoor 5.0 true 0.3 learned 0.1:  13.1 kWh, house coldest 20.34, h under 20 0.00, max 21.00
+outdoor 5.0 true 1.0 learned 1.0:   8.1 kWh, house coldest 20.07, h under 20 0.00, max 21.01
+outdoor 5.0 true 1.0 learned 0.1:  13.1 kWh, house coldest 20.54, h under 20 0.00, max 21.40
+== merge_loss
+=== f83a840f65 p1=385c07a030 p2=55c2b7f008 base=2f9a9651f8
+p1 custom_components/heatpump_optimizer/config_flow.py: added-but-missing 3 (still missing on main 3); removed-but-back 1
+p1 custom_components/heatpump_optimizer/thermal_learning.py: added-but-missing 2 (still missing on main 0); removed-but-back 0
+p1 custom_components/heatpump_optimizer/topology.py: added-but-missing 1 (still missing on main 1); removed-but-back 0
+p1 custom_components/heatpump_optimizer/valve_store.py: added-but-missing 4 (still missing on main 4); removed-but-back 0
+p1 custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js: added-but-missing 0 (still missing on main 0); removed-but-back 3
+p2 custom_components/heatpump_optimizer/coordinator.py: added-but-missing 1 (still missing on main 1); removed-but-back 0
+p2 custom_components/heatpump_optimizer/diagnostics.py: added-but-missing 1 (still missing on main 1); removed-but-back 0
+p2 custom_components/heatpump_optimizer/emitter_evidence.py: added-but-missing 201 (still missing on main 201); removed-but-back 0
+p2 custom_components/heatpump_optimizer/emitters.py: added-but-missing 43 (still missing on main 43); removed-but-back 0
+p2 custom_components/heatpump_optimizer/slab_seed.py: added-but-missing 1 (still missing on main 1); removed-but-back 0
+p2 custom_components/heatpump_optimizer/sysid.py: added-but-missing 3 (still missing on main 3); removed-but-back 0
+p2 custom_components/heatpump_optimizer/thermal_learning.py: added-but-missing 21 (still missing on main 21); removed-but-back 0
+p2 custom_components/heatpump_optimizer/thermal_model.py: added-but-missing 5 (still missing on main 5); removed-but-back 0
+p2 custom_components/heatpump_optimizer/topology.py: added-but-missing 1 (still missing on main 1); removed-but-back 0
+p2 custom_components/heatpump_optimizer/valve_store.py: added-but-missing 29 (still missing on main 29); removed-but-back 3
+p2 custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js: added-but-missing 0 (still missing on main 0); removed-but-back 3
+=== b19993f480 p1=0fe2a5bf78 p2=b1df7c66a2 base=0e416f880c
+p1 custom_components/heatpump_optimizer/coordinator.py: added-but-missing 15 (still missing on main 15); removed-but-back 19
+p1 custom_components/heatpump_optimizer/dhw_charges.py: added-but-missing 3 (still missing on main 3); removed-but-back 0
+p1 custom_components/heatpump_optimizer/lockstep.py: added-but-missing 1 (still missing on main 1); removed-but-back 0
+p1 custom_components/heatpump_optimizer/optimizer.py: added-but-missing 32 (still missing on main 30); removed-but-back 2
+p1 custom_components/heatpump_optimizer/thermal_learning.py: added-but-missing 19 (still missing on main 19); removed-but-back 0
+p1 custom_components/heatpump_optimizer/thermal_model.py: added-but-missing 3 (still missing on main 3); removed-but-back 0
+p2 custom_components/heatpump_optimizer/coordinator.py: added-but-missing 3 (still missing on main 3); removed-but-back 0
+p2 custom_components/heatpump_optimizer/optimizer.py: added-but-missing 21 (still missing on main 21); removed-but-back 0
+p2 custom_components/heatpump_optimizer/thermal_learning.py: added-but-missing 16 (still missing on main 16); removed-but-back 0
+p2 custom_components/heatpump_optimizer/thermal_model.py: added-but-missing 24 (still missing on main 24); removed-but-back 9
+p2 custom_components/heatpump_optimizer/valve_store.py: added-but-missing 35 (still missing on main 35); removed-but-back 2
+p2 custom_components/heatpump_optimizer/zone_physics.py: added-but-missing 2 (still missing on main 2); removed-but-back 0
+p2 custom_components/heatpump_optimizer/zone_solver.py: added-but-missing 8 (still missing on main 8); removed-but-back 0
+=== 19163107c8 p1=815c833146 p2=5e49296909 base=1f2437be8c
+p1 custom_components/heatpump_optimizer/coordinator.py: added-but-missing 1 (still missing on main 1); removed-but-back 0
+p1 custom_components/heatpump_optimizer/optimizer.py: added-but-missing 1 (still missing on main 1); removed-but-back 0
+p1 custom_components/heatpump_optimizer/thermal_model.py: added-but-missing 15 (still missing on main 15); removed-but-back 6
+p1 custom_components/heatpump_optimizer/valve_store.py: added-but-missing 12 (still missing on main 12); removed-but-back 2
+p1 custom_components/heatpump_optimizer/zone_physics.py: added-but-missing 2 (still missing on main 2); removed-but-back 0
+p2 custom_components/heatpump_optimizer/coordinator.py: added-but-missing 37 (still missing on main 37); removed-but-back 0
+p2 custom_components/heatpump_optimizer/optimizer.py: added-but-missing 80 (still missing on main 79); removed-but-back 25
+p2 custom_components/heatpump_optimizer/thermal_model.py: added-but-missing 13 (still missing on main 11); removed-but-back 6
+p2 custom_components/heatpump_optimizer/valve_store.py: added-but-missing 5 (still missing on main 5); removed-but-back 0
+p2 custom_components/heatpump_optimizer/zone_physics.py: added-but-missing 4 (still missing on main 4); removed-but-back 0
+f83a840f65 p1 lost definitions: []
+f83a840f65 p2 lost definitions: ['emitter_evidence.py:Reading', 'emitter_evidence.py:outlet_follows', 'emitter_evidence.py:hourly_changes', 'emitter_evidence.py:_keep_day', 'emitter_evidence.py:_Window', 'emitter_evidence.py:EmitterEvidence', 'emitter_evidence.py:upper_c', 'emitter_evidence.py:slab_room_c', 'emitter_evidence.py:coldest_c', 'emitter_evidence.py:minimum_c', 'emitter_evidence.py:curve_c', 'emitter_evidence.py:cold_floor_c', 'emitter_evidence.py:position', 'emitter_evidence.py:outlet_over_curve', 'emitter_evidence.py:_weigh', 'emitter_evidence.py:_stand', 'emitter_evidence.py:_hold_ends', 'emitter_evidence.py:_predict', 'emitter_evidence.py:_carried_slab', 'emitter_evidence.py:_judge', 'emitters.py:Emitters', 'emitters.py:nameplate_emitters', 'emitters.py:_first_circuit', 'emitters.py:radiators', 'emitters.py:radiator_share', 'thermal_learning.py:emitter_view', 'thermal_model.py:wood_furnace']
+b19993f480 p1 lost definitions: ['thermal_learning.py:reset_house']
+b19993f480 p2 lost definitions: ['valve_store.py:feeds', 'valve_store.py:floors_at']
+19163107c8 p1 lost definitions: []
+19163107c8 p2 lost definitions: ['coordinator.py:_clear_additive_learners', 'optimizer.py:exchange', 'optimizer.py:room_kw']
+before 55c2b7f0 HeatPumpOptimizerCoordinator lines 5527 blank 440 non-blank 5087 | module non-blank 7488 of 8308
+merge 812c03f1 HeatPumpOptimizerCoordinator lines 5469 blank 392 non-blank 5077 | module non-blank 7486 of 8262
