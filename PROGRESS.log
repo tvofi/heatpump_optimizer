@@ -36,3 +36,4 @@
 1798665256 HB waits for done-checks
 1798665362 HB waits for done-checks
 1798665364 HB waits for done-checks
+1798665398 CKPT DONE: a25a7ac69cec875bd5139c693bd530a2d005e1c5 on handoff-wip/r12-coverage-deadline (coverage base 100, ceiling 180, limit 190); preview d3371c25c8 has features_plan and features_inputs stopping early snapshot 01b02b7790bc
