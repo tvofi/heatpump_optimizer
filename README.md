@@ -557,11 +557,11 @@ group it is in.
 | Plan Savings Percentage | % | The same saving as a percentage; unknown when the thermostat's cost is near zero | |
 | Cost Predicted | CUR | Cost of the optimized 24 h plan | |
 | Cost Baseline | CUR | Cost of the baseline over the same 24 h | |
-| DHW Heating Cost (next 24 h) | CUR | Estimated cost of the planned hot water | On a combi tank, the `dhw_split` attribute says this is counted by use: the tap's share of the heat the plan draws from the tank, with space heat drawn from the tank counted as space heating |
+| DHW Heating Cost (next 24 h) | CUR | Estimated cost of the planned hot water | On a combi store: the electricity of its hot-water charges, the heat they leave in the heating part included |
 | Plan Monthly Savings | CUR | Estimated savings for the open month, with the settled and in-progress months in attributes; `saving_includes_wood` is `true` where wood is configured, because the saving then includes wood's heat and `saving_wood_cost` says whether an estimated firewood cost was subtracted (`estimated`) or missing price/sensors left it uncounted (`not_counted`) | Unavailable until at least one month row exists; while the open month states no saving the state is unknown and `waiting_for` names why |
 | Cost Contract Comparison | CUR/kWh | How far below the month's flat-consumer average the shifting landed; the three settled totals — hourly spot, monthly-average spot, fixed price — ride in attributes | Diagnostic; disabled by default; needs a configured contract comparison |
 | Lifetime Space Heating Cost | CUR | Accumulating cost | |
-| DHW Cost (lifetime) | CUR | Accumulating cost | On a combi tank, the `dhw_split` attribute says this is counted by use: the tap's share of the heat the plan draws from the tank, with space heat drawn from the tank counted as space heating |
+| DHW Cost (lifetime) | CUR | Accumulating cost | On a combi store: the electricity of its hot-water charges, the heat they leave in the heating part included |
 | Lifetime Total Heating Cost | CUR | Accumulating cost | |
 
 #### The temperatures the optimizer works in
@@ -587,7 +587,7 @@ group it is in.
 | Learning Observed COP | — | Efficiency from measurement rather than the nameplate curve | Needs measured power |
 | Measured Power | kW | Real electrical draw, with the commanded power alongside | Disabled by default; unavailable until a power or energy entity is configured |
 | Lifetime Space Heating Energy | kWh | Accumulating, for the Energy dashboard | |
-| DHW Energy (lifetime) | kWh | Accumulating, for the Energy dashboard | On a combi tank, the `dhw_split` attribute says this is counted by use: the tap's share of the heat the plan draws from the tank, with space heat drawn from the tank counted as space heating |
+| DHW Energy (lifetime) | kWh | Accumulating, for the Energy dashboard | On a combi store: the electricity of its hot-water charges, the heat they leave in the heating part included |
 | Lifetime Total Energy | kWh | Accumulating, for the Energy dashboard | |
 | Cost Monthly Peak Power | kW | The peak the capacity tariff is billed on, and the headroom left | Disabled by default; unavailable unless the capacity tariff is enabled |
 | Cost Power Headroom | kW | What the house can draw right now without new cost — a number an EV charger's dynamic limit can follow | Disabled by default; unavailable until a main fuse or capacity tariff bounds the house |
@@ -1011,6 +1011,7 @@ Each clears itself once the cause is gone.
 - **The disinfection temperature is between the hot water set-point's steps** — the set-point entity only takes coarse steps, and the cycle never writes above the disinfection temperature you chose, so it writes the step below, too low to count. Raised before the cycle runs, in place of the notice above: no hardware is needed. Set the disinfection temperature to one of the two on-step values the notice names.
 - **The disinfection cycle cannot be verified** — no tank temperature sensor confirms the cycle. Assign the *Hot water tank temperature sensor* to a real probe.
 - **Disinfection goes above your hot water charge limit** — the disinfection temperature is above the charge limit. That is allowed; the notice says so, so the one hot day per interval is no surprise.
+- **Tell us how your combi store behaves** — raised once after an upgrade, for a combi tank set up before this question existed. Combi stores are planned as two parts, hot water on top and heating water below, and yours is planned so until you say whether its top is clearly warmer than its bottom. The answer reloads the integration and clears the notice; *Combi store* under Heating system and heat storage changes it later.
 - **The price feed and Home Assistant name different currencies** — costs are published in the feed's currency. Set Home Assistant's currency to match, or choose a price sensor in it.
 - **An emitter kind is not known** — the settings name a kind of emitter this version does not have, and it counts as radiators. Pick the right kind on *Building type and emitters* and save, or update the integration.
 - **The house does not lose heat as the building answers say** — the learned heat loss disagrees with the area, era, foundation and structure entered under *Building type and emitters*; check those answers on *Set-up check*.

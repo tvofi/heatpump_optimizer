@@ -152,7 +152,7 @@ def matrix():
     def sized(plant):
         return {**plant, **{k: v for k, v in floors.items() if k in plant}}
 
-    for i, (_name, plant, since) in enumerate(gm.combi_rows()):
+    for i, (_name, plant, since, *_) in enumerate(gm.combi_rows()):
         if (single := const.CONF_DHW_COMBI_TANK_ENABLED) in plant:  # the matrix still states the removed single store
             plant = {**{k: v for k, v in plant.items() if k != single}, const.CONF_COMBI_STORE: const.COMBI_STORE_UNASKED}
         if built(array[0], plant).several_zones:

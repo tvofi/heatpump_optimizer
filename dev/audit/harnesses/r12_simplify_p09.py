@@ -295,7 +295,7 @@ def matrix():
     def sized(plant):
         return {**plant, **{k: v for k, v in floors.items() if k in plant}}
 
-    for i, (_name, plant, since) in enumerate(gm.combi_rows()):
+    for i, (_name, plant, since, *_) in enumerate(gm.combi_rows()):
         rows[f"d12c_{i:02d}"] = (array[0], sized(plant), since)
     slab = {const.CONF_TOPOLOGY_LAYOUT: const.TOPOLOGY_VALVE_UPPER_DIRECT_SLAB, const.CONF_TWO_ZONE_MODE: const.TWO_ZONE_MODE_ON,
             **gm.TWO_ZONE_KEYS, const.CONF_MIXING_VALVE_MODE: "manual", const.CONF_WOOD_TANK_TOP_ENTITY: None}

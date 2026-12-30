@@ -28,11 +28,17 @@ be imported from anywhere in the integration without dragging the config flow
 """
 from __future__ import annotations
 
+import math
 from collections.abc import Mapping
 from dataclasses import dataclass, field as _field
-from typing import Any
+from typing import Any, Final
 
 from .const import (
+    COMBI_STORE_VALUES,
+    CONF_BUFFER_MAX_TEMP,
+    CONF_COMBI_STORE,
+    CONF_DHW_INLET_TEMP,
+    CONF_DHW_TANK_VOLUME,
     COMFORT_TEMP_NIGHT_SELECTOR_MAX,
     CONF_COMFORT_TEMP_DAY,
     CONF_COMFORT_TEMP_DAY_WEEKEND,
@@ -65,6 +71,8 @@ from .const import (
     DEFAULT_DHW_SETPOINT,
     DHW_MIN_TEMP_SETPOINT_MARGIN,
 )
+from .entry_config import EntryConfig
+from .thermal_model import ThermalParameters, store_short_of_tap
 
 
 @dataclass(frozen=True)
@@ -136,6 +144,71 @@ def dhw_deadband(
     setpoint = effective(candidate, current, CONF_DHW_SETPOINT, DEFAULT_DHW_SETPOINT)
     minimum = effective(candidate, current, CONF_DHW_MIN_TEMP, DEFAULT_DHW_MIN_TEMP)
     return minimum, setpoint, setpoint - DHW_MIN_TEMP_SETPOINT_MARGIN
+
+
+#: The note on the pages that can cause it: a combi store held cooler than its hot-water minimum takes, whichever
+#: limit holds it. A placeholder for the reason ``presets.PRESET_WARNING`` is one.
+COMBI_STORE_NOTE: Final = {
+    "en": "The combi store is held at {held} °C at most, by Maximum buffer tank temperature or by Heat pump maximum outlet temperature. That gives about {tap} °C at the tap; Hot water temperature you need, {minimum} °C, takes {needed} °C in the tank. Raise the limit that holds it, if your equipment allows, or lower the hot water temperature.",
+    "sv": "Kombitanken hålls vid högst {held} °C, av Högsta temperatur i ackumulatortanken eller av Värmepumpens maximala framledningstemperatur. Det ger ungefär {tap} °C i kranen; Varmvattentemperatur du behöver, {minimum} °C, kräver {needed} °C i tanken. Höj gränsen som håller den, om din utrustning tillåter det, eller sänk varmvattentemperaturen.",
+    "nb": "Kombitanken holdes på høyst {held} °C, av Maksimal temperatur i buffertanken eller av Varmepumpens maksimale turtemperatur. Det gir omtrent {tap} °C i kranen; Varmtvannstemperatur du trenger, {minimum} °C, krever {needed} °C i tanken. Hev grensen som holder den, hvis utstyret ditt tillater det, eller senk varmtvannstemperaturen.",
+    "da": "Kombitanken holdes på højst {held} °C, af Maksimal temperatur i buffertanken eller af Varmepumpens maksimale fremløbstemperatur. Det giver omkring {tap} °C i hanen; Temperatur på varmt vand, du har brug for, {minimum} °C, kræver {needed} °C i tanken. Hæv den grænse, der holder den, hvis dit udstyr tillader det, eller sænk temperaturen på det varme vand.",
+    "de": "Der Kombispeicher wird auf höchstens {held} °C gehalten, begrenzt durch „Maximale Pufferspeichertemperatur“ oder „Maximale Vorlauftemperatur der Wärmepumpe“. Das ergibt etwa {tap} °C am Hahn; „Benötigte Warmwassertemperatur“, {minimum} °C, erfordert {needed} °C im Speicher. Erhöhe die Grenze, die ihn hält, wenn deine Anlage das zulässt, oder senke die Warmwassertemperatur.",
+    "fi": "Yhdistelmävaraaja pidetään enintään {held} °C:ssa; rajana on Puskurivaraajan enimmäislämpötila tai Lämpöpumpun suurin menoveden lämpötila. Se antaa hanaan noin {tap} °C; Tarvitsemasi lämpimän veden lämpötila, {minimum} °C, vaatii varaajaan {needed} °C. Nosta rajaa, joka sitä pitää, jos laitteistosi sallii, tai laske lämpimän veden lämpötilaa.",
+}
+
+
+def combi_store_needs(params: ThermalParameters) -> float:
+    """°C a combi store has to reach for the hot-water settings: the set-point, or more where the tap minimum takes it."""
+    return max(params.dhw_setpoint, params.dhw_store.store_temp_for_tap(params.dhw_min_temp))
+
+
+def combi_store_fault(merged: Mapping[str, Any], current: Mapping[str, Any]) -> str | None:
+    """The one rule on a combi store, for every page that can break it: why ``merged`` may not replace ``current``, else ``None``.
+
+    Judged by the model's own predicate over what would be stored, and only for what the save makes worse: a house
+    that already stands so, an upgraded one above all, can still save the rest of the page.
+    """
+    before, after = ThermalParameters.from_config(current), ThermalParameters.from_config(merged)
+    if not after.one_store:
+        was, answer = (EntryConfig.from_mapping(config).combi_store for config in (current, merged))
+        broken = answer in COMBI_STORE_VALUES and (before.one_store or answer != was)
+        return "combi_needs_store" if broken else None
+    short = [max(0.0, combi_store_needs(p) - p.buffer_max_temp) if p.one_store else 0.0 for p in (before, after)]
+    return "combi_store_max_below_dhw" if short[1] > short[0] else None
+
+
+#: The options pages that can break a combi store, and the field each of ``combi_store_fault``'s two reasons is shown on.
+#: ``thermal_model`` holds the pump's outlet limit: a fact about the pump, so it is noted there and never refused.
+COMBI_STORE_PAGES: Final[Mapping[str, tuple[str, str]]] = {
+    "building": (CONF_COMBI_STORE, CONF_BUFFER_MAX_TEMP),
+    "hot_water": (CONF_DHW_SETPOINT, CONF_DHW_MIN_TEMP),
+    "hot_water_tank": (CONF_DHW_TANK_VOLUME, CONF_DHW_INLET_TEMP),
+    "thermal_model": ("base", "base"),
+}
+
+
+def combi_store_errors(step: str, merged: Mapping[str, Any], current: Mapping[str, Any]) -> dict[str, str]:
+    """``combi_store_fault`` as the refusal of the options page ``step``."""
+    if (fault := combi_store_fault(merged, current)) is None:
+        return {}
+    broken, short = COMBI_STORE_PAGES.get(step, ("base", "base"))
+    if step == "hot_water" and combi_store_needs(after := ThermalParameters.from_config(merged)) == after.dhw_setpoint:
+        short = CONF_DHW_SETPOINT
+    return {broken if fault == "combi_needs_store" else short: fault}
+
+
+def combi_store_text(lang: str, config: Mapping[str, Any]) -> dict[str, str]:
+    """The figures ``combi_store_max_below_dhw`` names, and the note on a store held too cool for the tap."""
+    params = ThermalParameters.from_config(config)
+    held, note = params.dhw_tank_setpoint, ""
+    if params.one_store and store_short_of_tap(params, held):
+        store = params.dhw_store
+        note = COMBI_STORE_NOTE.get(lang, COMBI_STORE_NOTE["en"]).format(
+            held=f"{held:g}", minimum=f"{params.dhw_min_temp:g}", tap=f"{store.tap_temp_for_store(held):.0f}",
+            needed=math.ceil(store.store_temp_for_tap(params.dhw_min_temp) - 1e-6))
+    needed = math.ceil(combi_store_needs(params) - 1e-6)
+    return {"store_needed": str(needed), "store_max": f"{params.buffer_max_temp:g}", "combi_note": note}
 
 
 def _band(value: float, minimum: float, maximum: float) -> dict[str, str]:

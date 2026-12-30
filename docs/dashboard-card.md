@@ -131,8 +131,7 @@ Where *Heat pump COP loss at max power* is set, the COP carries that part-load l
 because they run at different COPs in the same hour; a step the pump is not
 planned to run still has a value, what heat would cost there.
 
-The hot-water chip is absent on an install with no hot-water channel and on a
-combi store, whose hot water is priced with the space heating. The second-source
+The hot-water chip is absent on an install with no hot-water channel. The second-source
 chip appears only when a modelled second heat source is enabled, automatic, and
 priced. While the pump's mode reads cooling, these heat-price series have no
 value and their chips do not show.
