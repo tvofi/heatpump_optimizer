@@ -1,0 +1,9 @@
+{"i": 21, "tag": "first", "dig": "87b7fc203f96", "obj": 74.66015332692538, "breach": 4573.481421136984, "cost": 52.05151494277935, "steps": 9764256, "status": "optimal", "miss": 1.353, "cold": 0.0, "dhw_end": 49.41, "top": 54.91, "least": 0.9, "room": 20.013, "kwh": 51.463, "runs": 8, "cpu": 10.39, "house": "direct, layered tank_in_tank, z2, 24h/15, noisy, out 55.0, 80.0 l set 48.0 start 41, pmin 1.5"}
+hold: lowest 1.5 least 1.5 missed 3.50 > 1.35
+  step 31: short 1.33; trial leaves 2.27 (more at {}), its own step 1.50 kW, may True; a plain block there leaves 2.27, tank after it 54.9 of 55.0, over the ceiling anywhere False
+  step 50: short 1.15; trial leaves 49.54 (more at {83: 5.2, 84: 4.43, 85: 3.11, 86: 5.15, 87: 3.73, 88: 7.07, 89: 6.68, 90: 6.31, 91: 3.21, 92: 1.07, 93: 2.46}), its own step 1.50 kW, may True; a plain block there leaves 2.35, tank after it 53.3 of 55.0, over the ceiling anywhere False
+  step 83: short 1.02; trial leaves 1.35 (more at {}), its own step 1.50 kW, may True; a plain block there leaves 2.58, tank after it 54.9 of 55.0, over the ceiling anywhere False
+hold: lowest 1.5 least 1.5 missed 2.67 > 1.36
+  step 31: short 0.50; trial leaves 2.27 (more at {}), its own step 1.50 kW, may True; a plain block there leaves 2.27, tank after it 54.9 of 55.0, over the ceiling anywhere False
+  step 50: short 1.15; trial leaves 49.54 (more at {83: 5.2, 84: 4.43, 85: 3.11, 86: 5.15, 87: 3.73, 88: 7.07, 89: 6.68, 90: 6.31, 91: 3.21, 92: 1.07, 93: 2.46}), its own step 1.50 kW, may True; a plain block there leaves 1.53, tank after it 53.3 of 55.0, over the ceiling anywhere False
+  step 83: short 1.02; trial leaves 1.36 (more at {}), its own step 1.50 kW, may True; a plain block there leaves 1.75, tank after it 54.9 of 55.0, over the ceiling anywhere False

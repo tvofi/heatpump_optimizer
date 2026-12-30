@@ -1,0 +1,7 @@
+{"i": 174, "tag": "first", "dig": "db1e66509929", "obj": 54.02357124111696, "breach": 215045.06755725082, "cost": 39.21376618062007, "steps": 1671840, "status": "optimal", "miss": 57.318, "cold": 0.0, "dhw_end": 47.65, "top": 52.51, "least": 0.9, "room": 20.418, "kwh": 33.271, "runs": 3, "cpu": 31.72, "house": "direct, layered internal_coil, z2, 24h/30, noisy, out 55.0, 80.0 l set 52.0 start 39, pmin 1.5"}
+hold: lowest 0.8999999999999999 least 0.8999999999999999 missed 57.34 > 57.34
+  step 17: short 8.27; trial leaves 37.86 (more at {20: 0.02}), its own step 0.90 kW, may True; a plain block there leaves 37.86, tank after it 54.8 of 55.0, over the ceiling anywhere False
+  step 18: short 8.91; trial leaves 45.75 (more at {20: 0.02}), its own step 0.90 kW, may True; a plain block there leaves 45.75, tank after it 50.5 of 55.0, over the ceiling anywhere False
+hold: lowest 0.8999999999999999 least 0.8999999999999999 missed 57.32 > 57.32
+  step 17: short 8.27; trial leaves 37.84 (more at {20: 0.02}), its own step 0.90 kW, may True; a plain block there leaves 37.84, tank after it 54.8 of 55.0, over the ceiling anywhere False
+  step 18: short 8.91; trial leaves 45.73 (more at {20: 0.02}), its own step 0.90 kW, may True; a plain block there leaves 45.73, tank after it 50.5 of 55.0, over the ceiling anywhere False

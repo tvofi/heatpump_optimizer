@@ -1,0 +1,13 @@
+{"i": 111, "tag": "first", "dig": "f4a03c12f548", "obj": 95.87997851953142, "breach": 17295.90504087047, "cost": 49.308057082723664, "steps": 787488, "status": "optimal", "miss": 4.594, "cold": 0.0, "dhw_end": 44.11, "top": 49.9, "least": 1.5, "room": 20.086, "kwh": 37.275, "runs": 6, "cpu": 4.5, "house": "two tanks, tank, z1, 24h/30, noisy, out 50.0, 300.0 l set 50.0 start 38, pmin 1.5"}
+hold: lowest 1.5 least 1.5 missed 5.57 > 4.61
+  step 9: short 0.28; trial leaves 5.27 (more at {}), its own step 1.50 kW, may True; a plain block there leaves 5.27, tank after it 49.8 of 50.0, over the ceiling anywhere False
+  step 13: short 1.79; trial leaves 1.05 (more at {31: 0.02}), its own step 1.50 kW, may True; a plain block there leaves 1.16, tank after it 47.7 of 50.0, over the ceiling anywhere False
+  step 14: short 2.65; trial leaves 2.74 (more at {31: 0.02}), its own step 1.50 kW, may True; a plain block there leaves 2.94, tank after it 46.8 of 50.0, over the ceiling anywhere False
+  step 31: short 0.83; trial leaves 4.61 (more at {}), its own step 1.50 kW, may True; a plain block there leaves 4.92, tank after it 49.8 of 50.0, over the ceiling anywhere False
+hold: lowest 1.5 least 1.5 missed 13.41 > 6.48
+  step 9: short 1.17; trial leaves 30.62 (more at {31: 2.43, 33: 0.8, 34: 2.39, 35: 2.38, 36: 1.16, 37: 2.35, 38: 2.33, 39: 2.26, 40: 2.3, 41: 2.29}), its own step 1.50 kW, may True; a plain block there leaves 9.95, tank after it 49.8 of 50.0, over the ceiling anywhere False
+  step 12: short 0.68; trial leaves 10.46 (more at {31: 0.17, 34: 0.16, 35: 0.16, 37: 0.16, 38: 0.16, 39: 0.1, 40: 0.16, 41: 0.16}), its own step 1.50 kW, may True; a plain block there leaves 9.36, tank after it 48.0 of 50.0, over the ceiling anywhere False
+  step 13: short 2.65; trial leaves 11.17 (more at {31: 0.17, 34: 0.17, 35: 0.17, 37: 0.17, 38: 0.16, 39: 0.1, 40: 0.16, 41: 0.16}), its own step 1.50 kW, may True; a plain block there leaves 10.04, tank after it 46.8 of 50.0, over the ceiling anywhere False
+  step 31: short 0.87; trial leaves 9.48 (more at {}), its own step 1.50 kW, may True; a plain block there leaves 9.48, tank after it 49.8 of 50.0, over the ceiling anywhere False
+  step 35: short 1.63; trial leaves 13.04 (more at {37: 0.41, 38: 0.41, 39: 0.35, 40: 0.4, 41: 0.4}), its own step 1.50 kW, may True; a plain block there leaves 6.27, tank after it 46.9 of 50.0, over the ceiling anywhere False
+  step 38: short 2.02; trial leaves 6.48 (more at {}), its own step 1.50 kW, may True; a plain block there leaves 8.43, tank after it 46.5 of 50.0, over the ceiling anywhere False

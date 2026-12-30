@@ -1,0 +1,12 @@
+diff --git a/custom_components/heatpump_optimizer/dhw_charges.py b/custom_components/heatpump_optimizer/dhw_charges.py
+index 86170c9284..30d100d9e0 100644
+--- a/custom_components/heatpump_optimizer/dhw_charges.py
++++ b/custom_components/heatpump_optimizer/dhw_charges.py
+@@ -644,6 +644,6 @@ def hold_to_the_hour(
+         trial[hour + 1:] = np.where((room < trial[hour + 1:]) & (room < least_kw - 1e-9), 0.0, room)
+         temps = np.asarray(walk(trial))
+         left = np.maximum(need - temps[1:], 0.0)
+-        if trial[hour] >= least_kw and may_charge(trial, temps, int(hour)) and np.all(left <= short + 1e-3) and float(np.sum(left)) < float(np.sum(short)) - 1e-3:
++        if trial[hour] >= least_kw and may_charge(trial, temps, int(hour)) and np.all(left <= short + SHORTFALL_K) and float(np.sum(left)) < float(np.sum(short)) - 1e-3:
+             plan, short = trial, left
+     return plan
