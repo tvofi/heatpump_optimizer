@@ -1,0 +1,83 @@
+== the review's sequences, a full record beside each
+ok   0a every name green
+       today PASS, new without a record PASS, new with one PASS  
+ok   0b one required name red
+       today REFUSE, new without a record REFUSE, new with one REFUSE  tests / typing: failure (run 1)
+ok   1 a shard never listed
+       today REFUSE, new without a record REFUSE, new with one REFUSE  tests / fast (3.14): a shard ABSENT (run 1)
+ok   2 older red in 2/3, newer 4/4 green
+       today PASS, new without a record PASS, new with one PASS  
+ok   3 older green, newer attempt timed out
+       today REFUSE, new without a record REFUSE, new with one REFUSE  tests / mutation: timed_out (run 2)
+ok   4 older green, newer still running that job
+       today REFUSE, new without a record REFUSE, new with one REFUSE  run(s) [2] at this head are still being judged; their gate decides
+ok   5 green approval check, approval dismissed, that review run cancelled waiting; its own gate re-run
+       today REFUSE, new without a record REFUSE, new with one REFUSE  budget-raise-gate: no run at this head judged base 'main'
+ok   5b the same, and a record run read the reviews afterwards
+       today -, new without a record REFUSE, new with one PASS  
+ok   5c the same, prelude never started, record run judged before the dismissal
+       today -, new without a record REFUSE, new with one REFUSE  budget-raise-gate: no run at this head judged base 'main'
+ok   6 every green judged another base
+       today REFUSE, new without a record REFUSE, new with one REFUSE  tests: no run at this head owed it; codeql: no run at this head judged base 'main'; governance: no run at this head judged base 'main'; hassfest: no run at this head judg
+ok   7 older green, newer red with cancelled siblings
+       today REFUSE, new without a record REFUSE, new with one REFUSE  tests / fast (3.14, 1/4): cancelled (run 2); tests / fast (3.14, 2/4): cancelled (run 2); tests / fast (3.14, 3/4): cancelled (run 2); tests / fast (3.14, 4/4): cancelled
+ok   8 a required job skipped
+       today REFUSE, new without a record REFUSE, new with one REFUSE  tests / typing: SKIPPED (run 1)
+ok   9 skipped in the newer run, green in the older
+       today REFUSE, new without a record REFUSE, new with one REFUSE  tests / typing: SKIPPED (run 2)
+ok   10 only a record run, its tests jobs stood down as success, no record
+       today -, new without a record REFUSE, new with one REFUSE  tests: no run at this head judged base 'main'
+ok   10b the same with a record: nothing here ever owed the tests
+       today -, new without a record REFUSE, new with one REFUSE  tests: no run at this head owed it
+== giving way
+ok   11 cancelled while its prelude waits: the record run's gate
+       today -, new without a record REFUSE, new with one PASS  
+ok   11b its own gate, re-run
+       today -, new without a record REFUSE, new with one PASS  
+ok   12 cancelled after its prelude, matrix never expanded: the record run's gate
+       today -, new without a record REFUSE, new with one PASS  
+ok   12b its own gate, re-run
+       today -, new without a record REFUSE, new with one PASS  
+ok   12c its units cancelled after the record run's began: own gate
+       today -, new without a record REFUSE, new with one PASS  
+ok   13 no record
+       today -, new without a record REFUSE, new with one REFUSE  tests: no run at this head judged base 'main'
+ok   13 a record without tests / typing
+       today -, new without a record REFUSE, new with one REFUSE  tests / typing: no verdict here, and the record does not hold it
+ok   13 a record red in tests / typing
+       today -, new without a record REFUSE, new with one REFUSE  tests / typing: no verdict here, and the record is red
+ok   14 the waiting run was not cancelled
+       today -, new without a record REFUSE, new with one REFUSE  run(s) [1] at this head are still being judged; their gate decides
+ok   15 a never-replaced name red in the record run
+       today -, new without a record REFUSE, new with one REFUSE  governance / policy-docs: failure (this run)
+ok   15b a record that names a never-replaced check
+       today REFUSE, new without a record REFUSE, new with one REFUSE  hassfest: no run at this head judged base 'main'
+== cancelled jobs (points 4 and 5)
+ok   16 cancelled in checkout, a later step failed by the cancel
+       today -, new without a record REFUSE, new with one PASS  
+ok   17 cancelled inside the suite
+       today -, new without a record REFUSE, new with one REFUSE  tests / typing: cancelled after its tests began, run it again (run 1)
+ok   18 a step failed before the cancel
+       today -, new without a record REFUSE, new with one REFUSE  tests / typing: cancelled after its tests began, run it again (run 1)
+ok   19 a runner and no steps listed
+       today -, new without a record REFUSE, new with one REFUSE  tests / typing: cancelled after its tests began, run it again (run 1)
+== red before the record
+ok   20 red, then its re-run cancelled unstarted
+       today -, new without a record REFUSE, new with one REFUSE  tests / typing: failure (run 1)
+ok   21 red in an older run whose matrix never expanded
+       today -, new without a record REFUSE, new with one REFUSE  tests / typing: failure (run 1)
+ok   22 red, re-run green, a newer run cancelled unstarted
+       today -, new without a record REFUSE, new with one PASS  
+== the real heads
+    {'runs': 76, 'without a record, not as today': 0, 'a green that a record turns red': 0}
+ok   #5013 as published, a full record: REFUSE  governance: no run at this head judged base 'main'; arch-score: no run at this head judged base 'main'; budget-raise-gate: no run at this head judged base 'main'; pr-contract: no run at this head judged base 'main'
+ok   #5013 and a green record run: PASS  
+ok   #5022 as published, a full record: REFUSE  tests / fast (3.14, 1/4): cancelled (run 52648716974); tests / fast (3.14, 2/4): cancelled (run 52648716974); tests / fast (3.14, 3/4): failure (run 52648716974); tests / fast (3.14, 4/4): cancelled (run 52648716974); tests / arch-instrument: failure (run 5264
+ok   #5022 and a green record run: REFUSE  tests / fast (3.14, 1/4): cancelled (run 52648716974); tests / fast (3.14, 2/4): cancelled (run 52648716974); tests / fast (3.14, 3/4): failure (run 52648716974); tests / fast (3.14, 4/4): cancelled (run 52648716974); tests / arch-instrument: failure (run 5264
+ok   #5024 as published, a full record: REFUSE  tests / fast (3.14, 1/4): failure (run 52661960580); tests / fast (3.14, 2/4): cancelled (run 52661960580); tests / fast (3.14, 3/4): cancelled (run 52661960580); tests / arch-instrument: cancelled (run 52661960580); tests / mutation: cancelled (run 5266196058
+ok   #5024 and a green record run: REFUSE  tests / fast (3.14, 1/4): failure (run 52661960580); tests / fast (3.14, 2/4): cancelled (run 52661960580); tests / fast (3.14, 3/4): cancelled (run 52661960580); tests / arch-instrument: cancelled (run 52661960580); tests / mutation: cancelled (run 5266196058
+ok   #5026 as published, a full record: REFUSE  tests / fast (3.14): cancelled after its tests began, run it again (run 52693232349); tests / mutation: cancelled after its tests began, run it again (run 52693232349); tests / closures: cancelled after its tests began, run it again (run 52693232349); governan
+ok   #5026 and a green record run: REFUSE  tests / fast (3.14): cancelled after its tests began, run it again (run 52693232349); tests / mutation: cancelled after its tests began, run it again (run 52693232349); tests / closures: cancelled after its tests began, run it again (run 52693232349)
+ok   #4994 as published, a full record: REFUSE  tests / fast (3.14, 1/4): failure (run 52443181397); tests / closures: cancelled (run 52443181397); pr-contract: no run at this head judged base 'main'
+ok   #4994 and a green record run: REFUSE  tests / fast (3.14, 1/4): failure (run 52443181397); tests / closures: cancelled (run 52443181397)
+DIFF 0

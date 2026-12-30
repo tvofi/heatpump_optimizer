@@ -1,0 +1,17 @@
+pr     first run    merged       waited  more at 97  more at 308 (minutes)
+#4994  12-29T03:43  12-29T04:20      37          60          271
+#5013  12-29T13:04  12-29T13:05       2          95          306
+#4967  12-29T19:56  12-29T19:58       2          95          306
+#4962  12-29T20:25  12-29T20:26       1          96          307
+#4958  12-29T20:44  12-29T20:46       2          96          306
+#5017  12-29T20:52  12-29T20:55       3          94          305
+#5019  12-29T21:09  12-29T21:11       2          95          306
+#5016  12-29T23:55  12-29T23:57       2          95          306
+#5021  12-30T00:15  12-30T00:17       2          95          306
+#5022  12-30T00:46  12-30T00:59      13          84          295
+#5024  12-30T02:20  12-30T02:53      33          64          275
+#5023  12-30T05:37  12-30T05:50      12          85          296
+#5026  12-30T06:16  12-30T06:28      13          84          295
+#5027  12-30T07:14  12-30T07:26      11          86          297
+29 December: 8 merges, waited 2 by median; more per merge 95 (median head), 306 (slow head); one after another 12 h and 40 h
+30 December: 6 merges, waited 12 by median; more per merge 85 (median head), 296 (slow head); one after another 8 h and 29 h

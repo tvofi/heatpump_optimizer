@@ -1,0 +1,13 @@
+pass   a green record: record 1 of 1, 0 red before
+refuse S2a moved to another base, record against main: tested for main, base is batch/x
+refuse S2a with a base commit both branches hold: tested for main, base is batch/x
+refuse the branch field says main, its commit is not on main: base commit is not on that branch
+refuse a red record: red; record 1 of 1, 0 red before
+refuse S4b red, then green pushed over it: the push is refused: red; record 1 of 1, 0 red before
+pass   S4b red, then green as number 2: green, and the red is printed: record 2 of 2, 1 red before
+refuse green, then red as number 2: red; record 2 of 2, 0 red before
+refuse number 1 gone, number 2 green: a number is missing
+refuse S5 no script, today's scoping reaches the check: no script, but today's scoping reaches this check
+pass   no script, today's scoping stands the check down: record 1 of 1, 0 red before
+refuse no record: no record
+cases 12, wrong 0: []

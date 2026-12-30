@@ -1,0 +1,5 @@
+without create    cases 12, wrong 1: ['S4b red, then green pushed over it: the push is refused']
+without gap       cases 12, wrong 1: ['number 1 gone, number 2 green']
+without branch    cases 12, wrong 1: ['S2a with a base commit both branches hold']
+without onbranch  cases 12, wrong 1: ['the branch field says main, its commit is not on main']
+without scoping   cases 12, wrong 1: ["S5 no script, today's scoping reaches the check"]

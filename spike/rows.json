@@ -1,0 +1,4006 @@
+[
+ {
+  "pr": 5013,
+  "head": "2d3940843d14bc5e4587d57deb774fb061dc2d77",
+  "merge": "b9ff3afe386d9757ec42672c0ca2a583fd4bfdfb",
+  "base": "8317b46de2115d42651745d83d3e1c1e8fb4e026",
+  "all_commits": 2,
+  "own": [
+   {
+    "commit": "ae72c3fb0ba2370c14fa271f5ca8c7830f9743d7",
+    "at": "2026-12-29T12:56:25+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "fix(tests): drop stale entities.py entry and update winter/1z/dhw solves budget 1->2"
+   }
+  ],
+  "trace": [],
+  "verdicts": [
+   {
+    "commit": "b9f5ae6b013afc9ffd6fa964062f040914e04497",
+    "at": "2026-12-29T14:04:45+01:00",
+    "author": "tvofi",
+    "text": "verdict: #5013 Fix review: merge 2d3940843d14bc5e4587d57deb774fb061dc2d77\n\nbus-confirmed: local-rev-5013 (review/5013 at 25970bab1099b05d3f5f3d8a4bbbc29e800a5f3d)\nbus-model: helium",
+    "files": [
+     "VERDICT.md",
+     "evidence/head.txt",
+     "evidence/summary.txt"
+    ]
+   }
+  ]
+ },
+ {
+  "pr": 5022,
+  "head": "efda3c94521f71ff5c726a13bd3c3796bac2ff04",
+  "merge": "83c029e3a177d0e9b81131ba882e0a7c5036f61b",
+  "base": "36b9541907fbaf95b180141e2d236317858229a0",
+  "all_commits": 1,
+  "own": [
+   {
+    "commit": "efda3c94521f71ff5c726a13bd3c3796bac2ff04",
+    "at": "2026-12-30T00:45:09+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "fix(main-red): repair card.js merge syntax & label sync, own tests/zone_rows.py, deduplicate guard_pins sb_d18"
+   }
+  ],
+  "trace": [],
+  "verdicts": [
+   {
+    "commit": "2356f140acac72e33db17541198de0129b59fe41",
+    "at": "2026-12-30T01:58:50+01:00",
+    "author": "tvofi",
+    "text": "verdict: #5022 Fix review: merge efda3c94521f71ff5c726a13bd3c3796bac2ff04\n\nbus-confirmed: local-rev-5022 (review/5022 at 40b8d9f7564f342d69ebe9bcd355acd5be54741d)\nbus-model: helium",
+    "files": [
+     "VERDICT.md",
+     "evidence/head.txt",
+     "evidence/summary.txt"
+    ]
+   }
+  ]
+ },
+ {
+  "pr": 5024,
+  "head": "f328710665f68c83f06d32bfcda3aab5cb33df8d",
+  "merge": "f6ad93c6fbcba56390bd48167ac8b7b134e8bad1",
+  "base": "84f71d783df432f8e60669ef8f93be0b77146f0e",
+  "all_commits": 2,
+  "own": [
+   {
+    "commit": "f328710665f68c83f06d32bfcda3aab5cb33df8d",
+    "at": "2026-12-30T02:19:04+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "fix(typing,entities): match _two_zone_setup return type for strict mypy and sync #5021 entities/closures"
+   },
+   {
+    "commit": "fcb663a343c7fabe13396c8d2fbcbc3480ff2255",
+    "at": "2026-12-30T02:04:17+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "fix(main-green): clear remaining v11.3.5 FULL CI failures (entities P2, work slabs, _Descents, config_flow_steps, arch_score_head, run.sh)"
+   }
+  ],
+  "trace": [],
+  "verdicts": [
+   {
+    "commit": "c2839aa654b2b56b6ec6d9e9d91adc88aabda830",
+    "at": "2026-12-30T03:52:31+01:00",
+    "author": "tvofi",
+    "text": "verdict: #5024 Fix review: merge f328710665f68c83f06d32bfcda3aab5cb33df8d\n\nbus-confirmed: local-rev-5024 (review/5024 at f648b5f6d307e709537224067c8686bc38d4cabf)\nbus-model: helium",
+    "files": [
+     "VERDICT.md",
+     "evidence/head.txt",
+     "evidence/summary.txt"
+    ]
+   }
+  ]
+ },
+ {
+  "pr": 5026,
+  "head": "b8f72513988c3381062e8f556cbfbfb1704cbc37",
+  "merge": "78d4d388f6d3643f14aab842503e70eb41b7a2da",
+  "base": "2ac50c3b08bd79e181e8e53e4b1c2d8fc2cfd205",
+  "all_commits": 87,
+  "own": [
+   {
+    "commit": "b8f72513988c3381062e8f556cbfbfb1704cbc37",
+    "at": "2026-12-30T06:07:10+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "Merge origin/main (#5023, 2ac50c3b08) and restore config_flow.json, topology.py, card.js"
+   },
+   {
+    "commit": "8c1a5a9817d88e8026d20c3386e55cccc52fda50",
+    "at": "2026-12-30T05:42:48+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "Merge PR #5023 (Batch Q-AG r9 + #5025, 11e7e2066812) into Batch I-2 r13"
+   },
+   {
+    "commit": "cf18ee128187930316d020429a9f7f20a5830b71",
+    "at": "2026-12-30T02:04:37+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "Merge Batch Q-AG r9 over v11.3.5 (c5885010fb70) into Batch I-2 r13 (a746d158e077)"
+   },
+   {
+    "commit": "a746d158e0776d2284e793045fdc0ca11277202b",
+    "at": "2026-12-30T00:54:55+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "Merge fix/r12-main-red-v1134 (efda3c94521f) into Batch I-2 r13 (7527ec58adb2)"
+   },
+   {
+    "commit": "7527ec58adb258651f80f029ff421d897422aef8",
+    "at": "2026-12-30T00:44:51+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "Merge origin/main (36b9541907fb, Slow-Device #5021) into Batch I-2 r13 (8773d13cf532)"
+   },
+   {
+    "commit": "8773d13cf532aa04b07d01b7804915b6cc47859f",
+    "at": "2026-12-30T00:23:35+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "Merge origin/main v11.3.4 (386216eff3fc) into Batch I-2 r13 (26a3bb5568eb)"
+   },
+   {
+    "commit": "26a3bb5568eb471fe27fd31eb9fddc951ab87b7d",
+    "at": "2026-12-29T23:56:24+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "fix(r12-batch-i2-r13): align card UX-HEALTH A labels, zone_rows, config_flow_steps, run.sh, entities, arch_score_head"
+   },
+   {
+    "commit": "d0ec43bfd3cda8ddc6a09fa0adf9674e4cbfa447",
+    "at": "2026-12-29T23:20:11+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "fix(r12-batch-i2-r13): reconcile Batch I-2 r12b over origin/main + Batch E v13"
+   },
+   {
+    "commit": "16ef21628d2d9fab18ead54491f1639c2ad426e2",
+    "at": "2026-12-29T22:50:52+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "merge: resolve Batch I-2 r12b over origin/main (55c2b7f00858) + Batch E v13 (385c07a03023)"
+   },
+   {
+    "commit": "fd02d50c10d975b8a5d8add0b18e25aadd854b2b",
+    "at": "2026-12-29T22:47:43+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "merge: resolve Batch I-2 r12b over origin/main (55c2b7f00858)"
+   },
+   {
+    "commit": "dac174ec4e0624f6370fcaecf3c719527a20ad2d",
+    "at": "2026-12-29T19:34:06+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "fix(i2-r12b): restore R12-ONE-ENGINE-P3 valve_flow_set, align features.py/C68, and satisfy harness_headers contract"
+   },
+   {
+    "commit": "32d7b3fdb16a2fc7babbcedd950dd50f800d3350",
+    "at": "2026-12-29T18:37:30+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "test(features): match 8-arg _thermostat_demand and alias _w2t_share_vec to wood_share"
+   },
+   {
+    "commit": "c5e783230bf8bb8994713cc80bae2467c2b73552",
+    "at": "2026-12-29T17:45:41+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "chore(ci-budgets): align script_runs_per_push (76 -> 78) with Batch Q-AG r7"
+   },
+   {
+    "commit": "ce08ac9e1011040bd38b8b25bcd4c1b9a9c6e25a",
+    "at": "2026-12-29T17:33:04+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "test(entities): align R10 log-flood, R11 learner barrier, and HOTFIX-STARTUP-TRACKED for Batch I-2 r12"
+   },
+   {
+    "commit": "355da88f39ea406e9438a22ee9c65c28a156d73a",
+    "at": "2026-12-29T17:16:04+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "Merge commit 'd55fe19c9a8ca73c15feb725e75e0a80a0a9d364' into fix/r12-batch-i2-r11"
+   },
+   {
+    "commit": "283782f0d0f369d1e909f0c5858130e95f614706",
+    "at": "2026-12-29T16:30:34+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "chore(r12-i2-r10): pin final valve_store.py:318 site and record improved structure budgets"
+   },
+   {
+    "commit": "f62ee438e9ffcb453757278049522273ca8f8942",
+    "at": "2026-12-29T13:32:42+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "chore(mutation): prune 24 stale killed_by pins for Batch I-2 r9"
+   },
+   {
+    "commit": "56f2e5b9016ae4805f326dd07f6c5076ff4f71ff",
+    "at": "2026-12-29T09:25:14+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "test(guard_pins): align final 2 R12-4952 assertions with Batch I-2 r8"
+   },
+   {
+    "commit": "673f5173e5c7764b30f09b98da959f43d683fda8",
+    "at": "2026-12-29T09:20:14+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "polish(i2-r9): pay down +11 LOC, classify 6 harnesses, align continuation pins"
+   },
+   {
+    "commit": "cde4da157b7493457c1df6010c1aec6601e3d25e",
+    "at": "2026-12-29T07:48:18+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "polish(i2-r9): fix _with_continuation guard_pins arity and _CONTINUATION_WIDTH_K"
+   },
+   {
+    "commit": "1402e9aa2a1c948259f30c5f80241e37967205c3",
+    "at": "2026-12-29T07:42:59+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "Merge Batch Q-AG r6 (9b535f575a9d) into Batch I-2 r8 (4e050f7ee3)"
+   },
+   {
+    "commit": "4e050f7ee39f907de116e1651479673e0aa5ae06",
+    "at": "2026-12-28T23:06:12+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "merge: remerge origin/main (2386678fec11) into handoff/r12-batch-i2-r7"
+   },
+   {
+    "commit": "21c033c7f2bee6c3894b23543dc502eec4aaa3b3",
+    "at": "2026-12-28T22:04:52+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "test(mutation): pin all 36 diff-added killed sites (0 unpinned added, 0 stale) and add 2 setup_check boundary checks"
+   },
+   {
+    "commit": "3e496d484117c2bbcb980f974714ca24b1e67cef",
+    "at": "2026-12-28T17:13:19+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "fix(batch-i2-r7): align tests with Q-AG r4 + origin/main, clear 12 mypy errors, record structure reductions (class_excess_loc 15214->15184, module_excess_loc 19592->19455)"
+   },
+   {
+    "commit": "7a6fa9d93ca9c9e5839459f6d19b0ac21ae4422e",
+    "at": "2026-12-28T16:52:30+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "Merge origin/main (0a62438dcd9d) into r12-batch-i2-r7"
+   },
+   {
+    "commit": "93497e189a12eacaf85b058bd853057b0b7a61b3",
+    "at": "2026-12-28T16:51:51+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "Merge origin/handoff/r12-batch-i2-simplify-r5 (44adbec68b) cleanly onto Batch Q-AG r3"
+   },
+   {
+    "commit": "44adbec68bb149251738ebcdf901b690cb24d20d",
+    "at": "2026-12-28T01:43:37+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "tests: fix away arm comfort_at wrapper and trim 4 long comments (Batch I-2 r5)"
+   },
+   {
+    "commit": "4c7fa238e12a79707f5c7098ad34216eca550b01",
+    "at": "2026-12-28T00:17:55+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "structure: record Batch I-2 r4 reductions (class_excess_loc 15210->15209, module_excess_loc 19469->19468)"
+   },
+   {
+    "commit": "61bf749eae24497053bd47ddbfc420c69e98bddf",
+    "at": "2026-12-28T00:15:29+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "Fix P6 G partial.keywords probe, drop 4 stale R11 barrier entries, tighten features_frozen_budgets lines (105459->105399)"
+   },
+   {
+    "commit": "4d7dc3c8bcbdd2873f17b0a186cbeed499d08ef9",
+    "at": "2026-12-27T21:22:44+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "Pay optimize() max_cc (45->44) via mixing_valve.smart_write_active; restore r2 test fixes and 20 valid ledger pins"
+   },
+   {
+    "commit": "b72a87f5a878fc74db0b88e24d1f6ccd9ef693fc",
+    "at": "2026-12-27T20:02:22+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "Merge remote-tracking branch 'origin/main' into HEAD"
+   },
+   {
+    "commit": "6380c93d478d25abb08dae5096ab641ebf90a084",
+    "at": "2026-12-27T17:04:31+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Fix merge fallout: entities flow helper name, empty hot-water schedule in refused-heat replay"
+   },
+   {
+    "commit": "7b7f704bfbcf457ad096827681dbf4af7b338ace",
+    "at": "2026-12-27T16:57:24+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Merge remote-tracking branch 'origin/main' into HEAD"
+   },
+   {
+    "commit": "f84eb1e956a6aaa160cb5fff9ff288b461b79b5b",
+    "at": "2026-12-27T13:25:18+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "tests(features_surface): update _same_setting reference to same_setting after P14 cherry-pick"
+   },
+   {
+    "commit": "69beaab29176fce04cacacf958086bd2aa692b11",
+    "at": "2026-12-27T13:13:18+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "structure: record Batch I-2 reductions (class_excess_loc 15283->15275, max_class_loc 6620->6619, module_excess_loc 19548->19528)"
+   },
+   {
+    "commit": "49484d216d0d4b80e075a8d64c8ab313b107ead7",
+    "at": "2026-12-27T12:58:52+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Drop 8 stale mutation ledger pins from P11/P14 merge"
+   },
+   {
+    "commit": "4e4ed9286ab45e40a9f239a91bd5dee61af37b28",
+    "at": "2026-12-27T12:58:41+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Cherry-pick R12-SIMPLIFY-P14 (9ecadb1852) into Batch I-2"
+   },
+   {
+    "commit": "137fecd11ffe403bdc2c984a0a6951c5e1555945",
+    "at": "2026-12-27T12:57:59+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Merge R12-SIMPLIFY-P11 (6dab17757c) into Batch I-2"
+   },
+   {
+    "commit": "84939239831e79fce90343e76f9066c53cfc41d6",
+    "at": "2026-12-27T12:01:11+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "Batch I-1a: re-key valve_flow_set GUARD_OFF ledger entry to #2 (029f288512)"
+   },
+   {
+    "commit": "e33a53fc016ff3d836248d6914c348e2be49c98b",
+    "at": "2026-12-27T11:47:15+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "Batch I-1a prep: move P3 span to features_surface, drop 1 orphan pin, update P09 harness, lower structure budgets"
+   },
+   {
+    "commit": "fd0f0f99c7f430d360284c7bdd473dcc242de649",
+    "at": "2026-12-27T11:25:37+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "Merge R12-ONE-ENGINE-P1 + P2 + P3 onto I-1a (#4952 + P08 + P09)"
+   },
+   {
+    "commit": "801d6d7a502195ea644e908e4c77a97bcd9d7e4d",
+    "at": "2026-12-27T11:25:11+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "Merge R12-SIMPLIFY-P08 + R12-SIMPLIFY-P09-r2 onto #4952 (33051003d4)"
+   },
+   {
+    "commit": "5419a3f212a173cf49780aa34d3ea07ed0c49fe7",
+    "at": "2026-12-27T02:53:53+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "Repair R12-SIMPLIFY-P09 on approved P08 head f6ffcce2a12c"
+   },
+   {
+    "commit": "d562df30d071ca9a1040e3032d3d7ea7aa4046e8",
+    "at": "2026-12-27T02:35:31+01:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "R12-ONE-ENGINE-P3: keep bypassing zone groups on nzone_flow_set and restore docstring budget"
+   },
+   {
+    "commit": "01808f99c11c70da77e351c45655c6682aff1b68",
+    "at": "2026-12-26T17:08:34+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "R12-ONE-ENGINE-P3: drop direct-slab curve branch in valve_flow_set and flow_target_for_indoor"
+   },
+   {
+    "commit": "f6ffcce2a12cc1d80ff66453c111c8c7f0d3c53d",
+    "at": "2026-12-26T16:46:10+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "fix: single continuation width dry, linear price share beside hot water, keep original starts"
+   },
+   {
+    "commit": "97df6db202d8407eccdf1c917e0003940bc45a38",
+    "at": "2026-12-26T10:42:45+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Harness: the repository's own root walk"
+   },
+   {
+    "commit": "eacf292b44f42149d6644c852120dce0edc1d38a",
+    "at": "2026-12-26T10:27:12+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Harness: every thread pin, and the thread factor beside the times"
+   },
+   {
+    "commit": "aaf91aa90d48a72226c4bd4eff3555edea9fd4f2",
+    "at": "2026-12-26T10:03:04+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Harness: either step cut finer, played in plants that lose more or less than planned"
+   },
+   {
+    "commit": "3d3fb664a89a04f19fd80385023d57efd5c0837a",
+    "at": "2026-12-26T09:00:36+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "The step's checks stand in the seam their imports name; the harness follows other houses"
+   },
+   {
+    "commit": "197a11553e9ed6a9905a5e85579c3fb58a088992",
+    "at": "2026-12-26T08:27:25+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Harness: further draws of a followed day join the earlier ones"
+   },
+   {
+    "commit": "a15d2ee6623b97e0b1a63d6e98e302639f0b71ef",
+    "at": "2026-12-26T07:45:05+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Record the harness's readers"
+   },
+   {
+    "commit": "68d3ec61e434403327136ae2c4b594012bd4a6d8",
+    "at": "2026-12-26T07:39:32+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Drop the mutation record of the step line that is gone"
+   },
+   {
+    "commit": "598758b4acd28208d6b0ca5fda831ddae9f2f8eb",
+    "at": "2026-12-26T07:30:17+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Harness: a followed day in a plant that loses more than planned"
+   },
+   {
+    "commit": "a220df7d543c30061fc49e4b03ca619e54f38cc7",
+    "at": "2026-12-26T06:59:37+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Shorter sentences in the step's docstrings"
+   },
+   {
+    "commit": "9975d26933d8a687b8e4dad927387fc50948f546",
+    "at": "2026-12-26T06:54:46+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Build the step's matrices once per weather, not once per simulation"
+   },
+   {
+    "commit": "3939c77ef0de821eb51d0352363621f37c6efd7e",
+    "at": "2026-12-26T06:42:17+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Harness: no group lighter than the parameters' own floor"
+   },
+   {
+    "commit": "8aeb9df8a2d9f6624c35b4f13b8d432fa4a81862",
+    "at": "2026-12-26T06:32:59+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Pin the step's own weather; the harness follows a day at the product's interval"
+   },
+   {
+    "commit": "520618be927aac608dae0517ffac1355f275c7d0",
+    "at": "2026-12-26T06:25:41+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Harness: closed plans of zone-group houses under the exact and the released step"
+   },
+   {
+    "commit": "75d5c35edf5576809560b3a24e2223fa0167b372",
+    "at": "2026-12-26T06:21:04+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Step the zone groups exactly for heat and weather held over the step"
+   },
+   {
+    "commit": "1ddb1da33f2b6f308417bd1cb553607bc7cea85b",
+    "at": "2026-12-26T05:30:00+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Read the lower floor's thermometer by its field"
+   },
+   {
+    "commit": "15fdb3721c34ae4a47cbf6d8af78318e47f49c0c",
+    "at": "2026-12-26T04:23:04+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Drop the mutation records whose sites the inventory does not draw"
+   },
+   {
+    "commit": "e9cb23c5a79c2d90eb9763928c48a5fac223e27e",
+    "at": "2026-12-26T04:15:34+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Pin the split keys, the sensorless group and a group row's rate and hold"
+   },
+   {
+    "commit": "212ec9807aabb7eec675b3aa851b4fc5a302368e",
+    "at": "2026-12-26T04:12:45+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Freeze the clock in the two-floor store check"
+   },
+   {
+    "commit": "708caa669f9e037d7b5585bbd397db0aa019fe00",
+    "at": "2026-12-26T04:11:45+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Record the structure budgets the shorter zone losses reach"
+   },
+   {
+    "commit": "3ef6bb33e221caca74da7741e80d2d2a9a0f5ff3",
+    "at": "2026-12-26T04:09:34+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Spell the zone losses in fewer lines"
+   },
+   {
+    "commit": "77fbf7443a27e6d31be65b5ad93a4ab97c21cb11",
+    "at": "2026-12-26T04:05:28+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Read one zone, two floors and zone groups as one list of zones"
+   },
+   {
+    "commit": "9e7ba119bd0eb19b2b76ecc0c2dbc0693f69d901",
+    "at": "2026-12-26T03:49:19+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Drop three mutation records whose sites the inventory does not draw"
+   },
+   {
+    "commit": "0edd535ee065552dd266c6c396f4fea42d8b31ac",
+    "at": "2026-12-26T03:07:06+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "The wiring pin reads the lifted ceiling too"
+   },
+   {
+    "commit": "672522c0f8b54401ea17453322e5c3ba8736aa39",
+    "at": "2026-12-26T02:55:29+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Pin the greedy planner's whole walk; three equivalent mutants re-anchored"
+   },
+   {
+    "commit": "3e6c2b6c9ff36f67912289961e6e7bf463390bc2",
+    "at": "2026-12-26T02:07:02+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Closures: the P10 harness listed beside its siblings"
+   },
+   {
+    "commit": "160c26f4214c82739c9c96b89c03140673853655",
+    "at": "2026-12-26T01:55:32+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "P10 harness: threads pinned, the day-peak question reproducible"
+   },
+   {
+    "commit": "480754ebce6839d1ed1820d02110b2354ef4c076",
+    "at": "2026-12-26T01:31:47+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Claim the fourteen two-zone goldens, and two pins follow the walk and the second width"
+   },
+   {
+    "commit": "0d9691ec42f07c538dbed1989a27eaff1fe53e28",
+    "at": "2026-12-26T01:17:35+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "structure: record class_excess_loc and module_excess_loc, both lower"
+   },
+   {
+    "commit": "b2e2d5f690a3d3903c9572ebe1634994e1b2b40d",
+    "at": "2026-12-26T01:16:51+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Checks that counted the removed walk, a closed gap and a bar inside its own noise"
+   },
+   {
+    "commit": "a8b3be70c00547d3670235425ecf9a2029293c80",
+    "at": "2026-12-26T00:52:24+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Mutation ledger: the day-peak line's pin follows the line"
+   },
+   {
+    "commit": "3eba6804b5e0b5d84ad43cdc1aed487b296b25cb",
+    "at": "2026-12-26T00:44:49+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Merge commit 'ca2af75a9dacc7068d1746f81383be35eba31db9' into fix/r12-simplify-p08"
+   },
+   {
+    "commit": "160a8e8c133aefe4850234e26b9544f78fd79ad5",
+    "at": "2026-12-26T00:33:09+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "A start is moved over wide corners and then sharp ones"
+   },
+   {
+    "commit": "f70ce5516abf45c9f564a61e9c0764b8029ff6da",
+    "at": "2026-12-26T00:15:05+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Today's billed peak is 0 kW on a day that has none"
+   },
+   {
+    "commit": "334a6b37b921a90a8b532b522f0dcdd75dec0e0b",
+    "at": "2026-12-26T00:00:00+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Pin the shared continuation at both solve paths, and the harness that measures it"
+   },
+   {
+    "commit": "b622b864bf0792d2110ffbdb60428087012586aa",
+    "at": "2026-12-25T23:10:06+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "The rounding of a moved start's corners is per zone"
+   },
+   {
+    "commit": "444cffeedb29edcf3238b6824d1c95369414e94a",
+    "at": "2026-12-25T22:10:16+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "One continuation moves every zone's starts, and six solver special cases go"
+   }
+  ],
+  "trace": [],
+  "verdicts": [
+   {
+    "commit": "5384e45a288b44ebce52822a894e62ee47d186ce",
+    "at": "2026-12-30T07:27:59+01:00",
+    "author": "tvofi",
+    "text": "verdict: #5026 Fix review: merge b8f72513988c3381062e8f556cbfbfb1704cbc37\n\nbus-confirmed: local-rev-5026 (review/5026 at 56196794b57a3773b4ca7f0a1249ac5b79a6a9ef)\nbus-model: helium",
+    "files": [
+     "VERDICT.md",
+     "evidence/head.txt",
+     "evidence/summary.txt"
+    ]
+   }
+  ]
+ },
+ {
+  "pr": 4994,
+  "head": "df1e3e73a38110a8881092d835c887f101a0e701",
+  "merge": "0d4193e95b9dbb8f3bd94411b41af21bbbc9c216",
+  "base": "84ae521aad9d4686c5646309d5daf24a78eac2a3",
+  "all_commits": 1,
+  "own": [
+   {
+    "commit": "df1e3e73a38110a8881092d835c887f101a0e701",
+    "at": "2026-12-29T03:32:34+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "fix(features_freeze): classify thermal_learning in the model seam"
+   }
+  ],
+  "trace": [],
+  "verdicts": [
+   {
+    "commit": "665917ce7b06920772ec77d3f6a65f4cf2c5f3bd",
+    "at": "2026-12-29T05:19:30+01:00",
+    "author": "tvofi",
+    "text": "verdict: #4994 Fix review: merge df1e3e73a38110a8881092d835c887f101a0e701\n\nbus-confirmed: local-rev-4994 (review/4994 at d403345cca5f63d2ede28a0088bce85bb70f9c2a)\nbus-model: helium",
+    "files": [
+     "VERDICT.md",
+     "evidence/features_freeze.txt",
+     "evidence/head.txt"
+    ]
+   }
+  ]
+ },
+ {
+  "pr": 4967,
+  "head": "8b71c99fff010ed550cd61f85632dcf463efa723",
+  "merge": "3aa34f9a3c34a382e7d6282549916ff4cd053dc8",
+  "base": "9021428bab5d98cdc69aac084878e8102e92ffd7",
+  "all_commits": 20,
+  "own": [
+   {
+    "commit": "8b71c99fff010ed550cd61f85632dcf463efa723",
+    "at": "2026-12-29T19:39:05+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "Merge remote-tracking branch 'origin/main' into HEAD"
+   },
+   {
+    "commit": "886a83161eacb4958bd5a5bc1751489312e67ef2",
+    "at": "2026-12-29T13:56:10+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "fix(4967-r10b): patch _zr_flow via ThermalLearning._learned, import _mv/_hy_vs/_hy_params"
+   },
+   {
+    "commit": "3779f1535085df2527906f2def545f0a9acb69fe",
+    "at": "2026-12-29T13:25:41+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "fix(4967-r10): merge origin/main (b9ff3afe386d) and move Hybrid source section to features_actuation.py"
+   },
+   {
+    "commit": "442e233aac6a84a755dd6ea4952453fceea0c778",
+    "at": "2026-12-29T13:00:55+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "fix(4967-r9): merge origin/main (ec6824cd4c), shorten features_model comment, tighten tests/README.md"
+   },
+   {
+    "commit": "2744bf434ae4285037d34b84cc20e8fc8329ef95",
+    "at": "2026-12-29T06:45:48+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "merge: resolve #4967 r8 over #4952 r9g (b1df7c66a228)"
+   },
+   {
+    "commit": "64052f9ed263caa00cc3b0f92fb45b1674ad0684",
+    "at": "2026-12-28T23:36:47+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "Merge remote-tracking branch 'origin/main' into r12-pr4967-r7"
+   },
+   {
+    "commit": "9bc6ef3afda9e906eddd32a9ce72acc548610822",
+    "at": "2026-12-28T22:30:21+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "fix(valve_store,setup_outcomes): smooth step-averaged _step_series_lift and fix --curated-only --probe-combi CLI shadowing"
+   },
+   {
+    "commit": "58b322feeedad01367a2644984560484c45f4f52",
+    "at": "2026-12-28T13:17:41+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "fix(valve_store): exponential step-average tank temp in stiff series_lift steps (alpha > 1)"
+   },
+   {
+    "commit": "17a102696bb93e9c31c6589a2c57dd3b1c814d5d",
+    "at": "2026-12-28T06:36:27+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "Merge remote-tracking branch 'origin/handoff/r12-d2-combi-r8' into fix-4967-r5"
+   },
+   {
+    "commit": "c028605eaff5b35e68ce01552b83acd03c8935cd",
+    "at": "2026-12-27T22:31:41+01:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "Fix comment ratchet sentence and seed slab/valve target on combi curated fixtures"
+   },
+   {
+    "commit": "5b10b8fcfe38cad8d3a152554838ccafe992655c",
+    "at": "2026-12-27T19:31:03+01:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "record: the delivery row for #4967"
+   },
+   {
+    "commit": "4c52b12ce72a2683ab2cec3a28f8b0ee41395b74",
+    "at": "2026-12-27T17:56:34+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "Account for setup-outcomes in nightly gate entity checks"
+   },
+   {
+    "commit": "70164aca95907e035ddb3b8833a61cf341d77e11",
+    "at": "2026-12-27T13:24:44+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Fix R12-OWNER-SETUP-TESTS p2 review blockers and selector hygiene"
+   },
+   {
+    "commit": "1500eb78e9979f8e622f33b0320fcda7c217d28a",
+    "at": "2026-12-27T11:59:34+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Implement R12-OWNER-SETUP-TESTS p2 curated tiers, taxonomy, and 4-pass PR selector"
+   },
+   {
+    "commit": "4ad4fc36896b76e3accbc12ebfcda80a363a727d",
+    "at": "2026-12-27T00:50:28+01:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "Fix R12-OWNER-SETUP-TESTS p1 harness blockers from review 27160796"
+   },
+   {
+    "commit": "1db04a2340101747752d3600b8be5f239c4ef12e",
+    "at": "2026-12-26T20:03:54+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Record Linux closure for tests/class_ratchet.py with house_plant.py and setup_outcomes.py"
+   },
+   {
+    "commit": "7ac9786796ab33d522d3c7e902067a72e87069e7",
+    "at": "2026-12-26T19:59:22+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Add R12-OWNER-SETUP-TESTS p1: shared plant, whole-house matrix, read proof, and CI wiring"
+   }
+  ],
+  "trace": [],
+  "verdicts": [
+   {
+    "commit": "08e2be4b03d7f47d8206540d995462378ff7b205",
+    "at": "2026-12-29T20:57:23+01:00",
+    "author": "tvofi",
+    "text": "verdict: #4967 Fix review: merge 8b71c99fff010ed550cd61f85632dcf463efa723\n\nbus-confirmed: local-rev-4967 (review/4967 at d6f3b3178fdf91b0a3afab48a2389ecae9fbaa8c)\nbus-model: helium",
+    "files": [
+     "VERDICT.md",
+     "evidence/head.txt",
+     "evidence/summary.txt"
+    ]
+   }
+  ]
+ },
+ {
+  "pr": 4962,
+  "head": "3e902dd8014011c395b5d477c91d5c13ca5d94c2",
+  "merge": "8405ade226d86b725b75521db865061baf73a064",
+  "base": "3aa34f9a3c34a382e7d6282549916ff4cd053dc8",
+  "all_commits": 148,
+  "own": [
+   {
+    "commit": "86b7d98f388aea249f9261123af0c9c7ae929352",
+    "at": "2026-12-29T20:16:39+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "test(features_model): fix ._learned placement on _oy_run(_oy_coord(\"oy-pump\"))"
+   },
+   {
+    "commit": "fbbd5f0d991b89cd7ba410ea79a17b63690f33cb",
+    "at": "2026-12-29T19:56:57+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "Merge commit '8b71c99fff010ed550cd61f85632dcf463efa723' into HEAD"
+   },
+   {
+    "commit": "9ce56742b44a416269b6c2295841e1fa10df1431",
+    "at": "2026-12-29T19:38:19+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "merge: origin/main (9021428bab5d, PR #4952) into PR #4951 r10"
+   },
+   {
+    "commit": "d03a88e86fb10f1348a409d3e1979bc9350360c2",
+    "at": "2026-12-29T13:42:09+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "Reconcile #4951 r9 onto #4952 fast24 (abd5f44c09) + main #5006 (ec6824cd4c)"
+   },
+   {
+    "commit": "a5ecf5bf66666daaf898e85f97094dc050c76a35",
+    "at": "2026-12-29T12:43:40+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "fix(pr4962-r8): drop dead _clear_additive_learners alias and use learners_of(coord).vent_cusum"
+   },
+   {
+    "commit": "b0d9184af7fa163094e6c488b57206cea753a878",
+    "at": "2026-12-29T11:56:06+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "chore(pr4951): r8 over #4952 r9g-ready-v3 (98370b7edb84)"
+   },
+   {
+    "commit": "6a3307b06d20177c95cf5ee696b3785927d406d4",
+    "at": "2026-12-29T07:59:58+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "Merge polished #4951 r7 (b0e2eb9d7f) into #4962 r6"
+   },
+   {
+    "commit": "b0e2eb9d7fd0a94726d3b0ca205c9ab86587a6dc",
+    "at": "2026-12-29T07:54:50+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "fix(pr4951-r7): fix _fr_sites, emitter_evidence record_of, structure ratchet, orphans & features_model"
+   },
+   {
+    "commit": "9adf5f6b3a77f6950072e9471c58a5b0dae82ef6",
+    "at": "2026-12-29T07:31:54+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "Merge #4952 r9g (b1df7c66a228) into #4951 r6; port emitter_evidence to thermal_learning.py"
+   },
+   {
+    "commit": "20a4e5807b26aacdbe84e02dd8e2031420b1996e",
+    "at": "2026-12-28T22:30:37+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "fix(duty_switch): import PLAN_STEP_MINUTES from .plan_step"
+   },
+   {
+    "commit": "26e105a868c72ce1ec3388c52f7f5dce442eea43",
+    "at": "2026-12-28T22:08:37+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Merge handoff/r12-pr4951-r5 into r12-pr4962-r5-on-4951r5"
+   },
+   {
+    "commit": "00464d2915d0be7d5b398530c93e30582bb06d1c",
+    "at": "2026-12-28T22:06:04+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Merge main into r12-pr4951-r5"
+   },
+   {
+    "commit": "44e1e9a9a084ef167457e01a98569a374bd97438",
+    "at": "2026-12-28T19:44:17+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "test(mutation): resolve 3 stale anchors and pin 10 #4962 r4 sites"
+   },
+   {
+    "commit": "f8c4c917019b59ba9ae372ef07d4f52b76a9f3bf",
+    "at": "2026-12-28T19:13:10+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "fix(dhw,mutation): fix shows_a_cycle stub limited attr and re-pin dhw_cycle_temp (#4951)"
+   },
+   {
+    "commit": "34912ffebbe6f72f180a0c756a88a5ed23b74fe6",
+    "at": "2026-12-28T17:31:59+01:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "test(dhw): remove stale hold_steps RETURN_DEL pin after duplicate removal"
+   },
+   {
+    "commit": "c29e1417880ed6305fac9a94c4f2285560ad3562",
+    "at": "2026-12-28T15:58:02+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "fix(r12): resolve 5 rev-4962 blocking defects on pre-stacked #4962"
+   },
+   {
+    "commit": "67de17c30c6f16f5ea4b4a11bca1f28918845335",
+    "at": "2026-12-28T15:45:42+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "test(mutation): drop stale _command_valve_target pin moved to flow_needs_two_zone"
+   },
+   {
+    "commit": "00855fd15224c01adb2b8c4b8da214cb57ec4475",
+    "at": "2026-12-28T15:38:33+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "fix(coordinator,dhw_charges): restore _live_reader fallback and drop duplicate hold_steps"
+   },
+   {
+    "commit": "4e8e9bd15dc1584ed5ffb767d0b5b0a227a26106",
+    "at": "2026-12-28T13:45:47+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "tests(structure): record tighter budgets on pre-stacked #4962 onto D2 r9e + #4970 + #4951"
+   },
+   {
+    "commit": "c4258adad2fd5a7ae35b0e89335482ea470e7043",
+    "at": "2026-12-28T13:44:34+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "Merge #4962 (fix/r12-owner-circulation-planning-p1-r4 4a90b20185) onto pre-stacked D2 r9e + #4970 + #4951"
+   },
+   {
+    "commit": "e4261c786f00a360a6ae8411ae711f7bcc11da11",
+    "at": "2026-12-28T13:40:07+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "tests(structure): record tighter budgets on pre-stacked #4951 onto D2 r9e + #4970"
+   },
+   {
+    "commit": "ba7b69f92ef524468937d3bd5febb9bc5264544f",
+    "at": "2026-12-28T13:15:08+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "Merge commit 'refs/tmp/pr4951-live' into HEAD"
+   },
+   {
+    "commit": "90823840bc8fd1baa63f81e7f1e7ecf107ef19ca",
+    "at": "2026-12-28T13:14:41+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "Merge commit 'refs/tmp/pr4970-r8' into HEAD"
+   },
+   {
+    "commit": "d76960286e82520899d79aaf98c87ce7e51b7624",
+    "at": "2026-12-28T05:46:37+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "Merge origin/main (267af135) into Batch H (#4951)"
+   },
+   {
+    "commit": "96d2427adf98f0d318c35492b859cc908cec3591",
+    "at": "2026-12-28T03:57:49+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "Merge remote-tracking branch 'origin/main' into HEAD"
+   },
+   {
+    "commit": "08d7362193999b69bb2701acfae315fd02ab7fe3",
+    "at": "2026-12-28T01:42:41+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "merge: resolve origin/main (555db4e38bb4) into PR #4951 (Batch H)"
+   },
+   {
+    "commit": "4a90b20185d0c35f4bf37459209e9b22f1e85a8f",
+    "at": "2026-12-28T00:56:26+00:00",
+    "author": "github-actions[bot]",
+    "committer": "github-actions[bot]",
+    "subject": "ci: pin killed mutants"
+   },
+   {
+    "commit": "d1e4ec88260ea5032f1bb2a184719102efec9d97",
+    "at": "2026-12-27T22:46:19+00:00",
+    "author": "github-actions[bot]",
+    "committer": "github-actions[bot]",
+    "subject": "ci: pin killed mutants"
+   },
+   {
+    "commit": "c01ca62dd4fd258854d139a47e4a820d776f9605",
+    "at": "2026-12-27T21:45:10+01:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "fix(r12): pass _whatif_solve snapshot positionally and share portEnds helper"
+   },
+   {
+    "commit": "3732c35474cba608d3e73b458ab07b8bbe96f922",
+    "at": "2026-12-27T20:30:59+00:00",
+    "author": "github-actions[bot]",
+    "committer": "github-actions[bot]",
+    "subject": "ci: pin killed mutants"
+   },
+   {
+    "commit": "796036c2e78b2115b71b120cdc0ff75751b77ccf",
+    "at": "2026-12-27T19:18:31+00:00",
+    "author": "github-actions[bot]",
+    "committer": "github-actions[bot]",
+    "subject": "ci: pin killed mutants"
+   },
+   {
+    "commit": "8d3c2cd4d7527c53b1432c103c1c45521473f4c6",
+    "at": "2026-12-27T19:14:50+01:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "merge: pre-stack PR #4951 (Batch H) onto PR #4947 (9316177b8eb9)"
+   },
+   {
+    "commit": "0922c56a7cee3df4e6c514850dfeecb08600fe40",
+    "at": "2026-12-27T16:47:59+01:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "record: the delivery row for #4962"
+   },
+   {
+    "commit": "e97c9da964bba253e80c3154ccd20f0f5abadb97",
+    "at": "2026-12-27T14:05:15+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Remove 8 stale mutation ledger pins replaced by R12-OWNER-CIRCULATION-PLANNING"
+   },
+   {
+    "commit": "aab9df32999ef72bc82f80db3aa7ae9d5e5e7eee",
+    "at": "2026-12-27T13:56:22+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Apply R12-OWNER-CIRCULATION-PLANNING cleanly on origin/main"
+   },
+   {
+    "commit": "b3c1a23cc55611a390d4aac5e107fdd7f5f3b9c3",
+    "at": "2026-12-27T12:02:11+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "chore(structure): record module_excess_loc 19655 -> 19653 after config_flow inline and main merge"
+   },
+   {
+    "commit": "8331514a794d6beb12549223b0ad69aba10eb08e",
+    "at": "2026-12-27T11:43:55+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "Merge origin/main (5058e9d1086f) into Batch H repair"
+   },
+   {
+    "commit": "07452692862b0822c48e810e754f2356b1f263d8",
+    "at": "2026-12-27T11:42:45+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "fix(r12): repair Batch H CI checks (card_rule_copies, doc label, enumerate, frozen lines, slab_seed pins)"
+   },
+   {
+    "commit": "661f09d7ee029a9a4373640134df417da83b5752",
+    "at": "2026-12-27T05:23:11+00:00",
+    "author": "github-actions[bot]",
+    "committer": "github-actions[bot]",
+    "subject": "ci: pin killed mutants"
+   },
+   {
+    "commit": "1359f024815d3dc7f13133aefb1610d3581d3353",
+    "at": "2026-12-27T03:54:26+01:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "record: the delivery row for #4951"
+   },
+   {
+    "commit": "3893be1c682651a0623a5206f6c4b56ebc641ff4",
+    "at": "2026-12-27T02:07:15+01:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "Share pvTextHits helper between card tests and process-view score harness"
+   },
+   {
+    "commit": "baae033c6d56d5258d2f9061843d42552a95cee9",
+    "at": "2026-12-27T00:35:53+01:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "Remove stale StandbyCooling triage and restore features_model seam home"
+   },
+   {
+    "commit": "2dfa950385717b205e8ffc45c00babe68fe5f3a7",
+    "at": "2026-12-26T19:25:31+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Fix Batch H merge-join blockers B1-B4 from 82642ae3"
+   },
+   {
+    "commit": "1c21543da089367908a80481dff3c2f19186067a",
+    "at": "2026-12-26T17:58:57+01:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "Extract duty_switch._fallback_charge and re-record Batch H structure budgets"
+   },
+   {
+    "commit": "7d62c0450f084d574a8e35315c785a06d126a1f8",
+    "at": "2026-12-26T16:46:25+01:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "Merge commit '66f336f9936f996d850bf04a73f82d111ad86639' into HEAD"
+   },
+   {
+    "commit": "f28f8717cbcdfe534e07bbff4f51cc4a3734b497",
+    "at": "2026-12-26T16:46:00+01:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "Merge commit '90ed9826294678bea798a2ae6ac5cd5795a2cb22' into HEAD"
+   },
+   {
+    "commit": "01e57203462c3f710c0dda8ee67580e78798e562",
+    "at": "2026-12-26T16:45:40+01:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "Merge commit '471498b2c0c02818ac93202784ea3e0b0204d87a' into HEAD"
+   },
+   {
+    "commit": "90ed9826294678bea798a2ae6ac5cd5795a2cb22",
+    "at": "2026-12-26T12:53:07+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Pin the mutation sites of _adopt; drop the replaced line's pin"
+   },
+   {
+    "commit": "0ff0ffc7eae90b769e4d14079dd7508678e77edb",
+    "at": "2026-12-26T12:40:25+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Arbiter: clear space_before when unsettled or switched on since write"
+   },
+   {
+    "commit": "471498b2c0c02818ac93202784ea3e0b0204d87a",
+    "at": "2026-12-26T12:20:33+01:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "An unread tank is closed only by the current step's judged run, not the step before's"
+   },
+   {
+    "commit": "288372e6d031e50dd937cf6cffcc929be2e08acd",
+    "at": "2026-12-26T12:08:58+01:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "A probe unread in a step whose run was judged closed makes no charge of the plan's run"
+   },
+   {
+    "commit": "f651ce0a97d8ed5d926d67eda46c459f940cd9b2",
+    "at": "2026-12-26T12:08:58+01:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "Card claims: one row per state, the joined group's reason only"
+   },
+   {
+    "commit": "0ebac0e0c03f0045e9b8f52c8181481ce08e576b",
+    "at": "2026-12-26T11:59:57+01:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "Join 05f751bbf4 into batch H"
+   },
+   {
+    "commit": "9a1060c710e95a2761041a7ef469d58e7ec3de13",
+    "at": "2026-12-26T11:59:49+01:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "Join 982f06e64c into batch H"
+   },
+   {
+    "commit": "c2027047e7e54479afd77ce8b223e2fddb428565",
+    "at": "2026-12-26T11:59:06+01:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "Join b65df290b4 into batch H"
+   },
+   {
+    "commit": "6b75d3c366d0ee9e184fd24ca472318bad797254",
+    "at": "2026-12-26T10:14:48+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Pin the mutation sites of the arbiter group; two checks for the sites nothing killed"
+   },
+   {
+    "commit": "b65df290b4f9b0edc578e0fef64e931bbc745061",
+    "at": "2026-12-26T08:34:06+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Process view: the tap tee stands over the circulation pump's inlet; a plant without other_inlet keeps its saved pipes"
+   },
+   {
+    "commit": "982f06e64c5a4637b6f1be91150126c4fda0f89d",
+    "at": "2026-12-26T08:20:03+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Merge origin/main: one conflict, the frozen features.py line total, re-derived from the merged file"
+   },
+   {
+    "commit": "66f336f9936f996d850bf04a73f82d111ad86639",
+    "at": "2026-12-26T08:16:13+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Mutation ledger: the coordinator's flow refusal through the shared predicate"
+   },
+   {
+    "commit": "2db660dd394e3582f9ca5b6f0e51ff09d1b5aeb4",
+    "at": "2026-12-26T08:03:18+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "entities: the fence plant reads the step tail's call as it is now"
+   },
+   {
+    "commit": "db4ead97b3b89181b8a42ab486be0f06c87f28be",
+    "at": "2026-12-26T07:53:53+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Pin that a floor's derived store is heavier than a radiator loop's"
+   },
+   {
+    "commit": "0d5af2a3fa2290d39a81919138b05beb72985798",
+    "at": "2026-12-26T07:21:06+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "R12-OWNER-EMITTER-CONDUCTANCE: a flow is written only on two zones, by the coordinator's own predicate"
+   },
+   {
+    "commit": "7985a5dfbe9472d247965103b2e0074e0bf3e74a",
+    "at": "2026-12-26T07:12:31+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Keep the floor limit where no pump heat enters the slab store; checks to the model seam script"
+   },
+   {
+    "commit": "a0da6e4118a97e2afd0b6ac0aa26412d3d3454b7",
+    "at": "2026-12-26T06:49:02+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Closures: the two process view harnesses, read by the class ratchet and the harness headers"
+   },
+   {
+    "commit": "529cb2df3221855139b4f0f31acce71ada068379",
+    "at": "2026-12-26T06:47:13+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Retire the mutation pins of the presets lines this change rewrote"
+   },
+   {
+    "commit": "464f8e09865840863e9cc71f9dca494c09729153",
+    "at": "2026-12-26T06:45:35+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Merge the repair of R12-SIMPLIFY-P03 into the arbiter group"
+   },
+   {
+    "commit": "e243d4380b9cfe53555fdd23df76f10bd3b20138",
+    "at": "2026-12-26T06:45:17+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Arms only tests reach are gone, and doubled questions have one owner"
+   },
+   {
+    "commit": "299ea2a73d17e450e0d92dd7eeb05eb92d21f15b",
+    "at": "2026-12-26T06:43:41+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Arbiter: no resend at a switch-on, no late re-cut, one lease on the duty served"
+   },
+   {
+    "commit": "6a7f3c51a2dcd505d6649e90fdfc8dc45a350db2",
+    "at": "2026-12-26T06:43:40+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Test doubles: a fake hass answers an ended task, and a params double carries the electrical band"
+   },
+   {
+    "commit": "9e6d225ab23ec88932b464024a6a331adfdc728a",
+    "at": "2026-12-26T06:18:18+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Zone groups keep the floor limit: a radiator group has no store for the reading"
+   },
+   {
+    "commit": "b87e6089f62b43a0953a37e865aa75f6af0e3179",
+    "at": "2026-12-26T06:00:02+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Process view: one tee rule, one split rule, one shape rule; the backend publishes both pump inlets"
+   },
+   {
+    "commit": "659a34e0e6cc85a8d15605b486c449b1ed8fde1b",
+    "at": "2026-12-26T05:56:54+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "README: say when a radiator loop has no floor limit"
+   },
+   {
+    "commit": "a265a85d196c52db5cc7cd026fb4be31467d697c",
+    "at": "2026-12-26T05:56:53+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Lift the floor limit only where the model's store is a radiator loop's (#4929)"
+   },
+   {
+    "commit": "2cfa042c3a9c90bed268f540a48a3fa110d12255",
+    "at": "2026-12-26T05:34:10+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Harnesses: the canonical root helper, whole"
+   },
+   {
+    "commit": "8ff03145f4dae2e562e271dd09a7916a3c6987e4",
+    "at": "2026-12-26T05:28:51+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Ledger and closures: four equal boundaries, the stress lane's reads"
+   },
+   {
+    "commit": "6e8edafcf55e07363833c9b4c595a0aeddfee253",
+    "at": "2026-12-26T05:09:59+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Ledger: the valve curve's rows follow the code"
+   },
+   {
+    "commit": "0e7db27ccae0155da011542298a7f6cd3b6b900d",
+    "at": "2026-12-26T04:51:29+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Ledger: the valve curve's rows follow the code"
+   },
+   {
+    "commit": "5092a2ee153317ac69b8eec562ddadc5dbdcf9e4",
+    "at": "2026-12-26T04:51:02+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Emitters: the split is read without a call per step"
+   },
+   {
+    "commit": "fe7e676c978386b7284d0729b72779488c4e51a4",
+    "at": "2026-12-26T04:47:18+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Check a boost that ends inside a refused run's step, and that leaving Control forgets the charge's peak"
+   },
+   {
+    "commit": "90668c49a6721e62606fd3d6d5a7d52f22a63bda",
+    "at": "2026-12-26T04:37:59+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Shorten the two comments the ratchet refused"
+   },
+   {
+    "commit": "8c3ba90246b0b7e18215d1219e0a309875cc2a23",
+    "at": "2026-12-26T04:23:20+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Disposition set_aside's closing return as equivalent"
+   },
+   {
+    "commit": "262d2e2cb6600bc704327e9171dc308976b55565",
+    "at": "2026-12-26T04:17:10+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Emitters: an unmoved house takes today's expressions directly"
+   },
+   {
+    "commit": "bbeabb7d6afa56b65c5e038705e550991aaf50c4",
+    "at": "2026-12-26T04:17:00+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Retire the mutation pins of the slab_seed lines this change rewrote"
+   },
+   {
+    "commit": "18088ab5e4cee8816041f25548be826c3cd2e5be",
+    "at": "2026-12-26T04:15:40+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Pin the mutation sites of the charge's end; drop the two kill records of replaced lines"
+   },
+   {
+    "commit": "4513e6b3820ae0b0d2b1abd057c6e6d8f9afdcdd",
+    "at": "2026-12-26T03:53:49+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Harness and test comments of the emitter evidence: said once"
+   },
+   {
+    "commit": "05f751bbf42a536aced67f2193b6bb03af4b8e53",
+    "at": "2026-12-26T03:39:08+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "test(dhw): pin when the start writes the profile store; say an edit restarts learning (#4926)"
+   },
+   {
+    "commit": "3b1eea99641313efca226d2f51225df40cd7ad13",
+    "at": "2026-12-26T03:38:31+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "A hot-water charge ends on a tank fall again, for every install, and a run is judged once per plan step"
+   },
+   {
+    "commit": "09a70f9138fff290752edc82f8cc946a7b9116dc",
+    "at": "2026-12-26T03:27:38+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Merge main 4fe49cec"
+   },
+   {
+    "commit": "9c3979f0c1a93a4cda5819fefb75277423a31a43",
+    "at": "2026-12-26T03:23:38+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Emitters behind a valve: learn their conductance from the house's own tank"
+   },
+   {
+    "commit": "098bc64556fb3a1fefaa22ff46e531e90d71129a",
+    "at": "2026-12-26T02:17:16+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "test(ledger): drop the pin whose apply_payload line this fix edited (#4926)"
+   },
+   {
+    "commit": "8d5cf276192e1cd5f33f6e20123b0363ed91727f",
+    "at": "2026-12-26T02:10:19+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Fuse advisor: pin the watch's new sites, test the saved due instant, drop pins of the replaced lines"
+   },
+   {
+    "commit": "7a6b143db0dfd16eb9555d9a83cf94962ecb5aa0",
+    "at": "2026-12-26T01:45:36+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Pin the bound itself: a reading exactly at it is used"
+   },
+   {
+    "commit": "75742316e85224bce402778393332162a3f90b71",
+    "at": "2026-12-26T01:42:33+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Move the floor-return checks to the inputs seam script; retire the triage of a line that moved"
+   },
+   {
+    "commit": "6e9662f24a921c3251202034b4a63207111513f8",
+    "at": "2026-12-26T01:29:58+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Mutation row of the removal's check moves with its comment"
+   },
+   {
+    "commit": "a857ad83d3d250582841911d37b3f2d330a92e9e",
+    "at": "2026-12-26T01:05:42+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Read the lower floor's emitter through EntryConfig; checks to the model seam script"
+   },
+   {
+    "commit": "e7959c15ef58c7dec3f2b30bebb0c8505dffcbcc",
+    "at": "2026-12-26T00:59:25+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "test(dhw): the #4926 checks live in the model seam (#4926)"
+   },
+   {
+    "commit": "6f6f50cf7b5db5d8ab173c7a910a76e1ecafb4d8",
+    "at": "2026-12-26T00:31:45+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Structure rows: three moved down"
+   },
+   {
+    "commit": "cff5ed30fed2f034157a9772d29d2f5514432b79",
+    "at": "2026-12-26T00:31:45+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Fuse advisor: a ledger with no usable old stamp still keeps its verdict"
+   },
+   {
+    "commit": "68217641fe1e0491e943128a814d006eed47839b",
+    "at": "2026-12-26T00:28:13+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "fix(dhw): declare cooling_configured, keep a sample-less snapshot's rate, own test span (#4926)"
+   },
+   {
+    "commit": "f22bb23cd5086f09b83cb56cd8bc98a4f222f75e",
+    "at": "2026-12-26T00:17:05+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Power switch: keep the check for an off made between a restart and the setup"
+   },
+   {
+    "commit": "b9f04f477a29a09df12a7bdd76c75a4a6370682b",
+    "at": "2026-12-26T00:10:56+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "A hold's end is saved by the entry's own task; its mutation rows"
+   },
+   {
+    "commit": "173153eaa42d18b98371e0a37f3467a91de35c77",
+    "at": "2026-12-25T23:52:14+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Register the charge-flag harness as an inert read of harness_headers"
+   },
+   {
+    "commit": "051f6e3bde9889e0d214147f9943ead682bd8a2a",
+    "at": "2026-12-25T23:41:22+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Pin the mutation sites of the single charge flag"
+   },
+   {
+    "commit": "f1fd459bbfab0604eff592470cba63ed0f13b51c",
+    "at": "2026-12-25T23:33:06+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Carry the loop's two per-cycle facts in slab_seed.loop_of; the coordinator grows by no line"
+   },
+   {
+    "commit": "6d1c108e941ef2a275aa0229010a703938dfa174",
+    "at": "2026-12-25T23:31:58+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Pin the charge-flag harness to one numeric thread"
+   },
+   {
+    "commit": "e9f9eef6c931f22bc9853f37ab09a78c0df257d6",
+    "at": "2026-12-25T23:28:41+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Judge the floor return by the loop's emitter, and only on the loop's own readings"
+   },
+   {
+    "commit": "83dcf8ab82ea8bb0bbbac37a2534a61a3a53bac2",
+    "at": "2026-12-25T23:25:10+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Power switch: one watch for a hold, one stop hook, one closing test"
+   },
+   {
+    "commit": "be72afae55e91c1706680fa53d28665436bdd50b",
+    "at": "2026-12-25T23:01:06+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Drop the kill records of the lines the single charge flag removed"
+   },
+   {
+    "commit": "8b09ef19d46404c6d9e9b197e80c92b2ea467762",
+    "at": "2026-12-25T22:56:14+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "refactor(dhw): the cooling owner restores and writes its own store keys (#4926)"
+   },
+   {
+    "commit": "57c8d3d816284a0447e183ebfbbf2eb104204b78",
+    "at": "2026-12-25T22:54:13+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "fix(dhw): an edit of the tank heat loss counts from the next start (#4926)"
+   },
+   {
+    "commit": "c46ffe0f3edb871186ca03eb6d973096ac9605ba",
+    "at": "2026-12-25T22:37:47+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Record the structure gain of the single charge flag"
+   },
+   {
+    "commit": "92dc5bfa4d143f70e6a0aa0782eef1a1279eef93",
+    "at": "2026-12-25T22:30:31+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "One flag for a running hot-water charge, one rule for its start"
+   },
+   {
+    "commit": "df934b2904df8c2299c5b34578dd88465edf1e95",
+    "at": "2026-12-25T22:26:34+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Fuse advisor: hold the instant the question is next due"
+   },
+   {
+    "commit": "299a1362092517650b9d35dd5ba5dac8defe3fe1",
+    "at": "2026-12-25T22:26:34+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Card: hold the idle sub-codes and the advisor opt-ins once"
+   }
+  ],
+  "trace": [],
+  "verdicts": [
+   {
+    "commit": "54769d29fc562c285d0edfe497bc845fb0b11d2e",
+    "at": "2026-12-29T21:25:39+01:00",
+    "author": "tvofi",
+    "text": "verdict: #4962 Fix review: merge 3e902dd8014011c395b5d477c91d5c13ca5d94c2\n\nbus-confirmed: local-rev-4962 (review/4962 at e8f87f44a88f5ab2c46564574ddb84efa24ef67a)\nbus-model: helium",
+    "files": [
+     "VERDICT.md",
+     "evidence/head.txt",
+     "evidence/summary.txt"
+    ]
+   }
+  ]
+ },
+ {
+  "pr": 4958,
+  "head": "04dcfc7e4ddb08dcc6ee5bdc7f8dae9910b7ed84",
+  "merge": "8ce61c0af35ada3a8f11599cf08e8e0d97f63954",
+  "base": "8405ade226d86b725b75521db865061baf73a064",
+  "all_commits": 16,
+  "own": [
+   {
+    "commit": "ca99c74c49e9bf67ec6bdad977594fc964c9fdb3",
+    "at": "2026-12-29T20:37:15+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "test(4958-r7): align _dhw_legionella_ceilings and space_pump_should_run calls with #4952/#4962"
+   },
+   {
+    "commit": "21ab9e1356b2e6f350d64dd1015c32c43771dd92",
+    "at": "2026-12-29T20:27:03+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "Merge commit '86b7d98f388aea249f9261123af0c9c7ae929352' into HEAD"
+   },
+   {
+    "commit": "74e10df471ec111e283787f46aaae463203ee107",
+    "at": "2026-12-29T14:34:16+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "fix(4958-r6): merge origin/main (b9ff3afe386d) and restore #4926 section boundary in features_model.py"
+   },
+   {
+    "commit": "c5f63ab8f2a117d5f5009edd2bd9e9111ffb4a0d",
+    "at": "2026-12-29T06:51:34+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "merge: resolve #4958 r5 over #4952 r9g (b1df7c66a228)"
+   },
+   {
+    "commit": "74bb3f4484a45d389aae579eea9073716f005eff",
+    "at": "2026-12-27T15:54:26+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "tests(features_plan): place 3-module B4 span before single-module B3 tariff span"
+   },
+   {
+    "commit": "f85ed8728a5ac3fc41766ea3ab86f9509a6382c6",
+    "at": "2026-12-27T13:40:02+01:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "record: the delivery row for #4958"
+   },
+   {
+    "commit": "d5d5b02fe4686322dd5810d554f64fc05a85e214",
+    "at": "2026-12-27T11:58:22+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "Merge origin/main (5058e9d108)"
+   },
+   {
+    "commit": "488f142592532a44202ee43812e82738b426b78f",
+    "at": "2026-12-27T11:33:41+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "Merge B4 (tail)"
+   },
+   {
+    "commit": "0eea6b4987184238fbc232719175caebf96586c1",
+    "at": "2026-12-27T11:33:18+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "Merge B3 (open_meteo, accuracy, tariff, inputs)"
+   },
+   {
+    "commit": "07d3be3914afc57b381418797f32c0db6fc6c4d0",
+    "at": "2026-12-27T11:32:44+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "Merge B1 (dhw_planner, away)"
+   },
+   {
+    "commit": "d537e8007593dd859190944229cfba15c05a5b47",
+    "at": "2026-12-27T05:59:27+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "tests: triage all 56 open survivors in open_meteo, accuracy, tariff and inputs"
+   },
+   {
+    "commit": "84a7e7baab71038ed777419482386ca4b4dc99d4",
+    "at": "2026-12-27T05:57:22+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "test: triage batch 4 tail mutation survivors (39 sites)"
+   },
+   {
+    "commit": "04d74dd1c19d9446f518035935db04bb28dc2f48",
+    "at": "2026-12-27T05:54:31+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "Triage 62 mutation survivors across external_heat, thermal_model, and freq_control"
+   },
+   {
+    "commit": "fa4a1127646681110adf246a4ab6c80130098139",
+    "at": "2026-12-27T04:16:23+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "tests: triage all 54 open survivors in dhw_planner.py and away.py"
+   }
+  ],
+  "trace": [],
+  "verdicts": [
+   {
+    "commit": "6921df3feb5d91c30fdcd614b01a2950a7190b74",
+    "at": "2026-12-29T21:45:18+01:00",
+    "author": "tvofi",
+    "text": "verdict: #4958 Fix review: merge 04dcfc7e4ddb08dcc6ee5bdc7f8dae9910b7ed84\n\nbus-confirmed: local-rev-4958 (review/4958 at f3e9ea27141c792518680a1a26c132ae3233f4e7)\nbus-model: helium",
+    "files": [
+     "VERDICT.md",
+     "evidence/head.txt",
+     "evidence/summary.txt"
+    ]
+   }
+  ]
+ },
+ {
+  "pr": 5017,
+  "head": "d2536ff8611e9476d17f7c43b0638d6e48bc66eb",
+  "merge": "0cb9e028e76db4a6cfcfb5dac5683c8b6638d6a6",
+  "base": "8ce61c0af35ada3a8f11599cf08e8e0d97f63954",
+  "all_commits": 25,
+  "own": [
+   {
+    "commit": "e79d5a62d716fc1f0844441f7ccc76d5a9caa18c",
+    "at": "2026-12-29T20:44:27+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "Merge commit 'ca99c74c49e9bf67ec6bdad977594fc964c9fdb3' into HEAD"
+   },
+   {
+    "commit": "ee717306879631a7e2986e5a3b4bebd52fa7911b",
+    "at": "2026-12-29T17:51:06+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "fix(i18n): use rendered de.json label Steuerung der Pumpenfunktion in frost_hold (D6-k3-2)"
+   },
+   {
+    "commit": "7230e29346aadd6ba5f0a0d82ca12afeed836438",
+    "at": "2026-12-29T06:54:59+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "Merge origin/handoff/r12-pr4952-r9g-ready-v2 (b1df7c66a228) into Batch P r4"
+   },
+   {
+    "commit": "5a5f6dc28df219bb0f54747f84b64c0a28dbbda7",
+    "at": "2026-12-28T16:56:57+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "test(mutation): pin 3 killed _store_emptied sites in tests/config_flow_steps.py"
+   },
+   {
+    "commit": "b0bf23c92ff12c76453ce7edaabc43b88052c1c8",
+    "at": "2026-12-28T16:51:33+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "Merge commit '0a62438dcd9d91bc81b0dd6e1fba6a5999b3b1af' into r12-batch-p-r4"
+   },
+   {
+    "commit": "b86e96c32b8ec228cef2dc32ad8deb41a5b6a910",
+    "at": "2026-12-28T15:56:47+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "fix(config_flow): preserve cleared conditional _STORED slot on refusal when switch stays off"
+   },
+   {
+    "commit": "54167a93f4977945ae89e250b489321e26cfee7f",
+    "at": "2026-12-28T14:20:16+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "chore(structure): record class_excess_loc 15233 -> 15229 after stacking Batch P r2 on D2 r9e"
+   },
+   {
+    "commit": "6126b745447e1a2a0f709153a8bc535715b8bf39",
+    "at": "2026-12-28T14:18:49+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "Merge remote-tracking branch 'origin/handoff/r12-batch-p-r2' into HEAD"
+   },
+   {
+    "commit": "80e55e2ad4d281dfb8fc89e8031ecd80dbb6f296",
+    "at": "2026-12-28T06:17:45+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "Merge remote-tracking branch 'origin/main' into handoff/r12-batch-p-r2"
+   },
+   {
+    "commit": "c18bb6edfc33955ea2eb028d37353770a6759c77",
+    "at": "2026-12-28T01:28:02+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "tests/features_surface.py: call _money(...).of(hass, current) after M4"
+   },
+   {
+    "commit": "9ca7102bf48f292c965c8e449c8046c9c170cbfe",
+    "at": "2026-12-28T01:21:41+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "Merge r12-nzone-card-docs-r3 into r12-batch-p"
+   },
+   {
+    "commit": "50c9851b969ce784d932fe1ebb4bd72a7adccb27",
+    "at": "2026-12-28T01:21:29+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "Merge r12-move-m4-options-schema-r4 into r12-batch-p"
+   },
+   {
+    "commit": "466dd22a9dd29dd01e8927aaf499333ead17cf56",
+    "at": "2026-12-27T21:33:37+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "the card: drop dead health.zone_why_neighbour_unread (removed by 68cabfb91f)"
+   },
+   {
+    "commit": "84ff5979ea24ac7a99acac320a68650f19aac222",
+    "at": "2026-12-27T21:33:37+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "tests/zone_rows.py: keep docstring sentences under 40 words; keep origin/main rc:0 closure recordings"
+   },
+   {
+    "commit": "82c060328892509f83ea9ed51f3c5385a2b31fb8",
+    "at": "2026-12-27T21:33:37+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "tests/zone_rows.py: every step of a zone's series is a number or None; steps as rows, as words and as a mapping are planted"
+   },
+   {
+    "commit": "dd60e6a58f3f32aa64602d543807f440578cdcc7",
+    "at": "2026-12-27T21:33:36+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "closures: class_ratchet.py, doc_claims.py and entities.py read tests/zone_rows.py; the four process pictures doc_claims.py reads are excepted from INERT like their siblings"
+   },
+   {
+    "commit": "60db221d0619ac4674812bca34d34f9911127c58",
+    "at": "2026-12-27T21:33:36+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "tests/zone_rows.py: what the plan sensor shows is compared row by row, and its series by the rows' group_id; the card is tested with the rows in another order"
+   },
+   {
+    "commit": "6f2dff8613204a43d6957822bbcb5bccfacae20f",
+    "at": "2026-12-27T21:33:35+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "tests/run.sh: zone_rows.py is shared plumbing, not a test"
+   },
+   {
+    "commit": "7ae75462ea82621be3ee41a1fbb10632e9d4c4dc",
+    "at": "2026-12-27T21:33:35+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "closures: plan_view.py and features_surface.py read tests/zone_rows.py"
+   },
+   {
+    "commit": "1281e2258e5fe61226963e1ac1fd77222e55d621",
+    "at": "2026-12-27T21:33:34+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "the card: a tooltip lists eight zones and counts the rest, a long zone name is cut to its box; tests/zone_rows.py is a fixture, not a test"
+   },
+   {
+    "commit": "f63ffb97968114f87bce804600f65acea5171574",
+    "at": "2026-12-27T21:33:33+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "the card: a house of zone groups is drawn group by group, in the chart, the setup drawing, the process view and the Health page"
+   },
+   {
+    "commit": "3e37cff372fd8bd134f2e99aa8108630a27bcac4",
+    "at": "2026-12-27T21:25:36+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "D6 claims, mutation ledger, and structure budget for M4 options schema"
+   },
+   {
+    "commit": "4e81ba3a24dcd42a78dc1233f6dad2fca0870a53",
+    "at": "2026-12-27T21:14:56+00:00",
+    "author": "hpo-fixer",
+    "committer": "tvofi",
+    "subject": "options: a row declares its unit, what emptying it stores, and its section"
+   }
+  ],
+  "trace": [],
+  "verdicts": [
+   {
+    "commit": "c3b5fdb1f1d2ebe8d611bae33fbf540ab6e023f6",
+    "at": "2026-12-29T21:53:51+01:00",
+    "author": "tvofi",
+    "text": "verdict: #5017 Fix review: merge d2536ff8611e9476d17f7c43b0638d6e48bc66eb\n\nbus-confirmed: local-rev-5017 (review/5017 at c069f5204053a6a1dabaa53b3faa171ce2836b8d)\nbus-model: helium",
+    "files": [
+     "VERDICT.md",
+     "evidence/head.txt",
+     "evidence/summary.txt"
+    ]
+   }
+  ]
+ },
+ {
+  "pr": 5019,
+  "head": "498072e3fcfc9e8d19e9df1251edbb148dc276b0",
+  "merge": "55c2b7f008587f1aaa78c3d5d6a771b6be79d7ca",
+  "base": "83ec0fc0a50f760e1bb51feafda0e48c3e2685d4",
+  "all_commits": 21,
+  "own": [
+   {
+    "commit": "dd577aa6cb79226b93a56a476475456a70ebafe5",
+    "at": "2026-12-29T21:01:30+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "merge: Batch P r8 (e79d5a62d716) into Unified Batch V r3"
+   },
+   {
+    "commit": "211f64dcdcde194295dc57f7bbeb786ce8b61729",
+    "at": "2026-12-29T06:57:42+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "Merge origin/handoff/r12-batch-p-r5-over-r9g (7230e29346) into Unified Batch V"
+   },
+   {
+    "commit": "d4cbc5b8f62a610fab7239a7f44921ec2e42fa54",
+    "at": "2026-12-28T22:16:47+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "test(card): expect no dead pipe to unheated zone_g2 in bare setup check (carry e1d52411)"
+   },
+   {
+    "commit": "695a6c1132a277d80e6223236a18b0ae55ef48d4",
+    "at": "2026-12-28T21:01:25+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "test(mutation): pin killed topology.py:944 CMP_BOUND site (carry-nzone-card)"
+   },
+   {
+    "commit": "f5bcf6c6d15c1e323212e55366ea381a8e7b8496",
+    "at": "2026-12-28T20:40:31+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "fix(strings): align de frost_hold label (from r12-batch-v-strings 426a32b2bf)"
+   },
+   {
+    "commit": "d8911665758ae0916885205e83eb2c689f6a84fa",
+    "at": "2026-12-28T20:40:30+00:00",
+    "author": "hpo-fixer",
+    "committer": "tvofi",
+    "subject": "docs(r12): restore pinned phrases and align partial-badge coverage wording"
+   },
+   {
+    "commit": "9ac0e30a6b0a832bc2d812f9525464cfa4e342a9",
+    "at": "2026-12-28T20:40:30+00:00",
+    "author": "hpo-fixer",
+    "committer": "tvofi",
+    "subject": "docs(r12): split prose sentences over 40 words across docs surface (#4379)"
+   },
+   {
+    "commit": "7a943d3bc087f9b82ed7b92dacb8acce63e8f8d5",
+    "at": "2026-12-28T20:40:04+00:00",
+    "author": "hpo-fixer",
+    "committer": "tvofi",
+    "subject": "docs(r12): restore reverted configuration fixes and close remaining doc drift"
+   },
+   {
+    "commit": "0d32d23663f279bae6389c362f9832ec83ce0fd1",
+    "at": "2026-12-28T20:39:24+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "Merge remote-tracking branch 'origin/handoff/r12-carry-nzone-card' into HEAD"
+   },
+   {
+    "commit": "5844936e7ddd8d9c874ad9c2d0edf5946d3ac72a",
+    "at": "2026-12-28T19:56:24+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "fix(card): restore unit-setting wording in en reasons.pump_mode strings"
+   },
+   {
+    "commit": "627b671c1ad295a22e584397fd510b0ee17b2988",
+    "at": "2026-12-28T19:02:35+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "fix(replay): close install_replay review notes 3-7"
+   },
+   {
+    "commit": "528b11f3c8e1e81bd9fa429dd91e72a82d738bb0",
+    "at": "2026-12-28T18:58:31+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "fix(r12): ship unshipped nzone and card carries (#3783, Tidy bound, unheated edges, DHW rows)"
+   },
+   {
+    "commit": "a6926d849d0f0a47aa68997e34971a7f3cf72ba6",
+    "at": "2026-12-28T18:47:26+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "fix(card): claim 26 drift states, fix da typo, JSDoc and review notes"
+   },
+   {
+    "commit": "d4e38a0b2db4fefe76a3989fa806b545d9709b31",
+    "at": "2026-12-28T18:03:00+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "text(r12): verify card strings/locales and fix deferred test comments"
+   },
+   {
+    "commit": "d6ea9fadadcdf37b094ebe553cf8f590c3857d58",
+    "at": "2026-12-28T17:05:48+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "docs(r12): align dev/test docs and gate-lock fragments with merged tree"
+   }
+  ],
+  "trace": [],
+  "verdicts": [
+   {
+    "commit": "0b7f5356da3b9052d66468bd72394bffb63d4cce",
+    "at": "2026-12-29T22:10:20+01:00",
+    "author": "tvofi",
+    "text": "verdict: #5019 Fix review: merge 498072e3fcfc9e8d19e9df1251edbb148dc276b0\n\nbus-confirmed: local-rev-5019 (review/5019 at 9d59d6add867f32193f0f281790094ec89883633)\nbus-model: helium",
+    "files": [
+     "VERDICT.md",
+     "evidence/head.txt",
+     "evidence/summary.txt"
+    ]
+   }
+  ]
+ },
+ {
+  "pr": 5016,
+  "head": "f83a840f65150640480972c3573caf4beed09d33",
+  "merge": "812c03f1a3fb0e1d1da347898a6e27a700ede567",
+  "base": "55c2b7f008587f1aaa78c3d5d6a771b6be79d7ca",
+  "all_commits": 111,
+  "own": [
+   {
+    "commit": "f83a840f65150640480972c3573caf4beed09d33",
+    "at": "2026-12-29T23:40:29+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "merge: Batch E v13 (385c07a03023) over origin/main (55c2b7f00858)"
+   },
+   {
+    "commit": "385c07a030234f3f9be08b5b4824634ec3e59c4f",
+    "at": "2026-12-29T21:23:12+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "Batch E r6 v13: cure all 6 PR #5016 failures (hot-loop calls, sysid CPU, guard_pins, features, finite_boundary, harness_headers)"
+   },
+   {
+    "commit": "9f180de820526a16fb79ed16f1da38c3695d4015",
+    "at": "2026-12-29T17:07:26+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "test(env_drift): declare #4952 Azure BLAS runner-conditional may-drift (dhw_cold_tank, start_below_band)"
+   },
+   {
+    "commit": "e8603019ebc364597b585c4d3e7fc04c2850e62b",
+    "at": "2026-12-29T16:55:46+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "Merge PR #4952 zero-sites final (2f9a9651f83d) into Batch E r6 v12"
+   },
+   {
+    "commit": "b247ab84d75ab988107cf46aa6bafb56b3ec7cbb",
+    "at": "2026-12-29T16:33:36+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "fix(batch-e): clear all entities.py & archscore gates (0 unpinned)"
+   },
+   {
+    "commit": "ffcb80a94c2d5da4f6e5b1c7be45f7c53b98939e",
+    "at": "2026-12-29T15:23:10+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "test(guard_pins): kill 29 and triage 6 equivalent Batch E r6 mutation sites (0 unpinned)"
+   },
+   {
+    "commit": "f9d908aded8e479efff896225667972d013bb1c0",
+    "at": "2026-12-29T13:15:07+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "chore(mutation): prune 2 stale pre-Batch-E valve_store pins from PR #4952 merge"
+   },
+   {
+    "commit": "5b6917b74052553fcb951f5a457bae59662d5dbb",
+    "at": "2026-12-29T13:14:37+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "test(mutation): fold 8 live killed_by pins from wt-pin-batche-v9 (read-only copy)"
+   },
+   {
+    "commit": "0dd55d4e28b60652512c1f68cfe4c58c803c365d",
+    "at": "2026-12-29T11:00:49+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "chore(closures): keep INERT dev/audit/config/bundles.json in inert_reads[entities.py]"
+   },
+   {
+    "commit": "16fddf680a9158ba506e314d3509d0c822d69222",
+    "at": "2026-12-29T10:47:03+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "chore(golden): apply Cloud Xeon AVX-512 Batch E r6 cures (config_flow fixture, dhw_cold_tank claim, drop stale start_below_band)"
+   },
+   {
+    "commit": "c487dd0e98505e88eef54a8cd1319c60051a386d",
+    "at": "2026-12-29T09:26:56+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "chore(structure): record 1 downward-improved structure budget after merging d364197732"
+   },
+   {
+    "commit": "2b5de4288a0c218e06cb9d83f352fa4588e5223f",
+    "at": "2026-12-29T09:22:50+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "Merge commit 'd3641977329086fe3d16338c57f953c9a152e9cf' into HEAD"
+   },
+   {
+    "commit": "69313d61c8b78979a57f5689be9ec9ee7c941700",
+    "at": "2026-12-29T09:22:23+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "Merge commit 'refs/tmp/pr4952-v3-cures' into HEAD"
+   },
+   {
+    "commit": "8ac42bc813324728f3da1380187540fa27e678c4",
+    "at": "2026-12-29T09:18:48+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "test(mutation): pin 21 Batch E r6 v7 sites via features_model/config_flow_steps/features_surface (ledger-only)"
+   },
+   {
+    "commit": "6255bc3510dd3b06da3c03ddb25e3d9b3c4b7399",
+    "at": "2026-12-29T07:46:45+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "test(mutation): triage 8 verified-equivalent sites on Batch E r6 v7"
+   },
+   {
+    "commit": "9491f3e68a1632a52a4be46ca3037b4e56e38f17",
+    "at": "2026-12-29T07:46:43+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "test(mutation): pin 4 more Batch E r6 v7 sites via merged guard_pins"
+   },
+   {
+    "commit": "9e0e91d7a67be9ac1a2512399bf333ba6b3ddc5b",
+    "at": "2026-12-29T07:42:07+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "test(mutation): triage 9 verified-equivalent sites on Batch E r6"
+   },
+   {
+    "commit": "6c6639f4e8a67c41a2975b38bf68ea76cddaf958",
+    "at": "2026-12-29T07:41:02+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "chore(merge): reconcile Batch E r6 over #4952 r9g (0 mypy, 0 orphans, structure budgets improved)"
+   },
+   {
+    "commit": "b19993f480028912e621c4fb24447fe2186801a0",
+    "at": "2026-12-29T07:27:31+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "Merge commit 'b1df7c66a228' into HEAD"
+   },
+   {
+    "commit": "0fe2a5bf782f9ed517c113dc04ebe54813c6a8f5",
+    "at": "2026-12-29T07:07:27+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "test(mutation): pin 8 more Batch E r6 v6b sites via guard_pins (hpo-burst 10j)"
+   },
+   {
+    "commit": "2be0622a333795639a4e920dc30c8613804bc2f8",
+    "at": "2026-12-29T07:01:59+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "test(guard_pins): tighten Batch E r6 v6 assertions (emitter_learning L716-720, dual-slab, valve_store, zone_learning)"
+   },
+   {
+    "commit": "dc8293687620dd8235310d35de1fc4d5c74c6267",
+    "at": "2026-12-29T07:01:08+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "test(mutation): pin 20 Batch E r6 v6 sites via guard_pins (hpo-burst 10j)"
+   },
+   {
+    "commit": "ba882d10a4ab44fa488f38906cc50bec405b7d55",
+    "at": "2026-12-29T06:55:30+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "fix(battery): read n-zone slab temperatures via zone_temperatures; add Batch E r6 v6 guard pins"
+   },
+   {
+    "commit": "49e9e5ffe354014e36ddb8ef09fee06e482d5288",
+    "at": "2026-12-29T06:44:58+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "test(mutation): pin 56 Batch E r6 v5 sites via guard_pins (hpo-burst 8j)"
+   },
+   {
+    "commit": "91fd4813ad65e15098d31fd9817fdcb39eb1ec37",
+    "at": "2026-12-29T06:35:16+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "test(guard_pins): combine Batch E r6 v5-a + v5-b fast guard pins (138 targeted sites)"
+   },
+   {
+    "commit": "d7fb2c16fd3ed49c57681703124b83f5d22a731c",
+    "at": "2026-12-29T06:14:05+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "test(mutation): pin Batch E r6 residuals via features_inputs (8 files, hpo-burst 14j)"
+   },
+   {
+    "commit": "bb4c8372d00245b2e47bdbd471cc3e2c1e6efcd6",
+    "at": "2026-12-29T05:52:17+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "test(mutation): pin Batch E r6 valve+tail sites via guard_pins v4 (47 files, hpo-burst 14j)"
+   },
+   {
+    "commit": "8c4a79ac1650a50a8e2e0195008e901a68f0f22a",
+    "at": "2026-12-29T05:40:28+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "Merge Batch E r6 valve pins (8b80caaef2) and tail pins (ff79a762c0)"
+   },
+   {
+    "commit": "8b80caaef2e32231a086cf65d74d8ca14028677e",
+    "at": "2026-12-29T05:39:06+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "test(guard_pins): add _r12_batch_e_valve_pins covering valve_store.py sites on Batch E r6"
+   },
+   {
+    "commit": "ff79a762c03d60f52e6261e5cc3642565db38950",
+    "at": "2026-12-29T05:35:42+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "test(guard_pins): add surgical _r12_batch_e_tail_pins for Batch E tail survivors"
+   },
+   {
+    "commit": "1312449d2a4432d418407abda4cc31f0315dc3da",
+    "at": "2026-12-29T05:32:04+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "test(mutation): pin Batch E r6 remaining sites via fastpins-v3 (60 files, hpo-burst 14j)"
+   },
+   {
+    "commit": "1a8be4e34a5a0a21558db905cd7dc7ef34fa39f2",
+    "at": "2026-12-29T05:17:49+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "merge: combine Batch E Tighten C + Tighten D pins onto d30830261b36"
+   },
+   {
+    "commit": "92da11ded3a3918add48fcf73197115b5a4fbb39",
+    "at": "2026-12-29T05:16:53+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "test(mutation): tighten Batch E r6 final emitter survivors (v3-d)"
+   },
+   {
+    "commit": "1312edf0cf800c7554592e4fb441f391eefeaa49",
+    "at": "2026-12-29T05:12:16+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "test(guard_pins): add surgical _r12_batch_e_tighten_c_pins for Batch E v3"
+   },
+   {
+    "commit": "d30830261b36efdabe6339cd2dfd4876b0ac2d69",
+    "at": "2026-12-29T05:07:25+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "test(mutation): pin Batch E r6 survivors via tightened fastpins-v2 (205 files, hpo-burst 14j)"
+   },
+   {
+    "commit": "f8ccbc766629ec138e59485d71620c11bce66b52",
+    "at": "2026-12-29T04:47:35+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "merge: combine Batch E Tighten A + Tighten B + Thermal pins"
+   },
+   {
+    "commit": "f067d577f3ac0d4d24c1761ab62626cb663b0d93",
+    "at": "2026-12-29T04:46:21+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "test(guard_pins): add fast _r12_batch_e_thermal_pins for ThermalLearning"
+   },
+   {
+    "commit": "021c220bc91e3a395c4595f0f693cd18b0cb6d54",
+    "at": "2026-12-29T04:43:21+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "test(mutation): tighten Batch E r6 emitter_learning and emitters guard pins"
+   },
+   {
+    "commit": "c5d62a20be687b11708eed36a18d63a0ffbbd799",
+    "at": "2026-12-29T04:39:23+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "test(guard_pins): add _r12_batch_e_tighten_b_pins for Batch E Tighten-B survivors"
+   },
+   {
+    "commit": "80937613822e2c61a0b45a404b9349014ba4e680",
+    "at": "2026-12-29T04:31:05+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "test(mutation): pin Batch E r6 own killed sites via fast guard_pins (hpo-burst 14j)"
+   },
+   {
+    "commit": "b4cdcc5909ea0c48b45e276f387f191f135a101e",
+    "at": "2026-12-29T03:21:57+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "test(battery): pin all 3 delta mutation sites for zone_table slab fix"
+   },
+   {
+    "commit": "4470b3066ec0d1661df2f9ac5df4e6634ef616ea",
+    "at": "2026-12-29T02:56:06+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "test(guard_pins): add fast behavioral _r12_batch_e_pins for Batch E modules"
+   },
+   {
+    "commit": "14f68948535d4e3b8e15cac584b3d2d9be2bd443",
+    "at": "2026-12-29T02:56:06+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "fix(battery): read zone_table slabs when nzone_active"
+   },
+   {
+    "commit": "fcaac374dd60a1689f30291e205892040079f571",
+    "at": "2026-12-29T00:30:04+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "fix(tests): update _zr_flow to learners_of and set dhw_everyday_max_c in _af_coord"
+   },
+   {
+    "commit": "4a1ec171a321603654e410da41cd2d771e046599",
+    "at": "2026-12-28T19:37:12+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "fix(batch-e-r4): classify emitters.py in closures.json and restore R11-OWNER-FROST-HOLD span"
+   },
+   {
+    "commit": "e841f89ce59613dc5807842ea2815bc0ffca03f2",
+    "at": "2026-12-28T18:44:37+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "fix(batch-e-r3): explicit mypy re-exports in emitters.py and classify emitter_learning.py in closures.json"
+   },
+   {
+    "commit": "a4d2fb1150270dec3012916eaf96f7aae7bd51cf",
+    "at": "2026-12-28T17:54:34+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "fix(batch-e-r3): resolve mypy strict errors and prune 93 stale mutation ledger pins"
+   },
+   {
+    "commit": "6c181341d6241f7b860a320dc2dbe6640c96b8ae",
+    "at": "2026-12-28T17:50:28+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "fix(batch-e-r3): wire two-zone batch emitter_factor, fix features_cycle, and harden review notes"
+   },
+   {
+    "commit": "91c8fde7c7e2bdc24a0de458df1c52c6e6438e30",
+    "at": "2026-12-28T17:22:44+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "Merge remote-tracking branch 'origin/main' into handoff/r12-batch-e-r3"
+   },
+   {
+    "commit": "91edbd6e72a926e785ec810fee42de9f18f45d11",
+    "at": "2026-12-28T16:42:33+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "chore(batch-e): record 6 improved structure budgets"
+   },
+   {
+    "commit": "d3edda789e3a69dbb928fd5c599a0b5ee700c525",
+    "at": "2026-12-28T16:40:19+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "fix(batch-e): resolve structure breaches, guard pin, and P3 merge drops"
+   },
+   {
+    "commit": "136e6a24242766f1474cf1b8df830b29f9d8ec7b",
+    "at": "2026-12-28T10:44:05+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "fix(batch-e): align raised_floor, _settlement_schedule, carry, store ordering, and seam_map"
+   },
+   {
+    "commit": "034e165bc51b4dafdc4ef4a35e96e157e30106c3",
+    "at": "2026-12-28T10:36:30+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "fix(batch-e): drop relocated emitter_evidence import from coordinator.py"
+   },
+   {
+    "commit": "d2fe9b08c653d3bbc12455f48b56b5d452a4fc79",
+    "at": "2026-12-28T10:36:22+00:00",
+    "author": "hpo-fixer",
+    "committer": "tvofi",
+    "subject": "R12-OWNER-EMITTER-P3 (revise r2): fix all 6 review blockers"
+   },
+   {
+    "commit": "d18153d74195bd7b0dcd07362767b2ab85afdd88",
+    "at": "2026-12-28T10:36:20+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "R12-OWNER-EMITTER-P3: resolve merge seams, relocate emitter_evidence_p1, tighten structure and tests"
+   },
+   {
+    "commit": "2d79a4f64ed82c6ce48d832a632451b1b17cc6e3",
+    "at": "2026-12-28T10:36:07+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "R12-OWNER-EMITTER-P3 (part 4): valve_sample_owner and in-memory curve shift"
+   },
+   {
+    "commit": "975917cacc50bc48f5c15affdf07c4441e4a2ec7",
+    "at": "2026-12-28T10:35:55+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "R12-OWNER-EMITTER-P3 (part 3): per-zone emitter learner, Ruling A removed"
+   },
+   {
+    "commit": "19163107c8651d65e3ca6306e654a7c793e3168b",
+    "at": "2026-12-28T10:35:31+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "Merge remote-tracking branch 'origin/handoff/r12-owner-emitter-p2-r7' into HEAD"
+   },
+   {
+    "commit": "815c83314616415a81ebc66ae6784f762fd973f8",
+    "at": "2026-12-28T10:32:46+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "Merge remote-tracking branch 'origin/handoff/r12-pr4966-r5-pinned' into HEAD"
+   },
+   {
+    "commit": "5e4929690902dad852187a9f84f5a5635a5de0ed",
+    "at": "2026-12-28T05:41:02+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "Merge remote-tracking branch 'origin/main' into HEAD"
+   },
+   {
+    "commit": "cb438d6c1c0625baa0d2a5356212d509b7445550",
+    "at": "2026-12-28T01:08:41+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "Merge origin/main (555db4e38bb4, #4968) into R12-OWNER-EMITTER-P2"
+   },
+   {
+    "commit": "5b634c6969fd3464dcef898b468c7cea5ce564f6",
+    "at": "2026-12-28T00:47:05+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "Move slab-field filtering into emitters.py to clear coord_footprint"
+   },
+   {
+    "commit": "9f71050e2441a4a3e6a6ecedb81f49a1e15201d6",
+    "at": "2026-12-27T21:24:11+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "Merge origin/main (0e3e1740ef6) into R12-OWNER-EMITTER-P2"
+   },
+   {
+    "commit": "018d0628c6ea42c2c618acacbf9437c452e48c25",
+    "at": "2026-12-26T15:27:56+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Merge remote-tracking branch 'origin/main' into HEAD"
+   },
+   {
+    "commit": "386c3ec5214c82e0a0814e1e0300da3c7a6a8adc",
+    "at": "2026-12-26T15:05:22+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Match setup overview outlet label check to unified valve_outlet_temp_entity label"
+   },
+   {
+    "commit": "a45b14ebff0fb6268ada8ac521e7bc5d81204349",
+    "at": "2026-12-26T14:51:38+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Align valve_outlet_temp_entity label on the valve section with the existing card/wood label across all languages"
+   },
+   {
+    "commit": "0173e9550fb4362b79738cf171cae8ed6cf85cdd",
+    "at": "2026-12-26T14:24:27+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Allow topology._advisor_temps in slab-read check and drop obsolete c_buf pin"
+   },
+   {
+    "commit": "a392122eeca95c6124d73b90f0850c44bd172678",
+    "at": "2026-12-26T13:55:05+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Fix archscore, typing, structure, and _store_admitted merge regressions"
+   },
+   {
+    "commit": "42b3c52f0da80ce78433b8ca877fbfaf4efc34ad",
+    "at": "2026-12-26T13:27:27+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Merge remote-tracking branch 'origin/main' into HEAD"
+   },
+   {
+    "commit": "c0abf84e671f00a1f700c9961bec5cbcfe4def76",
+    "at": "2026-12-26T11:24:28+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Merge part 1's handoff: a flow is written only on two zones"
+   },
+   {
+    "commit": "127c2f3489aad056d32aa68ca08c02c10a27743f",
+    "at": "2026-12-26T11:18:54+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Structure: class_excess_loc and module_excess_loc fall"
+   },
+   {
+    "commit": "e6c5814276f4c4cf5da3c9eedc8b3638f380d2ec",
+    "at": "2026-12-26T11:18:15+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Two floors of one emitter kind keep today's plan until each floor's strength is learned"
+   },
+   {
+    "commit": "7b5f0f6a985962c55cb77abaeedc41a4a37d85ff",
+    "at": "2026-12-26T10:40:11+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Coverage: the direct slab and the fans' entities have their lines"
+   },
+   {
+    "commit": "f93ae685ff96b3c92d5a18d02619a3bcecbcf7be",
+    "at": "2026-12-26T10:37:39+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Evidence: every combination learns, each circuit from the water it gets"
+   },
+   {
+    "commit": "6d993b1f94804a20e433582f81dd7a46a57818f4",
+    "at": "2026-12-26T10:19:32+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Supported installs: the fan entity's gates are no install axis"
+   },
+   {
+    "commit": "6f5c3ba753529eaaea398a0fff73d275aee18cf6",
+    "at": "2026-12-26T10:06:33+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Structure: class_excess_loc and module_excess_loc fall"
+   },
+   {
+    "commit": "f6a01aa8dd4d57abc230b2c028970a719c3cfa82",
+    "at": "2026-12-26T10:00:50+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Ledger: the rows whose lines this part rewrote are gone"
+   },
+   {
+    "commit": "ef7793f59f17a6511d97b137966204d4ba1c6c4a",
+    "at": "2026-12-26T09:58:51+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Pins: the two-zone delivery's cases are a two-zone house"
+   },
+   {
+    "commit": "cdb50aa6d8debf02eb26940b564925f4196b3921",
+    "at": "2026-12-26T09:54:39+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "The curve's solver holds where no water moves; the slab harness reads the circuits as they are"
+   },
+   {
+    "commit": "597cf96f6ae68c95c5a466aa603c394e7bf6d48c",
+    "at": "2026-12-26T09:51:54+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Cost: loops that step the model themselves take the house once too"
+   },
+   {
+    "commit": "b85a16d100464039abb921154cfdd564c3b87a3e",
+    "at": "2026-12-26T09:36:49+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Setup drawing: the layout around the valve feeds the floor with floor heating"
+   },
+   {
+    "commit": "c92f6cb01c4378e37f00c2e3da6879cb975f8112",
+    "at": "2026-12-26T09:25:09+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Cost: a trajectory reads the house's constants once"
+   },
+   {
+    "commit": "5ee20881ada78a1b06d3e775efd427781e7ff0ba",
+    "at": "2026-12-26T09:05:55+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Merge the emitters' kinds and laws with the readers of stored heat"
+   },
+   {
+    "commit": "16424682c93cea1b0bcf33bcd587abf287bf2799",
+    "at": "2026-12-26T08:51:20+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "README and claims: the unknown emitter kind has its row"
+   },
+   {
+    "commit": "db81ff9f7a8184e829322dbf8b8e9eff3bee59cb",
+    "at": "2026-12-26T08:41:54+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Tests: the slab view is a listed producer"
+   },
+   {
+    "commit": "7aabe89a6466d5f2671436518cf292ea075046a5",
+    "at": "2026-12-26T08:00:37+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Comments: one sentence at a time"
+   },
+   {
+    "commit": "024c4c324249ed667a706f116a7721f5784bb933",
+    "at": "2026-12-26T07:59:17+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Structure: class_excess_loc, max_class_loc and module_excess_loc stand below the recorded figures"
+   },
+   {
+    "commit": "02f1e5651d9bee8a418951b47fb4062bba4c9a2a",
+    "at": "2026-12-26T07:57:33+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "The slab view as one resolved producer; the census follows the evidence's carry"
+   },
+   {
+    "commit": "95f1702e9b69354a07637d60e6f2df88343fa673",
+    "at": "2026-12-26T07:51:44+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Plan: a bent radiator's store is held hotter for the same minimum"
+   },
+   {
+    "commit": "4e4a45a829f4055bad5fc0ad191ecc45b829295a",
+    "at": "2026-12-26T07:50:21+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Documents, ledger and role census follow the listed emitters"
+   },
+   {
+    "commit": "d90d1bfa6c96c38d28e7be135e9741b9ef1ebc73",
+    "at": "2026-12-26T07:49:14+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Structure: class_excess_loc, max_class_loc and module_excess_loc fall"
+   },
+   {
+    "commit": "6af5c001270573e91b009b8add5e34b367457a60",
+    "at": "2026-12-26T07:48:49+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Quick setup: a changed emitter answer takes the place of the list it contradicts"
+   },
+   {
+    "commit": "4bce5dc522f51435ed0e486351dc29315b0564cc",
+    "at": "2026-12-26T07:45:53+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Comments split at their sentences; the seam of the readings' flags"
+   },
+   {
+    "commit": "5bcc622e13b716c61024521a792cc15fe095d49e",
+    "at": "2026-12-26T07:40:48+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Closures: the model reads presets.py in three more scripts"
+   },
+   {
+    "commit": "9c5f5e2ef66299a1c8d595f97b8cbb71b8312be6",
+    "at": "2026-12-26T07:38:51+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Emitters: the new signatures are typed"
+   },
+   {
+    "commit": "a0d54e3891072c47c4934564d7bdb9e996286398",
+    "at": "2026-12-26T07:36:01+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Emitters: the law's helpers sit with their owner"
+   },
+   {
+    "commit": "4f092cd1668b593f64c081f0e5baece867c2c129",
+    "at": "2026-12-26T07:26:35+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Setup and cycle: listed emitters are drawn, named and read"
+   },
+   {
+    "commit": "5c75561177ffb56a36211a8005ebc88621832903",
+    "at": "2026-12-26T07:20:07+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Forms: each floor's kinds of emitter, their sizes and its fan's entity"
+   },
+   {
+    "commit": "1f8147b5b10e83d6532b777178d6197d604aa79b",
+    "at": "2026-12-26T07:16:35+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Ledger: the rows whose lines this part rewrote are gone"
+   },
+   {
+    "commit": "b8d081a5e6e21dc3c6206ed3a0fd36c68a6137af",
+    "at": "2026-12-26T07:15:58+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Emitters: a zone has a list of kinds, each on its own law"
+   },
+   {
+    "commit": "ec8fd61e58804a887368ccd47cfd6cb080c944bc",
+    "at": "2026-12-26T07:15:58+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Tests: the kept slab named by its key"
+   },
+   {
+    "commit": "67e2305f58e57ce75b0fbb452fa85853b3404eb7",
+    "at": "2026-12-26T07:11:15+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "The upper slab's sensor in the rosters, the README and every language"
+   },
+   {
+    "commit": "eddb86c835bfc09c030a812383bdb1dd196c0ec9",
+    "at": "2026-12-26T07:08:39+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Tests: a massless slab, past the class's own floor"
+   },
+   {
+    "commit": "9c99d93f94f763f17a59af9c8b7a3ed042c4d123",
+    "at": "2026-12-26T07:08:23+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "The structure budgets hold: one walk over the settlement's tracks, no import cycle"
+   },
+   {
+    "commit": "b58872ceafb1c2c1d43b87d3b870f200474ffbe1",
+    "at": "2026-12-26T07:06:18+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Typing of the slab readers"
+   },
+   {
+    "commit": "93c605da0c5caca38963eda3704c863c8f9d0d63",
+    "at": "2026-12-26T07:04:55+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Both slabs are carried, kept, seeded, fitted and shown"
+   },
+   {
+    "commit": "1493711932055c303ef1d8dc3fe6d73077ce3af7",
+    "at": "2026-12-26T06:57:10+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "The planner counts each floor's own slab"
+   },
+   {
+    "commit": "99be6e358516340a56e373136c4f88dcef00ebd7",
+    "at": "2026-12-26T06:49:49+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Join on part 1's handoff"
+   },
+   {
+    "commit": "fda7bb4a17e80fcdd731a9aef246301e19bd7f71",
+    "at": "2026-12-26T06:41:09+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "WIP join on part 1's handoff"
+   }
+  ],
+  "trace": [],
+  "verdicts": [
+   {
+    "commit": "a9ff64c296a2331f86f6ec72036eda75c6a3375a",
+    "at": "2026-12-30T00:56:05+01:00",
+    "author": "tvofi",
+    "text": "verdict: #5016 Fix review: merge f83a840f65150640480972c3573caf4beed09d33\n\nbus-confirmed: local-rev-5016 (review/5016 at 47529b0baab243c920eaaf12b76a12fd033781ef)\nbus-model: helium",
+    "files": [
+     "VERDICT.md",
+     "evidence/head.txt",
+     "evidence/summary.txt"
+    ]
+   }
+  ]
+ },
+ {
+  "pr": 5021,
+  "head": "0fc2ec3d8475d4876b493e2c7f18c3ec66631d1e",
+  "merge": "36b9541907fbaf95b180141e2d236317858229a0",
+  "base": "386216eff3fc89c395f405f22e249e3024733d0b",
+  "all_commits": 32,
+  "own": [
+   {
+    "commit": "0fc2ec3d8475d4876b493e2c7f18c3ec66631d1e",
+    "at": "2026-12-30T00:09:45+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "chore(slow-device): restore v11.3.4 topology/valve_store mutation ledger pins (0 added unpinned)"
+   },
+   {
+    "commit": "b575a732e9f75fb54669efde263593cb4f7cec14",
+    "at": "2026-12-30T00:07:09+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "merge(slow-device): integrate v11.3.4 (386216eff3fc) and apply Neon review fixes"
+   },
+   {
+    "commit": "7c6e1bd40ed26436f7851d9ce5bfaa6e2fcce93c",
+    "at": "2026-12-30T00:02:35+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "merge: integrate origin/main (812c03f1a3, PR #5016 Batch E v13) into Slow-Device r2"
+   },
+   {
+    "commit": "74e036bf3c837b5d858f10bc2fd967cc2ba37402",
+    "at": "2026-12-29T23:53:42+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "chore(slow-device+batch-e): align coordinator, record 3 improved budgets (class_excess_loc 14785->14771, max_class_loc 5479->5460, module_excess_loc 17980->17975), pin final 3 delta sites"
+   },
+   {
+    "commit": "8c57dae54215b3ed362042cb3b5edaa03b01d997",
+    "at": "2026-12-29T23:45:02+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "merge: integrate Batch E v13 (385c07a03023) into Slow-Device r2 (971983c660)"
+   },
+   {
+    "commit": "971983c66053fac7ee73659bfb7c39dcb4d0d5c3",
+    "at": "2026-12-29T23:40:53+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "fix(slow-device): propagate rerun reason from SolvePipeline.run_solve without finally-return"
+   },
+   {
+    "commit": "3eca1b9efbec741a6b71c99fd4456acccd417cb4",
+    "at": "2026-12-29T22:43:53+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "fix(slow-device): update D6 C77 for const.MIN_RUNNING_DRAW_KW and patch HeatPumpOptimizer in worker_deadlines"
+   },
+   {
+    "commit": "7f8f9ae5066d48a9897243a73e80893771fea432",
+    "at": "2026-12-29T21:26:49+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "merge: integrate origin/main (55c2b7f00858) into Slow-Device zero-sites"
+   },
+   {
+    "commit": "3f7cb3af11f0f920ca19fee0b96a9f48955e1e99",
+    "at": "2026-12-29T21:21:27+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "chore(slow-device): pin final 5 mutants and triage 2 redundant SHORTFALL_K guards (0 added unpinned)"
+   },
+   {
+    "commit": "7e471a863abdefd2a56fa1fefc4282546434e272",
+    "at": "2026-12-29T21:18:36+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "test(slow-device): add _r12_slow_device_last8_pins() for work:269 and dhw_charges:764"
+   },
+   {
+    "commit": "074032546a395c0af4911d81196cea32a482d93e",
+    "at": "2026-12-29T21:15:13+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "chore(slow-device): pin killed exact4 mutants via guard_pins.py on CT 121"
+   },
+   {
+    "commit": "6e79357ad676d88564d30f54174537ce40eee828",
+    "at": "2026-12-29T21:12:15+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "test(slow-device): add _r12_slow_device_exact4_pins() for exact ask=5.0, room==trial, left==short+1e-3"
+   },
+   {
+    "commit": "04fe03bcf8417b9b9f15476eb5d0cdacbc827f80",
+    "at": "2026-12-29T21:07:36+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "test(slow-device): add _r12_slow_device_last12_pins() for final 12 sites"
+   },
+   {
+    "commit": "60f84fc02a990a5b50d6c1d19a8b424dd85470f5",
+    "at": "2026-12-29T21:06:22+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "chore(slow-device): pin killed last-17 mutants via guard_pins.py on CT 121"
+   },
+   {
+    "commit": "97288c5bd6aa267cd314443c99213689540f3dad",
+    "at": "2026-12-29T21:02:49+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "test(slow-device): add _r12_slow_device_last17_pins() targeting final 17 sites"
+   },
+   {
+    "commit": "5c7e578ef52293624243d9e100c04245fe3f552e",
+    "at": "2026-12-29T20:56:27+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "chore(slow-device): pin killed zero-pass mutants via guard_pins.py on CT 121"
+   },
+   {
+    "commit": "4913bf37f9c98266cc03b0fbad53cae77f0877c2",
+    "at": "2026-12-29T20:51:42+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "test(slow-device): add _r12_slow_device_zero_pins() for final 22 boundary sites"
+   },
+   {
+    "commit": "935ccb255d21b4b791e83d872427d22480910f7e",
+    "at": "2026-12-29T20:48:56+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "chore(slow-device): pin killed final mutants via guard_pins.py on CT 121"
+   },
+   {
+    "commit": "16755d74fd13b605d9bf81896c80026434f6aa48",
+    "at": "2026-12-29T20:43:48+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "test(slow-device): add _r12_slow_device_final_pins() for final 33 boundary sites"
+   },
+   {
+    "commit": "2f6cfbc81d9104c60cc188e7d3efc827dfde55b8",
+    "at": "2026-12-29T20:40:19+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "chore(slow-device): pin killed tight mutants via guard_pins.py on CT 121"
+   },
+   {
+    "commit": "3fba71e6b99d35ee21ebb92b9e23bc63ef068063",
+    "at": "2026-12-29T20:27:31+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "test(slow-device): add _r12_slow_device_tight_pins() for remaining work/boost/solve_gate/solve_pipeline bounds"
+   },
+   {
+    "commit": "2d464cae345944b5dfbc79e1d7ef21fe1946be88",
+    "at": "2026-12-29T20:26:29+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "test(slow-device): add _r12_slow_device_tight_pins() for remaining work/boost/solve_gate/solve_pipeline bounds"
+   },
+   {
+    "commit": "6a81f1eb0abfdeb13201858f6ab70d3e337c3227",
+    "at": "2026-12-29T20:24:50+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "chore(slow-device): pin killed mutants via guard_pins.py on CT 121"
+   },
+   {
+    "commit": "6af20e24eab0a875b5a99b040088fbc63bc1d324",
+    "at": "2026-12-29T19:49:04+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "test(slow-device): add _r12_slow_device_pins() covering work, issues, boost, worker_pipe, solve_gate, dhw_charges, solve_pipeline"
+   },
+   {
+    "commit": "430ce1cddf54b7f6c58af24cee17eaf0b75f3440",
+    "at": "2026-12-29T19:44:23+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "chore(slow-device): harvest 24 killed_by pins from pass 2 (features_model, features_actuation)"
+   },
+   {
+    "commit": "308129af8f51e2f3804af4cb63a8a01a567dc3f8",
+    "at": "2026-12-29T18:17:50+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "fix(slow-device): add work/solve_time_ms fields to _SpResult and record work.py Linux closures"
+   },
+   {
+    "commit": "7a05d92998b5881e45bf09da4f02bf3341f4c967",
+    "at": "2026-12-29T15:21:54+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "fix(slow-device): move ._learned onto _oy_run() result at features_model.py:12832"
+   },
+   {
+    "commit": "0d801f699927ce8e4e6c48cb2f4df330dea0e7ec",
+    "at": "2026-12-29T15:13:54+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "fix(slow-device): pass cap=5 by keyword to _Descents in features_model.py:8291"
+   },
+   {
+    "commit": "503fab534bdaa337eaddc4c062f84d6242e5fbf6",
+    "at": "2026-12-29T09:27:00+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "fix(slow-device): move 2 EOF sections to model/surface seams and fix one_store/repair_caps restack bugs"
+   },
+   {
+    "commit": "eeca560f93083f5bf8c3973c7832e80784bf7dd8",
+    "at": "2026-12-29T09:14:36+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "fix(slow-device): import MIN_RUNNING_DRAW_KW directly from const for strict mypy"
+   },
+   {
+    "commit": "9f8c129bae7ea586570b6a8d4e88f5f476eca77e",
+    "at": "2026-12-29T08:07:50+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "feat(slow-device): restack R12-OWNER-SLOW-DEVICE-FALLBACK onto green #4962 r7 (6a3307b06d20)"
+   }
+  ],
+  "trace": [],
+  "verdicts": [
+   {
+    "commit": "53e3ac6e8a53f9aca05e8991ccc45f51b22db4e5",
+    "at": "2026-12-30T01:16:23+01:00",
+    "author": "tvofi",
+    "text": "verdict: #5021 Fix review: merge 0fc2ec3d8475d4876b493e2c7f18c3ec66631d1e\n\nbus-confirmed: local-rev-5021 (review/5021 at 0d723a0615287af6d0ed955469f74f29947f32b3)\nbus-model: helium",
+    "files": [
+     "VERDICT.md",
+     "evidence/head.txt",
+     "evidence/summary.txt"
+    ]
+   }
+  ]
+ },
+ {
+  "pr": 5023,
+  "head": "11e7e20668127c0a5a86ef028c3f083fa6cced11",
+  "merge": "2ac50c3b08bd79e181e8e53e4b1c2d8fc2cfd205",
+  "base": "8d240c4ff5c87bc081c500a0b38f7e3dc24696e3",
+  "all_commits": 127,
+  "own": [
+   {
+    "commit": "11e7e20668127c0a5a86ef028c3f083fa6cced11",
+    "at": "2026-12-30T05:28:48+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "Merge remote-tracking branch 'origin/main' into HEAD"
+   },
+   {
+    "commit": "f8f33d5cb312ee201cfdcf0a8997099a0eef21f4",
+    "at": "2026-12-30T05:22:50+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "Merge PR #5024 r2 (f328710665f6) into Batch Q-AG r9 and clear all shard failures"
+   },
+   {
+    "commit": "9d1d0888f4f7989187c3acc3081b9c6886ae835d",
+    "at": "2026-12-30T02:27:16+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "fix(batch-qag): fix in_house slab reader, features_surface, features_inputs, config_flow_steps, doc label, and config_flow golden claim"
+   },
+   {
+    "commit": "c5885010fb70d23699b293c5aa7f5d9c5254b5a7",
+    "at": "2026-12-30T01:05:32+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "Merge origin/main v11.3.5 (84f71d783df4) into Batch Q-AG r9 + fix setup_history warning & zone_rows"
+   },
+   {
+    "commit": "5a659a5f52470d0f9ab2e9016b57936c0607de74",
+    "at": "2026-12-30T00:52:02+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "merge: origin/main (36b9541907, v11.3.4 + #5021 Slow-Device) into Batch Q-AG r9"
+   },
+   {
+    "commit": "434d921a2b47e2065627ce65a1d7d3e7db4e4924",
+    "at": "2026-12-30T00:18:22+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "merge: Batch E v13 over origin/main (f83a840f6515) into Batch Q-AG r9"
+   },
+   {
+    "commit": "17a120eb2297736badae7efe1bb3840a9a638ce0",
+    "at": "2026-12-29T23:14:21+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "Merge Batch E v13 (385c07a03023) into Batch Q-AG r8 (over origin/main 55c2b7f0)"
+   },
+   {
+    "commit": "ecc82b3dc403569ead1059fd1fc030a777493014",
+    "at": "2026-12-29T22:43:35+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "merge: origin/main (55c2b7f00858) into Batch Q-AG r8 pre-v11.3.4"
+   },
+   {
+    "commit": "35ebfb457553323cf293641e57253f52f7c5a31b",
+    "at": "2026-12-29T19:34:06+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "test(qag7): replace removed fully_metered calls in features.py and align D6 C68 with single-owner _sane_fuel"
+   },
+   {
+    "commit": "557ad9381dbc7a0bf69804b6aa18ffda4842a5e4",
+    "at": "2026-12-29T18:37:30+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "test(features): pass pump_kw=_sd to single_valve_rates and alias _w2t_share_vec to wood_share"
+   },
+   {
+    "commit": "ec989276a488af6c6eea9487a2ad2d69fa01cc82",
+    "at": "2026-12-29T17:37:13+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "test(qag7): align entities.py barriers and ci_budgets.json script_runs_per_push (76 -> 78)"
+   },
+   {
+    "commit": "d55fe19c9a8ca73c15feb725e75e0a80a0a9d364",
+    "at": "2026-12-29T16:16:18+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "test(mutation): pin final 3 sites (valve_store:1003,:1010, wood_fuel:535) and triage setup_history:64 -- 0 added unpinned"
+   },
+   {
+    "commit": "69b9d55405b9fb109380700a1af22dcc15128758",
+    "at": "2026-12-29T16:12:22+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "test(mutation): pin 11 remaining sites via _qag7_last16_pins and triage valve_store:990,:1005"
+   },
+   {
+    "commit": "4f935c1a2bfcb429a99c43b726b29b25cc0185ae",
+    "at": "2026-12-29T16:04:19+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "test(mutation,entities): pin setup_check:148 & setup_history:105, tighten HOTFIX-STARTUP-TRACKED null control"
+   },
+   {
+    "commit": "6cd6d35ad6f4fc3681795a4f2a70901c56c91298",
+    "at": "2026-12-29T16:00:37+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "test(mutation): triage setup_check.py:172 and :534 as strict equivalents"
+   },
+   {
+    "commit": "48f21ca77c47182dfdac6941d491a3e1837a6456",
+    "at": "2026-12-29T15:59:47+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "fix(entities): resolve remaining 7 entities.py checks (pragmas 9->8, menu order, de label, residual reads, background task, label walk)"
+   },
+   {
+    "commit": "17606488a6632b89f50e6e668ae4d2b960bb1c2e",
+    "at": "2026-12-29T15:56:42+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "test(entities): disposition setup_history state_age and dhw_window_in_force reads"
+   },
+   {
+    "commit": "e65085691d32fc35b3ab5a5f4d92372a762992d2",
+    "at": "2026-12-29T15:56:12+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "test(mutation): pin 27 newly killed setup_check/setup_history/setup_page sites via _qag7_zero5_pins"
+   },
+   {
+    "commit": "8c0d3f075796e081b7bf6000680da11dc9059a1a",
+    "at": "2026-12-29T15:38:02+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "test(mutation): pin newly killed setup_check/setup_history sites via _qag7_zero4_pins"
+   },
+   {
+    "commit": "9062f5a942d7296ee66a7da7c9350a099a401602",
+    "at": "2026-12-29T15:27:46+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "test(setup_check): add _qag7_zero4_pins for remaining setup_check/setup_history bounds"
+   },
+   {
+    "commit": "a0f5b3df54235e32cfc37e4d91fc34a5126139b1",
+    "at": "2026-12-29T15:24:52+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "test(mutation): pin newly killed setup_check/setup_history sites via tests/setup_check.py"
+   },
+   {
+    "commit": "ea2643925f251ece1c887d687613f3d52e11a41b",
+    "at": "2026-12-29T15:10:32+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "test(setup_check): move _qag7_zero2_pins into recorded closure driver tests/setup_check.py"
+   },
+   {
+    "commit": "16e6491a9e1cfba73e67e5c405f783111ee2935f",
+    "at": "2026-12-29T15:06:13+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "test(guard_pins): add _qag7_zero2_pins for remaining Batch Q-AG r7 boundaries"
+   },
+   {
+    "commit": "24800f38896b063ac8b193c6b7aadfd367e96956",
+    "at": "2026-12-29T15:03:36+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "test(mutation): pin newly killed Batch Q-AG r7 sites via guard_pins"
+   },
+   {
+    "commit": "c6ebfe97f2410853cd32857a87cd1bf714498558",
+    "at": "2026-12-29T15:00:33+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "test(guard_pins): add _qag7_zero_pins and triage 2 trailing return None equivalents"
+   },
+   {
+    "commit": "bfb6f9d6ae943a26ab722d89bd3f1ca653da66dd",
+    "at": "2026-12-29T14:58:37+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "test(mutation): pin newly killed Batch Q-AG r7 setup_check/setup_history sites"
+   },
+   {
+    "commit": "49e4bdd63ff64a7e0d94fa896f706adf600bb2e9",
+    "at": "2026-12-29T14:41:17+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "test(setup_check): add boundary/guard pins and triage 4 TYPE_CHECKING equivalents for Batch Q-AG r7"
+   },
+   {
+    "commit": "7246df3c9a46298629cbe804dafca4841aa2d97f",
+    "at": "2026-12-29T14:36:30+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "test(mutation): pin killed Batch Q-AG r7 sites (assistant, setup_check, config_flow_steps, debug_collect, features_surface)"
+   },
+   {
+    "commit": "f64e4224ff40596c972e4a42d620700d3693563e",
+    "at": "2026-12-29T13:35:41+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "fix(typing): resolve 6 no-any-return errors in setup_check, setup_history, and setup_page"
+   },
+   {
+    "commit": "ad03fb6f6a90daee4b20ed410ca6766401202745",
+    "at": "2026-12-29T12:57:07+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "test(mutation): pin Batch Q-AG r6 own sites (103 files, CT121 5j)"
+   },
+   {
+    "commit": "2179f8a75488506e58825178808dd85c8ed31da2",
+    "at": "2026-12-29T08:40:56+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "fix(q-ag-r6): update away._solve_fields and zs._zone_fields calls in guard_pins; drop stale _setback_target pin"
+   },
+   {
+    "commit": "0e053a14a9c381a5320fed338c03a70d9ad0ef6f",
+    "at": "2026-12-29T08:10:27+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "fix(q-ag-r6): restore away setback fallback, excuse setup_history notices, align _zone_places slab test"
+   },
+   {
+    "commit": "9b535f575a9d6b1eb3b3d20dd1af5e4a50a835b0",
+    "at": "2026-12-29T07:33:58+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "chore(q-ag-r6): prune 9 stale harvested pins, extract _configured_ids, fold HeatEnergyMeter sig (-1 CC, -2 class LOC)"
+   },
+   {
+    "commit": "3ae3c4d806b376c7ee0840c1cc983680f732bcf9",
+    "at": "2026-12-29T07:29:57+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "fix(typing,ledger): restore P5 HeatEnergyMeter/slab_seed/away signatures, fix setup_history typing, fold harvested pins"
+   },
+   {
+    "commit": "1adf6d365d0bcdd788a46e4417b42877dd8cf555",
+    "at": "2026-12-29T07:20:53+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "merge: resolve Batch Q-AG r6 over Batch P r5 (7230e29346); drop dead buffer_modelled, fix 3 no-copies, classify r12_zone_plan_plant.py"
+   },
+   {
+    "commit": "90ddf045fa1bcb7a2dae536b50a69b596a5e177d",
+    "at": "2026-12-28T19:03:24+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "fix(closures): record setup_check/history/page in 6 package-wide closures"
+   },
+   {
+    "commit": "dd6b2a7e02f77d6880abee4ad49caf75780fc0e9",
+    "at": "2026-12-28T15:52:31+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "fix(batch-q-ag-r4): restore setup_check translations and mutation_survivors entries"
+   },
+   {
+    "commit": "c777fb3c53380324887090025cfe78ef0a31d051",
+    "at": "2026-12-28T14:27:09+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "test(features_inputs): drop stale setpoint_check._return_shared block (moved to setup_check)"
+   },
+   {
+    "commit": "7239045b0c301678a9dd2013d532557c3c7be02b",
+    "at": "2026-12-28T14:23:15+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "chore(structure): record class_excess_loc 15222 -> 15214, module_excess_loc 19622 -> 19613 after stacking Batch Q-AG r2 on Batch P r3 + D2 r9e"
+   },
+   {
+    "commit": "ef2ecb7b0e12aa05e2892aa2926b978506b0707d",
+    "at": "2026-12-28T14:21:52+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "Merge remote-tracking branch 'origin/handoff/r12-batch-q-ag-r2' into HEAD"
+   },
+   {
+    "commit": "f9c868602598706976a4755bc5451708dc9a0ff0",
+    "at": "2026-12-28T07:08:34+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "fix(batch-q-ag-r2): clear config_flow_steps, doc_claims, and structure recorded_at"
+   },
+   {
+    "commit": "c8ea36c5b7186fa31e073432ef522b2ae36a2575",
+    "at": "2026-12-28T06:49:03+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "structure: record earned drops (class_excess_loc 15233->15222, max_class_loc 6551->6550, module_excess_loc 19630->19622)"
+   },
+   {
+    "commit": "0d9365f3660b1cef9b2adc2f6172566b81790076",
+    "at": "2026-12-28T06:47:46+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "fix(merge): restore heater_on_power_meter strings and Batch Q structure caps"
+   },
+   {
+    "commit": "3849181e6b5007341a00feff8546514a18579867",
+    "at": "2026-12-28T06:38:19+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "Merge Assistant-Guide combined r2 into Batch Q-AG"
+   },
+   {
+    "commit": "79518ea8aba3200f5de739a3d4c9775e63f4e49b",
+    "at": "2026-12-28T06:36:57+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "Merge Batch Q (Nzone-Config-Flow + P11) onto D2 r8 + Batch P r2"
+   },
+   {
+    "commit": "5a4bed4d2af92cecd09d3c3a2c24a20435751b73",
+    "at": "2026-12-28T06:36:23+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "Merge Batch P r2 into Batch Q-AG base"
+   },
+   {
+    "commit": "5e59fc567f3838003a3dd0b51933b57208d9401d",
+    "at": "2026-12-28T01:58:47+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "chore(structure): record batch-q gains class_excess_loc 15233 (-4) and module_excess_loc 19630 (-1)"
+   },
+   {
+    "commit": "afba07ea065949e8a06cb97e315f5fbf74cf5542",
+    "at": "2026-12-28T01:54:03+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "Merge origin/handoff/r12-nzone-config-flow-r3 (R12-NZONE-CONFIG-FLOW) into batch-q"
+   },
+   {
+    "commit": "af8bd7ed7bff1e95543b8bff196076b87f5d875f",
+    "at": "2026-12-28T01:43:55+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "merge: resolve config_flow.py ECL110 topic conflict with origin/main"
+   },
+   {
+    "commit": "0219e19bae628935f0fc21a1d5774e564787bc2b",
+    "at": "2026-12-28T00:47:38+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "ledger: drop 7 stale pins whose lines this branch replaced"
+   },
+   {
+    "commit": "14957198908b71b70e33a8e898154c778ae56163",
+    "at": "2026-12-28T00:47:37+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "test(config-flow-steps): register Part 2 setup_check_apply, take_over_*, and _confirm_apply"
+   },
+   {
+    "commit": "9d15babe0164359ab8a66801145888ceda6b4cf2",
+    "at": "2026-12-28T00:47:37+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "fix(setup-page): extract pure sync _thermal_check to clear P11 false positive"
+   },
+   {
+    "commit": "20e74ecf42a59be9cad4d395cadb9feecd6ecc0a",
+    "at": "2026-12-28T00:47:37+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "structure: record earned class_excess_loc drop (15221 -> 15219)"
+   },
+   {
+    "commit": "a07a22a7b9093f79719d74b1f7183985800507e7",
+    "at": "2026-12-28T00:47:37+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "fix(setup-check): clear Part 1a closure, P8, R11, max_cc, and privacy blockers"
+   },
+   {
+    "commit": "d200d64b364ea5df49c1ac5b97732531a6f1b86a",
+    "at": "2026-12-28T00:47:37+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "Merge remote-tracking branch 'origin/main' into feat/r12-owner-assistant-guide-combined"
+   },
+   {
+    "commit": "20e19c9b3e202ea42c93dd7d75d252d6537bb7dd",
+    "at": "2026-12-27T21:58:19+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "style(structure): preserve 1-space indent in structure_budgets.json"
+   },
+   {
+    "commit": "ba9da93775fe2be7ce920df42dc4874ee5f6db68",
+    "at": "2026-12-27T21:58:06+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "test(mutation): re-key 3 _wood_share_vec survivor entries to wood_share"
+   },
+   {
+    "commit": "9bca7433caafa30156860237d3e3b7de1bef2121",
+    "at": "2026-12-27T21:11:25+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "fix(merge): clear stale pins, closures, optimize CC, and re-measure structure budgets"
+   },
+   {
+    "commit": "be6d9e87185b9eb332e08a238db4c0a3874294ed",
+    "at": "2026-12-27T20:51:37+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "test(mutation): drop 3 stale wood_fuel.py pins replaced by _sane_fuel"
+   },
+   {
+    "commit": "ebdaf0c2ea7394e4a0eef61d910df27feee58d63",
+    "at": "2026-12-27T20:36:25+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "chore(structure): record class_excess_loc 15237 (-2) and module_excess_loc 19631 (-1) after extend_dhw_temps wrap"
+   },
+   {
+    "commit": "ac05257e19f80de769b50bcc414cb0764a7db63a",
+    "at": "2026-12-27T20:28:09+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "style(thermal_model): wrap dhw_heat_kw call to 2 lines in extend_dhw_temps"
+   },
+   {
+    "commit": "9897935fd245d732c47ee95ffd57ea81e81b6605",
+    "at": "2026-12-27T20:20:00+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "Merge remote-tracking branch 'origin/handoff/r12-d2-combi-v1133-r6' into HEAD"
+   },
+   {
+    "commit": "dcc3a12f294bf7ce3c6b259726e9aaa6ca2b8d8f",
+    "at": "2026-12-27T20:07:38+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Merge origin/main (0e3e1740ef6) into r12-nzone-config-flow-r3"
+   },
+   {
+    "commit": "fee778445b24d6a04643ee7871a4b4830f7e6fb6",
+    "at": "2026-12-27T20:07:05+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Merge origin/handoff/r12-d2-combi-v1133-r5 (33c16e7b78) into r12-nzone-config-flow-r3"
+   },
+   {
+    "commit": "64ba89528f5a27982fd5cc1f43e4bf4b5402d833",
+    "at": "2026-12-27T19:32:27+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "feat(setup-check): Part 2 suggested figures from sensor data (r12-owner-assistant-guide)"
+   },
+   {
+    "commit": "534d26267a065ffa8ce6522a1f40103e19ff28d0",
+    "at": "2026-12-26T17:04:19+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "claims: restore active base claims over origin/main (v11.3.1)"
+   },
+   {
+    "commit": "8bc3ccc0dd890ca77448a4701cfa52f45a581b35",
+    "at": "2026-12-26T15:36:32+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Merge origin/main (v11.3.1) and reconcile return_sensor_shared"
+   },
+   {
+    "commit": "70802c113d32726e3641e9a1dd43fa542d0e7a16",
+    "at": "2026-12-26T12:59:38+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "ledger: drop eight stale pins for lines this branch replaced"
+   },
+   {
+    "commit": "dda4ef05bec9ef6f6778a935f73c3645bdd4f3b8",
+    "at": "2026-12-26T12:33:28+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "setup_check: ignore NaN duty dropouts when finding hot-water charge stops"
+   },
+   {
+    "commit": "6d7f331eac9280369548cf8a4d6223b13508ef58",
+    "at": "2026-12-26T10:32:01+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "The set-up check: does what is entered fit what the sensors recorded"
+   },
+   {
+    "commit": "6dab17757ca6c7319dd732a2d0f36baa07d5731e",
+    "at": "2026-12-26T06:21:16+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "R12-SIMPLIFY-P11: the ledger pins of deleted lines go with them"
+   },
+   {
+    "commit": "1d69846ffb66b062c2d975588f0ad35f5601df9b",
+    "at": "2026-12-26T06:08:47+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "R12-SIMPLIFY-P11: the two checks of the removed away fallback go"
+   },
+   {
+    "commit": "5a5bdebb7a9d95b79e7b49d15647ced19446c4da",
+    "at": "2026-12-26T05:21:51+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "R12-SIMPLIFY-P11: the types of the one store law and the one wood-fuel question"
+   },
+   {
+    "commit": "fb7a579340456bc975bdd2ddd4ae8db167f3a028",
+    "at": "2026-12-26T03:32:12+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "R12-SIMPLIFY-P11: the cycle seam's stand-in coordinator has no meter"
+   },
+   {
+    "commit": "928edb9b6578901699102397bc79b291474a1c59",
+    "at": "2026-12-26T02:19:24+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "structure: record the figures of the plant-model cuts"
+   },
+   {
+    "commit": "7284957f61b15acdaea6fbbebc0e97b237dcf23d",
+    "at": "2026-12-26T02:18:29+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "R12-SIMPLIFY-P11: the space-heat evidence is built by learning_freeze, which owns its type"
+   },
+   {
+    "commit": "77fe784062d5fa59d42b47db8452269d19d8e2be",
+    "at": "2026-12-26T02:07:05+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "R12-SIMPLIFY-P11: keep the frequency-write operand and the drawn-floor fallback; tests follow the removed defaults"
+   },
+   {
+    "commit": "d8302df5c80fdf74370d9c77e80b0559fdaf8ece",
+    "at": "2026-12-26T00:46:42+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "R12-SIMPLIFY-P11: the plant model's idle tests, unused defaults and second copies go"
+   },
+   {
+    "commit": "3c0fa55666cd8d087458a947e388cb49fca6c7be",
+    "at": "2026-12-25T11:46:00+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Zone groups: the last clamp pinned"
+   },
+   {
+    "commit": "3e1ab183159d0a601d9f9cc59710665d05ae3f9d",
+    "at": "2026-12-25T11:41:28+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Zone groups: the killed sites pinned, and a check for a night target above the day's"
+   },
+   {
+    "commit": "4710b694a1a1bdb3bd70475ea44e150f7b3c10c7",
+    "at": "2026-12-25T11:20:40+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Ledger: five pins whose line this branch rewrote"
+   },
+   {
+    "commit": "21201c62faf2a94383934088893cf8ac2b591889",
+    "at": "2026-12-25T11:10:05+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Zone groups: only a zone the editor saved takes the house's margins about its target"
+   },
+   {
+    "commit": "c35d040006af2501ea0b6fd7f3e8c925858e99e5",
+    "at": "2026-12-25T11:08:35+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Zone groups: a small zone's own targets are checked too"
+   },
+   {
+    "commit": "72f4da2181f9579de07d86a0fadd4ce3f2e03329",
+    "at": "2026-12-25T10:59:45+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Zone groups: checks for a return inside the plan, a small heated zone and the slab's part"
+   },
+   {
+    "commit": "6bef8548f1eb687a729354ff6227c75a860d97b8",
+    "at": "2026-12-25T10:38:52+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Zone groups: the split's order is said where it is made"
+   },
+   {
+    "commit": "60698ff0a280faccf6e7c5f218971b121bccb0d8",
+    "at": "2026-12-25T10:33:58+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Zone groups: a stored zone holds only the user's answers, and the rest follows the house"
+   },
+   {
+    "commit": "3fa3a388d73215e57d6bd0f3cd311e28dd96b8ee",
+    "at": "2026-12-25T09:50:18+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Merge the zone-group editor's repaired head (8ddde99af5) into the options-schema move"
+   },
+   {
+    "commit": "8ddde99af53744278ed3fa97a22652e512f0be38",
+    "at": "2026-12-25T06:31:39+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "The zone-plan harness: the valve holds the entry's own target, and the boiler tops up by itself"
+   },
+   {
+    "commit": "7b9e72f4f4890047b79ae7117b60171b860d7cc1",
+    "at": "2026-12-25T05:46:58+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Zone groups: the pull check holds a heated room with a share under one"
+   },
+   {
+    "commit": "51ecdfad2c8058e0df9413e4df0e2aab6e730c15",
+    "at": "2026-12-25T04:39:46+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "The zone-plan harness pins every thread pool, as the harness contract asks"
+   },
+   {
+    "commit": "1dc23e943b244d1110addccd4b56218cdedae00a",
+    "at": "2026-12-25T03:38:38+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Zone groups: a room without an emitter is never pulled down to its target"
+   },
+   {
+    "commit": "b576829f9351eab6bf088ca35100e76c27f33b04",
+    "at": "2026-12-25T03:28:23+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "The zone-plan harness: more null repeats, and the ceiling as a save wrote it before"
+   },
+   {
+    "commit": "ff99c594968f8f085c94c8ba7437ebf2e7948198",
+    "at": "2026-12-25T02:19:05+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Closures: the zone-plan harness is inert to the two readers of its folder"
+   },
+   {
+    "commit": "d93d4660085721159c9bc4f3cdb1409608d59416",
+    "at": "2026-12-25T02:06:34+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Zone groups: checks for one zone, two zones and a small or warm room, which four mutants survived"
+   },
+   {
+    "commit": "a9b675950e92839be8265c5980980cef29dca08a",
+    "at": "2026-12-25T01:26:45+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Zone groups: a room without an emitter may be as warm as the house, and the plan measured with zones"
+   },
+   {
+    "commit": "8f922529e1557cceec99caef8fa1745f39ccca1a",
+    "at": "2026-12-25T01:00:57+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Mutation ledger: the settings list's reader is pinned, two rows of its old lines go"
+   },
+   {
+    "commit": "789be86d6d8c1e1e4f49ebb59e10426c1285cb28",
+    "at": "2026-12-25T00:54:53+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "settings list: print what a page pre-fills, a suggestion as well as a default"
+   },
+   {
+    "commit": "65e8c2eac9206c79c0ddbc4e8bc3d52b0bb9404b",
+    "at": "2026-12-25T00:51:59+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Zone groups: the bypass follows the plant, not the last save"
+   },
+   {
+    "commit": "0412d8547022752b0f2d6157c5184d0c05c7a596",
+    "at": "2026-12-25T00:43:30+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Merge batch D (8846b9404f) into the zone-group editor"
+   },
+   {
+    "commit": "99d720b1808f03bb801301f85f063b1918d61bc1",
+    "at": "2026-12-25T00:38:49+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "structure: record three rows the joined tree improved"
+   },
+   {
+    "commit": "d17db3d162aca297407e80ec221eeeb51ec05486",
+    "at": "2026-12-24T23:54:46+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Mutation ledger: the pin of a line optimizer.py now holds once goes"
+   },
+   {
+    "commit": "b264afde0dcb14965eab1c27b1928f94aedc5894",
+    "at": "2026-12-24T23:25:28+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Merge batch D's final head"
+   },
+   {
+    "commit": "47939a4a1d9a775d8e0f83a48a6fef4adeef643f",
+    "at": "2026-12-24T23:00:48+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Merge the zone group editor (R12-NZONE-CONFIG-FLOW)"
+   },
+   {
+    "commit": "f756df06684dc4f863a6d11abd25bf814259e587",
+    "at": "2026-12-24T22:41:31+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Mutation ledger: drop the pin of the _page_rows condition this branch edited"
+   },
+   {
+    "commit": "3ca56884dcb042cd7171d082b80e79ce0e10283b",
+    "at": "2026-12-24T22:25:46+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "features: the flow sensor is asked for among the water flow meters"
+   },
+   {
+    "commit": "fe608fecb19f469b07815c67e1f9e0a9bb9cb910",
+    "at": "2026-12-24T21:47:36+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Mutation ledger: three added sites pinned, seven rows of rewritten lines deleted"
+   },
+   {
+    "commit": "b4b1eb3066c6a82caa6ff8256bd83e6ec72e4558",
+    "at": "2026-12-24T21:30:28+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "config_flow: an emptied field never reads as hot water; the pair keeps plain defaults"
+   },
+   {
+    "commit": "cac24da53c391e5f10433695f2f447176726c6fd",
+    "at": "2026-12-24T21:23:14+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "features_surface: the frost hold labels are read from the row's own section"
+   },
+   {
+    "commit": "6b760a41b14f85ef27a769356b5483c4dae09932",
+    "at": "2026-12-24T21:22:33+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Zone groups: the toggle is hidden from the editor's side, and one range table"
+   },
+   {
+    "commit": "d73a9311b1209526abaf9d9b6dbf531287f4b684",
+    "at": "2026-12-24T21:21:37+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "structure: record class_excess_loc 15462 -> 15458"
+   },
+   {
+    "commit": "8bab2d36780078ad6198d913ddbf664908afa6bf",
+    "at": "2026-12-24T21:11:17+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "config_flow: the save docstrings say what is cleared; pin the room-source ranges"
+   },
+   {
+    "commit": "112583545efa81bdc18c5ff5d382a2028a84cb13",
+    "at": "2026-12-24T20:55:19+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "options: a row declares its unit, what emptying it stores, and its section"
+   },
+   {
+    "commit": "d3f411f65e050414267b976a33c429fe6cd15caf",
+    "at": "2026-12-24T20:03:53+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Zone groups: the combination matrix, a reserved id, and the records"
+   },
+   {
+    "commit": "1bf469394296f15a22e0688a2eed4dd11a7085fe",
+    "at": "2026-12-24T16:22:34+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Zone groups: an editor in setup and options, and zones in hpo-suggest/1"
+   },
+   {
+    "commit": "57ec0ec716c147909e3b89b72167431607a68a48",
+    "at": "2026-12-24T15:50:30+00:00",
+    "author": "hpo-fixer",
+    "committer": "hpo-fixer",
+    "subject": "Merge config-flow-input at ea9f52cb with batch C at 18316ac1"
+   }
+  ],
+  "trace": [],
+  "verdicts": [
+   {
+    "commit": "ab3aa41ea068b9bb44e01f207e5f8c4dfc985960",
+    "at": "2026-12-30T06:44:21+01:00",
+    "author": "tvofi",
+    "text": "verdict: #5023 Fix review: merge 11e7e20668127c0a5a86ef028c3f083fa6cced11\n\nbus-confirmed: local-rev-5023 (review/5023 at 1b09d325a5dcc3fe3822a5b492753c1e299f19f7)\nbus-model: helium",
+    "files": [
+     "VERDICT.md",
+     "evidence/head.txt",
+     "evidence/summary.txt"
+    ]
+   }
+  ]
+ },
+ {
+  "pr": 5027,
+  "head": "a6307c1f52b81eb2faf20442ae6da5b100adc85f",
+  "merge": "1e387fe8b43698ca7b421966c7eeb04cf19b835d",
+  "base": "78d4d388f6d3643f14aab842503e70eb41b7a2da",
+  "all_commits": 1,
+  "own": [
+   {
+    "commit": "a6307c1f52b81eb2faf20442ae6da5b100adc85f",
+    "at": "2026-12-30T07:06:14+00:00",
+    "author": "tvofi",
+    "committer": "tvofi",
+    "subject": "fix(r12-prefull): topology _group_places slab routing, features.py wood_share, config_flow_steps fan slots, README D6 claims, coverage pins, and 33 Linux closures"
+   }
+  ],
+  "trace": [],
+  "verdicts": [
+   {
+    "commit": "4aa022e2351b86bab17cfd721519351600fd9cad",
+    "at": "2026-12-30T08:25:15+01:00",
+    "author": "tvofi",
+    "text": "verdict: #5027 Fix review: merge a6307c1f52b81eb2faf20442ae6da5b100adc85f\n\nbus-confirmed: local-rev-5027 (review/5027 at bbf55652ddfe4f118f6f3e1a173234d0f6b17cb8)\nbus-model: helium",
+    "files": [
+     "VERDICT.md",
+     "evidence/head.txt",
+     "evidence/summary.txt"
+    ]
+   }
+  ]
+ }
+]

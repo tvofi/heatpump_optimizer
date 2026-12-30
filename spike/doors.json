@@ -1,0 +1,298 @@
+[
+ {
+  "pr": 5013,
+  "head": "2d3940843d14bc5e4587d57deb774fb061dc2d77",
+  "merged_at": "2026-12-29T13:05:41Z",
+  "gate": [
+   [
+    "2026-12-29T13:07:08Z",
+    "completed",
+    "cancelled"
+   ],
+   [
+    "2026-12-29T13:07:21Z",
+    "completed",
+    "cancelled"
+   ]
+  ],
+  "green_before": [],
+  "first_run": "2026-12-29T13:04:00Z"
+ },
+ {
+  "pr": 5022,
+  "head": "efda3c94521f71ff5c726a13bd3c3796bac2ff04",
+  "merged_at": "2026-12-30T00:59:53Z",
+  "gate": [
+   [
+    "2026-12-30T01:00:46Z",
+    "completed",
+    "cancelled"
+   ],
+   [
+    "2026-12-30T01:01:06Z",
+    "completed",
+    "cancelled"
+   ]
+  ],
+  "green_before": [],
+  "first_run": "2026-12-30T00:46:32Z"
+ },
+ {
+  "pr": 5024,
+  "head": "f328710665f68c83f06d32bfcda3aab5cb33df8d",
+  "merged_at": "2026-12-30T02:53:20Z",
+  "gate": [
+   [
+    "2026-12-30T02:26:29Z",
+    "completed",
+    "failure"
+   ],
+   [
+    "2026-12-30T02:54:22Z",
+    "completed",
+    "cancelled"
+   ],
+   [
+    "2026-12-30T02:55:07Z",
+    "completed",
+    "cancelled"
+   ]
+  ],
+  "green_before": [],
+  "first_run": "2026-12-30T02:20:21Z"
+ },
+ {
+  "pr": 5026,
+  "head": "b8f72513988c3381062e8f556cbfbfb1704cbc37",
+  "merged_at": "2026-12-30T06:28:50Z",
+  "gate": [
+   [
+    "2026-12-30T06:29:41Z",
+    "completed",
+    "cancelled"
+   ],
+   [
+    "2026-12-30T06:30:01Z",
+    "completed",
+    "cancelled"
+   ]
+  ],
+  "green_before": [],
+  "first_run": "2026-12-30T06:16:08Z"
+ },
+ {
+  "pr": 4994,
+  "head": "df1e3e73a38110a8881092d835c887f101a0e701",
+  "merged_at": "2026-12-29T04:20:31Z",
+  "gate": [
+   [
+    "2026-12-29T03:51:20Z",
+    "completed",
+    "failure"
+   ],
+   [
+    "2026-12-29T04:22:29Z",
+    "completed",
+    "cancelled"
+   ],
+   [
+    "2026-12-29T04:25:37Z",
+    "completed",
+    "failure"
+   ]
+  ],
+  "green_before": [],
+  "first_run": "2026-12-29T03:43:36Z"
+ },
+ {
+  "pr": 4967,
+  "head": "8b71c99fff010ed550cd61f85632dcf463efa723",
+  "merged_at": "2026-12-29T19:58:39Z",
+  "gate": [
+   [
+    "2026-12-29T20:00:12Z",
+    "completed",
+    "cancelled"
+   ],
+   [
+    "2026-12-29T20:00:27Z",
+    "completed",
+    "cancelled"
+   ],
+   [
+    "2026-12-29T20:00:28Z",
+    "completed",
+    "cancelled"
+   ]
+  ],
+  "green_before": [],
+  "first_run": "2026-12-29T19:56:48Z"
+ },
+ {
+  "pr": 4962,
+  "head": "3e902dd8014011c395b5d477c91d5c13ca5d94c2",
+  "merged_at": "2026-12-29T20:26:42Z",
+  "gate": [
+   [
+    "2026-12-29T20:28:57Z",
+    "completed",
+    "cancelled"
+   ],
+   [
+    "2026-12-29T20:30:19Z",
+    "completed",
+    "cancelled"
+   ]
+  ],
+  "green_before": [],
+  "first_run": "2026-12-29T20:25:13Z"
+ },
+ {
+  "pr": 4958,
+  "head": "04dcfc7e4ddb08dcc6ee5bdc7f8dae9910b7ed84",
+  "merged_at": "2026-12-29T20:46:19Z",
+  "gate": [
+   [
+    "2026-12-29T20:47:02Z",
+    "completed",
+    "cancelled"
+   ],
+   [
+    "2026-12-29T20:47:04Z",
+    "completed",
+    "cancelled"
+   ],
+   [
+    "2026-12-29T20:47:06Z",
+    "completed",
+    "cancelled"
+   ]
+  ],
+  "green_before": [],
+  "first_run": "2026-12-29T20:44:49Z"
+ },
+ {
+  "pr": 5017,
+  "head": "d2536ff8611e9476d17f7c43b0638d6e48bc66eb",
+  "merged_at": "2026-12-29T20:55:53Z",
+  "gate": [
+   [
+    "2026-12-29T20:57:16Z",
+    "completed",
+    "cancelled"
+   ],
+   [
+    "2026-12-29T20:57:32Z",
+    "completed",
+    "cancelled"
+   ]
+  ],
+  "green_before": [],
+  "first_run": "2026-12-29T20:52:34Z"
+ },
+ {
+  "pr": 5019,
+  "head": "498072e3fcfc9e8d19e9df1251edbb148dc276b0",
+  "merged_at": "2026-12-29T21:11:28Z",
+  "gate": [
+   [
+    "2026-12-29T21:12:10Z",
+    "completed",
+    "cancelled"
+   ],
+   [
+    "2026-12-29T21:12:13Z",
+    "completed",
+    "cancelled"
+   ]
+  ],
+  "green_before": [],
+  "first_run": "2026-12-29T21:09:47Z"
+ },
+ {
+  "pr": 5016,
+  "head": "f83a840f65150640480972c3573caf4beed09d33",
+  "merged_at": "2026-12-29T23:57:18Z",
+  "gate": [
+   [
+    "2026-12-29T23:58:32Z",
+    "completed",
+    "cancelled"
+   ],
+   [
+    "2026-12-29T23:58:34Z",
+    "completed",
+    "cancelled"
+   ],
+   [
+    "2026-12-29T23:58:39Z",
+    "completed",
+    "cancelled"
+   ]
+  ],
+  "green_before": [],
+  "first_run": "2026-12-29T23:55:26Z"
+ },
+ {
+  "pr": 5021,
+  "head": "0fc2ec3d8475d4876b493e2c7f18c3ec66631d1e",
+  "merged_at": "2026-12-30T00:17:28Z",
+  "gate": [
+   [
+    "2026-12-30T00:18:29Z",
+    "completed",
+    "cancelled"
+   ],
+   [
+    "2026-12-30T00:18:33Z",
+    "completed",
+    "cancelled"
+   ]
+  ],
+  "green_before": [],
+  "first_run": "2026-12-30T00:15:54Z"
+ },
+ {
+  "pr": 5023,
+  "head": "11e7e20668127c0a5a86ef028c3f083fa6cced11",
+  "merged_at": "2026-12-30T05:50:02Z",
+  "gate": [
+   [
+    "2026-12-30T05:38:12Z",
+    "completed",
+    "cancelled"
+   ],
+   [
+    "2026-12-30T05:50:49Z",
+    "completed",
+    "cancelled"
+   ],
+   [
+    "2026-12-30T05:51:08Z",
+    "completed",
+    "cancelled"
+   ]
+  ],
+  "green_before": [],
+  "first_run": "2026-12-30T05:37:53Z"
+ },
+ {
+  "pr": 5027,
+  "head": "a6307c1f52b81eb2faf20442ae6da5b100adc85f",
+  "merged_at": "2026-12-30T07:26:13Z",
+  "gate": [
+   [
+    "2026-12-30T07:27:05Z",
+    "completed",
+    "cancelled"
+   ],
+   [
+    "2026-12-30T07:27:22Z",
+    "completed",
+    "cancelled"
+   ]
+  ],
+  "green_before": [],
+  "first_run": "2026-12-30T07:14:49Z"
+ }
+]

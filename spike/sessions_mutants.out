@@ -1,0 +1,8 @@
+without same      cases 20, wrong 3: ['the writer reviews', 'the review topic was started twice, one of the two wrote', 'one of two writers reviews']
+without up        cases 20, wrong 2: ['the reviewer was started by the writer', 'the dispatcher resolved a merge by hand, its seat reviews']
+without down      cases 20, wrong 1: ['the writer was started by the reviewer']
+without missing   cases 20, wrong 1: ['a writer row is missing']
+without frozen    cases 20, wrong 1: ['missing, but on the frozen list: reported']
+without listed    cases 20, wrong 3: ['the seat names a session the dispatcher never started', 'the seat names a listed session of another topic', 'the writer has no recorded parent']
+without parent    cases 20, wrong 3: ['the reviewer has no recorded parent', 'a parent further up is not on the list', 'the writer has no recorded parent']
+without noreview  cases 20, wrong 3: ['merge without a review', 'bot and seat commits, no review', 'outside author, no review']

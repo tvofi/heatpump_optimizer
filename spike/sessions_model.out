@@ -1,0 +1,17 @@
+cases 20, wrong 0: []
+pr     own  no rows (today)   rows as the job text states   gate green before the merge
+#4967   17  refuse            refuse 9759c17b wrote and reviewed                            no
+#4962  114  refuse            refuse 9759c17b wrote and reviewed                            no
+#4958   14  refuse            refuse 9759c17b wrote and reviewed                            no
+#5017   23  refuse            refuse 9759c17b wrote and reviewed                            no
+#5016  109  refuse            refuse 9759c17b wrote and reviewed                            no
+#5019   15  refuse            refuse b0615071 wrote and reviewed                            no
+#5021   31  refuse            refuse 468ce5c4 wrote and reviewed                            no
+#5023  115  refuse            pass   1 writer(s), reviewer ['2fef287d']                     no
+#5026   82  refuse            pass   1 writer(s), reviewer ['2fef287d']                     no
+#5027    1  refuse            pass   1 writer(s), reviewer ['2526e0bd']                     no
+#5013    1  refuse            pass   assumed another writer: 1 writer(s), reviewer ['b061   no
+#5022    1  refuse            pass   assumed another writer: 1 writer(s), reviewer ['2fef   no
+#5024    2  refuse            pass   assumed another writer: 1 writer(s), reviewer ['2fef   no
+#4994    1  refuse            pass   assumed another writer: 1 writer(s), reviewer ['a9ab   no
+refused by the rows at the merge call: 7 of 14; refused if only `gate` had asked: 0, since none of these merges waited for it

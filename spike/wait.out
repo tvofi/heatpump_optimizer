@@ -1,0 +1,87 @@
+capture: 26 PR heads, 76 runs, 4026 jobs. Times are UTC, December 2026 (day hh:mm); durations in minutes.
+
+== 1. Per head (highlighted PRs first, then the rest by first run)
+waited = merged - first run created. to-green = first successful `gate` end - first run created.
+later = minutes the merge would have been later by the REAL first green gate (0 if green before merge; never = no green gate captured).
+   PR first run    merged waited  green gate to-green  green<=merge  later
+ 5013  29 13:04  29 13:05      2        none        -            NO  never
+ 5022  30 00:46  30 00:59     13        none        -            NO  never
+ 5024  30 02:20  30 02:53     33        none        -            NO  never
+ 5026  30 06:16  30 06:28     13        none        -            NO  never
+ 4994  29 03:43  29 04:20     37        none        -            NO  never
+ 4967 not in capture; merged 29 19:58
+ 4962 not in capture; merged 29 20:26
+ 4958 not in capture; merged 29 20:46
+ 5017 not in capture; merged 29 20:55
+ 5019 not in capture; merged 29 21:11
+ 5016 not in capture; merged 29 23:57
+ 5021 not in capture; merged 30 00:17
+ 5023 not in capture; merged 30 05:50
+ 5027 not in capture; merged 30 07:26
+ 4954  27 12:04  27 17:17    313    27 17:12      308           yes      0
+ 4957  27 12:39  27 17:04    264    27 15:27      168           yes      0
+ 4947  27 16:13  27 17:45     92    27 17:38       85           yes      0
+ 4959  27 18:48  27 21:06    138    27 19:41       53           yes      0
+ 4969  27 19:11  27 19:43     32    27 19:39       27           yes      0
+ 4973  27 21:37  28 00:19    162    28 00:09      151           yes      0
+ 4974  27 21:41  28 00:14    153    28 00:10      148           yes      0
+ 4968  27 21:45  28 00:28    163    28 00:24      159           yes      0
+ 4975  27 23:29  28 16:03    995    28 09:09      580           yes      0
+ 4977  28 01:14  28 07:13    360    28 07:01      348           yes      0
+ 4965  28 01:25  28 03:35    130    28 03:27      122           yes      0
+ 4971  28 04:20  28 05:44     84    28 05:44       84           yes      0
+ 4976  28 07:16  28 08:32     76    28 08:28       72           yes      0
+ 4972  28 13:58  28 16:09    131    28 15:35       97           yes      0
+ 4981  28 16:14  28 17:51     97    28 17:48       94           yes      0
+ 4984  29 00:27  29 00:56     30    29 00:52       25           yes      0
+ 4989  29 01:02  29 01:33     31    29 01:27       26           yes      0
+ 5010  29 12:35  29 12:58     23    29 12:54       20           yes      0
+ 5015  29 15:48  29 17:08     80    29 17:05       77           yes      0
+ 4952  29 17:32  29 19:31    119    29 19:22      109           yes      0
+ 5030  30 15:31  30 17:53    142    30 17:47      136           yes      0
+
+== 2. Heads with no green gate before the merge (n=5): required tests jobs as they stood AT the merge
+jobs = required names (8 units; fast counted per shard). ok=success, red=failure, cut=cancelled while running,
+norun=cancelled or queued with no runner, running=still running, other=skipped or not listed.
+tests red = a required tests job had ended red with no success: waiting alone would not have merged it (repair + new head).
+   PR jobs  ok red cut norun running other  tests red last job end  non-tests checks red at merge
+ 5013    8   0   0   0     7       0     1         no     29 13:07  -
+ 5022   11   5   2   0     0       4     0        YES     30 01:01  -   [tests red: fast (3.14, 3/4), arch-instrument]
+ 5024   11   5   0   0     0       6     0         no     30 02:55  -
+ 5026   11   5   0   0     0       6     0         no     30 06:30  -
+ 4994   11   9   1   0     0       1     0        YES     29 04:25  -   [tests red: fast (3.14, 1/4)]
+
+== 3. Time to green, all heads with a successful gate at any time (n=21, of which after the merge: 0)
+all days: median 97, p90 308, max 580 (n=21)
+  2026-12-27: median 151, p90 580, max 580 (n=9)
+  2026-12-28: median 95, p90 348, max 348 (n=6)
+  2026-12-29: median 26, p90 109, max 109 (n=5)
+  2026-12-30: median 136, p90 136, max 136 (n=1)
+
+Job queue wait = job start - run created, jobs with a runner, ALL heads of that day (green or not).
+attempt-1 only is the cleaner figure: a re-run's jobs are measured from the run's original creation. Both include `needs` waits; carried-over jobs count once.
+       day heads green | all attempts: median   p90  jobs | attempt 1: median   p90  jobs
+2026-12-27     9     9 |                   34   439   491 |                 6    75   326
+2026-12-28     6     6 |                   13   130   301 |                 5    78   191
+2026-12-29     7     5 |                    2     9   243 |                 2     6   235
+2026-12-30     4     1 |                    2     6   152 |                 2     4   143
+
+== 4. ESTIMATE of extra wait for each head with no green gate before the merge
+ESTIMATE = max(0, first run + T - merged). T from the 21 green heads with a full code run (fast shards and closures got runners):
+T median = 97 min, T p90 = 308 min. A head marked red needs a repair and a new head, so its figure is a floor at best.
+   PR    day waited est median est p90  note
+ 5013     29      2         95     306  -
+ 5022     30     13         83     294  tests red
+ 5024     30     33         64     275  -
+ 5026     30     13         84     295  -
+ 4994     29     37         60     271  tests red
+
+Totals (ESTIMATE, minutes; day = UTC date of the head's first run). parallel = largest single wait; serial = sum.
+  29 Dec    all ungreen heads      n=2  median-T: parallel 95, serial 154 | p90-T: parallel 306, serial 577
+  29 Dec    without any red check  n=1  median-T: parallel 95, serial 95 | p90-T: parallel 306, serial 306
+  30 Dec    all ungreen heads      n=3  median-T: parallel 84, serial 231 | p90-T: parallel 295, serial 864
+  30 Dec    without any red check  n=2  median-T: parallel 84, serial 147 | p90-T: parallel 295, serial 570
+  29+30 Dec all ungreen heads      n=5  median-T: parallel 95, serial 385 | p90-T: parallel 306, serial 1441
+  29+30 Dec without any red check  n=3  median-T: parallel 95, serial 242 | p90-T: parallel 306, serial 876
+
+Not in capture (no estimate, not in any total): 4967 4962 4958 5017 5019 5016 5021 5023 5027
