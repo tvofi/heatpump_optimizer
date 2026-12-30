@@ -103,4 +103,4 @@ GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/finite_boundary.py rc=0 (16
 NOTE the plan names no closures, no coverage, no stress, no mutation: ask another record or GitHub for these
 REASON: GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/structure.py rc=2: table with this change, and say in the commit which rows moved.
 REASON: GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/env_drift.py --all "$PINNED" rc=1: machine where golden.py already reports them as DIFF.
-VERDICT: INCOMPLETE
+VERDICT: FAIL
