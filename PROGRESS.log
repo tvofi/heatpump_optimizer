@@ -11,3 +11,4 @@
 1798633698 CKPT whole.py run finished VERDICT: FAIL; features_model and features_dhw rc=1; extracting their failure lines snapshot 1c10b38751f1
 1798633748 HB alive
 1798633782 CKPT whole.py published RESULT.md: VERDICT: FAIL; features_model rc=1 (colder-room buffer FAIL), features_dhw rc=1 (NameError _r12c__r12c_tm); other scripts rc=0 snapshot 22117521dc6c
+1798633786 DONE finished: VERDICT FAIL at 820242c6, features_model and features_dhw rc=1, result published
