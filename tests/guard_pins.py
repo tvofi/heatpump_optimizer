@@ -9060,6 +9060,8 @@ def main() -> int:
         R.check(name, ok)
     for name, ok in _r12_brc_engine_fix_pins().items():
         R.check(name, ok)
+    for name, ok in _brc_zone_physics_first().items():
+        R.check(f"BRC-SURV-A {name}", ok)
     return R.close("GUARD PIN CHECKS")
 
 
@@ -17136,6 +17138,95 @@ def _r12_brc_engine_fix_pins() -> dict[str, bool]:
         "r12-brc-engine N1 extend_dhw_temps respects dhw_charge_below": n1_ok,
         "r12-brc-engine N2 legionella judge knows combi store maximum": n2_ok,
     }
+
+
+def _brc_zone_physics_first() -> dict[str, bool]:
+    """What the sub-steps, the booked heat and the kept answers of zone_physics are for, on houses that would notice."""
+    from dataclasses import replace
+    import numpy as np
+    from heatpump_optimizer import thermal_model as tm, zone_groups as zg, zone_physics as zp
+
+    def plant(groups=(), **own):
+        return tm.ThermalParameters(zone_groups=groups, mixing_valve_mode="manual", **own)
+
+    def opened(p, tank, wood=None):
+        k = len(p.zones)
+        start = tm.ThermalState(buffer_tank_temperature=tank, wood_tank_temperature=wood)
+        return zg.with_zone_temperatures(p, start, np.full(k, 20.0), np.full(k, 20.0))
+
+    def walk(model, start, hours, parts, kw):
+        n = hours * parts
+        run = model.simulate_trajectory_batch(
+            start, np.full((1, n), kw), tm.WeatherSeries(outdoor_temps=np.zeros(n)), dt_hours=1.0 / parts,
+            valve_targets=np.full(n, 45.0))
+        return {name: run[name][0, ::parts] for name in ("buffer", "wood") if run[name] is not None}
+
+    def off(p, start, kw):
+        """How far, K, the tanks of a plan in hours stand from the same four hours walked minute by minute."""
+        hourly, fine = (walk(tm.ThermalModel(p), start, 4, parts, kw) for parts in (1, 60))
+        return max(float(np.abs(hourly[name] - fine[name]).max()) for name in hourly)
+
+    pair = tuple(zg.ZoneGroupSpec(name, name, thermal_mass_kwh_per_k=4.0) for name in "ab")
+    two_tanks = {"wood_tank_configured": True, "topology_layout_override": "two_tank_4way"}
+    small_wood = plant(pair, buffer_tank_volume=500.0, wood_tank_volume=20.0, **two_tanks)
+    joined = plant(pair, buffer_tank_volume=100.0, wood_tank_volume=100.0, tank_coupling="joined", pump_inlet="joining_pipe", **two_tanks)
+    out = {
+        "a small wood tank cools in an hour's step as it does by the minute": off(small_wood, opened(small_wood, 45.0, 60.0), 0.0) < 0.5,
+        "joined tanks pass their heat over in an hour's step as they do by the minute": off(joined, opened(joined, 25.0, 40.0), 3.0) < 0.5,
+    }
+
+    def tank(p):
+        return walk(tm.ThermalModel(p), opened(p, 45.0), 6, 1, 1.0)["buffer"]
+
+    # What no water heats moves by an exact step of its own, so how light it is says nothing about the tank.
+    airy = {"buffer_tank_volume": 1000.0, "heat_loss_coefficient": 0.6}
+
+    def beside(mass):
+        heated = zg.ZoneGroupSpec("a", "a", thermal_mass_kwh_per_k=8.0)
+        return plant((heated, zg.ZoneGroupSpec("c", "c", thermal_mass_kwh_per_k=mass, emitter_share=0.0)), **airy)
+
+    def over_a_floor(mass):  # the slab passes next to nothing on, so the room is on its own
+        return plant(**airy, slab_heat_transfer=0.0, room_thermal_mass=mass)
+
+    def old_figures(mass):  # the one-zone figures of a house that has since been given its groups
+        return plant(pair, buffer_tank_volume=300.0, room_thermal_mass=mass, slab_thermal_mass=mass)
+
+    for name, house in (("a light room without an emitter", beside), ("a light room over its heated floor", over_a_floor),
+                        ("a house's one-zone figures beside its zone groups", old_figures)):
+        out[f"{name} does not move the tank"] = float(np.abs(tank(house(0.1)) - tank(house(4.0))).max()) < 1e-3
+
+    # Heat that no emitter takes is refused, not lost from the books.
+    nowhere = tm.ThermalParameters(zone_groups=tuple(replace(group, emitter_share=0.0) for group in pair))
+    m = tm.ThermalModel(nowhere)
+    shut = m.simulate_trajectory_batch(opened(nowhere, 40.0), np.full((1, 3), 2.0), tm.WeatherSeries(outdoor_temps=np.zeros(3)))["refused"][0]
+    out["a house without an emitter refuses all of the pump's heat"] = bool(np.allclose(shut, 2.0 * m.compute_cop(0.0), rtol=1e-9)) and shut[0] > 2.0
+
+    # A plan and the same plan stepped by hand agree on a plant that needs many sub-steps, on its full tank's refused heat too.
+    stiff = plant(buffer_tank_volume=35.0, buffer_max_temp=50.0)
+    m, hot = tm.ThermalModel(stiff), opened(stiff, 50.0)
+    plan = m.simulate_trajectory_batch(hot, np.array([[5.0]]), tm.WeatherSeries(outdoor_temps=np.zeros(1)), dt_hours=1.0)
+    step = m.simulate_step(hot, 5.0, 0.0, dt_hours=1.0)
+    out["a step cools and fills a small tank as the plan does"] = (
+        abs(step.buffer_tank_temperature - plan["buffer"][0, 1]) < 1e-9 and abs(step.room_temperature - plan["room"][0, 1]) < 1e-9)
+    out["a plan books the heat a full tank refuses"] = plan["refused"][0, 0] > 1.0 and abs(m._step_buffer_refused - plan["refused"][0, 0]) < 1e-9
+
+    # The wood tank's probe drops out: the next step is that of a house that never had it.
+    m, blind = tm.ThermalModel(small_wood), opened(small_wood, 45.0)
+    m.simulate_step(opened(small_wood, 45.0, 60.0), 0.0, 0.0, dt_hours=1.0)
+    after, fresh = (model.simulate_step(blind, 0.0, 0.0, dt_hours=1.0) for model in (m, tm.ThermalModel(small_wood)))
+    out["a step after the wood tank's probe is lost is a one-tank house's"] = after.buffer_tank_temperature == fresh.buffer_tank_temperature
+
+    # A house that runs for months sees a new forecast each cycle: it keeps a few answers, and each is still the forecast's own.
+    m, mild = tm.ThermalModel(stiff), opened(stiff, 40.0)
+    for cold in range(40):
+        now = tm.WeatherSeries(outdoor_temps=np.full(4, -float(cold)))
+        seen = m.simulate_trajectory_batch(mild, np.ones((1, 4)), now)["room"]
+        if len(m._prepared_plant.horizon_cache) > 16:
+            break
+    alone = tm.ThermalModel(stiff).simulate_trajectory_batch(mild, np.ones((1, 4)), now)["room"]
+    out["forty forecasts leave no more than sixteen kept"] = cold == 39 and bool(np.array_equal(seen, alone))
+    return out
+
 
 if __name__ == "__main__":
     raise SystemExit(main())
