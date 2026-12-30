@@ -118,4 +118,4 @@ GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/finite_boundary.py rc=0 (16
 NOTE the plan names no closures, no coverage, no mutation: ask another record or GitHub for these
 REASON: GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/stress.py rc=1: FAIL no scenario exceeds its own recorded cost by the budget factor  [light_new/winter at 60.5x its reference vs its own budget 55.0x (recorded 18.3x x 3); confirmed at median 62.8x over 3 re-solves (min 58.0x, max 65.2x)]
 REASON: GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/stress.py rc=1: FAIL no scenario exceeds its own recorded cost by the budget factor  [light_new/winter at 58.6x its reference vs its own budget 55.0x (recorded 18.3x x 3); confirmed at median 60.7x over 3 re-solves (min 57.8x, max 61.2x)]
-VERDICT: INCOMPLETE
+VERDICT: FAIL
