@@ -2,3 +2,4 @@
 1798644487 CKPT setup: unshallow and checkout of bbd66bd9 started in background snapshot cc52fdb8a496
 1798644491 HB alive
 1798644537 CKPT setup done: HEAD bbd66bd9, plan.txt has 1 line: GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features.py; starting whole.py run detached snapshot 41b8b92c2b62
+1798644550 HB waits for done-ciproxy-late
