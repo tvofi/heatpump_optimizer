@@ -1,0 +1,36 @@
+  61.3 min median,  38 seen  tests / closures
+  49.8 min median,  25 seen  tests / coverage
+  42.4 min median,  11 seen  governance / instrument-self-tests
+  24.1 min median,   7 seen  tests / replay
+  20.4 min median, 190 seen  tests / fast shard
+  17.7 min median,  40 seen  governance / env-matrix
+  12.5 min median,   1 seen  tests / setup-outcomes
+   8.7 min median,  42 seen  governance / policy-docs
+   4.8 min median,  42 seen  tests / browser
+   4.4 min median,  41 seen  tests / arch-instrument
+   3.5 min median,   1 seen  tests / nightly-ha (floor)
+   3.4 min median,   1 seen  tests / nightly-ha (stable)
+   2.8 min median,  91 seen  arch-score / arch-score
+   2.7 min median,  49 seen  pr-contract / pr-contract
+   2.7 min median,  43 seen  tests / briefs
+   2.3 min median,  44 seen  codeql / Analyze (python)
+   2.1 min median,  43 seen  governance / wave-script
+   2.0 min median,  40 seen  tests / mutation
+   1.9 min median,  43 seen  tests / closure-scope
+   1.6 min median,  73 seen  gate
+   1.6 min median, 151 seen  budget-raise-gate / budget-raise-gate
+   1.6 min median, 173 seen  prelude
+   1.5 min median,  33 seen  tests / graders-head-copy
+   1.5 min median,   1 seen  tests / claims-autofix
+   1.3 min median,  44 seen  codeql / Analyze (javascript-typescript)
+   1.3 min median,  43 seen  tests / typing
+   0.9 min median,  44 seen  codeql / Analyze (actions)
+   0.7 min median,  44 seen  validate / validate-hacs
+   0.5 min median,  46 seen  hassfest / hassfest
+   0.3 min median,  14 seen  tests / nightly-status
+   0.3 min median, 172 seen  cancel-superseded
+   0.3 min median,  25 seen  tests / coverage-ratchet
+   0.1 min median,  45 seen  tests / lane-proofs
+tests jobs 17 + 4 shards, minutes 257 | the others 15 jobs, minutes 87
+code runs, first attempt: minutes from the run's creation to a job's start, median 4 90th 68
+jobs with a runner {'success': 1700, 'cancelled': 94, 'failure': 150} runner minutes per head, median 318

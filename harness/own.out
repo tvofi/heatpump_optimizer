@@ -1,0 +1,43 @@
+== S1 a run started again by hand
+S1a A gave way, record run green, A re-run by hand and still running: the record run's gate
+    today - | new, no record REFUSE | new, full record REFUSE  run(s) [1] at this head are still being judged; their gate decides
+S1b the same, A's typing ended red: the record run's gate
+    today - | new, no record REFUSE | new, full record REFUSE  tests / typing: failure (run 1)
+S1c the same, A cancelled by hand while typing tested
+    today - | new, no record REFUSE | new, full record REFUSE  tests / typing: cancelled after its tests began, run it again (run 1)
+S1d the same, A cancelled by hand before any runner
+    today - | new, no record REFUSE | new, full record PASS  
+S1e only the red job re-run by hand, then cancelled unstarted
+    today - | new, no record REFUSE | new, full record REFUSE  tests / fast (3.14): ABSENT (run 1); tests / arch-instrument: ABSENT (run 1); tests / browser: ABSENT (run 1); tests / briefs: ABSENT (run 1); tests / typing: failure (run 1); tests / mutation: ABSENT
+S1f the record run re-run by hand, its codeql red the second time
+    today - | new, no record REFUSE | new, full record REFUSE  codeql / Analyze (actions): failure (this run); codeql / Analyze (javascript-typescript): failure (this run); codeql / Analyze (python): failure (this run)
+== S2 the pull request is given another base; the record was made against main
+S2a the run for the new base cancelled waiting, a record run for the new base
+    today - | new, no record REFUSE | new, full record PASS  
+S2b null: no record
+    today - | new, no record REFUSE | new, full record REFUSE  tests: no run at this head judged base 'batch/x'
+== S3 a red shard under another shard count, then a run that never expanded
+S3a 2/3 red, newer run cancelled with an unexpanded matrix
+    today - | new, no record REFUSE | new, full record REFUSE  tests / fast (3.14, 2/3): failure (run 1)
+S3b one shard green, the others cancelled unstarted, record full
+    today - | new, no record REFUSE | new, full record PASS  
+== S4 two records in turn at one head: the reader sees only the last
+S4a first record red in typing
+    today - | new, no record REFUSE | new, full record REFUSE  tests / typing: no verdict here, and the record is red
+S4b the box tests again, the ref now holds a green one
+    today - | new, no record REFUSE | new, full record PASS  
+== S5 a name with no scripts
+S5 a record in which owed.py mapped nothing to typing, so it is green with an empty list
+    today - | new, no record REFUSE | new, full record PASS  
+== S6 approval dismissed after a green record run, dismissal run still waiting
+S6 record run's gate, re-run while the dismissal run is queued
+    today - | new, no record REFUSE | new, full record REFUSE  run(s) [10] at this head are still being judged; their gate decides
+S6b today's way beside it: a code run's gate
+    today REFUSE | new, no record REFUSE | new, full record REFUSE  run(s) [10] at this head are still being judged; their gate decides
+== the record's base (V3 to V5), git
+T1 record at M1, then two pushes to main, the first lowers a limit the head breaks: valid | tree tested equals tree merged: False
+T2 null, record at the newest main: valid | equal: True
+T3 same tree at another base (M2 and M2b): True | signed for M2, base field changed to M2b: valid (only V2, the signature over the bytes, refuses the edit)
+T4 tree of M1 under base M3: refused: V5
+T5 main merged into the head, old record at M1 for the new head: refused: V4, base older than the merge base
+T6 base changed to batch/x, record against main: valid | tree tested equals tree merged into batch/x: False
