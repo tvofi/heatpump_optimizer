@@ -68,3 +68,16 @@ lane plan: 4 lane(s) for 46 script(s), bound 4
   [12:52:58] record tests/features_dhw.py 
   [12:53:48] done   tests/features_dhw.py (exit 1)
   [12:53:48] record tests/setup_check.py 
+  [12:54:43] done   tests/setup_check.py (exit 0)
+  [12:54:43] record tests/features_cycle.py 
+  [12:54:54] done   tests/features_cycle.py (exit 0)
+  [12:54:54] record tests/env_drift.py --cache-key 5f85c2f1743fcf3e5db7ce83e10010721040c5d1 --all
+  [12:54:55] done   tests/env_drift.py (exit 0)
+  [12:54:55] record tests/solar_alignment.py 
+  [12:54:57] done   tests/solar_alignment.py (exit 0)
+  [12:54:57] record tests/open_meteo.py 
+  [12:54:58] done   tests/open_meteo.py (exit 0)
+  [12:54:58] record tests/md_tables.mjs 
+  [12:54:58] done   tests/md_tables.mjs (exit 0)
+  [12:57:16] done   tests/features_actuation.py (exit 0)
+  [12:57:16] record tests/finite_boundary.py 
