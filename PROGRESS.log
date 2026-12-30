@@ -7,3 +7,4 @@
 1798633781 HB alive
 1798633789 CKPT findings published; features_plan and harness repairs under way; guard_pins rewrite started snapshot 32ac1f781d5d
 1798633930 HB waits for done-nothing
+1798634030 CKPT guard_pins ported and rewired; three checks fail on product faults F1, F2, F4 snapshot e9ce609ef33f
