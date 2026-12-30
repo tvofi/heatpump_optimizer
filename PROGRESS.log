@@ -4,3 +4,4 @@
 1798674193 CKPT baseline measured over 616 graded runs snapshot be6dbda9e40e
 1798674540 HB alive
 1798674785 CKPT cloud times, carry replay and checkout times measured; block timing running snapshot b85652cbe2fb
+1798674791 HB waits for done-meas
