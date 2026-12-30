@@ -61,7 +61,7 @@ self-test body-patch rc=0 (46 s, logs/052.log)
 self-test regret-oracle rc=0 (45 s, logs/053.log)
 self-test self-tests-outside-seat rc=0 (708 s, logs/054.log)
 self-test cloud-dispatcher rc=0 (21 s, logs/055.log)
-self-test cloud-relay: NOT RUN
+self-test cloud-relay: NOT RUN to its end yet: running for 3 min, last line: ok   and owes nothing
 self-test obligations-ledger: NOT RUN
 self-test post-merge-record-line: NOT RUN
 self-test post-merge-bookkeeping: NOT RUN
