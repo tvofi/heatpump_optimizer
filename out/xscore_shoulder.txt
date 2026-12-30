@@ -1,0 +1,22 @@
+
+=== Stress and economics ===
+   floor kW 1.0 max 6.0
+shoulder/pv+cycle 
+   own plan  : obj 12.494 breach 0.00 missed K 0.00 in steps [] 
+   other plan: obj 12.211 breach 825.97 missed K 0.28 in steps [67]
+    other plan's space heat under own hot water: [13.331, 0.0, 54.999, 0.0]
+    other plan with one charge more and no miss: None
+   floor kW 1.0 max 6.0
+shoulder/tariff 
+   own plan  : obj 15.290 breach 0.00 missed K 0.00 in steps [] 
+   other plan: obj 15.339 breach 0.00 missed K 0.00 in steps []
+   floor kW 1.0 max 6.0
+shoulder/tariff+cycle 
+   own plan  : obj 18.846 breach 0.00 missed K 0.00 in steps [] 
+   other plan: obj 18.843 breach 0.00 missed K 0.00 in steps []
+   floor kW 1.0 max 6.0
+shoulder/tariff+pv+cycle 
+   own plan  : obj 17.454 breach 0.00 missed K 0.00 in steps [] 
+   other plan: obj 16.388 breach 825.97 missed K 0.28 in steps [67]
+    other plan's space heat under own hot water: [17.454, 0.0, 54.999, 0.0]
+    other plan with one charge more and no miss: None
