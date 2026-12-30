@@ -51,7 +51,6 @@ SERIES_CAP = 4.0
 FLOOR_FLOW_MAX_C = 45.0
 #: The hottest flow the plan may ask of a valve with only non-floor circuits behind it, degC.
 RADIATOR_FLOW_MAX_C = 55.0
-#: The hottest flow the plan may ask of a valve with only non-floor circuits behind it, degC.
 #: A heated floor per m2: its slab's mass, kWh/K, and what that passes on to the room, kW/K.
 SLAB_MASS_PER_M2 = 0.045
 SLAB_TRANSFER_PER_M2 = 0.010
@@ -73,10 +72,6 @@ LAWS: dict[str, Law] = {
     EMITTER_FLOOR: Law(FLOOR_DESIGN_DELTA_T_K, 0.0, SLAB_TRANSFER_PER_M2, "m²"),
     EMITTER_FAN_CONVECTORS: Law(FAN_DESIGN_DELTA_T_K, 0.0, FAN_AT_30_K / REFERENCE_EXCESS_K, "kW"),
 }
-#: Repetitions that solve a steady state on a bent output. Each leaves about a quarter of
-#: the error or less, so eight leave under a hundred-thousandth of a kelvin.
-#: The curve on a bent output is found when a Newton step moves it by less than this, K.
-#: Under this excess, K, a bent circuit counts as straight where a conductance is divided by.
 #: The least mass a store may have, kWh/K: the steps divide by it.
 THERMAL_MASS_FLOOR: float = 0.1
 

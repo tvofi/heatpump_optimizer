@@ -914,16 +914,11 @@ def _straight_flows(
     targets: Sequence[float | None] | np.ndarray, default: float, room_heat_kw: np.ndarray | None,
 ) -> list[float]:
     """Per-step valve flow curve for a house whose circuits follow straight-line conductances."""
-    if p.slab_fed_direct and not p.nzone_active:
-        loss_sums = tuple(sum_groups(np.asarray(zone_loss_kw_k, dtype=np.float64)).tolist())
-        series_sums = (valve_ua(p),) * len(outdoor)
-        free_sums = [0.0] * len(outdoor) if room_heat_kw is None else sum_groups(np.asarray(room_heat_kw, dtype=np.float64)).tolist()
-    else:
-        zones = zone_arrays(p.zones)
-        weights, loss_sums, series_sums = _flow_balance(
-            zones, np.asarray(zone_loss_kw_k, dtype=np.float64).tobytes(), tuple(zone_conductances(p)))
-        free_kw = zones.area_share * p.internal_gains + (0.0 if room_heat_kw is None else room_heat_kw)
-        free_sums = sum_groups(weights * free_kw).tolist()
+    zones = zone_arrays(p.zones)
+    weights, loss_sums, series_sums = _flow_balance(
+        zones, np.asarray(zone_loss_kw_k, dtype=np.float64).tobytes(), tuple(zone_conductances(p)))
+    free_kw = zones.area_share * p.internal_gains + (0.0 if room_heat_kw is None else room_heat_kw)
+    free_sums = sum_groups(weights * free_kw).tolist()
     return [
         mixing_valve.flow_setpoint(
             target_temp=default if target is None else float(target), outdoor_temp=out,
