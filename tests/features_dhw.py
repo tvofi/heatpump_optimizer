@@ -670,15 +670,15 @@ for _aw_name in _aw_setups:
     # R12-CLASS-CLOSE-PRODUCT 8: away with no return or a return in 60 h still reaches the disinfection
     # temperature directly without disabling any tank limit, combi store included.
     _, _aw_leg, _aw_top = _aw_plan(_aw_name, _aw_away, hours_since=1000.0)
-    _aw_home_top = _aw_plan(_aw_name, None, hours_since=1000.0)[2]
+    _, _aw_home_leg, _aw_home_top = _aw_plan(_aw_name, None, hours_since=1000.0)
     _aw_ret60 = _dh_away.AwayState(active=True, dhw_min_temperature=20.0, return_time=datetime(2026, 1, 17, 18, 0, tzinfo=UTC))
     _, _aw_leg60, _aw_top60 = _aw_plan(_aw_name, _aw_ret60, hours_since=1000.0)
     R.check(
-        f"#4437 ({_aw_name}): away (no return and return in 60 h), a due legionella cycle reaches disinfection temperature without switching off limits",
+        f"#4437 ({_aw_name}): away (no return and return in 60 h), a due legionella cycle reaches disinfection temperature without switching off limits, on less energy than at home",
         _aw_leg > 0.0 and _aw_top >= _aw_hp.dhw_legionella_temp - 0.1
         and _aw_leg60 > 0.0 and _aw_top60 >= _aw_hp.dhw_legionella_temp - 0.1
-        and _aw_top >= _aw_home_top - 0.1,
-        f"no_ret={_aw_leg:.3f} kWh to {_aw_top:.2f} C, ret60={_aw_leg60:.3f} kWh to {_aw_top60:.2f} C, home={_aw_home_top:.2f} C",
+        and _aw_top >= _aw_home_top - 0.1 and _aw_leg < _aw_home_leg,
+        f"no_ret={_aw_leg:.3f} kWh to {_aw_top:.2f} C, home {_aw_home_leg:.3f} kWh, ret60={_aw_leg60:.3f} kWh to {_aw_top60:.2f} C, home={_aw_home_top:.2f} C",
     )
 
 
@@ -3110,14 +3110,14 @@ _r12c_base = {
     "mixing_valve_mode": "smart_write", "dhw_legionella_enabled": False,
 }
 from heatpump_optimizer import thermal_model as _r12c_tm  # noqa: E402
-_r12c_p = ThermalParameters.from_config(_r12c__r12c_tm.store_as_two_tanks({
+_r12c_p = ThermalParameters.from_config(_r12c_tm.store_as_two_tanks({
     **_r12c_base, "dhw_combi_tank_enabled": True, "dhw_combi_tank_type": "internal_coil",
     "buffer_tank_volume": 500.0, "combi_potable_volume_l": 20.0,
 }))
 _r12c_sep = ThermalParameters.from_config({**_r12c_base, "dhw_tank_volume": 200.0, "buffer_tank_volume": 300.0})
 _r12c_cfg = OptimizationConfig(target_temp=21.0, min_temp=20.0, max_temp=23.0, horizon_hours=24, time_step_minutes=30)
 _r12c_noceil = OptimizationConfig(target_temp=21.0, min_temp=20.0, max_temp=30.0, horizon_hours=24, time_step_minutes=30)
-_r12c_breach = {}
+_r12c_served = {}
 for _r12c_lbl, _r12c_prm, _r12c_oc, _r12c_lo, _r12c_hi in (
     ("combi_0.5/1.5", _r12c_p, _r12c_cfg, 0.5, 1.5),
     ("combi_0.1/6.0", _r12c_p, _r12c_cfg, 0.1, 6.0),
@@ -3131,11 +3131,19 @@ for _r12c_lbl, _r12c_prm, _r12c_oc, _r12c_lo, _r12c_hi in (
         forecast=ForecastSeries(prices=_r12c_px, outdoor_temps=np.full(48, -2.0),
                                 wind_speeds=np.zeros(48), precipitation=np.zeros(48), solar_radiation=np.zeros(48)),
         start_time=datetime(2026, 1, 15, 0, 0)))
-    _r12c_breach[_r12c_lbl] = (round(float(_r12c_res.dhw_breach_cost), 3), round(float(np.sum(_r12c_res.dhw_power_schedule)) * 0.5, 2))
+    _r12c_tk = np.asarray(_r12c_res.dhw_temp_trajectory, dtype=float)
+    # The tap through both windows (06:00-08:30, 17:00-22:00), at the end of each of their steps.
+    _r12c_tap = min(float(_r12c_prm.dhw_store.tap_temp_for_store(float(_r12c_tk[i + 1]))) for i in (*range(12, 17), *range(34, 44)))
+    # A window opens on a full tank, less at most what one step at the pump's least draw adds (at a COP of 1, the least it can be):
+    # nearer full than that no run fits under the set-point.
+    _r12c_gap = max(_r12c_prm.dhw_tank_setpoint - float(_r12c_tk[i]) for i in (12, 34))
+    _r12c_run = _r12c_prm.min_electrical_power * 0.5 / _r12c_prm.dhw_tank_thermal_mass
+    _r12c_served[_r12c_lbl] = (round(_r12c_tap, 3), round(_r12c_gap, 3), round(_r12c_run, 3))
 R.check(
-    "R12-SEAM-solver-tank-credit 0: 23 C ceiling combi cell avoids hot-water breach at both 0.5/1.5 and 0.1/6.0 prices (plus separate-tank & no-ceiling nulls)",
-    all(bc == 0.0 and kwh > 1.0 for bc, kwh in _r12c_breach.values()),
-    str(_r12c_breach),
+    "R12-SEAM-solver-tank-credit 0: under a 23 C room ceiling a combi store gives 45 C at the tap through both windows and opens each on a tank full to "
+    "within one least run, at 0.5/1.5 and at 0.1/6.0 prices; null: a separate tank, and no ceiling, do the same",
+    all(tap >= 45.0 - 1e-6 and gap <= run for tap, gap, run in _r12c_served.values()),
+    str(_r12c_served),
 )
 
 def _r12d_grp(gid, share, **kw):
@@ -3200,6 +3208,29 @@ R.check(
     and _b1_p70.dhw_cycle_temp == 60.0 and _b1_psep.dhw_cycle_temp == 60.0
     and _b1_peak55 <= 55.05 and _b1_v_buf.stamp and _b1_v_buf.log is not None and _b1_v_out.notice == "max_outlet",
     f"c50={_b1_p50.dhw_cycle_temp} c55={_b1_p55.dhw_cycle_temp} cout={_b1_pout.dhw_cycle_temp} c70={_b1_p70.dhw_cycle_temp} csep={_b1_psep.dhw_cycle_temp} peak55={_b1_peak55:.2f}",
+)
+
+# A pump mode without hot water runs no disinfection cycle, so the plan names none, on a combi store as on a tank of its own.
+_nohw_base = {**_r12c_base, "dhw_legionella_enabled": True, "dhw_legionella_temp": 60.0, "heat_pump_max_power": 6.0}
+_nohw = {}
+for _nohw_lbl, _nohw_cfg in (
+    ("combi", _r12c_tm.store_as_two_tanks({**_nohw_base, "dhw_combi_tank_enabled": True, "buffer_tank_volume": 500.0, "combi_potable_volume_l": 40.0})),
+    ("separate", {**_nohw_base, "dhw_tank_volume": 270.0, "buffer_tank_volume": 270.0}),
+):
+    for _nohw_mode in (True, False):
+        _nohw_r = HeatPumpOptimizer(ThermalModel(ThermalParameters.from_config(_nohw_cfg)), OptimizationConfig()).optimize(inputs=SolveInputs(
+            state=ThermalState(room_temperature=21.0, slab_temperature=23.0, dhw_temperature=45.0, buffer_tank_temperature=35.0,
+                               outdoor_temperature=-8.0, dhw_hours_since_legionella=1000.0),
+            forecast=ForecastSeries(prices=np.where(np.arange(96) < 32, 0.8, 1.6), outdoor_temps=np.full(96, -8.0), wind_speeds=np.zeros(96),
+                                    precipitation=np.zeros(96), solar_radiation=np.zeros(96)),
+            start_time=datetime(2026, 1, 15, 0, 0), limits=SolveLimits(dhw_blocked=_nohw_mode)))
+        _nohw[_nohw_lbl, _nohw_mode] = (_nohw_r.predictive_info["dhw_legionella_due"], _nohw_r.predictive_info["dhw_legionella_step_hour"],
+                                        round(float(np.sum(_nohw_r.dhw_power_schedule)) / 4, 2), round(float(max(_nohw_r.dhw_temp_trajectory)), 1))
+R.check(
+    "a pump mode without hot water plans no disinfection cycle and names none, on a combi store and on a tank of its own; null: with hot water the same due cycle is named, and reaches 60 C",
+    all(_nohw[t, True][:3] == (False, None, 0.0) and _nohw[t, False][0] is True and _nohw[t, False][1] is not None and _nohw[t, False][3] >= 59.9
+        for t in ("combi", "separate")),
+    str(_nohw),
 )
 
 sys.exit(R.close("FEATURE CHECKS (DHW SEAM)"))
