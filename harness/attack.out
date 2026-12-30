@@ -1,0 +1,37 @@
+SAME 0 null: one run, every name green
+     note:  PASS []
+     today: PASS []
+SAME 0 null: one required name red
+     note:  REFUSE ['red: tests / typing']
+     today: REFUSE ['tests / typing: failure (run 1)']
+DIFFER 1 a shard absent from the listing (2/4 never listed)
+     note:  PASS []
+     today: REFUSE ["tests: no run at this head judged base 'main'"]
+DIFFER 2 older run red in shard 2/3, newer run 4/4 shards all green
+     note:  REFUSE ['red: tests / fast (3.14, 2/3)']
+     today: PASS []
+DIFFER 3 older green, newer attempt of one job timed out
+     note:  PASS []
+     today: REFUSE ['tests / mutation: timed_out (run 2)']
+DIFFER 4 older green, newer run in progress in one job
+     note:  PASS []
+     today: REFUSE ['run(s) [2] at this head are still being judged; their gate decides']
+SAME 5 older green budget-raise-gate, newer (review-event) one cancelled while waiting
+     note:  PASS []
+     today: PASS []
+DIFFER 6 every green came from a run that judged another base
+     note:  PASS []
+     today: REFUSE ["tests: no run at this head judged base 'main'", "codeql: no run at this head judged base 'main'"]
+SAME 7 older green, newer whole run red except cancelled siblings
+     note:  REFUSE ['red: tests / typing']
+     today: REFUSE ['tests / fast (3.14, 1/4): cancelled (run 2)', 'tests / fast (3.14, 2/4): cancelled (run 2)']
+SAME 8 one required job skipped, nothing else judged it
+     note:  REFUSE ['no record']
+     today: REFUSE ['tests / typing: SKIPPED (run 1)']
+DIFFER 9 one required job skipped in the newer run, green in the older
+     note:  PASS []
+     today: REFUSE ['tests / typing: SKIPPED (run 2)']
+10 only a `record` run at the head, its replaceable jobs stood down as success, record ref gone, workset(record) names their units:
+     today's path: PASS []
+     null, workset(record) left empty as today: REFUSE ["tests: no run at this head judged base 'main'", "codeql: no run at this head judged base 'main'"]
+real heads listing two shard counts: {}
