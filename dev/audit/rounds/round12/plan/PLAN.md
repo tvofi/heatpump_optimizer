@@ -2698,3 +2698,13 @@ No release lets a user store zone groups before R12-NZONE-SOLVER is in the same 
 ### Deviation, 2026-12-24: only a field the form showed can be emptied (R12-MOVE-M4-OPTIONS-SCHEMA)
 
 Design 843b3cb9b29b is approved (12c389e1). Its open decision is ruled yes and built in part 2: only a field the form showed can be emptied, so turning a switch on never empties a stored sensor. A named behaviour change in the release note; the COP map exception is said in the field's own help too (by=orch).
+
+### Deviation, 2026-12-30: the closeout plan (v47 to v51)
+
+Owner decisions of 2026-12-30, in `dev/programme/RULINGS.md` on the records branch; by=orch.
+
+- Three groups join the roster: R12-OWNER-PLATINUM-STRICT-TYPING (built and closed), R12-LATE-REPAIRS (faults that reviews after the merge found in released changes) and R12-STAMP-ROUND-MAJOR (v12.0.0 itself).
+- What is left of round 12 outside the four closing merges moves to round 13, each carry named on the roster. R12-CLASS-CLOSE-PRODUCT rows 14 and 53 move there too.
+- The four closing merges: #5030 (main green again), the late repairs with the safety repair and the text rows, Batch R + Combi alone with two reviewers, the records.
+- The records are finished before the tag, the branches are cleaned up after it. All round 13 branches stay.
+- Critical chain: #5030, late repairs, Batch R + Combi, records, one full green run, the tag.
