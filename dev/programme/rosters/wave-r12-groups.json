@@ -3147,7 +3147,8 @@
    "fixerModel": "opus",
    "reviewerModel": "opus",
    "after": [
-    "R12-INSTR-CLASS-BARRIERS"
+    "R12-INSTR-CLASS-BARRIERS",
+    "R12-STAMP-ROUND-MAJOR"
    ],
    "files": [
     "custom_components/heatpump_optimizer/optimizer.py",
@@ -3175,7 +3176,7 @@
     "branch": null,
     "commit": "9021428bab5d98cdc69aac084878e8102e92ffd7",
     "last_step": null,
-    "next_step": "part 2 on handoff-wip/r12-solver-starts: review, then batch E",
+    "next_step": "Round 13, first in its fix phase (tvofi, 2026-12-30: \"Move all of it\"; \"I still want round 13 to start as early as feasible, defferals allowed\"). Plan v50. Before the move: part 2 on handoff-wip/r12-solver-starts: review, then batch E",
     "note": "Ruling 2026-12-24: solver-dhw-legs lands before #4871; #4871 may be signed, posted and approved but merges only right before solver-tank-credit-r2 (no release carries it without that repair); tank-credit lands after dhw-legs. Part 2 (coordinator, 02:30Z): handoff-wip/r12-solver-starts 94f917da on batch D 86a1a305, fixer aa6518b50e56b0732; lands in batch E, never holds batch D. The old ref handoff-wip/r12-seam-solver-objective 707b8abf is dead, replaced by #4871. The #4871 work (1d8f7cf7) is contained in batch D 9a52198a. Verdict audit 25 December, batch D body source: 1d8f7cf7 probe/pre-4871-1d8f7cf7-local. D\u2019s own repairs have no verdict at any head (0b8e18b7, c7d6c790, ff48499e, 58c359c2, 0c925c60, 860cf865, 8f0d61bf, 9fd52f9c, a8136212, 4a44a6f3); ordered to a1aa9b687ce30f357: merge unless said. Coordinator 25 December: batch D is split; this group\u2019s part is in D2 (tank credit, #4871, lockstep, eval cost, the zone solver, cycle surface 5f298b3f and cb41cd00, D\u2019s solver repairs), behind D1. | set-bugs 13 row(s)",
     "pr": 4871
    },
@@ -9654,7 +9655,8 @@
     "R12-OWNER-EMITTER-CONDUCTANCE",
     "R12-OWNER-CIRCULATION-PLANNING",
     "R12-OWNER-SLOW-DEVICE-FALLBACK",
-    "R12-OWNER-DISINFECTION-CYCLE"
+    "R12-OWNER-DISINFECTION-CYCLE",
+    "R12-STAMP-ROUND-MAJOR"
    ],
    "files": [
     "custom_components/heatpump_optimizer/translations/en.json",
@@ -9700,7 +9702,7 @@
     "branch": null,
     "commit": "55c2b7f008587f1aaa78c3d5d6a771b6be79d7ca",
     "last_step": null,
-    "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
+    "next_step": "Round 13, first in its fix phase (tvofi, 2026-12-30: \"Move all of it\"; \"I still want round 13 to start as early as feasible, defferals allowed\"). Plan v50. Before the move: re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
     "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016) | set-files files ['custom_components/heatpump_optimizer/translations/en.js', 'custom_components/heatpump_optimizer/price_model.py', 'custom_components/heatpump_optimizer/translations/de.js', 'custom_components/heatpump_optimizer/translations/da.js', 'custom_components/heatpump_optimizer/strings.js', 'custom_components/heatpump_optimizer/comfort_band.py', 'custom_components/heatpump_optimizer/translations/nb.js', 'custom_components/heatpump_optimizer/assistant_flow.py', 'docs/configuration.md', 'custom_components/heatpump_optimizer/services.py', 'custom_components/heatpump_optimizer/entry_config.py', 'custom_components/heatpump_optimizer/sensor.py', 'custom_components/heatpump_optimizer/climate.py', 'custom_components/heatpump_optimizer/topology.py', 'custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js', 'custom_components/heatpump_optimizer/thermal_model.py'] -> ['custom_components/heatpump_optimizer/translations/en.json', 'custom_components/heatpump_optimizer/price_model.py', 'custom_components/heatpump_optimizer/translations/de.json', 'custom_components/heatpump_optimizer/translations/da.json', 'custom_components/heatpump_optimizer/strings.json', 'custom_components/heatpump_optimizer/comfort_band.py', 'custom_components/heatpump_optimizer/translations/nb.json', 'custom_components/heatpump_optimizer/assistant_flow.py', 'custom_components/heatpump_optimizer/services.py', 'custom_components/heatpump_optimizer/entry_config.py', 'custom_components/heatpump_optimizer/sensor.py', 'custom_components/heatpump_optimizer/climate.py', 'custom_components/heatpump_optimizer/topology.py', 'custom_components/heatpump_optimizer/thermal_model.py', 'custom_components/heatpump_optimizer/narrative.py', 'custom_components/heatpump_optimizer/store.py', 'custom_components/heatpump_optimizer/translations/fi.json', 'custom_components/heatpump_optimizer/translations/sv.json']; hot_files ['price_model.py', 'strings.js', 'comfort_band.py', 'assistant_flow.py', 'docs/configuration.md', 'services.py', 'entry_config.py', 'sensor.py', 'climate.py', 'topology.py', 'www/heatpump-optimizer-card.js', 'thermal_model.py'] -> ['price_model.py', 'strings.js', 'comfort_band.py', 'assistant_flow.py', 'services.py', 'entry_config.py', 'sensor.py', 'climate.py', 'topology.py', 'thermal_model.py'] | set-bugs 2 row(s)"
    },
    "gates_finders": false,
@@ -10377,7 +10379,8 @@
     "R12-OWNER-CIRCULATION-PLANNING",
     "R12-OWNER-SLOW-DEVICE-FALLBACK",
     "R12-OUTSIDE-REPORT-LEARN-WHY",
-    "R12-OWNER-DISINFECTION-CYCLE"
+    "R12-OWNER-DISINFECTION-CYCLE",
+    "R12-STAMP-ROUND-MAJOR"
    ],
    "files": [
     "custom_components/heatpump_optimizer/optimizer.py",
@@ -10430,7 +10433,7 @@
     "branch": null,
     "commit": "55c2b7f008587f1aaa78c3d5d6a771b6be79d7ca",
     "last_step": null,
-    "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
+    "next_step": "Round 13, first in its fix phase (tvofi, 2026-12-30: \"Move all of it\"; \"I still want round 13 to start as early as feasible, defferals allowed\"). Plan v50. Before the move: re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
     "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016) | set-files files ['custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js', 'custom_components/heatpump_optimizer/optimizer.py', 'custom_components/heatpump_optimizer/thermal_model.py', 'custom_components/heatpump_optimizer/coordinator.py', 'custom_components/heatpump_optimizer/config_flow.py', 'custom_components/heatpump_optimizer/const.py', 'custom_components/heatpump_optimizer/__init__.py', 'custom_components/heatpump_optimizer/defrost.py', 'custom_components/heatpump_optimizer/dhw_learning.py', 'custom_components/heatpump_optimizer/device_prefill.py'] -> ['custom_components/heatpump_optimizer/optimizer.py', 'custom_components/heatpump_optimizer/thermal_model.py', 'custom_components/heatpump_optimizer/coordinator.py', 'custom_components/heatpump_optimizer/config_flow.py', 'custom_components/heatpump_optimizer/const.py', 'custom_components/heatpump_optimizer/__init__.py', 'custom_components/heatpump_optimizer/defrost.py', 'custom_components/heatpump_optimizer/dhw_learning.py', 'custom_components/heatpump_optimizer/device_prefill.py', 'custom_components/heatpump_optimizer/mixing_valve.py', 'custom_components/heatpump_optimizer/off_restore.py', 'custom_components/heatpump_optimizer/payload.py', 'custom_components/heatpump_optimizer/pump_signals.py', 'custom_components/heatpump_optimizer/room_record.py', 'custom_components/heatpump_optimizer/scenario_offer.py', 'custom_components/heatpump_optimizer/services.py', 'custom_components/heatpump_optimizer/setup_slots.py', 'custom_components/heatpump_optimizer/store.py', 'custom_components/heatpump_optimizer/sysid.py', 'custom_components/heatpump_optimizer/topology.py', 'custom_components/heatpump_optimizer/valve_store.py', 'custom_components/heatpump_optimizer/narrative.py', 'custom_components/heatpump_optimizer/room_history.py']; hot_files ['www/heatpump-optimizer-card.js', 'optimizer.py', 'thermal_model.py', 'coordinator.py', 'config_flow.py', 'const.py', '__init__.py', 'defrost.py', 'dhw_learning.py'] -> ['optimizer.py', 'thermal_model.py', 'coordinator.py', 'config_flow.py', 'const.py', '__init__.py', 'defrost.py', 'dhw_learning.py'] | set-size M -> L"
    },
    "gates_finders": false
@@ -10705,7 +10708,8 @@
     "R12-CLASS-R11-RESIDUE",
     "R12-GOV-policy-dedup",
     "R12-RATCHET-LOCAL-ROWS",
-    "R12-GOV-record-contracts"
+    "R12-GOV-record-contracts",
+    "R12-STAMP-ROUND-MAJOR"
    ],
    "files": [
     "tools/audit/seat/cloud-setup.sh",
@@ -10748,7 +10752,7 @@
     "branch": "handoff-wip/r12-fix-r12-text-comments-tooling-tests-comms",
     "commit": null,
     "last_step": null,
-    "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
+    "next_step": "Round 13, first in its fix phase (tvofi, 2026-12-30: \"Move all of it\"; \"I still want round 13 to start as early as feasible, defferals allowed\"). Plan v50. Before the move: re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
     "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016) | set-files files ['tools/audit/seat/cloud-setup.sh', 'tools/audit/seat/merge_train.py', 'tools/audit/seat/r10_deeplink_mutants.py', 'tools/audit/seat/plan_audit.py', 'tools/audit/seat/pr_args.sh', 'tools/audit/seat/proof_watch.py', 'tools/audit/seat/review_packet.py', 'tools/audit/seat/review_strength.py', 'tools/audit/seat/roster_edit.py', 'tools/audit/prepare_baseline.sh', 'tools/ci/prelude.py', 'tools/ci/sweep.py', 'tools/ci/alert_list.py', 'tools/policy/agreement.mjs', 'tools/policy/policy_lint.mjs', 'tools/policy/fragments_sync.mjs', 'tools/pr/prepr.sh', 'tools/release/stamp.py', 'tools/pr/ci_predict.py', 'tools/plan/size_durations.py', 'tools/plan/replan.py', 'tools/coverage/coverage_tree.sh', 'tests/ci_ratchet.py', 'tests/closure.py', 'tools/audit/carry_audit.py', 'tests/hastub/homeassistant/helpers/update_coordinator.py', 'tests/hastub/homeassistant/exceptions.py', 'tests/hastub/homeassistant/config_entries.py', 'tests/config_flow_steps.py', 'tests/finite_boundary.py', 'tests/entities.py', 'tests/lane_skip.py', 'tests/harness_headers.py', 'tests/layout.py', 'tests/rolling.py', 'tests/solar_alignment.py'] -> ['tools/audit/seat/cloud-setup.sh', 'tools/audit/seat/merge_train.py', 'tools/audit/seat/r10_deeplink_mutants.py', 'tools/audit/seat/plan_audit.py', 'tools/audit/seat/pr_args.sh', 'tools/audit/seat/proof_watch.py', 'tools/audit/seat/review_packet.py', 'tools/audit/seat/review_strength.py', 'tools/audit/seat/roster_edit.py', 'tools/audit/prepare_baseline.sh', 'tools/ci/prelude.py', 'tools/ci/sweep.py', 'tools/ci/alert_list.py', 'tools/policy/agreement.mjs', 'tools/policy/policy_lint.mjs', 'tools/policy/fragments_sync.mjs', 'tools/pr/prepr.sh', 'tools/release/stamp.py', 'tools/plan/size_durations.py', 'tools/coverage/coverage_tree.sh', 'tools/audit/carry_audit.py', 'tools/audit/seat/bus.sh', 'tools/audit/seat/roster_lib.py', 'tools/audit/check_scopes.py', 'tools/ci/shards.py', 'tools/audit/classes/n_uncleared_issue.py', 'tools/audit/classes/n_finally_return.py', 'tools/audit/classes/p1_nonfinite_input.py'] | set-bugs 1 row(s)"
    },
    "gates_finders": false,
@@ -10888,7 +10892,8 @@
     "R12-RATCHET-LOCAL-ROWS",
     "R12-GOV-merge-integrity",
     "R12-SEAM-inputs-freshness",
-    "R12-MOVE-M6-SOLVE-FRAME"
+    "R12-MOVE-M6-SOLVE-FRAME",
+    "R12-STAMP-ROUND-MAJOR"
    ],
    "files": [
     "dev/governance/dimensions/D17.md",
@@ -10931,7 +10936,7 @@
     "branch": null,
     "commit": "69f6d29224d9de05061521f98c405ae51a80af13",
     "last_step": null,
-    "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
+    "next_step": "Round 13, first in its fix phase (tvofi, 2026-12-30: \"Move all of it\"; \"I still want round 13 to start as early as feasible, defferals allowed\"). Plan v50. Before the move: re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
     "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016) | set-files files ['dev/governance/dimensions/D17.md', 'dev/governance/dimensions/D7.md', 'tests/features.py', 'dev/governance/roles/fixer.md', 'dev/governance/decisions/0011-app-authored-identity.md', 'dev/governance/roles/orchestrator.md', 'dev/programme/rosters/wave-r10-groups.json', 'tools/audit/seat/closeout.py', '.github/workflows/tests.yml', 'dev/README.md', '.github/workflows/ci.yml', 'dev/audit/README.md', 'dev/programme/plan-2026-09-open-issues.md', 'dev/programme/HANDOVER.md', 'tools/policy/policy_lint.mjs', 'tools/audit/seat/merge_pr.sh', 'README.md', 'tools/policy/rules_sync.mjs', 'tools/audit/seat/cloud_relay.sh', '.github/workflows/governance.yml', 'tools/plan/replan.py', 'dev/audit/rounds/round12/D10/req_typed.py', 'tools/release/stamp.py'] -> ['dev/governance/dimensions/D17.md', 'dev/governance/dimensions/D7.md', 'tests/features.py', 'dev/governance/roles/fixer.md', 'dev/governance/decisions/0011-app-authored-identity.md', 'dev/governance/roles/orchestrator.md', 'dev/programme/rosters/wave-r10-groups.json', 'tools/audit/seat/closeout.py', '.github/workflows/tests.yml', 'dev/README.md', '.github/workflows/ci.yml', 'dev/audit/README.md', 'dev/programme/plan-2026-09-open-issues.md', 'dev/programme/HANDOVER.md', 'tools/policy/policy_lint.mjs', 'tools/audit/seat/merge_pr.sh', 'README.md', 'tools/policy/rules_sync.mjs', 'tools/audit/seat/cloud_relay.sh', '.github/workflows/governance.yml', 'tools/plan/replan.py', 'dev/audit/rounds/round12/D10/req_typed.py', 'tools/release/stamp.py', '.claude/workflows/web-fragments.md']"
    },
    "gates_finders": false
@@ -13060,7 +13065,8 @@
     "R12-OWNER-CIRCULATION-PLANNING",
     "R12-OWNER-SLOW-DEVICE-FALLBACK",
     "R12-OUTSIDE-REPORT-LEARN-WHY",
-    "R12-OWNER-DISINFECTION-CYCLE"
+    "R12-OWNER-DISINFECTION-CYCLE",
+    "R12-STAMP-ROUND-MAJOR"
    ],
    "files": [],
    "brief": "Revision 5 (owner ruling 2026-12-20: every open issue not round 11's closes in round 12). Holds the class roll-ups whose members span several groups: #4772 R12-N12-reset-scope, #4755 R12-N12-feature-ungated, #4753 R12-P8, #4751 R12-N-restore-race, #4750 R12-N-confounded-learner, #4749 R12-N12-scope-mismatch, #4746 R12-N-log-flood, #4745 R12-N-dead-input, #4743 R12-N-swallowed-failure, #4742 R12-N-no-expiry, #4736 R12-P1, #4734 R12-N-duplicated-rule, #4732 R12-P2; with round 11's handed class issue of the same class where one exists (#3762, #3784, #3748, #3757, #3787, #3744). It runs after every member group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518 on origin/main 7cb371d3e1) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029). A member added by the finder phase is placed by R12-P3-REPLAN, which adds its group to this group's after edges. Revision 13: #4753 (R12-P8), #4734 (R12-N-duplicated-rule) and round 11's #3787 close in R12-CLASS-CLOSE-GOV instead. Revision 14: also closes #4761 (N-shared-config), #4767 (P7), #4740 (N-entity-metadata), #4763 and #3764 (N-stale-step-actuation).\n\nPart 2, extra solves on a slow machine. OWNER ORDER (tvofi, 2026-12-25 ~11:50Z, yes to updating price tiles and fuse advice only a few times a day on slow machines), part 2\u2019s shape, improve with a reason: Slow is measured, never a setting: the last plan solve\u2019s and last what-if\u2019s wall time against the time left in the interval; where all what-ifs fit as today, today\u2019s rhythm is unchanged (null control). Otherwise tiles and fuse advice refresh when new day-ahead prices arrive, when a setting they depend on changes, and at most every six hours otherwise; never while a plan is owed, a plan always goes first. Work is cut into single solves, at most one per interval, each finished one kept (across rounds; say whether across a restart), so a tile needing more than one interval completes. All parts of one tile are solved against the same inputs; if they change under way the rest is redone, never mixed. A tile shows its last finished value with the time calculated, says being calculated before the first, and drops a value whose price period has passed. Proof: the slow case (plan solve about 9 min, tile 11 to 33 min, the 15-minute limit) in simulated time over 24 h: every plan on time, every tile finished, extra solves per day printed; before: none finishes. D12 rows: with and without tank, wood, fuse limit. Texts in all six languages.\n\nPart 2. Owner condition, binding (tvofi, 2026-12-25): the higher per-cycle loop call limit of v11.1.1 was allowed provided the slow-machine update fixes it. Part 2 is not finished, and its review may not say merge, before the cycle budget file records the loop call numbers of v11.1.0 again, with the cycle lane green against them, and the seam class the hotfix raised by one is back at its earlier count if the what-if no longer publishes. The bytes retained per cycle come back to what they were without the hotfix, or are explained. If the old record cannot be reached, the orchestrator hears it with the number at once, not at the handoff. Dropping only the publication before the what-if does not reach the record: build the payload once per cycle, publish early, then build again only what is new, and test that the values at the end of the cycle equal today\u2019s, field for field, for every entity. The architecture score against main is printed. Counts and where the saving is: the note at 5e1b220ace on the loop-work ref of this part.\n\nOwner, 2026-12-25: \"When you do optimizations like this, be sure that the solutions is simple, general and doesn\u2019t create unnecessary complexity by special case handling, aligned with the audit generality dimension, the objective function and the architecture dimension.\" In practice: no gate, threshold or branch that exists because one test row failed; a limit comes from physics, a user setting or a measured budget; one judgement of a plan, not one per arm; the handoff lists every rule and constant it adds with its reason and what happens without it, and the architecture score before and after. Review blocks on a special case without a general reason.\n\nBinding condition of part 2, added: tests/replay.py is green on install-away and synthetic-dhw-only with the limits as they stand on main 638ef80f (at the hotfix head 631e2c4d the loop processor ratio read 0.3077 over 0.2503 and 0.2213 over 0.1838, and the processor ratio 2.793 over 2.708); its review may not say merge before that.",
@@ -13155,7 +13161,7 @@
     "branch": "fix/r12-batch-g",
     "commit": "ba7b69f92ef524468937d3bd5febb9bc5264544f",
     "last_step": null,
-    "next_step": "dispatch when its after edges have merged (revision 5)",
+    "next_step": "Round 13, first in its fix phase (tvofi, 2026-12-30: \"Move all of it\"; \"I still want round 13 to start as early as feasible, defferals allowed\"). Plan v50. Before the move: dispatch when its after edges have merged (revision 5)",
     "note": "p2 back to in-progress: batch F moved the fuse advisor to fuse_advisor.py, so port to fuse_advisor.py with p2b, one head (live seat fix-r12-class-close-product-p2b-replay; join base probe/r12-batch-g-join f0ebb9673cce8c28da3fa9c80c57ed9567822b94). | set-bugs 8 row(s)",
     "pr": 4951
    },
@@ -13376,7 +13382,8 @@
     "R12-TEXT-tools-stable",
     "R12-SEAM-solver-tank-credit",
     "R12-MOVE-M6-SOLVE-FRAME",
-    "R12-GOV-selftest-refusals"
+    "R12-GOV-selftest-refusals",
+    "R12-STAMP-ROUND-MAJOR"
    ],
    "files": [],
    "brief": "Revision 5 (owner ruling 2026-12-20: every open issue not round 11's closes in round 12). Holds the class roll-ups whose members span several groups: #4759 R12-N-move-stale-path, #4739 R12-N-comment-style, #4738 R12-N12-detector-blind-spot, #4737 R12-I3, #4735 R12-I4, #4733 R12-N-structure-blind, #4731 R12-I1, #4730 R12-I5; with round 11's handed class issue of the same class where one exists (#3777, #3778, #3756, #3747, #3755, #3746). It runs after every member group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029). A member added by the finder phase is placed by R12-P3-REPLAN, which adds its group to this group's after edges. Revision 13: also closes #4753 (R12-P8), #4734 (R12-N-duplicated-rule) and round 11's #3787, whose last members are in the text groups.",
@@ -13438,7 +13445,7 @@
     "branch": null,
     "commit": "5420958c86d800d4ef5b41aba8d931f875e7c0d2",
     "last_step": null,
-    "next_step": "dispatch when its after edges have merged (revision 5)",
+    "next_step": "Round 13, first in its fix phase (tvofi, 2026-12-30: \"Move all of it\"; \"I still want round 13 to start as early as feasible, defferals allowed\"). Plan v50. Before the move: dispatch when its after edges have merged (revision 5)",
     "note": "revision 4: catch-up finder pass | move-finding #3787 from R12-CLASS-CLOSE-PRODUCT (issues) | move-finding #4734 from R12-CLASS-CLOSE-PRODUCT (issues) | move-finding #4753 from R12-CLASS-CLOSE-PRODUCT (issues) | move-finding #4645 from R12-GOV-merge-classes (issues) | move-finding #3313 from R12-GOV-metrics (issues) | move-finding #3314 from R12-GOV-metrics (issues) | move-finding #3369 from R12-GOV-metrics (issues) | move-finding #3637 from R12-GOV-metrics (issues) | move-finding #3656 from R12-GOV-metrics (issues) | move-finding #3706 from R12-GOV-metrics (issues) | move-finding #3758 from R12-GOV-metrics (issues) | move-finding #3922 from R12-GOV-metrics (issues) | move-finding #3961 from R12-GOV-metrics (issues) | move-finding #4616 from R12-GOV-selftest-seat (issues) | move-finding #4621 from R12-GOV-selftest-seat (issues) | move-finding #4622 from R12-GOV-selftest-seat (issues) | move-finding #4623 from R12-GOV-selftest-seat (issues) | move-finding #4624 from R12-GOV-selftest-seat (issues) | move-finding #4625 from R12-GOV-selftest-seat (issues) | move-finding #4626 from R12-GOV-selftest-seat (issues) | move-finding #4627 from R12-GOV-selftest-seat (issues) | move-finding #4628 from R12-GOV-selftest-seat (issues) | move-finding #4629 from R12-GOV-selftest-seat (issues) | move-finding #4631 from R12-GOV-selftest-seat (issues) | move-finding #3761 from R12-GOV-scan-coverage (issues) | move-finding #4560 from R12-GOV-scan-coverage (issues) | move-finding #4632 from R12-GOV-scan-coverage (issues) | move-finding #4633 from R12-GOV-scan-coverage (issues) | move-finding #4635 from R12-GOV-scan-coverage (issues) | move-finding #4636 from R12-GOV-scan-coverage (issues) | move-finding #4639 from R12-GOV-scan-coverage (issues)",
     "pr": 4955
    }
@@ -15568,7 +15575,6 @@
    "reviewerModel": "opus",
    "after": [
     "R12-NZONE-PHYSICS",
-    "R12-SEAM-solver-objective",
     "R12-SEAM-solver-tank-credit",
     "R12-SEAM-modes"
    ],
@@ -15644,7 +15650,8 @@
     "R12-SEAM-inputs-freshness",
     "R12-SEAM-cycle",
     "R12-SEAM-actuation-release",
-    "R12-MOVE-M2-SOLVE-PIPELINE"
+    "R12-MOVE-M2-SOLVE-PIPELINE",
+    "R12-STAMP-ROUND-MAJOR"
    ],
    "files": [
     "custom_components/heatpump_optimizer/coordinator.py",
@@ -15676,7 +15683,7 @@
     "branch": "handoff/r12-fix-nzone-cycle-surface-p2",
     "commit": "e404079adf98ea003934175514dabc22ca56fb77",
     "last_step": null,
-    "next_step": "part 2 fixer when acc0 names the join of nzone-solver with batch C; parts 1 and 3 wait for their edges",
+    "next_step": "Round 13, first in its fix phase (tvofi, 2026-12-30: \"Move all of it\"; \"I still want round 13 to start as early as feasible, defferals allowed\"). Plan v50. Before the move: part 2 fixer when acc0 names the join of nzone-solver with batch C; parts 1 and 3 wait for their edges",
     "note": "Cycle surface part 1 has a merge verdict at 5f298b3f and is contained in batch D 9a52198a (not batch E as noted before). part 1 no longer waits for M2 P3: whichever lands second moves the one call (deviation from design 75477dff, by=orch 2026-12-24) Verdict audit 25 December, batch E body source: 5f298b3f pre-nzone-cycle-surface-p1 (already in D): merge unless said. Coordinator 25 December: batch D is split; this group\u2019s part is in D2 (tank credit, #4871, lockstep, eval cost, the zone solver, cycle surface 5f298b3f and cb41cd00, D\u2019s solver repairs), behind D1. 2026-12-25 Batch: D2."
    }
   },
@@ -15719,7 +15726,8 @@
     "R12-SEAM-config-validation",
     "R12-NZONE-SOLVER",
     "R12-SIMPLIFY-P02",
-    "R12-OWNER-COMBI-LAYERED-P0"
+    "R12-OWNER-COMBI-LAYERED-P0",
+    "R12-STAMP-ROUND-MAJOR"
    ],
    "files": [
     "custom_components/heatpump_optimizer/config_flow.py",
@@ -15756,7 +15764,7 @@
     "branch": "handoff/r12-fix-nzone-config-flow-r3",
     "commit": "0cb9e028e76db4a6cfcfb5dac5683c8b6638d6a6",
     "last_step": null,
-    "next_step": "fixer queued as q12 job fix-nzone-config-flow on a trial merge of ea9f52cb with 18316ac1; lands after batch D",
+    "next_step": "Round 13, first in its fix phase (tvofi, 2026-12-30: \"Move all of it\"; \"I still want round 13 to start as early as feasible, defferals allowed\"). Plan v50. Before the move: fixer queued as q12 job fix-nzone-config-flow on a trial merge of ea9f52cb with 18316ac1; lands after batch D",
     "note": "Fix review blocked at f756df06 (stale-layout, ncf-1 to ncf-3; verdict cbbd6936); second fixer round queued on batch D 8846b940. revision 7: Stage A (Zone groups), owner ruling 2026-12-21, Stage-B-ready for Round 13 (One zone per room) Reviewed, merge (985e967933): lands whole and only after D2; mutation sites pinned before opening.",
     "pr": 5017
    }
@@ -15804,7 +15812,8 @@
     "R12-OWNER-PROCESS-FLOW-OVERHAUL",
     "R12-MOVE-M5-CARD-SPLIT",
     "R12-OWNER-PROCESS-FLOW-CARD",
-    "R12-SEAM-card-visual-F"
+    "R12-SEAM-card-visual-F",
+    "R12-STAMP-ROUND-MAJOR"
    ],
    "files": [
     "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
@@ -15831,7 +15840,7 @@
     "branch": "handoff/r12-nzone-card-docs",
     "commit": "1ecef44c72adc6a26f05a4d4fb728a3547b39627",
     "last_step": null,
-    "next_step": "dispatch when its after edges have merged (revision 7)",
+    "next_step": "Round 13, first in its fix phase (tvofi, 2026-12-30: \"Move all of it\"; \"I still want round 13 to start as early as feasible, defferals allowed\"). Plan v50. Before the move: dispatch when its after edges have merged (revision 7)",
     "note": "revision 7: Stage A (Zone groups), owner ruling 2026-12-21, Stage-B-ready for Round 13 (One zone per room) Merge verdict at c530e75d38cab4a3b7cd340d8b4005b6c9069296 (probe/pre-nzone-card-docs-c530e75d-local). Coordinator, 25 December: with M5 parts 2 to 4 it is its own second card batch, stacked on batch D\u2019s final head and opened right behind D, not waiting for E; R12-OWNER-CARD-MODULES follows on it. Only a part that reads something batch E alone brings goes with E."
    }
   },
@@ -20502,7 +20511,9 @@
    },
    "fixerModel": "opus",
    "reviewerModel": "opus",
-   "after": [],
+   "after": [
+    "R12-STAMP-ROUND-MAJOR"
+   ],
    "files": [
     "dev/governance/roles/fix-review.md"
    ],
@@ -20518,7 +20529,7 @@
     "branch": null,
     "commit": "4fe49cec1b177c99a1ce6b30aefd8552b31e5b49",
     "last_step": null,
-    "next_step": "dispatch fixer.md; merge after #4889",
+    "next_step": "Round 13, first in its fix phase (tvofi, 2026-12-30: \"Move all of it\"; \"I still want round 13 to start as early as feasible, defferals allowed\"). Plan v50. Before the move: dispatch fixer.md; merge after #4889",
     "pr": 4924,
     "note": "plan source: plan/r12 plan move 2026-12-23, late finding Fix review 2026-12-25: merge at 98cee42b4de2 (probe/pre-gov-merge-classes-98cee42b-local 8afa7a84), handoff/gov-merge-classes-r2; no batch named yet. Coordinator 2026-12-25: joins the tools batch."
    },
@@ -21336,7 +21347,8 @@
     "R12-SEAM-structure-counters-F",
     "R12-SEAM-test-barriers",
     "R12-SEAM-test-gates-F",
-    "R12-TEXT-docs-mechanics"
+    "R12-TEXT-docs-mechanics",
+    "R12-STAMP-ROUND-MAJOR"
    ],
    "files": [
     "custom_components/heatpump_optimizer/strings.json",
@@ -21360,7 +21372,7 @@
     "branch": null,
     "commit": "55c2b7f008587f1aaa78c3d5d6a771b6be79d7ca",
     "last_step": null,
-    "next_step": "dispatch when every group in `after` has merged",
+    "next_step": "Round 13, first in its fix phase (tvofi, 2026-12-30: \"Move all of it\"; \"I still want round 13 to start as early as feasible, defferals allowed\"). Plan v50. Before the move: dispatch when every group in `after` has merged",
     "pr": null,
     "note": "plan source: plan/r12 plan move 2026-12-24, final verification by surface; overlap admitted (R12-SEAM-actuation-lifecycle, R12-SEAM-config-flow-input, R12-SEAM-config-validation, R12-NZONE-CONFIG-FLOW, R12-SEAM-learners-admission-F, R12-SEAM-services-repairs-F, R12-TEXT-act-wrong-first): the plan orders shared files by after-edges and the hot-file order (plan r12 7f2d990d, approved at plan-verdict/r12-d5d6-rev2)"
    },
@@ -21413,7 +21425,8 @@
     "R12-SEAM-test-gates-F",
     "R12-TEXT-product-strings",
     "R12-TEXT-docs-setup",
-    "R12-TEXT-docs-mechanics"
+    "R12-TEXT-docs-mechanics",
+    "R12-STAMP-ROUND-MAJOR"
    ],
    "files": [
     "custom_components/heatpump_optimizer/optimizer.py",
@@ -21451,7 +21464,7 @@
     "branch": null,
     "commit": "555db4e38bb400f5d30012912511ef78b0aa6c05",
     "last_step": null,
-    "next_step": "dispatch when every group in `after` has merged",
+    "next_step": "Round 13, first in its fix phase (tvofi, 2026-12-30: \"Move all of it\"; \"I still want round 13 to start as early as feasible, defferals allowed\"). Plan v50. Before the move: dispatch when every group in `after` has merged",
     "pr": null,
     "note": "plan source: plan/r12 plan move 2026-12-24, final verification by surface; overlap admitted (R12-SEAM-money-settlement, R12-SEAM-actuation-lifecycle, R12-SEAM-actuation-step, R12-SEAM-config-flow-input, R12-SEAM-config-validation, R12-TEXT-product-strings, R12-TEXT-docs-setup, R12-TEXT-docs-mechanics, R12-TEXT-comments-production, R12-NZONE-LEARNER, R12-NZONE-PHYSICS, R12-NZONE-SOLVER, R12-NZONE-CYCLE-SURFACE, R12-NZONE-CONFIG-FLOW, R12-MOVE-M3-DUPLICATION, R12-SEAM-learners-sysid-F, R12-SEAM-money-tariff-F, R12-SEAM-learners-admission-F, R12-SEAM-money-scenario-hybrid-F, R12-SEAM-plant-shape-F, R12-SEAM-actuation-release-F, R12-SEAM-entry-config-F, R12-SEAM-inputs-freshness-F, R12-SEAM-services-repairs-F, R12-SEAM-modes-F): the plan orders shared files by after-edges and the hot-file order (plan r12 7f2d990d, approved at plan-verdict/r12-d5d6-rev2)"
    },
@@ -22049,7 +22062,8 @@
     "R12-OWNER-CIRCULATION-PLANNING",
     "R12-OWNER-SLOW-DEVICE-FALLBACK",
     "R12-OUTSIDE-REPORT-LEARN-WHY",
-    "R12-OWNER-DISINFECTION-CYCLE"
+    "R12-OWNER-DISINFECTION-CYCLE",
+    "R12-STAMP-ROUND-MAJOR"
    ],
    "files": [
     "tests/features.py",
@@ -22090,7 +22104,7 @@
     "branch": null,
     "commit": null,
     "last_step": null,
-    "next_step": "dispatch fixer.md",
+    "next_step": "Round 13, first in its fix phase (tvofi, 2026-12-30: \"Move all of it\"; \"I still want round 13 to start as early as feasible, defferals allowed\"). Plan v50. Before the move: dispatch fixer.md",
     "pr": null,
     "note": "plan source: plan/r12 plan move 2026-12-23, late D5 and D6 findings; overlap admitted (R12-SEAM-money-settlement, R12-SEAM-solver-dhw-legs, R12-SEAM-actuation-lifecycle, R12-SEAM-actuation-step, R12-SEAM-config-flow-input, R12-SEAM-config-validation, R12-GOV-scan-coverage, R12-TEXT-docs-setup, R12-TEXT-comments-tooling, R12-TEXT-dev-docs, R12-LEDGERED-SURVIVORS, R12-SEAM-test-gates-F, R12-SEAM-plant-shape-F, R12-SEAM-modes-F): the plan orders shared files by after-edges and the hot-file order (plan r12 7f2d990d, approved at plan-verdict/r12-d5d6-rev2) | move-finding #4384 from R12-TEXT-comments-tooling (issues) | move-finding #4393 from R12-TEXT-comments-tooling (issues) | move-finding #4394 from R12-TEXT-comments-tooling (issues) | move-finding #4395 from R12-TEXT-comments-tooling (issues) | set-bugs 1 row(s)"
    },
@@ -22208,7 +22222,8 @@
     "R12-OWNER-CIRCULATION-PLANNING",
     "R12-OWNER-SLOW-DEVICE-FALLBACK",
     "R12-OUTSIDE-REPORT-LEARN-WHY",
-    "R12-OWNER-DISINFECTION-CYCLE"
+    "R12-OWNER-DISINFECTION-CYCLE",
+    "R12-STAMP-ROUND-MAJOR"
    ],
    "files": [
     "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js"
@@ -22224,7 +22239,7 @@
     "branch": null,
     "commit": "55c2b7f008587f1aaa78c3d5d6a771b6be79d7ca",
     "last_step": null,
-    "next_step": "dispatch fixer.md",
+    "next_step": "Round 13, first in its fix phase (tvofi, 2026-12-30: \"Move all of it\"; \"I still want round 13 to start as early as feasible, defferals allowed\"). Plan v50. Before the move: dispatch fixer.md",
     "pr": null,
     "note": "plan source: plan/r12 plan move 2026-12-23, late D5 and D6 findings; overlap admitted (R12-TEXT-product-strings, R12-TEXT-docs-mechanics, R12-TEXT-comments-production, R12-NZONE-CARD-DOCS, R12-SEAM-card-visual-F): the plan orders shared files by after-edges and the hot-file order (plan r12 7f2d990d, approved at plan-verdict/r12-d5d6-rev2) | move-finding #4527 from R12-TEXT-product-strings (issues) | set-bugs 1 row(s)"
    },
@@ -22297,7 +22312,8 @@
     "R12-SEAM-entity-metadata",
     "R12-SEAM-climate-state",
     "R12-SEAM-modes-F",
-    "R12-GOV-policy-dedup"
+    "R12-GOV-policy-dedup",
+    "R12-STAMP-ROUND-MAJOR"
    ],
    "files": [
     "tests/README.md"
@@ -22311,7 +22327,7 @@
     "branch": null,
     "commit": null,
     "last_step": null,
-    "next_step": "dispatch fixer.md",
+    "next_step": "Round 13, first in its fix phase (tvofi, 2026-12-30: \"Move all of it\"; \"I still want round 13 to start as early as feasible, defferals allowed\"). Plan v50. Before the move: dispatch fixer.md",
     "pr": null,
     "note": "plan source: plan/r12 plan move 2026-12-23, late D5 and D6 findings | move-finding #4540 from R12-TEXT-dev-docs (issues)"
    },
@@ -22549,7 +22565,8 @@
     "R12-SEAM-structure-counters-F",
     "R12-SEAM-test-barriers",
     "R12-SEAM-test-gates-F",
-    "R12-TEXT-dev-docs"
+    "R12-TEXT-dev-docs",
+    "R12-STAMP-ROUND-MAJOR"
    ],
    "files": [
     "README.md",
@@ -22572,7 +22589,7 @@
     "branch": null,
     "commit": null,
     "last_step": null,
-    "next_step": "dispatch when every group in `after` has merged",
+    "next_step": "Round 13, first in its fix phase (tvofi, 2026-12-30: \"Move all of it\"; \"I still want round 13 to start as early as feasible, defferals allowed\"). Plan v50. Before the move: dispatch when every group in `after` has merged",
     "pr": null,
     "note": "plan source: plan/r12 plan move 2026-12-24, final verification by surface; overlap admitted (R12-SEAM-solver-dhw-legs, R12-SEAM-actuation-step, R12-SEAM-config-flow-input, R12-SEAM-config-validation, R12-TEXT-product-strings, R12-TEXT-docs-setup, R12-TEXT-docs-mechanics, R12-TEXT-dev-docs, R12-NZONE-CARD-DOCS, R12-SEAM-card-visual-F, R12-SEAM-learners-admission-F, R12-SEAM-actuation-release-F, R12-TEXT-act-wrong-first): the plan orders shared files by after-edges and the hot-file order (plan r12 7f2d990d, approved at plan-verdict/r12-d5d6-rev2)"
    },
@@ -22624,7 +22641,8 @@
     "R12-SEAM-structure-counters-F",
     "R12-SEAM-test-barriers",
     "R12-SEAM-test-gates-F",
-    "R12-TEXT-docs-mechanics"
+    "R12-TEXT-docs-mechanics",
+    "R12-STAMP-ROUND-MAJOR"
    ],
    "files": [
     "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js"
@@ -22640,7 +22658,7 @@
     "branch": null,
     "commit": "55c2b7f008587f1aaa78c3d5d6a771b6be79d7ca",
     "last_step": null,
-    "next_step": "dispatch when every group in `after` has merged",
+    "next_step": "Round 13, first in its fix phase (tvofi, 2026-12-30: \"Move all of it\"; \"I still want round 13 to start as early as feasible, defferals allowed\"). Plan v50. Before the move: dispatch when every group in `after` has merged",
     "pr": null,
     "note": "plan source: plan/r12 plan move 2026-12-24, final verification by surface; overlap admitted (R12-TEXT-product-strings, R12-TEXT-docs-mechanics, R12-TEXT-comments-production, R12-NZONE-CARD-DOCS, R12-SEAM-card-visual-F, R12-TEXT-card): the plan orders shared files by after-edges and the hot-file order (plan r12 7f2d990d, approved at plan-verdict/r12-d5d6-rev2)"
    },
@@ -22692,7 +22710,8 @@
     "R12-SEAM-learners-sysid-F",
     "R12-SEAM-money-scenario-hybrid",
     "R12-SEAM-money-scenario-hybrid-F",
-    "R12-TEXT-docs-setup"
+    "R12-TEXT-docs-setup",
+    "R12-STAMP-ROUND-MAJOR"
    ],
    "files": [
     "tests/README.md",
@@ -22707,7 +22726,7 @@
     "branch": null,
     "commit": null,
     "last_step": null,
-    "next_step": "dispatch when every group in `after` has merged",
+    "next_step": "Round 13, first in its fix phase (tvofi, 2026-12-30: \"Move all of it\"; \"I still want round 13 to start as early as feasible, defferals allowed\"). Plan v50. Before the move: dispatch when every group in `after` has merged",
     "pr": null,
     "note": "plan source: plan/r12 plan move 2026-12-24, final verification by surface; overlap admitted (R12-TEXT-docs-setup, R12-TEXT-tests-readme): the plan orders shared files by after-edges and the hot-file order (plan r12 7f2d990d, approved at plan-verdict/r12-d5d6-rev2)"
    },
@@ -22756,9 +22775,7 @@
    },
    "fixerModel": "opus",
    "reviewerModel": "opus",
-   "after": [
-    "R12-SEAM-solver-objective"
-   ],
+   "after": [],
    "files": [
     "custom_components/heatpump_optimizer/optimizer.py",
     "custom_components/heatpump_optimizer/ledger.py",
@@ -23104,7 +23121,8 @@
     "R12-MOVE-M1-INPUT-BOUNDARY",
     "R12-NZONE-PHYSICS",
     "R12-SEAM-learners-sysid-F",
-    "R12-SEAM-modes-F"
+    "R12-SEAM-modes-F",
+    "R12-STAMP-ROUND-MAJOR"
    ],
    "files": [
     "custom_components/heatpump_optimizer/disinfection.py",
@@ -23121,7 +23139,8 @@
     "branch": "handoff/r12-owner-disinfection-cycle",
     "note": "Sixth review: Fix review: blocked 2c4d51f60e0283d16a77a14e8c31b80d39da5e40 product-tradeoff-regression: a pump that tops out between 59.0 and 59.5 C is held again and again with no notice that it stopped, and the rooms get colder than on D2 alone at a higher bill. Repair queued as fix-r12-owner-disinfection-cycle-r7 with the coordinator rulings.",
     "commit": "369dd17db793c0fd31fdb35d69599273eddd303d",
-    "pr": 4970
+    "pr": 4970,
+    "next_step": "Round 13, first in its fix phase (tvofi, 2026-12-30: \"Move all of it\"; \"I still want round 13 to start as early as feasible, defferals allowed\"). Plan v50."
    },
    "carry": [
     "NOTE 2: a combi store whose slab hangs directly on it (2026-12-25, 05:25Z) Measured in an independent plant, planned again every half hour for 32 hours: in a combi store where the valve feeds the upper floor and the slab is fed directly from the store, two zones and limit 50, a due disinfection cycle never completes. The store tops out at 50.9 to 52.3 \u00b0C, on main and on batch D alike. With the pump's full 6 kW on hot water for six hours the store stood at 45.6 \u00b0C: the slab takes the heat faster than the pump can add it. Decided by the orchestrator in the owner's place, 2026-12-25: 1. Such a cycle is never credited, and never counted as done because it was planned. 2. The program says so where the reader looks for the cycle: 60 \u00b0C is out of reach in this piping, and why. The text names what helps: the pump's own disinfection programme, or closing the floor circuit by hand while it runs. 3. The program does not claim to hold the slab back: it has no actuator for that circuit in this piping. 4. How often a cycle that the plan's own walk cannot complete is tried again is yours to propose, with the heat each try costs (32 hours: 171 kWh against main's 145 in one house, part of it the tap minimum). Never a try every half hour. 5. Rows: the three houses above, plus one where the same piping does reach 60 \u00b0C, so that the message has a null control. Take it as a second part if it would delay the first.",
@@ -23228,7 +23247,6 @@
    "severity": "high",
    "wave": 12,
    "after": [
-    "R12-SEAM-solver-objective",
     "R12-SEAM-solver-tank-credit",
     "R12-NZONE-SOLVER",
     "R12-SIMPLIFY-P08",
@@ -23287,7 +23305,6 @@
    ],
    "findings": [],
    "after": [
-    "R12-SEAM-solver-objective",
     "R12-SEAM-actuation-lifecycle",
     "R12-SEAM-actuation-feedback",
     "R12-SEAM-config-flow-input",
@@ -23296,41 +23313,23 @@
     "R12-GOV-selftest-seat",
     "R12-GOV-selftest-policy",
     "R12-GOV-metrics",
-    "R12-TEXT-product-strings",
     "R12-TEXT-docs-setup",
     "R12-TEXT-docs-mechanics",
-    "R12-TEXT-comments-production",
-    "R12-TEXT-comments-tooling",
-    "R12-TEXT-dev-docs",
     "R12-EVAL-COVERAGE",
     "R12-EVAL-COVERAGE-READ",
-    "R12-CLASS-CLOSE-PRODUCT",
-    "R12-CLASS-CLOSE-GOV",
     "R12-LEDGERED-SURVIVORS",
     "R12-NZONE-SOLVER",
-    "R12-NZONE-CYCLE-SURFACE",
-    "R12-NZONE-CONFIG-FLOW",
-    "R12-NZONE-CARD-DOCS",
     "R12-SEAM-test-gates-F",
     "R12-EVAL-REGRET-INSTALLS-F",
     "R12-SEAM-actuation-release-F",
     "R12-SEAM-inputs-freshness-F",
     "R12-SEAM-structure-counters-F",
     "R12-GOV-inherited-red",
-    "R12-GOV-merge-classes",
     "R12-TEXT-tools-stable",
     "R12-GOV-ledger-tools",
     "R12-MOVE-M4-OPTIONS-SCHEMA",
     "R12-MOVE-M5-CARD-SPLIT",
-    "R12-TEXT-verify-strings",
-    "R12-TEXT-verify-comments",
-    "R12-TEXT-comments-tests",
-    "R12-TEXT-card",
-    "R12-TEXT-tests-readme",
     "R12-MOVE-M2-SOLVE-PIPELINE",
-    "R12-TEXT-verify-docs",
-    "R12-TEXT-verify-card",
-    "R12-TEXT-verify-dev",
     "R12-SEAM-solver-tank-credit",
     "R12-MOVE-M6-SOLVE-FRAME",
     "R12-OWNER-POWER-SWITCH-ON-STOP",
@@ -23339,7 +23338,6 @@
     "R12-OWNER-CIRCULATION-PLANNING",
     "R12-OWNER-MERGE-METHODS",
     "R12-OWNER-CARD-MODULES",
-    "R12-OWNER-DISINFECTION-CYCLE",
     "R12-OWNER-BATCH-BUILDER",
     "R12-OWNER-SPECIAL-CASE-AUDIT",
     "R12-OUTSIDE-REPORT-LEARN-WHY",
@@ -23347,7 +23345,6 @@
     "R12-OWNER-STATELESS-DOCS",
     "R12-OWNER-ROUND-PLAYBOOK",
     "R12-OWNER-NIGHT-MINIMUM",
-    "R12-OWNER-ASSISTANT-GUIDE",
     "R12-SIMPLIFY-P01",
     "R12-SIMPLIFY-P02",
     "R12-SIMPLIFY-P03",
@@ -23356,18 +23353,13 @@
     "R12-SIMPLIFY-P06",
     "R12-SIMPLIFY-P07",
     "R12-SIMPLIFY-P08",
-    "R12-SIMPLIFY-P09",
     "R12-SIMPLIFY-P09-SHORTFALL",
     "R12-SIMPLIFY-P10",
-    "R12-SIMPLIFY-P11",
     "R12-SIMPLIFY-P12",
-    "R12-SIMPLIFY-P14",
     "R12-SIMPLIFY-P15",
     "R12-SIMPLIFY-P16",
-    "R12-SIMPLIFY-P17",
     "R12-OWNER-EMITTER-P2",
     "R12-OWNER-EMITTER-P3",
-    "R12-ONE-ENGINE-CPU",
     "R12-ONE-ENGINE",
     "R12-SEAM-actuation-feedback-P2",
     "R12-MOVE-M7-STORE-SCHEMA",
@@ -23426,10 +23418,7 @@
    "issues": [],
    "fixes": [],
    "findings": [],
-   "after": [
-    "R12-TEXT-dev-docs",
-    "R12-CLASS-CLOSE-GOV"
-   ],
+   "after": [],
    "files": [
     "dev/",
     "CLAUDE.md",
@@ -23479,7 +23468,6 @@
    "findings": [],
    "after": [
     "R12-OWNER-MERGE-METHODS",
-    "R12-CLASS-CLOSE-GOV",
     "R12-OWNER-PROPOSAL-TRIAGE",
     "R12-OWNER-PROPOSAL-BUILD",
     "R12-OWNER-BUG-CAUSE",
@@ -23568,7 +23556,8 @@
    "wave": 12,
    "after": [
     "R12-NZONE-CONFIG-FLOW",
-    "R12-MOVE-M4-OPTIONS-SCHEMA"
+    "R12-MOVE-M4-OPTIONS-SCHEMA",
+    "R12-STAMP-ROUND-MAJOR"
    ],
    "issues": [],
    "fixes": [],
@@ -23595,7 +23584,8 @@
     "note": "overlap admitted (R12-TEXT-product-strings, R12-TEXT-docs-setup, R12-TEXT-comments-production, R12-TEXT-verify-comments): An owner group of 25 December; the text and docs groups that share its files are ordered after it. | set-files files ['custom_components/heatpump_optimizer/assistant.py', 'custom_components/heatpump_optimizer/assistant_flow.py', 'custom_components/heatpump_optimizer/config_flow.py'] -> ['custom_components/heatpump_optimizer/assistant.py', 'custom_components/heatpump_optimizer/assistant_flow.py', 'custom_components/heatpump_optimizer/config_flow.py', 'custom_components/heatpump_optimizer/strings.json', 'custom_components/heatpump_optimizer/translations/da.json', 'custom_components/heatpump_optimizer/translations/de.json', 'custom_components/heatpump_optimizer/translations/en.json', 'custom_components/heatpump_optimizer/translations/fi.json', 'custom_components/heatpump_optimizer/translations/nb.json', 'custom_components/heatpump_optimizer/translations/sv.json']; hot_files [] -> ['assistant.py', 'assistant_flow.py', 'config_flow.py', 'strings.json'] (cite origin/plan/r12-simplify@0a305e1fa3)",
     "branch": "handoff-wip/r12-fix-r12-owner-assistant-guide-1a-comms",
     "pr": 5017,
-    "commit": "0cb9e028e76db4a6cfcfb5dac5683c8b6638d6a6"
+    "commit": "0cb9e028e76db4a6cfcfb5dac5683c8b6638d6a6",
+    "next_step": "Round 13, first in its fix phase (tvofi, 2026-12-30: \"Move all of it\"; \"I still want round 13 to start as early as feasible, defferals allowed\"). Plan v50."
    },
    "carry": [
     "tvofi, 25 December, verbatim, on the button that asks the model for tuning proposals: \"Yes, remove the button once the setup check replaces it\". In R12-OWNER-ASSISTANT-GUIDE: part 1 (set-up check and page of outcomes) and the removal of the button with everything that serves only it (prompt building, parse of the reply, service field, texts in six languages, docs, tests) land in ONE release, never the removal first; the design lists what goes and what the free-text part still uses; archscore before and after. A release line tells users what replaces it. Part 0 is only the 200-character fault, and only if the free text survives.",
@@ -23828,7 +23818,6 @@
    "fixerModel": "sonnet",
    "reviewerModel": "opus",
    "after": [
-    "R12-SEAM-solver-objective",
     "R12-SEAM-solver-tank-credit",
     "R12-NZONE-SOLVER"
    ],
@@ -23881,7 +23870,6 @@
    "fixerModel": "opus",
    "reviewerModel": "opus",
    "after": [
-    "R12-SEAM-solver-objective",
     "R12-SEAM-solver-tank-credit",
     "R12-NZONE-SOLVER"
    ],
@@ -23935,7 +23923,8 @@
    "after": [
     "R12-SEAM-solver-objective",
     "R12-SEAM-solver-tank-credit",
-    "R12-NZONE-SOLVER"
+    "R12-NZONE-SOLVER",
+    "R12-STAMP-ROUND-MAJOR"
    ],
    "files": [
     "custom_components/heatpump_optimizer/thermal_model.py",
@@ -23958,7 +23947,7 @@
     "branch": null,
     "commit": "0cb9e028e76db4a6cfcfb5dac5683c8b6638d6a6",
     "last_step": null,
-    "next_step": "dispatch fixer.md",
+    "next_step": "Round 13, first in its fix phase (tvofi, 2026-12-30: \"Move all of it\"; \"I still want round 13 to start as early as feasible, defferals allowed\"). Plan v50. Before the move: dispatch fixer.md",
     "pr": 5017,
     "note": "plan r12 revision 17; overlap admitted (R12-TEXT-product-strings, R12-TEXT-docs-mechanics, R12-TEXT-comments-production, R12-TEXT-verify-comments, R12-SIMPLIFY-P08): Plan revision 21 (0a305e1fa3): row added with its edges."
    },
@@ -24056,7 +24045,8 @@
    "reviewerModel": "opus",
    "after": [
     "R12-NZONE-CONFIG-FLOW",
-    "R12-MOVE-M4-OPTIONS-SCHEMA"
+    "R12-MOVE-M4-OPTIONS-SCHEMA",
+    "R12-STAMP-ROUND-MAJOR"
    ],
    "files": [
     "custom_components/heatpump_optimizer/config_flow.py",
@@ -24083,7 +24073,7 @@
     "branch": "handoff/r12-simplify-p14",
     "commit": "9ecadb1852c25da6b06ab7c5cf6a746e781c3259",
     "last_step": null,
-    "next_step": "fix review merge at 9ecadb1852 (fc296ae3); one commit on M4 d802c2075e; lands in the zone setup batch, not in batch G",
+    "next_step": "Round 13, first in its fix phase (tvofi, 2026-12-30: \"Move all of it\"; \"I still want round 13 to start as early as feasible, defferals allowed\"). Plan v50. Before the move: fix review merge at 9ecadb1852 (fc296ae3); one commit on M4 d802c2075e; lands in the zone setup batch, not in batch G",
     "pr": null,
     "note": "plan r12 revision 18: back in round 12 by the order of 2026-12-25; overlap admitted (R12-TEXT-product-strings, R12-TEXT-docs-setup, R12-TEXT-docs-mechanics, R12-TEXT-comments-production, R12-TEXT-verify-comments): Plan revision 21 (0a305e1fa3): row added with its edges."
    },
@@ -24639,7 +24629,8 @@
    "fixerModel": "sonnet",
    "reviewerModel": "opus",
    "after": [
-    "R12-SIMPLIFY-P08"
+    "R12-SIMPLIFY-P08",
+    "R12-STAMP-ROUND-MAJOR"
    ],
    "files": [
     "custom_components/heatpump_optimizer/optimizer.py",
@@ -24655,7 +24646,7 @@
     "branch": null,
     "commit": "369dd17db793c0fd31fdb35d69599273eddd303d",
     "last_step": null,
-    "next_step": "dispatch fixer.md",
+    "next_step": "Round 13, first in its fix phase (tvofi, 2026-12-30: \"Move all of it\"; \"I still want round 13 to start as early as feasible, defferals allowed\"). Plan v50. Before the move: dispatch fixer.md",
     "pr": 4970,
     "note": "plan r12 revision 17; overlap admitted (R12-TEXT-comments-production, R12-TEXT-verify-comments, R12-SIMPLIFY-P08, R12-SIMPLIFY-P11): Plan revision 21 (0a305e1fa3): row added with its edges."
    },
@@ -24745,7 +24736,8 @@
    "reviewerModel": "opus",
    "after": [
     "R12-SIMPLIFY-P16",
-    "R12-OWNER-COMBI-LAYERED-P0"
+    "R12-OWNER-COMBI-LAYERED-P0",
+    "R12-STAMP-ROUND-MAJOR"
    ],
    "files": [
     "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
@@ -24761,7 +24753,7 @@
     "branch": "handoff/r12-simplify-p17",
     "commit": "ba7b69f92ef524468937d3bd5febb9bc5264544f",
     "last_step": null,
-    "next_step": "dispatch fixer.md",
+    "next_step": "Round 13, first in its fix phase (tvofi, 2026-12-30: \"Move all of it\"; \"I still want round 13 to start as early as feasible, defferals allowed\"). Plan v50. Before the move: dispatch fixer.md",
     "pr": 4951,
     "note": "The look approved by tvofi on 26 December, as the orchestrator reports; batch H, a335cdecbc99aa2ad; fix review merge at b65df290b4f9b0edc578e0fef64e931bbc745061; merges after P16."
    },
@@ -24807,7 +24799,8 @@
     "R12-SEAM-solver-objective",
     "R12-SEAM-solver-tank-credit",
     "R12-NZONE-SOLVER",
-    "R12-ONE-ENGINE-P2"
+    "R12-ONE-ENGINE-P2",
+    "R12-STAMP-ROUND-MAJOR"
    ],
    "files": [
     "custom_components/heatpump_optimizer/zone_physics.py",
@@ -24821,7 +24814,7 @@
     "branch": null,
     "commit": "9021428bab5d",
     "last_step": null,
-    "next_step": "dispatch fixer.md",
+    "next_step": "Round 13, first in its fix phase (tvofi, 2026-12-30: \"Move all of it\"; \"I still want round 13 to start as early as feasible, defferals allowed\"). Plan v50. Before the move: dispatch fixer.md",
     "pr": null,
     "note": "plan r12 revision 18; overlap admitted (R12-SIMPLIFY-P08, R12-SIMPLIFY-P11): Plan revision 21 (0a305e1fa3): row added with its edges."
    },
@@ -25162,10 +25155,7 @@
    "fixerModel": "opus",
    "reviewerModel": "opus",
    "after": [
-    "R12-ONE-ENGINE-CPU",
     "R12-OWNER-EMITTER-P3",
-    "R12-SIMPLIFY-P11",
-    "R12-NZONE-CONFIG-FLOW",
     "R12-OWNER-COMBI-LAYERED",
     "R12-OWNER-CIRCULATION-PLANNING",
     "R12-ONE-ENGINE-P3"
@@ -25788,6 +25778,46 @@
     "note": "owner order tvofi 2026-12-28T22:48Z; overlap admitted (R12-TEXT-comments-tests, R12-TEXT-verify-docs): owner order tvofi 2026-12-28T22:48Z",
     "pr": null
    }
+  },
+  {
+   "group": "R12-STAMP-ROUND-MAJOR",
+   "lane": "IN",
+   "kind": "owner-step",
+   "class": "process",
+   "severity": "medium",
+   "size": "S",
+   "wave": 12,
+   "issues": [],
+   "fixes": [],
+   "findings": [],
+   "after": [
+    "R12-CLOSEOUT-CLEANUP"
+   ],
+   "files": [],
+   "hot_files": [],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "effort": "medium",
+   "model": {
+    "fixer": "sonnet",
+    "rca": null,
+    "record": "sonnet",
+    "reviewer": "opus",
+    "runner": "haiku"
+   },
+   "fixerModel": "sonnet",
+   "reviewerModel": "opus",
+   "architect_note": "",
+   "source": "programme",
+   "brief": "The closing stamp of round 12, v12.0.0 (dev/governance/roles/orchestrator.md): tools/release/stamp.py --round-close 12 on the last commit of main, once its FULL run is green as a whole. Groups after this one are round 13's.",
+   "resume": {
+    "stage": "not-started",
+    "note": null,
+    "commit": null,
+    "next_step": "after the round 12 closeout: the v12.0.0 stamp on a whole green FULL run of main, by the lead; tools/release/stamp.py --round-close 12"
+   },
+   "carry": []
   }
  ]
 }
