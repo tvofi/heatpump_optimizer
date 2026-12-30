@@ -32,3 +32,4 @@
 1798669745 CKPT ledger: 8 stale rows out, 43 pinned; second pass with guard_pins snapshot 23af0ea23e2e
 1798669751 HB waits for finished
 1798670028 HB waits for finished
+1798670265 HB waits for finished
