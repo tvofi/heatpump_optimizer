@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/repairs.py:ScenarioExternalOfferRepairFlow._apply_connect CMP_BOUND ece1b506",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        if factor is None or not (0.001 <= factor <= 1000.0):",
+  "reason": "Both CMP_BOUND variants (`0.001 < factor <= 1000.0` and `0.001 <= factor < 1000.0`) killed by tests/guard_pins.py via mutant_run.py --copy-tree (SURVIVED NULL, KILLED repairs_ece1b506_CMP_BOUND_lo and repairs_ece1b506_CMP_BOUND_hi): exact currency factors 0.001 and 1000.0 are accepted."
+}
