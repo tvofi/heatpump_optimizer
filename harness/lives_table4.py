@@ -1,7 +1,7 @@
 """Lives as a table (from lives_table.py). Head and main of this reading; main at -10 and 7 C comes from the brc3 review's files (out/lives of 1beb83b3f7; main's product code is the same commit range, a5b4956115)."""
 import json,glob,os,sys
 H=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); old=sys.argv[1]; R={}
-for d,who in ((H+'/out/lives','now'),(H+'/out/lives_b','now'),(H+'/out/lives_restart','restart 12:00 daily'),(H+'/out/lives_restart8','restart 04:00 and 18:00 daily'),(H+'/out/lives_restart_top','restart 04:00 and 18:00, lower seeded from the top'),(old,'brc3 review')):
+for d,who in ((H+'/out/lives','now'),(H+'/out/lives_b','now'),(H+'/out/lives_restart','restart 12:00 daily'),(H+'/out/lives_restart8','restart 04:00 and 18:00 daily'),(H+'/out/lives_restart_top','restart 04:00 and 18:00, lower seeded from the top'),(H+'/out/lives_top_always','lower part read from the top probe every cycle'),(old,'brc3 review')):
     for f in sorted(glob.glob(d+'/*.json')):
         try: j=json.load(open(f))
         except Exception: continue

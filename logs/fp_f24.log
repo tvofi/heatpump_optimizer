@@ -1426,3 +1426,51 @@ No heating plan 30 minutes after the start; the first optimization has not finis
   ok   it carries this cycle's readings and new plan, none of the cycle before's (hot water)
   ok   it says nothing of the plan before, and the advisor's ranking stands as last published (hot water)
   ok   the cycle's end publishes every key as a full build of that moment gives it (hot water)
+  ok   the publication ahead of the write equals a full build of that cycle, key by key (two zones, no tank)
+  ok   it carries this cycle's readings and new plan, none of the cycle before's (two zones, no tank)
+  ok   it says nothing of the plan before, and the advisor's ranking stands as last published (two zones, no tank)
+  ok   the cycle's end publishes every key as a full build of that moment gives it (two zones, no tank)
+
+-- one frame around both solve paths (R12-MOVE-M6-SOLVE-FRAME)
+  ok   each step the two solve paths share has one call site; a step that is not found reads 0 and fails too
+  ok   a published bill is the draw as received, the reference's bill is the thermostat's, and the saving is what is left of the two after the settlement and the fuels
+  ok   the space path bills the draw the house receives, not the one shipped: under a learned approach the two pay differently (null: without one, they are the same draw)
+  ok   the published baseline is the thermostat's draw; with hot water it is that and the always-hot tank's
+  ok   the settlement is handed the tank's cap where there is a tank, and a reference that ends with it at the setpoint without writing that into the baseline's own end
+  ok   what the hot-water path alone works out reaches the result: the shortfall of a tank that may not heat, and the tank's COP per step
+
+-- R12-OWNER-NIGHT-MINIMUM: night_min_offset floor and comfort band
+  ok   the night floor is min_temperature less night_min_offset, 0.5 K unset; the day floor is not moved
+  ok   a widened night floor stops at the lower of 15 C and the unwidened night floor across offsets
+  ok   solve_bands widening applies night_min_offset on the unwidened night floor
+  ok   a holiday setback below the night floor still wins at a 3 K offset
+  ok   a night temperature under the night limit is night_below_limit, with the night and the limit
+  ok   at offset 0 the night limit is the minimum itself
+  ok   from the night limit up to the minimum the night temperature is accepted
+  ok   a night temperature on a limit that rounds in binary (19 - 0.1) is not below it
+  ok   the day temperature under the minimum is refused as before, whatever the night may do
+  ok   a night temperature over the maximum is still comfort_outside_band
+  ok   a night on the minimum, and a holiday night under the limit, are no error
+
+-- #4934: outdoor forecast anchoring to live thermometer via plan_step.hold_current_hour
+  ok   #4934 null control: matching live thermometer or None leaves forecast unchanged; decay_hours=0 keeps later hours raw
+  ok   #4934: 2 K colder live thermometer anchors hour 0 to 10 C and decays exponentially into hours 1+
+  ok   #4934: anchored forecast plans more near-term heat and keeps light house warmer under real 10 C
+
+-- freq_control: boundary guards for FrequencyMap and FrequencyWatchdog
+  ok   freq map: rejects hz below hz_min, kw at 0.05 floor, and zero span without crashing
+  ok   freq map: clips hz==hz_max into the top decile and accepts ratio==FREQ_MAX_KW_PER_HZ
+  ok   freq map: requires FREQ_MIN_SAMPLES, rejects zero span in _evidenced/summary, and matches exact target
+  ok   freq map: from_dict accepts a ratio exactly at FREQ_MAX_KW_PER_HZ
+  ok   freq watchdog: ignores missing command/report, holds at FREQ_DIVERGENCE_HZ, and trips past 5 Hz
+
+-- R12 survivor checks: plan seam (grid_fee, plan_slots, pv)
+  ok   grid_fee rejects a rule without = rate and keeps source fixed on a max_abs tie
+  ok   plan_slots omits shared_kwh and zeros avg_price at exact 1e-9 boundary
+  ok   pv clamps zero block_kw, zeroes disabled/zero-peak arrays on non-finite irradiance, and treats 1e-6 surplus as zero hours
+
+-- R12-SURV-b3-tariff: zero-threshold and zero-window guards in tariff.py
+  ok   tariff smooth top-k guards [-5, 0] and k=0, and window_factors returns None for n_windows == 0
+
+7 of 689 FEATURE CHECKS (PLAN SEAM) FAILED
+RC=1

@@ -1,0 +1,2 @@
+eval "$(cd <repo>; bash .claude/hooks/session-start.sh --env-lines 2>/dev/null)"; unset PYTHONPATH; export WARM=12 HOURS=96 EVERY=60 OPENBLAS_NUM_THREADS=1 SEED=plan RESTARTS=12,36,60,84; cd ~/pub/harness; mkdir -p ~/pub/out/lives_restart
+for h in field-tank field-uniform; do o=~/pub/out/lives_restart/head_${h}_2_1; python3 life4.py ~/w/head $h 2 typical 1 > $o.json 2> $o.err; echo "restart $h rc=$?" >> ~/run/lives2.log; done; touch ~/done-lives2

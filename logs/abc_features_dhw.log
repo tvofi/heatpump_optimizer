@@ -382,3 +382,14 @@ Disinfection switch switch.al_old has been unreadable for 30 min; the optimizer 
   ok   _repair_dhw_floor enforces exact room_c, min_run_power - 1e-9, and runnable headroom boundaries
 Disinfection switch switch.old has been unreadable for 30 min; the optimizer can no longer turn it off, and it may still be on
   ok   a non-configured owned switch that stays unavailable ages out and is recorded as lost
+  ok   R12-SEAM-solver-tank-credit 0: under a 23 C room ceiling a combi store gives 45 C at the tap through both windows and opens each on a tank full to within one least run, at 0.5/1.5 and at 0.1/6.0 prices; null: a separate tank, and no ceiling, do the same
+  ok   R12-OWNER-COMBI-LAYERED 2: winter combi store with a small direct group serves hot water as well as without it while no room overheats
+  ok   R12-OWNER-COMBI-LAYERED B1: combi disinfection respects buffer_max_temp & pump_max_outlet_c, null controls reach 60 C, and running_cycle warns when short
+  ok   a pump mode without hot water plans no disinfection cycle and names none, on a combi store and on a tank of its own; null: with hot water the same due cycle is named, and reaches 60 C
+DHW anti-legionella cycle reached only 53.0 °C against a 60 °C target with buffer_max_temperature set to 55 °C; the next try waits a whole interval
+DHW anti-legionella cycle reached only 53.0 °C against a 60 °C target with heat_pump_max_outlet_temp set to 50 °C; the next try waits a whole interval
+DHW anti-legionella cycle reached only 53.0 °C against a 60 °C target with buffer_max_temperature set to 50 °C; the next try waits a whole interval
+DHW anti-legionella cycle reached only 53.0 °C against a 60 °C target; the completion was not confirmed
+  ok   R3 F3: combi store max below disinfection temp raises store_max (not max_outlet); lower of the two wins; null control 65 C raises neither
+
+ALL 211 FEATURE CHECKS (DHW SEAM) PASSED

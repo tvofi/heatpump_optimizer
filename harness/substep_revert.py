@@ -73,6 +73,19 @@ def traj(p, N=48):
         if not power.any(): env = max(env, a[:, air].max() - tank)
     return err, order, env
 
+def three():
+    r = np.random.default_rng(7)
+    for kind in ("plausible", "extreme"):
+        for i in range(400):
+            two = bool(r.random() < .6); e = kind == "extreme"
+            p = ThermalParameters(two_zone_enabled=two, mixing_valve_mode="manual", mixing_valve_target=21., internal_gains=0., buffer_tank_volume=float(r.choice([35, 50, 100, 200, 300, 500, 750, 1000])),
+                max_electrical_power=float(r.uniform(2, 8)), emitter_design_delta_t=float(r.uniform(.5, 5) if e else r.uniform(5, 15)), radiator_power_fraction=float(r.uniform(.1, .9)), emitter_evidence=float(r.choice([0., .5, 1.])),
+                upper_floor_thermal_mass=float(r.uniform(.25, 2) if e else r.uniform(2, 10)), lower_floor_thermal_mass=float(r.uniform(.5, 10)), slab_thermal_mass=float(r.uniform(.3, 10)), room_thermal_mass=float(r.uniform(.5, 2) if e else r.uniform(3, 15)),
+                upper_floor_heat_loss=float(r.uniform(.05, .5)), lower_floor_heat_loss=float(r.uniform(.05, .5)), inter_zone_transfer=float(r.uniform(.05, 1.)))
+            if e and i in (23, 99, 252):
+                err, order, env = traj(p, 96)
+                print(f"house {i}: n={count(p)} vs 1-min {err:.4f} K; order reversal {order:.2e}; above water {max(env,0):.2e}")
+
 def stiff():
     r = np.random.default_rng(11); U = lambda a, b: float(r.uniform(a, b)); tot = {}
     for i in range(300):
@@ -92,8 +105,9 @@ def stiff():
         err, order, env = traj(p)
         tot.setdefault(kind, []).append((n, J, Jf, err, order, env))
     tot["all"] = [x for v in list(tot.values()) for x in v]
+    np.save("<result>/out/substep_stiff_%s.npy" % os.path.basename(os.getcwd()), np.array(tot["all"]))
     for k, v in tot.items():
         a = np.array(v)
         print(f"{k:6} houses {len(a)}: n max {a[:,0].max():.0f} mean {a[:,0].mean():.3f} | sub-step matrix neg {int((a[:,1]<-1e-6).sum())} (worst {a[:,1].min():+.4f}) | 0.25h-step matrix neg {int((a[:,2]<-1e-6).sum())} | "
               f"order reversed {int((a[:,4]>1e-6).sum())} (worst {a[:,4].max():.2e} K) | room above water {int((a[:,5]>1e-6).sum())} (worst {max(a[:,5].max(),0):.2e} K) | worst vs 1-min {a[:,3].max():.4f} K, mean {a[:,3].mean():.4f}")
-{"judge": judge, "stiff": stiff}[sys.argv[1]]()
+{"three": three, "judge": judge, "stiff": stiff}[sys.argv[1]]()

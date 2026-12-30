@@ -1,0 +1,2 @@
+eval "$(cd <repo>; bash .claude/hooks/session-start.sh --env-lines 2>/dev/null)"; unset PYTHONPATH; export WARM=12 HOURS=96 EVERY=60 OPENBLAS_NUM_THREADS=1 SEED=probe RESTARTS=999; cd ~/pub/harness; mkdir -p ~/pub/out/lives_top_always
+for d in -10 2 7; do ( o=~/pub/out/lives_top_always/head_field-uniform_${d}_1; python3 life4.py ~/w/head field-uniform $d typical 1 > $o.json 2> $o.err; echo "top always $d rc=$?" >> ~/run/lives7.log ) & done; wait; touch ~/done-lives7

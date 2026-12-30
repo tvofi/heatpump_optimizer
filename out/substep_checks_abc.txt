@@ -1,0 +1,31 @@
+== abc features.py
+  ok   the exact step needs one step even for a stiff unvalved coupling
+  ok   R9-F2.3 D2-s1-01 (single-zone C=0.5 k=5): a zero-input day stays inside the passive envelope [T_out, hottest store]
+  ok   R9-F2.3 D2-s1-01 (single-zone C=0.5 k=5): the sub-step matrix is monotone -- no negative entry -- with spectral radius at or under 1
+  ok   R9-F2.3 D2-s1-01 (single-zone C=1.0 k=5): a zero-input day stays inside the passive envelope [T_out, hottest store]
+  ok   R9-F2.3 D2-s1-01 (single-zone C=1.0 k=5): the sub-step matrix is monotone -- no negative entry -- with spectral radius at or under 1
+  ok   R9-F2.3 D2-s1-01 (two-zone Cu=0.25 Cl=1.55 Cs=0.843 k=5): a zero-input day stays inside the passive envelope [T_out, hottest store]
+  ok   R9-F2.3 D2-s1-01 (two-zone Cu=0.25 Cl=1.55 Cs=0.843 k=5): the sub-step matrix is monotone -- no negative entry -- with spectral radius at or under 1
+  ok   R9-F2.3 D2-s1-01 (two-zone valved, radiator row): a zero-input day stays inside the passive envelope [T_out, hottest store]
+  ok   R9-F2.3 D2-s1-01 (two-zone valved, radiator row): the sub-step matrix is monotone -- no negative entry -- with spectral radius at or under 1
+  ok   R9-F2.3 D2-s1-01 (two-zone valved, floor row): a zero-input day stays inside the passive envelope [T_out, hottest store]
+  ok   R9-F2.3 D2-s1-01 (two-zone valved, floor row): the sub-step matrix is monotone -- no negative entry -- with spectral radius at or under 1
+  ok   R9-F2.3 D2-s1-01 (null arm): the shipped defaults keep n_sub == 1
+  FAIL R9-F2.3 D2-s1-01 (design delta-T 0.5 K): the count is the step's own stiffness -- monotone at n_sub, and one sub-step fewer is not  [n_sub=7, min entry -0.0529, at n_sub-1 -0.2170]
+  FAIL R9-F2.3 D2-s1-01 (COP 0.5, delta-T 0.5 K): the count is the step's own stiffness -- monotone at n_sub, and one sub-step fewer is not  [n_sub=2, min entry -0.1534, at n_sub-1 -0.9268]
+  ok   R9-F2.3 D2-s1-01 (empty buffer): the count is the step's own stiffness -- monotone at n_sub
+-- none: 18 of 21382 statements, 0 s
+== abc features_surface.py
+  ok   a step is cut finer for a small wood tank, finer still where the pump's flow goes through it, and once without a valve or in no time
+  ok   a 50 Wh/K room behind 0.5 kW/K climbs to its 45 °C flow and never past it; taken in one sub-step it passes 60 °C
+  ok   the sub-steps are the tanks' draw plus the joined tanks' g x (1/C_buf + 1/C_wood), over the step
+  ok   the lighter of the two tanks sets the draw's sub-steps, the wood tank too
+-- none: 37 of 3144 statements, 1 s
+== abc features_model.py
+  ok   one zone, no valve, a light slab: the batch twin sub-steps as the scalar step does
+  ok   a small upper slab gets the sub-steps it needs, and never swings past the water that heats it
+  ok   a bent circuit gets sub-steps for its steepest slope, and the tank only falls towards the room
+-- none: 38 of 4062 statements, 0 s
+== abc guard_pins.py
+zone_physics.nzone_substeps dominated by zone conductance ratio: True
+-- none: 3 of 905 statements, 0 s

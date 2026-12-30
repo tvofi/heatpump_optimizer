@@ -1742,3 +1742,198 @@ Restore of switch.hp to 1.0 on stop failed: the entity is unavailable, so Home A
 No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
 The last run ended without switching the heat pump's power switch back on; the first plan decides on it now
 No weather forecast available — using current conditions. Predictive optimization will be limited.
+  ok   R12 power switch: after a restart, before the setup, nobody touched the switch: still owed
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+Restore of switch.hp to 1.0 on stop failed: the entity is unavailable, so Home Assistant would drop the call
+  ok   R12 power switch: after a restart, never set up, nobody touched the switch: a removal turns it on
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+Restore of switch.hp to 1.0 on stop failed: the entity is unavailable, so Home Assistant would drop the call
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+  ok   R12 power switch: after a restart, before the setup, a person turned it on and off: nothing owed
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+Restore of switch.hp to 1.0 on stop failed: the entity is unavailable, so Home Assistant would drop the call
+  ok   R12 power switch: after a restart, never set up, a person turned it on and off: a removal leaves it off
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+Restore of switch.hp to 1.0 on stop failed: the entity is unavailable, so Home Assistant would drop the call
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+The last run ended without switching the heat pump's power switch back on; the first plan decides on it now
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+  ok   R12 power switch: after a restart, before the setup, a person changed only an attribute: still owed
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+Restore of switch.hp to 1.0 on stop failed: the entity is unavailable, so Home Assistant would drop the call
+  ok   R12 power switch: after a restart, never set up, a person changed only an attribute: a removal turns it on
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+Restore of switch.hp to 1.0 on stop failed: the entity is unavailable, so Home Assistant would drop the call
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+The last run ended without switching the heat pump's power switch back on; the first plan decides on it now
+  ok   R12 power switch: after a restart: a dropout, back on, then off at the wall: left off
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+Restore of switch.hp to 1.0 on stop failed: the entity is unavailable, so Home Assistant would drop the call
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+The last run ended without switching the heat pump's power switch back on; the first plan decides on it now
+  ok   R12 power switch: null, after a restart: a dropout alone: turned on
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+Restore of switch.hp to 1.0 on unload failed: the entity is unavailable, so Home Assistant would drop the call
+The last run ended without switching the heat pump's power switch back on; the first plan decides on it now
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+  ok   R12 power switch: setup: an unavailable switch is no person's off
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  ok   R12 power switch: an unload ends the switch's listener
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+Restore of switch.hp to 1.0 on unload failed: the entity is unavailable, so Home Assistant would drop the call
+The last run ended without switching the heat pump's power switch back on; the first plan decides on it now
+Restore of switch.hp to 1.0 on remove failed: the entity is unavailable, so Home Assistant would drop the call
+Removed with pump_arbiter_supply still armed: what it wrote keeps the optimizer's value
+  ok   R12 power switch: one that leaves the switch held keeps it, the next setup does not stack it, a removal ends it
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  ok   R12 power switch: only an on/off target is watched for who turned it off
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+Restore of switch.hp to 1.0 on stop failed: the entity is unavailable, so Home Assistant would drop the call
+  ok   R12 power switch: switch: a removal in a process that never loaded the entry turns on a switch left off
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+Restore of input_boolean.hp to 1.0 on stop failed: the entity is unavailable, so Home Assistant would drop the call
+  ok   R12 power switch: input_boolean: a removal in a process that never loaded the entry turns on a switch left off
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+Restore of climate.hp to 1.0 on stop failed: the entity is unavailable, so Home Assistant would drop the call
+  ok   R12 power switch: climate: a removal in a process that never loaded the entry turns on a switch left off
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  ok   R12 power switch: null: with nothing owed on disk that removal writes nothing
+
+-- R12-SEAM-actuation-feedback part 1: the hot-water run the pump cannot start (#4404)
+  ok   a planned hot-water run opens on a tank under its start temperature, on either of those unread, or on a charge the pump, its climate or its class with a read-back hot-water mode reports; never on the plan, the mode left standing or an assumed state (#4404)
+  ok   a run open on one step stays open on the next as the tank warms; one judged closed opens once the tank is under its start temperature
+  ok   an open run stays open to its end, also over steps no pass read
+  ok   the tank is evidence of a charge from under its start temperature to the set-point or to 1 K under its highest reading, which a tap in the charge stays inside, and past either not until under the start again; a stopped or switched-off pump and a mode without hot water say no; an unread tank or start takes the plan's run for one
+  ok   a charge whose probe never shows the set-point ends as the tank falls: the next planned run finds none and stays closed until the tank is under its start temperature, on an install with no report from the pump
+  ok   a probe that goes unread inside a step whose run was judged closed makes no charge of the plan's run
+  ok   a new planned step with the probe still unread is a charge from its first pass, whatever the step before was judged
+  ok   with no hot water planned the tank is judged on the set-point the pump holds: a charge it began runs on at 48 °C and none does at the 40 °C Control parks it on; one unread is the step's target
+  ok   a both step whose run the pump would not start serves heating, and a hot-water step writes no mode; null control: a tank under its start temperature gets the hot-water mode on each
+  ok   the ledger books the plan's own duty and hot water on a dropped run, as on a served one
+  ok   a dropped hot-water step stays the booked one in the ledger past the lease; null: one the pump serves is the baseline there, and the booked one in a house at the plan's temperature
+  ok   a pending class is the newest reading: a stop not yet settled ends the evidence of a charge, a start gives it
+  ok   a combi tank with no hot-water probe is judged on its buffer probe; null control: another plant's buffer is no tank reading
+  ok   a combi store's note_charge asks the probe owner: sole buffer probe is read for every combi kind, lower probe is refused when read_lower=False and a top probe is configured, and separate tanks never cross
+  ok   a run judged closed stays closed for its step and is judged again on the next, at any hot-water level; a step with no hot water forgets it
+  ok   a hot-water boost serves a run judged closed, and once it ends inside the step the run is judged again
+  ok   a hot-water plan shorter than the space plan has no run to judge past its end
+  ok   a pass with duty Off or Observe forgets a run latched under Control
+  ok   the frequency write, the published recommendation and the watchdog read the power served: a dropped run asks nothing of the compressor and is no strike; null control: a served run counts whole
+  ok   the mode written ahead of a switch-on is the served duty's too
+  ok   the frequency target and its watchdog read the served power: 1.5 kW on a run Control does not serve, the whole 3.5 everywhere else
+  ok   under Control the solve's charge flag is the arbiter's one reading, whatever class, mode or planned draw it is solved on, so the plan never holds the run open by itself (design review, dr-12)
+  ok   outside Control no pass reads a charge: the duty role, else the newest class or planned draw, decides
+  ok   a run the arbiter does not serve draws nothing in the solve's start count; one it serves does
+  ok   a run judged closed before a boost is served by it, so its draw counts in the solve's start count
+  ok   a boost keeps an open run and its charge, probe or none, and drops only the judgement of a closed one
+  ok   a pass outside Control forgets the run and the charge; one under it does not
+
+-- The learners' freeze over a held supply write
+  ok   held write: held 14:17, landed 14:25: the 14:47 replan is frozen, the 15:17 one not
+  ok   held write: a switch that never follows the landed write freezes no later interval
+  ok   held write: null control: no held write, every interval folds
+  ok   held write: a write that dies with its command: its interval only
+  ok   held write: still held at a replan: that interval and the one the write lands in
+  ok   held write: still held, with no retry since: every replan
+  ok   held write: held to the last tick before a replan and dead after it: both
+  ok   held write: a restore ends it
+  ok   held write: null control: nothing was held
+  ok   a restore with no coordinator, or one the arbiter keeps no record for, ends nothing
+  ok   held write: the step tick drops one whose command is gone, held until then
+
+-- R12-SURVIVORS-B1: away boundary, migration, recovery and holiday checks
+  ok   away recovery starts at exact recovery+margin, not 0.5 h earlier, and preserves aware vs naive return zones
+  ok   estimate_recovery_hours caps at 24 h, guards step_hours=0, returns 0 at exact 0.05 K gap, and stops at exact target
+  ok   expire_override ends at exact return, holiday_dates skips empty/missing states, _holiday_span respects noon and tz-tied midnight
+  ok   away migration updates only when dropping a present helper; presence handles sensor home and calendar busy; resolve keeps fallback and override
+
+-- R12 survivor checks: actuation seam (pump_schedule)
+  ok   plan_commands_heat clamps step_index to [0, n - 1] and reads the requested step
+  ok   space_pump_should_run stays off at exactly 0.0 C outside and at exactly floor + margin inside
+  ok   vvc_should_run pre-heats when the next window opens at exactly the lead boundary
+
+-- Each learner's look-back is its own sample's start
+  ok   tank sensor unreadable for one cycle, a write held in the first interval: 0 folded
+  ok   tank sensor unreadable for one cycle, null: no hold: 1 folded
+  ok   tank sensor read every cycle, a write held in the first interval: 1 folded
+  ok   tank sensor read every cycle, null: no hold: 2 folded
+  ok   buffer sensor unreadable for one cycle, a write held in the first interval: 0 folded
+  ok   buffer sensor unreadable for one cycle, null: no hold: 1 folded
+  ok   buffer sensor read every cycle, a write held in the first interval: 1 folded
+  ok   buffer sensor read every cycle, null: no hold: 2 folded
+  ok   one held write a day leaves the room's 24 h lead bucket what it is with none
+  ok   one held write a day leaves the tank's 24 h lead bucket what it is with none
+  ok   a prediction standing through a failed solve, a hold in it: 0 paired
+  ok   a prediction standing through a failed solve, null: no hold: 1 paired
+  ok   an experiment's step after failed solves, a hold since its last sample: stood down for ['supply_held']
+  ok   an experiment's step after failed solves, null: no hold: stood down for []
+  ok   an ask with no baseline of its own is judged from the closed interval's opening: the interval the hold is in
+  ok   an ask with no baseline of its own is judged from the closed interval's opening: the next one
+  ok   an ask with no baseline of its own is judged from the closed interval's opening: an interval that a failed cycle made longer
+  ok   early_cutoff: a sample opened two hours before or at its last instant, or at an unknown time, is frozen, one a minute after not
+  ok   supply_held: a sample opened two hours before or at its last instant, or at an unknown time, is frozen, one a minute after not
+  ok   frost_hold: a sample opened two hours before or at its last instant, or at an unknown time, is frozen, one a minute after not
+  ok   the accuracy pass asks from its own sample's start, in every kind it asks
+  ok   the tank learner's draws asks from its own sample's start, in every kind it asks
+  ok   the curve learner asks from its own sample's start, in every kind it asks
+  ok   a cut's last instant: now while it holds, the next cycle, a refused resume, and no later
+
+-- R12-OWNER-CIRCULATION-PLANNING: behind a proven tank the space pump stands while the rooms are warm
+  ok   the tank stop begins with the warmest zone at the top of the band and every zone over the day's highest target
+  ok   it holds until the coldest zone is back at that target, and its own changes wait 30 minutes
+  ok   each reason of the rail line ends a stand and an exercise at once and lets none begin; null control: at each limit it holds
+  ok   a stand of 24 h is broken for 10 minutes and goes on while the rooms stay warm
+  ok   a clock set back leaves the age unknowable: no wait is counted from it
+  ok   a tank is proven by a throttling valve and an entered volume of 100 L or more, never a combi store, zone groups or a wood tank the plan does not model
+  ok   the tank line reads the store that a fire or an outside source warms: the wood tank's top, else the buffer; with neither, none
+  ok   the stop judges the zones a thermometer reads this cycle, and leaves the others out
+  ok   a listed room's own heating target counts, up to the top of the band; one that is off, stale or has none does not
+  ok   the band is the solve's own over the next 24 h: its highest target, set back while away, and the configured one once a return is inside the plan
+  ok   the 24 h end before the same instant of the next day
+  ok   behind a proven tank the pump is told to stop with a zone at the top, planned heat or not
+  ok   null control: every row that stays as today tells the pump to run, and records no stop
+  ok   null control: without a pump entity nothing is written and nothing is remembered
+  ok   away with a return inside 24 h: a room between the away target and the configured one is heated for the return, never held; with no return in the plan it is held
+  ok   today's answer reads the plan's step at now and the one after it, and a curve that is driven by more than 0.01 K
+  ok   the new stop only adds a stop: wherever today's rule stops the pump the command is stop, and without the entered volume the two agree
+  ok   the stop is forgotten when the pump is handed back: Off, a stale plan, a day of cooling, an Off whose restore wrote nothing
+  ok   null control: a stop that nobody handed back is there the next day
+  ok   when Home Assistant stops, a pump only the tank stop holds is told to run before arming closes, after a write in flight, stays armed for the next start, and no later pass commands it
+  ok   null control: a pump today's own rule has stopped is left as it is, and nothing is closed
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  ok   the integration's setup listens for that stop where there is a space pump, and nowhere else
+  ok   null control: an install without a space pump listens for no stop
+  ok   the learners hear nothing while the pump ran all through, still where it stood, mixed where it changed, was not read, or was off and on between two reads
+  ok   null control: in every row that stays as today they hear nothing, whatever the pump does
+  ok   a learner of the room is refused while the pump stands, ahead of an open window, so the window detector is not fed; null control: with it running, or no proven tank, it is not
+  ok   when Home Assistant stops via off_restore.async_let_go before EVENT_HOMEASSISTANT_STOP, a pump only the tank stop holds is told to run after closing, after an in-flight write, stays armed, and no later pass commands it
+  ok   when Home Assistant stops with both a tank-held space pump and an armed power switch, both are switched on and arming closes
+  ok   null control: when today's rule stopped the pump, async_let_go leaves it off while still closing and restoring the power switch; removal does not run the stop hook
+  ok   once off_restore has closed, a late circulation.async_stop returns without waiting or sending
+Gave up running before-stop hooks for the heating circulation pump; continuing shutdown
+Gave up running before-stop hooks for the heating circulation pump; continuing shutdown
+Before-stop hook for the heating circulation pump failed: hook failed
+  ok   a hung circulation write or hanging/raising before_stop never starves pump_arbiter_supply restore on stop
+  ok   cancelling the first async_let_go inside before_stop leaves closing=True and retry runs before_stop once and restores pump_arbiter_supply
+  ok   a concurrent turn_off during or after before_stop cannot run or leave switch.circ off, and the stop exemption is single-use
+
+-- R12-SEAM-actuation-feedback part 2: proportional power-feedback law and combined two-leg level (#4654)
+  ok   point1_ceiling_outer_clamp: _feedback_bounds keeps hi outer and _feedback never exceeds hi (offset + fractional step)
+  ok   point2_default_10min_collapse: default 10-min leg minimums collapse heating level to 2.0 across every caller (DEFAULT_RULE=3.5)
+  ok   point2_collapsed_latch and point2_split_latch: latched rec.order governs two-leg level and lo=rec.w_c rounds up (35.4 -> 35.5)
+  ok   latched_split_dhw_below_floor: dhw below duty_floor_kw and unloaded rec.order return single-leg level
+  ok   served_split_kw_invariants: open split two-leg sums to 3.5; idle, closed tank, observe mode, and space-only do not
+  ok   pass_origin_and_gap_reset: start->feedback at 5 min, exact 3-min gap keeps run, 4-min gap resets while offset_k=0.06 persists
+  ok   learn_offset_hold_expiry: offset stops at 0.3 K after minute 5, output falls back to base 42.0, restart resets start
+  ok   clock_step_back: backward jump clamps elapsed time to 0.0 (offset_k stays 0.06, never negative)
+  ok   dr-p2-r3-4: neutral rec.ask_k=0.0 on clamped/below-floor running pass; subsequent stop winds offset to 0.3 K by min 5 then clears ask_k
+  ok   proportional feedback law: unit selection, unread supply, 1.1*low aim, top exit, lo clamp, offset sign and +-1.5 K bounds
+  ok   boundary killers: FeedbackRun.draw_kw=0.0, OOB index, out=None ask_k=0.0, missing band/step, low limit, served_kw, and kw>s
+  ok   rec threading (_arbitrate -> _note_pass -> _pass_record -> _map_inputs), unclamped offset_k, and stopped low-limit clamp (I3 preserved)
+  ok   boundary killers: ask_k kept at exact heating floor (level == floor) and negative ask clamped to -FEEDBACK_DOWN_K
+  ok   carry audit (#6/#8): disinfection clears closed latch; stale or ahead open dhw_run clears on _effective early return and MODE_OFF drops run
+
+ALL 738 FEATURE CHECKS (ACTUATION SEAM) PASSED
