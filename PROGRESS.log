@@ -11,3 +11,4 @@
 1798627921 CKPT bisecting later reds; writing RESULT snapshot 1402c062b809
 1798628040 HB alive
 1798628042 HB waits for done-fmmerge
+1798628111 HB DONE refs/heads/probe/pre-t-late-5016 081fc9e8f30f: repair-before-tag
