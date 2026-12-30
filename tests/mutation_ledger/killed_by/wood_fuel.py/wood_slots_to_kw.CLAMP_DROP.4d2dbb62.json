@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/wood_fuel.py:wood_slots_to_kw CLAMP_DROP 4d2dbb62",
+  "killed_by": "tests/guard_pins.py",
+  "old": "            out[i] += rate * max(0.0, overlap) / step_s",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`out[i] += rate * (0.0) / step_s`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=2."
+}

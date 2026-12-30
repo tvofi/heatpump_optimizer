@@ -3785,4 +3785,29 @@ R.check(
     _ifc_line,
 )
 
+# #5021 item 3 / review finding 1: a shortened plan's cycle row carries
+# work_budget, work_spent and work_dropped and must survive a store reload.
+from types import SimpleNamespace as _SN_dc  # noqa: E402
+from heatpump_optimizer import solve_gate as _sg_dc  # noqa: E402
+class _WorkCoord:
+    accuracy = _SN_dc(samples=[])
+    solve_failures = 0
+    price_rows = 96
+    integration_version = "test"
+_wc = _WorkCoord()
+_sg_dc.solve_finished(
+    _sg_dc.gate_for(_wc),
+    _SN_dc(work_budget=18750.0, work_spent=14200.0, work_dropped={"starts": 3}, solve_time_ms=12000.0),
+)
+_wrow = debugger.cycle_row(_wc, {"mode": "auto", "solve_time_ms": 12000.0}, datetime(2026, 1, 15, 1, tzinfo=timezone.utc), 12000.0)
+_wkept = debugger._kept(json.loads(json.dumps({"rows": [_wrow]})), "rows", frozenset({"t"}))
+R.check(
+    "a cycle row from a shortened plan keeps work_budget, work_spent and work_dropped across store reload",
+    len(_wkept) == 1
+    and _wkept[0].get("work_budget") == 18750.0
+    and _wkept[0].get("work_spent") == 14200.0
+    and _wkept[0].get("work_dropped") == {"starts": 3},
+    f"kept={_wkept!r}",
+)
+
 sys.exit(R.close("DEBUG COLLECT CHECKS"))

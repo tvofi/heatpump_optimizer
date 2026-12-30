@@ -13,13 +13,11 @@ floor. Each group has its own thermal state in the model, and the number of
 groups is not fixed at two: groups are indexed, so a house can have as many as
 it needs.
 
-This is stage A, the work of development round 12. The model, the solver and the
-learners can already run any number of groups. What is missing is around them:
+This is stage A, the work of development round 12. The model, the solver, the
+learners and the setup form to define zone groups are in place. What is still
+missing is around them:
 
 **Needs first:**
-
-- A place in the setup forms to define the groups. Until it exists a house is
-  one zone, or an upper and a lower floor.
 - The groups shown in Home Assistant, each with its own temperature.
 - Evidence from real houses that each group's own heat loss can be told apart
   from the others' using its room history. A group whose heating cannot be told

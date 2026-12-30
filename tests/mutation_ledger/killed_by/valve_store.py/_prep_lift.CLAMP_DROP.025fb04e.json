@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/valve_store.py:_prep_lift CLAMP_DROP 025fb04e",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        (q, ret := flow_c - np.maximum(0.0, flow_c - z) * spread,",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`(q, ret := flow_c - (0.0) * spread,`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=2."
+}
