@@ -1,3 +1,4 @@
 1798669910 INIT r12-fix-r13-ha-deps-2
 1798669923 HB alive
 1798670214 CKPT tool, workflow and mint repaired; tests next snapshot f1d5ca9c90ea
+1798670364 HB waits for done-mutate
