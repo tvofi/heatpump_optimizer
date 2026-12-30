@@ -18,8 +18,12 @@ GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/layout.py rc=0 (6 s, logs/0
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/arch_score_head.py rc=0 (109 s, logs/010.log)
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/backtest.py rc=0 (68 s, logs/011.log)
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/rolling.py rc=0 (262 s, logs/012.log)
-GOLDEN_MODE=drift GOLDEN_REF="$PINNED" node tests/card.mjs: NOT RUN
+GOLDEN_MODE=drift GOLDEN_REF="$PINNED" node tests/card.mjs rc=1 (0 s, logs/013.log)
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/harness_headers.py: NOT RUN
 
+    FAIL: plan payload /tmp/plandata-456ec4289a59.json not found — run tests/plan_view.py first
+    the last lines:
+    | FAIL: plan payload /tmp/plandata-456ec4289a59.json not found — run tests/plan_view.py first
 NOTE the plan names no closures, no coverage, no stress, no mutation: ask another record or GitHub for these
+REASON: GOLDEN_MODE=drift GOLDEN_REF="$PINNED" node tests/card.mjs rc=1: FAIL: plan payload /tmp/plandata-456ec4289a59.json not found — run tests/plan_view.py first
 VERDICT: INCOMPLETE
