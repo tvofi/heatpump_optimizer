@@ -1,6 +1,81 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "updated_at": "2026-12-30T19:15:37Z",
-  "note": "claimed by cloud-2; dispatching subagent"
+  "pushed_refs": [
+    "refs/heads/handoff-wip/r12-cloud-brc-ckpt2-join"
+  ],
+  "scripts": [
+    {
+      "cmd": "python3 tests/guard_pins.py",
+      "rc": 0,
+      "last_line": "ALL 1094 GUARD PIN CHECKS PASSED"
+    },
+    {
+      "cmd": "python3 tests/features_surface.py",
+      "rc": 0,
+      "last_line": "ALL 1474 FEATURE CHECKS (surface) PASSED"
+    },
+    {
+      "cmd": "python3 tests/features_model.py",
+      "rc": 0,
+      "last_line": "ALL 1186 FEATURE CHECKS (MODEL SEAM) PASSED"
+    },
+    {
+      "cmd": "python3 tests/features_dhw.py",
+      "rc": 0,
+      "last_line": "ALL 209 FEATURE CHECKS (DHW SEAM) PASSED"
+    },
+    {
+      "cmd": "python3 tests/config_flow_steps.py",
+      "rc": 0,
+      "last_line": "ALL 1445 checks PASSED"
+    },
+    {
+      "cmd": "python3 tests/physics_metamorphic.py",
+      "rc": 0,
+      "last_line": "ALL 38 PHYSICS METAMORPHIC ORACLES PASSED"
+    },
+    {
+      "cmd": "python3 tests/structure.py",
+      "rc": 0,
+      "last_line": "STRUCTURE RATCHET PASSED"
+    },
+    {
+      "cmd": "python3 tools/policy/budget_raise_gate.py --base a5b4956115 --head HEAD --pr 0",
+      "rc": 0,
+      "last_line": "PASS: no budget raise; no owner review is owed"
+    },
+    {
+      "cmd": "python3 tests/comment_ratchet.py",
+      "rc": 0,
+      "last_line": "comment_ratchet: OK"
+    },
+    {
+      "cmd": "python3 tests/closure.py canonical",
+      "rc": 0,
+      "last_line": "closure: tests/closures.json is in the layout"
+    },
+    {
+      "cmd": "python3 tests/closure.py no-copies",
+      "rc": 0,
+      "last_line": "closure: no test file defines a symbol production also defines"
+    }
+  ],
+  "not_run": [
+    "tests/mutation_table.py (skipped per speed rule)",
+    "tests/features_plan.py",
+    "tests/features_inputs.py",
+    "tests/features_learning.py",
+    "tests/features.py",
+    "tests/optimality.py",
+    "tests/stress.py",
+    "tests/entities.py",
+    "tests/replay.py",
+    "tests/block_duty.py",
+    "tests/card_playwright.py",
+    "tests/env_drift.py",
+    "tests/typing.py"
+  ],
+  "updated_at": "2026-12-30T20:07:05Z",
+  "note": "HEAD cef71798ff50 pushed to refs/heads/handoff-wip/r12-cloud-brc-ckpt2-join (13 commits FF over f24cf262ab); joined f3456+l1-tankmem+speed-c+small-rad, fixed all F2 failures, paid down structure.py (rc=0, 0 budget raises); all 11 verification scripts rc=0"
 }
