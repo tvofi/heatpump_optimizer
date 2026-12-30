@@ -34,103 +34,65 @@ index 6dc03c66bf..a7268d6168 100644
  - **An emitter kind is not known** — the settings name a kind of emitter this version does not have, and it counts as radiators. Pick the right kind on *Building type and emitters* and save, or update the integration.
  - **The house does not lose heat as the building answers say** — the learned heat loss disagrees with the area, era, foundation and structure entered under *Building type and emitters*; check those answers on *Set-up check*.
 diff --git a/custom_components/heatpump_optimizer/assistant_flow.py b/custom_components/heatpump_optimizer/assistant_flow.py
-index 7c7baad022..1f3f99bbf3 100644
+index 7c7baad022..a9998d2ff7 100644
 --- a/custom_components/heatpump_optimizer/assistant_flow.py
 +++ b/custom_components/heatpump_optimizer/assistant_flow.py
 @@ -177,6 +177,8 @@ class FlowContext(NamedTuple):
      same_setting: Callable[[Any, Any], bool]
      dynamic_marker: Any
      multiline_text: Callable[[], Any]
-+    #: The figures a page's refusal text names, from (hass, submit, stored).
-+    refusal_figures: Callable[[Any, Mapping[str, Any], Mapping[str, Any]], dict[str, str]]
++    #: The figures a page's refusal text names, from (submit, stored).
++    refusal_figures: Callable[[Mapping[str, Any], Mapping[str, Any]], dict[str, str]]
  
  
  class _StagedProposal(NamedTuple):
-@@ -610,6 +612,7 @@ class OptionsAssistantMixin(_OptionsFlowBase):
+@@ -610,7 +612,7 @@ class OptionsAssistantMixin(_OptionsFlowBase):
              data_schema=schema,
              errors=errors or {},
              description_placeholders={
-+                **ctx.refusal_figures(self.hass, submitted or {}, stored),
-                 "stage_banner": banner,
+-                "stage_banner": banner,
++                **ctx.refusal_figures(submitted or {}, stored), "stage_banner": banner,
                  "summary": _format_review_summary(valid_items, refused, stored, catalog),
              },
-diff --git a/custom_components/heatpump_optimizer/config_flow.py b/custom_components/heatpump_optimizer/config_flow.py
-index 46409fd36a..505174800c 100644
---- a/custom_components/heatpump_optimizer/config_flow.py
-+++ b/custom_components/heatpump_optimizer/config_flow.py
-@@ -78,7 +78,7 @@ from .const import (
-     CONF_RADIATOR_POWER_FRACTION, CONF_UPPER_FLOOR_AREA_RATIO, CONF_BUFFER_TANK_VOLUME, CONF_TANK_ROOM_TEMP,
-     CONF_BUFFER_ROOM_TEMP_ENTITY, COMBI_TANK_CUSTOM, COMBI_TANK_PRESETS, CONF_COMBI_DHW_EFFECTIVENESS,
-     COMBI_CHARGE_BELOW_UNIFORM, COMBI_STORE_MODES, COMBI_STORE_SEPARATE,
--    COMBI_STORE_UNASKED, COMBI_STORE_UNIFORM, CONF_COMBI_CHARGE_BELOW,
-+    COMBI_STORE_UNASKED, COMBI_STORE_UNIFORM, COMBI_STORE_VALUES, CONF_COMBI_CHARGE_BELOW,
-     CONF_COMBI_POTABLE_VOLUME_L, CONF_COMBI_STORE, CONF_DHW_COMBI_LEGIONELLA_FORCE,
-     CONF_DHW_COMBI_TANK_TYPE, DEFAULT_COMBI_DHW_EFFECTIVENESS, DEFAULT_COMBI_POTABLE_VOLUME_L,
-     DEFAULT_DHW_COMBI_LEGIONELLA_FORCE, DEFAULT_DHW_COMBI_TANK_TYPE,
-@@ -387,6 +387,7 @@ from .entry_config import placed
- from . import cop_law, quiet_windows, silent_mode
- from .flow_meter import cop_entity_needs_power, house_meter_page, house_meter_refusal, house_probe_suggestions, needs_probes
- from .thermal_model import (
-+    store_short_of_tap,
-     TWO_ZONE_FIELDS,
-     ThermalParameters,
-     dhw_enabled_from_config,
-@@ -599,6 +600,49 @@ def _combi_store_finish(cleaned: dict[str, Any]) -> dict[str, Any]:
-     return cleaned
+         )
+diff --git a/custom_components/heatpump_optimizer/comfort_band.py b/custom_components/heatpump_optimizer/comfort_band.py
+index 0b5579d810..fc1fb2d879 100644
+--- a/custom_components/heatpump_optimizer/comfort_band.py
++++ b/custom_components/heatpump_optimizer/comfort_band.py
+@@ -28,11 +28,17 @@ be imported from anywhere in the integration without dragging the config flow
+ """
+ from __future__ import annotations
+ 
++import math
+ from collections.abc import Mapping
+ from dataclasses import dataclass, field as _field
+-from typing import Any
++from typing import Any, Final
+ 
+ from .const import (
++    COMBI_STORE_VALUES,
++    CONF_BUFFER_MAX_TEMP,
++    CONF_COMBI_STORE,
++    CONF_DHW_INLET_TEMP,
++    CONF_DHW_TANK_VOLUME,
+     COMFORT_TEMP_NIGHT_SELECTOR_MAX,
+     CONF_COMFORT_TEMP_DAY,
+     CONF_COMFORT_TEMP_DAY_WEEKEND,
+@@ -65,6 +71,8 @@ from .const import (
+     DEFAULT_DHW_SETPOINT,
+     DHW_MIN_TEMP_SETPOINT_MARGIN,
+ )
++from .entry_config import EntryConfig
++from .thermal_model import ThermalParameters, store_short_of_tap
  
  
-+def _combi_store_saved(submit: Mapping[str, Any], current: Mapping[str, Any]) -> dict[str, Any]:
-+    """What this save would leave stored, a newly chosen type's two preset numbers included."""
-+    return {**current, **(_combi_preset_fill(dict(submit), current) if CONF_DHW_COMBI_TANK_TYPE in submit else submit)}
-+
-+
-+def _combi_store_needs(params: ThermalParameters) -> float:
-+    """°C a combi store has to reach for the hot-water settings: the set-point, or more where the tap minimum takes it."""
-+    return max(params.dhw_setpoint, params.dhw_store.store_temp_for_tap(params.dhw_min_temp))
-+
-+
-+def _combi_store_fault(submit: Mapping[str, Any], current: Mapping[str, Any]) -> str | None:
-+    """The one rule on a combi store, for every page that can break it: the reason to refuse this save, else ``None``.
-+
-+    Judged by the model's own predicate over what would be stored, and only for what the save makes worse: a house
-+    that already stands so, an upgraded one above all, can still save the rest of the page.
-+    """
-+    merged = _combi_store_saved(submit, current)
-+    before, after = ThermalParameters.from_config(current), ThermalParameters.from_config(merged)
-+    if not after.one_store:
-+        answer = merged.get(CONF_COMBI_STORE)
-+        broken = answer in COMBI_STORE_VALUES and (before.one_store or answer != current.get(CONF_COMBI_STORE))
-+        return "combi_needs_store" if broken else None
-+    short = [max(0.0, _combi_store_needs(p) - p.buffer_max_temp) if p.one_store else 0.0 for p in (before, after)]
-+    return "combi_store_max_below_dhw" if short[1] > short[0] else None
-+
-+
-+def _combi_store_placeholders(hass: Any, submit: Mapping[str, Any], current: Mapping[str, Any]) -> dict[str, str]:
-+    """The figures ``combi_store_max_below_dhw`` names, and the note on a store held too cool for the tap."""
-+    params = ThermalParameters.from_config(_combi_store_saved(submit, current))
-+    figures = {"store_needed": f"{math.ceil(_combi_store_needs(params) - 1e-6)}", "store_max": f"{params.buffer_max_temp:g}"}
-+    held, note = params.dhw_tank_setpoint, ""
-+    if params.one_store and store_short_of_tap(params, held):
-+        lang = (hass.config.language or "en").split("-")[0]
-+        note = COMBI_STORE_NOTE.get(lang, COMBI_STORE_NOTE["en"]).format(
-+            held=f"{held:g}", minimum=f"{params.dhw_min_temp:g}", tap=f"{params.dhw_store.tap_temp_for_store(held):.0f}",
-+            needed=math.ceil(params.dhw_store.store_temp_for_tap(params.dhw_min_temp) - 1e-6))
-+    return {**figures, "combi_note": note}
-+
-+
-+#: The pages holding a setting ``_combi_store_fault`` or its note reads.
-+_COMBI_STORE_PAGES: Final = frozenset({"building", "hot_water", "hot_water_tank", "thermal_model"})
-+
-+
- def _merge_options(entry_options: Mapping[str, Any], user_input: Mapping[str, Any]) -> dict[str, Any]:
-     """Merge a page save onto ``entry_options``, removing combi keys when switched back to separate."""
-     options = {**entry_options, **user_input}
-@@ -714,6 +758,17 @@ PRESET_WARNING: Final = {
-     "da": "Udledning fra bygningstypen er slået til, så når siden Bygningstype og varmeafgivere gemmes, genberegnes husets termiske masse, varmetab, pladens termiske masse og pladens varmeoverførsel nedenfor (og værdierne for to zoner) ud fra spørgeskemaet og overskriver det, der står her. Ændrer du et af disse felter til en anden værdi, slås udledningen fra, så din værdi bevares; blot at gemme denne side igen gør det ikke.",
- }
+ @dataclass(frozen=True)
+@@ -138,6 +146,71 @@ def dhw_deadband(
+     return minimum, setpoint, setpoint - DHW_MIN_TEMP_SETPOINT_MARGIN
+ 
  
 +#: The note on the pages that can cause it: a combi store held cooler than its hot-water minimum takes, whichever
-+#: limit holds it. A placeholder for the reason ``PRESET_WARNING`` is one.
++#: limit holds it. A placeholder for the reason ``presets.PRESET_WARNING`` is one.
 +COMBI_STORE_NOTE: Final = {
 +    "en": "The combi store is held at {held} °C at most, by Maximum buffer tank temperature or by Heat pump maximum outlet temperature. That gives about {tap} °C at the tap; Hot water temperature you need, {minimum} °C, takes {needed} °C in the tank. Raise the limit that holds it, if your equipment allows, or lower the hot water temperature.",
 +    "sv": "Kombitanken hålls vid högst {held} °C, av Högsta temperatur i ackumulatortanken eller av Värmepumpens maximala framledningstemperatur. Det ger ungefär {tap} °C i kranen; Varmvattentemperatur du behöver, {minimum} °C, kräver {needed} °C i tanken. Höj gränsen som håller den, om din utrustning tillåter det, eller sänk varmvattentemperaturen.",
@@ -140,84 +102,199 @@ index 46409fd36a..505174800c 100644
 +    "fi": "Yhdistelmävaraaja pidetään enintään {held} °C:ssa; rajana on Puskurivaraajan enimmäislämpötila tai Lämpöpumpun suurin menoveden lämpötila. Se antaa hanaan noin {tap} °C; Tarvitsemasi lämpimän veden lämpötila, {minimum} °C, vaatii varaajaan {needed} °C. Nosta rajaa, joka sitä pitää, jos laitteistosi sallii, tai laske lämpimän veden lämpötilaa.",
 +}
 +
++
++def combi_store_needs(params: ThermalParameters) -> float:
++    """°C a combi store has to reach for the hot-water settings: the set-point, or more where the tap minimum takes it."""
++    return max(params.dhw_setpoint, params.dhw_store.store_temp_for_tap(params.dhw_min_temp))
++
++
++def combi_store_fault(merged: Mapping[str, Any], current: Mapping[str, Any]) -> str | None:
++    """The one rule on a combi store, for every page that can break it: why ``merged`` may not replace ``current``, else ``None``.
++
++    Judged by the model's own predicate over what would be stored, and only for what the save makes worse: a house
++    that already stands so, an upgraded one above all, can still save the rest of the page.
++    """
++    before, after = ThermalParameters.from_config(current), ThermalParameters.from_config(merged)
++    if not after.one_store:
++        was, answer = (EntryConfig.from_mapping(config).combi_store for config in (current, merged))
++        broken = answer in COMBI_STORE_VALUES and (before.one_store or answer != was)
++        return "combi_needs_store" if broken else None
++    short = [max(0.0, combi_store_needs(p) - p.buffer_max_temp) if p.one_store else 0.0 for p in (before, after)]
++    return "combi_store_max_below_dhw" if short[1] > short[0] else None
++
++
++#: The options pages that can break a combi store, and the field each of ``combi_store_fault``'s two reasons is shown on.
++#: ``thermal_model`` holds the pump's outlet limit: a fact about the pump, so it is noted there and never refused.
++COMBI_STORE_PAGES: Final[Mapping[str, tuple[str, str]]] = {
++    "building": (CONF_COMBI_STORE, CONF_BUFFER_MAX_TEMP),
++    "hot_water": (CONF_DHW_SETPOINT, CONF_DHW_MIN_TEMP),
++    "hot_water_tank": (CONF_DHW_TANK_VOLUME, CONF_DHW_INLET_TEMP),
++    "thermal_model": ("base", "base"),
++}
++
++
++def combi_store_errors(step: str, merged: Mapping[str, Any], current: Mapping[str, Any]) -> dict[str, str]:
++    """``combi_store_fault`` as the refusal of the options page ``step``."""
++    if (fault := combi_store_fault(merged, current)) is None:
++        return {}
++    broken, short = COMBI_STORE_PAGES.get(step, ("base", "base"))
++    if step == "hot_water" and combi_store_needs(after := ThermalParameters.from_config(merged)) == after.dhw_setpoint:
++        short = CONF_DHW_SETPOINT
++    return {broken if fault == "combi_needs_store" else short: fault}
++
++
++def combi_store_text(lang: str, config: Mapping[str, Any]) -> dict[str, str]:
++    """The figures ``combi_store_max_below_dhw`` names, and the note on a store held too cool for the tap."""
++    params = ThermalParameters.from_config(config)
++    held, note = params.dhw_tank_setpoint, ""
++    if params.one_store and store_short_of_tap(params, held):
++        store = params.dhw_store
++        note = COMBI_STORE_NOTE.get(lang, COMBI_STORE_NOTE["en"]).format(
++            held=f"{held:g}", minimum=f"{params.dhw_min_temp:g}", tap=f"{store.tap_temp_for_store(held):.0f}",
++            needed=math.ceil(store.store_temp_for_tap(params.dhw_min_temp) - 1e-6))
++    needed = math.ceil(combi_store_needs(params) - 1e-6)
++    return {"store_needed": str(needed), "store_max": f"{params.buffer_max_temp:g}", "combi_note": note}
++
++
+ def _band(value: float, minimum: float, maximum: float) -> dict[str, str]:
+     return {"value": f"{value:g}", "minimum": f"{minimum:g}", "maximum": f"{maximum:g}"}
+ 
+diff --git a/custom_components/heatpump_optimizer/config_flow.py b/custom_components/heatpump_optimizer/config_flow.py
+index 46409fd36a..79881491b4 100644
+--- a/custom_components/heatpump_optimizer/config_flow.py
++++ b/custom_components/heatpump_optimizer/config_flow.py
+@@ -383,6 +383,7 @@ from .const import (
+     CONF_HYBRID_SOURCE_OWNS_DHW,
+     DEFAULT_HYBRID_SOURCE_DESIGN_SPREAD_K,
+ )
++from .presets import PRESET_WARNING
+ from .entry_config import placed
+ from . import cop_law, quiet_windows, silent_mode
+ from .flow_meter import cop_entity_needs_power, house_meter_page, house_meter_refusal, house_probe_suggestions, needs_probes
+@@ -599,6 +600,18 @@ def _combi_store_finish(cleaned: dict[str, Any]) -> dict[str, Any]:
+     return cleaned
+ 
+ 
++def _combi_store_saved(submit: Mapping[str, Any], current: Mapping[str, Any]) -> dict[str, Any]:
++    """What this save would leave stored, a newly chosen type's two preset numbers included."""
++    return {**current, **(_combi_preset_fill(dict(submit), current) if CONF_DHW_COMBI_TANK_TYPE in submit else submit)}
++
++
++def _combi_store_page_text(hass: Any, step: str, text: Mapping[str, str] | None, config: Mapping[str, Any]) -> Mapping[str, str] | None:
++    """A page's placeholders with ``comfort_band.combi_store_text`` where the page can break the store."""
++    if step not in comfort_band.COMBI_STORE_PAGES:
++        return text
++    return {**(text or {}), **comfort_band.combi_store_text((hass.config.language or "en").split("-")[0], config)}
++
++
+ def _merge_options(entry_options: Mapping[str, Any], user_input: Mapping[str, Any]) -> dict[str, Any]:
+     """Merge a page save onto ``entry_options``, removing combi keys when switched back to separate."""
+     options = {**entry_options, **user_input}
+@@ -701,19 +714,6 @@ RANGE_ZONE_THERMAL_MASS: Final = (0.25, 60.0)
+ RANGE_ZONE_HEAT_LOSS: Final = (0.001, 1.0)
+ 
+ 
+-# Shown on the expert page while the questionnaire is armed, English the
+-# fallback. hassfest rejects a free-standing sentence under a step (only
+-# title/description/data/data_description/menu_options/submit/sections), and
+-# the frontend substitutes a description *placeholder* verbatim: chosen here.
+-PRESET_WARNING: Final = {
+-    "en": "Deriving from the building type is switched on, so saving Building type and emitters recalculates the house thermal mass, heat loss, slab mass and slab transfer below (and the two-zone values) from the questionnaire, overwriting whatever is here. Changing any of those fields to a different value switches the derivation off, so your value stays; simply saving this page again does not.",
+-    "sv": "Härledning från hustypen är påslagen, så när sidan Hustyp och värmesystem sparas räknas husets värmekapacitet, värmeförlust, plattans termiska massa och värmeöverföring nedan (samt tvåzonsvärdena) om från formuläret och skriver över det som står här. Ändrar du något av de fälten till ett annat värde stängs härledningen av, så att ditt värde blir kvar; att bara spara sidan igen gör det inte.",
+-    "de": "Die Ableitung aus dem Gebäudetyp ist eingeschaltet. Beim Speichern der Seite „Gebäudetyp und Heizflächen“ werden deshalb die thermische Masse des Hauses, der Wärmeverlust sowie die thermische Masse und der Wärmeübergang des Estrichs unten (und die Zweizonenwerte) aus dem Fragebogen neu berechnet und überschreiben, was hier steht. Änderst du eines dieser Felder auf einen anderen Wert, wird die Ableitung ausgeschaltet und dein Wert bleibt erhalten; die Seite nur erneut zu speichern, genügt dafür nicht.",
+-    "fi": "Johtaminen rakennustyypistä on päällä, joten kun sivu Rakennustyyppi ja lämmönluovuttimet tallennetaan, talon lämpömassa, lämpöhäviö, laatan lämpömassa ja laatan lämmönsiirto alla (sekä kahden vyöhykkeen arvot) lasketaan kyselyn perusteella uudelleen ja ne korvaavat tässä olevat arvot. Jos muutat jonkin näistä kentistä eri arvoon, johtaminen kytkeytyy pois päältä ja arvosi säilyy; pelkkä tämän sivun tallentaminen uudelleen ei kytke sitä pois.",
+-    "nb": "Utledning fra bygningstypen er slått på, så når siden Bygningstype og varmeavgivere lagres, beregnes husets termiske masse, varmetap, platens termiske masse og platens varmeoverføring nedenfor (og verdiene for to soner) på nytt fra spørreskjemaet og overskriver det som står her. Endrer du ett av disse feltene til en annen verdi, slås utledningen av, slik at verdien din blir stående; å bare lagre denne siden på nytt gjør ikke det.",
+-    "da": "Udledning fra bygningstypen er slået til, så når siden Bygningstype og varmeafgivere gemmes, genberegnes husets termiske masse, varmetab, pladens termiske masse og pladens varmeoverførsel nedenfor (og værdierne for to zoner) ud fra spørgeskemaet og overskriver det, der står her. Ændrer du et af disse felter til en anden værdi, slås udledningen fra, så din værdi bevares; blot at gemme denne side igen gør det ikke.",
+-}
+-
  # Everything ``presets.derive`` writes into the entry, in the order the
  # expert page shows them. The last six only exist in two-zone mode.
  # ``tests/entities.py`` checks this against ``derive`` itself, so a new
-@@ -2490,6 +2545,8 @@ def _prefill_errors(saved: dict[str, Any], current: dict[str, Any]) -> dict[str,
-         saved, current
-     ):
-         errors["base"] = "dhw_min_too_close"
-+    if "base" not in errors and (fault := _combi_store_fault(saved, current)):
-+        errors["base"] = fault
-     # Either half of the band moves the derate's limit, and the form shows
-     # neither the floor nor the derate, so each refusal lands on ``base``.
-     if {CONF_HEAT_PUMP_MIN_POWER, CONF_HEAT_PUMP_MAX_POWER} & saved.keys():
-@@ -3547,7 +3604,8 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
+@@ -2685,7 +2685,7 @@ async def _registry_save(flow: Any, step: str, flat: dict[str, Any], stored: dic
+     cleaned = _clear_absent(flat, step, merged)
+     errors = await check(flow, cleaned, stored) if check is not None else {}
+     if errors := errors or _written_entity_collision(merged) or needs_probes(cleaned, stored) or house_meter_refusal(
+-            cleaned, stored) or cop_entity_needs_power(cleaned, stored):
++            cleaned, stored) or cop_entity_needs_power(cleaned, stored) or comfort_band.combi_store_errors(step, _combi_store_saved(cleaned, stored), stored):
+         return errors, cleaned
+     return {}, house_meter_page(cleaned if finish is None else finish(cleaned, merged, stored), stored)
+ 
+@@ -3547,7 +3547,7 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
          than with the stored values the user was changing.
          """
          errors: dict[str, str] = {}
 -        current = self._current
-+        current = stored = self._current
-+        saved: dict[str, Any] = {}
++        current, saved = self._current, dict[str, Any]()
          if user_input is not None:
              flat = _store_emptied(_flatten_section_input(user_input), step_id, current, self._rendered.get(step_id, current))
              errors, saved = await _SAVES[step_id](self, step_id, flat, current)
-@@ -3555,6 +3613,8 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
+@@ -3555,6 +3555,7 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
                  return await self._save_or_menu(saved, step_id)
              current = {**current, **saved}
          self._rendered = {**self._rendered, step_id: current}
-+        if step_id in _COMBI_STORE_PAGES:
-+            placeholders = {**(placeholders or {}), **_combi_store_placeholders(self.hass, saved, stored)}
++        placeholders = _combi_store_page_text(self.hass, step_id, placeholders, _combi_store_saved(saved, self._current))
          if step_id in settings_index.LEARNED_PAGES:
              placeholders = {**(placeholders or {}), "learned_note": settings_index.learned_note(self.hass, self._entry, step_id, two_zone=two_zone_from_config(current))}
          return self.async_show_form(
-@@ -3713,6 +3773,9 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
-         errors.update(_dhw_day_field_errors(submit))
-         if not errors and _dhw_min_too_close(submit, current):
-             errors[CONF_DHW_MIN_TEMP] = "dhw_min_too_close"
-+        if not errors and (fault := _combi_store_fault(submit, current)):
-+            params = ThermalParameters.from_config({**current, **submit})
-+            errors[CONF_DHW_MIN_TEMP if _combi_store_needs(params) > params.dhw_setpoint else CONF_DHW_SETPOINT] = fault
-         return errors or _off_window_errors(submit, current)
- 
-     # Tank size, inlet water, advanced DHW learning and the pump's switch.
-@@ -3730,6 +3793,8 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
-             CONF_DHW_DISINFECTION_SWITCH_ENTITY
-         ):
-             errors[CONF_DHW_DISINFECTION_MODE] = "disinfection_control_needs_entity"
-+        if fault := _combi_store_fault(submit, current):
-+            errors[CONF_DHW_TANK_VOLUME if fault == "combi_needs_store" else CONF_DHW_INLET_TEMP] = fault
-         return errors
- 
-     async_step_hot_water_pumps = _registry_step("hot_water_pumps")
-@@ -3758,8 +3823,8 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
+@@ -3758,8 +3759,6 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
              # the priced flow; the model refuses the curve lift there too, so
              # saving it would be a switch that does nothing.
              errors[CONF_FLOW_CURVE_COP_ENABLED] = "flow_curve_needs_direct_plant"
 -        if params.one_store and params.buffer_max_temp < max(params.dhw_setpoint, params.dhw_store.store_temp_for_tap(params.dhw_min_temp)):
 -            errors[CONF_BUFFER_MAX_TEMP] = "combi_store_max_below_dhw"
-+        if fault := _combi_store_fault(submit, current):
-+            errors[CONF_COMBI_STORE if fault == "combi_needs_store" else CONF_BUFFER_MAX_TEMP] = fault
          if refused := hy.refusal(merged):
              errors[CONF_HYBRID_SOURCE_ENABLED] = refused  # D7 (#4001)
          errors.update(rs.refusal(merged))
-@@ -3984,7 +4049,8 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
+@@ -3982,9 +3981,9 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
+             for key, value in _flatten_section_input(user_input).items()
+             if value not in (None, "")
          }
-         errors = _prefill_errors(saved, current)
+-        errors = _prefill_errors(saved, current)
++        errors = _prefill_errors(saved, current) or comfort_band.combi_store_errors("modbus_prefill", {**current, **saved}, current)
          if errors:
 -            return self._prefill_form(_prefill_schema(keys, saved, current), notes, errors)
-+            figures = _combi_store_placeholders(self.hass, saved, current)
-+            return self._prefill_form(_prefill_schema(keys, saved, current), {**notes, **figures}, errors)
++            return self._prefill_form(_prefill_schema(keys, saved, current), {**notes, **comfort_band.combi_store_text("en", {**current, **saved})}, errors)
          if self._prefill_offer is not None:
              # Carried from the first submit, and written with the rest of what
              # the page keeps: an off switch left off is an unchanged default
-@@ -4051,5 +4117,5 @@ def assistant_runtime() -> assistant_flow.FlowContext:
+@@ -4051,5 +4050,5 @@ def assistant_runtime() -> assistant_flow.FlowContext:
          page_schema=_page_schema, prefill_fields=_prefill_fields, options_schema=_options_schema,
          saves=_SAVES, optional_entity_keys=_FLOW_OPTIONAL_ENTITY_KEYS, in_force=_in_force,
          flatten_input=_flatten_section_input, same_setting=same_setting,
 -        dynamic_marker=_DYNAMIC, multiline_text=_multiline_text,
-+        dynamic_marker=_DYNAMIC, multiline_text=_multiline_text, refusal_figures=_combi_store_placeholders,
++        dynamic_marker=_DYNAMIC, multiline_text=_multiline_text, refusal_figures=lambda submit, stored: comfort_band.combi_store_text("en", _combi_store_saved(submit, stored)),
      )
+diff --git a/custom_components/heatpump_optimizer/presets.py b/custom_components/heatpump_optimizer/presets.py
+index eefacf8863..6a97458ad3 100644
+--- a/custom_components/heatpump_optimizer/presets.py
++++ b/custom_components/heatpump_optimizer/presets.py
+@@ -27,7 +27,7 @@ from __future__ import annotations
+ import math
+ from collections.abc import Mapping
+ from dataclasses import dataclass
+-from typing import TYPE_CHECKING, Any
++from typing import TYPE_CHECKING, Any, Final
+ 
+ from .const import (
+     CONF_BUILDING_ERA,
+@@ -405,3 +405,17 @@ def response_hours(preset: BuildingPreset) -> float:
+     lower = _EMITTER_RESPONSE_HOURS[preset.lower_emitter]
+     ratio = preset.upper_area_ratio
+     return upper * ratio + lower * (1.0 - ratio)
++
++
++# Shown on the expert page while the questionnaire is armed, English the
++# fallback. hassfest rejects a free-standing sentence under a step (only
++# title/description/data/data_description/menu_options/submit/sections), and
++# the frontend substitutes a description *placeholder* verbatim: chosen here.
++PRESET_WARNING: Final = {
++    "en": "Deriving from the building type is switched on, so saving Building type and emitters recalculates the house thermal mass, heat loss, slab mass and slab transfer below (and the two-zone values) from the questionnaire, overwriting whatever is here. Changing any of those fields to a different value switches the derivation off, so your value stays; simply saving this page again does not.",
++    "sv": "Härledning från hustypen är påslagen, så när sidan Hustyp och värmesystem sparas räknas husets värmekapacitet, värmeförlust, plattans termiska massa och värmeöverföring nedan (samt tvåzonsvärdena) om från formuläret och skriver över det som står här. Ändrar du något av de fälten till ett annat värde stängs härledningen av, så att ditt värde blir kvar; att bara spara sidan igen gör det inte.",
++    "de": "Die Ableitung aus dem Gebäudetyp ist eingeschaltet. Beim Speichern der Seite „Gebäudetyp und Heizflächen“ werden deshalb die thermische Masse des Hauses, der Wärmeverlust sowie die thermische Masse und der Wärmeübergang des Estrichs unten (und die Zweizonenwerte) aus dem Fragebogen neu berechnet und überschreiben, was hier steht. Änderst du eines dieser Felder auf einen anderen Wert, wird die Ableitung ausgeschaltet und dein Wert bleibt erhalten; die Seite nur erneut zu speichern, genügt dafür nicht.",
++    "fi": "Johtaminen rakennustyypistä on päällä, joten kun sivu Rakennustyyppi ja lämmönluovuttimet tallennetaan, talon lämpömassa, lämpöhäviö, laatan lämpömassa ja laatan lämmönsiirto alla (sekä kahden vyöhykkeen arvot) lasketaan kyselyn perusteella uudelleen ja ne korvaavat tässä olevat arvot. Jos muutat jonkin näistä kentistä eri arvoon, johtaminen kytkeytyy pois päältä ja arvosi säilyy; pelkkä tämän sivun tallentaminen uudelleen ei kytke sitä pois.",
++    "nb": "Utledning fra bygningstypen er slått på, så når siden Bygningstype og varmeavgivere lagres, beregnes husets termiske masse, varmetap, platens termiske masse og platens varmeoverføring nedenfor (og verdiene for to soner) på nytt fra spørreskjemaet og overskriver det som står her. Endrer du ett av disse feltene til en annen verdi, slås utledningen av, slik at verdien din blir stående; å bare lagre denne siden på nytt gjør ikke det.",
++    "da": "Udledning fra bygningstypen er slået til, så når siden Bygningstype og varmeafgivere gemmes, genberegnes husets termiske masse, varmetab, pladens termiske masse og pladens varmeoverførsel nedenfor (og værdierne for to zoner) ud fra spørgeskemaet og overskriver det, der står her. Ændrer du et af disse felter til en anden værdi, slås udledningen fra, så din værdi bevares; blot at gemme denne side igen gør det ikke.",
++}
 diff --git a/custom_components/heatpump_optimizer/strings.json b/custom_components/heatpump_optimizer/strings.json
 index 33eaca170b..ca55c9af48 100644
 --- a/custom_components/heatpump_optimizer/strings.json
@@ -1058,7 +1135,7 @@ index a41e209493..cbd6da0e9a 100644
  - **An honest COP state.** `accuracy.cop_observability` owns the state: no electric meter, then an electric meter with no measured heat, which reads "not measurable", then estimated inputs or a heat meter.
  - **One rule for scores.** `compose_scores` in `coordinator.py` puts the grades on one scale; no evidence is no grade with one reason code, never zero. The insight payload takes the restart advice once and hands the same advice to the scores, and `house_loss_converged` is the convergence rule that both the envelope grade and the learning view's "learned" flag read.
 diff --git a/docs/configuration.md b/docs/configuration.md
-index e0288c18cb..8cf498f5c4 100644
+index e0288c18cb..d3ca1b741d 100644
 --- a/docs/configuration.md
 +++ b/docs/configuration.md
 @@ -618,7 +618,7 @@ The temperatures the schedule holds the tank to:
@@ -1080,12 +1157,11 @@ index e0288c18cb..8cf498f5c4 100644
    stopped the compressor on at least half of a weighted 5 or more switches,
    seen on at least two calendar days (a switch weighs half after 14 days), the
    share is the stops over the switches, and it is learned: only then does it
-@@ -1350,13 +1349,13 @@ catalog below keys off.
+@@ -1350,13 +1349,12 @@ catalog below keys off.
  | Valve control entity | none | `number`, `input_number` or `climate` | Required for *Commanded by the optimizer*. Written after each planning cycle, and only when the answer changes. |
  | What the control entity expects | Indoor temperature | Indoor temperature / Flow temperature | A declaration, not a write. *Indoor temperature* — a room set-point — is what has always been written, and the safe default. *Flow temperature* is for a valve or heat-pump controller whose set-point is a water temperature, derived from the same flow curve the model already uses for a dumb valve. Choosing *Flow temperature* requires the two-zone model; *Indoor temperature* works with one zone or two. Pointing an indoor target at a flow entity would command roughly 21 °C to something expecting 35–45 °C. |
  | Price the supply temperature lift (no mixing valve) | off | on/off | For a plant with **no** mixing valve, where the pump feeds the emitters directly. When on, every plan and cost accounts for the pump working harder to make hotter water: the supply temperature is the model's own weather curve plus the offset learned from the *Supply (flow) water temperature* sensor, if you set one. With that sensor the efficiency health watch also judges the pump at a common water temperature, so a hotter supply is not reported as a failing compressor, and it skips any interval where the sensor has no fresh reading — **so while that sensor is dead the watch does not judge space heating at all**. Readings judged this way keep their own baseline, so switching the option or the sensor on or off starts that baseline afresh rather than comparing unlike numbers. **The learned offset lowers the supply at most 15 K below the modelled curve and raises it at most to a 75 °C supply**; a reading above 75 °C is not learned from. The lift is only charged above a 35 °C supply. Refused together with a throttling valve, whose tank temperature already sets the price. |
 -| Temperature after the wood/heat-pump mixing valve (optional) | none | a `sensor`, `number` or `input_number` | Shown behind a throttling valve without a wood furnace (with one, the field is under the wood settings). The water leaving the valve towards the emitters: with the tank sensor and the heat pump's heat or power it shows how much heat the radiators or floor loops really take, so the plan can keep the tank warm enough when a floor is cold. A house with two floors also answers both emitter questions under **Building type and emitters**; without them nothing changes. |
-+| Temperature after the mixing valve (optional) | none | a `sensor`, `number` or `input_number` | Shown behind a throttling valve without a wood furnace (with one, the field is under the wood settings). The water leaving the valve towards the emitters: with the tank sensor and the heat pump's heat or power it shows how much heat the radiators or floor loops really take, so the plan can keep the tank warm enough when a floor is cold. A house with two floors also answers both emitter questions under **Building type and emitters**; without them nothing changes. |
  | Temperature after the mixing valve (optional) | none | a `sensor`, `number` or `input_number` | Shown behind a throttling valve without a wood furnace (with one, the field is under the wood settings). The water leaving the valve towards the emitters: with the tank sensor and the heat pump's heat or power it shows how much heat the radiators or floor loops really take, so the plan can keep the tank warm enough when a floor is cold. A house with two floors also answers both emitter questions under **Building type and emitters**; without them nothing changes. |
  | Buffer tank size | 35 L | 10–1500 | The tank between pump and circuits. It is only planned around as a store when a throttling valve exists and the volume is at least 100 L; below that it holds less than one optimizer step of heat. |
 -| Maximum buffer tank temperature | 70 °C | 40–90 | A hard ceiling. The tank is never charged above this, however cheap electricity is. With a combi tank, the plan stores cheap heat only up to *Highest tank temperature to charge to* if that is lower. |
@@ -1113,15 +1189,15 @@ index 8308dfb07b..5f20794a59 100644
  priced. While the pump's mode reads cooling, these heat-price series have no
  value and their chips do not show.
 diff --git a/tests/config_flow_steps.py b/tests/config_flow_steps.py
-index 1dd6524b98..a844829a0c 100644
+index 1dd6524b98..3a246755cc 100644
 --- a/tests/config_flow_steps.py
 +++ b/tests/config_flow_steps.py
-@@ -2518,6 +2518,137 @@ async def options_walk():
+@@ -2518,6 +2518,147 @@ async def options_walk():
      LEDGER.rows["_options_close"] = int(round_trip_done)
  
  
 +async def combi_store_rule() -> None:
-+    """One rule on a combi store (``_combi_store_fault``), seen from every page that can break it.
++    """One rule on a combi store (``comfort_band.combi_store_fault``), seen from every page that can break it.
 +
 +    An answer that cannot work is refused; a store maximum the hot water needs more than is refused only
 +    where the save makes it worse, so an upgraded house keeps its page (review of R12-BATCH-R-COMBI, findings 2 and 3).
@@ -1216,14 +1292,24 @@ index 1dd6524b98..a844829a0c 100644
 +        check(f"opt_{page}", "happy", f"and asks nothing of two separate tanks: {name}", not errors, str(errors))
 +        res, errors, _opts = await save(page, {**weak, **at55}, {})
 +        check(f"opt_{page}", "happy", f"nor of an upgraded house saving the page unchanged: {name}", not errors, str(errors))
-+    pre = config_flow._prefill_errors({const.CONF_DHW_SETPOINT: 65.0}, {**house, **layered, **at55})
-+    null = config_flow._prefill_errors({const.CONF_DHW_SETPOINT: 65.0}, {**house, **at55})
-+    check("opt_modbus_prefill", "error", "a pre-filled limit above the combi store's maximum is refused",
-+          pre.get("base") == "combi_store_max_below_dhw" and not null, f"{pre} {null}")
++    async def prefilled(stored: dict) -> dict:
++        """The refusal of a pre-fill page's second submit, a 65 °C limit kept."""
++        flow, _entry, _ = fresh_options(stored)
++        flow._prefill = (None, (const.CONF_DHW_SETPOINT,), {})
++        said = await flow.async_step_modbus_prefill({const.CONF_DHW_SETPOINT: 65.0})
++        if said.get("errors"):
++            await recover(flow, "modbus_prefill", {const.CONF_DHW_SETPOINT: 55.0, **SAVE_CLOSE})
++        return said
++
++    pre, null = await prefilled({**house, **layered, **at55}), await prefilled({**house, **at55})
++    check("opt_modbus_prefill", "error", "a pre-filled limit above the combi store's maximum is refused, and the needed temperature named",
++          (pre.get("errors") or {}).get("base") == "combi_store_max_below_dhw"
++          and (pre.get("description_placeholders") or {}).get("store_needed") == "65" and not null.get("errors"),
++          f"{pre.get('errors')} {null.get('errors')}")
 +
 +    # The pump's outlet limit is a fact about the pump: a note, never a refusal (design R12-OWNER-COMBI-LAYERED, section 3).
 +    limited = {**weak, const.CONF_HEAT_PUMP_MAX_OUTLET_TEMP: 55.0}
-+    for page in sorted(config_flow._COMBI_STORE_PAGES):
++    for page in sorted(config_flow.comfort_band.COMBI_STORE_PAGES):
 +        notes = []
 +        for stored in (limited, weak, {**limited, const.CONF_COMBI_STORE: None}):
 +            flow, _e, _ = fresh_options(stored)
@@ -1243,18 +1329,18 @@ index 1dd6524b98..a844829a0c 100644
 +    for path in (root / "strings.json", *sorted((root / "translations").glob("*.json"))):
 +        options = json.loads(path.read_text(encoding="utf-8"))["options"]
 +        words = options["error"]["combi_store_max_below_dhw"]
-+        noted = [page for page in config_flow._COMBI_STORE_PAGES if "{combi_note}" in options["step"][page]["description"]]
++        noted = [page for page in config_flow.comfort_band.COMBI_STORE_PAGES if "{combi_note}" in options["step"][page]["description"]]
 +        check("opt_building", "error", f"{path.name}: the reasons are there, name the needed temperature, and leak no share",
 +              options["error"].get("combi_needs_store") and "69" in words.format(store_needed="69", store_max="55")
-+              and len(noted) == len(config_flow._COMBI_STORE_PAGES)
-+              and (path.stem == "strings" or path.stem in config_flow.COMBI_STORE_NOTE)
++              and len(noted) == len(config_flow.comfort_band.COMBI_STORE_PAGES)
++              and (path.stem == "strings" or path.stem in config_flow.comfort_band.COMBI_STORE_NOTE)
 +              and not re.search(r"\(\w+ 0([.,]7)?\)", path.read_text(encoding="utf-8")), f"{words} {noted}")
 +
 +
  async def options_advanced_pages():
      """The seven advanced pages, each on its own entry (they seed their own)."""
      R.section("options: the advanced pages")
-@@ -2857,7 +2988,7 @@ async def options_advanced_pages():
+@@ -2857,7 +2998,7 @@ async def options_advanced_pages():
      )
      await recover(flow, "building", {**BUILDING_PAGE_ANSWERS, **SAVE_CLOSE})
      # R12-OWNER-COMBI-LAYERED: a store maximum below the hot-water set-point
@@ -1263,7 +1349,7 @@ index 1dd6524b98..a844829a0c 100644
      flow, entry, _ = fresh_options({const.CONF_DHW_ENABLED: True, const.CONF_DHW_SETPOINT: 55.0})
      await flow.async_step_building(None)
      result = await submit(
-@@ -2881,27 +3012,7 @@ async def options_advanced_pages():
+@@ -2881,27 +3022,7 @@ async def options_advanced_pages():
          f"errors={result.get('errors')} options={sorted(entry.options)}",
      )
      await recover(flow, "building", {**BUILDING_PAGE_ANSWERS, **SAVE_CLOSE})
@@ -1292,7 +1378,7 @@ index 1dd6524b98..a844829a0c 100644
      # Null control: a valid combi store is saved, writes share 0.7 for uniform
      # and resets to 0.0 when switched back to layered or tank_in_tank (F4b).
      flow, entry, _ = fresh_options({const.CONF_DHW_ENABLED: True})
-@@ -10110,13 +10221,14 @@ async def options_rejected_page_rerenders_the_clear():
+@@ -10110,13 +10231,14 @@ async def options_rejected_page_rerenders_the_clear():
          base, bad = PAGE_REJECTIONS[step]
          flow = options_over(FakeEntry(data=dict(base)), FakeHass())
          result = await submit(flow, step, bad)
@@ -1308,7 +1394,7 @@ index 1dd6524b98..a844829a0c 100644
              f"placeholders={result.get('description_placeholders')}",
          )
  
-@@ -11898,10 +12010,11 @@ async def page_texts_get_their_values():
+@@ -11898,10 +12020,11 @@ async def page_texts_get_their_values():
              return repr(err)
          return form.get("description_placeholders")
  
@@ -1323,6 +1409,26 @@ index 1dd6524b98..a844829a0c 100644
  
  
  def _shown_values(result):
+@@ -12757,14 +12880,15 @@ def _brc_cf_pins() -> None:
+     _b2_after = {**_b2_entry.data, **(_b2_res.get("data") or {})}
+     assert _b2_after.get(C.CONF_COMBI_STORE) == C.COMBI_STORE_UNASKED and C.CONF_COMBI_CHARGE_BELOW not in _b2_after, _b2_after
+     # N3: combi store max below what exchanger needs to serve dhw_min_temp is refused
+-    fl_cf, _e_cf, _ = fresh_options()
+-    _n3_errs = asyncio.run(fl_cf._plumbing_errors(
++    def _combi_errs(submit, stored):
++        return cf_mod.comfort_band.combi_store_errors("building", {**stored, **submit}, stored)
++    _n3_errs = _combi_errs(
+         {C.CONF_DHW_ENABLED: True, C.CONF_DHW_SETPOINT: 50.0, C.CONF_DHW_MIN_TEMP: 45.0,
+          C.CONF_BUFFER_TANK_VOLUME: 500.0, C.CONF_MIXING_VALVE_MODE: "manual"},
+         {C.CONF_COMBI_STORE: C.COMBI_STORE_LAYERED, C.CONF_COMBI_DHW_EFFECTIVENESS: 0.6, C.CONF_BUFFER_MAX_TEMP: 55.0},
+-    ))
++    )
+     assert _n3_errs.get(C.CONF_BUFFER_MAX_TEMP) == "combi_store_max_below_dhw", _n3_errs
+-    errs_cf = asyncio.run(fl_cf._plumbing_errors({C.CONF_DHW_ENABLED: True, C.CONF_COMBI_STORE: C.COMBI_STORE_LAYERED, C.CONF_MIXING_VALVE_MODE: "manual", C.CONF_BUFFER_TANK_VOLUME: 300.0, C.CONF_DHW_TANK_VOLUME: 100.0, C.CONF_BUFFER_MAX_TEMP: 55.0, C.CONF_DHW_SETPOINT: 50.0}, {}))
++    errs_cf = _combi_errs({C.CONF_DHW_ENABLED: True, C.CONF_COMBI_STORE: C.COMBI_STORE_LAYERED, C.CONF_MIXING_VALVE_MODE: "manual", C.CONF_BUFFER_TANK_VOLUME: 300.0, C.CONF_DHW_TANK_VOLUME: 100.0, C.CONF_BUFFER_MAX_TEMP: 55.0, C.CONF_DHW_SETPOINT: 50.0}, {})
+     assert C.CONF_BUFFER_MAX_TEMP not in errs_cf, str(errs_cf)
+     res_as = ast_mod.parse_setup_answer("{}")
+     assert res_as is not None
 diff --git a/tests/doc_claims.py b/tests/doc_claims.py
 index 5358be8d9d..c56baf0fba 100644
 --- a/tests/doc_claims.py
@@ -1364,7 +1470,7 @@ index 5358be8d9d..c56baf0fba 100644
  
  # R10-CONFIG-FLOW-TEXT-VERIFY: the flow help text that quotes a number the
 diff --git a/tests/generality_matrix.py b/tests/generality_matrix.py
-index f8849bf137..34cfa3889d 100644
+index f8849bf137..a71af3195c 100644
 --- a/tests/generality_matrix.py
 +++ b/tests/generality_matrix.py
 @@ -400,7 +400,11 @@ def expected_refusals(cfg: Mapping[str, Any], params: ThermalParameters) -> dict
@@ -1424,7 +1530,7 @@ index f8849bf137..34cfa3889d 100644
  ) -> dict[str, str]:
      """Invoke the real options-flow validators against ``cfg``."""
      data = dict(entry.data) if entry is not None else dict(cfg)
-@@ -575,7 +580,10 @@ async def run_config_validators(
+@@ -575,7 +580,11 @@ async def run_config_validators(
      flow.hass = FakeHass()
      errs: dict[str, str] = {}
      errs.update(await flow._entities_errors(data, data))
@@ -1433,10 +1539,11 @@ index f8849bf137..34cfa3889d 100644
 +    # ``upgraded``: an unchanged save of a house that already has the store.
 +    stored = data if upgraded else {k: v for k, v in data.items() if k != const.CONF_COMBI_STORE}
 +    errs.update(await flow._plumbing_errors(data, stored))
++    errs.update(comfort_band.combi_store_errors("building", config_flow._combi_store_saved(data, stored), stored))
      errs.update(await flow._metering_errors(data, data))
      errs.update(await flow._disinfection_errors(data, data))
      errs.update(await flow._grid_fee_errors(data, data))
-@@ -609,6 +617,7 @@ def execute_row(
+@@ -609,6 +618,7 @@ def execute_row(
      step_min: int,
      plant: Mapping[str, Any] | None = None,
      since_h: float = 20.0,
@@ -1444,7 +1551,7 @@ index f8849bf137..34cfa3889d 100644
  ) -> tuple[bool, str, bool]:
      """Execute one covering-array vector.
  
-@@ -654,11 +663,16 @@ def execute_row(
+@@ -654,11 +664,16 @@ def execute_row(
              return False, f"house_loss_mismatch want={want_hl} got={params.house_heat_loss_base}", False
  
      # 5. Config-flow validators and documented refusal comparison.
@@ -1463,7 +1570,7 @@ index f8849bf137..34cfa3889d 100644
      # 6. Profile and optimizer smoke boundary.
      n_steps = max(1, int(round(horizon_h * 60.0 / step_min)))
      pr = _fit_horizon(np.asarray(prices(row["price_shape"], SMOKE_START), dtype=float), n_steps, step_min)
-@@ -722,12 +736,12 @@ def execute_row(
+@@ -722,12 +737,12 @@ def execute_row(
      if ok_opt:
          ok_opt, cost_detail = check_reference_cost(res, step_min / 60.0)
          opt_detail = cost_detail or opt_detail
@@ -1478,7 +1585,7 @@ index f8849bf137..34cfa3889d 100644
          return False, "plant_without_a_combi_store", False
  
      pw_sum = float(np.asarray(res.power_schedule, dtype=float).sum()) * (step_min / 60.0)
-@@ -830,9 +844,9 @@ def run_matrix(
+@@ -830,9 +845,9 @@ def run_matrix(
                  accepted += 1
  
      combi_failed = 0
@@ -1490,7 +1597,7 @@ index f8849bf137..34cfa3889d 100644
          except Exception as exc:
              ok, refused, detail = False, False, f"unhandled {type(exc).__name__}: {exc}"
          results.check(f"combi store, {name}", ok and not refused, detail)
-@@ -894,7 +908,7 @@ BASE_AXES_OWNED_BY_DAY: frozenset[str] = frozenset({
+@@ -894,7 +909,7 @@ BASE_AXES_OWNED_BY_DAY: frozenset[str] = frozenset({
      "grid_fee_mode",  # day owns CONF_GRID_FEE_MODE so ordinary_twin_row never confounds it.
  })
  OWNED_BY_HOUSE_AXES: frozenset[str] = frozenset({
@@ -1499,7 +1606,7 @@ index f8849bf137..34cfa3889d 100644
      "CONF_AWAY_ENABLED",            # day == "away"
      "CONF_PEAK_TARIFF_ENABLED",     # day == "power_tariff"
      "CONF_PV_ENABLED",              # day == "own_solar"
-@@ -1059,9 +1073,9 @@ def house_config(
+@@ -1059,9 +1074,9 @@ def house_config(
      c[const.CONF_BUFFER_TANK_VOLUME] = {"absent": 35.0, "small": 60.0, "store": 500.0}[buf]
      c[const.CONF_DHW_ENABLED] = hw != "none"
      if hw == "combi":
@@ -1511,7 +1618,7 @@ index f8849bf137..34cfa3889d 100644
  
      # Apply derived feature switches, collecting companion defaults and applying
      # them AFTER the switch loop so a later iteration cannot clobber them.
-@@ -1105,13 +1119,8 @@ def gate_switches_by_forms(cfg: Mapping[str, Any]) -> tuple[dict[str, Any], list
+@@ -1105,13 +1120,8 @@ def gate_switches_by_forms(cfg: Mapping[str, Any]) -> tuple[dict[str, Any], list
          if not sw_errs:
              break
          for k in sw_errs:
@@ -1527,7 +1634,7 @@ index f8849bf137..34cfa3889d 100644
      return out, dropped
  
  
-@@ -1488,7 +1497,7 @@ def run_self_test() -> int:
+@@ -1488,7 +1498,7 @@ def run_self_test() -> int:
      gated_combi, dropped_combi = gate_switches_by_forms(house_config(combi_row, h_spec))
      arm(
          "gate_switches_by_forms keeps combi and drops incompatible switches",

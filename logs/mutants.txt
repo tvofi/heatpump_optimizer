@@ -1,0 +1,86 @@
+null (nothing changed), docs
+    tests/doc_claims.py rc=1, 1 FAIL
+      FAIL no tests/ or production comment or docstring gains a sentence over 40 words (comment ratchet)
+5: the attribute that is gone is back in the docs
+    tests/doc_claims.py rc=1, 2 FAIL
+      FAIL entity and docs no longer expose the deleted one-node dhw_split attribute
+      FAIL no tests/ or production comment or docstring gains a sentence over 40 words (comment ratchet)
+5: a wrong held temperature in the docs
+    tests/doc_claims.py rc=1, 2 FAIL
+      FAIL the docs' combi store figures are the model's (45 °C at the tap, and the heating part's own limit)
+      FAIL no tests/ or production comment or docstring gains a sentence over 40 words (comment ratchet)
+5: the notice has no entry in README
+    tests/doc_claims.py rc=1, 2 FAIL
+      FAIL every surface has its home, or a reasoned exemption that still names one
+      FAIL no tests/ or production comment or docstring gains a sentence over 40 words (comment ratchet)
+null (nothing changed), options
+    tests/config_flow_steps.py rc=0, 0 FAIL
+2: no refusal of a store that cannot work
+    tests/config_flow_steps.py rc=1, 7 FAIL
+      FAIL a combi store that cannot work is refused, with the reason: no throttling valve
+      FAIL a combi store that cannot work is refused, with the reason: under 100 L in both parts
+      FAIL a combi store that cannot work is refused, with the reason: hot water off
+      FAIL a combi store that cannot work is refused, with the reason: the valve removed from a layered store
+      FAIL a combi store that cannot work is refused, with the reason: the valve removed from an unanswered store
+      FAIL a combi store that cannot work is refused, with the reason: another answer that cannot work either
+2: a store made broken later is not seen
+    tests/config_flow_steps.py rc=1, 3 FAIL
+      FAIL a combi store that cannot work is refused, with the reason: the valve removed from a layered store
+      FAIL a combi store that cannot work is refused, with the reason: the valve removed from an unanswered store
+      FAIL the combi store rule holds on this page too: both parts under 100 L
+2: a store that stood broken locks the page
+    tests/config_flow_steps.py rc=1, 3 FAIL
+      FAIL after its building error the same flow finishes
+      FAIL after its building error the same flow finishes
+      FAIL a store that already stands so does not lock the page
+3: refused also when not made worse
+    tests/config_flow_steps.py rc=1, 13 FAIL
+      FAIL after its building error the same flow finishes
+      FAIL an upgraded store too cool for the tap still saves the rest of the page
+      FAIL after its building error the same flow finishes
+      FAIL raising its maximum part of the way is saved
+      FAIL after its building error the same flow finishes
+      FAIL after its hot_water error the same flow finishes
+3: the tap minimum is not in the comparison
+    tests/config_flow_steps.py rc=1, 0 FAIL
+3: the type chosen in the save is not judged
+    tests/config_flow_steps.py rc=1, 1 FAIL
+      FAIL a store maximum is refused and the needed temperature named: too low for the type chosen in this save
+3: the options pages do not ask
+    tests/config_flow_steps.py rc=1, 15 FAIL
+      FAIL a combi store whose buffer max is below the hot-water set-point is refused
+      FAIL a combi store that cannot work is refused, with the reason: no throttling valve
+      FAIL a combi store that cannot work is refused, with the reason: under 100 L in both parts
+      FAIL a combi store that cannot work is refused, with the reason: hot water off
+      FAIL a combi store that cannot work is refused, with the reason: the valve removed from a layered store
+      FAIL a combi store that cannot work is refused, with the reason: the valve removed from an unanswered store
+3: the refusal sits on a field the page does not show
+    tests/config_flow_steps.py rc=1, 2 FAIL
+      FAIL the combi store rule holds on this page too: colder inlet water
+      FAIL the combi store rule holds on this page too: both parts under 100 L
+3: the pre-fill does not ask
+    tests/config_flow_steps.py rc=1, 1 FAIL
+      FAIL a pre-filled limit above the combi store's maximum is refused, and the needed temperature named
+3: the pages give no figures and no note
+    tests/config_flow_steps.py rc=1, 8 FAIL
+      FAIL a store maximum is refused and the needed temperature named: lowered under what the tap takes
+      FAIL a store maximum is refused and the needed temperature named: lowered further
+      FAIL a store maximum is refused and the needed temperature named: too low for the type chosen in this save
+      FAIL a store maximum is refused and the needed temperature named: too low when the store is chosen
+      FAIL the combi store rule holds on this page too: the minimum raised
+      FAIL the combi store rule holds on this page too: the limit raised
+3: the note is always empty
+    tests/config_flow_steps.py rc=1, 4 FAIL
+      FAIL a store the outlet limit holds too cool for the tap is noted, others are not
+      FAIL a store the outlet limit holds too cool for the tap is noted, others are not
+      FAIL a store the outlet limit holds too cool for the tap is noted, others are not
+      FAIL a store the outlet limit holds too cool for the tap is noted, others are not
+3: the assistant gives no figures
+    tests/config_flow_steps.py rc=1, 1 FAIL
+      FAIL the assistant's review carries the figures of a refusal it repeats
+3: one language names no temperature
+    tests/config_flow_steps.py rc=1, 1 FAIL
+      FAIL de.json: the reasons are there, name the needed temperature, and leak no share
+5: an internal share is back in a text
+    tests/config_flow_steps.py rc=1, 1 FAIL
+      FAIL fi.json: the reasons are there, name the needed temperature, and leak no share
