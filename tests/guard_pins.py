@@ -9083,6 +9083,8 @@ def main() -> int:
         R.check(name, ok)
     for name, ok in _brc_zone_physics_first().items():
         R.check(f"BRC-SURV-A {name}", ok)
+    for name, ok in _brc_zone_physics_second().items():
+        R.check(name, ok)
     return R.close("GUARD PIN CHECKS")
 
 
@@ -19065,6 +19067,118 @@ def _brc_zone_physics_first() -> dict[str, bool]:
             break
     alone = tm.ThermalModel(stiff).simulate_trajectory_batch(mild, np.ones((1, 4)), now)["room"]
     out["forty forecasts leave no more than sixteen kept"] = cold == 39 and bool(np.array_equal(seen, alone))
+def _brc_zone_physics_second() -> dict[str, bool]:
+    """What one step of the house owes the people in it: wind and stoves count, no more heat than the outlet can give, no warmth from nowhere."""
+    from heatpump_optimizer import thermal_model as tm, zone_groups as zg, zone_physics as zp
+
+    def room(name: str, kind: str = "radiator", **changes):
+        return zg.ZoneGroupSpec(name, name, rooms=(name,), emitter_kind=kind, **changes)
+
+    def params(**changes):
+        return replace(tm.ThermalParameters(internal_gains=0.0, buffer_tank_volume=300.0), **changes)
+
+    def step(p, at: float = 20.0, power: float = 0.0, outdoor: float = 20.0, dt: float = 0.25, state=None, **sky):
+        """The house after one step, opened with every part of it at ``at`` unless ``state`` says else, and its model."""
+        model = tm.ThermalModel(p)
+        opened = state or tm.ThermalState(
+            room_temperature=at, upper_floor_temperature=at, lower_floor_temperature=at, slab_temperature=at, upper_slab_temperature=at,
+            outdoor_temperature=outdoor, buffer_tank_temperature=at)
+        return model.simulate_step(opened, power, outdoor, dt_hours=dt, **sky), model
+
+    def airs(state) -> list[float]:
+        return list(state.zone_temperatures or (state.upper_floor_temperature, state.lower_floor_temperature))
+
+    out: dict[str, bool] = {}
+    three = (room("a"), room("b", "slab"), room("c"))
+    houses = {"one zone": {}, "two floors": {"two_zone_enabled": True}, "three rooms": {"zone_groups": three}}
+    valves = {"no valve": {"mixing_valve_mode": "none"}, "valve": {"mixing_valve_mode": "manual"}}
+
+    # Wind on a dry day and rain on a still one each cool every kind of house, with and without a valve.
+    chilled = []
+    for house in houses.values():
+        for valve in valves.values():
+            p = params(wind_sensitivity=0.05, rain_heat_loss_multiplier=1.3, **house, **valve)
+            still = min(airs(step(p, outdoor=-10.0)[0]))
+            chilled += [still - min(airs(step(p, outdoor=-10.0, **sky)[0])) for sky in ({"wind_speed": 10.0}, {"precipitation": 5.0})]
+    out["brc zone_physics: a dry wind and a windless rain each cool the house in every step"] = min(chilled) > 1e-3
+
+    # A 2 kW stove, nothing else warm: its heat is in the house, in the room it stands in, or by floor area where only the sum is known.
+    warmed, placed, spread = [], [], []
+    for valve in valves.values():
+        one = params(slab_heat_transfer=0.0, heat_loss_coefficient=0.0, **valve)
+        lit = step(one, room_heat_kw=(2.0,))[0].room_temperature - 20.0
+        warmed.append(abs(lit * one.room_thermal_mass - 0.5) < 1e-3)
+        rooms = params(zone_groups=(room("a"), room("b"), room("c")), **valve)
+        a, b, c = airs(step(rooms, room_heat_kw=(2.0, 0.0, 0.0))[0])
+        placed.append(a > 20.1 and abs(b - 20.0) < 1e-9 and abs(c - 20.0) < 1e-9)
+        a, b, c = airs(step(rooms, room_heat_kw=(1.5, 0.5))[0])
+        spread.append(a > 20.03 and abs(a - b) < 1e-9 and abs(a - c) < 1e-9)
+    out["brc zone_physics: a stove's heat is all in the house"] = all(warmed)
+    out["brc zone_physics: a stove warms its own room, and every room alike where only the sum is known"] = all(placed) and all(spread)
+
+    # A pump far too large for the emitters: no floor or radiator passes more than 45 C water gives up, and the rest is refused.
+    # Without the outlet's limit the 60 kWh of the hour would heat each of these houses past the water.
+    held, balanced = [], []
+    for house in ({"two_zone_enabled": False}, {"two_zone_enabled": True}, {"zone_groups": three}):
+        p = params(mixing_valve_mode="none", pump_max_outlet_c=45.0, slab_thermal_mass=0.5, max_electrical_power=20.0, **house)
+        after, model = step(p, at=40.0, power=20.0, outdoor=7.0, dt=1.0)
+        hottest = max(*airs(after), after.slab_temperature, *(after.zone_slab_temperatures or ()))
+        held.append(hottest <= 45.0)
+        balanced.append(0.0 < model._step_buffer_refused < model._step_pump_heat(
+            zp.StepInput(20.0, 7.0, 0.0, 0.0, 0.0, None, 0.0, None, None, None, None, None, None), 40.0, False))
+    out["brc zone_physics: an unvalved house is never heated past the pump's hottest water"] = all(held) and all(balanced)
+
+    # Rooms without an emitter: the pump warms nothing, and all of its heat is booked as refused.
+    dry = params(mixing_valve_mode="none", zone_groups=(room("a", emitter_share=0.0), room("b", emitter_share=0.0)))
+    after, model = step(dry, power=2.0, outdoor=7.0)
+    idle = step(dry, outdoor=7.0)[0]
+    out["brc zone_physics: heat no room can take is refused whole"] = (
+        after.zone_temperatures == idle.zone_temperatures and abs(model._step_buffer_refused - 7.0) < 1e-9)
+
+    # A house that loses nothing keeps what it is given: 7 kW for a quarter of an hour into 2 kWh/K.
+    sealed = params(mixing_valve_mode="none", heat_loss_coefficient=0.0, zone_groups=(room("a", thermal_mass_kwh_per_k=2.0),))
+    out["brc zone_physics: a house without a loss warms by its heat over its mass"] = (
+        abs(step(sealed, power=2.0, outdoor=7.0)[0].room_temperature - 20.875) < 1e-9)
+
+    # One warm room, or a stove in one room, in a house at 0 C with 0 C outside: no other room is ever below 0 C.
+    froze, draw = [], np.random.default_rng(1)
+    for _ in range(12):  # uneven houses: what the clamps catch is the rounding of a solve over unlike rooms
+        n = int(draw.integers(3, 6))
+        rooms = tuple(room(
+            f"r{j}", ("radiator", "slab")[int(draw.integers(0, 2))], thermal_mass_kwh_per_k=float(draw.uniform(0.5, 5.0)),
+            slab_mass_kwh_per_k=float(draw.uniform(1.0, 6.0)), slab_transfer_kw_per_k=float(draw.uniform(0.2, 1.0))) for j in range(n))
+        p, zero = params(mixing_valve_mode="none", zone_groups=rooms), (0.0,) * n
+        cold = tm.ThermalState(room_temperature=0.0, slab_temperature=0.0, buffer_tank_temperature=20.0,
+                               zone_temperatures=zero, zone_slab_temperatures=zero)
+        for lit in range(n):
+            one = tuple(20.0 if j == lit else 0.0 for j in range(n))
+            warm = step(p, outdoor=0.0, state=replace(cold, zone_temperatures=one))[0]
+            fire = step(p, outdoor=0.0, state=cold, room_heat_kw=one)[0]
+            froze.append((min(warm.zone_temperatures + warm.zone_slab_temperatures), min(fire.zone_temperatures + fire.zone_slab_temperatures)))
+    out["brc zone_physics: a warm room never cools another below the coldest thing there is"] = min(low for low, _ in froze) >= 0.0
+    out["brc zone_physics: a stove never cools another room"] = min(low for _, low in froze) >= 0.0
+
+    # Rooms never read on their own, or read when the house had another number of them, open at the house's own temperatures.
+    opened = []
+    for valve in valves.values():
+        p = params(zone_groups=three, **valve)
+        spelled = tm.ThermalState(room_temperature=19.0, slab_temperature=24.0, buffer_tank_temperature=35.0,
+                                  zone_temperatures=(19.0,) * 3, zone_slab_temperatures=(24.0,) * 3)
+        told = step(p, outdoor=-5.0, state=spelled)[0]
+        for stale in (None, (30.0, 30.0)):
+            for name in ("zone_temperatures", "zone_slab_temperatures"):
+                opened.append(step(p, outdoor=-5.0, state=replace(spelled, **{name: stale}))[0] == told)
+    out["brc zone_physics: rooms without a reading of their own open at the house's"] = all(opened)
+
+    # A device that runs for months: one model works its house out once, and does not keep every wind and step length it has met.
+    p = params(wind_sensitivity=0.05)
+    model, state, built = tm.ThermalModel(p), tm.ThermalState(), []
+    with mock.patch.object(zp, "_PreparedPlant", side_effect=lambda *a, _real=zp._PreparedPlant: built.append(1) or _real(*a)):
+        for i in range(400):
+            state = model.simulate_step(state, 1.0, 0.0, wind_speed=0.05 * i, dt_hours=0.25 + 1e-4 * i)
+    out["brc zone_physics: a running model prepares its house once"] = len(built) == 1
+    kept = model._prepared_plant
+    out["brc zone_physics: a running model's memory of past steps stays small"] = 0 < len(kept.ops_cache) < 100 and 0 < len(kept.limits_cache) < 100
     return out
 
 
