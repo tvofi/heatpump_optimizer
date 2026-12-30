@@ -5934,7 +5934,7 @@ MECHANISM_DEFAULTS: tuple[tuple[str, str, str, str], ...] = (
     ("docs/configuration.md", r"It goes no lower than ([\d.]+) K below the controlled temperature", "mod:pump_arbiter.FEEDBACK_DOWN_K", "feedback floor"),
     ("docs/configuration.md", r"within\s+±([\d.]+) K\)", "mod:pump_arbiter.FEEDBACK_OFFSET_K", "feedback offset bound"),
     ("docs/configuration.md", r"minimum \(never below (\d+) °C\) on hot-water-only steps", "mod:pump_arbiter.FLOW_GATE_C", "GCHV space gate"),
-    ("docs/configuration.md", r"to its minimum \(never below (\d+) °C\)\s+on space-only steps", "mod:pump_arbiter.DHW_GATE_C", "GCHV DHW gate"),
+    ("docs/configuration.md", r"to its minimum \(never below (\d+) °C, or the tank temperature plus the pump's start hysteresis if that is lower\)\s+on space-only steps", "mod:pump_arbiter.DHW_GATE_C", "GCHV DHW gate"),
     ("docs/configuration.md", r"a stop within (\d+) minutes of a counted switch", "s2m:duty_switch.STOP_WINDOW_S", "duty switch stop window"),
     ("docs/configuration.md", r"weighted (\d+) or more switches", "mod:duty_switch.N_ON", "duty switch count"),
     ("docs/configuration.md", r"\(a switch weighs half after (\d+) days\)", "mod:duty_switch.HALF_LIFE_DAYS", "duty switch half-life"),
