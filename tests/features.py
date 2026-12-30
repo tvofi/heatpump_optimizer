@@ -77775,7 +77775,7 @@ R.check(
 
 def _rt_baseline(unit, curve, heat=48.0):
     return _pa._flow_target(
-        _PaNS(mode="auto", params=None,
+        _PaNS(mode="auto",
             config={_PP_FLOW_KEY: heat, "space_setpoint_entity": "number.flow", _WL_UNIT_KEY: unit},
             hass=FakeHass({"number.flow": FakeState("40", attributes={"min": 20, "max": 70})}),
             state=_PaNS(outdoor_temperature=-5.0, return_temperature=35.0,
