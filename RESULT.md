@@ -4,7 +4,7 @@ head=e6494df9f1ae41f006d10eac922fbf4f9bd0d47b
 
 Question: which four entity checks fail under the coverage tracer, and does the same script pass without it.
 
-Status: INTERIM. Run 1 (plain) and run 2 (tracer, this commit) are complete. Run 3 (tracer, commit 2ac50c3b08) is not confirmed complete; see its row.
+Status: Run 1 (plain) and run 2 (tracer, this commit) are complete. Run 3 (tracer, commit 2ac50c3b08) did not complete in either of two attempts; see its section.
 
 ## Runs
 
@@ -39,6 +39,11 @@ Runs 1 and 2 both print 71 lines tagged `FAIL` at the same line numbers with the
 
 ## Run 3
 
-Run 3's log ends after the `ok` lines of the CI-ratchet checks with no `ENTITY CHECKS` summary and no `exit=` line. Whether the run was stopped or is incomplete is not shown. Its FAIL-tagged lines through line 3575 match run 2's. The four tracer-only checks fall at run 2 lines 3587 to 3590 and have not been confirmed in run 3.
+Run 3 was run twice (first attempt, then a rerun from a fresh worktree of 2ac50c3b08). Both logs stop at line 3575 with the last line an `ok` check, and neither has an `ENTITY CHECKS` summary or an `exit=` line. Run 2 does not stop there, so the stop is specific to this commit under this environment. Reason not shown; I did not check for the process or the cause.
 
-Not done: process check on the background run (the Bash tool was unavailable to a delegate), and a second run of run 3.
+Up to line 3575 the 71 FAIL-tagged lines match run 2's. The four counted tracer-only checks lie past line 3575 and were not reached in run 3, so whether they fail at 2ac50c3b08 is not established.
+
+## Not done
+
+- A complete run 3, so the 2ac50c3b08 comparison is open.
+- A process or cause check for run 3's stop at line 3575.
