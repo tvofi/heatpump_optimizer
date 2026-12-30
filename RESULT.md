@@ -6,7 +6,7 @@ main=5f85c2f1743fcf3e5db7ce83e10010721040c5d1
 tree=541474eda5339147295584fd79615d2a54bb2380
 
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/stress.py rc=1 (739 s, logs/000.log)
-GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/stress.py: NOT RUN
+GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/stress.py: NOT RUN to its end yet: running for 3 min, last line: solver-work baseline: solving 54 scenarios from 5f85c2f1743fcf3e5db7ce83e10010721040c5d1 in a pristine worktree, to compare computed against computed (#387); th
 
     FAIL no scenario exceeds its own recorded cost by the budget factor  [shoulder/1z/space at 40.8x its reference vs its own budget 37.1x (recorded 12.4x x 3); confirmed at median 45.5x over 3 re-solves (min 40.0x, max 46.0x); flat/1z/dhw at 54.5x its reference vs its own budget 49.4x (recorded 16.5x x
     ok   no scenario got dramatically cheaper without a re-record
