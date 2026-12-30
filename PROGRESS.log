@@ -16,3 +16,4 @@
 1798635264 HB waits for done-sweep-new
 1798635431 HB waits for done-sweep-old
 1798635491 HB waits for done-sweep-head
+1798636162 CKPT patch pays its structure budget; final proofs re-running on the final text snapshot 10df44f35044
