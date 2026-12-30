@@ -6,3 +6,4 @@
 1798659405 CKPT relaunched stress runs detached with PYTHONPATH=tests/hastub (repo's documented wiring) snapshot 078119fb6f39
 1798659414 HB waits for done-brc-preview-stress
 1798659423 HB waits for done-brc-preview-stress
+1798659489 HB waits for done-brc-preview-stress
