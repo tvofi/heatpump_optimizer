@@ -10,3 +10,4 @@
 1798645644 HB waits for done-ciproxy-late
 1798645707 HB alive
 1798645916 HB waits for done-ciproxy-late
+1798645938 CKPT DONE: whole run finished, RESULT.md published at ciproxy/ciproxy-late-bbd66bd9-features (VERDICT: PART-PASS, expected end, plan 1 line, rc=0). No non-zero rc. snapshot 95b1a07666ce
