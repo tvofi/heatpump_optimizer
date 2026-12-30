@@ -54621,7 +54621,7 @@ def _htb_exempt(reviews) -> int:
             '*) cat "$D/pr.json" ;; esac\n', encoding="utf-8")
         (tdp / "gh").chmod(0o755)
         return subprocess.run(
-            ["bash", "-c", _BUS_FN + f"ha_typing_bump_exempt 9999 {_HTB_HEAD}"],
+            _GHA_RUN + [_BUS_FN + f"ha_typing_bump_exempt 9999 {_HTB_HEAD}"],
             env={**os.environ, "D": td, "HPO_BUS_GH": str(tdp / "gh"), "REPO": _HTB_REPO,
                  "ROOT": str(Path(__file__).resolve().parents[1])},
             capture_output=True, text=True).returncode
@@ -54658,13 +54658,14 @@ _HTB_STUB_CURL = '''#!/bin/sh
 for a in "$@"; do case "$a" in http*) url=$a ;; esac; done
 echo "curl $url" >> "$LOG"
 case "$url" in
-  *"pulls?head="*) [ -z "$FAIL_LIST" ] || exit 22; echo "[]" ;;
+  *"pulls?head="*) [ -z "$FAIL_LIST" ] || exit 22; if [ -n "$OPEN_HEAD" ]; then echo '[{"number": 5}]'; else echo "[]"; fi ;;
+  */pulls/5) echo "{\\"head\\": {\\"sha\\": \\"$OPEN_HEAD\\"}}" ;;
   *) echo '{"number": 5}' ;;
 esac
 '''
 
 
-def _htb_publish(action="open-ready", *, fail_list="", refuse_push=False, move_main=False, seat_commit=False):
+def _htb_publish(action="open-ready", *, fail_list="", refuse_push=False, move_main=False, seat_commit=False, open_pr=False):
     with _tempfile.TemporaryDirectory() as td:
         tdp = Path(td)
         src, origin, work, tmp, bin_ = (tdp / n for n in ("src", "origin.git", "work", "tmp", "bin"))
@@ -54675,12 +54676,22 @@ def _htb_publish(action="open-ready", *, fail_list="", refuse_push=False, move_m
         (src / "tools" / "ci").mkdir(parents=True)
         (src / "tools" / "pr" / "app_mint.sh").write_text(_HTB_STUB_MINT, encoding="utf-8")
         (src / "tools" / "ci" / "ha_typing_bump.py").write_text(_HTB_STUB_TOOL, encoding="utf-8")
+        (src / "tests").mkdir()
+        (src / "tests" / "typing_ruler.py").write_text(
+            "def lock_pins(text):\n    return {}\n", encoding="utf-8")
         _htb_commit(src, "tests/requirements-typing.txt", "old\n")
         _htb_git(tdp, "clone", "-q", "--bare", str(src), str(origin))
         if seat_commit:
             _htb_git(src, "checkout", "-q", "-b", "chore/ha-typing-bump")
             _htb_commit(src, "x.py", "seat\n", author="s@x", committer="s@x")
             _htb_git(src, "push", "-q", str(origin), "chore/ha-typing-bump")
+            _htb_git(src, "checkout", "-q", "main")
+        open_head = ""
+        if open_pr:
+            _htb_git(src, "checkout", "-q", "-b", "chore/ha-typing-bump")
+            _htb_commit(src, "tests/requirements-typing.txt", "new\n")
+            _htb_git(src, "push", "-q", str(origin), "chore/ha-typing-bump")
+            open_head = _htb_git(src, "rev-parse", "HEAD").strip()
             _htb_git(src, "checkout", "-q", "main")
         _htb_git(tdp, "clone", "-q", str(origin), str(work))
         (tmp / "bundle" / "base_lock_sha256").write_text(_htb.sha256_text("old\n") + "\n", encoding="utf-8")
@@ -54700,11 +54711,11 @@ def _htb_publish(action="open-ready", *, fail_list="", refuse_push=False, move_m
         log.write_text("", encoding="utf-8")
         before = _htb_git(origin, "for-each-ref", "refs/heads/chore/")
         proc = subprocess.run(
-            ["bash", "-c", _HTB_RUN], cwd=work, capture_output=True, text=True,
+            _GHA_RUN + [_HTB_RUN], cwd=work, capture_output=True, text=True,
             env={**os.environ, "PATH": f"{bin_}{os.pathsep}{os.environ['PATH']}", "RUNNER_TEMP": str(tmp),
                  "LOG": str(log), "REAL": str(_HTB_REAL), "FAKE_ACTION": action, "FAIL_LIST": fail_list,
                  "REPO": _HTB_REPO, "OWNER": "tvofi", "TARGET": "2026.12.5", "DOCKER_VER": "2026.12.5",
-                 "MYPY_RC": "0", "AUTOMERGE_VAR": "off", "AUTHOR_PEM": "p", "AUTHOR_APPID": "1",
+                 "MYPY_RC": "0", "AUTOMERGE_VAR": "off", "OPEN_HEAD": open_head, "AUTHOR_PEM": "p", "AUTHOR_APPID": "1",
                  "APPROVER_PEM": "p", "APPROVER_APPID": "2", "CHECKS_TOKEN": "c",
                  "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_SYSTEM": os.devnull})
         pushed = _htb_git(origin, "for-each-ref", "refs/heads/chore/") != before
@@ -54713,6 +54724,7 @@ def _htb_publish(action="open-ready", *, fail_list="", refuse_push=False, move_m
 
 _HTB_PUB = {
     "good": (_htb_publish(), (False, True, True)),
+    "open pull request": (_htb_publish("land", open_pr=True), (False, False, True)),
     "unread list": (_htb_publish(fail_list="1"), (True, False, False)),
     "no action": (_htb_publish(""), (True, False, False)),
     "unknown action": (_htb_publish("arm-only"), (True, False, False)),
