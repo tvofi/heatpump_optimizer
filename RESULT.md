@@ -1,6 +1,6 @@
-INCOMPLETE (4 product, 17 test; the last whole run with both diffs is under way)
+4 product, 17 test
 
-Head 820242c65bb0f6e8631a0d9b985768e3d2442776, base a5b4956115a9a399e00bf0a157b2f22779569653, `tests/features.py`. Base: all 6440 checks pass. Head, carried past its crashes: 19 of 6416 checks fail and 22 statements crash. With both diffs: under way
+Head 820242c65bb0f6e8631a0d9b985768e3d2442776, base a5b4956115a9a399e00bf0a157b2f22779569653, `tests/features.py`. Base: all 6440 checks pass. Head, carried past its crashes: 19 of 6416 checks fail and 22 statements crash. With both diffs: ALL 6433 FEATURE CHECKS PASSED
 
 `product.diff` and `tests.diff` each apply to the head with `git apply`; they belong together.
 
@@ -84,7 +84,7 @@ The notice `valve_target_above_comfort` tells the user that "with a combi tank i
 | `runs/tolerant.py tests/features.py`, base (one statement at a time, passes over a raise) | 0 | ALL 6440 FEATURE CHECKS PASSED |
 | the same, head | 1 | 19 of 6416 FEATURE CHECKS FAILED |
 | the same, head with an earlier state of the diffs | 1 | 3 of 6431 FEATURE CHECKS FAILED (the two stamps and the priced plan, since repaired) |
-| `python3 tests/features.py`, head with both diffs | - | under way |
+| `python3 tests/features.py`, head with both diffs | 0 | ALL 6433 FEATURE CHECKS PASSED |
 | `tests/physics_metamorphic.py`, head / with diffs | 1 / 0 | 1 of 38 failed / none |
 | `runs/slice.py <mutant> <check>`, 13 mutants | 0 | each red, `logs/` |
 | `tests/structure.py`, with both diffs | 1 | every metric in budget; `recorded_at` is no ancestor of main, as at the head |

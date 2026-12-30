@@ -1,6 +1,6 @@
-head: 6210 checks | -- R10-DUTY-SWITCH-PLANNER-PRICE: the planner prices a duty switch that stops the compressor (pull request 3420, Bankaifan) 
+head: 6595 checks | rc=0 
 base: 6602 checks | rc=0
-head-only crashes/absent checks at head: 412
+head-only crashes/absent checks at head: 30
    absent single-zone valve: the slab receives exactly what the tank delivered
    absent combi: the DHW store is the buffer store, potable water included: one capacity, one loss
    absent combi needs the store: no valve, a small tank, no hot water or the wood coil each leave the separate tank in force
@@ -30,14 +30,4 @@ head-only crashes/absent checks at head: 412
    absent a month stamped 6, the reference in force, keeps stating its saving as it books on
    absent valve target: on a combi entry a flow temperature typed as the target (30) moves the planned hot-water energy against 0, the trap the notice names; null control: the same target replans identically (the notice reads the plan, never changes it)
    absent at no higher cost under the plan's own objective: the new plan scores no higher than the old plan does under the priced objective
-   absent the published objective of a priced plan is its closure's value on the arrays that ship, with the vector the solve scored with
-   absent on the duty-cycle install the solved heating in every charged step is at most avail x p_max - dhw, and a charged step exists
-   absent and there the simulation is fed the shipped schedule itself: the bound carried the lost time
-   absent fixed-speed: every shipped total is 0 or p_max and the plan's duty floor is p_min, with a hot-water block followed by a charged heating step
-   absent fixed-speed: step_duty inside a charged step returns space, and the leaf weighs the block end into it p x 1 from the result's own schedules and floor
-   absent fixed-speed: the published room trajectory is the simulation at avail x p_max in the charged steps that hold heating and at the shipped level everywhere else, and differs from the one at p_max
-   absent fixed-speed: the published start count is runs.edge_count on the shipped total, unchanged by the pairs on the same arrays
-   absent fixed-speed null control: with a zero pair the simulation is fed the shipped schedule and no vector exists
-   absent a priced plan with a priced switch tries exactly one more hot-water plan, the first build's own arguments plus the ban, and no unpriced solve builds one
-   absent one leg rule in the leaf: a hot-water-to-heating pair alone serves space first (leg_rule), so its ban is only the step before heating, a two-leg step's inside switch is heating to hot water and weighs nothing, and the step is not charged; control, the default rule bans the heating step too, weighs and charges it
-   absent the ban is the steps heating runs in or runs in next, for hot water to heating, and mirrors onto the previous step for the other direction
+   absent on a combi store the candidate pass asks its planner nothing and returns the incumbent, its requirement and its availability in place, on an incumbent holding a priced switch
