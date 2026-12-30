@@ -1,3 +1,4 @@
 1798659053 INIT r12-brc-pins-5
 1798659069 HB alive
 1798659234 CKPT checked out d3371c25 and computed N=a5b4956; starting mutation_table shard 5/6 snapshot 68cccc9a2bfc
+1798659242 HB waits for done-brc-pins-5
