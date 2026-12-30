@@ -5,3 +5,4 @@
 1798631019 HB waits for done-stress
 1798631241 HB waits for no-such-file-stress-wait
 1798631362 DONE DONE refs/heads/ciproxy/ciproxy-g2g1-a5b49561-stress-before5026 4589a95 VERDICT FAIL (run1 rc1, 5 checks); null degenerate
+1798631366 DONE finished
