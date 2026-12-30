@@ -4,3 +4,4 @@
 1798666606 CKPT contract, first review read snapshot 206349b636d2
 1798666681 CKPT code read; joining heads with main snapshot 4593791dd6de
 1798666785 CKPT joined tree: typing, structure, policy rc 0; entities running, closures queued snapshot d6e2e4e6503a
+1798666840 CKPT own attack cases run before/after; four pass the conditions snapshot 8f61107f27c2
