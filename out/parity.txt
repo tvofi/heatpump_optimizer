@@ -1,0 +1,4 @@
+38 plants, 5472 runs
+5472 runs, 44580 tracks: largest difference 0.000e+00; not equal to the bit: 0
+runs in which the plant refused heat: 1044 of plants ['combi_1z', 'combi_2z', 'groups_3', 'groups_3+carnot', 'groups_3+curve', 'groups_3+light', 'groups_3+outle
+batch against the scalar walk, room, K: 1.279e-13 in the first tree, 1.279e-13 in the second
