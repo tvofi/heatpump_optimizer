@@ -6,3 +6,4 @@
 1798649385 HB waits for done-selftail-b
 1798649497 HB alive
 1798649658 HB waits for done-selftail-b
+1798649669 CKPT RESULT published and read back at ciproxy/ciproxy-g2g1-e6494df9-selftail-b (PART-PASS, 9 of 9 self-test steps rc 0); checking for a next short job snapshot 7e6df3a26f9b
