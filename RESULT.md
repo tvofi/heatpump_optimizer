@@ -26,7 +26,7 @@ Smallest repair: exempt only while the App's approval stands at that head (or au
 Carry: r13-ha-deps
 
 **F4. mutation-vacuous: most of the clauses can be deleted and the tests stay green.** `tests/entities.py:54385` (number on the trial merge).
-Case: the entity section's parts 2 to 4 run against a changed copy of the tool. Control: 3 of 3 checks pass. Killed: draft, mypy. **15 of 17 survive**: the author identity check; the standing-ref and repository check; state open; mergeable False; empty commit list; single commit equals head; stale-hash in verify-automerge; yanked in verify-automerge; stable pin in verify-automerge; budget disagreement in verify-automerge; header changed in verify-bundle; hash problems in verify-bundle; the 24 h fallback lowered to 8 h; HTTP status in the cooldown; CODEOWNERS unreadable. The section's own title says all nine clauses fail closed. Two of the nine clauses (1 and 2) have one of their tests each and no more.
+Case: the entity section's parts 2 to 4 run against a changed copy of the tool. Control: 3 of 3 checks pass. Killed: draft, mypy. **15 of 17 survive**: the author identity check; the standing-ref and repository check; state open; mergeable False; empty commit list; single commit equals head; stale-hash in verify-automerge; yanked in verify-automerge; stable pin in verify-automerge; budget disagreement in verify-automerge; header changed in verify-bundle; hash problems in verify-bundle; the 24 h fallback lowered to 8 h; HTTP status in the cooldown; CODEOWNERS unreadable. The section's own title says all nine clauses fail closed.
 Smallest repair: one refused case per condition, asserting that the refusal's text names that condition.
 Carry: r13-ha-deps
 
@@ -70,7 +70,7 @@ Read by calling the functions with one input changed; the control (all good) ret
 | 2 the lock alone, one commit | file list and commit list | refused | no at the moment of reading; see F1 for afterwards |
 | 3 no owned path | main's CODEOWNERS | refused (file missing); an empty file passes | no, main's copy is read |
 | 4 header identical | old lock from main, new from the head | refused | no |
-| 5 every pin hashed | each line's form | refused | the form only |
+| 5 every pin hashed | the lock's lines | refused | no |
 | 6 no new sdist-only package | PyPI, read in publish | refused | no |
 | 7 budget agrees, pin at target, mypy 0 | main's budget and tool; mypy from prepare | refused | see N2; `gate` runs mypy again on the head |
 | 8 cooldown 6 h, 24 h, 72 h; not yanked | PyPI and the GitHub release, read in publish | no time: refused; no GitHub release: 24 h instead of 6 h | no |
@@ -96,8 +96,9 @@ The last real release, live: 2026.12.4 at 47.6 h is `cooldown_ok=True`; the GitH
 
 Both merge onto main without a conflict (`git merge-tree`, exit 0; PR 2's includes PR 1). Main is 209 commits ahead of their base and changed three of the same files (CODEOWNERS, closures.json, entities.py).
 On the trial merge of both: `typing_ruler.py` 12 of 12; the pinned mypy census in the lock's own environment 9 of 9; `dependabot_merge.py --self-test` 0 failures; `rules_sync.mjs --check` ok; `--stable-ha 2026.12.4 --grace-hours 72` exit 0. `ha_typing_bump.py` has no self-test of its own.
-tests/entities.py: @@SUITE@@
-Not run: the workflow itself, `structure.py`, the scoped gate. `policy_lint.mjs` printed nothing usable in a shortened history; its result is unknown.
+tests/entities.py: PR 2's five new checks pass when run on their own, and PR 1's changed check passes in the suite. @@SUITE@@
+`policy_lint.mjs` and `tests/structure.py`: exit 0 on main and on the trial merge. `tests/closures.json` merges through the ledger driver, which asks for the gate that owns the file to run again before a push.
+Not run: the workflow itself and the scoped gate.
 
 ## 4. Permissions, actions, tokens
 
