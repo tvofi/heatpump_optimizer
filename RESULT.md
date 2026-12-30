@@ -158,4 +158,4 @@ REASON: GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/typing_ruler.py rc=
 REASON: GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/arch_score_head.py rc=1: FAIL every function over ten parameters is a dispositioned row (#1776)  [unlisted: ['zone_physics._run_span', 'zone_physics.simulate_nzone', 'zone_physics.uncoupled_dhw_tracks']: take the horizon, the weather series or a f
 REASON: GOLDEN_MODE=drift GOLDEN_REF="$PINNED" node tests/card.mjs rc=1: FAIL: plan payload /tmp/plandata-456ec4289a59.json not found — run tests/plan_view.py first
 REASON: GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/harness_headers.py rc=1: FAIL the executed harnesses leave their committed output byte-identical  [uncommitted:  M dev/audit/rounds/round4/D6/claims.json;  M dev/audit/rounds/round4/D6/claims.md]
-VERDICT: INCOMPLETE
+VERDICT: FAIL
