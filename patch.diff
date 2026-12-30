@@ -1033,7 +1033,7 @@ index 4630583c..af87c2be 100644
      )
  
 diff --git a/tests/features_plan.py b/tests/features_plan.py
-index 2a7b6554..742203a3 100644
+index 2a7b6554..8c37611a 100644
 --- a/tests/features_plan.py
 +++ b/tests/features_plan.py
 @@ -3308,10 +3308,7 @@ for _sa_name, _sa_p, _sa_kw in _SA_ROWS:
@@ -1069,7 +1069,56 @@ index 2a7b6554..742203a3 100644
      and _ds_mod.SwitchContext(loop_moved=True).void_cause() == "feedback_loop",
      str(_ap_case_shape),
  )
-@@ -7159,7 +7154,7 @@ R.check(
+@@ -6441,7 +6436,6 @@ _ap_opens = {
+     "supply at the tank": _ap_one(first={"supply_c": 45.0})[0],
+     "no supply reading": _ap_one(first={"supply_c": None})[0],
+     "no tank reading": _ap_one(first={"tank_c": None})[0],
+-    "combi store": _ap_one(combi=True)[0],
+     "boost held": _ap_one(first={"boost_held": True})[0],
+ }
+ _ap_off = _ds_mod._Record(None, _ApStore())
+@@ -6454,7 +6448,7 @@ _ap_resend = _ds_mod._Record(None, _ApStore(), leg=(_ML_D, _DS_T0, _ML_H))
+ _ap_resend.loaded, _ap_resend.served_dhw_min = True, 10.0
+ _ds_mod.note_mode_write(_ap_resend, _DS_T0, _ML_D, _ML_D, _ds_mod.SwitchContext(supply_c=30.0, tank_c=45.0))
+ R.check(
+-    "no episode opens with supply at or above the tank, a reading absent, a combi store, a void cause, the "
++    "no episode opens with supply at or above the tank, a reading absent, a void cause, the "  # R12-OWNER-COMBI-LAYERED: no combi void
+     "hot-water minimum off (0 served), a store not loaded, or a re-send of hot water",
+     _ap_opens == dict.fromkeys(_ap_opens, False) and _ap_off.approach_ep is None
+     and _ap_unloaded.approach_ep is None and _ap_resend.approach_ep is None,
+@@ -6507,11 +6501,11 @@ R.check(
+ )
+ 
+ 
+-def _ap_parity(approach, combi=False, cfg=None):
++def _ap_parity(approach, cfg=None):
+     """The solve's rule and the arbiter's from one planner_fields call, with a learned approach."""
+     c = _DsArb(_ML_ON)
+     rec = _ds_mod.record_for(c)
+-    rec.loaded, rec.combi = True, combi
++    rec.loaded = True
+     rec.learner = _ds_mod.DutySwitchLearner(approach=approach)
+     cfg = cfg or _DsConfig.from_mapping(c._config)
+     solve = _ml_om._leg_rule(SimpleNamespace(config=_ml_om.OptimizationConfig(**_ds_mod.planner_fields(c, cfg))))
+@@ -6519,14 +6513,14 @@ def _ap_parity(approach, combi=False, cfg=None):
+ 
+ 
+ _ap_par = {"learned": _ap_parity(_ap.Approach(_AP_PASSES, True)), "empty": _ap_parity(_ap.Approach()),
+-           "combi": _ap_parity(_ap.Approach(_AP_PASSES, True), combi=True),
++           # R12-OWNER-COMBI-LAYERED: a combi store no longer switches the approach off, so it has no null of its own.
+            "minimum off": _ap_parity(_ap.Approach(_AP_PASSES, True), cfg=SimpleNamespace(
+                mode_leg_heat_min_minutes=10.0, mode_leg_dhw_min_minutes=0.0))}
+ R.check(
+     "planner and arbiter read one latched approach: equal LegRules, the hot-water minimum raised to 10.75 and "
+-    "served as such; null controls, an empty record, a combi store and a minimum of 0 serve what they serve today",
++    "served as such; null controls, an empty record and a minimum of 0 serve what they serve today",
+     all(s == a for s, a, _ in _ap_par.values())
+-    and [(v[0].dhw_min, v[2]) for v in _ap_par.values()] == [(10.75, 10.75), (10.0, 10.0), (10.0, 10.0), (0.0, 0.0)]
++    and [(v[0].dhw_min, v[2]) for v in _ap_par.values()] == [(10.75, 10.75), (10.0, 10.0), (0.0, 0.0)]
+     and all(v[0].heat_min == 10.0 for v in _ap_par.values()),
+     str({k: (v[0].dhw_min, v[1].dhw_min, v[2]) for k, v in _ap_par.items()}),
+ )
+@@ -7159,7 +7153,7 @@ R.check(
  )
  
  
@@ -1078,7 +1127,7 @@ index 2a7b6554..742203a3 100644
      """``plant`` at 0 C, every descent arm forced: per ``_lowest_arm`` call the shipped arm's tank walk and
      its worst hot-water shortfall, K, and the published tank trajectory; ``priced=False`` zeroes the price."""
      _bp_fields = {f.name for f in _sa_dc.fields(_dsp_om.ThermalParameters)}
-@@ -7184,9 +7179,7 @@ def _bp_solve(plant, priced=True, serve=True):
+@@ -7184,9 +7178,7 @@ def _bp_solve(plant, priced=True, serve=True):
      state = _dsp_om.ThermalState(room_temperature=21.0, slab_temperature=22.0, outdoor_temperature=0.0)
      inputs = solve_inputs(initial_state=state, prices=prices,
                            outdoor_temps=np.full(n, 0.0), start_time=datetime(2026, 1, 10, tzinfo=_bp_tz.utc))
@@ -1088,7 +1137,33 @@ index 2a7b6554..742203a3 100644
              _sa_mk.patch.object(_dsp_om, "hot_water_breach_cost", _dsp_om.hot_water_breach_cost if priced
                                  else (lambda *a: 0.0)):
          res = opt.optimize(inputs=inputs)
-@@ -11000,62 +10993,47 @@ R.section("R12-SEAM-solver-tank-credit: a combi store serves the hot water where
+@@ -7956,8 +7948,8 @@ for _cr_fb_i in np.flatnonzero(_cr_fb_plan[0] > 0.5)[::-1]:  # the last space st
+ _cr_fb_dhw1 = np.roll(_cr_fb_dhw0, 4)
+ _cr_fb_avail0, _cr_fb_req0 = _cr_fb_opt._space_avail, _cr_fb_opt._dhw_requirement
+ _cr_fb_avail1 = np.zeros(_cr_fb_h.n_steps)
+-_cr_fb_wrong_sc = float(_cr_fb_obj(_cr_fb_sp0, _cr_fb_dhw0, None, _cr_fb_avail1))
+-_cr_fb_none_sc = float(_cr_fb_obj(_cr_fb_sp0, _cr_fb_dhw0, None, None))
++_cr_fb_wrong_sc = float(_cr_fb_obj(_cr_fb_sp0, _cr_fb_dhw0, _cr_fb_avail1))
++_cr_fb_none_sc = float(_cr_fb_obj(_cr_fb_sp0, _cr_fb_dhw0, None))
+ _cr_fb_dr = _cr_fb_opt.model.dhw_draw_rates(np.asarray(_cr_fb_h.step_hours, dtype=float) % 24.0)
+ _cr_fb_solves, _cr_fb_scores, _cr_fb_obj_calls = [], [], []
+ 
+@@ -7991,12 +7983,12 @@ with _sa_mk.patch.object(_wf_mod, "_dhw_build", _cr_fb_build), \
+         lambda d, w: _cr_fb_solves.append(d) or (_cr_fb_sp0, "optimal", 0.0),
+         _cr_fb_obj_spy, _cr_fb_pmax, (_cr_fb_sp0, _cr_fb_dhw0, _cr_fb_st0))
+ R.check("when _self_priced_rounds breaks on round 0 (score is None), _self_priced_descent evaluates "
+-        "objective(*plan[:2], None, avail) using each round's saved avail",
++        "objective(*plan[:2], avail) using each round's saved avail",
+         _cr_fb_avail0 is not None and len(_cr_fb_solves) == 0 and len(_cr_fb_scores) == 1
+         and len(_cr_fb_obj_calls) == 2 and abs(_cr_fb_scores[0][0] - _cr_fb_sc0) < 1e-12
+         and abs(_cr_fb_scores[0][0] - _cr_fb_wrong_sc) > 1e-3
+         and abs(_cr_fb_scores[0][0] - _cr_fb_none_sc) > 1e-3
+-        and abs(_cr_fb_scores[0][1] - float(_cr_fb_obj(_cr_fb_sp0 * 0.5, _cr_fb_dhw1, None, _cr_fb_avail1))) < 1e-12
++        and abs(_cr_fb_scores[0][1] - float(_cr_fb_obj(_cr_fb_sp0 * 0.5, _cr_fb_dhw1, _cr_fb_avail1))) < 1e-12
+         and _cr_fb_out[1] is not None and _cr_fb_opt._space_avail is _cr_fb_avail0
+         and _cr_fb_opt._dhw_requirement is _cr_fb_req0,
+         f"avail0 {_cr_fb_avail0 is not None}; solves {len(_cr_fb_solves)}; scores {_cr_fb_scores}; "
+@@ -11000,62 +10992,47 @@ R.section("R12-SEAM-solver-tank-credit: a combi store serves the hot water where
  
  
  def _cbs_solve(ceiling, prices, outlet, cell="pump outlet 55 C, combi", volume=300.0, **house):
@@ -1180,7 +1255,7 @@ index 2a7b6554..742203a3 100644
  
  def _cbs_descent(money, priced):
      """Where one descent stands at each evaluation, a day 0.4 kW short of its store in ``money`` a krona: the shortfall at 9 000 a kW, the energy at 1 to 2."""
-@@ -11064,7 +11042,7 @@ def _cbs_descent(money, priced):
+@@ -11064,7 +11041,7 @@ def _cbs_descent(money, priced):
      def day(rows, **_):
          stood.append(rows[0].copy())
          return money * (rows @ np.linspace(1.0, 2.0, 8) + 9000.0 * np.maximum(0.0, 8.4 - rows.sum(axis=1)))
@@ -1189,7 +1264,7 @@ index 2a7b6554..742203a3 100644
      start, box = np.r_[np.ones(7), 1.0], [(0.0, 6.0)] * 7 + [(0.0, 1.0)]
      res = _dsp_om._lbfgsb_run(lambda x: float(batch(x[None])[0]), batch, start, box, (), 300, {})
      return stood, float(res.fun), float(batch(np.asarray(res.x)[None])[0]), max(float(np.linalg.norm(x - start)) for x in stood[:3])
-@@ -11140,15 +11118,7 @@ _cbs_big = [_cbs_tied(sign, (23.0, (0.5, 1.5), 55.0), volume=1000.0) for sign in
+@@ -11140,15 +11117,7 @@ _cbs_big = [_cbs_tied(sign, (23.0, (0.5, 1.5), 55.0), volume=1000.0) for sign in
  R.check("nor is a 1000 L store, for which no round lowers a ceiling: 43.4 at 29.8 SEK",
          all(_cbs_late(r) < 0.05 and r.objective_value < 44.0 and r.predicted_cost < 30.5 and r.dhw_breach_cost == 0.0 for r in _cbs_big),
          repr([(r.objective_value, r.predicted_cost, r.dhw_breach_cost) for r in _cbs_big]))
@@ -1206,7 +1281,7 @@ index 2a7b6554..742203a3 100644
  
  _cbs_hot, _cbs_sp = np.array([2.0, 2.0, 0.0, 0.0]), np.array([1.0, 1.0, 3.0, 4.0])
  
-@@ -11185,7 +11155,7 @@ def _cbs_worked(house, plain=False):
+@@ -11185,7 +11154,7 @@ def _cbs_worked(house, plain=False):
  
      def buys(self, ctx, **k):
          got = greedy(self, ctx, **k)
@@ -1215,7 +1290,7 @@ index 2a7b6554..742203a3 100644
          bought.setdefault(asked, set()).add(got.tobytes())
          return got
  
-@@ -11264,48 +11234,11 @@ R.check("a plan that sends less heat into a full store beats one whose lower sco
+@@ -11264,48 +11233,11 @@ R.check("a plan that sends less heat into a full store beats one whose lower sco
          _cbs_ref == [(1, 6.0, 6.0), (1, 5.0, 5.0), (1, 5.0, 5.0), (1, 4.0, 4.0), (1, 5.0, 5.0), (1, 6.0, 6.0)], repr(_cbs_ref))
  
  
@@ -1269,6 +1344,177 @@ index 2a7b6554..742203a3 100644
  
  # --- R12-NZONE-SOLVER: each zone group's own comfort figures ------------------
  R.section("The work limit counts what one start after the other runs")
+diff --git a/tests/generality_matrix.py b/tests/generality_matrix.py
+index f8849bf1..64bbf14f 100644
+--- a/tests/generality_matrix.py
++++ b/tests/generality_matrix.py
+@@ -92,6 +92,7 @@ from heatpump_optimizer.thermal_model import (  # noqa: E402
+     ThermalModel,
+     ThermalParameters,
+     ThermalState,
++    default_buffer_cooling_rate,
+ )
+ 
+ SCRIPT_REL = "tests/generality_matrix.py"
+@@ -541,25 +542,40 @@ COMBI_PLANTS: dict[str, dict[str, Any]] = {
+ }
+ 
+ 
++def two_tanks(cfg: Mapping[str, Any]) -> dict[str, Any]:
++    """``cfg``'s combi store as the two ordinary tanks it is planned as: its buffer and potable litres split between them, one loss rate."""
++    volume = float(cfg[const.CONF_BUFFER_TANK_VOLUME]) + float(cfg.get(const.CONF_COMBI_POTABLE_VOLUME_L, const.DEFAULT_COMBI_POTABLE_VOLUME_L))
++    rate = cfg.get("buffer_cooling_rate") or default_buffer_cooling_rate(volume)
++    kind = cfg.get(const.CONF_DHW_COMBI_TANK_TYPE)
++    return {
++        **cfg,
++        const.CONF_COMBI_STORE: const.COMBI_STORE_TANK_IN_TANK if kind == const.COMBI_STORE_TANK_IN_TANK else const.COMBI_STORE_LAYERED,
++        const.CONF_DHW_TANK_VOLUME: const.COMBI_UPPER_SHARE * volume,
++        const.CONF_BUFFER_TANK_VOLUME: (1.0 - const.COMBI_UPPER_SHARE) * volume,
++        "buffer_cooling_rate": rate,
++        "dhw_cooling_rate": rate,
++    }
++
++
+ def combi_rows() -> list[tuple[str, dict[str, Any], float]]:
+     """Each combi plant under two hot-water limits, with a disinfection cycle far off and one due within the horizon: (name, config, hours since the last)."""
+     due = 14 * 24.0 - 1.0
+     return [
+         (f"{name}, limit {limit:g} C, {'a cycle due' if since == due else 'no cycle due'}", {
+-            const.CONF_WOOD_TANK_TOP_ENTITY: None, **plant, const.CONF_DHW_ENABLED: True, const.CONF_DHW_COMBI_TANK_ENABLED: True, const.CONF_DHW_COMBI_LEGIONELLA_FORCE: True,
+-            const.CONF_MIXING_VALVE_MODE: mixing_valve.MODE_MANUAL, const.CONF_BUFFER_TANK_VOLUME: 500.0, const.CONF_DHW_SETPOINT: limit, const.CONF_FLOW_CURVE_COP_ENABLED: False,
++            const.CONF_WOOD_TANK_TOP_ENTITY: None, **plant, const.CONF_DHW_ENABLED: True, **two_tanks({const.CONF_BUFFER_TANK_VOLUME: 500.0}), const.CONF_DHW_COMBI_LEGIONELLA_FORCE: True,
++            const.CONF_MIXING_VALVE_MODE: mixing_valve.MODE_MANUAL, const.CONF_DHW_SETPOINT: limit, const.CONF_FLOW_CURVE_COP_ENABLED: False,
+         }, since)
+         for name, plant in COMBI_PLANTS.items() for limit in (50.0, 55.0) for since in (20.0, due)]
+ 
+ 
+ def check_combi_plan(res: Any, params: ThermalParameters, *, start_c: float, cycle_due: bool) -> tuple[bool, str]:
+-    """One pump and one store serve both sides: no step asks for more than the pump draws. Where the user's limit binds the store no
++    """One pump serves both sides: no step asks for more than the pump draws. The user's limit binds the hot-water tank: no
+     charge lifts it over that, but for a disinfection cycle, which ends at its own temperature. Nothing passes the pump's outlet limit."""
+     both = np.asarray(res.power_schedule, dtype=float) + np.asarray(res.dhw_power_schedule, dtype=float)
+     if float(both.max()) > params.max_electrical_power + 1e-3:
+         return False, f"both_over_max={float(both.max()):.4f}>{params.max_electrical_power:.4f}"
+     store, top = params.dhw_store, float(np.max(np.asarray(res.dhw_temp_trajectory, dtype=float)[1:]))
+-    most = store.rating_max_temp if cycle_due or not store.limited else store.charge_max_temp
++    most = store.rating_max_temp if cycle_due else store.charge_max_temp
+     most = max(start_c, min(most, params.pump_max_outlet_c or most))
+     if top > most + 0.05:
+         return False, f"store_over_limit={top:.2f}>{most:.2f}"
+@@ -722,12 +738,12 @@ def execute_row(
+     if ok_opt:
+         ok_opt, cost_detail = check_reference_cost(res, step_min / 60.0)
+         opt_detail = cost_detail or opt_detail
+-    if ok_opt and params.dhw_store.combi:
++    if ok_opt and params.one_store:
+         ok_opt, store_detail = check_combi_plan(res, params, start_c=50.0, cycle_due=since_h > 300.0)
+         opt_detail = f"{opt_detail} {store_detail}"
+     if not ok_opt:
+         return False, f"opt_fail:{opt_detail}", False
+-    if plant is not None and not params.dhw_store.combi:
++    if plant is not None and not params.one_store:
+         return False, "plant_without_a_combi_store", False
+ 
+     pw_sum = float(np.asarray(res.power_schedule, dtype=float).sum()) * (step_min / 60.0)
+@@ -807,8 +823,8 @@ def run_matrix(
+     step_min = FULL_STEP_MIN if full_horizon else DEFAULT_STEP_MIN
+ 
+     results = Results("All-pairs generality matrix")
+-    # What a combi plant is laid over: the first vector, priced and written to as every plant accepts. Its two-zone keys follow the plant's own mode.
+-    combi_base = {**rows[0], "price_source": const.PRICE_SOURCE_TIBBER, "valve_write_target": mixing_valve.WRITE_TARGET_INDOOR}
++    # What a combi plant is laid over: the first vector without its tank size, which the plant's two tanks state, priced and written to as every plant accepts. Its two-zone keys follow the plant's own mode.
++    combi_base = {**{k: v for k, v in rows[0].items() if k != "tank_volume"}, "price_source": const.PRICE_SOURCE_TIBBER, "valve_write_target": mixing_valve.WRITE_TARGET_INDOOR}
+     row_ok: list[bool] = []
+     accepted = 0
+     expected_ref = 0
+@@ -894,7 +910,6 @@ BASE_AXES_OWNED_BY_DAY: frozenset[str] = frozenset({
+     "grid_fee_mode",  # day owns CONF_GRID_FEE_MODE so ordinary_twin_row never confounds it.
+ })
+ OWNED_BY_HOUSE_AXES: frozenset[str] = frozenset({
+-    "CONF_DHW_COMBI_TANK_ENABLED",  # hot_water == "combi"
+     "CONF_AWAY_ENABLED",            # day == "away"
+     "CONF_PEAK_TARIFF_ENABLED",     # day == "power_tariff"
+     "CONF_PV_ENABLED",              # day == "own_solar"
+@@ -1058,10 +1073,8 @@ def house_config(
+     hw, buf = row.get("hot_water", "tank"), row.get("buffer", "absent")
+     c[const.CONF_BUFFER_TANK_VOLUME] = {"absent": 35.0, "small": 60.0, "store": 500.0}[buf]
+     c[const.CONF_DHW_ENABLED] = hw != "none"
+-    if hw == "combi":
+-        c[const.CONF_DHW_COMBI_TANK_ENABLED] = True
+-    else:
+-        c.pop(const.CONF_DHW_COMBI_TANK_ENABLED, None)
++    # ``hot_water`` alone says whether the house has a combi store; the ``combi_tank`` axis only says which kind.
++    c.pop(const.CONF_COMBI_STORE, None)
+ 
+     # Apply derived feature switches, collecting companion defaults and applying
+     # them AFTER the switch loop so a later iteration cannot clobber them.
+@@ -1090,6 +1103,11 @@ def house_config(
+         p_max, p_min = pump_size_for(hl, clim)
+         c[const.CONF_HEAT_PUMP_MAX_POWER] = p_max
+         c[const.CONF_HEAT_PUMP_MIN_POWER] = p_min
++    if hw == "combi":
++        # Stated only where the plant can be one; a wood coil is the gate's to drop.
++        combi = two_tanks(c)
++        if ThermalParameters.from_config({**combi, const.CONF_DHW_WOOD_COIL_ENABLED: False}).one_store:
++            c = combi
+     return c
+ 
+ 
+@@ -1097,6 +1115,10 @@ def gate_switches_by_forms(cfg: Mapping[str, Any]) -> tuple[dict[str, Any], list
+     """Turn off any enabled switch key refused by the real options-flow validators."""
+     dropped: list[str] = []
+     out = dict(cfg)
++    # Prefer keeping structural hot_water=combi over the wood-coil switch, beside which the store is planned as two separate tanks.
++    if out.get(const.CONF_COMBI_STORE) and out.get(const.CONF_DHW_WOOD_COIL_ENABLED) and not ThermalParameters.from_config(out).one_store:
++        out[const.CONF_DHW_WOOD_COIL_ENABLED] = False
++        dropped.append(const.CONF_DHW_WOOD_COIL_ENABLED)
+     for _ in range(4):
+         errs = asyncio.run(run_config_validators(out))
+         if not errs:
+@@ -1105,13 +1127,8 @@ def gate_switches_by_forms(cfg: Mapping[str, Any]) -> tuple[dict[str, Any], list
+         if not sw_errs:
+             break
+         for k in sw_errs:
+-            if k == const.CONF_DHW_COMBI_TANK_ENABLED and out.get(const.CONF_DHW_WOOD_COIL_ENABLED):
+-                # Prefer keeping structural hot_water=combi over the wood-coil switch.
+-                out[const.CONF_DHW_WOOD_COIL_ENABLED] = False
+-                dropped.append(const.CONF_DHW_WOOD_COIL_ENABLED)
+-            else:
+-                out[k] = False
+-                dropped.append(k)
++            out[k] = False
++            dropped.append(k)
+     return out, dropped
+ 
+ 
+@@ -1126,6 +1143,9 @@ def house_structure(
+         r = {**default, **dict(zip(STRUCT_NAMES, combo)), "day": "ordinary"}
+         c = house_config(r, spec, apply_sizing=True, use_day=False)
+         e = asyncio.run(run_config_validators(c))
++        # The options flow takes a combi store no plant can plan as one; such a house is no combi house.
++        if r["hot_water"] == "combi" and not ThermalParameters.from_config(c).one_store:
++            e = {**e, "hot_water": "combi_needs_store"}
+         if not e:
+             good.append(dict(zip(STRUCT_NAMES, combo)))
+         else:
+@@ -1442,7 +1462,7 @@ def run_self_test() -> int:
+     h_base, dropped_base, _, h_spec = load_house_base_axes(ROOT)
+     arm("grid_fee_mode moved from base_axes to day", dropped_base == ["grid_fee_mode"] and "grid_fee_mode" not in h_base)
+     s_off, s_on, s_axes = discover_switches()
+-    arm("switches derived from const.py", len(s_off) == 30 and len(s_on) == 5 and len(s_axes) == 31, f"off={len(s_off)} on={len(s_on)} axes={len(s_axes)}")
++    arm("switches derived from const.py", len(s_off) == 29 and len(s_on) == 5 and len(s_axes) == 31, f"off={len(s_off)} on={len(s_on)} axes={len(s_axes)}")
+     # Planted companion-order case: CONF_DHW_LEGIONELLA_ENABLED="off" must NOT clobber elastic/free companion.
+     comp_row = {
+         **base_row,
+@@ -1488,7 +1508,7 @@ def run_self_test() -> int:
+     gated_combi, dropped_combi = gate_switches_by_forms(house_config(combi_row, h_spec))
+     arm(
+         "gate_switches_by_forms keeps combi and drops incompatible switches",
+-        gated_combi.get(const.CONF_DHW_COMBI_TANK_ENABLED) is True
++        ThermalParameters.from_config(gated_combi).one_store
+         and const.CONF_DHW_WOOD_COIL_ENABLED in dropped_combi
+         and const.CONF_FLOW_CURVE_COP_ENABLED in dropped_combi
+         and not asyncio.run(run_config_validators(gated_combi)),
 diff --git a/tests/guard_pins.py b/tests/guard_pins.py
 index b79002b8..9c550a9e 100644
 --- a/tests/guard_pins.py
@@ -2765,6 +3011,19 @@ index b79002b8..9c550a9e 100644
          "brc-over-main process_plant & topology combi store drawing": pp_ok,
          "brc-over-main thermal_learning _store_admitted refuses emitter sample": tl_store_ok,
      }
+diff --git a/tests/harness_headers.py b/tests/harness_headers.py
+index f3e0103e..77643f68 100644
+--- a/tests/harness_headers.py
++++ b/tests/harness_headers.py
+@@ -544,7 +544,7 @@ LEGACY_CONTRACT_EXEMPT: dict[str, tuple[str, ...]] = {
+     'dev/audit/harnesses/r10_band_census.py': ('pin',),
+     'dev/audit/harnesses/r10_buffer_store.py': ('pin', 'thread_factor'),
+     'dev/audit/harnesses/r10_channel_running_rule.py': ('pin',),
+-    'dev/audit/harnesses/r10_combi_tank.py': ('pin', 'thread_factor'),
++    'dev/audit/harnesses/r10_combi_tank.py': ('pin',),
+     'dev/audit/harnesses/r10_configflow_pages.py': ('pin',),
+     'dev/audit/harnesses/r10_cop_gate.py': ('pin',),
+     'dev/audit/harnesses/r10_cop_gate_band.py': ('pin',),
 diff --git a/tests/physics_metamorphic.py b/tests/physics_metamorphic.py
 index 6f1fc8cf..c23a24b9 100644
 --- a/tests/physics_metamorphic.py
@@ -2779,3 +3038,54 @@ index 6f1fc8cf..c23a24b9 100644
              got = valve_store.nzone_valve_delivery(p, circ, node, tanks, flow_set, (np.array([charge]), np.array([q_buf_loss_pre]), q_ext), dt_hours, None)
              emit_kw = got.stores[:, 0] + (0.0 if got.source is None else got.source[:, 0])
          else:
+diff --git a/tests/plants.py b/tests/plants.py
+index 1911f1c2..03bdcdf1 100644
+--- a/tests/plants.py
++++ b/tests/plants.py
+@@ -990,32 +990,37 @@ def _hp_solve(params=None, profile="winter_typical", price_known=None, humidity=
+     return model, res, (out, wind, rain, sun)
+ 
+ 
++from heatpump_optimizer.thermal_model import charging_outlet_c as _hp_outlet  # noqa: E402
++
++
+ def _hp_sim_cops(model, res, weather, i, humidity=None):
+     """The COPs ``simulate_step`` prices step ``i``'s heat at, from the plan's own start-of-step state.
+ 
+-    Those are the calls whose flow is that state's tank behind a valve, or no flow without one.
++    Those are the calls whose flow is the outlet charging that state's tank behind a valve, or no flow without one.
+     Other calls, such as a capacity bound's, price no step heat."""
+     out, wind, rain, sun = weather
+     buf = res.buffer_temp_trajectory[i] if res.buffer_temp_trajectory else 40.0
+     state = _HpState(room_temperature=res.room_temp_trajectory[i], slab_temperature=res.slab_temp_trajectory[i],
+                      outdoor_temperature=float(out[i]), buffer_tank_temperature=buf)
+     seen = []
+-    law = model._batch_cop
++    law, p = model.compute_cop, model.params
+ 
+-    flow = buf if (res.buffer_temp_trajectory and _mv.is_throttling(model.params.mixing_valve_mode)) else None
++    flow = None
++    if res.buffer_temp_trajectory and _mv.is_throttling(p.mixing_valve_mode):
++        flow = float(_hp_outlet(buf, p.charge_offset_space_k, p.pump_max_outlet_c))
+ 
+-    def spy(outdoor_c, humidity_c, tank, throttled):
+-        cop = law(outdoor_c, humidity_c, tank, throttled)
+-        if throttled == (flow is not None):
+-            seen.append((float(tank[0]) if throttled else None, float(np.asarray(cop).reshape(-1)[0])))
++    def spy(outdoor_c, humidity=None, flow_temp=None):
++        cop = law(outdoor_c, humidity, flow_temp=flow_temp)
++        if (flow_temp is None) == (flow is None):
++            seen.append((None if flow_temp is None else float(flow_temp), float(cop)))
+         return cop
+ 
+-    model._batch_cop = spy
++    model.compute_cop = spy
+     try:
+         model.simulate_step(state, res.power_schedule[i] or 1.0, float(out[i]), float(wind[i]), float(rain[i]),
+                             float(sun[i]), humidity=None if humidity is None else float(humidity[i]))
+     finally:
+-        del model._batch_cop
++        del model.compute_cop
+     return flow, seen
+ 
+ 
