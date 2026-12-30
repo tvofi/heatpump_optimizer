@@ -9,8 +9,9 @@ established cause of a single bug.
 ## 1. How the rows were made
 
 The 370 owed bugs (verdict verified or weakened, class `bug`, in
-`dev/audit/rounds/round12/plan/REGISTER-r12.json`) sit in 69 groups, 319 of them
-listed in their group's `findings`.
+`dev/audit/rounds/round12/plan/REGISTER-r12.json`) sit in 69 groups: 319 of them
+listed in their group's `findings`, 51 only named in a group's `brief` or `carries`.
+The blame was read against `main` at `0a62438dcd`, generated files left out.
 
 | Method (each row's `note`) | Bugs |
 |---|---:|
@@ -18,7 +19,21 @@ listed in their group's `findings`.
 | `baseline-file-log`: history of the group's target files at `20d2f3a9e5` | 117 |
 | `pre-pr-original`: the code is older than the first pull request | 9 |
 
-361 rows name a pull request and 9 say `original`.
+361 rows name a pull request and 9 say `original`. How often each is named, for
+those named ten times or more; these count rows, not established causes, and
+section 2 says which are known to be wrong:
+
+| Named in the row | Rows |
+|---|---:|
+| `#4349` | 32 |
+| `#51` | 26 |
+| `#1834` | 22 |
+| `#4354` | 19 |
+| `#1559` | 16 |
+| `#2006`, `#2647`, `#4192` | 15 each |
+| `#4883` | 14 |
+| `#1273` | 12 |
+| `#4154`, `#4325` | 10 each |
 
 ## 2. What limits them
 
