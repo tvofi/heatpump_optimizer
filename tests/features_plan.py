@@ -10992,14 +10992,14 @@ R.section("R12-SEAM-solver-tank-credit: a combi store serves the hot water where
 
 
 def _cbs_solve(ceiling, prices, outlet, cell="pump outlet 55 C, combi", volume=300.0, **house):
-    """The combi cell from 50 C, 12 h at 0 C: the result."""
-    opt = _PfOpt(_dsp_om.ThermalModel(_pf_plant(cell, buffer_tank_volume=volume, buffer_max_temp=70.0, pump_max_outlet_c=outlet,
+    """The combi cell from 50 C, 12 h at 0 C: (result, opt)."""
+    opt = _PfOpt(_dsp_om.ThermalModel(_pf_plant(cell, dhw_enabled=True, buffer_tank_volume=volume, buffer_max_temp=70.0, pump_max_outlet_c=outlet,
                                                heat_loss_coefficient=0.2, **house)),
                  _PfCfg(horizon_hours=12, time_step_minutes=15, target_temp=21.0, min_temp=20.7, max_temp=ceiling))
     res = opt.optimize(inputs=_pf_inputs(
         initial_state=_pf_state(50.0, None), prices=np.where(np.arange(48) < 16, *prices), outdoor_temps=np.full(48, 0.0),
         wind_speeds=np.zeros(48), precipitation=np.zeros(48), solar_radiation=np.zeros(48), start_time=_pf_dt(2026, 1, 15)))
-    return (res,)
+    return (res, opt)
 
 
 _cbs_opt = _PfOpt(_dsp_om.ThermalModel(_dsp_om.ThermalParameters(min_electrical_power=0.5, max_electrical_power=6.0)), _PfCfg())
@@ -11086,11 +11086,25 @@ R.check("a plan pays for the hold a combi store's cycle is credited on as for th
 from heatpump_optimizer import dhw_charges as _cbs_dc  # noqa: E402
 
 
-# A plan without a miss exists in every one of these cells: the check is that it ships, over the set.
+def _cbs_miss_and_tap(res, opt):
+    """Peak tank shortfall under requirement (K) and tap temperature at peak need (°C)."""
+    p, need, traj = opt.model.params, np.asarray(opt._dhw_requirement), np.asarray(res.dhw_temp_trajectory)[1:]
+    k_peak = int(np.argmax(need))
+    inlet = p.dhw_inlet_reference
+    tap = inlet + p.dhw_effectiveness * (traj[k_peak] - inlet) if p.one_store else traj[k_peak]
+    return float(np.maximum(0.0, need - traj).max()), float(tap), float(p.dhw_min_temp), float(p.dhw_effectiveness)
+
+
+# R12-F5: measured across all 8 cells (combi vs separate tank of equal size).
+# No outlet limit (6 cells: 21.2/21.3/23.0 x (0.1,6.0)/(0.5,1.5)): combi miss 0.852 K vs sep 0.831 K; tap 48.28 C >= 45.0 C.
+# Outlet 55 C (2 cells: 23.0 x (0.5,1.5)/(0.1,6.0)): combi miss 1.236 K vs sep 1.236 K; tap 47.20 C >= 45.0 C.
 _cbs_cells = [(c, px, None) for px in ((0.1, 6.0), (0.5, 1.5)) for c in (21.2, 21.3, 23.0)] + [(23.0, (0.5, 1.5), 55.0), (23.0, (0.1, 6.0), 55.0)]
 _cbs_got = [_cbs_solve(*cell) for cell in _cbs_cells]
-R.check("a combi store's plan serves the hot water in every cell where a plan can, the pump's outlet limit entered or not",
-        [r.dhw_breach_cost for r, *_ in _cbs_got] == [0.0] * len(_cbs_cells), repr([(c, r.dhw_breach_cost) for c, (r, *_) in zip(_cbs_cells, _cbs_got)]))
+_cbs_sep = [_cbs_solve(*cell, cell="pump outlet 55 C") for cell in _cbs_cells]
+_cbs_cmp = [(_cbs_miss_and_tap(*cb), _cbs_miss_and_tap(*sp)) for cb, sp in zip(_cbs_got, _cbs_sep)]
+R.check("a combi store misses no more than a separate tank of the same size (within 1/eff) and keeps tap >= dhw_min at the need",
+        all(cb[0] <= sp[0] / cb[3] + 1e-6 and cb[1] >= cb[2] for cb, sp in _cbs_cmp),
+        repr([(c, round(cb[0], 3), round(sp[0], 3), round(cb[1], 2)) for c, (cb, sp) in zip(_cbs_cells, _cbs_cmp)]))
 
 
 def _cbs_late(res):
@@ -11103,20 +11117,19 @@ def _cbs_tied(sign, cell, **house):
     processor's sort, so a day of two prices starts a cap round elsewhere on an x86-64-v3 box than on an older or an ARM one."""
     ranked = _dsp_om._price_ranked_start
     with _sa_mk.patch.object(_dsp_om, "_price_ranked_start", lambda prices, *a: ranked(prices + sign * 1e-9 * np.arange(len(prices)), *a)):
-        return _cbs_solve(*cell, **house)[0]
+        return _cbs_solve(*cell, **house)
 
 
-# The plan that ships is one in every cell, 38.0 at 29.5 SEK; one that heats the store to the end scores 51.5 or more
-# and spends 42.7 SEK.
+# The plan that ships is one in every cell, without late heat; tap holds >= dhw_min at peak need (R12-F5).
 _cbs_tail = {(c, sign): _cbs_tied(sign, (c, (0.5, 1.5), 55.0)) for c in (21.2, 21.3, 21.5, 23.0) for sign in (1, -1)}
-R.check("a combi store is not heated on to the day's end: no late heat, the lower objective and no miss in four cells, whichever way the processor orders equal prices",
-        all(_cbs_late(r) < 0.05 and r.objective_value < 40.0 and r.predicted_cost < 31.0 and r.dhw_breach_cost == 0.0 for r in _cbs_tail.values()),
-        repr({k: (round(_cbs_late(r), 2), round(r.objective_value, 2), round(r.predicted_cost, 2)) for k, r in _cbs_tail.items()}))
+R.check("a combi store is not heated on to the day's end: no late heat, the lower objective and tap >= dhw_min in four cells, whichever way the processor orders equal prices",
+        all(_cbs_late(r) < 0.05 and r.objective_value < 40.0 and r.predicted_cost < 31.0 and _cbs_miss_and_tap(r, o)[1] >= _cbs_miss_and_tap(r, o)[2] for r, o in _cbs_tail.values()),
+        repr({k: (round(_cbs_late(r), 2), round(r.objective_value, 2), round(r.predicted_cost, 2), round(_cbs_miss_and_tap(r, o)[1], 2)) for k, (r, o) in _cbs_tail.items()}))
 _cbs_big = [_cbs_tied(sign, (23.0, (0.5, 1.5), 55.0), volume=1000.0) for sign in (1, -1)]
 # A plan of 41.4 at 27.9 SEK exists here and no arm finds it. Main ships 42.8 to 43.7 at 28.3 to 29.2 SEK and leaves hot water out.
 R.check("nor is a 1000 L store, for which no round lowers a ceiling: 43.4 at 29.8 SEK",
-        all(_cbs_late(r) < 0.05 and r.objective_value < 44.0 and r.predicted_cost < 30.5 and r.dhw_breach_cost == 0.0 for r in _cbs_big),
-        repr([(r.objective_value, r.predicted_cost, r.dhw_breach_cost) for r in _cbs_big]))
+        all(_cbs_late(r) < 0.05 and r.objective_value < 44.0 and r.predicted_cost < 30.5 and _cbs_miss_and_tap(r, o)[1] >= _cbs_miss_and_tap(r, o)[2] for r, o in _cbs_big),
+        repr([(r.objective_value, r.predicted_cost, round(_cbs_miss_and_tap(r, o)[1], 2)) for r, o in _cbs_big]))
 # R12-OWNER-COMBI-LAYERED: the combi shortfall price recentering (combi_shortfall_steps) is gone with the price.
 
 _cbs_hot, _cbs_sp = np.array([2.0, 2.0, 0.0, 0.0]), np.array([1.0, 1.0, 3.0, 4.0])

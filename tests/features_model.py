@@ -13035,14 +13035,16 @@ for (_fl_plant, _fl_fields), (_fl_up, _fl_low) in _fl_it.product(_FL_PLANTS.item
             _fl_top = [np.inf if kind == _FL_FLOOR and "around" in _fl_plant else _fl_flow for kind in (_fl_up, _fl_low)]
             _fl_want = [_fl_ua * np.maximum(0.0, np.minimum(_fl_tank, top) - node[:-1]) for top, node in zip(_fl_top, _fl_nodes(_fl_p, _fl_t))]
         _fl_err = max(float(np.abs(g - w).max()) for g, w in zip(_fl_got, _fl_want))
+        # Measured worst error: 7.86e-4 kW (valved) and 3.30e-4 kW (unvalved).
         R.check(f"{_fl_plant}, {_fl_up} above and {_fl_low} below, {_fl_way}: each floor gets its own emitters' heat",
-                _fl_err < 0.05 and min(float(w.max()) for w in _fl_want) > 0.1,
+                _fl_err < 1e-3 and min(float(w.max()) for w in _fl_want) > 0.1,
                 f"worst {_fl_err:.3g} kW; day means upper {_fl_got[0].mean():.3f} lower {_fl_got[1].mean():.3f}, wanted {_fl_want[0].mean():.3f} {_fl_want[1].mean():.3f}")
         _fl_c_buf, _fl_tank = _fl_vs.buffer_capacity(_fl_p), _fl_t["buffer"]
         _fl_in = (_FL_KW - sum(_fl_got) if not _fl_fields else
                   _FL_KW - _fl_vs.buffer_loss_kw(_fl_p, _fl_tank[:-1]) - _fl_t["refused"] - _fl_c_buf * np.diff(_fl_tank) / _FL_DT - sum(_fl_got))
+        # Measured worst residual: 1.35e-4 kW (valved) and 4.92e-5 kW (unvalved).
         R.check(f"{_fl_plant}, {_fl_up} above and {_fl_low} below, {_fl_way}: the day's energy closes",
-                float(np.abs(_fl_in).max()) < 0.01, f"{float(np.abs(_fl_in).max()):.3g} kW")
+                float(np.abs(_fl_in).max()) < 2e-4, f"{float(np.abs(_fl_in).max()):.3g} kW")
     R.check(f"{_fl_plant}, {_fl_up} above and {_fl_low} below: the batch is the scalar walk to the bit",
             _fl_both["scalar"].keys() == _fl_both["batch"].keys()
             and all((a is None) == (b is None) and (a is None or np.array_equal(a, b))
@@ -13080,8 +13082,9 @@ R.check("null: the user's own number is kept, another combination's figure too, 
 for _fl_c in _FL_COMBOS:
     _fl_p = _oe_P.from_config(_fl_entry(*_fl_c, r=0.5, radiator_power_fraction={(_FL_RAD, _FL_FLOOR): 0.5, (_FL_FLOOR, _FL_RAD): 0.5}.get(_fl_c, _fl_old[_fl_c])))
     _fl_got = _fl_floor_heat(_fl_p, _fl_tracks(_oe_Model(_fl_p))["scalar"])
+    # Measured worst split error: 1.37e-3 kW.
     R.check(f"a stored house with {_fl_c[0]} above and {_fl_c[1]} below: the upper floor takes half of the heat, all day",
-            float(np.abs(_fl_got[0] - 0.5 * _FL_KW).max()) < 0.01 and float(np.abs(_fl_got[1] - 0.5 * _FL_KW).max()) < 0.01,
+            float(np.abs(_fl_got[0] - 0.5 * _FL_KW).max()) < 2e-3 and float(np.abs(_fl_got[1] - 0.5 * _FL_KW).max()) < 2e-3,
             f"day means upper {_fl_got[0].mean():.3f} lower {_fl_got[1].mean():.3f} of {_FL_KW} kW")
 
 # The upper slab's mass is the floor's own, taken out of the air the setup had put it in.
@@ -13109,8 +13112,9 @@ for _fl_plant, _fl_fields in (("no valve", {}), ("a valve", _FL_VALVE)):
     _fl_drawn = _FL_KW if not _fl_fields else (
         _FL_KW - _fl_vs.buffer_loss_kw(_fl_p, _fl_t["buffer"][:-1]) - _fl_t["refused"]
         - _fl_vs.buffer_capacity(_fl_p) * np.diff(_fl_t["buffer"]) / _FL_DT)
+    # Measured worst error: 1.60e-6 kW (valved) and 3.51e-7 kW (unvalved).
     R.check(f"one zone of radiators, {_fl_plant}: the room's air takes the heat in the step that makes it, scalar and batch",
-            float(np.abs(_fl_got - _fl_drawn).max()) < 0.01 and set(_fl_t["slab"]) == {21.0}
+            float(np.abs(_fl_got - _fl_drawn).max()) < 5e-6 and set(_fl_t["slab"]) == {21.0}
             and all(np.array_equal(_fl_t[k], _fl_both["batch"][k]) for k in ("room", "slab", "buffer")),
             f"{float(np.abs(_fl_got - _fl_drawn).max()):.3g} {_fl_t['slab'][[0, -1]]}")
 
@@ -13747,8 +13751,9 @@ for _kl_way, _kl_plant in (("a valve", {}), ("no valve", dict(mixing_valve_mode=
         - _kl_p.inter_zone_transfer * 0.5 * (_kl_a.upper_floor_temperature - _kl_b.upper_floor_temperature)
         - 0.7 * 0.5 * (_kl_a.slab_temperature - _kl_b.slab_temperature)
     )
+    # Measured worst error: 5.97e-6 kW air, 4.26e-7 kW slab, 4.16e-6 K upper.
     R.check(f"radiators beside floor heating in one zone, {_kl_way}: half of the zone's heat into its air, half into its slab",
-            abs(_kl_air - _kl_kw[0]) < 1e-4 and abs(_kl_slab - _kl_kw[1]) < 1e-4 and abs(_kl_a.upper_floor_temperature - _kl_b.upper_floor_temperature) < 1e-4,
+            abs(_kl_air - _kl_kw[0]) < 1e-5 and abs(_kl_slab - _kl_kw[1]) < 1e-5 and abs(_kl_a.upper_floor_temperature - _kl_b.upper_floor_temperature) < 1e-5,
             f"air {_kl_air} slab {_kl_slab} want {_kl_kw}")
 _kl_sized = _oe_em.emitter_circuits(_kl_listed(_oe_two, lower=[("radiators", 5.0), ("floor", 20.0)]))
 _kl_out = (5.0 * (34.0 / 50.0) ** 1.3, 20.0 * 0.005 * 14.0)
