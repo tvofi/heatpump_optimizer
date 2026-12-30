@@ -3235,11 +3235,13 @@ R.check(
 
 # R3 F3: combi store maximum below disinfection temp raises store_max notice, not max_outlet.
 def _r3f3_notice(buffer_max_c, outlet_c=None):
-    extra = {"combi_store": "layered", "mixing_valve_mode": "manual", "buffer_tank_volume": 300.0, "buffer_max_temperature": buffer_max_c}
+    extra = {"combi_store": "layered", "mixing_valve_mode": "manual", "buffer_tank_volume": 300.0,
+             "buffer_max_temperature": buffer_max_c, "dhw_enabled": True, "dhw_legionella_enabled": True, "dhw_legionella_temp": 60.0}
     if outlet_c is not None:
         extra["heat_pump_max_outlet_temp"] = outlet_c
     rig, guard = _r12_guard(dhw_free_disinfection_enabled=True, **extra)
-    rig.params = _dh_replace(rig.params, buffer_max_temp=buffer_max_c, pump_max_outlet_c=outlet_c)
+    rig.params = ThermalParameters.from_config({**rig.config, **extra})
+    rig.shown = False
     guard.counted_from = _R12_T0 - timedelta(days=8)
     rig.start(53.0)
     rig.at(0.5, 53.0)
