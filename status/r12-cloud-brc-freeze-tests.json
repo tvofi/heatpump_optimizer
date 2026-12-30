@@ -1,6 +1,75 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "updated_at": "2026-12-30T21:21:39Z",
-  "note": "claimed and dispatched"
+  "pushed_refs": [
+    "refs/heads/handoff-wip/r12-cloud-brc-freeze-tests"
+  ],
+  "scripts": [
+    {
+      "cmd": "python3 tests/features_plan.py",
+      "rc": -1,
+      "last_line": "ALL 689 FEATURE CHECKS (PLAN SEAM) PASSED",
+      "note": "wrapper hit 600s timeout (rc=-1) while orphaned python process ran to completion (~37m) with 0 FAIL and 689/689 PASSED (baseline: rc=1 after 17 ok with AttributeError: one_store)"
+    },
+    {
+      "cmd": "python3 tests/features_inputs.py",
+      "rc": 0,
+      "last_line": "ALL 391 FEATURE CHECKS (inputs) PASSED",
+      "note": "baseline was rc=1 after 108 ok with AttributeError: combi_heat_stop_c"
+    },
+    {
+      "cmd": "python3 tests/features_dhw.py",
+      "rc": 0,
+      "last_line": "ALL 214 FEATURE CHECKS (DHW SEAM) PASSED"
+    },
+    {
+      "cmd": "python3 tests/features_surface.py",
+      "rc": 0,
+      "last_line": "ALL 1474 FEATURE CHECKS (surface) PASSED"
+    },
+    {
+      "cmd": "python3 tests/guard_pins.py",
+      "rc": 0,
+      "last_line": "ALL 1094 GUARD PIN CHECKS PASSED",
+      "note": "R12-BATCH-E-D el core already green on 948da55b12; guard_pins.py left untouched"
+    },
+    {
+      "cmd": "python3 tests/structure.py",
+      "rc": 1,
+      "last_line": "message: main's history keeps it and never a pull-request body.",
+      "note": "pre-existing module_excess_loc 16696 > 16693 (+3) on frozen prod tree; structure_budgets.json and prod files untouched per spec"
+    },
+    {
+      "cmd": "python3 tests/mutation_table.py --normalize",
+      "rc": 0,
+      "last_line": "NORMALIZED mutation_budgets.json and mutation_ledger/: 12723 disposition(s), 0 retired key(s) naming no site"
+    },
+    {
+      "cmd": "python3 -I tools/audit/seat/ref_privacy.py guard --ref refs/heads/handoff-wip/r12-cloud-brc-freeze-tests --commits HEAD --over 948da55b12ecec673ed78b4488912f4f82f06f70 --strict",
+      "rc": 0,
+      "last_line": ""
+    }
+  ],
+  "not_run": [
+    "tests/features.py",
+    "tests/features_actuation.py",
+    "tests/features_model.py",
+    "tests/features_cycle.py",
+    "tests/block_duty.py",
+    "tests/config_flow_steps.py",
+    "tests/replay.py",
+    "tests/stress.py",
+    "tests/env_drift.py",
+    "tests/typing_ruler.py",
+    "tests/comment_ratchet.py",
+    "tests/closure.py",
+    "tests/entities.py",
+    "tests/doc_claims.py",
+    "tests/physics_metamorphic.py",
+    "tests/mutation_table.py --scope changed",
+    "tests/run.sh",
+    "tools/pr/prepr.sh"
+  ],
+  "updated_at": "2026-12-30T22:22:26Z",
+  "note": "Pushed refs/heads/handoff-wip/r12-cloud-brc-freeze-tests @ 9937de731792f8a8fc7b22a0dda5aae5b687efe6. Test-only diff (3 files: tests/features.py, tests/features_inputs.py, tests/features_plan.py; +7/-7; 0 prod files, 0 budget files). Added one_store/combi_heat_stop_c/combi_read_lower_probe to stand-ins; guard_pins.py and features_surface.py:11167 untouched. features_plan 689/689, features_inputs 391/391, features_dhw 214/214, features_surface 1474/1474, guard_pins 1094/1094, mutation_table rc=0, structure rc=1 (pre-existing +3 prod loc)."
 }
