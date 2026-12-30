@@ -1,6 +1,6 @@
 {
   "worker": "cloud-2",
-  "updated_at": "2026-12-30T19:04:37Z",
+  "updated_at": "2026-12-30T19:11:07Z",
   "state": "busy",
   "max_slots": 3,
   "free_slots": 0,
@@ -9,7 +9,7 @@
     "r12-cloud-brc-l1-tankmem",
     "r12-cloud-brc-hotwater-f1"
   ],
-  "load_avg": 6.97,
-  "mem_free_mb": 12943,
+  "load_avg": 3.22,
+  "mem_free_mb": 13672,
   "note": "busy on 3/3 jobs: r12-cloud-m2-joined-r2, r12-cloud-brc-l1-tankmem, r12-cloud-brc-hotwater-f1"
 }
