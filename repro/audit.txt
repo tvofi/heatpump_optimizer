@@ -1,0 +1,29 @@
+late LOST coordinator.py: rdr = _live_reader(self)
+late LOST coordinator.py: buf, dhw = rdr.read(CONF_BUFFER_TANK_TEMP_ENTITY).ok_value, rdr.read(CONF_DHW_TEMP_ENTITY).ok_value
+late LOST coordinator.py: if ctx._thermal_params.combi_tank_active:
+late LOST coordinator.py: buf = dhw = buf if buf is not None else dhw
+late LOST coordinator.py: live = {f: v for f, v in (("dhw_temperature", dhw), ("buffer_tank_temperature", buf), ("room_temperature", room_r.value if room_r.ok else None), ("outdoor_temperature", out_r.value if out_r.
+late LOST emitter_learning.py: if p.dhw_combi_tank_enabled:
+late LOST pump_arbiter.py: return None
+late LOST pump_arbiter.py: curve = inp.thermal.curve_flow_temp(float(inp.state.outdoor_temperature))
+late LOST pump_arbiter.py: stop_c = _combi_heat_stop_c(inp, curve)
+late LOST pump_arbiter.py: ceiling = _heat_ceiling_c(inp.config) if stop_c is None else min(_heat_ceiling_c(inp.config), stop_c)
+late LOST pump_arbiter.py: # Hold and curve are supply temps; convert before ceiling/combi stop caps them.
+late LOST pump_arbiter.py: def _combi_heat_stop_c(inp: ArbiterInputs, curve: float | None = None) -> float | None:
+late LOST pump_arbiter.py: if not getattr(inp.params, "combi_store_limited", False):
+late LOST pump_arbiter.py: if curve is None and inp.state is not None:
+late LOST pump_arbiter.py: stop = inp.params.pump_heat_stop_c(FLOW_HOLD_C if curve is None else max(curve, FLOW_HOLD_C))
+late LOST pump_arbiter.py: return None if stop is None else _as_target(inp.config, stop)
+late LOST pump_arbiter.py: highs = [v for v in (_heat_ceiling_c(inp.config), _combi_heat_stop_c(inp)) if v is not None]
+late BACK pump_arbiter.py: outdoor = float(inp.state.outdoor_temperature)
+late BACK pump_arbiter.py: curve = inp.thermal.curve_flow_temp(outdoor)
+late BACK pump_arbiter.py: highs = [_heat_ceiling_c(inp.config)]
+late LOST valve_store.py: emitter_circuits, heated_by, loop_stopped, house_emitters, kept_slabs, slabs, through_slabs, valve_ua as valve_ua, zone_conductances, zone_heat,
+preview LOST tank_memory.py: probes = store_probes(combi, dhw.entity_id, buffer.entity_id, read_lower=read_lower)
+preview LOST tank_memory.py: if probes.direct_dhw == "buffer":
+preview LOST tank_memory.py: dhw = buffer
+preview LOST tank_memory.py: if not probes.read_lower:
+preview LOST tank_memory.py: buffer = InputReading(buffer.key, None)
+preview LOST thermal_learning.py: if not self._store_admitted(split, since, CONF_BUFFER_TANK_TEMP_ENTITY):
+preview LOST thermal_learning.py: sample = sample._replace(refused=True)
+preview LOST valve_store.py: FLOOR_FLOW_MAX_C, RADIATOR_FLOW_MAX_C, REFERENCE_EXCESS_K, House, bent, buffer_capacity, circuit_total, house_emitters, steepening, valve_ua, zone_conductances, zone_heat,

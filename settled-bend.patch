@@ -1,0 +1,35 @@
+diff --git a/custom_components/heatpump_optimizer/valve_store.py b/custom_components/heatpump_optimizer/valve_store.py
+index 055ab8a4fb..2c949dd866 100644
+--- a/custom_components/heatpump_optimizer/valve_store.py
++++ b/custom_components/heatpump_optimizer/valve_store.py
+@@ -1006,11 +1006,11 @@ def _settled_groups(
+         return with_zone_temperatures(model.params, state, *steady(
+             np.zeros(len(zones.c_air)), np.zeros(len(zones.c_air)), zones.emitter_share * level)), level
+     ua, water = np.array([c.ua for c in circuits]), np.array([min(level, c.top_c) for c in circuits])
+-    open_ua = ua
+-    for _ in circuits:
++    open_ua, air, slab = ua, *steady(ua, water)
++    for _ in range(len(circuits) + (40 if any(c.bend for c in circuits) else 0)):
++        node = zones.node(air, slab)
++        open_ua = np.where(water > node, [bent(u, max(w - n, 0.1), c.bend) for u, w, n, c in zip(ua, water, node, circuits)], 0.0)
+         air, slab = steady(open_ua, water)
+-        open_ua = np.where(water > zones.node(air, slab), ua, 0.0)
+-    air, slab = steady(open_ua, water)
+     return with_zone_temperatures(model.params, state, air, slab), float(np.sum(open_ua * (water - zones.node(air, slab))))
+ 
+ 
+diff --git a/tests/guard_pins.py b/tests/guard_pins.py
+index a04e7ab22d..e38658e541 100644
+--- a/tests/guard_pins.py
++++ b/tests/guard_pins.py
+@@ -18507,6 +18507,10 @@ def _r12_batch_e_kill36_pins() -> dict[str, bool]:
+         q_cold_lvl == 0.0 and abs(st_cold_lvl.upper_floor_temperature - 20.0) < 1e-9
+         and 0.0 < q_tiny_lvl < 0.01 and 20.0 < st_tiny_lvl.slab_temperature < 20.04
+     )
++    # Bent radiators above floor heating: the settled house stands still in the plant's own step.
++    st_warm, _ = vs._settled_groups(m_vs2, st_vs2, (0.0, 0.0, 0.0, 0.0), vs._valve_draw_circuits(m_vs2, st_vs2, 0.0, 0.0, 0.0), 30.0)
++    st_warm = replace(st_warm, buffer_tank_temperature=30.0, outdoor_temperature=0.0)
++    vs_626_640 = vs_626_640 and abs(m_vs2.simulate_step(st_warm, 0.0, 0.0, dt_hours=0.05).upper_floor_temperature - st_warm.upper_floor_temperature) < 1e-6
+     # L673 CLAMP_DROP & L680 CMP_BOUND*2: valve_top_equilibrium
+     p_vte = ThermalParameters(
+         two_zone_enabled=True, mixing_valve_mode="manual", buffer_tank_volume=200.0,
