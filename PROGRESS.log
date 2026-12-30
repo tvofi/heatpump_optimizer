@@ -3,3 +3,10 @@
 1798632622 CKPT quick reads done, long reads started snapshot 6fd608122ae1
 1798632944 HB alive
 1798633040 HB regret, operation, green, first pass read
+1798633104 CKPT all reads done once; writing the one-go script snapshot 648afc81ff6a
+1798633227 HB waits for done-all
+1798633550 HB alive
+1798633612 HB waits for done-all
+1798633838 DONE finished: refs/heads/probe/pre-t-m4-objective f573b95b99
+1798633901 DONE finished
+1798633978 DONE finished
