@@ -1,0 +1,4 @@
+one    houses 100: n max 40 mean 4.990 | sub-step matrix neg 0 (worst +0.0000) | 0.25h-step matrix neg 0 | order reversed 0 (worst 0.00e+00 K) | room above water 0 (worst 0.00e+00 K) | worst vs 1-min 3.7154 K, mean 0.5339
+two    houses 100: n max 120 mean 12.690 | sub-step matrix neg 0 (worst +0.0000) | 0.25h-step matrix neg 0 | order reversed 0 (worst 0.00e+00 K) | room above water 0 (worst 0.00e+00 K) | worst vs 1-min 4.2700 K, mean 0.5016
+groups houses 100: n max 91 mean 9.560 | sub-step matrix neg 0 (worst +0.0000) | 0.25h-step matrix neg 0 | order reversed 0 (worst 0.00e+00 K) | room above water 0 (worst 0.00e+00 K) | worst vs 1-min 1.7640 K, mean 0.2295
+all    houses 300: n max 120 mean 9.080 | sub-step matrix neg 0 (worst +0.0000) | 0.25h-step matrix neg 0 | order reversed 0 (worst 0.00e+00 K) | room above water 0 (worst 0.00e+00 K) | worst vs 1-min 4.2700 K, mean 0.4216

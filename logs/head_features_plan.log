@@ -1,0 +1,57 @@
+
+=== Feature modules: the plan seam ===
+
+-- Batch C: what the coordinator does with one interval, a rule at a time
+  ok   the slab is carried over an interval of up to an hour and a half, that one included, and read off the plan over none or a longer one
+  ok   the lower floor's loss follows its own temperature, and only an interval that may teach moves it
+  ok   a learned ratio is held and planned with inside its bounds, and one that is no number changes nothing
+  ok   the lower floor's ratio is called learned from its first sample on
+  ok   a half hour's defrosts are taken from a window of a quarter to three times its length, both ends included
+Update gap of 600 minutes reads as an outage; staggered recovery active for 2.0 h (hot water queued 45 min behind space heating)
+  ok   a gap in the heartbeat starts the staggered recovery; a short one, and none told, does not
+  ok   the next reading is compared with the plan at the end of the interval: at least one step on, at the shorter interval of an experiment too, and with none in a mode that plans nothing
+  ok   away lowers the hot water's floors to the holiday's, and never raises one already under it
+
+-- Ledgered survivors, plan seam: a price series at its ends, and the wear account's first start
+  ok   a price series longer than its step times is extended from the last of them; null: with every time the same
+  ok   a shape averaging 1e-6 over the known hours does not scale the level; null: 2e-6 does
+  ok   published prices over the whole horizon ask the model nothing; null: one hour short asks it for each known hour
+  ok   a price entry that is no finite number is no entry; null: a finite one is
+  ok   a month with one start is restored; null: one with none is not
+  ok   a replacement cost that is not a positive amount wears nothing; null: 5000 over 1000 starts is 5
+
+-- Batch D: what one room reading may cut, and what keeps the pump on
+  ok   a defrost keeps the pump on where its flag is up and usable; else a cold tank does, or nothing
+
+-- Batch D: the peak charge and its batch twin ask one guard and one excess rule
+  ok   a tariff with no price, a negative one or no finite threshold bills nothing, plan by plan and in the batch
+  ok   a priced tariff bills the windows over the threshold at their hour's factor, bit for bit alike in the batch
+
+-- minimum heating and hot-water mode legs (R11-OWNER-MODE-LEGS, #3859)
+Traceback (most recent call last):
+  File "<trees>/head/tests/features_plan.py", line 441, in <module>
+    _ml_t1 = {name: _ml_writes(plans, options) for name, (plans, options) in {
+                    ~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "<trees>/head/tests/features_plan.py", line 430, in _ml_writes
+    _asyncio.run(run())
+    ~~~~~~~~~~~~^^^^^^^
+  File "<py>", line 205, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "<py>", line 128, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "<py>", line 720, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "<trees>/head/tests/features_plan.py", line 422, in run
+    await _sa_pa.apply(c, now)
+  File "<trees>/head/custom_components/heatpump_optimizer/pump_arbiter.py", line 1728, in apply
+    await _arbitrate(coord, held, inp, mode, now, faulted)
+  File "<trees>/head/custom_components/heatpump_optimizer/pump_arbiter.py", line 1745, in _arbitrate
+    booked, inp = inp, _effective(rec, boost.held_for(coord), inp, now) if mode == DUTY_CONTROL else inp
+                       ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<trees>/head/custom_components/heatpump_optimizer/pump_arbiter.py", line 1834, in _effective
+    inp.params.one_store and inp.params.combi_read_lower_probe,
+    ^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'types.SimpleNamespace' object has no attribute 'one_store'

@@ -1,0 +1,5 @@
+plausible: n sum 1534 max 29; sub-step matrix negative 0; whole 0.25 h step matrix negative 0
+extreme: n sum 4908 max 115; sub-step matrix negative 3; whole 0.25 h step matrix negative 0
+  house 23 two=True n=5 min -0.0371 radius 0.9997 full-step min +0.0000; vs 1-min 0.0786 K; order reversal 0.00e+00 K; above hottest store 0.00e+00 K
+  house 99 two=True n=2 min -0.0051 radius 0.9994 full-step min +0.0000; vs 1-min 0.4895 K; order reversal 0.00e+00 K; above hottest store 0.00e+00 K
+  house 252 two=True n=11 min -0.0363 radius 0.9999 full-step min +0.0000; vs 1-min 0.0125 K; order reversal 0.00e+00 K; above hottest store 0.00e+00 K

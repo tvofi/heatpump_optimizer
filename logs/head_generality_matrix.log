@@ -59,3 +59,46 @@
   ok   row_056
   ok   row_057
   ok   row_058
+  ok   row_059
+  ok   row_060
+  ok   row_061
+  ok   row_062
+  ok   row_063
+  ok   row_064
+  ok   row_065
+  ok   row_066
+  ok   row_067
+  ok   row_068
+  ok   row_069
+  ok   row_070
+  ok   row_071
+  ok   row_072
+  ok   combi store, one zone, limit 50 C, no cycle due
+  ok   combi store, one zone, limit 50 C, a cycle due
+  ok   combi store, one zone, limit 55 C, no cycle due
+  ok   combi store, one zone, limit 55 C, a cycle due
+  ok   combi store, two zones, limit 50 C, no cycle due
+  ok   combi store, two zones, limit 50 C, a cycle due
+  ok   combi store, two zones, limit 55 C, no cycle due
+  ok   combi store, two zones, limit 55 C, a cycle due
+  ok   combi store, two tanks, limit 50 C, no cycle due
+  ok   combi store, two tanks, limit 50 C, a cycle due
+  ok   combi store, two tanks, limit 55 C, no cycle due
+  ok   combi store, two tanks, limit 55 C, a cycle due
+  ok   combi store, a slab piped to the store, limit 50 C, no cycle due
+  ok   combi store, a slab piped to the store, limit 50 C, a cycle due
+  ok   combi store, a slab piped to the store, limit 55 C, no cycle due
+  ok   combi store, a slab piped to the store, limit 55 C, a cycle due
+  ok   combi store, one zone, a tank kept under 52 C, limit 50 C, no cycle due
+  ok   combi store, one zone, a tank kept under 52 C, limit 50 C, a cycle due
+  ok   combi store, one zone, a tank kept under 52 C, limit 55 C, no cycle due
+  ok   combi store, one zone, a tank kept under 52 C, limit 55 C, a cycle due
+  ok   combi store, two zones, a pump of 50 C at most, limit 50 C, no cycle due
+  ok   combi store, two zones, a pump of 50 C at most, limit 50 C, a cycle due
+  ok   combi store, two zones, a pump of 50 C at most, limit 55 C, no cycle due
+  ok   combi store, two zones, a pump of 50 C at most, limit 55 C, a cycle due
+  ok   combi store, a slab piped to a tank kept under 52 C, limit 50 C, no cycle due
+  ok   combi store, a slab piped to a tank kept under 52 C, limit 50 C, a cycle due
+  ok   combi store, a slab piped to a tank kept under 52 C, limit 55 C, no cycle due
+  ok   combi store, a slab piped to a tank kept under 52 C, limit 55 C, a cycle due
+RESULT generality_matrix rows=73 passed=73 failed=0 accepted=11 expected_refused=62 levels=240/240 pairs=28425/28425 missing_levels=0 missing_pairs=0 horizon_h=1 step_min=60 elapsed_s=28.46

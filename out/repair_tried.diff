@@ -1,0 +1,43 @@
+diff --git a/custom_components/heatpump_optimizer/pump_arbiter.py b/custom_components/heatpump_optimizer/pump_arbiter.py
+index b5824045cc..1c9e7df904 100644
+--- a/custom_components/heatpump_optimizer/pump_arbiter.py
++++ b/custom_components/heatpump_optimizer/pump_arbiter.py
+@@ -169,6 +169,7 @@ from homeassistant.helpers.event import (
+ from homeassistant.util import dt as dt_util
+ 
+ from . import arbiter_record, boost, dhw_start, draw_range, duty_ledger, duty_switch, fault_hold, flow_anchor, flow_limit, issues, manual_plan, off_restore, pump_mode, pump_signals, quiet_windows
++from .const import CONF_DHW_TEMP_ENTITY
+ from .const import (
+     CONF_HEAT_PUMP_BACKUP_HEATER_ENTITY,
+     CONF_HEAT_PUMP_DEFROST_ENTITY,
+@@ -1831,7 +1832,7 @@ def _effective(rec: Any, held: Any, inp: ArbiterInputs, now: datetime) -> Arbite
+     top = _dhw_target(inp) if step else _observed(inp, "dhw_setpoint") or _dhw_target(inp)  # asked for none, the pump keeps its own
+     hold_at = (plan_step_start(now) if i is None else inp.plan.timestamps[i]) if override else None
+     duty_switch.note_charge(rec, _reader(inp.hass, inp.config), _entities(inp.config),
+-                            inp.params.one_store and inp.params.combi_read_lower_probe,
++                            inp.params.one_store and (inp.params.combi_read_lower_probe or not inp.config.get(CONF_DHW_TEMP_ENTITY)),
+                             supply_on(inp) is False, _dhw_start_below_c(inp, top), top, step, hold_at=hold_at)
+     if i is None or override or rec.run_open is not False:
+         return inp
+diff --git a/custom_components/heatpump_optimizer/tank_memory.py b/custom_components/heatpump_optimizer/tank_memory.py
+index 23ce00f468..284c106e8a 100644
+--- a/custom_components/heatpump_optimizer/tank_memory.py
++++ b/custom_components/heatpump_optimizer/tank_memory.py
+@@ -191,7 +191,7 @@ class TankMemory(EntryRecord):
+                     return None, None
+                 rate = store.ua_kw_per_c / store.capacity_kwh_per_c
+                 room, assumed = store.ambient_c, store.store_temp_for_tap(params.dhw_min_temp)
+-                if params.one_store and params.combi_read_lower_probe:
++                if params.one_store and (params.combi_read_lower_probe or config.dhw_temp_entity is None):
+                     names = _TANKS
+             else:
+                 if (not mixing_valve.buffer_modelled(params.two_zone_enabled, params.mixing_valve_mode)
+@@ -220,7 +220,7 @@ class TankMemory(EntryRecord):
+         """
+         now = dt_util.now()
+         await self.store().async_wait_for_read()
+-        buf_id = None if (params.one_store and not params.combi_read_lower_probe) else config.buffer_tank_temp_entity
++        buf_id = None if (params.one_store and not params.combi_read_lower_probe and config.dhw_temp_entity is not None) else config.buffer_tank_temp_entity
+         await self.async_note(now, ((dhw, config.dhw_temp_entity), (buffer, buf_id)))
+         return self.stand_in(params, config, now)
+ 

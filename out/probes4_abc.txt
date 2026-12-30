@@ -1,0 +1,116 @@
+TABLE 1: level(degC)/source for hot water and buffer, as coordinator._update_current_state gets them from tank_levels with the async_fallback fallback (captured at TankMemory.adopt)
+kind          probes      sit hot water          buffer             state dhw/buffer       params one_store,read_lower
+layered       dhw only    A   50.00/read         20.00/assumed      50.00/20.00            True,True
+layered       dhw only    B   49.29/kept         20.00/assumed      49.29/20.00            True,True
+layered       dhw only    C   48.00/plan         38.00/plan         48.00/38.00            True,True
+layered       dhw only    D   50.00/read         38.00/plan         50.00/38.00            True,True
+layered       buffer only A   50.00/read         50.00/kept         50.00/50.00            True,True
+layered       buffer only B   49.29/kept         49.54/kept         49.29/49.54            True,True
+layered       buffer only C   48.00/plan         38.00/plan         48.00/38.00            True,True
+layered       buffer only D   50.00/read         38.00/plan         50.00/38.00            True,True
+layered       both        A   50.00/read         40.00/read         50.00/40.00            True,True
+layered       both        B   49.29/kept         39.69/kept         49.29/39.69            True,True
+layered       both        C   48.00/plan         38.00/plan         48.00/38.00            True,True
+layered       both        D   50.00/read         40.00/read         50.00/40.00            True,True
+unasked       dhw only    A   50.00/read         20.00/assumed      50.00/20.00            True,True
+unasked       dhw only    B   49.29/kept         20.00/assumed      49.29/20.00            True,True
+unasked       dhw only    C   48.00/plan         38.00/plan         48.00/38.00            True,True
+unasked       dhw only    D   50.00/read         38.00/plan         50.00/38.00            True,True
+unasked       buffer only A   50.00/read         50.00/kept         50.00/50.00            True,True
+unasked       buffer only B   49.29/kept         49.54/kept         49.29/49.54            True,True
+unasked       buffer only C   48.00/plan         38.00/plan         48.00/38.00            True,True
+unasked       buffer only D   50.00/read         38.00/plan         50.00/38.00            True,True
+unasked       both        A   50.00/read         40.00/read         50.00/40.00            True,True
+unasked       both        B   49.29/kept         39.69/kept         49.29/39.69            True,True
+unasked       both        C   48.00/plan         38.00/plan         48.00/38.00            True,True
+unasked       both        D   50.00/read         40.00/read         50.00/40.00            True,True
+uniform       dhw only    A   50.00/read         50.00/kept         50.00/50.00            True,False
+uniform       dhw only    B   49.29/kept         49.54/kept         49.29/49.54            True,False
+uniform       dhw only    C   48.00/plan         38.00/plan         48.00/38.00            True,False
+uniform       dhw only    D   50.00/read         38.00/plan         50.00/38.00            True,False
+uniform       buffer only A   50.00/read         50.00/kept         50.00/50.00            True,False
+uniform       buffer only B   49.29/kept         49.54/kept         49.29/49.54            True,False
+uniform       buffer only C   48.00/plan         38.00/plan         48.00/38.00            True,False
+uniform       buffer only D   50.00/read         38.00/plan         50.00/38.00            True,False
+uniform       both        A   50.00/read         50.00/kept         50.00/50.00            True,False
+uniform       both        B   49.29/kept         49.54/kept         49.29/49.54            True,False
+uniform       both        C   48.00/plan         38.00/plan         48.00/38.00            True,False
+uniform       both        D   50.00/read         38.00/plan         50.00/38.00            True,False
+tank_in_tank  dhw only    A   50.00/read         50.00/kept         50.00/50.00            True,False
+tank_in_tank  dhw only    B   49.29/kept         49.54/kept         49.29/49.54            True,False
+tank_in_tank  dhw only    C   48.00/plan         38.00/plan         48.00/38.00            True,False
+tank_in_tank  dhw only    D   50.00/read         38.00/plan         50.00/38.00            True,False
+tank_in_tank  buffer only A   50.00/read         50.00/kept         50.00/50.00            True,False
+tank_in_tank  buffer only B   49.29/kept         49.54/kept         49.29/49.54            True,False
+tank_in_tank  buffer only C   48.00/plan         38.00/plan         48.00/38.00            True,False
+tank_in_tank  buffer only D   50.00/read         38.00/plan         50.00/38.00            True,False
+tank_in_tank  both        A   50.00/read         50.00/kept         50.00/50.00            True,False
+tank_in_tank  both        B   49.29/kept         49.54/kept         49.29/49.54            True,False
+tank_in_tank  both        C   48.00/plan         38.00/plan         48.00/38.00            True,False
+tank_in_tank  both        D   50.00/read         38.00/plan         50.00/38.00            True,False
+separate      dhw only    A   50.00/read         20.00/assumed      50.00/20.00            False,True
+separate      dhw only    B   49.29/kept         20.00/assumed      49.29/20.00            False,True
+separate      dhw only    C   48.00/plan         38.00/plan         48.00/38.00            False,True
+separate      dhw only    D   50.00/read         38.00/plan         50.00/38.00            False,True
+separate      buffer only A   40.00/assumed      50.00/read         40.00/50.00            False,True
+separate      buffer only B   40.00/assumed      49.54/kept         40.00/49.54            False,True
+separate      buffer only C   48.00/plan         38.00/plan         48.00/38.00            False,True
+separate      buffer only D   48.00/plan         50.00/read         48.00/50.00            False,True
+separate      both        A   50.00/read         40.00/read         50.00/40.00            False,True
+separate      both        B   49.29/kept         39.69/kept         49.29/39.69            False,True
+separate      both        C   48.00/plan         38.00/plan         48.00/38.00            False,True
+separate      both        D   50.00/read         40.00/read         50.00/40.00            False,True
+
+TABLE 2: pump_arbiter._effective on a plan asking hot water 2 kW in steps 1-2, pass at step 1 + 1 min; all configured probes read the same value; dhw_start_hysteresis_k=5 set on state
+kind          probes      tank  reader keys read         tank=   below_c top_c  charge    run_open  served dhw kW step1
+layered       dhw only    50    dhw                      50.0    45.0    50.0   False     False     0.0
+layered       dhw only    30    dhw                      30.0    45.0    50.0   True      True      2.0
+layered       buffer only 50    dhw(!ok),buffer_tank     50.0    45.0    50.0   False     False     0.0
+layered       buffer only 30    dhw(!ok),buffer_tank     30.0    45.0    50.0   True      True      2.0
+layered       both        50    dhw                      50.0    45.0    50.0   False     False     0.0
+layered       both        30    dhw                      30.0    45.0    50.0   True      True      2.0
+unasked       dhw only    50    dhw                      50.0    45.0    50.0   False     False     0.0
+unasked       dhw only    30    dhw                      30.0    45.0    50.0   True      True      2.0
+unasked       buffer only 50    dhw(!ok),buffer_tank     50.0    45.0    50.0   False     False     0.0
+unasked       buffer only 30    dhw(!ok),buffer_tank     30.0    45.0    50.0   True      True      2.0
+unasked       both        50    dhw                      50.0    45.0    50.0   False     False     0.0
+unasked       both        30    dhw                      30.0    45.0    50.0   True      True      2.0
+uniform       dhw only    50    dhw                      50.0    45.0    50.0   False     False     0.0
+uniform       dhw only    30    dhw                      30.0    45.0    50.0   True      True      2.0
+uniform       buffer only 50    dhw(!ok),buffer_tank     50.0    45.0    50.0   False     False     0.0
+uniform       buffer only 30    dhw(!ok),buffer_tank     30.0    45.0    50.0   True      True      2.0
+uniform       both        50    dhw                      50.0    45.0    50.0   False     False     0.0
+uniform       both        30    dhw                      30.0    45.0    50.0   True      True      2.0
+tank_in_tank  dhw only    50    dhw                      50.0    45.0    50.0   False     False     0.0
+tank_in_tank  dhw only    30    dhw                      30.0    45.0    50.0   True      True      2.0
+tank_in_tank  buffer only 50    dhw(!ok),buffer_tank     50.0    45.0    50.0   False     False     0.0
+tank_in_tank  buffer only 30    dhw(!ok),buffer_tank     30.0    45.0    50.0   True      True      2.0
+tank_in_tank  both        50    dhw                      50.0    45.0    50.0   False     False     0.0
+tank_in_tank  both        30    dhw                      30.0    45.0    50.0   True      True      2.0
+separate      dhw only    50    dhw                      50.0    45.0    50.0   False     False     0.0
+separate      dhw only    30    dhw                      30.0    45.0    50.0   True      True      2.0
+separate      buffer only 50    dhw(!ok)                 None    45.0    50.0   True      True      2.0
+separate      buffer only 30    dhw(!ok)                 None    45.0    50.0   True      True      2.0
+separate      both        50    dhw                      50.0    45.0    50.0   False     False     0.0
+separate      both        30    dhw                      30.0    45.0    50.0   True      True      2.0
+
+TABLE 3: first 24 h plan after restart; field house; real store top 50 / lower 48; outdoor 2 C; winter_typical; kWh = (space + dhw power)*0.25
+kind          probes    seed dhw / buffer        kWh3h   kWh6h   kWh24h  pred.cost sum p*kWh dhwkWh24  status
+#  uniform both: tank_levels dhw 50.00/read, buffer 50.00/kept; one_store=True read_lower=False charge_below=0.7 dhw_l=301.0 buffer_l=301.0
+uniform       both      A-levels 50.00 / 50.00   0.000   4.096   18.389  21.651    21.651    10.524    optimal
+uniform       both      buffer=48 50.00 / 48.00  0.000   4.228   18.670  21.912    21.912    10.524    optimal
+#  uniform dhw only: tank_levels dhw 50.00/read, buffer 50.00/kept; one_store=True read_lower=False charge_below=0.7 dhw_l=301.0 buffer_l=301.0
+uniform       dhw only  A-levels 50.00 / 50.00   0.000   4.096   18.389  21.651    21.651    10.524    optimal
+uniform       dhw only  buffer=48 50.00 / 48.00  0.000   4.228   18.670  21.912    21.912    10.524    optimal
+#  tank_in_tank both: tank_levels dhw 50.00/read, buffer 50.00/kept; one_store=True read_lower=False charge_below=0.0 dhw_l=301.0 buffer_l=301.0
+tank_in_tank  both      A-levels 50.00 / 50.00   0.000   3.796   12.511  12.215    12.215    2.595     optimal
+tank_in_tank  both      buffer=48 50.00 / 48.00  0.000   4.316   12.802  12.285    12.285    2.595     optimal
+#  tank_in_tank dhw only: tank_levels dhw 50.00/read, buffer 50.00/kept; one_store=True read_lower=False charge_below=0.0 dhw_l=301.0 buffer_l=301.0
+tank_in_tank  dhw only  A-levels 50.00 / 50.00   0.000   3.796   12.511  12.215    12.215    2.595     optimal
+tank_in_tank  dhw only  buffer=48 50.00 / 48.00  0.000   4.316   12.802  12.285    12.285    2.595     optimal
+#  layered both: tank_levels dhw 50.00/read, buffer 48.00/read; one_store=True read_lower=True charge_below=0.0 dhw_l=301.0 buffer_l=301.0
+layered       both      A-levels 50.00 / 48.00   0.000   4.316   12.802  12.285    12.285    2.595     optimal
+layered       both      buffer=48 50.00 / 48.00  0.000   4.316   12.802  12.285    12.285    2.595     optimal
+#  layered dhw only: tank_levels dhw 50.00/read, buffer 20.00/assumed; one_store=True read_lower=True charge_below=0.0 dhw_l=301.0 buffer_l=301.0
+layered       dhw only  A-levels 50.00 / 20.00   0.384   5.972   16.117  15.132    15.132    2.595     optimal
+layered       dhw only  buffer=48 50.00 / 48.00  0.000   4.316   12.802  12.285    12.285    2.595     optimal
