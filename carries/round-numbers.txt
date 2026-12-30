@@ -1,0 +1,1 @@
+From R12-OWNER-STATELESS-DOCS, carry 3: brief_lint.mjs refuses a round number in the playbook section only, so a policy page such as dev/governance/roles/architect-planner.md passes with one. Widen that check to the policy pages, red on the text of today first.

@@ -1,0 +1,115 @@
+{
+ "R12-EVAL-REGRET-INSTALLS-F": {
+  "D0-s3-04": {
+   "caused_by": {
+    "cause": "#3704",
+    "confirmed_by": "reviewer:probe/pre-t-bug-cause-confirm@9722ce1b9852ba8fab262d4cbdec66a55bd04224",
+    "note": "tool --files on commit(s) naming only this id; #4924"
+   },
+   "proposed": {
+    "candidates": [
+     "#3704"
+    ],
+    "cause": "#3704",
+    "lines": 5
+   }
+  }
+ },
+ "R12-GOV-ci-hazards": {
+  "D14-k1-7": {
+   "caused_by": {
+    "cause": "#3571",
+    "confirmed_by": "reviewer:probe/pre-t-bug-cause-confirm@9722ce1b9852ba8fab262d4cbdec66a55bd04224",
+    "note": "tool --files on commit(s) naming only this id; #4887"
+   },
+   "proposed": {
+    "candidates": [
+     "#3571"
+    ],
+    "cause": "#3571",
+    "lines": 1
+   }
+  },
+  "D14-k2-E5": {
+   "caused_by": {
+    "cause": "#2622",
+    "confirmed_by": "reviewer:probe/pre-t-bug-cause-confirm@9722ce1b9852ba8fab262d4cbdec66a55bd04224",
+    "note": "tool --files on commit(s) naming only this id; #4887"
+   },
+   "proposed": {
+    "candidates": [
+     "#2622",
+     "#2668"
+    ],
+    "cause": "#2622",
+    "lines": 11
+   }
+  }
+ },
+ "R12-GOV-inherited-red": {
+  "D13-s2-01": {
+   "caused_by": {
+    "cause": "#3846",
+    "confirmed_by": "reviewer:probe/pre-t-bug-cause-confirm@9722ce1b9852ba8fab262d4cbdec66a55bd04224",
+    "note": "tool --files on commit(s) naming only this id; #4924"
+   },
+   "proposed": {
+    "candidates": [
+     "#3476",
+     "#3846",
+     "#4027"
+    ],
+    "cause": "#3846",
+    "lines": 14
+   }
+  }
+ },
+ "R12-GOV-metrics": {
+  "D13-s1-01": {
+   "caused_by": {
+    "cause": "#2645",
+    "confirmed_by": "reviewer:probe/pre-t-bug-cause-confirm@9722ce1b9852ba8fab262d4cbdec66a55bd04224",
+    "note": "tool --files on commit(s) naming only this id; #4924"
+   },
+   "proposed": {
+    "candidates": [
+     "#2645"
+    ],
+    "cause": "#2645",
+    "lines": 10
+   }
+  }
+ },
+ "R12-SEAM-solver-dhw-legs": {
+  "D16-k2-9": {
+   "caused_by": {
+    "cause": "#3869",
+    "confirmed_by": "reviewer:probe/pre-t-bug-cause-confirm@9722ce1b9852ba8fab262d4cbdec66a55bd04224",
+    "note": "tool --files on commit(s) naming only this id; #4919"
+   },
+   "proposed": {
+    "candidates": [
+     "#3526",
+     "#3869",
+     "#4223"
+    ],
+    "cause": "#3869",
+    "lines": 16
+   }
+  },
+  "D9-s1-02": {
+   "caused_by": {
+    "cause": "#3805",
+    "confirmed_by": "reviewer:probe/pre-t-bug-cause-confirm@9722ce1b9852ba8fab262d4cbdec66a55bd04224",
+    "note": "tool --files on commit(s) naming only this id; #4919"
+   },
+   "proposed": {
+    "candidates": [
+     "#3805"
+    ],
+    "cause": "#3805",
+    "lines": 2
+   }
+  }
+ }
+}
