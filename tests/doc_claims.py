@@ -4643,10 +4643,10 @@ SURFACE_EXEMPT = {
     ("option", "building_preset[emitters]"): "a block built at render time from the kinds there are; each of its "
     "fields has a row of its own under Building type and emitters",
     ("repair", "dhw_legionella_unreachable"): "the base text of a notice now raised per cause, shown only by one "
-    "already open; its home is the README lines of the five causes: The heat pump stopped before the disinfection "
+    "already open; its home is the README lines of the six causes: The heat pump stopped before the disinfection "
     "temperature, The disinfection cycle ended early, The disinfection cycle ran out of time, The pump's own "
     "disinfection program switched off, The heat pump's maximum outlet temperature is below the disinfection "
-    "temperature",
+    "temperature, The disinfection temperature cannot be reached in this piping",
 }
 _NONE = "<none>"
 _COMPUTED = "<computed>"

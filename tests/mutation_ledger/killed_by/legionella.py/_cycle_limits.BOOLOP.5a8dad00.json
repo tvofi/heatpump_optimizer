@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/legionella.py:_cycle_limits BOOLOP 5a8dad00",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        direct_slab_max_c=params.buffer_max_temp if params.dhw_store.combi and params.slab_fed_direct else None,",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`direct_slab_max_c=params.buffer_max_temp if params.dhw_store.combi or params.slab_fed_direct else None,`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

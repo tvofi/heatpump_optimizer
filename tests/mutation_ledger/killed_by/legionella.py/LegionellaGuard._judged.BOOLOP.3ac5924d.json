@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/legionella.py:LegionellaGuard._judged BOOLOP 3ac5924d",
+  "killed_by": "tests/guard_pins.py",
+  "old": "            attempt_peak=self.attempt_peak, margin_k=credit_margin_k(self._config), limits=_cycle_limits(params, self.disinfect.controlling and self.disinfect.memo is True),",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`attempt_peak=self.attempt_peak, margin_k=credit_margin_k(self._config), limits=_cycle_limits(params, self.disinfect.controlling or self.disinfect.memo is True),`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

@@ -43,7 +43,7 @@ from .entry_config import EntryConfig
 from . import legionella_notices
 from .legionella_notices import CREDIT_INSTANT_MARGIN_K, OffStepNotice, credit_margin_k
 from .payload import REASON_LEGIONELLA, REASON_MANUAL, CurrentAction, LegionellaView
-from .running_cycle import RunningCycle, SensorStep, Verdict, judge
+from .running_cycle import CycleLimits, RunningCycle, SensorStep, Verdict, judge
 from .plan_step import PLAN_STEP_MINUTES, plan_step_start
 from .issues import clear_issue, create_issue, set_issue
 from .thermal_model import ThermalParameters
@@ -279,6 +279,14 @@ async def _close_disabled(guard: LegionellaGuard) -> None:
     guard.cycle = None
     if not await guard._drive_switch(False) and had_shown:
         await guard.async_save()
+
+
+def _cycle_limits(params: ThermalParameters, switch_on: bool) -> CycleLimits:
+    """The outlet and direct-slab store ceilings in force for a cycle."""
+    return CycleLimits(
+        outlet_c=None if switch_on else params.pump_max_outlet_c,
+        direct_slab_max_c=params.buffer_max_temp if params.dhw_store.combi and params.slab_fed_direct else None,
+    )
 
 
 class LegionellaGuard:
@@ -566,7 +574,7 @@ class LegionellaGuard:
             unhonoured=self.disinfect.controlling and self.disinfect.memo is not True and cause != "programme_off",
             probe=self._has_probe(),
             pending=pending is not None and utc_elapsed_seconds(now, pending) < self._retry_hours() * 3600.0,
-            attempt_peak=self.attempt_peak, margin_k=credit_margin_k(self._config), outlet_limit_c=None if self.disinfect.controlling and self.disinfect.memo is True else params.pump_max_outlet_c,
+            attempt_peak=self.attempt_peak, margin_k=credit_margin_k(self._config), limits=_cycle_limits(params, self.disinfect.controlling and self.disinfect.memo is True),
         )
 
     def _may_open(self, commanded: bool, now: datetime) -> bool:

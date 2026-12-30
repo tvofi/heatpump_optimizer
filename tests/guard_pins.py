@@ -9019,6 +9019,8 @@ def main() -> int:
         R.check(name, ok)
     for name, ok in _r12_prefull_cov_pins().items():
         R.check(name, ok)
+    for name, ok in _r12_direct_slab_disinfection_pins().items():
+        R.check(name, ok)
     return R.close("GUARD PIN CHECKS")
 
 
@@ -17257,6 +17259,83 @@ def _r12_prefull_cov_pins() -> dict[str, bool]:
         "r12-prefull zone_physics step_single_direct slab & noslab": zp_ok,
         "r12-prefull config_flow legionella <= setpoint returns None": cf_ok,
     }
+
+def _r12_direct_slab_disinfection_pins() -> dict[str, bool]:
+    """Pin direct-slab combi disinfection limits, shortfall verdict, and switch-mode gate."""
+    from heatpump_optimizer import running_cycle as rc_mod
+
+    piped = dict(
+        dhw_enabled=True, dhw_legionella_enabled=True, dhw_legionella_temp=60.0,
+        dhw_setpoint=52.0, dhw_legionella_interval_days=7,
+        dhw_combi_tank_enabled=True, buffer_tank_volume=300.0,
+        mixing_valve_mode="manual", two_zone_enabled=True,
+    )
+    p_dsc = ThermalParameters(**piped, topology_layout_override="valve_upper_direct_slab")
+    p_nocombi = ThermalParameters(**{**piped, "dhw_combi_tank_enabled": False}, topology_layout_override="valve_upper_direct_slab")
+    p_noslab = ThermalParameters(**piped, topology_layout_override="single_tank_valve")
+    p_out50 = ThermalParameters(**piped, topology_layout_override="valve_upper_direct_slab", pump_max_outlet_c=50.0)
+    p_buf59 = ThermalParameters(**piped, topology_layout_override="valve_upper_direct_slab", buffer_max_temp=59.0)
+    p_buf55 = ThermalParameters(**piped, topology_layout_override="valve_upper_direct_slab", buffer_max_temp=55.0)
+
+    def _run_unshown(params: ThermalParameters, *, memo_on: bool = False, control: bool = False, drop_to_observe: bool = False):
+        hass = FakeHass()
+        cfg: dict[str, object] = {"dhw_temp_entity": "sensor.tank"}
+        if control:
+            cfg.update({"dhw_disinfection_switch_entity": "switch.dis", "dhw_disinfection_mode": "control"})
+        sw = DisinfectionSwitch(cfg, lambda *a, **k: None, lambda e: None)
+        act = {"dhw_reason": legionella_mod.REASON_LEGIONELLA, "plan_start": None, "cycle_shown": False}
+        g = LegionellaGuard(hass, "gp_dsc", lambda: params, cfg, action=lambda: act, disinfect=sw, dhw_blocked=lambda: False)
+        t0 = datetime(2026, 1, 12, 12, 0, tzinfo=timezone.utc)
+        g.last_cycle = t0 - timedelta(days=7)
+        dt_util.freeze(t0)
+        asyncio.run(g.async_track_cycle(45.0))
+        if memo_on:
+            sw.memo = True
+        if drop_to_observe:
+            cfg["dhw_disinfection_mode"] = "observe"
+        dt_util.freeze(t0 + timedelta(minutes=30))
+        act["dhw_reason"] = "idle"
+        asyncio.run(g.async_track_cycle(49.0))
+        due = g.due_in_hours()
+        dt_util.freeze(None)
+        ks = [i[2]["translation_key"] for i in getattr(hass, "issues", []) if i[1] == "dhw_legionella_unreachable"]
+        return (ks[-1] if ks else None), due, g.attempt_stalled
+
+    # Kills legionella._cycle_limits BOOLOP (and -> or) and running_cycle._shortfall_verdict GUARD_OFF/CMP_BOUND/RETURN_DEL.
+    r_dsc = _run_unshown(p_dsc)
+    r_nc = _run_unshown(p_nocombi)
+    r_ns = _run_unshown(p_noslab)
+    r_out50 = _run_unshown(p_out50)
+    r_buf59 = _run_unshown(p_buf59)
+    r_buf55 = _run_unshown(p_buf55)
+    # Kills legionella._judged BOOLOP (controlling and memo is True -> or): observe mode with stale memo=True keeps outlet cap.
+    r_obs_memo = _run_unshown(p_out50, memo_on=True, control=True, drop_to_observe=True)
+    # Kills control=True with memo=True bypassing outlet cap -> falls through to direct-slab piping notice.
+    r_ctl_memo = _run_unshown(p_out50, memo_on=True, control=True)
+    # Direct judge call for stalled vs non-stalled direct-slab causes.
+    v_stop = rc_mod.judge(peak=50.0, target=60.0, why=None, cause="stopped", unhonoured=False, probe=True,
+                          pending=False, attempt_peak=None, margin_k=1.0, limits=rc_mod.CycleLimits(None, 70.0))
+    v_bnd = rc_mod.judge(peak=55.0, target=60.0, why=None, cause="bound", unhonoured=False, probe=True,
+                         pending=False, attempt_peak=None, margin_k=1.0, limits=rc_mod.CycleLimits(None, 70.0))
+
+    ok = (
+        legionella_mod._cycle_limits(p_dsc, False) == rc_mod.CycleLimits(None, 70.0)
+        and legionella_mod._cycle_limits(p_nocombi, False) == rc_mod.CycleLimits(None, None)
+        and legionella_mod._cycle_limits(p_noslab, False) == rc_mod.CycleLimits(None, None)
+        and legionella_mod._cycle_limits(p_out50, True) == rc_mod.CycleLimits(None, 70.0)
+        and r_dsc == ("dhw_legionella_unreachable_combi_direct_slab", 24.0, False)
+        and r_nc == ("dhw_legionella_unreachable", 24.0, False)
+        and r_ns == ("dhw_legionella_unreachable", 24.0, False)
+        and r_out50 == ("dhw_legionella_unreachable_max_outlet", 168.0, True)
+        and r_buf59 == ("dhw_legionella_unreachable_combi_direct_slab", 24.0, False)
+        and r_buf55 == ("dhw_legionella_unreachable", 24.0, False)
+        and r_obs_memo == ("dhw_legionella_unreachable_max_outlet", 168.0, True)
+        and r_ctl_memo == ("dhw_legionella_unreachable_combi_direct_slab", 24.0, False)
+        and (v_stop.notice, v_stop.stalled) == ("combi_direct_slab", True)
+        and (v_bnd.notice, v_bnd.stalled) == ("bound", False)
+    )
+    return {"r12-direct-slab disinfection cycle limits and shortfall verdict": ok}
+
 
 if __name__ == "__main__":
     raise SystemExit(main())

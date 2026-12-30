@@ -3845,4 +3845,217 @@ R.check(
     f"waiting={_r12d_waiting} owned={_r12d_sw.owned} lost={_r12d_sw.lost}",
 )
 
+
+# ---------------------------------------------------------------------------
+# R12-OWNER-DISINFECTION-CYCLE (NOTE 2): direct-slab combi disinfection
+# ---------------------------------------------------------------------------
+R.section("Direct-slab combi disinfection: per-ending retry, piping notice vs outlet cap, B1 store cap, and i18n")
+
+import json as _dsc_json  # noqa: E402
+import re as _dsc_re  # noqa: E402
+from pathlib import Path as _DscPath  # noqa: E402
+
+_DSC_PIPED = dict(
+    dhw_combi_tank_enabled=True, buffer_tank_volume=300.0,
+    mixing_valve_mode="manual", two_zone_enabled=True,
+)
+_DSC_HOUSES = {
+    "direct-slab combi": {**_DSC_PIPED, "topology_layout_override": "valve_upper_direct_slab"},
+    "combi, no direct slab": {**_DSC_PIPED, "topology_layout_override": "single_tank_valve"},
+    "direct slab, own tank": {**_DSC_PIPED, "topology_layout_override": "valve_upper_direct_slab", "dhw_combi_tank_enabled": False},
+    "radiators, own tank": {},
+}
+
+
+def _dsc_end(house, ending, **over):
+    """Run one disinfection ending for ``house`` and return (notice_key, due_in_h, credited, attempt_stalled)."""
+    hass = FakeHass()
+    action = {}
+    why = [None]
+    shown = [ending not in ("unshown", "hot_not_credited", "silent_probe", "unshown_65", "unshown_50", "unshown_buf55", "unshown_buf59")]
+    params = ThermalParameters(**{
+        **dict(
+            dhw_enabled=True, dhw_legionella_enabled=True, dhw_legionella_temp=60.0,
+            dhw_setpoint=52.0, dhw_legionella_interval_days=7,
+        ),
+        **_DSC_HOUSES[house],
+        **over,
+    })
+    cfg = {"dhw_temp_entity": "sensor.tank"}
+    if ending == "hot_not_credited":
+        cfg["dhw_free_disinfection_enabled"] = True
+    guard = _dh_leg_mod.LegionellaGuard(
+        hass, f"dsc_{house}_{ending}", lambda: params, cfg,
+        action=lambda: {**action, "plan_start": None, "cycle_shown": shown[0]},
+        disinfect=_dh_dis.DisinfectionSwitch(cfg, lambda *a, **k: None, lambda e: None),
+        dhw_blocked=lambda: False, interrupted=lambda t: why[0], read_tank=lambda: None,
+    )
+    guard.sensor_step.observe(50.1)
+    t0 = _R12_T0
+    guard.last_cycle = t0 - timedelta(days=7)
+
+    def at(h, temp, cmd=True):
+        _dh_dt.freeze(t0 + timedelta(hours=h))
+        action["dhw_reason"] = _DH_LEG if cmd else "idle"
+        _asyncio.run(guard.async_track_cycle(temp))
+
+    if ending in ("unshown", "unshown_65", "unshown_50", "unshown_buf55", "unshown_buf59"):
+        at(0.0, 45.0)
+        at(0.5, 49.0)
+        at(0.75, 49.0, False)
+    elif ending == "moved_disabled_midway":
+        at(0.0, 45.0)
+        at(0.25, 48.0)
+        params.dhw_enabled = False
+        at(0.5, 48.0, False)
+        params.dhw_enabled = True
+    elif ending == "cut_off":
+        at(0.0, 45.0)
+        at(0.25, 48.0)
+        why[0] = "cut_off"
+        at(0.5, 48.0)
+        why[0] = None
+    elif ending == "stalled":
+        at(0.0, 45.0)
+        for h in (0.5, 1.75, 2.75, 4.0):
+            at(h, 50.9)
+    elif ending == "bound":
+        n = int(DHW_LEGIONELLA_BOOST_MAX_HOURS * 2)
+        for i in range(n + 1):
+            at(i / 2.0, 45.0 + 13.0 * i / n)
+    elif ending == "hot_not_credited":
+        at(0.0, 45.0)
+        at(0.5, 60.2)
+        at(0.75, 60.2, False)
+    elif ending == "silent_probe":
+        at(0.0, None)
+        at(0.5, None)
+        at(0.75, None, False)
+    elif ending == "programme_off":
+        at(0.0, 45.0)
+        guard.cycle.programme_was_on = True
+        guard.cycle.programme_went_off = True
+        for h in (0.5, 1.75, 2.75, 4.0):
+            at(h, 49.0)
+    elif ending == "outlet50":
+        at(0.0, 45.0)
+        for h in (0.5, 1.75, 2.75, 4.0):
+            at(h, 50.0)
+    elif ending == "credited":
+        at(0.0, 45.0)
+        _dh_dt.freeze(t0 + timedelta(hours=1.0))
+        _asyncio.run(guard.async_track(60.2))
+        at(1.0, 60.2)
+    due = guard.due_in_hours()
+    _dh_dt.freeze(None)
+    keys = [i[2]["translation_key"] for i in getattr(hass, "issues", []) if i[1] == "dhw_legionella_unreachable"]
+    return (keys[-1] if keys else None), due, guard.last_cycle > t0 - timedelta(days=7), guard.attempt_stalled
+
+
+_DSC_KEY = _R12_KEY + "combi_direct_slab"
+_DSC_NULL_EXPECTED = {
+    "unshown": ("dhw_legionella_unreachable", 24.0, False, False),
+    "moved_disabled_midway": (_R12_KEY + "moved", 24.0, False, False),
+    "cut_off": (_R12_KEY + "moved", -0.5, False, False),
+    "stalled": (_R12_KEY + "stopped", 166.8, False, True),
+    "bound": (_R12_KEY + "bound", 24.0, False, False),
+    "hot_not_credited": (None, 24.0, False, False),
+    "silent_probe": (None, 24.0, False, False),
+    "programme_off": (_R12_KEY + "programme_off", 22.8, False, False),
+    "outlet50": (_R12_KEY + "max_outlet", 166.8, False, True),
+    "credited": (None, 168.0, True, False),
+}
+
+_r12_table(
+    "R12: direct-slab combi gives piping notice on unshown/stalled only, keeps 24 h retry on non-stalled endings and keeps max_outlet on 50 C",
+    lambda ending, **over: _dsc_end("direct-slab combi", ending, **over),
+    (("unshown",), (_DSC_KEY, 24.0, False, False)),
+    (("moved_disabled_midway",), (_R12_KEY + "moved", 24.0, False, False)),
+    (("cut_off",), (_R12_KEY + "moved", -0.5, False, False)),
+    (("stalled",), (_DSC_KEY, 166.8, False, True)),
+    (("bound",), (_R12_KEY + "bound", 24.0, False, False)),
+    (("hot_not_credited",), (None, 24.0, False, False)),
+    (("silent_probe",), (None, 24.0, False, False)),
+    (("programme_off",), (_R12_KEY + "programme_off", 22.8, False, False)),
+)
+R.check(
+    "R12: direct-slab combi with 50 C outlet keeps max_outlet advice and whole-interval retry (shown and unshown)",
+    _dsc_end("direct-slab combi", "outlet50", pump_max_outlet_c=50.0) == (_R12_KEY + "max_outlet", 166.8, False, True)
+    and _dsc_end("direct-slab combi", "unshown_50", pump_max_outlet_c=50.0) == (_R12_KEY + "max_outlet", 168.0, False, True),
+    f"shown={_dsc_end('direct-slab combi', 'outlet50', pump_max_outlet_c=50.0)} "
+    f"unshown={_dsc_end('direct-slab combi', 'unshown_50', pump_max_outlet_c=50.0)}",
+)
+R.check(
+    "R12: direct-slab combi with 65 C outlet unshown gets piping notice (not generic), B1 buffer_max_temp < threshold keeps generic/stopped, and 59.0 C boundary still gets piping notice",
+    _dsc_end("direct-slab combi", "unshown_65", pump_max_outlet_c=65.0) == (_DSC_KEY, 24.0, False, False)
+    and _dsc_end("direct-slab combi", "unshown_buf59", pump_max_outlet_c=65.0, buffer_max_temp=59.0) == (_DSC_KEY, 24.0, False, False)
+    and _dsc_end("direct-slab combi", "unshown_buf55", pump_max_outlet_c=65.0, buffer_max_temp=55.0) == ("dhw_legionella_unreachable", 24.0, False, False)
+    and _dsc_end("direct-slab combi", "stalled", pump_max_outlet_c=65.0, buffer_max_temp=55.0) == (_R12_KEY + "stopped", 166.8, False, True)
+    and _dsc_end("direct-slab combi", "credited", pump_max_outlet_c=65.0) == (None, 168.0, True, False),
+    f"65={_dsc_end('direct-slab combi', 'unshown_65', pump_max_outlet_c=65.0)} "
+    f"buf59={_dsc_end('direct-slab combi', 'unshown_buf59', pump_max_outlet_c=65.0, buffer_max_temp=59.0)} "
+    f"buf55={_dsc_end('direct-slab combi', 'unshown_buf55', pump_max_outlet_c=65.0, buffer_max_temp=55.0)} "
+    f"buf55_st={_dsc_end('direct-slab combi', 'stalled', pump_max_outlet_c=65.0, buffer_max_temp=55.0)}",
+)
+R.check(
+    "R12: null houses are unchanged across all ten disinfection endings",
+    all(
+        _dsc_end(house, ending, **({"pump_max_outlet_c": 50.0} if ending == "outlet50" else {})) == want
+        for house in ("combi, no direct slab", "direct slab, own tank", "radiators, own tank")
+        for ending, want in _DSC_NULL_EXPECTED.items()
+    ),
+    f"diffs={[(h, e, _dsc_end(h, e, **({'pump_max_outlet_c': 50.0} if e == 'outlet50' else {})), w) for h in ('combi, no direct slab', 'direct slab, own tank', 'radiators, own tank') for e, w in _DSC_NULL_EXPECTED.items() if _dsc_end(h, e, **({'pump_max_outlet_c': 50.0} if e == 'outlet50' else {})) != w]}",
+)
+
+# N-zone combi with a direct floor group (bypasses_valve=True) gets the same piping notice on unshown.
+_dsc_nz_groups = (
+    ZoneGroupSpec(group_id="upper", label="Upper", bypasses_valve=False),
+    ZoneGroupSpec(group_id="floor", label="Floor", bypasses_valve=True),
+)
+R.check(
+    "R12: n-zone combi with a direct-slab group gets the piping notice on unshown without changing non-direct n-zone",
+    _dsc_end("combi, no direct slab", "unshown_65", pump_max_outlet_c=65.0, zone_groups=_dsc_nz_groups) == (_DSC_KEY, 24.0, False, False)
+    and _dsc_end("combi, no direct slab", "unshown_65", pump_max_outlet_c=65.0, zone_groups=(ZoneGroupSpec("a", "A", bypasses_valve=False),)) == ("dhw_legionella_unreachable", 24.0, False, False),
+    f"nz_direct={_dsc_end('combi, no direct slab', 'unshown_65', pump_max_outlet_c=65.0, zone_groups=_dsc_nz_groups)}",
+)
+
+# All-language copy check: placeholders, strings==en, no single-quoted spans, and no day/whole-interval contradictions.
+_dsc_pkg = _DscPath("custom_components/heatpump_optimizer")
+_dsc_cats = {"strings": _dsc_json.loads((_dsc_pkg / "strings.json").read_text())}
+for _dsc_lang in ("da", "de", "en", "fi", "nb", "sv"):
+    _dsc_cats[_dsc_lang] = _dsc_json.loads((_dsc_pkg / "translations" / f"{_dsc_lang}.json").read_text())
+_dsc_sq_re = _dsc_re.compile(r"(?<![A-Za-zÅÄÖØÆÜßåäöøæü])'([^'\n]{2,80})'(?![A-Za-zÅÄÖØÆÜßåäöøæü])")
+_dsc_day_re = _dsc_re.compile(r"\b(?:about a day|en dag|et døgn|einen Tag|einem Tag|päivän|vuorokauden|ett dygn|omtrent en dag|omtrent et døgn)\b", _dsc_re.IGNORECASE)
+_dsc_int_re = _dsc_re.compile(r"\b(?:whole interval|helt interval|ganzen Intervall|ganzes Intervall|kokonaisen välin|helt intervall)\b", _dsc_re.IGNORECASE)
+_dsc_copy_bad = []
+for _dsc_lang, _dsc_cat in _dsc_cats.items():
+    _dsc_iss = _dsc_cat.get("issues", {})
+    if _DSC_KEY not in _dsc_iss:
+        _dsc_copy_bad.append(f"{_dsc_lang}: missing {_DSC_KEY}")
+        continue
+    _dsc_entry = _dsc_iss[_DSC_KEY]
+    _dsc_desc = _dsc_entry.get("description", "")
+    _dsc_title = _dsc_entry.get("title", "")
+    if "{reached}" not in _dsc_desc or "{target}" not in _dsc_desc:
+        _dsc_copy_bad.append(f"{_dsc_lang}: missing placeholders")
+    if _dsc_sq_re.search(_dsc_title) or _dsc_sq_re.search(_dsc_desc):
+        _dsc_copy_bad.append(f"{_dsc_lang}: straight single-quoted span")
+    if _dsc_day_re.search(_dsc_desc) or _dsc_int_re.search(_dsc_desc):
+        _dsc_copy_bad.append(f"{_dsc_lang}: {_DSC_KEY} claims day or whole interval")
+    for _dsc_k in ("dhw_legionella_unreachable", _R12_KEY + "bound", _R12_KEY + "programme_off"):
+        _dsc_d = _dsc_iss.get(_dsc_k, {}).get("description", "")
+        if not _dsc_day_re.search(_dsc_d) or _dsc_int_re.search(_dsc_d):
+            _dsc_copy_bad.append(f"{_dsc_lang}: {_dsc_k} day/interval mismatch")
+    for _dsc_k in (_R12_KEY + "stopped", _R12_KEY + "max_outlet"):
+        _dsc_d = _dsc_iss.get(_dsc_k, {}).get("description", "")
+        if not _dsc_int_re.search(_dsc_d):
+            _dsc_copy_bad.append(f"{_dsc_lang}: {_dsc_k} missing whole-interval wording")
+if _dsc_cats["strings"]["issues"].get(_DSC_KEY) != _dsc_cats["en"]["issues"].get(_DSC_KEY):
+    _dsc_copy_bad.append("strings.json != en.json")
+R.check(
+    "R12: direct-slab piping notice and all unreachable notices match their actual retry cadence across strings.json and all 6 languages",
+    not _dsc_copy_bad,
+    "; ".join(_dsc_copy_bad[:6]),
+)
+
 sys.exit(R.close("FEATURE CHECKS (DHW SEAM)"))

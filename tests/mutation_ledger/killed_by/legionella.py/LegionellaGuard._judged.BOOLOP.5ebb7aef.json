@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/legionella.py:LegionellaGuard._judged BOOLOP 5ebb7aef",
-  "killed_by": "tests/features_dhw.py",
-  "old": "            attempt_peak=self.attempt_peak, margin_k=credit_margin_k(self._config), outlet_limit_c=None if self.disinfect.controlling and self.disinfect.memo is True else params.pump_max_outlet_c,",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`attempt_peak=self.attempt_peak, margin_k=credit_margin_k(self._config), outlet_limit_c=None if self.disinfect.controlling or self.disinfect.memo is True else params.pump_max_outlet_c,`) took tests/features_dhw.py from rc=0 failed=0 to rc=1 failed=1."
-}
