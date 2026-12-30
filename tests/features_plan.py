@@ -11327,50 +11327,18 @@ R.check("a descent that prices a store's shortfall opens with a stride of one kW
         "null: one that prices none opens at the bounds",
         all(np.array_equal(got[0], _cbs_un[0][0]) and abs(got[1] - got[2]) <= 1e-9 * abs(got[2]) for got in _cbs_un)
         and abs(_cbs_un[0][3] - 1.0) < 1e-3 and _cbs_descent(1.0, None)[3] > 10.0, repr([(len(got[0]), got[1:]) for got in _cbs_un + [_cbs_descent(1.0, None)]]))
-_cbs_two = SimpleNamespace(model=SimpleNamespace(params=SimpleNamespace(several_zones=True, dhw_enabled=False)), _breach_width_k=0.0, _breach_price_share=1.0)
-_cbs_seen, _cbs_ranked, _cbs_run = [], [], _dsp_om._lbfgsb_run
-_cbs_eased = lambda: (_cbs_two._breach_width_k, _cbs_two._breach_price_share)
-
-
-def _cbs_true(x):
-    _cbs_ranked.append(_cbs_eased())
-    return np.sum(x)
-
-
-def _cbs_escapes(fs):
-    raise KeyboardInterrupt
-
-
-_cbs_zones, _dsp_om.zone_table = _dsp_om.zone_table, lambda p: (0, 1)
-_dsp_om._lbfgsb_run = lambda f, g, x, b, a, m: (_cbs_seen.append((f, getattr(g, "asks", g).func, getattr(g, "asks", g).keywords, b, a, m, _cbs_eased())), SimpleNamespace(x=x + 1.0))[1]
+_cbs_two = SimpleNamespace(model=SimpleNamespace(params=SimpleNamespace(several_zones=True)), _breach_width_k=0.0)
+_cbs_seen, _cbs_run = [], _dsp_om._lbfgsb_run
+_dsp_om._lbfgsb_run = lambda f, g, x, b, a, m: (_cbs_seen.append((f, g, b, a, m, _cbs_two._breach_width_k)), SimpleNamespace(x=x + 1.0))[1]
 try:
-    _cbs_in = [np.full(2, k) for k in (3.0, 0.0, 2.0, 1.0)]
-    _cbs_mv = []
-    for _cbs_two.model.params.dhw_enabled in (False, True):
-        _cbs_mv.append(_dsp_om._with_continuation(_cbs_two, (_cbs_true, _cbs_exchange), "b", _cbs_in, 7))
-    _cbs_cut, _cbs_after = _dsp_om.run_together, None
-    _dsp_om.run_together = _cbs_escapes
-    try:
-        _dsp_om._with_continuation(_cbs_two, (_cbs_true, _cbs_exchange), "b", _cbs_in, 7)
-    except KeyboardInterrupt:
-        _cbs_after = _cbs_eased()
-    finally:
-        _dsp_om.run_together = _cbs_cut
+    _cbs_mv = _dsp_om._with_continuation(_cbs_two, (np.sum, "g"), "b", [np.full(2, k) for k in (3.0, 0.0, 2.0, 1.0)], 7)
     _cbs_two.model.params.several_zones = False
-    _cbs_one = [np.zeros(2)]
-    _cbs_st = _dsp_om._with_continuation(_cbs_two, (_cbs_true, _cbs_exchange), "b", _cbs_one, 7)
+    _cbs_st = _dsp_om._with_continuation(_cbs_two, (np.sum, "g"), "b", [np.zeros(2)], 7)
 finally:
-    _dsp_om._lbfgsb_run, _dsp_om.zone_table = _cbs_run, _cbs_zones
-R.check("the continuation moves every two-floor start over corners 0.05 K wide a zone at full price without hot water, and over sharp corners "
-        "at half the linear price with it, and adds the lowest two after the starts, unchanged and in order; null: a one-floor list stands",
-        all([m.tolist() for m in out] == [[k, k] for k in (3.0, 0.0, 2.0, 1.0, 1.0, 2.0)] and all(a is b for a, b in zip(out, _cbs_in))
-            for out in _cbs_mv)
-        and _cbs_seen == [(_cbs_true, _cbs_exchange, {"held": False}, "b", (), 7, eased) for eased in ((0.1, 1.0), (0.0, 0.5)) for _ in range(4)]
-        and _cbs_st is _cbs_one, repr((_cbs_mv, _cbs_seen)))
-R.check("the moved starts are ranked by the true price, and an exception that escapes the moves leaves the true price behind",
-        _cbs_ranked == [(0.0, 1.0)] * 8 and _cbs_after == _cbs_eased() == (0.0, 1.0)
-        and (_dsp_om.HeatPumpOptimizer._breach_width_k, _dsp_om.HeatPumpOptimizer._breach_price_share) == (0.0, 1.0),
-        repr((_cbs_ranked, _cbs_after)))
+    _dsp_om._lbfgsb_run = _cbs_run
+R.check("the continuation moves every two-floor start over corners 0.1 K wide, leaves them sharp and hands on the lowest two; null: a one-floor start stands",
+        [m.tolist() for m in _cbs_mv] == [[k, k] for k in (1.0, 2.0)] and _cbs_seen == [(np.sum, "g", "b", (), 7, 0.1)] * 4
+        and _cbs_two._breach_width_k == 0.0 and _dsp_om.HeatPumpOptimizer._breach_width_k == 0.0 and _cbs_st[0].tolist() == [0.0, 0.0], repr(_cbs_seen))
 
 
 def _cbs_cycle_need(combi):
@@ -11592,40 +11560,57 @@ R.check("the store's shortfall is priced alike, scalar and batch, bit for bit, a
         repr(_cbs_v))
 
 # --- R12-NZONE-SOLVER: each zone group's own comfort figures ------------------
-R.section("Starts side by side are starts one after the other")
+R.section("The work limit counts what one start after the other runs")
+from functools import partial as _wl_partial  # noqa: E402
 from heatpump_optimizer.lockstep import run_together as _wl_together  # noqa: E402
 
 
-def _wl_house(together, outlet, outdoor, slab, phase):
-    """A two-floor house under a low supply ceiling, its starts unmoved: its plan and its evaluations."""
-    spent, h, descend = [], np.arange(48) / 4, _dsp_om._multi_start_minimize
+def _wl_house(run_in_order, outlet, outdoor, slab, phase):
+    """A two-floor house under a low supply ceiling: its plan, its work against the limit, and how each start ran."""
+    ran, spent, h, descend = [], [], np.arange(48) / 4, _dsp_om._multi_start_minimize
 
     def descended(*args, **kwargs):
         res = descend(*args, **kwargs)
         spent.append(res.evaluations)
         return res
 
+    def noted(work, count):
+        def start(index, law, shared):
+            out = work(index, law, shared)
+            ran.append((index, law, out[1]))
+            return out
+        return run_in_order(start, count)
+
     opt = _DspOpt(
         _DspTM(_DspTP(two_zone_enabled=True, dhw_enabled=True, pump_max_outlet_c=outlet, heat_loss_coefficient=0.25)),
         _DspCfg(horizon_hours=12, time_step_minutes=15, target_temp=21.0, min_temp=20.0, max_temp=23.0))
-    with _sa_mk.patch.object(_dsp_om, "run_together", together), _sa_mk.patch.object(
-            _dsp_om, "_with_continuation", lambda opt, pair, bounds, cands, maxiter, args=(): cands), _sa_mk.patch.object(_dsp_om, "_multi_start_minimize", descended):
+    with _sa_mk.patch.object(_dsp_om, "run_in_order", noted), _sa_mk.patch.object(_dsp_om, "_multi_start_minimize", descended):
         res = opt.optimize(inputs=solve_inputs(
             initial_state=_UnState(room_temperature=20.5, slab_temperature=slab, upper_floor_temperature=20.5,
                                        lower_floor_temperature=20.5, buffer_tank_temperature=30.0, dhw_temperature=45.0),
             prices=1.2 + 0.8 * np.sin(2 * np.pi * (h - phase) / 12), outdoor_temps=np.full(48, outdoor), wind_speeds=np.zeros(48),
             precipitation=np.zeros(48), solar_radiation=np.zeros(48), start_time=datetime(2026, 1, 15)))
-    return np.asarray(res.power_schedule).tobytes(), sum(spent)
+    return np.asarray(res.power_schedule).tobytes(), sum(spent), ran
 
 
-def _wl_alone(works):
-    return [_wl_together([work])[0] for work in works]
+def _wl_alone(work, count):
+    """``run_in_order`` as it was before the starts ran side by side."""
+    ran = []
+    for i in range(count):
+        ran += _wl_together([_wl_partial(work, i, any(not isinstance(o, Exception) and o[1] for o in ran))])
+    return ran
 
 
-_wl_pairs = [(_wl_house(_wl_together, *house), _wl_house(_wl_alone, *house))
-             for house in ((31.0, 0.0, 23.0, 3), (31.5, 2.0, 22.0, 0))]
-R.check("starts side by side ship the plan of one after the other, on as many evaluations",
-        all(side == one and side[1] > 0 for side, one in _wl_pairs), f"evaluations {[(side[1], one[1]) for side, one in _wl_pairs]}")
+_wl_pairs = [(_wl_house(_dsp_om.run_in_order, *house), _wl_house(_wl_alone, *house))
+             for house in ((31.0, 0.0, 23.0, 3), (30.5, 2.0, 22.0, 3), (31.5, 2.0, 22.0, 0), (31.5, 2.0, 23.0, 3))]
+_wl_twice = [{i for i, law, _ in side[2] if law and (i, False, False) in side[2]} for side, _ in _wl_pairs]
+_wl_turned = [[i for i, law, turned in side[2] if turned and not law] for side, _ in _wl_pairs]
+R.check(
+    "starts side by side ship the plan of one after the other and spend the same of the work limit, where starts ran twice and where one turned behind another",
+    all(side[:2] == one[:2] and side[1] > 0 for side, one in _wl_pairs) and any(_wl_twice) and any(len(t) > 1 for t in _wl_turned)
+    and all(len(one[2]) < len(side[2]) for (side, one), twice in zip(_wl_pairs, _wl_twice) if twice),
+    f"evaluations {[(side[1], one[1]) for side, one in _wl_pairs]}, twice {_wl_twice}, turned {_wl_turned}",
+)
 
 R.section("Zone groups: the comfort figures a group stores (R12-NZONE-SOLVER)")
 import itertools as _nz_it  # noqa: E402
@@ -12061,7 +12046,7 @@ _nz_leads = [np.zeros(3)]
 R.check(
     "null: one zone without groups sags to one temperature under a small pump, and its solve descends its own starts alone",
     _nz_one.room_temperature < 20.0 and _nz_one.zone_temperatures is None
-    and _dsp_om._with_continuation(_nz_stock1, (None, None), [], _nz_leads, 1) is _nz_leads,
+    and _dsp_om._with_group_continuation(_nz_stock1, 0, (None, None), [], _nz_leads, 1) is _nz_leads,
     f"{_nz_one.room_temperature}",
 )
 
@@ -12496,86 +12481,19 @@ _nz_three = [_NzSpec("a", "a", area_share=1.0), _NzSpec("b", "b", area_share=2.0
 _nz_o3 = _nz_opt(_nz_three)
 
 
-def _nz_priced(rows, plan, held=True):
-    """A batch whose lowest point stands off ``plan`` by what eases a breach: the corners' width, the price given up."""
-    opt = _nz_width_opt[0]
-    return np.sum((np.atleast_2d(rows) - plan - 5.0 * opt._breach_width_k - 2.0 * (1.0 - opt._breach_price_share)) ** 2, axis=1)
+def _nz_priced(rows, *args, held=True):
+    """A batch whose lowest point moves with the linear floor price, as a zone group's does."""
+    return np.sum((np.atleast_2d(rows) - 2.0 * _nz_o3._floor_l1_scale) ** 2, axis=1)
 
 
-_nz_width_opt, _nz_moves = [None], {}
-for _nz_name, _nz_house in (("floors", _nz_two), ("groups", _nz_o3)):
-    _nz_width_opt[0] = _nz_house
-    _nz_starts = [np.full(3, 1.5), np.full(3, 0.5), np.full(3, 3.0)]
-    _nz_wet = _nz_house.model.params.dhw_enabled
-    for _nz_house.model.params.dhw_enabled in (False, True):
-        _nz_moves[_nz_name, _nz_house.model.params.dhw_enabled] = _dsp_om._with_continuation(
-            _nz_house, (lambda x, plan: float(_nz_priced(x, plan)[0]), _nz_priced), [(0.0, 4.0)] * 3, _nz_starts, 200, args=(np.full(3, 2.0),))
-    _nz_house.model.params.dhw_enabled = _nz_wet
+_nz_kept = _dsp_om._multi_start_minimize(
+    lambda x, *a: float(_nz_priced(x)[0]), [np.full(3, 1.5), np.full(3, 0.5), np.full(3, 3.0)], [(0.0, 4.0)] * 3, batch_objective=_nz_priced,
+    move_starts=_dsp_om.partial(_dsp_om._with_group_continuation, _nz_o3, 0, (lambda x, *a: float(_nz_priced(x)[0]), _nz_priced), [(0.0, 4.0)] * 3),
+    free_batch=_dsp_om.partial(_nz_priced, held=False))
 R.check(
-    "two floors and three groups move their starts alike: beside a hot-water plan, on corners as much wider as the floors' "
-    "linear price is steeper with every zone without hot water, at the zone's part of that price with it, the best two added "
-    "after the starts, and the true price is back after it",
-    all(len(_nz_moves[key][3:]) == _dsp_om._CONTINUATION_KEPT == 2 and np.allclose(_nz_moves[key][3:], at, atol=1e-2)
-        and [x.tolist() for x in _nz_moves[key][:3]] == [[k] * 3 for k in (1.5, 0.5, 3.0)]
-        for key, at in ((("floors", False), 2.5), (("floors", True), 3.0), (("groups", False), 2.75), (("groups", True), 2.0 + 4.0 / 3.0)))
-    and {(h._breach_width_k, h._breach_price_share) for h in (_nz_two, _nz_o3)} == {(0.0, 1.0)},
-    repr(_nz_moves),
+    "a zone group's plain start descends again at the full floor price: its descent at the lower price is not taken for it (D9-s1-01)",
+    np.all(np.abs(_nz_kept.ends - 2.0) < 1e-2) and _nz_o3._floor_l1_scale > 0.999, repr(_nz_kept.ends),
 )
-
-
-_nz_air, _nz_pens = np.full(4, 18.0), []
-for _nz_two._breach_price_share in (1.0, 0.5):
-    _nz_pens.append(_nz_two._comfort_terms(_nz_air, _nz_air, _nz_air, np.full(3, 21.0), np.full(3, 19.0), np.full(3, 23.0), np.full(3, 2.0))[0])
-_nz_two._breach_price_share = 1.0
-R.check("the eased price is the linear floor price alone: at half share the objective charges six kelvin-steps under two floors half of it less",
-        abs(_nz_pens[0] - _nz_pens[1] - _nz_two.config.comfort_weight * 6.0 * 0.5 * _dsp_om._COMFORT_FLOOR_L1) < 1e-9, repr(_nz_pens))
-
-
-_nz_stores = {}
-for _nz_name, _nz_house in (("floors", dict(two_zone=True)), ("groups", dict(zone_groups=_nz_stored(_nz_three)))):
-    for _nz_combi in (True, False):
-        _nz_stored_as = _nz_plant(dhw=True, dhw_combi_tank_enabled=_nz_combi, mixing_valve_mode="smart_write",
-                                  mixing_valve_write_entity="number.valve_write", buffer_tank_volume=504.0, **_nz_house)
-        _nz_po = _DspOpt(_DspTM(_DspTP.from_config(_nz_stored_as)), _DspCfg.from_mapping(_nz_stored_as))
-        _nz_po.model.params.dhw_enabled = True
-        _nz_eased = set()
-        with _sa_mk.patch.object(_dsp_om, "_lbfgsb_run", lambda f, g, x, *rest: (
-                _nz_eased.add((_nz_po._breach_width_k, _nz_po._breach_price_share)), SimpleNamespace(x=x + 1.0))[1]):
-            _nz_got = _dsp_om._with_continuation(
-                _nz_po, (np.sum, _nz_priced), [(0.0, 4.0)] * 3, [np.full(3, 2.0), np.full(3, 1.0)], 9)
-        _nz_stores[_nz_name, _nz_combi] = (_nz_po.model.params.dhw_store.combi, _nz_eased, [x.tolist()[0] for x in _nz_got])
-R.check("a combi store's starts move as any house's with hot water: at the zone's part of the linear price, moved ones after them",
-        all(_nz_stores[name, combi] == (combi, {(0.0, share)}, [2.0, 1.0, 2.0, 3.0])
-            for name, share in (("floors", 0.5), ("groups", 1.0 / 3.0)) for combi in (True, False)), repr(_nz_stores))
-
-
-def _nz_raising(x, *rest):
-    if x[0] > 2.5:
-        raise ValueError("no descent from here")
-    return _nz_descends(x, *rest)
-
-
-_nz_descends = lambda x, *rest: SimpleNamespace(x=x + 0.25)
-with _sa_mk.patch.object(_dsp_om, "_lbfgsb_run", lambda f, g, x, *rest: _nz_raising(x, *rest)):
-    _nz_left, _nz_none = (_dsp_om._with_continuation(_nz_o3, (np.sum, _nz_priced), [(0.0, 4.0)] * 3, starts, 9)
-                          for starts in (_nz_starts[::2], [np.full(3, 3.0), np.full(3, 4.0)]))
-R.check("a start whose descent raises adds no moved one and stays itself; where every descent raises the starts alone are handed on",
-        [x.tolist() for x in _nz_left] == [[k] * 3 for k in (1.5, 3.0, 1.75)]
-        and [x.tolist() for x in _nz_none] == [[3.0] * 3, [4.0] * 3], repr((_nz_left, _nz_none)))
-_nz_movers = {}
-for _nz_name, _nz_house in (("floors", dict(two_zone=True)), ("groups", dict(zone_groups=_nz_stored(_nz_three)))):
-    for _nz_hot in (False, True):
-        _nz_seen_by, _nz_real_msm = [], _dsp_om._multi_start_minimize
-        _nz_stored_as = _nz_plant(dhw=_nz_hot, **_nz_house)
-        _nz_po = _DspOpt(_DspTM(_DspTP.from_config(_nz_stored_as)), _DspCfg.from_mapping(_nz_stored_as))
-        _nz_po.model.params.dhw_enabled = _nz_hot
-        with _sa_mk.patch.object(_dsp_om, "_multi_start_minimize", lambda *a, **k: (
-                _nz_seen_by.append(getattr(k.get("move_starts"), "func", None)), _nz_real_msm(*a, **k))[1]):
-            _nz_solve(_nz_po, n=16)
-        _nz_movers[_nz_name, _nz_hot] = set(_nz_seen_by)
-R.check("every solve of several zones moves its starts by the one continuation: floors and groups, hot water beside "
-        "them or not",
-        all(movers == {_dsp_om._with_continuation} for movers in _nz_movers.values()), repr(_nz_movers))
 _nz_lit3 = {zone: _nz_warmed(_nz_o3, _nz_stove(_nz_o3, zone, _nz_three)) for zone in ("c", "upper", "lower", "both", "gone")}
 _nz_where = {zone: (gain[:, -1] > 0.1).tolist() for zone, gain in _nz_lit3.items()}
 R.check(

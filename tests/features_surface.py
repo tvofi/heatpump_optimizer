@@ -14342,9 +14342,10 @@ def _why_same_plan(a, b):
         b.power_schedule, b.dhw_power_schedule, b.predicted_cost, b.objective_value, b.room_temp_trajectory)
 
 
-# With rounded comfort corners (e693d46722), (4.0, 19.0) coasts to the 17.5 C night floor at -1.21% objective;
-# at (-6.0, 18.6) pre-heating at the dearest price for the later 18.0 C upper-floor minimum sits cleanly inside the optimal plateau.
-_why_opt, _why_far = _why_solve(_WHY_DEAR, -6.0, 18.6, two_zone_enabled=True, buffer_tank_volume=500.0)
+# A pump of 1.35 kW needs nearly every hour of the day to hold the upper floor's 18.0 C, so leaving out the first step costs about
+# 10 in the objective. With the default pump the same house is a tie: the step can wait 15 minutes for about 0.01, inside the
+# solver's own spread of 0.04 between BLAS kernels, and the check then turned on the processor it ran on.
+_why_opt, _why_far = _why_solve(_WHY_DEAR, -6.0, 18.6, two_zone_enabled=True, buffer_tank_volume=500.0, max_electrical_power=1.35)
 _why_now = _why_opt.get_current_action(_why_far, _WHY_T0)
 _why_space = _why_now["why_now"]["channels"][0]
 _why_floor = _why_space.get("floor") or {}
@@ -14503,7 +14504,8 @@ R.check("a row's direction is its own cost's sign, however small its share besid
         == ["run", "idle", "neutral"], "")
 
 # The cold two-zone house: the minimum's penalty dwarfs the energy row's share, and it must still say it saves.
-_why_kopt, _why_cold = _why_solve(_WHY_DEAR, -10.0, 19.5, _WHY_HOME, two_zone_enabled=True)
+# 2.2 kW just holds the minimum when it heats from the first step (about 2 in the objective); a larger pump could as well wait.
+_why_kopt, _why_cold = _why_solve(_WHY_DEAR, -10.0, 19.5, _WHY_HOME, two_zone_enabled=True, max_electrical_power=2.2)
 _why_kch = _why_kopt.get_current_action(_why_cold, _WHY_T0)["why_now"]["channels"][0]
 _why_ken = next(r for r in _why_kch["drivers"] if r["code"] == "energy")
 R.check("in a two-zone house in the cold the run's energy, a cost under 0.5 % of the rows, points to idle and not to nothing",

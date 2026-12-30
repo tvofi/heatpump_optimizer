@@ -727,7 +727,11 @@ def self_test() -> int:
                    "GIT_COMMITTER_NAME": "test", "GIT_COMMITTER_EMAIL": "t@example.invalid"}
         def _git(*cmd: str) -> None:
             subprocess.run(["git", *cmd], cwd=git_repo, env=git_env, check=True, capture_output=True)
-        _git("init", "-b", "main")
+        tests_dir = str(Path(__file__).resolve().parents[2] / "tests")
+        if tests_dir not in sys.path:
+            sys.path.insert(0, tests_dir)
+        from throwaway_git import throwaway_git_init
+        throwaway_git_init(git_repo, "-b", "main")
         (git_repo / "f").write_text("base\n")
         _git("add", "f")
         _git("commit", "-m", "base")
