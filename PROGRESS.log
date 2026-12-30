@@ -3,3 +3,5 @@
 1798628969 CKPT checked out head a5b49561 and fetched whole.py snapshot 51a1728db868
 1798628985 CKPT whole run started detached, log in whole.log snapshot 8e7da21bc9e3
 1798628992 HB waits for done-ciproxy-g2g1-a5b49561-rest
+1798629266 HB alive
+1798629267 HB waits for done-ciproxy-g2g1-a5b49561-rest
