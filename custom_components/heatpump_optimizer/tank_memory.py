@@ -128,6 +128,15 @@ def store_probes(
     return StoreProbes(single, False, (single,), (single,), ("buffer",) if read_lower else (single,))
 
 
+def probe_readings(
+    one_store: bool, dhw: InputReading, buffer: InputReading, read_lower: bool,
+) -> tuple[InputReading, InputReading]:
+    """The (hot water, buffer) readings a store's two levels take, for the cycle and the arbiter's live read alike."""
+    probes = store_probes(one_store, dhw.entity_id, buffer.entity_id, read_lower=read_lower)
+    direct = buffer if probes.direct_dhw == "buffer" else dhw
+    return direct, buffer if probes.read_lower else InputReading(buffer.key, None)
+
+
 def tank_levels(
     combi: bool,
     dhw: InputReading,
@@ -146,11 +155,7 @@ def tank_levels(
     probe (top before buffer) seeds hot water, and the buffer follows the previous
     plan or ``fallback``. Without ``fallback`` an unknown tank stays ``None``.
     """
-    probes = store_probes(combi, dhw.entity_id, buffer.entity_id, read_lower=read_lower)
-    if probes.direct_dhw == "buffer":
-        dhw = buffer
-    if not probes.read_lower:
-        buffer = InputReading(buffer.key, None)
+    dhw, buffer = probe_readings(combi, dhw, buffer, read_lower)
     level, source = _tank_seed(dhw, result, "dhw_temp_trajectory", now, fallback, "dhw")
     buffer_level, buffer_source = _tank_seed(buffer, result, "buffer_temp_trajectory", now, fallback, "buffer")
     return TankLevels(level, buffer_level, source, buffer_source)

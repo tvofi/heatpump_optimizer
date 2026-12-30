@@ -510,23 +510,24 @@ def _row_unit(meta: Mapping[str, tuple[int, Any]], sid: str) -> str | None:
     return _STAT_UNITS.get(unit_class or "", unit)
 
 
+_LTS_BOUNDS: Final = {"°C": c.OUTDOOR_AIR_RANGE_C, "kWh": (0.0, 100.0), "kW": (0.0, 100.0)}
+_MAX_LTS_PRICE: Final = 100000.0
+
+
 def _extract_series(
-    stats: Mapping[str, list[Any]],
-    meta: Mapping[str, tuple[int, Any]],
-    sid: str | None,
-    field: str,
-    dst_unit: str | None = None,
+    stats: Mapping[str, list[Any]], meta: Mapping[str, tuple[int, Any]], sid: str | None, field: str,
+    dst_unit: str | None = None, bounds: tuple[float, float] | None = None,
 ) -> dict[int, float]:
     if not sid or sid not in stats:
         return {}
-    src_u = _row_unit(meta, sid)
+    src_u, lim = _row_unit(meta, sid), bounds or _LTS_BOUNDS.get(dst_unit or "")
     out: dict[int, float] = {}
     for row in stats[sid]:
         val = row.get(field)
         if val is None or not math.isfinite(float(val)):
             continue
         v = _scale_stat_value(float(val), src_u, dst_unit) if dst_unit else float(val)
-        if v is None or not math.isfinite(v):
+        if v is None or not math.isfinite(v) or (lim is not None and not lim[0] <= v <= lim[1]):
             continue
         out[int(float(row["start"]) // 3600) * 3600] = v
     return out
@@ -564,9 +565,9 @@ def _extract_scenario_series(
         scale_p = normalize_price_per_kwh(1.0, unit_s) or 1.0
         for row in stats[sid]:
             val = row.get("mean")
-            if val is None or not math.isfinite(float(val)):
+            if val is None or not math.isfinite(float(val)) or abs(p := float(val) * scale_p) > _MAX_LTS_PRICE:
                 continue
-            scen_price.setdefault(int(float(row["start"]) // 3600) * 3600, float(val) * scale_p)
+            scen_price.setdefault(int(float(row["start"]) // 3600) * 3600, p)
     return scen_price, scen_cur
 
 
@@ -578,25 +579,14 @@ def _build_hourly_maps(
     local_tz: Any,
 ) -> dict[str, Any]:
     cfg, fee_schedule = ctx.cfg, ctx.schedule
-    act_kwh = _extract_with_fallbacks(
-        stats,
-        meta,
-        (
-            (targets["tot_id"], "change", "kWh"),
-            (targets.get("eng_id"), "change", "kWh"),
-            (targets.get("pwr_id"), "mean", "kW"),
-        ),
-    )
-    tout = _extract_with_fallbacks(
-        stats,
-        meta,
-        ((targets["tout_id"], "mean", "°C"), (targets.get("tout_fb_id"), "mean", "°C")),
-    )
+    act_kwh = _extract_with_fallbacks(stats, meta, ((targets["tot_id"], "change", "kWh"), (targets.get("eng_id"), "change", "kWh"), (targets.get("pwr_id"), "mean", "kW")))
+    tout = _extract_with_fallbacks(stats, meta, ((targets["tout_id"], "mean", "°C"), (targets.get("tout_fb_id"), "mean", "°C")))
     scen_price, scen_cur = _extract_scenario_series(stats, meta, targets["scen_ent_id"], targets["ext_stat_id"])
-    fee_map = _extract_series(stats, meta, cfg.grid_fee_entity, "mean")
+    p_lim = (-_MAX_LTS_PRICE, _MAX_LTS_PRICE)
+    fee_map = _extract_series(stats, meta, cfg.grid_fee_entity, "mean", bounds=p_lim)
 
     spot_map: dict[int, float] = {}
-    for ts, total_p in _extract_series(stats, meta, targets["cur_price_id"], "mean").items():
+    for ts, total_p in _extract_series(stats, meta, targets["cur_price_id"], "mean", bounds=p_lim).items():
         h_local = datetime.fromtimestamp(ts, tz=timezone.utc).astimezone(local_tz)
         if (fee_h := fee_schedule.current_fee(h_local, fee_map.get(ts))) is not None:
             spot_map[ts] = total_p - fee_h
@@ -604,7 +594,8 @@ def _build_hourly_maps(
     if raw_pid and raw_pid in stats:
         scale_r = normalize_price_per_kwh(1.0, _meta_unit(meta, raw_pid)) or 1.0
         for ts, raw_v in _extract_series(stats, meta, raw_pid, "mean").items():
-            spot_map.setdefault(ts, raw_v * scale_r * ctx.vat + ctx.surcharge)
+            if abs(p := raw_v * scale_r * ctx.vat + ctx.surcharge) <= _MAX_LTS_PRICE:
+                spot_map.setdefault(ts, p)
     return {
         "scenario_price": scen_price,
         "scenario_currency": scen_cur,
