@@ -22,7 +22,7 @@ from dataclasses import replace
 from datetime import datetime, timedelta, timezone
 
 import numpy as np
-from harness import LEARNERS_CODE, FakeEntry, FakeHass, FakeState, Results, UTC, learners_of, minutes_ago
+from harness import SEPARATE_TANK, LEARNERS_CODE, FakeEntry, FakeHass, FakeState, Results, UTC, learners_of, minutes_ago
 from plants import _t2_coord
 from profiles import solve_inputs
 
@@ -2198,7 +2198,7 @@ def _ep_row(duty_state, dhw_enabled, options=_EP_OPTS, config_key=True, served="
     ``duty_state``; ``mode_entity`` False configures no mode select, ``flow`` a flow-unit space set-point."""
     now = _ep_dt.utcnow()
     params = SimpleNamespace(dhw_setpoint=48.0, dhw_tank_setpoint=48.0, dhw_max_temp=60.0, dhw_cycle_temp=None, min_electrical_power=1.0,
-                             max_electrical_power=5.0)
+                             max_electrical_power=5.0, **SEPARATE_TANK)
     if dhw_enabled is not None:  # None: a params object that does not say
         params.dhw_enabled = dhw_enabled
     states = {"number.dhw": FakeState("50", attributes={"min": 20, "max": 60, "step": 1}),
@@ -2392,7 +2392,7 @@ R.check(
 
 # The modulation floor's set-point (pump_arbiter._floor_on_c, which inlines the former _or_hold):
 # the floor where modulation_floor_flow_c names one, the rated hold as the entity's target on no inlet read.
-_ep_fp = SimpleNamespace(min_electrical_power=1.0, max_electrical_power=5.0, combi_heat_stop_c=None)
+_ep_fp = SimpleNamespace(min_electrical_power=1.0, max_electrical_power=5.0, **SEPARATE_TANK)
 _ep_fcfg = {"pump_duty_mode": "control", "space_setpoint_entity": "number.flow", "space_setpoint_unit": "flow"}
 _ep_finp = _ep_pa.ArbiterInputs(
     hass=FakeHass({"number.flow": FakeState("35", attributes={"min": 20, "max": 55, "step": 1})}), config=_ep_fcfg,
