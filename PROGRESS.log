@@ -2,3 +2,4 @@
 1798648881 CKPT claimed ciproxy-g2g1-e6494df9-selftail-b; setup and plan writing snapshot 256543f9de96
 1798648891 HB alive
 1798649106 CKPT whole.py run started at e6494df9 (plan written, detached) snapshot b5b328741c98
+1798649112 HB waits for done-selftail-b
