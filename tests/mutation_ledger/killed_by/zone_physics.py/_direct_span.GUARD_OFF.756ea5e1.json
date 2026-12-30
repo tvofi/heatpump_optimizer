@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/zone_physics.py:_direct_span GUARD_OFF 756ea5e1",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        if limits is not None and peaks is not None and peaks[at] > 0.0 and peaks[at] > limits.sure * (limits.ceiling_c - np.maximum.reduce(driven[:n_nodes], axis=None)):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

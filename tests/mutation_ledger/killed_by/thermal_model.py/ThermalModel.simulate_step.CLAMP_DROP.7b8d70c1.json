@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:ThermalModel.simulate_step CLAMP_DROP 7b8d70c1",
+  "killed_by": "tests/guard_pins.py",
+  "old": "                float(solar_radiation), humidity, max(0.0, float(external_heat_kw)), source, room_heat_kw,",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`float(solar_radiation), humidity, (0.0), source, room_heat_kw,`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=10."
+}
