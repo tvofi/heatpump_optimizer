@@ -1,2 +1,3 @@
 1798628749 INIT r12-ciproxy-g2g1-a5b49561-stress
 1798628880 CKPT setup: fetching history, checking out a5b49561 for the stress plan snapshot db6386e85f34
+1798629098 CKPT whole run started detached at a5b49561 (plan: tests/stress.py, one line) snapshot ff57cf3dc73a
