@@ -1,0 +1,16 @@
+
+=== Stress and economics ===
+== as it stands origin/main (dfbf80291929)
+summer/1z/space here 65404 base 65404
+winter/1z/space here 89762 base 89762
+winter/1z/space/valve-hybrid here 5064634 base got an unexpected keyword argument 'hybrid_cost'
+winter/2z/space here 1537566 base 1537566
+cold {'covered': ['summer/1z/space', 'winter/1z/space', 'winter/2z/space'], 'replanned': [], 'only_here': ['winter/1z/space/valve-hybrid'], 'unmetered': [], 'over': []}
+warm {'covered': ['summer/1z/space', 'winter/1z/space', 'winter/2z/space'], 'replanned': [], 'only_here': ['winter/1z/space/valve-hybrid'], 'unmetered': [], 'over': []}
+== planted extra calls origin/main (dfbf80291929)
+summer/1z/space here 142309 base 65404
+winter/1z/space here 204098 base 89762
+winter/1z/space/valve-hybrid here 6436279 base got an unexpected keyword argument 'hybrid_cost'
+winter/2z/space here 3990651 base 1537566
+cold {'covered': ['summer/1z/space', 'winter/1z/space', 'winter/2z/space'], 'replanned': [], 'only_here': ['winter/1z/space/valve-hybrid'], 'unmetered': [], 'over': ["summer/1z/space: 142309 production calls against the baseline's 65404 = 2.176x on work the counts vouch at 1.000x, over the 1.05x allowance (thermal_model.py +76905)", "winter/1z/space: 204098 production calls against the baseline's 89762 = 2.274x on work the counts vouch at 1.000x, over the 1.05x allowance (thermal_model.py +114336)", "winter/2z/space: 3990651 production calls against the baseline's 1537566 = 2.595x on work the counts vouch at 1.000x, over the 1.05x allowance (thermal_model.py +2453085)"]}
+warm {'covered': ['summer/1z/space', 'winter/1z/space', 'winter/2z/space'], 'replanned': [], 'only_here': ['winter/1z/space/valve-hybrid'], 'unmetered': [], 'over': ["summer/1z/space: 141693 production calls against the baseline's 64788 = 2.187x on work the counts vouch at 1.000x, over the 1.05x allowance (thermal_model.py +76905)", "winter/1z/space: 203260 production calls against the baseline's 88924 = 2.286x on work the counts vouch at 1.000x, over the 1.05x allowance (thermal_model.py +114336)", "winter/2z/space: 4051588 production calls against the baseline's 1559893 = 2.597x on work the counts vouch at 1.000x, over the 1.05x allowance (thermal_model.py +2491695)"]}

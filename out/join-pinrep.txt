@@ -1,4 +1,0 @@
-writes 45.0
-plan 5.0, 5.0: loop on in any case: False; ['r12-s0 c33 combi']
-writes 45.0
-plan 3.5, 3.5: loop on in any case: True; ['r12-s0 c33 combi RED']

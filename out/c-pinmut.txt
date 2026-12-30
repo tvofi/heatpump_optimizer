@@ -39,4 +39,4 @@ _r12_safety_s0_pins FALSE: ['r12-s0 c39 D15-F2 ArbiterInputs live temps + outdoo
 == stale outdoor used 
 _r12_safety_s0_pins FALSE: ['r12-s0 c39 D15-F2 ArbiterInputs live temps + outdoor + stale guard + combi one-level rule (null: fallback)']
 == feedback cap removed (houses finding 4) 
-_r12_safety_s0_pins all true
+_r12_safety_s0_pins FALSE: ['r12-s0 c33 combi written space flow capped at combi/outlet limits + feedback loop + return offset (nulls: sep/']

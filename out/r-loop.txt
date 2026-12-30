@@ -1,0 +1,8 @@
+mutant_run: per-mutant timeout 66s = max(60, 3 x max(tests/guard_pins.py recorded 22s, this host's baseline 21.5s))
+SURVIVED NULL
+KILLED unset guard off
+KILLED unset return deleted
+KILLED boundary
+KILLED warm-up off
+KILLED refusal deleted
+SURVIVED never cleared

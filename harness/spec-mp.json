@@ -1,0 +1,1 @@
+[{"name": "meter-p", "file": "custom_components/heatpump_optimizer/thermal_learning.py", "old": "metered=(install := probe_install(self._ports.config())).measured_power or install.measured_heat", "new": "metered=probe_install(self._ports.config()).measured_heat"}]
