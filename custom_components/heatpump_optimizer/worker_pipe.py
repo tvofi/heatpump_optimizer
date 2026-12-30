@@ -43,6 +43,10 @@ class ProcessWorkerTimeout(ProcessWorkerUnavailable):
     """
 
 
+class ProcessWorkerKilled(ProcessWorkerTimeout):
+    """The operating system killed the worker (SIGKILL, not our cancel), likely for its memory."""
+
+
 class SolveDeadline(ProcessWorkerTimeout):
     """The worker ran the job for the whole deadline: the job was too much for this machine.
 
@@ -85,7 +89,7 @@ def broken(
         code = None
     reap_killed(worker, wait_s)  # a no-op on a child already reaped
     if code == -signal.SIGKILL and not (cancelled is not None and cancelled.is_set()):
-        return ProcessWorkerTimeout("the operating system killed the process worker, most likely for its memory")
+        return ProcessWorkerKilled("the operating system killed the process worker, most likely for its memory")
     return ProcessWorkerUnavailable(f"process worker exited rc={code}: {error}")
 
 

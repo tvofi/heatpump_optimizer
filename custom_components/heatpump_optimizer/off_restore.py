@@ -597,14 +597,15 @@ async def async_restore(
         try:
             await _landed(held, key)
             if key in held.armed:
+                was = dict(held.armed)
                 async with writing(hass, entry, key):  # an unload waits for this restore too
                     sent += await _restore_key(hass, entry, config, held, key, reason, let_go)
+                if held.armed != was:
+                    await _save(held)
         finally:
             held.busy.discard(key)
     held.restores += sent
     held.last_restore = reason if sent else held.last_restore
-    if held.armed != before:
-        await _save(held)
     return sent
 
 

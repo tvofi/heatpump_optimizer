@@ -10514,4 +10514,104 @@ R.check(
     f"{_af_ds!r}",
 )
 
+# 14. R12-SEAM-actuation-feedback-P2 carries [7] & [10]: no-mode-select 4 kW HW draw from 44 C and 2.0 K hysteresis cells pin == 1 HW start.
+def _af_chk_no_mode_and_hyst2():
+    class _NmCoord:
+        def __init__(self, **kw):
+            self.__dict__.update(kw)
+
+        def arbiter_inputs(self):
+            return self._inp
+
+    def _run_cell(hyst_k, draw_kw, tank0):
+        tank = tank0
+        hw_running = False
+        hw_starts = 0
+        states = {
+            "number.nm_space_set": FakeState("32.0", attributes={"min": 15.0, "max": 60.0, "step": 0.5}),
+            "sensor.nm_ret": FakeState("30.0", unit="°C"),
+            "sensor.nm_sup": FakeState("34.0", unit="°C"),
+            "sensor.nm_pow": FakeState("0.0", unit="kW"),
+            "sensor.nm_tank": FakeState(f"{tank:.2f}", unit="°C"),
+            "number.nm_dhw_set": FakeState("45.0", attributes={"min": 30.0, "max": 60.0, "step": 1.0}),
+        }
+        cfg = _AlConfig.from_mapping({
+            "pump_duty_mode": "control",
+            "space_setpoint_entity": "number.nm_space_set",
+            "space_setpoint_unit": "flow",
+            "heat_pump_return_temp_entity": "sensor.nm_ret",
+            "heat_pump_supply_temp_entity": "sensor.nm_sup",
+            "heat_pump_power_entity": "sensor.nm_pow",
+            "dhw_setpoint_entity": "number.nm_dhw_set",
+            "dhw_temp_entity": "sensor.nm_tank",
+            "space_setpoint_power_feedback": True,
+            "dhw_start_hysteresis_k": hyst_k,
+        })
+        plan = SimpleNamespace(
+            timestamps=[_AF_T0 + timedelta(minutes=15 * i) for i in range(8)],
+            power_schedule=[0.0] * 4 + [1.5] * 4,
+            dhw_power_schedule=[2.0] * 4 + [0.0] * 4,
+            optimal_setpoints=[21.0] * 8,
+            room_temp_trajectory=[21.0] * 8,
+            duty_floor_kw=0.5,
+            solve_band={"planned_min_kw": 0.5, "planned_max_kw": 6.0},
+        )
+        params = SimpleNamespace(
+            dhw_setpoint=50.0, dhw_tank_setpoint=55.0, dhw_max_temp=55.0, dhw_cycle_temp=None,
+            min_electrical_power=0.5, max_electrical_power=6.0, dhw_enabled=True, combi_heat_stop_c=None, one_store=False, combi_read_lower_probe=True,
+        )
+        hass = FakeHass(states)
+        orig_call = hass.services.async_call
+
+        async def _call(domain, service, data, **kw):
+            await orig_call(domain, service, data, **kw)
+            if domain == "number" and service == "set_value":
+                eid = data["entity_id"]
+                cur = hass.states.get(eid)
+                hass.states.set(eid, FakeState(str(data["value"]), attributes=dict(cur.attributes) if cur else {}))
+
+        hass.services.async_call = _call
+        coord = _NmCoord(hass=hass, entry=FakeEntry(entry_id=f"nm_{hyst_k}_{draw_kw}_{tank0}"),
+                         config=cfg, params=params, plan=plan)
+        held = _ca_pa.state_for(coord)
+        _al_ds.record_for(coord).loaded = True
+        for m in range(120):
+            now = _AF_T0 + timedelta(minutes=m)
+            hass.states.set("sensor.nm_tank", FakeState(f"{tank:.2f}", unit="°C"))
+            st = SimpleNamespace(
+                outdoor_temperature=2.0, room_temperature=21.0, dhw_temperature=tank,
+                dhw_start_hysteresis_k=hyst_k, space_start_hysteresis_k=None,
+            )
+            inp = _ca_pa.ArbiterInputs(
+                hass=hass, config=cfg, mode=_PA_AUTO, plan=plan, plan_stale=False,
+                entry_released=False, state=st,
+                thermal=SimpleNamespace(params=params, curve_flow_temp=lambda _o: 34.0),
+                params=params, action={"mode": "eco", "power": 0.0},
+                measured_power_kw=2.5 if hw_running else 0.0, disinfecting=False, draw=None,
+            )
+            coord._inp = inp
+            _asyncio.run(_ca_pa._arbitrate(coord, held, inp, _ca_pa.DUTY_CONTROL, now))
+            dhw_sp = float(hass.states.get("number.nm_dhw_set").state)
+            if not hw_running and tank <= dhw_sp - hyst_k:
+                hw_running = True
+                hw_starts += 1
+            elif hw_running and tank >= dhw_sp:
+                hw_running = False
+            tank += ((6.0 if hw_running else 0.0) - (draw_kw if m < 60 else 0.0)) * (1.0 / 60.0) / 0.232
+        return hw_starts, round(tank, 1)
+
+    c_5k_4kw = _run_cell(5.0, 4.0, 44.0)
+    c_2k_4kw = _run_cell(2.0, 4.0, 44.0)
+    c_2k_44 = _run_cell(2.0, 0.0, 44.0)
+    c_2k_47 = _run_cell(2.0, 0.0, 47.0)
+    return c_5k_4kw, c_2k_4kw, c_2k_44, c_2k_47
+
+
+_af_nm = _af_try(_af_chk_no_mode_and_hyst2)
+R.check(
+    "actuation-feedback P2 (#7/#10): no-mode-select 4 kW HW draw from 44 C and 2.0 K hysteresis cells pin exactly 1 HW start",
+    isinstance(_af_nm, tuple) and all(s == 1 and t >= 50.0 for s, t in _af_nm),
+    f"{_af_nm!r}",
+)
+
 sys.exit(R.close("FEATURE CHECKS (ACTUATION SEAM)"))

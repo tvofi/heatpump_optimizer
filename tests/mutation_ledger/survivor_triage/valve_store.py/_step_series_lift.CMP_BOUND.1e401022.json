@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/valve_store.py:_step_series_lift CMP_BOUND 1e401022",
+  "old": "            safe_a = np.where(big := a > 1e-6, a, 1.0)",
+  "reason": "Equivalent on every input (refreshed from a80f89ea; `a > 1e-6` -> `>=`): differs only at a == 1e-6, where the exact formula (1 + expm1(-a)/a)/a and the Taylor branch 0.5 - a/6 agree to < 1e-12 (O(a^2/24) = 4e-14).",
+  "verdict": "equivalent"
+}
