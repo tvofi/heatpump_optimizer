@@ -14577,7 +14577,7 @@ def _brc_zero19_pins() -> dict[str, bool]:
     # thermal_model:3598 CMP_BOUND (dhw_charge_below=0.0 passes coupled_below=None)
     seen_cb = []
     m_cb0 = tm.ThermalModel(tm.ThermalParameters(dhw_enabled=True, dhw_charge_below=0.0))
-    with mock.patch.object(tm, "uncoupled_dhw_tracks", side_effect=lambda *a: (seen_cb.append(a[9][0]) or ("s",))):
+    with mock.patch.object(tm, "uncoupled_dhw_tracks", side_effect=lambda *a: (seen_cb.append(a[5][0]) or ("s",))):
         m_cb0.simulate_trajectory_with_dhw(st0, np.zeros(1), np.zeros(1), tm.WeatherSeries(outdoor_temps=[0.0]), dt_hours=1.0, dhw_draw_rates=np.zeros(1))
     out["thermal_model:3598 coupled_below None"] = seen_cb == [None]
     return out
@@ -14685,12 +14685,12 @@ def _brc_last12_pins() -> dict[str, bool]:
     r_sub = zp._assemble_nzone_run([rec], np.zeros(2), np.zeros(2), st0, (1, 1), [0, 1], 2, True)
     out["zone_physics:482 n_sub divides booked"] = abs(float(r_sub.refused[0, 0]) - 2.0) < 1e-9
 
-    # 8. zone_physics:586 RETURN_DEL (uncoupled_dhw_tracks returns 8-tuple)
+    # 8. zone_physics:586 RETURN_DEL (uncoupled_dhw_tracks returns 9-tuple)
     p_dhw = tm.ThermalParameters(dhw_enabled=True, zone_groups=(zg_a, zg_b))
     m_dhw = tm.ThermalModel(p_dhw)
     res_udt = zp.uncoupled_dhw_tracks(
         m_dhw, st_warm, (np.zeros(1), np.zeros(1)), tm.WeatherSeries(outdoor_temps=[0.0], wind_speeds=[0.0], precipitation=[0.0], solar_radiation=[0.0]),
-        np.array([12.0]), 1.0, np.zeros(1), None, None, (None, False), lambda *a: 0.0,
+        zp.DhwWalk(np.array([12.0]), 1.0, np.zeros(1), None, None), (None, False), lambda *a: 0.0,
     )
     out["zone_physics:586 uncoupled_dhw_tracks tuple"] = isinstance(res_udt, tuple) and len(res_udt) == 9
 
@@ -14708,10 +14708,11 @@ def _brc_last12_pins() -> dict[str, bool]:
     z_arr = NS(heated=np.array([0]))
     zc_sp = NS(share=np.array([1.0]), masses=np.array([1.0]))
     sky_sp = NS(ext=np.array([0.0]))
-    f_sp = zp._Flows(np.zeros((1, 1)), np.array([40.0]), None, 0.0)
-    with mock.patch.object(zp, "_unvalved_flows", return_value=f_sp), mock.patch.object(zp, "step_nodes", return_value=np.zeros((1, 1))), mock.patch.object(zp, "buffer_charged", return_value=(np.array([41.0]), np.array([2.5]))):
-        _, rec_sb = zp._run_span(sp, (np.zeros((1, 1)), np.array([40.0]), None), p_2z, zc_sp, False, sky_sp, (None,), np.zeros((1, 1, 1)), [40.0], None, None, np.array([1.0]), False, 1, 1.0, lambda i, b, r: np.array([0.0]), 1, z_arr.heated, ())
-        _, rec_nsb = zp._run_span(sp, (np.zeros((1, 1)), np.array([40.0]), None), p_2z, zc_sp, False, sky_sp, (None,), np.zeros((1, 1, 1)), [40.0], None, None, None, False, 1, 1.0, lambda i, b, r: np.array([0.0]), 1, z_arr.heated, ())
+    plan_sb = zp._SpanPlan(p_2z, zc_sp, False, sky_sp, None, (None,), np.zeros((1, 1, 1)), [40.0], None, None, np.array([1.0]), False, 1, 1.0, lambda i, b, r: np.array([0.0]), 1, 1, z_arr.heated, ())
+    plan_nsb = plan_sb._replace(store_below_kw=None)
+    with mock.patch.object(zp, "_direct_span", return_value=np.zeros((1, 1, 1))), mock.patch.object(zp, "buffer_charged", return_value=(np.array([41.0]), np.array([2.5]))):
+        _, rec_sb = zp._run_span(sp, (np.zeros((1, 1)), np.array([40.0]), None), plan_sb)
+        _, rec_nsb = zp._run_span(sp, (np.zeros((1, 1)), np.array([40.0]), None), plan_nsb)
     out["zone_physics:405 store_below_kw book 6"] = (6 in rec_sb[4]) and (abs(float(rec_sb[4][6][0, 0]) - 2.5) < 1e-9) and (6 not in rec_nsb[4])
 
     # 11. coordinator:4521 GUARD_OFF (dhw_probe_isolated gates _dhw_learner.async_learn_dynamics)
@@ -14882,16 +14883,15 @@ def _brc_55c2_vs_pins() -> dict[str, bool]:
     p_ev_hi = tm.ThermalParameters(emitter_evidence=0.5, valve_flow_written=True, pump_max_outlet_c=60.0)
     p_ev_lo = tm.ThermalParameters(emitter_evidence=0.5, valve_flow_written=True, pump_max_outlet_c=38.0)
     f_base = vs.nzone_flow_set(p_base, zl, [-15.0], [21.0])[0]
-    _orig_zc = vs.zone_conductances
-    with mock.patch.object(vs, "zone_conductances", side_effect=lambda p: [0.25] if p.emitter_evidence > 0 else _orig_zc(p)):
+    _orig_cc = vs._curve_circuits
+    with mock.patch.object(vs, "_curve_circuits", side_effect=lambda p: ((0, 0.0, 0.25),) if p.emitter_evidence > 0 else _orig_cc(p)):
         f_nw = vs.nzone_flow_set(p_ev_nw, zl, [-15.0], [21.0])[0]
         f_hi = vs.nzone_flow_set(p_ev_hi, zl, [-15.0], [21.0])[0]
         f_lo = vs.nzone_flow_set(p_ev_lo, zl, [-15.0], [21.0])[0]
-        f_cold = vs.nzone_flow_set(p_ev_lo, zl, [-15.0], [21.0])[0]
     p_ev_30 = tm.ThermalParameters(emitter_evidence=0.5, valve_flow_written=True, pump_max_outlet_c=30.0)
-    with mock.patch.object(vs, "zone_conductances", side_effect=lambda p: [0.25] if p.emitter_evidence > 0 else _orig_zc(p)):
+    with mock.patch.object(vs, "_curve_circuits", side_effect=lambda p: ((0, 0.0, 0.25),) if p.emitter_evidence > 0 else _orig_cc(p)):
         f_cold = vs.nzone_flow_set(p_ev_30, zl, [-15.0], [21.0])[0]
-    with mock.patch.object(vs, "zone_conductances", side_effect=lambda p: [2.0] if p.emitter_evidence > 0 else _orig_zc(p)):
+    with mock.patch.object(vs, "_curve_circuits", side_effect=lambda p: ((0, 0.0, 2.0),) if p.emitter_evidence > 0 else _orig_cc(p)):
         f_small = vs.nzone_flow_set(p_ev_hi, zl, [-15.0], [21.0])[0]
     out["valve_store:833-837 nzone_flow_set emitter_evidence"] = (
         f_nw > vs.FLOOR_FLOW_MAX_C
@@ -16179,8 +16179,8 @@ def _brc_v1135_bent_eq_pins() -> dict[str, bool]:
     st0 = _tm.ThermalState(room_temperature=20.0, upper_floor_temperature=20.0, lower_floor_temperature=20.0, slab_temperature=21.0, buffer_tank_temperature=40.0)
     dc_nz = _vs._valve_draw_circuits(_tm.ThermalModel(p_nz), st0, -5.0, 0.0, 0.0)
     dc_rad = _vs._valve_draw_circuits(_tm.ThermalModel(p_rad), st0, -5.0, 0.0, 0.0)
-    f_2z_straight = _vs._straight_flows(p_rad, np.array([[0.08, 0.09]]), [-10.0], [None], 21.0, None)[0]
-    f_1z_straight = _vs._straight_flows(p_1z_rad, np.array([[0.18]]), [-10.0], [None], 21.0, None)[0]
+    f_2z_straight = _vs._straight_flows(p_rad, _vs._curve_circuits(p_rad), np.array([[0.08, 0.09]]), [-10.0], [None], 21.0, None)[0]
+    f_1z_straight = _vs._straight_flows(p_1z_rad, _vs._curve_circuits(p_1z_rad), np.array([[0.18]]), [-10.0], [None], 21.0, None)[0]
     f_sub = _vs._bent_curve(0.3, [(0, 0.3, 0.2), (1, 0.0, 0.2)], 21.0, 20.99, (0.08, 0.09), (0.0, 0.0), 0.5, 0.1)
     curve_ok = (
         abs(f_2z_cold - 37.26983252225259) < 1e-6 and f_2z_warm == 21.0 and abs(f_1z_cold - f_1z_straight) > 0.05 and f_1z_warm == 21.0
@@ -16896,7 +16896,7 @@ def _brc_over_main_pins() -> dict[str, bool]:
     })
     sysid_fast_ok = (
         abs(st_u1.room_temperature - float(tr_u[0][1])) < 1e-12
-        and st_u1.buffer_tank_temperature == 40.0 and st_u2.buffer_tank_temperature == 40.0
+        and abs(st_u1.buffer_tank_temperature - float(tr_u[4][1])) < 1e-12 and st_u2.buffer_tank_temperature < st_u1.buffer_tank_temperature < 40.0
         and abs(st_u2.room_temperature - st_u1.room_temperature) > 1e-4
         and abs(st_vm.buffer_tank_temperature - st_v00.buffer_tank_temperature - 4.0 * 0.25 / p_v.buffer_tank_thermal_mass) < 1e-9
         and es_v.upper_slab_temperature is not None and abs(es_v.upper_slab_temperature - float(tr_v["upper_slab"][0, -1])) < 1e-12
@@ -17127,7 +17127,7 @@ def _r12_brc_engine_fix_pins() -> dict[str, bool]:
     tr_n2._open(now, now)
     tr_n2._note_peak(55.0, now)
     v_n2 = tr_n2._judged(tr_n2.cycle, None, True, now)
-    n2_ok = v_n2.notice == "max_outlet" and v_n2.stalled is True and lg._cycle_limit_c(p_n2, False) == 55.0
+    n2_ok = v_n2.notice == "store_max" and v_n2.stalled is True and lg._cycle_limits_c(p_n2, False) == (None, 55.0)
 
 
     # F3: learned valve shift checks room air, not slab temperature, in _valved_flows

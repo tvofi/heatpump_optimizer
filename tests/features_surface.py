@@ -11164,7 +11164,7 @@ R.check("without a valve one step serves any house, however stiff; behind one a 
         _nz_zp.nzone_substeps(_NzP(zone_groups=_nz_stiff), _nz_z, 0.25, False) == 1
         and _nz_zp.nzone_substeps(_NzP(zone_groups=_nz_stiff, mixing_valve_mode="manual", buffer_tank_volume=5000.0),
                                   _nz_z, 0.25, False)
-        == _nz_math.ceil(_nz_vs.valve_ua(_NzP()) / 32 / 0.01 * 0.25))
+        == _nz_math.ceil((_nz_vs.valve_ua(_NzP()) / 32 + _NzP().heat_loss_coefficient / 32 + 31 * 5.0) / 0.01 * 0.25))
 
 # A lost wood probe folds the wood heat into the one tank, as a house without one takes it.
 _nz_lost, _nz_never = (

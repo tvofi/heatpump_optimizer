@@ -203,7 +203,7 @@ def judge(
     capped = _limit_cause(outlet_limit_c, store_max_c, threshold, cause)
     if capped is not None:
         limit_notice, limit_c = capped
-        setting = "buffer_max_temperature" if limit_notice == "store_max" else "heat_pump_max_outlet_temp"
+        setting = {"store_max": "buffer_max_temperature", "max_outlet": "heat_pump_max_outlet_temp"}[limit_notice]
         return made._replace(notice=limit_notice, stalled=True, log=(
             "DHW anti-legionella cycle reached only %.1f °C against a "
             "%.0f °C target with %s set to %g °C; "

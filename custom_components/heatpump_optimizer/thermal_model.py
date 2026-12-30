@@ -1229,19 +1229,16 @@ def store_as_two_tanks(config: Mapping[str, Any]) -> dict[str, Any]:
     volume, share = old.buffer_tank_volume + old.combi_potable_volume_l, const.COMBI_UPPER_SHARE
     kind = out.get(const.CONF_DHW_COMBI_TANK_TYPE, const.DEFAULT_DHW_COMBI_TANK_TYPE)
     if kind == const.COMBI_STORE_TANK_IN_TANK:
-        out.pop(const.CONF_DHW_COMBI_TANK_TYPE, None)
+        out.pop(const.CONF_DHW_COMBI_TANK_TYPE, const.DEFAULT_DHW_COMBI_TANK_TYPE)
     out.setdefault(const.CONF_COMBI_DHW_EFFECTIVENESS, const.DEFAULT_COMBI_DHW_EFFECTIVENESS)  # what an unset one meant
     # Owner ruling 2026-12-26 (Option 1B): unasked combi stores are planned as layered (share 0) until the owner answers the repair notice.
     out.update(
         combi_store=const.COMBI_STORE_TANK_IN_TANK if kind == const.COMBI_STORE_TANK_IN_TANK else const.COMBI_STORE_UNASKED,
-        dhw_tank_volume=share * volume,
-        buffer_tank_volume=(1.0 - share) * volume,
+        dhw_tank_volume=share * volume, buffer_tank_volume=(1.0 - share) * volume,
         buffer_cooling_rate=out.get("buffer_cooling_rate") or default_buffer_cooling_rate(volume),
     )
     out["dhw_cooling_rate"] = out["buffer_cooling_rate"]
     return out
-
-
 
 
 def dhw_enabled_from_config(config: Mapping[str, Any]) -> bool:
@@ -1255,10 +1252,7 @@ def dhw_enabled_from_config(config: Mapping[str, Any]) -> bool:
     """
     if const.CONF_DHW_ENABLED in config:
         return bool(config[const.CONF_DHW_ENABLED])
-    return any(
-        config.get(key) is not None
-        for key in (const.CONF_DHW_TANK_VOLUME, const.CONF_DHW_TEMP_ENTITY, const.CONF_DHW_WINDOWS)
-    )
+    return any(config.get(k) is not None for k in (const.CONF_DHW_TANK_VOLUME, const.CONF_DHW_TEMP_ENTITY, const.CONF_DHW_WINDOWS))
 
 
 def dhw_windows_save_updates(saved: Mapping[str, Any], current: Mapping[str, Any], *, explicit: bool = False) -> dict[str, Any]:
@@ -3524,18 +3518,10 @@ class ThermalModel:
         return house_tracks(p, initial_state, run, weather.second_source is not None)
 
     def simulate_trajectory_with_dhw(
-        self,
-        initial_state: ThermalState,
-        space_power_schedule: np.ndarray,
-        dhw_power_schedule: np.ndarray,
-        weather: WeatherSeries,
-        *,
-        step_hours: np.ndarray | None = None,
-        dt_hours: float = 0.25,
-        dhw_draw_rates: np.ndarray | None = None,
-        valve_targets: np.ndarray | None = None,
-        coil_wood_read: np.ndarray | None = None,
-        trail: WalkTrail | None = None,
+        self, initial_state: ThermalState, space_power_schedule: np.ndarray, dhw_power_schedule: np.ndarray,
+        weather: WeatherSeries, *, step_hours: np.ndarray | None = None, dt_hours: float = 0.25,
+        dhw_draw_rates: np.ndarray | None = None, valve_targets: np.ndarray | None = None,
+        coil_wood_read: np.ndarray | None = None, trail: WalkTrail | None = None,
         end_state: list[ThermalState] | None = None,
     ) -> DhwTracks:
         """Simulate full trajectory with coordinated space + DHW heating.
@@ -3559,7 +3545,6 @@ class ThermalModel:
         (outdoor_temps, wind_speeds, precipitation, solar_radiation,
          humidity, external_heat_kw, _, room_kw, _, dhw_alone, _, _) = astuple(weather)
         n_steps = len(space_power_schedule)
-
         wind_speeds, precipitation, solar_radiation = weather_or_calm(n_steps, wind_speeds, precipitation, solar_radiation)
         # The caller's step clock, never start + i * dt across a DST day (P7, #3786).
         hours = dhw_clock_hours(n_steps, dt_hours, step_hours)
@@ -3567,11 +3552,11 @@ class ThermalModel:
             dhw_draw_rates = self.dhw_draw_rates(hours)
 
         store, limits = self.params.dhw_store, direct_limits(self.params, dt_hours)
-        room_temps = np.full(n_steps + 1, initial_state.room_temperature, dtype=float)
-        slab_temps = np.full(n_steps + 1, initial_state.slab_temperature, dtype=float)
-        upper_temps = np.full(n_steps + 1, initial_state.upper_floor_temperature, dtype=float)
-        lower_temps = np.full(n_steps + 1, initial_state.lower_floor_temperature, dtype=float)
-        buffer_temps = np.full(n_steps + 1, initial_state.buffer_tank_temperature, dtype=float)
+        room_temps, slab_temps, upper_temps, lower_temps, buffer_temps = (
+            np.full(n_steps + 1, v, dtype=float) for v in (
+                initial_state.room_temperature, initial_state.slab_temperature,
+                initial_state.upper_floor_temperature, initial_state.lower_floor_temperature,
+                initial_state.buffer_tank_temperature))
         wood_temps = None if initial_state.wood_tank_temperature is None else np.full(n_steps + 1, initial_state.wood_tank_temperature, dtype=float)
         _has_upper_slab = self.params.two_floors and floor_slabs(self.params)[0] is not None
         _u_init = initial_state.room_temperature + 1.0 if initial_state.upper_slab_temperature is None else initial_state.upper_slab_temperature
@@ -3653,16 +3638,9 @@ class ThermalModel:
             end_state.append(state)
         return DhwTracks(
             room_temps, slab_temps, upper_temps, lower_temps, dhw_temps, buffer_temps, wood_temps,
-            source_track(weather.second_source, source_kw), upper_slab,
-        )
+            source_track(weather.second_source, source_kw), upper_slab)
 
-    def apply_dhw_coil(
-        self,
-        state: ThermalState,
-        draw_kw: float,
-        dhw_temp: float,
-        dt_hours: float,
-    ) -> float:
+    def apply_dhw_coil(self, state: ThermalState, draw_kw: float, dhw_temp: float, dt_hours: float) -> float:
         """Run one step of the wood-tank refill coil; return the reduced draw.
 
         The caller has checked ``dhw_coil_active``; a state with no wood
@@ -3682,25 +3660,19 @@ class ThermalModel:
         wood = state.wood_tank_temperature
         if wood is None:
             return draw_kw
-        p = self.params
-        inlet = p.dhw_inlet_reference
-        draw_kw, q_coil = dhw_coil_draw_reduction(
-            draw_kw, wood, p.dhw_setpoint, inlet_temp=inlet,
-        )
+        p, inlet = self.params, self.params.dhw_inlet_reference
+        draw_kw, q_coil = dhw_coil_draw_reduction(draw_kw, wood, p.dhw_setpoint, inlet_temp=inlet)
         if q_coil > 0.0:
             # The capacity is the raw one, not a floor: this decrement and
             # the space step before it are one iteration of one store's
             # dynamics, and the step already divides by
             # `p.wood_tank_thermal_mass` unguarded (D2-01).
             state.wood_tank_temperature, excess = dhw_coil_debit(
-                wood, inlet, p.wood_tank_thermal_mass, q_coil, dhw_draw_scale(dhw_temp, inlet), dt_hours,
-            )
+                wood, inlet, p.wood_tank_thermal_mass, q_coil, dhw_draw_scale(dhw_temp, inlet), dt_hours)
             draw_kw += excess
         return draw_kw
 
-    def update_slab_from_return_temp(
-        self, state: ThermalState, return_temp: float | None
-    ) -> ThermalState:
+    def update_slab_from_return_temp(self, state: ThermalState, return_temp: float | None) -> ThermalState:
         """Update the read slab's temperature (``emitters.read_fields``) from the actual floor return sensor.
 
         The return temperature of the floor heating circuit is a good proxy
@@ -3711,11 +3683,7 @@ class ThermalModel:
         """
         if return_temp is None:
             return state
-
-        estimated_slab = return_temp + 1.0
-
-        merged_slab = 0.7 * estimated_slab + 0.3 * state.slab_temperature
-
+        merged_slab = 0.7 * (return_temp + 1.0) + 0.3 * state.slab_temperature
         for field_name in read_fields(self.params):
             if field_name == "slab_temperature":
                 state.slab_temperature = merged_slab
