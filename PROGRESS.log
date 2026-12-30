@@ -2,3 +2,5 @@
 1798628800 HB alive
 1798629159 HB BLAS harness done, card harness run
 1798629191 HB waits for done-card-run1
+1798629389 HB waits for done-card-mut1
+1798629390 HB waits for done-card-mut2
