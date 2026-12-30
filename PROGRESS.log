@@ -2,3 +2,4 @@
 1798659033 HB alive
 1798659044 HB waits for done-brc-fetch
 1798659215 CKPT started mutation_table shard 4/6 on d3371c25 (base a5b49561) snapshot 9adca39c38bb
+1798659222 HB waits for done-brc-run
