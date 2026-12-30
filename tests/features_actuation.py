@@ -8634,14 +8634,25 @@ for _al_is in (True, False):
 R.check("a combi tank with no hot-water probe is judged on its buffer probe; null control: another plant's buffer is no tank reading",
         _al_combi == [(0.0, False), (2.0, True)], f"{_al_combi}")
 _al_combi_rl = []
-for _al_rl in (False, True):
-    _al_c, _al_r = _al_dhw(tank=None, mode=_BOTH_AL, buffer_tank_temp_entity="sensor.al_buffer")
+for _al_one, _al_rl, _al_has_top in (
+    (True, False, False),   # uniform / tank_in_tank, buffer only -> sole probe stands for store
+    (True, True, False),    # layered, buffer only -> sole probe stands for store
+    (True, False, True),    # uniform / tank_in_tank, both probes, top unavailable -> lower probe refused
+    (True, True, True),     # layered, both probes, top unavailable (null control) -> falls back to lower
+    (False, True, False),   # separate, buffer only (null control) -> buffer is no DHW reading
+):
+    _al_extra = {"buffer_tank_temp_entity": "sensor.al_buffer"}
+    if _al_has_top:
+        _al_extra["dhw_temp_entity"] = _AL_TANK
+    _al_c, _al_r = _al_dhw(tank=None, mode=_BOTH_AL, **_al_extra)
+    if _al_has_top:
+        _al_c.hass.states.set(_AL_TANK, FakeState("unavailable"))
     _al_c.hass.states.set("sensor.al_buffer", FakeState("45.0", unit="°C"))
-    _al_c._thermal_params.one_store = True
+    _al_c._thermal_params.one_store = _al_one
     _al_c._thermal_params.combi_read_lower_probe = _al_rl
     _al_combi_rl.append((_al_step(_al_c, 1), _al_r.charge))
-R.check("a combi tank with combi_read_lower_probe=False does not fall back to the lower probe in note_charge; null control: True still does",
-        _al_combi_rl == [(2.0, True), (0.0, False)], f"{_al_combi_rl}")
+R.check("a combi store's note_charge asks the probe owner: sole buffer probe is read for every combi kind, lower probe is refused when read_lower=False and a top probe is configured, and separate tanks never cross",
+        _al_combi_rl == [(0.0, False), (0.0, False), (2.0, True), (0.0, False), (2.0, True)], f"{_al_combi_rl}")
 
 
 _al_lc, _al_lr = _al_dhw(tank=45.0, dhw=(0.0, 0.5, 0.5, 0.0))

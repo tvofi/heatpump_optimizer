@@ -152,24 +152,17 @@ def _worst_substep_rate(p: ThermalParameters, zones: ZoneArrays, two_tank: bool)
             flow_kw_k = (coupling_phi(p, c_buf, c_w) * p.max_electrical_power * p.cop_nominal_floored
                          / coupling_spread_k(p.charge_offset_space_k))
             tanks += flow_kw_k * (1.0 / c_buf + 1.0 / c_w)
-    # A node the water heats also loses heat by its own exact step, so the draw may take less of it.
-    drawn, beside = np.array(zone_conductances(p)), np.array(p.zone_heat_losses) + zones.conductance.sum(axis=1)
-    own = np.where(zones.is_slab, zones.k_slab, beside)
-    worst = max(tanks, float(np.where(drawn > 0.0, (drawn + own) / zones.c_node, 0.0).max()))
-    if p.nzone_active:
-        return worst
-    house = house_emitters(p)
-    rows = [(ua + out) / mass for (ua, mass), out, slab in zip(house.air, beside, zones.k_slab) if ua > slab]
-    return float(max(worst, house.stiffness, *rows))
+    worst = max(tanks, float((np.array(zone_conductances(p)) / zones.c_node).max()))
+    return worst if p.nzone_active else max(worst, house_emitters(p).stiffness)
 
 
 def nzone_substeps(p: ThermalParameters, zones: ZoneArrays, dt_hours: float, two_tank: bool) -> int:
     """Sub-steps that keep the explicit draw through a valve monotone, 1 without one.
 
-    Each circuit's conductance plus what its node loses to its neighbours, over the mass
-    it heats, and all circuits over each tank they draw from, times the sub-step stay within
-    ``EULER_MONOTONE_MAX_RATIO``. Joined tanks add the rate at which the pump's flow evens
-    them out, at its nominal heat. An air or a slab no water heats adds nothing: its step is exact.
+    Each circuit's conductance over the mass it heats, and all of them over each
+    tank they draw from, times the sub-step stay within ``EULER_MONOTONE_MAX_RATIO``. Joined
+    tanks add the rate at which the pump's flow evens them out, at its nominal
+    heat. The air and the slabs add nothing: their step is exact.
     """
     if not mixing_valve.is_throttling(p.mixing_valve_mode):
         return 1
