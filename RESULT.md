@@ -25,4 +25,4 @@ GOLDEN_MODE=drift GOLDEN_REF="$PINNED" node tests/card_drift.mjs "$PINNED" rc=1 
     | FAIL: plan payload /tmp/plandata-456ec4289a59.json not found -- run tests/plan_view.py first
 NOTE the plan names no closures, no coverage, no stress, no mutation: ask another record or GitHub for these
 REASON: GOLDEN_MODE=drift GOLDEN_REF="$PINNED" node tests/card_drift.mjs "$PINNED" rc=1: FAIL: plan payload /tmp/plandata-456ec4289a59.json not found -- run tests/plan_view.py first
-VERDICT: INCOMPLETE
+VERDICT: FAIL
