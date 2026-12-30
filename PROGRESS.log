@@ -9,3 +9,4 @@
 1798660053 CKPT resolved, second full run on the join started snapshot 65be54579075
 1798660065 HB waits for done-run1-late
 1798660298 HB alive
+1798660343 HB waits for done-run2-join
