@@ -9,3 +9,4 @@
 1798630003 HB waits for done-ciproxy-g2g1-gate2
 1798630086 HB alive
 1798630277 HB waits for done-ciproxy-g2g1-gate2
+1798630456 CKPT DONE ciproxy-g2g1-a5b49561-gate2: VERDICT PART-PASS, 11 of 11 plan scripts rc=0, RESULT.md pushed to ciproxy/ciproxy-g2g1-a5b49561-gate2 snapshot 3eba699c1b5b
