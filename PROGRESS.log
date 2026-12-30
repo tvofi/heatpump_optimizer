@@ -1,2 +1,3 @@
 1798644440 INIT r12-ciproxy-safety-d7fe903f-features
 1798644628 CKPT setup done: head d7fe903f checked out, plan.txt written snapshot b0ab7bd1d508
+1798644641 CKPT whole.py run started detached (plan: tests/features.py) snapshot 4a3947e953a1
