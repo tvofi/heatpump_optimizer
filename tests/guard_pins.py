@@ -16601,14 +16601,14 @@ def _r12_frenck_worker_env_pins() -> dict[str, bool]:
         and tests_dir not in parts_unset
         and hastub_dir not in parts_unset
     )
-    fake_pp = os.pathsep.join(["/tmp/fake_tests", "/tmp/fake_tests/hastub"])
+    fake_pp = os.pathsep.join(["/fake_tests", "/fake_tests/hastub"])
     with mock.patch.dict(os.environ, {**clean_env, "PYTHONPATH": fake_pp}, clear=True):
         parts_set = cm._worker_env()["PYTHONPATH"].split(os.pathsep)
     preserves_ok = (
         str(here.parent) in parts_set
         and str(here.parent.parent) in parts_set
-        and "/tmp/fake_tests" in parts_set
-        and "/tmp/fake_tests/hastub" in parts_set
+        and "/fake_tests" in parts_set
+        and "/fake_tests/hastub" in parts_set
     )
     return {
         "hacs-14201 _worker_env omits <config>/tests when PYTHONPATH unset": no_tests_ok,
