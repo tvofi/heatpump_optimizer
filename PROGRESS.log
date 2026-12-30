@@ -21,3 +21,4 @@
 1798636275 HB waits for done-whole
 1798636396 HB alive
 1798636411 CKPT DONE: ciproxy-brc-820242c6-cl VERDICT: PASS, RESULT.md on ciproxy/ciproxy-brc-820242c6-cl (08b928d7). derive_closures rc=0, closure-check rc=0. No rc other than 0. snapshot 5242773550c6
+1798636416 DONE finished
