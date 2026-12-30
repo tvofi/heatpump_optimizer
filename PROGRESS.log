@@ -5,3 +5,4 @@
 1798632628 HB waits for done-ciproxy-brc-820242c6-features-plan
 1798632833 CKPT whole.py run ended VERDICT: FAIL with no reason line; direct run: tests/features_plan.py:3311 AttributeError _sa_om._at_exo (symbol absent from heatpump_optimizer at 820242c6); no result ref pushed snapshot f24a04cc6376
 1798632838 DONE FAIL at 820242c6: features_plan.py references missing optimizer._at_exo; no RESULT published
+1798632847 DONE finished
