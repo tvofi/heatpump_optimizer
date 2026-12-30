@@ -373,6 +373,21 @@ class FabricInterval(NamedTuple):
     replayed: ThermalState | None = None
 
 
+def _emitter_pump_state(
+    model: ThermalModel, heat_out: float | None, outdoor_c: float,
+    measured: float | None, tank_c: float | None, pump_running: bool | None,
+) -> tuple[bool, float | None]:
+    """Confirmed pump state and heat for emitter learning: heat meter, power meter, or running signal only."""
+    heat_kw = pump_heat_now_kw(model, heat_out, outdoor_c, measured, tank_c)
+    if heat_out is not None:
+        return heat_out > 0.05, heat_kw
+    if measured is not None:
+        return measured > 0.05, heat_kw
+    if pump_running is False:
+        return False, 0.0
+    return bool(pump_running), None
+
+
 class ThermalLearning:
     """The house, buffer, COP, aperture, gains, capacity, curve and flow learners."""
 
@@ -400,9 +415,9 @@ class ThermalLearning:
         self.vent_cusum = Cusum(threshold=VENT_CUSUM_THRESHOLD_C, drift=VENT_CUSUM_DRIFT_C, side=-1,
                                 clip=VENT_CUSUM_CLIP_C, reference_hours=VENT_CUSUM_REFERENCE_HOURS)
         self.cop_health_cusum = Cusum(threshold=COP_HEALTH_THRESHOLD, drift=COP_HEALTH_DRIFT, side=1)
-        self.cop_samples: int = 0
-        self.measured_cop = MeasuredCop()
+        self.cop_samples, self.measured_cop = 0, MeasuredCop()
         self.valve_shift = valve_store.ValveCurveShift()
+        self._pump_running: bool | None = None
         self._inert_folds()
         self._apply_cop_scale(config.cop_scale)
 
@@ -451,6 +466,7 @@ class ThermalLearning:
 
     def observe_water(self, reader: Any, config: Any, running: bool | None, cooling: bool) -> None:
         """This cycle's supply temperature, heat output and COP reading, every cycle, the unreadable one too (#1067)."""
+        self._pump_running = running
         flow_meter.observe_water(self.flow_bias, reader, config, running, self._ports.signals(), self._meter, self._ports.measured_power(), cooling)
 
     def observe_groups(self, state: ThermalState, temps: Sequence[float | None], readings: Sequence[RoomReading]) -> None:
@@ -611,9 +627,9 @@ class ThermalLearning:
         slabs_c = await self._propagated_slab(prior, prior_at, interval, slab_unsensed)
         return zone_learning.carry(self._ports.params(), self._last_house_sample, slabs_c)
 
-    def observe_valve_shift(self, reader: Any, model: Any, state: ThermalState, now_h: float) -> float:
+    def observe_valve_shift(self, reader: Any, model: Any, state: ThermalState, now_h: float, *, loop_still: bool = False) -> float:
         """Update the in-memory valve curve shift (Part 4) and return the active offset, K."""
-        return valve_store.observe_valve_shift(self.valve_shift, reader, model, state, now_h)
+        return valve_store.observe_valve_shift(self.valve_shift, reader, model, state, now_h, loop_still=loop_still)
 
     def emitter_diagnostics(self) -> dict[str, Any]:
         """Diagnostics view for the per-zone emitter learner."""
@@ -624,9 +640,8 @@ class ThermalLearning:
         await self.store.async_wait_for_read()
         params, state, cfg = self._ports.params(), self._ports.state(), self._ports.config()
         split, measured = self._ports.commanded_split(), self._ports.measured_power()
-        pump_on = (measured > 0.05) if measured is not None else (self._ports.commanded_power() > 0.05)
         tank_c = reader.read(CONF_BUFFER_TANK_TEMP_ENTITY).ok_value
-        heat_kw = pump_heat_now_kw(self._ports.model(), self.flow_bias.heat_output_kw, state.outdoor_temperature, measured, tank_c)
+        pump_on, heat_kw = _emitter_pump_state(self._ports.model(), self.flow_bias.heat_output_kw, state.outdoor_temperature, measured, tank_c, self._pump_running)
         room_frozen = self._ports.frozen(
             CONF_INDOOR_TEMP_ENTITY, CONF_OUTDOOR_TEMP_ENTITY, sample=learning_freeze.Sample.SPACE_HEAT,
             since=since, evidence=self.space_evidence(split, room_heat=learning_freeze.ROOM_HEAT_ACCOUNTED),

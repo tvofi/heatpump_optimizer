@@ -225,6 +225,12 @@
     "rss_peak_mb": 77.9,
     "traced_peak_mb": 0.87
   },
+  "winter/1z/space/valve-hybrid": {
+    "ratio": 124.99,
+    "rss_attrib_mb": 2.6,
+    "rss_peak_mb": 79.0,
+    "traced_peak_mb": 1.74
+  },
   "winter/2z/dhw": {
     "ratio": 52.49,
     "rss_attrib_mb": 7.0,

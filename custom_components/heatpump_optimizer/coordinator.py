@@ -1648,10 +1648,10 @@ async def _await_optimize(
         # says "Resolved" on the first solve it carries again (R10 N-log-flood).
         log_held(hass, f"process_worker_timeout:{entry_id}", True,
                  "%s; keeping the last plan, a fresh worker starts next cycle", err)
-        _raise_update_failed(
-            "process_worker_timeout", f"{err}; the last plan stays in effect", err,
-            minutes=f"{PROCESS_REPLY_TIMEOUT_S / 60:.0f}",
-        )
+        killed = isinstance(err, worker_pipe.ProcessWorkerKilled)
+        _raise_update_failed("process_worker_killed" if killed else "process_worker_timeout",
+                             f"{err}; the last plan stays in effect", err,
+                             **({} if killed else {"minutes": f"{PROCESS_REPLY_TIMEOUT_S / 60:.0f}"}))
     except ProcessWorkerUnavailable as err:
         if solve_gate.worker_stopping(hass):
             raise  # the stop killed the worker: no notice, no in-process rerun
@@ -4407,15 +4407,15 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
 
         # The defrost derate's humidity bucket is resolved from this, so it has
         # to be current before anything calls compute_cop.
+        circulation.observe_flow(self, self.hass, ctx._config, _ctx_of(self)._thermal_params)
         _publish_params(self, ambient_humidity=self._current_humidity(), still_fans=emitters.still_fans(reader, _ctx_of(self)._thermal_params),
-                        valve_curve_shift_k=self._learned.observe_valve_shift(reader, self._thermal_model, _ctx_of(self)._current_state, dt_util.now().timestamp() / 3600.0))
+                        valve_curve_shift_k=self._learned.observe_valve_shift(reader, self._thermal_model, _ctx_of(self)._current_state, dt_util.now().timestamp() / 3600.0, loop_still=circulation.flow_of(self) is not None))
 
         # External heat runs before health/arm so its slots join both (#4494).
         self._update_external_heat_detection(reader)
         # Complete the health snapshot before any learner consults it.
         self._input_health = reader.health
         self._input_returns.arm(reader.health)
-        circulation.observe_flow(self, self.hass, ctx._config, _ctx_of(self)._thermal_params)
         self._learner_freezes = FreezeRecord()
 
         # #2 (gated): the curve learner's daily comfort evidence. Moved here,

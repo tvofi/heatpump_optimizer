@@ -14425,7 +14425,7 @@ R.check(
 R.check(
     "a modelled wood tank is claimed as its own store",
     "modelled as its own store" in _flow_text
-    and "modelled as heat into the heat-pump tank" not in _flow_text
+    and "modelled as wood heat into the buffer (with a valve) or the heating circuits (without one)" not in _flow_text
     and "Heat pump tank: 750 L" in _flow_text,
     "issue #40: with the two-tank model active the summary stops "
     "apologizing for an abstraction it no longer uses",
@@ -14435,10 +14435,10 @@ _folded = _topo.render_text_summary(
 )
 R.check(
     "the wood abstraction is admitted in prose where it still runs",
-    "modelled as wood heat into the buffer (with a valve) or slab (without one)" in _folded
+    "modelled as wood heat into the buffer (with a valve) or the heating circuits (without one)" in _folded
     and "Buffer tank: 750 L" in _folded,
     "issue #40: a flue switch without a probe still folds wood heat into "
-    "the buffer (with a valve) or slab (without one), and the summary must keep saying so",
+    "the buffer (with a valve) or the heating circuits (without one), and the summary must keep saying so",
 )
 
 
@@ -42543,7 +42543,7 @@ _ET_KEYS = {
     # #1546: the coordinator's UpdateFailed raises, through _raise_update_failed.
     "process_worker_unusable": {"cycles"},
     # The worker read deadline (a silent worker is reaped, not waited on).
-    "process_worker_timeout": {"minutes"},
+    "process_worker_timeout": {"minutes"}, "process_worker_killed": set(),
     "update_failed": {"error"},
     "tibber_fetch_failed": {"error"}, "tibber_fetch_failed_http_status": {"status"}, **{f"tibber_fetch_failed_{k}": set() for k in ("no_token", "no_prices", "no_homes", "network", "entity_empty", "entity_no_series")},  # #3798
     # D10-s1-03: the refused token, through _raise_auth_failed.
@@ -42986,7 +42986,7 @@ _ET_NOT_DRIVEN_HERE = set((
     # assistant.py, boost_duration.py, debug_collect.py, worker_deadlines.py, features_plan.py
     "assistant_entry_id_required assistant_brief_failed assistant_bad_format assistant_too_many assistant_one_source "
     "assistant_ai_task_unavailable assistant_ai_task_failed block_length_needs_all boost_all_needs_block "
-    "boost_invalid_duration boost_no_hot_water debug_collect_inactive process_worker_timeout "
+    "boost_invalid_duration boost_no_hot_water debug_collect_inactive process_worker_timeout process_worker_killed "
     "tibber_fetch_failed_network tibber_fetch_failed_no_homes "
     # features_surface.py, config_flow_steps.py
     "apply_topology_exchanger_tank apply_topology_plumbing_layout quiet_windows_overlap_silent "

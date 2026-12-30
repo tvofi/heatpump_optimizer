@@ -142,8 +142,8 @@ _SV: dict[str, str] = {
     "(refilled through a coil in the wood tank)":
         "(fylls på via en slinga i vedtanken)",
     "modelled as its own store": "modelleras som ett eget lager",
-    "(modelled as heat into the heat-pump tank)":
-        "(modelleras som värme in i värmepumpstanken)",
+    "(modelled as wood heat into the buffer (with a valve) or the heating circuits (without one))":
+        "(modelleras som vedvärme in i bufferten (med ventil) eller värmekretsarna (utan))",
     "No mixing valve": "Ingen blandningsventil",
     "One tank behind a valve": "En tank bakom en ventil",
     "Two tanks, one 4-way valve": "Två tankar, en 4-vägsventil",
@@ -301,8 +301,8 @@ _DE: dict[str, str] = {
         "(wird über eine Rohrwendel im Holzspeicher nachgeladen)",
     "modelled as its own store":
         "als eigener Speicher modelliert",
-    "(modelled as heat into the heat-pump tank)":
-        "(als Wärme in den Wärmepumpenspeicher modelliert)",
+    "(modelled as wood heat into the buffer (with a valve) or the heating circuits (without one))":
+        "(modelliert als Holzwärme in den Puffer (mit Ventil) oder die Heizkreise (ohne))",
     "No mixing valve":
         "Kein Mischventil",
     "One tank behind a valve":
@@ -405,7 +405,8 @@ _FI: dict[str, str] = {
     "none (delivery is not throttled)": "ei mitään (luovutusta ei kuristeta)",
     "(refilled through a coil in the wood tank)": "(täyttyy puukattilan varaajan kierukan kautta)",
     "modelled as its own store": "mallinnetaan omana varastonaan",
-    "(modelled as heat into the heat-pump tank)": "(mallinnetaan lämpönä lämpöpumpun varaajaan)",
+    "(modelled as wood heat into the buffer (with a valve) or the heating circuits (without one))":
+        "(mallinnetaan puulämpönä puskuriin (venttiilillä) tai lämmityspiireihin (ilman))",
     "No mixing valve": "Ei sekoitusventtiiliä",
     "One tank behind a valve": "Yksi varaaja venttiilin takana",
     "Two tanks, one 4-way valve": "Kaksi varaajaa, yksi 4-tieventtiili",
@@ -502,7 +503,8 @@ _NB: dict[str, str] = {
     "none (delivery is not throttled)": "ingen (leveransen strupes ikke)",
     "(refilled through a coil in the wood tank)": "(fylles på via en spiral i vedkjeltanken)",
     "modelled as its own store": "modelleres som et eget lager",
-    "(modelled as heat into the heat-pump tank)": "(modelleres som varme inn i varmepumpetanken)",
+    "(modelled as wood heat into the buffer (with a valve) or the heating circuits (without one))":
+        "(modellert som vedvarme inn i bufferen (med ventil) eller varmekretsene (uten))",
     "No mixing valve": "Ingen shuntventil",
     "One tank behind a valve": "Én tank bak en ventil",
     "Two tanks, one 4-way valve": "To tanker, én 4-veisventil",
@@ -600,7 +602,8 @@ _DA: dict[str, str] = {
     "none (delivery is not throttled)": "ingen (leveringen drosles ikke)",
     "(refilled through a coil in the wood tank)": "(genopfyldes via en spiral i brændekedeltanken)",
     "modelled as its own store": "modelleres som et eget lager",
-    "(modelled as heat into the heat-pump tank)": "(modelleres som varme ind i varmepumpetanken)",
+    "(modelled as wood heat into the buffer (with a valve) or the heating circuits (without one))":
+        "(modelleret som brændevarme ind i bufferen (med ventil) eller varmekredsene (uden))",
     "No mixing valve": "Ingen blandeventil",
     "One tank behind a valve": "Én tank bag en ventil",
     "Two tanks, one 4-way valve": "To tanke, én 4-vejsventil",
@@ -1284,7 +1287,7 @@ def render_text_summary(setup: dict[str, Any], undrawn: Iterable[tuple[str, str 
             + (f", {t('modelled as its own store')}" if two_tank else "")
         ]
         if not two_tank:
-            wood.append("  " + t("(modelled as wood heat into the buffer (with a valve) or slab (without one))"))
+            wood.append("  " + t("(modelled as wood heat into the buffer (with a valve) or the heating circuits (without one))"))
         # The valve-outlet probe's slot lives on the wood tank here (or on
         # the 4-way valve in the two-tank layout, rendered above) — there is
         # no separate wood-valve section since v4.0.0.

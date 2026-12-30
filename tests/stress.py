@@ -87,6 +87,7 @@ from scipy.optimize import minimize
 
 from profiles import DT, house, prices, weather
 from heatpump_optimizer import optimizer as optimizer_module
+from heatpump_optimizer.valve_store import SecondSource
 from heatpump_optimizer.thermal_model import WeatherSeries
 from heatpump_optimizer import pv as pv_model
 
@@ -1143,6 +1144,7 @@ def build_case(
     config: dict | None = None,
     power_cap_kw: float | None = None,
     pin_off_steps: tuple[int, ...] | None = None,
+    hybrid_cost: float | None = None,
 ):
     """One fully specified run of the optimizer.
 
@@ -1235,6 +1237,10 @@ def build_case(
         space_pins = np.full(n, float("nan"))
         for _step in pin_off_steps:
             space_pins[int(_step)] = 0.0
+    second_source = source_cost = None
+    if hybrid_cost is not None:
+        second_source = SecondSource(capacity_kw=np.full(n, 12.0), design_spread_k=5.0)
+        source_cost = np.full(n, float(hybrid_cost))
 
     model = ThermalModel(params)
     optimizer = HeatPumpOptimizer(model, opt_cfg)
@@ -1258,6 +1264,8 @@ def build_case(
             pv_surplus=surplus,
             space_pins=space_pins,
             power_caps_extra=caps_extra,
+            second_source=second_source,
+            source_cost=source_cost,
         ))
     solve_cpu_ms = (time.process_time() - _cpu_before) * 1000.0
     solve_thread_ms = (time.thread_time() - _thread_before) * 1000.0
@@ -1293,6 +1301,8 @@ def build_case(
         "n": n,
         "power_caps_extra": caps_extra,
         "space_pins": space_pins,
+        "second_source": second_source,
+        "source_cost": source_cost,
     }
 
 
@@ -2925,6 +2935,8 @@ for combo in specs:
                 pv_surplus=run["surplus"],
                 space_pins=run["space_pins"],
                 power_caps_extra=run["power_caps_extra"],
+                second_source=run.get("second_source"),
+                source_cost=run.get("source_cost"),
             ))
 
     warm_result, warm_files = production_calls(_run_warm, PACKAGE)
@@ -3878,6 +3890,17 @@ def sweep_combinations() -> list[dict]:
                         **({"wood_tank_temperature": 55.0} if extra is _wood else {})},
                  label=label)
         )
+    # Hybrid second source behind a mixing valve (#4967 late review): a winter
+    # house whose tank drops under the curve so _step_series_lift runs on the
+    # active path and catches a substep-count or kernel regression.
+    combinations.append(
+        dict(season="winter", two_zone=False, dhw=False,
+             config={"buffer_tank_volume": 500.0, "buffer_max_temperature": 70.0,
+                     "mixing_valve_mode": "manual", "hybrid_source_enabled": True},
+             state={"buffer_tank_temperature": 32.0},
+             hybrid_cost=1.2,
+             label="winter/1z/space/valve-hybrid")
+    )
     return combinations
 
 

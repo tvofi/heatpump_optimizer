@@ -706,7 +706,8 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
         **{f"rows/#/{k}": d._replace(whole=_CYCLE_ROW) for k, d in {
             "t": _AT, "mode": _TEXT, "action_mode": _TEXT, "heat_pump_on": _FLAG,
             **{k: _R for k in ("action_kw", "weather_stale_h", "indoor_temp", "outdoor_temp", "dhw_temp")},
-            **{k: _Z for k in ("solve_wall_ms", "payload_solve_time_ms")},
+            **{k: _Z for k in ("solve_wall_ms", "payload_solve_time_ms", "work_budget", "work_spent")},
+            "work_dropped/*": _COUNT,
             **{k: _COUNT for k in ("solve_failures", "prices_rows")},
             # The accuracy tracker's own sample declarations.
             **{f"accuracy_sample/{k[len('samples/#/'):]}": d
