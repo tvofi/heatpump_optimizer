@@ -8,7 +8,7 @@ tree=6b593a66ddcf76282674b7194561f1929688190c
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_surface.py rc=1 (9 s, logs/000.log)
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_model.py rc=1 (407 s, logs/001.log)
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_dhw.py rc=0 (143 s, logs/002.log)
-GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/config_flow_steps.py: NOT RUN
+GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/config_flow_steps.py rc=1 (87 s, logs/003.log)
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/guard_pins.py: NOT RUN
 
     the last lines:
@@ -101,7 +101,57 @@ GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/guard_pins.py: NOT RUN
     |   ok   settled ledger books the duty split directly on planned, dwell and unplanned intervals
     | 
     | 2 of 1186 FEATURE CHECKS (MODEL SEAM) FAILED
+    FAIL an install from the full initial walk: no untouched page reloads  [reloaded ['building']]
+    ok   a v6.5.1 install upgraded to 6.6.0 (six new keys absent): no untouched page reloads
+    FAIL null control: one changed value on one page reloads exactly that page  [reloaded ['tuning', 'building']]
+    ok   after its zone_group error the same flow finishes
+    FAIL null control: one changed value on one page reloads exactly that page  [reloaded ['tuning', 'building']]
+    ok   after its zone_group error the same flow finishes
+    ok   after its comfort error the same flow finishes
+    ok   after its comfort error the same flow finishes
+    the last lines:
+    | RESULT step_building_extras happy=4/4 error_branches=1/1
+    | RESULT step_thermal happy=8/8 error_branches=1/1
+    | RESULT step_zones happy=6/6 error_branches=0/0
+    | RESULT step_dhw happy=6/6 error_branches=5/5
+    | RESULT step_weather_sensitivity happy=5/5 error_branches=0/0
+    | RESULT step_setup_overview happy=7/7 error_branches=0/0
+    | RESULT step_reauth_confirm happy=3/3 error_branches=2/2
+    | RESULT step_opt_init happy=26/26 error_branches=31/31
+    | RESULT step_opt_advanced happy=2/2 error_branches=0/0
+    | RESULT step_opt_setup_overview happy=12/12 error_branches=0/0
+    | RESULT step_opt_entities happy=57/57 error_branches=10/10
+    | RESULT step_opt_entities_metering happy=54/54 error_branches=12/12
+    | RESULT step_opt_entities_pump happy=43/43 error_branches=0/0
+    | RESULT step_opt_comfort happy=12/12 error_branches=9/9
+    | RESULT step_opt_hot_water happy=27/27 error_branches=11/11
+    | RESULT step_opt_hot_water_tank happy=16/16 error_branches=5/5
+    | RESULT step_opt_hot_water_pumps happy=6/6 error_branches=0/0
+    | RESULT step_opt_building happy=96/96 error_branches=29/29
+    | RESULT step_opt_thermal_model happy=23/23 error_branches=5/5
+    | RESULT step_opt_thermal_model_zones happy=11/11 error_branches=1/1
+    | RESULT step_opt_tuning happy=6/6 error_branches=0/0
+    | RESULT step_opt_heat_curve happy=15/15 error_branches=9/9
+    | RESULT step_opt_building_preset happy=9/9 error_branches=3/3
+    | RESULT step_opt_grid happy=9/9 error_branches=5/5
+    | RESULT step_opt_grid_connection happy=8/8 error_branches=6/6
+    | RESULT step_opt_grid_fees happy=13/13 error_branches=9/9
+    | RESULT step_opt_solar_pv happy=17/17 error_branches=4/4
+    | RESULT step_opt_away happy=12/12 error_branches=0/0
+    | RESULT step_opt_learning happy=3/3 error_branches=0/0
+    | RESULT step_opt_learning_features happy=1/1 error_branches=0/0
+    | RESULT step_opt_modbus_prefill happy=29/29 error_branches=13/13
+    | RESULT step_opt_quick_setup happy=62/62 error_branches=0/0
+    | RESULT options_steps_covered=25/25 pages
+    | RESULT step_reconfigure happy=7/7 error_branches=3/3
+    | RESULT reauth_round_trips=1
+    | RESULT reconfigure_round_trips=1
+    | RESULT options_close_round_trips=1
+    | RESULT duplicate_aborts=1
+    | 
+    | 2 of 1445 checks FAILED
 NOTE the plan names no closures, no coverage, no stress, no mutation: ask another record or GitHub for these
 REASON: GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_surface.py rc=1: AttributeError: 'types.SimpleNamespace' object has no attribute 'combi_heat_stop_c'
 REASON: GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_model.py rc=1: FAIL active combi migrates to unasked planned as layered (share 0), volumes sum to store + potable, idempotent (Option 1B)  [mig=unasked share=0.0 sum=530.0]
+REASON: GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/config_flow_steps.py rc=1: FAIL an install from the full initial walk: no untouched page reloads  [reloaded ['building']]
 VERDICT: INCOMPLETE
