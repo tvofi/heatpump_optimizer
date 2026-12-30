@@ -1,0 +1,72 @@
+Mutants of production code at 897ad68493, each run against the whole tests/features_model.py. Control: rc 0, no FAIL.
+
+M01 valve_store.py: tank_bounded_draw returns the draw unbounded. rc 1, crashed no
+    FAIL dr-nsub: a 10 L buffer metered at 1.2 x modelled reads the note's error -0.1581
+    FAIL dr-nsub: a 10 L buffer metered at 1.5 x modelled reads the note's error -0.3325
+    FAIL dr-nsub: a 35 L buffer metered at 1.2 x modelled reads the note's error -0.1455
+    FAIL dr-nsub: a 35 L buffer metered at 1.5 x modelled reads the note's error -0.3279
+M02 valve_store.py: two_zone_lift floor_c is the warmest heated node. rc 1, crashed no
+    FAIL hybrid source: a hold under the curve lifts to the curve; a zone above the curve gets nothing from the store or the source in either valve law; a 2 l tank's draw is bounded above the colder zone (20 C, not 25 C); a wood readi
+M03 valve_store.py: single valve: source carries all delivery, store none. rc 1, crashed no
+    FAIL hybrid source in the kernel, single- and two-zone: zero capacity is the source off bit for bit; an uncapped source books heat and warms the house; the batch twin matches the scalar walk to the bit, source track included; a 0.
+    FAIL hybrid source, single-zone step: with the tank at return and net power zero the source carries the whole curve delivery; with positive pump power the warmed store shares the load and tank balance holds exactly
+    FAIL hybrid source, D12 rows: a combi store's hot-water flux travels with the source through the scalar step and the batch twin to the bit at one and two sub-steps, single- and two-zone, and takes over source heat; free heat with 
+    FAIL the executed interval is replayed with the source it ran under: modelled source heat raises the space row, a tank under the return (negative store share) the store-charge row, a tank above the curve neither; a source holding 
+    FAIL the replayed interval on each zone layout (one / two on / auto): the source lifts each circuit to its own kernel's curve, so a tank under the return raises both rows, one between return and curve the space row only, one stayi
+    FAIL the replayed interval with a heat meter present or absent, on one zone and two: the step receives the meter's kW as the pump's heat (absent: None, the draw times the COP); with step-averaged tank dynamics more measured pump h
+    FAIL the replayed interval with a house flow meter present or absent, on one zone and two: the step receives the meter's kW and its emitters deliver it, so under the return the source's kWh less what it charged into the store is t
+M04 valve_store.py: valve_two_zone_delivery wood loss to 20.0. rc 1, crashed no
+    FAIL no tank loss coefficient is paired with a literal room: every one reads its tank's room
+    FAIL in an 8 °C room the batch twin still equals the scalar walk's buffer and wood tank, bit for bit
+    FAIL a colder room ends the wood tank colder
+    FAIL the census drives exactly the readers the AST enumerates (no reader undriven, no driver stale)
+    FAIL every reader equals the unset option at 20 °C and moves the physical way in an 8 °C room (or is inert)
+M05 zone_physics.py: _batch_two_zone_direct buffer room 20.0. rc 1, crashed no
+    FAIL in an 8 °C room the batch twin still equals the scalar walk's buffer and wood tank, bit for bit
+    FAIL the census drives exactly the readers the AST enumerates (no reader undriven, no driver stale)
+    FAIL every reader equals the unset option at 20 °C and moves the physical way in an 8 °C room (or is inert)
+    FAIL a live buffer-room probe moves exactly the buffer's readers the number's way; a 20 °C probe is no probe, bit for bit
+    FAIL the probe-following readers are the AST's readers of buffer_room_temp, plus the combi store that is the buffer
+M06 zone_physics.py: _batch_two_zone_direct buffer room = tank_room_temp. rc 1, crashed no
+    FAIL a live buffer-room probe moves exactly the buffer's readers the number's way; a 20 °C probe is no probe, bit for bit
+    FAIL the probe-following readers are the AST's readers of buffer_room_temp, plus the combi store that is the buffer
+M07 valve_store.py: bent curve ignores slab series resistance. rc 1, crashed no
+    FAIL a written flow rises to 45 degC at most, and to the pump's maximum outlet where that is lower; the same valve unwritten is not held
+    FAIL on the bent law the curve's flow holds its target, the hold's tank draws the need, and both steady states stand still, over 60 random houses
+M08 valve_store.py: two-zone free_heat_kw base 0.0. rc 1, crashed no
+    FAIL a direct slab's curve holds the house at its target with the tank at the curve, whatever the radiators' share
+M09 emitters.py: append a new slab_temperature reader to emitters.py. rc 1, crashed no
+    FAIL no function outside the named few reads the one slab a house may not have, or not alone: a reader loops over emitters.slabs
+M10 frost_hold.py: departures() omits FREEZE_FROST. rc 0, crashed no
+    survived
+M11 coordinator.py: _freeze_facts unusable always {}. rc 1, crashed no
+    FAIL the learner folds and saves on the tenth sample; no thermometer in the zone answers False and notes nothing; a frozen input is noted and folds nothing; a sunlit interval or a failed replay folds nothing and leaves the span cl
+    FAIL an unavailable buffer tank in input health refuses emitter admission even when the cycle reader reads a value
+M12 slab_seed.py: above_room_limit always the floor bound. rc 1, crashed no
+    FAIL #4929: a radiator lower floor with derived values uses a 38 C return at a 21 C room and reports nothing wrong
+    FAIL #4929: a two-zone house's derived radiator loop is its lower floor's share, and has no limit either while the pump's heat enters it, one zone's whatever the unused split says
+    FAIL #4929: a radiator-size mass counts whoever entered it
+    FAIL #4929, #4930 through the coordinator: a radiator answer accepts a 38 C return with no notice, a floor answer refuses it and raises one, a hot-water run at 48 C raises none, and radiators answered with the derive switch off re
+M13 slab_seed.py: above_room_limit always inf. rc 1, crashed no
+    FAIL #4929 null: every store that is not a radiator loop's keeps 12 K, and a 38 C return is refused and named
+    FAIL #4929, #4930 through the coordinator: a radiator answer accepts a 38 C return with no notice, a floor answer refuses it and raises one, a hot-water run at 48 C raises none, and radiators answered with the derive switch off re
+M14 slab_seed.py: hot_water_run always False. rc 1, crashed no
+    FAIL #4930: a reading set aside for hot water, a defrost or a stopped pump is not used and neither raises nor clears the notice
+    FAIL #4929, #4930 through the coordinator: a radiator answer accepts a 38 C return with no notice, a floor answer refuses it and raises one, a hot-water run at 48 C raises none, and radiators answered with the derive switch off re
+M15 thermal_learning.py: payload saves ratio 1.0. rc 1, crashed no
+    FAIL a house of two floors that turns to groups starts them at 1.0 and keeps the lower floor's ratio, which comes back with the floors; null control, no groups save no group keys
+    FAIL a two-floor store loads, publishes the ratio it learned to the model, and saves back the same bytes
+M16 thermal_learning.py: load row for lower_floor_loss_ratio/samples removed (unpack adapted). rc 1, crashed no
+    FAIL a house of two floors that turns to groups starts them at 1.0 and keeps the lower floor's ratio, which comes back with the floors; null control, no groups save no group keys
+    FAIL a two-floor store loads, publishes the ratio it learned to the model, and saves back the same bytes
+M17 emitters.py: zone_conductances ignores learned output/evidence. rc 1, crashed no
+    FAIL two floors: the upper's and the lower's figures; one zone: its total
+    FAIL nzone ua_share normalizes by total ua_share times heat_loss_coefficient and stays scale-invariant
+    FAIL nzone zone_conductances holds nameplate when second_source, combi, or mixing_valve_mode=none
+
+Probe for finding 4 (emitter_learner.count after _oy_run):
+PROBE hours 3 frost mark False count 0
+PROBE hours 3 frost mark True count 0
+PROBE hours 6 frost mark False count 2
+PROBE hours 6 frost mark True count 2
+PROBE healthy buffer: before 0 after 0 admitted True

@@ -1,0 +1,24 @@
+Leaves that differ between trees; *_noanchor = that tree with _start_anchor handing back its input.
+== valve_storage_flat_prices
+before_noanchor  {'.baseline_cost': 107.700926, '.compressor_starts': 7, '.deferred_energy_cost': 3.308012, '.predicted_cost': 85.974579, '.predicted_savings': 18.418336, '.savings_percentage': 17.101372}
+before           {'.baseline_cost': 107.700926, '.compressor_starts': 5, '.deferred_energy_cost': 3.184223, '.predicted_cost': 86.095251, '.predicted_savings': 18.421453, '.savings_percentage': 17.104266}
+head             {'.baseline_cost': 107.700926, '.compressor_starts': 7, '.deferred_energy_cost': 3.308012, '.predicted_cost': 85.974579, '.predicted_savings': 18.418336, '.savings_percentage': 17.101372}
+main             {'.baseline_cost': 107.700926, '.compressor_starts': 5, '.deferred_energy_cost': 3.184223, '.predicted_cost': 86.095251, '.predicted_savings': 18.421453, '.savings_percentage': 17.104266}
+before_noanchor head 0
+before_noanchor main 834
+before before_noanchor 834
+before head 834
+before main 0
+head main 834
+== valve_storage_small_tank
+before_noanchor  {'.baseline_cost': 128.182543, '.compressor_starts': 4, '.deferred_energy_cost': 18.444373, '.predicted_cost': 51.298159, '.predicted_savings': 58.440011, '.savings_percentage': 45.591241}
+before           {'.baseline_cost': 128.182543, '.compressor_starts': 4, '.deferred_energy_cost': 18.383482, '.predicted_cost': 51.39071, '.predicted_savings': 58.408351, '.savings_percentage': 45.566541}
+head             {'.baseline_cost': 128.182543, '.compressor_starts': 4, '.deferred_energy_cost': 18.444373, '.predicted_cost': 51.298159, '.predicted_savings': 58.440011, '.savings_percentage': 45.591241}
+main             {'.baseline_cost': 128.182543, '.compressor_starts': 4, '.deferred_energy_cost': 18.383482, '.predicted_cost': 51.39071, '.predicted_savings': 58.408351, '.savings_percentage': 45.566541}
+before_noanchor head 0
+before_noanchor main 648
+before before_noanchor 648
+before head 648
+before main 0
+head main 648
+main_noanchor against head (rerun; its first run hit a time limit): 0 leaves on both fixtures
