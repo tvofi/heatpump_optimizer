@@ -1,0 +1,1 @@
+ack 1 1798666989 NOTE The scripts run with /opt/hpo/venv-ci/bin/python and PYTHONPATH=tests/hastub from the checkout's root (tests/hastub is the tree's own stand-in for homeassistant; no paho, no install, not venv-ha). PYTHONDONTWRITEBYTECODE=1, one BLAS thread per script. If any script of yours ended on ModuleNotFoundError, run it again this way before you report it red.
