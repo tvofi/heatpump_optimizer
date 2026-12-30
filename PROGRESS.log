@@ -1,3 +1,4 @@
 1798634179 INIT r12-ciproxy-g2g1-897ad684-gate1
 1798634315 HB alive
 1798634319 CKPT INIT: plan lines from whole.py list (every third line, features/arch_score/entities/stress left out); head 897ad684; running whole.py run detached snapshot 69c9df4f3a70
+1798634387 CKPT INIT plan (14 lines, tests/features_surface, features_actuation, setup_check, doc_claims, config_flow_steps, structure, manual_plan, guard_pins, class_ratchet, env_drift --all, edge, optimality, frontend, card_drift.mjs); head 897ad684; launching whole.py run detached snapshot 1d7a63d78609
