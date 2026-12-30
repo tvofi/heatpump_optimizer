@@ -10,3 +10,4 @@
 1798634030 CKPT guard_pins ported and rewired; three checks fail on product faults F1, F2, F4 snapshot e9ce609ef33f
 1798634133 HB guard_pins nearly done; mutants next
 1798634246 CKPT guard_pins: 23 of 23 mutants caught; full runs started snapshot 9a1d64c3fabf
+1798634253 HB waits for done-r1
