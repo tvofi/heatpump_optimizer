@@ -262,6 +262,11 @@ class _Flows(NamedTuple):
     wood_loss: Any = 0.0
 
 
+def _stood(p: ThermalParameters, tank: Any, dt: float) -> Any:
+    """The tank of a house without a valve after ``dt`` hours: nothing charges it or draws from it, so it only cools."""
+    return tank - buffer_loss_kw(p, tank) / buffer_capacity(p) * dt
+
+
 def _unvalved_flows(
     p: ThermalParameters, shares: np.ndarray, masses: np.ndarray, limits: StepLimits | None, node: np.ndarray,
     buffer: np.ndarray, wood: np.ndarray | None, pump_kw: np.ndarray, step: _Step, dt: float,
@@ -271,7 +276,7 @@ def _unvalved_flows(
     only stands and cools. ``limits`` is ``None`` for a metered step, whose heat did arrive."""
     total_heat = pump_kw + step.ext
     q = shares[:, None] * total_heat
-    stood = buffer
+    stood = _stood(p, buffer, dt)
     refused: Any = 0.0
     if not float(shares.sum()):
         return _Flows(q, stood, wood, total_heat)
@@ -655,7 +660,7 @@ def _eval_small_tuples(plant: _PreparedPlant, dt: float) -> tuple[tuple[tuple[fl
             )
             for i in range(2)
         )
-        gair_t = tuple((max(g_fac[i][0][0] * gm0 + g_fac[i][0][1] * gm1, 0.0),) for i in range(2))
+        gair_t = tuple(tuple(max(g_fac[i][j][0] * gm0 + g_fac[i][j][1] * gm1, 0.0) for j in range(plant.k)) for i in range(2))
         return law_t, gair_t
     e0, gm0 = exps[0], gains_m[0]
     law_t = ((max(p_fac[0][0][0] * e0, 0.0), *(max(g_fac[0][pl][0] * gm0, 0.0) for pl in plant.places_t)),)
@@ -675,7 +680,7 @@ class _PreparedPlant:
 
     def __init__(self, model: ThermalModel, emitter_factor: float) -> None:
         p = model.params
-        self.params, self.emitter_factor = p, emitter_factor
+        self.params, self.emitter_factor = copy.copy(p), emitter_factor  # its own copy, so that an edit of the model's is seen
         zones = zone_arrays(p.zones)
         self.zones, self.circuits = zones, zone_circuits(p, emitter_factor)
         self.places = zones.heated if self.circuits.places is None else self.circuits.places
@@ -826,8 +831,8 @@ def _pack_unvalved_state(
     else:
         upper_slab_c = None
         if plant.slabs_t:
-            w_sum = sum(plant.area_share_t[s] for s in plant.slabs_t)
-            slab_c = sum(new_slab[s] * plant.area_share_t[s] for s in plant.slabs_t) / w_sum
+            mass = plant.zones.c_slab  # by mass, as ``house_temperatures`` has the batch's
+            slab_c = float(np.dot(new_slab, mass) / mass.sum())
         else:
             slab_c = state.slab_temperature
     out = copy.copy(state)
@@ -863,14 +868,9 @@ def _step_unvalved_1z(
     x0, x1 = float(state.room_temperature), float(state.slab_temperature)
     held_limits = (limits or plant.direct_limits(dt_hours)) if step.measured_kw is None else None
     q_list, refused = _direct_q_list(plant, [x0, x1] if plant.slabs_t else [x0], pump_kw, pump_kw + step.ext_kw, dt_hours, held_limits)
-    q0 = q_list[0]
-    if plant.slabs_t:
-        r0, r1 = law_t
-        a0 = r0[0] * x0 + r0[1] * x1 + r0[2] * q0 + gair_t[0][0] * h0
-        s0 = r1[0] * x0 + r1[1] * x1 + r1[2] * q0 + gair_t[1][0] * h0
-    else:
-        r0 = law_t[0]
-        a0, s0 = r0[0] * x0 + r0[1] * q0 + gair_t[0][0] * h0, x1
+    driven = [x0, x1, *q_list] if plant.slabs_t else [x0, *q_list]  # every circuit of the zone: radiators may stand beside its floor
+    new_x = [sum(c * v for c, v in zip(row, driven)) + grow[0] * h0 for row, grow in zip(law_t, gair_t)]
+    a0, s0 = new_x[0], new_x[1] if plant.slabs_t else x1
     model._step_buffer_refused = refused
     out = copy.copy(state)
     out.room_temperature = out.upper_floor_temperature = out.lower_floor_temperature = a0
@@ -964,7 +964,9 @@ def step_implicit_nzone(
     """One step of the zone groups using a prepared plant, matching :func:`simulate_nzone`'s first step."""
     plant = _prepared_plant(model, model._emitter_factor)
     if not plant.throttled:
-        return _step_unvalved_fast(model, plant, state, step, dt_hours, limits)
+        out = _step_unvalved_fast(model, plant, state, step, dt_hours, limits)
+        out.buffer_tank_temperature = float(_stood(plant.params, float(state.buffer_tank_temperature), dt_hours))
+        return out
     return _step_valved_fast(model, plant, state, step, dt_hours, limits)
 
 def house_tracks(p: ThermalParameters, start: ThermalState, run: NZoneRun, sourced: bool) -> dict[str, Any]:
@@ -977,11 +979,13 @@ def house_tracks(p: ThermalParameters, start: ThermalState, run: NZoneRun, sourc
     room, upper, lower, slab = house_temperatures(
         zone_arrays(p.zones), np.moveaxis(air_view, 1, 2), np.moveaxis(run.slab, 1, 2))
     upper_slab_track: np.ndarray | None = None
+    slab_start = start.slab_temperature
     if p.two_floors:
         fl = floor_slabs(p)
         if fl[0] is not None:
             upper_slab_track = np.array(run.slab[:, 0, :])
             slab_track = run.slab[:, 1, :] if fl[1] is not None else run.slab[:, 0, :]
+            slab_start = start.slab_temperature if fl[1] is not None else run.slab[0, 0, 0]  # the only slab is the upper one
         else:
             slab_track = run.slab[:, 1, :] if fl[1] is not None else np.full_like(room, start.slab_temperature)
     else:
@@ -991,7 +995,7 @@ def house_tracks(p: ThermalParameters, start: ThermalState, run: NZoneRun, sourc
     else:
         tracks = {
             "room": (room, start.room_temperature), "upper": (upper, start.upper_floor_temperature),
-            "lower": (lower, start.lower_floor_temperature), "slab": (slab_track, start.slab_temperature),
+            "lower": (lower, start.lower_floor_temperature), "slab": (slab_track, slab_start),
         }
         opened = {name: np.array(track) for name, (track, _) in tracks.items()}
         for name, (_, first) in tracks.items():
