@@ -2,3 +2,4 @@
 1798659272 HB alive
 1798659275 CKPT mutation run started on preview tree, shard 6/6 snapshot 6c2d8fcae1bb
 1798659283 HB waits for done-brc-pins-6
+1798659328 CKPT result published on handoff/brc-pins-6: script refused to start snapshot 7375a1708905
