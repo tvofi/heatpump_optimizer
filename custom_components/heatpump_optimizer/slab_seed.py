@@ -34,9 +34,6 @@ if TYPE_CHECKING:
 #: return, which runs at the heating curve's flow temperature, clears it.
 SLAB_SEED_MAX_ABOVE_ROOM_K: Final = 12.0
 
-#: The issue raised while a reading is refused for its level, naming the sensor.
-ISSUE_FLOOR_RETURN_IMPLAUSIBLE: Final = "floor_return_implausible"
-
 #: The oldest kept estimate restored (#4239), in slab time constants. While
 #: Home Assistant is down the pump's own controller still heats, unmodelled.
 #: Within one ``tau`` the modelled relaxation still holds most of the saved
@@ -120,27 +117,13 @@ def seed(model: Any, state: Any, return_c: float | None, signals: Any, stopped: 
         model.update_slab_from_return_temp(state, return_c)
 
 
-def judge(notices: Any, hass: Any, reading: Any, room_c: float, signals: Any, stopped: bool = False,
+def judge(reading: Any, room_c: float, signals: Any, stopped: bool = False,
           limit_k: float = SLAB_SEED_MAX_ABOVE_ROOM_K) -> bool:
     """Whether this cycle's floor-return ``reading`` seeds the slab.
 
-    A refused reading leaves the slab to the model, as no sensor does. The
-    repair naming the sensor is raised while its level is refused and cleared
-    otherwise. A reading :func:`set_aside` for the cycle is not the loop's, so
-    it says nothing about the sensor's place: it neither raises nor clears.
+    A refused reading leaves the slab to the model, as no sensor does.
     """
     value = reading.value if reading.ok else None
-    high = value is not None and above_room(value, room_c, limit_k)
-    if value is None or set_aside(signals, stopped) is None:
-        notices.report(
-            hass, ISSUE_FLOOR_RETURN_IMPLAUSIBLE, reading.entity_id if high else None,
-            {
-                "entity": str(reading.entity_id),
-                "reading": f"{value:.1f}",
-                "room": f"{room_c:.1f}",
-                "bound": f"{limit_k:g}",
-            } if high else None,
-        )
     return value is not None and refusal(value, room_c, signals, stopped, limit_k) is None
 
 
