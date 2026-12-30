@@ -1,0 +1,262 @@
+ok   a passing body, a clean tip and no open pull request: pushed and created
+ok   prepr ran before the mint, the mint before the push, the push before the pull request (#678's ordering)
+ok   the push resets the host's credential helpers before adding the App's
+ok   the push argv carries -c http.postBuffer=64m, so an over-1-MiB branch does not go chunked (#1267)
+ok   and pushes over a token-free https URL to the branch
+ok   the token and header text appear on NO stubbed command line, push included
+ok   the created pull request carries the body file's exact bytes
+ok   the pull request is read back once, through the App token
+ok   (null control: the token did reach GitHub, from a mode-600 header file)
+ok   and that header file was mode 600 while it existed
+ok   (null control: the credential helper delivered the token from the file, over its stdout)
+ok   the installation token is revoked on exit
+ok   the private directory is gone after a success
+ok   no token, JWT, key or signature text in stdout or stderr after a success
+ok   and the read-back success line is printed
+ok   an open pull request on the branch: pushed and re-bodied, not duplicated
+ok   its body is PATCHed with one call
+ok   and no create POST is made
+ok   the PATCHed body carries no token
+ok   REFUSE (preprfail): the body did not pass tools/pr/prepr.sh
+ok   the stopped case's prepr tree started (three pids)
+ok   app_push TERMed mid-prepr exits 143
+ok   and leaves none of prepr's tree alive (R10-PUSHER-REAP)
+ok   and minted nothing
+ok   the INT case's prepr tree started (three pids)
+ok   app_push INTed mid-prepr ends within 4 s, not behind prepr
+ok   and leaves none of prepr's tree alive
+ok   the mid-push TERM case's push tree started (three pids)
+ok   app_push TERMed mid-push, after the mint, ends within 4 s
+ok   and leaves none of the push's tree alive
+ok   and revokes the token it minted
+ok   the mid-push INT case's push tree started (three pids)
+ok   app_push INTed mid-push, after the mint, ends within 4 s
+ok   and leaves none of the push's tree alive
+ok   and revokes the token it minted
+ok   REFUSE (leaky): would publish this host (#2310)
+ok   REFUSE (dirty): dirty; only a committed tip
+ok   and nothing was minted
+ok   REFUSE (tipmoved): is not the committed tip
+ok   and nothing was minted
+ok   REFUSE (nokey): App private key missing or empty
+ok   before any prepr, gh, git, openssl or curl call
+ok   REFUSE (badid): App id file must hold digits only
+ok   before any prepr, gh, git, openssl or curl call
+ok   REFUSE (ghfail): could not ask whether a pull request is open on
+ok   no answer, no mint: nothing was minted or pushed
+ok   REFUSE (ghunknown): names no pull request and states none is open
+ok   REFUSE (mainbr): refusing to push main
+ok   REFUSE (usage): usage: app_push.sh [--dry-run]
+ok   REFUSE (nobody): no body at 
+ok   a refused push exits non-zero
+ok   with the refused wording on the push itself (the read-back is never reached for a refused push)
+ok   and no pull request was created or re-bodied
+ok   the token is revoked after the failed push
+ok   and the private directory is gone, token and all
+ok   a push that fails once on a 502 still lands and opens the pull request
+ok   the push was tried twice (one transient failure, one success)
+ok   a refused push is tried once, never retried
+ok   a body that reads back different refuses, though the POST returned 0
+ok   naming the byte-identity rule it failed
+ok   the token is revoked after the failed read-back
+ok   and no token, JWT, key or signature text reached stdout or stderr
+ok   --dry-run passes every refusal
+ok   and makes no curl call: nothing minted, pushed or posted
+ok   and signs nothing
+ok   and pushes nothing
+ok   reporting what it would do
+ok   REFUSE (dryfail): the body did not pass tools/pr/prepr.sh
+ok   --branch-only pushes a batch/ branch without a body
+ok   through the App's helper, once
+ok   and opens, re-bodies and reads no pull request, runs no prepr and asks gh nothing
+ok   the token is revoked, the private directory gone, nothing leaked
+ok   --branch-only pushes the standing handoff/selftest-absorb ref without a body
+ok   force-pushed, it alone (a batch/ branch is not forced)
+ok   and opens no pull request and runs no prepr
+ok   REFUSE (bhand): --branch-only pushes a batch/ branch or
+ok   before any call
+ok   REFUSE (bonlyfix): --branch-only pushes a batch/ branch or
+ok   before any call (null control for the pair above: same flag, another branch)
+ok   --recarry: a clean 2-parent merge of the live head and main, live body: pushed (prepr-fails set, so a prepr call would refuse it)
+ok   and prepr was skipped
+ok   naming the path and why in one line
+ok   the PATCHed body names the new head, and main by parent 2's sha, under ## Head, which pr-contract requires
+ok   and nothing else in it moved: less the note, it is the live body
+ok   and the open pull request is re-bodied, not duplicated
+ok   (null control: a --recarry whose head is already current confirms on the FIRST read and prints no settle)
+ok   --recarry, the diff owes the self-test and it passes on the merged tree: pushed
+ok   ... the worktree's prepr --self-test and structure ran once each, full prepr not, the one line names the grade, no log left
+ok   REFUSE (mred): the merged tree failed bash tools/pr/prepr.sh --self-test
+ok   ... and nothing was minted or pushed
+ok   ... naming the failing arm, reworded so no caller reads it as a push
+ok   ... and the kept log
+ok   --recarry, the diff owes no self-test: pushed (null control)
+ok   ... without the self-test, with the structure ratchet run on the merged tree
+ok   REFUSE (mstruct): the merged tree failed python3 tests/structure.py
+ok   REFUSE (mboth): the merged tree failed python3 tests/structure.py
+ok   --recarry REFUSES on the ratchet when the self-test is owed too, before running it
+ok   ... nothing minted or pushed, the failing metric named
+ok   --recarry (mold): an undecidable grade falls to the full prepr, which passes
+ok   ... prepr ran once, the line says why, and the note still reads as the clean merge it is
+ok   ... and a prepr.sh without the mode was never invoked for it
+ok   --recarry (mdiff): an undecidable grade falls to the full prepr, which passes
+ok   ... prepr ran once, the line says why, and the note still reads as the clean merge it is
+ok   --recarry (mcrash): an undecidable grade falls to the full prepr, which passes
+ok   ... prepr ran once, the line says why, and the note still reads as the clean merge it is
+ok   --recarry REFUSES the skip (rp1): prepr runs and passes, so it pushes
+ok   ... prepr ran once, the one line names why (parent 1 55555555 is not the live pull-request head 22222222), and the note names the head without claiming no resolution
+ok   --recarry REFUSES the skip (rone): prepr runs and passes, so it pushes
+ok   ... prepr ran once, the one line names why (HEAD has 1 parent(s), not a 2-parent merge), and the note names the head without claiming no resolution
+ok   --recarry REFUSES the skip (rp2): prepr runs and passes, so it pushes
+ok   ... prepr ran once, the one line names why (parent 2 66666666 is not on the freshly fetched origin/main's first-parent chain), and the note names the head without claiming no resolution
+ok   --recarry REFUSES the skip (rtree): prepr runs and passes, so it pushes
+ok   ... prepr ran once, the one line names why (HEAD's tree is not the clean merge of its parents), and the note names the head without claiming no resolution
+ok   --recarry REFUSES the skip (rconf): prepr runs and passes, so it pushes
+ok   ... prepr ran once, the one line names why (parent 1 and parent 2 do not merge cleanly), and the note names the head without claiming no resolution
+ok   --recarry REFUSES the skip (rbody): prepr runs and passes, so it pushes
+ok   ... prepr ran once, the one line names why (the body file is not the live pull-request body), and the note names the head without claiming no resolution
+ok   --recarry REFUSES the skip (rnone): prepr runs and passes, so it pushes
+ok   ... prepr ran once, the one line names why (no open pull request whose live head reads back), and the note names the head without claiming no resolution
+ok   REFUSE (rbodyfail): the body did not pass tools/pr/prepr.sh
+ok   and nothing was minted or pushed
+ok   real git: main's first-parent list is over 64 KB, past any pipe buffer
+ok   real git (review of #2069): parent 2 is a merged branch's intermediate commit, an ancestor of origin/main, and HEAD carries its evil.py
+ok   real git: that side-branch parent 2 refuses (a)
+ok   real git: the honest merge of origin/main into the same live head passes (a), (b) and (c) (null control)
+ok   real git: the same merge amended with one more file refuses (b)
+ok   real git: a conflicted merge resolved by hand refuses (b)
+ok   real git: a clean commit first published on ci-probe/*, over a trailer main holds, passes (null control: main is not charged)
+ok   real git: a trailer commit first published on ci-probe/* is refused when the PR carries it
+ok   REFUSE (rmoved): --recarry: HEAD moved to 2222222222222222222222222222222222222222 after the verdict judged 1111111111111111111111111111111111111111
+ok   and nothing was minted
+ok   REFUSE (rbonly): --recarry and --branch-only do not combine
+ok   --row-only: the live head plus one commit adding only its own open row, the live body under one new note: pushed (prepr-fails set)
+ok   and prepr was skipped, naming the path and why in one line
+ok   the body contract ran in its place, pr-contract's command at the head, with the pull request's own title
+ok   and the carry check pr-contract runs (carry_audit.py check), on the same body
+ok   the open pull request is re-bodied with the body file unchanged: --row-only writes no note of its own
+ok   --row-only REFUSES the skip (omore): prepr runs and passes, so it pushes
+ok   ... prepr ran once, the one line names why (the head adds or changes more than), and no row-only check ran
+ok   --row-only REFUSES the skip (oother): prepr runs and passes, so it pushes
+ok   ... prepr ran once, the one line names why (the head adds or changes more than), and no row-only check ran
+ok   --row-only: one commit editing only its own row is pushed with prepr skipped (P123)
+ok   ... prepr skipped for the edit
+ok   --row-only REFUSES the skip (oeditmore): prepr runs and passes, so it pushes
+ok   ... prepr ran once, the one line names why (the head adds or changes more than), and no row-only check ran
+ok   --row-only REFUSES the skip (otwo): prepr runs and passes, so it pushes
+ok   ... prepr ran once, the one line names why (HEAD has 2 parent(s), not one commit on the live head), and no row-only check ran
+ok   --row-only REFUSES the skip (olive): prepr runs and passes, so it pushes
+ok   ... prepr ran once, the one line names why (parent 1 22222222 is not the live pull-request head 55555555), and no row-only check ran
+ok   --row-only REFUSES the skip (orow): prepr runs and passes, so it pushes
+ok   ... prepr ran once, the one line names why (dev/programme/delivery/7.md is not one open row anchored on #7), and no row-only check ran
+ok   --row-only REFUSES the skip (obody): prepr runs and passes, so it pushes
+ok   ... prepr ran once, the one line names why (the body file is not the live pull-request body under one new), and no row-only check ran
+ok   --row-only REFUSES the skip (onone): prepr runs and passes, so it pushes
+ok   ... prepr ran once, the one line names why (no open pull request whose live head reads back), and no row-only check ran
+ok   REFUSE (ofail): --row-only: the body contract
+ok   and nothing was minted or pushed
+ok   REFUSE (ocarry): --row-only: the body contract
+ok   and nothing was minted or pushed
+ok   --row-only, no token in the environment, one in gh's store: pushed
+ok   the contract was handed gh's stored token, so its red-history walk reads the ancestry reds prepr's 7c reads
+ok   --row-only, GITHUB_TOKEN set: pushed
+ok   null control: an environment token is the one handed on, and gh's store is not read
+ok   --row-only REFUSES the skip (oclosed): prepr runs and passes, so it pushes
+ok   ... prepr ran once, the one line names why (dev/programme/delivery/7.md is not one open row anchored on #7), and no row-only check ran
+ok   --row-only REFUSES the skip (omulti): prepr runs and passes, so it pushes
+ok   ... prepr ran once, the one line names why (dev/programme/delivery/7.md is not one open row anchored on #7), and no row-only check ran
+ok   REFUSE (romoved): --row-only: HEAD moved to 2222222222222222222222222222222222222222 after the verdict judged 1111111111111111111111111111111111111111
+ok   and nothing was minted
+ok   REFUSE (orecarry): --recarry and --row-only do not combine
+ok   before any call
+ok   REFUSE (abonly): usage: app_push.sh --branch-only
+ok   REFUSE (arowb): --row-only and --branch-only do not combine
+ok   REFUSE (arepo): repo 'o r' is not owner/repo
+ok   REFUSE (abranch): branch name '-x' is not a plain ref name
+ok   REFUSE (aissue): issue number '12a' is not a number
+ok   REFUSE (abody): no body file at 
+ok   REFUSE (awt): cannot enter worktree
+ok   REFUSE (anogh): no gh on PATH
+ok   REFUSE (anohead): is not a git worktree
+ok   REFUSE (anobranch): no local branch 'fix/stub-x' in 
+ok   REFUSE (asubject): could not read the tip commit's subject
+ok   REFUSE (afetch): would publish this host (#2310)
+ok   naming the failed fetch
+ok   --recarry REFUSES the skip (rfetch): prepr runs and passes, so it pushes
+ok   ... prepr ran once, the one line names why (origin/main could not be fetched), and the note names the head without claiming no resolution
+ok   REFUSE (onobase): --row-only: the body contract
+ok   naming the missing merge base, before the contract
+ok   REFUSE (onodiff): --row-only: the body contract
+ok   naming the underived list, before the contract
+ok   REFUSE (anoprepr): no prepr.sh beside this script
+ok   REFUSE (anoargs): no pr_args.sh beside this script
+ok   REFUSE (apost): the pull-request POST was refused
+ok   one push, at most the one refused call, no read-back
+ok   REFUSE (apatch): the body PATCH on #7 was refused
+ok   one push, at most the one refused call, no read-back
+ok   REFUSE (apayload): could not write the pull-request payload
+ok   one push, at most the one refused call, no read-back
+ok   REFUSE (abodyload): could not write the body payload
+ok   one push, at most the one refused call, no read-back
+ok   real git: ensure_row's own row commit on the live head skips prepr
+ok   real git: the same commit with one more file runs prepr (null control)
+ok   real git: another pull request's row runs prepr
+ok   real git: commit_row's edit of a row the live head carries skips prepr (P123)
+ok   real git: the same edit with one more file runs prepr
+ok   real git: an up-to-date main merge (no commit) then the row skips prepr
+ok   real git: the row on a commit past the live head runs prepr, though the tree diff is the row alone
+ok   real git: a row anchored on #7 that is not open runs prepr
+ok   real git: a row file of two lines, the first the open row anchored on #7, runs prepr
+ok   real git: a row file that anchors nobody runs prepr
+ok   real git: a body that is not the live one under one new note runs prepr
+ok   real contract: a row-only push onto a pull request that lowers a budget cap passes (it was refused as "was not read": no --base)
+ok   null control: one that raises the cap is still refused, as a raise owing `## Raise justification`
+ok   a recarry of a body whose prose quotes `## Head` pushes
+ok   and a second recarry of the body the first PATCHed pushes
+ok   double recarry: `## Head` names the second recarry's head, and still the first's
+ok   a single recarry of the same body: `## Head` names its head (the defect is every recarry's, not the second's)
+ok   and the prose above the heading is untouched
+ok   (null control: a single recarry of a body with no prose `## Head` names its head, and the body's own)
+ok   REFUSE (dn1/c): --recarry: head_note.py named no new head
+ok   REFUSE: a body with no `## Head` heading, only prose quoting it: nothing was minted or pushed
+ok   head_note.py's own arms: fence, `### Head`, CRLF, end of body, no heading
+ok   read-back race: the push confirms once the head becomes visible, so it succeeds
+ok   and prints the read-back success line
+ok   at the SECOND read (the first answered the old head)
+ok   with the settle it spent printed, so the budget is visible
+ok   naming the injected delay
+ok   the token is revoked, the private directory gone, nothing leaked
+ok   read-back never visible: it refuses
+ok   with its OWN wording, so a race is told from a wedge
+ok   and it is NOT reported as a refused read
+ok   and no success line
+ok   after the whole budget of reads and settles
+ok   and the settles GROW: 1s then 3s (the exponential 5s/15s/45s shape at the injected scale)
+ok   and the refusal names the real settle total, the geometric sum
+ok   the token is revoked, the private directory gone, nothing leaked
+ok   read-back refused: it exits non-zero
+ok   with the refused wording, distinct from the not-visible one
+ok   and it is NOT reported as a race
+ok   and no success line
+ok   the budget spent one settle and the token was revoked
+ok   read-back transport failure (a 502 on the first read): retried with backoff and confirmed
+ok   and prints the read-back success line
+ok   at the SECOND read (the first answered 502)
+ok   naming the transport detail and the first backoff step
+ok   and no second settle: read 2 confirmed
+ok   the token is revoked, the private directory gone, nothing leaked
+ok   a body mismatch refuses on the FIRST read: zero retries, zero settles
+ok   a completed read answering state=closed refuses at once (a mismatch, never retried)
+ok   naming the state the read answered
+ok   zero retries, zero settles: one read, no sleeping
+ok   and no success line
+ok   the default budget is a first read plus 3 retries, settling 5s/15s/45s (~65s of settles)
+ok   --reuse with no receipt on origin pushes after the full prepr
+ok   and that prepr ran once, with no PREPR_SKIP_CODE: the fail-closed arm (b)
+ok   and app_push judges no coverage of its own: prepr's receipt_cover does
+ok   REFUSE (ucombo): --reuse combines with none of
+ok   before any prepr, gh, git, openssl or curl call
+ok   the App's push routes through prepr_receipt.py push, and no second coverage reader is left here
+ok   app_mint.sh: MINT_ID=hpo-approver reads hpo-approver.{appid.txt,pem}, not the author's
+ok   (null control: no MINT_ID reads hpo-author.{appid.txt,pem})
+app_push self-test: 261 checks, 0 failed
