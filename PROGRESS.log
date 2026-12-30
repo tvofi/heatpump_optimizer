@@ -7,3 +7,4 @@
 1798666453 HB late head 960fe257 taken; pins of 277b32a5ae decided per check
 1798666531 HB waits for done-join2
 1798666792 INBOX acked through 2
+1798666836 HB claims taken; pins of 277b32a5ae all 25 back; reruns going
