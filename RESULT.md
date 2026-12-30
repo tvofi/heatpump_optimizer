@@ -49,7 +49,7 @@ How the facts were found: "run" means a script was run on the ground tree; "gold
 
 ## 1. Six real complaints
 
-Each issue was read. Few closed issues are complaints from a house; where there was none, an audit finding is used and marked. Most of these are fixed by now; the question is whether the page would have led to the cause.
+Each issue was read by this seat or by a helper agent. Few closed issues are complaints from a house; where there was none, an audit finding is used and marked. Most of these are fixed by now; the question is whether the page would have led to the cause.
 
 | complaint | issue | cause it turned out to have | what the page says | reached |
 |---|---|---|---|---|
