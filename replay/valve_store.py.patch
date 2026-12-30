@@ -1,0 +1,39 @@
+diff --git a/custom_components/heatpump_optimizer/valve_store.py b/custom_components/heatpump_optimizer/valve_store.py
+remerge CONFLICT (content): Merge conflict in custom_components/heatpump_optimizer/valve_store.py
+index 7fc451dfe4..0869a86c7d 100644
+--- a/custom_components/heatpump_optimizer/valve_store.py
++++ b/custom_components/heatpump_optimizer/valve_store.py
+@@ -25,16 +25,8 @@ from .const import (
+     TOPOLOGY_TWO_TANK_4WAY, WOOD_TANK_MAX_TEMP, WOOD_TANK_MIN_MARGIN,
+ )
+ from .emitters import (
+-<<<<<<< d3371c25c8 (preview: join 2508095016)
+     emitter_circuits,
+-    FLOOR_FLOW_MAX_C, RADIATOR_FLOW_MAX_C, REFERENCE_EXCESS_K, House, bent, buffer_capacity, circuit_total, house_emitters, steepening, valve_ua, zone_conductances, zone_heat,
+-||||||| a5b4956115
+-    BENT_MIN_K, BENT_REPEATS, CURVE_STEP_K, FLOOR_FLOW_MAX_C, RADIATOR_FLOW_MAX_C, REFERENCE_EXCESS_K, Circuit, House, Slab, bent, buffer_capacity, circuit_nodes, circuit_total,
+-    emitter_circuits, heated_by, house_emitters, kept_slabs, slabs, through_slabs, valve_ua as valve_ua, zone_conductances, zone_heat,
+-=======
+-    BENT_MIN_K, BENT_REPEATS, CURVE_STEP_K, FLOOR_FLOW_MAX_C, RADIATOR_FLOW_MAX_C, REFERENCE_EXCESS_K, Circuit, House, Slab, bent, buffer_capacity, circuit_nodes, circuit_total,
+-    emitter_circuits, heated_by, loop_stopped, house_emitters, kept_slabs, slabs, through_slabs, valve_ua as valve_ua, zone_conductances, zone_heat,
+->>>>>>> 3321d46ddb (fix(r12-m2): use EntryConfig.heat_pump_power_entity in ThermalLearning._load_folds (entities.py barrier))
++    FLOOR_FLOW_MAX_C, RADIATOR_FLOW_MAX_C, REFERENCE_EXCESS_K, House, bent, buffer_capacity, circuit_total, house_emitters, loop_stopped, steepening, valve_ua, zone_conductances, zone_heat,
+ )
+ from .zone_groups import (
+     ZoneArrays, sum_circuits, sum_groups, with_zone_temperatures, zone_arrays, zone_loss, zone_temperatures,
+@@ -585,15 +577,7 @@ def _step_series_lift(
+     circuits: list[tuple[Any, Any]], flow_c: Any, tank_c: Any, floor_c: Any,
+     thermal_power: Any, q_buf_loss: Any, c_buf: float, dt_hours: float, source: SourceStep, design_dt_k: float,
+ ) -> tuple[list[Any], list[Any]]:
+-<<<<<<< d3371c25c8 (preview: join 2508095016)
+     """Step-averaged series_lift integrating tank dynamics smoothly across dt_hours."""
+-    spread = source.design_spread_k / design_dt_k
+-||||||| a5b4956115
+-    """Step-averaged :func:`series_lift` integrating tank dynamics smoothly across ``dt_hours``."""
+-    spread = source.design_spread_k / design_dt_k
+-=======
+-    """Step-averaged :func:`series_lift` integrating tank dynamics smoothly across ``dt_hours``."""
+->>>>>>> 3321d46ddb (fix(r12-m2): use EntryConfig.heat_pump_power_entity in ThermalLearning._load_folds (entities.py barrier))
+     lift_c = flow_c if source.hold_temp_c is None else np.maximum(flow_c, source.hold_temp_c)
+     q_tot = circuit_total([q for q, _ in circuits])
+     t_end = tank_c + (thermal_power - q_tot - q_buf_loss) * dt_hours / c_buf

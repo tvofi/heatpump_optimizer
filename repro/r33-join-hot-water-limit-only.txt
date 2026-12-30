@@ -1,0 +1,20 @@
+stop: 70.0  store max: 70.0  curve(0,-10,-25): [27.01, 30.17, 34.91]
+space, full power, limit 45                                                    55.0
+both, full power, limit 45                                                     55.0
+space, boosted, limit 45                                                       65.0
+baseline hold (stale plan), limit 45                                           35.0
+null: idle gate                                                                25.0
+null: separate tank                                                            55.0
+null: limit 60                                                                 55.0
+null: hold on separate tank                                                    35.0
+return target, space                                                           55.0
+return target, separate                                                        55.0
+pump outlet limit 50, separate tank                                            55.0
+cycle: legionella action, both, flow_heat 65, limit 45, cycle 60               65.0
+cycle null: same, separate tank                                                65.0
+-- power feedback loop: pump draws under the level, supply already at the stop
+combi (base target, loop on, written): [(47.0, True, 46.0), (47.0, True, 46.0), (47.0, True, 46.0), (47.0, True, 46.0), (47.0, True, 46.5), (47.0, True, 46.5)]
+separate (base target, loop on, written): [(47.0, True, 46.0), (47.0, True, 46.0), (47.0, True, 46.0), (47.0, True, 46.0), (47.0, True, 46.5), (47.0, True, 46.5)]
+combi loop write by supply reading: [(45.0, 46.0), (47.0, 48.0), (49.0, 50.0), (52.0, 53.0), (54.5, 55.0)]
+-- monotone: is any write higher than without the repair?
+cases 5760 higher with the repair: 0 []

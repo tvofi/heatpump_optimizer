@@ -1,0 +1,31 @@
+diff --git a/custom_components/heatpump_optimizer/emitter_learning.py b/custom_components/heatpump_optimizer/emitter_learning.py
+remerge CONFLICT (content): Merge conflict in custom_components/heatpump_optimizer/emitter_learning.py
+index 158fdef705..3232a7633c 100644
+--- a/custom_components/heatpump_optimizer/emitter_learning.py
++++ b/custom_components/heatpump_optimizer/emitter_learning.py
+@@ -407,16 +407,8 @@ def _read_outlet(reader: Any) -> tuple[Any, bool]:
+ 
+ def _cycle_stop_and_refused(params: ThermalParameters, has_outlet: bool, served: Any, immersion: bool, defrost: bool, wood: bool, fire: bool = False, cooling: bool = False, store_frozen: bool = False) -> tuple[str | None, bool]:
+     stop_reason = "no_valve" if not mixing_valve.is_throttling(params.mixing_valve_mode) else ("no_outlet" if not has_outlet else None)
+-<<<<<<< d3371c25c8 (preview: join 2508095016)
+     mixed = (served.dhw > 0.0 and params.one_store) or (served.space > 0.0 and served.dhw > 0.0)
+-    return stop_reason, bool(immersion or defrost or params.second_source or mixed or wood or fire or cooling)
+-||||||| a5b4956115
+-    mixed = (served.dhw > 0.0 and params.dhw_combi_tank_enabled) or (served.space > 0.0 and served.dhw > 0.0)
+-    return stop_reason, bool(immersion or defrost or params.second_source or mixed or wood or fire or cooling)
+-=======
+-    mixed = (served.dhw > 0.0 and params.dhw_combi_tank_enabled) or (served.space > 0.0 and served.dhw > 0.0)
+     return stop_reason, bool(immersion or defrost or params.second_source or mixed or wood or fire or cooling or store_frozen)
+->>>>>>> 3321d46ddb (fix(r12-m2): use EntryConfig.heat_pump_power_entity in ThermalLearning._load_folds (entities.py barrier))
+ 
+ 
+ def build_cycle_sample(
+@@ -641,7 +633,7 @@ def _plan_stay_reason(p: ThermalParameters) -> str | None:
+     stay = evidence_stay(p)
+     if stay != "zone_groups":
+         return stay
+-    if p.dhw_combi_tank_enabled:
++    if p.one_store:
+         return "combi"
+     return "second_source" if p.second_source else None
+ 

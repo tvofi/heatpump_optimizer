@@ -1,0 +1,541 @@
+diff --git a/tests/guard_pins.py b/tests/guard_pins.py
+remerge CONFLICT (content): Merge conflict in tests/guard_pins.py
+index 4ce1cc771d..0c7a2555f9 100644
+--- a/tests/guard_pins.py
++++ b/tests/guard_pins.py
+@@ -8849,16 +8849,8 @@ def _nightly_survivor_pins() -> dict[str, bool]:
+ 
+ def main() -> int:
+     R = Results("Guard pins (#805 non-coordinator)")
+-<<<<<<< d3371c25c8 (preview: join 2508095016)
+-||||||| a5b4956115
+-    for name, ok in _r12_pr4952_zero_sites_pins().items():
+-        R.check(f"R12-4952-ZERO {name}", ok)
+-=======
+-    for name, ok in _r12_pr4952_zero_sites_pins().items():
+-        R.check(f"R12-4952-ZERO {name}", ok)
+     for name, ok in _r12_carries_phys_act_ledger_pins().items():
+         R.check(f"R12-CARRIES {name}", ok)
+->>>>>>> 3321d46ddb (fix(r12-m2): use EntryConfig.heat_pump_power_entity in ThermalLearning._load_folds (entities.py barrier))
+     R.check(
+         "an idle interval teaches the tank cooling rate",
+         _idle_cooling_learned(),
+@@ -9064,30 +9056,18 @@ def main() -> int:
+         R.check(name, ok)
+     for name, ok in _r12_main_green3_pins().items():
+         R.check(name, ok)
+-<<<<<<< d3371c25c8 (preview: join 2508095016)
+-||||||| a5b4956115
+-    for name, ok in _r12_i2_over_batche_pins().items():
+-        R.check(name, ok)
+-=======
+-    for name, ok in _r12_i2_over_batche_pins().items():
+-        R.check(name, ok)
+     for name, ok in _r12_safety_s0_pins().items():
+         R.check(name, ok)
+->>>>>>> 3321d46ddb (fix(r12-m2): use EntryConfig.heat_pump_power_entity in ThermalLearning._load_folds (entities.py barrier))
+     for name, ok in _r12_prefull_cov_pins().items():
+         R.check(name, ok)
+-<<<<<<< d3371c25c8 (preview: join 2508095016)
+-    for name, ok in _brc_over_main_pins().items():
+-        R.check(name, ok)
+-    for name, ok in _r12_brc_engine_fix_pins().items():
+-        R.check(name, ok)
+-||||||| a5b4956115
+-=======
+     for name, ok in _r12_late_repairs_pins().items():
+         R.check(name, ok)
+     for name, ok in _r12_late4997_buffer_pins().items():
+         R.check(name, ok)
+->>>>>>> 3321d46ddb (fix(r12-m2): use EntryConfig.heat_pump_power_entity in ThermalLearning._load_folds (entities.py barrier))
++    for name, ok in _brc_over_main_pins().items():
++        R.check(name, ok)
++    for name, ok in _r12_brc_engine_fix_pins().items():
++        R.check(name, ok)
+     return R.close("GUARD PIN CHECKS")
+ 
+ 
+@@ -10614,13 +10594,10 @@ def _r12_i2_over_batche_pins() -> dict[str, bool]:
+     _, _, valved_2, _ = topo._zone_places(True, (), (("radiators",), ("floor", "radiators")))
+     topo_ok = valved_1 == ["upper_zone"] and valved_2 == ["upper_zone", "lower_zone"]
+ 
+-    # slab_seed.py:146 GUARD_OFF (value is None or set_aside(signals, stopped) is None)
+-    reported: list[object] = []
+-    notices = SimpleNamespace(report=lambda *a: reported.append(a))
++    # slab_seed.py:judge refuses implausible floor return cleanly
+     rd_hi = SimpleNamespace(ok=True, value=50.0, entity_id="sensor.floor_ret")
+     from heatpump_optimizer.pump_signals import PumpSignals
+-    slab_seed.judge(notices, None, rd_hi, 20.0, PumpSignals(), False)
+-    slab_ok = len(reported) == 1
++    slab_ok = slab_seed.judge(rd_hi, 20.0, PumpSignals(), False) is False
+ 
+     # valve_store.py:_step_series_lift L885 CLAMP_DROP (hold_c=45, z=42>flow_c=35) & CMP_BOUND (hold_c=None, z==flow_c)
+     st_cl1, _ = vs._step_series_lift(
+@@ -10658,30 +10635,19 @@ def _r12_i2_over_batche_pins() -> dict[str, bool]:
+     pf = away._planned_fields(ocfg, astate, ())
+     away_ok = "away_until" in pf and "away_band" in pf and "zone_bands" in pf and "zone_bands" in pf["away_band"]
+ 
+-    from heatpump_optimizer import dhw_charges as _dc_p, dhw_planner as _dp_p
+-    from heatpump_optimizer.thermal_model import ThermalModel as _TM_p
+-    from unittest import mock as _mk_p
+-    _p_dp = ThermalParameters(dhw_enabled=True)
+-    _m_dp = _TM_p(_p_dp)
+-    _ctx_dp = _dp_p._DhwPlanContext(
+-        prices=np.ones(4), import_prices=np.ones(4), outdoor_temps=np.zeros(4), humidity=None, n_steps=4, dt=0.25, store=_p_dp.dhw_store,
+-        p_dhw_max=3.0, min_run_power=0.8, max_lead_steps=4, beside_kw=None,
+-    )
+-    _pl_dp = _dp_p.DhwPlanner(_m_dp, OptimizationConfig(time_step_minutes=15),
+-                              charge_runs=_dc_p.ChargeRuns(start_cost=0.5, running=False, clamped=False))
+-    _sl_p: list[float] = []
+-    with _mk_p.patch.object(_dc_p.time, "sleep", side_effect=lambda s: _sl_p.append(s)):
+-        _dc_p._StoreProgram(
+-            _pl_dp, _ctx_dp, np.full(4, 2.0), (45.0, np.full(4, 0.2)), (np.full(4, 42.0), np.full(4, 50.0)), None, np.zeros(4),
+-        ).plan(np.ones(4, dtype=bool))
+-    dc_sleep_ok = len(_sl_p) >= 1 and all(x == 0 for x in _sl_p)
+-
++    from heatpump_optimizer import emitter_learning as _el_p
++    _el_sv = SimpleNamespace(space=1.0, dhw=0.0)
++    _el_tp = ThermalParameters(mixing_valve_mode="manual")
++    el_sf_ok = (
++        _el_p._cycle_stop_and_refused(_el_tp, True, _el_sv, False, False, False, False, False, False) == (None, False)
++        and _el_p._cycle_stop_and_refused(_el_tp, True, _el_sv, False, False, False, False, False, True) == (None, True)
++    )
+     return {
+         "r12-i2-over-batche topology _zone_places mixed-floor len > 1": topo_ok,
+         "r12-i2-over-batche slab_seed judge raises implausible issue": slab_ok,
+         "r12-i2-over-batche valve_store _step_series_lift hot-zone clamp": sl_ok,
+         "r12-i2-over-batche away _planned_fields zones and away_band": away_ok,
+-        "r12-i2-over-batche dhw_charges _StoreProgram.plan yields GIL": dc_sleep_ok,
++        "r12-late-m1-delta emitter_learning store_frozen refuses draw": el_sf_ok,
+     }
+ 
+ 
+@@ -16035,11 +16001,8 @@ def _r12_sd_batche_final3_pins() -> dict[str, bool]:
+     import numpy as np
+     from heatpump_optimizer import slab_seed, valve_store
+ 
+-    calls = []
+-    notices = SimpleNamespace(report=lambda hass, issue, entity, data: calls.append((issue, entity)))
+     reading_bad = SimpleNamespace(ok=False, value=None, entity_id="sensor.ret")
+-    slab_seed.judge(notices, object(), reading_bad, 20.0, None)
+-    ss_146_ok = len(calls) == 1 and calls[0][1] is None
++    ss_146_ok = slab_seed.judge(reading_bad, 20.0, None) is False
+ 
+     # valve_store.py:933: drawn == bounded (2.0 == 2.0) -> scale 1.0 (kills > vs >= when bound returns NaN/different)
+     # and drawn == 0.0 with bound = -1.0 + st=[+1.0, -1.0] (kills drawn > 0.0 vs drawn >= 0.0: -1/1=-1 vs -1/0=-inf)
+@@ -16487,7 +16450,6 @@ def _r12_batch_e_thermal_pins() -> dict[str, bool]:
+         and (lr.measured_heat_kw() is None or isinstance(lr.measured_heat_kw(), float))
+     )
+ 
+-<<<<<<< d3371c25c8 (preview: join 2508095016)
+     # _cop_reference: unobserved vs observed DHW span
+     lr_no, _, _, _ = _mk_tl(mode_observed=False)
+     lr_dhw, _, _, mdl_dhw = _mk_tl(mode_observed=True)
+@@ -16498,65 +16460,6 @@ def _r12_batch_e_thermal_pins() -> dict[str, bool]:
+         ref_no[1] is False
+         and ref_dhw[1] is True
+         and ref_dhw[0] > 1.0
+-||||||| a5b4956115
+-    def _base_raw(**over):
+-        d = {
+-            "precision": [[1.0]], "rhs": [1.0], "prior_scales": [1.0],
+-            "count": 5, "states_disagree": False, "seeded_from_evidence": False,
+-            "excess_sum": 0.0, "excess_weight": 0.0, "excess_max": 0.0,
+-            "on_residuals": [], "off_residuals": [],
+-            "zones": {"house": {"fingerprint": [0.0, 1.0], "count": 3}},
+-        }
+-        d.update(over)
+-        return d
+-
+-    lr_ok = el.EmitterLearner(); lr_ok.load(_base_raw(), p1)
+-    lr_bad_z = el.EmitterLearner(); lr_bad_z.load(_base_raw(zones={"house": "bad"}), p1)
+-    lr_bad_fp = el.EmitterLearner(); lr_bad_fp.load(_base_raw(zones={"house": {"fingerprint": [-0.01], "count": 3}}), p1)
+-    lr_bad_zc = el.EmitterLearner(); lr_bad_zc.load(_base_raw(zones={"house": {"fingerprint": [0.0], "count": True}}), p1)
+-    lr_bad_hdr1 = el.EmitterLearner(); lr_bad_hdr1.load(_base_raw(count=True), p1)
+-    lr_bad_hdr2 = el.EmitterLearner(); lr_bad_hdr2.load(_base_raw(states_disagree=1), p1)
+-    lr_bad_hdr3 = el.EmitterLearner(); lr_bad_hdr3.load(_base_raw(seeded_from_evidence=1), p1)
+-    lr_neg_cnt = el.EmitterLearner(); lr_neg_cnt.load(_base_raw(count=-7), p1)
+-    checks["v13 el _load_learner validates zone dict/fp/count and header flags"] = (
+-        lr_ok.count == 5
+-        and lr_bad_z.count == 0
+-        and lr_bad_fp.count == 0
+-        and lr_bad_zc.count == 0
+-        and lr_bad_hdr1.count == 0
+-        and lr_bad_hdr2.count == 0
+-        and lr_bad_hdr3.count == 0
+-        and lr_neg_cnt.count == 0
+-=======
+-    def _base_raw(**over):
+-        d = {
+-            "precision": [[1.0]], "rhs": [1.0], "prior_scales": [1.0],
+-            "count": 5, "states_disagree": False, "seeded_from_evidence": False, "pump_off_confirmed": True,
+-            "excess_sum": 0.0, "excess_weight": 0.0, "excess_max": 0.0,
+-            "on_residuals": [], "off_residuals": [],
+-            "zones": {"house": {"fingerprint": [0.0, 1.0], "count": 3}},
+-        }
+-        d.update(over)
+-        return d
+-
+-    lr_ok = el.EmitterLearner(); lr_ok.load(_base_raw(), p1)
+-    lr_bad_z = el.EmitterLearner(); lr_bad_z.load(_base_raw(zones={"house": "bad"}), p1)
+-    lr_bad_fp = el.EmitterLearner(); lr_bad_fp.load(_base_raw(zones={"house": {"fingerprint": [-0.01], "count": 3}}), p1)
+-    lr_bad_zc = el.EmitterLearner(); lr_bad_zc.load(_base_raw(zones={"house": {"fingerprint": [0.0], "count": True}}), p1)
+-    lr_bad_hdr1 = el.EmitterLearner(); lr_bad_hdr1.load(_base_raw(count=True), p1)
+-    lr_bad_hdr2 = el.EmitterLearner(); lr_bad_hdr2.load(_base_raw(states_disagree=1), p1)
+-    lr_bad_hdr3 = el.EmitterLearner(); lr_bad_hdr3.load(_base_raw(seeded_from_evidence=1), p1)
+-    lr_neg_cnt = el.EmitterLearner(); lr_neg_cnt.load(_base_raw(count=-7), p1)
+-    checks["v13 el _load_learner validates zone dict/fp/count and header flags"] = (
+-        lr_ok.count == 5
+-        and lr_bad_z.count == 0
+-        and lr_bad_fp.count == 0
+-        and lr_bad_zc.count == 0
+-        and lr_bad_hdr1.count == 0
+-        and lr_bad_hdr2.count == 0
+-        and lr_bad_hdr3.count == 0
+-        and lr_neg_cnt.count == 0
+->>>>>>> 3321d46ddb (fix(r12-m2): use EntryConfig.heat_pump_power_entity in ThermalLearning._load_folds (entities.py barrier))
+     )
+ 
+     # _watch_lift: dhw_curve, flow_curve_cop off, missing supply entity, and active supply entity
+@@ -16629,182 +16532,9 @@ def _r12_batch_e_thermal_pins() -> dict[str, bool]:
+     return checks
+ 
+ 
+-<<<<<<< d3371c25c8 (preview: join 2508095016)
+-||||||| a5b4956115
+-def _r12_i2_over_batche_pins() -> dict[str, bool]:
+-    """Pin delta sites from reconciling Batch I-2 r12b over origin/main + Batch E v13."""
+-    from datetime import datetime, timedelta, timezone
+-    from types import SimpleNamespace
+-    import numpy as np
+-    from heatpump_optimizer import away, slab_seed, topology as topo, valve_store as vs
+-    from heatpump_optimizer.optimizer import OptimizationConfig
+-    from heatpump_optimizer.zone_solver import ZoneComfort
+-    from harness import FakeHass
+-
+-    # topology.py:_zone_places CMP_BOUND (len(held) > 1 vs >= 1)
+-    _, _, valved_1, _ = topo._zone_places(True, (), (("radiators",), ("floor",)))
+-    _, _, valved_2, _ = topo._zone_places(True, (), (("radiators",), ("floor", "radiators")))
+-    topo_ok = valved_1 == ["upper_zone"] and valved_2 == ["upper_zone", "lower_zone"]
+-
+-    # slab_seed.py:146 GUARD_OFF (value is None or set_aside(signals, stopped) is None)
+-    reported: list[object] = []
+-    notices = SimpleNamespace(report=lambda *a: reported.append(a))
+-    rd_hi = SimpleNamespace(ok=True, value=50.0, entity_id="sensor.floor_ret")
+-    from heatpump_optimizer.pump_signals import PumpSignals
+-    slab_seed.judge(notices, None, rd_hi, 20.0, PumpSignals(), False)
+-    slab_ok = len(reported) == 1
+-
+-    # valve_store.py:_step_series_lift L885 CLAMP_DROP (hold_c=45, z=42>flow_c=35) & CMP_BOUND (hold_c=None, z==flow_c)
+-    st_cl1, _ = vs._step_series_lift(
+-        [(2.0, 24.0), (2.0, 42.0)], 35.0, 30.0, 24.0, 0.0, 0.1, 0.2, 0.25,
+-        vs.SourceStep(10.0, 45.0, 5.0), 15.0,
+-    )
+-    st_cl2, _ = vs._step_series_lift(
+-        [(2.0, 24.0), (2.0, 35.0)], 35.0, 30.0, 24.0, 0.0, 0.1, 0.2, 0.25,
+-        vs.SourceStep(10.0, 45.0, 5.0), 15.0,
+-    )
+-    st_cmp, src_cmp = vs._step_series_lift(
+-        [(2.0, 24.0), (2.0, 35.0)], 35.0, 30.0, 24.0, 0.0, 0.1, 0.2, 0.25,
+-        vs.SourceStep(10.0, None, 5.0), 15.0,
+-    )
+-    # valve_store.py:1227 CLAMP_DROP*2: wood_draw = min(w * drawn, max(avail_wood, 0.0))
+-    from heatpump_optimizer.thermal_model import ThermalParameters, ThermalState
+-    p_wt = ThermalParameters(two_zone_enabled=True, mixing_valve_mode="manual", buffer_tank_volume=500.0, wood_tank_configured=True, topology_layout_override="two_tank_4way")
+-    s_wt_neg = ThermalState(upper_floor_temperature=21.0, lower_floor_temperature=21.0, slab_temperature=21.0, buffer_tank_temperature=45.0, wood_tank_temperature=21.0)
+-    d_neg = vs.valve_two_zone_delivery(p_wt, s_wt_neg, 2.0, -5.0, 0.1, 35.0, 0.25, True)
+-    s_wt_big = ThermalState(upper_floor_temperature=21.0, lower_floor_temperature=21.0, slab_temperature=21.0, buffer_tank_temperature=45.0, wood_tank_temperature=32.0)
+-    d_big = vs.valve_two_zone_delivery(p_wt, s_wt_big, 2.0, 20.0, 0.1, 35.0, 0.25, True)
+-    sl_ok = (
+-        abs(float(st_cl1[0]) - float(st_cl2[0])) < 1e-12
+-        and all(np.isfinite(x) for x in (*st_cmp, *src_cmp)) and abs(float(st_cmp[0]) - (-1.1048027043074446)) < 1e-6
+-        and d_neg[2] == 0.0
+-        and 0.0 < d_big[2] < d_big[0] + d_big[1]
+-    )
+-
+-    # away.py:_planned_fields GUARD_OFF (zones is None) & RETURN_DEL (away_until / away_band)
+-    from homeassistant.util import dt as dt_util
+-    now = dt_util.now()
+-    ocfg = OptimizationConfig(
+-        min_temp=19.0, max_temp=23.0, target_temp=21.0,
+-        zones=(ZoneComfort("z0", min_c=19.0, max_c=23.0),),
+-    )
+-    astate = away.AwayState(active=True, target_temperature=16.0, return_time=now + timedelta(hours=6), hours_until_return=6.0)
+-    pf = away._planned_fields(ocfg, astate, ())
+-    away_ok = "away_until" in pf and "away_band" in pf and "zone_bands" in pf and "zone_bands" in pf["away_band"]
+-
+-    from heatpump_optimizer import dhw_charges as _dc_p, dhw_planner as _dp_p
+-    from heatpump_optimizer.thermal_model import ThermalModel as _TM_p
+-    from unittest import mock as _mk_p
+-    _p_dp = ThermalParameters(dhw_enabled=True)
+-    _m_dp = _TM_p(_p_dp)
+-    _ctx_dp = _dp_p._DhwPlanContext(
+-        prices=np.ones(4), import_prices=np.ones(4), outdoor_temps=np.zeros(4), humidity=None, n_steps=4, dt=0.25, store=_p_dp.dhw_store,
+-        p_dhw_max=3.0, min_run_power=0.8, max_lead_steps=4, tank_exo_kw=None, beside_kw=None,
+-    )
+-    _pl_dp = _dp_p.DhwPlanner(_m_dp, OptimizationConfig(time_step_minutes=15),
+-                              charge_runs=_dc_p.ChargeRuns(start_cost=0.5, running=False, clamped=False))
+-    _sl_p: list[float] = []
+-    with _mk_p.patch.object(_dc_p.time, "sleep", side_effect=lambda s: _sl_p.append(s)):
+-        _dc_p._StoreProgram(
+-            _pl_dp, _ctx_dp, np.full(4, 2.0), (45.0, np.full(4, 0.2)), (np.full(4, 42.0), np.full(4, 50.0)), None, np.zeros(4),
+-        ).plan(np.ones(4, dtype=bool))
+-    dc_sleep_ok = len(_sl_p) >= 1 and all(x == 0 for x in _sl_p)
+-
+-    return {
+-        "r12-i2-over-batche topology _zone_places mixed-floor len > 1": topo_ok,
+-        "r12-i2-over-batche slab_seed judge raises implausible issue": slab_ok,
+-        "r12-i2-over-batche valve_store _step_series_lift hot-zone clamp": sl_ok,
+-        "r12-i2-over-batche away _planned_fields zones and away_band": away_ok,
+-        "r12-i2-over-batche dhw_charges _StoreProgram.plan yields GIL": dc_sleep_ok,
+-    }
+-=======
+-def _r12_i2_over_batche_pins() -> dict[str, bool]:
+-    """Pin delta sites from reconciling Batch I-2 r12b over origin/main + Batch E v13."""
+-    from datetime import datetime, timedelta, timezone
+-    from types import SimpleNamespace
+-    import numpy as np
+-    from heatpump_optimizer import away, slab_seed, topology as topo, valve_store as vs
+-    from heatpump_optimizer.optimizer import OptimizationConfig
+-    from heatpump_optimizer.zone_solver import ZoneComfort
+-    from harness import FakeHass
+-
+-    # topology.py:_zone_places CMP_BOUND (len(held) > 1 vs >= 1)
+-    _, _, valved_1, _ = topo._zone_places(True, (), (("radiators",), ("floor",)))
+-    _, _, valved_2, _ = topo._zone_places(True, (), (("radiators",), ("floor", "radiators")))
+-    topo_ok = valved_1 == ["upper_zone"] and valved_2 == ["upper_zone", "lower_zone"]
+-
+-    # slab_seed.py:judge refuses implausible floor return cleanly
+-    rd_hi = SimpleNamespace(ok=True, value=50.0, entity_id="sensor.floor_ret")
+-    from heatpump_optimizer.pump_signals import PumpSignals
+-    slab_ok = slab_seed.judge(rd_hi, 20.0, PumpSignals(), False) is False
+-
+-    # valve_store.py:_step_series_lift L885 CLAMP_DROP (hold_c=45, z=42>flow_c=35) & CMP_BOUND (hold_c=None, z==flow_c)
+-    st_cl1, _ = vs._step_series_lift(
+-        [(2.0, 24.0), (2.0, 42.0)], 35.0, 30.0, 24.0, 0.0, 0.1, 0.2, 0.25,
+-        vs.SourceStep(10.0, 45.0, 5.0), 15.0,
+-    )
+-    st_cl2, _ = vs._step_series_lift(
+-        [(2.0, 24.0), (2.0, 35.0)], 35.0, 30.0, 24.0, 0.0, 0.1, 0.2, 0.25,
+-        vs.SourceStep(10.0, 45.0, 5.0), 15.0,
+-    )
+-    st_cmp, src_cmp = vs._step_series_lift(
+-        [(2.0, 24.0), (2.0, 35.0)], 35.0, 30.0, 24.0, 0.0, 0.1, 0.2, 0.25,
+-        vs.SourceStep(10.0, None, 5.0), 15.0,
+-    )
+-    # valve_store.py:1227 CLAMP_DROP*2: wood_draw = min(w * drawn, max(avail_wood, 0.0))
+-    from heatpump_optimizer.thermal_model import ThermalParameters, ThermalState
+-    p_wt = ThermalParameters(two_zone_enabled=True, mixing_valve_mode="manual", buffer_tank_volume=500.0, wood_tank_configured=True, topology_layout_override="two_tank_4way")
+-    s_wt_neg = ThermalState(upper_floor_temperature=21.0, lower_floor_temperature=21.0, slab_temperature=21.0, buffer_tank_temperature=45.0, wood_tank_temperature=21.0)
+-    d_neg = vs.valve_two_zone_delivery(p_wt, s_wt_neg, 2.0, -5.0, 0.1, 35.0, 0.25, True)
+-    s_wt_big = ThermalState(upper_floor_temperature=21.0, lower_floor_temperature=21.0, slab_temperature=21.0, buffer_tank_temperature=45.0, wood_tank_temperature=32.0)
+-    d_big = vs.valve_two_zone_delivery(p_wt, s_wt_big, 2.0, 20.0, 0.1, 35.0, 0.25, True)
+-    sl_ok = (
+-        abs(float(st_cl1[0]) - float(st_cl2[0])) < 1e-12
+-        and all(np.isfinite(x) for x in (*st_cmp, *src_cmp)) and abs(float(st_cmp[0]) - (-1.1048027043074446)) < 1e-6
+-        and d_neg[2] == 0.0
+-        and 0.0 < d_big[2] < d_big[0] + d_big[1]
+-    )
+-
+-    # away.py:_planned_fields GUARD_OFF (zones is None) & RETURN_DEL (away_until / away_band)
+-    from homeassistant.util import dt as dt_util
+-    now = dt_util.now()
+-    ocfg = OptimizationConfig(
+-        min_temp=19.0, max_temp=23.0, target_temp=21.0,
+-        zones=(ZoneComfort("z0", min_c=19.0, max_c=23.0),),
+-    )
+-    astate = away.AwayState(active=True, target_temperature=16.0, return_time=now + timedelta(hours=6), hours_until_return=6.0)
+-    pf = away._planned_fields(ocfg, astate, ())
+-    away_ok = "away_until" in pf and "away_band" in pf and "zone_bands" in pf and "zone_bands" in pf["away_band"]
+-
+-    from heatpump_optimizer import emitter_learning as _el_p
+-    _el_sv = SimpleNamespace(space=1.0, dhw=0.0)
+-    _el_tp = ThermalParameters(mixing_valve_mode="manual")
+-    el_sf_ok = (
+-        _el_p._cycle_stop_and_refused(_el_tp, True, _el_sv, False, False, False, False, False, False) == (None, False)
+-        and _el_p._cycle_stop_and_refused(_el_tp, True, _el_sv, False, False, False, False, False, True) == (None, True)
+-    )
+-    return {
+-        "r12-i2-over-batche topology _zone_places mixed-floor len > 1": topo_ok,
+-        "r12-i2-over-batche slab_seed judge raises implausible issue": slab_ok,
+-        "r12-i2-over-batche valve_store _step_series_lift hot-zone clamp": sl_ok,
+-        "r12-i2-over-batche away _planned_fields zones and away_band": away_ok,
+-        "r12-late-m1-delta emitter_learning store_frozen refuses draw": el_sf_ok,
+-    }
+->>>>>>> 3321d46ddb (fix(r12-m2): use EntryConfig.heat_pump_power_entity in ThermalLearning._load_folds (entities.py barrier))
+ 
+ 
+ 
+-<<<<<<< d3371c25c8 (preview: join 2508095016)
+-||||||| a5b4956115
+-    calls = []
+-    notices = SimpleNamespace(report=lambda hass, issue, entity, data: calls.append((issue, entity)))
+-    reading_bad = SimpleNamespace(ok=False, value=None, entity_id="sensor.ret")
+-    slab_seed.judge(notices, object(), reading_bad, 20.0, None)
+-    ss_146_ok = len(calls) == 1 and calls[0][1] is None
+-=======
+-    reading_bad = SimpleNamespace(ok=False, value=None, entity_id="sensor.ret")
+-    ss_146_ok = slab_seed.judge(reading_bad, 20.0, None) is False
+->>>>>>> 3321d46ddb (fix(r12-m2): use EntryConfig.heat_pump_power_entity in ThermalLearning._load_folds (entities.py barrier))
+ 
+ 
+ 
+@@ -17093,7 +16823,6 @@ def _r12_prefull_cov_pins() -> dict[str, bool]:
+         "r12-prefull config_flow legionella <= setpoint returns None": cf_ok,
+     }
+ 
+-<<<<<<< d3371c25c8 (preview: join 2508095016)
+ 
+ def _brc_over_main_pins() -> dict[str, bool]:
+     """Pin the 5 merge-delta sites: _start_anchor, wood_share margin clamp, zone_groups min_flow_share, comfort_terms unheated."""
+@@ -17434,8 +17163,6 @@ def _r12_brc_engine_fix_pins() -> dict[str, bool]:
+         "r12-brc-engine N2 legionella judge knows combi store maximum": n2_ok,
+     }
+ 
+-||||||| a5b4956115
+-=======
+ 
+ def _r12_late_repairs_pins() -> dict[str, bool]:
+     """Regression & null-control pins for #5016 and #5019 late-review repairs."""
+@@ -17668,7 +17395,7 @@ def _r12_late_repairs_pins() -> dict[str, bool]:
+     # --- #5016 (4): diagnostics name stay reason and never show 'learned' when plan ignores it ---
+     p_2z = _dc_replace(p_1z, two_zone_enabled=True, upper_floor_emitter=em.EMITTER_RADIATORS, lower_floor_emitter=em.EMITTER_FLOOR)
+     stay_cases = (
+-        (_dc_replace(p_1z, dhw_combi_tank_enabled=True), "combi"),
++        (_dc_replace(p_1z, one_store=True), "combi"),
+         (_dc_replace(p_1z, second_source=True), "second_source"),
+         (_dc_replace(p_2z, upper_floor_emitter=None, lower_floor_emitter=None), "emitters_unanswered"),
+         (_dc_replace(p_1z, mixing_valve_mode=mv.MODE_NONE), "no_valve"),
+@@ -17696,7 +17423,7 @@ def _r12_late_repairs_pins() -> dict[str, bool]:
+     lr_nz.ensure_specs(p_nz)
+     lr_nz.count = 50
+     v_nz = lr_nz.diagnostics_view(p_nz)
+-    v_nz_combi = lr_nz.diagnostics_view(_dc_replace(p_nz, dhw_combi_tank_enabled=True))
++    v_nz_combi = lr_nz.diagnostics_view(_dc_replace(p_nz, one_store=True))
+     v_nz_sec = lr_nz.diagnostics_view(_dc_replace(p_nz, second_source=True))
+     stay_ok = stay_ok and (
+         v_nz["zones"][0]["source"] == "learned"
+@@ -17892,7 +17619,7 @@ def _r12_late_repairs_pins() -> dict[str, bool]:
+         and _v_met["zones"][0]["reason"] == "no_pump_heat"
+     )
+     # REST-final item 5: outputs_at_c uses plan nameplate value when stay holds (combi/second_source/etc.)
+-    _p_combi_out = ThermalParameters(mixing_valve_mode="manual", buffer_tank_volume=500.0, dhw_combi_tank_enabled=True)
++    _p_combi_out = ThermalParameters(mixing_valve_mode="manual", buffer_tank_volume=500.0, one_store=True)
+     _lr_co = el.EmitterLearner(); _lr_co.ensure_specs(_p_combi_out)
+     _lr_co.scales = np.array([0.1]); _lr_co.A = np.array([[20.0]]); _lr_co.B = np.array([2.0]); _lr_co.count = 12
+     _lr_np = el.EmitterLearner(); _lr_np.ensure_specs(_p_combi_out)
+@@ -18074,7 +17801,7 @@ def _r12_safety_s0_pins() -> dict[str, bool]:
+             C.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY: "sensor.supply",
+             C.CONF_SPACE_SETPOINT_POWER_FEEDBACK: fb,
+             C.CONF_POWER_ENTITY: "sensor.p",
+-            C.CONF_DHW_COMBI_TANK_ENABLED: combi, C.CONF_DHW_ENABLED: True,
++            **({C.CONF_COMBI_STORE: C.COMBI_STORE_LAYERED, C.CONF_BUFFER_MAX_TEMP: dhw_max} if combi else {}), C.CONF_DHW_ENABLED: True,
+             C.CONF_MIXING_VALVE_MODE: "manual", C.CONF_BUFFER_TANK_VOLUME: 500.0,
+             C.CONF_DHW_SETPOINT: dhw_max, C.CONF_DHW_MIN_TEMP: min(35.0, dhw_max - 12.0),
+             **({C.CONF_HEAT_PUMP_MAX_OUTLET_TEMP: max_out} if max_out is not None else {}),
+@@ -18119,14 +17846,34 @@ def _r12_safety_s0_pins() -> dict[str, bool]:
+     c33_ret_45, _ = _arb_written(True, 45.0, None, unit="return", heating=True)
+     # Power-feedback loop on combi limit 45 with hot supply 52 C must NOT exceed 45.0
+     _, c33_fb_52 = _arb_written(True, 45.0, None, heating=True, fb=True, supply_c=52.0)
++    # The loop itself, on: the pump draws 1.0 of a planned 1.8 kW with its supply already at or over the store's 45 C. A separate tank follows its supply.
++    def _loop_writes(combi: bool) -> list[float]:
++        out = []
++        for supply in (45.0, 47.0, 49.0, 52.0, 54.5):
++            hass_l = FakeHass({"number.flow": FakeState("35.0", attributes={"min": 20.0, "max": 65.0, "step": 0.5, "unit_of_measurement": "°C"}),
++                               "sensor.supply": FakeState(str(supply), attributes={"unit_of_measurement": "°C"}),
++                               "sensor.p": FakeState("1.0", attributes={"unit_of_measurement": "kW"})})
++            cfg_l = {C.CONF_SPACE_SETPOINT_ENTITY: "number.flow", C.CONF_SPACE_SETPOINT_UNIT: "flow", C.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY: "sensor.supply",
++                     C.CONF_POWER_ENTITY: "sensor.p", C.CONF_SPACE_SETPOINT_POWER_FEEDBACK: True}
++            tp_l = ThermalParameters(one_store=combi, dhw_enabled=True, mixing_valve_mode="manual", buffer_tank_volume=500.0, buffer_max_temp=45.0 if combi else 70.0)
++            st_l = ThermalState(room_temperature=21.0, slab_temperature=22.0, outdoor_temperature=0.0, buffer_tank_temperature=supply, dhw_temperature=supply)
++            inp_l = pa.ArbiterInputs(hass=hass_l, entry=FakeEntry(data=cfg_l), config=cfg_l, mode=C.MODE_AUTO, plan_stale=False, entry_released=False, state=st_l,
++                                     plan=SimpleNamespace(power_schedule=[1.8] * 2, dhw_power_schedule=[0.0] * 2, timestamps=[now, now + timedelta(minutes=15)], solve_band=None, duty_floor_kw=None),
++                                     thermal=ThermalModel(tp_l), params=tp_l, action=None, measured_power_kw=1.0, defrosting=False, disinfecting=False)
++            held_l = pa.ArbiterState()
++            out.append([pa._feedback(held_l, inp_l, now + timedelta(minutes=k), pa._flow_target(inp_l, "space", now), True) for k in range(2)][-1])
++        return out
++
++    c33_loop, c33_loop_sep = _loop_writes(True), _loop_writes(False)
+     c33_ok = (
+-        abs(c33_combi_45_h - 45.0) < 1e-6 and c33_w_45_h == 45.0 and c33_w_45_idle is not None and c33_w_45_idle <= 45.0
++        c33_loop == [45.0] * 5 and max(c33_loop_sep) > 50.0
++        and abs(c33_combi_45_h - 45.0) < 1e-6 and c33_w_45_h == 45.0 and c33_w_45_idle is not None and c33_w_45_idle <= 45.0
+         and abs(c33_sep_45_h - 55.0) < 1e-6 and c33_w_sep_h == 55.0
+         and abs(c33_combi_60_h - 55.0) < 1e-6 and c33_w_60_h == 55.0
+         and abs(c33_cap45_i - 45.0) < 1e-6 and c33_w_cap45_i == 45.0 and c33_w_cap45_h == 45.0
+-        and abs(c33_c48_i - 48.0) < 1e-6 and c33_w_c48_i == 48.0 and c33_w_c48_h == 48.0
++        and abs(c33_c48_i - 45.0) < 1e-6 and c33_w_c48_i == 45.0 and c33_w_c48_h == 45.0  # the store's own maximum: no curve lifts it
+         and abs(c33_nostate - 45.0) < 1e-6
+-        and abs(c33_c30 - 35.0) < 1e-6 and c33_w_c30 == 35.0
++        and abs(c33_c30 - 32.0) < 1e-6 and c33_w_c30 == 32.0
+         and abs(c33_ret_45 - 40.0) < 1e-6
+         and c33_fb_52 is not None and abs(c33_fb_52 - 45.0) < 1e-6
+     )
+@@ -18158,14 +17905,15 @@ def _r12_safety_s0_pins() -> dict[str, bool]:
+     stale_inp = coord.arbiter_inputs()
+     hass_live.states._states["sensor.dhw"] = FakeState("unavailable")
+     null_inp = coord.arbiter_inputs()
+-    # Combi store with two probes (buffer 22.0, dhw 48.5): both fields take buffer 22.0; if buffer unavailable, both take 48.5
++    # Layered store with two probes (buffer 22.0, dhw 48.5): each layer takes its own; an unavailable buffer probe leaves the cycle's 41.0.
++    # A uniform store reads the top probe alone, and one probe alone reads for the hot water, as the cycle does (tank_memory.store_probes).
+     hass_cb = FakeHass({
+         "sensor.dhw": FakeState("48.5", attributes={"unit_of_measurement": "°C"}, last_updated=fresh_t),
+         "sensor.buf": FakeState("22.0", attributes={"unit_of_measurement": "°C"}, last_updated=fresh_t),
+     })
+     cfg_cb = {
+         "tibber_token": "x", "weather_entity": "weather.home",
+-        C.CONF_DHW_ENABLED: True, C.CONF_DHW_COMBI_TANK_ENABLED: True,
++        C.CONF_DHW_ENABLED: True, C.CONF_COMBI_STORE: C.COMBI_STORE_LAYERED,
+         C.CONF_MIXING_VALVE_MODE: "manual", C.CONF_BUFFER_TANK_VOLUME: 500.0,
+         C.CONF_DHW_TEMP_ENTITY: "sensor.dhw", C.CONF_BUFFER_TANK_TEMP_ENTITY: "sensor.buf",
+     }
+@@ -18175,6 +17923,21 @@ def _r12_safety_s0_pins() -> dict[str, bool]:
+     cb_both = coord_cb.arbiter_inputs()
+     hass_cb.states._states["sensor.buf"] = FakeState("unavailable")
+     cb_dhw_only = coord_cb.arbiter_inputs()
++
++    def _cb_levels(**over):
++        hass_x = FakeHass({"sensor.dhw": FakeState("48.5", attributes={"unit_of_measurement": "°C"}, last_updated=fresh_t),
++                           "sensor.buf": FakeState("22.0", attributes={"unit_of_measurement": "°C"}, last_updated=fresh_t)})
++        cx = coord_mod.HeatPumpOptimizerCoordinator(hass_x, FakeEntry(entry_id="s0_c39_x", data={k: v for k, v in {**cfg_cb, **over}.items() if v is not None}))
++        cx._current_state = ThermalState(room_temperature=20.0, slab_temperature=21.0, outdoor_temperature=0.0, buffer_tank_temperature=41.0, dhw_temperature=41.0)
++        got = cx.arbiter_inputs().state
++        return got.dhw_temperature, got.buffer_tank_temperature
++
++    cb_probes_ok = (
++        _cb_levels(**{C.CONF_COMBI_STORE: C.COMBI_STORE_UNIFORM}) == (48.5, 41.0)
++        and _cb_levels(**{C.CONF_DHW_TEMP_ENTITY: None}) == (22.0, 41.0)
++        and _cb_levels(**{C.CONF_BUFFER_TANK_TEMP_ENTITY: None}) == (48.5, 41.0)
++        and _cb_levels(**{C.CONF_COMBI_STORE: None}) == (48.5, 22.0)
++    )
+     c39_ok = (
+         live_inp.state is not None
+         and abs(live_inp.state.dhw_temperature - 48.5) < 1e-6
+@@ -18183,8 +17946,9 @@ def _r12_safety_s0_pins() -> dict[str, bool]:
+         and abs(live_inp.state.outdoor_temperature - (-7.5)) < 1e-6
+         and stale_inp.state is not None and abs(stale_inp.state.dhw_temperature - 45.0) < 1e-6
+         and null_inp.state is not None and abs(null_inp.state.dhw_temperature - 45.0) < 1e-6
+-        and cb_both.state is not None and abs(cb_both.state.dhw_temperature - 22.0) < 1e-6 and abs(cb_both.state.buffer_tank_temperature - 22.0) < 1e-6
+-        and cb_dhw_only.state is not None and abs(cb_dhw_only.state.dhw_temperature - 48.5) < 1e-6 and abs(cb_dhw_only.state.buffer_tank_temperature - 48.5) < 1e-6
++        and cb_both.state is not None and abs(cb_both.state.dhw_temperature - 48.5) < 1e-6 and abs(cb_both.state.buffer_tank_temperature - 22.0) < 1e-6
++        and cb_dhw_only.state is not None and abs(cb_dhw_only.state.dhw_temperature - 48.5) < 1e-6 and abs(cb_dhw_only.state.buffer_tank_temperature - 41.0) < 1e-6
++        and cb_probes_ok
+     )
+ 
+     # 3. R12-CLASS-CLOSE-PRODUCT[54](2): wood_slots_to_kw proportional overlap (100%, not 125%)
+@@ -18301,7 +18065,7 @@ def _r12_safety_s0_pins() -> dict[str, bool]:
+ 
+     return {
+         "r12-s0 c33 combi written space flow capped at combi/outlet limits + feedback loop + return offset (nulls: sep/60 C stay 55 C)": c33_ok,
+-        "r12-s0 c39 D15-F2 ArbiterInputs live temps + outdoor + stale guard + combi one-level rule (null: fallback)": c39_ok,
++        "r12-s0 c39 D15-F2 ArbiterInputs live temps + outdoor + stale guard + a combi store's probes as the cycle reads them (null: fallback)": c39_ok,
+         "r12-s0 c54(2) wood_slots_to_kw proportional overlap sums to 100% (null: aligned quarter)": c54_ok,
+         "r12-s0 c51(2) off_restore persists disarm per-key and after post-snapshot arm (null: no-op)": c51_ok,
+         "r12-s0 c60(d) scenario_offer rejects spiked LTS rows and keeps normal/VND/boundary hours": c60_ok,
+@@ -18371,6 +18135,5 @@ def _r12_carries_phys_act_ledger_pins() -> dict[str, bool]:
+     }
+ 
+ 
+->>>>>>> 3321d46ddb (fix(r12-m2): use EntryConfig.heat_pump_power_entity in ThermalLearning._load_folds (entities.py barrier))
+ if __name__ == "__main__":
+     raise SystemExit(main())

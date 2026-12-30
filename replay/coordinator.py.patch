@@ -1,0 +1,29 @@
+diff --git a/custom_components/heatpump_optimizer/coordinator.py b/custom_components/heatpump_optimizer/coordinator.py
+index 7a5c630590..3fd7461834 100644
+--- a/custom_components/heatpump_optimizer/coordinator.py
++++ b/custom_components/heatpump_optimizer/coordinator.py
+@@ -245,7 +245,7 @@ from . import duty_switch, early_cutoff, fault_hold, frost_hold, pump_arbiter, p
+ from . import issues, setpoint_check
+ from . import quiet_windows
+ from . import room_record, rooms, slab_keep, slab_seed, tank_memory
+-from .tank_memory import open_loop_plan_value as _open_loop_plan_value, tank_levels
++from .tank_memory import open_loop_plan_value as _open_loop_plan_value, store_probes, tank_levels
+ from . import price_tiles
+ from . import solve_gate, whatif, work
+ from .pump_mode import FULL_CAPABILITY, ModeCapability
+@@ -3230,12 +3230,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+         ctx = _ctx_of(self)
+         st = ctx._current_state
+         if st is not None:
+-            rdr = _live_reader(self)
+-            buf, dhw = rdr.read(CONF_BUFFER_TANK_TEMP_ENTITY).ok_value, rdr.read(CONF_DHW_TEMP_ENTITY).ok_value
+-            if ctx._thermal_params.combi_tank_active:
+-                buf = dhw = buf if buf is not None else dhw
++            rdr, tp = _live_reader(self), ctx._thermal_params
++            dhw, buffer = store_probes(tp.one_store, rdr.read(CONF_DHW_TEMP_ENTITY), rdr.read(CONF_BUFFER_TANK_TEMP_ENTITY), tp.combi_read_lower_probe)
+             room_r, out_r = rdr.read(CONF_INDOOR_TEMP_ENTITY), rdr.read(CONF_OUTDOOR_TEMP_ENTITY)
+-            live = {f: v for f, v in (("dhw_temperature", dhw), ("buffer_tank_temperature", buf), ("room_temperature", room_r.value if room_r.ok else None), ("outdoor_temperature", out_r.value if out_r.ok else None)) if v is not None}
++            live = {f: v for f, v in (("dhw_temperature", dhw.ok_value), ("buffer_tank_temperature", buffer.ok_value), ("room_temperature", room_r.value if room_r.ok else None), ("outdoor_temperature", out_r.value if out_r.ok else None)) if v is not None}
+             st = replace(st, **live) if live else st
+         return pump_arbiter.ArbiterInputs(
+             hass=self.hass, entry=self.entry, config=ctx._config, mode=self._mode, plan=self._optimization_result, plan_stale=self._plan_is_stale(),

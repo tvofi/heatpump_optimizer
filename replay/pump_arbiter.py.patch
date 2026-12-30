@@ -1,0 +1,89 @@
+diff --git a/custom_components/heatpump_optimizer/pump_arbiter.py b/custom_components/heatpump_optimizer/pump_arbiter.py
+remerge CONFLICT (content): Merge conflict in custom_components/heatpump_optimizer/pump_arbiter.py
+index 2940f8354a..b5824045cc 100644
+--- a/custom_components/heatpump_optimizer/pump_arbiter.py
++++ b/custom_components/heatpump_optimizer/pump_arbiter.py
+@@ -798,49 +798,21 @@ def _flow_target(
+         )
+     if duty is not None:
+         return _gate_c(inp)
+-<<<<<<< d3371c25c8 (preview: join 2508095016)
+     outdoor = float(inp.state.outdoor_temperature)
+     curve = inp.thermal.curve_flow_temp(outdoor)
+     stop_c = _combi_heat_stop_c(inp)
+     ceiling = min(_heat_ceiling_c(inp.config), math.inf if stop_c is None else stop_c)
+     # Move hold/curve to the entity's own terms before capping; bare flow hold stays uncapped.
+-||||||| a5b4956115
+-    outdoor = float(inp.state.outdoor_temperature)
+-    curve = inp.thermal.curve_flow_temp(outdoor)
+-    ceiling = _heat_ceiling_c(inp.config)
+-    # The hold and the curve are supply temperatures: moved to the entity's
+-    # own terms before the ceiling, which already is in them, caps the curve.
+-    # A flow target's bare hold stays uncapped, as it always was; a return
+-    # target's is capped too, so it never sits above the ceiling it was given.
+-=======
+-    curve = inp.thermal.curve_flow_temp(float(inp.state.outdoor_temperature))
+-    stop_c = _combi_heat_stop_c(inp, curve)
+-    ceiling = _heat_ceiling_c(inp.config) if stop_c is None else min(_heat_ceiling_c(inp.config), stop_c)
+-    # Hold and curve are supply temps; convert before ceiling/combi stop caps them.
+->>>>>>> 3321d46ddb (fix(r12-m2): use EntryConfig.heat_pump_power_entity in ThermalLearning._load_folds (entities.py barrier))
+     target = _as_target(inp.config, FLOW_HOLD_C if curve is None else max(curve, FLOW_HOLD_C))
+     hold = min(target, ceiling) if (curve is not None or _return_unit(inp.config) or stop_c is not None) else target
+     return _bounded(inp, "space_setpoint", hold, _gate_floor_c(inp.config), hi=_space_limit_c(inp))
+ 
+ 
+-<<<<<<< d3371c25c8 (preview: join 2508095016)
+ def _combi_heat_stop_c(inp: ArbiterInputs) -> float | None:
+     """Combi-store space ceiling in entity terms (R12-CLASS-CLOSE-PRODUCT[33])."""
+     return None if inp.params is None or (stop := inp.params.combi_heat_stop_c) is None else _as_target(inp.config, stop)
+ 
+ 
+-||||||| a5b4956115
+-=======
+-def _combi_heat_stop_c(inp: ArbiterInputs, curve: float | None = None) -> float | None:
+-    if not getattr(inp.params, "combi_store_limited", False):
+-        return None
+-    if curve is None and inp.state is not None:
+-        curve = inp.thermal.curve_flow_temp(float(inp.state.outdoor_temperature))
+-    stop = inp.params.pump_heat_stop_c(FLOW_HOLD_C if curve is None else max(curve, FLOW_HOLD_C))
+-    return None if stop is None else _as_target(inp.config, stop)
+-
+-
+->>>>>>> 3321d46ddb (fix(r12-m2): use EntryConfig.heat_pump_power_entity in ThermalLearning._load_folds (entities.py barrier))
+ class MapInputs(NamedTuple):
+     """What a heating step's level is mapped on (:func:`_flow_target`)."""
+ 
+@@ -864,17 +836,9 @@ def _map_inputs(
+     ``settle``: the served record (:func:`_settle`), whose swap anchors the floor (:mod:`.flow_anchor`)."""
+     p_min, p_max = _band_kw(inp)
+     boost_c = _boost_ceiling_c(inp) if boosted else None
+-<<<<<<< d3371c25c8 (preview: join 2508095016)
+     # The level map's top is one the pump takes: under the high limit and any combi-store ceiling.
+     stop_c = _combi_heat_stop_c(inp)
+     heat_c = min(_heat_ceiling_c(inp.config) if boost_c is None else boost_c, _space_limit_c(inp) or math.inf, math.inf if stop_c is None else stop_c)
+-||||||| a5b4956115
+-    # The level map's top is one the pump takes: under the high limit.
+-    heat_c = min(_heat_ceiling_c(inp.config) if boost_c is None else boost_c, _space_limit_c(inp) or math.inf)
+-=======
+-    stop_c = _combi_heat_stop_c(inp)
+-    heat_c = min(_heat_ceiling_c(inp.config) if boost_c is None else boost_c, _space_limit_c(inp) or math.inf, math.inf if stop_c is None else stop_c)
+->>>>>>> 3321d46ddb (fix(r12-m2): use EntryConfig.heat_pump_power_entity in ThermalLearning._load_folds (entities.py barrier))
+     live = _flow_inlet_c(inp)
+     anchor = live if settle is None else settle.anchor_c(
+         live, _flow_inlet_c(inp, flow_anchor.SPACE_SIDE_KEYS), now, FEEDBACK_START_HOLD, timedelta(minutes=LEASE_MINUTES))
+@@ -980,15 +944,9 @@ def _feedback_bounds(rec: FeedbackRun, inp: ArbiterInputs, level: float) -> tupl
+     or the controller's upper limit."""
+     clear, lowest = _heating_floor_c(inp)
+     lo = max(v for v in (level - FEEDBACK_DOWN_K, rec.cut_lo_c, clear, _setpoint_limits_c(inp)[0]) if v is not None)
+-<<<<<<< d3371c25c8 (preview: join 2508095016)
+     highs = [_heat_ceiling_c(inp.config)]
+     if (stop_c := _combi_heat_stop_c(inp)) is not None:
+         highs.append(stop_c)
+-||||||| a5b4956115
+-    highs = [_heat_ceiling_c(inp.config)]
+-=======
+-    highs = [v for v in (_heat_ceiling_c(inp.config), _combi_heat_stop_c(inp)) if v is not None]
+->>>>>>> 3321d46ddb (fix(r12-m2): use EntryConfig.heat_pump_power_entity in ThermalLearning._load_folds (entities.py barrier))
+     highs += [v for v in (rec.cut_hi_c, _space_limit_c(inp)) if v is not None and v >= lowest]
+     return lo, min(highs)
+ 
