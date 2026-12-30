@@ -24,7 +24,7 @@ self-test lane-skip-decision rc=0 (0 s, logs/015.log)
 self-test probe-bridge rc=0 (0 s, logs/016.log)
 self-test plan-public rc=0 (1 s, logs/017.log)
 self-test toolchain rc=0 (1 s, logs/018.log)
-self-test round-metrics: NOT RUN
+self-test round-metrics rc=0 (95 s, logs/019.log)
 self-test token-ledger: NOT RUN
 self-test session-yield: NOT RUN
 self-test plant-recall: NOT RUN
