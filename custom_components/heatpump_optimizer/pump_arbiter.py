@@ -898,7 +898,6 @@ def _feedback_running(held: ArbiterState, rec: FeedbackRun, inp: ArbiterInputs, 
     if not was_running:
         rec.start = now
     lo, hi = _feedback_bounds(rec, inp, level)
-    hi = min(hi, max(level - flow_limit.store_over_need_k(inp, now), _heating_floor_c(inp)[1]))
     rec.w_c = min(max(level + FEEDBACK_K_PER_KW * (aim - draw), lo), hi)
     out = _bounded(inp, "space_setpoint", rec.w_c, _gate_floor_c(inp.config), lo=rec.w_c, hi=hi)
     wanted, sent = rec.w_c - level, 0.0 if out is None else out - level

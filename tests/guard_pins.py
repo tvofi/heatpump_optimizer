@@ -17874,8 +17874,7 @@ def _r12_safety_s0_pins() -> dict[str, bool]:
     # Power-feedback loop on combi limit 45 with partial-load aim 2.5 kW > draw 1.0 kW and hot supply 52 C must run and NOT exceed 45.0
     _, c33_fb_52 = _arb_written(True, 45.0, None, heating=True, fb=True, supply_c=52.0)
     # The loop itself, on: the pump draws 1.0 of a planned 1.8 kW with its supply already at or over the store's 45 C. A separate tank follows its supply.
-    # With the hot water at 45 C and the store's maximum left at 70, the same loop follows its supply only where the plan's own store goes there.
-    def _loop_writes(combi: bool, store_max: float = 45.0, planned: tuple[float, ...] = ()) -> list[float]:
+    def _loop_writes(combi: bool) -> list[float]:
         out = []
         for supply in (45.0, 47.0, 49.0, 52.0, 54.5):
             hass_l = FakeHass({"number.flow": FakeState("35.0", attributes={"min": 20.0, "max": 65.0, "step": 0.5, "unit_of_measurement": "°C"}),
@@ -17883,27 +17882,18 @@ def _r12_safety_s0_pins() -> dict[str, bool]:
                                "sensor.p": FakeState("1.0", attributes={"unit_of_measurement": "kW"})})
             cfg_l = {C.CONF_SPACE_SETPOINT_ENTITY: "number.flow", C.CONF_SPACE_SETPOINT_UNIT: "flow", C.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY: "sensor.supply",
                      C.CONF_POWER_ENTITY: "sensor.p", C.CONF_SPACE_SETPOINT_POWER_FEEDBACK: True}
-            tp_l = ThermalParameters(one_store=combi, dhw_enabled=True, mixing_valve_mode="manual", buffer_tank_volume=500.0, buffer_max_temp=store_max if combi else 70.0,
-                                     dhw_setpoint=45.0, dhw_min_temp=35.0)
+            tp_l = ThermalParameters(one_store=combi, dhw_enabled=True, mixing_valve_mode="manual", buffer_tank_volume=500.0, buffer_max_temp=45.0 if combi else 70.0)
             st_l = ThermalState(room_temperature=21.0, slab_temperature=22.0, outdoor_temperature=0.0, buffer_tank_temperature=supply, dhw_temperature=supply)
             inp_l = pa.ArbiterInputs(hass=hass_l, entry=FakeEntry(data=cfg_l), config=cfg_l, mode=C.MODE_AUTO, plan_stale=False, entry_released=False, state=st_l,
-                                     plan=SimpleNamespace(power_schedule=[1.8] * 2, dhw_power_schedule=[0.0] * 2, timestamps=[now, now + timedelta(minutes=15)], solve_band=None, duty_floor_kw=None,
-                                                          buffer_temp_trajectory=list(planned)),
+                                     plan=SimpleNamespace(power_schedule=[1.8] * 2, dhw_power_schedule=[0.0] * 2, timestamps=[now, now + timedelta(minutes=15)], solve_band=None, duty_floor_kw=None),
                                      thermal=ThermalModel(tp_l), params=tp_l, action=None, measured_power_kw=1.0, defrosting=False, disinfecting=False)
             held_l = pa.ArbiterState()
             out.append([pa._feedback(held_l, inp_l, now + timedelta(minutes=k), pa._flow_target(inp_l, "space", now), True) for k in range(2)][-1])
         return out
 
     c33_loop, c33_loop_sep = _loop_writes(True), _loop_writes(False)
-    cools, charges = (44.0, 42.0, 40.0), (44.0, 56.0, 56.0)
-    c33_unasked, c33_asked, c33_asked_later = (_loop_writes(True, 70.0, plan) for plan in (cools, charges, (*cools, 56.0)))
-    c33_store_ok = (
-        max(c33_unasked) <= 45.0 and min(c33_unasked) >= 44.0 and c33_asked_later == c33_unasked  # a charge booked for a later step is not this step's
-        and c33_asked == c33_loop_sep and _loop_writes(False, planned=cools) == c33_loop_sep
-        and max(_loop_writes(True, 50.0, charges)) == 50.0
-    )
     c33_ok = (
-        max(c33_loop) == 45.0 and min(c33_loop) >= 44.0 and max(c33_loop_sep) > 50.0 and c33_store_ok
+        c33_loop == [45.0] * 5 and max(c33_loop_sep) > 50.0
         and abs(c33_combi_45_h - 45.0) < 1e-6 and c33_w_45_h == 45.0 and c33_w_45_idle is not None and c33_w_45_idle <= 45.0
         and abs(c33_sep_45_h - 55.0) < 1e-6 and c33_w_sep_h == 55.0
         and abs(c33_combi_60_h - 55.0) < 1e-6 and c33_w_60_h == 55.0
