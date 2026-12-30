@@ -9,3 +9,4 @@
 1798634495 HB waits for done-new-guard_pins
 1798634525 HB waits for done-new-features_model
 1798634722 HB waits for done-head-guard_pins
+1798634733 CKPT parity bit-exact, four test scripts same outcome as head; stress.py whole is running snapshot b8cba8558f47
