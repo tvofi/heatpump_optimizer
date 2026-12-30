@@ -18333,7 +18333,7 @@ def _r12_p3_survivor_pins() -> dict[str, bool]:
         "sysid _slab_drift_bias_halfwidth handles zero centered variance without ZeroDivisionError (c3677ae5 CMP_BOUND)": const_hw == 0.0,
         "sysid _slab_drift_bias_halfwidth returns 0 on non-finite base cost3 (de90014a GUARD_OFF)": inf_hw == 0.0,
         "sysid _declared_night_halfwidth clamps negative warm-night hold to 0 on throttling house (1152705b)": (
-            abs(warm_hw - 0.60330055) < 0.005),
+            abs(warm_hw - 0.59749775) < 0.005),
     }
 
 

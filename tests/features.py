@@ -77310,7 +77310,7 @@ R.check(
     f"{_pp_fb}",
 )
 _pp_low = _pa._flow_target(
-    _PaNS(mode="auto", params=None,
+    _PaNS(mode="auto",
         config={_PP_FLOW_KEY: 48.0, "space_setpoint_entity": "number.flow"},
         hass=FakeHass({"number.flow": FakeState("40", attributes={"min": 20, "max": 70})}),
         state=_PaNS(
