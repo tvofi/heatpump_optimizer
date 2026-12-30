@@ -2,7 +2,7 @@ patch ready
 
 Patch for 820242c65bb0f6e8631a0d9b985768e3d2442776 (`git apply patch.diff`). Findings 2, 3 and 5 of `probe/pre-t-review-brc2-rest-820242c6` are repaired, with the text part of finding 9. The physics, `features*.py`, `guard_pins.py` and the claims are untouched.
 
-**For the orchestrator.** One file outside the named list is changed: `assistant_flow.py`, 4 lines, because the assistant repeats these refusals and would otherwise show a gap where the temperature belongs. The rule itself stands in `comfort_band.py`, the module for rules between fields, and `PRESET_WARNING` moved unchanged to `presets.py`. With all of it in `config_flow.py` four structure budgets broke; now none does that the head did not already.
+**For the orchestrator.** Three files outside the named list are changed: `comfort_band.py`, `presets.py` and `assistant_flow.py`. None is on the list of files that are not mine. `assistant_flow.py` changes by 4 lines, because the assistant repeats these refusals and would otherwise show a gap where the temperature belongs. The rule itself stands in `comfort_band.py`, the module for rules between fields, and `PRESET_WARNING` moved unchanged to `presets.py`. With all of it in `config_flow.py` four structure budgets broke; now none does that the head did not already.
 
 ## Finding 2: a combi answer that cannot work
 
