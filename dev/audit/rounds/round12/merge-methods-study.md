@@ -144,7 +144,7 @@ F1 to F4 stand as the study read them. This part was read on 30 December with F1
 | Single-PR | median `0.20 h`, p90 `49.46 h` (`26`) | median `7.11 h`, p90 `22.92 h` (`96`) |
 | Joined-Batch | median `4.47 h`, p90 `28.26 h` (`13`) | median `5.43 h`, p90 `10.86 h` (`15`) |
 
-The single median is that of the hotfixes, which merged minutes after they were opened. The two p90 of the study's window differ from F3's (`23.32 h`, `13.67 h`) at the same counts and medians; the cause was not looked for.
+Half of the single pull requests merged within 12 minutes of being opened; the hotfixes were not timed apart from the rest. The two p90 of the study's window differ from F3's (`23.32 h`, `13.67 h`) at the same counts and medians; the cause was not looked for.
 
 | `ci.yml` runs created after the cut | Runs | Success | Failure | Cancelled |
 |---|---:|---:|---:|---:|
@@ -154,7 +154,7 @@ The single median is that of the hotfixes, which merged minutes after they were 
 | `push` (`main`) | 49 | 0 | 6 | 43 (`87.8%`) |
 | `workflow_dispatch` | 1 | 0 | 1 | 0 |
 
-No push run of `main` succeeded after the cut: each merge cancels the run of the one before it, and the six that finished were red.
+No push run of `main` succeeded after the cut: 43 were cancelled and the six that finished were red.
 
 Roster bookkeeping, F4's command at roster `073e388475`: `13` open groups, `1` of them with its commit on `main` (`R12-OWNER-STATELESS-DOCS`); `57` open issues are named by a group whose commit is on `main`. That is no count of forgotten closing lines: many of these groups moved to round 13 with their issues open on purpose.
 
