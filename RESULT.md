@@ -5,8 +5,8 @@ target=897ad68493c99734f24491af63b52992f74ad281
 main=5f85c2f1743fcf3e5db7ce83e10010721040c5d1
 tree=bef81bb8320a515bdfadb35f3eab9a93bae0e1c7
 
-GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_model.py: NOT RUN to its end yet: running for 6 min, last line: ok   a solve whose descents raise says failed, and never ships the all-off plan as optimal; with the first alone sound, and with none raising (the null control)
-GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_dhw.py: NOT RUN
+GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_model.py rc=0 (421 s, logs/000.log)
+GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_dhw.py: NOT RUN to its end yet: running for 3 min, last line: ok   a plan whose cheapest steps open on an Off hour runs its due disinfection cycle where the whole hold fits: 60 C for three steps, asked of the store at no O
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/boost_duration.py: NOT RUN
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/wood_advisor.py: NOT RUN
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/cycle_lane.py: NOT RUN
