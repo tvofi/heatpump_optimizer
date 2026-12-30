@@ -629,8 +629,7 @@ Disabled by default: Buffer Tank Temperature, Compressor Frequency
 Advisor, Compressor Starts, Cost Contract Comparison, Cost Monthly Peak Power,
 Cost Power Headroom, DHW Heavy Day Demand, DHW Mixed Water, DHW Temperature,
 Floor Heating Return Temperature, Heat-Curve Displace, Heat-Curve Effective
-Displace, Learning Finalize Debug Collection,
-Lower Floor Temperature, Measured Power, Slab Temperature (Estimated), Solar
+Displace, Lower Floor Temperature, Measured Power, Slab Temperature (Estimated), Solar
 Surplus Forecast, Upper Floor Temperature, Valve Target Recommendation,
 Wood-Burn Night Advisor and Wood Cheaper Than Heat Pump.
 
@@ -883,7 +882,7 @@ Full theory, with every mechanism and its defaults:
 
 ## Changing settings after setup
 
-Open the integration and choose **Configure**. Instead of one long form you get a menu of 29 pages: 25 settings pages, two read-only pages (system overview and all settings as text), one search page (**Find a setting**), and one action page (**Reset to factory defaults**). The three-level menu has seven first-level entries — six groups and **Find a setting** — and each settings page saves independently. **Find a setting** opens the page a setting
+Open the integration and choose **Configure**. Instead of one long form you get a menu of 31 pages: 26 settings pages, three read-only pages (system overview, setup check, and all settings as text), one search page (**Find a setting**), and one action page (**Reset to factory defaults**). The three-level menu has seven first-level entries — six groups and **Find a setting** — and each settings page saves independently. **Find a setting** opens the page a setting
 lives on from a word of its name, so you need not know which page holds it.
 **System overview & setup → AI setup assistant** lets you copy a redacted brief to an external assistant and paste back up to 12 `hpo-suggest/1` suggestions for review before saving. Comfort and hot-water temperatures are never proposed, and suggestions may be wrong.
 
@@ -1014,6 +1013,15 @@ Each clears itself once the cause is gone.
 - **Disinfection goes above your hot water charge limit** — the disinfection temperature is above the charge limit. That is allowed; the notice says so, so the one hot day per interval is no surprise.
 - **The price feed and Home Assistant name different currencies** — costs are published in the feed's currency. Set Home Assistant's currency to match, or choose a price sensor in it.
 - **An emitter kind is not known** — the settings name a kind of emitter this version does not have, and it counts as radiators. Pick the right kind on *Building type and emitters* and save, or update the integration.
+- **The house does not lose heat as the building answers say** — the learned heat loss disagrees with the area, era, foundation and structure entered under *Building type and emitters*; check those answers on *Set-up check*.
+- **A sensor does not react to hot water as its place should** — a tank or pump temperature sensor did not move as expected during hot-water runs; check the sensor assignment on *Set-up check*.
+- **A floor loop is warmer than floor heating gets** — the loop return stays well above the room; if the loop feeds radiators, switch its emitter kind under *Building type and emitters*.
+- **Two temperature sensors look swapped** — while the pump heats, the supply and return (or paired) sensors read in the opposite order; check their assignments on *Set-up check*.
+- **Hot water stops below the planned temperature** — the pump ends hot-water runs before the tank reaches the planned set-point; check the pump's own outlet limit on *Set-up check*.
+- **The heat pump draws more than its entered highest power** — measured electrical power exceeded the configured maximum; verify the power entity and *Heat pump maximum power* on *Set-up check*.
+- **One sensor is chosen for two different waters** — the same sensor entity is assigned to two distinct water or air places; assign separate sensors on *Set-up check*.
+- **The loop return sensor follows the heat pump's own return** — the loop return tracks the heat pump return despite a buffer tank between them; verify the sensor placement on *Set-up check*.
+- **The hot water sensor reads far under your minimum** — the tank probe stays well below your hot-water minimum during demand hours; check the tank sensor assignment on *Set-up check*.
 - **A price entity reports a unit the optimizer cannot read** — the number is used as published. Choose a sensor that prices per kWh, MWh or Wh in a currency or its hundredth.
 - **A configured grid fee looks 100× too large** — almost always öre or cents entered where whole currency was meant. Correct it on **Transfer fees and contract**.
 - **A configured grid fee is negative** — almost always a sign slip. Correct it on **Transfer fees and contract**.
