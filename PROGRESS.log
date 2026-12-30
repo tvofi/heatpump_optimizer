@@ -7,3 +7,5 @@
 1798649497 HB alive
 1798649533 INIT r12-merge-1
 1798649752 CKPT whole.py run started detached at e6494df9; plan written snapshot 3426e1f65f33
+1798649762 HB alive
+1798649762 HB waits for done-ciproxy-g2g1
