@@ -32,7 +32,7 @@ self-test owner-only-launcher rc=0 (79 s, logs/023.log)
 self-test corpus-mirror rc=0 (137 s, logs/024.log)
 self-test owner-only-channel rc=0 (138 s, logs/025.log)
 self-test early-red-replay rc=0 (1 s, logs/026.log)
-self-test loop-ledger: NOT RUN
+self-test loop-ledger rc=0 (50 s, logs/027.log)
 self-test field-coverage: NOT RUN
 self-test comment-poster: NOT RUN
 self-test push-script-decisions: NOT RUN
