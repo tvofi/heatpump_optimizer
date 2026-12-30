@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:_nzone_pump_heat GUARD_OFF ddec611b",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    if not throttled:  # no tank to read: the whole horizon's heat is known before the walk",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:  # no tank to read: the whole horizon's heat is known before the walk`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

@@ -2555,7 +2555,7 @@ def _omit_unstored_computed(
 #: hot-water flag are read only with that mode on, a fan's entity only on a floor
 #: listed with fans. ``tests/config_flow_steps.py`` derives this set and fails when it moves.
 _ABSENT_IS_NOT_DEFAULT: Final = frozenset({
-    CONF_DHW_COMBI_TANK_TYPE, CONF_DHW_WINDOWS, CONF_DHW_TANK_VOLUME,
+    CONF_DHW_WINDOWS, CONF_DHW_TANK_VOLUME,
     CONF_WOOD_TYPE, CONF_WOOD_PACKING,
     CONF_SPACE_SETPOINT_LOW_LIMIT_ENTITY, CONF_SPACE_SETPOINT_HIGH_LIMIT_ENTITY,
     CONF_UPPER_EMITTER, CONF_LOWER_EMITTER, CONF_UPPER_FAN_ENTITY, CONF_LOWER_FAN_ENTITY,

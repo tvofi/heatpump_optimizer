@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/zone_physics.py:_direct_q_list BOOLOP 7338f2e9",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    if held_limits is not None and pump_kw > held_limits.sure * (held_limits.ceiling_c - max(x_list[pl] for pl in plant.places_t)):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if held_limits is not None or pump_kw > held_limits.sure * (held_limits.ceiling_c - max(x_list[pl] for pl in plant.places_t)):`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

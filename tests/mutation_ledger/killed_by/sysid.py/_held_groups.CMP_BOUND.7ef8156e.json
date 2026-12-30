@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/sysid.py:_held_groups CMP_BOUND 7ef8156e",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        slab = air + np.divide(heat if valved else slab_share * driver, zones.k_slab, out=np.zeros_like(air), where=zones.is_slab & (zones.k_slab > 0.0))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`slab = air + np.divide(heat if valved else slab_share * driver, zones.k_slab, out=np.zeros_like(air), where=zones.is_slab & (zones.k_slab >= 0.0))`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/legionella.py:LegionellaGuard.raise_unreachable_issue BOOLOP 84f5c830",
+  "killed_by": "tests/guard_pins.py",
+  "old": "            peak, target, cause, self.disinfect.entity_id, started, max_outlet_c=_cycle_limit_c(self._params(), self.disinfect.controlling and self.disinfect.memo is True))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`peak, target, cause, self.disinfect.entity_id, started, max_outlet_c=_cycle_limit_c(self._params(), self.disinfect.controlling or self.disinfect.memo is True))`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

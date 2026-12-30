@@ -838,7 +838,6 @@ def _step_unvalved_1z(
     model: ThermalModel, plant: _PreparedPlant, state: ThermalState, step: StepInput, dt_hours: float, limits: StepLimits | None,
 ) -> ThermalState:
     u_t, law, gain_air, sun_kw, pump_kw = _step_unvalved_prep(model, plant, state, step, dt_hours)
-    law_t, gair_t = law.tolist(), gain_air.tolist()
     h0 = sun_kw * plant.solar_share_t[0] + model.internal_gains_at(step.hour_of_day) * plant.area_share_t[0] + u_t[0] * step.outdoor
     if step.room_heat_kw is not None:
         h0 += float(step.room_heat_kw[0]) if len(step.room_heat_kw) == 1 else float(sum(step.room_heat_kw)) * plant.area_share_t[0]
@@ -846,8 +845,8 @@ def _step_unvalved_1z(
     held_limits = (limits or plant.direct_limits(dt_hours)) if step.measured_kw is None else None
     q_list, refused = _direct_q_list(plant, [x0, x1] if plant.slabs_t else [x0], pump_kw, pump_kw + step.ext_kw, dt_hours, held_limits)
     driven = [x0, x1, *q_list] if plant.slabs_t else [x0, *q_list]  # every circuit of the zone: radiators may stand beside its floor
-    new_x = [sum(c * v for c, v in zip(row, driven)) + grow[0] * h0 for row, grow in zip(law_t, gair_t)]
-    a0, s0 = new_x[0], new_x[1] if plant.slabs_t else x1
+    new_x = step_nodes(law, np.array(driven)[:, None], (gain_air[:, 0] * h0)[:, None])[:, 0]
+    a0, s0 = float(new_x[0]), float(new_x[1]) if plant.slabs_t else x1
     model._step_buffer_refused = refused
     out = copy.copy(state)
     out.room_temperature = out.upper_floor_temperature = out.lower_floor_temperature = a0

@@ -9059,6 +9059,8 @@ def main() -> int:
         R.check(name, ok)
     for name, ok in _r12_brc_engine_fix_pins().items():
         R.check(name, ok)
+    for name, ok in _brc_ckpt2_survivor_pins().items():
+        R.check(name, ok)
     return R.close("GUARD PIN CHECKS")
 
 
@@ -11181,7 +11183,7 @@ def _r12_batch_e_tighten_d_pins() -> dict[str, bool]:
     sb_00 = el.solve_bounded(np.zeros((1, 1)), np.array([0.0]))
     sb_sclip = el.solve_bounded(np.array([[1.0, 0.0], [0.0, 0.0]]), np.array([1.0, 100.0]))
     sb_l1 = el.solve_bounded([[2.0]], [3.0])
-    sb_d18 = el.solve_bounded(np.array([[1e-18, 1e-18], [1e-18, 1e-18]]), np.array([1e-18, 1e-18]))
+    sb_d18 = el.solve_bounded(np.array([[1e-18, 0.0], [0.0, 0.0]]), np.array([1e-18, 0.0]))
 
     p_2z = ThermalParameters(two_zone_enabled=True, mixing_valve_mode="smart_write", upper_floor_emitter=EMITTER_RADIATORS, lower_floor_emitter=EMITTER_FLOOR)
     sp_2z = el.zone_specs(p_2z)
@@ -14577,7 +14579,7 @@ def _brc_zero19_pins() -> dict[str, bool]:
     # thermal_model:3598 CMP_BOUND (dhw_charge_below=0.0 passes coupled_below=None)
     seen_cb = []
     m_cb0 = tm.ThermalModel(tm.ThermalParameters(dhw_enabled=True, dhw_charge_below=0.0))
-    with mock.patch.object(tm, "uncoupled_dhw_tracks", side_effect=lambda *a: (seen_cb.append(a[9][0]) or ("s",))):
+    with mock.patch.object(tm, "uncoupled_dhw_tracks", side_effect=lambda *a: (seen_cb.append(a[5][0]) or ("s",))):
         m_cb0.simulate_trajectory_with_dhw(st0, np.zeros(1), np.zeros(1), tm.WeatherSeries(outdoor_temps=[0.0]), dt_hours=1.0, dhw_draw_rates=np.zeros(1))
     out["thermal_model:3598 coupled_below None"] = seen_cb == [None]
     return out
@@ -14690,7 +14692,7 @@ def _brc_last12_pins() -> dict[str, bool]:
     m_dhw = tm.ThermalModel(p_dhw)
     res_udt = zp.uncoupled_dhw_tracks(
         m_dhw, st_warm, (np.zeros(1), np.zeros(1)), tm.WeatherSeries(outdoor_temps=[0.0], wind_speeds=[0.0], precipitation=[0.0], solar_radiation=[0.0]),
-        np.array([12.0]), 1.0, np.zeros(1), None, None, (None, False), lambda *a: 0.0,
+        zp.DhwWalk(np.array([12.0]), 1.0, np.zeros(1), None, None), (None, False), lambda *a: 0.0,
     )
     out["zone_physics:586 uncoupled_dhw_tracks tuple"] = isinstance(res_udt, tuple) and len(res_udt) == 9
 
@@ -14709,9 +14711,10 @@ def _brc_last12_pins() -> dict[str, bool]:
     zc_sp = NS(share=np.array([1.0]), masses=np.array([1.0]))
     sky_sp = NS(ext=np.array([0.0]))
     f_sp = zp._Flows(np.zeros((1, 1)), np.array([40.0]), None, 0.0)
+    plan_sb = zp._SpanPlan(p_2z, zc_sp, False, sky_sp, (None,), np.zeros((1, 1, 1)), [40.0], None, None, np.array([1.0]), False, 1, 1.0, lambda i, b, r: np.array([0.0]), 1, 1, z_arr.heated, ())
     with mock.patch.object(zp, "_unvalved_flows", return_value=f_sp), mock.patch.object(zp, "step_nodes", return_value=np.zeros((1, 1))), mock.patch.object(zp, "buffer_charged", return_value=(np.array([41.0]), np.array([2.5]))):
-        _, rec_sb = zp._run_span(sp, (np.zeros((1, 1)), np.array([40.0]), None), p_2z, zc_sp, False, sky_sp, (None,), np.zeros((1, 1, 1)), [40.0], None, None, np.array([1.0]), False, 1, 1.0, lambda i, b, r: np.array([0.0]), 1, z_arr.heated, ())
-        _, rec_nsb = zp._run_span(sp, (np.zeros((1, 1)), np.array([40.0]), None), p_2z, zc_sp, False, sky_sp, (None,), np.zeros((1, 1, 1)), [40.0], None, None, None, False, 1, 1.0, lambda i, b, r: np.array([0.0]), 1, z_arr.heated, ())
+        _, rec_sb = zp._run_span(sp, (np.zeros((1, 1)), np.array([40.0]), None), plan_sb)
+        _, rec_nsb = zp._run_span(sp, (np.zeros((1, 1)), np.array([40.0]), None), plan_sb._replace(store_below_kw=None))
     out["zone_physics:405 store_below_kw book 6"] = (6 in rec_sb[4]) and (abs(float(rec_sb[4][6][0, 0]) - 2.5) < 1e-9) and (6 not in rec_nsb[4])
 
     # 11. coordinator:4521 GUARD_OFF (dhw_probe_isolated gates _dhw_learner.async_learn_dynamics)
@@ -14882,16 +14885,16 @@ def _brc_55c2_vs_pins() -> dict[str, bool]:
     p_ev_hi = tm.ThermalParameters(emitter_evidence=0.5, valve_flow_written=True, pump_max_outlet_c=60.0)
     p_ev_lo = tm.ThermalParameters(emitter_evidence=0.5, valve_flow_written=True, pump_max_outlet_c=38.0)
     f_base = vs.nzone_flow_set(p_base, zl, [-15.0], [21.0])[0]
-    _orig_zc = vs.zone_conductances
-    with mock.patch.object(vs, "zone_conductances", side_effect=lambda p: [0.25] if p.emitter_evidence > 0 else _orig_zc(p)):
+    _orig_cc = vs._curve_circuits
+    with mock.patch.object(vs, "_curve_circuits", side_effect=lambda p: ((0, 0.0, 0.25),) if p.emitter_evidence > 0 else _orig_cc(p)):
         f_nw = vs.nzone_flow_set(p_ev_nw, zl, [-15.0], [21.0])[0]
         f_hi = vs.nzone_flow_set(p_ev_hi, zl, [-15.0], [21.0])[0]
         f_lo = vs.nzone_flow_set(p_ev_lo, zl, [-15.0], [21.0])[0]
         f_cold = vs.nzone_flow_set(p_ev_lo, zl, [-15.0], [21.0])[0]
     p_ev_30 = tm.ThermalParameters(emitter_evidence=0.5, valve_flow_written=True, pump_max_outlet_c=30.0)
-    with mock.patch.object(vs, "zone_conductances", side_effect=lambda p: [0.25] if p.emitter_evidence > 0 else _orig_zc(p)):
+    with mock.patch.object(vs, "_curve_circuits", side_effect=lambda p: ((0, 0.0, 0.25),) if p.emitter_evidence > 0 else _orig_cc(p)):
         f_cold = vs.nzone_flow_set(p_ev_30, zl, [-15.0], [21.0])[0]
-    with mock.patch.object(vs, "zone_conductances", side_effect=lambda p: [2.0] if p.emitter_evidence > 0 else _orig_zc(p)):
+    with mock.patch.object(vs, "_curve_circuits", side_effect=lambda p: ((0, 0.0, 2.0),) if p.emitter_evidence > 0 else _orig_cc(p)):
         f_small = vs.nzone_flow_set(p_ev_hi, zl, [-15.0], [21.0])[0]
     out["valve_store:833-837 nzone_flow_set emitter_evidence"] = (
         f_nw > vs.FLOOR_FLOW_MAX_C
@@ -16179,8 +16182,8 @@ def _brc_v1135_bent_eq_pins() -> dict[str, bool]:
     st0 = _tm.ThermalState(room_temperature=20.0, upper_floor_temperature=20.0, lower_floor_temperature=20.0, slab_temperature=21.0, buffer_tank_temperature=40.0)
     dc_nz = _vs._valve_draw_circuits(_tm.ThermalModel(p_nz), st0, -5.0, 0.0, 0.0)
     dc_rad = _vs._valve_draw_circuits(_tm.ThermalModel(p_rad), st0, -5.0, 0.0, 0.0)
-    f_2z_straight = _vs._straight_flows(p_rad, np.array([[0.08, 0.09]]), [-10.0], [None], 21.0, None)[0]
-    f_1z_straight = _vs._straight_flows(p_1z_rad, np.array([[0.18]]), [-10.0], [None], 21.0, None)[0]
+    f_2z_straight = _vs._straight_flows(p_rad, _vs._curve_circuits(p_rad), np.array([[0.08, 0.09]]), [-10.0], [None], 21.0, None)[0]
+    f_1z_straight = _vs._straight_flows(p_1z_rad, _vs._curve_circuits(p_1z_rad), np.array([[0.18]]), [-10.0], [None], 21.0, None)[0]
     f_sub = _vs._bent_curve(0.3, [(0, 0.3, 0.2), (1, 0.0, 0.2)], 21.0, 20.99, (0.08, 0.09), (0.0, 0.0), 0.5, 0.1)
     curve_ok = (
         abs(f_2z_cold - 37.26983252225259) < 1e-6 and f_2z_warm == 21.0 and abs(f_1z_cold - f_1z_straight) > 0.05 and f_1z_warm == 21.0
@@ -16896,7 +16899,9 @@ def _brc_over_main_pins() -> dict[str, bool]:
     })
     sysid_fast_ok = (
         abs(st_u1.room_temperature - float(tr_u[0][1])) < 1e-12
-        and st_u1.buffer_tank_temperature == 40.0 and st_u2.buffer_tank_temperature == 40.0
+        and abs(st_u1.buffer_tank_temperature - zp._stood(p_u, 40.0, 0.25)) < 1e-12
+        and abs(st_u2.buffer_tank_temperature - zp._stood(p_u, st_u1.buffer_tank_temperature, 0.31)) < 1e-12
+        and st_u2.buffer_tank_temperature < st_u1.buffer_tank_temperature < 40.0
         and abs(st_u2.room_temperature - st_u1.room_temperature) > 1e-4
         and abs(st_vm.buffer_tank_temperature - st_v00.buffer_tank_temperature - 4.0 * 0.25 / p_v.buffer_tank_thermal_mass) < 1e-9
         and es_v.upper_slab_temperature is not None and abs(es_v.upper_slab_temperature - float(tr_v["upper_slab"][0, -1])) < 1e-12
@@ -17150,6 +17155,276 @@ def _r12_brc_engine_fix_pins() -> dict[str, bool]:
         "r12-brc-engine N1 extend_dhw_temps respects dhw_charge_below": n1_ok,
         "r12-brc-engine N2 legionella judge knows combi store maximum": n2_ok,
     }
+
+
+def _brc_ckpt2_survivor_pins() -> dict[str, bool]:
+    """Fast behavioral pins for Batch R + Combi checkpoint 2 changed-line survivors."""
+    from dataclasses import replace
+    from datetime import datetime, timezone
+    from types import SimpleNamespace as NS
+    from unittest import mock
+    import numpy as np
+    from harness import FakeHass
+    from heatpump_optimizer import (
+        comfort_band as cb,
+        config_flow as cf,
+        const as c,
+        legionella as lg,
+        sysid as sy,
+        thermal_model as tm,
+        valve_store as vs,
+        zone_groups as zg,
+        zone_physics as zp,
+    )
+
+    out: dict[str, bool] = {}
+
+    # 1. comfort_band.py (12) + config_flow.py (2)
+    base_combi = {
+        c.CONF_DHW_ENABLED: True, c.CONF_MIXING_VALVE_MODE: "manual",
+        c.CONF_BUFFER_TANK_VOLUME: 400.0, c.CONF_COMBI_STORE: c.COMBI_STORE_LAYERED,
+        c.CONF_BUFFER_MAX_TEMP: 65.0, c.CONF_DHW_SETPOINT: 50.0, c.CONF_DHW_MIN_TEMP: 45.0,
+        c.CONF_COMBI_DHW_EFFECTIVENESS: 0.85,
+    }
+    p_hi_sp = tm.ThermalParameters.from_config({**base_combi, c.CONF_DHW_SETPOINT: 60.0, c.CONF_DHW_MIN_TEMP: 35.0})
+    p_hi_tap = tm.ThermalParameters.from_config({**base_combi, c.CONF_DHW_SETPOINT: 45.0, c.CONF_DHW_MIN_TEMP: 45.0})
+    out["ckpt2 comfort_band.combi_store_needs max arms"] = (
+        cb.combi_store_needs(p_hi_sp) == 60.0 and cb.combi_store_needs(p_hi_tap) > 45.0
+    )
+    no_store_layered = {**base_combi, c.CONF_MIXING_VALVE_MODE: "none"}
+    no_store_sep = {**no_store_layered, c.CONF_COMBI_STORE: c.COMBI_STORE_SEPARATE}
+    out["ckpt2 comfort_band.combi_store_fault guards"] = (
+        cb.combi_store_fault(no_store_layered, base_combi) == "combi_needs_store"
+        and cb.combi_store_fault(no_store_layered, no_store_layered) is None
+        and cb.combi_store_fault(no_store_layered, no_store_sep) == "combi_needs_store"
+        and cb.combi_store_fault(no_store_sep, base_combi) is None
+        and cb.combi_store_fault({**base_combi, c.CONF_BUFFER_MAX_TEMP: 64.0}, base_combi) is None
+        and cb.combi_store_fault({**base_combi, c.CONF_BUFFER_MAX_TEMP: 45.0}, base_combi) == "combi_store_max_below_dhw"
+    )
+    err_sp = cb.combi_store_errors(
+        "hot_water",
+        {**base_combi, c.CONF_DHW_SETPOINT: 68.0, c.CONF_DHW_MIN_TEMP: 35.0},
+        base_combi,
+    )
+    err_min = cb.combi_store_errors(
+        "hot_water",
+        {**base_combi, c.CONF_DHW_SETPOINT: 45.0, c.CONF_DHW_MIN_TEMP: 58.0},
+        base_combi,
+    )
+    err_bldg = cb.combi_store_errors("building", no_store_layered, base_combi)
+    out["ckpt2 comfort_band.combi_store_errors keys"] = (
+        err_sp == {c.CONF_DHW_SETPOINT: "combi_store_max_below_dhw"}
+        and err_min == {c.CONF_DHW_MIN_TEMP: "combi_store_max_below_dhw"}
+        and err_bldg == {c.CONF_COMBI_STORE: "combi_needs_store"}
+    )
+    short_cfg = {**base_combi, c.CONF_BUFFER_MAX_TEMP: 46.0}
+    t_short = cb.combi_store_text("en", short_cfg)
+    t_ok = cb.combi_store_text("en", {**base_combi, c.CONF_BUFFER_MAX_TEMP: 75.0})
+    t_nostore = cb.combi_store_text("en", no_store_layered)
+    out["ckpt2 comfort_band.combi_store_text note"] = (
+        bool(t_short["combi_note"]) and t_ok["combi_note"] == "" and t_nostore["combi_note"] == ""
+    )
+    hass_cf = FakeHass()
+    hass_cf.config = NS(language="en")
+    out["ckpt2 config_flow._combi_store_page_text"] = (
+        cf._combi_store_page_text(hass_cf, "tuning", {"a": "1"}, base_combi) == {"a": "1"}
+        and "store_needed" in (cf._combi_store_page_text(hass_cf, "building", {"a": "1"}, base_combi) or {})
+    )
+
+    # 2. legionella.py:575,794 BOOLOP (controlling and memo is True)
+    now_lg = datetime(2026, 1, 10, 6, 0, tzinfo=timezone.utc)
+    p_lg = tm.ThermalParameters.from_config({
+        c.CONF_DHW_ENABLED: True, c.CONF_MIXING_VALVE_MODE: "manual",
+        c.CONF_BUFFER_TANK_VOLUME: 400.0, c.CONF_COMBI_STORE: c.COMBI_STORE_LAYERED,
+        c.CONF_BUFFER_MAX_TEMP: 65.0, c.CONF_HEAT_PUMP_MAX_OUTLET_TEMP: 55.0,
+        c.CONF_DHW_LEGIONELLA_ENABLED: True, c.CONF_DHW_LEGIONELLA_TEMP: 60.0,
+    })
+    sw_false = NS(controlling=True, memo=False, entity_id=None, observed=True)
+    sw_noc = NS(controlling=False, memo=True, entity_id=None, observed=True)
+    lg_ok = True
+    for sw_i in (sw_false, sw_noc):
+        g_i = lg.LegionellaGuard(FakeHass(), "lg_bool", lambda: p_lg, {c.CONF_DHW_TEMP_ENTITY: "sensor.dhw"},
+                                 action=lambda: {}, disinfect=sw_i, dhw_blocked=lambda: False)
+        g_i._open(now_lg, now_lg)
+        g_i._note_peak(55.0, now_lg)
+        with mock.patch.object(lg, "_cycle_limit_c", wraps=lg._cycle_limit_c) as m_lim:
+            g_i._judged(g_i.cycle, None, True, now_lg)
+            lg_ok = lg_ok and m_lim.call_count == 1 and m_lim.call_args.args[1] is False
+        with mock.patch.object(lg.legionella_notices, "mark_unreachable") as m_not:
+            g_i.raise_unreachable_issue(55.0, 60.0, "max_outlet", now_lg)
+            lg_ok = lg_ok and m_not.call_count == 1 and m_not.call_args.kwargs["max_outlet_c"] == 55.0
+    out["ckpt2 legionella controlling and memo is True"] = lg_ok
+
+    # 3. sysid.py:241,279,282 & valve_store.py:1033,1035,1037 (k_slab==0 & ua==0 -> finite)
+    zg_z0 = zg.ZoneGroupSpec("z0", "Z0", thermal_mass_kwh_per_k=3.0, emitter_kind="slab",
+                             slab_mass_kwh_per_k=2.0, slab_transfer_kw_per_k=0.0, area_share=0.5, emitter_share=0.0)
+    zg_z1 = zg.ZoneGroupSpec("z1", "Z1", thermal_mass_kwh_per_k=3.0, emitter_kind="slab",
+                             slab_mass_kwh_per_k=2.0, slab_transfer_kw_per_k=0.5, area_share=0.5, emitter_share=1.0)
+    p_z0_v = tm.ThermalParameters(mixing_valve_mode="manual", buffer_tank_volume=400.0, zone_groups=(zg_z1, zg_z0))
+    p_z0_u = tm.ThermalParameters(mixing_valve_mode="none", zone_groups=(zg_z1, zg_z0))
+    st_z0 = tm.ThermalState(room_temperature=21.0, slab_temperature=22.0, buffer_tank_temperature=40.0)
+    m_z0_v = tm.ThermalModel(p_z0_v)
+    hs_v, q_v = sy._held_groups(m_z0_v, 21.0, -5.0)
+    hs_u, q_u = sy._held_groups(tm.ThermalModel(p_z0_u), 21.0, -5.0)
+    p_bent0 = tm.ThermalParameters(
+        two_zone_enabled=True, mixing_valve_mode="manual", buffer_tank_volume=400.0,
+        upper_floor_emitter="radiators", lower_floor_emitter="floor", emitter_evidence=1.0,
+        slab_heat_transfer=0.0, radiator_power_fraction=1.0,
+    )
+    z_bent0 = zg.zone_arrays(p_bent0.zones)
+    z_bent0 = replace(z_bent0, k_slab=np.array([0.0, 0.0]))
+    with mock.patch.object(sy, "zone_arrays", return_value=z_bent0):
+        hs_b, q_b = sy._held_groups(tm.ThermalModel(p_bent0), 21.0, -5.0)
+    te_z0 = vs._nzone_top_equilibrium(
+        m_z0_v, st_z0, [vs.DrawingCircuit(0.2, 40.0, 20.0, 0.0), vs.DrawingCircuit(0.0, 40.0, 20.0, 0.0)],
+        -5.0, np.array([0.08, 0.09]), 0.0,
+    )
+    out["ckpt2 sysid & valve_store zero k_slab+ua finite"] = (
+        np.isfinite(q_v) and np.isfinite(q_u) and np.isfinite(q_b) and te_z0 is not None
+        and all(np.isfinite(x) for x in (hs_v.zone_slab_temperatures or ()))
+        and all(np.isfinite(x) for x in (hs_u.zone_slab_temperatures or ()))
+        and np.isfinite(hs_b.slab_temperature)
+        and all(np.isfinite(x) for x in (te_z0.zone_slab_temperatures or ()))
+    )
+
+    # 4. thermal_model.py:2087,2090,2751
+    m_1z = tm.ThermalModel(tm.ThermalParameters(mixing_valve_mode="none"))
+    w_1 = tm.WeatherSeries(outdoor_temps=np.array([0.0]))
+    with mock.patch.object(m_1z, "_batch_cop", wraps=m_1z._batch_cop) as m_cop:
+        pfn = tm._nzone_pump_heat(m_1z, np.array([[1.0]]), np.array([[1.0]]), w_1)
+        n_before = m_cop.call_count
+        val_pfn = pfn(0, None, np.array([0]))
+        n_after = m_cop.call_count
+    def _si(**kw: object) -> zp.StepInput:
+        return zp.StepInput(0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, None, None, None, None, None, 12.0)._replace(**kw)
+
+    with mock.patch.object(m_1z, "compute_cop", side_effect=AssertionError("should skip cop at 0 kW")):
+        z_step_kw = m_1z._step_pump_heat(_si(), 40.0, True)
+    out["ckpt2 thermal_model _pump_heat_fn & _step_pump_heat"] = (
+        n_before == 1 and n_after == 1 and float(val_pfn[0]) > 0.0 and z_step_kw == 0.0
+    )
+
+    # 5. valve_store.py:771,832,955,1117
+    p_w = tm.ThermalParameters(mixing_valve_mode="manual", buffer_tank_volume=400.0, wood_tank_volume=500.0)
+    b_dt0, _, _ = vs._stores_backing(p_w, (np.array([25.0]), np.array([25.0]), np.array([25.0])), 35.0, np.array([2.0]), np.array([1.0]), np.array([0.1]), 0.0, 0.0, (0.5, 0.5))
+    b_cold, _, _ = vs._stores_backing(p_w, (np.array([20.0]), np.array([25.0]), np.array([25.0])), 35.0, np.array([2.0]), np.array([1.0]), np.array([0.0]), 0.0, 0.25, (0.5, 0.5))
+    b_warm, _, _ = vs._stores_backing(p_w, (np.array([35.0]), np.array([25.0]), np.array([25.0])), 35.0, np.array([2.0]), np.array([0.0]), np.array([0.0]), 0.0, 0.25, (0.5, 0.5))
+    b_loss, _, _ = vs._stores_backing(p_w, (np.array([25.0]), np.array([25.0]), np.array([25.0])), 35.0, np.array([2.0]), np.array([0.0]), np.array([1.0]), 0.0, 0.25, (0.5, 0.5))
+    p_ks0_nz = tm.ThermalParameters(mixing_valve_mode="manual", buffer_tank_volume=400.0, zone_groups=(zg_z0, zg_z1))
+    cc_z0 = vs._curve_circuits(p_ks0_nz)
+    zg_z0_pos = replace(zg_z0, emitter_share=0.5)
+    cc_z0_pos = vs._curve_circuits(tm.ThermalParameters(mixing_valve_mode="manual", buffer_tank_volume=400.0, zone_groups=(zg_z0_pos, zg_z1)))
+    p_st_1z = tm.ThermalParameters(mixing_valve_mode="manual", buffer_tank_volume=400.0, lower_floor_emitter="floor")
+    with mock.patch.object(vs, "_bent_flows", side_effect=AssertionError("straight must not call _bent_flows")):
+        nf_st = vs.nzone_flow_set(p_st_1z, np.array([[0.15]]), [0.0], [21.0])
+    zc_st = vs.zone_circuits(p_st_1z)
+    with mock.patch.object(vs, "_stores_backing", side_effect=AssertionError("zero excess skips backing")):
+        nd_zero = vs.nzone_valve_delivery(p_st_1z, zc_st, np.array([[25.0]]), (np.array([20.0]), None), 20.0, (np.array([0.0]), np.array([0.0]), 0.0), 0.25, None)
+    out["ckpt2 valve_store clamps, curve_circuits, nzone_flow_set, delivery"] = (
+        abs(float(b_dt0[0]) - 0.45) < 1e-9 and abs(float(b_cold[0]) - 0.5) < 1e-9
+        and abs(float(b_warm[0]) - 1.0) < 1e-9 and abs(float(b_loss[0])) < 1e-9
+        and cc_z0[0][2] == 0.0 and cc_z0_pos[0][2] > 0.0
+        and len(nf_st) == 1 and float(nd_zero[0][0, 0]) == 0.0
+    )
+
+    # 6. zone_physics.py:148-162,292,436,440,473
+    p_2t_sm = tm.ThermalParameters(mixing_valve_mode="manual", buffer_tank_volume=500.0, wood_tank_volume=100.0, tank_coupling="joined", pump_inlet=c.PUMP_INLET_JOINING_PIPE)
+    p_2t_un = replace(p_2t_sm, tank_coupling=None)
+    z_2t = zg.zone_arrays(p_2t_sm.zones)
+    r_1t = zp._worst_substep_rate(p_2t_un, z_2t, False)
+    r_2t_un = zp._worst_substep_rate(p_2t_un, z_2t, True)
+    r_2t_jo = zp._worst_substep_rate(p_2t_sm, z_2t, True)
+    zg_tiny = zg.ZoneGroupSpec("t", "T", thermal_mass_kwh_per_k=0.1, emitter_kind="direct", area_share=0.5, emitter_share=0.0, adjacency=(("n", 50.0),))
+    zg_norm = zg.ZoneGroupSpec("n", "N", thermal_mass_kwh_per_k=5.0, emitter_kind="direct", area_share=0.5, emitter_share=1.0)
+    p_unh = tm.ThermalParameters(mixing_valve_mode="manual", buffer_tank_volume=500.0, zone_groups=(zg_tiny, zg_norm))
+    with mock.patch.object(zp, "house_emitters", side_effect=AssertionError("nzone_active skips house_emitters")):
+        r_unh = zp._worst_substep_rate(p_unh, zg.zone_arrays(p_unh.zones), False)
+    p_eq_ua = tm.ThermalParameters(mixing_valve_mode="manual", buffer_tank_volume=500.0, slab_heat_transfer=0.5)
+    with mock.patch.object(zp, "house_emitters", return_value=NS(stiffness=0.0, air=[(0.5, 0.001)])):
+        r_eq_ua = zp._worst_substep_rate(p_eq_ua, zg.zone_arrays(p_eq_ua.zones), False)
+    lim_eq = vs.StepLimits(ua=0.5, ceiling_c=30.0, sure=0.5)
+    with mock.patch.object(zp, "direct_excess_kw", side_effect=AssertionError("exact boundary skips direct_excess_kw")):
+        uf_eq = zp._unvalved_flows(tm.ThermalParameters(), np.array([1.0]), np.array([3.0]), lim_eq, np.array([[20.0]]), np.array([40.0]), None, np.array([5.0]), zp._Step(0.0, 40.0, None), 0.25)
+    sp1 = zp._Span(first=0, last=1, rows=np.array([0]), came=np.array([0]), of=np.array([0]))
+    pl_0sh = zp._SpanPlan(tm.ThermalParameters(), NS(share=np.array([0.0]), masses=np.array([3.0])), False, NS(ext=np.array([0.0])), (np.array([[1.0, 0.1]]),), np.zeros((1, 1, 1)), [40.0], None, lim_eq, None, False, 1, 0.25, lambda i, b, r: np.array([2.0]), 1, 1, np.array([0]), (0,))
+    b_0sh: dict[int, np.ndarray] = {0: np.zeros((1, 1))}
+    zp._direct_span(sp1, np.array([[20.0]]), (np.array([40.0]), None), pl_0sh, b_0sh)
+    pl_eq = pl_0sh._replace(circuits=NS(share=np.array([1.0]), masses=np.array([3.0])), pump_heat=lambda i, b, r: np.array([5.0]))
+    with mock.patch.object(zp, "_unvalved_flows", side_effect=AssertionError("exact boundary skips _unvalved_flows")):
+        zp._direct_span(sp1, np.array([[20.0]]), (np.array([40.0]), None), pl_eq, {0: np.zeros((1, 1))})
+    pl_th = pl_eq._replace(throttled=True, track_flows=(0,))
+    with mock.patch.object(zp, "_valved_flows", return_value=zp._Flows(np.zeros((1, 1)), np.array([40.0]), None, np.array([1.5]))):
+        _, rec_th = zp._run_span(sp1, (np.array([[20.0]]), np.array([40.0]), None), pl_th)
+    out["ckpt2 zone_physics substep, unvalved, span"] = (
+        r_2t_jo > r_2t_un > r_1t and r_unh < 50.0 and r_eq_ua < 50.0
+        and float(uf_eq.refused) == 0.0 and float(b_0sh[0][0, 0]) == 2.0
+        and abs(float(rec_th[4][0][0, 0]) - 1.5) < 1e-9
+    )
+
+    # 7. zone_physics.py:733-895 (_PreparedPlant & fast step helpers)
+    pl_unv = zp._prepared_plant(m_1z, 1.0)
+    pl_unv2 = zp._prepared_plant(m_1z, 1.0)
+    m_v2t = tm.ThermalModel(p_2t_sm)
+    pl_v2t = zp._prepared_plant(m_v2t, 1.0)
+    sm1 = pl_unv.step_mats(pl_unv.u0_bytes, 0.25)
+    with mock.patch.object(zp, "_eigh_modes", side_effect=AssertionError("u0_bytes must hit eigh0")):
+        sm2 = pl_unv.step_mats(pl_unv.u0_bytes, 0.25)
+        sm0 = pl_unv.step_mats(pl_unv.u0_bytes, 0.0)
+    pl_neg = zp._PreparedPlant(m_1z, 1.0)
+    pl_neg.eigh0 = (np.array([1.0]), np.array([[-1.0]]), np.array([[1.0]]))
+    pl_neg.ratio_ratio = np.array([[1.0]])
+    pl_neg.root_prod = np.array([[1.0]])
+    pl_neg.places = np.array([0])
+    pl_neg.k = 1
+    sm_neg_phi, sm_neg_g = pl_neg.step_mats(pl_neg.u0_bytes, 0.25)
+    pl_cap = zp._PreparedPlant(m_1z, 1.0)
+    for k_i in range(32):
+        pl_cap.ops_cache[(b"k", float(k_i))] = sm1
+    pl_cap.step_mats(pl_cap.u0_bytes, 0.5)
+    dl1 = pl_cap.direct_limits(0.25)
+    dl2 = pl_cap.direct_limits(0.25)
+    for k_i in range(15):
+        pl_cap.limits_cache[float(k_i + 10)] = dl1
+    pl_cap.direct_limits(0.5)
+    pl_nz2 = zp._PreparedPlant(tm.ThermalModel(p_z0_u), 1.0)
+    at_sh, st_sh = zp._state_tuples(pl_nz2, tm.ThermalState(room_temperature=21.0, slab_temperature=22.0, zone_temperatures=(19.0,), zone_slab_temperatures=(25.0,)))
+    at_no, st_no = zp._state_tuples(pl_nz2, tm.ThermalState(room_temperature=21.0, slab_temperature=22.0))
+    hl_len1 = zp._held_list(pl_nz2, _si(room_heat_kw=(2.0,)), (0.1, 0.1), 0.0, 0.0)
+    hl_len2 = zp._held_list(pl_nz2, _si(room_heat_kw=(2.0, 0.0)), (0.1, 0.1), 0.0, 0.0)
+    pl_0s = zp._PreparedPlant(tm.ThermalModel(p_z0_u), 1.0)
+    pl_0s.share_sum = 0.0
+    dq_0s = zp._direct_q_list(pl_0s, [20.0, 20.0], 2.0, 2.0, 0.25, None)
+    with mock.patch.object(zp, "direct_excess_kw", side_effect=AssertionError("exact boundary skips direct_excess_kw")):
+        dq_eq = zp._direct_q_list(pl_unv, [20.0, 20.0], 5.0, 5.0, 0.25, lim_eq)
+    dq_ov = zp._direct_q_list(pl_unv, [29.0, 29.0], 10.0, 10.0, 0.25, lim_eq)
+    with mock.patch.object(zp, "zone_loss", side_effect=AssertionError("0 wind/rain skips zone_loss")):
+        u0_p, *_ = zp._step_unvalved_prep(m_1z, pl_unv, tm.ThermalState(), _si(), 0.25)
+    uw_p, *_ = zp._step_unvalved_prep(m_1z, pl_unv, tm.ThermalState(), _si(wind=10.0), 0.25)
+    st_r0 = zp._step_unvalved_1z(m_1z, pl_unv, tm.ThermalState(), _si(), 0.25, None)
+    st_r2 = zp._step_unvalved_1z(m_1z, pl_unv, tm.ThermalState(), _si(room_heat_kw=(2.0,)), 0.25, None)
+    sent_1z = object()
+    with mock.patch.object(zp, "_step_unvalved_1z", return_value=sent_1z):
+        fast_1z = zp._step_unvalved_fast(m_1z, pl_unv, tm.ThermalState(), _si(), 0.25, None)
+    with mock.patch.object(zp, "zone_loss", side_effect=AssertionError("0 wind/rain skips zone_loss")):
+        vp_0 = zp._step_valved_prep(m_v2t, pl_v2t, tm.ThermalState(), _si(), 0.25)
+    vp_w = zp._step_valved_prep(m_v2t, pl_v2t, tm.ThermalState(), _si(wind=10.0), 0.25)
+    vp_r = zp._step_valved_prep(m_v2t, pl_v2t, tm.ThermalState(), _si(room_heat_kw=(2.0,)), 0.25)
+    out["ckpt2 zone_physics PreparedPlant & fast step"] = (
+        pl_unv is pl_unv2 and pl_unv.n_substeps(100.0, False) == 1
+        and pl_v2t.n_substeps(1.0, True) > pl_v2t.n_substeps(1.0, False) and pl_v2t.n_substeps(0.0, False) == 1
+        and sm1 is sm2 and bool(np.all(np.isfinite(sm0[1])))
+        and float(sm_neg_phi[0, 0]) == 0.0 and float(sm_neg_g[0, 0]) == 0.0
+        and len(pl_cap.ops_cache) == 1 and dl1 is not None and dl1 is dl2 and len(pl_cap.limits_cache) == 1
+        and at_sh == (21.0, 21.0) and st_sh == (22.0, 22.0) and at_no == (21.0, 21.0) and st_no == (22.0, 22.0)
+        and abs(hl_len1[0] - 1.0) < 1e-9 and abs(hl_len2[0] - 2.0) < 1e-9
+        and dq_0s[1] == 2.0 and dq_eq[1] == 0.0 and dq_ov[1] > 0.0
+        and u0_p == pl_unv.u0_t and uw_p[0] > u0_p[0]
+        and st_r2.room_temperature > st_r0.room_temperature and fast_1z is sent_1z
+        and not np.array_equal(vp_0[0], vp_w[0]) and float(vp_r[1][0]) > float(vp_0[1][0])
+    )
+
+    return out
+
 
 if __name__ == "__main__":
     raise SystemExit(main())

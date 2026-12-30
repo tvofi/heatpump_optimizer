@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/zone_physics.py:_unvalved_flows CMP_BOUND f0de9b91",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    if np.maximum.reduce(pump_kw) > limits.sure * (ceiling - np.maximum.reduce(node, axis=None)):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if np.maximum.reduce(pump_kw) >= limits.sure * (ceiling - np.maximum.reduce(node, axis=None)):`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}
