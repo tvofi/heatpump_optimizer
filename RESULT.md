@@ -1,4 +1,27 @@
-INCOMPLETE
+CONFIRMED 7 of 19
+
+# bug-cause-confirm: round 12 causes, second reader
+
+WRONG 11, UNDECIDED 1. Trees: origin/main dfbf802919 with 752107c378 merged; roster 073e388475; proposals 91fb99399d.
+Blame was run by hand at each repair's parent; the fill's script (ev/per.py) was not re-run.
+
+## File and trial
+
+`set-bugs-confirmed.json` holds the 7 CONFIRMED rows from the template, confirmed_by reviewer:probe/pre-t-bug-cause-confirm@9722ce1b9852ba8fab262d4cbdec66a55bd04224. Against the filled causes, 6 change the cause and 1 (D14-k2-E5) keeps it.
+
+Trial on a copy, without --push:
+
+    python3 -I tools/audit/seat/roster_edit.py set-bugs ALL @set-bugs-confirmed.json --checkout . --worktree <fresh dir> --roster-ref handoff/audit-r12-roster --branch handoff/audit-r12-roster --lint-cwd <clean origin/main tree>
+
+rc 0, lint gate 0 errors. `loop_ledger.py --require-recorded --round 12 --dir <roster dir> --register dev/audit/rounds/round12/plan/REGISTER-r12.json`: before rc 0, 0 refusals; after rc 0, 0 refusals. Without --register both exit 2 (no register found beside --dir). Both runs need the records branch's rca file in the tree, as the fill reported.
+
+## Notes on the method
+
+- The 11 WRONG rows keep what is filled; the "right one" column is what this read found and is not in the set-bugs file.
+- D13-k3-1, -4, -5: the fill's script drops dev/ paths, so it blamed d11lib.py and never dora_keys.py, where these faults are. Carry: R12-OWNER-BUG-CAUSE
+- D14-k2-D3 and D17-k3-6: the proposed cause is the finding's own issue number, taken from a commit subject. Carry: R12-OWNER-BUG-CAUSE
+
+## Rows
 
 C = custom_components/heatpump_optimizer. "repair" is the commit read; "line" is at the repair's parent; "brought by" is the pull request whose first-parent merge brought the blamed commit to main.
 
