@@ -105,7 +105,7 @@ self-test ci-predictor rc=0 (588 s, logs/096.log)
 self-test prepr rc=0 (500 s, logs/097.log)
 self-test open-pr rc=0 (0 s, logs/098.log)
 self-test pr-args rc=0 (0 s, logs/099.log)
-self-test beatd: NOT RUN
+self-test beatd rc=0 (0 s, logs/100.log)
 self-test update-pr: NOT RUN
 self-test dev-controls: NOT RUN
 self-test seat-controls: NOT RUN
