@@ -9033,6 +9033,8 @@ def main() -> int:
         R.check(name, ok)
     for name, ok in _brc_over_main_pins().items():
         R.check(name, ok)
+    for name, ok in _r12_brc_engine_fix_pins().items():
+        R.check(name, ok)
     return R.close("GUARD PIN CHECKS")
 
 
@@ -16024,6 +16026,137 @@ def _brc_over_main_pins() -> dict[str, bool]:
         "brc-over-main sysid _rollout_unvalved exact & fallback": sysid_fast_ok,
         "brc-over-main process_plant & topology combi store drawing": pp_ok,
         "brc-over-main thermal_learning _store_admitted refuses emitter sample": tl_store_ok,
+    }
+
+
+def _r12_brc_engine_fix_pins() -> dict[str, bool]:
+    """Failing-before unit tests for Batch R + Combi engine fixes (F1+F2 valve curve, F6 migration, S0-safety c33)."""
+    from datetime import datetime, timezone
+    from harness import FakeEntry, FakeHass, FakeState
+    from heatpump_optimizer import (
+        const as c,
+        emitters as em,
+        pump_arbiter as pa,
+        thermal_model as tm,
+        valve_store as vs,
+        zone_groups as zg,
+    )
+
+    # 1. F1 + F2: unified per-circuit valve curve (multi-circuit straight/bent + direct-slab bent)
+    def _settle_curve(p: tm.ThermalParameters, outdoor: float, target: float = 21.0) -> tuple[float, float]:
+        m = tm.ThermalModel(p)
+        loss = zg.zone_loss(m, [0.0], [0.0])
+        flow = vs.nzone_flow_set(p, loss, [outdoor], [target])[0]
+        s = tm.ThermalState(
+            room_temperature=target, upper_floor_temperature=target, lower_floor_temperature=target,
+            slab_temperature=target + 2.0, upper_slab_temperature=target + 2.0 if p.two_zone_enabled else None,
+            buffer_tank_temperature=80.0,
+        )
+        for _ in range(1600):
+            s.buffer_tank_temperature = 80.0
+            s = m.simulate_step(s, 0.0, outdoor, dt_hours=0.25, valve_target=target)
+        return flow, float(s.room_temperature)
+
+    ze_1rf = em.read_zone_emitters({em.zone_ids(False)[0]: [{"kind": "radiators"}, {"kind": "floor"}]})[0]
+    p_f1_1z = tm.ThermalParameters(
+        two_zone_enabled=False, mixing_valve_mode="manual", buffer_tank_volume=500.0,
+        zone_emitters=ze_1rf, wind_sensitivity=0.0,
+    )
+    ze_2both = em.read_zone_emitters({
+        "upper": [{"kind": "radiators"}, {"kind": "floor"}],
+        "lower": [{"kind": "radiators"}, {"kind": "floor"}],
+    })[0]
+    p_f1_2z = tm.ThermalParameters(
+        two_zone_enabled=True, mixing_valve_mode="manual", buffer_tank_volume=500.0,
+        zone_emitters=ze_2both, wind_sensitivity=0.0,
+    )
+    p_f2_ds = tm.ThermalParameters(
+        two_zone_enabled=True, mixing_valve_mode="manual", buffer_tank_volume=500.0,
+        topology_layout_override=c.TOPOLOGY_VALVE_UPPER_DIRECT_SLAB,
+        upper_floor_emitter=c.EMITTER_RADIATORS, lower_floor_emitter=c.EMITTER_RADIATORS,
+        emitter_evidence=1.0, wind_sensitivity=0.0,
+    )
+    f1_1z_ok = abs(_settle_curve(p_f1_1z, -15.0)[1] - 21.0) < 0.02
+    f1_2z_ok = abs(_settle_curve(p_f1_2z, -15.0)[1] - 21.0) < 0.02
+    f2_ds_ok = (
+        abs(_settle_curve(p_f2_ds, -15.0)[1] - 21.0) < 0.02
+        and abs(_settle_curve(p_f2_ds, -5.0)[1] - 21.0) < 0.02
+    )
+
+    # 2. Finding 6: store_as_two_tanks keeps dhw_combi_tank_type unless tank_in_tank
+    f6_ok = True
+    for kind, expect_kept in (("internal_coil", True), ("fresh_water_station", True), (c.COMBI_STORE_TANK_IN_TANK, False)):
+        mig = tm.store_as_two_tanks({
+            c.CONF_DHW_COMBI_TANK_ENABLED: True, c.CONF_DHW_ENABLED: True,
+            c.CONF_MIXING_VALVE_MODE: "manual", c.CONF_BUFFER_TANK_VOLUME: 500.0,
+            c.CONF_DHW_COMBI_TANK_TYPE: kind,
+        })
+        if (c.CONF_DHW_COMBI_TANK_TYPE in mig) != expect_kept:
+            f6_ok = False
+        if expect_kept and mig.get(c.CONF_DHW_COMBI_TANK_TYPE) != kind:
+            f6_ok = False
+
+    # 3. S0-safety (33): written space_setpoint across combi_max x pump_max_outlet x heating request / no request
+    now = datetime(2026, 1, 15, 12, 0, tzinfo=timezone.utc)
+    c33_ok = True
+    for buf_max in (45.0, 50.0, 60.0):
+        for pump_out in (None, 42.0, 48.0):
+            bound = min(buf_max, pump_out) if pump_out is not None else buf_max
+            hass = FakeHass({
+                "number.flow": FakeState("35.0", attributes={"min": 20.0, "max": 65.0, "step": 0.5, "unit_of_measurement": "°C"}),
+                "sensor.supply": FakeState("35.0", attributes={"unit_of_measurement": "°C"}),
+            })
+            cfg = {
+                c.CONF_SPACE_SETPOINT_ENTITY: "number.flow", c.CONF_SPACE_SETPOINT_UNIT: "flow",
+                c.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY: "sensor.supply",
+                c.CONF_DHW_ENABLED: True, c.CONF_MIXING_VALVE_MODE: "manual",
+                c.CONF_BUFFER_TANK_VOLUME: 250.0, c.CONF_DHW_TANK_VOLUME: 250.0,
+                c.CONF_BUFFER_MAX_TEMP: buf_max, c.CONF_COMBI_STORE: c.COMBI_STORE_LAYERED,
+            }
+            tp = tm.ThermalParameters.from_config(cfg)
+            if pump_out is not None:
+                tp = tm.ThermalParameters(**{**tp.__dict__, "pump_max_outlet_c": pump_out})
+            m_c33 = tm.ThermalModel(tp)
+            m_c33.curve_flow_temp = lambda _t: 52.0
+            st_c33 = tm.ThermalState(room_temperature=21.0, slab_temperature=22.0, outdoor_temperature=-10.0, buffer_tank_temperature=35.0, dhw_temperature=35.0)
+            act_hi = {"space_power_kw": tp.max_electrical_power, "power_kw": tp.max_electrical_power}
+            for duty, action, boosted in (("space", act_hi, False), ("both", act_hi, False), ("space", act_hi, True), (None, None, False)):
+                inp = pa.ArbiterInputs(
+                    hass=hass, entry=FakeEntry(data=cfg), config=cfg, mode=c.MODE_AUTO,
+                    plan=None, plan_stale=False, entry_released=False, state=st_c33, thermal=m_c33, params=tp,
+                    action=action, measured_power_kw=None, defrosting=False, disinfecting=False,
+                )
+                written = pa._flow_target(inp, duty, now, boosted=boosted)
+                if written is None or written > bound + 1e-6:
+                    c33_ok = False
+    hass_sep = FakeHass({
+        "number.flow": FakeState("35.0", attributes={"min": 20.0, "max": 65.0, "step": 0.5, "unit_of_measurement": "°C"}),
+        "sensor.supply": FakeState("35.0", attributes={"unit_of_measurement": "°C"}),
+    })
+    cfg_sep = {
+        c.CONF_SPACE_SETPOINT_ENTITY: "number.flow", c.CONF_SPACE_SETPOINT_UNIT: "flow",
+        c.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY: "sensor.supply",
+        c.CONF_DHW_ENABLED: True, c.CONF_MIXING_VALVE_MODE: "manual",
+        c.CONF_BUFFER_TANK_VOLUME: 250.0, c.CONF_DHW_TANK_VOLUME: 250.0, c.CONF_BUFFER_MAX_TEMP: 45.0,
+    }
+    tp_sep = tm.ThermalParameters.from_config(cfg_sep)
+    m_sep = tm.ThermalModel(tp_sep)
+    m_sep.curve_flow_temp = lambda _t: 50.0
+    inp_sep = pa.ArbiterInputs(
+        hass=hass_sep, entry=FakeEntry(data=cfg_sep), config=cfg_sep, mode=c.MODE_AUTO,
+        plan=None, plan_stale=False, entry_released=False,
+        state=tm.ThermalState(room_temperature=21.0, slab_temperature=22.0, outdoor_temperature=-10.0, buffer_tank_temperature=35.0, dhw_temperature=35.0),
+        thermal=m_sep, params=tp_sep, action={"space_power_kw": tp_sep.max_electrical_power, "power_kw": tp_sep.max_electrical_power},
+        measured_power_kw=None, defrosting=False, disinfecting=False,
+    )
+    if pa._flow_target(inp_sep, "space", now) != 55.0 or pa._flow_target(inp_sep, None, now) != 50.0:
+        c33_ok = False
+
+    return {
+        "r12-brc-engine F1 multi-circuit valve curve 1z+2z settles at 21 C": f1_1z_ok and f1_2z_ok,
+        "r12-brc-engine F2 direct-slab learned radiator curve settles at 21 C": f2_ds_ok,
+        "r12-brc-engine F6 store_as_two_tanks preserves combi type unless tank_in_tank": f6_ok,
+        "r12-brc-engine c33 pump_arbiter written setpoint <= min(combi_max, pump_outlet)": c33_ok,
     }
 
 if __name__ == "__main__":
