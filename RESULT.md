@@ -13,7 +13,7 @@ GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/setup_check.py rc=0 (35 s, 
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/doc_claims.py rc=1 (404 s, logs/005.log)
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/config_flow_steps.py rc=0 (51 s, logs/006.log)
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/manual_plan.py rc=0 (21 s, logs/007.log)
-GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/guard_pins.py: NOT RUN
+GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/guard_pins.py rc=1 (19 s, logs/008.log)
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/env_drift.py --all "$PINNED": NOT RUN
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/edge.py: NOT RUN
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/optimality.py: NOT RUN
@@ -195,8 +195,58 @@ GOLDEN_MODE=drift GOLDEN_REF="$PINNED" node tests/card_drift.mjs "$PINNED": NOT 
     |   ok   enumerate.py --self-test --production: the d12-installs arms, which the bare --self-test leaves out because they import the integration
     | 
     | 4 of 491 checks FAILED
+    FAIL R12-4952 thermal_model: combi-layered charge_below_kw, _top_charge_share, dhw_probe_isolated, store_as_two_tanks
+    ok   R12-4952 thermal_model: floored cop_nominal and emitter_design_delta_t
+    ok   R12-4952 thermal_model: dhw_step_target_c cycle & grid
+    ok   R12-4952 thermal_model: partload_factor scalar/0d/1d exact clamps
+    FAIL brc-over-main sysid _rollout_unvalved exact & fallback
+    ok   brc-over-main process_plant & topology combi store drawing
+    ok   brc-over-main thermal_learning _store_admitted refuses emitter sample
+    
+    the last lines:
+    |   ok   brc-v1135 nzone_flow_set direct_slab vs nzone
+    |   ok   brc-v1135 bend/bypass/substeps/still_fans
+    |   ok   brc-v1135 zone_temperatures & with_zone_temperatures upper_slab
+    |   ok   brc-v1135 house_tracks upper_slab & end_only
+    |   ok   brc-v1135 simulate_trajectory_with_dhw upper_slab
+    |   ok   qag7 setup_check format_figure precision boundaries
+    |   ok   qag7 zone_groups _read_actuation_slot guards and exact bounds
+    |   ok   qag7 wood_fuel _sane_fuel price and efficiency boundaries
+    |   ok   qag7 valve_store wood_valve_position r2/v3 boundaries
+    |   ok   qag7 heat_energy unplanned_charge guards and paths
+    |   ok   COP_CURVE_SHARE constant
+    |   ok   clamps buffer_cooling_rate and house_heat_loss_scale
+    |   ok   adopt_house, emitter_diagnostics, measured_heat_kw, observe_valve_shift
+    |   ok   _cop_reference unobserved vs observed DHW branch
+    |   ok   _watch_lift guards for DHW, disabled option, missing supply
+    |   ok   _space_interval guards missing opening and out-of-range dt
+    |   ok   _propagated_slab with no slab fields
+    |   ok   fold_flow_lift distorted and COP_CURVE_SHARE boundary
+    |   ok   _fold_aperture and track_comfort disabled guards
+    |   ok   _async_earn_basis None vs positive heat_kw
+    |   ok   _observe_cop_health handles tripped CUSUM
+    |   ok   async_learn_buffer no-op without valve
+    |   ok   _load_folds handles empty dict
+    | No heating plan 15 minutes after the start; the first optimization is still running
+    |   ok   r12-mg3 batchmath.rounded_hinge scalar & array
+    |   ok   r12-mg3 issues.async_warn_unplanned
+    |   ok   r12-mg3 solve_gate Turn/what_if_time/took/tile_status
+    |   ok   r12-mg3 price_tiles due/_shift_away_band/view
+    |   ok   r12-mg3 whatif dhw_windows/reference_cost/_live_key
+    |   ok   r12-prefull worker_pipe timeout/eof/readline/retry
+    |   ok   r12-prefull zone_physics step_single_direct slab & noslab
+    |   ok   r12-prefull config_flow legionella <= setpoint returns None
+    |   ok   brc-over-main wood_share margin=0.0 finite
+    |   ok   brc-over-main zone_groups min_flow_share guard
+    |   ok   brc-over-main comfort_terms unheated zone above target zero pull
+    |   FAIL brc-over-main sysid _rollout_unvalved exact & fallback
+    |   ok   brc-over-main process_plant & topology combi store drawing
+    |   ok   brc-over-main thermal_learning _store_admitted refuses emitter sample
+    | 
+    | 2 of 937 GUARD PIN CHECKS FAILED
 NOTE the plan names no closures, no coverage, no stress, no mutation: ask another record or GitHub for these
 REASON: GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/structure.py rc=1: FAIL recorded_at 1c4141bbcb26 is not an ancestor of origin/main;
 REASON: GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_surface.py rc=1: FAIL a group whose emitter takes no share gets no heat and stops no other group's  ["stopped: TypeError: _unvalved_flows() missing 1 required positional argument: 'dt'"]
 REASON: GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/doc_claims.py rc=1: FAIL every options field the docs name is a label the forms render  [["configuration.md 'Heating system and heat storage': Temperature after the wood/heat-pump mixing valve (optional)"]]
+REASON: GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/guard_pins.py rc=1: FAIL R12-4952 thermal_model: combi-layered charge_below_kw, _top_charge_share, dhw_probe_isolated, store_as_two_tanks
 VERDICT: INCOMPLETE
