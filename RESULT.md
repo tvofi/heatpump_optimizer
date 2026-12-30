@@ -9,10 +9,11 @@ prep rc=0 (0 s, logs/000.log)
 self-test launch rc=0 (0 s, logs/001.log)
 self-test ci-predictor rc=0 (321 s, logs/002.log)
 self-test prepr rc=0 (4188 s, logs/003.log)
-self-test open-pr: NOT RUN
-self-test pr-args: NOT RUN
-self-test update-pr: NOT RUN
-self-test unread: NOT RUN
+self-test open-pr rc=0 (0 s, logs/004.log)
+self-test pr-args rc=0 (0 s, logs/005.log)
+self-test update-pr rc=0 (0 s, logs/006.log)
+self-test unread rc=0 (0 s, logs/007.log)
+instrument self-tests rc=0 (8 of 8 steps)
 
 NOTE the plan names no closures, no coverage, no stress, no mutation: ask another record or GitHub for these
-VERDICT: INCOMPLETE
+VERDICT: PART-PASS ciproxy-g2g1-e6494df9-selftail-a, the plan lacks run.sh, structure, class_ratchet, policy_lint, no-copies, fold_ledger, @wave, @selftests
