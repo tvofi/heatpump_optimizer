@@ -1,3 +1,4 @@
 1798647926 INIT r12-ciproxy-g2g1-e6494df9-self
 1798647935 HB alive
 1798647940 CKPT claimed ciproxy-g2g1-e6494df9-self; setup and whole.py run next snapshot 96a183bff0a7
+1798648280 CKPT whole.py run started detached at e6494df9 snapshot 89f83f871c19
