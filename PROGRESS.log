@@ -3,3 +3,5 @@
 1798632421 HB alive
 1798632656 CKPT detached whole.py run started at 820242c6; waiting snapshot e022da24e586
 1798632662 HB waits for done-ciproxy
+1798632937 HB alive
+1798632938 HB waits for done-ciproxy
