@@ -96,3 +96,10 @@ lane plan: 4 lane(s) for 46 script(s), bound 4
   [18:09:14] record tests/validate.py 
   [18:09:51] done   tests/validate.py (exit 0)
   [18:09:51] record tests/config_flow_steps.py 
+  [18:10:57] done   tests/config_flow_steps.py (exit 0)
+  [18:10:57] record tests/manual_plan.py 
+  [18:11:18] done   tests/manual_plan.py (exit 0)
+  [18:11:18] record tests/block_duty.py 
+  [18:11:37] done   tests/block_duty.py (exit 0)
+
+recorded into $TMP/rt/closures; tests/closures.json left untouched (--record-only)
