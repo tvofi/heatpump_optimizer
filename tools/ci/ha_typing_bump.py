@@ -4,9 +4,10 @@
     python3 -I tools/ci/ha_typing_bump.py check-release --lock F --target VER
     python3 -I tools/ci/ha_typing_bump.py compile --lock F --budget F --target VER --uv PATH --out F --base-sha-out F
     python3 -I tools/ci/ha_typing_bump.py verify-bundle --old-lock F --new-lock F --expected-base-sha HEX --budget F --target VER [--docker-ver V] --report-out F
-    python3 -I tools/ci/ha_typing_bump.py verify-automerge --pr-json F --files-json F --commits-json F --old-lock F --new-lock F --budget F --codeowners F --report F --mypy-rc N --automerge-var VAL --repo O/R
-    python3 -I tools/ci/ha_typing_bump.py automerge-refusals --pr-json F --files-json F --repo O/R
-    python3 -I tools/ci/ha_typing_bump.py decide-pr-action --open-pr-json F --open-pr-ha VER --target VER --mypy-rc N --cooldown-ok BOOL --automerge-enabled BOOL
+    python3 -I tools/ci/ha_typing_bump.py land --pr N --head SHA --old-lock F --new-lock F --checked-lock F --budget F --codeowners F --report F --mypy-rc N --automerge-var VAL --repo O/R --author-header F --approver-header F --checks-header F
+    python3 -I tools/ci/ha_typing_bump.py verify-branch --repo-dir D --base REF --head REF
+    python3 -I tools/ci/ha_typing_bump.py automerge-refusals --pr-json F --files-json F --reviews-json F --head SHA --repo O/R
+    python3 -I tools/ci/ha_typing_bump.py decide-pr-action --open-pr-json F --open-pr-ha VER --target VER --mypy-rc N
     python3 -I tools/ci/ha_typing_bump.py print-title --target VER
     python3 -I tools/ci/ha_typing_bump.py print-body --report F --head SHA --base SHA [--mypy-log F --census F]
 
@@ -35,7 +36,10 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[2]
 AUTHOR = "hpo-author[bot]"
 AUTHOR_ID = 331381602
+AUTHOR_EMAIL = f"{AUTHOR_ID}+{AUTHOR}@users.noreply.github.com"
 APPROVER = "hpo-approver[bot]"
+API = "https://api.github.com"
+GATE_CHECK = "gate"
 STANDING = "chore/ha-typing-bump"
 LOCK_REL = "tests/requirements-typing.txt"
 TRIPLE_ORIGIN_HOURS = 6.0
@@ -233,6 +237,7 @@ def fetch_pypi_release(pkg: str, version: str, *, opener=None) -> dict[str, Any]
             "has_py314": False,
             "any_yanked": False,
             "earliest_upload_iso": None,
+            "requires_dist": None,
         }
     urls = [u for u in (data.get("urls") or []) if isinstance(u, dict)]
     info_yanked = bool((data.get("info") or {}).get("yanked"))
@@ -253,6 +258,7 @@ def fetch_pypi_release(pkg: str, version: str, *, opener=None) -> dict[str, Any]
         "has_py314": has_py314,
         "any_yanked": any_yanked,
         "earliest_upload_iso": earliest,
+        "requires_dist": (data.get("info") or {}).get("requires_dist"),
     }
 
 
@@ -364,6 +370,42 @@ def compile_lock(
     return new_lock
 
 
+_EXACT_REQ = re.compile(r"^\s*([A-Za-z0-9._-]+)\s*(?:\[[^\]]*\])?\s*==\s*([^\s;,]+)")
+_VERSION = re.compile(r"^(\d+(?:\.\d+)*)(.*)$")
+
+
+def _is_below(pin: str, required: str) -> bool:
+    """True unless ``pin`` is provably ``required`` or later."""
+    a, b = _VERSION.match(pin), _VERSION.match(required)
+    if pin == required:
+        return False
+    if not a or not b:
+        return True
+    ra, rb = ([int(x) for x in m.group(1).split(".")] for m in (a, b))
+    n = max(len(ra), len(rb))
+    ra, rb = ra + [0] * (n - len(ra)), rb + [0] * (n - len(rb))
+    if ra != rb:
+        return ra < rb
+    if a.group(2) == b.group(2):
+        return False
+    return not (a.group(2) == "" and re.match(r"(a|b|rc)\d", b.group(2)))
+
+
+def pins_below_required(pins: dict[str, str], requires_dist: Any) -> list[str] | None:
+    """Pins older than the exact requirement of the target; None when unread."""
+    if not isinstance(requires_dist, list):
+        return None
+    out = []
+    for req in requires_dist:
+        m = _EXACT_REQ.match(str(req))
+        if not m or "extra ==" in str(req):
+            continue
+        key = _dist_key(m.group(1))
+        if key in pins and _is_below(pins[key], m.group(2)):
+            out.append(f"{key}=={pins[key]} < {m.group(2)}")
+    return sorted(out)
+
+
 def verify_bundle(
     old_lock: str,
     new_lock: str,
@@ -436,14 +478,18 @@ def verify_bundle(
             "cooldown_ok": False,
         }
 
+    removed = sorted(set(old_pins) - set(new_pins))
     now_utc = parse_iso_utc(now) or datetime.now(timezone.utc)
     pkg_reports: dict[str, dict[str, Any]] = {}
     new_sdist_only: list[str] = []
     any_yanked = False
     triple_origin = False
+    requires_dist: Any = None
 
     for pkg, ver in changed.items():
         meta = fetch_pypi_release(pkg, ver, opener=opener)
+        if pkg == "homeassistant":
+            requires_dist = meta["requires_dist"]
         if meta["any_yanked"]:
             any_yanked = True
         if not meta["has_wheel"]:
@@ -475,11 +521,7 @@ def verify_bundle(
     )
     if "homeassistant" in pkg_reports:
         gh_ok = bool(docker_ver == target) and github_release_exists(target, opener=opener)
-        triple_origin = bool(
-            gh_ok
-            and pkg_reports["homeassistant"]["has_wheel"]
-            and not pkg_reports["homeassistant"]["any_yanked"]
-        )
+        triple_origin = bool(gh_ok and pkg_reports["homeassistant"]["has_wheel"])
     ha_req_h = TRIPLE_ORIGIN_HOURS if triple_origin else FALLBACK_HA_HOURS
 
     cooldown_ok = not any_yanked
@@ -487,12 +529,7 @@ def verify_bundle(
         req_h = ha_req_h if pkg == "homeassistant" else TRANSITIVE_HOURS
         info["required_hours"] = req_h
         age = info["age_hours"]
-        ok = (
-            info["http_status"] == 200
-            and not info["any_yanked"]
-            and age is not None
-            and age >= req_h
-        )
+        ok = age is not None and age >= req_h
         info["cooldown_ok"] = ok
         if not ok:
             cooldown_ok = False
@@ -509,6 +546,8 @@ def verify_bundle(
         "pure_ha_wheel": pure_ha_wheel,
         "triple_origin": triple_origin,
         "new_sdist_only": sorted(new_sdist_only),
+        "removed_pins": removed,
+        "below_required": pins_below_required(new_pins, requires_dist),
         "any_yanked": any_yanked,
         "cooldown_ok": cooldown_ok,
         "problems": ["yanked package detected on PyPI"] if any_yanked else [],
@@ -567,17 +606,28 @@ def verify_automerge(
     mypy_rc: int,
     automerge_var: str,
     repo: str,
+    head: str,
+    checked_lock: str,
 ) -> list[str]:
-    """Evaluate all 9 fail-closed clauses for PR auto-merge; [] means pass."""
+    """Evaluate all 9 fail-closed clauses for PR auto-merge; [] means pass.
+
+    ``head`` is the commit ``new_lock`` was read from, ``checked_lock`` the lock
+    mypy ran on."""
     why: list[str] = []
 
     # Clause 1 & 2: Identity, branch, state, exact write-set, commit head match
     why.extend(automerge_refusals(pr, files, repo))
+    if not isinstance(pr, dict):
+        return why
     head_sha = str((pr.get("head") or {}).get("sha") or "")
     if not commits:
         why.append("commit list is empty")
     elif not head_sha or any(str(c.get("sha") or "") != head_sha for c in commits):
         why.append("not every PR commit matches the verified head SHA")
+    if head_sha != head:
+        why.append(f"the pull request head {head_sha[:12]} is not the head whose lock was read")
+    if new_lock != checked_lock:
+        why.append("the lock at the head differs from the lock mypy checked")
 
     # Clause 3: Zero code-owned paths
     try:
@@ -607,6 +657,12 @@ def verify_automerge(
     new_sdist = report.get("new_sdist_only")
     if not isinstance(new_sdist, list) or new_sdist:
         why.append(f"new sdist-only package(s) require manual review: {new_sdist!r}")
+    removed = report.get("removed_pins")
+    if removed != []:
+        why.append(f"pin(s) removed from the lock: {removed!r}")
+    below = report.get("below_required")
+    if below != []:
+        why.append(f"pin(s) below the target's own requirement (None: unread): {below!r}")
 
     # Clause 7: Zero typing regressions & zero ruler drift
     tr = _typing_ruler()
@@ -627,9 +683,146 @@ def verify_automerge(
         why.append("release-age cooldown not yet satisfied")
 
     # Clause 9: Rollout gate
-    if str(automerge_var).strip().lower() != "on":
+    if automerge_var != "on":
         why.append(f"HA_TYPING_AUTOMERGE is {automerge_var!r}, not 'on'")
 
+    return why
+
+
+def standing_approvals(reviews: list[dict[str, Any]], head: str | None = None) -> list[int]:
+    """Ids of the approver App's approvals still standing (at ``head``, if given)."""
+    return [
+        r["id"] for r in reviews
+        if r.get("state") == "APPROVED"
+        and (r.get("user") or {}).get("login") == APPROVER
+        and (head is None or r.get("commit_id") == head)
+    ]
+
+
+def gate_green(check_runs: list[dict[str, Any]], head: str) -> bool:
+    """The newest GitHub Actions check run named ``gate`` at ``head`` succeeded."""
+    runs = [
+        r for r in check_runs
+        if r.get("name") == GATE_CHECK
+        and r.get("head_sha") == head
+        and (r.get("app") or {}).get("slug") == "github-actions"
+    ]
+    if not runs:
+        return False
+    newest = max(runs, key=lambda r: r.get("id") or 0)
+    return (newest.get("status"), newest.get("conclusion")) == ("completed", "success")
+
+
+def _api(method: str, path: str, header: Path, body: dict[str, Any] | None = None, *, opener=None) -> tuple[int, Any]:
+    """One REST call with the header file's `Authorization:` line."""
+    name, _, value = header.read_text(encoding="utf-8").strip().partition(":")
+    req = urllib.request.Request(
+        f"{API}/{path}",
+        data=None if body is None else json.dumps(body).encode("utf-8"),
+        method=method,
+        headers={name: value.strip(), "Accept": "application/vnd.github+json",
+                 "User-Agent": "hpo-ha-typing-bump/1"},
+    )
+    try:
+        with (opener or urllib.request.urlopen)(req, timeout=30) as resp:
+            raw = resp.read().decode("utf-8")
+            return int(getattr(resp, "status", 200)), json.loads(raw) if raw.strip() else {}
+    except urllib.error.HTTPError as exc:
+        return int(exc.code), None
+    except (OSError, urllib.error.URLError, ValueError):
+        return 0, None
+
+
+class Unread(Exception):
+    pass
+
+
+def land(
+    num: int,
+    head: str,
+    repo: str,
+    headers: dict[str, Path | None],
+    refusals,
+    *,
+    call=_api,
+) -> tuple[int, list[str]]:
+    """Read the pull request, then approve and merge ``head``, or dismiss.
+
+    Nothing is armed. ``refusals(pr, files, commits)`` is every condition, read in
+    this run. Any refusal dismisses the approver App's approvals; a pass approves
+    once and merges, pinned to ``head``, only when ``gate`` is green there.
+    ``headers`` holds the Authorization header files: author, approver (None
+    leaves the pull request to a seat) and checks. rc 0: merged, pending,
+    refused or left; 1: a write failed; 2: unread."""
+    def read(path: str, who: str = "author") -> Any:
+        code, got = call("GET", f"repos/{repo}/{path}", headers[who])
+        if code != 200 or got is None:
+            raise Unread(f"HTTP {code} for {path}")
+        return got
+
+    try:
+        pr = read(f"pulls/{num}")
+        files = read(f"pulls/{num}/files?per_page=100")
+        commits = read(f"pulls/{num}/commits?per_page=100")
+        reviews = read(f"pulls/{num}/reviews?per_page=100")
+        why = refusals(pr, files, commits)
+        if why:
+            lines = [f"REFUSED: {w}" for w in why]
+            for rid in standing_approvals(reviews):
+                code, _ = call(
+                    "PUT", f"repos/{repo}/pulls/{num}/reviews/{rid}/dismissals", headers["author"],
+                    {"message": "A verify-automerge condition refused this head; review is manual.",
+                     "event": "DISMISS"})
+                if code != 200:
+                    return 1, lines + [f"dismiss of review {rid} failed: HTTP {code}"]
+            return 0, lines
+        if headers["approver"] is None:
+            return 0, [f"no hpo-approver token; #{num} left for manual review"]
+        if not standing_approvals(reviews, head):
+            code, _ = call("POST", f"repos/{repo}/pulls/{num}/reviews", headers["approver"], {
+                "commit_id": head, "event": "APPROVE",
+                "body": f"Automated HA typing-lock bump at {head}: every verify-automerge "
+                        "clause passed (decision 0011)."})
+            if code != 200:
+                return 1, [f"approval at {head[:12]} failed: HTTP {code}"]
+        checks = read(f"commits/{head}/check-runs?check_name={GATE_CHECK}&per_page=100", "checks")
+        if not gate_green(checks.get("check_runs") or [], head):
+            return 0, [f"pending: gate is not green at {head[:12]}; a later run merges"]
+        code, _ = call("PUT", f"repos/{repo}/pulls/{num}/merge", headers["author"],
+                       {"sha": head, "merge_method": "merge"})
+    except Unread as exc:
+        return 2, [f"unread: {exc}"]
+    if code == 200:
+        return 0, [f"merged #{num} at {head[:12]}"]
+    if code in (405, 409):  # the ruleset is not met, or the head moved
+        return 0, [f"pending: merge HTTP {code} at {head[:12]}"]
+    return 1, [f"merge refused at {head[:12]}: HTTP {code}"]
+
+
+def branch_refusals(repo_dir: Path, base: str, head: str) -> list[str]:
+    """Why ``head`` may not be overwritten: it is ahead of ``base`` by anything
+    but one commit by the author App touching the lock alone."""
+    def git(*args: str) -> str:
+        return subprocess.run(["git", "-C", str(repo_dir), *args], check=True,
+                              capture_output=True, text=True).stdout
+
+    try:
+        ahead = git("rev-list", f"{base}..{head}").split()
+        if not ahead:
+            return []
+        if len(ahead) != 1:
+            return [f"{len(ahead)} commits ahead of {base}, not one"]
+        author, committer = git("log", "-1", "--format=%ae%n%ce", ahead[0]).splitlines()
+        changed = git("diff-tree", "--no-commit-id", "--name-status", "-r", ahead[0]).splitlines()
+    except (subprocess.CalledProcessError, ValueError) as exc:
+        return [f"branch unread: {exc}"]
+    why = []
+    if author != AUTHOR_EMAIL:
+        why.append(f"commit author is {author}, not the App")
+    if committer != AUTHOR_EMAIL:
+        why.append(f"committer is {committer}, not the App")
+    if changed != [f"M\t{LOCK_REL}"]:
+        why.append(f"the commit does not touch the lock alone: {changed}")
     return why
 
 
@@ -638,27 +831,18 @@ def decide_pr_action(
     open_pr_ha: str,
     target: str,
     mypy_rc: int,
-    cooldown_ok: bool,
-    automerge_enabled: bool,
 ) -> str:
-    """Return open-ready | open-draft | update-ready | update-draft | arm-only | already-open."""
+    """Return open-ready | open-draft | update-ready | update-draft | land | already-open."""
     clean = int(mypy_rc) == 0
     if not open_pr:
         return "open-ready" if clean else "open-draft"
 
     is_draft = bool(open_pr.get("draft"))
-    mergeable = open_pr.get("mergeable")
-    auto_merge = open_pr.get("auto_merge")
-    same_target = open_pr_ha.strip() == target.strip()
-
-    if same_target and mergeable is not False:
+    if open_pr_ha.strip() == target.strip() and open_pr.get("mergeable") is not False:
         if clean and not is_draft:
-            if auto_merge is None and cooldown_ok and automerge_enabled:
-                return "arm-only"
-            return "already-open"
+            return "land"  # every run reads the conditions again, switch on or off
         if not clean and is_draft:
             return "already-open"
-        return "update-ready" if clean else "update-draft"
 
     return "update-ready" if clean else "update-draft"
 
@@ -691,7 +875,7 @@ def print_body(
         f"(changed: {changed_summary or 'none'})."
         + (
             " Opened as **Draft** because `mypy --strict` reported errors under the new release; "
-            "auto-merge is disabled until a seat or owner fixes the annotations on this branch."
+            "it is not merged automatically; a seat or owner fixes the annotations on this branch."
             if is_draft
             else " All static lock invariants and `mypy --strict` passed on Linux `x86_64`."
         ),
@@ -755,15 +939,6 @@ def print_body(
     return body
 
 
-def _bool_arg(value: str) -> bool:
-    v = value.strip().lower()
-    if v in ("1", "true", "yes", "on"):
-        return True
-    if v in ("0", "false", "no", "off", ""):
-        return False
-    raise argparse.ArgumentTypeError(f"invalid boolean: {value!r}")
-
-
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -790,22 +965,23 @@ def main(argv: list[str] | None = None) -> int:
     p_vb.add_argument("--docker-ver", default="")
     p_vb.add_argument("--report-out", required=True)
 
-    p_va = sub.add_parser("verify-automerge")
-    p_va.add_argument("--pr-json", required=True)
-    p_va.add_argument("--files-json", required=True)
-    p_va.add_argument("--commits-json", required=True)
-    p_va.add_argument("--old-lock", required=True)
-    p_va.add_argument("--new-lock", required=True)
-    p_va.add_argument("--budget", required=True)
-    p_va.add_argument("--codeowners", required=True)
-    p_va.add_argument("--report", required=True)
-    p_va.add_argument("--mypy-rc", type=int, required=True)
-    p_va.add_argument("--automerge-var", required=True)
-    p_va.add_argument("--repo", required=True)
+    p_ld = sub.add_parser("land")
+    for flag in ("--old-lock", "--new-lock", "--checked-lock", "--budget", "--codeowners",
+                 "--report", "--automerge-var", "--repo", "--head", "--author-header", "--checks-header"):
+        p_ld.add_argument(flag, required=True)
+    p_ld.add_argument("--pr", type=int, required=True)
+    p_ld.add_argument("--mypy-rc", type=int, required=True)
+    p_ld.add_argument("--approver-header", default="")
+
+    p_br = sub.add_parser("verify-branch")
+    for flag in ("--repo-dir", "--base", "--head"):
+        p_br.add_argument(flag, required=True)
 
     p_ar = sub.add_parser("automerge-refusals")
     p_ar.add_argument("--pr-json", required=True)
     p_ar.add_argument("--files-json", required=True)
+    p_ar.add_argument("--reviews-json", required=True)
+    p_ar.add_argument("--head", required=True)
     p_ar.add_argument("--repo", required=True)
 
     p_da = sub.add_parser("decide-pr-action")
@@ -813,8 +989,6 @@ def main(argv: list[str] | None = None) -> int:
     p_da.add_argument("--open-pr-ha", default="")
     p_da.add_argument("--target", required=True)
     p_da.add_argument("--mypy-rc", type=int, required=True)
-    p_da.add_argument("--cooldown-ok", type=_bool_arg, required=True)
-    p_da.add_argument("--automerge-enabled", type=_bool_arg, required=True)
 
     p_pt = sub.add_parser("print-title")
     p_pt.add_argument("--target", required=True)
@@ -869,26 +1043,38 @@ def main(argv: list[str] | None = None) -> int:
         )
         return rc
 
-    if args.cmd == "verify-automerge":
-        why = verify_automerge(
-            json.loads(Path(args.pr_json).read_text(encoding="utf-8")),
-            json.loads(Path(args.files_json).read_text(encoding="utf-8")),
-            json.loads(Path(args.commits_json).read_text(encoding="utf-8")),
-            Path(args.old_lock).read_text(encoding="utf-8"),
-            Path(args.new_lock).read_text(encoding="utf-8"),
-            json.loads(Path(args.budget).read_text(encoding="utf-8")),
-            Path(args.codeowners).read_text(encoding="utf-8"),
-            json.loads(Path(args.report).read_text(encoding="utf-8")),
-            args.mypy_rc,
-            args.automerge_var,
-            args.repo,
-        )
-        if why:
-            for line in why:
-                print(f"REFUSED: {line}")
-            return 1
-        print("OK")
-        return 0
+    if args.cmd == "land":
+        def refusals(pr, files, commits):
+            return verify_automerge(
+                pr,
+                files,
+                commits,
+                Path(args.old_lock).read_text(encoding="utf-8"),
+                Path(args.new_lock).read_text(encoding="utf-8"),
+                json.loads(Path(args.budget).read_text(encoding="utf-8")),
+                Path(args.codeowners).read_text(encoding="utf-8"),
+                json.loads(Path(args.report).read_text(encoding="utf-8")),
+                args.mypy_rc,
+                args.automerge_var,
+                args.repo,
+                args.head,
+                Path(args.checked_lock).read_text(encoding="utf-8"),
+            )
+
+        headers = {
+            "author": Path(args.author_header),
+            "approver": Path(args.approver_header) if args.approver_header else None,
+            "checks": Path(args.checks_header),
+        }
+        rc, lines = land(args.pr, args.head, args.repo, headers, refusals)
+        print("\n".join(lines))
+        return rc
+
+    if args.cmd == "verify-branch":
+        why = branch_refusals(Path(args.repo_dir), args.base, args.head)
+        for line in why:
+            print(f"REFUSED: {line}")
+        return 1 if why else 0
 
     if args.cmd == "automerge-refusals":
         try:
@@ -896,10 +1082,15 @@ def main(argv: list[str] | None = None) -> int:
             files = json.loads(Path(args.files_json).read_text(encoding="utf-8"))
             if not isinstance(files, list) or not all(isinstance(f, dict) for f in files):
                 raise ValueError("files payload must be a list of objects")
+            reviews = json.loads(Path(args.reviews_json).read_text(encoding="utf-8"))
+            if not isinstance(reviews, list) or not all(isinstance(r, dict) for r in reviews):
+                raise ValueError("reviews payload must be a list of objects")
         except Exception as exc:
             print(f"REFUSED: unreadable payload: {exc}")
             return 1
         why = automerge_refusals(pr, files, args.repo)
+        if not standing_approvals(reviews, args.head):
+            why.append(f"no standing approval of {APPROVER} at the head")
         if why:
             for line in why:
                 print(f"REFUSED: {line}")
@@ -917,8 +1108,6 @@ def main(argv: list[str] | None = None) -> int:
             args.open_pr_ha,
             args.target,
             args.mypy_rc,
-            args.cooldown_ok,
-            args.automerge_enabled,
         )
         print(action)
         return 0
