@@ -1,0 +1,1 @@
+{"run": "head/default", "kern": ["libscipy_openblas:SkylakeX:4"], "house": [-6.0, 18.6], "draw": 0, "how": "free", "J": 87.04769433250601, "cost": 79.06499227875874, "p0": 0.06072871583644455, "first": 0, "kwh": 31.725572642598266, "c1": false, "c2": false, "why": "idle_coasting", "floor": {}, "bounds": 0, "s": 5.53}
