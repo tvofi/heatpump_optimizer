@@ -1,59 +1,3 @@
-gate self-test: all cases pass
-ref=820242c65bb0f6e8631a0d9b985768e3d2442776 seats=81
-ok D0 mode=cells seats=3 universe=3 [s1:3f/18166loc, s2:3f/18166loc, s3:3f/18166loc]
-FAIL D1 mode=cells seats=3 universe=159 [s1:159f/107104loc, s2:159f/107104loc, s3:159f/107104loc]
-   owned twice ('custom_components/heatpump_optimizer/__init__.py', 'M1', None) by ['s1', 's2']
-   owned twice ('custom_components/heatpump_optimizer/__init__.py', 'M4', None) by ['s1', 's2']
-   owned twice ('custom_components/heatpump_optimizer/accuracy.py', 'M1', None) by ['s1', 's2']
-   owned twice ('custom_components/heatpump_optimizer/accuracy.py', 'M4', None) by ['s1', 's2']
-   owned twice ('custom_components/heatpump_optimizer/approach.py', 'M1', None) by ['s1', 's2']
-   owned twice ('custom_components/heatpump_optimizer/approach.py', 'M4', None) by ['s1', 's2']
-   owned twice ('custom_components/heatpump_optimizer/arbiter_record.py', 'M1', None) by ['s1', 's2']
-   owned twice ('custom_components/heatpump_optimizer/arbiter_record.py', 'M4', None) by ['s1', 's2']
-   owned twice ('custom_components/heatpump_optimizer/assistant.py', 'M1', None) by ['s1', 's2']
-   owned twice ('custom_components/heatpump_optimizer/assistant.py', 'M4', None) by ['s1', 's2']
-ok D2 mode=cells seats=4 universe=159 [s1:159f/107104loc, s2:159f/107104loc, s3:159f/107104loc, s4:159f/107104loc]
-ok D3 mode=cells seats=4 universe=252 [s1:12f/27663loc, s2:18f/18899loc, s3:222f/84643loc, s4:45f/19189loc]
-ok D4 mode=cells seats=3 universe=18 [s1:18f/28603loc, s2:18f/28603loc, s3:18f/28603loc]
-ok D5 mode=cells seats=10 universe=1237 [s1:38f/5194loc/0u, s2:612f/0loc/0u, s3:134f/49144loc/0u, s4:62f/69676loc/0u, s5:115f/3747loc/0u, s6:118f/0loc/0u, s7:1f/0loc/0u, s8:31f/0loc/0u, s9:80f/3444loc/0u, s10:63f/0loc/0u]
-ok D6 mode=files seats=11 universe=470 [s1:13f/0loc/0u, s2:75f/0loc/0u, s3:2f/0loc/0u, s4:1f/24101loc/0u, s5:170f/0loc/0u, s6:109f/71759loc/0u, s7:43f/0loc/0u, s8:2f/0loc/0u, s9:2f/0loc/0u, s10:6f/8738loc/0u, s11:47f/26607loc/0u]
-ok D7 mode=cells seats=4 universe=159 [s1:159f/107104loc, s2:159f/107104loc, s3:159f/107104loc, s4:159f/107104loc]
-ok D8 mode=cells seats=3 universe=6 [s1:6f/4947loc, s2:6f/4947loc, s3:6f/4947loc]
-ok D9 mode=cells seats=3 universe=160 [s1:160f/131205loc, s2:160f/131205loc, s3:160f/131205loc]
-ok D10 mode=cells seats=3 universe=181 [s1:181f/131205loc, s2:181f/131205loc, s3:181f/131205loc]
-ok D11 mode=cells seats=7 universe=1944 [s1:1944f/0loc, s2:1944f/0loc, s3:1590f/0loc, s4:75f/0loc, s5:70f/0loc, s6:134f/0loc, s7:75f/0loc]
-ok D12 mode=cells seats=3 universe=159 [s1:159f/107104loc, s2:159f/107104loc, s3:159f/107104loc]
-ok D13 mode=cells seats=3 universe=1 [s1:1f/0loc, s2:1f/0loc, s3:1f/0loc]
-ok D14 mode=cells seats=3 universe=1 [s1:1f/0loc, s2:1f/0loc, s3:1f/0loc]
-ok D15 mode=cells seats=3 universe=1 [s1:1f/0loc, s2:1f/0loc, s3:1f/0loc]
-ok D16 mode=cells seats=3 universe=159 [s1:159f/107104loc, s2:159f/107104loc, s3:159f/107104loc]
-ok D17 mode=cells seats=3 universe=166 [s1:166f/107104loc, s2:166f/107104loc, s3:166f/107104loc]
-ok DX0 mode=cells seats=5 universe=1 [s1:1f/0loc, s2:1f/0loc, s3:1f/0loc, s4:1f/0loc, s5:1f/0loc]
-ok D0 mode=cells seats=3 universe=3 [s1:3f/18166loc, s2:3f/18166loc, s3:3f/18166loc]
-ok D1 mode=cells seats=3 universe=159 [s1:159f/107104loc, s2:159f/107104loc, s3:159f/107104loc]
-FAIL D2 mode=cells seats=4 universe=159 [s1:159f/107104loc, s2:159f/107104loc, s3:159f/107104loc, s4:159f/107104loc]
-   unowned ('custom_components/heatpump_optimizer/__init__.py', 'M5', None)
-   unowned ('custom_components/heatpump_optimizer/accuracy.py', 'M5', None)
-   unowned ('custom_components/heatpump_optimizer/approach.py', 'M5', None)
-   unowned ('custom_components/heatpump_optimizer/arbiter_record.py', 'M5', None)
-   unowned ('custom_components/heatpump_optimizer/assistant.py', 'M5', None)
-   unowned ('custom_components/heatpump_optimizer/assistant_flow.py', 'M5', None)
-   unowned ('custom_components/heatpump_optimizer/away.py', 'M5', None)
-   unowned ('custom_components/heatpump_optimizer/batchmath.py', 'M5', None)
-   unowned ('custom_components/heatpump_optimizer/battery.py', 'M5', None)
-   unowned ('custom_components/heatpump_optimizer/binary_sensor.py', 'M5', None)
-ok D3 mode=cells seats=4 universe=252 [s1:12f/27663loc, s2:18f/18899loc, s3:222f/84643loc, s4:45f/19189loc]
-ok D4 mode=cells seats=3 universe=18 [s1:18f/28603loc, s2:18f/28603loc, s3:18f/28603loc]
-ok D5 mode=cells seats=10 universe=1237 [s1:38f/5194loc/0u, s2:612f/0loc/0u, s3:134f/49144loc/0u, s4:62f/69676loc/0u, s5:115f/3747loc/0u, s6:118f/0loc/0u, s7:1f/0loc/0u, s8:31f/0loc/0u, s9:80f/3444loc/0u, s10:63f/0loc/0u]
-ok D6 mode=files seats=11 universe=470 [s1:13f/0loc/0u, s2:75f/0loc/0u, s3:2f/0loc/0u, s4:1f/24101loc/0u, s5:170f/0loc/0u, s6:109f/71759loc/0u, s7:43f/0loc/0u, s8:2f/0loc/0u, s9:2f/0loc/0u, s10:6f/8738loc/0u, s11:47f/26607loc/0u]
-ok D7 mode=cells seats=4 universe=159 [s1:159f/107104loc, s2:159f/107104loc, s3:159f/107104loc, s4:159f/107104loc]
-ok D8 mode=cells seats=3 universe=6 [s1:6f/4947loc, s2:6f/4947loc, s3:6f/4947loc]
-ok D9 mode=cells seats=3 universe=160 [s1:160f/131205loc, s2:160f/131205loc, s3:160f/131205loc]
-ok D10 mode=cells seats=3 universe=181 [s1:181f/131205loc, s2:181f/131205loc, s3:181f/131205loc]
-ok D11 mode=cells seats=7 universe=1944 [s1:1944f/0loc, s2:1944f/0loc, s3:1590f/0loc, s4:75f/0loc, s5:70f/0loc, s6:134f/0loc, s7:75f/0loc]
-ok D12 mode=cells seats=3 universe=159 [s1:159f/107104loc, s2:159f/107104loc, s3:159f/107104loc]
-ok D13 mode=cells seats=3 universe=1 [s1:1f/0loc, s2:1f/0loc, s3:1f/0loc]
-ok D14 mode=cells seats=3 universe=1 [s1:1f/0loc, s2:1f/0loc, s3:1f/0loc]
 ok D15 mode=cells seats=3 universe=1 [s1:1f/0loc, s2:1f/0loc, s3:1f/0loc]
 ok D16 mode=cells seats=3 universe=159 [s1:159f/107104loc, s2:159f/107104loc, s3:159f/107104loc]
 ok D17 mode=cells seats=3 universe=166 [s1:166f/107104loc, s2:166f/107104loc, s3:166f/107104loc]
@@ -304,3 +248,153 @@ ok   and the refused removal is reported
 ok   null control: the unmoved detached orphan in the same run is removed
 ok   failed fetch: the on-remote worktree is kept
 ok   naming unmerged-head
+ok   unreadable lsof: the on-remote worktree is kept
+ok   unreadable ps: the on-remote worktree is kept
+ok   naming cwd-unread
+ok   unreadable open-file lsof, cwd lsof readable: the on-remote worktree is kept
+ok   naming cwd-unread for the open-file listing
+ok   nested live worktree under an orphan: rc 0
+ok   the nested worktree itself is kept naming open-pr
+ok   the nested LIVE worktree is not deleted
+ok   and the seat dir holding it is kept
+ok   kept naming the nested worktree
+ok   never announced as an orphan removal (null control)
+ok   the live worktree's file is intact
+ok   failed evidence move in class C: rc 0
+ok   the move failure is reported
+ok   the evidence stays in the seat dir
+ok   and the seat dir is kept
+ok   kept naming nondisposable-contents
+ok   the carry-0/1 sweep exits 0
+ok   carry 0: a seat branch whose fix/<topic> PR merged, clean and pushed: removed
+ok   carry 0: and one whose fix/<topic> PR is closed
+ok   its branch deleted, leased
+ok   null control: one unpushed commit keeps the seat
+ok   naming unpushed
+ok   null control: a live process cwd in a topic-merged seat keeps it
+ok   naming cwd-inside
+ok   null control: an uncommitted change keeps a topic-mapped seat
+ok   naming dirty-topic-seat
+ok   null control: an open fix/<topic> PR keeps the seat
+ok   naming open-pr
+ok   null control: a seat branch with no topic PR at all stays no-merged-pr
+ok   carry 1 (c): class A with a holder keeps
+ok   naming cwd-inside
+ok   carry 1 (a): class B with a holder keeps
+ok   naming cwd-inside
+ok   carry 1 (b): class B without a holder removes (null control)
+ok   carry 0: a plain mutant copy in a merged-topic seat: removed
+ok   and a null copy
+ok   null control: a copy with a .git, and a directory not named like a copy, stay
+ok   a seat under the second root of the list is collected
+ok   null control: copies of an open topic stay
+ok   naming copies-unmerged-topic
+ok   null control: a process cwd in a copy keeps it
+ok   while the other copy of that seat goes
+ok   null control: a seat modified within the age guard keeps its copies
+ok   --dry-run exits 0
+ok   removes no worktree
+ok   deletes no branch
+ok   leaves the merged seat on disk
+ok   moves no evidence
+ok   and says what would go
+ok   and what is kept, with the reason
+ok   unauthenticated gh: rc 0 (fail-soft)
+ok   a notice, not a refusal
+ok   and nothing removed
+ok   the merged worktree survives
+ok   --strict with nothing eligible: rc 1
+ok   without --strict the same run is rc 0
+ok   no repository argument is a usage error
+ok   and so is a repo without owner/repo shape
+ok   refused before any git or gh call
+worktree_gc self-test: 164 checks, 0 failed
+  ok   an unnamed below-bar module is assigned
+  ok   ...to the residual
+  ok   an at-bar module is not partitioned
+  ok   ...and no line names it
+  ok   a roster without the residual group is refused
+  ok   ...and the tail is reported unassigned
+  ok   ...but the missing group is still refused on its own
+  ok   ...with nothing unassigned
+  ok   a done tranche's module below the bar again is refused
+  ok   ...naming the module
+  ok   ...and it does not fire when that module is at the bar
+ok: partition.py self-test
+LEDGER-MERGE: resolved tests/closures.json
+  recorded.a.seconds: took the larger of 21.1 and 27.2
+  closures.a: merged as a set (2 entries)
+  re-run the gate that owns this file before pushing
+LEDGER-MERGE: refused tests/mutation_budgets.json: survivor_triage.k1: both sides rewrote this record differently
+LEDGER-MERGE: tests/closures.json: text merge (a side is not in its writer's own JSON format)
+  ok   closures: a timing both sides re-took no longer conflicts
+  ok   closures: an addition on one side and a removal on the other both land
+  ok   closures: a file only theirs added lands beside ours' removal
+  ok   closures: a key only one side changed takes that side
+  ok   closures: two re-timings inside 2x of the base keep the base
+  ok   closures: a re-timing outside 2x wins over one inside
+  ok   recordings: a per-script file takes closures.json's rule (max), not the default sum
+  ok   recordings: two re-timings of one script inside 2x keep the base
+  ok   recordings: a re-timing outside 2x wins over one inside
+  ok   recordings: .gitattributes must route the directory (null control: a text without it refuses)
+  ok   closures: the driver writes the layout from two tail-appended legacy sides
+  ok   closures: --resolve finishes a merge an older driver left conflicted
+  ok   closures: --resolve refuses a path with no conflict to finish
+  ok   structure: a recorded_at pair with no ancestry is refused
+  ok   structure: recorded_at takes the descendant SHA
+  ok   structure: a count both sides moved takes base plus both deltas
+  ok   mutation: dispositions both sides added all land
+  ok   mutation: a measurement both sides re-took keeps the later one whole
+  ok   an unsorted map places a new key where the text merge would
+  ok   mutation: a cap both sides raised takes the lower raise, not the sum
+  ok   re-keyed ledger: a row the branch added survives main's re-key
+  ok   re-keyed ledger: the branch's edit lands on main's key
+  ok   re-keyed ledger: a row both sides re-keyed appears once, under main's key
+  ok   re-keyed ledger: a row only the branch re-keyed keeps the branch's key
+  ok   pre-#1577 branch: a count main retired is dropped, not refused
+  ok   pre-#1577 branch: its addition to `reason` is appended to main's text
+  ok   refuses: a prose field both sides rewrote (neither only appended)
+  ok   re-keyed ledger: when both sides moved a row, the anchored key wins
+  ok   re-keyed ledger: the same pinned text added under two anchors stays two rows
+  ok   re-keyed ledger: the same pinned text added at two line keys stays two rows
+  ok   re-keyed ledger: a row moved to two different anchors is not merged into one
+  ok   re-keyed ledger: rows that swapped keys on one side keep that side's keys
+  ok   a retired count both sides still record merges as base plus both deltas
+  ok   a retired key both sides still hold is merged, not dropped
+  ok   re-keyed ledger: a repeated pinned line does not stop the other rows aligning
+  ok   re-keyed ledger: a row both sides' line shifts moved is one row, under theirs' key
+  ok   re-keyed ledger: renames that would collide are refused, not collapsed
+  ok   refuses: one disposition both sides rewrote differently
+  ok   refuses: a disposition one side deleted and the other rewrote (ours deletes)
+  ok   refuses: a disposition one side deleted and the other rewrote (theirs deletes)
+  ok   refuses: a side not in its writer's own format
+  ok   a side with a raw non-ASCII character is merged, not refused
+  ok   refuses: a side that is not JSON (conflict markers)
+  ok   driver: resolves into %A and exits 0
+  ok   driver: a refusal exits 1 and leaves conflict markers in %A
+  ok   driver: a format refusal falls back to a clean text merge
+  ok   driver: the D6 register merges row by row through its arm
+  ok   driver: and says the register is owed a re-run
+  ok   replay: the column without the driver reads a tree that routes no ledger
+  ok   replay: EMPTY_TREE is git's own empty tree
+  ok   replay: a merge-tree usage error (git < 2.40) is refused, not a zero
+  ok   replay: a conflicted merge-tree (exit 1) is counted (null control)
+  ok   bugclasses: two _rca entries appended after the same last entry both land
+  ok   bugclasses: raw non-ASCII text is written back raw
+  ok   bugclasses refuses: one _rca entry both sides rewrote differently
+  ok   bugclasses refuses: a class both sides added an instance to (equal counts, both wrong)
+  ok   bugclasses: git merges two _rca entries into the committed register, no final newline
+  ok   bugclasses: git merges two _rca entries into the committed register, a final newline (null control)
+  ok   bugclasses: git merges two _rca entries into the committed register, only this branch's final newline gone
+  ok   bugclasses: git merges two _rca entries into the committed register, only the incoming final newline gone
+  ok   dev/audit/config/bugclasses.json: the committed file is in a format the driver merges
+  ok   tests/closures.json: the committed file is in a format the driver merges
+  ok   tests/mutation_budgets.json: the committed file is in a format the driver merges
+  ok   tests/structure_budgets.json: the committed file is in a format the driver merges
+  ok   a ledger whose writer escapes non-ASCII is in a format the driver merges
+  ok   refuses: two final newlines are not a writer's format
+  ok   the D6 register arm's own cases pass (tools/merge/d6_register.py)
+  ok   .gitattributes routes every ledger to the driver
+  ok   a .gitattributes routing only one ledger is refused
+
+all passed
