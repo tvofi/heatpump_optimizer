@@ -1,0 +1,48 @@
+== written by v1135
+plain learned; buffer names [] stores ['heatpump_optimizer_u_dhw_profile', 'heatpump_optimizer_u_thermal_learning']
+plain, no valve, two zones learned; buffer names [] stores ['heatpump_optimizer_u_dhw_profile', 'heatpump_optimizer_u_thermal_learning']
+combi coil learned; buffer names [] stores ['heatpump_optimizer_u_dhw_profile', 'heatpump_optimizer_u_thermal_learning']
+combi, rate entered learned; buffer names [] stores ['heatpump_optimizer_u_dhw_profile', 'heatpump_optimizer_u_thermal_learning']
+combi, two zones learned; buffer names [] stores ['heatpump_optimizer_u_dhw_profile', 'heatpump_optimizer_u_thermal_learning']
+== head
+## plain
+  in force: {'combi_dhw_effectiveness': (0.85, None), 'buffer_cooling_rate': (0.0, 0.163153), 'solar_aperture_scale': (1.0, 0.6)}
+  store heatpump_optimizer_u_thermal_learning changed {'/updated_at': ('2026-12-30T21:25:02.807747+00:00', '2026-12-30T21:25:03.993430+00:00')} new ['/emitter_output/count', '/emitter_output/excess_max', '/emitter_output/excess_sum', '/emitter_output/excess_weight', '/emitter_output/off_residuals', '/emitter_output/on_residuals', '/emitter_output/precision', '/emitter_output/prior_scales', '/emitter_output/rhs', '/emitter_output/seeded_from_evidence']
+  store heatpump_optimizer_u_dhw_profile changed {'/updated_at': ('2026-12-30T21:25:02.807841+00:00', '2026-12-30T21:25:03.993566+00:00')} new []
+## plain, no valve, two zones
+  in force: {'combi_dhw_effectiveness': (0.85, None), 'buffer_cooling_rate': (0.0, 0.163153), 'solar_aperture_scale': (1.0, 0.6)}
+  store heatpump_optimizer_u_thermal_learning changed {'/updated_at': ('2026-12-30T21:25:02.811014+00:00', '2026-12-30T21:25:04.002959+00:00')} new ['/emitter_output/count', '/emitter_output/excess_max', '/emitter_output/excess_sum', '/emitter_output/excess_weight', '/emitter_output/off_residuals', '/emitter_output/on_residuals', '/emitter_output/precision', '/emitter_output/prior_scales', '/emitter_output/rhs', '/emitter_output/seeded_from_evidence']
+  store heatpump_optimizer_u_dhw_profile changed {'/updated_at': ('2026-12-30T21:25:02.811072+00:00', '2026-12-30T21:25:04.003074+00:00')} new []
+## combi coil
+  in force: {'combi_dhw_effectiveness': (0.85, None), 'buffer_tank_volume': (500.0, 270.0), 'buffer_cooling_rate': (0.0, 0.163153), 'dhw_tank_volume': (200.0, 270.0), 'dhw_cooling_rate': (0.45, 0.159021), 'solar_aperture_scale': (1.0, 0.6), 'dhw standby rate': (0.45, 0.159021), 'dhw standby samples': (300, 0)}
+  store heatpump_optimizer_u_thermal_learning changed {'/updated_at': ('2026-12-30T21:25:02.814578+00:00', '2026-12-30T21:25:04.011797+00:00')} new ['/emitter_output/count', '/emitter_output/excess_max', '/emitter_output/excess_sum', '/emitter_output/excess_weight', '/emitter_output/off_residuals', '/emitter_output/on_residuals', '/emitter_output/precision', '/emitter_output/prior_scales', '/emitter_output/rhs', '/emitter_output/seeded_from_evidence']
+  store heatpump_optimizer_u_dhw_profile changed {'/cooling_rate': (0.44999999999999996, 0.15902111804332358), '/cooling_samples': (300, 0), '/cooling_configured': (0.3, 0.15902111804332358), '/cooling_tank_volume': (200.0, 270.0), '/updated_at': ('2026-12-30T21:25:02.814636+00:00', '2026-12-30T21:25:04.011904+00:00')} new []
+## combi, rate entered
+  in force: {'combi_dhw_effectiveness': (0.85, None), 'buffer_tank_volume': (500.0, 265.0), 'dhw_tank_volume': (200.0, 265.0), 'dhw_cooling_rate': (0.45, 0.3), 'solar_aperture_scale': (1.0, 0.6), 'dhw standby rate': (0.45, 0.3), 'dhw standby samples': (300, 0)}
+  store heatpump_optimizer_u_thermal_learning changed {'/updated_at': ('2026-12-30T21:25:02.816250+00:00', '2026-12-30T21:25:04.023514+00:00')} new ['/emitter_output/count', '/emitter_output/excess_max', '/emitter_output/excess_sum', '/emitter_output/excess_weight', '/emitter_output/off_residuals', '/emitter_output/on_residuals', '/emitter_output/precision', '/emitter_output/prior_scales', '/emitter_output/rhs', '/emitter_output/seeded_from_evidence']
+  store heatpump_optimizer_u_dhw_profile changed {'/cooling_rate': (0.44999999999999996, 0.3), '/cooling_samples': (300, 0), '/cooling_tank_volume': (200.0, 265.0), '/updated_at': ('2026-12-30T21:25:02.816358+00:00', '2026-12-30T21:25:04.023626+00:00')} new []
+## combi, two zones
+  in force: {'combi_dhw_effectiveness': (0.85, None), 'buffer_tank_volume': (500.0, 265.0), 'buffer_cooling_rate': (0.0, 0.163153), 'dhw_tank_volume': (200.0, 265.0), 'dhw_cooling_rate': (0.45, 0.160015), 'solar_aperture_scale': (1.0, 0.6), 'dhw standby rate': (0.45, 0.160015), 'dhw standby samples': (300, 0)}
+  store heatpump_optimizer_u_thermal_learning changed {'/updated_at': ('2026-12-30T21:25:02.818166+00:00', '2026-12-30T21:25:04.038860+00:00')} new ['/emitter_output/count', '/emitter_output/excess_max', '/emitter_output/excess_sum', '/emitter_output/excess_weight', '/emitter_output/off_residuals', '/emitter_output/on_residuals', '/emitter_output/precision', '/emitter_output/prior_scales', '/emitter_output/rhs', '/emitter_output/seeded_from_evidence']
+  store heatpump_optimizer_u_dhw_profile changed {'/cooling_rate': (0.44999999999999996, 0.1600150258340616), '/cooling_samples': (300, 0), '/cooling_configured': (0.3, 0.1600150258340616), '/cooling_tank_volume': (200.0, 265.0), '/updated_at': ('2026-12-30T21:25:02.818221+00:00', '2026-12-30T21:25:04.038959+00:00')} new []
+== back
+## plain
+  in force: {'buffer_cooling_rate': (0.0, 0.163153), 'solar_aperture_scale': (1.0, 0.6)}
+  store heatpump_optimizer_u_thermal_learning changed {'/updated_at': ('2026-12-30T21:25:03.993430+00:00', '2026-12-30T21:25:05.121794+00:00')} new []
+  store heatpump_optimizer_u_dhw_profile changed {'/updated_at': ('2026-12-30T21:25:03.993566+00:00', '2026-12-30T21:25:05.121944+00:00')} new []
+## plain, no valve, two zones
+  in force: {'buffer_cooling_rate': (0.0, 0.163153), 'solar_aperture_scale': (1.0, 0.6)}
+  store heatpump_optimizer_u_thermal_learning changed {'/updated_at': ('2026-12-30T21:25:04.002959+00:00', '2026-12-30T21:25:05.127848+00:00')} new []
+  store heatpump_optimizer_u_dhw_profile changed {'/updated_at': ('2026-12-30T21:25:04.003074+00:00', '2026-12-30T21:25:05.127929+00:00')} new []
+## combi coil
+  in force: {'buffer_tank_volume': (500.0, 270.0), 'buffer_cooling_rate': (0.0, 0.163153), 'dhw_tank_volume': (200.0, 270.0), 'dhw_cooling_rate': (0.45, 0.159021), 'solar_aperture_scale': (1.0, 0.6), 'dhw standby rate': (0.45, 0.159021), 'dhw standby samples': (300, 0)}
+  store heatpump_optimizer_u_thermal_learning changed {'/updated_at': ('2026-12-30T21:25:04.011797+00:00', '2026-12-30T21:25:05.132573+00:00')} new []
+  store heatpump_optimizer_u_dhw_profile changed {'/updated_at': ('2026-12-30T21:25:04.011904+00:00', '2026-12-30T21:25:05.132649+00:00')} new []
+## combi, rate entered
+  in force: {'buffer_tank_volume': (500.0, 265.0), 'dhw_tank_volume': (200.0, 265.0), 'dhw_cooling_rate': (0.45, 0.3), 'solar_aperture_scale': (1.0, 0.6), 'dhw standby rate': (0.45, 0.3), 'dhw standby samples': (300, 0)}
+  store heatpump_optimizer_u_thermal_learning changed {'/updated_at': ('2026-12-30T21:25:04.023514+00:00', '2026-12-30T21:25:05.137485+00:00')} new []
+  store heatpump_optimizer_u_dhw_profile changed {'/updated_at': ('2026-12-30T21:25:04.023626+00:00', '2026-12-30T21:25:05.137559+00:00')} new []
+## combi, two zones
+  in force: {'buffer_tank_volume': (500.0, 265.0), 'buffer_cooling_rate': (0.0, 0.163153), 'dhw_tank_volume': (200.0, 265.0), 'dhw_cooling_rate': (0.45, 0.160015), 'solar_aperture_scale': (1.0, 0.6), 'dhw standby rate': (0.45, 0.160015), 'dhw standby samples': (300, 0)}
+  store heatpump_optimizer_u_thermal_learning changed {'/updated_at': ('2026-12-30T21:25:04.038860+00:00', '2026-12-30T21:25:05.142920+00:00')} new []
+  store heatpump_optimizer_u_dhw_profile changed {'/updated_at': ('2026-12-30T21:25:04.038959+00:00', '2026-12-30T21:25:05.142997+00:00')} new []

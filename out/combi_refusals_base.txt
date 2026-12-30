@@ -1,0 +1,36 @@
+no valve, combi switched on                          REFUSED {'dhw_combi_tank_enabled': 'combi_needs_store', 'combi': 'combi_needs_store'}
+          before {'store': None, 'active': False, 'buffer': 500.0, 'dhw': 200.0, 'below': None, 'eff': None}
+          after  {'store': None, 'active': False, 'buffer': 500.0, 'dhw': 200.0, 'below': None, 'eff': None}
+35 L buffer, combi switched on                       REFUSED {'dhw_combi_tank_enabled': 'combi_needs_store', 'combi': 'combi_needs_store'}
+          before {'store': None, 'active': False, 'buffer': 35.0, 'dhw': 50.0, 'below': None, 'eff': None}
+          after  {'store': None, 'active': False, 'buffer': 35.0, 'dhw': 50.0, 'below': None, 'eff': None}
+no hot water, combi switched on                      REFUSED {'dhw_combi_tank_enabled': 'combi_needs_store', 'combi': 'combi_needs_store'}
+          before {'store': None, 'active': False, 'buffer': 500.0, 'dhw': 200.0, 'below': None, 'eff': None}
+          after  {'store': None, 'active': False, 'buffer': 500.0, 'dhw': 200.0, 'below': None, 'eff': None}
+valve and 500 L, combi switched on                   saved
+          before {'store': None, 'active': False, 'buffer': 500.0, 'dhw': 200.0, 'below': None, 'eff': None}
+          after  {'store': True, 'active': True, 'buffer': 500.0, 'dhw': 200.0, 'below': None, 'eff': None}
+combi switched off again                             saved
+          before {'store': True, 'active': True, 'buffer': 500.0, 'dhw': 200.0, 'below': None, 'eff': None}
+          after  {'store': False, 'active': False, 'buffer': 500.0, 'dhw': 200.0, 'below': None, 'eff': None}
+combi, valve removed                                 REFUSED {'dhw_combi_tank_enabled': 'combi_needs_store', 'combi': 'combi_needs_store'}
+          before {'store': True, 'active': True, 'buffer': 500.0, 'dhw': 200.0, 'below': None, 'eff': None}
+          after  {'store': True, 'active': True, 'buffer': 500.0, 'dhw': 200.0, 'below': None, 'eff': None}
+eff .6 max 55, only tank room changed                saved
+          before {'store': True, 'active': True, 'buffer': 500.0, 'dhw': 200.0, 'below': None, 'eff': 0.6}
+          after  {'store': True, 'active': True, 'buffer': 500.0, 'dhw': 200.0, 'below': None, 'eff': 0.6}
+eff .6 max 70, max lowered to 55                     saved
+          before {'store': True, 'active': True, 'buffer': 500.0, 'dhw': 200.0, 'below': None, 'eff': 0.6}
+          after  {'store': True, 'active': True, 'buffer': 500.0, 'dhw': 200.0, 'below': None, 'eff': 0.6}
+eff .6 max 70 outlet 55, tank room changed           saved
+          before {'store': True, 'active': True, 'buffer': 500.0, 'dhw': 200.0, 'below': None, 'eff': 0.6}
+          after  {'store': True, 'active': True, 'buffer': 500.0, 'dhw': 200.0, 'below': None, 'eff': 0.6}
+eff .8 max 55, minimum raised to 50 on hot water page REFUSED {'dhw_min_temperature': 'dhw_min_too_close', 'temperatures': 'dhw_min_too_close'}
+          before {'store': True, 'active': True, 'buffer': 500.0, 'dhw': 200.0, 'below': None, 'eff': 0.8}
+          after  {'store': True, 'active': True, 'buffer': 500.0, 'dhw': 200.0, 'below': None, 'eff': 0.8}
+eff .8 max 55, minimum raised on tank page           saved
+          before {'store': True, 'active': True, 'buffer': 500.0, 'dhw': 200.0, 'below': None, 'eff': 0.8}
+          after  {'store': True, 'active': True, 'buffer': 500.0, 'dhw': 200.0, 'below': None, 'eff': 0.8}
+combi eff .65, type chosen again as it was           saved
+          before {'store': True, 'active': True, 'buffer': 500.0, 'dhw': 200.0, 'below': None, 'eff': 0.65}
+          after  {'store': True, 'active': True, 'buffer': 500.0, 'dhw': 200.0, 'below': None, 'eff': 0.65}
