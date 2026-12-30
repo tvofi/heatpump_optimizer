@@ -2708,3 +2708,65 @@ Owner decisions of 2026-12-30, in `dev/programme/RULINGS.md` on the records bran
 - The four closing merges: #5030 (main green again), the late repairs with the safety repair and the text rows, Batch R + Combi alone with two reviewers, the records.
 - The records are finished before the tag, the branches are cleaned up after it. All round 13 branches stay.
 - Critical chain: #5030, late repairs, Batch R + Combi, records, one full green run, the tag.
+
+### Deviation, 2026-12-30: groups that joined the roster after the approved plan
+
+This file did not name them until now (orchestrator.md, section 2b). Generated from the roster branch at `6c71d03778`: the date is the group's first roster commit, the source is what its note records; by=orch.
+
+| First on the roster | Group | Source |
+|---|---|---|
+| 2026-12-24 | R12-OWNER-CIRCULATION-PLANNING | owner order |
+| 2026-12-24 | R12-OWNER-EMITTER-CONDUCTANCE | owner order |
+| 2026-12-24 | R12-OWNER-POWER-SWITCH-ON-STOP | owner order |
+| 2026-12-24 | R12-OWNER-SLOW-DEVICE-FALLBACK | owner order |
+| 2026-12-25 | R12-MOVE-M8-LEARNER-STATE | orchestrator |
+| 2026-12-25 | R12-OUTSIDE-REPORT-LEARN-WHY | outside report |
+| 2026-12-25 | R12-OWNER-ASSISTANT-GUIDE | owner order |
+| 2026-12-25 | R12-OWNER-BATCH-BUILDER | owner order |
+| 2026-12-25 | R12-OWNER-CARD-MODULES | owner order |
+| 2026-12-25 | R12-OWNER-COMBI-LAYERED | owner order |
+| 2026-12-25 | R12-OWNER-DISINFECTION-CYCLE | owner order |
+| 2026-12-25 | R12-OWNER-LEARNED-EDITS | owner order |
+| 2026-12-25 | R12-OWNER-MERGE-METHODS | owner order |
+| 2026-12-25 | R12-OWNER-NIGHT-MINIMUM | owner order |
+| 2026-12-25 | R12-OWNER-ROUND-PLAYBOOK | owner order |
+| 2026-12-25 | R12-OWNER-SPECIAL-CASE-AUDIT | owner order |
+| 2026-12-25 | R12-OWNER-STATELESS-DOCS | owner order |
+| 2026-12-25 | R12-SIMPLIFY-P03 | plan revision 16 |
+| 2026-12-25 | R12-SIMPLIFY-P07 | plan revision 21, owner order |
+| 2026-12-25 | R12-SIMPLIFY-P08 | plan revision 17 |
+| 2026-12-25 | R12-SIMPLIFY-P10 | plan revision 16 |
+| 2026-12-25 | R13-PREP-PER-ROOM-DESIGNS | owner order |
+| 2026-12-26 | R12-GOV-selftest-refusals | owner order |
+| 2026-12-26 | R12-MOVE-M7-STORE-SCHEMA | plan revision 18 |
+| 2026-12-26 | R12-ONE-ENGINE | plan revision 18 |
+| 2026-12-26 | R12-ONE-ENGINE-CPU | plan revision 18 |
+| 2026-12-26 | R12-ONE-ENGINE-P1 | orchestrator |
+| 2026-12-26 | R12-ONE-ENGINE-P2 | orchestrator |
+| 2026-12-26 | R12-ONE-ENGINE-P3 | orchestrator |
+| 2026-12-26 | R12-OWNER-ARCHSCORE-RECALIBRATION | plan revision 21, owner order |
+| 2026-12-26 | R12-OWNER-BUG-CAUSE | owner order |
+| 2026-12-26 | R12-OWNER-COMBI-LAYERED-P0 | plan revision 21, owner order |
+| 2026-12-26 | R12-OWNER-EMITTER-P2 | plan revision 18, owner order |
+| 2026-12-26 | R12-OWNER-EMITTER-P3 | plan revision 18, owner order |
+| 2026-12-26 | R12-OWNER-FINDER-PAIRS | owner order |
+| 2026-12-26 | R12-OWNER-INSTALL-REPLAY | owner order |
+| 2026-12-26 | R12-OWNER-PROPOSAL-BUILD | owner order |
+| 2026-12-26 | R12-OWNER-PROPOSAL-TRIAGE | owner order |
+| 2026-12-26 | R12-OWNER-RELEASE-SPEED | owner order |
+| 2026-12-26 | R12-OWNER-SETUP-TESTS | owner order |
+| 2026-12-26 | R12-OWNER-STATELESS-DOCS-P2-MOVES | owner order |
+| 2026-12-26 | R12-SEAM-actuation-feedback-P2 | plan revision 18 |
+| 2026-12-26 | R12-SIMPLIFY-P01 | plan revision 21, owner order |
+| 2026-12-26 | R12-SIMPLIFY-P02 | plan revision 18, owner order |
+| 2026-12-26 | R12-SIMPLIFY-P04 | plan revision 18 |
+| 2026-12-26 | R12-SIMPLIFY-P05 | plan revision 21, owner order |
+| 2026-12-26 | R12-SIMPLIFY-P06 | plan revision 16 |
+| 2026-12-26 | R12-SIMPLIFY-P09 | plan revision 17 |
+| 2026-12-26 | R12-SIMPLIFY-P09-SHORTFALL | plan revision 17 |
+| 2026-12-26 | R12-SIMPLIFY-P11 | plan revision 17 |
+| 2026-12-26 | R12-SIMPLIFY-P12 | plan revision 16 |
+| 2026-12-26 | R12-SIMPLIFY-P14 | plan revision 18, owner order |
+| 2026-12-26 | R12-SIMPLIFY-P15 | plan revision 18, owner order |
+| 2026-12-26 | R12-SIMPLIFY-P16 | plan revision 16 |
+| 2026-12-26 | R12-SIMPLIFY-P17 | plan revision 19 |
