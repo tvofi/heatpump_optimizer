@@ -33,6 +33,7 @@ parameters are not provided.
 """
 from __future__ import annotations
 
+import copy
 import logging
 from functools import lru_cache
 import math
@@ -2119,21 +2120,20 @@ def _step_floats(n_steps: int, series: Any, absent: float | None = 0.0) -> list[
 def _nzone_pump_heat(model: ThermalModel, power: np.ndarray, level: Any, weather: WeatherSeries) -> PumpHeat:
     """The pump's heat from ``power``, ``[B, n]`` kW, for the zone groups' step:
     the COP at the step's weather and, behind a valve, at the tank it charges."""
-    p = model.params
-    throttled = p.mixing_valve_mode in mixing_valve.THROTTLING_MODES
+    p, throttled = model.params, model.params.mixing_valve_mode in mixing_valve.THROTTLING_MODES
     factor = partload_factor(p, np.broadcast_to(level, power.shape)) if p.cop_partload_derate else None
     by_step, factors = power.T.copy(order="C"), None if factor is None else factor.T.copy(order="C")
     outdoor, humidity = _step_floats(len(by_step), weather.outdoor_temps), _step_floats(len(by_step), weather.humidity, None)
     if not throttled:  # no tank to read: the whole horizon's heat is known before the walk
         can_cache = type(model)._batch_cop is ThermalModel._batch_cop and "_batch_cop" not in model.__dict__
-        cop_key = (tuple(outdoor), tuple(humidity)) if can_cache else None
+        cop_key = (tuple(outdoor), tuple(humidity), len(by_step)) if can_cache else None
         cached = getattr(model, "_direct_cop_cache", None) if can_cache else None
         if cached is not None and cached[:2] == (p, cop_key):
             cops = cached[2]
         else:
             cops = np.array([float(model._batch_cop(outdoor[i], humidity[i], kw, False)) for i, kw in enumerate(by_step)])
             if can_cache:
-                setattr(model, "_direct_cop_cache", (replace(p), cop_key, cops))
+                setattr(model, "_direct_cop_cache", (copy.deepcopy(p), cop_key, cops))
         known = delivered_heat_kw(p, cops[:, None], by_step, factor=factors)
         direct_heat: PumpHeat = lambda i, tank, rows: cast(np.ndarray, known[i][rows])  # noqa: E731
         setattr(direct_heat, "known", known)
