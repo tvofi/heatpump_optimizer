@@ -25619,6 +25619,7 @@ _CI_EVENTS = {
         "base_ref": "refs/heads/main", "head_sha": _CI_SHA, "base_sha": "b" * 40}},
     ("workflow_dispatch", None): {"inputs": {"pr": "7", "base": "main"}},
     ("workflow_dispatch", "bare"): {"inputs": {}},
+    ("workflow_dispatch", "record"): {"inputs": {"pr": "7", "base": "main", "record": "trial"}},
 }
 
 
@@ -25692,10 +25693,10 @@ def _ci_umbrella_defects(doc: dict, text: str) -> "list[str]":
     if ((on.get("push") or {}).get("branches")) != ["main"]:
         out.append(f"push {on.get('push')} (want branches [main])")
     inputs = ((on.get("workflow_dispatch") or {}).get("inputs")) or {}
-    if set(inputs) != {"pr", "base", "recheck", "no-skip"} or any(
+    if set(inputs) != {"pr", "base", "recheck", "no-skip", "record"} or any(
             (v or {}).get("required", False) or (v or {}).get("type") != "string"
             for v in inputs.values()):
-        out.append(f"dispatch inputs {sorted(inputs)} (want pr/base/recheck/no-skip, optional strings)")
+        out.append(f"dispatch inputs {sorted(inputs)} (want pr/base/recheck/no-skip/record, optional strings)")
     modelled = {(e, (a or "").split("/")[0] or None) for e, a in _CI_EVENTS}
     for ev, types in on.items():
         for a in ((types or {}).get("types") or [None]) if isinstance(types, dict) else [None]:
@@ -25829,6 +25830,7 @@ _SELF_IF = "    if: ${{ !cancelled() && github.actor == 'github-actions[bot]' }}
 _CI_PLANTS = {
     "run-name without the labeled arms": _CI_TEXT.replace(
         "      || github.event_name == 'pull_request' && github.event.action == 'labeled' && 'label'\n", "", 1),
+    "run-name without the record arm": _CI_TEXT.replace("      || inputs.record && 'record'\n", "", 1),
     "run-name without sha=": _CI_TEXT.replace(" sha={3}'", "'", 1),
     "no merge_group": _CI_TEXT.replace("  merge_group:\n    types: [checks_requested]\n", "", 1),
     "labeled dropped": _CI_TEXT.replace("edited, labeled]", "edited]", 1),

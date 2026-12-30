@@ -1596,14 +1596,15 @@ def gate_outcome(log: str) -> "tuple[str, list[str]] | None":
     ('limited', [outcome line]) for gate.py's RATE-LIMITED exit, ('fail',
     reasons) for its FAIL -- the text after `FAIL ` on the outcome line, then
     each following line up to the step's `##[error]` line, which gate.py
-    prints unprefixed -- and None when neither is found."""
+    prints unprefixed, its SHADOW lines (no reasons) aside -- and None when
+    neither is found."""
     lines = [LOG_STAMP.sub("", x).rstrip("\r") for x in log.splitlines()]
     end = next((i for i, x in enumerate(lines) if x.startswith("##[error]")), None)
     for i in range(end - 1 if end is not None else -1, -1, -1):
         if lines[i].startswith("RATE-LIMITED reset_epoch="):
             return "limited", [lines[i]]
         if lines[i].startswith("FAIL "):
-            return "fail", [lines[i][len("FAIL "):], *lines[i + 1:end]]
+            return "fail", [lines[i][len("FAIL "):], *(x for x in lines[i + 1:end] if not x.startswith("SHADOW "))]
     return None
 
 
@@ -12433,6 +12434,8 @@ def _infra_self_test(check) -> None:
           got == (ts("23:43"), ["API rate limit exceeded for installation", "the GitHub API is unreachable"]))
     check("V142: the same fixture with the two reasons in the other order is due alike (the reasons are a set)",
           infra_due(1, stamp, {**logs, gid: gate_log(*pair[::-1])}) == got)
+    check("R13-GATE: gate.py's SHADOW lines after its reasons are no reasons",
+          infra_due(1, stamp, {**logs, gid: gate_log(*pair, "SHADOW with no record: REFUSE [event] x: failure (run 1)")}) == got)
     check("V142 null: one failed job on any other failure is not re-run",
           infra_due(1, [hacs, dict(envm, id=13), gate], logs) is None)
     check("V142 null: a gate whose first reason names a job that failed on a non-infra cause is not re-run",

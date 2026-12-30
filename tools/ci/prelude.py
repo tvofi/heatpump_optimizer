@@ -18,8 +18,9 @@ KIND (the same expression as `run-name`):
   kernel-points   pull_request labeled with the `kernel-points` label (A2 item 2)
   label           pull_request labeled with any other label: it owns no unit,
                   so its gate only re-judges
+  record          workflow_dispatch with a `record` input: every unit but `tests`
   code            everything else (a retarget, every other pull_request action,
-                  push, merge_group, workflow_dispatch)
+                  push, merge_group, any other workflow_dispatch)
 WORKSET is the units a kind's run owns; a code run on a PR carrying the
 `kernel-points` label also owns `kernel-points`, which is never required.
 
@@ -185,6 +186,7 @@ def context(event_name: str, ev: dict, env: dict) -> dict:
         or (mg.get("base_ref") or "").removeprefix("refs/heads/"),
         "queue_pr": q.group(1) if q else "",
         "input_pr": inputs.get("pr") or "", "input_base": inputs.get("base") or "",
+        "input_record": inputs.get("record") or "",
         "head": (pr.get("head") or {}).get("sha") or mg.get("head_sha") or env.get("GITHUB_SHA", ""),
         "sha": env.get("GITHUB_SHA", ""), "ref": env.get("GITHUB_REF", ""), "repo": env.get("GITHUB_REPOSITORY", ""),
         "run_id": int(env.get("GITHUB_RUN_ID") or 0), "run_attempt": int(env.get("GITHUB_RUN_ATTEMPT") or 1),
@@ -204,7 +206,7 @@ def derive(ctx: dict) -> tuple[str, str, str]:
     if ev == "merge_group":
         return "code", str(ctx.get("queue_pr") or ""), ctx.get("base_ref") or ""
     if ev == "workflow_dispatch":
-        return "code", ctx.get("input_pr") or "", ctx.get("input_base") or ""
+        return "record" if ctx.get("input_record") else "code", ctx.get("input_pr") or "", ctx.get("input_base") or ""
     return "code", "", ""                    # push
 
 
@@ -235,6 +237,8 @@ def workset(kind: str, pr: str, labels=()) -> set[str]:
         return set(BODY_ON_REVIEW)
     if kind == KP:
         return {KP}
+    if kind == "record":                     # never `tests`: only a run that drew the job, or the record, judges it
+        return (set(CODE_UNITS) - {"tests"}) | set(BODY_UNITS)
     if kind != "code":
         return set()                         # another label: re-judges only
     return set(CODE_UNITS) | (set(BODY_UNITS) if pr else set()) | ({KP} if KP in labels else set())
@@ -372,7 +376,7 @@ def judging(run: dict) -> bool:
 def waits_on(run_id: int, run: dict) -> bool:
     """Whether a non-code run waits on `run` at its head: an earlier run, or a code run of any id."""
     t = parse_title(run.get("title") or "")
-    return run["id"] != run_id and (run["id"] < run_id or t is None or t[0] == "code")
+    return run["id"] != run_id and (run["id"] < run_id or t is None or t[0] in ("code", "record"))
 
 
 def busy_sources(ctx: dict, get) -> list[int]:
@@ -699,12 +703,14 @@ def outputs(ctx: dict, changed: list[str] | None, get, proof=proof_scope,
             out["range_base"] = rng[0]
             if light(rng[1]):
                 scoped, changed, ctx, out["scope"] = "pull_request", rng[1], {**ctx, "base_sha": rng[0]}, "auto"
-    if scoped == "pull_request" and light(changed):
+    # A record run stands in for units another run never ran, so none of its jobs may report success unrun.
+    graded = ev if kind == "record" else scoped
+    if graded == "pull_request" and light(changed):
         out["light"] = "true"
     out["stand_down"] = " ".join(stand_down(changed, ev == "push") if out["light"] == "true" else [])
     if ev == "workflow_dispatch" and ref.startswith(codeql_scope.PROOF_REF):
         changed, proven = proof(ctx, get)
-    out["machinery"] = "true" if scoped != "pull_request" or machinery(changed) else "false"
+    out["machinery"] = "true" if graded != "pull_request" or machinery(changed) else "false"
     # R10-CI-SELFTEST-SCOPE + owner 2026-12-22: on a pull request (and a light push,
     # graded as one) run instrument-self-tests only when tools/ or tests/ changed
     # (empty/unread fails closed); every other event runs every step and re-measures them.
@@ -720,7 +726,7 @@ def outputs(ctx: dict, changed: list[str] | None, get, proof=proof_scope,
         out.update(fast(changed if scoped == "pull_request" else None,
                         ctx.get("base_sha") or ctx.get("before") or ctx["head"]))
     out["legs"] = json.dumps({leg: "skip" if out["light"] == "true" and leg in LIGHT_SKIP_LEGS
-                              else codeql_scope.decide(leg, scoped, changed or [], ref, proven)[0]
+                              else codeql_scope.decide(leg, graded, changed or [], ref, proven)[0]
                               for leg in codeql_scope.LEGS}, separators=(",", ":"))
     if not why and kind == "edit":
         try:
@@ -729,7 +735,7 @@ def outputs(ctx: dict, changed: list[str] | None, get, proof=proof_scope,
                 return out, ""
         except ghapi.ApiError as e:
             return out, str(e)
-    if not why and kind != "code" and set(out["workset"].split()) & SOURCE_READERS:
+    if not why and kind not in ("code", "record") and set(out["workset"].split()) & SOURCE_READERS:
         try:
             out["defer"] = " ".join(str(i) for i in busy_sources(ctx, get))
         except ghapi.ApiError as e:
@@ -832,6 +838,12 @@ def self_test() -> int:
     t = title("edit", "7", "main", "abc")
     check("title round-trip", (parse_title(t), title_sha(t)), (("edit", "7", "main"), "abc"))
     check("unparseable title", parse_title("Tests"), None)
+    rec = ctx("workflow_dispatch", inputs={"pr": "7", "base": "main", "record": "trial"})
+    check("R13-GATE: a dispatch with a record input is the kind record, in the title too",
+          (derive(rec), parse_title(title(*derive(rec)))), (("record", "7", "main"),) * 2)
+    check("R13-GATE null: an empty record input is a code dispatch",
+          derive(ctx("workflow_dispatch", inputs={"pr": "7", "base": "main", "record": ""})), ("code", "7", "main"))
+    check("R13-GATE: a record run owns every unit but tests", workset("record", "7"), set(UNITS) - {"tests"})
     check("label kind parses", parse_title(title("kernel-points", "7", "main"))[0], KP)
     live = {"state": "open", "head": {"sha": "H", "repo": {"full_name": "o/r"}}, "base": {"ref": "main"}}
     g = lambda lp: (lambda path, params=None: (200, {}, lp))  # noqa: E731
@@ -883,6 +895,8 @@ def self_test() -> int:
           busy_sources(rctx, once(run(60, "code", "in_progress", done("code", gate=False)))), [60])
     check("M1 null: that later code run, judging, is no source",
           busy_sources(rctx, once(run(60, "code", "in_progress", done("code")))), [])
+    check("R13-GATE: names a LATER record run as it does a code run, and not once that is judging",
+          [busy_sources(rctx, once(run(60, "record", "in_progress", done("record", gate=g)))) for g in (False, True)], [[60], []])
     check("a run whose gate is listed and units ended adds no source: not deferred to (its gate may wait on us)",
           busy_sources(rctx, once(run(40, "edit", "in_progress", done("edit")))), [])
     check("poll floor is 60 s (gate.py's)", POLL_S >= 60, True)
@@ -958,7 +972,8 @@ def self_test() -> int:
           naps), (("arch-score budget-raise-gate pr-contract", "40"), []))
     def no_wait(c):
         """(why, defer) of outputs() for `c` beside a busy code run: no outputs() argument can sleep."""
-        o, why = outputs(c, None, timeline([run(40, "code", "in_progress", done("code", gate=False))])[0])
+        get = timeline([run(40, "code", "in_progress", done("code", gate=False))])[0]
+        o, why = outputs(c, None, lambda path, params=None: (200, {}, live) if "/pulls/" in path else get(path, params))
         return why, o["defer"]
     check("#3885: a review run beside a busy code run holds no runner: no defer, no failure (its gate defers)",
           no_wait(rctx), ("", ""))
@@ -966,6 +981,7 @@ def self_test() -> int:
     check("#3885: a label run beside a busy code run holds no runner", no_wait(lctx), ("", ""))
     check("#3885 null control, W1: an edit run (pr-contract) beside the same busy code run defers to it, at once",
           no_wait(ctx("pull_request", action="edited", pull_request=pr)), ("", "40"))
+    check("R13-GATE: a record run never defers, or it would wait on the run it stands in for", no_wait(rec), ("", ""))
     check("#3885: only pr-contract reads other runs' sources", SOURCE_READERS <= set(BODY_UNITS), True)
     check("C3: a review run never defers (only an edit does)",
           outputs(rctx, None, timeline([run(40, "code", "in_progress", done("code"))])[0])[0]["workset"], "budget-raise-gate")
@@ -1096,6 +1112,12 @@ def self_test() -> int:
           (json.loads(d_out["legs"]), d_out["machinery"], d_out["machinery_rowblind"], d_out["selftests"],
            asked, d_why),
           ({leg: "skip" for leg in _codeql_scope().LEGS}, "false", "false", "none", [], ""))
+    c_out, r_out = (outputs(c, None, g(live), dispatch_diff=lambda c: ("B", ["docs/how-it-works.md"]))[0] for c in (dctx, rec))
+    check("R13-GATE: a record run stands no unit down where a code dispatch of the same light diff does; the "
+          "self-tests, which no gate requires, stay scoped",
+          [(o["light"], o["stand_down"] != "", o["machinery"], o["selftests"], set(json.loads(o["legs"]).values()))
+           for o in (c_out, r_out)],
+          [("true", True, "false", "none", {"skip"}), ("false", False, "true", "none", {"analyze"})])
     asked.clear()
     t_out, t_why = outputs(dctx, None, g(live), selftests=lambda c: asked.append(c["base_sha"]) or "picked",
                            dispatch_diff=lambda c: ("B", ["tools/ci/gate.py"]))

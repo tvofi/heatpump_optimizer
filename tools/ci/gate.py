@@ -18,7 +18,8 @@ Order (rev3, R3-1): the event, then git (D-2's three-dot diff), then the
 Actions and pulls reads as the LAST step, then the summary. The first stdout
 token is the outcome: `PASS` (exit 0), `FAIL <reason>` (exit 1), or
 `RATE-LIMITED reset_epoch=<n>` (exit 3, A1 item 4): a rate limit fails closed
-and is never PASS.
+and is never PASS. After the outcome and its reasons come the `SHADOW` lines
+(`shadow`, R13-GATE step 2), which decide nothing.
 
 REQUIRED is keyed by event class (contract item 4). The 17 contexts of ruleset
 23698884 are renamed `<file stem> / <job>`; `arch-score / arch-score` joins
@@ -55,6 +56,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import signal
 import subprocess
 import sys
 import time
@@ -88,6 +90,7 @@ GATE_WAIT_MAX_S = 720
 # An own job not yet listed at all: measured lag 20 s (41289450679), while a
 # structural ABSENT (a renamed job) is absent on every run, so its wait is short.
 GATE_ABSENT_MAX_S = 2 * POLL_S
+SHADOW_MAX_S = 45    # shadow()'s bound, inside the two minutes GATE_WAIT_MAX_S leaves
 
 
 def _names(units, drop=(), extra=None) -> tuple[str, ...]:
@@ -170,6 +173,64 @@ def fast_names(shards) -> tuple[list[str], str]:
     return [f"{FAST[:-1]}, {s})" for s in shards], ""
 
 
+RECORD_UNITS = ("tests",)            # every other unit runs at GitHub, in the record run if nowhere else
+SETUP = ("Set up job", "Run actions/checkout@", "Run actions/setup-")   # a step of any other name is taken to test
+
+
+def began(steps: list) -> bool:
+    """Whether a cancelled job may have tested: a step that is not SETUP before, or at, its first cancelled step. A failed step
+    before that is a failure; one after it is the cancel's own echo (run 52526565268, `tests / mutation`)."""
+    for _, name, conclusion, *_ in steps:
+        if conclusion == "skipped":
+            continue
+        if not name.startswith(SETUP) or conclusion not in ("success", "cancelled"):
+            return True
+        if conclusion == "cancelled":
+            return False
+    return bool(steps)
+
+
+def lane(name: str) -> str:
+    """The required name a listed job belongs to: a shard, or the matrix GitHub never expanded, is the fast lane's."""
+    return f"tests / {FAST}" if shards.is_fast(name) or name.startswith("tests / fast (${{") else name
+
+
+def by_record(runs: list, unit: str, names: list, record: dict) -> list[str]:
+    """What still refuses `unit` where gate() found no source. `runs` are the runs that owed it, each with `history`: one mapping
+    per attempt, name -> (status, conclusion, runner, steps, start). Per required name the attempts are read newest first, back to
+    the last one that ended by itself. A red one refuses, record or not; so does one cancelled after its tests began. The record
+    answers only for a name no attempt since then has tested."""
+    bad = []
+    for full in (f"{unit} / {n}" for n in names):
+        tries = []
+        for r in runs:
+            for jobs in r["history"]:
+                mine = {k: v for k, v in jobs.items() if lane(k) == full}
+                tries.append((max(((v[4] or "") for v in (mine or jobs).values()), default=""), r["id"], mine, jobs))
+        why, answered = "", False
+        for i, (_, rid, mine, jobs) in enumerate(sorted(tries, key=lambda t: t[:2], reverse=True)):
+            ends = {v[1] if v[0] == "completed" else "pending" for v in mine.values()}
+            if not mine:
+                if (jobs.get("prelude") or ("", ""))[1] == "cancelled" and not any(k.startswith(f"{unit} / ") for k in jobs):
+                    continue                                                    # that attempt never reached the unit
+                why = f"ABSENT (run {rid})"
+            elif ends - {"success", "cancelled"}:
+                why = f"{sorted(ends - {'success', 'cancelled'})[0]} (run {rid})"
+            elif any(map(shards.is_fast, mine)) and set(mine) != set(shards.owed_fast(mine)):
+                why = f"a shard ABSENT (run {rid})"
+            elif ends == {"success"}:
+                answered = i == 0
+            elif any(v[1] == "cancelled" and v[2] and (not v[3] or began(v[3])) for v in mine.values()):
+                why = f"cancelled after its tests began, run it again (run {rid})"
+            else:
+                continue
+            break
+        if not why and not answered and record["names"].get(full) is not True:
+            why = "no verdict here, and " + ("the record is red" if full in record["names"] else "the record does not hold it")
+        bad += [f"{full}: {why}"] if why else []
+    return bad
+
+
 def gate(ctx: dict, api: dict) -> tuple[bool, list[str]]:
     """The 4.1 predicate over what gate.py read (gate_model.gate's `api` shape):
     prelude, jobs (this run's, latest), runs_at_head (every OTHER run here,
@@ -178,7 +239,10 @@ def gate(ctx: dict, api: dict) -> tuple[bool, list[str]]:
     bad: list[str] = []
     kind, pr, base = derive(ctx)
     ev = ctx["event_name"]
-    pre = api["prelude"]
+    pre, record = api["prelude"], api.get("record")     # a record record.py found valid for this head now, else None
+    cut = record is not None and pre.get("conclusion") == "cancelled"
+    if cut:                                 # a run that gave way: its outputs are empty, so all four come from the event
+        pre = {**pre, "conclusion": "success", "kind": kind, "pr": pr, "workset": set(), "fast_shards": None}
     if pre.get("conclusion") != "success":
         listed_unfinished = pre.get("status") not in (None, "completed")
         return False, ["prelude" + OWN_PENDING if listed_unfinished else f"prelude: {pre.get('conclusion')}"]
@@ -214,7 +278,7 @@ def gate(ctx: dict, api: dict) -> tuple[bool, list[str]]:
         u, n = name.split(" / ", 1)
         required.setdefault(u, []).append(n)
     me = {"id": ctx["run_id"], "title": title(kind, pr, base, ctx.get("sha", "")), "status": "completed",
-          "jobs": api["jobs"], "starts": api.get("starts") or {}}
+          "jobs": api["jobs"], "starts": api.get("starts") or {}, "history": api.get("history") or []}
 
     def owes(r, unit) -> list[str]:
         """The unit's job names run `r` owes. The fast lane is this run's prelude's shards for this
@@ -239,7 +303,7 @@ def gate(ctx: dict, api: dict) -> tuple[bool, list[str]]:
     # a gate the overlay released judges the re-running run's need where busy() read it.
     others = [{**r, **dict(zip(("jobs", "starts"), standing(r)))} for r in others]
     for unit in required:
-        src = None
+        src, passed = None, cut and unit in workset(kind, pr)
         for r in sorted(others + [me], key=lambda r: fresh(r, unit), reverse=True):
             if r["status"] == "action_required":
                 continue
@@ -256,9 +320,21 @@ def gate(ctx: dict, api: dict) -> tuple[bool, list[str]]:
             if r is not me and all(j is not None and j[1] in ("cancelled", "success") for j in js) and any(
                     j[1] == "cancelled" for j in js):
                 continue                    # a cancelled unit judged nothing whole; a red beside it is the source
+            raw = next((v for k, v in r["jobs"].items() if k.startswith("tests / fast (${{")), None) if unit == "tests" else None
+            if record is not None and r is me and all((j or raw or ("", ""))[1] in ("cancelled", "success") for j in js) and any(
+                    (j or raw)[1] == "cancelled" for j in js):
+                passed = True               # with a record, this run's own cancelled unit is passed over like another run's
+                continue
             if r is me or all(j is not None and j[0] == "completed" for j in js):
                 src = r                     # this run's own unit always counts (its needs ran it)
                 break
+        if passed and src is not None and fresh(src, unit)[0] < (api.get("created") or "~"):
+            src = None                      # it judged before this run's event (a dismissed approval, an edited body)
+        if src is None and record is not None and unit in RECORD_UNITS:
+            owed = [r for r in others + [me] if r["status"] != "action_required"
+                    and (t := parse_title(r["title"])) and t[1:] == (pr, judge_base) and unit in workset(t[0], t[1])]
+            bad += by_record(owed, unit, required[unit], record) if owed else [f"{unit}: no run at this head owed it"]
+            continue
         if src is None:
             bad.append(f"{unit}: no run at this head judged base {judge_base!r}")
             continue
@@ -282,8 +358,19 @@ def _pull(get, repo: str, pr: str) -> dict:
     return lp
 
 
-def read_api(ctx: dict, claim: dict, reaches_cc, get) -> dict:
-    """Every Actions and pulls read the predicate needs, in one place: the last step."""
+def attempts(get, repo: str, run: dict) -> list[dict]:
+    """A run's `history` as by_record() reads it, newest attempt first: one GET per attempt."""
+    path = f"repos/{repo}/actions/runs/{run['id']}"
+    pages = [ghapi.paginate(f"{path}/jobs", {"filter": "latest"}, get=get)] + [
+        ghapi.paginate(f"{path}/attempts/{k}/jobs", get=get) for k in range(int(run.get("attempt") or 1) - 1, 0, -1)]
+    return [{j["name"]: (j["status"], j["conclusion"], bool(j.get("runner_id")),
+                         [(s["number"], s["name"], s["conclusion"] or s["status"]) for s in j.get("steps") or ()],
+                         j.get("started_at")) for j in page} for page in pages]
+
+
+def read_api(ctx: dict, claim: dict, reaches_cc, get, history=False) -> dict:
+    """Every Actions and pulls read the predicate needs, in one place: the last step. `history`: also what a
+    record's answer needs (shadow() alone), `created` and the attempts of each run owing a RECORD_UNITS unit."""
     repo, (_, pr, _) = ctx["repo"], derive(ctx)
     starts: dict = {}
     jobs = run_jobs(get, repo, ctx["run_id"], starts)
@@ -308,6 +395,14 @@ def read_api(ctx: dict, claim: dict, reaches_cc, get) -> dict:
             if r["status"] not in ("completed", "action_required"):     # only an unfinished run is busy()'s to judge
                 row["prior"] = prior_jobs(get, repo, row)
             api["runs_at_head"].append(row)
+    if history:
+        api["created"] = next((r.get("created_at") for r in runs if r["id"] == ctx["run_id"]), None)
+        me = {"id": ctx["run_id"], "title": title(*derive(ctx)), "status": "", "attempt": ctx["run_attempt"]}
+        for r in (me, *api["runs_at_head"]):
+            t = parse_title(r["title"])
+            if r["status"] != "action_required" and t and workset(t[0], t[1]) & set(RECORD_UNITS):
+                r["history"] = attempts(get, repo, r)
+        api["history"] = me.get("history")
     return api
 
 
@@ -376,6 +471,37 @@ def judge(ctx: dict, claim: dict, get, reaches=reaches_custom_components, sleep=
     if lagged:                                   # the listing lagged this run: say so (RCA countermeasure 4)
         notes.append(f"listing lag: {lagged[0]} re-read for {int(now() - t0)} s")
     return ("PASS" if ok else f"FAIL {why[0]}"), why, notes
+
+
+SHADOW_RECORDS = {"with a full record": {"names": {n: True for n in REQUIRED["pr"] if n.split(" / ")[0] in RECORD_UNITS}},
+                  "with no record": {"names": {}}}
+
+
+def shadow(ctx: dict, claim: dict, get, failed=None, records=None, reaches=reaches_custom_components) -> list[str]:
+    """R13-GATE step 2: what gate() would answer with each of SHADOW_RECORDS, one line each, beside the event's own
+    kind and pull request. It decides nothing: whatever goes wrong here, the deciding read's `failed` included, is
+    one `SHADOW unread` line, and SHADOW_MAX_S bounds it, so the job's timeout never turns a printed verdict red."""
+    def late(*_):
+        raise RuntimeError(f"past its {SHADOW_MAX_S} s")        # no OSError: ghapi.get retries those
+    said = "event unread"
+    try:
+        kind, pr, base = derive(ctx)
+        said = f"event kind={kind} pr={pr or '-'} base={base or '-'} attempt={ctx['run_attempt']}"
+        if not pr or ctx["event_name"] == "merge_group":
+            return [f"SHADOW none: no pull request's run [{said}]"]
+        if failed:
+            raise failed
+        signal.signal(signal.SIGALRM, late)
+        signal.alarm(SHADOW_MAX_S)
+        try:
+            api = read_api(ctx, claim, reaches(base, ctx["head"]), get, history=True)
+            got = {label: gate(ctx, {**api, "record": r}) for label, r in (records or SHADOW_RECORDS).items()}
+        finally:
+            signal.alarm(0)
+        return [f"SHADOW {label}: {'PASS' if ok else 'REFUSE'} [{said}] {'; '.join(why)}".rstrip()
+                for label, (ok, why) in got.items()]
+    except Exception as e:  # noqa: BLE001 -- the shadow never moves the verdict, whatever it raised
+        return [f"SHADOW unread: {' '.join(f'{type(e).__name__}: {e}'.split())} [{said}]"]
 
 
 _BRG_JOB = "budget-raise-gate / budget-raise-gate"
@@ -468,6 +594,16 @@ def main(argv: list[str], get=ghapi.get, post=ghapi.post, env=os.environ) -> int
     a = ap.parse_args(argv)
     if a.self_test:
         return self_test()
+    seen, judged, failed = {}, None, None
+
+    def noted(path, params=None):
+        seen[path, repr(params)] = got = get(path, params)
+        return got
+
+    def told() -> None:                             # over the deciding reads' own answers: only new reads are made
+        if judged:
+            print("\n".join(shadow(*judged, lambda path, params=None: seen.get((path, repr(params)))
+                                   or get(path, params), failed)))
     try:
         if a.sweep:
             import sweep                               # tools/ci/sweep.py, bound to this get/post
@@ -492,18 +628,237 @@ def main(argv: list[str], get=ghapi.get, post=ghapi.post, env=os.environ) -> int
                 claim["fast_shards"] = json.loads(env["FAST_SHARDS"])
             except ValueError:
                 claim["fast_shards"] = env["FAST_SHARDS"]   # refused by fast_names: red, never unsharded
-        outcome, why, notes = judge(ctx, claim, get)
+        judged = ctx, claim
+        outcome, why, notes = judge(ctx, claim, noted)
     except ghapi.RateLimited as e:
         outcome, why = f"RATE-LIMITED reset_epoch={e.reset_epoch} {e.path}", [str(e)]
         # The annotation is how the sweep tells this red from any other (check-runs/<job>/annotations).
         print(f"{outcome}\n::error title=RATE-LIMITED::reset_epoch={e.reset_epoch}")
         summary(outcome, why)
+        failed = e
+        told()
         return 3
     except ghapi.ApiError as e:
         outcome, why, notes = f"FAIL {e}", [str(e)], []
+        failed = e
     print("\n".join([outcome] + why[1:]))
     summary(outcome, why, notes)
+    told()
     return 0 if outcome == "PASS" else 1
+
+
+def shadow_cases(check) -> None:
+    """R13-GATE's sequences (design/spike/attack2.py and its review's S-cases), each driven over a fake API through
+    shadow(), whose line gives the answer. On every one the deciding answer must not depend on what shadow() reads."""
+    tests = [n for n in REQUIRED["pr"] if n.split(" / ")[0] == "tests"]
+    fast, raw = f"tests / {FAST}", "tests / fast (${{ matrix.python-version }})"
+    needed = [n for n in REQUIRED["pr-cc"] if n != fast]
+    full = SHADOW_RECORDS["with a full record"]
+    check("a full record holds exactly the unit tests' required names", (list(full["names"]), len(tests)), (tests, 8))
+
+    def steps(*rows):
+        return [{"number": k, "name": n, "conclusion": c, "status": "completed"} for k, (n, c) in enumerate(rows, 1)]
+    ready, checkout = ("Set up job", "success"), "Run actions/checkout@x"
+    echo = steps(ready, (checkout, "cancelled"), ("Size the shard matrix", "failure"))
+    insuite = steps(ready, (checkout, "success"), ("Run the suite", "cancelled"))
+    ruler = steps(ready, ("Run the ruler", "failure"), ("x", "cancelled"))
+
+    def job(name, conclusion="success", at="t1", runner=1, steps=(), status="completed"):
+        return {"name": name, "status": status, "conclusion": conclusion, "started_at": at, "runner_id": runner, "steps": steps}
+
+    def cut(name, at="t3", conclusion="cancelled"):
+        return job(name, conclusion, at, 0)
+
+    def sharded(n):
+        return [f"{fast[:-1]}, {k}/{n})" for k in range(1, n + 1)]
+
+    def green(at="t1", n=4, only=None):
+        return [job(x, at=at) for x in ["prelude"] + needed + sharded(n) if not only or x.split(" / ")[0] in only]
+
+    def swap(jobs, **by):
+        """`jobs` with the fields of the first key that names a job; `_` reads as `-`, `s2of4` as shard 2/4."""
+        return [dict(j, **next((v for k, v in by.items() if (f"{k[1]}/{k[4]}" if k[2:4] == "of" else k.replace("_", "-"))
+                                in j["name"]), {})) for j in jobs]
+
+    def run(i, kind, *tries, status="completed", base="main", created="t0"):
+        return {"id": i, "kind": kind, "base": base, "tries": tries, "status": status, "created": created}
+
+    def waiting(at="t3"):                   # cancelled while its prelude waits: bare callers (run 52246406008)
+        return [cut("prelude", at), cut("gate", at)] + [cut(u, at, "skipped") for u in UNITS]
+
+    def begun(at="t3", **by):               # cancelled after it, the matrix never expanded (run 52526565268)
+        return swap([job("prelude")] + [cut(x, at) for x in needed + [raw]], **by)
+
+    def record_run(*tries, at="t4", base="main", created="t2"):
+        return run(9, "record", *(tries or [green(at, only={"prelude"} | workset("record", "7"))]), base=base, created=created)
+
+    def world(me, runs, base="main", broken=None):
+        """(ctx, claim, get, the paths read) of the run `me`'s gate beside `runs`."""
+        at, reads = {r["id"]: r for r in runs}, []
+        m, last = at[me], at[me]["tries"][-1]
+        ev, action = {"review": ("pull_request_review", "submitted"), "record": ("workflow_dispatch", "")}.get(
+            m["kind"], ("pull_request", "synchronize"))
+        ctx = context(ev, {"action": action, "pull_request": {"number": 7, "base": {"ref": m["base"]}, "head": {"sha": "H"}},
+                           "inputs": {"pr": "7", "base": m["base"], "record": "c"}},
+                      {"GITHUB_SHA": "H", "GITHUB_REPOSITORY": "o/r", "GITHUB_RUN_ID": me, "GITHUB_RUN_ATTEMPT": len(m["tries"])})
+        claim = {"kind": "", "pr": "", "workset": set()}            # the empty outputs of a prelude that did not succeed
+        if any(j["name"] == "prelude" and j["conclusion"] == "success" for j in last):
+            claim = {"kind": m["kind"], "pr": "7", "fast_shards": [x[len(fast) + 1:-1] for x in shards.owed_fast(
+                [j["name"] for j in last]) if x != fast]}
+
+        def get(path, params=None):
+            reads.append(path)
+            if broken and broken[0] in path:
+                return broken[1](path)
+            if path.endswith("/pulls/7"):
+                return 200, {}, {"state": "open", "head": {"sha": "H", "repo": {"full_name": "o/r"}}, "base": {"ref": base}}
+            if path.endswith("ci.yml/runs"):
+                return 200, {}, {"workflow_runs": [
+                    {"id": r["id"], "display_title": title(r["kind"], "7", r["base"], "H"), "status": r["status"],
+                     "run_attempt": len(r["tries"]), "created_at": r["created"]} for r in runs]}
+            rid, _, rest = path.split("/runs/")[1].partition("/")
+            k = int(rest.split("/")[1]) if rest.startswith("attempts/") else 0
+            return 200, {}, {"jobs": list(at[int(rid)]["tries"][k - 1])}
+        return ctx, claim, get, reads
+
+    def case(label, want, me, runs, record=full, why="", **kw):
+        ctx, claim, get, _ = world(me, runs, **kw)
+        line, = shadow(ctx, claim, get, records={"case": record}, reaches=lambda b, h: True)
+        check(f"SHADOW {label}", (line.split()[2], why in line), (want, True))
+        today, api = (gate(ctx, read_api(ctx, claim, True, get, history=h)) for h in (False, True))
+        check(f"SHADOW {label}: the deciding answer is the same with shadow()'s reads and no record",
+              (api, gate(ctx, {**read_api(ctx, claim, True, get, history=True), "record": None})), (today, today))
+    code = run(1, "code", green())
+    review = run(8, "review", [job("prelude", at="t2"), job("budget-raise-gate / budget-raise-gate", at="t2")])
+    red, off = {"conclusion": "failure"}, {"conclusion": "cancelled", "runner_id": 0}
+    gone, half = run(1, "code", waiting()), run(1, "code", begun())
+    none, no_typing = SHADOW_RECORDS["with no record"], {n: True for n in tests if n != "tests / typing"}
+    # A full record beside runs that judged the tests: it answers nothing, the runs do.
+    case("0a every name green", "PASS", 8, [code, review])
+    case("0b one required name red", "REFUSE", 8, [run(1, "code", swap(green(), typing=red)), review], why="typing: failure")
+    case("1 a shard never listed", "REFUSE", 8, [run(1, "code", [j for j in green() if "2/4" not in j["name"]]), review],
+         why="a shard ABSENT")
+    case("2 older red in 2/3, newer 4/4 green", "PASS", 8, [
+        run(1, "code", swap(green(n=3), s2of3=red)), run(2, "code", green("t2")), review])
+    for label, by, status in (("3 newer attempt timed out", {"conclusion": "timed_out"}, "completed"),
+                              ("4 newer still running that job", {"status": "in_progress", "conclusion": None}, "in_progress"),
+                              ("9 skipped in the newer run", {"conclusion": "skipped"}, "completed")):
+        case(f"{label}, green in the older", "REFUSE", 8, [code, run(2, "code", swap(green("t2"), typing=by), status=status), review])
+    dismissed = [run(8, "review", swap(review["tries"][0], budget=dict(off, started_at=at)), created="t2") for at in ("t3", "t5")]
+    case("5 an approval dismissed, that review run cancelled waiting: its own gate, re-run", "REFUSE", 8, [code, dismissed[0]],
+         why="budget-raise-gate: no run")
+    case("5b the same, a record run read the reviews afterwards", "PASS", 8, [code, dismissed[1], record_run()])
+    case("5c the prelude never started, the record run judged before the dismissal", "REFUSE", 8, [
+        code, run(8, "review", waiting("t6"), created="t5"), record_run()], why="budget-raise-gate: no run")
+    case("6 every green judged another base", "REFUSE", 8, [run(1, "code", green(), base="batch/x"), review])
+    case("7 older green, newer red with cancelled siblings", "REFUSE", 8, [code, run(2, "code", swap(
+        [j if j["name"] == "prelude" else cut(j["name"], "t2") for j in green()], typing=red)), review])
+    case("8 a required job skipped", "REFUSE", 8, [run(1, "code", swap(green(), typing={"conclusion": "skipped"})), review])
+    for label, record in (("10 only a record run, its tests stood down as success, no record", none), ("10b the same with one", full)):
+        case(label, "REFUSE", 9, [record_run(green("t4"))], record, why="tests: no run at this head owed it")
+    # A run cancelled before its tests: the record run's gate, then the cancelled run's own, re-run.
+    case("11 cancelled while its prelude waits: the record run's gate", "PASS", 9, [gone, record_run()])
+    case("11b its own gate, re-run", "PASS", 1, [gone, record_run()])
+    case("11c its own gate, re-run, no record", "REFUSE", 1, [gone, record_run()], none, why="the record does not hold it")
+    case("12 cancelled after its prelude, the matrix never expanded: the record run's gate", "PASS", 9, [half, record_run()])
+    case("12b its own gate, re-run", "PASS", 1, [half, record_run()])
+    case("12c its units cancelled after the record run's began: its own gate", "PASS", 1, [run(1, "code", begun("t6")), record_run()])
+    case("13 no record", "REFUSE", 9, [half, record_run()], none)
+    case("13b a record without tests / typing", "REFUSE", 9, [half, record_run()], {"names": no_typing}, why="does not hold it")
+    case("13c, S4a a record red in tests / typing", "REFUSE", 9, [half, record_run()],
+         {"names": {**no_typing, "tests / typing": False}}, why="the record is red")
+    case("14 the waiting run was not cancelled", "REFUSE", 9, [
+        run(1, "code", green(only=("prelude",)), status="queued"), record_run()], why="still being judged")
+    case("15 a name no record answers for, red in the record run", "REFUSE", 9, [half, record_run(
+        swap(record_run()["tries"][0], policy=red))], why="policy-docs: failure")
+    case("15b a record naming a check it may not answer for", "REFUSE", 8, [run(1, "code", swap(green(), hassfest=off)), review],
+         {"names": {**full["names"], "hassfest / hassfest": True}}, why="hassfest: no run")
+    # A cancelled job: before its tests the record may answer, after they began it may not.
+    for label, want, by in (("16 cancelled in checkout, a later step failed by the cancel", "PASS", {"steps": echo}),
+                            ("17 cancelled inside the suite", "REFUSE", {"steps": insuite}),
+                            ("18 a step failed before the cancel", "REFUSE", {"steps": ruler}),
+                            ("19 a runner and no steps listed", "REFUSE", {})):
+        case(label, want, 9, [run(1, "code", begun(typing={"runner_id": 1, **by})), record_run()],
+             why="" if want == "PASS" else "typing: cancelled after its tests began")
+    # A red before the record stands until a run of that name ends green.
+    case("20 red, then its re-run cancelled unstarted", "REFUSE", 9, [
+        run(1, "code", begun("t1", typing=red), begun()), record_run()], why="typing: failure")
+    case("21 red in an older run whose matrix never expanded", "REFUSE", 9, [
+        run(1, "code", begun("t1", typing=red)), run(2, "code", begun()), record_run()], why="typing: failure")
+    case("22 red, re-run green, a newer run cancelled unstarted", "PASS", 9, [
+        run(1, "code", begun("t1", typing=red), begun("t1", typing={"conclusion": "success", "started_at": "t2"})),
+        run(2, "code", begun()), record_run()])
+    # The review's own: the cancelled run started again by hand.
+    for label, want, last, status in (
+            ("S1a still running", "REFUSE", swap(green("t6"), typing={"status": "in_progress", "conclusion": None}), "in_progress"),
+            ("S1b ended red", "REFUSE", swap(green("t6"), typing=red), "completed"),
+            ("S1c cancelled while testing", "REFUSE", begun("t6", typing={"runner_id": 1, "steps": insuite}), "completed"),
+            ("S1d cancelled before any runner", "PASS", begun("t6"), "completed")):
+        case(label, want, 9, [run(1, "code", waiting(), last, status=status), record_run()])
+    case("S1e only the red job started again, then cancelled unstarted", "REFUSE", 9, [
+        run(1, "code", begun("t1", typing=red), [cut("tests / typing", "t6")]), record_run()], why="typing: failure")
+    case("S1f the record run started again, codeql red", "REFUSE", 9, [
+        gone, record_run(record_run()["tries"][0], swap(record_run(at="t7")["tries"][0], codeql=red))])
+    moved = [gone, run(2, "code", waiting("t6"), base="batch/x", created="t5"), record_run(at="t7", base="batch/x", created="t6")]
+    case("S2b moved to another base, no record", "REFUSE", 9, moved, none, base="batch/x")
+    case("S3a a red shard of 3, then a run whose matrix never expanded", "REFUSE", 9, [
+        run(1, "code", swap(green(n=3), s2of3=red)), run(2, "code", begun()), record_run()], why="failure (run 1)")
+    case("S3b one shard green, three never started", "PASS", 9, [run(1, "code", [job("prelude"), job(sharded(4)[0], at="t2")] + [
+        cut(x) for x in needed + sharded(4)[1:]]), record_run()])
+    case("S6 a dismissal's run still queued", "REFUSE", 9, [gone, record_run(), run(10, "review", [
+        job(n, None, "", 0, status="queued") for n in ("prelude", "gate")], status="queued", created="t5")], why="still being judged")
+    # main(): the outcome, reasons and exit code are the deciding gate's alone, whatever shadow() does.
+    import contextlib
+    import io
+    import tempfile
+    from unittest import mock
+
+    def ran(me, runs, plant=None, broken=None):
+        """(rc, stdout less the SHADOW lines, those lines, the paths read) of main() as ci.yml's gate job calls it."""
+        ctx, claim, get, reads = world(me, runs, broken=broken)
+        with tempfile.TemporaryDirectory() as d, contextlib.redirect_stdout(io.StringIO()) as buf, mock.patch.dict(globals(), plant or {}):
+            Path(d, "ev.json").write_text(json.dumps({
+                "action": "synchronize", "pull_request": {"number": 7, "base": {"ref": "main"}, "head": {"sha": "H"}}}))
+            rc = main(["--pr", claim["pr"], "--base", "", "--kind", claim["kind"]], get, None, {
+                "GITHUB_EVENT_NAME": ctx["event_name"], "GITHUB_EVENT_PATH": str(Path(d, "ev.json")), "GITHUB_SHA": "H",
+                "GITHUB_REPOSITORY": "o/r", "GITHUB_RUN_ID": str(me), "GITHUB_RUN_ATTEMPT": str(ctx["run_attempt"]),
+                "WORKSET": " ".join(workset(claim["kind"], claim["pr"])), "FAST_SHARDS": json.dumps(claim.get("fast_shards", ""))})
+        lines = buf.getvalue().splitlines()
+        return rc, [x for x in lines if not x.startswith("SHADOW ")], [x for x in lines if x.startswith("SHADOW ")], reads
+    rerun = run(1, "code", waiting(), waiting())
+    said = "[event kind=code pr=7 base=main attempt=2]"
+    rc, out, dark, reads = ran(1, [rerun, record_run()])
+    check("the trial: a cancelled run's re-run gate still decides as today",
+          (rc, out), (1, ["FAIL prelude: cancelled"]))
+    check("the trial: two SHADOW lines, kind and pull request from the event, green with the record and red without",
+          (len(dark), dark[0], dark[1].startswith(f"SHADOW with no record: REFUSE {said} "), all(n in dark[1] for n in tests)),
+          (2, f"SHADOW with a full record: PASS {said}", True, True))
+    check("... and one added read, the re-run's first attempt; none twice",
+          ([p for p in reads if "/attempts/" in p], len(reads) - len(set(reads))),
+          (["repos/o/r/actions/runs/1/attempts/1/jobs"], 0))
+    check("null: attempt 1 everywhere adds no read", [p for p in ran(1, [code, review])[3] if "/attempts/" in p], [])
+    greens = [run(1, "code", green(), green()), review]
+    check("null: a green run passes with two SHADOW lines", (ran(1, greens)[0], ran(1, greens)[1], len(ran(1, greens)[2])),
+          (0, ["PASS"], 2))
+
+    def boom(*_a, **_k):
+        raise ValueError("two\nlines")
+
+    def limited(path):
+        raise ghapi.RateLimited(path, 1700000000)
+    for label, kw in (("raises", {"plant": {"attempts": boom}}), ("hangs", {"plant": {
+            "attempts": lambda *a: time.sleep(9), "SHADOW_MAX_S": 1}}), ("cannot read an attempt", {"broken": ("/attempts/", lambda p: (500, {}, {}))}),
+                      ("is rate limited", {"broken": ("/attempts/", limited)})):
+        for runs in (greens, [rerun, record_run()]):
+            got, null = ran(1, runs, **kw), ran(1, runs)
+            check(f"a shadow that {label} leaves rc and the deciding output as they were", got[:2], null[:2])
+            check(f"a shadow that {label} says so in one line", (len(got[2]), got[2][0].startswith("SHADOW unread: ")), (1, True))
+    check("... with its reason on that line", ran(1, greens, {"attempts": boom})[2], [f"SHADOW unread: ValueError: two lines {said}"])
+    got = ran(1, greens, broken=("ci.yml/runs", limited))
+    check("a deciding read that was rate limited is not read again for the shadow", (got[0], [x[:15] for x in got[2]], len(
+        [p for p in got[3] if p.endswith("ci.yml/runs")])), (3, ["SHADOW unread: "], 1))
+    check("a run of no pull request names its event and is not judged twice", shadow(
+        context("push", {}, {"GITHUB_SHA": "H"}), {}, boom), ["SHADOW none: no pull request's run [event kind=code pr=- base=- attempt=1]"])
 
 
 def self_test() -> int:
@@ -1144,8 +1499,8 @@ def self_test() -> int:
     m = re.search(r"\n  gate:\n(?:    .*\n)*?    timeout-minutes: (\d+)\n", ci)
     check("the ABSENT bound is shorter than the pending bound, and pinned to two polls",
           (GATE_ABSENT_MAX_S < GATE_WAIT_MAX_S, GATE_ABSENT_MAX_S), (True, 120))
-    check("the wait bound, one poll and two minutes fit the gate job's timeout-minutes",
-          bool(m) and GATE_WAIT_MAX_S + POLL_S + 120 <= int(m.group(1)) * 60, True)
+    check("the wait bound, one poll and two minutes, the shadow's bound among them, fit the gate job's timeout-minutes",
+          bool(m) and SHADOW_MAX_S < 60 and GATE_WAIT_MAX_S + POLL_S + 120 <= int(m.group(1)) * 60, True)
 
     def limited(path, params=None):
         raise ghapi.RateLimited(path, 1700000000, "api rate limit exceeded")
@@ -1458,6 +1813,7 @@ def self_test() -> int:
                                 "starts": {PRC: "2026-11-11T12:00:00Z"}})
     check("requeued needs, one source read: a need skipped before the re-run is no source there either, so the "
           "older red stands", gate(rq_ctx, api), (False, ["pr-contract / pr-contract: failure (run 5)"]))
+    shadow_cases(check)
     print(f"gate self-test: {n} checks, {fails} failed")
     return 1 if fails else 0
 

@@ -27,6 +27,7 @@ run-name: >-
       || github.event_name == 'pull_request' && github.event.action == 'labeled' && 'label'
       || github.event_name == 'pull_request' && github.event.action == 'edited'
          && !github.event.changes.base && 'edit'
+      || inputs.record && 'record'
       || 'code',
       github.event.pull_request.number || inputs.pr || '-',
       github.event.pull_request.base.ref || inputs.base || '-',
@@ -60,6 +61,11 @@ on:
       no-skip:
         description: "tests: force every lane (R9-CI-SKIP)"
         required: false
+        type: string
+      record:
+        description: "Any text: judge pr by every unit but tests (kind record, R13-GATE); needs pr and base"
+        required: false
+        default: ""
         type: string
 
 permissions: {}

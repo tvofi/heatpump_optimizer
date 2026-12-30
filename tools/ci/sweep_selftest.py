@@ -199,8 +199,9 @@ REC3544 = {     # the three bot-attempt pull_request runs: refresh re-ran their 
 D3544_FIRST_GATE = ("gate", "success", "01:12:52", "01:13:48")
 
 
-def world3544(v_id=R2_3544, edit=None, ids=tuple(REC3544)):
-    """The #3544 recording as a World at a stale pin (main changed tools/ci/gate.py after the PR's base sha)."""
+def world3544(v_id=R2_3544, edit=None, ids=tuple(REC3544), record=()):
+    """The #3544 recording as a World at a stale pin (main changed tools/ci/gate.py after the PR's base sha);
+    `record`: the dispatches titled as record runs."""
     stamp = lambda t: t + "Z" if "T" in t else f"2026-11-14T{t}Z"
     job = lambda k, n, c, s, e: {"id": k, "name": n, "status": "completed", "conclusion": c,
                                  "started_at": stamp(s), "completed_at": stamp(e)}
@@ -208,7 +209,7 @@ def world3544(v_id=R2_3544, edit=None, ids=tuple(REC3544)):
     for rid in ids:
         ev, created, attempt, actor, rows = REC3544[rid]
         js = [job(rid * 10 + k, *row) for k, row in enumerate(rows)]
-        kind = "review" if ev == "pull_request_review" else "code"       # ci.yml's run-name (prelude.title)
+        kind = "review" if ev == "pull_request_review" else "record" if rid in record else "code"    # ci.yml's run-name (prelude.title)
         runs.append({"id": rid, "event": ev, "created_at": stamp(created), "status": "completed", "run_attempt": attempt,
                      "display_title": f"CI {kind} pr=7 base=main sha=H",
                      "conclusion": js[0]["conclusion"], "triggering_actor": {"login": actor}, "gate": js[0], "units": js[1:]})
@@ -967,6 +968,22 @@ def run_checks():
     rc, out = w.sweep()
     ok("W1 stale pin, fresh's leave-rule: a code unit red at the head leaves the deferred run, its line printed",
        w.posts == [] and "STALE-PIN P0: run 1 left: tests / fast (3.14) failed at this head" in out)
+    # R13-GATE: a record run (ci.yml dispatched with `record`) beside a run cancelled while its prelude waited.
+    gone = run(1, "1", g="cancelled", started="2")
+    gone["units"] = [{"name": "prelude", "status": "completed", "conclusion": "cancelled", "completed_at": "2"}]
+    w = World([gone, run(9, "3", started="4", units=["3"])], 9)
+    w.sweep()
+    ok("R13-GATE: the record run's completion, its gate red, re-runs the cancelled run's gate alone",
+       w.posts == ["repos/o/r/actions/jobs/10/rerun"])
+    for kind, left in (("record", True), ("review", False)):
+        busy = dict(run(2, "2", status="in_progress", gstatus="in_progress"), display_title=f"CI {kind} pr=7 base=main sha=H")
+        w = World([deferring(1), busy, run(9, "3", g="success", started="4")], 9)
+        w.sweep()
+        ok(f"R13-GATE: a deferred run beside a later {kind} run still busy is {'left' if left else 're-run (null)'}",
+           w.posts == ([] if left else [undeferred]))
+    plain, titled = world3544(), world3544(record=(D3544,))
+    ok("R13-GATE: the #3544 head whose dispatch is a record run is swept as with a code dispatch",
+       plain.sweep() == titled.sweep() and plain.posts == titled.posts != [])
     # SLOW_RUNNER single-attempt retry consumer (R12-OWNER-MERGE-METHODS)
     def slow_run(rid, attempt=1, step_name=sweep.SLOW_RUNNER_STEP, extra_jobs=()):
         r = run(rid, "1", g="failure", started="5", attempt=attempt)
