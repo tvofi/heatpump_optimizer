@@ -16237,4 +16237,79 @@ R.check(
     repr({k: (v[0]["dhw_energy_kwh"], v[1]["space"]) for k, v in _cr_b.items()}),
 )
 
+# --- The horizon and COP memories: one model walked through changed inputs ---
+import copy as _mw_copy  # noqa: E402
+
+
+def _mw_stale(valve: str) -> list[str]:
+    """The changes after which one long-lived model differs from a fresh one."""
+    n = 48
+    model = _CmTM(_CmTP(
+        two_zone_enabled=True, mixing_valve_mode=valve, wind_sensitivity=0.04,
+        internal_gains_profile=[0.1 + 0.01 * h for h in range(24)],
+        defrost_derate=_sm_df.DefrostDerate()))
+    table = model.params.defrost_derate
+    for row in table.factors:
+        row[:] = [0.95 - 0.1 * j for j in range(len(row))]
+    for row in table.counts:
+        row[:] = [99] * len(row)
+    state = ThermalState(room_temperature=20.0, slab_temperature=24.0, upper_floor_temperature=20.0,
+                         lower_floor_temperature=20.0, upper_slab_temperature=24.0,
+                         buffer_tank_temperature=35.0, outdoor_temperature=0.0)
+    w = {"outdoor_temps": np.linspace(-5.0, 5.0, n), "wind_speeds": np.full(n, 2.0),
+         "precipitation": np.zeros(n), "solar_radiation": np.full(n, 100.0),
+         "humidity": np.full(n, 60.0), "external_heat_kw": np.zeros(n),
+         "room_heat_kw": np.zeros((n, 2)), "step_hours": np.arange(n) * 0.5 % 24.0}
+    run = {"dt": 0.5, "n": n}
+
+    def bump(name: str, by: float):
+        return lambda: np.add(w[name], by, out=w[name])
+
+    def param(name: str, factor: float):
+        return lambda: setattr(model.params, name, getattr(model.params, name) * factor)
+
+    def defrost_in_place():
+        for row in table.factors:
+            row[:] = [0.6] * len(row)
+        table._factor_memo.clear()
+
+    def gains_in_place():
+        model.params.internal_gains_profile[:] = [g + 0.3 for g in model.params.internal_gains_profile]
+
+    changes = [("nothing", lambda: None), ("wind", bump("wind_speeds", 3.0)),
+               ("precipitation", bump("precipitation", 1.0)), ("sun", bump("solar_radiation", 200.0)),
+               ("outdoor", bump("outdoor_temps", 2.0)), ("humidity", bump("humidity", 25.0)),
+               ("free heat", bump("external_heat_kw", 0.5)), ("room heat", bump("room_heat_kw", 0.2)),
+               ("clock", bump("step_hours", 5.0)), ("step length", lambda: run.update(dt=0.25)),
+               ("short horizon", lambda: (bump("outdoor_temps", 1.0)(), run.update(n=24))),
+               ("long horizon", lambda: run.update(n=48)), ("COP scale", param("cop_scale", 0.8)),
+               ("house loss", param("upper_floor_heat_loss", 1.4)),
+               ("defrost table in place", defrost_in_place), ("gains list in place", gains_in_place),
+               ("emitter factor", lambda: setattr(model, "_emitter_factor", 0.6))]
+    stale = []
+    for name, change in changes:
+        change()
+        fresh = _CmTM(_mw_copy.deepcopy(model.params))
+        fresh._emitter_factor = model._emitter_factor
+        power = np.full((2, run["n"]), 1.5)
+        power[1, ::2] = 0.0
+        try:
+            got, want = (m.simulate_trajectory_batch(state, power, _br_tm.WeatherSeries(**w), dt_hours=run["dt"])
+                         for m in (model, fresh))
+        except (ValueError, IndexError) as err:
+            stale.append(f"{name}: {err}")
+            continue
+        if any(want[k] is not None and not np.array_equal(got[k], want[k]) for k in want):
+            stale.append(name)
+    return stale
+
+
+_mw = {valve: _mw_stale(valve) for valve in ("none", "manual")}
+R.check(
+    "one model walked through changed weather, clock, horizon, parameters and tables edited in place "
+    "plans the same heat as a fresh model",
+    _mw == {"none": [], "manual": []},
+    repr(_mw),
+)
+
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))
