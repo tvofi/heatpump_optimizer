@@ -1,0 +1,134 @@
+
+=== Stress and economics ===
+##### shoulder/1z/space [cumulative] evals=898 steps=4052640
+         1736342 function calls (1736152 primitive calls) in 1.972 seconds
+
+   Ordered by: cumulative time
+   List reduced from 769 to 12 due to restriction <12>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        1    0.000    0.000    1.990    1.990 stress.py:1131(build_case)
+        1    0.000    0.000    1.987    1.987 optimizer.py:4366(optimize)
+        1    0.000    0.000    1.986    1.986 optimizer.py:4499(_solve)
+        1    0.000    0.000    1.986    1.986 optimizer.py:5324(_optimize_space_only)
+        1    0.000    0.000    1.986    1.986 optimizer.py:3470(_framed)
+        1    0.000    0.000    1.957    1.957 optimizer.py:5326(<lambda>)
+        1    0.000    0.000    1.957    1.957 optimizer.py:5328(_solve_space_only)
+        1    0.000    0.000    1.945    1.945 optimizer.py:1629(_multi_start_minimize)
+        1    0.000    0.000    1.938    1.938 lockstep.py:294(run_sequentially)
+        5    0.000    0.000    1.938    0.388 lockstep.py:159(run_together)
+        5    0.000    0.000    1.937    0.387 optimizer.py:1663(descend)
+        5    0.000    0.000    1.937    0.387 optimizer.py:1555(run)
+
+
+
+##### shoulder/1z/space [tottime] evals=898 steps=4052640
+         1736342 function calls (1736152 primitive calls) in 1.972 seconds
+
+   Ordered by: internal time
+   List reduced from 769 to 12 due to restriction <12>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+     5231    0.201    0.000    0.623    0.000 zone_physics.py:418(_direct_span)
+    42816    0.153    0.000    0.297    0.000 zone_physics.py:133(step_nodes)
+    42913    0.112    0.000    0.250    0.000 zone_physics.py:266(_stood)
+     5231    0.097    0.000    0.986    0.000 zone_physics.py:440(_run_span)
+    43272    0.096    0.000    0.096    0.000 {built-in method numpy._core._multiarray_umath.c_einsum}
+    42913    0.092    0.000    0.114    0.000 valve_store.py:43(buffer_loss_kw)
+    42816    0.075    0.000    0.087    0.000 thermal_model.py:3410(_batch_cop)
+    52949    0.065    0.000    0.065    0.000 {method 'reduce' of 'numpy.ufunc' objects}
+      455    0.045    0.000    0.045    0.000 {built-in method time.sleep}
+    18889    0.040    0.000    0.040    0.000 {built-in method numpy.array}
+      448    0.038    0.000    0.085    0.000 zone_solver.py:359(comfort_terms)
+     9570    0.037    0.000    0.037    0.000 {method 'take' of 'numpy.ndarray' objects}
+
+
+
+##### flat/1z/dhw [cumulative] evals=1032 steps=4640408
+         2318547 function calls (2318295 primitive calls) in 2.566 seconds
+
+   Ordered by: cumulative time
+   List reduced from 1027 to 12 due to restriction <12>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        1    0.000    0.000    2.590    2.590 stress.py:1131(build_case)
+        1    0.000    0.000    2.587    2.587 optimizer.py:4366(optimize)
+        1    0.000    0.000    2.586    2.586 optimizer.py:4499(_solve)
+        1    0.000    0.000    2.586    2.586 optimizer.py:5453(_optimize_with_dhw)
+        1    0.000    0.000    2.586    2.586 optimizer.py:3470(_framed)
+        1    0.000    0.000    2.560    2.560 optimizer.py:5457(<lambda>)
+        1    0.000    0.000    2.560    2.560 optimizer.py:5459(_solve_with_dhw)
+        1    0.000    0.000    2.450    2.450 optimizer.py:1755(_lowest_arm)
+        2    0.000    0.000    2.450    1.225 optimizer.py:5507(arm_through)
+        1    0.000    0.000    2.435    2.435 work.py:129(as_arm)
+        1    0.000    0.000    2.435    2.435 optimizer.py:1763(<lambda>)
+        2    0.000    0.000    2.364    1.182 optimizer.py:5484(solve_space)
+
+
+
+##### flat/1z/dhw [tottime] evals=1032 steps=4640408
+         2318547 function calls (2318295 primitive calls) in 2.566 seconds
+
+   Ordered by: internal time
+   List reduced from 1027 to 12 due to restriction <12>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+     5990    0.246    0.000    0.755    0.000 zone_physics.py:418(_direct_span)
+    50112    0.185    0.000    0.359    0.000 zone_physics.py:133(step_nodes)
+    50208    0.139    0.000    0.307    0.000 zone_physics.py:266(_stood)
+     5990    0.120    0.000    1.201    0.000 zone_physics.py:440(_run_span)
+    50646    0.116    0.000    0.116    0.000 {built-in method numpy._core._multiarray_umath.c_einsum}
+    50208    0.112    0.000    0.139    0.000 valve_store.py:43(buffer_loss_kw)
+    50112    0.093    0.000    0.107    0.000 thermal_model.py:3410(_batch_cop)
+    62300    0.079    0.000    0.079    0.000 {method 'reduce' of 'numpy.ufunc' objects}
+      522    0.054    0.000    0.054    0.000 {built-in method time.sleep}
+    21898    0.050    0.000    0.050    0.000 {built-in method numpy.array}
+    10936    0.044    0.000    0.044    0.000 {method 'take' of 'numpy.ndarray' objects}
+    50112    0.043    0.000    0.049    0.000 thermal_model.py:2136(<lambda>)
+
+
+
+##### light_new/winter [cumulative] evals=1426 steps=6292372
+         2868965 function calls (2868675 primitive calls) in 2.571 seconds
+
+   Ordered by: cumulative time
+   List reduced from 1035 to 12 due to restriction <12>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        1    0.000    0.000    2.595    2.595 stress.py:1131(build_case)
+        1    0.000    0.000    2.593    2.593 optimizer.py:4366(optimize)
+        1    0.000    0.000    2.592    2.592 optimizer.py:4499(_solve)
+        1    0.000    0.000    2.592    2.592 optimizer.py:5453(_optimize_with_dhw)
+        1    0.000    0.000    2.592    2.592 optimizer.py:3470(_framed)
+        1    0.000    0.000    2.573    2.573 optimizer.py:5457(<lambda>)
+        1    0.000    0.000    2.573    2.573 optimizer.py:5459(_solve_with_dhw)
+        1    0.000    0.000    2.502    2.502 optimizer.py:1755(_lowest_arm)
+        2    0.000    0.000    2.502    1.251 optimizer.py:5507(arm_through)
+        1    0.000    0.000    2.488    2.488 work.py:129(as_arm)
+        1    0.000    0.000    2.488    2.488 optimizer.py:1763(<lambda>)
+        2    0.000    0.000    2.486    1.243 optimizer.py:5484(solve_space)
+
+
+
+##### light_new/winter [tottime] evals=1426 steps=6292372
+         2868965 function calls (2868675 primitive calls) in 2.571 seconds
+
+   Ordered by: internal time
+   List reduced from 1035 to 12 due to restriction <12>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+     8122    0.255    0.000    0.804    0.000 zone_physics.py:418(_direct_span)
+    66912    0.184    0.000    0.358    0.000 zone_physics.py:133(step_nodes)
+    68150    0.140    0.000    0.313    0.000 zone_physics.py:266(_stood)
+     8122    0.117    0.000    1.247    0.000 zone_physics.py:440(_run_span)
+    68150    0.114    0.000    0.142    0.000 valve_store.py:43(buffer_loss_kw)
+    67623    0.113    0.000    0.113    0.000 {built-in method numpy._core._multiarray_umath.c_einsum}
+    66912    0.089    0.000    0.104    0.000 thermal_model.py:3410(_batch_cop)
+    85051    0.077    0.000    0.077    0.000 {method 'reduce' of 'numpy.ufunc' objects}
+      698    0.068    0.000    0.068    0.000 {built-in method time.sleep}
+      703    0.050    0.000    0.113    0.000 zone_solver.py:359(comfort_terms)
+    29365    0.048    0.000    0.049    0.000 {built-in method numpy.array}
+      697    0.044    0.000    0.140    0.000 zone_physics.py:368(_zone_spans)
+
+
+

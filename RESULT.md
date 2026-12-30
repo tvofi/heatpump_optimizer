@@ -1,5 +1,11 @@
-VERDICT: INCOMPLETE (checkpoint: parts 1-3 table only, profiles to come)
-arch: {'Haswell'}
+VERDICT: DONE -- shoulder/1z/space BRANCH, flat/1z/dhw BRANCH, light_new/winter OLDER
+
+# measure-brc-three-limits
+
+Box: Intel Xeon @ 2.30GHz, 4 cores, 1 thread per core (not the 2.60GHz box of the red run). Python 3.14.7, numpy 2.5.5, scipy 1.18.1. BLAS: OpenBLAS (numpy 0.3.31.dev, scipy 0.3.34), kernel Haswell (the environment sets OPENBLAS_CORETYPE=Haswell), 4 threads. Load average about 1: one measuring process at a time.
+
+Trees: head, head2 = two checkouts of 22fe976d3a (the null control); pbase = 820242c65b, the commit 9ce7f4fa63's RESULT says its patch applies to; patched = pbase + that patch.diff; old = 2ac50c3b08; main = 5f85c2f174. 11 interleaved repeats, one process per tree per repeat, a reference solve before every solve, each tree's own stress.py (build_case, Calibration window 7, scenario_budget). Harness in harness/, raw readings in out/.
+
 | scenario | tree | n | times reference: median (min-max) | CPU ms: median (min-max) | evaluations | simulate steps | objective | recorded x3 limit | reps over limit |
 |---|---|---|---|---|---|---|---|---|---|
 | shoulder/1z/space | head | 11 | 39.4 (26.7-64.3) | 955.6 (871.5-1458.9) | 898 | 4052640 | 5.730762 | 37.1 | 9 |
@@ -39,48 +45,45 @@ arch: {'Haswell'}
 | typical_slab/winter | old | 11 | 6.2 (4.8-8.8) | 175.8 (143.7-208.8) | 76 | 307304 | 87.447714 | 12.6 | 0 |
 | typical_slab/winter | main | 11 | 6.2 (5.4-8.6) | 186.7 (147.4-223.9) | 76 | 307304 | 87.447714 | 12.6 | 0 |
 
-reference CPU ms (the unit), median (min-max) per tree:
-head 23.3 (22.6-36.4)
-head2 23.8 (22.5-35.9)
-pbase 23.1 (22.3-37.2)
-patched 23.2 (22.6-34.1)
-old 24.2 (22.6-46.8)
-main 24.7 (22.7-36.8)
+Null control (head2 against head, median of paired CPU ratios): 1.083, 1.048, 1.092 on the three red scenarios, 1.001-1.032 on the controls. Differences under about 10 % are not resolved here. The reference itself ranged 22.3-46.8 ms (median about 23.5), so single ratios swing widely; raw CPU time is steadier.
 
-median of per-repeat paired CPU ratios (tree / old, tree / head):
-shoulder/1z/space head /old 1.942  /head 1.000
-shoulder/1z/space head2 /old 2.199  /head 1.083
-shoulder/1z/space pbase /old 2.193  /head 1.104
-shoulder/1z/space patched /old 1.904  /head 0.926
-shoulder/1z/space old /old 1.000  /head 0.515
-shoulder/1z/space main /old 1.021  /head 0.513
-flat/1z/dhw head /old 1.449  /head 1.000
-flat/1z/dhw head2 /old 1.490  /head 1.048
-flat/1z/dhw pbase /old 1.525  /head 1.083
-flat/1z/dhw patched /old 1.151  /head 0.801
-flat/1z/dhw old /old 1.000  /head 0.690
-flat/1z/dhw main /old 1.044  /head 0.676
-light_new/winter head /old 1.066  /head 1.000
-light_new/winter head2 /old 1.122  /head 1.092
-light_new/winter pbase /old 1.055  /head 1.033
-light_new/winter patched /old 0.902  /head 0.906
-light_new/winter old /old 1.000  /head 0.938
-light_new/winter main /old 1.008  /head 1.057
-heavy_old/winter head /old 1.542  /head 1.000
-heavy_old/winter head2 /old 1.491  /head 1.001
-heavy_old/winter pbase /old 1.621  /head 1.056
-heavy_old/winter patched /old 1.346  /head 0.852
-heavy_old/winter old /old 1.000  /head 0.649
-heavy_old/winter main /old 1.062  /head 0.735
-shoulder/cycle head /old 0.890  /head 1.000
-shoulder/cycle head2 /old 0.843  /head 1.032
-shoulder/cycle pbase /old 0.954  /head 1.013
-shoulder/cycle patched /old 0.861  /head 0.889
-shoulder/cycle old /old 1.000  /head 1.124
-shoulder/cycle main /old 1.589  /head 1.851
-typical_slab/winter head /old 1.197  /head 1.000
-typical_slab/winter head2 /old 1.255  /head 1.022
-typical_slab/winter pbase /old 1.214  /head 0.911
-typical_slab/winter patched /old 1.007  /head 0.885
-typical_slab/winter old /old 1.000  /head 0.835
-typical_slab/winter main /old 1.123  /head 0.905
+## Per scenario
+
+- **shoulder/1z/space: BRANCH.** Limit 37.1. Median 39.4 (head2 41.2) against 18.3 at old and 19.8 at main; over the limit in 9 and 8 of 11 readings at head, 0 at old and main. CPU is 1.94x old (paired). The margin over the limit at head is about 6 %, inside the noise, so green or red at head depends on the reading; the near doubling does not.
+- **flat/1z/dhw: BRANCH.** Limit 49.4. Median 54.4 (head2 52.7) against 35.6 old, 36.5 main; over in 9 and 7 of 11 at head, 0 at old and main. CPU 1.45x old (paired).
+- **light_new/winter: OLDER.** Limit 55.0. It is already over at 2ac50c3b08 (median 60.0, 8 of 11) and 5f85c2f174 (64.4, 10 of 11). Head's median is 70.8 (head2 76.5), but raw CPU is 1.066x old (paired), inside the null band: the higher ratio is not resolved as a real cost. That the red run's box reads it over for old code too is inferred from this box, not measured there.
+
+Question 3: at 2ac50c3b08 and 5f85c2f174 only light_new/winter exceeds its own limit (by median).
+
+Beside the three: heavy_old/winter costs 1.54x old at head, still under its limit. shoulder/cycle at main 5f85c2f174 runs 2280 evaluations against 1398 at old (CPU 1.59x), under its limit. patched against pbase lowers flat/1z/dhw from 60.7 to 47.6 and shoulder/1z/space from 43.0 to 37.6.
+
+## Question 4: more evaluations or dearer ones (head against old)
+
+| scenario | evaluations | CPU ms per evaluation | ns per simulate step |
+|---|---|---|---|
+| shoulder/1z/space | 898 / 536 = 1.68x | 1.06 / 0.91 = 1.17x | 236 / 203 = 1.16x |
+| flat/1z/dhw | 1032 / 850 = 1.21x | 1.22 / 1.12 = 1.09x | 272 / 249 = 1.09x |
+| light_new/winter | 1426 / 1596 = 0.89x | 1.16 / 1.05 = 1.10x | 263 / 232 = 1.14x |
+
+(From medians of CPU ms. shoulder is mostly more evaluations; flat is more evaluations plus somewhat dearer ones; light_new runs fewer, dearer ones that about cancel.)
+
+## Question 4: where the time goes at 22fe976d3a (one profiled solve; full top 12 by cumulative and by own time in out/prof-head.txt and prof-old.txt)
+
+The top 12 by cumulative time is the call chain from build_case down to the descent, so the split below is by own time.
+
+| function (own seconds, head) | shoulder/1z/space (of 1.97) | flat/1z/dhw (of 2.57) | light_new/winter (of 2.57) |
+|---|---|---|---|
+| zone_physics._direct_span | 0.201 | 0.246 | 0.255 |
+| zone_physics.step_nodes | 0.153 | 0.185 | 0.184 |
+| zone_physics._stood | 0.112 | 0.139 | 0.140 |
+| zone_physics._run_span (own) | 0.097 | 0.120 | 0.117 |
+| numpy c_einsum | 0.096 | 0.116 | 0.113 |
+| valve_store.buffer_loss_kw | 0.092 | 0.112 | 0.114 |
+| thermal_model._batch_cop | 0.075 | 0.093 | 0.089 |
+| numpy ufunc reduce | 0.065 | 0.079 | 0.077 |
+| _run_span, cumulative | 0.986 | 1.201 | 1.247 |
+| old's walk, _batch_single_direct, cumulative (of the old solve) | 0.315 of 0.60 | 0.517 of 1.18 | 1.323 of 2.61 |
+
+## Not measured
+
+stress.py was not run end to end, and its 3 re-solve confirmation was not replayed. Nothing was run on the 2.60GHz box, with another BLAS kernel or with one BLAS thread. The profile is one solve per scenario and tree, at head and old only. Cores were not pinned.

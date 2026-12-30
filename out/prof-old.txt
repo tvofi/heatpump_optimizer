@@ -1,0 +1,134 @@
+
+=== Stress and economics ===
+##### shoulder/1z/space [cumulative] evals=536 steps=2404704
+         412512 function calls (412322 primitive calls) in 0.604 seconds
+
+   Ordered by: cumulative time
+   List reduced from 693 to 12 due to restriction <12>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        1    0.000    0.000    0.605    0.605 stress.py:1131(build_case)
+        1    0.000    0.000    0.603    0.603 optimizer.py:4773(optimize)
+        1    0.000    0.000    0.602    0.602 optimizer.py:4906(_solve)
+        1    0.000    0.000    0.602    0.602 optimizer.py:5744(_optimize_space_only)
+        1    0.000    0.000    0.602    0.602 optimizer.py:3849(_framed)
+        1    0.000    0.000    0.590    0.590 optimizer.py:5746(<lambda>)
+        1    0.000    0.000    0.590    0.590 optimizer.py:5748(_solve_space_only)
+        1    0.000    0.000    0.584    0.584 optimizer.py:1770(_multi_start_minimize)
+        1    0.000    0.000    0.580    0.580 lockstep.py:295(run_sequentially)
+        5    0.000    0.000    0.580    0.116 lockstep.py:160(run_together)
+        5    0.000    0.000    0.580    0.116 optimizer.py:1813(descend)
+        5    0.000    0.000    0.580    0.116 optimizer.py:1675(run)
+
+
+
+##### shoulder/1z/space [tottime] evals=536 steps=2404704
+         412512 function calls (412322 primitive calls) in 0.604 seconds
+
+   Ordered by: internal time
+   List reduced from 693 to 12 due to restriction <12>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+      260    0.191    0.001    0.315    0.001 zone_physics.py:582(_batch_single_direct)
+    26208    0.079    0.000    0.079    0.000 thermal_model.py:3726(_single_zone_rates)
+    24960    0.035    0.000    0.041    0.000 thermal_model.py:3943(_batch_cop)
+      278    0.030    0.000    0.030    0.000 {built-in method time.sleep}
+     1356    0.028    0.000    0.029    0.000 batchmath.py:30(row_sums)
+    26444    0.018    0.000    0.018    0.000 {method 'reduce' of 'numpy.ufunc' objects}
+      274    0.018    0.000    0.041    0.000 optimizer.py:4003(_comfort_terms_batch)
+      258    0.011    0.000    0.014    0.000 fd_gradient.py:107(_fd_steps)
+      260    0.009    0.000    0.056    0.000 thermal_model.py:3993(_batch_unvalved_heat)
+      260    0.009    0.000    0.022    0.000 optimizer.py:4282(cost_batch)
+    25321    0.009    0.000    0.033    0.000 {method 'max' of 'numpy.ndarray' objects}
+    26694    0.008    0.000    0.008    0.000 thermal_model.py:3204(compute_solar_gain)
+
+
+
+##### flat/1z/dhw [cumulative] evals=850 steps=3811448
+         1011241 function calls (1010987 primitive calls) in 1.179 seconds
+
+   Ordered by: cumulative time
+   List reduced from 952 to 12 due to restriction <12>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        1    0.000    0.000    1.183    1.183 stress.py:1131(build_case)
+        1    0.000    0.000    1.182    1.182 optimizer.py:4773(optimize)
+        1    0.000    0.000    1.181    1.181 optimizer.py:4906(_solve)
+        1    0.000    0.000    1.181    1.181 optimizer.py:5876(_optimize_with_dhw)
+        1    0.000    0.000    1.181    1.181 optimizer.py:3849(_framed)
+        1    0.000    0.000    1.168    1.168 optimizer.py:5880(<lambda>)
+        1    0.000    0.000    1.168    1.168 optimizer.py:5882(_solve_with_dhw)
+        1    0.000    0.000    1.080    1.080 optimizer.py:2043(_lowest_arm)
+        2    0.000    0.000    1.080    0.540 optimizer.py:5933(arm_through)
+        1    0.000    0.000    1.072    1.072 work.py:129(as_arm)
+        1    0.000    0.000    1.072    1.072 optimizer.py:2051(<lambda>)
+        2    0.000    0.000    0.981    0.490 optimizer.py:5909(solve_space)
+
+
+
+##### flat/1z/dhw [tottime] evals=850 steps=3811448
+         1011241 function calls (1010987 primitive calls) in 1.179 seconds
+
+   Ordered by: internal time
+   List reduced from 952 to 12 due to restriction <12>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+      410    0.315    0.001    0.517    0.001 zone_physics.py:582(_batch_single_direct)
+    41472    0.130    0.000    0.130    0.000 thermal_model.py:3726(_single_zone_rates)
+    39360    0.057    0.000    0.066    0.000 thermal_model.py:3943(_batch_cop)
+     2158    0.045    0.000    0.048    0.000 batchmath.py:30(row_sums)
+      433    0.045    0.000    0.045    0.000 {built-in method time.sleep}
+    42017    0.031    0.000    0.031    0.000 {method 'reduce' of 'numpy.ufunc' objects}
+      437    0.029    0.000    0.068    0.000 optimizer.py:4003(_comfort_terms_batch)
+      408    0.019    0.000    0.025    0.000 fd_gradient.py:107(_fd_steps)
+   142678    0.017    0.000    0.017    0.000 {built-in method builtins.max}
+      410    0.016    0.000    0.037    0.000 optimizer.py:4282(cost_batch)
+      410    0.015    0.000    0.091    0.000 thermal_model.py:3993(_batch_unvalved_heat)
+    39881    0.014    0.000    0.054    0.000 {method 'max' of 'numpy.ndarray' objects}
+
+
+
+##### light_new/winter [cumulative] evals=1596 steps=7236680
+         1478936 function calls (1478644 primitive calls) in 2.614 seconds
+
+   Ordered by: cumulative time
+   List reduced from 963 to 12 due to restriction <12>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        1    0.000    0.000    2.623    2.623 stress.py:1131(build_case)
+        1    0.000    0.000    2.622    2.622 optimizer.py:4773(optimize)
+        1    0.000    0.000    2.621    2.621 optimizer.py:4906(_solve)
+        1    0.000    0.000    2.621    2.621 optimizer.py:5876(_optimize_with_dhw)
+        1    0.000    0.000    2.621    2.621 optimizer.py:3849(_framed)
+        1    0.000    0.000    2.604    2.604 optimizer.py:5880(<lambda>)
+        1    0.000    0.000    2.604    2.604 optimizer.py:5882(_solve_with_dhw)
+        1    0.000    0.000    2.520    2.520 optimizer.py:2043(_lowest_arm)
+        2    0.000    0.000    2.520    1.260 optimizer.py:5933(arm_through)
+        1    0.000    0.000    2.512    2.512 work.py:129(as_arm)
+        1    0.000    0.000    2.512    2.512 optimizer.py:2051(<lambda>)
+        2    0.000    0.000    2.406    1.203 optimizer.py:5909(solve_space)
+
+
+
+##### light_new/winter [tottime] evals=1596 steps=7236680
+         1478936 function calls (1478644 primitive calls) in 2.614 seconds
+
+   Ordered by: internal time
+   List reduced from 963 to 12 due to restriction <12>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+      777    0.815    0.001    1.323    0.002 zone_physics.py:582(_batch_single_direct)
+    76800    0.330    0.000    0.330    0.000 thermal_model.py:3726(_single_zone_rates)
+    74592    0.151    0.000    0.174    0.000 thermal_model.py:3943(_batch_cop)
+     3997    0.115    0.000    0.122    0.000 batchmath.py:30(row_sums)
+      800    0.077    0.000    0.077    0.000 {built-in method time.sleep}
+    78853    0.074    0.000    0.074    0.000 {method 'reduce' of 'numpy.ufunc' objects}
+      805    0.070    0.000    0.169    0.000 optimizer.py:4003(_comfort_terms_batch)
+      776    0.046    0.000    0.061    0.000 fd_gradient.py:107(_fd_steps)
+      777    0.040    0.000    0.239    0.000 thermal_model.py:3993(_batch_unvalved_heat)
+      777    0.040    0.000    0.092    0.000 optimizer.py:4282(cost_batch)
+    75480    0.033    0.000    0.127    0.000 {method 'max' of 'numpy.ndarray' objects}
+      777    0.029    0.000    1.676    0.002 thermal_model.py:4000(simulate_trajectory_batch)
+
+
+
