@@ -21,7 +21,6 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R12-CLASS-CLOSE-PRODUCT (stage carries-open, branch `fix/r12-batch-g`): `git fetch origin fix/r12-batch-g && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-CLASS-CLOSE-GOV (stage carries-open): no branch pushed yet, so nothing to fetch
 - R12-LEDGERED-SURVIVORS (stage carries-open): no branch pushed yet, so nothing to fetch
-- R12-NZONE-SOLVER (stage handoff, branch `handoff/r12-fix-nzone-solver`): `git fetch origin handoff/r12-fix-nzone-solver && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-NZONE-CYCLE-SURFACE (stage carries-open, branch `handoff/r12-fix-nzone-cycle-surface-p2`): `git fetch origin handoff/r12-fix-nzone-cycle-surface-p2 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-NZONE-CONFIG-FLOW (stage carries-open, branch `handoff/r12-fix-nzone-config-flow-r3`): `git fetch origin handoff/r12-fix-nzone-config-flow-r3 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-NZONE-CARD-DOCS (stage carries-open, branch `handoff/r12-nzone-card-docs`): `git fetch origin handoff/r12-nzone-card-docs && git worktree add --detach $SEAT/wt FETCH_HEAD`
@@ -34,8 +33,7 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R12-SEAM-solver-tank-credit (stage in-progress, branch `handoff/r12-fix-solver-tank-credit-r2`): `git fetch origin handoff/r12-fix-solver-tank-credit-r2 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-OWNER-MERGE-METHODS (stage carries-open): no branch pushed yet, so nothing to fetch
 - R12-OWNER-DISINFECTION-CYCLE (stage carries-open, branch `handoff/r12-owner-disinfection-cycle`): `git fetch origin handoff/r12-owner-disinfection-cycle && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R13-PREP-PER-ROOM-DESIGNS (stage design): no branch pushed yet, so nothing to fetch
-- R12-OWNER-COMBI-LAYERED (stage design, branch `handoff-wip/r12-design-r12-owner-combi-layered-comms`): `git fetch origin handoff-wip/r12-design-r12-owner-combi-layered-comms && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R12-OWNER-COMBI-LAYERED (stage in-progress, branch `handoff/r12-brc-engine-fixes`): `git fetch origin handoff/r12-brc-engine-fixes && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-CLOSEOUT-CLEANUP (stage carries-open): no branch pushed yet, so nothing to fetch
 - R12-OWNER-STATELESS-DOCS (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-OWNER-ROUND-PLAYBOOK (stage carries-open): no branch pushed yet, so nothing to fetch
@@ -49,15 +47,13 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R12-SIMPLIFY-P17 (stage carries-open, branch `handoff/r12-simplify-p17`): `git fetch origin handoff/r12-simplify-p17 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-ONE-ENGINE-CPU (stage carries-open): no branch pushed yet, so nothing to fetch
 - R12-SEAM-actuation-feedback-P2 (stage carries-open, branch `handoff-wip/r12-design-r12-seam-actuation-feedback-p2-comms`): `git fetch origin handoff-wip/r12-design-r12-seam-actuation-feedback-p2-comms && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R12-ONE-ENGINE-P1 (stage in-review): no branch pushed yet, so nothing to fetch
+- R12-ONE-ENGINE (stage in-progress, branch `handoff/r12-brc-engine-fixes`): `git fetch origin handoff/r12-brc-engine-fixes && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-ONE-ENGINE-P3 (stage in-progress): no branch pushed yet, so nothing to fetch
-- R12-OWNER-INSTALL-REPLAY (stage carries-open): no branch pushed yet, so nothing to fetch
-- R12-OWNER-RELEASE-SPEED (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-OWNER-BUG-CAUSE (stage carries-open, branch `handoff/r12-owner-bug-cause`): `git fetch origin handoff/r12-owner-bug-cause && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-OWNER-SETUP-TESTS (stage carries-open, branch `handoff-wip/r12-design-r12-owner-setup-tests-comms`): `git fetch origin handoff-wip/r12-design-r12-owner-setup-tests-comms && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R12-GOV-selftest-refusals (stage in-progress): no branch pushed yet, so nothing to fetch
+- R12-LATE-REPAIRS (stage in-progress, branch `handoff-wip/r12-late-repairs`): `git fetch origin handoff-wip/r12-late-repairs && git worktree add --detach $SEAT/wt FETCH_HEAD`
 
-Ready next (after-edges satisfied; nothing open constrains them): R12-GOV-selftest-refusals, R12-LEDGERED-SURVIVORS, R12-ONE-ENGINE-P3, R12-OWNER-BUG-CAUSE, R12-OWNER-INSTALL-REPLAY, R12-OWNER-RELEASE-SPEED, R12-OWNER-STATELESS-DOCS, R12-SEAM-actuation-feedback-P2, R12-SEAM-solver-tank-credit, R12-SIMPLIFY-P05, R13-PREP-PER-ROOM-DESIGNS
+Ready next (after-edges satisfied; nothing open constrains them): R12-ONE-ENGINE-P3, R12-OWNER-BUG-CAUSE, R12-OWNER-MERGE-METHODS, R12-OWNER-STATELESS-DOCS, R12-SEAM-actuation-feedback-P2, R12-SEAM-solver-tank-credit, R12-SIMPLIFY-P05
 
 ## Resume steps
 
