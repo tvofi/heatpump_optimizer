@@ -65,7 +65,7 @@ self-test cloud-relay rc=0 (269 s, logs/056.log)
 self-test obligations-ledger rc=0 (4 s, logs/057.log)
 self-test post-merge-record-line rc=0 (0 s, logs/058.log)
 self-test post-merge-bookkeeping rc=0 (6 s, logs/059.log)
-self-test roster-queue-runner: NOT RUN
+self-test roster-queue-runner rc=0 (3 s, logs/060.log)
 self-test topic-grammar: NOT RUN
 self-test mutant-driver: NOT RUN
 self-test handover-prompt: NOT RUN
