@@ -94,4 +94,4 @@ GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features.py rc=1 (1020 s, l
     | TypeError: ThermalModel.simulate_dhw_only() got an unexpected keyword argument 'exo_kw'
 NOTE the plan names no closures, no coverage, no stress, no mutation: ask another record or GitHub for these
 REASON: GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features.py rc=1: FAIL #779: first-order identify still admits 1 of the 64 two-state cells  [2/64 completed — the identified UA stays a room-only lumped figure]
-VERDICT: INCOMPLETE
+VERDICT: FAIL
