@@ -511,7 +511,7 @@ def _row_unit(meta: Mapping[str, tuple[int, Any]], sid: str) -> str | None:
 
 
 _LTS_BOUNDS: Final = {"°C": c.OUTDOOR_AIR_RANGE_C, "kWh": (0.0, 100.0), "kW": (0.0, 100.0)}
-_MAX_LTS_PRICE: Final = 1000.0
+_MAX_LTS_PRICE: Final = 100000.0
 
 
 def _extract_series(

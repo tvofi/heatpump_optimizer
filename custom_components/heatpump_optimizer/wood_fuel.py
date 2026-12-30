@@ -401,7 +401,7 @@ def wood_slots_to_kw(
         rate = liters_to_kwh(liters, wood_type, packing, efficiency) / hours
         for i, ts in enumerate(timestamps):
             ts_u = utc_instant(ts)
-            overlap = (min(ts_u + step, end_u) - max(ts_u, start_u)).total_seconds()
+            overlap = utc_elapsed_seconds(min(ts_u + step, end_u), max(ts_u, start_u))
             out[i] += rate * max(0.0, overlap) / step_s
     return out
 
