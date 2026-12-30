@@ -1,6 +1,51 @@
 {
-  "state": "claimed",
+  "state": "done",
+  "head": "2508095016c63c1832aa71708c5a06ed6a00087d",
+  "base": "f24cf262ab6f829b5e3bc269699020f3df1e315d",
+  "pushed_refs": [
+    "refs/heads/handoff-wip/r12-cloud-brc-small-rad"
+  ],
+  "checks": [
+    {
+      "cmd": "OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONPATH=tests/hastub python3 tests/features_dhw.py",
+      "rc": 0,
+      "last_line": "ALL 207 FEATURE CHECKS (DHW SEAM) PASSED"
+    },
+    {
+      "cmd": "python3 tests/comment_ratchet.py",
+      "rc": 0,
+      "last_line": "comment_ratchet: OK"
+    },
+    {
+      "cmd": "python3 tests/closure.py canonical",
+      "rc": 0,
+      "last_line": "closure: tests/closures.json is in the layout"
+    },
+    {
+      "cmd": "python3 tests/closure.py no-copies",
+      "rc": 0,
+      "last_line": "closure: no test file defines a symbol production also defines"
+    }
+  ],
+  "not_run": [
+    "tests/run.sh",
+    "tests/replay.py",
+    "tests/stress.py",
+    "tests/prepr.sh",
+    "tests/structure.py",
+    "tests/entities.py",
+    "tests/features.py",
+    "tests/features_model.py",
+    "tests/features_surface.py",
+    "tests/features_actuation.py",
+    "tests/features_inputs.py",
+    "tests/features_plan.py",
+    "tests/features_cycle.py",
+    "tests/guard_pins.py",
+    "tools/audit/archscore/*",
+    "tools/audit/mutant_run.py"
+  ],
+  "note": "Restored main's removed check 'small radiators that need 47.8 C water keep the rooms as warm under a hot-water limit' (origin/main:tests/features_dhw.py:783, dropped in 7b86f1bdf1) with measured layered-store values (room shortfall 0.653/0.654/0.674 K*h/day vs separate-tank null control 0.654/0.659/0.664 within 0.1 K*h/day; space layer 45.91/45.85/45.67 C <= max(limit, need)+0.05; DHW layer 41.76/45.0/50.0 C). All 4 checks rc=0; pushed to refs/heads/handoff-wip/r12-cloud-brc-small-rad.",
   "worker": "cloud-1",
-  "updated_at": "2026-12-30T17:36:06Z",
-  "note": "claimed by cloud-1"
+  "updated_at": "2026-12-30T18:11:27Z"
 }
