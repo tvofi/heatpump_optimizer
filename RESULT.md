@@ -60,7 +60,7 @@ self-test governance-cost rc=0 (6 s, logs/051.log)
 self-test body-patch rc=0 (62 s, logs/052.log)
 self-test regret-oracle rc=0 (86 s, logs/053.log)
 self-test self-tests-outside-seat rc=0 (936 s, logs/054.log)
-self-test cloud-dispatcher: NOT RUN
+self-test cloud-dispatcher rc=0 (26 s, logs/055.log)
 self-test cloud-relay: NOT RUN
 self-test obligations-ledger: NOT RUN
 self-test post-merge-record-line: NOT RUN
