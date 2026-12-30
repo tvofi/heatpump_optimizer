@@ -1,120 +1,123 @@
-round 10: 110 points with a full 72 h behind them, of 122
-round 11: 107 points with a full 72 h behind them, of 119
+Rounds 10 and 11, every 6 h with a full 72 h behind the point. Two rounds are two, whatever the number of points.
+Round 10 to round 11 (fwd) is the only test forward in time. 1.65 was chosen with both rounds in view: in sample.
 
-A. Every point a rule can answer, no refusals. Span factor from the OTHER round, two rounds in all.
-| rule | round | part | points | dated | typical miss h | signed miss h | held x1 | factor | held |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| base | 10 | middle | 90 | 90 | 312 | -312 | 0.00 | 6.19 | 0.91 |
-| base | 10 | last 5 d | 20 | 20 | 27 | -27 | 0.20 | 6.19 | 0.95 |
-| base | 11 | middle | 87 | 87 | 283 | -283 | 0.00 | 5.31 | 0.61 |
-| base | 11 | last 5 d | 20 | 20 | 22 | -22 | 0.20 | 5.31 | 1.00 |
-| part 1 | 10 | middle | 90 | 90 | 248 | -248 | 0.12 | 3.03 | 0.82 |
-| part 1 | 10 | last 5 d | 20 | 20 | 51 | 51 | 0.80 | 3.03 | 1.00 |
-| part 1 | 11 | middle | 87 | 87 | 184 | -184 | 0.00 | 2.96 | 0.74 |
-| part 1 | 11 | last 5 d | 20 | 20 | 19 | 19 | 0.85 | 2.96 | 1.00 |
-| part 2 | 10 | middle | 90 | 49 | 126 | -27 | 0.45 | 1.64 | 0.76 |
-| part 2 | 10 | last 5 d | 20 | 13 | 166 | 166 | 1.00 | 1.64 | 1.00 |
-| part 2 | 11 | middle | 87 | 59 | 109 | -22 | 0.42 | 1.62 | 0.73 |
-| part 2 | 11 | last 5 d | 20 | 20 | 26 | 26 | 1.00 | 1.62 | 1.00 |
-| later of both | 10 | middle | 90 | 49 | 126 | -27 | 0.45 | 1.64 | 0.76 |
-| later of both | 10 | last 5 d | 20 | 13 | 166 | 166 | 1.00 | 1.64 | 1.00 |
-| later of both | 11 | middle | 87 | 59 | 109 | -22 | 0.42 | 1.62 | 0.73 |
-| later of both | 11 | last 5 d | 20 | 20 | 37 | 37 | 1.00 | 1.62 | 1.00 |
+A. The rule as designed, and one change at a time (reading: as the rosters were written).
+| rule | round | part | points | dated | typical miss of D1, h | D2 held, 1.65 (in sample) | D2 held, other round's factor | factor, direction | range held, 1.65 | range held, other factor | range width, days |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| as designed | 10 | middle | 90 | 15 | 106 | 0.93 | 0.93 | 1.62 back | 0.93 | 0.93 | 22 |
+| as designed | 10 | last 5 d | 20 | 3 | 940 | 1.00 | 1.00 | 1.62 back | 1.00 | 1.00 | 68 |
+| as designed | 11 | middle | 87 | 52 | 119 | 0.75 | 0.56 | 1.20 fwd | 0.75 | 0.56 | 12 |
+| as designed | 11 | last 5 d | 20 | 17 | 21 | 1.00 | 1.00 | 1.20 fwd | 0.88 | 0.88 | 5.28 |
+| moves counted in the rate | 10 | middle | 90 | 15 | 121 | 0.80 | 0.80 | 1.62 back | 0.80 | 0.80 | 22 |
+| moves counted in the rate | 10 | last 5 d | 20 | 3 | 738 | 1.00 | 1.00 | 1.62 back | 1.00 | 1.00 | 54 |
+| moves counted in the rate | 11 | middle | 87 | 52 | 119 | 0.75 | 0.63 | 1.37 fwd | 0.75 | 0.63 | 12 |
+| moves counted in the rate | 11 | last 5 d | 20 | 17 | 21 | 1.00 | 1.00 | 1.37 fwd | 0.88 | 0.88 | 5.28 |
+| no chain | 10 | middle | 90 | 15 | 106 | 0.93 | 1.00 | 2.24 back | 0.93 | 1.00 | 22 |
+| no chain | 10 | last 5 d | 20 | 3 | 940 | 1.00 | 1.00 | 2.24 back | 1.00 | 1.00 | 68 |
+| no chain | 11 | middle | 87 | 52 | 135 | 0.58 | 0.48 | 1.20 fwd | 0.58 | 0.48 | 11 |
+| no chain | 11 | last 5 d | 20 | 17 | 18 | 1.00 | 1.00 | 1.20 fwd | 0.88 | 0.88 | 4.73 |
+| no repair rate | 10 | middle | 90 | 15 | 106 | 0.93 | 1.00 | 1.75 back | 0.93 | 1.00 | 22 |
+| no repair rate | 10 | last 5 d | 20 | 3 | 940 | 1.00 | 1.00 | 1.75 back | 1.00 | 1.00 | 68 |
+| no repair rate | 11 | middle | 87 | 52 | 126 | 0.69 | 0.54 | 1.20 fwd | 0.69 | 0.54 | 12 |
+| no repair rate | 11 | last 5 d | 20 | 17 | 19 | 1.00 | 1.00 | 1.20 fwd | 0.88 | 0.88 | 5.28 |
+| no 3 h | 10 | middle | 90 | 15 | 104 | 0.93 | 0.93 | 1.66 back | 0.93 | 0.93 | 22 |
+| no 3 h | 10 | last 5 d | 20 | 3 | 937 | 1.00 | 1.00 | 1.66 back | 1.00 | 1.00 | 67 |
+| no 3 h | 11 | middle | 87 | 52 | 119 | 0.69 | 0.54 | 1.21 fwd | 0.69 | 0.54 | 12 |
+| no 3 h | 11 | last 5 d | 20 | 17 | 18 | 1.00 | 1.00 | 1.21 fwd | 0.88 | 0.88 | 5.07 |
+| simple rule | 10 | middle | 90 | 15 | 282 | 0.00 | 1.00 | 5.95 back | 0.00 | 1.00 | 2.70 |
+| simple rule | 10 | last 5 d | 20 | 3 | 37 | 0.33 | 1.00 | 5.95 back | 0.33 | 1.00 | 1.19 |
+| simple rule | 11 | middle | 87 | 52 | 322 | 0.00 | 0.44 | 4.36 fwd | 0.00 | 0.44 | 1.77 |
+| simple rule | 11 | last 5 d | 20 | 17 | 26 | 0.29 | 1.00 | 4.36 fwd | 0.18 | 0.88 | 1.08 |
 
-B. Null controls that read no roster (from the other round only).
-| rule | round | part | dated | typical miss h | signed miss h | held |
-| --- | --- | --- | --- | --- | --- | --- |
-| as long as the other round | 10 | middle | 90 | 141 | 141 | 1.00 |
-| as long as the other round | 10 | last 5 d | 20 | 141 | 141 | 1.00 |
-| always the other round's median left | 10 | middle | 90 | 135 | -71 | 0.72 |
-| always the other round's median left | 10 | last 5 d | 20 | 259 | 259 | 1.00 |
-| as long as the other round | 11 | middle | 87 | 141 | -141 | 0.00 |
-| as long as the other round | 11 | last 5 d | 20 | 57 | -57 | 0.00 |
-| always the other round's median left | 11 | middle | 87 | 131 | -49 | 0.78 |
-| always the other round's median left | 11 | last 5 d | 20 | 272 | 272 | 1.00 |
+B. The carry refusal: which unmarked carries on closed batches refuse.
+| rule | round | part | points | dated | typical miss of D1, h | D2 held, 1.65 (in sample) | D2 held, other round's factor | factor, direction | range held, 1.65 | range held, other factor | range width, days |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| any (version 1) | 10 | middle | 90 | 15 | 106 | 0.93 | 0.93 | 1.41 back | 0.93 | 0.93 | 22 |
+| any (version 1) | 10 | last 5 d | 20 | 0 | - | - | - | 1.41 back | - | - | - |
+| any (version 1) | 11 | middle | 87 | 27 | 65 | 0.89 | 0.52 | 1.20 fwd | 0.89 | 0.52 | 9.54 |
+| any (version 1) | 11 | last 5 d | 20 | 17 | 21 | 1.00 | 1.00 | 1.20 fwd | 0.88 | 0.88 | 5.28 |
+| not there at the round's first point | 10 | middle | 90 | 15 | 106 | 0.93 | 0.93 | 1.62 back | 0.93 | 0.93 | 22 |
+| not there at the round's first point | 10 | last 5 d | 20 | 0 | - | - | - | 1.62 back | - | - | - |
+| not there at the round's first point | 11 | middle | 87 | 52 | 119 | 0.75 | 0.56 | 1.20 fwd | 0.75 | 0.56 | 12 |
+| not there at the round's first point | 11 | last 5 d | 20 | 17 | 21 | 1.00 | 1.00 | 1.20 fwd | 0.88 | 0.88 | 5.28 |
+| not there 72 h ago | 10 | middle | 90 | 15 | 106 | 0.93 | 0.93 | 1.62 back | 0.93 | 0.93 | 22 |
+| not there 72 h ago | 10 | last 5 d | 20 | 3 | 940 | 1.00 | 1.00 | 1.62 back | 1.00 | 1.00 | 68 |
+| not there 72 h ago | 11 | middle | 87 | 52 | 119 | 0.75 | 0.56 | 1.20 fwd | 0.75 | 0.56 | 12 |
+| not there 72 h ago | 11 | last 5 d | 20 | 17 | 21 | 1.00 | 1.00 | 1.20 fwd | 0.88 | 0.88 | 5.28 |
+| not there 24 h ago | 10 | middle | 90 | 21 | 142 | 0.95 | 0.95 | 1.62 back | 0.95 | 0.95 | 31 |
+| not there 24 h ago | 10 | last 5 d | 20 | 9 | 132 | 1.00 | 1.00 | 1.62 back | 0.78 | 0.78 | 11 |
+| not there 24 h ago | 11 | middle | 87 | 52 | 119 | 0.75 | 0.46 | 1.08 fwd | 0.75 | 0.46 | 12 |
+| not there 24 h ago | 11 | last 5 d | 20 | 17 | 21 | 1.00 | 1.00 | 1.08 fwd | 0.88 | 0.88 | 5.28 |
+| not there 72 h ago, text naming the next round let through | 10 | middle | 90 | 15 | 106 | 0.93 | 0.93 | 1.62 back | 0.93 | 0.93 | 22 |
+| not there 72 h ago, text naming the next round let through | 10 | last 5 d | 20 | 3 | 940 | 1.00 | 1.00 | 1.62 back | 1.00 | 1.00 | 68 |
+| not there 72 h ago, text naming the next round let through | 11 | middle | 87 | 52 | 119 | 0.75 | 0.56 | 1.20 fwd | 0.75 | 0.56 | 12 |
+| not there 72 h ago, text naming the next round let through | 11 | last 5 d | 20 | 17 | 21 | 1.00 | 1.00 | 1.20 fwd | 0.88 | 0.88 | 5.28 |
+| never | 10 | middle | 90 | 49 | 215 | 0.80 | 0.78 | 1.62 back | 0.80 | 0.78 | 27 |
+| never | 10 | last 5 d | 20 | 12 | 260 | 1.00 | 1.00 | 1.62 back | 0.75 | 0.75 | 21 |
+| never | 11 | middle | 87 | 52 | 119 | 0.75 | 0.65 | 1.41 fwd | 0.75 | 0.65 | 12 |
+| never | 11 | last 5 d | 20 | 17 | 21 | 1.00 | 1.00 | 1.41 fwd | 0.88 | 0.88 | 5.28 |
 
-C. The refusals, each alone, and what is left (rule: later of both).
-| round | part | points | carry | inflow | few | stale | passed twice | any | dated |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 10 | middle | 90 | 72 | 40 | 0 | 4 | 0 | 75 | 15 |
-| 10 | last 5 d | 20 | 20 | 4 | 0 | 1 | 0 | 20 | 0 |
-| 11 | middle | 87 | 36 | 25 | 0 | 12 | 0 | 57 | 30 |
-| 11 | last 5 d | 20 | 0 | 0 | 0 | 3 | 0 | 3 | 17 |
+C. Points refused, each reason alone.
+| round | part | points | carry: any (version 1) | carry: not there at the round's first point | carry: not there 72 h ago | carry: not there 24 h ago | carry: not there 72 h ago, text naming the next round let through | inflow | of these a tie | stale | any (designed) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 10 | middle | 90 | 72 | 72 | 72 | 55 | 72 | 41 | 1 | 4 | 75 |
+| 10 | last 5 d | 20 | 20 | 20 | 15 | 4 | 15 | 7 | 2 | 1 | 17 |
+| 11 | middle | 87 | 36 | 0 | 0 | 0 | 0 | 29 | 2 | 12 | 35 |
+| 11 | last 5 d | 20 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 3 | 3 |
 
-D. With the refusals. Factor from the other round's points that were not refused, then from this round (own).
-| rule | round | part | dated | typical miss h | signed miss h | factor | held | own factor | held own |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| base | 10 | middle | 8 | 282 | -282 | 5.72 | 1.00 | 5.44 | 0.88 |
-| base | 10 | last 5 d | 0 | - | - | 5.72 | - | 5.44 | - |
-| base | 11 | middle | 26 | 190 | -190 | 5.44 | 0.69 | 5.72 | 0.73 |
-| base | 11 | last 5 d | 9 | 21 | -21 | 5.44 | 1.00 | 5.72 | 1.00 |
-| part 1 | 10 | middle | 15 | 247 | -247 | 2.25 | 0.13 | 2.89 | 0.80 |
-| part 1 | 10 | last 5 d | 0 | - | - | 2.25 | - | 2.89 | - |
-| part 1 | 11 | middle | 30 | 115 | -115 | 2.89 | 0.87 | 2.25 | 0.70 |
-| part 1 | 11 | last 5 d | 17 | 16 | 8.60 | 2.89 | 1.00 | 2.25 | 1.00 |
-| part 2 | 10 | middle | 15 | 121 | -27 | 1.37 | 0.73 | 1.37 | 0.80 |
-| part 2 | 10 | last 5 d | 0 | - | - | 1.37 | - | 1.37 | - |
-| part 2 | 11 | middle | 28 | 66 | -25 | 1.37 | 0.71 | 1.37 | 0.68 |
-| part 2 | 11 | last 5 d | 17 | 22 | 22 | 1.37 | 1.00 | 1.37 | 1.00 |
-| later of both | 10 | middle | 15 | 121 | -27 | 1.37 | 0.73 | 1.37 | 0.80 |
-| later of both | 10 | last 5 d | 0 | - | - | 1.37 | - | 1.37 | - |
-| later of both | 11 | middle | 28 | 66 | -25 | 1.37 | 0.71 | 1.37 | 0.68 |
-| later of both | 11 | last 5 d | 17 | 30 | 30 | 1.37 | 1.00 | 1.37 | 1.00 |
+D. How a merged batch that owes an unmarked carry is read. written: `done` is closed. derived: open (round 13, after the derived-done group). merged: closed.
+| rule | round | part | points | dated | typical miss of D1, h | D2 held, 1.65 (in sample) | D2 held, other round's factor | factor, direction | range held, 1.65 | range held, other factor | range width, days |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| written | 10 | middle | 90 | 15 | 106 | 0.93 | 0.93 | 1.62 back | 0.93 | 0.93 | 22 |
+| written | 10 | last 5 d | 20 | 3 | 940 | 1.00 | 1.00 | 1.62 back | 1.00 | 1.00 | 68 |
+| written | 11 | middle | 87 | 52 | 119 | 0.75 | 0.56 | 1.20 fwd | 0.75 | 0.56 | 12 |
+| written | 11 | last 5 d | 20 | 17 | 21 | 1.00 | 1.00 | 1.20 fwd | 0.88 | 0.88 | 5.28 |
+| derived | 10 | middle | 90 | 26 | 358 | 0.42 | 0.42 | 1.62 back | 0.42 | 0.42 | 3.62 |
+| derived | 10 | last 5 d | 20 | 3 | 940 | 1.00 | 1.00 | 1.62 back | 1.00 | 1.00 | 68 |
+| derived | 11 | middle | 87 | 52 | 119 | 0.75 | 1.00 | 6.93 fwd | 0.75 | 1.00 | 12 |
+| derived | 11 | last 5 d | 20 | 17 | 21 | 1.00 | 1.00 | 6.93 fwd | 0.88 | 0.88 | 5.28 |
+| merged | 10 | middle | 90 | 0 | - | - | - | 1.39 back | - | - | - |
+| merged | 10 | last 5 d | 20 | 0 | - | - | - | 1.39 back | - | - | - |
+| merged | 11 | middle | 87 | 11 | 60 | 1.00 | - | - | 1.00 | - | 9.40 |
+| merged | 11 | last 5 d | 20 | 3 | 21 | 1.00 | - | - | 1.00 | - | 6.80 |
 
-E. How often the two parts differ by more than a third, both answering.
-round 10: 56 of 62; chain longer than the queue in 6
-round 11: 49 of 79; chain longer than the queue in 23
-
-F. The same points for every rule (part 2 answers). D2 beyond D1 = what the span costs, in hours.
-| rule | round | part | points | typical miss h | held | D2 beyond D1 h |
-| --- | --- | --- | --- | --- | --- | --- |
-| base | 10 | middle | 49 | 320 | 0.88 | 437 |
-| base | 10 | last 5 d | 13 | 34 | 0.92 | 167 |
-| base | 11 | middle | 59 | 321 | 0.69 | 264 |
-| base | 11 | last 5 d | 20 | 22 | 1.00 | 174 |
-| part 1 | 10 | middle | 49 | 260 | 0.67 | 300 |
-| part 1 | 10 | last 5 d | 13 | 41 | 1.00 | 214 |
-| part 1 | 11 | middle | 59 | 251 | 0.76 | 274 |
-| part 1 | 11 | last 5 d | 20 | 19 | 1.00 | 184 |
-| part 2 | 10 | middle | 49 | 126 | 0.76 | 221 |
-| part 2 | 10 | last 5 d | 13 | 166 | 1.00 | 125 |
-| part 2 | 11 | middle | 59 | 109 | 0.73 | 133 |
-| part 2 | 11 | last 5 d | 20 | 26 | 1.00 | 52 |
-| later of both | 10 | middle | 49 | 126 | 0.76 | 221 |
-| later of both | 10 | last 5 d | 13 | 166 | 1.00 | 125 |
-| later of both | 11 | middle | 59 | 109 | 0.73 | 133 |
-| later of both | 11 | last 5 d | 20 | 37 | 1.00 | 52 |
-| part 2, no chain | 10 | middle | 49 | 126 | 0.90 | 423 |
-| part 2, no chain | 10 | last 5 d | 13 | 166 | 1.00 | 239 |
-| part 2, no chain | 11 | middle | 59 | 137 | 0.59 | 118 |
-| part 2, no chain | 11 | last 5 d | 20 | 20 | 1.00 | 52 |
-| part 2, no closing work | 10 | middle | 49 | 123 | 0.78 | 229 |
-| part 2, no closing work | 10 | last 5 d | 13 | 154 | 1.00 | 128 |
-| part 2, no closing work | 11 | middle | 59 | 114 | 0.69 | 133 |
-| part 2, no closing work | 11 | last 5 d | 20 | 23 | 1.00 | 52 |
-| part 2, no repair rate | 10 | middle | 49 | 126 | 0.80 | 253 |
-| part 2, no repair rate | 10 | last 5 d | 13 | 166 | 1.00 | 143 |
-| part 2, no repair rate | 11 | middle | 59 | 120 | 0.69 | 122 |
-| part 2, no repair rate | 11 | last 5 d | 20 | 24 | 1.00 | 52 |
-| other round's median left | 10 | middle | 49 | 176 | 0.82 | 294 |
-| other round's median left | 10 | last 5 d | 13 | 166 | 1.00 | 294 |
-| other round's median left | 11 | middle | 59 | 163 | 0.61 | 111 |
-| other round's median left | 11 | last 5 d | 20 | 314 | 1.00 | 111 |
-
-G. Does a refusal mark the worse points? Typical miss h of part 2 where it answers, refused against not.
-| round | reason | refused: points | refused: miss h | not refused: points | not refused: miss h |
+E. Can anything in the roster tell the end? A marker would need the last five days on one side and the middle on the other.
+| fact | round 10 middle, lowest | round 10 last 5 d, highest | round 11 middle, lowest | round 11 last 5 d, highest | middle points at or under the last days' highest, r10, r11 |
 | --- | --- | --- | --- | --- | --- |
-| 10 | carry | 47 | 166 | 15 | 121 |
-| 10 | stale | 1 | 2.78 | 61 | 127 |
-| 11 | carry | 27 | 338 | 52 | 46 |
-| 11 | stale | 9 | 55 | 70 | 71 |
+| open batches | 39 | 62 | 14 | 16 | 56 of 90, 2 of 87 |
+| batches not started | 6.00 | 28 | 5.00 | 10 | 26 of 90, 13 of 87 |
+| longest chain | 3.00 | 5.00 | 3.00 | 5.00 | 57 of 90, 84 of 87 |
+| batches that came in, 72 h | 10 | 89 | 2.00 | 13 | 90 of 90, 17 of 87 |
+| simple rule's hours | 40 | 53 | 22 | 61 | 1 of 90, 35 of 87 |
+closeout batch started, round 10: 35 of 90 middle points, 20 of 20 in the last five days
+closeout batch started, round 11: 15 of 87 middle points, 15 of 20 in the last five days
 
-H. The rule as designed: later of both, every refusal, 80 % date at 1.65 x (SEEN: in sample). The share needed is 0.7.
-| round | part | points | no date | dated | typical miss h | signed miss h | 80 % date held | D2 beyond D1 h |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 10 | middle | 90 | 75 | 15 | 121 | -27 | 0.80 | 254 |
-| 10 | last 5 d | 20 | 20 | 0 | - | - | - | - |
-| 10 | all | 110 | 95 | 15 | 121 | -27 | 0.80 | 254 |
-| 11 | middle | 87 | 59 | 28 | 66 | -25 | 0.89 | 113 |
-| 11 | last 5 d | 20 | 3 | 17 | 30 | 30 | 1.00 | 60 |
-| 11 | all | 107 | 62 | 45 | 42 | 12 | 0.93 | 91 |
+F. Null control: a date that reads no roster, the other round's median hours left, on the same dated points.
+| round | part | dated | miss of the null, h | miss of D1, h |
+| --- | --- | --- | --- | --- |
+| 10 | middle | 15 | 140 | 106 |
+| 10 | last 5 d | 3 | 160 | 940 |
+| 11 | middle | 52 | 168 | 119 |
+| 11 | last 5 d | 17 | 308 | 21 |
+round 10's dated points lie on: 26 Oct, 28 Oct, 29 Oct, 30 Oct, 31 Oct, 4 Nov, 11 Nov, 12 Nov
+range never upside down: True
+
+G. closure_slip on each end of the range (days later per day; ceiling 0.2).
+| round | on D1 | on D2 | on E | days with a date | days |
+| --- | --- | --- | --- | --- | --- |
+| 10 | 13 | 21 | 0.88 | 9 | 28 |
+| 11 | 4.08 | 6.52 | 0.81 | 23 | 27 |
+
+H. Round 12, still open: what the text says. The rosters are read as written.
+- 28 December 06:00 UTC: No date: at least as much work came in as was finished over 72 hours; the roster is older than 6 hours. Next attempt 28 December 12:00 UTC. 73 batches open.
+- 28 December 12:00 UTC: No date: at least as much work came in as was finished over 72 hours. Next attempt 28 December 18:00 UTC. 69 batches open.
+- 28 December 18:00 UTC: No date: at least as much work came in as was finished over 72 hours. Next attempt 29 December 00:00 UTC. 69 batches open.
+- 29 December 00:00 UTC: Closes between 4 January and 23 January. 67 batches open.
+- 29 December 06:00 UTC: Closes between 8 January and 6 February. 65 batches open.
+- 29 December 12:00 UTC: Closes between 12 January and 12 February. 65 batches open.
+- 29 December 18:00 UTC: Closes between 20 January and 8 February. 65 batches open.
+- 30 December 00:00 UTC: No date: 148 unmarked carries less than 72 hours old on 29 closed batches (R12-LEDGERED-SURVIVORS, R12-MOVE-M4-OPTIONS-SCHEMA, R12-MOVE-M6-SOLVE-FRAME, R12-MOVE-M7-STORE-SCHEMA, R12-MOVE-M8-LEARNER-STATE, R12-NZONE-CONFIG-FLOW, R12-ONE-ENGINE-CPU, R12-ONE-ENGINE-P2, R12-OWNER-ASSISTANT-GUIDE, R12-OWNER-CARD-MODULES, R12-OWNER-CIRCULATION-PLANNING, R12-OWNER-COMBI-LAYERED-P0, R12-OWNER-DISINFECTION-CYCLE, R12-OWNER-EMITTER-CONDUCTANCE, R12-OWNER-EMITTER-P2, R12-OWNER-EMITTER-P3, R12-OWNER-LEARNED-EDITS, R12-OWNER-NIGHT-MINIMUM, R12-SEAM-actuation-feedback-P2, R12-SEAM-solver-objective, R12-SIMPLIFY-P05, R12-SIMPLIFY-P11, R12-SIMPLIFY-P16, R12-SIMPLIFY-P17, R12-TEXT-comments-production, R12-TEXT-docs-mechanics, R12-TEXT-docs-setup, R12-TEXT-product-strings, R12-TEXT-verify-strings). Next attempt 30 December 06:00 UTC. 29 batches open.
+- 30 December 06:00 UTC: No date: 153 unmarked carries less than 72 hours old on 30 closed batches (R12-LEDGERED-SURVIVORS, R12-MOVE-M4-OPTIONS-SCHEMA, R12-MOVE-M6-SOLVE-FRAME, R12-MOVE-M7-STORE-SCHEMA, R12-MOVE-M8-LEARNER-STATE, R12-NZONE-CONFIG-FLOW, R12-ONE-ENGINE-CPU, R12-ONE-ENGINE-P2, R12-OWNER-ASSISTANT-GUIDE, R12-OWNER-CARD-MODULES, R12-OWNER-CIRCULATION-PLANNING, R12-OWNER-COMBI-LAYERED-P0, R12-OWNER-DISINFECTION-CYCLE, R12-OWNER-EMITTER-CONDUCTANCE, R12-OWNER-EMITTER-P2, R12-OWNER-EMITTER-P3, R12-OWNER-LEARNED-EDITS, R12-OWNER-NIGHT-MINIMUM, R12-OWNER-SLOW-DEVICE-FALLBACK, R12-SEAM-actuation-feedback-P2, R12-SEAM-solver-objective, R12-SIMPLIFY-P05, R12-SIMPLIFY-P11, R12-SIMPLIFY-P16, R12-SIMPLIFY-P17, R12-TEXT-comments-production, R12-TEXT-docs-mechanics, R12-TEXT-docs-setup, R12-TEXT-product-strings, R12-TEXT-verify-strings). Next attempt 30 December 12:00 UTC. 28 batches open.
+- 30 December 12:00 UTC: No date: 51 unmarked carries less than 72 hours old on 17 closed batches (R12-MOVE-M4-OPTIONS-SCHEMA, R12-MOVE-M6-SOLVE-FRAME, R12-MOVE-M7-STORE-SCHEMA, R12-MOVE-M8-LEARNER-STATE, R12-ONE-ENGINE-P2, R12-OWNER-CARD-MODULES, R12-OWNER-CIRCULATION-PLANNING, R12-OWNER-COMBI-LAYERED-P0, R12-OWNER-EMITTER-CONDUCTANCE, R12-OWNER-EMITTER-P2, R12-OWNER-EMITTER-P3, R12-OWNER-LEARNED-EDITS, R12-OWNER-NIGHT-MINIMUM, R12-OWNER-SLOW-DEVICE-FALLBACK, R12-SIMPLIFY-P16, R12-TEXT-docs-mechanics, R12-TEXT-docs-setup). Next attempt 30 December 18:00 UTC. 21 batches open.
+- 30 December 18:00 UTC: No date: 51 unmarked carries less than 72 hours old on 17 closed batches (R12-MOVE-M4-OPTIONS-SCHEMA, R12-MOVE-M6-SOLVE-FRAME, R12-MOVE-M7-STORE-SCHEMA, R12-MOVE-M8-LEARNER-STATE, R12-ONE-ENGINE-P2, R12-OWNER-CARD-MODULES, R12-OWNER-CIRCULATION-PLANNING, R12-OWNER-COMBI-LAYERED-P0, R12-OWNER-EMITTER-CONDUCTANCE, R12-OWNER-EMITTER-P2, R12-OWNER-EMITTER-P3, R12-OWNER-LEARNED-EDITS, R12-OWNER-NIGHT-MINIMUM, R12-OWNER-SLOW-DEVICE-FALLBACK, R12-SIMPLIFY-P16, R12-TEXT-docs-mechanics, R12-TEXT-docs-setup). Next attempt 31 December 00:00 UTC. 14 batches open.
+- 31 December 00:00 UTC: No date: 51 unmarked carries less than 72 hours old on 17 closed batches (R12-MOVE-M4-OPTIONS-SCHEMA, R12-MOVE-M6-SOLVE-FRAME, R12-MOVE-M7-STORE-SCHEMA, R12-MOVE-M8-LEARNER-STATE, R12-ONE-ENGINE-P2, R12-OWNER-CARD-MODULES, R12-OWNER-CIRCULATION-PLANNING, R12-OWNER-COMBI-LAYERED-P0, R12-OWNER-EMITTER-CONDUCTANCE, R12-OWNER-EMITTER-P2, R12-OWNER-EMITTER-P3, R12-OWNER-LEARNED-EDITS, R12-OWNER-NIGHT-MINIMUM, R12-OWNER-SLOW-DEVICE-FALLBACK, R12-SIMPLIFY-P16, R12-TEXT-docs-mechanics, R12-TEXT-docs-setup). Next attempt 31 December 06:00 UTC. 14 batches open.

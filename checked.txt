@@ -1,0 +1,4 @@
+| round | days | open batches with a file list, median | main changed one of their files in 24 h, median share | in 72 h, median share | days on which every batch was free of a change for 24 h |
+|---|---|---|---|---|---|
+| 11 | 31 | 33 | 0.86 | 0.95 | 2 |
+| 12 | 9 | 65 | 0.83 | 0.93 | 0 |

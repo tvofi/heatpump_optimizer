@@ -1,95 +1,125 @@
-# R13-PLAN-one-date: one closing date from one tool
+# R13-PLAN-one-date, version 2: one closing range from one tool
 
-Read at `origin/main` dfbf802919299ce411797f86236c64797bddbb83. Predecessor: the derived-done group (`handoff-wip/r13-derived-done` fef53619c5), which moves
-`tools/audit/seat/roster_lib.py` and `tools/audit/seat/roster_edit.py`; this group starts after it merges. No finder harness: the
-report is the owner's brief, the harness is `one_date.py` beside this note. Nothing merges before v12.0.0 is tagged.
+Read at `origin/main` dfbf802919299ce411797f86236c64797bddbb83. Version 1: ed4b7e498a. Its review: e5ee314163a4 (`revise`). Predecessor: the derived-done
+group (`handoff-wip/r13-derived-done` fef53619c5), which moves `tools/audit/seat/roster_lib.py` and `tools/audit/seat/roster_edit.py`; this group starts after it
+merges. No finder harness: the harness is `one_date.py` beside this note. Nothing merges before v12.0.0 is tagged.
 
-**Owning seam.** `tools/plan/replan.py`. It alone computes the date. `tools/audit/seat/plan_page.py` and `tools/release/stamp.py`
-call it and hold no arithmetic. Today the page shows `summary.closure`, a schedule end with no span, and the stamp tool reads no plan.
+**Owning seam.** `tools/plan/replan.py`. It alone computes the range. `tools/audit/seat/plan_page.py` and `tools/release/stamp.py` call it and hold no arithmetic.
 
-## The shape
+## The rule
 
-New in `tools/plan/replan.py`:
+Two roster states are read: now, and 72 h ago. How often the roster was written in between changes nothing.
 
-- `closing_facts(repo, ref, at) -> dict`: the roster at `at` and over the 72 h before it, from the roster ref's git history; the merges on main
-  with first commit and merge time, from git; main's run results from `tools/plan/durations.json` (new key `main_ok_72h`, written by
-  `--measure-ci`). No network, as now.
-- `closing(facts) -> {date: (D1, D2) | None, why, next_attempt, parts, earliest, rule}`. D1 never exists outside the pair.
-- `closing_text(now, yesterday) -> str`: the only formatter. "most likely D1, 80 % by D2, N days later than yesterday because <cause>".
-  A day name only; a clock time only inside the next 24 h.
-- `plan["closing"]`, and `--closing-date` to print it. Yesterday and "passed twice" are the same function run on older commits, so
-  no state is stored.
+- **O**: open batches, neither post-closure nor discharged. **M**: batches open 72 h ago that left the list without being finished (moved behind the closing stamp,
+  deferred, absorbed, refused). **X**: batches finished now and not finished 72 h ago.
+- **Fall** = O 72 h ago - O now - M. A move out shortens the list and adds nothing to the rate.
+- **E**, the simple rule: O / (X / 72).
+- **D1** = the longer of O / (fall / 72) and the longest open chain x median hours from first commit to merge x merges per finished batch x (1 + repair rate); plus 3 h
+  (`closure_lead_minutes` + `stamp_lead_minutes`). Not shown. It gives D2 and the cause of a change.
+- **D2** = now + 1.65 x the hours to D1.
 
-The page prints `closing_text` in its header tile and drops `summary.closure` there. `stamp.py --round-close N` prints the last date shown and
-the hours it missed by; it refuses nothing on it. `summary.closure` stays what it is, the end of the schedule, for the scheduler's own checks.
+**Shown, always**: "Closes between E and D2, the later date N days later than yesterday because of <cause>. O batches open: <names>." Never one date. A day name; a clock time
+only inside the next 24 h. The range is shown all round because nothing in the roster tells the end from the middle (table E): each of the five facts tried has middle points
+inside the last days' values in both rounds, and the closeout batch was already started at 35 of 90 and 15 of 87 middle points.
 
-**The rule.** O is the open groups that are neither post-closure nor discharged. I and X are the groups that entered and left O in 72 h.
-C is the closing work: 3 h (`closure_lead_minutes` + `stamp_lead_minutes`) plus the failed runs on main expected before one passes, 1 h each.
+**No date**, with the reason and the next 6 h point:
 
-1. Roster: (O + I) / (X / 72) + C.
-2. List: the longer of O / ((X - I) / 72), new work scheduled at its 72 h rate until the list is empty, and the longest open chain x the median hours
-   from first commit to merge x merges per group x (1 + repair rate); then + C. The slots are not a separate input: slots = merges x lead / 72
-   (Little's law), so a simulated list empties at the measured rate, and the order matters only through the chain.
+| reason | when | lifts |
+|---|---|---|
+| inflow | fall <= 0, a tie included | when the list falls |
+| stale | the roster is older than 6 h | at the next write |
+| carry | a closed batch has an unmarked carry that was not there 72 h ago; the text gives the count and names the batches | by itself after 72 h, or at once when the carry is marked, `[moved: ...]` to the next round included |
+| not checked | an open batch has no `resume.checked` (main SHA and time), or one older than 72 h | when `roster_edit.py` writes it; it clears the mark when it edits the batch's `files` |
+| closure audit | top-level `closure_audit` is `open` | when it is `done` |
 
-D1 is the later. D2 is now + 1.65 x the hours to D1. When the parts differ by more than a third, the text gives both ends.
+"Fewer than five batches", "passed twice" and the run term of main's success are gone, and with the last the new key in `tools/plan/durations.json`.
 
-**No date**, with the reason and the next 6 h point, for each of the seven reasons in the brief. Four are read from today's roster and git, "passed twice" from history.
-Two have no marker anywhere in the tree and need one: `resume.checked` on an unfinished group (the main SHA it was checked at) and a top-level
-`closure_audit` (`open` or `done`), both written by `roster_edit.py` and read through one `roster_lib.py` view each. An absent marker reads as not checked.
+## The interfaces
 
-**A changed rule.** `CLOSING_RULES` holds old and new under a name; both run on the same roster. If they differ by more than 12 h both are shown,
-until `CLOSING_REVIEWED` names the new rule with the SHA of a `design-verdict/` commit.
+- `closing_facts(repo, ref, n, at) -> dict`: git only, no network. `closing(facts) -> {range: (E, D2) | None, likely, why, next_attempt}`. `closing_text(now, yesterday)`: the only
+  formatter. `plan["closing"]`, and `--closing-date` prints it. Yesterday is the same function on an older commit; no state is stored.
+- `stamp.py --round-close N` prints the last range and whether the close fell in it; it refuses nothing on it. `summary.closure` stays the end of the schedule.
+- `CLOSING_RULES` holds old and new under a name; both are shown while they differ by more than 12 h, until `CLOSING_REVIEWED` names the new one with its verdict SHA.
 
-**Invariants.** One producer. No D1 without D2. No date without its inputs. Same inputs, same bytes. `build_plan`'s output is unchanged but for the new key.
+**Invariants.** One producer. No end without the other. E is never after D2 (true at every point of three rounds). Same commits, same bytes.
 
-## What the back-test says (two rounds, however many points; `tables.txt`)
+## What the back-test says (`tables.txt`; two rounds are two)
 
-Rounds 10 and 11, every 6 h with a full 72 h behind it: 110 and 107 points. Truth: the tags v10.0.0 and v11.0.0. Hours of typical miss on the same points
-(table F, points where part 2 answers), and the share the 80 % date held with its factor fitted on the **other** round:
+As designed, carry reading as rounds 10 and 11 were written. "Forward" fits the factor on round 10 (1.20) and holds it on round 11: the only test forward in time.
 
-| rule | r10 middle | r10 last 5 d | r11 middle | r11 last 5 d |
+| round | part | points | dated | miss of D1, h | range held, 1.65 (**in sample**) | range held, other round's factor | range width, days |
+|---|---|---|---|---|---|---|---|
+| 10 | middle | 90 | 15 | 106 | 0.93 | 0.93 (1.62, backward) | 22 |
+| 10 | last 5 d | 20 | 3 | 940 | 1.00 | 1.00 (backward) | 68 |
+| 11 | middle | 87 | 52 | 119 | 0.75 | **0.56 (forward)** | 12 |
+| 11 | last 5 d | 20 | 17 | 21 | 0.88 | 0.88 (forward) | 5 |
+
+- **The forward test fails** in round 11's middle: 0.56 against the 0.70 needed. So the text claims no percentage. Round 12 is the first round no constant has seen: when v12.0.0
+  is tagged, run `one_date.py --test` on its points; the text may say "80 %" only if the range held at 0.70 or more there.
+- The simple rule alone was too early at every middle point (miss 282 h and 322 h). A date that reads no roster misses by 140 h and 168 h there (table F).
+- Round 10's 15 middle points lie on six days (26, 28 to 31 October, 4 November). Its three points in the last five days have a fall near zero, so D2 is weeks too late; only E is of use there.
+- Both misses in round 11's last five days closed before E.
+
+**Carry refusal, dates given and range held at 1.65** (table B):
+
+| refuses | r10 middle | r10 last 5 d | r11 middle | r11 last 5 d |
 |---|---|---|---|---|
-| remaining / 72 h rate | 320 (0.88) | 34 (0.92) | 321 (0.69) | 22 (1.00) |
-| part 1 | 260 (0.67) | 41 (1.00) | 251 (0.76) | 19 (1.00) |
-| part 2 | 126 (0.76) | 166 (1.00) | 109 (0.73) | 26 (1.00) |
-| later of both | 126 (0.76) | 166 (1.00) | 109 (0.73) | 37 (1.00) |
-| no roster: other round's median left | 176 (0.82) | 166 (1.00) | 163 (0.61) | 314 (1.00) |
+| any unmarked carry (version 1) | 15, 0.93 | 0 | 27, 0.89 | 17, 0.88 |
+| not there at the round's first point | 15, 0.93 | 0 | 52, 0.75 | 17, 0.88 |
+| **not there 72 h ago (chosen)** | 15, 0.93 | 3, 1.00 | 52, 0.75 | 17, 0.88 |
+| not there 24 h ago (the review's) | 21, 0.95 | 9, 0.78 | 52, 0.75 | 17, 0.88 |
+| never | 49, 0.80 | 12, 0.75 | 52, 0.75 | 17, 0.88 |
 
-- The rule beats the simple one in the middle of both rounds and loses to it in the last five days of both. The simple rule's date was too early at every middle point.
-- In the middle it beats a constant that reads no roster by about 50 h (two rounds). Its first date is off by about five days there: D2 is the date to plan on.
-- Part 1 is never the later in the middle; it only adds 11 h of miss in round 11's last five days. It is kept because the brief asks for two parts.
-- Refusals: round 10 had a date at 15 of 110 points and none in its last five days, all 20 refused for unmarked carries; round 11 at 45 of 107.
-  The dates it refuses for a carry were worse (middle points: miss 161 h against 121 h, 338 h against 57 h),
-  but they also lay further from the end (median 446 h against 389 h left, 543 h against 216 h), so the carry itself is not shown to be the cause. "Passed twice" and "fewer than five batches" never fired.
-- As designed (table H): the 80 % date held at 0.80 of round 10's dated points and 0.93 of round 11's. D2 lies about 254 h and 91 h beyond D1.
-- SEEN constants, chosen with these rounds in view: 1.65 (the 80 % factors were 1.64 and 1.62) and the 0.1 floor on main's pass rate. So table H is in sample; table D is the
-  cross-round test (factor 1.37 each way: 0.73 for round 10, 0.82 for round 11). All others are given by the brief or `durations.json`.
-- Ablation (table F): without the chain, round 11's middle goes from 109 h to 137 h and holds 0.59 (its last five days go from 26 h to 20 h), round 10's miss does not move; without the repair rate 109 h to 120 h;
-  the closing work moves the miss by 12 h at most, either way.
-- Not tested: "not checked" and "closure audit open" (no record in these rounds), and the present batch way of working, which exists only in round 12.
+"The start of the count" is read as the start of the 72 h: the round's own start gives the same table but never lifts in round 10's last five days. 24 h gives more dates and was chosen by the
+review with all rounds in view; 72 h adds no constant.
+
+**Ablation** (table A, round 11 middle, range held 0.75, miss 119 h): without the chain 0.58, 135 h; without the repair rate 0.69, 126 h; without the 3 h 0.69, 119 h. Moves counted in the
+rate: round 10 middle 0.80 and 121 h instead of 0.93 and 106 h, round 11 unchanged. In round 10 the chain and the repair rate change nothing.
+
+**Round 13 reads done differently.** Derived-done makes a merged batch with an unmarked carry read open. In round 11 none was written done, so its tables do not move (table D). In round 10
+that reading holds 0.42 in the middle. Under it the carry refusal can fire only for absorbed, refused and deferred batches. Also, a `done` with no commit recorded would stay open for ever: 11 of
+round 11's 336, 46 of round 10's 497. Owed by derived-done: `done` refuses without a commit.
+
+**Not tested**: "not checked" and "closure audit" have no record in any round. An end tied to main's changes was measured and rejected (`checked.txt`): main had changed a file of 0.86 of the open
+batches within 24 h in round 11 and 0.83 in round 12, and all batches were free of a change on 2 of 40 days. With 72 h, every open batch owes one check in three days.
 
 ## Alternatives
 
-- **The simple rule alone.** Rejected on the middle points above. Switching to it near the end would need a threshold fitted on two rounds.
-- **Part 2 alone.** As good or better at every cell. One rule less; a question for the owner, below.
-- **A full simulation of slots and batches.** Little's law gives the same end from measured rates, without a duration per group.
-- **`summary.closure` with new work added.** It prices groups by size hours from round 10 and has no span.
+- **One date (version 1).** D1 misses by about four to five days in the middle, E by twelve or more. **The later of two parts.** No better in any cell of the review's tables.
+- **Switch to the simple rule at the end.** Needs a marker; table E has none. **A simulation of slots and batches.** The measured fall already holds the slots' effect.
 
-## Sibling sites (`git grep -nE 'summary.*closure|expected_arrivals' tools`)
+## Sibling sites (`git grep -nE 'summary.*closure|expected_arrivals|inflow_groups_per_hour' tools`)
 
-`plan_page.py` header, stamp line and next-round pane: move to `plan["closing"]`. `tools/audit/seat/round_metrics.py` `closure_slip`: read D1, or the metric
-measures a figure no longer shown. `tools/audit/seat/sweep_gantt.py`, `tools/audit/seat/gantt_drift.py`, `tools/audit/seat/plan_audit.py`: compare schedules, stay on `summary.closure`.
-`expected_arrivals` and `inflow_groups_per_hour` (0.4, set by hand) go: the measured rate replaces them. No D12 setup is touched.
+| site | fate |
+|---|---|
+| `plan_page.py:1470`, tile "projected programme close" | prints `closing_text`; the tile "close without pauses" goes with it |
+| `plan_page.py:1406`, closure with pauses | stays on `summary.closure`, reworded "the schedule ends" |
+| `plan_page.py:1719`, slots note, parsed by `round_metrics.py:145` | the note gains the range; the parser reads E once decision 0018 is changed (below), `summary.closure` until then |
+| `plan_page.py:557`, `:933`, `:1256`; `replan.py:2049`; `sweep_gantt.py`, `gantt_drift.py`, `plan_audit.py` | chart axis, next round's start, schedule comparisons: stay |
+| `replan.py:4943` | prints "schedule ends"; the range is a line of its own |
+| `replan.py:4964`, `:1750`, `:1971`, `durations.json` `inflow_groups_per_hour` (0.4, set by hand) | go: the measured fall replaces them |
+
+No D12 setup is touched.
+
+## Proposal for decision 0018 (policy: the owner approves it; nothing is changed here)
+
+Row `closure_slip` of the term table, replaced by:
+
+> | `closure_slip` | 2 | days the early end of the shown closing range moved later per day of plan history after the register, read once a day from the days that have a range | days per day; beside it the days with no range and their reasons, round start to closure in days, and the groups deferred out | `thresholds.closure_slip_ceiling`; down | `tools/audit/seat/round_metrics.py report --round`, from `plan["closing"]` |
+
+Row `closure_slip` of the gaming table, replaced by:
+
+> | `closure_slip` | pad the first forecast; defer scope; leave a refusal standing on a bad day | beside: round start to closure, the deferred count, and the days with no range |
+
+Why the early end: over round 11 it slips 0.81 days per day, D1 4.08 and D2 6.52 (table G); the schedule's figure slipped 1.20 on record. The new series is not comparable with rounds 10 to 12, and all exceed the 0.2 ceiling.
 
 ## Evidence plan
 
-1. Failing test first, in `replan.py`'s own `--self-test` (run by `.github/workflows/governance.yml`): the 13 cases of `one_date.py --self-test`, one per refusal, each with its null.
-2. Harness: `one_date.py --test` at both ends. The production function must give table H's figures on `points.json`.
-3. Null control: a plan drawn without `--closing-date` is byte-identical but for `plan["closing"]`.
-4. Mutation targets: the `max` of the parts, each refusal's bound, the 24 h clock bound, the pair in the formatter. No golden moves; no claim file.
-5. `stamp.py` self-test: a round close prints the miss, and a plan that cannot be read does not stop the stamp.
+1. Failing test first, in `replan.py`'s own `--self-test` (run by `.github/workflows/governance.yml`): the 18 cases of `one_date.py --self-test`, the tie, the check's end and the null controls included.
+2. The fact reader: the same self-test's fixture, a small roster history in a temporary repository (a move, a finished batch, an old and a new carry, one fix merge; the roster read often and seldom).
+3. Harness at both ends: `extract.py` with the production function must give `points.json`, and the rule table A.
+4. Null control: without `--closing-date` a plan is byte-identical but for `plan["closing"]` and the removed `expected_arrivals`.
+5. Mutation: the ten changes in `mutants.py`, all refused by the self-test. No golden moves; no claim file. `stamp.py` self-test: a plan that cannot be read does not stop the stamp.
 
-**Hot files, serial position.** `replan.py`, `plan_page.py`, `stamp.py`, `roster_lib.py`, `roster_edit.py`: after derived-done, alone in its lane. The two markers land first, as
-part 1 of two. Owed: every open group needs `resume.checked` before the first date appears.
-
-**Open for the owner.** Part 2 alone, or the later of both as briefed? The note builds the later of both.
+**Hot files, serial position.** `replan.py`, `plan_page.py`, `stamp.py`, `roster_lib.py`, `roster_edit.py`: after derived-done, alone in its lane. Part 1: the two markers. Part 2: the range.
+Part 3, after the owner's answer: `round_metrics.py` and decision 0018. Owed before the first range: `resume.checked` on every open batch.
