@@ -75,3 +75,14 @@ lane plan: 4 lane(s) for 46 script(s), bound 4
   [11:53:32] done   tests/wood_advisor.py (exit 0)
   [11:55:44] done   tests/doc_claims.py (exit 0)
   [11:55:44] record tests/boost_drift_replay.py 
+  [11:58:54] done   tests/entities.py (exit 0)
+  [11:58:54] record tests/layout.py 
+  [11:59:20] done   tests/layout.py (exit 0)
+  [11:59:20] record tests/debug_collect.py 
+  [11:59:24] done   tests/debug_collect.py (exit 0)
+  [11:59:24] record tests/golden.py --only __no_such_scenario__
+  [11:59:25] done   tests/golden.py (exit 0)
+  [11:59:25] record tests/ha_contract.py 
+  [11:59:26] done   tests/ha_contract.py (exit 0)
+  [11:59:26] record tests/frontend.py 
+  [11:59:27] done   tests/frontend.py (exit 0)
