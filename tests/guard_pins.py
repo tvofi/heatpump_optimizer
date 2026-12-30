@@ -17794,6 +17794,12 @@ def _r12_safety_s0_pins() -> dict[str, bool]:
         dhw_legionella_step=None, outdoor_temps=[-10.0, -10.0], thermal_output=[10.0, 10.0],
         solve_band=None, duty_floor_kw=None,
     )
+    plan_fb = SimpleNamespace(
+        timestamps=[now, now + timedelta(minutes=15)],
+        power_schedule=[2.5, 2.5], dhw_power_schedule=[0.0, 0.0],
+        dhw_legionella_step=None, outdoor_temps=[-10.0, -10.0], thermal_output=[6.0, 6.0],
+        solve_band=None, duty_floor_kw=None,
+    )
     cell_id = [0]
 
     def _arb_written(combi: bool, dhw_max: float, curve_c: float | None, *, with_state: bool = True, max_out: float | None = None, heating: bool = False, unit: str = "flow", fb: bool = False, supply_c: float = 35.0):
@@ -17822,7 +17828,7 @@ def _r12_safety_s0_pins() -> dict[str, bool]:
         entry = FakeEntry(entry_id=f"s0_c33_{cell_id[0]}", data=cfg)
         inp = pa.ArbiterInputs(
             hass=hass, entry=entry, config=cfg, mode=C.MODE_AUTO,
-            plan=plan_heat if heating else None, plan_stale=not heating, entry_released=False,
+            plan=(plan_fb if fb else plan_heat) if heating else None, plan_stale=not heating, entry_released=False,
             state=st, thermal=tm, params=tp,
             action=None, measured_power_kw=1.0 if fb else None, defrosting=False, disinfecting=False,
         )
@@ -17833,7 +17839,7 @@ def _r12_safety_s0_pins() -> dict[str, bool]:
             cs = _CS()
             if fb:
                 out = [pa.desired(cs, inp, "space", now + timedelta(minutes=k)) for k in range(3)][-1]
-                written = out.space_setpoint
+                written = out.space_setpoint if pa.state_for(cs).feedback is not None else None
             else:
                 asyncio.run(pa.apply(cs, now))
                 calls = [data["value"] for d, svc, data in hass.services.calls if d == "number" and svc == "set_value"]
@@ -17852,7 +17858,7 @@ def _r12_safety_s0_pins() -> dict[str, bool]:
     c33_c30, c33_w_c30 = _arb_written(True, 32.0, 30.0, heating=False)
     # Return-unit combi stop subtracts 5 K return offset (45 -> 40)
     c33_ret_45, _ = _arb_written(True, 45.0, None, unit="return", heating=True)
-    # Power-feedback loop on combi limit 45 with hot supply 52 C must NOT exceed 45.0
+    # Power-feedback loop on combi limit 45 with partial-load aim 2.5 kW > draw 1.0 kW and hot supply 52 C must run and NOT exceed 45.0
     _, c33_fb_52 = _arb_written(True, 45.0, None, heating=True, fb=True, supply_c=52.0)
     # The loop itself, on: the pump draws 1.0 of a planned 1.8 kW with its supply already at or over the store's 45 C. A separate tank follows its supply.
     def _loop_writes(combi: bool) -> list[float]:
