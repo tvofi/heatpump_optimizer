@@ -10038,9 +10038,12 @@ def _queue_self_test(check) -> None:
         from throwaway_git import throwaway_git_init
         throwaway_git_init(o, "-q", "-b", "main")
         (o / "tools/audit/seat").mkdir(parents=True)
+        ran = b1 / "child-ran"
         (o / "tools/audit/seat/merge_train.py").write_text(
-            f'RECOMMENDED = {RECOMMENDED!r}\nimport time\ntime.sleep(20)\n'
+            f'RECOMMENDED = {RECOMMENDED!r}\nimport pathlib, time\npathlib.Path({str(ran)!r}).touch()\ntime.sleep(20)\n'
         )
+        for f in ("toolchain.py", "pr_args.sh"):  # checkout_fresh runs the checkout's own
+            (o / "tools/audit/seat" / f).write_bytes((ROOT / "tools/audit/seat" / f).read_bytes())
         subprocess.run(["git", "-C", str(o), "-c", "user.name=t", "-c", "user.email=t@t", "add", "-A"], check=True)
         subprocess.run(["git", "-C", str(o), "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "fx"], check=True)
         subprocess.run(["git", "-C", str(o), "branch", "toolchain/stable"], check=True)
@@ -10058,10 +10061,15 @@ def _queue_self_test(check) -> None:
             argv_ok = auto_train_argv("o/r", st1, None) + ["--checkout", str(c), "--queue", str(q1)]
             pid_ok, err_ok = launch_detached(argv_ok, st1)
             reg_ok = pid_ok > 0 and (hpo / "leases" / f"train-{pid_ok}.json").is_file()
+            # train.pid stands before checkout_fresh can still refuse, so only the child's own mark shows a train
+            for _ in range(400):
+                if ran.exists() or not (pid_ok and pid_alive(pid_ok)):
+                    break
+                time.sleep(0.05)
             if pid_ok:
                 os.kill(pid_ok, signal.SIGTERM)
-                for _ in range(50):
-                    if not pid_alive(pid_ok):
+                for _ in range(400):  # the zombie keeps its number, so its files say when it is done
+                    if not (st1 / "train.pid").exists():
                         break
                     time.sleep(0.05)
             cleaned_ok = pid_ok > 0 and not (st1 / "train.pid").exists() and not (hpo / "leases" / f"train-{pid_ok}.json").exists()
@@ -10076,8 +10084,8 @@ def _queue_self_test(check) -> None:
                     os.environ.pop(k, None)
                 else:
                     os.environ[k] = v
-        check("B1 launch_detached -> real train.sh: auto_train_argv starts, registers lease, cleans on TERM; no lease refuses",
-              pid_ok > 0 and err_ok == "" and reg_ok and cleaned_ok and pid_bad == 0 and "LEASE REFUSE" in err_bad)
+        check("B1 launch_detached -> real train.sh: auto_train_argv starts, its child runs, registers lease, cleans on TERM; no lease refuses",
+              ran.exists() and pid_ok > 0 and err_ok == "" and reg_ok and cleaned_ok and pid_bad == 0 and "LEASE REFUSE" in err_bad)
     tmp.cleanup()
 
 

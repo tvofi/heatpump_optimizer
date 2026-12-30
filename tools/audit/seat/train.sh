@@ -82,41 +82,18 @@ checkout_fresh() { # <checkout>: rc 0 with any NOTICE printed, else the REFUSE v
 }
 
 # Every background train launch carries a loop lease (owner session, end time, one named sign of
-# effect), checked through the one owner hooks/liveness.py before writing train.pid or launching.
-lease_check() { # <checkout>: sets lease_note or refuses via die (fail closed)
-  local guard out="" rc=0
-  local la=()
-  guard=$(dirname -- "$0")/hooks/liveness.py
-  [ -f "$guard" ] || die "no loopguard at $guard; refusing to start without lease check"
-  la=("--check-lease")
-  if [ -n "$lease_file" ]; then
-    [ -z "$owner_session" ] && [ -z "$end_time" ] && [ -z "$sign_of_effect" ] \
-      || die "pass either --lease FILE or inline --owner-session/--end-time/--sign-of-effect, not both"
-    la+=("$lease_file")
-  else
-    la+=("--name" "train" "--owner-session" "$owner_session" "--end-time" "$end_time" "--sign-of-effect" "$sign_of_effect")
-  fi
-  [ -z "$pinned_head" ] || la+=("--pinned-head" "$pinned_head")
-  [ -z "$live_head" ] || la+=("--live-head" "$live_head")
-  [ -z "$head_ref" ] || la+=("--head-ref" "$head_ref")
-  [ -z "$1" ] || la+=("--repo" "$1")
-  out=$(python3 -I "$guard" ${la[@]+"${la[@]}"} 2>&1) || rc=$?
-  [ "$rc" = 0 ] || die "$out"
-  lease_note=$out
-}
-
-register_lease() { # <checkout> <out-file>
-  local guard=$1 out_f=$2 co=$3
-  local ra=("--register-lease" "--out" "$out_f" "--pid" "$$" "--state-dir" "$state" "--repo" "$co")
-  if [ -n "$lease_file" ]; then
-    ra+=("--lease" "$lease_file")
-  else
-    ra+=("--owner-session" "$owner_session" "--end-time" "$end_time" "--sign-of-effect" "$sign_of_effect")
-  fi
-  [ -z "$pinned_head" ] || ra+=("--pinned-head" "$pinned_head")
-  [ -z "$live_head" ] || ra+=("--live-head" "$live_head")
-  [ -z "$head_ref" ] || ra+=("--head-ref" "$head_ref")
-  python3 -I "$guard" ${ra[@]+"${ra[@]}"} || die "could not register lease at $out_f"
+# effect), checked and registered through the one owner hooks/liveness.py before writing train.pid or
+# launching. A lease file goes alone: any field beside it is refused there.
+lease_take() { # <guard> <out-file> <checkout>: registers the lease and sets lease_note, or refuses via die (fail closed)
+  local la=(--check-lease)
+  [ -z "$lease_file" ] || la+=("$lease_file")
+  [ -z "$owner_session" ] || la+=(--owner-session "$owner_session")
+  [ -z "$end_time" ] || la+=(--end-time "$end_time")
+  [ -z "$sign_of_effect" ] || la+=(--sign-of-effect "$sign_of_effect")
+  [ -z "$pinned_head" ] || la+=(--pinned-head "$pinned_head")
+  [ -z "$live_head" ] || la+=(--live-head "$live_head")
+  [ -z "$head_ref" ] || la+=(--head-ref "$head_ref")
+  lease_note=$(python3 -I "$1" "${la[@]}" --name "train-$$" --repo "$3" --register "$2" 2>&1) || die "$lease_note"
 }
 
 selftest=0
@@ -589,7 +566,8 @@ if [ "$selftest" = 1 ]; then
   esac
   rm -rf "$st"
   [ -z "$bad" ] || die "self-test: loop lease guard failed: $bad"
-  # 15b. B5: --lease mixed with inline fields refuses rc 2 with "not both"; missing hooks/liveness.py refuses rc 2 with "no loopguard at".
+  # 15b. B5: --lease mixed with an inline field or a pin refuses rc 2 with "not both"; missing hooks/liveness.py refuses rc 2 naming it;
+  #      a lease that cannot be registered refuses rc 2.
   st=$(mktemp -d)
   mkdir -p "$st/venv-ci/bin" "$st/state" "$st/noguard/tools/audit/seat"
   printf '#!/bin/bash\n%s\nfor a in "$@"; do printf "%%s\\n" "$a" >> "%s/argv"; done\nexit 0\n' "$tcpy" "$st" \
@@ -599,7 +577,7 @@ if [ "$selftest" = 1 ]; then
   fxclone "$st/C"
   printf '{"name":"mx","owner_session":"s","end_time":%s,"sign_of_effect":"e"}\n' "$st_end" > "$st/mx.json"
   bad=""
-  for mix in "--owner-session|x" "--end-time|$st_end" "--sign-of-effect|e"; do
+  for mix in "--owner-session|x" "--end-time|$st_end" "--sign-of-effect|e" "--pinned-head|$new_h" "--head-ref|refs/heads/main" "--live-head|$new_h"; do
     mk=${mix%%|*}; mv=${mix#*|}
     rm -f "$st/argv" "$st/state/train.pid"
     out=$(HPO_STATE_DIR="$st" "$0" --queue "$st/queue.json" --repo x/r --state-dir "$st/state" --checkout "$st/C" --lease "$st/mx.json" "$mk" "$mv" 2>&1); rc=$?
@@ -608,12 +586,20 @@ if [ "$selftest" = 1 ]; then
       *) bad="$bad|mix-$mk: rc=$rc out=$out" ;;
     esac
   done
+  : > "$st/leases"  # a file where the registrations go
+  rm -f "$st/argv" "$st/state/train.pid"
+  out=$(HPO_STATE_DIR="$st" "$0" --queue "$st/queue.json" --repo x/r --state-dir "$st/state" --checkout "$st/C" --lease "$st/mx.json" 2>&1); rc=$?
+  case "$rc:$out:$([ -s "$st/argv" ] && echo y || echo n):$([ -f "$st/state/train.pid" ] && echo y || echo n)" in
+    2:*"could not register"*:n:n) : ;;
+    *) bad="$bad|unregistered: rc=$rc out=$out" ;;
+  esac
+  rm -f "$st/leases"
   cp "$0" "$st/noguard/tools/audit/seat/train.sh"
   cp "$(dirname -- "$0")/pr_args.sh" "$(dirname -- "$0")/merge_train.py" "$(dirname -- "$0")/toolchain.py" "$st/noguard/tools/audit/seat/"
   rm -f "$st/argv" "$st/state/train.pid"
   out=$(HPO_STATE_DIR="$st" bash "$st/noguard/tools/audit/seat/train.sh" --queue "$st/queue.json" --repo x/r --state-dir "$st/state" --checkout "$st/C" ${st_lease[@]+"${st_lease[@]}"} 2>&1); rc=$?
   case "$rc:$out:$([ -s "$st/argv" ] && echo y || echo n):$([ -f "$st/state/train.pid" ] && echo y || echo n)" in
-    2:*"no loopguard at"*:n:n) : ;;
+    2:*"$st/noguard/tools/audit/seat/hooks/liveness.py"*:n:n) : ;;
     *) bad="$bad|noguard: rc=$rc out=$out" ;;
   esac
   rm -rf "$st"
@@ -674,6 +660,21 @@ PYEOF
      || ! grep -qF "head moved" "$st/state/train.log" 2>/dev/null; then
     bad="$bad|b2-origin: reg=$reg alive=$alive2 pid=$([ -f "$st/state/train.pid" ] && echo y || echo n) lease=$([ -f "$st/leases/train-$lp.json" ] && echo y || echo n)"
   fi
+  # 15c-4: the running train reads its --lease FILE itself: an end time its owner moves to the past ends it.
+  : > "$st/tpids"; rm -f "$st/state/train.pid" "$st/state/train.log" "$st/leases"/*.json
+  printf '{"owner_session":"s","end_time":%s,"sign_of_effect":"e"}\n' "$end60" > "$st/own.json"
+  HPO_STATE_DIR="$st" HPO_LOOP_POLL_S=0.2 bash "$st/c2/tools/audit/seat/train.sh" --queue "$st/queue.json" --repo x/r --state-dir "$st/state" --checkout "$st/c2" \
+    --lease "$st/own.json" >/dev/null 2>&1 &
+  lp=$!; k=0
+  while [ "$(wc -l < "$st/tpids" 2>/dev/null || echo 0)" -lt 2 ] && [ $k -lt 100 ]; do sleep 0.05; k=$((k + 1)); done
+  printf '{"owner_session":"s","end_time":%s,"sign_of_effect":"e"}\n' "$st_past" > "$st/own.new" && mv "$st/own.new" "$st/own.json"
+  k=0
+  while kill -0 "$lp" 2>/dev/null && [ $k -lt 140 ]; do sleep 0.05; k=$((k + 1)); done
+  kill -KILL "$lp" 2>/dev/null; { wait "$lp"; } 2>/dev/null
+  n2=0 alive2=0; for p in $(cat "$st/tpids"); do n2=$((n2 + 1)); pid_alive_nz "$p" && alive2=$((alive2 + 1)); kill -KILL "$p" 2>/dev/null; done
+  if [ "$n2 $alive2" != "2 0" ] || ! grep -qF "LEASE END" "$st/state/train.log" 2>/dev/null; then
+    bad="$bad|b2-file: ran=$n2 alive=$alive2"
+  fi
   # 15c-3: pre-launch check sees moved origin without local fetch and refuses rc 2.
   out=$(HPO_STATE_DIR="$st" bash "$st/c2/tools/audit/seat/train.sh" --queue "$st/queue.json" --repo x/r --state-dir "$st/state" --checkout "$st/c2" \
     --owner-session orch-s13 --end-time "$end60" --sign-of-effect merge-completed --pinned-head "$c1_h" --head-ref refs/remotes/origin/main 2>&1); rc=$?
@@ -706,7 +707,7 @@ PYEOF
   rm -rf "$st"
   [ -z "$bad" ] || die "self-test: pr_bounded fail-closed check failed: $bad"
   echo "train.sh self-test: effective set of a bare launch: $want"
-  echo "train.sh self-test: ok (5 refusals shown, root and options reach the child, a bare launch runs the six-flag recommended set, --no-<flag> and the mandate file switch it, the child's exit is the train's, a stop reaps the tree, merge_train.py first, add takes no pidfile, a checkout behind the promoted toolchain/stable under the seat paths refuses, missing/partial/expired/mixed/unguarded leases and moved origin heads refuse before pidfile/launch, valid quiet lease registers and cleans up, live train ends on expiry and moved origin head, self-test bound fails closed)"
+  echo "train.sh self-test: ok (5 refusals shown, root and options reach the child, a bare launch runs the six-flag recommended set, --no-<flag> and the mandate file switch it, the child's exit is the train's, a stop reaps the tree, merge_train.py first, add takes no pidfile, a checkout behind the promoted toolchain/stable under the seat paths refuses, missing/partial/expired/mixed/unguarded/unregistered leases and moved origin heads refuse before pidfile/launch, valid quiet lease registers and cleans up, live train ends on expiry, on moved origin head and on its lease file's new end time, self-test bound fails closed)"
   exit 0
 fi
 
@@ -762,7 +763,6 @@ if [ -f "$pidfile" ]; then
     die "a live train holds $pidfile (pid $held); one train per state dir"
   echo "train.sh: stale pidfile ($held), taking over" >&2
 fi
-lease_check "$checkout"
 lease_reg="${HPO_STATE_DIR:-$HOME/.local/state/hpo}/leases/train-$$.json"
 guard_py="$(dirname -- "$0")/hooks/liveness.py"
 # A stopped train ends its whole tree, and frees the state dir only after
@@ -774,7 +774,7 @@ guard_py="$(dirname -- "$0")/hooks/liveness.py"
 . "$(dirname -- "$0")/pr_args.sh"
 PR_AFTER_REAP='rm -f "$pidfile" "$lease_reg"'
 pr_exit_trap
-register_lease "$guard_py" "$lease_reg" "$checkout"
+lease_take "$guard_py" "$lease_reg" "$checkout"
 echo $$ > "$pidfile"
 
 checkout_fresh "$checkout"
@@ -799,9 +799,8 @@ echo "mandate: $mandate_note" | tee -a "$log"
 # Asynchronous, then `wait`: a stop signal interrupts the wait, where it would
 # wait behind a foreground child. The exec makes this pid merge_train.py itself.
 PR_REAP_LEAD=$!
-# Monitor the active lease in the background; SIGTERM $$ on expiry or moved head so the exit trap reaps the tree.
-python3 -I "$guard_py" --watch-lease "$lease_reg" --pid $$ \
-  ${lease_file:+--source-lease "$lease_file"} --repo "$checkout" --log "$log" </dev/null >> "$log" 2>&1 &
+# The watcher is this shell's own child, by which it knows whose number $$ is; its SIGTERM runs the exit trap, which reaps the tree.
+python3 -I "$guard_py" --watch-lease "$lease_reg" --pid $$ </dev/null >> "$log" 2>&1 &
 rc=0; wait "$PR_REAP_LEAD" || rc=$?
 echo "TRAIN_RC=$rc end=$(date -u +%FT%TZ)" >> "$log"
 echo "$rc" > "$state/rc"

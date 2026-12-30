@@ -23,15 +23,21 @@
   (`--lease FILE` or `--owner-session`, `--end-time` and `--sign-of-effect`,
   with optional `--pinned-head` and `--live-head`/`--head-ref`, or the matching
   `HPO_LOOP_*` variables, validated by `hooks/liveness.py --check-lease` before
-  any pidfile or child launch; `head_ref` is read from `origin` via `ls-remote`;
-  silence alone never refuses). While running, the train registers its lease in
-  `$HPO_STATE_DIR/leases/train-<pid>.json` and monitors it via
-  `hooks/liveness.py --watch-lease`, ending its whole process tree through the
-  exit trap at expiry (with 1 renewal pass after machine sleep) or on a moved
-  head before removing `train.pid` and the lease registration. `--self-test` fails
+  any pidfile or child launch; `head_ref` is read from `origin` via `ls-remote`,
+  never from a local ref where `origin` exists; a pin or any other field beside
+  `--lease FILE` is refused, so put it in the file; silence alone never refuses).
+  While running, the train registers its lease in
+  `$HPO_STATE_DIR/leases/train-<pid>.json` and its child
+  `hooks/liveness.py --watch-lease` reads it every 5 s, `--lease FILE` in the file
+  itself: renew there. It ends the whole process tree through the exit trap when
+  the end time has passed, when the head reads as moved, or after 60 failed
+  readings in a row (`MAX_FAILED_READINGS`, 5 minutes or more; a lease file
+  deleted under a running train is one). A single failed reading is only logged. After a machine sleep past the
+  end time the owner has 10 minutes awake to renew (`WAKE_GRACE_S`: two passes of
+  its wake loop). `train.pid` and the lease registration go last. `--self-test` fails
   closed if `pr_args.sh`'s `pr_bounded` does not take, and drives the refusals
-  (including missing/partial/expired/mixed/unguarded leases and moved origin
-  heads), live registration and termination on expiry and moved origin head,
+  (including missing/partial/expired/mixed/unguarded/unregistered leases and moved origin
+  heads), live registration and termination on expiry, moved origin head and a changed lease file,
   the valid-lease launch, the child argv shape offline, the child's cwd on a
   launch without `--checkout`, and a bare launch's argv carrying no flag.
   `train.sh add <pr> <verdict> --repo R --state-dir D [--verdict-comment ID]
