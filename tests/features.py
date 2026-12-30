@@ -15019,7 +15019,7 @@ _FR_FACTS = {
         "house_heat_loss_scale", "house_heat_loss_samples", "lower_floor_loss_ratio",
         "lower_floor_loss_samples", "house_heat_loss_anchor", "house_heat_loss_basis",
         "lower_floor_loss_anchor", "heat_loss_zone_entities", "cop_nominal_anchor",
-        "solar_aperture_anchor", "measured_cop", "snow_accum_cm",
+        "solar_aperture_anchor", "buffer_tank_volume_anchor", "measured_cop", "snow_accum_cm",
         "snow_accum_last", "last_heavy_snow", "freq_fallback", "updated_at",
     },
     "accuracy": {"peaks", "mode", "learner_entities"},
@@ -15044,6 +15044,32 @@ R.check(
     and not any(n in _fr_l_setup for n, facts in _FR_FACTS.items() if not facts),
     f"learned left {_fr_left}, facts lost {_fr_facts_lost}, "
     f"whole stores left {sorted(n for n, f in _FR_FACTS.items() if not f and n in _fr_l_setup)}",
+)
+# The buffer volume's anchor is a fact: the reset drops the rate learned on that tank, never the rate the owner set by hand.
+
+
+def _fr_hand_rate(entry_id, hand):
+    """The buffer's standing-loss rate and sample count after a learners reset, a restart, and another tank size."""
+    entry = _fr_entry_cls(data={"buffer_tank_volume": 500.0}, options={"buffer_cooling_rate": 0.9} if hand else {}, entry_id=entry_id)
+    c = _aio.run(_fr_boot(FakeHass({}), entry))
+    learners_of(c)._apply_buffer_rate(0.6)
+    learners_of(c).buffer_cooling_samples = 40
+    _aio.run(learners_of(c).async_save())
+    _aio.run(_fr_reset(c, "learners"))
+    rows = []
+    for volume in (500.0, 500.0, 100.0, 100.0):
+        c = _aio.run(_fr_boot(FakeHass({}), _fr_entry_cls(data={"buffer_tank_volume": volume}, options=dict(entry.options), entry_id=entry_id)))
+        rows.append((learners_of(c).buffer_cooling_rate, learners_of(c).buffer_cooling_samples))
+    return rows
+
+
+_fr_hand, _fr_no_hand = _fr_hand_rate("fr_hand", True), _fr_hand_rate("fr_no_hand", False)
+R.check(
+    "a hand-set buffer standing-loss rate survives a learners reset, a restart and another tank size; "
+    "without one the rate is the tank size's own (the null control)",
+    _fr_hand == [(0.9, 0)] * 4
+    and _fr_no_hand == [(_fr_const.default_buffer_cooling_rate(v), 0) for v in (500.0, 500.0, 100.0, 100.0)],
+    f"hand-set {_fr_hand}, none {_fr_no_hand}",
 )
 _fr_l_disk = _fr_disk("fr_learners")
 R.check(
