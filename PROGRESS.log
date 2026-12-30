@@ -6,3 +6,4 @@
 1798633185 HB waits for done-stress-before
 1798633186 HB alive
 1798633238 HB waits for never-appears-q12
+1798633334 CKPT DONE: result published to refs/heads/ciproxy/ciproxy-brc-820242c6-stress-before5026 (c1d672976182e8424804efe504e606d2a0f4387d). VERDICT: FAIL, run 1 rc=1, 6 of 140 checks failed; 54 scenarios re-planned, 0 judged against baseline 2ac50c3. snapshot ee1df8adc3f7
