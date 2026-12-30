@@ -1,6 +1,7 @@
 INCOMPLETE
 
-Review of pull request #5030 at e6494df9f1ae41f006d10eac922fbf4f9bd0d47b has not started: origin does not have that commit.
-`git fetch origin e6494df9f1ae41f006d10eac922fbf4f9bd0d47b` answers "not our ref", and GitHub's commit API answers 422.
-refs/heads/fix/r12-main-repair and the pull request's own head are both still 897ad68493c99734f24491af63b52992f74ad281.
-The seat is watching the branch and will start as soon as it moves.
+Review of e6494df9f1ae41f006d10eac922fbf4f9bd0d47b (the head arrived at 15:31 UTC). Runs are still going.
+
+So far: one commit, four test files, no production file. The house patch is identical to the published one. The exemption reaches one fixture and all four judged keys still fail on it.
+One false statement found: 0.124 % is called "within" a spread of 0.116 %.
+Return codes so far: structure.py 0, comment_ratchet.py 0, closure.py no-copies 0, tmp_paths.py --check 0, guard_pins.py 0, features_surface.py 0 (Haswell).
