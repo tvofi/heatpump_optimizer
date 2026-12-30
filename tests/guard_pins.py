@@ -2049,7 +2049,8 @@ def _money_pins() -> dict[str, bool]:
 def _batch_k_pins() -> dict[str, bool]:
     """Kill the 10 remaining Batch K mutation sites (dhw_learning, plan_step, thermal_learning)."""
     import asyncio, math
-    from types import SimpleNamespace
+    class _CoordStub:
+        def __init__(self, h, e, fn): self.hass, self.entry, self.arbiter_inputs = h, e, fn
     from heatpump_optimizer import dhw_learning as dl, plan_step as ps, thermal_learning as tl
     from heatpump_optimizer.thermal_model import ThermalParameters
 
@@ -17268,80 +17269,73 @@ def _r12_safety_s0_pins() -> dict[str, bool]:
     from heatpump_optimizer import const as C, coordinator as coord_mod, pump_arbiter as pa, wood_fuel as wf
     from heatpump_optimizer.thermal_model import ThermalModel, ThermalParameters, ThermalState
 
-    # 1. R12-CLASS-CLOSE-PRODUCT[33]: Combi tank over-temperature actuation
+    # 1. R12-CLASS-CLOSE-PRODUCT[33]: Combi tank over-temp actuation — end-to-end written set-point matrix
+    #    over combi maximum x pump outlet limit x with/without heating request (via from_config + pa.apply).
+    import asyncio
+    from types import SimpleNamespace
     now = datetime(2026, 1, 15, 12, 0, tzinfo=timezone.utc)
-    def _arb_map(combi: bool, dhw_max: float):
-        hass = FakeHass({
-            "number.flow": FakeState("35.0", attributes={"min": 20.0, "max": 65.0, "step": 0.5, "unit_of_measurement": "°C"}),
-            "sensor.supply": FakeState("35.0", attributes={"unit_of_measurement": "°C"}),
-        })
-        cfg = {
-            C.CONF_SPACE_SETPOINT_ENTITY: "number.flow",
-            C.CONF_SPACE_SETPOINT_UNIT: "flow",
-            C.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY: "sensor.supply",
-            C.CONF_DHW_COMBI_TANK_ENABLED: combi,
-            C.CONF_DHW_ENABLED: True,
-            C.CONF_MIXING_VALVE_MODE: "manual",
-            C.CONF_BUFFER_TANK_VOLUME: 500.0,
-            C.CONF_DHW_SETPOINT: dhw_max,
-        }
-        tp = ThermalParameters(
-            dhw_combi_tank_enabled=combi, dhw_enabled=True, mixing_valve_mode="manual",
-            buffer_tank_volume=500.0, dhw_setpoint=dhw_max, dhw_min_temp=35.0,
-        )
-        tm = ThermalModel(tp)
-        st = ThermalState(room_temperature=21.0, slab_temperature=22.0, outdoor_temperature=0.0,
-                          buffer_tank_temperature=35.0, dhw_temperature=35.0)
-        inp = pa.ArbiterInputs(
-            hass=hass, entry=FakeEntry(data=cfg), config=cfg, mode=C.MODE_AUTO,
-            plan=None, plan_stale=False, entry_released=False, state=st, thermal=tm, params=tp,
-            action=None, measured_power_kw=None, defrosting=False, disinfecting=False,
-        )
-        return pa._map_inputs(inp, now, boosted=False).heat_c, pa._flow_target(inp, None, now)
+    plan_heat = SimpleNamespace(
+        timestamps=[now, now + timedelta(minutes=15)],
+        power_schedule=[5.0, 5.0], dhw_power_schedule=[0.0, 0.0],
+        dhw_legionella_step=None, outdoor_temps=[-10.0, -10.0], thermal_output=[10.0, 10.0],
+    )
+    cell_id = [0]
 
-    def _arb_map_curve(combi: bool, dhw_max: float, curve_c: float | None, *, with_state: bool = True, max_out: float | None = None):
+    def _arb_written(combi: bool, dhw_max: float, curve_c: float | None, *, with_state: bool = True, max_out: float | None = None, heating: bool = False):
+        cell_id[0] += 1
         hass = FakeHass({
-            "number.flow": FakeState("35.0", attributes={"min": 20.0, "max": 65.0, "step": 0.5, "unit_of_measurement": "°C"}),
+            "number.flow": FakeState("25.0", attributes={"min": 20.0, "max": 65.0, "step": 0.5, "unit_of_measurement": "°C"}),
             "sensor.supply": FakeState("35.0", attributes={"unit_of_measurement": "°C"}),
         })
         cfg = {
+            C.CONF_PUMP_DUTY_MODE: pa.DUTY_CONTROL,
             C.CONF_SPACE_SETPOINT_ENTITY: "number.flow", C.CONF_SPACE_SETPOINT_UNIT: "flow",
             C.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY: "sensor.supply",
             C.CONF_DHW_COMBI_TANK_ENABLED: combi, C.CONF_DHW_ENABLED: True,
-            C.CONF_MIXING_VALVE_MODE: "manual", C.CONF_BUFFER_TANK_VOLUME: 500.0, C.CONF_DHW_SETPOINT: dhw_max,
+            C.CONF_MIXING_VALVE_MODE: "manual", C.CONF_BUFFER_TANK_VOLUME: 500.0,
+            C.CONF_DHW_SETPOINT: dhw_max, C.CONF_DHW_MIN_TEMP: min(35.0, dhw_max - 12.0),
+            **({C.CONF_HEAT_PUMP_MAX_OUTLET_TEMP: max_out} if max_out is not None else {}),
         }
-        tp = ThermalParameters(
-            dhw_combi_tank_enabled=combi, dhw_enabled=True, mixing_valve_mode="manual",
-            buffer_tank_volume=500.0, dhw_setpoint=dhw_max, dhw_min_temp=min(35.0, dhw_max - 12.0),
-            pump_max_outlet_c=max_out,
-        )
+        tp = ThermalParameters.from_config(cfg)
         tm = ThermalModel(tp)
         tm.curve_flow_temp = lambda _t, _c=curve_c: _c
         st = ThermalState(room_temperature=21.0, slab_temperature=22.0, outdoor_temperature=-10.0,
                           buffer_tank_temperature=35.0, dhw_temperature=35.0) if with_state else None
+        entry = FakeEntry(entry_id=f"s0_c33_{cell_id[0]}", data=cfg)
         inp = pa.ArbiterInputs(
-            hass=hass, entry=FakeEntry(data=cfg), config=cfg, mode=C.MODE_AUTO,
-            plan=None, plan_stale=False, entry_released=False, state=st, thermal=tm, params=tp,
+            hass=hass, entry=entry, config=cfg, mode=C.MODE_AUTO,
+            plan=plan_heat if heating else None, plan_stale=not heating, entry_released=False,
+            state=st, thermal=tm, params=tp,
             action=None, measured_power_kw=None, defrosting=False, disinfecting=False,
         )
-        return pa._map_inputs(inp, now, boosted=False).heat_c, (pa._flow_target(inp, None, now) if with_state else None)
+        written = None
+        if with_state:
+            class _CS:
+                def __init__(self): self.hass, self.entry, self.arbiter_inputs = hass, entry, lambda: inp
+            asyncio.run(pa.apply(_CS(), now))
+            calls = [data["value"] for d, svc, data in hass.services.calls if d == "number" and svc == "set_value"]
+            written = float(calls[-1]) if calls else None
+        return pa._map_inputs(inp, now, boosted=False).heat_c, written
 
-    c33_combi_45, c33_hold_45 = _arb_map(True, 45.0)
-    c33_sep_45, _ = _arb_map(False, 45.0)
-    c33_combi_60, _ = _arb_map(True, 60.0)
-    c33_cap45, c33_h45 = _arb_map_curve(True, 45.0, 50.0, max_out=45.0)
-    c33_c48, c33_h48 = _arb_map_curve(True, 45.0, 48.0)
-    c33_nostate, _ = _arb_map_curve(True, 45.0, 48.0, with_state=False)
-    c33_c30, c33_h30 = _arb_map_curve(True, 32.0, 30.0)
+    # Matrix: combi max (45 vs 60) x separate-tank null x pump outlet limit (None vs 45) x heating request (hold vs active)
+    c33_combi_45_h, c33_w_45_h = _arb_written(True, 45.0, None, heating=True)
+    _, c33_w_45_idle = _arb_written(True, 45.0, None, heating=False)
+    c33_sep_45_h, c33_w_sep_h = _arb_written(False, 45.0, None, heating=True)
+    c33_combi_60_h, c33_w_60_h = _arb_written(True, 60.0, None, heating=True)
+    c33_cap45_i, c33_w_cap45_i = _arb_written(True, 45.0, 50.0, max_out=45.0, heating=False)
+    _, c33_w_cap45_h = _arb_written(True, 45.0, 50.0, max_out=45.0, heating=True)
+    c33_c48_i, c33_w_c48_i = _arb_written(True, 45.0, 48.0, heating=False)
+    _, c33_w_c48_h = _arb_written(True, 45.0, 48.0, heating=True)
+    c33_nostate, _ = _arb_written(True, 45.0, 48.0, with_state=False)
+    c33_c30, c33_w_c30 = _arb_written(True, 32.0, 30.0, heating=False)
     c33_ok = (
-        abs(c33_combi_45 - 45.0) < 1e-6
-        and c33_hold_45 is not None and c33_hold_45 <= 45.0
-        and abs(c33_sep_45 - 55.0) < 1e-6
-        and abs(c33_combi_60 - 55.0) < 1e-6
-        and abs(c33_cap45 - 45.0) < 1e-6 and abs(c33_h45 - 45.0) < 1e-6
-        and abs(c33_c48 - 48.0) < 1e-6 and abs(c33_h48 - 48.0) < 1e-6
+        abs(c33_combi_45_h - 45.0) < 1e-6 and c33_w_45_h == 45.0 and c33_w_45_idle is not None and c33_w_45_idle <= 45.0
+        and abs(c33_sep_45_h - 55.0) < 1e-6 and c33_w_sep_h == 55.0
+        and abs(c33_combi_60_h - 55.0) < 1e-6 and c33_w_60_h == 55.0
+        and abs(c33_cap45_i - 45.0) < 1e-6 and c33_w_cap45_i == 45.0 and c33_w_cap45_h == 45.0
+        and abs(c33_c48_i - 48.0) < 1e-6 and c33_w_c48_i == 48.0 and c33_w_c48_h == 48.0
         and abs(c33_nostate - 45.0) < 1e-6
-        and abs(c33_c30 - 35.0) < 1e-6 and abs(c33_h30 - 35.0) < 1e-6
+        and abs(c33_c30 - 35.0) < 1e-6 and c33_w_c30 == 35.0
     )
 
     # 2. R12-CLASS-CLOSE-PRODUCT[39] (D15-F2): ArbiterInputs uses live sensor temps, not stale ctx._current_state
@@ -17468,7 +17462,7 @@ def _r12_safety_s0_pins() -> dict[str, bool]:
     )
 
     return {
-        "r12-s0 c33 combi pump_heat_stop_c caps space flow at 45 C (nulls: sep/60 C stay 55 C)": c33_ok,
+        "r12-s0 c33 combi written space flow capped at combi/outlet limits (nulls: sep/60 C stay 55 C)": c33_ok,
         "r12-s0 c39 D15-F2 ArbiterInputs reads live tank/buffer/room temps (null: fallback on unavailable)": c39_ok,
         "r12-s0 c54(2) wood_slots_to_kw proportional overlap sums to 100% (null: aligned quarter)": c54_ok,
         "r12-s0 c51(2) off_restore persists disarm when in-flight write arms after snapshot (null: no-op)": c51_ok,

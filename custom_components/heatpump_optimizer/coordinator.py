@@ -3231,7 +3231,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         st = ctx._current_state
         if st is not None:
             rdr = _live_reader(self)
-            live = {f: v for f, k in (("dhw_temperature", CONF_DHW_TEMP_ENTITY), ("buffer_tank_temperature", CONF_BUFFER_TANK_TEMP_ENTITY), ("room_temperature", CONF_INDOOR_TEMP_ENTITY), ("outdoor_temperature", CONF_OUTDOOR_TEMP_ENTITY)) if (v := rdr.read(k).ok_value) is not None}
+            live = {f: v for f, r in (("dhw_temperature", rdr.read(CONF_DHW_TEMP_ENTITY)), ("buffer_tank_temperature", rdr.read(CONF_BUFFER_TANK_TEMP_ENTITY)), ("room_temperature", rdr.read(CONF_INDOOR_TEMP_ENTITY)), ("outdoor_temperature", rdr.read(CONF_OUTDOOR_TEMP_ENTITY))) if (v := r.ok_value) is not None}
             st = replace(st, **live) if live else st
         return pump_arbiter.ArbiterInputs(
             hass=self.hass, entry=self.entry, config=ctx._config, mode=self._mode,
