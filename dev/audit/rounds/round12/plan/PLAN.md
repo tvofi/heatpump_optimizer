@@ -3223,3 +3223,11 @@ Owner decisions of 2026-12-30, in `dev/programme/RULINGS.md` on the records bran
 - The four closing merges: #5030 (main green again), the late repairs with the safety repair and the text rows, Batch R + Combi alone with two reviewers, the records.
 - The records are finished before the tag, the branches are cleaned up after it. All round 13 branches stay.
 - Critical chain: #5030, late repairs, Batch R + Combi, records, one full green run, the tag.
+
+### Deviation, 2026-12-30: work found on leftover branches
+
+An audit of the leftover branches (`probe/pre-t-audit-lost-work` at `6c1a43fc8a`) and a late review of three text merges (`probe/pre-t-late-4965-4968-4974` at `80f6224834`); by=orch.
+
+- Into Batch R + Combi: the lower-probe guard of a combi store (audit item L1).
+- Into R12-LATE-REPAIRS: the pins of the last 13 unpinned mutation sites (L2) and the untrue user sentences of the late review.
+- To round 13: #3800 and #4379, both open again with carry files; items L4, L5 and D1.
