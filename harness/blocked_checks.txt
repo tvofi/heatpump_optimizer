@@ -1,0 +1,22 @@
+15715 15957 checks inside 17
+   store_as_two_tanks exists and migrates active combi store (Option 1B)
+   active combi migrates to unasked planned as layered (share 0), volumes sum to store + potable, idempotent (Option 1B)
+   tank_in_tank migrates to tank_in_tank with share 0 and lower probe unread
+   inactive combi migration drops old flag and keeps equal ThermalParameters
+   a space charge leaves the combi upper hot-water temperature unchanged
+   from_config guards one_store, clamps share < 1.0, and defaults unset effectiveness to 0.85 (F4)
+   share 0.7 with wood tank modelled warms buffer and never wood tank across joint, scalar and batch walks
+   share 0.7 warms buffer in 2- and 3-group joint and batch walks
+   buffer_charged refuses heat at buffer_max_temp and pump_max_outlet_c, never drags hotter tank down, guards dt=0 (F2b)
+   store_below_kw refusal is booked separately and does not inflate space buffer_refused (F2a, F2c)
+   _with_dhw_power reads at tank minimum (F3) and stays > 0 on a pump limited to the set-point
+   dhw_tank_setpoint holds tap margin, caps at store/pump limits, and cycle never drops below everyday tank temp
+   every dhw_setpoint read in production is on the tap-number allowlist (design §3, F11)
+   tank_levels covers all 4 combi answers x 5 probe shapes (F1, Option 1B)
+   one_store puts both halves of the shell in buffer_room_temp; separate tanks stay on tank_room_temp (F5)
+   _replay_step and _valve_drive ignore combi dhw_charge_below=0.7 (F10)
+   _dhw_setpoint_sweep returns empty dict on one_store (F6)
+15995 16027 checks inside 0
+
+reads [(1353, '_hy_tb_want = _hy_vs.buffer_capacity(_hy_tiny) * (23.0 - 20.0) / 0.25'), (1386, '_hy_dT0 = (_hy_loss - float(_hy_got0.stores[0, 0]) - _hy_loss) / _hy_vs.buffer_capacity(_hy_p)'), (1391, '_hy_dT = (3.0 - float(_hy_got.stores[0, 0]) - _hy_loss) / _hy_vs.buffer_capacity(_hy_p)'), (1398, 'and abs(_hy_dT * _hy_vs.buffer_capacity(_hy_p) - (3.0 - (_hy_q - _hy_src) - _hy_loss)) < 1e-9,'), (6062, 'c_buf, c_w = _tc_vs.buffer_capacity(p), p.wood_tank_thermal_mass'), (7589, '_ss_worst = max(_ss_ua / _hm_vs.buffer_capacity(_ss_m.params), float((_ss_ua * _ss_z.emitter_share / _ss_z.c_node).max()'), (9440, '_pf_caps_j = (_pf_vs.buffer_capacity(_pf_m.params), _pf_m.params.wood_tank_thermal_mass)'), (13022, '_fl_c_buf, _fl_tank = _fl_vs.buffer_capacity(_fl_p), _fl_t["buffer"]'), (13092, '- _fl_vs.buffer_capacity(_fl_p) * np.diff(_fl_t["buffer"]) / _FL_DT)'), (13128, 'heat, c_buf = kw * m.compute_cop(out), _fl_vs.buffer_capacity(p)'), (15792, '_cl_gain = (_cl_jt[5][1] - _cl_ji[5][1]) * _cl_tm.buffer_capacity(_cl_up)'), (15819, '_cl_z_ok = _cl_z_ok and abs((_cl_ja - _cl_jb) * _cl_tm.buffer_capacity(_cl_zp) - _cl_zh) < 0.02 * _cl_zh and abs((_cl_zb'), (16018, '_clr_b1_buf_e = (_clr_b1_on[5][1] - _clr_b1_off[5][1]) * _cl_tm.buffer_capacity(_clr_b1_p)')]
+thermal_model.buffer_capacity False emitters.buffer_capacity True

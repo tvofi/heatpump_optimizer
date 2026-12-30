@@ -1,0 +1,38 @@
+
+=== Feature modules: the model seam ===
+
+-- Batch C: an experiment's steps, a write's marks and a group's floors
+  ok   an experiment asks for the longest part of its half hour that is no longer than the set interval, and only while it runs
+  ok   a sweep holds each level for a cycle from its first command, and its last one after that
+  ok   a probe steps no longer than the cheap night left or its own setting, and is called off a cycle short of the least
+  ok   a probe or a sweep waits where too little of the night is left; a fit does not, nor is one asked whose conditions are not met
+  ok   a finished run says how long it ran at what power, or how many of its levels it held
+  ok   a key stays marked as written until its last writer is done, and not after
+  ok   a reading's age runs from its stamp, and is not known without one
+  ok   a group's masses are held off zero, a radiator has no slab, and a loss ratio missing for one group is 1 for all
+
+-- Ledgered survivors, model seam: the learners' and presets' bounds, one step to each side
+  ok   an override of 0.3 K counts, the smallest that does; null: 0.29 K does not
+  ok   one override's evidence holds at 3 K and at a price weight from 0.5 to 2.5; null: 2 K at twice the mean is 4
+
+-- R12-OWNER-COMBI-LAYERED: two-tank combi store, buffer_charged, Option 1B
+  ok   active combi migrates to unasked planned as layered (share 0), volumes sum to store + potable, idempotent (Option 1B)
+  ok   tank_in_tank migrates to tank_in_tank with share 0 and lower probe unread
+  ok   inactive combi migration drops old flag and keeps equal ThermalParameters
+  ok   a space charge leaves the combi upper hot-water temperature unchanged
+  ok   from_config guards one_store, clamps share < 1.0, and defaults unset effectiveness to 0.85 (F4)
+RAISED at 15715 AttributeError("module 'heatpump_optimizer.thermal_model' has no attribute 'buffer_capacity'")
+  ok   F5 matrix: hybrid, disinfection switch, VVC pump and cooling mode keep one_store and buffer_room_temp ambient
+RAISED at 15995 AttributeError("module 'heatpump_optimizer.thermal_model' has no attribute 'buffer_capacity'")
+  ok   simulate_trajectory_with_dhw clips charge via outlet_bounded_kw before buffer_charged so upper/lower share stays 0.7
+  ok   objective_batch matches objective and 2-group simulate_nzone matches scalar under cop_partload_derate=0.25 and dhw_charge_below=0.7
+  ok   coordinator skips DHW dynamics learning on uniform, tank_in_tank, and direct dhw_charge_below > 0 while learning separate/layered/unasked
+
+-- R12-OWNER-COMBI-LAYERED: combi store runs as two ordinary tanks with no recount
+  ok   R12-OWNER-COMBI-LAYERED: heat_energy, OptimizationResult and current action drop combi_dhw_fraction/recount_dhw
+  ok   the current action's predictive factors: absent from the solve's insight they read 1.0, 1.0 and 0.0, and the combi day's action carries all three
+  ok   settled ledger books the duty split directly on planned, dwell and unplanned intervals
+
+ALL 22 FEATURE CHECKS (MODEL SEAM) PASSED
+exit 0
+not loaded before the section: 16

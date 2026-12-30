@@ -1,0 +1,13 @@
+{'away_until': ('datetime | None', None), 'away_band': ('Mapping[str, Any]', <dataclasses._MISSING_TYPE object at 0x7f6541ff5e80>)} AwayState [('active', 'bool', False), ('source', 'str', 'none'), ('return_time', 'datetime | None', None), ('hours_until_return', 'float | None', None), ('recovery_active', 'bool', False), ('recovery_hours', 'float | None', None), ('target_temperature', 'float | None', None), ('setback_temperature', 'float | None', None), ('dhw_min_temperature', 'float | None', None), ('override_active', 'bool', False), ('override_return_iso', 'str | None', None), ('migrated_helpers', 'bool', False)]
+home, combi, 0 C                             store max 70 rating used 60.0 | warmest top 60.00 lower 60.00 hw 14.82 space 35.1 kWh cost 57.3 | lower over top max 0.0 K, steps>1K 0
+home, separate, 0 C                          store max 70 rating used 60.0 | warmest top 60.00 lower 46.06 hw 4.24 space 12.3 kWh cost 12.9 | lower over top max -10.0 K, steps>1K 0
+home, combi, -15 C                           store max 70 rating used 60.0 | warmest top 45.52 lower 45.52 hw 11.40 space 98.6 kWh cost 138.0 | lower over top max 0.0 K, steps>1K 0
+home, separate, -15 C                        store max 70 rating used 60.0 | warmest top 60.00 lower 33.67 hw 6.77 space 52.3 kWh cost 44.9 | lower over top max -10.0 K, steps>1K 0
+away, back in 60 h, combi, 0 C               store max 70 rating used 60.0 | warmest top 60.00 lower 60.00 hw 14.82 space 35.1 kWh cost 57.3 | lower over top max 0.0 K, steps>1K 0
+away, back in 60 h, separate, 0 C            store max 70 rating used 60.0 | warmest top 60.00 lower 46.06 hw 4.24 space 12.3 kWh cost 12.9 | lower over top max -10.0 K, steps>1K 0
+away, back in 60 h, combi, -15 C             store max 70 rating used 60.0 | warmest top 45.52 lower 45.52 hw 11.40 space 98.6 kWh cost 138.0 | lower over top max 0.0 K, steps>1K 0
+away, back in 60 h, separate, -15 C          store max 70 rating used 60.0 | warmest top 60.00 lower 33.67 hw 6.77 space 52.3 kWh cost 44.9 | lower over top max -10.0 K, steps>1K 0
+away, no return known combi 0.0 TypeError("OptimizationConfig.__init__() got an unexpected keyword argument 'min_temperature'")
+away, no return known separate 0.0 TypeError("OptimizationConfig.__init__() got an unexpected keyword argument 'min_temperature'")
+away, no return known combi -15.0 TypeError("OptimizationConfig.__init__() got an unexpected keyword argument 'min_temperature'")
+away, no return known separate -15.0 TypeError("OptimizationConfig.__init__() got an unexpected keyword argument 'min_temperature'")

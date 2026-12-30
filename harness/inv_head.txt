@@ -1,0 +1,8 @@
+floor -15C loss 0.15 steep price             store max 70 rating used 60.0 | warmest top 55.88 lower 33.79 hw 6.56 space 59.4 kWh cost 128.0 | lower over top max -13.0 K, steps>1K 0
+floor -15C loss 0.25 steep price             store max 70 rating used 60.0 | warmest top 55.88 lower 34.36 hw 6.56 space 113.4 kWh cost 290.0 | lower over top max -13.0 K, steps>1K 0
+floor -5C loss 0.15 steep price              store max 70 rating used 60.0 | warmest top 55.88 lower 70.00 hw 4.60 space 26.6 kWh cost 24.1 | lower over top max 18.0 K, steps>1K 7
+floor -5C loss 0.25 steep price              store max 70 rating used 60.0 | warmest top 55.88 lower 43.94 hw 4.60 space 53.3 kWh cost 103.7 | lower over top max -8.0 K, steps>1K 0
+radiator -15C loss 0.15 steep price          store max 70 rating used 60.0 | warmest top 55.88 lower 33.79 hw 6.56 space 59.4 kWh cost 128.0 | lower over top max -13.0 K, steps>1K 0
+radiator -15C loss 0.25 steep price          store max 70 rating used 60.0 | warmest top 55.88 lower 34.36 hw 6.56 space 113.4 kWh cost 290.0 | lower over top max -13.0 K, steps>1K 0
+radiator -5C loss 0.15 steep price           store max 70 rating used 60.0 | warmest top 55.88 lower 70.00 hw 4.60 space 26.6 kWh cost 24.1 | lower over top max 18.0 K, steps>1K 7
+radiator -5C loss 0.25 steep price           store max 70 rating used 60.0 | warmest top 55.88 lower 43.94 hw 4.60 space 53.3 kWh cost 103.7 | lower over top max -8.0 K, steps>1K 0

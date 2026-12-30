@@ -1,0 +1,6 @@
+posted {'valve': {'mixing_valve_mode': 'smart_write', 'mixing_valve_target': 0.0, 'mixing_valve_write_target_kind': 'indoor', 'flow_curve_cop_enabled': False}, 'buffer': {'buffer_tank_volume': 260.0, 'buffer_max_temperature': 70.0}, 'plant_room': {'tank_room_temperature': 20.0}, 'combi': {'combi_store': 'layered', 'dhw_combi_tank_type': 'internal_coil', 'combi_dhw_effectiveness': 0.85, 'combi_potable_volume_l': 20, 'dhw_combi_legionella_force': False}, 'wood': {'wood_furnace_enabled': False}, 'hybrid': {'hybrid_source_enabled': False}, 'room_source': {'room_source_a_kind': 'none', 'room_source_b_kind': 'none'}, 'circulation': {}, 'after_save': 'menu'}
+type create_entry errors None
+options stored {'mixing_valve_mode': 'smart_write', 'buffer_tank_volume': 260.0, 'tank_room_temperature': 19.0, 'combi_store': 'layered', 'combi_dhw_effectiveness': 0.85, 'combi_potable_volume_l': 20, 'combi_charge_below': 0.0}
+changed {'combi_store': ('unasked', 'layered'), 'tank_room_temperature': ('<absent>', 19.0), 'combi_charge_below': ('<absent>', 0.0)}
+before combi_store unasked charge_below None one_store True read_lower True eps 0.85
+after combi_store layered charge_below 0.0 one_store True read_lower True eps 0.85

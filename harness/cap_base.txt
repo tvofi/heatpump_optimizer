@@ -1,0 +1,6 @@
+combi, cycle due, max 50                     store max 50 rating used 60.0 | warmest top 50.00 lower 50.00 hw 45.93 space 32.6 kWh cost 109.2 | lower over top max 0.0 K, steps>1K 0
+combi, cycle due, max 55                     store max 55 rating used 60.0 | warmest top 54.84 lower 54.84 hw 5.78 space 39.1 kWh cost 54.4 | lower over top max 0.0 K, steps>1K 0
+combi, cycle due, max 58                     store max 58 rating used 60.0 | warmest top 57.03 lower 57.03 hw 7.48 space 39.9 kWh cost 56.0 | lower over top max 0.0 K, steps>1K 0
+combi, cycle due, max 70                     store max 70 rating used 60.0 | warmest top 60.00 lower 60.00 hw 13.78 space 34.3 kWh cost 56.3 | lower over top max 0.0 K, steps>1K 0
+combi, no cycle due, max 55                  store max 55 rating used 60.0 | warmest top 51.18 lower 51.18 hw 3.85 space 41.9 kWh cost 54.7 | lower over top max 0.0 K, steps>1K 0
+separate 200+300, cycle due, max 55          store max 55 rating used 60.0 | warmest top 60.00 lower 46.13 hw 3.55 space 11.5 kWh cost 11.9 | lower over top max -11.3 K, steps>1K 0
