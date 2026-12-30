@@ -7,7 +7,7 @@ tree=de1de4e972fd0611fcc6f3380b2c07eab4cb7ad8
 
 prep rc=0 (0 s, logs/000.log)
 self-test launch rc=0 (0 s, logs/001.log)
-self-test beatd: NOT RUN to its end yet: running for 3 min, last line: no output yet
+self-test beatd: NOT RUN to its end yet: running for 6 min, last line: no output yet
 self-test dev-controls: NOT RUN
 self-test seat-controls: NOT RUN
 self-test mutant-driver-anchors: NOT RUN
