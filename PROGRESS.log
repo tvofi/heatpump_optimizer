@@ -5,3 +5,4 @@
 1798666068 CKPT step 2 handed to an opus builder; step 1a being mapped snapshot b5a71b3731d9
 1798666112 CKPT step 1a mapped, builder starting snapshot e221ee26c90f
 1798666118 HB waits for done-none
+1798666406 HB waits for done-base-entities
