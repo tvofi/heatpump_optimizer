@@ -3,3 +3,4 @@
 1798632567 HB alive
 1798632640 CKPT whole run started detached at 820242c6 (mutation plan) snapshot 0aec958cb5b0
 1798632648 HB waits for done-ciproxy-brc-820242c6-mut
+1798632684 CKPT DONE ciproxy-brc-820242c6-mut: VERDICT FAIL (mutation rc=1, ledger disagrees with inventory: 20 dispositions name no site); RESULT at ciproxy/ciproxy-brc-820242c6-mut 97b9ed7f snapshot e4c78399b7d5
