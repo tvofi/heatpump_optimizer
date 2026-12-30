@@ -1,3 +1,4 @@
 1798634456 INIT r12-patch-brc-settings-text
 1798634467 HB alive
 1798634601 CKPT review read snapshot e9d2083f660e
+1798634661 HB waits for done-base
