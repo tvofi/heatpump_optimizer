@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-30T17:46:12Z",
+  "updated_at": "2026-12-30T17:55:32Z",
   "state": "busy",
   "max_slots": 3,
   "free_slots": 0,
@@ -9,7 +9,7 @@
     "r12-cloud-brc-f3456",
     "r12-cloud-brc-small-rad"
   ],
-  "load_avg": "9.14",
-  "mem_free_mb": 14153,
+  "load_avg": "7.42",
+  "mem_free_mb": 14263,
   "note": "3/3 active: r12-cloud-brc-ckpt2, r12-cloud-brc-f3456, r12-cloud-brc-small-rad"
 }
