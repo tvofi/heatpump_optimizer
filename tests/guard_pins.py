@@ -5192,10 +5192,10 @@ def _pin_61862d35():
 
 def _pin_5b123e9e():
     """usable: a step planned at exactly p_dhw_max - 1e-6 is full; one at p_dhw_max - 2e-6 is topped up (5b123e9e)."""
-    def step7(kw):
+    def step7(kw):  # from 15 C the step ends under the outlet limit, so the top-up heats the tank
         ip = np.zeros(12)
         ip[7] = kw
-        return _sve_greedy([3.0] * 7 + [0.1] + [3.0] * 4, {10: 60.0}, max_temp=70.0, ip=ip)[7]
+        return _sve_greedy([3.0] * 7 + [0.1] + [3.0] * 4, {10: 55.0}, t0=15.0, max_temp=70.0, ip=ip)[7]
     return step7(3.0 - 1e-6) == 3.0 - 1e-6 and step7(3.0 - 2e-6) > 3.0 - 1.5e-6
 
 
