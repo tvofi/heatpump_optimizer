@@ -29,7 +29,7 @@ Tool: `tests/mutation_table.py --anchor`, null control survived in each finished
 | sysid `_slab_drift_bias_halfwidth` GUARD_OFF a6c27bbb | LIVES under `guard_pins.py` | none |
 | sysid `_slab_drift_bias_halfwidth` GUARD_OFF de90014a | LIVES under `guard_pins.py` | none |
 
-Limit: a full drive of every driver takes over half an hour a site here (three were started and stopped unfinished after 25 to 45 minutes, with no verdict), so the main runs were cut to the scripts named. "LIVES" therefore means "not killed by those scripts"; that no other script kills them rests on the nightly's own report (runs 51873101764 and 52033890447). The branch's third site, 07b78c43 in open_meteo, already has its ledger row on main.
+Limit: a full drive of every driver takes over half an hour a site here (four full drives on main were started and stopped unfinished, with no verdict), so the main runs were cut to the scripts named. "LIVES" therefore means "not killed by those scripts"; that no other script kills them rests on the nightly's own report (runs 51873101764 and 52033890447). The branch's third site, 07b78c43 in open_meteo, already has its ledger row on main.
 
 ## Branches
 
