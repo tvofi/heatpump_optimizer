@@ -1,0 +1,93 @@
+ok   a merge verdict at the live head of an open pull request is posted
+ok   with exactly one comment POST
+ok   whose body is the file, byte for byte
+ok   the POST carried the installation token, from a header file
+ok   and that header file was mode 600 while it existed
+ok   the head was read twice: before the mint and again before the POST
+ok   the comment was read back off the API
+ok   and gh_comment.py printed an identical read-back
+ok   naming the App it posted as
+ok   the installation token is revoked on exit
+ok   the private directory is gone after a success
+ok   no token, JWT, key or signature text in stdout or stderr
+ok   (null control: the leak grep does find the token where it really is)
+ok   under bash -x the post still runs
+ok   and no token, JWT, key or signature text reaches the trace
+ok   (null control: a JWT was signed on that run)
+ok   a blocked head-moved verdict posts although its SHA is not the live head
+ok   REFUSE (moved): head moved: the merge verdict names 1111111111111111111111111111111111111111, the live head of #7 is 2222222222222222222222222222222222222222, and fetching main and the head to test a carry failed
+ok   and nothing was minted or posted
+ok   REFUSE (late): head moved: the merge verdict names 1111111111111111111111111111111111111111, the live head of #7 is 2222222222222222222222222222222222222222, and fetching main and the head to test a carry failed
+ok   the minted token is revoked after that refusal
+ok   and the private directory is gone, token and all
+ok   REFUSE (closed): is closed; a verdict posts only on an open one
+ok   REFUSE (noread): could not read pull request #7 on o/r
+ok   REFUSE (nostate): pull request #7's JSON has no state or head
+ok   REFUSE (badhead): the live head of #7 reads as 'not-a-sha'
+ok   REFUSE (usage): usage: app_comment.sh [--dry-run]
+ok   REFUSE (badrepo): repo 'not-a-repo' is not owner/repo
+ok   REFUSE (badpr): pull request 'x7' is not a number
+ok   REFUSE (noappid): App id file missing or empty
+ok   REFUSE (nokey): App private key missing or empty
+ok   REFUSE (baddigits): App id file must hold digits only
+ok   REFUSE (nopriv): could not create a private directory
+ok   REFUSE (nopayload): could not write the comment payload
+ok   REFUSE (nosign): signing the App JWT with
+ok   REFUSE (noinstall): the App has no installation on o/r
+ok   REFUSE (nomint): minting the installation token failed
+ok   REFUSE (notverdict): the first line is not a verdict
+ok     and nothing was minted or posted
+ok   REFUSE (notverdict): the first line is not a verdict
+ok     and nothing was minted or posted
+ok   REFUSE (notverdict): the first line is not a verdict
+ok     and nothing was minted or posted
+ok   REFUSE (notverdict): the first line is not a verdict
+ok     and nothing was minted or posted
+ok   REFUSE (notverdict): the first line is not a verdict
+ok     and nothing was minted or posted
+ok   REFUSE (notverdict): the first line is not a verdict
+ok     and nothing was minted or posted
+ok   REFUSE (shared): gh_comment.py refused the body file
+ok     refused before the mint: nothing minted or posted
+ok   REFUSE (absent): gh_comment.py refused the body file
+ok     before any gh, openssl or curl call
+ok   REFUSE (asauthor): comment 55 posted as hpo-author[bot]
+ok     and it is not reported as verified
+ok     and the token is still revoked
+ok   REFUSE (authoronly): App id file missing or empty
+ok     before any gh, openssl or curl call
+ok   REFUSE (readoff): comment 55 is on the record but did not read back byte-identical
+ok   REFUSE (postfail): the comment POST was refused; nothing posted
+ok   the token is revoked after the failed POST
+ok   the private directory is gone after the failed POST
+ok   and no secret text reached stdout or stderr
+ok   --dry-run passes every refusal
+ok   and makes no curl call: nothing minted, nothing posted
+ok   and signs nothing
+ok   REFUSE (drymoved): head moved: the merge verdict names 1111111111111111111111111111111111111111, the live head of #7 is 2222222222222222222222222222222222222222, and fetching main and the head to test a carry failed
+ok   REFUSE (otherhead): and the fetched head is not it
+ok   a merge verdict posts at a pin-only head it carries to (P264)
+ok   with the carry as the body's last line
+ok   under the verdict file, byte for byte
+ok   printing the carry line
+ok   and the carried body reads back identical
+ok   REFUSE (code): and it does not carry: 
+ok   refused 'head moved', with the carry's reason
+ok   and nothing was minted or posted
+ok   REFUSE (forkpin): and it does not carry: 
+ok   refused as a head that is not ours
+ok   and nothing was minted or posted
+ok   an unmoved head posts with no carry line (null control)
+ok   and prints none
+ok   REFUSE: a blocked verdict whose class word is taught nowhere
+ok   naming the word and the taught list
+ok     before any gh, openssl or curl call
+ok   REFUSE: a blocked verdict whose class word is an alias
+ok   naming the taught word
+ok   REFUSE: the word check itself fails
+ok   naming the tool
+ok   a relayed verdict posts with the word as written: its seat has gone
+ok     and a relayed merge at a moved head is still refused
+ok   every taught class word passes (null control)
+ok     over the whole list the wave script teaches (31 words)
+app_comment self-test: 92 checks, 0 failed
