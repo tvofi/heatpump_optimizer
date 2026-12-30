@@ -16,3 +16,4 @@
 1798631433 CKPT features_model.py stops on a NameError on main; running its tail in a scratch copy snapshot 88689304e333
 1798631463 HB waits for done-tail
 1798631702 HB alive
+1798631735 HB waits for done-tail
