@@ -83,4 +83,4 @@ GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/boost_drift_replay.py rc=0 
     | NameError: name '_oy_ev' is not defined
 NOTE the plan names no closures, no coverage, no stress, no mutation: ask another record or GitHub for these
 REASON: GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_model.py rc=1: FAIL a direct slab sums the floors' losses, with no radiator share in its curve
-VERDICT: INCOMPLETE
+VERDICT: FAIL
