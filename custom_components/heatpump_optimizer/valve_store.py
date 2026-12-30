@@ -767,8 +767,8 @@ def _stores_backing(
     T_buf, T_wood, floor_temp = temps
     C_buf, C_w = capacities_kwh_k
     wood_draw = q_wood_loss = None
-    avail_buf = np.maximum(thermal_power - q_buf_loss + C_buf * np.maximum(0.0, T_buf - floor_temp) / max(dt, 1e-6), 0.0)
     if T_wood is not None:
+        avail_buf = np.maximum(thermal_power - q_buf_loss + C_buf * np.maximum(0.0, T_buf - floor_temp) / max(dt, 1e-6), 0.0)
         q_wood_loss = p.wood_tank_heat_loss_coefficient * (
             T_wood - p.tank_room_temp
         )
@@ -786,7 +786,7 @@ def _stores_backing(
         delivered = tank_bounded_draw(drawn, thermal_power, q_buf_loss, C_buf, T_buf, floor_temp, dt)
     # The scalar branch to the bit: what is delivered of the draw, 0 included, and the whole of it where nothing falls short.
     # Only a row that falls short divides, so a draw of 0 never does.
-    backed = np.divide(delivered, drawn, out=np.ones_like(drawn), where=delivered < drawn)
+    backed = np.divide(delivered, drawn, out=np.ones(np.shape(drawn)), where=delivered < drawn)
     return backed, wood_draw, q_wood_loss
 
 
@@ -1114,6 +1114,8 @@ def nzone_valve_delivery(
     mixed = np.minimum(supply, flow_set)
     inlet = np.where(circuits.bypasses_valve, T_buf, mixed) if circuits.any_bypass else mixed
     excess = np.maximum(0.0, inlet - node)
+    if T_wood is None and not excess.any():  # a valve that passes nothing asks nothing of the tank
+        return ZoneDelivery(excess)
     q = circuits.ua * excess
     if circuits.has_bend:
         q = np.stack([bent(qi, ei, b) for qi, ei, b in zip(q, excess, circuits.bend)])

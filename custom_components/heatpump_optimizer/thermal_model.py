@@ -2128,13 +2128,17 @@ def _nzone_pump_heat(model: ThermalModel, power: np.ndarray, level: Any, weather
     p = model.params
     throttled = p.mixing_valve_mode in mixing_valve.THROTTLING_MODES
     factor = partload_factor(p, np.broadcast_to(level, power.shape)) if p.cop_partload_derate else None
-    outdoor, humidity = weather.outdoor_temps, _step_floats(power.shape[1], weather.humidity, None)
     by_step, factors = power.T.copy(order="C"), None if factor is None else factor.T.copy(order="C")
+    outdoor, humidity = _step_floats(len(by_step), weather.outdoor_temps), _step_floats(len(by_step), weather.humidity, None)
+    if not throttled:  # no tank to read: the whole horizon's heat is known before the walk
+        cops = np.array([float(model._batch_cop(outdoor[i], humidity[i], kw, False)) for i, kw in enumerate(by_step)])
+        known = delivered_heat_kw(p, cops[:, None], by_step, factor=factors)
+        return lambda i, tank, rows: cast(np.ndarray, known[i][rows])
+    runs = by_step.any(axis=1).tolist()
 
     def heat(i: int, tank: np.ndarray, rows: Any) -> np.ndarray:
-        return cast(np.ndarray, delivered_heat_kw(
-            p, model._batch_cop(outdoor[i], humidity[i], tank, throttled), by_step[i][rows],
-            factor=None if factors is None else factors[i][rows]))
+        return cast(np.ndarray, by_step[i][rows] if not runs[i] else delivered_heat_kw(  # idle: no heat, whatever the COP
+            p, model._batch_cop(outdoor[i], humidity[i], tank, throttled), by_step[i][rows], factor=None if factors is None else factors[i][rows]))
 
     return heat
 
@@ -3504,12 +3508,9 @@ class ThermalModel:
             (power_arr.shape[0], power_arr.shape[1]), dt_hours,
             valve_targets=valve_targets, limits=direct_limits(p, dt_hours, held),
             apart=parted(power_arr), full_tracks=full_tracks)
-        if run.store_below_refused is not None:
-            self._last_store_below_refused = run.store_below_refused[0]
-            self._step_store_below_refused = float(run.store_below_refused[0, -1]) if run.store_below_refused.shape[1] else 0.0
-        else:
-            self._last_store_below_refused = None
-            self._step_store_below_refused = 0.0
+        over = run.store_below_refused
+        self._last_store_below_refused = None if over is None else over[0]
+        self._step_store_below_refused = 0.0 if over is None or not over.shape[1] else float(over[0, -1])
         return house_tracks(p, initial_state, run, weather.second_source is not None)
 
     def simulate_trajectory_with_dhw(

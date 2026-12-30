@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import copy
 import math
+from collections import defaultdict
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from functools import lru_cache
@@ -137,7 +138,7 @@ def step_nodes(law: np.ndarray, driven: np.ndarray, rise: np.ndarray) -> np.ndar
     column adds the terms in order for every schedule alike. A matrix product does not: a schedule
     alone would end on another float than as one of a batch.
     """
-    return np.asarray(np.einsum("kj,jb->kb", law, driven) + rise)
+    return cast(np.ndarray, np.einsum("kj,jb->kb", law, driven) + rise)
 
 
 def _worst_substep_rate(p: ThermalParameters, zones: ZoneArrays, two_tank: bool) -> float:
@@ -275,21 +276,19 @@ def _unvalved_flows(
     reach the circuits by their shares, less what a circuit cannot pass at the hottest flow, and the tank
     only stands and cools. ``limits`` is ``None`` for a metered step, whose heat did arrive."""
     total_heat = pump_kw + step.ext
-    q = shares[:, None] * total_heat
-    stood = _stood(p, buffer, dt)
-    refused: Any = 0.0
-    if not float(shares.sum()):
+    q, stood, parts = shares[:, None] * total_heat, _stood(p, buffer, dt), shares.tolist()
+    if not sum(parts):
         return _Flows(q, stood, wood, total_heat)
     if limits is None:
-        return _Flows(q, stood, wood, refused)
+        return _Flows(q, stood, wood, 0.0)
     ua, ceiling = limits.ua, limits.ceiling_c
-    if pump_kw.max() > limits.sure * (ceiling - node.max()):
+    if np.maximum.reduce(pump_kw) > limits.sure * (ceiling - np.maximum.reduce(node, axis=None)):
         over = np.stack([
             direct_excess_kw(share * pump_kw, node[k], share * ua, ceiling, mass, dt)
-            for k, (share, mass) in enumerate(zip(shares.tolist(), masses.tolist()))
+            for k, (share, mass) in enumerate(zip(parts, masses.tolist()))
         ])
-        q, refused = q - over, sum_circuits(over)
-    return _Flows(q, stood, wood, refused)
+        return _Flows(q - over, stood, wood, sum_circuits(over))
+    return _Flows(q, stood, wood, 0.0)
 
 
 def _valved_flows(
@@ -416,44 +415,65 @@ class _SpanPlan(NamedTuple):
     track_flows: Sequence[int]
 
 
+def _direct_span(
+    span: _Span, now: np.ndarray, stores: tuple[np.ndarray, np.ndarray | None], plan: _SpanPlan, books: dict[int, np.ndarray],
+) -> np.ndarray:
+    """Nodes ``[steps, N, b]`` without a valve; ``books[0]`` takes refused heat."""
+    shares, masses = cast(np.ndarray, plan.circuits.share), cast(np.ndarray, plan.circuits.masses)
+    n_nodes, steps, limits = len(now), range(span.first, span.last), plan.limits
+    pump_kw = np.array([plan.pump_heat(i, stores[0], span.rows) for i in steps])
+    total = pump_kw + np.array([plan.sky.ext[i] for i in steps])[:, None]
+    walk = np.empty((len(steps) + 1, n_nodes + len(plan.places), len(span.rows)))
+    walk[0, :n_nodes] = now
+    walk[:-1, n_nodes:] = shares[:, None] * total[:, None, :]
+    if not sum(shares.tolist()):
+        limits, books[0] = None, total
+    peaks = None if limits is None else np.maximum.reduce(pump_kw, axis=1).tolist()
+    for at, (i, driven) in enumerate(zip(steps, walk)):
+        if limits is not None and peaks is not None and peaks[at] > limits.sure * (limits.ceiling_c - np.maximum.reduce(driven[:n_nodes], axis=None)):
+            flows = _unvalved_flows(plan.p, shares, masses, limits, driven[plan.places], *stores, pump_kw[at], _Step(plan.sky.ext[i], math.inf, None), plan.dt)
+            driven[n_nodes:], books[0][at] = flows.emitter_kw, flows.refused
+        walk[at + 1, :n_nodes] = step_nodes(plan.laws[i], driven, plan.rise[i])
+    return walk[1:, :n_nodes]
+
+
 def _run_span(
     span: _Span, state: tuple[np.ndarray, np.ndarray, np.ndarray | None], plan: _SpanPlan,
 ) -> tuple[tuple[np.ndarray, np.ndarray, np.ndarray | None], _SpanRecord]:
     """Walk one span of shared-start schedules and return updated state plus the recorded arrays."""
-    now, buffer, wood = state
-    now, buffer, wood = now[:, span.came], buffer[span.came], None if wood is None else wood[span.came]
-    steps, driven = span.last - span.first, np.empty((plan.n_nodes + len(plan.places), len(span.rows)))
-    after, stood, burnt = np.empty((steps, *now.shape)), np.empty((steps, len(buffer))), np.empty((steps, len(buffer)))
-    books: dict[int, np.ndarray] = {}
-    shares: Any = plan.circuits.share
-    masses: Any = plan.circuits.masses
-    for at, i in enumerate(range(span.first, span.last)):
-        step = _Step(plan.sky.ext[i], plan.curve[i], None if plan.lift is None else plan.lift.at(i))
-        held = plan.limits
-        for _ in range(plan.n_sub):
-            driven[:plan.n_nodes] = now
-            node, pump_kw = driven[plan.places], plan.pump_heat(i, buffer, span.rows)
-            flows = _valved_flows(
-                plan.p, plan.circuits, driven[:plan.n_air], node, buffer, wood, plan.two_tank, pump_kw, step, plan.dt,
-            ) if plan.throttled else _unvalved_flows(plan.p, shares, masses, held, node, buffer, wood, pump_kw, step, plan.dt)
-            driven[plan.n_nodes:] = flows.emitter_kw
-            now, buffer, wood = step_nodes(plan.laws[i], driven, plan.rise[i]), flows.buffer, flows.wood
-            for flow in plan.track_flows:
-                kw = flows[3 + flow]
-                if not isinstance(kw, float):
-                    if flow not in books:
-                        books[flow] = np.zeros_like(stood)
-                    books[flow][at] += kw
+    now, buffer, wood = state[0][:, span.came], state[1][span.came], None if state[2] is None else state[2][span.came]
+    steps = range(span.first, span.last)
+    after, stood = np.empty((len(steps), *now.shape)), np.empty((len(steps), len(buffer)))
+    driven, burnt = np.empty((plan.n_nodes + len(plan.places), len(buffer))), None if wood is None else np.empty_like(stood)
+    books: dict[int, np.ndarray] = defaultdict(lambda: np.zeros_like(stood))
+    if not plan.throttled:  # nodes walk at once; loop below cools the standing tank and books store_below_kw
+        refusals = books if 0 in plan.track_flows else books.copy()
+        after = _direct_span(span, now, (buffer, wood), plan, refusals)
+        now = after[-1]
+    for at, i in enumerate(steps):
+        if plan.throttled:
+            step = _Step(plan.sky.ext[i], plan.curve[i], None if plan.lift is None else plan.lift.at(i))
+            for _ in range(plan.n_sub):
+                driven[:plan.n_nodes] = now
+                flows = _valved_flows(
+                    plan.p, plan.circuits, driven[:plan.n_air], driven.take(plan.places, axis=0), buffer, wood,
+                    plan.two_tank, plan.pump_heat(i, buffer, span.rows), step, plan.dt)
+                driven[plan.n_nodes:] = flows.emitter_kw
+                after[at] = now = step_nodes(plan.laws[i], driven, plan.rise[i])
+                buffer, wood = flows.buffer, flows.wood
+                for flow in plan.track_flows:
+                    kw = flows[3 + flow]
+                    if not isinstance(kw, float):
+                        books[flow][at] += kw
+        else:
+            buffer = _stood(plan.p, buffer, plan.dt)
         if plan.store_below_kw is not None:
-            below_i = plan.store_below_kw[span.rows, i] if plan.store_below_kw.ndim == 2 else float(plan.store_below_kw[i])
-            buffer, below_over = buffer_charged(plan.p, buffer, below_i, plan.dt * plan.n_sub)
-            if 6 not in books:
-                books[6] = np.zeros_like(stood)
-            books[6][at] = below_over
-        after[at], stood[at] = now, buffer
-        if wood is not None:
+            below = plan.store_below_kw[span.rows, i] if plan.store_below_kw.ndim == 2 else float(plan.store_below_kw[i])
+            buffer, books[6][at] = buffer_charged(plan.p, buffer, below, plan.dt * plan.n_sub)
+        stood[at] = buffer
+        if burnt is not None:
             burnt[at] = wood
-    return (now, buffer, wood), (slice(span.first + 1, span.last + 1), after, stood, burnt if wood is not None else None, books, span.of)
+    return (now, buffer, wood), (slice(span.first + 1, span.last + 1), after, stood, burnt, books, span.of)
 
 
 def _scatter_values(src: np.ndarray, of: np.ndarray, dest: np.ndarray, rows: int) -> None:
