@@ -48,7 +48,7 @@ self-test machinery-ratchet rc=0 (9 s, logs/039.log)
 self-test codeql-leg-scope rc=0 (0 s, logs/040.log)
 self-test merge-fast-path rc=0 (0 s, logs/041.log)
 self-test p3-move-ledger-and rc=0 (0 s, logs/042.log)
-self-test temp-or-machine-path: NOT RUN
+self-test temp-or-machine-path rc=0 (1 s, logs/043.log)
 self-test bare-array-expansion: NOT RUN
 self-test push-names-the-host: NOT RUN
 self-test orchestrator-tick: NOT RUN
