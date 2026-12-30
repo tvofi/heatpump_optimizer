@@ -5,7 +5,7 @@ target=820242c65bb0f6e8631a0d9b985768e3d2442776
 main=5f85c2f1743fcf3e5db7ce83e10010721040c5d1
 tree=541474eda5339147295584fd79615d2a54bb2380
 
-derive_closures: NOT RUN to its end yet: running for 12 min, last line: [12:13:01] record tests/arch_score.py --smoke
+derive_closures: NOT RUN to its end yet: running for 15 min, last line: [12:13:01] record tests/arch_score.py --smoke
 closure-check: NOT RUN
 
 VERDICT: INCOMPLETE
