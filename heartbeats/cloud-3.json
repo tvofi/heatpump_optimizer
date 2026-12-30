@@ -1,15 +1,14 @@
 {
   "worker": "cloud-3",
-  "updated_at": "2026-12-30T18:52:14Z",
-  "state": "busy",
+  "updated_at": "2026-12-30T18:53:38Z",
+  "state": "working",
   "max_slots": 3,
-  "free_slots": 0,
+  "free_slots": 1,
   "active_jobs": [
     "r12-cloud-m2-houses-fixes",
-    "r12-cloud-m2-rest-3-5",
     "r12-cloud-m2-houses-456"
   ],
-  "load_avg": "2.71,2.03,1.60",
-  "mem_free_mb": 14252,
-  "note": "3/3 slots busy: r12-cloud-m2-houses-fixes, r12-cloud-m2-rest-3-5, r12-cloud-m2-houses-456"
+  "load_avg": "1.89,1.93,1.60",
+  "mem_free_mb": 14790,
+  "note": "r12-cloud-m2-rest-3-5 done (6 jobs done); working 2/3 slots"
 }
