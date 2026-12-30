@@ -346,4 +346,4 @@ GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/entities.py rc=1 (1519 s, l
     | 3 of 3495 ENTITY CHECKS FAILED
 NOTE the plan names no closures, no coverage, no stress, no mutation: ask another record or GitHub for these
 REASON: GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/entities.py rc=1: FAIL a3:roster  [1 registered, 84 in the committed collect() roster; missing=['binary_sensor.heat_pump_optimizer_away_mode', 'binary_sensor.heat_pump_optimizer_external_heat_source', 'binary_sensor.heat_pump_optimizer_input_probl
-VERDICT: INCOMPLETE
+VERDICT: FAIL
