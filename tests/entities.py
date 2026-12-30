@@ -54129,11 +54129,21 @@ def _htb_wf_defects(text: str) -> list[str]:
     if set(on) != {"schedule", "workflow_dispatch"}:
         out.append(f"triggers={sorted(on)}, want schedule+workflow_dispatch")
     jobs = doc.get("jobs") or {}
-    if set(jobs) != {"prepare", "publish"}:
-        out.append(f"jobs={sorted(jobs)}, want prepare+publish")
+    if set(jobs) != {"withdraw", "prepare", "publish"}:
+        out.append(f"jobs={sorted(jobs)}, want withdraw+prepare+publish")
         return out
     prep_txt = _workflow_job(text, "prepare")
     pub_txt = _workflow_job(text, "publish")
+    wd = jobs["withdraw"]
+    if wd.get("needs") or wd.get("if") != "github.ref == 'refs/heads/main'":
+        out.append("withdraw must run in every run on main")
+    if jobs["publish"].get("needs") != ["withdraw", "prepare"] or "needs.withdraw.result == 'success'" not in pub_txt:
+        out.append("publish must follow a withdrawal that succeeded")
+    mints = [re.findall(r"^ *mint_token (.*)$", t, re.M) for t in (_workflow_job(text, "withdraw"), pub_txt)]
+    if mints != [["\"$REPO\" '{\"pull_requests\":\"write\"}'"],
+                 ["\"$REPO\" '{\"contents\":\"write\",\"pull_requests\":\"write\"}'",
+                  "\"$REPO\" '{\"pull_requests\":\"write\"}'"]]:
+        out.append(f"tokens are not narrowed to their step: {mints}")
     if "secrets." in prep_txt or "\n    environment:" in prep_txt:
         out.append("prepare must hold zero secrets and no environment")
     if "cache: pip" not in prep_txt or "cache-dependency-path: tests/requirements-*.txt" not in prep_txt:
@@ -54181,6 +54191,11 @@ _HTB_WF_PLANTS = {
     "arms auto-merge": _HTB_WF_TEXT.replace(
         "gh pr ready --undo", 'gh pr merge --auto "$PR_NUM"; gh pr ready --undo', 1
     ),
+    "author token whole": _HTB_WF_TEXT.replace(""" '{"contents":"write","pull_requests":"write"}'""", "", 1),
+    "withdraw waits for prepare": _HTB_WF_TEXT.replace(
+        "  withdraw:\n", "  withdraw:\n    needs: [prepare]\n", 1),
+    "publish without withdraw": _HTB_WF_TEXT.replace(
+        "needs.withdraw.result == 'success'", "true", 1),
     "drop pip cache": _HTB_WF_TEXT.replace("          cache: pip\n", "", 1),
 }
 _HTB_WF_MISSED = [k for k, v in _HTB_WF_PLANTS.items() if not _htb_wf_defects(v)]
@@ -54255,11 +54270,12 @@ def _htb_opener(routes: dict):
     return _open
 
 
-def _pypi_body(age_h: float, *, wheel: bool = True, yanked: bool = False, requires: list | None = ()):
+def _pypi_body(age_h: float, *, wheel: bool = True, yanked: bool = False, requires: list | None = (),
+               digest: str = _HTB_H64):
     ts = (_HTB_NOW - _htb_td(hours=age_h)).isoformat().replace("+00:00", "Z")
-    urls = [{"packagetype": "sdist", "filename": "x-1.tar.gz", "upload_time_iso_8601": ts, "yanked": yanked}]
+    urls = [{"packagetype": "sdist", "filename": "x-1.tar.gz", "upload_time_iso_8601": ts, "yanked": yanked, "digests": {"sha256": digest}}]
     if wheel:
-        urls.append({"packagetype": "bdist_wheel", "filename": "x-1-py3-none-any.whl", "upload_time_iso_8601": ts, "yanked": yanked})
+        urls.append({"packagetype": "bdist_wheel", "filename": "x-1-py3-none-any.whl", "upload_time_iso_8601": ts, "yanked": yanked, "digests": {"sha256": digest}})
     requires = None if requires is None else list(requires)
     return {"info": {"yanked": yanked, "requires_dist": requires}, "urls": urls}
 
@@ -54281,13 +54297,13 @@ _vb_single_wait = _htb.verify_bundle(_HTB_OLD, _HTB_NEW_PURE, _base_sha, _HTB_BU
 _vb_single_ok = _htb.verify_bundle(_HTB_OLD, _HTB_NEW_PURE, _base_sha, _HTB_BUDGET, "2026.12.5", docker_ver="", now=_HTB_NOW, opener=_htb_opener({_HA_URL: (200, _pypi_body(25))}))
 _vb_trans_71 = _htb.verify_bundle(_HTB_OLD, _HTB_NEW_TRANS, _base_sha, _HTB_BUDGET, "2026.12.5", docker_ver="2026.12.5", now=_HTB_NOW, opener=_htb_opener({_HA_URL: (200, _pypi_body(80)), _GH_URL: (200, {}), _AIO_URL: (200, _pypi_body(71))}))
 _vb_trans_73 = _htb.verify_bundle(_HTB_OLD, _HTB_NEW_TRANS, _base_sha, _HTB_BUDGET, "2026.12.5", docker_ver="2026.12.5", now=_HTB_NOW, opener=_htb_opener({_HA_URL: (200, _pypi_body(80)), _GH_URL: (200, {}), _AIO_URL: (200, _pypi_body(73))}))
-_vb_sdist = _htb.verify_bundle(_HTB_OLD, _HTB_NEW_SDIST, _base_sha, _HTB_BUDGET, "2026.12.5", docker_ver="2026.12.5", now=_HTB_NOW, opener=_htb_opener({_HA_URL: (200, _pypi_body(80)), _GH_URL: (200, {}), _NEW_URL: (200, _pypi_body(80, wheel=False))}))
+_vb_sdist = _htb.verify_bundle(_HTB_OLD, _HTB_NEW_SDIST, _base_sha, _HTB_BUDGET, "2026.12.5", docker_ver="2026.12.5", now=_HTB_NOW, opener=_htb_opener({_HA_URL: (200, _pypi_body(80)), _GH_URL: (200, {}), _NEW_URL: (200, _pypi_body(80, wheel=False, digest=_HTB_H64B))}))
 
 R.check(
     "ha_typing_bump check-release and verify-bundle enforce PyPI wait, base-SHA race (exit 4), yanked refusal, new-sdist detection, and 6h/24h/72h cooldown tiers",
     (_cr_404, _cr_ok, _cr_ready) == ("waiting-pypi", "up-to-date", "ready")
     and _vb_race == 4
-    and _vb_yank[0] == 1 and _vb_yank[1]["any_yanked"] is True
+    and _vb_yank[0] == 1 and _vb_yank[1]["status"] == "invalid"
     and _vb_tri_ok[0] == 0 and _vb_tri_ok[1]["triple_origin"] is True and _vb_tri_ok[1]["cooldown_ok"] is True
     and _vb_single_wait[0] == 0 and _vb_single_wait[1]["triple_origin"] is False and _vb_single_wait[1]["cooldown_ok"] is False
     and _vb_single_ok[0] == 0 and _vb_single_ok[1]["cooldown_ok"] is True
@@ -54389,11 +54405,11 @@ _HTB_REFUSALS = {
     "unchecked lock": ({"checked_lock": _HTB_NEW_TRANS}, "differs from the lock mypy checked"),
     "owners unread": ({"codeowners_text": None}, "CODEOWNERS check failed"),
     "owned": ({"codeowners_text": _HTB_CO + "/tests/requirements-typing.txt @tvofi\n"}, "is code-owned"),
-    "header": (_htb_lock(_HTB_HDR), "header is not byte-identical"),
-    "split": (_htb_lock(_HTB_NOBLANK), "lockfile split failed"),
+    "header": (_htb_lock(_HTB_HDR), "header is not main's"),
+    "split": (_htb_lock(_HTB_NOBLANK), "no blank line"),
     "stale hash": (_htb_lock(_HTB_STALE), "stale-hash comment"),
-    "unhashed": (_htb_lock(_HTB_NEW_PURE + "foo==1.0\n"), "unhashed or unpinned"),
-    "empty lock": (_htb_lock("# h\n\n"), "contains no requirements"),
+    "unhashed": (_htb_lock(_HTB_NEW_PURE + "foo==1.0\n"), "not a pin with its hashes"),
+    "empty lock": (_htb_lock("# h\n\n"), "not a pin with its hashes"),
     "sdist": (_htb_rep(new_sdist_only=["p==1"]), "new sdist-only"),
     "sdist unread": (_htb_rep(new_sdist_only=None), "new sdist-only"),
     "removed": (_htb_rep(removed_pins=["zeroconf"]), "removed from the lock"),
@@ -54402,7 +54418,8 @@ _HTB_REFUSALS = {
     "budget": ({"budget": _HTB_BUDGET2}, "typing budget disagreement"),
     "stable pin": (_htb_rep(target="2026.12.9"), "stable pin not ok"),
     "mypy": ({"mypy_rc": 1}, "mypy exited"),
-    "yanked": (_htb_rep(any_yanked=True), "yanked package detected"),
+    "bundle refused": (_htb_rep(problems=["x"]), "verify-bundle refused"),
+    "bundle unread": (_htb_rep(problems=None), "verify-bundle refused"),
     "cooldown": (_htb_rep(cooldown_ok=False), "release-age cooldown"),
     "switch off": ({"automerge_var": "off"}, "HA_TYPING_AUTOMERGE is"),
     "switch ON": ({"automerge_var": "ON"}, "HA_TYPING_AUTOMERGE is"),
@@ -54424,29 +54441,79 @@ def _htb_vb(new=_HTB_NEW_PURE, *, old=_HTB_OLD, budget=_HTB_BUDGET, target="2026
 
 
 _HTB_BUNDLE_BAD = {
-    "header": (_htb_vb(_HTB_HDR), "header changed"),
+    "header": (_htb_vb(_HTB_HDR), "header is not main's"),
     "split": (_htb_vb(_HTB_NOBLANK), "no blank line"),
     "stale hash": (_htb_vb(_HTB_STALE), "stale-hash comment"),
-    "unhashed": (_htb_vb(_HTB_NEW_PURE + "foo==1.0\n"), "unhashed or unpinned"),
+    "unhashed": (_htb_vb(_HTB_NEW_PURE + "foo==1.0\n"), "not a pin with its hashes"),
+    **{f"form: {k}": (_htb_vb(v), "not a pin with its hashes") for k, v in {
+        "option": _HTB_NEW_PURE + "--extra-index-url https://evil.invalid/simple\n",
+        "option behind a comment": _HTB_NEW_PURE + "# note \\\n--extra-index-url https://evil.invalid/simple\n",
+        "comment": _HTB_NEW_PURE + "# note\n",
+        "blank line": _HTB_NEW_PURE + "\n",
+        "no newline": _HTB_NEW_PURE[:-1],
+        "marker": _HTB_NEW_PURE.replace("mypy==2.4.1", "mypy==2.4.1 ; python_version>'3'"),
+        "carriage return": _HTB_NEW_PURE.replace("mypy==2.4.1 \\\n", "mypy==2.4.1 \\\r\n"),
+        "option on a pin": _HTB_NEW_PURE[:-1] + " --no-binary=mypy\n",
+    }.items()},
+    "pinned twice": (_htb_vb(_HTB_NEW_PURE + f"Mypy==2.4.1 \\\n    --hash=sha256:{_HTB_H64}\n"), "pinned twice"),
+    "hash of an unchanged pin": (_htb_vb(_HTB_NEW_PURE.replace(f"mypy==2.4.1 \\\n    --hash=sha256:{_HTB_H64}",
+                                                               f"mypy==2.4.1 \\\n    --hash=sha256:{_HTB_H64B}")),
+                                 "mypy==2.4.1 is unchanged but its lines are not main's"),
+    "hash PyPI does not list": (_htb_vb(routes={_HA_URL: (200, _pypi_body(80, digest=_HTB_H64B))}),
+                                "are not the digests PyPI lists"),
+    "file PyPI lists beside it": (_htb_vb(routes={_HA_URL: (200, {**_pypi_body(80), "urls": [
+        *_pypi_body(80)["urls"], *_pypi_body(80, digest=_HTB_H64B)["urls"]]})}), "are not the digests PyPI lists"),
     "budget": (_htb_vb(budget=_HTB_BUDGET2), "budget disagreement"),
     "stable pin": (_htb_vb(target="2026.12.9"), "stable pin not ok"),
     "nothing changed": (_htb_vb(_HTB_OLD, target="2026.12.4"), "no package versions changed"),
-    "yanked": (_htb_vb(routes={_HA_URL: (200, _pypi_body(80, yanked=True))}), "yanked package"),
+    "yanked": (_htb_vb(routes={_HA_URL: (200, {**_pypi_body(80), "info": {"yanked": True, "requires_dist": []}})}), "yanked package"),
 }
 _htb_vb_unnamed = {k: (rc, r.get("problems")) for k, ((rc, r), needle) in _HTB_BUNDLE_BAD.items()
                    if rc != 1 or not any(needle in p for p in r["problems"])}
 _AIO_500 = _htb_vb(_HTB_NEW_TRANS, routes={_HA_URL: (200, _pypi_body(80)), _AIO_URL: (500, {})})
 _HA_23 = _htb_vb(routes={_HA_URL: (200, _pypi_body(23))})
 _HA_UNTIMED = _htb_vb(routes={_HA_URL: (200, {"info": {"requires_dist": []}, "urls": [
-    {"packagetype": "bdist_wheel", "filename": "x-1-py3-none-any.whl"}]})})
+    *_pypi_body(80)["urls"], {"packagetype": "bdist_wheel", "filename": "x-1-py3-none-any.whl"}]})})
+_HA_LATE = _htb_vb(routes={_HA_URL: (200, {**_pypi_body(80), "urls": [
+    *_pypi_body(80)["urls"], *_pypi_body(0.1)["urls"]]})})
 _HA_5H = _htb_vb(docker="2026.12.5", routes={_HA_URL: (200, _pypi_body(5)), _GH_URL: (200, {})})
 _HA_UNAGREED = _htb_vb(docker="2026.12.4", routes={_HA_URL: (200, _pypi_body(7)), _GH_URL: (200, {})})
-_HA_YANKED = _htb_vb(routes={_HA_URL: (200, {**_pypi_body(80), "info": {"yanked": True, "requires_dist": []}})})
 R.check("ha_typing_bump verify-bundle refuses one case per condition, by name, and holds the cooldown at 23h, "
-        "5h, an unread release, an untimed one, a disagreeing image and a yank",
+        "5h, an unread release, an untimed file, a file added later and a disagreeing image",
         _htb_vb_unnamed == {}
-        and [x[1]["cooldown_ok"] for x in (_AIO_500, _HA_23, _HA_UNTIMED, _HA_5H, _HA_UNAGREED, _HA_YANKED)] == [False] * 6,
-        f"unnamed={_htb_vb_unnamed} cooldown={[x[1]['cooldown_ok'] for x in (_AIO_500, _HA_23, _HA_UNTIMED, _HA_5H, _HA_UNAGREED, _HA_YANKED)]}")
+        and [x[1]["cooldown_ok"] for x in (_AIO_500, _HA_23, _HA_UNTIMED, _HA_5H, _HA_UNAGREED, _HA_LATE)] == [False] * 6,
+        f"unnamed={_htb_vb_unnamed} cooldown={[x[1]['cooldown_ok'] for x in (_AIO_500, _HA_23, _HA_UNTIMED, _HA_5H, _HA_UNAGREED, _HA_LATE)]}")
+
+_AIO_OLD_URL = "https://pypi.org/pypi/aiohttp/3.14.5/json"
+
+
+def _htb_sdist(old_route):
+    return _htb_vb(_HTB_NEW_TRANS, routes={
+        _HA_URL: (200, _pypi_body(80)), _AIO_URL: (200, _pypi_body(80, wheel=False)),
+        **old_route})[1]["new_sdist_only"]
+
+
+_sd_had = _htb_sdist({_AIO_OLD_URL: (200, _pypi_body(900))})
+_sd_never = _htb_sdist({_AIO_OLD_URL: (200, _pypi_body(900, wheel=False))})
+_sd_unread = _htb_sdist({})
+R.check("ha_typing_bump names a package whose wheel is gone, and not one that never had a wheel",
+        (_sd_had, _sd_never) == (["aiohttp==3.14.6"], []), f"had={_sd_had} never={_sd_never}")
+R.check("ha_typing_bump names a source-only package whose old release is unread",
+        _sd_unread == ["aiohttp==3.14.6"], str(_sd_unread))
+
+
+def _htb_ready(code=200, filename="x-1-py3-none-any.whl", yanked=False):
+    return _htb.check_release(_HTB_OLD, "2026.12.5", opener=_htb_opener({_HA_URL: (code, {
+        "info": {"yanked": yanked}, "urls": [{"packagetype": "bdist_wheel", "filename": filename}]})}))[0]
+
+
+_rd_got = [_htb_ready(filename=f"x-1-{t}.whl") for t in
+           ("py3-none-any", "cp314-cp314-manylinux_2_28_x86_64", "cp313-cp313-manylinux_2_28_x86_64", "cp313-cp313-win_amd64")]
+R.check("ha_typing_bump waits for a release that has a file for this Python",
+        _rd_got == ["ready", "ready", "waiting-pypi", "waiting-pypi"], str(_rd_got))
+_rd_other = [_htb_ready(code=203), _htb_ready(yanked=True)]
+R.check("ha_typing_bump waits for a release that answers 200 and is not yanked",
+        _rd_other == ["waiting-pypi"] * 2, str(_rd_other))
 
 # N4: pins older than the target's own exact requirement, and pins that vanish
 _HTB_REQ = ["aiohttp==3.14.7", "mypy[x] == 2.4.1", "mypy==9 ; extra == \"all\"", "homeassistant-stubs>=1"]
@@ -54462,10 +54529,10 @@ R.check("ha_typing_bump lists a pin below the target's exact requirement and a r
         f"below={_n4_below} unread={_n4_unread} removed={_n4_gone} order={_n4_order}")
 
 _HTB_PP = {
-    "stale hash": ("# aiohttp==1\n\n" + _HTB_OLD.split("\n\n", 1)[1], _PP_NO_M, _HTB_BUDGET, "2026.12.5", "lock header names"),
-    "unhashed": (_HTB_OLD, _PP_NO_M + "foo==1.0\n", _HTB_BUDGET, "2026.12.5", "unhashed or unpinned"),
+    "stale hash": ("# aiohttp==1\n\n" + _HTB_OLD.split("\n\n", 1)[1], _PP_NO_M, _HTB_BUDGET, "2026.12.5", "stale-hash comment"),
+    "unhashed": (_HTB_OLD, _PP_NO_M + "foo==1.0\n", _HTB_BUDGET, "2026.12.5", "not a pin with its hashes"),
     "budget": (_HTB_OLD, _PP_NO_M, _HTB_BUDGET2, "2026.12.5", "budget disagreement"),
-    "stable pin": (_HTB_OLD, _PP_NO_M, _HTB_BUDGET, "2026.12.9", "stable pin check not ok"),
+    "stable pin": (_HTB_OLD, _PP_NO_M, _HTB_BUDGET, "2026.12.9", "stable pin not ok"),
 }
 _htb_pp_unnamed = {}
 for _k, (_o, _b, _bud, _t, _needle) in _HTB_PP.items():
@@ -54477,6 +54544,12 @@ for _k, (_o, _b, _bud, _t, _needle) in _HTB_PP.items():
             _htb_pp_unnamed[_k] = str(_e)
 R.check("ha_typing_bump compile refuses one case per lock invariant, by name", _htb_pp_unnamed == {},
         str(_htb_pp_unnamed))
+
+_pp_late = _htb.postprocess_lock(
+    _HTB_OLD, _PP_NO_M.replace(_HTB_H64, f"{_HTB_H64B} \\\n    --hash=sha256:{_HTB_H64}"), _HTB_BUDGET, "2026.12.5")
+_pp_moved = {k for k, v in _htb.lock_stanzas(_pp_late).items() if _HTB_H64B in v[1]}
+R.check("ha_typing_bump compile keeps main's lines for a pin whose version stays, whatever PyPI lists now",
+        _pp_moved == {"homeassistant", "orjson"}, str(_pp_moved))
 
 # F1: nothing is armed; approval and merge happen at a head read in this run
 _HTB_APPROVAL = {"id": 7, "state": "APPROVED", "commit_id": _HTB_HEAD, "user": {"login": "hpo-approver[bot]"}}
@@ -54497,52 +54570,65 @@ R.check("ha_typing_bump takes gate as green only from the newest Actions run of 
 
 
 def _htb_land(*, why=(), reviews=(), gate=(_HTB_GATE,), approver=True, codes=None, unread=""):
-    calls, codes = [], codes or {}
+    """land against a GitHub that keeps its reviews: (rc, lines, writes, approvals left)."""
+    calls, codes, state = [], codes or {}, [dict(r) for r in reviews]
 
     def call(method, path, header, body=None):
-        tail = path.split(f"repos/{_HTB_REPO}/", 1)[1].split("?")[0]
+        tail, _, query = path.split(f"repos/{_HTB_REPO}/", 1)[1].partition("?")
         if method != "GET":
             calls.append((method, tail, header, (body or {}).get("sha") or (body or {}).get("commit_id")))
-            return codes.get(method, 200), {}
+            code = codes.get(tail.rsplit("/", 1)[1], 200)
+            if code == 200 and method == "POST":
+                state.append({**_HTB_APPROVAL, "id": 8, "commit_id": body["commit_id"]})
+            if code == 200 and tail.endswith("dismissals"):
+                next(r for r in state if str(r["id"]) == tail.split("/")[3])["state"] = "DISMISSED"
+            return code, {}
         if unread and tail.endswith(unread):
             return 502, None
         if tail.endswith("check-runs"):
             return 200, {"check_runs": list(gate)}
-        return 200, list(reviews) if tail.endswith("reviews") else []
+        if tail.endswith("reviews"):
+            page = int(re.search(r"\bpage=(\d+)", query)[1])
+            return 200, state[100 * (page - 1):100 * page]
+        return 200, [{"number": 9}] if tail == "pulls" else []
 
     headers = {"author": "A", "approver": "B" if approver else None, "checks": "C"}
     rc, lines = _htb.land(9, _HTB_HEAD, _HTB_REPO, headers, lambda *_a: list(why), call=call)
-    return rc, lines, calls
+    return rc, lines, calls, _htb.standing_approvals(state)
 
 
 _HTB_POST = ("POST", "pulls/9/reviews", "B", _HTB_HEAD)
 _HTB_PUT = ("PUT", "pulls/9/merge", "A", _HTB_HEAD)
 _HTB_DISMISS = ("PUT", "pulls/9/reviews/7/dismissals", "A", None)
+_HTB_BACK = ("PUT", "pulls/9/reviews/8/dismissals", "A", None)
+_HTB_OLDER = {**_HTB_APPROVAL, "commit_id": "2" * 40}
 _HTB_LAND = {
-    "green": (_htb_land(), 0, [_HTB_POST, _HTB_PUT], "merged"),
-    "approved already": (_htb_land(reviews=[_HTB_APPROVAL]), 0, [_HTB_PUT], "merged"),
-    "approval at an older head": (_htb_land(reviews=[{**_HTB_APPROVAL, "commit_id": "2" * 40}]), 0,
-                                  [_HTB_POST, _HTB_PUT], "merged"),
-    "gate pending": (_htb_land(gate=()), 0, [_HTB_POST], "pending: gate is not green"),
+    "green": (_htb_land(), 0, [_HTB_POST, _HTB_PUT], "merged", [8]),
+    "approved already": (_htb_land(reviews=[_HTB_APPROVAL]), 0, [_HTB_DISMISS, _HTB_POST, _HTB_PUT], "merged", [8]),
+    "gate pending": (_htb_land(gate=(), reviews=[_HTB_APPROVAL]), 0, [_HTB_DISMISS], "pending: gate is not green", []),
     "refused": (_htb_land(why=["HA_TYPING_AUTOMERGE is 'off', not 'on'"], reviews=[_HTB_APPROVAL]), 0,
-                [_HTB_DISMISS], "REFUSED: HA_TYPING_AUTOMERGE"),
-    "refused, older approval": (_htb_land(why=["x"], reviews=[{**_HTB_APPROVAL, "commit_id": "2" * 40}]), 0,
-                                [_HTB_DISMISS], "REFUSED"),
+                [_HTB_DISMISS], "REFUSED: HA_TYPING_AUTOMERGE", []),
+    "refused, older approval": (_htb_land(why=["x"], reviews=[_HTB_OLDER]), 0, [_HTB_DISMISS], "REFUSED", []),
     "refused, none standing": (_htb_land(why=["x"], reviews=[{**_HTB_APPROVAL, "state": "DISMISSED"}]), 0,
-                               [], "REFUSED"),
-    "no approver": (_htb_land(approver=False), 0, [], "left for manual review"),
-    "approval refused": (_htb_land(codes={"POST": 403}), 1, [_HTB_POST], "approval"),
-    "dismissal refused": (_htb_land(why=["x"], reviews=[_HTB_APPROVAL], codes={"PUT": 403}), 1,
-                          [_HTB_DISMISS], "dismiss"),
-    "head moved": (_htb_land(codes={"PUT": 409}), 0, [_HTB_POST, _HTB_PUT], "pending: merge HTTP 409"),
-    "merge refused": (_htb_land(codes={"PUT": 500}), 1, [_HTB_POST, _HTB_PUT], "merge refused"),
-    "reviews unread": (_htb_land(unread="reviews"), 2, [], "unread"),
-    "checks unread": (_htb_land(unread="check-runs"), 2, [_HTB_POST], "unread"),
+                               [], "REFUSED", []),
+    "refused, approval on the second page": (
+        _htb_land(why=["x"], reviews=[{"id": 100 + i} for i in range(100)] + [_HTB_APPROVAL]), 0,
+        [_HTB_DISMISS], "REFUSED", []),
+    "no approver": (_htb_land(approver=False), 3, [], "ready", []),
+    "no approver, gate pending": (_htb_land(approver=False, gate=()), 0, [], "pending", []),
+    "approval refused": (_htb_land(codes={"reviews": 403}), 1, [_HTB_POST], "approval refused", []),
+    "dismissal refused": (_htb_land(why=["x"], reviews=[_HTB_APPROVAL], codes={"dismissals": 403}), 2,
+                          [_HTB_DISMISS], "dismissal of review 7", [7]),
+    "rule not met": (_htb_land(codes={"merge": 405}), 0, [_HTB_POST, _HTB_PUT, _HTB_BACK], "::warning", []),
+    "head moved": (_htb_land(codes={"merge": 409}), 0, [_HTB_POST, _HTB_PUT, _HTB_BACK], "::warning", []),
+    "merge refused": (_htb_land(codes={"merge": 500}), 1, [_HTB_POST, _HTB_PUT, _HTB_BACK], "merge refused", []),
+    "reviews unread": (_htb_land(unread="reviews"), 2, [], "unread", []),
+    "checks unread": (_htb_land(unread="check-runs"), 2, [], "unread", []),
 }
-_htb_land_bad = {k: got for k, (got, rc, calls, needle) in _HTB_LAND.items()
-                 if got[0] != rc or got[2] != calls or not any(needle in ln for ln in got[1])}
-R.check("ha_typing_bump land merges only a head it approved with gate green, pinned by sha, and a refusal "
-        "or the switch off dismisses the App's approval",
+_htb_land_bad = {k: got for k, (got, rc, calls, needle, left) in _HTB_LAND.items()
+                 if got[0] != rc or got[2] != calls or got[3] != left or not any(needle in ln for ln in got[1])}
+R.check("ha_typing_bump land approves only with gate green, merges that head pinned by sha, and leaves no "
+        "approval on any other answer",
         _htb_land_bad == {}, str(_htb_land_bad))
 
 _da = lambda pr, have, rc: _htb.decide_pr_action(pr, have, "2026.12.5", rc)
@@ -54649,9 +54735,13 @@ if cmd == "decide-pr-action":
     print(os.environ["FAKE_ACTION"])
 if cmd in ("print-title", "print-body"):
     print("t")
+if cmd == "land" and "--approver-header" not in sys.argv:
+    sys.exit(int(os.environ["LAND_RC"]))
+if cmd == "withdraw":
+    sys.exit(int(os.environ["LAND_RC"]))
 '''
-_HTB_STUB_MINT = '''mint_identity() { :; }
-mint_token() { PRIV=$(mktemp -d "$RUNNER_TEMP/mint.XXXXXX"); echo "Authorization: Bearer tok" > "$PRIV/token.h"; }
+_HTB_STUB_MINT = '''mint_identity() { WHO=${MINT_ID:-hpo-author}; }
+mint_token() { echo "mint $WHO $2" >> "$LOG"; PRIV=$(mktemp -d "$RUNNER_TEMP/mint.XXXXXX"); echo "Authorization: Bearer tok" > "$PRIV/token.h"; }
 mint_cleanup() { :; }
 '''
 _HTB_STUB_CURL = '''#!/bin/sh
@@ -54665,7 +54755,7 @@ esac
 '''
 
 
-def _htb_publish(action="open-ready", *, fail_list="", refuse_push=False, move_main=False, seat_commit=False, open_pr=False):
+def _htb_publish(action="open-ready", *, run=None, land_rc=0, approver="p", fail_list="", refuse_push=False, move_main=False, seat_commit=False, open_pr=False):
     with _tempfile.TemporaryDirectory() as td:
         tdp = Path(td)
         src, origin, work, tmp, bin_ = (tdp / n for n in ("src", "origin.git", "work", "tmp", "bin"))
@@ -54711,15 +54801,17 @@ def _htb_publish(action="open-ready", *, fail_list="", refuse_push=False, move_m
         log.write_text("", encoding="utf-8")
         before = _htb_git(origin, "for-each-ref", "refs/heads/chore/")
         proc = subprocess.run(
-            _GHA_RUN + [_HTB_RUN], cwd=work, capture_output=True, text=True,
+            _GHA_RUN + [run or _HTB_RUN], cwd=work, capture_output=True, text=True,
             env={**os.environ, "PATH": f"{bin_}{os.pathsep}{os.environ['PATH']}", "RUNNER_TEMP": str(tmp),
                  "LOG": str(log), "REAL": str(_HTB_REAL), "FAKE_ACTION": action, "FAIL_LIST": fail_list,
                  "REPO": _HTB_REPO, "OWNER": "tvofi", "TARGET": "2026.12.5", "DOCKER_VER": "2026.12.5",
                  "MYPY_RC": "0", "AUTOMERGE_VAR": "off", "OPEN_HEAD": open_head, "AUTHOR_PEM": "p", "AUTHOR_APPID": "1",
-                 "APPROVER_PEM": "p", "APPROVER_APPID": "2", "CHECKS_TOKEN": "c",
+                 "APPROVER_PEM": approver, "APPROVER_APPID": "2", "LAND_RC": str(land_rc), "CHECKS_TOKEN": "c",
                  "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_SYSTEM": os.devnull})
         pushed = _htb_git(origin, "for-each-ref", "refs/heads/chore/") != before
-        return proc.returncode != 0, pushed, "land" in log.read_text(encoding="utf-8").split(), proc.stdout[-300:]
+        lines = log.read_text(encoding="utf-8").splitlines()
+        return (proc.returncode != 0, pushed, "land" in lines,
+                [ln for ln in lines if ln.split()[0] in ("mint", "land", "withdraw")], proc.stdout[-300:])
 
 
 _HTB_PUB = {
@@ -54736,6 +54828,60 @@ _htb_pub_bad = {k: got for k, (got, want) in _HTB_PUB.items() if got[:3] != want
 R.check("ha-typing-bump.yml's publish step stops at a failed step, pushes nothing over a moved lock or a "
         "seat's commit, and lands the head it pushed",
         _htb_pub_bad == {}, str(_htb_pub_bad))
+
+_HTB_MINT_A = 'mint hpo-author {"contents":"write","pull_requests":"write"}'
+_HTB_MINT_B = 'mint hpo-approver {"pull_requests":"write"}'
+_HTB_WD_RUN = _HTB_WF_DOC["jobs"]["withdraw"]["steps"][-1]["run"]
+_HTB_WD = ['mint hpo-author {"pull_requests":"write"}', "withdraw"]
+_HTB_MINTS = {
+    "not ready": (_htb_publish(), False, [_HTB_MINT_A, "land"]),
+    "ready": (_htb_publish(land_rc=3), False, [_HTB_MINT_A, "land", _HTB_MINT_B, "land"]),
+    "ready, open pull request": (_htb_publish("land", open_pr=True, land_rc=3), False,
+                                 [_HTB_MINT_A, "land", _HTB_MINT_B, "land"]),
+    "ready, no approver": (_htb_publish(land_rc=3, approver=""), False, [_HTB_MINT_A, "land"]),
+    "land failed": (_htb_publish(land_rc=2), True, [_HTB_MINT_A, "land"]),
+    "withdraw": (_htb_publish(run=_HTB_WD_RUN), False, _HTB_WD),
+    "withdraw failed": (_htb_publish(run=_HTB_WD_RUN, land_rc=2), True, _HTB_WD),
+}
+_htb_mints_bad = {k: got for k, (got, red, want) in _HTB_MINTS.items() if (got[0], got[3]) != (red, want)}
+R.check("ha-typing-bump.yml mints the approver's token only once land is ready, each token narrowed, and "
+        "fails when an approval is not withdrawn",
+        _htb_mints_bad == {}, str(_htb_mints_bad))
+
+_htb_wd_calls = []
+
+
+def _htb_wd_call(method, path, header, body=None):
+    if method != "GET":
+        _htb_wd_calls.append((method, path))
+        return 200, {}
+    return 200, [{"number": 5}] if "/pulls?" in path else [_HTB_APPROVAL]
+
+
+_htb_wd_nums = _htb.withdraw_open(_HTB_REPO, "A", call=_htb_wd_call)
+R.check("ha_typing_bump withdraw dismisses the standing approval of every open bump pull request",
+        (_htb_wd_nums, _htb_wd_calls) == ([5], [("PUT", f"repos/{_HTB_REPO}/pulls/5/reviews/7/dismissals")]),
+        f"{_htb_wd_nums} {_htb_wd_calls}")
+
+with _tempfile.TemporaryDirectory() as _htb_td:
+    (Path(_htb_td) / "curl").write_text(
+        '#!/bin/sh\nfor a in "$@"; do last=$a; done\ncase "$last" in *access_tokens) '
+        'printf "%s\\n" "$@" > "$D/args"; echo \'{"token": "t"}\' ;; *) echo \'{"id": 9}\' ;; esac\n', encoding="utf-8")
+    (Path(_htb_td) / "openssl").write_text("#!/bin/sh\ncat > /dev/null\nprintf x\n", encoding="utf-8")
+    for _n in ("curl", "openssl"):
+        (Path(_htb_td) / _n).chmod(0o755)
+
+    def _htb_mint_args(arg: str) -> list[str]:
+        subprocess.run(
+            _GHA_RUN + [f"die() {{ exit 1; }}; API=u ACCEPT=a MINT_APPID=1 MINT_KEY=k; . tools/pr/app_mint.sh; "
+                        f"mint_token o/r {arg}; rm \"$PRIV/token.h\""],
+            cwd=Path(__file__).resolve().parents[1], check=True,
+            env={**os.environ, "PATH": f"{_htb_td}{os.pathsep}{os.environ['PATH']}", "D": _htb_td, "TMPDIR": _htb_td})
+        return [a for a in (Path(_htb_td) / "args").read_text(encoding="utf-8").splitlines() if "permissions" in a]
+
+    _htb_mint_got = [_htb_mint_args(a) for a in ("""'{"pull_requests":"write"}'""", "")]
+R.check("app_mint.sh asks for the permissions it is given, and for the App's whole grant without them",
+        _htb_mint_got == [['{"permissions":{"pull_requests":"write"}}'], []], str(_htb_mint_got))
 
 # 5. Generated PR body passes policy_lint.mjs --pr-body (and broken mutants fail)
 with _tempfile.TemporaryDirectory() as _htb_td:
@@ -54769,7 +54915,7 @@ with _tempfile.TemporaryDirectory() as _htb_td:
     _pl_got = (_pl_rc(_b_ok), _pl_rc(_b_bad_head), _pl_rc(_b_no_red))
 R.check(
     "ha_typing_bump generated PR body passes policy_lint.mjs --pr-body (and head/red mutants fail)",
-    _pl_got == (0, 1, 1),
+    _pl_got == (0, 1, 1) and "does not stop the bump" in _body_txt and "`HA_TYPING_AUTOMERGE`" in _body_txt,
     f"policy_lint exit codes (ok, bad_head, no_red)={_pl_got}",
 )
 
