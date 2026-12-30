@@ -48,7 +48,7 @@ self-test machinery-ratchet rc=0 (12 s, logs/039.log)
 self-test codeql-leg-scope rc=0 (0 s, logs/040.log)
 self-test merge-fast-path rc=0 (0 s, logs/041.log)
 self-test p3-move-ledger-and rc=0 (0 s, logs/042.log)
-self-test temp-or-machine-path: NOT RUN
+self-test temp-or-machine-path rc=1 (2 s, logs/043.log)
 self-test bare-array-expansion: NOT RUN
 self-test push-names-the-host: NOT RUN
 self-test orchestrator-tick: NOT RUN
@@ -160,6 +160,48 @@ wave-script rc=0 (5 of 5 steps)
     | --record refuses any row that moves the wrong way unless you pass
     | --allow-regression="<reason>", and that reason belongs in the commit
     | message: main's history keeps it and never a pull-request body.
+    the last lines:
+    |   ok   --check passes a clean commit, rc 0 (null control)
+    |   ok   --check refuses a machine path a commit adds to the ledger, rc 1
+    |   ok   --check refuses a stale allow entry, rc 1
+    |   ok   an allow entry excuses only its own file
+    |   ok   an allow entry that matches nothing is reported stale
+    |   ok   refused: an env default to /tmp with a fixed name
+    |   ok   refused: $TMPDIR with a fixed name
+    |   ok   refused: a variable holding /private/tmp
+    |   ok   refused: os.path.join over /tmp
+    |   ok   refused: tempfile.gettempdir() plus a fixed name
+    |   ok   refused: os.path.join over gettempdir()
+    |   ok   refused: a concatenation
+    |   ok   refused: $$ elsewhere on the line
+    |   ok   refused: $$ in a comment
+    |   ok   refused: the lease name with a suffix concatenated
+    |   ok   refused: ~ outside the cloud checkout
+    |   ok   refused: pathlib's / over Path("/tmp")
+    |   ok   refused: an f-string under /tmp
+    |   ok   refused: os.environ["TMPDIR"] plus a fixed name
+    |   ok   refused: pathlib's / over gettempdir()
+    |   ok   refused: a hook command in settings.json
+    |   ok   an env default with a per-process name passes
+    |   ok   a bare $TMPDIR handed to mktemp passes
+    |   ok   a list of temp roots passes
+    |   ok   prose naming /tmp passes
+    |   ok   a TMPDIR fallback to the bare root passes
+    |   ok   refused: a fixed name after a `?? '/tmp'` fallback
+    |   ok   the cloud worktree root passes
+    |   ok   a ledger reason citing a seat scratch driver is refused
+    |   ok   a ledger reason citing a /private/tmp probe is refused
+    |   ok   a ledger reason citing a fixed /tmp name is refused
+    |   ok   a ledger reason citing a seat dir without a root is refused
+    |   ok   a ledger reason citing a tracked path passes (null control)
+    |   ok   a ledger line main already carries is not charged to the diff (stock)
+    |   ok   the same line under another ledger file is still stock (a re-key moves it)
+    | tmp_paths self-test: 65 checks, 0 failed
+    | REFUSE tests/guard_pins.py:13900: [tmp] fake_pp = os.pathsep.join(["/tmp/fake_tests", "/tmp/fake_tests/hastub"])
+    | REFUSE tests/guard_pins.py:13906: [tmp] and "/tmp/fake_tests" in parts_set
+    | REFUSE tests/guard_pins.py:13907: [tmp] and "/tmp/fake_tests/hastub" in parts_set
+    | tmp_paths: 3 refused, 0 stale allow entries at HEAD, ledger lines added since 5f85c2f1743f
 NOTE the plan names no closures, no coverage, no stress, no mutation: ask another record or GitHub for these
 REASON: python3 tests/structure.py rc=1: FAIL recorded_at 1c4141bbcb26 is not an ancestor of origin/main;
+REASON: self-test temp-or-machine-path rc=1: tmp_paths: 3 refused, 0 stale allow entries at HEAD, ledger lines added since 5f85c2f1743f
 VERDICT: INCOMPLETE
