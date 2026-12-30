@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-30T19:55:05Z",
+  "updated_at": "2026-12-30T20:04:43Z",
   "state": "busy",
   "max_slots": 3,
   "free_slots": 0,
@@ -9,7 +9,7 @@
     "r12-cloud-m2-final-stack",
     "r13-loops-end"
   ],
-  "load_avg": "2.43",
-  "mem_free_mb": 14279,
+  "load_avg": "5.99",
+  "mem_free_mb": 13071,
   "note": "3/3 active: r12-cloud-brc-ckpt2, r12-cloud-m2-final-stack, r13-loops-end"
 }
