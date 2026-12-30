@@ -1,0 +1,378 @@
+raw winter/1z/space obj 60.104278 breach 0.0000 cpu 0.08 evals 58 steps 224544 {'descent': (5, 28), 'restart': (5, 5)} calls 1
+old winter/1z/space obj 60.104278 breach 0.0000 cpu 0.08 evals 58 steps 224544 {'descent': (5, 28), 'restart': (5, 5)} calls 1
+merged winter/1z/space obj 60.104278 breach 0.0000 cpu 0.08 evals 58 steps 224544 {'descent': (5, 28), 'restart': (5, 5)} calls 1
+late1 winter/1z/space obj 60.104278 breach 0.0000 cpu 0.09 evals 58 steps 224544 {'descent': (5, 28), 'restart': (5, 5)} calls 1
+late2 winter/1z/space obj 60.104278 breach 0.0000 cpu 0.07 evals 58 steps 224544 {'descent': (5, 28), 'restart': (5, 5)} calls 1
+moved2 winter/1z/space obj 60.104278 breach 0.0000 cpu 0.09 evals 58 steps 224544 {'descent': (5, 28), 'restart': (5, 5)} calls 1
+moved2raw1 winter/1z/space obj 60.104278 breach 0.0000 cpu 0.07 evals 58 steps 224544 {'descent': (5, 28), 'restart': (5, 5)} calls 1
+old winter/1z/dhw obj 69.479645 breach 2145.8188 cpu 0.22 evals 78 steps 316616 {'descent': (6, 38), 'restart': (6, 6)} calls 1
+merged winter/1z/dhw obj 69.479645 breach 2145.8188 cpu 0.21 evals 78 steps 316616 {'descent': (6, 38), 'restart': (6, 6)} calls 1
+raw winter/1z/dhw obj 69.479645 breach 2145.8188 cpu 0.20 evals 78 steps 316616 {'descent': (6, 38), 'restart': (6, 6)} calls 1
+late1 winter/1z/dhw obj 69.479645 breach 2145.8188 cpu 0.19 evals 78 steps 316616 {'descent': (6, 38), 'restart': (6, 6)} calls 1
+late2 winter/1z/dhw obj 69.479645 breach 2145.8188 cpu 0.20 evals 78 steps 316616 {'descent': (6, 38), 'restart': (6, 6)} calls 1
+moved2 winter/1z/dhw obj 69.479645 breach 2145.8188 cpu 0.23 evals 78 steps 316616 {'descent': (6, 38), 'restart': (6, 6)} calls 1
+moved2raw1 winter/1z/dhw obj 69.479645 breach 2145.8188 cpu 0.21 evals 78 steps 316616 {'descent': (6, 38), 'restart': (6, 6)} calls 1
+old winter/2z/space obj 77.403373 breach 0.0000 cpu 2.81 evals 1326 steps 6138528 {'move': (6, 577), 'descent': (2, 63), 'restart': (2, 23)} calls 1
+raw winter/2z/space obj 78.096257 breach 0.0000 cpu 2.29 evals 1000 steps 4435008 {'descent': (6, 395), 'restart': (6, 105)} calls 1
+late1 winter/2z/space obj 77.396012 breach 0.0000 cpu 2.70 evals 1276 steps 5702400 {'descent': (7, 427), 'restart': (7, 113), 'move': (1, 98)} calls 1
+merged winter/2z/space obj 77.403373 breach 0.0000 cpu 4.94 evals 2326 steps 10572960 {'move': (6, 577), 'descent': (8, 458), 'restart': (8, 128)} calls 1
+moved2 winter/2z/space obj 77.403373 breach 0.0000 cpu 2.81 evals 1326 steps 6138528 {'move': (6, 577), 'descent': (2, 63), 'restart': (2, 23)} calls 1
+late2 winter/2z/space obj 77.396012 breach 0.0000 cpu 3.07 evals 1536 steps 6876096 {'descent': (8, 462), 'restart': (8, 131), 'move': (2, 175)} calls 1
+moved2raw1 winter/2z/space obj 77.403373 breach 0.0000 cpu 3.04 evals 1464 steps 6735456 {'move': (6, 577), 'descent': (3, 116), 'restart': (3, 39)} calls 1
+old winter/2z/dhw obj 87.779473 breach 2145.8188 cpu 3.24 evals 1668 steps 7507976 {'descent': (7, 503), 'restart': (7, 331)} calls 1
+raw winter/2z/dhw obj 87.779473 breach 2145.8188 cpu 3.30 evals 1668 steps 7507976 {'descent': (7, 503), 'restart': (7, 331)} calls 1
+late1 winter/2z/dhw obj 87.779473 breach 2145.8188 cpu 3.29 evals 1748 steps 7881608 {'descent': (8, 523), 'restart': (8, 351), 'move': (1, 20)} calls 1
+merged winter/2z/dhw obj 87.523182 breach 2145.8188 cpu 5.65 evals 2710 steps 12332936 {'move': (7, 466), 'descent': (9, 531), 'restart': (9, 358)} calls 1
+moved2 winter/2z/dhw obj 87.523182 breach 2145.8188 cpu 2.11 evals 1042 steps 4833704 {'move': (7, 466), 'descent': (2, 28), 'restart': (2, 27)} calls 1
+late2 winter/2z/dhw obj 87.779473 breach 2145.8188 cpu 3.81 evals 1832 steps 8272904 {'descent': (9, 544), 'restart': (9, 372), 'move': (2, 41)} calls 1
+old winter_extreme/1z/space obj 80.740556 breach 0.0000 cpu 0.09 evals 76 steps 308352 {'descent': (5, 37), 'restart': (5, 5)} calls 1
+raw winter_extreme/1z/space obj 80.740556 breach 0.0000 cpu 0.11 evals 76 steps 308352 {'descent': (5, 37), 'restart': (5, 5)} calls 1
+late1 winter_extreme/1z/space obj 80.740556 breach 0.0000 cpu 0.10 evals 76 steps 308352 {'descent': (5, 37), 'restart': (5, 5)} calls 1
+merged winter_extreme/1z/space obj 80.740556 breach 0.0000 cpu 0.12 evals 76 steps 308352 {'descent': (5, 37), 'restart': (5, 5)} calls 1
+late2 winter_extreme/1z/space obj 80.740556 breach 0.0000 cpu 0.09 evals 76 steps 308352 {'descent': (5, 37), 'restart': (5, 5)} calls 1
+moved2raw1 winter/2z/dhw obj 87.523182 breach 2145.8188 cpu 2.85 evals 1430 steps 6604136 {'move': (7, 466), 'descent': (3, 136), 'restart': (3, 113)} calls 1
+moved2raw1 winter_extreme/1z/space obj 80.740556 breach 0.0000 cpu 0.10 evals 76 steps 308352 {'descent': (5, 37), 'restart': (5, 5)} calls 1
+moved2 winter_extreme/1z/space obj 80.740556 breach 0.0000 cpu 0.11 evals 76 steps 308352 {'descent': (5, 37), 'restart': (5, 5)} calls 1
+old winter_extreme/1z/dhw obj 97.293219 breach 3544.1542 cpu 0.21 evals 80 steps 325702 {'descent': (6, 39), 'restart': (6, 6)} calls 1
+late1 winter_extreme/1z/dhw obj 97.293219 breach 3544.1542 cpu 0.20 evals 80 steps 325702 {'descent': (6, 39), 'restart': (6, 6)} calls 1
+raw winter_extreme/1z/dhw obj 97.293219 breach 3544.1542 cpu 0.20 evals 80 steps 325702 {'descent': (6, 39), 'restart': (6, 6)} calls 1
+merged winter_extreme/1z/dhw obj 97.293219 breach 3544.1542 cpu 0.18 evals 80 steps 325702 {'descent': (6, 39), 'restart': (6, 6)} calls 1
+late2 winter_extreme/1z/dhw obj 97.293219 breach 3544.1542 cpu 0.20 evals 80 steps 325702 {'descent': (6, 39), 'restart': (6, 6)} calls 1
+moved2 winter_extreme/1z/dhw obj 97.293219 breach 3544.1542 cpu 0.22 evals 80 steps 325702 {'descent': (6, 39), 'restart': (6, 6)} calls 1
+moved2raw1 winter_extreme/1z/dhw obj 97.293219 breach 3544.1542 cpu 0.20 evals 80 steps 325702 {'descent': (6, 39), 'restart': (6, 6)} calls 1
+old winter_extreme/2z/space obj 111.472367 breach 0.0000 cpu 3.22 evals 1760 steps 8177856 {'move': (6, 716), 'descent': (2, 118), 'restart': (2, 46)} calls 1
+raw winter_extreme/2z/space obj 111.752339 breach 0.0000 cpu 2.87 evals 1466 steps 6642816 {'descent': (6, 486), 'restart': (6, 247)} calls 1
+late1 winter_extreme/2z/space obj 111.522829 breach 0.0000 cpu 3.14 evals 1624 steps 7370112 {'descent': (7, 504), 'restart': (7, 253), 'move': (1, 55)} calls 1
+merged winter_extreme/2z/space obj 111.472367 breach 0.0000 cpu 6.16 evals 3226 steps 14820096 {'move': (6, 716), 'descent': (8, 604), 'restart': (8, 293)} calls 1
+late2 winter_extreme/2z/space obj 111.492306 breach 0.0000 cpu 3.35 evals 1820 steps 8264448 {'descent': (8, 523), 'restart': (8, 259), 'move': (2, 128)} calls 1
+moved2 winter_extreme/2z/space obj 111.472367 breach 0.0000 cpu 3.57 evals 1760 steps 8177856 {'move': (6, 716), 'descent': (2, 118), 'restart': (2, 46)} calls 1
+moved2raw1 winter_extreme/2z/space obj 111.472367 breach 0.0000 cpu 4.21 evals 2100 steps 9734016 {'move': (6, 716), 'descent': (3, 181), 'restart': (3, 153)} calls 1
+old winter_extreme/2z/dhw obj 131.357204 breach 3544.1542 cpu 3.14 evals 1624 steps 7340038 {'descent': (7, 565), 'restart': (7, 247)} calls 1
+raw winter_extreme/2z/dhw obj 131.357204 breach 3544.1542 cpu 3.30 evals 1624 steps 7340038 {'descent': (7, 565), 'restart': (7, 247)} calls 1
+late1 winter_extreme/2z/dhw obj 131.275068 breach 3544.1542 cpu 3.44 evals 1764 steps 7964998 {'descent': (8, 598), 'restart': (8, 254), 'move': (1, 30)} calls 1
+merged winter_extreme/2z/dhw obj 130.294687 breach 3544.1542 cpu 6.02 evals 2926 steps 13180198 {'move': (7, 522), 'descent': (9, 662), 'restart': (9, 279)} calls 1
+moved2 winter_extreme/2z/dhw obj 130.294687 breach 3544.1542 cpu 2.48 evals 1302 steps 5848678 {'move': (7, 522), 'descent': (2, 97), 'restart': (2, 32)} calls 1
+late2 winter_extreme/2z/dhw obj 131.275068 breach 3544.1542 cpu 3.81 evals 1870 steps 8440294 {'descent': (9, 631), 'restart': (9, 267), 'move': (2, 37)} calls 1
+old winter_mild/1z/space obj 23.404271 breach 0.0000 cpu 0.87 evals 858 steps 3838464 {'descent': (5, 324), 'restart': (5, 105)} calls 1
+merged winter_mild/1z/space obj 23.404271 breach 0.0000 cpu 0.84 evals 858 steps 3838464 {'descent': (5, 324), 'restart': (5, 105)} calls 1
+raw winter_mild/1z/space obj 23.404271 breach 0.0000 cpu 0.83 evals 858 steps 3838464 {'descent': (5, 324), 'restart': (5, 105)} calls 1
+moved2raw1 winter_extreme/2z/dhw obj 130.294687 breach 3544.1542 cpu 3.19 evals 1618 steps 7265254 {'move': (7, 522), 'descent': (3, 233), 'restart': (3, 54)} calls 1
+late1 winter_mild/1z/space obj 23.404271 breach 0.0000 cpu 0.82 evals 858 steps 3838944 {'descent': (5, 324), 'restart': (5, 105)} calls 1
+moved2 winter_mild/1z/space obj 23.404271 breach 0.0000 cpu 0.81 evals 858 steps 3838464 {'descent': (5, 324), 'restart': (5, 105)} calls 1
+late2 winter_mild/1z/space obj 23.404271 breach 0.0000 cpu 0.83 evals 858 steps 3838944 {'descent': (5, 324), 'restart': (5, 105)} calls 1
+moved2raw1 winter_mild/1z/space obj 23.404271 breach 0.0000 cpu 0.82 evals 858 steps 3838464 {'descent': (5, 324), 'restart': (5, 105)} calls 1
+old winter_mild/1z/dhw obj 29.900871 breach 3895.0874 cpu 1.19 evals 1012 steps 4569384 {'descent': (6, 399), 'restart': (6, 107)} calls 1
+merged winter_mild/1z/dhw obj 29.900871 breach 3895.0874 cpu 1.11 evals 1012 steps 4569384 {'descent': (6, 399), 'restart': (6, 107)} calls 1
+late1 winter_mild/1z/dhw obj 29.900871 breach 3895.0874 cpu 1.10 evals 1012 steps 4569960 {'descent': (6, 399), 'restart': (6, 107)} calls 1
+raw winter_mild/1z/dhw obj 29.900871 breach 3895.0874 cpu 1.17 evals 1012 steps 4569384 {'descent': (6, 399), 'restart': (6, 107)} calls 1
+late2 winter_mild/1z/dhw obj 29.900871 breach 3895.0874 cpu 1.13 evals 1012 steps 4569960 {'descent': (6, 399), 'restart': (6, 107)} calls 1
+moved2 winter_mild/1z/dhw obj 29.900871 breach 3895.0874 cpu 1.12 evals 1012 steps 4569384 {'descent': (6, 399), 'restart': (6, 107)} calls 1
+moved2raw1 winter_mild/1z/dhw obj 29.900871 breach 3895.0874 cpu 1.10 evals 1012 steps 4569384 {'descent': (6, 399), 'restart': (6, 107)} calls 1
+old winter_mild/2z/space obj 29.607157 breach 0.0000 cpu 2.70 evals 1430 steps 6613440 {'move': (6, 580), 'descent': (2, 102), 'restart': (2, 33)} calls 1
+raw winter_mild/2z/space obj 29.950038 breach 0.0000 cpu 2.10 evals 1154 steps 5171040 {'descent': (6, 455), 'restart': (6, 122)} calls 1
+late1 winter_mild/2z/space obj 29.606611 breach 0.0000 cpu 2.50 evals 1430 steps 6429024 {'descent': (7, 489), 'restart': (7, 143), 'move': (1, 83)} calls 1
+merged winter_mild/2z/space obj 29.607157 breach 0.0000 cpu 4.64 evals 2584 steps 11783904 {'move': (6, 580), 'descent': (8, 557), 'restart': (8, 155)} calls 1
+late2 winter_mild/2z/space obj 29.605701 breach 0.0000 cpu 3.29 evals 1828 steps 8263968 {'descent': (8, 535), 'restart': (8, 178), 'move': (2, 201)} calls 1
+moved2 winter_mild/2z/space obj 29.607157 breach 0.0000 cpu 2.60 evals 1430 steps 6613440 {'move': (6, 580), 'descent': (2, 102), 'restart': (2, 33)} calls 1
+moved2raw1 winter_mild/2z/space obj 29.607157 breach 0.0000 cpu 2.92 evals 1646 steps 7601376 {'move': (6, 580), 'descent': (3, 189), 'restart': (3, 54)} calls 1
+old winter_mild/2z/dhw obj 36.290533 breach 3895.0874 cpu 2.66 evals 1510 steps 6831492 {'descent': (7, 652), 'restart': (7, 103)} calls 1
+raw winter_mild/2z/dhw obj 36.290533 breach 3895.0874 cpu 2.85 evals 1510 steps 6831492 {'descent': (7, 652), 'restart': (7, 103)} calls 1
+late1 winter_mild/2z/dhw obj 36.290507 breach 3895.0874 cpu 2.89 evals 1584 steps 7158468 {'descent': (8, 662), 'restart': (8, 116), 'move': (1, 14)} calls 1
+late2 winter_mild/2z/dhw obj 36.290507 breach 3895.0874 cpu 2.86 evals 1644 steps 7428900 {'descent': (9, 669), 'restart': (9, 125), 'move': (2, 35)} calls 1
+merged winter_mild/2z/dhw obj 36.235030 breach 3895.0874 cpu 5.14 evals 2736 steps 12524232 {'move': (7, 576), 'descent': (9, 670), 'restart': (9, 122)} calls 1
+old shoulder/1z/space obj 5.730862 breach 0.0000 cpu 0.52 evals 536 steps 2404704 {'descent': (5, 197), 'restart': (5, 71)} calls 1
+moved2 winter_mild/2z/dhw obj 36.235030 breach 3895.0874 cpu 2.36 evals 1226 steps 5695752 {'move': (7, 576), 'descent': (2, 18), 'restart': (2, 19)} calls 1
+merged shoulder/1z/space obj 5.730862 breach 0.0000 cpu 0.52 evals 536 steps 2404704 {'descent': (5, 197), 'restart': (5, 71)} calls 1
+raw shoulder/1z/space obj 5.730862 breach 0.0000 cpu 0.53 evals 536 steps 2404704 {'descent': (5, 197), 'restart': (5, 71)} calls 1
+late1 shoulder/1z/space obj 5.730862 breach 0.0000 cpu 0.55 evals 536 steps 2405184 {'descent': (5, 197), 'restart': (5, 71)} calls 1
+late2 shoulder/1z/space obj 5.730862 breach 0.0000 cpu 0.54 evals 536 steps 2405184 {'descent': (5, 197), 'restart': (5, 71)} calls 1
+moved2raw1 winter_mild/2z/dhw obj 36.235030 breach 3895.0874 cpu 2.79 evals 1462 steps 6758376 {'move': (7, 576), 'descent': (3, 120), 'restart': (3, 35)} calls 1
+moved2 shoulder/1z/space obj 5.730862 breach 0.0000 cpu 0.49 evals 536 steps 2404704 {'descent': (5, 197), 'restart': (5, 71)} calls 1
+moved2raw1 shoulder/1z/space obj 5.730862 breach 0.0000 cpu 0.57 evals 536 steps 2404704 {'descent': (5, 197), 'restart': (5, 71)} calls 1
+old shoulder/1z/dhw obj 9.492855 breach 0.0000 cpu 0.94 evals 876 steps 3955297 {'descent': (6, 294), 'restart': (6, 144)} calls 1
+merged shoulder/1z/dhw obj 9.492855 breach 0.0000 cpu 1.01 evals 876 steps 3955297 {'descent': (6, 294), 'restart': (6, 144)} calls 1
+raw shoulder/1z/dhw obj 9.492855 breach 0.0000 cpu 0.88 evals 876 steps 3955297 {'descent': (6, 294), 'restart': (6, 144)} calls 1
+late1 shoulder/1z/dhw obj 9.492855 breach 0.0000 cpu 0.92 evals 876 steps 3955873 {'descent': (6, 294), 'restart': (6, 144)} calls 1
+late2 shoulder/1z/dhw obj 9.492855 breach 0.0000 cpu 0.96 evals 876 steps 3955873 {'descent': (6, 294), 'restart': (6, 144)} calls 1
+moved2 shoulder/1z/dhw obj 9.492855 breach 0.0000 cpu 0.97 evals 876 steps 3955297 {'descent': (6, 294), 'restart': (6, 144)} calls 1
+moved2raw1 shoulder/1z/dhw obj 9.492855 breach 0.0000 cpu 0.90 evals 876 steps 3955297 {'descent': (6, 294), 'restart': (6, 144)} calls 1
+old shoulder/2z/space obj 6.879006 breach 0.0000 cpu 1.80 evals 914 steps 4238880 {'move': (6, 437), 'descent': (2, 10), 'restart': (2, 10)} calls 1
+raw shoulder/2z/space obj 6.881196 breach 0.0000 cpu 1.48 evals 1006 steps 4519104 {'descent': (6, 457), 'restart': (6, 46)} calls 1
+late1 shoulder/2z/space obj 6.881196 breach 0.0000 cpu 1.96 evals 1064 steps 4762176 {'descent': (7, 462), 'restart': (7, 65), 'move': (1, 5)} calls 1
+merged shoulder/2z/space obj 6.879006 breach 0.0000 cpu 3.66 evals 1910 steps 8710848 {'move': (6, 437), 'descent': (8, 467), 'restart': (8, 56)} calls 1
+late2 shoulder/2z/space obj 6.881196 breach 0.0000 cpu 2.12 evals 1116 steps 4995264 {'descent': (8, 483), 'restart': (8, 86), 'move': (2, 10)} calls 1
+moved2 shoulder/2z/space obj 6.879006 breach 0.0000 cpu 1.87 evals 914 steps 4238880 {'move': (6, 437), 'descent': (2, 10), 'restart': (2, 10)} calls 1
+moved2raw1 shoulder/2z/space obj 6.879006 breach 0.0000 cpu 2.05 evals 1052 steps 4854432 {'move': (6, 437), 'descent': (3, 74), 'restart': (3, 15)} calls 1
+old shoulder/2z/dhw obj 10.691135 breach 0.0000 cpu 2.58 evals 1166 steps 5212897 {'descent': (7, 385), 'restart': (7, 198)} calls 1
+raw shoulder/2z/dhw obj 10.691135 breach 0.0000 cpu 2.74 evals 1166 steps 5212897 {'descent': (7, 385), 'restart': (7, 198)} calls 1
+late1 shoulder/2z/dhw obj 10.691134 breach 0.0000 cpu 2.74 evals 1224 steps 5456065 {'descent': (8, 390), 'restart': (8, 217), 'move': (1, 5)} calls 1
+merged shoulder/2z/dhw obj 10.691135 breach 0.0000 cpu 4.14 evals 1986 steps 9004225 {'move': (7, 385), 'descent': (9, 395), 'restart': (9, 223)} calls 1
+old summer/1z/space obj 6435.620174 breach 0.0000 cpu 0.06 evals 34 steps 122016 {'descent': (5, 17), 'restart': (5, 5)} calls 1
+moved2 shoulder/2z/dhw obj 10.691135 breach 0.0000 cpu 1.82 evals 840 steps 3889057 {'move': (7, 385), 'descent': (2, 10), 'restart': (2, 25)} calls 1
+merged summer/1z/space obj 6435.620174 breach 0.0000 cpu 0.07 evals 34 steps 122016 {'descent': (5, 17), 'restart': (5, 5)} calls 1
+raw summer/1z/space obj 6435.620174 breach 0.0000 cpu 0.05 evals 34 steps 122016 {'descent': (5, 17), 'restart': (5, 5)} calls 1
+late2 shoulder/2z/dhw obj 10.691134 breach 0.0000 cpu 2.78 evals 1316 steps 5856769 {'descent': (9, 410), 'restart': (9, 238), 'move': (2, 10)} calls 1
+late1 summer/1z/space obj 6435.620174 breach 0.0000 cpu 0.05 evals 34 steps 122016 {'descent': (5, 17), 'restart': (5, 5)} calls 1
+late2 summer/1z/space obj 6435.620174 breach 0.0000 cpu 0.05 evals 34 steps 122016 {'descent': (5, 17), 'restart': (5, 5)} calls 1
+moved2raw1 shoulder/2z/dhw obj 10.691135 breach 0.0000 cpu 2.26 evals 974 steps 4485985 {'move': (7, 385), 'descent': (3, 77), 'restart': (3, 30)} calls 1
+moved2 summer/1z/space obj 6435.620174 breach 0.0000 cpu 0.05 evals 34 steps 122016 {'descent': (5, 17), 'restart': (5, 5)} calls 1
+moved2raw1 summer/1z/space obj 6435.620174 breach 0.0000 cpu 0.05 evals 34 steps 122016 {'descent': (5, 17), 'restart': (5, 5)} calls 1
+raw summer/1z/dhw obj 6437.293437 breach 1606.0311 cpu 0.11 evals 58 steps 220063 {'descent': (6, 28), 'restart': (6, 6)} calls 1
+old summer/1z/dhw obj 6437.293437 breach 1606.0311 cpu 0.12 evals 58 steps 220063 {'descent': (6, 28), 'restart': (6, 6)} calls 1
+merged summer/1z/dhw obj 6437.293437 breach 1606.0311 cpu 0.12 evals 58 steps 220063 {'descent': (6, 28), 'restart': (6, 6)} calls 1
+late1 summer/1z/dhw obj 6437.293437 breach 1606.0311 cpu 0.13 evals 58 steps 220063 {'descent': (6, 28), 'restart': (6, 6)} calls 1
+late2 summer/1z/dhw obj 6437.293437 breach 1606.0311 cpu 0.13 evals 58 steps 220063 {'descent': (6, 28), 'restart': (6, 6)} calls 1
+moved2raw1 summer/1z/dhw obj 6437.293437 breach 1606.0311 cpu 0.12 evals 58 steps 220063 {'descent': (6, 28), 'restart': (6, 6)} calls 1
+moved2 summer/1z/dhw obj 6437.293437 breach 1606.0311 cpu 0.14 evals 58 steps 220063 {'descent': (6, 28), 'restart': (6, 6)} calls 1
+old summer/2z/space obj 10597.967556 breach 0.0000 cpu 0.07 evals 24 steps 112416 {'move': (6, 11), 'descent': (2, 2), 'restart': (2, 2)} calls 1
+raw summer/2z/space obj 10597.967556 breach 0.0000 cpu 0.05 evals 22 steps 57024 {'descent': (6, 11), 'restart': (6, 6)} calls 1
+late1 summer/2z/space obj 10597.967556 breach 0.0000 cpu 0.06 evals 24 steps 66432 {'descent': (7, 12), 'restart': (7, 7), 'move': (1, 1)} calls 1
+merged summer/2z/space obj 10597.967556 breach 0.0000 cpu 0.12 evals 44 steps 160032 {'move': (6, 11), 'descent': (8, 13), 'restart': (8, 8)} calls 1
+late2 summer/2z/space obj 10597.967556 breach 0.0000 cpu 0.06 evals 24 steps 66432 {'descent': (7, 12), 'restart': (7, 7), 'move': (1, 1)} calls 1
+moved2 summer/2z/space obj 10597.967556 breach 0.0000 cpu 0.08 evals 24 steps 112896 {'move': (6, 11), 'descent': (2, 2), 'restart': (2, 2)} calls 1
+moved2raw1 summer/2z/space obj 10597.967556 breach 0.0000 cpu 0.09 evals 24 steps 113472 {'move': (6, 11), 'descent': (3, 3), 'restart': (3, 3)} calls 1
+old summer/2z/dhw obj 10599.640819 breach 1606.0311 cpu 0.11 evals 30 steps 80575 {'descent': (7, 14), 'restart': (7, 7)} calls 1
+merged summer/2z/dhw obj 10599.640819 breach 1606.0311 cpu 0.21 evals 58 steps 211711 {'move': (7, 14), 'descent': (9, 16), 'restart': (9, 9)} calls 1
+raw summer/2z/dhw obj 10599.640819 breach 1606.0311 cpu 0.12 evals 30 steps 80575 {'descent': (7, 14), 'restart': (7, 7)} calls 1
+late1 summer/2z/dhw obj 10599.640819 breach 1606.0311 cpu 0.12 evals 32 steps 89983 {'descent': (8, 15), 'restart': (8, 8), 'move': (1, 1)} calls 1
+late2 summer/2z/dhw obj 10599.640819 breach 1606.0311 cpu 0.13 evals 32 steps 89983 {'descent': (8, 15), 'restart': (8, 8), 'move': (1, 1)} calls 1
+moved2 summer/2z/dhw obj 10599.640819 breach 1606.0311 cpu 0.15 evals 30 steps 145759 {'move': (7, 14), 'descent': (2, 2), 'restart': (2, 2)} calls 1
+old summer_negative/1z/space obj 6435.620174 breach 0.0000 cpu 0.05 evals 34 steps 122016 {'descent': (5, 17), 'restart': (5, 5)} calls 1
+moved2raw1 summer/2z/dhw obj 10599.640819 breach 1606.0311 cpu 0.18 evals 34 steps 155935 {'move': (7, 14), 'descent': (3, 4), 'restart': (3, 3)} calls 1
+merged summer_negative/1z/space obj 6435.620174 breach 0.0000 cpu 0.05 evals 34 steps 122016 {'descent': (5, 17), 'restart': (5, 5)} calls 1
+raw summer_negative/1z/space obj 6435.620174 breach 0.0000 cpu 0.04 evals 34 steps 122016 {'descent': (5, 17), 'restart': (5, 5)} calls 1
+late1 summer_negative/1z/space obj 6435.620174 breach 0.0000 cpu 0.05 evals 34 steps 122016 {'descent': (5, 17), 'restart': (5, 5)} calls 1
+late2 summer_negative/1z/space obj 6435.620174 breach 0.0000 cpu 0.06 evals 34 steps 122016 {'descent': (5, 17), 'restart': (5, 5)} calls 1
+moved2 summer_negative/1z/space obj 6435.620174 breach 0.0000 cpu 0.05 evals 34 steps 122016 {'descent': (5, 17), 'restart': (5, 5)} calls 1
+moved2raw1 summer_negative/1z/space obj 6435.620174 breach 0.0000 cpu 0.05 evals 34 steps 122016 {'descent': (5, 17), 'restart': (5, 5)} calls 1
+old summer_negative/1z/dhw obj 6436.521615 breach 0.0000 cpu 0.12 evals 58 steps 220617 {'descent': (6, 28), 'restart': (6, 6)} calls 1
+merged summer_negative/1z/dhw obj 6436.521615 breach 0.0000 cpu 0.12 evals 58 steps 220617 {'descent': (6, 28), 'restart': (6, 6)} calls 1
+raw summer_negative/1z/dhw obj 6436.521615 breach 0.0000 cpu 0.12 evals 58 steps 220617 {'descent': (6, 28), 'restart': (6, 6)} calls 1
+late1 summer_negative/1z/dhw obj 6436.521615 breach 0.0000 cpu 0.13 evals 58 steps 220617 {'descent': (6, 28), 'restart': (6, 6)} calls 1
+late2 summer_negative/1z/dhw obj 6436.521615 breach 0.0000 cpu 0.12 evals 58 steps 220617 {'descent': (6, 28), 'restart': (6, 6)} calls 1
+moved2 summer_negative/1z/dhw obj 6436.521615 breach 0.0000 cpu 0.12 evals 58 steps 220617 {'descent': (6, 28), 'restart': (6, 6)} calls 1
+moved2raw1 summer_negative/1z/dhw obj 6436.521615 breach 0.0000 cpu 0.13 evals 58 steps 220617 {'descent': (6, 28), 'restart': (6, 6)} calls 1
+old summer_negative/2z/space obj 10597.967556 breach 0.0000 cpu 0.07 evals 24 steps 112416 {'move': (6, 11), 'descent': (2, 2), 'restart': (2, 2)} calls 1
+raw summer_negative/2z/space obj 10597.967556 breach 0.0000 cpu 0.05 evals 22 steps 57024 {'descent': (6, 11), 'restart': (6, 6)} calls 1
+merged summer_negative/2z/space obj 10597.967556 breach 0.0000 cpu 0.11 evals 44 steps 160032 {'move': (6, 11), 'descent': (8, 13), 'restart': (8, 8)} calls 1
+late1 summer_negative/2z/space obj 10597.967556 breach 0.0000 cpu 0.05 evals 24 steps 66432 {'descent': (7, 12), 'restart': (7, 7), 'move': (1, 1)} calls 1
+late2 summer_negative/2z/space obj 10597.967556 breach 0.0000 cpu 0.06 evals 24 steps 66432 {'descent': (7, 12), 'restart': (7, 7), 'move': (1, 1)} calls 1
+moved2 summer_negative/2z/space obj 10597.967556 breach 0.0000 cpu 0.09 evals 24 steps 112896 {'move': (6, 11), 'descent': (2, 2), 'restart': (2, 2)} calls 1
+moved2raw1 summer_negative/2z/space obj 10597.967556 breach 0.0000 cpu 0.10 evals 24 steps 113472 {'move': (6, 11), 'descent': (3, 3), 'restart': (3, 3)} calls 1
+old summer_negative/2z/dhw obj 10598.868997 breach 0.0000 cpu 0.12 evals 30 steps 81129 {'descent': (7, 14), 'restart': (7, 7)} calls 1
+merged summer_negative/2z/dhw obj 10598.868997 breach 0.0000 cpu 0.19 evals 58 steps 212265 {'move': (7, 14), 'descent': (9, 16), 'restart': (9, 9)} calls 1
+raw summer_negative/2z/dhw obj 10598.868997 breach 0.0000 cpu 0.12 evals 30 steps 81129 {'descent': (7, 14), 'restart': (7, 7)} calls 1
+late1 summer_negative/2z/dhw obj 10598.868997 breach 0.0000 cpu 0.12 evals 32 steps 90537 {'descent': (8, 15), 'restart': (8, 8), 'move': (1, 1)} calls 1
+late2 summer_negative/2z/dhw obj 10598.868997 breach 0.0000 cpu 0.13 evals 32 steps 90537 {'descent': (8, 15), 'restart': (8, 8), 'move': (1, 1)} calls 1
+moved2 summer_negative/2z/dhw obj 10598.868997 breach 0.0000 cpu 0.15 evals 30 steps 146313 {'move': (7, 14), 'descent': (2, 2), 'restart': (2, 2)} calls 1
+moved2raw1 summer_negative/2z/dhw obj 10598.868997 breach 0.0000 cpu 0.17 evals 34 steps 156489 {'move': (7, 14), 'descent': (3, 4), 'restart': (3, 3)} calls 1
+old flat/1z/space obj 82.463314 breach 0.0000 cpu 0.62 evals 700 steps 3121920 {'descent': (5, 266), 'restart': (5, 84)} calls 1
+merged flat/1z/space obj 82.463314 breach 0.0000 cpu 0.68 evals 700 steps 3121920 {'descent': (5, 266), 'restart': (5, 84)} calls 1
+raw flat/1z/space obj 82.463314 breach 0.0000 cpu 0.68 evals 700 steps 3121920 {'descent': (5, 266), 'restart': (5, 84)} calls 1
+late1 flat/1z/space obj 82.463314 breach 0.0000 cpu 0.73 evals 700 steps 3122400 {'descent': (5, 266), 'restart': (5, 84)} calls 1
+late2 flat/1z/space obj 82.463314 breach 0.0000 cpu 0.66 evals 700 steps 3122400 {'descent': (5, 266), 'restart': (5, 84)} calls 1
+moved2 flat/1z/space obj 82.463314 breach 0.0000 cpu 0.67 evals 700 steps 3121920 {'descent': (5, 266), 'restart': (5, 84)} calls 1
+moved2raw1 flat/1z/space obj 82.463314 breach 0.0000 cpu 0.66 evals 700 steps 3121920 {'descent': (5, 266), 'restart': (5, 84)} calls 1
+old flat/1z/dhw obj 91.392791 breach 507.3877 cpu 0.89 evals 850 steps 3811448 {'descent': (6, 310), 'restart': (6, 115)} calls 1
+merged flat/1z/dhw obj 91.392791 breach 507.3877 cpu 0.91 evals 850 steps 3811448 {'descent': (6, 310), 'restart': (6, 115)} calls 1
+raw flat/1z/dhw obj 91.392791 breach 507.3877 cpu 0.91 evals 850 steps 3811448 {'descent': (6, 310), 'restart': (6, 115)} calls 1
+late1 flat/1z/dhw obj 91.392791 breach 507.3877 cpu 0.93 evals 850 steps 3812024 {'descent': (6, 310), 'restart': (6, 115)} calls 1
+late2 flat/1z/dhw obj 91.392791 breach 507.3877 cpu 0.92 evals 850 steps 3812024 {'descent': (6, 310), 'restart': (6, 115)} calls 1
+moved2 flat/1z/dhw obj 91.392791 breach 507.3877 cpu 0.92 evals 850 steps 3811448 {'descent': (6, 310), 'restart': (6, 115)} calls 1
+moved2raw1 flat/1z/dhw obj 91.392791 breach 507.3877 cpu 0.93 evals 850 steps 3811448 {'descent': (6, 310), 'restart': (6, 115)} calls 1
+old flat/2z/space obj 100.082207 breach 0.0000 cpu 1.96 evals 1088 steps 4984032 {'move': (6, 406), 'descent': (2, 75), 'restart': (2, 63)} calls 1
+raw flat/2z/space obj 100.163845 breach 0.0000 cpu 2.13 evals 1250 steps 5636832 {'descent': (6, 441), 'restart': (6, 184)} calls 1
+late1 flat/2z/space obj 99.221673 breach 0.0000 cpu 2.81 evals 1612 steps 7304736 {'descent': (7, 492), 'restart': (7, 216), 'move': (1, 98)} calls 1
+merged flat/2z/space obj 100.082207 breach 0.0000 cpu 4.08 evals 2338 steps 10620288 {'move': (6, 406), 'descent': (8, 516), 'restart': (8, 247)} calls 1
+moved2 flat/2z/space obj 100.082207 breach 0.0000 cpu 1.98 evals 1088 steps 4984032 {'move': (6, 406), 'descent': (2, 75), 'restart': (2, 63)} calls 1
+late2 flat/2z/space obj 99.221673 breach 0.0000 cpu 3.18 evals 1804 steps 8171136 {'descent': (8, 534), 'restart': (8, 231), 'move': (2, 137)} calls 1
+moved2raw1 flat/2z/space obj 100.082207 breach 0.0000 cpu 2.29 evals 1244 steps 5692800 {'move': (6, 406), 'descent': (3, 114), 'restart': (3, 102)} calls 1
+old flat/2z/dhw obj 108.470094 breach 507.3877 cpu 2.60 evals 1498 steps 6694204 {'descent': (7, 556), 'restart': (7, 193)} calls 1
+raw flat/2z/dhw obj 108.470094 breach 507.3877 cpu 2.66 evals 1498 steps 6694204 {'descent': (7, 556), 'restart': (7, 193)} calls 1
+late1 flat/2z/dhw obj 108.363366 breach 507.3877 cpu 2.88 evals 1614 steps 7226044 {'descent': (8, 562), 'restart': (8, 209), 'move': (1, 36)} calls 1
+merged flat/2z/dhw obj 108.431266 breach 507.3877 cpu 4.68 evals 2742 steps 12450460 {'move': (7, 567), 'descent': (9, 600), 'restart': (9, 204)} calls 1
+late2 flat/2z/dhw obj 108.363366 breach 507.3877 cpu 2.88 evals 1682 steps 7533724 {'descent': (9, 567), 'restart': (9, 223), 'move': (2, 51)} calls 1
+moved2 flat/2z/dhw obj 108.431266 breach 507.3877 cpu 2.22 evals 1244 steps 5761852 {'move': (7, 567), 'descent': (2, 44), 'restart': (2, 11)} calls 1
+moved2raw1 flat/2z/dhw obj 108.431266 breach 507.3877 cpu 2.65 evals 1444 steps 6647548 {'move': (7, 567), 'descent': (3, 127), 'restart': (3, 28)} calls 1
+old winter/cycle obj 91.063015 breach 1688.7301 cpu 4.04 evals 2120 steps 8884808 {'descent': (8, 626), 'restart': (10, 194), 'commit': (4, 240)} calls 2
+raw winter/cycle obj 91.063015 breach 1688.7301 cpu 3.85 evals 2120 steps 8884808 {'descent': (8, 626), 'restart': (10, 194), 'commit': (4, 240)} calls 2
+late1 winter/cycle obj 91.063015 breach 1688.7301 cpu 4.55 evals 2324 steps 9828200 {'descent': (10, 655), 'restart': (12, 234), 'move': (2, 96), 'commit': (4, 198)} calls 2
+merged winter/cycle obj 91.290910 breach 1688.8485 cpu 7.44 evals 3988 steps 17592488 {'move': (8, 852), 'descent': (11, 717), 'restart': (13, 254), 'commit': (4, 171)} calls 2
+late2 winter/cycle obj 91.063015 breach 1688.7301 cpu 4.71 evals 2406 steps 10191560 {'descent': (11, 675), 'restart': (13, 254), 'move': (3, 117), 'commit': (4, 198)} calls 2
+moved2 winter/cycle obj 91.290910 breach 1688.8485 cpu 4.28 evals 2364 steps 10336616 {'move': (8, 852), 'descent': (3, 77), 'restart': (5, 64), 'commit': (4, 189)} calls 2
+old winter/pv obj 87.779473 breach 2145.8188 cpu 3.02 evals 1668 steps 7507976 {'descent': (7, 503), 'restart': (7, 331)} calls 1
+raw winter/pv obj 87.779473 breach 2145.8188 cpu 2.95 evals 1668 steps 7507976 {'descent': (7, 503), 'restart': (7, 331)} calls 1
+moved2raw1 winter/cycle obj 91.290910 breach 1688.8485 cpu 5.08 evals 2688 steps 11807144 {'move': (8, 852), 'descent': (5, 215), 'restart': (7, 106), 'commit': (4, 171)} calls 2
+merged winter/pv obj 87.523182 breach 2145.8188 cpu 4.82 evals 2710 steps 12332936 {'move': (7, 466), 'descent': (9, 531), 'restart': (9, 358)} calls 1
+late1 winter/pv obj 87.779473 breach 2145.8188 cpu 3.12 evals 1748 steps 7881608 {'descent': (8, 523), 'restart': (8, 351), 'move': (1, 20)} calls 1
+moved2 winter/pv obj 87.523182 breach 2145.8188 cpu 1.96 evals 1042 steps 4833704 {'move': (7, 466), 'descent': (2, 28), 'restart': (2, 27)} calls 1
+late2 winter/pv obj 87.779473 breach 2145.8188 cpu 3.32 evals 1832 steps 8272904 {'descent': (9, 544), 'restart': (9, 372), 'move': (2, 41)} calls 1
+moved2raw1 winter/pv obj 87.523182 breach 2145.8188 cpu 2.69 evals 1430 steps 6604136 {'move': (7, 466), 'descent': (3, 136), 'restart': (3, 113)} calls 1
+old winter/pv+cycle obj 91.063015 breach 1688.7301 cpu 4.00 evals 2120 steps 8884808 {'descent': (8, 626), 'restart': (10, 194), 'commit': (4, 240)} calls 2
+raw winter/pv+cycle obj 91.063015 breach 1688.7301 cpu 4.20 evals 2120 steps 8884808 {'descent': (8, 626), 'restart': (10, 194), 'commit': (4, 240)} calls 2
+late1 winter/pv+cycle obj 91.063015 breach 1688.7301 cpu 4.98 evals 2324 steps 9828200 {'descent': (10, 655), 'restart': (12, 234), 'move': (2, 96), 'commit': (4, 198)} calls 2
+merged winter/pv+cycle obj 91.290910 breach 1688.8485 cpu 7.55 evals 3988 steps 17592488 {'move': (8, 852), 'descent': (11, 717), 'restart': (13, 254), 'commit': (4, 171)} calls 2
+late2 winter/pv+cycle obj 91.063015 breach 1688.7301 cpu 4.72 evals 2406 steps 10191560 {'descent': (11, 675), 'restart': (13, 254), 'move': (3, 117), 'commit': (4, 198)} calls 2
+moved2 winter/pv+cycle obj 91.290910 breach 1688.8485 cpu 4.46 evals 2364 steps 10336616 {'move': (8, 852), 'descent': (3, 77), 'restart': (5, 64), 'commit': (4, 189)} calls 2
+old winter/tariff obj 154.347965 breach 2145.8188 cpu 4.36 evals 2128 steps 9497236 {'descent': (7, 563), 'restart': (7, 501)} calls 1
+moved2raw1 winter/pv+cycle obj 91.290910 breach 1688.8485 cpu 5.47 evals 2688 steps 11807144 {'move': (8, 852), 'descent': (5, 215), 'restart': (7, 106), 'commit': (4, 171)} calls 2
+raw winter/tariff obj 154.347965 breach 2145.8188 cpu 4.50 evals 2128 steps 9497236 {'descent': (7, 563), 'restart': (7, 501)} calls 1
+merged winter/tariff obj 154.347965 breach 2145.8188 cpu 7.07 evals 3352 steps 15104692 {'move': (7, 419), 'descent': (9, 697), 'restart': (9, 560)} calls 1
+late1 winter/tariff obj 153.704106 breach 2145.8188 cpu 5.24 evals 2514 steps 11239732 {'descent': (8, 649), 'restart': (8, 530), 'move': (1, 78)} calls 1
+moved2 winter/tariff obj 156.023582 breach 2145.8188 cpu 2.70 evals 1224 steps 5612500 {'move': (7, 419), 'descent': (2, 134), 'restart': (2, 59)} calls 1
+late2 winter/tariff obj 153.704106 breach 2145.8188 cpu 5.56 evals 2728 steps 12208660 {'descent': (9, 659), 'restart': (9, 593), 'move': (2, 112)} calls 1
+moved2raw1 winter/tariff obj 154.731062 breach 2145.8188 cpu 3.07 evals 1438 steps 6535540 {'move': (7, 419), 'descent': (3, 212), 'restart': (3, 88)} calls 1
+old winter/tariff+cycle obj 153.068173 breach 1688.7301 cpu 4.35 evals 2044 steps 9370184 {'descent': (8, 721), 'restart': (10, 191), 'commit': (4, 110)} calls 2
+raw winter/tariff+cycle obj 153.068173 breach 1688.7301 cpu 4.47 evals 2044 steps 9370184 {'descent': (8, 721), 'restart': (10, 191), 'commit': (4, 110)} calls 2
+late1 winter/tariff+cycle obj 152.952658 breach 1688.7301 cpu 5.12 evals 2456 steps 11039336 {'descent': (10, 822), 'restart': (12, 182), 'move': (2, 91), 'commit': (4, 133)} calls 2
+merged winter/tariff+cycle obj 152.716539 breach 1688.7301 cpu 8.30 evals 4092 steps 18874376 {'move': (8, 1029), 'descent': (11, 779), 'restart': (13, 192), 'commit': (4, 46)} calls 2
+late2 winter/tariff+cycle obj 152.952658 breach 1688.7301 cpu 5.47 evals 2548 steps 11459048 {'descent': (11, 837), 'restart': (13, 201), 'move': (3, 103), 'commit': (4, 133)} calls 2
+moved2 winter/tariff+cycle obj 152.716539 breach 1688.7301 cpu 4.78 evals 2400 steps 11101640 {'move': (8, 1029), 'descent': (3, 48), 'restart': (5, 67), 'commit': (4, 56)} calls 2
+moved2raw1 winter/tariff+cycle obj 152.716539 breach 1688.7301 cpu 5.55 evals 2718 steps 12567176 {'move': (8, 1029), 'descent': (5, 166), 'restart': (7, 118), 'commit': (4, 46)} calls 2
+old winter/tariff+pv obj 154.347965 breach 2145.8188 cpu 4.03 evals 2128 steps 9497236 {'descent': (7, 563), 'restart': (7, 501)} calls 1
+raw winter/tariff+pv obj 154.347965 breach 2145.8188 cpu 4.21 evals 2128 steps 9497236 {'descent': (7, 563), 'restart': (7, 501)} calls 1
+merged winter/tariff+pv obj 154.347965 breach 2145.8188 cpu 6.54 evals 3352 steps 15104692 {'move': (7, 419), 'descent': (9, 697), 'restart': (9, 560)} calls 1
+late1 winter/tariff+pv obj 153.704106 breach 2145.8188 cpu 4.95 evals 2514 steps 11239732 {'descent': (8, 649), 'restart': (8, 530), 'move': (1, 78)} calls 1
+moved2 winter/tariff+pv obj 156.023582 breach 2145.8188 cpu 2.52 evals 1224 steps 5612500 {'move': (7, 419), 'descent': (2, 134), 'restart': (2, 59)} calls 1
+late2 winter/tariff+pv obj 153.704106 breach 2145.8188 cpu 5.46 evals 2728 steps 12208660 {'descent': (9, 659), 'restart': (9, 593), 'move': (2, 112)} calls 1
+moved2raw1 winter/tariff+pv obj 154.731062 breach 2145.8188 cpu 2.79 evals 1438 steps 6535540 {'move': (7, 419), 'descent': (3, 212), 'restart': (3, 88)} calls 1
+old winter/tariff+pv+cycle obj 153.068173 breach 1688.7301 cpu 4.43 evals 2044 steps 9370184 {'descent': (8, 721), 'restart': (10, 191), 'commit': (4, 110)} calls 2
+raw winter/tariff+pv+cycle obj 153.068173 breach 1688.7301 cpu 4.40 evals 2044 steps 9370184 {'descent': (8, 721), 'restart': (10, 191), 'commit': (4, 110)} calls 2
+late1 winter/tariff+pv+cycle obj 152.952658 breach 1688.7301 cpu 4.95 evals 2456 steps 11039336 {'descent': (10, 822), 'restart': (12, 182), 'move': (2, 91), 'commit': (4, 133)} calls 2
+merged winter/tariff+pv+cycle obj 152.716539 breach 1688.7301 cpu 8.25 evals 4092 steps 18874376 {'move': (8, 1029), 'descent': (11, 779), 'restart': (13, 192), 'commit': (4, 46)} calls 2
+late2 winter/tariff+pv+cycle obj 152.952658 breach 1688.7301 cpu 5.34 evals 2548 steps 11459048 {'descent': (11, 837), 'restart': (13, 201), 'move': (3, 103), 'commit': (4, 133)} calls 2
+moved2 winter/tariff+pv+cycle obj 152.716539 breach 1688.7301 cpu 4.77 evals 2400 steps 11101640 {'move': (8, 1029), 'descent': (3, 48), 'restart': (5, 67), 'commit': (4, 56)} calls 2
+old shoulder/cycle obj 14.536555 breach 0.0000 cpu 2.75 evals 1398 steps 5354977 {'descent': (7, 415), 'restart': (8, 172), 'commit': (2, 112)} calls 1
+moved2raw1 winter/tariff+pv+cycle obj 152.716539 breach 1688.7301 cpu 5.52 evals 2718 steps 12567176 {'move': (8, 1029), 'descent': (5, 166), 'restart': (7, 118), 'commit': (4, 46)} calls 2
+raw shoulder/cycle obj 14.536555 breach 0.0000 cpu 2.70 evals 1398 steps 5354977 {'descent': (7, 415), 'restart': (8, 172), 'commit': (2, 112)} calls 1
+merged shoulder/cycle obj 14.536555 breach 0.0000 cpu 4.23 evals 2280 steps 9445057 {'move': (7, 415), 'descent': (9, 429), 'restart': (10, 198), 'commit': (2, 112)} calls 1
+late1 shoulder/cycle obj 14.536555 breach 0.0000 cpu 2.91 evals 1460 steps 5626369 {'descent': (8, 420), 'restart': (9, 193), 'move': (1, 5), 'commit': (2, 112)} calls 1
+moved2 shoulder/cycle obj 14.548727 breach 0.0000 cpu 2.16 evals 1098 steps 4407649 {'move': (7, 415), 'descent': (2, 14), 'restart': (3, 30), 'commit': (2, 90)} calls 1
+late2 shoulder/cycle obj 14.536555 breach 0.0000 cpu 3.12 evals 1544 steps 6008353 {'descent': (9, 441), 'restart': (10, 214), 'move': (2, 26), 'commit': (2, 112)} calls 1
+moved2raw1 shoulder/cycle obj 14.548727 breach 0.0000 cpu 2.59 evals 1308 steps 5113441 {'move': (7, 415), 'descent': (3, 78), 'restart': (4, 35), 'commit': (2, 126)} calls 1
+old shoulder/pv obj 8.166175 breach 910.7622 cpu 4.84 evals 2632 steps 12150962 {'descent': (7, 1176), 'restart': (7, 140)} calls 1
+raw shoulder/pv obj 8.166175 breach 910.7622 cpu 4.60 evals 2632 steps 12150962 {'descent': (7, 1176), 'restart': (7, 140)} calls 1
+late1 shoulder/pv obj 8.166055 breach 910.7622 cpu 5.14 evals 2752 steps 12701426 {'descent': (8, 1184), 'restart': (8, 185), 'move': (1, 7)} calls 1
+late2 shoulder/pv obj 8.166055 breach 910.7622 cpu 5.05 evals 2834 steps 13064978 {'descent': (9, 1205), 'restart': (9, 197), 'move': (2, 15)} calls 1
+merged shoulder/pv obj 8.166119 breach 910.7622 cpu 9.20 evals 5042 steps 23354834 {'move': (7, 1176), 'descent': (9, 1191), 'restart': (9, 169)} calls 1
+moved2 shoulder/pv obj 8.166119 breach 910.7622 cpu 4.44 evals 2440 steps 11348786 {'move': (7, 1176), 'descent': (2, 15), 'restart': (2, 29)} calls 1
+moved2raw1 shoulder/pv obj 8.166119 breach 910.7622 cpu 4.98 evals 2770 steps 12877010 {'move': (7, 1176), 'descent': (3, 180), 'restart': (3, 36)} calls 1
+old shoulder/pv+cycle obj 12.219687 breach 825.9079 cpu 5.34 evals 2814 steps 12664082 {'descent': (7, 1219), 'restart': (8, 173), 'commit': (2, 15)} calls 1
+raw shoulder/pv+cycle obj 12.219687 breach 825.9079 cpu 4.99 evals 2814 steps 12664082 {'descent': (7, 1219), 'restart': (8, 173), 'commit': (2, 15)} calls 1
+late1 shoulder/pv+cycle obj 12.219687 breach 825.9079 cpu 5.76 evals 2898 steps 13056050 {'descent': (8, 1240), 'restart': (9, 194), 'move': (1, 21), 'commit': (2, 15)} calls 1
+merged shoulder/pv+cycle obj 12.219687 breach 825.9079 cpu 9.90 evals 5294 steps 24212018 {'move': (7, 1219), 'descent': (9, 1275), 'restart': (10, 215), 'commit': (2, 15)} calls 1
+late2 shoulder/pv+cycle obj 12.219687 breach 825.9079 cpu 5.64 evals 2940 steps 13251794 {'descent': (9, 1261), 'restart': (10, 215), 'move': (2, 42), 'commit': (2, 15)} calls 1
+moved2 shoulder/pv+cycle obj 12.689536 breach 825.9079 cpu 5.35 evals 2676 steps 12196946 {'move': (7, 1219), 'descent': (2, 56), 'restart': (3, 63), 'commit': (2, 42)} calls 1
+moved2raw1 shoulder/pv+cycle obj 12.689536 breach 825.9079 cpu 5.33 evals 2916 steps 13371026 {'move': (7, 1219), 'descent': (3, 182), 'restart': (4, 68), 'commit': (2, 31)} calls 1
+old shoulder/tariff obj 15.337989 breach 0.0000 cpu 4.05 evals 1990 steps 9057985 {'descent': (7, 847), 'restart': (7, 148)} calls 1
+raw shoulder/tariff obj 15.337989 breach 0.0000 cpu 4.17 evals 1990 steps 9057985 {'descent': (7, 847), 'restart': (7, 148)} calls 1
+late1 shoulder/tariff obj 15.337860 breach 0.0000 cpu 4.27 evals 2110 steps 9617857 {'descent': (8, 868), 'restart': (8, 169), 'move': (1, 39)} calls 1
+merged shoulder/tariff obj 15.337989 breach 0.0000 cpu 7.71 evals 3762 steps 17291041 {'move': (7, 847), 'descent': (9, 890), 'restart': (9, 208)} calls 1
+late2 shoulder/tariff obj 15.337860 breach 0.0000 cpu 4.36 evals 2152 steps 9813697 {'descent': (9, 889), 'restart': (9, 190), 'move': (2, 60)} calls 1
+moved2 shoulder/tariff obj 15.337989 breach 0.0000 cpu 4.05 evals 1858 steps 8628769 {'move': (7, 847), 'descent': (2, 43), 'restart': (2, 60)} calls 1
+moved2raw1 shoulder/tariff obj 15.337989 breach 0.0000 cpu 4.50 evals 2182 steps 10110337 {'move': (7, 847), 'descent': (3, 184), 'restart': (3, 81)} calls 1
+old shoulder/tariff+cycle obj 18.801284 breach 0.0000 cpu 5.13 evals 2524 steps 10657345 {'descent': (7, 934), 'restart': (8, 208), 'commit': (2, 120)} calls 1
+raw shoulder/tariff+cycle obj 18.801284 breach 0.0000 cpu 5.43 evals 2524 steps 10657345 {'descent': (7, 934), 'restart': (8, 208), 'commit': (2, 120)} calls 1
+merged shoulder/tariff+cycle obj 18.801284 breach 0.0000 cpu 8.55 evals 4510 steps 19868257 {'move': (7, 934), 'descent': (9, 983), 'restart': (10, 267), 'commit': (2, 120)} calls 1
+late1 shoulder/tariff+cycle obj 18.801284 breach 0.0000 cpu 5.36 evals 2576 steps 10900993 {'descent': (8, 955), 'restart': (9, 229), 'move': (1, 5), 'commit': (2, 120)} calls 1
+late2 shoulder/tariff+cycle obj 18.801284 breach 0.0000 cpu 5.36 evals 2628 steps 11134561 {'descent': (9, 960), 'restart': (10, 236), 'move': (2, 19), 'commit': (2, 120)} calls 1
+moved2 shoulder/tariff+cycle obj 20.005280 breach 0.0000 cpu 4.51 evals 2426 steps 10059649 {'move': (7, 934), 'descent': (2, 49), 'restart': (3, 80), 'commit': (2, 150)} calls 1
+old shoulder/tariff+pv obj 13.028544 breach 910.7622 cpu 3.73 evals 2156 steps 9934898 {'descent': (7, 940), 'restart': (7, 138)} calls 1
+moved2raw1 shoulder/tariff+cycle obj 20.005280 breach 0.0000 cpu 5.44 evals 2780 steps 11690305 {'move': (7, 934), 'descent': (3, 226), 'restart': (4, 111), 'commit': (2, 150)} calls 1
+raw shoulder/tariff+pv obj 13.028544 breach 910.7622 cpu 3.96 evals 2156 steps 9934898 {'descent': (7, 940), 'restart': (7, 138)} calls 1
+merged shoulder/tariff+pv obj 13.028543 breach 910.7622 cpu 7.51 evals 4174 steps 19145810 {'move': (7, 940), 'descent': (9, 992), 'restart': (9, 207)} calls 1
+late1 shoulder/tariff+pv obj 13.028427 breach 910.7622 cpu 4.31 evals 2306 steps 10429586 {'descent': (8, 988), 'restart': (8, 159), 'move': (1, 6)} calls 1
+late2 shoulder/tariff+pv obj 13.028427 breach 910.7622 cpu 4.53 evals 2440 steps 10858226 {'descent': (9, 1009), 'restart': (9, 180), 'move': (2, 52)} calls 1
+moved2 shoulder/tariff+pv obj 13.028543 breach 910.7622 cpu 4.09 evals 2122 steps 9681746 {'move': (7, 940), 'descent': (2, 52), 'restart': (2, 69)} calls 1
+moved2raw1 shoulder/tariff+pv obj 13.028543 breach 910.7622 cpu 4.84 evals 2420 steps 11060978 {'move': (7, 940), 'descent': (3, 192), 'restart': (3, 78)} calls 1
+old shoulder/tariff+pv+cycle obj 16.403159 breach 825.9079 cpu 6.98 evals 3380 steps 15303890 {'descent': (7, 1402), 'restart': (8, 251), 'commit': (2, 37)} calls 1
+raw shoulder/tariff+pv+cycle obj 16.403159 breach 825.9079 cpu 6.90 evals 3380 steps 15303890 {'descent': (7, 1402), 'restart': (8, 251), 'commit': (2, 37)} calls 1
+late1 shoulder/tariff+pv+cycle obj 16.403159 breach 825.9079 cpu 6.97 evals 3486 steps 15780242 {'descent': (8, 1441), 'restart': (9, 259), 'move': (1, 6), 'commit': (2, 37)} calls 1
+merged shoulder/tariff+pv+cycle obj 16.403159 breach 825.9079 cpu 12.48 evals 6218 steps 28519058 {'move': (7, 1402), 'descent': (9, 1434), 'restart': (10, 268), 'commit': (2, 37)} calls 1
+moved2 shoulder/tariff+pv+cycle obj 16.403159 breach 825.9079 cpu 5.97 evals 3004 steps 13659986 {'move': (7, 1402), 'descent': (2, 32), 'restart': (3, 21), 'commit': (2, 47)} calls 1
+late2 shoulder/tariff+pv+cycle obj 16.403159 breach 825.9079 cpu 7.41 evals 3560 steps 16116338 {'descent': (9, 1445), 'restart': (10, 281), 'move': (2, 17), 'commit': (2, 37)} calls 1
+old light_new/winter obj 32.249281 breach 2145.8188 cpu 1.65 evals 1596 steps 7236680 {'descent': (7, 568), 'restart': (7, 230)} calls 1
+merged light_new/winter obj 32.249281 breach 2145.8188 cpu 1.60 evals 1596 steps 7236680 {'descent': (7, 568), 'restart': (7, 230)} calls 1
+raw light_new/winter obj 32.249281 breach 2145.8188 cpu 1.65 evals 1596 steps 7236680 {'descent': (7, 568), 'restart': (7, 230)} calls 1
+late1 light_new/winter obj 32.249281 breach 2145.8188 cpu 1.64 evals 1596 steps 7237256 {'descent': (7, 568), 'restart': (7, 230)} calls 1
+late2 light_new/winter obj 32.249281 breach 2145.8188 cpu 1.63 evals 1596 steps 7237256 {'descent': (7, 568), 'restart': (7, 230)} calls 1
+moved2raw1 light_new/winter obj 32.249281 breach 2145.8188 cpu 1.66 evals 1596 steps 7236680 {'descent': (7, 568), 'restart': (7, 230)} calls 1
+moved2 light_new/winter obj 32.249281 breach 2145.8188 cpu 1.69 evals 1596 steps 7236680 {'descent': (7, 568), 'restart': (7, 230)} calls 1
+moved2raw1 shoulder/tariff+pv+cycle obj 16.403159 breach 825.9079 cpu 6.90 evals 3424 steps 15356978 {'move': (7, 1402), 'descent': (3, 189), 'restart': (4, 46), 'commit': (2, 75)} calls 1
+old light_new/shoulder obj 1131.655903 breach 0.0000 cpu 0.39 evals 364 steps 1543009 {'descent': (6, 123), 'restart': (6, 59)} calls 1
+merged light_new/shoulder obj 1131.655903 breach 0.0000 cpu 0.40 evals 364 steps 1543009 {'descent': (6, 123), 'restart': (6, 59)} calls 1
+raw light_new/shoulder obj 1131.655903 breach 0.0000 cpu 0.40 evals 364 steps 1543009 {'descent': (6, 123), 'restart': (6, 59)} calls 1
+late1 light_new/shoulder obj 1131.655903 breach 0.0000 cpu 0.40 evals 364 steps 1543585 {'descent': (6, 123), 'restart': (6, 59)} calls 1
+late2 light_new/shoulder obj 1131.655903 breach 0.0000 cpu 0.42 evals 364 steps 1543585 {'descent': (6, 123), 'restart': (6, 59)} calls 1
+moved2raw1 light_new/shoulder obj 1131.655903 breach 0.0000 cpu 0.39 evals 364 steps 1543009 {'descent': (6, 123), 'restart': (6, 59)} calls 1
+moved2 light_new/shoulder obj 1131.655903 breach 0.0000 cpu 0.41 evals 364 steps 1543009 {'descent': (6, 123), 'restart': (6, 59)} calls 1
+old heavy_old/winter obj 175.230454 breach 2145.8188 cpu 0.85 evals 776 steps 3512072 {'descent': (6, 264), 'restart': (6, 124)} calls 1
+merged heavy_old/winter obj 175.230454 breach 2145.8188 cpu 0.81 evals 776 steps 3512072 {'descent': (6, 264), 'restart': (6, 124)} calls 1
+raw heavy_old/winter obj 175.230454 breach 2145.8188 cpu 0.86 evals 776 steps 3512072 {'descent': (6, 264), 'restart': (6, 124)} calls 1
+late1 heavy_old/winter obj 175.230454 breach 2145.8188 cpu 0.90 evals 776 steps 3512648 {'descent': (6, 264), 'restart': (6, 124)} calls 1
+late2 heavy_old/winter obj 175.230454 breach 2145.8188 cpu 0.79 evals 776 steps 3512648 {'descent': (6, 264), 'restart': (6, 124)} calls 1
+moved2 heavy_old/winter obj 175.230454 breach 2145.8188 cpu 0.87 evals 776 steps 3512072 {'descent': (6, 264), 'restart': (6, 124)} calls 1
+moved2raw1 heavy_old/winter obj 175.230454 breach 2145.8188 cpu 0.87 evals 776 steps 3512072 {'descent': (6, 264), 'restart': (6, 124)} calls 1
+old heavy_old/shoulder obj 21.593345 breach 0.0000 cpu 1.19 evals 1162 steps 4778511 {'descent': (7, 467), 'restart': (7, 114)} calls 2
+merged heavy_old/shoulder obj 21.593345 breach 0.0000 cpu 1.11 evals 1162 steps 4778511 {'descent': (7, 467), 'restart': (7, 114)} calls 2
+raw heavy_old/shoulder obj 21.593345 breach 0.0000 cpu 1.19 evals 1162 steps 4778511 {'descent': (7, 467), 'restart': (7, 114)} calls 2
+late1 heavy_old/shoulder obj 21.593345 breach 0.0000 cpu 1.12 evals 1162 steps 4779087 {'descent': (7, 467), 'restart': (7, 114)} calls 2
+late2 heavy_old/shoulder obj 21.593345 breach 0.0000 cpu 1.13 evals 1162 steps 4779087 {'descent': (7, 467), 'restart': (7, 114)} calls 2
+moved2 heavy_old/shoulder obj 21.593345 breach 0.0000 cpu 1.00 evals 1162 steps 4778511 {'descent': (7, 467), 'restart': (7, 114)} calls 2
+old typical_slab/winter obj 87.447714 breach 2145.8188 cpu 0.18 evals 76 steps 307304 {'descent': (6, 37), 'restart': (6, 6)} calls 1
+merged typical_slab/winter obj 87.447714 breach 2145.8188 cpu 0.24 evals 76 steps 307304 {'descent': (6, 37), 'restart': (6, 6)} calls 1
+raw typical_slab/winter obj 87.447714 breach 2145.8188 cpu 0.19 evals 76 steps 307304 {'descent': (6, 37), 'restart': (6, 6)} calls 1
+late1 typical_slab/winter obj 87.447714 breach 2145.8188 cpu 0.21 evals 76 steps 307304 {'descent': (6, 37), 'restart': (6, 6)} calls 1
+moved2raw1 heavy_old/shoulder obj 21.593345 breach 0.0000 cpu 1.23 evals 1162 steps 4778511 {'descent': (7, 467), 'restart': (7, 114)} calls 2
+late2 typical_slab/winter obj 87.447714 breach 2145.8188 cpu 0.22 evals 76 steps 307304 {'descent': (6, 37), 'restart': (6, 6)} calls 1
+moved2 typical_slab/winter obj 87.447714 breach 2145.8188 cpu 0.19 evals 76 steps 307304 {'descent': (6, 37), 'restart': (6, 6)} calls 1
+moved2raw1 typical_slab/winter obj 87.447714 breach 2145.8188 cpu 0.21 evals 76 steps 307304 {'descent': (6, 37), 'restart': (6, 6)} calls 1
+old typical_slab/shoulder obj 11.207919 breach 0.0000 cpu 1.58 evals 1588 steps 7093537 {'descent': (6, 471), 'restart': (6, 323)} calls 1
+raw typical_slab/shoulder obj 11.207919 breach 0.0000 cpu 1.43 evals 1588 steps 7093537 {'descent': (6, 471), 'restart': (6, 323)} calls 1
+merged typical_slab/shoulder obj 11.207919 breach 0.0000 cpu 1.56 evals 1588 steps 7093537 {'descent': (6, 471), 'restart': (6, 323)} calls 1
+late1 typical_slab/shoulder obj 11.207919 breach 0.0000 cpu 1.49 evals 1588 steps 7094113 {'descent': (6, 471), 'restart': (6, 323)} calls 1
+old summer/1z/dhw/fuse-cap obj 6437.359986 breach 3420.7022 cpu 0.12 evals 58 steps 218015 {'descent': (6, 28), 'restart': (6, 6)} calls 1
+merged summer/1z/dhw/fuse-cap obj 6437.359986 breach 3420.7022 cpu 0.14 evals 58 steps 218015 {'descent': (6, 28), 'restart': (6, 6)} calls 1
+late2 typical_slab/shoulder obj 11.207919 breach 0.0000 cpu 1.55 evals 1588 steps 7094113 {'descent': (6, 471), 'restart': (6, 323)} calls 1
+moved2raw1 typical_slab/shoulder obj 11.207919 breach 0.0000 cpu 1.49 evals 1588 steps 7093537 {'descent': (6, 471), 'restart': (6, 323)} calls 1
+raw summer/1z/dhw/fuse-cap obj 6437.359986 breach 3420.7022 cpu 0.13 evals 58 steps 218015 {'descent': (6, 28), 'restart': (6, 6)} calls 1
+moved2 typical_slab/shoulder obj 11.207919 breach 0.0000 cpu 1.70 evals 1588 steps 7093537 {'descent': (6, 471), 'restart': (6, 323)} calls 1
+late1 summer/1z/dhw/fuse-cap obj 6437.359986 breach 3420.7022 cpu 0.13 evals 58 steps 218015 {'descent': (6, 28), 'restart': (6, 6)} calls 1
+late2 summer/1z/dhw/fuse-cap obj 6437.359986 breach 3420.7022 cpu 0.12 evals 58 steps 218015 {'descent': (6, 28), 'restart': (6, 6)} calls 1
+moved2 summer/1z/dhw/fuse-cap obj 6437.359986 breach 3420.7022 cpu 0.11 evals 58 steps 218015 {'descent': (6, 28), 'restart': (6, 6)} calls 1
+moved2raw1 summer/1z/dhw/fuse-cap obj 6437.359986 breach 3420.7022 cpu 0.12 evals 58 steps 218015 {'descent': (6, 28), 'restart': (6, 6)} calls 1
+old summer/2z/dhw/pin-off obj 10599.640819 breach 1606.0311 cpu 0.12 evals 30 steps 79807 {'descent': (7, 14), 'restart': (7, 7)} calls 1
+raw summer/2z/dhw/pin-off obj 10599.640819 breach 1606.0311 cpu 0.11 evals 30 steps 79807 {'descent': (7, 14), 'restart': (7, 7)} calls 1
+merged summer/2z/dhw/pin-off obj 10599.640819 breach 1606.0311 cpu 0.18 evals 58 steps 209599 {'move': (7, 14), 'descent': (9, 16), 'restart': (9, 9)} calls 1
+late1 summer/2z/dhw/pin-off obj 10599.640819 breach 1606.0311 cpu 0.13 evals 32 steps 89119 {'descent': (8, 15), 'restart': (8, 8), 'move': (1, 1)} calls 1
+late2 summer/2z/dhw/pin-off obj 10599.640819 breach 1606.0311 cpu 0.13 evals 32 steps 89119 {'descent': (8, 15), 'restart': (8, 8), 'move': (1, 1)} calls 1
+moved2 summer/2z/dhw/pin-off obj 10599.640819 breach 1606.0311 cpu 0.16 evals 30 steps 144319 {'move': (7, 14), 'descent': (2, 2), 'restart': (2, 2)} calls 1
+old winter/1z/space/pin-off obj 60.104278 breach 0.0000 cpu 0.07 evals 58 steps 222240 {'descent': (5, 28), 'restart': (5, 5)} calls 1
+moved2raw1 summer/2z/dhw/pin-off obj 10599.640819 breach 1606.0311 cpu 0.17 evals 34 steps 154399 {'move': (7, 14), 'descent': (3, 4), 'restart': (3, 3)} calls 1
+merged winter/1z/space/pin-off obj 60.104278 breach 0.0000 cpu 0.07 evals 58 steps 222240 {'descent': (5, 28), 'restart': (5, 5)} calls 1
+raw winter/1z/space/pin-off obj 60.104278 breach 0.0000 cpu 0.07 evals 58 steps 222240 {'descent': (5, 28), 'restart': (5, 5)} calls 1
+late2 winter/1z/space/pin-off obj 60.104278 breach 0.0000 cpu 0.07 evals 58 steps 222240 {'descent': (5, 28), 'restart': (5, 5)} calls 1
+late1 winter/1z/space/pin-off obj 60.104278 breach 0.0000 cpu 0.07 evals 58 steps 222240 {'descent': (5, 28), 'restart': (5, 5)} calls 1
+moved2 winter/1z/space/pin-off obj 60.104278 breach 0.0000 cpu 0.07 evals 58 steps 222240 {'descent': (5, 28), 'restart': (5, 5)} calls 1
+moved2raw1 winter/1z/space/pin-off obj 60.104278 breach 0.0000 cpu 0.07 evals 58 steps 222240 {'descent': (5, 28), 'restart': (5, 5)} calls 1
+old summer/1z/space/valve obj 9179.347750 breach 0.0000 cpu 0.09 evals 30 steps 103968 {'descent': (5, 13), 'restart': (5, 6)} calls 1
+merged summer/1z/space/valve obj 9179.347750 breach 0.0000 cpu 0.09 evals 30 steps 103968 {'descent': (5, 13), 'restart': (5, 6)} calls 1
+raw summer/1z/space/valve obj 9179.347750 breach 0.0000 cpu 0.10 evals 30 steps 103968 {'descent': (5, 13), 'restart': (5, 6)} calls 1
+late1 summer/1z/space/valve obj 9179.347750 breach 0.0000 cpu 0.09 evals 30 steps 104064 {'descent': (5, 13), 'restart': (5, 6)} calls 1
+moved2 summer/1z/space/valve obj 9179.347750 breach 0.0000 cpu 0.09 evals 30 steps 103968 {'descent': (5, 13), 'restart': (5, 6)} calls 1
+late2 summer/1z/space/valve obj 9179.347750 breach 0.0000 cpu 0.09 evals 30 steps 104064 {'descent': (5, 13), 'restart': (5, 6)} calls 1
+moved2raw1 summer/1z/space/valve obj 9179.347750 breach 0.0000 cpu 0.13 evals 30 steps 103968 {'descent': (5, 13), 'restart': (5, 6)} calls 1
+old summer/2z/space/valve-direct-slab obj 14579.901375 breach 0.0000 cpu 0.17 evals 38 steps 177696 {'move': (6, 18), 'descent': (2, 2), 'restart': (2, 2)} calls 1
+raw summer/2z/space/valve-direct-slab obj 14583.718731 breach 0.0000 cpu 0.22 evals 62 steps 243360 {'descent': (6, 31), 'restart': (6, 6)} calls 1
+merged summer/2z/space/valve-direct-slab obj 14583.718731 breach 0.0000 cpu 0.37 evals 98 steps 411552 {'move': (6, 18), 'descent': (8, 33), 'restart': (8, 8)} calls 1
+late1 summer/2z/space/valve-direct-slab obj 14583.718731 breach 0.0000 cpu 0.24 evals 64 steps 252768 {'descent': (7, 32), 'restart': (7, 7), 'move': (1, 1)} calls 1
+late2 summer/2z/space/valve-direct-slab obj 14583.718731 breach 0.0000 cpu 0.22 evals 64 steps 252768 {'descent': (7, 32), 'restart': (7, 7), 'move': (1, 1)} calls 1
+moved2 summer/2z/space/valve-direct-slab obj 14583.718731 breach 0.0000 cpu 0.19 evals 38 steps 178176 {'move': (6, 18), 'descent': (2, 2), 'restart': (2, 2)} calls 1
+moved2raw1 summer/2z/space/valve-direct-slab obj 14583.718731 breach 0.0000 cpu 0.20 evals 38 steps 178752 {'move': (6, 18), 'descent': (3, 3), 'restart': (3, 3)} calls 1
+old summer/2z/space/wood-two-tank obj 22573.292230 breach 0.0000 cpu 0.17 evals 22 steps 103488 {'move': (5, 10), 'descent': (2, 2), 'restart': (2, 2)} calls 1
+raw summer/2z/space/wood-two-tank obj 22573.292230 breach 0.0000 cpu 0.27 evals 32 steps 113952 {'descent': (5, 10), 'restart': (5, 8)} calls 1
+merged summer/2z/space/wood-two-tank obj 22573.292230 breach 0.0000 cpu 0.41 evals 52 steps 207552 {'move': (5, 10), 'descent': (7, 12), 'restart': (7, 10)} calls 1
+late1 summer/2z/space/wood-two-tank obj 22573.292230 breach 0.0000 cpu 0.31 evals 34 steps 123744 {'descent': (6, 11), 'restart': (6, 9), 'move': (1, 1)} calls 1
+late2 summer/2z/space/wood-two-tank obj 22573.292230 breach 0.0000 cpu 0.37 evals 46 steps 161376 {'descent': (7, 13), 'restart': (7, 11), 'move': (2, 3)} calls 1
+moved2raw1 summer/2z/space/wood-two-tank obj 22573.292230 breach 0.0000 cpu 0.24 evals 22 steps 104064 {'move': (5, 10), 'descent': (3, 3), 'restart': (3, 3)} calls 1
+moved2 summer/2z/space/wood-two-tank obj 22573.292230 breach 0.0000 cpu 0.21 evals 22 steps 103584 {'move': (5, 10), 'descent': (2, 2), 'restart': (2, 2)} calls 1

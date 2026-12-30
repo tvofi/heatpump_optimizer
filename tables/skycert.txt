@@ -1,0 +1,12 @@
+B dhw|two|winter_typical|winter_cold shipped 87.5830 ladder -0.0805% polish +0.0000% evals 1888 solves 7
+B dhw|two|winter_moderate|winter_cold shipped 105.6662 ladder -0.3361% polish +0.0000% evals 1586 solves 7
+B dhw|two|winter_extreme|winter_cold shipped 130.4155 ladder -0.3536% polish +0.0000% evals 2052 solves 7
+D dhw|two|winter_typical|winter_cold shipped 87.5830 ladder -0.0805% polish +0.0000% evals 1608 solves 7
+D dhw|two|winter_moderate|winter_cold shipped 105.6662 ladder -0.3361% polish +0.0000% evals 1394 solves 7
+D dhw|two|winter_extreme|winter_cold shipped 131.7345 ladder +0.6512% polish +0.0013% evals 1698 solves 7
+main dhw|two|winter_typical|winter_cold shipped 87.5784 ladder -0.0857% polish +0.0000% evals 2806 solves 7
+main dhw|two|winter_moderate|winter_cold shipped 105.5080 ladder -0.4865% polish +0.0000% evals 2738 solves 7
+main dhw|two|winter_extreme|winter_cold shipped 130.2686 ladder -0.4668% polish +0.0001% evals 2836 solves 7
+old dhw|two|winter_typical|winter_cold shipped 87.9144 ladder +0.2967% polish +0.0000% evals 1558 solves 7
+old dhw|two|winter_moderate|winter_cold shipped 106.8684 ladder +0.7926% polish +0.0000% evals 1258 solves 7
+old dhw|two|winter_extreme|winter_cold shipped 131.3580 ladder +0.3665% polish +0.1894% evals 1580 solves 7

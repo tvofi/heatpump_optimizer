@@ -1,0 +1,138 @@
+diff --git a/custom_components/heatpump_optimizer/lockstep.py b/custom_components/heatpump_optimizer/lockstep.py
+index 49ebe97e1b..8fbba80277 100644
+--- a/custom_components/heatpump_optimizer/lockstep.py
++++ b/custom_components/heatpump_optimizer/lockstep.py
+@@ -291,9 +291,9 @@ def _turned(ran: list[Any]) -> bool:
+     return any(not isinstance(outcome, Exception) and outcome[1] for outcome in ran)
+ 
+ 
+-def run_sequentially(work: Callable[[int, bool, Any], tuple[Any, bool]], count: int) -> list[Any]:
+-    """Run ``count`` works one after the other without spawning threads or retaining concurrent memos."""
+-    outcomes: list[Any] = []
+-    for index in range(count):
++def run_sequentially(work: Callable[[int, bool, Any], tuple[Any, bool]], count: int, ran: Sequence[Any] = ()) -> list[Any]:
++    """Run ``count`` works one after the other, those behind the outcomes ``ran`` alone: no threads, no concurrent memos."""
++    outcomes = list(ran)
++    for index in range(len(outcomes), count):
+         outcomes += run_together([partial(work, index, _turned(outcomes))])
+     return outcomes
+diff --git a/custom_components/heatpump_optimizer/optimizer.py b/custom_components/heatpump_optimizer/optimizer.py
+index a99e61f882..a3bfeceef4 100644
+--- a/custom_components/heatpump_optimizer/optimizer.py
++++ b/custom_components/heatpump_optimizer/optimizer.py
+@@ -1698,9 +1698,7 @@ def _with_continuation(
+ 
+     A comfort bound's price has a corner at the bound, and a cheap plan rides the floor for hours, so a
+     descent stops where some step's corner refuses the joint move that would pay.
+-    Each start runs one smoothed L-BFGS-B step first (kept if it lowers cost).
+-    Corners round over ``_CONTINUATION_WIDTH_K`` for space-only solves.
+-    Beside hot water, K zones use 1/K of their linear price.
++    Corners round over ``_CONTINUATION_WIDTH_K`` for space-only solves; beside hot water, K zones use 1/K of their linear price.
+     The lowest ``_CONTINUATION_KEPT`` descend beside the originals, never in their place.
+     """
+     params = opt.model.params
+@@ -1760,12 +1758,12 @@ def _multi_start_minimize(
+     several distinct "charge here, coast there" patterns, each locally
+     optimal, so one guess can stop at a schedule random perturbation beats.
+     The candidates are scored on the objective, which only ranks them, and
+-    every one is then refined, side by side (``lockstep``); the lowest ships.
++    every one is then refined, side by side (``lockstep``). ``move_starts`` eases
++    the lowest end, and the lowest of all ships.
+ 
+     The one-entry memo (#288) holds the last scalar value at an ``x``, the
+     key alone, ``args`` being fixed for this call.
+     """
+-    candidates = move_starts(list(candidates), maxiter)
+     _memo_key = None
+     _memo_val = None
+ 
+@@ -1798,9 +1796,9 @@ def _multi_start_minimize(
+         with _one_blas_thread():  # runs that overlap would give back each other's count
+             outcomes = (run_sequentially if shared_memos is not None else run_in_order)(descend, len(starts))
+         # Every solved candidate is polished (``_Descents.run``), not only the raw best (#1208, #1463).
+-        ended, last_error = scored_outcomes(
+-            outcomes, lambda x: float(memoized(x, *args)), score_batch, shared_memos[1] if shared_memos is not None else None,
+-        )
++        score = partial(scored_outcomes, score_of=lambda x: float(memoized(x, *args)), batch_score=score_batch, memo=shared_memos[1] if shared_memos is not None else None)
++        starts += move_starts([end.x for _, end in sorted(score(outcomes)[0], key=lambda end: end[0])[:1]], maxiter)[1:]
++        ended, last_error = score(run_sequentially(descend, len(starts), outcomes))
+     finally:
+         if shared_memos is not None:
+             shared_memos[0].clear(); shared_memos[1].clear()
+diff --git a/tests/features_plan.py b/tests/features_plan.py
+index 34d74121da..4c75ade20c 100644
+--- a/tests/features_plan.py
++++ b/tests/features_plan.py
+@@ -12576,6 +12576,30 @@ for _nz_name, _nz_house in (("floors", dict(two_zone=True)), ("groups", dict(zon
+ R.check("every solve of several zones moves its starts by the one continuation: floors and groups, hot water beside "
+         "them or not",
+         all(movers == {_dsp_om._with_continuation} for movers in _nz_movers.values()), repr(_nz_movers))
++
++
++def _nz_eased_ends(starts, bends=True):
++    """What a multi-start over two valleys hands its mover, what it ships, and the points it descended from. ``bends``: the mover adds a start."""
++    handed, ran, real = [], [], _dsp_om._Descents.run
++    valleys = lambda rows: np.min([np.sum((rows - 1.0) ** 2, axis=1) + 1.0, np.sum((rows - 3.0) ** 2, axis=1)], axis=0)
++
++    def move(ends, maxiter):
++        handed.append(([e.tolist() for e in ends], len(ran)))
++        return [*ends, np.full(3, 2.9)] if bends else ends
++
++    with _sa_mk.patch.object(_dsp_om._Descents, "run", lambda own, x0: (ran.append(x0.tolist()), real(own, x0))[1]):
++        best = _dsp_om._multi_start_minimize(
++            lambda x: float(valleys(x[None])[0]), starts, [(0.0, 4.0)] * 3, batch_objective=valleys, move_starts=move, maxiter=50)
++    return handed, best, ran
++
++
++_nz_basin = [np.full(3, 0.2), np.full(3, 0.6), np.full(3, 1.4)]
++(_nz_handed, _nz_best, _nz_ran), (_nz_kept_to, _nz_plain, _nz_ran_plain) = _nz_eased_ends(_nz_basin), _nz_eased_ends(_nz_basin, bends=False)
++R.check("a multi-start eases its lowest end alone, once every start has descended, and a better valley found from there ships; "
++        "null: a mover that adds nothing costs no descent and ships that end",
++        [(len(ends), ran) for ends, ran in _nz_handed] == [(1, 3)] and np.allclose(_nz_handed[0][0][0], 1.0, atol=1e-2)
++        and len(_nz_ran) == 4 and np.allclose(_nz_best.x, 3.0, atol=1e-2) and len(_nz_ran_plain) == 3
++        and np.allclose(_nz_plain.x, 1.0, atol=1e-2), repr((_nz_handed, _nz_ran, _nz_best.x, _nz_plain.x)))
+ _nz_lit3 = {zone: _nz_warmed(_nz_o3, _nz_stove(_nz_o3, zone, _nz_three)) for zone in ("c", "upper", "lower", "both", "gone")}
+ _nz_where = {zone: (gain[:, -1] > 0.1).tolist() for zone, gain in _nz_lit3.items()}
+ R.check(
+diff --git a/tests/optimality.py b/tests/optimality.py
+index a972541dfd..557b35170a 100644
+--- a/tests/optimality.py
++++ b/tests/optimality.py
+@@ -768,12 +768,19 @@ _CERT_CLAIMS = {
+     "dhw|one|winter_narrow|shoulder":
+         "the same missing anchors, 0.24 % on a hot-water day; the ladder is "
+         "refused on cost (#1294).",
++    "dhw|two|winter_extreme|winter_cold":
++        "the ladder reaches a basin 0.37 % cheaper on a two-zone hot-water day; "
++        "refused on cost (#1294, #4713).",
+     "one|shoulder|winter_cold":
+         "a start of the anchor ladder reaches a cheaper plan than production's "
+         "set; the ladder, refused on cost (#1294).",
+     "dhw|one|summer_negative|shoulder":
+         "production stops short of its own fixed point on a plan worth about "
+         "one krona; a tighter stop rule, refused on money (#1293, #4570).",
++    "dhw|two|winter_moderate|winter_cold":
++        "a start at three quarters of the headroom reaches a cheaper basin; "
++        "in closed loop that start earned no money its flat twin did not, so "
++        "it is refused as a production seed (#4713).",
+ }
+ 
+ 
+@@ -810,14 +817,14 @@ def _cert_capture(o, pr, ot, wi, ra, so, st):
+         cap["args"] = tuple(kw.get("args", a[0] if a else ()))
+         cap["maxiter"] = kw.get("maxiter")
+         cap["batch_objective"] = kw.get("batch_objective")
+-        # The count is of the starts the multi-start SOLVES, after the
+-        # continuation has moved them.
++        # The count is of the starts the multi-start SOLVES, those the
++        # continuation adds to them included.
+         cap["n_solved"] = len(cap["candidates"])
+         move = kw.get("move_starts")
+         if move is not None:
+             def counted(cands, maxiter):
+                 out = move(cands, maxiter)
+-                cap["n_solved"] = len(out)
++                cap["n_solved"] += len(out) - len(cands)
+                 return out
+             kw = dict(kw, move_starts=counted)
+         res = real_ms(objective, candidates, bounds, *a, **kw)

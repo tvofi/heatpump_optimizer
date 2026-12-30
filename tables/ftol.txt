@@ -1,0 +1,11 @@
+coarse_2_1e-3 winter_moderate: ftol 1e-6 107.634340 breach 2385.988 evals 1104 | 1e-3 107.634340 breach 2385.988 evals 1084 | gap 0.000 % need 1.03 FAIL
+coarse_2_1e-4 winter_moderate: ftol 1e-6 107.238615 breach 2385.988 evals 1336 | 1e-3 107.634340 breach 2385.988 evals 1084 | gap 0.368 % need 1.03 FAIL
+coarse_3_1e-3 winter_moderate: ftol 1e-6 107.634340 breach 2385.988 evals 1272 | 1e-3 107.634340 breach 2385.988 evals 1126 | gap 0.000 % need 1.03 FAIL
+coarse_3_1e-4 winter_moderate: ftol 1e-6 107.238615 breach 2385.988 evals 1368 | 1e-3 107.634340 breach 2385.988 evals 1126 | gap 0.368 % need 1.03 FAIL
+early1 winter_moderate: ftol 1e-6 106.468954 breach 2385.988 evals 1656 | 1e-3 108.722030 breach 2385.988 evals 658 | gap 2.072 % need 1.03 PASS
+early1late1 winter_moderate: ftol 1e-6 106.468954 breach 2385.988 evals 1696 | 1e-3 108.722030 breach 2385.988 evals 710 | gap 2.072 % need 1.03 PASS
+early2 winter_moderate: ftol 1e-6 106.468954 breach 2385.988 evals 1894 | 1e-3 107.634340 breach 2385.988 evals 816 | gap 1.083 % need 1.03 PASS
+early3 winter_moderate: ftol 1e-6 106.468954 breach 2385.988 evals 1974 | 1e-3 107.634340 breach 2385.988 evals 864 | gap 1.083 % need 1.03 PASS
+easel_1_1e-3 winter_moderate: ftol 1e-6 106.468954 breach 2385.988 evals 1952 | 1e-3 107.634340 breach 2385.988 evals 1162 | gap 1.083 % need 1.03 PASS
+easel_2_1e-3 winter_moderate: ftol 1e-6 106.468954 breach 2385.988 evals 2010 | 1e-3 107.634340 breach 2385.988 evals 1200 | gap 1.083 % need 1.03 PASS
+winter_moderate: ftol 1e-6 107.240232 breach 2385.988 evals 1446 | 1e-3 108.722030 breach 2385.988 evals 654 | gap 1.363 % need 1.03 PASS

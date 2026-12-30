@@ -1,0 +1,124 @@
+diff --git a/custom_components/heatpump_optimizer/optimizer.py b/custom_components/heatpump_optimizer/optimizer.py
+index a99e61f882..14a90ba304 100644
+--- a/custom_components/heatpump_optimizer/optimizer.py
++++ b/custom_components/heatpump_optimizer/optimizer.py
+@@ -1452,6 +1452,7 @@ def _fused_value_and_gradient(
+ #: keep the iterate path (#97). Read by ``_lbfgsb_run`` alone, for both, so
+ #: the two cannot disagree (R10-SOLVER review O2).
+ _LBFGSB_FD_EPS = 1e-4
++_FTOL = [1e-6]
+ 
+ 
+ def _lbfgsb_run(
+@@ -1502,7 +1503,7 @@ def _lbfgsb_run(
+     short = target.keywords.get("store_short") if isinstance(target := getattr(batch_objective, "asks", batch_objective), partial) else None
+     return _run_once(  # ``memo`` marks a run whose objective is fixed: not one moving a start
+         _unit_stride_minimize if jac and short is not None else _scoped_minimize, batch_objective if jac and memo is not None else None, fun, x0, args=args, jac=jac, method="L-BFGS-B", bounds=bounds,
+-        options=work.current().options({"maxiter": maxiter, "ftol": 1e-6, "eps": _LBFGSB_FD_EPS}, np.size(x0), cap),
++        options=work.current().options({"maxiter": maxiter, "ftol": _FTOL[0], "eps": _LBFGSB_FD_EPS}, np.size(x0), cap),
+     )
+ 
+ 
+@@ -1714,11 +1715,30 @@ def _with_continuation(
+     try:
+         opt._breach_width_k, opt._breach_price_share = (
+             (0.0, 1.0 / zones) if params.dhw_enabled else (_CONTINUATION_WIDTH_K * zones, 1.0))
++        import os as _os; V = _os.environ.get('VARIANT', 'merged')
++        coarse = float(V.split('_')[2]) if V[:5] in ('coars', 'easel') else 1e-6  # coarse_<K>_<ftol> | easel_<K>_<ftol>: raws too, or the eased runs alone
++        _FTOL[0] = coarse
+         with _one_blas_thread():
+             moved = [x for x in run_together([partial(move, start) for start in cands]) if not isinstance(x, Exception)]
+     finally:
+         opt._breach_width_k, opt._breach_price_share = 0.0, 1.0
+-    return [*cands, *sorted(moved, key=lambda x: float(pair[0](x, *args)))[:_CONTINUATION_KEPT]]
++        _FTOL[0] = 1e-6
++    import os as _os; V = _os.environ.get('VARIANT', 'merged')
++    top = sorted(moved, key=lambda x: float(pair[0](x, *args)))[:_CONTINUATION_KEPT]
++    if V.startswith('coarse'):
++        _FTOL[0] = coarse
++        try:
++            near = [np.asarray(_lbfgsb_run(pair[0], batch, c, bounds, args, maxiter, {}).x, dtype=float) for c in cands]
++        finally:
++            _FTOL[0] = 1e-6
++        return sorted(_unique_starts([*near, *moved]), key=lambda x: float(pair[0](x, *args)))[:int(V.split('_')[1])]
++    if V.startswith('easel'):
++        return [*cands, *sorted(moved, key=lambda x: float(pair[0](x, *args)))[:int(V.split('_')[1])]]
++    if V == 'moved2':
++        return top
++    if V == 'moved2raw1':
++        return [min(cands, key=lambda x: float(pair[0](x, *args))), *top]
++    return [*cands, *top]
+ 
+ 
+ def _gil_yield() -> None:
+@@ -1742,6 +1762,28 @@ def _batch_scorer(batch_objective: Callable[..., Any] | None, bounds: list[tuple
+     return (lambda rows: batch_objective(rows, *args)) if batch_objective is not None and _bounds_supported_by_batch(bounds) else None
+ 
+ 
++def _old_starts(move, cands, maxiter):
++    '''8d240c4ff5c's rule on this tree: space-only two floors ship from the two lowest moved starts alone, hot water from the raw ones,
++    zone groups from a whole multi-start at the K-th part of the price, beside the first raw start.'''
++    opt, pair, bounds = move.args; args = move.keywords.get('args', ()); params = opt.model.params
++    if not params.several_zones or (params.dhw_enabled and not params.nzone_active):
++        return cands
++    if not params.nzone_active:
++        opt._breach_width_k = 0.1
++        try:
++            moved = [np.asarray(_lbfgsb_run(pair[0], partial(pair[1], held=False), c, bounds, args, maxiter).x, dtype=float) for c in cands]
++        finally:
++            opt._breach_width_k = 0.0
++        return sorted(moved, key=lambda x: float(pair[0](x, *args)))[:2]
++    law = partial(pair[1]); batch = partial(lambda *a, **k: law.func(*a, **k), *law.args, **law.keywords)
++    opt._breach_price_share = 1.0 / len(zone_table(params))
++    try:
++        best = _multi_start_minimize(pair[0], cands, bounds, args, maxiter, batch, free_batch=partial(batch, held=False))
++    finally:
++        opt._breach_price_share = 1.0
++    return [np.asarray(best.x, dtype=float), cands[0]]
++
++
+ def _multi_start_minimize(
+     objective: Callable[..., float],
+     candidates: list[np.ndarray],
+@@ -1765,7 +1807,20 @@ def _multi_start_minimize(
+     The one-entry memo (#288) holds the last scalar value at an ``x``, the
+     key alone, ``args`` being fixed for this call.
+     """
+-    candidates = move_starts(list(candidates), maxiter)
++    import os as _os; V = _os.environ.get('VARIANT', 'merged')
++    late = V.startswith('late') or V.endswith('late1')
++    if V == 'revert' and getattr(move_starts, 'func', None) is _with_continuation:
++        candidates = _old_starts(move_starts, list(candidates), maxiter)
++    if V.startswith('early'):
++        k = int(V[5]); low = sorted(_unique_starts(list(candidates)), key=lambda x: float(objective(x, *args)))[:k]
++        add = move_starts(low, maxiter)[len(low):]
++        if 'inplace' in V and add:
++            candidates = [c for c in candidates if not any(c is q for q in low)]
++        candidates = [*candidates, *add]
++    elif V == 'revert':
++        pass
++    elif not late and V not in ('raw', 'revert'):
++        candidates = move_starts(list(candidates), maxiter)
+     _memo_key = None
+     _memo_val = None
+ 
+@@ -1797,6 +1852,19 @@ def _multi_start_minimize(
+     try:
+         with _one_blas_thread():  # runs that overlap would give back each other's count
+             outcomes = (run_sequentially if shared_memos is not None else run_in_order)(descend, len(starts))
++            if late:
++                def ends_of(outs):
++                    e, _ = scored_outcomes(outs, lambda x: float(memoized(x, *args)))
++                    return _unique_starts([np.asarray(q.x, dtype=float) for _, q in sorted(e, key=lambda q: q[0])])
++                rounds, k = {'late1': (1, 1), 'late2': (1, 2), 'late1x2': (2, 1), 'late1x3': (3, 1)}[V[V.index('late'):]]
++                for _ in range(rounds):
++                    n0, src = len(starts), ends_of(outcomes)[:k]
++                    more = move_starts(src, maxiter)
++                    if len(more) <= len(src):
++                        break
++                    starts = [*starts, *more[len(src):]]
++                    turned = any(not isinstance(q, Exception) and q[1] for q in outcomes)
++                    outcomes += [descend(i, turned, lambda b: b) for i in range(n0, len(starts))]
+         # Every solved candidate is polished (``_Descents.run``), not only the raw best (#1208, #1463).
+         ended, last_error = scored_outcomes(
+             outcomes, lambda x: float(memoized(x, *args)), score_batch, shared_memos[1] if shared_memos is not None else None,

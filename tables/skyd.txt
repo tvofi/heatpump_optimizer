@@ -1,0 +1,13 @@
+D ratio winter/tariff+cycle median 182.0x of [185.7, 178.2] limit 207.3x ok evals 2330 obj 153.1051
+D ratio winter/tariff+pv+cycle median 170.4x of [170.3, 170.4] limit 212.0x ok evals 2330 obj 153.1051
+D ratio winter/pv median 107.5x of [105.3, 109.6] limit 138.5x ok evals 1608 obj 87.5830
+D ratio winter/cycle median 147.6x of [140.2, 155.0] limit 253.4x ok evals 2120 obj 91.4564
+D ratio winter/tariff+cycle median 117.7x of [120.5, 114.9] limit 207.3x ok evals 2330 obj 153.1051
+D ratio winter/tariff+pv+cycle median 125.7x of [127.8, 123.6] limit 212.0x ok evals 2330 obj 153.1051
+D ratio winter/pv median 86.7x of [71.5, 102.0] limit 138.5x ok evals 1608 obj 87.5830
+D ratio winter/cycle median 146.7x of [140.6, 152.7] limit 253.4x ok evals 2120 obj 91.4564
+D sky winter_moderate: ftol 1e-6 107.260839 breach 2385.988 evals 1484 | 1e-3 108.722029 breach 2385.988 evals 654 | gap 1.344 % need 1.03 PASS
+D sky dhw|two|winter_typical|winter_cold shipped 87.5830 ladder -0.0805% polish +0.0000% evals 1608 solves 7
+D sky dhw|two|winter_moderate|winter_cold shipped 105.6662 ladder -0.3361% polish +0.0000% evals 1394 solves 7
+D sky dhw|two|winter_extreme|winter_cold shipped 131.7345 ladder +0.6512% polish +0.0013% evals 1698 solves 7
+D sky K=1 73.979 (+0.00%, 1528 ev) K=2 72.659 (-1.79%, 2184 ev) K=8 72.792 (-1.61%, 2304 ev) K=1 hot water 83.935 (+0.00%, 2272 ev) K=8 hot water 83.883 (-0.06%, 2072 ev)
