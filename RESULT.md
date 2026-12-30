@@ -19,7 +19,7 @@ python3 tests/structure.py rc=2 (63 s, logs/010.log)
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/class_ratchet.py rc=0 (117 s, logs/011.log)
 self-test launch rc=0 (0 s, logs/012.log)
 self-test policy-lint-mutants rc=0 (410 s, logs/013.log)
-self-test fragment-check: NOT RUN
+self-test fragment-check rc=0 (0 s, logs/014.log)
 self-test lane-skip-decision: NOT RUN
 self-test probe-bridge: NOT RUN
 self-test plan-public: NOT RUN
