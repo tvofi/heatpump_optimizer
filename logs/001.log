@@ -1,0 +1,400 @@
+    await _send_supply(hass, entity_id, on)
+  File "./custom_components/heatpump_optimizer/pump_arbiter.py", line 1887, in _send_supply
+    await hass.services.async_call(
+        *on_off_service(entity_id, bool(on)), {"entity_id": entity_id}, blocking=True
+    )
+  File "./tests/features_actuation.py", line 7669, in device
+    await hass.fault(service)
+  File "./tests/features_actuation.py", line 8162, in refuse
+    raise RuntimeError("no answer")
+RuntimeError: no answer
+  ok   R12 power switch: input_boolean, mode Off: a dropout before the off landed: turned on
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  ok   R12 power switch: input_boolean, mode Off: a dropout and back on, then the optimizer's off: turned on
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  ok   R12 power switch: climate, stop: held off: turned on
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  ok   R12 power switch: climate, stop: held off, then an attribute changed by nobody named: turned on
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  ok   R12 power switch: climate, stop: held off, then an attribute (a set-point) changed by a person: turned on
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  ok   R12 power switch: climate, stop: a person's set-point, then the optimizer's off: turned on
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+Error toggling heat pump switch climate.hp: no answer
+Traceback (most recent call last):
+  File "./custom_components/heatpump_optimizer/pump_arbiter.py", line 1898, in switch_supply
+    await _send_supply(hass, entity_id, on)
+  File "./custom_components/heatpump_optimizer/pump_arbiter.py", line 1887, in _send_supply
+    await hass.services.async_call(
+        *on_off_service(entity_id, bool(on)), {"entity_id": entity_id}, blocking=True
+    )
+  File "./tests/features_actuation.py", line 7669, in device
+    await hass.fault(service)
+  File "./tests/features_actuation.py", line 8162, in refuse
+    raise RuntimeError("no answer")
+RuntimeError: no answer
+  ok   R12 power switch: climate, stop: a person's set-point under an off that lands late: turned on
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  ok   R12 power switch: climate, stop: a person turned it on, then off: left off
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  ok   R12 power switch: climate, stop: a person's on and off, then a set-point by nobody named: left off
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+Error toggling heat pump switch climate.hp: no answer
+Traceback (most recent call last):
+  File "./custom_components/heatpump_optimizer/pump_arbiter.py", line 1898, in switch_supply
+    await _send_supply(hass, entity_id, on)
+  File "./custom_components/heatpump_optimizer/pump_arbiter.py", line 1887, in _send_supply
+    await hass.services.async_call(
+        *on_off_service(entity_id, bool(on)), {"entity_id": entity_id}, blocking=True
+    )
+  File "./tests/features_actuation.py", line 7669, in device
+    await hass.fault(service)
+  File "./tests/features_actuation.py", line 8162, in refuse
+    raise RuntimeError("no answer")
+RuntimeError: no answer
+  ok   R12 power switch: climate, stop: a person's off after the device refused the optimizer's: left off
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+Error toggling heat pump switch climate.hp: no answer
+Traceback (most recent call last):
+  File "./custom_components/heatpump_optimizer/pump_arbiter.py", line 1898, in switch_supply
+    await _send_supply(hass, entity_id, on)
+  File "./custom_components/heatpump_optimizer/pump_arbiter.py", line 1887, in _send_supply
+    await hass.services.async_call(
+        *on_off_service(entity_id, bool(on)), {"entity_id": entity_id}, blocking=True
+    )
+  File "./tests/features_actuation.py", line 7669, in device
+    await hass.fault(service)
+  File "./tests/features_actuation.py", line 8162, in refuse
+    raise RuntimeError("no answer")
+RuntimeError: no answer
+  ok   R12 power switch: climate, stop: that off, then an attribute changed by nobody named: left off
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+Error toggling heat pump switch climate.hp: no answer
+Traceback (most recent call last):
+  File "./custom_components/heatpump_optimizer/pump_arbiter.py", line 1898, in switch_supply
+    await _send_supply(hass, entity_id, on)
+  File "./custom_components/heatpump_optimizer/pump_arbiter.py", line 1887, in _send_supply
+    await hass.services.async_call(
+        *on_off_service(entity_id, bool(on)), {"entity_id": entity_id}, blocking=True
+    )
+  File "./tests/features_actuation.py", line 7669, in device
+    await hass.fault(service)
+  File "./tests/features_actuation.py", line 8162, in refuse
+    raise RuntimeError("no answer")
+RuntimeError: no answer
+  ok   R12 power switch: climate, stop: the optimizer's off landing late: turned on
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  ok   R12 power switch: climate, stop: a dropout during the hold: turned on
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  ok   R12 power switch: climate, stop: a dropout during the hold, back with a person's context: turned on
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  ok   R12 power switch: climate, stop: a dropout, back on, then off at the wall: left off
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  ok   R12 power switch: climate, stop: unknown, back on, then off at the wall: left off
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+Error toggling heat pump switch climate.hp: no answer
+Traceback (most recent call last):
+  File "./custom_components/heatpump_optimizer/pump_arbiter.py", line 1898, in switch_supply
+    await _send_supply(hass, entity_id, on)
+  File "./custom_components/heatpump_optimizer/pump_arbiter.py", line 1887, in _send_supply
+    await hass.services.async_call(
+        *on_off_service(entity_id, bool(on)), {"entity_id": entity_id}, blocking=True
+    )
+  File "./tests/features_actuation.py", line 7669, in device
+    await hass.fault(service)
+  File "./tests/features_actuation.py", line 8162, in refuse
+    raise RuntimeError("no answer")
+RuntimeError: no answer
+  ok   R12 power switch: climate, stop: a dropout before the off landed: turned on
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  ok   R12 power switch: climate, stop: a dropout and back on, then the optimizer's off: turned on
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  ok   R12 power switch: climate, unload: held off: turned on
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  ok   R12 power switch: climate, unload: held off, then an attribute changed by nobody named: turned on
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  ok   R12 power switch: climate, unload: held off, then an attribute (a set-point) changed by a person: turned on
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  ok   R12 power switch: climate, unload: a person's set-point, then the optimizer's off: turned on
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+Error toggling heat pump switch climate.hp: no answer
+Traceback (most recent call last):
+  File "./custom_components/heatpump_optimizer/pump_arbiter.py", line 1898, in switch_supply
+    await _send_supply(hass, entity_id, on)
+  File "./custom_components/heatpump_optimizer/pump_arbiter.py", line 1887, in _send_supply
+    await hass.services.async_call(
+        *on_off_service(entity_id, bool(on)), {"entity_id": entity_id}, blocking=True
+    )
+  File "./tests/features_actuation.py", line 7669, in device
+    await hass.fault(service)
+  File "./tests/features_actuation.py", line 8162, in refuse
+    raise RuntimeError("no answer")
+RuntimeError: no answer
+  ok   R12 power switch: climate, unload: a person's set-point under an off that lands late: turned on
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  ok   R12 power switch: climate, unload: a person turned it on, then off: left off
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  ok   R12 power switch: climate, unload: a person's on and off, then a set-point by nobody named: left off
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+Error toggling heat pump switch climate.hp: no answer
+Traceback (most recent call last):
+  File "./custom_components/heatpump_optimizer/pump_arbiter.py", line 1898, in switch_supply
+    await _send_supply(hass, entity_id, on)
+  File "./custom_components/heatpump_optimizer/pump_arbiter.py", line 1887, in _send_supply
+    await hass.services.async_call(
+        *on_off_service(entity_id, bool(on)), {"entity_id": entity_id}, blocking=True
+    )
+  File "./tests/features_actuation.py", line 7669, in device
+    await hass.fault(service)
+  File "./tests/features_actuation.py", line 8162, in refuse
+    raise RuntimeError("no answer")
+RuntimeError: no answer
+  ok   R12 power switch: climate, unload: a person's off after the device refused the optimizer's: left off
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+Error toggling heat pump switch climate.hp: no answer
+Traceback (most recent call last):
+  File "./custom_components/heatpump_optimizer/pump_arbiter.py", line 1898, in switch_supply
+    await _send_supply(hass, entity_id, on)
+  File "./custom_components/heatpump_optimizer/pump_arbiter.py", line 1887, in _send_supply
+    await hass.services.async_call(
+        *on_off_service(entity_id, bool(on)), {"entity_id": entity_id}, blocking=True
+    )
+  File "./tests/features_actuation.py", line 7669, in device
+    await hass.fault(service)
+  File "./tests/features_actuation.py", line 8162, in refuse
+    raise RuntimeError("no answer")
+RuntimeError: no answer
+  ok   R12 power switch: climate, unload: that off, then an attribute changed by nobody named: left off
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+Error toggling heat pump switch climate.hp: no answer
+Traceback (most recent call last):
+  File "./custom_components/heatpump_optimizer/pump_arbiter.py", line 1898, in switch_supply
+    await _send_supply(hass, entity_id, on)
+  File "./custom_components/heatpump_optimizer/pump_arbiter.py", line 1887, in _send_supply
+    await hass.services.async_call(
+        *on_off_service(entity_id, bool(on)), {"entity_id": entity_id}, blocking=True
+    )
+  File "./tests/features_actuation.py", line 7669, in device
+    await hass.fault(service)
+  File "./tests/features_actuation.py", line 8162, in refuse
+    raise RuntimeError("no answer")
+RuntimeError: no answer
+  ok   R12 power switch: climate, unload: the optimizer's off landing late: turned on
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  ok   R12 power switch: climate, unload: a dropout during the hold: turned on
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  ok   R12 power switch: climate, unload: a dropout during the hold, back with a person's context: turned on
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  ok   R12 power switch: climate, unload: a dropout, back on, then off at the wall: left off
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  ok   R12 power switch: climate, unload: unknown, back on, then off at the wall: left off
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+Error toggling heat pump switch climate.hp: no answer
+Traceback (most recent call last):
+  File "./custom_components/heatpump_optimizer/pump_arbiter.py", line 1898, in switch_supply
+    await _send_supply(hass, entity_id, on)
+  File "./custom_components/heatpump_optimizer/pump_arbiter.py", line 1887, in _send_supply
+    await hass.services.async_call(
+        *on_off_service(entity_id, bool(on)), {"entity_id": entity_id}, blocking=True
+    )
+  File "./tests/features_actuation.py", line 7669, in device
+    await hass.fault(service)
+  File "./tests/features_actuation.py", line 8162, in refuse
+    raise RuntimeError("no answer")
+RuntimeError: no answer
+  ok   R12 power switch: climate, unload: a dropout before the off landed: turned on
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  ok   R12 power switch: climate, unload: a dropout and back on, then the optimizer's off: turned on
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  ok   R12 power switch: climate, mode Off: held off: turned on
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  ok   R12 power switch: climate, mode Off: held off, then an attribute changed by nobody named: turned on
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  ok   R12 power switch: climate, mode Off: held off, then an attribute (a set-point) changed by a person: turned on
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  ok   R12 power switch: climate, mode Off: a person's set-point, then the optimizer's off: turned on
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+Error toggling heat pump switch climate.hp: no answer
+Traceback (most recent call last):
+  File "./custom_components/heatpump_optimizer/pump_arbiter.py", line 1898, in switch_supply
+    await _send_supply(hass, entity_id, on)
+  File "./custom_components/heatpump_optimizer/pump_arbiter.py", line 1887, in _send_supply
+    await hass.services.async_call(
+        *on_off_service(entity_id, bool(on)), {"entity_id": entity_id}, blocking=True
+    )
+  File "./tests/features_actuation.py", line 7669, in device
+    await hass.fault(service)
+  File "./tests/features_actuation.py", line 8162, in refuse
+    raise RuntimeError("no answer")
+RuntimeError: no answer
+  ok   R12 power switch: climate, mode Off: a person's set-point under an off that lands late: turned on
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  ok   R12 power switch: climate, mode Off: a person turned it on, then off: left off
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  ok   R12 power switch: climate, mode Off: a person's on and off, then a set-point by nobody named: left off
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+Error toggling heat pump switch climate.hp: no answer
+Traceback (most recent call last):
+  File "./custom_components/heatpump_optimizer/pump_arbiter.py", line 1898, in switch_supply
+    await _send_supply(hass, entity_id, on)
+  File "./custom_components/heatpump_optimizer/pump_arbiter.py", line 1887, in _send_supply
+    await hass.services.async_call(
+        *on_off_service(entity_id, bool(on)), {"entity_id": entity_id}, blocking=True
+    )
+  File "./tests/features_actuation.py", line 7669, in device
+    await hass.fault(service)
+  File "./tests/features_actuation.py", line 8162, in refuse
+    raise RuntimeError("no answer")
+RuntimeError: no answer
+  ok   R12 power switch: climate, mode Off: a person's off after the device refused the optimizer's: left off
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+Error toggling heat pump switch climate.hp: no answer
+Traceback (most recent call last):
+  File "./custom_components/heatpump_optimizer/pump_arbiter.py", line 1898, in switch_supply
+    await _send_supply(hass, entity_id, on)
+  File "./custom_components/heatpump_optimizer/pump_arbiter.py", line 1887, in _send_supply
+    await hass.services.async_call(
+        *on_off_service(entity_id, bool(on)), {"entity_id": entity_id}, blocking=True
+    )
+  File "./tests/features_actuation.py", line 7669, in device
+    await hass.fault(service)
+  File "./tests/features_actuation.py", line 8162, in refuse
+    raise RuntimeError("no answer")
+RuntimeError: no answer
+  ok   R12 power switch: climate, mode Off: that off, then an attribute changed by nobody named: left off
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+Error toggling heat pump switch climate.hp: no answer
+Traceback (most recent call last):
+  File "./custom_components/heatpump_optimizer/pump_arbiter.py", line 1898, in switch_supply
+    await _send_supply(hass, entity_id, on)
+  File "./custom_components/heatpump_optimizer/pump_arbiter.py", line 1887, in _send_supply
+    await hass.services.async_call(
+        *on_off_service(entity_id, bool(on)), {"entity_id": entity_id}, blocking=True
+    )
+  File "./tests/features_actuation.py", line 7669, in device
+    await hass.fault(service)
+  File "./tests/features_actuation.py", line 8162, in refuse
+    raise RuntimeError("no answer")
+RuntimeError: no answer
+  ok   R12 power switch: climate, mode Off: the optimizer's off landing late: turned on
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  ok   R12 power switch: climate, mode Off: a dropout during the hold: turned on
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  ok   R12 power switch: climate, mode Off: a dropout during the hold, back with a person's context: turned on
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  ok   R12 power switch: climate, mode Off: a dropout, back on, then off at the wall: left off
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  ok   R12 power switch: climate, mode Off: unknown, back on, then off at the wall: left off
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+Error toggling heat pump switch climate.hp: no answer
+Traceback (most recent call last):
+  File "./custom_components/heatpump_optimizer/pump_arbiter.py", line 1898, in switch_supply
+    await _send_supply(hass, entity_id, on)
+  File "./custom_components/heatpump_optimizer/pump_arbiter.py", line 1887, in _send_supply
+    await hass.services.async_call(
+        *on_off_service(entity_id, bool(on)), {"entity_id": entity_id}, blocking=True
+    )
+  File "./tests/features_actuation.py", line 7669, in device
+    await hass.fault(service)
+  File "./tests/features_actuation.py", line 8162, in refuse
+    raise RuntimeError("no answer")
+RuntimeError: no answer
+  ok   R12 power switch: climate, mode Off: a dropout before the off landed: turned on
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  ok   R12 power switch: climate, mode Off: a dropout and back on, then the optimizer's off: turned on
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+Restore of switch.hp to 1.0 on unload failed: the entity is unavailable, so Home Assistant would drop the call
+  ok   R12 power switch: no entry loaded, back and still off, then a removal: turned on
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+Restore of switch.hp to 1.0 on unload failed: the entity is unavailable, so Home Assistant would drop the call
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+  ok   R12 power switch: no entry loaded, back and still off, then a setup: owed, one warning
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+Restore of switch.hp to 1.0 on unload failed: the entity is unavailable, so Home Assistant would drop the call
+  ok   R12 power switch: no entry loaded, back and still off, then a restart: owed, one warning
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+Restore of switch.hp to 1.0 on unload failed: the entity is unavailable, so Home Assistant would drop the call
+  ok   R12 power switch: no entry loaded, back and still off, an attribute changed by a person since, then a removal: turned on
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+Restore of switch.hp to 1.0 on unload failed: the entity is unavailable, so Home Assistant would drop the call
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+  ok   R12 power switch: no entry loaded, back and still off, an attribute changed by a person since, then a setup: owed, one warning
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+Restore of switch.hp to 1.0 on unload failed: the entity is unavailable, so Home Assistant would drop the call
+  ok   R12 power switch: no entry loaded, back and still off, an attribute changed by a person since, then a restart: owed, one warning
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+Restore of switch.hp to 1.0 on unload failed: the entity is unavailable, so Home Assistant would drop the call
+  ok   R12 power switch: no entry loaded, a person's on and off, then a removal: left off
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+Restore of switch.hp to 1.0 on unload failed: the entity is unavailable, so Home Assistant would drop the call
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+  ok   R12 power switch: no entry loaded, a person's on and off, then a setup: nothing owed
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+Restore of switch.hp to 1.0 on unload failed: the entity is unavailable, so Home Assistant would drop the call
+  ok   R12 power switch: no entry loaded, a person's on and off, then a restart: nothing owed
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+Restore of switch.hp to 1.0 on unload failed: the entity is unavailable, so Home Assistant would drop the call
+  ok   R12 power switch: no entry loaded, an on and off naming nobody, then a removal: left off
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+Restore of switch.hp to 1.0 on unload failed: the entity is unavailable, so Home Assistant would drop the call
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+  ok   R12 power switch: no entry loaded, an on and off naming nobody, then a setup: nothing owed
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+Restore of switch.hp to 1.0 on unload failed: the entity is unavailable, so Home Assistant would drop the call
+  ok   R12 power switch: no entry loaded, an on and off naming nobody, then a restart: nothing owed
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+Restore of switch.hp to 1.0 on unload failed: the entity is unavailable, so Home Assistant would drop the call
+  ok   R12 power switch: no entry loaded, a person's on and off, an attribute changed since, then a removal: left off
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+Restore of switch.hp to 1.0 on unload failed: the entity is unavailable, so Home Assistant would drop the call
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+  ok   R12 power switch: no entry loaded, a person's on and off, an attribute changed since, then a setup: nothing owed
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+Restore of switch.hp to 1.0 on unload failed: the entity is unavailable, so Home Assistant would drop the call
+  ok   R12 power switch: no entry loaded, a person's on and off, an attribute changed since, then a restart: nothing owed
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+Restore of switch.hp to 1.0 on stop failed: the entity is unavailable, so Home Assistant would drop the call
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+The last run ended without switching the heat pump's power switch back on; the first plan decides on it now
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+  ok   R12 power switch: after a restart, before the setup, nobody touched the switch: still owed
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+Restore of switch.hp to 1.0 on stop failed: the entity is unavailable, so Home Assistant would drop the call
+  ok   R12 power switch: after a restart, never set up, nobody touched the switch: a removal turns it on
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+Restore of switch.hp to 1.0 on stop failed: the entity is unavailable, so Home Assistant would drop the call
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+  ok   R12 power switch: after a restart, before the setup, a person turned it on and off: nothing owed
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+Restore of switch.hp to 1.0 on stop failed: the entity is unavailable, so Home Assistant would drop the call
+  ok   R12 power switch: after a restart, never set up, a person turned it on and off: a removal leaves it off
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+Restore of switch.hp to 1.0 on stop failed: the entity is unavailable, so Home Assistant would drop the call
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+The last run ended without switching the heat pump's power switch back on; the first plan decides on it now
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+  ok   R12 power switch: after a restart, before the setup, a person changed only an attribute: still owed
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+Restore of switch.hp to 1.0 on stop failed: the entity is unavailable, so Home Assistant would drop the call
+  ok   R12 power switch: after a restart, never set up, a person changed only an attribute: a removal turns it on
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+Restore of switch.hp to 1.0 on stop failed: the entity is unavailable, so Home Assistant would drop the call
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+The last run ended without switching the heat pump's power switch back on; the first plan decides on it now
+  ok   R12 power switch: after a restart: a dropout, back on, then off at the wall: left off
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+Restore of switch.hp to 1.0 on stop failed: the entity is unavailable, so Home Assistant would drop the call
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+The last run ended without switching the heat pump's power switch back on; the first plan decides on it now
+  ok   R12 power switch: null, after a restart: a dropout alone: turned on
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+Restore of switch.hp to 1.0 on unload failed: the entity is unavailable, so Home Assistant would drop the call
+The last run ended without switching the heat pump's power switch back on; the first plan decides on it now
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
