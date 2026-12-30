@@ -1,0 +1,400 @@
+  ok   set_thermal_parameters over one tank entry, entry_id e0, house_thermal_mass: stored on e0 only
+  ok   set_thermal_parameters over one tank-less entry, no entry_id, dhw_windows: refused naming e0, nothing stored on any entry
+  ok   set_thermal_parameters over one tank-less entry, no entry_id, dhw_tank_volume: refused naming e0, nothing stored on any entry
+  ok   set_thermal_parameters over one tank-less entry, no entry_id, house_thermal_mass: stored on e0 only
+  ok   set_thermal_parameters over one tank-less entry, entry_id e0, dhw_windows: refused naming e0, nothing stored on any entry
+  ok   set_thermal_parameters over one tank-less entry, entry_id e0, dhw_tank_volume: refused naming e0, nothing stored on any entry
+  ok   set_thermal_parameters over one tank-less entry, entry_id e0, house_thermal_mass: stored on e0 only
+  ok   set_thermal_parameters over a tank entry and a tank-less one, no entry_id, dhw_windows: refused naming e1, nothing stored on any entry
+  ok   set_thermal_parameters over a tank entry and a tank-less one, no entry_id, dhw_tank_volume: refused naming e1, nothing stored on any entry
+  ok   set_thermal_parameters over a tank entry and a tank-less one, no entry_id, house_thermal_mass: stored on e0, e1 only
+  ok   set_thermal_parameters over a tank entry and a tank-less one, entry_id e0, dhw_windows: stored on e0 only
+  ok   set_thermal_parameters over a tank entry and a tank-less one, entry_id e0, dhw_tank_volume: stored on e0 only
+  ok   set_thermal_parameters over a tank entry and a tank-less one, entry_id e0, house_thermal_mass: stored on e0 only
+  ok   set_thermal_parameters over a tank entry and a tank-less one, entry_id e1, dhw_windows: refused naming e1, nothing stored on any entry
+  ok   set_thermal_parameters over a tank entry and a tank-less one, entry_id e1, dhw_tank_volume: refused naming e1, nothing stored on any entry
+  ok   set_thermal_parameters over a tank entry and a tank-less one, entry_id e1, house_thermal_mass: stored on e1 only
+  ok   set_thermal_parameters over a one-zone entry and a two-zone one, no entry_id, house_thermal_mass: refused (set_thermal_params_house_field_two_zone), nothing stored
+  ok   set_thermal_parameters over a one-zone entry and a two-zone one, entry_id e0, house_thermal_mass: stored on e0 only
+  ok   set_thermal_parameters over a one-zone entry and a two-zone one, no entry_id, upper_floor_thermal_mass: refused (set_thermal_params_zone_field_one_zone), nothing stored
+  ok   set_thermal_parameters over a one-zone entry and a two-zone one, entry_id e1, upper_floor_thermal_mass: stored on e1 only
+  ok   set_thermal_parameters, hot water as a tank, dhw_windows: accepted and stored as sent (the null control)
+  ok   set_thermal_parameters, hot water as a tank, dhw_tank_volume: accepted and stored as sent (the null control)
+  ok   set_thermal_parameters, hot water as a combi store, dhw_windows: accepted and stored as sent (the null control)
+  ok   set_thermal_parameters, hot water as a combi store, dhw_tank_volume: accepted and stored as sent (the null control)
+
+-- R11-SEAM-product-text: a refusal carries no English text (#3798)
+  ok   every window and manual-plan refusal names a reason each catalogue words with exactly the values the raise passes (#3798)
+  ok   the census reads an unkeyed reason and an extra placeholder as unworded
+  ok   each wood refusal the what-if answers with is a simulate_plan key of its own
+  ok   no translated error fills a placeholder from an exception's text (#3798)
+  ok   the exception-read rule reads str(err) and err itself, and passes err.placeholders
+  ok   every exception's text spliced into a translation lands in a slot each language marks as technical detail (#3798)
+  ok   null control: the cause rule refuses update_failed once sv drops its mark, and an unmarked splice of an except-bound name
+  ok   no template of a translation but en is only placeholders, prose spliced whole into it (#3798)
+  ok   null control: the bare-template rule refuses a restored {violations} template
+  ok   the bare-template predicate needs a {name} placeholder and no word character outside every one: blank, punctuation-only, empty-brace, prose-beside and nested-name texts are not bare
+  ok   the bare-template rule answers 5000 nested placeholders, and the same ending in a word character, within 0.2 s each, flagging only the first (CodeQL #74)
+  ok   null control: the bare-template rule refuses a bare comfort_band_contradiction in each translation the package ships, every one but en
+  ok   no exception message keeps an {error} slot for English text but the marked update_failed and tibber_fetch_failed (#3798)
+  ok   the {error}-slot rule reads a service key that regains the slot
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+The last run ended without switching the heat pump's power switch back on; the first plan decides on it now
+  ok   apply_schedule refuses dhw_windows 'ab-07:00' as windows_invalid_time, filled with the user's own token (#3798)
+  ok   apply_schedule refuses dhw_windows '06:75-07:00' as windows_invalid_minute, filled with the user's own token (#3798)
+  ok   apply_schedule refuses dhw_windows '25-99' as windows_invalid_hour, filled with the user's own token (#3798)
+  ok   apply_schedule refuses dhw_windows 'Mo' as windows_selector_without_range, filled with the user's own token (#3798)
+  ok   apply_schedule refuses dhw_windows '07:00' as windows_invalid_range, filled with the user's own token (#3798)
+  ok   apply_schedule refuses dhw_windows '07:00-07:00' as windows_empty_range, filled with the user's own token (#3798)
+  ok   an off window overlapping only a silent window is refused with the silent wording and the day's selector token (#1910, #3798)
+  ok   an off window overlapping a hot-water window is refused with the hot-water wording and the day's selector token (#1910, #3798)
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+  ok   simulate_plan with wood slots (50.0 l, no wood fuel configured) is refused as simulate_plan_wood_fuel_not_ready (#3798)
+  ok   simulate_plan with wood slots (0.0 l, no wood fuel configured) is refused as simulate_plan_invalid_wood_slots (#3798)
+No electricity price data available; skipping optimization until prices can be fetched
+  ok   simulate_plan with a plan but no prices is refused as simulate_plan_no_prices (#3798)
+  ok   set_thermal_parameters refuses quiet_off_windows '25-99' as windows_invalid_hour, filled with the user's own token (#3798)
+  ok   simulate_plan refuses quiet_silent_windows '25-99' as windows_invalid_hour, filled with the user's own token (#3798)
+  ok   simulate_plan refuses dhw_windows '25-99' as windows_invalid_hour, filled with the user's own token (#3798)
+  ok   apply_manual_plan refuses a slot ending before it starts with its rule's own key, filled with the slot's own times (#3798)
+  ok   apply_schedule dhw_windows: the refusal's untranslated fallback is built from its key's fields, not the exception's English (#3798)
+  ok   apply_schedule quiet_off_windows: the refusal's untranslated fallback is built from its key's fields, not the exception's English (#3798)
+  ok   set_thermal_parameters dhw_windows: the refusal's untranslated fallback is built from its key's fields, not the exception's English (#3798)
+  ok   set_thermal_parameters quiet_off_windows: the refusal's untranslated fallback is built from its key's fields, not the exception's English (#3798)
+  ok   simulate_plan dhw_windows: the refusal's untranslated fallback is built from its key's fields, not the exception's English (#3798)
+  ok   apply_manual_plan space_slots: the refusal's untranslated fallback is built from its key's fields, not the exception's English (#3798)
+  ok   a refusal's fallback for an unknown key or an unfilled placeholder is the key itself
+  ok   apply_manual_plan refuses a slot with no end as manual_plan_invalid_slot, filled with the call's own values (#3798)
+  ok   apply_manual_plan refuses an unparseable start as manual_plan_invalid_datetime, filled with the call's own values (#3798)
+  ok   apply_manual_plan refuses a start that is not text as manual_plan_invalid_datetime, filled with the call's own values (#3798)
+  ok   apply_manual_plan refuses two overlapping slots as manual_plan_slots_overlap, filled with the call's own values (#3798)
+  ok   apply_manual_plan refuses an expiry in the past as manual_plan_expiry_not_future, filled with the call's own values (#3798)
+  ok   apply_manual_plan refuses a second slot past the window as manual_plan_slot_beyond_window, filled with the call's own values (#3798)
+  ok   the diagnose_interval action refuses a worker failure as diagnose_interval_failed with no worker text in its placeholders or its English fallback (#3798)
+  ok   #4467: handle_diagnose_interval raises without logging WARNING/ERROR first (cause chained, worker text kept at DEBUG)
+  ok   #4470: the accuracy_drift_rolled_back repair says what to check instead of that nothing is required
+  ok   #4453: apply_topology validates layout against data | options | this call's toggles (and refuses when wood stays off)
+  ok   #4453: a tank toggle naming no layout is accepted on every supported setup, writes no layout, and off-and-on again returns the layout the setup started from
+  ok   #4453: the setups above reach four layouts and one active combi tank (the round trip is not vacuous)
+  ok   #4453: with no layout named, a plumbing answer is accepted on the two-tank layout in force, refused once the same call's toggle leaves it, and a call naming nothing writes nothing
+  ok   #4694: services.py defines vol.All(vol.Coerce(float), vol.Range(...)) once in _float_range and shares one validator per hour and silent-fraction setting across schemas
+  ok   #4694: every range spelled through a shared validator takes both its ends and refuses a step beyond each
+  ok   D7-s3-03: every number field a service shares with the options page takes exactly the options page's range, and its Developer Tools form offers the same
+  ok   null control: a copied range that drifts from the options page is seen
+  ok   D7-s3-03: the plan sensor publishes the silent fraction the integration runs at, not a lower stored one
+  ok   D7-s1-07: the climate attributes copy the payload, show a temperature only where one was measured, and read an absent flag as off
+  ok   simulate_plan rows read every shipped catalogue
+  ok   simulate_plan answers {'error': 'invalid_windows: ab', 'error_reason': 'invalid_time', 'error_token': 'ab'} as 'windows_invalid_time', a key every shipped catalogue translates, never an answer the card would show raw (#3798)
+  ok   simulate_plan answers {'error': 'no_plan'} as 'simulate_plan_no_plan', a key every shipped catalogue translates, never an answer the card would show raw (#3798)
+  ok   simulate_plan answers {'error': 'no_prices'} as 'simulate_plan_no_prices', a key every shipped catalogue translates, never an answer the card would show raw (#3798)
+  ok   simulate_plan answers {'error': 'invalid_wood_slots'} as 'simulate_plan_invalid_wood_slots', a key every shipped catalogue translates, never an answer the card would show raw (#3798)
+  ok   simulate_plan answers {'error': 'wood_fuel_not_ready'} as 'simulate_plan_wood_fuel_not_ready', a key every shipped catalogue translates, never an answer the card would show raw (#3798)
+  ok   simulate_plan answers {'error': 'solver blew up: tk-planted'} as 'simulate_plan_failed', a key every shipped catalogue translates, never an answer the card would show raw (#3798)
+  ok   simulate_plan answers {'error': ''} as 'simulate_plan_failed', a key every shipped catalogue translates, never an answer the card would show raw (#3798)
+  ok   simulate_plan answers {'cost_delta': 1.5} as None, a key every shipped catalogue translates, never an answer the card would show raw (#3798)
+
+-- R11-MUTPIN-name-match: the name matcher's guards and bounds
+  ok   a phrase with no words scores nothing against any name, and refuses no name
+  ok   two records' shared leading words are the device name; one record has none
+  ok   an entity id that is another's leading words bounds the device prefix
+  ok   the device's own words are stripped from a name that starts with them, and only from that one
+  ok   a role's device class refuses a candidate that lacks it, name and unit notwithstanding
+  ok   a best score exactly on the threshold suggests
+  ok   a lead over the runner-up exactly the margin suggests
+
+-- R11-MUTPIN-repairs: the DHW set-point Fix with no value to write
+  ok   a DHW set-point Fix naming its entity but no value writes nothing and still closes the flow
+
+-- R11-SEAM-product-text: layout and buffer text name what is configured
+  ok   layout catalog: every language's label, description and requirement is translated
+  ok   layout catalog: emitter answers change nothing but which floor is fed around the valve (192 rows)
+  ok   buffer: the slot and the summary heading name the buffer by its modelled role (24 rows, both store answers reached)
+  ok   slot names: the functions reading a slot title from _SLOTS are the census's
+  ok   slot names: the advisor and gap rows name each slot as the diagram does (72 rows)
+
+-- Setup text in every language over the D12 setup rows (R11-OWNER-LANGUAGES)
+  ok   every D12 setup row reads the same plant in every language, with every slot label and summary heading translated
+  ok   and each dropped or added axis moves the English text its row describes (perturbation)
+  ok   a radiator lower zone names the loop probe 'Radiator loop return'; an underfloor or upper-zone answer, or one zone, relabels nothing (null control)
+
+-- #4239: the slab estimate kept across an unload and a setup
+No weather entity configured. Plans continue on the last forecast, marked stale.
+  ok   no floor-return sensor, saved slab state none (null control): the first cycle seeds 22.000 (advanced by the model's own relaxation, else room + 1 K) (#4239)
+No weather entity configured. Plans continue on the last forecast, marked stale.
+  ok   no floor-return sensor, saved slab state fresh, 2 min: the first cycle seeds 24.979 (advanced by the model's own relaxation, else room + 1 K) (#4239)
+No weather entity configured. Plans continue on the last forecast, marked stale.
+  ok   no floor-return sensor, saved slab state valid, 6 h: the first cycle seeds 22.532 (advanced by the model's own relaxation, else room + 1 K) (#4239)
+No weather entity configured. Plans continue on the last forecast, marked stale.
+  ok   no floor-return sensor, saved slab state stale, past one slab time constant: the first cycle seeds 22.000 (advanced by the model's own relaxation, else room + 1 K) (#4239)
+heatpump_optimizer_sk_slab_state: stored instant 2026-12-10T13:00:00+00:00 is ahead of the clock; bounded to 2026-12-10T12:00:00+00:00
+No weather entity configured. Plans continue on the last forecast, marked stale.
+  ok   no floor-return sensor, saved slab state stamped 1 h ahead of the clock: the first cycle seeds 22.000 (advanced by the model's own relaxation, else room + 1 K) (#4239)
+No weather entity configured. Plans continue on the last forecast, marked stale.
+  ok   no floor-return sensor, saved slab state slab not a number: the first cycle seeds 22.000 (advanced by the model's own relaxation, else room + 1 K) (#4239)
+No weather entity configured. Plans continue on the last forecast, marked stale.
+  ok   no floor-return sensor, saved slab state no stamp: the first cycle seeds 22.000 (advanced by the model's own relaxation, else room + 1 K) (#4239)
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather entity configured. Plans continue on the last forecast, marked stale.
+  ok   a power entity mapped: the first cycle seeds the kept estimate, and room + 1 K with none saved (#4239)
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather entity configured. Plans continue on the last forecast, marked stale.
+  ok   an accepted floor-return reading seeds the slab as before; a saved state is not applied over it (#4239)
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather entity configured. Plans continue on the last forecast, marked stale.
+  ok   a refused floor-return reading takes the restored estimate, and room + 1 K with none saved (#4239)
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather entity configured. Plans continue on the last forecast, marked stale.
+  ok   a stale floor-return reading takes the restored estimate, and room + 1 K with none saved (#4239)
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather entity configured. Plans continue on the last forecast, marked stale.
+  ok   two zones with a lower-floor thermometer: the kept slab relaxes toward the lower floor, and room + 1 K with none saved (#4239)
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather entity configured. Plans continue on the last forecast, marked stale.
+  ok   two zones with no lower-floor thermometer: the kept slab relaxes toward the room, and room + 1 K with none saved (#4239)
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather entity configured. Plans continue on the last forecast, marked stale.
+  ok   a pump reading cooling restores the kept estimate alike, and room + 1 K with none saved (#4239)
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather entity configured. Plans continue on the last forecast, marked stale.
+  ok   a floor-return reading while the space circulation pump reads off seeds nothing: the slab takes the restored estimate, and room + 1 K with none saved (#4239, note 2)
+  ok   null control: the pump reading on, or unavailable, leaves the accepted reading to seed as before (#4239, note 2)
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+  ok   a later cycle with no plan to propagate: a stopped loop's reading leaves the slab where it was; a running loop's merges it (#4239, note 2)
+  ok   slab_seed.refusal(): a stopped loop refuses a plausible reading as no_flow; a running one does not (#4239, note 2)
+  ok   slab_seed.kept(): a raw stamp ahead of now, and a stamp the store bounded to now, are both refused (#4239)
+  ok   slab_seed.kept(): the bound is one slab time constant, inclusive; a two-zone slab relaxes toward the lower floor
+  ok   slab_seed.kept(): a slab time constant under an hour restores inside it; a massless slab (tau 0) restores nothing
+  ok   a store whose read raises restores nothing: the first seed is room + 1 K (#4239)
+  ok   an unload before the setup's first cycle writes nothing (#4239)
+  ok   a record that has restored and noted copies with copy.deepcopy, its noted pair with it (#4239)
+  ok   the write cadence: a note at the instant of the last write, or inside the hour, writes nothing; one an hour on, or behind a clock set back, writes (#4239)
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+  ok   restart: the estimate noted at the last cycle is saved at unload and restored, advanced by two minutes offline, not room + 1 K, at the second setup's first cycle (#4239)
+  ok   restart: written at the setup's first cycle, not again 15 minutes on, again past the hour, and at unload only when the last noted estimate was not yet written (#4239)
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+  ok   reload: the estimate noted at the last cycle is saved at unload and restored, advanced by two minutes offline, not room + 1 K, at the second setup's first cycle (#4239)
+  ok   reload: written at the setup's first cycle, not again 15 minutes on, again past the hour, and at unload only when the last noted estimate was not yet written (#4239)
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+  ok   an accepted floor-return reading after a restart reads two merges from the default, after a reload one; the kept estimate is applied after neither (#4239)
+
+-- R11-OUTSIDE-COP-SOURCE-CARD: the observed-COP sensor with COP learning off
+  ok   with COP learning off the observed-COP sensor waits for nothing and states the switch, on every meter class, never a perpetual wait or a stale latch
+  ok   null control: with the learner on the same meter rows wait as before, and a heat-metered latch reads
+
+-- R11-OUTSIDE-HYBRID-SOURCE-P3C: sensor, describe_setup and six languages
+  ok   describe_setup omits hybrid_source when mode is off (null control) and publishes modelled/refused details when on
+  ok   render_text_summary leaves off setups byte-identical and translates the hybrid section across all six languages
+  ok   HybridSourceSensor registers only when hybrid_source_enabled is on, uses diagnostic ENUM, and reads block
+  ok   the space plan publishes hybrid_source unrecorded; the DHW plan does not; none without one
+  ok   strings.json, all six translations and icons.json cover HybridSourceSensor name, states, refusal and freeze_reason
+  ok   render_text_summary covers hybrid summary boundaries and HybridSourceSensor.available requires both live poll and payload dict
+
+-- R11-OUTSIDE-WOOD-MASONRY-HEATER: room-side heat source forecast & replay
+  ok   fired masonry heater plans strictly less pump electricity than release-removed
+  ok   7-day house scale folds inside the null arm's band of truth while release-removed folds below it
+  ok   two-zone flux warms its targeted floor; None is bit-identical; batch twin matches scalar bitwise
+  ok   every trajectory path warms the floor its room-heat column names: upper-only heat warms the upper floor more, lower-only the lower
+  ok   valve_store.nzone_flow_set drops when room heat relieves room demand
+  ok   payload view exists only when configured; baseline excludes room source (D4); no-indoor stays not_configured; #4252 carry carries room flux
+  ok   room-source boost persistence skips unconfigured entries, respects 1h throttle unless throttle=False, and skips empty dumps
+
+-- R11-OWNER-TWO-TANK-COUPLING-COP: the published heat price and the hybrid comparison at the charging outlet
+  ok   (h) r2-n2: heat_price.dhw_cops equals marginal_cop('dhw', T) at each step's tank temperature
+  ok   heat price: the published space COP behind a throttling valve is the steps' marginal_cop('buffer', tank)
+
+-- R11-OWNER-SCENARIO-SAVINGS: counterfactual price resolution, D1/D2 accounting, and backfill
+  ok   R11-SCEN-1: external 15-min EUR/MWh normalizes first, applies currency_factor before VAT+surcharge
+  ok   R11-SCEN-2: currency mismatch with currency_factor=1.0 returns currency_mismatch and None
+  ok   R11-SCEN-3: actual (hypothetical=False) external entity is rejected at runtime as entity_unavailable
+  ok   R11-SCEN-HYB: scenario rows take the hybrid fuel basis the primary row takes
+  ok   R11-SCEN-4 (N11+D2): open month with scenario_coverage=0.5 scales stored_heat_sek by factor, not factor/coverage
+  ok   R11-SCEN-5 (D2): closed month 0.75 extrapolates (scenario_estimated=True), 0.45 withholds monetary None (scenario_estimated=False)
+  ok   R11-SCEN-6 (N18): scenario_eligible_hours denominator prevents baseline_kw=None/spot=NaN gaps from under-counting live coverage
+  ok   R11-SCEN-OFF-2: a disabled install books no scenario line or meta on a settled primary interval
+  ok   R11-SCEN-7 (N18): open-month analytical replacement after live booking preserves exact 0.0% error
+  ok   R11-SCEN-8 (N4): month_summary and freeze_month_report remain byte-identical with scenario_* lines in ledger
+  ok   R11-SCEN-9 (N17+N19): two-zone u_calm, °F->°C DHW fallback, zero-energy guard (no NaN), EntryConfig.heat_pump_energy_entity
+  ok   R11-SCEN-9b: backfill CurrentPriceSensor minus fee(h) removes tariff fee before scaling spot
+  ok   R11-SCEN-10: scenario_backfill_basis idempotence performs 0 recorder queries on repeat
+  ok   R11-SCEN-11: closed month with old scenario_basis & missing recorder sets scenario_other_basis=True and None values
+
+-- R11-OWNER-SCENARIO-SAVINGS: offer lifecycle, repair flow, and sensor surface
+  ok   R11-SCEN-12: excluded_external_entities drops _status and _actual; candidate_external_entities picks nuclear sensor
+  ok   R11-SCEN-13 (N15): EVENT_HOMEASSISTANT_STARTED listener registered with @callback
+  ok   R11-SCEN-13b: unloading after EVENT_HOMEASSISTANT_STARTED fired does not double-remove the one-shot listener
+  ok   R11-SCEN-14: post-restart raises scenario_external_offer; repair decline stores install_declined, connect_offered & connect_declined and clears issue
+  ok   R11-SCEN-14b: repair connect writes external options, reloads entry, and persists connect_offered without connect_declined
+  ok   R11-SCEN-15 (N3+N20): MonthlySavingsSensor omits scenario_savings when off and exposes it in _unrecorded_attributes when on
+  ok   R11-SCEN-COV-1: repairs dispatch, init forms, and invalid connect errors
+  ok   R11-SCEN-COV-2: candidate/excluded filtering, validation & startup cancel
+  ok   R11-SCEN-COV-3: backfill hourly maps, basis abort guard, task scheduling, and flow acceptance
+  ok   R11-SCEN-OFF-1: offer declined reads zero scenario states, holds nothing for the entry and spawns no backfill
+  ok   R11-SCEN-COV-4: scenario_savings labels, live guards, uniform fees, Path B & merge guards
+  ok   R11-SCEN-COV-5: the config and options scenario_savings forms carry no external offer (text or placeholder, every strings file); the repair still connects ha-nuclear-whatif
+  ok   R12-SCEN-UNIT-1 (#4702): _scale_stat_value matches inputs.normalize_* on all 22 probes; a classed row is read in the unit asked of the recorder, never rescaled by its metadata; invalid/overflow rows drop
+  ok   R12-SCEN-CUR-1 (#4701): scenario_savings.currency_mismatch is shared across all 3 seams and agrees on 25 probes + invalid factors
+  ok   R12-SCEN-PIN-1 (#4700): scenario_savings label, clear, price resolvers, month prep, and book_interval gates
+  ok   R12-SCEN-PIN-2 (#4700): scenario_savings analytical, weights, backfill clamps, coverage, and merge pins
+  ok   R12-SCEN-PIN-2 (#4700): month coverage divides by settled hours when closed and eligible hours when open
+  ok   R12-SCEN-PIN-3 (#4700): the nuclear_whatif offer is raised only on an install that has it
+  ok   R12-SCEN-PIN-3 (#4700): scenario_offer discovery, validation, cutoffs, hourly maps, and backfill return pins
+  ok   #4700 open month: a live start stored without this scenario's basis is restarted now, one with it is kept
+  ok   #4700 backfill status: a foreign entity currency stops the entity scenario and not the flat one
+  ok   #4700 backfill rate: an entity scenario takes the hour's scenario price, not the spot price
+  ok   #4700 backfill weights: hot water adds its share of the mean space weight to every hour, and none without space heat
+  ok   #4700 backfill totals: hours that drew nothing, or no hours and no energy, book 0 kWh and divide by nothing
+  ok   #4700 pre-cutoff totals: lines without a live hour are not taken off, and eligible hours are not backfilled twice
+  ok   #4700 backfill: hours after the cutoff are left to live booking
+  ok   #4700 backfill: a closed month gets no live start and no eligible hours
+  ok   #4700 backfill: the open month gets its live start at the cutoff and its settled hours as eligible
+  ok   #4700 backfill: an open month with nothing settled books no eligible sample and no scenario line
+  ok   #4700 backfill: a month without a savings baseline, or not in the ledger, is passed over unmarked
+  ok   #4700 backfill: a month already backfilled at this basis is not done again
+  ok   #4700 live price: the what-if's actual-price sensor is unavailable, its scenario sensor is read
+  ok   #4700 statistics: only the external source reads the what-if's own statistic
+  ok   #4700 set-up: a new install that asks for the scenario is shown its page, a reconfigure keeps its answers and goes on
+
+-- R11-OWNER-SETUP-PROCESS-VIEW P1: describe_setup's plant, the process view's vocabulary
+  FAIL R11-OWNER-SETUP-PROCESS-VIEW P1-a: every cell's plant is distinct and complete, each pipe a drawn edge (997 cells)  [{'no_valve/zones=False/wood=False/dhw=combi internal_coil/buffer=absent/valve=True': ['part diverter present=False, expected True'], 'no_valve/zones=False/wood=False/dhw=combi internal_coil/buffer=probe only/valve=True': ['part diverter present=False, expected True'], 'no_valve/zones=False/wood=False/dhw=combi internal_coil/buffer=small/valve=True': ['part diverter present=False, expected True']}]
+  ok   R12-OWNER-PROCESS-FLOW-OVERHAUL D-2 Option B: diverter legs match non-two-tank and two_tank_4way (j_buf_mid / combined untagged return into heat_pump.in) (562 cells, 64 two-tank)
+  ok   R11-OWNER-SETUP-PROCESS-VIEW P1-a: the buffer's presence follows its four predicates at each edge
+  ok   R12-OWNER-COMBI-LAYERED: a separate tank with no exchanger answer reads coil, typical; a combi store has no answer
+  ok   R11-OWNER-SETUP-PROCESS-VIEW P1: each zone publishes its own emitter answer, radiators or floor, and None unanswered
+  ok   R12-OWNER-COMBI-LAYERED: a combi store's variant is its own type for every type, tank_in_tank from combi_store, and an unknown type the default
+  ok   R11-OWNER-SETUP-PROCESS-VIEW P1: the two-tank cell's hot water tank publishes wood_coil off and on with its key
+  ok   R12-OWNER-PROCESS-FLOW-OVERHAUL: every vessel publishes the volume the model runs it at, a combi store its two zone volumes, no buffer none
+  ok   R12-OWNER-PROCESS-FLOW-OVERHAUL: the heat pump part publishes the folded words of the cooling modes, and none without a mode entity
+  ok   R11-OWNER-SETUP-PROCESS-VIEW P1: each hosted part names its host, and each pump its role
+  ok   #4244 part 2: a room source's kind key places the room heat source, at its zone where the plant draws it
+  ok   #4244 part 2: two room-source slots, one lower and one upper, host the room heat source at the upper zone; both lower, the lower
+  ok   R11-OWNER-SETUP-PROCESS-VIEW P1: with no coupling key, two_tank_4way's template reads separate and typical; other layouts offer none
+  ok   R11-OWNER-SETUP-PROCESS-VIEW P1: meter_leg follows heat_meter_sees_dhw, and the diverter's legs are a (space) and b (hot water)
+  ok   R11-OWNER-SETUP-PROCESS-VIEW P1: each layout's pipe graph names its valve kind, ports and Ts as drawn
+  ok   R11-OWNER-SETUP-PROCESS-VIEW P1: a 3-way valve draws a stored buffer from its top; only the 4-way draws each tank at mid
+  ok   R12-OWNER-PROCESS-FLOW-OVERHAUL D-2 Option B: two_tank_4way joining_pipe/buffer_bottom variants emit exact tees with fanInOut == 1
+  ok   R12-OWNER-PROCESS-FLOW-OVERHAUL D-3: recirc_in and pump_dhw are emitted iff dhw_tank exists and vvc_pump_entity is set
+  ok   R12-OWNER-PROCESS-FLOW-OVERHAUL §6: plant_cells covers jacket, smart_read/smart_write, vvc, cop, and all 4 2-zone emitter combos
+  ok   R12-PLANT-CELLS-TAGGING: two-axis tags and validity match production predicates across 992 cells (311 valid / 681 invalid; options 307/685)
+  ok   R12-PLANT-CELLS-TAGGING: two tank + room heat is the sole non-cartesian stale_stored_layout cell and falls back cleanly
+  ok   R12-PLANT-CELLS-TAGGING null control: wood/combi/hybrid/room_source perturbations flip validity; empty layout and scalar rooms match production
+  ok   R12-PLANT-CELLS-TAGGING mutation kills: unknown layout is stale, refusals sorted and complete, jacket/cooling/combi tags and main() classification
+  ok   R11-OWNER-SETUP-PROCESS-VIEW P1: rooms are the room probes the solve reads, one or many, blanks dropped, a non-list none (#4710)
+  ok   R11-OWNER-SETUP-PROCESS-VIEW P1: the plant's estimate inputs are the model's own floored parameters
+
+-- R11-OWNER-TWO-TANK-COUPLING-COP P2: apply_topology stores the two-tank plumbing answers
+  ok   (g) apply_topology stores both answers in the entry options, and the model reads them back
+  ok   (g) the plumbing answers are refused outside two_tank_4way, and nothing is written
+  ok   (g) null control: a save naming no plumbing answer writes no plumbing key; the model reads separate tanks
+  ok   process view: the pump inlet not answered is published with the pipes that saving it gives, on every two-tank plant cell, and no pipe joins a T to itself
+  ok   process view: the coupling template reads the stored answers; unanswered it is P1's typical separate tanks
+  ok   joined tanks with the inlet at the buffer's bottom: no coupling (the inlet gate)
+
+-- R11-OWNER-TWO-TANK-COUPLING-COP P3: apply_topology stores the hot-water exchanger answer (carry 3)
+  ok   (g) apply_topology stores the separate tank's exchanger answer, and the plant draws it answered
+  ok   (g) the exchanger answer is the hot-water tank's, not the two-tank layout's: stored on single_tank_valve
+  FAIL (g) the exchanger answer is refused with no hot-water tank, and accepted on a combi store modelled as two tanks  [{'no hot-water tank': ([], ServiceValidationError('The hot-water exchanger applies only to a separate hot-water tank')), 'the same call switches the tank off': ([], ServiceValidationError('The hot-water exchanger applies only to a separate hot-water tank'))} [] ServiceValidationError('The hot-water exchanger applies only to a separate hot-water tank')]
+  ok   (g) a call that switches the separate tank on may answer its exchanger in the same write
+  ok   (g) null control: a save naming no exchanger writes no exchanger key; the plant reads the typical coil
+  FAIL an unrecognised stored exchanger reads as the typical coil; a combi store draws its exchanger
+
+-- R11-ROOM-SOURCE-ROLE-SLOTS: room-source roles as setup slots
+  ok   room-source roles are setup slots exactly when the model reads them
+  ok   a published room-source slot carries its entity, place, domains and class
+  ok   every published room-source slot label is translated on a Swedish install
+
+-- notifier.floor_return_silence: the silent-minutes boundary (R12-SEAM-kernel-time)
+  ok   R12-SEAM-kernel-time notifier floor_return_silence boundary
+
+-- #4502: a refused scenario price row warns once while it lasts, not once per read
+main feed
+  ok   a refused scenario price row logs one WARNING per spell over repeated cycles, then clears and re-arms (#4502)
+  ok   null control: a clean scenario price series logs nothing, and the scenario never clears the main feed's latch
+
+-- D6-s6-01: a plan that must go under a floor says so on its sensor and in one notice per entry
+  ok   a fuse guard that starves the plan is on the space plan sensor, with its cause, and in one notice (D6-s6-01)
+  ok   null control: a second entry whose guard holds every floor raises nothing and leaves the first one's notice
+  ok   an entry that unloads clears its own notice and no other's
+  ok   null control: with the guard off neither the attribute nor the notice exists
+  ok   a pump mode that makes no hot water is on the hot-water plan sensor and in its own notice, and names no room
+  ok   a quiet Off window long enough to cool the house and the tank is named on both sensors and in both notices
+  ok   an on/off compressor the fuse holds off is named as the fuse, not as a quiet window
+  ok   a recovered plan clears the notice and its sensor reads 0
+  ok   a mode that does not solve ends both notices and drops both sensors' figures; one that solves under the same limit keeps them
+
+-- D6-s6-01: which limit a floor breach is put down to
+  ok   the cause of a breach: a cap the plan runs at, by its own reason
+  ok   the cause of a breach: a cap with no reasons is the fuse
+  ok   the cause of a breach: a cap the plan stays under is not the cause
+  ok   the cause of a breach: a cap at nameplate holds nothing back
+  ok   the cause of a breach: a cap under what an on/off pump runs at
+  ok   the cause of a breach: a cap an on/off pump can run under
+  ok   the cause of a breach: a cap that bound only before the breach
+  ok   the cause of a breach: a cap that bound only after the worst step
+  ok   the cause of a breach: a cap that bound only at the breach's first step
+  ok   the cause of a breach: a cap that bound only at the worst step
+  ok   the cause of a breach: a cap at what an on/off pump runs at lets it start
+  ok   the cause of a breach: a small cap the plan runs at
+  ok   the cause of a breach: a small cap the plan stays under
+  ok   the cause of a breach: a cap 0.02 kW above the plan is run at
+  ok   the cause of a breach: a cap 0.03 kW above the plan is not
+  ok   the cause of a breach: a cap 0.02 kW under nameplate is nameplate
+  ok   the cause of a breach: a cap 0.03 kW under nameplate is a cap
+  ok   the cause of a breach: an Off step
+  ok   the cause of a breach: an Off step and the fuse
+  ok   the cause of a breach: a mode block outranks the cap under it
+  ok   null control: a held floor adds nothing under a binding cap
+  ok   a room exactly at its floor is not under it: the breach starts after that step
+  ok   a room under its floor from the first step is judged from the first step
+  ok   a cap that holds the tank under its requirement publishes the hot-water figure and its cause
+  ok   a figure the solve already published is not written twice
+  ok   a figure that is absent, or no number, is no breach; the hot-water one is not the room's
+  ok   a notice needs more than 0.5 K, names one known limit, and names none for none or several
+  ok   each cause has its notice, with both figures, in strings.json and all six languages
+
+-- A stored record lacking a key its consumer indexes is skipped by it (#4480, #4482)
+  ok   #4480: a tile day row missing its day, sum or count is dropped alone, and the tile still publishes
+  ok   #4480: billed_total skips a stored receipt line without sek, or an empty one; a whole line is billed
+  ok   #4482: a draw record's load drops the rows starting after now_min and keeps the rest
+  ok   #4482: the accuracy load drops a map row ahead of the clock
+
+-- R12-SEAM-entry-config: every reader of a parsed option agrees with EntryConfig (#4710)
+  ok   every reader of a parsed number reads what EntryConfig reads, a stored zero, None, text and list included (#4710)
+  ok   a stored hot water volume of 0 is no tank to the model, never the default tank
+  ok   a stored wood tank volume or nominal COP of 0 is its default, and a volume of 50 l itself (#4710)
+
+-- the zone groups' physics: any number of zones on one exact step, and in the diagram (R12-NZONE-PHYSICS)
+  ok   32 rooms of 10 Wh/K joined at 5 kW/K: no coefficient of the step is negative, heat raises one node by another as it does the other by the one, and a house at the outdoor temperature stays there
+  ok   without heat no air and no slab leaves the envelope of the stores and the outdoor air
+  ok   the control: one explicit step of the same house leaves that envelope by thousands of kelvin
+  ok   the stores gain exactly the heat in less the loss: under 1e-12 kWh for 32 rooms in a row, and under 1e-10 with every room joined to every other, where the step's matrix is worse conditioned
+  ok   a group without a slab keeps its slab's place unmoved
+  ok   a 50 Wh/K room behind 0.5 kW/K climbs to its 45 °C flow and never past it; taken in one sub-step it passes 60 °C
+  ok   a circuit heats its slab or its air by its emitter, and draws at the curve or at the tank by its bypass
+  FAIL each of the 192 setups: a schedule alone, stepped or run whole, is its row of a batch of nine, bit for bit  [192 [(2, 'none', None, False, False, False), (2, 'none', None, False, False, True), (2, 'none', None, False, True, False), (2, 'none', None, False, True, True), (2, 'none', 'separate', False, False, False)]]
+  ok   groups lay the plant out: two tanks behind a valve, one without a wood tank, none without a valve, and a group around the valve keeps the wood tank from being its own store
+Traceback (most recent call last):
+  File "./tests/features_surface.py", line 11081, in <module>
+    and abs(_nz_wood_kw - float(_nz_vs._wood_share_vec(np.array([31.0]), np.array([34.0]), _nz_curve, np.array([20.0]))[0]) * _nz_draw) < 1e-9 and _nz_wood_kw > 0.0
+                                ^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'heatpump_optimizer.valve_store' has no attribute '_wood_share_vec'
