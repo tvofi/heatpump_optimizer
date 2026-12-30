@@ -1,0 +1,4 @@
+{"run": "main/Prescott", "kern": ["Katmai"], "draw": 9, "checks": 22, "red": [], "err": null, "plans": {"_why_far": [1.35, 92.2463], "_why_cheap": [5.0, 41.267], "_why_cold": [2.1803, 155.4567], "_why_under": [1.0, 23876.1343]}, "s": 20.9}
+{"run": "main/Prescott", "kern": ["Katmai"], "draw": 10, "checks": 22, "red": [], "err": null, "plans": {"_why_far": [1.35, 91.5231], "_why_cheap": [5.0, 41.2106], "_why_cold": [2.1769, 155.3415], "_why_under": [1.0, 23811.2102]}, "s": 21.3}
+{"run": "main/Prescott", "kern": ["Katmai"], "draw": 11, "checks": 22, "red": [], "err": null, "plans": {"_why_far": [1.35, 92.7187], "_why_cheap": [5.0, 41.3017], "_why_cold": [2.2, 155.5256], "_why_under": [1.0, 23915.8187]}, "s": 23.3}
+{"run": "main/Prescott", "kern": ["Katmai"], "draw": 12, "checks": 22, "red": [], "err": null, "plans": {"_why_far": [1.35, 92.5312], "_why_cheap": [5.0, 41.2889], "_why_cold": [2.1815, 155.5], "_why_under": [1.0, 23900.542]}, "s": 26.0}

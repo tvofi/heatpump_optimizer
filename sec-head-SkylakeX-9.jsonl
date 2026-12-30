@@ -1,0 +1,4 @@
+{"run": "head/SkylakeX", "kern": ["SkylakeX"], "draw": 9, "checks": 22, "red": [], "err": null, "plans": {"_why_far": [1.35, 92.2463], "_why_cheap": [5.0, 41.2671], "_why_cold": [2.18, 155.4568], "_why_under": [1.0, 23876.1343]}, "s": 18.3}
+{"run": "head/SkylakeX", "kern": ["SkylakeX"], "draw": 10, "checks": 22, "red": [], "err": null, "plans": {"_why_far": [1.35, 91.5231], "_why_cheap": [5.0, 41.2103], "_why_cold": [2.1766, 155.3415], "_why_under": [1.0, 23811.2102]}, "s": 17.7}
+{"run": "head/SkylakeX", "kern": ["SkylakeX"], "draw": 11, "checks": 22, "red": [], "err": null, "plans": {"_why_far": [1.35, 92.7187], "_why_cheap": [5.0, 41.3017], "_why_cold": [2.182, 155.5272], "_why_under": [1.0, 23915.8187]}, "s": 14.6}
+{"run": "head/SkylakeX", "kern": ["SkylakeX"], "draw": 12, "checks": 22, "red": [], "err": null, "plans": {"_why_far": [1.35, 92.5312], "_why_cheap": [5.0, 41.2889], "_why_cold": [2.1812, 155.5001], "_why_under": [1.0, 23900.542]}, "s": 15.7}

@@ -1,0 +1,39 @@
+{"run": "head/SkylakeX", "kern": ["libscipy_openblas:SkylakeX:4"], "house": "cold 2.2 kW", "draw": 0, "p0": 2.1796924940572118, "J": 155.44735327250163, "off_on": 2.4223506770290726}
+{"run": "head/SkylakeX", "kern": ["libscipy_openblas:SkylakeX:4"], "house": "too small a pump", "draw": 0, "p0": 1.0, "J": 23870.796332609414, "off_on": 323.72311024422015}
+{"run": "head/SkylakeX", "kern": ["libscipy_openblas:SkylakeX:4"], "house": "cheap hour", "draw": 0, "p0": 5.0, "J": 41.262849947327645, "off_on": 1.872729245523601}
+{"run": "head/SkylakeX", "kern": ["libscipy_openblas:SkylakeX:4"], "house": "cold 2.2 kW", "draw": 1, "p0": 2.176857858226512, "J": 155.349739602734, "off_on": 1.8514170716354101}
+{"run": "head/SkylakeX", "kern": ["libscipy_openblas:SkylakeX:4"], "house": "too small a pump", "draw": 1, "p0": 1.0, "J": 23815.841578598993, "off_on": 323.13917675220364}
+{"run": "head/SkylakeX", "kern": ["libscipy_openblas:SkylakeX:4"], "house": "cheap hour", "draw": 1, "p0": 5.0, "J": 41.21456619826364, "off_on": 1.8729143637984507}
+{"run": "head/SkylakeX", "kern": ["libscipy_openblas:SkylakeX:4"], "house": "cold 2.2 kW", "draw": 2, "p0": 2.1809022592142338, "J": 155.48905374635186, "off_on": 2.686099846697715}
+{"run": "head/SkylakeX", "kern": ["libscipy_openblas:SkylakeX:4"], "house": "too small a pump", "draw": 2, "p0": 1.0, "J": 23894.31732941856, "off_on": 323.9806012645022}
+{"run": "head/SkylakeX", "kern": ["libscipy_openblas:SkylakeX:4"], "house": "cheap hour", "draw": 2, "p0": 5.0, "J": 41.28289878156251, "off_on": 1.8740182662148328}
+{"run": "head/SkylakeX", "kern": ["libscipy_openblas:SkylakeX:4"], "house": "cold 2.2 kW", "draw": 3, "p0": 2.1819760299472715, "J": 155.52576348981617, "off_on": 2.9260251328308016}
+{"run": "head/SkylakeX", "kern": ["libscipy_openblas:SkylakeX:4"], "house": "too small a pump", "draw": 3, "p0": 1.0, "J": 23915.021121640184, "off_on": 324.20719372237727}
+{"run": "head/SkylakeX", "kern": ["libscipy_openblas:SkylakeX:4"], "house": "cheap hour", "draw": 3, "p0": 5.0, "J": 41.301113257644545, "off_on": 1.8730932976522254}
+{"run": "head/SkylakeX", "kern": ["libscipy_openblas:SkylakeX:4"], "house": "cold 2.2 kW", "draw": 4, "p0": 2.1801792392813395, "J": 155.46458947779462, "off_on": 2.5285305757871583}
+{"run": "head/SkylakeX", "kern": ["libscipy_openblas:SkylakeX:4"], "house": "too small a pump", "draw": 4, "p0": 1.0, "J": 23880.520961629016, "off_on": 323.82957764661114}
+{"run": "head/SkylakeX", "kern": ["libscipy_openblas:SkylakeX:4"], "house": "cheap hour", "draw": 4, "p0": 5.0, "J": 41.27100100118409, "off_on": 1.873024352282755}
+{"run": "head/SkylakeX", "kern": ["libscipy_openblas:SkylakeX:4"], "house": "cold 2.2 kW", "draw": 5, "p0": 2.182922827152239, "J": 155.55828374434287, "off_on": 3.153767760099157}
+{"run": "head/SkylakeX", "kern": ["libscipy_openblas:SkylakeX:4"], "house": "too small a pump", "draw": 5, "p0": 1.0, "J": 23933.37016294369, "off_on": 324.40796950819276}
+{"run": "head/SkylakeX", "kern": ["libscipy_openblas:SkylakeX:4"], "house": "cheap hour", "draw": 5, "p0": 5.0, "J": 41.31718157054879, "off_on": 1.8731846948574926}
+{"run": "head/SkylakeX", "kern": ["libscipy_openblas:SkylakeX:4"], "house": "cold 2.2 kW", "draw": 6, "p0": 2.1801082726662115, "J": 155.46214947613356, "off_on": 2.513608357044717}
+{"run": "head/SkylakeX", "kern": ["libscipy_openblas:SkylakeX:4"], "house": "too small a pump", "draw": 6, "p0": 1.0, "J": 23879.15582118113, "off_on": 323.81463227138374}
+{"run": "head/SkylakeX", "kern": ["libscipy_openblas:SkylakeX:4"], "house": "cheap hour", "draw": 6, "p0": 5.0, "J": 41.26966489570363, "off_on": 1.873391622760792}
+{"run": "head/SkylakeX", "kern": ["libscipy_openblas:SkylakeX:4"], "house": "cold 2.2 kW", "draw": 7, "p0": 2.1765735536469393, "J": 155.34008018421625, "off_on": 1.800583998586859}
+{"run": "head/SkylakeX", "kern": ["libscipy_openblas:SkylakeX:4"], "house": "too small a pump", "draw": 7, "p0": 1.0, "J": 23810.39028432726, "off_on": 323.08304587313614}
+{"run": "head/SkylakeX", "kern": ["libscipy_openblas:SkylakeX:4"], "house": "cheap hour", "draw": 7, "p0": 5.0, "J": 41.20977866703532, "off_on": 1.8727123359515971}
+{"run": "head/SkylakeX", "kern": ["libscipy_openblas:SkylakeX:4"], "house": "cold 2.2 kW", "draw": 8, "p0": 2.1829868365620912, "J": 155.56047651522343, "off_on": 3.1693390233257333}
+{"run": "head/SkylakeX", "kern": ["libscipy_openblas:SkylakeX:4"], "house": "too small a pump", "draw": 8, "p0": 1.0, "J": 23934.61398346073, "off_on": 324.421577852303}
+{"run": "head/SkylakeX", "kern": ["libscipy_openblas:SkylakeX:4"], "house": "cheap hour", "draw": 8, "p0": 5.0, "J": 41.318512016282284, "off_on": 1.8736500730322092}
+{"run": "head/SkylakeX", "kern": ["libscipy_openblas:SkylakeX:4"], "house": "cold 2.2 kW", "draw": 9, "p0": 2.17997009341957, "J": 155.4568139037492, "off_on": 2.4805844528782757}
+{"run": "head/SkylakeX", "kern": ["libscipy_openblas:SkylakeX:4"], "house": "too small a pump", "draw": 9, "p0": 1.0, "J": 23876.13431638084, "off_on": 323.78155361101017}
+{"run": "head/SkylakeX", "kern": ["libscipy_openblas:SkylakeX:4"], "house": "cheap hour", "draw": 9, "p0": 5.0, "J": 41.26705014309229, "off_on": 1.873212830722892}
+{"run": "head/SkylakeX", "kern": ["libscipy_openblas:SkylakeX:4"], "house": "cold 2.2 kW", "draw": 10, "p0": 2.1766164365638887, "J": 155.34152828178685, "off_on": 1.8082260896273112}
+{"run": "head/SkylakeX", "kern": ["libscipy_openblas:SkylakeX:4"], "house": "too small a pump", "draw": 10, "p0": 1.0, "J": 23811.21024424032, "off_on": 323.0914895638234}
+{"run": "head/SkylakeX", "kern": ["libscipy_openblas:SkylakeX:4"], "house": "cheap hour", "draw": 10, "p0": 5.0, "J": 41.21031650759918, "off_on": 1.873068322853534}
+{"run": "head/SkylakeX", "kern": ["libscipy_openblas:SkylakeX:4"], "house": "cold 2.2 kW", "draw": 11, "p0": 2.182017151659648, "J": 155.52716516077447, "off_on": 2.9352960888149937}
+{"run": "head/SkylakeX", "kern": ["libscipy_openblas:SkylakeX:4"], "house": "too small a pump", "draw": 11, "p0": 1.0, "J": 23915.818674849954, "off_on": 324.21592136297477}
+{"run": "head/SkylakeX", "kern": ["libscipy_openblas:SkylakeX:4"], "house": "cheap hour", "draw": 11, "p0": 5.0, "J": 41.30172413884879, "off_on": 1.8733506308575656}
+{"run": "head/SkylakeX", "kern": ["libscipy_openblas:SkylakeX:4"], "house": "cold 2.2 kW", "draw": 12, "p0": 2.181225622772779, "J": 155.50010749460478, "off_on": 2.758077266302621}
+{"run": "head/SkylakeX", "kern": ["libscipy_openblas:SkylakeX:4"], "house": "too small a pump", "draw": 12, "p0": 1.0, "J": 23900.54199588115, "off_on": 324.04873274822967}
+{"run": "head/SkylakeX", "kern": ["libscipy_openblas:SkylakeX:4"], "house": "cheap hour", "draw": 12, "p0": 5.0, "J": 41.28888912485928, "off_on": 1.8726310999549867}

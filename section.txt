@@ -1,0 +1,24 @@
+mut1 ['the reported house heats at the dearest price for a floor it i', "its rows are the objective's terms, one per zone for the minim", "on 23 kinds of house the account is the objective's own, every"] KeyError: 'floor' after 7 checks
+mut2 ['the reported house heats at the dearest price for a floor it i', "its rows are the objective's terms, one per zone for the minim", "on 23 kinds of house the account is the objective's own, every"] KeyError: 'floor' after 7 checks
+mut3 ['the reported house heats at the dearest price for a floor it i'] KeyError: 'floor' after 7 checks
+head-unpatched ['the reported house heats at the dearest price for a floor it i'] KeyError: 'drivers' after 1 checks
+head/Haswell Haswell draws 13 whole section green 13 least first step, cold house 2.1766
+head/Prescott Katmai draws 13 whole section green 13 least first step, cold house 2.1766
+head/Sandybridge Sandybridge draws 13 whole section green 13 least first step, cold house 2.1766
+head/SkylakeX SkylakeX draws 13 whole section green 13 least first step, cold house 2.1766
+main/Haswell Haswell draws 13 whole section green 13 least first step, cold house 2.1262
+main/Prescott Katmai draws 13 whole section green 13 least first step, cold house 2.1262
+main/Sandybridge Sandybridge draws 13 whole section green 13 least first step, cold house 2.1262
+main/SkylakeX SkylakeX draws 13 whole section green 13 least first step, cold house 2.1262
+head/Haswell cheap hour draws 13 off-on min 1.873 max 1.874 J range 0.109 least p0 5.000
+head/Haswell cold 2.2 kW draws 13 off-on min 1.801 max 3.169 J range 0.220 least p0 2.177
+head/Haswell too small a pump draws 13 off-on min 323.083 max 324.422 J range 124.224 least p0 1.000
+head/SkylakeX cheap hour draws 13 off-on min 1.873 max 1.874 J range 0.109 least p0 5.000
+head/SkylakeX cold 2.2 kW draws 13 off-on min 1.801 max 3.169 J range 0.220 least p0 2.177
+head/SkylakeX too small a pump draws 13 off-on min 323.083 max 324.422 J range 124.224 least p0 1.000
+main/Haswell cheap hour draws 13 off-on min 1.873 max 1.874 J range 0.109 least p0 5.000
+main/Haswell cold 2.2 kW draws 13 off-on min 1.803 max 3.172 J range 0.221 least p0 2.126
+main/Haswell too small a pump draws 13 off-on min 323.083 max 324.422 J range 124.224 least p0 1.000
+main/SkylakeX cheap hour draws 13 off-on min 1.873 max 1.874 J range 0.109 least p0 5.000
+main/SkylakeX cold 2.2 kW draws 13 off-on min 1.803 max 3.172 J range 0.221 least p0 2.126
+main/SkylakeX too small a pump draws 13 off-on min 323.083 max 324.422 J range 124.224 least p0 1.000

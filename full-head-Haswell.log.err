@@ -1,0 +1,681 @@
+<TREES>/head/custom_components/heatpump_optimizer/fabric_learning.py:380: RuntimeWarning: overflow encountered in multiply
+  spread = float((lxx - lx * x * per).sum()) / total
+<TREES>/head/custom_components/heatpump_optimizer/fabric_learning.py:380: RuntimeWarning: invalid value encountered in subtract
+  spread = float((lxx - lx * x * per).sum()) / total
+<TREES>/head/custom_components/heatpump_optimizer/fabric_learning.py:383: RuntimeWarning: overflow encountered in multiply
+  ua = -float((lxy - lx * y * per).sum()) / total / spread
+<TREES>/head/custom_components/heatpump_optimizer/fabric_learning.py:383: RuntimeWarning: invalid value encountered in subtract
+  ua = -float((lxy - lx * y * per).sum()) / total / spread
+Learned r loss ratio 1.500 (30 samples) cannot be expressed against the newly configured r loss: resetting to the configuration
+Could not persist the fault record: disk full
+Traceback (most recent call last):
+  File "<TREES>/head/custom_components/heatpump_optimizer/store.py", line 299, in save_held
+    await save()
+  File "<TREES>/head/tests/features_surface.py", line 2298, in async_save
+    raise OSError("disk full")
+OSError: disk full
+heatpump_optimizer_fl_v2_fault_log: it was saved by a newer release than this one; no migration reads it, so its loader starts afresh
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+Learned house heat loss scale 1.300 (fitted against 0.1500 kW/°C, 2000 samples) cannot be expressed against the newly configured 0.0150 kW/°C: resetting to the configuration
+Learned lower floor loss ratio 2.500 (3000 samples) cannot be expressed against the newly configured lower floor loss: resetting to the configuration
+Learned house heat loss scale 1.200 (fitted against 0.2550 kW/°C, 3000 samples) cannot be expressed against the newly configured 0.0850 kW/°C: resetting to the configuration
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T06:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T06:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T06:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T06:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T06:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T06:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T06:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T06:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T06:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T06:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T06:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T06:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T06:30:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T06:45:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T07:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T07:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T07:30:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T07:45:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T08:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T08:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T08:30:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T08:45:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T09:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T09:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T09:30:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T09:45:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T10:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T10:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T10:30:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T10:45:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T11:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T11:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T11:30:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T11:45:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T12:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T12:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T12:30:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T12:45:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T13:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T13:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T13:30:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T13:45:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T14:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T14:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T14:30:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T14:45:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T15:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T15:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T15:30:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T15:45:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T16:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T16:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T16:30:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T16:45:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T17:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T17:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T17:30:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T17:45:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T18:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T18:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T18:30:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T18:45:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T19:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T19:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T19:30:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T19:45:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T20:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T20:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T20:30:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T20:45:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T21:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T21:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T21:30:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T21:45:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T22:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T22:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T22:30:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T22:45:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T23:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T23:30:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T23:45:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T00:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T00:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T00:30:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T00:45:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T01:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T01:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T01:30:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T01:45:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T02:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T02:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T02:30:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T02:45:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T03:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T03:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T03:30:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T03:45:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T04:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T04:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T04:30:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T04:45:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T05:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T05:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T05:30:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T06:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T06:30:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T06:45:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T07:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T07:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T07:30:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T07:45:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T08:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T08:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T08:30:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T08:45:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T09:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T09:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T09:30:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T09:45:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T10:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T10:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T10:30:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T10:45:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T11:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T11:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T11:30:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T11:45:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T12:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T12:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T12:30:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T12:45:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T13:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T13:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T13:30:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T13:45:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T14:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T14:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T14:30:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T14:45:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T15:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T15:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T15:30:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T15:45:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T16:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T16:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T16:30:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T16:45:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T17:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T17:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T17:30:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T17:45:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T18:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T18:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T18:30:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T18:45:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T19:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T19:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T19:30:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T19:45:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T20:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T20:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T20:30:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T20:45:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T21:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T21:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T21:30:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T21:45:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T22:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T22:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T22:30:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T22:45:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T23:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T23:30:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T23:45:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T00:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T00:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T00:30:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T00:45:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T01:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T01:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T01:30:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T01:45:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T02:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T02:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T02:30:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T02:45:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T03:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T03:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T03:30:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T03:45:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T04:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T04:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T04:30:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T04:45:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T05:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T05:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T05:30:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+No snapshot qualifies for restore (healthy inputs and in-band accuracy at capture time are required)
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+Factory reset (learners) applied; restore_learned_snapshot undoes it
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+No snapshot qualifies for restore (healthy inputs and in-band accuracy at capture time are required)
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+Factory reset (learners) applied; restore_learned_snapshot undoes it
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+No snapshot qualifies for restore (healthy inputs and in-band accuracy at capture time are required)
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+Factory reset (learners) applied; restore_learned_snapshot undoes it
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+No snapshot qualifies for restore (healthy inputs and in-band accuracy at capture time are required)
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+Factory reset (learners) applied; restore_learned_snapshot undoes it
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+No snapshot qualifies for restore (healthy inputs and in-band accuracy at capture time are required)
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+Factory reset (learners) applied; restore_learned_snapshot undoes it
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+No snapshot qualifies for restore (healthy inputs and in-band accuracy at capture time are required)
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+Factory reset (learners) applied; restore_learned_snapshot undoes it
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+No snapshot qualifies for restore (healthy inputs and in-band accuracy at capture time are required)
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+Factory reset (learners) applied; restore_learned_snapshot undoes it
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+No snapshot qualifies for restore (healthy inputs and in-band accuracy at capture time are required)
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+Factory reset (learners) applied; restore_learned_snapshot undoes it
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+No snapshot qualifies for restore (healthy inputs and in-band accuracy at capture time are required)
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+Factory reset (learners) applied; restore_learned_snapshot undoes it
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+No snapshot qualifies for restore (healthy inputs and in-band accuracy at capture time are required)
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+Factory reset (learners) applied; restore_learned_snapshot undoes it
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+No snapshot qualifies for restore (healthy inputs and in-band accuracy at capture time are required)
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+Factory reset (learners) applied; restore_learned_snapshot undoes it
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+No snapshot qualifies for restore (healthy inputs and in-band accuracy at capture time are required)
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+Factory reset (learners) applied; restore_learned_snapshot undoes it
+No electricity price data available; skipping optimization until prices can be fetched
+No electricity price data available; skipping optimization until prices can be fetched
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-10T13:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T12:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-10T13:55:00+00:00 is ahead of the clock; bounded to 2026-01-10T12:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-10T14:15:00+00:00 is ahead of the clock; bounded to 2026-01-10T12:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-10T14:45:00+00:00 is ahead of the clock; bounded to 2026-01-10T12:00:00+00:00
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+The last run ended without switching the heat pump's power switch back on; the first plan decides on it now
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+No electricity price data available; skipping optimization until prices can be fetched
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather entity configured. Plans continue on the last forecast, marked stale.
+heatpump_optimizer_sk_slab_state: stored instant 2026-12-10T13:00:00+00:00 is ahead of the clock; bounded to 2026-12-10T12:00:00+00:00
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+main feed
+Compressor efficiency has drifted 50% below its own baseline (~? SEK/month at current usage)
+Compressor efficiency has drifted 50% below its own baseline (~? SEK/month at current usage)
+Compressor efficiency has drifted 50% below its own baseline (~372 SEK/month at current usage)
+Compressor efficiency has drifted 50% below its own baseline (~372 SEK/month at current usage)
+<TREES>/head/custom_components/heatpump_optimizer/pv.py:179: RuntimeWarning: invalid value encountered in multiply
+  paid = np.where(share > 0, imports - share * import_margin(imports, export_price), imports)
+Hot water: the anti-legionella cycle at 60 °C is above the 55 °C charge limit, so the tank is taken above that limit every 7 days
+Hot water: the anti-legionella cycle at 60 °C is above the 55 °C charge limit, so the tank is taken above that limit every 7 days
+Hot water: the anti-legionella cycle at 60 °C is above the 55 °C charge limit, so the tank is taken above that limit every 7 days
+Hot water: the anti-legionella cycle at 60 °C is above the 55 °C charge limit, so the tank is taken above that limit every 7 days
+Hot water: the anti-legionella cycle at 60 °C is above the 55 °C charge limit, so the tank is taken above that limit every 7 days
+Hot water: the anti-legionella cycle at 60 °C is above the 55 °C charge limit, so the tank is taken above that limit every 7 days
+Hot water: the anti-legionella cycle at 60 °C is above the 55 °C charge limit, so the tank is taken above that limit every 7 days
+Hot water: the anti-legionella cycle at 60 °C is above the 55 °C charge limit, so the tank is taken above that limit every 7 days
+Hot water: the anti-legionella cycle at 60 °C is above the 55 °C charge limit, so the tank is taken above that limit every 7 days
+Hot water: the anti-legionella cycle at 60 °C is above the 55 °C charge limit, so the tank is taken above that limit every 7 days
+Hot water: the anti-legionella cycle at 60 °C is above the 55 °C charge limit, so the tank is taken above that limit every 7 days
+Hot water: the anti-legionella cycle at 60 °C is above the 55 °C charge limit, so the tank is taken above that limit every 7 days
+Hot water: the anti-legionella cycle at 60 °C is above the 55 °C charge limit, so the tank is taken above that limit every 7 days
+Hot water: the anti-legionella cycle at 60 °C is above the 55 °C charge limit, so the tank is taken above that limit every 7 days
+Hot water: the anti-legionella cycle at 60 °C is above the 55 °C charge limit, so the tank is taken above that limit every 7 days
+Hot water: the anti-legionella cycle at 60 °C is above the 55 °C charge limit, so the tank is taken above that limit every 7 days
+Hot water: the anti-legionella cycle at 60 °C is above the 55 °C charge limit, so the tank is taken above that limit every 7 days
+Hot water: the anti-legionella cycle at 60 °C is above the 55 °C charge limit, so the tank is taken above that limit every 7 days
+Hot water: the anti-legionella cycle at 60 °C is above the 55 °C charge limit, so the tank is taken above that limit every 7 days
+Hot water: the anti-legionella cycle at 60 °C is above the 55 °C charge limit, so the tank is taken above that limit every 7 days
+Hot water: the anti-legionella cycle at 60 °C is above the 55 °C charge limit, so the tank is taken above that limit every 7 days
+Hot water: the anti-legionella cycle at 60 °C is above the 55 °C charge limit, so the tank is taken above that limit every 7 days
+Hot water: the anti-legionella cycle at 60 °C is above the 55 °C charge limit, so the tank is taken above that limit every 7 days
+No snapshot qualifies for restore (healthy inputs and in-band accuracy at capture time are required)
+Compressor frequency control stood down: number.freq reports 90.0 Hz against a commanded 45.0 Hz for 3 ticks
+future_stamp:indoor:sensor.room1
+future_stamp:indoor:sensor.room10
+pump_mode_write:sensor.both
+future_stamp:room:sensor.nested
+ecl110_set_topic:a/set
+process_worker_timeout:lcA
+process_worker_timeout:lcB
+off_loop_timeout:rank
+future_stamp:indoor:sensor.room1
+future_stamp:indoor:sensor.room10
+pump_mode_write:sensor.both
+future_stamp:room:sensor.nested
+ecl110_set_topic:a/set
+process_worker_timeout:lcA
+process_worker_timeout:lcB
+off_loop_timeout:rank
+future_stamp:indoor:sensor.room1
+future_stamp:indoor:sensor.room10
+pump_mode_write:sensor.both
+future_stamp:room:sensor.nested
+ecl110_set_topic:a/set
+process_worker_timeout:lcA
+process_worker_timeout:lcB
+off_loop_timeout:rank
+future_stamp:indoor:sensor.room1
+future_stamp:indoor:sensor.room10
+pump_mode_write:sensor.both
+future_stamp:room:sensor.nested
+ecl110_set_topic:a/set
+process_worker_timeout:lcA
+process_worker_timeout:lcB
+off_loop_timeout:rank
+lc: cause 0 (first occurrence; repeats log at DEBUG)
+lc: cause 1 (first occurrence; repeats log at DEBUG)
+lc: cause 2 (first occurrence; repeats log at DEBUG)
+lc: cause 3 (first occurrence; repeats log at DEBUG)
+lc: cause 4 (first occurrence; repeats log at DEBUG)
+lc: cause 5 (first occurrence; repeats log at DEBUG)
+lc: cause 6 (first occurrence; repeats log at DEBUG)
+lc: cause 7 (first occurrence; repeats log at DEBUG)
+lc: cause 8 (first occurrence; repeats log at DEBUG)
+lc: cause 9 (first occurrence; repeats log at DEBUG)
+lc: cause 10 (first occurrence; repeats log at DEBUG)
+lc: cause 11 (first occurrence; repeats log at DEBUG)
+lc: cause 12 (first occurrence; repeats log at DEBUG)
+lc: cause 13 (first occurrence; repeats log at DEBUG)
+lc: cause 14 (first occurrence; repeats log at DEBUG)
+lc: cause 15 (first occurrence; repeats log at DEBUG)
+lc: cause 16 (first occurrence; repeats log at DEBUG)
+lc: cause 17 (first occurrence; repeats log at DEBUG)
+lc: cause 18 (first occurrence; repeats log at DEBUG)
+lc: cause 19 (first occurrence; repeats log at DEBUG)
+lc: cause 20 (first occurrence; repeats log at DEBUG)
+lc: cause 21 (first occurrence; repeats log at DEBUG)
+lc: cause 22 (first occurrence; repeats log at DEBUG)
+lc: cause 23 (first occurrence; repeats log at DEBUG)
+lc: cause 24 (first occurrence; repeats log at DEBUG)
+lc: cause 25 (first occurrence; repeats log at DEBUG)
+lc: cause 26 (first occurrence; repeats log at DEBUG)
+lc: cause 27 (first occurrence; repeats log at DEBUG)
+lc: cause 28 (first occurrence; repeats log at DEBUG)
+lc: cause 29 (first occurrence; repeats log at DEBUG)
+lc: cause 30 (first occurrence; repeats log at DEBUG)
+lc: cause 31 (first occurrence; repeats log at DEBUG)
+lc: cause 32 (first occurrence; repeats log at DEBUG)
+lc: cause 33 (first occurrence; repeats log at DEBUG)
+lc: cause 34 (first occurrence; repeats log at DEBUG)
+lc: cause 35 (first occurrence; repeats log at DEBUG)
+lc: cause 36 (first occurrence; repeats log at DEBUG)
+lc: cause 37 (first occurrence; repeats log at DEBUG)
+lc: cause 38 (first occurrence; repeats log at DEBUG)
+lc: cause 39 (first occurrence; repeats log at DEBUG)
+lc: cause 40 (first occurrence; repeats log at DEBUG)
+lc: cause 41 (first occurrence; repeats log at DEBUG)
+lc: cause 42 (first occurrence; repeats log at DEBUG)
+lc: cause 43 (first occurrence; repeats log at DEBUG)
+lc: cause 44 (first occurrence; repeats log at DEBUG)
+lc: cause 45 (first occurrence; repeats log at DEBUG)
+lc: cause 46 (first occurrence; repeats log at DEBUG)
+lc: cause 47 (first occurrence; repeats log at DEBUG)
+lc: cause 48 (first occurrence; repeats log at DEBUG)
+lc: cause 49 (first occurrence; repeats log at DEBUG)
+lc: cause 50 (first occurrence; repeats log at DEBUG)
+lc: cause 51 (first occurrence; repeats log at DEBUG)
+lc: cause 52 (first occurrence; repeats log at DEBUG)
+lc: cause 53 (first occurrence; repeats log at DEBUG)
+lc: cause 54 (first occurrence; repeats log at DEBUG)
+lc: cause 55 (first occurrence; repeats log at DEBUG)
+lc: cause 56 (first occurrence; repeats log at DEBUG)
+lc: cause 57 (first occurrence; repeats log at DEBUG)
+lc: cause 58 (first occurrence; repeats log at DEBUG)
+lc: cause 59 (first occurrence; repeats log at DEBUG)
+lc: cause 60 (first occurrence; repeats log at DEBUG)
+lc: cause 61 (first occurrence; repeats log at DEBUG)
+lc: cause 62 (first occurrence; repeats log at DEBUG)
+lc: cause 63 (first occurrence; repeats log at DEBUG)
+lc: cause 64 (first occurrence; repeats log at DEBUG)
+lc: cause 65 (first occurrence; repeats log at DEBUG)
+lc: cause 66 (first occurrence; repeats log at DEBUG)
+lc: cause 67 (first occurrence; repeats log at DEBUG)
+lc: cause 68 (first occurrence; repeats log at DEBUG)
+lc: cause 69 (first occurrence; repeats log at DEBUG)
+lc: cause 70 (first occurrence; repeats log at DEBUG)
+lc: cause 71 (first occurrence; repeats log at DEBUG)
+lc: cause 72 (first occurrence; repeats log at DEBUG)
+lc: cause 73 (first occurrence; repeats log at DEBUG)
+lc: cause 74 (first occurrence; repeats log at DEBUG)
+lc: cause 75 (first occurrence; repeats log at DEBUG)
+lc: cause 76 (first occurrence; repeats log at DEBUG)
+lc: cause 77 (first occurrence; repeats log at DEBUG)
+lc: cause 78 (first occurrence; repeats log at DEBUG)
+lc: cause 79 (first occurrence; repeats log at DEBUG)
+lc: cause 80 (first occurrence; repeats log at DEBUG)
+lc: cause 81 (first occurrence; repeats log at DEBUG)
+lc: cause 82 (first occurrence; repeats log at DEBUG)
+lc: cause 83 (first occurrence; repeats log at DEBUG)
+lc: cause 84 (first occurrence; repeats log at DEBUG)
+lc: cause 85 (first occurrence; repeats log at DEBUG)
+lc: cause 86 (first occurrence; repeats log at DEBUG)
+lc: cause 87 (first occurrence; repeats log at DEBUG)
+lc: cause 88 (first occurrence; repeats log at DEBUG)
+lc: cause 89 (first occurrence; repeats log at DEBUG)
+lc: cause 90 (first occurrence; repeats log at DEBUG)
+lc: cause 91 (first occurrence; repeats log at DEBUG)
+lc: cause 92 (first occurrence; repeats log at DEBUG)
+lc: cause 93 (first occurrence; repeats log at DEBUG)
+lc: cause 94 (first occurrence; repeats log at DEBUG)
+lc: cause 95 (first occurrence; repeats log at DEBUG)
+lc: cause 96 (first occurrence; repeats log at DEBUG)
+lc: cause 97 (first occurrence; repeats log at DEBUG)
+lc: cause 98 (first occurrence; repeats log at DEBUG)
+lc: cause 99 (first occurrence; repeats log at DEBUG)
+lc: cause 100 (first occurrence; repeats log at DEBUG)
+lc: cause 101 (first occurrence; repeats log at DEBUG)
+lc: cause 102 (first occurrence; repeats log at DEBUG)
+lc: cause 103 (first occurrence; repeats log at DEBUG)
+lc: cause 104 (first occurrence; repeats log at DEBUG)
+lc: cause 105 (first occurrence; repeats log at DEBUG)
+lc: cause 106 (first occurrence; repeats log at DEBUG)
+lc: cause 107 (first occurrence; repeats log at DEBUG)
+lc: cause 108 (first occurrence; repeats log at DEBUG)
+lc: cause 109 (first occurrence; repeats log at DEBUG)
+lc: cause 110 (first occurrence; repeats log at DEBUG)
+lc: cause 111 (first occurrence; repeats log at DEBUG)
+lc: cause 112 (first occurrence; repeats log at DEBUG)
+lc: cause 113 (first occurrence; repeats log at DEBUG)
+lc: cause 114 (first occurrence; repeats log at DEBUG)
+lc: cause 115 (first occurrence; repeats log at DEBUG)
+lc: cause 116 (first occurrence; repeats log at DEBUG)
+lc: cause 117 (first occurrence; repeats log at DEBUG)
+lc: cause 118 (first occurrence; repeats log at DEBUG)
+lc: cause 119 (first occurrence; repeats log at DEBUG)
+lc: cause 120 (first occurrence; repeats log at DEBUG)
+lc: cause 121 (first occurrence; repeats log at DEBUG)
+lc: cause 122 (first occurrence; repeats log at DEBUG)
+lc: cause 123 (first occurrence; repeats log at DEBUG)
+lc: cause 124 (first occurrence; repeats log at DEBUG)
+lc: cause 125 (first occurrence; repeats log at DEBUG)
+lc: cause 126 (first occurrence; repeats log at DEBUG)
+lc: cause 127 (first occurrence; repeats log at DEBUG)
+lc: cause 128 (first occurrence; repeats log at DEBUG)
+lc: cause 129 (first occurrence; repeats log at DEBUG)
+lc: cause 130 (first occurrence; repeats log at DEBUG)
+lc: cause 131 (first occurrence; repeats log at DEBUG)
+lc: cause 132 (first occurrence; repeats log at DEBUG)
+lc: cause 133 (first occurrence; repeats log at DEBUG)
+lc: cause 134 (first occurrence; repeats log at DEBUG)
+lc: cause 135 (first occurrence; repeats log at DEBUG)
+lc: cause 136 (first occurrence; repeats log at DEBUG)
+lc: cause 137 (first occurrence; repeats log at DEBUG)
+lc: cause 138 (first occurrence; repeats log at DEBUG)
+lc: cause 139 (first occurrence; repeats log at DEBUG)
+lc: cause 140 (first occurrence; repeats log at DEBUG)
+lc: cause 141 (first occurrence; repeats log at DEBUG)
+lc: cause 142 (first occurrence; repeats log at DEBUG)
+lc: cause 143 (first occurrence; repeats log at DEBUG)
+lc: cause 144 (first occurrence; repeats log at DEBUG)
+lc: cause 145 (first occurrence; repeats log at DEBUG)
+lc: cause 146 (first occurrence; repeats log at DEBUG)
+lc: cause 147 (first occurrence; repeats log at DEBUG)
+lc: cause 148 (first occurrence; repeats log at DEBUG)
+lc: cause 149 (first occurrence; repeats log at DEBUG)
+lc: cause 150 (first occurrence; repeats log at DEBUG)
+lc: cause 151 (first occurrence; repeats log at DEBUG)
+lc: cause 152 (first occurrence; repeats log at DEBUG)
+lc: cause 153 (first occurrence; repeats log at DEBUG)
+lc: cause 154 (first occurrence; repeats log at DEBUG)
+lc: cause 155 (first occurrence; repeats log at DEBUG)
+lc: cause 156 (first occurrence; repeats log at DEBUG)
+lc: cause 157 (first occurrence; repeats log at DEBUG)
+lc: cause 158 (first occurrence; repeats log at DEBUG)
+lc: cause 159 (first occurrence; repeats log at DEBUG)
+lc: cause 160 (first occurrence; repeats log at DEBUG)
+lc: cause 161 (first occurrence; repeats log at DEBUG)
+lc: cause 162 (first occurrence; repeats log at DEBUG)
+lc: cause 163 (first occurrence; repeats log at DEBUG)
+lc: cause 164 (first occurrence; repeats log at DEBUG)
+lc: cause 165 (first occurrence; repeats log at DEBUG)
+lc: cause 166 (first occurrence; repeats log at DEBUG)
+lc: cause 167 (first occurrence; repeats log at DEBUG)
+lc: cause 168 (first occurrence; repeats log at DEBUG)
+lc: cause 169 (first occurrence; repeats log at DEBUG)
+lc: cause 170 (first occurrence; repeats log at DEBUG)
+lc: cause 171 (first occurrence; repeats log at DEBUG)
+lc: cause 172 (first occurrence; repeats log at DEBUG)
+lc: cause 173 (first occurrence; repeats log at DEBUG)
+lc: cause 174 (first occurrence; repeats log at DEBUG)
+lc: cause 175 (first occurrence; repeats log at DEBUG)
+lc: cause 176 (first occurrence; repeats log at DEBUG)
+lc: cause 177 (first occurrence; repeats log at DEBUG)
+lc: cause 178 (first occurrence; repeats log at DEBUG)
+lc: cause 179 (first occurrence; repeats log at DEBUG)
+lc: cause 180 (first occurrence; repeats log at DEBUG)
+lc: cause 181 (first occurrence; repeats log at DEBUG)
+lc: cause 182 (first occurrence; repeats log at DEBUG)
+lc: cause 183 (first occurrence; repeats log at DEBUG)
+lc: cause 184 (first occurrence; repeats log at DEBUG)
+lc: cause 185 (first occurrence; repeats log at DEBUG)
+lc: cause 186 (first occurrence; repeats log at DEBUG)
+lc: cause 187 (first occurrence; repeats log at DEBUG)
+lc: cause 188 (first occurrence; repeats log at DEBUG)
+lc: cause 189 (first occurrence; repeats log at DEBUG)
+lc: cause 190 (first occurrence; repeats log at DEBUG)
+lc: cause 191 (first occurrence; repeats log at DEBUG)
+lc: cause 192 (first occurrence; repeats log at DEBUG)
+lc: cause 193 (first occurrence; repeats log at DEBUG)
+lc: cause 194 (first occurrence; repeats log at DEBUG)
+lc: cause 195 (first occurrence; repeats log at DEBUG)
+lc: cause 196 (first occurrence; repeats log at DEBUG)
+lc: cause 197 (first occurrence; repeats log at DEBUG)
+lc: cause 198 (first occurrence; repeats log at DEBUG)
+lc: cause 199 (first occurrence; repeats log at DEBUG)
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-04T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-04T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-04T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-04T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-03T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-02T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-03T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-03T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-04T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-03T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-03T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-05T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-04T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-04T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-01T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-01T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-01T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-01T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-01T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-01T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-01T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-01T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-01T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-03T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-05T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-05T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-02T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-02T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-01T11:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-01T11:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-01T11:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-01T11:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-01T11:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-01T11:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-01T11:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-01T11:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-01T11:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-01T11:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-01T11:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-01T11:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-01T11:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00

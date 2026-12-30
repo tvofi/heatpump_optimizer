@@ -1,0 +1,39 @@
+{"run": "head/Haswell", "kern": ["libscipy_openblas:Haswell:4"], "house": "cold 2.2 kW", "draw": 0, "p0": 2.1796924940049562, "J": 155.44735327249816, "off_on": 2.42235067703254}
+{"run": "head/Haswell", "kern": ["libscipy_openblas:Haswell:4"], "house": "too small a pump", "draw": 0, "p0": 1.0, "J": 23870.796332609414, "off_on": 323.72311024422015}
+{"run": "head/Haswell", "kern": ["libscipy_openblas:Haswell:4"], "house": "cheap hour", "draw": 0, "p0": 5.0, "J": 41.262849960450694, "off_on": 1.872623754300058}
+{"run": "head/Haswell", "kern": ["libscipy_openblas:Haswell:4"], "house": "cold 2.2 kW", "draw": 1, "p0": 2.176857858226513, "J": 155.349739602734, "off_on": 1.8514170716354101}
+{"run": "head/Haswell", "kern": ["libscipy_openblas:Haswell:4"], "house": "too small a pump", "draw": 1, "p0": 1.0, "J": 23815.841578598993, "off_on": 323.13917675220364}
+{"run": "head/Haswell", "kern": ["libscipy_openblas:Haswell:4"], "house": "cheap hour", "draw": 1, "p0": 5.0, "J": 41.21456622409099, "off_on": 1.872880095858946}
+{"run": "head/Haswell", "kern": ["libscipy_openblas:Haswell:4"], "house": "cold 2.2 kW", "draw": 2, "p0": 2.180902259194021, "J": 155.48905374633725, "off_on": 2.686099846712324}
+{"run": "head/Haswell", "kern": ["libscipy_openblas:Haswell:4"], "house": "too small a pump", "draw": 2, "p0": 1.0, "J": 23894.31732941856, "off_on": 323.9806012645022}
+{"run": "head/Haswell", "kern": ["libscipy_openblas:Haswell:4"], "house": "cheap hour", "draw": 2, "p0": 5.0, "J": 41.282900040192985, "off_on": 1.8740170962227083}
+{"run": "head/Haswell", "kern": ["libscipy_openblas:Haswell:4"], "house": "cold 2.2 kW", "draw": 3, "p0": 2.1819760302013336, "J": 155.52576348986264, "off_on": 2.926025132784332}
+{"run": "head/Haswell", "kern": ["libscipy_openblas:Haswell:4"], "house": "too small a pump", "draw": 3, "p0": 1.0, "J": 23915.021121640184, "off_on": 324.20719372237727}
+{"run": "head/Haswell", "kern": ["libscipy_openblas:Haswell:4"], "house": "cheap hour", "draw": 3, "p0": 5.0, "J": 41.30111271975304, "off_on": 1.87309860429869}
+{"run": "head/Haswell", "kern": ["libscipy_openblas:Haswell:4"], "house": "cold 2.2 kW", "draw": 4, "p0": 2.180179239281447, "J": 155.46458947779456, "off_on": 2.528530575787215}
+{"run": "head/Haswell", "kern": ["libscipy_openblas:Haswell:4"], "house": "too small a pump", "draw": 4, "p0": 1.0, "J": 23880.520961629016, "off_on": 323.82957764661114}
+{"run": "head/Haswell", "kern": ["libscipy_openblas:Haswell:4"], "house": "cheap hour", "draw": 4, "p0": 5.0, "J": 41.27102359246456, "off_on": 1.873001406089756}
+{"run": "head/Haswell", "kern": ["libscipy_openblas:Haswell:4"], "house": "cold 2.2 kW", "draw": 5, "p0": 2.182922827120872, "J": 155.55828374433773, "off_on": 3.1537677601043015}
+{"run": "head/Haswell", "kern": ["libscipy_openblas:Haswell:4"], "house": "too small a pump", "draw": 5, "p0": 1.0, "J": 23933.37016294369, "off_on": 324.40796950819276}
+{"run": "head/Haswell", "kern": ["libscipy_openblas:Haswell:4"], "house": "cheap hour", "draw": 5, "p0": 5.0, "J": 41.317161882745815, "off_on": 1.873204560943968}
+{"run": "head/Haswell", "kern": ["libscipy_openblas:Haswell:4"], "house": "cold 2.2 kW", "draw": 6, "p0": 2.1801082726339502, "J": 155.46214947612503, "off_on": 2.5136083570532435}
+{"run": "head/Haswell", "kern": ["libscipy_openblas:Haswell:4"], "house": "too small a pump", "draw": 6, "p0": 1.0, "J": 23879.15582118113, "off_on": 323.81463227138374}
+{"run": "head/Haswell", "kern": ["libscipy_openblas:Haswell:4"], "house": "cheap hour", "draw": 6, "p0": 5.0, "J": 41.26966341962233, "off_on": 1.8733933392113258}
+{"run": "head/Haswell", "kern": ["libscipy_openblas:Haswell:4"], "house": "cold 2.2 kW", "draw": 7, "p0": 2.1765735536824597, "J": 155.34008018425018, "off_on": 1.8005839985529235}
+{"run": "head/Haswell", "kern": ["libscipy_openblas:Haswell:4"], "house": "too small a pump", "draw": 7, "p0": 1.0, "J": 23810.39028432726, "off_on": 323.08304587313614}
+{"run": "head/Haswell", "kern": ["libscipy_openblas:Haswell:4"], "house": "cheap hour", "draw": 7, "p0": 5.0, "J": 41.20962086975155, "off_on": 1.8728701450897987}
+{"run": "head/Haswell", "kern": ["libscipy_openblas:Haswell:4"], "house": "cold 2.2 kW", "draw": 8, "p0": 2.182986836540242, "J": 155.56047651523656, "off_on": 3.1693390233126024}
+{"run": "head/Haswell", "kern": ["libscipy_openblas:Haswell:4"], "house": "too small a pump", "draw": 8, "p0": 1.0, "J": 23934.61398346073, "off_on": 324.421577852303}
+{"run": "head/Haswell", "kern": ["libscipy_openblas:Haswell:4"], "house": "cheap hour", "draw": 8, "p0": 5.0, "J": 41.31851158132481, "off_on": 1.8736505282089837}
+{"run": "head/Haswell", "kern": ["libscipy_openblas:Haswell:4"], "house": "cold 2.2 kW", "draw": 9, "p0": 2.179970093579468, "J": 155.45681390366755, "off_on": 2.4805844529599312}
+{"run": "head/Haswell", "kern": ["libscipy_openblas:Haswell:4"], "house": "too small a pump", "draw": 9, "p0": 1.0, "J": 23876.13431638084, "off_on": 323.78155361101017}
+{"run": "head/Haswell", "kern": ["libscipy_openblas:Haswell:4"], "house": "cheap hour", "draw": 9, "p0": 5.0, "J": 41.26705001866432, "off_on": 1.8732129931714923}
+{"run": "head/Haswell", "kern": ["libscipy_openblas:Haswell:4"], "house": "cold 2.2 kW", "draw": 10, "p0": 2.1766164365638887, "J": 155.34152828178685, "off_on": 1.8082260896273112}
+{"run": "head/Haswell", "kern": ["libscipy_openblas:Haswell:4"], "house": "too small a pump", "draw": 10, "p0": 1.0, "J": 23811.21024424032, "off_on": 323.0914895638234}
+{"run": "head/Haswell", "kern": ["libscipy_openblas:Haswell:4"], "house": "cheap hour", "draw": 10, "p0": 5.0, "J": 41.21031651450765, "off_on": 1.873093184396744}
+{"run": "head/Haswell", "kern": ["libscipy_openblas:Haswell:4"], "house": "cold 2.2 kW", "draw": 11, "p0": 2.1820171516596534, "J": 155.5271651607746, "off_on": 2.93529608881488}
+{"run": "head/Haswell", "kern": ["libscipy_openblas:Haswell:4"], "house": "too small a pump", "draw": 11, "p0": 1.0, "J": 23915.818674849954, "off_on": 324.21592136297477}
+{"run": "head/Haswell", "kern": ["libscipy_openblas:Haswell:4"], "house": "cheap hour", "draw": 11, "p0": 5.0, "J": 41.30172351698128, "off_on": 1.873351232097761}
+{"run": "head/Haswell", "kern": ["libscipy_openblas:Haswell:4"], "house": "cold 2.2 kW", "draw": 12, "p0": 2.1812256228209175, "J": 155.50010749460418, "off_on": 2.758077266303218}
+{"run": "head/Haswell", "kern": ["libscipy_openblas:Haswell:4"], "house": "too small a pump", "draw": 12, "p0": 1.0, "J": 23900.54199588115, "off_on": 324.04873274822967}
+{"run": "head/Haswell", "kern": ["libscipy_openblas:Haswell:4"], "house": "cheap hour", "draw": 12, "p0": 5.0, "J": 41.28878159954232, "off_on": 1.8727333691709873}
