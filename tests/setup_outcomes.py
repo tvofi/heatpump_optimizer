@@ -3045,7 +3045,8 @@ def run_self_test(*, allow_known_d2_red: bool = False) -> int:
     arm("fallback axis cover works with missing artifact", len(select_fallback_axis_cover([{"layout": "a"}, {"layout": "b"}, {"layout": "a"}])) == 2)
     with tempfile.TemporaryDirectory() as td:
         td_p = Path(td)
-        subprocess.run(["git", "init", "-q"], cwd=td_p, check=True)
+        from throwaway_git import throwaway_git_init
+        throwaway_git_init(td_p, "-q")
         subprocess.run(["git", "config", "user.email", "test@example.com"], cwd=td_p, check=True)
         subprocess.run(["git", "config", "user.name", "Test"], cwd=td_p, check=True)
         (td_p / "tests").mkdir()
