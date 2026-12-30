@@ -170,6 +170,8 @@ from homeassistant.util import dt as dt_util
 
 from . import arbiter_record, boost, dhw_start, draw_range, duty_ledger, duty_switch, fault_hold, flow_anchor, flow_limit, issues, manual_plan, off_restore, pump_mode, pump_signals, quiet_windows
 from .const import (
+    CONF_BUFFER_TANK_TEMP_ENTITY,
+    CONF_DHW_TEMP_ENTITY,
     CONF_HEAT_PUMP_BACKUP_HEATER_ENTITY,
     CONF_HEAT_PUMP_DEFROST_ENTITY,
     CONF_HEAT_PUMP_DHW_BOOSTER_ENTITY,
@@ -205,6 +207,7 @@ from .entry_tasks import EntryTasks
 from .freq_control import defrost_interval
 from .modbus_prefill import night_mode_write_ids, package_prefix
 from .const import finite_float
+from .tank_memory import store_probes
 from .pump_slots import (
     SETPOINT_TOLERANCE as SETPOINT_TOLERANCE, differs as _differs, entities as _entities, observed,
     service as _service, slot_entity as _slot_entity,
@@ -1830,8 +1833,11 @@ def _effective(rec: Any, held: Any, inp: ArbiterInputs, now: datetime) -> Arbite
     step = inp.plan.timestamps[i] if i is not None and i < len(dhw) and dhw[i] > 0.0 else None
     top = _dhw_target(inp) if step else _observed(inp, "dhw_setpoint") or _dhw_target(inp)  # asked for none, the pump keeps its own
     hold_at = (plan_step_start(now) if i is None else inp.plan.timestamps[i]) if override else None
-    duty_switch.note_charge(rec, _reader(inp.hass, inp.config), _entities(inp.config),
-                            inp.params.one_store and inp.params.combi_read_lower_probe,
+    probes = store_probes(
+        inp.params.one_store, inp.config.get(CONF_DHW_TEMP_ENTITY), inp.config.get(CONF_BUFFER_TANK_TEMP_ENTITY),
+        read_lower=inp.params.combi_read_lower_probe,
+    )
+    duty_switch.note_charge(rec, _reader(inp.hass, inp.config), _entities(inp.config), "buffer" in probes.dhw,
                             supply_on(inp) is False, _dhw_start_below_c(inp, top), top, step, hold_at=hold_at)
     if i is None or override or rec.run_open is not False:
         return inp

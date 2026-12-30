@@ -1938,12 +1938,90 @@ def _r12_no_lower_leak(two_zone, dhw_ok, read_lower):
 _r12_table(
     "R12: tank_in_tank (read_lower=False) with no plan never records or leaks the lower probe; null control: read_lower=True still reads it",
     _r12_no_lower_leak,
-    ((False, True, False), (False, (50.0, "read"), (20.0, "assumed"), (50.0, "read"), (20.0, "assumed"), (20.0, "assumed"))),
+    ((False, True, False), (False, (50.0, "read"), (50.0, "kept"), (50.0, "read"), (50.0, "kept"), (50.0, "kept"))),
     ((False, False, False), (False, (45.0, "assumed"), (20.0, "assumed"), (45.0, "assumed"), (20.0, "assumed"), (20.0, "assumed"))),
-    ((True, True, False), (False, (50.0, "read"), (20.0, "assumed"), (50.0, "read"), (20.0, "assumed"), (20.0, "assumed"))),
+    ((True, True, False), (False, (50.0, "read"), (50.0, "kept"), (50.0, "read"), (50.0, "kept"), (50.0, "kept"))),
     ((True, False, False), (False, (45.0, "assumed"), (20.0, "assumed"), (45.0, "assumed"), (20.0, "assumed"), (20.0, "assumed"))),
     ((False, True, True), (True, (50.0, "read"), (31.0, "read"), (50.0, "read"), (31.0, "read"), (31.0, "kept"))),
     ((False, False, True), (True, (31.0, "kept"), (31.0, "read"), (31.0, "kept"), (31.0, "read"), (31.0, "kept"))),
+)
+
+
+def _r12_probe_matrix(kind, probes):
+    """Cycle A (live readings, no plan) and restart B (2 h later, unavailable, no plan) for one store kind and probe shape."""
+    one_store, read_lower, charge_below = {
+        "uniform": (True, False, 0.7),
+        "tank_in_tank": (True, False, 0.0),
+        "layered": (True, True, 0.0),
+        "separate": (False, True, 0.0),
+    }[kind]
+    dhw_id = "sensor.dhw" if probes in ("dhw_only", "both") else None
+    buf_id = "sensor.buffer" if probes in ("buffer_only", "both") else None
+    made = ThermalParameters(
+        dhw_enabled=True, one_store=one_store, combi_read_lower_probe=read_lower,
+        dhw_charge_below=charge_below, buffer_tank_volume=300.0, mixing_valve_mode="manual",
+    )
+    cfg = SimpleNamespace(dhw_temp_entity=dhw_id, buffer_tank_temp_entity=buf_id)
+    top, low = 50.0, 50.0 if probes == "buffer_only" else 40.0
+    dhw_a = SimpleNamespace(key="dhw", entity_id=dhw_id, ok=dhw_id is not None, value=top if dhw_id else None)
+    buf_a = SimpleNamespace(key="buffer", entity_id=buf_id, ok=buf_id is not None, value=low if buf_id else None)
+    mem_a = _r12_mem.TankMemory(FakeHass(), f"r12_pm_a_{kind}_{probes}")
+    fb_a = _asyncio.run(mem_a.async_fallback(cfg, made, dhw_a, buf_a))
+    lv_a = _r12_mem.tank_levels(made.one_store, dhw_a, buf_a, None, _R12_T0, fb_a, read_lower=read_lower)
+    mem_b = _r12_mem.TankMemory(FakeHass(), f"r12_pm_b_{kind}_{probes}")
+    mem_b.records = dict(mem_a.records)
+    later = _r12_h(2)
+    dhw_b = SimpleNamespace(key="dhw", entity_id=dhw_id, ok=False, value=None)
+    buf_b = SimpleNamespace(key="buffer", entity_id=buf_id, ok=False, value=None)
+    fb_b = mem_b.stand_in(made, cfg, later)
+    lv_b = _r12_mem.tank_levels(made.one_store, dhw_b, buf_b, None, later, fb_b, read_lower=read_lower)
+    def _tag(val, src):
+        if src == "assumed":
+            return src
+        return f"{src}:{round(val)}"
+    return (_tag(lv_a.dhw, lv_a.dhw_source), _tag(lv_a.buffer, lv_a.buffer_source),
+            _tag(lv_b.dhw, lv_b.dhw_source), _tag(lv_b.buffer, lv_b.buffer_source),
+            "buffer" in mem_a.read)
+
+
+_r12_table(
+    "R12: store_probes aligns tank_levels, async_fallback and stand_in across combi kinds and probe shapes; layered and separate null controls",
+    _r12_probe_matrix,
+    (("uniform", "dhw_only"), ("read:50", "kept:50", "kept:49", "kept:50", False)),
+    (("uniform", "buffer_only"), ("read:50", "kept:50", "kept:49", "kept:50", True)),
+    (("uniform", "both"), ("read:50", "kept:50", "kept:49", "kept:50", False)),
+    (("tank_in_tank", "dhw_only"), ("read:50", "kept:50", "kept:49", "kept:50", False)),
+    (("tank_in_tank", "buffer_only"), ("read:50", "kept:50", "kept:49", "kept:50", True)),
+    (("tank_in_tank", "both"), ("read:50", "kept:50", "kept:49", "kept:50", False)),
+    (("layered", "dhw_only"), ("read:50", "assumed", "kept:49", "assumed", False)),
+    (("layered", "buffer_only"), ("read:50", "kept:50", "kept:49", "kept:50", True)),
+    (("layered", "both"), ("read:50", "read:40", "kept:49", "kept:40", True)),
+    (("separate", "dhw_only"), ("read:50", "assumed", "kept:49", "assumed", False)),
+    (("separate", "buffer_only"), ("assumed", "read:50", "assumed", "kept:50", True)),
+    (("separate", "both"), ("read:50", "read:40", "kept:49", "kept:40", True)),
+)
+
+
+def _r12_store_probes(one_store, read_lower, dhw_id, buf_id):
+    got = _r12_mem.store_probes(one_store, dhw_id, buf_id, read_lower=read_lower)
+    return (got.direct_dhw, got.read_lower, got.record, got.dhw, got.buffer)
+
+
+_r12_table(
+    "R12: store_probes returns direct_dhw, read_lower, record and fallback order for all 5 probe shapes",
+    _r12_store_probes,
+    ((False, True, "sensor.top", "sensor.low"), ("dhw", True, ("dhw", "buffer"), ("dhw",), ("buffer",))),
+    ((False, True, None, "sensor.low"), ("dhw", True, ("dhw", "buffer"), ("dhw",), ("buffer",))),
+    ((True, True, "sensor.top", "sensor.low"), ("dhw", True, ("dhw", "buffer"), ("dhw", "buffer"), ("buffer",))),
+    ((True, True, "sensor.top", None), ("dhw", False, ("dhw",), ("dhw",), ("buffer",))),
+    ((True, True, None, "sensor.low"), ("buffer", False, ("buffer",), ("buffer",), ("buffer",))),
+    ((True, True, "sensor.mid", "sensor.mid"), ("dhw", False, ("dhw",), ("dhw",), ("buffer",))),
+    ((True, True, None, None), ("dhw", False, (), (), ())),
+    ((True, False, "sensor.top", "sensor.low"), ("dhw", False, ("dhw",), ("dhw",), ("dhw",))),
+    ((True, False, "sensor.top", None), ("dhw", False, ("dhw",), ("dhw",), ("dhw",))),
+    ((True, False, None, "sensor.low"), ("buffer", False, ("buffer",), ("buffer",), ("buffer",))),
+    ((True, False, "sensor.mid", "sensor.mid"), ("dhw", False, ("dhw",), ("dhw",), ("dhw",))),
+    ((True, False, None, None), ("dhw", False, (), (), ())),
 )
 
 
