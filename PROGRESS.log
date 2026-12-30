@@ -1,3 +1,4 @@
 1798644353 INIT r12-ciproxy-late-bbd66bd9-entities
 1798644363 HB alive
 1798644528 CKPT setup: checked out bbd66bd9, whole.py fetched snapshot aed9ab893a90
+1798644546 CKPT plan.txt has 1 line: GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/entities.py; starting whole.py run detached snapshot 8d031623bc0b
