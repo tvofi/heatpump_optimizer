@@ -143,7 +143,7 @@ LIVING_EXEMPTIONS: dict = {
     "dev/programme/rosters/critical-path.json": "live critical-path config across rounds",
 }
 _PRIOR_ROSTER_RE = re.compile(r"^dev/programme/rosters/wave-r(\d+)-groups\.json$")
-_ROUND_TAG_RE = lambda n: re.compile(rf"(?<![0-9a-zA-Z])(?:round|r){n}(?![0-9a-zA-Z])", re.I)
+_ROUND_TAG_RE = lambda n: re.compile(rf"(?<![0-9a-zA-Z])(?:round|r)[-_]?{n}(?![0-9a-zA-Z])", re.I)
 
 
 def _is_living_exempt(path: str, n: int) -> bool:
@@ -169,17 +169,12 @@ def living_round_docs(c: "Ctx", n: int) -> list:
     for path in r.stdout.splitlines():
         if not path or _is_living_exempt(path, n):
             continue
-        if path.startswith(f"dev/programme/round{n}/"):
-            found.append(path)
-            continue
         m = _PRIOR_ROSTER_RE.match(path)
         if m and int(m.group(1)) < n:
             found.append(path)
             continue
-        if path.startswith(("dev/programme/carries/", "dev/programme/triage/",
-                            "dev/programme/plans/", "dev/programme/designs/")):
-            if tag_re.search(os.path.basename(path)):
-                found.append(path)
+        if tag_re.search(path):
+            found.append(path)
     return sorted(found)
 
 
@@ -816,11 +811,17 @@ def self_test() -> int:
         g("push", "-q", "origin", "main")
         g("fetch", "-q", "origin")
         before_r = remote_state()
-        # (a) triage/carry/finished-roster docs still in dev/programme/ refuse even with NO dev/programme/round10/ folder
+        # (a) triage/carry/finished-roster/whole-path/delimiter docs still in dev/programme/ refuse even with NO dev/programme/round10/ folder
         for stray in (
             "dev/programme/triage/r10-roundend.md",
             "dev/programme/carries/r10-carry.json",
             "dev/programme/rosters/wave-r9-groups.json",
+            "dev/programme/r10-plan.md",
+            "dev/programme/triage/round10/roundend.md",
+            "dev/programme/triage/round-10-roundend.md",
+            "dev/programme/triage/r_10_notes.md",
+            "dev/programme/rosters/r10-notes.json",
+            "dev/programme/proposals/r10-proposals.md",
         ):
             fp = seat / stray
             fp.parent.mkdir(parents=True, exist_ok=True)
@@ -844,10 +845,11 @@ def self_test() -> int:
         rc_u = run(bad_c, True, lines_u.append)
         check("unreadable main in living_round_docs fails closed (rc 2)",
               rc_u == 2 and any("REFUSED" in x and "ls-tree" in x for x in lines_u))
-        # (c) live-by-design files do not trigger the refusal (null control)
+        # (c) live-by-design files and non-round-tagged triage/carries do not trigger the refusal (null control)
         for live in ("dev/programme/HANDOVER.md", "dev/programme/RULINGS.md",
-                     "dev/programme/register/audit.md", "dev/programme/delivery/1.md",
-                     "dev/programme/rosters/critical-path.json"):
+                     "dev/programme/register/r10-audit.md", "dev/programme/delivery/r10.md",
+                     "dev/programme/rosters/critical-path.json",
+                     "dev/programme/triage/issue-5012.md", "dev/programme/carries/carry-1774.json"):
             fp = seat / live
             fp.parent.mkdir(parents=True, exist_ok=True)
             fp.write_text("live\n")

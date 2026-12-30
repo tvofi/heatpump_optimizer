@@ -304,5 +304,17 @@
     "file": "custom_components/heatpump_optimizer/runs.py",
     "old": "    return _TIE_BREAK * (not asked), _TIE_BREAK * asked\n",
     "new": "    return _TIE_BREAK * (not asked), 0.0 * asked\n"
+  },
+  {
+    "name": "COORD_ARGUMENT",
+    "file": "custom_components/heatpump_optimizer/duty_switch.py",
+    "old": "    return {\"state\": state, \"compressor_running\": running}\n",
+    "new": "    return {\"state\": state}\n"
+  },
+  {
+    "name": "WHATIF_ARGUMENT",
+    "file": "custom_components/heatpump_optimizer/duty_switch.py",
+    "old": "    return {\"state\": replace(state, dhw_charge_under_way=rec.solved_charge), \"compressor_running\": rec.solved_running}\n",
+    "new": "    return {\"state\": replace(state, dhw_charge_under_way=rec.solved_charge)}\n"
   }
 ]
