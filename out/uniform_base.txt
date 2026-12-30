@@ -1,0 +1,8 @@
+one node  share 0.7 start 46 out +0 24 h since 336 pump 5 kW | plan top 60.00 at step 4 of 48 low 60.00 | hw 14.6 max kW 4.99 space 35.1 | reached True
+one node  share 0.7 start 46 out +0 48 h since 336 pump 5 kW | plan top 60.00 at step 4 of 96 low 60.00 | hw 19.1 max kW 4.98 space 70.6 | reached True
+one node  share 0.7 start 50 out +7 24 h since 336 pump 5 kW | plan top 60.00 at step 1 of 48 low 60.00 | hw 7.8 max kW 4.94 space 23.5 | reached True
+one node  share 0.7 start 46 out -10 24 h since 336 pump 5 kW | plan top 60.00 at step 22 of 48 low 60.00 | hw 30.2 max kW 5.00 space 63.6 | reached True
+one node  share 0.3 start 46 out +0 24 h since 336 pump 5 kW | plan top 60.00 at step 4 of 48 low 60.00 | hw 14.6 max kW 4.99 space 35.1 | reached True
+one node  share 0.5 start 46 out +0 24 h since 336 pump 5 kW | plan top 60.00 at step 4 of 48 low 60.00 | hw 14.6 max kW 4.99 space 35.1 | reached True
+one node  share 0.7 start 46 out +0 24 h since 336 pump 9 kW | plan top 60.00 at step 2 of 48 low 60.00 | hw 13.2 max kW 9.00 space 38.1 | reached True
+one node  share 0.7 start 46 out +0 24 h since 20 pump 5 kW | plan top 51.18 at step 16 of 48 low 51.18 | hw 6.3 max kW 2.19 space 42.0 | reached False

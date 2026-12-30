@@ -1,0 +1,53 @@
+compared=82 identical=0 differing=82 errors=0
+errors: []
+status mismatch: []
+secs total base/head: 158 174
+id | space kW | dhw kW | room C | tank C | cost % | hw valve zones wood layout dhwL/bufL emitter | differing arrays
+9 | 0.548 | 0 | 0.0537 | 0 | +1.41 | on smart_write two 0 single_tank_valve 200/200 floor/floor | buffer_temp,displace,lower_temp,power,room_temp,slab_temp,upper_slab_temp,upper_temp
+h1_dhw200_valved300 | 0.484 | 0 | 0.0346 | 0 | +0.771 | on manual one 0 single_tank_valve 200/300 -/- | buffer_temp,displace,lower_temp,power,room_temp,slab_temp,upper_temp
+h8_wood_2tank_4way | 0.884 | 0 | 0.0742 | 0 | +0.751 | on manual two 1 two_tank_4way 300/300 -/- | buffer_temp,displace,lower_temp,power,room_temp,slab_temp,upper_temp,wood_temp
+h2_no_dhw_no_tank | 0.305 | 0 | 0.0914 | 0 | -0.75 | off none one 0 no_valve 300/35 -/- | displace,lower_temp,power,room_temp,slab_temp,upper_temp
+27 | 0.295 | 0 | 0.0984 | 0 | -0.584 | on none two 1 no_valve 200/200 floor/floor | buffer_temp,displace,lower_temp,power,room_temp,slab_temp,upper_slab_temp,upper_temp
+h4_radiators_1zone | 0.207 | 0 | 0.0286 | 0 | -0.526 | on none one 0 no_valve 300/200 radiators/radiators | displace,lower_temp,power,room_temp,upper_temp
+h5_2floor_rad_over_slab | 0.292 | 0 | 0.118 | 0 | -0.493 | on none two 0 no_valve 300/200 radiators/floor | buffer_temp,displace,lower_temp,power,room_temp,slab_temp,upper_temp
+39 | 0.272 | 0 | 0.0303 | 0 | -0.492 | on smart_read one 1 single_tank_valve 200/200 radiators/radiators | buffer_temp,displace,lower_temp,power,room_temp,upper_temp
+0 | 0.13 | 0 | 0.0176 | 0 | -0.46 | on manual one 0 single_tank_valve 200/200 floor/floor | buffer_temp,displace,lower_temp,power,room_temp,slab_temp,upper_temp
+34 | 0.13 | 0 | 0.0176 | 0 | -0.46 | on smart_read one 0 single_tank_valve 200/200 floor/floor | buffer_temp,displace,lower_temp,power,room_temp,slab_temp,upper_temp
+48 | 0.13 | 0 | 0.0176 | 0 | -0.46 | on smart_write one 0 single_tank_valve 200/200 floor/floor | buffer_temp,displace,lower_temp,power,room_temp,slab_temp,upper_temp
+54 | 0.13 | 0 | 0.0176 | 0 | -0.46 | on smart_read one 0 single_tank_valve 200/200 floor/floor | buffer_temp,displace,lower_temp,power,room_temp,slab_temp,upper_temp
+60 | 0.13 | 0 | 0.0176 | 0 | -0.46 | on manual one 0 single_tank_valve 200/200 floor/floor | buffer_temp,displace,lower_temp,power,room_temp,slab_temp,upper_temp
+66 | 0.13 | 0 | 0.0176 | 0 | -0.46 | on smart_read one 0 single_tank_valve 200/200 floor/floor | buffer_temp,displace,lower_temp,power,room_temp,slab_temp,upper_temp
+72 | 0.13 | 0 | 0.0176 | 0 | -0.46 | on manual one 0 single_tank_valve 200/200 floor/floor | buffer_temp,displace,lower_temp,power,room_temp,slab_temp,upper_temp
+31 | 0.198 | 0 | 0.03 | 0 | -0.382 | on none one 1 no_valve 50/200 radiators/radiators | displace,lower_temp,power,room_temp,upper_temp
+16 | 0.118 | 0 | 0.0173 | 0 | -0.271 | on none one 1 no_valve 200/200 radiators/radiators | lower_temp,power,room_temp,upper_temp
+63 | 0.09 | 0 | 0.0111 | 0 | -0.213 | on smart_write one 1 single_tank_valve 200/200 radiators/radiators | buffer_temp,displace,lower_temp,power,room_temp,upper_temp
+8 | 0.113 | 0 | 0.0103 | 0 | +0.123 | on smart_read two 1 two_tank_4way 200/200 radiators/radiators | buffer_temp,displace,lower_temp,power,room_temp,upper_temp,wood_temp
+25 | 0.0716 | 0 | 0.00591 | 0 | -0.112 | on smart_read one 1 single_tank_valve 1500/200 radiators/radiators | buffer_temp,displace,lower_temp,power,room_temp,upper_temp
+43 | 0.0567 | 0 | 0.00423 | 0 | -0.0443 | on smart_read one 1 single_tank_valve 1500/200 radiators/radiators | buffer_temp,displace,lower_temp,power,room_temp,upper_temp
+13 | 0.0386 | 0 | 0.0123 | 0 | +0.0257 | on manual one 0 single_tank_valve 1500/200 floor/floor | buffer_temp,displace,lower_temp,power,room_temp,slab_temp,upper_temp
+17 | 0.0236 | 0 | 0.0152 | 0 | -0.00517 | on smart_read one 1 single_tank_valve 50/200 floor/floor | buffer_temp,displace,lower_temp,power,room_temp,slab_temp,upper_temp
+22 | 0.0236 | 0 | 0.0152 | 0 | -0.00517 | on manual one 1 single_tank_valve 50/200 floor/floor | buffer_temp,displace,lower_temp,power,room_temp,slab_temp,upper_temp
+36 | 0.0242 | 0 | 0.0151 | 0 | +0.00357 | on smart_write one 0 single_tank_valve 50/200 floor/floor | buffer_temp,displace,lower_temp,power,room_temp,slab_temp,upper_temp
+24 | 0.00588 | 0 | 0.0677 | 0 | -0.0012 | on manual two 1 two_tank_4way 200/200 floor/floor | buffer_temp,lower_temp,power,room_temp,slab_temp,upper_slab_temp,upper_temp,wood_temp
+h7_3groups_one_bypass | 3.16e-07 | 0 | 4.33e-08 | 0 | -7.55e-07 | on manual groups3 0 valve_upper_direct_slab 300/300 -/- | buffer_temp,lower_temp,power,room_temp,slab_temp,upper_temp,zone:a,zone:b,zone:c
+h6_3groups_dhw_valved | 6.22e-15 | 0 | 2.49e-14 | 0 | -2.22e-14 | on manual groups3 0 single_tank_valve 200/300 -/- | buffer_temp,lower_temp,power,room_temp,slab_temp,upper_temp,zone:a,zone:b,zone:c
+35 | 1.11e-16 | 0 | 0.000126 | 0 | +0 | on smart_write two 1 two_tank_4way 50/200 radiators/radiators | buffer_temp,lower_temp,power,room_temp,upper_temp,wood_temp
+41 | 1.11e-16 | 0 | 0.000126 | 0 | +0 | on manual two 1 two_tank_4way 50/200 radiators/radiators | buffer_temp,lower_temp,power,room_temp,upper_temp,wood_temp
+1 | 0 | 0 | 0.135 | 0 | +0 | on none one 1 no_valve 1500/200 radiators/radiators | lower_temp,room_temp,upper_temp
+10 | 0 | 0 | 0.132 | 0 | +0 | on none one 1 no_valve 1500/200 radiators/radiators | lower_temp,room_temp,upper_temp
+11 | 0 | 0 | 0.0673 | 0 | +0 | on manual two 1 two_tank_4way 50/200 floor/floor | buffer_temp,lower_temp,room_temp,slab_temp,upper_slab_temp,upper_temp,wood_temp
+12 | 0 | 0 | 6.6e-05 | 0 | +0 | on manual one 1 single_tank_valve 200/200 radiators/radiators | buffer_temp,lower_temp,room_temp,upper_temp
+14 | 0 | 0 | 0.00784 | 0 | +0 | on none one 1 no_valve 50/200 floor/floor | lower_temp,room_temp,slab_temp,upper_temp
+15 | 0 | 0 | 0.00204 | 0 | +0 | on smart_write one 1 single_tank_valve 1500/200 floor/floor | buffer_temp,lower_temp,room_temp,slab_temp,upper_temp
+18 | 0 | 0 | 0.0411 | 0 | +0 | on smart_write two 1 single_tank_valve 200/200 radiators/radiators | buffer_temp,lower_temp,room_temp,upper_temp
+19 | 0 | 0 | 6.6e-05 | 0 | +0 | on smart_read one 1 single_tank_valve 1500/200 radiators/radiators | buffer_temp,lower_temp,room_temp,upper_temp
+2 | 0 | 0 | 0.00357 | 0 | +0 | on smart_read two 1 two_tank_4way 50/200 floor/floor | buffer_temp,lower_temp,room_temp,slab_temp,upper_slab_temp,upper_temp,wood_temp
+20 | 0 | 0 | 0.0498 | 0 | +0 | on smart_read two 1 two_tank_4way 1500/200 radiators/radiators | buffer_temp,lower_temp,room_temp,upper_temp,wood_temp
+hot_water: off=1/1, on=81/81
+valve: manual=25/25, none=23/23, smart_read=17/17, smart_write=17/17
+zones: groups3=2/2, one=54/54, two=26/26
+wood_tank: False=37/37, True=45/45
+layout: no_valve=23/23, single_tank_valve=45/45, two_tank_4way=13/13, valve_upper_direct_slab=1/1
+emitter: -/-=6/6, floor/floor=38/38, radiators/floor=1/1, radiators/radiators=37/37
+dhw_vol: 1500.0=24/24, 200.0=27/27, 300.0=7/7, 50.0=24/24
+buffer_vol: 200.0=77/77, 300.0=4/4, 35.0=1/1

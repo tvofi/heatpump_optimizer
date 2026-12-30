@@ -1,0 +1,4 @@
+
+uniform 0.3: run kW 4.00; ramp says [46. 60. 60. 60. 60. 60. 60. 60.] -> placed at step 0
+  plan top       [46.  56.5 56.4 56.2] power [4. 0. 0.] reasons at step legionella
+  closed loop, plan walked as written: warmest top 60.00 after 2 re-plans; (placed step, top) first 24: [(0, 56.5), (0, 60.0)]

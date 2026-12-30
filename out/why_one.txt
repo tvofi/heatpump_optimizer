@@ -1,0 +1,9 @@
+
+layered 0.0: run kW 4.00; ramp says [46. 60. 60. 60. 60. 60. 60. 60.] -> placed at step 0
+  plan top       [46.  60.  59.9 59.7] power [3.73 0.   0.  ] reasons at step legionella
+
+uniform 0.3: run kW 4.00; ramp says [46. 60. 60. 60. 60. 60. 60. 60.] -> placed at step 0
+  plan top       [46.  56.5 56.4 56.2] power [4. 0. 0.] reasons at step legionella
+
+uniform 0.7: run kW 4.00; ramp says [46. 60. 60. 60. 60. 60. 60. 60.] -> placed at step 0
+  plan top       [46.  50.4 50.3 50.2] power [4. 0. 0.] reasons at step legionella

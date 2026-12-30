@@ -1,0 +1,37 @@
+diff --git a/custom_components/heatpump_optimizer/zone_physics.py b/custom_components/heatpump_optimizer/zone_physics.py
+index 84363cc1d9..93bed02799 100644
+--- a/custom_components/heatpump_optimizer/zone_physics.py
++++ b/custom_components/heatpump_optimizer/zone_physics.py
+@@ -271,7 +271,7 @@ def _unvalved_flows(
+     only stands and cools. ``limits`` is ``None`` for a metered step, whose heat did arrive."""
+     total_heat = pump_kw + step.ext
+     q = shares[:, None] * total_heat
+-    stood = buffer
++    stood = buffer - buffer_loss_kw(p, buffer) / buffer_capacity(p) * dt
+     refused: Any = 0.0
+     if not float(shares.sum()):
+         return _Flows(q, stood, wood, total_heat)
+@@ -880,7 +880,7 @@ def _step_unvalved_1z(
+     return out
+ 
+ 
+-def _step_unvalved_fast(
++def _step_unvalved_raw(
+     model: ThermalModel, plant: _PreparedPlant, state: ThermalState, step: StepInput, dt_hours: float, limits: StepLimits | None,
+ ) -> ThermalState:
+     """Zero-allocation single unthrottled step for any number of zones using prepared tuple operators."""
+@@ -901,6 +901,14 @@ def _step_unvalved_fast(
+     return _pack_unvalved_state(plant, state, step, tuple(new_x[:plant.k]), new_slab)
+ 
+ 
++def _step_unvalved_fast(model, plant, state, step, dt_hours, limits):
++    out, p = _step_unvalved_raw(model, plant, state, step, dt_hours, limits), model.params
++    n = max(1, int(getattr(plant, "n_sub", 1) or 1)) if not callable(getattr(plant, "n_sub", 1)) else 1
++    t = float(state.buffer_tank_temperature)
++    out.buffer_tank_temperature = t - float(buffer_loss_kw(p, t)) / buffer_capacity(p) * dt_hours
++    return out
++
++
+ def _step_valved_prep(
+     model: ThermalModel, plant: _PreparedPlant, state: ThermalState, step: StepInput, dt_hours: float,
+ ) -> tuple[np.ndarray, np.ndarray, _Step, int, float, bool]:

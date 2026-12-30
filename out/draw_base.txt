@@ -1,0 +1,8 @@
+
+typical_slab s=0.01 draw=0 wall=1.060 cpu=0.669 ua/true=0.964042742876 hw=0.028455468258029856 ok
+typical_slab s=0.01 draw=1 wall=0.926 cpu=0.679 ua/true=0.972455325040 hw=0.02869095101024877 ok
+typical_slab s=0.01 draw=2 wall=0.982 cpu=0.715 ua/true=0.977799620416 hw=0.028012199252863218 ok
+
+heavy_old s=0.05 draw=0 wall=1.058 cpu=0.594 ua/true=0.882106285881 hw=inf ok
+heavy_old s=0.05 draw=1 wall=0.742 cpu=0.424 ua/true=0.945032618648 hw=inf ok
+heavy_old s=0.05 draw=2 wall=0.638 cpu=0.470 ua/true=0.914962038720 hw=0.0673072287103193 ok

@@ -1,0 +1,12 @@
+separate             -5 home      | room lowest 19.67 at return 20.36 after 3 h 20.63 end 19.84 highest 21.00 | K.h under 20 after return 0.11 | space 94.7 hw 13.0 kWh optimal
+separate             -5 away 60 h | room lowest 16.22 at return 19.89 after 3 h 20.28 end 19.83 highest 21.00 | K.h under 20 after return 0.22 | space 88.2 hw 13.0 kWh optimal
+separate             +3 home      | room lowest 19.71 at return 20.66 after 3 h 20.83 end 20.06 highest 21.03 | K.h under 20 after return 0.00 | space 46.3 hw 10.7 kWh optimal
+separate             +3 away 60 h | room lowest 17.03 at return 19.88 after 3 h 20.32 end 20.12 highest 21.00 | K.h under 20 after return 0.08 | space 43.8 hw 10.7 kWh optimal
+combi                -5 home      | room lowest 20.79 at return 22.88 after 3 h 22.90 end 22.94 highest 22.94 | K.h under 20 after return 0.00 | space 149.9 hw 18.7 kWh optimal
+combi                -5 away 60 h | room lowest 20.79 at return 22.91 after 3 h 22.93 end 22.96 highest 22.96 | K.h under 20 after return 0.00 | space 153.4 hw 18.7 kWh optimal
+combi                +3 home      | room lowest 20.94 at return 22.92 after 3 h 22.93 end 22.96 highest 22.96 | K.h under 20 after return 0.00 | space 90.9 hw 14.2 kWh optimal
+combi                +3 away 60 h | room lowest 20.94 at return 22.92 after 3 h 22.93 end 22.96 highest 22.96 | K.h under 20 after return 0.00 | space 90.7 hw 15.2 kWh optimal
+radiators, no valve  -5 home      | room lowest 19.50 at return 21.14 after 3 h 22.47 end 19.50 highest 22.47 | K.h under 20 after return 0.52 | space 98.6 hw 13.0 kWh optimal
+radiators, no valve  -5 away 60 h | room lowest 15.51 at return 19.56 after 3 h 22.00 end 19.50 highest 22.00 | K.h under 20 after return 0.79 | space 86.9 hw 13.0 kWh optimal
+radiators, no valve  +3 home      | room lowest 19.50 at return 20.83 after 3 h 21.67 end 19.56 highest 21.76 | K.h under 20 after return 0.55 | space 48.8 hw 10.7 kWh optimal
+radiators, no valve  +3 away 60 h | room lowest 15.88 at return 19.32 after 3 h 21.70 end 19.59 highest 21.70 | K.h under 20 after return 0.83 | space 40.3 hw 10.7 kWh optimal
