@@ -130,7 +130,7 @@ from .zone_groups import ZoneGroupSpec, in_house, in_plant, legacy_zone_groups, 
 from .zone_physics import (
     WalkTrail,
     PumpHeat, dhw_clock_hours, first_row, house_tracks, parted, simulate_nzone,
-    StepInput, step_implicit_nzone, uncoupled_dhw_tracks,
+    DhwWalk, StepInput, step_implicit_nzone, uncoupled_dhw_tracks,
 )
 from .dhw_schedule import (
     DHWWindowError,
@@ -2733,6 +2733,7 @@ class WeatherSeries:
     dhw_alone: bool = False
     #: The heat the hot-water plan's charges leave in the buffer tank, kW (:func:`charge_below_kw`); ``None`` off.
     store_below_kw: np.ndarray | None = None
+    step_hours: Sequence[float] | np.ndarray | None = None
 
     @classmethod
     def from_horizon(cls, h: Any) -> "WeatherSeries":
@@ -3499,10 +3500,11 @@ class ThermalModel:
         p = self.params
         power_arr = np.asarray(power_matrix, dtype=float)
         level = power_arr if weather.dhw_power_kw is None else power_arr + weather.dhw_power_kw
+        w_run = weather if step_hours is None else replace(weather, step_hours=step_hours)
         run = simulate_nzone(
-            self, initial_state, _nzone_pump_heat(self, power_arr, level, weather), weather,
+            self, initial_state, _nzone_pump_heat(self, power_arr, level, weather), w_run,
             (power_arr.shape[0], power_arr.shape[1]), dt_hours,
-            valve_targets=valve_targets, hours=step_hours, limits=direct_limits(p, dt_hours, held),
+            valve_targets=valve_targets, limits=direct_limits(p, dt_hours, held),
             apart=parted(power_arr), full_tracks=full_tracks)
         if run.store_below_refused is not None:
             self._last_store_below_refused = run.store_below_refused[0]
@@ -3583,7 +3585,7 @@ class ThermalModel:
         apart = uncoupled_dhw_tracks(
             self, initial_state, (space_power_schedule, dhw_power_schedule), replace(
                 weather, wind_speeds=wind_speeds, precipitation=precipitation, solar_radiation=solar_radiation),
-            hours, dt_hours, dhw_draw_rates, valve_targets, trail, (coupled_below, coil), dhw_charge_kw)
+            DhwWalk(hours, dt_hours, dhw_draw_rates, valve_targets, trail), (coupled_below, coil), dhw_charge_kw)
         if apart is not None:
             return DhwTracks(*apart) if len(apart) == 9 else cast(DhwTracks, apart)
         ext_kw, targets, rooms = _step_floats(n_steps, external_heat_kw), _step_floats(n_steps, valve_targets, None), _step_floats(n_steps, room_kw, None)

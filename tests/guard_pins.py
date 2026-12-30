@@ -13649,7 +13649,7 @@ def _brc_zero19_pins() -> dict[str, bool]:
     # thermal_model:3598 CMP_BOUND (dhw_charge_below=0.0 passes coupled_below=None)
     seen_cb = []
     m_cb0 = tm.ThermalModel(tm.ThermalParameters(dhw_enabled=True, dhw_charge_below=0.0))
-    with mock.patch.object(tm, "uncoupled_dhw_tracks", side_effect=lambda *a: (seen_cb.append(a[9][0]) or ("s",))):
+    with mock.patch.object(tm, "uncoupled_dhw_tracks", side_effect=lambda *a: (seen_cb.append(a[5][0]) or ("s",))):
         m_cb0.simulate_trajectory_with_dhw(st0, np.zeros(1), np.zeros(1), tm.WeatherSeries(outdoor_temps=[0.0]), dt_hours=1.0, dhw_draw_rates=np.zeros(1))
     out["thermal_model:3598 coupled_below None"] = seen_cb == [None]
     return out
@@ -13762,7 +13762,7 @@ def _brc_last12_pins() -> dict[str, bool]:
     m_dhw = tm.ThermalModel(p_dhw)
     res_udt = zp.uncoupled_dhw_tracks(
         m_dhw, st_warm, (np.zeros(1), np.zeros(1)), tm.WeatherSeries(outdoor_temps=[0.0], wind_speeds=[0.0], precipitation=[0.0], solar_radiation=[0.0]),
-        np.array([12.0]), 1.0, np.zeros(1), None, None, (None, False), lambda *a: 0.0,
+        zp.DhwWalk(np.array([12.0]), 1.0, np.zeros(1), None, None), (None, False), lambda *a: 0.0,
     )
     out["zone_physics:586 uncoupled_dhw_tracks tuple"] = isinstance(res_udt, tuple) and len(res_udt) == 9
 
@@ -13782,8 +13782,8 @@ def _brc_last12_pins() -> dict[str, bool]:
     sky_sp = NS(ext=np.array([0.0]))
     f_sp = zp._Flows(np.zeros((1, 1)), np.array([40.0]), None, 0.0)
     with mock.patch.object(zp, "_unvalved_flows", return_value=f_sp), mock.patch.object(zp, "step_nodes", return_value=np.zeros((1, 1))), mock.patch.object(zp, "buffer_charged", return_value=(np.array([41.0]), np.array([2.5]))):
-        _, rec_sb = zp._run_span(sp, (np.zeros((1, 1)), np.array([40.0]), None), p_2z, zc_sp, False, sky_sp, (None,), np.zeros((1, 1, 1)), [40.0], None, None, np.array([1.0]), False, 1, 1.0, lambda i, b, r: np.array([0.0]), 1, z_arr.heated, ())
-        _, rec_nsb = zp._run_span(sp, (np.zeros((1, 1)), np.array([40.0]), None), p_2z, zc_sp, False, sky_sp, (None,), np.zeros((1, 1, 1)), [40.0], None, None, None, False, 1, 1.0, lambda i, b, r: np.array([0.0]), 1, z_arr.heated, ())
+        _, rec_sb = zp._run_span(sp, (np.zeros((1, 1)), np.array([40.0]), None), zp._SpanPlan(p_2z, zc_sp, False, sky_sp, (None,), np.zeros((1, 1, 1)), [40.0], None, None, np.array([1.0]), False, 1, 1.0, lambda i, b, r: np.array([0.0]), 1, z_arr.heated, ()))
+        _, rec_nsb = zp._run_span(sp, (np.zeros((1, 1)), np.array([40.0]), None), zp._SpanPlan(p_2z, zc_sp, False, sky_sp, (None,), np.zeros((1, 1, 1)), [40.0], None, None, None, False, 1, 1.0, lambda i, b, r: np.array([0.0]), 1, z_arr.heated, ()))
     out["zone_physics:405 store_below_kw book 6"] = (6 in rec_sb[4]) and (abs(float(rec_sb[4][6][0, 0]) - 2.5) < 1e-9) and (6 not in rec_nsb[4])
 
     # 11. coordinator:4521 GUARD_OFF (dhw_probe_isolated gates _dhw_learner.async_learn_dynamics)

@@ -393,42 +393,59 @@ def _horizon_spans(apart: np.ndarray | None, rows: int, n: int) -> list[_Span]:
 _SpanRecord = tuple[slice, np.ndarray, np.ndarray, np.ndarray | None, dict[int, np.ndarray], np.ndarray]
 
 
+class _SpanPlan(NamedTuple):
+    """Horizon-invariant rollout context passed into :func:`_run_span`."""
+
+    p: ThermalParameters
+    circuits: ZoneCircuits
+    throttled: bool
+    sky: _Horizon
+    laws: tuple[np.ndarray, ...]
+    rise: np.ndarray
+    curve: Sequence[float]
+    lift: Any
+    limits: StepLimits | None
+    store_below_kw: np.ndarray | None
+    two_tank: bool
+    n_sub: int
+    dt: float
+    pump_heat: PumpHeat
+    n_nodes: int
+    places: np.ndarray
+    track_flows: Sequence[int]
+
+
 def _run_span(
-    span: _Span, state: tuple[np.ndarray, np.ndarray, np.ndarray | None],
-    p: ThermalParameters, circuits: ZoneCircuits, throttled: bool,
-    sky: _Horizon, laws: tuple[np.ndarray, ...], rise: np.ndarray, curve: Sequence[float],
-    lift: Any, limits: StepLimits | None, store_below_kw: np.ndarray | None,
-    two_tank: bool, n_sub: int, dt: float, pump_heat: PumpHeat,
-    n_nodes: int, places: np.ndarray, track_flows: Sequence[int],
+    span: _Span, state: tuple[np.ndarray, np.ndarray, np.ndarray | None], plan: _SpanPlan,
 ) -> tuple[tuple[np.ndarray, np.ndarray, np.ndarray | None], _SpanRecord]:
     """Walk one span of shared-start schedules and return updated state plus the recorded arrays."""
     now, buffer, wood = state
     now, buffer, wood = now[:, span.came], buffer[span.came], None if wood is None else wood[span.came]
-    steps, driven = span.last - span.first, np.empty((n_nodes + len(places), len(span.rows)))
+    steps, driven = span.last - span.first, np.empty((plan.n_nodes + len(plan.places), len(span.rows)))
     after, stood, burnt = np.empty((steps, *now.shape)), np.empty((steps, len(buffer))), np.empty((steps, len(buffer)))
     books: dict[int, np.ndarray] = {}
-    shares: Any = circuits.share
-    masses: Any = circuits.masses
+    shares: Any = plan.circuits.share
+    masses: Any = plan.circuits.masses
     for at, i in enumerate(range(span.first, span.last)):
-        step = _Step(sky.ext[i], curve[i], None if lift is None else lift.at(i))
-        held = limits
-        for _ in range(n_sub):
-            driven[:n_nodes] = now
-            node, pump_kw = driven[places], pump_heat(i, buffer, span.rows)
+        step = _Step(plan.sky.ext[i], plan.curve[i], None if plan.lift is None else plan.lift.at(i))
+        held = plan.limits
+        for _ in range(plan.n_sub):
+            driven[:plan.n_nodes] = now
+            node, pump_kw = driven[plan.places], plan.pump_heat(i, buffer, span.rows)
             flows = _valved_flows(
-                p, circuits, held, node, buffer, wood, two_tank, pump_kw, step, dt,
-            ) if throttled else _unvalved_flows(p, shares, masses, held, node, buffer, wood, pump_kw, step, dt)
-            driven[n_nodes:] = flows.emitter_kw
-            now, buffer, wood = step_nodes(laws[i], driven, rise[i]), flows.buffer, flows.wood
-            for flow in track_flows:
+                plan.p, plan.circuits, held, node, buffer, wood, plan.two_tank, pump_kw, step, plan.dt,
+            ) if plan.throttled else _unvalved_flows(plan.p, shares, masses, held, node, buffer, wood, pump_kw, step, plan.dt)
+            driven[plan.n_nodes:] = flows.emitter_kw
+            now, buffer, wood = step_nodes(plan.laws[i], driven, plan.rise[i]), flows.buffer, flows.wood
+            for flow in plan.track_flows:
                 kw = flows[3 + flow]
                 if not isinstance(kw, float):
                     if flow not in books:
                         books[flow] = np.zeros_like(stood)
                     books[flow][at] += kw
-        if store_below_kw is not None:
-            below_i = store_below_kw[span.rows, i] if store_below_kw.ndim == 2 else float(store_below_kw[i])
-            buffer, below_over = buffer_charged(p, buffer, below_i, dt * n_sub)
+        if plan.store_below_kw is not None:
+            below_i = plan.store_below_kw[span.rows, i] if plan.store_below_kw.ndim == 2 else float(plan.store_below_kw[i])
+            buffer, below_over = buffer_charged(plan.p, buffer, below_i, plan.dt * plan.n_sub)
             if 6 not in books:
                 books[6] = np.zeros_like(stood)
             books[6][at] = below_over
@@ -516,8 +533,8 @@ def _assemble_nzone_run(
 def simulate_nzone(
     model: ThermalModel, start: ThermalState, pump_heat: PumpHeat, weather: WeatherSeries,
     shape: tuple[int, int], dt_hours: float, *,
-    valve_targets: Sequence[float | None] | np.ndarray | None = None, hours: Sequence[float] | np.ndarray | None = None,
-    limits: StepLimits | None = None, emitter_factor: float = 1.0, apart: np.ndarray | None = None,
+    valve_targets: Sequence[float | None] | np.ndarray | None = None,
+    limits: StepLimits | None = None, apart: np.ndarray | None = None,
     full_tracks: bool = True,
 ) -> NZoneRun:
     """``shape``'s ``(B, n)`` trajectories of the zone groups from ``start``.
@@ -530,10 +547,10 @@ def simulate_nzone(
     schedules share their starts. ``full_tracks=False`` keeps only the final step of
     ``slab`` (``[B, K, 1]``) and skips unused flow books."""
     p = model.params
-    plant = _prepared_plant(model, emitter_factor)
+    plant = _prepared_plant(model, model._emitter_factor)
     zones = plant.zones
     rows, n = shape
-    sky = _horizon(model, zones, weather, n, hours)
+    sky = _horizon(model, zones, weather, n, weather.step_hours)
 
     throttled = plant.throttled
     two_tank = two_tank_active(p, start)
@@ -554,11 +571,12 @@ def simulate_nzone(
     state: tuple[np.ndarray, np.ndarray, np.ndarray | None] = (
         opened[:, None], np.array([float(start.buffer_tank_temperature)]),
         None if start.wood_tank_temperature is None else np.array([float(start.wood_tank_temperature)]))
+    span_plan = _SpanPlan(
+        p, circuits, throttled, sky, laws, rise, curve, lift, limits,
+        weather.store_below_kw, two_tank, n_sub, dt, pump_heat, len(opened), places, track_flows)
     recorded: list[_SpanRecord] = []
     for span in _horizon_spans(apart, rows, n):
-        state, entry = _run_span(
-            span, state, p, circuits, throttled, sky, laws, rise, curve, lift, limits,
-            weather.store_below_kw, two_tank, n_sub, dt, pump_heat, len(opened), places, track_flows)
+        state, entry = _run_span(span, state, span_plan)
         recorded.append(entry)
     return _assemble_nzone_run(recorded, air, slab, start, shape, ops.slabs.tolist(), n_sub, full_tracks)
 
@@ -585,33 +603,42 @@ def end_state(start: ThermalState, run: Mapping[str, Any], weather: WeatherSerie
         zone_slab_temperatures=tuple(run["zone_slab"][0, :, -1].tolist()) if has_zones else start.zone_slab_temperatures)
 
 
+class DhwWalk(NamedTuple):
+    """Timing, draws, valve targets and trail for :func:`uncoupled_dhw_tracks`."""
+
+    hours: np.ndarray
+    dt_hours: float
+    draw_rates: np.ndarray
+    valve_targets: np.ndarray | None
+    trail: WalkTrail | None
+
+
 def uncoupled_dhw_tracks(
     model: ThermalModel, start: ThermalState, plans: tuple[np.ndarray, np.ndarray], weather: WeatherSeries,
-    hours: np.ndarray, dt_hours: float, draw_rates: np.ndarray, valve_targets: np.ndarray | None,
-    trail: WalkTrail | None, coupling: tuple[Any, bool], charge_kw: Callable[..., float],
+    walk: DhwWalk, coupling: tuple[Any, bool], charge_kw: Callable[..., float],
 ) -> tuple[Any, ...] | None:
     """Tracks of a house whose DHW tank neither feeds the rooms nor draws on the wood tank, or ``None`` if coupled.
 
     Its two sides share the compressor's level alone, which the plans state, so the rooms' side runs as one batch row
-    and the hot-water tank walks beside it. ``trail`` keeps only the end state.
+    and the hot-water tank walks beside it. ``walk.trail`` keeps only the end state.
     """
     store, coil = coupling
     if store is not None or coil:
         return None
     space, dhw = (np.asarray(plan, dtype=float) for plan in plans)
     run = model.simulate_trajectory_batch(
-        start, space[None], replace(weather, dhw_power_kw=dhw), dt_hours=dt_hours,
-        valve_targets=valve_targets, step_hours=hours)
+        start, space[None], replace(weather, dhw_power_kw=dhw), dt_hours=walk.dt_hours,
+        valve_targets=walk.valve_targets, step_hours=walk.hours)
     temps = np.zeros(len(space) + 1)
     temps[0] = temp = start.dhw_temperature
     humidity = weather.humidity
     for i, (dw_i, level) in enumerate(zip(dhw.tolist(), (dhw if weather.dhw_alone else space + dhw).tolist())):
         hum_i = None if humidity is None else float(humidity[i])
         temps[i + 1] = temp = model.simulate_dhw_step(
-            dhw_temp=temp, hour_of_day=float(hours[i]), dt_hours=dt_hours, draw_power=float(draw_rates[i]),
+            dhw_temp=temp, hour_of_day=float(walk.hours[i]), dt_hours=walk.dt_hours, draw_power=float(walk.draw_rates[i]),
             dhw_power_thermal=charge_kw(model, temp, dw_i, weather.outdoor_temps[i], hum_i, level))
-    if trail is not None:
-        trail.states = [replace(end_state(start, run, weather), dhw_temperature=temp)]
+    if walk.trail is not None:
+        walk.trail.states = [replace(end_state(start, run, weather), dhw_temperature=temp)]
     room, slab, upper, lower, buffer, _, wood, source, upper_slab = first_row(run)
     return room, slab, upper, lower, temps, buffer, wood, source, upper_slab
 
