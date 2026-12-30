@@ -9,7 +9,7 @@ GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_surface.py rc=1 (9
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_model.py rc=1 (407 s, logs/001.log)
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_dhw.py rc=0 (143 s, logs/002.log)
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/config_flow_steps.py rc=1 (87 s, logs/003.log)
-GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/guard_pins.py: NOT RUN
+GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/guard_pins.py rc=1 (30 s, logs/004.log)
 
     the last lines:
     | heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T04:45:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
@@ -150,8 +150,50 @@ GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/guard_pins.py: NOT RUN
     | RESULT duplicate_aborts=1
     | 
     | 2 of 1445 checks FAILED
+    the last lines:
+    |   ok   BRC-FINAL zone_physics.house_tracks shape1
+    |   ok   BRC-FINAL zone_solver.thermostat_demand_kw radiator
+    |   ok   BRC-FINAL zone_solver.comfort_terms negative width
+    |   ok   BRC-FINAL optimizer._deferred_energy_cost include_dhw=False
+    |   ok   BRC-FINAL coordinator._dhw_setpoint_sweep one_store
+    |   ok   BRC-S30 issues.sync_combi_store_issue
+    |   ok   BRC-S30 init.async_migrate_entry minor<4
+    |   ok   BRC-S30 valve_store.direct_limits clamps
+    |   ok   BRC-S30 zone_solver.comfort_terms half clamp
+    |   ok   BRC-Z22 optimizer._with_dhw_power nonzero charge_below
+    |   ok   BRC-Z22 optimizer._deferred_energy_cost include_dhw=True
+    |   ok   BRC-Z22 thermal_model apart sentinel
+    |   ok   BRC-Z22 thermal_model pump_max_outlet_c bounded
+    | Traceback (most recent call last):
+    |   File "./tests/guard_pins.py", line 17155, in <module>
+    |     raise SystemExit(main())
+    |                      ~~~~^^
+    |   File "./tests/guard_pins.py", line 9017, in main
+    |     for name, ok in _brc_zero19_pins().items():
+    |                     ~~~~~~~~~~~~~~~~^^
+    |   File "./tests/guard_pins.py", line 14581, in _brc_zero19_pins
+    |     m_cb0.simulate_trajectory_with_dhw(st0, np.zeros(1), np.zeros(1), tm.WeatherSeries(outdoor_temps=[0.0]), dt_hours=1.0, dhw_draw_rates=np.zeros(1))
+    |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "./custom_components/heatpump_optimizer/thermal_model.py", line 3584, in simulate_trajectory_with_dhw
+    |     apart = uncoupled_dhw_tracks(
+    |         self, initial_state, (space_power_schedule, dhw_power_schedule), replace(
+    |             weather, wind_speeds=wind_speeds, precipitation=precipitation, solar_radiation=solar_radiation),
+    |         DhwWalk(hours, dt_hours, dhw_draw_rates, valve_targets, trail), (coupled_below, coil), dhw_charge_kw)
+    |   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/unittest/mock.py", line 1176, in __call__
+    |     return self._mock_call(*args, **kwargs)
+    |            ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+    |   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/unittest/mock.py", line 1180, in _mock_call
+    |     return self._execute_mock_call(*args, **kwargs)
+    |            ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+    |   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/unittest/mock.py", line 1247, in _execute_mock_call
+    |     result = effect(*args, **kwargs)
+    |   File "./tests/guard_pins.py", line 14580, in <lambda>
+    |     with mock.patch.object(tm, "uncoupled_dhw_tracks", side_effect=lambda *a: (seen_cb.append(a[9][0]) or ("s",))):
+    |                                                                                               ~^^^
+    | IndexError: tuple index out of range
 NOTE the plan names no closures, no coverage, no stress, no mutation: ask another record or GitHub for these
 REASON: GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_surface.py rc=1: AttributeError: 'types.SimpleNamespace' object has no attribute 'combi_heat_stop_c'
 REASON: GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_model.py rc=1: FAIL active combi migrates to unasked planned as layered (share 0), volumes sum to store + potable, idempotent (Option 1B)  [mig=unasked share=0.0 sum=530.0]
 REASON: GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/config_flow_steps.py rc=1: FAIL an install from the full initial walk: no untouched page reloads  [reloaded ['building']]
+REASON: GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/guard_pins.py rc=1: IndexError: tuple index out of range
 VERDICT: INCOMPLETE
