@@ -6,3 +6,4 @@
 1798645196 HB waits for done-ciproxy-safety
 1798645470 HB waits for done-ciproxy-safety
 1798645612 CKPT TRACEBACK in tests/features.py at d7fe903f: AttributeError 'types.SimpleNamespace' object has no attribute 'params' (pump_arbiter._combi_heat_stop_c); VERDICT: FAIL, RESULT.md published snapshot f6cf706b736f
+1798645624 CKPT DONE VERDICT: FAIL at d7fe903f. Last line: VERDICT: FAIL. Non-zero rc: GOLDEN_MODE=drift GOLDEN_REF=$PINNED python3 tests/features.py rc=1. FAIL lines: 'FAIL registry (d): a pass that restores nothing does not save the store, one that restores saves it once'. Traceback: pump_arbiter.py:811 _combi_heat_stop_c AttributeError (SimpleNamespace has no 'params'). Result ref ciproxy/ciproxy-safety-d7fe903f-features published with RESULT.md. snapshot bc59f4c337e7
