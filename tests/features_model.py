@@ -15751,7 +15751,7 @@ else:
         "active combi migrates to unasked planned as layered (share 0), volumes sum to store + potable, idempotent (Option 1B)",
         _cl_mig.get("combi_store") == "unasked"
         and "dhw_combi_tank_enabled" not in _cl_mig
-        and "dhw_combi_tank_type" not in _cl_mig
+        and _cl_mig.get("dhw_combi_tank_type") == "internal_coil"
         and _cl_p.one_store is True
         and _cl_p.dhw_charge_below == 0.0
         and abs((_cl_p.buffer_tank_volume + _cl_p.dhw_tank_volume) - 530.0) < 1e-9
@@ -15913,6 +15913,7 @@ else:
         ("dhw_learning.py", "setpoint_sweep"),
         ("coordinator.py", "_dhw_payload"),
         ("coordinator.py", "_dhw_view"),
+        ("comfort_band.py", "combi_store_needs"),
         ("config_flow.py", "_plumbing_errors"),
         ("services.py", "handle_set_thermal_params"),
         ("legionella_notices.py", "ceiling"),
