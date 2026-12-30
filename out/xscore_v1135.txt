@@ -1,0 +1,21 @@
+
+=== Stress and economics ===
+winter_extreme/2z/dhw 
+   own plan  : obj 131.357 breach 3543.78 missed K 0.42 in steps [67] 
+   other plan: obj 132.867 breach 0.00 missed K 0.00 in steps []
+Traceback (most recent call last):
+  File "<box>/res/harness/xscore.py", line 18, in <module>
+    S.build_case(**c); print(l, "\n   own plan  :", score(own[l]["p"], own[l]["d"]), "\n   other plan:", score(other[l]["p"], other[l]["d"]), flush=True)
+                                                    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<box>/res/harness/xscore.py", line 12, in score
+    opt, h, objective, weather, draws = box["c"]; s2, d2, heat = om._walk_inputs(opt, np.array(p, float), np.array(d, float), float(opt.model.params.max_electrical_power))
+                                                                 ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<box>/v1135/custom_components/heatpump_optimizer/optimizer.py", line 2060, in _walk_inputs
+    return space, dhw, _shipped_and_received(opt, space, dhw, opt._space_avail)[2]
+                       ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<box>/v1135/custom_components/heatpump_optimizer/optimizer.py", line 430, in _shipped_and_received
+    combined = _plus_term(space, dhw)
+  File "<box>/v1135/custom_components/heatpump_optimizer/optimizer.py", line 402, in _plus_term
+    return total if term is None else total + term
+                                      ~~~~~~^~~~~~
+ValueError: operands could not be broadcast together with shapes (96,) (0,) 

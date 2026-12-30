@@ -1,3 +1,6 @@
 
 === Feature modules: the plan seam ===
   ok   and that house's hot water stays served
+  ok   a day whose every price is 0, or below it, is solved as any other: a plan, no hot water missed beyond full power
+  ok   a combi store's priced miss is no more than that of the same store charged at full power in every step and keeps tap >= dhw_min at the need
+  ok   the work is bounded in counts, no clock: 250 L filled to its limit over two price dips is solved once, in under 12 hot-water builds and 10 000 tank steps; null: with every walk to the horizon's end it takes more steps

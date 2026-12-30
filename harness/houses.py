@@ -40,3 +40,7 @@ _DRY = {k: v for k, v in BASE.items() if "combi" not in k and not k.startswith("
 HOUSES["no-dhw"] = ({**_DRY, **ONE, "dhw_enabled": False, "buffer_tank_volume": 300.}, {"store": {"kind": "two", "hot_litres": 200., "room_litres": 300.}, "zones": [Z1], "loop": 0., "iz": 0.})
 HOUSES["no-tank"] = ({**{k: v for k, v in _DRY.items() if k not in ("topology_layout", "mixing_valve_mode")}, **ONE, "dhw_enabled": False, "buffer_tank_volume": 50.},
                      {"store": {"kind": "two", "hot_litres": 200., "room_litres": 50.}, "zones": [{**Z1, "direct": True}], "loop": 0., "iz": 0.})
+
+# two zones behind a valve, a hot-water tank of its own (the shape of tests/stress.py's 2z/dhw)
+HOUSES["two-tank"] = ({**{k: v for k, v in BASE.items() if "combi" not in k}, **TWO, "buffer_tank_volume": 300., "dhw_tank_volume": 200.},
+                      {"store": {"kind": "two", "hot_litres": 200., "room_litres": 300.}, "zones": [UP, LO], "loop": 0., "iz": .5})
