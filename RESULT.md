@@ -6,7 +6,7 @@ Base: main 5f85c2f1743fcf3e5db7ce83e10010721040c5d1. "Before" is 2ac50c3b08, mai
 
 ## Findings, worst first
 
-1. Note: tests/stress.py was red against main at a5b4956115 (7 of 140), and the three later commits that touch tests do not address it. I did not run it at this head.
+1. Note: tests/stress.py was red against main at a5b4956115 (7 of 140), and the four later commits do not address it. I did not run it at this head.
    - The production code and tests/stress.py are the same at both commits. Six of the seven failures come from this diff: 18 of 54 scenarios are re-planned, so 36 are judged against a floor of 40. The seventh, `light_new/winter`, also reads over budget before #5026.
    - On a pull request run.sh skips stress.py (.github/workflows/tests.yml:461), so its checks can be green while the push to main goes red.
    - It is the third finding of the G1 review. My brief lists only the optimality claims and the drift claims as owed.
