@@ -1,0 +1,7 @@
+{
+  "job_id": "r12-cloud-m2-houses-456",
+  "state": "claimed",
+  "worker": "cloud-3",
+  "updated_at": "2026-12-30T18:51:56Z",
+  "note": "claimed by cloud-3; dispatching fixer subagent"
+}
