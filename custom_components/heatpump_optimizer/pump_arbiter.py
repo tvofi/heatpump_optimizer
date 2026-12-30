@@ -1830,7 +1830,8 @@ def _effective(rec: Any, held: Any, inp: ArbiterInputs, now: datetime) -> Arbite
     step = inp.plan.timestamps[i] if i is not None and i < len(dhw) and dhw[i] > 0.0 else None
     top = _dhw_target(inp) if step else _observed(inp, "dhw_setpoint") or _dhw_target(inp)  # asked for none, the pump keeps its own
     hold_at = (plan_step_start(now) if i is None else inp.plan.timestamps[i]) if override else None
-    duty_switch.note_charge(rec, _reader(inp.hass, inp.config), _entities(inp.config), getattr(inp.params, "one_store", False),
+    duty_switch.note_charge(rec, _reader(inp.hass, inp.config), _entities(inp.config),
+                            inp.params.one_store and inp.params.combi_read_lower_probe,
                             supply_on(inp) is False, _dhw_start_below_c(inp, top), top, step, hold_at=hold_at)
     if i is None or override or rec.run_open is not False:
         return inp

@@ -91192,7 +91192,7 @@ def _fz_cut(fault_since, frost=False):
                            "optimization_interval": 30, "heat_pump_fault_entity": _FZ_FAULT},
         mode=_PA_AUTO, plan=plan, plan_stale=False, entry_released=False,
         state=SimpleNamespace(dhw_temperature=50.0, lower_floor_temperature=21.0),
-        thermal=None, params=SimpleNamespace(dhw_enabled=False, two_zone_enabled=False, min_electrical_power=None, max_electrical_power=None, combi_heat_stop_c=None),
+        thermal=None, params=SimpleNamespace(dhw_enabled=False, two_zone_enabled=False, min_electrical_power=None, max_electrical_power=None, combi_heat_stop_c=None, one_store=False, combi_read_lower_probe=True),
         action={"heat_pump_on": True}, measured_power_kw=None, disinfecting=False, entry=entry,
         opt_config=SimpleNamespace(zones=(), zone_bands=(), zone_shift_c=0.0, away_until=None, get_comfort_temp=lambda hour, when=None: 21.0))
     _sa_dt.freeze(_PA_T0)
