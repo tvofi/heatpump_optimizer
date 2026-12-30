@@ -30536,14 +30536,14 @@ _fl_built = _mk_golden(
 _fl_opt = _fl_built["optimizer"]
 _fl_params = _fl_opt.model.params
 
-def _fl_worst(opt):
+def _fl_worst(opt, built=_fl_built):
     r = opt.optimize(inputs=solve_inputs(
-        initial_state=_fl_built["state"],
-        prices=_fl_built["prices"],
-        outdoor_temps=_fl_built["outdoor"],
-        wind_speeds=_fl_built["wind"],
-        precipitation=_fl_built["rain"],
-        solar_radiation=_fl_built["solar"],
+        initial_state=built["state"],
+        prices=built["prices"],
+        outdoor_temps=built["outdoor"],
+        wind_speeds=built["wind"],
+        precipitation=built["rain"],
+        solar_radiation=built["solar"],
         start_time=_G_START,
     ))
     T = np.asarray(r.dhw_temp_trajectory[1:])
@@ -30560,17 +30560,26 @@ R.check(
 )
 # Mutation value: with the repair neutered, the same solve breaches — the
 # check above genuinely depends on the repair, not on planner luck.
+# Its own plant: on the one above, hold_to_the_hour also cures the neutered repair.
+_fl_low = _mk_golden(
+    two_zone=False, dhw=True,
+    price_profile="summer_typical", weather_profile="winter_cold",
+    config_overrides={"dhw_tank_volume": 120.0},
+    state_overrides={"dhw_temperature": 40.0},
+)
+_fl_held = _fl_worst(_fl_low["optimizer"], _fl_low)
 _FlOpt = DhwPlanner
 _fl_orig = _FlOpt._repair_dhw_floor
 try:
     _FlOpt._repair_dhw_floor = lambda self, ctx, *, plan, **kw: plan
-    _fl_mutant = _fl_worst(_fl_opt)
+    _fl_mutant = _fl_worst(_fl_low["optimizer"], _fl_low)
 finally:
     _FlOpt._repair_dhw_floor = _fl_orig
 R.check(
     "neutering the floor repair reopens the breach (mutation check)",
-    _fl_mutant > 0.5,
-    f"mutant shortfall {_fl_mutant:.2f} °C",
+    _fl_held <= 0.1 and _fl_mutant > 0.5,
+    f"mutant shortfall {_fl_mutant:.2f} °C against the shipped repair's "
+    f"{_fl_held:.2f} °C",
 )
 
 R.section("v4.0.5 — the battery view shares the optimizer's caps")
@@ -41519,14 +41528,17 @@ def _lg_whole_tail_repair(
     return plan
 
 
+# A smaller tank and pump: on the band above, hold_to_the_hour also cures the mutant.
+_LG_SHORT = dict(tank=45.0, volume=150.0, pump=4.0)
+_lg_held_peaks = {s: float(_lg_band(float(s), **_LG_SHORT)[2].max()) for s in _LG_BAND}
 _lg_saved_repair = _LgPlanner._repair_dhw_floor
 try:
     _LgPlanner._repair_dhw_floor = _lg_whole_tail_repair
-    _lg_mut_peaks = {s: float(_lg_band(float(s))[2].max()) for s in _LG_BAND}
+    _lg_mut_peaks = {s: float(_lg_band(float(s), **_LG_SHORT)[2].max()) for s in _LG_BAND}
 finally:
     _LgPlanner._repair_dhw_floor = _lg_saved_repair
-# The bars are the shipped repair's OWN peaks, read the same run: the check
-# above pins those at 60.00 for every charge limit, so "short" is
+# The bars are the shipped repair's OWN peaks on the same plant, read the same
+# run and held at 60.00 for every charge limit, so "short" is
 # ``mutant < shipped - 0.05`` and "more than the observer's 1 °C bar short" is
 # ``< shipped - 1.0``. The two absolutes this replaced (59.95 and 59.0) were
 # the shipped peaks minus the same margins, and they sat exactly on the
@@ -41538,13 +41550,14 @@ finally:
 R.check(
     "the whole-tail bound reproduces the cycle that never reaches "
     "temperature (mutation check)",
-    sum(1 for p, f in ((_lg_mut_peaks[s], _lg_peaks[s]) for s in _LG_BAND)
-        if p < f - 0.05) >= 4
-    and sum(1 for p, f in ((_lg_mut_peaks[s], _lg_peaks[s]) for s in _LG_BAND)
+    all(f >= 59.95 for f in _lg_held_peaks.values())
+    and sum(1 for p, f in ((_lg_mut_peaks[s], _lg_held_peaks[s]) for s in _LG_BAND)
+            if p < f - 0.05) >= 4
+    and sum(1 for p, f in ((_lg_mut_peaks[s], _lg_held_peaks[s]) for s in _LG_BAND)
             if p < f - 1.0) >= 1,
     "mutant peaks " + ", ".join(f"{s}:{_lg_mut_peaks[s]:.2f}" for s in _LG_BAND)
     + " against the shipped repair's "
-    + ", ".join(f"{s}:{_lg_peaks[s]:.2f}" for s in _LG_BAND),
+    + ", ".join(f"{s}:{_lg_held_peaks[s]:.2f}" for s in _LG_BAND),
 )
 
 # The same cycle on other hardware, because the band above is one tank.
@@ -41727,22 +41740,20 @@ R.check(
         for v in _lg_e2e_worst.values()),
     "; ".join(f"{k}: {v[1]:.2f}" for k, v in _lg_e2e_worst.items()),
 )
+# Not a start above: on those, hold_to_the_hour also cures the mutant.
+_LG_TAIL = (19, 167.0, "winter_typical", "winter_mild")
+_lg_e2e_held = _lg_e2e(*_LG_TAIL)
 try:
     _LgPlanner._repair_dhw_floor = _lg_whole_tail_repair
-    _lg_e2e_mut = {
-        k: _lg_e2e(h, s, p, w)
-        for k, (h, s, p, w) in (
-            ("16:00 since 150 h summer", (16, 150.0, "summer_typical",
-                                          "summer_warm")),
-        )
-    }
+    _lg_e2e_mut = _lg_e2e(*_LG_TAIL)
 finally:
     _LgPlanner._repair_dhw_floor = _lg_saved_repair
 R.check(
     "the whole-tail bound puts the demand-window breach back (mutation "
     "check)",
-    all(v[0] > 0.5 for v in _lg_e2e_mut.values()),
-    "; ".join(f"{k}: {v[0]:+.2f} °C" for k, v in _lg_e2e_mut.items()),
+    _lg_e2e_held[0] <= 0.1 and _lg_e2e_mut[0] > 0.5,
+    f"19:00 since 167 h winter: {_lg_e2e_mut[0]:+.2f} °C against the shipped "
+    f"repair's {_lg_e2e_held[0]:+.2f} °C",
 )
 
 
