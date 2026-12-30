@@ -1,2 +1,3 @@
 1798632556 INIT r12-ciproxy-brc-820242c6-stress-before5026
 1798632579 HB alive
+1798632626 CKPT checked out 820242c; baseline 2ac50c3 present; starting run 1 stress (GOLDEN_REF baseline, GOLDEN_MODE=drift) snapshot 1f5e61545cde
