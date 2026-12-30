@@ -13646,7 +13646,7 @@ _SH_NAMES_A_SLAB = {
     "thermal_model.py": {"simulate_trajectory_with_dhw", "update_slab_from_return_temp"},
     "zone_groups.py": {"zone_temperatures", "with_zone_temperatures"},
     "topology.py": {"_advisor_temps"},
-    "zone_physics.py": {"house_tracks", "_pack_unvalved_state", "_state_tuples", "_step_unvalved_1z"},
+    "zone_physics.py": {"house_tracks", "_state_tuples", "_step_unvalved_1z"},
     "zone_solver.py": {"zone_table"}}
 
 
