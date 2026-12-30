@@ -36,7 +36,7 @@ self-test loop-ledger rc=0 (50 s, logs/027.log)
 self-test field-coverage rc=0 (24 s, logs/028.log)
 self-test comment-poster rc=0 (0 s, logs/029.log)
 self-test push-script-decisions rc=0 (2 s, logs/030.log)
-self-test app-push: NOT RUN
+self-test app-push rc=0 (67 s, logs/031.log)
 self-test app-approval: NOT RUN
 self-test merge-main-bot: NOT RUN
 self-test figure-block: NOT RUN
