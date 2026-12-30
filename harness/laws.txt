@@ -1,0 +1,49 @@
+kind of house                                houses  worst room or slab, K        worst tank, K   over 0.05 K
+one zone, floor + both lists, direct            8     1.5094 slab              34.7018        5
+one zone, floor + both lists, manual           16     1.9618 slab              44.6948       10
+one zone, floor + both lists, none              8     0.0050 room               4.8030        0
+one zone, floor, direct                        24     0.0228 slab               0.0455        0
+one zone, floor, manual                        48     0.0159 room               0.0200        0
+one zone, floor, none                          24     0.0069 room               5.0451        0
+one zone, radiators + both lists, direct        8     2.3056 slab              21.5050        5
+one zone, radiators + both lists, manual       16     2.3968 slab              39.1828       12
+one zone, radiators + both lists, none          8     0.0988 slab               4.1259        1
+one zone, radiators, direct                    24     0.0047 room               0.0047        0
+one zone, radiators, manual                    48     0.0086 room               0.0109        0
+one zone, radiators, none                      24     0.0091 room               4.6438        0
+one zone, unset + both lists, direct            4     0.6231 room               7.1786        4
+one zone, unset + both lists, manual            8     0.8011 slab              23.6282        5
+one zone, unset + both lists, none              4     0.0048 slab               4.2203        0
+one zone, unset, direct                        12     0.0055 slab               0.0099        0
+one zone, unset, manual                        24     0.0113 room               0.0176        0
+one zone, unset, none                          12     0.0073 room               5.2440        0
+two zones, floor / floor + both lists, direct    4     0.4036 upper              2.5050        1
+two zones, floor / floor + both lists, manual    8     0.8434 slab               7.3188        2
+two zones, floor / floor + both lists, none     4     0.0123 lower              0.0000        0
+two zones, floor / floor, direct               12     0.0171 slab               0.0108        0
+two zones, floor / floor, manual               24     0.0292 lower              0.0302        0
+two zones, floor / floor, none                 12     0.0168 slab               0.0000        0
+two zones, floor / radiators + both lists, direct    4     0.2127 slab               1.2541        2
+two zones, floor / radiators + both lists, manual    8     2.5430 slab              22.3543        8
+two zones, floor / radiators + both lists, none    4     0.1070 slab               0.0000        2
+two zones, floor / radiators, direct           12     0.0096 slab               0.0089        0
+two zones, floor / radiators, manual           24     0.0131 slab               0.0458        0
+two zones, floor / radiators, none             12     0.0334 slab               0.0000        0
+two zones, radiators / floor + both lists, direct    4     0.3832 lower              1.2875        3
+two zones, radiators / floor + both lists, manual    8     1.0671 upper             18.6734        6
+two zones, radiators / floor + both lists, none    4     0.0037 upper              0.0000        0
+two zones, radiators / floor, direct           12     0.0101 lower              0.0125        0
+two zones, radiators / floor, manual           24     0.0147 lower              0.0187        0
+two zones, radiators / floor, none             12     0.0352 slab               0.0000        0
+two zones, radiators / radiators + both lists, direct    4     0.4936 slab               2.6412        4
+two zones, radiators / radiators + both lists, manual    8     2.3709 upper             31.7736        6
+two zones, radiators / radiators + both lists, none    4     0.0740 slab               0.0000        1
+two zones, radiators / radiators, direct       12     0.0034 upper              0.0069        0
+two zones, radiators / radiators, manual       24     0.0075 lower              0.0070        0
+two zones, radiators / radiators, none         12     0.0064 lower              0.0000        0
+two zones, unset / unset + both lists, direct    4     0.0973 lower              0.9440        2
+two zones, unset / unset + both lists, manual    8     0.3135 lower              3.2620        3
+two zones, unset / unset + both lists, none     4     0.0054 upper              0.0000        0
+two zones, unset / unset, direct               12     0.0089 lower              0.0042        0
+two zones, unset / unset, manual               24     0.0178 lower              0.0208        0
+two zones, unset / unset, none                 12     0.0105 lower              0.0000        0

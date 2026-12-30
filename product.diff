@@ -1,5 +1,18 @@
+diff --git a/custom_components/heatpump_optimizer/published_plan.py b/custom_components/heatpump_optimizer/published_plan.py
+index c6cbdee9ad..137fbdd798 100644
+--- a/custom_components/heatpump_optimizer/published_plan.py
++++ b/custom_components/heatpump_optimizer/published_plan.py
+@@ -201,7 +201,7 @@ def dhw_plan_info(
+         "dhw_peak_usage_hours": (hours[high_usage][:24].astype(int) % 24).tolist(),
+         "dhw_preheat_lead_hours": round(plan.max_lead_hours, 2),
+         "dhw_min_temperature": float(params.dhw_min_temp),
+-        "dhw_target_temperature": float(params.dhw_setpoint),
++        "dhw_target_temperature": float(params.dhw_tank_setpoint),
+         "dhw_usage_intensity_now": float(usage[0]) if len(usage) else 1.0,
+         "dhw_windows": plan.windows_text,
+         **_resolved_windows(params),
 diff --git a/custom_components/heatpump_optimizer/zone_physics.py b/custom_components/heatpump_optimizer/zone_physics.py
-index 84363cc1d9..fa8fc5990c 100644
+index 84363cc1d9..61f8eede1d 100644
 --- a/custom_components/heatpump_optimizer/zone_physics.py
 +++ b/custom_components/heatpump_optimizer/zone_physics.py
 @@ -262,6 +262,11 @@ class _Flows(NamedTuple):
@@ -41,16 +54,7 @@ index 84363cc1d9..fa8fc5990c 100644
          zones = zone_arrays(p.zones)
          self.zones, self.circuits = zones, zone_circuits(p, emitter_factor)
          self.places = zones.heated if self.circuits.places is None else self.circuits.places
-@@ -814,7 +819,7 @@ def _direct_q_list(
- 
- 
- def _pack_unvalved_state(
--    plant: _PreparedPlant, state: ThermalState, step: StepInput, new_air: tuple[float, ...], new_slab: list[float],
-+    plant: _PreparedPlant, state: ThermalState, step: StepInput, new_air: tuple[float, ...], new_slab: list[float], dt_hours: float,
- ) -> ThermalState:
-     room = sum(a * w for a, w in zip(new_air, plant.area_share_t))
-     upper = new_air[0]
-@@ -826,11 +831,12 @@ def _pack_unvalved_state(
+@@ -826,8 +831,8 @@ def _pack_unvalved_state(
      else:
          upper_slab_c = None
          if plant.slabs_t:
@@ -61,11 +65,7 @@ index 84363cc1d9..fa8fc5990c 100644
          else:
              slab_c = state.slab_temperature
      out = copy.copy(state)
-+    out.buffer_tank_temperature = float(_stood(plant.params, float(state.buffer_tank_temperature), dt_hours))
-     out.zone_temperatures = new_air if plant.nzone_active else None
-     out.zone_slab_temperatures = tuple(new_slab) if plant.nzone_active else None
-     out.room_temperature, out.upper_floor_temperature, out.lower_floor_temperature = room, upper, lower
-@@ -863,16 +869,12 @@ def _step_unvalved_1z(
+@@ -863,14 +868,9 @@ def _step_unvalved_1z(
      x0, x1 = float(state.room_temperature), float(state.slab_temperature)
      held_limits = (limits or plant.direct_limits(dt_hours)) if step.measured_kw is None else None
      q_list, refused = _direct_q_list(plant, [x0, x1] if plant.slabs_t else [x0], pump_kw, pump_kw + step.ext_kw, dt_hours, held_limits)
@@ -82,16 +82,38 @@ index 84363cc1d9..fa8fc5990c 100644
 +    a0, s0 = new_x[0], new_x[1] if plant.slabs_t else x1
      model._step_buffer_refused = refused
      out = copy.copy(state)
-+    out.buffer_tank_temperature = float(_stood(plant.params, float(state.buffer_tank_temperature), dt_hours))
      out.room_temperature = out.upper_floor_temperature = out.lower_floor_temperature = a0
-     out.slab_temperature, out.upper_slab_temperature = s0, None
-     out.zone_temperatures = out.zone_slab_temperatures = None
-@@ -898,7 +900,7 @@ def _step_unvalved_fast(
-     new_slab = list(slab_t)
-     for pos, s_idx in enumerate(plant.slabs_t):
-         new_slab[s_idx] = new_x[plant.k + pos]
--    return _pack_unvalved_state(plant, state, step, tuple(new_x[:plant.k]), new_slab)
-+    return _pack_unvalved_state(plant, state, step, tuple(new_x[:plant.k]), new_slab, dt_hours)
+@@ -964,7 +964,9 @@ def step_implicit_nzone(
+     """One step of the zone groups using a prepared plant, matching :func:`simulate_nzone`'s first step."""
+     plant = _prepared_plant(model, model._emitter_factor)
+     if not plant.throttled:
+-        return _step_unvalved_fast(model, plant, state, step, dt_hours, limits)
++        out = _step_unvalved_fast(model, plant, state, step, dt_hours, limits)
++        out.buffer_tank_temperature = float(_stood(plant.params, float(state.buffer_tank_temperature), dt_hours))
++        return out
+     return _step_valved_fast(model, plant, state, step, dt_hours, limits)
  
- 
- def _step_valved_prep(
+ def house_tracks(p: ThermalParameters, start: ThermalState, run: NZoneRun, sourced: bool) -> dict[str, Any]:
+@@ -977,11 +979,13 @@ def house_tracks(p: ThermalParameters, start: ThermalState, run: NZoneRun, sourc
+     room, upper, lower, slab = house_temperatures(
+         zone_arrays(p.zones), np.moveaxis(air_view, 1, 2), np.moveaxis(run.slab, 1, 2))
+     upper_slab_track: np.ndarray | None = None
++    slab_start = start.slab_temperature
+     if p.two_floors:
+         fl = floor_slabs(p)
+         if fl[0] is not None:
+             upper_slab_track = np.array(run.slab[:, 0, :])
+             slab_track = run.slab[:, 1, :] if fl[1] is not None else run.slab[:, 0, :]
++            slab_start = start.slab_temperature if fl[1] is not None else run.slab[0, 0, 0]  # the only slab is the upper one
+         else:
+             slab_track = run.slab[:, 1, :] if fl[1] is not None else np.full_like(room, start.slab_temperature)
+     else:
+@@ -991,7 +995,7 @@ def house_tracks(p: ThermalParameters, start: ThermalState, run: NZoneRun, sourc
+     else:
+         tracks = {
+             "room": (room, start.room_temperature), "upper": (upper, start.upper_floor_temperature),
+-            "lower": (lower, start.lower_floor_temperature), "slab": (slab_track, start.slab_temperature),
++            "lower": (lower, start.lower_floor_temperature), "slab": (slab_track, slab_start),
+         }
+         opened = {name: np.array(track) for name, (track, _) in tracks.items()}
+         for name, (_, first) in tracks.items():

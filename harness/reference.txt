@@ -1,0 +1,18 @@
+== base
+one zone (null)                  35.27 kWh electric a day, ends at 21.00 / 21.00 C
+two zones (null)                 35.63 kWh electric a day, ends at 20.82 / 21.74 C
+radiators on both floors         35.63 kWh electric a day, ends at 20.82 / 21.74 C
+one zone, radiators + floor      35.27 kWh electric a day, ends at 21.00 / 21.00 C
+two zones, both + both           36.26 kWh electric a day, ends at 21.24 / 22.18 C
+== head
+one zone (null)                  35.27 kWh electric a day, ends at 21.00 / 21.00 C
+two zones (null)                 35.63 kWh electric a day, ends at 20.82 / 21.74 C
+radiators on both floors         34.29 kWh electric a day, ends at 20.83 / 21.90 C
+one zone, radiators + floor      71.28 kWh electric a day, ends at 21.32 / 21.32 C
+two zones, both + both           35.82 kWh electric a day, ends at 20.94 / 21.87 C
+== tests
+one zone (null)                  35.27 kWh electric a day, ends at 21.00 / 21.00 C
+two zones (null)                 35.63 kWh electric a day, ends at 20.82 / 21.74 C
+radiators on both floors         35.63 kWh electric a day, ends at 20.82 / 21.74 C
+one zone, radiators + floor      35.27 kWh electric a day, ends at 21.00 / 21.00 C
+two zones, both + both           35.82 kWh electric a day, ends at 20.94 / 21.87 C

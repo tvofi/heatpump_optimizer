@@ -1,0 +1,21 @@
+tank, batch: 4 fail
+      radiators above floor heating, or an answer missing: 120 random houses stay within half 
+      the former step and the engine are one law: walked in steps 8 times shorter, 60 random h
+      a lone step is the batch's first step in 720 random houses: every circuit's heat, every 
+      without a valve the idle tank cools towards its room by its own loss, in every kind of h
+tank, lone step: 1 fail
+      a lone step is the batch's first step in 720 random houses: every circuit's heat, every 
+second circuit: 1 fail
+      a lone step is the batch's first step in 720 random houses: every circuit's heat, every 
+second zone's weather: 2 fail
+      a lone step is the batch's first step in 720 random houses: every circuit's heat, every 
+      no valve, radiators and radiators: the reference thermostat holds like floors at the tar
+slab by mass: 1 fail
+      a lone step is the batch's first step in 720 random houses: every circuit's heat, every 
+own copy of the parameters: 3 fail
+      a model whose parameters are edited after a step answers for the edited house
+      a lone step takes the ceiling's limits once for its length and house, and anew for anoth
+      a lone step takes the ceiling's limits once for its length and house, and anew for anoth
+slab opens at the upper one: 1 fail
+      floor heating above radiators: the house's slab is the upper one from the first figure o
+null: nothing taken back: 0 fail
