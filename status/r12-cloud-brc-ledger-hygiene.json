@@ -1,6 +1,33 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "updated_at": "2026-12-30T19:39:41Z",
-  "note": "claimed by cloud-2; dispatching subagent"
+  "pushed_refs": [
+    "refs/heads/handoff-wip/r12-cloud-brc-ledger-hygiene"
+  ],
+  "scripts": [
+    {
+      "cmd": "python3 tests/mutation_table.py --normalize",
+      "rc": 0,
+      "last_line": "NORMALIZED mutation_budgets.json and mutation_ledger/: 12723 disposition(s), 0 retired key(s) naming no site"
+    },
+    {
+      "cmd": "python3 tests/mutation_table.py --anchor 'custom_components/heatpump_optimizer/zone_physics.py:simulate_nzone RETURN_DEL 437d6b9e' --scripts tests/validate.py",
+      "rc": 0,
+      "last_line": "  killed by tests/validate.py: custom_components/heatpump_optimizer/zone_physics.py:634 RETURN_DEL"
+    },
+    {
+      "cmd": "python3 -I tools/audit/seat/ref_privacy.py guard --ref refs/heads/handoff-wip/r12-cloud-brc-ledger-hygiene --commits HEAD --over d3371c25c8 --strict",
+      "rc": 0,
+      "last_line": "(empty, 0 violations)"
+    }
+  ],
+  "not_run": [
+    "tests/mutation_table.py --pin-killed (out of scope: stale ledger hygiene only)",
+    "tests/mutation_table.py --scope changed --base a5b4956115a9a399e00bf0a157b2f22779569653 --max 9999 (full drive)",
+    "tests/structure.py",
+    "tests/entities.py",
+    "tests/validate.py (standalone)"
+  ],
+  "updated_at": "2026-12-30T19:56:21Z",
+  "note": "HEAD ff5653914737 pushed to refs/heads/handoff-wip/r12-cloud-brc-ledger-hygiene; re-anchored simulate_nzone RETURN_DEL 52aa7d43->437d6b9e (killed by tests/validate.py, 1/1 reproduced); mutation_table --normalize rc=0 (0 retired keys, ledger agrees with inventory)"
 }
