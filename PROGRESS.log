@@ -4,3 +4,4 @@
 1798644546 CKPT plan.txt has 1 line: GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/entities.py; starting whole.py run detached snapshot 8d031623bc0b
 1798644555 HB waits for done-ciproxy-late
 1798644830 HB alive
+1798644832 HB waits for done-ciproxy-late
