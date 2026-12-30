@@ -45,3 +45,4 @@
 1798633618 CKPT run.sh rc=1 (4 scripts FAILED: features_plan, features_model, entities, doc_claims); lints, structure, no-copies rc=0; replay rerun with fixed path snapshot a0fd3d147351
 1798633629 HB waits for done-replay2
 1798633695 HB waits for done-replay2
+1798633969 HB waits for done-replay2
