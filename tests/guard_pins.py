@@ -17438,7 +17438,7 @@ def _r12_late_repairs_pins() -> dict[str, bool]:
             state=lambda: st,
             model=lambda: mdl,
             publish=lambda **_kw: None,
-            frozen=lambda *_a, **_kw: "frozen",
+            frozen=lambda *_a, **_kw: None,
             freezes=lambda: SimpleNamespace(note_freeze=lambda *_a, **_kw: None),
             signals=lambda: SimpleNamespace(defrosting=False, mode_observed=False, mode_live=False, duty=None, mode=SimpleNamespace(key="space", cooling=False, dhw=False, space_heat=True)),
             measured_power=lambda: measured_pwr,
