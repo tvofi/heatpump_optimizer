@@ -1,3 +1,4 @@
 1798659013 INIT r12-brc-pins-1
 1798659023 HB waits for done-unshallow
 1798659200 CKPT mutation shard 1/6 started snapshot a84243bfe05a
+1798659249 CKPT brc-pins-1 published: handoff/brc-pins-1 refused at start snapshot 74d0d74a6d2c
