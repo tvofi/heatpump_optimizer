@@ -1,7 +1,10 @@
 {
   "job_id": "r12-cloud-m2-late-text",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-3",
-  "updated_at": "2026-12-30T16:28:38Z",
-  "note": "claimed by cloud-3; dispatching fixer subagent"
+  "pushed_refs": [
+    "refs/heads/handoff-wip/r12-cloud-m2-late-text@6299060a265dd8cb46219e7dcc3d81fe74974487"
+  ],
+  "updated_at": "2026-12-30T18:22:02Z",
+  "note": "done at 6299060a265dd8cb46219e7dcc3d81fe74974487 (18 files, 0 prod Python changes, strings.json==translations/en.json). IDs taken (44): S1-S6, C1-C15, W1-W6, M1-M8, B1-B2, L1-L7. IDs left (0): none. IDs moved to Round 13 (7): P1-P7. Checks: doc_claims.py rc=0 'ALL 494 checks PASSED'; md_tables.mjs rc=0 'RESULT doc_misrendered_lines=0 count'; comment_ratchet.py rc=0 'comment_ratchet: OK'; structure.py rc=0 'STRUCTURE RATCHET PASSED'; entities.py rc=0 'ALL 3498 ENTITY CHECKS PASSED'. NOT RUN: stress.py, golden.py, features.py, guard_pins.py, frontend.py, config_flow_steps.py, mutation_table.py."
 }
