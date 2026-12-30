@@ -5,3 +5,4 @@
 1798626359 CKPT replay chain started detached: run.sh, structure, lints, owed-reds, no-copies, 43-step selftest replay snapshot 6768f00a86a0
 1798626368 HB waits for done-replay
 1798626487 HB alive
+1798626642 HB waits for done-replay
