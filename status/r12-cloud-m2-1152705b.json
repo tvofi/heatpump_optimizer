@@ -1,7 +1,10 @@
 {
   "job_id": "r12-cloud-m2-1152705b",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-3",
-  "updated_at": "2026-12-30T16:59:40Z",
-  "note": "claimed by cloud-3; dispatching fixer subagent"
+  "pushed_refs": [
+    "refs/heads/handoff-wip/r12-cloud-m2-1152705b@d21651edf99147f560fba2badafebbcdba827f1c"
+  ],
+  "updated_at": "2026-12-30T17:14:26Z",
+  "note": "done at d21651edf99147f560fba2badafebbcdba827f1c (3 test-only files: guard_pins.py, features_surface.py, open_meteo.py). Mutant 1152705b proof: BEFORE=SURVIVED 1152705b (rc=0), AFTER=KILLED 1152705b (rc=0) via mutant_run.py + guard_pins.py. Checks: guard_pins.py rc=0 'ALL 1029 GUARD PIN CHECKS PASSED'; features_surface.py rc=0 'ALL 1460 FEATURE CHECKS (surface) PASSED'; open_meteo.py rc=0 'ALL OPEN-METEO CHECKS PASSED'; comment_ratchet.py rc=0 'comment_ratchet: OK'; structure.py rc=0 'STRUCTURE RATCHET PASSED'; closure.py canonical rc=0 'is in the layout'; closure.py no-copies rc=0 'closure: no test file defines a symbol production also defines'. NOT RUN: features.py, features_actuation.py, features_cycle.py, features_model.py, mutation_table.py, entities.py, env_drift.py, playwright/UI, mypy."
 }
