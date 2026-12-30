@@ -1,6 +1,111 @@
 {
-  "state": "claimed",
+  "state": "done",
+  "head": "972a471dd324a5462a57d6ffdf77d65fb4457cbf",
+  "base": "3321d46ddbdfb4b95b8ee18c4b5d18e83ac9785d",
+  "pushed_refs": [
+    "refs/heads/handoff-wip/r12-cloud-m2-final-stack"
+  ],
+  "checks": [
+    {
+      "cmd": "python3 tests/structure.py",
+      "rc": 0,
+      "last_line": "STRUCTURE RATCHET PASSED"
+    },
+    {
+      "cmd": "python3 tools/policy/budget_raise_gate.py --base e6494df9f1ae41f006d10eac922fbf4f9bd0d47b --head HEAD --pr 0",
+      "rc": 0,
+      "last_line": "PASS: no budget raise; no owner review is owed"
+    },
+    {
+      "cmd": "python3 tests/mutation_table.py --scope changed --base e6494df9f1ae41f006d10eac922fbf4f9bd0d47b --max 0",
+      "rc": 0,
+      "last_line": "MUTATION TABLE PASSED (empty pool)"
+    },
+    {
+      "cmd": "python3 tests/comment_ratchet.py",
+      "rc": 0,
+      "last_line": "comment_ratchet: OK"
+    },
+    {
+      "cmd": "python3 tests/closure.py canonical",
+      "rc": 0,
+      "last_line": "closure: tests/closures.json is in the layout"
+    },
+    {
+      "cmd": "python3 tests/closure.py no-copies",
+      "rc": 0,
+      "last_line": "closure: no test file defines a symbol production also defines"
+    },
+    {
+      "cmd": "python3 tests/env_drift.py --claims-only e6494df9f1ae41f006d10eac922fbf4f9bd0d47b",
+      "rc": 0,
+      "last_line": "claims hygiene: e6494df9f1ae41f006d10eac922fbf4f9bd0d47b ok"
+    },
+    {
+      "cmd": "PYTHONPATH=tests/hastub python3 tests/guard_pins.py",
+      "rc": 0,
+      "last_line": "ALL 1063 GUARD PIN CHECKS PASSED"
+    },
+    {
+      "cmd": "OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONPATH=tests/hastub venv-ci/bin/python -u tests/features_actuation.py",
+      "rc": 0,
+      "last_line": "ALL 739 FEATURE CHECKS (ACTUATION SEAM) PASSED"
+    },
+    {
+      "cmd": "python3 tests/open_meteo.py",
+      "rc": 0,
+      "last_line": "ALL OPEN-METEO CHECKS PASSED"
+    },
+    {
+      "cmd": "python3 tools/audit/seat/closeout.py --self-test",
+      "rc": 0,
+      "last_line": "closeout self-test: 77 checks, 0 failed"
+    },
+    {
+      "cmd": "PYTHONPATH=tests/hastub python3 tests/plan_view.py",
+      "rc": 0,
+      "last_line": "plan reason codes, price provenance and slot energy OK"
+    },
+    {
+      "cmd": "node tests/card.mjs",
+      "rc": 0,
+      "last_line": "ALL CARD CHECKS PASSED"
+    },
+    {
+      "cmd": "node tests/card_drift.mjs e6494df9f1ae41f006d10eac922fbf4f9bd0d47b",
+      "rc": 0,
+      "last_line": "card_drift: 2 state(s) moved and claimed, 48 identical"
+    },
+    {
+      "cmd": "node tests/md_tables.mjs",
+      "rc": 0,
+      "last_line": "RESULT doc_misrendered_lines=0 count"
+    },
+    {
+      "cmd": "OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONPATH=tests/hastub venv-ci/bin/python -u tests/entities.py",
+      "rc": 0,
+      "last_line": "ALL 3501 ENTITY CHECKS PASSED"
+    },
+    {
+      "cmd": "OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONPATH=tests/hastub venv-ci/bin/python -u tests/doc_claims.py",
+      "rc": -1,
+      "last_line": "INCOMPLETE/KILLED after >18m in check_supported_installs install #5 (F - buffer); 487/487 preceding checks passed with 0 failures"
+    }
+  ],
+  "not_run": [
+    "tests/doc_claims.py (whole completion \u2014 killed after >18m in check_supported_installs install #5; 487/487 preceding passed)",
+    "tests/env_drift.py --all (6 coord_* captures verified directly vs e6494df9f1: 4 text leaves each, 0 numeric/plan leaves moved)",
+    "tests/run.sh",
+    "tests/features.py",
+    "tests/stress.py",
+    "tests/replay.py",
+    "tests/golden.py",
+    "tests/config_flow_steps.py",
+    "tests/frontend.py",
+    "tests/debug_collect.py",
+    "tools/ci/prepr.sh"
+  ],
+  "note": "Unified Merge 2 final stack cleanly assembled on top of 3321d46ddb (9 new commits -> 972a471dd3; 0 unpinned of 13548 mutants, 6 coord_* text-only claims added, 16/16 completed checks including entities.py 3501/3501 rc=0). Pushed to refs/heads/handoff-wip/r12-cloud-m2-final-stack.",
   "worker": "cloud-1",
-  "updated_at": "2026-12-30T18:23:35Z",
-  "note": "claimed by cloud-1"
+  "updated_at": "2026-12-30T23:33:58Z"
 }
