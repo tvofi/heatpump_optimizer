@@ -50,4 +50,4 @@ GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_plan.py rc=1 (88 s
     | AttributeError: module 'heatpump_optimizer.optimizer' has no attribute '_at_exo'
 NOTE the plan names no closures, no coverage, no stress, no mutation: ask another record or GitHub for these
 REASON: GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_plan.py rc=1: AttributeError: module 'heatpump_optimizer.optimizer' has no attribute '_at_exo'
-VERDICT: INCOMPLETE
+VERDICT: FAIL
