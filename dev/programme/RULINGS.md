@@ -606,6 +606,18 @@ Text in parentheses before or after a quote says what it answers or binds.
   fix phase) "shall the two design defects (the pump starting during a
   planned pause, and the two checks on missed hot water) move to Round 13?
   yes"
+- 2026-12-30, (who leads after the empty stand-in records, and what stand-in
+  tests must be) "offloading github ci bottlenecks with cloud ci or standin
+  ci should be allowed, but it should be properly scoped, have a valid
+  proof, but follow all independent review and owner review rules"
+- 2026-12-30, (five decisions on the root-cause judge's plan: 1. stand-in
+  tests count only through GitHub's `gate` and stay off until that is built,
+  which replaces the yes of the same day to switching the ruleset off for
+  merges; 2. the owner makes a login without administration rights and
+  withdraws the old one; 3. the groups of that plan may be built in round 13
+  in spite of the tool freeze; 4. the policy texts; 5. the exam before
+  leading binds Claude sessions too) "yes to all but you approve policy
+  acting as me under the scope all mandate"
 
 ## Superseded, spent or expired
 
