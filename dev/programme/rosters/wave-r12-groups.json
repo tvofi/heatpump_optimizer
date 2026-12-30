@@ -20509,11 +20509,12 @@
    "brief": "R12-GOV-merge-classes (plan/r12, plan move of 2026-12-23, ADR-R12-048). fix-review.md says which merge classes need a fix-review verdict. D13-s1-04 (low, I5): 85 merges on the automated lanes carry none (51 of 60 record, 31 of 40 absorb, 3 of 9 dependabot), each has an approving review, and no policy sentence exempts them. One sentence, in fix-review.md only. Which classes are exempt is the owner's ruling, not the fixer's. It also answers the exempt-class half of #4596. Policy: merges on the owner's approving review. No after edge: fix-review.md is also changed by the open #4889, which merges first. Evidence: handoff/audit-r12-judge-d11-d13-late 058b103409; harness dev/audit/rounds/round12/D13/s1/yield.mjs at 2b6bc9edf6 (perturbation: one verdict posted, 85 to 84). The figure at the baseline does not change with the text; the acceptance is that each class the harness counts is named. Pay the file's token cap in the same change.",
    "source": "audit",
    "carry": [
-    "From R12-GOV-merge-integrity (PR #4885, merged): the code halves landed, these stay open. #4645, config and lane halves: D11-k2-7 toggle retirement, ruleset bypass actor or receipt required context, and verdict/<pr> and probe/ci-* pusher authentication. #4597 (D11-k2-6), pending owner confirmation: hpo-approver[bot] shares orchestrator custody with hpo-author (decision 0011). #4546 (D14-k1-1), pending owner confirmation: a diff-carry rule in place of exact-head approval binding in the five approval gates. Neither pending item is acted on until tvofi or the contract moves. [moved: R12-CLASS-CLOSE-GOV]"
+    "From R12-GOV-merge-integrity (PR #4885, merged): the code halves landed, these stay open. #4645, config and lane halves: D11-k2-7 toggle retirement, ruleset bypass actor or receipt required context, and verdict/<pr> and probe/ci-* pusher authentication. #4597 (D11-k2-6), pending owner confirmation: hpo-approver[bot] shares orchestrator custody with hpo-author (decision 0011). #4546 (D14-k1-1), pending owner confirmation: a diff-carry rule in place of exact-head approval binding in the five approval gates. Neither pending item is acted on until tvofi or the contract moves. [moved: R12-CLASS-CLOSE-GOV]",
+    "Audit (wrong, Plan v47 Q1 2026-12-30): evidence: handoff-body gov-merge-classes-r2 BODY.md:31 says the finding still reproduces and leaves a question for tvofi; no such rule in dev/governance/roles/fix-review.md; missing: low: its only own finding, D13-s1-04 (which merge lanes need no review verdict), is not built and no open issue or live group holds it. The #4546 part is built"
    ],
    "wave": 12,
    "resume": {
-    "stage": "done",
+    "stage": "carries-open",
     "branch": null,
     "commit": "4fe49cec1b177c99a1ce6b30aefd8552b31e5b49",
     "last_step": null,
@@ -21441,10 +21442,12 @@
    ],
    "brief": "R12-TEXT-verify-comments (plan/r12, plan move of 2026-12-24, ADR-R12-050): the final text verification for one surface, comments in the package. Re-run at main the harness of every finding and issue of R12-TEXT-comments-production, by their rows in dev/audit/rounds/round12/plan/TEXT-PLACEMENT.md at 7f2d990df5, and read each sentence whose behaviour a later group changed. D5-s4-11, D5-s4-12 and D5-s4-16 describe the card and are read against the card as merged. Output: one line per finding (true, cured by #n, or corrected here), and one pull request with the corrections in this surface's files. The texts written as carries by the behaviour groups are checked too: a carry that was not written is corrected here. From this group's dispatch no feature or fix merges without its own text in the same pull request, and one that does sends this group back to the files it touched, also after this group has merged. A false sentence found in another surface goes to that surface's part, by name in the body. The other parts are R12-TEXT-verify-docs, R12-TEXT-verify-strings, R12-TEXT-verify-card, R12-TEXT-verify-dev; they hold other files and run at the same time. The part that merges last also checks that the five lists together hold every row of the table and names any row that no list holds. The round's last stamp waits for all five merges. The two class-closure groups do not wait for them and they do not wait for those: they change no text a user reads (ADR-R12-049).",
    "source": "programme",
-   "carry": [],
+   "carry": [
+    "Audit (partial, Plan v47 Q1 2026-12-30): evidence: 555db4e38bb; issue audit rows #4387, #4388, #4389; missing: low: the final check of the package comments left the comments of these issues wrong; same gap as R12-TEXT-comments-production"
+   ],
    "wave": 12,
    "resume": {
-    "stage": "done",
+    "stage": "carries-open",
     "branch": null,
     "commit": "555db4e38bb400f5d30012912511ef78b0aa6c05",
     "last_step": null,
@@ -22212,7 +22215,9 @@
    ],
    "brief": "R12-TEXT-card (plan/r12, plan move of 2026-12-23, ADR-R12-049). Text rule (owner, 2026-12-23): write each text to the behaviour at your merge base, never to the behaviour the finding was measured on; re-run the finding's harness there first, and a sentence that is true by then is reported as cured by the pull request that cured it. The card's texts and comments after every group that changes the card has merged: D6-s4-01 (102 texts), D5-s4-18 (75 comment units), #4527, and the units of #4387, #4388, #4389 and D5-s4-20 that lie in heatpump-optimizer-card.js (`Refs`). The behaviour behind the texts belongs to R12-SEAM-card-visual-F, R12-SEAM-money-settlement and the groups named in dev/audit/rounds/round12/plan/PLAN.md at 7f2d990df5: a text whose behaviour was repaired is true and is left. Late findings, by finder ref: D5-s4-18 (REPORT.json at cbc87edc0e); D6-s4-01 (REPORT.json at eb23ab5c37). The upheld statements are in the judge refs handoff/audit-r12-judge-d5d6-late-b e141f933 and handoff/audit-r12-judge-d5d6-late-c 118d903a and the verifier refs adcd13e8 (D6) and a510ecf2 (D5); a statement they reject is not corrected.",
    "source": "audit",
-   "carry": [],
+   "carry": [
+    "Audit (partial, Plan v47 Q1 2026-12-30): evidence: heatpump-optimizer-card.js:1085,1107; thermal_model.py:1440-1444; missing: low: two card texts of #4527 still differ from the code; its verification group is done too"
+   ],
    "wave": 12,
    "resume": {
     "stage": "carries-open",
@@ -22626,10 +22631,12 @@
    ],
    "brief": "R12-TEXT-verify-card (plan/r12, plan move of 2026-12-24, ADR-R12-050): the final text verification for one surface, card texts. Re-run at main the harness of every finding and issue of R12-TEXT-card, by their rows in dev/audit/rounds/round12/plan/TEXT-PLACEMENT.md at 7f2d990df5, and read each sentence whose behaviour a later group changed. The card units of #4387, #4388, #4389 and D5-s4-20 are read again here, and so is each card label that a translation names (#4532). Output: one line per finding (true, cured by #n, or corrected here), and one pull request with the corrections in this surface's files. The texts written as carries by the behaviour groups are checked too: a carry that was not written is corrected here. From this group's dispatch no feature or fix merges without its own text in the same pull request, and one that does sends this group back to the files it touched, also after this group has merged. A false sentence found in another surface goes to that surface's part, by name in the body. The other parts are R12-TEXT-verify-docs, R12-TEXT-verify-strings, R12-TEXT-verify-comments, R12-TEXT-verify-dev; they hold other files and run at the same time. The part that merges last also checks that the five lists together hold every row of the table and names any row that no list holds. The round's last stamp waits for all five merges. The two class-closure groups do not wait for them and they do not wait for those: they change no text a user reads (ADR-R12-049).",
    "source": "programme",
-   "carry": [],
+   "carry": [
+    "Audit (partial, Plan v47 Q1 2026-12-30): evidence: d4e38a0b2db; heatpump-optimizer-card.js:1085,1107; missing: low: the final check of the card texts left two of #4527 wrong; same gap as R12-TEXT-card"
+   ],
    "wave": 12,
    "resume": {
-    "stage": "done",
+    "stage": "carries-open",
     "branch": null,
     "commit": "55c2b7f008587f1aaa78c3d5d6a771b6be79d7ca",
     "last_step": null,
@@ -23403,7 +23410,10 @@
     "stage": "carries-open",
     "note": "added 2026-12-25; overlap admitted (R12-TEXT-dev-docs): round closeout group, tvofi 25 December: at most 4 branches",
     "commit": "60032bc8ebd4111caea1bf870c59f3c9be7a737d"
-   }
+   },
+   "carry": [
+    "Audit (wrong, Plan v47 Q1 2026-12-30): evidence: 60032bc8ebd (#4944) changed closeout.py only; git ls-remote --heads origin: 10041; 28 groups not closed in the roster; missing: medium/high: the closeout must run after every other group closes, with at most 4 branches left on origin, archive tags and a report. Only the instrument was built and nothing was run. #4979 and #4980, filed two days later, are unbuilt too (low)"
+   ]
   },
   {
    "group": "R12-OWNER-STATELESS-DOCS",
@@ -24641,14 +24651,17 @@
    "source": "user",
    "wave": 12,
    "resume": {
-    "stage": "done",
+    "stage": "carries-open",
     "branch": null,
     "commit": "369dd17db793c0fd31fdb35d69599273eddd303d",
     "last_step": null,
     "next_step": "dispatch fixer.md",
     "pr": 4970,
     "note": "plan r12 revision 17; overlap admitted (R12-TEXT-comments-production, R12-TEXT-verify-comments, R12-SIMPLIFY-P08, R12-SIMPLIFY-P11): Plan revision 21 (0a305e1fa3): row added with its edges."
-   }
+   },
+   "carry": [
+    "Audit (partial, Plan v47 Q1 2026-12-30): evidence: still on main: optimizer.py:1656,1786,1789 (_Descents); lockstep.py:261,280; dhw_charges.py:343,392 (_cop_column); missing: low: these removals of head 5419a3f212a were lost in the batch I-2 merge (1402e9aa2a); PR #4970 on the row carried only P09-SHORTFALL"
+   ]
   },
   {
    "group": "R12-SIMPLIFY-P09-SHORTFALL",
