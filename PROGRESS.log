@@ -2,3 +2,4 @@
 1798634077 HB alive
 1798634263 CKPT name cured, end reached: one check fails snapshot b59b3f88048a
 1798634683 HB alive
+1798634808 CKPT cause of the one failing check found; judging the deleted checks snapshot 9db0a99e6483
