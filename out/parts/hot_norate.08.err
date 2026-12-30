@@ -1,0 +1,2 @@
+<box>/norate/custom_components/heatpump_optimizer/dhw_charges.py:351: RuntimeWarning: divide by zero encountered in divide
+  share = room / self._rise(k, temp, self.levels[-1])

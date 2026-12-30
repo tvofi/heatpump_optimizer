@@ -36,6 +36,7 @@ for t in ([int(x) for x in ONLY.split(",")] if ONLY else range(int(sys.argv[1]),
             z=np.zeros(n); return kind,dict(prices=pr,outdoor_temps=U(-12,10)+4*np.sin(h/24*2*np.pi),wind_speeds=np.full(n,U(0,6)),precipitation=z,solar_radiation=np.maximum(0,300*np.sin((h-6)/12*np.pi))*B(.5),start_time=datetime(2026,1,15,int(rng.integers(24))))
         tk=U(38,58); s=tm.ThermalState(room_temperature=U(19.5,22),slab_temperature=U(21,26),upper_floor_temperature=U(19.5,22),lower_floor_temperature=U(19.5,22),buffer_tank_temperature=tk if store and store!="tank" else U(25,45),dhw_temperature=tk,outdoor_temperature=0.,wood_tank_temperature=U(30,65) if valve=="two tanks" else None)
         kind,w=day(n); house=f"{valve}, {store}, z{2 if p.two_zone_enabled else 1}, {hrs}h/{mins}, {kind}, out {cfg.get('heat_pump_max_outlet_temp')}, {cfg.get('dhw_tank_volume')} l set {cfg.get('dhw_setpoint')} start {tk:.0f}, pmin {p.min_electrical_power}"
+        if os.environ.get("EPS"): w["prices"]=w["prices"]*(1+float(os.environ["EPS"])*np.random.default_rng(int(os.environ["ES"])).uniform(-1,1,n))
         cyc=pick([0.,.5]); mk=lambda p,hrs: om.HeatPumpOptimizer(tm.ThermalModel(p),om.OptimizationConfig(horizon_hours=hrs,time_step_minutes=mins,cycling_cost=cyc)); o=mk(p,hrs)
         def solve(tag,o,s,w):
             cnt[0]=0; c=time.process_time(); r=o.optimize(inputs=solve_inputs(initial_state=s,**w)); c=time.process_time()-c
