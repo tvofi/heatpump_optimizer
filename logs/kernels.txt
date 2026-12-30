@@ -1,0 +1,4 @@
+== SkylakeX
+[('openblas', 'SkylakeX', '0.3.31.dev'), ('openblas', 'SkylakeX', '0.3.34.237.2')]
+== Haswell
+[('openblas', 'Haswell', '0.3.31.dev'), ('openblas', 'Haswell', '0.3.34.237.2')]
