@@ -23,7 +23,6 @@ import pickle
 import subprocess
 import sys
 import threading
-import time
 from bisect import bisect_right
 from dataclasses import dataclass, field, replace
 from operator import attrgetter
@@ -8038,7 +8037,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         async with solve_gate.user_slot(solve_gate.gate_for(self), limited) as admitted:
             if not admitted:  # D9-s1-03: a newer ask overtook this one while it waited
                 return {**held.answer, "rate_limited": True}
-            ctx = getattr(self, "_ctx", self)
             part = solve_gate.turn_for(solve_gate.gate_for(self), base)
             if base is not None:
                 await part.announce(functools.partial(_publish_uncycled, self))
