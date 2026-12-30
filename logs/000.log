@@ -16,3 +16,9 @@ ran tests/assistant.py exit=0 wall=11s
 ran tests/structure.py exit=0 wall=56s
 ran tests/typing_ruler.py exit=0 wall=32s
 ran tests/ha_contract.py exit=0 wall=1s
+ran tests/manual_plan.py exit=0 wall=19s
+ran tests/open_meteo.py exit=0 wall=1s
+ran tests/solar_alignment.py exit=0 wall=1s
+ran tests/guard_pins.py exit=0 wall=21s
+ran tests/debug_collect.py exit=0 wall=3s
+ran tests/cycle_lane.py exit=0 wall=195s
