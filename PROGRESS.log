@@ -1,23 +1,31 @@
 1798648874 INIT r12-merge-1
 1798648881 CKPT claimed ciproxy-g2g1-e6494df9-selftail-b; setup and plan writing snapshot 256543f9de96
 1798648891 HB alive
-1798648999 INIT r12-merge-1
-1798649012 HB alive
-1798649012 HB INIT merge-1: claimed ciproxy-g2g1-e6494df9-selftail-a; setup at e6494df9, running whole.py plan of 7 self-test steps
-1798649280 HB waits for done-merge1
-1798649555 HB alive
-1798649556 HB waits for done-merge1
-1798649829 HB waits for done-merge1
-1798650103 HB waits for done-merge1
-1798650377 HB waits for done-merge1
-1798650650 HB waits for done-merge1
-1798650924 HB waits for done-merge1
-1798651197 HB waits for done-merge1
-1798651470 HB waits for done-merge1
-1798651744 HB waits for done-merge1
-1798652017 HB waits for done-merge1
-1798652291 HB waits for done-merge1
-1798652565 HB waits for done-merge1
-1798652838 HB waits for done-merge1
-1798653112 HB waits for done-merge1
-1798653385 HB waits for done-merge1
+1798649106 CKPT whole.py run started at e6494df9 (plan written, detached) snapshot b5b328741c98
+1798649112 HB waits for done-selftail-b
+1798649385 HB waits for done-selftail-b
+1798649497 HB alive
+1798649533 INIT r12-merge-1
+1798649752 CKPT whole.py run started detached at e6494df9; plan written snapshot 3426e1f65f33
+1798649762 HB alive
+1798649762 HB waits for done-ciproxy-g2g1
+1798650036 HB waits for done-ciproxy-g2g1
+1798650311 HB waits for done-ciproxy-g2g1
+1798650369 HB alive
+1798650584 HB waits for done-ciproxy-g2g1
+1798650858 HB waits for done-ciproxy-g2g1
+1798650977 HB alive
+1798651132 HB waits for done-ciproxy-g2g1
+1798651406 HB waits for done-ciproxy-g2g1
+1798651681 HB alive
+1798651682 HB waits for done-ciproxy-g2g1
+1798651955 HB waits for done-ciproxy-g2g1
+1798652229 HB waits for done-ciproxy-g2g1
+1798652290 HB alive
+1798652503 HB waits for done-ciproxy-g2g1
+1798652777 HB waits for done-ciproxy-g2g1
+1798652897 HB alive
+1798653050 HB waits for done-ciproxy-g2g1
+1798653325 HB waits for done-ciproxy-g2g1
+1798653598 HB alive
+1798653599 HB waits for done-ciproxy-g2g1
