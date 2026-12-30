@@ -26,7 +26,7 @@ from types import SimpleNamespace
 
 from homeassistant.util import dt as _ca_dt
 
-from harness import LEARNERS_CODE, learners_of, FakeEntry, FakeHass, FakeState, Results, UTC
+from harness import SEPARATE_TANK, LEARNERS_CODE, learners_of, FakeEntry, FakeHass, FakeState, Results, UTC
 from plants import _run_supply  # noqa: E402
 from plants import (  # the shared fixture plants, not local copies
     _cp_begin,
@@ -1463,7 +1463,7 @@ class _SwCoord:
         })
         self._current_action = {"mode": "eco", "power": 2.0}
         self._thermal_params = _PaNS(dhw_setpoint=48.0, dhw_tank_setpoint=48.0, dhw_max_temp=48.0, min_electrical_power=1.0,
-                                     max_electrical_power=4.0, combi_heat_stop_c=None, one_store=False, combi_read_lower_probe=True)
+                                     max_electrical_power=4.0, **SEPARATE_TANK)
         self._optimization_result = _PaNS(
             timestamps=[_SW_T0 + timedelta(minutes=15 * i) for i in range(48)], power_schedule=[2.0] * 48,
             dhw_power_schedule=[0.0] * 48, optimal_setpoints=[21.0] * 48)
@@ -10016,7 +10016,7 @@ def _af_coord(*, unit="flow", water=47.0, sup_water=None, flow_heat_c=45.0, high
     params = SimpleNamespace(
         dhw_setpoint=45.0, dhw_tank_setpoint=45.0, dhw_max_temp=55.0, dhw_everyday_max_c=55.0, dhw_cycle_temp=None,
         min_electrical_power=floor_kw, max_electrical_power=p_max, dhw_enabled=True,
-        combi_heat_stop_c=None, one_store=False, combi_read_lower_probe=True,
+        **SEPARATE_TANK,
     )
     hass = FakeHass(states)
     entry = FakeEntry(entry_id=f"af{next(_af_ids)}")

@@ -15,7 +15,7 @@ import sys
 from datetime import datetime, timedelta, timezone
 
 from harness import (
-    named, _LEARN_OLD, LEARNERS_CODE, learners_of, EndedTask, FakeHass, FakeState, Results, UTC, SHIPPED_CATALOGUES, TRANSLATED_LANGS, learn_lower, lower_split, minutes_ago,
+    SEPARATE_TANK, named, _LEARN_OLD, LEARNERS_CODE, learners_of, EndedTask, FakeHass, FakeState, Results, UTC, SHIPPED_CATALOGUES, TRANSLATED_LANGS, learn_lower, lower_split, minutes_ago,
     set_lower_split, with_config, with_rows, horizon as _rows_horizon,
 )
 from profiles import solve_inputs  # noqa: E402
@@ -65745,7 +65745,7 @@ def _pa_boost_level(duties, kw, how=None, power_meter=False, entity_max=60, opti
     coord.hass.states.set("number.water_set", FakeState("40", attributes=attrs))
     coord._optimization_result.power_schedule = [kw if c == "s" else 0.0 for c in duties]
     coord._thermal_params = _PaNS(dhw_setpoint=48.0, dhw_tank_setpoint=48.0, dhw_max_temp=48.0, dhw_cycle_temp=None,
-                                  min_electrical_power=0.4, max_electrical_power=2.0)
+                                  min_electrical_power=0.4, max_electrical_power=2.0, **SEPARATE_TANK)
     extra = {"space_setpoint_unit": unit}
     if option is not None:
         extra["flow_heat_c"] = option
@@ -77572,7 +77572,7 @@ def _sp_write(kw, slots, stale=(), extra=None):
                 floor_return_temperature=None,
             ),
             thermal=_PaNS(params=None),
-            params=_PaNS(min_electrical_power=1.5, max_electrical_power=5.5, combi_heat_stop_c=None),
+            params=_PaNS(min_electrical_power=1.5, max_electrical_power=5.5, **SEPARATE_TANK),
             plan=_PaNS(timestamps=[_PA_T0], power_schedule=[kw]),
             action=None,
         ),
@@ -82141,7 +82141,7 @@ def _bst_write(kw, tank, entity_min=20, duty="space", ceiling=None):
             state=_BstNS(outdoor_temperature=0.0, buffer_tank_temperature=40.0,
                         floor_return_temperature=None),
             thermal=_BstNS(params=None, curve_flow_temp=lambda _o: None),
-            params=_BstNS(min_electrical_power=1.5, max_electrical_power=5.5, combi_heat_stop_c=None),
+            params=_BstNS(min_electrical_power=1.5, max_electrical_power=5.5, **SEPARATE_TANK),
             plan=_BstNS(timestamps=[_BST_T0], power_schedule=[kw]),
             action=None,
         ),
@@ -82682,7 +82682,7 @@ def _wrr_write(unit, duty, inlet, extra=None, curve=None):
             state=_PaNS(outdoor_temperature=0.0, buffer_tank_temperature=40.0,
                         floor_return_temperature=None),
             thermal=_PaNS(params=None, curve_flow_temp=lambda _o: curve),
-            params=_PaNS(min_electrical_power=1.5, max_electrical_power=5.5, combi_heat_stop_c=None),
+            params=_PaNS(min_electrical_power=1.5, max_electrical_power=5.5, **SEPARATE_TANK),
             plan=_PaNS(timestamps=[_PA_T0], power_schedule=[1.5]),
             action=None,
         ),
@@ -84583,7 +84583,7 @@ def _df_dhw_command(entity, state, instance, setpoint_c):
         hass=hass, config=EntryConfig.from_mapping({"dhw_setpoint_entity": entity}),
         mode="auto", plan=None, plan_stale=False, entry_released=False,
         state=_DfNS(outdoor_temperature=2.0), thermal=None,
-        params=_DfNS(dhw_setpoint=setpoint_c, dhw_tank_setpoint=setpoint_c, dhw_max_temp=setpoint_c, dhw_everyday_max_c=setpoint_c, min_electrical_power=0.4, max_electrical_power=None, combi_heat_stop_c=None), action={}, measured_power_kw=None,
+        params=_DfNS(dhw_setpoint=setpoint_c, dhw_tank_setpoint=setpoint_c, dhw_max_temp=setpoint_c, dhw_everyday_max_c=setpoint_c, min_electrical_power=0.4, max_electrical_power=None, **SEPARATE_TANK), action={}, measured_power_kw=None,
         disinfecting=False,
     )
     return _df_pa.desired(None, inp, "dhw", _DF_T0).dhw_setpoint
@@ -91192,7 +91192,7 @@ def _fz_cut(fault_since, frost=False):
                            "optimization_interval": 30, "heat_pump_fault_entity": _FZ_FAULT},
         mode=_PA_AUTO, plan=plan, plan_stale=False, entry_released=False,
         state=SimpleNamespace(dhw_temperature=50.0, lower_floor_temperature=21.0),
-        thermal=None, params=SimpleNamespace(dhw_enabled=False, two_zone_enabled=False, min_electrical_power=None, max_electrical_power=None, combi_heat_stop_c=None, one_store=False, combi_read_lower_probe=True),
+        thermal=None, params=SimpleNamespace(dhw_enabled=False, two_zone_enabled=False, min_electrical_power=None, max_electrical_power=None, **SEPARATE_TANK),
         action={"heat_pump_on": True}, measured_power_kw=None, disinfecting=False, entry=entry,
         opt_config=SimpleNamespace(zones=(), zone_bands=(), zone_shift_c=0.0, away_until=None, get_comfort_temp=lambda hour, when=None: 21.0))
     _sa_dt.freeze(_PA_T0)
@@ -92096,7 +92096,7 @@ class _DsArb:
             dhw_power_schedule=[1.0, 0.0], optimal_setpoints=[21.0, 21.0])
         self.params = SimpleNamespace(
             dhw_setpoint=48.0, dhw_tank_setpoint=48.0, dhw_max_temp=60.0, dhw_cycle_temp=None, min_electrical_power=1.0,
-            max_electrical_power=5.0)
+            max_electrical_power=5.0, **SEPARATE_TANK)
         # A FakeEntry, weak-referenceable as a real entry is: off_restore keys its record on it.
         self.entry = _DsFakeEntry(entry_id=entry_id or f"ds{id(self)}")
         self.passes = 0
@@ -94459,7 +94459,7 @@ _rp2_plan = _PaNS(
     optimal_setpoints=[21.0],
 )
 _rp2_inp = _PaNS(mode=_PA_AUTO, disinfecting=False, plan=_rp2_plan, config=_ML_OFF, hass=FakeHass({}),
-                 params=_PaNS(dhw_enabled=False, min_electrical_power=None, max_electrical_power=None))  # as ArbiterInputs carries them: _share reads the duty role (#3529)
+                 params=_PaNS(dhw_enabled=False, min_electrical_power=None, max_electrical_power=None, **SEPARATE_TANK))  # as ArbiterInputs carries them: _share reads the duty role (#3529)
 
 
 def _rp2_share(minutes_in):
@@ -96859,7 +96859,7 @@ def _dsp_served(space, dhw, minute, floor):
     )
     now = _DSP_T0 + timedelta(minutes=minute)
     inp = _DspNS(mode=_DSP_AUTO, disinfecting=False, plan=plan, config=_ML_OFF, hass=FakeHass({}),
-                 params=_DspNS(dhw_enabled=False, min_electrical_power=None, max_electrical_power=None))  # as ArbiterInputs carries them (#3529)
+                 params=_DspNS(dhw_enabled=False, min_electrical_power=None, max_electrical_power=None, **SEPARATE_TANK))  # as ArbiterInputs carries them (#3529)
     return _dsp_pa._share(_dsp_coord, inp, _dsp_pa.step_duty(plan, now), now)
 
 
@@ -103775,7 +103775,7 @@ def _sk_inp(kw=3.5, ret=54.0, tank=None, unit=None, action=None):
         config=config, hass=FakeHass(states),
         state=_sk_ns(outdoor_temperature=0.0, buffer_tank_temperature=40.0, floor_return_temperature=None),
         thermal=_sk_ns(params=None, curve_flow_temp=lambda _o: None),
-        params=_sk_ns(min_electrical_power=1.5, max_electrical_power=5.5),
+        params=_sk_ns(min_electrical_power=1.5, max_electrical_power=5.5, **SEPARATE_TANK),
         plan=_sk_ns(timestamps=[_SK_T0], power_schedule=[kw]),
         action=action,
     )
