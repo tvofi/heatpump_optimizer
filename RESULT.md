@@ -13,7 +13,8 @@ self-test seat-controls rc=0 (3 s, logs/004.log)
 self-test mutant-driver-anchors rc=0 (2 s, logs/005.log)
 self-test selftest-scope rc=0 (15 s, logs/006.log)
 self-test selftest-scope-mutants rc=0 (126 s, logs/007.log)
-self-test unread: NOT RUN
+self-test unread rc=0 (0 s, logs/008.log)
+instrument self-tests rc=0 (9 of 9 steps)
 
 NOTE the plan names no closures, no coverage, no stress, no mutation: ask another record or GitHub for these
-VERDICT: INCOMPLETE
+VERDICT: PART-PASS ciproxy-g2g1-e6494df9-selftail-b, the plan lacks run.sh, structure, class_ratchet, policy_lint, no-copies, fold_ledger, @wave, @selftests
