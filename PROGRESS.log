@@ -5,3 +5,4 @@
 1798285726 HB alive
 1798625665 CKPT self-test 16/16 after repair snapshot 23bea4821a75
 1798625725 HB alive
+1798625734 DONE superseded: handoff/r12-owner-install-replay already at 58a1c10d0c072911b93a259113092c1e6f05e98d (review verdict merge, c69f83c1); this seat pushed no handoff; finished
