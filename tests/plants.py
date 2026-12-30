@@ -1012,7 +1012,7 @@ def _hp_sim_cops(model, res, weather, i, humidity=None):
 
     model._batch_cop = spy
     try:
-        model.simulate_step(state, res.power_schedule[i], float(out[i]), float(wind[i]), float(rain[i]),
+        model.simulate_step(state, res.power_schedule[i] or 1.0, float(out[i]), float(wind[i]), float(rain[i]),
                             float(sun[i]), humidity=None if humidity is None else float(humidity[i]))
     finally:
         del model._batch_cop

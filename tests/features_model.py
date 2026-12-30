@@ -1522,7 +1522,6 @@ R.check(
     f"upper scalar {np.asarray(_hy_ft[2]).tolist()} batch {_hy_fb['upper'][0].tolist()}",
 )
 
-
 R.section("the CUSUM latch edges and its starvation release (R11-MUTPIN-drift)")
 
 _CU_T = datetime(2026, 1, 15, 7, 0, tzinfo=UTC)
@@ -1785,11 +1784,11 @@ R.check("the options flow asks for the room once, on the heat-storage page, -10.
         [(f.step, f.group, f.default, f.widget.config["min"], f.widget.config["max"]) for f in _tr_field]
         == [("building", "plant_room", 20.0, -10, 35)], f"{_tr_field}")
 R.check("a stored non-number repairs to its number, or to the reference room when it is none",
-        _tr_ec.number_repairs({_tr_const.CONF_TANK_ROOM_TEMP: "12.5", "x": 1})
+        _tr_ec.stored_repairs({_tr_const.CONF_TANK_ROOM_TEMP: "12.5", "x": 1})
         == {_tr_const.CONF_TANK_ROOM_TEMP: 12.5}
-        and _tr_ec.number_repairs({_tr_const.CONF_TANK_ROOM_TEMP: "cellar"})
+        and _tr_ec.stored_repairs({_tr_const.CONF_TANK_ROOM_TEMP: "cellar"})
         == {_tr_const.CONF_TANK_ROOM_TEMP: 20.0},
-        f"{_tr_ec.number_repairs({_tr_const.CONF_TANK_ROOM_TEMP: '12.5'})}")
+        f"{_tr_ec.stored_repairs({_tr_const.CONF_TANK_ROOM_TEMP: '12.5'})}")
 _TR_W = 8
 _tr_weather = _tr_tm.WeatherSeries(outdoor_temps=np.full(_TR_W, -5.0), wind_speeds=np.zeros(_TR_W),
                                    precipitation=np.zeros(_TR_W), solar_radiation=np.zeros(_TR_W),
@@ -8203,6 +8202,17 @@ def _st_solve(config: dict, two_zone: bool, outdoor: float, start_c: float = 23.
     return sum(evals), [float(v) for v in res.power_schedule], float(res.objective_value)
 
 
+def _st_no_free(_real=_pl_opt._multi_start_minimize) -> object:
+    """Every multi-start under the law from its first descent."""
+    return mock.patch.object(_pl_opt, "_multi_start_minimize", lambda *a, free_batch=None, **k: _real(*a, **k))
+
+
+_st_none = [mock.patch.object(_hm_vs, "direct_excess_kw", lambda heat, *a: heat * 0.0)]
+_st_hot = [_st_solve({"mixing_valve_mode": "none"}, False, 24.0), _st_solve({"mixing_valve_mode": "none"}, False, 24.0, 23.0, *_st_none),
+           _st_solve({"mixing_valve_mode": "none"}, False, 24.0, 23.0, _st_no_free())]
+R.check("a summer solve with starts over the ceiling takes the evaluations, plan and objective it takes with no ceiling law, "
+        "and more under the law throughout",
+        _st_hot[0] == _st_hot[1] and _st_hot[0][0] < _st_hot[2][0], repr([(s[0], s[2]) for s in _st_hot]))
 for _tz_on in (False, True):
     _st_cold = [_st_solve({"mixing_valve_mode": "none", "flow_heat_c": 28.0}, _tz_on, 0.0, 23.0, *p) for p in ((), (patch_direct_excess(lambda heat, *a: heat * 0.0),))]
     R.check(f"a winter plant the ceiling binds on plans under the ceiling's law (two_zone={_tz_on})",
@@ -8219,8 +8229,40 @@ for _tz_on in (False, True):
             and all(np.isfinite(_lf[0][k]).all() for k in ("room", "slab", "upper", "lower", "buffer", "refused")),
             repr((float(_lf[0]["refused"].max()), float(_lf[1]["refused"].min()))))
 
-_nb_res = _pl_opt._multi_start_minimize(lambda x: float(np.sum((x - 1.0) ** 2)), [np.zeros(3)], [(0.0, 2.0)] * 3)
-R.check("a multi-start given no batch objective descends on the scalar one", np.allclose(_nb_res.x, 1.0, atol=1e-3), repr(_nb_res.x))
+# A run stands on the lifted batch's value AT the point it ended on: the
+# memo's, or one row where the memo has dropped it. The result's ``fun`` is
+# another point's after a failed line search, so it decides nothing.
+_ds_out = {}
+for _name, _kept, _lifted, _fun in (("fun is another point's", True, 5.0, 4.0), ("memo dropped it", False, 5.0, 5.0), ("heat refused", True, 4.0, 5.0),
+                                    ("heat refused, memo dropped it", False, 4.0, 5.0)):
+    _ds_runs, _ds_rows, _ds_x = [], [], np.array([1.0, 2.0])
+
+    def _ds_free(rows: np.ndarray, *a: object, _v: float = _lifted, _r: list = _ds_rows) -> np.ndarray:
+        _r.append(len(rows))
+        return np.full(len(rows), _v)
+
+    def _ds_run(obj: object, batch: object, x0: object, bounds: object, args: object, maxiter: object, memo: dict, _cap: object = None,
+                *, _k: bool = _kept, _v: float = _lifted, _f: float = _fun, _runs: list = _ds_runs, _free: object = _ds_free) -> object:
+        _runs.append(("free" if batch is _free else "law", len(memo)))
+        if _k:
+            memo[np.array([1.0, 2.0]).tobytes()] = (_v, None)
+        return _NS_P6(x=np.array([1.0, 2.0]), fun=_f)
+
+    with mock.patch.object(_pl_opt, "_lbfgsb_run", _ds_run), mock.patch.object(_pl_opt, "_lbfgsb_restart", lambda res, *a: res):
+        _ds = _pl_opt._Descents(lambda x, *a: 5.0, lambda rows, *a: np.full(len(rows), 5.0), _ds_free, [(0.0, 3.0)] * 2, (), 9)
+        _ds.run(_ds_x)
+        _ds.run(_ds_x)
+    _ds_out[_name] = (_ds_runs, _ds_rows)
+R.check("a run stands where the law reads the lifted batch's value at its own end point; else its start and every later one run under the law, on an empty memo",
+        _ds_out == {"fun is another point's": ([("free", 0), ("free", 1)], []), "memo dropped it": ([("free", 0), ("free", 0)], [1, 1]),
+                    "heat refused": ([("free", 0), ("law", 0), ("law", 1)], []),
+                    "heat refused, memo dropped it": ([("free", 0), ("law", 0), ("law", 0)], [1])}, repr(_ds_out))
+
+_nb_calls: list[int] = []
+_nb_res = _pl_opt._multi_start_minimize(
+    lambda x: float(np.sum((x - 1.0) ** 2)), [np.zeros(3)], [(0.0, 2.0)] * 3, free_batch=lambda rows: _nb_calls.append(1) or np.sum(rows ** 2, axis=1))
+R.check("a multi-start given no batch objective makes no batch call, a lifted one offered or not",
+        _nb_calls == [] and np.allclose(_nb_res.x, 1.0, atol=1e-3), repr((_nb_calls, _nb_res.x)))
 
 _sc_c = _pl_bat.StorageComponent("a", 2.0, 22.0, 20.0, 24.0)
 _sc_vb = _pl_bat.VirtualBattery([_sc_c])
@@ -8440,7 +8482,7 @@ def _md_wide_bounds(min_temp, widen_by, **state_kw):
 
 
 _md_wide_rows = {
-    (m, by, away): _md_wide_bounds(m, by, **({"active": True, "target_temperature": away}
+    (m, by, away): _md_wide_bounds(m, by, **({"active": True, "target_temperature": away, "setback_temperature": away}
                                             if away else {"active": False}))
     for m in (14.0, 15.0, 15.2, 15.5, 16.0, 16.5, 17.0, 19.0)
     for by in ((_md_const.ECONOMY_MIN_TEMP_WIDENING,), (_md_const.OPEN_WINDOW_RELAX_C,), (_md_const.ECONOMY_MIN_TEMP_WIDENING, _md_const.OPEN_WINDOW_RELAX_C))
@@ -14443,31 +14485,31 @@ R.check(
 from heatpump_optimizer import coordinator as _oy_cm, frost_hold as _oy_fh, inputs as _oy_inp, pump_arbiter as _oy_pa, thermal_learning as _oy_tl
 from heatpump_optimizer.const import CONF_BUFFER_TANK_TEMP_ENTITY as _oy_buf_key
 
-_oy_fmark = _oy_coord('oy-frost-mark')
+_oy_fmark = _oy_coord("oy-frost-mark")
 _oy_run(_oy_fmark, hours=3, before=lambda c, i: setattr(
-    _oy_pa.state_for(c), 'frost', _oy_fh.FrostRecord(ran_at=_oy_t0 + timedelta(minutes=30 * i - 10))))
-R.check('a frost-hold departure mark does not raise and refuses the emitter draw',
-        learners_of(_oy_fmark).emitter_learner.count in (0,),
-        f'count={learners_of(_oy_fmark).emitter_learner.count}')
+    _oy_pa.state_for(c), "frost", _oy_fh.FrostRecord(ran_at=_oy_t0 + timedelta(minutes=30 * i - 10))))
+R.check("a frost-hold departure mark does not raise and refuses the emitter draw",
+        _oy_ev.record_of(_oy_fmark._learned).windows == 0, f"windows={_oy_ev.record_of(_oy_fmark._learned).windows}")
 
-_oy_unavail = _oy_run(_oy_coord('oy-buf-health'), hours=1)
-_oy_unavail_before = learners_of(_oy_unavail).emitter_learner.count
+_oy_unavail = _oy_run(_oy_coord("oy-buf-health"), hours=1)
+_oy_unavail_ev = _oy_ev.record_of(_oy_unavail._learned)
+_oy_unavail_ev._window = None
 _oy_unavail._input_health = _oy_inp.InputHealth(readings={
     **(_oy_unavail._input_health.readings if _oy_unavail._input_health else {}),
     _oy_buf_key: _oy_inp.InputReading(
-        key=_oy_buf_key, entity_id='sensor.tank', value=None, text=None, flag=None,
-        age_minutes=None, max_age_minutes=360.0, problem='unavailable', quiet=False, unit=None),
+        key=_oy_buf_key, entity_id="sensor.tank", value=None, text=None, flag=None,
+        age_minutes=None, max_age_minutes=360.0, problem="unavailable", quiet=False, unit=None),
 })
 _oy_good_reader = _oy_inp.InputReader(_oy_unavail.hass, _oy_unavail._ctx._config, now=lambda: _oy_t0 + timedelta(minutes=30))
 _tr_dt.freeze(_oy_t0 + timedelta(minutes=60))
 try:
-    _asyncio.run(_oy_unavail._learned._async_learn_emitters(_oy_good_reader, _oy_t0 + timedelta(minutes=30)))
+    _asyncio.run(_oy_tl._async_learn_emitters(_oy_unavail._learned, _oy_good_reader))
 finally:
     _tr_dt.freeze(None)
-R.check('an unavailable buffer tank in input health refuses emitter admission even when the cycle reader reads a value',
+R.check("an unavailable buffer tank in input health refuses emitter admission even when the cycle reader reads a value",
         _oy_unavail._learned._store_admitted(_oy_unavail._commanded_split(), None, _oy_buf_key) is False
-        and learners_of(_oy_unavail).emitter_learner.count in (_oy_unavail_before,),
-        f'before={_oy_unavail_before} after={learners_of(_oy_unavail).emitter_learner.count}')
+        and _oy_unavail_ev._window is None and _oy_unavail_ev.reason == "collecting",
+        f"window={_oy_unavail_ev._window!r} reason={_oy_unavail_ev.reason!r}")
 
 
 R.section("#4929, #4930: the floor-return notice follows the loop's emitter and the loop's own readings")
@@ -14574,19 +14616,18 @@ def _fr_cycle(return_c, emitter, mode=None, derive=True):
     coord = Coord(hass, FakeEntry(data=data, entry_id=f"fr_{return_c}_{emitter}_{mode}_{derive}"))
     _fr_aio.run(coord._update_current_state())
     raised = any(i[1] == _fr_seed.ISSUE_FLOOR_RETURN_IMPLAUSIBLE for i in getattr(hass, "issues", []))
-    return coord._current_state.floor_return_temperature, raised
+    return coord._current_state.slab_temperature, raised
 
 
 _fr_runs = {key: _fr_cycle(*key) for key in (
     (38.0, "radiators"), (38.0, "floor"), (48.0, "floor", "DHW (Hot Water)"),
     (38.0, "radiators", None, False))}
-R.check("#4929, #4930 through the coordinator: a radiator answer accepts a 38 C return with no notice, "
+R.check("#4929, #4930 through the coordinator: a radiator answer seeds the slab from 38 C with no notice, "
         "a floor answer refuses it and raises one, a hot-water run at 48 C raises none, and radiators "
         "answered with the derive switch off refuse and raise as a floor does",
-        _fr_runs[(38.0, "radiators")][0] in (38.0,)
-        and [_fr_runs[k][1] for k in _fr_runs] in ([False, True, False, True],)
-        and _fr_runs[(38.0, "floor")][0] is None
-        and _fr_runs[(38.0, "radiators", None, False)][0] is None, f"{_fr_runs}")
+        _fr_runs[(38.0, "radiators")][0] > _fr_runs[(38.0, "floor")][0] + 10.0
+        and [_fr_runs[k][1] for k in _fr_runs] == [False, True, False, True]
+        and _fr_runs[(38.0, "radiators", None, False)][0] == _fr_runs[(38.0, "floor")][0], f"{_fr_runs}")
 
 # #4926: an edit of a setting a learner owns counts from the next start, and an
 # unchanged one keeps what was learned.
@@ -14731,6 +14772,106 @@ _sp_rank = {name: _sp_lf.reason(_sp_lf.Facts(space_pump="still", **facts), ("k",
 R.check("the reason stands behind the inputs' own faults and ahead of an open window, which the heat-loss learner looks past",
         _sp_rank == {"ahead of ventilation": "space_pump_still", "ahead of a boost": "space_pump_still", "ahead of away": "space_pump_still",
                      "after an unread input": "stale:k", "after a defrost": "defrosting", "the store answers its own": "hybrid_source"}, f"{_sp_rank}")
+
+
+R.section("R12-ONE-ENGINE-P1: one zone, two floors and zone groups are read as one list")
+from heatpump_optimizer import zone_groups as _oe_zg  # noqa: E402
+
+_oe_rng = np.random.default_rng(12)
+_oe_has, _oe_blind = (SimpleNamespace(lower_floor_temp_entity=entity) for entity in ("sensor.low", None))
+
+
+def _oe_drawn(two, k=0):
+    """(parameters, configured losses) of a random house: one zone, or two floors, or ``k`` groups over either."""
+    one, upper, lower, ratio = (float(v) for v in _oe_rng.uniform(0.02, 0.6, 4))
+    params = _tr_tm.ThermalParameters(
+        two_zone_enabled=two, heat_loss_coefficient=one, upper_floor_heat_loss=upper, lower_floor_heat_loss=lower, lower_floor_loss_ratio=3.0 * ratio,
+        zone_groups=_zk_groups(k, ua_share=_oe_rng.uniform(0.02, 0.6, k).tolist()) if k else (), zone_loss_ratios=tuple(_oe_rng.uniform(0.5, 2.0, k).tolist()))
+    return params, (upper, lower) if two else (one,)
+
+
+def _oe_moved(two, k=0, runs=2000):
+    """How many of ``runs`` houses differ by a bit from the loss they state: per zone, learned, and in all."""
+    moved = 0
+    for params, own in (_oe_drawn(two, k) for _ in range(runs)):
+        ratios = params.zone_loss_ratios if k else (1.0, params.lower_floor_loss_ratio)
+        if k:
+            shares = [g.ua_share for g in params.zone_groups]
+            own = tuple(sum(own) * s / sum(shares) for s in shares)
+        losses = tuple(u * r for u, r in zip(own, ratios))
+        moved += (params.zone_loss_bases, params.zone_heat_losses, params.house_heat_loss_base) != (own, losses, sum(losses))
+    return moved
+
+
+_oe_moves = {(two, k): _oe_moved(two, k) for two in (False, True) for k in (0, 1, 3)}
+R.check("each zone's loss is the one its house states, to the bit: one zone's own, each floor's own with the lower at its ratio, each group's part of that same house",
+        set(_oe_moves.values()) == {0}, f"{_oe_moves}")
+_oe_shared = sum(p.zone_loss_bases != tuple(sum(own) * u / sum(own) for u in own) for p, own in (_oe_drawn(True) for _ in range(2000)))
+R.check("... null control: a floor's loss taken as its share of the house's would move some of such houses by a bit", _oe_shared > 100, f"{_oe_shared}")
+
+_oe_two = _oe_drawn(True)[0]
+_oe_one = replace(_oe_two, two_zone_enabled=False)
+_oe_groups = lambda *names: replace(_oe_two, zone_loss_ratios=(), zone_groups=tuple(  # noqa: E731
+    replace(g, group_id=name, adjacency=()) for g, name in zip(_zk_groups(len(names)), names)))
+_oe_state = _tr_tm.ThermalState(room_temperature=20.5, upper_floor_temperature=21.5, lower_floor_temperature=4.0, slab_temperature=26.0)
+_oe_airs = [[a.tolist() for a in _oe_zg.zone_temperatures(p, _oe_state)] for p in (_oe_one, _oe_two, _oe_groups("g0", "g1"))]
+R.check("one zone stands at the room, two floors at their own temperatures, groups the state does not hold at the room, each over the house's slab",
+        _oe_airs == [[[20.5], [26.0]], [[21.5, 4.0], [26.0, 26.0]], [[20.5, 20.5], [26.0, 26.0]]], f"{_oe_airs}")
+
+_oe_heard = _oe_groups("g0", "lower")
+_oe_heard = replace(_oe_heard, zone_groups=(_oe_heard.zone_groups[0], replace(_oe_heard.zone_groups[1], thermal_mass_kwh_per_k=6.5)))
+_oe_keys = [_zl.split_keys(p) for p in (_oe_one, _oe_two, _oe_groups("g0"), _oe_heard)]
+R.check("every zone after the first has one key among the splits, the lower floor's no group's", _oe_keys == [(), (_zl.LOWER,), (), ("lower",)], f"{_oe_keys}")
+_oe_split = {name: [(z.zone_id, z.sensor_keys, z.place, z.base_u, z.capacity) for z in _zl.split_zones(p, c)] for name, p, c in (
+    ("floors", _oe_two, _oe_has), ("floors, no probe", _oe_two, _oe_blind), ("one zone", _oe_one, _oe_has),
+    ("a group called lower", _oe_heard, _oe_blind), ("a group nothing reads", replace(_oe_heard, zone_groups=tuple(
+        replace(g, sensor_entity=None) for g in _oe_heard.zone_groups)), _oe_has), ("one group", _oe_groups("g0"), _oe_has))}
+R.check("the lower floor learns under its own key and freezes on its probe; a group called lower learns under its id, on its own thermometer and not without one; one zone or one group has no split",
+        _oe_split == {"floors": [(_zl.LOWER, ("lower_floor_temp_entity",), 1, _oe_two.lower_floor_heat_loss, _oe_two.lower_floor_thermal_mass)], "floors, no probe": [], "one zone": [],
+                      "a group called lower": [("lower", (), 1, _oe_heard.zone_loss_bases[1], 6.5)], "a group nothing reads": [], "one group": []}, f"{_oe_split}")
+
+
+def _oe_rows(params, config, groups=None, outdoor=0.0, snaps=()):
+    """(phase, wait, count) of each row the card has for ``params``, the lower floor at 4 °C and no learner frozen."""
+    return {name: (row["phase"], row["waiting_for"], row["samples"]) for name, row in _zk_lp.learner_progress_view(
+        replace(_oe_state, outdoor_temperature=outdoor), params, SimpleNamespace(
+            **vars(config), solar_aperture_learning_enabled=False, internal_gains_learning_enabled=False),
+        snaps, datetime(2026, 1, 3, tzinfo=UTC), (400, 7, 0), {}, groups).items()}
+
+
+_oe_order, _oe_off = ["house", "lower", "solar", "gains"], ("off", None, 7)
+_oe_cards = {name: _oe_rows(*how) for name, how in {
+    "floors": (_oe_two, _oe_has), "floors, colder": (_oe_two, _oe_has, None, -10.0), "floors, no probe": (_oe_two, _oe_blind),
+    "one zone": (_oe_one, _oe_has), "a group called lower": (_oe_groups("g0", "lower"), _oe_has, {"lower": (3, None)})}.items()}
+R.check("the lower floor's row waits on the lower floor's own air, and is off without a probe, on one zone and beside groups; a group called lower has its own row beside it",
+        [(name, card["lower"], list(card)) for name, card in _oe_cards.items()] == [
+            ("floors", ("waiting", "colder", 7), _oe_order), ("floors, colder", ("settling", None, 7), _oe_order), ("floors, no probe", _oe_off, _oe_order),
+            ("one zone", _oe_off, _oe_order), ("a group called lower", _oe_off, [*_oe_order, "zone_lower"])]
+        and _oe_cards["a group called lower"]["zone_lower"] == ("settling", None, 3), f"{_oe_cards}")
+_oe_snaps = [{"taken_at": "2026-01-01T00:00:00+00:00", "learners": {"thermal_learning": {"lower_floor_loss_samples": 10, "zone_loss_samples": {"lower": 4}}}}]
+_oe_rates = _zk_lp.snapshot_rates(
+    _oe_snaps, datetime(2026, 1, 3, tzinfo=UTC), {"lower": 14, "zone_lower": 5}, {**_zk_lp.SNAPSHOT_COUNT_PATHS, "zone_lower": ("zone_loss_samples", "lower")})
+R.check("a row's rate counts from where the store keeps that zone's samples", _oe_rates == {"lower": 2.0, "zone_lower": 0.5}, f"{_oe_rates}")
+_oe_held = {name: _oe_rows(_oe_heard, _oe_has, {"lower": (count, why)}, 17.0, _oe_snaps)["zone_lower"] for name, count, why in (
+    ("counted since", 5, None), ("counted nothing", 4, None), ("held", 5, "collinear:g0"))}
+R.check("a group too cold to teach settles while its count grew since the snapshot, waits once it did not, and is frozen by what holds it back",
+        _oe_held == {"counted since": ("settling", None, 5), "counted nothing": ("waiting", "colder", 4), "held": ("frozen", "collinear:g0", 5)}, f"{_oe_held}")
+
+_zl_dt.freeze(datetime(2026, 1, 3, tzinfo=UTC))  # the payload is stamped with the time it is made
+_oe_home = _zk_home((), **_ZK_TWO)
+set_lower_split(_oe_home, 1.4, 9)
+_oe_saved = _json.dumps(_oe_home._thermal_learning_payload())
+_oe_back = _zk_reload(_json.loads(_oe_saved), (), **_ZK_TWO)
+_oe_again = _json.dumps(_oe_back[3]._thermal_learning_payload())
+_zl_dt.freeze(None)
+_oe_now = _oe_back[3]._thermal_params
+R.check("a two-floor store loads, publishes the ratio it learned to the model, and saves back the same bytes",
+        _oe_back[0] == {_zl.LOWER: (1.4, 9)} and _oe_now.lower_floor_loss_ratio == 1.4
+        and _oe_now.zone_heat_losses[1] == _oe_now.lower_floor_heat_loss * 1.4
+        and [z.zone_id for z in _zl.split_zones(_oe_now, _oe_back[3]._config)] == [_zl.LOWER]
+        and _oe_again == _oe_saved and '"lower_floor_loss_samples": 9' in _oe_saved,
+        f"{_oe_back[:3]} {_oe_now.zone_heat_losses}")
+
 
 
 R.section("R12-OWNER-EMITTER-CONDUCTANCE part 2: the plan on radiators whose output bends")

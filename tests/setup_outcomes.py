@@ -206,7 +206,7 @@ def _is_known_d2_combi_only(entry: Mapping[str, Any], errs: list[str]) -> bool:
     cfg = entry.get("config")
     if not isinstance(cfg, Mapping):
         return False
-    if not TM.ThermalParameters.from_config(cfg).combi_tank_active:
+    if not TM.ThermalParameters.from_config(cfg).one_store:
         return False
     return all(e.startswith(KNOWN_D2_COMBI_ERR_PREFIXES) for e in errs)
 
@@ -1285,7 +1285,7 @@ def classify_axis_b(
     tags: set[str] = set()
     if not p.dhw_enabled:
         tags.add("dhw_none")
-    elif p.combi_tank_active:
+    elif p.one_store:
         tags.add("dhw_combi")
         if p.combi_potable_volume_l <= C.COMBI_LEGIONELLA_POTABLE_LIMIT_L:
             tags.add("dhw_exchanger")
@@ -1300,7 +1300,7 @@ def classify_axis_b(
     is_hybrid = bool(hybrid_source.configured(ec.raw) and hybrid_source.refusal(ec.raw) is None)
     if is_hybrid:
         tags.add("hybrid")
-        if p.combi_tank_active:
+        if p.one_store:
             tags.add("combi_hybrid")
     if room_source.slot_active(ec, "a"):
         tags.add("room_source_a")
@@ -2045,7 +2045,7 @@ def check_combi_24h_lane(*, max_rows: int | None = None) -> dict[str, Any]:
     for i, r in enumerate(rows):
         cfg = {**M.row_to_config(r, spec), C.CONF_DHW_COMBI_TANK_ENABLED: True}
         p = TM.ThermalParameters.from_config(cfg)
-        if not p.combi_tank_active:
+        if not p.one_store:
             continue
         ot_raw, wi_raw, ra_raw, so_raw = weather(r["climate"], M.SMOKE_START)
         pr = np.asarray(prices(r["price_shape"], M.SMOKE_START), dtype=float)
@@ -2098,7 +2098,7 @@ def check_combi_cap_4942(row_indices: tuple[int, ...] = (6,)) -> dict[str, Any]:
             C.CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY: "switch.matrix_cap",
         }
         p = TM.ThermalParameters.from_config(cfg)
-        if not p.combi_tank_active:
+        if not p.one_store:
             continue
         res = _run_coordinator_cycles(
             cfg,
@@ -2133,7 +2133,7 @@ def check_combi_step_size_4939_4941() -> dict[str, Any]:
             C.CONF_HEAT_PUMP_MAX_POWER: 6.0,
         }
         p = TM.ThermalParameters.from_config(cand)
-        if p.combi_tank_active:
+        if p.one_store:
             target_cfg = cand
             break
     assert target_cfg is not None, "no combi-eligible row found"

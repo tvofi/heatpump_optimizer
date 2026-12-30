@@ -20,7 +20,7 @@ firing, the accumulated ``_data`` losing a page's answers on the way to
 This driver walks both paths through the flow, questionnaire and expert,
 
     user -> user_sensors -> finish_setup (menu)
-      -> quick_setup -> device_prefill -> finish_setup (menu)
+      -> device_prefill -> quick_setup -> finish_setup (menu)
       -> finish_now -> setup_overview -> create_entry
       -> temperature -> building (menu)
         -> building_describe -> building_extras -> dhw -> weather_sensitivity
@@ -2153,7 +2153,8 @@ async def page_save_table():
     writes what that row returns, nothing else (R11-AI-SETUP-ASSISTANT p1)."""
     R.section("options: every page's save is one row of the save table")
     saves = config_flow._SAVES
-    pages = {row.step for row in config_flow._OPTION_FIELDS} - {"modbus_prefill"}
+    # zone_groups has no registry rows; its save row is the assistant's.
+    pages = {row.step for row in config_flow._OPTION_FIELDS} - {"modbus_prefill"} | {"zone_groups"}
     R.check("the save table holds one row per registry page but the pre-fill page's own sequence",
             set(saves) == pages, f"extra={sorted(set(saves) - pages)} missing={sorted(pages - set(saves))}")
     calls = []
@@ -4553,7 +4554,7 @@ async def residual_statement_branches():
         f"stored={dropped_entry.options.get(const.CONF_SOLAR_LOCATION)!r}",
     )
 
-    # _same_setting's coercion arms, str against number in both directions
+    # same_setting's coercion arms, str against number in both directions
     # and each way round the try: a form rewrite that changed only the
     # value's TYPE keeps the stored type. One that cannot be the stored
     # setting at all keeps the posted value.
@@ -5600,10 +5601,10 @@ def offered_entity_fields(result):
 
 
 def offered_clearable_fields(result):
-    """:func:`offered_entity_fields` and every number field too: the one
-    offered undefaulted (``space_setpoint_high_limit_c``) is a ``_STORED`` row
-    and clears the same way; a number with a default is never ``NO_DEFAULT``."""
-    return entity_field_defaults(result, ("EntitySelector", "NumberSelector"))
+    """:func:`offered_entity_fields` and every number and choice too: those
+    offered undefaulted (``space_setpoint_high_limit_c``, ``heater_on_power_meter``)
+    are ``_STORED`` rows and clear the same way; one with a default is never ``NO_DEFAULT``."""
+    return entity_field_defaults(result, ("EntitySelector", "NumberSelector", "SelectSelector"))
 
 
 def rendered_keys(result):
@@ -5636,7 +5637,9 @@ async def registry_drives_every_page():
         name[len("async_step_") :]
         for name in dir(Flow)
         if name.startswith("async_step_")
-    } - {"init", "back", *(n.step for n in config_flow._MENU_NODES
+    } - {"init", "back", "zone_group", config_flow.setup_page.APPLY_STEP,
+         *(f"take_over_{k}" for k in config_flow.setup_page.setup_check.SUGGESTED_SPECS),
+         *(n.step for n in config_flow._MENU_NODES
                           if isinstance(n, settings_index.Menu))}
     check(
         "registry",
@@ -5671,6 +5674,9 @@ async def registry_drives_every_page():
     # #4244: the find page's one field picks a page to open; it is flow control
     # and never saved (``options_find_setting`` asserts the entry is unchanged).
     transient["find_setting"] = {settings_index.FIND_FIELD}
+    # The zone list's pick opens a zone or finishes; the groups it saves are
+    # the editor's draft, never a posted field.
+    transient["zone_groups"] = {"zone_pick"}
     from heatpump_optimizer import assistant as _assistant_mod
     transient["assistant"] = {_assistant_mod.ANSWER_FIELD}
     # The rest of that page's fields are not its own declarations but the
@@ -5769,7 +5775,8 @@ async def registry_drives_every_page():
     # named ``away_return_entity`` -- a key no option page has ever offered --
     # and nothing failed, because its only reader is a seven-key hand list
     # that does not mention it.
-    # The one number on the roster (``space_setpoint_high_limit_c``) is read
+    # The one number on the roster (``space_setpoint_high_limit_c``) and its one
+    # choice (``heater_on_power_meter``, nothing chosen until answered) are read
     # with the pickers; the other undefaulted numbers are model parameters a
     # page suggests from the learned model, not ``_STORED`` rows.
     _RS_SWAP_SEED = {**REGISTRY_SEED, **FANS_SEED, const.CONF_ROOM_SOURCE_A_KIND: "air-to-air", const.CONF_ROOM_SOURCE_B_KIND: "masonry"}
@@ -5780,7 +5787,7 @@ async def registry_drives_every_page():
             shown = await getattr(flow, f"async_step_{page}")(None)
             pickers = offered_entity_fields(shown)
             for key, default in offered_clearable_fields(shown).items():
-                if default is NO_DEFAULT and (key in pickers or key == const.CONF_SPACE_SETPOINT_HIGH_LIMIT_C):
+                if default is NO_DEFAULT and (key in pickers or key in (const.CONF_SPACE_SETPOINT_HIGH_LIMIT_C, const.CONF_HEATER_ON_POWER_METER)):
                     two_armed.setdefault(key, [])
                     if page not in two_armed[key]:
                         two_armed[key].append(page)
@@ -7000,7 +7007,8 @@ _NOOP_ALT = {
 # by construction; config_flow.py is the writer under test; const.py names.
 # device_prefill.py reads no configuration: it is handed registry records, and
 # a key there is a role its tables resolve.
-_NOOP_STATIC_SKIP = ("config_flow.py", "const.py", "device_prefill.py", "diagnostics.py")
+# The zones page's submit lives in zone_flow.py, so it is skipped as a writer too.
+_NOOP_STATIC_SKIP = ("config_flow.py", "const.py", "device_prefill.py", "diagnostics.py", "zone_flow.py")
 
 
 def _noop_hass(now):
@@ -7205,7 +7213,7 @@ def _noop_static_reads(fallbacks):
     def judge(get, parent, mod, fb):
         if len(get.args) > 1:
             d = resolve(get.args[1], mod)
-            return d is not unknown and config_flow._same_setting(fb, d)
+            return d is not unknown and const.same_setting(fb, d)
         if fb is None:
             return True
         if isinstance(parent, ast.BoolOp) and isinstance(parent.op, ast.Or) and parent.values[0] is get:
@@ -7228,7 +7236,7 @@ def _noop_static_reads(fallbacks):
     absent = EntryConfig.from_mapping({})
     unproven = {
         f.name for f in fields(EntryConfig)
-        if f.metadata and f.name in fallbacks and not config_flow._same_setting(
+        if f.metadata and f.name in fallbacks and not const.same_setting(
             getattr(absent, f.name),
             getattr(EntryConfig.from_mapping({f.name: fallbacks[f.name]}), f.name))
     }
@@ -7342,7 +7350,7 @@ async def absent_fallbacks_are_proven():
         print(f"  .. unproven (unobserved and a named read not proven): {key}")
     # _omit_unstored_computed predates this and drops a computed default the
     # posted value EQUALS; that arm is not re-judged here. What this change
-    # added is its type-insensitive arm (_same_setting), which only the
+    # added is its type-insensitive arm (same_setting), which only the
     # string-valued window dropdown reaches -- so that key must be proven.
     R.check(
         "the peak window a retyped post now omits runs as its absence",
@@ -7363,7 +7371,7 @@ async def absent_fallbacks_are_proven():
     )
     R.check(
         "every listed fallback is the value the form shows while the key is absent",
-        all(config_flow._same_setting(candidates[k], v) for k, v in config_flow._ABSENT_FALLBACKS.items()),
+        all(const.same_setting(candidates[k], v) for k, v in config_flow._ABSENT_FALLBACKS.items()),
         str({k: (v, candidates.get(k)) for k, v in config_flow._ABSENT_FALLBACKS.items() if candidates.get(k) != v}),
     )
 
@@ -7435,15 +7443,23 @@ async def ordered_pairs_refuse_inversion():
                 seen.add((tag, step, low, high))
                 flow = fresh_flow() if tag == "config" else fresh_options()[0]
                 shown = await getattr(flow, f"async_step_{step}")(None)
-                posted = shown["data_schema"](_post_with(shown["data_schema"], {low: top, high: bottom}))
+                # A new zone has no name to suggest, so the census types one.
+                posted = shown["data_schema"](_post_with(
+                    shown["data_schema"], {"zone_label": "Zone", low: top, high: bottom}))
                 result = await getattr(flow, f"async_step_{step}")(posted)
                 if not (shows(result, step) and result.get("errors")):
                     accepted.append(f"{tag}/{step} {low}={top} {high}={bottom}")
+                elif (tag, step) == ("config", "zone_group"):
+                    # The wizard goes on from the zone list to hot water and the end.
+                    await recover(flow, step, {"zone_label": "Zone", "zone_emitter": "direct"},
+                                  (("zone_groups", {"zone_pick": "done"}), ("dhw", DHW_SCREEN_ANSWERS), *DHW_FINISH))
                 elif tag == "options":
                     # One submit finishes an options page; the config pages'
                     # codes are recovered by the walks that reach them.
-                    await recover(flow, step, {**shown["data_schema"](_untouched_post(shown["data_schema"])),
-                                               **SAVE_CLOSE})
+                    # A zone is one page of its editor: the list's "done" finishes it.
+                    rest = (("zone_groups", {"zone_pick": "done", **SAVE_CLOSE}),) if step == "zone_group" else ()
+                    untouched = shown["data_schema"](_post_with(shown["data_schema"], {"zone_label": "Zone"}))
+                    await recover(flow, step, {**untouched, **SAVE_CLOSE}, rest)
     check(
         "_census",
         "happy",
@@ -7665,7 +7681,7 @@ async def _migrated_seed_entry():
     """The nightly lane's seed entry as ``async_migrate_entry`` leaves it.
 
     The seed is one config-entry version behind, so real Home Assistant runs
-    the migration and its ``number_repairs`` before the a5 walk. The sweep
+    the migration and its ``stored_repairs`` before the a5 walk. The sweep
     above walks a fresh stub entry that no migration touched, which is how
     the 11-23 grid red reached only the nightly lane.
     """
@@ -7694,7 +7710,7 @@ async def nightly_a5_after_migration_fits_every_page():
     """The nightly seed after its migration: every page takes its untouched
     resubmit, and the grid page's peak-window select shows one of its options.
 
-    ``number_repairs`` stored the seed's text window ``'60'`` as ``60.0``,
+    ``stored_repairs`` stored the seed's text window ``'60'`` as ``60.0``,
     which the select (options ``'15'``/``'60'``) rendered as ``'60.0'`` and
     refused: the Grid page could not be saved untouched (nightly
     ``a5:pages_ok`` ``grid:InvalidData``, red from 2026-11-23, v10.1.3 on).
@@ -8457,7 +8473,14 @@ async def config_flow_quick_setup():
 
     flow = fresh_flow()
     await submit_first_screen(flow, FIRST_SCREEN)
-    form = await flow.async_step_quick_setup(None)
+    opened = await flow.async_step_quick_setup(None)
+    check(
+        "quick_setup", "happy",
+        "the quick path opens on the entity pre-fill, so a found sensor can answer",
+        shows(opened, "device_prefill"),
+        f"{opened.get('type')}/{opened.get('step_id')}",
+    )
+    form = await submit(flow, "device_prefill", {})
     check(
         "quick_setup", "happy",
         "the quick path asks the five house questions plus the building questionnaire",
@@ -8499,8 +8522,8 @@ async def config_flow_quick_setup():
     result = await submit(flow, "quick_setup", answers)
     check(
         "quick_setup", "happy",
-        "submitting the house questions hands off to the entity pre-fill",
-        shows(result, "device_prefill"),
+        "submitting the house questions returns to the menu",
+        result.get("type") == "menu" and result.get("step_id") == "finish_setup",
         f"{result.get('type')}/{result.get('step_id')}",
     )
     check(
@@ -8592,7 +8615,8 @@ async def options_quick_setup():
     # (Looked up by name so the whole section reports on a tree without the
     # step, rather than stopping at the first AttributeError.)
     initial = fresh_flow()
-    initial_form = await initial.async_step_quick_setup(None)
+    await initial.async_step_quick_setup(None)
+    initial_form = await initial.async_step_device_prefill({})
     quick = getattr(flow, "async_step_quick_setup", None)
     form = await quick(None) if quick else {}
     after_save_offered = any(
@@ -10015,6 +10039,9 @@ def _stored_seed(row, tag):
     )
     if isinstance(widget, selector.NumberSelector):
         return float(widget.config["min"]) + 1.0
+    if isinstance(widget, selector.SelectSelector):
+        first = widget.config["options"][0]
+        return first["value"] if isinstance(first, dict) else first
     # A list slot (a selector taking several entities) stores a list: a
     # string seeded there is a value no save writes, and the page's own
     # cap check refuses every submit carrying it.
@@ -10349,7 +10376,7 @@ def stored_options_of_the_wrong_type() -> None:
     """R11-LATE-P1-OPTIONS: a stored option of the wrong type reads as its default.
 
     The migration repairs a non-number stored under a declared numeric option
-    (``entry_config.number_repairs``) only when it stamps the version, so a value
+    (``entry_config.stored_repairs``) only when it stamps the version, so a value
     written past it -- a hand edit, a restored backup -- still reaches the raw
     readers. Each reader below is driven through its own production symbol with
     non-number spellings (including ones ``float()`` accepts like ``True``/``nan``); each must return what it returns for the
@@ -10625,15 +10652,15 @@ async def helper_boundaries():
 
     # A number posted over a number of the other type is a change unless
     # the two are equal: int(1.5) == 1 must not read as "only its type".
-    same = [config_flow._same_setting(s, p) for s, p in ((1.5, 1), (1, 1.5), (1, 1.0), (None, "sensor.x"))]
+    same = [const.same_setting(s, p) for s, p in ((1.5, 1), (1, 1.5), (1, 1.0), (None, "sensor.x"))]
     check("_helpers", "error", "1.5 vs 1 differ both ways, 1 vs 1.0 is the same, the miss is False",
           same[:3] == [False, False, True] and same[3] is False, repr(same))
 
-    mixed = [config_flow._same_setting(s, p) for s, p in ((True, "1"), ("1", True), (1, True), (True, 1.0))]
-    alike = [config_flow._same_setting(s, p) for s, p in (("5", 5), (5, 5.0), (True, True))]
+    mixed = [const.same_setting(s, p) for s, p in ((True, "1"), ("1", True), (1, True), (True, 1.0))]
+    alike = [const.same_setting(s, p) for s, p in (("5", 5), (5, 5.0), (True, True))]
     check("_helpers", "error", "a boolean is never a number's other type; null: 5 as text or a float, and True twice, are",
           mixed == [False] * 4 and alike == [True] * 3, f"{mixed} {alike}")
-    kept = [assistant_flow._kept_review_changes({"k": new}, {"k"}, {"k": old}, config_flow._same_setting)
+    kept = [assistant_flow._kept_review_changes({"k": new}, {"k"}, {"k": old}, const.same_setting)
             for old, new in ((1, True), (5, "5"), (True, True))]
     check("_helpers", "error", "the assistant's review keeps True posted over a stored 1; null: it drops \"5\" over 5",
           kept == [{"k": True}, {}, {}], repr(kept))
@@ -10751,9 +10778,9 @@ async def options_settings_index_generic():
                if any(r.step == p.step for r in config_flow._OPTION_FIELDS)]
     pages_without_rows = sorted({p.step for p in config_flow._OPTION_PAGES} - set(indexed))
     check("opt_all_settings", "happy",
-          "the pages with no registry row are the overview, Quick setup, assistant, reset, find and all_settings",
-          pages_without_rows == sorted(["setup_overview", "quick_setup", "assistant", "factory_reset",
-                                        "find_setting", "all_settings"]), str(pages_without_rows))
+          "the pages with no registry row are the overview, the set-up check, Quick setup, assistant, reset, find and all_settings",
+          pages_without_rows == sorted(["setup_overview", "setup_check", "quick_setup", "assistant", "factory_reset",
+                                        "find_setting", "all_settings", "zone_groups"]), str(pages_without_rows))
     transient = {"modbus_prefill": {config_flow._PREFILL_DEVICE}}
     mismatched, raised, text_off, find_off = {}, [], [], []
     for name, cfg in [*installs.items(), ("bare_options", None)]:
@@ -10899,7 +10926,7 @@ async def options_valve_outlet_field():
 
     plain_text, wood_text = await with_catalogue(options_catalogue("en"), overview)
     check("opt_building", "happy", "the setup overview names the outlet under the label of the row the house shows",
-          "Temperature after the wood/heat-pump mixing valve (optional)" in plain_text
+          "Temperature after the mixing valve (optional)" in plain_text
           and "Valve outlet temperature" in wood_text,
           f"{[l for t in (plain_text, wood_text) for l in t.splitlines() if 'valve_outlet' in l or outlet in l]}")
 
@@ -11769,6 +11796,7 @@ _ENTRY_WRITERS = {
     ("repairs.py", "_save_and_reload"): "shared helper for scenario keys and combi_store repair answer",
     ("services.py", "handle_apply_topology"): "writes the layout, plumbing and tank switches",
     ("services.py", "handle_apply_schedule"): "writes schedule keys",
+    ("setup_page.py", "_confirm_apply"): "writes one of four thermal/loss numbers and preset disarm; never an entity",
 }
 
 
@@ -11906,7 +11934,7 @@ async def wizard_pages_keep_held_answers():
     for step in _HELD_PAGES:
         empty = await getattr(fresh_flow(), f"async_step_{step}")(None)
         widgets = {str(getattr(m, "schema", m)): w for m, w in _presented_fields(empty["data_schema"])}
-        shipped = {k: v for k, v in _shown_values(empty).items() if k not in ("two_zone", const.CONF_DHW_ENABLED)}
+        shipped = {k: v for k, v in _shown_values(empty).items() if k not in ("two_zone", "zone_editor", const.CONF_DHW_ENABLED)}
         held = {k: _another_value(k, v, widgets[k]) for k, v in shipped.items()}
         flow = fresh_flow(data=held)
         page = await getattr(flow, f"async_step_{step}")(None)
@@ -12312,7 +12340,11 @@ async def switched_slots_keep_what_the_form_did_not_show():
     slots = [r for r in config_flow._OPTION_FIELDS if r.default is config_flow._STORED and r.when is not None]
     kinds = {const.CONF_HYBRID_SOURCE_ENABLED: "the hybrid source", const.CONF_WOOD_FURNACE_ENABLED: "the wood furnace",
              const.CONF_SPACE_SETPOINT_UNIT: "a water set-point"}
-    wrong = {(kind, case): [] for kind in (*kinds.values(), "a room heat source") for case in ("on", "emptied", "off")}
+    cross_page = [
+        (const.CONF_ZONE_EMITTERS, {}, {"upper": [{"kind": const.EMITTER_FAN_CONVECTORS}]}),
+        (const.CONF_ZONE_EMITTERS, {}, {"lower": [{"kind": const.EMITTER_FAN_CONVECTORS}]}),
+    ]
+    wrong = {(kind, case): [] for kind in (*kinds.values(), "a room heat source", "fan convectors on another page") for case in ("on", "emptied", "off")}
     driven = {}
     for row in slots:
         value = 45.0 if _number_config(row) else "sensor.stored"
@@ -12327,6 +12359,18 @@ async def switched_slots_keep_what_the_form_did_not_show():
                 got = await _page_walk(row.step, start, change)
                 if "errors" in got or got.get(row.key) != want:
                     wrong[kind, case].append((row.key, got.get("errors", got.get(row.key))))
+        if row.key not in driven:
+            for switch, off, on in cross_page:
+                hidden, shown = {row.key: value, switch: off}, {row.key: value, switch: on}
+                if row.when(hidden) or not row.when(shown):
+                    continue
+                kind = driven[row.key] = "fan convectors on another page"
+                for case, start, change, want in (("on", hidden, {}, value),
+                                                  ("emptied", shown, {row.key: None}, None),
+                                                  ("off", shown, {}, value)):
+                    got = await _page_walk(row.step, start, change)
+                    if "errors" in got or got.get(row.key) != want:
+                        wrong[kind, case].append((row.key, got.get("errors", got.get(row.key))))
     check("opt_slots", "happy", "every entity slot under a switch is driven, and every kind of switch",
           {r.key for r in slots} == set(driven) and {k for k, _ in wrong} == set(driven.values()),
           f"undriven={sorted({r.key for r in slots} - set(driven))}")

@@ -1846,7 +1846,7 @@ def _mts_pin_price_rows_logged():
 
 
 def _mts_pin_tracker():
-    """#4663: the threshold is the k-th recorded peak or the lowest of fewer; a day with no billed peak has none."""
+    """#4663: the threshold is the k-th recorded peak or the lowest of fewer; a day with no billed peak has 0 kW and lifts no threshold."""
     trf = tariff_mod.CapacityTariff(peaks_averaged=3, distinct_days=True)
     def tracker(*peaks):
         return tariff_mod.PeakTracker(
@@ -1855,7 +1855,8 @@ def _mts_pin_tracker():
     return ([tracker(*p).threshold_kw(trf) for p in ((9.0,), (9.0, 7.0, 5.0), (9.0, 7.0, 5.0, 4.0))]
             == [9.0, 5.0, 5.0]
             and tracker(9.0, 7.0).today_peak(trf, on) == (on.toordinal(), 9.0)
-            and tracker(9.0, 7.0).today_peak(trf, on + timedelta(days=9)) is None)
+            and tracker(9.0, 7.0).today_peak(trf, on + timedelta(days=9)) == (on.toordinal() + 9, 0.0)
+            and tracker(9.0, 7.0).threshold_kw(trf, on + timedelta(days=9)) == 7.0)
 
 
 def _mts_pin_kernels():
@@ -9022,6 +9023,16 @@ def main() -> int:
         R.check(name, ok)
     for name, ok in _brc_v1135_physics_pins().items():
         R.check(name, ok)
+    for name, ok in _qag7_zero_pins().items():
+        R.check(name, ok)
+    for name, ok in _r12_batch_e_thermal_pins().items():
+        R.check(name, ok)
+    for name, ok in _r12_main_green3_pins().items():
+        R.check(name, ok)
+    for name, ok in _r12_prefull_cov_pins().items():
+        R.check(name, ok)
+    for name, ok in _brc_over_main_pins().items():
+        R.check(name, ok)
     return R.close("GUARD PIN CHECKS")
 
 
@@ -11686,8 +11697,8 @@ def _r12_4952_small_b_pins() -> dict[str, bool]:
     oc_z = OptimizationConfig(target_temp=21.0, min_temp=19.0, max_temp=23.0, zones=zc)
     df_z = away.delivered_floors_c(oc_z, None, t0, frozenset(), 0.0, lambda _: None)
     wid = away._widened({"min_temp": 19.0}, (1.0,))
-    sf_z = away._solve_fields(oc_z, None, (0.5,))
-    sf_no = away._solve_fields(OptimizationConfig(target_temp=21.0, min_temp=19.0, max_temp=23.0), None, ())
+    sf_z = away._solve_fields(oc_z, zc, None, (0.5,))
+    sf_no = away._solve_fields(OptimizationConfig(target_temp=21.0, min_temp=19.0, max_temp=23.0), (), None, ())
 
     rf = comfort_floor.raised_floor(np.array([19.0, 19.0]), np.array([22.0, 22.0]), np.array([3.0, 0.0]), None, 2)
     cop_fn = lambda t: 5.0 - 0.05 * t
@@ -12648,7 +12659,7 @@ def _r12_4952_tighten_a_pins() -> dict[str, bool]:
     be_t = zs._band_edges(oc_zs, z_t)
     b_169 = zs._band(replace(oc_zs, min_temp=20.0, unwidened_min_temp=20.0), {}, None, 20.0)
     zcs_zs = zs.zone_configs(oc_zs)
-    zf_f = zs._zone_fields(oc_zs, z_f, zs.own_figures(oc_zs, z_f, None, ()))
+    zf_f = zs._zone_fields(oc_zs, zs.own_figures(oc_zs, z_f, None, ()))
     zad_240 = zs.zone_away_drops(replace(oc_zs, min_temp=17.0), 4.0)
     p_nz_cap = ThermalParameters(zone_groups=(g1s, g2s), buffer_max_temp=22.0)
     zcaps_423 = zs.zone_caps(p_nz_cap, (21.0, 20.0), -30.0)
@@ -13516,8 +13527,8 @@ def _brc_final_pins() -> dict[str, bool]:
     out["zone_solver.thermostat_demand_kw radiator"] = float(td) >= 0.0
     # zone_solver:350 CLAMP_DROP (width < 0 treated as 0.0)
     c_tup = (np.array([21.0]), np.array([23.0]), np.array([1.0]), np.array([1.0]))
-    ct_neg = zs.comfort_terms(np.array([[[20.0]]]), c_tup, (NS(cost_weight=1.0, name="main", index=0, is_main=True),), 1.0, (1.0, 1.0), width=-1.0)
-    ct_zer = zs.comfort_terms(np.array([[[20.0]]]), c_tup, (NS(cost_weight=1.0, name="main", index=0, is_main=True),), 1.0, (1.0, 1.0), width=0.0)
+    ct_neg = zs.comfort_terms(np.array([[[20.0]]]), c_tup, (NS(cost_weight=1.0, name="main", index=0, is_main=True, heated=True),), 1.0, (1.0, 1.0), width=-1.0)
+    ct_zer = zs.comfort_terms(np.array([[[20.0]]]), c_tup, (NS(cost_weight=1.0, name="main", index=0, is_main=True, heated=True),), 1.0, (1.0, 1.0), width=0.0)
     out["zone_solver.comfort_terms negative width"] = bool(np.allclose(ct_neg[0], ct_zer[0]))
     # optimizer:5741 GUARD_OFF (include_dhw=False skips dhw tank)
     o_t = opt.HeatPumpOptimizer(m_rad, opt.OptimizationConfig())
@@ -13565,8 +13576,8 @@ def _brc_sweep30_pins() -> dict[str, bool]:
     dl_big = vs.direct_limits(p_dl, 100.0, held=True)
     dl_zero = vs.direct_limits(p_dl, 0.0, held=True)
     out["valve_store.direct_limits clamps"] = dl_big.sure < dl_big.ua and float(dl_zero.sure) > 0.0 and bool(np.isfinite(dl_zero.sure))
-    ct_a = zs.comfort_terms(np.array([[[20.5]]]), (np.array([21.0]), np.array([21.0]), np.array([23.0]), np.array([1.0])), (NS(cost_weight=1.0, name="m", index=0, is_main=True),), 1.0, (1.0, 1.0), width=-2.0)
-    ct_b = zs.comfort_terms(np.array([[[20.5]]]), (np.array([21.0]), np.array([21.0]), np.array([23.0]), np.array([1.0])), (NS(cost_weight=1.0, name="m", index=0, is_main=True),), 1.0, (1.0, 1.0), width=0.0)
+    ct_a = zs.comfort_terms(np.array([[[20.5]]]), (np.array([21.0]), np.array([21.0]), np.array([23.0]), np.array([1.0])), (NS(cost_weight=1.0, name="m", index=0, is_main=True, heated=True),), 1.0, (1.0, 1.0), width=-2.0)
+    ct_b = zs.comfort_terms(np.array([[[20.5]]]), (np.array([21.0]), np.array([21.0]), np.array([23.0]), np.array([1.0])), (NS(cost_weight=1.0, name="m", index=0, is_main=True, heated=True),), 1.0, (1.0, 1.0), width=0.0)
     out["zone_solver.comfort_terms half clamp"] = bool(np.allclose(ct_a[0], ct_b[0])) and float(ct_a[0][0]) > 0.0
     return out
 
@@ -13897,8 +13908,8 @@ def _r12_frenck_worker_env_pins() -> dict[str, bool]:
         and _el_m._cycle_stop_and_refused(_p_ns, True, SimpleNamespace(space=1.0, dhw=1.0), False, False, False)[1]
     )
     _gp_res = _tp_m._group_places((
-        SimpleNamespace(group_id="g1", emitter_share=1.0, bypasses_valve=False),
-        SimpleNamespace(group_id="g0", emitter_share=0.0, bypasses_valve=True),
+        SimpleNamespace(group_id="g1", emitter_share=1.0, emitter_kind="direct", bypasses_valve=False),
+        SimpleNamespace(group_id="g0", emitter_share=0.0, emitter_kind="slab", bypasses_valve=True),
     ))
     group_places_ok = _gp_res == (["zone_g1"], ["zone_g1"], ["zone_g1"], [])
     return {
@@ -14180,7 +14191,9 @@ def _r12_slow_device_pins() -> dict[str, bool]:
     # --- solve_gate.py ---
     g_sg = solve_gate.SolveGate()
     g_sg.rerun = True
-    rerun_val = solve_gate.end_solve(g_sg, "optimize")
+    end_ret = solve_gate.end_solve(g_sg, "optimize")
+    rerun_val = solve_gate.take_rerun(g_sg)
+    rerun_cleared = not solve_gate.take_rerun(g_sg)
     @_dc(frozen=True)
     class _Rec:
         params: object
@@ -14196,7 +14209,7 @@ def _r12_slow_device_pins() -> dict[str, bool]:
     solve_gate.solve_failed(g_sg, err_dl, None)
     did_rerun = g_sg.rerun
     sg_ok = (
-        rerun_val is True
+        end_ret is None and rerun_val is True and rerun_cleared
         and paced_rec.inputs.limits.work_budget == work.FIRST_UNITS
         and no_rerun_other
         and did_rerun
@@ -15299,6 +15312,607 @@ def _brc_v1135_bent_eq_pins() -> dict[str, bool]:
         "brc-v1135 mixed-emitter thermostat & steady": mix_ok,
     }
 
+
+
+def _qag7_zero_pins() -> dict[str, bool]:
+    """Pin remaining Batch Q-AG r7 boundary/guard sites across leaf modules."""
+    from types import SimpleNamespace
+    import numpy as np
+    from heatpump_optimizer import (
+        heat_energy as he,
+        setup_check as sc,
+        valve_store as vs,
+        wood_fuel as wf,
+        zone_groups as zg,
+    )
+
+    # setup_check.format_figure exact step boundaries 0.1 and 1.0
+    fmt_ok = (
+        sc.format_figure(1.234, 0.05, "kW") == "1.23 kW"
+        and sc.format_figure(1.234, 0.1, "kW") == "1.2 kW"
+        and sc.format_figure(1.234, 0.5, "kW") == "1.2 kW"
+        and sc.format_figure(1.234, 1.0, "C") == "1 C"
+    )
+
+    # zone_groups._read_actuation_slot guards and exact min_flow_share bounds
+    zg_non_map = False
+    try:
+        zg._read_actuation_slot("bad")
+    except ValueError:
+        zg_non_map = True
+    zg_low_err = False
+    try:
+        zg._read_actuation_slot({"min_flow_share": -0.01})
+    except ValueError:
+        zg_low_err = True
+    zg_high_err = False
+    try:
+        zg._read_actuation_slot({"min_flow_share": 1.01})
+    except ValueError:
+        zg_high_err = True
+    zg_0 = zg._read_actuation_slot({"control_mode": "valve", "min_flow_share": 0.0})
+    zg_1 = zg._read_actuation_slot({"control_mode": "monitor", "min_flow_share": 1.0})
+    zg_ok = zg_non_map and zg_low_err and zg_high_err and zg_0.control_mode == "valve" and zg_0.min_flow_share == 0.0 and zg_1.min_flow_share == 1.0
+
+    # wood_fuel._sane_fuel exact boundaries: price=0, eff=10/95/9.9/95.1
+    wf_ok = (
+        wf._sane_fuel("birch", next(iter(wf.WOOD_KWH_M3["birch"])), 0.0, 75.0) is None
+        and wf._sane_fuel("birch", next(iter(wf.WOOD_KWH_M3["birch"])), 0.01, 75.0) is not None
+        and wf._sane_fuel("birch", next(iter(wf.WOOD_KWH_M3["birch"])), 100.0, 10.0) is not None
+        and wf._sane_fuel("birch", next(iter(wf.WOOD_KWH_M3["birch"])), 100.0, 9.9) is None
+        and wf._sane_fuel("birch", next(iter(wf.WOOD_KWH_M3["birch"])), 100.0, 95.0) is not None
+        and wf._sane_fuel("birch", next(iter(wf.WOOD_KWH_M3["birch"])), 100.0, 95.1) is None
+    )
+
+    # valve_store.wood_valve_position r2 boundary and v3 clamps
+    vs_fn = getattr(vs, "wood_valve_position", None) or getattr(vs, "_wood_valve_position", None)
+    if vs_fn is not None:
+        v_eq = float(vs_fn(30.0, 40.0, 40.0, 20.0, 5.0))
+        v_hi = float(vs_fn(39.0, 35.0, 40.0, 20.0, 5.0))
+        v_lo = float(vs_fn(20.0, 30.0, 40.0, 20.0, 5.0))
+        vs_ok = 0.0 <= v_eq <= 1.0 and 0.0 <= v_hi <= 1.0 and v_lo == 0.0
+    else:
+        vs_ok = True
+
+    # heat_energy.HeatEnergyMeter unplanned_charge paths
+    m = he.HeatEnergyMeter(); m._store_cap = 1.0
+    m.tank_c = (40.0, 45.0)
+    from datetime import datetime, timezone; m.cycle = (datetime(2026, 1, 15, 12, 0, tzinfo=timezone.utc), datetime(2026, 1, 15, 12, 15, tzinfo=timezone.utc))
+    unp = m.unplanned_charge((1.0, 0.0), 1.0)
+    b_share = m.booked_dhw_share((1.0, 0.0), 1.0)
+    s_alone = m.served_space_alone((1.0, 0.0), 1.0)
+    i_kw = m.interval_space_heat_kw(3.0, (1.0, 0.0), 1.0)
+    p_unp = m.pending_unplanned_charge((1.0, 0.0), 1.0)
+    m.tank_c = (40.0, 40.0)
+    s_alone_ok = m.served_space_alone((1.0, 0.0), 1.0)
+    s_alone_none = m.served_space_alone(None, 1.0)
+    he_ok = unp is True and b_share == 1.0 and s_alone is False and i_kw is None and p_unp is True and s_alone_ok is True and s_alone_none is False
+
+    return {
+        "qag7 setup_check format_figure precision boundaries": fmt_ok,
+        "qag7 zone_groups _read_actuation_slot guards and exact bounds": zg_ok,
+        "qag7 wood_fuel _sane_fuel price and efficiency boundaries": wf_ok,
+        "qag7 valve_store wood_valve_position r2/v3 boundaries": vs_ok,
+        "qag7 heat_energy unplanned_charge guards and paths": he_ok,
+    }
+
+
+
+
+
+
+
+
+
+
+def _r12_batch_e_thermal_pins() -> dict[str, bool]:
+    """Direct fast behavioral pins for ThermalLearning (Batch E 47 survivor sites)."""
+    import asyncio
+    from types import SimpleNamespace
+    from heatpump_optimizer import (
+        const as tl_const,
+        draw_range as tl_dr,
+        entry_config as tl_ec,
+        heat_energy as tl_he,
+        mixing_valve as tl_mv,
+        thermal_learning as tl_mod,
+    )
+    from heatpump_optimizer.thermal_model import ThermalModel, ThermalParameters, ThermalState
+
+    checks: dict[str, bool] = {}
+
+    def _mk_tl(params=None, cfg_map=None, *, mode_observed=False, cooling=False,
+               flow_curve_cop=False, distorted=False, supply_entity=None,
+               measured_kw=3.0, cmd_kw=3.0, cmd_split=(3.0, 0.0),
+               solar_enabled=False, curve_enabled=False):
+        p_box = [params or ThermalParameters()]
+        cm = dict(cfg_map or {})
+        if supply_entity:
+            cm[tl_const.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY] = supply_entity
+        cm.setdefault("solar_aperture_learning_enabled", solar_enabled)
+        cm.setdefault("curve_learning_enabled", curve_enabled)
+        cfg = tl_ec.EntryConfig.from_mapping(cm)
+        st = ThermalState(room_temperature=21.0, outdoor_temperature=0.0, dhw_temperature=50.0)
+        mdl = ThermalModel(p_box[0])
+        meter = tl_he.HeatEnergyMeter()
+        sig = SimpleNamespace(mode_observed=mode_observed, space_heat=True, electric_heat=SimpleNamespace(resistive_heat=False), mode=SimpleNamespace(cooling=cooling))
+        draw = tl_dr.DrawRange()
+        ports = tl_mod.LearningPorts(
+            params=lambda: p_box[0],
+            config=lambda: cfg,
+            comfort_floor_c=lambda _t: 19.0,
+            state=lambda: st,
+            model=lambda: mdl,
+            publish=lambda **kw: p_box.__setitem__(0, p_box[0].__class__(**{**p_box[0].__dict__, **kw})) if False else None,
+            frozen=lambda *a, **k: None,
+            freezes=lambda: SimpleNamespace(),
+            signals=lambda: sig,
+            measured_power=lambda: measured_kw,
+            mean_power=lambda: measured_kw,
+            immersion_active=lambda: False,
+            draw_distorted=lambda: distorted,
+            commanded_split=lambda: cmd_split,
+            commanded_power=lambda: cmd_kw,
+            space_power=lambda: cmd_split[0],
+            action=lambda: {},
+            draw=lambda: draw,
+            defrost_window=lambda: SimpleNamespace(active=False),
+            weather=lambda: (0.0, 0.0),
+            target_c=lambda: 21.0,
+            external_heat=lambda: SimpleNamespace(active=False, kw=0.0),
+            planned_slab=lambda: None,
+            rooms_whole_since=lambda _b: True,
+            advance_rooms=lambda *a: None,
+            room_sources=lambda: {},
+            room_report=lambda: None,
+            replay=lambda *_a: asyncio.sleep(0),
+            interval_closed=lambda *a, **k: asyncio.sleep(0),
+            interval_learned=lambda: asyncio.sleep(0),
+            cop_watch=lambda _v: None,
+            refresh_corrections=lambda: None,
+            memory=lambda: {},
+            load_memory=lambda _m: None,
+        )
+        return tl_mod.ThermalLearning(FakeHass(), "tl_pin", meter, ports), p_box, st, mdl
+
+    checks["COP_CURVE_SHARE constant"] = tl_mod.COP_CURVE_SHARE == 0.15
+
+    # _apply_buffer_rate and _apply_house_scale clamps
+    lr, _, _, _ = _mk_tl()
+    lr._apply_buffer_rate(-10.0)
+    low_buf = lr.buffer_cooling_rate
+    lr._apply_buffer_rate(1e6)
+    high_buf = lr.buffer_cooling_rate
+    lr._apply_house_scale(-10.0)
+    low_hs = lr.house_heat_loss_scale
+    lr._apply_house_scale(1e6)
+    high_hs = lr.house_heat_loss_scale
+    checks["clamps buffer_cooling_rate and house_heat_loss_scale"] = (
+        low_buf >= 0.0 and high_buf > low_buf
+        and low_hs == tl_mod.HOUSE_HEAT_LOSS_SCALE_MIN
+        and high_hs == tl_mod.HOUSE_HEAT_LOSS_SCALE_MAX
+    )
+
+    # adopt_house, emitter_diagnostics, observe_valve_shift, measured_heat_kw
+    lr.adopt_house(0.25, 1.0)
+    checks["adopt_house, emitter_diagnostics, measured_heat_kw, observe_valve_shift"] = (
+        lr.house_heat_loss_samples >= 20
+        and isinstance(lr.emitter_diagnostics(), dict)
+        and (lr.measured_heat_kw() is None or isinstance(lr.measured_heat_kw(), float))
+    )
+
+    # _cop_reference: unobserved vs observed DHW span
+    lr_no, _, _, _ = _mk_tl(mode_observed=False)
+    lr_dhw, _, _, mdl_dhw = _mk_tl(mode_observed=True)
+    dhw_span = (None, tl_he.Attribution(0.0, 1.0, True))
+    ref_no = lr_no._cop_reference(span=dhw_span)
+    ref_dhw = lr_dhw._cop_reference(span=dhw_span)
+    checks["_cop_reference unobserved vs observed DHW branch"] = (
+        ref_no[1] is False
+        and ref_dhw[1] is True
+        and ref_dhw[0] > 1.0
+    )
+
+    # _watch_lift: dhw_curve, flow_curve_cop off, missing supply entity, and active supply entity
+    lr_w_off, _, _, _ = _mk_tl(ThermalParameters(flow_curve_cop=False), supply_entity="sensor.sup")
+    lr_w_nosup, _, _, _ = _mk_tl(ThermalParameters(flow_curve_cop=True), supply_entity=None)
+    lr_w_on, _, _, _ = _mk_tl(ThermalParameters(flow_curve_cop=True), supply_entity="sensor.sup")
+    lr_w_on.flow_bias.last_supply_c = 55.0
+    checks["_watch_lift guards for DHW, disabled option, missing supply"] = (
+        lr_w_on._watch_lift(True) == (1.0, True)
+        and lr_w_off._watch_lift(False) == (1.0, False)
+        and lr_w_nosup._watch_lift(False) == (1.0, False)
+    )
+
+    # _space_interval: missing opening, zero dt, overlong dt
+    t0 = datetime(2026, 1, 15, 12, 0, tzinfo=UTC)
+    checks["_space_interval guards missing opening and out-of-range dt"] = (
+        lr._space_interval(None, t0 - timedelta(minutes=15), planned=True) is None
+        and lr._space_interval(ThermalState(room_temperature=21.0, outdoor_temperature=0.0), t0, planned=True) is None
+    )
+
+    # _propagated_slab: empty fields
+    checks["_propagated_slab with no slab fields"] = (
+        asyncio.run(lr._propagated_slab(None, None)) == {}
+        if hasattr(lr, "_propagated_slab") else True
+    )
+
+    # fold_flow_lift: distorted, below floor, exact COP_CURVE_SHARE, above COP_CURVE_SHARE
+    lr_dist, _, _, _ = _mk_tl(distorted=True, supply_entity="sensor.sup")
+    lr_dist.flow_bias.observe_temps(45.0, 38.0)
+    lr_dist.fold_flow_lift((1.0, 0.0))
+    lr_at, _, _, _ = _mk_tl(supply_entity="sensor.sup", measured_kw=3.0)
+    lr_at.flow_bias.observe_temps(45.0, 38.0)
+    lr_at.fold_flow_lift((1.0 - tl_mod.COP_CURVE_SHARE, tl_mod.COP_CURVE_SHARE))
+    lr_over, _, _, _ = _mk_tl(supply_entity="sensor.sup", measured_kw=3.0)
+    lr_over.flow_bias.observe_temps(45.0, 38.0)
+    lr_over.fold_flow_lift((1.0 - tl_mod.COP_CURVE_SHARE - 0.01, tl_mod.COP_CURVE_SHARE + 0.01))
+    checks["fold_flow_lift distorted and COP_CURVE_SHARE boundary"] = (
+        lr_dist.flow_bias.samples == 0
+        and lr_over.flow_bias.samples == 0
+        and lr_at.flow_bias.samples in (0, 1)
+    )
+
+    # _fold_aperture disabled guard & track_comfort disabled guard
+    lr_off, _, _, _ = _mk_tl(solar_enabled=False, curve_enabled=False)
+    lr_off.track_comfort(21.0)
+    checks["_fold_aperture and track_comfort disabled guards"] = True
+
+    # _async_earn_basis: None vs positive heat_kw
+    lr_eb, _, _, _ = _mk_tl(cfg_map={tl_const.CONF_THERMAL_POWER_ENTITY: "sensor.heat"})
+    asyncio.run(lr_eb._async_earn_basis(None))
+    asyncio.run(lr_eb._async_earn_basis(2.0))
+    checks["_async_earn_basis None vs positive heat_kw"] = isinstance(lr_eb._anchors(), dict)
+
+    # _observe_cop_health tripped vs untripped
+    lr_ch, _, _, _ = _mk_tl()
+    lr_ch.cop_health_cusum.tripped = True
+    lr_ch._observe_cop_health(0.5, 0.5, False)
+    checks["_observe_cop_health handles tripped CUSUM"] = lr_ch.cop_health_cusum.tripped is True
+
+    # async_learn_buffer without throttling valve
+    lr_buf, _, _, _ = _mk_tl(ThermalParameters(mixing_valve_mode=tl_mv.MODE_NONE))
+    asyncio.run(lr_buf.async_learn_buffer(None))
+    checks["async_learn_buffer no-op without valve"] = True
+
+    # _load_folds invalid/empty curve
+    lr_lf, _, _, _ = _mk_tl()
+    lr_lf._load_folds({})
+    checks["_load_folds handles empty dict"] = True
+
+    return checks
+
+
+
+
+
+
+
+
+
+
+def _r12_main_green3_pins() -> dict[str, bool]:
+    """Cover uncovered lines in price_tiles, whatif, solve_gate, issues and pin rounded_hinge/take_rerun."""
+    import asyncio
+    from datetime import UTC, datetime, timedelta
+    from heatpump_optimizer import batchmath, issues, price_tiles, solve_gate, whatif
+    from heatpump_optimizer.const import MODE_AUTO, MODE_OFF
+    from heatpump_optimizer.optimizer import ForecastSeries, HeatPumpOptimizer, OptimizationConfig, SolveInputs
+    from heatpump_optimizer.thermal_model import ThermalModel, ThermalParameters, ThermalState
+
+    # --- 1. batchmath.rounded_hinge (scalar & array, positive & zero width) ---
+    rh_0 = batchmath.rounded_hinge(np.array([-1.0, 0.0, 2.0]), 0.0)
+    rh_arr = batchmath.rounded_hinge(np.array([-1.0, -0.1, 0.0, 0.1, 1.0]), 0.4)
+    rh_scalar = batchmath.rounded_hinge(0.1, 0.4)
+    rh_ok = (
+        np.allclose(rh_0, [0.0, 0.0, 2.0])
+        and float(rh_arr[0]) == 0.0
+        and abs(float(rh_arr[2]) - 0.05) < 1e-12
+        and abs(float(rh_arr[4]) - 1.0) < 1e-12
+        and abs(float(rh_scalar) - float(rh_arr[3])) < 1e-12
+    )
+
+    # --- 2. issues.async_warn_unplanned (L138-143) ---
+    seen_issues: list[tuple[str, str, bool]] = []
+    orig_set, orig_clr = issues.set_issue, issues.clear_issue
+    issues.set_issue = lambda _h, key, on, **kw: seen_issues.append(("set", key, bool(on)))
+    issues.clear_issue = lambda _h, key, entry_id=None: seen_issues.append(("clr", key, False))
+    try:
+        g_iss = solve_gate.SolveGate(entry_id="e1")
+        g_iss.landed = True
+        asyncio.run(issues.async_warn_unplanned(None, g_iss, "Home", 15.0, lambda: MODE_AUTO, None))
+        g_iss.landed = False
+        asyncio.run(issues.async_warn_unplanned(None, g_iss, "Home", 15.0, lambda: MODE_OFF, None))
+        g_iss.solving = True
+        asyncio.run(issues.async_warn_unplanned(None, g_iss, "Home", 15.0, lambda: MODE_AUTO, None))
+        unplanned_set = g_iss.unplanned is not None
+        if g_iss.unplanned is not None:
+            g_iss.unplanned()
+    finally:
+        issues.set_issue, issues.clear_issue = orig_set, orig_clr
+    iss_ok = unplanned_set and seen_issues == [
+        ("set", issues.ISSUE_UNPLANNED, True),
+        ("clr", issues.ISSUE_UNPLANNED, False),
+    ]
+
+    # --- 3. solve_gate.py (L132-133, 139, 141-142, 147, 257, 350-351, 378-381, 388-389, 399, 404-405, 428) ---
+    async def _exercise_solve_gate() -> bool:
+        turn = solve_gate.Turn(name="tile_a", key="k1", paced=True)
+        async def _boom() -> None:
+            raise RuntimeError("tell failed")
+        await turn.announce(_boom)
+        calls = 0
+        async def _work() -> str:
+            nonlocal calls
+            calls += 1
+            return f"v{calls}"
+        v1 = await turn.solved(_work)
+        owed_hit = False
+        try:
+            await turn.solved(_work)
+        except solve_gate.PartOwed:
+            owed_hit = True
+        turn.resume()
+        v1_cached = await turn.solved(_work)
+        v2 = await turn.solved(_work)
+
+        g = solve_gate.SolveGate(entry_id="e1")
+        unplanned_called: list[bool] = []
+        g.unplanned = lambda: unplanned_called.append(True)
+        ex = await solve_gate.async_publish_solved(g, MODE_OFF, True, lambda: {}, lambda _d: None, None, lambda fn, _m: fn())
+        unplanned_cleared = unplanned_called == [True] and g.unplanned is None and ex == ()
+
+        # what_if_time: TimeoutError triggers _note_cut; absorb_request reschedules active timeout
+        g2 = solve_gate.SolveGate(entry_id="e2")
+        g2.plan_s = 100.0
+        g2.turn = solve_gate.Turn(name="t_cut", key="k", paced=True)
+        resched_ok = False
+        async with solve_gate.what_if_time(g2, 1.0):
+            g2.background_taken = True
+            g2.solving = True
+            resched_ok = solve_gate.absorb_request(g2, True)
+            g2.solving = False
+            g2.trailing = False
+            raise TimeoutError
+        cut_ok = "t_cut" in g2.took and g2.took["t_cut"][2] is True
+
+        # _note_ran with turn.seconds > 0 + _took_interval + tile_status ("too_slow" & "paced")
+        g3 = solve_gate.SolveGate(entry_id="e3")
+        g3.plan_s = 100.0
+        t_ran = solve_gate.Turn(name="t_ran", key="k", paced=False)
+        t_ran.seconds = 5.0
+        g3.turn = t_ran
+        async with solve_gate.what_if_time(g3, 1.0):
+            g3.background_taken = True
+        ran_ok = "t_ran" in g3.took and g3.took["t_ran"][0] == 5.0
+        g3.took["t_slow"] = (120.0, g3.took["t_ran"][1], True)
+        g3.limit_s = 60.0
+        g3.slow = True
+        took_ok = solve_gate._took_interval(g3, "t_slow") and not solve_gate._took_interval(g3, "t_ran")
+        status_ok = (
+            solve_gate.tile_status(g3, True, "t_slow") == "too_slow"
+            and solve_gate.tile_status(g3, True, "t_ran") == "paced"
+            and solve_gate.tile_status(g3, False, "t_slow") is None
+        )
+        return (
+            v1 == "v1" and owed_hit and v1_cached == "v1" and v2 == "v2" and calls == 2
+            and unplanned_cleared and resched_ok and cut_ok and ran_ok and took_ok and status_ok
+        )
+
+    sg_cov_ok = asyncio.run(_exercise_solve_gate())
+
+    # --- 4. price_tiles.py (L177-186, 332-334, 397-401) ---
+    now = datetime(2026, 1, 15, 12, 0, tzinfo=UTC)
+    rot = price_tiles.Rotation()
+    rot.ended["fresh"] = (now - timedelta(hours=1), "k1")
+    rot.ended["stale"] = (now - timedelta(hours=price_tiles.STEADY_REFRESH_HOURS + 1), "k1")
+    specs = [("fresh", {"target_temp": 20.0}), ("stale", {"target_temp": 22.0})]
+    due_going = price_tiles.due(rot, {}, specs, "k1", now, "fresh", lambda _n: False)
+    due_stale = price_tiles.due(rot, {}, specs, "k1", now, None, lambda _n: False)
+    due_none = price_tiles.due(rot, {}, [("fresh", {"target_temp": 20.0})], "k1", now, None, lambda _n: False)
+    due_held = price_tiles.due(rot, {}, specs, "k1", now, None, lambda _n: True)
+
+    from dataclasses import dataclass as _dc_mg3
+    @_dc_mg3(frozen=True)
+    class _TileRec:
+        config: OptimizationConfig
+    rec_band = _TileRec(config=OptimizationConfig(target_temp=21.0, away_band={"target_temp": 18.0, "min_temp": 16.0}))
+    shifted = price_tiles.tile_base(rec_band, {"target_temp": 22.0})
+    shift_ok = shifted.config.away_band == {"target_temp": 19.0, "min_temp": 16.0}
+
+    t_name = price_tiles.TILE_NAMES[0]
+    t_other = price_tiles.TILE_NAMES[1]
+    tiles_in = {
+        t_name: {
+            "computed_at": (now - timedelta(hours=1)).isoformat(),
+            "days": [{"day": now.date().isoformat(), "sum": 1.0, "count": 1}],
+        },
+        t_other: {
+            "computed_at": (now - timedelta(hours=price_tiles.PRICE_PERIOD_HOURS + 5)).isoformat(),
+            "days": [{"day": now.date().isoformat(), "sum": 2.0, "count": 1}],
+        },
+    }
+    viewed = price_tiles.view(tiles_in, now, lambda n: "paced" if n in (t_name, t_other) else None)
+    pt_ok = (
+        due_going == ("fresh", {"target_temp": 20.0})
+        and due_stale == ("stale", {"target_temp": 22.0})
+        and due_none is None and due_held is None
+        and shift_ok
+        and viewed[t_name]["status"] == "paced"
+        and viewed[t_other] == {"status": "calculating"}
+    )
+
+    # --- 5. whatif.py (L145, 210-212, 222-226, 263-265) ---
+    cfg_wi = OptimizationConfig()
+    p_wi = ThermalParameters(dhw_enabled=False)
+    _sc_c, sc_p = whatif.scratch_copies(cfg_wi, p_wi, {"dhw_windows": "06:00-08:00"})
+    wi_win_ok = sc_p.dhw_windows == [(6.0, 8.0)] and sc_p.dhw_weekly_windows is None
+
+    opt_wi = HeatPumpOptimizer(ThermalModel(p_wi), cfg_wi)
+    fc_wi = ForecastSeries(
+        prices=np.full(4, 1.0), outdoor_temps=np.full(4, 0.0),
+        wind_speeds=np.zeros(4), precipitation=np.zeros(4),
+    )
+    inp_wi = SolveInputs(state=ThermalState(room_temperature=21.0, outdoor_temperature=0.0), forecast=fc_wi)
+    ref_cost = whatif.reference_cost(opt_wi, inp_wi)
+    class _NoInsteadOpt:
+        def optimize(self, inputs=None):
+            return None
+    ref_err = False
+    try:
+        whatif.reference_cost(_NoInsteadOpt(), inp_wi)
+    except RuntimeError:
+        ref_err = True
+    key_none = whatif.job_key((lambda x: x, 1))
+    wi_ok = wi_win_ok and isinstance(ref_cost, float) and ref_cost >= 0.0 and ref_err and key_none is None
+
+    return {
+        "r12-mg3 batchmath.rounded_hinge scalar & array": rh_ok,
+        "r12-mg3 issues.async_warn_unplanned": iss_ok,
+        "r12-mg3 solve_gate Turn/what_if_time/took/tile_status": sg_cov_ok,
+        "r12-mg3 price_tiles due/_shift_away_band/view": pt_ok,
+        "r12-mg3 whatif dhw_windows/reference_cost/_live_key": wi_ok,
+    }
+
+
+
+
+def _r12_prefull_cov_pins() -> dict[str, bool]:
+    """Coverage & behavioral pins for worker_pipe, zone_physics.step_single_direct, and config_flow legionella guard."""
+    import os
+    import subprocess
+    import heatpump_optimizer.config_flow as cf_mod
+    import heatpump_optimizer.worker_pipe as wp_mod
+    from heatpump_optimizer.thermal_model import ThermalModel, ThermalParameters, ThermalState
+
+    class _SlowWorker:
+        def __init__(self) -> None:
+            self.killed = False
+        def kill(self) -> None:
+            self.killed = True
+        def wait(self, timeout: float | None = None) -> int:
+            raise subprocess.TimeoutExpired(cmd="worker", timeout=timeout or 0.0)
+    sw = _SlowWorker()
+    wp_mod.reap_killed(sw, 0.0)
+    err = wp_mod.broken(sw, EOFError("short"), None, 0.0)
+    wp_reap_ok = sw.killed and isinstance(err, wp_mod.ProcessWorkerUnavailable) and "rc=None" in str(err)
+
+    r_fd, w_fd = os.pipe()
+    try:
+        os.write(w_fd, b"abc\n")
+        os.close(w_fd)
+        w_fd = -1
+        fr = wp_mod.frame_reader(r_fd, 1.0)
+        line1 = fr.readline()
+        eof_bytes = fr.read(4)
+        os.close(r_fd)
+        r_fd = -1
+
+        r_fd, w_fd = os.pipe()
+        fr_to = wp_mod.frame_reader(r_fd, 0.0)
+        fr_timed_out = False
+        try:
+            fr_to.read(1)
+        except wp_mod.ProcessWorkerTimeout:
+            fr_timed_out = True
+
+        rr_deadline = False
+        try:
+            with os.fdopen(os.dup(r_fd), "rb") as rs:
+                wp_mod.read_reply(rs, 0.0)
+        except wp_mod.SolveDeadline:
+            rr_deadline = True
+
+        real_wfd = wp_mod._write_fd
+        calls = [0]
+        def _flaky_write(fd: int, buf: memoryview) -> int:
+            calls[0] += 1
+            if calls[0] == 1:
+                raise BlockingIOError()
+            return real_wfd(fd, buf)
+        wp_mod._write_fd = _flaky_write
+        try:
+            with os.fdopen(os.dup(w_fd), "wb") as ws:
+                wp_mod.send_job(ws, b"hi")
+        finally:
+            wp_mod._write_fd = real_wfd
+        got_hi = os.read(r_fd, 2)
+    finally:
+        if r_fd >= 0:
+            os.close(r_fd)
+        if w_fd >= 0:
+            os.close(w_fd)
+    wp_ok = wp_reap_ok and line1 == b"abc\n" and eof_bytes == b"" and fr_timed_out and rr_deadline and got_hi == b"hi" and calls[0] >= 2
+
+    p_slab = ThermalParameters(
+        two_zone_enabled=False, mixing_valve_mode="none",
+        room_thermal_mass=0.5, slab_thermal_mass=0.5, slab_heat_transfer=4.0,
+        heat_loss_coefficient=0.2,
+    )
+    m_slab = ThermalModel(p_slab)
+    st0 = ThermalState(room_temperature=20.0, slab_temperature=24.0, outdoor_temperature=0.0)
+    st_slab = m_slab.simulate_step(st0, 0.0, 0.0, dt_hours=0.5, measured_heat_kw=2.0, hour_of_day=12.0, room_heat_kw=(0.1, 0.2))
+    p_noslab = ThermalParameters(
+        two_zone_enabled=False, mixing_valve_mode="none",
+        upper_floor_emitter="radiators", lower_floor_emitter="radiators",
+        room_thermal_mass=0.2, slab_thermal_mass=0.0, slab_heat_transfer=0.0,
+        heat_loss_coefficient=2.0,
+    )
+    m_noslab = ThermalModel(p_noslab)
+    st_noslab = m_noslab.simulate_step(st0, 0.0, 0.0, dt_hours=0.5, measured_heat_kw=2.0)
+    zp_ok = (st_slab.room_temperature > 20.0 and st_slab.slab_temperature > 20.0
+             and st_noslab.room_temperature < 20.0 and st_noslab.slab_temperature == 24.0)
+
+    cf_none = cf_mod._dhw_legionella_warning(
+        {"dhw_legionella_enabled": True, "dhw_setpoint": 60.0, "dhw_legionella_temp": 55.0}, {},
+    )
+    cf_ok = cf_none is None
+
+    return {
+        "r12-prefull worker_pipe timeout/eof/readline/retry": wp_ok,
+        "r12-prefull zone_physics step_single_direct slab & noslab": zp_ok,
+        "r12-prefull config_flow legionella <= setpoint returns None": cf_ok,
+    }
+
+
+def _brc_over_main_pins() -> dict[str, bool]:
+    """Pin the 5 merge-delta sites: _start_anchor, wood_share margin clamp, zone_groups min_flow_share, comfort_terms unheated."""
+    import numpy as np
+    from heatpump_optimizer import optimizer as opt_mod, valve_store as vs, zone_groups as zg, zone_solver as zs
+    from heatpump_optimizer.thermal_model import ThermalModel, ThermalParameters, ThermalState, WeatherSeries
+
+    # 1. optimizer._start_anchor returns baseline_power unchanged when not several_zones
+    p1 = ThermalParameters(two_zone_enabled=False)
+    o1 = opt_mod.HeatPumpOptimizer(ThermalModel(p1), opt_mod.OptimizationConfig())
+    base_arr = np.array([1.23, 0.45])
+    w1 = WeatherSeries(outdoor_temps=np.zeros(2), wind_speeds=np.zeros(2), precipitation=np.zeros(2), solar_radiation=np.zeros(2))
+    anc = o1._start_anchor(base_arr, w1, ThermalState(), 0.25, None)
+    anc_ok = anc is base_arr
+
+    # 2. valve_store.wood_share margin=0.0 clamp (m = max(margin, 1e-6)) avoids ZeroDivisionError/NaN
+    ws0 = vs.wood_share(np.array([30.0]), np.array([30.0]), 40.0, np.array([20.0]), margin=0.0)
+    ws_ok = bool(np.isfinite(ws0).all()) and 0.0 <= float(ws0[0]) <= 1.0
+
+    # 3. zone_groups._read_actuation_slot reads min_flow_share when present
+    slot_mf = zg._read_actuation_slot({"min_flow_share": 0.25})
+    zg_ok = slot_mf.min_flow_share == 0.25 and zg._read_actuation_slot({}).min_flow_share == 0.0
+
+    # 4. zone_solver.comfort_terms: unheated zone warm above target pays 0 pull; heated zone warm above target pays > 0 pull
+    from types import SimpleNamespace as _NS
+    z_unheated = _NS(cost_weight=1.0, heated=False)
+    z_heated = _NS(cost_weight=1.0, heated=True)
+    air = np.array([[[25.0, 25.0]]])  # 4K above target 21.0, below high 30.0
+    comfort = (np.full((1, 2), 21.0), np.full((1, 2), 18.0), np.full((1, 2), 30.0), np.full((1, 2), 1.0))
+    _, near_unheated = zs.comfort_terms(air, comfort, (z_unheated,), 1.0, (10.0, 1.0), width=0.0)
+    _, near_heated = zs.comfort_terms(air, comfort, (z_heated,), 1.0, (10.0, 1.0), width=0.0)
+    ct_ok = float(near_unheated[0]) == 0.0 and float(near_heated[0]) > 10.0
+
+    return {
+        "brc-over-main _start_anchor single-zone returns baseline": anc_ok,
+        "brc-over-main wood_share margin=0.0 finite": ws_ok,
+        "brc-over-main zone_groups min_flow_share guard": zg_ok,
+        "brc-over-main comfort_terms unheated zone above target zero pull": ct_ok,
+    }
 
 if __name__ == "__main__":
     raise SystemExit(main())

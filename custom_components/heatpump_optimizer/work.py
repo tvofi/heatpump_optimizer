@@ -31,6 +31,7 @@ from typing import Any, NamedTuple, TypeVar
 
 import numpy as np
 
+from . import emitters
 from .const import WATER_SPECIFIC_HEAT, finite_float
 from .zone_groups import legacy_zone_groups
 
@@ -308,7 +309,7 @@ def _day_refusal(params: Any, config: Any, inputs: Any) -> str:
     sun = inputs.forecast.solar_radiation
     if sun is not None:
         lost_kw = lost_kw - np.resize(np.asarray(sun, dtype=float), outdoor.size) * params.window_area * _SUN_KW_PER_W
-    held = (params.slab_thermal_mass + mass) * (config.target_temp - config.min_temp)
+    held = (sum(s.mass for s in emitters.slabs(params)) + mass) * (config.target_temp - config.min_temp)
     ask = max(0.0, float(np.sum(np.maximum(lost_kw, 0.0))) * dt - held)
     if params.dhw_enabled:
         drawn = params.dhw_daily_consumption * WATER_SPECIFIC_HEAT * _DRAW_RISE_K * hours / 24.0

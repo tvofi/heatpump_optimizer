@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/setup_history.py:_on BOOLOP a10a1279",
+  "killed_by": "tests/setup_check.py",
+  "old": "    return state is not None and parse_bool(state.state, strict=not is_flag_domain(state.entity_id)) is True",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return state is not None or parse_bool(state.state, strict=not is_flag_domain(state.entity_id)) is True`) took tests/setup_check.py from rc=0 failed=0 to rc=1 failed=1."
+}

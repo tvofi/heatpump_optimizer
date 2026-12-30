@@ -5376,7 +5376,6 @@ _ZG_REFUSED = {
     "a peer that is no id": (_zg_with(adjacency=[["The attic", 0.1]]), "adjacency holds something"),
     "a key this version does not know": (_zg_with(1, floor=2), "zone group attic: unknown floor"),
     "an unknown key that holds a mapping": (_zg_with(1, floor={"n": 2}), "zone group attic: unknown floor"),
-    "a stored actuation slot, which nothing acts on": (_zg_with(actuation_slot={"control_mode": "monitor"}), "unknown actuation_slot"),
 }
 _zg_wrong = {name: got for name, (payload, words) in _ZG_REFUSED.items() if words not in (got := _zg_error(payload))}
 R.check("the reader refuses each payload one step outside a rule, naming the rule", not _zg_wrong, str(_zg_wrong))
@@ -5410,13 +5409,14 @@ _zg_groups = _zg.deserialize_zone_groups(_zg_house())
 _zg_back = _zg.serialize_zone_groups(_zg_groups)
 _zg_full = _zg_house()[0]
 R.check("a group stored with every field is written back as it was stored, its order included",
-        set(_zg_full) == {f.name for f in _zg_fields(_zg.ZoneGroupSpec)}
-        and _zg_back[0] == _zg_full and [g["group_id"] for g in _zg_back] == ["bath", "attic", "1-hall_2"],
+        set(_zg_full) | {"actuation_slot", "from_house"} == {f.name for f in _zg_fields(_zg.ZoneGroupSpec)}
+        and _zg_back[0] == {**_zg_full, "from_house": False}
+        and [g["group_id"] for g in _zg_back] == ["bath", "attic", "1-hall_2"],
         str(_zg_back[0]))
 _zg_bare = _zg_groups[2]
 R.check("a group stored with its id and label alone is a direct-heated zone of one share and 2 kWh/K, bound to nothing",
         [getattr(_zg_bare, f.name) for f in _zg_fields(_zg_bare)][2:]
-        == [(), 2.0, 1.0, 1.0, "direct", 0.0, 0.0, False, 1.0, 1.0, 1.0, None, None, None, None, None, ()], str(_zg_bare))
+        == [(), 2.0, 1.0, 1.0, "direct", 0.0, 0.0, False, 1.0, 1.0, 1.0, None, None, None, None, None, (), None, False], str(_zg_bare))
 R.check("the groups survive their own JSON, a group of one room among them",
         _zg.deserialize_zone_groups(_zg_json.loads(_zg_json.dumps(_zg_back))) == _zg_groups
         and _zg_groups[0].rooms == ("climate.bath",), str(_zg_groups))
@@ -6745,6 +6745,7 @@ R.check("a probe's close says why: unread, at temperature within 1 K of the targ
 R.section("one sensor as the pump return and the floor loop return: warned where the two waters differ")
 from heatpump_optimizer import setpoint_check as _rs  # noqa: E402
 from heatpump_optimizer import const as _rsc  # noqa: E402
+from heatpump_optimizer import mixing_valve as _rsmv  # noqa: E402
 from heatpump_optimizer.thermal_model import ThermalParameters as _RsParams  # noqa: E402
 
 
@@ -6760,7 +6761,7 @@ def _rs_run(pump="sensor.ret", floor="sensor.ret", **plant):
 
 
 # The default plant is a direct floor: a 35 L tank, no throttling valve, no hot water.
-_RS_STORE, _RS_VALVE, _RS_DHW = {"buffer_tank_volume": 200.0}, {"mixing_valve_mode": sorted(_rs.mixing_valve.THROTTLING_MODES)[0]}, {"dhw_enabled": True}
+_RS_STORE, _RS_VALVE, _RS_DHW = {"buffer_tank_volume": 200.0}, {"mixing_valve_mode": sorted(_rsmv.THROTTLING_MODES)[0]}, {"dhw_enabled": True}
 for _rs_name, _rs_got, _rs_want in (
     ("a direct floor plant may share one sensor", _rs_run(), False),
     ("a direct two-zone floor plant may share one sensor", _rs_run(two_zone_enabled=True), False),

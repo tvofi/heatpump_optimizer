@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import json
 import logging
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from datetime import timedelta
 from functools import cache, partial
 from pathlib import Path
@@ -455,6 +455,12 @@ def _windows_refused(reason: str, token: str) -> ServiceValidationError:
     )
 
 
+def _shared_reason(reasons: Iterable[str]) -> str:
+    """The reason every listed entry gave, else "": a cause is named only when it is all of theirs."""
+    first, *others = set(reasons)
+    return "" if others else first
+
+
 def _simulate_refused(errors: Mapping[str, dict[str, Any]]) -> HomeAssistantError:
     """The refusal of a what-if, from each failing entry's answer.
 
@@ -466,7 +472,7 @@ def _simulate_refused(errors: Mapping[str, dict[str, Any]]) -> HomeAssistantErro
     """
     entry_ids = ", ".join(errors)
     answer = next(iter(errors.values()))
-    error = answer["error"] if len({a["error"] for a in errors.values()}) == 1 else ""
+    error = _shared_reason(a["error"] for a in errors.values())
     if error.startswith("invalid_windows:"):
         return _windows_refused(answer["error_reason"], answer["error_token"])
     known = ("no_plan", "no_prices", *WOOD_SLOT_ERRORS)
@@ -484,8 +490,7 @@ def not_run_error(not_run: Mapping[str, str]) -> HomeAssistantError:
     only when it is every listed entry's; entries that differ, and a reason
     with no text, get the one naming none.
     """
-    reasons = set(not_run.values())
-    reason = reasons.pop() if len(reasons) == 1 else ""
+    reason = _shared_reason(not_run.values())
     return _refused(f"run_optimization_{reason if reason in _NOT_RUN else 'refresh_failed'}", ", ".join(not_run))
 
 
@@ -1065,7 +1070,7 @@ def _layout_in_force(hass: HomeAssistant, layout: str | None, config: Mapping[st
         return p.topology_layout
     if topology_layout_valid(
         layout,
-        two_zone=p.two_zone_enabled,
+        two_zone=p.several_zones,
         throttling=mixing_valve.is_throttling(p.mixing_valve_mode),
         wood_probe=p.wood_tank_configured,
     ):
@@ -1576,7 +1581,7 @@ async def handle_suggest_settings(hass: HomeAssistant, call: ServiceCall) -> dic
         "entry_id": entry.entry_id,
         "brief": brief,
         "accepted": [
-            {"key": i.key, "value": i.value, "current": stored.get(i.key, "unset"), "reason": i.reason, "page": i.page}
+            {"key": i.key, "value": i.value, "current": assistant_flow.shown_current(i.key, stored), "reason": i.reason, "page": i.page}
             for i in parsed.accepted
         ],
         "refused": [

@@ -75,6 +75,15 @@ PARAMS_OVER_10_LEFT = {
     "thermal_model.ThermalModel.simulate_step":
         "the public per-step entry, 12 production and 27 test call sites; "
         "its step conditions travel as scalars into step_implicit_nzone",
+    "emitter_learning.make_sample":
+        "the cycle emitter-sample builder; every argument is an observed "
+        "channel reading unpacked from the coordinator cycle",
+    "optimizer._thermostat_demand_single":
+        "the per-step single-zone baseline demand kernel; scalars avoid "
+        "per-step allocation inside the optimizer rollout",
+    "thermal_model.ThermalModel.simulate_trajectory_with_dhw":
+        "the public coupled space+DHW rollout entry; carries optional "
+        "horizon series alongside the base trajectory signature",
     "topology.rank_sensor_gaps":
         "a keyword-only scenario probe for the diagnostics estimate, every "
         "parameter an independent knob with a published default; a record "

@@ -18,6 +18,17 @@ class IssueSeverity:
     CRITICAL = "critical"
 
 
+class IssueRegistry:
+    """The raised issues under upstream's key, ``(domain, issue_id)``."""
+
+    def __init__(self, hass) -> None:
+        self.issues = {(domain, issue_id): kwargs for domain, issue_id, kwargs in getattr(hass, "issues", None) or ()}
+
+
+def async_get(hass) -> IssueRegistry:
+    return IssueRegistry(hass)
+
+
 def async_create_issue(hass, domain, issue_id, **kwargs) -> None:
     issues = getattr(hass, "issues", None)
     if issues is None:

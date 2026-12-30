@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/setup_check.py:<module> CONST 57bd4e3f",
+  "killed_by": "tests/setup_check.py",
+  "old": "SAMPLE_H = 0.25                 # the plan's own step",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CONST (`SAMPLE_H = 0.5                 # the plan's own step`) took tests/setup_check.py from rc=0 failed=0 to rc=1 failed=2."
+}

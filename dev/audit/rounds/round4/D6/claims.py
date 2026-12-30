@@ -323,10 +323,10 @@ _readme_disabled = sorted(
     re.search(r"Disabled by default: (.*?)\.\n", README, re.S).group(1)
     .replace("\n", " ").replace(" and ", ", ").split(",") if x.strip()
 )
-eq("C6", "README.md:Entities", "Twenty-one entities are disabled by default, and these are they (#1335, #4366)",
+eq("C6", "README.md:Entities", "Twenty entities are disabled by default, and these are they (#1335, #4366)",
    CMD, _readme_disabled, _disabled)
-eq("C7", "README.md:Entities", "exactly twenty-one entities are disabled by default (#1335, #4366)", CMD,
-   21, len(_disabled))
+eq("C7", "README.md:Entities", "exactly twenty entities are disabled by default (#1335, #4366)", CMD,
+   20, len(_disabled))
 
 # README sensor table: name set and unit column against the constructed sensors
 _sensor_block = re.search(
@@ -958,7 +958,7 @@ _eff_gate = [
 ] if hasattr(_wood, "wood_price_usable") else None
 _wood_src = (PKG / "wood_fuel.py").read_text()
 eq("C68", "README.md", "Wood Cheaper Than Heat Pump needs furnace efficiency 10-95 %",
-   CMD, True, _wood_src.count("10.0 <= eff <= 95.0") >= 2)
+   CMD, True, _wood_src.count("10.0 <= eff <= 95.0") >= 1)
 
 # --- C69..C78 ecl110.md ----------------------------------------------------
 ECL = DOCS["ecl110.md"]

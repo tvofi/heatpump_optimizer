@@ -25,7 +25,7 @@ from .const import (
     TOPOLOGY_TWO_TANK_4WAY, WOOD_TANK_MAX_TEMP, WOOD_TANK_MIN_MARGIN,
 )
 from .emitters import (
-    bent, emitter_circuits,
+    emitter_circuits,
     FLOOR_FLOW_MAX_C, RADIATOR_FLOW_MAX_C, REFERENCE_EXCESS_K, House, bent, buffer_capacity, circuit_total, house_emitters, steepening, valve_ua, zone_conductances, zone_heat,
 )
 from .zone_groups import (
@@ -580,6 +580,7 @@ def _step_series_lift(
     return [acc / n_sub for acc in st_acc], [acc / n_sub for acc in src_acc]
 
 
+
 def series_lift(
     circuits: list[tuple[Any, Any]], flow_c: Any, tank_c: Any,
     bound: Callable[[Any], Any], source: SourceStep, design_dt_k: float,
@@ -715,7 +716,7 @@ def cap_deferred_cost(cost: float, stored_gap: float, source_price: float | None
     return cost
 
 
-def _wood_share_vec(
+def wood_share(
     wood_temp: np.ndarray,
     hp_temp: np.ndarray,
     flow_set: float,
@@ -738,6 +739,10 @@ def _wood_share_vec(
     useful = np.maximum(0.0, wood_temp - floor_temp)
     span = np.maximum(flow_set - floor_temp, 1e-6)
     v2 = np.minimum(1.0, np.maximum(0.0, f_w * useful / span))
+    # Region 3: two margin-wide ramps, and the usability one fades with the
+    # HP tank's share of the curve deficiency. Without that fade the ramp
+    # stayed up at hp_temp == flow_set and the law jumped by up to ~1 of
+    # the draw -- one ulp of step-0 power moved 1.110 kWh (issue #927).
     m = max(margin, 1e-6)
     hotter = np.minimum(1.0, np.maximum(0.0, (wood_temp - hp_temp) / m))
     usable = np.minimum(
@@ -753,8 +758,8 @@ def _wood_share_vec(
 
 
 def _stores_backing(
-    p: ThermalParameters, temps: tuple[np.ndarray, np.ndarray | None, np.ndarray], flow_set: float,
-    drawn: np.ndarray, thermal_power: np.ndarray, q_buf_loss: np.ndarray, ext: Any, dt: float,
+    p: ThermalParameters, temps: tuple[Any, Any, Any], flow_set: float,
+    drawn: Any, thermal_power: Any, q_buf_loss: Any, ext: Any, dt: float,
     capacities_kwh_k: tuple[float, float],
 ) -> tuple[np.ndarray, Any, Any]:
     """What the stores can back of the circuits' draw, for a batch: the part of
@@ -770,7 +775,7 @@ def _stores_backing(
         q_wood_loss = p.wood_tank_heat_loss_coefficient * (
             T_wood - p.tank_room_temp
         )
-        w = _wood_share_vec(
+        w = wood_share(
             T_wood, T_buf, flow_set, floor_temp
         )
         avail_wood = ext - q_wood_loss + C_w * np.maximum(

@@ -267,6 +267,7 @@ def _descend(
     pair = _descent_pair(opt, objective, objective_batch, descent)
     res = _multi_start_minimize(
         pair[0], starts, bounds, args=(dhw_plan,), maxiter=300, batch_objective=pair[1],
+        free_batch=partial(pair[1], held=False),
         move_starts=partial(_with_continuation, opt, pair, bounds, args=(dhw_plan,)))
     return res
 
@@ -5914,11 +5915,7 @@ class HeatPumpOptimizer:
         space_baseline_cost: float,
         dhw_caps: dict[str, float] | None = None,
     ) -> float:
-        """The stored-heat settlement both solve paths book: the end's, less the start's.
-
-        ``dhw_caps`` settles the tank at the end too; the start, holding the
-        tanks as measured, is bounded by the house's end alone.
-        """
+        """Stored-heat settlement for both solve paths: end less start (``dhw_caps`` bounds end tank)."""
         caps = self._settlement_caps(h.outdoor_temps, humidity=h.humidity, room_heat_kw=h.room_heat_kw)
         source_price = end_price(h.second_source, h.source_cost)
         house_end = self._deferred_energy_cost(

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/setup_check.py:outlet_limit CMP_BOUND 6e7e27dd",
+  "killed_by": "tests/setup_check.py",
+  "old": "    stops = np.median(short) > SENSORS_DIFFER_K and sum(t >= reached - SENSORS_DIFFER_K for t in top) >= MIN_RUNS",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`stops = np.median(short) >= SENSORS_DIFFER_K and sum(t >= reached - SENSORS_DIFFER_K for t in top) >= MIN_RUNS`) took tests/setup_check.py from rc=0 failed=0 to rc=1 failed=2. Each of the 3 sites under this anchor was killed."
+}

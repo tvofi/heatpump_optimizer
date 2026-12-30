@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/zone_answers.py:answers_of CMP_BOUND 000c08a6",
+  "killed_by": "tests/features_surface.py",
+  "old": "            emitter=group.emitter_kind if group.emitter_share > 0.0 else EMITTER_NONE,",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`emitter=group.emitter_kind if group.emitter_share >= 0.0 else EMITTER_NONE,`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=5."
+}

@@ -166,6 +166,7 @@
         "description": "Optional: Configure two-zone heating (upper floor radiators + lower floor slab) and solar heat gain parameters. Leave defaults if you don't need the two-zone model.",
         "data": {
           "upper_floor_thermal_mass": "Upper floor thermal mass (kWh/°C)",
+          "zone_editor": "Set up more than two zones",
           "lower_floor_thermal_mass": "Lower floor thermal mass (kWh/°C)",
           "upper_floor_heat_loss": "Upper floor heat loss (kW/°C)",
           "lower_floor_heat_loss": "Lower floor heat loss (kW/°C)",
@@ -188,7 +189,8 @@
           "window_area": "Square metres of glazing that gets direct sun. Used to predict free solar heating.",
           "solar_orientation_factor": "How well the windows face the sun over a day. 1.0 suits mostly south-facing glazing; lower it for east or west facing windows that only catch part of the day.",
           "solar_heat_gain_coefficient": "0.6 is typical for modern triple glazing. Higher means more free heat on sunny days.",
-          "two_zone": "On: the two-zone model runs and the zone fields below apply. Off: the house is modelled as one zone whatever the fields below say."
+          "two_zone": "On: the two-zone model runs and the zone fields below apply. Off: the house is modelled as one zone whatever the fields below say.",
+          "zone_editor": "Opens the zone editor after this page."
         }
       },
       "dhw": {
@@ -345,7 +347,7 @@
       },
       "quick_setup": {
         "title": "Quick setup",
-        "description": "Tell the optimizer what your system is and it does the rest. The next screen offers to read a heat pump device's entities: pick the device and submit to see suggestions you can edit, or leave it empty to skip. Anything left out here starts from a sensible default you can refine later in Options.",
+        "description": "Tell the optimizer what your system is and it does the rest. An answer that a sensor you chose already gives is switched on, and only your submit saves it. Anything left out here starts from a sensible default you can refine later in Options.\n\n**Switched on because of what you chose**\n{proposed}",
         "data": {
           "two_zone": "Two-zone house",
           "buffer_tank": "Buffer tank",
@@ -436,6 +438,42 @@
           "assistant_notes": "Free text added to the prompt above, for example floors, heated area, emitters. Not stored.",
           "ai_task_entity": "Home Assistant sends the text shown here and the description you type to the AI Task entity you choose; its provider, or your own local model, receives it and applies its own retention. Leave empty to go back."
         }
+      },
+      "zone_groups": {
+        "title": "Zone groups",
+        "description": "Split the house into zones when one or two are not enough: each zone has its own rooms, emitter, floor area and, if you like, its own target temperature.\n\n{zones}\n\nWhile zones are saved here they replace the one-zone or two-zone choice. Remove them all to go back to it.",
+        "data": {
+          "room_temperature_entities": "Room thermometers",
+          "zone_pick": "What next?"
+        },
+        "data_description": {
+          "room_temperature_entities": "The thermometers you can then place in zones.",
+          "zone_pick": "Pick a zone to change it. Nothing is saved until you choose to save the zones."
+        }
+      },
+      "zone_group": {
+        "title": "One zone",
+        "description": "Only the proportions between the zones matter for floor area and heat loss, so estimates are fine.",
+        "data": {
+          "zone_label": "Name",
+          "zone_rooms": "Room thermometers in this zone",
+          "zone_emitter": "What heats it",
+          "zone_area_m2": "Floor area",
+          "zone_loss_factor": "Heat loss compared with the rest of the house",
+          "zone_day_c": "Target by day",
+          "zone_night_c": "Target at night",
+          "zone_remove": "Remove this zone"
+        },
+        "data_description": {
+          "zone_rooms": "A thermometer can be in one zone only.",
+          "zone_emitter": "Choose no emitter for a room that only gets warmth from the rooms around it.",
+          "zone_loss_factor": "Per square metre: 1 is like the rest, 1.5 suits a corner room with large windows.",
+          "zone_day_c": "Leave empty to follow the house. Needed for a zone with no emitter: without it the plan overheats the other rooms to bring this one up to the house's target.",
+          "zone_night_c": "Leave empty to keep the day target around the clock.",
+          "zone_label": "A name of your own for the zone.",
+          "zone_area_m2": "Only the proportions between the zones count.",
+          "zone_remove": "Leaves the zone out when you save the zones."
+        }
       }
     },
     "error": {
@@ -469,7 +507,18 @@
       "assistant_bad_format": "That reply could not be read as an hpo-suggest/1 JSON object. Paste the assistant's JSON reply and try again, or leave it empty to go back.",
       "assistant_too_many": "The reply lists more than 12 items. Ask the assistant for at most 12 settings and paste again.",
       "assistant_ai_task_unavailable": "No AI Task entity that can generate data is available. Choose another entity or use the copy-and-paste assistant.",
-      "assistant_ai_task_failed": "The AI Task entity did not return a usable answer within 60 seconds. Try again, or use the copy-and-paste assistant."
+      "assistant_ai_task_failed": "The AI Task entity did not return a usable answer within 60 seconds. Try again, or use the copy-and-paste assistant.",
+      "zone_label_needed": "Give the zone a name.",
+      "zone_label_taken": "Another zone already has this name.",
+      "zone_label_too_long": "Use a name of at most 40 characters.",
+      "zone_room_taken": "One of these thermometers is already in another zone.",
+      "zone_target_needed": "A zone with no emitter needs its own day target.",
+      "zone_night_needs_day": "Set the day target too, or clear the night target.",
+      "zone_no_emitter": "At least one zone needs an emitter.",
+      "zone_groups_refused": "These zones cannot be saved together. Check each zone's rooms, floor area and targets.",
+      "assistant_all_refused": "The reply was read, but every suggestion in it was refused: it names settings this page does not ask about, or values they do not accept. Ask the assistant to answer only the questions in the prompt, with the options listed there.",
+      "zone_night_above_day": "Set the night target no higher than the day target.",
+      "too_many_rooms": "At most 32 room thermometers can be listed."
     },
     "abort": {
       "already_configured": "This integration is already set up.",
@@ -763,6 +812,7 @@
         "description": "See your system as configured, run quick setup, prefill from a heat pump device, or browse every setting as text.",
         "menu_options": {
           "setup_overview": "Your system, as configured",
+          "setup_check": "Set-up check",
           "quick_setup": "Quick setup",
           "modbus_prefill": "Pre-fill from a heat pump device",
           "assistant": "AI setup assistant",
@@ -829,6 +879,7 @@
         "menu_options": {
           "thermal_model": "Thermal model (expert)",
           "thermal_model_zones": "Two-zone model",
+          "zone_groups": "Zone groups",
           "back": "Back"
         }
       },
@@ -1171,18 +1222,18 @@
           "combi": {
             "name": "Combi tank (hot water from the buffer)",
             "data": {
-              "combi_store": "Combi store (shared tank for heating and hot water)",
               "dhw_combi_tank_type": "How the tank makes hot water",
               "combi_dhw_effectiveness": "Exchanger effectiveness",
               "combi_potable_volume_l": "Drinking water held inside the tank",
-              "dhw_combi_legionella_force": "Run the legionella cycle anyway"
+              "dhw_combi_legionella_force": "Run the legionella cycle anyway",
+              "combi_store": "Combi store (shared tank for heating and hot water)"
             },
             "data_description": {
-              "combi_store": "Choose how your combi store behaves when one tank serves both heating and hot water. Is the water at the top of the tank clearly warmer than at the bottom, usually by more than 10 degrees? Two separate tanks leaves this as separate tanks. Layered plans hot water on top and heating water below (share 0); No clear difference warms the lower zone too (share 0.7); Tank-in-tank models a smaller potable tank inside the larger vessel (share 0).",
               "dhw_combi_tank_type": "Choosing a type fills in the two numbers below; edit them afterwards, or choose Custom to enter your own. Example: a multifunction store with a 40 L coil is Internal coil with 40 L.",
               "combi_dhw_effectiveness": "How close the tap water gets to the tank temperature at your usual draw flow, from 0.1 to 1: (tap − cold inlet) / (tank − cold inlet). About 0.85 for a coil, 0.95 for a tank-in-tank and 0.75 for a fresh-water station. A station's effectiveness falls as the flow rises, so read its table at your typical flow; manufacturers recommend at most 60 °C on the primary side against scaling. To measure yours: let hot water run at full flow for a few minutes with a thermometer in the stream while you read the same tank sensor the optimizer uses, do it with a fully charged tank, since a tank that is warmer at the top than at the sensor reads higher; then do the same with the cold tap, and enter the cold value under Hot water tank and inlet → Cold water inlet temperature.",
               "combi_potable_volume_l": "Litres of drinking water standing inside the tank: the coil's content, or the inner tank (about 100–250 L). 0 for a fresh-water station.",
-              "dhw_combi_legionella_force": "With 3 L or less of drinking water in the tank there is none standing to disinfect, so the legionella cycle is off by default; turn this on to run it anyway. Whether a tank this small needs the cycle follows local guidance; ask your installer."
+              "dhw_combi_legionella_force": "With 3 L or less of drinking water in the tank there is none standing to disinfect, so the legionella cycle is off by default; turn this on to run it anyway. Whether a tank this small needs the cycle follows local guidance; ask your installer.",
+              "combi_store": "Choose how your combi store behaves when one tank serves both heating and hot water. Is the water at the top of the tank clearly warmer than at the bottom, usually by more than 10 degrees? Two separate tanks leaves this as separate tanks. Layered plans hot water on top and heating water below (share 0); No clear difference warms the lower zone too (share 0.7); Tank-in-tank models a smaller potable tank inside the larger vessel (share 0)."
             }
           },
           "wood": {
@@ -1766,7 +1817,8 @@
           "heat_pump_capacity_limited_entity": "Capacity limited (night mode)",
           "heat_pump_supply_temp_entity": "Supply (flow) water temperature",
           "heat_pump_return_temp_entity": "Return water temperature",
-          "after_save": "After saving"
+          "after_save": "After saving",
+          "heater_on_power_meter": "Electric heater on the power meter"
         },
         "data_description": {
           "heat_pump_mode_entity": "Optional. The pump's own mode selector - cooling, heating, hot water, or a combination of two. Read only, unless Pump duty control is set to Control or No cooling circuit is on. A pump in a cooling or hot-water-only mode cannot heat the house, and one in a heating-only mode cannot make hot water, so without this the plan can promise heat the pump is not currently able to deliver. Left empty, the optimizer assumes the pump can do everything.",
@@ -1787,7 +1839,8 @@
           "heat_pump_capacity_limited_entity": "Optional. On while the pump is running at a reduced compressor speed, which most units call night mode or silent mode. What the pump draws and delivers then is not what it would do unconstrained, so the optimizer stops learning efficiency and capacity from those intervals. It keeps using the measured power for cost and heat accounting, because a speed-capped compressor still draws exactly what the meter says.",
           "heat_pump_supply_temp_entity": "Optional. The water temperature the pump is sending out to the heating system. The optimizer reads it and learns how far your system runs from its own weather curve, for example a curve set steeper than the model's. Assigning the sensor also changes the planned hot water efficiency and cost, because the plan then counts on the pump's water being hotter than the tank it charges. On its own the learned offset is recorded only. It changes plans and costs only when \"Price the supply temperature lift\" on the heating system page is on; otherwise the learned efficiency still absorbs the extra work of pushing hotter water. Most useful on a system with no buffer tank, where the pump feeds the radiators or floor loops directly.",
           "heat_pump_return_temp_entity": "Optional. The water temperature coming back to the pump. Note which pipe this is: it is the pump's own return. On a system where the pump feeds the floor loops directly, that is also the floor's return and may be the same sensor you already chose for the floor return temperature. Behind a buffer tank or a mixing valve it is different water entirely, and putting the pump's return into the floor return field will give a wrong estimate of the slab temperature.",
-          "after_save": "Saving writes through immediately; this chooses where the dialog goes next."
+          "after_save": "Saving writes through immediately; this chooses where the dialog goes next.",
+          "heater_on_power_meter": "Is an electric heater without a signal of its own on this meter? The set-up check compares the meter with the highest power you entered only when no such heater can be on it. Leave empty if you do not know."
         }
       },
       "hot_water_tank": {
@@ -2173,7 +2226,8 @@
           "capacity_curve_enabled": "Plan within measured heat pump capacity",
           "solar_aperture_learning_enabled": "Learn how much sun the windows really admit",
           "internal_gains_learning_enabled": "Learn the household's daily heat rhythm",
-          "curve_learning_enabled": "Learn a correction to the heat curve"
+          "curve_learning_enabled": "Learn a correction to the heat curve",
+          "zone_groups": "Use the proposed zones"
         },
         "data_description": {
           "assistant_answer": "Copy the prompt above into your AI assistant, paste its hpo-suggest/1 JSON reply here (at most 12 items), and submit to review each proposed change.",
@@ -2228,8 +2282,59 @@
           "capacity_curve_enabled": "The nameplate maximum is a laboratory number. This learns how much heat the pump has actually delivered at each outdoor temperature and plans within it, so a cold-snap plan stops promising output the machine has never produced. It can only trim optimism — at least 60% of nameplate always stays available.",
           "solar_aperture_learning_enabled": "Window area and shading are configured guesses. This compares sunny-hour predictions with what actually happened and scales the solar gain accordingly, between 0.3 and 2.0 times the configured value.",
           "internal_gains_learning_enabled": "People, cooking and appliances heat the house on a daily rhythm the flat constant cannot see. This learns a per-hour profile from dark-hour prediction errors, bounded between 0 and 3 times the configured value with no pull back toward it.",
-          "curve_learning_enabled": "Most heat curves were set once, conservatively, by an installer who never came back. This learns a standing correction from days that held comfort with room to spare — creeping cooler by at most six tenths of a degree per week, and snapping back to the installer's curve instantly on any comfort miss. It can only cool an over-hot curve, never heat."
+          "curve_learning_enabled": "Most heat curves were set once, conservatively, by an installer who never came back. This learns a standing correction from days that held comfort with room to spare — creeping cooler by at most six tenths of a degree per week, and snapping back to the installer's curve instantly on any comfort miss. It can only cool an over-hot curve, never heat.",
+          "zone_groups": "Saves the whole proposed list of zones; untick to keep your zones as they are."
         }
+      },
+      "zone_groups": {
+        "title": "Zone groups",
+        "description": "Split the house into zones when one or two are not enough: each zone has its own rooms, emitter, floor area and, if you like, its own target temperature.\n\n{zones}\n\nWhile zones are saved here they replace the one-zone or two-zone choice. Remove them all to go back to it.",
+        "data": {
+          "zone_pick": "What next?",
+          "after_save": "After saving"
+        },
+        "data_description": {
+          "zone_pick": "Pick a zone to change it. Nothing is saved until you choose to save the zones.",
+          "after_save": "Saving writes through immediately; this chooses where the dialog goes next."
+        }
+      },
+      "zone_group": {
+        "title": "One zone",
+        "description": "Only the proportions between the zones matter for floor area and heat loss, so estimates are fine.",
+        "data": {
+          "zone_label": "Name",
+          "zone_rooms": "Room thermometers in this zone",
+          "zone_emitter": "What heats it",
+          "zone_area_m2": "Floor area",
+          "zone_loss_factor": "Heat loss compared with the rest of the house",
+          "zone_day_c": "Target by day",
+          "zone_night_c": "Target at night",
+          "zone_remove": "Remove this zone"
+        },
+        "data_description": {
+          "zone_rooms": "A thermometer can be in one zone only.",
+          "zone_emitter": "Choose no emitter for a room that only gets warmth from the rooms around it.",
+          "zone_loss_factor": "Per square metre: 1 is like the rest, 1.5 suits a corner room with large windows.",
+          "zone_day_c": "Leave empty to follow the house. Needed for a zone with no emitter: without it the plan overheats the other rooms to bring this one up to the house's target.",
+          "zone_night_c": "Leave empty to keep the day target around the clock.",
+          "zone_label": "A name of your own for the zone.",
+          "zone_area_m2": "Only the proportions between the zones count.",
+          "zone_remove": "Leaves the zone out when you save the zones."
+        }
+      },
+      "setup_check": {
+        "description": "What your sensors' history of the last ten days says about what is entered. Nothing is changed here. A question names what does not fit; submit to open the pages it concerns.\n\n**Questions**\n{question}\n\n**Fits**\n{fits}\n\n**Not judged, and why**\n{unchecked}\n\n**Suggested figures**\n{suggestions}",
+        "title": "Set-up check"
+      },
+      "setup_check_apply": {
+        "data": {
+          "confirm": "Yes, save this value"
+        },
+        "data_description": {
+          "confirm": "Nothing changes unless this is ticked: submitted unticked, nothing is saved."
+        },
+        "description": "{setting}\n\n- Measured: {measured} {unit}\n- Entered: {entered}\n- Source: {source}{note}",
+        "title": "Apply suggested figure"
       }
     },
     "error": {
@@ -2310,9 +2415,18 @@
       "assistant_ai_task_unavailable": "No AI Task entity that can generate data is available. Choose another entity or use the copy-and-paste assistant.",
       "assistant_ai_task_failed": "The AI Task entity did not return a usable answer within 60 seconds. Try again, or use the copy-and-paste assistant.",
       "assistant_no_source": "Paste the assistant's reply or choose an AI Task entity, then submit.",
-      "combi_store_max_below_dhw": "The buffer tank maximum temperature cannot be below the hot-water set-point on a combi store.",
+      "zone_label_needed": "Give the zone a name.",
+      "zone_label_taken": "Another zone already has this name.",
+      "zone_label_too_long": "Use a name of at most 40 characters.",
+      "zone_room_taken": "One of these thermometers is already in another zone.",
+      "zone_target_needed": "A zone with no emitter needs its own day target.",
+      "zone_night_needs_day": "Set the day target too, or clear the night target.",
+      "zone_no_emitter": "At least one zone needs an emitter.",
+      "zone_groups_refused": "These zones cannot be saved together. Check each zone's rooms, floor area and targets.",
+      "zone_night_above_day": "Set the night target no higher than the day target.",
       "emitter_kinds_against_answer": "Floor heating must be in both this list and this floor's answer above, or in neither: the answer sets how much heat the floor stores.",
-      "emitter_size_without_kind": "This size has no emitter to belong to. Pick its kind in the list for the same floor, or clear the size."
+      "emitter_size_without_kind": "This size has no emitter to belong to. Pick its kind in the list for the same floor, or clear the size.",
+      "combi_store_max_below_dhw": "The buffer tank maximum temperature cannot be below the hot-water set-point on a combi store."
     },
     "abort": {
       "already_configured": "Another entry already uses this price source with these entities, so nothing was saved. Change that entry, or choose other entities here.",
@@ -2524,6 +2638,85 @@
         "decline": "Decline (do not show again)"
       }
     },
+    "zone_pick": {
+      "options": {
+        "add": "Add a zone",
+        "done": "Save the zones",
+        "clear": "Remove all zones"
+      }
+    },
+    "zone_emitter": {
+      "options": {
+        "direct": "Radiators or fan coils",
+        "slab": "Underfloor heating",
+        "none": "No emitter"
+      }
+    },
+    "heater_on_power_meter": {
+      "options": {
+        "yes": "Yes",
+        "no": "No"
+      }
+    },
+    "setup_check_note": {
+      "options": {
+        "cop_unmeasured": "needs a heat meter or COP sensor before offering",
+        "house_heat_loss": "Learned whole-house heat loss",
+        "learned_max_kw": "Learned mild-weather ceiling",
+        "learned_min_kw": "Learned minimum draw",
+        "not_set": "not set",
+        "out_of_widget_range": "outside the allowed setting range",
+        "outlet_limit": "Hottest water reached in hot-water runs",
+        "power": "Highest measured draw (p99)",
+        "preset_disarm_note": "This turns off deriving from the building answers so saving them later will not overwrite your value.",
+        "scale_at_limit": "learned correction hit its limit; check the building answers first",
+        "still_learning": "needs more learned samples before offering",
+        "take_over": "Use {value} for {setting}",
+        "transient_ceiling_cap": "kept in the plan's band only; not saved as a permanent limit"
+      }
+    },
+    "setup_check_reason": {
+      "options": {
+        "any_room": "a room: any room may be the cooler one",
+        "ask_heater": "answer first whether an electric heater is on the power meter",
+        "blended_water": "a blend of two waters: any value between them is right",
+        "cooling_not_known": "not known when the pump cools",
+        "duty_not_known": "not known when the pump makes hot water: choose the Duty under way sensor",
+        "fire_heated": "heated by a fire, not by the pump",
+        "fire_not_recorded": "a stove: when the fire burns is not recorded",
+        "heat_loss_typed": "the heat loss is typed in, not taken from the building answers",
+        "heater_on_meter": "an electric heater is on the same power meter",
+        "mains_water": "cold water follows the ground, nothing here tests it",
+        "may_be_one_water": "may be the same water: does this sensor sit before or after a tank or valve?",
+        "near_the_end": "close to the end of what can be learned, no new question",
+        "no_floor_loop": "the loop is not answered as floor heating",
+        "no_power_sensor": "needs a power sensor for the heat pump",
+        "no_set_point": "needs the pump's hot water set-point",
+        "no_tank_sensor": "needs a hot water sensor",
+        "not_known_when_asked": "not known when hot water was asked for",
+        "plant_room_air": "the air around the tank may be warm or as cold as outdoors",
+        "set_point": "a set-point, not a measured temperature",
+        "still_learning": "the heat loss is still being learned",
+        "too_few_hours": "too few hours recorded",
+        "too_few_hours_since_change": "too few hours since the last change of a setting or of the thermostat",
+        "too_few_runs": "too few hot water starts recorded",
+        "two_circuits": "the lower circuit runs beside the valve, so these are two circuits",
+        "unblended_tank_water": "the loop gets tank water that no valve blends, so it may be warm"
+      }
+    },
+    "setup_check_rule": {
+      "options": {
+        "building": "Heat loss, learned over answered",
+        "hot_water_answer": "Reaction when hot water starts",
+        "loop_level": "Floor loop temperature",
+        "order": "Warmer and cooler side",
+        "outlet_limit": "Hottest water the pump makes",
+        "power": "Highest power",
+        "same_sensor": "Own sensor for each water",
+        "same_water": "Loop and pump water apart",
+        "tank_level": "Hot water temperature"
+      }
+    },
     "combi_store": {
       "options": {
         "separate": "Two separate tanks (not a combi store)",
@@ -2713,14 +2906,6 @@
       "title": "A configured grid fee is negative",
       "description": "The grid fee layer contains a rate of {rate} {currency}/kWh (from the {source} input). A transfer fee is a charge, so a negative one is almost always a sign slip — and the plan is pricing every hour it applies to as subsidised, favouring exactly the hours the grid company charges for. Nothing is changed or capped: the plan keeps pricing with exactly the value configured. Correct the value on the \"Transfer fees and contract\" options page (or fix the fee sensor) and this notice clears on the next planning cycle."
     },
-    "return_sensor_shared": {
-      "title": "The pump return and the floor loop return are the same sensor",
-      "description": "{entity} is set both as the heat pump's return and as the floor loop's return. This plant has a buffer tank or a mixing valve between the heat pump and the floor, so the two can be at different temperatures and one sensor cannot read both. The floor slab may then be judged warmer or colder than it is, and heating planned wrong. Under the sensor options, clear the floor loop return field, or pick a sensor in the floor loop itself. If the heat pump feeds the floor loops directly, one sensor is right and you can ignore this."
-    },
-    "floor_return_implausible": {
-      "title": "The floor return sensor reads far warmer than any floor loop",
-      "description": "{entity} reads {reading} °C with the room at {room} °C, more than {bound} K above it. Water returning from a floor loop runs a few kelvin above the room it heats, so this is almost always the heat pump's own return or a buffer-tank sensor configured in the floor return field. The integration estimates how much heat the floor slab holds from that field: a reading this warm made the plan believe the slab was already full, and plan little or no heating while the rooms were below target. Until this clears, the reading is ignored and the slab is estimated by the model, as it is with no sensor. If this loop heats radiators, set Lower floor heating to radiators and turn on Derive thermal values from the building type, which replaces the thermal values entered by hand; in a two-zone house with radiators on both floors, leave the field empty instead. Under the sensor options, pick a sensor in the floor loop itself, after any buffer tank or mixing valve, or leave the field empty; this notice clears on the next cycle once the reading is plausible."
-    },
     "lower_floor_modelled": {
       "title": "The downstairs temperature is modelled, not measured",
       "description": "Two-zone planning is on and no lower-floor thermometer is configured, so the lower zone starts from the main room sensor and is carried forward by the thermal model — the \"Lower floor (modelled)\" trace on the plan chart. That is how the zone has to be planned without a sensor, and it is not something the floor-return sensor can supply: return water runs 3–9 K above the room it heats, so it drives the slab estimate, which is what it is genuinely a proxy for. What a modelled zone cannot do is correct itself, so over a long cold spell it can drift from the real downstairs. Assigning \"Lower floor temperature sensor\" under \"Sensors and entities\" closes that loop; this notice clears when you do."
@@ -2903,6 +3088,46 @@
         }
       }
     },
+    "setup_check_building": {
+      "description": "The learned heat loss is {value} the one that area, building era, foundation and structure give together, the furthest the program can learn. Are the four answers right? A renovated house belongs in the period whose standard it now meets. Heat from a stove without a sensor, or from many people and appliances, also makes the learned loss look small. Nothing has been changed. The Set-up check page in the options shows every finding; this notice goes once the entry is changed or the readings fit.",
+      "title": "The house does not lose heat as the building answers say"
+    },
+    "setup_check_hot_water_answer": {
+      "description": "{sensors} typically moves {value} when the pump starts to make hot water. The pump's own sensors and the hot water tank should warm then; a heating loop or buffer tank behind a tank or valve should not. Is it the right sensor, and is there a tank or valve between it and the pump? Nothing has been changed. The Set-up check page in the options shows every finding; this notice goes once the entry is changed or the readings fit.",
+      "title": "A sensor does not react to hot water as its place should"
+    },
+    "setup_check_loop_level": {
+      "description": "{sensors}: the loop's return is typically {value} above the room. Is this loop floor heating? If it feeds radiators, change the lower floor heating answer. If it is floor heating, the sensor may sit in the pump's own water or in a tank. Nothing has been changed. The Set-up check page in the options shows every finding; this notice goes once the entry is changed or the readings fit.",
+      "title": "A floor loop is warmer than floor heating gets"
+    },
+    "setup_check_order": {
+      "description": "{sensors}: while the pump heats, the first should be the warmer one, but it has been the cooler one (typical difference {value}). Are the two swapped, or is one of them another sensor? Nothing has been changed. The Set-up check page in the options shows every finding; this notice goes once the entry is changed or the readings fit.",
+      "title": "Two temperature sensors look swapped"
+    },
+    "setup_check_outlet_limit": {
+      "description": "{sensors}: the pump ends its hot water runs before the tank reaches the set-point it was given, and its hottest water is then {value} each time. Is that the hottest water it can make? Then enter that temperature as the pump's highest water temperature, and the plan counts on it. The pump may also have a time limit of its own for hot water. Nothing has been changed. The Set-up check page in the options shows every finding; this notice goes once the entry is changed or the readings fit.",
+      "title": "Hot water stops below the planned temperature"
+    },
+    "setup_check_power": {
+      "description": "{sensors} has shown {value} while the pump ran, more than the highest power you entered. Is the figure the pump's electrical power, and does something else use the same meter? Nothing has been changed. The Set-up check page in the options shows every finding; this notice goes once the entry is changed or the readings fit.",
+      "title": "The heat pump draws more than its entered highest power"
+    },
+    "setup_check_same_sensor": {
+      "description": "{sensors}: the same sensor stands in two places that hold different water, or different air, in the system you described. Is one of them the wrong sensor, or is there no tank or valve between them? Nothing has been changed. The Set-up check page in the options shows every finding; this notice goes once the entry is changed or the readings fit.",
+      "title": "One sensor is chosen for two different waters"
+    },
+    "setup_check_same_water": {
+      "description": "{sensors}: the two stay within {value} of each other while the pump runs, though a tank stands between them in the system you described. Is the first one a sensor in the pump's own water? Then the plan reads the loop as warmer than it is. Pick the sensor in the radiator or floor loop itself, or leave the field empty. Nothing has been changed. The Set-up check page in the options shows every finding; this notice goes once the entry is changed or the readings fit.",
+      "title": "The loop return sensor follows the heat pump's own return"
+    },
+    "setup_check_tank_level": {
+      "description": "{sensors} is typically {value} from your minimum hot water temperature in the hours you ask for hot water. Is it the sensor in the hot water tank, and is the minimum right? Nothing has been changed. The Set-up check page in the options shows every finding; this notice goes once the entry is changed or the readings fit.",
+      "title": "The hot water sensor reads far under your minimum"
+    },
+    "emitter_kind_unknown": {
+      "title": "An emitter kind is not known",
+      "description": "The settings name a kind of emitter this version does not know: {kinds}. It is treated as radiators, without its size. Open the Building type and emitters page, pick the right kind and save, or update the integration."
+    },
     "combi_store_layered": {
       "title": "Tell us how your combi store behaves",
       "fix_flow": {
@@ -2923,10 +3148,6 @@
           "combi_store_invalid": "Choose one of the three tank types."
         }
       }
-    },
-    "emitter_kind_unknown": {
-      "title": "An emitter kind is not known",
-      "description": "The settings name a kind of emitter this version does not know: {kinds}. It is treated as radiators, without its size. Open the Building type and emitters page, pick the right kind and save, or update the integration."
     }
   },
   "device": {

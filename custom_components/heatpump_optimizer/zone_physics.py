@@ -20,7 +20,7 @@ import math
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from functools import lru_cache
-from typing import TYPE_CHECKING, Any, NamedTuple
+from typing import TYPE_CHECKING, Any, NamedTuple, cast
 
 import numpy as np
 
@@ -615,7 +615,7 @@ def step_implicit_nzone(
         model.params, state, run.air[0, :, 1], run.slab[0, :, 1],
         outdoor_temperature=float(weather.outdoor_temps[0]), buffer_tank_temperature=float(run.buffer[0, 1]),
         wood_tank_temperature=None if run.wood is None else float(run.wood[0, 1]),
-        solar_radiation=0.0 if weather.solar_radiation is None else float(weather.solar_radiation[0]))
+        solar_radiation=float(cast(np.ndarray, weather.solar_radiation)[0]))
 
 
 def house_tracks(p: ThermalParameters, start: ThermalState, run: NZoneRun, sourced: bool) -> dict[str, Any]:

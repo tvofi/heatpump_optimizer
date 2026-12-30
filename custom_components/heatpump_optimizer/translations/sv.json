@@ -166,6 +166,7 @@
         "description": "Valfritt: Konfigurera tvåzonsuppvärmning (övervåning radiatorer + nedervåning golvvärme) och parametrar för solvärme. Lämna standardvärden om du inte behöver tvåzonsmodellen.",
         "data": {
           "upper_floor_thermal_mass": "Övervåning termisk massa (kWh/°C)",
+          "zone_editor": "Ställ in fler än två zoner",
           "lower_floor_thermal_mass": "Nedervåning termisk massa (kWh/°C)",
           "upper_floor_heat_loss": "Övervåning värmeförlust (kW/°C)",
           "lower_floor_heat_loss": "Nedervåning värmeförlust (kW/°C)",
@@ -188,7 +189,8 @@
           "window_area": "Kvadratmeter glas som får direkt sol. Används för att förutse gratis solvärme.",
           "solar_orientation_factor": "Hur väl fönstren möter solen över dagen. 1,0 passar mest södervända fönster; sänk för öster- eller västerläge som bara får sol en del av dagen.",
           "solar_heat_gain_coefficient": "0,6 är typiskt för modern treglasruta. Högre värde ger mer gratis värme soliga dagar.",
-          "two_zone": "På: tvåzonsmodellen används och zonfälten nedan gäller. Av: huset modelleras som en zon oavsett fälten nedan."
+          "two_zone": "På: tvåzonsmodellen används och zonfälten nedan gäller. Av: huset modelleras som en zon oavsett fälten nedan.",
+          "zone_editor": "Öppnar zonredigeraren efter den här sidan."
         }
       },
       "dhw": {
@@ -345,7 +347,7 @@
       },
       "quick_setup": {
         "title": "Snabb installation",
-        "description": "Berätta vad ditt system är så gör optimeraren resten. Nästa skärm erbjuder att läsa in en värmepumpsenhets entiteter: välj enheten och skicka för att se förslag som du kan redigera, eller lämna tomt för att hoppa över. Allt du lämnar här startar från ett vettigt standardvärde som du kan finjustera senare under Inställningar.",
+        "description": "Berätta vad ditt system är så gör optimeraren resten. Ett svar som en givare du valt redan ger är påslaget, och sparas först när du skickar. Allt du lämnar här startar från ett vettigt standardvärde som du kan finjustera senare under Inställningar.\n\n**Påslaget på grund av dina val**\n{proposed}",
         "data": {
           "two_zone": "Hus med två zoner",
           "buffer_tank": "Bufferttank",
@@ -436,6 +438,42 @@
           "assistant_notes": "Fritext som läggs till i prompten ovan, till exempel våningar, uppvärmd yta, värmeavgivare. Sparas inte.",
           "ai_task_entity": "Home Assistant skickar texten som visas här och beskrivningen du skriver till den AI Task-entitet du väljer; dess leverantör, eller din egen lokala modell, tar emot den och tillämpar sin egen lagringstid. Lämna tomt för att gå tillbaka."
         }
+      },
+      "zone_groups": {
+        "title": "Zongrupper",
+        "description": "Dela upp huset i zoner när en eller två inte räcker: varje zon har egna rum, egen värmeavgivare, egen golvyta och, om du vill, en egen måltemperatur.\n\n{zones}\n\nSå länge zoner är sparade här ersätter de valet mellan en och två zoner. Ta bort alla för att gå tillbaka till det.",
+        "data": {
+          "room_temperature_entities": "Rumstermometrar",
+          "zone_pick": "Vad vill du göra nu?"
+        },
+        "data_description": {
+          "room_temperature_entities": "Termometrarna du sedan kan placera i zoner.",
+          "zone_pick": "Välj en zon för att ändra den. Inget sparas förrän du väljer att spara zonerna."
+        }
+      },
+      "zone_group": {
+        "title": "En zon",
+        "description": "Bara förhållandet mellan zonerna spelar roll för golvyta och värmeförlust, så uppskattningar räcker.",
+        "data": {
+          "zone_label": "Namn",
+          "zone_rooms": "Rumstermometrar i zonen",
+          "zone_emitter": "Vad som värmer den",
+          "zone_area_m2": "Golvyta",
+          "zone_loss_factor": "Värmeförlust jämfört med resten av huset",
+          "zone_day_c": "Mål på dagen",
+          "zone_night_c": "Mål på natten",
+          "zone_remove": "Ta bort zonen"
+        },
+        "data_description": {
+          "zone_rooms": "En termometer kan bara finnas i en zon.",
+          "zone_emitter": "Välj ingen värmeavgivare för ett rum som bara får värme från rummen omkring.",
+          "zone_loss_factor": "Per kvadratmeter: 1 är som resten, 1,5 passar ett hörnrum med stora fönster.",
+          "zone_day_c": "Lämna tomt för att följa huset. Behövs för en zon utan värmeavgivare: annars övervärmer planen de andra rummen för att få upp det här till husets mål.",
+          "zone_night_c": "Lämna tomt för att behålla dagmålet dygnet runt.",
+          "zone_label": "Ett eget namn på zonen.",
+          "zone_area_m2": "Bara förhållandet mellan zonerna räknas.",
+          "zone_remove": "Zonen utelämnas när du sparar zonerna."
+        }
       }
     },
     "error": {
@@ -469,7 +507,18 @@
       "assistant_bad_format": "Svaret kunde inte tolkas som ett hpo-suggest/1 JSON-objekt. Klistra in assistentens JSON-svar och försök igen, eller lämna fältet tomt för att gå tillbaka.",
       "assistant_too_many": "Svaret innehåller fler än 12 poster. Be assistenten om högst 12 inställningar och klistra in igen.",
       "assistant_ai_task_unavailable": "Ingen AI Task-entitet som kan generera data är tillgänglig. Välj en annan entitet eller använd kopiera-och-klistra-assistenten.",
-      "assistant_ai_task_failed": "AI Task-entiteten returnerade inget användbart svar inom 60 sekunder. Försök igen, eller använd kopiera-och-klistra-assistenten."
+      "assistant_ai_task_failed": "AI Task-entiteten returnerade inget användbart svar inom 60 sekunder. Försök igen, eller använd kopiera-och-klistra-assistenten.",
+      "zone_label_needed": "Ge zonen ett namn.",
+      "zone_label_taken": "En annan zon har redan det namnet.",
+      "zone_label_too_long": "Använd ett namn på högst 40 tecken.",
+      "zone_room_taken": "En av termometrarna finns redan i en annan zon.",
+      "zone_target_needed": "En zon utan värmeavgivare behöver ett eget dagmål.",
+      "zone_night_needs_day": "Ange även dagmålet, eller töm nattmålet.",
+      "zone_no_emitter": "Minst en zon behöver en värmeavgivare.",
+      "zone_groups_refused": "Zonerna kan inte sparas tillsammans. Kontrollera varje zons rum, golvyta och mål.",
+      "assistant_all_refused": "Svaret gick att läsa, men alla förslag i det avvisades: det nämner inställningar som sidan inte frågar om, eller värden de inte tar emot. Be assistenten att bara svara på frågorna i prompten, med alternativen som står där.",
+      "zone_night_above_day": "Sätt nattmålet högst lika högt som dagmålet.",
+      "too_many_rooms": "Högst 32 rumstermometrar kan anges."
     },
     "abort": {
       "already_configured": "Den här integrationen är redan konfigurerad.",
@@ -763,6 +812,7 @@
         "description": "Se ditt system som det är konfigurerat, kör snabbinstallation, förifyll från en värmepumpsenhet eller bläddra bland alla inställningar som text.",
         "menu_options": {
           "setup_overview": "Ditt system, som det är inställt",
+          "setup_check": "Inställningskontroll",
           "quick_setup": "Snabb installation",
           "modbus_prefill": "Förifyll från en värmepumpsenhet",
           "assistant": "AI-installationsassistent",
@@ -829,6 +879,7 @@
         "menu_options": {
           "thermal_model": "Termisk modell (expert)",
           "thermal_model_zones": "Tvåzonsmodell",
+          "zone_groups": "Zongrupper",
           "back": "Tillbaka"
         }
       },
@@ -1171,18 +1222,18 @@
           "combi": {
             "name": "Kombitank (varmvatten från ackumulatortanken)",
             "data": {
-              "combi_store": "Kombitank (gemensam tank för värme och varmvatten)",
               "dhw_combi_tank_type": "Hur tanken gör varmvatten",
               "combi_dhw_effectiveness": "Växlarens verkningsgrad",
               "combi_potable_volume_l": "Tappvatten inne i tanken",
-              "dhw_combi_legionella_force": "Kör legionellacykeln ändå"
+              "dhw_combi_legionella_force": "Kör legionellacykeln ändå",
+              "combi_store": "Kombitank (gemensam tank för värme och varmvatten)"
             },
             "data_description": {
-              "combi_store": "Välj hur din kombitank beter sig när en tank försörjer både värme och varmvatten. Är vattnet högst upp i tanken tydligt varmare än i botten, vanligen mer än 10 grader? Två separata tankar lämnar detta som separata tankar. Skiktad planerar varmvatten överst och värmevatten under (andel 0); Ingen tydlig skillnad värmer även den nedre zonen (andel 0,7); Tank-i-tank modellerar en mindre varmvattentank inuti den större (andel 0).",
               "dhw_combi_tank_type": "Att välja en typ fyller i de två talen nedan; ändra dem efteråt, eller välj Egen för att ange egna. Exempel: en multifunktionstank med en slinga på 40 L är Inbyggd slinga med 40 L.",
               "combi_dhw_effectiveness": "Hur nära tanktemperaturen tappvattnet kommer vid ditt vanliga tappflöde, från 0,1 till 1: (tapp − kallvatten) / (tank − kallvatten). Ungefär 0,85 för en slinga, 0,95 för tank-i-tank och 0,75 för en färskvattenmodul. En moduls verkningsgrad sjunker när flödet ökar, så läs dess tabell vid ditt typiska flöde; tillverkarna rekommenderar högst 60 °C på primärsidan mot kalkavlagring. Så här mäter du ditt värde: låt varmvattnet rinna med fullt flöde i några minuter med en termometer i strålen medan du läser av samma tankgivare som optimeraren använder, gör det med fulladdad tank, eftersom en tank som är varmare upptill ger högre värden; gör sedan likadant med kallvattnet och ange det under Varmvattentank och inlopp → Kallvattnets inloppstemperatur.",
               "combi_potable_volume_l": "Liter tappvatten som står inne i tanken: slingans innehåll eller innertanken (ungefär 100–250 L). 0 för en färskvattenmodul.",
-              "dhw_combi_legionella_force": "Med 3 L tappvatten eller mindre i tanken står inget vatten kvar att desinficera, så legionellacykeln är av som standard; slå på detta för att köra den ändå. Om en så liten tank behöver cykeln avgörs av lokala riktlinjer; fråga din installatör."
+              "dhw_combi_legionella_force": "Med 3 L tappvatten eller mindre i tanken står inget vatten kvar att desinficera, så legionellacykeln är av som standard; slå på detta för att köra den ändå. Om en så liten tank behöver cykeln avgörs av lokala riktlinjer; fråga din installatör.",
+              "combi_store": "Välj hur din kombitank beter sig när en tank försörjer både värme och varmvatten. Är vattnet högst upp i tanken tydligt varmare än i botten, vanligen mer än 10 grader? Två separata tankar lämnar detta som separata tankar. Skiktad planerar varmvatten överst och värmevatten under (andel 0); Ingen tydlig skillnad värmer även den nedre zonen (andel 0,7); Tank-i-tank modellerar en mindre varmvattentank inuti den större (andel 0)."
             }
           },
           "wood": {
@@ -1766,7 +1817,8 @@
           "heat_pump_capacity_limited_entity": "Begränsad effekt (nattläge)",
           "heat_pump_supply_temp_entity": "Framledningstemperatur",
           "heat_pump_return_temp_entity": "Returtemperatur",
-          "after_save": "Efter sparande"
+          "after_save": "Efter sparande",
+          "heater_on_power_meter": "Elpatron på effektmätaren"
         },
         "data_description": {
           "heat_pump_mode_entity": "Valfritt. Pumpens eget lägesval - kyla, värme, varmvatten eller en kombination av två. Läses bara av, om inte Styrning av pumpens uppgift står på Styrning eller Ingen kylkrets är på. En pump som står i kylläge eller enbart varmvatten kan inte värma huset, och en som står i enbart värmeläge kan inte göra varmvatten. Utan det här kan planen alltså lova värme som pumpen just då inte kan leverera. Lämnas fältet tomt antar optimeringen att pumpen klarar allt.",
@@ -1787,7 +1839,8 @@
           "heat_pump_capacity_limited_entity": "Valfritt. På medan pumpen går med sänkt kompressorvarvtal, vilket de flesta aggregat kallar nattläge eller tystläge. Vad pumpen drar och levererar då är inte vad den skulle göra obegränsad, så optimeringen slutar lära sig verkningsgrad och kapacitet av de intervallen. Den fortsätter använda den uppmätta effekten för kostnad och energiredovisning, eftersom en varvtalsbegränsad kompressor ändå drar exakt det mätaren säger.",
           "heat_pump_supply_temp_entity": "Valfritt. Vattentemperaturen pumpen skickar ut till värmesystemet. Optimeringen läser av den och lär sig hur långt din anläggning ligger från modellens egen framledningskurva, till exempel en kurva som är brantare inställd än modellens. Att ange givaren ändrar också den planerade verkningsgraden och kostnaden för varmvatten, eftersom planen då räknar med att pumpens vatten är varmare än tanken det laddar. På egen hand registreras den inlärda avvikelsen bara. Den påverkar planer och kostnader endast när \"Prissätt framledningstemperaturens lyft (ingen shuntventil)\" på sidan för värmesystemet är på; annars tar den inlärda verkningsgraden fortfarande upp det extra arbetet med att trycka ut varmare vatten. Mest användbart på en anläggning utan ackumulatortank, där pumpen matar radiatorerna eller golvslingorna direkt.",
           "heat_pump_return_temp_entity": "Valfritt. Vattentemperaturen som kommer tillbaka till pumpen. Tänk på vilket rör det gäller: det är pumpens egen retur. På en anläggning där pumpen matar golvslingorna direkt är det också golvets retur, och kan vara samma givare som du redan valt för golvets returtemperatur. Bakom en ackumulatortank eller en shuntventil är det helt annat vatten, och att lägga pumpens retur i fältet för golvets retur ger en felaktig uppskattning av betongplattans temperatur.",
-          "after_save": "Sparandet slår igenom direkt; detta val avgör vart dialogen går näst."
+          "after_save": "Sparandet slår igenom direkt; detta val avgör vart dialogen går näst.",
+          "heater_on_power_meter": "Går en elpatron utan egen signal genom den här mätaren? Inställningskontrollen jämför mätaren med den högsta effekt du angett bara när ingen sådan elpatron kan gå genom den. Lämna tomt om du inte vet."
         }
       },
       "hot_water_tank": {
@@ -2173,7 +2226,8 @@
           "capacity_curve_enabled": "Planera inom uppmätt värmepumpskapacitet",
           "solar_aperture_learning_enabled": "Lär hur mycket sol fönstren verkligen släpper in",
           "internal_gains_learning_enabled": "Lär hushållets dagliga värmerytm",
-          "curve_learning_enabled": "Lär en korrigering av värmekurvan"
+          "curve_learning_enabled": "Lär en korrigering av värmekurvan",
+          "zone_groups": "Använd de föreslagna zonerna"
         },
         "data_description": {
           "assistant_answer": "Kopiera prompten ovan till din AI-assistent, klistra in dess JSON-svar i formatet hpo-suggest/1 här (högst 12 poster) och skicka för att granska föreslagna ändringar.",
@@ -2228,8 +2282,59 @@
           "capacity_curve_enabled": "Märkeffekten är ett laboratorievärde. Detta lär sig hur mycket värme pumpen faktiskt levererat vid varje utetemperatur och planerar inom det, så att en köldknäppsplan slutar lova effekt maskinen aldrig producerat. Det kan bara tygla optimism — minst 60 % av märkeffekten är alltid tillgänglig.",
           "solar_aperture_learning_enabled": "Fönsterarea och skuggning är konfigurerade gissningar. Detta jämför soltimmarnas prognoser med vad som faktiskt hände och skalar solvinsten därefter, mellan 0,3 och 2,0 gånger det konfigurerade värdet.",
           "internal_gains_learning_enabled": "Människor, matlagning och apparater värmer huset i en dygnsrytm som den platta konstanten inte ser. Detta lär en timprofil ur mörkertimmarnas prognosfel, begränsad mellan 0 och 3 gånger det konfigurerade värdet utan återdragning mot det.",
-          "curve_learning_enabled": "De flesta värmekurvor ställdes in en gång, försiktigt, av en installatör som aldrig kom tillbaka. Detta lär en stående korrigering ur dagar som höll komforten med marginal — kryper svalare med högst sex tiondels grad per vecka, och återgår omedelbart till installatörens kurva vid varje komfortmiss. Den kan bara kyla en för het kurva, aldrig värma."
+          "curve_learning_enabled": "De flesta värmekurvor ställdes in en gång, försiktigt, av en installatör som aldrig kom tillbaka. Detta lär en stående korrigering ur dagar som höll komforten med marginal — kryper svalare med högst sex tiondels grad per vecka, och återgår omedelbart till installatörens kurva vid varje komfortmiss. Den kan bara kyla en för het kurva, aldrig värma.",
+          "zone_groups": "Sparar hela den föreslagna zonlistan; avmarkera för att behålla dina zoner som de är."
         }
+      },
+      "zone_groups": {
+        "title": "Zongrupper",
+        "description": "Dela upp huset i zoner när en eller två inte räcker: varje zon har egna rum, egen värmeavgivare, egen golvyta och, om du vill, en egen måltemperatur.\n\n{zones}\n\nSå länge zoner är sparade här ersätter de valet mellan en och två zoner. Ta bort alla för att gå tillbaka till det.",
+        "data": {
+          "zone_pick": "Vad vill du göra nu?",
+          "after_save": "Efter sparande"
+        },
+        "data_description": {
+          "zone_pick": "Välj en zon för att ändra den. Inget sparas förrän du väljer att spara zonerna.",
+          "after_save": "Sparandet slår igenom direkt; detta val avgör vart dialogen går näst."
+        }
+      },
+      "zone_group": {
+        "title": "En zon",
+        "description": "Bara förhållandet mellan zonerna spelar roll för golvyta och värmeförlust, så uppskattningar räcker.",
+        "data": {
+          "zone_label": "Namn",
+          "zone_rooms": "Rumstermometrar i zonen",
+          "zone_emitter": "Vad som värmer den",
+          "zone_area_m2": "Golvyta",
+          "zone_loss_factor": "Värmeförlust jämfört med resten av huset",
+          "zone_day_c": "Mål på dagen",
+          "zone_night_c": "Mål på natten",
+          "zone_remove": "Ta bort zonen"
+        },
+        "data_description": {
+          "zone_rooms": "En termometer kan bara finnas i en zon.",
+          "zone_emitter": "Välj ingen värmeavgivare för ett rum som bara får värme från rummen omkring.",
+          "zone_loss_factor": "Per kvadratmeter: 1 är som resten, 1,5 passar ett hörnrum med stora fönster.",
+          "zone_day_c": "Lämna tomt för att följa huset. Behövs för en zon utan värmeavgivare: annars övervärmer planen de andra rummen för att få upp det här till husets mål.",
+          "zone_night_c": "Lämna tomt för att behålla dagmålet dygnet runt.",
+          "zone_label": "Ett eget namn på zonen.",
+          "zone_area_m2": "Bara förhållandet mellan zonerna räknas.",
+          "zone_remove": "Zonen utelämnas när du sparar zonerna."
+        }
+      },
+      "setup_check": {
+        "description": "Vad givarnas historik för de senaste tio dagarna säger om det som är inställt. Inget ändras här. En fråga visar vad som inte stämmer; skicka för att öppna sidorna den gäller.\n\n**Frågor**\n{question}\n\n**Stämmer**\n{fits}\n\n**Inte bedömt, och varför**\n{unchecked}\n\n**Föreslagna värden**\n{suggestions}",
+        "title": "Inställningskontroll"
+      },
+      "setup_check_apply": {
+        "data": {
+          "confirm": "Ja, spara det här värdet"
+        },
+        "data_description": {
+          "confirm": "Inget ändras om inte rutan är ikryssad: skickas den okryssad sparas inget."
+        },
+        "description": "{setting}\n\n- Uppmätt: {measured} {unit}\n- Inställt: {entered}\n- Källa: {source}{note}",
+        "title": "Använd föreslaget värde"
       }
     },
     "error": {
@@ -2310,9 +2415,18 @@
       "assistant_ai_task_unavailable": "Ingen AI Task-entitet som kan generera data är tillgänglig. Välj en annan entitet eller använd kopiera-och-klistra-assistenten.",
       "assistant_ai_task_failed": "AI Task-entiteten returnerade inget användbart svar inom 60 sekunder. Försök igen, eller använd kopiera-och-klistra-assistenten.",
       "assistant_no_source": "Klistra in assistentens svar eller välj en AI Task-entitet och skicka sedan.",
-      "combi_store_max_below_dhw": "Ackumulatortankens högsta temperatur kan inte vara lägre än varmvattnets börvärde på en kombitank.",
+      "zone_label_needed": "Ge zonen ett namn.",
+      "zone_label_taken": "En annan zon har redan det namnet.",
+      "zone_label_too_long": "Använd ett namn på högst 40 tecken.",
+      "zone_room_taken": "En av termometrarna finns redan i en annan zon.",
+      "zone_target_needed": "En zon utan värmeavgivare behöver ett eget dagmål.",
+      "zone_night_needs_day": "Ange även dagmålet, eller töm nattmålet.",
+      "zone_no_emitter": "Minst en zon behöver en värmeavgivare.",
+      "zone_groups_refused": "Zonerna kan inte sparas tillsammans. Kontrollera varje zons rum, golvyta och mål.",
+      "zone_night_above_day": "Sätt nattmålet högst lika högt som dagmålet.",
       "emitter_kinds_against_answer": "Golvvärme måste finnas både i listan och i svaret för våningen ovan, eller i ingetdera: svaret avgör hur mycket värme golvet lagrar.",
-      "emitter_size_without_kind": "Storleken hör inte till någon värmare. Välj sorten i listan för samma våning, eller töm storleken."
+      "emitter_size_without_kind": "Storleken hör inte till någon värmare. Välj sorten i listan för samma våning, eller töm storleken.",
+      "combi_store_max_below_dhw": "Ackumulatortankens högsta temperatur kan inte vara lägre än varmvattnets börvärde på en kombitank."
     },
     "abort": {
       "already_configured": "En annan post använder redan den här priskällan med de här enheterna, så inget sparades. Ändra den posten eller välj andra enheter här.",
@@ -2524,6 +2638,85 @@
         "decline": "Avböj (visa inte igen)"
       }
     },
+    "zone_pick": {
+      "options": {
+        "add": "Lägg till en zon",
+        "done": "Spara zonerna",
+        "clear": "Ta bort alla zoner"
+      }
+    },
+    "zone_emitter": {
+      "options": {
+        "direct": "Radiatorer eller fläktkonvektorer",
+        "slab": "Golvvärme",
+        "none": "Ingen värmeavgivare"
+      }
+    },
+    "heater_on_power_meter": {
+      "options": {
+        "yes": "Ja",
+        "no": "Nej"
+      }
+    },
+    "setup_check_note": {
+      "options": {
+        "cop_unmeasured": "kräver värmemätare eller COP-givare innan förslag ges",
+        "house_heat_loss": "Inlärd värmeförlust för hela huset",
+        "learned_max_kw": "Inlärt tak vid milt väder",
+        "learned_min_kw": "Inlärd lägsta effekt",
+        "not_set": "inte inställt",
+        "out_of_widget_range": "utanför tillåtet inställningsintervall",
+        "outlet_limit": "Varmaste vattnet under varmvattenkörningar",
+        "power": "Högsta uppmätta effekt (p99)",
+        "preset_disarm_note": "Detta stänger av härledning från byggnadssvaren så att de inte skriver över ditt värde senare.",
+        "scale_at_limit": "den inlärda korrigeringen nådde sin gräns; kontrollera byggnadssvaren först",
+        "still_learning": "behöver fler inlärda mätningar innan förslag ges",
+        "take_over": "Använd {value} för {setting}",
+        "transient_ceiling_cap": "behålls bara i planens intervall; sparas inte som permanent gräns"
+      }
+    },
+    "setup_check_reason": {
+      "options": {
+        "any_room": "ett rum: vilket rum som helst kan vara svalast",
+        "ask_heater": "svara först om en elpatron går genom effektmätaren",
+        "blended_water": "en blandning av två vatten: alla värden däremellan är rätt",
+        "cooling_not_known": "okänt när pumpen kyler",
+        "duty_not_known": "okänt när pumpen gör varmvatten: välj givaren för pågående uppgift",
+        "fire_heated": "värms av en brasa, inte av pumpen",
+        "fire_not_recorded": "en kamin: när det brinner spelas inte in",
+        "heat_loss_typed": "värmeförlusten är inskriven, inte tagen från svaren om huset",
+        "heater_on_meter": "en elpatron går genom samma effektmätare",
+        "mains_water": "kallvattnet följer marken, inget här prövar det",
+        "may_be_one_water": "kan vara samma vatten: sitter givaren före eller efter en tank eller ventil?",
+        "near_the_end": "nära gränsen för vad som kan läras in, ingen ny fråga",
+        "no_floor_loop": "slingan är inte angiven som golvvärme",
+        "no_power_sensor": "kräver en effektgivare för värmepumpen",
+        "no_set_point": "kräver pumpens börvärde för varmvatten",
+        "no_tank_sensor": "kräver en varmvattengivare",
+        "not_known_when_asked": "okänt när varmvatten efterfrågades",
+        "plant_room_air": "luften runt tanken kan vara varm eller lika kall som ute",
+        "set_point": "ett börvärde, inte en uppmätt temperatur",
+        "still_learning": "värmeförlusten lärs fortfarande in",
+        "too_few_hours": "för få timmar inspelade",
+        "too_few_hours_since_change": "för få timmar sedan en inställning eller termostaten senast ändrades",
+        "too_few_runs": "för få varmvattenstarter inspelade",
+        "two_circuits": "den nedre kretsen går förbi ventilen, så det är två kretsar",
+        "unblended_tank_water": "slingan får tankvatten som ingen ventil blandar, så den får vara varm"
+      }
+    },
+    "setup_check_rule": {
+      "options": {
+        "building": "Värmeförlust, inlärd mot besvarad",
+        "hot_water_answer": "Reaktion när varmvatten startar",
+        "loop_level": "Golvslingans temperatur",
+        "order": "Varmare och kallare sida",
+        "outlet_limit": "Varmaste vattnet pumpen gör",
+        "power": "Högsta effekt",
+        "same_sensor": "Egen givare för varje vatten",
+        "same_water": "Slingans och pumpens vatten skilda åt",
+        "tank_level": "Varmvattnets temperatur"
+      }
+    },
     "combi_store": {
       "options": {
         "separate": "Två separata tankar (ingen kombitank)",
@@ -2713,14 +2906,6 @@
       "title": "En konfigurerad nätavgift är negativ",
       "description": "Nätavgiftslagret innehåller en avgift på {rate} {currency}/kWh (från källan {source}). En överföringsavgift är en kostnad, så en negativ är nästan alltid ett teckenfel — och planen prissätter varje timme den gäller som subventionerad, och gynnar just de timmar nätbolaget tar betalt för. Ingenting ändras eller begränsas: planen fortsätter att prissätta med exakt det värde som konfigurerats. Rätta värdet på alternativsidan \"Överföringsavgifter och avtal\" (eller åtgärda avgiftssensorn) så försvinner meddelandet vid nästa planeringscykel."
     },
-    "return_sensor_shared": {
-      "title": "Pumpens retur och golvslingans retur är samma givare",
-      "description": "{entity} är vald både som värmepumpens retur och som golvslingans retur. Anläggningen har en ackumulatortank eller en shunt mellan värmepumpen och golvet, så de två kan ha olika temperatur och en givare kan inte mäta båda. Då kan golvplattan bedömas som varmare eller kallare än den är och värmen planeras fel. Töm fältet för golvslingans returtemperatur under givarinställningarna, eller välj en givare i själva golvslingan. Om värmepumpen matar golvslingorna direkt är en givare rätt och du kan bortse från detta."
-    },
-    "floor_return_implausible": {
-      "title": "Returgivaren för golvvärmen visar långt varmare än någon golvslinga",
-      "description": "{entity} visar {reading} °C när rummet har {room} °C, mer än {bound} K över. Returvattnet från en golvslinga ligger bara några kelvin över rummet det värmer, så nästan alltid är det värmepumpens egen returgivare eller en ackumulatortanksgivare som angetts i fältet för golvvärmens retur. Ur det fältet uppskattar integrationen hur mycket värme plattan håller: ett så varmt värde fick planen att tro att plattan redan var full, och den planerade lite eller ingen värme fast rummen låg under målet. Tills meddelandet försvinner ignoreras värdet och plattan uppskattas av modellen, som utan givare. Värmer slingan radiatorer, ställ in Värme på nedervåningen på radiatorer och slå på Härled värden från hustypen, som ersätter de termiska värden som angetts för hand; i ett hus med två zoner och radiatorer på båda våningarna: lämna i stället fältet tomt. Välj under givaralternativen en givare i själva golvslingan, efter ackumulatortank eller shuntventil, eller lämna fältet tomt; meddelandet försvinner nästa cykel när värdet är rimligt."
-    },
     "lower_floor_modelled": {
       "title": "Temperaturen på nedre plan är modellerad, inte uppmätt",
       "description": "Tvåzonsplanering är på och ingen givare för nedre plan är konfigurerad, så nedre zonen utgår från rumsgivaren och räknas därefter fram av den termiska modellen — kurvan \"Nedre plan (modellerad)\" i plandiagrammet. Så måste zonen planeras utan givare, och det är inget returgivaren kan bidra med: returvattnet ligger 3–9 K över rummet det värmer, så det används till uppskattningen av plattan, vilket är det som det verkligen är ett mått på. Det en modellerad zon inte kan göra är att korrigera sig själv, så under en lång köldperiod kan den glida ifrån det verkliga nedre planet. Ange \"Givare för temperaturen på nedre plan\" under \"Givare och entiteter\" så sluts den kretsen; då försvinner meddelandet."
@@ -2903,6 +3088,46 @@
         }
       }
     },
+    "setup_check_building": {
+      "description": "Den inlärda värmeförlusten är {value} den som yta, byggår, grund och stomme tillsammans ger, så långt programmet kan lära sig. Stämmer de fyra svaren? Ett renoverat hus hör till den period vars standard det nu uppfyller. Värme från en kamin utan givare, eller från många människor och apparater, gör också att den inlärda förlusten ser liten ut. Inget har ändrats. Sidan Inställningskontroll under Alternativ visar allt som hittats; meddelandet försvinner när inställningen ändras eller värdena stämmer.",
+      "title": "Huset förlorar inte värme som svaren om huset säger"
+    },
+    "setup_check_hot_water_answer": {
+      "description": "{sensors} ändras typiskt {value} när pumpen börjar göra varmvatten. Pumpens egna givare och varmvattentanken ska då bli varmare; en värmeslinga eller bufferttank bakom en tank eller ventil ska inte det. Är det rätt givare, och finns det en tank eller ventil mellan den och pumpen? Inget har ändrats. Sidan Inställningskontroll under Alternativ visar allt som hittats; meddelandet försvinner när inställningen ändras eller värdena stämmer.",
+      "title": "En givare reagerar inte på varmvatten som dess plats borde"
+    },
+    "setup_check_loop_level": {
+      "description": "{sensors}: slingans retur är typiskt {value} över rummet. Är slingan golvvärme? Går den till radiatorer, ändra svaret om värme på nedervåningen. Är den golvvärme kan givaren sitta i pumpens eget vatten eller i en tank. Inget har ändrats. Sidan Inställningskontroll under Alternativ visar allt som hittats; meddelandet försvinner när inställningen ändras eller värdena stämmer.",
+      "title": "En golvslinga är varmare än golvvärme blir"
+    },
+    "setup_check_order": {
+      "description": "{sensors}: när pumpen värmer ska den första vara varmast, men den har varit den kallare (typisk skillnad {value}). Är de förväxlade, eller är en av dem en annan givare? Inget har ändrats. Sidan Inställningskontroll under Alternativ visar allt som hittats; meddelandet försvinner när inställningen ändras eller värdena stämmer.",
+      "title": "Två temperaturgivare ser ut att vara förväxlade"
+    },
+    "setup_check_outlet_limit": {
+      "description": "{sensors}: pumpen avslutar varmvattenkörningarna innan tanken når börvärdet den fått, och dess varmaste vatten är då {value} varje gång. Är det det varmaste vatten den kan göra? Ange då den temperaturen som pumpens högsta vattentemperatur, så räknar planen med den. Pumpen kan också ha en egen tidsgräns för varmvatten. Inget har ändrats. Sidan Inställningskontroll under Alternativ visar allt som hittats; meddelandet försvinner när inställningen ändras eller värdena stämmer.",
+      "title": "Varmvattnet stannar under den planerade temperaturen"
+    },
+    "setup_check_power": {
+      "description": "{sensors} har visat {value} medan pumpen gick, mer än den högsta effekt du angett. Är siffran pumpens elektriska effekt, och går något annat genom samma mätare? Inget har ändrats. Sidan Inställningskontroll under Alternativ visar allt som hittats; meddelandet försvinner när inställningen ändras eller värdena stämmer.",
+      "title": "Värmepumpen drar mer än den inställda högsta effekten"
+    },
+    "setup_check_same_sensor": {
+      "description": "{sensors}: samma givare står på två ställen som har olika vatten, eller olika luft, i det system du beskrivit. Är en av dem fel givare, eller finns det ingen tank eller ventil emellan? Inget har ändrats. Sidan Inställningskontroll under Alternativ visar allt som hittats; meddelandet försvinner när inställningen ändras eller värdena stämmer.",
+      "title": "En givare är vald för två olika vatten"
+    },
+    "setup_check_same_water": {
+      "description": "{sensors}: de två håller sig inom {value} från varandra medan pumpen går, fast det står en tank emellan i det system du beskrivit. Sitter den första i pumpens eget vatten? Då tror planen att slingan är varmare än den är. Välj givaren i själva radiator- eller golvslingan, eller lämna fältet tomt. Inget har ändrats. Sidan Inställningskontroll under Alternativ visar allt som hittats; meddelandet försvinner när inställningen ändras eller värdena stämmer.",
+      "title": "Slingans returgivare följer värmepumpens egen retur"
+    },
+    "setup_check_tank_level": {
+      "description": "{sensors} ligger typiskt {value} från din lägsta varmvattentemperatur under de timmar du vill ha varmvatten. Är det givaren i varmvattentanken, och är minimumet rätt? Inget har ändrats. Sidan Inställningskontroll under Alternativ visar allt som hittats; meddelandet försvinner när inställningen ändras eller värdena stämmer.",
+      "title": "Varmvattengivaren visar långt under ditt minimum"
+    },
+    "emitter_kind_unknown": {
+      "title": "En sorts värmare är okänd",
+      "description": "Inställningarna anger en sorts värmare som den här versionen inte känner till: {kinds}. Den behandlas som radiatorer, utan sin storlek. Öppna sidan Hustyp och värmesystem, välj rätt sort och spara, eller uppdatera integrationen."
+    },
     "combi_store_layered": {
       "title": "Berätta hur din kombitank beter sig",
       "fix_flow": {
@@ -2923,10 +3148,6 @@
           "combi_store_invalid": "Välj en av de tre tanktyperna."
         }
       }
-    },
-    "emitter_kind_unknown": {
-      "title": "En sorts värmare är okänd",
-      "description": "Inställningarna anger en sorts värmare som den här versionen inte känner till: {kinds}. Den behandlas som radiatorer, utan sin storlek. Öppna sidan Hustyp och värmesystem, välj rätt sort och spara, eller uppdatera integrationen."
     }
   },
   "device": {

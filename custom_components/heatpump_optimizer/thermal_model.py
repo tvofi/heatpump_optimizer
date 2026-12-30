@@ -126,7 +126,7 @@ from .entry_config import SINGLE_ZONE_HOUSE_FIELDS as SINGLE_ZONE_HOUSE_FIELDS, 
 from .const import finite_float, typed_number
 from .room_source import configured as room_source_configured
 from .wood_fuel import wood_furnace_on
-from .zone_groups import ZoneGroupSpec, legacy_zone_groups, zone_arrays, zone_loss, zone_temperatures
+from .zone_groups import ZoneGroupSpec, in_house, in_plant, legacy_zone_groups, zone_arrays, zone_loss, zone_temperatures
 from .zone_physics import (
     WalkTrail,
     PumpHeat, dhw_clock_hours, first_row, house_tracks, parted, simulate_nzone,
@@ -288,10 +288,6 @@ class ThermalParameters:
             if not np.isfinite(value) or value < THERMAL_MASS_FLOOR:
                 value = THERMAL_MASS_FLOOR
             setattr(self, name, value)
-        self.zone_groups = tuple(replace(
-            g, thermal_mass_kwh_per_k=max(g.thermal_mass_kwh_per_k, THERMAL_MASS_FLOOR),
-            slab_mass_kwh_per_k=max(g.slab_mass_kwh_per_k, THERMAL_MASS_FLOOR) if g.emitter_kind == "slab" else 0.0,
-        ) for g in self.zone_groups)
         if len(self.zone_loss_ratios) != len(self.zone_groups):
             self.zone_loss_ratios = (1.0,) * len(self.zone_groups)
 
@@ -311,6 +307,10 @@ class ThermalParameters:
             if not np.isfinite(value) or value < POSITIVE_PARAM_FLOOR:
                 value = POSITIVE_PARAM_FLOOR
             setattr(self, name, value)
+        self.zone_groups = tuple(replace(
+            g, thermal_mass_kwh_per_k=max(g.thermal_mass_kwh_per_k, THERMAL_MASS_FLOOR),
+            slab_mass_kwh_per_k=max(g.slab_mass_kwh_per_k, THERMAL_MASS_FLOOR) if g.emitter_kind == "slab" else 0.0,
+        ) for g in in_house(self.zone_groups, self))
         self.cop_partload_derate = _partload_derate(self.cop_partload_derate, self)
 
     @property
@@ -1155,7 +1155,8 @@ class ThermalParameters:
         values["topology_layout_override"] = layout if layout in (
             TOPOLOGY_NO_VALVE, TOPOLOGY_SINGLE_TANK_VALVE, TOPOLOGY_TWO_TANK_4WAY, TOPOLOGY_VALVE_UPPER_DIRECT_SLAB) else None
         values["two_zone_enabled"] = two_zone_from_config(config)
-        values["zone_groups"] = parsed.zone_groups
+        values["zone_groups"] = in_plant(parsed.zone_groups, values["topology_layout_override"], wood_tank=values[
+            "wood_tank_configured"], throttling=mixing_valve.is_throttling(values["mixing_valve_mode"]))
         values.update(emitter_setup(config, parsed, values["two_zone_enabled"]))
         values["second_source"] = bool(config.get(const.CONF_HYBRID_SOURCE_ENABLED)) or room_source_configured(config)
         for key, allowed in PLUMBING_ANSWERS.items():
@@ -1262,7 +1263,7 @@ def dhw_windows_save_updates(saved: Mapping[str, Any], current: Mapping[str, Any
     merged = {**current, **saved}
     if dhw_enabled_from_config(merged):
         return {}
-    return {const.CONF_DHW_ENABLED: True} if dhw_enabled_from_config({k: v for k, v in merged.items() if k != const.CONF_DHW_ENABLED}) else {}
+    return {const.CONF_DHW_ENABLED: True}
 
 #: The smallest PLANNED draw that runs the pump, in kW. One fact, one owner
 #: (R9 D12-s2-01, #1644 P2). The solve reads a step below the pump's
@@ -1485,11 +1486,6 @@ class InstallCapability:
         """
         return "frequency" in self.writes
 
-    def fully_metered(self) -> bool:
-        """Power, frequency, and a surface that can realize a duty cycle."""
-        return self.measured_power and self.frequency and self.can_duty_cycle()
-
-
 def plan_step_runs(result: Any, i: int) -> bool:
     """Whether the plan switches the pump on for its step ``i``.
 
@@ -1664,7 +1660,7 @@ def duty_cycle_realizable(config: Any) -> bool:
     cap = probe_install(cfg)
     # A fully metered install keeps today's reading: goldens and a
     # frequency-plus-power plant stay byte-identical (#1955).
-    return declared_modulation(cfg) is True or cap.fully_metered() or cap.can_duty_cycle()
+    return declared_modulation(cfg) is True or cap.can_duty_cycle()
 
 
 def levels_clamped(config: Any) -> bool:
@@ -3270,7 +3266,7 @@ class ThermalModel:
         power = np.asarray(dhw_power_schedule, dtype=float)
         outdoor = np.asarray(outdoor_temps, dtype=float)
         draws = np.asarray(draw_rates, dtype=float)
-        temp, p = float(temps[from_step]), self.params  # tank_law: no ceiling or offset, the law's float 2 calls cheaper
+        temp, p = float(temps[from_step]), self.params
         store = p.dhw_store
         tank_law = (p.pump_max_outlet_c is None and not p.cop_partload_derate
                     and charging_outlet_c(0.0, p.charge_offset_dhw_k) == 0.0)

@@ -212,7 +212,7 @@ winter_two_zone_no_dhw  # baseline_cost down (139.048 -> 132.684): R12-SEAM-solv
 wood_coil  # baseline_cost down (144.082 -> 143.083): R12-SEAM-solver-tank-credit; predicted_savings up (76.580 -> 76.680), baseline_cost unmoved: R12-SIMPLIFY-P08, one continuation moves every zone's starts
 wood_two_tank  # baseline_cost down (129.251 -> 128.251): R12-SEAM-solver-tank-credit; predicted_savings up (70.572 -> 70.628), baseline_cost unmoved: R12-SIMPLIFY-P08, one continuation moves every zone's starts
 wood_two_tank_smart_write  # baseline_cost down (129.251 -> 128.251): R12-SEAM-solver-tank-credit; predicted_savings down (70.926 -> 70.919), baseline_cost unmoved: R12-SIMPLIFY-P08, one continuation moves every zone's starts
-config_flow # R12-OWNER-COMBI-LAYERED: config_flow schema leaves added for combi-layered options
+config_flow  # R12-BATCH-Q-AG + R12-OWNER-COMBI-LAYERED: options/zone-groups + combi-layered schema leaves
 # may-drift: direct_flow_carnot -- #1207 keep-gate (2e-2 -> 2e-5), widened
 # to the runner's union by the owner's ruling (i) on the options recorded
 # in #1207 comment 1ec15c8 (2026-09-20): 425 leaves moved on the CI

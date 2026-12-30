@@ -635,9 +635,7 @@ class HeatEnergyMeter:
             and (a.observed or space_heat or not mode_observed),
         )
 
-    def pending_unplanned_charge(
-        self, plan_split: tuple[float, float] | None, capacity_kwh_per_c: float | None = None
-    ) -> bool:
+    def pending_unplanned_charge(self, plan_split: tuple[float, float] | None, capacity_kwh_per_c: float | None = None) -> bool:
         """Whether a pending interval's commanded split saw an unplanned DHW tank charge."""
         return plan_split is not None and self.unplanned_charge(plan_split, capacity_kwh_per_c)
 

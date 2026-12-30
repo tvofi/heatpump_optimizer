@@ -101,7 +101,7 @@ class Plant:
         self.n = 2 if self.two else 1
         self.balance_mode = balance_mode
         self.wood_on = bool(c.get(C.CONF_WOOD_FURNACE_ENABLED) or p.wood_tank_configured)
-        self.combi = bool(p.combi_tank_active)
+        self.combi = bool(p.one_store)
         self.has_dhw = bool(p.dhw_enabled)
         self.direct = bool(p.slab_fed_direct)
         if self.two:
@@ -278,7 +278,7 @@ class House(Plant):
             coil=coil,
             balance_mode=balance_mode,
         )
-        self.store = bool(p.buffer_is_store or p.combi_tank_active)
+        self.store = bool(p.buffer_is_store or p.one_store)
         self.share = float(p.radiator_power_fraction) if self.two else 0.0
         if not self.store:
             self.c = [0.05] + self.c[1:]

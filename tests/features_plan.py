@@ -11297,8 +11297,7 @@ R.check("a plan that sends less heat into a full store beats one whose lower sco
 
 
 def _cbs_steps(cell, priced):
-    """Check that both arms price the store shortfall correctly across four evenly spaced price ratios.
-    Starts at the dearest kWh cost per kelvin (never below prior levels) and ends at the ranking price."""
+    """Check both arms price store shortfall monotonically in even ratios from one kelvin at peak price to the ranking price."""
     prices, params = np.where(np.arange(48) < 16, *cell[1]), _pf_plant("pump outlet 55 C, combi", buffer_tank_volume=300.0, buffer_max_temp=70.0, pump_max_outlet_c=cell[2])
     cop = _dsp_om.ThermalModel(params).marginal_cop(0.0, "dhw", params.dhw_store.charge_max_temp, None)
     levels = np.geomspace(max(cell[1]) * params.dhw_store.capacity_kwh_per_c / cop, _dsp_om.shortfall_price(prices), 4)
@@ -12220,7 +12219,7 @@ R.check(
 
 # A room source per group (R12-NZONE-CYCLE-SURFACE part 2): the source's heat reaches the plan at any number of zones.
 from heatpump_optimizer import room_source as _nz_rs  # noqa: E402
-from heatpump_optimizer.entry_config import EntryConfig as _NzEntry, choice_repairs as _nz_repairs  # noqa: E402
+from heatpump_optimizer.entry_config import EntryConfig as _NzEntry, stored_repairs as _nz_repairs  # noqa: E402
 from heatpump_optimizer.zone_groups import legacy_zone_groups as _nz_legacy  # noqa: E402
 
 _NZ_STOVE = {"room_source_a_kind": "stove", "room_source_a_surface_entity": "sensor.stove"}

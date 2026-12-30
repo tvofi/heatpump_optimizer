@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/setup_history.py:_hours_known RETURN_DEL 0d4e3a3a",
+  "killed_by": "tests/setup_check.py",
+  "old": "    return not learned or bool((live.get(\"predictive_info\") or {}).get(\"dhw_windows\"))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/setup_check.py from rc=0 failed=0 to rc=1 failed=2."
+}

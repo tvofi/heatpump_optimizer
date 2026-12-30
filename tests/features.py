@@ -16141,13 +16141,8 @@ R.section("Two-tank topology (issue #40)")
 # optimizer then planned around.
 
 from heatpump_optimizer import mixing_valve as _w2t_mv  # noqa: E402
-from heatpump_optimizer.valve_store import (  # noqa: E402
-    _wood_share_vec as _w2t_share_vec,
-)
-
-
-def _w2t_share(wood_temp, hp_temp, flow_set, floor_temp):
-    return float(_w2t_share_vec(np.array([wood_temp]), np.array([hp_temp]), flow_set, np.array([floor_temp]))[0])
+from heatpump_optimizer.valve_store import wood_share as _w2t_share  # noqa: E402
+_w2t_share_vec = _w2t_share
 from heatpump_optimizer.const import (  # noqa: E402
     TOPOLOGY_NO_VALVE as _W2T_NO_VALVE,
     TOPOLOGY_SINGLE_TANK_VALVE as _W2T_ONE_TANK,
@@ -45916,7 +45911,7 @@ _g2_saved_extend = _G2Tm.extend_dhw_temps
 
 def _g2_extend_via_full_sim(
     self, temps, from_step, schedule, outdoor, draws, dt_hours=0.25, humidity=None,
-    exo_kw=None,
+    exo_kw=None, beside_kw=None,
 ):
     _G2Tm.extend_dhw_temps = _g2_saved_extend
     try:
@@ -45928,6 +45923,7 @@ def _g2_extend_via_full_sim(
             dt_hours=dt_hours,
             humidity=humidity,
             exo_kw=exo_kw,
+            beside_kw=beside_kw,
         )
     finally:
         _G2Tm.extend_dhw_temps = _g2_extend_via_full_sim
@@ -46087,7 +46083,7 @@ _mr_saved_extend = _G2Tm.extend_dhw_temps
 
 def _mr_extend_via_full_sim(
     self, temps, from_step, schedule, outdoor, draws, dt_hours=0.25, humidity=None,
-    exo_kw=None,
+    exo_kw=None, beside_kw=None,
 ):
     _G2Tm.extend_dhw_temps = _mr_saved_extend
     try:
@@ -46099,6 +46095,7 @@ def _mr_extend_via_full_sim(
             dt_hours=dt_hours,
             humidity=humidity,
             exo_kw=exo_kw,
+            beside_kw=beside_kw,
         )
     finally:
         _G2Tm.extend_dhw_temps = _mr_extend_via_full_sim
@@ -77149,9 +77146,9 @@ _pp_un = _pp_probe(_PP_UNMETERED)
 _pp_met = _pp_probe(_PP_METERED)
 R.check(
     "the probe reports a fully metered install only when power and frequency are both present",
-    _pp_bare.can_duty_cycle() and not _pp_bare.fully_metered()
+    _pp_bare.can_duty_cycle() and not (_pp_bare.measured_power and _pp_bare.frequency)
     and not _pp_un.can_duty_cycle() and not _pp_un.measured_power
-    and _pp_met.fully_metered() and _pp_met.can_duty_cycle(),
+    and _pp_met.measured_power and _pp_met.frequency and _pp_met.can_duty_cycle(),
     f"bare {_pp_bare} unmetered {_pp_un} metered {_pp_met}",
 )
 R.check(
@@ -77294,7 +77291,7 @@ R.check(
         _MpfCfg.from_mapping(_mpf_on_off(m)).clamp_planned_levels is True
         for m in (_MPF_METERED, _MPF_SETPOINT_ONLY, _MPF_FREQ_ONLY, {})
     )
-    and _mpf_probe(_mpf_on_off(_MPF_METERED)).fully_metered() is False,
+    and _mpf_probe(_mpf_on_off(_MPF_METERED)).can_duty_cycle() is False,
     f"{[_MpfCfg.from_mapping(_mpf_on_off(m)).clamp_planned_levels for m in (_MPF_METERED, _MPF_SETPOINT_ONLY, _MPF_FREQ_ONLY, {})]}",
 )
 _mpf_bare_cap = _MpfCap(writes=frozenset({"setpoint"}), measured_power=False, frequency=False)
@@ -86729,8 +86726,8 @@ R.check(
     _pp_probe({_TP_KEY: "sensor.heat"}).measured_heat is True
     and _pp_probe({}).measured_heat is False
     and _pp_probe(_PP_METERED).measured_heat is False
-    and _pp_probe({**_PP_METERED, _TP_KEY: "sensor.heat"}).fully_metered()
-    == _pp_probe(_PP_METERED).fully_metered(),
+    and _pp_probe({**_PP_METERED, _TP_KEY: "sensor.heat"}).can_duty_cycle()
+    == _pp_probe(_PP_METERED).can_duty_cycle(),
 )
 R.check(
     "the options step asks for the heat meter beside the electrical one",

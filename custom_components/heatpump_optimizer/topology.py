@@ -859,7 +859,7 @@ def _group_places(
     """Heated group places split into valved and bypass lists."""
     heated = [group for group in zone_groups if group.emitter_share > 0.0]
     places = [zone_place(group.group_id) for group in heated]
-    around = [zone_place(group.group_id) for group in heated if group.bypasses_valve]
+    around = [zone_place(group.group_id) for group in heated if group.emitter_kind == "slab"]
     return places, places, [place for place in places if place not in around], around
 
 
