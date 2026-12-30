@@ -88,3 +88,5 @@ lane plan: 4 lane(s) for 46 script(s), bound 4
   [17:54:56] done   tests/frontend.py (exit 0)
   [17:58:35] done   tests/boost_drift_replay.py (exit 0)
   [17:58:35] record tests/arch_score_head.py 
+  [18:00:57] done   tests/arch_score_head.py (exit 0)
+  [18:00:57] record tests/features_actuation.py 
