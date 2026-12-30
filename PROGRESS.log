@@ -24,3 +24,4 @@
 1798663393 HB waits for done-cov
 1798663394 HB waits for done-cov
 1798663395 HB waits for done-cov
+1798663431 CKPT governance push timeout pushed e58e20cb1a4eff282d676eb39dd55ca6fff2ab92 on handoff-wip/r12-late-coverage-deadline-2; gate does not count that job on push snapshot 5fdd9eedd38e
