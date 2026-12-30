@@ -1,3 +1,4 @@
 1798626625 INIT r12-review-late-5019
 1798626636 HB alive
 1798627175 CKPT diff read, texts and docs checked, layout harness run; card and drift runs going snapshot 2163c1c4bd51
+1798627193 HB waits for done-card
