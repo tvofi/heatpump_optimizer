@@ -183,6 +183,24 @@ def living_round_docs(c: "Ctx", n: int) -> list:
     return sorted(found)
 
 
+def unclassified_programme_docs(c: "Ctx", n: int) -> list:
+    """Files sitting directly under `dev/programme/` that are in neither
+    `LIVING_EXEMPTIONS` nor the living-round-docs rules (non-blocking warning)."""
+    r = c.git("ls-tree", c.main, "dev/programme/")
+    if r.returncode != 0:
+        return []
+    living = set(living_round_docs(c, n))
+    out = []
+    for line in r.stdout.splitlines():
+        if "	" not in line:
+            continue
+        meta, path = line.split("	", 1)
+        parts = meta.split()
+        if len(parts) >= 2 and parts[1] == "blob" and not _is_living_exempt(path, n) and path not in living:
+            out.append(path)
+    return sorted(out)
+
+
 class Ctx:
     """The checkout, the roots and the readers. A test overrides the reads."""
 
@@ -496,6 +514,11 @@ def run(c: Ctx, apply: bool, out=print) -> int:
             + ", ".join(living))
         if apply:
             return 2
+    unclassified = unclassified_programme_docs(c, n)
+    if unclassified:
+        out(f"WARNING: {len(unclassified)} unclassified file(s) directly under dev/programme/ "
+            "(not in LIVING_EXEMPTIONS or round-doc rules): "
+            + ", ".join(unclassified))
     if apply:   # tip ages need the objects; an unread age keeps the ref (a dry run keeps them too)
         c.git("fetch", "--quiet", "--no-tags", c.remote, "+refs/heads/*:refs/remotes/origin/*")
     before = snapshot(c)
@@ -834,6 +857,22 @@ def self_test() -> int:
         g("fetch", "-q", "origin")
         check("live-by-design docs and active roster pass living_round_docs (null control)",
               living_round_docs(mk(all_done), 10) == [])
+        # (d) unclassified file directly under dev/programme/ emits non-blocking WARNING naming it
+        uncls = "dev/programme/plan-2026-09-open-issues.md"
+        (seat / uncls).write_text("stray\n")
+        g("add", uncls)
+        g("commit", "-q", "-m", f"plant {uncls}")
+        g("push", "-q", "origin", "main")
+        g("fetch", "-q", "origin")
+        lines_w = []
+        rc_w = run(mk(all_done), False, lines_w.append)
+        check("unclassified dev/programme/ top-level file emits non-blocking WARNING naming it",
+              rc_w == 0 and unclassified_programme_docs(mk(all_done), 10) == [uncls]
+              and any("WARNING" in x and uncls in x for x in lines_w))
+        g("rm", "-q", uncls)
+        g("commit", "-q", "-m", f"remove {uncls}")
+        g("push", "-q", "origin", "main")
+        g("fetch", "-q", "origin")
         before_r = remote_state()
         check("roster_blockers names every other open group and skips this one",
               roster_blockers(roster({"X": "not-started", "Y": "done", SELF_GROUP: "not-started"}), SELF_GROUP)
