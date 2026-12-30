@@ -22,3 +22,4 @@
 1798632484 HB waits for done-ciproxy-g2g1
 1798632758 HB alive
 1798632758 HB waits for done-ciproxy-g2g1
+1798632881 CKPT DONE ciproxy-g2g1-a5b49561-cl: RESULT.md published, VERDICT: PASS, last line 'VERDICT: PASS', no rc other than 0 snapshot f33ca75acc6f
