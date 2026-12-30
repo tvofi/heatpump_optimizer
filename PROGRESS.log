@@ -25,3 +25,4 @@
 1798647671 HB alive
 1798647722 HB waits for done-ctl
 1798647994 HB waits for done-ctl
+1798648173 DONE finished: DONE refs/heads/probe/pre-t-review-m1-final-b @ 971c923125 approve e6494df9f1, 3 notes; setup-outcomes and instrument-self-tests were cancelled in CI at this head
