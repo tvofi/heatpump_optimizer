@@ -16,3 +16,4 @@
 1798668721 HB waits for done-queue1
 1798668761 INBOX acked through 2
 1798668887 HB alive
+1798668955 CKPT settled-bend patch judged right (0.51/0.29 kW median error to 0 in 408 bent cases, straight cases unchanged, no other site); interim RESULT published; lives running snapshot 849432c2b67d
