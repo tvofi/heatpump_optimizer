@@ -1,0 +1,158 @@
+
+================ source v1120 -> now (null: v1120 reads its own)
+
+--- field: entry v7.3 -> now v7.3; settings 22, lost=[] changed=[] added=[] (null lost=[] changed=[]); vs house config moved=[]
+    stores 10: accuracy@1 away@1 dhw_draws@1 dhw_legionella@1 dhw_profile@1 energy@1 ledger@2 price_model@1 snapshots@1 thermal_learning@1
+    learned planted=35, identical in now and null=33
+    heat_curve_bias            planted=1.4 now=0.0 null=0.0  not restored by either (old itself drops it)
+    legionella_last_cycle      planted="2026-01-12T12:00:00+00:00" now=null null="2026-01-12T12:00:00+00:00"  LOST IN NOW
+    ThermalParameters: fields 92, differ=0, only-v1120=[], only-now=['dhw_cycle_headroom_c', 'emitter_evidence', 'emitter_open_part', 'emitter_output', 'heated_area_m2', 'lower_floor_emitter', 'second_source', 'still_fans', 'upper_floor_emitter', 'upper_slab_fit', 'valve_curve_shift_k', 'valve_flow_written', 'valve_write_configured', 'zone_emitters', 'zone_open_parts', 'zone_water_moves']
+    OptimizationConfig: fields 47, differ=1, only-v1120=[], only-now=['night_min_offset', 'zone_bands', 'zone_shift_c', 'zones']
+        peak_today                               v1120=null now=[739630, 0.0]
+
+--- one: entry v7.3 -> now v7.3; settings 23, lost=[] changed=[] added=[] (null lost=[] changed=[]); vs house config moved=[]
+    stores 10: accuracy@1 away@1 dhw_draws@1 dhw_legionella@1 dhw_profile@1 energy@1 ledger@2 price_model@1 snapshots@1 thermal_learning@1
+    learned planted=35, identical in now and null=33
+    heat_curve_bias            planted=1.4 now=0.0 null=0.0  not restored by either (old itself drops it)
+    legionella_last_cycle      planted="2026-01-12T12:00:00+00:00" now=null null="2026-01-12T12:00:00+00:00"  LOST IN NOW
+    ThermalParameters: fields 92, differ=0, only-v1120=[], only-now=['dhw_cycle_headroom_c', 'emitter_evidence', 'emitter_open_part', 'emitter_output', 'heated_area_m2', 'lower_floor_emitter', 'second_source', 'still_fans', 'upper_floor_emitter', 'upper_slab_fit', 'valve_curve_shift_k', 'valve_flow_written', 'valve_write_configured', 'zone_emitters', 'zone_open_parts', 'zone_water_moves']
+    OptimizationConfig: fields 47, differ=1, only-v1120=[], only-now=['night_min_offset', 'zone_bands', 'zone_shift_c', 'zones']
+        peak_today                               v1120=null now=[739630, 0.0]
+
+--- one+direct: entry v7.3 -> now v7.3; settings 23, lost=[] changed=[] added=[] (null lost=[] changed=[]); vs house config moved=[]
+    stores 10: accuracy@1 away@1 dhw_draws@1 dhw_legionella@1 dhw_profile@1 energy@1 ledger@2 price_model@1 snapshots@1 thermal_learning@1
+    learned planted=35, identical in now and null=33
+    heat_curve_bias            planted=1.4 now=0.0 null=0.0  not restored by either (old itself drops it)
+    legionella_last_cycle      planted="2026-01-12T12:00:00+00:00" now=null null="2026-01-12T12:00:00+00:00"  LOST IN NOW
+    ThermalParameters: fields 92, differ=0, only-v1120=[], only-now=['dhw_cycle_headroom_c', 'emitter_evidence', 'emitter_open_part', 'emitter_output', 'heated_area_m2', 'lower_floor_emitter', 'second_source', 'still_fans', 'upper_floor_emitter', 'upper_slab_fit', 'valve_curve_shift_k', 'valve_flow_written', 'valve_write_configured', 'zone_emitters', 'zone_open_parts', 'zone_water_moves']
+    OptimizationConfig: fields 47, differ=1, only-v1120=[], only-now=['night_min_offset', 'zone_bands', 'zone_shift_c', 'zones']
+        peak_today                               v1120=null now=[739630, 0.0]
+
+--- two: entry v7.3 -> now v7.3; settings 28, lost=[] changed=[] added=[] (null lost=[] changed=[]); vs house config moved=[]
+    stores 10: accuracy@1 away@1 dhw_draws@1 dhw_legionella@1 dhw_profile@1 energy@1 ledger@2 price_model@1 snapshots@1 thermal_learning@1
+    learned planted=37, identical in now and null=35
+    heat_curve_bias            planted=1.4 now=0.0 null=0.0  not restored by either (old itself drops it)
+    legionella_last_cycle      planted="2026-01-12T12:00:00+00:00" now=null null="2026-01-12T12:00:00+00:00"  LOST IN NOW
+    ThermalParameters: fields 92, differ=0, only-v1120=[], only-now=['dhw_cycle_headroom_c', 'emitter_evidence', 'emitter_open_part', 'emitter_output', 'heated_area_m2', 'lower_floor_emitter', 'second_source', 'still_fans', 'upper_floor_emitter', 'upper_slab_fit', 'valve_curve_shift_k', 'valve_flow_written', 'valve_write_configured', 'zone_emitters', 'zone_open_parts', 'zone_water_moves']
+    OptimizationConfig: fields 47, differ=1, only-v1120=[], only-now=['night_min_offset', 'zone_bands', 'zone_shift_c', 'zones']
+        peak_today                               v1120=null now=[739630, 0.0]
+
+--- two+direct: entry v7.3 -> now v7.3; settings 28, lost=[] changed=[] added=[] (null lost=[] changed=[]); vs house config moved=[]
+    stores 10: accuracy@1 away@1 dhw_draws@1 dhw_legionella@1 dhw_profile@1 energy@1 ledger@2 price_model@1 snapshots@1 thermal_learning@1
+    learned planted=37, identical in now and null=35
+    heat_curve_bias            planted=1.4 now=0.0 null=0.0  not restored by either (old itself drops it)
+    legionella_last_cycle      planted="2026-01-12T12:00:00+00:00" now=null null="2026-01-12T12:00:00+00:00"  LOST IN NOW
+    ThermalParameters: fields 92, differ=0, only-v1120=[], only-now=['dhw_cycle_headroom_c', 'emitter_evidence', 'emitter_open_part', 'emitter_output', 'heated_area_m2', 'lower_floor_emitter', 'second_source', 'still_fans', 'upper_floor_emitter', 'upper_slab_fit', 'valve_curve_shift_k', 'valve_flow_written', 'valve_write_configured', 'zone_emitters', 'zone_open_parts', 'zone_water_moves']
+    OptimizationConfig: fields 47, differ=1, only-v1120=[], only-now=['night_min_offset', 'zone_bands', 'zone_shift_c', 'zones']
+        peak_today                               v1120=null now=[739630, 0.0]
+
+--- no-combi: entry v7.3 -> now v7.3; settings 21, lost=[] changed=[] added=[] (null lost=[] changed=[]); vs house config moved=[]
+    stores 10: accuracy@1 away@1 dhw_draws@1 dhw_legionella@1 dhw_profile@1 energy@1 ledger@2 price_model@1 snapshots@1 thermal_learning@1
+    learned planted=35, identical in now and null=33
+    heat_curve_bias            planted=1.4 now=0.0 null=0.0  not restored by either (old itself drops it)
+    legionella_last_cycle      planted="2026-01-12T12:00:00+00:00" now=null null="2026-01-12T12:00:00+00:00"  LOST IN NOW
+    ThermalParameters: fields 92, differ=0, only-v1120=[], only-now=['dhw_cycle_headroom_c', 'emitter_evidence', 'emitter_open_part', 'emitter_output', 'heated_area_m2', 'lower_floor_emitter', 'second_source', 'still_fans', 'upper_floor_emitter', 'upper_slab_fit', 'valve_curve_shift_k', 'valve_flow_written', 'valve_write_configured', 'zone_emitters', 'zone_open_parts', 'zone_water_moves']
+    OptimizationConfig: fields 47, differ=1, only-v1120=[], only-now=['night_min_offset', 'zone_bands', 'zone_shift_c', 'zones']
+        peak_today                               v1120=null now=[739630, 0.0]
+
+  POSITIVE CONTROL (v1120 two: stored house_heat_loss_scale corrupted to 1.31): now read 1.31, planted 1.17 -> CAUGHT
+
+================ source v1135 -> now (null: v1135 reads its own)
+
+--- field: entry v7.3 -> now v7.3; settings 22, lost=[] changed=[] added=[] (null lost=[] changed=[]); vs house config moved=[]
+    stores 11: accuracy@1 away@1 dhw_draws@1 dhw_legionella@1 dhw_profile@1 energy@1 ledger@2 price_model@1 snapshots@1 tank_memory@1 thermal_learning@1
+    learned planted=37, identical in now and null=36
+    heat_curve_bias            planted=1.4 now=0.0 null=0.0  not restored by either (old itself drops it)
+    ThermalParameters: fields 108, differ=0, only-v1135=[], only-now=[]
+    OptimizationConfig: fields 51, differ=1, only-v1135=[], only-now=[]
+        peak_today                               v1135=null now=[739630, 0.0]
+
+--- one: entry v7.3 -> now v7.3; settings 23, lost=[] changed=[] added=[] (null lost=[] changed=[]); vs house config moved=[]
+    stores 11: accuracy@1 away@1 dhw_draws@1 dhw_legionella@1 dhw_profile@1 energy@1 ledger@2 price_model@1 snapshots@1 tank_memory@1 thermal_learning@1
+    learned planted=37, identical in now and null=36
+    heat_curve_bias            planted=1.4 now=0.0 null=0.0  not restored by either (old itself drops it)
+    ThermalParameters: fields 108, differ=0, only-v1135=[], only-now=[]
+    OptimizationConfig: fields 51, differ=1, only-v1135=[], only-now=[]
+        peak_today                               v1135=null now=[739630, 0.0]
+
+--- one+direct: entry v7.3 -> now v7.3; settings 23, lost=[] changed=[] added=[] (null lost=[] changed=[]); vs house config moved=[]
+    stores 11: accuracy@1 away@1 dhw_draws@1 dhw_legionella@1 dhw_profile@1 energy@1 ledger@2 price_model@1 snapshots@1 tank_memory@1 thermal_learning@1
+    learned planted=37, identical in now and null=36
+    heat_curve_bias            planted=1.4 now=0.0 null=0.0  not restored by either (old itself drops it)
+    ThermalParameters: fields 108, differ=0, only-v1135=[], only-now=[]
+    OptimizationConfig: fields 51, differ=1, only-v1135=[], only-now=[]
+        peak_today                               v1135=null now=[739630, 0.0]
+
+--- two: entry v7.3 -> now v7.3; settings 28, lost=[] changed=[] added=[] (null lost=[] changed=[]); vs house config moved=[]
+    stores 11: accuracy@1 away@1 dhw_draws@1 dhw_legionella@1 dhw_profile@1 energy@1 ledger@2 price_model@1 snapshots@1 tank_memory@1 thermal_learning@1
+    learned planted=39, identical in now and null=38
+    heat_curve_bias            planted=1.4 now=0.0 null=0.0  not restored by either (old itself drops it)
+    ThermalParameters: fields 108, differ=0, only-v1135=[], only-now=[]
+    OptimizationConfig: fields 51, differ=1, only-v1135=[], only-now=[]
+        peak_today                               v1135=null now=[739630, 0.0]
+
+--- two+direct: entry v7.3 -> now v7.3; settings 28, lost=[] changed=[] added=[] (null lost=[] changed=[]); vs house config moved=[]
+    stores 11: accuracy@1 away@1 dhw_draws@1 dhw_legionella@1 dhw_profile@1 energy@1 ledger@2 price_model@1 snapshots@1 tank_memory@1 thermal_learning@1
+    learned planted=39, identical in now and null=38
+    heat_curve_bias            planted=1.4 now=0.0 null=0.0  not restored by either (old itself drops it)
+    ThermalParameters: fields 108, differ=0, only-v1135=[], only-now=[]
+    OptimizationConfig: fields 51, differ=1, only-v1135=[], only-now=[]
+        peak_today                               v1135=null now=[739630, 0.0]
+
+--- no-combi: entry v7.3 -> now v7.3; settings 21, lost=[] changed=[] added=[] (null lost=[] changed=[]); vs house config moved=[]
+    stores 11: accuracy@1 away@1 dhw_draws@1 dhw_legionella@1 dhw_profile@1 energy@1 ledger@2 price_model@1 snapshots@1 tank_memory@1 thermal_learning@1
+    learned planted=37, identical in now and null=36
+    heat_curve_bias            planted=1.4 now=0.0 null=0.0  not restored by either (old itself drops it)
+    ThermalParameters: fields 108, differ=0, only-v1135=[], only-now=[]
+    OptimizationConfig: fields 51, differ=1, only-v1135=[], only-now=[]
+        peak_today                               v1135=null now=[739630, 0.0]
+
+  POSITIVE CONTROL (v1135 two: stored house_heat_loss_scale corrupted to 1.31): now read 1.31, planted 1.17 -> CAUGHT
+
+ROUND-TRIPPED (planted == now == null), name: cases of 12
+    house_heat_loss_scale      12
+    house_heat_loss_samples    12
+    lower_floor_loss_ratio     4
+    lower_floor_loss_samples   4
+    cop_scale                  12
+    cop_samples                12
+    measured_cop               12
+    cop_health_cusum           12
+    cop_baseline               12
+    buffer_cooling_rate        12
+    buffer_cooling_samples     12
+    vent_cusum                 12
+    capacity_envelope          12
+    solar_aperture             12
+    internal_gains_profile     12
+    frequency_map              12
+    flow_curve_bias            12
+    emitter_scales             6
+    dhw_hourly_profile         12
+    dhw_profile_weekday        12
+    dhw_profile_weekend        12
+    dhw_daytype_samples        12
+    dhw_cooling_rate           12
+    dhw_draw_stats             12
+    defrost_duty               12
+    defrost_inferred           12
+    defrost_factor_at_3C_85    12
+    price_shape                12
+    comfort_weight_learned     12
+    capacity_tariff_peaks      12
+    energy_totals              12
+    monthly_ledger_line        12
+    compressor_starts          12
+    operation_score            12
+    legionella_last_cycle      6
+    legionella_countdown_anchor 12
+    tank_memory                6
+    operation_mode             12
+NOT CHECKED
+    emitter_scales             the writing tree has no emitter learner [v1120/field v1120/one v1120/one+direct v1120/two v1120/two+direct v1120/no-combi]
+    heat_curve_bias            not restored by either (old itself drops it) [v1120/field v1120/one v1120/one+direct v1120/two v1120/two+direct v1120/no-combi v1135/field v1135/one v1135/one+direct v1135/two v1135/two+direct v1135/no-combi]
+    lower_floor_loss_ratio     single zone house [v1120/field v1120/one v1120/one+direct v1120/no-combi v1135/field v1135/one v1135/one+direct v1135/no-combi]
+    lower_floor_loss_samples   single zone house [v1120/field v1120/one v1120/one+direct v1120/no-combi v1135/field v1135/one v1135/one+direct v1135/no-combi]
+    tank_memory                the writing tree has no tank memory [v1120/field v1120/one v1120/one+direct v1120/two v1120/two+direct v1120/no-combi]
+
+VERDICT: LOSSES: v1120 field learned legionella_last_cycle; v1120 one learned legionella_last_cycle; v1120 one+direct learned legionella_last_cycle; v1120 two learned legionella_last_cycle; v1120 two+direct learned legionella_last_cycle; v1120 no-combi learned legionella_last_cycle
