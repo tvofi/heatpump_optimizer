@@ -628,7 +628,7 @@ def _two_zone_balance(
 
 def _two_zone_setup(
     model: "ThermalModel", state: ThermalState, wind: float, rain: float,
-) -> tuple[tuple[float, float], House, tuple[Slab, ...], list[float], np.ndarray]:
+) -> tuple[tuple[Any, Any], House, tuple[Slab, ...], tuple[Any, ...], np.ndarray]:
     """Shared loss, emitters, slabs and starting node vector for two-zone steady solves."""
     p = model.params
     loss, house, held = model._zone_loss(wind, rain), house_emitters(p), slabs(p)
