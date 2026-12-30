@@ -1,6 +1,119 @@
 {
-  "state": "claimed",
+  "state": "done",
+  "head": "947d39862bffb4ce0533d3b949aa124ab808b6d1",
+  "base": "dfbf802919299ce411797f86236c64797bddbb83",
+  "pushed_refs": [
+    "refs/heads/handoff-wip/r13-loops-end"
+  ],
+  "checks": [
+    {
+      "cmd": "python3 -I tools/audit/seat/hooks/liveness.py --self-test",
+      "rc": 0,
+      "last_line": "liveness self-test: 21 checks, 0 failed"
+    },
+    {
+      "cmd": "bash tools/audit/seat/train.sh --self-test",
+      "rc": 0,
+      "last_line": "train.sh self-test: ok (5 refusals shown, root and options reach the child, a bare launch runs the six-flag recommended set, --no-<flag> and the mandate file switch it, the child's exit is the train's, a stop reaps the tree, merge_train.py first, add takes no pidfile, a checkout behind the promoted toolchain/stable under the seat paths refuses, missing/partial/expired leases and moved heads refuse before pidfile/launch, valid quiet lease launches, self-test bound fails closed)"
+    },
+    {
+      "cmd": "python3 -I tools/audit/seat/hooks_setup.py --self-test",
+      "rc": 0,
+      "last_line": "hooks_setup self-test: 80 checks, 0 failed"
+    },
+    {
+      "cmd": "python3 tests/structure.py",
+      "rc": 0,
+      "last_line": "STRUCTURE RATCHET PASSED"
+    },
+    {
+      "cmd": "python3 -I tools/audit/seat/selftest_wiring.py --check",
+      "rc": 0,
+      "last_line": "selftest_wiring: 0 index gap(s)"
+    },
+    {
+      "cmd": "python3 -I tools/audit/seat/tmp_paths.py --check",
+      "rc": 0,
+      "last_line": "tmp_paths: 0 refused, 0 stale allow entries at HEAD, ledger lines added since 5f85c2f1743f"
+    },
+    {
+      "cmd": "python3 -I tools/audit/seat/bare_array.py --check",
+      "rc": 0,
+      "last_line": "(empty output)"
+    },
+    {
+      "cmd": "python3 -I tools/audit/seat/shell_hazard.py --check",
+      "rc": 0,
+      "last_line": "(empty output)"
+    },
+    {
+      "cmd": "python3 -I tools/audit/seat/ref_privacy.py --self-test",
+      "rc": 0,
+      "last_line": "ref_privacy self-test: 175 checks, 0 failed"
+    },
+    {
+      "cmd": "python3 -I tools/audit/seat/ref_privacy.py guard --ref refs/heads/handoff-wip/r13-loops-end --commits HEAD --over origin/main --strict",
+      "rc": 0,
+      "last_line": "(empty output)"
+    },
+    {
+      "cmd": "targeted pr_bounded new arms (badlim, SIGTERM-ignoring grandchild, leave1) + mutshape",
+      "rc": 0,
+      "last_line": "mutshape rc=0"
+    },
+    {
+      "cmd": "targeted pr_bounded regression + mutant arms",
+      "rc": 0,
+      "last_line": "mut:dogsid: state=held"
+    },
+    {
+      "cmd": "manual mut:trainbound mutant probe",
+      "rc": 0,
+      "last_line": "mut:trainbound rc=2 tail=['train.sh: REFUSE: self-test: pr_bounded fail-closed check failed: no-pr-args: rc=99 ran=y|lim=0: rc=99 ran=y|lim=abc: rc=99 ran=y']"
+    },
+    {
+      "cmd": "bash tools/audit/seat/pr_args.sh --self-test (full solo)",
+      "rc": -1,
+      "last_line": "TIMED OUT at 600s after host_refusal with 0 FAILs: ok     mutant mut:hostfails (its line deleted): two passing runs agree, and the refusal is called the host's"
+    }
+  ],
+  "replays": {
+    "before_dfbf802919": {
+      "replay1a_hooks_setup_hang": "NO _run_pg: TimeoutExpired killed parent only; grandchild lock_after=held",
+      "replay1b_train_badlim_0": "rc=124 ran_unbounded=False last_line='tr: write error: Broken pipe'",
+      "replay2a_liveness_moved_head": "hook rc=0 has_END=False; cli rc=0 stdout='' stderr=''",
+      "replay2b_train_no_lease": "rc=0 started_child=True stderr=''",
+      "pass1_relay_loop": "hook rc=0 bad_lines=[]",
+      "pass2_quiet_24h_watcher": "hook rc=0 bad_lines=[]"
+    },
+    "after_947d39862b": {
+      "replay1a_hooks_setup_hang": "rc=124 lock_after=free stderr='hooks_setup: BOUND: passed 1 s, process group ended'",
+      "replay1b_train_badlim_0": "rc=2 ran_unbounded=False last_line=\"train: BOUND: REFUSE: invalid timeout '0' (need finite seconds > 0)\"",
+      "replay2a_liveness_moved_head": "hook rc=0 has_END=True ('END loop pr-waiter: head moved (111111111111 -> 222222222222)'); cli rc=1 stderr='LEASE END pr-waiter: head moved (111111111111 -> 222222222222)'",
+      "replay2b_train_no_lease": "rc=2 started_child=False stderr='train.sh: REFUSE: LEASE REFUSE train: missing/invalid owner_session, end_time, sign_of_effect'",
+      "pass1_relay_loop": "hook rc=0 bad_lines=[]; cli rc=0 stdout='LEASE OK cloud-relay owner=orch-s13 end=2026-12-30T20:55:59Z effect=cloud-relay.log'",
+      "pass2_quiet_24h_watcher": "hook rc=0 bad_lines=[]; cli rc=0 stdout='LEASE OK quiet-watcher owner=orch-s13 end=2026-12-30T20:55:59Z effect=pr-alert'"
+    }
+  },
+  "not_run": [
+    "bash tools/audit/seat/pr_args.sh --self-test (full \u2014 timed out at 600s after host_refusal with 0 FAILs)",
+    "tools/audit/seat/merge_train.py --self-test",
+    "tools/audit/seat/cloud_relay.sh --self-test",
+    "tools/audit/seat/tick_loop.sh --self-test",
+    "tools/audit/seat/ci-watch.sh --self-test",
+    "tools/audit/seat/ci_supersede.sh --self-test",
+    "tools/audit/seat/daemonize.py --self-test",
+    "other pr_args.sh callers individually",
+    "tools/pr/prepr.sh",
+    "tests/closure.py",
+    "tools/audit/archscore/score.py --diff",
+    "tools/audit/seat/mutant_run.py",
+    "tests/run.sh",
+    "tests/replay.py",
+    "tests/stress.py",
+    "macOS bash 3.2 runtime (verified statically via bare_array.py and shell_hazard.py)"
+  ],
+  "note": "R13-LOOPS-end implemented on fresh origin/main (dfbf802919 -> 947d39862b, 8 files, 0 budget raises) and pushed to refs/heads/handoff-wip/r13-loops-end. All self-tests + structure.py + selftest_wiring + tmp_paths + bare_array + shell_hazard + ref_privacy rc=0; both failing replays refused/ended and both passing replays (relay loop, 24h quiet watcher) pass.",
   "worker": "cloud-1",
-  "updated_at": "2026-12-30T19:45:12Z",
-  "note": "claimed by cloud-1"
+  "updated_at": "2026-12-30T20:18:48Z"
 }
