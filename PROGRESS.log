@@ -1,3 +1,4 @@
 1798632409 INIT r12-ciproxy-brc-820242c6-features-plan
 1798632541 HB alive
 1798632547 CKPT unshallow fetch and checkout of 820242c6 started in background snapshot 75a5877311da
+1798632616 CKPT head 820242c6 checked out, plan written; starting whole.py run detached snapshot 4f2952d2dce1
