@@ -30,3 +30,4 @@
 1798669611 CKPT features.py runs to its end: 6433 checks, 4 red, being traced; entities cured, running whole snapshot effd67b7b76f
 1798669617 HB waits for finished
 1798669745 CKPT ledger: 8 stale rows out, 43 pinned; second pass with guard_pins snapshot 23af0ea23e2e
+1798669751 HB waits for finished
