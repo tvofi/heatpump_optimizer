@@ -132,12 +132,55 @@ def state_doc_paths(n: int, doc: str) -> tuple:
                  for base in ("dev/programme", "dev/archive/rounds"))
 
 
+#: Explicit single table of `dev/programme/` entries that stay live across
+#: rounds by design, mapped to the reason each is exempt from the round-close
+#: archive check (`dev/audit/README.md`).
+LIVING_EXEMPTIONS: dict = {
+    "dev/programme/HANDOVER.md": "single durable handover (writing-for-agents.md)",
+    "dev/programme/RULINGS.md": "owner rulings kept live across rounds",
+    "dev/programme/register/": "live programme register across rounds",
+    "dev/programme/delivery/": "per-PR delivery records across rounds",
+    "dev/programme/rosters/critical-path.json": "live critical-path config across rounds",
+}
+_PRIOR_ROSTER_RE = re.compile(r"^dev/programme/rosters/wave-r(\d+)-groups\.json$")
+_ROUND_TAG_RE = lambda n: re.compile(rf"(?<![0-9a-zA-Z])(?:round|r){n}(?![0-9a-zA-Z])", re.I)
+
+
+def _is_living_exempt(path: str, n: int) -> bool:
+    """True when `path` is live by design or is the active closing roster
+    (which `step_in_main` reads from `c.main` and which moves only after
+    `closeout.py --apply`)."""
+    if path == f"dev/programme/rosters/wave-r{n}-groups.json":
+        return True
+    return any(path == k if not k.endswith("/") else path.startswith(k)
+               for k in LIVING_EXEMPTIONS)
+
+
 def living_round_docs(c: "Ctx", n: int) -> list:
-    """Tracked documents of round `n` still in `dev/programme/round<n>/`.
-    Before closure, round `n`'s documentation moves to `dev/archive/rounds/`
-    (`dev/audit/README.md`)."""
-    r = c.git("ls-tree", "-r", "--name-only", c.main, f"dev/programme/round{n}")
-    return [line for line in r.stdout.splitlines() if line]
+    """Tracked documents of round `n` (or finished prior rosters) still under
+    `dev/programme/`. Fails closed (raises ValueError) if `git ls-tree` fails,
+    so an unreadable `main` never reads as no documents."""
+    r = c.git("ls-tree", "-r", "--name-only", c.main, "dev/programme")
+    if r.returncode != 0:
+        detail = (r.stderr or r.stdout or "").strip()
+        raise ValueError(f"git ls-tree failed on {c.main}:dev/programme (rc={r.returncode}): {detail}")
+    tag_re = _ROUND_TAG_RE(n)
+    found = []
+    for path in r.stdout.splitlines():
+        if not path or _is_living_exempt(path, n):
+            continue
+        if path.startswith(f"dev/programme/round{n}/"):
+            found.append(path)
+            continue
+        m = _PRIOR_ROSTER_RE.match(path)
+        if m and int(m.group(1)) < n:
+            found.append(path)
+            continue
+        if path.startswith(("dev/programme/carries/", "dev/programme/triage/",
+                            "dev/programme/plans/", "dev/programme/designs/")):
+            if tag_re.search(os.path.basename(path)):
+                found.append(path)
+    return sorted(found)
 
 
 class Ctx:
@@ -441,10 +484,14 @@ def run(c: Ctx, apply: bool, out=print) -> int:
         if apply:
             return 2
     n = roster_lib.roster_round(c.roster_path)
-    living = living_round_docs(c, n)
+    try:
+        living = living_round_docs(c, n)
+    except ValueError as e:
+        out(("REFUSED" if apply else "DRY: --apply would REFUSE") + f": {e}")
+        return 2
     if living:
         out(("REFUSED" if apply else "DRY: --apply would REFUSE")
-            + f": {len(living)} round {n} document(s) still in dev/programme/round{n}/ "
+            + f": {len(living)} round {n} document(s) still in dev/programme/ "
               "(move to dev/archive/rounds/ first): "
             + ", ".join(living))
         if apply:
@@ -702,6 +749,11 @@ def self_test() -> int:
         # run() on a round-11 roster: Ctx derives the self group from the file
         # name, so R11-CLOSEOUT-CLEANUP not-started blocks nothing (an R10
         # roster cannot tell the derived group from the R10 constant)
+        (seat / "dev/archive/rounds/round10").mkdir(parents=True, exist_ok=True)
+        g("mv", "dev/programme/rosters/wave-r10-groups.json", "dev/archive/rounds/round10/wave-r10-groups.json")
+        g("commit", "-q", "-m", "archive r10 roster for r11 dry run")
+        g("push", "-q", "origin", "main")
+        g("fetch", "-q", "origin")
         r11_done = {"A": "done", "B": "done", "R11-CLOSEOUT-CLEANUP": "not-started"}
         lines = []
         rc = run(mk(r11_done, name="wave-r11-groups.json"), False, lines.append)
@@ -714,6 +766,10 @@ def self_test() -> int:
               rc == 0 and any("would REFUSE" in x
                               and x.rsplit(": ", 1)[-1] == "R10-CLOSEOUT-CLEANUP"
                               for x in lines))
+        g("revert", "--no-edit", "HEAD")
+        g("push", "-q", "origin", "main")
+        g("fetch", "-q", "origin")
+        before_r = remote_state()
         # --apply with a group open refuses, names the group, writes nothing
         lines = []
         rc = run(mk(open_one), True, lines.append)
@@ -736,6 +792,48 @@ def self_test() -> int:
         g("commit", "-q", "-m", "archive the state docs")
         g("push", "-q", "origin", "main")
         g("fetch", "-q", "origin")
+        before_r = remote_state()
+        # (a) triage/carry/finished-roster docs still in dev/programme/ refuse even with NO dev/programme/round10/ folder
+        for stray in (
+            "dev/programme/triage/r10-roundend.md",
+            "dev/programme/carries/r10-carry.json",
+            "dev/programme/rosters/wave-r9-groups.json",
+        ):
+            fp = seat / stray
+            fp.parent.mkdir(parents=True, exist_ok=True)
+            fp.write_text("x\n")
+            g("add", stray)
+            g("commit", "-q", "-m", f"plant {stray}")
+            g("push", "-q", "origin", "main")
+            g("fetch", "-q", "origin")
+            lines_s = []
+            rc_s = run(mk(all_done), True, lines_s.append)
+            check(f"stray {stray} with no round10/ folder refuses (rc 2) naming it",
+                  rc_s == 2 and any("REFUSED" in x and stray in x for x in lines_s))
+            g("rm", "-q", stray)
+            g("commit", "-q", "-m", f"remove {stray}")
+            g("push", "-q", "origin", "main")
+            g("fetch", "-q", "origin")
+        # (b) unreadable main (git ls-tree fails) fails closed (rc 2)
+        bad_c = mk(all_done)
+        bad_c.main = "refs/heads/does-not-exist"
+        lines_u = []
+        rc_u = run(bad_c, True, lines_u.append)
+        check("unreadable main in living_round_docs fails closed (rc 2)",
+              rc_u == 2 and any("REFUSED" in x and "ls-tree" in x for x in lines_u))
+        # (c) live-by-design files do not trigger the refusal (null control)
+        for live in ("dev/programme/HANDOVER.md", "dev/programme/RULINGS.md",
+                     "dev/programme/register/audit.md", "dev/programme/delivery/1.md",
+                     "dev/programme/rosters/critical-path.json"):
+            fp = seat / live
+            fp.parent.mkdir(parents=True, exist_ok=True)
+            fp.write_text("live\n")
+        g("add", "-A")
+        g("commit", "-q", "-m", "add live-by-design docs")
+        g("push", "-q", "origin", "main")
+        g("fetch", "-q", "origin")
+        check("live-by-design docs and active roster pass living_round_docs (null control)",
+              living_round_docs(mk(all_done), 10) == [])
         before_r = remote_state()
         check("roster_blockers names every other open group and skips this one",
               roster_blockers(roster({"X": "not-started", "Y": "done", SELF_GROUP: "not-started"}), SELF_GROUP)
