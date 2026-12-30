@@ -112,8 +112,9 @@ self-test seat-controls rc=0 (4 s, logs/103.log)
 self-test mutant-driver-anchors rc=0 (2 s, logs/104.log)
 self-test selftest-scope rc=0 (15 s, logs/105.log)
 self-test selftest-scope-mutants rc=0 (139 s, logs/106.log)
-self-test unread: NOT RUN
+self-test unread rc=0 (0 s, logs/107.log)
 wave-script rc=0 (5 of 5 steps)
+instrument self-tests rc=0 (96 of 96 steps)
 
     the last lines:
     |   ok   dead_nested_functions 0 <= 0
