@@ -1,6 +1,99 @@
 {
-  "state": "claimed",
+  "state": "done",
+  "head": "9a1aa52140badaf41c19b81e34de46817ae74fd0",
+  "base": "f24cf262ab6f829b5e3bc269699020f3df1e315d",
+  "pushed_refs": [
+    "refs/heads/handoff-wip/r12-cloud-brc-ckpt2"
+  ],
+  "checks": [
+    {
+      "cmd": "python3 tests/guard_pins.py",
+      "rc": 0,
+      "last_line": "ALL 1105 GUARD PIN CHECKS PASSED"
+    },
+    {
+      "cmd": "python3 tests/features_surface.py",
+      "rc": 0,
+      "last_line": "ALL 1474 FEATURE CHECKS (surface) PASSED"
+    },
+    {
+      "cmd": "python3 tests/features_model.py",
+      "rc": 0,
+      "last_line": "ALL 1186 FEATURE CHECKS (MODEL SEAM) PASSED"
+    },
+    {
+      "cmd": "python3 tests/config_flow_steps.py",
+      "rc": 0,
+      "last_line": "ALL 1445 checks PASSED"
+    },
+    {
+      "cmd": "python3 tests/features_dhw.py",
+      "rc": 0,
+      "last_line": "ALL 206 FEATURE CHECKS (DHW SEAM) PASSED"
+    },
+    {
+      "cmd": "python3 tests/doc_claims.py",
+      "rc": 0,
+      "last_line": "ALL 493 checks PASSED"
+    },
+    {
+      "cmd": "python3 tests/structure.py",
+      "rc": 0,
+      "last_line": "STRUCTURE RATCHET PASSED"
+    },
+    {
+      "cmd": "python3 tools/policy/budget_raise_gate.py --base a5b4956115a9a399e00bf0a157b2f22779569653 --head HEAD --pr 0",
+      "rc": 0,
+      "last_line": "PASS: no budget raise; no owner review is owed"
+    },
+    {
+      "cmd": "python3 tests/mutation_table.py --scope changed --base a5b4956115a9a399e00bf0a157b2f22779569653 --max 0",
+      "rc": 0,
+      "last_line": "MUTATION TABLE PASSED (empty pool)"
+    },
+    {
+      "cmd": "python3 tests/comment_ratchet.py",
+      "rc": 0,
+      "last_line": "comment_ratchet: OK"
+    },
+    {
+      "cmd": "python3 tests/closure.py canonical",
+      "rc": 0,
+      "last_line": "closure: <repo>/tests/closures.json is in the layout"
+    },
+    {
+      "cmd": "python3 tests/closure.py no-copies",
+      "rc": 0,
+      "last_line": "closure: no test file defines a symbol production also defines"
+    },
+    {
+      "cmd": "python3 tests/generality_matrix.py",
+      "rc": 0,
+      "last_line": "RESULT generality_matrix rows=73 passed=73 failed=0 accepted=11 expected_refused=62 levels=240/240 pairs=28425/28425 missing_levels=0 missing_pairs=0 horizon_h=1 step_min=60 elapsed_s=39.59"
+    },
+    {
+      "cmd": "python3 tests/plan_view.py",
+      "rc": 0,
+      "last_line": "plan reason codes, price provenance and slot energy OK"
+    },
+    {
+      "cmd": "node tests/card.mjs",
+      "rc": 0,
+      "last_line": "ALL CARD CHECKS PASSED"
+    },
+    {
+      "cmd": "node tests/card_drift.mjs a5b4956115a9a399e00bf0a157b2f22779569653",
+      "rc": 0,
+      "last_line": "card_drift: identical in all 50 states"
+    }
+  ],
+  "not_run": [
+    "tests/typing_ruler.py --mypy (mypy not installed in venv-ci; HPO_TYPING_PYTHON unset)",
+    "tests/run.sh (unscoped full suite prohibited by policy)",
+    "tests/replay.py (unscoped full replay prohibited by policy)",
+    "tests/stress.py (unscoped stress suite prohibited by policy)"
+  ],
+  "note": "Batch R + Combi Checkpoint 2 finished cleanly on top of f24cf262ab (2 new commits -> 9a1aa52140; zero budget raises, module_excess_loc 16700->16668, class_excess_loc 14041->14035; 0 unpinned added / 0 stale mutants; all 16/16 verification scripts rc=0). Pushed to refs/heads/handoff-wip/r12-cloud-brc-ckpt2.",
   "worker": "cloud-1",
-  "updated_at": "2026-12-30T15:25:32Z",
-  "note": "claimed by cloud-1"
+  "updated_at": "2026-12-30T20:31:20Z"
 }
