@@ -4160,8 +4160,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         self._legionella.check_mode_block(limits.dhw_blocked)
 
     def _solve_landed(self, result: OptimizationResult, solve_now: datetime) -> None:
-        issues.note_shortened(self.hass, self.entry.entry_id, solve_gate.gate_for(self).shortened)
         """A committed plan's bookkeeping: the repair, the filed promises (T5 #16)."""
+        issues.note_shortened(self.hass, self.entry.entry_id, solve_gate.gate_for(self).shortened)
         issues.clear_issue(self.hass, "solve_failures", self.entry.entry_id)  # a restored one too
         log_held(self, "solve_failure", False)  # a later failure spell warns again
         self._file_lead_predictions(result, solve_now)

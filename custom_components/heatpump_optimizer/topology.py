@@ -857,13 +857,14 @@ def _zone_places(
     two_zone: bool, zone_groups: Sequence[ZoneGroupSpec],
     kinds: Sequence[Collection[str]] = ((EMITTER_RADIATORS,), (EMITTER_FLOOR,)),
 ) -> tuple[list[str], list[str], list[str], list[str]]:
-    """The zones' places: the ones this house has, every one a layout draws,
+    """The zones' places: the ones this house heats, every one a layout draws,
     those behind its valve, and those a layout with a way around the valve feeds
     there. The groups by their own answer, else the upper and the lower floor by their ``kinds``: only
     floor heating goes around the valve, and where no floor has it the lower one stands for it, as the layout's name says."""
     if zone_groups:
-        places = [zone_place(group.group_id) for group in zone_groups]
-        around = [zone_place(group.group_id) for group in zone_groups if group.bypasses_valve]
+        heated = [group for group in zone_groups if group.emitter_share > 0.0]
+        places = [zone_place(group.group_id) for group in heated]
+        around = [zone_place(group.group_id) for group in heated if group.bypasses_valve]
         return places, places, [place for place in places if place not in around], around
     floors = ["upper_zone", "lower_zone"]
     around = [place for place, held in zip(floors, kinds) if EMITTER_FLOOR in held]
@@ -1276,7 +1277,7 @@ def render_text_summary(setup: dict[str, Any], undrawn: Iterable[tuple[str, str 
             + (f", {t('modelled as its own store')}" if two_tank else "")
         ]
         if not two_tank:
-            wood.append("  " + t("(modelled as heat into the heat-pump tank)"))
+            wood.append("  " + t("(modelled as wood heat into the buffer (with a valve) or slab (without one))"))
         # The valve-outlet probe's slot lives on the wood tank here (or on
         # the 4-way valve in the two-tank layout, rendered above) — there is
         # no separate wood-valve section since v4.0.0.
