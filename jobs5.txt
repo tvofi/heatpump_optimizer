@@ -1,0 +1,33 @@
+bash $HOME/res/scripts/one.sh mut1 SkylakeX sec-mut1.jsonl python3 $HOME/res/scripts/sec.py mut1 tests/features_surface.py 0 0
+bash $HOME/res/scripts/one.sh mut2 SkylakeX sec-mut2.jsonl python3 $HOME/res/scripts/sec.py mut2 tests/features_surface.py 0 0
+bash $HOME/res/scripts/one.sh mut3 SkylakeX sec-mut3.jsonl python3 $HOME/res/scripts/sec.py mut3 tests/features_surface.py 0 0
+bash $HOME/res/scripts/one.sh head SkylakeX sec-unpatched.jsonl python3 $HOME/res/scripts/sec.py head-unpatched $HOME/unpatched.py 0 0
+bash $HOME/res/scripts/one.sh head SkylakeX full-head-SkylakeX.log python3 tests/features_surface.py
+bash $HOME/res/scripts/one.sh main SkylakeX full-main-SkylakeX.log python3 tests/features_surface.py
+bash $HOME/res/scripts/one.sh head Haswell full-head-Haswell.log python3 tests/features_surface.py
+bash $HOME/res/scripts/one.sh head SkylakeX n-head-SkylakeX.jsonl python3 $HOME/res/scripts/m.py head/SkylakeX '{"houses":[[-6.0,18.6,1.35]],"draws":13,"force":["free","off"]}'
+bash $HOME/res/scripts/one.sh head SkylakeX sec-head-SkylakeX-0.jsonl python3 $HOME/res/scripts/sec.py head/SkylakeX tests/features_surface.py 0 6
+bash $HOME/res/scripts/one.sh head SkylakeX sec-head-SkylakeX-7.jsonl python3 $HOME/res/scripts/sec.py head/SkylakeX tests/features_surface.py 7 12
+bash $HOME/res/scripts/one.sh head Haswell n-head-Haswell.jsonl python3 $HOME/res/scripts/m.py head/Haswell '{"houses":[[-6.0,18.6,1.35]],"draws":13,"force":["free","off"]}'
+bash $HOME/res/scripts/one.sh head Haswell sec-head-Haswell-0.jsonl python3 $HOME/res/scripts/sec.py head/Haswell tests/features_surface.py 0 6
+bash $HOME/res/scripts/one.sh head Haswell sec-head-Haswell-7.jsonl python3 $HOME/res/scripts/sec.py head/Haswell tests/features_surface.py 7 12
+bash $HOME/res/scripts/one.sh head Sandybridge n-head-Sandybridge.jsonl python3 $HOME/res/scripts/m.py head/Sandybridge '{"houses":[[-6.0,18.6,1.35]],"draws":13,"force":["free","off"]}'
+bash $HOME/res/scripts/one.sh head Sandybridge sec-head-Sandybridge-0.jsonl python3 $HOME/res/scripts/sec.py head/Sandybridge tests/features_surface.py 0 6
+bash $HOME/res/scripts/one.sh head Sandybridge sec-head-Sandybridge-7.jsonl python3 $HOME/res/scripts/sec.py head/Sandybridge tests/features_surface.py 7 12
+bash $HOME/res/scripts/one.sh head Prescott n-head-Prescott.jsonl python3 $HOME/res/scripts/m.py head/Prescott '{"houses":[[-6.0,18.6,1.35]],"draws":13,"force":["free","off"]}'
+bash $HOME/res/scripts/one.sh head Prescott sec-head-Prescott-0.jsonl python3 $HOME/res/scripts/sec.py head/Prescott tests/features_surface.py 0 6
+bash $HOME/res/scripts/one.sh head Prescott sec-head-Prescott-7.jsonl python3 $HOME/res/scripts/sec.py head/Prescott tests/features_surface.py 7 12
+bash $HOME/res/scripts/one.sh main SkylakeX n-main-SkylakeX.jsonl python3 $HOME/res/scripts/m.py main/SkylakeX '{"houses":[[-6.0,18.6,1.35]],"draws":13,"force":["free","off"]}'
+bash $HOME/res/scripts/one.sh main SkylakeX sec-main-SkylakeX-0.jsonl python3 $HOME/res/scripts/sec.py main/SkylakeX tests/features_surface.py 0 6
+bash $HOME/res/scripts/one.sh main SkylakeX sec-main-SkylakeX-7.jsonl python3 $HOME/res/scripts/sec.py main/SkylakeX tests/features_surface.py 7 12
+bash $HOME/res/scripts/one.sh main Haswell n-main-Haswell.jsonl python3 $HOME/res/scripts/m.py main/Haswell '{"houses":[[-6.0,18.6,1.35]],"draws":13,"force":["free","off"]}'
+bash $HOME/res/scripts/one.sh main Haswell sec-main-Haswell-0.jsonl python3 $HOME/res/scripts/sec.py main/Haswell tests/features_surface.py 0 6
+bash $HOME/res/scripts/one.sh main Haswell sec-main-Haswell-7.jsonl python3 $HOME/res/scripts/sec.py main/Haswell tests/features_surface.py 7 12
+bash $HOME/res/scripts/one.sh main Sandybridge n-main-Sandybridge.jsonl python3 $HOME/res/scripts/m.py main/Sandybridge '{"houses":[[-6.0,18.6,1.35]],"draws":13,"force":["free","off"]}'
+bash $HOME/res/scripts/one.sh main Sandybridge sec-main-Sandybridge-0.jsonl python3 $HOME/res/scripts/sec.py main/Sandybridge tests/features_surface.py 0 6
+bash $HOME/res/scripts/one.sh main Sandybridge sec-main-Sandybridge-7.jsonl python3 $HOME/res/scripts/sec.py main/Sandybridge tests/features_surface.py 7 12
+bash $HOME/res/scripts/one.sh main Prescott n-main-Prescott.jsonl python3 $HOME/res/scripts/m.py main/Prescott '{"houses":[[-6.0,18.6,1.35]],"draws":13,"force":["free","off"]}'
+bash $HOME/res/scripts/one.sh main Prescott sec-main-Prescott-0.jsonl python3 $HOME/res/scripts/sec.py main/Prescott tests/features_surface.py 0 6
+bash $HOME/res/scripts/one.sh main Prescott sec-main-Prescott-7.jsonl python3 $HOME/res/scripts/sec.py main/Prescott tests/features_surface.py 7 12
+bash $HOME/res/scripts/one.sh head SkylakeX cold-head.jsonl python3 $HOME/res/scripts/m.py head/SkylakeX '{"cold":1,"houses":[[-10.0,19.5]],"draws":13,"force":["free","off"]}'
+bash $HOME/res/scripts/one.sh main SkylakeX cold-main.jsonl python3 $HOME/res/scripts/m.py main/SkylakeX '{"cold":1,"houses":[[-10.0,19.5]],"draws":13,"force":["free","off"]}'

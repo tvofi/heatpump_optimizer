@@ -1,0 +1,1 @@
+{"run": "head-unpatched", "kern": ["SkylakeX"], "draw": 0, "checks": 1, "red": [["the reported house heats at the dearest price for a floor it is above now: the reason is t", false, "{'t': '2026-01-15T14:00:00+00:00', 'channels': [{'channel': 'space', 'reason': 'idle_coasting'}]}"]], "err": "KeyError: 'drivers' after 1 checks", "plans": {"_why_far": [0.0607, 87.0477]}, "s": 4.0}

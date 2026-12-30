@@ -1,0 +1,21 @@
+diff --git a/custom_components/heatpump_optimizer/slot_drivers.py b/custom_components/heatpump_optimizer/slot_drivers.py
+index 8b34819b94..8450eb002d 100644
+--- a/custom_components/heatpump_optimizer/slot_drivers.py
++++ b/custom_components/heatpump_optimizer/slot_drivers.py
+@@ -245 +245 @@ def judge_runs(
+-        rest[run.start:run.stop] = 0.0
++        rest[run.start:run.start] = 0.0
+diff --git a/custom_components/heatpump_optimizer/slot_drivers.py b/custom_components/heatpump_optimizer/slot_drivers.py
+index 8b34819b94..46db4d5de1 100644
+--- a/custom_components/heatpump_optimizer/slot_drivers.py
++++ b/custom_components/heatpump_optimizer/slot_drivers.py
+@@ -247 +247 @@ def judge_runs(
+-        rises = sorted(((key, without.terms[key] - cost) for key, cost in kept.terms.items()), key=lambda kv: -kv[1])
++        rises = sorted(((key, cost - without.terms[key]) for key, cost in kept.terms.items()), key=lambda kv: -kv[1])
+diff --git a/custom_components/heatpump_optimizer/slot_drivers.py b/custom_components/heatpump_optimizer/slot_drivers.py
+index 8b34819b94..3b60ced091 100644
+--- a/custom_components/heatpump_optimizer/slot_drivers.py
++++ b/custom_components/heatpump_optimizer/slot_drivers.py
+@@ -251 +251 @@ def judge_runs(
+-            _missed_floor(zone, kept, without, times, dt_hours) if term == FLOOR and most > 0 else None)
++            _missed_floor(zone, kept, without, times, dt_hours) if term == FLOOR and most < 0 else None)

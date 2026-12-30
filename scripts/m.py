@@ -48,7 +48,7 @@ def check(opt, r):
     return c1, c2, now["space_reason"], f
 
 
-for out_c, room in spec["houses"]:
+for out_c, room, *cap in spec["houses"]:  # a third figure is the pump's largest electrical power
     rng = np.random.default_rng(spec.get("seed", 1))
     for d in range(spec["draws"]):
         eps = rng.uniform(-1, 1, 97)
@@ -56,9 +56,9 @@ for out_c, room in spec["houses"]:
         rm = room if d == 0 else room + 0.01 * float(eps[96])
         for how in spec.get("force", ["free"]):
             FORCE.update(how=how, seen=0); t = time.time()
-            opt, r = _why_solve(prices, out_c, rm, two_zone_enabled=True, buffer_tank_volume=500.0)
+            opt, r = _why_solve(prices, out_c, rm, two_zone_enabled=True, buffer_tank_volume=500.0, **({"max_electrical_power": cap[0]} if cap else {})) if not spec.get("cold") else _why_solve(prices, out_c, rm, _WHY_HOME, two_zone_enabled=True)
             real_price = r.prices; r.prices = [round(p, 3) for p in r.prices]  # the check's == 3.0 reads the unmoved price
             c1, c2, why, f = check(opt, r) if how == "free" else (None, None, None, None)
             p = np.asarray(r.power_schedule); on = int(np.argmax(p > 0.05)) if (p > 0.05).any() else -1
-            print(json.dumps(dict(run=label, kern=kern, house=[out_c, room], draw=d, how=how, J=float(r.objective_value), cost=float(r.predicted_cost),
-                                  p0=float(p[0]), first=on, kwh=float(p.sum() / 4), c1=c1, c2=c2, why=why, floor=f, bounds=FORCE["seen"], s=round(time.time() - t, 2))), flush=True)
+            print(json.dumps(dict(run=label, kern=kern, house=[out_c, room, *cap], draw=d, how=how, J=float(r.objective_value), cost=float(r.predicted_cost),
+                                  p0=float(p[0]), top=float(p.max()), t1=float(r.upper_temp_trajectory[1]), low=float(min(r.upper_temp_trajectory)), first=on, kwh=float(p.sum() / 4), c1=c1, c2=c2, why=why, floor=f, bounds=FORCE["seen"], s=round(time.time() - t, 2))), flush=True)
