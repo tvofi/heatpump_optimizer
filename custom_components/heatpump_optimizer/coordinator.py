@@ -3232,7 +3232,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         ctx = _ctx_of(self)
         st = ctx._current_state
         if st is not None:
-            combi, seen = ctx._thermal_params.combi_tank_active, [self.hass.states.get(ctx._config.get(key) or "") for key in LIVE_KEYS]
+            combi, seen = ctx._thermal_params.combi_tank_active, [self.hass.states.get(eid) if isinstance(eid := ctx._config.get(key), str) else None for key in LIVE_KEYS]
             st = pump_arbiter.state_for(self).live.read((dt_util.utcnow().replace(second=0, microsecond=0), dict(vars(st)), combi, seen), lambda: live_state(st, _live_reader(self), combi))
         return pump_arbiter.ArbiterInputs(
             hass=self.hass, entry=self.entry, config=ctx._config, mode=self._mode, plan=self._optimization_result, plan_stale=self._plan_is_stale(),
