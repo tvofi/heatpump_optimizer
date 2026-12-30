@@ -17934,6 +17934,21 @@ def _r12_safety_s0_pins() -> dict[str, bool]:
     stale_inp = coord.arbiter_inputs()
     hass_live.states._states["sensor.dhw"] = FakeState("unavailable")
     null_inp = coord.arbiter_inputs()
+    # One reading per minute while nothing moves (tests/cycle_lane.py's loop_calls): the same state is handed out
+    # again, but not after a sensor, the cycle's state in place, or the minute moved (a reading goes stale unseen).
+    hass_live.states._states["sensor.dhw"] = FakeState("48.5", attributes={"unit_of_measurement": "°C"}, last_updated=fresh_t)
+    dt_util.freeze(fresh_t)
+    try:
+        kept = coord.arbiter_inputs().state
+        kept_again = coord.arbiter_inputs().state
+        coord._current_state.slab_temperature = 23.0
+        kept_edited = coord.arbiter_inputs().state
+        dt_util.freeze(fresh_t + timedelta(hours=48))
+        kept_later = coord.arbiter_inputs().state
+    finally:
+        dt_util.freeze(None)
+    kept_ok = (kept.dhw_temperature == 48.5 and kept_again is kept and kept_edited.slab_temperature == 23.0
+               and kept_edited.dhw_temperature == 48.5 and kept_later.dhw_temperature == 45.0)
     # Layered store with two probes (buffer 22.0, dhw 48.5): each layer takes its own; an unavailable buffer probe leaves the cycle's 41.0.
     # A uniform store reads the top probe alone, and one probe alone reads for the hot water, as the cycle does (tank_memory.store_probes).
     hass_cb = FakeHass({
@@ -17968,7 +17983,7 @@ def _r12_safety_s0_pins() -> dict[str, bool]:
         and _cb_levels(**{C.CONF_COMBI_STORE: None}) == (48.5, 22.0)
     )
     c39_ok = (
-        live_inp.state is not None
+        kept_ok and live_inp.state is not None
         and abs(live_inp.state.dhw_temperature - 48.5) < 1e-6
         and abs(live_inp.state.buffer_tank_temperature - 41.0) < 1e-6
         and abs(live_inp.state.room_temperature - 21.4) < 1e-6

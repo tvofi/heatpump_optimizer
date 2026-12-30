@@ -235,6 +235,7 @@ from .accuracy import (
     heat_loss_refit,
     utc_elapsed_seconds,
 )
+from .arbiter_record import LIVE_KEYS, live_state
 from .comfort_learning import ComfortLearner, OverrideEvent
 from .defrost import DefrostDerate, DefrostWindow, in_frost_band
 from . import worker_pipe
@@ -244,7 +245,7 @@ from . import duty_switch, early_cutoff, fault_hold, frost_hold, pump_arbiter, p
 from . import issues, setpoint_check
 from . import quiet_windows
 from . import room_record, rooms, slab_keep, slab_seed, tank_memory
-from .tank_memory import open_loop_plan_value as _open_loop_plan_value, probe_readings, tank_levels
+from .tank_memory import open_loop_plan_value as _open_loop_plan_value, tank_levels
 from . import price_tiles
 from . import solve_gate, whatif, work
 from .pump_mode import FULL_CAPABILITY, ModeCapability
@@ -3229,11 +3230,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         ctx = _ctx_of(self)
         st = ctx._current_state
         if st is not None:
-            rdr, tp = _live_reader(self), ctx._thermal_params
-            dhw, buffer = probe_readings(tp.one_store, rdr.read(CONF_DHW_TEMP_ENTITY), rdr.read(CONF_BUFFER_TANK_TEMP_ENTITY), tp.combi_read_lower_probe)
-            room_r, out_r = rdr.read(CONF_INDOOR_TEMP_ENTITY), rdr.read(CONF_OUTDOOR_TEMP_ENTITY)
-            live: dict[str, Any] = {f: v for f, v in (("dhw_temperature", dhw.ok_value), ("buffer_tank_temperature", buffer.ok_value), ("room_temperature", room_r.value if room_r.ok else None), ("outdoor_temperature", out_r.value if out_r.ok else None)) if v is not None}
-            st = replace(st, **live) if live else st
+            tp = ctx._thermal_params
+            probes, seen = (tp.one_store, tp.combi_read_lower_probe), [self.hass.states.get(ctx._config.get(key) or "") for key in LIVE_KEYS]
+            st = pump_arbiter.state_for(self).live.read((dt_util.utcnow().replace(second=0, microsecond=0), dict(vars(st)), probes, seen), lambda: live_state(st, _live_reader(self), *probes))
         return pump_arbiter.ArbiterInputs(
             hass=self.hass, entry=self.entry, config=ctx._config, mode=self._mode, plan=self._optimization_result, plan_stale=self._plan_is_stale(),
             entry_released=self._entry_released, state=st, thermal=self._thermal_model, params=ctx._thermal_params, action=self._current_action,
