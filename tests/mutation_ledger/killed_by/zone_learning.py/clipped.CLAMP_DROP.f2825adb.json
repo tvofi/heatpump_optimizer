@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/zone_learning.py:clipped CLAMP_DROP f2825adb",
-  "killed_by": "tests/features_model.py",
-  "old": "    return float(np.clip(ratio, LOWER_FLOOR_LOSS_RATIO_MIN, LOWER_FLOOR_LOSS_RATIO_MAX))",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`return float((ratio))`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended."
-}

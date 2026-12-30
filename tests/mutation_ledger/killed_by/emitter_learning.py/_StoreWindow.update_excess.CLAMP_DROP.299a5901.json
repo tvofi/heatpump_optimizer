@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/emitter_learning.py:_StoreWindow.update_excess CLAMP_DROP 299a5901",
-  "killed_by": "tests/guard_pins.py",
-  "old": "                self.excess_max = max(self.excess_max, max(0.0, (s.tank_c if sp.direct_to_tank else s.outlet_c) - room))",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`self.excess_max = (self.excess_max)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1. Each of the 2 sites under this anchor was killed."
-}

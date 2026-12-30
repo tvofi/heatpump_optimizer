@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/slot_drivers.py:harsher_ahead CLAMP_DROP 800c03d5",
-  "killed_by": "tests/features.py",
-  "old": "    m = min(n_steps, len(heat_loss_factors))",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`m = (n_steps)`) took tests/features.py from rc=0 failed=0 to a failed check, at which the run was ended."
-}

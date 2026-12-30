@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/hybrid_source.py:replay_kwh RETURN_DEL 61794ff0",
-  "killed_by": "tests/features_model.py",
-  "old": "    return source_kwh, max(0.0, source_kwh - model._step_emitter_kwh)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
-}

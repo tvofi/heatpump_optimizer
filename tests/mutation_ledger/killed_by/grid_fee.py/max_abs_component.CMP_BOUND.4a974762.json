@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/grid_fee.py:max_abs_component CMP_BOUND 4a974762",
-  "killed_by": "tests/features_plan.py",
-  "old": "            if abs(rule.rate) > worst:",
-  "reason": "CMP_BOUND (`abs(rule.rate) >= worst`) killed by the fixed=0.25 vs rule=-0.25 tie check in tests/features_plan.py (verified in isolated copy: returned source 'rules' instead of 'fixed', rc=1)."
-}

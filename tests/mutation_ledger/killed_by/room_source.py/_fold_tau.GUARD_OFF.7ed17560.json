@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/room_source.py:_fold_tau GUARD_OFF 7ed17560",
-  "killed_by": "tests/features_inputs.py",
-  "old": "    if x0 is None or x1 is None or min(x0, x1) < TAU_MIN_EXCESS_K or x1 >= x0 or dt_h <= 0.0:",
-  "reason": "Recorded by `mutation_table.py --drain`: GUARD_OFF (`if False:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
-}

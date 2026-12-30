@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/valve_store.py:_wood_share_vec CMP_BOUND 5ab630c7",
-  "old": "    r2 = (~r1) & (hp_temp > flow_set)",
-  "reason": "Equivalent (CMP_BOUND, `hp_temp > flow_set` -> `>=`): when `wood_temp < flow_set` and `hp_temp == flow_set`, region 2 computes `denom2 = flow_set - wood_temp > 0`, `f_w = 0.0`, and `v2 = 0.0` (span >= 1e-6); region 3 computes `hp_deficiency = 0.0`, `hp_share_of_deficiency = 0.0`, and `hotter = 0.0`, giving `v3 = 0.0`. Both branches yield 0.0 identically (issue #927 continuity).",
-  "verdict": "equivalent"
-}

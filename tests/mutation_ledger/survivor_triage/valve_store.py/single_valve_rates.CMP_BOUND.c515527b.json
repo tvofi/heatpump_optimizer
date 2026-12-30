@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/valve_store.py:single_valve_rates CMP_BOUND c515527b",
-  "old": "                backed = np.where(drawn > q_store, q_store / np.where(drawn > 0.0, drawn, 1.0), 1.0)",
-  "reason": "Shortfall scaling `np.where(drawn > q_store, q_store / np.where(drawn > 0.0, drawn, 1.0), 1.0)` (previously triaged at a1ed8d08); at drawn == q_store the ratio is 1.0 and at drawn == 0.0 the outer where selects 1.0 since q_store >= 0.",
-  "verdict": "equivalent"
-}

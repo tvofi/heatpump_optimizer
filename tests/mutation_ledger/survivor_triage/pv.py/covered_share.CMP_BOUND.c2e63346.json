@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/pv.py:covered_share CMP_BOUND c2e63346",
-  "old": "    some = (draw > 0) & (covered > 0)",
-  "reason": "Equivalent, both CMP_BOUND mutants under this anchor. `draw >= 0`: at draw == 0, covered = min(0, surplus) <= 0, so `covered > 0` is already False. `covered >= 0`: at covered == 0 with draw > 0 the share is covered / draw = 0, the value the else arm gives.",
-  "verdict": "equivalent"
-}

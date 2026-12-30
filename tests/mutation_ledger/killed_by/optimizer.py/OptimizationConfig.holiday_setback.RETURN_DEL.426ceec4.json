@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/optimizer.py:OptimizationConfig.holiday_setback RETURN_DEL 426ceec4",
-  "killed_by": "tests/guard_pins.py",
-  "old": "        return self.holiday_comfort_day if start <= hour < end else self.holiday_comfort_night",
-  "reason": "Recorded by `mutation_table.py --drain`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=2."
-}

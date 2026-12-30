@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/room_source.py:_active_weighted BOOLOP 521c9d0d",
-  "killed_by": "tests/guard_pins.py",
-  "old": "        for spec in active if (st := states.get(spec.slot)) is not None and not st.unknown",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`for spec in active if (st := states.get(spec.slot)) is not None or not st.unknown`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

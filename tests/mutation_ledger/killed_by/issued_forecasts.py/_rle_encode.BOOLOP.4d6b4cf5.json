@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/issued_forecasts.py:_rle_encode BOOLOP 4d6b4cf5",
-  "killed_by": "tests/debug_collect.py",
-  "old": "        out.append(\"\" if prev is not None and cell == prev else cell)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`out.append(\"\" if prev is not None or cell == prev else cell)`) took tests/debug_collect.py from rc=0 failed=0 to rc=1 failed=6."
-}

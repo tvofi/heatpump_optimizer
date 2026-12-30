@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/comfort_learning.py:ComfortLearner.observe_quiet_period CLAMP_DROP 1bae9a45",
-  "killed_by": "tests/features_model.py",
-  "old": "        band = max(0.5, comfort_temp_day - min_temp)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`band = (0.5)`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=2."
-}

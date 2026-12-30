@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/pump_arbiter.py:_step_kw RETURN_DEL d6737e25",
-  "killed_by": "tests/block_duty.py",
-  "old": "    return None if i is None else duty_switch.heating_level_kw(result, i, rec, cfg)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/block_duty.py from rc=0 failed=0 to rc=1 failed=2."
-}

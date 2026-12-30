@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/duty_switch.py:_fallback_charge BOOLOP be96cbe6",
-  "killed_by": "tests/features_actuation.py",
-  "old": "        return step is not None and (step != rec.run_step or rec.run_open is not False)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return step is not None or (step != rec.run_step or rec.run_open is not False)`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=3."
-}

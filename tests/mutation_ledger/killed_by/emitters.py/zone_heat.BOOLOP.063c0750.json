@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/emitters.py:zone_heat BOOLOP 063c0750",
-  "killed_by": "tests/guard_pins.py",
-  "old": "        if c.slab is None and house.floors[c.zone] is not None:",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if c.slab is None or house.floors[c.zone] is not None:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

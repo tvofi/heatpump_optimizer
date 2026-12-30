@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/dhw_charges.py:hold_to_the_hour CMP_BOUND 6308b181",
-  "old": "    for hour in np.flatnonzero(short > SHORTFALL_K)[:_HELD_HOURS]:",
-  "reason": "Equivalent (CMP_BOUND, `short >= SHORTFALL_K`). Line 757 immediately executes `if plan[hour] > 0.0 or short[hour] <= SHORTFALL_K: continue`, which skips any index with `short[hour] == SHORTFALL_K`, so widening line 756's filter from `>` to `>=` never enters the loop body for any additional hour on any input.",
-  "verdict": "equivalent"
-}

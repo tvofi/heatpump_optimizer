@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/zone_learning.py:swapped BOOLOP d39345d9",
-  "killed_by": "tests/features_surface.py",
-  "old": "    outdoor = isinstance(house, Mapping) and sensor_changed(house.get(CONF_OUTDOOR_TEMP_ENTITY), now[CONF_OUTDOOR_TEMP_ENTITY])",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`outdoor = isinstance(house, Mapping) or sensor_changed(house.get(CONF_OUTDOOR_TEMP_ENTITY), now[CONF_OUTDOOR_TEMP_ENTITY])`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1. Run with only the leading batch sections of that script."
-}

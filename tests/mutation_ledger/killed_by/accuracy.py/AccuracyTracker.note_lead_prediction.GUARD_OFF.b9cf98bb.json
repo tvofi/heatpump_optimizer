@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/accuracy.py:AccuracyTracker.note_lead_prediction GUARD_OFF b9cf98bb",
-  "killed_by": "tests/features_model.py",
-  "old": "        if not np.isfinite(predicted_temp):",
-  "reason": "Measured on origin/main df1b732a1b: GUARD_OFF (`if False:`) fails the new R12-SURV-b3-accuracy check `note_lead_prediction drops non-finite predicted_temp before appending to lead_pending`."
-}

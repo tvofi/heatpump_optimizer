@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/room_source.py:fold_coefficient BOOLOP 020120a9",
-  "killed_by": "tests/features_inputs.py",
-  "old": "        if n + 1.0 >= COEFF_MIN_SAMPLES and var >= COEFF_MIN_EXCESS_SPREAD_K ** 2:",
-  "reason": "Recorded by a drive of every unpinned site of the module (#4700) with `mutation_table.py`'s own kill rule: BOOLOP (`if n + 1.0 >= COEFF_MIN_SAMPLES or var >= COEFF_MIN_EXCESS_SPREAD_K ** 2:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=3."
-}

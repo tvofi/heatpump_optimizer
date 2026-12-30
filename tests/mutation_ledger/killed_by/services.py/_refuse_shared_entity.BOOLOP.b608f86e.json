@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/services.py:_refuse_shared_entity BOOLOP b608f86e",
-  "killed_by": "tests/features_surface.py",
-  "old": "            other = next((k for k, v in stored.items() if v == entity_id and k != key), key)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`other = next((k for k, v in stored.items() if v == entity_id or k != key), key)`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
-}

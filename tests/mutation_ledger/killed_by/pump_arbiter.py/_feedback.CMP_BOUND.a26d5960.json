@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/pump_arbiter.py:_feedback CMP_BOUND a26d5960",
-  "killed_by": "tests/features_actuation.py",
-  "old": "    if base is None or level is None or power is None or aim >= top:",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if base is None or level is None or power is None or aim > top:`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=2."
-}

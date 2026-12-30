@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/room_record.py:async_refresh_report GUARD_OFF b040c678",
-  "killed_by": "tests/features.py",
-  "old": "    if (rec := _RECORDS.get(coord)) is not None and rec.loaded:",
-  "reason": "Recorded by `mutation_table.py --drain`: GUARD_OFF (`if False:`) took tests/features.py from rc=0 failed=0 to rc=1 failed=1."
-}

@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/zone_physics.py:_step_legacy_throttled GUARD_OFF 8c2caaba",
-  "old": "    if p.valve_curve_shift_k != 0.0:",
-  "reason": "Pre-guard skipping shifted_flow_set when p.valve_curve_shift_k == 0.0; shifted_flow_set begins with `if shift == 0.0: return flow`, so calling it unconditionally is an identity.",
-  "verdict": "equivalent"
-}

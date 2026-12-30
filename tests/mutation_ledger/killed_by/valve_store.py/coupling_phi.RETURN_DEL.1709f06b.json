@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/valve_store.py:coupling_phi RETURN_DEL 1709f06b",
-  "killed_by": "tests/features_model.py",
-  "old": "    return p.coupling_phi if p.coupling_phi is not None else c_w / (c_buf + c_w)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
-}

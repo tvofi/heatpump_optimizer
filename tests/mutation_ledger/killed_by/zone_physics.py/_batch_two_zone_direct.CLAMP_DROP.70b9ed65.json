@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/zone_physics.py:_batch_two_zone_direct CLAMP_DROP 70b9ed65",
-  "killed_by": "tests/guard_pins.py",
-  "old": "            max(0.0, ext_kw[i]),",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`(0.0),`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/zone_learning.py:quarter_zones RETURN_DEL f32d3f40",
-  "killed_by": "tests/guard_pins.py",
-  "old": "    return tuple(z for z in open_ if emitter_under_quarter(params, z, state, zone_kw.get(\"lower\" if z.zone_id == LOWER else z.zone_id)))",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

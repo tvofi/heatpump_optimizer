@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/valve_store.py:valve_top_equilibrium CLAMP_DROP 252e712d",
-  "killed_by": "tests/guard_pins.py",
-  "old": "        uas = [bent(c.ua, max(t - node, BENT_MIN_K), c.bend) for c, t, node in zip(circuits, top, heated(settled))]",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`uas = [bent(c.ua, (t - node), c.bend) for c, t, node in zip(circuits, top, heated(settled))]`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

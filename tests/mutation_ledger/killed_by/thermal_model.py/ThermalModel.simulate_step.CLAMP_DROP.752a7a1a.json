@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:ThermalModel.simulate_step CLAMP_DROP 752a7a1a",
-  "killed_by": "tests/guard_pins.py",
-  "old": "            return step_single_direct(self, state, house, (n_sub, dt, float(measured_heat_kw or 0.0) + max(0.0, external_heat_kw)), (outdoor_temp, u_first, float(q_solar or 0.0), solar_radiation), (hour_of_day, room_heat_kw))",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`return step_single_direct(self, state, house, (n_sub, dt, float(measured_heat_kw or 0.0) + (0.0)), (outdoor_temp, u_first, float(q_solar or 0.0), solar_radiation), (hour_of_day, room_heat_kw))`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

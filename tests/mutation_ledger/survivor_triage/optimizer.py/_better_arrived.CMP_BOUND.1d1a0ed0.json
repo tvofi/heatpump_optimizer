@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/optimizer.py:_better_arrived CMP_BOUND 1d1a0ed0",
-  "old": "        return right if ref_right < ref_left else left",
-  "reason": "Equivalent (CMP_BOUND on `return right if ref_right < ref_left else left`). Guarded immediately above on line 2290 by `if abs(ref_right - ref_left) > 1e-9:`, so `ref_right == ref_left` is mathematically unreachable here.",
-  "verdict": "equivalent"
-}

@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/zone_solver.py:_zone_fields.kept GUARD_OFF 3284cd8c",
-  "killed_by": "tests/guard_pins.py",
-  "old": "        if (value := house.get(name)) is None:",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

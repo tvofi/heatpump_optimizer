@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/external_heat.py:account_provenance CMP_BOUND a29447a8",
-  "killed_by": "tests/features_inputs.py",
-  "old": "    if not 0.0 < dt_h <= max_sample_h:",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if not 0.0 <= dt_h <= max_sample_h:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1. Each of the 2 sites under this anchor was killed."
-}

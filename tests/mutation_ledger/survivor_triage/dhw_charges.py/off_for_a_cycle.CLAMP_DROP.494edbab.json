@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/dhw_charges.py:off_for_a_cycle CLAMP_DROP 494edbab",
-  "old": "    for k in range(1, min(hold, off.size - 1) + 1):",
-  "reason": "Equivalent (CLAMP_DROP `min(hold, off.size - 1)` -> `hold`): for every `k >= off.size`, numpy slices `taken[:-k]` and `off[k:]` both have shape `(0,)`, so `taken[:-k] |= off[k:]` is a zero-length no-op.",
-  "verdict": "equivalent"
-}

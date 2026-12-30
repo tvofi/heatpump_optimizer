@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/valve_store.py:_bent_curve CMP_BOUND 263f275b",
-  "old": "                ua *= ((excess if excess > BENT_MIN_K else BENT_MIN_K) / REFERENCE_EXCESS_K) ** own_bend",
-  "reason": "Equivalent (`>= BENT_MIN_K`). At the boundary `excess == BENT_MIN_K`, both branches of the conditional expression evaluate to the identical float `BENT_MIN_K`.",
-  "verdict": "equivalent"
-}

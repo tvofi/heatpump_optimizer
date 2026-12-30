@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/const.py:finite_float GUARD_OFF 1844b063",
-  "old": "    if type(value) is float: return value if math.isfinite(value) else default  # most values; the ``Real`` test below is dear",
-  "reason": "Equivalent (GUARD_OFF, exact-float fast-path -> `if False:`): when `type(value) is float`, skipping line 1612 falls through to lines 1613-1619, where `isinstance(value, bool)` is False, `isinstance(value, (Real, str))` is True, `float(value)` returns the same `float` unchanged (including `-0.0`, `nan`, `inf`, `-inf`), and `result if math.isfinite(result) else default` returns the identical value. Measured directly against the mutated source across 114 cases (floats including `-0.0`, subnormals, extremes, `inf`, `-inf`, `nan`, subclasses, ints including `10**400`, bools, `None`, strings, bytes, `Decimal`, `Fraction`, `complex`, numpy scalars, containers, `object()`, each with 3 defaults including a sentinel): 0 diffs.",
-  "verdict": "equivalent"
-}

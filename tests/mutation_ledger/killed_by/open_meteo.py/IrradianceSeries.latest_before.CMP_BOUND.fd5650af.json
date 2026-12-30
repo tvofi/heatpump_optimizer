@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/open_meteo.py:IrradianceSeries.latest_before CMP_BOUND fd5650af",
-  "killed_by": "tests/open_meteo.py",
-  "old": "        if when - best[0] > max_age:",
-  "reason": "Measured on origin/main df1b732a1b: CMP_BOUND (`when - best[0] >= max_age`) fails tests/open_meteo.py check `latest_before accepts exact t==when, keeps first on duplicate timestamp, and accepts exact max_age` (returns None at exact max_age)."
-}

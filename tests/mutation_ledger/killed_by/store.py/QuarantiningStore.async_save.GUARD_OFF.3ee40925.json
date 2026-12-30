@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/store.py:QuarantiningStore.async_save GUARD_OFF 3ee40925",
-  "killed_by": "tests/finite_boundary.py",
-  "old": "        if asyncio.current_task() not in self._reads.tasks:",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/finite_boundary.py from rc=0 failed=0 to rc=1 failed=3."
-}

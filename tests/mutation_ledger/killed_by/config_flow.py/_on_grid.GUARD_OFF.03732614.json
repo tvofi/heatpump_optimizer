@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/config_flow.py:_on_grid GUARD_OFF 03732614",
-  "killed_by": "tests/features_inputs.py",
-  "old": "    if value == declared or low is None or grain is None or grain <= 0:",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
-}

@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/disinfection.py:_entity_ids RETURN_DEL 4d48ba12",
-  "killed_by": "tests/typing_ruler.py",
-  "old": "    return [e for e in stored if isinstance(e, str) and e] if isinstance(stored, list) else current",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
-}

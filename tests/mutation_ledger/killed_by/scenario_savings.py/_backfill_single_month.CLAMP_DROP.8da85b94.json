@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/scenario_savings.py:_backfill_single_month CLAMP_DROP 8da85b94",
-  "killed_by": "tests/features_surface.py",
-  "old": "    cutoff_utc = min(m_end_utc, cutoff_limit)",
-  "reason": "Recorded by a drive of every unpinned site of the module (#4700) with `mutation_table.py`'s own kill rule: CLAMP_DROP (`cutoff_utc = (m_end_utc)`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=4."
-}

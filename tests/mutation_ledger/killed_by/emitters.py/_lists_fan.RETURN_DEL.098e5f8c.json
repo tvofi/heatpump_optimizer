@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/emitters.py:_lists_fan RETURN_DEL 098e5f8c",
-  "killed_by": "tests/guard_pins.py",
-  "old": "    return any(one.kind == EMITTER_FAN_CONVECTORS for zone in zones for one in listed.get(zone, ()))",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

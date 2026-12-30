@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/setpoint_check.py:_dhw_maximum CMP_BOUND 5f36d234",
-  "killed_by": "tests/features_surface.py",
-  "old": "        bool(params.dhw_enabled) and top_c is not None and top_c < floor - MIXING_VALVE_WRITE_EPSILON,",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`bool(params.dhw_enabled) and top_c is not None and top_c <= floor - MIXING_VALVE_WRITE_EPSILON,`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
-}

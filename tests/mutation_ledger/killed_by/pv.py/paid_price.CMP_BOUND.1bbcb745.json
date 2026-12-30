@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/pv.py:paid_price CMP_BOUND 1bbcb745",
-  "killed_by": "tests/features_surface.py",
-  "old": "    paid = np.where(share > 0, imports - share * import_margin(imports, export_price), imports)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`paid = np.where(share >= 0, imports - share * import_margin(imports, export_price), imports)`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
-}

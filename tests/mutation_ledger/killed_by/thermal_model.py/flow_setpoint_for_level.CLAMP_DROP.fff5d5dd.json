@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:flow_setpoint_for_level CLAMP_DROP fff5d5dd",
-  "killed_by": "tests/features_model.py",
-  "old": "    low = min(floor, heat)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`low = (floor)`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
-}

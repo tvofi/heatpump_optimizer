@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/pv.py:covered_share CLAMP_DROP d7cc12b5",
-  "killed_by": "tests/features_cycle.py",
-  "old": "    covered = np.minimum(draw, np.asarray(surplus_kw, dtype=float))",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`covered = (draw)`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=2."
-}

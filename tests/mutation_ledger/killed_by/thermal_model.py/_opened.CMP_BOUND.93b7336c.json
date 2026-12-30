@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:_opened CMP_BOUND 93b7336c",
-  "killed_by": "tests/guard_pins.py",
-  "old": "    slab, upper_slab = (start.slab_temperature, None) if len(floors) < 2 else kept_slabs(",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`slab, upper_slab = (start.slab_temperature, None) if len(floors) <= 2 else kept_slabs(`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

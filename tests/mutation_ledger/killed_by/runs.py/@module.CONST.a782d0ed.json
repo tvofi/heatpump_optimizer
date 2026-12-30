@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/runs.py:<module> CONST a782d0ed",
-  "killed_by": "tests/guard_pins.py",
-  "old": "LEAST_HOT_WATER_KW = 0.15",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CONST (`LEAST_HOT_WATER_KW = 0.3`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

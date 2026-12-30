@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/process_plant.py:buffer_presence RETURN_DEL f4242d76",
-  "killed_by": "tests/structure.py",
-  "old": "    return BUFFER_STORE if p.buffer_is_store else BUFFER_PASS_THROUGH",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/structure.py from rc=0 failed=0 to rc=1 failed=1."
-}

@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/optimizer.py:_within_limits CLAMP_DROP 887bb027",
-  "killed_by": "tests/guard_pins.py",
-  "old": "            taken[i] = min(space[i], max(floor, _taken_kw(opt.model, weather, int(i), float(heat[i]), float(refused[i]), float(dhw[i]))))",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`taken[i] = (space[i])`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=2. Each of the 2 sites under this anchor was killed."
-}

@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/room_source.py:learned_payload RETURN_DEL fe4d9a98",
-  "killed_by": "tests/typing_ruler.py",
-  "old": "    return {slot: learned for slot, st in states.items() if (learned := _dump_learned(st))}",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
-}

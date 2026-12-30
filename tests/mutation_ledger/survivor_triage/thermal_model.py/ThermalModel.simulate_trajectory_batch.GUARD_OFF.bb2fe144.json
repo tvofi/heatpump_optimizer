@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:ThermalModel.simulate_trajectory_batch GUARD_OFF bb2fe144",
-  "old": "            if all((p.two_zone_enabled, throttled, p.valve_curve_shift_k != 0.0)):",
-  "reason": "Pre-guard skipping shifted_flow_set when p.valve_curve_shift_k == 0.0; shifted_flow_set itself begins with `if shift == 0.0: return flow`, so calling it unconditionally is a mathematical identity.",
-  "verdict": "equivalent"
-}

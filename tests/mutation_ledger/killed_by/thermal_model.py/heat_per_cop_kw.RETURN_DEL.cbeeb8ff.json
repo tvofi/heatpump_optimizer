@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:heat_per_cop_kw RETURN_DEL cbeeb8ff",
-  "killed_by": "tests/features_model.py",
-  "old": "    return electrical_power * (factor if cop is None else cop_law.derated_factor(cop, factor))",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
-}

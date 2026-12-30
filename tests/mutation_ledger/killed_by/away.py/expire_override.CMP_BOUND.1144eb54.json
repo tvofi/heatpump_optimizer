@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/away.py:expire_override CMP_BOUND 1144eb54",
-  "killed_by": "tests/features_actuation.py",
-  "old": "    if active and return_time is not None and now >= return_time:",
-  "reason": "Killed by R12-SURVIVORS-B1 check in tests/features_actuation.py (isolated section probe with MUT_PKG __file__ guard and comment-only null control surviving): `>` at exact return instant exited rc=1."
-}

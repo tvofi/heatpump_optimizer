@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/zone_physics.py:_step_legacy_throttled CLAMP_DROP 2f80364d",
-  "killed_by": "tests/guard_pins.py",
-  "old": "        dT_wood_cap = max(0.0, WOOD_TANK_MAX_TEMP - wood_temp) / max(dt_hours, 1e-6)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`dT_wood_cap = (0.0) / max(dt_hours, 1e-6)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1. Each of the 2 sites under this anchor was killed."
-}

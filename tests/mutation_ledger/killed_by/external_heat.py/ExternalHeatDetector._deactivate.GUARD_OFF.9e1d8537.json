@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/external_heat.py:ExternalHeatDetector._deactivate GUARD_OFF 9e1d8537",
-  "killed_by": "tests/features_inputs.py",
-  "old": "        if state.active:",
-  "reason": "GUARD_OFF (`if False:`) fails tests/features_inputs.py (FAIL:1:external heat: repeat activation keeps initial since, and deactivation stamps last_active at release)."
-}

@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/emitter_learning.py:seed_scales_from_evidence CLAMP_DROP a2aa91ab",
-  "killed_by": "tests/guard_pins.py",
-  "old": "        den = sum(max(float(first_tail[idx + j]), 1e-9) for j in range(len(z_entries)))",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`den = sum((float(first_tail[idx + j])) for j in range(len(z_entries)))`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

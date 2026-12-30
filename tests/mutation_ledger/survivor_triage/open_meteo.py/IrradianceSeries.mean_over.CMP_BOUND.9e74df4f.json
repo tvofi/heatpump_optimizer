@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/open_meteo.py:IrradianceSeries.mean_over CMP_BOUND 9e74df4f",
-  "old": "        if total_weight <= 0:",
-  "reason": "Equivalent (CMP_BOUND, `total_weight <= 0` -> `< 0`): lines 137-138 ensure `end > start`, so `requested = (end - start).total_seconds() >= 1e-6` (datetime resolution) and `0.5 * requested >= 5e-7 > 0.0`. Lines 146-149 only add positive `seconds`, so `total_weight >= 0.0`. Whenever `total_weight == 0.0`, line 157 (`0.0 < 0.5 * requested`) is True and returns None identically.",
-  "verdict": "equivalent"
-}

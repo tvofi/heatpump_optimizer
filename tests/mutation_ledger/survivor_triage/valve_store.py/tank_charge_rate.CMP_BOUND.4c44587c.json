@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/valve_store.py:tank_charge_rate CMP_BOUND 4c44587c",
-  "old": "    stop = p.pump_heat_stop_c(flow_c if limits is None or limits.need_c <= flow_c else limits.need_c) if p.dhw_combi_tank_enabled else p.pump_max_outlet_c",
-  "reason": "Equivalent (CMP_BOUND on `flow_c if limits is None or limits.need_c <= flow_c else limits.need_c`). At `limits.need_c == flow_c`, both branches evaluate to `flow_c`, so `<=` and `<` are bit-identical.",
-  "verdict": "equivalent"
-}

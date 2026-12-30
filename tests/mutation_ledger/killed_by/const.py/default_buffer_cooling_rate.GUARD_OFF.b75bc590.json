@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/const.py:default_buffer_cooling_rate GUARD_OFF b75bc590",
-  "killed_by": "tests/features_cycle.py",
-  "old": "    if area <= 0.0 or capacity <= 0.0:",
-  "reason": "GUARD_OFF (`if False:`) took tests/features_cycle.py from rc=0 to rc=1: NaN tank volume no longer fell back to DEFAULT_BUFFER_COOLING_RATE."
-}

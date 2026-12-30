@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/legionella.py:_close_disabled BOOLOP 71d01028",
-  "killed_by": "tests/features_dhw.py",
-  "old": "    if not await guard._drive_switch(False) and had_shown:",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if not await guard._drive_switch(False) or had_shown:`) took tests/features_dhw.py from rc=0 failed=0 to rc=1 failed=1."
-}

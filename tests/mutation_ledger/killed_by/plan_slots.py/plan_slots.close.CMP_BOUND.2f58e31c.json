@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/plan_slots.py:plan_slots.close CMP_BOUND 2f58e31c",
-  "killed_by": "tests/features_plan.py",
-  "old": "            if shared > 1e-9:",
-  "reason": "CMP_BOUND (`shared >= 1e-9`) killed by the dt_hours=1e-9 shared check in tests/features_plan.py (verified in isolated copy: emitted 'shared_kwh': 0.0 instead of omitting the key, rc=1)."
-}

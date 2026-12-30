@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/coordinator.py:_best_effort_cycle_step CMP_BOUND df9975aa",
-  "killed_by": "tests/features_surface.py",
-  "old": "            if len(_FENCED_CAUSES) > _FENCED_CAUSES_MAX:",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if len(_FENCED_CAUSES) >= _FENCED_CAUSES_MAX:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
-}

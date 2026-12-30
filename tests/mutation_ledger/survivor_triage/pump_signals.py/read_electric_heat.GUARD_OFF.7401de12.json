@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/pump_signals.py:read_electric_heat GUARD_OFF 7401de12",
-  "old": "    if started:",
-  "reason": "Equivalent / log-only (GUARD_OFF, `if started:` -> `if False:`): guards only a `_LOGGER.debug(...)` call; `return PumpElectricHeat(..., dhw_booster_started=started)` sits outside the branch.",
-  "verdict": "equivalent"
-}

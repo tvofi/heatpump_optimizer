@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/emitter_learning.py:_waiting_settle BOOLOP 5df892ee",
-  "killed_by": "tests/guard_pins.py",
-  "old": "    return lr._resume_h is not None and hour < lr._resume_h",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return lr._resume_h is not None or hour < lr._resume_h`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

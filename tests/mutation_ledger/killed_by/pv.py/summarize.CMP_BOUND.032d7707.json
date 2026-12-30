@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/pv.py:summarize CMP_BOUND 032d7707",
-  "killed_by": "tests/features_plan.py",
-  "old": "        \"surplus_hours\": round(float(np.sum(surplus > 1e-6) * dt_hours), 2),",
-  "reason": "CMP_BOUND (`surplus >= 1e-6`) killed by surplus=[1e-6], dt_hours=1.0 in tests/features_plan.py (verified in isolated copy: returned surplus_hours=1.0 instead of 0.0, rc=1)."
-}

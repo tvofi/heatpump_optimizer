@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/away.py:interpret_presence GUARD_OFF 9a374b0b",
-  "old": "        if value in (\"not_home\", \"away\"):",
-  "reason": "Equivalent (GUARD_OFF): inside `if domain in ('person', 'device_tracker'):`, values 'not_home' and 'away' fail `if value == 'home':` and fall straight through to line 191 `return True`.",
-  "verdict": "equivalent"
-}

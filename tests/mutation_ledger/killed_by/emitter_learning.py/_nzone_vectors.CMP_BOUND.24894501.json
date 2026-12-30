@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/emitter_learning.py:_nzone_vectors CMP_BOUND 24894501",
-  "killed_by": "tests/guard_pins.py",
-  "old": "    moves = tuple((c is None or c > 0.0) and g.group_id not in params.still_fans for g, c in zip(groups, calls))",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`moves = tuple((c is None or c >= 0.0) and g.group_id not in params.still_fans for g, c in zip(groups, calls))`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

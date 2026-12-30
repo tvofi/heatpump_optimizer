@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/valve_store.py:valve_flow_set BOOLOP 4487f4cc",
-  "killed_by": "tests/guard_pins.py",
-  "old": "    has_floor = any(c.slab is not None and not direct for c, direct in zip(house.circuits, house.direct))",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`has_floor = any(c.slab is not None or not direct for c, direct in zip(house.circuits, house.direct))`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

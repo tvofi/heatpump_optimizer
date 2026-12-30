@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:dhw_cap_per_cop_kw BOOLOP 1399b96e",
-  "killed_by": "tests/guard_pins.py",
-  "old": "    if outlet is None and not isinstance(temp, StepEnd):",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if outlet is None or not isinstance(temp, StepEnd):`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

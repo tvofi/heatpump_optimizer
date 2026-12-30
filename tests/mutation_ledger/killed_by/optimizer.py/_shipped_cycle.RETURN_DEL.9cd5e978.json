@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/optimizer.py:_shipped_cycle RETURN_DEL 9cd5e978",
-  "killed_by": "tests/guard_pins.py",
-  "old": "    return replace(plan, legionella_due=True, legionella_step=step, legionella_hour=float(hours[step] % 24.0))",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}
