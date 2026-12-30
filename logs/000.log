@@ -81,3 +81,9 @@ lane plan: 4 lane(s) for 46 script(s), bound 4
   [12:54:58] done   tests/md_tables.mjs (exit 0)
   [12:57:16] done   tests/features_actuation.py (exit 0)
   [12:57:16] record tests/finite_boundary.py 
+  [13:01:45] done   tests/finite_boundary.py (exit 0)
+  [13:01:45] record tests/validate.py 
+  [13:02:29] done   tests/validate.py (exit 0)
+  [13:02:29] record tests/config_flow_steps.py 
+  [13:03:42] done   tests/config_flow_steps.py (exit 0)
+  [13:03:42] record tests/manual_plan.py 
