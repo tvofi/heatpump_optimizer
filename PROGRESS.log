@@ -14,3 +14,4 @@
 1798630576 HB waits for done-ciproxy-g2g1-a5b49561-gate4
 1798630849 HB waits for done-ciproxy-g2g1-a5b49561-gate4
 1798631065 CKPT DONE: ciproxy-g2g1-a5b49561-gate4 VERDICT: FAIL. Non-zero rc: tests/optimality.py rc=1 (2 of 116 optimality checks failed: dhw|two|winter_moderate|winter_cold and dhw|two|winter_extreme|winter_cold, no unclaimed gap above 0.1% bar). All other 12 commands rc=0. RESULT.md published at ciproxy/ciproxy-g2g1-a5b49561-gate4 (5a69d694). Known reds features_model and harness_headers were not in this run's plan. snapshot b020a9567803
+1798631069 DONE finished
