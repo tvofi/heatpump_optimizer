@@ -15341,7 +15341,7 @@
     "branch": null,
     "commit": "e404079adf98ea003934175514dabc22ca56fb77",
     "last_step": null,
-    "next_step": "Place (coordinator, 2026-12-25): part 2 8e5be100 goes in the next tools batch, with c15-memo f407f540 if its review says merge.",
+    "next_step": "Round 13, first in its fix phase (tvofi, 2026-12-30: \"Move all of it\"). Left: carries 3, 4, 5, 6, 7, 8, 15, 16 and the 10 newer ledgered sites; proof on probe/pre-t-m4-group-proof @ 7651dde83c.",
     "note": "revision 4: catch-up finder pass | move-finding #4700 from R12-SEAM-money-settlement (issues) | set-files files [\u2019tests/mutation_survivors.json\u2019, \u2019tests/mutation_budgets.json\u2019, \u2019tests/mutation_table.py\u2019] -> [\u2019tests/mutation_survivors.json\u2019, \u2019tests/mutation_budgets.json\u2019, \u2019tests/mutation_table.py\u2019, \u2019custom_components/heatpump_optimizer/scenario_savings.py\u2019, \u2019custom_components/heatpump_optimizer/scenario_offer.py\u2019, \u2019custom_components/heatpump_optimizer/room_source.py\u2019, \u2019tests/features_surface.py\u2019, \u2019tests/features_inputs.py\u2019] 2026-12-25: fix review merge at f4eb135aaa (part 1) (verdict e504777e0a); next tools batch, the selftest-seat group first. 2026-12-25: part 2 blocked at 24e881b964 (verdict cb53801f29, a test copies a production formula); repair claimed on sonnet. Part 3 after batches D2 and E. 2026-12-25: part 2 repaired at 8e5be10004; delta review queued. 2026-12-25: fix review merge of part 2 at 8e5be100 (verdict f28c23b9); joins the next tools batch after the one now closed (d731a13c). | move-finding #3800 from R12-SEAM-test-gates-F (issues)"
    }
   },
@@ -15597,9 +15597,9 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "handoff",
+    "stage": "carries-open",
     "branch": "handoff/r12-fix-nzone-solver",
-    "commit": "8c4cc0581d0bd9021b9b268486b02cac3d4bedee",
+    "commit": "9021428bab",
     "last_step": null,
     "next_step": "designer.md first (pipelined behind R12-NZONE-PHYSICS umbrella design), then design review and fixer when after edges have merged (revision 7)",
     "note": "revision 7: Stage A (Zone groups), owner ruling 2026-12-21, Stage-B-ready for Round 13 (One zone per room) | set-files files [\u2019custom_components/heatpump_optimizer/optimizer.py\u2019, \u2019custom_components/heatpump_optimizer/rooms.py\u2019, \u2019custom_components/heatpump_optimizer/ledger.py\u2019] -> [\u2019custom_components/heatpump_optimizer/optimizer.py\u2019, \u2019custom_components/heatpump_optimizer/rooms.py\u2019, \u2019custom_components/heatpump_optimizer/ledger.py\u2019, \u2019custom_components/heatpump_optimizer/away.py\u2019, \u2019custom_components/heatpump_optimizer/whatif.py\u2019, \u2019custom_components/heatpump_optimizer/price_tiles.py\u2019] Contained in batch D (9a52198a; D\u2019s head will move with repairs). Verdict audit 25 December, batch D body source: 8c4cc058 probe/pre-nzone-solver-8c4cc058-local2: merge unless said. Coordinator 25 December: batch D is split; this group\u2019s part is in D2 (tank credit, #4871, lockstep, eval cost, the zone solver, cycle surface 5f298b3f and cb41cd00, D\u2019s solver repairs), behind D1."
@@ -23163,8 +23163,9 @@
    "files": [],
    "brief": "Preparation for round 13, owner: tvofi (order of 2026-12-25). The three designs of round 13's \"One zone per room\" (R13-PER-ROOM-SOLVER-ALLOC, R13-PER-ROOM-ACTUATION-CLIMATE, R13-PER-ROOM-FLOW-CARD; ADR-R12-032 to 036) are made in round 12 on design/r13-per-room, each part with design review. No production code; the building stays in round 13; nothing in round 12 waits for this row.\n\nOwner, 2026-12-25: \"When you do optimizations like this, be sure that the solutions is simple, general and doesn\u2019t create unnecessary complexity by special case handling, aligned with the audit generality dimension, the objective function and the architecture dimension.\" In practice: no gate, threshold or branch that exists because one test row failed; a limit comes from physics, a user setting or a measured budget; one judgement of a plan, not one per arm; the handoff lists every rule and constant it adds with its reason and what happens without it, and the architecture score before and after. Review blocks on a special case without a general reason.",
    "resume": {
-    "stage": "design",
-    "note": "Queued 2026-12-25: design-r13-per-room."
+    "stage": "done",
+    "note": "Queued 2026-12-25: design-r13-per-room.",
+    "commit": "9d5c348ffe"
    }
   },
   {
@@ -23269,9 +23270,10 @@
    ],
    "brief": "Owner group (tvofi, 25 December), production, above the cap, design first. Seam: physical model, combi store. Decision: whether a combi store is modelled as two zones, and which combi code is deleted by it. Design at design/r12-owner-combi-layered; design review on opus; the build is a round-12 group after R12-SEAM-solver-tank-credit, which ships first for the mixed node and gets no further combi rules; the small direct-draw group carry and h8 move here. Data and candidate: the designer job design-r12-owner-combi-layered. Solutions simple and general, no rule for one row.",
    "resume": {
-    "stage": "design",
+    "stage": "in-progress",
     "note": "design job queued on opus 2026-12-25; overlap admitted (R12-TEXT-product-strings, R12-TEXT-docs-setup, R12-TEXT-docs-mechanics, R12-TEXT-comments-production, R12-TEXT-verify-comments): owner group 25 December: combi store as two zones, design first | set-files files ['custom_components/heatpump_optimizer/thermal_model.py', 'custom_components/heatpump_optimizer/optimizer.py', 'custom_components/heatpump_optimizer/config_flow.py'] -> ['custom_components/heatpump_optimizer/thermal_model.py', 'custom_components/heatpump_optimizer/optimizer.py', 'custom_components/heatpump_optimizer/config_flow.py', 'custom_components/heatpump_optimizer/valve_store.py', 'custom_components/heatpump_optimizer/zone_physics.py', 'custom_components/heatpump_optimizer/dhw_charges.py', 'custom_components/heatpump_optimizer/dhw_planner.py', 'custom_components/heatpump_optimizer/coordinator.py']; hot_files [] -> ['optimizer.py', 'thermal_model.py', 'valve_store.py', 'coordinator.py'] (cite origin/plan/r12-simplify@0a305e1fa3)",
-    "branch": "handoff-wip/r12-design-r12-owner-combi-layered-comms"
+    "branch": "handoff/r12-brc-engine-fixes",
+    "next_step": "big batch: checkpoint 2, third review round with two reviewers, whole run, own merge after R12-LATE-REPAIRS"
    },
    "carry": [
     "FROM tvofi, 25 December, verbatim: \"It is key that bankaifans install remains at least as good as today, since it is the one known live installation. Under the generality rule it should also work for any combination of a common combi tank setup and other piping and heat pumps.\" So: 1. Acceptance: that setup (coil store, single_tank_valve, smart_write, one probe high up, on_off pump with a high running floor) is not worse than v11.2.0 on a layered plant that matches its CSV. Reviewer 2 (agent ad0b3d92c76b) builds that plant and harness; you use it instead of one of your own. 2. The matrix covers coil, tank-in-tank and fresh-water station, with and without wood or solar heat, floor heating, radiators, one and several circuits, valve or none, one or two probes, modulating and on/off pumps, and a pump without a diverter that charges the whole tank. 3. Existing installs move over without a new question; what cannot be known from one probe is learned, or asked once with a safe default. 4. History: one mixed node since the option was first built (1743a1392fb, 2026-11-08); it is a known limit, no regression.",
@@ -25177,11 +25179,11 @@
    "source": "user",
    "wave": 12,
    "resume": {
-    "stage": "not-started",
-    "branch": null,
+    "stage": "in-progress",
+    "branch": "handoff/r12-brc-engine-fixes",
     "commit": null,
     "last_step": null,
-    "next_step": "dispatch designer.md",
+    "next_step": "big batch: checkpoint 2, third review round with two reviewers, whole run, own merge after R12-LATE-REPAIRS",
     "pr": null,
     "note": "plan r12 revision 18; overlap admitted (R12-TEXT-product-strings, R12-TEXT-docs-setup, R12-TEXT-docs-mechanics, R12-TEXT-comments-production, R12-TEXT-verify-comments, R12-MOVE-M8-LEARNER-STATE, R12-SIMPLIFY-P11, R12-OWNER-EMITTER-P2, R12-SIMPLIFY-P04, R12-SIMPLIFY-P17, R12-ONE-ENGINE-CPU, R12-SEAM-actuation-feedback-P2, R12-OWNER-EMITTER-P3): Plan revision 21 (0a305e1fa3): row added with its edges. | set-size XL -> L"
    },
@@ -25278,10 +25280,10 @@
    ],
    "brief": "R12-ONE-ENGINE-P1 (split of R12-ONE-ENGINE, coordinator 26 December). Part 1, the list: the zone forks in zone_heat_losses, zone_loss_bases, house_heat_loss_base and envelope_thermal_mass; the display rows first (D1-141, 147 to 149, 152, 154); split_zones over the list. Plans must not move for any house: null. The four coordinator rows (stored_splits, read_groups, reanchored; D1-133, 415, 425, 426) are part 4's. Starts at the handoff of R12-SIMPLIFY-P08. Design: design/r12-one-engine 819eae91ebd7, approved (probe/design-review-r12-one-engine-819eae91-local 5de7b8d89d); section 4 holds the four parts. Acceptance, every part: the one-number rule of 25 December, per matrix row, in the independent plant; a null is equal to the bit. Rules: one rule for every supported house; no gate, threshold or branch that exists because one test row failed; no supported setup worse beyond the paired null; a row per setup of the combination matrix, or the reason it stays as today. The text and the comments the diff changes are written in the same pull request (ADR-R12-049). No stop date and no round 13: tvofi, 2026-12-25.",
    "resume": {
-    "stage": "in-review",
+    "stage": "carries-open",
     "next_step": "dispatch fixer.md",
     "note": "overlap admitted (R12-TEXT-product-strings, R12-TEXT-docs-mechanics, R12-TEXT-comments-production, R12-TEXT-verify-comments, R12-OWNER-EMITTER-P2, R12-ONE-ENGINE-CPU, R12-ONE-ENGINE): plan r12 split of R12-ONE-ENGINE into four parts (coordinator, 26 December); the shared files are part of the approved designs order",
-    "commit": "1ddb1da33f2b6f308417bd1cb553607bc7cea85b"
+    "commit": "1ddb1da33f"
    },
    "carry": [
     "Design review 5de7b8d89d, item null-coordinator-goldens: the null covers the six coordinator golden scenarios (coord_*) as well as the 50."
@@ -25415,7 +25417,7 @@
    "resume": {
     "stage": "carries-open",
     "branch": null,
-    "commit": "0e416f880c488d0d67600b2907b38a4f490a7830",
+    "commit": "627b671c1a",
     "last_step": null,
     "next_step": "dispatch fixer.md",
     "pr": 4982,
@@ -25458,9 +25460,9 @@
    "source": "user",
    "brief": "Owner order (tvofi, 26 December): built this round, a freeze exception. Solve time and evaluations of two trees on one machine, alternating at least three times, median and spread, on the replayed houses; red only beyond its own null (the same tree twice). Reuse the pair script that produced ciproxy/job-stress-pair-outside-5fb7274c (11ad1dd09e). Must be shown to catch the known case v11.1.0 against v11.2.0 on install-away. First check what exists (tests/backtest.py, tests/stress.py, tools/replay) and extend; a self-test; inert or closure classification. Sonnet with a written spec, opus review.",
    "resume": {
-    "stage": "in-progress",
+    "stage": "done",
     "branch": null,
-    "commit": "608996f64905158ec7a0f353c54609d021753480",
+    "commit": "30d0087e96",
     "last_step": null,
     "next_step": "dispatch fixer.md",
     "pr": null,
@@ -25727,9 +25729,9 @@
    "source": "user",
    "brief": "One shape in #4616, #4621 to #4629 and #4631: a self-test stays green with a refusal neutered. One shared mutant driver over the self-tests, not nine hand-made ones. May start when sonnet is free, behind production and the owner's groups.",
    "resume": {
-    "stage": "in-progress",
+    "stage": "done",
     "branch": null,
-    "commit": "76bdc70197dc919e1489dde94bd73622c3a6bcfd",
+    "commit": "76bdc70197",
     "last_step": null,
     "next_step": "dispatch fixer.md",
     "pr": null,
@@ -25818,6 +25820,45 @@
     "next_step": "after the round 12 closeout: the v12.0.0 stamp on a whole green FULL run of main, by the lead; tools/release/stamp.py --round-close 12"
    },
    "carry": []
+  },
+  {
+   "lane": "CORE",
+   "effort": "high",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": "opus",
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "source": "audit",
+   "group": "R12-LATE-REPAIRS",
+   "kind": "defect",
+   "severity": "high",
+   "size": "L",
+   "wave": 12,
+   "issues": [],
+   "fixes": [],
+   "findings": [],
+   "after": [
+    "R12-ONE-ENGINE-P3"
+   ],
+   "hot_files": [],
+   "rca": [],
+   "fixture": false,
+   "owner_gate": null,
+   "architect_note": "",
+   "files": [
+    ".github/workflows/tests.yml"
+   ],
+   "brief": "The second product merge of the round 12 closeout (M2, plan v51): the repairs of what the late reviews of the merged pull requests found (#4951, #4955, #4958, #4967, #4972, #4983, #5016), the safety faults, the standing-loss and frost-hold learning faults, the documentation branch and three higher job time limits. Joined on the first merge (#5030) as handoff/r12-m2-joined; one independent difference review of the join, the whole tests/run.sh, its own pull request as hpo-author. Parts: handoff/r12-late-repairs, handoff/r12-safety-s0, handoff-wip/r12-late-4997-5003, handoff-wip/r12-late-two-notices, handoff-wip/r12-late-m1-delta-2finds, handoff-wip/r12-late-coverage-deadline, handoff/r12-l1-partb.",
+   "resume": {
+    "stage": "in-progress",
+    "branch": "handoff-wip/r12-late-repairs",
+    "next_step": "join on e6494df9f1, difference review, whole run.sh, pull request"
+   }
   }
  ]
 }
