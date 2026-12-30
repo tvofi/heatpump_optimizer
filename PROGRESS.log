@@ -2,3 +2,4 @@
 1798663300 HB alive
 1798663421 CKPT repair 1 and 2 committed snapshot 876edddf1b23
 1798663685 CKPT repair 2 pushed, bits equal snapshot aebedde3740e
+1798663729 HB waits for done-base
