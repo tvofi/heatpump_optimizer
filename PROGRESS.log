@@ -5,3 +5,4 @@
 1798641628 HB waits for done-ciproxy-g2g1-897ad684-gate2
 1798641902 HB waits for done-ciproxy-g2g1-897ad684-gate2
 1798641960 HB alive
+1798642364 CKPT DONE: whole run VERDICT FAIL at card.mjs (rc=1, plan payload not found: plan_view.py sampled out of plan). Re-run plan_view.py then card.mjs: ALL CARD CHECKS PASSED, rc=0. Not re-recorded; no new push. snapshot 122a814cab05
