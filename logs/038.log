@@ -1,0 +1,23 @@
+ok: the command without its window exits 2
+ok: and names the one that is missing
+ok: a failed ci.yml run fills cfr_ci, and its failing job's unit cfr_tests beside a tests.yml run
+ok: the workflow, not the run's own name, is the key of time to restore
+ok: merge keying: the merge's own ci.yml suite, failed over failed plus passed
+ok: before the exclusion a cancelled merge with a red job is failed
+ok: head keying: over the heads read, with and without the diff-independent red
+ok: every entry matched: no name unmatched
+ok: and exit 0
+ok: a failed run whose jobs were not read: the unit rows are n/a, the workflow's is not
+ok: a listing cut short of the window's start: every rate it feeds is n/a
+ok: a full listing that reaches the start is not cut (control)
+ok: a window with no merge has no rate
+ok: a window with no push run has no rate
+ok: a push-run listing that was not read raises
+ok: an entry no merge delivered is named and exits 1: ["recorded"]
+ok: an entry no merge delivered is named and exits 1: ["nightly"]
+ok: a listing at the 1000-result cap is cut unless it reaches the start; a shorter one never is
+ok: a failed run's jobs are read to the last page, and the governance ones named
+ok: by name: each keying over its own number of merges
+ok: the exclusion matches the delivered name, its unit stripped
+ok: and only that job (control)
+dora_keys self-test: 22 checks, 0 failed
