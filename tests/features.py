@@ -17970,9 +17970,13 @@ _np = _topo.describe_setup(_np_cfg)
 _np_entry = next(c for c in _np["catalog"] if c["key"] == "two_tank_4way")
 R.check(
     "without the probe the entry is invalid and the requirement says why",
-    not _np_entry["valid"] and "wood-tank top probe" in _np_entry["requirement"],
+    not _np_entry["valid"] and "a wood-tank probe (top or bottom)" in _np_entry["requirement"],
     f"got valid={_np_entry['valid']} requirement={_np_entry.get('requirement')!r}",
 )
+_np_either = {probe: next(c["valid"] for c in _topo.describe_setup({**_np_cfg, probe: "sensor.wood"})["catalog"]
+                          if c["key"] == "two_tank_4way")
+              for probe in ("wood_tank_top_entity", "wood_tank_bottom_entity")}
+R.check("either probe alone, top or bottom, makes the entry valid, as the requirement says", all(_np_either.values()), f"{_np_either}")
 
 # The wood-valve box is gone (#40 item 3): no slot and no edge references
 # the place. The outlet probe's slot sits on the 4-way valve in the two-tank
