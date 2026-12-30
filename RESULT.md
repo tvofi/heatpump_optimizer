@@ -5,7 +5,7 @@ target=820242c65bb0f6e8631a0d9b985768e3d2442776
 main=5f85c2f1743fcf3e5db7ce83e10010721040c5d1
 tree=541474eda5339147295584fd79615d2a54bb2380
 
-coverage (the coverage job's measuring step): NOT RUN to its end yet: running for 12 min, last line: ran tests/cycle_lane.py exit=0 wall=210s
+coverage (the coverage job's measuring step): NOT RUN to its end yet: running for 15 min, last line: ran tests/debug_collect.py exit=0 wall=3s
 coverage-ratchet: NOT RUN
 
 tests/features_plan.py exit=1 inside coverage (the coverage job's measuring step), logs/000-features-plan.log
@@ -358,5 +358,155 @@ tests/features.py exit=1 inside coverage (the coverage job's measuring step), lo
     |   File "./tests/features.py", line 45866, in _g2_count_sim
     |     return _g2_sim_orig(self, *a, **k)
     | TypeError: ThermalModel.simulate_dhw_only() got an unexpected keyword argument 'exo_kw'
+tests/typing_ruler.py exit=1 inside coverage (the coverage job's measuring step), logs/000-typing-ruler.log
+    FAIL errors did not grow  [recorded 0, measured 3 (+3)]
+    FAIL by_code[return-value] did not grow  [recorded 0, measured 1 (+1)]
+    FAIL by_code[union-attr] did not grow  [recorded 0, measured 2 (+2)]
+    ok   type_ignores did not grow
+    FAIL by_code[return-value] did not grow  [recorded 0, measured 1 (+1)]
+    FAIL by_code[union-attr] did not grow  [recorded 0, measured 2 (+2)]
+    ok   type_ignores did not grow
+    
+    FAIL by_code[union-attr] did not grow  [recorded 0, measured 2 (+2)]
+    ok   type_ignores did not grow
+    
+    3 of 11 typing-ruler checks FAILED
+    FAIL the pinned census passed under HPO_TYPING_PYTHON  [/opt/hpo/venv-ha/bin/python exited 1; its own output is above. A non-zero exit is the census growing, or guard 2 refusing an unpinned interpreter]
+    
+    1 of 12 typing-ruler source checks FAILED
+    the last lines:
+    | 
+    | === typing ruler, source-only (no toolchain needed) ===
+    |   ok   every recorded typing count is a finite non-negative integer
+    |   ok   type_ignores did not grow
+    |   ok   the typing job's hashed lock installs the recorded pins
+    |   ok   no mypy configuration exists to suppress error codes from
+    |   ..   census recorded  [0 errors across 0 codes at d8c47a7b02be]
+    |   ok   guard 5: a failing pinned run reddens a check here
+    |   ok   guard 5: a passing pinned run does not
+    |   ok   guard 5: guard 2 refuses an unpinned interpreter rather than measuring
+    |   ok   the budget barrier refuses every non-finite or malformed count
+    |   ok   and both lanes refuse a NaN budget before comparing
+    |   ok   the lock check refuses a lock that disagrees with the budget
+    |   ok   guard 5: unset prints how to enable it and fails nothing
+    | 
+    | === typing ruler (mypy 2.4.1, homeassistant-stubs 2026.9.3, stub-free) ===
+    |   ok   every recorded typing count is a finite non-negative integer
+    |   ok   interpreter is at least Python 3.14.2
+    |   ok   mypy is pinned at 2.4.1
+    |   ok   homeassistant-stubs is pinned at 2026.9.3
+    |   ..   third-party resolution (chosen by the stubs, recorded not asserted)  [aiohttp==3.14.5, numpy==2.5.5, scipy-stubs==1.18.1.1, threadpoolctl==3.8.0, voluptuous==0.16.0]
+    |   ok   every third-party requirement is installed
+    |   ok   mypy exited 0 or 1 (clean, or errors found)
+    |   ok   production-only by construction: every error line is under custom_components/heatpump_optimizer/
+    | 
+    | ########## errors by module (reported, not ratcheted) ##########
+    |   zone_physics.py                     2
+    |   assistant.py                        1
+    |   FAIL errors did not grow  [recorded 0, measured 3 (+3)]
+    |   FAIL by_code[return-value] did not grow  [recorded 0, measured 1 (+1)]
+    |   FAIL by_code[union-attr] did not grow  [recorded 0, measured 2 (+2)]
+    |   ok   type_ignores did not grow
+    | 
+    | 3 of 11 typing-ruler checks FAILED
+    |   FAIL the pinned census passed under HPO_TYPING_PYTHON  [/opt/hpo/venv-ha/bin/python exited 1; its own output is above. A non-zero exit is the census growing, or guard 2 refusing an unpinned interpreter]
+    | 
+    | 1 of 12 typing-ruler source checks FAILED
+tests/structure.py exit=1 inside coverage (the coverage job's measuring step), logs/000-structure.log
+    FAIL recorded_at 1c4141bbcb26 is not an ancestor of origin/main;
+    the numbers cannot be traced to a tree anyone can check out.
+    Re-record with tests/structure.py --record, which stamps the
+    merge base -- a branch SHA is not on main yet (#361).
+    the last lines:
+    |   ok   class_excess_loc 14041 <= 14041
+    |   ok   const_modules_over_50 4 <= 4
+    |   ok   coordinator_attrs 101 <= 101
+    |   ok   coordinator_module_reach 9 <= 9
+    |   ok   coordinator_multiassigned_attrs 70 <= 70
+    |   ok   coordinator_private_reach 0 <= 0
+    |   ok   dead_class_constants 4 <= 4
+    |   ok   dead_methods 0 <= 0
+    |   ok   dead_nested_functions 0 <= 0
+    |   ok   dead_top_level_symbols 0 <= 0
+    |   ok   duplication_copies 0 <= 0
+    |   ok   functions_cc_over_15 23 <= 23
+    |   ok   functions_cc_over_25 5 <= 5
+    |   ok   import_cycle_modules 0 <= 0
+    |   ok   in_function_copies 0 <= 0
+    |   ok   inherited_excess_loc 747 <= 747
+    |   ok   max_cc 44 <= 44
+    |   ok   max_class_loc 5458 <= 5458
+    |   ok   max_method_loc 333 <= 333
+    |   ok   methods_over_150 8 <= 8
+    |   ok   methods_over_200 4 <= 4
+    |   ok   module_excess_loc 16700 <= 16700
+    |   ok   name_kept_members 33 <= 33
+    |   ok   seam_cut_total 306 <= 306
+    |   ok   unloaded_package_imports 0 <= 0
+    | 
+    | 1 STRUCTURE BUDGET(S) BREACHED
+    | Three responses, all of them deliberate: pay for the lines
+    | elsewhere; re-record because the tree genuinely improved; or, for
+    | a genuine new production FEATURE, RAISE the budget because the
+    | capability is worth the structure it costs. Paying is the first
+    | question; a raise is for when the honest answer is that you
+    | cannot. A raise needs the repository OWNER'S EXPLICIT CONFIRMATION
+    | before the branch is pushed -- stop and ask, do not push and
+    | explain.
+    | A budget may only be re-recorded deliberately, on a clean tree,
+    | with the reason in the COMMIT -- never to make a failure go away.
+    | --record refuses any row that moves the wrong way unless you pass
+    | --allow-regression="<reason>", and that reason belongs in the commit
+    | message: main's history keeps it and never a pull-request body.
+tests/guard_pins.py exit=1 inside coverage (the coverage job's measuring step), logs/000-guard-pins.log
+    FAIL R12-4952 thermal_model: combi-layered charge_below_kw, _top_charge_share, dhw_probe_isolated, store_as_two_tanks
+    ok   R12-4952 thermal_model: floored cop_nominal and emitter_design_delta_t
+    ok   R12-4952 thermal_model: dhw_step_target_c cycle & grid
+    ok   R12-4952 thermal_model: partload_factor scalar/0d/1d exact clamps
+    FAIL brc-over-main sysid _rollout_unvalved exact & fallback
+    ok   brc-over-main process_plant & topology combi store drawing
+    ok   brc-over-main thermal_learning _store_admitted refuses emitter sample
+    
+    the last lines:
+    |   ok   brc-v1135 nzone_flow_set direct_slab vs nzone
+    |   ok   brc-v1135 bend/bypass/substeps/still_fans
+    |   ok   brc-v1135 zone_temperatures & with_zone_temperatures upper_slab
+    |   ok   brc-v1135 house_tracks upper_slab & end_only
+    |   ok   brc-v1135 simulate_trajectory_with_dhw upper_slab
+    |   ok   qag7 setup_check format_figure precision boundaries
+    |   ok   qag7 zone_groups _read_actuation_slot guards and exact bounds
+    |   ok   qag7 wood_fuel _sane_fuel price and efficiency boundaries
+    |   ok   qag7 valve_store wood_valve_position r2/v3 boundaries
+    |   ok   qag7 heat_energy unplanned_charge guards and paths
+    |   ok   COP_CURVE_SHARE constant
+    |   ok   clamps buffer_cooling_rate and house_heat_loss_scale
+    |   ok   adopt_house, emitter_diagnostics, measured_heat_kw, observe_valve_shift
+    |   ok   _cop_reference unobserved vs observed DHW branch
+    |   ok   _watch_lift guards for DHW, disabled option, missing supply
+    |   ok   _space_interval guards missing opening and out-of-range dt
+    |   ok   _propagated_slab with no slab fields
+    |   ok   fold_flow_lift distorted and COP_CURVE_SHARE boundary
+    |   ok   _fold_aperture and track_comfort disabled guards
+    |   ok   _async_earn_basis None vs positive heat_kw
+    |   ok   _observe_cop_health handles tripped CUSUM
+    |   ok   async_learn_buffer no-op without valve
+    |   ok   _load_folds handles empty dict
+    | No heating plan 15 minutes after the start; the first optimization is still running
+    |   ok   r12-mg3 batchmath.rounded_hinge scalar & array
+    |   ok   r12-mg3 issues.async_warn_unplanned
+    |   ok   r12-mg3 solve_gate Turn/what_if_time/took/tile_status
+    |   ok   r12-mg3 price_tiles due/_shift_away_band/view
+    |   ok   r12-mg3 whatif dhw_windows/reference_cost/_live_key
+    |   ok   r12-prefull worker_pipe timeout/eof/readline/retry
+    |   ok   r12-prefull zone_physics step_single_direct slab & noslab
+    |   ok   r12-prefull config_flow legionella <= setpoint returns None
+    |   ok   brc-over-main wood_share margin=0.0 finite
+    |   ok   brc-over-main zone_groups min_flow_share guard
+    |   ok   brc-over-main comfort_terms unheated zone above target zero pull
+    |   FAIL brc-over-main sysid _rollout_unvalved exact & fallback
+    |   ok   brc-over-main process_plant & topology combi store drawing
+    |   ok   brc-over-main thermal_learning _store_admitted refuses emitter sample
+    | 
+    | 2 of 937 GUARD PIN CHECKS FAILED
 NOTE the plan names no closures, no stress, no mutation: ask another record or GitHub for these
 VERDICT: INCOMPLETE
