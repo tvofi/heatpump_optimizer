@@ -18,3 +18,4 @@
 1798631702 HB alive
 1798631735 HB waits for done-tail
 1798632016 HB waits for done-tail
+1798632100 HB both hidden crashes named; bisecting a hidden failing check
