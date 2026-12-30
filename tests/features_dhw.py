@@ -3233,4 +3233,33 @@ R.check(
     str(_nohw),
 )
 
+# R3 F3: combi store maximum below disinfection temp raises store_max notice, not max_outlet.
+def _r3f3_notice(buffer_max_c, outlet_c=None):
+    extra = {"combi_store": "layered", "mixing_valve_mode": "manual", "buffer_tank_volume": 300.0, "buffer_max_temperature": buffer_max_c}
+    if outlet_c is not None:
+        extra["heat_pump_max_outlet_temp"] = outlet_c
+    rig, guard = _r12_guard(dhw_free_disinfection_enabled=True, **extra)
+    rig.params = _dh_replace(rig.params, buffer_max_temp=buffer_max_c, pump_max_outlet_c=outlet_c)
+    guard.counted_from = _R12_T0 - timedelta(days=8)
+    rig.start(53.0)
+    rig.at(0.5, 53.0)
+    found = [i[2] for i in getattr(rig.hass, "issues", []) if i[1] == "dhw_legionella_unreachable"]
+    ph = found[-1]["translation_placeholders"] if found else {}
+    return guard.attempt_stalled, rig.notice(), ph.get("store_max"), ph.get("max_outlet")
+
+
+_r3f3_store_only = _r3f3_notice(55.0, None)
+_r3f3_outlet_lower = _r3f3_notice(55.0, 50.0)
+_r3f3_store_lower = _r3f3_notice(50.0, 55.0)
+_r3f3_null = _r3f3_notice(65.0, None)
+R.check(
+    "R3 F3: combi store max below disinfection temp raises store_max (not max_outlet); lower of the two wins; null control 65 C raises neither",
+    _r3f3_store_only == (True, _R12_KEY + "store_max", "55", None)
+    and _r3f3_outlet_lower == (True, _R12_KEY + "max_outlet", None, "50")
+    and _r3f3_store_lower == (True, _R12_KEY + "store_max", "50", None)
+    and _r3f3_null[1] not in (_R12_KEY + "store_max", _R12_KEY + "max_outlet")
+    and _r3f3_null[2] is None and _r3f3_null[3] is None,
+    f"store_only={_r3f3_store_only} outlet_lower={_r3f3_outlet_lower} store_lower={_r3f3_store_lower} null={_r3f3_null}",
+)
+
 sys.exit(R.close("FEATURE CHECKS (DHW SEAM)"))

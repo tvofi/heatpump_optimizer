@@ -136,24 +136,35 @@ class Verdict(NamedTuple):
     log: tuple[Any, ...] = ()
 
 
-def _outlet_capped(outlet_limit_c: float | None, threshold_c: float, cause: str | None) -> bool:
-    """Whether the configured max outlet prevents reaching ``threshold_c``."""
-    return outlet_limit_c is not None and outlet_limit_c < threshold_c and cause != "programme_off"
+def _limit_cause(
+    outlet_limit_c: float | None, store_max_c: float | None, threshold_c: float, cause: str | None,
+) -> tuple[str, float] | None:
+    """Which configured ceiling prevents reaching ``threshold_c``, if any (lower limit wins)."""
+    if cause == "programme_off":
+        return None
+    outlet_c = outlet_limit_c if outlet_limit_c is not None and outlet_limit_c < threshold_c else None
+    store_c = store_max_c if store_max_c is not None and store_max_c < threshold_c else None
+    if store_c is not None and (outlet_c is None or store_c < outlet_c):
+        return "store_max", store_c
+    if outlet_c is not None:
+        return "max_outlet", outlet_c
+    return None
 
 
 def judge(
     *, peak: float | None, target: float, why: str | None, cause: str | None,
     unhonoured: bool, probe: bool, pending: bool, attempt_peak: float | None,
-    margin_k: float, outlet_limit_c: float | None = None,
+    margin_k: float, outlet_limit_c: float | None = None, store_max_c: float | None = None,
 ) -> Verdict:
     """An uncredited boost: an attempt at most, never a completion.
 
     ``margin_k`` is the credit margin in force (hold margin with free
     disinfection, instant margin without). ``outlet_limit_c`` is
-    ``heat_pump_max_outlet_temp`` when set; below the credit threshold it
-    makes a completion impossible, so the attempt waits the ordinary interval.
-    ``pending`` is an attempt still inside its retry, whose peak is
-    ``attempt_peak``.
+    ``heat_pump_max_outlet_temp`` when set and ``store_max_c`` is a combi
+    store's ``buffer_max_temperature``; either below the credit threshold
+    makes a completion impossible, so the attempt waits the ordinary interval
+    and names the lower of the two limits. ``pending`` is an attempt still
+    inside its retry, whose peak is ``attempt_peak``.
     """
     threshold = target - margin_k
     short = peak is not None and peak < threshold
@@ -192,11 +203,14 @@ def judge(
         return made._replace(log=(
             "DHW anti-legionella cycle reached only %.1f °C with its "
             "disinfection switch not on; retried within a day", peak))
-    if _outlet_capped(outlet_limit_c, threshold, cause):
-        return made._replace(notice="max_outlet", stalled=True, log=(
+    capped = _limit_cause(outlet_limit_c, store_max_c, threshold, cause)
+    if capped is not None:
+        limit_notice, limit_c = capped
+        setting = "buffer_max_temperature" if limit_notice == "store_max" else "heat_pump_max_outlet_temp"
+        return made._replace(notice=limit_notice, stalled=True, log=(
             "DHW anti-legionella cycle reached only %.1f °C against a "
-            "%.0f °C target with heat_pump_max_outlet_temp set to %g °C; "
-            "the next try waits a whole interval", peak, target, outlet_limit_c))
+            "%.0f °C target with %s set to %g °C; "
+            "the next try waits a whole interval", peak, target, setting, limit_c))
     return made._replace(notice=cause, stalled=cause == "stopped", log=(
         "DHW anti-legionella cycle reached only %.1f °C against a "
         "%.0f °C target; the completion was not confirmed", peak, target))
