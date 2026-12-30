@@ -65745,7 +65745,7 @@ def _pa_boost_level(duties, kw, how=None, power_meter=False, entity_max=60, opti
     coord.hass.states.set("number.water_set", FakeState("40", attributes=attrs))
     coord._optimization_result.power_schedule = [kw if c == "s" else 0.0 for c in duties]
     coord._thermal_params = _PaNS(dhw_setpoint=48.0, dhw_tank_setpoint=48.0, dhw_max_temp=48.0, dhw_cycle_temp=None,
-                                  min_electrical_power=0.4, max_electrical_power=2.0)
+                                  min_electrical_power=0.4, max_electrical_power=2.0, combi_heat_stop_c=None, one_store=False, combi_read_lower_probe=True)
     extra = {"space_setpoint_unit": unit}
     if option is not None:
         extra["flow_heat_c"] = option
@@ -65872,7 +65872,7 @@ def _fcap_coord(kw=1.0, how=None, attrs=None, option=None, sensor=None, low_sens
     coord.hass.states.set("number.water_set", FakeState("40", attributes=attrs or {"min": 25, "max": 70}))
     coord._optimization_result.power_schedule = [kw, kw]
     coord._thermal_params = _PaNS(dhw_setpoint=48.0, dhw_tank_setpoint=48.0, dhw_max_temp=48.0, dhw_cycle_temp=None,
-                                  min_electrical_power=0.4, max_electrical_power=2.0)
+                                  min_electrical_power=0.4, max_electrical_power=2.0, combi_heat_stop_c=None, one_store=False, combi_read_lower_probe=True)
     extra = {"space_setpoint_unit": unit}
     if option is not None:
         extra[_FL_KEY] = option
@@ -65936,7 +65936,7 @@ def _fl_ceiling_coord(option):
     coord.hass.states.set("number.water_set", FakeState("40", attributes={"min": 25, "max": 60}))
     coord._optimization_result.power_schedule = [2.0, 2.0]
     coord._thermal_params = _PaNS(dhw_setpoint=48.0, dhw_tank_setpoint=48.0, dhw_max_temp=48.0, dhw_cycle_temp=None,
-                                  min_electrical_power=0.4, max_electrical_power=2.0)
+                                  min_electrical_power=0.4, max_electrical_power=2.0, combi_heat_stop_c=None, one_store=False, combi_read_lower_probe=True)
     extra = {"space_setpoint_unit": "flow", "flow_heat_c": 70}
     if option is not None:
         extra[_FL_KEY] = option
@@ -93131,7 +93131,7 @@ class _CpArb:
             timestamps=[_CP_T0], power_schedule=list(power_schedule),
             dhw_power_schedule=[0.0], optimal_setpoints=[21.0],
         )
-        self._thermal_params = _CpNS(dhw_setpoint=48.0, dhw_tank_setpoint=48.0, dhw_max_temp=48.0, min_electrical_power=1.0, max_electrical_power=5.0)
+        self._thermal_params = _CpNS(dhw_setpoint=48.0, dhw_tank_setpoint=48.0, dhw_max_temp=48.0, min_electrical_power=1.0, max_electrical_power=5.0, combi_heat_stop_c=None, one_store=False, combi_read_lower_probe=True)
         self._thermal_model = _CpNS(params=self._thermal_params, curve_flow_temp=lambda _o: 34.2)
         self.entry = _pa_entry(entry_id=f"cp{id(self)}")
 
@@ -103778,7 +103778,7 @@ def _sk_inp(kw=3.5, ret=54.0, tank=None, unit=None, action=None):
         config=config, hass=FakeHass(states),
         state=_sk_ns(outdoor_temperature=0.0, buffer_tank_temperature=40.0, floor_return_temperature=None),
         thermal=_sk_ns(params=None, curve_flow_temp=lambda _o: None),
-        params=_sk_ns(min_electrical_power=1.5, max_electrical_power=5.5),
+        params=_sk_ns(min_electrical_power=1.5, max_electrical_power=5.5, combi_heat_stop_c=None),
         plan=_sk_ns(timestamps=[_SK_T0], power_schedule=[kw]),
         action=action,
     )
