@@ -2,3 +2,4 @@
 1798644140 HB alive
 1798644144 CKPT checkout of pinned head running in background; heartbeat started snapshot e98b695aec7e
 1798644227 CKPT checked out pinned head e6494df9 (fetched by sha) snapshot 6d591a1c8172
+1798644252 HB waits for done-cov
