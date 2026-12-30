@@ -9060,6 +9060,8 @@ def main() -> int:
         R.check(name, ok)
     for name, ok in _r12_brc_engine_fix_pins().items():
         R.check(name, ok)
+    for name, ok in _brc_store_model_sysid().items():
+        R.check(name, ok)
     return R.close("GUARD PIN CHECKS")
 
 
@@ -17136,6 +17138,89 @@ def _r12_brc_engine_fix_pins() -> dict[str, bool]:
         "r12-brc-engine N1 extend_dhw_temps respects dhw_charge_below": n1_ok,
         "r12-brc-engine N2 legionella judge knows combi store maximum": n2_ok,
     }
+
+
+def _brc_store_model_sysid() -> dict[str, bool]:
+    """What the two-tank valve, the kept COP and a slab that passes nothing on are for (job brc-surv-c)."""
+    from heatpump_optimizer import thermal_model as tm, valve_store as vs, zone_groups as zg
+
+    mild = tm.WeatherSeries(outdoor_temps=np.array([-10.0]))
+
+    # A wood tank of its own beside the pump's tank, both behind the four-way valve; the pump and the fire are off.
+    two = tm.ThermalParameters(
+        two_zone_enabled=True, mixing_valve_mode="manual", lower_floor_emitter="radiators", upper_floor_emitter="radiators",
+        buffer_tank_volume=300.0, wood_tank_volume=750.0, wood_tank_configured=True)
+
+    def rest(tank: float, wood: float, cellar: float = 20.0) -> dict[str, float]:
+        """The upper floor and both tanks after one step from 21 C, the tanks standing in a cellar at ``cellar``."""
+        start = tm.ThermalState(
+            room_temperature=21.0, upper_floor_temperature=21.0, lower_floor_temperature=21.0, slab_temperature=21.0,
+            buffer_tank_temperature=tank, wood_tank_temperature=wood)
+        got = tm.ThermalModel(replace(two, tank_room_temp=cellar)).simulate_trajectory_batch(
+            start, np.zeros((1, 1)), mild, dt_hours=0.25)
+        return {key: float(got[key][0, -1]) for key in ("upper", "buffer", "wood")}
+
+    # The pump's tank stands below the rooms. What it loses to its cellar is its own: the wood tank's heat reaches the
+    # floors whole, whether that cellar is cold or as warm as the tank.
+    cold, warm = rest(20.0, 60.0, cellar=5.0), rest(20.0, 60.0)
+    # A charged pump tank heats the house beside a wood tank that has gone cold.
+    charged, spent = rest(50.0, 21.0), rest(21.0, 21.0)
+    # Neither tank gives what it does not hold, however short the step: the pump's tank is colder than the rooms, so of what the
+    # circuits ask the floors get the wood tank's part alone.
+    given = []
+    for hours in (0.25, 0.0):
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", RuntimeWarning)  # a fault divides by the step
+            got = vs.nzone_valve_delivery(
+                two, vs.zone_circuits(two), np.full((2, 1), 21.0), (np.array([20.5]), np.array([21.5])), 35.0,
+                (np.zeros(1), np.zeros(1), 0.0), hours, None)
+        given.append((float(got.stores.sum()), float(got.wood_draw[0])))
+
+    # Another COP law put on one model is the one its next plan is worked out with.
+    plain = tm.ThermalModel(tm.ThermalParameters(two_zone_enabled=False, mixing_valve_mode="none"))
+    begin = tm.ThermalState(room_temperature=20.0, slab_temperature=20.0)
+
+    def warmed() -> float:
+        return float(plain.simulate_trajectory_batch(begin, np.array([[2.0]]), mild, dt_hours=1.0)["slab"][0, -1])
+
+    before = warmed()
+    plain._batch_cop = lambda *_a: np.asarray(1.0)  # type: ignore[method-assign]
+    direct = warmed()
+
+    # Two rooms on radiators and a third whose slab passes nothing on and whose water stands: the third takes no part in the heating,
+    # so the others settle, and hold, as they do beside a third with radiators whose water stands.
+    def rooms(kind: str) -> tm.ThermalModel:
+        third = {"emitter_kind": "slab", "slab_mass_kwh_per_k": 3.0} if kind == "slab" else {}
+        groups = tuple(zg.ZoneGroupSpec(
+            name, name, ua_share=1.0, emitter_share=1.0, area_share=1.0, solar_share=1.0, thermal_mass_kwh_per_k=3.0,
+            adjacency=(("c", 0.05),) if name != "c" else (), **(third if name == "c" else {})) for name in "abc")
+        return tm.ThermalModel(tm.ThermalParameters(
+            mixing_valve_mode="manual", buffer_tank_volume=300.0, zone_groups=groups, zone_water_moves=(("c", False),)))
+
+    now = tm.ThermalState(room_temperature=20.0, slab_temperature=24.0, buffer_tank_temperature=40.0)
+    tops, holds = [], []
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", RuntimeWarning)  # a fault shows as a figure that is none
+        for kind in ("slab", "direct"):
+            model = rooms(kind)
+            top = vs.valve_top_equilibrium(model, now, 0.0, 0.0, 0.0, 0.0)
+            tops.append((None, None) if top is None else tuple(np.asarray(one) for one in zg.zone_temperatures(model.params, top)))
+            held, kw = sysid_mod._held_groups(model, 21.0, 0.0)
+            holds.append((*(float(one) for one in zg.zone_temperatures(model.params, held)[0]), held.buffer_tank_temperature, kw))
+    return {
+        "brc-surv-c: what a cold pump tank loses to its cellar is not taken from the heat the wood tank gives the floors":
+            abs(cold["upper"] - warm["upper"]) < 1e-9 and cold["wood"] < 60.0 - 0.5 and cold["buffer"] < warm["buffer"] - 0.01,
+        "brc-surv-c: a charged pump tank heats the house beside a wood tank gone cold":
+            charged["upper"] > spent["upper"] + 0.1 and charged["buffer"] < 50.0 - 0.5,
+        "brc-surv-c: a pump tank colder than the rooms gives them nothing, in a step of any length":
+            all(0.0 < kw == wood for kw, wood in given) and given[0] == given[1],
+        "brc-surv-c: a model given another COP law plans with it at once": before > direct + 0.05,
+        "brc-surv-c: a slab that passes nothing on, its water standing, leaves the other rooms' warmest steady state alone":
+            tops[0][0] is not None and bool(np.allclose(tops[0][0], tops[1][0], rtol=0.0, atol=1e-9)) and float(tops[0][1][2]) == 24.0,
+        "brc-surv-c: a house with such a slab is held at 21 C by the same tank and heat as with a shut radiator there":
+            bool(np.allclose(holds[0], holds[1], rtol=0.0, atol=1e-9)),
+    }
+
 
 if __name__ == "__main__":
     raise SystemExit(main())
