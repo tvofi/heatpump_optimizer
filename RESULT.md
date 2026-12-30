@@ -1,4 +1,4 @@
-INCOMPLETE
+DONE
 
 # audit-lost-work-b: older handoff branches against what shipped
 
@@ -9,7 +9,7 @@ Compared: main `5f85c2f174` and the running heads `handoff/r12-brc-engine-fixes`
 **For merge 2 (before v12.0.0)**
 
 1. `handoff/r12-l1-partb`: ten commits over today's main, and none of the running heads carries its own part (the round-close checks, 83 lines of actuation tests, two ledger pins, seven-language texts). The plan v48 ruling of 30 December keeps L1 in round 12. It applies to main cleanly on the paths tried.
-2. `handoff/r12-nightly-survivors-20261227`: the two mutation tests below. Test code only. Take the test hunks, not its ledger and survivors files, which no longer apply.
+2. `handoff/r12-nightly-survivors-20261227`: two mutation tests, each proven here: the mutant lives on main and dies with the test. Test code only. The other six sites need new tests. Take the test hunks, not its ledger and survivors files, which no longer apply.
 3. Optional and small: the night limit for a zone group (L-3). Its own handoff said to re-apply it once the zone solver was on main; that was not done. Two lines of effect, no failing house shown.
 
 **For round 13 as a carry:** L-4 to L-9. **Everything else shipped or was replaced.**
@@ -20,16 +20,16 @@ Tool: `tests/mutation_table.py --anchor`, null control survived in each finished
 
 | site | main today | with the branch's test |
 |---|---|---|
-| repairs `_apply_connect` CMP_BOUND ece1b506 | pending | pending |
+| repairs `_apply_connect` CMP_BOUND ece1b506 | both sites LIVE under `features_surface.py` | **KILLED**, both sites, by `features_surface.py` |
 | sysid `_declared_night_halfwidth` CLAMP_DROP 1152705b | LIVES under `guard_pins.py` | **KILLED** by `guard_pins.py` |
-| dhw_planner `_repair_dhw_floor` CMP_BOUND ac2aab74 | pending | branch has no test for it |
-| fabric_learning `fold_joint_heat_loss_and_gains` CLAMP_DROP 45ad55d7 | pending | none |
+| dhw_planner `_repair_dhw_floor` CMP_BOUND ac2aab74 | LIVES under `guard_pins.py` and `features_dhw.py` | branch has no test for it |
+| fabric_learning `fold_joint_heat_loss_and_gains` CLAMP_DROP 45ad55d7 | LIVES under `guard_pins.py`, `features_inputs.py` and `features_cycle.py` | none |
 | sysid `_slab_drift_bias_halfwidth` CLAMP_DROP c3677ae5 | LIVES under `guard_pins.py` | none |
 | sysid `_slab_drift_bias_halfwidth` CMP_BOUND c3677ae5 (2 sites) | both LIVE under `guard_pins.py` | none |
 | sysid `_slab_drift_bias_halfwidth` GUARD_OFF a6c27bbb | LIVES under `guard_pins.py` | none |
 | sysid `_slab_drift_bias_halfwidth` GUARD_OFF de90014a | LIVES under `guard_pins.py` | none |
 
-Limit: a full drive of every driver takes over half an hour a site here, so the main runs were cut to the scripts named. "LIVES" therefore means "not killed by those scripts"; that no other script kills them rests on the nightly's own report (runs 51873101764 and 52033890447). The branch's third site, 07b78c43 in open_meteo, already has its ledger row on main.
+Limit: a full drive of every driver takes over half an hour a site here (three were started and stopped unfinished after 25 to 45 minutes, with no verdict), so the main runs were cut to the scripts named. "LIVES" therefore means "not killed by those scripts"; that no other script kills them rests on the nightly's own report (runs 51873101764 and 52033890447). The branch's third site, 07b78c43 in open_meteo, already has its ledger row on main.
 
 ## Branches
 
