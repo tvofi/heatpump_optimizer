@@ -4,3 +4,5 @@
 1798648685 CKPT cause found: repair cannot make the earlier charge yield snapshot 11104506e553
 1798648905 HB alive
 1798649301 CKPT repair chosen: hold_to_the_hour runs in every solve; suites next snapshot c99a3bb285cd
+1798649514 HB waits for done-suites
+1798649514 HB alive
