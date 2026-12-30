@@ -16152,11 +16152,63 @@ def _r12_brc_engine_fix_pins() -> dict[str, bool]:
     if pa._flow_target(inp_sep, "space", now) != 55.0 or pa._flow_target(inp_sep, None, now) != 50.0:
         c33_ok = False
 
+    # 4. (29615903d9 F3a) sysid._held_groups unvalved multi-circuit heat split
+    from heatpump_optimizer import legionella as lg, sysid as sys_mod
+    import numpy as np
+    sys_mc_ok = True
+    for two_z, zmap in (
+        (False, {em.zone_ids(False)[0]: [{"kind": "radiators"}, {"kind": "floor"}]}),
+        (True, {"upper": [{"kind": "radiators"}, {"kind": "floor"}], "lower": [{"kind": "radiators"}, {"kind": "floor"}]}),
+    ):
+        ze_mc = em.read_zone_emitters(zmap)[0]
+        p_mc = tm.ThermalParameters(two_zone_enabled=two_z, mixing_valve_mode="none", zone_emitters=ze_mc, wind_sensitivity=0.0)
+        m_mc = tm.ThermalModel(p_mc)
+        h_mc, q_mc = sys_mod._held_equilibrium(m_mc, 20.0, -5.0)
+        n_mc = m_mc.simulate_step(h_mc, 0.0, -5.0, external_heat_kw=q_mc)
+        if max(abs(n_mc.room_temperature - h_mc.room_temperature), abs(n_mc.slab_temperature - h_mc.slab_temperature),
+               abs((n_mc.upper_slab_temperature or 0.0) - (h_mc.upper_slab_temperature or 0.0))) >= 1e-9:
+            sys_mc_ok = False
+
+    # 5. (29615903d9 N1) extend_dhw_temps respects dhw_charge_below in uniform combi store
+    p_n1 = tm.ThermalParameters.from_config({
+        c.CONF_DHW_ENABLED: True, c.CONF_MIXING_VALVE_MODE: "manual",
+        c.CONF_BUFFER_TANK_VOLUME: 250.0, c.CONF_DHW_TANK_VOLUME: 250.0,
+        c.CONF_COMBI_STORE: c.COMBI_STORE_UNIFORM, c.CONF_COMBI_CHARGE_BELOW: 0.7,
+        c.CONF_BUFFER_MAX_TEMP: 70.0, c.CONF_HEAT_PUMP_MAX_POWER: 5.0,
+    })
+    m_n1 = tm.ThermalModel(p_n1)
+    t_only = m_n1.simulate_dhw_only(46.0, np.array([4.0]), np.array([0.0]), np.array([0.0]), dt_hours=0.5)
+    t_full = m_n1.simulate_trajectory_with_dhw(
+        tm.ThermalState(dhw_temperature=46.0, buffer_tank_temperature=46.0),
+        np.array([0.0]), np.array([4.0]), tm.WeatherSeries(outdoor_temps=np.array([0.0])),
+        dt_hours=0.5, dhw_draw_rates=np.array([0.0]),
+    )
+    n1_ok = abs(float(t_only[-1]) - float(t_full.dhw[-1])) < 1e-9 and float(t_only[-1]) < 55.0
+
+    # 6. (29615903d9 N2) legionella judge & notice know combi store maximum
+    p_n2 = tm.ThermalParameters.from_config({
+        c.CONF_DHW_ENABLED: True, c.CONF_MIXING_VALVE_MODE: "manual",
+        c.CONF_BUFFER_TANK_VOLUME: 250.0, c.CONF_DHW_TANK_VOLUME: 250.0,
+        c.CONF_COMBI_STORE: c.COMBI_STORE_LAYERED, c.CONF_BUFFER_MAX_TEMP: 55.0,
+        c.CONF_DHW_LEGIONELLA_ENABLED: True, c.CONF_DHW_LEGIONELLA_TEMP: 60.0,
+    })
+    tr_n2 = lg.LegionellaGuard(
+        FakeHass(), "n2", lambda: p_n2, {c.CONF_DHW_TEMP_ENTITY: "sensor.dhw"},
+        action=lambda: {}, disinfect=lg.DisinfectionSwitch({}, None, lambda: None), dhw_blocked=lambda: False,
+    )
+    tr_n2._open(now, now)
+    tr_n2._note_peak(55.0, now)
+    v_n2 = tr_n2._judged(tr_n2.cycle, None, True, now)
+    n2_ok = v_n2.notice == "max_outlet" and v_n2.stalled is True and lg.LegionellaGuard._cycle_limit_c(p_n2, False) == 55.0
+
     return {
         "r12-brc-engine F1 multi-circuit valve curve 1z+2z settles at 21 C": f1_1z_ok and f1_2z_ok,
         "r12-brc-engine F2 direct-slab learned radiator curve settles at 21 C": f2_ds_ok,
         "r12-brc-engine F6 store_as_two_tanks preserves combi type unless tank_in_tank": f6_ok,
         "r12-brc-engine c33 pump_arbiter written setpoint <= min(combi_max, pump_outlet)": c33_ok,
+        "r12-brc-engine F3a sysid unvalved multi-circuit _held_groups exact": sys_mc_ok,
+        "r12-brc-engine N1 extend_dhw_temps respects dhw_charge_below": n1_ok,
+        "r12-brc-engine N2 legionella judge knows combi store maximum": n2_ok,
     }
 
 if __name__ == "__main__":
