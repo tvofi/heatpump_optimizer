@@ -1,3 +1,4 @@
 1798659014 INIT r12-brc-pins-2
 1798659023 HB alive
 1798659031 CKPT started detached mutation_table shard 2/6 at d3371c25 snapshot 11415ee7793b
+1798659038 HB waits for done-brc-pins-2
