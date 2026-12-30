@@ -3,3 +3,4 @@
 1798666473 HB waits for done-unshallow
 1798666606 CKPT contract, first review read snapshot 206349b636d2
 1798666681 CKPT code read; joining heads with main snapshot 4593791dd6de
+1798666785 CKPT joined tree: typing, structure, policy rc 0; entities running, closures queued snapshot d6e2e4e6503a
