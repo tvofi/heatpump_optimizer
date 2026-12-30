@@ -92,7 +92,7 @@ self-test hooks-setup rc=0 (167 s, logs/083.log)
 self-test agy-local-ports rc=0 (3 s, logs/084.log)
 self-test throwaway-git-helper rc=0 (0 s, logs/085.log)
 self-test merge-train rc=0 (102 s, logs/086.log)
-self-test batch-build: NOT RUN
+self-test batch-build rc=0 (12 s, logs/087.log)
 self-test carry-check-and-the: NOT RUN
 self-test pin-rule: NOT RUN
 self-test ci-prelude: NOT RUN
