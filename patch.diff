@@ -1,0 +1,1538 @@
+diff --git a/README.md b/README.md
+index 6dc03c66bf..a7268d6168 100644
+--- a/README.md
++++ b/README.md
+@@ -557,11 +557,11 @@ group it is in.
+ | Plan Savings Percentage | % | The same saving as a percentage; unknown when the thermostat's cost is near zero | |
+ | Cost Predicted | CUR | Cost of the optimized 24 h plan | |
+ | Cost Baseline | CUR | Cost of the baseline over the same 24 h | |
+-| DHW Heating Cost (next 24 h) | CUR | Estimated cost of the planned hot water | On a combi tank, the `dhw_split` attribute says this is counted by use: the tap's share of the heat the plan draws from the tank, with space heat drawn from the tank counted as space heating |
++| DHW Heating Cost (next 24 h) | CUR | Estimated cost of the planned hot water | On a combi store: the electricity of its hot-water charges, the heat they leave in the heating part included |
+ | Plan Monthly Savings | CUR | Estimated savings for the open month, with the settled and in-progress months in attributes; `saving_includes_wood` is `true` where wood is configured, because the saving then includes wood's heat and `saving_wood_cost` says whether an estimated firewood cost was subtracted (`estimated`) or missing price/sensors left it uncounted (`not_counted`) | Unavailable until at least one month row exists; while the open month states no saving the state is unknown and `waiting_for` names why |
+ | Cost Contract Comparison | CUR/kWh | How far below the month's flat-consumer average the shifting landed; the three settled totals — hourly spot, monthly-average spot, fixed price — ride in attributes | Diagnostic; disabled by default; needs a configured contract comparison |
+ | Lifetime Space Heating Cost | CUR | Accumulating cost | |
+-| DHW Cost (lifetime) | CUR | Accumulating cost | On a combi tank, the `dhw_split` attribute says this is counted by use: the tap's share of the heat the plan draws from the tank, with space heat drawn from the tank counted as space heating |
++| DHW Cost (lifetime) | CUR | Accumulating cost | On a combi store: the electricity of its hot-water charges, the heat they leave in the heating part included |
+ | Lifetime Total Heating Cost | CUR | Accumulating cost | |
+ 
+ #### The temperatures the optimizer works in
+@@ -587,7 +587,7 @@ group it is in.
+ | Learning Observed COP | — | Efficiency from measurement rather than the nameplate curve | Needs measured power |
+ | Measured Power | kW | Real electrical draw, with the commanded power alongside | Disabled by default; unavailable until a power or energy entity is configured |
+ | Lifetime Space Heating Energy | kWh | Accumulating, for the Energy dashboard | |
+-| DHW Energy (lifetime) | kWh | Accumulating, for the Energy dashboard | On a combi tank, the `dhw_split` attribute says this is counted by use: the tap's share of the heat the plan draws from the tank, with space heat drawn from the tank counted as space heating |
++| DHW Energy (lifetime) | kWh | Accumulating, for the Energy dashboard | On a combi store: the electricity of its hot-water charges, the heat they leave in the heating part included |
+ | Lifetime Total Energy | kWh | Accumulating, for the Energy dashboard | |
+ | Cost Monthly Peak Power | kW | The peak the capacity tariff is billed on, and the headroom left | Disabled by default; unavailable unless the capacity tariff is enabled |
+ | Cost Power Headroom | kW | What the house can draw right now without new cost — a number an EV charger's dynamic limit can follow | Disabled by default; unavailable until a main fuse or capacity tariff bounds the house |
+@@ -1011,6 +1011,7 @@ Each clears itself once the cause is gone.
+ - **The disinfection temperature is between the hot water set-point's steps** — the set-point entity only takes coarse steps, and the cycle never writes above the disinfection temperature you chose, so it writes the step below, too low to count. Raised before the cycle runs, in place of the notice above: no hardware is needed. Set the disinfection temperature to one of the two on-step values the notice names.
+ - **The disinfection cycle cannot be verified** — no tank temperature sensor confirms the cycle. Assign the *Hot water tank temperature sensor* to a real probe.
+ - **Disinfection goes above your hot water charge limit** — the disinfection temperature is above the charge limit. That is allowed; the notice says so, so the one hot day per interval is no surprise.
++- **Tell us how your combi store behaves** — raised once after an upgrade, for a combi tank set up before this question existed. Combi stores are planned as two parts, hot water on top and heating water below, and yours is planned so until you say whether its top is clearly warmer than its bottom. The answer reloads the integration and clears the notice; *Combi store* under Heating system and heat storage changes it later.
+ - **The price feed and Home Assistant name different currencies** — costs are published in the feed's currency. Set Home Assistant's currency to match, or choose a price sensor in it.
+ - **An emitter kind is not known** — the settings name a kind of emitter this version does not have, and it counts as radiators. Pick the right kind on *Building type and emitters* and save, or update the integration.
+ - **The house does not lose heat as the building answers say** — the learned heat loss disagrees with the area, era, foundation and structure entered under *Building type and emitters*; check those answers on *Set-up check*.
+diff --git a/custom_components/heatpump_optimizer/assistant_flow.py b/custom_components/heatpump_optimizer/assistant_flow.py
+index 7c7baad022..1f3f99bbf3 100644
+--- a/custom_components/heatpump_optimizer/assistant_flow.py
++++ b/custom_components/heatpump_optimizer/assistant_flow.py
+@@ -177,6 +177,8 @@ class FlowContext(NamedTuple):
+     same_setting: Callable[[Any, Any], bool]
+     dynamic_marker: Any
+     multiline_text: Callable[[], Any]
++    #: The figures a page's refusal text names, from (hass, submit, stored).
++    refusal_figures: Callable[[Any, Mapping[str, Any], Mapping[str, Any]], dict[str, str]]
+ 
+ 
+ class _StagedProposal(NamedTuple):
+@@ -610,6 +612,7 @@ class OptionsAssistantMixin(_OptionsFlowBase):
+             data_schema=schema,
+             errors=errors or {},
+             description_placeholders={
++                **ctx.refusal_figures(self.hass, submitted or {}, stored),
+                 "stage_banner": banner,
+                 "summary": _format_review_summary(valid_items, refused, stored, catalog),
+             },
+diff --git a/custom_components/heatpump_optimizer/config_flow.py b/custom_components/heatpump_optimizer/config_flow.py
+index 46409fd36a..505174800c 100644
+--- a/custom_components/heatpump_optimizer/config_flow.py
++++ b/custom_components/heatpump_optimizer/config_flow.py
+@@ -78,7 +78,7 @@ from .const import (
+     CONF_RADIATOR_POWER_FRACTION, CONF_UPPER_FLOOR_AREA_RATIO, CONF_BUFFER_TANK_VOLUME, CONF_TANK_ROOM_TEMP,
+     CONF_BUFFER_ROOM_TEMP_ENTITY, COMBI_TANK_CUSTOM, COMBI_TANK_PRESETS, CONF_COMBI_DHW_EFFECTIVENESS,
+     COMBI_CHARGE_BELOW_UNIFORM, COMBI_STORE_MODES, COMBI_STORE_SEPARATE,
+-    COMBI_STORE_UNASKED, COMBI_STORE_UNIFORM, CONF_COMBI_CHARGE_BELOW,
++    COMBI_STORE_UNASKED, COMBI_STORE_UNIFORM, COMBI_STORE_VALUES, CONF_COMBI_CHARGE_BELOW,
+     CONF_COMBI_POTABLE_VOLUME_L, CONF_COMBI_STORE, CONF_DHW_COMBI_LEGIONELLA_FORCE,
+     CONF_DHW_COMBI_TANK_TYPE, DEFAULT_COMBI_DHW_EFFECTIVENESS, DEFAULT_COMBI_POTABLE_VOLUME_L,
+     DEFAULT_DHW_COMBI_LEGIONELLA_FORCE, DEFAULT_DHW_COMBI_TANK_TYPE,
+@@ -387,6 +387,7 @@ from .entry_config import placed
+ from . import cop_law, quiet_windows, silent_mode
+ from .flow_meter import cop_entity_needs_power, house_meter_page, house_meter_refusal, house_probe_suggestions, needs_probes
+ from .thermal_model import (
++    store_short_of_tap,
+     TWO_ZONE_FIELDS,
+     ThermalParameters,
+     dhw_enabled_from_config,
+@@ -599,6 +600,49 @@ def _combi_store_finish(cleaned: dict[str, Any]) -> dict[str, Any]:
+     return cleaned
+ 
+ 
++def _combi_store_saved(submit: Mapping[str, Any], current: Mapping[str, Any]) -> dict[str, Any]:
++    """What this save would leave stored, a newly chosen type's two preset numbers included."""
++    return {**current, **(_combi_preset_fill(dict(submit), current) if CONF_DHW_COMBI_TANK_TYPE in submit else submit)}
++
++
++def _combi_store_needs(params: ThermalParameters) -> float:
++    """°C a combi store has to reach for the hot-water settings: the set-point, or more where the tap minimum takes it."""
++    return max(params.dhw_setpoint, params.dhw_store.store_temp_for_tap(params.dhw_min_temp))
++
++
++def _combi_store_fault(submit: Mapping[str, Any], current: Mapping[str, Any]) -> str | None:
++    """The one rule on a combi store, for every page that can break it: the reason to refuse this save, else ``None``.
++
++    Judged by the model's own predicate over what would be stored, and only for what the save makes worse: a house
++    that already stands so, an upgraded one above all, can still save the rest of the page.
++    """
++    merged = _combi_store_saved(submit, current)
++    before, after = ThermalParameters.from_config(current), ThermalParameters.from_config(merged)
++    if not after.one_store:
++        answer = merged.get(CONF_COMBI_STORE)
++        broken = answer in COMBI_STORE_VALUES and (before.one_store or answer != current.get(CONF_COMBI_STORE))
++        return "combi_needs_store" if broken else None
++    short = [max(0.0, _combi_store_needs(p) - p.buffer_max_temp) if p.one_store else 0.0 for p in (before, after)]
++    return "combi_store_max_below_dhw" if short[1] > short[0] else None
++
++
++def _combi_store_placeholders(hass: Any, submit: Mapping[str, Any], current: Mapping[str, Any]) -> dict[str, str]:
++    """The figures ``combi_store_max_below_dhw`` names, and the note on a store held too cool for the tap."""
++    params = ThermalParameters.from_config(_combi_store_saved(submit, current))
++    figures = {"store_needed": f"{math.ceil(_combi_store_needs(params) - 1e-6)}", "store_max": f"{params.buffer_max_temp:g}"}
++    held, note = params.dhw_tank_setpoint, ""
++    if params.one_store and store_short_of_tap(params, held):
++        lang = (hass.config.language or "en").split("-")[0]
++        note = COMBI_STORE_NOTE.get(lang, COMBI_STORE_NOTE["en"]).format(
++            held=f"{held:g}", minimum=f"{params.dhw_min_temp:g}", tap=f"{params.dhw_store.tap_temp_for_store(held):.0f}",
++            needed=math.ceil(params.dhw_store.store_temp_for_tap(params.dhw_min_temp) - 1e-6))
++    return {**figures, "combi_note": note}
++
++
++#: The pages holding a setting ``_combi_store_fault`` or its note reads.
++_COMBI_STORE_PAGES: Final = frozenset({"building", "hot_water", "hot_water_tank", "thermal_model"})
++
++
+ def _merge_options(entry_options: Mapping[str, Any], user_input: Mapping[str, Any]) -> dict[str, Any]:
+     """Merge a page save onto ``entry_options``, removing combi keys when switched back to separate."""
+     options = {**entry_options, **user_input}
+@@ -714,6 +758,17 @@ PRESET_WARNING: Final = {
+     "da": "Udledning fra bygningstypen er slået til, så når siden Bygningstype og varmeafgivere gemmes, genberegnes husets termiske masse, varmetab, pladens termiske masse og pladens varmeoverførsel nedenfor (og værdierne for to zoner) ud fra spørgeskemaet og overskriver det, der står her. Ændrer du et af disse felter til en anden værdi, slås udledningen fra, så din værdi bevares; blot at gemme denne side igen gør det ikke.",
+ }
+ 
++#: The note on the pages that can cause it: a combi store held cooler than its hot-water minimum takes, whichever
++#: limit holds it. A placeholder for the reason ``PRESET_WARNING`` is one.
++COMBI_STORE_NOTE: Final = {
++    "en": "The combi store is held at {held} °C at most, by Maximum buffer tank temperature or by Heat pump maximum outlet temperature. That gives about {tap} °C at the tap; Hot water temperature you need, {minimum} °C, takes {needed} °C in the tank. Raise the limit that holds it, if your equipment allows, or lower the hot water temperature.",
++    "sv": "Kombitanken hålls vid högst {held} °C, av Högsta temperatur i ackumulatortanken eller av Värmepumpens maximala framledningstemperatur. Det ger ungefär {tap} °C i kranen; Varmvattentemperatur du behöver, {minimum} °C, kräver {needed} °C i tanken. Höj gränsen som håller den, om din utrustning tillåter det, eller sänk varmvattentemperaturen.",
++    "nb": "Kombitanken holdes på høyst {held} °C, av Maksimal temperatur i buffertanken eller av Varmepumpens maksimale turtemperatur. Det gir omtrent {tap} °C i kranen; Varmtvannstemperatur du trenger, {minimum} °C, krever {needed} °C i tanken. Hev grensen som holder den, hvis utstyret ditt tillater det, eller senk varmtvannstemperaturen.",
++    "da": "Kombitanken holdes på højst {held} °C, af Maksimal temperatur i buffertanken eller af Varmepumpens maksimale fremløbstemperatur. Det giver omkring {tap} °C i hanen; Temperatur på varmt vand, du har brug for, {minimum} °C, kræver {needed} °C i tanken. Hæv den grænse, der holder den, hvis dit udstyr tillader det, eller sænk temperaturen på det varme vand.",
++    "de": "Der Kombispeicher wird auf höchstens {held} °C gehalten, begrenzt durch „Maximale Pufferspeichertemperatur“ oder „Maximale Vorlauftemperatur der Wärmepumpe“. Das ergibt etwa {tap} °C am Hahn; „Benötigte Warmwassertemperatur“, {minimum} °C, erfordert {needed} °C im Speicher. Erhöhe die Grenze, die ihn hält, wenn deine Anlage das zulässt, oder senke die Warmwassertemperatur.",
++    "fi": "Yhdistelmävaraaja pidetään enintään {held} °C:ssa; rajana on Puskurivaraajan enimmäislämpötila tai Lämpöpumpun suurin menoveden lämpötila. Se antaa hanaan noin {tap} °C; Tarvitsemasi lämpimän veden lämpötila, {minimum} °C, vaatii varaajaan {needed} °C. Nosta rajaa, joka sitä pitää, jos laitteistosi sallii, tai laske lämpimän veden lämpötilaa.",
++}
++
+ # Everything ``presets.derive`` writes into the entry, in the order the
+ # expert page shows them. The last six only exist in two-zone mode.
+ # ``tests/entities.py`` checks this against ``derive`` itself, so a new
+@@ -2490,6 +2545,8 @@ def _prefill_errors(saved: dict[str, Any], current: dict[str, Any]) -> dict[str,
+         saved, current
+     ):
+         errors["base"] = "dhw_min_too_close"
++    if "base" not in errors and (fault := _combi_store_fault(saved, current)):
++        errors["base"] = fault
+     # Either half of the band moves the derate's limit, and the form shows
+     # neither the floor nor the derate, so each refusal lands on ``base``.
+     if {CONF_HEAT_PUMP_MIN_POWER, CONF_HEAT_PUMP_MAX_POWER} & saved.keys():
+@@ -3547,7 +3604,8 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
+         than with the stored values the user was changing.
+         """
+         errors: dict[str, str] = {}
+-        current = self._current
++        current = stored = self._current
++        saved: dict[str, Any] = {}
+         if user_input is not None:
+             flat = _store_emptied(_flatten_section_input(user_input), step_id, current, self._rendered.get(step_id, current))
+             errors, saved = await _SAVES[step_id](self, step_id, flat, current)
+@@ -3555,6 +3613,8 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
+                 return await self._save_or_menu(saved, step_id)
+             current = {**current, **saved}
+         self._rendered = {**self._rendered, step_id: current}
++        if step_id in _COMBI_STORE_PAGES:
++            placeholders = {**(placeholders or {}), **_combi_store_placeholders(self.hass, saved, stored)}
+         if step_id in settings_index.LEARNED_PAGES:
+             placeholders = {**(placeholders or {}), "learned_note": settings_index.learned_note(self.hass, self._entry, step_id, two_zone=two_zone_from_config(current))}
+         return self.async_show_form(
+@@ -3713,6 +3773,9 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
+         errors.update(_dhw_day_field_errors(submit))
+         if not errors and _dhw_min_too_close(submit, current):
+             errors[CONF_DHW_MIN_TEMP] = "dhw_min_too_close"
++        if not errors and (fault := _combi_store_fault(submit, current)):
++            params = ThermalParameters.from_config({**current, **submit})
++            errors[CONF_DHW_MIN_TEMP if _combi_store_needs(params) > params.dhw_setpoint else CONF_DHW_SETPOINT] = fault
+         return errors or _off_window_errors(submit, current)
+ 
+     # Tank size, inlet water, advanced DHW learning and the pump's switch.
+@@ -3730,6 +3793,8 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
+             CONF_DHW_DISINFECTION_SWITCH_ENTITY
+         ):
+             errors[CONF_DHW_DISINFECTION_MODE] = "disinfection_control_needs_entity"
++        if fault := _combi_store_fault(submit, current):
++            errors[CONF_DHW_TANK_VOLUME if fault == "combi_needs_store" else CONF_DHW_INLET_TEMP] = fault
+         return errors
+ 
+     async_step_hot_water_pumps = _registry_step("hot_water_pumps")
+@@ -3758,8 +3823,8 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
+             # the priced flow; the model refuses the curve lift there too, so
+             # saving it would be a switch that does nothing.
+             errors[CONF_FLOW_CURVE_COP_ENABLED] = "flow_curve_needs_direct_plant"
+-        if params.one_store and params.buffer_max_temp < max(params.dhw_setpoint, params.dhw_store.store_temp_for_tap(params.dhw_min_temp)):
+-            errors[CONF_BUFFER_MAX_TEMP] = "combi_store_max_below_dhw"
++        if fault := _combi_store_fault(submit, current):
++            errors[CONF_COMBI_STORE if fault == "combi_needs_store" else CONF_BUFFER_MAX_TEMP] = fault
+         if refused := hy.refusal(merged):
+             errors[CONF_HYBRID_SOURCE_ENABLED] = refused  # D7 (#4001)
+         errors.update(rs.refusal(merged))
+@@ -3984,7 +4049,8 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
+         }
+         errors = _prefill_errors(saved, current)
+         if errors:
+-            return self._prefill_form(_prefill_schema(keys, saved, current), notes, errors)
++            figures = _combi_store_placeholders(self.hass, saved, current)
++            return self._prefill_form(_prefill_schema(keys, saved, current), {**notes, **figures}, errors)
+         if self._prefill_offer is not None:
+             # Carried from the first submit, and written with the rest of what
+             # the page keeps: an off switch left off is an unchanged default
+@@ -4051,5 +4117,5 @@ def assistant_runtime() -> assistant_flow.FlowContext:
+         page_schema=_page_schema, prefill_fields=_prefill_fields, options_schema=_options_schema,
+         saves=_SAVES, optional_entity_keys=_FLOW_OPTIONAL_ENTITY_KEYS, in_force=_in_force,
+         flatten_input=_flatten_section_input, same_setting=same_setting,
+-        dynamic_marker=_DYNAMIC, multiline_text=_multiline_text,
++        dynamic_marker=_DYNAMIC, multiline_text=_multiline_text, refusal_figures=_combi_store_placeholders,
+     )
+diff --git a/custom_components/heatpump_optimizer/strings.json b/custom_components/heatpump_optimizer/strings.json
+index 33eaca170b..ca55c9af48 100644
+--- a/custom_components/heatpump_optimizer/strings.json
++++ b/custom_components/heatpump_optimizer/strings.json
+@@ -215,7 +215,7 @@
+           "dhw_windows": "Times hot water must be available, e.g. 06:00-08:30, 17:00-22:00. Different days can get different times with a day selector: \"weekdays 06:00-08:30, weekend 08:00-09:30\", or specific days: \"Mo 05:30-07:00, Tu-Fr 06:00-08:00, Sa,Su 08:00-09:30\". Without a selector the times apply every day.",
+           "dhw_min_temperature": "The temperature the plan aims to reach in the tank during the periods above. Around 45 °C is enough for a normal shower.",
+           "dhw_idle_min_temperature": "How cold the tank is allowed to get outside those periods. Lower saves more. The default is roughly room temperature, meaning no energy is spent at all.",
+-          "dhw_setpoint": "An upper limit on charging, not a target. Before each hot water period the tank is brought to the temperature the expected hot water use needs, between Hot water temperature you need and this limit; it is filled higher than that only when storing extra cheap heat pays off. The anti-legionella cycle is the exception and can take the tank above this limit. In a combi tank the limit also gives way where the heating, or the Hot water temperature you need, takes a hotter tank.",
++          "dhw_setpoint": "An upper limit on charging, not a target. Before each hot water period the tank is brought to the temperature the expected hot water use needs, between Hot water temperature you need and this limit; it is filled higher than that only when storing extra cheap heat pays off. The anti-legionella cycle is the exception and can take the tank above this limit. On a combi store this is the limit of the hot-water part, and it gives way where Hot water temperature you need takes a hotter tank; the heating part may be charged to Maximum buffer tank temperature.",
+           "dhw_tank_volume": "Litres. A larger tank stores more cheap electricity and can skip more expensive hours.",
+           "dhw_daily_consumption": "Roughly how many litres of hot water your household uses per day. Used to work out how much to store before each period.",
+           "dhw_cooling_rate": "How fast the tank cools when nobody uses hot water, measured at 45 °C in a 20 °C room. This is only a starting point: the integration measures your tank's actual cooling and refines it automatically. A tank that holds heat well can be charged further ahead of time, so more of the heating lands in cheap hours. Changing it restarts the learning from the new value.",
+@@ -1092,7 +1092,7 @@
+       },
+       "hot_water": {
+         "title": "Hot water",
+-        "description": "Tell the optimizer when you actually need hot water. It then aims to have a usable tank temperature ready during those periods and heats the water in the cheapest hours beforehand. Outside those periods the tank may cool, so nothing is spent keeping water hot that nobody uses.",
++        "description": "Tell the optimizer when you actually need hot water. It then aims to have a usable tank temperature ready during those periods and heats the water in the cheapest hours beforehand. Outside those periods the tank may cool, so nothing is spent keeping water hot that nobody uses.\n\n{combi_note}",
+         "data": {
+           "after_save": "After saving"
+         },
+@@ -1147,7 +1147,7 @@
+             "data_description": {
+               "dhw_idle_min_temperature": "How cold the tank is allowed to get outside those periods. Lower saves more. The default is roughly room temperature, meaning no energy is spent at all.",
+               "dhw_min_temperature": "The temperature the plan aims to reach in the tank during the periods above. Around 45 °C is enough for a normal shower.",
+-              "dhw_setpoint": "An upper limit on charging, not a target. Before each hot water period the tank is brought to the temperature the expected hot water use needs, between Hot water temperature you need and this limit; it is filled higher than that only when storing extra cheap heat pays off. The anti-legionella cycle is the exception and can take the tank above this limit. In a combi tank the limit also gives way where the heating, or the Hot water temperature you need, takes a hotter tank.",
++              "dhw_setpoint": "An upper limit on charging, not a target. Before each hot water period the tank is brought to the temperature the expected hot water use needs, between Hot water temperature you need and this limit; it is filled higher than that only when storing extra cheap heat pays off. The anti-legionella cycle is the exception and can take the tank above this limit. On a combi store this is the limit of the hot-water part, and it gives way where Hot water temperature you need takes a hotter tank; the heating part may be charged to Maximum buffer tank temperature.",
+               "dhw_setpoint_entity": "Optional. The number, helper, climate or water_heater entity that is the pump's own hot-water set-point. When it sits below the disinfection temperature or the hot-water minimum you configured here, a repair card offers to raise it to that figure."
+             }
+           },
+@@ -1168,7 +1168,7 @@
+       },
+       "building": {
+         "title": "Heating system and heat storage",
+-        "description": "Everything between the heat sources and the emitters: the mixing valve, the buffer tank as a store, and the wood furnace tank with its probes. Leave the valve at \"No mixing valve\" if you do not have one — the model is already correct for that case. The valve settings work with the single-zone and the two-zone model; only writing a Flow temperature to the valve control entity needs the two-zone model.",
++        "description": "Everything between the heat sources and the emitters: the mixing valve, the buffer tank as a store, and the wood furnace tank with its probes. Leave the valve at \"No mixing valve\" if you do not have one — the model is already correct for that case. The valve settings work with the single-zone and the two-zone model; only writing a Flow temperature to the valve control entity needs the two-zone model.\n\n{combi_note}",
+         "data": {
+           "after_save": "After saving"
+         },
+@@ -1205,7 +1205,7 @@
+             },
+             "data_description": {
+               "buffer_max_temperature": "The tank is never charged above this, however cheap electricity is.",
+-              "buffer_tank_volume": "Litres. The tank between the heat pump and the heating circuits. The optimizer plans around it as a store of cheap heat only once a throttling mixing valve is set up in Options and the tank holds at least 100 litres; otherwise the volume only sizes the tank in the model. On a combi store: together they are the whole tank. Half each if you do not know. Do not enter the whole tank as the buffer."
++              "buffer_tank_volume": "Litres. The tank between the heat pump and the heating circuits. The optimizer plans around it as a store of cheap heat only once a throttling mixing valve is set up in Options and the tank holds at least 100 litres; otherwise the volume only sizes the tank in the model. On a combi store, this and Hot water tank size (on the hot water tank page) are together the whole tank: enter half in each if you do not know. Do not enter the whole tank here."
+             }
+           },
+           "plant_room": {
+@@ -1233,7 +1233,7 @@
+               "combi_dhw_effectiveness": "How close the tap water gets to the tank temperature at your usual draw flow, from 0.1 to 1: (tap − cold inlet) / (tank − cold inlet). About 0.85 for a coil, 0.95 for a tank-in-tank and 0.75 for a fresh-water station. A station's effectiveness falls as the flow rises, so read its table at your typical flow; manufacturers recommend at most 60 °C on the primary side against scaling. To measure yours: let hot water run at full flow for a few minutes with a thermometer in the stream while you read the same tank sensor the optimizer uses, do it with a fully charged tank, since a tank that is warmer at the top than at the sensor reads higher; then do the same with the cold tap, and enter the cold value under Hot water tank and inlet → Cold water inlet temperature.",
+               "combi_potable_volume_l": "Litres of drinking water standing inside the tank: the coil's content, or the inner tank (about 100–250 L). 0 for a fresh-water station.",
+               "dhw_combi_legionella_force": "With 3 L or less of drinking water in the tank there is none standing to disinfect, so the legionella cycle is off by default; turn this on to run it anyway. Whether a tank this small needs the cycle follows local guidance; ask your installer.",
+-              "combi_store": "Choose how your combi store behaves when one tank serves both heating and hot water. Is the water at the top of the tank clearly warmer than at the bottom, usually by more than 10 degrees? Two separate tanks leaves this as separate tanks. Layered plans hot water on top and heating water below (share 0); No clear difference warms the lower zone too (share 0.7); Tank-in-tank models a smaller potable tank inside the larger vessel (share 0)."
++              "combi_store": "For one tank that serves both heating and hot water. Is the water at the top clearly warmer than at the bottom, usually by more than 10 degrees? Yes: hot water is planned on top and heating water below. No clear difference: a hot water charge also warms the lower part. Tank in tank: a smaller hot-water tank inside the larger one. Two separate tanks: this is no combi store. A combi store needs a throttling mixing valve, at least 100 L in its two parts together, hot water turned on and no wood coil heating the hot water."
+             }
+           },
+           "wood": {
+@@ -1533,7 +1533,7 @@
+       },
+       "thermal_model": {
+         "title": "Thermal model (expert)",
+-        "description": "The raw numbers behind the thermal model, otherwise only asked during setup. A number left empty keeps its current value and is never saved, so a single-zone house stays single-zone. The two-zone values are on the Two-zone model page: with Two-zone model set to Automatic, saving a zone value turns the two-zone model on, and On or Off forces it either way.\n\n{preset_warning}\n\n{learned_note}",
++        "description": "The raw numbers behind the thermal model, otherwise only asked during setup. A number left empty keeps its current value and is never saved, so a single-zone house stays single-zone. The two-zone values are on the Two-zone model page: with Two-zone model set to Automatic, saving a zone value turns the two-zone model on, and On or Off forces it either way.\n\n{preset_warning}\n\n{learned_note}\n\n{combi_note}",
+         "data": {
+           "house_thermal_mass": "House thermal mass (kWh/°C)",
+           "house_heat_loss_coefficient": "Heat loss coefficient (kW/°C)",
+@@ -1845,7 +1845,7 @@
+       },
+       "hot_water_tank": {
+         "title": "Hot water tank and inlet",
+-        "description": "Tank size, cold-water inlet and advanced DHW learning.\n\n{learned_note}",
++        "description": "Tank size, cold-water inlet and advanced DHW learning.\n\n{learned_note}\n\n{combi_note}",
+         "data": {
+           "after_save": "After saving"
+         },
+@@ -1864,7 +1864,7 @@
+             "data_description": {
+               "dhw_cooling_rate": "How fast the tank cools when nobody uses hot water, measured at 45 °C in a 20 °C room. This is only a starting point: the integration measures your tank's actual cooling and refines it automatically. A tank that holds heat well can be charged further ahead of time, so more of the heating lands in cheap hours. Changing it restarts the learning from the new value.",
+               "dhw_daily_consumption": "Roughly how many litres of hot water your household uses per day. Used to work out how much to store before each period.",
+-              "dhw_tank_volume": "Litres. A larger tank stores more cheap electricity and can skip more expensive hours. Changing it restarts the learned tank heat loss from the configured rate. On a combi store: together they are the whole tank. Half each if you do not know. Do not enter the whole tank as the buffer.",
++              "dhw_tank_volume": "Litres. A larger tank stores more cheap electricity and can skip more expensive hours. Changing it restarts the learned tank heat loss from the configured rate. On a combi store, this and Buffer tank size (on the heating system page) are together the whole tank: enter half in each if you do not know. Do not enter the whole tank here.",
+               "shower_flow_lpm": "Your shower head's flow. Only used to translate the tank's content into shower minutes on the DHW Mixed Water sensor."
+             }
+           },
+@@ -2386,7 +2386,7 @@
+       "prefill_device_unreadable": "That device could not be read. Its integration has no mapping here yet, or none of its entities holds a value. Leave the device empty to skip the pre-fill and continue setup; the Modbus package prefix route is on the options page, under Pre-fill from a heat pump device.",
+       "prefill_nothing_suggested": "There is nothing to suggest from that source: no entity it maps holds a value, or every value is already set here. Check the prefix, or pick the heat pump device.",
+       "dhw_windows_day_selector": "This field already names its day, so enter plain times only, e.g. 06:00-08:30. Day selectors like \"weekdays 06:00-08:30\" belong in the ordinary windows field above.",
+-      "combi_needs_store": "A combi tank is the buffer store itself: it needs a throttling mixing valve, a buffer tank of at least 100 L, hot water turned on and no wood coil heating the hot water. Change those or turn the combi tank off.",
++      "combi_needs_store": "A combi store needs a throttling mixing valve, at least 100 L in its two parts together, hot water turned on and no wood coil heating the hot water. Change those, or set Combi store to Two separate tanks.",
+       "heat_curve_not_offset": "That entity's own range does not include 0, so it is not an offset: it looks like an absolute curve point. Choose the controller's offset entity.",
+       "heat_curve_unreadable": "That entity holds no reading now, so the value it would be returned to on off is unknown. Choose an entity that reports a value, or save again once it does.",
+       "heat_curve_out_of_range": "That entity reads a value outside its own declared range, so it cannot be displaced safely. Check the entity in its integration first.",
+@@ -2426,7 +2426,7 @@
+       "zone_night_above_day": "Set the night target no higher than the day target.",
+       "emitter_kinds_against_answer": "Floor heating must be in both this list and this floor's answer above, or in neither: the answer sets how much heat the floor stores.",
+       "emitter_size_without_kind": "This size has no emitter to belong to. Pick its kind in the list for the same floor, or clear the size.",
+-      "combi_store_max_below_dhw": "The buffer tank maximum temperature cannot be below the hot-water set-point on a combi store."
++      "combi_store_max_below_dhw": "With these hot water settings the combi store has to reach {store_needed} °C, but Maximum buffer tank temperature stops it at {store_max} °C. Raise that maximum to {store_needed} °C or more, or lower the hot water temperatures."
+     },
+     "abort": {
+       "already_configured": "Another entry already uses this price source with these entities, so nothing was saved. Change that entry, or choose other entities here.",
+@@ -3135,12 +3135,12 @@
+         "step": {
+           "confirm": {
+             "title": "Is the water at the top of the tank clearly warmer than at the bottom, usually by more than 10 degrees?",
+-            "description": "Combi tanks are now planned as hot water on top and heating water below. Until you answer, the optimizer plans your store as layered (share 0). Answer once how your tank behaves; saving reloads the integration and clears this notice.",
++            "description": "Combi tanks are now planned as hot water on top and heating water below. Until you answer, your store is planned that way. Answer once how your tank behaves; saving reloads the integration and clears this notice.",
+             "data": {
+               "combi_store": "How does your combi store behave?"
+             },
+             "data_description": {
+-              "combi_store": "Choose ‘Yes, hot water on top and heating water below’ for a layered store (share 0), ‘No clear difference’ for a mixed store (share 0.7), or ‘Tank in tank’ (share 0)."
++              "combi_store": "Choose ‘Yes, hot water on top and heating water below’ if the top is clearly warmer, ‘No clear difference’ if the whole tank is about equally warm, or tank in tank if a smaller hot-water tank sits inside the larger one."
+             }
+           }
+         },
+diff --git a/custom_components/heatpump_optimizer/translations/da.json b/custom_components/heatpump_optimizer/translations/da.json
+index 863b12f495..64c4e6018a 100644
+--- a/custom_components/heatpump_optimizer/translations/da.json
++++ b/custom_components/heatpump_optimizer/translations/da.json
+@@ -215,7 +215,7 @@
+           "dhw_windows": "Tidspunkter, hvor der skal være varmt vand, f.eks. 06:00-08:30, 17:00-22:00. Forskellige dage kan få forskellige tider med en dagsvælger: \"weekdays 06:00-08:30, weekend 08:00-09:30\", eller bestemte dage: \"Mo 05:30-07:00, Tu-Fr 06:00-08:00, Sa,Su 08:00-09:30\". Uden en vælger gælder tiderne hver dag.",
+           "dhw_min_temperature": "Den temperatur, planen sigter mod at nå i beholderen i perioderne ovenfor. Omkring 45 °C er nok til et almindeligt brusebad.",
+           "dhw_idle_min_temperature": "Hvor kold beholderen må blive uden for disse perioder. Lavere sparer mere. Standarden er cirka stuetemperatur, hvilket betyder, at der slet ikke bruges energi.",
+-          "dhw_setpoint": "En øvre grænse for opladning, ikke et mål. Før hver varmtvandsperiode bringes beholderen op på den temperatur, som det forventede forbrug af varmt vand kræver, mellem Temperatur på varmt vand, du har brug for og denne grænse; den fyldes kun højere op, når det kan betale sig at lagre ekstra billig varme. Anti-legionella-cyklussen er undtagelsen og kan tage beholderen over denne grænse. I en kombitank viger grænsen også, når varmen, eller Temperatur på varmt vand, du har brug for, kræver en varmere tank.",
++          "dhw_setpoint": "En øvre grænse for opladning, ikke et mål. Før hver varmtvandsperiode bringes beholderen op på den temperatur, som det forventede forbrug af varmt vand kræver, mellem Temperatur på varmt vand, du har brug for og denne grænse; den fyldes kun højere op, når det kan betale sig at lagre ekstra billig varme. Anti-legionella-cyklussen er undtagelsen og kan tage beholderen over denne grænse. I en kombitank er dette grænsen for varmtvandsdelen, og den viger, når Temperatur på varmt vand, du har brug for kræver en varmere tank; varmedelen kan oplades til Maksimal temperatur i buffertanken.",
+           "dhw_tank_volume": "Liter. En større beholder lagrer mere billig el og kan springe flere dyre timer over.",
+           "dhw_daily_consumption": "Cirka hvor mange liter varmt vand din husstand bruger pr. dag. Bruges til at beregne, hvor meget der skal lagres før hver periode.",
+           "dhw_cooling_rate": "Hvor hurtigt beholderen køler af, når ingen bruger varmt vand, målt ved 45 °C i et rum på 20 °C. Det er kun et udgangspunkt: integrationen måler din beholders faktiske afkøling og finjusterer den automatisk. En beholder, der holder godt på varmen, kan oplades længere tid i forvejen, så mere af opvarmningen lander i billige timer. Hvis du ændrer værdien, starter indlæringen forfra med den nye værdi.",
+@@ -1092,7 +1092,7 @@
+       },
+       "hot_water": {
+         "title": "Varmt vand",
+-        "description": "Fortæl optimeringen, hvornår du faktisk har brug for varmt vand. Den sigter så mod at have en brugbar tanktemperatur klar i de perioder og opvarmer vandet i de billigste timer forinden. Uden for disse perioder må tanken køle af, så der ikke bruges energi på at holde vand varmt, som ingen bruger.",
++        "description": "Fortæl optimeringen, hvornår du faktisk har brug for varmt vand. Den sigter så mod at have en brugbar tanktemperatur klar i de perioder og opvarmer vandet i de billigste timer forinden. Uden for disse perioder må tanken køle af, så der ikke bruges energi på at holde vand varmt, som ingen bruger.\n\n{combi_note}",
+         "data": {
+           "after_save": "Efter gem"
+         },
+@@ -1147,7 +1147,7 @@
+             "data_description": {
+               "dhw_idle_min_temperature": "Hvor kold beholderen må blive uden for disse perioder. Lavere sparer mere. Standarden er cirka stuetemperatur, hvilket betyder, at der slet ikke bruges energi.",
+               "dhw_min_temperature": "Den temperatur, planen sigter mod at nå i beholderen i perioderne ovenfor. Omkring 45 °C er nok til et almindeligt brusebad.",
+-              "dhw_setpoint": "En øvre grænse for opladning, ikke et mål. Før hver varmtvandsperiode bringes beholderen op på den temperatur, som det forventede forbrug af varmt vand kræver, mellem Temperatur på varmt vand, du har brug for og denne grænse; den fyldes kun højere op, når det kan betale sig at lagre ekstra billig varme. Anti-legionella-cyklussen er undtagelsen og kan tage beholderen over denne grænse. I en kombitank viger grænsen også, når varmen, eller Temperatur på varmt vand, du har brug for, kræver en varmere tank.",
++              "dhw_setpoint": "En øvre grænse for opladning, ikke et mål. Før hver varmtvandsperiode bringes beholderen op på den temperatur, som det forventede forbrug af varmt vand kræver, mellem Temperatur på varmt vand, du har brug for og denne grænse; den fyldes kun højere op, når det kan betale sig at lagre ekstra billig varme. Anti-legionella-cyklussen er undtagelsen og kan tage beholderen over denne grænse. I en kombitank er dette grænsen for varmtvandsdelen, og den viger, når Temperatur på varmt vand, du har brug for kræver en varmere tank; varmedelen kan oplades til Maksimal temperatur i buffertanken.",
+               "dhw_setpoint_entity": "Valgfrit. Den number-, helper-, climate- eller water_heater-entitet, som er pumpens eget setpunkt for varmt vand. Når det ligger under den desinfektionstemperatur eller det minimum for varmt vand, du har konfigureret her, tilbyder et reparationskort at hæve det til det tal."
+             }
+           },
+@@ -1168,7 +1168,7 @@
+       },
+       "building": {
+         "title": "Varmesystem og varmelager",
+-        "description": "Alt mellem varmekilderne og varmeafgiverne: blandeventilen, buffertanken som lager og brændekedlens tank med dens følere. Lad ventilen stå på \"Ingen blandeventil\", hvis du ikke har nogen — modellen er allerede korrekt i det tilfælde. Ventilindstillingerne virker med modellen med én zone og med to zoner; kun at skrive en Fremløbstemperatur til ventilens styringsentitet kræver modellen med to zoner.",
++        "description": "Alt mellem varmekilderne og varmeafgiverne: blandeventilen, buffertanken som lager og brændekedlens tank med dens følere. Lad ventilen stå på \"Ingen blandeventil\", hvis du ikke har nogen — modellen er allerede korrekt i det tilfælde. Ventilindstillingerne virker med modellen med én zone og med to zoner; kun at skrive en Fremløbstemperatur til ventilens styringsentitet kræver modellen med to zoner.\n\n{combi_note}",
+         "data": {
+           "after_save": "Efter gem"
+         },
+@@ -1205,7 +1205,7 @@
+             },
+             "data_description": {
+               "buffer_max_temperature": "Tanken oplades aldrig over dette, hvor billig elektriciteten end er.",
+-              "buffer_tank_volume": "Liter. Tanken mellem varmepumpen og varmekredsene. Optimeringen planlægger omkring den som et lager af billig varme først, når en drosslende blandeventil er sat op under Indstillinger, og tanken rummer mindst 100 liter; ellers bruges volumen kun til at dimensionere tanken i modellen. På en kombitank: tilsammen er de hele tanken. Halvdelen hver, hvis du ikke ved det. Indtast ikke hele tanken som buffer."
++              "buffer_tank_volume": "Liter. Tanken mellem varmepumpen og varmekredsene. Optimeringen planlægger omkring den som et lager af billig varme først, når en drosslende blandeventil er sat op under Indstillinger, og tanken rummer mindst 100 liter; ellers bruges volumen kun til at dimensionere tanken i modellen. På en kombitank er dette og Størrelse på varmtvandsbeholder (på siden for varmtvandstanken) tilsammen hele tanken: indtast halvdelen i hver, hvis du ikke ved det. Indtast ikke hele tanken her."
+             }
+           },
+           "plant_room": {
+@@ -1233,7 +1233,7 @@
+               "combi_dhw_effectiveness": "Hvor tæt hanevandet kommer på tanktemperaturen ved dit sædvanlige tapningsflow, fra 0,1 til 1: (hane − koldt indløb) / (tank − koldt indløb). Cirka 0,85 for en spiral, 0,95 for en tank-i-tank og 0,75 for en friskvandsstation. En stations effektivitet falder, når flowet stiger, så læs dens tabel ved dit typiske flow; producenter anbefaler højst 60 °C på primærsiden mod kalkaflejring. Sådan måler du din: lad det varme vand løbe ved fuldt flow i nogle minutter med et termometer i strålen, mens du aflæser den samme tanksensor, som optimeringen bruger; gør det med en fuldt opladet tank, da en tank, der er varmere i toppen end ved sensoren, giver en højere aflæsning; gør derefter det samme med koldtvandshanen, og indtast den kolde værdi under Varmtvandsbeholder og indløb → Temperatur på koldtvandsindløb.",
+               "combi_potable_volume_l": "Liter drikkevand, der står i tanken: spiralens indhold eller den indre tank (cirka 100–250 L). 0 for en friskvandsstation.",
+               "dhw_combi_legionella_force": "Med 3 L eller mindre drikkevand i tanken er der intet stående at desinficere, så legionella-cyklussen er som standard slået fra; slå dette til for at køre den alligevel. Om en så lille tank har brug for cyklussen, følger lokale retningslinjer; spørg din installatør.",
+-              "combi_store": "Vælg hvordan din kombitank opfører sig, når én tank dækker både varme og varmt vand. Er vandet i toppen af tanken tydeligt varmere end i bunden, normalt mere end 10 grader? To separate tanke lader dette stå som separate tanke. Lagdelt planlægger varmt vand øverst og varmevand nederst (andel 0); Ingen tydelig forskel varmer også den nederste zone (andel 0,7); Tank-i-tank modellerer en mindre brugsvandstank i den store tank (andel 0)."
++              "combi_store": "Til én tank, der forsyner både varme og varmt vand. Er vandet i toppen tydeligt varmere end i bunden, normalt mere end 10 grader? Ja: varmt vand planlægges øverst og varmevand nederst. Ingen tydelig forskel: en opladning af varmt vand varmer også den nederste del. Tank-i-tank: en mindre varmtvandstank inde i den større. To separate tanke: det er ikke en kombitank. En kombitank kræver en drosslende blandeventil, mindst 100 L i dens to dele tilsammen, varmt vand slået til og ingen brændespiral, der opvarmer det varme vand."
+             }
+           },
+           "wood": {
+@@ -1533,7 +1533,7 @@
+       },
+       "thermal_model": {
+         "title": "Termisk model (ekspert)",
+-        "description": "De rå tal bag den termiske model, som ellers kun spørges om under opsætningen. Et tal, der er tomt, beholder sin nuværende værdi og gemmes aldrig, så et hus med én zone forbliver et hus med én zone. Værdierne for to zoner findes på siden Model med to zoner: med Model med to zoner sat til Automatisk slår lagring af en zoneværdi modellen med to zoner til, og Til eller Fra gennemtvinger den begge veje.\n\n{preset_warning}\n\n{learned_note}",
++        "description": "De rå tal bag den termiske model, som ellers kun spørges om under opsætningen. Et tal, der er tomt, beholder sin nuværende værdi og gemmes aldrig, så et hus med én zone forbliver et hus med én zone. Værdierne for to zoner findes på siden Model med to zoner: med Model med to zoner sat til Automatisk slår lagring af en zoneværdi modellen med to zoner til, og Til eller Fra gennemtvinger den begge veje.\n\n{preset_warning}\n\n{learned_note}\n\n{combi_note}",
+         "data": {
+           "house_thermal_mass": "Husets termiske masse (kWh/°C)",
+           "house_heat_loss_coefficient": "Varmetabskoefficient (kW/°C)",
+@@ -1845,7 +1845,7 @@
+       },
+       "hot_water_tank": {
+         "title": "Varmtvandsbeholder og indløb",
+-        "description": "Tankstørrelse, indløb for koldt vand og avanceret indlæring af DHW.\n\n{learned_note}",
++        "description": "Tankstørrelse, indløb for koldt vand og avanceret indlæring af DHW.\n\n{learned_note}\n\n{combi_note}",
+         "data": {
+           "after_save": "Efter gem"
+         },
+@@ -1864,7 +1864,7 @@
+             "data_description": {
+               "dhw_cooling_rate": "Hvor hurtigt tanken køler af, når ingen bruger varmt vand, målt ved 45 °C i et rum på 20 °C. Det er kun et udgangspunkt: integrationen måler din tanks faktiske afkøling og finjusterer den automatisk. En tank, der holder godt på varmen, kan oplades længere tid i forvejen, så mere af opvarmningen lander i billige timer. Hvis du ændrer værdien, starter indlæringen forfra med den nye værdi.",
+               "dhw_daily_consumption": "Cirka hvor mange liter varmt vand din husstand bruger pr. dag. Bruges til at beregne, hvor meget der skal lagres før hver periode.",
+-              "dhw_tank_volume": "Liter. En større tank lagrer mere billig el og kan springe flere dyre timer over. En ændring genstarter beholderens indlærte varmetab fra den indstillede værdi. På en kombitank: tilsammen er de hele tanken. Halvdelen hver, hvis du ikke ved det. Indtast ikke hele tanken som buffer.",
++              "dhw_tank_volume": "Liter. En større tank lagrer mere billig el og kan springe flere dyre timer over. En ændring genstarter beholderens indlærte varmetab fra den indstillede værdi. På en kombitank er dette og Buffertankens størrelse (på siden for varmesystemet) tilsammen hele tanken: indtast halvdelen i hver, hvis du ikke ved det. Indtast ikke hele tanken her.",
+               "shower_flow_lpm": "Din brusers flow. Bruges kun til at omsætte tankens indhold til brugsminutter i bruseren på sensoren Varmt vand: blandet."
+             }
+           },
+@@ -2386,7 +2386,7 @@
+       "prefill_device_unreadable": "Den enhed kunne ikke læses. Dens integration har ikke nogen kobling her endnu, eller ingen af dens entiteter har en værdi. Lad enheden stå tom for at springe forudfyldningen over og fortsætte opsætningen; ruten med Modbus-pakkens præfiks findes på indstillingssiden under Forudfyld fra en varmepumpeenhed.",
+       "prefill_nothing_suggested": "Der er intet at foreslå fra den kilde: ingen entitet, den kobler til, har en værdi, eller alle værdier er allerede indstillet her. Kontrollér præfikset, eller vælg varmepumpeenheden.",
+       "dhw_windows_day_selector": "Dette felt angiver allerede sin dag, så indtast kun almindelige tidspunkter, f.eks. 06:00-08:30. Dagsvælgere som \"weekdays 06:00-08:30\" hører hjemme i feltet for de almindelige tidsrum ovenfor.",
+-      "combi_needs_store": "En kombitank er selve bufferlageret: den kræver en drosslende blandeventil, en buffertank på mindst 100 L, varmt vand slået til og ingen brændespiral, der opvarmer det varme vand. Ændr dem, eller slå kombitanken fra.",
++      "combi_needs_store": "En kombitank kræver en drosslende blandeventil, mindst 100 L i dens to dele tilsammen, varmt vand slået til og ingen brændespiral, der opvarmer det varme vand. Ændr dem, eller vælg To separate tanke under Kombitank.",
+       "heat_curve_not_offset": "Den entitets eget område indeholder ikke 0, så den er ikke en forskydning: den ligner et absolut kurvepunkt. Vælg styringens entitet for forskydning.",
+       "heat_curve_unreadable": "Den entitet har ingen måling nu, så den værdi, den skulle sættes tilbage til ved slukning, er ukendt. Vælg en entitet, der rapporterer en værdi, eller gem igen, når den gør.",
+       "heat_curve_out_of_range": "Den entitet viser en værdi uden for sit eget angivne område, så den kan ikke forskydes sikkert. Tjek først entiteten i dens integration.",
+@@ -2426,7 +2426,7 @@
+       "zone_night_above_day": "Sæt natmålet højst lige så højt som dagmålet.",
+       "emitter_kinds_against_answer": "Gulvvarme skal stå både på denne liste og i svaret for etagen ovenfor, eller ingen af stederne: svaret bestemmer, hvor meget varme gulvet lagrer.",
+       "emitter_size_without_kind": "Denne størrelse hører ikke til nogen varmeafgiver. Vælg slagsen på listen for samme etage, eller ryd størrelsen.",
+-      "combi_store_max_below_dhw": "Buffertankens maksimale temperatur kan ikke være lavere end varmtvands-setpunktet på en kombitank."
++      "combi_store_max_below_dhw": "Med disse indstillinger for varmt vand skal kombitanken nå {store_needed} °C, men Maksimal temperatur i buffertanken stopper den ved {store_max} °C. Hæv den grænse til mindst {store_needed} °C, eller sænk temperaturerne for varmt vand."
+     },
+     "abort": {
+       "already_configured": "En anden post bruger allerede denne priskilde med disse entiteter, så intet blev gemt. Ret den post, eller vælg andre entiteter her.",
+@@ -3135,12 +3135,12 @@
+         "step": {
+           "confirm": {
+             "title": "Er vandet i toppen af tanken tydeligt varmere end i bunden, normalt mere end 10 grader?",
+-            "description": "Kombitanke planlægges nu som varmt vand øverst og varmevand nederst. Indtil du svarer, planlægger optimeringen tanken som lagdelt (andel 0). Svar én gang på hvordan din tank opfører sig; når du gemmer, genindlæses integrationen og denne besked forsvinder.",
++            "description": "Kombitanke planlægges nu som varmt vand øverst og varmevand nederst. Indtil du svarer, planlægges din tank sådan. Svar én gang på hvordan din tank opfører sig; når du gemmer, genindlæses integrationen og denne besked forsvinder.",
+             "data": {
+               "combi_store": "Hvordan opfører din kombitank sig?"
+             },
+             "data_description": {
+-              "combi_store": "Vælg ‘Ja, varmt vand øverst og varmevand nederst’ for en lagdelt tank (andel 0), ‘Ingen tydelig forskel’ for en blandet tank (andel 0,7) eller ‘Tank-i-tank’ (andel 0)."
++              "combi_store": "Vælg ‘Ja, varmt vand øverst og varmevand nederst’, hvis toppen er tydeligt varmere, ‘Ingen tydelig forskel’, hvis hele tanken er omtrent lige varm, eller tank-i-tank, hvis en mindre varmtvandstank sidder inde i den større."
+             }
+           }
+         },
+diff --git a/custom_components/heatpump_optimizer/translations/de.json b/custom_components/heatpump_optimizer/translations/de.json
+index cfb7d99d96..87aeebf16d 100644
+--- a/custom_components/heatpump_optimizer/translations/de.json
++++ b/custom_components/heatpump_optimizer/translations/de.json
+@@ -215,7 +215,7 @@
+           "dhw_windows": "Zeiten, in denen Warmwasser verfügbar sein muss, z. B. 06:00-08:30, 17:00-22:00. Verschiedene Tage können mit einer Tagesauswahl unterschiedliche Zeiten erhalten: „weekdays 06:00-08:30, weekend 08:00-09:30“, oder bestimmte Tage: „Mo 05:30-07:00, Tu-Fr 06:00-08:00, Sa,Su 08:00-09:30“. Ohne Tagesauswahl gelten die Zeiten täglich.",
+           "dhw_min_temperature": "Die Temperatur, die der Plan im Speicher in den oben genannten Zeiträumen erreichen will. Etwa 45 °C genügen für eine normale Dusche.",
+           "dhw_idle_min_temperature": "Wie kalt der Speicher außerhalb dieser Zeiträume werden darf. Niedriger spart mehr. Der Standardwert entspricht in etwa der Raumtemperatur, sodass überhaupt keine Energie aufgewendet wird.",
+-          "dhw_setpoint": "Eine Obergrenze für das Laden, kein Ziel. Vor jeder Warmwasserperiode wird der Speicher auf die Temperatur gebracht, die der erwartete Warmwasserverbrauch erfordert, zwischen „Benötigte Warmwassertemperatur“ und dieser Grenze; höher wird er nur gefüllt, wenn sich das Speichern zusätzlicher günstiger Wärme lohnt. Der Anti-Legionellen-Zyklus ist die Ausnahme und kann den Speicher über diese Grenze hinaus erhitzen. In einem Kombispeicher weicht die Grenze auch, wenn die Heizung oder die „Benötigte Warmwassertemperatur“ einen heißeren Speicher erfordert.",
++          "dhw_setpoint": "Eine Obergrenze für das Laden, kein Ziel. Vor jeder Warmwasserperiode wird der Speicher auf die Temperatur gebracht, die der erwartete Warmwasserverbrauch erfordert, zwischen „Benötigte Warmwassertemperatur“ und dieser Grenze; höher wird er nur gefüllt, wenn sich das Speichern zusätzlicher günstiger Wärme lohnt. Der Anti-Legionellen-Zyklus ist die Ausnahme und kann den Speicher über diese Grenze hinaus erhitzen. Bei einem Kombispeicher ist das die Grenze des Warmwasserteils, und sie weicht, wenn die „Benötigte Warmwassertemperatur“ einen heißeren Speicher erfordert; der Heizungsteil darf bis zur „Maximale Pufferspeichertemperatur“ geladen werden.",
+           "dhw_tank_volume": "Liter. Ein größerer Speicher nimmt mehr günstigen Strom auf und kann mehr teure Stunden überspringen.",
+           "dhw_daily_consumption": "Ungefähr, wie viele Liter Warmwasser dein Haushalt pro Tag verbraucht. Dient zur Berechnung, wie viel vor jedem Zeitraum gespeichert werden muss.",
+           "dhw_cooling_rate": "Wie schnell der Speicher auskühlt, wenn niemand Warmwasser nutzt, gemessen bei 45 °C in einem 20 °C warmen Raum. Das ist nur ein Startwert: Die Integration misst die tatsächliche Auskühlung deines Speichers und verfeinert den Wert automatisch. Ein Speicher, der die Wärme gut hält, kann früher im Voraus geladen werden, sodass mehr des Heizens in günstige Stunden fällt. Wird der Wert geändert, beginnt das Lernen mit dem neuen Wert von vorn.",
+@@ -1092,7 +1092,7 @@
+       },
+       "hot_water": {
+         "title": "Warmwasser",
+-        "description": "Teile dem Optimierer mit, wann du tatsächlich Warmwasser brauchst. Er zielt dann darauf ab, in diesen Zeiträumen eine nutzbare Speichertemperatur bereitzuhalten, und erwärmt das Wasser vorher in den günstigsten Stunden. Außerhalb dieser Zeiträume darf der Speicher auskühlen, sodass nichts dafür ausgegeben wird, Wasser warm zu halten, das niemand nutzt.",
++        "description": "Teile dem Optimierer mit, wann du tatsächlich Warmwasser brauchst. Er zielt dann darauf ab, in diesen Zeiträumen eine nutzbare Speichertemperatur bereitzuhalten, und erwärmt das Wasser vorher in den günstigsten Stunden. Außerhalb dieser Zeiträume darf der Speicher auskühlen, sodass nichts dafür ausgegeben wird, Wasser warm zu halten, das niemand nutzt.\n\n{combi_note}",
+         "data": {
+           "after_save": "Nach dem Speichern"
+         },
+@@ -1147,7 +1147,7 @@
+             "data_description": {
+               "dhw_idle_min_temperature": "Wie kalt der Speicher außerhalb dieser Zeiträume werden darf. Niedriger spart mehr. Der Standard liegt etwa bei Raumtemperatur, sodass gar keine Energie aufgewendet wird.",
+               "dhw_min_temperature": "Die Temperatur, die der Plan im Speicher in den obigen Zeiträumen erreichen will. Etwa 45 °C genügen für eine normale Dusche.",
+-              "dhw_setpoint": "Eine Obergrenze für das Laden, kein Zielwert. Vor jeder Warmwasserperiode wird der Speicher auf die Temperatur gebracht, die der erwartete Warmwasserverbrauch erfordert, zwischen „Benötigte Warmwassertemperatur“ und dieser Grenze; höher wird er nur gefüllt, wenn sich das Einspeichern zusätzlicher günstiger Wärme lohnt. Der Anti-Legionellen-Zyklus ist die Ausnahme und kann den Speicher über diese Grenze hinaus erhitzen. In einem Kombispeicher weicht die Grenze auch, wenn die Heizung oder die „Benötigte Warmwassertemperatur“ einen heißeren Speicher erfordert.",
++              "dhw_setpoint": "Eine Obergrenze für das Laden, kein Zielwert. Vor jeder Warmwasserperiode wird der Speicher auf die Temperatur gebracht, die der erwartete Warmwasserverbrauch erfordert, zwischen „Benötigte Warmwassertemperatur“ und dieser Grenze; höher wird er nur gefüllt, wenn sich das Einspeichern zusätzlicher günstiger Wärme lohnt. Der Anti-Legionellen-Zyklus ist die Ausnahme und kann den Speicher über diese Grenze hinaus erhitzen. Bei einem Kombispeicher ist das die Grenze des Warmwasserteils, und sie weicht, wenn die „Benötigte Warmwassertemperatur“ einen heißeren Speicher erfordert; der Heizungsteil darf bis zur „Maximale Pufferspeichertemperatur“ geladen werden.",
+               "dhw_setpoint_entity": "Optional. Die Entität (Zahl, Helfer, Climate oder water_heater), die der eigene Warmwasser-Sollwert der Pumpe ist. Liegt er unter der Desinfektionstemperatur oder dem hier konfigurierten Warmwasser-Minimum, bietet eine Reparaturkarte an, ihn auf diesen Wert anzuheben."
+             }
+           },
+@@ -1168,7 +1168,7 @@
+       },
+       "building": {
+         "title": "Heizsystem und Wärmespeicher",
+-        "description": "Alles zwischen den Wärmequellen und den Heizflächen: das Mischventil, der Pufferspeicher als Speicher und der Holzkessel-Speicher mit seinen Fühlern. Lass das Ventil auf „Kein Mischventil“, wenn du keines hast – das Modell ist für diesen Fall bereits korrekt. Die Ventileinstellungen funktionieren mit dem Ein-Zonen- und dem Zwei-Zonen-Modell; nur das Schreiben einer Vorlauftemperatur auf die Steuerentität des Ventils erfordert das Zwei-Zonen-Modell.",
++        "description": "Alles zwischen den Wärmequellen und den Heizflächen: das Mischventil, der Pufferspeicher als Speicher und der Holzkessel-Speicher mit seinen Fühlern. Lass das Ventil auf „Kein Mischventil“, wenn du keines hast – das Modell ist für diesen Fall bereits korrekt. Die Ventileinstellungen funktionieren mit dem Ein-Zonen- und dem Zwei-Zonen-Modell; nur das Schreiben einer Vorlauftemperatur auf die Steuerentität des Ventils erfordert das Zwei-Zonen-Modell.\n\n{combi_note}",
+         "data": {
+           "after_save": "Nach dem Speichern"
+         },
+@@ -1205,7 +1205,7 @@
+             },
+             "data_description": {
+               "buffer_max_temperature": "Der Speicher wird nie über diesen Wert geladen, egal wie günstig der Strom ist.",
+-              "buffer_tank_volume": "Liter. Der Speicher zwischen Wärmepumpe und Heizkreisen. Der Optimierer plant ihn erst dann als Speicher für günstige Wärme ein, wenn in den Optionen ein drosselndes Mischventil eingerichtet ist und der Speicher mindestens 100 Liter fasst; andernfalls legt das Volumen nur die Größe des Speichers im Modell fest. Bei einem Kombispeicher: zusammen ergeben sie den gesamten Speicher. Je die Hälfte, wenn du es nicht weißt. Nicht den ganzen Speicher als Puffer eintragen."
++              "buffer_tank_volume": "Liter. Der Speicher zwischen Wärmepumpe und Heizkreisen. Der Optimierer plant ihn erst dann als Speicher für günstige Wärme ein, wenn in den Optionen ein drosselndes Mischventil eingerichtet ist und der Speicher mindestens 100 Liter fasst; andernfalls legt das Volumen nur die Größe des Speichers im Modell fest. Bei einem Kombispeicher ergeben dieser Wert und „Größe des Warmwasserspeichers“ (auf der Seite zum Warmwasserspeicher) zusammen den ganzen Speicher: je die Hälfte, wenn du es nicht weißt. Nicht den ganzen Speicher hier eintragen."
+             }
+           },
+           "plant_room": {
+@@ -1233,7 +1233,7 @@
+               "combi_dhw_effectiveness": "Wie nahe das Zapfwasser bei deiner üblichen Zapfmenge an die Speichertemperatur herankommt, von 0,1 bis 1: (Zapf − Kaltwasser) / (Speicher − Kaltwasser). Etwa 0,85 für eine Wendel, 0,95 für Tank-in-Tank und 0,75 für eine Frischwasserstation. Der Wirkungsgrad einer Station sinkt mit steigendem Durchfluss, daher ihre Tabelle beim typischen Durchfluss ablesen; Hersteller empfehlen höchstens 60 °C primärseitig gegen Verkalkung. So misst du deinen Wert: Lass das Warmwasser einige Minuten mit voller Zapfmenge laufen, mit einem Thermometer im Strahl, und lies dabei denselben Speicherfühler ab, den der Optimizer verwendet; tu das bei voll geladenem Speicher, denn ein oben wärmerer Speicher liefert höhere Werte; miss genauso das Kaltwasser und trage es unter Warmwasserspeicher und Zulauf → Temperatur des Kaltwasserzulaufs ein.",
+               "combi_potable_volume_l": "Liter Trinkwasser, die im Speicher stehen: der Inhalt der Wendel oder der Innenbehälter (etwa 100–250 L). 0 für eine Frischwasserstation.",
+               "dhw_combi_legionella_force": "Bei 3 L Trinkwasser oder weniger im Speicher steht keines zum Desinfizieren, daher ist der Legionellenzyklus standardmäßig aus; einschalten, um ihn trotzdem auszuführen. Ob ein so kleiner Speicher den Zyklus braucht, richtet sich nach den örtlichen Vorgaben; frage deinen Installateur.",
+-              "combi_store": "Wähle, wie sich dein Kombispeicher verhält, wenn ein Speicher Heizung und Warmwasser versorgt. Ist das Wasser oben im Speicher deutlich wärmer als unten, meist um mehr als 10 Grad? Zwei getrennte Speicher belässt dies bei getrennten Speichern. Geschichtet plant Warmwasser oben und Heizungswasser unten (Anteil 0); Kein deutlicher Unterschied erwärmt auch die untere Zone (Anteil 0,7); Tank-in-Tank modelliert einen kleineren Trinkwasserspeicher im größeren Behälter (Anteil 0)."
++              "combi_store": "Für einen Speicher, der Heizung und Warmwasser versorgt. Ist das Wasser oben deutlich wärmer als unten, meist um mehr als 10 Grad? Ja: Warmwasser wird oben und Heizungswasser unten geplant. Kein deutlicher Unterschied: Eine Warmwasserladung erwärmt auch den unteren Teil. Tank-in-Tank: ein kleinerer Warmwasserspeicher im größeren. Zwei getrennte Speicher: kein Kombispeicher. Ein Kombispeicher erfordert ein drosselndes Mischventil, mindestens 100 L in seinen beiden Teilen zusammen, eingeschaltetes Warmwasser und keine Holzheizschlange am Warmwasser."
+             }
+           },
+           "wood": {
+@@ -1533,7 +1533,7 @@
+       },
+       "thermal_model": {
+         "title": "Thermisches Modell (Experten)",
+-        "description": "Die Rohwerte hinter dem thermischen Modell, die sonst nur bei der Einrichtung abgefragt werden. Ein leer gelassenes Zahlenfeld behält seinen aktuellen Wert und wird nie gespeichert, ein Haus mit einer Zone bleibt also ein Haus mit einer Zone. Die Zwei-Zonen-Werte stehen auf der Seite „Zwei-Zonen-Modell“: Steht „Zwei-Zonen-Modell“ auf „Automatisch“, schaltet das Speichern eines Zonenwerts das Zwei-Zonen-Modell ein; „An“ oder „Aus“ erzwingt es in die eine oder andere Richtung.\n\n{preset_warning}\n\n{learned_note}",
++        "description": "Die Rohwerte hinter dem thermischen Modell, die sonst nur bei der Einrichtung abgefragt werden. Ein leer gelassenes Zahlenfeld behält seinen aktuellen Wert und wird nie gespeichert, ein Haus mit einer Zone bleibt also ein Haus mit einer Zone. Die Zwei-Zonen-Werte stehen auf der Seite „Zwei-Zonen-Modell“: Steht „Zwei-Zonen-Modell“ auf „Automatisch“, schaltet das Speichern eines Zonenwerts das Zwei-Zonen-Modell ein; „An“ oder „Aus“ erzwingt es in die eine oder andere Richtung.\n\n{preset_warning}\n\n{learned_note}\n\n{combi_note}",
+         "data": {
+           "house_thermal_mass": "Thermische Masse des Hauses (kWh/°C)",
+           "house_heat_loss_coefficient": "Wärmeverlustkoeffizient (kW/°C)",
+@@ -1845,7 +1845,7 @@
+       },
+       "hot_water_tank": {
+         "title": "Warmwasserspeicher und Zulauf",
+-        "description": "Speichergröße, Kaltwasserzulauf und erweitertes Warmwasser-Lernen.\n\n{learned_note}",
++        "description": "Speichergröße, Kaltwasserzulauf und erweitertes Warmwasser-Lernen.\n\n{learned_note}\n\n{combi_note}",
+         "data": {
+           "after_save": "Nach dem Speichern"
+         },
+@@ -1864,7 +1864,7 @@
+             "data_description": {
+               "dhw_cooling_rate": "Wie schnell der Speicher abkühlt, wenn niemand Warmwasser nutzt, gemessen bei 45 °C in einem 20 °C warmen Raum. Das ist nur ein Startwert: Die Integration misst die tatsächliche Abkühlung deines Speichers und verfeinert ihn automatisch. Ein Speicher, der die Wärme gut hält, kann weiter im Voraus geladen werden, sodass mehr Heizenergie in günstige Stunden fällt. Wird der Wert geändert, beginnt das Lernen mit dem neuen Wert von vorn.",
+               "dhw_daily_consumption": "Ungefähr wie viele Liter Warmwasser dein Haushalt pro Tag verbraucht. Damit wird berechnet, wie viel vor jedem Zeitraum gespeichert werden soll.",
+-              "dhw_tank_volume": "Liter. Ein größerer Speicher nimmt mehr günstigen Strom auf und kann mehr teure Stunden überspringen. Eine Änderung startet den gelernten Speicherwärmeverlust mit dem eingestellten Wert neu. Bei einem Kombispeicher: zusammen ergeben sie den gesamten Speicher. Je die Hälfte, wenn du es nicht weißt. Nicht den ganzen Speicher als Puffer eintragen.",
++              "dhw_tank_volume": "Liter. Ein größerer Speicher nimmt mehr günstigen Strom auf und kann mehr teure Stunden überspringen. Eine Änderung startet den gelernten Speicherwärmeverlust mit dem eingestellten Wert neu. Bei einem Kombispeicher ergeben dieser Wert und „Größe des Pufferspeichers“ (auf der Seite zum Heizsystem) zusammen den ganzen Speicher: je die Hälfte, wenn du es nicht weißt. Nicht den ganzen Speicher hier eintragen.",
+               "shower_flow_lpm": "Durchfluss deines Duschkopfs. Wird nur verwendet, um den Speicherinhalt in Duschminuten auf dem Sensor „Warmwasser-Mischwasser“ umzurechnen."
+             }
+           },
+@@ -2386,7 +2386,7 @@
+       "prefill_device_unreadable": "Dieses Gerät konnte nicht gelesen werden. Seine Integration hat hier noch keine Zuordnung, oder keine seiner Entitäten hat einen Wert. Lass das Gerät leer, um das Vorbefüllen zu überspringen und die Einrichtung fortzusetzen; der Weg über das Modbus-Paket-Präfix befindet sich auf der Optionsseite unter „Aus einem Wärmepumpengerät vorbefüllen“.",
+       "prefill_nothing_suggested": "Aus dieser Quelle gibt es nichts vorzuschlagen: Keine zugeordnete Entität enthält einen Wert, oder alle Werte sind hier bereits gesetzt. Prüfe das Präfix oder wähle das Wärmepumpengerät.",
+       "dhw_windows_day_selector": "Dieses Feld nennt seinen Tag bereits, gib daher nur reine Zeiten ein, z. B. 06:00-08:30. Tagesauswahlen wie „weekdays 06:00-08:30“ gehören in das normale Zeitfenster-Feld oben.",
+-      "combi_needs_store": "Ein Kombispeicher ist der Pufferspeicher selbst: er erfordert ein drosselndes Mischventil, einen Pufferspeicher von mindestens 100 L, eingeschaltetes Warmwasser und keine Holzheizschlange am Warmwasser. Das ändern oder den Kombispeicher ausschalten.",
++      "combi_needs_store": "Ein Kombispeicher erfordert ein drosselndes Mischventil, mindestens 100 L in seinen beiden Teilen zusammen, eingeschaltetes Warmwasser und keine Holzheizschlange am Warmwasser. Ändere das oder wähle bei Kombispeicher „Zwei getrennte Speicher“.",
+       "heat_curve_not_offset": "Der eigene Wertebereich dieser Entität enthält 0 nicht, sie ist also kein Offset: Sie sieht wie ein absoluter Kurvenpunkt aus. Wähle die Offset-Entität des Reglers.",
+       "heat_curve_unreadable": "Diese Entität hat gerade keinen Wert, daher ist unbekannt, auf welchen Wert sie beim Ausschalten zurückgesetzt würde. Wähle eine Entität, die einen Wert meldet, oder speichere erneut, sobald sie es tut.",
+       "heat_curve_out_of_range": "Diese Entität zeigt einen Wert außerhalb ihres eigenen angegebenen Bereichs, daher kann sie nicht sicher verschoben werden. Prüfe die Entität zuerst in ihrer Integration.",
+@@ -2426,7 +2426,7 @@
+       "zone_night_above_day": "Setze das Nachtziel höchstens so hoch wie das Tagesziel.",
+       "emitter_kinds_against_answer": "Fußbodenheizung muss sowohl in dieser Liste als auch in der Antwort für dieses Geschoss oben stehen, oder in keiner von beiden: Die Antwort bestimmt, wie viel Wärme der Boden speichert.",
+       "emitter_size_without_kind": "Diese Größe gehört zu keiner Heizfläche. Wählen Sie die Art in der Liste desselben Geschosses, oder leeren Sie die Größe.",
+-      "combi_store_max_below_dhw": "Die maximale Pufferspeichertemperatur darf bei einem Kombispeicher nicht unter dem Warmwasser-Sollwert liegen."
++      "combi_store_max_below_dhw": "Mit diesen Warmwassereinstellungen muss der Kombispeicher {store_needed} °C erreichen, aber die „Maximale Pufferspeichertemperatur“ begrenzt ihn auf {store_max} °C. Erhöhe diese Grenze auf mindestens {store_needed} °C oder senke die Warmwassertemperaturen."
+     },
+     "abort": {
+       "already_configured": "Ein anderer Eintrag verwendet diese Preisquelle bereits mit diesen Entitäten, daher wurde nichts gespeichert. Ändern Sie jenen Eintrag oder wählen Sie hier andere Entitäten.",
+@@ -3135,12 +3135,12 @@
+         "step": {
+           "confirm": {
+             "title": "Ist das Wasser oben im Speicher deutlich wärmer als unten, meist um mehr als 10 Grad?",
+-            "description": "Kombispeicher werden jetzt als Warmwasser oben und Heizungswasser unten geplant. Bis zu deiner Antwort plant der Optimierer den Speicher als geschichtet (Anteil 0). Antworte einmal, wie sich dein Speicher verhält; beim Speichern wird die Integration neu geladen und dieser Hinweis entfernt.",
++            "description": "Kombispeicher werden jetzt als Warmwasser oben und Heizungswasser unten geplant. Bis zu deiner Antwort wird dein Speicher so geplant. Antworte einmal, wie sich dein Speicher verhält; beim Speichern wird die Integration neu geladen und dieser Hinweis entfernt.",
+             "data": {
+               "combi_store": "Wie verhält sich dein Kombispeicher?"
+             },
+             "data_description": {
+-              "combi_store": "Wähle ‚Ja, Warmwasser oben und Heizungswasser unten‘ für einen geschichteten Speicher (Anteil 0), ‚Kein deutlicher Unterschied‘ für einen gemischten Speicher (Anteil 0,7) oder ‚Tank-in-Tank‘ (Anteil 0)."
++              "combi_store": "Wähle ‚Ja, Warmwasser oben und Heizungswasser unten‘, wenn es oben deutlich wärmer ist, ‚Kein deutlicher Unterschied‘, wenn der ganze Speicher etwa gleich warm ist, oder Tank-in-Tank, wenn ein kleinerer Warmwasserspeicher im größeren sitzt."
+             }
+           }
+         },
+diff --git a/custom_components/heatpump_optimizer/translations/en.json b/custom_components/heatpump_optimizer/translations/en.json
+index 33eaca170b..ca55c9af48 100644
+--- a/custom_components/heatpump_optimizer/translations/en.json
++++ b/custom_components/heatpump_optimizer/translations/en.json
+@@ -215,7 +215,7 @@
+           "dhw_windows": "Times hot water must be available, e.g. 06:00-08:30, 17:00-22:00. Different days can get different times with a day selector: \"weekdays 06:00-08:30, weekend 08:00-09:30\", or specific days: \"Mo 05:30-07:00, Tu-Fr 06:00-08:00, Sa,Su 08:00-09:30\". Without a selector the times apply every day.",
+           "dhw_min_temperature": "The temperature the plan aims to reach in the tank during the periods above. Around 45 °C is enough for a normal shower.",
+           "dhw_idle_min_temperature": "How cold the tank is allowed to get outside those periods. Lower saves more. The default is roughly room temperature, meaning no energy is spent at all.",
+-          "dhw_setpoint": "An upper limit on charging, not a target. Before each hot water period the tank is brought to the temperature the expected hot water use needs, between Hot water temperature you need and this limit; it is filled higher than that only when storing extra cheap heat pays off. The anti-legionella cycle is the exception and can take the tank above this limit. In a combi tank the limit also gives way where the heating, or the Hot water temperature you need, takes a hotter tank.",
++          "dhw_setpoint": "An upper limit on charging, not a target. Before each hot water period the tank is brought to the temperature the expected hot water use needs, between Hot water temperature you need and this limit; it is filled higher than that only when storing extra cheap heat pays off. The anti-legionella cycle is the exception and can take the tank above this limit. On a combi store this is the limit of the hot-water part, and it gives way where Hot water temperature you need takes a hotter tank; the heating part may be charged to Maximum buffer tank temperature.",
+           "dhw_tank_volume": "Litres. A larger tank stores more cheap electricity and can skip more expensive hours.",
+           "dhw_daily_consumption": "Roughly how many litres of hot water your household uses per day. Used to work out how much to store before each period.",
+           "dhw_cooling_rate": "How fast the tank cools when nobody uses hot water, measured at 45 °C in a 20 °C room. This is only a starting point: the integration measures your tank's actual cooling and refines it automatically. A tank that holds heat well can be charged further ahead of time, so more of the heating lands in cheap hours. Changing it restarts the learning from the new value.",
+@@ -1092,7 +1092,7 @@
+       },
+       "hot_water": {
+         "title": "Hot water",
+-        "description": "Tell the optimizer when you actually need hot water. It then aims to have a usable tank temperature ready during those periods and heats the water in the cheapest hours beforehand. Outside those periods the tank may cool, so nothing is spent keeping water hot that nobody uses.",
++        "description": "Tell the optimizer when you actually need hot water. It then aims to have a usable tank temperature ready during those periods and heats the water in the cheapest hours beforehand. Outside those periods the tank may cool, so nothing is spent keeping water hot that nobody uses.\n\n{combi_note}",
+         "data": {
+           "after_save": "After saving"
+         },
+@@ -1147,7 +1147,7 @@
+             "data_description": {
+               "dhw_idle_min_temperature": "How cold the tank is allowed to get outside those periods. Lower saves more. The default is roughly room temperature, meaning no energy is spent at all.",
+               "dhw_min_temperature": "The temperature the plan aims to reach in the tank during the periods above. Around 45 °C is enough for a normal shower.",
+-              "dhw_setpoint": "An upper limit on charging, not a target. Before each hot water period the tank is brought to the temperature the expected hot water use needs, between Hot water temperature you need and this limit; it is filled higher than that only when storing extra cheap heat pays off. The anti-legionella cycle is the exception and can take the tank above this limit. In a combi tank the limit also gives way where the heating, or the Hot water temperature you need, takes a hotter tank.",
++              "dhw_setpoint": "An upper limit on charging, not a target. Before each hot water period the tank is brought to the temperature the expected hot water use needs, between Hot water temperature you need and this limit; it is filled higher than that only when storing extra cheap heat pays off. The anti-legionella cycle is the exception and can take the tank above this limit. On a combi store this is the limit of the hot-water part, and it gives way where Hot water temperature you need takes a hotter tank; the heating part may be charged to Maximum buffer tank temperature.",
+               "dhw_setpoint_entity": "Optional. The number, helper, climate or water_heater entity that is the pump's own hot-water set-point. When it sits below the disinfection temperature or the hot-water minimum you configured here, a repair card offers to raise it to that figure."
+             }
+           },
+@@ -1168,7 +1168,7 @@
+       },
+       "building": {
+         "title": "Heating system and heat storage",
+-        "description": "Everything between the heat sources and the emitters: the mixing valve, the buffer tank as a store, and the wood furnace tank with its probes. Leave the valve at \"No mixing valve\" if you do not have one — the model is already correct for that case. The valve settings work with the single-zone and the two-zone model; only writing a Flow temperature to the valve control entity needs the two-zone model.",
++        "description": "Everything between the heat sources and the emitters: the mixing valve, the buffer tank as a store, and the wood furnace tank with its probes. Leave the valve at \"No mixing valve\" if you do not have one — the model is already correct for that case. The valve settings work with the single-zone and the two-zone model; only writing a Flow temperature to the valve control entity needs the two-zone model.\n\n{combi_note}",
+         "data": {
+           "after_save": "After saving"
+         },
+@@ -1205,7 +1205,7 @@
+             },
+             "data_description": {
+               "buffer_max_temperature": "The tank is never charged above this, however cheap electricity is.",
+-              "buffer_tank_volume": "Litres. The tank between the heat pump and the heating circuits. The optimizer plans around it as a store of cheap heat only once a throttling mixing valve is set up in Options and the tank holds at least 100 litres; otherwise the volume only sizes the tank in the model. On a combi store: together they are the whole tank. Half each if you do not know. Do not enter the whole tank as the buffer."
++              "buffer_tank_volume": "Litres. The tank between the heat pump and the heating circuits. The optimizer plans around it as a store of cheap heat only once a throttling mixing valve is set up in Options and the tank holds at least 100 litres; otherwise the volume only sizes the tank in the model. On a combi store, this and Hot water tank size (on the hot water tank page) are together the whole tank: enter half in each if you do not know. Do not enter the whole tank here."
+             }
+           },
+           "plant_room": {
+@@ -1233,7 +1233,7 @@
+               "combi_dhw_effectiveness": "How close the tap water gets to the tank temperature at your usual draw flow, from 0.1 to 1: (tap − cold inlet) / (tank − cold inlet). About 0.85 for a coil, 0.95 for a tank-in-tank and 0.75 for a fresh-water station. A station's effectiveness falls as the flow rises, so read its table at your typical flow; manufacturers recommend at most 60 °C on the primary side against scaling. To measure yours: let hot water run at full flow for a few minutes with a thermometer in the stream while you read the same tank sensor the optimizer uses, do it with a fully charged tank, since a tank that is warmer at the top than at the sensor reads higher; then do the same with the cold tap, and enter the cold value under Hot water tank and inlet → Cold water inlet temperature.",
+               "combi_potable_volume_l": "Litres of drinking water standing inside the tank: the coil's content, or the inner tank (about 100–250 L). 0 for a fresh-water station.",
+               "dhw_combi_legionella_force": "With 3 L or less of drinking water in the tank there is none standing to disinfect, so the legionella cycle is off by default; turn this on to run it anyway. Whether a tank this small needs the cycle follows local guidance; ask your installer.",
+-              "combi_store": "Choose how your combi store behaves when one tank serves both heating and hot water. Is the water at the top of the tank clearly warmer than at the bottom, usually by more than 10 degrees? Two separate tanks leaves this as separate tanks. Layered plans hot water on top and heating water below (share 0); No clear difference warms the lower zone too (share 0.7); Tank-in-tank models a smaller potable tank inside the larger vessel (share 0)."
++              "combi_store": "For one tank that serves both heating and hot water. Is the water at the top clearly warmer than at the bottom, usually by more than 10 degrees? Yes: hot water is planned on top and heating water below. No clear difference: a hot water charge also warms the lower part. Tank in tank: a smaller hot-water tank inside the larger one. Two separate tanks: this is no combi store. A combi store needs a throttling mixing valve, at least 100 L in its two parts together, hot water turned on and no wood coil heating the hot water."
+             }
+           },
+           "wood": {
+@@ -1533,7 +1533,7 @@
+       },
+       "thermal_model": {
+         "title": "Thermal model (expert)",
+-        "description": "The raw numbers behind the thermal model, otherwise only asked during setup. A number left empty keeps its current value and is never saved, so a single-zone house stays single-zone. The two-zone values are on the Two-zone model page: with Two-zone model set to Automatic, saving a zone value turns the two-zone model on, and On or Off forces it either way.\n\n{preset_warning}\n\n{learned_note}",
++        "description": "The raw numbers behind the thermal model, otherwise only asked during setup. A number left empty keeps its current value and is never saved, so a single-zone house stays single-zone. The two-zone values are on the Two-zone model page: with Two-zone model set to Automatic, saving a zone value turns the two-zone model on, and On or Off forces it either way.\n\n{preset_warning}\n\n{learned_note}\n\n{combi_note}",
+         "data": {
+           "house_thermal_mass": "House thermal mass (kWh/°C)",
+           "house_heat_loss_coefficient": "Heat loss coefficient (kW/°C)",
+@@ -1845,7 +1845,7 @@
+       },
+       "hot_water_tank": {
+         "title": "Hot water tank and inlet",
+-        "description": "Tank size, cold-water inlet and advanced DHW learning.\n\n{learned_note}",
++        "description": "Tank size, cold-water inlet and advanced DHW learning.\n\n{learned_note}\n\n{combi_note}",
+         "data": {
+           "after_save": "After saving"
+         },
+@@ -1864,7 +1864,7 @@
+             "data_description": {
+               "dhw_cooling_rate": "How fast the tank cools when nobody uses hot water, measured at 45 °C in a 20 °C room. This is only a starting point: the integration measures your tank's actual cooling and refines it automatically. A tank that holds heat well can be charged further ahead of time, so more of the heating lands in cheap hours. Changing it restarts the learning from the new value.",
+               "dhw_daily_consumption": "Roughly how many litres of hot water your household uses per day. Used to work out how much to store before each period.",
+-              "dhw_tank_volume": "Litres. A larger tank stores more cheap electricity and can skip more expensive hours. Changing it restarts the learned tank heat loss from the configured rate. On a combi store: together they are the whole tank. Half each if you do not know. Do not enter the whole tank as the buffer.",
++              "dhw_tank_volume": "Litres. A larger tank stores more cheap electricity and can skip more expensive hours. Changing it restarts the learned tank heat loss from the configured rate. On a combi store, this and Buffer tank size (on the heating system page) are together the whole tank: enter half in each if you do not know. Do not enter the whole tank here.",
+               "shower_flow_lpm": "Your shower head's flow. Only used to translate the tank's content into shower minutes on the DHW Mixed Water sensor."
+             }
+           },
+@@ -2386,7 +2386,7 @@
+       "prefill_device_unreadable": "That device could not be read. Its integration has no mapping here yet, or none of its entities holds a value. Leave the device empty to skip the pre-fill and continue setup; the Modbus package prefix route is on the options page, under Pre-fill from a heat pump device.",
+       "prefill_nothing_suggested": "There is nothing to suggest from that source: no entity it maps holds a value, or every value is already set here. Check the prefix, or pick the heat pump device.",
+       "dhw_windows_day_selector": "This field already names its day, so enter plain times only, e.g. 06:00-08:30. Day selectors like \"weekdays 06:00-08:30\" belong in the ordinary windows field above.",
+-      "combi_needs_store": "A combi tank is the buffer store itself: it needs a throttling mixing valve, a buffer tank of at least 100 L, hot water turned on and no wood coil heating the hot water. Change those or turn the combi tank off.",
++      "combi_needs_store": "A combi store needs a throttling mixing valve, at least 100 L in its two parts together, hot water turned on and no wood coil heating the hot water. Change those, or set Combi store to Two separate tanks.",
+       "heat_curve_not_offset": "That entity's own range does not include 0, so it is not an offset: it looks like an absolute curve point. Choose the controller's offset entity.",
+       "heat_curve_unreadable": "That entity holds no reading now, so the value it would be returned to on off is unknown. Choose an entity that reports a value, or save again once it does.",
+       "heat_curve_out_of_range": "That entity reads a value outside its own declared range, so it cannot be displaced safely. Check the entity in its integration first.",
+@@ -2426,7 +2426,7 @@
+       "zone_night_above_day": "Set the night target no higher than the day target.",
+       "emitter_kinds_against_answer": "Floor heating must be in both this list and this floor's answer above, or in neither: the answer sets how much heat the floor stores.",
+       "emitter_size_without_kind": "This size has no emitter to belong to. Pick its kind in the list for the same floor, or clear the size.",
+-      "combi_store_max_below_dhw": "The buffer tank maximum temperature cannot be below the hot-water set-point on a combi store."
++      "combi_store_max_below_dhw": "With these hot water settings the combi store has to reach {store_needed} °C, but Maximum buffer tank temperature stops it at {store_max} °C. Raise that maximum to {store_needed} °C or more, or lower the hot water temperatures."
+     },
+     "abort": {
+       "already_configured": "Another entry already uses this price source with these entities, so nothing was saved. Change that entry, or choose other entities here.",
+@@ -3135,12 +3135,12 @@
+         "step": {
+           "confirm": {
+             "title": "Is the water at the top of the tank clearly warmer than at the bottom, usually by more than 10 degrees?",
+-            "description": "Combi tanks are now planned as hot water on top and heating water below. Until you answer, the optimizer plans your store as layered (share 0). Answer once how your tank behaves; saving reloads the integration and clears this notice.",
++            "description": "Combi tanks are now planned as hot water on top and heating water below. Until you answer, your store is planned that way. Answer once how your tank behaves; saving reloads the integration and clears this notice.",
+             "data": {
+               "combi_store": "How does your combi store behave?"
+             },
+             "data_description": {
+-              "combi_store": "Choose ‘Yes, hot water on top and heating water below’ for a layered store (share 0), ‘No clear difference’ for a mixed store (share 0.7), or ‘Tank in tank’ (share 0)."
++              "combi_store": "Choose ‘Yes, hot water on top and heating water below’ if the top is clearly warmer, ‘No clear difference’ if the whole tank is about equally warm, or tank in tank if a smaller hot-water tank sits inside the larger one."
+             }
+           }
+         },
+diff --git a/custom_components/heatpump_optimizer/translations/fi.json b/custom_components/heatpump_optimizer/translations/fi.json
+index e9131ebd41..ccc3b72196 100644
+--- a/custom_components/heatpump_optimizer/translations/fi.json
++++ b/custom_components/heatpump_optimizer/translations/fi.json
+@@ -215,7 +215,7 @@
+           "dhw_windows": "Ajat, jolloin lämmintä vettä pitää olla saatavilla, esim. 06:00-08:30, 17:00-22:00. Eri päiville voi antaa eri ajat päivävalitsimella: \"weekdays 06:00-08:30, weekend 08:00-09:30\", tai yksittäisille päiville: \"Mo 05:30-07:00, Tu-Fr 06:00-08:00, Sa,Su 08:00-09:30\". Ilman valitsinta ajat koskevat joka päivää.",
+           "dhw_min_temperature": "Lämpötila, johon suunnitelma pyrkii varaajassa yllä olevina aikoina. Noin 45 °C riittää tavalliseen suihkuun.",
+           "dhw_idle_min_temperature": "Kuinka kylmäksi varaaja saa mennä näiden aikojen ulkopuolella. Mitä alempi, sitä enemmän säästät. Oletus on suunnilleen huonelämpötila, jolloin energiaa ei kulu lainkaan.",
+-          "dhw_setpoint": "Latauksen yläraja, ei tavoite. Ennen jokaista lämpimän veden jaksoa varaaja nostetaan lämpötilaan, jonka odotettu lämpimän veden käyttö vaatii, välille Tarvitsemasi lämpimän veden lämpötila ja tämä raja; sitä korkeammaksi se täytetään vain, kun ylimääräisen halvan lämmön varastointi kannattaa. Legionellakierto on poikkeus, ja se voi nostaa varaajan tämän rajan yli. Yhdistelmävaraajassa raja joustaa myös silloin, kun lämmitys tai Tarvitsemasi lämpimän veden lämpötila vaatii kuumemman varaajan.",
++          "dhw_setpoint": "Latauksen yläraja, ei tavoite. Ennen jokaista lämpimän veden jaksoa varaaja nostetaan lämpötilaan, jonka odotettu lämpimän veden käyttö vaatii, välille Tarvitsemasi lämpimän veden lämpötila ja tämä raja; sitä korkeammaksi se täytetään vain, kun ylimääräisen halvan lämmön varastointi kannattaa. Legionellakierto on poikkeus, ja se voi nostaa varaajan tämän rajan yli. Yhdistelmävaraajassa tämä on käyttövesiosan raja, ja se joustaa, kun Tarvitsemasi lämpimän veden lämpötila vaatii kuumemman varaajan; lämmitysosan saa ladata arvoon Puskurivaraajan enimmäislämpötila.",
+           "dhw_tank_volume": "Litroina. Suurempi varaaja varastoi enemmän halpaa sähköä ja voi ohittaa enemmän kalliita tunteja.",
+           "dhw_daily_consumption": "Suunnilleen kuinka monta litraa lämmintä vettä kotitaloutesi käyttää päivässä. Käytetään laskemaan, kuinka paljon varastoidaan ennen kutakin jaksoa.",
+           "dhw_cooling_rate": "Kuinka nopeasti varaaja jäähtyy, kun kukaan ei käytä lämmintä vettä, mitattuna 45 °C:ssa 20 °C:n huoneessa. Tämä on vain lähtökohta: integraatio mittaa varaajasi todellisen jäähtymisen ja tarkentaa arvoa automaattisesti. Lämpöä hyvin pitävä varaaja voidaan ladata pidemmälle etukäteen, jolloin suurempi osa lämmityksestä osuu edullisiin tunteihin. Jos muutat arvoa, oppiminen alkaa alusta uudesta arvosta.",
+@@ -1092,7 +1092,7 @@
+       },
+       "hot_water": {
+         "title": "Lämmin vesi",
+-        "description": "Kerro optimoijalle, milloin tarvitset lämmintä vettä. Se pyrkii pitämään käyttökelpoisen varaajan lämpötilan valmiina näinä aikoina ja lämmittää veden edullisimpina tunteina ennen niitä. Näiden aikojen ulkopuolella varaaja saa jäähtyä, joten energiaa ei kulu veden pitämiseen kuumana, kun kukaan ei sitä käytä.",
++        "description": "Kerro optimoijalle, milloin tarvitset lämmintä vettä. Se pyrkii pitämään käyttökelpoisen varaajan lämpötilan valmiina näinä aikoina ja lämmittää veden edullisimpina tunteina ennen niitä. Näiden aikojen ulkopuolella varaaja saa jäähtyä, joten energiaa ei kulu veden pitämiseen kuumana, kun kukaan ei sitä käytä.\n\n{combi_note}",
+         "data": {
+           "after_save": "Tallennuksen jälkeen"
+         },
+@@ -1147,7 +1147,7 @@
+             "data_description": {
+               "dhw_idle_min_temperature": "Kuinka kylmäksi varaaja saa mennä näiden aikojen ulkopuolella. Mitä alempi, sitä enemmän säästät. Oletus on suunnilleen huonelämpötila, jolloin energiaa ei kulu lainkaan.",
+               "dhw_min_temperature": "Lämpötila, johon suunnitelma pyrkii varaajassa yllä olevina aikoina. Noin 45 °C riittää tavalliseen suihkuun.",
+-              "dhw_setpoint": "Latauksen yläraja, ei tavoite. Ennen jokaista lämpimän veden jaksoa varaaja nostetaan lämpötilaan, jonka odotettu lämpimän veden käyttö vaatii, välille Tarvitsemasi lämpimän veden lämpötila ja tämä raja; sitä korkeammaksi se täytetään vain, kun ylimääräisen halvan lämmön varastointi kannattaa. Legionellakierto on poikkeus, ja se voi nostaa varaajan tämän rajan yli. Yhdistelmävaraajassa raja joustaa myös silloin, kun lämmitys tai Tarvitsemasi lämpimän veden lämpötila vaatii kuumemman varaajan.",
++              "dhw_setpoint": "Latauksen yläraja, ei tavoite. Ennen jokaista lämpimän veden jaksoa varaaja nostetaan lämpötilaan, jonka odotettu lämpimän veden käyttö vaatii, välille Tarvitsemasi lämpimän veden lämpötila ja tämä raja; sitä korkeammaksi se täytetään vain, kun ylimääräisen halvan lämmön varastointi kannattaa. Legionellakierto on poikkeus, ja se voi nostaa varaajan tämän rajan yli. Yhdistelmävaraajassa tämä on käyttövesiosan raja, ja se joustaa, kun Tarvitsemasi lämpimän veden lämpötila vaatii kuumemman varaajan; lämmitysosan saa ladata arvoon Puskurivaraajan enimmäislämpötila.",
+               "dhw_setpoint_entity": "Valinnainen. Numero-, apu-, climate- tai water_heater-entiteetti, joka on pumpun oma lämpimän veden asetusarvo. Kun se on alempana kuin tässä määrittämäsi desinfiointilämpötila tai lämpimän veden vähimmäisarvo, korjauskortti tarjoutuu nostamaan sen kyseiseen lukuun."
+             }
+           },
+@@ -1168,7 +1168,7 @@
+       },
+       "building": {
+         "title": "Lämmitysjärjestelmä ja lämmönvarastointi",
+-        "description": "Kaikki lämmönlähteiden ja luovuttimien välillä: sekoitusventtiili, puskurivaraaja varastona ja puukattilan varaaja antureineen. Jätä venttiili arvoon \"Ei sekoitusventtiiliä\", jos sinulla ei ole sellaista — malli on jo oikea sille tapaukselle. Venttiilin asetukset toimivat yhden ja kahden vyöhykkeen mallilla; vain Menoveden lämpötilan kirjoittaminen venttiilin ohjausentiteettiin vaatii kaksivyöhykemallin.",
++        "description": "Kaikki lämmönlähteiden ja luovuttimien välillä: sekoitusventtiili, puskurivaraaja varastona ja puukattilan varaaja antureineen. Jätä venttiili arvoon \"Ei sekoitusventtiiliä\", jos sinulla ei ole sellaista — malli on jo oikea sille tapaukselle. Venttiilin asetukset toimivat yhden ja kahden vyöhykkeen mallilla; vain Menoveden lämpötilan kirjoittaminen venttiilin ohjausentiteettiin vaatii kaksivyöhykemallin.\n\n{combi_note}",
+         "data": {
+           "after_save": "Tallennuksen jälkeen"
+         },
+@@ -1205,7 +1205,7 @@
+             },
+             "data_description": {
+               "buffer_max_temperature": "Varaajaa ei koskaan ladata tämän yli, vaikka sähkö olisi kuinka halpaa.",
+-              "buffer_tank_volume": "Litroina. Lämpöpumpun ja lämmityspiirien välinen varaaja. Optimoija suunnittelee sen halvan lämmön varastona vasta, kun asetuksissa on otettu käyttöön kuristava sekoitusventtiili ja varaaja on vähintään 100 litran kokoinen; muuten tilavuus vain mitoittaa varaajan mallissa. Yhdistelmävaraajassa: yhdessä ne ovat koko varaaja. Puolet kummallekin, jos et tiedä. Älä syötä koko varaajaa puskuriksi."
++              "buffer_tank_volume": "Litroina. Lämpöpumpun ja lämmityspiirien välinen varaaja. Optimoija suunnittelee sen halvan lämmön varastona vasta, kun asetuksissa on otettu käyttöön kuristava sekoitusventtiili ja varaaja on vähintään 100 litran kokoinen; muuten tilavuus vain mitoittaa varaajan mallissa. Yhdistelmävaraajassa tämä ja Käyttövesivaraajan koko (lämminvesivaraajan sivulla) ovat yhdessä koko varaaja: syötä kumpaankin puolet, jos et tiedä. Älä syötä koko varaajaa tähän."
+             }
+           },
+           "plant_room": {
+@@ -1233,7 +1233,7 @@
+               "combi_dhw_effectiveness": "Kuinka lähelle varaajan lämpötilaa hanavesi pääsee tavallisella käyttövirtaamallasi, väliltä 0,1–1: (hana − kylmä tulo) / (varaaja − kylmä tulo). Noin 0,85 kierukalle, 0,95 säiliö säiliössä -ratkaisulle ja 0,75 tuorevesiasemalle. Aseman hyötysuhde laskee virtaaman kasvaessa, joten lue sen taulukko tyypillisellä virtaamallasi; valmistajat suosittelevat enintään 60 °C:ta primääripuolella kalkkeutumisen estämiseksi. Oman arvosi mittaamiseksi: anna lämpimän veden valua täydellä virtaamalla muutaman minuutin ajan lämpömittari virrassa samalla, kun luet samaa varaajan anturia, jota optimoija käyttää; tee se täyteen ladatulla varaajalla, koska varaaja, jonka yläosa on anturia lämpimämpi, lukee korkeammalle; tee sitten sama kylmällä hanalla ja syötä kylmä arvo kohtaan Käyttövesivaraaja ja sisääntulo → Kylmän veden tulolämpötila.",
+               "combi_potable_volume_l": "Varaajan sisällä olevan talousveden litrat: kierukan sisältö tai sisäsäiliö (noin 100–250 l). 0 tuorevesiasemalle.",
+               "dhw_combi_legionella_force": "Kun varaajassa on enintään 3 l talousvettä, ei ole seisovaa vettä desinfioitavaksi, joten legionellakierto on oletuksena pois; ota tämä käyttöön ajaaksesi sen silti. Se, tarvitseeko näin pieni varaaja kierron, noudattaa paikallisia ohjeita; kysy asentajaltasi.",
+-              "combi_store": "Valitse, miten yhdistelmävaraajasi toimii, kun yksi varaaja palvelee sekä lämmitystä että lämmintä vettä. Onko vesi varaajan yläosassa selvästi lämpimämpää kuin alaosassa, yleensä yli 10 astetta? Kaksi erillistä varaajaa jättää tämän erillisiksi varaajiksi. Kerrostunut suunnittelee lämpimän veden ylös ja lämmitysveden alas (osuus 0); Ei selvää eroa lämmittää myös alaosaa (osuus 0,7); Säiliö säiliössä mallintaa pienemmän käyttövesisäiliön suuremman sisällä (osuus 0)."
++              "combi_store": "Yhdelle varaajalle, joka palvelee sekä lämmitystä että lämmintä vettä. Onko vesi yläosassa selvästi lämpimämpää kuin alaosassa, yleensä yli 10 astetta? Kyllä: lämmin vesi suunnitellaan ylös ja lämmitysvesi alas. Ei selvää eroa: lämpimän veden lataus lämmittää myös alaosaa. Säiliö säiliössä: pienempi käyttövesisäiliö suuremman sisällä. Kaksi erillistä varaajaa: tämä ei ole yhdistelmävaraaja. Yhdistelmävaraaja vaatii kuristavan sekoitusventtiilin, vähintään 100 l sen kahdessa osassa yhteensä, lämpimän veden käyttöön eikä puukierukkaa lämmittämässä lämmintä vettä."
+             }
+           },
+           "wood": {
+@@ -1533,7 +1533,7 @@
+       },
+       "thermal_model": {
+         "title": "Lämpömalli (asiantuntija)",
+-        "description": "Lämpömallin raa'at luvut, joita muuten kysytään vain asennuksen aikana. Tyhjäksi jätetty lukukenttä säilyttää nykyisen arvonsa eikä sitä koskaan tallenneta, joten yksivyöhykkeinen talo pysyy yksivyöhykkeisenä. Kaksivyöhykearvot ovat Kaksivyöhykemalli-sivulla: kun Kaksivyöhykemalli on tilassa Automaattinen, vyöhykearvon tallentaminen ottaa kaksivyöhykemallin käyttöön, ja Päällä tai Pois pakottaa sen kumpaankin suuntaan.\n\n{preset_warning}\n\n{learned_note}",
++        "description": "Lämpömallin raa'at luvut, joita muuten kysytään vain asennuksen aikana. Tyhjäksi jätetty lukukenttä säilyttää nykyisen arvonsa eikä sitä koskaan tallenneta, joten yksivyöhykkeinen talo pysyy yksivyöhykkeisenä. Kaksivyöhykearvot ovat Kaksivyöhykemalli-sivulla: kun Kaksivyöhykemalli on tilassa Automaattinen, vyöhykearvon tallentaminen ottaa kaksivyöhykemallin käyttöön, ja Päällä tai Pois pakottaa sen kumpaankin suuntaan.\n\n{preset_warning}\n\n{learned_note}\n\n{combi_note}",
+         "data": {
+           "house_thermal_mass": "Talon lämpömassa (kWh/°C)",
+           "house_heat_loss_coefficient": "Lämpöhäviökerroin (kW/°C)",
+@@ -1845,7 +1845,7 @@
+       },
+       "hot_water_tank": {
+         "title": "Käyttövesivaraaja ja sisääntulo",
+-        "description": "Varaajan koko, kylmävesisisääntulo ja edistynyt käyttöveden oppiminen.\n\n{learned_note}",
++        "description": "Varaajan koko, kylmävesisisääntulo ja edistynyt käyttöveden oppiminen.\n\n{learned_note}\n\n{combi_note}",
+         "data": {
+           "after_save": "Tallennuksen jälkeen"
+         },
+@@ -1864,7 +1864,7 @@
+             "data_description": {
+               "dhw_cooling_rate": "Kuinka nopeasti varaaja jäähtyy, kun kukaan ei käytä lämmintä vettä, mitattuna 45 °C:ssa 20 °C:n huoneessa. Tämä on vain lähtökohta: integraatio mittaa varaajasi todellisen jäähtymisen ja tarkentaa arvoa automaattisesti. Lämpöä hyvin pitävä varaaja voidaan ladata pidemmälle etukäteen, jolloin suurempi osa lämmityksestä osuu edullisiin tunteihin. Jos muutat arvoa, oppiminen alkaa alusta uudesta arvosta.",
+               "dhw_daily_consumption": "Suunnilleen kuinka monta litraa lämmintä vettä kotitaloutesi käyttää päivässä. Käytetään laskemaan, kuinka paljon varastoidaan ennen kutakin jaksoa.",
+-              "dhw_tank_volume": "Litroina. Suurempi varaaja varastoi enemmän halpaa sähköä ja voi ohittaa enemmän kalliita tunteja. Muuttaminen aloittaa opitun varaajan lämpöhäviön alusta asetetusta arvosta. Yhdistelmävaraajassa: yhdessä ne ovat koko varaaja. Puolet kummallekin, jos et tiedä. Älä syötä koko varaajaa puskuriksi.",
++              "dhw_tank_volume": "Litroina. Suurempi varaaja varastoi enemmän halpaa sähköä ja voi ohittaa enemmän kalliita tunteja. Muuttaminen aloittaa opitun varaajan lämpöhäviön alusta asetetusta arvosta. Yhdistelmävaraajassa tämä ja Puskurivaraajan koko (lämmitysjärjestelmän sivulla) ovat yhdessä koko varaaja: syötä kumpaankin puolet, jos et tiedä. Älä syötä koko varaajaa tähän.",
+               "shower_flow_lpm": "Suihkupäänne virtaama. Käytetään vain muuntamaan varaajan sisältö suihkuminuuteiksi Käyttövesi: sekoitettu -anturissa."
+             }
+           },
+@@ -2386,7 +2386,7 @@
+       "prefill_device_unreadable": "Laitetta ei voitu lukea. Sen integraatiolle ei ole vielä määritystä täällä, tai mikään sen entiteeteistä ei sisällä arvoa. Jätä laite tyhjäksi ohittaaksesi esitäytön ja jatkaaksesi asennusta; Modbus-paketin etuliitereitti on asetussivulla kohdassa Esitäytä lämpöpumppulaitteesta.",
+       "prefill_nothing_suggested": "Tästä lähteestä ei ole ehdotettavaa: millään sen entiteetillä ei ole arvoa, tai kaikki arvot on jo asetettu täällä. Tarkista etuliite tai valitse lämpöpumppulaite.",
+       "dhw_windows_day_selector": "Tämä kenttä nimeää jo päivänsä, joten syötä pelkät kellonajat, esim. 06:00-08:30. Päivävalitsimet kuten \"weekdays 06:00-08:30\" kuuluvat yllä olevaan tavalliseen jaksokenttään.",
+-      "combi_needs_store": "Yhdistelmävaraaja on itse puskurivarasto: se vaatii kuristavan sekoitusventtiilin, vähintään 100 l puskurivaraajan, lämpimän veden käyttöön ja ei puukierukkaa lämmittämässä lämmintä vettä. Muuta ne tai kytke yhdistelmävaraaja pois.",
++      "combi_needs_store": "Yhdistelmävaraaja vaatii kuristavan sekoitusventtiilin, vähintään 100 l sen kahdessa osassa yhteensä, lämpimän veden käyttöön eikä puukierukkaa lämmittämässä lämmintä vettä. Muuta ne tai valitse Yhdistelmävaraaja-kohdassa Kaksi erillistä varaajaa.",
+       "heat_curve_not_offset": "Tämän entiteetin oma alue ei sisällä 0:aa, joten se ei ole siirtymä: se näyttää absoluuttiselta käyräpisteeltä. Valitse ohjaimen siirtymäentiteetti.",
+       "heat_curve_unreadable": "Tämä entiteetti ei sisällä nyt lukemaa, joten arvo, johon se palautettaisiin pois-kytkettäessä, on tuntematon. Valitse entiteetti, joka ilmoittaa arvon, tai tallenna uudelleen, kun se ilmoittaa.",
+       "heat_curve_out_of_range": "Tämä entiteetti lukee arvon oman ilmoitetun alueensa ulkopuolelta, joten sitä ei voi siirtää turvallisesti. Tarkista entiteetti ensin sen integraatiosta.",
+@@ -2426,7 +2426,7 @@
+       "zone_night_above_day": "Aseta yön tavoite enintään yhtä korkeaksi kuin päivän tavoite.",
+       "emitter_kinds_against_answer": "Lattialämmityksen on oltava sekä tässä luettelossa että kerroksen vastauksessa yllä, tai ei kummassakaan: vastaus määrää, kuinka paljon lämpöä lattia varastoi.",
+       "emitter_size_without_kind": "Tämä koko ei kuulu millekään luovuttimelle. Valitse laji saman kerroksen luettelosta tai tyhjennä koko.",
+-      "combi_store_max_below_dhw": "Puskurivaraajan enimmäislämpötila ei voi olla yhdistelmävaraajassa käyttöveden asetusarvoa alempi."
++      "combi_store_max_below_dhw": "Näillä lämpimän veden asetuksilla yhdistelmävaraajan on saavutettava {store_needed} °C, mutta Puskurivaraajan enimmäislämpötila pysäyttää sen {store_max} °C:seen. Nosta enimmäislämpötila vähintään arvoon {store_needed} °C tai laske lämpimän veden lämpötiloja."
+     },
+     "abort": {
+       "already_configured": "Toinen merkintä käyttää jo tätä hintalähdettä näiden entiteettien kanssa, joten mitään ei tallennettu. Muuta sitä merkintää tai valitse tässä muut entiteetit.",
+@@ -3135,12 +3135,12 @@
+         "step": {
+           "confirm": {
+             "title": "Onko vesi varaajan yläosassa selvästi lämpimämpää kuin alaosassa, yleensä yli 10 astetta?",
+-            "description": "Yhdistelmävaraajat suunnitellaan nyt lämpimänä vetenä päällä ja lämmitysvetenä alla. Kunnes vastaat, optimoija suunnittelee varaajan kerrostuneena (osuus 0). Vastaa kerran varaajasi toiminnasta; tallennus lataa integraation uudelleen ja poistaa tämän ilmoituksen.",
++            "description": "Yhdistelmävaraajat suunnitellaan nyt niin, että lämmin vesi on ylhäällä ja lämmitysvesi alhaalla. Kunnes vastaat, varaajasi suunnitellaan näin. Vastaa kerran varaajasi toiminnasta; tallennus lataa integraation uudelleen ja poistaa tämän ilmoituksen.",
+             "data": {
+               "combi_store": "Miten yhdistelmävaraajasi toimii?"
+             },
+             "data_description": {
+-              "combi_store": "Valitse ‘Kyllä, lämmin vesi päällä ja lämmitysvesi alla’ kerrostuneelle varaajalle (osuus 0), ‘Ei selvää eroa’ sekoittuneelle (osuus 0,7) tai ‘Säiliö säiliössä’ (osuus 0)."
++              "combi_store": "Valitse ‘Kyllä, lämmin vesi päällä ja lämmitysvesi alla’, jos yläosa on selvästi lämpimämpi, ‘Ei selvää eroa’, jos koko varaaja on suunnilleen yhtä lämmin, tai säiliö säiliössä, jos pienempi käyttövesisäiliö on suuremman sisällä."
+             }
+           }
+         },
+diff --git a/custom_components/heatpump_optimizer/translations/nb.json b/custom_components/heatpump_optimizer/translations/nb.json
+index 42e4e3ed72..e9a961bd2f 100644
+--- a/custom_components/heatpump_optimizer/translations/nb.json
++++ b/custom_components/heatpump_optimizer/translations/nb.json
+@@ -215,7 +215,7 @@
+           "dhw_windows": "Tidene varmtvann må være tilgjengelig, f.eks. 06:00-08:30, 17:00-22:00. Ulike dager kan få ulike tider med en dagvelger: \"weekdays 06:00-08:30, weekend 08:00-09:30\", eller bestemte dager: \"Mo 05:30-07:00, Tu-Fr 06:00-08:00, Sa,Su 08:00-09:30\". Uten dagvelger gjelder tidene hver dag.",
+           "dhw_min_temperature": "Temperaturen planen sikter mot å nå i tanken i periodene ovenfor. Rundt 45 °C er nok til en vanlig dusj.",
+           "dhw_idle_min_temperature": "Hvor kald tanken får bli utenfor disse periodene. Lavere sparer mer. Standarden er omtrent romtemperatur, altså at det ikke brukes energi i det hele tatt.",
+-          "dhw_setpoint": "En øvre grense for lading, ikke et mål. Før hver varmtvannsperiode bringes tanken til temperaturen det forventede varmtvannsforbruket krever, mellom Varmtvannstemperatur du trenger og denne grensen; den fylles høyere enn det bare når det lønner seg å lagre ekstra billig varme. Antilegionella-syklusen er unntaket og kan ta tanken over denne grensen. I en kombitank viker grensen også når oppvarmingen, eller Varmtvannstemperatur du trenger, krever en varmere tank.",
++          "dhw_setpoint": "En øvre grense for lading, ikke et mål. Før hver varmtvannsperiode bringes tanken til temperaturen det forventede varmtvannsforbruket krever, mellom Varmtvannstemperatur du trenger og denne grensen; den fylles høyere enn det bare når det lønner seg å lagre ekstra billig varme. Antilegionella-syklusen er unntaket og kan ta tanken over denne grensen. I en kombitank er dette grensen for varmtvannsdelen, og den viker når Varmtvannstemperatur du trenger krever en varmere tank; varmedelen kan lades til Maksimal temperatur i buffertanken.",
+           "dhw_tank_volume": "Liter. En større tank lagrer mer billig strøm og kan hoppe over flere dyre timer.",
+           "dhw_daily_consumption": "Omtrent hvor mange liter varmtvann husstanden bruker per dag. Brukes til å regne ut hvor mye som skal lagres før hver periode.",
+           "dhw_cooling_rate": "Hvor raskt tanken kjøles ned når ingen bruker varmtvann, målt ved 45 °C i et rom på 20 °C. Dette er bare et utgangspunkt: integrasjonen måler tankens faktiske nedkjøling og finjusterer verdien automatisk. En tank som holder godt på varmen kan lades lenger i forveien, slik at mer av oppvarmingen havner i billige timer. Endrer du verdien, starter innlæringen på nytt fra den nye verdien.",
+@@ -1092,7 +1092,7 @@
+       },
+       "hot_water": {
+         "title": "Varmtvann",
+-        "description": "Fortell optimalisereren når du faktisk trenger varmtvann. Den sikter da mot å ha en brukbar tanktemperatur klar i de periodene, og varmer vannet i de billigste timene i forveien. Utenfor disse periodene kan tanken kjøles ned, så det brukes ikke penger på å holde vann varmt som ingen bruker.",
++        "description": "Fortell optimalisereren når du faktisk trenger varmtvann. Den sikter da mot å ha en brukbar tanktemperatur klar i de periodene, og varmer vannet i de billigste timene i forveien. Utenfor disse periodene kan tanken kjøles ned, så det brukes ikke penger på å holde vann varmt som ingen bruker.\n\n{combi_note}",
+         "data": {
+           "after_save": "Etter lagring"
+         },
+@@ -1147,7 +1147,7 @@
+             "data_description": {
+               "dhw_idle_min_temperature": "Hvor kald tanken får bli utenfor disse periodene. Lavere sparer mer. Standarden er omtrent romtemperatur, altså at det ikke brukes energi i det hele tatt.",
+               "dhw_min_temperature": "Temperaturen planen sikter mot å nå i tanken i periodene ovenfor. Rundt 45 °C er nok til en vanlig dusj.",
+-              "dhw_setpoint": "En øvre grense for lading, ikke et mål. Før hver varmtvannsperiode bringes tanken til temperaturen det forventede varmtvannsforbruket krever, mellom Varmtvannstemperatur du trenger og denne grensen; den fylles høyere enn det bare når det lønner seg å lagre ekstra billig varme. Antilegionella-syklusen er unntaket og kan ta tanken over denne grensen. I en kombitank viker grensen også når oppvarmingen, eller Varmtvannstemperatur du trenger, krever en varmere tank.",
++              "dhw_setpoint": "En øvre grense for lading, ikke et mål. Før hver varmtvannsperiode bringes tanken til temperaturen det forventede varmtvannsforbruket krever, mellom Varmtvannstemperatur du trenger og denne grensen; den fylles høyere enn det bare når det lønner seg å lagre ekstra billig varme. Antilegionella-syklusen er unntaket og kan ta tanken over denne grensen. I en kombitank er dette grensen for varmtvannsdelen, og den viker når Varmtvannstemperatur du trenger krever en varmere tank; varmedelen kan lades til Maksimal temperatur i buffertanken.",
+               "dhw_setpoint_entity": "Valgfritt. Tallet, hjelperen, climate- eller water_heater-entiteten som er pumpens eget settpunkt for varmtvann. Når den ligger under desinfeksjonstemperaturen eller varmtvannsminimumet du har konfigurert her, tilbyr et reparasjonskort å heve den til den verdien."
+             }
+           },
+@@ -1168,7 +1168,7 @@
+       },
+       "building": {
+         "title": "Varmesystem og varmelager",
+-        "description": "Alt mellom varmekildene og varmeavgiverne: shuntventilen, buffertanken som lager, og vedkjeltanken med sine følere. La ventilen stå på \"Ingen shuntventil\" hvis du ikke har noen — modellen er allerede riktig for det tilfellet. Ventilinnstillingene fungerer med modellen for én sone og for to soner; bare det å skrive en Turtemperatur til ventilens styringsentitet krever tosonemodellen.",
++        "description": "Alt mellom varmekildene og varmeavgiverne: shuntventilen, buffertanken som lager, og vedkjeltanken med sine følere. La ventilen stå på \"Ingen shuntventil\" hvis du ikke har noen — modellen er allerede riktig for det tilfellet. Ventilinnstillingene fungerer med modellen for én sone og for to soner; bare det å skrive en Turtemperatur til ventilens styringsentitet krever tosonemodellen.\n\n{combi_note}",
+         "data": {
+           "after_save": "Etter lagring"
+         },
+@@ -1205,7 +1205,7 @@
+             },
+             "data_description": {
+               "buffer_max_temperature": "Tanken lades aldri over denne, uansett hvor billig strømmen er.",
+-              "buffer_tank_volume": "Liter. Tanken mellom varmepumpen og varmekretsene. Optimalisereren planlegger rundt den som et lager av billig varme først når en strupende shuntventil er satt opp i Alternativer og tanken rommer minst 100 liter; ellers bestemmer volumet bare størrelsen på tanken i modellen. På en kombitank: til sammen er de hele tanken. Halvparten hver hvis du ikke vet. Ikke legg inn hele tanken som buffer."
++              "buffer_tank_volume": "Liter. Tanken mellom varmepumpen og varmekretsene. Optimalisereren planlegger rundt den som et lager av billig varme først når en strupende shuntventil er satt opp i Alternativer og tanken rommer minst 100 liter; ellers bestemmer volumet bare størrelsen på tanken i modellen. På en kombitank er dette og Størrelse på varmtvannsbereder (på siden for varmtvannstanken) til sammen hele tanken: legg inn halvparten i hver hvis du ikke vet. Ikke legg inn hele tanken her."
+             }
+           },
+           "plant_room": {
+@@ -1233,7 +1233,7 @@
+               "combi_dhw_effectiveness": "Hvor nær tappevannet kommer tanktemperaturen ved din vanlige tappestrøm, fra 0,1 til 1: (tappevann − kaldt tilløp) / (tank − kaldt tilløp). Omtrent 0,85 for en spiral, 0,95 for en tank-i-tank og 0,75 for en ferskvannsstasjon. En stasjons virkningsgrad faller når strømmen øker, så les tabellen ved din typiske strøm; produsentene anbefaler høyst 60 °C på primærsiden mot kalkavsetning. Slik måler du din: la varmtvannet renne for fullt i noen minutter med et termometer i strålen mens du leser samme tanksensor som optimalisereren bruker, gjør det med en fulladet tank, siden en tank som er varmere øverst enn ved sensoren gir en høyere måling; gjør så det samme med kaldtvannskranen, og oppgi kaldverdien under Varmtvannsbereder og tilløp → Temperatur på kaldtvannstilløpet.",
+               "combi_potable_volume_l": "Liter drikkevann som står i tanken: innholdet i spiralen, eller den indre tanken (omtrent 100–250 L). 0 for en ferskvannsstasjon.",
+               "dhw_combi_legionella_force": "Med 3 L eller mindre drikkevann i tanken er det ikke noe stående vann å desinfisere, så legionella-syklusen er av som standard; slå dette på for å kjøre den uansett. Om en så liten tank trenger syklusen avhenger av lokale retningslinjer; spør installatøren.",
+-              "combi_store": "Velg hvordan kombitanken din oppfører seg når én tank forsyner både oppvarming og varmtvann. Er vannet øverst i tanken tydelig varmere enn nederst, vanligvis mer enn 10 grader? To separate tanker lar dette stå som separate tanker. Lagdelt planlegger varmtvann øverst og varmevann nederst (andel 0); Ingen tydelig forskjell varmer også nedre sone (andel 0,7); Tank-i-tank modellerer en mindre varmtvannstank inni den større (andel 0)."
++              "combi_store": "For én tank som forsyner både oppvarming og varmtvann. Er vannet øverst tydelig varmere enn nederst, vanligvis mer enn 10 grader? Ja: varmtvann planlegges øverst og varmevann nederst. Ingen tydelig forskjell: en varmtvannslading varmer også den nedre delen. Tank-i-tank: en mindre varmtvannstank inni den større. To separate tanker: dette er ingen kombitank. En kombitank trenger en strupende shuntventil, minst 100 L i de to delene til sammen, varmtvann slått på og ingen vedspiral som varmer varmtvannet."
+             }
+           },
+           "wood": {
+@@ -1533,7 +1533,7 @@
+       },
+       "thermal_model": {
+         "title": "Termisk modell (ekspert)",
+-        "description": "De rå tallene bak den termiske modellen, ellers bare spurt om under oppsettet. Et tall som står tomt beholder sin nåværende verdi og lagres aldri, så et hus med én sone forblir ett med én sone. Verdiene for to soner ligger på siden Tosonemodell: med Tosonemodell satt til Automatisk slår lagring av en soneverdi på tosonemodellen, og På eller Av tvinger den den ene eller andre veien.\n\n{preset_warning}\n\n{learned_note}",
++        "description": "De rå tallene bak den termiske modellen, ellers bare spurt om under oppsettet. Et tall som står tomt beholder sin nåværende verdi og lagres aldri, så et hus med én sone forblir ett med én sone. Verdiene for to soner ligger på siden Tosonemodell: med Tosonemodell satt til Automatisk slår lagring av en soneverdi på tosonemodellen, og På eller Av tvinger den den ene eller andre veien.\n\n{preset_warning}\n\n{learned_note}\n\n{combi_note}",
+         "data": {
+           "house_thermal_mass": "Husets termiske masse (kWh/°C)",
+           "house_heat_loss_coefficient": "Varmetapskoeffisient (kW/°C)",
+@@ -1845,7 +1845,7 @@
+       },
+       "hot_water_tank": {
+         "title": "Varmtvannsbereder og tilløp",
+-        "description": "Tankstørrelse, kaldtvannstilløp og avansert læring for varmtvann.\n\n{learned_note}",
++        "description": "Tankstørrelse, kaldtvannstilløp og avansert læring for varmtvann.\n\n{learned_note}\n\n{combi_note}",
+         "data": {
+           "after_save": "Etter lagring"
+         },
+@@ -1864,7 +1864,7 @@
+             "data_description": {
+               "dhw_cooling_rate": "Hvor raskt tanken kjøles ned når ingen bruker varmtvann, målt ved 45 °C i et rom på 20 °C. Dette er bare et utgangspunkt: integrasjonen måler tankens faktiske nedkjøling og finjusterer verdien automatisk. En tank som holder godt på varmen kan lades lenger i forveien, slik at mer av oppvarmingen havner i billige timer. Endrer du verdien, starter innlæringen på nytt fra den nye verdien.",
+               "dhw_daily_consumption": "Omtrent hvor mange liter varmtvann husstanden bruker per dag. Brukes til å regne ut hvor mye som skal lagres før hver periode.",
+-              "dhw_tank_volume": "Liter. En større tank lagrer mer billig strøm og kan hoppe over flere dyre timer. Å endre den starter det innlærte varmetapet for tanken på nytt fra den innstilte verdien. På en kombitank: til sammen er de hele tanken. Halvparten hver hvis du ikke vet. Ikke legg inn hele tanken som buffer.",
++              "dhw_tank_volume": "Liter. En større tank lagrer mer billig strøm og kan hoppe over flere dyre timer. Å endre den starter det innlærte varmetapet for tanken på nytt fra den innstilte verdien. På en kombitank er dette og Størrelse på buffertank (på siden for varmesystemet) til sammen hele tanken: legg inn halvparten i hver hvis du ikke vet. Ikke legg inn hele tanken her.",
+               "shower_flow_lpm": "Strømningen i dusjhodet ditt. Brukes bare til å oversette tankens innhold til dusjminutter på sensoren Varmtvann: blandet."
+             }
+           },
+@@ -2386,7 +2386,7 @@
+       "prefill_device_unreadable": "Den enheten kunne ikke leses. Integrasjonen har ingen tilordning her ennå, eller ingen av entitetene har en verdi. La enheten stå tom for å hoppe over forhåndsutfyllingen og fortsette oppsettet; Modbus-pakkeprefikset finnes på alternativsiden, under Forhåndsutfyll fra en varmepumpeenhet.",
+       "prefill_nothing_suggested": "Det er ingenting å foreslå fra den kilden: ingen entitet den tilordner har en verdi, eller alle verdier er allerede satt her. Sjekk prefikset, eller velg varmepumpeenheten.",
+       "dhw_windows_day_selector": "Dette feltet navngir allerede dagen sin, så oppgi bare vanlige klokkeslett, f.eks. 06:00-08:30. Dagvelgere som \"weekdays 06:00-08:30\" hører hjemme i feltet for de vanlige tidsrommene ovenfor.",
+-      "combi_needs_store": "En kombitank er selve bufferlageret: den trenger en strupende shuntventil, en buffertank på minst 100 L, varmtvann slått på og ingen vedspiral som varmer varmtvannet. Endre disse eller slå av kombitanken.",
++      "combi_needs_store": "En kombitank trenger en strupende shuntventil, minst 100 L i de to delene til sammen, varmtvann slått på og ingen vedspiral som varmer varmtvannet. Endre disse, eller velg To separate tanker under Kombitank.",
+       "heat_curve_not_offset": "Den entitetens eget område inkluderer ikke 0, så den er ikke en forskyvning: den ser ut som et absolutt kurvepunkt. Velg regulatorens entitet for forskyvning.",
+       "heat_curve_unreadable": "Den entiteten har ingen avlesning nå, så verdien den ville blitt satt tilbake til ved av er ukjent. Velg en entitet som melder en verdi, eller lagre på nytt når den gjør det.",
+       "heat_curve_out_of_range": "Den entiteten leser en verdi utenfor sitt eget deklarerte område, så den kan ikke forskyves trygt. Sjekk entiteten i integrasjonen sin først.",
+@@ -2426,7 +2426,7 @@
+       "zone_night_above_day": "Sett nattmålet høyst like høyt som dagmålet.",
+       "emitter_kinds_against_answer": "Gulvvarme må stå både i denne listen og i svaret for etasjen over, eller i ingen av dem: svaret avgjør hvor mye varme gulvet lagrer.",
+       "emitter_size_without_kind": "Denne størrelsen hører ikke til noen varmeavgiver. Velg slaget i listen for samme etasje, eller tøm størrelsen.",
+-      "combi_store_max_below_dhw": "Buffertankens maksimale temperatur kan ikke være lavere enn varmtvannssettpunktet på en kombitank."
++      "combi_store_max_below_dhw": "Med disse varmtvannsinnstillingene må kombitanken nå {store_needed} °C, men Maksimal temperatur i buffertanken stopper den ved {store_max} °C. Hev den grensen til minst {store_needed} °C, eller senk varmtvannstemperaturene."
+     },
+     "abort": {
+       "already_configured": "En annen oppføring bruker allerede denne priskilden med disse entitetene, så ingenting ble lagret. Endre den oppføringen, eller velg andre entiteter her.",
+@@ -3135,12 +3135,12 @@
+         "step": {
+           "confirm": {
+             "title": "Er vannet øverst i tanken tydelig varmere enn nederst, vanligvis mer enn 10 grader?",
+-            "description": "Kombitanker planlegges nå som varmtvann øverst og varmevann nederst. Inntil du svarer, planlegger optimaliseringen tanken som lagdelt (andel 0). Svar én gang på hvordan tanken oppfører seg; lagring laster integrasjonen på nytt og fjerner varselet.",
++            "description": "Kombitanker planlegges nå som varmtvann øverst og varmevann nederst. Inntil du svarer, planlegges tanken din slik. Svar én gang på hvordan tanken oppfører seg; lagring laster integrasjonen på nytt og fjerner varselet.",
+             "data": {
+               "combi_store": "Hvordan oppfører kombitanken din seg?"
+             },
+             "data_description": {
+-              "combi_store": "Velg ‘Ja, varmtvann øverst og varmevann nederst’ for en lagdelt tank (andel 0), ‘Ingen tydelig forskjell’ for en blandet tank (andel 0,7) eller ‘Tank-i-tank’ (andel 0)."
++              "combi_store": "Velg ‘Ja, varmtvann øverst og varmevann nederst’ hvis toppen er tydelig varmere, ‘Ingen tydelig forskjell’ hvis hele tanken er omtrent like varm, eller tank-i-tank hvis en mindre varmtvannstank sitter inni den større."
+             }
+           }
+         },
+diff --git a/custom_components/heatpump_optimizer/translations/sv.json b/custom_components/heatpump_optimizer/translations/sv.json
+index 0877dafb97..65df0ed450 100644
+--- a/custom_components/heatpump_optimizer/translations/sv.json
++++ b/custom_components/heatpump_optimizer/translations/sv.json
+@@ -215,7 +215,7 @@
+           "dhw_windows": "Tider då varmvatten måste finnas, t.ex. 06:00-08:30, 17:00-22:00. Olika dagar kan få olika tider med en dagväljare: \"weekdays 06:00-08:30, weekend 08:00-09:30\" eller \"Mo 05:30-07:00, Tu-Fr 06:00-08:00, Sa,Su 08:00-09:30\". Utan väljare gäller tiderna varje dag.",
+           "dhw_min_temperature": "Temperaturen planen siktar på att beredaren når under perioderna ovan. Runt 45 °C räcker för en vanlig dusch.",
+           "dhw_idle_min_temperature": "Hur kall beredaren får bli utanför dessa perioder. Lägre sparar mer. Standardvärdet motsvarar ungefär rumstemperatur, alltså att ingen energi alls läggs på beredaren.",
+-          "dhw_setpoint": "En övre gräns för laddning, inte ett mål. Före varje varmvattenperiod värms beredaren till den temperatur som den väntade varmvattenanvändningen kräver, mellan Varmvattentemperatur du behöver och den här gränsen; den fylls högre än så bara när det lönar sig att lagra extra billig värme. Legionellacykeln är undantaget och kan ta beredaren över den här gränsen. I en kombitank ger gränsen också vika när värmen, eller Varmvattentemperatur du behöver, kräver en varmare tank.",
++          "dhw_setpoint": "En övre gräns för laddning, inte ett mål. Före varje varmvattenperiod värms beredaren till den temperatur som den väntade varmvattenanvändningen kräver, mellan Varmvattentemperatur du behöver och den här gränsen; den fylls högre än så bara när det lönar sig att lagra extra billig värme. Legionellacykeln är undantaget och kan ta beredaren över den här gränsen. I en kombitank är detta gränsen för varmvattendelen, och den ger vika när Varmvattentemperatur du behöver kräver en varmare tank; värmedelen får laddas till Högsta temperatur i ackumulatortanken.",
+           "dhw_tank_volume": "Liter. En större beredare lagrar mer billig el och kan hoppa över fler dyra timmar.",
+           "dhw_daily_consumption": "Ungefär hur många liter varmvatten hushållet använder per dygn. Används för att räkna ut hur mycket som behöver lagras före varje period.",
+           "dhw_cooling_rate": "Hur snabbt beredaren svalnar när ingen använder varmvatten, mätt vid 45 °C i ett 20-gradigt rum. Detta är bara en startpunkt: integrationen mäter beredarens faktiska avsvalning och justerar värdet automatiskt. En beredare som håller värmen väl kan laddas längre i förväg, så att mer av uppvärmningen hamnar på billiga timmar. Ändrar du värdet börjar inlärningen om från det nya värdet.",
+@@ -1092,7 +1092,7 @@
+       },
+       "hot_water": {
+         "title": "Varmvatten",
+-        "description": "Tala om när du faktiskt behöver varmvatten. Optimeringen siktar då på en användbar temperatur under de perioderna och värmer vattnet under de billigaste timmarna innan. Utanför perioderna får beredaren svalna, så inget läggs på att hålla vatten varmt som ingen använder.",
++        "description": "Tala om när du faktiskt behöver varmvatten. Optimeringen siktar då på en användbar temperatur under de perioderna och värmer vattnet under de billigaste timmarna innan. Utanför perioderna får beredaren svalna, så inget läggs på att hålla vatten varmt som ingen använder.\n\n{combi_note}",
+         "data": {
+           "after_save": "Efter sparande"
+         },
+@@ -1147,7 +1147,7 @@
+             "data_description": {
+               "dhw_idle_min_temperature": "Hur kall beredaren får bli utanför dessa perioder. Lägre sparar mer. Standardvärdet motsvarar ungefär rumstemperatur, alltså att ingen energi alls läggs på beredaren.",
+               "dhw_min_temperature": "Temperaturen planen siktar på att beredaren når under perioderna ovan. Runt 45 °C räcker för en vanlig dusch.",
+-              "dhw_setpoint": "En övre gräns för laddning, inte ett mål. Före varje varmvattenperiod värms beredaren till den temperatur som den väntade varmvattenanvändningen kräver, mellan Varmvattentemperatur du behöver och den här gränsen; den fylls högre än så bara när det lönar sig att lagra extra billig värme. Legionellacykeln är undantaget och kan ta beredaren över den här gränsen. I en kombitank ger gränsen också vika när värmen, eller Varmvattentemperatur du behöver, kräver en varmare tank.",
++              "dhw_setpoint": "En övre gräns för laddning, inte ett mål. Före varje varmvattenperiod värms beredaren till den temperatur som den väntade varmvattenanvändningen kräver, mellan Varmvattentemperatur du behöver och den här gränsen; den fylls högre än så bara när det lönar sig att lagra extra billig värme. Legionellacykeln är undantaget och kan ta beredaren över den här gränsen. I en kombitank är detta gränsen för varmvattendelen, och den ger vika när Varmvattentemperatur du behöver kräver en varmare tank; värmedelen får laddas till Högsta temperatur i ackumulatortanken.",
+               "dhw_setpoint_entity": "Valfritt. Number-, helper-, climate- eller water_heater-enheten som är pumpens eget varmvattenbörvärde. När det ligger under desinfektionstemperaturen eller varmvattenminimum du ställt in här erbjuder ett reparationskort att höja det till den siffran."
+             }
+           },
+@@ -1168,7 +1168,7 @@
+       },
+       "building": {
+         "title": "Värmesystem och värmelagring",
+-        "description": "Allt mellan värmekällorna och värmeavgivarna: shuntventilen, ackumulatortanken som lager och vedpannans tank med sina givare. Lämna ventilen på \"Ingen shuntventil\" om du inte har någon — modellen är redan korrekt för det fallet. Ventilinställningarna fungerar med både enzons- och tvåzonsmodellen; bara att skriva en Framledningstemperatur till ventilens styrentitet kräver tvåzonsmodellen.",
++        "description": "Allt mellan värmekällorna och värmeavgivarna: shuntventilen, ackumulatortanken som lager och vedpannans tank med sina givare. Lämna ventilen på \"Ingen shuntventil\" om du inte har någon — modellen är redan korrekt för det fallet. Ventilinställningarna fungerar med både enzons- och tvåzonsmodellen; bara att skriva en Framledningstemperatur till ventilens styrentitet kräver tvåzonsmodellen.\n\n{combi_note}",
+         "data": {
+           "after_save": "Efter sparande"
+         },
+@@ -1205,7 +1205,7 @@
+             },
+             "data_description": {
+               "buffer_max_temperature": "Tanken laddas aldrig över detta, hur billig elen än är.",
+-              "buffer_tank_volume": "Liter. Tanken mellan värmepumpen och värmekretsarna. Optimeraren planerar kring den som ett lager av billig värme först när en strypande shuntventil är inställd under Inställningar och tanken rymmer minst 100 liter; annars dimensionerar volymen bara tanken i modellen. På en kombitank: tillsammans är de hela tanken. Hälften var om du inte vet. Ange inte hela tanken som ackumulatortank."
++              "buffer_tank_volume": "Liter. Tanken mellan värmepumpen och värmekretsarna. Optimeraren planerar kring den som ett lager av billig värme först när en strypande shuntventil är inställd under Inställningar och tanken rymmer minst 100 liter; annars dimensionerar volymen bara tanken i modellen. På en kombitank är detta och Varmvattenberedarens volym (på sidan för varmvattentanken) tillsammans hela tanken: ange hälften i varje om du inte vet. Ange inte hela tanken här."
+             }
+           },
+           "plant_room": {
+@@ -1233,7 +1233,7 @@
+               "combi_dhw_effectiveness": "Hur nära tanktemperaturen tappvattnet kommer vid ditt vanliga tappflöde, från 0,1 till 1: (tapp − kallvatten) / (tank − kallvatten). Ungefär 0,85 för en slinga, 0,95 för tank-i-tank och 0,75 för en färskvattenmodul. En moduls verkningsgrad sjunker när flödet ökar, så läs dess tabell vid ditt typiska flöde; tillverkarna rekommenderar högst 60 °C på primärsidan mot kalkavlagring. Så här mäter du ditt värde: låt varmvattnet rinna med fullt flöde i några minuter med en termometer i strålen medan du läser av samma tankgivare som optimeraren använder, gör det med fulladdad tank, eftersom en tank som är varmare upptill ger högre värden; gör sedan likadant med kallvattnet och ange det under Varmvattentank och inlopp → Kallvattnets inloppstemperatur.",
+               "combi_potable_volume_l": "Liter tappvatten som står inne i tanken: slingans innehåll eller innertanken (ungefär 100–250 L). 0 för en färskvattenmodul.",
+               "dhw_combi_legionella_force": "Med 3 L tappvatten eller mindre i tanken står inget vatten kvar att desinficera, så legionellacykeln är av som standard; slå på detta för att köra den ändå. Om en så liten tank behöver cykeln avgörs av lokala riktlinjer; fråga din installatör.",
+-              "combi_store": "Välj hur din kombitank beter sig när en tank försörjer både värme och varmvatten. Är vattnet högst upp i tanken tydligt varmare än i botten, vanligen mer än 10 grader? Två separata tankar lämnar detta som separata tankar. Skiktad planerar varmvatten överst och värmevatten under (andel 0); Ingen tydlig skillnad värmer även den nedre zonen (andel 0,7); Tank-i-tank modellerar en mindre varmvattentank inuti den större (andel 0)."
++              "combi_store": "För en tank som försörjer både värme och varmvatten. Är vattnet högst upp tydligt varmare än i botten, vanligen mer än 10 grader? Ja: varmvatten planeras överst och värmevatten under. Ingen tydlig skillnad: en varmvattenladdning värmer även den nedre delen. Tank-i-tank: en mindre varmvattentank inuti den större. Två separata tankar: det är ingen kombitank. En kombitank kräver en strypande shuntventil, minst 100 L i sina två delar tillsammans, varmvatten påslaget och ingen vedslinga som värmer varmvattnet."
+             }
+           },
+           "wood": {
+@@ -1533,7 +1533,7 @@
+       },
+       "thermal_model": {
+         "title": "Termisk modell (expert)",
+-        "description": "Råvärdena bakom den termiska modellen, som annars bara efterfrågas vid installationen. Ett tomt talfält behåller sitt nuvarande värde och sparas aldrig, så ett enzonshus förblir enzons. Tvåzonsvärdena finns på sidan Tvåzonsmodell: med Tvåzonsmodell satt till Automatiskt slår sparandet av ett zonvärde på tvåzonsmodellen, och På eller Av tvingar den åt endera hållet.\n\n{preset_warning}\n\n{learned_note}",
++        "description": "Råvärdena bakom den termiska modellen, som annars bara efterfrågas vid installationen. Ett tomt talfält behåller sitt nuvarande värde och sparas aldrig, så ett enzonshus förblir enzons. Tvåzonsvärdena finns på sidan Tvåzonsmodell: med Tvåzonsmodell satt till Automatiskt slår sparandet av ett zonvärde på tvåzonsmodellen, och På eller Av tvingar den åt endera hållet.\n\n{preset_warning}\n\n{learned_note}\n\n{combi_note}",
+         "data": {
+           "house_thermal_mass": "Husets termiska massa (kWh/°C)",
+           "house_heat_loss_coefficient": "Värmeförlustkoefficient (kW/°C)",
+@@ -1845,7 +1845,7 @@
+       },
+       "hot_water_tank": {
+         "title": "Varmvattentank och inlopp",
+-        "description": "Tankstorlek, kallvatten och avancerad varmvatteninlärning.\n\n{learned_note}",
++        "description": "Tankstorlek, kallvatten och avancerad varmvatteninlärning.\n\n{learned_note}\n\n{combi_note}",
+         "data": {
+           "after_save": "Efter sparande"
+         },
+@@ -1864,7 +1864,7 @@
+             "data_description": {
+               "dhw_cooling_rate": "Hur snabbt beredaren svalnar när ingen använder varmvatten, mätt vid 45 °C i ett 20-gradigt rum. Detta är bara en startpunkt: integrationen mäter beredarens faktiska avsvalning och justerar värdet automatiskt. En beredare som håller värmen väl kan laddas längre i förväg, så att mer av uppvärmningen hamnar på billiga timmar. Ändrar du värdet börjar inlärningen om från det nya värdet.",
+               "dhw_daily_consumption": "Ungefär hur många liter varmvatten hushållet använder per dygn. Används för att räkna ut hur mycket som behöver lagras före varje period.",
+-              "dhw_tank_volume": "Liter. En större beredare lagrar mer billig el och kan hoppa över fler dyra timmar. Om du ändrar den startar den inlärda tankförlusten om från det inställda värdet. På en kombitank: tillsammans är de hela tanken. Hälften var om du inte vet. Ange inte hela tanken som ackumulatortank.",
++              "dhw_tank_volume": "Liter. En större beredare lagrar mer billig el och kan hoppa över fler dyra timmar. Om du ändrar den startar den inlärda tankförlusten om från det inställda värdet. På en kombitank är detta och Ackumulatortankens volym (på sidan för värmesystemet) tillsammans hela tanken: ange hälften i varje om du inte vet. Ange inte hela tanken här.",
+               "shower_flow_lpm": "Ditt duschmunstyckes flöde. Används bara för att räkna om tankens innehåll till duschminuter på sensorn \"Varmvatten blandat\"."
+             }
+           },
+@@ -2386,7 +2386,7 @@
+       "prefill_device_unreadable": "Enheten kunde inte läsas. Dess integration har ingen mappning här ännu, eller så har ingen av dess entiteter något värde. Lämna enheten tom för att hoppa över förifyllningen och fortsätta installationen; vägen via Modbus-paketets prefix finns på sidan Inställningar, under Förifyll från en värmepumpsenhet.",
+       "prefill_nothing_suggested": "Det finns inget att föreslå från den källan: ingen entitet den mappar har något värde, eller så är alla värden redan inställda här. Kontrollera prefixet eller välj värmepumpsenheten.",
+       "dhw_windows_day_selector": "Fältet namnger redan sin dag — skriv bara tider, t.ex. 06:00-08:30. Dagväljare som \"weekdays 06:00-08:30\" hör hemma i fältet för de vanliga fönstren ovan.",
+-      "combi_needs_store": "En kombitank är själva ackumulatortanken: den kräver en strypande shuntventil, en ackumulatortank på minst 100 L, varmvatten påslaget och ingen vedslinga som värmer varmvattnet. Ändra det eller stäng av kombitanken.",
++      "combi_needs_store": "En kombitank kräver en strypande shuntventil, minst 100 L i sina två delar tillsammans, varmvatten påslaget och ingen vedslinga som värmer varmvattnet. Ändra det, eller välj Två separata tankar under Kombitank.",
+       "heat_curve_not_offset": "Den entitetens eget intervall innehåller inte 0, så den är ingen förskjutning: den ser ut som en absolut kurvpunkt. Välj styrningens förskjutningsentitet.",
+       "heat_curve_unreadable": "Den entiteten har inget värde just nu, så värdet den skulle återställas till vid avstängning är okänt. Välj en entitet som rapporterar ett värde, eller spara igen när den gör det.",
+       "heat_curve_out_of_range": "Den entiteten visar ett värde utanför sitt eget angivna intervall, så den kan inte förskjutas säkert. Kontrollera entiteten i dess integration först.",
+@@ -2426,7 +2426,7 @@
+       "zone_night_above_day": "Sätt nattmålet högst lika högt som dagmålet.",
+       "emitter_kinds_against_answer": "Golvvärme måste finnas både i listan och i svaret för våningen ovan, eller i ingetdera: svaret avgör hur mycket värme golvet lagrar.",
+       "emitter_size_without_kind": "Storleken hör inte till någon värmare. Välj sorten i listan för samma våning, eller töm storleken.",
+-      "combi_store_max_below_dhw": "Ackumulatortankens högsta temperatur kan inte vara lägre än varmvattnets börvärde på en kombitank."
++      "combi_store_max_below_dhw": "Med de här varmvatteninställningarna måste kombitanken nå {store_needed} °C, men Högsta temperatur i ackumulatortanken stoppar den vid {store_max} °C. Höj den gränsen till minst {store_needed} °C, eller sänk varmvattentemperaturerna."
+     },
+     "abort": {
+       "already_configured": "En annan post använder redan den här priskällan med de här enheterna, så inget sparades. Ändra den posten eller välj andra enheter här.",
+@@ -3135,12 +3135,12 @@
+         "step": {
+           "confirm": {
+             "title": "Är vattnet högst upp i tanken tydligt varmare än i botten, vanligen mer än 10 grader?",
+-            "description": "Kombitankar planeras nu som varmvatten överst och värmevatten under. Tills du svarar planerar optimeraren tanken som skiktad (andel 0). Svara en gång på hur din tank beter sig; när du sparar laddas integrationen om och den här notisen rensas.",
++            "description": "Kombitankar planeras nu som varmvatten överst och värmevatten under. Tills du svarar planeras din tank så. Svara en gång på hur din tank beter sig; när du sparar laddas integrationen om och den här notisen rensas.",
+             "data": {
+               "combi_store": "Hur beter sig din kombitank?"
+             },
+             "data_description": {
+-              "combi_store": "Välj ‘Ja, varmvatten överst och värmevatten under’ för en skiktad tank (andel 0), ‘Ingen tydlig skillnad’ för en blandad tank (andel 0,7) eller ‘Tank-i-tank’ (andel 0)."
++              "combi_store": "Välj ‘Ja, varmvatten överst och värmevatten under’ om toppen är tydligt varmare, ‘Ingen tydlig skillnad’ om hela tanken är ungefär lika varm, eller tank-i-tank om en mindre varmvattentank sitter inuti den större."
+             }
+           }
+         },
+diff --git a/docs/architecture.md b/docs/architecture.md
+index a41e209493..cbd6da0e9a 100644
+--- a/docs/architecture.md
++++ b/docs/architecture.md
+@@ -510,7 +510,7 @@ Each bullet names the module that owns one rule, and what the rule is.
+ - **The thermal parameters have one writer.** `_publish_params` in `coordinator.py` builds a new parameter set, which re-runs the divisor floor, and rebinds the coordinator context and the live model to it. A solve or a learner in the middle of an await keeps the set it read. The coordinator context is a frozen dataclass, replaced whole.
+ - **A long computation works on a snapshot of the live state.** In `coordinator.py` a solve takes its own deep copy of the configuration, the parameters and the thermal state. The away recovery job and the diagnosis each take a copy of the thermal state.
+ - **One owner per duplicated shape.** `inputs.py` owns the power conversion: `normalize_power_kw` converts by the entity's declared unit and refuses an unknown one, and `state_power_kw` refuses a reading that is not finite before or after conversion. `finite_float` in `const.py` gives a value as a finite float, or a default. Two functions own what the end of the day reads as: `quiet_windows.wall_clock` folds it to 00:00, and `dhw_schedule.format_clock` keeps a window label's 24:00.
+-- **One payload read on the entity base.** `entity.py` owns the finite scrub, the payload-number rule, the zone set-point attributes and the combi store's `dhw_split` attribute. The hot-water cost and energy sensors and the climate entity all publish `dhw_split` from one function. A mixin in `sensor.py` reads the number at one path of the payload.
++- **One payload read on the entity base.** `entity.py` owns the finite scrub, the payload-number rule and the zone set-point attributes. A mixin in `sensor.py` reads the number at one path of the payload.
+ - **A delivered-heat counter.** `heat_energy.py` owns the span a delivered-heat kWh counter measured and the time the pump spent in each duty. It also owns the one rule splitting an interval between space heating and hot water: the observed shares, else the plan's split. It imports nothing from Home Assistant; the coordinator reads the entities and calls in.
+ - **An honest COP state.** `accuracy.cop_observability` owns the state: no electric meter, then an electric meter with no measured heat, which reads "not measurable", then estimated inputs or a heat meter.
+ - **One rule for scores.** `compose_scores` in `coordinator.py` puts the grades on one scale; no evidence is no grade with one reason code, never zero. The insight payload takes the restart advice once and hands the same advice to the scores, and `house_loss_converged` is the convergence rule that both the envelope grade and the learning view's "learned" flag read.
+diff --git a/docs/configuration.md b/docs/configuration.md
+index e0288c18cb..8cf498f5c4 100644
+--- a/docs/configuration.md
++++ b/docs/configuration.md
+@@ -618,7 +618,7 @@ The temperatures the schedule holds the tank to:
+ |---|---|---|---|
+ | Hot water temperature you need | 45 °C | 35–55 | What the plan aims to reach inside the time frames. Must be at least 5 °C below the charge limit, or the plan sits in permanent slight violation. |
+ | Let the tank cool to | 20 °C | 10–55 | How cold the tank may get between periods. The default is roughly room temperature — nothing is spent at all. |
+-| Highest tank temperature to charge to | 55 °C | 40–65 | An upper limit on charging, not a target. The tank is only filled this high when storing extra cheap heat pays. A disinfection cycle goes above it while the cycle runs. With a combi tank, the plan stops the heat pump's space heating at this limit too, unless your radiators or floors need warmer water in cold weather, or *Hot water temperature you need* takes a hotter tank (45 °C at the tap takes about 51 °C in the tank): then it goes to that temperature and no higher. Other heat, such as a wood fire, can go above the limit. |
++| Highest tank temperature to charge to | 55 °C | 40–65 | An upper limit on charging, not a target. The tank is only filled this high when storing extra cheap heat pays. A disinfection cycle goes above it while the cycle runs. On a combi store it is the limit of the hot-water part only, and it gives way where *Hot water temperature you need* takes a hotter tank: with an internal coil, 45 °C at the tap takes about 51 °C in the tank, and the plan holds up to 56 °C, never above *Maximum buffer tank temperature* or the pump's maximum outlet temperature. The heating part may be charged to those two. |
+ | Heat pump DHW set-point entity | none | `number` / `input_number` / `climate` / `water_heater` | Optional. The pump's own DHW set-point, used to notice when it cannot be read and, with **Pump duty control** at Control, written with the hot water set-point above. A `climate` is read and written for its set-point only ([A mode select you built yourself](#a-mode-select-you-built-yourself)). |
+ | Run an anti-legionella cycle | on | on/off | Because the tank spends long stretches cool, it is periodically heated to the anti-legionella temperature. Whether to run this cycle follows local guidance; ask your installer. |
+ | Anti-legionella temperature | 60 °C | 55–70 | The temperature each cycle heats the tank to; 60 °C is the default, not a recommendation. Take the value from local guidance or your installer. |
+@@ -1064,8 +1064,7 @@ writes, at every 15-minute plan step:
+   counted. From the first counted stop the plan charges that switch a share of
+   the **Cost of one compressor start**: the stops over the counted switches
+   plus 5, so three stops in three switches are charged 3/8 of a start, and
+-  tries to place hot water where no such switch follows it (not on a combi
+-  store). Once a direction has
++  tries to place hot water where no such switch follows it. Once a direction has
+   stopped the compressor on at least half of a weighted 5 or more switches,
+   seen on at least two calendar days (a switch weighs half after 14 days), the
+   share is the stops over the switches, and it is learned: only then does it
+@@ -1350,13 +1349,13 @@ catalog below keys off.
+ | Valve control entity | none | `number`, `input_number` or `climate` | Required for *Commanded by the optimizer*. Written after each planning cycle, and only when the answer changes. |
+ | What the control entity expects | Indoor temperature | Indoor temperature / Flow temperature | A declaration, not a write. *Indoor temperature* — a room set-point — is what has always been written, and the safe default. *Flow temperature* is for a valve or heat-pump controller whose set-point is a water temperature, derived from the same flow curve the model already uses for a dumb valve. Choosing *Flow temperature* requires the two-zone model; *Indoor temperature* works with one zone or two. Pointing an indoor target at a flow entity would command roughly 21 °C to something expecting 35–45 °C. |
+ | Price the supply temperature lift (no mixing valve) | off | on/off | For a plant with **no** mixing valve, where the pump feeds the emitters directly. When on, every plan and cost accounts for the pump working harder to make hotter water: the supply temperature is the model's own weather curve plus the offset learned from the *Supply (flow) water temperature* sensor, if you set one. With that sensor the efficiency health watch also judges the pump at a common water temperature, so a hotter supply is not reported as a failing compressor, and it skips any interval where the sensor has no fresh reading — **so while that sensor is dead the watch does not judge space heating at all**. Readings judged this way keep their own baseline, so switching the option or the sensor on or off starts that baseline afresh rather than comparing unlike numbers. **The learned offset lowers the supply at most 15 K below the modelled curve and raises it at most to a 75 °C supply**; a reading above 75 °C is not learned from. The lift is only charged above a 35 °C supply. Refused together with a throttling valve, whose tank temperature already sets the price. |
+-| Temperature after the wood/heat-pump mixing valve (optional) | none | a `sensor`, `number` or `input_number` | Shown behind a throttling valve without a wood furnace (with one, the field is under the wood settings). The water leaving the valve towards the emitters: with the tank sensor and the heat pump's heat or power it shows how much heat the radiators or floor loops really take, so the plan can keep the tank warm enough when a floor is cold. A house with two floors also answers both emitter questions under **Building type and emitters**; without them nothing changes. |
++| Temperature after the mixing valve (optional) | none | a `sensor`, `number` or `input_number` | Shown behind a throttling valve without a wood furnace (with one, the field is under the wood settings). The water leaving the valve towards the emitters: with the tank sensor and the heat pump's heat or power it shows how much heat the radiators or floor loops really take, so the plan can keep the tank warm enough when a floor is cold. A house with two floors also answers both emitter questions under **Building type and emitters**; without them nothing changes. |
+ | Temperature after the mixing valve (optional) | none | a `sensor`, `number` or `input_number` | Shown behind a throttling valve without a wood furnace (with one, the field is under the wood settings). The water leaving the valve towards the emitters: with the tank sensor and the heat pump's heat or power it shows how much heat the radiators or floor loops really take, so the plan can keep the tank warm enough when a floor is cold. A house with two floors also answers both emitter questions under **Building type and emitters**; without them nothing changes. |
+ | Buffer tank size | 35 L | 10–1500 | The tank between pump and circuits. It is only planned around as a store when a throttling valve exists and the volume is at least 100 L; below that it holds less than one optimizer step of heat. |
+-| Maximum buffer tank temperature | 70 °C | 40–90 | A hard ceiling. The tank is never charged above this, however cheap electricity is. With a combi tank, the plan stores cheap heat only up to *Highest tank temperature to charge to* if that is lower. |
++| Maximum buffer tank temperature | 70 °C | 40–90 | A hard ceiling. The tank is never charged above this, however cheap electricity is. On a combi store it holds for both parts, and it has to allow the temperature your hot water takes: see *Combi store* below. |
+ | Tank room temperature | 20 °C | −10–35 | The average air temperature around the storage tanks: the hot-water tank, the buffer, the wood tank and a combi store alike lose their standing heat to it. Keep 20 °C for tanks indoors. For tanks in an unheated cellar, garage or outbuilding, enter that room's yearly average: a 55 °C tank in a 10 °C cellar loses heat across 45 °C, not the 35 °C an indoor tank does. A learned cooling rate is kept as it is when you change this. |
+-| Buffer room temperature sensor | — | — | Optional. A temperature sensor in the air around the buffer tank, for a buffer outdoors or in an unheated space where a yearly average misprices its standing loss in every season. When set, its live reading takes the place of the tank room temperature for the buffer, and for a combi store, which is the buffer; the hot-water and wood tanks keep the number. While the sensor is unavailable, stale (no report for 6 hours) or reads outside −70–70 °C, the number is used. |
+-| Combi store (shared tank for heating and hot water) | Two separate tanks | select | For one tank of heating water that serves both heating and hot water: a multifunction or hygiene store, a tank-in-tank, or a fresh-water station on the buffer. Modelled as two zones in one shell whose volumes sum to the whole tank (enter half each if you do not know; do not enter the whole tank as the buffer). Choose whether the water at the top is clearly warmer than at the bottom, usually by more than 10 degrees: **layered** plans hot water on top and heating water below (charge share below 0), **no clear difference** warms the lower zone too (share 0.7), and **tank-in-tank** models a smaller hot-water tank inside the larger one (share 0). Existing combi stores migrate once to `unasked`, planned as layered (share 0) until answered via the Repairs notice. The store maximum temperature cannot be below the hot-water set-point. |
++| Buffer room temperature sensor | — | — | Optional. A temperature sensor in the air around the buffer tank, for a buffer outdoors or in an unheated space where a yearly average misprices its standing loss in every season. When set, its live reading takes the place of the tank room temperature for the buffer, and for both parts of a combi store; a separate hot-water tank and the wood tank keep the number. While the sensor is unavailable, stale (no report for 6 hours) or reads outside −70–70 °C, the number is used. |
++| Combi store (shared tank for heating and hot water) | Two separate tanks | select | For one tank of heating water that serves both heating and hot water: a multifunction or hygiene store, a tank-in-tank, or a fresh-water station on the buffer. It is planned as two parts, hot water on top and heating water below. *Buffer tank size* and *Hot water tank size* are together the whole tank: enter half in each if you do not know. Choose whether the water at the top is clearly warmer than at the bottom, usually by more than 10 degrees. **Yes** (`layered`): a hot-water charge warms the upper part only. **No clear difference** (`uniform`): 70 % of a hot-water charge warms the lower part. **Tank in tank** (`tank_in_tank`): a smaller hot-water tank inside the larger one, charged like the first. A combi tank set up before this question existed is stored as `unasked` and planned as `layered` until you answer the notice under Repairs. The page refuses a combi store that cannot work: it needs a throttling mixing valve, at least 100 L in its two parts together, hot water turned on and no wood coil heating the hot water. It also refuses a save that leaves *Maximum buffer tank temperature* further below what the hot water takes, which is *Highest tank temperature to charge to*, or more where *Hot water temperature you need* does, and the message names that temperature. The hot-water pages and the pre-fill apply the same rule. A store that already stands so can still save its other settings. If the store is held too cool for the tap, by that maximum or by *Heat pump maximum outlet temperature*, the pages say so and name both temperatures. |
+ | How the tank makes hot water | Internal coil | Internal coil / Tank-in-tank / Fresh-water station / Custom | Changing it fills in the two numbers below (coil 0.85 and 30 L, tank-in-tank 0.95 and 150 L, station 0.75 and 0 L); edit them afterwards, or choose Custom. A multifunction store with a 40 L coil is Internal coil with 40 L. |
+ | Exchanger effectiveness | 0.85 | 0.1–1 | (tap − cold inlet) / (tank − cold inlet) at your usual draw flow. It moves the tank temperature a tap minimum needs (45 °C at the tap from a 10 °C inlet needs 51.2 °C in the tank at 0.85); the legionella target stays a tank temperature. A station's effectiveness falls with flow (one table: 0.88 at 16 L/min, 0.58 at 38 L/min), so read it at your typical flow; manufacturers recommend at most 60 °C on the primary side. **To measure yours:** charge the tank, then let hot water run at full flow for a few minutes with a thermometer in the stream, until the tap temperature stops changing; read the tank sensor the optimizer uses at the same moment (the ratio belongs to that sensor, wherever it sits in the tank); then let the cold tap run until it settles and enter that reading as *Cold water inlet temperature* (Hot water tank and inlet), or fit a sensor on the cold pipe and set *Cold water inlet sensor*. Divide as above. Do this with a fully charged tank: when the tank is warmer at the top than at the sensor, as after a few showers, the same install read 1.10–1.15 against 0.96 when full. Read the tap value in the stream, not on the pipe, and a hot tank (50 °C and up) gives a larger difference to divide by and so a steadier result than a cool one. |
+ | Drinking water held inside the tank | 30 L | 0–500 | The coil's content or the inner tank (about 100–250 L); 0 for a station. It adds to the store's heat capacity. |
+diff --git a/docs/dashboard-card.md b/docs/dashboard-card.md
+index 8308dfb07b..5f20794a59 100644
+--- a/docs/dashboard-card.md
++++ b/docs/dashboard-card.md
+@@ -131,8 +131,7 @@ Where *Heat pump COP loss at max power* is set, the COP carries that part-load l
+ because they run at different COPs in the same hour; a step the pump is not
+ planned to run still has a value, what heat would cost there.
+ 
+-The hot-water chip is absent on an install with no hot-water channel and on a
+-combi store, whose hot water is priced with the space heating. The second-source
++The hot-water chip is absent on an install with no hot-water channel. The second-source
+ chip appears only when a modelled second heat source is enabled, automatic, and
+ priced. While the pump's mode reads cooling, these heat-price series have no
+ value and their chips do not show.
+diff --git a/tests/config_flow_steps.py b/tests/config_flow_steps.py
+index 1dd6524b98..a844829a0c 100644
+--- a/tests/config_flow_steps.py
++++ b/tests/config_flow_steps.py
+@@ -2518,6 +2518,137 @@ async def options_walk():
+     LEDGER.rows["_options_close"] = int(round_trip_done)
+ 
+ 
++async def combi_store_rule() -> None:
++    """One rule on a combi store (``_combi_store_fault``), seen from every page that can break it.
++
++    An answer that cannot work is refused; a store maximum the hot water needs more than is refused only
++    where the save makes it worse, so an upgraded house keeps its page (review of R12-BATCH-R-COMBI, findings 2 and 3).
++    """
++    house = {
++        const.CONF_DHW_ENABLED: True, const.CONF_DHW_SETPOINT: 50.0, const.CONF_DHW_MIN_TEMP: 45.0,
++        const.CONF_MIXING_VALVE_MODE: config_flow.mixing_valve.MODE_MANUAL,
++        const.CONF_BUFFER_TANK_VOLUME: 265.0, const.CONF_DHW_TANK_VOLUME: 265.0,
++    }
++
++    async def save(page: str, stored: dict, change: dict) -> tuple[dict, dict, dict]:
++        """(result, errors, options) of one page saved as it is shown but for ``change``."""
++        flow, entry, _ = fresh_options(stored)
++        form = await getattr(flow, f"async_step_{page}")(None)
++        shown = {}
++        for marker, field in form["data_schema"].schema.items():
++            inner = getattr(getattr(field, "schema", None), "schema", None)
++            for key in inner if inner is not None else (marker,):
++                default = getattr(key, "default", vol.UNDEFINED)
++                suggested = (getattr(key, "description", None) or {}).get("suggested_value")
++                if default is not vol.UNDEFINED:
++                    shown[str(key)] = default()
++                elif suggested is not None:
++                    shown[str(key)] = suggested
++        result = await submit(flow, page, {**shown, **change, **SAVE_CLOSE})
++        said = result, result.get("errors") or {}, result.get("data") or dict(entry.options)
++        if said[1]:
++            await recover(flow, page, {**shown, **SAVE_CLOSE})
++        return said
++
++    layered = {const.CONF_COMBI_STORE: const.COMBI_STORE_LAYERED}
++    unasked = {const.CONF_COMBI_STORE: const.COMBI_STORE_UNASKED}
++    no_valve = {const.CONF_MIXING_VALVE_MODE: config_flow.mixing_valve.MODE_NONE}
++    small = {const.CONF_BUFFER_TANK_VOLUME: 35.0, const.CONF_DHW_TANK_VOLUME: 50.0}
++    for name, stored, change in (
++        ("no throttling valve", {**house, **no_valve}, layered),
++        ("under 100 L in both parts", {**house, **small}, layered),
++        ("hot water off", {**house, const.CONF_DHW_ENABLED: False}, layered),
++        ("the valve removed from a layered store", {**house, **layered}, no_valve),
++        ("the valve removed from an unanswered store", {**house, **unasked}, no_valve),
++        ("another answer that cannot work either", {**house, **no_valve, **layered},
++         {const.CONF_COMBI_STORE: const.COMBI_STORE_UNIFORM}),
++    ):
++        _res, errors, _opts = await save("building", stored, change)
++        check("opt_building", "error", f"a combi store that cannot work is refused, with the reason: {name}",
++              errors.get(const.CONF_COMBI_STORE) == "combi_needs_store", str(errors))
++    _res, errors, options = await save("building", {**house, **layered}, {
++        **no_valve, const.CONF_COMBI_STORE: const.COMBI_STORE_SEPARATE})
++    check("opt_building", "happy", "the valve can go when the store is made two separate tanks in the same save",
++          not errors and const.CONF_COMBI_STORE not in options, str(errors))
++    room = {const.CONF_TANK_ROOM_TEMP: 19.0}
++    _res, errors, options = await save("building", {**house, **no_valve, **layered}, room)
++    check("opt_building", "happy", "a store that already stands so does not lock the page",
++          not errors and options.get(const.CONF_TANK_ROOM_TEMP) == 19.0, str(errors))
++
++    # Effectiveness 0.6, inlet 10, minimum 45: the tap takes 68.3 in the tank.
++    weak = {**house, **unasked, const.CONF_COMBI_DHW_EFFECTIVENESS: 0.6}
++    at55 = {const.CONF_BUFFER_MAX_TEMP: 55.0}
++    _res, errors, options = await save("building", {**weak, **at55}, room)
++    check("opt_building", "happy", "an upgraded store too cool for the tap still saves the rest of the page",
++          not errors and options.get(const.CONF_TANK_ROOM_TEMP) == 19.0, str(errors))
++    _res, errors, _opts = await save("building", {**weak, **at55}, {const.CONF_BUFFER_MAX_TEMP: 60.0})
++    check("opt_building", "happy", "raising its maximum part of the way is saved", not errors, str(errors))
++    for name, stored, change, needed, top in (
++        ("lowered under what the tap takes", weak, at55, "69", "55"),
++        ("lowered further", {**weak, **at55}, {const.CONF_BUFFER_MAX_TEMP: 50.0}, "69", "50"),
++        ("too low for the type chosen in this save", {**house, **layered, **at55},
++         {const.CONF_DHW_COMBI_TANK_TYPE: "external_station"}, "57", "55"),
++        ("too low when the store is chosen", {**house, const.CONF_DHW_SETPOINT: 60.0, **at55}, layered, "60", "55"),
++    ):
++        res, errors, _opts = await save("building", stored, change)
++        said = res.get("description_placeholders") or {}
++        check("opt_building", "error", f"a store maximum is refused and the needed temperature named: {name}",
++              errors.get(const.CONF_BUFFER_MAX_TEMP) == "combi_store_max_below_dhw"
++              and (said.get("store_needed"), said.get("store_max")) == (needed, top), f"{errors} {said}")
++
++    # The same rule from the pages of the other settings in the comparison.
++    for page, name, stored, change, key, code in (
++        ("hot_water", "the minimum raised", {**house, **layered, **at55, const.CONF_DHW_SETPOINT: 55.0},
++         {const.CONF_DHW_MIN_TEMP: 50.0}, const.CONF_DHW_MIN_TEMP, "combi_store_max_below_dhw"),
++        ("hot_water", "the limit raised", {**house, **layered, **at55},
++         {const.CONF_DHW_SETPOINT: 65.0}, const.CONF_DHW_SETPOINT, "combi_store_max_below_dhw"),
++        ("hot_water_tank", "colder inlet water", {**weak, const.CONF_BUFFER_MAX_TEMP: 69.0},
++         {const.CONF_DHW_INLET_TEMP: 5.0}, const.CONF_DHW_INLET_TEMP, "combi_store_max_below_dhw"),
++        ("hot_water_tank", "both parts under 100 L", {**house, **layered, const.CONF_BUFFER_TANK_VOLUME: 35.0},
++         {const.CONF_DHW_TANK_VOLUME: 50.0}, const.CONF_DHW_TANK_VOLUME, "combi_needs_store"),
++    ):
++        res, errors, _opts = await save(page, stored, change)
++        check(f"opt_{page}", "error", f"the combi store rule holds on this page too: {name}",
++              errors.get(key) == code and "store_needed" in (res.get("description_placeholders") or {}), str(errors))
++        res, errors, _opts = await save(page, {**stored, const.CONF_COMBI_STORE: None}, change)
++        check(f"opt_{page}", "happy", f"and asks nothing of two separate tanks: {name}", not errors, str(errors))
++        res, errors, _opts = await save(page, {**weak, **at55}, {})
++        check(f"opt_{page}", "happy", f"nor of an upgraded house saving the page unchanged: {name}", not errors, str(errors))
++    pre = config_flow._prefill_errors({const.CONF_DHW_SETPOINT: 65.0}, {**house, **layered, **at55})
++    null = config_flow._prefill_errors({const.CONF_DHW_SETPOINT: 65.0}, {**house, **at55})
++    check("opt_modbus_prefill", "error", "a pre-filled limit above the combi store's maximum is refused",
++          pre.get("base") == "combi_store_max_below_dhw" and not null, f"{pre} {null}")
++
++    # The pump's outlet limit is a fact about the pump: a note, never a refusal (design R12-OWNER-COMBI-LAYERED, section 3).
++    limited = {**weak, const.CONF_HEAT_PUMP_MAX_OUTLET_TEMP: 55.0}
++    for page in sorted(config_flow._COMBI_STORE_PAGES):
++        notes = []
++        for stored in (limited, weak, {**limited, const.CONF_COMBI_STORE: None}):
++            flow, _e, _ = fresh_options(stored)
++            form = await getattr(flow, f"async_step_{page}")(None)
++            notes.append((form.get("description_placeholders") or {}).get("combi_note"))
++        check(f"opt_{page}", "happy", "a store the outlet limit holds too cool for the tap is noted, others are not",
++              all(n in notes[0] for n in ("55 °C", "37 °C", "69 °C")) and notes[1:] == ["", ""], str(notes))
++    _res, errors, _opts = await save("thermal_model", weak, {const.CONF_HEAT_PUMP_MAX_OUTLET_TEMP: 55.0})
++    check("opt_thermal_model", "happy", "a true outlet limit is saved", not errors, str(errors))
++
++    flow, _e, _ = fresh_options({**weak, **at55})
++    form = await flow._render_assistant_review(submitted={const.CONF_BUFFER_MAX_TEMP: 50.0})
++    said = form.get("description_placeholders") or {}
++    check("opt_assistant", "error", "the assistant's review carries the figures of a refusal it repeats",
++          (said.get("store_needed"), said.get("store_max")) == ("69", "50"), str(said)[:300])
++    root = pathlib.Path(config_flow.__file__).parent
++    for path in (root / "strings.json", *sorted((root / "translations").glob("*.json"))):
++        options = json.loads(path.read_text(encoding="utf-8"))["options"]
++        words = options["error"]["combi_store_max_below_dhw"]
++        noted = [page for page in config_flow._COMBI_STORE_PAGES if "{combi_note}" in options["step"][page]["description"]]
++        check("opt_building", "error", f"{path.name}: the reasons are there, name the needed temperature, and leak no share",
++              options["error"].get("combi_needs_store") and "69" in words.format(store_needed="69", store_max="55")
++              and len(noted) == len(config_flow._COMBI_STORE_PAGES)
++              and (path.stem == "strings" or path.stem in config_flow.COMBI_STORE_NOTE)
++              and not re.search(r"\(\w+ 0([.,]7)?\)", path.read_text(encoding="utf-8")), f"{words} {noted}")
++
++
+ async def options_advanced_pages():
+     """The seven advanced pages, each on its own entry (they seed their own)."""
+     R.section("options: the advanced pages")
+@@ -2857,7 +2988,7 @@ async def options_advanced_pages():
+     )
+     await recover(flow, "building", {**BUILDING_PAGE_ANSWERS, **SAVE_CLOSE})
+     # R12-OWNER-COMBI-LAYERED: a store maximum below the hot-water set-point
+-    # is refused on a combi store (replacing combi_needs_store).
++    # is refused on a combi store.
+     flow, entry, _ = fresh_options({const.CONF_DHW_ENABLED: True, const.CONF_DHW_SETPOINT: 55.0})
+     await flow.async_step_building(None)
+     result = await submit(
+@@ -2881,27 +3012,7 @@ async def options_advanced_pages():
+         f"errors={result.get('errors')} options={sorted(entry.options)}",
+     )
+     await recover(flow, "building", {**BUILDING_PAGE_ANSWERS, **SAVE_CLOSE})
+-    # Inactive combi config (dhw_enabled=False -> params.one_store=False) must NOT refuse.
+-    flow, entry, _ = fresh_options({const.CONF_DHW_ENABLED: False, const.CONF_DHW_SETPOINT: 55.0})
+-    await flow.async_step_building(None)
+-    _inact_res = await submit(
+-        flow,
+-        "building",
+-        {
+-            **BUILDING_PAGE_ANSWERS,
+-            const.CONF_MIXING_VALVE_MODE: config_flow.mixing_valve.MODE_MANUAL,
+-            const.CONF_BUFFER_TANK_VOLUME: 252.0,
+-            const.CONF_BUFFER_MAX_TEMP: 40.0,
+-            const.CONF_COMBI_STORE: const.COMBI_STORE_UNIFORM,
+-        },
+-    )
+-    check(
+-        "opt_building",
+-        "happy",
+-        "an inactive combi store (dhw_enabled=False) is not refused when buffer max is below dhw_setpoint",
+-        not shows(_inact_res, "building") and not _inact_res.get("errors"),
+-        f"errors={_inact_res.get('errors')}",
+-    )
++    await combi_store_rule()
+     # Null control: a valid combi store is saved, writes share 0.7 for uniform
+     # and resets to 0.0 when switched back to layered or tank_in_tank (F4b).
+     flow, entry, _ = fresh_options({const.CONF_DHW_ENABLED: True})
+@@ -10110,13 +10221,14 @@ async def options_rejected_page_rerenders_the_clear():
+         base, bad = PAGE_REJECTIONS[step]
+         flow = options_over(FakeEntry(data=dict(base)), FakeHass())
+         result = await submit(flow, step, bad)
++        combi = ("store_needed", "store_max", "combi_note") if step == "hot_water" else ()
+         check(
+             f"opt_{step}",
+             "error",
+             f"a rejected {step} form keeps its description placeholders",
+             shows(result, step)
+             and bool(result.get("errors"))
+-            and dict(result.get("description_placeholders") or {}) == dict(want),
++            and {k: v for k, v in (result.get("description_placeholders") or {}).items() if k not in combi} == dict(want),
+             f"placeholders={result.get('description_placeholders')}",
+         )
+ 
+@@ -11898,10 +12010,11 @@ async def page_texts_get_their_values():
+             return repr(err)
+         return form.get("description_placeholders")
+ 
+-    got = {page: await opened(page) for page in ("hot_water", "building")}
++    got = {page: await opened(page) for page in ("hot_water", "comfort")}
++    combi = ("store_needed", "store_max", "combi_note")
+     R.check("the hot water page's text gets the shortest window from the function the page registers",
+-            got["hot_water"] == dict(config_flow._WINDOW_PLACEHOLDERS), repr(got))
+-    R.check("null control: a page registered without values opens, and its text gets none", not got["building"], repr(got))
++            {k: v for k, v in got["hot_water"].items() if k not in combi} == dict(config_flow._WINDOW_PLACEHOLDERS), repr(got))
++    R.check("null control: a page registered without values opens, and its text gets none", not got["comfort"], repr(got))
+ 
+ 
+ def _shown_values(result):
+diff --git a/tests/doc_claims.py b/tests/doc_claims.py
+index 5358be8d9d..c56baf0fba 100644
+--- a/tests/doc_claims.py
++++ b/tests/doc_claims.py
+@@ -5450,11 +5450,34 @@ def check_combi_dhw_split() -> None:
+     R.check(
+         "entity and docs no longer expose the deleted one-node dhw_split attribute",
+         not hasattr(entity, "COMBI_DHW_SPLIT")
+-        and "`dhw_split`" not in README
++        and "`dhw_split`" not in README + "".join(DOCS.values())
+         and "layered" in combi
+         and "unasked" in combi,
+         combi[-200:],
+     )
++    # The figures the docs give for a combi store, from the model: what the tap takes, what the plan holds,
++    # what the heating part may be charged to, and the share of a charge that warms it.
++    from heatpump_optimizer import const
++    from heatpump_optimizer.thermal_model import ThermalParameters
++
++    store = {const.CONF_DHW_ENABLED: True, const.CONF_COMBI_STORE: const.COMBI_STORE_LAYERED, const.CONF_MIXING_VALVE_MODE: "manual",
++             const.CONF_BUFFER_TANK_VOLUME: 265.0, const.CONF_DHW_TANK_VOLUME: 265.0, const.CONF_DHW_SETPOINT: 50.0, const.CONF_DHW_MIN_TEMP: 45.0}
++    params = ThermalParameters.from_config(store)
++    limits = {name: next((ln for ln in DOCS["configuration.md"].splitlines() if ln.startswith(f"| {name} |") and "combi store" in ln), "")
++              for name in ("Highest tank temperature to charge to", "Maximum buffer tank temperature")}
++    takes, holds = params.dhw_store.store_temp_for_tap(45.0), params.dhw_tank_setpoint
++    R.check(
++        "the docs' combi store figures are the model's (45 °C at the tap, and the heating part's own limit)",
++        params.one_store and params.buffer_charge_max_c == params.buffer_max_temp > params.dhw_setpoint
++        and f"about {takes:.0f} °C in the tank" in limits["Highest tank temperature to charge to"]
++        and f"up to {holds:.0f} °C" in limits["Highest tank temperature to charge to"]
++        and "The heating part may be charged to those two" in limits["Highest tank temperature to charge to"]
++        and "holds for both parts" in limits["Maximum buffer tank temperature"]
++        and f"{const.COMBI_CHARGE_BELOW_UNIFORM:.0%} of a hot-water charge".replace("%", " %") in combi,
++        f"takes={takes:.1f} holds={holds:.1f} {limits}",
++    )
++    null = ThermalParameters.from_config({**store, const.CONF_COMBI_STORE: None})
++    R.check("null control: two separate tanks hold the set-point itself", null.dhw_tank_setpoint == 50.0 and not null.one_store, str(null.dhw_tank_setpoint))
+ 
+ 
+ # R10-CONFIG-FLOW-TEXT-VERIFY: the flow help text that quotes a number the
+diff --git a/tests/generality_matrix.py b/tests/generality_matrix.py
+index f8849bf137..34cfa3889d 100644
+--- a/tests/generality_matrix.py
++++ b/tests/generality_matrix.py
+@@ -400,7 +400,11 @@ def expected_refusals(cfg: Mapping[str, Any], params: ThermalParameters) -> dict
+     ):
+         want[const.CONF_FLOW_CURVE_COP_ENABLED] = "flow_curve_needs_direct_plant"
+ 
+-    if params.one_store and params.buffer_max_temp < params.dhw_setpoint:
++    if cfg.get(const.CONF_COMBI_STORE) in const.COMBI_STORE_VALUES and not params.one_store:
++        want[const.CONF_COMBI_STORE] = "combi_needs_store"
++    # Written out, so the matrix does not ask production's own helper: effectiveness 1 is no exchanger.
++    tap = params.dhw_inlet_temp + (params.dhw_min_temp - params.dhw_inlet_temp) / params.dhw_effectiveness
++    if params.one_store and params.buffer_max_temp < max(params.dhw_setpoint, tap):
+         want[const.CONF_BUFFER_MAX_TEMP] = "combi_store_max_below_dhw"
+ 
+     if hy_ref := hybrid_source.refusal(cfg):
+@@ -541,25 +545,26 @@ COMBI_PLANTS: dict[str, dict[str, Any]] = {
+ }
+ 
+ 
+-def combi_rows() -> list[tuple[str, dict[str, Any], float]]:
+-    """Each combi plant under two hot-water limits, with a disinfection cycle far off and one due within the horizon: (name, config, hours since the last)."""
++def combi_rows() -> list[tuple[str, dict[str, Any], float, bool]]:
++    """Each combi plant under two hot-water limits, with a disinfection cycle far off and one due within the horizon: (name, config, hours since the last,
++    upgraded). ``upgraded``: the set-point is over the store's ceiling, so the house can only have come to it by upgrading."""
+     due = 14 * 24.0 - 1.0
+     return [
+         (f"{name}, limit {limit:g} C, {'a cycle due' if since == due else 'no cycle due'}", {
+-            const.CONF_WOOD_TANK_TOP_ENTITY: None, **plant, const.CONF_DHW_ENABLED: True, const.CONF_DHW_COMBI_TANK_ENABLED: True, const.CONF_DHW_COMBI_LEGIONELLA_FORCE: True,
+-            const.CONF_MIXING_VALVE_MODE: mixing_valve.MODE_MANUAL, const.CONF_BUFFER_TANK_VOLUME: 500.0, const.CONF_DHW_SETPOINT: limit, const.CONF_FLOW_CURVE_COP_ENABLED: False,
+-        }, since)
++            const.CONF_WOOD_TANK_TOP_ENTITY: None, **plant, const.CONF_DHW_ENABLED: True, const.CONF_COMBI_STORE: const.COMBI_STORE_LAYERED, const.CONF_DHW_COMBI_LEGIONELLA_FORCE: True,
++            const.CONF_MIXING_VALVE_MODE: mixing_valve.MODE_MANUAL, const.CONF_BUFFER_TANK_VOLUME: 300.0, const.CONF_DHW_TANK_VOLUME: 200.0, const.CONF_DHW_SETPOINT: limit, const.CONF_FLOW_CURVE_COP_ENABLED: False,
++        }, since, limit > plant.get(const.CONF_BUFFER_MAX_TEMP, math.inf))
+         for name, plant in COMBI_PLANTS.items() for limit in (50.0, 55.0) for since in (20.0, due)]
+ 
+ 
+ def check_combi_plan(res: Any, params: ThermalParameters, *, start_c: float, cycle_due: bool) -> tuple[bool, str]:
+-    """One pump and one store serve both sides: no step asks for more than the pump draws. Where the user's limit binds the store no
+-    charge lifts it over that, but for a disinfection cycle, which ends at its own temperature. Nothing passes the pump's outlet limit."""
++    """One pump and one store serve both sides: no step asks for more than the pump draws. No charge lifts the store over its everyday
++    limit, but for a disinfection cycle, which may go to the tank's rating. Nothing passes the pump's outlet limit."""
+     both = np.asarray(res.power_schedule, dtype=float) + np.asarray(res.dhw_power_schedule, dtype=float)
+     if float(both.max()) > params.max_electrical_power + 1e-3:
+         return False, f"both_over_max={float(both.max()):.4f}>{params.max_electrical_power:.4f}"
+     store, top = params.dhw_store, float(np.max(np.asarray(res.dhw_temp_trajectory, dtype=float)[1:]))
+-    most = store.rating_max_temp if cycle_due or not store.limited else store.charge_max_temp
++    most = store.rating_max_temp if cycle_due else store.charge_max_temp
+     most = max(start_c, min(most, params.pump_max_outlet_c or most))
+     if top > most + 0.05:
+         return False, f"store_over_limit={top:.2f}>{most:.2f}"
+@@ -567,7 +572,7 @@ def check_combi_plan(res: Any, params: ThermalParameters, *, start_c: float, cyc
+ 
+ 
+ async def run_config_validators(
+-    cfg: Mapping[str, Any], *, entry: FakeEntry | None = None
++    cfg: Mapping[str, Any], *, entry: FakeEntry | None = None, upgraded: bool = False
+ ) -> dict[str, str]:
+     """Invoke the real options-flow validators against ``cfg``."""
+     data = dict(entry.data) if entry is not None else dict(cfg)
+@@ -575,7 +580,10 @@ async def run_config_validators(
+     flow.hass = FakeHass()
+     errs: dict[str, str] = {}
+     errs.update(await flow._entities_errors(data, data))
+-    errs.update(await flow._plumbing_errors(data, data))
++    # The combi store is chosen in this save, on a house set up otherwise as it stands: the rule refuses what a save makes worse.
++    # ``upgraded``: an unchanged save of a house that already has the store.
++    stored = data if upgraded else {k: v for k, v in data.items() if k != const.CONF_COMBI_STORE}
++    errs.update(await flow._plumbing_errors(data, stored))
+     errs.update(await flow._metering_errors(data, data))
+     errs.update(await flow._disinfection_errors(data, data))
+     errs.update(await flow._grid_fee_errors(data, data))
+@@ -609,6 +617,7 @@ def execute_row(
+     step_min: int,
+     plant: Mapping[str, Any] | None = None,
+     since_h: float = 20.0,
++    upgraded: bool = False,
+ ) -> tuple[bool, str, bool]:
+     """Execute one covering-array vector.
+ 
+@@ -654,11 +663,16 @@ def execute_row(
+             return False, f"house_loss_mismatch want={want_hl} got={params.house_heat_loss_base}", False
+ 
+     # 5. Config-flow validators and documented refusal comparison.
+-    actual_errs = asyncio.run(run_config_validators(merged, entry=entry))
+-    want_errs = expected_refusals(merged, params)
++    actual_errs = asyncio.run(run_config_validators(merged, entry=entry, upgraded=upgraded))
++    want_errs = {} if upgraded else expected_refusals(merged, params)
+     if actual_errs != want_errs:
+         return False, f"refusal_mismatch actual={sorted(actual_errs.items())} want={sorted(want_errs.items())}", False
+ 
++    if upgraded:
++        fresh = asyncio.run(run_config_validators(merged, entry=entry))
++        if fresh != {const.CONF_BUFFER_MAX_TEMP: "combi_store_max_below_dhw"}:
++            return False, f"fresh_choice_not_refused actual={sorted(fresh.items())}", False
++
+     # 6. Profile and optimizer smoke boundary.
+     n_steps = max(1, int(round(horizon_h * 60.0 / step_min)))
+     pr = _fit_horizon(np.asarray(prices(row["price_shape"], SMOKE_START), dtype=float), n_steps, step_min)
+@@ -722,12 +736,12 @@ def execute_row(
+     if ok_opt:
+         ok_opt, cost_detail = check_reference_cost(res, step_min / 60.0)
+         opt_detail = cost_detail or opt_detail
+-    if ok_opt and params.dhw_store.combi:
++    if ok_opt and params.one_store:
+         ok_opt, store_detail = check_combi_plan(res, params, start_c=50.0, cycle_due=since_h > 300.0)
+         opt_detail = f"{opt_detail} {store_detail}"
+     if not ok_opt:
+         return False, f"opt_fail:{opt_detail}", False
+-    if plant is not None and not params.dhw_store.combi:
++    if plant is not None and not params.one_store:
+         return False, "plant_without_a_combi_store", False
+ 
+     pw_sum = float(np.asarray(res.power_schedule, dtype=float).sum()) * (step_min / 60.0)
+@@ -830,9 +844,9 @@ def run_matrix(
+                 accepted += 1
+ 
+     combi_failed = 0
+-    for name, plant, since in combi_rows():
++    for name, plant, since, upgraded in combi_rows():
+         try:
+-            ok, detail, refused = execute_row(0, {**combi_base, "two_zone_mode": plant[const.CONF_TWO_ZONE_MODE]}, obj_spec, horizon_h=FULL_HORIZON_H, step_min=FULL_STEP_MIN, plant=plant, since_h=since)
++            ok, detail, refused = execute_row(0, {**combi_base, "two_zone_mode": plant[const.CONF_TWO_ZONE_MODE]}, obj_spec, horizon_h=FULL_HORIZON_H, step_min=FULL_STEP_MIN, plant=plant, since_h=since, upgraded=upgraded)
+         except Exception as exc:
+             ok, refused, detail = False, False, f"unhandled {type(exc).__name__}: {exc}"
+         results.check(f"combi store, {name}", ok and not refused, detail)
+@@ -894,7 +908,7 @@ BASE_AXES_OWNED_BY_DAY: frozenset[str] = frozenset({
+     "grid_fee_mode",  # day owns CONF_GRID_FEE_MODE so ordinary_twin_row never confounds it.
+ })
+ OWNED_BY_HOUSE_AXES: frozenset[str] = frozenset({
+-    "CONF_DHW_COMBI_TANK_ENABLED",  # hot_water == "combi"
++    "CONF_DHW_COMBI_TANK_ENABLED",  # legacy switch; hot_water == "combi" sets const.CONF_COMBI_STORE
+     "CONF_AWAY_ENABLED",            # day == "away"
+     "CONF_PEAK_TARIFF_ENABLED",     # day == "power_tariff"
+     "CONF_PV_ENABLED",              # day == "own_solar"
+@@ -1059,9 +1073,9 @@ def house_config(
+     c[const.CONF_BUFFER_TANK_VOLUME] = {"absent": 35.0, "small": 60.0, "store": 500.0}[buf]
+     c[const.CONF_DHW_ENABLED] = hw != "none"
+     if hw == "combi":
+-        c[const.CONF_DHW_COMBI_TANK_ENABLED] = True
++        c[const.CONF_COMBI_STORE] = const.COMBI_STORE_LAYERED
+     else:
+-        c.pop(const.CONF_DHW_COMBI_TANK_ENABLED, None)
++        c.pop(const.CONF_COMBI_STORE, None)
+ 
+     # Apply derived feature switches, collecting companion defaults and applying
+     # them AFTER the switch loop so a later iteration cannot clobber them.
+@@ -1105,13 +1119,8 @@ def gate_switches_by_forms(cfg: Mapping[str, Any]) -> tuple[dict[str, Any], list
+         if not sw_errs:
+             break
+         for k in sw_errs:
+-            if k == const.CONF_DHW_COMBI_TANK_ENABLED and out.get(const.CONF_DHW_WOOD_COIL_ENABLED):
+-                # Prefer keeping structural hot_water=combi over the wood-coil switch.
+-                out[const.CONF_DHW_WOOD_COIL_ENABLED] = False
+-                dropped.append(const.CONF_DHW_WOOD_COIL_ENABLED)
+-            else:
+-                out[k] = False
+-                dropped.append(k)
++            out[k] = False
++            dropped.append(k)
+     return out, dropped
+ 
+ 
+@@ -1488,7 +1497,7 @@ def run_self_test() -> int:
+     gated_combi, dropped_combi = gate_switches_by_forms(house_config(combi_row, h_spec))
+     arm(
+         "gate_switches_by_forms keeps combi and drops incompatible switches",
+-        gated_combi.get(const.CONF_DHW_COMBI_TANK_ENABLED) is True
++        gated_combi.get(const.CONF_COMBI_STORE) == const.COMBI_STORE_LAYERED
+         and const.CONF_DHW_WOOD_COIL_ENABLED in dropped_combi
+         and const.CONF_FLOW_CURVE_COP_ENABLED in dropped_combi
+         and not asyncio.run(run_config_validators(gated_combi)),
