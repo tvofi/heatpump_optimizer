@@ -5,7 +5,7 @@ target=e6494df9f1ae41f006d10eac922fbf4f9bd0d47b
 main=5f85c2f1743fcf3e5db7ce83e10010721040c5d1
 tree=de1de4e972fd0611fcc6f3380b2c07eab4cb7ad8
 
-coverage (the coverage job's measuring step): NOT RUN to its end yet: running for 36 min, last line: ran tests/golden.py exit=1 wall=186s
+coverage (the coverage job's measuring step): NOT RUN to its end yet: running for 40 min, last line: ran tests/boost_drift_replay.py exit=0 wall=291s
 coverage-ratchet: NOT RUN
 
 tests/golden.py exit=1 inside coverage (the coverage job's measuring step), logs/000-golden.log
