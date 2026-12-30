@@ -1,3 +1,4 @@
 1798633518 INIT r12-patch-brc-one-zone-speed
 1798633522 HB alive
 1798633524 HB waits for done-fetch
+1798633881 CKPT harness and profile done: cause is per-step fixed work in the batch walk (1.6x per call) and 1.7x evaluations; writing the patch snapshot 78ed469e2717
