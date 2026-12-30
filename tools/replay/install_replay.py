@@ -18,7 +18,10 @@ follows the plan. The baseline is the release's own
 
 A row is refused, and printed NOT RUN with the reason, when its settings did
 not reach the solve: a stored key the replay never read, or a key the solved
-configuration holds with another value. Two houses whose figures are identical
+configuration holds with another value. One proof does it for a made-up house
+and a recorded bundle; a bundle's entry may also hold keys the program names
+and this configuration leaves unread (a slot of a feature that is off), and its
+row lists them. A bundle refused this way makes the run exit 1. Two houses whose figures are identical
 on the same day are printed SUSPECT.
 
     python3 tools/replay/install_replay.py                      # against the newest release
@@ -30,6 +33,8 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import contextlib
+import io
 import json
 import math
 import os
@@ -57,6 +62,7 @@ START = datetime(2026, 1, 15, 11, 0, tzinfo=ZoneInfo(TZ_NAME))
 INTERVALS = (30, 120)
 STEP_MIN = INTERVALS[0]
 CYCLES = 3
+SETTINGS = "settings not read: "
 FIGURES = ("price", "dhw_missed_kh", "rooms_under_kh", "rooms_over_kh", "starts")
 
 #: The special days, each the settings it adds to a house. ``away`` is the
@@ -291,6 +297,8 @@ class Probe:
 
 
 def _same(stored: object, solved: object) -> bool:
+    if solved is None and stored in ("", []):
+        return True  # an emptied slot
     if isinstance(stored, (list, tuple)):
         return isinstance(solved, (list, tuple)) and list(stored) == list(solved)
     if isinstance(stored, (int, float)) and not isinstance(stored, bool):
@@ -349,20 +357,45 @@ def described_row(tree: Path, label: str, description: dict, day: str, work: Pat
     out = run_row(tree, synthesize(description, day, interval), work / label / day / str(interval) / tree.name)
     if "not_run" in out:
         return out
-    stored = sorted(settings(description, day, interval))
-    problems = settings_proof_from(out, cfg, stored)
+    return proven(out, cfg, sorted(settings(description, day, interval)))
+
+
+def declared_keys() -> frozenset[str]:
+    """Every stored key this tree's program names. ``name`` is Home Assistant's own."""
+    from heatpump_optimizer import const, entry_config
+
+    return frozenset({v for k, v in vars(const).items() if k.startswith("CONF_") and isinstance(v, str)}
+                     | (set(entry_config.EntryConfig.__dataclass_fields__) - {"raw"}) | {"name"})
+
+
+def proven(out: dict, cfg: dict, keys: list[str], may_be_unread: frozenset[str] = frozenset()) -> dict:
+    """The row, or its refusal when a stored key did not reach the solve."""
+    if not keys:
+        return {"not_run": SETTINGS + "the entry holds none"}
+    problems = settings_proof_from(out, cfg, keys, may_be_unread)
     if problems:
-        return {"not_run": "settings not read: " + "; ".join(problems)}
-    return out
+        return {"not_run": SETTINGS + "; ".join(problems)}
+    return {**out, "unread": sorted(set(keys) - set(out["read"]))}
 
 
-def settings_proof_from(out: dict, cfg: dict, keys: list[str]) -> list[str]:
+def bundle_row(tree: Path, doc: dict, work: Path, stores: dict | None) -> dict:
+    """A recorded bundle's replay half, under the same proof as a made-up house."""
+    out = run_row(tree, doc, work, stores)
+    if "not_run" in out:
+        return out
+    cfg = {**(doc["entry"].get("data") or {}), **(doc["entry"].get("options") or {})}
+    return proven(out, cfg, sorted(cfg), declared_keys())
+
+
+def settings_proof_from(out: dict, cfg: dict, keys: list[str],
+                        may_be_unread: frozenset[str] = frozenset()) -> list[str]:
     """Why the named stored keys did not reach the solve, from a child's report of what
     it read and what it held; empty when they all did."""
     problems = []
     for key in keys:
         if key not in out["read"]:
-            problems.append(f"{key} was never read")
+            if key not in may_be_unread:
+                problems.append(f"{key} was never read")
         elif not _same(cfg.get(key), out["held"].get(key)):
             problems.append(f"{key} is stored {cfg.get(key)!r} but solved {out['held'].get(key)!r}")
     return problems
@@ -430,6 +463,11 @@ def row_text(label: str, day: str, current: dict, previous: dict) -> str:
     return f"{label:12} {day:18} {' '.join(cells)} | {'MOVED' if moved else 'same'}"
 
 
+def unread_note(out: dict) -> str:
+    """The keys a bundle's row holds that its configuration left unread."""
+    return f" | unread: {', '.join(out['unread'])}" if out.get("unread") else ""
+
+
 def replay_all(register: dict, current: Path, baseline: Path, days: list[str], work: Path,
                jobs: int, bundles: dict[str, Path], installs: list[str] | None = None,
                intervals: tuple[int, ...] = INTERVALS) -> int:
@@ -447,6 +485,7 @@ def replay_all(register: dict, current: Path, baseline: Path, days: list[str], w
     now = {(label, f"{day}@{every}"): pair[0] for (label, day, every), pair in done}
     for (label, day, every), (new, old) in done:
         print(row_text(label, f"{day}@{every}", new, old), flush=True)
+    refused = 0
     for entry in register.get("bundles", []):
         label = entry["install"]
         if installs and label not in installs:
@@ -462,12 +501,13 @@ def replay_all(register: dict, current: Path, baseline: Path, days: list[str], w
             print(f"{label:12} {'recorded':18} NOT RUN: the bundle holds no replay half")
             continue
         doc = {**bundle["replay"], "measure": True}
-        pair = [run_row(tree, doc, work / label / "recorded" / tree.name, bundle.get("stores"))
+        pair = [bundle_row(tree, doc, work / label / "recorded" / tree.name, bundle.get("stores"))
                 for tree in (current, baseline)]
-        print(row_text(label, "recorded", *pair))
+        refused += any(out.get("not_run", "").startswith(SETTINGS) for out in pair)
+        print(row_text(label, "recorded", *pair) + unread_note(pair[0]))
     for line in no_effect(now) + suspects(now):
         print(line)
-    return 0
+    return 1 if refused else 0
 
 
 def self_test() -> int:
@@ -520,6 +560,27 @@ def self_test() -> int:
         warmer = described_row(planted, "planted", base, "grid_fee", work)
         line = row_text("planted", "grid_fee", warmer, good)
         R.check("a change to the package is seen across trees", line.endswith("| MOVED"), line)
+        def recorded(name: str, entry: dict) -> tuple[int, str]:
+            """``replay_all`` on one planted bundle: its exit code and its row."""
+            path = work / f"{name}.json"
+            path.write_text(json.dumps({"schema": "hpo-debug/3", "replay": {
+                **synthesize(base, "plain"), "entry": {"data": entry, "options": {}}}}))
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                code = replay_all({"bundles": [{"install": name}]}, ROOT, other, [], work / name, 1,
+                                  {name: path})
+            return code, out.getvalue().strip()
+
+        stored = synthesize(base, "plain")["entry"]["data"]
+        code, line = recorded("straight", {**stored, "grid_fee_fixed": 0.1})
+        R.check("a read bundle runs, its unread key named in the row",
+                code == 0 and "| same | unread:" in line and "grid_fee_fixed" in line, f"{code} {line}")
+        code, line = recorded("wrapped", {"options": stored})
+        R.check("a wrongly stored (wrapped) bundle is refused by name and the run exits non-zero",
+                code != 0 and "wrapped" in line and "options was never read" in line, f"{code} {line}")
+        code, line = recorded("misspelt", {**stored, "pv_peek_kw": 6.0})
+        R.check("a misspelt key in a bundle is refused",
+                code != 0 and "pv_peek_kw was never read" in line, f"{code} {line}")
         moved = row_text("planted", "grid_fee", different, good)
         R.check("a moved figure is named", moved.endswith("| MOVED") and "price=" in moved, moved)
     finally:
