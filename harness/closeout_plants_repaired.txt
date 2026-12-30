@@ -1,0 +1,21 @@
+null control: goes on, silent
+open group R12-B: REFUSED rc=2
+-- three planted faults it must refuse
+ok   REFUSED rc=2       dev/programme/triage/r12-roundend.md
+ok   REFUSED rc=2       dev/programme/round12/state/FLOW-BOARD.md
+ok   REFUSED rc=2       dev/programme/rosters/wave-r11-groups.json
+-- the same fault, spelled otherwise
+ok   REFUSED rc=2       dev/programme/r12-plan.md
+ok   REFUSED rc=2       dev/programme/triage/round12/roundend.md
+ok   REFUSED rc=2       dev/programme/triage/round-12-roundend.md
+ok   REFUSED rc=2       dev/programme/rosters/r12-notes.json
+ok   REFUSED rc=2       dev/programme/proposals/r12-proposals.md
+MISS goes on, silent    dev/programme/round11/state/FLOW-BOARD.md
+MISS goes on, silent    dev/programme/triage/r11-roundend.md
+ok   REFUSED rc=2       dev/programme/carries/r12-carry.json
+-- null: files that must not refuse
+ok   goes on, silent    dev/programme/register/r12-audit.md
+ok   goes on, silent    dev/programme/delivery/r12.md
+ok   goes on, silent    dev/programme/triage/issue-5012.md
+ok   goes on, silent    dev/programme/carries/carry-1774.json
+-- this tree, round 12: refuses for ['dev/programme/rosters/wave-r10-groups.json', 'dev/programme/rosters/wave-r11-groups.json', 'dev/programme/rosters/wave-r9-groups.json', 'dev/programme/triage/r12-friction-status.md', 'dev/programme/triage/r12-roundend.md'] warns for ['dev/programme/plan-2026-09-open-issues.md']
