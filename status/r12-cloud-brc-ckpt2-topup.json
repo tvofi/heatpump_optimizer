@@ -1,6 +1,70 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "updated_at": "2026-12-30T20:57:41Z",
-  "note": "claimed and dispatched"
+  "pushed_refs": [
+    "refs/heads/handoff-wip/r12-cloud-brc-ckpt2-freeze-cand"
+  ],
+  "scripts": [
+    {
+      "cmd": "python3 tests/structure.py",
+      "rc": 2,
+      "last_line": "table with this change, and say in the commit which rows moved.",
+      "note": "0 breaches (module_excess_loc 16693 <= 16693); rc=2 from 2 unrecorded improvements (class_excess_loc 14013->14010, methods_over_150 8->7); structure_budgets.json untouched per spec"
+    },
+    {
+      "cmd": "python3 tests/features_dhw.py",
+      "rc": 0,
+      "last_line": "ALL 214 FEATURE CHECKS (DHW SEAM) PASSED"
+    },
+    {
+      "cmd": "python3 tests/features_surface.py",
+      "rc": 0,
+      "last_line": "ALL 1474 FEATURE CHECKS (surface) PASSED"
+    },
+    {
+      "cmd": "python3 tests/features_inputs.py",
+      "rc": 0,
+      "last_line": "ALL 391 FEATURE CHECKS (inputs) PASSED"
+    },
+    {
+      "cmd": "python3 tests/mutation_table.py --normalize",
+      "rc": 0,
+      "last_line": "NORMALIZED mutation_budgets.json and mutation_ledger/: 12723 disposition(s), 0 retired key(s) naming no site"
+    },
+    {
+      "cmd": "python3 tests/features_plan.py",
+      "rc": -1,
+      "last_line": "No electricity price data available; skipping optimization until prices can be fetched",
+      "note": "hit 10-min command timeout under parallel CPU load; 240s faulthandler probe passed 188/188 checks through line 4185 (past _DsArb at 332/422) without hanging"
+    },
+    {
+      "cmd": "python3 -I tools/audit/seat/ref_privacy.py guard --ref refs/heads/handoff-wip/r12-cloud-brc-ckpt2-freeze-cand --commits HEAD --over da370ea4b4e98ffd83309687ab4997c3d232bb52 --strict",
+      "rc": 0,
+      "last_line": ""
+    }
+  ],
+  "not_run": [
+    "tests/features_plan.py (incomplete: 10-min timeout; 188/188 ok in 240s probe)",
+    "tests/features.py",
+    "tests/features_model.py",
+    "tests/features_actuation.py",
+    "tests/features_cycle.py",
+    "tests/guard_pins.py",
+    "tests/optimality.py",
+    "tests/replay.py",
+    "tests/stress.py",
+    "tests/entities.py",
+    "tests/typing_ruler.py",
+    "tests/comment_ratchet.py",
+    "tests/physics_metamorphic.py",
+    "tests/closure.py",
+    "tests/doc_claims.py",
+    "tests/env_drift.py",
+    "tests/block_duty.py",
+    "tests/config_flow_steps.py",
+    "tests/gate.sh",
+    "tools/pr/prepr.sh"
+  ],
+  "updated_at": "2026-12-30T21:27:47Z",
+  "note": "Pushed refs/heads/handoff-wip/r12-cloud-brc-ckpt2-freeze-cand @ ed93323aaf3bdaf8457d310441fb133658a781af (strictly FF over 22fe976d3a and da370ea4b4e9). Applied 4 pinned cherry-picks (e3963cdb9c, 2021c46d9f, 4385e07c0d, d53acb9180) + stand-in attrs (one_store, combi_heat_stop_c, combi_read_lower_probe), surface:11167 restore, and 3-line pump_arbiter.py paydown. features_dhw 214/214, features_surface 1474/1474, features_inputs 391/391, mutation_table rc=0, structure rc=2 (0 breaches, 2 unrecorded improvements), features_plan timed out at 10m under parallel load (188/188 ok past _DsArb in 240s probe)."
 }
