@@ -2,3 +2,4 @@
 1798632405 CKPT INIT: part 1 of 3 of the gate, handoff/r12-batch-r-combi at 820242c6; checkout and plan next snapshot 7788cecac9ae
 1798632530 HB alive
 1798632753 CKPT plan written, 14 lines: features_surface, features_actuation, setup_check, doc_claims, config_flow_steps, structure, manual_plan, guard_pins, class_ratchet, env_drift, edge, optimality, frontend, card_drift; starting whole.py run snapshot b7195c1216c4
+1798632762 HB waits for done-ciproxy-brc-820242c6-gate1
