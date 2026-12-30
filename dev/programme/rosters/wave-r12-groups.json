@@ -15301,7 +15301,8 @@
    "fixerModel": "opus",
    "reviewerModel": "opus",
    "after": [
-    "R12-P3-REPLAN"
+    "R12-P3-REPLAN",
+    "R12-STAMP-ROUND-MAJOR"
    ],
    "files": [
     "tests/mutation_survivors.json",
@@ -15317,21 +15318,21 @@
    "source": "owner-ruling",
    "gates_finders": false,
    "carry": [
-    "Mutation survivors in this group's files, each read at main 0bd38e01 (site = function, mutation, site hash). This entry replaces the bare list from ed93672c. TEST OWED:  dhw_learning.py:<module> CONST b8859417 -- one observed draw moves its hour by 12 % towards the reading (DHW_PROFILE_EWMA_ALPHA). dhw_schedule.py:overlap_fraction CLAMP_DROP 074236ef -- an interval over midnight counts the window after it: 23 to 25 with a window 0 to 1 is 0.5; the mutant gives 0.0 (driven). external_heat.py:ExternalHeatDetector.forecast_free_heat CLAMP_DROP 898d8372 -- the step that exhausts the tank's energy still gets the remainder, so the promised kWh add up to the tank's; the mutant drops it (driven). power_guard.py:project_window_mean CLAMP_DROP 792d45f8 -- a window length of 0 answers the current draw and does not raise; the mutant divides by zero (driven). pump_schedule.py:space_pump_should_run CMP_BOUND af86f618 -- a zone exactly at floor plus margin lets the pump stop. pump_signals.py:read CMP_BOUND 3a326f30 -- a last good mode exactly MODE_LAST_GOOD_MAX_AGE_MINUTES (180) old is still used. pv.py:forecast_production_kw GUARD_OFF 6e3ed97d -- a disabled PV config with a peak power produces 0; the existing check uses a peak of 0, which reads 0 either way. EQUIVALENT, to be recorded under survivor_triage with this reason:  dhw_learning.py:DhwProfileLearner.pattern_for GUARD_OFF 9d847e0f -- at weight 0 the blend is the pooled profile, and normalising an already normalised profile returns it unchanged (driven on 200 profiles, shift 0.0); every writer normalises. external_heat.py:ExternalHeatDetector.forecast_free_heat CMP_BOUND 0f2b21e6 -- at a budget of exactly 0 the later steps are capped to 0 and the output starts as zeros (driven). grid_fee.py:<module> CONST 731fc6ea -- CATALOG_VERSION is read by one debug log line only. tariff.py:PeakTracker.observe CMP_BOUND 74e2bb7d -- at a duration of 0 the mutant adds 0 to both sums; the power is checked finite on entry. thermal_model.py:ThermalModel.simulate_step GUARD_OFF bf9c0638 -- one sub-step through the loop runs the same step with the same cached terms; 400 random single-zone steps are identical (driven). The guard is a shortcut. wood_fuel.py:detected_wood_slots GUARD_OFF df0ba9d0 -- with no timestamps the loop runs 0 times and the result is the same empty list (driven).",
-    "From R12-SEAM-money-settlement, moved with #4700: From #4842's review and body (R12-SEAM-money-scenario-hybrid, merged; it says Refs #4700, not Closes): the older unpinned mutation sites of #4700's modules are owed here with #4700. R12-NZONE-CYCLE-SURFACE edits room_source.py later, so pin that module's sites before it, or move them there by name before closing #4700. Drivers already tried, which leave every remaining site alive: tests/features_surface.py for scenario_savings, and with tests/config_flow_steps.py for scenario_offer and room_source. List the sites at your own base with `mutation_table.unpinned_sites` over `inventory()` in tests/mutation_table.py; no count is given here because it moves with main. Each gets a killing check and a pin, or a triage row under tests/mutation_ledger/survivor_triage/. #4700 closes when none of these modules holds an unpinned site.",
-    "Mutation survivor of run 51476353030, dhw_learning.py:DhwProfileLearner.apply_payload GUARD_OFF c7a29902: kill it with a test in this group: a snapshot whose hourly_profile is absent or not a 24-item list leaves hourly_profile unchanged, publishes no dhw_hourly_draw_pattern and does not raise (null: a 24-item list restores it).",
+    "Mutation survivors in this group's files, each read at main 0bd38e01 (site = function, mutation, site hash). This entry replaces the bare list from ed93672c. TEST OWED:  dhw_learning.py:<module> CONST b8859417 -- one observed draw moves its hour by 12 % towards the reading (DHW_PROFILE_EWMA_ALPHA). dhw_schedule.py:overlap_fraction CLAMP_DROP 074236ef -- an interval over midnight counts the window after it: 23 to 25 with a window 0 to 1 is 0.5; the mutant gives 0.0 (driven). external_heat.py:ExternalHeatDetector.forecast_free_heat CLAMP_DROP 898d8372 -- the step that exhausts the tank's energy still gets the remainder, so the promised kWh add up to the tank's; the mutant drops it (driven). power_guard.py:project_window_mean CLAMP_DROP 792d45f8 -- a window length of 0 answers the current draw and does not raise; the mutant divides by zero (driven). pump_schedule.py:space_pump_should_run CMP_BOUND af86f618 -- a zone exactly at floor plus margin lets the pump stop. pump_signals.py:read CMP_BOUND 3a326f30 -- a last good mode exactly MODE_LAST_GOOD_MAX_AGE_MINUTES (180) old is still used. pv.py:forecast_production_kw GUARD_OFF 6e3ed97d -- a disabled PV config with a peak power produces 0; the existing check uses a peak of 0, which reads 0 either way. EQUIVALENT, to be recorded under survivor_triage with this reason:  dhw_learning.py:DhwProfileLearner.pattern_for GUARD_OFF 9d847e0f -- at weight 0 the blend is the pooled profile, and normalising an already normalised profile returns it unchanged (driven on 200 profiles, shift 0.0); every writer normalises. external_heat.py:ExternalHeatDetector.forecast_free_heat CMP_BOUND 0f2b21e6 -- at a budget of exactly 0 the later steps are capped to 0 and the output starts as zeros (driven). grid_fee.py:<module> CONST 731fc6ea -- CATALOG_VERSION is read by one debug log line only. tariff.py:PeakTracker.observe CMP_BOUND 74e2bb7d -- at a duration of 0 the mutant adds 0 to both sums; the power is checked finite on entry. thermal_model.py:ThermalModel.simulate_step GUARD_OFF bf9c0638 -- one sub-step through the loop runs the same step with the same cached terms; 400 random single-zone steps are identical (driven). The guard is a shortcut. wood_fuel.py:detected_wood_slots GUARD_OFF df0ba9d0 -- with no timestamps the loop runs 0 times and the result is the same empty list (driven). [implemented: 84a7e7baab]",
+    "From R12-SEAM-money-settlement, moved with #4700: From #4842's review and body (R12-SEAM-money-scenario-hybrid, merged; it says Refs #4700, not Closes): the older unpinned mutation sites of #4700's modules are owed here with #4700. R12-NZONE-CYCLE-SURFACE edits room_source.py later, so pin that module's sites before it, or move them there by name before closing #4700. Drivers already tried, which leave every remaining site alive: tests/features_surface.py for scenario_savings, and with tests/config_flow_steps.py for scenario_offer and room_source. List the sites at your own base with `mutation_table.unpinned_sites` over `inventory()` in tests/mutation_table.py; no count is given here because it moves with main. Each gets a killing check and a pin, or a triage row under tests/mutation_ledger/survivor_triage/. #4700 closes when none of these modules holds an unpinned site. [implemented: f4eb135aaa]",
+    "Mutation survivor of run 51476353030, dhw_learning.py:DhwProfileLearner.apply_payload GUARD_OFF c7a29902: kill it with a test in this group: a snapshot whose hourly_profile is absent or not a 24-item list leaves hourly_profile unchanged, publishes no dhw_hourly_draw_pattern and does not raise (null: a 24-item list restores it). [implemented: 24e881b964]",
     "From R12-SEAM-test-barriers (7ed69ac4 builds none): D3-s3-02 (22 mutation sites), D9-s3-03 (tests/stress.py), and D3-s3-03 as a check: it looks cured on main; run its two mutants (1500 Wh read as 1.5 kWh, 68 F read as 20 C) and close it with that number.",
     "From batch B's review at ac9c9d8b (probe/pre-batch-b-ac9c9d8b-local). Five ledger rows are owed: a named check for config_flow.py async_step_reauth_confirm 0591842e, for settings_index.py refused_fields 559948e7 and for config_flow.py async_show_form a19377ba; the reason of repairs.py 18acf7e6 must name the unused import; boost.py 78bb1ce3 moves to killed_by. A named check that every end's projection is a candidate, not the lowest one's alone (optimizer.py _best_runs).",
     "From batch B's pins (measured by a3ade741cb3a6b840, read by a1aa9b687ce30f357). The five ledger rows batch B names under Unpinned sites: Correct two marks: 1. repairs.py async_create_fix_flow GUARD_OFF 18acf7e6 (marked \"equivalent\", cites only features.py): behaviour is the same, but tests/structure.py fails because ISSUE_SPACE becomes an unused import. The record must say so. 2. boost.py CMP_BOUND 78bb1ce3 (marked \"equivalent\"): out of date since d8a5e4978a; tests/features_actuation.py kills it, so it belongs under killed_by. Measured at a0fcecb3. Add three small named checks. Each site is pinned in batch B by the type check only; the scripts that run the code just crash: 3. config_flow.py HeatPumpOptimizerConfigFlow.async_step_reauth_confirm GUARD_OFF 0591842e: without the guard every new Tibber token fails, a valid one too. Check: a refused token shows the form again with its error; a valid one ends in reauth_successful. 4. settings_index.py refused_fields GUARD_OFF 559948e7: a page shown again with an error fails. Check: refused_fields names the refused field with its range and leaves out a field without an error. 5. config_flow.py _StoredValuesAlwaysFit.async_show_form BOOLOP a19377ba: a page shown without an errors argument fails to open. Check: a page with fields and no errors opens with its fields unchanged. How: call it in a try, return the exception's name, compare by name, in a function that runs before the section that ends the script. Null control: the clean tree passes all three; each mutant fails its own check by name. Also: the 17 stale entries of dev/audit/harnesses/r11_honest_starts_runs_mutants.json; accuracy.py cost_accuracy GUARD_OFF 39de6bac and boost.py restore CMP_BOUND 27302fcc (nightly survivors); and the three type-check pins at config_flow.py lines 906 and 3360 and settings_index.py line 174.",
     "tests/replay.py install-away cycle_cost: run batch B and its base dc1c2124 on the same runner and compare loop_cpu_ratio (note loop_ref_ms beside each reading); one reading at 459a8346 was 0.2539 over 0.2503 (job 159769092753, loop_ref_ms 88), 0.181 at 663c82dd on a slower runner (ref 175), with no product file or replay.py differing; if the batch adds event-loop work, reduce it.",
     "D9-s3-07: ruled yes, the cycle-lane scenario measures the house it names. Land the commit on handoff-wip/r12-fix-test-gates-f-cycle-house: tests/cycle_budgets.json heavy_old/shoulder.solves 1 to 2 and .yields 442 to 170, with the raise justification of decision 0013 in the body (mandate 7995383668).",
     "unsettled_caps(): four commit or table readings can be swapped with every check green; the scenarios are in ev/swap_sim.py of probe/pre-4849-7da06270, each to be red with its swap.",
-    "Unrouted survivor on main: modbus_prefill.py _clock CMP_BOUND 0c6e434d (run 51696732058): pin or triage it.",
-    "Also the mutation survivor carries of the groups batch C landed, where #4919 did not kill them (check each at main): R12-SEAM-money-settlement, R12-SEAM-solver-dhw-legs, R12-NZONE-PHYSICS, R12-SEAM-learners-sysid-F.",
-    "Mutation survivors on main (survivor-route/board.txt of 07:14Z), owed here: away.py:interpret_presence f7c55656; away.py:resolve d01e8e0a; dhw_planner.py:_repair_dhw_floor 1198d8b3; scenario_offer.py:_backfill_cutoffs 3941118f; scenario_savings.py:_apply_backfilled_totals 8ad95b7c; scenario_savings.py:_backfill_single_month c3f1acac; scenario_savings.py:_hourly_entity_status f9d4240b; scenario_savings.py:_pre_cutoff_context 9dcb9519; sysid.py:_slab_drift_bias_halfwidth 2035e51b; sysid.py:_slab_drift_bias_halfwidth ad24faa5. The four in fabric_learning.py end with batch D. dhw_planner.py and sysid.py touch code batch D changes: check first whether these sites still exist after D.",
-    "Survivors that batch D1 hands this group (nothing here is on main until D1 merges): freq_control.py:FrequencyMap.observe GUARD_OFF 5122248d and CMP_BOUND 5122248d (from R12-SEAM-actuation-feedback): the first five folds of a bucket are a plain mean and the fold at exactly FREQ_MIN_SAMPLES samples is the first EWMA fold; one check on the bucket value after 5 and after 6 unequal ratios pins both. sysid.py:_slab_drift_bias_halfwidth CLAMP_DROP dd37b134 (from R12-NZONE-LEARNER): a four-parameter fit whose cost is exactly 0 gives a finite half-width, not a division by zero. fabric_learning.py:<module> CONST 50c45265: JOINT_GAINS_MIN_SAMPLES = 192: the joint fit answers at an effective sample count between 192 and 384 and stays silent below 192. Once D1 is in, scenario_offer.py 3941118f and sysid.py ad24faa5 need nothing here.",
-    "For a part 3, after batch D2 and batch E have landed (their modules). Unrouted survivor rows of the 2026-12-25 survivor board that neither part 1 (f4eb135a) nor part 2 (24e881b964) covers, by site: accuracy.py AccuracyTracker.cost_accuracy guard-off 39de6bac; away.py interpret_presence guard-off f7c55656; away.py resolve guard-off d01e8e0a; dhw_planner.py DhwPlanner._repair_dhw_floor compare-bound 1198d8b3; fabric_learning.py fold_joint_heat_loss_and_gains boolean 0bf469fe, clamp-drop 4ada6445, compare-bound fb680388; scenario_offer.py _backfill_cutoffs compare-bound 3941118f; sysid.py _slab_drift_bias_halfwidth compare-bound 2035e51b and ad24faa5. Part 3 also takes the ledger rows part 2 left out by module (its body lists them).",
-    "Part 3 row: a seat of its own, on sonnet, after batch D2 and batch E have landed (coordinator, 2026-12-25). Scope is the part 3 carry above and the modules part 2 left out.",
+    "Unrouted survivor on main: modbus_prefill.py _clock CMP_BOUND 0c6e434d (run 51696732058): pin or triage it. [implemented: 24e881b964]",
+    "Also the mutation survivor carries of the groups batch C landed, where #4919 did not kill them (check each at main): R12-SEAM-money-settlement, R12-SEAM-solver-dhw-legs, R12-NZONE-PHYSICS, R12-SEAM-learners-sysid-F. [implemented: 8ce61c0af3]",
+    "Mutation survivors on main (survivor-route/board.txt of 07:14Z), owed here: away.py:interpret_presence f7c55656; away.py:resolve d01e8e0a; dhw_planner.py:_repair_dhw_floor 1198d8b3; scenario_offer.py:_backfill_cutoffs 3941118f; scenario_savings.py:_apply_backfilled_totals 8ad95b7c; scenario_savings.py:_backfill_single_month c3f1acac; scenario_savings.py:_hourly_entity_status f9d4240b; scenario_savings.py:_pre_cutoff_context 9dcb9519; sysid.py:_slab_drift_bias_halfwidth 2035e51b; sysid.py:_slab_drift_bias_halfwidth ad24faa5. The four in fabric_learning.py end with batch D. dhw_planner.py and sysid.py touch code batch D changes: check first whether these sites still exist after D. [implemented: 84a7e7baab]",
+    "Survivors that batch D1 hands this group (nothing here is on main until D1 merges): freq_control.py:FrequencyMap.observe GUARD_OFF 5122248d and CMP_BOUND 5122248d (from R12-SEAM-actuation-feedback): the first five folds of a bucket are a plain mean and the fold at exactly FREQ_MIN_SAMPLES samples is the first EWMA fold; one check on the bucket value after 5 and after 6 unequal ratios pins both. sysid.py:_slab_drift_bias_halfwidth CLAMP_DROP dd37b134 (from R12-NZONE-LEARNER): a four-parameter fit whose cost is exactly 0 gives a finite half-width, not a division by zero. fabric_learning.py:<module> CONST 50c45265: JOINT_GAINS_MIN_SAMPLES = 192: the joint fit answers at an effective sample count between 192 and 384 and stays silent below 192. Once D1 is in, scenario_offer.py 3941118f and sysid.py ad24faa5 need nothing here. [implemented: 84a7e7baab]",
+    "For a part 3, after batch D2 and batch E have landed (their modules). Unrouted survivor rows of the 2026-12-25 survivor board that neither part 1 (f4eb135a) nor part 2 (24e881b964) covers, by site: accuracy.py AccuracyTracker.cost_accuracy guard-off 39de6bac; away.py interpret_presence guard-off f7c55656; away.py resolve guard-off d01e8e0a; dhw_planner.py DhwPlanner._repair_dhw_floor compare-bound 1198d8b3; fabric_learning.py fold_joint_heat_loss_and_gains boolean 0bf469fe, clamp-drop 4ada6445, compare-bound fb680388; scenario_offer.py _backfill_cutoffs compare-bound 3941118f; sysid.py _slab_drift_bias_halfwidth compare-bound 2035e51b and ad24faa5. Part 3 also takes the ledger rows part 2 left out by module (its body lists them). [implemented: 8ce61c0af3]",
+    "Part 3 row: a seat of its own, on sonnet, after batch D2 and batch E have landed (coordinator, 2026-12-25). Scope is the part 3 carry above and the modules part 2 left out. [dismissed: a seat instruction, spent: part 3 landed in #4958]",
     "From R12-SEAM-test-barriers (merged in #4924; coordinator, 26 December), unbuilt and moved here: test ids D3-s3-04 and D3-s3-05 (part 3). Also carries 0 (0-based) of that row, read them there. What the read-only check on main 5b44b10d9568 (job check-r12-unbuilt-ids-5b44b10d) reads as built is struck from this entry.",
     "From R12-SEAM-test-gates-F (merged in #4924; coordinator, 26 December), unbuilt and moved here: test ids #3800, D9-s3-05 and D9-s3-07 (part 3); D9-s3-02 stays dismissed. Also carries 0 (0-based) of that row, read them there. What the read-only check on main 5b44b10d9568 (job check-r12-unbuilt-ids-5b44b10d) reads as built is struck from this entry."
    ],
@@ -15592,12 +15593,12 @@
    "carry": [
     "Measured finding routed here under finding-propagation: the owner of the terminal credit, R12-SEAM-solver-objective, has handed off (#4871 open), and this is the live solver-seam group. The strict xfail \"flat-price 1z valved (carnot=True)\" that #4835 added in tests/physics_metamorphic.py is host-dependent: on Linux CI it reads XFAIL (sav=1.6533, buffer 26.60 -> 48.24 C), on macOS arm64 it XPASSes (sav=0.0000, buffer 26.60 -> 26.60), so tests/features_model.py is red on every macOS gate run. Control: main d61fb33c08 alone and #4835 head ed892048 both show it (measured by the round-12 merge seat while checking #4860). Precondition, two halves. (a) The test must not depend on which basin the solver lands in: assert the property on a host-independent quantity, or claim both readings by name; never only drop strict. (b) Product: the same inputs pre-heat the buffer to 48 C at a flat price on one platform and do nothing on the other; reproduce on Linux and say why the solutions differ (the finding is _deferred_energy_cost pricing the tank delta at the buffer cap COP, #4835 body). #4871 at 9b6c9be995 leaves the oracle unchanged; check its Linux reading first, and re-measure at your own merge base. [moved: R12-SEAM-solver-tank-credit]",
     "tests/physics_metamorphic.py's strict xfail flat-price 1z valved (carnot=True), from #4835, reads XPASS on Apple Silicon (sav=0.0000 def=0.0000 buf 26.60->26.60) and XFAIL on Linux, so tests/features_model.py is 347 of 348 on macOS. Control: the solve run at cfd6c77f and at ba97b02c on macOS is bit-identical; cloud part h of da7d20be logs the XFAIL. Asked for: a check that does not depend on the host, with the defect still pinned on Linux. [moved: R12-SEAM-solver-tank-credit]",
-    "Text rule (owner, 2026-12-23; ADR-R12-049): when this diff changes what a sentence of these findings describes, write the sentence to the new behaviour in this same pull request and name the finding in the body. The finding stays with its text group, which corrects what is left. A finding here only shares a file with this group until your diff says more: D5-s4-04, D5-s4-15, D5-s4-20, D5-s7-01, D6-s4-01, D6-s5-14, D6-s6-14, D6-s7-14, D6-s7-16, #4531, #4532, #4376, #4371, #4372, #4526, #4387, #4393. Table: dev/audit/rounds/round12/plan/TEXT-PLACEMENT.md at 7f2d990df5.",
-    "The group's files entry lists optimizer.py, rooms.py, ledger.py; the approved note edits away.py, whatif.py and price_tiles.py and leaves ledger.py alone."
+    "Text rule (owner, 2026-12-23; ADR-R12-049): when this diff changes what a sentence of these findings describes, write the sentence to the new behaviour in this same pull request and name the finding in the body. The finding stays with its text group, which corrects what is left. A finding here only shares a file with this group until your diff says more: D5-s4-04, D5-s4-15, D5-s4-20, D5-s7-01, D6-s4-01, D6-s5-14, D6-s6-14, D6-s7-14, D6-s7-16, #4531, #4532, #4376, #4371, #4372, #4526, #4387, #4393. Table: dev/audit/rounds/round12/plan/TEXT-PLACEMENT.md at 7f2d990df5. [dismissed: standing text rule, no work of its own; the findings stay with their text groups]",
+    "The group's files entry lists optimizer.py, rooms.py, ledger.py; the approved note edits away.py, whatif.py and price_tiles.py and leaves ledger.py alone. [implemented: 9021428bab]"
    ],
    "wave": 12,
    "resume": {
-    "stage": "carries-open",
+    "stage": "done",
     "branch": "handoff/r12-fix-nzone-solver",
     "commit": "9021428bab",
     "last_step": null,
@@ -22785,10 +22786,10 @@
    "brief": "R12-SEAM-solver-tank-credit (plan/r12 deviation of 2026-12-24, ADR-R12-052). The solver values stored heat at what it cost. Two defects of the savings reference, both outside what R12-NZONE-SOLVER's null control lets it change. (1) Tank credit: optimizer._terminal_cost and optimizer._deferred_energy_cost price the whole gap of a tank at the COP of its cap temperature, the worst COP of the span. One pure function prices heat between two tank temperatures at the COP met on the way, integral of mass / marginal_cop(T) dT; both functions call it, and the scalar and batch forms of the terminal cost stay bit-equal. (2) Held state: optimizer._thermostat_held_state, through _held_zones, starts the reference of a two-floor house with both floors at the target, which the plant does not hold. It starts from the state the plant holds. ADR-R12-052 is the approved shape; no designer is owed.\n\nEvidence, tank credit (design-verdict/r12-nzone-solver cb8da0f715): at a flat price, main ships a tank charge of 26.60 to 48.2 C with a published saving of 1.6533 on BLAS kernels Haswell and SkylakeX, and leaves the tank at 26.60 C with saving 0 on Prescott and Nehalem. #4871 leaves it at 26.60 C on all four, but keeps the mispricing: a fixed charge, no solve, reads +1.1661 in the settlement and +1.0789 in the objective.\nThe COP of the tank's END temperature is not the fix. The plan's pricing script (ADR-R12-052 names it) prices 18 fixed charges on the #4871 head: the cap COP over-credits 8 of 18, the end COP 2 of 18 (up to +0.741, at 7 C outdoors), the span 0 of 18.\nEvidence, held state (same script, `two`): the two-floor unvalved house at a flat price publishes -2.1699. With the reference started from the plant's own steady state it reads -0.2352. So the held state explains 1.93 of 2.17. The other 0.2352 is above the oracle's 0.05 and has no cause yet: find it, or state it in the body with the oracle still strict on it.\n\nFailing tests first, tests/physics_metamorphic.py: the two fixed-charge strict xfails of #4871 become plain checks, widened to outdoor -10, 0 and 7 C and to charges of 1, 2 and 4 steps; the two-floor flat-price strict xfail becomes a bounded check. Then re-run the three settlement mutants that survived #4835: the settlement's sign flipped, the start gap dropped, the tank's own COP correction removed.\nThe other direction must hold too: on a day whose price spread pays for storage, the valved house still charges its tank. If the span price ends storage there, stop and report.\nSame rule, same pull request: the hot-water row of _deferred_energy_cost, which prices its gap at the setpoint's COP. Measure it first.\nNull controls: cop_flow_carnot off, no valve, or a tank below the store threshold: tank figures bit-identical. One-zone house: held state bit-identical. Two-floor house: the plan does not change through (2), only the published saving.\nMoves: the published saving, so REFERENCE_BASIS in ledger.py goes up once for both parts and its pin with it; plans and value-bearing goldens of valved houses, claimed with their direction, never re-recorded.\nMatrix (D12): one and two floors; no valve, manual, smart, slab shunt; buffer none, small, store; hot water off, separate, combi; second source absent and present; wood tank absent and present.\nOrder: stacks on #4871 and starts now. #4859 rewrites _terminal_row_cost and _deferred_energy_cost as well: whichever merges second restacks. Merges before R12-NZONE-SOLVER, which waits on it. No budget raise. Do not touch coordinator.py.",
    "source": "audit",
    "carry": [
-    "combi store ships a plan with an avoidable hot-water breach (main and 1a9285d3: dhw_breach_cost 6827 at a 23 C ceiling, prices 0.5/1.5; 0 for the same plant and start at 0.1/6.0); failing test first, general repair, nulls: no hot water, separate tank, no ceiling. The review checks those cells; the next stamp's notes name it as known if it has not landed by then.",
-    "Ruling (orchestrator, 2026-12-24): no stamp carries #4871 without the hot-water repair of fix-solver-tank-credit-r2 (the #4871 seat measured it worse in 4 of 8 combi cells on Haswell, better in 2).",
+    "combi store ships a plan with an avoidable hot-water breach (main and 1a9285d3: dhw_breach_cost 6827 at a 23 C ceiling, prices 0.5/1.5; 0 for the same plant and start at 0.1/6.0); failing test first, general repair, nulls: no hot water, separate tank, no ceiling. The review checks those cells; the next stamp's notes name it as known if it has not landed by then. [implemented: e693d46722]",
+    "Ruling (orchestrator, 2026-12-24): no stamp carries #4871 without the hot-water repair of fix-solver-tank-credit-r2 (the #4871 seat measured it worse in 4 of 8 combi cells on Haswell, better in 2). [implemented: 386216eff3]",
     "Release condition (tvofi, 25 December, the same condition as R12-OWNER-COMBI-LAYERED): no release for combi houses before reviewer 2 has compared the one known live combi installation (coil store, single_tank_valve, smart_write, one probe high up, on_off pump with a high running floor) on a layered plant that matches its CSV, not worse than v11.2.0.",
-    "Owner ruling, 2026-12-26, on batch D2, quoted for what it decides, to be recorded in dev/programme/RULINGS.md by the next records branch: \"maybe go with the version that works the best for the largest number of/most realistic houses and keep an open issue for the house that is not optimal?\" Reading: D2 ships the best version for the realistic houses; a rare house that stays worse is an open issue with an owner group; the general rule of 2026-12-24 stands for everything else.",
+    "Owner ruling, 2026-12-26, on batch D2, quoted for what it decides, to be recorded in dev/programme/RULINGS.md by the next records branch: \"maybe go with the version that works the best for the largest number of/most realistic houses and keep an open issue for the house that is not optimal?\" Reading: D2 ships the best version for the realistic houses; a rare house that stays worse is an open issue with an owner group; the general rule of 2026-12-24 stands for everything else. [implemented: b42056ea7e]",
     "From r12-one-engine-final-r6, body item e2093339: `heat_price.tank_refill_per_cop` raises `IndexError` in `_per_cop_curve`'s `at(temp)` on a negative deficit (e.g. `tank_refill_per_cop(lambda t: 3.0, 50.0, 1.0)(-1.0)`), because `i` is clamped below at `0` but not above at `len(rate) - 2`. `optimizer.py:3982` passes `max(0.0, cap - ends[name])`, so no current production caller passes a negative deficit; left untouched in r6 to avoid adding a `heat_price.py` production diff and unpinned mutation site outside `R12-ONE-ENGINE`. Carry: R12-SEAM-solver-tank-credit (items e2093339)"
    ],
    "wave": 12,
@@ -23047,7 +23048,6 @@
    "model": "opus",
    "source": "user",
    "after": [
-    "R12-LEDGERED-SURVIVORS",
     "R12-OWNER-BATCH-BUILDER"
    ],
    "files": [
@@ -23251,7 +23251,8 @@
     "R12-SEAM-solver-tank-credit",
     "R12-NZONE-SOLVER",
     "R12-SIMPLIFY-P08",
-    "R12-OWNER-COMBI-LAYERED-P0"
+    "R12-OWNER-COMBI-LAYERED-P0",
+    "R12-LATE-REPAIRS"
    ],
    "issues": [],
    "fixes": [
@@ -23307,77 +23308,22 @@
    ],
    "findings": [],
    "after": [
-    "R12-SEAM-actuation-lifecycle",
-    "R12-SEAM-actuation-feedback",
-    "R12-SEAM-config-flow-input",
-    "R12-SEAM-test-barriers",
-    "R12-GOV-scan-coverage",
-    "R12-GOV-selftest-seat",
-    "R12-GOV-selftest-policy",
-    "R12-GOV-metrics",
-    "R12-TEXT-docs-setup",
-    "R12-TEXT-docs-mechanics",
-    "R12-EVAL-COVERAGE",
-    "R12-EVAL-COVERAGE-READ",
-    "R12-LEDGERED-SURVIVORS",
     "R12-NZONE-SOLVER",
-    "R12-SEAM-test-gates-F",
-    "R12-EVAL-REGRET-INSTALLS-F",
-    "R12-SEAM-actuation-release-F",
-    "R12-SEAM-inputs-freshness-F",
-    "R12-SEAM-structure-counters-F",
-    "R12-GOV-inherited-red",
-    "R12-TEXT-tools-stable",
-    "R12-GOV-ledger-tools",
-    "R12-MOVE-M4-OPTIONS-SCHEMA",
-    "R12-MOVE-M5-CARD-SPLIT",
-    "R12-MOVE-M2-SOLVE-PIPELINE",
     "R12-SEAM-solver-tank-credit",
-    "R12-MOVE-M6-SOLVE-FRAME",
-    "R12-OWNER-POWER-SWITCH-ON-STOP",
-    "R12-OWNER-EMITTER-CONDUCTANCE",
-    "R12-OWNER-SLOW-DEVICE-FALLBACK",
-    "R12-OWNER-CIRCULATION-PLANNING",
     "R12-OWNER-MERGE-METHODS",
-    "R12-OWNER-CARD-MODULES",
-    "R12-OWNER-BATCH-BUILDER",
-    "R12-OWNER-SPECIAL-CASE-AUDIT",
-    "R12-OUTSIDE-REPORT-LEARN-WHY",
     "R12-OWNER-COMBI-LAYERED",
     "R12-OWNER-STATELESS-DOCS",
     "R12-OWNER-ROUND-PLAYBOOK",
-    "R12-OWNER-NIGHT-MINIMUM",
-    "R12-SIMPLIFY-P01",
-    "R12-SIMPLIFY-P02",
-    "R12-SIMPLIFY-P03",
-    "R12-SIMPLIFY-P04",
     "R12-SIMPLIFY-P05",
-    "R12-SIMPLIFY-P06",
-    "R12-SIMPLIFY-P07",
     "R12-SIMPLIFY-P08",
-    "R12-SIMPLIFY-P09-SHORTFALL",
     "R12-SIMPLIFY-P10",
-    "R12-SIMPLIFY-P12",
-    "R12-SIMPLIFY-P15",
-    "R12-SIMPLIFY-P16",
-    "R12-OWNER-EMITTER-P2",
-    "R12-OWNER-EMITTER-P3",
     "R12-ONE-ENGINE",
     "R12-SEAM-actuation-feedback-P2",
-    "R12-MOVE-M7-STORE-SCHEMA",
-    "R12-MOVE-M8-LEARNER-STATE",
-    "R12-OWNER-COMBI-LAYERED-P0",
-    "R12-OWNER-ARCHSCORE-RECALIBRATION",
-    "R12-OWNER-LEARNED-EDITS",
-    "R12-OWNER-STATELESS-DOCS-P2-MOVES",
     "R12-OWNER-INSTALL-REPLAY",
-    "R12-OWNER-RELEASE-SPEED",
-    "R12-OWNER-PROPOSAL-TRIAGE",
-    "R12-OWNER-PROPOSAL-BUILD",
     "R12-OWNER-BUG-CAUSE",
-    "R12-OWNER-FINDER-PAIRS",
     "R12-OWNER-SETUP-TESTS",
-    "R12-GOV-selftest-refusals"
+    "R12-LATE-REPAIRS",
+    "R12-ONE-ENGINE-P3"
    ],
    "files": [
     "tools/audit/seat/closeout.py",
@@ -23452,7 +23398,7 @@
    },
    "carry": [
     "Rulings on the survey audit/r12-stateless-docs 23fe5d9eac (2026-12-25, coordinator):\n- Move, not mark: superseded pages go to dev/archive with text unchanged; every reader and test that names a moved path is edited in the same change.\n- Before any move, each still-owed item in the handover and the carry files gets its owner on the roster.\n- Three rules with no home (no git stash, no killing by name pattern, commit author set in the environment) get one home in policy.\n- The six permanent rulings of R3 are promoted; none is cut before its new home has landed.\n- Nothing is deleted: the R7 list waits for the owner's word. Q1 (Antigravity) stands until answered.\n- Parts: moves and labels (sonnet) after the text groups, in plan order; the handover rewrite last.",
-    "Owner rulings, 2026-12-25, verbatim: \"You may delete the first 2. Pictures and logos stay, since they define the integrations visual design voice. I agree with moving round 9-11 to the archive, I also suggest archiving round documentation as permanent round closeout action to be added to the playbook\" and \"Yes, I still use antigravity\".\n- Delete exactly .claude/workflows/web-decomp-stage.js, and codeql-triage-poll.sh with its instrument page; in the same change the edits that go with them (the INERT line in tests/closure.py, the INSTRUMENTS.md index line, any skill or workflow listing). The commit message names ab7f45c2ad as the last commit that holds the two.\n- Nothing else is deleted: the pictures in docs/img/brand and the SVG pictures in docs/img/readme stay; make_readme_figures.py is not changed.\n- The round 9, 10 and 11 state folders move to dev/archive, text unchanged, with tests/layout.json and the location in closeout.py edited along.\n- Every agy_* script, its pages, .agents/ and tools/policy/agy_hook_bridge.py are in use and stay.\n- Cursor removal (fix-r12-stateless-docs-p1-cursor): first check whether .agents/, agy_sync_from_claude.py or agy_hook_bridge.py reads .cursor/rules or the generator's Cursor output; show with those scripts' own self-tests before and after that they keep working without .cursor/.",
+    "Owner rulings, 2026-12-25, verbatim: \"You may delete the first 2. Pictures and logos stay, since they define the integrations visual design voice. I agree with moving round 9-11 to the archive, I also suggest archiving round documentation as permanent round closeout action to be added to the playbook\" and \"Yes, I still use antigravity\".\n- Delete exactly .claude/workflows/web-decomp-stage.js, and codeql-triage-poll.sh with its instrument page; in the same change the edits that go with them (the INERT line in tests/closure.py, the INSTRUMENTS.md index line, any skill or workflow listing). The commit message names ab7f45c2ad as the last commit that holds the two.\n- Nothing else is deleted: the pictures in docs/img/brand and the SVG pictures in docs/img/readme stay; make_readme_figures.py is not changed.\n- The round 9, 10 and 11 state folders move to dev/archive, text unchanged, with tests/layout.json and the location in closeout.py edited along.\n- Every agy_* script, its pages, .agents/ and tools/policy/agy_hook_bridge.py are in use and stay.\n- Cursor removal (fix-r12-stateless-docs-p1-cursor): first check whether .agents/, agy_sync_from_claude.py or agy_hook_bridge.py reads .cursor/rules or the generator's Cursor output; show with those scripts' own self-tests before and after that they keep working without .cursor/. [implemented: e5f88abab7]",
     "Supersedes the Cursor bullets above and the earlier ruling \"Yes, remove the Cursor copy of the rules\". tvofi, 2026-12-25, verbatim: \"Changed my mind on the cursor rules, they stay. Both antigravity's and cursors general rules should be generated mechanically from the canonical Claude rules, and only platform specific details are added by that platform\".\n- fix-r12-stateless-docs-p1-cursor is cancelled; nothing under .cursor/ is removed.\n- Part 1 is fix-r12-stateless-docs-p1-platform-rules (sonnet): table of what each platform loads, hand-written general text moved into the generator's canonical source, one platform-detail file per platform, and a check that refuses a hand edit, a missing general rule and a stale plugin source.",
     "Cut of 26 December (coordinator): this row's scope is now only the handover rewrite and the check that no page names a round number; it stays after R12-CLASS-CLOSE-GOV. The ruling 'moves and labels after the text groups' is replaced by the coordinator's ruling of 26 December: the moves go now, as job fix-r12-stateless-docs-p1-moves; the records moves are R12-OWNER-STATELESS-DOCS-P2-MOVES."
    ]
@@ -23504,7 +23450,7 @@
    },
    "carry": [
     "Owner ruling, 2026-12-25, verbatim: \"I also suggest archiving round documentation as permanent round closeout action to be added to the playbook\".\n- Permanent closeout step: the closing round's own documentation (state folder, finished rosters, closed carries, spent design plans) moves to dev/archive before the round is called closed, after each still-owed item in it has an owner in the next round.\n- Look first at what tools/audit/seat/closeout.py already archives. The step is done and checked there (it refuses to close while the closing round's documents stand in a living folder); the playbook says it once and names the tool, without round numbers.\n- Round 12 is the first to run it, in R12-CLOSEOUT-CLEANUP.",
-    "Owner order, tvofi, 26 December: phase 12b of dev/audit/README.md says proposals are triaged and their instrument groups built before the round closes; stated statelessly (R12-OWNER-PROPOSAL-TRIAGE, then R12-OWNER-PROPOSAL-BUILD)."
+    "Owner order, tvofi, 26 December: phase 12b of dev/audit/README.md says proposals are triaged and their instrument groups built before the round closes; stated statelessly (R12-OWNER-PROPOSAL-TRIAGE, then R12-OWNER-PROPOSAL-BUILD). [implemented: 26b42ae50c]"
    ]
   },
   {
@@ -24227,7 +24173,6 @@
    "fixerModel": "opus",
    "reviewerModel": "opus",
    "after": [
-    "R12-SEAM-solver-objective",
     "R12-SEAM-solver-tank-credit",
     "R12-NZONE-SOLVER",
     "R12-OWNER-EMITTER-CONDUCTANCE"
@@ -24944,19 +24889,19 @@
     "note": "plan r12 revision 18; overlap admitted (R12-TEXT-comments-production, R12-TEXT-verify-comments, R12-MOVE-M8-LEARNER-STATE, R12-SIMPLIFY-P03, R12-OWNER-COMBI-LAYERED-P0, R12-SIMPLIFY-P04, R12-SIMPLIFY-P06): Plan revision 21 (0a305e1fa3): row added with its edges. | set-bugs 2 row(s)"
    },
    "carry": [
-    "Routed from R12-SEAM-actuation-feedback (merged in #4935): Mutation survivors in this group's files, each read at main 0bd38e01 (site = function, mutation, site hash). This entry replaces the bare list from ed93672c. TEST OWED:  freq_control.py:FrequencyMap.observe GUARD_OFF 5122248d -- the first five folds of a bucket are a plain mean. freq_control.py:FrequencyMap.observe CMP_BOUND 5122248d -- the fold at exactly FREQ_MIN_SAMPLES samples is the first EWMA fold. One check on the bucket value after 5 and after 6 unequal ratios pins both.",
-    "Routed from R12-SEAM-actuation-feedback (merged in #4935): Behaviour D6-s10-01/start-hold-low-limit (medium; handoff/audit-r12-judge-d5d6-late-b e141f933, JUDGE.json `behaviours`): The start hold writes 35 under a controller low limit of 45. Where: pump_arbiter.py. Failing test first; one that does not reproduce at the merge base is closed with the number. The text that describes it is written in the same pull request.",
+    "Routed from R12-SEAM-actuation-feedback (merged in #4935): Mutation survivors in this group's files, each read at main 0bd38e01 (site = function, mutation, site hash). This entry replaces the bare list from ed93672c. TEST OWED:  freq_control.py:FrequencyMap.observe GUARD_OFF 5122248d -- the first five folds of a bucket are a plain mean. freq_control.py:FrequencyMap.observe CMP_BOUND 5122248d -- the fold at exactly FREQ_MIN_SAMPLES samples is the first EWMA fold. One check on the bucket value after 5 and after 6 unequal ratios pins both. [implemented: 5b48fd6a6b]",
+    "Routed from R12-SEAM-actuation-feedback (merged in #4935): Behaviour D6-s10-01/start-hold-low-limit (medium; handoff/audit-r12-judge-d5d6-late-b e141f933, JUDGE.json `behaviours`): The start hold writes 35 under a controller low limit of 45. Where: pump_arbiter.py. Failing test first; one that does not reproduce at the merge base is closed with the number. The text that describes it is written in the same pull request. [implemented: 07530ed6f9]",
     "Routed from R12-SEAM-actuation-feedback (merged in #4935): Text rule (owner, 2026-12-23; ADR-R12-049): when this diff changes what a sentence of these findings describes, write the sentence to the new behaviour in this same pull request and name the finding in the body. The finding stays with its text group, which corrects what is left. A finding here only shares a file with this group until your diff says more: D5-s4-03, D5-s4-04, D5-s4-06, D5-s4-11, D5-s4-13, D5-s4-14, D5-s4-15, D5-s4-18, D5-s5-03, D5-s5-13, D5-s5-14, D5-s7-01, D5-s8-05, D5-s9-01, D5-s9-02, D5-s9-03, D6-s4-01, D6-s5-14, D6-s6-08, D6-s6-12, D6-s6-13, D6-s6-14, D6-s8-01, D6-s9-01, D6-s10-01, D6-s11-14, #4532, #4376, #4519, #4522, #4387, #4388, #4389, #4393, #4394, #4527. Table: dev/audit/rounds/round12/plan/TEXT-PLACEMENT.md at 7f2d990df5.",
     "Routed from R12-SEAM-actuation-feedback (merged in #4935): Owner order, 25 December: every feature must behave correctly in any supported combination of install: a combination matrix taken from the code and the forms (zones, emitter kinds, valves, stores, heat sources, actuators, heating and cooling, each optional sensor), a test per row or the named reason it stays as today, and the null control (byte-identical without the feature's inputs). A feature must never negatively affect ANY setup in the combination matrix of heating installs (dimension D12), always, for every feature. Compare before and after per row of the D12 matrix (check_scopes.py --population, enumerate.py d12-cells --pairs, tests/generality_matrix.py), in an independent plant: hours under the minimum, overshoot, cost with the store's end heat priced, starts, hot water. No row may get worse beyond the harness's measured noise; a worse row blocks, or the feature stays off there and behaves as today. Design review and fix review block on it.",
-    "Routed from R12-SEAM-actuation-feedback (merged in #4935): Owner decisions, 25 December 00:31 local, on part 2 (the power loop), both the defaults of the design: no loop where the controlled temperature is not read (#4747 stays open for those installations and the pull request says so), and the one repeated extra start of the warm Return arm is accepted.",
-    "Routed from R12-SEAM-actuation-feedback (merged in #4935): note_stop tests the sent target against the open-loop one, not the controlled temperature, so a stop under a target at or above that temperature teaches a zero or negative gap and holds the target above the water until a restart.",
-    "Routed from R12-SEAM-actuation-feedback (merged in #4935): By the reviewer's reading, not probed: a run latched closed before a boost or disinfection step is not cleared while _effective returns early, so solve_fields leaves that hot-water draw out of its start count.",
+    "Routed from R12-SEAM-actuation-feedback (merged in #4935): Owner decisions, 25 December 00:31 local, on part 2 (the power loop), both the defaults of the design: no loop where the controlled temperature is not read (#4747 stays open for those installations and the pull request says so), and the one repeated extra start of the warm Return arm is accepted. [implemented: 1397b4ebcb]",
+    "Routed from R12-SEAM-actuation-feedback (merged in #4935): note_stop tests the sent target against the open-loop one, not the controlled temperature, so a stop under a target at or above that temperature teaches a zero or negative gap and holds the target above the water until a restart. [implemented: 1397b4ebcb]",
+    "Routed from R12-SEAM-actuation-feedback (merged in #4935): By the reviewer's reading, not probed: a run latched closed before a boost or disinfection step is not cleared while _effective returns early, so solve_fields leaves that hot-water draw out of its start count. [implemented: d03a88e86f]",
     "Routed from R12-SEAM-actuation-feedback (merged in #4935): Extra start: no mode select, 4 kW hot-water draw, tank from 44: 3 hot-water starts against 2, ends 42.0 against 43.2 C, 0.54 kWh more space heat. One cell, synthetic pump, cause not traced.",
-    "Routed from R12-SEAM-actuation-feedback (merged in #4935): A run judged open on a low tank with nothing judged for hours still reads open; drop_run clears it only outside Control.",
+    "Routed from R12-SEAM-actuation-feedback (merged in #4935): A run judged open on a low tank with nothing judged for hours still reads open; drop_run clears it only outside Control. [implemented: d03a88e86f]",
     "Routed from R12-SEAM-actuation-feedback (merged in #4935): Failing test first over class unsettled / stopped / running and the three modes, plus the no-probe cell through a re-solve; correct the row in section 3 of the note.",
     "Routed from R12-SEAM-actuation-feedback (merged in #4935): Three start-count checks in tests/features.py went from exactly 1 to at most 2; one start on the 2.0 K hysteresis cells could still be pinned.",
-    "Routed from R12-SEAM-actuation-feedback (merged in #4935): Round 13 carry: part 2, the power loop. Stopped by the coordinator after the fourth note: real harm remains in four of fourteen rows measured with pairs. Evidence: design/r12-seam-actuation-feedback-p2 13fb915239, verdict 85c562af6c on design-verdict/r12-seam-actuation-feedback-p2; measure it the paired way again. #4402, #4403, #4747 stay open. Part 1b's and the other carries that need part 2 go with it.",
-    "Coordinator ruling 26 December: #4654 is this group's (same seam: pump_arbiter's level and feedback target against duty_legs' leg model). Re-verify at today's main first (batch F, #4935, changed _level_kw and the frequency map; harness on refs/heads/r12pre/find/D2-k2), then the design says how a two-leg step's heating leg is commanded at the level the leg really runs at, with its row in the Flow, Return and frequency table; if today's main no longer shows it, close it with the figure."
+    "Routed from R12-SEAM-actuation-feedback (merged in #4935): Round 13 carry: part 2, the power loop. Stopped by the coordinator after the fourth note: real harm remains in four of fourteen rows measured with pairs. Evidence: design/r12-seam-actuation-feedback-p2 13fb915239, verdict 85c562af6c on design-verdict/r12-seam-actuation-feedback-p2; measure it the paired way again. #4402, #4403, #4747 stay open. Part 1b's and the other carries that need part 2 go with it. [implemented: 0a62438dcd]",
+    "Coordinator ruling 26 December: #4654 is this group's (same seam: pump_arbiter's level and feedback target against duty_legs' leg model). Re-verify at today's main first (batch F, #4935, changed _level_kw and the frequency map; harness on refs/heads/r12pre/find/D2-k2), then the design says how a two-leg step's heating leg is commanded at the level the leg really runs at, with its row in the Flow, Return and frequency table; if today's main no longer shows it, close it with the figure. [implemented: 1397b4ebcb]"
    ],
    "bugs": {
     "D16-k2-1": {
@@ -25160,7 +25105,8 @@
     "R12-OWNER-EMITTER-P3",
     "R12-OWNER-COMBI-LAYERED",
     "R12-OWNER-CIRCULATION-PLANNING",
-    "R12-ONE-ENGINE-P3"
+    "R12-ONE-ENGINE-P3",
+    "R12-LATE-REPAIRS"
    ],
    "files": [
     "custom_components/heatpump_optimizer/zone_physics.py",
@@ -25280,13 +25226,13 @@
    ],
    "brief": "R12-ONE-ENGINE-P1 (split of R12-ONE-ENGINE, coordinator 26 December). Part 1, the list: the zone forks in zone_heat_losses, zone_loss_bases, house_heat_loss_base and envelope_thermal_mass; the display rows first (D1-141, 147 to 149, 152, 154); split_zones over the list. Plans must not move for any house: null. The four coordinator rows (stored_splits, read_groups, reanchored; D1-133, 415, 425, 426) are part 4's. Starts at the handoff of R12-SIMPLIFY-P08. Design: design/r12-one-engine 819eae91ebd7, approved (probe/design-review-r12-one-engine-819eae91-local 5de7b8d89d); section 4 holds the four parts. Acceptance, every part: the one-number rule of 25 December, per matrix row, in the independent plant; a null is equal to the bit. Rules: one rule for every supported house; no gate, threshold or branch that exists because one test row failed; no supported setup worse beyond the paired null; a row per setup of the combination matrix, or the reason it stays as today. The text and the comments the diff changes are written in the same pull request (ADR-R12-049). No stop date and no round 13: tvofi, 2026-12-25.",
    "resume": {
-    "stage": "carries-open",
+    "stage": "done",
     "next_step": "dispatch fixer.md",
     "note": "overlap admitted (R12-TEXT-product-strings, R12-TEXT-docs-mechanics, R12-TEXT-comments-production, R12-TEXT-verify-comments, R12-OWNER-EMITTER-P2, R12-ONE-ENGINE-CPU, R12-ONE-ENGINE): plan r12 split of R12-ONE-ENGINE into four parts (coordinator, 26 December); the shared files are part of the approved designs order",
     "commit": "1ddb1da33f"
    },
    "carry": [
-    "Design review 5de7b8d89d, item null-coordinator-goldens: the null covers the six coordinator golden scenarios (coord_*) as well as the 50."
+    "Design review 5de7b8d89d, item null-coordinator-goldens: the null covers the six coordinator golden scenarios (coord_*) as well as the 50. [implemented: 1ddb1da33f]"
    ]
   },
   {
@@ -25415,7 +25361,7 @@
    "source": "user",
    "brief": "Owner order (tvofi, 26 December): built this round, a freeze exception. One command replays every entry of the install register (dev/audit/config/bundles.json, configuration only, opaque labels) in its own configuration, today's tree against a named previous release, both on one machine, and prints per install: plan price, missed hot water, rooms under and over their limits, starts, and NOT RUN with the reason. It extends tests/replay.py and tools/replay/, no second replay path; described setups without a bundle become synthetic houses built through the program's own configuration path. First check what exists (tests/backtest.py, tests/stress.py, tools/replay) and extend; a self-test; inert or closure classification. Sonnet with a written spec, opus review.",
    "resume": {
-    "stage": "carries-open",
+    "stage": "done",
     "branch": null,
     "commit": "627b671c1a",
     "last_step": null,
@@ -25424,7 +25370,7 @@
     "note": "added 2026-12-26 on the owner's order; starts once the install catalogue is in (local seat af521accaf34b6a4c)"
    },
    "carry": [
-    "Install-replay review of 9d7b2d4cc93b1567df16c0f3fc390270bd25d5fc, notes 3 to 8, not in the repair round (verdict.md on refs/heads/probe/pre-owner-install-replay-9d7b2d4c-local): default baseline is a tag outside the tree and a run comparing no row exits 0; four of five self-test mutants survive; issue-3225 register entry differs from its public text; made-up sizes not marked in the register; --install with an unknown label exits 0; the register file is outside the recorded reads of tests/entities.py."
+    "Install-replay review of 9d7b2d4cc93b1567df16c0f3fc390270bd25d5fc, notes 3 to 8, not in the repair round (verdict.md on refs/heads/probe/pre-owner-install-replay-9d7b2d4c-local): default baseline is a tag outside the tree and a run comparing no row exits 0; four of five self-test mutants survive; issue-3225 register entry differs from its public text; made-up sizes not marked in the register; --install with an unknown label exits 0; the register file is outside the recorded reads of tests/entities.py. [implemented: 627b671c1a]"
    ]
   },
   {
@@ -25690,10 +25636,10 @@
     "note": "added 2026-12-26 on the owner's order; design queued now, build after batch D2 lands"
    },
    "carry": [
-    "Design handed off 9b941ffa2790dad144d5986f6de0d0229ec7d284 (refs/heads/design/r12-owner-setup-tests); opus design review desrev-r12-owner-setup-tests-9b941ffa queued.",
+    "Design handed off 9b941ffa2790dad144d5986f6de0d0229ec7d284 (refs/heads/design/r12-owner-setup-tests); opus design review desrev-r12-owner-setup-tests-9b941ffa queued. [implemented: 7ac9786796]",
     "Design review line 1: 'Design review: revise 9b941ffa2790dad144d5986f6de0d0229ec7d284: class-open; 25 of 30 shipped-off feature switches are on in no house, a lost setting passes the read proof, grid fee has no day, and the time budget is measured on houses that mostly do little' (design-verdict/r12-owner-setup-tests 1a6f6df0). Designer round 2 queued (opus). The nightly share of followed houses is ruled after point 4's new measurement (orchestrator).",
     "From the combi root cause (refs/heads/probe/rca-r12-combi-plan-faults c9110dfb3e, under review): combi must be the option ON (CONF_DHW_COMBI_TANK_ENABLED), not only the tank type: the type is read only where the option is on, and of the 73 rows of today 0 are combi houses. The check is the SUM of heating and hot water at every step. The plan must be a full day in quarter hours: 1 hour and 6 hours find 0 of 55 rows over the maximum, 24 hours finds 15. For a tank that feeds the rooms, one step against many small ones, with one row with no outlet limit and the tank near its own rating. The 55 rows run nightly, not on every change. In general: an axis level that changes no solver input must be printed as not covered.",
-    "Issue 4942: the sum of heating and hot water is checked also with a lower power limit set for the steps (power_caps_extra at 3 kW on a 5 kW pump); a combi plan can use up to twice that limit on v11.3.0."
+    "Issue 4942: the sum of heating and hot water is checked also with a lower power limit set for the steps (power_caps_extra at 3 kW on a 5 kW pump); a combi plan can use up to twice that limit on v11.3.0. [implemented: 7ac9786796]"
    ]
   },
   {
