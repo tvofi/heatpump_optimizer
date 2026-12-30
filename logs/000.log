@@ -47,3 +47,29 @@ lane plan: 4 lane(s) for 46 script(s), bound 4
   [11:49:58] record tests/features_inputs.py 
   [11:51:44] done   tests/features_inputs.py (exit 0)
   [11:51:44] record tests/structure.py 
+  [11:51:59] done   tests/features_dhw.py (exit 0)
+  [11:51:59] record tests/setup_check.py 
+  [11:52:29] done   tests/structure.py (exit 2)
+  [11:52:29] record tests/typing_ruler.py 
+  [11:52:34] done   tests/setup_check.py (exit 0)
+  [11:52:34] record tests/features_cycle.py 
+  [11:52:41] done   tests/features_cycle.py (exit 0)
+  [11:52:41] record tests/env_drift.py --cache-key 5f85c2f1743fcf3e5db7ce83e10010721040c5d1 --all
+  [11:52:42] done   tests/env_drift.py (exit 0)
+  [11:52:42] record tests/solar_alignment.py 
+  [11:52:43] done   tests/solar_alignment.py (exit 0)
+  [11:52:43] record tests/open_meteo.py 
+  [11:52:44] done   tests/open_meteo.py (exit 0)
+  [11:52:44] record tests/md_tables.mjs 
+  [11:52:44] done   tests/md_tables.mjs (exit 0)
+  [11:52:55] done   tests/typing_ruler.py (exit 0)
+  [11:52:55] record tests/guard_pins.py 
+  [11:53:14] done   tests/guard_pins.py (exit 0)
+  [11:53:14] record tests/assistant.py 
+  [11:53:24] done   tests/assistant.py (exit 0)
+  [11:53:24] record tests/deployment_shape.py 
+  [11:53:29] done   tests/deployment_shape.py (exit 0)
+  [11:53:29] record tests/boost_duration.py 
+  [11:53:30] done   tests/boost_duration.py (exit 0)
+  [11:53:30] record tests/wood_advisor.py 
+  [11:53:32] done   tests/wood_advisor.py (exit 0)
