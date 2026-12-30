@@ -17,7 +17,7 @@ GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/validate.py rc=0 (26 s, log
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/optimality.py rc=1 (165 s, logs/009.log)
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/plan_view.py rc=0 (2 s, logs/010.log)
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" node tests/card.mjs rc=0 (165 s, logs/011.log)
-GOLDEN_MODE=drift GOLDEN_REF="$PINNED" node tests/setup_qa_render.mjs: NOT RUN
+GOLDEN_MODE=drift GOLDEN_REF="$PINNED" node tests/setup_qa_render.mjs rc=0 (0 s, logs/012.log)
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" node tests/card_drift.mjs "$PINNED": NOT RUN
 
     FAIL dhw|two|winter_moderate|winter_cold: no unclaimed gap above the bar (re-polish + ladder)  [re-polish 0.4210%, ladder 0.9953%, bar 0.1000%]
