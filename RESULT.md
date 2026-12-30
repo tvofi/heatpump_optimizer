@@ -159,4 +159,4 @@ instrument self-tests rc=0 (96 of 96 steps)
     | table with this change, and say in the commit which rows moved.
 NOTE the plan names no closures, no coverage, no stress, no mutation: ask another record or GitHub for these
 REASON: python3 tests/structure.py rc=2: table with this change, and say in the commit which rows moved.
-VERDICT: INCOMPLETE
+VERDICT: FAIL
