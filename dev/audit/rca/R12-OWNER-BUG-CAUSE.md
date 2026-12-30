@@ -1,54 +1,60 @@
-# R12-OWNER-BUG-CAUSE: Round 12 per-bug cause census (`loop_ledger.py`)
+# R12-OWNER-BUG-CAUSE: the cause recorded for each round 12 bug
 
-Root-cause census recording `caused_by` for all 370 Round 12 owed bugs in
-`dev/programme/rosters/wave-r12-groups.json` (`origin/handoff/audit-r12-roster`)
-per owner order `R12-OWNER-BUG-CAUSE` (decision 0018, card L1).
+What the 370 `caused_by` rows of `dev/programme/rosters/wave-r12-groups.json`
+(`origin/handoff/audit-r12-roster`) are, and what they are not. Each row names
+this file in `confirmed_by`. **No reviewer confirmed the rows.** They are
+proposals read from line history, one per group; read none of them as the
+established cause of a single bug.
 
-## 1. Method
+## 1. How the rows were made
 
-- Every owed bug from `REGISTER-r12.json` (`370` verified/weakened bugs across
-  `17` audit dimensions) was mapped to its owning Round 12 roster group (`69`
-  groups: `319` via `group.findings`, `51` via explicit finding-ID references
-  in `group.brief` / `group.carries`).
-- Introducing causes were derived mechanically using `loop_ledger.py`
-  `_history` + `git blame -w --porcelain` against `origin/main` (`0a62438dcd`):
-  - `244` bugs via `merge-diff-blame` on the owning group landing merge diff
-    (`M^1..M`) restricted to the group owned files (generated files excluded).
-  - `117` bugs via `baseline-file-log` on the owning group target files at the
-    Round 12 audit baseline (`20d2f3a9e5`).
-  - `9` bugs attributed to `original` (code predating the first PR on `main`).
+The 370 owed bugs (verdict verified or weakened, class `bug`, in
+`dev/audit/rounds/round12/plan/REGISTER-r12.json`) sit in 69 groups, 319 of them
+listed in their group's `findings`.
 
-## 2. Summary
-
-- Total owed Round 12 bugs recorded: **370** across **69** groups
-- PR-attributed (`#<n>`): **361** | Pre-PR `original`: **9**
-- `R12-OWNER-PROCESS-FLOW-OVERHAUL` group `caused_by`: `#4359`
-  (`dev/audit/rca/r11-process-flow-shipped-defect.md`).
-
-### Top introducing PRs in Round 12 census
-
-| Cause | Bugs |
+| Method (each row's `note`) | Bugs |
 |---|---:|
-| `#4349` | 32 |
-| `#51` | 26 |
-| `#1834` | 22 |
-| `#4354` | 19 |
-| `#1559` | 16 |
-| `#4192` | 15 |
-| `#2647` | 15 |
-| `#2006` | 15 |
-| `#4883` | 14 |
-| `#1273` | 12 |
-| `#4154` | 10 |
-| `#4325` | 10 |
-| `original` | 9 |
+| `merge-diff-blame`: blame of the lines the group's own merge changed | 244 |
+| `baseline-file-log`: history of the group's target files at `20d2f3a9e5` | 117 |
+| `pre-pr-original`: the code is older than the first pull request | 9 |
 
-## 3. Process state & cost test
+361 rows name a pull request and 9 say `original`.
 
-- **Process state**: **(a)** — `loop_ledger.py --backfill` only auto-proposed
-  single-finding merged groups (`len(rows) == 1`), leaving multi-finding groups
-  unpopulated until round-end closeout.
-- **Cost test**: mechanical `git blame` derivation ran in 86 s once per round
-  (standing cost `0 s` per PR); no additional per-PR refusal is added.
-- **Verification**: `python3 -I tools/audit/seat/loop_ledger.py --roster-ref
-  origin/handoff/audit-r12-roster --require-recorded --round 12` exits `0`.
+## 2. What limits them
+
+- **One cause per group.** In all 57 groups that hold more than one bug, every
+  bug has the same cause. Neither method looked at a bug's own lines.
+- **`baseline-file-log` reads files, not lines.** It names a pull request that
+  touched the file, which is weaker than blame.
+- **17 rows cannot be right.** Their pull request merged after the tree the
+  finding was measured on (`20d2f3a9e5` for ids `D<n>-k`, v11.0.0
+  `8178ae9f36` for ids `D<n>-s`):
+  - 14 bugs of `R12-GOV-metrics` name `#4883`, merged 2026-12-23. The other
+    candidates in the rows are `#1433`, `#1919`, `#2629`, `#2673`, `#2954`,
+    `#3285` and `#900`; which one is right is unread.
+  - 3 bugs of `R12-OWNER-PROCESS-FLOW-OVERHAUL` (`D4-s1-01`, `D4-s1-02`,
+    `D4-s3-03`) name `#4821`, merged 2026-12-22, the first part of the repair
+    itself. The only candidate old enough is `#4359`.
+- The other 353 rows passed that date test. It shows only that they are possible.
+- `dev/audit/rounds/round12/bug-causes.json`, the earlier reading of the same
+  bugs, holds `found_by` and `owned_by` and leaves these causes unread.
+
+## 3. The group row of R12-OWNER-PROCESS-FLOW-OVERHAUL
+
+`caused_by` is `#4359`. `dev/audit/rca/r11-process-flow-shipped-defect.md` supports
+it: the pipe strokes, the routing and the clipped labels are in the card view that
+`#4359` added. The same record traces the unconnected hot-water pump to the plant
+vocabulary of `#4331`, so `#4359` is the main cause and not the only one.
+
+## 4. Process state
+
+- **State (a), the process did not exist**: `loop_ledger.py --backfill` proposed a
+  cause only for a merged group with a single finding, so the groups with several
+  stayed empty until the round's end.
+- **Cost test**: deriving the rows takes about a minute and a half once per round
+  and adds no refusal to a pull request. Confirming them takes a reviewer's reading
+  of each bug, and that has not been spent.
+- **What the ledger checks**: `loop_ledger.py --require-recorded --round 12` accepts
+  `rca:<id>` when a file of that name exists. Its exit 0 therefore says that the
+  rows are present and well formed, not that they are true. `injected` counts from
+  round 12 carry the limits of section 2.
