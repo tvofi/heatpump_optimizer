@@ -1,3 +1,4 @@
 1798633172 INIT r12-patch-brc-dead-tests-820242c6
 1798633175 HB alive
 1798633228 CKPT tree checked out, baselines running, mapping old to new snapshot 9d8ed59a83f8
+1798633242 HB waits for done-base
