@@ -76,9 +76,9 @@
 # may-drift: winter_two_zone_dhw -- #1207 keep-gate (2e-2 -> 2e-5), owner
 # may-drift: tariff_plus_two_zone -- #1207 keep-gate (2e-2 -> 2e-5),
 # may-drift: valve_storage -- #1207 keep-gate (2e-2 -> 2e-5), widened to
-# claims-for: 11.3.4
+# claims-for: 11.3.5
 #
-# v11.3.4: Combi tank physics, cold-house emitter learning, circulation planning, platinum typing, card modules and docs polish. The stamp empties the list; the
+# v11.3.5: Fix v11.3.4 Lovelace card syntax error and add slow-device fallback. The stamp empties the list; the
 # next branch restates its own footprint, claims included.
 #
 # may-drift: flat_prices -- #1208 polish-every-candidate, owner ruling #1208 comment 208bed25
