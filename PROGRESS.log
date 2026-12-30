@@ -11,3 +11,4 @@
 1798651355 CKPT engine branches are ancestors of engine-fixes; one lost check under test snapshot 30f9fc82b3cb
 1798651379 HB waits for done-bothr
 1798651449 HB waits for done-fault
+1798651492 HB alive
