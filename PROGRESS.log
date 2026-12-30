@@ -13,3 +13,4 @@
 1798650470 HB waits for done-ciproxy-g2g1-e6494df9-self
 1798650744 HB waits for done-ciproxy-g2g1-e6494df9-self
 1798651018 HB waits for done-ciproxy-g2g1-e6494df9-self
+1798651201 DONE ciproxy-g2g1-e6494df9-self: VERDICT PART-PASS (expected end), no rc nonzero, RESULT.md published at ciproxy/ciproxy-g2g1-e6494df9-self
