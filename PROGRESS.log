@@ -1,3 +1,4 @@
 1798627719 INIT r12-review-g1-9a5c29e5
 1798627725 HB waits for done-fetch
 1798627743 HB alive
+1798628029 CKPT trees built, tests and A/B matrix running snapshot fc5c5a12a95d
