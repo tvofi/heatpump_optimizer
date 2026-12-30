@@ -751,11 +751,11 @@ class _PreparedPlant:
     def horizon_ops(
         self, model: ThermalModel, weather: WeatherSeries, n: int, dt: float,
     ) -> tuple[_Horizon, np.ndarray | None, StepOperators, tuple[np.ndarray, ...], np.ndarray]:
-        sig = lambda v: None if v is None else ((v.shape, v.tobytes()) if isinstance(v, np.ndarray) else tuple(v) if isinstance(v, (list, tuple)) else np.asarray(v, dtype=np.float64).tobytes())  # noqa: E731
-        key = (
-            n, dt, sig(weather.outdoor_temps), sig(weather.solar_radiation), sig(weather.wind_speeds),
-            sig(weather.precipitation), sig(weather.external_heat_kw), sig(weather.room_heat_kw), sig(weather.step_hours),
-        )
+        def sig(v: Any) -> Any:
+            return None if v is None else ((v.shape, v.tobytes()) if isinstance(v, np.ndarray) else tuple(v) if isinstance(v, (list, tuple)) else np.asarray(v, dtype=np.float64).tobytes())
+        key = (n, dt, *map(sig, (
+            weather.outdoor_temps, weather.solar_radiation, weather.wind_speeds, weather.precipitation,
+            weather.external_heat_kw, weather.room_heat_kw, weather.step_hours)))
         if (hit := self.horizon_cache.get(key)) is not None:
             return hit
         sky = _horizon(model, self.zones, weather, n, weather.step_hours)
