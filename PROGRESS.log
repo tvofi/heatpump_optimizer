@@ -39,3 +39,4 @@
 1798670402 HB alive
 1798670409 INBOX acked through 9
 1798670770 CKPT joined head d2f62a4f95 pushed (hot-water hold, pins6, bend in); ledger check passed; whole run and drift going snapshot a2c68aa6b7b9
+1798670778 HB waits for done-fin4
