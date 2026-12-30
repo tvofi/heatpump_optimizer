@@ -1,0 +1,6 @@
+
+=== Initial config flow, walked end to end ===
+the list offers: [{'value': 'zone_1', 'label': 'Kitchen'}, {'value': 'zone_2', 'label': 'Bedrooms'}, {'value': 'zone_3', 'label': 'Garage'}, {'value': 'add', 'label': 'Add a zone'}, {'value': 'done', 'label': 'Done'}, {'value': 'clear', 'label': 'Remove all zones'}]
+rename errors: {}
+stored (id, label): [('kitchen', 'Guest wing'), ('bedrooms', 'Bedrooms'), ('garage', 'Garage')]
+published zone_emitters: {'zone_kitchen': 'floor', 'zone_bedrooms': 'radiators', 'zone_garage': 'radiators'} | 'Guest wing' published: False

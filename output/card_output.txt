@@ -1,0 +1,84 @@
+plan_view two_zone=1 exit 1: PLAN VIEW ISSUES:
+  - space slot energy 68.455 kWh != schedule 68.473 kWh
+
+ heatpump-optimizer-card  v11.3.5 
+
+===== groups3 (plan payload two_zone=0, zones/zone_forecast absent)
+setup box titles: ["Outside","Heat pump","System water (35 L)","Hot water tank","House","kitchen","bedrooms","garage"]
+setup zone box places: ["upper_zone","zone_kitchen","zone_bedrooms","zone_garage"]
+  box "House" text: ["House","Indoor temperature","20.7 °C","Indoor temperature — click to assign","4 optional inputs not set","Configure: Sensors and entities","Configure","Sensors and entities","Indoor temperature — click to assign","Show the 4 unset inputs","Configure: Sensors and entities"]
+  box "kitchen" text: ["kitchen","Configure: kitchen","Configure","kitchen","Configure: kitchen"]
+  box "bedrooms" text: ["bedrooms","Configure: bedrooms","Configure","bedrooms","Configure: bedrooms"]
+  box "garage" text: ["garage","Configure: garage","Configure","garage","Configure: garage"]
+process view zone parts: {"zone_kitchen":["kitchen","—"],"zone_bedrooms":["bedrooms","—"],"zone_garage":["garage","—"]}
+process view zone titles: ["kitchen","bedrooms","garage"]
+process tiles: ["Outdoor","—","not configured","Heat output","—","not configured","Hot water","48","°C","Indoor","20.7","°C","Scroll sideways to inspect the full diagram.","Process view of the configured plant"]
+tooltip rows: [["Electricity price",0.62],["DHW heating",0],["Space heating",6],["Outdoor temperature",-13.04],["DHW tank temperature",54.37],["Hot water, expected error",0.9000000000000021],["House temperature",20.44],["Solar irradiance",153.0733729460359]]
+temps-panel lines: [["outdoor",["outdoor:92"]],["dhw_temp",["dhw_temp:92","dhw_temp_lo:92","dhw_temp_hi:92"]],["house_temp",["room:92"]]]
+classes naming comfort/target in the expanded chart: ["wi-value wi-comfort-value"]
+main card shows indoor 21.1: true | lines with it: ["21.1","21.1 °C"]
+health learner rows (id, title, detail): [["zone_kitchen","kitchen","Its heat loss is learned as the house's."],["zone_bedrooms","bedrooms","It heats at the same times as this zone: kitchen. The two cannot be told apart."],["zone_garage","garage","Learning: 40 % of the samples it needs. About 9 days until enough samples."]]
+names visible anywhere: {"Kitchen":false,"Bedrooms":false,"Garage":false,"kitchen":true,"bedrooms":true,"garage":true}
+room sensor readings visible (22.3/18.6/12.8): [false,false,false]
+undefined/NaN/null in text or aria/title: none
+console errors/warnings: none
+
+===== no groups, two-zone off (plan payload two_zone=0, zones/zone_forecast absent)
+setup box titles: ["Outside","Heat pump","System water (35 L)","Hot water tank","House"]
+setup zone box places: ["upper_zone"]
+  box "House" text: ["House","Indoor temperature","20.7 °C","Indoor temperature — click to assign","4 optional inputs not set","Configure: Sensors and entities","Configure","Sensors and entities","Indoor temperature — click to assign","Show the 4 unset inputs","Configure: Sensors and entities"]
+process view zone parts: {"upper_zone":["House","20.7 °C"]}
+process view zone titles: ["House"]
+process tiles: ["Outdoor","—","not configured","Heat output","—","not configured","Hot water","48","°C","Indoor","20.7","°C","Scroll sideways to inspect the full diagram.","Process view of the configured plant"]
+tooltip rows: [["Electricity price",0.62],["DHW heating",0],["Space heating",6],["Outdoor temperature",-13.04],["DHW tank temperature",54.37],["Hot water, expected error",0.9000000000000021],["House temperature",20.44],["Solar irradiance",153.0733729460359]]
+temps-panel lines: [["outdoor",["outdoor:92"]],["dhw_temp",["dhw_temp:92","dhw_temp_lo:92","dhw_temp_hi:92"]],["house_temp",["room:92"]]]
+classes naming comfort/target in the expanded chart: ["wi-value wi-comfort-value"]
+main card shows indoor 21.1: true | lines with it: ["21.1","21.1 °C"]
+health learner rows (id, title, detail): []
+names visible anywhere: {"Kitchen":false,"Bedrooms":false,"Garage":false,"kitchen":false,"bedrooms":false,"garage":false}
+room sensor readings visible (22.3/18.6/12.8): [false,false,false]
+undefined/NaN/null in text or aria/title: none
+console errors/warnings: none
+
+===== no groups, two-zone on (plan payload two_zone=1, zones/zone_forecast absent)
+setup box titles: ["Outside","Heat pump","System water (35 L)","Hot water tank","Upper floor","Lower floor (slab)"]
+setup zone box places: ["upper_zone","lower_zone"]
+  box "Upper floor" text: ["Upper floor","Indoor temperature","20.7 °C","Indoor temperature — click to assign","4 optional inputs not set","Configure: Sensors and entities","Configure","Sensors and entities","Indoor temperature — click to assign","Show the 4 unset inputs","Configure: Sensors and entities"]
+  box "Lower floor (slab)" text: ["Lower floor (slab)","Lower floor","temperature","19.4 °C","Lower floor temperature — click to assign","1 optional input not set","Configure: Sensors and entities","Configure","Sensors and entities","Lower floor temperature — click to assign","Show the 1 unset inputs","Configure: Sensors and entities"]
+process view zone parts: {"upper_zone":["Upper floor","20.7 °C"],"lower_zone":["Lower floor","19.4 °C"]}
+process view zone titles: ["Upper floor","Lower floor"]
+process tiles: ["Outdoor","—","not configured","Heat output","—","not configured","Hot water","48","°C","Indoor","20.7","°C","Upper floor","Scroll sideways to inspect the full diagram.","Process view of the configured plant"]
+tooltip rows: [["Electricity price",0.62],["DHW heating",0],["Space heating",6],["Outdoor temperature",-13.04],["DHW tank temperature",54.37],["Hot water, expected error",0.9000000000000021],["House temperature",21.17],["Upper floor",21.6],["Lower floor",20.75],["Solar irradiance",153.0733729460359]]
+temps-panel lines: [["outdoor",["outdoor:92"]],["dhw_temp",["dhw_temp:92","dhw_temp_lo:92","dhw_temp_hi:92"]],["house_temp",["room:92","upper:92","lower:92"]]]
+classes naming comfort/target in the expanded chart: ["wi-value wi-comfort-value"]
+main card shows indoor 21.1: true | lines with it: ["21.1","21.1 °C"]
+health learner rows (id, title, detail): []
+names visible anywhere: {"Kitchen":false,"Bedrooms":false,"Garage":false,"kitchen":false,"bedrooms":false,"garage":false}
+room sensor readings visible (22.3/18.6/12.8): [false,false,false]
+undefined/NaN/null in text or aria/title: none
+console errors/warnings: none
+
+===== NULL CONTROL groups3 with rows (plan payload two_zone=0, zones/zone_forecast PRESENT)
+setup box titles: ["Outside","Heat pump","System water (35 L)","Hot water tank","House","Kitchen","Bedrooms","Garage"]
+setup zone box places: ["upper_zone","zone_kitchen","zone_bedrooms","zone_garage"]
+  box "House" text: ["House","Indoor temperature","20.7 °C","Indoor temperature — click to assign","4 optional inputs not set","Configure: Sensors and entities","Configure","Sensors and entities","Indoor temperature — click to assign","Show the 4 unset inputs","Configure: Sensors and entities"]
+  box "Kitchen" text: ["Kitchen","20.9 °C, measured","Target 21.0 °C, lowest 19.0 °C","Configure: Kitchen","Configure","Kitchen","Configure: Kitchen"]
+  box "Bedrooms" text: ["Bedrooms","20.3 °C, measured","Target 21.0 °C, lowest 19.0 °C","Configure: Bedrooms","Configure","Bedrooms","Configure: Bedrooms"]
+  box "Garage" text: ["Garage","8.4 °C, measured","Target 5.0 °C, lowest 3.0 °C","Configure: Garage","Configure","Garage","Configure: Garage"]
+process view zone parts: {"zone_kitchen":["Kitchen","20.9 °C"],"zone_bedrooms":["Bedrooms","20.3 °C"],"zone_garage":["Garage","8.4 °C"]}
+process view zone titles: ["Kitchen","Bedrooms","Garage"]
+process tiles: ["Outdoor","—","not configured","Heat output","—","not configured","Hot water","48","°C","Indoor","20.7","°C","Scroll sideways to inspect the full diagram.","Process view of the configured plant"]
+tooltip rows: [["Electricity price",0.62],["DHW heating",0],["Space heating",6],["Outdoor temperature",-13.04],["DHW tank temperature",54.37],["Hot water, expected error",0.9000000000000021],["House temperature",20.44],["Kitchen",20.78],["Bedrooms",20.18],["Garage",8.28],["Solar irradiance",153.0733729460359]]
+temps-panel lines: [["outdoor",["outdoor:92"]],["dhw_temp",["dhw_temp:92","dhw_temp_lo:92","dhw_temp_hi:92"]],["house_temp",["room:92","zone_kitchen:92","zone_bedrooms:92","zone_garage:92"]]]
+classes naming comfort/target in the expanded chart: ["wi-value wi-comfort-value"]
+main card shows indoor 21.1: true | lines with it: ["21.1","21.1 °C"]
+health learner rows (id, title, detail): [["zone_kitchen","Kitchen","Its heat loss is learned as the house's. Its heating can be told apart from the other zones'."],["zone_bedrooms","Bedrooms","It heats at the same times as this zone: Kitchen. The two cannot be told apart."],["zone_garage","Garage","Learning: 40 % of the samples it needs. About 9 days until enough samples. Collecting history: too few readings yet."]]
+names visible anywhere: {"Kitchen":true,"Bedrooms":true,"Garage":true,"kitchen":false,"bedrooms":false,"garage":false}
+room sensor readings visible (22.3/18.6/12.8): [false,false,false]
+undefined/NaN/null in text or aria/title: none
+console errors/warnings: none
+
+===== Tidy (LayoutEditor.tidy, includes redraw), ms over 7 runs
+groups=3 boxes=8 per column=[2,2,4] edges=5 | tidy: first 6.8 median 3.2 max 6.8 | layoutArrange alone: first 0.4 median 0.4 max 0.4
+groups=5 boxes=10 per column=[2,2,6] edges=7 | tidy: first 2.7 median 2.7 max 10.6 | layoutArrange alone: first 1.1 median 0.6 max 1.1
+groups=8 boxes=13 per column=[2,2,9] edges=10 | tidy: first 3.7 median 3.7 max 8.3 | layoutArrange alone: first 1.4 median 1.3 max 2.1

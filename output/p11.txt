@@ -1,0 +1,6 @@
+away.py signatures that keep comfort_temp beside comfort_at: 2
+away.py keeps `or DEFAULT_AWAY_TEMPERATURE`: True
+heat_energy.unplanned_charge takes capacity_kwh_per_c: True
+valve_store.single_valve_rates keeps pump_kw=None: True
+ThermalParameters.buffer_modelled property present: False
+done: fully_metered gone: True | tank_law gone: True | _wood_share_vec gone: True

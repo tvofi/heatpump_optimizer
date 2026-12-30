@@ -1,0 +1,28 @@
+5361 5361 differing groups 9
+[building_preset] shown lower_radiators_size x49 e.g. all
+   - <absent>
+   + None
+[building_preset] shown upper_floor_size x10 e.g. all
+   - <absent>
+   + None
+[building_preset] shown lower_fan_convectors_size x49 e.g. all
+   - <absent>
+   + None
+[building_preset] shown upper_fan_convectors_size x10 e.g. all
+   - <absent>
+   + None
+[building_preset] shown lower_emitter_kinds x49 e.g. all
+   - <absent>
+   + None
+[building_preset] shown upper_radiators_size x10 e.g. all
+   - <absent>
+   + None
+[building_preset] shown lower_floor_size x49 e.g. all
+   - <absent>
+   + None
+[building_preset] shown upper_emitter_kinds x10 e.g. all
+   - <absent>
+   + None
+[entities_pump] shown heater_on_power_meter x49 e.g. all
+   - <absent>
+   + None

@@ -1,0 +1,15 @@
+refuse rows 603 same as base 380 saved 517
+hybrid|building|refuse room_source_a_kind, empty hybrid_source_capacity_kw, hybrid_source_enabled off then on | not cleared {'hybrid_source_capacity_kw': 9.0} | untouched {} | reshown {'hybrid_source_capacity_kw': '<hidden>'}
+hybrid|building|refuse room_source_a_kind, empty hybrid_source_cost | not cleared {} | untouched {'hybrid_source_owns_dhw': False} | reshown {'hybrid_source_cost': None}
+hybrid|building|refuse room_source_a_kind, empty hybrid_source_cost, hybrid_source_enabled off then on | not cleared {'hybrid_source_cost': 0.9} | untouched {} | reshown {'hybrid_source_cost': '<hidden>'}
+hybrid|building|refuse room_source_a_kind, empty mixing_valve_mode, hybrid_source_enabled off then on | not cleared {'mixing_valve_mode': 'manual'} | untouched {} | reshown {'mixing_valve_mode': 'manual'}
+nulls|hot_water|refuse dhw_windows, empty dhw_idle_min_temperature | not cleared {'dhw_idle_min_temperature': 20.0} | untouched {} | reshown {'dhw_idle_min_temperature': 20.0}
+nulls|hot_water|refuse dhw_windows, empty dhw_legionella_interval_days | not cleared {'dhw_legionella_interval_days': 14} | untouched {} | reshown {'dhw_legionella_interval_days': 14.0}
+nulls|hot_water|refuse dhw_windows, empty dhw_legionella_temperature | not cleared {'dhw_legionella_temperature': 60.0} | untouched {} | reshown {'dhw_legionella_temperature': 60.0}
+nulls|hot_water|refuse dhw_windows, empty dhw_min_temperature | not cleared {'dhw_min_temperature': 42.0} | untouched {} | reshown {'dhw_min_temperature': 42.0}
+nulls|hot_water|refuse dhw_windows, empty dhw_setpoint | not cleared {'dhw_setpoint': 52.0} | untouched {} | reshown {'dhw_setpoint': 52.0}
+wood|building|refuse room_source_a_kind, empty wood_price_sek_m3 | not cleared {} | untouched {'wood_packing': 'packed', 'wood_type': 'mixed'} | reshown {'wood_price_sek_m3': None}
+wood|building|refuse room_source_a_kind, empty wood_price_sek_m3+wood_tank_top_entity | not cleared {} | untouched {'wood_packing': 'packed', 'wood_type': 'mixed'} | reshown {'wood_price_sek_m3': None, 'wood_tank_top_entity': None}
+wood|building|refuse room_source_a_kind, empty wood_price_sek_m3+wood_tank_top_entity, wood_furnace_enabled off | not cleared {'wood_price_sek_m3': 600.0} | untouched {} | reshown {'wood_price_sek_m3': '<hidden>', 'wood_tank_top_entity': '<hidden>'}
+wood|building|refuse room_source_a_kind, empty wood_price_sek_m3+wood_tank_top_entity, wood_furnace_enabled off then on | not cleared {'wood_price_sek_m3': 600.0} | untouched {} | reshown {'wood_price_sek_m3': '<hidden>', 'wood_tank_top_entity': '<hidden>'}
+wood|building|refuse room_source_a_kind, empty wood_price_sek_m3, wood_furnace_enabled off then on | not cleared {'wood_price_sek_m3': 600.0} | untouched {} | reshown {'wood_price_sek_m3': '<hidden>'}

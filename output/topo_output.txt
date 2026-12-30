@@ -1,0 +1,62 @@
+editor n=3: [('Kitchen', 'zone_groups', None), ('Bedrooms', 'zone_groups', None), ('Garage', 'zone_groups', None), ('done', 'create_entry', None), ('options taken from', 'create_entry data')]
+editor n=3 stored ids: ['kitchen', 'bedrooms', 'garage']
+--- stored (first 60 lines of 51 )
+{
+ "zone_groups": [
+  {
+   "group_id": "kitchen",
+   "label": "Kitchen",
+   "rooms": [
+    "sensor.kitchen_temp"
+   ],
+   "ua_share": 25.0,
+   "emitter_share": 25.0,
+   "emitter_kind": "slab",
+   "solar_share": 25.0,
+   "area_share": 25.0,
+   "exposure_factor": 1.0,
+   "from_house": true
+  },
+  {
+   "group_id": "bedrooms",
+   "label": "Bedrooms",
+   "rooms": [
+    "sensor.bedrooms_temp"
+   ],
+   "ua_share": 40.0,
+   "emitter_share": 40.0,
+   "emitter_kind": "direct",
+   "solar_share": 40.0,
+   "area_share": 40.0,
+   "exposure_factor": 1.0,
+   "from_house": true
+  },
+  {
+   "group_id": "garage",
+   "label": "Garage",
+   "rooms": [
+    "sensor.garage_temp"
+   ],
+   "ua_share": 30.0,
+   "emitter_share": 30.0,
+   "emitter_kind": "direct",
+   "solar_share": 30.0,
+   "area_share": 30.0,
+   "exposure_factor": 1.0,
+   "from_house": true
+  }
+ ],
+ "room_temperature_entities": [
+  "sensor.kitchen_temp",
+  "sensor.bedrooms_temp",
+  "sensor.garage_temp"
+ ]
+}
+--- entry.options keys: ['dhw_temp_entity', 'indoor_temp_entity', 'room_temperature_entities', 'zone_groups'] two_zone_mode: None
+editor n=5: [('Kitchen', 'zone_groups', None), ('Bedrooms', 'zone_groups', None), ('Garage', 'zone_groups', None), ('Office', 'zone_groups', None), ('Hall', 'zone_groups', None), ('done', 'create_entry', None), ('options taken from', 'create_entry data')]
+editor n=5 stored ids: ['kitchen', 'bedrooms', 'garage', 'office', 'hall']
+editor n=8: [('Kitchen', 'zone_groups', None), ('Bedrooms', 'zone_groups', None), ('Garage', 'zone_groups', None), ('Office', 'zone_groups', None), ('Hall', 'zone_groups', None), ('Attic', 'zone_groups', None), ('Cellar', 'zone_groups', None), ('Bathroom', 'zone_groups', None), ('done', 'create_entry', None), ('options taken from', 'create_entry data')]
+editor n=8 stored ids: ['kitchen', 'bedrooms', 'garage', 'office', 'hall', 'attic', 'cellar', 'bathroom']
+--- describe_setup groups3: {"two_zone": false, "layout": "no_valve", "zone_emitters": {"zone_kitchen": "floor", "zone_bedrooms": "radiators", "zone_garage": "radiators"}, "edges": [["heat_pump", "buffer_tank"], ["buffer_tank", "zone_kitchen"], ["buffer_tank", "zone_bedrooms"], ["buffer_tank", "zone_garage"], ["heat_pump", "dhw_tank"]], "slots": [["outdoor_temp_entity", "outdoor", null, "Outdoor temperature"], ["solar_radiation_entity", "outdoor", null, "Solar radiation"], ["pv_production_entity", "outdoor", null, "PV production"], ["indoor_temp_entity", "upper_zone", "sensor.indoor", "Indoor temperature"], ["heat_pump_switch_entity", "heat_pump", "switch.pump_a", "Heat pump switch"], ["heat_pump_power_entity", "heat_pump", null, "Power meter"], ["heat_pump_energy_entity", "heat_pump", null, "Energy meter"], ["house_power_entity", "heat_pump", null, "Whole-house power"], ["heat_pump_mode_entity", "heat_pump", null, "Operating mode"], ["heat_pump_defrost_entity", "heat_pump", null, "Defrosting"], ["heat_pump_online_entity", "heat_pump", null, "Online status"], ["heat_pump_fault_entity", "heat_pump", null, "Fault alarm"], ["flow_meter_entity", "heat_pump", null, "Heat pump loop flow"], ["heat_pump_supply_temp_entity", "heat_pump", null, "Heat pump supply"], ["heat_pump_return_temp_entity", "heat_pump", null, "Heat pump return"], ["heat_pump_thermal_power_entity", "heat_pump", null, "Heat output"], ["heat_pump_duty_entity", "heat_pump", null, "Duty under way"], ["house_flow_meter_entity", "upper_zone", null, "House circuit flow"], ["house_supply_temp_entity", "upper_zone", null, "House circuit supply"], ["house_return_temp_entity", "upper_zone", null, "House circuit return"], ["space_circulation_pump_entity", "upper_zone", null, "Space-heating circulation pump"], ["buffer_tank_temp_entity", "buffer_tank", null, "System water temperature"], ["dhw_temp_entity", "dhw_tank", "sensor.tank", "Hot water temperature"], ["vvc_pump_entity", "dhw_tank", null, "Hot water circulation pump"]], "plant_zone_parts": [{"id": "zone_kitchen", "kind": "zone", "ports": ["in", "out"], "emitter": "floor"}, {"id": "zone_bedrooms", "kind": "zone", "ports": ["in", "out"], "emitter": "radiators"}, {"id": "zone_garage", "kind": "zone", "ports": ["in", "out"], "emitter": "radiators"}], "top_keys": ["buffer", "catalog", "dhw", "dhw_source", "dhw_wood_coil", "dhw_wood_coil_configured", "edges", "language", "layout", "plant", "positions", "sensor_gaps", "slots", "two_tank_modelled", "two_zone", "valve_mode", "wood", "zone_emitters"], "labels_anywhere": []}
+--- describe_setup nogroups_off: {"two_zone": false, "layout": "no_valve", "zone_emitters": {"upper_zone": "floor", "lower_zone": null}, "edges": [["heat_pump", "buffer_tank"], ["buffer_tank", "upper_zone"], ["heat_pump", "dhw_tank"]], "slots": [["outdoor_temp_entity", "outdoor", null, "Outdoor temperature"], ["solar_radiation_entity", "outdoor", null, "Solar radiation"], ["pv_production_entity", "outdoor", null, "PV production"], ["indoor_temp_entity", "upper_zone", "sensor.indoor", "Indoor temperature"], ["heat_pump_switch_entity", "heat_pump", "switch.pump_a", "Heat pump switch"], ["heat_pump_power_entity", "heat_pump", null, "Power meter"], ["heat_pump_energy_entity", "heat_pump", null, "Energy meter"], ["house_power_entity", "heat_pump", null, "Whole-house power"], ["heat_pump_mode_entity", "heat_pump", null, "Operating mode"], ["heat_pump_defrost_entity", "heat_pump", null, "Defrosting"], ["heat_pump_online_entity", "heat_pump", null, "Online status"], ["heat_pump_fault_entity", "heat_pump", null, "Fault alarm"], ["flow_meter_entity", "heat_pump", null, "Heat pump loop flow"], ["heat_pump_supply_temp_entity", "heat_pump", null, "Heat pump supply"], ["heat_pump_return_temp_entity", "heat_pump", null, "Heat pump return"], ["heat_pump_thermal_power_entity", "heat_pump", null, "Heat output"], ["heat_pump_duty_entity", "heat_pump", null, "Duty under way"], ["house_flow_meter_entity", "upper_zone", null, "House circuit flow"], ["house_supply_temp_entity", "upper_zone", null, "House circuit supply"], ["house_return_temp_entity", "upper_zone", null, "House circuit return"], ["space_circulation_pump_entity", "upper_zone", null, "Space-heating circulation pump"], ["buffer_tank_temp_entity", "buffer_tank", null, "System water temperature"], ["dhw_temp_entity", "dhw_tank", "sensor.tank", "Hot water temperature"], ["vvc_pump_entity", "dhw_tank", null, "Hot water circulation pump"]], "plant_zone_parts": [{"id": "upper_zone", "kind": "zone", "ports": ["in", "out"], "emitter": "floor"}], "top_keys": ["buffer", "catalog", "dhw", "dhw_source", "dhw_wood_coil", "dhw_wood_coil_configured", "edges", "language", "layout", "plant", "positions", "sensor_gaps", "slots", "two_tank_modelled", "two_zone", "valve_mode", "wood", "zone_emitters"], "labels_anywhere": []}
+--- describe_setup nogroups_on: {"two_zone": true, "layout": "no_valve", "zone_emitters": {"upper_zone": "radiators", "lower_zone": "floor"}, "edges": [["heat_pump", "buffer_tank"], ["buffer_tank", "upper_zone"], ["buffer_tank", "lower_zone"], ["heat_pump", "dhw_tank"]], "slots": [["outdoor_temp_entity", "outdoor", null, "Outdoor temperature"], ["solar_radiation_entity", "outdoor", null, "Solar radiation"], ["pv_production_entity", "outdoor", null, "PV production"], ["indoor_temp_entity", "upper_zone", "sensor.indoor", "Indoor temperature"], ["lower_floor_temp_entity", "lower_zone", "sensor.lower", "Lower floor temperature"], ["floor_return_temp_entity", "floor_loop", null, "Floor loop return"], ["heat_pump_switch_entity", "heat_pump", "switch.pump_a", "Heat pump switch"], ["heat_pump_power_entity", "heat_pump", null, "Power meter"], ["heat_pump_energy_entity", "heat_pump", null, "Energy meter"], ["house_power_entity", "heat_pump", null, "Whole-house power"], ["heat_pump_mode_entity", "heat_pump", null, "Operating mode"], ["heat_pump_defrost_entity", "heat_pump", null, "Defrosting"], ["heat_pump_online_entity", "heat_pump", null, "Online status"], ["heat_pump_fault_entity", "heat_pump", null, "Fault alarm"], ["flow_meter_entity", "heat_pump", null, "Heat pump loop flow"], ["heat_pump_supply_temp_entity", "heat_pump", null, "Heat pump supply"], ["heat_pump_return_temp_entity", "heat_pump", null, "Heat pump return"], ["heat_pump_thermal_power_entity", "heat_pump", null, "Heat output"], ["heat_pump_duty_entity", "heat_pump", null, "Duty under way"], ["house_flow_meter_entity", "upper_zone", null, "House circuit flow"], ["house_supply_temp_entity", "upper_zone", null, "House circuit supply"], ["house_return_temp_entity", "upper_zone", null, "House circuit return"], ["space_circulation_pump_entity", "upper_zone", null, "Space-heating circulation pump"], ["buffer_tank_temp_entity", "buffer_tank", null, "System water temperature"], ["dhw_temp_entity", "dhw_tank", "sensor.tank", "Hot water temperature"], ["vvc_pump_entity", "dhw_tank", null, "Hot water circulation pump"]], "plant_zone_parts": [{"id": "upper_zone", "kind": "zone", "ports": ["in", "out"], "emitter": "radiators"}, {"id": "lower_zone", "kind": "zone", "ports": ["in", "out"], "emitter": "floor"}], "top_keys": ["buffer", "catalog", "dhw", "dhw_source", "dhw_wood_coil", "dhw_wood_coil_configured", "edges", "language", "layout", "plant", "positions", "sensor_gaps", "slots", "two_tank_modelled", "two_zone", "valve_mode", "wood", "zone_emitters"], "labels_anywhere": []}

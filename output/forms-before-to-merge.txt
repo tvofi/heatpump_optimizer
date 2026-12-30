@@ -1,0 +1,289 @@
+5361 5361 differing groups 96
+[grid_connection] empty silent_mode_windows x2 e.g. all
+   - {"delta": {}, "errors": null}
+   + {"delta": {"silent_mode_windows": ""}, "errors": null}
+[grid_fees] empty grid_fee_rules x2 e.g. all
+   - {"delta": {}, "errors": null}
+   + {"delta": {"grid_fee_rules": ""}, "errors": null}
+[grid] empty peak_tariff_hours x2 e.g. all
+   - {"delta": {}, "errors": null}
+   + {"delta": {"peak_tariff_hours": ""}, "errors": null}
+[grid] empty peak_tariff_months x2 e.g. all
+   - {"delta": {}, "errors": null}
+   + {"delta": {"peak_tariff_months": ""}, "errors": null}
+[heat_curve] empty ecl110_command_topic x2 e.g. all
+   - {"delta": {}, "errors": null}
+   + {"delta": {"ecl110_command_topic": ""}, "errors": null}
+[heat_curve] empty ecl110_displace_set_topic x2 e.g. all
+   - {"delta": {}, "errors": null}
+   + {"delta": {"ecl110_displace_set_topic": ""}, "errors": null}
+[heat_curve] empty ecl110_state_topic x2 e.g. all
+   - {"delta": {}, "errors": null}
+   + {"delta": {"ecl110_state_topic": ""}, "errors": null}
+[hot_water] empty dhw_windows x12 e.g. all
+   - {"delta": {}, "errors": null}
+   + {"delta": {"dhw_windows": ""}, "errors": null}
+[hot_water] empty dhw_windows_mon x2 e.g. all
+   - {"delta": {}, "errors": null}
+   + {"delta": {"dhw_windows_mon": ""}, "errors": null}
+[hot_water] empty holiday_dhw_windows x2 e.g. all
+   - {"delta": {}, "errors": null}
+   + {"delta": {"holiday_dhw_windows": ""}, "errors": null}
+[thermal_model] empty heat_pump_cop_map x2 e.g. all
+   - {"delta": {}, "errors": null}
+   + {"delta": {"heat_pump_cop_map": ""}, "errors": null}
+[grid_connection] refuse silent_mode_windows, empty after_save x11 e.g. bare
+   - {"delta": {}, "emptied_stored": {"after_save": "<absent>"}, "errors": {"silent_mode_windows": "invalid_dhw_windows"}, "errors1": {"silent_mode_windows": "invalid_dhw_windows"}, "reshown": {"after_save": "menu"}, "untouched_changed
+   + {"delta": {}, "emptied_stored": {"after_save": "<absent>"}, "errors": null, "errors1": {"silent_mode_windows": "invalid_dhw_windows"}, "reshown": {"after_save": "menu"}, "untouched_changed": []}
+[grid_connection] refuse silent_mode_windows, empty main_fuse_amperes x11 e.g. bare
+   - {"delta": {}, "emptied_stored": {"main_fuse_amperes": "<absent>"}, "errors": {"silent_mode_windows": "invalid_dhw_windows"}, "errors1": {"silent_mode_windows": "invalid_dhw_windows"}, "reshown": {"main_fuse_amperes": 0.0}, "untouc
+   + {"delta": {}, "emptied_stored": {"main_fuse_amperes": "<absent>"}, "errors": null, "errors1": {"silent_mode_windows": "invalid_dhw_windows"}, "reshown": {"main_fuse_amperes": 0.0}, "untouched_changed": []}
+[grid_connection] refuse silent_mode_windows, empty main_fuse_phases x11 e.g. bare
+   - {"delta": {}, "emptied_stored": {"main_fuse_phases": "<absent>"}, "errors": {"silent_mode_windows": "invalid_dhw_windows"}, "errors1": {"silent_mode_windows": "invalid_dhw_windows"}, "reshown": {"main_fuse_phases": 3.0}, "untouche
+   + {"delta": {}, "emptied_stored": {"main_fuse_phases": "<absent>"}, "errors": null, "errors1": {"silent_mode_windows": "invalid_dhw_windows"}, "reshown": {"main_fuse_phases": 3.0}, "untouched_changed": []}
+[grid_connection] refuse silent_mode_windows, empty peak_guard_margin_kw x10 e.g. bare
+   - {"delta": {}, "emptied_stored": {"peak_guard_margin_kw": "<absent>"}, "errors": {"silent_mode_windows": "invalid_dhw_windows"}, "errors1": {"silent_mode_windows": "invalid_dhw_windows"}, "reshown": {"peak_guard_margin_kw": 0.5}, "
+   + {"delta": {}, "emptied_stored": {"peak_guard_margin_kw": "<absent>"}, "errors": null, "errors1": {"silent_mode_windows": "invalid_dhw_windows"}, "reshown": {"peak_guard_margin_kw": 0.5}, "untouched_changed": []}
+[grid_connection] refuse silent_mode_windows, empty silent_mode_power_fraction x11 e.g. bare
+   - {"delta": {}, "emptied_stored": {"silent_mode_power_fraction": "<absent>"}, "errors": {"silent_mode_windows": "invalid_dhw_windows"}, "errors1": {"silent_mode_windows": "invalid_dhw_windows"}, "reshown": {"silent_mode_power_fracti
+   + {"delta": {}, "emptied_stored": {"silent_mode_power_fraction": "<absent>"}, "errors": null, "errors1": {"silent_mode_windows": "invalid_dhw_windows"}, "reshown": {"silent_mode_power_fraction": 1.0}, "untouched_changed": []}
+[grid_fees] refuse grid_fee_rules, empty after_save x11 e.g. bare
+   - {"delta": {}, "emptied_stored": {"after_save": "<absent>"}, "errors": {"grid_fee_rules": "invalid_grid_fee_rules"}, "errors1": {"grid_fee_rules": "invalid_grid_fee_rules"}, "reshown": {"after_save": "menu"}, "untouched_changed": [
+   + {"delta": {}, "emptied_stored": {"after_save": "<absent>"}, "errors": null, "errors1": {"grid_fee_rules": "invalid_grid_fee_rules"}, "reshown": {"after_save": "menu"}, "untouched_changed": []}
+[grid_fees] refuse grid_fee_rules, empty contract_fixed_price x11 e.g. bare
+   - {"delta": {}, "emptied_stored": {"contract_fixed_price": "<absent>"}, "errors": {"grid_fee_rules": "invalid_grid_fee_rules"}, "errors1": {"grid_fee_rules": "invalid_grid_fee_rules"}, "reshown": {"contract_fixed_price": 0.0}, "unto
+   + {"delta": {}, "emptied_stored": {"contract_fixed_price": "<absent>"}, "errors": null, "errors1": {"grid_fee_rules": "invalid_grid_fee_rules"}, "reshown": {"contract_fixed_price": 0.0}, "untouched_changed": []}
+[grid_fees] refuse grid_fee_rules, empty dso_product x11 e.g. bare
+   - {"delta": {}, "emptied_stored": {"dso_product": "<absent>"}, "errors": {"grid_fee_rules": "invalid_grid_fee_rules"}, "errors1": {"grid_fee_rules": "invalid_grid_fee_rules"}, "reshown": {"dso_product": "none"}, "untouched_changed":
+   + {"delta": {}, "emptied_stored": {"dso_product": "<absent>"}, "errors": null, "errors1": {"grid_fee_rules": "invalid_grid_fee_rules"}, "reshown": {"dso_product": "none"}, "untouched_changed": []}
+[grid_fees] refuse grid_fee_rules, empty grid_fee_fixed x11 e.g. bare
+   - {"delta": {}, "emptied_stored": {"grid_fee_fixed": "<absent>"}, "errors": {"grid_fee_rules": "invalid_grid_fee_rules"}, "errors1": {"grid_fee_rules": "invalid_grid_fee_rules"}, "reshown": {"grid_fee_fixed": 0.0}, "untouched_change
+   + {"delta": {}, "emptied_stored": {"grid_fee_fixed": "<absent>"}, "errors": null, "errors1": {"grid_fee_rules": "invalid_grid_fee_rules"}, "reshown": {"grid_fee_fixed": 0.0}, "untouched_changed": []}
+[grid_fees] refuse grid_fee_rules, empty grid_fee_mode x11 e.g. bare
+   - {"delta": {}, "emptied_stored": {"grid_fee_mode": "<absent>"}, "errors": {"grid_fee_rules": "invalid_grid_fee_rules"}, "errors1": {"grid_fee_rules": "invalid_grid_fee_rules"}, "reshown": {"grid_fee_mode": "none"}, "untouched_chang
+   + {"delta": {}, "emptied_stored": {"grid_fee_mode": "<absent>"}, "errors": null, "errors1": {"grid_fee_rules": "invalid_grid_fee_rules"}, "reshown": {"grid_fee_mode": "none"}, "untouched_changed": []}
+[grid] refuse peak_tariff_months, empty after_save x11 e.g. bare
+   - {"delta": {}, "emptied_stored": {"after_save": "<absent>"}, "errors": {"peak_tariff_months": "invalid_peak_months"}, "errors1": {"peak_tariff_months": "invalid_peak_months"}, "reshown": {"after_save": "menu"}, "untouched_changed":
+   + {"delta": {}, "emptied_stored": {"after_save": "<absent>"}, "errors": null, "errors1": {"peak_tariff_months": "invalid_peak_months"}, "reshown": {"after_save": "menu"}, "untouched_changed": []}
+[grid] refuse peak_tariff_months, empty peak_tariff_offpeak_factor x11 e.g. bare
+   - {"delta": {}, "emptied_stored": {"peak_tariff_offpeak_factor": "<absent>"}, "errors": {"peak_tariff_months": "invalid_peak_months"}, "errors1": {"peak_tariff_months": "invalid_peak_months"}, "reshown": {"peak_tariff_offpeak_factor
+   + {"delta": {}, "emptied_stored": {"peak_tariff_offpeak_factor": "<absent>"}, "errors": null, "errors1": {"peak_tariff_months": "invalid_peak_months"}, "reshown": {"peak_tariff_offpeak_factor": 1.0}, "untouched_changed": []}
+[grid] refuse peak_tariff_months, empty peak_tariff_peaks_averaged x11 e.g. bare
+   - {"delta": {}, "emptied_stored": {"peak_tariff_peaks_averaged": "<absent>"}, "errors": {"peak_tariff_months": "invalid_peak_months"}, "errors1": {"peak_tariff_months": "invalid_peak_months"}, "reshown": {"peak_tariff_peaks_averaged
+   + {"delta": {}, "emptied_stored": {"peak_tariff_peaks_averaged": "<absent>"}, "errors": null, "errors1": {"peak_tariff_months": "invalid_peak_months"}, "reshown": {"peak_tariff_peaks_averaged": 3.0}, "untouched_changed": []}
+[grid] refuse peak_tariff_months, empty peak_tariff_price_per_kw x11 e.g. bare
+   - {"delta": {}, "emptied_stored": {"peak_tariff_price_per_kw": "<absent>"}, "errors": {"peak_tariff_months": "invalid_peak_months"}, "errors1": {"peak_tariff_months": "invalid_peak_months"}, "reshown": {"peak_tariff_price_per_kw": 4
+   + {"delta": {}, "emptied_stored": {"peak_tariff_price_per_kw": "<absent>"}, "errors": null, "errors1": {"peak_tariff_months": "invalid_peak_months"}, "reshown": {"peak_tariff_price_per_kw": 45.0}, "untouched_changed": []}
+[grid] refuse peak_tariff_months, empty peak_tariff_window_minutes x11 e.g. bare
+   - {"delta": {}, "emptied_stored": {"peak_tariff_window_minutes": "<absent>"}, "errors": {"peak_tariff_months": "invalid_peak_months"}, "errors1": {"peak_tariff_months": "invalid_peak_months"}, "reshown": {"peak_tariff_window_minutes
+   + {"delta": {}, "emptied_stored": {"peak_tariff_window_minutes": "<absent>"}, "errors": null, "errors1": {"peak_tariff_months": "invalid_peak_months"}, "reshown": {"peak_tariff_window_minutes": "60"}, "untouched_changed": []}
+[hot_water] refuse dhw_windows, empty dhw_windows_mon x1 e.g. dhw
+   - {"delta": {}, "emptied_stored": {"dhw_windows_mon": "06:00-08:00"}, "errors": null, "errors1": {"dhw_windows": "invalid_dhw_windows", "schedule": "invalid_dhw_windows"}, "reshown": {"dhw_windows_mon": "06:00-08:00"}, "untouched_ch
+   + {"delta": {"dhw_windows_mon": ""}, "emptied_stored": {"dhw_windows_mon": ""}, "errors": null, "errors1": {"dhw_windows": "invalid_dhw_windows", "schedule": "invalid_dhw_windows"}, "reshown": {"dhw_windows_mon": ""}, "untouched_cha
+[hot_water] refuse dhw_windows, empty holiday_dhw_windows x1 e.g. dhw
+   - {"delta": {}, "emptied_stored": {"holiday_dhw_windows": "08:00-10:00"}, "errors": null, "errors1": {"dhw_windows": "invalid_dhw_windows", "schedule": "invalid_dhw_windows"}, "reshown": {"holiday_dhw_windows": "08:00-10:00"}, "unto
+   + {"delta": {"holiday_dhw_windows": ""}, "emptied_stored": {"holiday_dhw_windows": ""}, "errors": null, "errors1": {"dhw_windows": "invalid_dhw_windows", "schedule": "invalid_dhw_windows"}, "reshown": {"holiday_dhw_windows": ""}, "u
+[grid] refuse peak_tariff_months, empty peak_tariff_hours x2 e.g. gridfee
+   - {"delta": {}, "emptied_stored": {"peak_tariff_hours": "07:00-19:00"}, "errors": null, "errors1": {"peak_tariff_months": "invalid_peak_months"}, "reshown": {"peak_tariff_hours": "07:00-19:00"}, "untouched_changed": []}
+   + {"delta": {"peak_tariff_hours": ""}, "emptied_stored": {"peak_tariff_hours": ""}, "errors": null, "errors1": {"peak_tariff_months": "invalid_peak_months"}, "reshown": {"peak_tariff_hours": ""}, "untouched_changed": []}
+[building] empty hybrid_source_cost x1 e.g. hybrid
+   - {"delta": {"hybrid_source_owns_dhw": false}, "errors": null}
+   + {"delta": {"hybrid_source_cost": null, "hybrid_source_owns_dhw": false}, "errors": null}
+[building] refuse room_source_a_kind, empty after_save, hybrid_source_enabled off then on x1 e.g. hybrid
+   - {"delta": {"hybrid_source_availability_entity": null, "hybrid_source_cost_entity": null}, "emptied_stored": {"after_save": "<absent>"}, "errors": null, "errors1": {"room_source": "room_source_needs_input", "room_source_a_kind": "r
+   + {"delta": {}, "emptied_stored": {"after_save": "<absent>"}, "errors": null, "errors1": {"room_source": "room_source_needs_input", "room_source_a_kind": "room_source_needs_input"}, "reshown": {"after_save": "menu"}, "untouched_chan
+[building] refuse room_source_a_kind, empty buffer_max_temperature, hybrid_source_enabled off then on x1 e.g. hybrid
+   - {"delta": {"hybrid_source_availability_entity": null, "hybrid_source_cost_entity": null}, "emptied_stored": {"buffer_max_temperature": "<absent>"}, "errors": null, "errors1": {"room_source": "room_source_needs_input", "room_source
+   + {"delta": {}, "emptied_stored": {"buffer_max_temperature": "<absent>"}, "errors": null, "errors1": {"room_source": "room_source_needs_input", "room_source_a_kind": "room_source_needs_input"}, "reshown": {"buffer_max_temperature": 
+[building] refuse room_source_a_kind, empty buffer_tank_volume, hybrid_source_enabled off then on x1 e.g. hybrid
+   - {"delta": {"hybrid_source_availability_entity": null, "hybrid_source_cost_entity": null}, "emptied_stored": {"buffer_tank_volume": "<absent>"}, "errors": null, "errors1": {"room_source": "room_source_needs_input", "room_source_a_k
+   + {"delta": {}, "emptied_stored": {"buffer_tank_volume": "<absent>"}, "errors": null, "errors1": {"room_source": "room_source_needs_input", "room_source_a_kind": "room_source_needs_input"}, "reshown": {"buffer_tank_volume": 35.0}, "
+[building] refuse room_source_a_kind, empty combi_dhw_effectiveness, hybrid_source_enabled off then on x1 e.g. hybrid
+   - {"delta": {"hybrid_source_availability_entity": null, "hybrid_source_cost_entity": null}, "emptied_stored": {"combi_dhw_effectiveness": "<absent>"}, "errors": null, "errors1": {"room_source": "room_source_needs_input", "room_sourc
+   + {"delta": {}, "emptied_stored": {"combi_dhw_effectiveness": "<absent>"}, "errors": null, "errors1": {"room_source": "room_source_needs_input", "room_source_a_kind": "room_source_needs_input"}, "reshown": {"combi_dhw_effectiveness"
+[building] refuse room_source_a_kind, empty combi_potable_volume_l, hybrid_source_enabled off then on x1 e.g. hybrid
+   - {"delta": {"hybrid_source_availability_entity": null, "hybrid_source_cost_entity": null}, "emptied_stored": {"combi_potable_volume_l": "<absent>"}, "errors": null, "errors1": {"room_source": "room_source_needs_input", "room_source
+   + {"delta": {}, "emptied_stored": {"combi_potable_volume_l": "<absent>"}, "errors": null, "errors1": {"room_source": "room_source_needs_input", "room_source_a_kind": "room_source_needs_input"}, "reshown": {"combi_potable_volume_l": 
+[building] refuse room_source_a_kind, empty dhw_combi_tank_type, hybrid_source_enabled off then on x1 e.g. hybrid
+   - {"delta": {"hybrid_source_availability_entity": null, "hybrid_source_cost_entity": null}, "emptied_stored": {"dhw_combi_tank_type": "<absent>"}, "errors": null, "errors1": {"room_source": "room_source_needs_input", "room_source_a_
+   + {"delta": {}, "emptied_stored": {"dhw_combi_tank_type": "<absent>"}, "errors": null, "errors1": {"room_source": "room_source_needs_input", "room_source_a_kind": "room_source_needs_input"}, "reshown": {"dhw_combi_tank_type": "inter
+[building] refuse room_source_a_kind, empty hybrid_source_availability_entity, hybrid_source_enabled off x1 e.g. hybrid
+   - {"delta": {"hybrid_source_enabled": false}, "emptied_stored": {"hybrid_source_availability_entity": "binary_sensor.hy"}, "errors": null, "errors1": {"room_source": "room_source_needs_input", "room_source_a_kind": "room_source_need
+   + {"delta": {"hybrid_source_availability_entity": null, "hybrid_source_enabled": false}, "emptied_stored": {"hybrid_source_availability_entity": null}, "errors": null, "errors1": {"room_source": "room_source_needs_input", "room_sour
+[building] refuse room_source_a_kind, empty hybrid_source_availability_entity, hybrid_source_enabled off then on x1 e.g. hybrid
+   - {"delta": {"hybrid_source_availability_entity": null, "hybrid_source_cost_entity": null}, "emptied_stored": {"hybrid_source_availability_entity": null}, "errors": null, "errors1": {"room_source": "room_source_needs_input", "room_s
+   + {"delta": {"hybrid_source_availability_entity": null}, "emptied_stored": {"hybrid_source_availability_entity": null}, "errors": null, "errors1": {"room_source": "room_source_needs_input", "room_source_a_kind": "room_source_needs_i
+[building] refuse room_source_a_kind, empty hybrid_source_capacity_kw, hybrid_source_enabled off then on x1 e.g. hybrid
+   - {"delta": {"hybrid_source_availability_entity": null, "hybrid_source_cost_entity": null}, "emptied_stored": {"hybrid_source_capacity_kw": 9.0}, "errors": null, "errors1": {"room_source": "room_source_needs_input", "room_source_a_k
+   + {"delta": {}, "emptied_stored": {"hybrid_source_capacity_kw": 9.0}, "errors": null, "errors1": {"room_source": "room_source_needs_input", "room_source_a_kind": "room_source_needs_input"}, "reshown": {"hybrid_source_capacity_kw": "
+[building] refuse room_source_a_kind, empty hybrid_source_cost x1 e.g. hybrid
+   - {"delta": {"hybrid_source_owns_dhw": false}, "emptied_stored": {"hybrid_source_cost": 0.9}, "errors": null, "errors1": {"room_source": "room_source_needs_input", "room_source_a_kind": "room_source_needs_input"}, "reshown": {"hybri
+   + {"delta": {"hybrid_source_cost": null, "hybrid_source_owns_dhw": false}, "emptied_stored": {"hybrid_source_cost": null}, "errors": null, "errors1": {"room_source": "room_source_needs_input", "room_source_a_kind": "room_source_need
+[building] refuse room_source_a_kind, empty hybrid_source_cost, hybrid_source_enabled off then on x1 e.g. hybrid
+   - {"delta": {"hybrid_source_availability_entity": null, "hybrid_source_cost_entity": null}, "emptied_stored": {"hybrid_source_cost": 0.9}, "errors": null, "errors1": {"room_source": "room_source_needs_input", "room_source_a_kind": "
+   + {"delta": {}, "emptied_stored": {"hybrid_source_cost": 0.9}, "errors": null, "errors1": {"room_source": "room_source_needs_input", "room_source_a_kind": "room_source_needs_input"}, "reshown": {"hybrid_source_cost": "<hidden>"}, "u
+[building] refuse room_source_a_kind, empty hybrid_source_cost_entity, hybrid_source_enabled off x1 e.g. hybrid
+   - {"delta": {"hybrid_source_enabled": false}, "emptied_stored": {"hybrid_source_cost_entity": "sensor.gas"}, "errors": null, "errors1": {"room_source": "room_source_needs_input", "room_source_a_kind": "room_source_needs_input"}, "re
+   + {"delta": {"hybrid_source_cost_entity": null, "hybrid_source_enabled": false}, "emptied_stored": {"hybrid_source_cost_entity": null}, "errors": null, "errors1": {"room_source": "room_source_needs_input", "room_source_a_kind": "roo
+[building] refuse room_source_a_kind, empty hybrid_source_cost_entity, hybrid_source_enabled off then on x1 e.g. hybrid
+   - {"delta": {"hybrid_source_availability_entity": null, "hybrid_source_cost_entity": null}, "emptied_stored": {"hybrid_source_cost_entity": null}, "errors": null, "errors1": {"room_source": "room_source_needs_input", "room_source_a_
+   + {"delta": {"hybrid_source_cost_entity": null}, "emptied_stored": {"hybrid_source_cost_entity": null}, "errors": null, "errors1": {"room_source": "room_source_needs_input", "room_source_a_kind": "room_source_needs_input"}, "reshown
+[building] refuse room_source_a_kind, empty hybrid_source_design_spread, hybrid_source_enabled off then on x1 e.g. hybrid
+   - {"delta": {"hybrid_source_availability_entity": null, "hybrid_source_cost_entity": null}, "emptied_stored": {"hybrid_source_design_spread": "<absent>"}, "errors": null, "errors1": {"room_source": "room_source_needs_input", "room_s
+   + {"delta": {}, "emptied_stored": {"hybrid_source_design_spread": "<absent>"}, "errors": null, "errors1": {"room_source": "room_source_needs_input", "room_source_a_kind": "room_source_needs_input"}, "reshown": {"hybrid_source_design
+[building] refuse room_source_a_kind, empty hybrid_source_hold_temp, hybrid_source_enabled off then on x1 e.g. hybrid
+   - {"delta": {"hybrid_source_availability_entity": null, "hybrid_source_cost_entity": null}, "emptied_stored": {"hybrid_source_hold_temp": "<absent>"}, "errors": null, "errors1": {"room_source": "room_source_needs_input", "room_sourc
+   + {"delta": {}, "emptied_stored": {"hybrid_source_hold_temp": "<absent>"}, "errors": null, "errors1": {"room_source": "room_source_needs_input", "room_source_a_kind": "room_source_needs_input"}, "reshown": {"hybrid_source_hold_temp"
+[building] refuse room_source_a_kind, empty mixing_valve_mode, hybrid_source_enabled off then on x1 e.g. hybrid
+   - {"delta": {"hybrid_source_availability_entity": null, "hybrid_source_cost_entity": null}, "emptied_stored": {"mixing_valve_mode": "manual"}, "errors": null, "errors1": {"room_source": "room_source_needs_input", "room_source_a_kind
+   + {"delta": {}, "emptied_stored": {"mixing_valve_mode": "manual"}, "errors": null, "errors1": {"room_source": "room_source_needs_input", "room_source_a_kind": "room_source_needs_input"}, "reshown": {"mixing_valve_mode": "manual"}, "
+[building] refuse room_source_a_kind, empty mixing_valve_target, hybrid_source_enabled off then on x1 e.g. hybrid
+   - {"delta": {"hybrid_source_availability_entity": null, "hybrid_source_cost_entity": null}, "emptied_stored": {"mixing_valve_target": "<absent>"}, "errors": null, "errors1": {"room_source": "room_source_needs_input", "room_source_a_
+   + {"delta": {}, "emptied_stored": {"mixing_valve_target": "<absent>"}, "errors": null, "errors1": {"room_source": "room_source_needs_input", "room_source_a_kind": "room_source_needs_input"}, "reshown": {"mixing_valve_target": 0.0}, 
+[building] refuse room_source_a_kind, empty mixing_valve_write_target_kind, hybrid_source_enabled off then on x1 e.g. hybrid
+   - {"delta": {"hybrid_source_availability_entity": null, "hybrid_source_cost_entity": null}, "emptied_stored": {"mixing_valve_write_target_kind": "<absent>"}, "errors": null, "errors1": {"room_source": "room_source_needs_input", "roo
+   + {"delta": {}, "emptied_stored": {"mixing_valve_write_target_kind": "<absent>"}, "errors": null, "errors1": {"room_source": "room_source_needs_input", "room_source_a_kind": "room_source_needs_input"}, "reshown": {"mixing_valve_writ
+[building] refuse room_source_a_kind, empty room_source_b_kind, hybrid_source_enabled off then on x1 e.g. hybrid
+   - {"delta": {"hybrid_source_availability_entity": null, "hybrid_source_cost_entity": null}, "emptied_stored": {"room_source_b_kind": "<absent>"}, "errors": null, "errors1": {"room_source": "room_source_needs_input", "room_source_a_k
+   + {"delta": {}, "emptied_stored": {"room_source_b_kind": "<absent>"}, "errors": null, "errors1": {"room_source": "room_source_needs_input", "room_source_a_kind": "room_source_needs_input"}, "reshown": {"room_source_b_kind": "none"},
+[building] refuse room_source_a_kind, empty tank_room_temperature, hybrid_source_enabled off then on x1 e.g. hybrid
+   - {"delta": {"hybrid_source_availability_entity": null, "hybrid_source_cost_entity": null}, "emptied_stored": {"tank_room_temperature": "<absent>"}, "errors": null, "errors1": {"room_source": "room_source_needs_input", "room_source_
+   + {"delta": {}, "emptied_stored": {"tank_room_temperature": "<absent>"}, "errors": null, "errors1": {"room_source": "room_source_needs_input", "room_source_a_kind": "room_source_needs_input"}, "reshown": {"tank_room_temperature": 20
+[building] flip hybrid_source_enabled x1 e.g. nulls
+   - {"delta": {"hybrid_source_enabled": false, "hybrid_source_owns_dhw": false, "wood_packing": "packed", "wood_type": "mixed"}, "errors": null}
+   + {"delta": {"hybrid_source_availability_entity": null, "hybrid_source_cost_entity": null, "hybrid_source_enabled": false, "hybrid_source_owns_dhw": false, "wood_packing": "packed", "wood_type": "mixed"}, "errors": null}
+[grid_connection] shown silent_mode_windows x1 e.g. nulls
+   - 
+   + None
+[grid] shown peak_tariff_hours x1 e.g. nulls
+   - 
+   + None
+[heat_curve] shown ecl110_state_topic x1 e.g. nulls
+   - 
+   + None
+[hot_water] refuse dhw_windows, empty after_save x1 e.g. nulls
+   - {"delta": {}, "emptied_stored": {"after_save": "<absent>"}, "errors": {"dhw_windows": "invalid_dhw_windows", "schedule": "invalid_dhw_windows"}, "errors1": {"dhw_windows": "invalid_dhw_windows", "schedule": "invalid_dhw_windows"},
+   + {"delta": {}, "emptied_stored": {"after_save": "<absent>"}, "errors": null, "errors1": {"dhw_windows": "invalid_dhw_windows", "schedule": "invalid_dhw_windows"}, "reshown": {"after_save": "menu"}, "untouched_changed": []}
+[hot_water] refuse dhw_windows, empty dhw_idle_min_temperature x1 e.g. nulls
+   - {"delta": {}, "emptied_stored": {"dhw_idle_min_temperature": 20.0}, "errors": {"dhw_windows": "invalid_dhw_windows", "schedule": "invalid_dhw_windows"}, "errors1": {"dhw_windows": "invalid_dhw_windows", "schedule": "invalid_dhw_wi
+   + {"delta": {}, "emptied_stored": {"dhw_idle_min_temperature": 20.0}, "errors": null, "errors1": {"dhw_windows": "invalid_dhw_windows", "schedule": "invalid_dhw_windows"}, "reshown": {"dhw_idle_min_temperature": 20.0}, "untouched_ch
+[hot_water] refuse dhw_windows, empty dhw_legionella_interval_days x1 e.g. nulls
+   - {"delta": {}, "emptied_stored": {"dhw_legionella_interval_days": 14}, "errors": {"dhw_windows": "invalid_dhw_windows", "schedule": "invalid_dhw_windows"}, "errors1": {"dhw_windows": "invalid_dhw_windows", "schedule": "invalid_dhw_
+   + {"delta": {}, "emptied_stored": {"dhw_legionella_interval_days": 14}, "errors": null, "errors1": {"dhw_windows": "invalid_dhw_windows", "schedule": "invalid_dhw_windows"}, "reshown": {"dhw_legionella_interval_days": 14.0}, "untouc
+[hot_water] refuse dhw_windows, empty dhw_legionella_temperature x1 e.g. nulls
+   - {"delta": {}, "emptied_stored": {"dhw_legionella_temperature": 60.0}, "errors": {"dhw_windows": "invalid_dhw_windows", "schedule": "invalid_dhw_windows"}, "errors1": {"dhw_windows": "invalid_dhw_windows", "schedule": "invalid_dhw_
+   + {"delta": {}, "emptied_stored": {"dhw_legionella_temperature": 60.0}, "errors": null, "errors1": {"dhw_windows": "invalid_dhw_windows", "schedule": "invalid_dhw_windows"}, "reshown": {"dhw_legionella_temperature": 60.0}, "untouche
+[hot_water] refuse dhw_windows, empty dhw_min_temperature x1 e.g. nulls
+   - {"delta": {}, "emptied_stored": {"dhw_min_temperature": 42.0}, "errors": {"dhw_windows": "invalid_dhw_windows", "schedule": "invalid_dhw_windows"}, "errors1": {"dhw_windows": "invalid_dhw_windows", "schedule": "invalid_dhw_windows
+   + {"delta": {}, "emptied_stored": {"dhw_min_temperature": 42.0}, "errors": null, "errors1": {"dhw_windows": "invalid_dhw_windows", "schedule": "invalid_dhw_windows"}, "reshown": {"dhw_min_temperature": 42.0}, "untouched_changed": []
+[hot_water] refuse dhw_windows, empty dhw_setpoint x1 e.g. nulls
+   - {"delta": {}, "emptied_stored": {"dhw_setpoint": 52.0}, "errors": {"dhw_windows": "invalid_dhw_windows", "schedule": "invalid_dhw_windows"}, "errors1": {"dhw_windows": "invalid_dhw_windows", "schedule": "invalid_dhw_windows"}, "re
+   + {"delta": {}, "emptied_stored": {"dhw_setpoint": 52.0}, "errors": null, "errors1": {"dhw_windows": "invalid_dhw_windows", "schedule": "invalid_dhw_windows"}, "reshown": {"dhw_setpoint": 52.0}, "untouched_changed": []}
+[building] empty room_source_a_burn_hours x1 e.g. rooms
+   - {"delta": {}, "errors": null}
+   + {"delta": {"room_source_a_burn_hours": null}, "errors": null}
+[building] empty room_source_a_decay_hours x1 e.g. rooms
+   - {"delta": {}, "errors": null}
+   + {"delta": {"room_source_a_decay_hours": null}, "errors": null}
+[building] empty room_source_a_firing_kwh x1 e.g. rooms
+   - {"delta": {}, "errors": null}
+   + {"delta": {"room_source_a_firing_kwh": null}, "errors": null}
+[building] empty room_source_a_surface_coeff x1 e.g. rooms
+   - {"delta": {}, "errors": null}
+   + {"delta": {"room_source_a_surface_coeff": null}, "errors": null}
+[building] empty room_source_b_factor x1 e.g. rooms
+   - {"delta": {}, "errors": null}
+   + {"delta": {"room_source_b_factor": null}, "errors": null}
+[building] empty room_source_b_rated_kw x1 e.g. rooms
+   - {"delta": {}, "errors": null}
+   + {"delta": {"room_source_b_rated_kw": null}, "errors": null}
+[building] empty wood_price_sek_m3 x1 e.g. wood
+   - {"delta": {"wood_packing": "packed", "wood_type": "mixed"}, "errors": null}
+   + {"delta": {"wood_packing": "packed", "wood_price_sek_m3": null, "wood_type": "mixed"}, "errors": null}
+[building] refuse room_source_a_kind, empty after_save, wood_furnace_enabled off then on x1 e.g. wood
+   - {"delta": {"external_heat_entity": null, "wood_tank_bottom_entity": null, "wood_tank_top_entity": null}, "emptied_stored": {"after_save": "<absent>"}, "errors": null, "errors1": {"room_source": "room_source_needs_input", "room_sou
+   + {"delta": {}, "emptied_stored": {"after_save": "<absent>"}, "errors": null, "errors1": {"room_source": "room_source_needs_input", "room_source_a_kind": "room_source_needs_input"}, "reshown": {"after_save": "menu"}, "untouched_chan
+[building] refuse room_source_a_kind, empty buffer_max_temperature, wood_furnace_enabled off then on x1 e.g. wood
+   - {"delta": {"external_heat_entity": null, "wood_tank_bottom_entity": null, "wood_tank_top_entity": null}, "emptied_stored": {"buffer_max_temperature": "<absent>"}, "errors": null, "errors1": {"room_source": "room_source_needs_input
+   + {"delta": {}, "emptied_stored": {"buffer_max_temperature": "<absent>"}, "errors": null, "errors1": {"room_source": "room_source_needs_input", "room_source_a_kind": "room_source_needs_input"}, "reshown": {"buffer_max_temperature": 
+[building] refuse room_source_a_kind, empty buffer_tank_volume, wood_furnace_enabled off then on x1 e.g. wood
+   - {"delta": {"external_heat_entity": null, "wood_tank_bottom_entity": null, "wood_tank_top_entity": null}, "emptied_stored": {"buffer_tank_volume": "<absent>"}, "errors": null, "errors1": {"room_source": "room_source_needs_input", "
+   + {"delta": {}, "emptied_stored": {"buffer_tank_volume": "<absent>"}, "errors": null, "errors1": {"room_source": "room_source_needs_input", "room_source_a_kind": "room_source_needs_input"}, "reshown": {"buffer_tank_volume": 35.0}, "
+[building] refuse room_source_a_kind, empty combi_dhw_effectiveness, wood_furnace_enabled off then on x1 e.g. wood
+   - {"delta": {"external_heat_entity": null, "wood_tank_bottom_entity": null, "wood_tank_top_entity": null}, "emptied_stored": {"combi_dhw_effectiveness": "<absent>"}, "errors": null, "errors1": {"room_source": "room_source_needs_inpu
+   + {"delta": {}, "emptied_stored": {"combi_dhw_effectiveness": "<absent>"}, "errors": null, "errors1": {"room_source": "room_source_needs_input", "room_source_a_kind": "room_source_needs_input"}, "reshown": {"combi_dhw_effectiveness"
+[building] refuse room_source_a_kind, empty combi_potable_volume_l, wood_furnace_enabled off then on x1 e.g. wood
+   - {"delta": {"external_heat_entity": null, "wood_tank_bottom_entity": null, "wood_tank_top_entity": null}, "emptied_stored": {"combi_potable_volume_l": "<absent>"}, "errors": null, "errors1": {"room_source": "room_source_needs_input
+   + {"delta": {}, "emptied_stored": {"combi_potable_volume_l": "<absent>"}, "errors": null, "errors1": {"room_source": "room_source_needs_input", "room_source_a_kind": "room_source_needs_input"}, "reshown": {"combi_potable_volume_l": 
+[building] refuse room_source_a_kind, empty dhw_combi_tank_type, wood_furnace_enabled off then on x1 e.g. wood
+   - {"delta": {"external_heat_entity": null, "wood_tank_bottom_entity": null, "wood_tank_top_entity": null}, "emptied_stored": {"dhw_combi_tank_type": "<absent>"}, "errors": null, "errors1": {"room_source": "room_source_needs_input", 
+   + {"delta": {}, "emptied_stored": {"dhw_combi_tank_type": "<absent>"}, "errors": null, "errors1": {"room_source": "room_source_needs_input", "room_source_a_kind": "room_source_needs_input"}, "reshown": {"dhw_combi_tank_type": "inter
+[building] refuse room_source_a_kind, empty external_heat_decay_minutes, wood_furnace_enabled off then on x1 e.g. wood
+   - {"delta": {"external_heat_entity": null, "wood_tank_bottom_entity": null, "wood_tank_top_entity": null}, "emptied_stored": {"external_heat_decay_minutes": "<absent>"}, "errors": null, "errors1": {"room_source": "room_source_needs_
+   + {"delta": {}, "emptied_stored": {"external_heat_decay_minutes": "<absent>"}, "errors": null, "errors1": {"room_source": "room_source_needs_input", "room_source_a_kind": "room_source_needs_input"}, "reshown": {"external_heat_decay_
+[building] refuse room_source_a_kind, empty external_heat_entity, wood_furnace_enabled off x1 e.g. wood
+   - {"delta": {"wood_furnace_enabled": false}, "emptied_stored": {"external_heat_entity": "binary_sensor.fire"}, "errors": null, "errors1": {"room_source": "room_source_needs_input", "room_source_a_kind": "room_source_needs_input"}, "
+   + {"delta": {"external_heat_entity": null, "wood_furnace_enabled": false}, "emptied_stored": {"external_heat_entity": null}, "errors": null, "errors1": {"room_source": "room_source_needs_input", "room_source_a_kind": "room_source_ne
+[building] refuse room_source_a_kind, empty external_heat_entity, wood_furnace_enabled off then on x1 e.g. wood
+   - {"delta": {"external_heat_entity": null, "wood_tank_bottom_entity": null, "wood_tank_top_entity": null}, "emptied_stored": {"external_heat_entity": null}, "errors": null, "errors1": {"room_source": "room_source_needs_input", "room
+   + {"delta": {"external_heat_entity": null}, "emptied_stored": {"external_heat_entity": null}, "errors": null, "errors1": {"room_source": "room_source_needs_input", "room_source_a_kind": "room_source_needs_input"}, "reshown": {"exter
+[building] refuse room_source_a_kind, empty external_heat_min_rise, wood_furnace_enabled off then on x1 e.g. wood
+   - {"delta": {"external_heat_entity": null, "wood_tank_bottom_entity": null, "wood_tank_top_entity": null}, "emptied_stored": {"external_heat_min_rise": "<absent>"}, "errors": null, "errors1": {"room_source": "room_source_needs_input
+   + {"delta": {}, "emptied_stored": {"external_heat_min_rise": "<absent>"}, "errors": null, "errors1": {"room_source": "room_source_needs_input", "room_source_a_kind": "room_source_needs_input"}, "reshown": {"external_heat_min_rise": 
+[building] refuse room_source_a_kind, empty mixing_valve_mode, wood_furnace_enabled off then on x1 e.g. wood
+   - {"delta": {"external_heat_entity": null, "wood_tank_bottom_entity": null, "wood_tank_top_entity": null}, "emptied_stored": {"mixing_valve_mode": "<absent>"}, "errors": null, "errors1": {"room_source": "room_source_needs_input", "r
+   + {"delta": {}, "emptied_stored": {"mixing_valve_mode": "<absent>"}, "errors": null, "errors1": {"room_source": "room_source_needs_input", "room_source_a_kind": "room_source_needs_input"}, "reshown": {"mixing_valve_mode": "none"}, "
+[building] refuse room_source_a_kind, empty mixing_valve_target, wood_furnace_enabled off then on x1 e.g. wood
+   - {"delta": {"external_heat_entity": null, "wood_tank_bottom_entity": null, "wood_tank_top_entity": null}, "emptied_stored": {"mixing_valve_target": "<absent>"}, "errors": null, "errors1": {"room_source": "room_source_needs_input", 
+   + {"delta": {}, "emptied_stored": {"mixing_valve_target": "<absent>"}, "errors": null, "errors1": {"room_source": "room_source_needs_input", "room_source_a_kind": "room_source_needs_input"}, "reshown": {"mixing_valve_target": 0.0}, 
+[building] refuse room_source_a_kind, empty mixing_valve_write_target_kind, wood_furnace_enabled off then on x1 e.g. wood
+   - {"delta": {"external_heat_entity": null, "wood_tank_bottom_entity": null, "wood_tank_top_entity": null}, "emptied_stored": {"mixing_valve_write_target_kind": "<absent>"}, "errors": null, "errors1": {"room_source": "room_source_nee
+   + {"delta": {}, "emptied_stored": {"mixing_valve_write_target_kind": "<absent>"}, "errors": null, "errors1": {"room_source": "room_source_needs_input", "room_source_a_kind": "room_source_needs_input"}, "reshown": {"mixing_valve_writ
+[building] refuse room_source_a_kind, empty room_source_b_kind, wood_furnace_enabled off then on x1 e.g. wood
+   - {"delta": {"external_heat_entity": null, "wood_tank_bottom_entity": null, "wood_tank_top_entity": null}, "emptied_stored": {"room_source_b_kind": "<absent>"}, "errors": null, "errors1": {"room_source": "room_source_needs_input", "
+   + {"delta": {}, "emptied_stored": {"room_source_b_kind": "<absent>"}, "errors": null, "errors1": {"room_source": "room_source_needs_input", "room_source_a_kind": "room_source_needs_input"}, "reshown": {"room_source_b_kind": "none"},
+[building] refuse room_source_a_kind, empty tank_room_temperature, wood_furnace_enabled off then on x1 e.g. wood
+   - {"delta": {"external_heat_entity": null, "wood_tank_bottom_entity": null, "wood_tank_top_entity": null}, "emptied_stored": {"tank_room_temperature": "<absent>"}, "errors": null, "errors1": {"room_source": "room_source_needs_input"
+   + {"delta": {}, "emptied_stored": {"tank_room_temperature": "<absent>"}, "errors": null, "errors1": {"room_source": "room_source_needs_input", "room_source_a_kind": "room_source_needs_input"}, "reshown": {"tank_room_temperature": 20
+[building] refuse room_source_a_kind, empty wood_furnace_efficiency, wood_furnace_enabled off then on x1 e.g. wood
+   - {"delta": {"external_heat_entity": null, "wood_tank_bottom_entity": null, "wood_tank_top_entity": null}, "emptied_stored": {"wood_furnace_efficiency": "<absent>"}, "errors": null, "errors1": {"room_source": "room_source_needs_inpu
+   + {"delta": {}, "emptied_stored": {"wood_furnace_efficiency": "<absent>"}, "errors": null, "errors1": {"room_source": "room_source_needs_input", "room_source_a_kind": "room_source_needs_input"}, "reshown": {"wood_furnace_efficiency"
+[building] refuse room_source_a_kind, empty wood_lighting_lead_minutes, wood_furnace_enabled off then on x1 e.g. wood
+   - {"delta": {"external_heat_entity": null, "wood_tank_bottom_entity": null, "wood_tank_top_entity": null}, "emptied_stored": {"wood_lighting_lead_minutes": "<absent>"}, "errors": null, "errors1": {"room_source": "room_source_needs_i
+   + {"delta": {}, "emptied_stored": {"wood_lighting_lead_minutes": "<absent>"}, "errors": null, "errors1": {"room_source": "room_source_needs_input", "room_source_a_kind": "room_source_needs_input"}, "reshown": {"wood_lighting_lead_mi
+[building] refuse room_source_a_kind, empty wood_packing, wood_furnace_enabled off then on x1 e.g. wood
+   - {"delta": {"external_heat_entity": null, "wood_tank_bottom_entity": null, "wood_tank_top_entity": null}, "emptied_stored": {"wood_packing": "<absent>"}, "errors": null, "errors1": {"room_source": "room_source_needs_input", "room_s
+   + {"delta": {}, "emptied_stored": {"wood_packing": "<absent>"}, "errors": null, "errors1": {"room_source": "room_source_needs_input", "room_source_a_kind": "room_source_needs_input"}, "reshown": {"wood_packing": "<hidden>"}, "untouc
+[building] refuse room_source_a_kind, empty wood_price_sek_m3 x1 e.g. wood
+   - {"delta": {"wood_packing": "packed", "wood_type": "mixed"}, "emptied_stored": {"wood_price_sek_m3": 600.0}, "errors": null, "errors1": {"room_source": "room_source_needs_input", "room_source_a_kind": "room_source_needs_input"}, "r
+   + {"delta": {"wood_packing": "packed", "wood_price_sek_m3": null, "wood_type": "mixed"}, "emptied_stored": {"wood_price_sek_m3": null}, "errors": null, "errors1": {"room_source": "room_source_needs_input", "room_source_a_kind": "roo
+[building] refuse room_source_a_kind, empty wood_price_sek_m3+wood_tank_top_entity x1 e.g. wood
+   - {"delta": {"wood_packing": "packed", "wood_tank_top_entity": null, "wood_type": "mixed"}, "emptied_stored": {"wood_price_sek_m3": 600.0, "wood_tank_top_entity": null}, "errors": null, "errors1": {"room_source": "room_source_needs_
+   + {"delta": {"wood_packing": "packed", "wood_price_sek_m3": null, "wood_tank_top_entity": null, "wood_type": "mixed"}, "emptied_stored": {"wood_price_sek_m3": null, "wood_tank_top_entity": null}, "errors": null, "errors1": {"room_so
+[building] refuse room_source_a_kind, empty wood_price_sek_m3+wood_tank_top_entity, wood_furnace_enabled off x1 e.g. wood
+   - {"delta": {"wood_furnace_enabled": false}, "emptied_stored": {"wood_price_sek_m3": 600.0, "wood_tank_top_entity": "sensor.wt"}, "errors": null, "errors1": {"room_source": "room_source_needs_input", "room_source_a_kind": "room_sour
+   + {"delta": {"wood_furnace_enabled": false, "wood_tank_top_entity": null}, "emptied_stored": {"wood_price_sek_m3": 600.0, "wood_tank_top_entity": null}, "errors": null, "errors1": {"room_source": "room_source_needs_input", "room_sou
+[building] refuse room_source_a_kind, empty wood_price_sek_m3+wood_tank_top_entity, wood_furnace_enabled off then on x1 e.g. wood
+   - {"delta": {"external_heat_entity": null, "wood_tank_bottom_entity": null, "wood_tank_top_entity": null}, "emptied_stored": {"wood_price_sek_m3": 600.0, "wood_tank_top_entity": null}, "errors": null, "errors1": {"room_source": "roo
+   + {"delta": {"wood_tank_top_entity": null}, "emptied_stored": {"wood_price_sek_m3": 600.0, "wood_tank_top_entity": null}, "errors": null, "errors1": {"room_source": "room_source_needs_input", "room_source_a_kind": "room_source_needs
+[building] refuse room_source_a_kind, empty wood_price_sek_m3, wood_furnace_enabled off then on x1 e.g. wood
+   - {"delta": {"external_heat_entity": null, "wood_tank_bottom_entity": null, "wood_tank_top_entity": null}, "emptied_stored": {"wood_price_sek_m3": 600.0}, "errors": null, "errors1": {"room_source": "room_source_needs_input", "room_s
+   + {"delta": {}, "emptied_stored": {"wood_price_sek_m3": 600.0}, "errors": null, "errors1": {"room_source": "room_source_needs_input", "room_source_a_kind": "room_source_needs_input"}, "reshown": {"wood_price_sek_m3": "<hidden>"}, "u
+[building] refuse room_source_a_kind, empty wood_tank_bottom_entity, wood_furnace_enabled off x1 e.g. wood
+   - {"delta": {"wood_furnace_enabled": false}, "emptied_stored": {"wood_tank_bottom_entity": "sensor.wb"}, "errors": null, "errors1": {"room_source": "room_source_needs_input", "room_source_a_kind": "room_source_needs_input"}, "reshow
+   + {"delta": {"wood_furnace_enabled": false, "wood_tank_bottom_entity": null}, "emptied_stored": {"wood_tank_bottom_entity": null}, "errors": null, "errors1": {"room_source": "room_source_needs_input", "room_source_a_kind": "room_sou
+[building] refuse room_source_a_kind, empty wood_tank_bottom_entity, wood_furnace_enabled off then on x1 e.g. wood
+   - {"delta": {"external_heat_entity": null, "wood_tank_bottom_entity": null, "wood_tank_top_entity": null}, "emptied_stored": {"wood_tank_bottom_entity": null}, "errors": null, "errors1": {"room_source": "room_source_needs_input", "r
+   + {"delta": {"wood_tank_bottom_entity": null}, "emptied_stored": {"wood_tank_bottom_entity": null}, "errors": null, "errors1": {"room_source": "room_source_needs_input", "room_source_a_kind": "room_source_needs_input"}, "reshown": {
+[building] refuse room_source_a_kind, empty wood_tank_top_entity, wood_furnace_enabled off x1 e.g. wood
+   - {"delta": {"wood_furnace_enabled": false}, "emptied_stored": {"wood_tank_top_entity": "sensor.wt"}, "errors": null, "errors1": {"room_source": "room_source_needs_input", "room_source_a_kind": "room_source_needs_input"}, "reshown":
+   + {"delta": {"wood_furnace_enabled": false, "wood_tank_top_entity": null}, "emptied_stored": {"wood_tank_top_entity": null}, "errors": null, "errors1": {"room_source": "room_source_needs_input", "room_source_a_kind": "room_source_ne
+[building] refuse room_source_a_kind, empty wood_tank_top_entity, wood_furnace_enabled off then on x1 e.g. wood
+   - {"delta": {"external_heat_entity": null, "wood_tank_bottom_entity": null, "wood_tank_top_entity": null}, "emptied_stored": {"wood_tank_top_entity": null}, "errors": null, "errors1": {"room_source": "room_source_needs_input", "room
+   + {"delta": {"wood_tank_top_entity": null}, "emptied_stored": {"wood_tank_top_entity": null}, "errors": null, "errors1": {"room_source": "room_source_needs_input", "room_source_a_kind": "room_source_needs_input"}, "reshown": {"wood_
+[building] refuse room_source_a_kind, empty wood_tank_volume, wood_furnace_enabled off then on x1 e.g. wood
+   - {"delta": {"external_heat_entity": null, "wood_tank_bottom_entity": null, "wood_tank_top_entity": null}, "emptied_stored": {"wood_tank_volume": "<absent>"}, "errors": null, "errors1": {"room_source": "room_source_needs_input", "ro
+   + {"delta": {}, "emptied_stored": {"wood_tank_volume": "<absent>"}, "errors": null, "errors1": {"room_source": "room_source_needs_input", "room_source_a_kind": "room_source_needs_input"}, "reshown": {"wood_tank_volume": "<hidden>"},
+[building] refuse room_source_a_kind, empty wood_type, wood_furnace_enabled off then on x1 e.g. wood
+   - {"delta": {"external_heat_entity": null, "wood_tank_bottom_entity": null, "wood_tank_top_entity": null}, "emptied_stored": {"wood_type": "<absent>"}, "errors": null, "errors1": {"room_source": "room_source_needs_input", "room_sour
+   + {"delta": {}, "emptied_stored": {"wood_type": "<absent>"}, "errors": null, "errors1": {"room_source": "room_source_needs_input", "room_source_a_kind": "room_source_needs_input"}, "reshown": {"wood_type": "<hidden>"}, "untouched_ch
