@@ -14608,7 +14608,7 @@ R.check(
 )
 
 
-from heatpump_optimizer import frost_hold as _oy_fh, inputs as _oy_inp, pump_arbiter as _oy_pa
+from heatpump_optimizer import coordinator as _oy_cm, frost_hold as _oy_fh, inputs as _oy_inp, pump_arbiter as _oy_pa, thermal_learning as _oy_tl
 from heatpump_optimizer.const import CONF_BUFFER_TANK_TEMP_ENTITY as _oy_buf_key
 
 # Null control: 6 hours covers a 3 h pump-on charge + 3 h pump-off draw, closing 2 emitter store windows and keeping a day window.
@@ -14742,9 +14742,7 @@ def _fr_cycle(return_c, emitter, mode=None, derive=True):
     return coord._current_state.slab_temperature, coord._current_state.floor_return_temperature, raised
 
 
-# Post-#5016: 1-zone radiators deliver directly to room air (emitters.slabs == ()), so a 38 C radiator
-# return raises no false floor-limit notice and records floor_return_temperature without inventing a slab;
-# a plausible 30 C floor return still seeds the floor slab, while 38 C floor and non-derived radiators raise.
+# Post-#5016: 1-zone radiators record return without inventing a slab; 30 C floor seeds it; 38 C floor refuses.
 _fr_runs = {key: _fr_cycle(*key) for key in (
     (38.0, "radiators"), (30.0, "floor"), (38.0, "floor"), (48.0, "floor", "DHW (Hot Water)"),
     (38.0, "radiators", None, False))}
