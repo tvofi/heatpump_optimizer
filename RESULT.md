@@ -338,4 +338,4 @@ GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/entities.py rc=1 (1556 s, l
     | 1 of 3497 ENTITY CHECKS FAILED
 NOTE the plan names no closures, no coverage, no stress, no mutation: ask another record or GitHub for these
 REASON: GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/entities.py rc=1: FAIL no migrated module reads a key off a mapping outside a dispositioned site; every module with a mapping read is migrated, residual or not an entry reader; no entry is stale  [STRAY [('thermal_learning.py', '_load_folds', 'CON
-VERDICT: INCOMPLETE
+VERDICT: FAIL
