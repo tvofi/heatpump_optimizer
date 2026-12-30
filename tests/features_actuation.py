@@ -7216,6 +7216,7 @@ R.check("a factory reset of a house of groups keeps its two floors, from which t
         _zr_modes == ["off", "off", "on", "on"], str(_zr_modes))
 _ca_dt.freeze(None)
 
+
 R.section("R12-SEAM-actuation-release-F: what a let-go writes, and what it does not")
 
 import json as _rf_json  # noqa: E402

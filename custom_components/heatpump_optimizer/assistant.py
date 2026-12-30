@@ -35,6 +35,9 @@ from .const import (
     DEFAULT_HEATED_AREA,
     DEFAULT_PV_ENABLED,
     TWO_ZONE_MODES,
+    finite_float,
+    same_setting,
+    typed_number,
 )
 from .zone_groups import ZONE_GROUPS_MAX
 
@@ -397,15 +400,6 @@ def _sanitize_reason(text: str) -> str:
     return cleaned
 
 
-def _same_value(stored: Any, proposed: Any) -> bool:
-    """Compare stored and proposed scalar settings cleanly across int/float."""
-    if isinstance(stored, bool) or isinstance(proposed, bool):
-        return type(stored) is type(proposed) and stored == proposed
-    if isinstance(stored, (int, float)) and isinstance(proposed, (int, float)):
-        return math.isclose(float(stored), float(proposed), rel_tol=1e-9, abs_tol=1e-9)
-    return bool(stored == proposed)
-
-
 def _is_on_step_grid(value: float, minimum: float | None, step: float) -> bool:
     """True when value lands on ``minimum + k * step`` within float tolerance."""
     base = 0.0 if minimum is None else float(minimum)
@@ -419,13 +413,10 @@ def _is_on_step_grid(value: float, minimum: float | None, step: float) -> bool:
 
 
 def _validate_number(item: _CatalogItem, val: Any) -> tuple[bool, str, str]:
-    if isinstance(val, bool) or not isinstance(val, (int, float)):
+    if typed_number(val) is None:
         return False, "wrong-type", f"expected number for {item.key}"
-    try:
-        fval = float(val)
-    except OverflowError:  # a JSON integer has no size limit (#4498)
-        fval = math.inf
-    if not math.isfinite(fval):
+    fval = finite_float(val)  # None past a double too: a JSON integer has no size limit (#4498)
+    if fval is None:
         return False, "out-of-range", f"non-finite number for {item.key}"
     if item.minimum is not None and fval < item.minimum:
         return False, "out-of-range", f"{fval} below min {item.minimum}"
@@ -573,7 +564,7 @@ def _validate_parsed_entry(
     if not ok:
         return None, None, RefusedSuggestion(key, shown, err_cls, detail), None
     current = stored_value(key, stored)
-    if current is not None and _same_value(current, val):
+    if current is not None and same_setting(current, val):
         return None, None, None, key
     return None, AcceptedSuggestion(key=key, value=val, reason=_sanitize_reason(reason_raw), page=item.page), None, None
 

@@ -34,7 +34,6 @@ from .coordinator import HeatPumpOptimizerConfigEntry, HeatPumpOptimizerCoordina
 from .entity import HeatPumpOptimizerEntity, action_heating, action_mode, commanded_power_kw, publish_then_refresh
 from .entity import dhw_setpoint, effective_outdoor, live_mode, payload_number, published_displace, zone_setpoint_attributes
 from .entity import PayloadFlagMixin, dhw_split_attributes
-from . import heat_curve
 from .entry_config import EntryConfig
 
 _LOGGER = logging.getLogger(__name__)
@@ -238,7 +237,7 @@ class HeatPumpOptimizerClimate(PayloadFlagMixin, HeatPumpOptimizerEntity, Climat
             "recommended_power_kw": commanded_power_kw(action),
             "heat_pump_on": action.get("heat_pump_on"),
             "ecl110_displace": published_displace(data, config),
-            "ecl110_effective_displace": data.get("ecl110_effective_displace") if heat_curve.commanded(config) else None,
+            "ecl110_effective_displace": published_displace(data, config, "ecl110_effective_displace"),
             "outdoor_temperature": effective_outdoor(data)[0],
             "solar_heat_gain_kw": data.get("solar_heat_gain"),
             "solar_radiation_wm2": data.get("solar_radiation"),

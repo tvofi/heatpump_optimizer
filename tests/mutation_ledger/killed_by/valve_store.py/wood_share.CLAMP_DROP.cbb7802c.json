@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/valve_store.py:wood_share CLAMP_DROP cbb7802c",
-  "killed_by": "tests/features_surface.py",
-  "old": "        span = max(flow_set - floor_temp, 1e-6)",
-  "reason": "CLAMP_DROP (dropped max(..., 1e-6)) killed by the flow_set == floor_temp check in tests/features_surface.py (verified in isolated copy: raised ZeroDivisionError, rc=1)."
-}

@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/away.py:solve_bands GUARD_OFF df4d95ee",
-  "killed_by": "tests/guard_pins.py",
-  "old": "    if zones := tuple(with_house_band(opt_config, zone) for zone in getattr(opt_config, \"zones\", ())):",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

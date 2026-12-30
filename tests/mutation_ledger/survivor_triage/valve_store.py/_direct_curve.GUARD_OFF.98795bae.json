@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/valve_store.py:_direct_curve GUARD_OFF 98795bae",
-  "old": "    if not house.bend:",
-  "reason": "Verified by code inspection: when house.bend is 0, _direct_curve fast-path returns mixing_valve.flow_setpoint which solves the exact same linear balance as _bent_curve(0.0, ...).",
-  "verdict": "equivalent"
-}

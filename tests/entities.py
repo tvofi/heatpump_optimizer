@@ -5777,10 +5777,10 @@ _EC_DISPOSITIONS[("frost_hold.py", "outdoor_reading", "CONF_OUTDOOR_TEMP_ENTITY"
 _EC_DISPOSITIONS[("entry_config.py", "warn_refused_zone_groups", "CONF_ZONE_GROUPS")] = (
     "setup asks why the parse refuses the stored list; EntryConfig.zone_groups is () "
     "there and says neither that a list is stored nor why it is refused")
-_EC_DISPOSITIONS[("entry_config.py", "two_zone_from_config", "CONF_TWO_ZONE_MODE")] = (
-    "the answer to whether the model runs two zones, which rests on keys being absent; no parsed field says that")
 _EC_DISPOSITIONS[("pump_schedule.py", "tank_between", "CONF_BUFFER_TANK_VOLUME")] = (
     "asks whether the entry stores the volume; EntryConfig gives the default where it does not")
+_EC_DISPOSITIONS[("entry_config.py", "two_zone_from_config", "CONF_TWO_ZONE_MODE")] = (
+    "the answer to whether the model runs two zones, which rests on keys being absent; no parsed field says that")
 #: Modules whose readers still take the merged mapping, and why.
 _EC_RESIDUAL = {
     "hybrid_source.py": "reads the mode's three keys off the merged mapping the coordinator hands it; "
@@ -11162,7 +11162,7 @@ def _submission(schema, **overrides):
     return nest_flat(schema, payload)
 
 
-def _drive_coro(coro):
+def _flow_drive(coro):
     """Run a config-flow step that never awaits, without an event loop.
 
     The sweeps below run thousands of round trips; ``asyncio.run`` per call
@@ -11326,8 +11326,8 @@ _sweep_flow.hass = FakeHass()
 for _case in _matrix(_EXTREME_AREAS, (0.1, 0.5, 0.9)):
     _stored = _derived(*_case)
     _entry_for_sweep.options = dict(_stored)
-    _thermal_schema = _drive_coro(_sweep_flow.async_step_thermal_model(None))["data_schema"]
-    _zones_schema = _drive_coro(
+    _thermal_schema = _flow_drive(_sweep_flow.async_step_thermal_model(None))["data_schema"]
+    _zones_schema = _flow_drive(
         _sweep_flow.async_step_thermal_model_zones(None)
     )["data_schema"]
     _roundtrips += 1
@@ -14965,9 +14965,9 @@ _ord_disabled_platform_keys = {
     e._key for e in _ord_entities if not _ord_default_on(e)
 }
 R.check(
-    "the disabled roster is platform-wide: sensors, wood_cheaper and debug_finalize (#1335, #4366)",
-    _ord_disabled_platform_keys == _expected_disabled | {"wood_cheaper", "debug_finalize"},
-    f"unexpected {sorted(_ord_disabled_platform_keys ^ (_expected_disabled | {'wood_cheaper', 'debug_finalize'}))}",
+    "the disabled roster is platform-wide: sensors and wood_cheaper (#1335, #4366)",
+    _ord_disabled_platform_keys == _expected_disabled | {"wood_cheaper"},
+    f"unexpected {sorted(_ord_disabled_platform_keys ^ (_expected_disabled | {'wood_cheaper'}))}",
 )
 def _ord_state(e):
     # Sensors publish native_value, binary sensors is_on; the climate,
@@ -15133,10 +15133,7 @@ _ungated = sorted(
     and not isinstance(
         e, (_InputGate, _DHWGate, sensor._MixingValveGate)
     )
-    and not (
-        isinstance(e, button.DebugFinalizeButton)
-        and isinstance(type(e).__dict__.get("entity_registry_enabled_default"), property)
-    )
+    and not isinstance(e, button.DebugFinalizeButton)  # enabled always, so a collection started later finds it
 )
 R.check(
     "every entity whose default should follow a configured input takes the gate",
@@ -18005,15 +18002,15 @@ R.check(
 # instead of dead-ending a user's setup. The slider spans below are the
 # schema's own (target 15-28, min 14-25, max 18-28, day 16-26, night
 # 15-24, all at 0.5 °C steps).
-def _ent_steps(lo, hi):
+def _test_steps_ent(lo, hi):
     return [round(lo + 0.5 * i, 2) for i in range(int(round((hi - lo) / 0.5)) + 1)]
 
 
-_target_pos = _ent_steps(15, 28)
-_min_pos = _ent_steps(14, 25)
-_max_pos = _ent_steps(18, 28)
-_day_pos = _ent_steps(16, 26)
-_night_pos = _ent_steps(15, 24)
+_target_pos = _test_steps_ent(15, 28)
+_min_pos = _test_steps_ent(14, 25)
+_max_pos = _test_steps_ent(18, 28)
+_day_pos = _test_steps_ent(16, 26)
+_night_pos = _test_steps_ent(15, 24)
 _unsatisfiable = []
 for _mn in _min_pos:
     for _mx in _max_pos:
@@ -18731,7 +18728,7 @@ import inspect as _mig_inspect  # noqa: E402
 from homeassistant.helpers import selector as _mig_selector  # noqa: E402
 from heatpump_optimizer import comfort_band as _mig_band  # noqa: E402
 from heatpump_optimizer import entry_config as _mig_entry  # noqa: E402
-from heatpump_optimizer.entry_config import number_repairs as _mig_repairs  # noqa: E402
+from heatpump_optimizer.entry_config import stored_repairs as _mig_repairs  # noqa: E402
 from heatpump_optimizer.thermal_model import ThermalParameters as _MigTP  # noqa: E402
 
 
@@ -18802,8 +18799,8 @@ for _k in _mig_repaired:
     for _bad in ("abc", None, [12], {"v": 12}, "12"):
         _rep = _mig_repairs({_k: _bad})
         _before = getattr(_MigEC.from_mapping({_k: _bad}), _k)
-        _after = getattr(_MigEC.from_mapping(_mig_entry.repaired_numbers({_k: _bad}, _rep)), _k)
-        _stored = _mig_entry.repaired_numbers({_k: _bad}, _rep).get(_k)
+        _after = getattr(_MigEC.from_mapping(_mig_entry.repaired({_k: _bad}, _rep)), _k)
+        _stored = _mig_entry.repaired({_k: _bad}, _rep).get(_k)
         if set(_rep) != {_k} or _before != _after or not (_stored is None or _mig_number(_stored)):
             _mig_open.setdefault(_k, []).append(repr(_bad))
 R.check(
@@ -32267,7 +32264,7 @@ def _predictive_mk(_s):
 _ENUM_SENSORS = {
     "optimization_mode": (
         sensor.OptimizationModeSensor,
-        const.OPTIMIZATION_MODE_STATES,
+        const.OPERATION_MODES,
         lambda s: FakeCoordinator({"mode": s}),
     ),
     "heat_pump_action": (
@@ -32381,8 +32378,8 @@ R.check(
 # the narrative's IS the template table, which is also what renders it.
 R.check(
     "the mode options are OPERATION_MODES with no reserved 'unknown' fallback",
-    set(const.OPTIMIZATION_MODE_STATES) == set(const.OPERATION_MODES),
-    repr(const.OPTIMIZATION_MODE_STATES),
+    sensor.OptimizationModeSensor._attr_options == list(const.OPERATION_MODES),
+    repr(sensor.OptimizationModeSensor._attr_options),
 )
 
 # HEAT_PUMP_ACTION_STATES is the one option list with no production constant
@@ -50869,7 +50866,7 @@ _R10_LOG_ALLOWED_BY_REASON = {
     },
     "not reached per cycle: load, restore, migration, setup, frontend "
     "registration, a service call or shutdown": {
-        ("__init__.py", "async_migrate_entry"): 3, ("accuracy.py", "from_dict"): 1,
+        ("__init__.py", "async_migrate_entry"): 2, ("accuracy.py", "from_dict"): 1,
         # R12-NZONE-SCHEMA: setup-only warnings for refused stored groups or reserved zone id.
         ("entry_config.py", "warn_refused_zone_groups"): 2,
         # R12-OWNER-ASSISTANT-GUIDE: setup-check recorder failure logged once per on-demand check.
@@ -53844,17 +53841,17 @@ _r12_btn_null = _r12_uncat_btns(
 )
 _r12_dbg_coord = FakeCoordinator({})
 _r12_dbg_btn = button.DebugFinalizeButton(_r12_dbg_coord, ENTRY)
-_r12_dbg_off = _r12_dbg_btn.entity_registry_enabled_default
+_r12_dbg_off = registry_default(_r12_dbg_btn)
 _r12_dbg._COLLECTORS[_r12_dbg_coord] = object()
 try:
-    _r12_dbg_on = _r12_dbg_btn.entity_registry_enabled_default
+    _r12_dbg_on = registry_default(_r12_dbg_btn)
 finally:
     _r12_dbg._COLLECTORS.pop(_r12_dbg_coord, None)
 R.check(
-    "learning_reset/finalize buttons are categorised and DebugFinalizeButton default tracks collector (#4740, #4473, #4366)",
+    "learning_reset/finalize buttons are categorised and DebugFinalizeButton is enabled with and without a collector (#4740, #4473, #4366)",
     not _r12_btn_gaps
     and _r12_btn_null == ["learning_reset_probe"]
-    and _r12_dbg_off is False
+    and _r12_dbg_off is True
     and _r12_dbg_on is True
     and button.ResetComfortWeightButton._attr_entity_category == EntityCategory.CONFIG
     and button.ResetHeatLossButton._attr_entity_category == EntityCategory.CONFIG

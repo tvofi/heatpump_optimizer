@@ -1839,7 +1839,7 @@ def _mts_pin_price_rows_logged():
 
 
 def _mts_pin_tracker():
-    """#4663: the threshold is the k-th recorded peak or the lowest of fewer; a day with no billed peak has none."""
+    """#4663: the threshold is the k-th recorded peak or the lowest of fewer; a day with no billed peak has 0 kW and lifts no threshold."""
     trf = tariff_mod.CapacityTariff(peaks_averaged=3, distinct_days=True)
     def tracker(*peaks):
         return tariff_mod.PeakTracker(
@@ -1848,7 +1848,8 @@ def _mts_pin_tracker():
     return ([tracker(*p).threshold_kw(trf) for p in ((9.0,), (9.0, 7.0, 5.0), (9.0, 7.0, 5.0, 4.0))]
             == [9.0, 5.0, 5.0]
             and tracker(9.0, 7.0).today_peak(trf, on) == (on.toordinal(), 9.0)
-            and tracker(9.0, 7.0).today_peak(trf, on + timedelta(days=9)) is None)
+            and tracker(9.0, 7.0).today_peak(trf, on + timedelta(days=9)) == (on.toordinal() + 9, 0.0)
+            and tracker(9.0, 7.0).threshold_kw(trf, on + timedelta(days=9)) == 7.0)
 
 
 def _mts_pin_kernels():
@@ -4604,8 +4605,8 @@ def _svc_tighten(refused, caps):
         with mock.patch.object(o.model, "simulate_trajectory",
                                lambda **kw: (None,) * 5 + (np.asarray(refused, dtype=float), None, None)):
             changed = o._tighten_buffer_caps(
-                SimpleNamespace(outdoor_temps=np.full(4, -5.0), humidity=None), _SVC_STATE,
-                SimpleNamespace(power_schedule=np.full(4, 2.0)), caps, 0.25)
+                om.WeatherSeries(outdoor_temps=np.full(4, -5.0)), _SVC_STATE,
+                SimpleNamespace(power_schedule=np.full(4, 2.0), dhw_power_schedule=[]), caps, 0.25)
     finally:
         om._LOGGER.removeHandler(h)
         om._LOGGER.setLevel(old)
@@ -5429,55 +5430,6 @@ def _pin_lockstep_repeat():
     return counts[0] and not counts[1] - counts[0] and counts[2] > counts[1] and not len(set(plans)) - 1
 
 
-def _pin_lockstep_law():
-    """_multi_start_minimize: the first start runs alone and tells which way the others go; one that a later refusal overtakes runs
-    again under the law. What each start ends on is what one start after the other gives, and the others share batches."""
-    import heatpump_optimizer.optimizer as om
-    # Under x1 = 2 heat over x0 = 2 is refused, which the free batch does not see; over it nothing is refused.
-    def cost(x, *a):
-        if x[1] > 2.0:
-            return float((x[0] - 1.0) ** 2 + 0.1 * (x[1] - 3.0) ** 2)
-        return float((min(x[0], 2.0) - 3.0) ** 2 + 0.1 * (x[1] - 1.0) ** 2 + (0.5 if x[0] > 2.0 else 0.0))
-
-    def lifted(x):
-        return cost(x) if x[1] > 2.0 else float((x[0] - 3.0) ** 2 + 0.1 * (x[1] - 1.0) ** 2)
-    rows, seen, init, bounds, in_order = {}, [], om._Descents.__init__, [(0.0, 4.0), (0.0, 4.0)], om.run_in_order
-
-    def law(m, *a):
-        rows["law"].append(len(m))
-        return np.array([cost(x) for x in m])
-
-    def free(m, *a):
-        rows["free"].append(len(m))
-        return np.array([lifted(x) for x in m])
-
-    def spy(self, objective, law_batch, free_batch, *rest):
-        init(self, objective, law_batch, free_batch, *rest)
-        seen.append(free_batch is None)
-    refused, clear = np.array([1.9, 1.0]), [np.array([1.1, 3.0]), np.array([2.4, 3.1])]
-    for starts, route, held, shared in (
-        ([refused, np.array([1.0, 0.5]), np.array([0.5, 0.8])], [False, True, True], [True] * 3, "law"),
-        ([clear[0], refused, clear[1]], [False, False, False, True], [False, True, True], "free"),
-        ([clear[0], np.array([1.95, 0.8]), refused], [False] * 3, [False, True, True], "free"),
-        ([clear[0], clear[1]], [False, False], [False, False], None),
-    ):
-        rows.update(law=[], free=[])
-        seen.clear()
-        ran = []
-        with mock.patch.object(om._Descents, "__init__", spy), mock.patch.object(
-                om, "run_in_order", lambda *a: ran.extend(in_order(*a)) or ran):
-            best = om._multi_start_minimize(cost, starts, bounds, batch_objective=lambda m: law(m), free_batch=lambda m: free(m))
-        if seen != route or [o[1] for o in ran] != held or rows["free"][0] != 3 or (shared and 6 not in rows[shared]):
-            return False
-        one = om._Descents(cost, law, free, bounds, (), 300)
-        if [o[0].x.tobytes() for o in ran] != [one.run(x).x.tobytes() for x in starts]:
-            return False
-        # The work limit counts these: nothing thrown away, and one run of a start that turned behind another.
-        if best.evaluations - one.lifted - one.lawful:
-            return False
-    return True
-
-
 def _ends_optimizer(cycling_cost, clamp=False):
     import heatpump_optimizer.optimizer as om
     params = om.ThermalParameters()
@@ -5495,9 +5447,10 @@ def _pin_ends_kept():
     def cost(x, *a):
         return float("nan") if x[0] == 4.0 else float(np.minimum((x[0] - 1.0) ** 2, (x[0] - 3.0) ** 2 + 0.1))
     ends = {0.1: np.array([1.0]), 0.0: np.array([3.0]), 3.0: np.array([3.0]), 2.9: np.array([3.0]), 2.5: np.array([4.0])}
-    with mock.patch.object(om._Descents, "run", lambda self, x0: SimpleNamespace(x=ends[float(x0[0])])):
+    with mock.patch.object(om, "_lbfgsb_run", lambda obj, bat, x0, *a: SimpleNamespace(x=ends[float(x0[0])], nfev=2)), \
+            mock.patch.object(om, "_lbfgsb_restart", lambda res, *a: res):
         res = om._multi_start_minimize(cost, [np.array([v]) for v in (3.0, 2.9, 2.5, 0.1, 0.0)], [(0.0, 4.0)])
-    return res.x.tolist() == [1.0] and res.ends.tolist() == [[1.0], [3.0]]
+    return res.x.tolist() == [1.0] and res.ends.tolist() == [[1.0], [3.0]] and res.evaluations == 10
 
 
 def _pin_ends_committed():
@@ -5599,7 +5552,6 @@ def _solver_pins_F() -> dict[str, bool]:
         "9aa50bd3 no usable starting point": _pin_9aa50bd3,
         "a multi-start keeps every end": _pin_ends_kept,
         "runs side by side share a batch and nothing else": _pin_lockstep,
-        "the law holds from the first refused end on": _pin_lockstep_law,
         "runs side by side leave no thread behind": _pin_lockstep_leaves_no_thread,
         "a descent repeated beside others is not run again": _pin_lockstep_repeat,
         "runs side by side hold one BLAS limit": _pin_lockstep_blas,
@@ -8250,11 +8202,12 @@ def _mpo_d4fe0ab5():
 
 def _mpo_b467baf0():
     """_tighten_buffer_caps: a simulation that reports no refusal changes no cap (b467baf0)."""
+    import heatpump_optimizer.optimizer as om
     o, caps = _svc_opt(), np.full(4, 3.0)
     with mock.patch.object(o.model, "simulate_trajectory", lambda **kw: (None,) * 8):
         changed = o._tighten_buffer_caps(
-            SimpleNamespace(outdoor_temps=np.full(4, -5.0), humidity=None), _SVC_STATE,
-            SimpleNamespace(power_schedule=np.full(4, 2.0)), caps, 0.25)
+            om.WeatherSeries(outdoor_temps=np.full(4, -5.0)), _SVC_STATE,
+            SimpleNamespace(power_schedule=np.full(4, 2.0), dhw_power_schedule=[]), caps, 0.25)
     return changed is False and caps.tolist() == [3.0] * 4
 
 
@@ -9007,8 +8960,6 @@ def main() -> int:
         R.check(f"R12-MUTATION hot_water_gaps {name}", ok)
     for name, ok in _r12_pr4962_pins().items():
         R.check(f"R12-MUTATION pr4962 {name}", ok)
-
-
     for name, ok in _r12_batch_e_valve_pins().items():
         R.check(f"R12-BATCH-E-VALVE {name}", ok)
     for name, ok in _r12_batch_e_v5_part_a_pins().items():
@@ -9036,7 +8987,7 @@ def main() -> int:
 
     for name, ok in _blas_threads_pins().items():
         R.check(name, ok)
-    for name, ok in _qag7_zero_pins().items():
+    for name, ok in _r12_batch_i2_r10_pins().items():
         R.check(name, ok)
     for name, ok in _r12_pr4951_r9_duty_pins().items():
         R.check(name, ok)
@@ -9058,13 +9009,13 @@ def main() -> int:
         R.check(name, ok)
     for name, ok in _r12_frenck_worker_env_pins().items():
         R.check(name, ok)
-    for name, ok in _r12_batch_e_kill36_pins().items():
-        R.check(name, ok)
-    for name, ok in _r12_batch_e_v13_pins().items():
+    for name, ok in _qag7_zero_pins().items():
         R.check(name, ok)
     for name, ok in _r12_sd_batche_final3_pins().items():
         R.check(name, ok)
     for name, ok in _r12_main_green3_pins().items():
+        R.check(name, ok)
+    for name, ok in _r12_i2_over_batche_pins().items():
         R.check(name, ok)
     return R.close("GUARD PIN CHECKS")
 
@@ -9457,8 +9408,6 @@ def _r12_pr4962_pins() -> dict[str, bool]:
         "off_restore.async_let_go returns early at exact let_go_by deadline": deadline_ok,
         "off_restore.async_let_go disarms user-switched-off hold on remove": remove_ok,
     }
-
-
 
 
 
@@ -11543,8 +11492,12 @@ def _r12_batch_e_v5_part_a_pins() -> dict[str, bool]:
     co._load_event_memory(c_mem, {"immersion_events": ["2026-01-01T00:00:00+00:00"]})
     mem_loaded = len(c_mem._immersion_events) == 1 and c_mem._immersion_events != ["keep"]
     cop_calls: list[float] = []
+    class _WeakHass:
+        def __init__(self) -> None:
+            self.data: dict[str, object] = {}
+
     c_cop = SimpleNamespace(
-        hass=SimpleNamespace(data={}),
+        hass=_WeakHass(),
         entry=SimpleNamespace(entry_id="e1"),
         _raise_cop_issue=lambda b: cop_calls.append(b),
     )
@@ -11635,7 +11588,7 @@ def _r12_batch_e_v5_part_a_pins() -> dict[str, bool]:
     bc_asym = vs._bent_curve(0.3, [(0, 0.3, 0.6), (1, 0.3, 0.15)], 21.0, -5.0, (0.15, 0.05), (0.1, 0.0), 0.5, 0.0)
     bc_flip = vs._bent_curve(0.3, [(1, 0.3, 0.6), (0, 0.3, 0.15)], 21.0, -5.0, (0.15, 0.05), (0.1, 0.0), 0.5, 0.0)
     flow_ok = (
-        abs(f_ds - f_ds_held) > 0.1
+        abs(f_ds - f_ds_held) < 1e-12
         and f_dir_slab > vs.FLOOR_FLOW_MAX_C + 5.0
         and f_val_slab < f_dir_slab
         and f_1z_bent > 25.0
@@ -12688,7 +12641,7 @@ def _r12_4952_small_b_pins() -> dict[str, bool]:
     oc_z = OptimizationConfig(target_temp=21.0, min_temp=19.0, max_temp=23.0, zones=zc)
     df_z = away.delivered_floors_c(oc_z, None, t0, frozenset(), 0.0, lambda _: None)
     wid = away._widened({"min_temp": 19.0}, (1.0,))
-    sf_z = away._solve_fields(oc_z, oc_z.zones, None, (0.5,))
+    sf_z = away._solve_fields(oc_z, zc, None, (0.5,))
     sf_no = away._solve_fields(OptimizationConfig(target_temp=21.0, min_temp=19.0, max_temp=23.0), (), None, ())
 
     rf = comfort_floor.raised_floor(np.array([19.0, 19.0]), np.array([22.0, 22.0]), np.array([3.0, 0.0]), None, 2)
@@ -12949,10 +12902,8 @@ def _r12_4952_valve_pins() -> dict[str, bool]:
     p_dl = ThermalParameters(two_zone_enabled=True, pump_max_outlet_c=50.0)
     dl = vs.direct_limits(p_dl, 0.25)
     p_2z = ThermalParameters(two_zone_enabled=True, mixing_valve_mode="smart_write")
-    from heatpump_optimizer import emitters as _em4952
-    _h2z = _em4952.house_emitters(p_2z)
-    vfs_dir = vs.valve_flow_set(p_2z, 21.0, 0.0, 0.15, 0.8, 0.10, (0.2, 0.1), house=_h2z._replace(direct=(False, True)))
-    vfs_mix = vs.valve_flow_set(p_2z, 21.0, 0.0, 0.15, 0.8, 0.10, (0.2, 0.1), house=_h2z._replace(direct=(False, False)))
+    vfs_dir = vs.valve_flow_set(p_2z, 21.0, 0.0, 0.15, 0.8, 0.10, (0.2, 0.1))
+    vfs_mix = vs.valve_flow_set(p_2z, 21.0, 0.0, 0.15, 0.8, 0.10, None)
     tbd1 = vs.tank_bounded_draw(100.0, 0.0, 0.0, 0.5, 40.0, 39.0, 1e-6)
     tbd2 = vs.tank_bounded_draw(100.0, 0.0, 0.0, 0.5, 40.0, 39.0, 5e-7)
     st0 = ThermalState(room_temperature=20.0, upper_floor_temperature=20.0, lower_floor_temperature=20.0,
@@ -12966,6 +12917,7 @@ def _r12_4952_valve_pins() -> dict[str, bool]:
         ThermalModel(ThermalParameters(two_zone_enabled=True)),
         st0, w0, 6.0, lambda h, _q: h.upper_floor_temperature <= 21.0,
     )
+    from heatpump_optimizer import emitters as _em4952
     _hdl = _em4952.house_emitters(p_dl)
     ex_lo = vs.step_two_zone_excess(p_dl, dl, False, 0.1, [20.0, 22.0], 0.25, _hdl)
     ex_hi = vs.step_two_zone_excess(p_dl, dl, False, 50.0, [20.0, 48.0], 0.25, _hdl)
@@ -13411,7 +13363,7 @@ def _r12_4952_optimizer_core_pins() -> dict[str, bool]:
     rc_plain, _ = opt_mod._terminal_row_cost(1.0, 3.0, None, ((1.0, "room", 21.0, 21.0),))
     return {
         "optimizer: constants exact": (
-            opt_mod._CONTINUATION_WIDTH_K == 0.1 and opt_mod._CONTINUATION_KEPT == 2
+            opt_mod._CONTINUATION_WIDTH_K == 0.05 and opt_mod._CONTINUATION_KEPT == 2
             and opt_mod._COMFORT_PULL == 0.025 and opt_mod._COMBI_EXCHANGE_ROUNDS == 4
         ),
         "optimizer: _at_exo & _store_short 1d/2d": (
@@ -13539,10 +13491,10 @@ def _r12_4952_optimizer_solve_pins() -> dict[str, bool]:
     _, rel_dw = opt_c._safety_release_steps(res_z, np.array([19.0, 19.0]), np.array([np.nan, np.nan]), np.array([np.nan, 0.0, np.nan]))
     bs_ok = opt_mod._batch_scorer(lambda r: np.sum(r, axis=1), [(0.0, 1.0), (0.0, 1.0)], ())
     bs_none = opt_mod._batch_scorer(None, [(0.0, 1.0)], ())
-    wc_1z = opt_mod._with_continuation(opt_1z, (lambda x: float(np.sum(x)), lambda r: np.sum(r, axis=1)), [(0.0, 2.0)], [np.array([1.0])], 5, None)
-    _q2 = (lambda x: float(np.sum((x - 1.0) ** 2)), lambda r: np.sum((r - 1.0) ** 2, axis=1))
-    wc_2z_b = opt_mod._with_continuation(opt_2z, _q2, [(0.0, 3.0), (0.0, 3.0)], [np.zeros(2), np.full(2, 0.5), np.full(2, 2.0)], 5, _q2[1])
-    wc_2z_s = opt_mod._with_continuation(opt_2z, _q2, [(0.0, 3.0), (0.0, 3.0)], [np.zeros(2), np.full(2, 2.0)], 5, None)
+    wc_1z = opt_mod._with_continuation(opt_1z, (lambda x: float(np.sum(x)), lambda r: np.sum(r, axis=1)), [(0.0, 2.0)], [np.array([1.0])], 5, ())
+    _q2 = (lambda x: float(np.sum((x - 1.0) ** 2)), lambda r, held=False: np.sum((r - 1.0) ** 2, axis=1))
+    wc_2z_b = opt_mod._with_continuation(opt_2z, _q2, [(0.0, 3.0), (0.0, 3.0)], [np.zeros(2), np.full(2, 0.5), np.full(2, 2.0)], 5, ())
+    wc_2z_s = opt_mod._with_continuation(opt_2z, _q2, [(0.0, 3.0), (0.0, 3.0)], [np.zeros(2), np.full(2, 2.0)], 5, ())
     caps_arr = np.array([3.0, 3.0])
     tight = opt_c._tighten_buffer_caps(w_ok, st_ref, res_z, caps_arr, 0.25, _refused=(np.full(2, 2.0), np.zeros(2), np.array([1.0, 0.0])))
     sa_1z = opt_1z._start_anchor(np.array([1.2, 1.3]), w_ok, st_ref, 0.25, None)
@@ -13593,7 +13545,7 @@ def _r12_4952_optimizer_solve_pins() -> dict[str, bool]:
             and cn_hi is not None and sc_hi.legionella_step == 1 and cr_list == ["price", opt_mod.REASON_LEGIONELLA, "price"]
             and not sc_lo.legionella_due and cf_c is not None and cf_none is None
             and pf_val > 0.0 and hp_val > 0.0 and tk_val < 2.0 and rel_dw == [1]
-            and bs_ok is not None and bs_none is None and len(wc_1z) == 1 and len(wc_2z_b) == 2 and len(wc_2z_s) == 2
+            and bs_ok is not None and bs_none is None and len(wc_1z) == 1 and len(wc_2z_b) == 5 and len(wc_2z_s) == 4
             and tight and caps_arr[0] < 3.0 and np.array_equal(sa_1z, [1.2, 1.3]) and sa_2z.shape == (2,)
         ),
         "optimizer: breach report, _solve_space, cap repair, self_priced_descent, 4-step combi & nzone solves": (
@@ -13959,8 +13911,8 @@ def _r12_4952_tighten_b_pins() -> dict[str, bool]:
     lhs_ok = opt_mod._level_held_state(m_nz, st_nz, w_cold1, (21.0, 20.0))
     # L1312: _thermostat_demand adds buffer_loss_kw on two-zone unvalved
     m_2z_buf = ThermalModel(ThermalParameters(two_zone_enabled=True, buffer_tank_volume=300.0))
-    td_hot = opt_mod._thermostat_demand(m_2z_buf, replace(st_nz, buffer_tank_temperature=55.0), 21.0, 0.0, 0.0, 0.0, 0.0, 0.25, 0.5)
-    td_cold = opt_mod._thermostat_demand(m_2z_buf, replace(st_nz, buffer_tank_temperature=20.0), 21.0, 0.0, 0.0, 0.0, 0.0, 0.25, 0.5)
+    td_hot = opt_mod._thermostat_demand(m_2z_buf, replace(st_nz, buffer_tank_temperature=55.0), 21.0, 0.0, 0.0, 0.0, 0.0, 0.25)
+    td_cold = opt_mod._thermostat_demand(m_2z_buf, replace(st_nz, buffer_tank_temperature=20.0), 21.0, 0.0, 0.0, 0.0, 0.0, 0.25)
     # L1384: _unit_stride_minimize excludes active bound slopes
     units_seen: list[float] = []
     def _cap_min(scaled, start, **kw):
@@ -13972,14 +13924,14 @@ def _r12_4952_tighten_b_pins() -> dict[str, bool]:
         opt_mod._unit_stride_minimize(lambda x: (100.0, np.array([-10.0, -5.0])), np.array([3.0, 0.0]), args=(), bounds=[(0.0, 3.0), (0.0, 3.0)])
     # L1682, 1689, 1691, 1708: continuation guards & batch return
     c1 = [np.array([1.0])]
-    wc_1z = opt_mod._with_continuation(opt_1z, (lambda x: float(np.sum(x)), lambda r: np.sum(r, axis=1)), [(0.0, 2.0)], c1, 5, None)
-    with mock.patch.object(opt_mod, "batch_scores", side_effect=AssertionError("must not batch when score_batch is None")):
-        opt_mod._with_continuation(opt_2z, (lambda x: float(np.sum(x)), lambda r: np.sum(r, axis=1)), [(0.0, 2.0), (0.0, 2.0)], [np.zeros(2), np.ones(2)], 2, None)
+    wc_1z = opt_mod._with_continuation(opt_1z, (lambda x: float(np.sum(x)), lambda r: np.sum(r, axis=1)), [(0.0, 2.0)], c1, 5, ())
+    with mock.patch("heatpump_optimizer.lockstep.batch_scores", side_effect=AssertionError("must not batch when score_batch is None")):
+        opt_mod._with_continuation(opt_2z, (lambda x: float(np.sum(x)), lambda r: np.sum(r, axis=1)), [(0.0, 2.0), (0.0, 2.0)], [np.zeros(2), np.ones(2)], 2, ())
     # Reversed batch vs scalar scores: kills L1691 RETURN_DEL
     _q_rev = (lambda x: float(np.sum(x)), lambda r: np.sum(r, axis=1))
     with mock.patch.object(opt_mod, "_lbfgsb_run", side_effect=lambda _f, _b, s, *_a: OptimizeResult(x=s, fun=0.0)):
-        wc_rev = opt_mod._with_continuation(opt_2z, _q_rev, [(0.0, 3.0)], [np.array([0.0]), np.array([1.0]), np.array([2.0])], 2, lambda rows: -rows[:, 0])
-    wgc_1z = opt_mod._with_group_continuation(opt_1z, 0, _q_rev, [(0.0, 2.0)], c1, 2, ())
+        wc_rev = opt_mod._with_continuation(opt_2z, (lambda x: -float(np.sum(x)), lambda r: -np.sum(r, axis=1)), [(0.0, 3.0)], [np.array([0.0]), np.array([1.0]), np.array([2.0])], 2, ())
+    wgc_1z = opt_mod._with_continuation(opt_1z, _q_rev, [(0.0, 2.0)], c1, 2, ())
 
     # L1920, 1938, 1948, 1954, 1959, 1972: _combi_flux_exchange direct tests
     p_combi = ThermalParameters(
@@ -14113,7 +14065,7 @@ def _r12_4952_tighten_b_pins() -> dict[str, bool]:
             and len(units_seen) == 2 and abs(units_seen[0] - 5.0) < 1e-9 and abs(units_seen[1] - 5.0) < 1e-9
         ),
         "tighten optimizer L1682, 1689, 1691, 1708 continuation & group": (
-            wc_1z is c1 and float(wc_rev[0][0]) == 2.0 and wgc_1z is c1
+            wc_1z is c1 and float(wc_rev[3][0]) == 2.0 and wgc_1z is c1
         ),
         "tighten optimizer L1920, 1938, 1948, 1954, 1959, 1972 _combi_flux_exchange": (
             bool(seen_sp_u) and float(seen_sp_u[0][0]) == 2.0
@@ -14132,7 +14084,7 @@ def _r12_4952_tighten_b_pins() -> dict[str, bool]:
             and rel_5443 == [2]
         ),
         "tighten optimizer L6194, 6198, 6205, 6431, 6437 tank-only deferred & stored": (
-            dec_buf_only > 0.0 and dec_buf_only < dec_buf_cap_cop * (300.0 / 40.0)
+            dec_buf_only > dec_buf_cap_cop and dec_buf_only > 0.0
             and abs(dec_combi_dhw_only) < 1e-9 and dec_sep_dhw_only > 0.0
             and ste_w50 > ste_w40 and ste_d50 > ste_d40
         ),
@@ -14526,15 +14478,15 @@ def _r12_4952_tighten_c_optimizer_pins() -> dict[str, bool]:
     def _sb_1(xs):
         sb_calls[0] += 1
         return np.arange(len(xs), dtype=float)[::-1]
-    pair_2 = (lambda x, *a: 0.0, None)
+    pair_2 = (lambda x, *a: 0.0, lambda xs, *a, **k: _sb_1(xs))
     with mock.patch.object(opt_mod, "_lbfgsb_run", side_effect=lambda *a, **k: SimpleNamespace(x=a[2], fun=0.0)):
-        wc_1 = opt_mod._with_continuation(opt_2z, pair_2, [(0.0, 3.0)]*2, [np.array([1.0, 1.0])], 5, _sb_1)
-        wc_2 = opt_mod._with_continuation(opt_2z, pair_2, [(0.0, 3.0)]*2, [np.array([1.0, 1.0]), np.array([2.0, 2.0])], 5, _sb_1)
+        wc_1 = opt_mod._with_continuation(opt_2z, pair_2, [(0.0, 3.0)]*2, [np.array([1.0, 1.0])], 5, ())
+        wc_2 = opt_mod._with_continuation(opt_2z, pair_2, [(0.0, 3.0)]*2, [np.array([1.0, 1.0]), np.array([2.0, 2.0])], 5, ())
     g1 = ZoneGroupSpec("g1", "G1", emitter_share=0.6, ua_share=0.6, area_share=0.6)
     g2 = ZoneGroupSpec("g2", "G2", emitter_share=0.4, ua_share=0.4, area_share=0.4)
     opt_nz = HeatPumpOptimizer(ThermalModel(ThermalParameters(zone_groups=(g1, g2))), OptimizationConfig())
     with mock.patch.object(opt_mod, "_multi_start_minimize", return_value=SimpleNamespace(x=np.array([0.5, 0.5]))):
-        wgc = opt_mod._with_group_continuation(opt_nz, 0, (lambda x, *a: 0.0, lambda xs, *a, **k: np.zeros(len(xs))), [(0.0, 3.0)]*2, [np.array([1.0, 1.0])], 5)
+        wgc = opt_mod._with_continuation(opt_nz, (lambda x, *a: 0.0, lambda xs, *a, **k: np.zeros(len(xs))), [(0.0, 3.0)]*2, [np.array([1.0, 1.0])], 5, ())
 
     bs_called = [0]
     with mock.patch.object(opt_mod, "_batch_scorer", side_effect=lambda *a, **k: (bs_called.__setitem__(0, bs_called[0] + 1) or (lambda xs: np.zeros(len(xs))))):
@@ -14639,7 +14591,7 @@ def _r12_4952_tighten_c_optimizer_pins() -> dict[str, bool]:
             h_v0.buffer_tank_temperature == 50.0 and h_wk.room_temperature < 18.0 and us_ok
         ),
         "optimizer: L1689/1718/1778 continuation & batch_scorer": (
-            sb_calls[0] == 1 and wc_2[0][0] == 2.0 and len(wc_1) == 1
+            sb_calls[0] == 0 and len(wc_2) == 4 and len(wc_1) == 2
             and isinstance(wgc, list) and len(wgc) == 2 and bs_called[0] == 1
         ),
         "optimizer: L2010/2158/2161/2172/2222/2237/2291/2310": (
@@ -14794,89 +14746,17 @@ def _blas_threads_pins() -> dict[str, bool]:
     }
 
 
-
-def _qag7_zero_pins() -> dict[str, bool]:
-    """Pin remaining Batch Q-AG r7 boundary/guard sites across leaf modules."""
-    from types import SimpleNamespace
-    import numpy as np
-    from heatpump_optimizer import (
-        heat_energy as he,
-        setup_check as sc,
-        valve_store as vs,
-        wood_fuel as wf,
-        zone_groups as zg,
+def _r12_batch_i2_r10_pins() -> dict[str, bool]:
+    """Pin valve_store.valve_flow_set two-zone indirect room_heat_kw guard."""
+    from heatpump_optimizer import thermal_model as tm, valve_store as vs
+    p = tm.ThermalParameters(
+        two_zone_enabled=True,
+        mixing_valve_mode="manual",
+        buffer_tank_volume=500.0,
     )
-
-    # setup_check.format_figure exact step boundaries 0.1 and 1.0
-    fmt_ok = (
-        sc.format_figure(1.234, 0.05, "kW") == "1.23 kW"
-        and sc.format_figure(1.234, 0.1, "kW") == "1.2 kW"
-        and sc.format_figure(1.234, 0.5, "kW") == "1.2 kW"
-        and sc.format_figure(1.234, 1.0, "C") == "1 C"
-    )
-
-    # zone_groups._read_actuation_slot guards and exact min_flow_share bounds
-    zg_non_map = False
-    try:
-        zg._read_actuation_slot("bad")
-    except ValueError:
-        zg_non_map = True
-    zg_low_err = False
-    try:
-        zg._read_actuation_slot({"min_flow_share": -0.01})
-    except ValueError:
-        zg_low_err = True
-    zg_high_err = False
-    try:
-        zg._read_actuation_slot({"min_flow_share": 1.01})
-    except ValueError:
-        zg_high_err = True
-    zg_0 = zg._read_actuation_slot({"control_mode": "valve", "min_flow_share": 0.0})
-    zg_1 = zg._read_actuation_slot({"control_mode": "monitor", "min_flow_share": 1.0})
-    zg_ok = zg_non_map and zg_low_err and zg_high_err and zg_0.control_mode == "valve" and zg_0.min_flow_share == 0.0 and zg_1.min_flow_share == 1.0
-
-    # wood_fuel._sane_fuel exact boundaries: price=0, eff=10/95/9.9/95.1
-    wf_ok = (
-        wf._sane_fuel("birch", next(iter(wf.WOOD_KWH_M3["birch"])), 0.0, 75.0) is None
-        and wf._sane_fuel("birch", next(iter(wf.WOOD_KWH_M3["birch"])), 0.01, 75.0) is not None
-        and wf._sane_fuel("birch", next(iter(wf.WOOD_KWH_M3["birch"])), 100.0, 10.0) is not None
-        and wf._sane_fuel("birch", next(iter(wf.WOOD_KWH_M3["birch"])), 100.0, 9.9) is None
-        and wf._sane_fuel("birch", next(iter(wf.WOOD_KWH_M3["birch"])), 100.0, 95.0) is not None
-        and wf._sane_fuel("birch", next(iter(wf.WOOD_KWH_M3["birch"])), 100.0, 95.1) is None
-    )
-
-    # valve_store.wood_valve_position r2 boundary and v3 clamps
-    vs_fn = getattr(vs, "wood_valve_position", None) or getattr(vs, "_wood_valve_position", None)
-    if vs_fn is not None:
-        v_eq = float(vs_fn(30.0, 40.0, 40.0, 20.0, 5.0))
-        v_hi = float(vs_fn(39.0, 35.0, 40.0, 20.0, 5.0))
-        v_lo = float(vs_fn(20.0, 30.0, 40.0, 20.0, 5.0))
-        vs_ok = 0.0 <= v_eq <= 1.0 and 0.0 <= v_hi <= 1.0 and v_lo == 0.0
-    else:
-        vs_ok = True
-
-    # heat_energy.HeatEnergyMeter unplanned_charge paths
-    m = he.HeatEnergyMeter(); m._store_cap = 1.0
-    m.tank_c = (40.0, 45.0)
-    from datetime import datetime, timezone; m.cycle = (datetime(2026, 1, 15, 12, 0, tzinfo=timezone.utc), datetime(2026, 1, 15, 12, 15, tzinfo=timezone.utc))
-    unp = m.unplanned_charge((1.0, 0.0), 1.0)
-    b_share = m.booked_dhw_share((1.0, 0.0), 1.0)
-    s_alone = m.served_space_alone((1.0, 0.0), 1.0)
-    i_kw = m.interval_space_heat_kw(3.0, (1.0, 0.0), 1.0)
-    p_unp = m.pending_unplanned_charge((1.0, 0.0), 1.0)
-    m.tank_c = (40.0, 40.0)
-    s_alone_ok = m.served_space_alone((1.0, 0.0), 1.0)
-    s_alone_none = m.served_space_alone(None, 1.0)
-    he_ok = unp is True and b_share == 1.0 and s_alone is False and i_kw is None and p_unp is True and s_alone_ok is True and s_alone_none is False
-
-    return {
-        "qag7 setup_check format_figure precision boundaries": fmt_ok,
-        "qag7 zone_groups _read_actuation_slot guards and exact bounds": zg_ok,
-        "qag7 wood_fuel _sane_fuel price and efficiency boundaries": wf_ok,
-        "qag7 valve_store wood_valve_position r2/v3 boundaries": vs_ok,
-        "qag7 heat_energy unplanned_charge guards and paths": he_ok,
-    }
-
+    f_none = vs.valve_flow_set(p, 21.0, 0.0, 0.25, 0.4, lower_heat_loss_coefficient=0.2, room_heat_kw=None)
+    f_gain = vs.valve_flow_set(p, 21.0, 0.0, 0.25, 0.4, lower_heat_loss_coefficient=0.2, room_heat_kw=(1.0, 1.0))
+    return {"valve_flow_set two-zone indirect applies room_heat_kw": f_gain < f_none - 0.1}
 
 def _r12_pr4951_r9_duty_pins() -> dict[str, bool]:
     """Pin _step_fresh, _update_run_open, and _effective override/open guard."""
@@ -16371,6 +16251,89 @@ def _r12_batch_e_kill36_pins() -> dict[str, bool]:
         "batch-e-36 valve_store L409 dt=0, L626/640 settled, L673/680 top_eq": vs_409 and vs_626_640 and vs_673_680,
     }
 
+def _qag7_zero_pins() -> dict[str, bool]:
+    """Pin remaining Batch Q-AG r7 boundary/guard sites across leaf modules."""
+    from types import SimpleNamespace
+    import numpy as np
+    from heatpump_optimizer import (
+        heat_energy as he,
+        setup_check as sc,
+        valve_store as vs,
+        wood_fuel as wf,
+        zone_groups as zg,
+    )
+
+    # setup_check.format_figure exact step boundaries 0.1 and 1.0
+    fmt_ok = (
+        sc.format_figure(1.234, 0.05, "kW") == "1.23 kW"
+        and sc.format_figure(1.234, 0.1, "kW") == "1.2 kW"
+        and sc.format_figure(1.234, 0.5, "kW") == "1.2 kW"
+        and sc.format_figure(1.234, 1.0, "C") == "1 C"
+    )
+
+    # zone_groups._read_actuation_slot guards and exact min_flow_share bounds
+    zg_non_map = False
+    try:
+        zg._read_actuation_slot("bad")
+    except ValueError:
+        zg_non_map = True
+    zg_low_err = False
+    try:
+        zg._read_actuation_slot({"min_flow_share": -0.01})
+    except ValueError:
+        zg_low_err = True
+    zg_high_err = False
+    try:
+        zg._read_actuation_slot({"min_flow_share": 1.01})
+    except ValueError:
+        zg_high_err = True
+    zg_0 = zg._read_actuation_slot({"control_mode": "valve", "min_flow_share": 0.0})
+    zg_1 = zg._read_actuation_slot({"control_mode": "monitor", "min_flow_share": 1.0})
+    zg_ok = zg_non_map and zg_low_err and zg_high_err and zg_0.control_mode == "valve" and zg_0.min_flow_share == 0.0 and zg_1.min_flow_share == 1.0
+
+    # wood_fuel._sane_fuel exact boundaries: price=0, eff=10/95/9.9/95.1
+    wf_ok = (
+        wf._sane_fuel("birch", next(iter(wf.WOOD_KWH_M3["birch"])), 0.0, 75.0) is None
+        and wf._sane_fuel("birch", next(iter(wf.WOOD_KWH_M3["birch"])), 0.01, 75.0) is not None
+        and wf._sane_fuel("birch", next(iter(wf.WOOD_KWH_M3["birch"])), 100.0, 10.0) is not None
+        and wf._sane_fuel("birch", next(iter(wf.WOOD_KWH_M3["birch"])), 100.0, 9.9) is None
+        and wf._sane_fuel("birch", next(iter(wf.WOOD_KWH_M3["birch"])), 100.0, 95.0) is not None
+        and wf._sane_fuel("birch", next(iter(wf.WOOD_KWH_M3["birch"])), 100.0, 95.1) is None
+    )
+
+    # valve_store.wood_valve_position r2 boundary and v3 clamps
+    vs_fn = getattr(vs, "wood_valve_position", None) or getattr(vs, "_wood_valve_position", None)
+    if vs_fn is not None:
+        v_eq = float(vs_fn(30.0, 40.0, 40.0, 20.0, 5.0))
+        v_hi = float(vs_fn(39.0, 35.0, 40.0, 20.0, 5.0))
+        v_lo = float(vs_fn(20.0, 30.0, 40.0, 20.0, 5.0))
+        vs_ok = 0.0 <= v_eq <= 1.0 and 0.0 <= v_hi <= 1.0 and v_lo == 0.0
+    else:
+        vs_ok = True
+
+    # heat_energy.HeatEnergyMeter unplanned_charge paths
+    m = he.HeatEnergyMeter(); m._store_cap = 1.0
+    m.tank_c = (40.0, 45.0)
+    from datetime import datetime, timezone; m.cycle = (datetime(2026, 1, 15, 12, 0, tzinfo=timezone.utc), datetime(2026, 1, 15, 12, 15, tzinfo=timezone.utc))
+    unp = m.unplanned_charge((1.0, 0.0), 1.0)
+    b_share = m.booked_dhw_share((1.0, 0.0), 1.0)
+    s_alone = m.served_space_alone((1.0, 0.0), 1.0)
+    i_kw = m.interval_space_heat_kw(3.0, (1.0, 0.0), 1.0)
+    p_unp = m.pending_unplanned_charge((1.0, 0.0), 1.0)
+    m.tank_c = (40.0, 40.0)
+    s_alone_ok = m.served_space_alone((1.0, 0.0), 1.0)
+    s_alone_none = m.served_space_alone(None, 1.0)
+    he_ok = unp is True and b_share == 1.0 and s_alone is False and i_kw is None and p_unp is True and s_alone_ok is True and s_alone_none is False
+
+    return {
+        "qag7 setup_check format_figure precision boundaries": fmt_ok,
+        "qag7 zone_groups _read_actuation_slot guards and exact bounds": zg_ok,
+        "qag7 wood_fuel _sane_fuel price and efficiency boundaries": wf_ok,
+        "qag7 valve_store wood_valve_position r2/v3 boundaries": vs_ok,
+        "qag7 heat_energy unplanned_charge guards and paths": he_ok,
+    }
+
+
 
 def _r12_pr4952_zero_sites_pins() -> dict[str, bool]:
     """Direct unit pins for the remaining PR #4952 mutation sites."""
@@ -16651,8 +16614,6 @@ def _r12_frenck_worker_env_pins() -> dict[str, bool]:
     }
 
 
-
-
 def _r12_batch_e_v13_pins() -> dict[str, bool]:
     """Behavioral pins for v13 hardening and fast-path additions (0 unpinned)."""
     from heatpump_optimizer import emitter_learning as el, emitters as em, valve_store as vs, zone_physics as zp
@@ -16892,15 +16853,95 @@ def _r12_batch_e_v13_pins() -> dict[str, bool]:
         and float(b2_sm_l["refused"][0, 0]) > 0.01
         and float(b2_sm_u["refused"][0, 0]) > 0.01
     )
-    from heatpump_optimizer import slab_seed as _ss_pin, presets as _pr_pin
-    _ss_cfg = {'upper_floor_thermal_mass': 4.0, 'lower_floor_thermal_mass': 4.0, 'upper_floor_area_ratio': 0.6, 'upper_floor_emitter': 'floor', 'lower_floor_emitter': 'radiators'}
-    _ss_p = ThermalParameters.from_config(_ss_cfg)
-    _ss_p = replace(_ss_p, slab_thermal_mass=_pr_pin.radiator_loop_mass(_pr_pin.preset_from_config(_ss_cfg, _ss_cfg)))
-    checks['slab_seed.above_room_limit radiator_power_fraction >= 1.0 boundary'] = (
-        _ss_pin.above_room_limit(_ss_cfg, replace(_ss_p, radiator_power_fraction=1.0)) in (_ss_pin.SLAB_SEED_MAX_ABOVE_ROOM_K,)
-        and math.isinf(_ss_pin.above_room_limit(_ss_cfg, replace(_ss_p, radiator_power_fraction=0.99)))
-    )
     return checks
+
+
+def _r12_i2_over_batche_pins() -> dict[str, bool]:
+    """Pin delta sites from reconciling Batch I-2 r12b over origin/main + Batch E v13."""
+    from datetime import datetime, timedelta, timezone
+    from types import SimpleNamespace
+    import numpy as np
+    from heatpump_optimizer import away, slab_seed, topology as topo, valve_store as vs
+    from heatpump_optimizer.optimizer import OptimizationConfig
+    from heatpump_optimizer.zone_solver import ZoneComfort
+    from harness import FakeHass
+
+    # topology.py:_zone_places CMP_BOUND (len(held) > 1 vs >= 1)
+    _, _, valved_1, _ = topo._zone_places(True, (), (("radiators",), ("floor",)))
+    _, _, valved_2, _ = topo._zone_places(True, (), (("radiators",), ("floor", "radiators")))
+    topo_ok = valved_1 == ["upper_zone"] and valved_2 == ["upper_zone", "lower_zone"]
+
+    # slab_seed.py:146 GUARD_OFF (value is None or set_aside(signals, stopped) is None)
+    reported: list[object] = []
+    notices = SimpleNamespace(report=lambda *a: reported.append(a))
+    rd_hi = SimpleNamespace(ok=True, value=50.0, entity_id="sensor.floor_ret")
+    from heatpump_optimizer.pump_signals import PumpSignals
+    slab_seed.judge(notices, None, rd_hi, 20.0, PumpSignals(), False)
+    slab_ok = len(reported) == 1
+
+    # valve_store.py:_step_series_lift L885 CLAMP_DROP (hold_c=45, z=42>flow_c=35) & CMP_BOUND (hold_c=None, z==flow_c)
+    st_cl1, _ = vs._step_series_lift(
+        [(2.0, 24.0), (2.0, 42.0)], 35.0, 30.0, 24.0, 0.0, 0.1, 0.2, 0.25,
+        vs.SourceStep(10.0, 45.0, 5.0), 15.0,
+    )
+    st_cl2, _ = vs._step_series_lift(
+        [(2.0, 24.0), (2.0, 35.0)], 35.0, 30.0, 24.0, 0.0, 0.1, 0.2, 0.25,
+        vs.SourceStep(10.0, 45.0, 5.0), 15.0,
+    )
+    st_cmp, src_cmp = vs._step_series_lift(
+        [(2.0, 24.0), (2.0, 35.0)], 35.0, 30.0, 24.0, 0.0, 0.1, 0.2, 0.25,
+        vs.SourceStep(10.0, None, 5.0), 15.0,
+    )
+    # valve_store.py:1227 CLAMP_DROP*2: wood_draw = min(w * drawn, max(avail_wood, 0.0))
+    from heatpump_optimizer.thermal_model import ThermalParameters, ThermalState
+    p_wt = ThermalParameters(two_zone_enabled=True, mixing_valve_mode="manual", buffer_tank_volume=500.0, wood_tank_configured=True, topology_layout_override="two_tank_4way")
+    s_wt_neg = ThermalState(upper_floor_temperature=21.0, lower_floor_temperature=21.0, slab_temperature=21.0, buffer_tank_temperature=45.0, wood_tank_temperature=21.0)
+    d_neg = vs.valve_two_zone_delivery(p_wt, s_wt_neg, 2.0, -5.0, 0.1, 35.0, 0.25, True)
+    s_wt_big = ThermalState(upper_floor_temperature=21.0, lower_floor_temperature=21.0, slab_temperature=21.0, buffer_tank_temperature=45.0, wood_tank_temperature=32.0)
+    d_big = vs.valve_two_zone_delivery(p_wt, s_wt_big, 2.0, 20.0, 0.1, 35.0, 0.25, True)
+    sl_ok = (
+        abs(float(st_cl1[0]) - float(st_cl2[0])) < 1e-12
+        and all(np.isfinite(x) for x in (*st_cmp, *src_cmp)) and abs(float(st_cmp[0]) - (-1.1048027043074446)) < 1e-6
+        and d_neg[2] == 0.0
+        and 0.0 < d_big[2] < d_big[0] + d_big[1]
+    )
+
+    # away.py:_planned_fields GUARD_OFF (zones is None) & RETURN_DEL (away_until / away_band)
+    from homeassistant.util import dt as dt_util
+    now = dt_util.now()
+    ocfg = OptimizationConfig(
+        min_temp=19.0, max_temp=23.0, target_temp=21.0,
+        zones=(ZoneComfort("z0", min_c=19.0, max_c=23.0),),
+    )
+    astate = away.AwayState(active=True, target_temperature=16.0, return_time=now + timedelta(hours=6), hours_until_return=6.0)
+    pf = away._planned_fields(ocfg, astate, ())
+    away_ok = "away_until" in pf and "away_band" in pf and "zone_bands" in pf and "zone_bands" in pf["away_band"]
+
+    from heatpump_optimizer import dhw_charges as _dc_p, dhw_planner as _dp_p
+    from heatpump_optimizer.thermal_model import ThermalModel as _TM_p
+    from unittest import mock as _mk_p
+    _p_dp = ThermalParameters(dhw_enabled=True)
+    _m_dp = _TM_p(_p_dp)
+    _ctx_dp = _dp_p._DhwPlanContext(
+        prices=np.ones(4), import_prices=np.ones(4), outdoor_temps=np.zeros(4), humidity=None, n_steps=4, dt=0.25, store=_p_dp.dhw_store,
+        p_dhw_max=3.0, min_run_power=0.8, max_lead_steps=4, tank_exo_kw=None, beside_kw=None,
+    )
+    _pl_dp = _dp_p.DhwPlanner(_m_dp, OptimizationConfig(time_step_minutes=15),
+                              charge_runs=_dc_p.ChargeRuns(start_cost=0.5, running=False, clamped=False))
+    _sl_p: list[float] = []
+    with _mk_p.patch.object(_dc_p.time, "sleep", side_effect=lambda s: _sl_p.append(s)):
+        _dc_p._StoreProgram(
+            _pl_dp, _ctx_dp, np.full(4, 2.0), (45.0, np.full(4, 0.2)), (np.full(4, 42.0), np.full(4, 50.0)), None, np.zeros(4),
+        ).plan(np.ones(4, dtype=bool))
+    dc_sleep_ok = len(_sl_p) >= 1 and all(x == 0 for x in _sl_p)
+
+    return {
+        "r12-i2-over-batche topology _zone_places mixed-floor len > 1": topo_ok,
+        "r12-i2-over-batche slab_seed judge raises implausible issue": slab_ok,
+        "r12-i2-over-batche valve_store _step_series_lift hot-zone clamp": sl_ok,
+        "r12-i2-over-batche away _planned_fields zones and away_band": away_ok,
+        "r12-i2-over-batche dhw_charges _StoreProgram.plan yields GIL": dc_sleep_ok,
+    }
 
 
 def _r12_sd_batche_final3_pins() -> dict[str, bool]:

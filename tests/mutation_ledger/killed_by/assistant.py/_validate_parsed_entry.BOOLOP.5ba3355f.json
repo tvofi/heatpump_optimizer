@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/assistant.py:_validate_parsed_entry BOOLOP 5ba3355f",
-  "killed_by": "tests/assistant.py",
-  "old": "    if current is not None and _same_value(current, val):",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if current is not None or _same_value(current, val):`) took tests/assistant.py from rc=0 failed=0 to rc=1 failed=1."
-}

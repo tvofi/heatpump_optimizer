@@ -81,10 +81,25 @@ PARAMS_OVER_10_LEFT = {
     "thermal_model.ThermalModel.simulate_step":
         "the public per-step entry, 12 production and 27 test call sites; "
         "its step conditions travel as scalars into the two models above",
+    "emitter_learning.make_sample":
+        "the cycle emitter-sample builder; every argument is an observed "
+        "channel reading unpacked from the coordinator cycle",
+    "optimizer._thermostat_demand_single":
+        "the per-step single-zone baseline demand kernel; scalars avoid "
+        "per-step allocation inside the optimizer rollout",
+    "thermal_model.ThermalModel.simulate_trajectory_with_dhw":
+        "the public coupled space+DHW rollout entry; carries optional "
+        "horizon series alongside the base trajectory signature",
     "topology.rank_sensor_gaps":
         "a keyword-only scenario probe for the diagnostics estimate, every "
         "parameter an independent knob with a published default; a record "
         "would move those defaults into a second home",
+    "valve_store.valve_two_zone_batch":
+        "the per-step vectorized two-zone throttled store kernel; unpacked "
+        "array arguments keep the hot batch solve allocation-free",
+    "zone_physics.step_legacy_two_zone":
+        "the per-step legacy two-zone scalar rollout helper; unpacked step "
+        "arguments avoid per-sub-step record allocation",
     "valve_store.single_valve_rates":
         "the single-zone mixing-valve step law; existing positional callers "
         "fix its ten leading arguments while room_heat_kw extends free heat",

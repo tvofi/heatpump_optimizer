@@ -577,7 +577,7 @@ SENSORS = {C.CONF_LOWER_FLOOR_TEMP_ENTITY: "sensor.down", C.CONF_BUFFER_TANK_TEM
 ANSWERS = {C.CONF_LOWER_FLOOR_TEMP_ENTITY: "two_zone", C.CONF_BUFFER_TANK_TEMP_ENTITY: "buffer_tank", C.CONF_DHW_TEMP_ENTITY: "dhw_tank"}
 
 
-def _fake_flow(data):
+def _sc_flow(data):
     flow = flow_mod.HeatPumpOptimizerConfigFlow()
     flow.hass = FakeHass()
     flow._data = dict(data)
@@ -594,7 +594,7 @@ def _values(form) -> dict:
 
 
 async def _questions(data):
-    flow = _fake_flow(data)
+    flow = _sc_flow(data)
     first = await flow.async_step_quick_setup()
     return flow, first, await flow.async_step_device_prefill({})
 
@@ -651,7 +651,7 @@ async def _device_first() -> None:
             mock.patch.object(flow_mod.prefill_offer, "qualifies", lambda resolution: True), \
             mock.patch.object(flow_mod.modbus_prefill, "snapshot", lambda get, roles: snap):
         for two in (True, False):
-            flow = _fake_flow({})
+            flow = _sc_flow({})
             await flow.async_step_quick_setup()
             offered = set()
             page = await flow.async_step_device_prefill({flow_mod._PREFILL_DEVICE: "dev"})
@@ -672,13 +672,13 @@ async def _device_first() -> None:
             R.check(f"two zones {two}: the same proposals as questions first", offered == old and bool(old), f"{offered} {old}")
             R.check(f"two zones {two}: a second page only where an answer made one fit", late == two)
             R.check(f"two zones {two}: the path ends at the menu", after["step_id"] == "finish_setup")
-        flow = _fake_flow({})
+        flow = _sc_flow({})
         await flow.async_step_quick_setup()
         await flow.async_step_device_prefill({flow_mod._PREFILL_DEVICE: "dev"})
         questions = await flow.async_step_device_prefill({})
         await flow.async_step_quick_setup({**_values(questions), "two_zone": False})
         R.check("a suggestion the user dropped is not offered again", flow._device_prefill is None)
-        flow = _fake_flow({})
+        flow = _sc_flow({})
         await flow.async_step_device_prefill({flow_mod._PREFILL_DEVICE: "dev"})
         R.check("off the quick path the device page still leads to the menu", (await flow.async_step_device_prefill({}))["step_id"] == "finish_setup")
     # The other direction (D17-s2-02): windows kept on the device page, then the questions.
@@ -1135,6 +1135,16 @@ async def _check_inputs_earned() -> None:
         heat_energy.meter_of(coord).earn_basis()
         _ev, lf1 = await sh.async_check_inputs(hass, entry)
     R.check("async_check_inputs flips heat_basis_earned with meter.earned", not lf0.heat_basis_earned and lf1.heat_basis_earned, str((lf0, lf1)))
+    # Boundary checks for setup_check._heating (> air, non-None fallback) and setup_history._tank_hours (at == since).
+    ev_h = sc.Evidence(entity={}, c={"pump_supply": np.array([25.0, 20.0]), "pump_return": np.array([25.0, 20.0]), "indoor": np.array([20.0, 20.0])}, cooling=None)
+    h_mask = sc._heating(ev_h, np.array([True, True]))
+    R.check("_heating classifies water strictly warmer than air when cooling is None", h_mask is not None and h_mask.tolist() == [True, False], str(h_mask))
+    t0 = datetime.fromisoformat("2026-01-15T12:00:00+00:00")
+    tp = ThermalParameters.from_config({C.CONF_DHW_ENABLED: True, C.CONF_DHW_SCHEDULE_ENABLED: False})
+    own = {role: f"switch.{role}" for role in sh._OWN}
+    ok_rows = {eid: [NS(state="on" if sh._OWN[role][2] == "off" else "off")] for role, eid in own.items()}
+    th = sh._tank_hours(tp, own, ok_rows, [t0], {"predictive_info": {}}, since=t0)
+    R.check("_tank_hours includes the exact since boundary instant", th is not None and th.tolist() == [True], str(th))
 
 
 def main() -> int:
