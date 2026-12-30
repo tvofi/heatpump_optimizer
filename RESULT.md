@@ -1,11 +1,11 @@
-INCOMPLETE
+COMPLETE
 
-Fix review: merge bcf4edc21f71b8455b3769f7038d8eddad33936c
+Fix review: blocked bcf4edc21f71b8455b3769f7038d8eddad33936c gate-red: tests/doc_claims.py, one docstring sentence over 40 words
 Fix review: blocked d1e272d0477df0809bd6b8be008d573ffe732f5b class-open: lock content no condition reads (hashes of unchanged pins, late files, option lines)
 
 # review-r13-ha-deps-2 (second round)
 
-**The decision.** PR 1 may be opened right after v12.0.0. PR 2 not yet: three findings block it, each a small repair. With `HA_TYPING_AUTOMERGE` never set, none of the three can reach main without a reviewer, because no approval is ever given. With it `on`, F1 can reach main with nobody looking, and F3 leaves an approval that does not belong to the head.
+**The decision.** Neither may be opened as it stands, and every repair is small. PR 1 needs one sentence split (P4), after which I have nothing against it. PR 2 needs F1, F2, F4 and F5 before it merges, and F3 before the switch goes on. With `HA_TYPING_AUTOMERGE` never set, none of F1 to F3 can reach main without a reviewer, because no approval is ever given. With it `on`, F1 can reach main with nobody looking, and F3 leaves an approval that does not belong to the head.
 
 Main is `dfbf802919`. The first review's findings are all cured at these heads, except that F1's and F4's repairs leave the remainders in F3 and F4 below. The harnesses are mine (`harness/`); the first review committed none, so its cases were rebuilt from its text.
 
@@ -39,6 +39,11 @@ Carry: r13-ha-deps
 Smallest repair: one case for each.
 Carry: r13-ha-deps
 
+**F5 (blocks, `gate` would be red). The closures check fails on the joined tree.** `tools/ci/ha_typing_bump.py:77`, `tests/closure.py:384,697`.
+The tool loads `tools/pr/dependabot_merge.py`. `tests/closure.py` calls everything in `tools/pr/` unread unless it is named as an exception, and this file is not. `closure.py check` over a fresh recording of every script: rc 1, "INERT READS UNDER-APPROXIMATED", `tests/entities.py`. The automatic repair job cannot fix this one, because its merge refuses a file that is both.
+Smallest repair, tried: name the file in `INERT_EXCEPT`, and add it to the closures of `tests/entities.py` and `tests/class_ratchet.py`. The check then gives rc 0.
+Carry: r13-ha-deps
+
 **N1 (note, repair before switching on). Both tokens hold more than the path needs.** `ha-typing-bump.yml:246,252`, `tools/pr/app_mint.sh`. See part 3.
 Carry: r13-ha-deps
 
@@ -48,7 +53,14 @@ Carry: r13-ha-deps
 **N3 (note). A merge that GitHub always refuses is silent.** 405 and 409 end with rc 0 and "pending" on every run. If a rule can never be met, nothing is red until the 72 h age check. The ruleset has `require_extra_approval_for_unattributed_changes: true`, which this path has never met. Smallest repair: `::warning::` when `gate` was green and the merge was refused.
 Carry: r13-ha-deps
 
-PR 1 has no finding. From its merge until PR 2's, Dependabot no longer moves the homeassistant pin and nothing else does; a seat must, or the nightly goes red 72 h after the next release.
+## Finding on PR 1
+
+**P4 (blocks, `gate` would be red). One sentence is too long for the comment ratchet.** `tests/typing_ruler.py`, docstring of `stable_pin_status`, "When ``grace_hours > 0`` and ``have < latest``, the age is that ...".
+`tests/doc_claims.py` on the joined tree: 1 of 494 checks fails, long units 8 to 9 in this file. Main alone passes that check, and main with PR 1 alone fails it. It came with the P2 repair; PR 2 contains it too.
+Smallest repair, tried: end the sentence after "unreadable)" and begin the next with "An age". The check then passes.
+Carry: r13-ha-deps
+
+Not a finding: from PR 1's merge until PR 2's, Dependabot no longer moves the homeassistant pin and nothing else does; a seat must, or the nightly goes red 72 h after the next release.
 
 ## 1. The first review's findings, before and after
 
@@ -107,13 +119,13 @@ Both join without a conflict (`git merge-tree` rc 0 for each; `tests/closures.js
 | `tests/structure.py` | rc 0 | rc 0 |
 | `policy_lint.mjs` | rc 0, 0 errors | rc 0 |
 | `rules_sync.mjs --check`, `dependabot_merge.py --self-test` | not run | rc 0, 0 failures |
-| closures, all scripts recorded anew, then `closure.py check` | @@CLOS@@ | not run alone |
+| closures: every script recorded anew (`derive_closures.sh --record-only`, rc 0), then `closure.py check` | **rc 1**, F5; `doc_claims.py` rc 1 while recorded, P4; every other script rc 0 | not run alone |
 
 Neither head touches `VERSION`, the notes, a claim file, a golden, a budget or `custom_components/`.
 
 ## 5. What a dry run must show before the switch goes on
 
-`dry_run: true` stops before any condition is read, and a run without a new release ends `up-to-date`. So: at the next stable release, F1 to F4 repaired, switch unset.
+`dry_run: true` stops before any condition is read, and a run without a new release ends `up-to-date`. So: at the next stable release, all findings repaired, switch unset.
 1. `dry_run: true` on `main`: `status=ready`, `mypy` rc 0, `publish` skipped.
 2. The lock in its artifact differs from main's in homeassistant's lines alone; any other changed hash is explained.
 3. `dry_run: false`: `ACTION=open-ready`, `status=ok cooldown_ok=True new_sdist=0`, then exactly one `REFUSED:` line, the switch.
