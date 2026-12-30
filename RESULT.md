@@ -77,7 +77,7 @@ self-test ref-pruner rc=0 (2 s, logs/068.log)
 self-test round-closeout rc=0 (2 s, logs/069.log)
 self-test record-row-generator rc=0 (1 s, logs/070.log)
 self-test review-packet rc=0 (7 s, logs/071.log)
-self-test review-carry: NOT RUN
+self-test review-carry rc=0 (7 s, logs/072.log)
 self-test roster-editor: NOT RUN
 self-test roster-library: NOT RUN
 self-test roster-sync-reconciler: NOT RUN
