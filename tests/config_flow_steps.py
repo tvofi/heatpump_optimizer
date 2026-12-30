@@ -10879,7 +10879,7 @@ async def options_valve_outlet_field():
 
     plain_text, wood_text = await with_catalogue(options_catalogue("en"), overview)
     check("opt_building", "happy", "the setup overview names the outlet under the label of the row the house shows",
-          "Temperature after the wood/heat-pump mixing valve (optional)" in plain_text
+          "Temperature after the mixing valve (optional)" in plain_text
           and "Valve outlet temperature" in wood_text,
           f"{[l for t in (plain_text, wood_text) for l in t.splitlines() if 'valve_outlet' in l or outlet in l]}")
 
