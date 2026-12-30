@@ -1,6 +1,6 @@
 {
   "worker": "cloud-2",
-  "updated_at": "2026-12-30T16:55:28Z",
+  "updated_at": "2026-12-30T17:02:03Z",
   "state": "busy",
   "max_slots": 3,
   "free_slots": 0,
@@ -9,7 +9,7 @@
     "r12-cloud-brc-speed-c",
     "r12-cloud-brc-l1-tankmem"
   ],
-  "load_avg": 5.44,
-  "mem_free_mb": 11617,
+  "load_avg": 6.58,
+  "mem_free_mb": 12628,
   "note": "busy on 3/3 jobs: r12-cloud-m2-joined-r2, r12-cloud-brc-speed-c, r12-cloud-brc-l1-tankmem"
 }
