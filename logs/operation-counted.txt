@@ -1,0 +1,9 @@
+$ python3 -I tools/audit/product_reads.py operation --ledger <out>/operation.tsv --repo . --jobs 1
+hold custom_components/heatpump_optimizer/pump_arbiter.py:534 _space_target | baseline	tests/guard_pins.py::#1913 GCHV hold	reached
+hold custom_components/heatpump_optimizer/pump_arbiter.py:534 _space_target | idle	tests/guard_pins.py::#1913 GCHV hold	reached
+write custom_components/heatpump_optimizer/pump_arbiter.py:1489 _write domain=? | baseline	tests/guard_pins.py::#1913 GCHV daytime	moved	target=no plan value
+write custom_components/heatpump_optimizer/pump_arbiter.py:1489 _write domain=? | idle	tests/guard_pins.py::#1913 GCHV writes	moved	target=no plan value
+write custom_components/heatpump_optimizer/pump_arbiter.py:1489 _write domain=? | idle	tests/guard_pins.py::#1913 GCHV hold	moved	target=no plan value
+write custom_components/heatpump_optimizer/pump_arbiter.py:1489 _write domain=? | idle	tests/guard_pins.py::#1913 GCHV write_ints	moved	target=no plan value
+RESULT read=operation universe=1022 examined=4 moved=4 reached=2
+rc=0 secs=92

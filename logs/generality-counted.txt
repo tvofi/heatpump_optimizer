@@ -1,0 +1,6 @@
+$ python3 -I tools/audit/product_reads.py generality --ledger dev/audit/rounds/round11/product-reads/generality.tsv --repo . --jobs 1
+level CONF_DHW_SETPOINT_ENTITY=present	simulation	tests/config_flow_steps.py::clearing the DHW set-point entity writes None	reached (configuration 17): the check does not move with the level switched
+level CONF_INDOOR_TEMP_ENTITY=present	simulation	tests/config_flow_steps.py::'flow' with two_zone_mode=off is refused even with zone keys present (D12-01)	reached (configuration 25): the check does not move with the level switched
+level space_setpoint_unit=flow	simulation	tests/config_flow_steps.py::clearing the space set-point entity writes None	reached (configuration 21): the check does not move with the level switched
+RESULT read=generality universe=28671 examined=3 levels=3 pairs=0 reached-only=3
+rc=0 secs=446

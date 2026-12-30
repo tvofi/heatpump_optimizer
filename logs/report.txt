@@ -1,0 +1,13 @@
+$ python3 -I tools/audit/seat/round_metrics.py report --dir <out>/sc --repo . --round 12
+== window 2026-12-21T15:14Z .. 2026-12-30T12:28Z (open)
+merges 175: production 66, machinery 92, record 17
+lead_time production p50 57.5 h p90 93.9 h (n=28 groups; 36 production merges name no roster group; 0 groups entered after their merge)
+lead_time machinery p50 54.5 h p90 71.6 h (n=36 groups; 52 machinery merges name no roster group; 2 groups entered after their merge)
+lead_time record unread (no record group with a roster entry merged in the window; 17 record merges name no roster group; 0 groups entered after their merge)
+product_green 18/27 = 67% (concluded main CI push runs; cancelled 184; gate checks 17 at the window's start, 17 at its end)
+restore median 4.5 h over 3 red spells closed in the window (longest 6.0 h; open red spell since 2026-12-29T02:39Z)
+tokens unread (seat classes with no ledger row: orchestrator, local, cloud; production merges 66)
+closure_slip unread (round 12: no register: dev/audit/rounds/round12/JUDGE.json is not on main)
+unexamined unread (no finder baseline recorded under dev/audit/rounds/round12/ on origin/main)
+coverage unread (round 12: 0 finder reports, 19 dimensions in dev/audit/config/rotation.json on origin/main)
+rc=0 secs=1

@@ -1,0 +1,3 @@
+$ python3 -I tools/audit/seat/token_ledger.py collect --cloud-repo . --out <out>/sc/tokens.tsv
+token_ledger: 0 rows from 0 transcripts into <out>/sc/tokens.tsv, cloud-telemetry=absent
+rc=0 secs=0

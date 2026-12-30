@@ -1,0 +1,8 @@
+$ python3 -I tools/audit/seat/review_strength.py --repo . --tree a5b4956115a9a399e00bf0a157b2f22779569653 --window r12=2026-12-21T15:14:23Z..2026-12-30T10:49:29Z --roster 5d6f3f166dc595d965135e2346a3ff4baf4799f5:dev/programme/rosters/wave-r12-groups.json
+verdicts on the bus: 2972; outside the grammar: 0
+taught real: architecture-unsound, class-open, harness, metric-gamed, mutation-vacuous, product-tradeoff-regression
+taught bookkeeping: absorb-verify, body, carry, carry-missing, ci-cancelled, ci-pending, ci-red, ci-wait, claims, class-ratchet-red, code-defect, conflict, contract, head-moved, introduced-red, null-control, other, preflight-mismatch, red-unanswered, root-cause-detectable, root-cause-unanswered, root-cause-unrecorded, seat-refused, ungated, version
+untaught real: defect, figures-false, mutant-survives, mutation, mutation-survivor, mutation-untriaged, policy-regression, test-vacuous, vacuous-check, vacuous-test
+## all
+  all                      r12    PRs 139 verdicts 195 real 13 (0.09/PR) book 10 (0.07/PR) incidence 11/139 (0.08) first-pass 121/139
+rc=0 secs=30
