@@ -1,4 +1,4 @@
-Fix review: merge 5f85c2f1743fcf3e5db7ce83e10010721040c5d1
+Late review at 5f85c2f1743fcf3e5db7ce83e10010721040c5d1: #4971 sound; #4973 sound; #4977 repair later; main itself, F1: repair before the tag
 
 Late review of three merges as they stand on main 5f85c2f174. No fault in their production code needs a repair before v12.0.0. One fault of main itself (F1) does: it keeps #4971's tests from running.
 
