@@ -1,0 +1,15 @@
+both     one zone             min 0.07 s median 0.07 objective 60.100492
+both     two zone             min 1.58 s median 1.76 objective 77.361719
+both     one zone, hot water  min 0.16 s median 0.16 objective 69.471534
+cop      one zone             min 0.07 s median 0.07 objective 60.100492
+cop      two zone             min 1.50 s median 1.57 objective 77.361719
+cop      one zone, hot water  min 0.15 s median 0.16 objective 69.471534
+horizon  one zone             min 0.07 s median 0.07 objective 60.100492
+horizon  two zone             min 1.40 s median 1.58 objective 77.361719
+horizon  one zone, hot water  min 0.15 s median 0.16 objective 69.471534
+none     one zone             min 0.06 s median 0.07 objective 60.100492
+none     two zone             min 1.26 s median 1.45 objective 77.361719
+none     one zone, hot water  min 0.14 s median 0.14 objective 69.471534
+parent   one zone             min 0.09 s median 0.09 objective 60.100492
+parent   two zone             min 1.87 s median 2.14 objective 77.361719
+parent   one zone, hot water  min 0.18 s median 0.18 objective 69.471534

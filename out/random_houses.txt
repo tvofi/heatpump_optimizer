@@ -1,5 +1,21 @@
-bits: solves 121, plan or value differs 0, simulated steps differ 0, errors 0, statuses {'optimal': 121}
-walks: houses 0, differ 0, of them already before the in-place edits (first 14 walks) 0, errors 0
+bits: solves 146, plan or value differs 0, simulated steps differ 0, errors 0, statuses {'optimal': 146}
+walks: houses 240, differ 106, of them already before the in-place edits (first 14 walks) 0, errors 0
+walks_speed.00 #stale vs fresh model {'gains profile edited in place': 13, 'defrost learner edited in place': 7} {'gains profile edited in place': (83, 'groups, wood', 0.41579490686760323), 'defrost learner edited in place': (83, 'groups, wood', 0.41579490686759435)}
+walks_speed.00 #lone steps vs batch [12, np.float64(0.5720075080078662)] row alone vs batch [479, 0.0] errors {}
+walks_speed.01 #stale vs fresh model {'gains profile edited in place': 12, 'defrost learner edited in place': 4} {'gains profile edited in place': (110, 'two both, none', 0.23540818414661047), 'defrost learner edited in place': (110, 'two both, none', 0.8963447857651703)}
+walks_speed.01 #lone steps vs batch [16, np.float64(0.6592058682493445)] row alone vs batch [481, 0.0] errors {}
+walks_speed.02 #stale vs fresh model {'gains profile edited in place': 9, 'defrost learner edited in place': 5} {'gains profile edited in place': (140, 'one None, joined', 0.11032252831720513), 'defrost learner edited in place': (140, 'one None, joined', 0.11032252831720868)}
+walks_speed.02 #lone steps vs batch [22, np.float64(1.6376518007689604)] row alone vs batch [487, 0.0] errors {}
+walks_speed.03 #stale vs fresh model {'gains profile edited in place': 10, 'defrost learner edited in place': 6} {'gains profile edited in place': (171, 'groups, joined', 0.3900482073660214), 'defrost learner edited in place': (176, 'one floor ev, joined', 0.4293782930883161)}
+walks_speed.03 #lone steps vs batch [20, np.float64(0.405247187228543)] row alone vs batch [486, 0.0] errors {}
+walks_speed.04 #stale vs fresh model {'defrost learner edited in place': 5, 'gains profile edited in place': 8} {'defrost learner edited in place': (200, 'one both, none', 0.10915940347953068), 'gains profile edited in place': (203, 'groups, manual', 0.08574274536258741)}
+walks_speed.04 #lone steps vs batch [19, np.float64(1.5112957000927878)] row alone vs batch [481, 0.0] errors {}
+walks_speed.06 #stale vs fresh model {'gains profile edited in place': 12, 'defrost learner edited in place': 4} {'gains profile edited in place': (261, 'groups, manual', 0.8988143707044554), 'defrost learner edited in place': (261, 'groups, manual', 0.8988143707044571)}
+walks_speed.06 #lone steps vs batch [20, np.float64(0.4600141465855465)] row alone vs batch [487, 0.0] errors {}
+walks_speed.07 #stale vs fresh model {'defrost learner edited in place': 12, 'gains profile edited in place': 15} {'defrost learner edited in place': (290, 'one radiators, none', 0.5013356421952615), 'gains profile edited in place': (291, 'groups, manual', 0.437901612774354)}
+walks_speed.07 #lone steps vs batch [15, np.float64(0.3380228730478976)] row alone vs batch [489, 0.0] errors {}
+walks_speed.08 #stale vs fresh model {'gains profile edited in place': 5, 'defrost learner edited in place': 4} {'gains profile edited in place': (248, 'groups, manual', 0.4997001152602465), 'defrost learner edited in place': (248, 'groups, manual', 0.49970011526024294)}
+walks_speed.08 #lone steps vs batch [8, np.float64(0.4251708157308727)] row alone vs batch [246, 0.0] errors {}
 hot: houses 200; missed nothing before 25, plan moved 2; missed before 175, less after 117, more after 1, nothing after 67
   miss    missed before:        3708.88 ->        2759.33
   breach  missed before:    14956631.40 ->    11394889.73

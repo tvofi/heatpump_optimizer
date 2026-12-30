@@ -1,4 +1,4 @@
-"""table.py: out/parts -> out/hot.txt (part 2) and equal bits (part 1)."""
+"""table.py: out/parts -> out/random_houses.txt (part 2) and equal bits (part 1)."""
 import json,glob,os,re,collections
 O=os.path.join(os.path.dirname(os.path.abspath(__file__)),"../out"); P=O+"/parts/"
 def rows(n,t):
@@ -27,4 +27,4 @@ for i in k:
         w=lambda n,f=1,p=2: f"{x[n]*f:.{p}f}>{y[n]*f:.{p}f}"
         flag="".join(c for c,t in(("M",y["miss"]>x["miss"]+1e-3),("B",y["breach"]>x["breach"]+1e-6),("T",y["obj"]+y["breach"]>x["obj"]+x["breach"]+1e-6),("C",y["cold"]>x["cold"]+.05),("S",y["steps"]>1.5*x["steps"]),("P",y["obj"]>x["obj"]*1.02)) if t)
         out.append(f"{i[0]:3d} {flag or '-':4s} {x['house']} | {w('miss')} {w('breach',1,0)} {w('obj')} {w('cost')} {w('cold')} {w('dhw_end',1,1)} {w('kwh',1,1)} {w('steps',.001,0)} {w('runs',1,0)} {w('least')}")
-open(O+"/hot.txt","w").write("\n".join(out)+"\n"); print("\n".join(out))
+open(O+"/random_houses.txt","w").write("\n".join(out)+"\n"); print("\n".join(out))

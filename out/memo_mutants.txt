@@ -1,0 +1,16 @@
+null physics_metamorphic rc 0 0 red |  | ALL 38 PHYSICS METAMORPHIC ORACLES PASSED
+no_room_heat physics_metamorphic rc 0 0 red |  | ALL 38 PHYSICS METAMORPHIC ORACLES PASSED
+no_outdoor physics_metamorphic rc 0 0 red |  | ALL 38 PHYSICS METAMORPHIC ORACLES PASSED
+no_wind physics_metamorphic rc 0 0 red |  | ALL 38 PHYSICS METAMORPHIC ORACLES PASSED
+no_room_heat features_surface rc 1 3 red |   FAIL every trajectory path warms the floor its room-heat column names: upper-only heat warms the upper floor more, lower-only the lower  [{'scalar': | 2 of 1474 FEATURE CHECKS (surface) FAILED
+no_outdoor features_surface rc 1 2 red |   FAIL without a valve one step serves any house, however stiff; behind one a light room's own circuit counts | 1 of 1474 FEATURE CHECKS (surface) FAILED
+null features_surface rc 1 2 red |   FAIL without a valve one step serves any house, however stiff; behind one a light room's own circuit counts | 1 of 1474 FEATURE CHECKS (surface) FAILED
+no_wind features_surface rc 1 2 red |   FAIL without a valve one step serves any house, however stiff; behind one a light room's own circuit counts | 1 of 1474 FEATURE CHECKS (surface) FAILED
+cop_no_humidity physics_metamorphic rc 0 0 red |  | ALL 38 PHYSICS METAMORPHIC ORACLES PASSED
+cop_no_params physics_metamorphic rc 0 0 red |  | ALL 38 PHYSICS METAMORPHIC ORACLES PASSED
+no_hours physics_metamorphic rc 0 0 red |  | ALL 38 PHYSICS METAMORPHIC ORACLES PASSED
+no_free physics_metamorphic rc 0 0 red |  | ALL 38 PHYSICS METAMORPHIC ORACLES PASSED
+cop_no_humidity features_surface rc 1 2 red |   FAIL without a valve one step serves any house, however stiff; behind one a light room's own circuit counts | 1 of 1474 FEATURE CHECKS (surface) FAILED
+no_hours features_surface rc 1 2 red |   FAIL without a valve one step serves any house, however stiff; behind one a light room's own circuit counts | 1 of 1474 FEATURE CHECKS (surface) FAILED
+no_free features_surface rc 1 3 red |   FAIL a wood fire under the tank's ceiling warms it by all the heat it does not give away  [[[31.         31.20258217]]] | 2 of 1474 FEATURE CHECKS (surface) FAILED
+cop_no_params features_surface rc 1 2 red |   FAIL without a valve one step serves any house, however stiff; behind one a light room's own circuit counts | 1 of 1474 FEATURE CHECKS (surface) FAILED

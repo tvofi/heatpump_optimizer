@@ -1,0 +1,10 @@
+
+=== Feature modules: the plan seam ===
+  ok   the work is bounded in counts, no clock: 250 L filled to its limit over two price dips is solved once, in 1 hot-water build and under 16 000 tank steps; null: with every walk to the horizon's end it takes more steps
+  FAIL and that house's hot water stays served  [(2653.354989495199, 27.44496828747866)]
+  ok   reuse and the tank walk that ends at the first shortfall change the work alone: the same purchases for each greedy pass, the same plan and value to the last bit
+  ok   a combi store misses no more than a separate tank of the same size (within 1/eff) and keeps tap >= dhw_min at the need
+  ok   a combi store is not heated on to the day's end: no late heat, the lower objective and tap >= dhw_min in four cells, whichever way the processor orders equal prices
+  ok   nor is a 1000 L store, for which no round lowers a ceiling: 43.4 at 29.8 SEK
+  FAIL a day whose every price is 0, or below it, is solved as any other: a plan, no hot water missed  [{(0.0, 0.0): ('optimal', 1235.8612537537183), (-0.3, -0.3): ('optimal', 1606.6196298798338), (-0.2, 0.0): ('optimal', 1865.6675301773532)}]
+  ok   a due cycle on a two-tank combi store asks for no post-peak hold steps, same as a separate tank, while placing the cycle

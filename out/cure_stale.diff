@@ -1,0 +1,34 @@
+diff --git a/custom_components/heatpump_optimizer/thermal_model.py b/custom_components/heatpump_optimizer/thermal_model.py
+index 2b3b1b2564f..7d2bf23ef92 100644
+--- a/custom_components/heatpump_optimizer/thermal_model.py
++++ b/custom_components/heatpump_optimizer/thermal_model.py
+@@ -33,6 +33,7 @@ parameters are not provided.
+ """
+ from __future__ import annotations
+ 
++import copy
+ import logging
+ from functools import lru_cache
+ import math
+@@ -2139,7 +2140,7 @@ def _nzone_pump_heat(model: ThermalModel, power: np.ndarray, level: Any, weather
+         else:
+             cops = np.array([float(model._batch_cop(outdoor[i], humidity[i], kw, False)) for i, kw in enumerate(by_step)])
+             if can_cache:
+-                setattr(model, "_direct_cop_cache", (replace(p), cop_key, cops))
++                setattr(model, "_direct_cop_cache", (copy.deepcopy(p), cop_key, cops))
+         known = delivered_heat_kw(p, cops[:, None], by_step, factor=factors)
+         direct_heat: PumpHeat = lambda i, tank, rows: cast(np.ndarray, known[i][rows])  # noqa: E731
+         setattr(direct_heat, "known", known)
+diff --git a/custom_components/heatpump_optimizer/zone_physics.py b/custom_components/heatpump_optimizer/zone_physics.py
+index 09910e7af83..9536cb1d598 100644
+--- a/custom_components/heatpump_optimizer/zone_physics.py
++++ b/custom_components/heatpump_optimizer/zone_physics.py
+@@ -727,7 +727,7 @@ class _PreparedPlant:
+ 
+     def __init__(self, model: ThermalModel, emitter_factor: float) -> None:
+         p = model.params
+-        self.params, self.emitter_factor = copy.copy(p), emitter_factor  # its own copy, so that an edit of the model's is seen
++        self.params, self.emitter_factor = copy.deepcopy(p), emitter_factor  # its own copy, so that an edit of the model's is seen
+         zones = zone_arrays(p.zones)
+         self.zones, self.circuits = zones, zone_circuits(p, emitter_factor)
+         self.places = zones.heated if self.circuits.places is None else self.circuits.places
