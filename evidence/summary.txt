@@ -1,0 +1,2 @@
+Independent Neon XHigh review by 2fef287d: Fix review: merge 11e7e20668127c0a5a86ef028c3f083fa6cced11.
+Clean merge over #5025 (8d240c4ff5), zero diff on protected files, #5025 batchmath/solve_gate/solve_pipeline/card.js/guard_pins/closures.json preserved 100%, zone_solver.py:381-396 mathematically exact, features_freeze --check HOLDS 0 refusals, env_drift --claims-only ok, typing_ruler PASS, closure canonical/no-copies PASS, policy_lint --budgets PASS.
