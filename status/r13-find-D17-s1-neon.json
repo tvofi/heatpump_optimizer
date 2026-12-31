@@ -1,7 +1,10 @@
 {
-  "job_id": "r13-find-D17-s1-neon",
+  "id": "r13-find-D17-s1-neon",
   "state": "done",
-  "worker": "cloud-6",
-  "updated_at": "2026-12-31T20:09:43Z",
-  "note": "987facb5253ea6ccad31d63c3d0ab7742683da61 final: D17-s1-twin; 1 high finding (D17-s1-71 N-order-coupling booster double-count), M1/M2=472/472 M3=394/472, 1 lead"
+  "worker": "cloud-5",
+  "updated_at": "2026-12-31T20:17:27Z",
+  "note": "70321312b3c8be831bed568f8d0d4ec26b1062bb 1 finding (D17-s1-71); D17.M1/M2 472/472, M3 410/472 examined",
+  "pushed_refs": [
+    "refs/heads/probe/r13-find-D17-s1-neon"
+  ]
 }
