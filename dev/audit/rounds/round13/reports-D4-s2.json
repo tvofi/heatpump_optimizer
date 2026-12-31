@@ -1,0 +1,571 @@
+{
+  "box": "D4-s2",
+  "missing": [],
+  "reports": {
+    "D4-s2": {
+      "dimension": "D4",
+      "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+      "report_path": "dev/audit/rounds/round13/D4/s2/REPORT.md",
+      "exposure": "No earlier finding was read beyond the known-open list in the task. Code comments cite old finding ids (context only). docs/ and GitHub not read.",
+      "coverage": [
+        {
+          "step": "D4.M2",
+          "enumerator": "python3 tools/audit/check_scopes.py --repo <git-repo> --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894 --seat D4-s2",
+          "universe": 33,
+          "examined": 33,
+          "not_reached": [],
+          "redispatched": [
+            {
+              "item": "C1",
+              "state": "examined"
+            },
+            {
+              "item": "C2",
+              "state": "examined"
+            },
+            {
+              "item": "C3",
+              "state": "examined"
+            }
+          ],
+          "evidence": "33 cells. Pages: texts.py, wrong_kind.py, inert.py, setup_path.py (55 pages, 458 fields, 125 numeric, 4 setup paths). Blueprints: quiet_drop.py, manual_note.py, ev_cycle.py, peak_defaults.py; charge/wood/notification inputs all have name and description (I3). Other modules, services, icons, repairs, zone editor: cells.py, splice.py; frontend.py: serves the card file, holds no translated text. C1 the card: places.py checks the pages it sends users to. C2: numeric and rendering checks redone on the stub, limit in unfinished. C3: the whole step was run afresh. The brief names no command for M2 and the dimension enumerator lists card states (M1/M3), so the seat enumerator is the universe. Known open D4-s2-02, -03, -04, -06: none reproduces (cells.py)."
+        }
+      ],
+      "unfinished": [
+        {
+          "step": "D4.M2",
+          "what": "Rendering of the dialogs in a real Home Assistant frontend: There is no Home Assistant frontend on the box and no recorded render was handed over: section layout, focus and how the frontend shows a refused form are inferred from schema and strings through tests/hastub, and selector refusals rest on the stub (which mirrors vol.Coerce plus range). Home Assistant's template helpers and numeric_state/state triggers are stood in for in bp.py and the blueprint harnesses."
+        }
+      ],
+      "findings": [
+        {
+          "id": "D4-s2-01",
+          "scope": "D4-s2",
+          "step": "D4.M2",
+          "title": "Notifications blueprint: with shipped defaults the monthly receipt is never delivered (0 of 12)",
+          "severity": "high",
+          "claim": "With the defaults of notifications.yaml (receipt on, quiet hours 22:00-07:00) none of 12 month-end receipt events leads to a message, because the event fires at the first settlement after local midnight and the blueprint drops it in quiet hours.",
+          "mechanism": "ledger.roll_receipts freezes the closed month at the first settlement of the new month; Notifier.handle fires the event once per month key and never again; the blueprint branch carries \"not quiet\" with no wait or retry. The same drop loses a stale-input or stale-plan alarm that begins in quiet hours and lasts all day: 9 of 24 start hours. The help text says only that \"only the comfort alert is sent\" in quiet hours, not that the others are lost.",
+          "evidence": {
+            "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D4/s2/quiet_drop.py",
+            "harness_path": "dev/audit/rounds/round13/D4/s2/quiet_drop.py",
+            "value": "0/12",
+            "unit": "receipts delivered",
+            "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+            "machine": "cloud box B6, 4 cores, 15 GB, Linux 6.18",
+            "cpu_or_wall": "count",
+            "contention_note": "seat alone on the box; counts only, no timing",
+            "tolerance": "exact",
+            "load1": 0.3,
+            "thread_factor": 1.0
+          },
+          "instrumented_symbol": "ledger:roll_receipts; notifier:Notifier.handle",
+          "perturbation": {
+            "change": "default quiet_end set to 00:00",
+            "expected_direction": "up",
+            "observed_value": "12/12"
+          },
+          "metric_definition": "Of 12 month closes run through the real rollover, notifier and blueprint YAML at a 30 min cycle, how many send a message",
+          "phenomenon_property": "An event that fires once is delivered or deferred, never silently discarded by a default the user did not choose for it",
+          "seam_rule": "grep -n 'not quiet' blueprints/automation/notifications.yaml",
+          "proposed_fix_scope": "Hold a message that quiet hours stop until quiet_end (for example wait_for_trigger at quiet_end, re-reading the toggle), for the four branches that check quiet; the comfort branch is untouched.",
+          "files": [
+            "blueprints/automation/notifications.yaml",
+            "custom_components/heatpump_optimizer/notifier.py"
+          ],
+          "stop_rule_class": "bug",
+          "class_guess": "N-dropped-refresh",
+          "null_control": {
+            "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D4/s2/quiet_drop.py",
+            "value": "12/12",
+            "note": "quiet hours off (start equals end): every receipt is sent"
+          },
+          "leave_one_out": {
+            "cells": 5,
+            "min": 0,
+            "max": 0,
+            "drop_most_favourable": 0
+          },
+          "reproduction_steps": [
+            "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D4/s2/quiet_drop.py",
+            "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D4/s2/quiet_drop.py --perturb"
+          ]
+        },
+        {
+          "id": "D4-s2-02",
+          "scope": "D4-s2",
+          "step": "D4.M2",
+          "title": "Options pages save six features as on while the neighbouring default keeps them inert, without a word",
+          "severity": "medium",
+          "claim": "Six settings (silent windows at power 1.0, fuse guard at 0 A, solar panels at 0 kWp, fee rules under fee mode None, peak hours and weekends off-peak at factor 1.0) save without error and have zero effect while the companion field keeps its shipped default.",
+          "mechanism": "Each page judges its fields singly. Production returns None or zero for the pair (silent_mode.compose at fraction >= 1, solve_record.fuse_caps with no fuse, pv.forecast_production_kw at 0 kWp, GridFeeSchedule at mode none, tariff.window_factors at factor 1.0). The product already refuses the same shape elsewhere (4 of 4 controls), including the identical silent-window pair on the pre-fill page (silent_mode_fraction_uncapped). Some companions disclose it in their own help (\"1.0 caps nothing\"); the solar page does not mention 0 at all.",
+          "evidence": {
+            "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D4/s2/inert.py",
+            "harness_path": "dev/audit/rounds/round13/D4/s2/inert.py",
+            "value": "6/6",
+            "unit": "pairs saved inert",
+            "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+            "machine": "cloud box B6, 4 cores, 15 GB, Linux 6.18",
+            "cpu_or_wall": "count",
+            "contention_note": "seat alone on the box; counts only, no timing",
+            "tolerance": "exact",
+            "load1": 0.3,
+            "thread_factor": 1.0
+          },
+          "instrumented_symbol": "config_flow:HeatPumpOptimizerOptionsFlow._page",
+          "perturbation": {
+            "change": "grid_connection page judged with config_flow._silent_schedule_errors, the pre-fill page's own rule",
+            "expected_direction": "down",
+            "observed_value": "5/6"
+          },
+          "metric_definition": "Pairs (setting, companion at its shipped default) saved with no error whose production effect equals the setting being absent",
+          "phenomenon_property": "A setting a page accepts has an effect, or the page says at the save that it has none and which field to change",
+          "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D4/s2/inert.py",
+          "proposed_fix_scope": "Judge the pair in the page check (or show a note on the page) for the six pairs, one shared table; resembles the silent-window rule already on the pre-fill page.",
+          "files": [
+            "custom_components/heatpump_optimizer/config_flow.py"
+          ],
+          "stop_rule_class": "bug",
+          "class_guess": "N-dead-input",
+          "null_control": {
+            "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D4/s2/inert.py",
+            "value": "6/6",
+            "note": "live_when_filled: with the companion filled in every pair has an effect"
+          },
+          "reproduction_steps": [
+            "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D4/s2/inert.py",
+            "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D4/s2/inert.py --perturb"
+          ]
+        },
+        {
+          "id": "D4-s2-03",
+          "scope": "D4-s2",
+          "step": "D4.M2",
+          "title": "EV headroom blueprint: at the default 5/2 kW thresholds the charger switches itself on and off all day",
+          "severity": "medium",
+          "claim": "In 11 of 36 fuse, house-load and charger combinations the default thresholds switch the charger at every sensor update (48 times in 24 h) though nothing else in the house changes.",
+          "mechanism": "Cost Power Headroom is the limit minus the current house draw, so a started charger lowers the figure by its own power. When that exceeds the 3 kW between the thresholds the stop trigger fires, headroom returns, and the start trigger fires. The help says only to keep stop below start \"so the two do not fight\"; it does not say the gap must exceed the charger's power.",
+          "evidence": {
+            "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D4/s2/ev_cycle.py",
+            "harness_path": "dev/audit/rounds/round13/D4/s2/ev_cycle.py",
+            "value": "11/36",
+            "unit": "cells cycling",
+            "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+            "machine": "cloud box B6, 4 cores, 15 GB, Linux 6.18",
+            "cpu_or_wall": "count",
+            "contention_note": "seat alone on the box; counts only, no timing",
+            "tolerance": "exact",
+            "load1": 0.3,
+            "thread_factor": 1.0
+          },
+          "instrumented_symbol": "coordinator:HeatPumpOptimizerCoordinator._power_headroom",
+          "perturbation": {
+            "change": "start threshold set to charger power + 2.1 kW",
+            "expected_direction": "to_zero",
+            "observed_value": "0/25"
+          },
+          "metric_definition": "Of grid cells where the charger starts, those switched 4+ times in 48 sensor updates with a constant house load",
+          "phenomenon_property": "A control blueprint accounts for the draw it switches itself",
+          "seam_rule": "grep -ln 'headroom_sensor' blueprints/automation/*.yaml",
+          "proposed_fix_scope": "Ask for the charger power (or require the gap) and compare headroom plus the running charger's draw against the stop threshold.",
+          "files": [
+            "blueprints/automation/charge_ev_from_grid_headroom.yaml"
+          ],
+          "stop_rule_class": "bug",
+          "class_guess": "new",
+          "null_control": {
+            "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D4/s2/ev_cycle.py",
+            "value": 0,
+            "note": "a 0 kW charger never cycles"
+          },
+          "leave_one_out": {
+            "cells": 36,
+            "min": 1,
+            "max": 48,
+            "drop_most_favourable": 0.12
+          },
+          "reproduction_steps": [
+            "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D4/s2/ev_cycle.py",
+            "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D4/s2/ev_cycle.py --perturb"
+          ]
+        },
+        {
+          "id": "D4-s2-04",
+          "scope": "D4-s2",
+          "step": "D4.M2",
+          "title": "Price-peak blueprint: default thresholds 0.4/0.25 leave 5 of 7 Swedish price days never switching properly",
+          "severity": "medium",
+          "claim": "At the defaults 0.4 and 0.25 per kWh only 2 of the project's 7 non-flat SEK price days switch both ways; on 5 the price never falls below 0.25, so four winter days are \"expensive\" all day and the shoulder day enters Economy and never returns.",
+          "mechanism": "The defaults are plain numbers \"in your currency\". The five SEK days bottom out at 0.40 or above, and at a euro level (SEK / 11) only 1 of 7 days switches. A numeric_state trigger fires on crossing only, so a price that starts above 0.4 never sets the mode, and one that rises past it leaves the house in Economy, which lowers the comfort floor by 1.5 K.",
+          "evidence": {
+            "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D4/s2/peak_defaults.py",
+            "harness_path": "dev/audit/rounds/round13/D4/s2/peak_defaults.py",
+            "value": "2/7",
+            "unit": "days switching both ways",
+            "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+            "machine": "cloud box B6, 4 cores, 15 GB, Linux 6.18",
+            "cpu_or_wall": "count",
+            "contention_note": "seat alone on the box; counts only, no timing",
+            "tolerance": "exact",
+            "load1": 0.3,
+            "thread_factor": 1.0
+          },
+          "instrumented_symbol": "blueprint economy_mode_on_price_peak.yaml triggers; tests/profiles.py:prices",
+          "perturbation": {
+            "change": "thresholds raised to 1.6 / 1.2",
+            "expected_direction": "up",
+            "observed_value": "4/7"
+          },
+          "metric_definition": "Of seven non-flat price profiles, days on which the default thresholds give at least one up and one down crossing",
+          "phenomenon_property": "A shipped default works at the price level of a supported currency, or the input has no default and says what to enter",
+          "seam_rule": "grep -nE 'price_high|price_back_down' blueprints/automation/economy_mode_on_price_peak.yaml",
+          "proposed_fix_scope": "Trigger on the day's own price level (the integration publishes the day's prices) or drop the two defaults and state how to choose them.",
+          "files": [
+            "blueprints/automation/economy_mode_on_price_peak.yaml"
+          ],
+          "stop_rule_class": "bug",
+          "class_guess": "N-missing-unit-scale",
+          "null_control": {
+            "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D4/s2/peak_defaults.py",
+            "value": "7/7",
+            "note": "thresholds at the day's own 75th and 40th percentile switch every day"
+          },
+          "leave_one_out": {
+            "cells": 7,
+            "min": 0,
+            "max": 1,
+            "drop_most_favourable": 0.17
+          },
+          "reproduction_steps": [
+            "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D4/s2/peak_defaults.py",
+            "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D4/s2/peak_defaults.py --perturb"
+          ]
+        },
+        {
+          "id": "D4-s2-05",
+          "scope": "D4-s2",
+          "step": "D4.M2",
+          "title": "VAT multiplier takes a VAT rate: 0.25 typed for 25 % is saved and cuts every price to a quarter",
+          "severity": "medium",
+          "claim": "The entities page accepts each of six real VAT rates (0.19 to 0.255) as the VAT multiplier without a notice, and the parsed prices become 0.19 to 0.255 of the sensor's instead of 1.19 to 1.255.",
+          "mechanism": "The selector runs 0.0 to 2.0 and nothing judges the value; prices_from_entity_attributes multiplies by it. 0.0 is accepted too and leaves only the surcharge. The help says \"value x VAT + surcharge\", which a user who reads the label VAT as a rate can miss. The percent form (25) is refused by the range.",
+          "evidence": {
+            "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D4/s2/vat_kind.py",
+            "harness_path": "dev/audit/rounds/round13/D4/s2/vat_kind.py",
+            "value": "6/6",
+            "unit": "rates accepted",
+            "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+            "machine": "cloud box B6, 4 cores, 15 GB, Linux 6.18",
+            "cpu_or_wall": "count",
+            "contention_note": "seat alone on the box; counts only, no timing",
+            "tolerance": "exact",
+            "load1": 0.3,
+            "thread_factor": 1.0
+          },
+          "instrumented_symbol": "config_flow:HeatPumpOptimizerOptionsFlow._page; price_model:prices_from_entity_attributes",
+          "perturbation": {
+            "change": "price_vat selector minimum set to 1.0 in memory",
+            "expected_direction": "to_zero",
+            "observed_value": "0/6"
+          },
+          "metric_definition": "EU VAT rates saved as the multiplier with no error; and mean parsed price over mean sensor price after the save",
+          "phenomenon_property": "A number of the wrong kind that a field can recognise is refused or questioned before it prices the plan",
+          "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D4/s2/wrong_kind.py",
+          "proposed_fix_scope": "Refuse or warn below a plausible multiplier (a tax-free share such as 0.8 is conceivable; 0.3 and below is not) and name 1.25 as the form for 25 % in the help.",
+          "files": [
+            "custom_components/heatpump_optimizer/config_flow.py",
+            "custom_components/heatpump_optimizer/strings.json"
+          ],
+          "stop_rule_class": "bug",
+          "class_guess": "N-missing-unit-scale",
+          "null_control": {
+            "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D4/s2/vat_kind.py",
+            "value": "1.19 to 1.255",
+            "note": "the factor form of the same rates raises the price as it should"
+          },
+          "reproduction_steps": [
+            "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D4/s2/vat_kind.py",
+            "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D4/s2/vat_kind.py --perturb"
+          ]
+        },
+        {
+          "id": "D4-s2-06",
+          "scope": "D4-s2",
+          "step": "D4.M2",
+          "title": "Manual-plan blueprint: says heating is pinned when only hot water is, and repeats after every reload",
+          "severity": "medium",
+          "claim": "For a plan that pins hot water only, notify_on_manual_plan.yaml sends \"Heating slots are pinned until <raw ISO timestamp>\", and one unchanged plan gives 4 messages over 3 reloads instead of 1.",
+          "mechanism": "The space plan sensor's manual_override is ManualOverride.state_at for both channels, and the message never reads space_slots or dhw_slots. The condition compares expires_at with the previous state only, and an unavailable state carries no attribute, so each reload or failed update reads as a new override. notify_wood_cheaper_window.yaml guards that very case. expires_at is printed as stored, offset and all.",
+          "evidence": {
+            "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D4/s2/manual_note.py",
+            "harness_path": "dev/audit/rounds/round13/D4/s2/manual_note.py",
+            "value": "4",
+            "unit": "messages for one plan",
+            "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+            "machine": "cloud box B6, 4 cores, 15 GB, Linux 6.18",
+            "cpu_or_wall": "count",
+            "contention_note": "seat alone on the box; counts only, no timing",
+            "tolerance": "exact",
+            "load1": 0.3,
+            "thread_factor": 1.0
+          },
+          "instrumented_symbol": "manual_plan:ManualOverride.state_at",
+          "perturbation": {
+            "change": "plan pins heating too (false_heating_claim)",
+            "expected_direction": "to_zero",
+            "observed_value": "0/1 false claims"
+          },
+          "metric_definition": "Messages sent for one unchanged manual plan over three unavailable-and-back cycles; and messages naming heating for a hot-water-only plan",
+          "phenomenon_property": "A notification names what the plan pins, in local time, once per plan",
+          "seam_rule": "grep -n 'manual_override' blueprints/automation/*.yaml",
+          "proposed_fix_scope": "Name the pinned channels from space_slots and dhw_slots, format expires_at as local time, and skip a from_state of unavailable or unknown.",
+          "files": [
+            "blueprints/automation/notify_on_manual_plan.yaml"
+          ],
+          "stop_rule_class": "bug",
+          "class_guess": "new",
+          "null_control": {
+            "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D4/s2/manual_note.py",
+            "value": 1,
+            "note": "no reload: one message"
+          },
+          "reproduction_steps": [
+            "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D4/s2/manual_note.py",
+            "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D4/s2/manual_note.py --perturb"
+          ]
+        },
+        {
+          "id": "D4-s2-07",
+          "scope": "D4-s2",
+          "step": "D4.M2",
+          "title": "AI assistant options page shows English sentences and raw keys in all five other languages",
+          "severity": "medium",
+          "claim": "On the options assistant page 20 of 55 worded page, placeholder and language cells show English text to a Swedish, Danish, Norwegian, Finnish or German user: the instruction banner, the review banner and the review list; every other spliced text is translated.",
+          "mechanism": "assistant_flow writes \"Copy the prompt below...\", \"Assistant proposal review...\", \"Proposed changes:\", \"Refused:\", \"unset\" and reason codes such as out-of-range as literals into description_placeholders. A brief that cannot be built names the raw key combi_store (separate, layered, ...) rather than its label, on a store whose combi answer is still unasked, the state a migration leaves.",
+          "evidence": {
+            "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D4/s2/splice.py",
+            "harness_path": "dev/audit/rounds/round13/D4/s2/splice.py",
+            "value": "20",
+            "unit": "English cells",
+            "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+            "machine": "cloud box B6, 4 cores, 15 GB, Linux 6.18",
+            "cpu_or_wall": "count",
+            "contention_note": "seat alone on the box; counts only, no timing",
+            "tolerance": "exact",
+            "load1": 0.3,
+            "thread_factor": 1.0
+          },
+          "instrumented_symbol": "assistant_flow:OptionsAssistantMixin._render_assistant_export; assistant_flow:_format_review_summary",
+          "perturbation": {
+            "change": "German stage_banner supplied in memory",
+            "expected_direction": "down",
+            "observed_value": "18"
+          },
+          "metric_definition": "Cells (page, placeholder, language) whose spliced value holds a 4+ word sentence identical to English; the AI prompt itself is left out",
+          "phenomenon_property": "Text the code splices into a translated page comes from the translation files",
+          "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D4/s2/splice.py",
+          "proposed_fix_scope": "Move the banners, list headings, \"unset\" and the reason classes to the translation files, and name fields by their label as refused_fields does elsewhere.",
+          "files": [
+            "custom_components/heatpump_optimizer/assistant_flow.py",
+            "custom_components/heatpump_optimizer/strings.json"
+          ],
+          "stop_rule_class": "bug",
+          "class_guess": "N-untranslated-splice",
+          "null_control": {
+            "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D4/s2/splice.py",
+            "value": "35 of 55",
+            "note": "the remaining worded cells are translated"
+          },
+          "reproduction_steps": [
+            "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D4/s2/splice.py",
+            "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D4/s2/splice.py --perturb"
+          ]
+        },
+        {
+          "id": "D4-s2-08",
+          "scope": "D4-s2",
+          "step": "D4.M2",
+          "title": "Four options errors send the user to a page or a control the options dialog does not have",
+          "severity": "low",
+          "claim": "freq_control_needs_modulating names \"House and heating system\", which is no page in any of six languages (the setting is on Thermal model (expert)), and three hybrid-source errors say \"Choose the single-tank valve layout\", which no options field offers.",
+          "mechanism": "The page was renamed and split; the error kept the old name. The tank layout is chosen on the card's Setup page (apply_topology), which the errors do not say.",
+          "evidence": {
+            "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D4/s2/places.py",
+            "harness_path": "dev/audit/rounds/round13/D4/s2/places.py",
+            "value": "6/6",
+            "unit": "languages with a dead page name",
+            "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+            "machine": "cloud box B6, 4 cores, 15 GB, Linux 6.18",
+            "cpu_or_wall": "count",
+            "contention_note": "seat alone on the box; counts only, no timing",
+            "tolerance": "exact",
+            "load1": 0.3,
+            "thread_factor": 1.0
+          },
+          "instrumented_symbol": "config_flow:HeatPumpOptimizerOptionsFlow._metering_errors; hybrid_source:refusal",
+          "perturbation": {
+            "change": "the real page title written into the English error in memory",
+            "expected_direction": "down",
+            "observed_value": "5/6"
+          },
+          "metric_definition": "Languages in which the named page matches no title, menu, field or option label; and layout errors with no layout control in the flow",
+          "phenomenon_property": "A refusal names a place that exists under that name in the user's language",
+          "seam_rule": "grep -nE 'House and heating system|single-tank valve layout' custom_components/heatpump_optimizer/strings.json",
+          "proposed_fix_scope": "Point the first error at Thermal model (expert) and the three layout errors at the card's Setup page, in every language.",
+          "files": [
+            "custom_components/heatpump_optimizer/strings.json",
+            "custom_components/heatpump_optimizer/translations/de.json",
+            "custom_components/heatpump_optimizer/translations/sv.json",
+            "custom_components/heatpump_optimizer/translations/da.json",
+            "custom_components/heatpump_optimizer/translations/nb.json",
+            "custom_components/heatpump_optimizer/translations/fi.json"
+          ],
+          "stop_rule_class": "bug",
+          "class_guess": "N-move-stale-path",
+          "null_control": {
+            "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D4/s2/places.py",
+            "value": "0/102",
+            "note": "every Configure path the card prints resolves to a real menu label in six languages"
+          },
+          "reproduction_steps": [
+            "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D4/s2/places.py",
+            "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D4/s2/places.py --perturb"
+          ]
+        },
+        {
+          "id": "D4-s2-09",
+          "scope": "D4-s2",
+          "step": "D4.M2",
+          "title": "German dialog mixes Sie and du: 62 texts formal, 203 informal, 8 pages use both",
+          "severity": "low",
+          "claim": "62 German leaves address the user as Sie and 203 as du; eight config and options pages use both forms on one screen, the first setup page among them.",
+          "mechanism": "Texts added at different times took different forms; the menus and the assistant say Sie, most field help says du.",
+          "evidence": {
+            "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D4/s2/register.py",
+            "harness_path": "dev/audit/rounds/round13/D4/s2/register.py",
+            "value": "8",
+            "unit": "pages using both",
+            "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+            "machine": "cloud box B6, 4 cores, 15 GB, Linux 6.18",
+            "cpu_or_wall": "count",
+            "contention_note": "seat alone on the box; counts only, no timing",
+            "tolerance": "exact",
+            "load1": 0.3,
+            "thread_factor": 1.0
+          },
+          "instrumented_symbol": "config_flow:_OPTION_PAGES as loaded with translations/de.json",
+          "perturbation": {
+            "change": "options menu description rewritten to du in memory (formal leaves)",
+            "expected_direction": "down",
+            "observed_value": "61 formal"
+          },
+          "metric_definition": "German leaves with an unambiguous formal form, with an informal one, and pages holding both",
+          "phenomenon_property": "One form of address per language across the dialogs",
+          "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D4/s2/register.py",
+          "proposed_fix_scope": "Rewrite the 62 formal leaves to du, the majority form; add the check to the copy lint.",
+          "files": [
+            "custom_components/heatpump_optimizer/translations/de.json"
+          ],
+          "stop_rule_class": "hygiene",
+          "class_guess": "N-copy-style",
+          "reproduction_steps": [
+            "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D4/s2/register.py",
+            "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D4/s2/register.py --perturb"
+          ]
+        }
+      ],
+      "non_findings": [
+        {
+          "claim": "Every rendered field, option, section and page title has text in six languages, and every placeholder is filled",
+          "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D4/s2/texts.py",
+          "value": "55 pages, 458 fields, 0 missing, 0 unfilled"
+        },
+        {
+          "claim": "Every validation error key has a string in every language (F3), and every key a cell uses exists",
+          "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D4/s2/cells.py",
+          "value": "0 missing; 0 used keys without a string"
+        },
+        {
+          "claim": "Every numeric option refuses a value outside its range, a text and an empty value",
+          "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D4/s2/wrong_kind.py",
+          "value": "500 of 500 refused over 125 fields"
+        },
+        {
+          "claim": "A wrong unit in a numeric field (W, percent, hundredths, Fahrenheit, minutes) is refused by the range; the 8 accepted are harmless or degenerate defaults (VAT is finding 05)",
+          "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D4/s2/wrong_kind.py",
+          "value": "84 of 92 refused"
+        },
+        {
+          "claim": "I2: every required field on the way to the first plan has a default or a picker, except the Tibber token, a credential that can have neither; screens 5 (finish now), 8 (quick), 11 (describe), 11 (expert)",
+          "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D4/s2/setup_path.py",
+          "value": "1 required free value per path"
+        },
+        {
+          "claim": "Every Configure path the card names exists under that name in the options menus, six languages (C1)",
+          "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D4/s2/places.py",
+          "value": "102 steps, 0 dead"
+        },
+        {
+          "claim": "The three repair flows, the zone editor and 18 services have complete texts and icons, and the zone editor saves",
+          "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D4/s2/cells.py",
+          "value": "0 missing; 2 zones saved"
+        },
+        {
+          "claim": "Lead disproved: the learned heat-curve help says at most 0.6 degrees a week against MAX_DOWN_PER_WEEK 0.5; steps of 0.2 on days 0, 3 and 6 do reach 0.6",
+          "command": "reading curve_learning:_step_down; numeric help claims compared by hand with the module constants",
+          "value": "no contradiction found"
+        },
+        {
+          "claim": "Lead disproved: combi_note is not English-only; an earlier splice run also showed English because the stub loads no translations (harness gap, since closed)",
+          "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D4/s2/splice.py",
+          "value": "COMBI_STORE_NOTE holds 6 languages"
+        },
+        {
+          "claim": "Known open D4-s2-02 no longer reproduces: the German text reads {entry_ids}",
+          "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D4/s2/cells.py",
+          "value": "False"
+        },
+        {
+          "claim": "Known open D4-s2-03 no longer reproduces: no escaped letters in the hot-water minimum error",
+          "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D4/s2/cells.py",
+          "value": "False"
+        },
+        {
+          "claim": "Known open D4-s2-04: an untouched zones page now stores one zone; its \"Leave defaults\" sentence is unchanged and now true",
+          "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D4/s2/cells.py",
+          "value": "False"
+        },
+        {
+          "claim": "Known open D4-s2-06 no longer reproduces: the zones page shows the overwrite warning",
+          "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D4/s2/cells.py",
+          "value": "False"
+        }
+      ],
+      "harnesses": [
+        "dev/audit/rounds/round13/D4/s2/rig.py",
+        "dev/audit/rounds/round13/D4/s2/bp.py",
+        "dev/audit/rounds/round13/D4/s2/texts.py",
+        "dev/audit/rounds/round13/D4/s2/wrong_kind.py",
+        "dev/audit/rounds/round13/D4/s2/vat_kind.py",
+        "dev/audit/rounds/round13/D4/s2/inert.py",
+        "dev/audit/rounds/round13/D4/s2/splice.py",
+        "dev/audit/rounds/round13/D4/s2/places.py",
+        "dev/audit/rounds/round13/D4/s2/quiet_drop.py",
+        "dev/audit/rounds/round13/D4/s2/manual_note.py",
+        "dev/audit/rounds/round13/D4/s2/peak_defaults.py",
+        "dev/audit/rounds/round13/D4/s2/ev_cycle.py",
+        "dev/audit/rounds/round13/D4/s2/setup_path.py",
+        "dev/audit/rounds/round13/D4/s2/cells.py",
+        "dev/audit/rounds/round13/D4/s2/register.py"
+      ],
+      "leads": [
+        {
+          "owner_seat": "unknown",
+          "file": "custom_components/heatpump_optimizer/notifier.py",
+          "symbol": "Notifier.handle",
+          "what": "A standing alarm (input or plan stale) fires once on its rising edge and never again while it lasts, so any consumer that drops it once never learns of it; the blueprint side is finding D4-s2-01."
+        }
+      ]
+    }
+  }
+}
