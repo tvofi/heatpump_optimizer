@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/valve_store.py:_step_series_lift GUARD_OFF e1cdb39e",
-  "old": "    if bool(np.all((tank_c >= lift_c) & (t_end >= lift_c) & (t_end >= floor_c))):",
-  "reason": "Equivalent fast-path shortcut (GUARD_OFF): skipping the shortcut runs the n_sub-substep loop, which returns bit-for-bit identical (qs, lifts) (0/600 differ, max 0.0e+00 on parity.py and traj_parity.py); the shortcut's sole effect is avoiding n_sub loop evaluations when the tank stays above lift_c and floor_c throughout the step.",
-  "verdict": "equivalent"
-}

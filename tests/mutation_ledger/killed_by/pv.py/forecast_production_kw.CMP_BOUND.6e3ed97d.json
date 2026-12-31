@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/pv.py:forecast_production_kw CMP_BOUND 6e3ed97d",
-  "killed_by": "tests/features_plan.py",
-  "old": "    if not config.enabled or config.peak_kw <= 0:",
-  "reason": "CMP_BOUND (`config.peak_kw < 0`) killed by peak_kw=0.0 with [inf, nan] irradiance in tests/features_plan.py (verified in isolated copy: returned non-zero/NaN instead of [0.0, 0.0], rc=1)."
-}

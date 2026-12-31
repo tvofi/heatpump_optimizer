@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/zone_learning.py:_mean_of CMP_BOUND 58615b37",
-  "old": "    mean: np.ndarray = np.divide(np.where(there, columns, 0.0).sum(axis=0), n, out=np.full(n.shape, np.nan), where=n > 0)",
-  "reason": "Equivalent (`>= 0`). The two differ in the rows without a value: `where=True` divides 0.0 by 0, which is NaN, the value `out` already holds there. Measured on the line as it stood before its type annotation (154f09b8): the zone-group sections of tests/features_model.py are green under the mutant.",
-  "verdict": "equivalent"
-}

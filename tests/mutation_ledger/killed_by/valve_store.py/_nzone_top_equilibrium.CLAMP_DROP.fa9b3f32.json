@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/valve_store.py:_nzone_top_equilibrium CLAMP_DROP fa9b3f32",
-  "killed_by": "tests/guard_pins.py",
-  "old": "            u_eff = bent(dc.ua, max(t_c - nd, 0.1), dc.bend)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`u_eff = bent(dc.ua, (t_c - nd), dc.bend)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

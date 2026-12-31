@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/emitter_learning.py:seed_scales_from_evidence CLAMP_DROP 5ff38930",
-  "killed_by": "tests/guard_pins.py",
-  "old": "            out[spec.zone_id] = float(np.clip(num / den, SCALE_MIN, SCALE_MAX))",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`out[spec.zone_id] = float((num / den))`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

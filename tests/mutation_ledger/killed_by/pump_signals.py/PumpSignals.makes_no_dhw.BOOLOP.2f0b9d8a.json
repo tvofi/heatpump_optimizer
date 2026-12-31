@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/pump_signals.py:PumpSignals.makes_no_dhw BOOLOP 2f0b9d8a",
-  "killed_by": "tests/features.py",
-  "old": "        return self.mode_observed and not self.mode.dhw",
-  "reason": "Recorded by `mutation_table.py --drain`: BOOLOP (`return self.mode_observed or not self.mode.dhw`) took tests/features.py from rc=0 failed=0 to rc=1 failed=2."
-}

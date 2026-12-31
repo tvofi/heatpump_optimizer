@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/emitter_learning.py:_skip_unmetered_store GUARD_OFF e408124d",
-  "killed_by": "tests/guard_pins.py",
-  "old": "    elif lr.count == 0 and not any(lr.zone_counts) and not lr.states_disagree and lr.reason != \"no_pump_heat\":",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`elif False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

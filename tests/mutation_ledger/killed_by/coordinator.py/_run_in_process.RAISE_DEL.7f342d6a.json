@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/coordinator.py:_run_in_process RAISE_DEL 7f342d6a",
-  "killed_by": "tests/guard_pins.py",
-  "old": "            raise worker_pipe.broken(worker, err, cancelled, _SHUTDOWN_LOCK_TIMEOUT_S) from err",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RAISE_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

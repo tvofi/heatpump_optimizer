@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/emitter_learning.py:_open_parts BOOLOP d9df4a50",
-  "killed_by": "tests/guard_pins.py",
-  "old": "        0.0 if not s.water_moves[k] else (CLOSED_THERMOSTAT_PART if (to := s.thermostat_open[k]) is not None and to <= CLOSED_THERMOSTAT_PART else 1.0)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`0.0 if not s.water_moves[k] else (CLOSED_THERMOSTAT_PART if (to := s.thermostat_open[k]) is not None or to <= CLOSED_THERMOSTAT_PART else 1.0)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

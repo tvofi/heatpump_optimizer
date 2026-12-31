@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/coordinator.py:_accuracy_freeze_allows_sample BOOLOP 6976eb51",
-  "killed_by": "tests/features_model.py",
-  "old": "    return not unplanned and (reason is None or reason == boost.FREEZE_REASON)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return not unplanned or (reason is None or reason == boost.FREEZE_REASON)`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
-}

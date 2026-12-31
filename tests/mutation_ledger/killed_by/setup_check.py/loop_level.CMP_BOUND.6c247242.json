@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/setup_check.py:loop_level CMP_BOUND 6c247242",
-  "killed_by": "tests/setup_check.py",
-  "old": "            yield _median(e, \"loop_level\", roles, over, calm, lambda m: m > SLAB_SEED_MAX_ABOVE_ROOM_K)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`yield _median(e, \"loop_level\", roles, over, calm, lambda m: m >= SLAB_SEED_MAX_ABOVE_ROOM_K)`) took tests/setup_check.py from rc=0 failed=0 to rc=1 failed=1."
-}

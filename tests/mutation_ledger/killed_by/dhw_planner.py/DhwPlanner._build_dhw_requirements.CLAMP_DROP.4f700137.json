@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._build_dhw_requirements CLAMP_DROP 4f700137",
-  "killed_by": "tests/guard_pins.py",
-  "old": "        owed = np.maximum(floor_temps, ready_temps)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`owed = (floor_temps)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=2."
-}

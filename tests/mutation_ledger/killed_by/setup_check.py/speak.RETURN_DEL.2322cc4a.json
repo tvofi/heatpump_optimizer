@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/setup_check.py:speak RETURN_DEL 2322cc4a",
-  "killed_by": "tests/setup_check.py",
-  "old": "    return tuple(ask), frozenset(raised) - kept - {v.key for v in ask}",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/setup_check.py from rc=0 failed=0 to rc=1 failed=3."
-}

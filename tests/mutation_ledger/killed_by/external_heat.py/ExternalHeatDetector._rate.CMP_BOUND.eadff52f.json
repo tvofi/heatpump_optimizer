@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/external_heat.py:ExternalHeatDetector._rate CMP_BOUND eadff52f",
-  "killed_by": "tests/features_inputs.py",
-  "old": "        if dt_h < cfg.min_sample_hours or dt_h > cfg.max_sample_hours:",
-  "reason": "CMP_BOUND (`if dt_h < cfg.min_sample_hours or dt_h >= cfg.max_sample_hours:`) fails tests/features_inputs.py (FAIL:1:external heat: samples exactly max_sample_hours apart yield a rise rate)."
-}

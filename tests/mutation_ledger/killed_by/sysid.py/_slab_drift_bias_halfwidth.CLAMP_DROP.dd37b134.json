@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/sysid.py:_slab_drift_bias_halfwidth CLAMP_DROP dd37b134",
-  "killed_by": "tests/features_model.py",
-  "old": "    f_eff = (cost3 - cost4) / max(cost4 / max(int(dts.size) - 4, 1), 1e-18) * (1.0 - rho) / (1.0 + rho)",
-  "reason": "Both CLAMP_DROP sites killed by the new _slab_drift_bias_halfwidth check in tests/features_model.py (verified in isolated copy): dropping the 1e-18 floor turned sub-floor noise into half-width 0.0006 instead of 0.0 (rc=1); dropping max(size - 4, 1) raised ZeroDivisionError at dts.size == 4 (rc=1)."
-}

@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/flow_lift.py:CouplingShare.phi CMP_BOUND 1938d3ae",
-  "killed_by": "tests/features_model.py",
-  "old": "        if len(self.samples) < FLOW_BIAS_MIN_SAMPLES:",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if len(self.samples) <= FLOW_BIAS_MIN_SAMPLES:`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
-}

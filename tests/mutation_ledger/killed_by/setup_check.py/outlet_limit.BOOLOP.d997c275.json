@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/setup_check.py:outlet_limit BOOLOP d997c275",
-  "killed_by": "tests/setup_check.py",
-  "old": "    yield Verdict(*name, QUESTION if stops and not known else FITS, value=reached)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`yield Verdict(*name, QUESTION if stops or not known else FITS, value=reached)`) took tests/setup_check.py from rc=0 failed=0 to rc=1 failed=18."
-}

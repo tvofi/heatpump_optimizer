@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/tariff.py:_smooth_topk_sum_batch CMP_BOUND 665e9d77",
-  "old": "        elif (mid >= above).all():",
-  "reason": "Equivalent (CMP_BOUND `mid >= above` -> `>`): bisection shortcut over 64 halvings; at exact `mid == above` the else arm evaluates `surplus(mid) < 0` and takes the same half-interval.",
-  "verdict": "equivalent"
-}

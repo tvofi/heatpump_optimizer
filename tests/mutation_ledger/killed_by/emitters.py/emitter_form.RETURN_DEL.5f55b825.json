@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/emitters.py:emitter_form RETURN_DEL 5f55b825",
-  "killed_by": "tests/guard_pins.py",
-  "old": "    return units, {field: value for field, value in shown.items() if value}",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

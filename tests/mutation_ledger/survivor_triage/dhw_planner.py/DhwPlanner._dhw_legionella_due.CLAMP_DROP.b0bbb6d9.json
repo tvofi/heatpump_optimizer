@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._dhw_legionella_due CLAMP_DROP b0bbb6d9",
-  "old": "                known_mask[: min(reach_step, n_steps)] = False",
-  "reason": "Equivalent (CLAMP_DROP): `reach_step >= 0` and NumPy slicing `known_mask[:reach_step]` clamps any `reach_step >= n_steps` to `n_steps`, identical to `known_mask[:min(reach_step, n_steps)]`.",
-  "verdict": "equivalent"
-}

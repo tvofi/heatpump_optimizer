@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/scenario_savings.py:_merge_one_row CMP_BOUND e592ad1b",
-  "old": "        line_factor_scale=(1.0 / cov) if cov < 1.0 else 1.0,",
-  "reason": "Equivalent: `<` and `<=` differ only at cov == 1.0, where (1.0 / cov) is exactly 1.0, the value the else arm gives.",
-  "verdict": "equivalent"
-}

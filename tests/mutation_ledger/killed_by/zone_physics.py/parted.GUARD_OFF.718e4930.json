@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/zone_physics.py:parted GUARD_OFF 718e4930",
-  "killed_by": "tests/features_surface.py",
-  "old": "    if plans.shape[1] == 0:",
-  "reason": "Recorded by mutation_table.py --pin-killed at 888fc080abaf (zero prod diff to 1ef376fac9): GUARD_OFF killed by tests/features_surface.py."
-}

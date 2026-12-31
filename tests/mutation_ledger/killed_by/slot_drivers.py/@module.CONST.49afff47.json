@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/slot_drivers.py:<module> CONST 49afff47",
-  "killed_by": "tests/features_model.py",
-  "old": "WEATHER_PREHEAT_LOOKAHEAD_H = 12.0",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CONST (`WEATHER_PREHEAT_LOOKAHEAD_H = 24.0`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended."
-}

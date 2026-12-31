@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/issued_forecasts.py:decode_row RETURN_DEL 45fc5548",
-  "killed_by": "tests/debug_collect.py",
-  "old": "    return _validate_and_decode(row, price_sources=price_sources, allow_redacted=True)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/debug_collect.py from rc=0 failed=0 to rc=1 failed=8."
-}

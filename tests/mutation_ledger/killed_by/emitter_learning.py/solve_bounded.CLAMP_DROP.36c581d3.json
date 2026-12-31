@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/emitter_learning.py:solve_bounded CLAMP_DROP 36c581d3",
-  "killed_by": "tests/guard_pins.py",
-  "old": "        x = np.clip(b_vec / np.maximum(np.diag(a_mat), 1e-12), lo, hi)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`x = (b_vec / np.maximum(np.diag(a_mat), 1e-12))`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=3. Each of the 2 sites under this anchor was killed."
-}

@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/ledger.py:interval_parts CMP_BOUND de84f126",
-  "old": "    cuts = sorted({0.0, total} | {x for x in (*offsets, utc_elapsed_seconds(following, start)) if 0.0 < x < total})",
-  "reason": "Equivalent, both CMP_BOUND mutants under this anchor (`0.0 <= x` and `x <= total`): each only admits an x equal to 0.0 or to total, and the set already holds both, so the union and the sorted cuts are unchanged on every input.",
-  "verdict": "equivalent"
-}

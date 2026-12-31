@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/optimizer.py:_level_held_state.held_at CLAMP_DROP cbd579f9",
-  "killed_by": "tests/guard_pins.py",
-  "old": "            min(own, temp) for own in target) if isinstance(target, tuple) else temp)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`(own) for own in target) if isinstance(target, tuple) else temp)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

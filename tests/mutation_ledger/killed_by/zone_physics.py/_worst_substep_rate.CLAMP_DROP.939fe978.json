@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/zone_physics.py:_worst_substep_rate CLAMP_DROP 939fe978",
-  "killed_by": "tests/guard_pins.py",
-  "old": "        tanks = max(tanks, ua / c_w)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`tanks = (tanks)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/work.py:Work.affords CMP_BOUND beb7fcc8",
-  "killed_by": "tests/guard_pins.py",
-  "old": "        if self.unspent >= estimate:",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if self.unspent > estimate:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

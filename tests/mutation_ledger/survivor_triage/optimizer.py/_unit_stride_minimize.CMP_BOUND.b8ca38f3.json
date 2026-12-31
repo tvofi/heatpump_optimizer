@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/optimizer.py:_unit_stride_minimize CMP_BOUND b8ca38f3",
-  "old": "    unit = float(np.linalg.norm(slope[np.where(slope > 0.0, start > low, start < high)])) or 1.0",
-  "reason": "Mixed anchor: `start > low` and `start < high` are both killed by `tests/guard_pins.py`; the first comparison (`slope > 0.0` -> `slope >= 0.0`) is equivalent because an entry with `slope[i] == 0.0` adds `0.0**2 == 0.0` to `np.linalg.norm` regardless of mask selection.",
-  "verdict": "equivalent"
-}

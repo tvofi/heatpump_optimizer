@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/setup_check.py:outlet_limit CMP_BOUND 25b1da38",
-  "killed_by": "tests/setup_check.py",
-  "old": "    known = e.max_outlet_c is not None and e.max_outlet_c <= reached + SENSORS_DIFFER_K",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`known = e.max_outlet_c is not None and e.max_outlet_c < reached + SENSORS_DIFFER_K`) took tests/setup_check.py from rc=0 failed=0 to rc=1 failed=1."
-}

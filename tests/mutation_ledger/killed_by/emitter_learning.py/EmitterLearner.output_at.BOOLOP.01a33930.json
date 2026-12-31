@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/emitter_learning.py:EmitterLearner.output_at BOOLOP 01a33930",
-  "killed_by": "tests/guard_pins.py",
-  "old": "        if self.excess_weight > 0.0 and q_rad > 0.0:",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if self.excess_weight > 0.0 or q_rad > 0.0:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

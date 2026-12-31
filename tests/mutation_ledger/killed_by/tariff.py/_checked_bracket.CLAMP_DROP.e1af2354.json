@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/tariff.py:_checked_bracket CLAMP_DROP e1af2354",
-  "killed_by": "tests/guard_pins.py",
-  "old": "    root += 64.0 * step * float(sums[cell]) / max(float(sums[cell] - sums[cell + 1]), 1e-12)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`root += 64.0 * step * float(sums[cell]) / (float(sums[cell] - sums[cell + 1]))`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

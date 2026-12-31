@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/config_flow.py:HeatPumpOptimizerOptionsFlow._plumbing_errors BOOLOP 336be3a0",
-  "killed_by": "tests/config_flow_steps.py",
-  "old": "        elif submit.get(CONF_FLOW_CURVE_COP_ENABLED) and mixing_valve.is_throttling(merged.get(CONF_MIXING_VALVE_MODE)):",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`elif submit.get(CONF_FLOW_CURVE_COP_ENABLED) or mixing_valve.is_throttling(merged.get(CONF_MIXING_VALVE_MODE)):`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=8."
-}

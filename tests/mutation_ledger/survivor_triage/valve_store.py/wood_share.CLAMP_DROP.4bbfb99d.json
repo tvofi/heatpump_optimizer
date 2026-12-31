@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/valve_store.py:wood_share CLAMP_DROP 4bbfb99d",
-  "old": "    hp_deficiency = np.maximum(0.0, flow_set - hp_temp)",
-  "reason": "Equivalent (CLAMP_DROP). v3 is selected by np.where(r1, 1.0, np.where(r2, v2, v3)) only when ~r1 & ~r2, which guarantees hp_temp <= flow_set, so flow_set - hp_temp >= 0.0. Thus np.maximum(0.0, flow_set - hp_temp) equals flow_set - hp_temp wherever v3 is used.",
-  "verdict": "equivalent"
-}

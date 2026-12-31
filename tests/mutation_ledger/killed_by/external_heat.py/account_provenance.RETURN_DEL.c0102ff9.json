@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/external_heat.py:account_provenance RETURN_DEL c0102ff9",
-  "killed_by": "tests/features_inputs.py",
-  "old": "    return origin, fire_share_of(origin, e), anchor",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
-}

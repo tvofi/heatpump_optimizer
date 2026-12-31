@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/dhw_learning.py:StandbyCooling.superseded BOOLOP 5cd6cfcd",
-  "killed_by": "tests/features_model.py",
-  "old": "            return vol is not None and vol != self.tank_volume",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return vol is not None or vol != self.tank_volume`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=11."
-}

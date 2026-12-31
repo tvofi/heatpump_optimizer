@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/zone_groups.py:_weighted_sum_last GUARD_OFF 4b9fccab",
-  "old": "    if values.ndim == 1:",
-  "reason": "Equivalent (GUARD_OFF). Fast path for 1D arrays; the general branch computes values[..., 0] * weights[0] and loops range(1, values.shape[-1]), producing the identical weighted sum.",
-  "verdict": "equivalent"
-}

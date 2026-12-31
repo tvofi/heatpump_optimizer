@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/valve_store.py:buffer_charged CLAMP_DROP 555c5b48",
-  "killed_by": "tests/guard_pins.py",
-  "old": "    kw = np.maximum(0.0, below_kw)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`kw = (0.0)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=2."
-}

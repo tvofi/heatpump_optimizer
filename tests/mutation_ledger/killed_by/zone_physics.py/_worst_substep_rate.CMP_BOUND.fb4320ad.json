@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/zone_physics.py:_worst_substep_rate CMP_BOUND fb4320ad",
-  "killed_by": "tests/guard_pins.py",
-  "old": "    rows = [(ua + out) / mass for (ua, mass), out, slab in zip(house.air, beside, zones.k_slab) if ua > slab]",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`rows = [(ua + out) / mass for (ua, mass), out, slab in zip(house.air, beside, zones.k_slab) if ua >= slab]`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

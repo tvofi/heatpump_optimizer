@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/emitters.py:<module> CONST eb627e6b",
-  "killed_by": "tests/guard_pins.py",
-  "old": "RADIATOR_FLOW_MAX_C = 55.0",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CONST (`RADIATOR_FLOW_MAX_C = 110.0`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

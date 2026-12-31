@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/topology.py:_combi_store_probed BOOLOP 16113d2c",
-  "killed_by": "tests/guard_pins.py",
-  "old": "    return bool(config.get(CONF_BUFFER_TANK_TEMP_ENTITY)) and ThermalParameters.from_config(config).one_store",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return bool(config.get(CONF_BUFFER_TANK_TEMP_ENTITY)) or ThermalParameters.from_config(config).one_store`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

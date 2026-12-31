@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:_nzone_pump_heat BOOLOP 6909a065",
-  "killed_by": "tests/validate.py",
-  "old": "        if cached is not None and cached[:2] == (p, cop_key):",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if cached is not None or cached[:2] == (p, cop_key):`) took tests/validate.py from rc=0 failed=0 to rc=1 failed=1."
-}

@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:dhw_added_power_kw CLAMP_DROP 8262bf73",
-  "killed_by": "tests/features_model.py",
-  "old": "        heat_per_cop = np.minimum(heat_per_cop, np.maximum(cap - heat_per_cop_kw(params, power_kw, cop, beside_kw), 0.0))",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`heat_per_cop = (heat_per_cop)`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended. Each of the 2 sites under this anchor was killed."
-}

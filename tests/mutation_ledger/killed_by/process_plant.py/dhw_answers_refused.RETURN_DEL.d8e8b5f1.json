@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/process_plant.py:dhw_answers_refused RETURN_DEL d8e8b5f1",
-  "killed_by": "tests/guard_pins.py",
-  "old": "    return not p.dhw_enabled or p.one_store",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

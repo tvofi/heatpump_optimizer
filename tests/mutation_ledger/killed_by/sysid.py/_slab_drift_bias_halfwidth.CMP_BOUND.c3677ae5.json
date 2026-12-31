@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/sysid.py:_slab_drift_bias_halfwidth CMP_BOUND c3677ae5",
-  "killed_by": "tests/guard_pins.py",
-  "old": "    rho = float(np.clip(float(e4c[:-1] @ e4c[1:]) / den, 0.0, 0.99)) if e4c.size > 1 and (den := float(e4c @ e4c)) > 0.0 else 0.0",
-  "reason": "CMP_BOUND variant `den >= 0.0` killed by tests/guard_pins.py via mutant_run.py --copy-tree (SURVIVED NULL, KILLED sysid_c3677ae5_CMP_BOUND_den): constant residual with zero centered variance (den == 0.0) raises ZeroDivisionError. The other CMP_BOUND variant (`e4c.size >= 1`) is equivalent: for a 1-element finite array e4c = [x - mean([x])] = [0.0], so den == 0.0 and `den > 0.0` is still False."
-}

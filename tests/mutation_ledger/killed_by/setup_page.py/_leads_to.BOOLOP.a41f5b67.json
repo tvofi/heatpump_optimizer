@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/setup_page.py:_leads_to BOOLOP a41f5b67",
-  "killed_by": "tests/setup_check.py",
-  "old": "    if any(v.state == setup_check.QUESTION and v.rule in (\"loop_level\", \"building\") for v in verdicts):",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if any(v.state == setup_check.QUESTION or v.rule in (\"loop_level\", \"building\") for v in verdicts):`) took tests/setup_check.py from rc=0 failed=0 to rc=1 failed=1."
-}

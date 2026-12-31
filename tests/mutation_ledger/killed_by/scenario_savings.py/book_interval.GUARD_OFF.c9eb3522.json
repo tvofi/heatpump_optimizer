@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/scenario_savings.py:book_interval GUARD_OFF c9eb3522",
-  "killed_by": "tests/structure.py",
-  "old": "    if not _prepare_booking_month(ledger, when, when_utc, scenario_basis(cfg), utc_now):",
-  "reason": "Recorded by `mutation_table.py --drain`: GUARD_OFF (`if False:`) took tests/structure.py from rc=0 failed=0 to rc=1 failed=1."
-}

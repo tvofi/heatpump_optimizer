@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/emitter_learning.py:EmitterLearner._record_state_residual CMP_BOUND ee74f30a",
-  "killed_by": "tests/guard_pins.py",
-  "old": "        if len(self.on_residuals) >= DISAGREE_MIN_WINDOWS and len(self.off_residuals) >= DISAGREE_MIN_WINDOWS:",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if len(self.on_residuals) > DISAGREE_MIN_WINDOWS and len(self.off_residuals) >= DISAGREE_MIN_WINDOWS:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1. Each of the 2 sites under this anchor was killed."
-}

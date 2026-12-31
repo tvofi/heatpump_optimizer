@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._fetch_tibber_prices RETURN_DEL d7923b87",
-  "old": "        return None",
-  "reason": "Equivalent (RETURN_DEL). `return None` is the last statement of _fetch_tibber_prices, reached when a failed fetch was bridged. Replacing it with pass still returns None.",
-  "verdict": "equivalent"
-}

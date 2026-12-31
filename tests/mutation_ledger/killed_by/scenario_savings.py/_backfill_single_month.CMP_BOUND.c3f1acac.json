@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/scenario_savings.py:_backfill_single_month CMP_BOUND c3f1acac",
-  "killed_by": "tests/features_surface.py",
-  "old": "    if month == open_m and settled_pre > 0:",
-  "reason": "Recorded by a drive of every unpinned site of the module (#4700) with `mutation_table.py`'s own kill rule: CMP_BOUND (`if month == open_m and settled_pre >= 0:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
-}

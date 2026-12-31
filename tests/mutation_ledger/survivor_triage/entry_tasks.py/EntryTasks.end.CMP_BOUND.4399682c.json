@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/entry_tasks.py:EntryTasks.end CMP_BOUND 4399682c",
-  "old": "            if (left_s := deadline - asyncio.get_running_loop().time()) <= 0:",
-  "reason": "Survival measured by `python3 tests/mutation_table.py --pin-killed --base b1ba6677b1` with tests/features_actuation.py, tests/features_surface.py and tests/features_inputs.py as drivers. At exactly zero seconds left the mutant makes one more wait with a zero timeout, then leaves on the next pass: the same tasks are cancelled and named.",
-  "verdict": "equivalent"
-}

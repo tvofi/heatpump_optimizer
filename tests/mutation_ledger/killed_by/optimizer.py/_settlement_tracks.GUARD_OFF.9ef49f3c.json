@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/optimizer.py:_settlement_tracks GUARD_OFF 9ef49f3c",
-  "killed_by": "tests/guard_pins.py",
-  "old": "    if zone_walk is not None:",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

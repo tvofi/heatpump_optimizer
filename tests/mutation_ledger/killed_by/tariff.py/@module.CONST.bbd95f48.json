@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/tariff.py:<module> CONST bbd95f48",
-  "killed_by": "tests/guard_pins.py",
-  "old": "_DESCENT_MAX_TAU = 0.03",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CONST (`_DESCENT_MAX_TAU = 0.06`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/scenario_savings.py:backfill_from_hourly GUARD_OFF c790dc5b",
-  "killed_by": "tests/features_surface.py",
-  "old": "        if not isinstance(mdata, dict) or \"savings_baseline\" not in (mdata.get(\"lines\") or {}):",
-  "reason": "Recorded by a drive of every unpinned site of the module (#4700) with `mutation_table.py`'s own kill rule: GUARD_OFF (`if False:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
-}

@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/emitter_learning.py:_load_learner CLAMP_DROP eb262259",
-  "killed_by": "tests/guard_pins.py",
-  "old": "        lr.excess_sum, lr.excess_weight, lr.excess_max = max(0.0, esum), max(0.0, ewt), max(0.0, emax)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`lr.excess_sum, lr.excess_weight, lr.excess_max = (0.0), max(0.0, ewt), max(0.0, emax)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1. Each of the 3 sites under this anchor was killed."
-}

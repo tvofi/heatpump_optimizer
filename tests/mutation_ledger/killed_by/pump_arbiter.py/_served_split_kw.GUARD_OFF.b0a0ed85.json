@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/pump_arbiter.py:_served_split_kw GUARD_OFF b0a0ed85",
-  "killed_by": "tests/features_actuation.py",
-  "old": "        if kw is not None and s is not None and kw > s:",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=4."
-}

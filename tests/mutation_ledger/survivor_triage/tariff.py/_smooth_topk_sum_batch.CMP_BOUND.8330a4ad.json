@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/tariff.py:_smooth_topk_sum_batch CMP_BOUND 8330a4ad",
-  "old": "            hi = np.where(done | (count > 0), hi, mid)",
-  "reason": "Equivalent (CMP_BOUND `count > 0` -> `>=` in `hi` update): `done` is already True whenever `abs(count) < 1e-6` (including `count == 0.0`), so `done | ...` masks `count == 0.0` out identically.",
-  "verdict": "equivalent"
-}

@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/zone_answers.py:answer_problem GUARD_OFF cf33b6f6",
-  "killed_by": "tests/config_flow_steps.py",
-  "old": "    if answer.night_c is not None and answer.day_c is not None and answer.night_c > answer.day_c:",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=1."
-}

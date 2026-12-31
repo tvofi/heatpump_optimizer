@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/emitters.py:opened_house GUARD_OFF d9df8095",
-  "old": "    if len(fl) < 2 or fl[0] is None or state.upper_slab_temperature is not None:",
-  "reason": "opened_house fast-return guard before with_upper_slab; with_upper_slab begins with the exact same `if len(floors) < 2 or floors[0] is None or state.upper_slab_temperature is not None: return state`, so falling through returns the identical state.",
-  "verdict": "equivalent"
-}

@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/emitters.py:steepest_slope RETURN_DEL b2f4f93d",
-  "killed_by": "tests/guard_pins.py",
-  "old": "    return ua * (1.0 + bend) * steepening(hottest_c - 10.0, bend) if bend else ua",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

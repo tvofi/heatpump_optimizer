@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/freq_control.py:FrequencyMap.observe CLAMP_DROP 9ffc3787",
-  "killed_by": "tests/features_plan.py",
-  "old": "        if hz < max(1.0, float(hz_min)) or hz > float(hz_max) * 1.05:",
-  "reason": "CLAMP_DROP (`if hz < (1.0) or hz > float(hz_max) * 1.05:`) fails tests/features_plan.py (FAIL:1:freq map: rejects hz below hz_min, kw at 0.05 floor, and zero span without crashing)."
-}

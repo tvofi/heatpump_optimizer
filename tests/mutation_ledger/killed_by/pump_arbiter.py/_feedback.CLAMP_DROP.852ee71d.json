@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/pump_arbiter.py:_feedback CLAMP_DROP 852ee71d",
-  "killed_by": "tests/features_actuation.py",
-  "old": "    aim = max(_step_kw(inp.plan, now, switch, EntryConfig.from_mapping(inp.config)) or 0.0, (1 + FEEDBACK_DEADBAND_SHARE) * low)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`aim = (_step_kw(inp.plan, now, switch, EntryConfig.from_mapping(inp.config)) or 0.0)`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=3."
-}

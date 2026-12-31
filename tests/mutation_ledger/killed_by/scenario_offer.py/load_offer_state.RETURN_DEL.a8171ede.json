@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/scenario_offer.py:load_offer_state RETURN_DEL a8171ede",
-  "killed_by": "tests/features_surface.py",
-  "old": "    return dict(hass.data[_CACHE_KEY])",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
-}
