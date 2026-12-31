@@ -4,3 +4,4 @@
 1798674573 HB waits for reach-never
 1798675014 HB alive
 1798675024 CKPT 12 checks written and red under their faults on two kernels; 12 sites measured equivalent snapshot 0cc80d54f29e
+1798675377 HB waits for done-pin
