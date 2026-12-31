@@ -520,15 +520,19 @@ def kept_in_floor(block: dict, projected: dict) -> set[str]:
 
 
 def reduced_roster(roster: dict, keep: set[str]) -> dict:
-    """`roster` less the groups outside `keep`. A done group's carry moved to one of
-    those goes too: with its destination gone it would read the group open."""
-    known = roster_lib.groups_of(roster)
+    """`roster` less the groups outside `keep`. A merged group's moved carry that the
+    whole roster holds goes too: with its destination gone it would read the group
+    open. One nobody holds stays, so missing work stays open."""
+    groups = roster_lib.groups_of(roster)
+
+    def settled(g: dict, c: str) -> bool:
+        kind, to = roster_lib.carry_mark(c) or ("", "")
+        return kind == "moved" and roster_lib._held(roster_lib.carry_text(c), to, groups, {g["group"]})
 
     def kept(g: dict) -> dict:
         if (g.get("resume") or {}).get("stage") not in roster_lib.DONE_STAGES + ("carries-open",) or not g.get("carry"):
             return g
-        marks = [(c, roster_lib.carry_mark(c) or ("", "")) for c in g["carry"]]
-        return {**g, "carry": [c for c, (kind, to) in marks if kind != "moved" or to in keep or to not in known]}
+        return {**g, "carry": [c for c in g["carry"] if not settled(g, c)]}
     return {**roster, "groups": [kept(g) for g in roster.get("groups") or [] if g.get("group") in keep]}
 
 
@@ -1322,17 +1326,60 @@ def self_test() -> int:
     t("the reduced roster filters entries by name and keeps the rest of the file",
       [g["group"] for g in reduced_roster(roster, {"G1", "OLD"})["groups"]] == ["G1", "OLD"]
       and reduced_roster(roster, set())["cutover"] == 1)
-    with_moves = {"groups": [{"group": "G", "resume": {"stage": s}, "carry": ["a [moved: G2]", "b [moved: OUT]", "c"]}
-                             for s in ("done", "in-progress")] + [{"group": "OUT"}]}
-    t("the reduced roster drops a done group's carry moved to a dropped group, and no other",
-      [g["carry"] for g in reduced_roster(with_moves, {"G", "G2"})["groups"]]
-      == [["a [moved: G2]", "c"], ["a [moved: G2]", "b [moved: OUT]", "c"]])
-    rows = {"groups": [{"group": "NEVER", "resume": {"stage": "done"}, "carry": ["a [moved: WAS]"]},
-                       {"group": "HELD", "resume": {"stage": "carries-open"}, "carry": ["a [moved: OUT]", "c"]},
-                       {"group": "OUT"}]}
-    got = [g["carry"] for g in reduced_roster(rows, {"NEVER", "HELD"})["groups"]]
-    t("the reduced roster keeps a carry moved to no group, so missing work stays open", got[0] == ["a [moved: WAS]"], repr(got))
-    t("the reduced roster drops a carries-open group's carry moved to a dropped group", got[1] == ["c"], repr(got))
+    stages = {"DONE": "done", "MERGED": "carries-open", "LIVE": "in-progress"}
+    moves = ["a [moved: OUT]", "b [moved: OUT]", "a [moved: WAS]", "a [moved: MID]", "c"]
+    rows = {"groups": [{"group": n, "resume": {"stage": s}, "carry": list(moves)} for n, s in stages.items()]
+            + [{"group": "MID", "resume": {"stage": "done"}, "carry": ["a [moved: OUT]"]}, {"group": "OUT", "carry": ["a"]}]}
+    got = {g["group"]: g["carry"] for g in reduced_roster(rows, {*stages, "MID"})["groups"]}
+    t("the reduced roster drops a merged group's moved carry the whole roster holds, and keeps one nobody holds",
+      got == {"DONE": moves[1:3] + ["c"], "MERGED": moves[1:3] + ["c"], "LIVE": moves, "MID": []}, repr(got))
+
+    sys.path.insert(0, str(ROOT / "tests"))
+    sys.path.append(str(ROOT / "tools" / "plan"))
+    import replan
+    from throwaway_git import throwaway_git_environ, throwaway_git_init
+    with throwaway_git_environ(), tempfile.TemporaryDirectory(prefix="plan-audit-reduced-") as tmp:
+        repo = Path(tmp)
+        throwaway_git_init(repo, "-q", "-b", "main")
+        (repo / "a.py").write_text("a = 1\n")
+        git("add", "-A", cwd=repo); git("commit", "-qm", "a", cwd=repo)
+        sha = git("rev-parse", "HEAD", cwd=repo)
+        git("update-ref", "refs/remotes/origin/main", sha, cwd=repo)
+
+        def rows_group(name: str, stage: str, *carry: str) -> dict:
+            return {"group": name, "files": ["a.py"], "carry": list(carry), "after": [],
+                    "resume": {"stage": stage, "commit": sha}}
+
+        def rows_derived(groups: list) -> dict:
+            r = {"groups": json.loads(json.dumps(groups))}
+            roster_lib.derive_done(r, str(repo), "wave-r13-groups.json")
+            return r
+
+        def rows_reads(r: dict) -> tuple:
+            """(the rule's answer, the planner's) for group A."""
+            by_name = roster_lib.groups_of(r)
+            planned = replan.dependency_graph(by_name, {})[2]
+            return ("open" if roster_lib.is_open(by_name["A"]) else "done",
+                    "done" if "A" in planned else "open")
+
+        own, rows_move = f"own [implemented: {sha}]", "x [moved: {}]".format
+        rows_out = lambda *c: rows_group("OUT", "in-progress", *c)
+        for name, want, keep, groups in (
+            ("a carry moved to a group that never was", ("open", "open"), {"A"},
+             [rows_group("A", "done", rows_move("NEVER"), own)]),
+            ("carries-open, all answered, OUT holds the text", ("open", "done"), {"A"},
+             [rows_group("A", "carries-open", rows_move("OUT"), own), rows_out("x")]),
+            ("OUT no longer holds the text", ("open", "open"), {"A"},
+             [rows_group("A", "done", rows_move("OUT"), own), rows_out("y")]),
+            ("a ring A to OUT to A", ("open", "open"), {"A"},
+             [rows_group("A", "done", rows_move("OUT"), own), rows_out(rows_move("A"))]),
+            ("a chain A to B to OUT, B kept, OUT holds the text", ("done", "done"), {"A", "B"},
+             [rows_group("A", "done", rows_move("B"), own), rows_group("B", "done", rows_move("OUT"), own), rows_out("x")]),
+        ):
+            whole = rows_reads(rows_derived(groups))
+            cut = rows_reads(rows_derived(reduced_roster(rows_derived(groups), keep)["groups"]))
+            t(f"the reduced roster answers as the whole one: {name}", whole == cut == want,
+              f"whole {whole} reduced {cut}")
 
     def plan_of(groups: dict, cp: float, wall: float, blob: str = "b0", version: str = "1.0.0") -> dict:
         return {"generated": {"roster_blob": blob, "start": when(0), "version": version,
