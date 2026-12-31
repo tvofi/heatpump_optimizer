@@ -1,7 +1,7 @@
 {
   "id": "r13-find-D0-s3-neon",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-6",
-  "updated_at": "2026-12-31T20:21:48Z",
-  "note": "dispatched on cloud-6"
+  "updated_at": "2026-12-31T22:19:46Z",
+  "note": "fa48a4c15f9c3b6322b42b48cbd665a682aabe73 - D0-s3-twin: M4 1200/1200, M5 300/300, M6 24/24 coord C1-C9/C11, M7 130/130, M8 40/40; 3 medium bugs (D0-s3-71..73), 0 schema/closure/leak errors"
 }
