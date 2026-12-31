@@ -1,6 +1,66 @@
 {
-  "state": "claimed",
+  "state": "done",
+  "head": "e6ef825df944f1b9367c351208cb42ddae23fea4",
+  "pushed_refs": [
+    "refs/heads/probe/r13-find-D16-s2-neon"
+  ],
+  "note": "Completed D16-s2-twin full-coverage continuation: D16.M3 1022/1022, D16.M4 1022/1022 (not_reached=[], unfinished=[]), 6 findings (4 preserved + D16-s2-75, D16-s2-76), orphan commit force-pushed & verified.",
+  "checks": [
+    {
+      "cmd": "h_group_a_states.py",
+      "rc": 0,
+      "last_line": "ALL 11 D16 Group A remaining cells PASSED"
+    },
+    {
+      "cmd": "h_group_bc_writers_holds.py",
+      "rc": 0,
+      "last_line": "ALL 33 D16 Group B+C writers and actuator holds PASSED"
+    },
+    {
+      "cmd": "h_group_d_nonwrite_holds.py",
+      "rc": 0,
+      "last_line": "ALL 16 D16 Group D non-write holds PASSED"
+    },
+    {
+      "cmd": "h_f5_feedback_unavail_drift.py",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "h_f6_unavail_writes.py",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "disjoint-partition proof (91+63+588+280 vs enumerate.py d16-writes --cells)",
+      "rc": 0,
+      "last_line": "EXACT DISJOINT PARTITION VERIFIED: 91 + 63 + 588 + 280 = 1022"
+    },
+    {
+      "cmd": "REPORT.json schema + host-path leak validation",
+      "rc": 0,
+      "last_line": "SCHEMA_AND_LEAK_CHECK OK findings=6 non_findings=15 harnesses=14 files_scanned=17"
+    },
+    {
+      "cmd": "git ls-remote origin refs/heads/probe/r13-find-D16-s2-neon",
+      "rc": 0,
+      "last_line": "e6ef825df944f1b9367c351208cb42ddae23fea4\trefs/heads/probe/r13-find-D16-s2-neon"
+    }
+  ],
+  "not_run": [
+    "tools/audit/product_reads.py operation (not re-run per continuation rule 2)",
+    "prior harnesses h_f1..h_f4, h_m3_m4_extra, h_operation_ledger, m3_timing_order, m4_effect_pump (not re-run per continuation rule 2)",
+    "tools/audit/operation_runner.py",
+    "tools/audit/classes/n_record_before_send.py",
+    "tools/audit/classes/p11_write_record.py",
+    "tests/run.sh",
+    "tests/features_actuation.py",
+    "tests/features_cycle.py",
+    "tests/entities.py",
+    "tests/replay.py",
+    "tests/stress.py",
+    "tests/ha_contract.py"
+  ],
   "worker": "cloud-1",
-  "updated_at": "2026-12-31T20:57:07Z",
-  "note": "claimed by cloud-1"
+  "updated_at": "2026-12-31T21:11:53Z"
 }
