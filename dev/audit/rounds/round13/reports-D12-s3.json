@@ -1,0 +1,321 @@
+{
+  "box": "D12-s3",
+  "missing": [],
+  "reports": {
+    "D12-s3": {
+      "dimension": "D12",
+      "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+      "report_path": "dev/audit/rounds/round13/D12/s3/REPORT.md",
+      "exposure": "",
+      "coverage": [
+        {
+          "step": "D12.M3",
+          "enumerator": "python3 -I tools/audit/enumerate.py d12-cells --pairs",
+          "universe": 28671,
+          "examined": 28671,
+          "not_reached": [],
+          "redispatched": [
+            {
+              "item": "C1",
+              "state": "examined"
+            },
+            {
+              "item": "C2",
+              "state": "examined"
+            },
+            {
+              "item": "C6",
+              "state": "examined"
+            }
+          ],
+          "evidence": "tests/generality_matrix.py passed on rows drawing all 240 levels and 28425 pairs; of these 239 levels and 28175 pairs were also carried by a house through real coordinator cycles (coverage.py). The rest are refused by name or drawn by the matrix alone. Card and five blueprints: card_houses.mjs, surface_dump.py. Heat-pump axes: surfaces.py, ecl_freq.py, idle_charge.py, boost_unmetered.py, counter_spans.py. Ledger: 152 levels witnessed; 41 levels (units, language, HA versions, operation mode, sizes) have no observable in that read. Known open D12-s3-03 met."
+        },
+        {
+          "step": "D12.M5",
+          "enumerator": "python3 -I tools/audit/enumerate.py d12-cells --pairs",
+          "universe": 28671,
+          "examined": 28671,
+          "not_reached": [],
+          "redispatched": [
+            {
+              "item": "C3",
+              "state": "examined"
+            },
+            {
+              "item": "C4",
+              "state": "examined"
+            },
+            {
+              "item": "C5",
+              "state": "examined"
+            },
+            {
+              "item": "C7",
+              "state": "examined"
+            }
+          ],
+          "evidence": "The harness that covered each cell was run on the reference plants: null_control.py (the cycles), the degC number arm of surfaces.py, the metered and duty-entity arms of the two findings, reference_all in card_houses.mjs, and the matrix\u2019s own null controls (tests/generality_matrix.py --self-test passed). None failed, so no failure is handed to another dimension except the lead on peak_threshold_kw."
+        }
+      ],
+      "unfinished": [],
+      "findings": [
+        {
+          "id": "D12-s3-01",
+          "scope": "D12-s3",
+          "step": "D12.M3",
+          "title": "A hot-water charge started while the plan idles is booked as space heating",
+          "severity": "medium",
+          "claim": "On a pump with a tank thermometer and a power meter but no mode or duty entity, a charge the pump starts itself in an interval the plan left idle is booked entirely as space heating; the same charge books as hot water when the plan asked for space heat.",
+          "mechanism": "heat_energy.unplanned_charge requires `a.dhw <= 0.0 < a.space`. An idle plan has weight 0/0, so the tank's rise is ignored, and booked_dhw_share falls to dhw_share, where a split with no weight is all space. coordinator._accumulate_energy books kWh and cost on it, _settle_interval_diag apportions the diagnosis on it, and HeatEnergyMeter.dhw_heat_step reads the charge as no hot-water heat.",
+          "evidence": {
+            "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s3/idle_charge.py",
+            "harness_path": "dev/audit/rounds/round13/D12/s3/idle_charge.py",
+            "value": 12.6,
+            "unit": "kWh over 5 simulated days (14 idle-plan charges of 0.9 kWh, of 30 charges)",
+            "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+            "machine": "x86_64, Intel Xeon 2.80 GHz, 4 cores, Python 3.14, cloud box B6",
+            "cpu_or_wall": "count",
+            "contention_note": "shared with this seat's other runs; a deterministic count, not a timing",
+            "tolerance": "exact",
+            "load1": 4.16,
+            "thread_factor": 1.0
+          },
+          "instrumented_symbol": "heat_energy:HeatEnergyMeter.booked_dhw_share",
+          "perturbation": {
+            "change": "heat_energy.unplanned_charge also accepts an interval planned idle (a.space <= 0, a.dhw <= 0): idle_charge.py --perturb",
+            "expected_direction": "to_zero",
+            "observed_value": 0.0
+          },
+          "metric_definition": "kWh of self-started hot-water charges added to space_energy_kwh in intervals whose plan asked nothing of either circuit",
+          "phenomenon_property": "An interval whose tank thermometer shows a charge is booked as hot water whatever the plan asked, an idle plan included",
+          "seam_rule": "grep -n 'unplanned_charge(\\|booked_dhw_share(\\|dhw_share(' custom_components/heatpump_optimizer/*.py",
+          "null_control": {
+            "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s3/idle_charge.py --null",
+            "value": 0.0,
+            "note": "same charges, the pump names its duty (heat_pump_duty_entity): nothing misbooked"
+          },
+          "leave_one_out": {
+            "cells": 5,
+            "min": 0.9,
+            "max": 4.5,
+            "drop_most_favourable": 8.1
+          },
+          "reproduction_steps": [
+            "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s3/idle_charge.py",
+            "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s3/idle_charge.py --perturb",
+            "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s3/idle_charge.py --null"
+          ],
+          "proposed_fix_scope": "heat_energy.unplanned_charge: let the tank's rise decide on an idle split as well; the callers stay as they are",
+          "files": [
+            "custom_components/heatpump_optimizer/heat_energy.py",
+            "custom_components/heatpump_optimizer/coordinator.py"
+          ],
+          "expected_golden_drift": [],
+          "stop_rule_class": "bug",
+          "class_guess": "N-event-misattribution"
+        },
+        {
+          "id": "D12-s3-02",
+          "scope": "D12-s3",
+          "step": "D12.M3",
+          "title": "A boost on a pump with no power meter books up to 1.8 times what the pump can draw",
+          "severity": "medium",
+          "claim": "With no power entity, an interval under a space and a hot-water boost books 1.80 times the pump's configured maximum electricity, in every one of six plants; a hot-water boost alone over a heating plan books up to 1.73 times.",
+          "mechanism": "boost.overlay sets space power to max_power and hot water to 0.8 x max_power (or adds the latter to the plan's space power) with no shared ceiling. With no meter coordinator._accumulate_energy takes planned_space + planned_dhw as the interval's real draw, so energy and cost totals gain electricity no pump used.",
+          "evidence": {
+            "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s3/boost_unmetered.py",
+            "harness_path": "dev/audit/rounds/round13/D12/s3/boost_unmetered.py",
+            "value": 1.8,
+            "unit": "ratio to the pump's maximum",
+            "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+            "machine": "x86_64, Intel Xeon 2.80 GHz, 4 cores, Python 3.14, cloud box B6",
+            "cpu_or_wall": "ratio",
+            "contention_note": "shared with this seat's other runs; a deterministic count, not a timing",
+            "tolerance": "+-0.01",
+            "load1": 4.65,
+            "thread_factor": 1.0
+          },
+          "instrumented_symbol": "boost:overlay",
+          "perturbation": {
+            "change": "boost.overlay's space draw is held to max_power less the hot-water draw: boost_unmetered.py --perturb",
+            "expected_direction": "down",
+            "observed_value": 1.0
+          },
+          "metric_definition": "electricity added to total_energy_kwh in one boosted interval / (max_electrical_power x interval hours)",
+          "phenomenon_property": "No action the overlay publishes asks for more than the pump's maximum over both circuits, and no interval books more",
+          "seam_rule": "grep -n 'max_power\\|dhw_power' custom_components/heatpump_optimizer/boost.py && grep -n '_planned_split(' custom_components/heatpump_optimizer/coordinator.py",
+          "null_control": {
+            "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s3/boost_unmetered.py",
+            "value": 1.0,
+            "note": "same double boost with a power meter reading the pump's maximum; no boost at all reads 1.000"
+          },
+          "leave_one_out": {
+            "cells": 6,
+            "min": 1.8,
+            "max": 1.8,
+            "drop_most_favourable": 1.8
+          },
+          "reproduction_steps": [
+            "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s3/boost_unmetered.py",
+            "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s3/boost_unmetered.py --perturb"
+          ],
+          "proposed_fix_scope": "boost.overlay: share max_power between the two boosted circuits; or cap the unmetered draw where it is booked",
+          "files": [
+            "custom_components/heatpump_optimizer/boost.py",
+            "custom_components/heatpump_optimizer/coordinator.py"
+          ],
+          "expected_golden_drift": [],
+          "stop_rule_class": "bug",
+          "class_guess": "new"
+        }
+      ],
+      "non_findings": [
+        {
+          "claim": "Accepted whole houses through two real coordinator cycles, every sensor platform, a 15 min boost per channel and its expiry, and each operation mode: no raise, skipped step, non-finite value, invented hot water, unconfigured write or missing plan",
+          "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s3/cycle_houses.py --shard 0/1 --cycles 2 --out F",
+          "value": "0 of 165 houses broken; 112104 entity reads, 260 boosts, 825 mode runs; 10 stiff houses solved under a counted work budget"
+        },
+        {
+          "claim": "All-pairs matrix: units, metadata, form refusals by name, solver",
+          "command": "PYTHONPATH=tests/hastub python3 tests/generality_matrix.py",
+          "value": "rows=73 passed=73 failed=0 accepted=11 expected_refused=62 levels=240/240 pairs=28425/28425 missing_levels=0 missing_pairs=0"
+        },
+        {
+          "claim": "Space, hot-water and valve set-points land on the right service, in range and in unit, over number, input_number, climate and water_heater, degC and degF, indoor/flow/return, modulating and on/off",
+          "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s3/surfaces.py",
+          "value": "0 of 76 cells broken, 0 unwritten; --fault (hot water, modulating) breaks 4 of 8"
+        },
+        {
+          "claim": "ECL110 topics (direct, legacy, both), heat-curve entity (offset, persistent) and frequency; no frequency write on an on/off pump; every surface restored on Off",
+          "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s3/ecl_freq.py",
+          "value": "0 of 36 arms broken; --fault breaks 33"
+        },
+        {
+          "claim": "Null control: reference plants (coord_all_features, fully mapped, goldens everything_on and wood_two_tank) and six shrunk plants",
+          "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s3/null_control.py",
+          "value": "0 of 4 reference and 0 of 6 shrunk plants broken; available entities 61 -> 59 without the indoor sensor, 53 without hot water; --fault breaks the first of 4 (the integration logs a failing step once per process, so the later plants read clean; the unfaulted run and the house sweep log none at all)"
+        },
+        {
+          "claim": "quick_setup: the resolved plant is the one answered",
+          "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s3/setup_probe.py",
+          "value": "0 of 92160 answer sets differ; --fault 11520 of 23040"
+        },
+        {
+          "claim": "prefill_offer: every labelled corpus device is offered, an empty one is not",
+          "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s3/setup_probe.py",
+          "value": "8 of 8 offered"
+        },
+        {
+          "claim": "repairs: the hot-water fix lands 60 degC on every domain the slot offers, degF included",
+          "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s3/repairs_probe.py",
+          "value": "0 of 5 offered entities miss; select and sensor, which the slot does not offer, clear the issue unwritten"
+        },
+        {
+          "claim": "The card on 13 off-reference houses' own plans, hot water or none",
+          "command": "node dev/audit/rounds/round13/D12/s3/card_houses.mjs PLANS.json",
+          "value": "0 of 13 broken; --fault 13 of 13"
+        },
+        {
+          "claim": "The five blueprints name only events, fields, attributes and services the integration has",
+          "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s3/surface_dump.py",
+          "value": "0 of 29 literals missing; --fault 1"
+        },
+        {
+          "claim": "known open D12-s3-03 still reproduces, at the reading: a charge's span is read whole as space heat. The house learner's gate stayed shut in this rig, so the fold itself was not shown",
+          "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s3/counter_spans.py",
+          "value": "charge spans read as space: 2 of 4 (3 K rise), 2 of 4 (no tank probe), 1 of 4 (8 K rise); 0 of 4 with a duty entity"
+        },
+        {
+          "claim": "A large zoned house on a throttling valve and a 35 L tank finishes its solve inside work.DEADLINE_S here",
+          "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s3/solve_units.py 38",
+          "value": "122758 units, 218 s CPU (provisional: true) against 1800 s"
+        },
+        {
+          "claim": "Generality ledger read",
+          "command": "python3 -I tools/audit/product_reads.py generality --ledger dev/audit/rounds/round13/D12/s3/generality.tsv --repo . --jobs 1",
+          "value": "RESULT read=generality universe=28671 examined=827 levels=152 pairs=675 reached-only=0"
+        }
+      ],
+      "harnesses": [
+        "dev/audit/rounds/round13/D12/s3/boost_unmetered.py",
+        "dev/audit/rounds/round13/D12/s3/card_houses.mjs",
+        "dev/audit/rounds/round13/D12/s3/counter_spans.py",
+        "dev/audit/rounds/round13/D12/s3/coverage.py",
+        "dev/audit/rounds/round13/D12/s3/cycle_houses.py",
+        "dev/audit/rounds/round13/D12/s3/ecl_freq.py",
+        "dev/audit/rounds/round13/D12/s3/gen_levels.py",
+        "dev/audit/rounds/round13/D12/s3/idle_charge.py",
+        "dev/audit/rounds/round13/D12/s3/lv_000.py",
+        "dev/audit/rounds/round13/D12/s3/lv_001.py",
+        "dev/audit/rounds/round13/D12/s3/lv_002.py",
+        "dev/audit/rounds/round13/D12/s3/lv_003.py",
+        "dev/audit/rounds/round13/D12/s3/lv_004.py",
+        "dev/audit/rounds/round13/D12/s3/lv_005.py",
+        "dev/audit/rounds/round13/D12/s3/lv_006.py",
+        "dev/audit/rounds/round13/D12/s3/lv_007.py",
+        "dev/audit/rounds/round13/D12/s3/lv_008.py",
+        "dev/audit/rounds/round13/D12/s3/lv_009.py",
+        "dev/audit/rounds/round13/D12/s3/lv_010.py",
+        "dev/audit/rounds/round13/D12/s3/lv_011.py",
+        "dev/audit/rounds/round13/D12/s3/lv_012.py",
+        "dev/audit/rounds/round13/D12/s3/lv_014.py",
+        "dev/audit/rounds/round13/D12/s3/lv_018.py",
+        "dev/audit/rounds/round13/D12/s3/lv_019.py",
+        "dev/audit/rounds/round13/D12/s3/lv_029.py",
+        "dev/audit/rounds/round13/D12/s3/lv_033.py",
+        "dev/audit/rounds/round13/D12/s3/lv_036.py",
+        "dev/audit/rounds/round13/D12/s3/lv_037.py",
+        "dev/audit/rounds/round13/D12/s3/lv_040.py",
+        "dev/audit/rounds/round13/D12/s3/lv_043.py",
+        "dev/audit/rounds/round13/D12/s3/lv_058.py",
+        "dev/audit/rounds/round13/D12/s3/lv_068.py",
+        "dev/audit/rounds/round13/D12/s3/lv_075.py",
+        "dev/audit/rounds/round13/D12/s3/lv_078.py",
+        "dev/audit/rounds/round13/D12/s3/lv_082.py",
+        "dev/audit/rounds/round13/D12/s3/lv_085.py",
+        "dev/audit/rounds/round13/D12/s3/lv_100.py",
+        "dev/audit/rounds/round13/D12/s3/lv_102.py",
+        "dev/audit/rounds/round13/D12/s3/lv_134.py",
+        "dev/audit/rounds/round13/D12/s3/lv_150.py",
+        "dev/audit/rounds/round13/D12/s3/lv_165.py",
+        "dev/audit/rounds/round13/D12/s3/lv_166.py",
+        "dev/audit/rounds/round13/D12/s3/lv_167.py",
+        "dev/audit/rounds/round13/D12/s3/lv_168.py",
+        "dev/audit/rounds/round13/D12/s3/lv_169.py",
+        "dev/audit/rounds/round13/D12/s3/lv_171.py",
+        "dev/audit/rounds/round13/D12/s3/lv_177.py",
+        "dev/audit/rounds/round13/D12/s3/lv_178.py",
+        "dev/audit/rounds/round13/D12/s3/lv_180.py",
+        "dev/audit/rounds/round13/D12/s3/lv_181.py",
+        "dev/audit/rounds/round13/D12/s3/lv_182.py",
+        "dev/audit/rounds/round13/D12/s3/lv_184.py",
+        "dev/audit/rounds/round13/D12/s3/lv_185.py",
+        "dev/audit/rounds/round13/D12/s3/lv_187.py",
+        "dev/audit/rounds/round13/D12/s3/lv_189.py",
+        "dev/audit/rounds/round13/D12/s3/lv_191.py",
+        "dev/audit/rounds/round13/D12/s3/lv_199.py",
+        "dev/audit/rounds/round13/D12/s3/null_control.py",
+        "dev/audit/rounds/round13/D12/s3/repairs_probe.py",
+        "dev/audit/rounds/round13/D12/s3/setup_probe.py",
+        "dev/audit/rounds/round13/D12/s3/solve_units.py",
+        "dev/audit/rounds/round13/D12/s3/substeps.py",
+        "dev/audit/rounds/round13/D12/s3/surface_dump.py",
+        "dev/audit/rounds/round13/D12/s3/surfaces.py"
+      ],
+      "leads": [
+        {
+          "owner_seat": "unknown",
+          "file": "custom_components/heatpump_optimizer/coordinator.py",
+          "symbol": "_build_data_dict",
+          "what": "peak_threshold_kw is infinite in the published payload of coord_all_features, the reference plant, with a peak tariff on and no peak booked yet (D8's matter)"
+        },
+        {
+          "owner_seat": "unknown",
+          "file": "custom_components/heatpump_optimizer/zone_physics.py",
+          "symbol": "nzone_substeps",
+          "what": "a throttling valve on the default 35 L tank takes 8 explicit sub-steps per plan step, 25 on the largest declared house; one full solve there took 218 s CPU on a 2.8 GHz Xeon, and work.refusal denies zoned houses without a store the shortened solve (D9's matter)"
+        }
+      ]
+    }
+  }
+}
