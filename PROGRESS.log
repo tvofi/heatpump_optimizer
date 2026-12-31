@@ -1,2 +1,3 @@
 1798747561 INIT r12-fix-r12-owner-release-speed-r2
 1798747566 HB alive
+1798747639 DONE DONE head 30d0087e96687ff166195f9469247dd4269b5ce1: stale job, nothing to fix or push. The repair asked for after the 5fe39e23 block is already in this head, reviewed 'merge' (verdict 75cd24f7) and an ancestor of origin/main 0875fa9d; self-test there 13 passed 0 failed. Body (archive/handoff-body) has the known case and the round counts. No ref pushed: handoff is archived at this head. Queue: drop this job.
