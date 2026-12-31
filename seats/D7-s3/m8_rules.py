@@ -35,7 +35,20 @@ for w in ws:
     c = C(H.FakeHass({}), H.FakeEntry(data=cfg)); on = c._comfort_weight()
     off = C(H.FakeHass({}), H.FakeEntry(data=dict(cfg, comfort_learning_enabled=False)))._comfort_weight()
     bad += abs(on - off) > 1e-9
-    dom = SS.__dict__; print("CELL weight configured=%.1f planned: learning off=%.2f on=%.2f evidence=%s" % (w, off, on, c._comfort_learner.evidence))
+    print("CELL weight configured=%.1f planned: learning off=%.2f on=%.2f evidence=%s" % (w, off, on, c._comfort_learner.evidence))
+import asyncio
+for w in ws:  # what the store hands back after a restart, under the domain store_schema gives the same weight
+    cfg = {"tibber_token": "x", "weather_entity": "weather.home", "comfort_weight": w, "comfort_learning_enabled": True}
+    hass = H.FakeHass({}); c = C(hass, H.FakeEntry(data=cfg)); L = c._comfort_learner
+    for k in range(6):
+        L.record_override(CL.OverrideEvent(when=datetime(2026, 1, 1, 8 + k, tzinfo=timezone.utc), delta_c=1.0, indoor_temp=20.0, planned_setpoint=20.0))
+
+    async def trip():
+        await c._accuracy_store.async_save({"comfort": L.as_dict()}); return await c._accuracy_store.async_load()
+    back = CL.ComfortLearner.from_dict((asyncio.run(trip()) or {}).get("comfort"), w)
+    gone = L.overrides > 0 and back.overrides == 0; lost += gone
+    print("CELL restart configured=%.1f overrides before=%d after=%d learned before=%.2f after=%.2f" % (w, L.overrides, back.overrides, L.learned_weight, back.learned_weight))
+print("RESULT weights_losing_evidence_at_restart=%d of %d" % (lost, len(ws)))
 top = CL.ComfortLearner(configured_weight=hi, learned_weight=hi)
 now = datetime(2026, 1, 1, tzinfo=timezone.utc)
 for k in range(400):
