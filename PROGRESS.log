@@ -8,3 +8,4 @@
 1798740865 CKPT repair written, test red before and green after snapshot 21f89496099b
 1798741267 CKPT committed; mutants done snapshot 8096d0fea97f
 1798741346 HB alive
+1798741632 HB waits for done-gate
