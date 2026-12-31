@@ -6195,6 +6195,546 @@ R.check(
     _or_differs("apply_schedule", {"dhw_setpoint": (30, 75)}, _or_forms["apply_schedule"])[0] != [],
 )
 
+# -- R13: what the card types is what the program holds ----------------------
+# The card is a second language, so nothing it types can import the constant it
+# copies. The three listers below read the candidates out of the card's own
+# source; one they cannot place is a problem naming its line, never a skip.
+import re as _cp_re  # noqa: E402
+
+sys.path.insert(0, str(_fl_pathlib.Path(__file__).resolve().parent.parent / "tools/audit/archscore"))
+from metrics.card import tokenize as _cp_tokenize  # noqa: E402
+from heatpump_optimizer import const as _cp_const, currency as _cp_currency, wood_fuel as _cp_wood  # noqa: E402
+
+#: Each slider and number field of the card, by class, and the setting it edits.
+_CP_SETTING = {"wi-temp": "comfort_temp_day", "wi-dhw-min": "dhw_min_temperature",
+               "wi-quiet-frac": "silent_mode_power_fraction", "sp-setpoint": "mixing_valve_target",
+               "wi-wood-liters": "liters"}
+#: A bound the card reads instead of typing it: the attribute it comes from.
+_CP_READ_BOUND = {("wi-dhw-min", "max"): "dhw_min_temperature_max"}
+#: A what-if draft field the card clamps outside its slider, and that slider.
+_CP_DRAFT = {"comfort": "wi-temp"}
+#: Sliders finer than the settings page on purpose (#3783): a service stores any
+#: value in range, and a coarser slider shows a stored 21.3 or 0.62 as another.
+_CP_FINER = {"wi-temp", "wi-dhw-min", "wi-quiet-frac"}
+#: Fallbacks of attributes that are no option. Before a setpoint is published
+#: the hot-water ceiling is the default minimum itself.
+_CP_DEFAULT = {"manual_plan_window_hours": _cp_const.MANUAL_PLAN_WINDOW_HOURS,
+               "dhw_min_temperature_max": _cp_const.DEFAULT_DHW_MIN_TEMP, "currency": _cp_currency.FALLBACK_CURRENCY}
+#: Attributes Home Assistant writes, and the one unit the card assumes for a reading that states none.
+_CP_HA = {"device_class", "friendly_name", "options", "restored", "supported_features", "unit_of_measurement"}
+_CP_HA_DEFAULT = {"unit_of_measurement": "°C"}
+#: Read by the card and published by nobody: the reason and the group that owns it.
+#: An entry fails once its name is published, or once the card stops reading it.
+_CP_UNPUBLISHED = {
+    "zones": ("the card half of the zone rows; docs/architecture.md says none are published yet", "R13-NZONE-FULL-MODEL"),
+    "zone_forecast": ("the card half of the room traces, published with the rows", "R13-NZONE-FULL-MODEL"),
+    "unique_id": ("Home Assistant puts no unique id in a state, so a renamed away entity is not found by it", "none yet"),
+}
+_CP_WORD = _cp_re.compile(r"[\w$]+")
+_CP_GAP = _cp_re.compile(r"\s+|//[^\n]*|/\*.*?\*/", _cp_re.S)
+_CP_REGEX = _cp_re.compile(r"/(?:\\.|\[(?:\\.|[^\]\\\n])*\]|[^/\\\n\[])+/\w*")
+
+
+class _CpCard:
+    """The card as tokens with their lines, its bracket pairs and its functions."""
+
+    def __init__(self, src):
+        self.src, self.tok, self.line = src, _cp_tokenize(src, strings=True), []
+        at, line = 0, 1
+        for tok in self.tok:
+            while gap := _CP_GAP.match(src, at):
+                line, at = line + src.count("\n", at, gap.end()), gap.end()
+            size = (_CP_REGEX.match(src, at).end() - at if tok == "R"
+                    else len(tok) + {"W": 0, "H": 1, "M": 1, "T": 0}[tok[1]] if tok[0] == "`" else len(tok))
+            self.line.append(line)
+            line, at = line + src.count("\n", at, at + size), at + size
+        self.close, self.outer, stack = {}, [], []
+        for i, tok in enumerate(self.tok):
+            if tok in (")", "]", "}"):
+                self.close[stack.pop()] = i
+            self.outer.append(stack[-1] if stack else None)
+            if tok in ("(", "[", "{"):
+                stack.append(i)
+        self.open = {b: a for a, b in self.close.items()}
+        self.functions = []  # (name or "", parameter names, first body token, past the last)
+        for i, tok in enumerate(self.tok):
+            if tok == "=>":
+                head = self.open.get(i - 1, i - 1)
+                params = self.args(head) if self.tok[i - 1] == ")" else [(i - 1, i)]
+                name, body = self.tok[head - 2] if self.tok[head - 1] == "=" else "", i + 1
+            elif tok == "{" and self.tok[i - 1] == ")" and _CP_WORD.fullmatch(self.tok[self.open[i - 1] - 1]):
+                head, body = self.open[i - 1], i
+                name, params = self.tok[head - 1], self.args(head)
+                if name in ("if", "for", "while", "switch", "catch"):
+                    continue
+            else:
+                continue
+            last = self.close[body] if self.tok[body] == "{" else self.end(body)
+            self.functions.append((name, [self.tok[a] for a, _b in params], body, last))
+        self.numbers = {m[1]: float(m[2]) for m in _cp_re.finditer(r"^const (\w+) = (-?[\d.]+);", src, _cp_re.M)}
+
+    def end(self, i):
+        """The token that ends the expression starting at ``i``."""
+        while i < len(self.tok) and self.tok[i] not in (")", "]", "}", ",", ";"):
+            i = self.close.get(i, i) + 1
+        return i
+
+    def args(self, paren):
+        out, i = [], paren + 1
+        while i < self.close[paren]:
+            out.append((i, self.end(i)))
+            i = out[-1][1] + 1
+        return out
+
+    def calls(self, name):
+        """The opening parenthesis of each call of ``name``, its definitions left out."""
+        return [i + 1 for i, tok in enumerate(self.tok)
+                if tok == name and self.tok[i + 1] == "(" and self.tok[self.close[i + 1] + 1] != "{"]
+
+    def inside(self, i, param=None):
+        """The innermost function around token ``i``, the innermost with that parameter when one is named."""
+        return min((f for f in self.functions if f[2] <= i < f[3] and (param is None or param in f[1])),
+                   key=lambda f: f[3] - f[2], default=None)
+
+    def literal(self, a, b):
+        """The number, string or absence tokens ``a`` to ``b`` spell; KeyError where they compute one."""
+        words = self.tok[a:b]
+        if len(words) == 1 and words[0][0] == '"':
+            return words[0][1:-1] or None
+        if len(words) == 1 and _cp_re.fullmatch(r"[\d.]+", words[0]):
+            return float(words[0])
+        if words in (["null"], ["false"], ["{", "}"], ["[", "]"]):
+            return None
+        return self.numbers["".join(words)]
+
+
+class _CpReads:
+    """Every attribute name the card reads: ``found`` is (name, line, token after the read)."""
+
+    def __init__(self, card):
+        self.card, self.found, self.lost = card, [], []
+        self._seen, self._accessors = set(), {"attrsOf"}
+        tok, own = card.tok, next((f for f in card.functions if f[0] == "attrsOf"), ("", [], 0, 0))
+        for i, word in enumerate(tok):
+            if word == "attributes" and tok[i - 1] in (".", "?.") and not own[2] <= i < own[3]:
+                self._follow(i - 2 if tok[i - 2] != ")" else card.open[i - 2], i + 1)
+        done = set()
+        while self._accessors - done:
+            name = (self._accessors - done).pop()
+            done.add(name)
+            for paren in card.calls(name):
+                start = paren - 1
+                while tok[start - 1] == ".":
+                    start -= 2
+                self._follow(start, card.close[paren] + 1)
+
+    def _lose(self, i, why):
+        self.lost.append((self.card.line[i], why))
+
+    def _names(self, a, b, depth=0):
+        """``(name, line)`` of each value a computed key takes, through parameters to the callers' literals; None if unknown."""
+        card, tok = self.card, self.card.tok
+        if b - a == 1 and tok[a][0] == '"':
+            return [(tok[a][1:-1], card.line[a])]
+        if b - a == 3 and tok[a][:2] == "`H" and tok[b - 1][:2] == "`T":
+            inner = self._names(a + 1, b - 1, depth)
+            return inner and [(tok[a][2:] + k + tok[b - 1][2:], line) for k, line in inner]
+        fn = card.inside(a, tok[a]) if b - a == 1 and depth < 4 else None
+        if fn is None:
+            return None
+        at = fn[1].index(tok[a])
+        if fn[0]:
+            values = [args[at] if at < len(args) else None for args in map(card.args, card.calls(fn[0]))]
+        else:  # a callback over a list typed in place: ["a", "b"].map((key) => ..)
+            paren = card.outer[fn[2] - 1]
+            if paren is None or tok[paren - 3] != "]":
+                return None
+            values = card.args(card.open[paren - 3])
+        found = [v and self._names(*v, depth + 1) for v in values]
+        return [pair for one in found for pair in one] if found and all(found) else None
+
+    def _alias(self, name, a, b):
+        tok = self.card.tok
+        for i in range(a, b):
+            if tok[i] == name and tok[i - 1] not in (".", "?.") and not (tok[i + 1] == ":" and tok[i - 1] in ("{", ",")):
+                self._follow(i, i + 1)
+
+    def _follow(self, a, b):
+        """Tokens ``a`` to ``b`` are an attribute object: record the name read off it, or go where it goes."""
+        card, tok = self.card, self.card.tok
+        if (a, b) in self._seen:
+            return
+        self._seen.add((a, b))
+        while True:
+            if tok[b] in ("||", "??") and tok[b + 1:b + 3] == ["{", "}"]:
+                b += 3
+            elif card.close.get(a - 1) == b and tok[a - 1] == "(" and not _cp_re.fullmatch(r"[\w$]+|\)|\]", tok[a - 2]):
+                a, b = a - 1, b + 1
+            else:
+                break
+        if tok[b] in (".", "?."):
+            self.found.append((tok[b + 1], card.line[b + 1], b + 2))
+            return
+        if tok[b] == "[":
+            names = self._names(b + 1, card.close[b])
+            if names is None:
+                self._lose(b, "a computed attribute name: " + " ".join(tok[b:card.close[b] + 1]))
+            self.found.extend((k, line, card.close[b] + 1) for k, line in names or ())
+            return
+        if tok[b] in ("&&", "?", "===", "!==", "==", "!="):
+            return  # tested, not read
+        around = card.outer[a]
+        while around is not None:
+            if tok[around] == "(" and tok[around - 1] == "stringify":
+                return  # compared whole
+            around = card.outer[around]
+        i = a - 1  # back over the operands to what takes the value
+        while True:
+            if i in card.open:
+                i = card.open[i] - 1
+            elif tok[i] == "(" and not _cp_re.fullmatch(r"[\w$]+|\)|\]", tok[i - 1]):
+                i -= 1
+            elif tok[i] in ("&&", "||", "??", ":", "?", "===", "!==", ".") or (
+                    _CP_WORD.fullmatch(tok[i]) and tok[i] not in ("return", "const", "let")) or tok[i][0] == '"':
+                i -= 1
+            else:
+                break
+        fn = card.inside(a)
+        if tok[i] == "!":
+            return
+        if tok[i] in ("return", "=>") and fn and fn[0]:
+            self._accessors.add(fn[0])
+        elif tok[i] == "=" and tok[i - 2] in ("const", "let"):
+            block = card.outer[i]
+            self._alias(tok[i - 1], b, card.close[block] if block is not None else len(tok))
+        elif tok[i] in ("(", ",") and self._handed(i if tok[i] == "(" else card.outer[i], a):
+            pass
+        else:
+            self._lose(a, "an attribute object goes where this test cannot follow: " + " ".join(tok[max(0, i - 2):b + 2]))
+
+    def _handed(self, paren, a):
+        """Follow the object into the call at ``paren``; False when the callee is not one this test reads."""
+        card, tok = self.card, self.card.tok
+        if paren is None or tok[paren] != "(":
+            return False
+        callee = tok[paren - 1]
+        if callee in ("if", "while"):
+            return True
+        at = next(k for k, (x, y) in enumerate(card.args(paren)) if x <= a < y)
+        if callee == "]":  # table[key](object): each function of the table
+            table = tok[card.open[paren - 1] - 1]
+            brace = next((j + 2 for j, t in enumerate(tok) if t == table and tok[j + 1:j + 3] == ["=", "{"]), None)
+            taken = [f for f in card.functions if brace is not None and card.outer[f[2] - 1] == brace]
+        elif any(f[0] == callee for f in card.functions):
+            taken = [f for f in card.functions if f[0] == callee]
+        else:  # a parameter: the function each caller hands over
+            host = card.inside(a, callee)
+            if host is None or not host[0]:
+                return False
+            spans = [card.args(p)[host[1].index(callee)] for p in card.calls(host[0])]
+            taken = [next((f for f in card.functions if x < f[2] and f[3] in (y, y - 1)), None) for x, y in spans]
+        if not taken or None in taken:
+            return False
+        for _name, params, first, last in taken:
+            if at < len(params):
+                self._alias(params[at], first, last)
+        return True
+
+
+class _CpPublished:
+    """The top-level attribute names each entity class publishes, evaluated from the source."""
+
+    def __init__(self, sources):
+        self.constants, self.functions, self.classes, self.bound, self.home = {}, {}, {}, {}, {}
+        trees = [_cr_ast.parse(text) for text in sources]
+        for tree in trees:
+            for node in tree.body:
+                for target, value in self._assigned(node):
+                    if isinstance(target, _cr_ast.Name):
+                        self.constants[target.id] = value
+        for node in (n for tree in trees for n in _cr_ast.walk(tree)):
+            if isinstance(node, (_cr_ast.FunctionDef, _cr_ast.AsyncFunctionDef)):
+                self.functions.setdefault(node.name, []).append(node)
+                self.home.update({id(x): node for x in _cr_ast.walk(node)})
+            elif isinstance(node, _cr_ast.ClassDef):
+                self.classes[node.name] = node
+            elif isinstance(node, _cr_ast.Dict):
+                for key, value in zip(node.keys, node.values):
+                    self._bind(key, value)
+            else:
+                for target, value in self._assigned(node):
+                    if isinstance(target, _cr_ast.Subscript):
+                        self._bind(target.slice, value)
+
+    @staticmethod
+    def _assigned(node):
+        """``(target, value)`` of each assignment a statement makes, tuples paired."""
+        if not isinstance(node, (_cr_ast.Assign, _cr_ast.AnnAssign, _cr_ast.NamedExpr)) or node.value is None:
+            return
+        for target in node.targets if isinstance(node, _cr_ast.Assign) else [node.target]:
+            if isinstance(target, _cr_ast.Tuple) and isinstance(node.value, _cr_ast.Tuple):
+                yield from zip(target.elts, node.value.elts)
+            else:
+                yield target, node.value
+
+    def _bind(self, key, value):
+        for word in self._words(key):
+            self.bound.setdefault(word, []).append(value)
+
+    def _words(self, node, depth=0):
+        """The strings an expression of constants holds: a dict's are its values'."""
+        if isinstance(node, _cr_ast.Constant):
+            return {node.value} if isinstance(node.value, str) else set()
+        name = getattr(node, "id", getattr(node, "attr", None))
+        if name is not None:
+            return self._words(self.constants[name], depth + 1) if name in self.constants and depth < 4 else set()
+        if isinstance(node, _cr_ast.Call):
+            parts = [node.func.value] if isinstance(node.func, _cr_ast.Attribute) else node.args
+        else:
+            parts = getattr(node, "values", None) or getattr(node, "elts", ())
+        return set().union(*(self._words(part, depth) for part in parts))
+
+    def _member(self, cls, name):
+        own = next((n for n in cls.body if isinstance(n, _cr_ast.FunctionDef) and n.name == name), None)
+        bases = (self.classes.get(getattr(b, "id", "")) for b in cls.bases)
+        return own or next((m for b in bases if b and (m := self._member(b, name))), None)
+
+    def _returned(self, fn, cls, seen):
+        return set().union(*(self._keys(n.value, fn, cls, seen) for n in _cr_ast.walk(fn)
+                             if isinstance(n, _cr_ast.Return) and n.value is not None and self.home[id(n)] is fn))
+
+    def _payload(self, key, seen):
+        """The names of the mapping the coordinator stores under ``key``."""
+        return set().union(*(self._keys(v, self.home.get(id(v)), None, seen)
+                             for word in self._words(key) for v in self.bound.get(word, ())))
+
+    def _keys(self, node, fn, cls, seen):
+        """The top-level keys of the mapping an expression yields; nothing for one it cannot read, so the
+        card's name is then reported rather than passed."""
+        if (id(node), cls) in seen:
+            return set()
+        seen = seen | {(id(node), cls)}
+        go = lambda *parts: set().union(*(self._keys(p, fn, cls, seen) for p in parts))  # noqa: E731
+        if isinstance(node, _cr_ast.Dict):
+            return set().union(*(go(v) if k is None else self._words(k) for k, v in zip(node.keys, node.values)))
+        if isinstance(node, _cr_ast.DictComp):
+            return self._words(node.generators[0].iter)
+        if isinstance(node, _cr_ast.IfExp):
+            return go(node.body, node.orelse)
+        if isinstance(node, _cr_ast.BoolOp):
+            return go(*node.values)
+        if isinstance(node, _cr_ast.NamedExpr):
+            return go(node.value)
+        if isinstance(node, _cr_ast.Subscript):
+            return self._payload(node.slice, seen)
+        if isinstance(node, _cr_ast.Name) and fn is not None:
+            out = set()
+            for target, value in (pair for n in _cr_ast.walk(fn) for pair in self._assigned(n)):
+                if getattr(target, "id", None) == node.id:
+                    out |= go(value)
+                elif isinstance(target, _cr_ast.Subscript) and getattr(target.value, "id", None) == node.id:
+                    out |= self._words(target.slice)
+            return out
+        if isinstance(node, _cr_ast.Attribute) and cls and getattr(getattr(node.value, "func", None), "id", "") == "super":
+            bases = [self.classes[b.id] for b in cls.bases if getattr(b, "id", "") in self.classes]
+            return set().union(*(self._returned(m, b, seen) for b in bases if (m := self._member(b, node.attr))))
+        if not isinstance(node, _cr_ast.Call):
+            return set()
+        name = getattr(node.func, "id", getattr(node.func, "attr", ""))
+        if name == "get" and node.args:
+            return self._payload(node.args[0], seen)
+        if name == "dict":
+            return {k.arg for k in node.keywords if k.arg} | go(*node.args)
+        own = cls and getattr(getattr(node.func, "value", None), "id", "") == "self" and self._member(cls, name)
+        named = [own] if own else self.functions.get(name, [])
+        if len(named) != 1:
+            return set()
+        passed = {a.arg for a in named[0].args.args}
+        whole = any(isinstance(x, _cr_ast.Name) and x.id in passed for r in _cr_ast.walk(named[0])
+                    if isinstance(r, _cr_ast.Return) and r.value is not None for x in _cr_ast.walk(r.value))
+        return self._returned(named[0], cls if own else None, seen) | (go(*node.args) if whole else set())
+
+    def of(self, name):
+        member = self._member(self.classes[name], "extra_state_attributes")
+        return self._returned(member, self.classes[name], frozenset()) if member else set()
+
+
+def _cp_field_problems(card, plan_names):
+    """Each limit and step the card types against the settings page's field and the service forms'."""
+    out, fields = [], {}
+    for tag in _cp_re.finditer(r'<input\b[^>]*?type="(?:range|number)"[^>]*', card.src):
+        here = f"card:{card.src.count(chr(10), 0, tag.start()) + 1}"
+        typed = dict(_cp_re.findall(r'\b(class|min|max|step)="([^"]*)"', tag[0]))
+        cls = typed.get("class", "").split(" ")[-1]
+        if cls not in _CP_SETTING:
+            out.append(f"{here} a number field of no known setting: {cls!r}")
+            continue
+        got = {}
+        for part in ("min", "max", "step"):
+            text = typed.get(part)
+            source = _CP_READ_BOUND.get((cls, part))
+            if source:
+                if source not in plan_names or f'attr("{source}"' not in card.src or "${" not in str(text):
+                    out.append(f"{here} {cls} {part}={text!r} is not read from {source}")
+                continue
+            name = text and _cp_re.sub(r"^\$\{(\w+)\}$", r"\1", text)
+            try:
+                got[part] = None if text is None else "any" if text == "any" else card.numbers.get(name) or float(name)
+            except ValueError:
+                out.append(f"{here} {cls} {part}={text!r} cannot be placed")
+        fields[cls] = got
+        setting = _CP_SETTING[cls]
+        if setting == "liters":  # no settings field: the smallest and next amount are ones a burn slot may hold
+            stamps = [datetime(2026, 1, 1, h, tzinfo=timezone.utc) for h in (0, 1)]
+            slot = {"start": stamps[0].isoformat(), "end": stamps[1].isoformat()}
+            if [_cp_wood._wood_slots_error([{**slot, "liters": n}], stamps) for n in
+                    (got["min"], got["min"] + got["step"])] != [None, None] or got["max"] is not None:
+                out.append(f"{here} {cls} {got} offers an amount the program refuses, or a limit it does not have")
+            continue
+        rows = [r.widget.config for r in _or_cf._OPTION_FIELDS if r.key == setting and "min" in getattr(r.widget, "config", {})]
+        rows += [f[k]["selector"]["number"] for f in _or_forms.values() for k in f if _OR_ALIAS.get(k, k) == setting]
+        for held in rows:
+            out += [f"{here} {cls} {part} is {got[part]:g}, the program's {setting} has {held[part]:g}"
+                    for part in ("min", "max") if part in got and got[part] != held[part]]
+        steps = {h["step"] for h in rows} - {"any"}
+        ratios = [step / got["step"] for step in steps] if got["step"] != "any" else []
+        if any(abs(r - round(r)) > 1e-6 or r < 1 - 1e-6 for r in ratios):
+            out.append(f"{here} {cls} step {got['step']:g} skips values the program's {setting} step {sorted(steps)} offers")
+        elif any(r > 1 + 1e-6 for r in ratios) != (cls in _CP_FINER):
+            out.append(f"{here} {cls} step {got['step']} against {sorted(steps)}: a finer step is declared in _CP_FINER, and only one")
+    out += [f"card: no field {cls}, which _CP_SETTING names" for cls in _CP_SETTING if cls not in fields]
+    for paren in card.calls("clampNum"):
+        if card.tok[paren - 2] == "=" and card.tok[paren - 7:paren - 3] == ["draft", "(", ")", "."]:
+            slider = fields.get(_CP_DRAFT.get(card.tok[paren - 3]), {})
+            bounds = [card.literal(*span) for span in card.args(paren)[1:]]
+            if bounds != [slider.get("min"), slider.get("max")]:
+                out.append(f"card:{card.line[paren]} {card.tok[paren - 3]} is held to {bounds}, its slider to {slider}")
+    return out
+
+
+def _cp_fallbacks(card, reads):
+    """Each ``(name, line, value)`` the card types in place of an attribute that is absent."""
+    tok, typed = card.tok, []
+    for paren in (p for name in ("attr", "attrRaw") for p in card.calls(name) if tok[p - 2] == "."):
+        args = card.args(paren)
+        if tok[args[0][0]][0] != '"':
+            continue  # attr's own call of attrRaw
+        name, start = tok[args[0][0]][1:-1], paren - 1
+        typed += [(name, span) for span in args[1:]]
+        typed += [(name, span) for span in _cp_operands(card, card.close[paren] + 1)]
+        while tok[start - 1] == ".":
+            start -= 2
+        if tok[start - 1] == "=":  # const v = plan.attr(..); return v === null ? <typed> : v
+            var = tok[start - 2]
+            typed += [(name, (i + 4, card.end(i + 4) if ":" not in tok[i + 4:i + 8] else tok.index(":", i + 4)))
+                      for i in range(start, card.close[card.outer[start]])
+                      if tok[i:i + 4] == [var, "===", "null", "?"] and tok[tok.index(":", i) + 1] == var]
+    for name, _line, after in reads.found:
+        while tok[after] == ")" and tok[card.open[after] - 1] in ("num", "Number", "readNumber", "String"):
+            after += 1
+        typed += [(name, span) for span in _cp_operands(card, after)]
+    out = []
+    for name, (a, b) in typed:
+        try:
+            value = card.literal(a, b)
+        except KeyError:
+            if not (b - a == 1 or tok[a] in ("this", "(", "inputAssigned")):
+                out.append((name, card.line[a], " ".join(tok[a:b])))
+            elif b - a == 1:
+                out.append((name, card.line[a], tok[a]))
+            continue
+        if value not in (None, 0.0):
+            out.append((name, card.line[a], value))
+    return sorted(set(out), key=str)
+
+
+def _cp_operands(card, i):
+    """The spans of a chain ``|| a || b`` or ``?? a`` that starts at token ``i``."""
+    out = []
+    while card.tok[i] in ("||", "??"):
+        a = i = i + 1
+        while card.tok[i] not in ("||", "??", ")", "]", "}", ",", ";", "?", ":"):
+            i = card.close.get(i, i) + 1
+        out.append((a, i))
+    return out
+
+
+def _cp_fallback_problems(card, reads):
+    options = {r.key: r.default for r in _or_cf._OPTION_FIELDS}
+    held = {**options, **_CP_DEFAULT, **_CP_HA_DEFAULT}
+    return [f"card:{line} {name} falls back to {value!r}, the program's is {held.get(name, 'not known here')!r}"
+            for name, line, value in _cp_fallbacks(card, reads) if name not in held or held[name] != value]
+
+
+def _cp_name_problems(card, reads, published, plan_names):
+    """Each attribute name the card reads against what is published; ``attr`` and ``attrRaw`` read the plan sensor."""
+    out = [f"card:{line} {why}" for line, why in reads.lost]
+    of_plan = {tok[1:-1] for name in ("attr", "attrRaw") for p in card.calls(name) if card.tok[p - 2] == "."
+               for tok in [card.tok[p + 1]] if tok[0] == '"'}
+    for name, line, _after in reads.found:
+        known = plan_names if name in of_plan and _cp_re.search(
+            rf'\.attr(?:Raw)?\(\s*"{name}"', "\n".join(card.src.split("\n")[line - 1:line + 1])) else published | _CP_HA
+        if name not in known and name not in _CP_UNPUBLISHED:
+            out.append(f"card:{line} reads {name}, which {'the plan sensor' if known is plan_names else 'no entity'} publishes")
+    names = {name for name, _line, _after in reads.found}
+    out += [f"_CP_UNPUBLISHED {n}: it is published now, drop the entry" for n in _CP_UNPUBLISHED
+            if n in (plan_names if n in of_plan else published)]
+    return out + [f"{table} {n}: the card reads no such name" for table, held in
+                  (("_CP_UNPUBLISHED", _CP_UNPUBLISHED), ("_CP_HA", _CP_HA)) for n in held if n not in names]
+
+
+_cp_python = _CpPublished([f.read_text(encoding="utf-8") for f in sorted(_CR_PKG.rglob("*.py"))])
+_cp_by_entity = {n: _cp_python.of(n) for n in _cp_python.classes}
+_cp_published, _cp_plan = set().union(*_cp_by_entity.values()), _cp_by_entity["_PlanSensorBase"]
+_cp_src = (_CR_PKG / "www" / "heatpump-optimizer-card.js").read_text(encoding="utf-8")
+
+
+def _cp_problems(src, published=_cp_published, plan_names=_cp_plan):
+    card = _CpCard(src)
+    reads = _CpReads(card)
+    return (_cp_field_problems(card, plan_names), _cp_fallback_problems(card, reads),
+            _cp_name_problems(card, reads, published, plan_names))
+
+
+def _cp_planted(old, new, kind, *words):
+    """The one planted problem of ``kind`` (0 field, 1 fallback, 2 name), named with its line and ``words``."""
+    if old not in _cp_src:
+        return False
+    line = _cp_src.count("\n", 0, _cp_src.index(old)) + 1
+    before, after = _cp_live, _cp_problems(_cp_src.replace(old, new, 1))
+    fresh = [p for p in after[kind] if p not in before[kind]]
+    return bool(fresh) and all(p.startswith(f"card:{line} ") and all(w in p for w in words) for p in fresh)
+
+
+_cp_live = _cp_problems(_cp_src)
+R.check("R13: every slider and number field of the card has the limits of the settings page and the service forms, "
+        "and a step that reaches each value they offer", _cp_live[0] == [], f"{_cp_live[0]}")
+R.check("R13: every value the card types for an absent attribute is the program's own default", _cp_live[1] == [], f"{_cp_live[1]}")
+R.check("R13: every attribute name the card reads is published, or is declared with its reason and owner",
+        _cp_live[2] == [], f"{_cp_live[2]}")
+_cp_listed = _CpReads(_CpCard(_cp_src))
+R.check("R13: the listers found the card's reads and typed fallbacks, so an empty list above is not an empty search",
+        len({n for n, _l, _a in _cp_listed.found}) >= 70 and len(_cp_fallbacks(_cp_listed.card, _cp_listed)) >= 9,
+        f"{len({n for n, _l, _a in _cp_listed.found})} {_cp_fallbacks(_cp_listed.card, _cp_listed)}")
+_CP_TEMP = 'class="wi-temp" min="16" max="26" step="0.1"'
+_cp_plants = {
+    "null control: an equal value spelled another way": _cp_problems(_cp_src.replace(_CP_TEMP, _CP_TEMP.replace('"26"', '"26.0"'), 1)) == _cp_live,
+    "a wrong limit": _cp_planted(_CP_TEMP, _CP_TEMP.replace("26", "24"), 0, "wi-temp max is 24", "has 26"),
+    "a coarse step": _cp_planted('max="1" step="0.01"', 'max="1" step="0.1"', 0, "wi-quiet-frac step 0.1 skips"),
+    "an undeclared step": _cp_planted('step="any"', 'step="0.1"', 0, "sp-setpoint step 0.1"),
+    "a field of no known setting": _cp_planted(_CP_TEMP, _CP_TEMP.replace("wi-temp", "wi-new"), 0, "wi-new"),
+    "a wrong clamp": _cp_planted("clampNum(to, 16, 26)", "clampNum(to, 16, 24)", 0, "comfort is held to [16.0, 24.0]"),
+    "a wrong fallback": _cp_planted('"day_start_hour", 7', '"day_start_hour", 6', 1, "falls back to 6.0", "is 7"),
+    "a wrong named fallback": _cp_planted('"dhw_min_temperature", DHW_MIN_FALLBACK', '"dhw_min_temperature", DHW_MIN_FLOOR', 1, "35.0", "45.0"),
+    "an unknown attribute": _cp_planted('attrRaw("why_now"', 'attrRaw("why_later"', 2, "reads why_later"),
+    "an unknown name off another entity": _cp_planted("attrs.drift_alarm", "attrs.drift_alert", 2, "reads drift_alert"),
+    "a name it cannot compute": _cp_planted("attrs.drift_alarm", "attrs[suffix]", 2, "a computed attribute name"),
+    "a declared name once published": any("zones: it is published now" in p for p in _cp_problems(
+        _cp_src, plan_names=_cp_plan | {"zones"})[2]),
+}
+R.check("R13: null control passes, and each planted disagreement is reported with its line", all(_cp_plants.values()),
+        f"{[k for k, v in _cp_plants.items() if not v]}")
+
 # The card shows the published fraction, so it is the one a silent row runs at:
 # a stored 0.4 plans at 0.6, whatever wrote it (D7-s3-03).
 from types import SimpleNamespace as _HfNs  # noqa: E402
