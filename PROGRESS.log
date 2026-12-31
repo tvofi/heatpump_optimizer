@@ -1,3 +1,4 @@
 1798757505 INIT r12-tank-recovery-4
 1798757528 CKPT worktrees set up snapshot 7a5e60da6ff7
 1798757650 HB houses run
+1798757673 HB waits for done-mut
