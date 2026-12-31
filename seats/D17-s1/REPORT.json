@@ -1,0 +1,390 @@
+{
+ "dimension": "D17",
+ "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+ "report_path": "dev/audit/rounds/round13/D17/s1/REPORT.md",
+ "exposure": "README.md, docs/ and strings.json as D17 requires. The round 11 rig.py left in the export was copied as an instrument; no earlier report was read. Helper agents (frugal:scout, frugal:extractor) located code and text; every measurement and judgement is the seat's.",
+ "coverage": [
+  {
+   "step": "D17.M1",
+   "enumerator": "python3 tools/audit/enumerate.py d17-features --kind option && python3 tools/audit/enumerate.py d17-features --kind options-step",
+   "universe": 472,
+   "examined": 472,
+   "not_reached": [],
+   "redispatched": [
+    {
+     "item": "C6",
+     "state": "examined"
+    }
+   ],
+   "evidence": "strings.json help of every option and step tabulated; a_forms.py renders 43 of 43 steps. Two helper agents tabulated the text; the oracles were written from it."
+  },
+  {
+   "step": "D17.M2",
+   "enumerator": "python3 tools/audit/enumerate.py d17-features --kind option && python3 tools/audit/enumerate.py d17-features --kind options-step",
+   "universe": 472,
+   "examined": 470,
+   "not_reached": [
+    "option modbus_prefill.heat_pump_fault_text_entities",
+    "option assistant.zone_groups"
+   ],
+   "redispatched": [
+    {
+     "item": "C7",
+     "state": "examined"
+    }
+   ],
+   "evidence": "70 rows carry a directional oracle (d_oracle.py); the others test the presence of the named effect (b_sweep, e_writes, f_pages, i_saves, l_seeded, m_last, p_final, q_device), a weaker check than direction."
+  },
+  {
+   "step": "D17.M3",
+   "enumerator": "python3 tools/audit/enumerate.py d17-features --kind option && python3 tools/audit/enumerate.py d17-features --kind options-step",
+   "universe": 472,
+   "examined": 470,
+   "not_reached": [
+    "option modbus_prefill.heat_pump_fault_text_entities",
+    "option assistant.zone_groups"
+   ],
+   "redispatched": [
+    {
+     "item": "C1",
+     "state": "examined"
+    },
+    {
+     "item": "C2",
+     "state": "examined"
+    },
+    {
+     "item": "C3",
+     "state": "examined"
+    },
+    {
+     "item": "C4",
+     "state": "examined"
+    },
+    {
+     "item": "C5",
+     "state": "examined"
+    },
+    {
+     "item": "C8",
+     "state": "examined"
+    }
+   ],
+   "evidence": "Every arm saves through the options flow and builds a new coordinator from the entry. C4: the section-nested fields are in the enumerator now and were run. C5: holiday and restart exercised for the options; the config-step and config-field rows it names are not cells of this seat. D17-s1-04 (register) and D17-s2-02 were met: r_known.py does not reproduce either in this rig (0 sub-minimum steps; outdoor sensor moves 96 of 96 plan steps), one scenario each, which closes neither."
+  }
+ ],
+ "unfinished": [
+  {
+   "step": "D17.M3",
+   "what": "modbus_prefill.heat_pump_fault_text_entities: the stub device never drew the suggestion, so whether the page offers it is unmeasured; the same option on entities_pump works"
+  },
+  {
+   "step": "D17.M3",
+   "what": "assistant.zone_groups: a zone proposal was not driven through the review"
+  },
+  {
+   "step": "D17.M2",
+   "what": "the same two items"
+  }
+ ],
+ "findings": [
+  {
+   "id": "D17-s1-01",
+   "scope": "D17-s1",
+   "step": "D17.M3",
+   "title": "\"It makes the hot water\" leaves the whole hot-water plan on the heat pump",
+   "severity": "high",
+   "claim": "With the hybrid source active, available and hybrid_source_owns_dhw on, the published 24 h plan still gives the heat pump 5.58 kWh for hot water, the same as with the option off, and pump duty control still writes the Hot water mode.",
+   "mechanism": "hybrid_source.freeze_fields turns the option into hybrid_owns_dhw, whose only consumers are learning_freeze and the topology text; no planner, solve config or arbiter reads it. In the measured state the freeze itself is not reached either (freeze_reason unreplayed).",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s1/k_hybrid_dhw.py",
+    "harness_path": "dev/audit/rounds/round13/D17/s1/k_hybrid_dhw.py",
+    "value": 5.58,
+    "unit": "kWh",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "4-core x86_64 linux container",
+    "cpu_or_wall": "n/a",
+    "contention_note": "other seats and helpers may share the box; the number is a count or a solver-plan quantity, not a timing",
+    "tolerance": "+-0.3 kWh (solver floats)",
+    "load1": 2.4,
+    "thread_factor": 1.008
+   },
+   "instrumented_symbol": "custom_components/heatpump_optimizer/hybrid_source.py:freeze_fields",
+   "perturbation": {
+    "change": "arm on_perturbed: ThermalParameters.dhw_enabled set False while hybrid_source.offered holds, the source is available and the option is on",
+    "expected_direction": "to_zero",
+    "observed_value": 0.0
+   },
+   "metric_definition": "Electricity in kWh the published 24 h plan gives the heat pump for hot water, option on, source available, after a restart",
+   "phenomenon_property": "A heat source option that says another source makes the hot water removes hot-water work from the pump plan, its cost and its commanded mode while that source is available, and hands it back when it is not.",
+   "seam_rule": "grep -rn 'owns_dhw' custom_components/heatpump_optimizer --include=*.py",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s1/k_hybrid_dhw.py",
+    "value": "off 5.58 kWh; source unavailable 5.52 kWh; flat price, option on 5.60 kWh",
+    "note": "The defect is that on equals off; it is no price effect"
+   },
+   "reproduction_steps": [
+    "Save hybrid_source_enabled with a throttling valve, then hybrid_source_owns_dhw on, on the building page",
+    "Build the coordinator from the entry, run a cycle",
+    "Read horizon.dhw_power and the select.select_option calls"
+   ],
+   "proposed_fix_scope": "Read the option where the hot-water demand is built for the solve, conditional on source availability; decide what the legionella cycle and duty control do then. Not the learner freeze alone.",
+   "files": [
+    "custom_components/heatpump_optimizer/hybrid_source.py",
+    "custom_components/heatpump_optimizer/coordinator.py",
+    "custom_components/heatpump_optimizer/dhw_planner.py"
+   ],
+   "expected_golden_drift": [],
+   "stop_rule_class": "bug",
+   "class_guess": "N-dead-input"
+  },
+  {
+   "id": "D17-s1-02",
+   "scope": "D17-s1",
+   "step": "D17.M3",
+   "title": "The space circulation pump is never paused in a house with no heat-curve output",
+   "severity": "medium",
+   "claim": "In a warm mild house without a heat-curve output, 24 of 24 half-hour cycles have no space heat planned now or next and the configured circulation pump is paused in 0 of them.",
+   "mechanism": "pump_schedule.space_pump_follows reads curve_driven from the action displace_value, which the solve sets for every plan whether or not heat_curve.commanded; an idle plan carries -3.3, so the rail \"the heat curve is being driven\" always holds. The doc (docs/how-it-works.md, space circulation pump) promises the pause when no heat is planned and the curve is not being driven.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s1/n_circ.py",
+    "harness_path": "dev/audit/rounds/round13/D17/s1/n_circ.py",
+    "value": 0,
+    "unit": "count",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "4-core x86_64 linux container",
+    "cpu_or_wall": "count",
+    "contention_note": "other seats and helpers may share the box; the number is a count or a solver-plan quantity, not a timing",
+    "tolerance": "exact",
+    "load1": 2.07,
+    "thread_factor": 1.008
+   },
+   "instrumented_symbol": "custom_components/heatpump_optimizer/pump_schedule.py:space_pump_follows",
+   "perturbation": {
+    "change": "arm warm_no_curve_perturbed: space_pump_follows is handed displace_value 0 when heat_curve.commanded(config) is false",
+    "expected_direction": "up",
+    "observed_value": 22
+   },
+   "metric_definition": "Idle warm half-hour cycles (no space heat planned now or next), of 24, after which the circulation relay is off",
+   "phenomenon_property": "A rail that protects a commanded output counts only while that output is configured and commanded; an uncommanded planned offset is not a driven heat curve.",
+   "seam_rule": "grep -rn 'displace_value' custom_components/heatpump_optimizer --include=*.py",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s1/n_circ.py",
+    "value": "cold house 0 of 7; warm with a curve output 0 of 24 (documented); warm behind valve and buffer tank 24 of 24",
+    "note": "The tank-stop path works and hides the defect in houses that have it"
+   },
+   "proposed_fix_scope": "Gate curve_driven on heat_curve.commanded; tests that hand the function displace 0.0 need a coordinator-built arm.",
+   "files": [
+    "custom_components/heatpump_optimizer/pump_schedule.py",
+    "custom_components/heatpump_optimizer/circulation.py"
+   ],
+   "expected_golden_drift": [],
+   "stop_rule_class": "bug",
+   "class_guess": "new"
+  },
+  {
+   "id": "D17-s1-03",
+   "scope": "D17-s1",
+   "step": "D17.M3",
+   "title": "With zones, room lift raises the minimum for a room that is exactly at its own target",
+   "severity": "medium",
+   "claim": "With zones saved, house sensor, room thermostat and both targets all at 21.0 C, room lift publishes a raise of 0.70 C; the same room without zones gets 0.",
+   "mechanism": "The lift subtracts the zone model temperature, not a reading. inputs.read_groups reads a zone only from sensor_entity, which no form writes, so every zone after the first is carried open loop (21.7 C here) although the page was given its room thermometer; the room at target then looks 0.7 C short.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s1/h_lift.py",
+    "harness_path": "dev/audit/rounds/round13/D17/s1/h_lift.py",
+    "value": 0.7,
+    "unit": "C",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "4-core x86_64 linux container",
+    "cpu_or_wall": "n/a",
+    "contention_note": "other seats and helpers may share the box; the number is a count or a solver-plan quantity, not a timing",
+    "tolerance": "+-0.1 C",
+    "load1": 5.65,
+    "thread_factor": 1.005
+   },
+   "instrumented_symbol": "custom_components/heatpump_optimizer/rooms.py:resolve",
+   "perturbation": {
+    "change": "arm zoned_measured: zone B's stored sensor_entity set to its own room thermostat",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "Largest published rooms.lift.size in C over 8 half-hour cycles with house, room and both targets at 21.0 C",
+   "phenomenon_property": "A room lift is non-zero only when the room reads further below its own target than the house reads below its target, in every zone layout.",
+   "seam_rule": "grep -rn 'zone_temps\\|zone_temperatures' custom_components/heatpump_optimizer --include=*.py",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s1/h_lift.py",
+    "value": "unzoned 0; option off 0; unzoned room 1.5 C short 1.0",
+    "note": "The lift works as documented without zones"
+   },
+   "proposed_fix_scope": "Compare against a reading (the zone rooms, or the house sensor) rather than an unmeasured model state; whether a zone starts from its rooms is a separate decision (see leads).",
+   "files": [
+    "custom_components/heatpump_optimizer/rooms.py",
+    "custom_components/heatpump_optimizer/inputs.py",
+    "custom_components/heatpump_optimizer/coordinator.py"
+   ],
+   "expected_golden_drift": [],
+   "stop_rule_class": "bug",
+   "class_guess": "new"
+  },
+  {
+   "id": "D17-s1-04",
+   "scope": "D17-s1",
+   "step": "D17.M3",
+   "title": "Recorded hot-water rescues are lost on a restart in summer, and the earlier heating with them",
+   "severity": "medium",
+   "claim": "At 18 C outside with 30-min cycles, 3 of 3 booster switch-ons recorded over three days are gone after a restart and the immersion-feedback margin falls from 2.0 to 0.0 C.",
+   "mechanism": "pump_signals.record_immersion appends to memory and saves nothing. The event list rides the thermal_learning store, written only when some other learner happens to save; above the heat-loss learner range none does.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s1/c3b_rescue.py --summer",
+    "harness_path": "dev/audit/rounds/round13/D17/s1/c3b_rescue.py",
+    "value": 3,
+    "unit": "count",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "4-core x86_64 linux container",
+    "cpu_or_wall": "count",
+    "contention_note": "other seats and helpers may share the box; the number is a count or a solver-plan quantity, not a timing",
+    "tolerance": "exact",
+    "load1": 2.21,
+    "thread_factor": 1.005
+   },
+   "instrumented_symbol": "custom_components/heatpump_optimizer/pump_signals.py:record_immersion",
+   "perturbation": {
+    "change": "arm summer_fb_saved: the learned store is saved after each cycle",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "Rescue events held before a restart and not after it; one booster switch-on a day for 3 days, 30-min cycles, 18 C outside",
+   "phenomenon_property": "An event the help says is recorded is on disk before the cycle that recorded it ends, whatever the other learners do.",
+   "seam_rule": "grep -rn '_immersion_events\\|record_immersion' custom_components/heatpump_optimizer --include=*.py",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s1/c3b_rescue.py --half-hour",
+    "value": "0 of 3 lost in winter; 0 of 3 lost at 12 C (mild12_fb, --summer)",
+    "note": "15 incidental saves in three days hide it. The default 6 h arms overstate the loss and are not the finding"
+   },
+   "proposed_fix_scope": "Save the store when an event is recorded, on every path that records one.",
+   "files": [
+    "custom_components/heatpump_optimizer/pump_signals.py",
+    "custom_components/heatpump_optimizer/coordinator.py"
+   ],
+   "expected_golden_drift": [],
+   "stop_rule_class": "bug",
+   "class_guess": "N-restart"
+  }
+ ],
+ "non_findings": [
+  {
+   "claim": "Page saved at its defaults twice gives the same observables",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s1/b_sweep.py --only comfort",
+   "value": "null_changed=0"
+  },
+  {
+   "claim": "196 of 429 options move a published value, write, issue or store in the first cycle, and again after a restart, in the first full pass; the rest were re-run in the state each names",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s1/b_sweep.py --fan --all",
+   "value": "moved=196, silent=126, refused=15, not rendered=87; second pass (contexts in ctx2.py) moved 38 of 75"
+  },
+  {
+   "claim": "The documented direction holds for 70 option rows, weekday/weekend/holiday/away included: weekend and holiday comfort move only on their day, and away wins over the holiday profile",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s1/d_oracle.py --v",
+   "value": "oracle_holds: 48 of 70 in the first run; the 22 others hold after their houses were corrected (25-row and 8-row reruns)"
+  },
+  {
+   "claim": "System identification arms and steps in a cheap mild night with the option on, and not with it off or on a dear night (C1, C2)",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s1/c2_sysid.py",
+   "value": "running cycles: on 20, off 0, dear night 0; a restart mid-run stands it down (4)"
+  },
+  {
+   "claim": "Backup heater, capacity limited and DHW booster signals pause COP and kW-per-Hz learning while on (C3)",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s1/c3_signals.py",
+   "value": "cop_samples 11 off, 0 on, for each of the three; samples kept across a restart from the last save (10)"
+  },
+  {
+   "claim": "Writes follow duty mode, set-point unit, ceiling, lift, limits, fault hold, no-cooling, persistent curve limits, VVC lead, disinfection, valve kind",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s1/e_writes.py; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s1/m_last.py",
+   "value": "e.g. duty control 11 writes, observe 6 (switch only); persistent writes/day 1 gives 0"
+  },
+  {
+   "claim": "Frost hold keeps the power switch on in an idle step at -3 C; off, it is switched off",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s1/m_last.py --only frost",
+   "value": "turn_off 0 with it on, 2 with it off"
+  },
+  {
+   "claim": "The peak tariff does nothing until the month has a recorded peak: documented (docs/how-it-works.md)",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s1/d_oracle.py --only peak_tariff",
+   "value": "with 3 stored peaks the hourly maximum falls 5.0 to 2.0 kW"
+  },
+  {
+   "claim": "Pricing the supply lift acts only above a 35 C supply: documented (docs/configuration.md)",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s1/m_last.py --only flow_curve",
+   "value": "supply 42.6 C: COP 1.575 to 1.401; at 24 C no change"
+  },
+  {
+   "claim": "Every after_save choice does what it says, and 50 assistant proposals reach the entry only from the review page",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s1/i_saves.py; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s1/m_last.py --only assistant",
+   "value": "after_save_ok=23, bad=0; saved 49 plus solar_orientation_factor; null written 0"
+  },
+  {
+   "claim": "Zone pages, quick setup, pre-fill by prefix and by device, find a setting and factory reset by scope deliver what they say",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s1/f_pages.py; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s1/p_final.py; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s1/q_device.py; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s1/m_last.py --only reset",
+   "value": "settings reset keeps the learned COP 0.7, learners reset returns it to 1.0 after a restart"
+  },
+  {
+   "claim": "A room thermometer placed in a zone acts through the room lift",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s1/f_pages.py --only lift",
+   "value": "51 keys differ between zone A and zone B"
+  },
+  {
+   "claim": "Scenario scale, offset, entity, factor and source change the booked counterfactual only",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s1/m_last.py --only scen",
+   "value": "own 1.327 SEK unchanged; scenario 1.327 to 3.980 at scale 3"
+  },
+  {
+   "claim": "Seeded learners and events act: elastic legionella, price prior and risk, snow, capacity curve, peak guard, outage recovery, comfort learning, confidence margins",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s1/l_seeded.py",
+   "value": "14 of 17 rows act; the other 3 act in m_last.py or p_final.py"
+  },
+  {
+   "claim": "All 43 options steps render and every menu entry opens",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s1/a_forms.py; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s1/p_final.py",
+   "value": "rendered=43 of 43; 11 menus, 0 bad entries"
+  }
+ ],
+ "harnesses": [
+  "dev/audit/rounds/round13/D17/s1/a_forms.py",
+  "dev/audit/rounds/round13/D17/s1/b_sweep.py",
+  "dev/audit/rounds/round13/D17/s1/c2_sysid.py",
+  "dev/audit/rounds/round13/D17/s1/c3_signals.py",
+  "dev/audit/rounds/round13/D17/s1/c3b_rescue.py",
+  "dev/audit/rounds/round13/D17/s1/ctx.py",
+  "dev/audit/rounds/round13/D17/s1/ctx2.py",
+  "dev/audit/rounds/round13/D17/s1/d_oracle.py",
+  "dev/audit/rounds/round13/D17/s1/e_writes.py",
+  "dev/audit/rounds/round13/D17/s1/f_pages.py",
+  "dev/audit/rounds/round13/D17/s1/g_zone_rooms.py",
+  "dev/audit/rounds/round13/D17/s1/h_lift.py",
+  "dev/audit/rounds/round13/D17/s1/i_saves.py",
+  "dev/audit/rounds/round13/D17/s1/j_triggers.py",
+  "dev/audit/rounds/round13/D17/s1/k_hybrid_dhw.py",
+  "dev/audit/rounds/round13/D17/s1/l_seeded.py",
+  "dev/audit/rounds/round13/D17/s1/m_last.py",
+  "dev/audit/rounds/round13/D17/s1/n_circ.py",
+  "dev/audit/rounds/round13/D17/s1/p_final.py",
+  "dev/audit/rounds/round13/D17/s1/q_device.py",
+  "dev/audit/rounds/round13/D17/s1/r_known.py",
+  "dev/audit/rounds/round13/D17/s1/rig.py"
+ ],
+ "leads": [
+  {
+   "owner_seat": "unknown",
+   "file": "custom_components/heatpump_optimizer/inputs.py",
+   "symbol": "read_groups",
+   "what": "A zone starts from its sensor_entity, which no form writes; every zone after the first runs open loop though the page was given its room thermometers. No doc promises otherwise, so not a finding here."
+  },
+  {
+   "owner_seat": "unknown",
+   "file": "custom_components/heatpump_optimizer/strings.json",
+   "symbol": "options.step.zone_group.data_description.zone_rooms",
+   "what": "The help does not say what a zone's thermometers are used for (only the room lift, a pump gate and learning)."
+  }
+ ]
+}
