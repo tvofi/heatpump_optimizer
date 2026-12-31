@@ -5,7 +5,7 @@ METRIC, mode `mask` (one re-plan): from a cell's start state execute the first -
   masked_gap = [money(a) + V(a)] - [money(b) + V(b)], SEK, V as race.py. Below 0.05 SEK the gap is masked.
 METRIC, mode `loop`: --days days re-planned every --replan steps by production and by production plus seeds (race.py's
   structured seeds and the previous challenger plan); realised_gap = J(prod) - J(seeded), J = executed money + objective_value
-  of production's plan from the end state (its hot-water breach, over 1000 SEK per K and step, beside it as togo_breach); plus below/above (degree-hours outside the band executed) and starts.
+  of production's plan from the end state, solved at ftol 1e-9 in both arms (its hot-water breach, over 1000 SEK per K and step, beside it as togo_breach); plus below/above (degree-hours outside the band executed) and starts.
   --arm hop seeds with race.py's `hop` (production's plan, two block swaps, the previous challenger plan; ftol 1e-9).
   --arm dhw replaces the seeded arm by production's solve plus dhwmove.py's exchange of hot-water steps at every re-plan.
   The plant is the cell's own model, heat loss x --plant-error. Each executed step carries the plan's own
@@ -155,7 +155,7 @@ def loop(cell, a):
             money, lo, hi, prev, last = money + c, lo + b_, hi + u, s, s
             tmin = min(tmin, st.dhw_temperature); short += dhw_short(h, st, k + m)
             S += s[:m].tolist(); D += d[:m].tolist()
-        end = h.solve(st, int(a.days * 96), prev)
+        end = h.solve(st, int(a.days * 96), prev, ftol=1e-9)
         togo, breach = float(end.objective_value), R.value(end) - float(end.objective_value)
         on = (np.array(S) + np.array(D)) > 0.05
         res[tag] = dict(money=money, togo=togo, togo_breach=breach, J=money + togo, below=lo, above=hi, dhw_short=short, tank_min=float(tmin), tank_end=float(st.dhw_temperature), kwh=float((np.sum(S) + np.sum(D)) * R.DT),
