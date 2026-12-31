@@ -87,11 +87,18 @@ def config_of(topology, toggle):
     return {k: v for k, v in cfg.items() if v is not None}
 
 
+def plain_state(eid, st, now):
+    """A real select carries its options; the mode reader decides on them."""
+    unit = READINGS[eid][2] if eid in READINGS else "%" if eid == "sensor.rh" else None
+    more = {"options": ["cool", "heat", "DHW", "COOLDHW", "HEATDHW"]} if eid.startswith("select.") else None
+    return FakeState(st, last_updated=now, unit=unit, attributes=more)
+
+
 def _set_states(hass, extra, idx, now):
     for eid, row in READINGS.items():
         hass.states.set(eid, FakeState(row[idx], last_updated=now, unit=row[2]))
     for eid, st in extra.items():
-        hass.states.set(eid, FakeState(st, last_updated=now))
+        hass.states.set(eid, plain_state(eid, st, now))
     t0 = now.replace(hour=0)
     hass.states.set("sensor.pv_forecast", FakeState("0", last_updated=now, attributes={"detailedForecast": [
         {"period_start": (t0 + timedelta(minutes=30 * i)).isoformat(), "pv_estimate": 3.0 if 18 <= i <= 32 else 0.0} for i in range(96)]}))
@@ -162,7 +169,7 @@ def build(topology, toggle, extra_config=None):
     return hass, entry, coord
 
 
-def run_cell(topology, toggle, extra_config=None, flat=False, prepare=None, cycles=2):
+def run_cell(topology, toggle, extra_config=None, flat=False, prepare=None, cycles=2, states=None, tick=None):
     """Views after each solving cycle: [(coordinator data, entity rows), ...]."""
     dt_util.DEFAULT_TIME_ZONE = timezone.utc
     out = []
@@ -178,7 +185,11 @@ def run_cell(topology, toggle, extra_config=None, flat=False, prepare=None, cycl
             now = T0 + timedelta(minutes=30 * (i + 1))
             dt_util.freeze(now)
             _set_states(hass, TOGGLES[toggle][1], i % 2, now)
+            for eid, st in (states or {}).items():
+                hass.states.set(eid, st(now) if callable(st) else plain_state(eid, st, now))
             _forecasts(coord, i % 2, flat)
+            if tick:
+                tick(coord, i)
             coord.data = asyncio.run(coord._async_update_data())
             out.append((coord.data, view(hass, entry, coord), coord))
         return out

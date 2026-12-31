@@ -80,11 +80,11 @@ def check(data, rows, strings):
     on = act.get("heat_pump_on")
     space, dhw = float(act.get("power") or 0), float(act.get("dhw_power") or 0)
     draw = 0.0 if on is False else round(space + dhw, 2)
-    ids = collections.Counter(r["entity_id"] for r in rows) + collections.Counter(r["unique_id"] for r in rows)
+    ids = collections.Counter(r["entity_id"] for r in rows) + collections.Counter((r["platform"], r["unique_id"]) for r in rows)
     for r in rows:
         name, s = f"{r['platform']}.{r['tkey']}", r["state"]
         add = lambda c, x: out.append((c, name, x))
-        if ids[r["entity_id"]] > 1 or ids[r["unique_id"]] > 1:
+        if ids[r["entity_id"]] > 1 or ids[r["platform"], r["unique_id"]] > 1:
             add("dup_id", r["entity_id"])
         if r["tkey"] not in strings.get(r["platform"], {}):
             add("untranslated", r["tkey"])
@@ -121,7 +121,11 @@ def check(data, rows, strings):
                 add("op_state", f"power_kw {a['power_kw']}, plan draws {draw}")
         if t == "heat_pump_optimizer":
             heating = r["climate"]["hvac_action"] == "heating"
-            if heating != (draw > 0 and space > 0):
+            # D8.md's oracle is the pump's whole draw; "heating" while only the tank
+            # charges is counted apart (climate_heating_tank_only), not as a violation.
+            if heating and draw > 0 and space <= 0:
+                add("climate_heating_tank_only", f"dhw {dhw}")
+            if heating != (draw > 0):
                 add("op_state", f"hvac_action {r['climate']['hvac_action']}, space {space} dhw {dhw} on={on}")
         if t in ("dhw_temperature", "heat_pump_optimizer") and "dhw_heating_active" in a:
             if bool(a["dhw_heating_active"]) != (draw > 0 and dhw > 0):
@@ -167,7 +171,7 @@ def main():
     print("CONSTANT", {n: next(iter(v)) for n, v in sorted(vals.items()) if len(v) == 1})
     for (c, n), w in sorted(where.items()):
         print(f"  {c:20s} {n:45s} {len(w):4d}  e.g. {w[0]}")
-    for c in ("none_with_available", "bad_number", "bad_timestamp", "bad_enum", "bad_unit", "bad_state_class", "state_too_long", "unserialisable", "dup_id", "untranslated", "op_state"):
+    for c in ("none_with_available", "bad_number", "bad_timestamp", "bad_enum", "bad_unit", "bad_state_class", "state_too_long", "unserialisable", "dup_id", "untranslated", "op_state", "climate_heating_tank_only"):
         print(f"RESULT {c}={hits[c]} count")
     print(f"RESULT thread_factor={time.process_time() / max(time.thread_time(), 1e-9):.3f}\nRESULT load1={os.getloadavg()[0]:.2f}\nRESULT swapins=0 count")
 

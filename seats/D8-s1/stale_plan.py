@@ -17,7 +17,6 @@ import d8common as d
 import asyncio, collections, time
 from concurrent.futures import ProcessPoolExecutor
 from datetime import datetime, timedelta
-from heatpump_optimizer.optimizer import HeatPumpOptimizer
 
 HOURS = (6, 25, 48, 120)
 MONEY = ("plan_predicted_savings", "plan_savings_percentage", "cost_predicted", "cost_baseline", "dhw_heating_cost", "plan_narrative")
@@ -28,7 +27,7 @@ STALE_KEYS = ("space_plan", "dhw_plan", "predicted_savings", "savings_percentage
 def one(job):
     topo, arm = job
     hass, entry, coord = d.build(topo, "dhw")
-    real = HeatPumpOptimizer.optimize
+    real = d.cm._await_optimize
     d._forecasts(coord, 0)
     out = []
 
@@ -46,9 +45,9 @@ def one(job):
         cycle(t1)
         solved = coord.data["last_optimization"]
         if arm == "failing":
-            def boom(*_a, **_k):
+            async def boom(*_a, **_k):
                 raise RuntimeError("solver down")
-            HeatPumpOptimizer.optimize = boom
+            d.cm._await_optimize = boom
         elif arm != "auto":
             asyncio.run(coord.async_set_mode(arm, refresh=False))
         for h in HOURS:
@@ -68,7 +67,7 @@ def one(job):
                 out.append((topo, arm, h, k, bool(r["available"] and r["state"] is not None and age > 24), str(r["state"]), f"age {age:.0f} h", stale))
         return solved is not None, out
     finally:
-        HeatPumpOptimizer.optimize = real
+        d.cm._await_optimize = real
         d.dt_util.freeze(None)
 
 
