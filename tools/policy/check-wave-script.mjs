@@ -1410,7 +1410,7 @@ await block('the scoped round driver', async () => {
     const keptOpen = J(empty.out?.missing) === J([]) && empty.labels.includes('intake') && J(Object.keys(empty.out?.open ?? {})) === J(['D1-s1'])
       && D.seatsFromScopes(scopes, 'D1').find((x) => x.id === 'D1-s1').steps.every((m) => empty.out.open['D1-s1'].some((x) => x.startsWith(`D1.${m}: `)) && (empty.out.rotation_round?.D1?.unfinished ?? []).some((u) => u.step === m && u.what.startsWith('D1-s1: ')))
     t('a seat whose report carries no denominator is dispatched twice, then ends missing with intake not run, or is kept open with intake run',
-      n41 === 2 && (endsMissing || keptOpen), J({ n: n41, missing: empty.out?.missing, open: empty.out?.open, error: empty.error }))
+      n41 === 2 && ((endsMissing && (!armed || told(unfin, stays))) || (keptOpen && (!armed || told(stays, unfin)))), J({ n: n41, missing: empty.out?.missing, open: empty.out?.open, error: empty.error }))
     const full11 = await drive(b11)
     t('...and with the default stub every seat reports and intake runs (null control)', full11.error === '' && J(full11.out?.missing) === J([]) && full11.labels.includes('intake') && full11.labels.filter((l) => l === 'D1-s1').length === 1, J({ error: full11.error, missing: full11.out?.missing }))
 
