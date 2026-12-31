@@ -1,0 +1,1 @@
+ci: give the Home Assistant typing pin 72 hours before the nightly fails, and record the automated-merge classes
