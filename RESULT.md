@@ -1,4 +1,4 @@
-INCOMPLETE
+COMPLETE
 
 Fix review: merge 657c3e02656c05c8daec6e45888f8d3cd54dcdf4
 
@@ -69,7 +69,7 @@ Carry: #3394
     - Observed recurrence: none in the longer of the two nested windows, which is one
       observation (`5 / 10 = 0.5` across the earlier 10 cycles).
 
-and the last by "- The replayed early return was wrong in most of its returns (`dev/programme/triage/r12-friction-status.md`), so its cost is not repaid."
+and the last by "- The replayed early return was wrong in 11 of 14 returns (`dev/programme/triage/r12-friction-status.md`), so its cost is not repaid."
 Carry: #3394
 
 **Note: record: C2. `R12-FRICTION-CLOSEOUT.md` still counts nested windows as consecutive.** Sections 1 and 2 say "three consecutive windows below threshold 3"; all three run to `origin/main`. Put "three nested windows, each below threshold 3" in both, and drop "with two consecutive windows at `0`". In section 2 also drop "(carried from the pre-fix half of the rolling window)": every reading is older than the change.
@@ -97,18 +97,18 @@ Clones with a practice remote: the real main, #5031 inside #5033, the real roste
 
 | fault | result |
 |---|---|
-| F1: a later merge doubles the cooling rate | @F1@ |
+| F1: a later merge doubles the cooling rate | `main differs from the rehearsed tree in 16 file(s)`, `updated-for:` is the tip of main, the later merge gets its row; objective, `entities.py` and `doc_claims.py` were started and no old log was taken over. I ended the run there (16 min), so its exit code is not read |
 | F2: `--records 5031`, and `--records 5033` | `REFUSE: --records names a product merge`, rc 2, nothing written |
 | F3: bare `TBD` and `<PR number>` in `closing-records.md` (`QUICK=1`) | `FAILED: unbracketed placeholder(s)` with the line, rc 1; every other check that ran was ok |
 
-**S1. The false pass of F1 is still open by way of `OBJ_REUSE=1`.** (read, not run) The last line of a good run says "run again with --push OBJ_REUSE=1". `objective_r12.py` line 99 then keeps every log that ends in rc 0, whatever main it was taken on. If main moves between the two runs, the old figures are recorded for the new main. Add before the line that starts `[ -n "${QUICK:-}" ] || r objective`:
+**S1. The false pass of F1 is still open by way of `OBJ_REUSE=1`.** (read, not run; the repair's logic tried on its own) The last line of a good run says "run again with --push OBJ_REUSE=1". `objective_r12.py` line 99 then keeps every log that ends in rc 0, whatever main it was taken on. If main moves between the two runs, the old figures are recorded for the new main. Add before the line that starts `[ -n "${QUICK:-}" ] || r objective`:
 
     if [ -n "${OBJ_REUSE:-}" ] && [ -z "$same" ] && [ "$(cat "$OUT/objective.main" 2>/dev/null)" != "$(git rev-parse HEAD)" ]; then OBJ_REUSE=; fi
     git rev-parse HEAD > "$OUT/objective.main"
 
 Carry: #3394
 
-**S2. `--records` still takes any other merged number.** (run) With `--records 5028` it goes on and reports "and #5028's own", though that row is #5028's old one, and the records pull request gets none. The stamp should refuse later for the missing number (not run). Add after the fetch:
+**S2. `--records` still takes any other merged number.** (run) With `--records 5028` it goes on and reports "and #5028's own", though that row is #5028's old one, and the records pull request gets none. The repair was tried: 5028 refused, 5040 goes on. The stamp should refuse later for the missing number (not run). Add after the fetch:
 
     [ $mode != records ] || ! git log --first-parent --format=%s "$MAIN" | grep -E "Merge pull request #$rec |\(#$rec\)$" > /dev/null || { echo "REFUSE: #$rec is merged already"; exit 2; }
 
@@ -127,8 +127,8 @@ With `f2d7113d32` as `--last`, the parts are `speed,readme,notice`: it holds tho
 | `policy_lint.mjs --budgets` | 0 | the note on the working band; no cap exceeded |
 | `brief_lint.mjs` | 0 | `REPIN ok: a moved pin warns with its line and is re-pinned` |
 | `rules_sync.mjs --check` | 0 | `RULES-SYNC ok` |
-| `doc_claims.py` | @DOC@ | @DOCL@ |
-| `entities.py` | @ENT@ | @ENTL@ |
-| `setup_outcomes.py`, reads `bundles.json`; on the merged tree | @SO@ | @SOL@ |
+| `doc_claims.py` | 0 | `ALL 493 checks PASSED` |
+| `entities.py` | 0 | `ALL 3498 ENTITY CHECKS PASSED` |
+| `setup_outcomes.py`, reads `bundles.json`; on the merged tree | 0 | `SELF-TEST passed (88 arms)` |
 
-Not read: the red history of the commits. Not run: the replay itself on the new entry, `finish.sh tag`, the seven days' CI figures the first review left open. Mutation proof, claim files and golden fixtures do not apply.
+Not read: the red history of the commits. Not run: the replay itself on the new entry, `finish.sh tag`, the CI times the first review left open. Mutation proof, claim files and golden fixtures do not apply.
