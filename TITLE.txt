@@ -1,0 +1,1 @@
+deps(typing): read Home Assistant's own types, retire homeassistant-stubs, add a beta arm
