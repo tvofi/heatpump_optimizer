@@ -43,7 +43,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from collections.abc import Callable, Collection, Mapping, Sequence
 from types import SimpleNamespace
-from typing import Any, Literal, NamedTuple
+from typing import Any, Final, Literal, NamedTuple
 from weakref import WeakKeyDictionary
 
 from .const import (
@@ -61,9 +61,13 @@ from .const import (
     CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY,
     CONF_HYBRID_SOURCE_COST_ENTITY,
     CONF_INDOOR_HUMIDITY_ENTITY,
+    CONF_POWER_ENTITY,
     CONF_PV_EXPORT_PRICE_ENTITY,
     CONF_PV_FORECAST_ENTITIES,
     CONF_PV_PRODUCTION_ENTITY,
+    CONF_ROOM_SOURCE_A_POWER_ENTITY,
+    CONF_ROOM_SOURCE_B_POWER_ENTITY,
+    CONF_THERMAL_POWER_ENTITY,
     FLOW_UNIT_TO_KG_S,
     INPUT_MAX_AGE_MINUTES,
     INPUT_ON_CHANGE_MAX_AGE_MINUTES,
@@ -303,6 +307,23 @@ def plausible_c(key: str, value_c: float, unit: Any = None) -> bool:
             and str(unit).strip() not in TEMPERATURE_UNIT_TO_C):
         return True
     return window[0] <= value_c <= window[1]
+
+
+#: The most a power reading can be, kW, judged after unit conversion; past it the
+#: reading is a fault code or a wrong unit. Pump meter: over twice a 20 kW nameplate
+#: with its elements. Room source: above the 50 kW its rated power takes. The house
+#: meter has none: without its reading the fuse guard counts no other load.
+INPUT_POWER_MAX_KW: Final = {
+    CONF_THERMAL_POWER_ENTITY: 100.0, CONF_POWER_ENTITY: 60.0,
+    CONF_ROOM_SOURCE_A_POWER_ENTITY: 60.0, CONF_ROOM_SOURCE_B_POWER_ENTITY: 60.0,
+}
+#: The same for a water flow meter, kg/s (54 m3/h).
+INPUT_FLOW_MAX_KG_S: Final = 15.0
+
+
+def plausible_kw(key: str, kw: float) -> bool:
+    """Whether ``kw`` is within what ``key`` measures; ``True`` for a key with no ceiling."""
+    return kw <= INPUT_POWER_MAX_KW.get(key, math.inf)
 
 
 def max_age_for(
@@ -1423,7 +1444,11 @@ class InputReader:
         reading = self.read(key)
         if reading.value is None:
             return reading
-        return _converted(reading, normalize_power_kw(reading.value, state_unit(self.hass.states.get(reading.entity_id))))
+        reading = _converted(reading, normalize_power_kw(reading.value, state_unit(self.hass.states.get(reading.entity_id))))
+        if reading.value is not None and not plausible_kw(key, reading.value):
+            reading.value = None
+            _set_problem(reading, "implausible")
+        return reading
 
     def read_state_power_kw(
         self, key: str, *, entity_id: str, sign: Literal["signed", "clamp", "positive"]
@@ -1431,12 +1456,14 @@ class InputReader:
         """:func:`state_power_kw` of ``entity_id``, or ``None`` where this reader's age gate refuses it."""
         if not self.read(key, entity_id=entity_id).ok:
             return None
-        return state_power_kw(self.hass.states.get(entity_id), sign=sign)
+        kw = state_power_kw(self.hass.states.get(entity_id), sign=sign)
+        return kw if kw is None or plausible_kw(key, kw) else None
 
     def read_flow_kg_s(self, key: str, *, min_kg_s: float | None = None) -> InputReading:
         """Read a water-flow entity and normalise it to kg/s (#2016).
 
-        An unknown unit and a negative reading are absent, not adopted; a flow
+        An unknown unit, a negative reading and one over
+        :data:`INPUT_FLOW_MAX_KG_S` are absent, not adopted; a flow
         under ``min_kg_s``, where water must move (``flow_meter.metered_run``), is ``no_flow``.
         """
         reading = self.read(key)
@@ -1445,7 +1472,7 @@ class InputReader:
         reading = _converted(reading, normalize_flow_kg_s(reading.value, state_unit(self.hass.states.get(reading.entity_id))))
         if reading.value is None:
             return reading
-        if reading.value < 0.0:
+        if not 0.0 <= reading.value <= INPUT_FLOW_MAX_KG_S:
             reading.value = None
             _set_problem(reading, "implausible")
         elif min_kg_s is not None and reading.value < min_kg_s:

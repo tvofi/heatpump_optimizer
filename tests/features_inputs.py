@@ -3891,14 +3891,15 @@ _ig_fl_unk = _ig_reader(
 ).read_flow_kg_s(_in_const.CONF_FLOW_METER_ENTITY)
 R.check(
     "#4501: energy, power, flow and price conversions refuse a finite input that overflows to inf; "
-    "the same number in the model unit passes, and unknown or negative units keep their own problem",
+    "the same number in the model unit is energy that passes and power or flow past its ceiling, "
+    "and unknown or negative units keep their own problem",
     (not _ig_en_mwh.ok and _ig_en_mwh.value is None and _ig_en_mwh.problem == "not_numeric")
     and (_ig_en_kwh.ok and _ig_en_kwh.value == 1e306)
     and (not _ig_pw_mw.ok and _ig_pw_mw.value is None and _ig_pw_mw.problem == "not_numeric")
-    and (_ig_pw_kw.ok and _ig_pw_kw.value == 1e306)
+    and (_ig_pw_kw.value is None and _ig_pw_kw.problem == "implausible")
     and (_ig_pw_unk.problem == "unknown_unit")
     and (not _ig_fl_m3s.ok and _ig_fl_m3s.value is None and _ig_fl_m3s.problem == "not_numeric")
-    and (_ig_fl_kgs.ok and _ig_fl_kgs.value == 1e306)
+    and (_ig_fl_kgs.value is None and _ig_fl_kgs.problem == "implausible")
     and (_ig_fl_neg.problem == "implausible")
     and (_ig_fl_zero.ok and _ig_fl_zero.value == 0.0)
     and (_ig_fl_unk.problem == "unknown_unit")
@@ -7240,5 +7241,55 @@ R.check(
     _brc_sh_planned == 0.5 and _brc_sh_unp == 1.0 and _brc_sh_dwell == 1.0,
     f"planned={_brc_sh_planned} dwell={_brc_sh_dwell} unp={_brc_sh_unp}",
 )
+
+# A power or flow reading past what a house carries is a fault code or a wrong
+# unit, not a measurement: one "implausible" rule, as for temperatures. The
+# null controls are the largest ordinary reading of each quantity and the house
+# meter, which has no ceiling.
+R.section("a power or flow reading past its ceiling reads missing")
+
+
+def _pw_read(key, raw, unit, how="read_power_kw"):
+    reader = _InReader(FakeHass({"sensor.x": FakeState(raw, unit=unit)}), {key: "sensor.x"})
+    got = getattr(reader, how)(key)
+    return got.value, got.problem, reader.health.readings[key].problem
+
+
+# (slot, refused raw and unit, admitted raw and unit, kW admitted)
+_PW_ARMS = (
+    (_in_const.CONF_THERMAL_POWER_ENTITY, (("4294967295", "W"), ("6000", "kW")), ("70000", "W"), 70.0),
+    (_in_const.CONF_POWER_ENTITY, (("65535", "W"), ("2000", "kW")), ("38000", "W"), 38.0),
+    (_in_const.CONF_ROOM_SOURCE_A_POWER_ENTITY, (("65535", "W"), ("1000", "kW")), ("50000", "W"), 50.0),
+    (_in_const.CONF_ROOM_SOURCE_B_POWER_ENTITY, (("65535", "W"), ("1000", "kW")), ("50000", "W"), 50.0),
+)
+for _pw_key, _pw_bad, _pw_good, _pw_kw in _PW_ARMS:
+    _pw_got = [_pw_read(_pw_key, raw, unit) for raw, unit in _pw_bad]
+    _pw_ok = _pw_read(_pw_key, *_pw_good)
+    R.check(
+        f"{_pw_key}: a reading past the ceiling is implausible, with no value",
+        all(g == (None, "implausible", "implausible") for g in _pw_got),
+        f"{_pw_got}",
+    )
+    R.check(f"{_pw_key}: the largest ordinary reading stands (null control)",
+            _pw_ok == (_pw_kw, None, None), f"{_pw_ok}")
+    _pw_state = [
+        _InReader(FakeHass({"sensor.x": FakeState(raw, unit=unit)}), {_pw_key: "sensor.x"}).read_state_power_kw(
+            _pw_key, entity_id="sensor.x", sign="signed")
+        for raw, unit in (_pw_bad[0], _pw_good)
+    ]
+    R.check(f"{_pw_key}: the live-state power read holds the same ceiling",
+            _pw_state == [None, _pw_kw], f"{_pw_state}")
+R.check(
+    "the house meter keeps its reading, export and overload alike: missing, it would free the fuse guard",
+    [_pw_read(_in_const.CONF_HOUSE_POWER_ENTITY, raw, "W")[0] for raw in ("-12000", "4294967295")]
+    == [-12.0, 4294967.295],
+)
+for _pw_key in (_in_const.CONF_FLOW_METER_ENTITY, _in_const.CONF_HOUSE_FLOW_METER_ENTITY):
+    _pw_got = [_pw_read(_pw_key, "65535", unit, "read_flow_kg_s") for unit in ("L/min", "L/h")]
+    _pw_ok = _pw_read(_pw_key, "3600", "L/h", "read_flow_kg_s")
+    R.check(f"{_pw_key}: a flow past the ceiling is implausible, with no value",
+            all(g == (None, "implausible", "implausible") for g in _pw_got), f"{_pw_got}")
+    R.check(f"{_pw_key}: an ordinary flow stands (null control)",
+            _pw_ok[1:] == (None, None) and 0.9 < _pw_ok[0] < 1.1, f"{_pw_ok}")
 
 sys.exit(R.close("FEATURE CHECKS (inputs)"))
