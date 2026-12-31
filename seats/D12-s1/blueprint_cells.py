@@ -4,7 +4,7 @@ Metric (one line): blueprint_faults = blueprints the core refuses, or whose defa
 Run from the repository root with a venv of a real core (see realcore_setup.py):  <venv>/bin/python dev/audit/rounds/round13/D12/s1/blueprint_cells.py
 Hooks: homeassistant.components.blueprint.models.Blueprint; the entity ids are those realcore_setup.py's rich plant registers.
 Perturbation: HPO_RENAME=1 renames the default entity ids in memory: blueprint_faults must rise.
-Baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894. Counts only.
+Baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894. Expected 0 of 5 on both cores; 4 of 5 under HPO_RENAME. Machine: cloud container, 4 vCPU, Linux 6.18. Counts only.
 """
 import os, sys  # noqa: E401
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

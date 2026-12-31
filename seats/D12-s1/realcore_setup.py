@@ -5,7 +5,7 @@ Run from the repository root with a venv of that core (uv venv -p 3.13 V; uv pip
   <venv>/bin/python dev/audit/rounds/round13/D12/s1/realcore_setup.py
 Hooks: heatpump_optimizer:async_setup_entry through hass.config_entries.async_setup. No test stub is imported.
 Perturbation: HPO_BREAK=1 maps no price entity: real_core_failures must rise from 0.
-Baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894. Counts only.
+Baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894. Expected 0 on 2025.6.0 and 2026.12.4. Machine: cloud container, 4 vCPU, Linux 6.18. Counts only.
 """
 import os
 for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS", "VECLIB_MAXIMUM_THREADS"):

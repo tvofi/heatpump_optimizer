@@ -6,7 +6,7 @@ detail is the digest of the solver's inputs, every published value and every ser
 Run (repository root):  PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s1/level_witness.py
 Read by: python3 -I tools/audit/product_reads.py generality --ledger dev/audit/rounds/round13/D12/s1/generality.tsv --repo . --jobs 1
 Hooks: coordinator:HeatPumpOptimizerCoordinator._solve_record. Perturbation: product_reads.py switches one level of one house.
-Baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894. Counts only.
+Baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894. Expected: every check passes. Machine: cloud container, 4 vCPU, Linux 6.18. Counts only.
 """
 import os, sys  # noqa: E401
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

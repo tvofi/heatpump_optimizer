@@ -8,7 +8,7 @@ Run (repository root):  PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13
   then                  PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s1/slot_sweep.py --report DIR
 Hooks: coordinator:HeatPumpOptimizerCoordinator._solve_record (captured), coordinator:_await_optimize (stopped after the capture).
 Perturbation: the switch itself; the null switch (the same house again) must move nothing (RESULT null_moved=0).
-Baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894. Counts only; tolerance 0.
+Baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894. Expected raising=0, gone_raising=0, unit_misreads=0, null_moved=0. Machine: cloud container, 4 vCPU, Linux 6.18. Counts only; tolerance 0.
 """
 import os, sys  # noqa: E401
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

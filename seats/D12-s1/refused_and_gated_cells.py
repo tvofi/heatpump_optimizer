@@ -6,7 +6,7 @@ gated_faults = accepted houses that raise once room sources, a second source, sc
 Run (repository root):  PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s1/refused_and_gated_cells.py --houses H --cells DIR
 Hooks: HeatPumpOptimizerCoordinator._async_update_data (solve stopped at _await_optimize), config_flow validators.
 Perturbation: --drop-price takes every price source away: every row must then refuse by name or raise UpdateFailed (raising > 0).
-Baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894. Counts only; tolerance 0.
+Baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894. Expected unnamed=0, pairs_left=0, gated_faults=0; 165 under --drop-price. Machine: cloud container, 4 vCPU, Linux 6.18. Counts only; tolerance 0.
 """
 import os, sys  # noqa: E401
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

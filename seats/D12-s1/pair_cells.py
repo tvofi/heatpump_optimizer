@@ -7,7 +7,7 @@ Run (repository root):  PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13
   then                  PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s1/pair_cells.py --report DIR
 Hooks: heatpump_optimizer.coordinator:HeatPumpOptimizerCoordinator._async_update_data.
 Perturbation: --drop omits one sensor, hot water, wood, solar power or a zone (arms drop_*): moved must be > 0 for each.
-Baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894. Counts only; tolerance 0. Rows already in DIR are skipped.
+Baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894. Expected fail_count=0, every drop arm moved in every house. Machine: cloud container, 4 vCPU, Linux 6.18. Counts only; tolerance 0. Rows already in DIR are skipped.
 """
 import sys, os  # noqa: E401
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

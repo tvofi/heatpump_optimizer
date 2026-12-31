@@ -6,7 +6,7 @@ dhw_enabled false, the valve slot outside mixing_valve_mode smart_write.
 Run (repository root):  PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s1/off_part_writes.py --shard 0/4 --out DIR
   then --report DIR. Hooks: HeatPumpOptimizerCoordinator._async_update_data and the services it calls.
 Perturbation: --observe forces pump_duty_mode observe: the arbiter's off_writes must fall to 0.
-Baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894. Counts only; tolerance 0.
+Baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894. Expected off_writes=68 (26 hot-water set-points, 42 circulation pumps, which the option text says are left on) and 42 under --observe. Machine: cloud container, 4 vCPU, Linux 6.18. Counts only; tolerance 0.
 """
 import os, sys  # noqa: E401
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

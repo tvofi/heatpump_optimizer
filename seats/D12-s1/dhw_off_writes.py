@@ -4,10 +4,10 @@
 Metric (one line): written = houses with dhw_enabled off, duty control and a mapped dhw_setpoint_entity whose set-point entity the
 integration writes in one refresh; parked_hours = hours of one followed day that entity then stands at 30 degC or lower.
 Run (repository root):  PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s1/dhw_off_writes.py [--part grid|day-cold|day-mild|mode|null|all]
-Expected: written=8 of 8, stuck_hours=24 of 24, perturbed 0 and 0 (tolerance 0). Counts only: immune to box load.
+Expected: written=8 of 8, parked_hours_cold=9, parked_hours_mild=5, perturbed_written=0, perturbed_parked_hours=0 (tolerance 0). Counts only: immune to box load.
 Hooks: heatpump_optimizer.pump_arbiter:desired, through HeatPumpOptimizerCoordinator._async_update_data.
-Perturbation (in memory): desired() returns no hot-water value where params.dhw_enabled is false -> written 0, stuck_hours 0.
-Null control: the same houses with hot water ON are written the configured set-point on some step (day_on_max).
+Perturbation (in memory): desired() returns no hot-water value where params.dhw_enabled is false -> written 0, parked hours 0.
+Null control: duty control on observe, or no mapped set-point entity: 0 writes.
 Baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894. Machine: cloud container, 4 vCPU, Linux 6.18.
 """
 import os, sys  # noqa: E401
