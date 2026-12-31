@@ -40,6 +40,7 @@ Not reached in D12.M1: CONF_PV_FORECAST_ENTITIES=absent, energy_unit=MWh, energy
 - The units of the sensors never move what the solver is given: unit_misreads=0 of 165 houses. `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s1/slot_sweep.py --report DIR`
 - Slots the sweep calls dead are gated features that were off, or a price entity beside a Tibber source: each moves once its feature is on: dead_slots=16 in the sweep; their levels are witnessed in the ledger. `python3 -I tools/audit/product_reads.py generality --ledger dev/audit/rounds/round13/D12/s1/generality.tsv --repo . --jobs 1`
 - The integration sets up, plans, reloads and unloads on real Home Assistant 2025.6.0 and 2026.12.4: real_core_failures=0 on both; 2 with HPO_BREAK=1. `<venv>/bin/python dev/audit/rounds/round13/D12/s1/realcore_setup.py`
+- The levels the ledger read cannot observe raise nowhere; every one but the units moves the coordinator or the derived building, and the units move nothing: direct_faults=0, direct_moved=29 of 51, unit_inputs_moved=0 (22 unit levels). `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s1/unread_levels.py`
 - The five blueprints load on both real cores and name only entities, events, services and fields the integration has: blueprint_faults=0 of 5 on both; 4 with HPO_RENAME=1. `<venv>/bin/python dev/audit/rounds/round13/D12/s1/blueprint_cells.py`
 - The card draws every install topology: card_failures=0, card_rc=0; the script stops (rc 1) with one layout renamed. `bash dev/audit/rounds/round13/D12/s1/card_cell.sh`
 - The hot-water circulation pump is written with hot water off, as its help text says (left on): off_writes=68 on control (26 set-points are D12-s1-01, 42 circulation pumps), 42 on observe. `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s1/off_part_writes.py --report DIR`
@@ -82,12 +83,13 @@ Not reached in D12.M1: CONF_PV_FORECAST_ENTITIES=absent, energy_unit=MWh, energy
 - `dev/audit/rounds/round13/D12/s1/refused_and_gated_cells.py`
 - `dev/audit/rounds/round13/D12/s1/slot_sweep.py`
 - `dev/audit/rounds/round13/D12/s1/solver_nudge.py`
+- `dev/audit/rounds/round13/D12/s1/unread_levels.py`
 
 witness_houses.json holds the ledger's houses, generality.tsv the ledger. H is the file `python3 tests/generality_matrix.py --emit-houses H` writes; DIR is the folder the shards wrote.
 
 ## Not finished
 
-Nothing.
+- D12.M1: 54 levels stay unreached by the ledger's rule only, all tried in product_reads.py generality. Obstacle for 41 (the four unit axes, language, operation_mode, ha_version_floor, ha_version_typed, tank_volume, house_size): the read answers 'no witness: no observable in the stub' whatever the check. Obstacle for 12 (era, foundation, structure): no run-time code reads them, the options form turns them into derived values, so a coordinator check cannot move. Obstacle for CONF_PV_FORECAST_ENTITIES=absent: the read maps the slot as a bare string where the integration takes a list. Driven outside the read instead: 29 of 29 non-unit levels of unread_levels.py move, 22 of 22 unit levels rightly move nothing, both versions run on a real core, 0 raise. Closing them needs an observable in product_reads.py, not another run.
 
 ## Exposure
 
