@@ -1,9 +1,9 @@
-INCOMPLETE
+COMPLETE: the test plant was wrong, not the plan. Repaired, the four combi houses miss 0 h; all whole runs green. Hot water is no reason to hold the combi houses back.
 
 # brc-combi-outcomes
 
 Code: `handoff-wip/r12-brc-combi-outcomes` at 7dbfc074299cedce187a91e4c043f8d72f152aa4, one commit on a924c3d201. Tests only: `tests/house_plant.py`, `tests/setup_outcomes.py`. No pull request.
-`handoff-wip/r12-brc-on-m2-final` has moved on to f9ac98bb04 since the brief; this commit is not joined there.
+`handoff-wip/r12-brc-on-m2-final` now stands at f9ac98bb04, which does not descend from a924c3d201. **Cherry-pick this commit there; do not merge the branch** (a merge refuses on claimed_drift.txt). Both files and the production code are the same at both heads, and the pick applies cleanly (tried, not pushed, not run there).
 
 ## Answer
 
@@ -69,4 +69,17 @@ Carry: r12-cloud-brc-hotwater
 
 ## 4. Whole runs
 
-RUNNING
+| script | before (a924c3d201) | after (7dbfc07429) |
+|---|---|---|
+| tests/setup_outcomes.py --self-test | rc 1, 2 of 87 arms fail | rc 0, 88 arms pass |
+| tests/setup_outcomes.py --curated-only | rc 1, 4 of 30 houses fail | rc 0, 0 of 30 fail, 6 refused as they should be |
+| tests/guard_pins.py | rc 0, 1161 pass | rc 0, 1161 pass |
+| tests/features_dhw.py | rc 0, 217 pass | rc 0, 217 pass |
+| tests/features_model.py | rc 0, 1192 pass | rc 0, 1192 pass |
+| tests/house_plant.py --self-test | 9 arms | 14 arms pass |
+
+Also after: comment_ratchet OK, closure.py canonical OK.
+
+- The hybrid house reads 0.9 h before, not the 0.87 h of the find. The other three agree.
+- Not run: the full gate, prepr.sh, the body lint (no pull request), the four houses on f9ac98bb04.
+- `ev/` holds the scripts (`capture.py`, `compare.py`, `faults.py`, `seeds.py`, `strict.py`, `rooms.py`) and their output in `ev/runs/`. `ev/old_plant.py` is the plant at a924c3d201; `ev/review/store.py` is the engine review's.
