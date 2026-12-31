@@ -6,3 +6,14 @@
   install-away.json round 2 old: 401860 ms, evals 48014
   install-away.json round 3 null [comfort_temp_day+1e-10]: 447053 ms, evals 48918
   install-away.json round 3 old: 428112 ms, evals 48014
+  install-away.json round 3 new: 393822 ms, evals 48312
+
+install-away.json: 16 cycles, 3 rounds
+  old   solve CPU ms median  401860.1 [334604.8..428112.0]  ref ms median 32.08 [28.54..33.07]  evals 48014 in 25 solves
+        each (ms/ref): 334605/28.54  401860/33.07  428112/32.08
+  new   solve CPU ms median  393822.5 [355508.4..408845.8]  ref ms median 30.94 [28.93..31.66]  evals 48312 in 25 solves
+        each (ms/ref): 355508/28.93  408846/31.66  393822/30.94
+  null  solve CPU ms median  390186.5 [345813.6..447052.8]  ref ms median 32.86 [30.63..37.62]  evals 45542/47618/48918 in 25 solves
+        each (ms/ref): 345814/30.63  390187/32.86  447053/37.62
+  new/old time over reference 1.048 (null up to 1.123); evals 1.0062 (null up to 1.0543) -> green
+cannot measure synthetic-dhw-only.json: no solve was seen on synthetic-dhw-only.json: nothing measured
