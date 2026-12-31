@@ -49,7 +49,7 @@ def peaks(day):
 def due(co): co._legionella.last_cycle = rig.dt_util.now() - timedelta(days=6, hours=20)
 def swing(co):
     for p in co._prices: p["total"] = 0.05 if datetime.fromisoformat(p["starts_at"]).hour in range(8, 14) else 3.0
-PREP = {"sun": sun, "pvsun": sun, "tariffp": peaks(15), "tariffp_sat": peaks(17), "leg": due, "swing": swing, "coast": lambda co: (swing(co), [w.update(temperature=-15.0) for w in co._weather_forecast]), "swingmold": swing}
+PREP = {"sun": sun, "pvsun": sun, "tariffp": peaks(15), "tariffp_sat": peaks(17), "leg": due, "swing": swing, "mildswing": lambda co: (swing(co), [w.update(temperature=8.0) for w in co._weather_forecast]), "coast": lambda co: (swing(co), [w.update(temperature=-15.0) for w in co._weather_forecast]), "swingmold": swing}
 C = {"pvsun": {"options": {**CTX["pv"]["options"], "pv_production_entity": None}, **SUN}, "tariffp": CTX["tariff"], "tariffp_sat": CTX["tariff_sat"],
      "leg": CTX["meter"], "swing": {}, "coast": {"options": {"comfort_weight": 1.0, "house_heat_loss_coefficient": 0.12, "house_thermal_mass": 4.0}, "states": {"sensor.outdoor": "-15"}}, "swingmold": {"options": CTX["mold"]["options"], "states": {"sensor.rh": "60"}}, "bydayfri": {**CTX["byday"], "now": CTX["friday"]["now"]},
      "fuse13": {**CTX["fuse"], "options": {k: v for k, v in CTX["fuse"]["options"].items() if "silent" not in k}},
