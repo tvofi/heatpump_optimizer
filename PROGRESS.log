@@ -1,3 +1,4 @@
 1798696562 INIT r12-review-r13-finder-scope-3
 1798696565 HB alive
 1798696565 HB waits for done-fetch
+1798696785 CKPT read; capacity recomputed; join clean snapshot 41d4cfc08079
