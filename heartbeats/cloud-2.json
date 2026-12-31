@@ -1,6 +1,6 @@
 {
   "worker": "cloud-2",
-  "updated_at": "2026-12-31T23:34:47Z",
+  "updated_at": "2026-12-31T23:41:12Z",
   "state": "working",
   "max_slots": 3,
   "free_slots": 0,
@@ -9,7 +9,7 @@
     "r13-find-D0-s3-neon-opus",
     "r13-find-D3-s1-neon-opus"
   ],
-  "load_avg": 11.08,
-  "mem_free_mb": 13916,
+  "load_avg": 11.13,
+  "mem_free_mb": 13246,
   "note": "running D0-s2,D0-s3,D3-s1 opus-pair continuations (3/3 active)"
 }
