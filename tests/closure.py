@@ -4231,10 +4231,9 @@ def shard_plan(scripts: list[str], recorded: dict,
 
 def _shard_scripts(scripts: list[str], shard: str) -> tuple[int, int, list[str]]:
     """(K, N, the scripts of shard ``K/N``) over the committed recordings."""
-    m = re.fullmatch(r"([1-9][0-9]*)/([1-9][0-9]*)", shard)
-    if not m or int(m[1]) > int(m[2]):
+    k, n = (int(x) if x.isascii() and x.isdigit() else 0 for x in shard.partition("/")[::2])
+    if not 1 <= k <= n:
         raise ValueError(f"{shard!r} is not a shard K/N")
-    k, n = int(m[1]), int(m[2])
     return k, n, shard_plan(scripts, recorded_table(), n)[k - 1]
 
 
