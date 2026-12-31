@@ -3,3 +3,4 @@
 1798751010 CKPT repair and failing-first checks written snapshot eb51a8ebcf2f
 1798751103 INIT r12-fix
 1798751216 HB alive
+1798751232 HB waits for done-mk
