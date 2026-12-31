@@ -170,9 +170,15 @@ def one(job):
     try:
         ref = None
         for arm in arms:
-            if arm == "first" and x is None:
-                continue
-            r = run(name, arm, days, replan, err, x, drop)
+            if arm == "first":
+                if x is None:
+                    continue
+                m = max(1, int(round(replan / 60 / DT)))
+                d1 = float(np.max(np.abs(np.asarray(x[0][:m]) - np.asarray(x[1][:m]))))
+                out["first_interval_diff_kw"] = d1
+                if d1 <= 0.05:  # nothing executed before the next re-plan differs: the gap is not acted on here
+                    continue
+            r = run(name, arm, days, replan, err, x[0] if x else None, drop)
             row = {k: r[k] for k in ("cost", "kwh", "below", "above", "mean_room", "min_room", "min_tank", "starts", "peak", "bad", "end", "tank_short")}
             if ref is None:
                 ref = r
@@ -200,7 +206,7 @@ if __name__ == "__main__":
     cells = open(a.cells).read().split() if os.path.exists(a.cells) else a.cells.split(",")
     xs = {}
     if os.path.exists(a.race):
-        xs = {r["cell"]: r.get("x") for r in map(json.loads, open(a.race))}
+        xs = {r["cell"]: (r["x"], r["px"]) if r.get("x") else None for r in map(json.loads, open(a.race))}
     key = lambda r: (r["cell"], r["days"], r["replan"], r["err"], a.drop_starts)
     done = {key(r) for r in map(json.loads, open(a.out))} if os.path.exists(a.out) else set()
     jobs = [(c, a.arms.split(","), a.days, a.replan, a.plant_error, xs.get(c), a.drop_starts) for c in cells
