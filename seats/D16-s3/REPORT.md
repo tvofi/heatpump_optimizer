@@ -4,7 +4,7 @@ Baseline `9b111749abb52c7e075c7b6c1f5afe1ebb2d0894`. Exposure: none.
 
 ## Method
 
-The repository's own plant (`tests/plants.py`) with every written entity configured, driven through the real setup, unload and removal (`rig.py`). Each claim is read from the state of the entity, not from a record of the calls.
+The repository's own plant (`tests/plants.py`) with every written entity configured, driven through the real setup, unload and removal (`rig.py`). Each claim is read from the state of the entity, not from a record of the calls. This report holds both parts of the seat: part 1 gave D16-s3-01 to -05, h1 to h7 and cells.py; part 2 gave D16-s3-06, h8 to h11, cells2.py and the merged ledger. Part 1's harnesses were not run again, except cells.py through the operation read.
 
 ## Findings
 
@@ -73,6 +73,19 @@ Mechanism: launch imports tests/harness.py before it installs its import hook. T
 - Seams: `PYTHONPATH=tests/hastub:tests:tools/audit python3 -c "import sys, harness, product_reads as p; print([m for m in p.HOLD_MODULES if 'heatpump_optimizer.'+m in sys.modules])"`
 - Fix scope: tools/audit/product_reads.py launch: patch already loaded modules when the hook is installed, with a self-test arm
 
+### D16-s3-06 (medium, D16.M5): Turning the pump to cooling after an idle step leaves its power switch off for the whole season
+
+When a person turns the pump's mode to Cooling or Cooling + DHW while the optimizer has the power switch off for an idle step, the switch stays off in all 24 following cycles and no notice is raised: the pump does not cool until the mode leaves cooling, a person switches it on, or the optimizer is turned off or unloaded.
+
+Mechanism: While the mode reads cooling supply_write returns None in both directions, and cycle_pass restores only the keys registered cooling=True. SUPPLY is registered stale=True, stop=True, so the optimizer's own OFF stays armed and unreturned. The docs say the switch is written neither on nor off in cooling; they do not say that an OFF written before stays. ISSUE_COOLING is raised only when the plan asks for heat, which an idle plan never does. Resembles D16-s1-04 (a stale plan), through another gate.
+
+- Number: 24 cycles, `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s3/h8_cooling_supply.py`
+- Perturbation: in memory: the power switch's restore key also runs on cooling, off_restore._COOLING_RESTORES (--perturb): 0
+- Null control: 0 (null_running_step: the mode turned to cooling on a step that runs the pump, six drives; null_space_circuit_left=0: the valve, the displace and the space pump are handed back)
+- Property: A gate that stops the optimizer writing an entity hands back what the optimizer wrote to it, as Off does.
+- Seams: `grep -nE 'register_(consumer|release)\(|cooling=' custom_components/heatpump_optimizer/{off_restore,pump_arbiter,number_restore,circulation,heat_curve,supply_hold}.py`
+- Fix scope: pump_arbiter/off_restore: hand the armed SUPPLY OFF back once when the mode turns to cooling, not over a full block
+
 ## Non-findings
 
 - C1: the silent switch, the GCHV night registers and the space circulation pump are written back on Off, disable, removal, an expired unload, a change to Observe or duty off, and an Off after a restart; so is every other entity the plan moved: not_back=0, extra_writes=0 over 112 cells, 15 entities moved; with _return_own emptied not_back=168 (`PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s3/h6_restore_matrix.py`)
@@ -80,18 +93,27 @@ Mechanism: launch imports tests/harness.py before it installs its import hook. T
 - A space set-point entity that shows no value is never written while the mode is; it releases as soon as the entity reads, the refusal is documented (off_restore) and a repair names it, so it is a hold with an automatic release. An entity that never reports a value stays unwritten: unread_space_writes=0, null_space_writes=1; declared write_unread it writes 1 (`PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s3/h3_unread_space_setpoint.py`)
 - In every plan state the arbiter's pass leaves the device on the row D16.md asks for, healthy and after a refused service, a failed save, an unread set-point, a stamp ahead and an unreadable store, and the next pass repeats no write: 324 checks, 0 failed (`PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s3/cells.py`)
 - Harness gap: the disinfection switch read on after a restart and an Off until the rig ran the store load the coordinator spawns, which the stub's async_create_task closes unrun; with it loaded the switch is turned off: not_back=0 (2 before the rig loaded the record) (`PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s3/h6_restore_matrix.py`)
+- The boost block (expiry, cancel, a room at its floor, a cold tank in its window, a clock set back a day), a block or boost on one channel, the early cut-off and the minimum run and pause each hold the switch and release it with no person: never_released=0, not_held=0 over 12 holds, slowest 120 min; with blocks that never expire never_released=2 (`PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s3/h9_transition_table.py`)
+- The upgrade state: stores written by v12.0.0 let this release hand every entity back on Off and on disable, and the running plan's row is kept: not_back=0, off_plan=0 over 24 cells, at least 9 entities moved in each; with the old off-restore store lost not_back=218 (`PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s3/h10_upgrade.py`)
+- Each of 13 written entities whose service refuses is written again once it answers, by the plan and by Off; the disinfection switch recovers from a refused on, a refused off and a lost record: never_resumed=0, not_returned=0, disinfection_stuck=0; with the cycle's restore retry removed not_returned=13 (`PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s3/h11_refused_writes.py`)
+- With an unusable stored baseline, a record saved by a newer release, a restart into another step, and Observe with a failing, unreadable or newer store, the device reads the plan's row, and Observe writes nothing: 31 checks, 0 failed (`PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s3/cells2.py`)
+- Harness gap: a hot-water set-point refused on an idle step read as never resumed, because the idle step had switched the pump off and a pump that reads off is documented as not written; from a hot-water step it resumes after 1 pass: never_resumed=0 (1 before the drive was corrected) (`PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s3/h11_refused_writes.py`)
 
 ## Coverage
 
-- D16.M5: universe 1022, examined 86. 86 hold cells reached through cells.py. Each cell counts only on this seat's own run of product_reads.py operation (RESULT examined=102, exit 0). Not witnessable there: sites that run outside an arbiter pass (coordinator, heat_curve, disinfection, circulation, pump_mode, off_restore's restores, the price and forecast holds, the supply switch), states the read has no token for (upgrade, boost-partial, disinfection), and inputs.py/log_latch.py (D16-s3-05). Driven besides the ledger, not counted: h7_hold_release.py closes 15 holds with no person; the stood-down frequency control (h4) is the one that needs a person. The price, solar, weather, solve and worker holds gate no actuator write by themselves; their cells are left not reached because no run here witnessed them. C2: no archived list came with the item, so it was answered by re-driving the step from its enumerator.
-- D16.M6: universe 1022, examined 16. 16 write cells moved (pump_arbiter._write and inputs.write_setpoint). Each cell counts only on this seat's own run of product_reads.py operation (RESULT examined=102, exit 0). Not witnessable there: sites that run outside an arbiter pass (coordinator, heat_curve, disinfection, circulation, pump_mode, off_restore's restores, the price and forecast holds, the supply switch), states the read has no token for (upgrade, boost-partial, disinfection), and inputs.py/log_latch.py (D16-s3-05). Driven besides the ledger, not counted: h6_restore_matrix.py returns all 15 moved entities over 112 cells. C1: the silent switch, night registers and space pump driven through every trigger. C3 answered as C2. The known open D16-s1-02, D16-s1-03 and D16-s1-04 were neither met nor re-measured in these steps.
+- D16.M5: universe 1022, examined 107. Both parts together. 107 hold cells reached through cells.py and cells2.py on this seat's own run (RESULT examined=123 moved=16 reached=107, exit 0). Obstacle, tried on all 899 remaining cells with a cited check each (product_reads.py operation, exit 0): the read gives a state only to an event inside pump_arbiter.apply, so sites that run outside a pass (coordinator, heat_curve, disinfection, circulation, pump_mode, off_restore's restores, price, solar and worker holds, the supply switch) print 'site never reached' or 'state differs'; it records no upgrade, boost-partial or disinfection state, and no unavailable one for a hold; under duty off apply returns before any site, under observe before any write; _space_limit_c is not called on a step with hot water or on idle; inputs.py and log_latch.py are D16-s3-05. Driven besides the ledger, not counted: h7 (15 holds), h9 (the boost block, a boost, the early cut-off, the minimum run and pause: 12 holds, all released with no person), h11 (13 writers outside a pass and the disinfection switch). Holds that need a person: the stood-down frequency control (h4) and the switch left off in cooling (h8). The price, solar, weather, solve, worker and AI Task holds gate no write of their own: they reach the pump only through a stale plan, whose idle-step case is known open D16-s1-04. C2: no archived list came with the item; answered by re-driving the step from its enumerator.
+- D16.M6: universe 1022, examined 16. Both parts together. 16 write cells moved (pump_arbiter._write, inputs.write_setpoint) on this seat's own run (RESULT examined=123 moved=16 reached=107, exit 0). Obstacle, tried on all 899 remaining cells with a cited check each (product_reads.py operation, exit 0): the read gives a state only to an event inside pump_arbiter.apply, so sites that run outside a pass (coordinator, heat_curve, disinfection, circulation, pump_mode, off_restore's restores, price, solar and worker holds, the supply switch) print 'site never reached' or 'state differs'; it records no upgrade, boost-partial or disinfection state, and no unavailable one for a hold; under duty off apply returns before any site, under observe before any write; _space_limit_c is not called on a step with hot water or on idle; inputs.py and log_latch.py are D16-s3-05. No write is sent to an unavailable entity, so that state's write cells hold no event. Driven besides the ledger, not counted: h6 (15 entities over 112 cells), h10 (the upgrade state, stores written by v12.0.0), h11 (each restore refused, then given back). C1: silent switch, night registers and space pump driven through every trigger. C3 answered as C2. Known open D16-s1-02 and D16-s1-03 were neither met nor re-measured in these steps.
 
 The cells not reached are listed by site in `REPORT.json`.
 
+## Leads
+
+- D16-s1, custom_components/heatpump_optimizer/pump_arbiter.py _idle_row: With no power switch configured, an idle step on a pump reading Heating + DHW writes the configured 50 C to the hot-water set-point with the tank at 44 C, where D16.md's idle row asks that no circuit be asked to start; the module's table says 'configured' for idle, so check whether the pump then charges on a step booked 0 kW.
+
 ## Unfinished
 
-- D16.M5: 936 cells the operation read did not witness, listed in not_reached: chiefly sites outside an arbiter pass, the upgrade, boost-partial and disinfection states, and inputs.py/log_latch.py until D16-s3-05 is fixed. No transition table was closed for the boost block or the early cut-off.
-- D16.M6: 1006 cells the operation read did not witness, listed in not_reached. The upgrade state (a store written by the previous tag) was not driven.
+- D16.M5: 915 cells the operation read does not witness, listed in not_reached with the obstacle in evidence: a read that states events outside an arbiter pass, and the upgrade, boost-partial, disinfection and unavailable states, is what they wait for.
+- D16.M6: 1006 cells the operation read does not witness, listed in not_reached with the obstacle in evidence; the same limit of the read.
 
 ## Harnesses
 
@@ -104,4 +126,9 @@ The cells not reached are listed by site in `REPORT.json`.
 - `dev/audit/rounds/round13/D16/s3/h6_restore_matrix.py`
 - `dev/audit/rounds/round13/D16/s3/h7_hold_release.py`
 - `dev/audit/rounds/round13/D16/s3/cells.py`
-- `operation.tsv`: the ledger, 102 rows
+- `dev/audit/rounds/round13/D16/s3/h8_cooling_supply.py`
+- `dev/audit/rounds/round13/D16/s3/h9_transition_table.py`
+- `dev/audit/rounds/round13/D16/s3/h10_upgrade.py`
+- `dev/audit/rounds/round13/D16/s3/h11_refused_writes.py`
+- `dev/audit/rounds/round13/D16/s3/cells2.py`
+- `operation.tsv`: the ledger, 123 rows

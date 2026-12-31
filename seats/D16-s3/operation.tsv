@@ -1,3 +1,10 @@
+hold custom_components/heatpump_optimizer/off_restore.py:330 _armed_of | baseline	dev/audit/rounds/round13/D16/s3/cells2.py::baseline/newer: the device reads what the plan step asks
+hold custom_components/heatpump_optimizer/off_restore.py:330 _armed_of | both	dev/audit/rounds/round13/D16/s3/cells2.py::both/newer: the device reads what the plan step asks
+hold custom_components/heatpump_optimizer/off_restore.py:330 _armed_of | dhw-only	dev/audit/rounds/round13/D16/s3/cells2.py::dhw-only/newer: the device reads what the plan step asks
+hold custom_components/heatpump_optimizer/off_restore.py:330 _armed_of | full	dev/audit/rounds/round13/D16/s3/cells2.py::full/newer: the device reads what the plan step asks
+hold custom_components/heatpump_optimizer/off_restore.py:330 _armed_of | idle	dev/audit/rounds/round13/D16/s3/cells2.py::idle/newer: the device reads what the plan step asks
+hold custom_components/heatpump_optimizer/off_restore.py:330 _armed_of | min-cold-tank	dev/audit/rounds/round13/D16/s3/cells2.py::min-cold-tank/newer: the device reads what the plan step asks
+hold custom_components/heatpump_optimizer/off_restore.py:330 _armed_of | partial	dev/audit/rounds/round13/D16/s3/cells2.py::partial/newer: the device reads what the plan step asks
 hold custom_components/heatpump_optimizer/off_restore.py:330 _armed_of | restart	dev/audit/rounds/round13/D16/s3/cells.py::restart/switch/unread: the device reads what the plan step asks
 hold custom_components/heatpump_optimizer/off_restore.py:516 _captured | baseline	dev/audit/rounds/round13/D16/s3/cells.py::baseline/switch/none: the device reads what the plan step asks
 hold custom_components/heatpump_optimizer/off_restore.py:516 _captured | both	dev/audit/rounds/round13/D16/s3/cells.py::both/switch/none: the device reads what the plan step asks
@@ -14,6 +21,7 @@ hold custom_components/heatpump_optimizer/pump_arbiter.py:1501 _write | full	dev
 hold custom_components/heatpump_optimizer/pump_arbiter.py:1501 _write | idle	dev/audit/rounds/round13/D16/s3/cells.py::idle/switch/service: the device reads what the plan step asks
 hold custom_components/heatpump_optimizer/pump_arbiter.py:1501 _write | min-cold-tank	dev/audit/rounds/round13/D16/s3/cells.py::min-cold-tank/switch/service: the device reads what the plan step asks
 hold custom_components/heatpump_optimizer/pump_arbiter.py:1501 _write | partial	dev/audit/rounds/round13/D16/s3/cells.py::partial/switch/service: the device reads what the plan step asks
+hold custom_components/heatpump_optimizer/pump_arbiter.py:1501 _write | restart	dev/audit/rounds/round13/D16/s3/cells2.py::restart/idle/save: the device reads what the plan step asks
 hold custom_components/heatpump_optimizer/pump_arbiter.py:1503 _write | baseline	dev/audit/rounds/round13/D16/s3/cells.py::baseline/switch/none: the device reads what the plan step asks
 hold custom_components/heatpump_optimizer/pump_arbiter.py:1503 _write | both	dev/audit/rounds/round13/D16/s3/cells.py::both/switch/none: the device reads what the plan step asks
 hold custom_components/heatpump_optimizer/pump_arbiter.py:1503 _write | dhw-only	dev/audit/rounds/round13/D16/s3/cells.py::dhw-only/switch/none: the device reads what the plan step asks
@@ -49,13 +57,16 @@ hold custom_components/heatpump_optimizer/store.py:301 save_held | dhw-only	dev/
 hold custom_components/heatpump_optimizer/store.py:301 save_held | full	dev/audit/rounds/round13/D16/s3/cells.py::full/switch/save: the device reads what the plan step asks
 hold custom_components/heatpump_optimizer/store.py:301 save_held | idle	dev/audit/rounds/round13/D16/s3/cells.py::idle/switch/save: the device reads what the plan step asks
 hold custom_components/heatpump_optimizer/store.py:301 save_held | min-cold-tank	dev/audit/rounds/round13/D16/s3/cells.py::min-cold-tank/switch/save: the device reads what the plan step asks
+hold custom_components/heatpump_optimizer/store.py:301 save_held | observe	dev/audit/rounds/round13/D16/s3/cells2.py::observe/newer: no write reaches the pump
 hold custom_components/heatpump_optimizer/store.py:301 save_held | partial	dev/audit/rounds/round13/D16/s3/cells.py::partial/switch/save: the device reads what the plan step asks
+hold custom_components/heatpump_optimizer/store.py:301 save_held | restart	dev/audit/rounds/round13/D16/s3/cells2.py::restart/idle/save: the device reads what the plan step asks
 hold custom_components/heatpump_optimizer/store.py:303 save_held | baseline	dev/audit/rounds/round13/D16/s3/cells.py::baseline/switch/none: the device reads what the plan step asks
 hold custom_components/heatpump_optimizer/store.py:303 save_held | both	dev/audit/rounds/round13/D16/s3/cells.py::both/switch/none: the device reads what the plan step asks
 hold custom_components/heatpump_optimizer/store.py:303 save_held | dhw-only	dev/audit/rounds/round13/D16/s3/cells.py::dhw-only/switch/none: the device reads what the plan step asks
 hold custom_components/heatpump_optimizer/store.py:303 save_held | full	dev/audit/rounds/round13/D16/s3/cells.py::full/switch/none: the device reads what the plan step asks
 hold custom_components/heatpump_optimizer/store.py:303 save_held | idle	dev/audit/rounds/round13/D16/s3/cells.py::idle/switch/none: the device reads what the plan step asks
 hold custom_components/heatpump_optimizer/store.py:303 save_held | min-cold-tank	dev/audit/rounds/round13/D16/s3/cells.py::min-cold-tank/switch/none: the device reads what the plan step asks
+hold custom_components/heatpump_optimizer/store.py:303 save_held | observe	dev/audit/rounds/round13/D16/s3/cells2.py::observe/newer: no write reaches the pump
 hold custom_components/heatpump_optimizer/store.py:303 save_held | partial	dev/audit/rounds/round13/D16/s3/cells.py::partial/switch/none: the device reads what the plan step asks
 hold custom_components/heatpump_optimizer/store.py:303 save_held | restart	dev/audit/rounds/round13/D16/s3/cells.py::restart/switch/unread: the device reads what the plan step asks
 hold custom_components/heatpump_optimizer/store.py:401 QuarantiningStore.async_load | baseline	dev/audit/rounds/round13/D16/s3/cells.py::baseline/switch/none: the device reads what the plan step asks
@@ -76,12 +87,22 @@ hold custom_components/heatpump_optimizer/store.py:416 QuarantiningStore.async_l
 hold custom_components/heatpump_optimizer/store.py:416 QuarantiningStore.async_load | observe	dev/audit/rounds/round13/D16/s3/cells.py::observe/switch/disk: the device reads what the plan step asks
 hold custom_components/heatpump_optimizer/store.py:416 QuarantiningStore.async_load | partial	dev/audit/rounds/round13/D16/s3/cells.py::partial/switch/disk: the device reads what the plan step asks
 hold custom_components/heatpump_optimizer/store.py:416 QuarantiningStore.async_load | restart	dev/audit/rounds/round13/D16/s3/cells.py::restart/switch/disk: the device reads what the plan step asks
+hold custom_components/heatpump_optimizer/store.py:475 QuarantiningStore._surface_version | baseline	dev/audit/rounds/round13/D16/s3/cells2.py::baseline/newer: the device reads what the plan step asks
+hold custom_components/heatpump_optimizer/store.py:475 QuarantiningStore._surface_version | both	dev/audit/rounds/round13/D16/s3/cells2.py::both/newer: the device reads what the plan step asks
+hold custom_components/heatpump_optimizer/store.py:475 QuarantiningStore._surface_version | dhw-only	dev/audit/rounds/round13/D16/s3/cells2.py::dhw-only/newer: the device reads what the plan step asks
+hold custom_components/heatpump_optimizer/store.py:475 QuarantiningStore._surface_version | full	dev/audit/rounds/round13/D16/s3/cells2.py::full/newer: the device reads what the plan step asks
+hold custom_components/heatpump_optimizer/store.py:475 QuarantiningStore._surface_version | idle	dev/audit/rounds/round13/D16/s3/cells2.py::idle/newer: the device reads what the plan step asks
+hold custom_components/heatpump_optimizer/store.py:475 QuarantiningStore._surface_version | min-cold-tank	dev/audit/rounds/round13/D16/s3/cells2.py::min-cold-tank/newer: the device reads what the plan step asks
+hold custom_components/heatpump_optimizer/store.py:475 QuarantiningStore._surface_version | observe	dev/audit/rounds/round13/D16/s3/cells2.py::observe/newer: no write reaches the pump
+hold custom_components/heatpump_optimizer/store.py:475 QuarantiningStore._surface_version | partial	dev/audit/rounds/round13/D16/s3/cells2.py::partial/newer: the device reads what the plan step asks
+hold custom_components/heatpump_optimizer/store.py:475 QuarantiningStore._surface_version | restart	dev/audit/rounds/round13/D16/s3/cells2.py::restart/idle/newer: the device reads what the plan step asks
 hold custom_components/heatpump_optimizer/store.py:509 QuarantiningStore.async_save | baseline	dev/audit/rounds/round13/D16/s3/cells.py::baseline/switch/disk: the device reads what the plan step asks
 hold custom_components/heatpump_optimizer/store.py:509 QuarantiningStore.async_save | both	dev/audit/rounds/round13/D16/s3/cells.py::both/switch/disk: the device reads what the plan step asks
 hold custom_components/heatpump_optimizer/store.py:509 QuarantiningStore.async_save | dhw-only	dev/audit/rounds/round13/D16/s3/cells.py::dhw-only/switch/disk: the device reads what the plan step asks
 hold custom_components/heatpump_optimizer/store.py:509 QuarantiningStore.async_save | full	dev/audit/rounds/round13/D16/s3/cells.py::full/switch/disk: the device reads what the plan step asks
 hold custom_components/heatpump_optimizer/store.py:509 QuarantiningStore.async_save | idle	dev/audit/rounds/round13/D16/s3/cells.py::idle/switch/disk: the device reads what the plan step asks
 hold custom_components/heatpump_optimizer/store.py:509 QuarantiningStore.async_save | min-cold-tank	dev/audit/rounds/round13/D16/s3/cells.py::min-cold-tank/switch/disk: the device reads what the plan step asks
+hold custom_components/heatpump_optimizer/store.py:509 QuarantiningStore.async_save | observe	dev/audit/rounds/round13/D16/s3/cells2.py::observe/newer: no write reaches the pump
 hold custom_components/heatpump_optimizer/store.py:509 QuarantiningStore.async_save | partial	dev/audit/rounds/round13/D16/s3/cells.py::partial/switch/disk: the device reads what the plan step asks
 hold custom_components/heatpump_optimizer/store.py:509 QuarantiningStore.async_save | restart	dev/audit/rounds/round13/D16/s3/cells.py::restart/switch/disk: the device reads what the plan step asks
 write custom_components/heatpump_optimizer/inputs.py:856 write_setpoint domain=? | baseline	dev/audit/rounds/round13/D16/s3/cells.py::baseline/switch/none: the device reads what the plan step asks
