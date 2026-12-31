@@ -1,5 +1,5 @@
 diff --git a/custom_components/heatpump_optimizer/config_flow.py b/custom_components/heatpump_optimizer/config_flow.py
-index c530a289..d122b258 100644
+index c530a289..d7c383e7 100644
 --- a/custom_components/heatpump_optimizer/config_flow.py
 +++ b/custom_components/heatpump_optimizer/config_flow.py
 @@ -1089,6 +1089,11 @@ def _entity_of(
@@ -14,7 +14,7 @@ index c530a289..d122b258 100644
  def _multiline_text() -> selector.TextSelector:
      """A free-text field of several lines: the grid-fee rules, the performance map."""
      return selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.TEXT, multiline=True))
-@@ -1105,6 +1110,14 @@ def _select(options: list[str], translation_key: str) -> selector.SelectSelector
+@@ -1105,6 +1110,15 @@ def _select(options: list[str], translation_key: str) -> selector.SelectSelector
      )
  
  
@@ -24,12 +24,13 @@ index c530a289..d122b258 100644
 +_COMFORT_NIGHT = _number(COMFORT_TEMP_NIGHT_SELECTOR_MIN, COMFORT_TEMP_NIGHT_SELECTOR_MAX, 0.5, "°C", slider=True)
 +_DAY_START = _number(0, 23, 1, slider=True)
 +_DAY_END = _number(1, 24, 1, slider=True)
++_COMPRESSOR_HZ = _number(1, 250, 1, "Hz")
 +_VALVE_OUTLET = _entity_of(list(setup_slots.ASSIGNABLE_KEYS[CONF_VALVE_OUTLET_TEMP_ENTITY]))
 +
  _METER_SOURCES = [METER_SOURCE_AUTO, METER_SOURCE_METER, METER_SOURCE_ESTIMATE]
  
  
-@@ -1169,8 +1182,8 @@ def _questionnaire_fields(
+@@ -1169,8 +1183,8 @@ def _questionnaire_fields(
          CONF_BUILDING_ERA: _select(list(presets.ERAS), "building_era"),
          CONF_BUILDING_FOUNDATION: _select(list(presets.FOUNDATIONS), "building_foundation"),
          CONF_HEATED_AREA: _number(20, 1000, 5, "m²"),
@@ -40,7 +41,18 @@ index c530a289..d122b258 100644
      }
      return {
          (
-@@ -1736,26 +1749,26 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
+@@ -1692,8 +1706,8 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
+     _F("entities_metering", CONF_COMPRESSOR_FREQ_SENSOR, _STORED, _entity_of('sensor', 'frequency'), group="compressor"),
+     # Two words, not a toggle: "control" is the moment actuation begins (T7 #61).
+     _F("entities_metering", CONF_FREQ_CONTROL_MODE, DEFAULT_FREQ_CONTROL_MODE, _select([FREQ_MODE_OBSERVE, FREQ_MODE_CONTROL], "freq_control_mode"), group="compressor"),
+-    _F("entities_metering", CONF_COMPRESSOR_FREQ_MIN_HZ, DEFAULT_COMPRESSOR_FREQ_MIN_HZ, _number(1, 250, 1, 'Hz'), group="compressor"),
+-    _F("entities_metering", CONF_COMPRESSOR_FREQ_MAX_HZ, DEFAULT_COMPRESSOR_FREQ_MAX_HZ, _number(1, 250, 1, 'Hz'), group="compressor"),
++    _F("entities_metering", CONF_COMPRESSOR_FREQ_MIN_HZ, DEFAULT_COMPRESSOR_FREQ_MIN_HZ, _COMPRESSOR_HZ, group="compressor"),
++    _F("entities_metering", CONF_COMPRESSOR_FREQ_MAX_HZ, DEFAULT_COMPRESSOR_FREQ_MAX_HZ, _COMPRESSOR_HZ, group="compressor"),
+     _F("entities_metering", CONF_FLOW_METER_ENTITY, _STORED, _entity_of(list(setup_slots.ASSIGNABLE_KEYS[CONF_FLOW_METER_ENTITY])), group="flow"),
+     # The house circuit's meter, on the emitters' water; its probes pre-fill from that water's (flow_meter).
+     _F("entities_metering", CONF_HOUSE_FLOW_METER_ENTITY, _STORED, _entity_of(list(setup_slots.ASSIGNABLE_KEYS[CONF_HOUSE_FLOW_METER_ENTITY])), group="flow"),
+@@ -1736,26 +1750,26 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
      _F("comfort", CONF_MIN_TEMP, DEFAULT_MIN_TEMP, _number(14, 25, 0.5, '°C', slider=True), required=True, group="band"),
      _F("comfort", CONF_NIGHT_MIN_OFFSET, DEFAULT_NIGHT_MIN_OFFSET, _number(0, 3, 0.1, 'K', slider=True), required=True, group="band"),
      _F("comfort", CONF_MAX_TEMP, DEFAULT_MAX_TEMP, _number(18, 28, 0.5, '°C', slider=True), required=True, group="band"),
@@ -81,7 +93,7 @@ index c530a289..d122b258 100644
      # #1260: the toggle reveals the seven per-day rows below (the wood
      # block's ``when`` mechanism), and its default is computed from those
      # rows -- on iff any holds a spec -- which is the same rule
-@@ -1763,7 +1776,7 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
+@@ -1763,7 +1777,7 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
      # and the optimizer cannot disagree about what "on" is.
      _F("hot_water", CONF_DHW_WINDOWS_BY_DAY, _Computed(lambda cur, _hass: day_overrides_enabled(cur)), selector.BooleanSelector(), group="schedule"),
      *(
@@ -90,7 +102,7 @@ index c530a289..d122b258 100644
          for key in CONF_DHW_WINDOWS_DAY
      ),
      _F("hot_water", CONF_DHW_MIN_TEMP, DEFAULT_DHW_MIN_TEMP, _number(35, 55, 1, '°C', slider=True), group="temperatures"),
-@@ -1798,7 +1811,7 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
+@@ -1798,7 +1812,7 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
      _F("building", CONF_MIXING_VALVE_WRITE_ENTITY, _STORED, _entity_of(list(setup_slots.ASSIGNABLE_KEYS[CONF_MIXING_VALVE_WRITE_ENTITY])), group="valve"),
      _F("building", CONF_MIXING_VALVE_WRITE_TARGET_KIND, DEFAULT_MIXING_VALVE_WRITE_TARGET_KIND, _select(list(mixing_valve.WRITE_TARGET_KINDS), 'mixing_valve_write_target_kind'), group="valve"),
      _F("building", CONF_FLOW_CURVE_COP_ENABLED, DEFAULT_FLOW_CURVE_COP_ENABLED, selector.BooleanSelector(), group="valve", suggest=True),
@@ -99,7 +111,7 @@ index c530a289..d122b258 100644
      _F("building", CONF_BUFFER_TANK_VOLUME, DEFAULT_BUFFER_TANK_VOLUME, _number(10, 1500, 5, 'L'), group="buffer"),
      _F("building", CONF_BUFFER_MAX_TEMP, DEFAULT_BUFFER_MAX_TEMP, _number(40, 90, 1, '°C', slider=True), group="buffer"),
      _F("building", CONF_TANK_ROOM_TEMP, DEFAULT_TANK_ROOM_TEMP, _number(-10, 35, 0.5, '°C'), group="plant_room", suggest=True),
-@@ -1809,7 +1822,7 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
+@@ -1809,7 +1823,7 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
      _F("building", CONF_COMBI_POTABLE_VOLUME_L, DEFAULT_COMBI_POTABLE_VOLUME_L, _number(0, 500, 1, 'L'), group="combi"),
      _F("building", CONF_DHW_COMBI_LEGIONELLA_FORCE, DEFAULT_DHW_COMBI_LEGIONELLA_FORCE, selector.BooleanSelector(), group="combi"),
      _F("building", CONF_WOOD_FURNACE_ENABLED, _Computed(lambda cur, hass: wood_furnace_on(cur)), bool, group="wood"),
@@ -108,7 +120,7 @@ index c530a289..d122b258 100644
      _F("building", CONF_WOOD_TANK_TOP_ENTITY, _STORED, _entity_of(list(setup_slots.ASSIGNABLE_KEYS[CONF_WOOD_TANK_TOP_ENTITY])), when=wood_furnace_on, group="wood"),
      _F("building", CONF_WOOD_TANK_BOTTOM_ENTITY, _STORED, _entity_of(list(setup_slots.ASSIGNABLE_KEYS[CONF_WOOD_TANK_BOTTOM_ENTITY])), when=wood_furnace_on, group="wood"),
      _F("building", CONF_WOOD_TANK_VOLUME, DEFAULT_WOOD_TANK_VOLUME, _number(50, 3000, 50, 'L', slider=True), when=wood_furnace_on, group="wood"),
-@@ -1906,8 +1919,8 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
+@@ -1906,8 +1920,8 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
      _F("grid", CONF_PEAK_TARIFF_PRICE, DEFAULT_PEAK_TARIFF_PRICE, _money(500, 1, "/kW")),
      _F("grid", CONF_PEAK_TARIFF_COUNT, DEFAULT_PEAK_TARIFF_COUNT, _number(1, 10, 1, slider=True)),
      _F("grid", CONF_PEAK_TARIFF_WINDOW, _Computed(lambda cur, hass: grid_fee.peak_window_shown(cur)), _select(list(grid_fee.PEAK_WINDOW_OPTIONS), 'peak_window')),
@@ -119,7 +131,7 @@ index c530a289..d122b258 100644
      _F("grid", CONF_PEAK_TARIFF_WEEKDAYS_ONLY, DEFAULT_PEAK_TARIFF_WEEKDAYS_ONLY, bool),
      _F("grid", CONF_PEAK_TARIFF_OFFPEAK_FACTOR, DEFAULT_PEAK_TARIFF_OFFPEAK_FACTOR, _number(0.0, 1.0, 0.05, slider=True)),
      _F("grid", CONF_PEAK_TARIFF_DISTINCT_DAYS, DEFAULT_PEAK_TARIFF_DISTINCT_DAYS, bool),
-@@ -1917,7 +1930,7 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
+@@ -1917,7 +1931,7 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
      _F("grid_connection", CONF_FUSE_GUARD_ENABLED, DEFAULT_FUSE_GUARD_ENABLED, bool),
      _F("grid_connection", CONF_PEAK_GUARD_ENABLED, DEFAULT_PEAK_GUARD_ENABLED, bool, when=power_guard.has_lever),
      _F("grid_connection", CONF_PEAK_GUARD_MARGIN_KW, DEFAULT_PEAK_GUARD_MARGIN_KW, _number(0.0, 3.0, 0.1, 'kW', slider=True), when=power_guard.has_lever),
@@ -128,7 +140,7 @@ index c530a289..d122b258 100644
      _F("grid_connection", CONF_SILENT_MODE_FRACTION, DEFAULT_SILENT_MODE_FRACTION, _number(CAPACITY_FLOOR_FRACTION, 1.0, 0.05, slider=True)),
      # -- grid_fees
      _F("grid_fees", CONF_DSO_PRODUCT, DEFAULT_DSO_PRODUCT, _select(grid_fee.catalog_choices(), 'dso_product')),
-@@ -1967,7 +1980,7 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
+@@ -1967,7 +1981,7 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
      _F("learning_features", CONF_CURVE_LEARNING_ENABLED, DEFAULT_CURVE_LEARNING_ENABLED, bool, when=heat_curve.commanded, group="model", suggest=True),
      # -- modbus_prefill: only the prefix is a row; the preview it opens is
      # built from the rows of the keys it suggests (``_prefill_schema``).
@@ -137,7 +149,7 @@ index c530a289..d122b258 100644
      # #1067 W1067-POST1: the offer switch, on the pre-fill's own page because
      # that is where the pre-fill is met -- "offer this at setup" belongs beside
      # the page it offers. Off by default, and stored rather than transient:
-@@ -2752,7 +2765,7 @@ async def _setup_overview_form(
+@@ -2752,7 +2766,7 @@ async def _setup_overview_form(
  #: The factory reset's one form: which scope, and the explicit confirmation.
  _FACTORY_RESET_SCHEMA: Final = vol.Schema({
      vol.Required("scope", default=FACTORY_RESET_SCOPES[2]): _select(list(FACTORY_RESET_SCOPES), "factory_reset_scope"),
