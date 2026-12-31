@@ -4798,7 +4798,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         as soon as the forecast is stale or starts at the *next* hour, and
         the whole horizon then reads a few hours out of phase.
         """
-        if log_held(self, "no_weather_forecast", not self._weather_forecast,
+        # A held list that ended before the plan starts is no forecast, as a fetched one is not (#4742).
+        step_starts = utc_step_starts(midnight, n_steps, FORECAST_STEP, step_offset)
+        if log_held(self, "no_weather_forecast", covering_forecast_row(self._weather_forecast, step_starts[0]) is None,
                      "No weather forecast available — using current conditions. "
                      "Predictive optimization will be limited."):
             solar_steps = ([getattr(self, "_ctx", self)._current_state.solar_radiation] + [0.0] * (n_steps - 1))[:n_steps]
@@ -4813,8 +4815,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # The rows are already in m/s (`_forecast_in_model_units`, #1513):
         # guessing from the magnitude misreads a moderate 20 km/h breeze as
         # a 20 m/s storm and doubles the predicted heat loss.
-        step_starts = utc_step_starts(midnight, n_steps, FORECAST_STEP, step_offset)
-
         parsed: list[
             tuple[datetime | None, tuple[float, float, float, float, float]]
         ] = []
