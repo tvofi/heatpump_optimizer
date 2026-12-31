@@ -23,7 +23,10 @@
   part D): ready proceeds, GitHub's UNSTABLE admitted exactly when every red
   is non-required (the answer names each with its class); pending polls
   (`HPO_MERGE_CLASSIFY_POLLS`, then `WAIT-EXHAUSTED`, exit 3); anything else
-  prints `NOT READY: <the line, its cause>` and exits 1. `--self-test` also drives the whole
+  prints `NOT READY: <the line, its cause>` and exits 1. The last read before
+  `gh pr merge` is `merge_train.py gate-at <head>`: anything but a concluded
+  success of `gate` prints `GATE REFUSE: ...` and exits 1, whatever the
+  ruleset requires at that moment. `--self-test` also drives the whole
   script offline over a scratch clone and a fake `gh`, so the `gh pr merge …
   --match-head-commit` line is pinned: replaced by `exit 0` it records no
   merge and the null control reddens (#2444).

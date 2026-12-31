@@ -40,10 +40,10 @@ from homeassistant.const import EVENT_HOMEASSISTANT_STOP, UnitOfSpeed
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import ConfigEntryAuthFailed, HomeAssistantError, ServiceValidationError
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
-from homeassistant.helpers.device_registry import DeviceEntryType
-from homeassistant.helpers.entity import DeviceInfo
+from homeassistant.helpers.debounce import Debouncer
+from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.helpers.event import async_call_later, async_track_state_change_event
-from homeassistant.helpers.update_coordinator import REQUEST_REFRESH_DEFAULT_COOLDOWN, DataUpdateCoordinator, Debouncer, UpdateFailed
+from homeassistant.helpers.update_coordinator import REQUEST_REFRESH_DEFAULT_COOLDOWN, DataUpdateCoordinator, UpdateFailed
 from .entity import action_heating_channels, device_naming
 from .payload import (
     AwayFold,
@@ -4582,9 +4582,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             if result and weather_entity in result:
                 # #2233: rows that all fail plausibility are an empty result,
                 # never a successful fetch replacing the held forecast.
-                forecast_data = _plausible_forecast_rows(_forecast_in_model_units(
+                forecast_data = _plausible_forecast_rows(_forecast_in_model_units(  # HA: {entity_id: {"forecast": [row]}}
                     self.hass.states.get(weather_entity),
-                    result[weather_entity].get("forecast", [])))
+                    cast("Mapping[str, list[dict[str, Any]]]", result[weather_entity]).get("forecast", [])))
                 now = dt_util.utcnow()
                 problem = forecast_reply_problem(forecast_data, now, weather_entity)
                 if problem:

@@ -5,7 +5,10 @@ entity`` re-exports it) and ``DeviceEntryType``, the enum a DeviceInfo's
 ``entry_type`` field takes -- a StrEnum with the single member ``SERVICE``
 since 2024.6.0, so it is present at the hacs.json floor. The production
 import that needs it is the coordinator's ``device_info`` property (#305).
+The stub class is defined in ``helpers.entity`` and re-exported here.
 """
+
+from homeassistant.helpers.entity import DeviceInfo
 
 
 class DeviceEntryType(str):

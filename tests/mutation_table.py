@@ -96,6 +96,7 @@ import time
 import tokenize
 from collections.abc import Mapping
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import nullcontext
 from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import Any, NamedTuple
@@ -2584,6 +2585,84 @@ class ScriptRun(NamedTuple):
     stdout: str = ""
     stderr: str = ""
     timed_out: bool = False
+    stopped: bool = False
+
+
+# A mutant's run ends at its first new failure (R13 CI time, part 5). "New" is
+# decided by the counter, never by the output: a green run prints planted FAIL
+# lines. The shim arms `harness.Results.check` when the driver imports it, ends
+# the run when the module's own `R` -- the counter `sys.exit(R.close(...))`
+# reads -- counts a failure, and says so in a marker file, which no printed
+# line can forge. SIGKILL goes to the driver's descendants (from `ps`), which
+# would otherwise hold the captured pipes open, then to itself. The driver
+# stays in the caller's process group, so a signal to the run still reaches it.
+_STOP_SHIM = """\
+import importlib.abc, importlib.util, os, runpy, signal, sys
+marker, script = sys.argv[1], sys.argv[2]
+sys.argv = sys.argv[2:]
+sys.path[0] = os.path.dirname(os.path.abspath(script))
+main = os.getpid()
+
+def arm(results):
+    check = results.check
+    def checked(self, *args, **kwargs):
+        before = self.failures
+        ok = check(self, *args, **kwargs)
+        if (self.failures > before and os.getpid() == main
+                and self is vars(sys.modules["__main__"]).get("R")):
+            sys.__stdout__.flush()
+            sys.__stderr__.flush()
+            open(marker, "w").close()
+            rows = [r.split() for r in os.popen("ps -eo pid=,ppid=")]
+            tree = {str(main)}
+            while more := {p for p, up in rows if up in tree} - tree:
+                tree |= more
+            for pid in tree - {str(main)}:
+                try:
+                    os.kill(int(pid), signal.SIGKILL)
+                except OSError:
+                    pass
+            os.kill(main, signal.SIGKILL)
+        return ok
+    results.check = checked
+
+class Hook(importlib.abc.MetaPathFinder):
+    def find_spec(self, name, path=None, target=None):
+        if name != "harness":
+            return None
+        sys.meta_path.remove(self)
+        spec = importlib.util.find_spec(name)
+        load = spec.loader.exec_module
+        def exec_module(module):
+            load(module)
+            arm(module.Results)
+        spec.loader.exec_module = exec_module
+        return spec
+
+sys.meta_path.insert(0, Hook())
+runpy.run_path(script, run_name="__main__")
+"""
+
+
+def stops_at_first_fail(src: str) -> bool:
+    """Whether one counter, the module's `R`, sets this driver's exit status:
+    every exit outside a function or class is `sys.exit(R.close(...))`, and
+    there is one. Any other driver runs to its end."""
+    exits: list[bool] = []
+    todo: list[ast.AST] = list(ast.parse(src).body)
+    while todo:
+        node = todo.pop()
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef,
+                             ast.ClassDef, ast.Lambda)):
+            continue
+        if isinstance(node, ast.Call) and ast.unparse(node.func) in (
+                "sys.exit", "os._exit", "exit", "quit", "SystemExit"):
+            exits.append(ast.unparse(node).startswith("sys.exit(R.close("))
+        elif (isinstance(node, ast.Raise) and node.exc is not None
+              and ast.unparse(node.exc) == "SystemExit"):
+            exits.append(False)
+        todo.extend(ast.iter_child_nodes(node))
+    return bool(exits) and all(exits)
 
 
 def failed_checks(run: ScriptRun) -> list[str]:
@@ -2615,9 +2694,10 @@ def _leased_if_exclusive(fn):
     the lease held for that run alone. A CI runner is the job's own machine,
     and the scheduler already runs the driver alone there, so the lease buys
     nothing and gate_lock.py stays out of the required job's code."""
-    def wrapped(script: str, cwd: Path, timeout: int, extra_args=None, extra_env=None):
+    def wrapped(script: str, cwd: Path, timeout: int, extra_args=None, extra_env=None,
+                stop: bool = False):
         if script not in LEASED or os.environ.get("GITHUB_ACTIONS") == "true":
-            return fn(script, cwd, timeout, extra_args, extra_env)
+            return fn(script, cwd, timeout, extra_args, extra_env, stop)
         lease = ["auto-lease", "--label", f"mutation_table-{os.getpid()}", "--",
                  sys.executable, script, *(extra_args or ())]
         run = fn("tests/gate_lock.py", cwd, timeout, lease, extra_env)
@@ -2628,7 +2708,8 @@ def _leased_if_exclusive(fn):
 @_leased_if_exclusive
 def run_script(script: str, cwd: Path, timeout: int,
                extra_args: list[str] | None = None,
-               extra_env: dict[str, str] | None = None) -> ScriptRun:
+               extra_env: dict[str, str] | None = None,
+               stop: bool = False) -> ScriptRun:
     """(exit status, failed-check count, seconds, stdout, stderr) for one script.
 
     Reads the WHOLE of stdout: the last `N of M ... FAILED` line anywhere in it,
@@ -2639,20 +2720,33 @@ def run_script(script: str, cwd: Path, timeout: int,
     ``extra_args``/``extra_env`` are how the GATE invokes the ref-driven
     drivers (#1211): `env_drift.py --all <ref>` and stress.py's exported
     GOLDEN_REF. Default None is the bare invocation every other lane uses.
+
+    ``stop`` ends a driver that `stops_at_first_fail` admits at the first
+    failure its `R` counts (`_STOP_SHIM`); such a run reads rc=1 failed=1 with
+    ``stopped`` set, the same whatever would have failed after it.
     """
     started = time.monotonic()
-    try:
-        proc = subprocess.run(
-            [sys.executable, script, *(extra_args or ())], cwd=cwd,
-            capture_output=True, text=True,
-            timeout=timeout,
-            env={**os.environ, "PYTHONPATH": "tests/hastub", **(extra_env or {})},
-        )
-    except subprocess.TimeoutExpired:
-        # Inconclusive, never a kill: a hang and a merely slower driver look
-        # the same from here (R9-F10.12). LazyBaselines.killed says which.
-        return ScriptRun(TIMEOUT_RC, 0, time.monotonic() - started, "",
-                         f"{script}: timed out after {timeout}s", True)
+    path = Path(cwd) / script
+    stop = (stop and script.endswith(".py") and path.is_file()
+            and stops_at_first_fail(path.read_text()))
+    with tempfile.TemporaryDirectory() if stop else nullcontext() as tmp:
+        marker = Path(tmp) / "stopped" if tmp else None
+        shim = ["-c", _STOP_SHIM, str(marker)] if marker else []
+        try:
+            proc = subprocess.run(
+                [sys.executable, *shim, script, *(extra_args or ())], cwd=cwd,
+                capture_output=True, text=True,
+                timeout=timeout,
+                env={**os.environ, "PYTHONPATH": "tests/hastub", **(extra_env or {})},
+            )
+        except subprocess.TimeoutExpired:
+            # Inconclusive, never a kill: a hang and a merely slower driver look
+            # the same from here (R9-F10.12). LazyBaselines.killed says which.
+            return ScriptRun(TIMEOUT_RC, 0, time.monotonic() - started, "",
+                             f"{script}: timed out after {timeout}s", True)
+        if marker and marker.exists():
+            return ScriptRun(1, 1, time.monotonic() - started, proc.stdout,
+                             proc.stderr, stopped=True)
     run = ScriptRun(proc.returncode, 0, time.monotonic() - started,
                     proc.stdout, proc.stderr)
     return run._replace(failed=failing_count(run))
@@ -2719,6 +2813,8 @@ def killed(script: str, run: ScriptRun, baseline: ScriptRun) -> bool:
     driver for the caller's verdict line; the rule itself is driver-blind.
     """
     del script
+    if run.stopped:
+        return True
     return run.rc != 0 and failing_count(run) > failing_count(baseline)
 
 
@@ -4849,7 +4945,8 @@ def main(argv: list[str] | None = None) -> int:
             with null_edit(trees[w], null):
                 extra_args, extra_env = drive_spec(s, ref)
                 limit = driver_timeout(args.timeout, own_s.get(s, 0.0))
-                return run_script(s, trees[w], limit, extra_args, extra_env)
+                return run_script(s, trees[w], limit, extra_args, extra_env,
+                                  stop=True)
 
         deferred = deferred_drivers(needed, args.scope)
         for s in deferred:
@@ -4981,7 +5078,8 @@ def main(argv: list[str] | None = None) -> int:
                 try:
                     extra_args, extra_env = drive_spec(s, ref)
                     limit = driver_timeout(args.timeout, own_s.get(s, 0.0))
-                    run = run_script(s, trees[w], limit, extra_args, extra_env)
+                    run = run_script(s, trees[w], limit, extra_args, extra_env,
+                                     stop=True)
                 finally:
                     for p, text in rows.items():
                         p.write_text(text)

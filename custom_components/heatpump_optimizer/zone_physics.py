@@ -20,8 +20,10 @@ import copy
 import math
 from collections import defaultdict
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import dataclass, replace
+from contextlib import suppress
+from dataclasses import dataclass, fields, replace
 from functools import lru_cache
+from operator import attrgetter
 from typing import TYPE_CHECKING, Any, NamedTuple, cast
 
 import numpy as np
@@ -714,6 +716,27 @@ class StepInput(NamedTuple):
     hour_of_day: float | None
 
 
+def assign_dropping_stamp(params: object, name: str, value: Any) -> None:
+    """``ThermalParameters.__setattr__``: an assigned field gets a new stamp, the caches written during use do not.
+    Never removed: another thread's copy of the parameters walks the same ``__dict__``."""
+    object.__setattr__(params, name, value)
+    if not name.startswith("_") and "_stamp" in params.__dict__:
+        params.__dict__["_stamp"] = object()
+
+
+def _stamp(p: ThermalParameters) -> object:
+    """A token that stays until a field of ``p`` is assigned."""
+    return p.__dict__.get("_stamp") or p.__dict__.setdefault("_stamp", object())
+
+
+def _editable(value: Any) -> bool:
+    """Whether ``value`` can change without being replaced."""
+    with suppress(TypeError):
+        hash(value)
+        return False
+    return True
+
+
 class _PreparedPlant:
     """Per-model prepared zone geometry, circuits, and ``dt``-independent eigendecomposition."""
 
@@ -722,12 +745,16 @@ class _PreparedPlant:
         "throttled", "k", "n_nodes", "u0", "u0_t", "u0_bytes", "eigh0",
         "ratio_ratio", "root_prod", "area_share_t", "solar_share_t", "share_t", "share_sum",
         "masses_t", "two_floors_slabs", "worst_1t", "worst_2t", "ops_cache",
-        "limits_cache", "horizon_cache", "nzone_active", "two_floors",
+        "limits_cache", "horizon_cache", "nzone_active", "two_floors", "stamp", "watch", "seen",
     )
 
     def __init__(self, model: ThermalModel, emitter_factor: float) -> None:
         p = model.params
-        self.params, self.emitter_factor = copy.deepcopy(p), emitter_factor  # its own copy, so that an edit of the model's is seen
+        self.stamp = _stamp(p)  # before the copy: a field assigned in between is then seen at the next step
+        self.params, self.emitter_factor = copy.deepcopy(p), emitter_factor  # its own copy, so that an edit inside a field is seen
+        # An assigned field changes the stamp; a list or table edited in place does not, so those alone are compared.
+        self.watch = attrgetter("two_zone_enabled", *(f.name for f in fields(p) if f.compare and _editable(getattr(p, f.name))))
+        self.seen = self.watch(self.params)
         zones = zone_arrays(p.zones)
         self.zones, self.circuits = zones, zone_circuits(p, emitter_factor)
         self.places = zones.heated if self.circuits.places is None else self.circuits.places
@@ -820,8 +847,13 @@ class _PreparedPlant:
 def _prepared_plant(model: ThermalModel, emitter_factor: float) -> _PreparedPlant:
     p = model.params
     cached: _PreparedPlant | None = model._prepared_plant
-    if cached is not None and cached.params == p and cached.emitter_factor == emitter_factor:
-        return cached
+    if cached is not None and cached.emitter_factor == emitter_factor:
+        stamp = _stamp(p)
+        if cached.stamp is stamp and cached.watch(p) == cached.seen:
+            return cached
+        if cached.params == p:  # a field written or the parameters replaced, to the same values
+            cached.stamp = stamp
+            return cached
     plant = _PreparedPlant(model, emitter_factor)
     model._prepared_plant = plant
     return plant
@@ -895,7 +927,8 @@ def _step_unvalved_1z(
     new_x = step_nodes(law, np.array(driven)[:, None], gain_air[:, :1] * h0)[:, 0].tolist()
     a0, s0 = new_x[0], new_x[1] if plant.slabs_t else x1
     model._step_buffer_refused = refused
-    out = copy.copy(state)
+    out = object.__new__(type(state))  # ``copy.copy`` without its reduce protocol, which costs as much as the step
+    out.__dict__.update(state.__dict__)
     out.room_temperature = out.upper_floor_temperature = out.lower_floor_temperature = a0
     out.slab_temperature, out.upper_slab_temperature = s0, None
     out.zone_temperatures = out.zone_slab_temperatures = None

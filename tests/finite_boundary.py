@@ -4525,22 +4525,24 @@ def _version_floor_import() -> None:
     """
     import importlib.util
 
+    import homeassistant.exceptions as _ha_exceptions
+
     name = "heatpump_optimizer._store_at_floor"
     spec = importlib.util.spec_from_file_location(name, PKG / "store.py")
-    held = _storage.__dict__.pop("UnsupportedStorageVersionError")
+    held = _ha_exceptions.__dict__.pop("UnsupportedStorageVersionError")
     try:
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
-        got = f"ok:{module.QuarantiningStore.__name__}"
+        got = f"ok:{module.QuarantiningStore.__name__}:{module._DOWNGRADE}"
     except Exception as exc:  # noqa: BLE001 -- the failure is the measurement
         got = f"{type(exc).__name__}: {exc}"
     finally:
-        _storage.UnsupportedStorageVersionError = held
+        _ha_exceptions.UnsupportedStorageVersionError = held
         sys.modules.pop(name, None)
     R.check(
         "store.py imports at the declared floor, which has no "
         "UnsupportedStorageVersionError (#1869)",
-        got == "ok:QuarantiningStore",
+        got == "ok:QuarantiningStore:()",  # () proves the class was gone
         f"got={got}",
     )
 
