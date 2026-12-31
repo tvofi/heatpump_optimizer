@@ -1,6 +1,38 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "updated_at": "2026-12-31T20:57:28Z",
-  "note": "claimed and dispatched"
+  "pushed_refs": [
+    "refs/heads/probe/r13-find-D16-s3-neon"
+  ],
+  "scripts": [
+    {
+      "cmd": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s3-twin/f77_unavail_writes_recorded.py",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count",
+      "note": "unavail_sent_or_recorded 3 -> 0"
+    },
+    {
+      "cmd": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s3-twin/f78_hc_publish_ignores_arm_false.py",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count",
+      "note": "busy_mqtt_publishes 2 -> 0"
+    },
+    {
+      "cmd": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s3-twin/m5_m6_full_coverage.py",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count",
+      "note": "remaining_examined=967 already_examined_skipped=55 total_accounted=1022 v1135_upgrade_ok=1"
+    }
+  ],
+  "not_run": [
+    "m5_m6_ledger.py & product_reads.py operation (already witnessed 55 cells at 068f7c1277e3)",
+    "f71..f76 harnesses (preserved from 068f7c1277e3, not re-run per continuation rule 2)",
+    "m5_hold_transition_audit.py & m6_restore_matrix.py (preserved from 068f7c1277e3)",
+    "tests/run.sh",
+    "tests/replay.py",
+    "tests/stress.py",
+    "tools/pr/prepr.sh"
+  ],
+  "updated_at": "2026-12-31T21:07:47Z",
+  "note": "Pushed single orphan commit refs/heads/probe/r13-find-D16-s3-neon @ 005d3f330d667fc2ff03fc14b3402cfc389c8c78 (MODEL.txt=neon-high + 16 files under dev/audit/rounds/round13/D16/s3-twin/; schema valid, PRIVACY_HITS=0). 100% coverage closed: D16.M5 1022/1022, D16.M6 1022/1022, not_reached=[], unfinished=[]. Preserved D16-s3-71..76 (6) + 2 new findings D16-s3-77..78 (8 total), 10 non-findings, genuine v11.3.5 store reload verified."
 }
