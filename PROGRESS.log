@@ -28,12 +28,15 @@
 1798754406 HB alive
 1798754426 HB waits for done-gate
 1798754482 HB alive
-1798754698 HB waits for done-gate
-1798754969 HB waits for done-gate
-1798755089 HB alive
-1798755242 HB waits for done-gate
-1798755517 HB waits for done-gate
-1798755788 HB waits for done-gate
-1798756060 HB waits for done-gate
-1798756335 HB alive
-1798756336 HB waits for done-gate
+1798754550 INIT r12-build
+1798754563 HB alive
+1798754712 HB waits for done-probe-features_dhw
+1798754872 HB waits for done-probe-features_cycle
+1798755154 HB waits for done-probe-features_cycle
+1798755169 HB alive
+1798755554 CKPT review read; notes commit on main; measuring what sections leave behind snapshot ba7d902af615
+1798755750 HB waits for done-p3b-features_actuation
+1798755776 HB alive
+1798756078 HB waits for done-p3b-features_actuation
+1798756302 CKPT notes branch pushed; timing runs of the split bound going snapshot e0d3f6670468
+1798756364 HB waits for done-fpr
