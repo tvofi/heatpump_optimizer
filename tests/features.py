@@ -42399,6 +42399,7 @@ _ET_KEYS = {
     "manual_plan_slots_overlap": {"start", "end", "next_start"}, "manual_plan_expiry_not_future": {"expires_at"},
     "manual_plan_slot_beyond_window": {"start", "hours"},
     "away_invalid_return_time": {"return_time"}, "boost_no_hot_water": {"entry_ids"},
+    "target_temperature_not_finite": set(),
     "set_thermal_params_no_hot_water": {"entry_ids", "keys"},
     "boost_invalid_duration": {"field", "value", "min", "max"},
     "run_optimization_no_prices": {"entry_ids"},
@@ -42865,6 +42866,8 @@ _ET_NOT_DRIVEN_HERE = set((
     "manual_plan_slot_beyond_window set_thermal_params_no_hot_water simulate_plan_failed windows_empty_range restore_learned_snapshot_undo_refused "
     "simulate_plan_invalid_wood_slots simulate_plan_wood_fuel_not_ready windows_invalid_minute windows_invalid_range run_optimization_refresh_failed run_optimization_sign_in_refused "
     "windows_invalid_time windows_selector_without_range assign_entity_shared assign_entity_duplicate manual_plan_no_hot_water "
+    # features_actuation.py
+    "target_temperature_not_finite "
     # this file
     "diagnose_interval_failed factory_reset_not_applied process_worker_unusable restore_learned_snapshot_no_refit "
     "restore_learned_snapshot_no_snapshot run_optimization_no_prices run_optimization_solve_failed "
