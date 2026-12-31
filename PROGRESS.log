@@ -1,3 +1,4 @@
 1798735824 INIT r12-trial-seat-probe-log-line
 1798735830 HB alive
 1798736014 CKPT tool read, work tree set up snapshot 72596a0f45d2
+1798736044 CKPT test written, mutant red, committed f080455e snapshot cc2a660c0f7a
