@@ -59,3 +59,4 @@
 1798744739 HB waits for val-done
 1798744952 CKPT coverage equal to the line in both scripts; features.py leaks state between 3 blocks, refused; last proofs running snapshot dc2033507a0d
 1798744966 CKPT correction: coverage equal to the line for features.py only; features_plan.py differs in 4 files, being traced snapshot a7d48278a81b
+1798744983 HB waits for entities-done
