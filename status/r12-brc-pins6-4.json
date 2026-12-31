@@ -1,6 +1,32 @@
 {
-  "state": "claimed",
+  "state": "done",
+  "head": "24ab528cb9f8fb70b1d088373d82516e9ae19a89",
+  "target": "e2ef6764e8e1b008fd6540c37a1f30e976b0f7f2",
+  "merge_base": "a5b4956115a9a399e00bf0a157b2f22779569653",
+  "pushed_refs": [
+    "refs/heads/probe/pre-t-brc-pins6-4"
+  ],
+  "checks": [
+    {
+      "cmd": "PYTHONPATH=tests/hastub OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 venv-ci/bin/python tests/mutation_table.py --scope changed --base a5b4956115a9a399e00bf0a157b2f22779569653 --pin-killed --shard 4/6",
+      "rc": 0,
+      "last_line": "      tests/structure.py: module_excess_loc 16696 > 16693 (+3)"
+    }
+  ],
+  "counts": {
+    "pool": 28,
+    "total_unpinned": 170,
+    "driven": 0,
+    "killed": 0,
+    "surviving": 0,
+    "not_run": 28
+  },
+  "not_run": [
+    "excluded/skipped from drivers in play (10): arch_score, card.mjs, card_drift.mjs, frontend, golden, ha_contract, layout, md_tables.mjs, open_meteo, typing_ruler",
+    "30/35 drivers in play did not complete baseline before MUTATION TABLE INCONCLUSIVE (only env_drift, config_flow_steps, guard_pins, features_surface, and failing structure completed)",
+    "non-closure scripts/helpers under tests/"
+  ],
+  "note": "Shard 4/6 (28 of 170 sites) halted early with MUTATION TABLE INCONCLUSIVE (rc=0 via baseline_refusal) because tests/structure.py baseline failed: module_excess_loc 16696 > 16693 (+3). Recorded full details + all 28 not-run sites verbatim in RESULT.md (0 ledger files written) and pushed to refs/heads/probe/pre-t-brc-pins6-4.",
   "worker": "cloud-1",
-  "updated_at": "2026-12-30T22:42:30Z",
-  "note": "claimed by cloud-1"
+  "updated_at": "2026-12-31T00:33:27Z"
 }
