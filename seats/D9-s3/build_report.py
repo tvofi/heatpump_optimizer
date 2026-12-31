@@ -94,7 +94,7 @@ def verdict(tag):
 
 
 four = re.search(r"channels\[tariff\]=(\d+).*?fired=(\S+)", read("family_cpu_4x.out"))
-findings[1]["perturbation"]["observed_value"] = f"tariff 0 -> {four[1]} ({four[2]})"
+findings[1]["perturbation"]["observed_value"] = f"tariff 0 -> {four[1]} ({four[2]}); the unchanged arm of that run read 1 (one noisy scenario_budget line), so ceiling and sweep_sum are the move"
 
 non = [
  {"claim": "A 2x of the whole solve is caught in every scenario the sweep has: the doubled `_solve` at optimizer.py:4554 is flagged by work_drift_compare on 55 of 55",
@@ -104,7 +104,7 @@ non = [
  {"claim": "Repeating a call below `_solve` is not a hidden 2x: the shared objective memo serves the repeat, so the work moves little and there is nothing for the gate to see",
   "command": RUN + "seam_2x.py", "value": "work_max 1.000 to 1.089 at the hot-water seams run by the sweep; up to 1.962 at the space-only seams (7 of 19 flagged at the 1.80x factor)"},
  {"claim": "A dearer solve across the whole sweep, or across the two-zone, one-zone, valve or building families, is caught",
-  "command": RUN + "family_cpu_2x.py", "value": "all=4, two_zone=2, one_zone=2, valve_or_hybrid=2, building=1 verdicts fired (provisional)"},
+  "command": RUN + "family_cpu_2x.py", "value": "all=4, two_zone=2, one_zone=2, valve_or_hybrid=2, building=1 verdicts fired (provisional). valve, building and one_zone rest on single scenarios read against the recorded table, so they depend on the host"},
  {"claim": "The AST rewrite itself moves no count (null of the seam harness)",
   "command": RUN + "seam_2x.py --factor 1 --arms optimizer.py:5361", "value": "work 1.000, flagged 0, covered 55"},
  {"claim": "The real house runs `_self_priced_descent`, which the sweep never does, but repeating it costs nothing (memo): only a dearer body there would go unseen",
