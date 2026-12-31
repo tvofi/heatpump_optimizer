@@ -1,0 +1,39 @@
+green   NULL unchanged script
+        whole rc 0, lanes [0, 0, 0, 0], join 0, lost []; BLOCKS: 4 lanes are the whole of flat.py
+refused NULL edited block with its own failing check
+        whole rc 1, lanes [0, 1, 0, 0], join 1, lost []; BLOCKS: REFUSE lane 2: rc 1
+green   NULL edited block that prints one more check
+        whole rc 0, lanes [0, 0, 0, 0], join 0, lost []; BLOCKS: 4 lanes are the whole of flat.py
+refused NEW patch of a stdlib attribute never undone
+        whole rc 1, lanes [0, 0, 0, 0], join 1, lost ['FAIL dumps plain']; 
+SILENT  NEW patch of a repository attribute never undone
+        whole rc 1, lanes [0, 0, 0, 0], join 0, lost ['FAIL mode on']; BLOCKS: 4 lanes are the whole of flat.py
+SILENT  NEW environment variable never taken back
+        whole rc 1, lanes [0, 0, 0, 0], join 0, lost ['FAIL e']; BLOCKS: 4 lanes are the whole of flat.py
+SILENT  NEW whole block with such a patch
+        whole rc 1, lanes [0, 0, 0, 0, 0], join 0, lost ['FAIL mode on']; BLOCKS: 5 lanes are the whole of flat.py
+green   NULL unchanged: checks made in a loop over what an earlier block grew
+        whole rc 0, lanes [0, 0], join 0, lost []; BLOCKS: 2 lanes are the whole of flat.py
+refused LOST unchanged: loop over a table the module holds
+        whole rc 0, lanes [0, 0, 0], join 1, lost ['ok row x']; BLOCKS: REFUSE lane 2: block 'b2#1' lost: ok row x
+SILENT  LOST the same, one word edited in another block
+        whole rc 0, lanes [0, 0, 0], join 0, lost ['ok row x']; BLOCKS: 3 lanes are the whole of flat.py
+SILENT  LOST a check under a condition, another block edited
+        whole rc 0, lanes [0, 0, 0], join 0, lost ['ok size']; BLOCKS: 3 lanes are the whole of flat.py
+SILENT  LOST a check that FAILS in the whole run, another block edited
+        whole rc 1, lanes [0, 0, 0], join 0, lost ['FAIL size']; BLOCKS: 3 lanes are the whole of flat.py
+SILENT  INPUT a module's table differs, the check passes for another reason
+        whole rc 0, lanes [0, 0], join 0, lost []; BLOCKS: 2 lanes are the whole of flat.py
+refused EARLY os._exit(0) in a block
+        whole rc 0, lanes [0, 0, 0, 0], join 1, lost []; BLOCKS: REFUSE lanes [(2, 4), (3, 4), (4, 4)] are not 1..N of one N
+refused EARLY sys.exit(0) in a block
+        whole rc 0, lanes [1, 0, 0, 0], join 1, lost []; BLOCKS: REFUSE lane 1: block 'b2#1' did not end
+green   EARLY os._exit(0), receipts of an earlier run still there
+        whole rc 0, lanes [0, 0, 0, 0], join 0, lost []; BLOCKS: 4 lanes are the whole of flat.py
+SILENT  NOINPUTS a lost script-level link, --no-inputs, join told nothing
+        whole rc 0, lanes [0, 0], join 0, lost []; BLOCKS: 2 lanes are the whole of flat.py
+refused NULL the same with inputs compared
+        whole rc 0, lanes [0, 1], join 1, lost []; BLOCKS: REFUSE lane 2: line 15: other inputs than the whole run: box
+SILENT  OTHERTREE a lane's receipt from another version of the code under test
+        whole rc 1, lanes [0, 0, 0], join 0, lost ['FAIL mode on']; BLOCKS: 4 lanes are the whole of flat.py
+SILENT: 9 of 19

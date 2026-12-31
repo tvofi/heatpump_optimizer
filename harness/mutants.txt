@@ -1,0 +1,19 @@
+selftest GREEN  attack table same   NULL: no change
+selftest GREEN  attack table same   lane exit: a block without its end
+selftest GREEN  attack table same   lane exit: other inputs
+selftest GREEN  attack table same   lane exit: rc
+selftest GREEN  attack table same   record exit: a block without its end
+selftest GREEN  attack table moved   join exit
+selftest GREEN  attack table moved   block end marked at its first statement
+selftest GREEN  attack table moved   SystemExit counts as the end of its block
+selftest GREEN  attack table same   exception paths of the bytecode ignored
+selftest GREEN  attack table same   functions as bound now not followed
+selftest GREEN  attack table same   methods as bound now not followed
+selftest GREEN  attack table same   aliases of a changed object not booked
+selftest GREEN  attack table same   a change by an unnamed statement not booked
+selftest GREEN  attack table same   a deleted name still counts as bound
+selftest GREEN  attack table same   class attributes outside not watched
+selftest GREEN  attack table same   working directory not watched
+selftest GREEN  attack table same   header not in every lane
+selftest red    attack table same   header's lost check lines not joined
+17 mutants, 16 survive the selftest

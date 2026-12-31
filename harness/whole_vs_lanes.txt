@@ -1,0 +1,5 @@
+lane 1: rc 0, 286 s in its own blocks, 1 blocks, inputs that differ []
+lane 2: rc 0, 239 s in its own blocks, 22 blocks, inputs that differ []
+lane 3: rc 0, 241 s in its own blocks, 27 blocks, inputs that differ []
+lane 4: rc 0, 262 s in its own blocks, 16 blocks, inputs that differ [[4296, 'D14-s3-02: the solve an unload cancels, and the forecast both solve builds hand the solve#1', ['_uf_plan']]]
+whole 690 checks, 1012 s; lanes 690; lost 0, new 0

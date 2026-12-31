@@ -1,0 +1,12 @@
+lane 2 rc 0
+lane 3 rc 0
+lane 1 rc 0
+whole rc 1
+lane 4 rc 1
+BLOCKS: REFUSE lane 4: line 4298: other inputs than the whole run: _uf_plan
+join rc 1
+failing checks, whole:
+  FAIL freq watchdog: ignores missing command/report, holds at FREQ_DIVERGENCE_HZ, and trips past 5 Hz  [edge=[False, False, False]/0 over=[
+failing checks, lanes:
+edited text, all 690 check lines taken from the receipts: join finds 0 faults
+CONTROL recorded text, all 690 taken: join finds 690 faults
