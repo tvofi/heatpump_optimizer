@@ -1,7 +1,7 @@
 {
   "id": "r13-find-D8-s2-neon",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-6",
-  "updated_at": "2026-12-31T19:42:11Z",
-  "note": "dispatched on cloud-6"
+  "updated_at": "2026-12-31T19:51:40Z",
+  "note": "c2ffdd426c0fba73356a4b9fea241eb261b13aa7 - D8.M3 complete (1152/1152 d8-cells, C1, 92 entities x 6 languages): 4 low findings (D8-s2-71..74), 6 non-findings, 4 leads, 5 harnesses"
 }
