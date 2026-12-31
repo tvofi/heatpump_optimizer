@@ -15,3 +15,4 @@
 1798756133 HB load 8.23; detectors running 36m lines=31 last=RESULT class_ratchet_rc=0 exit wall=228.3 load1=8.39; rvall running 20m lines=32 last=RESULT ins:stale_indoor_rc=0 exit ; rvbase ended rc=0 lines=5 last=RESULT load1=5.09
 1798756438 HB load 4.62; detectors running 42m lines=35 last=RESULT replay_rc=1 exit wall=2493.0 load1=5.13; rvall ended rc=0 lines=88 last=RESULT load1=5.59; rvbase ended rc=0 lines=5 last=RESULT load1=5.09
 1798756737 HB alive
+1798756742 HB load 12.86; clock running 1m lines=11 last=RESULT thread_factor=1.013; dead running 4m lines=8 last=CELL {"fx": "ins", "key": "away_temperature", "was": 15.0, "now": 19.5, "moved":; detectors running 47m lines=42 last=RESULT card_browser_rc=1 exit wall=0.4 load1=6.81; rvall ended rc=0 lines=88 last=RESULT load1=5.59; rvbase ended rc=0 lines=5 last=RESULT load1=5.09
