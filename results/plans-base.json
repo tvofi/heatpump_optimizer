@@ -1,0 +1,210 @@
+{
+"1 zone | none | steady | 0 m/s": {
+"space_kw": 0.444,
+"min_planned": 19.45,
+"min_in_true_weather": {
+"0": 19.45
+},
+"dhw_kwh": {
+"dhw_power_schedule": 3.77
+},
+"two_zones": false,
+"series": 24,
+"hash": "a7b848f288f7f182"
+},
+"1 zone | none | steady | 4 m/s": {
+"space_kw": 0.545,
+"min_planned": 19.44,
+"min_in_true_weather": {
+"0": 19.44
+},
+"dhw_kwh": {
+"dhw_power_schedule": 3.77
+},
+"two_zones": false,
+"series": 24,
+"hash": "a2b9042680069b4d"
+},
+"1 zone | none | steady | 8 m/s": {
+"space_kw": 0.697,
+"min_planned": 19.42,
+"min_in_true_weather": {
+"0": 19.42
+},
+"dhw_kwh": {
+"dhw_power_schedule": 3.77
+},
+"two_zones": false,
+"series": 24,
+"hash": "2581385646cb0f25"
+},
+"1 zone | none | swing and sun | 4 m/s": {
+"space_kw": 0.237,
+"min_planned": 19.45,
+"min_in_true_weather": {
+"0": 18.52
+},
+"dhw_kwh": {
+"dhw_power_schedule": 3.6
+},
+"two_zones": false,
+"series": 24,
+"hash": "a2100f5724f09adf"
+},
+"1 zone | live | steady | 0 m/s": {
+"space_kw": 0.444,
+"min_planned": 19.45,
+"min_in_true_weather": {
+"0": 19.45
+},
+"dhw_kwh": {
+"dhw_power_schedule": 3.77
+},
+"two_zones": false,
+"series": 24,
+"hash": "a7b848f288f7f182"
+},
+"1 zone | live | steady | 4 m/s": {
+"space_kw": 0.545,
+"min_planned": 19.44,
+"min_in_true_weather": {
+"0": 19.44
+},
+"dhw_kwh": {
+"dhw_power_schedule": 3.77
+},
+"two_zones": false,
+"series": 24,
+"hash": "a2b9042680069b4d"
+},
+"1 zone | live | steady | 8 m/s": {
+"space_kw": 0.697,
+"min_planned": 19.42,
+"min_in_true_weather": {
+"0": 19.42
+},
+"dhw_kwh": {
+"dhw_power_schedule": 3.77
+},
+"two_zones": false,
+"series": 24,
+"hash": "2581385646cb0f25"
+},
+"1 zone | live | swing and sun | 4 m/s": {
+"space_kw": 0.475,
+"min_planned": 19.43,
+"min_in_true_weather": {
+"0": 19.2
+},
+"dhw_kwh": {
+"dhw_power_schedule": 3.77
+},
+"two_zones": false,
+"series": 24,
+"hash": "49a656239e5cac41"
+},
+"2 zone | none | steady | 0 m/s": {
+"space_kw": 0.458,
+"min_planned": 19.62,
+"min_in_true_weather": {
+"0": 19.62
+},
+"dhw_kwh": {
+"dhw_power_schedule": 3.77
+},
+"two_zones": true,
+"series": 27,
+"hash": "4d88008266a5d64c"
+},
+"2 zone | none | steady | 4 m/s": {
+"space_kw": 0.547,
+"min_planned": 19.61,
+"min_in_true_weather": {
+"0": 19.61
+},
+"dhw_kwh": {
+"dhw_power_schedule": 3.77
+},
+"two_zones": true,
+"series": 27,
+"hash": "bd1dc09f50f28951"
+},
+"2 zone | none | steady | 8 m/s": {
+"space_kw": 0.634,
+"min_planned": 19.62,
+"min_in_true_weather": {
+"0": 19.62
+},
+"dhw_kwh": {
+"dhw_power_schedule": 3.77
+},
+"two_zones": true,
+"series": 27,
+"hash": "82d0a97a7982c576"
+},
+"2 zone | none | swing and sun | 4 m/s": {
+"space_kw": 0.217,
+"min_planned": 19.62,
+"min_in_true_weather": {
+"0": 18.63
+},
+"dhw_kwh": {
+"dhw_power_schedule": 3.6
+},
+"two_zones": true,
+"series": 27,
+"hash": "ecb09c8c98a355d1"
+},
+"2 zone | live | steady | 0 m/s": {
+"space_kw": 0.458,
+"min_planned": 19.62,
+"min_in_true_weather": {
+"0": 19.62
+},
+"dhw_kwh": {
+"dhw_power_schedule": 3.77
+},
+"two_zones": true,
+"series": 27,
+"hash": "4d88008266a5d64c"
+},
+"2 zone | live | steady | 4 m/s": {
+"space_kw": 0.547,
+"min_planned": 19.61,
+"min_in_true_weather": {
+"0": 19.61
+},
+"dhw_kwh": {
+"dhw_power_schedule": 3.77
+},
+"two_zones": true,
+"series": 27,
+"hash": "bd1dc09f50f28951"
+},
+"2 zone | live | steady | 8 m/s": {
+"space_kw": 0.634,
+"min_planned": 19.62,
+"min_in_true_weather": {
+"0": 19.62
+},
+"dhw_kwh": {
+"dhw_power_schedule": 3.77
+},
+"two_zones": true,
+"series": 27,
+"hash": "82d0a97a7982c576"
+},
+"2 zone | live | swing and sun | 4 m/s": {
+"space_kw": 0.395,
+"min_planned": 19.62,
+"min_in_true_weather": {
+"0": 19.17
+},
+"dhw_kwh": {
+"dhw_power_schedule": 3.77
+},
+"two_zones": true,
+"series": 27,
+"hash": "161a7f2ebfe62ce3"
+}
+}

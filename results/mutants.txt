@@ -1,0 +1,9 @@
+never-ended rc=1 5 failed; 5 of 394 FEATURE CHECKS (inputs) FAILED
+none rc=0 0 failed; ALL 394 FEATURE CHECKS (inputs) PASSED
+judged-at-midnight rc=1 5 failed; 5 of 394 FEATURE CHECKS (inputs) FAILED
+always-fades rc=1 2 failed; 2 of 394 FEATURE CHECKS (inputs) FAILED
+storm-past-the-end rc=1 5 failed; 5 of 394 FEATURE CHECKS (inputs) FAILED
+calm-past-the-end rc=1 5 failed; 5 of 394 FEATURE CHECKS (inputs) FAILED
+live-one-repeats-too rc=1 1 failed; 1 of 394 FEATURE CHECKS (inputs) FAILED
+one-day-too-many rc=1 2 failed; 2 of 394 FEATURE CHECKS (inputs) FAILED
+no-short-guard rc=1 1 failed; 1 of 394 FEATURE CHECKS (inputs) FAILED

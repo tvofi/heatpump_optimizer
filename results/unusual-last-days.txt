@@ -1,0 +1,90 @@
+usual | live | 1 h                                                       err  13.2 ->  12.5 ( -0.7 +-1.5) lean  +1.5 ->  +0.4 short 15.2 -> 13.8 
+usual | live | 12 h                                                      err  11.6 ->   9.7 ( -1.9 +-1.3) lean  -0.0 ->  +0.1 short 16.3 -> 11.7 better
+usual | live | 48 h                                                      err  16.3 ->  11.3 ( -5.0 +-1.9) lean  +1.2 ->  +0.1 short 16.8 -> 12.4 better
+no swing | live | 1 h                                                    err   8.5 ->  12.5 ( +4.0 +-1.2) lean  +1.7 ->  +0.4 short  8.0 -> 13.7 WORSE
+no swing | live | 12 h                                                   err  10.3 ->   9.7 ( -0.6 +-1.1) lean  +0.3 ->  +0.1 short  9.8 -> 11.6 
+no swing | live | 48 h                                                   err  13.7 ->  11.3 ( -2.4 +-1.6) lean  +1.3 ->  +0.1 short 10.7 -> 12.3 better
+no swing, fast weather | live | 1 h                                      err  12.3 ->  20.5 ( +8.2 +-1.7) lean  +2.1 ->  +0.1 short 12.2 -> 21.5 WORSE
+no swing, fast weather | live | 12 h                                     err  13.6 ->  14.1 ( +0.6 +-1.8) lean  +0.4 ->  +0.0 short 13.6 -> 16.8 
+no swing, fast weather | live | 48 h                                     err  16.3 ->  16.6 ( +0.3 +-2.2) lean  +1.9 ->  -0.0 short 13.5 -> 18.1 
+swing 1 C | live | 1 h                                                   err   9.0 ->  12.5 ( +3.5 +-1.2) lean  +1.7 ->  +0.4 short  8.7 -> 13.7 WORSE
+swing 1 C | live | 12 h                                                  err  10.5 ->   9.7 ( -0.8 +-1.2) lean  +0.2 ->  +0.1 short 10.5 -> 11.6 
+swing 1 C | live | 48 h                                                  err  13.9 ->  11.3 ( -2.6 +-1.7) lean  +1.3 ->  +0.1 short 11.2 -> 12.3 better
+no swing, windy | live | 1 h                                             err   8.5 ->  10.8 ( +2.3 +-1.3) lean  +1.8 ->  +0.7 short  8.2 -> 13.4 WORSE
+no swing, windy | live | 12 h                                            err  10.3 ->   9.7 ( -0.6 +-1.1) lean  +0.3 ->  +0.4 short 10.1 -> 11.8 
+no swing, windy | live | 48 h                                            err  12.7 ->  11.0 ( -1.7 +-1.6) lean  +0.8 ->  +0.5 short 11.4 -> 12.4 better
+usual: storm inside the last day, over at its end | live | 1 h           err  13.2 ->  21.5 ( +8.2 +-2.1) lean  +1.5 -> +18.3 short 15.2 -> 10.1 WORSE
+usual: storm inside the last day, over at its end | live | 12 h          err  11.6 ->  18.9 ( +7.3 +-1.9) lean  -0.0 -> +17.9 short 16.3 ->  5.3 WORSE
+usual: storm inside the last day, over at its end | live | 48 h          err  16.3 ->  19.7 ( +3.4 +-2.4) lean  +1.2 -> +18.0 short 16.8 ->  5.8 WORSE
+usual: storm all the last day, then over | live | 1 h                    err  29.2 ->  28.6 ( -0.6 +-2.4) lean +28.4 -> +27.2 short  3.3 ->  4.2 
+usual: storm all the last day, then over | live | 12 h                   err  27.6 ->  27.1 ( -0.4 +-2.0) lean +26.7 -> +26.8 short  3.9 ->  1.6 
+usual: storm all the last day, then over | live | 48 h                   err  31.1 ->  27.4 ( -3.7 +-3.3) lean +28.4 -> +26.9 short  5.0 ->  1.9 better
+usual: storm began 6 h before the end and stays | live | 1 h             err  13.0 ->  17.3 ( +4.2 +-1.8) lean  +1.3 -> -15.6 short 15.1 -> 29.3 WORSE
+usual: storm began 6 h before the end and stays | live | 12 h            err  11.2 ->  16.4 ( +5.2 +-1.6) lean  -0.1 -> -15.9 short 16.1 -> 28.4 WORSE
+usual: storm began 6 h before the end and stays | live | 48 h            err  16.0 ->  17.0 ( +1.0 +-1.9) lean  +1.2 -> -15.8 short 16.3 -> 27.0 
+usual: cold snap all the last day, then over | live | 1 h                err  37.8 ->  12.5 (-25.2 +-2.7) lean +37.7 ->  +0.4 short  0.5 -> 13.8 better
+usual: cold snap all the last day, then over | live | 12 h               err  36.0 ->   9.7 (-26.3 +-2.4) lean +35.8 ->  +0.1 short  1.1 -> 11.7 better
+usual: cold snap all the last day, then over | live | 48 h               err  36.6 ->  11.3 (-25.3 +-3.0) lean +35.7 ->  +0.1 short  2.0 -> 12.4 better
+usual: cold front 6 h before the end, stays | live | 1 h                 err   9.4 ->  11.3 ( +1.9 +-1.2) lean  +1.1 ->  +8.5 short 10.6 ->  8.0 WORSE
+usual: cold front 6 h before the end, stays | live | 12 h                err   8.7 ->  10.1 ( +1.4 +-1.2) lean  -0.2 ->  +8.1 short 11.6 ->  7.2 WORSE
+usual: cold front 6 h before the end, stays | live | 48 h                err  11.7 ->  23.7 (+12.0 +-1.7) lean  +0.6 -> -23.5 short 12.4 -> 35.4 WORSE
+usual: warm front 6 h before the end, stays | live | 1 h                 err  22.0 ->  25.6 ( +3.6 +-3.1) lean  +2.4 -> -17.2 short 25.8 -> 69.7 WORSE
+usual: warm front 6 h before the end, stays | live | 12 h                err  18.5 ->  20.8 ( +2.3 +-2.9) lean  +0.9 -> -16.8 short 27.4 -> 58.3 
+usual: warm front 6 h before the end, stays | live | 48 h                err  26.1 ->  46.0 (+19.9 +-4.0) lean  +3.4 -> +45.9 short 25.3 ->  5.6 WORSE
+usual: forecast of 12 h | live | 1 h                                     err  13.2 ->  13.4 ( +0.2 +-0.4) lean  +1.5 ->  +1.4 short 15.2 -> 15.5 
+usual: forecast of 12 h | live | 12 h                                    err  11.6 ->  12.4 ( +0.8 +-1.6) lean  -0.0 ->  +0.3 short 16.3 -> 16.0 
+usual: forecast of 12 h | live | 48 h                                    err  16.3 ->  12.9 ( -3.3 +-1.4) lean  +1.2 ->  -0.5 short 16.8 -> 16.4 better
+usual: forecast of 30 h | live | 1 h                                     err  13.2 ->  12.5 ( -0.7 +-1.5) lean  +1.5 ->  +0.4 short 15.2 -> 13.8 
+usual: forecast of 30 h | live | 12 h                                    err  11.6 ->   9.7 ( -1.9 +-1.3) lean  -0.0 ->  +0.1 short 16.3 -> 11.7 better
+usual: forecast of 30 h | live | 48 h                                    err  16.3 ->  11.3 ( -5.0 +-1.9) lean  +1.2 ->  +0.1 short 16.8 -> 12.4 better
+usual: gap of 8 h in the last day | live | 1 h                           err  13.2 ->  12.5 ( -0.7 +-1.4) lean  +1.5 ->  +0.6 short 15.2 -> 14.7 
+usual: gap of 8 h in the last day | live | 12 h                          err  11.6 ->  14.4 ( +2.8 +-1.7) lean  -0.0 ->  +0.5 short 16.3 -> 13.8 WORSE
+usual: gap of 8 h in the last day | live | 48 h                          err  16.3 ->  11.8 ( -4.5 +-1.9) lean  +1.2 ->  +0.4 short 16.8 -> 13.1 better
+usual: gap of 8 h before the last row | live | 1 h                       err  13.4 ->  13.4 ( +0.0 +-0.0) lean  +1.7 ->  +1.7 short 14.8 -> 14.8 
+usual: gap of 8 h before the last row | live | 12 h                      err  12.2 ->  10.1 ( -2.1 +-1.3) lean  +0.0 ->  -0.3 short 17.3 -> 15.1 better
+usual: gap of 8 h before the last row | live | 48 h                      err  16.2 ->  10.6 ( -5.6 +-1.8) lean  +1.6 ->  +0.9 short 16.1 -> 13.8 better
+usual | none | 1 h                                                       err  13.4 ->  10.5 ( -2.8 +-1.6) lean  +1.5 ->  +2.4 short 15.6 -> 11.7 better
+usual | none | 12 h                                                      err  15.8 ->  13.1 ( -2.7 +-1.5) lean  -0.1 ->  +0.9 short 17.7 -> 12.7 better
+usual | none | 48 h                                                      err  19.2 ->  17.4 ( -1.8 +-1.8) lean  +1.8 ->  +2.4 short 17.2 -> 13.2 better
+no swing | none | 1 h                                                    err   8.7 ->  10.5 ( +1.9 +-1.2) lean  +1.8 ->  +2.4 short  8.1 -> 11.7 WORSE
+no swing | none | 12 h                                                   err  11.8 ->  13.1 ( +1.3 +-1.1) lean  +0.5 ->  +0.9 short 10.4 -> 12.6 WORSE
+no swing | none | 48 h                                                   err  17.0 ->  17.4 ( +0.4 +-1.3) lean  +1.9 ->  +2.5 short 11.4 -> 13.1 
+no swing, fast weather | none | 1 h                                      err  12.5 ->  13.8 ( +1.3 +-1.6) lean  +2.1 ->  +3.3 short 12.5 -> 17.1 
+no swing, fast weather | none | 12 h                                     err  16.0 ->  17.5 ( +1.6 +-1.6) lean  +0.7 ->  +0.7 short 14.7 -> 18.3 
+no swing, fast weather | none | 48 h                                     err  20.5 ->  19.4 ( -1.1 +-1.8) lean  +2.8 ->  +3.2 short 14.5 -> 16.6 
+swing 1 C | none | 1 h                                                   err   9.1 ->  10.5 ( +1.4 +-1.2) lean  +1.7 ->  +2.4 short  8.9 -> 11.7 WORSE
+swing 1 C | none | 12 h                                                  err  12.3 ->  13.1 ( +0.8 +-1.2) lean  +0.3 ->  +0.9 short 11.2 -> 12.7 
+swing 1 C | none | 48 h                                                  err  17.1 ->  17.4 ( +0.2 +-1.4) lean  +1.9 ->  +2.4 short 12.0 -> 13.1 
+no swing, windy | none | 1 h                                             err   8.6 ->   9.8 ( +1.2 +-1.2) lean  +1.8 ->  +1.9 short  8.2 -> 12.0 
+no swing, windy | none | 12 h                                            err  11.2 ->  11.8 ( +0.5 +-1.1) lean  +0.4 ->  +0.8 short 10.4 -> 12.5 
+no swing, windy | none | 48 h                                            err  14.9 ->  15.2 ( +0.3 +-1.3) lean  +1.2 ->  +2.0 short 11.8 -> 12.8 
+usual: storm inside the last day, over at its end | none | 1 h           err  13.4 ->  21.4 ( +8.1 +-2.2) lean  +1.5 -> +20.6 short 15.6 ->  6.2 WORSE
+usual: storm inside the last day, over at its end | none | 12 h          err  15.8 ->  21.3 ( +5.5 +-2.3) lean  -0.1 -> +18.9 short 17.7 ->  5.9 WORSE
+usual: storm inside the last day, over at its end | none | 48 h          err  19.2 ->  25.7 ( +6.5 +-2.6) lean  +1.8 -> +20.7 short 17.2 ->  7.8 WORSE
+usual: storm all the last day, then over | none | 1 h                    err  29.3 ->  29.8 ( +0.5 +-2.6) lean +28.4 -> +29.7 short  3.4 ->  1.3 
+usual: storm all the last day, then over | none | 12 h                   err  29.7 ->  28.8 ( -1.0 +-2.2) lean +26.6 -> +27.9 short  5.4 ->  2.3 
+usual: storm all the last day, then over | none | 48 h                   err  33.5 ->  32.4 ( -1.1 +-2.4) lean +29.2 -> +29.8 short  5.8 ->  3.6 
+usual: storm began 6 h before the end and stays | none | 1 h             err  13.2 ->  15.4 ( +2.3 +-1.7) lean  +1.3 -> -13.9 short 15.4 -> 27.6 WORSE
+usual: storm began 6 h before the end and stays | none | 12 h            err  15.5 ->  17.8 ( +2.3 +-1.8) lean  -0.2 -> -15.1 short 17.5 -> 28.1 WORSE
+usual: storm began 6 h before the end and stays | none | 48 h            err  19.0 ->  19.0 ( +0.0 +-2.2) lean  +1.8 -> -13.9 short 16.9 -> 26.0 
+usual: cold snap all the last day, then over | none | 1 h                err  50.0 ->  50.7 ( +0.7 +-2.3) lean +50.0 -> +50.7 short  0.1 ->  0.0 
+usual: cold snap all the last day, then over | none | 12 h               err  47.9 ->  49.1 ( +1.2 +-2.1) lean +47.8 -> +49.0 short  0.5 ->  0.3 
+usual: cold snap all the last day, then over | none | 48 h               err  48.5 ->  48.8 ( +0.4 +-2.2) lean +47.9 -> +48.7 short  1.2 ->  0.5 
+usual: cold front 6 h before the end, stays | none | 1 h                 err   9.5 ->  22.9 (+13.4 +-1.4) lean  +1.1 -> -22.8 short 10.8 -> 37.2 WORSE
+usual: cold front 6 h before the end, stays | none | 12 h                err  11.3 ->  23.9 (+12.6 +-1.6) lean  -0.3 -> -23.8 short 12.6 -> 37.2 WORSE
+usual: cold front 6 h before the end, stays | none | 48 h                err  13.5 ->  23.0 ( +9.5 +-2.1) lean  +0.9 -> -22.3 short 12.6 -> 34.3 WORSE
+usual: warm front 6 h before the end, stays | none | 1 h                 err  22.3 ->  56.4 (+34.1 +-5.3) lean  +2.5 -> +56.3 short 26.5 ->  8.2 WORSE
+usual: warm front 6 h before the end, stays | none | 12 h                err  26.5 ->  56.3 (+29.8 +-7.1) lean  +0.6 -> +55.5 short 30.0 ->  5.5 WORSE
+usual: warm front 6 h before the end, stays | none | 48 h                err  31.1 ->  53.6 (+22.5 +-4.9) lean  +4.8 -> +51.4 short 26.1 ->  8.1 WORSE
+usual: forecast of 12 h | none | 1 h                                     err  13.4 ->  13.4 ( +0.0 +-0.0) lean  +1.5 ->  +1.5 short 15.6 -> 15.6 
+usual: forecast of 12 h | none | 12 h                                    err  15.8 ->  15.8 ( +0.0 +-0.0) lean  -0.1 ->  -0.1 short 17.7 -> 17.7 
+usual: forecast of 12 h | none | 48 h                                    err  19.2 ->  19.2 ( +0.0 +-0.0) lean  +1.8 ->  +1.8 short 17.2 -> 17.2 
+usual: forecast of 30 h | none | 1 h                                     err  13.4 ->  10.5 ( -2.8 +-1.6) lean  +1.5 ->  +2.4 short 15.6 -> 11.7 better
+usual: forecast of 30 h | none | 12 h                                    err  15.8 ->  13.1 ( -2.7 +-1.5) lean  -0.1 ->  +0.9 short 17.7 -> 12.7 better
+usual: forecast of 30 h | none | 48 h                                    err  19.2 ->  17.4 ( -1.8 +-1.8) lean  +1.8 ->  +2.4 short 17.2 -> 13.2 better
+usual: gap of 8 h in the last day | none | 1 h                           err  13.4 ->  11.4 ( -2.0 +-1.5) lean  +1.5 ->  +2.6 short 15.6 -> 12.6 better
+usual: gap of 8 h in the last day | none | 12 h                          err  15.8 ->  13.5 ( -2.2 +-1.5) lean  -0.1 ->  +0.9 short 17.7 -> 13.9 better
+usual: gap of 8 h in the last day | none | 48 h                          err  19.2 ->  18.0 ( -1.2 +-1.7) lean  +1.8 ->  +2.7 short 17.2 -> 14.0 
+usual: gap of 8 h before the last row | none | 1 h                       err  14.0 ->  14.0 ( +0.0 +-0.0) lean  +1.8 ->  +1.8 short 16.0 -> 16.0 
+usual: gap of 8 h before the last row | none | 12 h                      err  16.1 ->  12.9 ( -3.3 +-1.6) lean  -0.1 ->  +0.9 short 18.4 -> 15.1 better
+usual: gap of 8 h before the last row | none | 48 h                      err  19.2 ->  16.9 ( -2.3 +-1.8) lean  +1.8 ->  +1.9 short 17.3 -> 16.0 better
