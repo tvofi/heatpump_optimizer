@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_charges.py:ship_charges CLAMP_DROP 73dd3035",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        plan, walk, np.minimum(np.asarray(limits[0], dtype=float), ceiling), ceiling,",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`plan, walk, (np.asarray(limits[0], dtype=float)), ceiling,`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

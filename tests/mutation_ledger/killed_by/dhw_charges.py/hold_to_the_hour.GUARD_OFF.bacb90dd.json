@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_charges.py:hold_to_the_hour GUARD_OFF bacb90dd",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        if plan[hour] > 0.0 or short[hour] <= SHORTFALL_K or (forced_off is not None and forced_off[hour]):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}
