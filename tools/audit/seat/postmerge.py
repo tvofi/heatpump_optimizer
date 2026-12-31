@@ -332,8 +332,8 @@ def close_group(gids: "list[str]", repo: str, roster: "dict | None", run=rb.sh,
     asked here whatever the roster's round or stage word says). An issue a group
     that does not read done also lists stays open. 0 when nothing was held or
     failed."""
-    why = why or (lambda g: roster_lib.done_why(g, str(ROOT)))
     groups = roster_lib.groups_of(roster or {"groups": []})
+    why = why or (lambda g: roster_lib.done_why(g, str(ROOT), groups=groups))
     listed = lambda g: {int(n) for n in (g.get("fixes") or g.get("issues") or [])
                         if not isinstance(n, bool) and str(n).isdigit()}
     rc = 0
