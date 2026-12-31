@@ -1,0 +1,4 @@
+RESULT scenarios=56 count
+RESULT sampled[zones]=1 count
+RESULT flags[zones]=1 count
+RESULT load1=4.03

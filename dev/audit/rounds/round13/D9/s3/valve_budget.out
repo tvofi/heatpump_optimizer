@@ -1,0 +1,7 @@
+RESULT ratio[summer/1z/space]=1.55 [1.20..1.83] recorded=1.33 budget=3.99 over=0 kernel_share=0.53 simulate=103392 evals=30
+RESULT ratio[summer/2z/space]=1.75 [1.35..2.12] recorded=2.4 budget=7.199999999999999 over=0 kernel_share=0.55 simulate=112320 evals=24
+RESULT ratio[summer/1z/space/valve]=4.34 [3.25..5.05] recorded=1.54 budget=4.62 over=0 kernel_share=0.81 simulate=103968 evals=30
+RESULT ratio[summer/2z/space/valve-direct-slab]=6.71 [4.45..8.92] recorded=9.15 budget=27.450000000000003 over=0 kernel_share=0.83 simulate=242784 evals=52
+RESULT ratio[summer/2z/space/wood-two-tank]=7.16 [6.04..11.18] recorded=7.46 budget=22.38 over=0 kernel_share=0.89 simulate=103392 evals=22
+RESULT ratio[winter/1z/space/valve-hybrid]=192.54 [174.56..210.51] recorded=124.99 budget=374.96999999999997 over=0 kernel_share=0.93 simulate=3494784 evals=760
+RESULT load1=2.76
