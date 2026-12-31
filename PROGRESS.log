@@ -13,3 +13,4 @@
 1798752441 CKPT committed; card suite and scoped gate running snapshot fbea7dedca9e
 1798752446 HB waits for done-card
 1798752505 HB alive
+1798752545 HB waits for done-gate
