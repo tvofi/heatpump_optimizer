@@ -57,7 +57,7 @@ class Rig:
         s.set("sensor.tank", n(self.tank, "°C")); s.set("sensor.buffer", n(self.state.buffer_tank_temperature, "°C"))
         s.set("weather.home", FakeState("cloudy", attributes={"temperature": self.out, "wind_speed": self.wind, "humidity": self.hum, "wind_speed_unit": "m/s"}, last_updated=t))
         for k, sig in SIGNALS.items():
-            if sig and sig[2]: s.set(sig[0], FakeState(self.flags[k], last_updated=t))
+            if sig and sig[2]: s.set(sig[0], FakeState(self.flags[k], last_updated=t, attributes={"options": ["Heat", "Cool"]} if k == "cooling" else {}))
 
     def flag(self, name, on, t):
         sig = SIGNALS[name]; dt_mod.freeze(t)
@@ -235,6 +235,22 @@ def run_derate():
     print("RESULT model_cop_frost_learned=%.3f cop" % r.co._thermal_model.compute_cop(-1.0, humidity=90.0)); print("  cop_scale", r.co._learned.cop_scale)
 
 
+def run_window():
+    """A window opened for three hours on a house whose heat varies as plans do: folds before the detector trips, and what they moved."""
+    for gust in (10.0, 25.0, 60.0):
+        got = []
+        for seed in range(4):
+            rng = np.random.default_rng(seed); r = Rig(); heat = lambda: float(np.clip(r.hold() * rng.uniform(.4, 1.6), .9, 5.0))
+            for _ in range(150): r.cycle(); r.interval(heat())
+            r.cycle(); L = r.co._learned; s0, n0, k = L.house_heat_loss_scale, L.house_heat_loss_samples, None
+            for i in range(6):
+                w, r.wind = r.wind, gust; r.interval(heat()); r.wind = w; r.cycle()
+                if k is None and r.co._learned.vent_cusum.tripped: k = i + 1
+            got.append((k, L.house_heat_loss_samples - n0, L.house_heat_loss_scale - s0))
+        x = f"{1 + .03 * gust:.2f}"
+        print(f"RESULT window_loss_x{x}_nights_detected={sum(g[0] is not None for g in got)} of 4"); print(f"RESULT window_loss_x{x}_folds_mean={np.mean([g[1] for g in got]):.2f} of 6"); print(f"RESULT window_loss_x{x}_scale_moved_max={max(abs(g[2]) for g in got):.4f} ratio"); print("  ", got)
+
+
 def run_wind():
     for w in (0.0, 5.0, 10.0):
         s = loop(400, None, wind=w); print(f"RESULT passive_scale_wind{w:.0f}={s[0]:.4f} ratio"); print("  folds", s[2])
@@ -253,6 +269,7 @@ def main():
     if cmd == "matrix": matrix()
     if cmd == "loop": run_loops()
     if cmd == "derate": run_derate()
+    if cmd == "window": run_window()
     if cmd == "wind": run_wind()
     print(f"RESULT thread_factor={(time.process_time()-t0)/max(time.thread_time()-c0,1e-9):.3f}"); print(f"RESULT load1={os.getloadavg()[0]:.2f}")
     print("RESULT swapins=%s" % next((l.split()[1] for l in open("/proc/vmstat") if l.startswith("pswpin")), "?"))
