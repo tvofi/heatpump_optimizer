@@ -1,0 +1,8 @@
+NULL source ruler (0, ['ALL 14 typing-ruler source checks PASSED'])
+NULL mypy (0, ['Success: no issues found in 160 source files'])
+MUTANT ruler: accept any installed homeassistant (1, ["  FAIL guard 2 accepts the lock's homeassistant and refuses another, none, or a lock without the pin  [equal, differing, missing, unpinned lock gave (True, True, False, False)]", '1 of 14 typing-ruler source checks FAILED'])
+MUTANT ruler: name the release in the requirement line (1, ["  FAIL the requirement lines name homeassistant unversioned and no stubs package  [['mypy==2.4.1', 'aiohttp', 'homeassistant==2026.12.4', 'numpy', 'scipy-stubs', 'voluptuous']]", "  FAIL the ruler block holds no versioned homeassistant, so an HA bump leaves the budget file alone  [versioned: ['homeassistant==2026.12.4']; third_party: ['aiohttp', 'homeassistant==2026.12.4', 'numpy', 'scipy-stubs', 'voluptuous']]", '2 of 14 typing-ruler source checks FAILED'])
+MUTANT lock: homeassistant pin gone (1, ["  FAIL the typing job's hashed lock installs the recorded pins  [homeassistant is not in the lock. Regenerate requirements-typing.txt with the command in its header]", '1 of 14 typing-ruler source checks FAILED'])
+MUTANT schema_lib: typed as voluptuous again (1, ['Found 40 errors in 4 files (checked 160 source files)'])
+MUTANT store: import from helpers.storage again (1, ['Found 1 error in 1 file (checked 160 source files)'])
+MUTANT payload: predictive_info a dict of object again (1, ['Found 2 errors in 1 file (checked 160 source files)'])

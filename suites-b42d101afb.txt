@@ -1,0 +1,8 @@
+rc=0 335s tests/harness_headers.py | ALL 120 HARNESS HEADER CHECKS PASSED
+rc=0 458s tests/doc_claims.py | ALL 493 checks PASSED
+rc=0 241s tests/finite_boundary.py | ALL 167 FINITE BOUNDARY CHECKS PASSED
+rc=0 1s tests/ha_contract.py | ALL 4 convention checks PASSED
+rc=0 0s tests/typing_ruler.py | ALL 14 typing-ruler source checks PASSED
+rc=0 138s tests/class_ratchet.py | RESULT classes=27 controls_run=25 void=1 failed=0
+rc=0 45s tests/structure.py | STRUCTURE RATCHET PASSED
+rc=0 1652s tests/entities.py | ALL 3527 ENTITY CHECKS PASSED

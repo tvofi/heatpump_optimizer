@@ -1,0 +1,116 @@
+--- assistant_flow.py
++++ assistant_flow.py
+@@ -8 +7,0 @@
+-import voluptuous as vol
+@@ -15,0 +15 @@
++from .schema_lib import vol
+--- binary_sensor.py
++++ binary_sensor.py
+@@ -4,0 +5 @@
++from homeassistant.const import EntityCategory
+@@ -6 +6,0 @@
+-from homeassistant.helpers.entity import EntityCategory
+--- button.py
++++ button.py
+@@ -3,0 +4 @@
++from homeassistant.const import EntityCategory
+@@ -6 +6,0 @@
+-from homeassistant.helpers.entity import EntityCategory
+--- config_flow.py
++++ config_flow.py
+@@ -9 +8,0 @@
+-import voluptuous as vol
+@@ -27,0 +27 @@
++from .schema_lib import vol
+--- coordinator.py
++++ coordinator.py
+@@ -30,2 +30,2 @@
+-from homeassistant.helpers.device_registry import DeviceEntryType
+-from homeassistant.helpers.entity import DeviceInfo
++from homeassistant.helpers.debounce import Debouncer
++from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
+@@ -33 +33 @@
+-from homeassistant.helpers.update_coordinator import REQUEST_REFRESH_DEFAULT_COOLDOWN, DataUpdateCoordinator, Debouncer, UpdateFailed
++from homeassistant.helpers.update_coordinator import REQUEST_REFRESH_DEFAULT_COOLDOWN, DataUpdateCoordinator, UpdateFailed
+@@ -1945 +1945 @@
+-                forecast_data = _plausible_forecast_rows(_forecast_in_model_units(self.hass.states.get(weather_entity), result[weather_entity].get('forecast', [])))
++                forecast_data = _plausible_forecast_rows(_forecast_in_model_units(self.hass.states.get(weather_entity), cast('Mapping[str, list[dict[str, Any]]]', result[weather_entity]).get('forecast', [])))
+--- entity.py
++++ entity.py
+@@ -6 +6 @@
+-from homeassistant.helpers.entity import DeviceInfo
++from homeassistant.helpers.device_registry import DeviceInfo
+--- payload.py
++++ payload.py
+@@ -65,0 +66,5 @@
++
++class PredictiveInfo(TypedDict, total=False):
++    """BARE solar_reduction_factor"""
++    'BARE wind_anticipation_factor'
++    'BARE pre_heat_urgency'
+--- repairs.py
++++ repairs.py
+@@ -3,0 +4 @@
++    from homeassistant.components.repairs import RepairsFlowResult
+@@ -5 +5,0 @@
+-import voluptuous as vol
+@@ -8 +7,0 @@
+-from homeassistant.data_entry_flow import FlowResult
+@@ -15,0 +15 @@
++from .schema_lib import vol
+--- schema_lib.py
++++ schema_lib.py
+@@ -0,0 +1,6 @@
++from typing import TYPE_CHECKING
++if TYPE_CHECKING:
++    import probatio as vol
++else:
++    import voluptuous as vol
++__all__ = ['vol']
+--- sensor.py
++++ sensor.py
+@@ -6 +6 @@
+-from homeassistant.const import UnitOfEnergy, UnitOfPower, UnitOfTemperature, UnitOfVolume, PERCENTAGE
++from homeassistant.const import EntityCategory, UnitOfEnergy, UnitOfPower, UnitOfTemperature, UnitOfVolume, PERCENTAGE
+@@ -9 +8,0 @@
+-from homeassistant.helpers.entity import EntityCategory
+--- services.py
++++ services.py
+@@ -9 +8,0 @@
+-import voluptuous as vol
+@@ -32,0 +32 @@
++from .schema_lib import vol
+@@ -318,2 +318 @@
+-    setpoint = call.data.get('manual_setpoint')
+-    write_setpoint = setpoint is not None and key == CONF_MIXING_VALVE_TARGET_ENTITY
++    setpoint = call.data.get('manual_setpoint') if key == CONF_MIXING_VALVE_TARGET_ENTITY else None
+@@ -326 +325 @@
+-        if write_setpoint:
++        if setpoint is not None:
+@@ -342 +341 @@
+-    if write_setpoint:
++    if setpoint is not None:
+--- settings_index.py
++++ settings_index.py
+@@ -6 +5,0 @@
+-import voluptuous as vol
+@@ -11,0 +11 @@
++from .schema_lib import vol
+--- setup_page.py
++++ setup_page.py
+@@ -5 +4,0 @@
+-import voluptuous as vol
+@@ -9,0 +9 @@
++from .schema_lib import vol
+--- store.py
++++ store.py
+@@ -26 +26 @@
+-    from homeassistant.helpers.storage import UnsupportedStorageVersionError
++    from homeassistant.exceptions import UnsupportedStorageVersionError
+--- zone_flow.py
++++ zone_flow.py
+@@ -4 +3,0 @@
+-import voluptuous as vol
+@@ -8,0 +8 @@
++from .schema_lib import vol
+160 files compared, 15 differ outside annotations
