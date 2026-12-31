@@ -1,0 +1,15 @@
+updated=2026-12-31T21:56:34Z
+state=done
+universe=28671
+recorded=28671
+prior_measured=3131
+run_ok=25061
+run_fail=0
+obstacles=479
+run_done_this_session=25061/25061
+issue_cells=394
+problem_cells=471
+elapsed_s=679.5
+rate_per_s=36.88
+eta_s=0.0
+load1=13.05
