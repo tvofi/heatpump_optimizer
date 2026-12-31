@@ -1,6 +1,38 @@
 {
-  "state": "claimed",
+  "state": "done",
+  "head": "684f1f13b88eff5575389233de4420f9bdc5ef39",
+  "pushed_refs": [
+    "refs/heads/probe/r13-find-D12-s2-neon"
+  ],
+  "note": "M2 244/246 + 2 HA-version obstacles; M4 28192/28671 + 479 HA-version obstacles (no runnable HA 2025.6.0/2026.12.4 in offline venv); new finding D12-s2-78; model neon-high",
+  "checks": [
+    {
+      "cmd": "pair_driver.py --dry-run",
+      "rc": 0,
+      "last_line": "DRY-RUN universe=28671 already_done=0 static_prior=3131 static_obstacle=479 to_run=25061"
+    },
+    {
+      "cmd": "pair_driver.py full sweep (detached)",
+      "rc": "unknown (wrapper timed out at 600s; child completed, PROGRESS state=done)",
+      "last_line": "RESULT swapins=0"
+    },
+    {
+      "cmd": "h78_dhw_setpoint_when_off.py",
+      "rc": 0,
+      "last_line": "RESULT swapins=0"
+    },
+    {
+      "cmd": "inline REPORT schema/completeness/host-path check",
+      "rc": 0,
+      "last_line": "host_path_hits=0"
+    }
+  ],
+  "not_run": [
+    "prior-measured probes/h71-h77",
+    "HA 2025.6.0 and 2026.12.4 cells (no runtime install)",
+    "full suites",
+    "GATE_SCOPE=auto gate (only twin dir changed)"
+  ],
   "worker": "cloud-1",
-  "updated_at": "2026-12-31T21:38:32Z",
-  "note": "claimed by cloud-1"
+  "updated_at": "2026-12-31T22:00:52Z"
 }
