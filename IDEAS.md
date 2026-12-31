@@ -10,7 +10,7 @@ Starting point: everyone who lives in the house, over a year. The list is in ord
 
 The thread through the whole list: the calculations are far ahead of what the people in the house get to see. Most ideas use facts the program already has. Ideas 1, 5, 10, 11 and 16 share one new part, a wish that applies for a limited time and then disappears; built once, the others become small.
 
-How I looked: the guide and the documentation, all settings pages as texts, the entries, notices and events, 14 issues by outside users, the card with the project's own demonstration data in every view (wide and at phone size, light and dark, plus Swedish), and simulated winter, cold, summer and guest days in the project's own test house. Not done: a running Home Assistant, a real phone, or tests with people. Other products' pages could not be opened from here, so what is said about them comes from search extracts. Sums in example texts are made up unless a run is named.
+How I looked: the guide and the documentation, all settings pages as texts, the entries, notices and events, 12 issues by outside users, the card with the project's own demonstration data in every view (wide and at phone size, light and dark, plus Swedish), and simulated winter, cold, summer and guest days in the project's own test house. Not done: a running Home Assistant, a real phone, or tests with people. Other products' pages could not be opened from here, so what is said about them comes from search extracts. Sums in example texts are made up unless a run is named.
 
 ## 1. The thermostat does what people think it does
 
@@ -46,7 +46,7 @@ How I looked: the guide and the documentation, all settings pages as texts, the 
 - **Instead:** On top of every view stands one sentence anyone can read: 'All is well. 20.9 degrees now, hot water for about four showers. Heating next at 02:00, when power is cheapest.' When something is off the same place says what and what to do. The sentence is also a sensor, so it can stand on a phone widget, a wall tablet or be read aloud. This goes beyond the house picture: a picture shows where the heat is, the sentence says whether to care.
 - **Who gains, how often:** Everyone who opens the card for five seconds; daily.
 - **What it is worth:** Trust and time. It answers the one question most people have.
-- **What I saw:** shots/phone-tile-light.png and shots/phone-away-tile-light.png: seven figures, none of the four answers, and no trace of away. Simulated summer days: the explanation read 'idle for 19.8 h, above the floor and coasting', never 'no heating needed'.
+- **What I saw:** shots/phone-tile-light.png and shots/phone-away-tile-light.png: six figures, none of these answers, and no trace of away. Simulated summer days: the explanation read 'idle for 19.8 h, above the floor and coasting', never 'no heating needed'.
 - **Which houses:** Every installation; it uses only what the house already has. Without a room sensor or a tank the matching part is left out, and nothing else changes.
 - **Size:** S
 - **Touches:** Card, one text sensor built from facts already published, texts in six languages
@@ -59,7 +59,7 @@ How I looked: the guide and the documentation, all settings pages as texts, the 
 - **Today:** To get any message, the user must find and import a blueprint, create an automation from it, pick a phone and set the switches. Its texts are in English only, although the rest of the product speaks six languages.
 - **Instead:** A settings page 'Messages': pick the phones, tick what you want to hear about (something is wrong, cold days ahead, coming home, the month's result), set quiet hours, press 'Send a test'. Texts follow the house's language, and tapping a message opens the card. Few by default: only 'something is wrong'.
 - **Who gains, how often:** The one who set it up, once; everyone else each time something matters.
-- **What it is worth:** Without it warnings reach nobody who is not looking. It is the way out for ideas 2, 6, 7 and 9.
+- **What it is worth:** Without it warnings reach nobody who is not looking. It is the way out for ideas 2, 6, 7, 13, 15 and 20.
 - **What I saw:** notifier.py only fires events inside Home Assistant; the only texts for a person are in blueprints/automation/notifications.yaml and are English. docs/automations.md spends a page on explaining the steps.
 - **Which houses:** Every installation. Existing automations and the blueprint keep working, and nothing is sent until a phone is picked.
 - **Size:** M
@@ -168,7 +168,7 @@ How I looked: the guide and the documentation, all settings pages as texts, the 
 
 ## 12. A card for the family and one for the enthusiast
 
-- **Today:** The same card serves both. On a phone the full view holds 39 controls, tabs on two rows and small print down to 8 pixels, and its price legend is more than four screens wide to the side. The front page uses words such as 'optimization score' and 'vs. unoptimized heating'.
+- **Today:** The same card serves both. On a phone the full view holds 39 controls, tabs on two rows and small print down to 8 pixels, and its chart legend is more than four screens wide to the side. The front page uses words such as 'optimization score' and 'vs. unoptimized heating'.
 - **Instead:** A setting on the card: 'Family' or 'Everything'. Family shows the house picture already decided, the sentence from idea 3 and four large buttons: Warmer, Hot water, Away, Guests. No kilowatts, no score, no tabs. 'Show more' leads to today's card, unchanged.
 - **Who gains, how often:** Everyone but the person who installed it; daily on a phone or wall tablet.
 - **What it is worth:** Time and trust: one person stops being the house's only operator.
@@ -221,6 +221,90 @@ How I looked: the guide and the documentation, all settings pages as texts, the 
 - **Main risk:** Finding a wrong reason for a bad month. Give a reason only when one cause clearly dominates, otherwise say 'no single cause'.
 - **What would show it worked:** Readers can repeat what the month cost and why; the reason given matches the known one in simulated months with a planted cause.
 - **Needs AI:** No, the text is built from fixed parts.
+
+## 16. 'Too cold' and 'Too warm' buttons
+
+- **Today:** The product can learn how strict to be from how often somebody changes the thermostat. That is off by default, and it learns one number for the whole day.
+- **Instead:** Two buttons for everyone in the house. A press helps at once, a little warmer for the next hours, and is remembered with its time. After the same complaint three times at about the same hour it asks: 'It has felt cold around seven in the morning. Start the day half an hour earlier, about 8 kronor a month?'
+- **Who gains, how often:** Those who feel the cold but do not run the system; a few times a month, less and less.
+- **What it is worth:** Comfort where it is missing instead of a warmer house all day.
+- **What I saw:** comfort_learning.py learns a single strictness from thermostat changes; the option is off by default, and no button for feeling was found. Because the thermostat hardly moves the plan (idea 1), today's signal is weak too.
+- **Which houses:** Every installation; with several zones the press belongs to the room.
+- **Size:** M
+- **Touches:** Card, the one-time change of idea 1, a small memory of presses, one suggestion
+- **Main risk:** Two people pressing against each other. It then suggests nothing and says that wishes differ.
+- **What would show it worked:** In a test house with a planted cold hour the right suggestion comes after three presses and removes it.
+- **Needs AI:** No, counting by hour is enough.
+
+## 17. Hot water as an ordinary water heater in Home Assistant
+
+- **Today:** Hot water appears as many separate sensors and switches with 'DHW' in the name, a term few people know. Home Assistant has a standard device type for hot water, which its own screens and automations understand; this product does not offer it.
+- **Instead:** One entry called 'Hot water' with its temperature now, the wanted temperature, and normal, boost and away. It fits Home Assistant's own cards, automations and tools without any special card. And in everything a person reads, 'DHW' becomes 'hot water'.
+- **Who gains, how often:** Everyone with a hot water tank who uses Home Assistant's own screens; weekly.
+- **What it is worth:** Time, and less to learn: it works as other devices in the house do.
+- **What I saw:** The product creates climate, sensor, switch, button and date entities, and no water heater. Sensor names such as 'DHW Mixed Water' and 'DHW Setpoint Advisor'; the switch 'Block DHW'; and 'Heating space+DHW' on the card's front. Home Assistant documents the water heater type with temperature, modes and away (home-assistant.io/integrations/water_heater, search extract).
+- **Which houses:** Houses with a hot water tank, combined tanks included. Others do not get it. Existing sensors keep their identity and history; only shown names change.
+- **Size:** M
+- **Touches:** One new entity, names in six languages, documentation
+- **Main risk:** A wanted temperature set too high there costs money, so the existing limits and the pump's own maximum must apply.
+- **What would show it worked:** 'Hot water' can be read and boosted from a standard Home Assistant card with no extra set-up.
+- **Needs AI:** No
+
+## 18. Show fifteen things, not eighty-four
+
+- **Today:** Finishing the set-up creates 84 entries in Home Assistant by the product's own guide. A new user meets advisors, schedules and ledgers in every list and search, and cannot tell which four matter.
+- **Instead:** A new installation shows about fifteen: temperatures, cost, saving, plan, hot water, away, boost, on/off and one 'all is well'. The others exist but are switched off, sorted by purpose, and a settings page turns a whole group on ('for charts', 'for automations', 'for fault finding'). Those that repeat each other are merged.
+- **Who gains, how often:** Every new user, and everyone who builds a dashboard or an automation.
+- **What it is worth:** Time. It also means less for a small computer to store each half hour.
+- **What I saw:** docs/configuration.md says that all 84 entities appear at the end of set-up; the texts name 68 sensors. A rough count found only about 14 switched off from the start.
+- **Which houses:** New installations only. An existing house keeps every entry it has, so no automation breaks. The card must work with the fifteen, or read the rest another way.
+- **Size:** M
+- **Touches:** Which entries start switched on, settings page, card, documentation
+- **Main risk:** The card or a blueprint may lean on an entry that is now off; a test must install fresh and open every view.
+- **What would show it worked:** A fresh installation has at most fifteen visible entries, and card and blueprints work fully.
+- **Needs AI:** No
+
+## 19. If the expert is not at home: hand the heating back in one press
+
+- **Today:** One person in the house usually knows how this works. When that person is travelling and something feels wrong, the others do not know whether they can press the pump's own buttons, or how to stop the program. The switch is called 'Optimizer Active' and does not say what happens.
+- **Instead:** A button 'Let the heat pump run by itself', for some hours, until tomorrow or until further notice. It says what it did: 'The pump now follows its own settings, as before the program. Nothing is lost.' And a one-page house sheet to print and hang by the pump: what controls what, how to stop it, how to get hot water, whom to ask.
+- **Who gains, how often:** The rest of the household, house sitters and service technicians; rarely, but then badly needed.
+- **What it is worth:** Safety and trust. It also makes it easier for a partner to agree to having it.
+- **What I saw:** The way to stop exists (the switch, and values are put back when it is turned off), but only under that name. One of the repair texts tells the user to 'turn Optimizer active off before changing the pump by hand', which shows that people do run into it.
+- **Which houses:** Every installation; the text names only what this house really controls. Where only a plan is shown and nothing is controlled, it says that.
+- **Size:** S
+- **Touches:** A timed form of the existing off switch, card, a printable page
+- **Main risk:** Forgotten off for a whole winter: so it has an end time by default, and a reminder.
+- **What would show it worked:** Someone who has never seen the system hands back control within a minute using only the sheet.
+- **Needs AI:** No
+
+## 20. After a power cut: what happened and when it is warm again
+
+- **Today:** After an outage or a restart the product starts again silently. People come home to a cooler house and do not know whether the heating is on its way.
+- **Instead:** One message after a longer interruption: 'The power was out from 03:10 to 06:40. The house is 19.1 degrees, warm again at about ten, hot water at eight.' If the pump has not come back it says so. After short restarts it stays quiet.
+- **Who gains, how often:** Everyone in areas with outages, holiday homes most; a few times a year.
+- **What it is worth:** Calm, and early notice for an empty house where a pump did not start again.
+- **What I saw:** A spread restart after an outage can be chosen in the settings, but no text to the user about an outage was found; the message module is made to repeat nothing after a restart.
+- **Which houses:** Every installation. The time comes from the plan; without a room sensor it is given as a guess.
+- **Size:** S
+- **Touches:** Start-up, one message, card
+- **Main risk:** Home Assistant being off is not the same as the power being out. The text says 'the program was not running', unless the pump was seen to be off too.
+- **What would show it worked:** An interruption of three hours gives one message and an update of ten minutes gives none.
+- **Needs AI:** No
+
+## 21. The yearly look at the pump
+
+- **Today:** There is a notice when the pump has clearly become less efficient. By then it has cost money for weeks, and ordinary care, such as cleaning filters, clearing leaves from the outdoor unit and checking the pressure, is nobody's job.
+- **Instead:** Every autumn a short list to tick off, suited to what the house has: outdoor unit free, filter cleaned, pressure looked at, safety valve tried. Beside it, last winter's efficiency against the one before. A tick is dated, so a technician can see it.
+- **Who gains, how often:** Every owner; once or twice a year.
+- **What it is worth:** Money and a longer life for the pump, at almost no effort.
+- **What I saw:** The efficiency notice names 'a clogged filter, low refrigerant or a defrost problem' as usual causes, but only after the drop. A search found no reminder about care.
+- **Which houses:** Every heat source: items follow the house (ground source has no outdoor unit, wood heating gets the chimney).
+- **Size:** S
+- **Touches:** One yearly notice, a short list, the efficiency record that exists
+- **Main risk:** Advice that contradicts the maker's manual. Keep it general, refer to the manual, and let it be switched off for good.
+- **What would show it worked:** Most of those shown the list tick at least one item, and few switch it off.
+- **Needs AI:** No
 
 ## Considered and left out
 
