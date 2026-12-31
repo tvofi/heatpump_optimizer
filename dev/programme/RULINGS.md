@@ -80,8 +80,6 @@ divergence"). Re-read on change after every compaction
 
 ## Round scope and the objective
 
-- 2026-12-31: "All finders, in every round, should always cover the full
-  universe of that dimension. Rerunning on old ground can find new bugs".
 - 2026-11-13: "Also verify that the other dimensions also covers the full
   codebase in their contracts, I want future rounds to always check everything
   in their dimension, not only small samples" (for D5 and D6, `D6.md` states it). Where `D3.md` and `D11.md`
