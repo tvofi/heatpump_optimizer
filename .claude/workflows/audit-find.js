@@ -272,8 +272,8 @@ const standing = (seat, rep, carry, counts = {}) => {
   return out
 }
 // D15 with no bundle: the reason its steps stay open, carried in the report
-// itself so it reaches intake from a box file. closeout.py closes over it only
-// where the closing call accepts it by name.
+// itself so it reaches intake from a box file. Nothing accepts it: the round
+// stays open until a bundle is examined.
 const NO_BUNDLE = 'no bundle was handed to this round'
 const withNoBundle = (seat, rep) => (rep ? { ...rep, unfinished: [...list(rep.unfinished).filter((u) => u?.what !== NO_BUNDLE), ...seat.steps.map((m) => ({ step: `${seat.dim}.${m}`, what: NO_BUNDLE }))] } : rep)
 // Two reports of one seat as one, so a second run never loses what the first
