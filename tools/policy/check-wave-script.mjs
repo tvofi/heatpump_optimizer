@@ -1283,8 +1283,13 @@ await block('the scoped round driver', async () => {
   const pb = (l) => withBundle.calls.find((c) => c.label === l)?.prompt ?? ''
   const isBundle = (l) => bundleDims.includes(l.split('-')[0])
   const dB = finders.filter(isBundle)
-  t(`once D15.md exists, its finders carry the named bundle and export, or are told to report every step unfinished (${armed ? dB.join(', ') : 'no D15 brief'})`,
-    !armed || (dB.length > 0 && dB.every((l) => pb(l).includes('/o/diag.json') && pb(l).includes('/o/export.json') && /report every step unfinished/.test(p(l)))), pb(dB[0] ?? '').slice(0, 200) || 'no D15 finder')
+  // Two driver forms are accepted, each whole and never mixed: one tells an
+  // unbundled seat to report every step unfinished, the other that D15 stays open.
+  const unfin = /report every step unfinished/
+  const stays = /D15 stays open because no bundle was handed to this round/
+  const told = (yes, no) => dB.every((l) => yes.test(p(l)) && !no.test(p(l)))
+  t(`once D15.md exists, its finders carry the named bundle and export, or are told to report every step unfinished (or that D15 stays open) (${armed ? dB.join(', ') : 'no D15 brief'})`,
+    !armed || (dB.length > 0 && dB.every((l) => pb(l).includes('/o/diag.json') && pb(l).includes('/o/export.json')) && (told(unfin, stays) || told(stays, unfin))), pb(dB[0] ?? '').slice(0, 200) || 'no D15 finder')
   t('...and no other finder is handed the bundle (null control)', withBundle.error === '' && finders.filter((l) => !isBundle(l)).every((l) => !pb(l).includes('/o/diag.json')), withBundle.error || finders.filter((l) => !isBundle(l) && pb(l).includes('/o/diag.json')).join(', '))
   const two = await drive({ ...base, debug_bundle: ['install-1=/o/a.json', 'install-2=/o/b.json'] })
   t('every bundle of a list reaches the D15 finders, under its label', !armed || (two.error === '' && dB.length > 0 && dB.every((l) => { const q = two.calls.find((c) => c.label === l)?.prompt ?? ''; return q.includes('install-1=/o/a.json') && q.includes('install-2=/o/b.json') })), two.error || 'a bundle is missing')
@@ -1396,9 +1401,16 @@ await block('the scoped round driver', async () => {
 
     // Driven: the real committed scopes and ledger at round 11.
     const b11 = { ...base, round: 11 }
-    const empty = await drive(b11, { report: (l) => (l === 'D1-s1' ? { coverage: [] } : {}) })
-    t('a seat whose report carries no denominator is dispatched twice, ends missing, and intake does not run',
-      empty.labels.filter((l) => l === 'D1-s1').length === 2 && J(empty.out?.missing) === J(['D1-s1']) && !empty.labels.includes('intake'), J({ n: empty.labels.filter((l) => l === 'D1-s1').length, missing: empty.out?.missing, error: empty.error }))
+    // The bundle keeps D15 closed, so a driver that lists open seats lists D1-s1 alone.
+    const empty = await drive({ ...b11, debug_bundle: '/o/d.json' }, { report: (l) => (l === 'D1-s1' ? { coverage: [] } : {}) })
+    // Two driver forms, each whole and never mixed. One ends the seat missing and
+    // runs no intake; the other keeps it open on every step and runs intake.
+    const n41 = empty.labels.filter((l) => l === 'D1-s1').length
+    const endsMissing = J(empty.out?.missing) === J(['D1-s1']) && !empty.labels.includes('intake') && empty.out?.open === undefined
+    const keptOpen = J(empty.out?.missing) === J([]) && empty.labels.includes('intake') && J(Object.keys(empty.out?.open ?? {})) === J(['D1-s1'])
+      && D.seatsFromScopes(scopes, 'D1').find((x) => x.id === 'D1-s1').steps.every((m) => empty.out.open['D1-s1'].some((x) => x.startsWith(`D1.${m}: `)) && (empty.out.rotation_round?.D1?.unfinished ?? []).some((u) => u.step === m && u.what.startsWith('D1-s1: ')))
+    t('a seat whose report carries no denominator is dispatched twice, then ends missing with intake not run, or is kept open with intake run',
+      n41 === 2 && (endsMissing || keptOpen), J({ n: n41, missing: empty.out?.missing, open: empty.out?.open, error: empty.error }))
     const full11 = await drive(b11)
     t('...and with the default stub every seat reports and intake runs (null control)', full11.error === '' && J(full11.out?.missing) === J([]) && full11.labels.includes('intake') && full11.labels.filter((l) => l === 'D1-s1').length === 1, J({ error: full11.error, missing: full11.out?.missing }))
 
