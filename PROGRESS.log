@@ -15,3 +15,4 @@
 1798753796 HB load 2.42; arms ended rc=0 lines=19 last=RESULT swapins=0 (not a memory number); suite_base running 32m lines=11 last=golden [1] 108.7
 1798754101 HB load 2.73; arms ended rc=0 lines=19 last=RESULT swapins=0 (not a memory number); suite_base running 38m lines=18 last=boost_duration [0] 0.6
 1798754400 HB alive
+1798754405 HB load 11.05; arms ended rc=0 lines=19 last=RESULT swapins=0 (not a memory number); arms2 running 3m lines=8 last=RESULT dS_REVERTED=0.0000 dS NULL; suite_all running 3m lines=0 last=; suite_base running 43m lines=20 last=wood_advisor [0] 1.7
