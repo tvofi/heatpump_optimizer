@@ -5,7 +5,7 @@ METRIC  realised_gain = SEK/day the followed house pays under production's plans
         settling day; the tank's end difference is credited at the day's mean price and COP 2.5.
 COMFORT tank shortfall under 45 C inside the hot-water windows and the tank at 06:00 / 17:00 are printed for both arms.
 NULL    the same cell at the flat price.
-RUN     PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D0/s1/dhw_loop.py CELL [CELL ...]
+RUN     PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D0/s1/dhw_loop.py [--floor-power KW] CELL [CELL ...]
 SHA 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894; machine: 4 vCPU Linux container. No timing is claimed.
 """
 import sys
@@ -13,6 +13,7 @@ sys.path.insert(0, "dev/audit/rounds/round13/D0/s1")
 from dhw_dp import build, total, om, PLAYED, DT, dp, np, mock, json  # noqa: E402  (pins threads before numpy)
 import dataclasses, os, time  # noqa: E402,E401
 from datetime import timedelta  # noqa: E402
+import cells as cells_mod  # noqa: E402
 import golden  # noqa: E402
 
 EVERY, DAY = 2, 96
@@ -82,8 +83,11 @@ def loop(cell, bound):
 
 
 def main():
-    t0 = time.process_time()
-    for cell in sys.argv[1:]:
+    t0, args = time.process_time(), sys.argv[1:]
+    if args[0] == "--floor-power":
+        cells_mod.PLANTS = {k: ({**c, "heat_pump_min_power": float(args[1])}, st) for k, (c, st) in cells_mod.PLANTS.items()}
+        args = args[2:]
+    for cell in args:
         a, b = loop(cell, False), loop(cell, True)
         credit = ((b["end"] - b["start"]) - (a["end"] - a["start"])) * a["cap"] / 2.5 * a["mean"]
         print("ROW", json.dumps(dict(cell=cell, prod=a, bound=b)))
