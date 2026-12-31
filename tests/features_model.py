@@ -16291,6 +16291,66 @@ R.check(
     repr(_mw),
 )
 
+
+# --- A prepared plant is found by the parameters' stamp, not by their == ---
+def _pp_walk() -> tuple[list[str], list[str], int]:
+    """(steps that differ from a fresh model's, changes after which the plant was not remade or was for nothing,
+    whole-parameter comparisons made by steps between two edits) over one model walked through edits."""
+    model = _CmTM(_CmTP(internal_gains_profile=[0.1] * 24, defrost_derate=_sm_df.DefrostDerate()))
+    state = ThermalState(room_temperature=20.0, slab_temperature=24.0, outdoor_temperature=0.0)
+
+    def gains_in_place():
+        model.params.internal_gains_profile[:] = [0.9] * 24
+
+    def table_in_place():
+        model.params.defrost_derate.factors[0][0] = 0.5
+
+    def replaced():
+        model.params = _br_replace(model.params, slab_heat_transfer=model.params.slab_heat_transfer * 2.0)
+
+    def same_value():
+        model.params.room_thermal_mass = float(model.params.room_thermal_mass)
+
+    changes = [("nothing", lambda: None, False),
+               ("the same value assigned", same_value, False),
+               ("replaced by equal parameters", lambda: setattr(model, "params", _br_replace(model.params)), False),
+               ("a cache written", lambda: setattr(model.params, "_dhw_ua_cache", None), False),
+               ("a field assigned", lambda: setattr(model.params, "room_thermal_mass", 9.0), True),
+               ("the parameters replaced", replaced, True),
+               ("a list edited in place", gains_in_place, True),
+               ("a table edited in place", table_in_place, True)]
+    stale, wrong, compared = [], [], 0
+    whole = _CmTP.__eq__
+
+    def counted(a, b):
+        nonlocal compared
+        compared += 1
+        return whole(a, b)
+
+    model.simulate_step(state, 1.5, 0.0)
+    for name, change, remade in changes:
+        kept = model._prepared_plant
+        change()
+        got = model.simulate_step(state, 1.5, 0.0)
+        remade_now = model._prepared_plant is not kept
+        with mock.patch.object(_CmTP, "__eq__", counted):
+            for _ in range(3):
+                model.simulate_step(state, 1.5, 0.0)
+        if got != _CmTM(_mw_copy.deepcopy(model.params)).simulate_step(state, 1.5, 0.0):
+            stale.append(name)
+        if remade_now != remade:
+            wrong.append(name)
+    return stale, wrong, compared
+
+
+_pp = _pp_walk()
+R.check(
+    "a prepared plant is kept while the parameters stand, made anew after an assigned field, replaced parameters "
+    "or a list or table edited in place, and found without comparing the whole parameters",
+    _pp == ([], [], 0),
+    repr(_pp),
+)
+
 # #4926 follow-up (probe/pre-t-late-4997-5003 finding 2): editing buffer_tank_volume resets the buffer
 # standing-loss cooling rate to the new tank's prior (whether 0 or 300 samples were learned), while an
 # unchanged volume keeps the learned rate and writes zero extra saves on restart.
