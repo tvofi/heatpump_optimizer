@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/emitters.py:<module> CONST baf46f85",
-  "killed_by": "tests/guard_pins.py",
-  "old": "CURVE_STEP_K = 1e-6",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CONST (`CURVE_STEP_K = 2e-06`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

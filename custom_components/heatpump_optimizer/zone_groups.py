@@ -15,8 +15,9 @@ import math
 import re
 from collections.abc import Collection, Mapping, Sequence
 from dataclasses import asdict, dataclass, replace
-from functools import lru_cache
+from functools import lru_cache, reduce
 from itertools import combinations
+from operator import add
 from typing import TYPE_CHECKING, Any, Literal
 
 import numpy as np
@@ -378,7 +379,8 @@ def in_house(groups: tuple[ZoneGroupSpec, ...], p: ThermalParameters) -> tuple[Z
 def legacy_zone_groups(p: ThermalParameters) -> tuple[ZoneGroupSpec, ...]:
     """The zones of a house that stores no groups: its single zone, or its two floors.
 
-    Every figure is the parameter itself, unclamped and not normalised, so
+    Every figure is the parameter itself, unclamped and not normalised (except
+    ``slab_transfer_kw_per_k``, which uses ``slab_heat_transfer_floored``), so
     nothing is lost: a loss coefficient is its own weight, in kW/K. The learned
     corrections are not here; they apply to these as to configured groups.
     """
@@ -400,7 +402,7 @@ def legacy_zone_groups(p: ThermalParameters) -> tuple[ZoneGroupSpec, ...]:
         ua_share=p.lower_floor_heat_loss, emitter_share=below, **_emitter_fields(slabs[1], p.slab_fed_direct),
         solar_share=1.0 - p.solar_upper_fraction,
         area_share=1.0 - p.upper_floor_area_ratio,
-        exposure_factor=0.5,  # partly underground: half the wind and rain, as ``_zone_loss`` takes it
+        exposure_factor=0.5,  # partly underground: half the wind and rain
     )
     return upper, lower
 
@@ -417,8 +419,10 @@ class ZoneArrays:
 
     Every share is its part of the sum over the groups. A direct emitter's slab
     mass and transfer are 0. Masses are kWh/K, ``k_slab`` is kW/K from slab to air,
-    and ``conductance`` is ``[K, K]`` kW/K from group to group. Read-only: :func:`zone_arrays` hands one record to
-    every caller of the same groups.
+    and ``conductance`` is ``[K, K]`` kW/K from group to group. ``exposures`` are the distinct exposures to wind and rain and
+    ``exposed`` each group's place among them. ``c_node`` is the mass each group's emitter heats and
+    ``heated`` its place among the house's nodes: every group's air, then the slabs. Read-only: :func:`zone_arrays`
+    hands one record to every caller of the same groups.
     """
 
     c_air: np.ndarray
@@ -430,12 +434,11 @@ class ZoneArrays:
     emitter_share: np.ndarray
     solar_share: np.ndarray
     area_share: np.ndarray
-    exposure: np.ndarray
+    exposures: tuple[float, ...]
+    exposed: np.ndarray
     conductance: np.ndarray
-
-    @property
-    def c_node(self) -> np.ndarray:
-        return np.where(self.is_slab, self.c_slab, self.c_air)
+    c_node: np.ndarray
+    heated: np.ndarray
 
     def node(self, air: np.ndarray, slab: np.ndarray) -> np.ndarray:
         """The temperature each group's emitter heats, of ``[..., K]`` air and slab."""
@@ -452,31 +455,41 @@ def zone_arrays(groups: tuple[ZoneGroupSpec, ...]) -> ZoneArrays:
         return array
 
     def share(weights: list[float]) -> np.ndarray:
-        return column([weight / sum(weights) for weight in weights])
+        total = sum(weights)
+        return column([weight / total for weight in weights] if total > 0.0 else [0.0 for _ in weights])
 
+    slabs = np.array([group.emitter_kind == "slab" for group in groups])
+    exposures = tuple(sorted({group.exposure_factor for group in groups}))
     conductance = build_inter_zone_matrix(groups)
     conductance.setflags(write=False)
     return ZoneArrays(
         c_air=column([group.thermal_mass_kwh_per_k for group in groups]),
         c_slab=column([group.slab_mass_kwh_per_k for group in groups]),
         k_slab=column([group.slab_transfer_kw_per_k for group in groups]),
-        is_slab=column([group.emitter_kind == "slab" for group in groups]),
+        is_slab=column(slabs.tolist()),
         bypasses_valve=column([group.bypasses_valve for group in groups]),
         ua_share=share([group.ua_share for group in groups]),
         emitter_share=share([group.emitter_share for group in groups]),
         solar_share=share([group.solar_share for group in groups]),
         area_share=share([group.area_share for group in groups]),
-        exposure=column([group.exposure_factor for group in groups]), conductance=conductance,
+        exposures=exposures, exposed=column([exposures.index(group.exposure_factor) for group in groups]), conductance=conductance,
+        c_node=column([group.slab_mass_kwh_per_k if slab else group.thermal_mass_kwh_per_k for group, slab in zip(groups, slabs)]),
+        heated=column(np.where(slabs, len(groups) - 1 + np.cumsum(slabs), np.arange(len(groups))).tolist()),
     )
 
 
-def sum_groups(values: np.ndarray) -> Any:
-    """``values`` summed over its last axis, the groups, strictly left to right.
+def sum_circuits(values: np.ndarray) -> Any:
+    """``values``, ``[K, ...]``, summed over the groups, strictly in their order.
 
     ``np.sum`` pairs its terms by the array's memory layout, so one row would
     sum to another float alone than inside a batch.
     """
-    return np.add.accumulate(values, axis=-1)[..., -1]
+    return reduce(add, values)
+
+
+def sum_groups(values: np.ndarray) -> Any:
+    """:func:`sum_circuits` of ``values`` whose groups are the last axis."""
+    return reduce(add, [values[..., k] for k in range(values.shape[-1])])
 
 
 def zone_loss(model: ThermalModel, wind_speeds: Sequence[float], precipitation: Sequence[float]) -> np.ndarray:
@@ -486,13 +499,14 @@ def zone_loss(model: ThermalModel, wind_speeds: Sequence[float], precipitation: 
     once per step for each exposure the groups have.
     """
     p = model.params
-    zones = zone_arrays(p.zone_groups)
-    exposures, group_exposure = np.unique(zones.exposure, return_inverse=True)
+    zones = zone_arrays(p.zones)
+    if len(wind_speeds) == 0:
+        return np.empty((0, len(zones.c_air)))
     factor = np.array([
-        [model.effective_heat_loss_coefficient(1.0, wind * e, rain * e) for e in exposures.tolist()]
+        [model.effective_heat_loss_coefficient(1.0, wind * e, rain * e) for e in zones.exposures]
         for wind, rain in zip(wind_speeds, precipitation)
     ])
-    losses: np.ndarray = factor[:, group_exposure] * np.array(p.zone_heat_losses)
+    losses: np.ndarray = factor[:, zones.exposed] * np.array(p.zone_heat_losses)
     return losses
 
 
@@ -601,14 +615,30 @@ def zone_temperatures(p: ThermalParameters, state: ThermalState) -> tuple[np.nda
     """
     k = len(p.zones)
     if not p.zone_groups:
-        floors = (state.room_temperature,) if k == 1 else (state.upper_floor_temperature, state.lower_floor_temperature)
-        return np.array(floors, dtype=np.float64), np.full(k, float(state.slab_temperature))
+        if k <= 1:
+            return np.array((state.room_temperature,), dtype=np.float64), np.array((float(state.slab_temperature),), dtype=np.float64)
+        fl = floor_slabs(p)
+        s0 = float(state.slab_temperature if fl[0] is None else (state.room_temperature + 1.0 if state.upper_slab_temperature is None else state.upper_slab_temperature))
+        return np.array((state.upper_floor_temperature, state.lower_floor_temperature), dtype=np.float64), np.array((s0, float(state.slab_temperature)), dtype=np.float64)
 
     def read(values: tuple[float, ...] | None, house: float) -> np.ndarray:
         return np.full(k, house) if values is None or len(values) != k else np.array(values, dtype=np.float64)
 
     return read(state.zone_temperatures, state.room_temperature), read(
         state.zone_slab_temperatures, state.slab_temperature)
+
+
+def _weighted_sum_last(values: np.ndarray, weights: np.ndarray) -> Any:
+    """``sum_groups(values * weights)`` without allocating a full ``values``-shaped product for batched arrays."""
+    if values.ndim == 1:
+        return sum_groups(values * weights)
+    total = values[..., 0] * weights[0]
+    if values.shape[-1] > 1:
+        term = np.empty_like(total)
+        for k in range(1, values.shape[-1]):
+            np.multiply(values[..., k], weights[k], out=term)
+            total += term
+    return total
 
 
 def house_temperatures(
@@ -622,20 +652,28 @@ def house_temperatures(
     """
     slab_mass = zones.c_slab.sum()
     return (
-        sum_groups(air * zones.area_share), air[..., 0], air[..., min(1, air.shape[-1] - 1)],
-        sum_groups(slab * zones.c_slab) / slab_mass if slab_mass > 0.0 else None,
+        _weighted_sum_last(air, zones.area_share), air[..., 0], air[..., min(1, air.shape[-1] - 1)],
+        _weighted_sum_last(slab, zones.c_slab) / slab_mass if slab_mass > 0.0 else None,
     )
 
 
 def with_zone_temperatures(
-    p: ThermalParameters, state: ThermalState, air: np.ndarray, slab: np.ndarray, **changes: Any,
+    p: ThermalParameters, state: ThermalState, air: np.ndarray, slab: np.ndarray,
+    *, zones: ZoneArrays | None = None, **changes: Any,
 ) -> ThermalState:
     """``state`` with its groups at ``air`` and ``slab``, and the house's own temperatures to match."""
-    room, upper, lower, house_slab = house_temperatures(zone_arrays(p.zone_groups), air, slab)
+    room, upper, lower, house_slab = house_temperatures(zone_arrays(p.zones) if zones is None else zones, air, slab)
+    if p.two_floors:
+        fl = floor_slabs(p)
+        upper_slab_c = float(slab[0]) if fl[0] is not None else None
+        slab_c = float(slab[1]) if fl[1] is not None else (float(slab[0]) if fl[0] is not None else state.slab_temperature)
+    else:
+        upper_slab_c, slab_c = None, (state.slab_temperature if house_slab is None else float(house_slab))
     return replace(
         state,
-        zone_temperatures=tuple(air.tolist()), zone_slab_temperatures=tuple(slab.tolist()),
+        zone_temperatures=tuple(air.tolist()) if p.nzone_active else None,
+        zone_slab_temperatures=tuple(slab.tolist()) if p.nzone_active else None,
         room_temperature=float(room), upper_floor_temperature=float(upper), lower_floor_temperature=float(lower),
-        slab_temperature=state.slab_temperature if house_slab is None else float(house_slab),
+        slab_temperature=slab_c, upper_slab_temperature=upper_slab_c,
         **changes,
     )

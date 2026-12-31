@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/dhw_charges.py:hold_to_the_hour CMP_BOUND edfc1f73",
-  "old": "        if plan[hour] > 0.0 or short[hour] <= SHORTFALL_K:",
-  "reason": "The line carries two CMP_BOUND mutants under one anchor. `plan[hour] > 0.0` -> `>=` is killed by tests/guard_pins.py (it skips idle hours where a hold step should be considered). `short[hour] <= SHORTFALL_K` -> `<` is equivalent on every input: line 756 filters `np.flatnonzero(short > SHORTFALL_K)`, so `short[hour] == SHORTFALL_K` can never reach line 757.",
-  "verdict": "equivalent"
-}

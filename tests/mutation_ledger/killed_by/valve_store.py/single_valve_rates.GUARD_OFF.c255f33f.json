@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/valve_store.py:single_valve_rates GUARD_OFF c255f33f",
-  "killed_by": "tests/guard_pins.py",
-  "old": "    if all((rooms_c is not None, p.valve_curve_shift_k != 0.0)):",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

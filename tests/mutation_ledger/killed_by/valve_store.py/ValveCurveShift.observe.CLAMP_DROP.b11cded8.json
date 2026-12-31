@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/valve_store.py:ValveCurveShift.observe CLAMP_DROP b11cded8",
-  "killed_by": "tests/guard_pins.py",
-  "old": "        raw = outlet - curve if outlet <= tank - VALVE_REGULATING_MARGIN_K else max(self.shift_k, outlet - curve)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`raw = outlet - curve if outlet <= tank - VALVE_REGULATING_MARGIN_K else (self.shift_k)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

@@ -308,7 +308,6 @@ def run_month(
 ) -> dict[str, float | bool | int | str]:
     """Replay January 2026 through coord._accumulate_energy and return residuals."""
     p = coord._ctx._thermal_params
-    combi = res.combi_dhw_fraction
     threshold_kw = immersion_level_kw(p)
 
     expected_total_kwh = 0.0
@@ -384,8 +383,6 @@ def run_month(
                 "space_reason": space_reason,
                 "dhw_reason": dhw_reason,
             }
-            if combi is not None:
-                pending["combi_dhw_fraction"] = combi
             sample = AccuracySample(when=when, actual_power_kw=actual_kw)
 
             before_energy = coord._energy_totals["total_energy_kwh"]
@@ -424,7 +421,7 @@ def run_month(
             if energy > 0.0:
                 ref_total = ref_space + ref_dhw
                 raw_share = (ref_dhw / ref_total) if ref_total > 1e-6 else 0.0
-                dhw_frac = raw_share if combi is None else raw_share * combi
+                dhw_frac = raw_share
                 step_dhw = energy * dhw_frac
                 step_space = energy - step_dhw
                 if price is not None:
@@ -499,7 +496,6 @@ def run_month(
         "ok": ok,
         "finite_ok": finite_ok,
         "status": str(res.status),
-        "combi": "none" if combi is None else f"{combi:.6f}",
         "metered_kwh": expected_total_kwh,
         "space_kwh": led_space,
         "dhw_kwh": led_dhw,

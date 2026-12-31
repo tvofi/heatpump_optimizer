@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:ThermalModel.flow_target_for_indoor RETURN_DEL ec1fcdbe",
-  "killed_by": "tests/guard_pins.py",
-  "old": "            return valve_flow_set(p, indoor_target, outdoor_temp, self.effective_heat_loss_coefficient(p.heat_loss_coefficient), valve_ua(p))",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

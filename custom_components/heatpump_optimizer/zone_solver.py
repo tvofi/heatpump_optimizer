@@ -372,33 +372,39 @@ def comfort_terms(
     to its target and never down: only colder neighbours could cool it. The additions run left to right in
     the rows' order, which the two floors' floats need.
     """
-    target, low, high, band = comfort
+    target, low, high, band = (np.broadcast_to(np.asarray(x, dtype=float), (air.shape[1], air.shape[2])) for x in comfort)
     breach_price, pull = prices
-    plans, rows, n = air.shape
-    def sums(series: np.ndarray) -> np.ndarray:
-        return row_sums(series.reshape(plans * rows, n)).reshape(plans, rows)
-
-    under = rounded_hinge(low - air, width)
-    under_l1 = sums(under)
-    np.square(under, out=under)
-    under_sq = sums(under)
-    del under
-    over = rounded_hinge(air - high, width)
-    np.square(over, out=over)
-    over_sq = sums(over)
-    del over
-    off_target = air - target
-    off_target /= band
-    if not all(zone.heated for zone in zones):
-        off_target = np.where([[zone.heated] for zone in zones], off_target, np.minimum(off_target, 0.0))
-    np.square(off_target, out=off_target)
-    off = sums(off_target)
-    del off_target
-    quadratic = linear = near = np.zeros(plans)
+    plans, _, n = air.shape
+    half = 0.5 * max(width, 0.0)
+    # Keep both scratch buffers below glibc's mmap threshold (~96 KB at n=96) and inside L2 cache.
+    chunk = max(1, 12288 // max(n, 1))
+    buf, tmp = np.empty((min(plans, chunk), n)), np.empty((min(plans, chunk), n))
+    quadratic, linear, near = np.zeros(plans), np.zeros(plans), np.zeros(plans)
     for k, zone in enumerate(zones):
-        quadratic = quadratic + zone.cost_weight * under_sq[:, k] * 10.0 + zone.cost_weight * over_sq[:, k] * 5.0
-        linear = linear + under_l1[:, k]
-        near = near + zone.cost_weight * off[:, k]
+        low_k, high_k, target_k, band_k = low[k], high[k], target[k], band[k]
+        w_q = zone.cost_weight
+        for start in range(0, plans, chunk):
+            stop = min(plans, start + chunk)
+            span = stop - start
+            ak = air[start:stop, k, :]
+            b, t = buf[:span], tmp[:span]
+            np.subtract(low_k, ak, out=b)
+            if not np.all(b <= -half):
+                rounded_hinge(b, width, t, b)
+                linear[start:stop] += row_sums(t)
+                np.multiply(t, t, out=t)
+                quadratic[start:stop] += w_q * row_sums(t) * 10.0
+            np.subtract(ak, high_k, out=b)
+            if not np.all(b <= -half):
+                rounded_hinge(b, width, t, b)
+                np.multiply(t, t, out=t)
+                quadratic[start:stop] += w_q * row_sums(t) * 5.0
+            np.subtract(ak, target_k, out=b)
+            np.divide(b, band_k, out=b)
+            if not zone.heated:
+                np.minimum(b, 0.0, out=b)
+            np.multiply(b, b, out=b)
+            near[start:stop] += w_q * row_sums(b)
     return weight * quadratic + weight * linear * breach_price, pull * weight * near
 
 
@@ -475,6 +481,13 @@ def demand_terms(
     ) for zone in zones]
 
 
+def _slab_parts(p: ThermalParameters, n: int) -> tuple[float, ...]:
+    """Share of each zone's heat that enters its slab (1.0 when a zone has one circuit or nzone_active)."""
+    if p.nzone_active or (house := house_emitters(p)).alone:
+        return (1.0,) * n
+    return tuple(1.0 - a / kw if kw else 1.0 for kw, a in zip(*zone_heat(house, [c.share for c in house.circuits])))
+
+
 def thermostat_demand_kw(
     model: ThermalModel, state: ThermalState, target: Target, weather: StepWeather, dt: float,
 ) -> float:
@@ -490,14 +503,16 @@ def thermostat_demand_kw(
     zones = zone_table(p)
     out, *sky = weather
     air, slab = zone_state(p, state)
+    parts = _slab_parts(p, len(zones))
     total = 0.0
-    for k, (zone, own, (u, a, b)) in enumerate(zip(zones, per_zone(target, zones), demand_terms(model, zones, *sky))):
+    for k, (zone, own, part, (u, a, b)) in enumerate(zip(zones, per_zone(target, zones), parts, demand_terms(model, zones, *sky))):
         need = u * (own - out) - a - b - _exchange_kw(zone, air[k], air)
         if zone.slab is None:
             need = need + zone.air_mass * (own - air[k]) / dt
         else:
-            goal = own + max(0.0, need) / zone.slab_transfer + 2.0 * (own - air[k])
-            need = zone.slab_transfer * (slab[k] - air[k]) + zone.slab_mass * (goal - slab[k]) / dt
+            pos = max(0.0, need)
+            goal = own + pos * part / zone.slab_transfer + 2.0 * (own - air[k])
+            need = (1.0 - part) * pos + zone.slab_transfer * (slab[k] - air[k]) + zone.slab_mass * (goal - slab[k]) / dt
         total = total + max(0.0, need)
     return total
 
@@ -537,18 +552,12 @@ def held_zones(
     zones = zone_table(p)
     out, *sky = weather
     air = per_zone(target, zones)
-    parts: tuple[float, ...] = (1.0,) * len(zones)
-    if not p.nzone_active and not (house := house_emitters(p)).alone:
-        parts = tuple(1.0 - a / kw if kw else 1.0 for kw, a in zip(*zone_heat(house, [c.share for c in house.circuits])))
+    parts = _slab_parts(p, len(zones))
     slab = [
         own + max(0.0, u * (own - out) - a - b - _exchange_kw(zone, own, air)) * part / zone.slab_transfer
         if zone.slab is not None else own
         for zone, own, part, (u, a, b) in zip(zones, air, parts, demand_terms(model, zones, *sky))]
-    if p.nzone_active:
-        return with_zone_temperatures(p, state, np.array(air), np.array(slab))
-    return replace(
-        state, room_temperature=air[0], upper_floor_temperature=air[0], lower_floor_temperature=air[0],
-        slab_temperature=slab[-1])
+    return with_zone_temperatures(p, state, np.array(air), np.array(slab))
 
 
 def own_temperatures(p: ThermalParameters, held: ThermalState) -> Target:

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/running_cycle.py:_limit_cause CMP_BOUND 7e2a374e",
+  "killed_by": "tests/boost_duration.py",
+  "old": "        if cause != \"programme_off\" and limit_c is not None and limit_c < threshold_c",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if cause != \"programme_off\" and limit_c is not None and limit_c <= threshold_c`) took tests/boost_duration.py from rc=0 failed=0 to rc=1 failed=1."
+}

@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/dhw_charges.py:cut_combi_dhw CMP_BOUND 59092255",
-  "old": "    space_off = (padded(h.space_pins, dhw.size) < 0.5) | bool(h.space_blocked) | (False if caps is None else caps <= 0.0)",
-  "reason": "Mixed anchor: `space_pins < 0.5` is killed by `tests/guard_pins.py`; the second comparison (`caps <= 0.0` -> `caps < 0.0`) is equivalent because line 625 immediately applies `np.fmin(cand, np.maximum(0.0, caps))`, capping `space[k]` to `0.0` whenever `caps[k] == 0.0`.",
-  "verdict": "equivalent"
-}

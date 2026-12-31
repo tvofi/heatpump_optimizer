@@ -48,7 +48,7 @@ way, not only the controller that needs it: the ECL110, the first controller
 this was built for, takes integers.
 
 The fixed modes do not plan a displace at all: comfort commands +4 °C (or your
-maximum, if that is lower), boost commands your maximum, and off commands 0 °C (neutral).
+maximum, if that is lower), boost commands your maximum, and off returns the offset to 0, or a stored parameter to its baseline.
 
 The live peak guard can override any of them mid-window: while it is
 suppressing, it publishes the plan's displace minus 2 °C, and re-publishes the

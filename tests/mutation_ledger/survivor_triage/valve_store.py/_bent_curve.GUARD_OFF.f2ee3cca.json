@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/valve_store.py:_bent_curve GUARD_OFF f2ee3cca",
-  "old": "        if abs(step) + abs(turn) < CURVE_STEP_K:",
-  "reason": "Verified by code inspection: early-exit convergence check inside a fixed-count Newton loop; running the remaining iterations from a converged point produces the same float root.",
-  "verdict": "equivalent"
-}

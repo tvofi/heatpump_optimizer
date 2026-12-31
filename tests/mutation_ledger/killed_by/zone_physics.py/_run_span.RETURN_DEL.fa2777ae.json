@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/zone_physics.py:_run_span RETURN_DEL fa2777ae",
+  "killed_by": "tests/validate.py",
+  "old": "    return (now, buffer, wood), (slice(span.first + 1, span.last + 1), after, stood, burnt, books, span.of)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/validate.py from rc=0 failed=0 to rc=1 failed=1."
+}

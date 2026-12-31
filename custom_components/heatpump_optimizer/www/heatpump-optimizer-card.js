@@ -13,7 +13,7 @@ const CARD_TAG = "heatpump-optimizer-card";
 const EDITOR_TAG = "heatpump-optimizer-card-editor";
 const PROCESS_CARD_TAG = "heatpump-optimizer-process-card";
 const PROCESS_EDITOR_TAG = "heatpump-optimizer-process-card-editor";
-const CARD_VERSION = "11.3.5";
+const CARD_VERSION = "12.0.0";
 
 // Home Assistant's default --primary-color (#03a9f4) is 2.63:1 on a white
 // card — too light for text or for white label text on a filled button.
@@ -915,7 +915,7 @@ const STRINGS = {
     "setup.box_outside": "Outside",
     "setup.box_heat_pump": "Heat pump",
     "setup.box_wood_tank": "Wood furnace tank ({v} L)",
-    "setup.wood_caption": "modelled as wood heat into the buffer (with a valve) or slab (without one)",
+    "setup.wood_caption": "modelled as wood heat into the buffer (with a valve) or the heating circuits (without one)",
     "setup.buffer_stores": "stores up to {t} °C",
     "setup.buffer_too_small": "too small to store",
     "setup.no_valve_caption": "no mixing valve: delivery is not throttled",
@@ -2064,7 +2064,7 @@ const STRINGS = {
     "setup.box_outside": "Ute",
     "setup.box_heat_pump": "Värmepump",
     "setup.box_wood_tank": "Vedpannetank ({v} L)",
-    "setup.wood_caption": "modelleras som vedvärme in i bufferten (med ventil) eller plattan (utan)",
+    "setup.wood_caption": "modelleras som vedvärme in i bufferten (med ventil) eller värmekretsarna (utan)",
     "setup.buffer_stores": "lagrar upp till {t} °C",
     "setup.buffer_too_small": "för liten för att lagra",
     "setup.no_valve_caption": "ingen shuntventil: leveransen stryps inte",
@@ -3087,7 +3087,7 @@ const STRINGS = {
     "setup.box_outside": "Außen",
     "setup.box_heat_pump": "Wärmepumpe",
     "setup.box_wood_tank": "Holzkesselspeicher ({v} L)",
-    "setup.wood_caption": "modelliert als Holzwärme in den Puffer (mit Ventil) oder die Platte (ohne)",
+    "setup.wood_caption": "modelliert als Holzwärme in den Puffer (mit Ventil) oder die Heizkreise (ohne)",
     "setup.buffer_stores": "speichert bis zu {t} °C",
     "setup.buffer_too_small": "zu klein zum Speichern",
     "setup.no_valve_caption": "kein Mischventil: Abgabe wird nicht gedrosselt",
@@ -4036,7 +4036,7 @@ const STRINGS = {
     "setup.box_outside": "Ulkoilma",
     "setup.box_heat_pump": "Lämpöpumppu",
     "setup.box_wood_tank": "Puukattilan varaaja ({v} L)",
-    "setup.wood_caption": "mallinnetaan puulämpönä puskuriin (venttiilillä) tai laattaan (ilman)",
+    "setup.wood_caption": "mallinnetaan puulämpönä puskuriin (venttiilillä) tai lämmityspiireihin (ilman)",
     "setup.buffer_stores": "varastoi enintään {t} °C",
     "setup.buffer_too_small": "liian pieni varastoimaan",
     "setup.no_valve_caption": "ei sekoitusventtiiliä: syöttöä ei kuristeta",
@@ -4985,7 +4985,7 @@ const STRINGS = {
     "setup.box_outside": "Ute",
     "setup.box_heat_pump": "Varmepumpe",
     "setup.box_wood_tank": "Vedkjeltank ({v} L)",
-    "setup.wood_caption": "modellert som vedvarme inn i bufferen (med ventil) eller gulvet (uten)",
+    "setup.wood_caption": "modellert som vedvarme inn i bufferen (med ventil) eller varmekretsene (uten)",
     "setup.buffer_stores": "lagrer opptil {t} °C",
     "setup.buffer_too_small": "for liten til å lagre",
     "setup.no_valve_caption": "ingen shuntventil: leveransen strupes ikke",
@@ -5934,7 +5934,7 @@ const STRINGS = {
     "setup.box_outside": "Ude",
     "setup.box_heat_pump": "Varmepumpe",
     "setup.box_wood_tank": "Brændekedeltank ({v} L)",
-    "setup.wood_caption": "modelleret som brændevarme ind i bufferen (med ventil) eller gulvet (uden)",
+    "setup.wood_caption": "modelleret som brændevarme ind i bufferen (med ventil) eller varmekredsene (uden)",
     "setup.buffer_stores": "lagrer op til {t} °C",
     "setup.buffer_too_small": "for lille til at lagre",
     "setup.no_valve_caption": "ingen blandeventil: afgivelsen drosles ikke",
@@ -6540,7 +6540,7 @@ const SERIES_DEFS = [
   // channel, since space heat and hot water run at different COPs in one
   // step. `hiddenByDefault` keeps every existing card's chart as it was
   // until the user turns one on; `chipNeedsData` drops the chip where the
-  // install has no such price (no hot-water channel, a combi store, cooling).
+  // install has no such price (no hot-water channel, cooling).
   {
     key: "heat_space",
     labelKey: "series.heat_space",
@@ -15331,22 +15331,25 @@ async function downloadDiagnostics(host) {
   const filename = entryId ? `heatpump_optimizer-${entryId}.json` : undefined;
   const hass = host.hass;
   let url = null;
-  if (endpoint) {
-    if (hass && typeof hass.callWS === "function") {
-      try {
-        const signed = await hass.callWS({ type: "auth/sign_path", path: endpoint });
-        const signedPath = signed ? signed.path : null;
-        if (typeof signedPath === "string" && signedPath.length > 0) {
-          url = typeof hass.hassUrl === "function" ? hass.hassUrl(signedPath) : signedPath;
-        }
-      } catch (_err) { url = null; }
+  if (endpoint && !(hass && hass.user && hass.user.is_admin === false)) {
+    let res = null;
+    if (hass && typeof hass.fetchWithAuth === "function") {
+      try { res = await hass.fetchWithAuth(endpoint); } catch (_err) { res = null; }
     }
-    if (!url) {
-      try {
-        const res = await hass.fetchWithAuth(endpoint);
-        if (res && res.ok) url = URL.createObjectURL(await res.blob());
-      } catch (_err) { url = null; }
-      if (url) setTimeout(() => URL.revokeObjectURL(url), 60000);
+    if (!res || res.ok) {
+      if (hass && typeof hass.callWS === "function") {
+        try {
+          const signed = await hass.callWS({ type: "auth/sign_path", path: endpoint });
+          const signedPath = signed ? signed.path : null;
+          if (typeof signedPath === "string" && signedPath.length > 0) {
+            url = typeof hass.hassUrl === "function" ? hass.hassUrl(signedPath) : signedPath;
+          }
+        } catch (_err) { url = null; }
+      }
+      if (!url && res && res.ok) {
+        try { url = URL.createObjectURL(await res.blob()); } catch (_err) { url = null; }
+        if (url) setTimeout(() => URL.revokeObjectURL(url), 60000);
+      }
     }
   }
   navigateTo(url || haLink("options", entryId), url ? filename : undefined);

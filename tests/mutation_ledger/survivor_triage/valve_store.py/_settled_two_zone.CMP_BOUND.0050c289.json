@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/valve_store.py:_settled_two_zone CMP_BOUND 0050c289",
-  "old": "    fallback_slab = at_nodes[1] if len(at_nodes) > 1 else at_nodes[0]",
-  "reason": "Equivalent (`>= 1`). `_settled_two_zone` is private and only called from `settled_floors` (`valve_store.py:703`) when `p.two_zone_enabled` is True and `not p.nzone_active`, where `house.floors` always has >= 2 circuits (`len(at_nodes) >= 2`), and `_two_zone_x0` / `_two_zone_balance` require both floors `(x[0], x[1])`. `len(at_nodes) == 1` is unreachable.",
-  "verdict": "equivalent"
-}

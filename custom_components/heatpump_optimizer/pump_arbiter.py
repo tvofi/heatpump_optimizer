@@ -170,6 +170,8 @@ from homeassistant.util import dt as dt_util
 
 from . import arbiter_record, boost, dhw_start, draw_range, duty_ledger, duty_switch, fault_hold, flow_anchor, flow_limit, issues, manual_plan, off_restore, pump_mode, pump_signals, quiet_windows
 from .const import (
+    CONF_BUFFER_TANK_TEMP_ENTITY,
+    CONF_DHW_TEMP_ENTITY,
     CONF_HEAT_PUMP_BACKUP_HEATER_ENTITY,
     CONF_HEAT_PUMP_DEFROST_ENTITY,
     CONF_HEAT_PUMP_DHW_BOOSTER_ENTITY,
@@ -205,6 +207,7 @@ from .entry_tasks import EntryTasks
 from .freq_control import defrost_interval
 from .modbus_prefill import night_mode_write_ids, package_prefix
 from .const import finite_float
+from .tank_memory import store_probes
 from .pump_slots import (
     SETPOINT_TOLERANCE as SETPOINT_TOLERANCE, differs as _differs, entities as _entities, observed,
     service as _service, slot_entity as _slot_entity,
@@ -800,15 +803,17 @@ def _flow_target(
         return _gate_c(inp)
     outdoor = float(inp.state.outdoor_temperature)
     curve = inp.thermal.curve_flow_temp(outdoor)
-    ceiling = _heat_ceiling_c(inp.config)
-    # The hold and the curve are supply temperatures: moved to the entity's
-    # own terms before the ceiling, which already is in them, caps the curve.
-    # A flow target's bare hold stays uncapped, as it always was; a return
-    # target's is capped too, so it never sits above the ceiling it was given.
+    stop_c = _combi_heat_stop_c(inp)
+    ceiling = min(_heat_ceiling_c(inp.config), math.inf if stop_c is None else stop_c)
+    # Move hold/curve to the entity's own terms before capping; bare flow hold stays uncapped.
     target = _as_target(inp.config, FLOW_HOLD_C if curve is None else max(curve, FLOW_HOLD_C))
-    capped = curve is not None or _return_unit(inp.config)
-    hold = min(target, ceiling) if capped else target
+    hold = min(target, ceiling) if (curve is not None or _return_unit(inp.config) or stop_c is not None) else target
     return _bounded(inp, "space_setpoint", hold, _gate_floor_c(inp.config), hi=_space_limit_c(inp))
+
+
+def _combi_heat_stop_c(inp: ArbiterInputs) -> float | None:
+    """Combi-store space ceiling in entity terms (R12-CLASS-CLOSE-PRODUCT[33])."""
+    return None if inp.params is None or (stop := inp.params.combi_heat_stop_c) is None else _as_target(inp.config, stop)
 
 
 class MapInputs(NamedTuple):
@@ -834,8 +839,9 @@ def _map_inputs(
     ``settle``: the served record (:func:`_settle`), whose swap anchors the floor (:mod:`.flow_anchor`)."""
     p_min, p_max = _band_kw(inp)
     boost_c = _boost_ceiling_c(inp) if boosted else None
-    # The level map's top is one the pump takes: under the high limit.
-    heat_c = min(_heat_ceiling_c(inp.config) if boost_c is None else boost_c, _space_limit_c(inp) or math.inf)
+    # The level map's top is one the pump takes: under the high limit and any combi-store ceiling.
+    stop_c = _combi_heat_stop_c(inp)
+    heat_c = min(_heat_ceiling_c(inp.config) if boost_c is None else boost_c, _space_limit_c(inp) or math.inf, math.inf if stop_c is None else stop_c)
     live = _flow_inlet_c(inp)
     anchor = live if settle is None else settle.anchor_c(
         live, _flow_inlet_c(inp, flow_anchor.SPACE_SIDE_KEYS), now, FEEDBACK_START_HOLD, timedelta(minutes=LEASE_MINUTES))
@@ -942,6 +948,8 @@ def _feedback_bounds(rec: FeedbackRun, inp: ArbiterInputs, level: float) -> tupl
     clear, lowest = _heating_floor_c(inp)
     lo = max(v for v in (level - FEEDBACK_DOWN_K, rec.cut_lo_c, clear, _setpoint_limits_c(inp)[0]) if v is not None)
     highs = [_heat_ceiling_c(inp.config)]
+    if (stop_c := _combi_heat_stop_c(inp)) is not None:
+        highs.append(stop_c)
     highs += [v for v in (rec.cut_hi_c, _space_limit_c(inp)) if v is not None and v >= lowest]
     return lo, min(highs)
 
@@ -1559,7 +1567,7 @@ def _switch_context(boosts: Any, held: ArbiterState, inp: ArbiterInputs, now: da
         loop_moved=held.feedback is not None and held.feedback.sent_c is not None,
         mode_written_at=mode[1] if mode else None,
         last_write_at=max((at for _value, at in held.written.values()), default=None),
-        **duty_switch.approach_inputs(_reader(inp.hass, inp.config), inp.params),
+        **duty_switch.approach_inputs(_reader(inp.hass, inp.config)),
     )
 
 
@@ -1821,11 +1829,15 @@ def _effective(rec: Any, held: Any, inp: ArbiterInputs, now: datetime) -> Arbite
     """
     i = _covering_step(inp, now) if _plan_speaks(inp) else None
     dhw = list(getattr(inp.plan, "dhw_power_schedule", None) or [])
-    override = _disinfection_step(inp) or held.active(boost.CHANNEL_DHW, now) or held.active(boost.CHANNEL_SPACE, now)
+    override = any((_disinfection_step(inp), held.active(boost.CHANNEL_DHW, now), held.active(boost.CHANNEL_SPACE, now)))
     step = inp.plan.timestamps[i] if i is not None and i < len(dhw) and dhw[i] > 0.0 else None
     top = _dhw_target(inp) if step else _observed(inp, "dhw_setpoint") or _dhw_target(inp)  # asked for none, the pump keeps its own
     hold_at = (plan_step_start(now) if i is None else inp.plan.timestamps[i]) if override else None
-    duty_switch.note_charge(rec, _reader(inp.hass, inp.config), _entities(inp.config), getattr(inp.params, "combi_tank_active", False),
+    probes = store_probes(
+        inp.params.one_store, inp.config.get(CONF_DHW_TEMP_ENTITY), inp.config.get(CONF_BUFFER_TANK_TEMP_ENTITY),
+        read_lower=inp.params.combi_read_lower_probe,
+    )
+    duty_switch.note_charge(rec, _reader(inp.hass, inp.config), _entities(inp.config), "buffer" in probes.dhw,
                             supply_on(inp) is False, _dhw_start_below_c(inp, top), top, step, hold_at=hold_at)
     if i is None or override or rec.run_open is not False:
         return inp

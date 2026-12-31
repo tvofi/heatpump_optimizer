@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._dhw_legionella_plan CLAMP_DROP 8a3e82a9",
-  "killed_by": "tests/guard_pins.py",
-  "old": "            plan.runup_temps[kept] = np.minimum(plan.runup_temps[kept], params.dhw_store.charge_max_temp)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`plan.runup_temps[kept] = (plan.runup_temps[kept])`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

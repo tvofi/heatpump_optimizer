@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._dhw_legionella_plan BOOLOP ac35c4d1",
-  "killed_by": "tests/guard_pins.py",
-  "old": "        if limits is not None and store.limited:",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if limits is not None or store.limited:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

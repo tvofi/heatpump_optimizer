@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:ThermalModel._simulate_step_single GUARD_OFF 3108cf06",
-  "old": "        elif electrical_power == 0.0:",
-  "reason": "Fast-path skip of compute_cop when electrical_power == 0.0; falling through evaluates delivered_heat_kw(p, cop, 0.0, level_kw) which equals 0.0 identically.",
-  "verdict": "equivalent"
-}

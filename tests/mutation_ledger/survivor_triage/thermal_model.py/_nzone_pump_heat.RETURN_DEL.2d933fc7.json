@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:_nzone_pump_heat RETURN_DEL 2d933fc7",
+  "old": "        return direct_heat",
+  "reason": "Equivalent (RETURN_DEL). Falls through to the step-by-step closure, which without a valve gives the same heat (`_batch_cop(..., False)` reads no tank); nothing in the package reads the `known` attribute the returned one carries. Compared over 150 random plants (one, two or up to four groups, with and without a valve, some circuits shut): every room, slab and tank track, step, held state and valve curve was the same float.",
+  "verdict": "equivalent"
+}

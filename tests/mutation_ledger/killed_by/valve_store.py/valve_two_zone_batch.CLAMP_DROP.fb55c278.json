@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/valve_store.py:valve_two_zone_batch CLAMP_DROP fb55c278",
-  "killed_by": "tests/guard_pins.py",
-  "old": "    cold = np.minimum(heated[0], heated[1]) if len(heated) == 2 else _coldest(heated)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`cold = (heated[0]) if len(heated) == 2 else _coldest(heated)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}
