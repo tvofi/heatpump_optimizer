@@ -1,0 +1,419 @@
+{
+ "dimension": "D16",
+ "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+ "report_path": "dev/audit/rounds/round13/D16/s2/REPORT.md",
+ "exposure": "",
+ "coverage": [
+  {
+   "step": "D16.M3",
+   "enumerator": "python3 -I tools/audit/enumerate.py d16-writes --cells",
+   "universe": 1022,
+   "examined": 67,
+   "not_reached": [
+    "hold custom_components/heatpump_optimizer/coordinator.py:1506 _await_off_loop | all 14 states",
+    "hold custom_components/heatpump_optimizer/coordinator.py:1513 _await_off_loop | all 14 states",
+    "hold custom_components/heatpump_optimizer/coordinator.py:1648 _await_optimize | all 14 states",
+    "hold custom_components/heatpump_optimizer/coordinator.py:1669 _await_optimize | all 14 states",
+    "hold custom_components/heatpump_optimizer/coordinator.py:4155 HeatPumpOptimizerCoordinator._solve_landed | all 14 states",
+    "hold custom_components/heatpump_optimizer/coordinator.py:4678 HeatPumpOptimizerCoordinator._solar_location | all 14 states",
+    "hold custom_components/heatpump_optimizer/coordinator.py:4694 HeatPumpOptimizerCoordinator._fetch_solar_forecast | all 14 states",
+    "hold custom_components/heatpump_optimizer/coordinator.py:4743 HeatPumpOptimizerCoordinator._price_series | all 14 states",
+    "hold custom_components/heatpump_optimizer/coordinator.py:4759 HeatPumpOptimizerCoordinator._price_series | all 14 states",
+    "hold custom_components/heatpump_optimizer/coordinator.py:4801 HeatPumpOptimizerCoordinator._weather_series | all 14 states",
+    "hold custom_components/heatpump_optimizer/coordinator.py:5235 HeatPumpOptimizerCoordinator._command_valve_target | all 14 states",
+    "hold custom_components/heatpump_optimizer/coordinator.py:5247 HeatPumpOptimizerCoordinator._command_valve_target | all 14 states",
+    "hold custom_components/heatpump_optimizer/coordinator.py:548 _note_solve_failure | all 14 states",
+    "hold custom_components/heatpump_optimizer/coordinator.py:7760 HeatPumpOptimizerCoordinator._command_frequency | all 14 states",
+    "hold custom_components/heatpump_optimizer/coordinator.py:7762 HeatPumpOptimizerCoordinator._command_frequency | all 14 states",
+    "hold custom_components/heatpump_optimizer/disinfection.py:232 DisinfectionSwitch.release | all 14 states",
+    "hold custom_components/heatpump_optimizer/disinfection.py:242 DisinfectionSwitch.release | all 14 states",
+    "hold custom_components/heatpump_optimizer/disinfection.py:303 DisinfectionSwitch._write | all 14 states",
+    "hold custom_components/heatpump_optimizer/disinfection.py:308 DisinfectionSwitch._write | all 14 states",
+    "hold custom_components/heatpump_optimizer/disinfection.py:315 DisinfectionSwitch._write | all 14 states",
+    "hold custom_components/heatpump_optimizer/heat_curve.py:300 publish_ecl110_topics | all 14 states",
+    "hold custom_components/heatpump_optimizer/heat_curve.py:303 publish_ecl110_topics | all 14 states",
+    "hold custom_components/heatpump_optimizer/heat_curve.py:323 publish_ecl110_topics | all 14 states",
+    "hold custom_components/heatpump_optimizer/heat_curve.py:326 publish_ecl110_topics | all 14 states",
+    "hold custom_components/heatpump_optimizer/heat_curve.py:451 write_displace | all 14 states",
+    "hold custom_components/heatpump_optimizer/heat_curve.py:453 write_displace | all 14 states",
+    "hold custom_components/heatpump_optimizer/heat_curve.py:454 write_displace | all 14 states",
+    "hold custom_components/heatpump_optimizer/heat_curve.py:461 write_displace | all 14 states",
+    "hold custom_components/heatpump_optimizer/heat_curve.py:469 write_displace | all 14 states",
+    "hold custom_components/heatpump_optimizer/heat_curve.py:496 _send | all 14 states",
+    "hold custom_components/heatpump_optimizer/heat_curve.py:498 _send | all 14 states",
+    "hold custom_components/heatpump_optimizer/heat_curve.py:603 write_persistent | all 14 states",
+    "hold custom_components/heatpump_optimizer/heat_curve.py:630 write_persistent | all 14 states",
+    "hold custom_components/heatpump_optimizer/heat_curve.py:646 _write_persistent_target | all 14 states",
+    "hold custom_components/heatpump_optimizer/heat_curve.py:653 _write_persistent_target | all 14 states",
+    "hold custom_components/heatpump_optimizer/inputs.py:1272 InputReader._age_gate | all 14 states",
+    "hold custom_components/heatpump_optimizer/log_latch.py:124 async_call_held | all 14 states",
+    "hold custom_components/heatpump_optimizer/log_latch.py:126 async_call_held | all 14 states",
+    "hold custom_components/heatpump_optimizer/off_restore.py:330 _armed_of | all 14 states",
+    "hold custom_components/heatpump_optimizer/off_restore.py:516 _captured | baseline, boost-partial, disinfection, idle, observe, off, restart, unavailable, upgrade",
+    "hold custom_components/heatpump_optimizer/off_restore.py:563 _land | all 14 states",
+    "hold custom_components/heatpump_optimizer/off_restore.py:704 _restore_key | all 14 states",
+    "hold custom_components/heatpump_optimizer/off_restore.py:707 _restore_key | all 14 states",
+    "hold custom_components/heatpump_optimizer/off_restore.py:796 _run_before_stop | all 14 states",
+    "hold custom_components/heatpump_optimizer/off_restore.py:801 _run_before_stop | all 14 states",
+    "hold custom_components/heatpump_optimizer/price_model.py:1086 pull_prices | all 14 states",
+    "hold custom_components/heatpump_optimizer/price_model.py:805 _keep_plausible_rows | all 14 states",
+    "hold custom_components/heatpump_optimizer/pump_arbiter.py:1501 _write | baseline, boost-partial, disinfection, idle, observe, off, restart, unavailable, upgrade",
+    "hold custom_components/heatpump_optimizer/pump_arbiter.py:1503 _write | boost-partial, disinfection, observe, off, unavailable, upgrade",
+    "hold custom_components/heatpump_optimizer/pump_arbiter.py:1913 switch_supply | all 14 states",
+    "hold custom_components/heatpump_optimizer/pump_arbiter.py:1917 switch_supply | all 14 states",
+    "hold custom_components/heatpump_optimizer/pump_arbiter.py:521 _space_limit_c | boost-partial, dhw-only, disinfection, idle, observe, off, unavailable, upgrade",
+    "hold custom_components/heatpump_optimizer/pump_arbiter.py:537 _space_target | boost-partial, disinfection, observe, off, unavailable, upgrade",
+    "hold custom_components/heatpump_optimizer/pump_arbiter.py:547 _space_target | boost-partial, disinfection, observe, off, unavailable, upgrade",
+    "hold custom_components/heatpump_optimizer/pump_mode.py:387 write_mode | all 14 states",
+    "hold custom_components/heatpump_optimizer/pump_mode.py:389 write_mode | all 14 states",
+    "hold custom_components/heatpump_optimizer/pv_forecast.py:254 read_forecast | all 14 states",
+    "hold custom_components/heatpump_optimizer/store.py:301 save_held | all 14 states",
+    "hold custom_components/heatpump_optimizer/store.py:303 save_held | boost-partial, disinfection, off, unavailable, upgrade",
+    "hold custom_components/heatpump_optimizer/store.py:401 QuarantiningStore.async_load | baseline, boost-partial, both, dhw-only, disinfection, full, min-cold-tank, off, unavailable, upgrade",
+    "hold custom_components/heatpump_optimizer/store.py:416 QuarantiningStore.async_load | all 14 states",
+    "hold custom_components/heatpump_optimizer/store.py:475 QuarantiningStore._surface_version | all 14 states",
+    "hold custom_components/heatpump_optimizer/store.py:509 QuarantiningStore.async_save | all 14 states",
+    "write custom_components/heatpump_optimizer/assistant_flow.py:141 async_answer_from_ai_task domain=? | all 14 states",
+    "write custom_components/heatpump_optimizer/circulation.py:93 _send domain=homeassistant | all 14 states",
+    "write custom_components/heatpump_optimizer/coordinator.py:2488 _disinfection_switch domain=? | all 14 states",
+    "write custom_components/heatpump_optimizer/coordinator.py:7755 HeatPumpOptimizerCoordinator._command_frequency domain=number | all 14 states",
+    "write custom_components/heatpump_optimizer/heat_curve.py:287 publish_ecl110_topics domain=mqtt | all 14 states",
+    "write custom_components/heatpump_optimizer/heat_curve.py:310 publish_ecl110_topics domain=mqtt | all 14 states",
+    "write custom_components/heatpump_optimizer/inputs.py:856 write_setpoint domain=? | boost-partial, disinfection, observe, off, unavailable, upgrade",
+    "write custom_components/heatpump_optimizer/pump_arbiter.py:1497 _write domain=? | boost-partial, disinfection, idle, observe, off, restart, unavailable, upgrade",
+    "write custom_components/heatpump_optimizer/pump_arbiter.py:1899 _send_supply domain=? | all 14 states",
+    "write custom_components/heatpump_optimizer/pump_mode.py:384 write_mode domain=? | all 14 states"
+   ],
+   "redispatched": [
+    {
+     "item": "C1",
+     "state": "not_reached"
+    }
+   ],
+   "evidence": "Ledger run: RESULT read=operation universe=1022 examined=67 moved=14 reached=53, exit 0. A cell counts only where that read prints moved or reached. The rest is out of its reach for three reasons: sites written or logged outside pump_arbiter.apply (D16-s2-03); boost-partial, disinfection and upgrade, whose state it does not record; and an unavailable entity, to which production sends nothing. Measured beside the ledger and not counted: the supply, frequency, valve, circulation and displace writers over all pairs of booked states (timing.py, displace.py), and boost-partial, disinfection, upgrade, unavailable (states.py). Not driven at all: the AI task call, the disinfection switch, the hot-water circulation pump, the silent switch and night registers, and the price, weather, solar and store holds, which gate no pump write. None of D16-s1-02, -03, -04 was met."
+  },
+  {
+   "step": "D16.M4",
+   "enumerator": "python3 -I tools/audit/enumerate.py d16-writes --cells",
+   "universe": 1022,
+   "examined": 9,
+   "not_reached": [
+    "hold custom_components/heatpump_optimizer/coordinator.py:1506 _await_off_loop | all 14 states",
+    "hold custom_components/heatpump_optimizer/coordinator.py:1513 _await_off_loop | all 14 states",
+    "hold custom_components/heatpump_optimizer/coordinator.py:1648 _await_optimize | all 14 states",
+    "hold custom_components/heatpump_optimizer/coordinator.py:1669 _await_optimize | all 14 states",
+    "hold custom_components/heatpump_optimizer/coordinator.py:4155 HeatPumpOptimizerCoordinator._solve_landed | all 14 states",
+    "hold custom_components/heatpump_optimizer/coordinator.py:4678 HeatPumpOptimizerCoordinator._solar_location | all 14 states",
+    "hold custom_components/heatpump_optimizer/coordinator.py:4694 HeatPumpOptimizerCoordinator._fetch_solar_forecast | all 14 states",
+    "hold custom_components/heatpump_optimizer/coordinator.py:4743 HeatPumpOptimizerCoordinator._price_series | all 14 states",
+    "hold custom_components/heatpump_optimizer/coordinator.py:4759 HeatPumpOptimizerCoordinator._price_series | all 14 states",
+    "hold custom_components/heatpump_optimizer/coordinator.py:4801 HeatPumpOptimizerCoordinator._weather_series | all 14 states",
+    "hold custom_components/heatpump_optimizer/coordinator.py:5235 HeatPumpOptimizerCoordinator._command_valve_target | all 14 states",
+    "hold custom_components/heatpump_optimizer/coordinator.py:5247 HeatPumpOptimizerCoordinator._command_valve_target | all 14 states",
+    "hold custom_components/heatpump_optimizer/coordinator.py:548 _note_solve_failure | all 14 states",
+    "hold custom_components/heatpump_optimizer/coordinator.py:7760 HeatPumpOptimizerCoordinator._command_frequency | all 14 states",
+    "hold custom_components/heatpump_optimizer/coordinator.py:7762 HeatPumpOptimizerCoordinator._command_frequency | all 14 states",
+    "hold custom_components/heatpump_optimizer/disinfection.py:232 DisinfectionSwitch.release | all 14 states",
+    "hold custom_components/heatpump_optimizer/disinfection.py:242 DisinfectionSwitch.release | all 14 states",
+    "hold custom_components/heatpump_optimizer/disinfection.py:303 DisinfectionSwitch._write | all 14 states",
+    "hold custom_components/heatpump_optimizer/disinfection.py:308 DisinfectionSwitch._write | all 14 states",
+    "hold custom_components/heatpump_optimizer/disinfection.py:315 DisinfectionSwitch._write | all 14 states",
+    "hold custom_components/heatpump_optimizer/heat_curve.py:300 publish_ecl110_topics | all 14 states",
+    "hold custom_components/heatpump_optimizer/heat_curve.py:303 publish_ecl110_topics | all 14 states",
+    "hold custom_components/heatpump_optimizer/heat_curve.py:323 publish_ecl110_topics | all 14 states",
+    "hold custom_components/heatpump_optimizer/heat_curve.py:326 publish_ecl110_topics | all 14 states",
+    "hold custom_components/heatpump_optimizer/heat_curve.py:451 write_displace | all 14 states",
+    "hold custom_components/heatpump_optimizer/heat_curve.py:453 write_displace | all 14 states",
+    "hold custom_components/heatpump_optimizer/heat_curve.py:454 write_displace | all 14 states",
+    "hold custom_components/heatpump_optimizer/heat_curve.py:461 write_displace | all 14 states",
+    "hold custom_components/heatpump_optimizer/heat_curve.py:469 write_displace | all 14 states",
+    "hold custom_components/heatpump_optimizer/heat_curve.py:496 _send | all 14 states",
+    "hold custom_components/heatpump_optimizer/heat_curve.py:498 _send | all 14 states",
+    "hold custom_components/heatpump_optimizer/heat_curve.py:603 write_persistent | all 14 states",
+    "hold custom_components/heatpump_optimizer/heat_curve.py:630 write_persistent | all 14 states",
+    "hold custom_components/heatpump_optimizer/heat_curve.py:646 _write_persistent_target | all 14 states",
+    "hold custom_components/heatpump_optimizer/heat_curve.py:653 _write_persistent_target | all 14 states",
+    "hold custom_components/heatpump_optimizer/inputs.py:1272 InputReader._age_gate | all 14 states",
+    "hold custom_components/heatpump_optimizer/log_latch.py:124 async_call_held | all 14 states",
+    "hold custom_components/heatpump_optimizer/log_latch.py:126 async_call_held | all 14 states",
+    "hold custom_components/heatpump_optimizer/off_restore.py:330 _armed_of | all 14 states",
+    "hold custom_components/heatpump_optimizer/off_restore.py:516 _captured | all 14 states",
+    "hold custom_components/heatpump_optimizer/off_restore.py:563 _land | all 14 states",
+    "hold custom_components/heatpump_optimizer/off_restore.py:704 _restore_key | all 14 states",
+    "hold custom_components/heatpump_optimizer/off_restore.py:707 _restore_key | all 14 states",
+    "hold custom_components/heatpump_optimizer/off_restore.py:796 _run_before_stop | all 14 states",
+    "hold custom_components/heatpump_optimizer/off_restore.py:801 _run_before_stop | all 14 states",
+    "hold custom_components/heatpump_optimizer/price_model.py:1086 pull_prices | all 14 states",
+    "hold custom_components/heatpump_optimizer/price_model.py:805 _keep_plausible_rows | all 14 states",
+    "hold custom_components/heatpump_optimizer/pump_arbiter.py:1501 _write | all 14 states",
+    "hold custom_components/heatpump_optimizer/pump_arbiter.py:1503 _write | all 14 states",
+    "hold custom_components/heatpump_optimizer/pump_arbiter.py:1913 switch_supply | all 14 states",
+    "hold custom_components/heatpump_optimizer/pump_arbiter.py:1917 switch_supply | all 14 states",
+    "hold custom_components/heatpump_optimizer/pump_arbiter.py:521 _space_limit_c | all 14 states",
+    "hold custom_components/heatpump_optimizer/pump_arbiter.py:537 _space_target | all 14 states",
+    "hold custom_components/heatpump_optimizer/pump_arbiter.py:547 _space_target | all 14 states",
+    "hold custom_components/heatpump_optimizer/pump_mode.py:387 write_mode | all 14 states",
+    "hold custom_components/heatpump_optimizer/pump_mode.py:389 write_mode | all 14 states",
+    "hold custom_components/heatpump_optimizer/pv_forecast.py:254 read_forecast | all 14 states",
+    "hold custom_components/heatpump_optimizer/store.py:301 save_held | all 14 states",
+    "hold custom_components/heatpump_optimizer/store.py:303 save_held | all 14 states",
+    "hold custom_components/heatpump_optimizer/store.py:401 QuarantiningStore.async_load | all 14 states",
+    "hold custom_components/heatpump_optimizer/store.py:416 QuarantiningStore.async_load | all 14 states",
+    "hold custom_components/heatpump_optimizer/store.py:475 QuarantiningStore._surface_version | all 14 states",
+    "hold custom_components/heatpump_optimizer/store.py:509 QuarantiningStore.async_save | all 14 states",
+    "write custom_components/heatpump_optimizer/assistant_flow.py:141 async_answer_from_ai_task domain=? | all 14 states",
+    "write custom_components/heatpump_optimizer/circulation.py:93 _send domain=homeassistant | all 14 states",
+    "write custom_components/heatpump_optimizer/coordinator.py:2488 _disinfection_switch domain=? | all 14 states",
+    "write custom_components/heatpump_optimizer/coordinator.py:7755 HeatPumpOptimizerCoordinator._command_frequency domain=number | all 14 states",
+    "write custom_components/heatpump_optimizer/heat_curve.py:287 publish_ecl110_topics domain=mqtt | all 14 states",
+    "write custom_components/heatpump_optimizer/heat_curve.py:310 publish_ecl110_topics domain=mqtt | all 14 states",
+    "write custom_components/heatpump_optimizer/inputs.py:856 write_setpoint domain=? | baseline, boost-partial, both, disinfection, observe, off, restart, unavailable, upgrade",
+    "write custom_components/heatpump_optimizer/pump_arbiter.py:1497 _write domain=? | baseline, boost-partial, both, disinfection, idle, observe, off, restart, unavailable, upgrade",
+    "write custom_components/heatpump_optimizer/pump_arbiter.py:1899 _send_supply domain=? | all 14 states",
+    "write custom_components/heatpump_optimizer/pump_mode.py:384 write_mode domain=? | all 14 states"
+   ],
+   "redispatched": [
+    {
+     "item": "C2",
+     "state": "not_reached"
+    }
+   ],
+   "evidence": "Ledger run: RESULT read=operation universe=1022 examined=67 moved=14 reached=53, exit 0. A cell counts only where that read prints moved or reached. The rest is out of its reach for three reasons: sites written or logged outside pump_arbiter.apply (D16-s2-03); boost-partial, disinfection and upgrade, whose state it does not record; and an unavailable entity, to which production sends nothing. Counted for effect: the write cells whose state effect.py followed on the simulated pump. Holds have no effect of their own to measure. The both, boost, disinfection and lifecycle states were not followed on the pump."
+  }
+ ],
+ "unfinished": [
+  {
+   "step": "D16.M3",
+   "what": "955 cells the operation read does not witness, as grouped in not_reached; first the disinfection switch, the silent switch and the night registers, which no harness here drove"
+  },
+  {
+   "step": "D16.M4",
+   "what": "1013 cells; the effect of both, boost-partial, disinfection, restart, upgrade and unavailable steps on the simulated pump was not measured"
+  }
+ ],
+ "findings": [
+  {
+   "id": "D16-s2-01",
+   "scope": "D16-s2",
+   "step": "D16.M3",
+   "title": "A step that changes duty keeps the old compressor frequency: the split is cut by the last cycle's mode",
+   "severity": "medium",
+   "claim": "With frequency control and a mode select under Control, the frequency entity holds a value other than the plan's in 365 of 1410 booked minutes over 12 plan and phase cells, because _commanded_split zeroes the channel the mode read at the last cycle does not serve, although that mode is the arbiter's own write.",
+   "mechanism": "pump_arbiter.own marks a mode the arbiter wrote as mode_owned, which pump_signals documents as blocking nothing and space_blocked/dhw_blocked honour. _commanded_split reads signals.mode directly, from the reading taken before the step's mode was written. A hot-water step after a heating step asks 0 kW, the map answers None and nothing is written; a both step asks its space share alone.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s2/freq_split.py",
+    "harness_path": "dev/audit/rounds/round13/D16/s2/freq_split.py",
+    "value": 365,
+    "unit": "min",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "4-core Linux cloud container, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "own harnesses in parallel; the number is a count on a frozen clock, not a timing",
+    "tolerance": "exact",
+    "load1": 0.9,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "heatpump_optimizer.coordinator:HeatPumpOptimizerCoordinator._commanded_split",
+   "perturbation": {
+    "change": "freq_split.py --fix: in _commanded_split an owned mode (mode_owned) zeroes no channel",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "Minutes the frequency entity holds another value than the learned map's answer for the kW the plan books for the covering step.",
+   "phenomenon_property": "A command cut for a step never depends on an operating mode the optimizer itself wrote for another step.",
+   "seam_rule": "grep -nE '_commanded_split\\(|signals\\.mode\\.(space_heat|dhw)\\b' custom_components/heatpump_optimizer/*.py",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s2/freq_split.py",
+    "value": 0,
+    "note": "null_wrong_minutes: the same plans on a select offering no single-duty mode, and with no mode select"
+   },
+   "leave_one_out": {
+    "cells": 12,
+    "min": 0.0,
+    "max": 0.556,
+    "drop_most_favourable": 0.231
+   },
+   "reproduction_steps": [
+    "Run the command; CELL lines name the plan and the cycle phase",
+    "Run it with --fix"
+   ],
+   "proposed_fix_scope": "_commanded_split keeps both channels where mode_owned holds; its learner readers (commanded_power, the accuracy pairing) share the figure and need the same rule judged for them.",
+   "files": [
+    "custom_components/heatpump_optimizer/coordinator.py",
+    "custom_components/heatpump_optimizer/pump_signals.py"
+   ],
+   "stop_rule_class": "bug",
+   "class_guess": "N-stale-step-actuation"
+  },
+  {
+   "id": "D16-s2-02",
+   "scope": "D16-s2",
+   "step": "D16.M3",
+   "title": "A supply write lost at a step boundary is booked as made and not sent again until the next cycle",
+   "severity": "medium",
+   "claim": "One supply-switch write that raises, or meets an unavailable switch, at a step boundary leaves the pump against the plan for 13 to 15 minutes at the default 30-minute interval and 43 to 45 at 60; a valve or frequency write skipped at an unavailable entity stays wrong for 13 minutes after it is back.",
+   "mechanism": "_supply_half records held.supply before wiring.write, and switch_supply swallows a raise and never reads the switch back, so later ticks see the same command and skip it. Home Assistant drops a call to an unavailable entity without an error. _command_valve_target and _command_frequency return False (nothing owed) for an entity that is not delivered to, so step_pending does not retry them, while a write that raises there is retried after one minute.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s2/lost_write.py",
+    "harness_path": "dev/audit/rounds/round13/D16/s2/lost_write.py",
+    "value": 548,
+    "unit": "min",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "4-core Linux cloud container, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "own harnesses in parallel; the number is a count on a frozen clock, not a timing",
+    "tolerance": "exact",
+    "load1": 0.9,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "heatpump_optimizer.pump_arbiter:switch_supply",
+   "perturbation": {
+    "change": "lost_write.py --fix: a supply write the switch does not show stays held for the tick, and a skipped valve or frequency write is owed to it",
+    "expected_direction": "down",
+    "observed_value": 94
+   },
+   "metric_definition": "Minutes a reachable entity holds another value than the plan books for the covering step, after one missed boundary write.",
+   "phenomenon_property": "A step write that did not reach its entity is owed, and the next tick on which the entity is reachable sends it.",
+   "seam_rule": "python3 -I tools/audit/enumerate.py d16-writes | grep '^write'",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s2/lost_write.py",
+    "value": 0,
+    "note": "null_owed_minutes: no miss, and the same misses on the arbiter's own slots (mode, space set-point), which the tick re-reads"
+   },
+   "leave_one_out": {
+    "cells": 40,
+    "min": 0,
+    "max": 45,
+    "drop_most_favourable": 12.9
+   },
+   "reproduction_steps": [
+    "Run the command; CELL lines name interval, direction, entity and arm",
+    "Run it with --fix: 80 of the 94 minutes left are the 10-minute minimum run or pause counted from the switch's return"
+   ],
+   "proposed_fix_scope": "The supply record is made from the switch's reading after the write; the tail's writers answer owed for an entity that is away.",
+   "files": [
+    "custom_components/heatpump_optimizer/pump_arbiter.py",
+    "custom_components/heatpump_optimizer/coordinator.py"
+   ],
+   "stop_rule_class": "bug",
+   "class_guess": "N-record-before-send"
+  },
+  {
+   "id": "D16-s2-03",
+   "scope": "D16-s2",
+   "step": "D16.M3",
+   "title": "The operation read counts no write made outside an arbiter pass, so supply cells can never be examined",
+   "severity": "low",
+   "claim": "Of 754 service calls production makes in one run of states.py, all with a plan in force, product_reads.py records 524 outside every pass and prints them as never witnessable for want of a plan; three of the five write sites called, the supply switch among them, have no call it can count.",
+   "mechanism": "launch() opens a pass only around pump_arbiter.apply. The supply switch, the frequency, the valve and the circulation pumps are written by the cycle's _write_supply, supply_tick and the step tail, which run outside it.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s2/reader.py",
+    "harness_path": "dev/audit/rounds/round13/D16/s2/reader.py",
+    "value": 524,
+    "unit": "count",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "4-core Linux cloud container, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "own harnesses in parallel; the number is a count on a frozen clock, not a timing",
+    "tolerance": "exact",
+    "load1": 1.86,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/product_reads.py:launch",
+   "perturbation": {
+    "change": "reader.py --fix: a copy of the reader that also holds a pass open through pump_arbiter.supply_tick",
+    "expected_direction": "down",
+    "observed_value": 244
+   },
+   "metric_definition": "Service calls from printed write sites, made with a plan in force, that the read records with no pass.",
+   "phenomenon_property": "Every write site the enumerator prints can witness its cell when a check drives it under that cell's state.",
+   "seam_rule": "python3 -I tools/audit/product_reads.py operation --ledger dev/audit/rounds/round13/D16/s2/operation.tsv --repo . --jobs 4 | grep '^outside every pass'",
+   "reproduction_steps": [
+    "Run the command",
+    "Run it with --fix"
+   ],
+   "proposed_fix_scope": "The recorder opens a pass around each production entry that writes (the cycle's supply write, supply_tick, the step tail).",
+   "files": [
+    "tools/audit/product_reads.py"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "new"
+  }
+ ],
+ "non_findings": [
+  {
+   "claim": "Every ordered pair of the six booked states, 3 set-point units x 2 mode transports x 3 cycle phases: supply, mode, hot-water and space set-points, valve and space circulation pump hold the plan's row from the first minute of the step",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s2/timing.py",
+   "value": "0 wrong in 9720 plan minutes on those six surfaces (all 948 wrong entity-minutes are the frequency's, D16-s2-01)"
+  },
+  {
+   "claim": "P1 (arbiter step selection one step late) turns the timing harness red",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s2/timing.py flow --p1",
+   "value": "wrong_minutes 316 -> 4319"
+  },
+  {
+   "claim": "P1 turns the state checks red",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s2/states.py --p1 --no-upgrade",
+   "value": "36 of 36 checks failed on the 36-check version; 0 failed unperturbed (now 48 checks)"
+  },
+  {
+   "claim": "At the default minimum mode legs a both step's heating leg between two hot-water runs is served whole as hot water: duty_legs R2, a rule the planner's stop availability reads too, not a late write",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s2/timing.py indoor --default-legs",
+   "value": "wrong_select_mode=77, 0 with both minimums at 0"
+  },
+  {
+   "claim": "A re-solve inside the step (5 changes x 6 instants) and a cycle held 90 s across the end of step k (4 pairs): the supply follows the plan in force or is inside a 10-minute minimum",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s2/resolve.py",
+   "value": "late_minutes=0 short_runs=0 in 34 cells; --no-minimum short_runs=8"
+  },
+  {
+   "claim": "Reload on this release's store and on v11.3.5's, an unavailable space entity, a space boost and a disinfection hold inside the step, observe and off, the plan's end",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s2/states.py",
+   "value": "48 checks, 0 failed"
+  },
+  {
+   "claim": "The ECL110 displace topic and the offset number carry the covering step's displace",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s2/displace.py",
+   "value": "wrong_topic=0 wrong_number=0 of 1620 min; --p1 1575 each"
+  },
+  {
+   "claim": "Water set-point effect on a simulated pump with an integrating loop and start hysteresis, flow and return targets, a 0.8 K sensor error included: starts equal the plan's runs; the draw is within 7.4 % of the plan at partial and full",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s2/effect.py",
+   "value": "extra_starts=0; gap 0.0 to 0.074 (partial_8h, two_runs, full_4h); --open-loop mean gap 0.131 -> 1.161"
+  },
+  {
+   "claim": "At the modulation floor the pump draws 26 to 30 % over the booked energy past a run's first 30 minutes: the loop aims 10 % over the floor and winds down at most 0.3 K under the water so that it does not stop the compressor (FEEDBACK_DEADBAND_SHARE, FEEDBACK_DOWN_K); a stated trade on a synthetic plant, not a defect",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s2/effect.py",
+   "value": "floor_8h gap 0.262 to 0.281, step_up_down 0.283 to 0.296"
+  },
+  {
+   "claim": "Hot-water-only steps: a tank under its start temperature is charged in every booked step, and no house heat is drawn on steps that book none",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s2/effect.py",
+   "value": "dhw_unstarted_cold=0 house_kwh_on_steps_booked_none=0.000"
+  },
+  {
+   "claim": "A booked charge on a tank above its start temperature never starts on the simulated pump; the arbiter serves it as idle (_effective) and the solve takes the start temperature, so only a hand-built plan books it",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s2/effect.py",
+   "value": "dhw_unstarted_above_start=16 of 16 steps"
+  }
+ ],
+ "harnesses": [
+  "dev/audit/rounds/round13/D16/s2/rig.py",
+  "dev/audit/rounds/round13/D16/s2/timing.py",
+  "dev/audit/rounds/round13/D16/s2/freq_split.py",
+  "dev/audit/rounds/round13/D16/s2/lost_write.py",
+  "dev/audit/rounds/round13/D16/s2/resolve.py",
+  "dev/audit/rounds/round13/D16/s2/states.py",
+  "dev/audit/rounds/round13/D16/s2/displace.py",
+  "dev/audit/rounds/round13/D16/s2/effect.py",
+  "dev/audit/rounds/round13/D16/s2/reader.py"
+ ],
+ "leads": [
+  {
+   "owner_seat": "unknown",
+   "file": "custom_components/heatpump_optimizer/coordinator.py",
+   "symbol": "HeatPumpOptimizerCoordinator._commanded_power",
+   "what": "The learners' commanded figure comes from the same _commanded_split: after a duty change under Control the interval's commanded kW may drop the channel the pump served. Not measured here."
+  }
+ ]
+}

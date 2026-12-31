@@ -3,7 +3,7 @@
 Metric: entity-minutes, sampled after each minute's tick, in which an entity does not hold what the plan's arrays
         book for the step covering that minute (rig.wanted).
 Command: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s2/timing.py [--p1] [--default-legs] [flow|return|indoor ...]
-Expected: wrong_minutes=0 exact; --p1 (the arbiter's step selection one step late) moves it up.
+Expected: every surface 0 but the frequency entity (316 per unit, D16-s2-01), exact; --p1 (the arbiter's step selection one step late) moves it up.
         The minimum mode legs are 0 here: at their defaults a both step's heating leg between two hot-water runs is
         served whole as hot water by rule (duty_legs R2, which the plan prices); --default-legs shows those minutes.
 Hooks: heatpump_optimizer.pump_arbiter:supply_tick, :apply, coordinator:_async_step_tail (driven).
