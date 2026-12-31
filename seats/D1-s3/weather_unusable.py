@@ -66,7 +66,34 @@ async def held(fix):
             cur[0]=C[name]; await co._fetch_weather_forecast(); bad=np.asarray(co._forecast_arrays()[1],float)
             print(f"RESULT held_then[{name}] fix={int(fix)}: worst_outdoor_error={np.abs(bad-good).max():.2f} K mean={np.abs(bad-good).mean():.2f} K stale={co.weather_stale_hours()} warn={len(recs)}")
     finally: cm.forecast_reply_problem=orig
+async def plan():
+    """Two REAL cycles from one start: a good forecast, then one reply; the plan the second cycle solved."""
+    import numpy as np
+    for name in ("healthy","temp none"):
+        for fix in ((0,) if name=="healthy" else (0,1)):
+            orig=cm.forecast_reply_problem
+            if fix: cm.forecast_reply_problem=lambda r,n,e: orig(r,n,e) or (None if any(isinstance(x.get("temperature"),(int,float)) for x in r) else "no temperature")
+            try:
+                hass=FakeHass(); cur=[rows()]
+                async def call(dm,s,data=None,**k): return {"weather.home":{"forecast":copy.deepcopy(cur[0])}} if s=="get_forecasts" else {}
+                hass.services.async_call=call
+                co=cm.HeatPumpOptimizerCoordinator(hass,FakeEntry(data={const.CONF_INDOOR_TEMP_ENTITY:"sensor.indoor",const.CONF_OUTDOOR_TEMP_ENTITY:"sensor.outdoor",const.CONF_WEATHER_ENTITY:"weather.home"}))
+                co._prices=[{"total":0.5+0.5*((h%12)/12),"starts_at":(T0+timedelta(hours=h)).isoformat(),"level":"NORMAL"} for h in range(42)]
+                async def ok(): pass
+                co._fetch_tibber_prices=ok
+                for c in (0,1):
+                    now=T0+timedelta(minutes=30*c); dt_util.freeze(now)
+                    if c: cur[0]=C[name]
+                    hass.states.set("sensor.indoor",FakeState("21",last_updated=now)); hass.states.set("sensor.outdoor",FakeState("-10",last_updated=now))
+                    hass.states.set("weather.home",FakeState("cloudy",attributes={"temperature":-10.0,"temperature_unit":"°C","wind_speed_unit":"m/s"},last_updated=now))
+                    co.data=await co._async_update_data()
+                r=co._optimization_result
+                print(f"RESULT plan[{name}] fix={fix}: predicted_cost={r.predicted_cost:.2f} baseline_cost={r.baseline_cost:.2f} SEK stale_h={co.data.get('weather_forecast_stale_hours')}")
+            finally: cm.forecast_reply_problem=orig
 async def main():
+    if "--plan" in sys.argv: return await plan()
     for k,v in C.items(): await one(k,v)
     await held(False); await held(True)
 asyncio.run(main()); print(f"RESULT load1={os.getloadavg()[0]:.2f}")
+import time as _t, resource as _r
+print(f"RESULT thread_factor={_t.process_time()/max(_t.thread_time(),1e-9):.3f}"); print(f"RESULT swapins={_r.getrusage(_r.RUSAGE_SELF).ru_nswap}")

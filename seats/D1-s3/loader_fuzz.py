@@ -87,3 +87,5 @@ for name,fn in targets:
             t=type(x).__name__; e[t]+=1; ex.setdefault(t,(repr(v)[:110],str(x)[:80])); esc_t+=1
     if e: print("ESC",name,dict(e),ex)
 print(f"RESULT targets={len(targets)}"); print(f"RESULT calls={tot}"); print(f"RESULT escapes={esc_t}"); print(f"RESULT escapes_only_on_an_int_beyond_float={sum(bigs.values())} {dict(bigs)}"); print(f"RESULT load1={os.getloadavg()[0]:.2f}")
+import time as _t, resource as _r
+print(f"RESULT thread_factor={_t.process_time()/max(_t.thread_time(),1e-9):.3f}"); print(f"RESULT swapins={_r.getrusage(_r.RUSAGE_SELF).ru_nswap}")

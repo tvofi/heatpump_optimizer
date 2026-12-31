@@ -421,7 +421,7 @@ def _():
     return len(pl._dhw_window_floors(p,w,np.arange(48)*0.5%24,None,0.5,48,None))
 @case("store import on the declared floor")
 def _():
-    code="import sys;sys.path[:0]=['tests','custom_components','tests/hastub'];import homeassistant.exceptions as e\nif hasattr(e,'UnsupportedStorageVersionError'): del e.UnsupportedStorageVersionError\nfrom heatpump_optimizer import store;print(store._DOWNGRADE)"
+    code="import sys;sys.path[:0]=['tests','custom_components','tests/hastub'];import homeassistant.helpers.storage, homeassistant.exceptions as e\ndel e.UnsupportedStorageVersionError\nfrom heatpump_optimizer import store;print(store._DOWNGRADE)"
     return subprocess.run([sys.executable,"-c",code],capture_output=True,text=True,timeout=60).stdout.strip()
 @case("draw map, driving book, room history column")
 def _():
@@ -440,4 +440,6 @@ async def main():
         w=[m for l,m in cap.r if l>=30]; 
         print(f"{st:9}{name} | warns={len(w)} {w[:2]} | {str(r)[:210]}")
     print(f"RESULT sites_faulted={0 if HEALTHY else tot}"); print(f"RESULT escaped={esc}"); print(f"RESULT load1={os.getloadavg()[0]:.2f}")
+    import time as _t, resource as _r
+    print(f"RESULT thread_factor={_t.process_time()/max(_t.thread_time(),1e-9):.3f}"); print(f"RESULT swapins={_r.getrusage(_r.RUSAGE_SELF).ru_nswap}")
 asyncio.run(main())

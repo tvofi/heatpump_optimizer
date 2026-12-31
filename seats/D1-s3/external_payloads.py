@@ -181,4 +181,6 @@ async def main():
         print(f"{flag} {k:28.28} rows={r['rows']} uf={r['uf']} warn={msgs} esc={r['esc'][:1]} nf={r['nf'][:4]} {r['t']:.1f}s",flush=True)
     for k,v in tot.items(): print(f"RESULT {a.source}_{k}={v} of {len(C)} payloads")
     print(f"RESULT load1={os.getloadavg()[0]:.2f}")
+    import time as _t, resource as _r
+    print(f"RESULT thread_factor={_t.process_time()/max(_t.thread_time(),1e-9):.3f}"); print(f"RESULT swapins={_r.getrusage(_r.RUSAGE_SELF).ru_nswap}")
 asyncio.run(main())

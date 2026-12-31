@@ -5,7 +5,9 @@ Metric: records at levelno>=WARNING from the integration's loggers, per call sit
 consecutive `_async_update_data` cycles 30 min apart while one fault holds from cycle 1
 (first cycle and any one-off transition included). A latched site logs 1; an unlatched one N.
 Run (export root): PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s3/cycle_faults.py [--arm A] [--cycles 6]
-Perturbation: --healthy (services answer): the counts go to 0.
+Perturbation: --latch (the unlatched warnings go through log_latch.log_held, in memory): each goes to 1.
+Null: --healthy (services answer): 0.
+Expected, 6 cycles: circulation.command 6 per pump; grid_fee.from_config 7 with grid_fee_rules unparsable; exact.
 Baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894; machine: linux cloud container, 4 cpu.
 """
 import os
@@ -20,8 +22,16 @@ from homeassistant.exceptions import HomeAssistantError
 from heatpump_optimizer import const, coordinator as cm
 
 ap=argparse.ArgumentParser(); ap.add_argument("--arm",default="services"); ap.add_argument("--cycles",type=int,default=6)
-ap.add_argument("--healthy",action="store_true"); ap.add_argument("--extra",default="{}"); ap.add_argument("--v",action="store_true")
+ap.add_argument("--healthy",action="store_true"); ap.add_argument("--latch",action="store_true"); ap.add_argument("--extra",default="{}"); ap.add_argument("--v",action="store_true")
 a=ap.parse_args()
+if a.latch:  # perturbation: the same two warnings through log_latch.log_held, in memory
+    from heatpump_optimizer import circulation, grid_fee, log_latch
+    class Own: pass
+    class Lat:
+        def __init__(s,real,own): s.r,s.o=real,own
+        def __getattr__(s,n): return getattr(s.r,n)
+        def warning(s,m,*x,**k): log_latch.log_held(s.o,m+str(x[:1]),True,m,*x)
+    circulation._LOGGER=Lat(circulation._LOGGER,Own()); grid_fee._LOGGER=Lat(grid_fee._LOGGER,Own())
 class Cap(logging.Handler):
     def __init__(s): super().__init__(); s.r=[]; s.c=0
     def emit(s,r): s.r.append((s.c,r.levelno,f"{r.module}.{r.funcName}:{r.lineno}",r.getMessage()[:150], str(r.exc_info[1])[:120] if r.exc_info else ""))
@@ -58,3 +68,5 @@ if a.v:
     for c,l,s,m,e in cap.r:
         if l<30: print(" ",c,l,s,m,e)
 print(f"RESULT load1={os.getloadavg()[0]:.2f}")
+import time as _t, resource as _r
+print(f"RESULT thread_factor={_t.process_time()/max(_t.thread_time(),1e-9):.3f}"); print(f"RESULT swapins={_r.getrusage(_r.RUSAGE_SELF).ru_nswap}")
