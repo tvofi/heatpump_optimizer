@@ -54599,11 +54599,13 @@ with _tempfile.TemporaryDirectory() as _uv_td:
         Path(_uv_td) / "lock", Path(_uv_td) / "budget", "2026.12.5", str(_uv), Path(_uv_td) / "out",
         opener=_htb_opener({
             f"https://pypi.org/pypi/{n}/{v}/json": (200, _pypi_body(900, wheel=n == "mypy"))
-            for n, v in (("aiohttp", "3.14.5"), ("homeassistant", "2026.12.4"), ("mypy", "2.4.1"))}))
+            for n, v in (("aiohttp", "3.14.5"), ("homeassistant", "2026.12.4"), ("mypy", "2.4.1"))}
+            | {"https://pypi.org/pypi/homeassistant-stubs/2026.9.3/json":
+               (200, _pypi_body(900, wheel=False, digest=_HTB_H64B))}))
     _uv_args = Path(f"{_uv}.args").read_text(encoding="utf-8").splitlines()
 _uv_opts = [_uv_args[i:i + 2] for i, a in enumerate(_uv_args)
             if a in ("--only-binary", "--no-binary", "--build-constraints", "--require-build-hashes")]
-R.check("ha_typing_bump compile lets uv build main's source-only pins alone, with the hashed build tools",
+R.check("ha_typing_bump compile lets uv build main's source-only pins alone, at main's hashes, with the hashed build tools",
         _uv_new == _HTB_NEW_PURE and [o[0] for o in _uv_opts] == ["--only-binary", "--build-constraints",
                                                                 "--require-build-hashes", "--no-binary"]
         and _uv_opts[0][1] == ":all:" and _uv_opts[1][1].endswith("tests/requirements-build.txt")

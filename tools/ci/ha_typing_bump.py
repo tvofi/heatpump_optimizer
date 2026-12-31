@@ -293,8 +293,9 @@ def compile_lock(
 ) -> str:
     """Regenerate tests/requirements-typing.txt for homeassistant==target on Linux x86_64.
 
-    uv may build main's own source-only pins, with the hashed build tools; a new
-    release that has no wheel is refused, since reading it would run its code."""
+    uv may build main's own source-only pins, with the hashed build tools and only
+    while PyPI lists main's hashes; a new release that has no wheel is refused,
+    since reading it would run its code."""
     old_lock = read_exact(lock_path)
     if base_sha_out is not None:
         base_sha_out.write_text(sha256_text(old_lock) + "\n", encoding="utf-8")
@@ -304,9 +305,10 @@ def compile_lock(
     py_ver = python_version or platform.python_version()
 
     build_opts = ["--only-binary", ":all:", "--build-constraints", str(ROOT / BUILD_REL), "--require-build-hashes"]
-    for key, spec, _ in stanzas:
+    for key, spec, stanza in stanzas:
         meta = fetch_pypi_release(key, spec.partition("==")[2], opener=opener)
-        if key != "homeassistant" and meta["http_status"] == 200 and not meta["has_wheel"]:
+        mains = meta["sha256"] == set(_HASH.findall(stanza))
+        if key != "homeassistant" and mains and not meta["has_wheel"]:
             build_opts += ["--no-binary", key]
 
     input_lines = []
