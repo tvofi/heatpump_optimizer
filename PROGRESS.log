@@ -9,3 +9,5 @@
 1798705887 HB waits for done-mut
 1798706159 HB waits for done-mut
 1798706430 HB waits for done-mut
+1798706705 HB alive
+1798706705 CKPT repair committed, checks green, mutant drivers running snapshot 3a48c0ae595a
