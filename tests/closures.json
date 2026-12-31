@@ -7214,6 +7214,7 @@
    "custom_components/heatpump_optimizer/wood_fuel.py",
    "custom_components/heatpump_optimizer/work.py",
    "custom_components/heatpump_optimizer/worker_pipe.py",
+   "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
    "custom_components/heatpump_optimizer/zone_answers.py",
    "custom_components/heatpump_optimizer/zone_flow.py",
    "custom_components/heatpump_optimizer/zone_groups.py",
@@ -7265,6 +7266,9 @@
    "tests/profiles.py",
    "tests/solve_state.py",
    "tests/zone_rows.py",
+   "tools/audit/archscore/metrics/__init__.py",
+   "tools/audit/archscore/metrics/card.py",
+   "tools/audit/archscore/metrics/common.py",
    "tools/audit/enumerate.py",
    "tools/devices/gen_device_fixtures.py"
   ],
