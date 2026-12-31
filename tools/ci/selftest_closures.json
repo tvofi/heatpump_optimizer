@@ -5450,6 +5450,19 @@
    "objects": false,
    "git": []
   },
+  "ci-blocks": {
+   "run_sha": "b5d93598ec79e21ff3d85f0198497bfc3e5623219a85399516b3cfe7d7d4e186",
+   "files": [
+    "tools/ci/blocks.py"
+   ],
+   "probes": [
+    "."
+   ],
+   "dirs": [],
+   "index": false,
+   "objects": false,
+   "git": []
+  },
   "ci-predictor": {
    "run_sha": "e06a8fb9b8d49bc863a2e947c030db8b387e81a3f5d114bcb83c22f22534e174",
    "files": [

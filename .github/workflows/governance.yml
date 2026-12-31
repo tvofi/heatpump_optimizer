@@ -1676,6 +1676,14 @@ jobs:
           python3 -I tools/ci/shards.py --self-test | tee "$RUNNER_TEMP/shards-self-test.txt"
           grep -Eq '^shards self-test: [1-9][0-9]* checks, 0 failed$' "$RUNNER_TEMP/shards-self-test.txt"
 
+      - name: Show the block-lane splitter (tools/ci/blocks.py) refusing its own fixtures
+        id: ci-blocks
+        if: ${{ !cancelled() && steps.scope.outputs.ci-blocks == 'true' }}
+        run: |
+          set -o pipefail
+          python3 -I tools/ci/blocks.py selftest | tee "$RUNNER_TEMP/blocks-self-test.txt"
+          grep -Eq '^ALL blocks pins PASSED$' "$RUNNER_TEMP/blocks-self-test.txt"
+
       - name: Show the gate predicate (tools/ci/gate.py) refusing its own fixtures
         id: gate-predicate
         if: ${{ !cancelled() && steps.scope.outputs.gate-predicate == 'true' }}
