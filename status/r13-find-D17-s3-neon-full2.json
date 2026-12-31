@@ -1,0 +1,7 @@
+{
+  "job_id": "r13-find-D17-s3-neon-full2",
+  "state": "claimed",
+  "worker": "cloud-3",
+  "updated_at": "2026-12-31T21:43:35Z",
+  "note": "claimed by cloud-3 (slot 3/3)"
+}
