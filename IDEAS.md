@@ -18,6 +18,19 @@ The common thread: the product explains its plan in money and in its own terms. 
 | 8 | Show where a saving comes from | M |
 | 9 | A weekly message in plain words | M |
 | 10 | One settings page for everyday life | L |
+| 11 | 'Is this for my house?' before installing | M |
+| 12 | A recipe for your make of heat pump | M |
+| 13 | Ready when setup ends: a first page and three next steps | M |
+| 14 | Hot water by a certain time, once | M |
+| 15 | Undo for settings | M |
+
+## If only three could be built
+
+1. **Turning the thermostat up makes the house warmer.** The best known control in the house has no visible effect today.
+2. **Say how warm the house will be, in degrees.** Small, and it answers the first question of everyone.
+3. **Watch first, then hand over.** It takes the fear out of the first day, and its summary is the best argument for staying.
+
+Number 4, prices, is next: it decides who can start at all. If reaching more people matters more than keeping them, put it in place of number 2.
 
 ## 1. Turning the thermostat up makes the house warmer
 
@@ -158,3 +171,89 @@ The common thread: the product explains its plan in money and in its own terms. 
 - **Main risk:** People and guides that know the present order. Keep the search and name the old places for a few releases.
 - **What would show it worked:** Five common tasks (warmer mornings, later hot water, ...) done by newcomers without help, in under a minute each.
 - **Needs AI:** No. 
+
+## 11. 'Is this for my house?' before installing
+
+- **Today:** To find out whether it fits, a person reads a README of about 1,200 lines or a table with 19 features and 9 kinds of equipment. What it might save is not said anywhere before installation.
+- **Instead:** A page with six questions: country and kind of electricity price, kind of house and size, floor heating or radiators, hot water tank, how your pump can be controlled from Home Assistant. The answer: 'Fits. You could control it with the on/off switch. Houses like yours gain most from hot water timing, roughly 300 to 900 kr a year. You still need: an indoor thermometer.' Or honestly: 'Little to gain with a fixed price and no tank.'
+- **Who gains, how often:** Everybody who hears of it, once.
+- **Worth:** Time for those it does not suit; confidence for those it does.
+- **What shows the need:** README.md and the table in docs/setup.md. The product page shows pictures and features and has no calculator.
+- **Which installations:** All kinds, including the honest 'no' for those it cannot help.
+- **Size:** M
+- **Touches:** The product page only. The ranges come from running the existing test houses once per release, not from the reader's data; nothing leaves the browser.
+- **Main risk:** Promising too much. Show ranges from simulation and say so.
+- **What would show it worked:** People's own first full month falls within the range they were given, for those who report it. Fewer questions of the kind 'does it work with ...'.
+- **Needs AI:** No. A table made from simulated houses.
+
+## 12. A recipe for your make of heat pump
+
+- **Today:** There is no list of pumps known to work. Each owner works out alone which of the pump's 50 entities belongs in which field, what to switch off on the pump itself, and what is left out.
+- **Instead:** Pages by make and by the way it is connected: 'These six entities go here. On the pump, turn off its own price or night programme. This works, this does not. Tried by 3 people, last in December.' The setup recognises the device and offers its recipe.
+- **Who gains, how often:** Every new user once, and everyone who changes pump or connection.
+- **Worth:** Hours of trying, and wrong entries that give bad plans for weeks.
+- **What shows the need:** #4243 is an outside user's complete mapping of one pump with a request to have it documented. #3616: one wrongly chosen water sensor led to plans with no heating. #3289: how the pump's lowest power was handled depended on which fields were filled in. Only two makes are mentioned in the heat curve guide.
+- **Which installations:** All makes; one that is missing gets the general recipe as today. Also for other heat sources with their own control.
+- **Size:** M
+- **Touches:** A folder of small pages with one fixed form, a form for sending in a new one, and a link from the setup's device page.
+- **Main risk:** Recipes grow old. Each shows when and by how many it was last tried.
+- **What would show it worked:** Questions about which entity goes where become rare; ten makes covered within half a year.
+- **Needs AI:** No. The present optional assistant can read the same pages, but nothing depends on it.
+
+## 13. Ready when setup ends: a first page and three next steps
+
+- **Today:** After the last setup screen nothing happens that you can see. You must edit a dashboard, sometimes reload the browser fully, find the card in a list and add it. Up to 30 minutes later there is a plan. A checklist exists, at the bottom of the fifth tab.
+- **Instead:** The last screen says what comes next and when: 'First plan in about 2 minutes.' Then it offers a ready dashboard page with the card. A welcome box on the card holds three steps: check that these readings are right, choose who gets messages, see your first plan. It goes away when done.
+- **Who gains, how often:** Every new user, in the first hour.
+- **Worth:** Time, and the feeling that it works. The first hour is when most things are given up.
+- **What shows the need:** docs/dashboard-card.md, Installation; README 'Your first week'. shots/health-tab-phone-dark.png shows how far down the checklist lies on a phone.
+- **Which installations:** All. The three steps depend on what was chosen in the setup.
+- **Size:** M
+- **Touches:** The end of the setup, the moment of the first plan, and a box in the card.
+- **Main risk:** Never change a dashboard the user made without asking. Offer a new page and take no for an answer.
+- **What would show it worked:** From the last setup screen to a visible plan in under five minutes and three clicks on a clean Home Assistant.
+- **Needs AI:** No. 
+
+## 14. Hot water by a certain time, once
+
+- **Today:** Hot water follows fixed weekly times. For a bath tonight or guests on Saturday you change the weekly plan and must remember to change it back, or press a two-hour boost that starts now, whatever the price.
+- **Instead:** A button 'Extra hot water': how much (a bath, two more showers, as much as possible) and by when. The plan picks the cheapest hours before that time, says what it costs, and forgets it afterwards. If it cannot be done in time it says so at once.
+- **Who gains, how often:** Families and people with guests, perhaps weekly.
+- **Worth:** Comfort, a few kronor each time, and no forgotten settings.
+- **What shows the need:** #4242: an outside user asked for hot water 'by' a time; the answer was to write a very short weekly window. Boost starts at once and runs two hours unless extended.
+- **Which installations:** All with a hot water tank or a combined tank the pump can heat; hidden for the others.
+- **Size:** M
+- **Touches:** The hot water plan already handles times of need; this adds one that lasts for one day, and a button on the card.
+- **Main risk:** Asking for more than the tank holds. The answer then is the highest it can reach.
+- **What would show it worked:** In simulated days the water is ready at the given time and it costs no more than a boost started by hand.
+- **Needs AI:** No. 
+
+## 15. Undo for settings
+
+- **Today:** A settings change takes effect at once and leaves no trace. If the house is colder next week, nobody knows what was changed on Tuesday. All settings can be shown as text, but not put back.
+- **Instead:** A list 'Recent changes': date, setting, from, to, and a button to put it back. Before saving, a line tells what will differ: 'about 0.5 degree cooler at night, 30 kr a month less'. A marker on the history chart shows when a change was made.
+- **Who gains, how often:** Everyone who tries things, mostly in the first weeks; and anyone who helps somebody else.
+- **Worth:** Courage to try, and quick recovery. Hours of guessing saved.
+- **What shows the need:** The learned values can already be restored from weekly copies; the settings cannot. The 'All settings as text' page has no field to paste into.
+- **Which installations:** All.
+- **Size:** M
+- **Touches:** A small stored list of changes, one options page, and the check that is already made when saving.
+- **Main risk:** Putting back an old value that no longer fits the others. It must pass the same checks as any change.
+- **What would show it worked:** Any change of the last 30 days can be put back in two clicks, and the plan is then the same as before.
+- **Needs AI:** No. 
+
+## Defects seen on the way
+
+Not proposals.
+
+- On a phone the close cross of the opened card falls onto a line of its own under the tabs. See shots/health-tab-phone-dark.png (width 390).
+- In the chart the words 'now' and the present temperature are printed on top of the lines at the left edge. See shots/plan-tab-wide.png.
+- With the demo data the same card states two totals for the plan: 41.6 kWh and 31.46 SEK in the tiles, 41.1 kWh and 30.64 SEK in 'Plan by reason'. Open the card with the repository's demo plan. It may come from the demo data and needs a check.
+- The Advisor's 'Fuse size' line gives a long route that repeats 'Savings, grid & solar, Grid tariffs & fuse protection' twice. Open the Advisor tab.
+- README says of the plan score that it grades 'envelope, machine and operation'; the overall number averages only machine and operation. Compare the README with the score's calculation.
+- Hot water is on by default in Quick setup and off by default in the full wizard, so the two routes give different houses to someone who changes nothing. Compare docs/setup.md with README step 6.
+
+## Sources outside the repository
+
+- Home Assistant, Nord Pool action: https://www.home-assistant.io/actions/nordpool.get_prices_for_date/ and https://www.home-assistant.io/integrations/nordpool (read through search results only)
+- Predbat documentation: https://springfall2008.github.io/batpred/what-does-predbat-do and https://springfall2008.github.io/batpred/customisation (read through search results only)
