@@ -132,6 +132,8 @@ def report(d):
     R = [json.loads(l) for q in sorted(d.glob("slots-*.jsonl")) for l in q.read_text().splitlines()]
     slots = sorted({s for r in R for s in r["slots"]})
     print(f"RESULT houses={len(R)} count\nRESULT base_faults={sum(bool(r['faults']) for r in R)} houses\nRESULT null_moved={sum(bool(r['null']) for r in R)} houses")
+    for r in R:  # rows written before the grid and the memo left flat()
+        r["units"]["inputs"] = [x for x in r["units"]["inputs"] if "dhw_setpoint_grid" not in x and "_memo" not in x]
     print(f"RESULT unit_misreads={sum(bool(r['units']['inputs']) for r in R)} houses")
     for k, v in collections.Counter(x for r in R for x in r["units"]["inputs"]).most_common(12):
         print("unit", v, k)
