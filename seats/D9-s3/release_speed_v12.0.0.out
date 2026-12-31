@@ -3,3 +3,5 @@
   install-away.json round 1 null [buffer_tank_volume+1e-10]: 369610 ms, evals 48378
   install-away.json round 2 new: 409942 ms, evals 48312
   install-away.json round 2 null [buffer_tank_volume-1e-10]: 411291 ms, evals 49432
+  install-away.json round 2 old: 428494 ms, evals 48312
+  install-away.json round 3 null [comfort_temp_day+1e-10]: 446189 ms, evals 48032
