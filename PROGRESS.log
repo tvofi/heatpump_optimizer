@@ -1,2 +1,3 @@
 1798749364 INIT r12-review-r12-owner-bug-cause-466c209d
 1798749367 HB INIT
+1798749492 DONE finished: verdict published (repeat of a job judged 26 Dec). QUEUE FAULT: claim.sh reads archived claims as free, so dispatch/q12-opus re-offers 858 finished jobs before 1011, 1012, 1013; this seat claimed no more
