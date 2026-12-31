@@ -1,2 +1,3 @@
 1798750512 INIT r12-fix-r12-owner-install-replay-r2
 1798750519 HB alive
+1798750603 CKPT stale job: repair already in main snapshot 63af911850f4
