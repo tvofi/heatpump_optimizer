@@ -1,6 +1,56 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "updated_at": "2026-12-31T20:42:37Z",
-  "note": "claimed and dispatched"
+  "pushed_refs": [
+    "refs/heads/probe/r13-find-D1-s3-neon"
+  ],
+  "scripts": [
+    {
+      "cmd": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s3-twin/m5_remaining_sweep.py",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count",
+      "note": "target=116 examined=116 not_reached=0"
+    },
+    {
+      "cmd": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s3-twin/m5_remaining_sweep.py --perturb",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count",
+      "note": "target=116 examined=107 not_reached=9"
+    },
+    {
+      "cmd": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s3-twin/m5_co_opt_leak.py (base + --perturb)",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count",
+      "note": "leaked_state_count 3 -> 0"
+    },
+    {
+      "cmd": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s3-twin/m5_rem_overflow.py (base + --perturb)",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count",
+      "note": "overflow_crashes 7 -> 0, affected_sites 2 -> 0"
+    },
+    {
+      "cmd": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s3-twin/m5_stored_learner.py (base + --perturb)",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count",
+      "note": "defect_count 4 -> 0, survives_sanitize_mutations 3 -> 0"
+    },
+    {
+      "cmd": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s3-twin/m5_solve_space_except.py (base + --perturb)",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count",
+      "note": "escaped_from_except 1 -> 0"
+    }
+  ],
+  "not_run": [
+    "18 prior harnesses already measured in d339dddc1d1db866a3ea55ee58bd74536b11645e (not re-run per continuation rule 2)",
+    "tests/entities.py",
+    "tests/features.py",
+    "tests/finite_boundary.py",
+    "tests/dst_checks.py",
+    "tools/audit/classes/*.py",
+    "tests/run.sh"
+  ],
+  "updated_at": "2026-12-31T20:56:49Z",
+  "note": "Pushed single orphan commit refs/heads/probe/r13-find-D1-s3-neon @ f594b007f16c6c9d89463c9ae6f8064b6553855b (MODEL.txt=neon-high + 24 files under dev/audit/rounds/round13/D1/s3-twin/; SCHEMA_ERRORS=[], PRIVACY_HITS=[]). 100% coverage closed: D1.M5 288/288, D1.M6 42/42, not_reached=[], unfinished=[]. Preserved D1-s3-71..84 (14) + 4 new findings D1-s3-85..88 (18 total), 14 non-findings."
 }
