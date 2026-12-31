@@ -8,5 +8,25 @@
   "was": "false",
   "verdict": "true",
   "why": "the banner heads the overlay section; the overlay walks step times only with a client"
+ },
+ "custom_components/heatpump_optimizer/config_flow.py#309dda8b4f": {
+  "was": "false",
+  "verdict": "true",
+  "why": "a gist, no exclusive word; the named three are asked"
+ },
+ "custom_components/heatpump_optimizer/config_flow.py#53679aef33": {
+  "was": "false",
+  "verdict": "true",
+  "why": "a gist of the checks, no exclusive word"
+ },
+ "custom_components/heatpump_optimizer/coordinator.py#312b3e4e25": {
+  "was": "false",
+  "verdict": "true",
+  "why": "examples in a parenthesis, no exclusive word"
+ },
+ "custom_components/heatpump_optimizer/coordinator.py#118ffd3157": {
+  "was": "false",
+  "verdict": "unverifiable",
+  "why": "history-relative: \"as it did\" names a behaviour the baseline does not hold"
  }
 }

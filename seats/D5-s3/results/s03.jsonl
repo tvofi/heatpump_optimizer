@@ -89,7 +89,7 @@
 {"unit": "custom_components/heatpump_optimizer/config_flow.py#314bd084fd", "state": "held", "msg": ""}
 {"unit": "custom_components/heatpump_optimizer/config_flow.py#ef99de66eb", "state": "held", "msg": ""}
 {"unit": "custom_components/heatpump_optimizer/config_flow.py#326895422d", "state": "failed", "msg": ""}
-{"unit": "custom_components/heatpump_optimizer/config_flow.py#53679aef33", "state": "failed", "msg": ""}
+{"unit": "custom_components/heatpump_optimizer/config_flow.py#53679aef33", "state": "held", "msg": ""}
 {"unit": "custom_components/heatpump_optimizer/config_flow.py#525a69d0f8", "state": "held", "msg": ""}
 {"unit": "custom_components/heatpump_optimizer/config_flow.py#ff2b84655d", "state": "failed", "msg": ""}
 {"unit": "custom_components/heatpump_optimizer/config_flow.py#7373afe42b", "state": "held", "msg": ""}
