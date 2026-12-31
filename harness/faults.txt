@@ -1,0 +1,21 @@
+0 features_surface whole rc 1 checks 0 FAIL 0 | lanes rc ['1', '1', '1', '1'] checks 0 FAIL 0 | FAIL names only whole 0 only lanes 0 | ok in the whole, absent in the lanes 0
+0 features_inputs whole rc 1 checks 0 FAIL 0 | lanes rc ['1', '1', '1', '1'] checks 0 FAIL 0 | FAIL names only whole 0 only lanes 0 | ok in the whole, absent in the lanes 0
+1 features_surface whole rc 0 checks 1460 FAIL 0 | lanes rc ['0', '0', '0', '0'] checks 1460 FAIL 0 | FAIL names only whole 0 only lanes 0 | ok in the whole, absent in the lanes 0
+1 features_inputs whole rc 0 checks 405 FAIL 0 | lanes rc ['0', '0', '0', '0'] checks 405 FAIL 0 | FAIL names only whole 0 only lanes 0 | ok in the whole, absent in the lanes 0
+2 features_surface whole rc 0 checks 1460 FAIL 0 | lanes rc ['0', '0', '0', '0'] checks 1460 FAIL 0 | FAIL names only whole 0 only lanes 0 | ok in the whole, absent in the lanes 0
+2 features_inputs whole rc 0 checks 405 FAIL 0 | lanes rc ['0', '0', '0', '0'] checks 405 FAIL 0 | FAIL names only whole 0 only lanes 0 | ok in the whole, absent in the lanes 0
+3 features_surface whole rc 0 checks 1460 FAIL 0 | lanes rc ['0', '0', '0', '0'] checks 1460 FAIL 0 | FAIL names only whole 0 only lanes 0 | ok in the whole, absent in the lanes 0
+3 features_inputs whole rc 0 checks 405 FAIL 0 | lanes rc ['0', '0', '0', '0'] checks 405 FAIL 0 | FAIL names only whole 0 only lanes 0 | ok in the whole, absent in the lanes 0
+4 features_surface whole rc 0 checks 1460 FAIL 0 | lanes rc ['0', '0', '0', '0'] checks 1460 FAIL 0 | FAIL names only whole 0 only lanes 0 | ok in the whole, absent in the lanes 0
+4 features_inputs whole rc 1 checks 290 FAIL 0 | lanes rc ['0', '0', '0', '1'] checks 337 FAIL 0 | FAIL names only whole 0 only lanes 0 | ok in the whole, absent in the lanes 0
+5 features_surface whole rc 0 checks 1460 FAIL 0 | lanes rc ['0', '0', '0', '0'] checks 1460 FAIL 0 | FAIL names only whole 0 only lanes 0 | ok in the whole, absent in the lanes 0
+5 features_inputs whole rc 0 checks 405 FAIL 0 | lanes rc ['0', '0', '0', '0'] checks 405 FAIL 0 | FAIL names only whole 0 only lanes 0 | ok in the whole, absent in the lanes 0
+6 features_surface whole rc 1 checks 1460 FAIL 1 | lanes rc ['0', '1', '0', '0'] checks 1460 FAIL 1 | FAIL names only whole 0 only lanes 0 | ok in the whole, absent in the lanes 0
+6 features_inputs whole rc 0 checks 405 FAIL 0 | lanes rc ['0', '0', '0', '0'] checks 405 FAIL 0 | FAIL names only whole 0 only lanes 0 | ok in the whole, absent in the lanes 0
+7 features_surface whole rc 0 checks 1460 FAIL 0 | lanes rc ['0', '0', '0', '0'] checks 1460 FAIL 0 | FAIL names only whole 0 only lanes 0 | ok in the whole, absent in the lanes 0
+7 features_inputs whole rc 0 checks 405 FAIL 0 | lanes rc ['0', '0', '0', '0'] checks 405 FAIL 0 | FAIL names only whole 0 only lanes 0 | ok in the whole, absent in the lanes 0
+8 features_surface whole rc 0 checks 1460 FAIL 0 | lanes rc ['0', '0', '0', '0'] checks 1460 FAIL 0 | FAIL names only whole 0 only lanes 0 | ok in the whole, absent in the lanes 0
+8 features_inputs whole rc 0 checks 405 FAIL 0 | lanes rc ['0', '0', '0', '0'] checks 405 FAIL 0 | FAIL names only whole 0 only lanes 0 | ok in the whole, absent in the lanes 0
+9 features_surface whole rc 1 checks 1460 FAIL 1 | lanes rc ['0', '1', '0', '0'] checks 1460 FAIL 1 | FAIL names only whole 0 only lanes 0 | ok in the whole, absent in the lanes 0
+9 features_inputs whole rc 1 checks 405 FAIL 2 | lanes rc ['0', '0', '0', '1'] checks 405 FAIL 2 | FAIL names only whole 0 only lanes 0 | ok in the whole, absent in the lanes 0
+(whole red, lanes red): {(True, True): 6, (False, False): 14}

@@ -1,0 +1,8 @@
+pull_request design per-head saving p20 5 p50 23 p80 40; heads saving >=30 %: 41 %; slower than now: 0 %
+pull_request harder per-head saving p20 2 p50 15 p80 38; heads saving >=30 %: 34 %; slower than now: 13 %
+   success 259 now 79.7 design 53.8 harder 54.3
+   failure 320 now 97.6 design 70.6 harder 73.7
+push design per-head saving p20 25 p50 40 p80 53; heads saving >=30 %: 74 %; slower than now: 0 %
+push harder per-head saving p20 20 p50 38 p80 53; heads saving >=30 %: 69 %; slower than now: 1 %
+   success 66 now 85.0 design 46.8 harder 49.7
+   failure 21 now 101.4 design 59.3 harder 63.5

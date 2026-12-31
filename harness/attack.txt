@@ -1,0 +1,21 @@
+SILENT null control: []
+SILENT a block that stops after 1 of 40 checks, rc 0, receipt written: []
+CAUGHT two sections with one title, both run: ['ran 2 times: a.py::0']
+SILENT two sections with one title, one of them left out: []
+SILENT a receipt of another commit's tree with the same block names: []
+CAUGHT no block listed and no shard started: ['shard receipts are not 1..N once each']
+CAUGHT no shard started: ['shard receipts are not 1..N once each', 'never ran: a.py::0']
+SILENT an empty shard, all blocks elsewhere: []
+PLAN   empty table {1: 6} every block once
+PLAN   zero seconds {1: 6} every block once
+RAISES NaN ValueError cannot convert float NaN to integer
+PLAN   negative {1: 6} every block once
+RAISES text TypeError '<' not supported between instances of 'float' and 'str'
+total before 4660 s, after 5260 s; best longest shard 1760 s
+  after 0 main runs with it: longest shard 2150 s, planned shard count 4
+  after 1 main runs with it: longest shard 2150 s, planned shard count 4
+  after 2 main runs with it: longest shard 2150 s, planned shard count 4
+  after 3 main runs with it: longest shard 1760 s, planned shard count 4
+  after 4 main runs with it: longest shard 1760 s, planned shard count 4
+  after 5 main runs with it: longest shard 1760 s, planned shard count 4
+a new ten-minute script: priced 240 s; longest shard 1990 best 1760

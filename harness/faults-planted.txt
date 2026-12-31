@@ -1,0 +1,11 @@
+687 candidates in ['battery.py', 'binary_sensor.py', 'const.py', 'coordinator.py', 'entity.py', 'inputs.py', 'sensor.py']
+0 coordinator.py 839 | if not pending or "when" not in pending or opening is None or opening_at is None or not pa -> if not pending or "when" not in pending or opening is None or opening_at is None or not pa
+1 coordinator.py 922 | if diag is None or sample.actual_temp is None: -> if diag is None or sample.actual_temp is not None:
+2 battery.py 43 | if usable_capacity_kwh <= 1e-9: -> if usable_capacity_kwh > 1e-9:
+3 sensor.py 1494 | return None if value is None else round(value - DHW_MIN_TEMP_SETPOINT_MARGIN, 1) -> return None if value is not None else round(value - DHW_MIN_TEMP_SETPOINT_MARGIN, 1)
+4 coordinator.py 4914 | if value is None: -> if value is not None:
+5 coordinator.py 724 | handover["plan_age_minutes"] = round(age, 1) if age is not None else None -> handover["plan_age_minutes"] = round(age, 1) if age is None else None
+6 sensor.py 1320 | return f"{periods} heating period{'s' if periods != 1 else ''}" -> return f"{periods} heating period{'s' if periods == 1 else ''}"
+7 coordinator.py 6568 | if entry is None or int(entry[1]) < CAPACITY_MIN_SAMPLES: -> if entry is not None or int(entry[1]) < CAPACITY_MIN_SAMPLES:
+8 coordinator.py 3451 | if 40.0 - inlet < 1.0: -> if 40.0 - inlet >= 1.0:
+9 inputs.py 928 | len(money) == 3 and money.isalpha() and money.isupper() -> len(money) != 3 and money.isalpha() and money.isupper()

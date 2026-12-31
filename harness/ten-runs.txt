@@ -1,0 +1,17 @@
+run event scope | seen | design p1-3 | with closing job, queue, one pass, long section uncut | longest queue on the deciding path now
+52395471885 pull_request unknown failure 26.1 (gate 26.1) | 22.9 | 22.9 | 0.8 last: governance / policy-docs
+52202158267 pull_request scoped success 121.6 (gate 121.6) | 105.4 | 143.4 | 66.3 last: tests / graders-head-copy
+52334397768 pull_request full success 94.1 (gate 94.1) | 27.3 | 27.3 | 0.7 last: tests / closures
+52416937358 pull_request light success 24.9 (gate 24.9) | 21.8 | 21.8 | 1.4 last: governance / env-matrix
+52515204817 pull_request scoped failure 36.9 (gate 37.0) | 34.6 | 34.6 | 1.0 last: tests / claims-autofix
+52649410063 pull_request unknown failure 24.2 (gate 24.2) | 21.0 | 21.0 | 0.5 last: governance / env-matrix
+52728422206 pull_request light failure 95.3 (gate 95.3) | 81.6 | 81.6 | 0.9 last: tests / closures
+52653888725 pull_request full failure 79.9 (gate 79.9) | 51.2 | 54.0 | 1.3 last: tests / closures-autofix
+52195178868 push full success 138.5 (gate 138.5) | 101.0 | 117.4 | 17.9 last: prelude
+52257540555 push light success 147.6 (gate 147.6) | 91.3 | 91.3 | 2.4 last: prelude
+52487751878 push full failure 125.2 (gate 125.2) | 74.3 | 81.8 | 0.6 last: tests / closures
+52434747879 push full failure 101.4 (gate 101.3) | 49.4 | 49.4 | 2.2 last: prelude
+52720764875 push full failure 60.9 (gate 60.9) | 59.3 | 59.3 | 0.5 last: tests / fast
+52702938350 push full failure 95.8 (gate 95.8) | 59.4 | 64.3 | 2.0 last: tests / closures
+pull_request 8 medians 58.4 30.9 30.9 less 47 % 47 %
+push 6 medians 113.3 66.8 73.0 less 41 % 36 %

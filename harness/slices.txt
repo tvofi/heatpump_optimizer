@@ -1,0 +1,52 @@
+== features_model
+whole 1204 checks, 1140 names after the design's shortening; sum over lanes 704
+missing by exact text 504 ; by the design's rule 504 ; lines in a lane that the whole lacks 0 ; red only in a lane 0
+   exact-missing ok null control: unconfigured hybrid mode returns empty view and omits hybrid_source from payload
+   exact-missing ok D9 payload block publishes status, cost, per-step tank-temp derated pump cost, reused cheaper_steps, planned source kWh, fuel cost and source-alone cost, without multiply
+   exact-missing ok hybrid sensor and plan chart price a step's pump heat at one COP, so they name the same cheaper source on a step where the derate flips it (step 0) and on an off step whe
+   exact-missing ok D12 P5 matrix: valve mode (manual, smart_read, smart_write, none) x derate (0, 0.2) x cooling (off, on): sensor pump heat cost equals the chart heat price where offered, 
+   exact-missing ok D12 P5 DHW axis: derate (0, 0.2) x hot-water draw (none, 3 kW on a space-on and a space-off step): the chart's space heat price and the sensor's pump heat cost derate two
+   exact-missing ok R12-HYB-CMP-1 (#4708): hybrid step_cheaper agrees with cheaper_steps near a tie, uses heat_price, and skips missing prices
+   features_model.txt 369.61	END rc=0 
+   features_model-1.txt 169.38	END rc=0 SLICE tests/features_model.py 1/4: 1 of 73 sections, 76 of 3981 statements, 14 brought in
+   features_model-2.txt 47.76	END rc=0 SLICE tests/features_model.py 2/4: 1 of 73 sections, 293 of 3981 statements, 38 brought in
+   features_model-3.txt 10.61	END rc=1 SLICE tests/features_model.py 3/4: 45 of 73 sections, 2268 of 3981 statements, 142 brought in
+   features_model-4.txt 81.10	END rc=0 SLICE tests/features_model.py 4/4: 26 of 73 sections, 1749 of 3981 statements, 94 brought in
+== features_surface
+whole 1460 checks, 990 names after the design's shortening; sum over lanes 1461
+missing by exact text 0 ; by the design's rule 0 ; lines in a lane that the whole lacks 0 ; red only in a lane 0
+   features_surface.txt 174.84	END rc=0 
+   features_surface-1.txt 22.37	END rc=0 SLICE tests/features_surface.py 1/4: 1 of 70 sections, 51 of 3049 statements, 0 brought in
+   features_surface-2.txt 25.72	END rc=0 SLICE tests/features_surface.py 2/4: 38 of 70 sections, 1182 of 3049 statements, 56 brought in
+   features_surface-3.txt 27.32	END rc=0 SLICE tests/features_surface.py 3/4: 17 of 70 sections, 879 of 3049 statements, 50 brought in
+   features_surface-4.txt 38.92	END rc=0 SLICE tests/features_surface.py 4/4: 14 of 70 sections, 1126 of 3049 statements, 14 brought in
+== features_actuation
+whole 737 checks, 700 names after the design's shortening; sum over lanes 737
+missing by exact text 0 ; by the design's rule 0 ; lines in a lane that the whole lacks 0 ; red only in a lane 0
+   features_actuation.txt 258.53	END rc=0 
+   features_actuation-1.txt 114.46	END rc=0 SLICE tests/features_actuation.py 1/4: 1 of 35 sections, 128 of 1867 statements, 14 brought in
+   features_actuation-2.txt 38.51	END rc=0 SLICE tests/features_actuation.py 2/4: 1 of 35 sections, 59 of 1867 statements, 18 brought in
+   features_actuation-3.txt 12.72	END rc=0 SLICE tests/features_actuation.py 3/4: 1 of 35 sections, 64 of 1867 statements, 3 brought in
+   features_actuation-4.txt 18.97	END rc=0 SLICE tests/features_actuation.py 4/4: 32 of 35 sections, 1712 of 1867 statements, 1 brought in
+== features_inputs
+whole 405 checks, 405 names after the design's shortening; sum over lanes 408
+missing by exact text 0 ; by the design's rule 0 ; lines in a lane that the whole lacks 0 ; red only in a lane 0
+   features_inputs.txt 148.78	END rc=0 
+   features_inputs-1.txt 40.75	END rc=0 SLICE tests/features_inputs.py 1/4: 1 of 38 sections, 73 of 1738 statements, 0 brought in
+   features_inputs-2.txt 19.80	END rc=0 SLICE tests/features_inputs.py 2/4: 1 of 38 sections, 122 of 1738 statements, 3 brought in
+   features_inputs-3.txt 8.76	END rc=0 SLICE tests/features_inputs.py 3/4: 1 of 38 sections, 122 of 1738 statements, 0 brought in
+   features_inputs-4.txt 6.33	END rc=0 SLICE tests/features_inputs.py 4/4: 35 of 38 sections, 1543 of 1738 statements, 5 brought in
+== features_model --wide
+whole 1204 checks, 1140 names after the design's shortening; sum over lanes 798
+missing by exact text 412 ; by the design's rule 412 ; lines in a lane that the whole lacks 0 ; red only in a lane 0
+   exact-missing ok null control: unconfigured hybrid mode returns empty view and omits hybrid_source from payload
+   exact-missing ok D9 payload block publishes status, cost, per-step tank-temp derated pump cost, reused cheaper_steps, planned source kWh, fuel cost and source-alone cost, without multiply
+   exact-missing ok hybrid sensor and plan chart price a step's pump heat at one COP, so they name the same cheaper source on a step where the derate flips it (step 0) and on an off step whe
+   exact-missing ok D12 P5 matrix: valve mode (manual, smart_read, smart_write, none) x derate (0, 0.2) x cooling (off, on): sensor pump heat cost equals the chart heat price where offered, 
+   exact-missing ok D12 P5 DHW axis: derate (0, 0.2) x hot-water draw (none, 3 kW on a space-on and a space-off step): the chart's space heat price and the sensor's pump heat cost derate two
+   exact-missing ok R12-HYB-CMP-1 (#4708): hybrid step_cheaper agrees with cheaper_steps near a tie, uses heat_price, and skips missing prices
+   features_model.txt 369.61	END rc=0 
+   features_model-1.txt 160.96	END rc=0 SLICE tests/features_model.py 1/4: 1 of 73 sections, 84 of 3981 statements, 22 brought in
+   features_model-2.txt 45.30	END rc=0 SLICE tests/features_model.py 2/4: 1 of 73 sections, 307 of 3981 statements, 52 brought in
+   features_model-3.txt 8.75	END rc=1 SLICE tests/features_model.py 3/4: 45 of 73 sections, 2370 of 3981 statements, 244 brought in
+   features_model-4.txt 78.65	END rc=0 SLICE tests/features_model.py 4/4: 26 of 73 sections, 1808 of 3981 statements, 153 brought in
