@@ -1,0 +1,16 @@
+fuse A 16
+  house+pump healthy   {'pump': 2.0, 'house': 3.0, 'base': 1.0, 'fuse': 3.68, 'plan': 39.9, 'pmax': 2.68, 'room': 19.4, 'imm': False, 'kwh': 2.0, 'head': (0.68, 'house meter'), 'slab': 22.1, 'probs': []}
+  pump 65535 W         {'pump': 65.535, 'house': 3.0, 'base': 0.0, 'fuse': 3.68, 'plan': 30.7, 'pmax': 3.68, 'room': 19.38, 'imm': False, 'kwh': 65.5, 'head': (0.68, 'house meter'), 'slab': 28.1, 'probs': []}
+  pump W declared kW   {'pump': 2000.0, 'house': 3.0, 'base': 0.0, 'fuse': 3.68, 'plan': 30.7, 'pmax': 3.68, 'room': 19.37, 'imm': False, 'kwh': 2000.0, 'head': (0.68, 'house meter'), 'slab': 28.1, 'probs': []}
+  pump unavailable     {'pump': None, 'house': 3.0, 'base': 3.0, 'fuse': 3.68, 'plan': 16.3, 'pmax': 0.68, 'room': 16.75, 'imm': False, 'kwh': 0.3, 'head': (0.68, 'house meter'), 'slab': 21.4, 'probs': [(None, 'unavailable')]}
+  pump only healthy    {'pump': 2.0, 'house': None, 'base': 0.0, 'fuse': 3.68, 'plan': 42.6, 'pmax': 3.68, 'room': 19.37, 'imm': False, 'kwh': 2.0, 'head': (1.68, 'heat pump meter only (baseline load invisible)'), 'slab': 22.1, 'probs': []}
+  pump only 65535      {'pump': 65.535, 'house': None, 'base': 0.0, 'fuse': 3.68, 'plan': 30.7, 'pmax': 3.68, 'room': 19.38, 'imm': False, 'kwh': 65.5, 'head': (0.0, 'heat pump meter only (baseline load invisible)'), 'slab': 28.1, 'probs': []}
+  house 65535 (null)   {'pump': 2.0, 'house': 65.535, 'base': 63.53, 'fuse': 3.68, 'plan': 0.0, 'pmax': 0.0, 'room': 15.0, 'imm': False, 'kwh': 2.0, 'head': (0.0, 'house meter'), 'slab': 22.1, 'probs': []}
+fuse A 20
+  house+pump healthy   {'pump': 2.0, 'house': 3.0, 'base': 1.0, 'fuse': 13.8, 'plan': 43.8, 'pmax': 5.0, 'room': 19.31, 'imm': False, 'kwh': 2.0, 'head': (10.8, 'house meter'), 'slab': 22.1, 'probs': []}
+  pump 65535 W         {'pump': 65.535, 'house': 3.0, 'base': 0.0, 'fuse': 13.8, 'plan': 31.7, 'pmax': 5.0, 'room': 19.36, 'imm': False, 'kwh': 65.5, 'head': (10.8, 'house meter'), 'slab': 28.1, 'probs': []}
+  pump W declared kW   {'pump': 2000.0, 'house': 3.0, 'base': 0.0, 'fuse': 13.8, 'plan': 31.7, 'pmax': 5.0, 'room': 19.37, 'imm': False, 'kwh': 2000.0, 'head': (10.8, 'house meter'), 'slab': 28.1, 'probs': []}
+  pump unavailable     {'pump': None, 'house': 3.0, 'base': 3.0, 'fuse': 13.8, 'plan': 45.5, 'pmax': 5.0, 'room': 19.32, 'imm': False, 'kwh': 0.0, 'head': (10.8, 'house meter'), 'slab': 21.2, 'probs': [(None, 'unavailable')]}
+  pump only healthy    {'pump': 2.0, 'house': None, 'base': 0.0, 'fuse': 13.8, 'plan': 43.8, 'pmax': 5.0, 'room': 19.31, 'imm': False, 'kwh': 2.0, 'head': (11.8, 'heat pump meter only (baseline load invisible)'), 'slab': 22.1, 'probs': []}
+  pump only 65535      {'pump': 65.535, 'house': None, 'base': 0.0, 'fuse': 13.8, 'plan': 31.7, 'pmax': 5.0, 'room': 19.36, 'imm': False, 'kwh': 65.5, 'head': (0.0, 'heat pump meter only (baseline load invisible)'), 'slab': 28.1, 'probs': []}
+  house 65535 (null)   {'pump': 2.0, 'house': 65.535, 'base': 63.53, 'fuse': 13.8, 'plan': 0.0, 'pmax': 0.0, 'room': 15.0, 'imm': False, 'kwh': 2.0, 'head': (0.0, 'house meter'), 'slab': 22.1, 'probs': []}

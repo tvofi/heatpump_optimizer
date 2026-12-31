@@ -1,0 +1,4 @@
+texts 14964 wrong 0 round-trip breaks 0 first None
+unrelated save: None
+same windows resubmitted: off window 05:00-09:00 overlaps the hot-water window 06:00-08:00 on Monday
+changed dhw text: off window 05:00-09:00 overlaps the hot-water window 06:30-08:00 on Monday

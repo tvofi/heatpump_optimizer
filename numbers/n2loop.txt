@@ -1,0 +1,14 @@
+head unit     16A x1 other=1.0: room min 19.43 mean 20.37 end 19.43 | pump 24.9 kWh | half-hours over the fuse 0 | peak 3.68 kW
+base healthy  16A x1 other=1.0: room min 19.39 mean 20.38 end 19.39 | pump 25.3 kWh | half-hours over the fuse 0 | peak 3.68 kW
+base unit     16A x1 other=1.0: room min 19.22 mean 20.03 end 19.22 | pump 21.4 kWh | half-hours over the fuse 6 | peak 4.68 kW
+head healthy  16A x1 other=1.0: room min 19.39 mean 20.38 end 19.39 | pump 25.3 kWh | half-hours over the fuse 0 | peak 3.68 kW
+base glitch   16A x1 other=1.0: room min 19.09 mean 20.08 end 19.09 | pump 22.3 kWh | half-hours over the fuse 1 | peak 4.68 kW
+head glitch   16A x1 other=1.0: room min 19.39 mean 20.32 end 19.39 | pump 24.9 kWh | half-hours over the fuse 0 | peak 3.68 kW
+base healthy  25A x1 other=1.0: room min 19.42 mean 20.41 end 19.42 | pump 26.4 kWh | half-hours over the fuse 0 | peak 5.75 kW
+head healthy  25A x1 other=1.0: room min 19.42 mean 20.41 end 19.42 | pump 26.4 kWh | half-hours over the fuse 0 | peak 5.75 kW
+base unit     25A x1 other=1.0: room min 19.33 mean 20.20 end 19.33 | pump 22.1 kWh | half-hours over the fuse 0 | peak 5.75 kW
+head unit     25A x1 other=1.0: room min 19.47 mean 20.14 end 19.47 | pump 24.8 kWh | half-hours over the fuse 0 | peak 5.75 kW
+head gone     16A x1 other=1.0: room min 19.46 mean 20.37 end 19.46 | pump 26.0 kWh | half-hours over the fuse 0 | peak 3.68 kW
+base glitch   25A x1 other=1.0: room min 19.23 mean 20.19 end 19.23 | pump 22.3 kWh | half-hours over the fuse 1 | peak 6.00 kW
+base gone     16A x1 other=1.0: room min 19.46 mean 20.37 end 19.46 | pump 26.0 kWh | half-hours over the fuse 0 | peak 3.68 kW
+head glitch   25A x1 other=1.0: room min 19.45 mean 20.33 end 19.45 | pump 25.9 kWh | half-hours over the fuse 0 | peak 5.75 kW

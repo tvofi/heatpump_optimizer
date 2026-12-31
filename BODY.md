@@ -29,7 +29,7 @@ Each production file put back to main's, the head's tests kept:
 ## Null control
 
 - The pump-off text with the day-less range typed last, which main reads correctly, gives the same plan to the bit as the same text typed first does here. On main the text typed first gives the plan of no pump-off window.
-- True readings up to the largest set-up the forms take (20 kW nameplate with an 18 kW element, 125 A on three phases with 80 kW on the house meter) read the same on main and here, in every listed unit of power and flow.
+- True readings up to the largest set-up the forms take (20 kW nameplate with an 18 kW element, 125 A on three phases with 80 kW on the house meter) read the same on main and here. So do 164 ordinary readings spread over every listed unit of power and flow.
 - No tank sensor, a stored "no", and an unticked box store hot water as off, as on main. A finite target is stored as on main.
 
 ## Class enumeration
@@ -43,7 +43,7 @@ Each production file put back to main's, the head's tests kept:
 | fuse guard, house and pump meter, 16 A and 25 A | one 65535 W reading every four hours | warmer, and no half-hour over the fuse where main has one |
 | the same | pump meter in watts labelled kW | no half-hour over the fuse; as warm, except below |
 | the same, 16 A with 1.8 kW of other load | pump meter in watts labelled kW | lowest room temperature 0.43 °C lower, equal mean; main is over the fuse in 8 of 48 half-hours |
-| pump meter only | 65535 W | planned as with the meter missing |
+| fuse guard, pump meter only | 65535 W | reads missing; never planned over the fuse, and the headroom figure uses the planned power |
 | hot water with and without a tank sensor; quick setup; device pre-fill | the setup page submitted as shown | on where the answers plan it, off otherwise |
 
 ## Figures
@@ -53,7 +53,9 @@ Each production file put back to main's, the head's tests kept:
 - `python3 tools/audit/archscore/gate.py`: the score under `## Architecture score`.
 
 ## Architecture score
-@@ARCH@@
+`gate.py` at the merge with main: `Architecture score: dS -0.0014`.
+
+- `coord_footprint` 2068 -> 2070: the new refusal in `async_set_target_temperature` is an `if` and a `raise`. It stands in the coordinator's method because that is the one write every thermostat call passes, ahead of the live config, the learner and the options; the method's single-use alias went to pay part of it.
 
 ## Red checks
 none

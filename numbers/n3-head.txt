@@ -1,0 +1,12 @@
+sensor, untouched                            suggested=True stored=True planned=True quick=[]
+no sensor, untouched                         suggested=False stored=False planned=False quick=[]
+sensor for display, unticked                 suggested=True stored=False planned=False quick=[]
+no sensor, ticked                            suggested=False stored=True planned=True quick=[]
+earlier no held, sensor                      suggested=False stored=False planned=False quick=[]
+earlier yes held, no sensor                  suggested=True stored=True planned=True quick=[]
+sensor cleared (None)                        suggested=False stored=False planned=False quick=[]
+device prefill of windows, no sensor         suggested=True stored=True planned=True quick=[]
+quick route, sensor                          suggested=True stored=True planned=True quick=['quick_setup']
+quick route, no sensor                       suggested=True stored=True planned=True quick=['quick_setup']
+plan after untouched submit   {'dhw': 4.77, 'space': 30.37, 'room_min': 19.48}
+plan after unticking         {'dhw': 0.0, 'space': 30.17, 'room_min': 19.48}

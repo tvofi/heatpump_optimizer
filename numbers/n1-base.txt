@@ -1,0 +1,25 @@
+tank 48.0
+ none         optimal space 30.22 dhw 4.05 idle hours [0, 1, 2, 8, 13, 15, 16, 17, 18, 19, 20, 21, 22, 23] | dhw by hour {5: 1.07, 6: 1.63, 7: 1.36}
+    tank 06-08: [55.0, 48.5, 55.0, 45.5, 45.3] room min 19.48 breach None mode_blocked None
+ typed first  optimal space 30.22 dhw 4.05 idle hours [0, 1, 2, 8, 13, 15, 16, 17, 18, 19, 20, 21, 22, 23] | dhw by hour {5: 1.07, 6: 1.63, 7: 1.36}
+    tank 06-08: [55.0, 48.5, 55.0, 45.5, 45.3] room min 19.48 breach None mode_blocked None
+ typed last   optimal space 31.08 dhw 1.03 idle hours [0, 1, 5, 6, 7, 8, 14, 15, 16, 17, 18, 19, 20, 21, 22] | dhw by hour {4: 1.03}
+    tank 06-08: [54.6, 48.1, 41.6, 31.6, 24.6] room min 19.54 breach 20.397 mode_blocked None
+  typed-first == typed-last: False   typed-first == none: True
+tank 38.0
+ none         optimal space 30.3 dhw 5.0 idle hours [0, 1, 2, 8, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23] | dhw by hour {4: 0.79, 5: 1.22, 6: 1.61, 7: 1.37}
+    tank 06-08: [55.0, 48.5, 54.9, 45.4, 45.3] room min 19.5 breach None mode_blocked None
+ typed first  optimal space 30.3 dhw 5.0 idle hours [0, 1, 2, 8, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23] | dhw by hour {4: 0.79, 5: 1.22, 6: 1.61, 7: 1.37}
+    tank 06-08: [55.0, 48.5, 54.9, 45.4, 45.3] room min 19.5 breach None mode_blocked None
+ typed last   optimal space 30.67 dhw 1.96 idle hours [0, 1, 5, 6, 7, 8, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23] | dhw by hour {4: 1.96}
+    tank 06-08: [54.4, 47.9, 41.4, 31.4, 24.5] room min 19.54 breach 20.483 mode_blocked None
+  typed-first == typed-last: False   typed-first == none: True
+off 05-23 all day
+ long         optimal space 30.22 dhw 4.05 idle hours [0, 1, 2, 8, 13, 15, 16, 17, 18, 19, 20, 21, 22, 23] | dhw by hour {5: 1.07, 6: 1.63, 7: 1.36}
+    tank 06-08: [55.0, 48.5, 55.0, 45.5, 45.3] room min 19.48 breach None mode_blocked None
+ long ctrl    optimal space 28.97 dhw 1.03 idle hours [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22] | dhw by hour {4: 1.03}
+    tank 06-08: [54.6, 48.1, 41.6, 31.6, 24.6] room min 18.61 breach 20.397 mode_blocked None
+dhw text too
+ dhw first optimal space 30.17 dhw 0.79 idle hours [0, 1, 2, 7, 8, 16, 17, 18, 19, 20, 21, 22] | dhw by hour {6: 0.15, 9: 0.64}
+    tank 06-08: [46.1, 40.8, 37.3, 30.1, 24.8] room min 19.47 breach None mode_blocked None
+(stored: 'Mapping[str, Any]', saved: 'Mapping[str, Any]') -> 'Overlap | None'

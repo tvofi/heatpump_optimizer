@@ -1,0 +1,28 @@
+write nan ('accepted', (nan, {'target_temperature': nan}))
+write 'nan' ('accepted', (nan, {'target_temperature': nan}))
+write 'NaN' ('accepted', (nan, {'target_temperature': nan}))
+write 'inf' ('accepted', (inf, {'target_temperature': inf}))
+write -inf ('accepted', (-inf, {'target_temperature': -inf}))
+write inf ('accepted', (inf, {'target_temperature': inf}))
+write 'abc' ('ValueError:None', 'unchanged')
+write True ('ServiceValidationError:comfort_band_min_above_target', 'unchanged')
+write None ('accepted', 'unchanged')
+write 22 ('accepted', (22.0, {'target_temperature': 22.0}))
+write '22.5' ('accepted', (22.5, {'target_temperature': 22.5}))
+write 22.5 ('accepted', (22.5, {'target_temperature': 22.5}))
+write 35 ('ServiceValidationError:comfort_band_max_below_target', 'unchanged')
+stored nan target 21.0 optimal 30.22 | then 22: ('accepted', (22.0, {'target_temperature': 22.0})) | then nan: ('accepted', (nan, {'target_temperature': nan}))
+stored 'nan' target 21.0 optimal 30.22 | then 22: ('accepted', (22.0, {'target_temperature': 22.0})) | then nan: ('accepted', (nan, {'target_temperature': nan}))
+stored inf target 21.0 optimal 30.22 | then 22: ('accepted', (22.0, {'target_temperature': 22.0})) | then nan: ('accepted', (nan, {'target_temperature': nan}))
+stored none (null) target 21.0 optimal 30.22
+service schema nan refused MultipleInvalid
+service schema inf refused MultipleInvalid
+service schema 22 22.0
+strings.json None
+translations/da.json None
+translations/de.json None
+translations/en.json None
+translations/fi.json None
+translations/nb.json None
+translations/sv.json None
+same exception keys in all seven: True languages on disk 6

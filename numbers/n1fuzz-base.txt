@@ -1,0 +1,4 @@
+texts 14964 wrong 3478 round-trip breaks 0 first Mo-Su 19:00-22:30, daily 03:00-22:30, weekend 23:45-10:30, daily 03:00-18:15, Mo-Su 02:30-17:00
+unrelated save: None
+same windows resubmitted: None
+changed dhw text: None

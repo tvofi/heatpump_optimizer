@@ -1,0 +1,13 @@
+L/min 16 kg/s -> (None, 'implausible')
+L/s 16 kg/s -> (None, 'implausible')
+L/h 16 kg/s -> (None, 'implausible')
+m³/h 16 kg/s -> (None, 'implausible')
+m³/s 16 kg/s -> (None, 'implausible')
+kg/s 16 kg/s -> (None, 'implausible')
+kg/min 16 kg/s -> (None, 'implausible')
+kg/h 16 kg/s -> (None, 'implausible')
+flow true readings 96 refused 0
+power true readings 68 refused 0
+gal/min (None, 'unknown_unit') (None, 'unknown_unit')
+BTU/h (None, 'unknown_unit') (None, 'unknown_unit')
+ft³/min (None, 'unknown_unit') (None, 'unknown_unit')

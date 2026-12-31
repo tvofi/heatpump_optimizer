@@ -1,0 +1,28 @@
+write nan ('ServiceValidationError:target_temperature_not_finite', 'unchanged')
+write 'nan' ('ServiceValidationError:target_temperature_not_finite', 'unchanged')
+write 'NaN' ('ServiceValidationError:target_temperature_not_finite', 'unchanged')
+write 'inf' ('ServiceValidationError:target_temperature_not_finite', 'unchanged')
+write -inf ('ServiceValidationError:target_temperature_not_finite', 'unchanged')
+write inf ('ServiceValidationError:target_temperature_not_finite', 'unchanged')
+write 'abc' ('ValueError:None', 'unchanged')
+write True ('ServiceValidationError:comfort_band_min_above_target', 'unchanged')
+write None ('accepted', 'unchanged')
+write 22 ('accepted', (22.0, {'target_temperature': 22.0}))
+write '22.5' ('accepted', (22.5, {'target_temperature': 22.5}))
+write 22.5 ('accepted', (22.5, {'target_temperature': 22.5}))
+write 35 ('ServiceValidationError:comfort_band_max_below_target', 'unchanged')
+stored nan target 21.0 optimal 30.22 | then 22: ('accepted', (22.0, {'target_temperature': 22.0})) | then nan: ('ServiceValidationError:target_temperature_not_finite', 'unchanged')
+stored 'nan' target 21.0 optimal 30.22 | then 22: ('accepted', (22.0, {'target_temperature': 22.0})) | then nan: ('ServiceValidationError:target_temperature_not_finite', 'unchanged')
+stored inf target 21.0 optimal 30.22 | then 22: ('accepted', (22.0, {'target_temperature': 22.0})) | then nan: ('ServiceValidationError:target_temperature_not_finite', 'unchanged')
+stored none (null) target 21.0 optimal 30.22
+service schema nan refused MultipleInvalid
+service schema inf refused MultipleInvalid
+service schema 22 22.0
+strings.json {'message': 'The target temperature is not a finite number'}
+translations/da.json {'message': 'Måltemperaturen er ikke et endeligt tal'}
+translations/de.json {'message': 'Die Zieltemperatur ist keine endliche Zahl'}
+translations/en.json {'message': 'The target temperature is not a finite number'}
+translations/fi.json {'message': 'Tavoitelämpötila ei ole äärellinen luku'}
+translations/nb.json {'message': 'Måltemperaturen er ikke et endelig tall'}
+translations/sv.json {'message': 'Måltemperaturen är inte ett ändligt tal'}
+same exception keys in all seven: True languages on disk 6
