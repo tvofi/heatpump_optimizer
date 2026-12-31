@@ -1,0 +1,31 @@
+RESULT share30_nonzero=6.6174 dS
+RESULT ceiling_all_zero=53.8974 dS
+RESULT share30=22.2214 dS
+RESULT bar150=33.3321 dS
+RESULT ALL_duplication_copies=3->0 count
+RESULT ALL_params_over_10=6->4 count
+RESULT ALL_private_cross_module=2->0 count
+RESULT ALL_literal_clone_copies=97->28 count
+RESULT ALL_card_clone_copies=38->34 count
+RESULT ALL_card_rule_copies=12->3 count
+ARM ALL admissible=True rises=[] terms={'duplication_copies': 17.8556, 'params_over_10': 0.4854, 'private_cross_module': 1.585, 'literal_clone_copies': 1.7567, 'card_clone_copies': 0.1561} missing=[]
+RESULT dS_ALL=21.8388 dS IMPROVES
+ARM REVERTED admissible=True rises=[] terms={} missing=[]
+RESULT dS_REVERTED=0.0000 dS NULL
+RESULT A_duplication_copies=3->0 count
+ARM A admissible=True rises=[] terms={'duplication_copies': 17.8556} missing=[]
+RESULT dS_A=17.8556 dS IMPROVES
+RESULT B_literal_clone_copies=97->28 count
+ARM B admissible=True rises=[] terms={'literal_clone_copies': 1.7567} missing=[]
+RESULT dS_B=1.7567 dS IMPROVES
+RESULT C_params_over_10=6->4 count
+RESULT C_private_cross_module=2->0 count
+ARM C admissible=True rises=[] terms={'params_over_10': 0.4854, 'private_cross_module': 1.585} missing=[]
+RESULT dS_C=2.0704 dS IMPROVES
+RESULT D_card_clone_copies=38->34 count
+RESULT D_card_rule_copies=12->3 count
+ARM D admissible=True rises=[] terms={'card_clone_copies': 0.1561} missing=[]
+RESULT dS_D=0.1561 dS IMPROVES
+RESULT load1=6.71
+RESULT thread_factor=1.0 (no timing number; static counts)
+RESULT swapins=0 (not a memory number)

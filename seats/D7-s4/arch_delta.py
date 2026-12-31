@@ -62,7 +62,11 @@ def main(arms):
     print(f"RESULT share30={share:.4f} dS")
     print(f"RESULT bar150={1.5 * share:.4f} dS")
     for arm in arms:
-        d = score.delta(base, vec(arm))
+        cur = vec(arm)
+        d = score.delta(base, cur)
+        for m in (*vector.SCORE_METRICS, *vector.GATE_ONLY):
+            if base[m] != cur[m]:
+                print(f"RESULT {arm}_{m}={base[m]}->{cur[m]} count")
         print(f"ARM {arm} admissible={d['admissible']} rises={d['rises']} terms={d['terms']} missing={d['missing']}")
         print(f"RESULT dS_{arm}={d['dS']:.4f} dS {d['verdict']}", flush=True)
     print(f"RESULT load1={os.getloadavg()[0]:.2f}")
