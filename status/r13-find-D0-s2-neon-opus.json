@@ -1,6 +1,1 @@
-{
-  "state": "claimed",
-  "worker": "cloud-2",
-  "updated_at": "2026-12-31T23:27:26Z",
-  "note": "claimed and dispatched"
-}
+{"job_id": "r13-find-D0-s2-neon-opus", "state": "cancelled", "updated_at": "2026-12-31T23:29:54Z", "note": "cancelled: superseded by r13-find-D0-s2-neon-opus2 (heartbeat + inbox protocol)"}
