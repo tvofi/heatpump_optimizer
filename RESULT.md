@@ -52,7 +52,7 @@ Carry: r13-ha-deps
 **N1, note. An environment built from the old lock gives 29 false errors.** This seat's preinstalled one still has `homeassistant-stubs`. mypy then reads the old stubs, while guard 2 says both pins are right. It is a false red, not a false green. CI installs afresh and is not affected, but every seat with `HPO_TYPING_PYTHON` set to an old environment will see it after the merge. One check in guard 2 that refuses an installed `homeassistant-stubs`, with "rebuild from the lock", would explain it. Until then, rebuild the seat image at the merge.
 Carry: r13-ha-deps
 
-**N2, note. mypy no longer sees a wrong name on `vol`.** `probatio` answers any name, so `vol.NoSuchThing` alone gives no error, where the old package did. A name that only `probatio` has would also pass and then fail at 2025.6.0. All 12 names used today exist in the floor's `voluptuous` 0.15.2. Adding `vol` to the names `ha_floor.py` checks would close it.
+**N2, note. mypy no longer sees a wrong name on `vol`.** `probatio` answers any name, so `vol.NoSuchThing` alone gives no error, where the old package did. A name that only `probatio` has would also pass and then fail at 2025.6.0. All 12 names used today exist in the floor's `voluptuous` 0.15.2. Adding `vol` to the names `ha_floor.py` checks would close it. mypy also accepts `vol.All[str]` around `Coerce(int)`, so the new type argument proves little.
 Carry: r13-ha-deps
 
 ## 3. `tests/typing_budgets.json`
