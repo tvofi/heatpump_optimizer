@@ -36,7 +36,9 @@ def day(charges, duty=False, perturb=False, outdoor=-3.0, tank=200.0, hours=24, 
         s = lambda v, u=None: FakeState(str(v), unit=u, last_updated=now)
         hass.states.set("sensor.in", s(21.0, "°C")); hass.states.set("sensor.out", s(outdoor, "°C"))
         hass.states.set("sensor.tank", s(round(t, 2), "°C")); hass.states.set("sensor.p", s(KW if charging else 0.0, "kW"))
-        hass.states.set("sensor.duty", s("dhw" if charging else "idle"))
+        d = s("dhw" if charging else "idle")
+        d.last_changed = now - timedelta(minutes=30)  # the pump has been in it since the interval opened
+        hass.states.set("sensor.duty", d)
     real = he.unplanned_charge
     def wide(a, rise, cap=None):
         return real(a, rise, cap) or (not a.observed and a.dhw <= 0.0 and a.space <= 0.0 and rise is not None and rise > he.unplanned_charge_rise_k(cap))
@@ -63,6 +65,8 @@ def day(charges, duty=False, perturb=False, outdoor=-3.0, tank=200.0, hours=24, 
 
 if __name__ == "__main__":
     per = "--perturb" in sys.argv
+    if "--null" in sys.argv:
+        r = day(set(range(3, 49, 9)), duty=True); print(r); print(f"RESULT null_duty_entity_misbooked={sum(x[2] for x in r):.3f} kWh/day"); sys.exit()
     cells = {"winter -3C 200L": {}, "mild 8C 200L": {"outdoor": 8.0}, "summer 18C 200L": {"outdoor": 18.0}, "winter 300L": {"tank": 300.0}, "cold -12C 200L": {"outdoor": -12.0}}
     C = set(range(3, 49, 9)); mis = {}
     for n, kw in cells.items():
