@@ -112,6 +112,9 @@ import subprocess
 import sys
 import tempfile
 import tomllib
+import urllib.error
+import urllib.request
+from datetime import datetime, timezone
 from pathlib import Path
 
 
@@ -455,16 +458,60 @@ def _release_triple(version: str) -> tuple[int, int, int] | None:
     return tuple(int(x) for x in m.groups()) if m else None
 
 
-def stable_pin_status(lock_text: str, stable: str) -> tuple[str, str]:
-    """('ok' | 'behind' | 'unread', why) for the lock's homeassistant pin
-    against ``stable``, the release the nightly-ha stable arm's image resolves
-    to (tvofi, 2026-12-06: the pin stays on the latest stable release).
+def _parse_iso_utc(value: str | datetime | None) -> datetime | None:
+    if isinstance(value, datetime):
+        return value.astimezone(timezone.utc) if value.tzinfo else value.replace(tzinfo=timezone.utc)
+    if not isinstance(value, str) or not value.strip():
+        return None
+    s = value.strip()
+    if s.endswith("Z"):
+        s = s[:-1] + "+00:00"
+    try:
+        dt = datetime.fromisoformat(s)
+    except ValueError:
+        return None
+    return dt.astimezone(timezone.utc) if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
 
-    'behind' refuses; a lock with no readable pin is refused too, since the
-    typing job would then check against no known release. 'unread' is a stable
-    version that is not a plain release (empty when the registry could not be
-    read): never a refusal, so a registry failure alone reddens nothing. A
-    pin ahead of the image passes."""
+
+def _pypi_oldest_newer_published_at(pin: tuple[int, int, int], *, opener=None) -> datetime | None:
+    """Publish time of the oldest plain homeassistant release past ``pin``: how
+    long the lock has been behind. A later release does not move it."""
+    url = "https://pypi.org/pypi/homeassistant/json"
+    fetch = opener or urllib.request.urlopen
+    try:
+        with fetch(url, timeout=10) as resp:
+            releases = json.loads(resp.read().decode("utf-8")).get("releases") or {}
+        newer = [files for v, files in releases.items() if (_release_triple(v) or pin) > pin]
+        times = [
+            dt for files in newer for item in files
+            if not item.get("yanked")
+            and (dt := _parse_iso_utc(item.get("upload_time_iso_8601"))) is not None
+        ]
+    except (OSError, urllib.error.URLError, ValueError, TypeError, AttributeError):
+        return None
+    return min(times) if times else None
+
+
+def stable_pin_status(
+    lock_text: str,
+    stable: str,
+    *,
+    grace_hours: float = 0.0,
+    published_at: str | datetime | None = None,
+    image_created: str | datetime | None = None,
+    now: datetime | None = None,
+    opener=None,
+) -> tuple[str, str]:
+    """('ok' | 'grace' | 'behind' | 'unread', why) for the lock's homeassistant pin
+    against ``stable``, the release the nightly-ha stable arm's image resolves
+    to (tvofi, 2026-12-06; 72h grace decoupling post-v12).
+
+    'behind' refuses; a lock with no readable pin is refused too. 'unread' is
+    an unresolved stable tag, or a behind pin whose age nothing gave: a warning,
+    never a refusal. When ``grace_hours > 0`` and ``have < latest``, the age is
+    that of the oldest release past the pin (PyPI, with ``image_created`` as
+    fallback when PyPI is unreadable). An age ``<= grace_hours`` returns 'grace'
+    (notice, exit 0), older returns 'behind' (failsafe, exit 1)."""
     pin = lock_pins(lock_text).get("homeassistant", "")
     have, latest = _release_triple(pin), _release_triple(stable)
     if have is None:
@@ -472,6 +519,33 @@ def stable_pin_status(lock_text: str, stable: str) -> tuple[str, str]:
     if latest is None:
         return "unread", f"the stable image's release is unresolved ({stable!r}); pin {pin} not compared"
     if have < latest:
+        if grace_hours > 0:
+            ts = _parse_iso_utc(published_at)
+            source = "pypi"
+            if ts is None:
+                ts = _pypi_oldest_newer_published_at(have, opener=opener)
+            if ts is None:
+                ts = _parse_iso_utc(image_created)
+                source = "image"
+            if ts is None:
+                return "unread", (
+                    f"the typing lock pins homeassistant {pin}, behind stable {stable}, "
+                    f"but neither PyPI nor image metadata gave a publish time; "
+                    f"not refused"
+                )
+            now_utc = _parse_iso_utc(now) or datetime.now(timezone.utc)
+            age_h = (now_utc - ts).total_seconds() / 3600.0
+            if age_h <= grace_hours:
+                return "grace", (
+                    f"the typing lock pins homeassistant {pin}, behind stable {stable} "
+                    f"({age_h:.1f}h behind via {source} <= {grace_hours:g}h grace window; "
+                    f"awaiting ha-typing-bump)"
+                )
+            return "behind", (
+                f"the typing lock pins homeassistant {pin}, behind stable {stable} for "
+                f"{age_h:.1f}h via {source} (> {grace_hours:g}h grace window): bump it in "
+                f"{LOCK.relative_to(REPO_ROOT)}"
+            )
         return "behind", (f"the typing lock pins homeassistant {pin}, behind the latest "
                           f"stable {stable}: bump it in {LOCK.relative_to(REPO_ROOT)}")
     return "ok", f"the typing lock pins homeassistant {pin}; the stable image runs {stable}"
@@ -1011,11 +1085,30 @@ def main() -> int:
         help="refuse a lock whose homeassistant pin is behind VERSION, the "
              "release the nightly-ha stable arm resolved (empty: a warning, exit 0)",
     )
+    ap.add_argument(
+        "--grace-hours", type=float, default=0.0, metavar="HOURS",
+        help="notice (exit 0) when behind by <= HOURS; refuse (exit 1) past HOURS",
+    )
+    ap.add_argument(
+        "--image-created", default="", metavar="ISO",
+        help="RFC 3339 fallback timestamp from the stable container image when PyPI is unreadable",
+    )
+    ap.add_argument(
+        "--published-at", default="", metavar="ISO",
+        help="explicit RFC 3339 release publish timestamp (bypasses PyPI lookup)",
+    )
     args = ap.parse_args()
 
     if args.stable_ha is not None:
-        status, why = stable_pin_status(LOCK.read_text(), args.stable_ha)
-        print({"ok": "ok   ", "unread": "::warning::", "behind": "::error::"}[status] + why)
+        status, why = stable_pin_status(
+            LOCK.read_text(),
+            args.stable_ha,
+            grace_hours=args.grace_hours,
+            published_at=args.published_at or None,
+            image_created=args.image_created or None,
+        )
+        prefix = {"ok": "ok   ", "unread": "::warning::", "grace": "::notice::", "behind": "::error::"}[status]
+        print(prefix + why)
         return 1 if status == "behind" else 0
 
     budget = budgets()

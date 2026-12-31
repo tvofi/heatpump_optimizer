@@ -909,6 +909,36 @@ except Exception:
   rm -f "$pf" "$ff"
   return "$rc"
 }
+# Decision 0011 (post-v12): a ready chore/ha-typing-bump PR is exempt from a second
+# reviewer only while hpo-approver[bot]'s approval, given by ha-typing-bump.yml after it
+# read every condition, stands at this head. That is for the seconds before its merge: a
+# pull request still waiting for `gate` may be sent a reviewer, as may one refused, a
+# Draft, one with the switch off or one the API did not answer for.
+ha_typing_bump_exempt() { # pr head -> rc 0 when PR is an exempt ready chore/ha-typing-bump PR; else 1
+  local pr=$1 head=$2 pf ff rf rc=1
+  pf=$(mktemp "${TMPDIR:-/tmp}/bus-hatb-pr.XXXXXX") || return 1
+  ff=$(mktemp "${TMPDIR:-/tmp}/bus-hatb-files.XXXXXX") || { rm -f "$pf"; return 1; }
+  rf=$(mktemp "${TMPDIR:-/tmp}/bus-hatb-reviews.XXXXXX") || { rm -f "$pf" "$ff"; return 1; }
+  if ${HPO_BUS_GH:-gh} api "repos/$REPO/pulls/$pr" >"$pf" 2>/dev/null \
+     && python3 -I -c 'import json, sys
+try:
+    pr = json.load(open(sys.argv[1], encoding="utf-8"))
+    cf = pr.get("changed_files")
+    ok = (isinstance(pr, dict)
+          and (pr.get("head") or {}).get("sha") == sys.argv[2]
+          and pr.get("draft") is False
+          and (cf is None or (type(cf) is int and cf == 1)))
+    sys.exit(0 if ok else 1)
+except Exception:
+    sys.exit(1)' "$pf" "$head" 2>/dev/null \
+     && ${HPO_BUS_GH:-gh} api "repos/$REPO/pulls/$pr/files?per_page=100" >"$ff" 2>/dev/null \
+     && ${HPO_BUS_GH:-gh} api "repos/$REPO/pulls/$pr/reviews?per_page=100" >"$rf" 2>/dev/null; then
+    python3 -I "$ROOT/tools/ci/ha_typing_bump.py" automerge-refusals \
+      --pr-json "$pf" --files-json "$ff" --reviews-json "$rf" --head "$head" --repo "$REPO" >/dev/null 2>&1 && rc=0
+  fi
+  rm -f "$pf" "$ff" "$rf"
+  return "$rc"
+}
 dispatch() { # pr head reviewer [--reviewed-head <sha>] [--nonce N] [--model M] [--past-three <reason>] [--harness P|--harness-file F] -> records, closes, prints the packet and nonce lines
   if [ -n "${HPO_SEAT_GEN:-}" ]; then  # a superseded seat's lingering job dispatches nothing
     local gmsg; gmsg=$(python3 -I "$ROOT/tools/audit/seat/seat_gen.py" check-env) || { printf '%s\n' "$gmsg" >&2; return 1; }
@@ -939,6 +969,9 @@ dispatch() { # pr head reviewer [--reviewed-head <sha>] [--nonce N] [--model M] 
   # selftest-absorb.yml; refuse to mint a duplicate reviewer (fail-closed to full review).
   if [ -z "$n" ] && selftest_absorb_exempt "$pr" "$h"; then  # mut:absorbexempt
     die "dispatch: #$pr at $h is a table-only handoff/selftest-absorb PR by hpo-author[bot]; selftest-absorb.yml runs verify -- no second reviewer is dispatched (P850)"
+  fi
+  if [ -z "$n" ] && ha_typing_bump_exempt "$pr" "$h"; then  # mut:hatbexempt
+    die "dispatch: #$pr at $h is a ready lockfile-only chore/ha-typing-bump PR by hpo-author[bot]; ha-typing-bump.yml approved it at this head -- no second reviewer is dispatched (P850)"
   fi
   # THE CARRY LANDING (CARRY 0, P310). A body item routed `Carry: <GROUP>` whose group's brief
   # and carries hold neither its id nor this pull request is refused here. That happens before a
