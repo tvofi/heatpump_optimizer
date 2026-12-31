@@ -1,0 +1,42 @@
+{"cell": "base  @ tool:check-wave-script", "rc": 0, "sec": 6.6, "fails": ["FAIL (probe, expected) threw: deliberate"]}
+{"cell": "base  @ tool:codeowners_gap", "rc": 0, "sec": 3.3, "fails": []}
+{"cell": "base  @ tool:policy_lint", "rc": 0, "sec": 77.0, "fails": ["FIXTURE ok: 98 error(s) hold 329 pins across 12 check classes on fixtures/policy-rot/ and fixtures/policy-loop/", "TOTAL: 0 error(s) across 58 policy file(s)"]}
+{"cell": "empty arch-score.yml:arch-score @ tool:check-wave-script", "rc": 0, "sec": 5.6, "fails": ["FAIL (probe, expected) threw: deliberate"]}
+{"cell": "empty arch-score.yml:arch-score @ tool:codeowners_gap", "rc": 0, "sec": 3.0, "fails": []}
+{"cell": "empty arch-score.yml:arch-score @ tool:policy_lint", "rc": 0, "sec": 57.3, "fails": ["FIXTURE ok: 98 error(s) hold 329 pins across 12 check classes on fixtures/policy-rot/ and fixtures/policy-loop/", "TOTAL: 0 error(s) across 58 policy file(s)"]}
+{"cell": "empty budget-raise-gate.yml:budget-raise-gate @ tool:check-wave-script", "rc": 0, "sec": 4.1, "fails": ["FAIL (probe, expected) threw: deliberate"]}
+{"cell": "empty budget-raise-gate.yml:budget-raise-gate @ tool:codeowners_gap", "rc": 0, "sec": 2.2, "fails": []}
+{"cell": "empty budget-raise-gate.yml:budget-raise-gate @ tool:policy_lint", "rc": 0, "sec": 78.7, "fails": ["FIXTURE ok: 98 error(s) hold 329 pins across 12 check classes on fixtures/policy-rot/ and fixtures/policy-loop/", "TOTAL: 0 error(s) across 58 policy file(s)"]}
+{"cell": "empty group:file:ci.yml @ tool:check-wave-script", "rc": 0, "sec": 4.4, "fails": ["FAIL (probe, expected) threw: deliberate"]}
+{"cell": "empty group:file:ci.yml @ tool:codeowners_gap", "rc": 0, "sec": 1.6, "fails": []}
+{"cell": "empty codeql.yml:analyze @ tool:check-wave-script", "rc": 0, "sec": 4.4, "fails": ["FAIL (probe, expected) threw: deliberate"]}
+{"cell": "empty codeql.yml:analyze @ tool:codeowners_gap", "rc": 0, "sec": 2.2, "fails": []}
+{"cell": "empty codeql.yml:analyze @ tool:policy_lint", "rc": 0, "sec": 51.1, "fails": ["FIXTURE ok: 98 error(s) hold 329 pins across 12 check classes on fixtures/policy-rot/ and fixtures/policy-loop/", "TOTAL: 0 error(s) across 58 policy file(s)"]}
+{"cell": "empty dependabot-automerge.yml:arm @ tool:check-wave-script", "rc": 0, "sec": 4.1, "fails": ["FAIL (probe, expected) threw: deliberate"]}
+{"cell": "empty dependabot-automerge.yml:arm @ tool:codeowners_gap", "rc": 0, "sec": 2.2, "fails": []}
+{"cell": "empty dependabot-automerge.yml:arm @ tool:policy_lint", "rc": 0, "sec": 52.0, "fails": ["FIXTURE ok: 98 error(s) hold 329 pins across 12 check classes on fixtures/policy-rot/ and fixtures/policy-loop/", "TOTAL: 0 error(s) across 58 policy file(s)"]}
+{"cell": "empty group:file:dependency-graph.yml @ tool:check-wave-script", "rc": 0, "sec": 4.5, "fails": ["FAIL (probe, expected) threw: deliberate"]}
+{"cell": "empty group:file:dependency-graph.yml @ tool:codeowners_gap", "rc": 0, "sec": 2.6, "fails": []}
+{"cell": "empty group:file:dependency-graph.yml @ tool:policy_lint", "rc": 0, "sec": 54.1, "fails": ["FIXTURE ok: 98 error(s) hold 329 pins across 12 check classes on fixtures/policy-rot/ and fixtures/policy-loop/", "TOTAL: 0 error(s) across 58 policy file(s)"]}
+{"cell": "empty gate-sweep.yml:sweep @ tool:check-wave-script", "rc": 0, "sec": 4.1, "fails": ["FAIL (probe, expected) threw: deliberate"]}
+{"cell": "empty gate-sweep.yml:sweep @ tool:codeowners_gap", "rc": 0, "sec": 2.2, "fails": []}
+{"cell": "empty gate-sweep.yml:sweep @ tool:policy_lint", "rc": 0, "sec": 49.1, "fails": ["FIXTURE ok: 98 error(s) hold 329 pins across 12 check classes on fixtures/policy-rot/ and fixtures/policy-loop/", "TOTAL: 0 error(s) across 58 policy file(s)"]}
+{"cell": "empty group:file:governance.yml @ tool:check-wave-script", "rc": 0, "sec": 4.2, "fails": ["FAIL (probe, expected) threw: deliberate"]}
+{"cell": "empty group:file:governance.yml @ tool:codeowners_gap", "rc": 0, "sec": 1.5, "fails": []}
+{"cell": "empty group:file:governance.yml @ tool:policy_lint", "rc": 0, "sec": 49.3, "fails": ["FIXTURE ok: 98 error(s) hold 329 pins across 12 check classes on fixtures/policy-rot/ and fixtures/policy-loop/", "TOTAL: 0 error(s) across 58 policy file(s)"]}
+{"cell": "empty ha-beta.yml:nightly-ha-beta @ tool:check-wave-script", "rc": 0, "sec": 3.9, "fails": ["FAIL (probe, expected) threw: deliberate"]}
+{"cell": "empty ha-beta.yml:nightly-ha-beta @ tool:codeowners_gap", "rc": 0, "sec": 2.2, "fails": []}
+{"cell": "empty ha-beta.yml:nightly-ha-beta @ tool:policy_lint", "rc": 0, "sec": 48.4, "fails": ["FIXTURE ok: 98 error(s) hold 329 pins across 12 check classes on fixtures/policy-rot/ and fixtures/policy-loop/", "TOTAL: 0 error(s) across 58 policy file(s)"]}
+{"cell": "empty group:file:ha-typing-bump.yml @ tool:check-wave-script", "rc": 0, "sec": 4.1, "fails": ["FAIL (probe, expected) threw: deliberate"]}
+{"cell": "empty group:file:ha-typing-bump.yml @ tool:codeowners_gap", "rc": 0, "sec": 2.2, "fails": []}
+{"cell": "empty group:file:ha-typing-bump.yml @ tool:policy_lint", "rc": 0, "sec": 50.7, "fails": ["FIXTURE ok: 98 error(s) hold 329 pins across 12 check classes on fixtures/policy-rot/ and fixtures/policy-loop/", "TOTAL: 0 error(s) across 58 policy file(s)"]}
+{"cell": "empty hassfest.yml:hassfest @ tool:check-wave-script", "rc": 0, "sec": 4.3, "fails": ["FAIL (probe, expected) threw: deliberate"]}
+{"cell": "empty hassfest.yml:hassfest @ tool:codeowners_gap", "rc": 0, "sec": 2.4, "fails": []}
+{"cell": "empty kernel-points.yml:kernel-points @ tool:check-wave-script", "rc": 0, "sec": 8.6, "fails": ["FAIL (probe, expected) threw: deliberate"]}
+{"cell": "empty kernel-points.yml:kernel-points @ tool:codeowners_gap", "rc": 0, "sec": 3.2, "fails": []}
+{"cell": "empty main-cancel.yml:main-cancel @ tool:check-wave-script", "rc": 0, "sec": 5.4, "fails": ["FAIL (probe, expected) threw: deliberate"]}
+{"cell": "empty main-cancel.yml:main-cancel @ tool:codeowners_gap", "rc": 0, "sec": 2.6, "fails": []}
+{"cell": "empty group:file:marketplace.yml @ tool:check-wave-script", "rc": 0, "sec": 5.3, "fails": ["FAIL (probe, expected) threw: deliberate"]}
+{"cell": "empty group:file:marketplace.yml @ tool:codeowners_gap", "rc": 0, "sec": 2.3, "fails": []}
+{"cell": "empty merge-main.yml:merge-main @ tool:check-wave-script", "rc": 0, "sec": 7.5, "fails": ["FAIL (probe, expected) threw: deliberate"]}
+{"cell": "empty merge-main.yml:merge-main @ tool:codeowners_gap", "rc": 0, "sec": 2.7, "fails": []}

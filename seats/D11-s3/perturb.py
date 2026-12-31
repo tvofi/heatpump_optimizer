@@ -2,7 +2,7 @@
 """perturb.py: empty one refusal of a governance program, run that program's own positive control, read it.
 
 METRIC: survivors = refusal sites (inventory.py --sites) whose removal leaves the program's own self-test
-  green (exit 0); `null` = the same control over a comment-only edit, which must stay green.
+  as it stands on the unedited program (exit 0, or the same checks failing); `null` = the same control over a comment-only edit, which must stay green.
 RUN: $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s3/perturb.py --clones DIR [--null] [--only RE] [--site PATH:L:C]
   DIR holds w1..wN, plain clones at the baseline (sandbox.sh isolates every run). INSTRUMENTED: each program's
   refusal statement, edited on disk in its clone only. EXPECTED: results_null.jsonl, results_sites.jsonl; exact.
@@ -17,7 +17,7 @@ A = sys.argv
 opt = lambda n, d=None: A[A.index(n) + 1] if n in A else d
 CL = opt('--clones'); NULL = '--null' in A; ONLY = re.compile(opt('--only', '.')); ONE = opt('--site'); PROBE = '--probe' in A; REACH = os.path.join(HERE, 'results_reach.jsonl')
 OUT = opt('--out', REACH if PROBE else os.path.join(HERE, 'results_null.jsonl' if NULL else 'results_sites.jsonl'))
-BUDGET = float(opt('--limit', '900'))
+BUDGET = float(opt('--limit', '3600'))
 PATHENV = os.path.dirname(sys.executable) + ':' + os.environ['PATH']
 
 
@@ -49,7 +49,7 @@ def probe(T, base):
     done = {json.loads(l)['path'] for l in open(OUT)} if os.path.exists(OUT) else set()
     Q = queue.Queue(); lock = threading.Lock()
     for p, r in T.items():
-        if r['own'] and base.get(p, {}).get('rc') == 0 and p not in done and ONLY.search(p) and r['sites']: Q.put(p)
+        if r['own'] and usable(base.get(p)) and p not in done and ONLY.search(p) and r['sites']: Q.put(p)
     def work(c):
         while True:
             try: p = Q.get_nowait()
@@ -58,10 +58,10 @@ def probe(T, base):
             hits = os.path.join(c, '.git', 'hpo-hits'); open(hits, 'w').close()
             lim = max(90, 5 * base[p]['sec']); b = logged(p, src, S, hits); rc = sec = None; reached = list(range(len(S))); conf = None
             if b is not None:
-                open(fp, 'wb').write(b); rc, sec, tail = run(c, T[p]['own'], lim)
-                if rc == 0: reached = sorted({int(x) for x in open(hits) if x.strip().isdigit()})
+                open(fp, 'wb').write(b); rc, sec, tail, fl = run(c, T[p]['own'], lim)
+                if same(base[p], rc, fl): reached = sorted({int(x) for x in open(hits) if x.strip().isdigit()})
             dark = [s for i, s in enumerate(S) if i not in reached]
-            if dark: restore(c); open(fp, 'wb').write(neuter(src, dark)); conf, _, _ = run(c, T[p]['own'], lim)
+            if dark: restore(c); open(fp, 'wb').write(neuter(src, dark)); rc2, _, _, fl2 = run(c, T[p]['own'], lim); conf = 0 if same(base[p], rc2, fl2) else 1
             if conf: reached = list(range(len(S)))
             row = dict(path=p, sites=len(S), rc=rc, sec=sec, reached=[f'{p}:{S[i][0]}:{S[i][1]}' for i in reached], dark=len(S) - len(reached), confirm=conf, state='green' if rc == 0 else 'red')
             with lock: open(OUT, 'a').write(json.dumps(row) + '\n'); print(p, len(S), 'reached', len(reached), 'rc', rc, 'confirm', conf, sec, flush=True)
@@ -70,17 +70,29 @@ def probe(T, base):
     [w.start() for w in ws]; [w.join() for w in ws]
 
 
+def fails(o):
+    return sorted({re.sub(r'[0-9a-f]{7,40}|/tmp/\S+|\d+(\.\d+)?s?\b', '#', l.strip())[:160] for l in o.split('\n') if re.match(r'\s*(FAIL|not ok|\u2717|x )', l)})
+
+
+def same(b, rc, fl):
+    """the control answers as it does over the unedited program: green, or red by exactly the checks this box fails"""
+    return rc == b['rc'] and (rc == 0 or fl == b.get('fails'))
+
+
+def usable(b): return b and (b['rc'] == 0 or b['rc'] not in (124, 137, 97) and b.get('fails'))
+
+
 def run(c, cmd, lim):
     t = time.time()
     p = subprocess.run(['bash', os.path.join(HERE, 'sandbox.sh'), c, str(int(lim)), *cmd], capture_output=True, text=True, errors='replace', env=dict(os.environ, PATH=PATHENV), stdin=subprocess.DEVNULL)
-    return p.returncode, round(time.time() - t, 1), (p.stdout + p.stderr)[-700:]
+    return p.returncode, round(time.time() - t, 1), (p.stdout + p.stderr)[-700:], fails(p.stdout + '\n' + p.stderr)
 
 
 def cells(T, base):
     for p, r in T.items():
         if not r['own'] or not ONLY.search(p): continue
         if NULL: yield p, None; continue
-        if base.get(p, {}).get('rc') != 0: continue
+        if not usable(base.get(p)): continue
         for s in inv.sites(p):
             if ONE and ONE != f'{p}:{s[0]}:{s[1]}': continue
             yield p, s
@@ -113,10 +125,11 @@ def main():
             new = (src.rstrip('\n') + ('\n// null\n' if p.endswith('js') else '\n# null\n')).encode() if s is None else inv.mutate(src, s)
             open(fp, 'wb').write(new)
             lim = BUDGET if s is None else max(60, 4 * base[p]['sec'])
-            rc, sec, tail = run(c, T[p]['own'], lim)
-            row = dict(cell=k, path=p, kind=T[p]['kind'], rc=rc, sec=sec, state='timeout' if rc in (124, 137) else 'green' if rc == 0 else 'red')
+            rc, sec, tail, fl = run(c, T[p]['own'], lim)
+            row = dict(cell=k, path=p, kind=T[p]['kind'], rc=rc, sec=sec, state='timeout' if rc in (124, 137) else 'green' if rc == 0 or s is not None and same(base[p], rc, fl) else 'red')
             if s is not None: row.update(site=s[4], fn=s[6], line=src.split('\n')[s[0] - 1].strip()[:200])
             if s is None or rc != 0: row['tail'] = tail[-400:]
+            if rc: row['fails'] = fl[:12]
             with lock:
                 n[0] += 1; out.write(json.dumps(row) + '\n'); out.flush(); print(f"{n[0]}/{len(q)} {k} {row['state']} {sec}s", flush=True)
             restore(c)
