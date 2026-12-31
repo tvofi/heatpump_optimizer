@@ -1,0 +1,30 @@
+
+=== Stress and economics ===
+house / start (house, lower floor, tank) / hot water C / dhw breach
+-- 1: one sensor, read at 38 C for real
+cold_combi_one_sensor_layered                              YNY 38.0 None | hot_water: Shown now | plan_dhw: Shown no_limit | plan_cold: Shown no_limit
+cold_combi_one_sensor_uniform                              YNY 38.0 None | hot_water: Shown now | plan_dhw: Shown no_limit | plan_cold: Shown no_limit
+cold_combi_one_sensor_tank_in_tank                         YNY 38.0 None | hot_water: Shown now | plan_dhw: Shown no_limit | plan_cold: Shown no_limit
+cold_combi_two_zones_one_sensor_layered                    YYY 38.0 None | hot_water: Shown now | plan_dhw: Shown no_limit | plan_cold: Shown no_limit
+cold_combi_two_zones_one_sensor_uniform                    YYY 38.0 None | hot_water: Shown now | plan_dhw: Shown no_limit | plan_cold: Shown no_limit
+cold_combi_two_zones_one_sensor_tank_in_tank               YYY 38.0 None | hot_water: Shown now | plan_dhw: Shown no_limit | plan_cold: Shown no_limit
+-- 1: both sensors set on a combi store, one dead
+two_combi_layered both live                                YNY 50.0 None | hot_water: Shown now | plan_dhw: Shown no_limit | plan_cold: Shown no_limit
+two_combi_layered dead sensor.tank                         YNN None None | hot_water: Cannot tell silent | plan_dhw: Cannot tell calculated | plan_cold: Shown no_limit
+two_combi_layered dead sensor.buffer                       YNY 50.0 None | hot_water: Shown now | plan_dhw: Shown no_limit | plan_cold: Shown no_limit
+two_combi_two_zones_layered both live                      YYY 50.0 None | hot_water: Shown now | plan_dhw: Shown no_limit | plan_cold: Shown no_limit
+two_combi_two_zones_layered dead sensor.tank               YYN None None | hot_water: Cannot tell silent | plan_dhw: Cannot tell calculated | plan_cold: Shown no_limit
+two_combi_two_zones_layered dead sensor.buffer             YYY 50.0 None | hot_water: Shown now | plan_dhw: Shown no_limit | plan_cold: Shown no_limit
+-- 2: after a restart, before the first plan
+combi_one_sensor_layered no reading                        None 55.0 None | hot_water: Cannot tell silent | plan_dhw: Cannot tell no_plan | plan_cold: Cannot tell no_plan
+combi_one_sensor_layered read, not planned                 None 48.0 None | hot_water: Shown now | plan_dhw: Cannot tell no_plan | plan_cold: Cannot tell no_plan
+combi_two_zones_one_sensor_layered no reading              None 55.0 None | hot_water: Cannot tell silent | plan_dhw: Cannot tell no_plan | plan_cold: Cannot tell no_plan
+combi_two_zones_one_sensor_layered read, not planned       None 48.0 None | hot_water: Shown now | plan_dhw: Cannot tell no_plan | plan_cold: Cannot tell no_plan
+mode_dhw_only no reading                                   None 55.0 None | hot_water: Cannot tell silent | plan_dhw: Cannot tell no_plan | plan_cold: Cannot tell no_plan
+mode_dhw_only read, not planned                            None 50.0 None | hot_water: Shown now | plan_dhw: Cannot tell no_plan | plan_cold: Cannot tell no_plan
+mode_heat_only_full no reading                             None 55.0 None | hot_water: Cannot tell silent | plan_dhw: Cannot tell no_plan | plan_cold: Cannot tell no_plan
+mode_heat_only_full read, not planned                      None 60.0 None | hot_water: Shown now | plan_dhw: Cannot tell no_plan | plan_cold: Cannot tell no_plan
+two_zones no reading                                       None 55.0 None | hot_water: Not in this house no_tank | plan_dhw: Not in this house no_tank | plan_cold: Cannot tell no_plan
+two_zones read, not planned                                None 55.0 None | hot_water: Not in this house no_tank | plan_dhw: Not in this house no_tank | plan_cold: Cannot tell no_plan
+-- 3: a plan that takes effect without a new start? mode change during the solve; a reload
+unloaded during the solve: plan replaced False start replaced False PlanStart(house=False, lower_floor=False, tank=True)

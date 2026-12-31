@@ -1,0 +1,10 @@
+test_v3 rc=0
+mutant start rc=1 crash=0
+mutant default rc=1 crash=0
+mutant count rc=1 crash=0
+mutant now rc=1 crash=0
+mutant store rc=1 crash=0
+test_page rc=0
+page mutant guard rc=1 crash=0
+page mutant flag rc=1 crash=0
+page mutant away rc=1 crash=0
