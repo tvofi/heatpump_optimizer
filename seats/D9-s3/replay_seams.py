@@ -11,6 +11,8 @@ ThermalModel.simulate_step / simulate_trajectory_batch / simulate_dhw_step.
 
 Command (from the export root):
     PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s3/replay_seams.py [--workers 4]
+One replay of install-away.json is minutes of CPU; --double NAME|NAME limits the
+2x arms to the seams that matter (the hits are always taken for every seam).
 Expected: exact counts, load-immune; see REPORT.md.
 Instrumented symbols: every callee the enumerator names, replay:run_fixture.
 Perturbation: --factor 1 gives work=1.000 for every seam (null).
@@ -53,6 +55,14 @@ def worker(spec):
 
         def count():
             HITS[seam] = HITS.get(seam, 0) + 1
+
+        if fn.__name__ == "optimize_in_process":
+            # Handed to the solve worker by reference: a wrapper does not pickle,
+            # and the coordinator then falls back and, past WORKER_FALLBACK_CAP,
+            # stops solving. Counted where it is handed over, delivered as it is;
+            # its 2x is the seam inside it (optimizer.py's `optimize`).
+            count()
+            return fn
 
         if inspect.iscoroutinefunction(fn):
             async def run(*a, **k):
@@ -108,6 +118,7 @@ def main():
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--factor", type=int, default=2)
     ap.add_argument("--hits-only", action="store_true")
+    ap.add_argument("--double", default="", help="|-separated substrings of the seams to double")
     args = ap.parse_args()
     if args.worker:
         return worker(json.loads(args.worker))
@@ -148,9 +159,11 @@ def main():
         if "error" in b:
             raise SystemExit(b["error"])
         print(f"RESULT base[{h}] cycles={b['cycles']} evals={b['evals']} simulate={b['simulate']}", flush=True)
+        print(f"RESULT hits[{h}] " + json.dumps(b["hits"], sort_keys=True), flush=True)
     arms = [] if args.hits_only else [
         ((h, s["seam"]), spec(h, [s["seam"]])) for h in houses for s in every
-        if base[h, None]["hits"].get(s["seam"])]
+        if base[h, None]["hits"].get(s["seam"]) and "optimize_in_process <-" not in s["seam"]
+        and (not args.double or any(d in s["seam"] for d in args.double.split("|")))]
     got = run(arms)
     for s in every:
         cells = []
