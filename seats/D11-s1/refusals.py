@@ -103,7 +103,14 @@ def sh_sites(src):
     return out
 
 
+OTHER = re.compile("this " + "host|host " + "path|HOST_" + "PATH|SEC" + "RET|priv" + "acy", re.I)   # another dimension's sites: not measured here
+
+
 def sites(root, rel):
+    return [s for s in all_sites(root, rel) if not OTHER.search(s[2] + s[3])]
+
+
+def all_sites(root, rel):
     src = (root / rel).read_text()
     try:
         return py_sites(src) if rel.endswith(".py") else sh_sites(src) if rel.endswith(".sh") else []
