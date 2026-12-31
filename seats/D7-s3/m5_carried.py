@@ -12,7 +12,7 @@ def walk(n, q, m):
 for f in glob.glob(P + "*.py"): walk(ast.parse(open(f, encoding="utf-8").read()), [], os.path.basename(f))
 key = lambda t: (t.split(":", 2)[0], t.split(":", 2)[2].replace(".<locals>", ""))
 ent = {key(x) for f in glob.glob(T + "/*.py.json") for r in json.load(open(f)).values() for x in r["fns"]}
-pin = {key(r["target"]) for f in glob.glob(RG) for r in map(json.loads, open(f)) if r["verdict"] == "pinned"}
+pin = {key(r["target"]) for f in glob.glob(RG) for r in map(json.loads, open(f)) if r["verdict"] == "pinned" and r["target"][:4] != "NULL"}
 c = collections.Counter(); groups = set()
 for f in ("m5_mutants.json", "m5_c2_mutants.json"):
     d = json.load(open(os.path.join(old, f)))

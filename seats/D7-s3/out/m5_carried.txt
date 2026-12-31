@@ -1,0 +1,9 @@
+OPEN early_cutoff.py:diagnostics_view entered, not pinned
+OPEN notifier.py:Notifier._async_save entered, not pinned
+CELL gone 13
+CELL pinned 194
+CELL entered, not pinned 2
+RESULT carried=209 count
+RESULT carried_pinned=194 count
+RESULT carried_open=2 count
+RESULT load1=3.62 load

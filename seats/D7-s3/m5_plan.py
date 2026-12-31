@@ -22,7 +22,7 @@ for f in glob.glob(os.path.join(T, "*.py.json")):
         secs[(s, c)] = r["s"]
         if r["crash"]: continue
         for fn in r["fns"]:
-            if ":".join(fn.split(":")[:2]) in every and not fn.split(":", 2)[2].rsplit(".", 1)[-1].startswith("<"): enter[fn].append((r["s"], s, c))
+            if ":".join(fn.split(":")[:2]) in every and not fn.split(":", 2)[2].rsplit(".", 1)[-1].startswith(("<", "__annotate__")): enter[fn].append((r["s"], s, c))
 tried = collections.defaultdict(dict); null = []
 for f in glob.glob(RG):
     for l in open(f):
@@ -40,7 +40,7 @@ if OUT == "report":
     print("modules with no pinned function:", [m for m in mods if not any(k.startswith(m + ":") for k in pk)])
     print("modules holding no function:", sorted({os.path.basename(f) for f in glob.glob(P + "*.py")} - set(mods))); print("RESULT modules=%d count" % len(glob.glob(P + "*.py"))); print("RESULT modules_without_a_pinning_test=%d count" % sum(not any(k.startswith(m + ":") for k in pk) for m in mods))
     print("RESULT functions=%d count" % len(every)); print("RESULT entered=%d count" % len(byk & set(every)))
-    print("RESULT pinned=%d count" % len(pinned)); print("RESULT entered_not_pinned=%d count" % len(left))
+    print("RESULT pinned=%d count" % len(pk & set(every))); print("RESULT entered_not_pinned=%d count" % len(left))
     print("RESULT null_children=%d count" % len(null)); print("RESULT null_not_green=%d count" % sum(r["verdict"] != "green" for r in null))
 else:
     plan = collections.defaultdict(lambda: collections.defaultdict(list)); cost = 0; cap = opt("--max-s", 60); n = 0
