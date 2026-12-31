@@ -1,0 +1,24 @@
+Never send push notifications. No tool footer, trailer or session link in any commit, body or comment. Pin identity: `git config user.name hpo-fixer && git config user.email 70032254+tvofi@users.noreply.github.com`. If python3 is older than 3.12 or lacks numpy, start each Bash call with `eval "$(bash .claude/hooks/session-start.sh --env-lines)"`. No Bash call blocks longer than 240 s: run long commands in the background and wait with a Monitor, re-armed on expiry. Owner ruling 2026-12-23: prepr.sh, open_pr.sh, update_pr.sh and handoff_push.sh always run SCOPED: `export PREPR_SKIP_CODE=1 PREPR_SKIP_CLOSURES=1` in the calling shell before each, and check its log says the code steps were skipped. Never set PREPR_FULL. The gate runs with GATE_SCOPE=auto. Before each push run `git diff $(git merge-base origin/main HEAD) HEAD | grep -nE '^[+].*(/tmp/[a-z]+-[0-9]+/|/home/[a-z]|/root/|/Users/[a-z])'`: a line you wrote there (a run log, a result, a table) publishes a path of your box. Write paths relative to the repository and amend the commit; a commit on top keeps the path published. Never end your turn before your brief's return ref is pushed. Never work around a hook; never edit .claude/settings.json.
+
+Comms (owner ruling): `git fetch origin a5b052e6df7eeb292a3be8554c131dee7102f864 && git show a5b052e6df7eeb292a3be8554c131dee7102f864:ADDENDUM.md` and follow it with the topic named on the last line: a heartbeat every 10 minutes and an inbox you obey. It never overrides the brief.
+
+---
+
+# m2-stress
+
+Decision: whether the late-repairs merge may land at 960fe257160de808328b51f3c9435e398dc3452e.
+
+tvofi/heatpump_optimizer, full history (`git fetch -q --unshallow --tags origin`). Head: 960fe257160de808328b51f3c9435e398dc3452e on refs/heads/handoff-wip/r12-m2-final-complete. No repair, no pull request, no push to any ref but refs/heads/probe/pre-t-m2-stress. Publish a checkpoint every 15 minutes; the first line of RESULT.md is INCOMPLETE until you are done.
+Check the head out in a clean tree of its own, GOLDEN_MODE=drift, GOLDEN_REF=$(git merge-base origin/main 960fe257160de808328b51f3c9435e398dc3452e).
+Run tests/stress.py whole, alone on the box, nothing beside it: once against origin/main dfbf802919 and, if time allows, once against 2ac50c3b08. List every scenario over its limit, every scenario judged by neither, with its evaluations and seconds, and the coverage line. Print lscpu's model name and the load before each run. The known reds of main are the coverage floor and speed limits: name them, do not explain them away.
+RESULT.md: a table with script, exact rc (never through a pipe), last line, number of checks, seconds; then every FAIL line in full and the last five lines of every traceback. A script that ends before its closing line is named "stops after N checks". Run each red script once more alone, and once at origin/main dfbf802919, and say for every FAIL whether it is there too. Say what was not run.
+
+
+LAST STEP (binding): after your result is published and DONE is posted, run `bash $HOME/seat_comms.sh done finished`, stop every Monitor and background task, then end.
+
+
+A review's evidence: exactly one file, ev/HEAD.txt, holding the full head SHA its verdict names; no other ev/ file may differ from it only by case (the bus refuses both faults). Every finding item of the verdict, notes included, carries a line 'Carry: <group>', 'Carry: #<issue>' or 'Carry: dismissed: <reason of two words or more>' ('Carry: none' is refused).
+
+End of the job: after your return ref is pushed, cancel all monitors and background commands and end the session.
+
+Comms topic `m2-stress`
