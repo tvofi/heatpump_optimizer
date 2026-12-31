@@ -29,6 +29,6 @@ The touch test proves that a commit is near the work, not that it is the work. A
 
 To repair a group that reads open:
 
-- A mark whose sha is not on main (a squash or a batch re-cut): `roster_edit.py mark-carry <group> --match TEXT implemented <sha on main>`. The old mark stays before the new one.
+- A mark that does not prove its group, because its sha is not on main (a squash or a batch re-cut) or is on main but touches none of the group's `files`: `roster_edit.py mark-carry <group> --match TEXT implemented <sha on main>`. The old mark stays before the new one.
 - No implemented carry: `roster_edit.py record-commit <group> <sha on main>`.
 - No `files`: `roster_edit.py set-files`.

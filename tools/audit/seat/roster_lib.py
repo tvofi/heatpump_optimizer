@@ -381,15 +381,38 @@ def _touched(repo: str, shas, ref: str = MAIN_REF) -> dict:
             for s, c in full.items()}
 
 
-def off_main(repo: str, sha: str) -> bool:
-    """Whether `sha` is known not to be on main; False where that cannot be said."""
-    return not no_history(repo) and isinstance(_touched(repo, [sha])[sha], str)
+def _proof_why(group: dict, sha: str, got) -> "str | None":
+    """Why an `implemented: sha` mark does not prove `group`, or None when it
+    does; `got` is `_touched`'s answer for the sha."""
+    if isinstance(got, str):
+        return got
+    if not any(n == f or n.startswith(f.rstrip("/") + "/")
+               for n in got for f in group.get("files") or []):
+        return f"{sha} touches none of the group's files"
+    return None
+
+
+def mark_unproven(repo: str, group: dict, sha: str) -> bool:
+    """Whether an `implemented: sha` mark is known not to prove `group`; False
+    where that cannot be said."""
+    if no_history(repo):
+        return False
+    got = _touched(repo, [sha])[sha] if SHA_RE.match(sha) else "not a commit sha"
+    return _proof_why(group, sha, got) is not None
 
 
 def _implemented(groups) -> set:
     """Every commit sha the carries of `groups` are marked implemented by."""
     marks = (carry_mark(c) or ("", "") for g in groups for c in g.get("carry") or [])
     return {sha for kind, sha in marks if kind == "implemented" and SHA_RE.match(sha)}
+
+
+def _held(text: str, gid: str, groups: dict, seen: set) -> bool:
+    """Whether `gid` holds `text`, or passed it on to a group that does; a ring holds nothing."""
+    if gid in seen:
+        return False
+    marks = [carry_mark(d) or ("", "") for d in (groups.get(gid) or {}).get("carry") or [] if text in str(d)]
+    return any(kind != "moved" or _held(text, to, groups, seen | {gid}) for kind, to in marks)
 
 
 def done_why(group: dict, repo: str, ref: str = MAIN_REF, groups: "dict | None" = None,
@@ -403,16 +426,12 @@ def done_why(group: dict, repo: str, ref: str = MAIN_REF, groups: "dict | None" 
     for i, c in enumerate(group.get("carry") or []):
         kind, arg = carry_mark(c) or ("unmarked", "")
         if kind == "implemented":
-            got = touched.get(arg, f"{arg!r} is not a commit sha")
-            if isinstance(got, str):
-                return f"carry {i}: {got}"
-            if not any(n == f or n.startswith(f.rstrip("/") + "/")
-                       for n in got for f in group.get("files") or []):
-                return f"carry {i}: {arg} touches none of the group's files"
+            why = _proof_why(group, arg, touched.get(arg, f"{arg!r} is not a commit sha"))
+            if why:
+                return f"carry {i}: {why}"
             proven = True
         elif kind == "moved":
-            if not any(carry_text(c) in str(d)
-                       for d in ((groups or {}).get(arg) or {}).get("carry") or []):
+            if not _held(carry_text(c), arg, groups or {}, {group.get("group")}):
                 return f"carry {i} is moved, and {arg} does not hold its text"
         elif not arg.strip():
             return f"carry {i} is {kind}"
@@ -1638,8 +1657,23 @@ def _derived_self_test(check) -> None:
         check("derived done: a mark after a mark replaces it",
               why(f"{impl(lost)} [implemented: {side}]") is None
               and carry_text(f"{impl(lost)} [implemented: {side}]") == "c")
-        check("off_main: true for a sha main lacks, false for one on main and where nobody can say",
-              off_main(td, lost) and not off_main(td, side) and not off_main(str(Path(td).parent), lost))
+        g("branch", "at-a", side)  # a name git resolves to a proof
+
+        def unproven(sha, repo=td):
+            return mark_unproven(repo, {"files": ["a.py"]}, sha)
+
+        check("mark_unproven: true for a sha main lacks or one touching none of the files, "
+              "false for a proof and where nobody can say",
+              unproven(lost) and unproven(other) and unproven("at-a") and not unproven(side)
+              and not unproven(lost, str(Path(td).parent)))
+        for name, a_to, b_to, open_ in (("a ring of two holds nothing", "B", "A", ["R13-A", "R13-B", "R13-C"]),
+                                        ("a chain A to B to C reads done", "B", "C", ["R13-C"])):
+            ring = {"groups": [{"group": "R13-A", "files": ["a.py"], "carry": [f"x [moved: R13-{a_to}]", impl(side)]},
+                               {"group": "R13-B", "files": ["a.py"], "carry": [f"x [moved: R13-{b_to}]", impl(side)]},
+                               {"group": "R13-C", "files": ["a.py"], "carry": ["x", impl(side)]}]}
+            entries = groups_of(ring)
+            got = [n for n in ("R13-A", "R13-B", "R13-C") if done_why(entries[n], td, groups=entries)]
+            check(f"derived done: {name}", got == open_, got)
 
         path = f"{ROSTERS_DIR}/wave-r{DERIVED_DONE_ROUND}-groups.json"
 
@@ -1697,6 +1731,11 @@ def _derived_self_test(check) -> None:
             check("a reader in a shallow clone reads open and says once that done could not be checked",
                   len(got) == len(groups) and err.getvalue().count("could not be checked") == 1
                   and len(err.getvalue().splitlines()) == 1, (sorted(got), err.getvalue()))
+
+        held = no_history(td)
+        g("update-ref", "-d", "refs/remotes/origin/main")
+        check("a clone without origin/main is one that cannot say whether done holds",
+              not held and "there is no origin/main" in (no_history(td) or ""), (held, no_history(td)))
 
 
 def _reader_answers(repo: str, path: str, copy: Path) -> dict:
