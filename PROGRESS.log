@@ -1,3 +1,4 @@
 1798735970 INIT r12-trial-seat-plan-replan
 1798735983 HB alive
 1798736202 CKPT test written and committed snapshot b05511a428cf
+1798736257 CKPT DONE: result published and read back snapshot 99b816969b1c
