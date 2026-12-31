@@ -1,4 +1,3 @@
-INCOMPLETE
 Fix done: ad52e4eac46d552367e43d6f1be98c066fa14075
 
 # build-r13-ha-deps-pr3
@@ -37,7 +36,7 @@ The third dependency change is on `handoff-wip/r13-ha-deps-pr3`, on the second c
 
 - At 842b535ee4: 35 scripts, all exit 0 (`suites-842b535ee4.txt`). The product code has not changed since.
 - At b42d101afb: 8 scripts, all exit 0 (`suites-b42d101afb.txt`).
-- At the final head, which adds only re-keyed mutation pins: `tests/entities.py`, @G@.
+- At the final head, which adds only re-keyed mutation pins: `tests/entities.py`, all 3527 checks passed.
 
 `mutants.txt` holds six mutants of the ruler, the lock and the types, all caught. Six more were caught by `tests/entities.py`: the two set-point guards, the slot condition, the switch's default, and two of the bump's time line (one of these by an error, not a red check).
 
